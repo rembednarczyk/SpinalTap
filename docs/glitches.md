@@ -3075,6 +3075,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - v1616 (sonda g1210-save, HEAD 861bc53b): zapis i wczytanie hatchbacka w chwili zjazdu z uskoku 1,5 m pod gazem 0,5 (spadek 2,5%, przód za krawędzią, koła --oo) rozjeżdża tor o 4,36 m po 4 s, nie 0,47 m; 3/660 cięć różnych, żadne w czasie trzymania G-1210.
 - Z G-1222: atTheWheel(5) z sedanem 30 km/h po potrąceniu pieszego, zapis 12 kroków po kontakcie: hash po wczytaniu równy, auto gracza rozjeżdża się od 32. kroku (1e-6 m, potem więcej); tak samo na main 6b4e0174.
 - Z G-1267 r2 (13.12): poza punktem styku (w.contact) poza zapisem jest też obciążenie koła (w.load). Na polu bloczków 0,3 m co 1,2 m wczytanie rozjeżdża tor także na main: 6/107 zapisów, do 5,27 m. Na G-1267 r2 27/107 rozjazdów, wszystkie od w.contact: z kopią w.contact 0/107 (pełzanie czyta obciążenia po sprężynach podkroku, nie z kroku wcześniej).
+- v1699b (weryfikator G-1267, 13.12): rozjazd po wczytaniu na polu bloczków 0,3 m urósł po G-1267 z 1,62 do 2,93 m (keptContact, 27/108 cięć); na main tam, gdzie auta jadą (pole 0,12), do 5,27 m.
 
 ### G-1235 Auto z lekko niesymetrycznym startem przewraca się na bok w symetrycznej niecce 0,6 m przy 20-25 m/s
 - Ważność: S3 · Zasięg: sedan, taxi, van, delivery, datsun w niecce 0,6 x 6-8 m; sonda 1440 z 9 ziarnami: 8 przebiegów na main, 25 po G-1230
@@ -3247,9 +3248,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1268 Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
 - Ważność: S4 · Zasięg: auto zrzucone przodem z 1,5-2,5 m na płaski grunt
 - Opis: Znalezisko poboczne rundy 3 E1 ADR-0120 (12.12): auto kończy 4-20 m za punktem startu na płaskim gruncie, także na gałęzi przed rundą 3 (defefdd0). Na main nie sprawdzone. Do zbadania: odbicie po zderzeniu przodem i tarcie po lądowaniu.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/g1268-zrzut-przodem); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: zrzut przodem z 1,5-2,5 m na płaski grunt: przesunięcie najwyżej ok. 1 m (próg do ustalenia przy naprawie)
+- Przyczyna (13.12): tyreForces liczyła obrót koła jednym krokiem na zboczu krzywej przy starym poślizgu (za szczytem 0,1 BCD), a siłę na nadwozie czytała z krzywej przy nowym poślizgu. Tył siadający na kołach przy 3x obciążeniu dostawał 45-59 N·s na podkrok, których obrót wolnego koła nie oddał: auto z kierowcą toczyło się wstecz 1,1-2,4 m/s, 4-19 m. Poprawka (decyzja 13.12, wariant a): wheel-spin.ts rozwiązuje obrót koła wstecz do pierwiastka z siłą przy nowym poślizgu, siła na nadwozie to ta, na którą odpowiedział obrót; przy pełzaniu kontrola trakcji czyta poślizg po kroku (G-1201). Po: bez kierowcy 0,32-0,43 m (było 0,43-1,13), z kierowcą 0,35-0,70 m/s po 2 s, 2,2-4,0 m po 10 s (reszta to toczenie: G-1281). Koszt przyjęty decyzją 13.12: sonda ditch 17 -> 22 przewrotek (przez maskę 1 -> 10; koła w powietrzu G-1279), field najgłębiej 2,54 -> 3,08 cm (kroki > 2 cm 5 -> 5 po zmianie miary od kroku 1).
 
 ### G-1271 Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
 - Ważność: S4 · Zasięg: auto dostawcze na dachu w poprzek wału 0,4 m wysokości i 1 m szerokości, także na main
@@ -3310,6 +3312,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Naprawa (13.12, fix/g1278-plan-kanionu): próbka gruntu bez treści (pointHeld) znaczy plany, dla których jest (kanion, plan pierścieni lub zadanie w toku, plan trzymany); po wzroście mapTilesEntered LanePlanner puszcza oznaczony kanion i plan trzymany i planuje od nowa przy tych samych pierścieniach. Test lane-planner.test.ts (2 nowe), dowód: pada bez zmiany; mutacje docs/mutacje/g1278.json 6/6.
 
+### G-1279 Koła napędzane w powietrzu rozkręcają się do ogranicznika, auto ląduje na kołach szybszych od jazdy
+- Ważność: S4 · Zasięg: auto z gazem w powietrzu (rów, skok, koło zwisające w szczelinie pola bloczków)
+- Opis: Znalezisko G-1268 (13.12). Koło bez styku dostaje cały napęd (tyreForces, gałąź w powietrzu), bez kontroli trakcji; ogranicza je tylko ogranicznik obrotów. Rów 0,6x8 przy 25 m/s (datsun): tylne koła w locie 31 m/s przy jeździe 22 m/s; na drugim brzegu pchają auto do przodu (+6 kN) i nos opada 1,43 rad/s, lądowanie nosem przy 0,70 rad, przewrotka przez maskę (sonda ditch po G-1268: przez maskę 1 -> 10). Pole bloczków (hatchback 0.1,0): tylne koło zwisające w szczelinie 38 m/s. Prawdziwa kontrola trakcji i ogranicznik obrotów nie dają kołu w powietrzu rozpędzić się ponad jazdę.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: koło napędzane w powietrzu pod gazem nie wyprzedza prędkości auta o więcej niż próg kontroli trakcji; sonda ditch: przez maskę wraca w stronę main (1)
+
+### G-1280 Hamowanie silnikiem bierze znak z przełożenia, nie z obrotu: auto toczące się do tyłu na biegu 1 jest pchane do tyłu
+- Ważność: S4 · Zasięg: auto z kierowcą bez gazu toczące się wstecz na biegu do przodu szybciej niż ok. 2,3 m/s
+- Opis: Znalezisko G-1268 (13.12). wheelTorques (drivetrain.ts): hamowanie silnikiem to -(1-gaz)·braking·rpm/limiter razy przełożenie, a rpm liczone z |obrotu|. Na biegu 1 przy obrocie wstecz moment ma znak przełożenia, więc przyspiesza koła wstecz zamiast je hamować. Działa, gdy obroty z kół przekraczają bieg jałowy (sedan: |v| > ok. 2,3 m/s). Pomiar: sedan zrzucony przodem z 2 m na main toczył się wstecz 2,47 m/s, hamowanie silnikiem ok. 0,2 m/s² do tyłu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na biegu 1 bez gazu toczące się wstecz 3 m/s zwalnia co najmniej tak, jak bez hamowania silnikiem
+
+### G-1281 Opór toczenia poniżej 0,5 m/s proporcjonalny do prędkości: auto z kierowcą bez pedałów nie staje
+- Ważność: S4 · Zasięg: auto z kierowcą bez gazu i hamulca toczące się wolniej niż 0,5 m/s
+- Opis: Znalezisko G-1268 (13.12). tyreForces: opór toczenia rolling·load·clamp(vx/0,5), więc poniżej 0,5 m/s maleje z prędkością i auto zwalnia wykładniczo (stała ok. 4 s), nie staje. Sedan po zrzucie przodem z 2 m (poprawka G-1268): 0,6 m/s po wylądowaniu, 0,18 m/s po 6 s, 2,2-4,0 m drogi po 10 s. Opór Coulomba zatrzymałby je w ok. 5 s po ok. 1,5 m; automat bez pełzania nie pomaga.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto z kierowcą bez pedałów puszczone z 0,6 m/s na płaskim staje (v < 0,05 m/s) w czasie i drodze oporu Coulomba (ok. 5 s, ok. 1,5 m)
+
 ### G-1282 Stojąca załoga radiowozu przy heacie 0 blokuje zerowanie watch.sent: numeracja posiłków rośnie w czasie wezwania
 - Ważność: S4 · Zasięg: sim, policja: crime-system.ts:420, heat 0 ze stojącą załogą radiowozu (left.every), numeracja posiłków G-179
 - Opis: Źródło: weryfikacja v1709b (13.12). Przy heacie 0 stojąca załoga radiowozu sprawia, że warunek left.every nie przechodzi i watch.sent nie jest zerowane; numeracja posiłków (G-179) rośnie dalej w czasie wezwania.
@@ -3344,6 +3367,55 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: architekt (docs/adr/0120)
 - Test przyjęcia: ADR-0120 D3 opisuje przypadek up = Infinity i jego wynik
+
+### G-1287 Zapis i wczytanie auta pełzającego po polu bloczków rozjeżdża tor do 2 m (także na main)
+- Ważność: S4 · Zasięg: auto pełzające z kontrolą trakcji po polu bloczków, zapis i wczytanie w trakcie jazdy
+- Opis: Źródło: weryfikacja v1714 (13.12), sonda zapisu z cięciem co 3 kroki (carsSnapshot, JSON, restoreCars). Na polu bloczków (car:probe field) tor po wczytaniu rozjeżdża się z torem bez zapisu: datsun 0.1,0 na main 56/160 cięć do 2,05 m, z G-1268 33/160 do 1,34 m; hatchback 0.05,0.9: 55 i 52. Klasa G-1234 (stan kontaktu, np. punkt styku, nie trafia do zapisu). Lądowanie, zrzut przodem i pełzanie pod górę: 0 rozjazdów na 1120 cięć.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/saved-cars.ts)
+- Test przyjęcia: auto na polu bloczków zapisane i wczytane w dowolnym kroku jedzie co do bitu jak bez zapisu (sonda save na polu: 0 rozjazdów)
+
+### G-1288 Koło i nadwozie przy poślizgu łączonym nie wymieniają jednego impulsu: obrót z pełnej siły wzdłużnej, nadwozie po elipsie tarcia
+- Ważność: S4 · Zasięg: auto w poślizgu łączonym (zakręt na gazie albo hamulcu, e > 1 w elipsie tarcia)
+- Opis: Źródło: weryfikacja v1714 (13.12), uwaga do G-1268. tyre.ts: obrót koła rozwiązany (spinAfter) z pełną siłą wzdłużną along(), a nadwozie po elipsie tarcia dostaje k·fx, gdy e > 1. Przy poślizgu łączonym koło oddaje nadwoziu mniej impulsu, niż samo straciło. Elipsa wewnątrz rozwiązania psuła test poślizgu ogona vehicle-physics (0,193 przy progu 0,14), dlatego G-1268 zostawił ją po rozwiązaniu. Niespójność częściowa, nie blokuje.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/tyre.ts)
+- Test przyjęcia: koło w poślizgu łączonym (e > 1) i nadwozie wymieniają ten sam impuls wzdłużny co do 0,01 N·s na podkrok, test poślizgu ogona vehicle-physics nadal zielony
+
+### G-1289 Auto cofające pod strome zbocze wpada w pętlę obrotów na koła
+- Ważność: S4 · Zasięg: auta cofające pod zbocze 30-40% (van, dostawczy na 30%, większość modeli na 40%), na main
+- Opis: Znalezisko G-1273 (13.12, sonda brzegowa 288 przebiegów). Ogon wbija się w zbocze, obrót nie odsuwa auta od zbocza, więc po obrocie stan się powtarza (hatchback pod 40% przy hamulcu 0,2: 3-4 obroty w 20 s).
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: sonda brzegowa G-1273: cofanie pod zbocze 30-40% daje najwyżej 1 obrót w 20 s
+
+### G-1290 Kilka obrotów na koła z rzędu na grzbiecie wzdłuż auta i przy ścianie
+- Ważność: S4 · Zasięg: grzbiet wzdłuż auta przy gazie 0,3 i krawędzi 0,6 (4 modele po 2 obroty), hatchback za ścianą przy wale 0,4×1 (3 obroty), dostawczy przy ścianie z krawędzią 1,2 (2 obroty); na main
+- Opis: Znalezisko G-1273 (13.12, sonda brzegowa). Przypadki z więcej niż jednym obrotem sprzed zmiany G-1273, niezarejestrowane.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: te przypadki sondy brzegowej: najwyżej 1 obrót
+
+### G-1291 Fixture tile-registry pada pod jsdom
+- Ważność: S4 · Zasięg: testy app w środowisku jsdom, które ładują rejestr kafli
+- Opis: Znalezisko G-1277 (13.12): fixture tile-registry nie działa pod jsdom, więc testy rozruchu musiały ominąć rejestr kafli własnym portem.
+- Status: zgłoszone
+- Pakiet właściciela: app (packages/app/test)
+- Test przyjęcia: test app pod jsdom ładuje fixture tile-registry
+
+### G-1292 targetPresence w planie kontraktu gubi warunek any
+- Ważność: S4 · Zasięg: kontrakty, których cel ma obecność z warunkiem any (dziś żaden)
+- Opis: Znalezisko v1718 (13.12): sim/src/world/contract-plan.ts:61 targetPresence przepisuje tylko all i none, więc any z bazy celu po cichu znika. Ryzyko ukryte, ujawni się przy pierwszym celu z any.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/contract-plan.ts)
+- Test przyjęcia: cel kontraktu z obecnością any zachowuje any w planie
+
+### G-1293 stream-catalog-lazy nie przełącza obecności z warunkiem any
+- Ważność: S4 · Zasięg: test sim/test/stream-catalog-lazy.test.ts (podwórko myjni i inne obecności any)
+- Opis: Znalezisko v1718 (13.12): test zbiera flagi warunków tylko z all i none (stream-catalog-lazy.test.ts:56,107), więc obecność any nie jest sprawdzana przy leniwym katalogu.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/test)
+- Test przyjęcia: test przełącza flagi także z any i obejmuje podwórko myjni
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
