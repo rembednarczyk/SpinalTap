@@ -224,6 +224,8 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  tools/czekaj: {}
+
   tools/dowod: {}
 
   tools/gates: {}
@@ -253,6 +255,8 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+
+  tools/map-przelicz: {}
 
   tools/map-refresh:
     devDependencies:
@@ -290,11 +294,15 @@ importers:
 
   tools/review-probes: {}
 
+  tools/seki-cache: {}
+
   tools/shots:
     devDependencies:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+
+  tools/sonda: {}
 
   tools/test-related:
     devDependencies:
@@ -313,6 +321,8 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+
+  tools/wt-start: {}
 
 packages:
 

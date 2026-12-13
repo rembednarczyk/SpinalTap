@@ -1,0 +1,10 @@
+{
+  "name": "@seki/seki-cache",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The memory of the heavy tools' results per tree (ADR-0122 P22): a base worked out once for a tree, a tool version and its arguments is read back instead of worked out again.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

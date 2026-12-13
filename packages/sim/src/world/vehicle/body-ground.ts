@@ -1,7 +1,7 @@
 import type { VehicleModel, VehicleSpec } from "@seki/core";
 import { DRIVE_OVER, type MovingBody, restHeight } from "./body";
 import { type Contact, answer, opposed, pushOut, solve } from "./contact";
-import { type Quat, type V3, add, cross, dot, length, normalize, scale, sub, toBody, toWorld, v3 } from "./frame";
+import { type Quat, type V3, add, cross, dot, length, normalize, pointAt, scale, sub, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import type { CarGround } from "./car-ground";
 
@@ -169,7 +169,44 @@ interface Level {
   readonly zs: readonly number[];
   readonly points: readonly V3[];
   readonly rows: readonly number[];
+  /**
+   * Its points in pairs with their mirrors across the body (G-1227), in the order `meeting` reads them: its
+   * `rows`, each row's pairs from its ends in, the middle one alone with an odd count; `a` and `b` their indices
+   * in `points`. Made with the level, not anew each substep.
+   */
+  readonly pairs: readonly { readonly a: number; readonly b: number; readonly group: readonly V3[] }[];
+  /**
+   * The nodes `descend` walks, in the order it asks them (each before its children, the first child first), `NODE`
+   * numbers each: the node's [i0, i1] across and [j0, j1] along, and where in the list the node after its subtree
+   * begins. Made with the level: the walk is the same for every pose, only the asks' answers differ.
+   */
+  readonly nodes: readonly number[];
 }
+
+/** Numbers a node of `Level.nodes` takes. */
+const NODE = 5;
+
+/**
+ * The nodes of a level's grid (`Level.nodes`), from [i0, i1] x [j0, j1] down to its cells: its longer side halved,
+ * across while it spans two cells or more and is no shorter than along it.
+ */
+const nodesOf = (xs: readonly number[], zs: readonly number[], i0: number, i1: number, j0: number, j1: number, out: number[]): number[] => {
+  const at = out.length;
+  out.push(i0, i1, j0, j1, 0);
+  if (i1 - i0 > 1 || j1 - j0 > 1) {
+    if (i1 - i0 >= 2 && (j1 - j0 < 2 || xs[i1]! - xs[i0]! >= zs[j0]! - zs[j1]!)) {
+      const m = (i0 + i1) >> 1;
+      nodesOf(xs, zs, i0, m, j0, j1, out);
+      nodesOf(xs, zs, m, i1, j0, j1, out);
+    } else {
+      const m = (j0 + j1) >> 1;
+      nodesOf(xs, zs, i0, i1, j0, m, out);
+      nodesOf(xs, zs, i0, i1, m, j1, out);
+    }
+  }
+  out[at + 4] = out.length;
+  return out;
+};
 
 /** The lines from `a` to `b` and those between them, `SPACING` apart at most. */
 const lines = (a: number, b: number): number[] => {
@@ -183,7 +220,15 @@ const levelAt = (x: number, y: number, z: number): Level => {
   const zs = [...lines(z, 0), ...lines(0, -z).slice(1)];
   const ends = [0, lines(z, 0).length - 1, zs.length - 1];
   const rows = [...ends, ...zs.map((_, j) => j).filter((j) => !ends.includes(j))];
-  return { y, xs, zs, rows, points: zs.flatMap((at) => xs.map((across) => v3(across, y, at))) };
+  const points = zs.flatMap((at) => xs.map((across) => v3(across, y, at)));
+  const nx = xs.length;
+  const pairs = rows.flatMap((j) =>
+    Array.from({ length: Math.ceil(nx / 2) }, (_, k) => {
+      const [a, b] = [j * nx + k, j * nx + nx - 1 - k];
+      return { a, b, group: a === b ? [points[a]!] : [points[a]!, points[b]!] };
+    }),
+  );
+  return { y, xs, zs, rows, points, pairs, nodes: nodesOf(xs, zs, 0, xs.length - 1, 0, zs.length - 1, []) };
 };
 
 /** A model's levels: its floor `DRIVE_OVER` over the floor at rest, and its roof (`y` the levels' heights). */
@@ -226,40 +271,40 @@ type Pose = Pick<MovingBody, "pos" | "q">;
  * the node is passed; else its longer side is halved, down to a cell of the grid, whose corners are read.
  * Unlike the maximum mipmaps', the nodes are the body's (its level, turned with it), not the field's: on a
  * level road one ask answers the floor, on a slope a few levels down, by a block the cells round it.
+ * The tree is walked as the list `Level.nodes`, and each ask says only whether the bound is under the
+ * node's lowest corner (`highestIn`'s `need`): the walk reads every substep (ADR-0083: the cost, not the
+ * limit).
  */
-const descend = (pose: Pose, level: Level, highestIn: NonNullable<CarGround["highestIn"]>, near: Uint8Array): void => {
-  const { xs, zs } = level;
+const descend =(pose: Pose, level: Level, g: CarGround, near: Uint8Array): void => {
+  const { xs, zs, nodes } = level;
   const nx = xs.length;
   // The level's axes in the world: a point (x, y, z) of it is at `o` + x `ax` + z `az`.
   const [ax, ay, az] = [toWorld(pose.q, v3(1, 0, 0)), toWorld(pose.q, v3(0, 1, 0)), toWorld(pose.q, v3(0, 0, 1))];
   const o = add(pose.pos, scale(ay, level.y));
-  // The least and the most of a coordinate over a node's corners, `a` and `b` its axes' parts: each at one
-  // end of each side (the box of a rectangle of a plane is its corners').
-  const least = (i0: number, i1: number, j0: number, j1: number, a: number, b: number): number =>
-    Math.min(xs[i0]! * a, xs[i1]! * a) + Math.min(zs[j0]! * b, zs[j1]! * b);
-  const most = (i0: number, i1: number, j0: number, j1: number, a: number, b: number): number =>
-    Math.max(xs[i0]! * a, xs[i1]! * a) + Math.max(zs[j0]! * b, zs[j1]! * b);
-  const node = (i0: number, i1: number, j0: number, j1: number): void => {
-    const x0 = o.x + least(i0, i1, j0, j1, ax.x, az.x);
-    const z0 = o.z + least(i0, i1, j0, j1, ax.z, az.z);
-    const x1 = o.x + most(i0, i1, j0, j1, ax.x, az.x);
-    const z1 = o.z + most(i0, i1, j0, j1, ax.z, az.z);
-    if (highestIn(x0, z0, x1, z1, o.y + most(i0, i1, j0, j1, ax.y, az.y)) < o.y + least(i0, i1, j0, j1, ax.y, az.y)) return;
-    if (i1 - i0 <= 1 && j1 - j0 <= 1) {
-      near[j0 * nx + i0] = near[j0 * nx + i1] = near[j1 * nx + i0] = near[j1 * nx + i1] = 1;
-      return;
+  // Each line's part of each coordinate, the products the nodes' corners are summed of.
+  const [xx, xy, xz] = [xs.map((x) => x * ax.x), xs.map((x) => x * ax.y), xs.map((x) => x * ax.z)];
+  const [zx, zy, zz] = [zs.map((z) => z * az.x), zs.map((z) => z * az.y), zs.map((z) => z * az.z)];
+  // The least and the most of a coordinate over a node's corners (`a` the lines' parts across, `b` along): each
+  // at one end of each side (the box of a rectangle of a plane is its corners').
+  const least = (a: readonly number[], b: readonly number[], i0: number, i1: number, j0: number, j1: number): number =>
+    Math.min(a[i0]!, a[i1]!) + Math.min(b[j0]!, b[j1]!);
+  const most = (a: readonly number[], b: readonly number[], i0: number, i1: number, j0: number, j1: number): number =>
+    Math.max(a[i0]!, a[i1]!) + Math.max(b[j0]!, b[j1]!);
+  for (let k = 0; k < nodes.length; ) {
+    const [i0, i1, j0, j1] = [nodes[k]!, nodes[k + 1]!, nodes[k + 2]!, nodes[k + 3]!];
+    const lowest = o.y + least(xy, zy, i0, i1, j0, j1);
+    const from = o.y + most(xy, zy, i0, i1, j0, j1);
+    const [x0, z0] = [o.x + least(xx, zx, i0, i1, j0, j1), o.z + least(xz, zz, i0, i1, j0, j1)];
+    const [x1, z1] = [o.x + most(xx, zx, i0, i1, j0, j1), o.z + most(xz, zz, i0, i1, j0, j1)];
+    // Passed: on past its subtree. Else a cell's corners are marked, and the next node is the one after it in the
+    // list (a node's first child).
+    if (g.highestIn!(x0, z0, x1, z1, from, lowest) < lowest) {
+      k = nodes[k + 4]!;
+      continue;
     }
-    if (i1 - i0 >= 2 && (j1 - j0 < 2 || xs[i1]! - xs[i0]! >= zs[j0]! - zs[j1]!)) {
-      const m = (i0 + i1) >> 1;
-      node(i0, m, j0, j1);
-      node(m, i1, j0, j1);
-    } else {
-      const m = (j0 + j1) >> 1;
-      node(i0, i1, j0, m);
-      node(i0, i1, m, j1);
-    }
-  };
-  node(0, nx - 1, 0, zs.length - 1);
+    if (i1 - i0 <= 1 && j1 - j0 <= 1) near[j0 * nx + i0] = near[j0 * nx + i1] = near[j1 * nx + i0] = near[j1 * nx + i1] = 1;
+    k += NODE;
+  }
 };
 
 /**
@@ -273,20 +318,12 @@ const descend = (pose: Pose, level: Level, highestIn: NonNullable<CarGround["hig
  * pushed out by itself in turn: a sedan let down on its side's edge at 55° crept up it and fell asleep
  * there before its wait to be turned upright was over.
  */
-const meeting = (body: Pose, level: Level, g: CarGround): V3[][] => {
-  const { xs, points } = level;
-  const nx = xs.length;
-  const near = new Uint8Array(points.length);
-  if (g.highestIn) descend(body, level, g.highestIn.bind(g), near);
-  else near.fill(1);
-  const groups: V3[][] = [];
-  for (const j of level.rows) {
-    for (let k = 0; 2 * k < nx; k++) {
-      const [a, b] = [j * nx + k, j * nx + nx - 1 - k];
-      if (!near[a] && !near[b]) continue;
-      groups.push(a === b ? [points[a]!] : [points[a]!, points[b]!]);
-    }
-  }
+const meeting = (body: Pose, level: Level, g: CarGround): (readonly V3[])[] => {
+  if (!g.highestIn) return level.pairs.map((p) => p.group);
+  const near = new Uint8Array(level.points.length);
+  descend(body, level, g, near);
+  const groups: (readonly V3[])[] = [];
+  for (const { a, b, group } of level.pairs) if (near[a] || near[b]) groups.push(group);
   return groups;
 };
 
@@ -298,11 +335,12 @@ const meeting = (body: Pose, level: Level, g: CarGround): V3[][] => {
  */
 export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround, roof = true): number => {
   const frame = frameOf(model, spec);
+  const at = v3(0, 0, 0);
   let deepest = -Infinity;
   for (const level of roof ? [frame.floor, frame.roof] : [frame.floor]) {
     for (const group of meeting(pose, level, g)) {
       for (const local of group) {
-        const p = add(pose.pos, toWorld(pose.q, local));
+        const p = pointAt(pose.pos, pose.q, local, at);
         deepest = Math.max(deepest, g.heightAt(p.x, p.z, p.y) - p.y);
       }
     }
@@ -316,9 +354,10 @@ export const bodyUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g:
  * at most.
  */
 export const floorUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround): number => {
+  const at = v3(0, 0, 0);
   let deepest = -Infinity;
   for (const local of frameOf(model, spec).floor.points) {
-    const p = add(pose.pos, toWorld(pose.q, local));
+    const p = pointAt(pose.pos, pose.q, local, at);
     deepest = Math.max(deepest, g.heightAt(p.x, p.z, p.y) - p.y);
   }
   return deepest;
@@ -332,10 +371,11 @@ export const floorUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g
  */
 export const rowsUnder = (model: VehicleModel, spec: VehicleSpec, pose: Pose, g: CarGround): number => {
   const { xs, points, rows } = frameOf(model, spec).floor;
+  const at = v3(0, 0, 0);
   let deepest = -Infinity;
   for (const j of rows.slice(0, 3)) {
     for (let i = 0; i < xs.length; i++) {
-      const p = add(pose.pos, toWorld(pose.q, points[j * xs.length + i]!));
+      const p = pointAt(pose.pos, pose.q, points[j * xs.length + i]!, at);
       deepest = Math.max(deepest, g.heightAt(p.x, p.z, p.y) - p.y);
     }
   }
@@ -359,14 +399,30 @@ const alongFace = (car: CarState, g: CarGround, cs: readonly Contact[]): Contact
 };
 
 /**
+ * A point's slide `slide` along the ground (normal `n`) less its part the way its wheels drive it
+ * (`along`, crawling on, G-1267): its floor slides on what it bears on that way only. Across it, or
+ * back against it (down a slope its wheels do not climb, its handbrake off), it scrapes as before:
+ * set across a 15% slope on blocks, unscraped every way, it slid 0.8-2.2 m down it on its floor.
+ */
+const freed = (slide: V3, along: V3 | null, n: V3): V3 => {
+  const on = along && sub(along, scale(n, dot(along, n)));
+  // Head on into a face (its way along the face's normal): no way along it to free.
+  if (!on || length(on) < 1e-6) return slide;
+  const way = normalize(on);
+  const k = dot(slide, way);
+  return k > 0 ? sub(slide, scale(way, k)) : slide;
+};
+
+/**
  * Each point of the body under the ground (seen from it, as a wheel's mount sees it): out on the
  * ground's plane and its speed into the ground taken out (`pushOut`), then, up to `SCRAPE` of that,
  * its slide along it. A point and its mirror across the body (left and right) go out together, as
  * one contact of the body's edge (G-1227: Box2D's two-point manifold and its block solver): solved
  * one after the other from the left, the first took the impulse of both and rolled the car onto its
  * side over a dip alike under both its sides. The mirror within `SLOP` over the ground goes with it.
+ * Crawling on (`crawls`, G-1267), its slide the way its wheels drive it (`along`) is not scraped.
  */
-export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number): void => {
+export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h: number, along: V3 | null = null): void => {
   const body = answer(car, spec);
   const frame = frameOf(car.model, spec);
   const levels = toWorld(car.q, v3(0, 1, 0)).y < UPRIGHT ? [frame.floor, frame.roof] : [frame.floor];
@@ -382,7 +438,7 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
   const scrape = (cs: readonly Contact[], jn: readonly number[]): void => {
     const sliding = cs.flatMap((c, i) => {
       const vp = add(car.vel, cross(car.ang, c.r));
-      const slide = sub(vp, scale(c.n, dot(vp, c.n)));
+      const slide = freed(sub(vp, scale(c.n, dot(vp, c.n))), along, c.n);
       const s = length(slide);
       return jn[i]! > 0 && s >= 1e-6 ? [{ r: c.r, d: scale(slide, -1 / s), s, cap: SCRAPE * jn[i]! }] : [];
     });
@@ -390,22 +446,32 @@ export const groundContacts = (car: CarState, spec: VehicleSpec, g: CarGround, h
     const x = solve(body, sliding.map((p) => p.r), sliding.map((p) => p.d), sliding.map((p) => p.s));
     sliding.forEach((p, i) => body.push(p.r, scale(p.d, Math.min(x[i]!, p.cap))));
   };
+  // A point of the body in the world (`pointAt`), written over by each read: these reads keep none.
+  const at = v3(0, 0, 0);
+  // Is a point of the body over the ground under it, as it lies now (`under` with no margin gives none)?
+  const clear = (local: V3): boolean => {
+    const p = pointAt(car.pos, car.q, local, at);
+    return g.heightAt(p.x, p.z, p.y) <= p.y;
+  };
   // How deep (m, up) a point of the body is in the ground under it, as it lies now.
   const deep = (local: V3): number => {
-    const p = add(car.pos, toWorld(car.q, local));
+    const p = pointAt(car.pos, car.q, local, at);
     return g.heightAt(p.x, p.z, p.y) - p.y;
   };
   const side = spec.half.x;
   for (const level of levels) {
     const ends = level.rows.slice(0, 3).map((j) => level.zs[j]);
     for (const group of meeting(car, level, g)) {
-      const first = group.map((p) => under(p, 0));
-      if (!first.some((c) => c)) continue;
+      // Most groups are clear of the ground: told so before any contact is made for them.
+      if (group.every(clear)) continue;
       const { y, z } = group[0]!;
-      // A point between its row's sides, in a row between the front, middle and back ones (`INSIDE`).
+      // A point between its row's sides, in a row between the front, middle and back ones (`INSIDE`): read
+      // before the ways out of its points (`wayOut`), which it passes by either way.
       if (Math.abs(group[0]!.x) < side && !ends.includes(z)) {
         if (Math.max(...group.map(deep)) <= Math.min(deep(v3(-side, y, z)), deep(v3(side, y, z))) + INSIDE) continue;
       }
+      const first = group.map((p) => under(p, 0));
+      if (!first.some((c) => c)) continue;
       const found = group.map((p, i) => first[i] ?? under(p, SLOP)).filter((c): c is Contact => c !== null);
       const contacts = opposed(body, found) ? (alongFace(car, g, found) ?? found) : found;
       const jn = pushOut(car, spec, contacts, h);

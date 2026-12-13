@@ -1,0 +1,70 @@
+{
+ "opis": "ADR-0122 E12: mutacje miary changelog:nowy (P16), map:przelicz (P18) i brief.py (P19); każda ma dać czerwień testu narzędzia",
+ "testy": [
+  "tools/changelog/test/nowy.test.ts",
+  "tools/map-przelicz/test/przelicz.test.ts",
+  "tools/brief/test/brief.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "myślnik em przepuszczony",
+   "plik": "tools/changelog/nowy.mjs",
+   "tekst": "if (t.includes(\"—\"))",
+   "zamiana": "if (t.includes(\"——\"))"
+  },
+  {
+   "nazwa": "numer bez nawiasu",
+   "plik": "tools/changelog/nowy.mjs",
+   "tekst": "const ID = /\\([^()]*(?:G-\\d+|ADR-\\d{4}|#\\d+)[^()]*\\)/;",
+   "zamiana": "const ID = /(?:G-\\d+|ADR-\\d{4}|#\\d+)/;"
+  },
+  {
+   "nazwa": "nadpisuje istniejący plik",
+   "plik": "tools/changelog/nowy.mjs",
+   "tekst": "if (existsSync(join(root, file)))",
+   "zamiana": "if (false)"
+  },
+  {
+   "nazwa": "nie zatrzymuje się na błędzie",
+   "plik": "tools/map-przelicz/src/przelicz.ts",
+   "tekst": "if (i < o.from || failed >= 0) {",
+   "zamiana": "if (i < o.from) {"
+  },
+  {
+   "nazwa": "krok bez seki-heavy",
+   "plik": "tools/map-przelicz/src/przelicz.ts",
+   "tekst": "spawnSync(heavy[0], [...heavy.slice(1), ...s.command]",
+   "zamiana": "spawnSync(s.command[0] ?? \"\", [...s.command.slice(1)]"
+  },
+  {
+   "nazwa": "zła kolejność kroków",
+   "plik": "tools/map-przelicz/src/steps.ts",
+   "tekst": "{ name: \"osm:props\", command: [\"pnpm\", \"-s\", \"osm:props\"] },",
+   "zamiana": "{ name: \"osm:props\", command: [\"pnpm\", \"-s\", \"map:bake\"] },"
+  },
+  {
+   "nazwa": "--od o jeden dalej",
+   "plik": "tools/map-przelicz/src/steps.ts",
+   "tekst": "n - 1 : null",
+   "zamiana": "n : null"
+  },
+  {
+   "nazwa": "budżet stały zamiast z roli",
+   "plik": "tools/brief/brief.py",
+   "tekst": "return int(m.group(1))",
+   "zamiana": "return 30"
+  },
+  {
+   "nazwa": "rola bez definicji przepuszczona",
+   "plik": "tools/brief/brief.py",
+   "tekst": "if not os.path.isfile(path):",
+   "zamiana": "if False:"
+  },
+  {
+   "nazwa": "bez „nie kończ”",
+   "plik": "tools/brief/brief.py",
+   "tekst": "lines += [NOT_DONE, \"\"]",
+   "zamiana": "lines += [\"\"]"
+  }
+ ]
+}

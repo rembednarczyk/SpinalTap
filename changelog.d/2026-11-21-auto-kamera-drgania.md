@@ -1,1 +1,1 @@
-- Kamera za autem już nie drga: postać i kamera przesuwają się płynnie razem z autem między krokami symulacji.
+- Kamera za autem już nie drga: postać i kamera przesuwają się płynnie razem z autem między krokami symulacji (ADR-0097).

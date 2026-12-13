@@ -24,10 +24,15 @@ export const answer = (car: CarState, spec: VehicleSpec) => {
     car.q = integrate(car.q, inv(l), 1);
   };
   return {
-    // How the point at `r` moves with the body for a pseudo-impulse `j` and its moment `l` (to first order).
-    carried: (j: V3, l: V3, r: V3): V3 => add(scale(j, 1 / spec.mass), cross(inv(l), r)),
+    // How the points at `rs` move with the body for a pseudo-impulse `j` and its moment `l` (to first order).
+    carried: (j: V3, l: V3, rs: readonly V3[]): V3[] => {
+      const [moved, turned] = [scale(j, 1 / spec.mass), inv(l)];
+      return rs.map((r) => add(moved, cross(turned, r)));
+    },
     // How far the point moves along `dir` for a unit impulse there along it.
     give: (r: V3, dir: V3): number => couple(r, dir, r, dir),
+    // The body's turn (rad, world) for a pseudo-impulse's moment `l`.
+    turn: inv,
     couple,
     push: (r: V3, j: V3): void => {
       car.vel = add(car.vel, scale(j, 1 / spec.mass));
@@ -130,6 +135,9 @@ const MAX_CORRECTION = 0.2;
 const corners = (car: CarState, spec: VehicleSpec): V3[] =>
   [-1, 1].flatMap((x) => [-spec.comHeight, 2 * spec.half.y - spec.comHeight].flatMap((y) => [-1, 1].map((z) => toWorld(car.q, v3(x * spec.half.x, y, z * spec.half.z)))));
 
+/** How far the farthest corner of the body's box is from its centre of mass (m). */
+const reach = (spec: VehicleSpec): number => Math.hypot(spec.half.x, Math.max(Math.abs(spec.comHeight), Math.abs(2 * spec.half.y - spec.comHeight)), spec.half.z);
+
 /**
  * The softness of the body's contact with the ground (ADR-0120 D5, G-1235): Box2D v3's soft step
  * (Catto, "Soft Constraints", GDC 2011; `b2MakeSoft`), a spring `hertz` damped `zeta` over a substep
@@ -189,7 +197,10 @@ export const pushOut = (car: CarState, spec: VehicleSpec, cs: readonly Contact[]
   const out = solve(body, rs, ns, cs.map((c) => (c.n.y < FACE_UP ? c.depth : Math.min(biasRate * c.depth, PUSH) * h)));
   const j = cs.reduce((sum, c, i) => add(sum, scale(c.n, out[i]!)), v3(0, 0, 0));
   const l = cs.reduce((sum, c, i) => add(sum, cross(c.r, scale(c.n, out[i]!))), v3(0, 0, 0));
-  const far = Math.max(...corners(car, spec).map((r) => length(body.carried(j, l, r))));
+  // No corner moves further than the middle does and the turn takes the farthest corner (`reach`): well under
+  // the limit (a margin over the rounding), the corners need not be read, the move is whole either way.
+  const bound = length(scale(j, 1 / spec.mass)) + length(body.turn(l)) * reach(spec);
+  const far = bound < 0.9 * MAX_CORRECTION ? 0 : Math.max(...body.carried(j, l, corners(car, spec)).map(length));
   const s = far > MAX_CORRECTION ? MAX_CORRECTION / far : 1;
   body.move(scale(j, s), scale(l, s));
   const into = cs.map((c) => -dot(add(car.vel, cross(car.ang, c.r)), c.n));

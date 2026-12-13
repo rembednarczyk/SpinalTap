@@ -8,9 +8,11 @@ export interface CarGround {
   /**
    * The highest ground in the world box [x0, x1] x [z0, z1] seen from up to `from`: at least
    * heightAt(x, z, f) for every (x, z) in the box and every f <= from. May be loose, never low.
-   * Absent: no bound (every point sampled).
+   * Absent: no bound (every point sampled). With `need` (a caller asking only whether the highest is under it),
+   * once a part of the bound alone reaches `need` that part may be given, itself no lower than `need`: the
+   * answer to `highestIn(...) < need` is the same, without reading the rest.
    */
-  highestIn?(x0: number, z0: number, x1: number, z1: number, from: number): number;
+  highestIn?(x0: number, z0: number, x1: number, z1: number, from: number, need?: number): number;
   /** Open water under (x, z) seen from height `from` (a river's surface, not a bridge's deck over it); a test floor has none. */
   waterAt?(x: number, z: number, from: number): boolean;
   /**

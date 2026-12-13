@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Folds changelog.d/<date>-<slug>.md entries into CHANGELOG.md under "Nieopublikowane",
 // grouped by date, newest first, and removes the folded files. One line per file.
+// Folds only with `--zwin`: a bare run (e.g. an agent probing `--help`) changes nothing and exits 2.
 import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -53,4 +54,12 @@ const main = () => {
   console.log(`changelog: folded ${files.length} entries`);
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+const USAGE = "użycie: pnpm changelog --zwin  (przenosi changelog.d do CHANGELOG.md i usuwa pliki; bez --zwin nic nie zmienia)";
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  if (process.argv.slice(2).join(" ") === "--zwin") main();
+  else {
+    console.error(USAGE);
+    process.exitCode = 2;
+  }
+}

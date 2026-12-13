@@ -1,3 +1,7 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ESM script without types
 import { fold, heading } from "../changelog.mjs";
@@ -17,5 +21,25 @@ describe("changelog fragments (changelog.d)", () => {
   it("opens a new date right under the unreleased heading", () => {
     const out = fold(BASE, "### 2 listopada 2026", ["- Jutro."]);
     expect(out.indexOf("### 2 listopada 2026\n- Jutro.")).toBeLessThan(out.indexOf("### 1 listopada 2026"));
+  });
+
+  it("folds only with --zwin: without it, or with --help, it exits 2 and keeps the files", () => {
+    const script = resolve(__dirname, "../changelog.mjs");
+    const dir = mkdtempSync(join(tmpdir(), "changelog-"));
+    try {
+      mkdirSync(join(dir, "changelog.d"));
+      const entry = join(dir, "changelog.d", "2026-11-02-a.md");
+      writeFileSync(entry, "Linia (G-1).\n");
+      writeFileSync(join(dir, "CHANGELOG.md"), BASE);
+      for (const args of [[], ["--help"]]) {
+        const run = spawnSync(process.execPath, [script, ...args], { cwd: dir, encoding: "utf8" });
+        expect(run.status).toBe(2);
+        expect(existsSync(entry)).toBe(true);
+      }
+      expect(spawnSync(process.execPath, [script, "--zwin"], { cwd: dir }).status).toBe(0);
+      expect(existsSync(entry)).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

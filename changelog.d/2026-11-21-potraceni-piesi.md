@@ -1,1 +1,1 @@
-- Potrącony autem przechodzień przelatuje na jezdnię, chwilę leży i wstaje.
+- Potrącony autem przechodzień przelatuje na jezdnię, chwilę leży i wstaje (ADR-0097).

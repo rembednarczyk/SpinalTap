@@ -1,0 +1,152 @@
+import { spawn } from "node:child_process";
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { EXIT_ARGS, EXIT_LIMIT, LIMIT_DEFAULT_S, parseArgs, shownFile, tailOf, verdictLine, waitFor, type Options } from "../src/wait.ts";
+
+/**
+ * `pnpm czekaj` (ADR-0122 P15): the options, the tail, and the waits on a real process that ends
+ * after 2 s, on a file that gets its pattern, on a file that appears, on a file at rest and on the
+ * limit; the command's exit codes.
+ */
+
+const dir = mkdtempSync(join(tmpdir(), "czekaj-test-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+const opts = (argv: string[]): Options => {
+  const o = parseArgs(argv);
+  if (o === null) throw new Error("help");
+  return o;
+};
+
+const CLI = join(import.meta.dirname, "../src/czekaj.ts");
+const run = (argv: string[]): Promise<{ code: number | null; out: string }> =>
+  new Promise((resolve) => {
+    const p = spawn(process.execPath, [CLI, ...argv], { stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    p.stdout.on("data", (d: Buffer) => (out += d.toString()));
+    p.stderr.on("data", (d: Buffer) => (out += d.toString()));
+    p.on("close", (code) => resolve({ code, out }));
+  });
+
+describe("the options", () => {
+  it("tells a pid from a file and keeps the defaults", () => {
+    expect(opts(["123"])).toMatchObject({ target: { kind: "pid", pid: 123 }, pattern: null, limitS: LIMIT_DEFAULT_S, tail: 30, quietS: 60 });
+    expect(opts(["out/e2e.json", "--na", "PASS|FAIL", "--limit", "5", "--tail", "3"])).toMatchObject({ target: { kind: "file", path: "out/e2e.json" }, limitS: 5, tail: 3 });
+    expect(opts(["log", "--na", "a.b"]).pattern?.source).toBe("a.b");
+  });
+
+  it("fits the limit into one Bash call (600 s) with the start of pnpm and Node", () => {
+    expect(LIMIT_DEFAULT_S).toBeLessThan(600);
+    expect(LIMIT_DEFAULT_S).toBeGreaterThanOrEqual(540);
+  });
+
+  it("refuses a wrong argument with a message", () => {
+    expect(() => parseArgs([])).toThrow(/brak celu/);
+    expect(() => parseArgs(["log", "--na", "("])).toThrow(/zły wzorzec/);
+    expect(() => parseArgs(["log", "--limit", "x"])).toThrow(/--limit/);
+    expect(() => parseArgs(["log", "--limit", "0"])).toThrow(/--limit/);
+    expect(() => parseArgs(["log", "--bzdura"])).toThrow(/nieznana opcja/);
+    expect(() => parseArgs(["a", "b"])).toThrow(/nadmiarowy/);
+    expect(() => parseArgs(["0"])).toThrow(/zły pid/);
+    expect(parseArgs(["--help"])).toBeNull();
+  });
+});
+
+describe("the tail and the line", () => {
+  it("takes the last lines, none for 0 and for an empty file", () => {
+    expect(tailOf("a\nb\nc\n", 2)).toEqual(["b", "c"]);
+    expect(tailOf("a\nb\n", 5)).toEqual(["a", "b"]);
+    expect(tailOf("a\n", 0)).toEqual([]);
+    expect(tailOf("", 3)).toEqual([]);
+  });
+
+  it("shows the summary's text next to a run's JSON", () => {
+    writeFileSync(join(dir, "e2e.json"), "{}");
+    expect(shownFile(join(dir, "e2e.json"))).toBe(join(dir, "e2e.json"));
+    writeFileSync(join(dir, "e2e.txt"), "tabela\n");
+    expect(shownFile(join(dir, "e2e.json"))).toBe(join(dir, "e2e.txt"));
+    expect(shownFile(join(dir, "log.txt"))).toBe(join(dir, "log.txt"));
+  });
+
+  it("says what ended the wait in one line", () => {
+    const pid = { kind: "pid", pid: 7 } as const;
+    expect(verdictLine({ kind: "ended", s: 312.4 }, pid)).toBe("czekaj: koniec po 312 s (proces 7 nie działa)");
+    expect(verdictLine({ kind: "pattern", s: 45, source: "PASS" }, pid)).toBe("czekaj: wzorzec „PASS” po 45 s");
+    expect(verdictLine({ kind: "limit", s: 590 }, pid)).toMatch(/^czekaj: limit 590 s minął, proces 7 nadal działa/);
+    expect(verdictLine({ kind: "limit", s: 590, missing: true }, { kind: "file", path: "o/e2e.json" })).toBe("czekaj: limit 590 s minął, pliku o/e2e.json jeszcze nie ma; zawołaj jeszcze raz");
+  });
+});
+
+describe("the wait", () => {
+  it("ends with a process that ends after 2 s, not before", async () => {
+    const child = spawn("sleep", ["2"], { stdio: "ignore" });
+    const t0 = Date.now();
+    const o = await waitFor(opts([String(child.pid), "--limit", "15"]), null, undefined, 50);
+    expect(o.kind).toBe("ended");
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(1800);
+    expect(o.s).toBeLessThan(5);
+  });
+
+  it("hits the limit while the process still runs", async () => {
+    const child = spawn("sleep", ["10"], { stdio: "ignore" });
+    try {
+      const o = await waitFor(opts([String(child.pid), "--limit", "1"]), null, undefined, 50);
+      expect(o.kind).toBe("limit");
+      expect(o.s).toBeGreaterThanOrEqual(1);
+      expect(o.s).toBeLessThan(2);
+    } finally {
+      child.kill();
+    }
+  });
+
+  it("ends on the pattern when a writer appends it, not on the earlier lines", async () => {
+    const log = join(dir, "pattern.log");
+    writeFileSync(log, "start\nPASS? not yet\n");
+    const timer = setTimeout(() => appendFileSync(log, "e2e: ZIELONE (specy 1/1)\n"), 600);
+    const t0 = Date.now();
+    const o = await waitFor(opts([log, "--na", "^e2e: (ZIELONE|CZERWONE)", "--limit", "10"]), log, undefined, 50);
+    clearTimeout(timer);
+    expect(o).toMatchObject({ kind: "pattern", source: "^e2e: (ZIELONE|CZERWONE)" });
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(550);
+  });
+
+  it("waits for a missing file to appear, and for a file at rest", async () => {
+    const late = join(dir, "late.json");
+    const timer = setTimeout(() => writeFileSync(late, "{}"), 400);
+    const a = await waitFor(opts([late, "--limit", "10"]), late, undefined, 50);
+    clearTimeout(timer);
+    expect(a.kind).toBe("appeared");
+    expect(a.s).toBeGreaterThanOrEqual(0.35);
+    const q = await waitFor(opts([late, "--limit", "10", "--cisza", "0.5"]), late, undefined, 50);
+    expect(q).toMatchObject({ kind: "quiet", quietS: 0.5 });
+    expect(q.s).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it("does not take a file without the pattern for done", async () => {
+    const log = join(dir, "never.log");
+    writeFileSync(log, "nic\n");
+    const o = await waitFor(opts([log, "--na", "KONIEC", "--limit", "1"]), log, undefined, 50);
+    expect(o.kind).toBe("limit");
+  });
+});
+
+describe("the command", () => {
+  it("exits 0 with the tail and the line, 4 on the limit with the tail, 2 on a wrong argument", async () => {
+    const log = join(dir, "cli.log");
+    writeFileSync(log, `${Array.from({ length: 40 }, (_, i) => `linia ${i}`).join("\n")}\nGOTOWE\n`);
+    const ok = await run([log, "--na", "GOTOWE", "--tail", "3"]);
+    expect(ok.code).toBe(0);
+    expect(ok.out.trim().split("\n")).toEqual(["linia 38", "linia 39", "GOTOWE", "czekaj: wzorzec „GOTOWE” po 0 s"]);
+    const limit = await run([log, "--na", "NIGDY", "--limit", "1", "--tail", "1"]);
+    expect(limit.code).toBe(EXIT_LIMIT);
+    expect(limit.out).toMatch(/^GOTOWE\nczekaj: limit 1 s minął/);
+    const bad = await run(["--limit", "5"]);
+    expect(bad.code).toBe(EXIT_ARGS);
+    const help = await run(["--help"]);
+    expect(help.code).toBe(0);
+    expect(help.out.split("\n")[0]).toMatch(/^Czeka w jednym wywołaniu/);
+    expect(help.out).toMatch(/Składnia:[\s\S]*Wejście:[\s\S]*Wyjście:[\s\S]*Kody:/);
+  });
+});

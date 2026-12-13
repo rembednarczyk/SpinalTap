@@ -13,6 +13,8 @@ const inside = (r: Rect, x: number, z: number): boolean => x >= r.minX && x <= r
 export const distanceTo = (r: Rect, x: number, z: number): number => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
 /** Least distance between a point of one rectangle and a point of the other. */
 const rectGap = (a: Rect, b: Rect): number => Math.hypot(Math.max(a.minX - b.maxX, 0, b.minX - a.maxX), Math.max(a.minZ - b.maxZ, 0, b.minZ - a.maxZ));
+/** Do the rectangles meet (edges included): `rectGap` 0, without its root, the overlaps' asked each at once. */
+const meets = (a: Rect, b: Rect): boolean => Math.max(a.minX - b.maxX, 0, b.minX - a.maxX) === 0 && Math.max(a.minZ - b.maxZ, 0, b.minZ - a.maxZ) === 0;
 /** Greatest distance from a point of `cell` to `r`: at a corner, the distance to a box being convex. */
 const farthest = (r: Rect, cell: Rect): number =>
   Math.max(distanceTo(r, cell.minX, cell.minZ), distanceTo(r, cell.maxX, cell.minZ), distanceTo(r, cell.minX, cell.maxZ), distanceTo(r, cell.maxX, cell.maxZ));
@@ -36,6 +38,9 @@ export class ChunkIndex {
   /** The cell asked last, and its candidates: a ray steps through one cell many times running. */
   private lastKey = -1;
   private lastNear: readonly number[] = [];
+  /** The pieces `covers` cuts a box into across and along, kept between asks. */
+  private readonly cutsX: number[] = [];
+  private readonly cutsZ: number[] = [];
 
   /** `bounds` in table order, the first `cuts` of them shafts; not `bucketed`, only the nearest is looked for (the old flat street). */
   constructor(
@@ -96,7 +101,7 @@ export class ChunkIndex {
     const r1 = Math.min(this.rows - 1, Math.floor((box.maxZ - this.z0) / BUCKET));
     for (let r = r0; r <= r1; r++)
       for (let c = c0; c <= c1; c++)
-        for (const i of this.buckets[r * this.cols + c] ?? []) if (rectGap(this.bounds[i] as Rect, box) === 0 && !out.includes(i)) out.push(i);
+        for (const i of this.buckets[r * this.cols + c] ?? []) if (meets(this.bounds[i] as Rect, box) && !out.includes(i)) out.push(i);
     return out;
   }
 
@@ -107,10 +112,8 @@ export class ChunkIndex {
       if (b.minX <= box.minX && b.maxX >= box.maxX && b.minZ <= box.minZ && b.maxZ >= box.maxZ) return true;
     }
     // Pieces between the chunks' edges across the box: each is in one chunk or in none, so its middle tells.
-    const cuts = (lo: number, hi: number, side: (b: Rect) => readonly number[]): number[] =>
-      [lo, hi, ...among.flatMap((i) => side(this.bounds[i] as Rect)).filter((v) => v > lo && v < hi)].sort((a, b) => a - b);
-    const xs = cuts(box.minX, box.maxX, (b) => [b.minX, b.maxX]);
-    const zs = cuts(box.minZ, box.maxZ, (b) => [b.minZ, b.maxZ]);
+    const xs = this.edgesIn(this.cutsX, box.minX, box.maxX, among, true);
+    const zs = this.edgesIn(this.cutsZ, box.minZ, box.maxZ, among, false);
     for (let a = 0; a + 1 < xs.length; a++)
       for (let b = 0; b + 1 < zs.length; b++) {
         const x = (xs[a]! + xs[a + 1]!) / 2;
@@ -118,6 +121,17 @@ export class ChunkIndex {
         if (!among.some((i) => inside(this.bounds[i] as Rect, x, z))) return false;
       }
     return true;
+  }
+
+  /** The box's ends `lo`, `hi` and the edges of the chunks `among` between them (along x, or z), in order, into `out`. */
+  private edgesIn(out: number[], lo: number, hi: number, among: readonly number[], alongX: boolean): number[] {
+    out.length = 0;
+    out.push(lo, hi);
+    for (const i of among) {
+      const b = this.bounds[i] as Rect;
+      for (const v of alongX ? [b.minX, b.maxX] : [b.minZ, b.maxZ]) if (v > lo && v < hi) out.push(v);
+    }
+    return out.sort((a, b) => a - b);
   }
 
   /** The chunks that may be nearest to a point of the cell (`nearest`), kept per cell. */

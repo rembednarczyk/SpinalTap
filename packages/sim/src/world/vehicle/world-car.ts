@@ -31,7 +31,7 @@ export const worldGround = (ctx: SimContext): CarGround => ({
 /** The floor vehicles drive on over the map's ground `g` (`worldGround` of a game's). */
 export const driveGround = (g: GroundField): CarGround => ({
   heightAt: (x, z, from) => driveHeightAt(g, x, z, from),
-  highestIn: (x0, z0, x1, z1, from) => driveHighestIn(g, x0, z0, x1, z1, from),
+  highestIn: (x0, z0, x1, z1, from, need) => driveHighestIn(g, x0, z0, x1, z1, from, need),
   waterAt: (x, z, from) => overWater(g, x, z, from),
 });
 

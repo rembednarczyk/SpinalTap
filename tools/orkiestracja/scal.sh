@@ -5,7 +5,7 @@
 #
 # Kroki:
 #  1. PR z `gh api repos/<repo>/pulls/<PR>`: otwarty, do main, pełny sha head;
-#  2. check-runs head (`per_page=100`, wszystkie strony): każdy zakończony z `success` albo `skipped`,
+#  2. check-runs head (`check_runs` z wspolne.sh, wszystkie strony): każdy zakończony z `success` albo `skipped`,
 #     inaczej stop z listą; brak check-runs to też stop;
 #  3. git fetch origin main <gałąź PR-a>: origin/<gałąź> musi być head PR-a; jeśli PR sam zmienia
 #     packages/{sim,engine,app}: czy main ruszył tam od bazy scalenia (merge-base main i head): tak, to stop
@@ -66,14 +66,13 @@ fi
 [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "scal: niepełny sha head PR-a: $sha" >&2; exit 2; }
 
 # 2. CI na bieżącym head.
-runs=$(gh api --paginate "repos/$repo/commits/$sha/check-runs?per_page=100" \
-  --jq '.check_runs[] | [.name, .status, (.conclusion // "brak")] | @tsv') || {
+runs=$(check_runs "$repo" "$sha") || {
   echo "scal: gh api nie odczytał check-runs $sha" >&2
   exit 6
 }
 [ -n "$runs" ] || { echo "scal: brak check-runs na head $sha (CI nie ruszyło?)" >&2; exit 3; }
 total=$(printf '%s\n' "$runs" | wc -l)
-bad=$(printf '%s\n' "$runs" | awk -F'\t' '!($2 == "completed" && ($3 == "success" || $3 == "skipped"))')
+bad=$(printf '%s\n' "$runs" | ci_zle success skipped)
 if [ -n "$bad" ]; then
   echo "scal: CI na $sha nie całe zielone ($(printf '%s\n' "$bad" | wc -l) z $total):" >&2
   printf '%s\n' "$bad" | head -n 20 | awk -F'\t' '{ printf "  %s: %s %s\n", $1, $2, $3 }' >&2

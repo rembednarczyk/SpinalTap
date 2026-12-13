@@ -101,10 +101,14 @@ export const overWater = (g: GroundField, x: number, z: number, from: number): b
  * highest paving's lift of the pieces meeting the box, a set piece's carriageway and its open water there. Of
  * the floors `floorOf` picks between, either: the higher bounds both.
  */
-export const driveHighestIn = (g: GroundField, x0: number, z0: number, x1: number, z1: number, from: number): number => {
+export const driveHighestIn = (g: GroundField, x0: number, z0: number, x1: number, z1: number, from: number, need = Infinity): number => {
   // `roadHeightAt` reaches up to the terrain where it is over `from` and a step: a deck under the terrain there is no
   // ground over it, and the bound of a deck with headroom already reaches over the terrain.
-  const road = g.bound.highestIn(x0, z0, x1, z1, from + STEP) + surfaceLiftIn(x0, z0, x1, z1);
+  const ground = g.bound.highestIn(x0, z0, x1, z1, from + STEP, need);
+  // The lift is never negative, so the bound is no lower than the ground's (`CarGround.highestIn`'s `need`;
+  // also a box off the chunks, Infinity): a body's level over it is asked no more (`descend`).
+  if (!(ground < need)) return ground;
+  const road = ground + surfaceLiftIn(x0, z0, x1, z1);
   const water = OPEN_WATER.reduce((y, w) => (x1 >= w.minX && x0 <= w.maxX && z1 >= w.minZ && z0 <= w.maxZ ? Math.max(y, w.y) : y), -Infinity);
   return Math.max(road, water, p1DriveFloorIn(x0, z0, x1, z1));
 };

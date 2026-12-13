@@ -56,6 +56,22 @@ export const toWorld = (q: Quat, v: V3): V3 => {
   return add(add(v, scale(t, q.w)), cross(u, t));
 };
 
+/**
+ * Where a point of a body at `pos` turned by `q` is in the world, `local` in its frame, written into `out`:
+ * `add(pos, toWorld(q, local))` to the bit (the same operations in the same order), for the loops over a
+ * body's points each substep, which made five vectors a point.
+ */
+export const pointAt = (pos: V3, q: Quat, local: V3, out: V3): V3 => {
+  const { x: vx, y: vy, z: vz } = local;
+  const tx = (q.y * vz - q.z * vy) * 2;
+  const ty = (q.z * vx - q.x * vz) * 2;
+  const tz = (q.x * vy - q.y * vx) * 2;
+  out.x = pos.x + (vx + tx * q.w + (q.y * tz - q.z * ty));
+  out.y = pos.y + (vy + ty * q.w + (q.z * tx - q.x * tz));
+  out.z = pos.z + (vz + tz * q.w + (q.x * ty - q.y * tx));
+  return out;
+};
+
 /** A world vector in the body's frame. */
 export const toBody = (q: Quat, v: V3): V3 => toWorld({ w: q.w, x: -q.x, y: -q.y, z: -q.z }, v);
 

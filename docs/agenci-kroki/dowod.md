@@ -30,8 +30,9 @@ Najpierw idzie bieg bazowy wszystkich testów pliku bez mutacji. Test, który ju
 ```
 
 - `plik` i `testy` to ścieżki od katalogu głównego (pliki albo katalogi Vitesta). `testy` mutacji nadpisują `testy` pliku.
+- Bez `testy` (ani w mutacji, ani w pliku) narzędzie bierze testy powiązane z mutowanym plikiem, wybrane jak `pnpm test:related` w kopii commitu (ADR-0122 P21). Postęp wypisuje ich liczbę (`testy powiązane: n`), a `mutate.json` ich listę w `tests` wiersza. Plik bez testów powiązanych daje `brak-testów`: podaj wtedy `testy`. Przykład: `docs/mutacje/adr0122-e13.json`.
 - `tekst` musi wystąpić w pliku dokładnie raz, z wcięciem i `\n` w JSON-ie. Inaczej narzędzie nic nie uruchamia i wypisuje, ile razy go znalazło.
 - `oczekiwanie` przyjmuje `pada` (domyślnie) albo `przechodzi` (mutacja równoważna, której testy nie mają widzieć).
 - Przykład z prawdziwą mutacją ADR-0120 E2 i mutacjami miary samego narzędzia: `docs/mutacje/adr0122-e3.json`.
 
-Wynik to tabela `| # | mutacja | plik | wynik | oczekiwano | zgodne | s |` i pod nią pierwsze czerwone testy każdego wiersza. Kod wyjścia 0 znaczy, że wszystkie wiersze są zgodne. Do raportu wklejasz tabelę i linię `wynik: n/m zgodne`. JSON, logi i raporty Vitesta każdego biegu są w `--out` (domyślnie `reports/mutate`). Wynik `pada (ładowanie)` oznacza, że mutacja zepsuła składnię albo import, a nie zachowanie, więc dobierz inną.
+Wynik to tabela `| # | mutacja | plik | wynik | oczekiwano | zgodne | s |` i pod nią pierwsze czerwone testy każdego wiersza. Kod wyjścia 0 znaczy, że wszystkie wiersze są zgodne, 1 że któryś nie jest. Kod 2 i linia `PRZERWANE: …` oznaczają, że bieg bazowy albo pierwsza mutacja nie dały wyniku testów (brak raportu Vitesta, żaden test, żaden plik testu się nie załadował); reszta mutacji nie rusza, bo powtórzyłaby ten sam błąd. Popraw wtedy ścieżki testów, konfigurację albo zamianę pierwszej mutacji (ADR-0122 P21). Do raportu wklejasz tabelę i linię `wynik: n/m zgodne`. JSON, logi i raporty Vitesta każdego biegu są w `--out` (domyślnie `reports/mutate`). Wynik `pada (ładowanie)` oznacza, że mutacja zepsuła składnię albo import, a nie zachowanie, więc dobierz inną.

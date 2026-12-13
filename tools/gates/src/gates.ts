@@ -1,13 +1,15 @@
 /**
  * The gates of the Definition of Done as one command (decision of the user 12.12, OPT-1):
  *
- *   pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--out <dir>] [--keep-dist] [--bg]
+ *   pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <dir>] [--keep-dist] [--bg]
  *   pnpm gates --wait <dir> [--timeout <s>]
  *
- * Runs typecheck, lint, depcheck, code-health, test:related, test:rerun <packages>, hashes:check
- * and build, the cheapest first, each to its own log in `--out` (default `reports/gates`), and
- * prints one short summary: a table of gate, exit code and time, and for a failed gate the names
- * of the failed tests and the first lines of its errors (`report.ts`, `parse.ts`). Exit 1 when a
+ * Runs typecheck, lint, depcheck, code-health, test:related, hashes:check and build, the cheapest
+ * first; the full suites of the packages (`test:rerun <packages>`) only with `--pelne` or `--only
+ * test:rerun`, else they are CI's (ADR-0122 P20; the table shows them `pominięte (CI)`). Each
+ * gate goes to its own log in `--out` (default `reports/gates`), and one short summary is printed:
+ * a table of gate, exit code and time, and for a failed gate the names of the failed tests and the
+ * first lines of its errors (`report.ts`, `parse.ts`). Exit 1 when a
  * gate failed. The heavy gates go through the machine's lock (`seki-heavy`); Vitest gets
  * `VITEST_MAX_WORKERS=2` unless it is set. `--bg` starts the run apart and returns at once;
  * `--wait <dir>` waits in one call until it ends (or `--timeout`, default 540 s: exit 3, call it

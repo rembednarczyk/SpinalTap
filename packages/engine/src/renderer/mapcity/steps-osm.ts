@@ -1,4 +1,4 @@
-import { type LublinChunkData, MAP_REACH } from "@seki/sim/lublin";
+import { type LublinChunkData, MAP_REACH, TileMemo } from "@seki/sim/lublin";
 import { AT_SLACK, chunksNear, chunksNearBox, perMapChunk } from "./map-reach";
 import { type P2, orientedBox } from "./polygon";
 
@@ -27,7 +27,8 @@ const chunkRuns = perMapChunk((c: LublinChunkData): readonly CountedRun[] =>
   (c.stepRuns ?? []).map((s) => ({ id: s.id, a: { x: s.run[0]!, z: s.run[1]! }, b: { x: s.run[2]!, z: s.run[3]! }, steps: s.steps })),
 );
 
-const places = new Map<string, number>();
+/** Each run's place, kept with the chunks it was read from: a run of a tile that left is placed afresh once back (ADR-0115 B3c8c). */
+const places = new TileMemo<string, number>();
 /**
  * A run's place in the whole map's order of runs, each once (its first listing chunk's in the table, then its own
  * there): the order a pass over every chunk kept them in, so two runs as near a band take the one it took.
@@ -37,15 +38,19 @@ const placeOf = (run: CountedRun): number => {
   if (at === undefined) {
     at = Infinity;
     const box = { minX: Math.min(run.a.x, run.b.x), maxX: Math.max(run.a.x, run.b.x), minZ: Math.min(run.a.z, run.b.z), maxZ: Math.max(run.a.z, run.b.z) };
-    for (const k of chunksNearBox(box, AT_SLACK)) {
+    const near = chunksNearBox(box, AT_SLACK);
+    for (const k of near) {
       const i = chunkRuns(k).findIndex((r) => r.id === run.id);
       // Up to 65 536 runs a chunk.
       if (i >= 0) at = Math.min(at, MAP_REACH.order(k) * 65536 + i);
     }
-    places.set(run.id, at);
+    places.set(run.id, at, near);
   }
   return at;
 };
+
+/** How many runs' places are kept (tests: the places of a tile that left go with it). */
+export const placesKept = (): number => places.kept();
 
 /** The counted runs a band's middle at (x, z) may take, each once, in the whole map's order: of the chunks near it alone (exported for tests). */
 export const runsNear = (x: number, z: number): CountedRun[] => {

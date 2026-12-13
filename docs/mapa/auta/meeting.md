@@ -17,9 +17,9 @@ commit: 3fff3c7f
 
 ## Shape
 - Stałe: `packages/sim/src/world/vehicle/body-ground.ts:138 SPACING` (0,3 m), `packages/sim/src/world/vehicle/body-ground.ts:128 UPRIGHT` (dach pytany przy up.y < 0,7), `packages/sim/src/world/vehicle/body.ts:14 DRIVE_OVER`.
-- Poziom: `packages/sim/src/world/vehicle/body-ground.ts:166 Level` (siatka `xs` × `zs`, `points` rząd po rzędzie, kolejność `rows`), budowany przez `packages/sim/src/world/vehicle/body-ground.ts:181 levelAt` z `packages/sim/src/world/vehicle/body-ground.ts:162 lines`.
-- Bryła modelu: `packages/sim/src/world/vehicle/body-ground.ts:190 Frame` (wysokości poziomów, podłoga, dach), robiona raz na model w `packages/sim/src/world/vehicle/body-ground.ts:207 frameOf` (pyłek, `packages/sim/src/world/vehicle/body-ground.ts:200 FRAMES`).
-- Wybór: `packages/sim/src/world/vehicle/body-ground.ts:276 meeting` (pary od końców rzędu do środka) z przejściem `packages/sim/src/world/vehicle/body-ground.ts:230 descend` (węzeł to prostokąt siatki, dzielony dłuższym bokiem do komórki).
+- Poziom: `packages/sim/src/world/vehicle/body-ground.ts:166 Level` (siatka `xs` × `zs`, `points` rząd po rzędzie, kolejność `rows`), budowany przez `packages/sim/src/world/vehicle/body-ground.ts:218 levelAt` z `packages/sim/src/world/vehicle/body-ground.ts:162 lines`.
+- Bryła modelu: `packages/sim/src/world/vehicle/body-ground.ts:235 Frame` (wysokości poziomów, podłoga, dach), robiona raz na model w `packages/sim/src/world/vehicle/body-ground.ts:252 frameOf` (pyłek, `packages/sim/src/world/vehicle/body-ground.ts:245 FRAMES`).
+- Wybór: `packages/sim/src/world/vehicle/body-ground.ts:321 meeting` (pary od końców rzędu do środka) z przejściem `packages/sim/src/world/vehicle/body-ground.ts:278 descend` (węzeł to prostokąt siatki, dzielony dłuższym bokiem do komórki). Drzewo węzłów i pary lustrzane są zrobione raz z poziomem (`Level.nodes`, `Level.pairs`), przejście idzie po liście i pyta grunt z `need` (najniższy narożnik węzła), a `groundContacts` sprawdza grupę tanim `clear` przed kontaktami; zbiór i kolejność punktów bez zmian, co do bitu (`car:probe`).
 - Koszt (ADR-0120 E1, `pnpm bench:ab`): jezdnia −25 do −33% wobec main, krawężniki −19%, pole bloczków +51% (limit 2×).
 
 ## Connected to

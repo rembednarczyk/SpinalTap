@@ -1,1 +1,1 @@
-- Perony metra: własne światło wnętrza zamiast księżyca, plamy świetlówek nad peronem, ciemniejsze ściany i granitowa posadzka, mocniejsze kolory linii.
+- Perony metra: własne światło wnętrza zamiast księżyca, plamy świetlówek nad peronem, ciemniejsze ściany i granitowa posadzka, mocniejsze kolory linii (#939).

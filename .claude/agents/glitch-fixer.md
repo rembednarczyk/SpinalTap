@@ -23,8 +23,8 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
 6. **DoD w zakresie zmiany:**
    - bramki przez `pnpm gates --bg --out <scratchpad>/<zadanie>-gates [--pkgs <pakiety zmiany>]`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint, depcheck, code-health, test:related, testy pakietów, hashes:check, build; `tools/gates/README.md`); katalog podajesz w raporcie;
    - czekanie, wynik poleceń i duże pliki według rdzenia (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”).
-   - gdy zmieniasz importer albo dane mapy: `pnpm osm:build`, `pnpm map:bake:terrain`, `pnpm osm:props`, `pnpm map:bake` w tej kolejności (ostatnie dwa do punktu stałego robi `bash tools/bake-fixpoint.sh`), potem test tablicy terenu `pnpm exec vitest run packages/sim/test/baked-terrain.test.ts`; wygenerowane pliki w tym samym commicie;
-   - `pnpm build && pnpm e2e e2e/<spec>.spec.ts` tylko wtedy, gdy zmieniasz renderer, wygląd albo sam spec (wtedy z load average). W innych przypadkach e2e puszcza weryfikator albo CI.
+   - gdy zmieniasz importer albo dane mapy: `pnpm map:przelicz --out <scratchpad>/<zadanie>-przelicz` (`osm:build`, `map:bake:terrain`, `osm:props`, `map:bake`, `bake-fixpoint` i test tablicy terenu po kolei, każdy przez `seki-heavy`, jedna tabela; po błędzie `--od <krok>`; `docs/agenci-kroki/map-przelicz.md`); wygenerowane pliki w tym samym commicie;
+   - `pnpm build`, potem `pnpm e2e --bg --out <scratchpad>/<zadanie>-e2e e2e/<spec>.spec.ts`, potem `pnpm czekaj <scratchpad>/<zadanie>-e2e/e2e.json`; `docs/agenci-kroki/czekaj.md`, tylko wtedy, gdy zmieniasz renderer, wygląd albo sam spec (wtedy z load average). W innych przypadkach e2e puszcza weryfikator albo CI.
 7. **Samoweryfikacja** według listy `change-verifier` (punkty 1–7), zanim oddasz pracę: dowód przez podmianę pliku, własne sondy brzegowe (inne ziarno, inne miejsce, inny język, brak celu), regresje i bramki. Połowa pierwszych rund wracała, bo weryfikator znajdował przypadek, którego autor nie sprawdził.
 8. **Commit.** Jeden commit w Conventional Commits. Treść mówi:
    - jaki glitch (ID);
@@ -48,5 +48,5 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
 ID, przyczyna w jednym zdaniu, zmienione pliki, test (nazwa, pada przed, przechodzi po), wynik samoweryfikacji i DoD, hash commita, gałąź i ścieżka worktree, znaleziska poboczne (jedna linia każde).
 
 ## Dziennik zmian i e2e (decyzja użytkownika 1.11)
-- Zmiana widoczna dla gracza dostaje jedną linię w nowym pliku `changelog.d/<data>-<opis>.md` (zasady w `changelog.d/README.md`). `CHANGELOG.md` nie edytujesz.
+- Zmiana widoczna dla gracza dostaje jedną linię w nowym pliku `changelog.d/<data>-<opis>.md`: `pnpm changelog:nowy <opis> "<linia>"` (zasady w `changelog.d/README.md`). `CHANGELOG.md` nie edytujesz.
 - Lokalnie puszczasz szybkie bramki i najwyżej jeden spec e2e swojej zmiany (przy zmianie wyglądu migawkę oglądasz). Pełny zestaw e2e puszcza CI na PR, który orkiestrator otwiera po oddaniu pracy.
