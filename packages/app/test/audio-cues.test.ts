@@ -25,7 +25,6 @@ const setup = () => {
   bindEventPresenter(bus, render, { play: (c) => cues.push(c), stopAll() {} }, ui, {
     playerId: () => PLAYER,
     onDialogue() {},
-    onShop() {},
     onLoot() {},
     onPlayerDied() {},
     onDialogueInterrupted() {},

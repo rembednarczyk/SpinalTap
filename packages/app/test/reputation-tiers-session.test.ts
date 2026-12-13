@@ -5,7 +5,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { FLEE_RADIUS, SCHEDULES, SIM_HZ, YIELD_RADIUS } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { GameSession } from "../src/game-session";
-import { buildCity, CITY_BUILD_MS, FakeRender, frame, steps } from "./story-helpers";
+import { buildCity, CITY_BUILD_MS, FakeRender, frame, pickShopLine, steps } from "./story-helpers";
 
 /** A running session whose standings were patched through a save, like a real reload. */
 const sessionWith = async (reputation: Partial<ReputationState>, eddies?: number) => {
@@ -63,6 +63,7 @@ describe("a wary street in play (ADR-0070)", () => {
     const oyaji = [...session.sim.world].find((e) => e.key === "oyaji")!;
     expect(flat(oyaji.position, stall)).toBeLessThan(0.3);
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState()).toMatchObject({ shopOpen: true, shopId: "oyaji" });
   });
 });
@@ -81,6 +82,7 @@ describe("a hostile street in play (ADR-0070)", () => {
     const { session, ui, stall, oyaji } = await atOyaji();
     expect(flat(oyaji.position, stall)).toBeLessThan(0.3);
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState()).toMatchObject({ shopOpen: true, shopId: "oyaji" });
     const eddies = ui.getState().eddies;
     session.intents.buyItem("44");
@@ -92,6 +94,7 @@ describe("a hostile street in play (ADR-0070)", () => {
   it("Oyaji keeps weapons under the counter and says so", async () => {
     const { session, ui } = await atOyaji();
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     const eddies = ui.getState().eddies;
     session.intents.buyItem("hebi_smg");
     steps(session, 1);

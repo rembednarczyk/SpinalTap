@@ -5,7 +5,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { beforeKeeper, ground } from "@seki/sim";
 import { GameSession } from "../src/game-session";
-import { giveKaitoPistol } from "./story-helpers";
+import { giveKaitoPistol, pickShopLine } from "./story-helpers";
 
 /** In the food hall a few metres before Oyaji's counter (ADR-0074; on P3 since ADR-0093 O3), on its floor. */
 const STALLS = beforeKeeper("oyaji", 2.4);
@@ -112,6 +112,7 @@ describe("trade loop: loot, Oyaji's stall, a mod, the clinic (E10, E11)", () => 
     steps(session, 1);
     expect(ui.getState().prompt).toBe("Oyaji's stall");
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState()).toMatchObject({ shopOpen: true, shopId: "oyaji" });
     expect(ui.getState().trade.items.map((i) => i.defId)).toEqual(expect.arrayContaining(["scrap", "hebi_smg", "steady_grip"]));
 
@@ -148,6 +149,7 @@ describe("trade loop: loot, Oyaji's stall, a mod, the clinic (E10, E11)", () => 
     teleport(session, mori.position.x + 1.5, mori.position.z, -Math.PI / 2);
     steps(session, 1);
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState()).toMatchObject({ shopOpen: true, shopId: "clinic" });
     expect(ui.getState().trade.items.some((i) => i.defId === "steady_grip")).toBe(true);
     session.intents.sellItem({ stack: "medkit" }, 1);

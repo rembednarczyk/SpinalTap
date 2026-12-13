@@ -158,25 +158,26 @@ test.describe("one game: camera, clinic, journal", () => {
     await teleportTo(page, await place(page, "clinic", -15.2, 5.2), 0);
     await step(page, 1);
     await expect(page.getByTestId("prompt")).toContainText("Mori");
+    // The talk comes first, the clinic's shelves are one of its lines (13.12). Before the first talk
+    // with Kaito, Mori sends Seki to him at Neon Koi (G-034).
     await step(page, 1, { interact: true });
+    const dialogue = page.getByTestId("dialogue");
     const shop = page.getByTestId("shop");
+    await expect(dialogue).toContainText("He's waiting for you at the Neon Koi");
+    await expect(shop).toBeHidden();
+    await dialogue.getByRole("button", { name: /Show me what's on the shelves/ }).click();
+    await expect(dialogue).toBeHidden();
     await expect(shop).toBeVisible();
     await expect(shop.getByRole("button", { name: /Implant · 650/ })).toBeDisabled();
     await shop.getByRole("button", { name: /Buy · 90/ }).click();
     await step(page, 1);
     await expect(page.getByTestId("gear")).toContainText("Medkits × 2");
     expect((await gameState(page)).eddies).toBe(30);
-    await shop.getByRole("button", { name: /Leave the clinic/ }).click();
-    await expect(shop).toBeHidden();
-
-    // The counter also leads to a conversation with Mori (ink knot "mori").
-    await step(page, 1, { interact: true });
-    await expect(shop).toBeVisible();
+    // The counter leads back to the conversation with Mori (ink knot "mori"), and its goodbye ends it.
     await shop.getByRole("button", { name: "Talk to Mori" }).click();
     await expect(shop).toBeHidden();
-    const dialogue = page.getByTestId("dialogue");
-    // Before the first talk with Kaito, Mori sends Seki to him at Neon Koi (G-034).
     await expect(dialogue).toContainText("He's waiting for you at the Neon Koi");
+    await dialogue.getByRole("button", { name: /I have to go/ }).click();
     await dialogue.getByRole("button", { name: /End conversation/ }).click();
     await expect(dialogue).toBeHidden();
     await step(page, 1);
