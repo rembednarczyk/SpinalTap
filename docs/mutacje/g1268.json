@@ -26,10 +26,10 @@
    "zamiana": "tc(w.omega)"
   },
   {
-   "nazwa": "hamulec puszcza koło, które mógł trzymać",
+   "nazwa": "hamulec z momentem w stronę obrotu",
    "plik": "packages/sim/src/world/vehicle/wheel-spin.ts",
-   "tekst": "  if (Math.abs(hold) <= brake) return 0;",
-   "zamiana": "  if (Math.abs(hold) <= 0.5 * brake) return 0;"
+   "tekst": "  const held = Math.sign(hold) * brake;",
+   "zamiana": "  const held = -Math.sign(hold) * brake;"
   }
  ]
 }
