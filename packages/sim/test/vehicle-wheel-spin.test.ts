@@ -122,7 +122,7 @@ describe("a car driven over a field of blocks (G-1268, `car:probe field`)", () =
     let deep = 0;
     for (let i = 0; i < 18 * 60; i++) {
       driveCar(car, { ...GAS, throttle: 0.3 }, g, DT);
-      // From the drive's second step, as the probe counts (`SET_DOWN`): the first tells how it was set down.
+      // From the drive's second step, as the probe counts (`SET_DOWN`): the first starts from the car set down.
       if (i >= 1) deep = Math.max(deep, floorUnder(model, spec, car, g));
     }
     expect(deep).toBeLessThanOrEqual(0.02);

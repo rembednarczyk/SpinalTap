@@ -3352,6 +3352,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: architekt (docs/adr/0120)
 - Test przyjęcia: ADR-0120 D3 opisuje przypadek up = Infinity i jego wynik
 
+### G-1287 Zapis i wczytanie auta pełzającego po polu bloczków rozjeżdża tor do 2 m (także na main)
+- Ważność: S4 · Zasięg: auto pełzające z kontrolą trakcji po polu bloczków, zapis i wczytanie w trakcie jazdy
+- Opis: Źródło: weryfikacja v1714 (13.12), sonda zapisu z cięciem co 3 kroki (carsSnapshot, JSON, restoreCars). Na polu bloczków (car:probe field) tor po wczytaniu rozjeżdża się z torem bez zapisu: datsun 0.1,0 na main 56/160 cięć do 2,05 m, z G-1268 33/160 do 1,34 m; hatchback 0.05,0.9: 55 i 52. Klasa G-1234 (stan kontaktu, np. punkt styku, nie trafia do zapisu). Lądowanie, zrzut przodem i pełzanie pod górę: 0 rozjazdów na 1120 cięć.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/saved-cars.ts)
+- Test przyjęcia: auto na polu bloczków zapisane i wczytane w dowolnym kroku jedzie co do bitu jak bez zapisu (sonda save na polu: 0 rozjazdów)
+
+### G-1288 Koło i nadwozie przy poślizgu łączonym nie wymieniają jednego impulsu: obrót z pełnej siły wzdłużnej, nadwozie po elipsie tarcia
+- Ważność: S4 · Zasięg: auto w poślizgu łączonym (zakręt na gazie albo hamulcu, e > 1 w elipsie tarcia)
+- Opis: Źródło: weryfikacja v1714 (13.12), uwaga do G-1268. tyre.ts: obrót koła rozwiązany (spinAfter) z pełną siłą wzdłużną along(), a nadwozie po elipsie tarcia dostaje k·fx, gdy e > 1. Przy poślizgu łączonym koło oddaje nadwoziu mniej impulsu, niż samo straciło. Elipsa wewnątrz rozwiązania psuła test poślizgu ogona vehicle-physics (0,193 przy progu 0,14), dlatego G-1268 zostawił ją po rozwiązaniu. Niespójność częściowa, nie blokuje.
+- Status: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/tyre.ts)
+- Test przyjęcia: koło w poślizgu łączonym (e > 1) i nadwozie wymieniają ten sam impuls wzdłużny co do 0,01 N·s na podkrok, test poślizgu ogona vehicle-physics nadal zielony
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

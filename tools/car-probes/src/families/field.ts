@@ -40,8 +40,10 @@ export const isKick = (off: number): boolean => off > KICK;
 /** Deep in a block: the floor under the ground by more than this (m). */
 const DEEP = 0.02;
 /**
- * The first step of the drive whose floor counts (G-1268, the user's decision of 13.12): after step 0 the floor
- * tells how the car was set down at (0, 0) with blocks under it, not how it drives (a hatchback 1.9-2.4 cm there).
+ * The first step of the drive whose floor counts (G-1268, the user's decision of 13.12). Step 0 is already a step
+ * of the physics, from the car set down at (0, 0) with blocks under it: mostly it tells how it was set down (a
+ * datsun at 0.05, 0.9 2.44 cm on main and with the fix alike), but not only (a hatchback there 2.42 cm, 1.86 on main,
+ * under the 3 cm of G-1267's E1; verification v1714). The measure leaves it out all the same.
  */
 export const SET_DOWN = 1;
 
@@ -84,7 +86,7 @@ const run = (m: SimModules, c: FieldCase): Row => {
       kick = Math.max(kick, off);
       if (isKick(off)) kicks++;
     }
-    // The floor from the drive's second step (`SET_DOWN`): the first is the car set down with blocks under its floor.
+    // The floor from the drive's second step (`SET_DOWN`): the first starts from the car set down on blocks.
     if (i >= SET_DOWN) {
       const u = m.bodyGround.bodyUnder(c.model, spec, car, g, false);
       deep = Math.max(deep, u);
