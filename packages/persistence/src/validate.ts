@@ -25,6 +25,7 @@ import { findContractWave2Error, findEncountersError, findGangStandingsError, fi
 import { findProgressionError } from "./validate-progression";
 import { findEntityError, findReinforcementsError, findStrayBodiesError } from "./validate-entities";
 import { findCarsError } from "./validate-cars";
+import { findPoliceError } from "./validate-police";
 
 type Json = Record<string, unknown>;
 
@@ -48,6 +49,9 @@ export const findSchemaError = (s: Json): string | null => {
   // ADR-0097 (v52): the player's cars.
   const carsError = findCarsError(s.cars);
   if (carsError) return carsError;
+  // ADR-0116 stage 5b (v59): Tessen's calls and its units on them.
+  const policeError = findPoliceError(s.police);
+  if (policeError) return policeError;
   const st = s.streaming;
   if (!isObject(st) || !Array.isArray(st.loadedChunks) || !st.loadedChunks.every((c) => typeof c === "string")) return "streaming";
   // ADR-0038: leaves of resident doors that are moving or about to close.
