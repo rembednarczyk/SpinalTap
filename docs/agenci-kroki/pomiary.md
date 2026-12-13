@@ -13,6 +13,7 @@ Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). Czytasz ją, gdy 
 - **Sonda aut trzy razy (decyzja użytkownika 12.12).** Przy zmianie fizyki pojazdu puszczasz `pnpm car:probe all --ref origin/main --out <scratchpad>/<zadanie>-probe` (werdykt z flagą REGRESJA, `docs/agenci-kroki/car-probe.md`) przed poprawką, po pierwszym działającym commicie poprawki i na końcu. Każda nowa przewrotka, skok albo różnica zapisu wobec main w drugim przebiegu zatrzymuje dalszą pracę: najpierw ją naprawiasz albo oddajesz liczby w raporcie.
 - `pnpm bench:ab <A> <B> --vitest <plik> --name "<test>"` mierzy czas parami przeplatanymi przy niskim obciążeniu.
 - `pnpm bench:memo --ref origin/main --out <scratchpad>/<zadanie>-memo` mierzy ns na wywołanie gorących pamięci treści, HEAD wobec refu, z flagą ponad szumem (ADR-0122 P7, `docs/agenci-kroki/bench-memo.md`).
+- Pamięć wyników (ADR-0122 P22, `tools/seki-cache`): `car:probe`, `reach:equal` (też w `lublin:pomiary`) i `hashes:check` biorą bazę policzoną wcześniej dla tego samego kodu z `/tmp/seki-cache` i piszą wtedy `baza: z pamięci <klucz>`, więc powtórkę wołasz bez obawy o slot; `--bez-pamieci` wołasz tylko, gdy wątpisz w bazę (np. zmiana poza `packages`, której klucz nie widzi), a stan pamięci pokazuje `pnpm seki-cache`.
 
 ## Przegląd mapy
 - Po scaleniu #579 kurator zaczyna przegląd od `pnpm topo:review --out <scratchpad>/topo-<zadanie>`.

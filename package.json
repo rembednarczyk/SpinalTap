@@ -69,6 +69,7 @@
     "ci:czekaj": "bash tools/orkiestracja/ci-czekaj.sh",
     "stan": "bash tools/orkiestracja/stan.sh",
     "car:probe": "node tools/car-probes/src/car-probe-cli.ts",
+    "seki-cache": "node tools/seki-cache/src/cli.ts",
     "mutate": "node tools/dowod/src/mutate.ts",
     "dowod": "node tools/dowod/src/dowod.ts",
     "wt:start": "node tools/wt-start/src/wt-start.ts",

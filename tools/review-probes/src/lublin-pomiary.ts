@@ -1,11 +1,13 @@
 /**
- * `pnpm lublin:pomiary --ref <ref> [--out <dir>] [--work <dir>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30]`
+ * `pnpm lublin:pomiary --ref <ref> [--out <dir>] [--work <dir>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30] [--bez-pamieci]`
  * (ADR-0122 P1): the measures of a Lublin step HEAD against a ref in one command, one after another, each into its own
  * file under `--out`: `reach:equal`, `ring:edge`, `tiles:measure`, the heap in node on the way start -> the quay's
  * east (with and without `release`, the median of `--runs` runs, each its own process, the trees interleaved) and the
  * glitch scan (the scan's test on HEAD, then `scan:diff <ref> report`). Writes `pomiary.json` and `pomiary.txt` (the
  * table of `pomiary-report.ts`) and prints the table. Exit 1 on a flag (a game not equal, misses, ghosts, new keys),
- * 2 when a measure failed to run (the others still run).
+ * 2 when a measure failed to run (the others still run). The ref's side of `reach:equal` comes from the memory of
+ * results (`tools/seki-cache`, ADR-0122 P22) when the ref's code tree was measured before (`baza: z pamięci <key>
+ * (reach)`, `--bez-pamieci` measures it again); the heap and the tiles carry times, so both trees run anew each time.
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,10 +20,10 @@ import { type Pomiary, type Result, errorsOf, flagsOf, heapSideOf, pomiaryTable,
 
 const MEASURES = ["reach", "ring", "tiles", "heap", "scan"] as const;
 type Measure = (typeof MEASURES)[number];
-const USAGE = "usage: pnpm lublin:pomiary --ref <ref> [--out <dir>] [--work <dir>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30]";
+const USAGE = "usage: pnpm lublin:pomiary --ref <ref> [--out <dir>] [--work <dir>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30] [--bez-pamieci]";
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
-  options: { ref: { type: "string" }, out: { type: "string" }, work: { type: "string" }, only: { type: "string" }, runs: { type: "string" }, steps: { type: "string" } },
+  options: { ref: { type: "string" }, out: { type: "string" }, work: { type: "string" }, only: { type: "string" }, runs: { type: "string" }, steps: { type: "string" }, "bez-pamieci": { type: "boolean" } },
 });
 if (!opt.ref || positionals.length > 0) {
   console.error(USAGE);
@@ -59,10 +61,15 @@ const command = (args: readonly string[], log: string, ok: readonly number[], cm
   return code;
 };
 
+/** The measures whose ref side came from the memory of results (`tools/seki-cache`): the measure and the key. */
+const fromMemory: Record<string, string> = {};
+
 const reach = () => {
   const t0 = Date.now();
-  command([join(SRC, "reach-equal.ts"), ref, "--work", work, "--out", join(out, "reach-equal.json")], "reach-equal.log", [0, 1]);
-  return reachOf(JSON.parse(readFileSync(join(out, "reach-equal.json"), "utf8")), seconds(t0));
+  command([join(SRC, "reach-equal.ts"), ref, "--work", work, "--out", join(out, "reach-equal.json"), ...(opt["bez-pamieci"] ? ["--bez-pamieci"] : [])], "reach-equal.log", [0, 1]);
+  const json = JSON.parse(readFileSync(join(out, "reach-equal.json"), "utf8")) as Parameters<typeof reachOf>[0] & { baseFromMemory?: string | null };
+  if (json.baseFromMemory) fromMemory.reach = json.baseFromMemory;
+  return reachOf(json, seconds(t0));
 };
 
 const ring = () => {
@@ -145,9 +152,10 @@ const main = async (): Promise<number> => {
   }
   const p = { ...names, load: { start: load0, end: loadNow() }, seconds: seconds(t0), ...results } as Pomiary;
   const text = pomiaryTable(p);
-  writeFileSync(join(out, "pomiary.json"), `${JSON.stringify({ ...p, flags: flagsOf(p), errors: errorsOf(p) }, null, 1)}\n`);
-  writeFileSync(join(out, "pomiary.txt"), `${text}\n`);
-  console.log(`${text}\ndane: ${join(out, "pomiary.json")}`);
+  const memory = Object.entries(fromMemory).map(([m, key]) => `baza: z pamięci ${key} (${m})`);
+  writeFileSync(join(out, "pomiary.json"), `${JSON.stringify({ ...p, baseFromMemory: fromMemory, flags: flagsOf(p), errors: errorsOf(p) }, null, 1)}\n`);
+  writeFileSync(join(out, "pomiary.txt"), `${[text, ...memory].join("\n")}\n`);
+  console.log(`${[text, ...memory].join("\n")}\ndane: ${join(out, "pomiary.json")}`);
   return errorsOf(p).length ? 2 : flagsOf(p).length ? 1 : 0;
 };
 

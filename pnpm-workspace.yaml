@@ -27,3 +27,4 @@ packages:
   - "tools/wt-start"
   - "tools/czekaj"
   - "tools/sonda"
+  - "tools/seki-cache"

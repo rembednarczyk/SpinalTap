@@ -288,6 +288,8 @@ importers:
 
   tools/review-probes: {}
 
+  tools/seki-cache: {}
+
   tools/shots:
     devDependencies:
       typescript:
