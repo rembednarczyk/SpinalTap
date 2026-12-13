@@ -187,6 +187,31 @@
 .subs__history[aria-expanded="true"] { color: var(--cyan); border-color: var(--cyan); }
 .subs__line { margin: 0 0 6px; font-size: calc(18px * var(--subs-scale, 1)); line-height: 1.35; }
 .subs__line--past { opacity: 0.55; }
+/* The lines of a step come one at a time (ADR-0124): the ones said before the current one step back. */
+.subs__line--before { opacity: 0.55; }
+/* The way on while a line is said: a click, a tap or E skips it, held to the end of the step. */
+.subs__next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 8px 6px auto;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  background: transparent;
+  border: 1px solid rgba(40, 220, 255, 0.4);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.subs__key {
+  padding: 0 4px;
+  font: inherit;
+  font-size: 11px;
+  border: 1px solid currentColor;
+}
 .subs__line--narration { font-style: italic; color: var(--magenta); }
 .subs__speaker {
   margin-right: 10px;

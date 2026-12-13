@@ -1,7 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 import { arcLayout } from "../packages/ui/src/dialogue/wheel-layout";
 import { type Step, allSteps } from "./dialogue-steps";
-import { freeze, place, step, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
+import { freeze, place, sayAll, step, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
 
 /**
  * Every step of every conversation in both languages fits the subtitle box without scrolling
@@ -37,6 +37,8 @@ const openTalk = async (page: Page) => {
   await step(page, 1);
   await step(page, 1, { interact: true });
   await expect(page.getByTestId("dialogue")).toContainText("walking corpse");
+  // The wheel comes up once Kaito's lines are said (ADR-0124).
+  await sayAll(page);
   // The worst case beside the box: a wheel of six options, cloned from the real one.
   await page.evaluate((points) => {
     const wheel = document.querySelector<HTMLElement>(".wheel");

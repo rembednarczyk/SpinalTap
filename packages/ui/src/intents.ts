@@ -36,6 +36,10 @@ export interface StartSaveIntents {
 export interface DialogueIntents {
   choose(index: number): void;
   closeDialogue(): void;
+  /** On to the next line of the step being said (ADR-0124); after the last one, the options. */
+  skipLine(): void;
+  /** Straight to the end of the step being said: the options at once (ADR-0124). */
+  skipLines(): void;
 }
 
 /** The open shop counter (clinic, Oyaji, the yatai). */
