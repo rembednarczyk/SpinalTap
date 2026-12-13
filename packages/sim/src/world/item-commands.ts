@@ -115,6 +115,9 @@ const takeLootLine = (ctx: SimContext, cmd: Command<"take-loot">): void => {
   noteHookLoot(ctx, container.key, r.taken);
 };
 
+/** Picks up a whole container on the spot (a fallen weapon, ADR-0119 E3), as `take-loot` of every line. */
+export const takeWholeContainer = (ctx: SimContext, containerKey: string): void => takeLootLine(ctx, { type: "take-loot", containerKey, line: "all" });
+
 /** Takes what `drop-item` names out of the bag: the loot line it becomes and the domain without it; null if refused. */
 const takeOutForDrop = (domain: Domain, cmd: Command<"drop-item">): { line: LootLine; next: Domain } | null => {
   const { inventory, equipment } = domain;

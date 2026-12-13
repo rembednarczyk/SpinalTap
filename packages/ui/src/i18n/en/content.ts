@@ -136,6 +136,7 @@ export const enContent = {
   "interior.alchemia-shop-l3-w1": "NOODLE BOX, synth-food shop",
   "interior.alchemia-shop-l3-w2": "ARCADIA, VR parlour",
   "prompt.loot": "Search",
+  "prompt.weapon": "Pick up the weapon",
   // Observation hooks of contracts (ADR-0032): the tracker line once found.
   "hook.eliminate_1": "Every hour the crew boss steps aside on his own",
   "hook.eliminate_2": "At 2:00 the street ganger leaves his post for a quarter of an hour",

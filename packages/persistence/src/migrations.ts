@@ -469,6 +469,8 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v59 -> v60 (ADR-0116 stage 5b2): a patrol car's crew at its doors in the clips, optional. An older
   // save has none in a clip (its crew got out and in at once): written as no `acts`, so only the version changes.
   59: (old) => ({ ...old, version: 60 }),
+  // v60 -> v61 (ADR-0119 E3): a fallen weapon's container (`style` "weapon"); an older save has none.
+  60: (old) => ({ ...old, version: 61 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

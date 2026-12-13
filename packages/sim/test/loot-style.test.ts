@@ -157,24 +157,31 @@ describe("bad luck in play", () => {
     if (byPlayer) g.lastHitBy = sim.player()!.id;
     sim.step();
     const bag = sim.domain.loot.containers.find((c) => c.key === "loot:style-4200")!;
-    return { sim, bag };
+    // The shotgun in its hand falls beside its body, out of the bag (ADR-0119 E3).
+    const fallen = sim.domain.loot.containers.find((c) => c.key === "weapon:style-4200")!;
+    return { sim, bag, fallen };
   };
 
   it("after 8 pieces below rare, the next piece from an enemy she defeats is rare at least", () => {
-    const { sim, bag } = unluckyEnforcer(true);
-    const shotgun = bag.lines.find((l) => l.kind === "item" && l.item === "raijin12");
-    expect(shotgun?.kind === "item" && RARITIES.indexOf(shotgun.rarity) >= RARITIES.indexOf("rare")).toBe(true);
-    // The count starts again with it; the bag's other rolled pieces (if any) count on from there.
+    const { sim, bag, fallen } = unluckyEnforcer(true);
+    const shotgun = fallen.lines[0];
+    expect(shotgun?.kind === "item" && shotgun.item === "raijin12" && RARITIES.indexOf(shotgun.rarity) >= RARITIES.indexOf("rare")).toBe(true);
+    expect(bag.lines.some((l) => l.kind === "item" && l.item === "raijin12")).toBe(false);
+    // The count starts again with it (the table's first piece); the bag's other rolled pieces (if any) count on from there.
     // In the Hebi table the rolled tiers are the weapons and garments (mods and the grip have fixed ones).
-    const after = bag.lines.slice(bag.lines.indexOf(shotgun!) + 1).filter((l) => l.kind === "item" && hasItemLevel(l.item));
+    const after = bag.lines.filter((l) => l.kind === "item" && hasItemLevel(l.item));
     expect(sim.domain.progression.unlucky).toBeLessThanOrEqual(after.length);
   });
 
   it("the bag of an enemy someone else killed neither counts nor is lifted", () => {
-    const { sim, bag } = unluckyEnforcer(false);
+    const { sim, bag, fallen } = unluckyEnforcer(false);
     expect(sim.domain.progression.unlucky).toBe(PITY_AFTER);
     const grade = { source: 1, player: 1, rng: deriveRandom(5, "loot:style-4200:grade") };
-    expect(bag.lines).toEqual(rollLootFor(LOOT_TABLES.hebi_enforcer, deriveRandom(5, "loot:style-4200"), grade, { style: [] }).lines);
+    const rolled = rollLootFor(LOOT_TABLES.hebi_enforcer, deriveRandom(5, "loot:style-4200"), grade, { style: [] }).lines;
+    // Its shotgun as rolled, fallen beside it (ADR-0119 E3); the rest in the bag.
+    const shotgun = rolled.findIndex((l) => l.kind === "item" && l.item === "raijin12");
+    expect(fallen.lines).toEqual([rolled[shotgun]]);
+    expect(bag.lines).toEqual(rolled.filter((_, i) => i !== shotgun));
   });
 });
 

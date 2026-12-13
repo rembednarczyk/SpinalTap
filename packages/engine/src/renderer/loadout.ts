@@ -1,6 +1,5 @@
 import type { AppearanceDescriptor, GarmentMeshId, GarmentSlot, PaletteKey, WeaponLook, WeaponSlot } from "@seki/core";
 import { type AbstractMesh, type Mesh, MeshBuilder, Quaternion, type Scene, TransformNode, Vector3 } from "../babylon";
-import { applyOutline } from "../npr/outline";
 import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./characters";
@@ -13,6 +12,7 @@ import type { AnchorBone, HumanoidRetarget } from "./model-rig";
 import { meleeWrist } from "./melee-poses";
 import { longGunInHands } from "./two-hand-hold";
 import { type GunKind, LONG_GUN, MELEE_HOLD, WEAPON_MODEL, type WeaponMounts, isGunKind, isMeleeKind, muzzleInMount } from "./weapon-mount";
+import { dressWeapon } from "./weapon-dress";
 
 /** The node's world matrix now, its parents' first: the rig moved this frame, before the scene renders. */
 const freshWorld = (node: TransformNode) => {
@@ -387,24 +387,7 @@ export class Loadouts {
     holder.setEnabled(false);
     const mounted: Mounted = { look, node: holder };
     s.mounted[place] = mounted;
-    const model = WEAPON_MODEL[look];
-    if (!model.kind || !this.mounts.has(model.kind)) {
-      // Melee weapons and missing models: a plain shape along the forearm axis.
-      const box = MeshBuilder.CreateBox(`${holder.name}-box`, { width: 0.03, height: look === "blade" ? 0.62 : look === "baton" ? 0.5 : 0.2, depth: 0.04 }, this.scene);
-      box.material = this.materials.get("gun");
-      box.parent = holder;
-      box.position.y = look === "blade" || look === "baton" ? -0.25 : -0.1;
-      box.isPickable = false;
-      applyOutline(box);
-      this.onMeshes([box]);
-      return;
-    }
-    void this.mounts.mount(holder, model.kind, holder.name, "hand").then((pivot) => {
-      // Replaced or gone, its holder was disposed; let go (`letGo`), it still takes its model.
-      if (!pivot || holder.isDisposed()) return pivot?.dispose();
-      pivot.scaling.scaleInPlace(model.scale);
-      this.onMeshes(pivot.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0));
-    });
+    dressWeapon(holder, look, { scene: this.scene, materials: this.materials, mounts: this.mounts, onMeshes: this.onMeshes });
   }
 
   /**
