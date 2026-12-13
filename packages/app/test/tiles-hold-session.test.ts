@@ -4,10 +4,10 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { MapTileStream, openMapTiles } from "@seki/sim/map-tiles";
-import { METRO_STATIONS, metroStationSite, stateHash } from "@seki/sim";
+import { CRIME_REACH, METRO_STATIONS, metroStationSite, stateHash } from "@seki/sim";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
-import { QUAY, START } from "../../sim/test/fixtures/tile-registry";
+import { INDEX, QUAY, START } from "../../sim/test/fixtures/tile-registry";
 import { GameSession } from "../src/game-session";
 import { diskPort, noteGhostReads } from "./fixtures/ring-ghosts";
 import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
@@ -87,10 +87,11 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
     // The load's hold let go: the start's tiles leave with the next frame.
     s.render(0);
     expect(held.registry.holds(START.x, START.z)).toBe(false);
+
   });
 
   it("rides the metro from Podzamcze to the quay, the frames at the kiosk letting go of what they left", async () => {
-    const { s, ui, stream, reads } = await overStart();
+    const { s, ui, stream, reads, held } = await overStart();
     const machine = METRO_STATIONS.find((m) => m.id === "targ")!.entrances[0]!;
     const p = s.sim.player()!;
     p.position = p.prevPosition = { ...machine.ticket };
@@ -111,5 +112,10 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
     }
     expect(s.sim.domain.metro.ride?.to).toBe("doki");
     expect(reads).toEqual([]);
+    // A street crime within reach of her platform stands over content in (`crimeInReach`, #1650): read as the city does.
+    const onMap = (x: number, z: number) => INDEX.tiles.some((t) => t.chunks.some((c) => x >= c.bounds.minX && x <= c.bounds.maxX && z >= c.bounds.minZ && z <= c.bounds.maxZ));
+    const round = Array.from({ length: 64 }, (_, k) => ({ x: stop.x + ((CRIME_REACH * (1 + (k % 4))) / 4) * Math.cos(k / 2.5), z: stop.z + ((CRIME_REACH * (1 + (k % 4))) / 4) * Math.sin(k / 2.5) }));
+    expect(round.filter((at) => onMap(at.x, at.z)).length).toBeGreaterThan(32);
+    expect(round.filter((at) => onMap(at.x, at.z) && !held.registry.holds(at.x, at.z))).toEqual([]);
   });
 });

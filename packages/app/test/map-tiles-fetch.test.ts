@@ -45,6 +45,27 @@ describe("the game's map tile port (ADR-0114 E1a)", () => {
     expect(asked).toEqual([{ url: "map/index.json", cache: "no-cache" }, { url: "map/1_0.props.json?v=0123456789ab" }]);
   });
 
+  it("gives up a request that takes longer than its limit, aborting it, and fails as a server's error does (ADR-0115 B3c8d)", async () => {
+    vi.useFakeTimers();
+    try {
+      const { get } = server({ "map/index.json": INDEX });
+      let signal: AbortSignal | undefined;
+      // The layer's request hangs for good; the index comes.
+      const hanging: Fetch = (url, init) => (url.startsWith("map/index.json") ? get(url, init) : ((signal = init?.signal), new Promise(() => {})));
+      const port = fetchTilePort("map/", hanging, 1000);
+      await port.index();
+      const load = port.load("1_0", "chunks");
+      const failed = expect(load).rejects.toThrow("map/1_0.chunks.json?v=cccccccccccc: no answer in 1 s");
+      await vi.advanceTimersByTimeAsync(999);
+      expect(signal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await failed;
+      expect(signal?.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("fails on a missing file and on an index of another format", async () => {
     await expect(fetchTilePort("map/", server({ "map/index.json": INDEX }).get).load("9_9", "chunks")).rejects.toThrow("map/9_9.chunks.json: HTTP 404");
     await expect(fetchTilePort("map/", server({ "map/index.json": { ...INDEX, format: 7 } }).get).index()).rejects.toThrow("map/index.json: map tile format 7");
