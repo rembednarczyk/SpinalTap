@@ -8,6 +8,11 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v59: Tessen's patrol cars on calls (ADR-0116 stage 5b, G-1211): the calls not yet answered and
+ * the units on theirs (`police`), each with its stage, its way and where along it, its counters,
+ * its body as a car's (absent with none) and its crew's keys (`security:<n>@<since>`, G-202). The
+ * patrols on their beats are not saved: their timetable is the seed's and the clock's. An older
+ * save has none out, an empty list, written as no `police` at all: the migration changes only the version.
  * v58: a parked car she took is named by its place in every flag (`parked-taken:<x,z>`, G-978,
  * ADR-0115 v58): the flags of an older save that name it by its index in the list of that time
  * (`parked-taken:<n>`, 21.11-26.11) get its place from a frozen table, and one the table does
@@ -117,7 +122,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 58;
+export const SAVE_SCHEMA_VERSION = 59;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -505,6 +510,52 @@ export interface CarSnapshot {
   readonly rightings?: { readonly n: number; readonly stood: number };
 }
 
+/**
+ * A saved unit's beat lies below this (ADR-0116 §4: two a district, six beats on today's map): a save
+ * names no beat past it. A beat the map does not know is dropped on loading (`police-save.ts`).
+ */
+export const MOST_POLICE_BEATS = 64;
+
+/** The stages of a unit of Tessen's on a call, in their order (ADR-0116 §4). */
+export type PoliceStageName = "respond" | "arrive" | "dismount" | "engage" | "remount" | "return";
+
+/** A call to Tessen (ADR-0116 §4, v59): where, what for (the place of a crime foiled to secure) and for how long (s). */
+export interface PoliceCallSnapshot {
+  readonly at: Vec3;
+  readonly kind: "secure";
+  readonly seconds: number;
+}
+
+/**
+ * A patrol car of Tessen's on a call (ADR-0116 §4, v59): its beat, the call, its stage, its way (the
+ * line and the speeds along it, as found: a load does not look for it again) and how far along it it
+ * is (m), the counters of its stage and its driving, its driver's controls, its body as a car's
+ * (absent while it drives on with none, out of her range) and the keys of its crew out of it
+ * (`security:<n>@<since>`, G-202; absent with none out).
+ */
+export interface PoliceUnitSnapshot {
+  readonly unit: number;
+  readonly call: PoliceCallSnapshot;
+  readonly stage: PoliceStageName;
+  readonly path: { readonly points: readonly (readonly [number, number])[]; readonly speeds: readonly number[]; readonly cost: number };
+  readonly along: number;
+  readonly left: number;
+  readonly stuck: number;
+  readonly ghost: number;
+  readonly unseen: number;
+  readonly aside: number;
+  readonly blocked: number;
+  readonly input: DriveInput;
+  readonly car?: CarSnapshot;
+  readonly crew?: readonly string[];
+}
+
+/** Tessen's calls and its units on them (ADR-0116 stage 5b, v59). Absent with none of either. */
+export interface PoliceSnapshot {
+  readonly calls: readonly PoliceCallSnapshot[];
+  readonly units: readonly PoliceUnitSnapshot[];
+}
+
 export interface SaveSnapshot {
   readonly version: typeof SAVE_SCHEMA_VERSION;
   readonly seed: number;
@@ -544,6 +595,8 @@ export interface SaveSnapshot {
   readonly lastThreat?: ThreatSnapshot;
   /** The player's cars (ADR-0097, v52), oldest first. Absent with none. */
   readonly cars?: readonly CarSnapshot[];
+  /** Tessen's calls and its patrol cars on them (ADR-0116 stage 5b, v59). Absent with none. */
+  readonly police?: PoliceSnapshot;
   /** Serialized ink story state (inkjs JSON). */
   readonly narrative: string | null;
   readonly meta: { readonly label: string; readonly objective: string };

@@ -45,8 +45,8 @@ const findDriveError = (c: Json, model: VehicleModel): string | null => {
   return null;
 };
 
-/** One saved car (ADR-0097, v52). */
-const findCarError = (c: unknown): string | null => {
+/** One saved car (ADR-0097, v52); also a patrol car's on a call (ADR-0116 stage 5b, `validate-police.ts`). */
+export const findCarError = (c: unknown): string | null => {
   if (!isObject(c)) return "car";
   if (typeof c.model !== "string" || !(SAVED_MODELS as readonly string[]).includes(c.model)) return "car model";
   if (!Number.isInteger(c.tint) || (c.tint as number) < 0) return "car tint";
