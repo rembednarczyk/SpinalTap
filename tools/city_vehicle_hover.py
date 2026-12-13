@@ -1,7 +1,8 @@
 """Tessen's patrol car on repulsors (ADR-0116 stage 2): Karol Miklas's Merc Hovercar baked into
 packages/app/public/city/vehicles/ as the look `veh-tessen` of the body `tessen-hover`, as the looks of
 `city_vehicle_looks` are: `veh-tessen.glb` (near, `-lite` for the Low quality, `-far`, on the city kit's palette) and
-`veh-tessen-hi.glb` (the close-up on its own skin of 2048 texels, the driver's door and the cabin she sits in).
+`veh-tessen-hi.glb` (the close-up on its own skin of 2048 texels, the driver's door and the cabin she sits in, and the
+other seat's door, ADR-0116 stage 5b2: the crew gets in and out on both sides).
 
 The source is one skin for the whole car (no material per part, as the Porsche's and the Datsun's have), so its
 parts are named by the skin's regions (`city_vehicle_hover_table.REGIONS`), by place and by colour. It is fitted
@@ -209,13 +210,29 @@ def _text(V, names):
     return V, names
 
 
+def _mirrored(V):
+    """Triangles [T, 3, A] (x, y, z, the normal, UVs) turned over the car's middle (x to -x), wound the other way."""
+    M = V[:, ::-1].copy()
+    M[..., 0] *= -1
+    M[..., 3] *= -1
+    return M
+
+
+def _passenger_door(V, glass, keep):
+    """The other seat's door cut out as the driver's is (ADR-0116 stage 5b2), along the same outline mirrored: the
+    body turned over its middle, cut, turned back. Returns (V2, src, door) as `cut_door`; `keep` the triangles left
+    whole (the pods and the driver's door). Its skin keeps its own UVs (the "TESSEN" on it reads the right way)."""
+    V2, src, door = cut_door(_mirrored(V), glass, keep, T.DOOR, T.DOOR_SIDE)
+    return _mirrored(V2), src, door
+
+
 def _cabin(door):
     """The built cabin (`city_vehicle_cabin`) as the body's and the door card's triangles, normals and skin UVs: the
     card lined from the door's skin `door` [T, 3, 3] (its glass left out) and its window frame's faces over the belt."""
     n = np.cross(door[:, 1] - door[:, 0], door[:, 2] - door[:, 0])
     frame = door[(door.mean(1)[:, 1] > T.CABIN['belt']) & (n[:, 0] > 0)]
     out = []
-    for Q, C, U in cabin(T.CABIN, T.SEAT, door, frame):
+    for Q, C, U in cabin(T.CABIN, T.SEAT, door, frame, passenger_card=False):
         uv = np.zeros(U.shape)
         for name in set(C.tolist()):
             uv[C == name] = cell_uv(U[C == name], cell_of(name))
@@ -237,16 +254,20 @@ def _close_up(F, N, uv, part, bar, credit):
     glass = HM == 'glass'
     pods = np.isin(HM, ('pod', 'pod-dark', 'ring'))
     V2, src, door = cut_door(V, glass, pods, T.DOOR, T.DOOR_SIDE)
+    V2, src2, door_r = _passenger_door(V2, glass[src], pods[src] | door)
+    src, door = src[src2], door[src2]
     pods, glass = pods[src], glass[src]
     (CP, CN, CUV), (DP, DN, DUV) = _cabin(V2[door & ~glass][..., :3])
     c = V2[..., :3].mean(1)
     corner = [pods & (np.sign(c[:, 0]) == sx) & (np.sign(c[:, 2]) == sz) for sz in (1, -1) for sx in (1, -1)]
     housing, red, cyan = bar
     lamp = lambda Q, cell: (Q, flat_normals(Q), flat_uv(len(Q), cell))
-    rest = ~door & ~pods
+    rest = ~door & ~door_r & ~pods
     groups = [(V2[rest][..., :3], V2[rest][..., 3:6], V2[rest][..., 6:8]), (CP, CN, CUV), lamp(housing, 'bar')]
     groups += [(V2[k][..., :3], V2[k][..., 3:6], V2[k][..., 6:8]) for k in corner]
     groups += [lamp(red, 'red'), lamp(cyan, 'cyan'), (np.concatenate([V2[door][..., :3], DP]), np.concatenate([V2[door][..., 3:6], DN]), np.concatenate([V2[door][..., 6:8], DUV]))]
+    # The other seat's door last, unlined: the engine makes it solid as the sink's last range (`solidDoor`).
+    groups += [(V2[door_r][..., :3], V2[door_r][..., 3:6], V2[door_r][..., 6:8])]
     P = np.concatenate([g[0] for g in groups])
     Nn = np.concatenate([g[1] for g in groups])
     UV = np.concatenate([g[2] for g in groups])
@@ -257,6 +278,8 @@ def _close_up(F, N, uv, part, bar, credit):
     parts = [{'first': a, 'count': n} for a, n in m['parts']]
     extras = {'size': [round(float(x), 3) for x in np.ptp(P.reshape(-1, 3), 0)], 'styles': ['veh-hi'], 'skin': KEY,
               'pods': parts[:4], 'beacon': {'red': parts[4], 'cyan': parts[5]}, 'door': {**parts[6], 'lined': True},
+              # The other seat's door (ADR-0116 stage 5b2: the patrol car's crew gets in and out on both sides).
+              'doorRight': parts[7],
               # Her hips in the cabin (the engine's frame: x to the driver's right), for the scan's probes; the
               # simulation's seat is a car's, 0.33 m up, under this floor (ADR-0116 stage 3).
               'seat': [round(-T.SEAT[0], 3), T.SEAT[1], T.SEAT[2]],

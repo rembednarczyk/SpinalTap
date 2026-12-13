@@ -549,3 +549,25 @@ Testy:
 - Mutacje (`docs/mutacje/feat-adr0116-5b-zapis-zaloga.json`): po v1709 14/14 padają, w tym załoga przy heacie innej frakcji, rewir bez granicy, droga bez długości i nieznany rewir przy wczytaniu. Bez `along`, bez bryły i bez kluczy załogi w zapisie, bez migracji 58→59, `AT_DOOR` 0,8, `IN_REACH` 1,0, `BESIDE` 1,6, `CREW_WAIT` bez końca, heat 0 odsyła załogę, załoga bez tolerancji.
 - `persistence/test/police-save`: migracja, kodek i walidator.
 - Złoty hash `sim/test/determinism` zmienia się tylko przez numer wersji zapisu: 8bf0ead5 → 1d4e735c, a przy `SAVE_SCHEMA_VERSION` 58 na tej gałęzi wychodzi 8bf0ead5. Na podłodze testowej nie ma wezwań. Hash zmieniony ręcznie (`vitest -u`) decyzją użytkownika z 13.12 (`docs/decyzje.md`).
+
+## Wykonanie (etap 5b2, 13.12)
+Prośba użytkownika z 13.12: załoga radiowozu nie miała animacji wsiadania i wysiadania, a drzwi się nie otwierały (odstępstwo 5b).
+
+- **Klipy graczki dla załogi** (wzorzec: punkt wejścia przy drzwiach i klip, jak zadanie „enter vehicle” w GTA, ADR-0097). Akt strażnika to ten sam `CarActState` co graczki (`CAR_ACT`, `startAct`, `stepAct`, `doorTarget`), trzymany w jednostce (`PoliceUnit.acts`: klucz, strona, akt). W `dismount` obaj wysiadają klipem wysiadania, kierowca lewymi drzwiami, drugi prawymi. W klipie strażnik stoi tam, gdzie klip go stawia, a jego AI czeka (`atCarDoor`). W `remount` każdy idzie do swoich drzwi, robi ostatnie kroki na miejsce startu klipu (`stepApproach`, jak graczka), obraca się do auta i wsiada klipem wsiadania. Znika dopiero po klipie. Gdy auto nie ma bryły (daleko od graczki), klip kończy się od razu.
+- **Wspólne funkcje zamiast kopii:** `seatInWorld`, `exitSpot`, `doorSpot`, `doorFacing`, `stepApproach` i `stepDoor` dostały stronę (`right`, lustro w osi auta). Dojście do drzwi omija bryłę auta po rogach jednej funkcją (`wayRound`) dla graczki (`approachPath`, wynik bez zmian) i dla strażnika (`nextRound`: pierwszy punkt drogi dalej niż 0,6 m).
+- **Drzwi:** `CarState.doorR` (prawe, jak `door` tylko do obrazu, bez zapisu, przy wczytaniu ustawiane z aktów). Drzwi strony unoszą się tylko w czasie jej klipu. Przy wsiadaniu opadają 0,9 s klipu przed końcem, więc w `return` oba są zamknięte.
+- **Kontrakt `core/ports` (granica bez zmian, tylko opcjonalne pola):** `Transform.doorRight` oraz `CarPose.side: "right"`. Renderer odbija klatkę klipu w płaszczyźnie środka ciała (`mirrorFrame`) i obraca korzeń o `yaw − turn`.
+- **Zbliżenie `veh-tessen-hi`:** drzwi pasażera wycięte po linii drzwi kierowcy w odbiciu (bryła odbita, `cut_door`, odbita z powrotem, więc napis na skórze czyta się dobrze). Bez boczka, jako ostatni zakres modelu, a silnik zamyka je od środka (`solidDoor`). Plik ma 11 351 trójkątów zamiast 11 096.
+- **Zapis v60:** `acts` jednostki (klucz, strona, klip, czas i punkt, na który strażnik jeszcze idzie przed wsiadaniem). Migracja 59→60 zmienia tylko wersję.
+- **Różnice:**
+  - strażnik, który widzi graczkę (`WatchPlayer`), idzie dalej na stanowisko albo do drzwi. Wcześniej stawał tam, gdzie ją zobaczył. W 5b ziarno 17 stało 3,9 m od miejsca, a z klipem także ziarno 9, i nie wracało do auta (radiowóz czekał 32 s);
+  - jeden strażnik, który został po stracie drugiego, wsiada drzwiami kierowcy;
+  - drzwi pasażera nie mają boczka: od środka widać skórę drzwi, a nie tapicerkę.
+
+Testy:
+- `sim/test/police-crew` (ziarno 9): każdy strażnik przechodzi exit → walk → enter → in, po jednym przy każdych drzwiach. W klipie stoi (poniżej 1 mm, bo auto lekko dryfuje), poza klipem nie ma pozy auta. Oba skrzydła dochodzą do 1, a w `return` oba są zamknięte.
+- Ziarna 9, 17, 404: mediana 0,99–1,08 m od miejsca po 7 s marszu (wezwanie 8 s zamiast 6 s, bo klip wysiadania trwa 2,29 s). Wsiadanie w miejscu startu klipu (< 1 cm), `remount` 6,8–7,0 s.
+- `sim/test/police-save` (ziarno 3): zapis w klipie wysiadania, na ostatnich krokach do drzwi i w połowie wsiadania. Po 120 i 600 krokach stan jest równy grze ciągłej co do bitu.
+- `persistence/test/police-save`: migracja 59→60, kodek, walidator `acts`.
+- `engine/test/car-right-door`: postać przy prawych drzwiach to odbita postać przy lewych (biodra w 1 cm, 8 chwil). `engine/test/vehicle-hover-doors`: prawe drzwi są lustrem lewych (zawias w 2 cm), zamknięte od środka, a każde unosi się przez swoje pole.
+- Złoty hash `sim/test/determinism` zmienia się przez sam numer wersji zapisu (jak w 5b), więc czeka na decyzję użytkownika.
