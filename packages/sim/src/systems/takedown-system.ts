@@ -1,4 +1,4 @@
-import { type GameCommand, type PerkRanks, angleTo, hasProgressionPerk, takedownReachBonus, takedownTimeScale } from "@seki/core";
+import { type GameCommand, type PerkRanks, angleTo, downFlag, hasProgressionPerk, takedownReachBonus, takedownTimeScale } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System, TakedownRun } from "../world/context";
 import { chestOf, clearShot, eyeOf } from "../world/hitscan";
@@ -11,7 +11,8 @@ import { seenCommitting } from "./crime-system";
 import { fillMagazine } from "../world/player-weapon";
 import { noteFight } from "../world/progression-ops";
 import { raiseFlag } from "../world/domain-ops";
-import { dropEnemyLoot, lootedFlag } from "./death-system";
+import { neutralizedByKnockout } from "../world/neutralize";
+import { checkContractCleared, dropEnemyLoot, lootedFlag } from "./death-system";
 
 /** How close the player has to be, metres between the centres on the ground (ADR-0065). */
 export const TAKEDOWN_REACH = 1.6;
@@ -138,7 +139,7 @@ const breakFree = (target: Target, player: Entity): void => {
 
 /**
  * Knocked out: down until an NPC finds it and wakes it (the body watch), knowing where the player
- * stood. Its mind is wiped: it no longer counts as fighting (the RAM, the activities, the
+ * stood; a job's mark or M0's courier for good (`down:<key>`, decision of 13.12). Its mind is wiped: it no longer counts as fighting (the RAM, the activities, the
  * contract's alarm read `alerted`). `fought`: it was fighting her, so its body is no crime.
  */
 const knockOut = (ctx: SimContext, target: Target, player: Entity, fought: boolean): void => {
@@ -152,6 +153,11 @@ const knockOut = (ctx: SimContext, target: Target, player: Entity, fought: boole
   if (target.enemy && target.key) {
     dropEnemyLoot(ctx, target, true, bagPastBody(target.position, player.position));
     raiseFlag(ctx, lootedFlag(target.key));
+  }
+  // A job's mark or M0's courier is neutralized by it (decision of 13.12): held down, the job won.
+  if (neutralizedByKnockout(ctx, target)) {
+    raiseFlag(ctx, downFlag(target.key));
+    checkContractCleared(ctx);
   }
   hold(target);
   if (target.ai) {

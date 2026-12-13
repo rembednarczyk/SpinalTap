@@ -1,4 +1,4 @@
-import { type CorpseDeath, ENEMY_TYPES, type KillContext, LOOT_TABLES, type LootGrade, SECOND_HEART_COOLDOWN, contractKind, hasFlag, killXp, killedFlag, rollLootFor, secondHeartShare } from "@seki/core";
+import { type CorpseDeath, ENEMY_TYPES, type KillContext, LOOT_TABLES, type LootGrade, SECOND_HEART_COOLDOWN, contractKind, downFlag, hasFlag, killXp, killedFlag, rollLootFor, secondHeartShare } from "@seki/core";
 import { deriveRandom } from "../rng/derive-random";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
@@ -7,6 +7,7 @@ import { type Body, bagPastBody, corpseOf, freshDowned } from "../world/bodies";
 import { inCreationOrder } from "../world/ordering";
 import { grantXp, noteFight } from "../world/progression-ops";
 import { disturb, isContractTarget, noteTally, offend } from "../world/street";
+import { contractTargetKey } from "../world/neutralize";
 import { perksOf } from "./perk-system";
 
 /** A body is noticed this far (ADR-0029). */
@@ -58,7 +59,13 @@ const killContext = (ctx: Ctx, e: Entity): KillContext => ({
   crew: isContractTarget(ctx, e) || (ctx.session.street2.micro?.attackers.includes(e.id) ?? false),
 });
 
-const checkContractCleared = (ctx: Parameters<System["run"]>[0]): void => {
+/**
+ * An elimination or a protection is won once each of its targets is out: dead, and a mark of an
+ * elimination also knocked out (`down:<key>`, decision of 13.12). A protection wave knocked out
+ * still counts as standing: it is beaten only dead. Each target is one flag check, so one knocked
+ * out and then killed or hidden is still one target. After a death, and after a knock-out.
+ */
+export const checkContractCleared = (ctx: Ctx): void => {
   const contract = ctx.state.domain.contracts.active;
   if (contract?.status !== "active") return;
   // Only eliminations and protection waves are won by killing; stash guards are optional.
@@ -66,7 +73,8 @@ const checkContractCleared = (ctx: Parameters<System["run"]>[0]): void => {
   if (kind !== "eliminate" && kind !== "protect") return;
   // Judged by flags, not by the world: targets asleep in an unloaded chunk are still alive.
   const flags = ctx.state.domain.flags;
-  for (let i = 0; i < contract.targets; i++) if (!flags.includes(deadFlag(`${contract.id}-g${i}`))) return;
+  const out = (key: string): boolean => flags.includes(deadFlag(key)) || (kind === "eliminate" && flags.includes(downFlag(key)));
+  for (let i = 0; i < contract.targets; i++) if (!out(contractTargetKey(contract.id, i))) return;
   clearContract(ctx);
 };
 
@@ -119,7 +127,11 @@ export const deathSystem: System = {
         }
         continue;
       }
-      if (e.key) raiseFlag(ctx, deadFlag(e.key));
+      if (e.key) {
+        raiseFlag(ctx, deadFlag(e.key));
+        // Held down and now dead (killed, hidden away): `dead:` alone stands for it, one neutralization.
+        lowerFlag(ctx, downFlag(e.key));
+      }
       const byPlayer = playerId !== undefined && e.lastHitBy === playerId;
       // A character's body stays (ADR-0119), and so one knocked out first (ADR-0065).
       const corpse = e.downed || isCharacter(e) ? corpseFor(ctx, e, player, byPlayer) : null;
