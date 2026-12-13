@@ -132,11 +132,15 @@ describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-
     const { GpsController: Over } = await import("../src/controllers/gps-controller");
     const gps = new Over(createUiStore(), null, brought.tiles);
     gps.setWaypoint(goal.x, goal.z);
-    // The frames of a game at the quay's east: its stream lets go of every tile off its ring that nothing holds.
-    await vi.waitFor(() => {
-      stream.pump(QUAY);
-      expect([brought.pending(), gps.frame(START, [], false).mapRoute]).toEqual([0, route]);
-    });
+    // The frames of a game at the quay's east: its stream lets go of every tile off its ring that nothing holds, the
+    // start's among them, which each page brings in again with its own (some 2 s).
+    await vi.waitFor(
+      () => {
+        stream.pump(QUAY);
+        expect([brought.pending(), gps.frame(START, [], false).mapRoute]).toEqual([0, route]);
+      },
+      { timeout: 8000 },
+    );
     expect(reads).toEqual([]);
     // Painted, the pages hold nothing: the next frame lets go of their tiles.
     stream.pump(QUAY);
