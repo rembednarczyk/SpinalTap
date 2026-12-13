@@ -1,0 +1,41 @@
+{
+ "opis": "G-1268 wariant a: obrót koła rozwiązany wstecz do pierwiastka (wheel-spin.ts spinAfter), siła na nadwozie przy nowym poślizgu, ta, na którą odpowiedział obrót (tyre.ts); kontrola trakcji przy pełzaniu czyta poślizg po kroku i kierunek z napędu (G-1201). Każda mutacja ma dać czerwień.",
+ "testy": [
+  "packages/sim/test/vehicle-nose-drop.test.ts",
+  "packages/sim/test/vehicle-wheel-spin.test.ts",
+  "packages/sim/test/vehicle-high-centred.test.ts",
+  "packages/sim/test/vehicle-physics.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez rozwiązania: jeden krok na zboczu (main)",
+   "plik": "packages/sim/src/world/vehicle/tyre.ts",
+   "tekst": "    const omega = spinAfter(",
+   "zamiana": "    const omega = guess ?? spinAfter("
+  },
+  {
+   "nazwa": "siła przy starym poślizgu",
+   "plik": "packages/sim/src/world/vehicle/tyre.ts",
+   "tekst": "    let fx = along(omega) - ",
+   "zamiana": "    let fx = fx0 - "
+  },
+  {
+   "nazwa": "kontrola trakcji przy pełzaniu czyta stary obrót",
+   "plik": "packages/sim/src/world/vehicle/tyre.ts",
+   "tekst": "tc(crawl ? s : w.omega)",
+   "zamiana": "tc(w.omega)"
+  },
+  {
+   "nazwa": "kierunek kontroli trakcji z prędkości także przy pełzaniu",
+   "plik": "packages/sim/src/world/vehicle/tyre.ts",
+   "tekst": "    const way = crawl ? Math.sign(drive) : Math.sign(vx);",
+   "zamiana": "    const way = Math.sign(vx || 1);"
+  },
+  {
+   "nazwa": "hamulec puszcza koło, które mógł trzymać",
+   "plik": "packages/sim/src/world/vehicle/wheel-spin.ts",
+   "tekst": "  if (Math.abs(hold) <= brake) return 0;",
+   "zamiana": "  if (Math.abs(hold) <= 0.5 * brake) return 0;"
+  }
+ ]
+}
