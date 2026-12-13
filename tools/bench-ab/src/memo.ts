@@ -23,6 +23,18 @@ import { closeCheckout, loadNow, must, openCheckout, repoRoot, withCleanup, type
 import { compareMemo, memoTable, type Round } from "./memo-stats.ts";
 import { pairOrder, waitForLoad } from "./stats.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Mikrobenchmarki gorących pamięci treści, HEAD wobec refu (ADR-0122 P7), przypadki w memo-cases.ts.
+Użycie: pnpm bench:memo --ref <ref> --out <dir> [--calls 2000000] [--runs 5] [--rounds 2] [--floor 30]
+  [--max-load 4] [--max-wait 1800] [--work <dir>]   (--ref HEAD: kalibracja progu na tym samym drzewie)
+Wejście: HEAD to bieżące drzewo, ref idzie do worktree w --work; rundy naprzemienne HEAD/ref, jeden Vitest na rundę.
+Wyjście: tabela przypadków (zmiana flagowana ponad max(--floor, szum rund)); <out>/bench-memo.json i bench-memo.txt.
+Kody: 0 gotowe, 1 nieudany przebieg, 2 zły argument (--rounds co najmniej 2).`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const USAGE = "usage: pnpm bench:memo --ref <ref> --out <dir> [--calls 2000000] [--runs 5] [--rounds 2] [--floor 30] [--max-load 4] [--max-wait 1800] [--work <dir>]";
 
 const { values: opt } = parseArgs({

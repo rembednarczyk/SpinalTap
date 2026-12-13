@@ -7,9 +7,9 @@ export const BASE_DEFAULT = "origin/main";
 export const LOG_DEFAULT = "reports/wt-start/install.log";
 
 export const HELP = [
-  "pnpm wt:start <gałąź> [--base origin/main] [--log <plik>]",
-  "Start pracy agenta w worktree, które utworzył harness (ADR-0122 P13): git fetch, gałąź robocza od bazy,",
-  "pnpm install --offline --frozen-lockfile (bez --offline, gdy w magazynie brak pakietów). Bez stash, reset i force.",
+  "Start pracy agenta w worktree, które utworzył harness (ADR-0122 P13): git fetch, gałąź robocza od bazy, install.",
+  "Użycie: pnpm wt:start <gałąź> [--base origin/main] [--log <plik>]",
+  "  pnpm install --offline --frozen-lockfile (bez --offline, gdy w magazynie brak pakietów). Bez stash, reset i force.",
   "Wejście:",
   "  <gałąź>         gałąź robocza; gdy jest na origin (runda poprawek), od origin/<gałąź>, inaczej od bazy",
   "  --base <ref>    baza nowej gałęzi: origin/<gałąź> (pobierana fetch) albo sha/ref lokalny; domyślnie origin/main",

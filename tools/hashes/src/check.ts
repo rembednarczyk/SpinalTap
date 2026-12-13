@@ -21,6 +21,19 @@ import { repoRoot, withCleanup } from "../../shots/src/checkout.ts";
 import type { Failure, RunReport } from "./reporter.ts";
 import { type Comparison, compare, refusalOf, rewriteHash, softCopy } from "./values.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
+Użycie: pnpm hashes:check [--write [--bare]] [--out PLIK] [--bez-pamieci]
+Wejście: pliki złotych testów, każdy uruchomiony raz jako kopia z miękkimi expect (testy bez zmian); drzewo kodu
+  sprawdzone wcześniej wraca z pamięci (tools/seki-cache, „[baza: z pamięci …]”), --bez-pamieci uruchamia testy.
+Wyjście: na porażkę liczby (cięcia, siatki, wierzchołki) te same albo nie i nowy hash; --write wpisuje
+  hash tylko przy tych samych liczbach (--bare także bez liczb); determinism i grunt nigdy (ręcznie).
+Kody: 0 nic nie pada (po zapisie), 1 inaczej.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 export const GOLDEN = ["packages/engine/test/ground-cut.test.ts", "packages/engine/test/map-ground-golden.test.ts", "packages/sim/test/determinism.test.ts"] as const;
 const COPY = ".hashes-check.test.ts";
 

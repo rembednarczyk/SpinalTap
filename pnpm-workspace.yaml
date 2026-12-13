@@ -29,3 +29,5 @@ packages:
   - "tools/czekaj"
   - "tools/sonda"
   - "tools/seki-cache"
+  - "tools/adr"
+  - "tools/narzedzia"

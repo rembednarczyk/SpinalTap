@@ -16,6 +16,20 @@
 # Ciężkie kroki idą przez tools/heavy.sh: dwa miejsca zamka na maszynę (docs/agenci-zasady.md).
 set -euo pipefail
 
+# ADR-0122 P11: --help before any work.
+case " $* " in *" --help "*)
+  cat <<'POMOC'
+Scala origin/main do bieżącej gałęzi i przelicza tablice mapy jednym poleceniem.
+Użycie: pnpm merge:main [--push]
+Wejście: bieżąca gałąź robocza (nie main); konflikt tylko w *.generated.ts i kaflach mapy bierze wersję main,
+  konflikt w innym pliku przerywa scalanie i wypisuje pliki.
+Wyjście: tablice mapy przeliczone do punktu stałego (te same kroki co pnpm map:przelicz), hashes:check
+  i test skanu glitchy, commit scalenia z podsumowaniem; --push wypycha gałąź. Ciężkie kroki przez heavy.sh.
+Kody: 0 scalone, 1 krok padł (konflikt, przeliczenie, hashe, skan), 2 zły argument albo gałąź.
+POMOC
+  exit 0 ;;
+esac
+
 push=0
 for a in "$@"; do
   case "$a" in

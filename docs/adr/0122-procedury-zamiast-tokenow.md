@@ -61,7 +61,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E5 | P7 | `tools/bench-ab` (`docs/agenci-kroki/bench-memo.md`) | feature-builder |
 | E6 | P8 (a), potem (b) po pomiarze | `tools/heavy.sh` | orkiestrator (a), feature-builder (b) |
 | E7 | P9 + P10 | `tools/orkiestracja` (`ci-czekaj.sh`, `stan.sh`, wspólny odczyt check-runów `check_runs` w `wspolne.sh`); użycie: `docs/agenci-kroki/orkiestracja.md`, sekcje „Czekanie na CI” i „Orientacja” | feature-builder |
-| E8 | P11 + P12 | wszystkie `tools/*` (pomoc), `tools/code-health` (test), `tools/rejestry`, nowe `tools/adr`; ściąga `docs/agenci-kroki/narzedzia.md` | feature-builder |
+| E8 | P11 + P12 | wszystkie `tools/*` (pomoc), `tools/code-health` (test), `tools/rejestry`, nowe `tools/adr`, `tools/narzedzia`; ściąga `docs/agenci-kroki/narzedzia.md` (generowana, `pnpm narzedzia --zapisz`), użycie `rej.py show`: `docs/agenci-kroki/rejestry.md` | feature-builder |
 | E9 | P13 | `tools/wt-start` (nowy); użycie: `docs/agenci-kroki/wt-start.md` | feature-builder |
 | E10 | P14 | `tools/sonda` (nowy, biblioteka `lib.ts`); użycie: `docs/agenci-kroki/sonda.md` | feature-builder |
 | E11 | P15 + P17 | `tools/czekaj` (nowy), `tools/e2e.sh`; użycie: `docs/agenci-kroki/czekaj.md` | feature-builder |

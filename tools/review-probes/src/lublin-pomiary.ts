@@ -18,6 +18,19 @@ import { type Checkout, closeCheckout, loadNow, openCheckout, repoRoot, run, tai
 import type { HeapProbeOptions, HeapRun } from "./heap-probe.ts";
 import { type Pomiary, type Result, errorsOf, flagsOf, heapSideOf, pomiaryTable, reachOf, ringOf, scanOf, tilesOf } from "./pomiary-report.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Pomiary kroku Lublina HEAD wobec refu jednym poleceniem (ADR-0122 P1): reach, ring, tiles, sterta, skan.
+Użycie: pnpm lublin:pomiary --ref <ref> [--out <dir>] [--work <dir>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30] [--bez-pamieci]
+Wejście: reach:equal, ring:edge, tiles:measure, sterta node na drodze start -> wschód nabrzeża (mediana
+  --runs przebiegów, drzewa na przemian) i skan glitchy (test skanu na HEAD, potem scan:diff <ref> report);
+  strona refu w reach z pamięci wyników (tools/seki-cache), --bez-pamieci mierzy od nowa.
+Wyjście: tabela; w --out pomiary.json, pomiary.txt i log każdego pomiaru.
+Kody: 0 bez flag, 1 flaga (gra nierówna, chybienia, duchy, nowe klucze), 2 pomiar nie ruszył albo zły argument.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const MEASURES = ["reach", "ring", "tiles", "heap", "scan"] as const;
 type Measure = (typeof MEASURES)[number];
 const USAGE = "usage: pnpm lublin:pomiary --ref <ref> [--out <dir>] [--work <dir>] [--only reach,ring,tiles,heap,scan] [--runs 2] [--steps 30] [--bez-pamieci]";

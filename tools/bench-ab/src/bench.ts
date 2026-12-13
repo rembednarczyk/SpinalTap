@@ -25,6 +25,19 @@ import { parseArgs } from "node:util";
 import { closeCheckout, loadNow, must, openCheckout, repoRoot, withCleanup, type Checkout } from "../../shots/src/checkout.ts";
 import { oneLine, pairOrder, summarize, testDuration, waitForLoad, type Pair, type Side } from "./stats.ts";
 
+// ADR-0122 P11: --help before any work.
+const HELP = `Pomiar A/B czasu dwóch refów w parach (ADR-0046): test Vitest albo dowolne polecenie.
+Użycie: pnpm bench:ab <ref-A> <ref-B> (--vitest <plik> --name "<część nazwy testu>" | -- <polecenie…>)
+  [--pairs 12] [--max-load 4] [--max-wait 1800] [--before-each "<shell>"] [--work <dir>] [--out <plik.json>]
+Wejście: HEAD to bieżące drzewo, inny ref idzie do worktree w --work (usuwany na końcu); para startuje
+  przy obciążeniu 1 min poniżej --max-load, kolejność w parach naprzemienna.
+Wyjście: jedna linia z medianą zmiany B/A - 1 na parę; wszystkie pary w --out (domyślnie <work>/bench-ab.json).
+Kody: 0 gotowe, 1 nieudany przebieg, 2 zły argument.`;
+if (process.argv.includes("--help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const USAGE = 'usage: pnpm bench:ab <ref-A> <ref-B> (--vitest <file> --name "<test>" | -- <command...>) [--pairs 12] [--max-load 4] [--max-wait 1800] [--before-each "<shell>"] [--work <dir>] [--out <file.json>]';
 
 const { values: opt, positionals } = parseArgs({
