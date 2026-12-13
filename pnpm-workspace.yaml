@@ -25,4 +25,5 @@ packages:
   - "tools/car-probes"
   - "tools/dowod"
   - "tools/wt-start"
+  - "tools/czekaj"
   - "tools/map-przelicz"

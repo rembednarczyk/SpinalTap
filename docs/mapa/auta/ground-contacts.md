@@ -3,8 +3,8 @@ title: groundContacts
 kind: object
 description: kontakt nadwozia z gruntem w podkroku - punkt pod gruntem, droga wyjścia, wypchnięcie i tarcie
 status: verified
-date: 2026-12-12
-commit: 3fff3c7f
+date: 2026-12-13
+commit: 565f67ad
 ---
 # groundContacts
 
@@ -19,15 +19,15 @@ commit: 3fff3c7f
 - Para w przeciwległych licach dwóch bloków (drogi wyjścia przeciwne, para źle uwarunkowana) wychodzi wzdłuż twarzy poziomu, a nie bokiem: żaden ruch bryły nie wyjmuje obu punktów bokiem, a odwrócony prawie osobliwy blok rzucał auto o 1,4-24 m (G-1256, ADR-0120 D3).
 
 ## Shape
-- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:409 groundContacts` (z h podkroku dla miękkiego `pushOut`, ADR-0120 E4); poziomy dach i podłoga przy `UPRIGHT`, grupy z [meeting](meeting.md).
-- Punkt pod gruntem: wewnętrzne `packages/sim/src/world/vehicle/body-ground.ts:413 under` (grunt czytany na nowo w każdej grupie, bo kontakt przesuwa bryłę), droga wyjścia `packages/sim/src/world/vehicle/body-ground.ts:106 wayOut`.
+- Wejście: `packages/sim/src/world/vehicle/body-ground.ts:425 groundContacts` (z h podkroku dla miękkiego `pushOut`, ADR-0120 E4); poziomy dach i podłoga przy `UPRIGHT`, grupy z [meeting](meeting.md).
+- Punkt pod gruntem: wewnętrzne `packages/sim/src/world/vehicle/body-ground.ts:429 under` (grunt czytany na nowo w każdej grupie, bo kontakt przesuwa bryłę), droga wyjścia `packages/sim/src/world/vehicle/body-ground.ts:106 wayOut`.
 - Droga wyjścia: bokiem w ośmiu kierunkach `packages/sim/src/world/vehicle/body-ground.ts:54 AROUND` do `packages/sim/src/world/vehicle/body-ground.ts:51 FACE` (0,5 m co 5 cm); w górę wzdłuż `packages/sim/src/world/vehicle/body-ground.ts:44 contactNormal` (z `packages/sim/src/world/vehicle/body-ground.ts:36 minmod`) albo `packages/sim/src/world/vehicle/body-ground.ts:79 edgeNormal`; głębiej niż `packages/sim/src/world/vehicle/body-ground.ts:30 WALL` (0,5 m) bez lica w pobliżu: brak kontaktu (druga strona ściany).
 - Para przeciwna: `packages/sim/src/world/vehicle/contact.ts:102 opposed`, potem `packages/sim/src/world/vehicle/body-ground.ts:392 alongFace` (normalna `up` bryły dla podłogi, jak `edgeNormal`, głębokość do wierzchu gruntu razy `up.y`; bez zmiany, gdy twarz nie patrzy w niebo).
 - Kontakt: `packages/sim/src/world/vehicle/contact.ts:47 Contact` (r od środka masy, n, głębokość). Lustro: `packages/sim/src/world/vehicle/body-ground.ts:145 SLOP`.
-- Po grupie: [pushOut](push-out.md), potem tarcie Coulomba `packages/sim/src/world/vehicle/body-ground.ts:422 scrape` (do `packages/sim/src/world/vehicle/body-ground.ts:24 SCRAPE` 0,5 impulsu normalnego, para przez `solve`).
+- Po grupie: [pushOut](push-out.md), potem tarcie Coulomba `packages/sim/src/world/vehicle/body-ground.ts:438 scrape` (do `packages/sim/src/world/vehicle/body-ground.ts:24 SCRAPE` 0,5 impulsu normalnego, para przez `solve`); gdy auto pełznie (`along`, G-1267), poślizg w kierunku napędu kół jest bez tarcia (`freed`), w poprzek i pod prąd zostaje.
 
 ## Connected to
-- Woła go `packages/sim/src/world/vehicle/step.ts:80 substep` po `integrateBody` (karta procesu [driveCar](drive-car.md)).
+- Woła go `packages/sim/src/world/vehicle/step.ts:81 substep` po `integrateBody` (karta procesu [driveCar](drive-car.md)).
 - Czyta [CarGround](car-ground.md) (`heightAt` wiele razy na punkt w `wayOut` i normalnych), [meeting](meeting.md); pisze `pos`, `q`, `vel`, `ang` auta przez [pushOut](push-out.md) i [solve i block](solve-block.md).
 - Wygląda podobnie, ale to nie to: `groundNormal` w `suspension.ts` (różnica centralna, dla kół, G-1225 o niej) i `collideSolids` (bryły miasta, po `driveCar`).
 

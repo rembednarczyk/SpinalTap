@@ -33,3 +33,26 @@ przerwa() {
   local base="${ORKIESTRACJA_PRZERWA:-2}"
   sleep $((base * (1 << ($1 - 1))))
 }
+
+# Check-runy commitu $2 w repo $1 (`scal`, `ci:czekaj`, `stan`): strony po 100 (`page=N`) do pierwszej niepełnej,
+# bez `--paginate`. Wynik TSV w linii: nazwa, status, wynik (`brak`, gdy jeszcze go nie ma), id (job Actions).
+# Kod 1, gdy gh api padnie na którejś stronie.
+check_runs() {
+  local page=1 out n
+  while :; do
+    out=$(gh api "repos/$1/commits/$2/check-runs?per_page=100&page=$page" \
+      --jq '.check_runs[] | [.name, .status, (.conclusion // "brak"), (.id | tostring)] | @tsv') || return 1
+    n=0
+    if [ -n "$out" ]; then
+      printf '%s\n' "$out"
+      n=$(printf '%s\n' "$out" | wc -l)
+    fi
+    [ "$n" -ge 100 ] || return 0
+    page=$((page + 1))
+  done
+}
+
+# Linie z `check_runs` (stdin), które nie są zakończone jednym z wyników $@ (np. `success skipped`).
+ci_zle() {
+  awk -F'\t' -v ok=" $* " '!($2 == "completed" && index(ok, " " $3 " ") > 0)'
+}

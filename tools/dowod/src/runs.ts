@@ -7,7 +7,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { outcomeOf, proofOf, type MutationRow, type Outcome, type Proof } from "./outcome.ts";
+import { outcomeOf, proofOf, resultText, type MutationRow, type Outcome, type Proof } from "./outcome.ts";
 import { applyMutation, type Spec } from "./spec.ts";
 
 /** A clean copy of the commit, never the caller's checkout. */
@@ -22,6 +22,8 @@ export interface Ports {
   close(copy: Copy): void;
   /** Runs the tests in the copy; their outcome. */
   runTests(copy: Copy, tests: readonly string[], tag: string): Promise<Outcome>;
+  /** The test files near `files` in the copy, as `pnpm test:related` chooses them (a mutation without `testy`). */
+  relatedTests(copy: Copy, files: readonly string[]): string[];
   /** Puts the base's version of the files into the copy (a file the base has not: removed). */
   restore(copy: Copy, files: readonly string[]): void;
 }
@@ -48,20 +50,30 @@ export const baselineFailsOf = (baseline: Outcome | null, tests: readonly string
   return baseline.failedFiles.length === 0 ? [`baza: ${baseline.result}${baseline.note ? ` (${baseline.note})` : ""}`] : [];
 };
 
-/** One mutation in its own copy: the file changed there, the tests run, the copy removed. */
-const runMutation = async (ports: Ports, tag: string, m: Spec["mutations"][number]): Promise<Outcome> =>
+/** A run with no test result: no report, a failure outside the files, no test, or no test file that loaded. */
+export const noTestResult = (o: Outcome): boolean => o.result === "błąd" || o.result === "brak-testów" || (o.result === "pada" && o.loadOnly && o.tests === 0);
+
+const noTests = (note: string): Outcome => ({ ...outcomeOf(null, undefined, note), result: "brak-testów" });
+
+/**
+ * One mutation in its own copy: the file changed there, the tests run (its own, or the ones related
+ * to the file in the commit's copy), the copy removed.
+ */
+const runMutation = async (ports: Ports, tag: string, m: Spec["mutations"][number]): Promise<{ outcome: Outcome; tests: readonly string[] }> =>
   inCopy(ports, tag, async (copy) => {
     const path = join(copy.dir, m.file);
     let source: string;
     try {
       source = readFileSync(path, "utf8");
     } catch {
-      return outcomeOf(null, undefined, `brak pliku ${m.file}`);
+      return { outcome: outcomeOf(null, undefined, `brak pliku ${m.file}`), tests: m.tests };
     }
     const made = applyMutation(source, m.text, m.replacement);
-    if ("error" in made) return outcomeOf(null, undefined, `${m.file}: ${made.error}`);
+    if ("error" in made) return { outcome: outcomeOf(null, undefined, `${m.file}: ${made.error}`), tests: m.tests };
+    const tests = m.tests.length > 0 ? m.tests : ports.relatedTests(copy, [m.file]);
+    if (tests.length === 0) return { outcome: noTests(`brak testów powiązanych z ${m.file} (podaj "testy")`), tests };
     writeFileSync(path, made.source);
-    return ports.runTests(copy, m.tests, tag);
+    return { outcome: await ports.runTests(copy, tests, tag), tests };
   });
 
 export interface MutateOptions {
@@ -71,19 +83,41 @@ export interface MutateOptions {
   readonly onRow?: (row: MutationRow, index: number) => void;
 }
 
+/** The baseline: the mutations' own tests and the ones related to the files of those without, in one run. */
+const runBaseline = (spec: Spec, ports: Ports): Promise<Outcome> =>
+  inCopy(ports, "baza", async (c) => {
+    const related = [...new Set(spec.mutations.filter((m) => m.tests.length === 0).map((m) => m.file))];
+    const all = [...new Set([...spec.mutations.flatMap((m) => m.tests), ...(related.length > 0 ? ports.relatedTests(c, related) : [])])];
+    return all.length > 0 ? ports.runTests(c, all, "baza") : noTests(`brak testów powiązanych z ${related.join(", ")}`);
+  });
+
+export interface MutationRun {
+  readonly baseline: Outcome | null;
+  readonly rows: MutationRow[];
+  /**
+   * Why the run stopped early (ADR-0122 P21): the baseline or the first mutation gave no test
+   * result (a wrong path, a broken configuration, a file that does not load), so the rest would
+   * only repeat it. Null: every mutation ran.
+   */
+  readonly stopped: string | null;
+}
+
+const why = (o: Outcome): string => `${resultText(o)}${o.note ? ` (${o.note})` : ""}${o.failed[0] ? `: ${o.failed[0]}` : ""}`;
+
 /** Every mutation of the spec, each on its own fresh copy; the rows in the spec's order. */
-export const runMutations = async (spec: Spec, ports: Ports, o: MutateOptions): Promise<{ baseline: Outcome | null; rows: MutationRow[] }> => {
-  const all = [...new Set(spec.mutations.flatMap((m) => m.tests))];
-  const baseline = o.baseline ? await inCopy(ports, "baza", (c) => ports.runTests(c, all, "baza")) : null;
+export const runMutations = async (spec: Spec, ports: Ports, o: MutateOptions): Promise<MutationRun> => {
+  const baseline = o.baseline ? await runBaseline(spec, ports) : null;
+  if (baseline && noTestResult(baseline)) return { baseline, rows: [], stopped: `baza bez wyniku testów: ${why(baseline)}` };
   const rows: MutationRow[] = [];
   for (const [i, m] of spec.mutations.entries()) {
     const t0 = Date.now();
-    const outcome = await runMutation(ports, `m${String(i + 1).padStart(2, "0")}`, m);
-    const row: MutationRow = { name: m.name, file: m.file, expected: m.expected, outcome, baselineFails: baselineFailsOf(baseline, m.tests), seconds: seconds(t0) };
+    const { outcome, tests } = await runMutation(ports, `m${String(i + 1).padStart(2, "0")}`, m);
+    const row: MutationRow = { name: m.name, file: m.file, expected: m.expected, outcome, baselineFails: baselineFailsOf(baseline, tests), seconds: seconds(t0), tests };
     rows.push(row);
     o.onRow?.(row, i);
+    if (i === 0 && noTestResult(outcome)) return { baseline, rows, stopped: `pierwsza mutacja bez wyniku testów: ${why(outcome)}` };
   }
-  return { baseline, rows };
+  return { baseline, rows, stopped: null };
 };
 
 /** The proof: the tests on a copy of HEAD, then with the base's `files` in the same copy. */
