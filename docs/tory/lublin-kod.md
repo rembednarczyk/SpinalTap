@@ -1,6 +1,6 @@
 # Mapa kodu toru Lublina (ADR-0114, ADR-0115)
 
-Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` 020a7a9b (B3c8c, #1694) z krokiem B3c8d (gałąź `feat/mapa-kafle-b3c8d`: gra zwalnia kafle, czytelnicy spoza pierścienia trzymają swoje).
+Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` 5931f5c6 (B3c7b, #1708) z krokiem B3c8d (gałąź `feat/mapa-kafle-b3c8d`: gra zwalnia kafle, czytelnicy spoza pierścienia trzymają swoje).
 
 Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) obok dziennika decyzji (ADR). Różnice: mapa obejmuje jeden tor (Lublin w kaflach), a nie całe repozytorium, i ma sekcję stanu łańcucha kroków. Jak u Kladova nazywa pliki i funkcje bez linków do linii, bo linie się przesuwają, a nazwy znajduje grep.
 
@@ -65,9 +65,10 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 
 ## GPS nad kaflami (app, B3c7)
 - `controllers/gps-controller.ts`: `walkTiles` (strony proszą `SessionTiles.bring` z chunkami i punktem gracza).
-- `gps/walk-pages.ts`: `pagedWalkGrid(source, tiles?)` (strona bez kafli czeka: `need` daje `PageState` `ready`/`wait`/`failed`; dzierżawy strony `holds` do pomalowania albo porażki, B3c8d), `WalkTiles` (`hold`), `heldWalkGrid`, `cityWalkGrid` (całe miasto).
+- `gps/walk-pages.ts`: `pagedWalkGrid(source, tiles?, table?)` (strona bez kafli czeka: `need` daje `PageState` `ready`/`wait`/`failed`; dzierżawy strony `holds` do pomalowania albo porażki, B3c8d; siatka miasta etykietuje stronę przy malowaniu z `WALK_AREAS`, B3c7b), `WalkTiles` (`hold`), `heldWalkGrid`, `cityWalkGrid` (całe miasto).
+- `gps/walk-areas.ts` (B3c7b): `windowAreas` (spójne obszary okna siatki, sąsiedztwo wyszukiwania: `STEP_DX`, `STEP_DZ`, `shut` z `walk-grid.ts`), `importedAreas` (etykiety strony z tablicy, strażnik liczby obszarów strony wyłącza tablicę na dobre), `WalkAreaTable`. Tablica `packages/app/src/walk-areas.generated.ts` (`WALK_AREAS`: obszary w całym mieście własnych obszarów każdej strony) z `pnpm map:bake` (test „is the table” w `walk-areas.test.ts`, generator `test/fixtures/walk-areas.ts`).
 - `gps/walk-paint.ts`: `walkPainter` (`paint`, `lacks`: strażnik chunków i środka części bryły, G-1262), `windowSolids` (części liczone per chunk, grunt pod częścią czytany tylko przy stronie), `PAINT_REACH`, `TOUCH`.
-- `gps/route.ts`: `routeSteps` (pauza `WAIT` przy stronie czekającej na kafle), `AREAS` (etykiety obszarów z zalewów bez drogi, G-1117), `finish` (tylko siatka, która nie czeka).
+- `gps/route.ts`: `routeSteps` (pauza `WAIT` przy stronie czekającej na kafle), `AREAS` (etykiety obszarów z zalewów bez drogi, G-1117; wartości startowe z importu przez `WalkGrid.areas`, B3c7b), `areaOf`, `finish` (tylko siatka, która nie czeka).
 - `gps/gps-tracker.ts`: plasterek klatki (`gpsSlice`) tylko w wywołaniu z klatki (`work`), `WAIT` kończy plasterek.
 
 ## Niezmienniki
@@ -77,6 +78,7 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - **Histereza:** kafel wchodzi w `MAP_TILE_DRAW_RADIUS`, a zostaje do `MAP_TILE_DRAW_UNLOAD_RADIUS`. Histereza trzyma, nigdy nie dociąga (`wanted`, `TrafficLayers.toEnter` bez `whole`).
 - **Duchy:** gra nad kaflami wokół punktu nie czyta ducha ani przy imporcie, ani przy setup, ani w krokach (`packages/app/test/import-over-ring.test.ts`, 8 punktów). Świat jest równy grze nad całym miastem.
 - **GPS nad kaflami:** strona maluje się tylko nad kaflami w pamięci, a brakujące dociąga (`lacks`). Trasa niepusta jest równa trasie nad całym miastem (`gps-tiles-session.test.ts`: trasy z Nabrzeża i trasa ze startu nad kaflami QUAY, której strony dociągają kafle). Wyszukiwanie bez drogi zalewa obszar raz (`gps-areas.test.ts`).
+- **Obszary siatki marszu z importu (B3c7b):** etykieta z tablicy `WALK_AREAS` każdej komórki siatki malowanej stronami jest etykietą zalewu z dowolnej komórki jej obszaru, na wszystkich obszarach; pierwsze wyszukiwanie do celu bez drogi maluje tylko strony obu końców; strona z inną liczbą obszarów niż w tablicy wyłącza tablicę (`walk-areas.test.ts`, „is the table” w `pnpm map:bake`).
 - **Wyjście i powrót kafla:** gra, która zwalnia kafle (`release`) w drodze start, wschód nabrzeża, start, ma po każdym odcinku stan zapisu i świat równe grze nad całym miastem, bez odczytu ducha (`tiles-leave-session.test.ts`, 3 ziarna). `perChunk` liczy chunk po powrocie od nowa (`tile-leave.test.ts`).
 - **Pamięci treści z kaflem (B3c8b1):** każda pamięć z listy b1 rzuca odczyt nad kaflem, który wyszedł (nic nie trzyma), trzyma kafle, które zostały, daje miasto po powrocie, a kafel wracający z inną treścią (bez parkingów) daje tę treść, także gdy wyszedł i wrócił między dwoma użyciami (`tile-memories.test.ts`, moduły po `vi.resetModules`).
 - **Pamięci treści B3c8b2:** to samo dla pamięci b2 nad rejestrem z wierszami `CONTENT_REACH` (`ringOf`): czytelnik rzuca także po wyjściu kafla z wiersza swojego chunka, kafel wracający bez parkingów, barier i mebli daje treść świeżego grafu, a linie barier przez granicę chunka i kafla (płot na nabrzeżu, mur pod Archikatedrą T-251) są po powrocie raz, jak w mieście (v1635). Pomost liczy kawałki z biegów chunków innych kafli i ma je w `madeOf` (v1667). Leniwe punkty i rekwizyty gry zostają z liczbami (`tile-memories.test.ts`).
@@ -89,7 +91,7 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 ## Testy (gdzie szukać)
 - sim: `tile-registry*.test.ts`, `tile-leave.test.ts`, `tile-memories.test.ts`, `tile-world-memories.test.ts`, `map-tiles.test.ts`, `traffic-layers.test.ts`, `traffic-tiles.test.ts`, `traffic-leave.test.ts`, `traffic-route-memories.test.ts`, `police-over-tiles.test.ts`, `places-ghosts.test.ts`, `lazy-*.test.ts`, `scenery-rings.test.ts`, `scenery-tile-ids.test.ts`, `tile-entity-ids.test.ts`, `tile-ids-save.test.ts`, `baked-terrain.test.ts`.
 - engine: `renderer-tiles.test.ts`, `map-reach-readers.test.ts`, `detail-tiles.test.ts`, `renderer-tile-memories.test.ts` (B3c8c), `lane-wiring.test.ts` (chunki trzymane po skoku, B3c8d).
-- app: `import-over-ring.test.ts` (Z5), `tiles-leave-session.test.ts` (B3c8a), `tiles-hold-session.test.ts` (B3c8d), `map-tiles-fetch.test.ts`, `scenery-rings-session.test.ts`, `gps-tiles-session.test.ts`, `gps-areas.test.ts`, `gps-slices.test.ts`, `walk-pages.test.ts`; pomocnicy `test/fixtures/ring-ghosts.ts` (`shutRing`, `diskPort`, `noteGhostReads`, `noteBrings`).
+- app: `import-over-ring.test.ts` (Z5), `tiles-leave-session.test.ts` (B3c8a), `tiles-hold-session.test.ts` (B3c8d), `map-tiles-fetch.test.ts`, `scenery-rings-session.test.ts`, `gps-tiles-session.test.ts`, `gps-areas.test.ts`, `walk-areas.test.ts` (B3c7b), `gps-slices.test.ts`, `walk-pages.test.ts`; pomocnicy `test/fixtures/ring-ghosts.ts` (`shutRing`, `diskPort`, `noteGhostReads`, `noteBrings`).
 
 ## Narzędzia przeglądu i pomiaru (`tools/review-probes`, README tam)
 - `pnpm reach:equal <ref>`: gra per chunk równa refowi co do bitu, ok. 45 s.
@@ -98,7 +100,7 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - `pnpm tiles:measure [--ref <ref>]`: kafle i bajty przy rozruchu w punkcie, czas otwarcia i sesji, odczyty duchów, kafle dociągnięte i w pamięci po N krokach, ok. 40 s na drzewo.
 - Obok: `pnpm hashes:check`, `pnpm tables:check`, `pnpm scan:diff origin/main report`, `pnpm map:bake`.
 
-## Stan łańcucha B3c (12.12)
+## Stan łańcucha B3c (13.12)
 - Scalone: B3c1–B3c5 (rejestr z duchami i histerezą, czytelnicy całego miasta per chunk, auta i sieć ruchu per kafel), B3c6a–c (pierwsze użycie list, graf policji, `traffic-system` nad kaflami, auta przy krawężniku), B3c6d1–B3c6d2, B3c6d1d (`CONTENT_REACH`), B3c6d1e kroki 1–6 (#1617, #1626, #1632, #1635, #1639, #1640: zasięgi z danych, `RENDER_READERS`, leniwe wysokości ze strażnikiem), B3c6d3 (#1643: sesja nad `MapTileStream`, etap „Mapa”), B3c6d3b (#1650: rozruch nad kaflami wokół startu, czytelnicy renderera, ponowienia z odstępem).
 - Scalone też: B3c7 (#1657: strona GPS czeka na swoje kafle ze strażnikiem chunków i środka części, G-1262, etykiety obszarów z zalewów, G-1117, plasterek raz na klatkę).
 - Scalone też: B3c8a (#1663: `MapTileRegistry.leave`, `MapTileStream` z `release` i `hold`, `perChunk` czyszczone z kaflem; gra nie włącza zwalniania).
@@ -106,9 +108,9 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - Scalone też: B3c8b2 (#1669: bariery z warunkami v1635, tłum, meble świata, ulice, `foot-zones`, `terrain-items`, `DeckGround.pieces` puszczane z kaflem; leniwe punkty i rekwizyty gry zostają z liczbami).
 - Scalone też: B3c8b3a (#1677: katalog strumienia, śpiący, `GroundField`, sonda `carParks: []` w teście sesji, warunki v1669).
 - Scalone też: B3c8b3b (#1682: warstwy ruchu z kaflem, `routesLeftCheck`, warunki v1677).
-- Scalone też: B3c8c (#1694: pamięci renderera, `perMapChunk`, `places`, `DOGS`, `sceneryIndex`, bloki mebli, `LanePlanner`, `planSiteSigns`).
-- W toku: B3c8d (`feat/mapa-kafle-b3c8d`): `release` w grze z dzierżawami (strony GPS, wczytanie, metro), limit czasu żądania, warunki v1682 i v1694.
-- Dalej: B3c7b (etykiety spójnych obszarów liczone przy imporcie, zmienia pliki mapy, przegląd kuratora), B3c8d2 (pamięć jako stały pomiar i postój w pasie histerezy w przeglądarce, test sesji `HeldScenery` z `RenderSync`, sha warstw przy powrocie); podział w tabeli planu ADR-0115.
+- Scalone też: B3c8c (#1694: pamięci renderera, `perMapChunk`, `places`, `DOGS`, `sceneryIndex`, bloki mebli, `LanePlanner`, `planSiteSigns`), B3c7b (#1708: etykiety spójnych obszarów siatki marszu z `pnpm map:bake` jako wartości startowe `AREAS`).
+- W toku: B3c8d (`feat/mapa-kafle-b3c8d`): `release` w grze z dzierżawami (strony GPS, wczytanie, metro), limit bezczynności portu, `bring` z dzierżawą, planer dronów tylko nad treścią w pamięci, warunki v1682, v1694 i v1706.
+- Dalej: B3c8d2 (pamięć jako stały pomiar i postój w pasie histerezy w przeglądarce, test sesji `HeldScenery` z `RenderSync`, sha warstw przy powrocie, G-1277); podział w tabeli planu ADR-0115.
 
 ## Jak aktualizować
 Autor kroku ADR-0114 albo ADR-0115 poprawia tę mapę w swoim commicie `docs:`: nowy albo przeniesiony plik czy funkcja, nowy niezmiennik z testem, nowe narzędzie i wiersz „Stan łańcucha”. Tylko wskaźniki (plik i funkcja, jedna linia), bez kopiowania kodu i liczb, które żyją w ADR-ze. Weryfikator sprawdza grepem, że nazwy z mapy istnieją na gałęzi.

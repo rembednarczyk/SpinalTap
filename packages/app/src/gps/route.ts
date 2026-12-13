@@ -1,4 +1,4 @@
-import { BLOCKED, CELL, CROWDED, type PageState, SQUEEZE, WALK, type WalkGrid, cellAt } from "./walk-grid";
+import { BLOCKED, CELL, CROWDED, type PageState, STEP_DX as DX, STEP_DZ as DZ, WALK, type WalkAreas, type WalkGrid, cellAt, shut } from "./walk-grid";
 
 /**
  * The GPS route on the walking grid (ADR-0106): A* (Hart, Nilsson and Raphael 1968) over eight
@@ -10,7 +10,8 @@ import { BLOCKED, CELL, CROWDED, type PageState, SQUEEZE, WALK, type WalkGrid, c
  * paints and every `EXPAND_SLICE` cells (ADR-0115 B3; Time Slicing, the Update Method of Nystrom's
  * "Game Programming Patterns"); `findRoute` runs them at once. Over the map's tiles a step waits
  * (`WAIT`) for those of a page it needs (B3c7), and a search that finds no way labels the area its
- * start reaches, so the next one from there to a goal off it ends at once (`AREAS`, G-1117).
+ * start reaches, so the next one from there to a goal off it ends at once (`AREAS`, G-1117); the city's grid has the
+ * areas the map's import labelled from the start (B3c7b).
  */
 
 /** A route: world points from the player to the goal, flat `[x0, z0, x1, z1, …]`, and its length. */
@@ -60,19 +61,28 @@ function* needSteps(grid: WalkGrid, c: number, r: number): Generator<typeof WAIT
  * 4 m walked). An area is labelled whole, so two cells of different labels, or one labelled and one not, have no way
  * between them; two unlabelled cells are searched. Only for a grid
  * painted by page, whose painted cells never change; one painted whole (tests, tools) may be changed between searches.
+ * The city's grid starts with the areas the map's import labelled (`WalkGrid.areas`, ADR-0115 B3c7b): each page's
+ * cells labelled as it is painted, so both ends of a search, whose pages are painted, have theirs, and the first
+ * search to a goal with no way ends without a flood too.
  */
-const AREAS = new WeakMap<WalkGrid, { readonly label: Uint32Array; count: number }>();
+const AREAS = new WeakMap<WalkGrid, WalkAreas>();
 
-/** The area of the cell, 0 while no flood labelled it. */
-const areaOf = (grid: WalkGrid, cell: number): number => AREAS.get(grid)?.label[cell] ?? 0;
+/** The grid's areas, the import's as their start values; none while neither a flood nor the import labelled any. */
+const areasOf = (grid: WalkGrid): WalkAreas | undefined => {
+  const known = AREAS.get(grid);
+  if (known || !grid.areas) return known;
+  AREAS.set(grid, grid.areas);
+  return grid.areas;
+};
+
+/** The area of the cell, 0 while neither a flood nor the import labelled it. */
+export const areaOf = (grid: WalkGrid, cell: number): number => areasOf(grid)?.label[cell] ?? 0;
 
 const NONE = () => 0;
 /** The grid's count of pages painted, for the pause after a page (none for a grid painted whole). */
 const pagesOf = (grid: WalkGrid): (() => number) => grid.paints ?? NONE;
 
 const SQRT2 = Math.SQRT2;
-const DX = [1, -1, 0, 0, 1, 1, -1, -1] as const;
-const DZ = [0, 0, 1, -1, 1, -1, 1, -1] as const;
 
 /** Search buffers, kept for the grid they were sized for. */
 interface Scratch {
@@ -184,9 +194,6 @@ const octile = (grid: WalkGrid, a: number, b: number): number => {
   return (Math.max(dx, dz) + (SQRT2 - 1) * Math.min(dx, dz)) * WALK;
 };
 
-/** A side a diagonal step does not pass: blocked, or a small solid's middle. */
-const shut = (k: number): boolean => k === BLOCKED || k >= SQUEEZE;
-
 /**
  * The cheapest cell path from `start` to `goal` (both walkable), or null when there is none, pausing
  * after a page painted and every `EXPAND_SLICE` cells. A search that finds its buffers taken by
@@ -257,7 +264,7 @@ function* searchSteps(grid: WalkGrid, start: number, goal: number): RouteSteps<n
 /** The cells the search of `s` closed, all its start reaches once its open set ran out, labelled as a new area of a grid painted by page. */
 const labelArea = (grid: WalkGrid, s: Scratch): void => {
   if (!grid.need) return;
-  let areas = AREAS.get(grid);
+  let areas = areasOf(grid);
   if (!areas) AREAS.set(grid, (areas = { label: new Uint32Array(grid.w * grid.h), count: 0 }));
   const area = ++areas.count;
   for (let i = 0; i < s.closed.length; i++) if (s.closed[i] === s.stamp) areas.label[i] = area;
@@ -390,7 +397,7 @@ export function* routeSteps(grid: WalkGrid, from: { x: number; z: number }, to: 
   if (start < 0) return null;
   const goal = yield* nearestOpenSteps(grid, to.x, to.z);
   if (goal < 0) return null;
-  // One end in an area a flood labelled, the other off it: no way, as the flood found (G-1117).
+  // One end in an area a flood or the import labelled, the other off it: no way, as the flood found (G-1117, B3c7b).
   if (areaOf(grid, start) !== areaOf(grid, goal)) return null;
   const cells = yield* searchSteps(grid, start, goal);
   if (!cells) return null;
