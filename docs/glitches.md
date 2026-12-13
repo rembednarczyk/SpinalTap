@@ -3255,6 +3255,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: sonda dachu w poprzek wału 0,4×1 m, 4 modele × 7 położeń × 2 kierunki: najwyżej jeden obrót w każdym przebiegu
 
+### G-1272 HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk trzymany na zawsze, z release strona pada po skoku
+- Ważność: S3 · Zasięg: chunki z gruntem o zdegenerowanym obrysie (m.in. stare-miasto-0-1, podzamcze-0-1); przy zwalnianiu kafli skok na nabrzeże kończy się błędem krakowskie-2-1: its tile is not loaded
+- Opis: Znalezione pomiarem w przeglądarce przy B3c8d (13.12), istniało przed tym krokiem: grunt z obrysem poniżej 3 punktów zostawał w HeldScenery po despawn, więc jego chunk liczył się jako trzymany. Naprawione w PR B3c8d (commit 12077e94).
+- Status: w PR (feat/mapa-kafle-b3c8d)
+- Pakiet właściciela: engine
+- Test przyjęcia: lane-wiring.test.ts: despawn chunku z gruntem o obrysie poniżej 3 punktów zwalnia go z HeldScenery
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
