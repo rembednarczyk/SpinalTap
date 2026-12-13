@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import type { Locale } from "@seki/core";
-import { CORPSE_CAP_INTERIM, type Entity, clinicPoint, gangerEntity } from "@seki/sim";
+import { CORPSE_LOCAL, type Locale } from "@seki/core";
+import { type Entity, clinicPoint, gangerEntity } from "@seki/sim";
 import { patchUi } from "@seki/ui";
 import { CITY_BUILD_MS, type Ui, buildCity, frame, setup, steps, teleport } from "./story-helpers";
 
 /**
  * Every death leaves a corpse in a headless session (ADR-0119 E1, with E0's picture): no despawn
  * at the death, its transform told `dead`, the prompt to pick it up in her language; a corpse
- * pushed out by the interim cap is despawned.
+ * cleared away by the limit of a fight (E2) is despawned.
  */
 
 const CROUCH = frame({ crouch: true });
@@ -56,14 +56,14 @@ describe("a corpse in the session (ADR-0119 E1)", () => {
     expect(ui.getState().prompt).toBe("Podnieś");
   });
 
-  it("pushed out by the cap, the oldest corpse is despawned", () => {
+  it("cleared away by the limit of a fight behind her (ADR-0119 E2), the oldest corpse is despawned", () => {
     const { session, render } = street();
-    const first = guardAt(session, 9100, 0, 1.2);
+    const first = guardAt(session, 9100, 0, -1.2);
     steps(session, 1, CROUCH);
     shoot(session, first);
-    for (let i = 1; i < CORPSE_CAP_INTERIM; i++) shoot(session, guardAt(session, 9100 + i, i - 6, 8));
+    for (let i = 1; i < CORPSE_LOCAL; i++) shoot(session, guardAt(session, 9100 + i, i - 6, -8));
     expect(render.despawns.filter(([id]) => id === first.id)).toEqual([]);
-    shoot(session, guardAt(session, 9200, 6, 8));
+    shoot(session, guardAt(session, 9200, 6, -8));
     expect(render.despawns.filter(([id]) => id === first.id)).toEqual([[first.id, "removed"]]);
   });
 });

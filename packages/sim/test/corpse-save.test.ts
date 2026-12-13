@@ -7,9 +7,9 @@ import { ALLEY_START, AWAY, alleySim, byKey, run, teleportPlayer } from "./helpe
 import { besideHer } from "./corpse-scenes";
 
 /*
- * Corpses in the save (ADR-0119 E1, v56): a keyed one lying and one asleep with its chunk, and a
- * reinforcement's, each with its death; the loaded game is the saved one. A mugger's (stray) body
- * keeps its death too: `save-load-micro-body.test.ts`.
+ * Corpses in the save (ADR-0119 E1, v56): a keyed one lying and a reinforcement's, each with its
+ * death; none asleep, as E2 clears a corpse away with its chunk. The loaded game is the saved one.
+ * A mugger's (stray) body keeps its death too: `save-load-micro-body.test.ts`.
  */
 
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
@@ -55,21 +55,21 @@ describe("corpses in the save (ADR-0119 E1)", () => {
     expect(hash(loaded)).toBe(hash(sim));
   });
 
-  it("a corpse asleep with its chunk is saved with its death and comes back with it, in the loaded game too", () => {
+  it("a corpse goes with its chunk (ADR-0119 E2): not saved asleep, and it does not come back, in the loaded game either", () => {
     const sim = scene();
-    const guard = deathOf(sim, (e) => e.key === "guard");
-    expect(guard).toMatchObject({ cause: "shot", byPlayer: true });
+    expect(deathOf(sim, (e) => e.key === "guard")).toMatchObject({ cause: "shot", byPlayer: true });
     teleportPlayer(sim, AWAY);
     run(sim, 3);
     expect(byKey(sim, "guard")).toBeUndefined();
     const s = save(sim);
-    expect(s.entities.find((e) => e.key === "guard")?.downed?.death).toEqual(guard);
+    expect(s.entities.find((e) => e.key === "guard")).toBeUndefined();
+    expect(s.domain.flags).toContain("dead:guard");
     const loaded = Simulation.fromSnapshot(s);
     expect(hash(loaded)).toBe(hash(sim));
     for (const g of [sim, loaded]) {
       teleportPlayer(g, ALLEY_START);
       run(g, 3);
-      expect(deathOf(g, (e) => e.key === "guard")).toEqual(guard);
+      expect(byKey(g, "guard")).toBeUndefined();
     }
     expect(hash(loaded)).toBe(hash(sim));
   });

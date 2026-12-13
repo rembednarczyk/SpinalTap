@@ -93,7 +93,7 @@ export class WorldStreamer {
    */
   readonly entityIds: Pick<StreamCatalog, "keyOf" | "idOf" | "residentId">;
   /**
-   * The sleepers as the cap on corpses sees them (ADR-0119 E1, `capCorpses`): `forget` drops the
+   * The sleepers as the rules of corpses see them (ADR-0119 E1-E2, `clearCorpses`): `forget` drops the
    * sleeping state of a key, so its chunk brings nothing of it back (its `dead:<key>` keeps a new
    * one from coming). A narrow part, as `entityIds`: the facade is at its 20 members (ADR-0031).
    */
