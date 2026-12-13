@@ -60,6 +60,9 @@ export const en = {
   "loading.stage.tiles": "Map",
   "loading.failed": "The map round you did not load (tiles {tiles}).",
   "loading.retry": "Try again",
+  // A new city map deployed in the session (ADR-0115 B3c8d4).
+  "mapUpdated.note": "The city map has been updated. Save your game and reload the page.",
+  "mapUpdated.reload": "Reload",
   "loading.stage.models": "Characters and weapons",
   "loading.stage.cityKit": "City kit",
   "loading.stage.city": "Streets round you",

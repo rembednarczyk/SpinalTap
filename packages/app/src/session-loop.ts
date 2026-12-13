@@ -3,6 +3,7 @@ import { type RenderSync, SIM_HZ, type Simulation } from "@seki/sim";
 import { type UiStore, patchUi } from "@seki/ui";
 import type { Controllers } from "./controllers/compose";
 import { isCalm } from "./controllers/hud-sync";
+import { noticeMapUpdate } from "./controllers/loading-controller";
 import type { SessionScreen } from "./session-screen";
 import type { SessionTiles, TilesAt } from "./session-deps";
 
@@ -16,6 +17,8 @@ export interface SessionLoopDeps {
   readonly tiles?: SessionTiles;
   /** A tile round the player would not come (ADR-0115 B3c6d3b, U1 of v1643): the loading screen names it, with a retry and the way to the title. */
   readonly stalled?: (at: TilesAt, tiles: readonly string[]) => void;
+  /** Whether the map on the server was deployed anew since the tiles' index (ADR-0115 B3c8d4): the notice to save and reload. */
+  readonly mapUpdated?: () => boolean;
 }
 
 /**
@@ -64,6 +67,8 @@ export class SessionLoop {
     const tiles = this.deps.tiles;
     if (!tiles) return;
     tiles.pump(at, letGo);
+    // While the game still plays, so the player may save before the tiles of the old map run out (B3c8d4).
+    noticeMapUpdate(this.deps.ui, this.deps.mapUpdated);
     if (this.deps.screen.screen !== "playing") return;
     const stuck = tiles.stuck(at);
     if (stuck.length > 0) this.deps.stalled?.(at, stuck);

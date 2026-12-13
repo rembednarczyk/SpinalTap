@@ -28,7 +28,7 @@ import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
-import { bootTiles } from "./boot-tiles";
+import { bootMapUpdated, bootTiles } from "./boot-tiles";
 
 declare global {
   interface Window {
@@ -159,6 +159,8 @@ const session = new GameSession({
   ...(reference ? {} : { workClock: browserClock }),
   // The map's tiles round the player (ADR-0115 B3c6d3): those round the boot point are in, the rest stream in.
   tiles: bootTiles(),
+  // A new map deployed in the session (ADR-0115 B3c8d4): the game asks to save and reload.
+  mapUpdated: bootMapUpdated,
   settings: {
     applied: { ...settings, quality },
     save: (next) => saveSettings(storage, next),
