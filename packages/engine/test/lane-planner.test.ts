@@ -1,7 +1,7 @@
 import type { RenderPort } from "@seki/core";
 import { type SceneryItem, ScenerySync, WORLD_SCENERY, WORLD_SCENERY_CATALOG, groundY, surfaceY, tierOf } from "@seki/sim";
 import { LUBLIN_CHUNKS } from "@seki/sim/lublin";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { planDroneLanes } from "../src/renderer/drones/drone-lanes";
 import { droneWorldOf, streetAxes } from "../src/renderer/drones/drone-world";
 import { type HeldChunks, type LanePlan, LanePlanner } from "../src/renderer/drones/lane-planner";
@@ -9,6 +9,7 @@ import { planPatrolLanes } from "../src/renderer/drones/patrol-lanes";
 import { drawnPavingOf } from "../src/renderer/drones/patrol-paving";
 import { PATROL_STREETS, patrolWorldOf, quietAt } from "../src/renderer/drones/patrol-world";
 import { HeldScenery } from "../src/renderer/scenery-held";
+import { type LublinTables, lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 
 /**
  * The drones' and the low patrols' lanes per chunk (ADR-0115 C1): planned from the chunks the renderer holds, the same
@@ -16,6 +17,8 @@ import { HeldScenery } from "../src/renderer/scenery-held";
  */
 
 const START = { x: 319.6, z: -64.9 };
+const CITY = lublinTables();
+afterEach(() => setLublinTables(CITY));
 const NABRZEZE = { x: 2690, z: 100 };
 
 /** A port that holds the scenery's chunks as the map city does. */
@@ -145,5 +148,33 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     expect(planner.planning).toBe(false);
     expect(planner.plan).toBe(plan);
   });
-});
 
+  it("plans again once a tile comes in under ground it planned without, the rings the same, as a planner from scratch (G-1278)", () => {
+    // The chunk's tile is in, a tile its content reads not yet (`holdsChunk`): its ground gives no lane's sample (`pointHeld`).
+    let entered = 0;
+    const tables: LublinTables = { ...CITY, holdsChunk: (id) => entered > 0 || id !== "stare-miasto-0-0", entered: () => entered };
+    setLublinTables(tables);
+    const held = handHeld(["stare-miasto-0-0"], ["stare-miasto-0-0"]);
+    const planner = new LanePlanner({ held });
+    planner.run(Infinity);
+    const short = lanesOf(planner.plan);
+    held.set(["stare-miasto-0-0", "stare-miasto-1-0"], ["stare-miasto-0-0"]);
+    planner.run(Infinity);
+    held.set(["stare-miasto-0-0"], ["stare-miasto-0-0"]);
+    planner.run(Infinity);
+    expect(lanesOf(planner.plan)).toEqual(short);
+    // The tile comes in, the rings stay: the plan is the one over the whole content, its canyon too.
+    entered++;
+    planner.run(Infinity);
+    const fresh = new LanePlanner({ held });
+    fresh.run(Infinity);
+    expect(lanesOf(fresh.plan)).not.toEqual(short);
+    expect(lanesOf(planner.plan)).toEqual(lanesOf(fresh.plan));
+    // The plan kept over the other rings was over the ground without the tile too: planned again, not taken.
+    held.set(["stare-miasto-0-0", "stare-miasto-1-0"], ["stare-miasto-0-0"]);
+    planner.run(Infinity);
+    const other = new LanePlanner({ held });
+    other.run(Infinity);
+    expect(lanesOf(planner.plan)).toEqual(lanesOf(other.plan));
+  });
+});
