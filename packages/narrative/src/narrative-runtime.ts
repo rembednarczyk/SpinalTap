@@ -21,6 +21,8 @@ import {
   hasFlag,
   hasMemory,
   isFactionId,
+  isShopId,
+  type ShopId,
   isMemoryId,
   isStoryChoiceId,
   isStoryOption,
@@ -112,6 +114,8 @@ export class NarrativeRuntime {
   private checkpoint: string | null = null;
   /** Commands the current conversation has sent. */
   private effects = 0;
+  /** The counter asked for by `open_shop` in the step being played, handed out with its view. */
+  private shopAsked: ShopId | null = null;
 
   constructor(
     source: string | StorySources,
@@ -252,13 +256,15 @@ export class NarrativeRuntime {
   }
 
   private continue(): DialogueView {
+    this.shopAsked = null;
     const lines: DialogueLine[] = [];
     while (this.story.canContinue) {
       const text = (this.story.Continue() ?? "").trim();
       if (text) lines.push(this.parseLine(text));
     }
     const choices = this.story.currentChoices.map((c) => ({ index: c.index, text: c.text.trim(), tone: toneOf(c.tags) }));
-    return { dialogueId: this.dialogueId, lines, choices, ended: choices.length === 0 };
+    const shop = this.shopAsked;
+    return { dialogueId: this.dialogueId, lines, choices, ended: choices.length === 0, ...(shop ? { shop } : {}) };
   }
 
   private parseLine(text: string): DialogueLine {
@@ -294,6 +300,11 @@ export class NarrativeRuntime {
       const flag = questStartFlag(id);
       this.pendingFlags.add(flag);
       this.emit({ type: "set-flag", flag });
+    });
+    // The shopkeeper's counter (ADR-0101, addendum of 13.12): no command, the app opens the panel.
+    story.BindExternalFunction("open_shop", (shop: string) => {
+      if (!isShopId(shop)) throw new Error(`ink: unknown shop "${shop}"`);
+      this.shopAsked = shop;
     });
     story.BindExternalFunction("accept_contract", () => this.emit({ type: "accept-contract" }));
     story.BindExternalFunction("complete_contract", () => this.emit({ type: "complete-contract" }));

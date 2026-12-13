@@ -54,7 +54,8 @@ describe("refusals by tier (ADR-0070)", () => {
         ["en", refuseEn, coldEn],
       ] as const) {
         const hostile = say(lang, knot, -50, hour);
-        expect(hostile).toMatchObject({ lines: 1, ended: true });
+        // Fumiko still sells takeaway to a hostile street (ADR-0070 terms): the counter and the way out stay.
+        expect(hostile).toMatchObject({ lines: 1, ended: knot !== "fumiko" });
         expect(hostile.text).toContain(refuse);
         for (const value of [-49, -11]) {
           const wary = say(lang, knot, value, hour);

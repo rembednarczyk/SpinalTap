@@ -205,13 +205,13 @@ KENTA: Okonomiyaki! Kapusta, ciasto, sos i co tylko chcesz. Z mięsem drożej, b
     KENTA: Płyta będzie gorąca. Zawsze jest.
     -> END
 
-// Fumiko's ramen stall, the market's food shop: 16:00 to 4:00. The shop panel opens first;
-// "Porozmawiaj z Fumiko" leads here. The rest of the day the schedule swaps in `fumiko_closed`.
+// Fumiko's ramen stall, the market's food shop: 16:00 to 4:00. The talk opens first, the shop
+// panel is one of its lines (`open_shop`). The rest of the day the schedule swaps in `fumiko_closed`.
 === fumiko ===
 {
 - civilians_tier == "hostile":
     FUMIKO: Zjesz gdzie indziej. U mnie siadają ludzie, którzy nie strzelają przy jedzeniu.
-    -> END
+    -> wares
 - civilians_tier == "wary":
     FUMIKO: Siadaj na końcu lady. I bez hałasu.
 }
@@ -236,9 +236,20 @@ KENTA: Okonomiyaki! Kapusta, ciasto, sos i co tylko chcesz. Z mięsem drożej, b
     ~ set_flag("fumiko_night")
     FUMIKO: Za dnia ludzie jedzą w biurach, a w nocy ci, którzy biur nie mają. Ci drudzy płacą gotówką i mniej narzekają.
     -> talk
++ [Poproszę miskę. #tone:main]
+    ~ open_shop("yatai")
+    -> END
 + [Wrócę głodna. #tone:leave]
     SEKI: Wrócę głodna.
     FUMIKO: Wszyscy wracają. Garnek stoi do czwartej rano.
+    -> END
+
+// A hostile street still trades on worse terms (ADR-0070): only the counter and the way out.
+= wares
++ [To tylko na wynos. #tone:main]
+    ~ open_shop("yatai")
+    -> END
++ [Już idę. #tone:leave]
     -> END
 
 === fumiko_closed ===
