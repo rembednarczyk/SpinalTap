@@ -235,7 +235,10 @@ Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. 
 4. **Patrol kinematyczny** (`sim`): trasy patroli, rozkład, ruch widzi radiowóz, reguła „Tessen wrogo” przy wzroku patrolu. Bez zmiany zapisu.
 5. **Wezwania** (`sim`): graf pasów i A\*, kierowca AI przez `DriveInput`, stany od `respond` do `return`, załoga, syrena i ustępowanie ruchu, zapis v56. Bramka: zapis w trakcie dojazdu daje ten sam przebieg. Podzielone na 5a, 5b i 5c (zob. „Wykonanie (etap 5a)”).
 6. **Pościg** (`sim`, `core`, dopisek ADR-0029): `securityAt` według pytania 3, poziomy, pursuit, zderzenia brył z PodRcr, PIT, blokada, szukanie z kręgiem na minimapie, pościg W-3 radiowozem, balans z medianą ziaren.
-7. **Później, po decyzji:** cywilny Cyberpunk Hovercar (pytanie 1), drony Tessen przy pościgu, wyłączenie lokalizatora quickhackiem.
+7. **Po etapie 6 (decyzja użytkownika 13.12, `docs/decyzje.md`), osobne PR-y:**
+   - **7a cywilny Cyberpunk Hovercar:** rzadki pojazd w ruchu ulicznym, własna bryła kolizji i fizyka zawisu jak radiowóz, przejęcie jak każde auto. Najpierw pomiar skali pliku, zmniejszenie i LOD-y (87 tys. trójkątów), budżety telefonu bez zmian.
+   - **7b drony zwiadowcze Tessenu:** na najwyższym poziomie pościgu 1–2 drony nad graczem utrzymują kontakt (`heatContact`) i podają pozycję radiowozom; nie strzelają; można je zestrzelić albo zhakować.
+   - **7c quickhack na lokalizator:** tylko w skradzionym radiowozie, za RAM kasuje resztę czasu lokalizatora, Tessen przechodzi do szukania, kara −5 zostaje. Nowy cel `vehicle` w `HackTargetKind` (`core`) wymaga dopisku do ADR przed budową.
 
 ## Pytania do użytkownika (z rekomendacją)
 1. **Drugi model.** Cyberpunk Hovercar jako rzadki cywilny hovercar na własnej bryle po etapie 6, czy pominąć? Rekomendacja: później, jako cywilny, bo jako radiowóz jest za duży i nie wygląda na lewitujący.
