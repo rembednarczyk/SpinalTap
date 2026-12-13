@@ -52,6 +52,8 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 
 ## Później
 
+- **[13.12, z prośby użytkownika o kroki postaci] Kroki NPC z ich parametrów.** Dziś słychać tylko kroki postaci prowadzonej (`AudioListenerPose.step`, ADR-0013 dopisek 13.12). NPC (przechodnie, strażnicy, policja) nie mają kroków: potrzebne pozycyjne kroki z `footstepProfile` ich statystyk i ubioru (`outfit` wrogów), z budżetem głosów i zasięgiem słyszenia; osobny etap po odsłuchu kroków postaci.
+
 
 - **[6.12, prośba użytkownika, do wolnych przebiegów] Kamera z wnętrza auta.** „Będąc w samochodzie nie widzę możliwości zmiany kamery na wnętrze samochodu.” Stan: za kierownicą jest tylko kamera pościgu za autem (`camera/car-chase.ts`, ADR-0097 §3); przełącznik widoku (V) za kierownicą celowo nic nie robi od #906 (przełączał po cichu tryb na piechotę). Do zrobienia: przełącznik za kierownicą zmienia widok pościgu na widok z fotela kierowcy (oko kierowcy w kabinie zbliżenia `-hi`, deska i szyby w kadrze, rozglądanie myszą jak dziś `look`), wybór zapamiętany osobno od trybu na piechotę (po wyjściu wraca tryb sprzed wsiadania, test `vehicle-exit-camera`). Zależności: kabiny zbliżeń muszą być pełne od środka (G-1104 czarna płyta w kabinie `veh-cyber-hi`, G-1106 kabina otwarta i podłoga za wysoko; kabina GT z „Nowych pojazdów z Dysku” etap e); bez zbliżenia (jakość Low) widok z kabiny niedostępny albo z prostą kabiną. Wzorzec: widoki kamery w grach wyścigowych i GTA (pościg, maska, kokpit) przełączane w kółko. Zrzuty z kabiny dzień i noc; Seki w FPP za kierownicą (ręce na kierownicy z klipu jazdy).
 
