@@ -254,7 +254,7 @@ Scala origin/main do bieżącej gałęzi i przelicza tablice mapy jednym polecen
 Użycie: pnpm merge:main [--push]
 Wejście: bieżąca gałąź robocza (nie main); konflikt tylko w *.generated.ts i kaflach mapy bierze wersję main,
   konflikt w innym pliku przerywa scalanie i wypisuje pliki.
-Wyjście: tablice przeliczone (osm:build, map:bake:terrain, osm:props, map:bake do punktu stałego), hashes:check
+Wyjście: tablice mapy przeliczone do punktu stałego (te same kroki co pnpm map:przelicz), hashes:check
   i test skanu glitchy, commit scalenia z podsumowaniem; --push wypycha gałąź. Ciężkie kroki przez heavy.sh.
 Kody: 0 scalone, 1 krok padł (konflikt, przeliczenie, hashe, skan), 2 zły argument albo gałąź.
 ```
