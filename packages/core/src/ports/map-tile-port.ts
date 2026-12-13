@@ -122,7 +122,7 @@ export interface MapTileIndex {
  */
 export interface MapTilePort {
   index(): Promise<MapTileIndex>;
-  /** A layer of the tile, its parsed JSON; rejects when it cannot be had. */
+  /** A layer of the tile, its parsed JSON, asked for after `index`; rejects when it cannot be had or is not the file the index lists (ADR-0115 B3c8d2). */
   load(id: MapTileId, layer: MapTileLayer): Promise<unknown>;
   /** The traffic's table of routes (`MAP_TRAFFIC_ROUTES_FILE`), its parsed JSON, asked for after `index`; rejects when it cannot be had or is not the index's `routes`. */
   routes(): Promise<unknown>;

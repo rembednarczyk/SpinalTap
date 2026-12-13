@@ -1,0 +1,17 @@
+{
+  "opis": "ADR-0115 B3c8d2: port kafli bierze warstwę tylko taką, jaką podaje indeks; test sesji na rendererze (HeldScenery z RenderSync przy zwalnianiu)",
+  "mutacje": [
+    { "nazwa": "port bez sprawdzenia warstwy", "plik": "packages/app/src/map-tiles-fetch.ts",
+      "tekst": "      return checked(file, want);", "zamiana": "      return answer(`${file}?v=${want.sha256.slice(0, 12)}`, \"json\");",
+      "testy": ["packages/app/test/map-tiles-fetch.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "port sprawdza tylko rozmiar", "plik": "packages/app/src/map-tiles-fetch.ts",
+      "tekst": "if (got.bytes !== want.bytes || got.sha256 !== want.sha256) {", "zamiana": "if (got.bytes !== want.bytes) {",
+      "testy": ["packages/app/test/map-tiles-fetch.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "zwalnianie także wtedy, gdy obraz stoi", "plik": "packages/app/src/session-loop.ts",
+      "tekst": "if (at) this.pump(at, !holding);", "zamiana": "if (at) this.pump(at, true);",
+      "testy": ["packages/app/test/tiles-render-session.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "despawn widoku bez rysunku zostawia chunk", "plik": "packages/engine/src/renderer/map-city-slot.ts",
+      "tekst": "    const held = this.held.despawn(id);", "zamiana": "    const held = this.city?.has(id) ? this.held.despawn(id) : false;",
+      "testy": ["packages/app/test/tiles-render-session.test.ts"], "oczekiwanie": "pada" }
+  ]
+}
