@@ -3260,9 +3260,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1269 Auto na dachu w poprzek rowu 0,4×1 m obracane 2-3 razy
 - Ważność: S4 · Zasięg: auto na dachu w poprzek rowu 0,4 m szerokości i 1 m głębokości, także na main
 - Opis: Z weryfikacji v1681b (E1 ADR-0120, 12.12): sonda auta na dachu, 4 modele × 7 położeń krawędzi × 2 kierunki: w poprzek rowu 0,4×1 m więcej niż jeden obrót w 13/28 przebiegów na main i 10/28 po E1 (39 obrotów zamiast 54). Szczegóły: v1681b-raport.md (scratchpad, poza repo).
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: sonda dachu v1681b w poprzek rowu 0,4×1 m: najwyżej jeden obrót w każdym przebiegu
+- Przyczyna (13.12): standsAt (righting.ts) przyjmował miejsce z przednimi kołami 5-11 cm za dalszą krawędzią rowu; normalna koła z różnicy centralnej ±0,25 m (groundNormal, jak G-1225) czytała tam zbocze 39°, sprężyny cofały auto (0,2 m/s w 2 krokach, ponad trzymanie po postawieniu), koła wpadały do rowu, podłoga siadała na bliższej krawędzi i auto było obracane znowu. Poprawka: miejsce odpada, gdy normalna któregoś koła odchyla się od nachylenia pod środkiem bardziej niż stopień DRIVE_OVER na rozpiętości odczytu (27°, readsLevel). Sonda v1681b w poprzek rowu 0,4x1 m: >1 obrót 10/28 -> 0/28; rowy 0,35-0,6 m x 0,6-1,5 m 2-15/28 -> 0/28; test vehicle-righting-ditch. Gałąź fix/g1269-dach-w-rowie.
 
 ### G-1270 Hatchback na dwóch kołach po przekątnej na polu bloczków ma punkt podłogi 14 cm w bloczku
 - Ważność: S4 · Zasięg: auto po pełzaniu (G-1267) na polu bloczków 0,35 m co 1,5 m, punkt wewnętrzny podłogi
