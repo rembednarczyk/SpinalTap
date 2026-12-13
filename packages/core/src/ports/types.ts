@@ -86,6 +86,8 @@ export interface Transform {
   readonly damage?: number;
   /** How far a car's driver's door is open, 0 shut .. 1 up (ADR-0097, scissor doors of 21.11). Absent: shut. */
   readonly door?: number;
+  /** How far the other seat's door (the right) is open, as `door`: a patrol car's crew's (ADR-0116 stage 5b2). Absent: shut. */
+  readonly doorRight?: number;
   /**
    * A car's four wheels (ADR-0097 §3), in the simulation's order (front left, front right, rear left,
    * rear right): how far each has rolled, its steer and its spring's travel, for the close-up's wheels.
@@ -118,6 +120,11 @@ export interface CarPose {
   readonly yaw: number;
   readonly seat: Vec3;
   readonly floor: number;
+  /**
+   * By the other seat's door (the right): the clip mirrored, `seat` the other seat (a patrol car's
+   * crew, ADR-0116 stage 5b2). Absent: the driver's door, on the left.
+   */
+  readonly side?: "right";
 }
 export type CarAct = "drive" | "horn" | "enter" | "exit" | "pulled" | "thrown" | "getup";
 
