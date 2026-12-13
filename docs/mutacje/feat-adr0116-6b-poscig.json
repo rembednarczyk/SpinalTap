@@ -10,105 +10,165 @@
       "plik": "packages/sim/src/world/police-chase.ts",
       "tekst": "export const CHASE_UNITS: Readonly<Record<HeatLevel, number>> = { 0: 0, 1: 1, 2: 2, 3: 3 };",
       "zamiana": "export const CHASE_UNITS: Readonly<Record<HeatLevel, number>> = { 0: 0, 1: 1, 2: 3, 3: 3 };",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "CHASE_RETRY 2",
       "plik": "packages/sim/src/world/police-chase.ts",
       "tekst": "export const CHASE_RETRY = 1;",
       "zamiana": "export const CHASE_RETRY = 2;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "CHASE_NEAR 100",
       "plik": "packages/sim/src/world/police-chase.ts",
       "tekst": "export const CHASE_NEAR = 60;",
       "zamiana": "export const CHASE_NEAR = 100;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "CHASE_LANE 40",
       "plik": "packages/sim/src/world/police-chase.ts",
       "tekst": "export const CHASE_LANE = 30;",
       "zamiana": "export const CHASE_LANE = 40;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "CHASE_SECONDS 12",
       "plik": "packages/sim/src/world/police-chase.ts",
       "tekst": "export const CHASE_SECONDS = 10;",
       "zamiana": "export const CHASE_SECONDS = 12;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "crewsComing bez strażnika jazdy",
       "plik": "packages/sim/src/world/police-chase.ts",
       "tekst": "driving || !tessenHunts(heat) ? 0",
       "zamiana": "!tessenHunts(heat) ? 0",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "crewsComing bez seenAway",
       "plik": "packages/sim/src/world/police-chase.ts",
       "tekst": " && !seenAway(u, heat)).length;",
       "zamiana": ").length;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "bez wezwań pościgu",
       "plik": "packages/sim/src/systems/police-call-system.ts",
       "tekst": "const lacks = chaseLacks(d, heat, ctx.tick, ctx.dt);",
       "zamiana": "const lacks = 0 * chaseLacks(d, heat, ctx.tick, ctx.dt);",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "chaseGoal bez CALL_REACH",
       "plik": "packages/sim/src/systems/police-call-system.ts",
       "tekst": "if (!player || flat(at, player.position) > CALL_REACH) return null;",
       "zamiana": "if (!player || flat(at, player.position) > CALL_REACH * 10) return null;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "engage bez trzymania",
       "plik": "packages/sim/src/systems/police-call-system.ts",
       "tekst": "if (u.stage !== \"engage\" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat)) u.left -= dt;",
       "zamiana": "if (dt > 0) u.left -= dt;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "engage bez końca przy seenAway",
       "plik": "packages/sim/src/systems/police-call-system.ts",
       "tekst": "else if (seenAway(u, heat)) u.left = Math.min(u.left, 0);",
       "zamiana": "else if (seenAway(u, heat)) u.left = Math.min(u.left, u.left);",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "bez recall",
       "plik": "packages/sim/src/systems/police-call-system.ts",
       "tekst": "    if (recall(ctx, player, u, here)) return;\n",
       "zamiana": "",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "załoga wysiada zawsze",
       "plik": "packages/sim/src/systems/police-call-system.ts",
       "tekst": "!(tessenHunts(ctx.state.domain.heat) && ctx.session.driving !== null)",
       "zamiana": "true",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "piesze wsparcie nie czeka",
       "plik": "packages/sim/src/systems/crime-system.ts",
       "tekst": "live.length + coming >= HEAT_REINFORCEMENTS",
       "zamiana": "live.length + 0 * coming >= HEAT_REINFORCEMENTS",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "radiowóz nie widzi",
       "plik": "packages/sim/src/systems/crime-system.ts",
       "tekst": "(patrolSighted(ctx.world) || unitSees(ctx, player))",
       "zamiana": "(patrolSighted(ctx.world) || (unitSees(ctx, player) && false))",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
     },
     {
       "nazwa": "napaść przy cudzym pościgu",
@@ -158,6 +218,50 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742b PARK_GAP 6",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const PARK_GAP = 11;",
+      "zamiana": "export const PARK_GAP = 6;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742b LINE_SIDE 3.5",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const LINE_SIDE = 5.5;",
+      "zamiana": "const LINE_SIDE = 3.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742b bez kolejki",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "  const line = lineUp(ctx, u);",
+      "zamiana": "  const line = Infinity * lineUp(ctx, u);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742b auto jako koło",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "  if (o.yaw === undefined) return false;",
+      "zamiana": "  if (o.yaw === undefined || o.w > 0) return false;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
       ]
     }
   ]
