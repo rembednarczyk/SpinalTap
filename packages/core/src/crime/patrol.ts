@@ -1,7 +1,7 @@
 import type { Vec3 } from "../math/vec3";
 import { reputationTier } from "../reputation/reputation";
 import type { HeatLevel } from "./heat";
-import { type HeatState, heatAtLeast } from "./rules";
+import { type HeatState, heatAtLeast, heatContact } from "./rules";
 
 /*
  * Tessen's patrol cars on the street (ADR-0116 §5 point 2, stage 4): what a patrol does when it sees
@@ -32,3 +32,18 @@ export const WANTED_SIGHTING_HEAT: HeatLevel = 1;
  */
 export const wantedSighting = (heat: HeatState, tessen: number, at: Vec3): HeatState =>
   patrolReaction(tessen) !== "wanted" || heat.level > 0 ? heat : { ...heatAtLeast(heat, WANTED_SIGHTING_HEAT), faction: "tessen", lastKnown: { ...at } };
+
+/**
+ * A shot of hers at a patrol car of Tessen's or near one (ADR-0116 §5 point 5, stage 6, the user's
+ * decision of 13.12): its crew hears it, or the car logs it, whatever Tessen thinks of her and whoever
+ * else sees it. A shot fired within `POLICE_SHOT_RADIUS` (m) of the car, or one through the car, brings
+ * heat `POLICE_SHOT_HEAT` with Tessen hunting and contact where she is, as a report does; Tessen already
+ * hunting her, contact. Another security's hunt stays its own (one hunt at a time, ADR-0029).
+ */
+export const POLICE_SHOT_RADIUS = 30;
+export const POLICE_SHOT_HEAT: HeatLevel = 1;
+
+export const policeShot = (heat: HeatState, at: Vec3): HeatState => {
+  if (heat.level === 0) return { ...heatAtLeast(heat, POLICE_SHOT_HEAT), faction: "tessen", lastKnown: { ...at } };
+  return heat.faction === "tessen" ? heatContact(heat, at) : heat;
+};
