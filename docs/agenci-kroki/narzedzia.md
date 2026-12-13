@@ -492,7 +492,7 @@ Kody:     0 gotowe, 2 zły argument albo blok bez linii zamykającej, 6 API GitH
 
 ```text
 Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
-Użycie: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref]
+Użycie: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|roof|field64|all>[,…] [--ref origin/main | --no-ref]
   [--quick] [--threads 2] [--work <dir>] [--out <dir | plik.json>] [--list 20] [--bez-pamieci]
 Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wiersze każdego drzewa
   wracają ze wspólnej pamięci wyników (tools/seki-cache, klucz: drzewo kodu), --bez-pamieci liczy od nowa.
