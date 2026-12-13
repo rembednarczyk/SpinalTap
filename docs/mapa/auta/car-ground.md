@@ -3,8 +3,8 @@ title: CarGround i highestIn
 kind: object
 description: grunt auta jako pole wysokości widziane z wysokości from, z granicą highestIn (E1 ADR-0120)
 status: verified
-date: 2026-12-12
-commit: c2f8ea83
+date: 2026-12-13
+commit: 14fc9e92
 ---
 # CarGround i highestIn
 
@@ -17,9 +17,10 @@ commit: c2f8ea83
 - Opcjonalny szósty argument `need`: wołający (`descend`) pyta tylko, czy granica leży pod `need`. Część granicy, która już sięga `need` (teren chunka przed podniesieniem nawierzchni, `GroundBound` przed `covers` i pokładami), może wrócić od razu, bo odpowiedź na `< need` jest ta sama, a granica pod `need` jest liczona cała. Tak przejście nie liczy reszty granicy w węzłach, które i tak schodzą niżej (czas testów aut po E1, ADR-0083).
 
 ## Shape
-- Interfejs `packages/sim/src/world/vehicle/car-ground.ts:6 CarGround`: obowiązkowe `packages/sim/src/world/vehicle/car-ground.ts:7 heightAt`; opcjonalne `packages/sim/src/world/vehicle/car-ground.ts:13 highestIn`, `packages/sim/src/world/vehicle/car-ground.ts:17 waterAt`, `packages/sim/src/world/vehicle/car-ground.ts:22 solidIn`, `packages/sim/src/world/vehicle/car-ground.ts:28 wallBy` (zwraca `packages/sim/src/world/vehicle/car-ground.ts:32 WallEdge`).
+- Interfejs `packages/sim/src/world/vehicle/car-ground.ts:8 CarGround`: obowiązkowe `packages/sim/src/world/vehicle/car-ground.ts:9 heightAt`; opcjonalne `packages/sim/src/world/vehicle/car-ground.ts:17 highestIn`, `packages/sim/src/world/vehicle/car-ground.ts:19 waterAt`, `packages/sim/src/world/vehicle/car-ground.ts:24 solidIn`, `packages/sim/src/world/vehicle/car-ground.ts:30 wallBy` (zwraca `packages/sim/src/world/vehicle/car-ground.ts:34 WallEdge`).
 - Granica mapy: `packages/sim/src/world/drive-surface.ts:104 driveHighestIn` z `packages/sim/src/world/ground-bound.ts:11 GroundBound` (pudełka, komórki brzegowe przycięte do pudełka) i `packages/sim/src/world/ground-max.ts:16 MaxPyramid` (piramida maksimów siatki terenu, Tevs i in. 2008).
 - Gra: `packages/sim/src/world/vehicle/world-car.ts:32 driveGround` (wysokość z `packages/sim/src/world/drive-surface.ts:59 driveHeightAt`, woda z `packages/sim/src/world/drive-surface.ts:90 overWater`) i `packages/sim/src/world/vehicle/world-car.ts:25 worldGround` (dokłada `solidIn`, `wallBy`).
+- Widok z niższej wysokości `packages/sim/src/world/vehicle/car-ground.ts:41 seenLower` (G-1266): `heightAt` i `highestIn` z `from` obniżonym o `drop`; dach auta na kołach widzi grunt jak podłoga pod nim, więc pokład nad autem (taras nad P-1, wiadukt) nie jest jego gruntem. Obok `outAlong`: jak daleko wzdłuż kierunku punkt wychodzi z gruntu (dla `alongFace`).
 - Nakładka `packages/sim/src/world/vehicle/run-over.ts:132 bumpyGround`: leżące ciała jako garby, reszta metod przez `...g`.
 - Grunty sond: `tools/car-probes/src/family.ts:85 FLAT`, `tools/car-probes/src/families/dips.ts:42 dipGround`, `tools/car-probes/src/families/field.ts:51 fieldGround`, `tools/car-probes/src/families/save.ts:30 ledgeGround`; testy `packages/sim/test` mają swoje.
 - Test właściwości `packages/sim/test/car-ground-bound.test.ts`: granica nie niższa od próbek `heightAt` co 5 cm dla każdego f ≤ from, `heightAt` nie maleje z `from` (jawny wyjątek: P-1, „pod obydwoma wyższe”).
