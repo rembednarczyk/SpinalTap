@@ -3999,37 +3999,9 @@ Część przeglądarkowa B3c8d jako stały spec e2e, a do tego dwie dzierżawy, 
 - `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677). Pamięć takiego chunka jest sprawdzana tylko wtedy, gdy licznik `left` urósł, więc reguła „żaden kafel nie wyszedł od `since`” dałaby to samo co dzisiejsze `false`. Zysk daje dopiero wiersz zależności chunka spoza kafli (które kafle czyta jego treść, np. szwy terenu z sąsiadami) z wypieku `map:bake`. Dziś zachowanie jest poprawne, a kosztuje ponowne liczenie po każdym wyjściu kafla. Kosztu nie mierzono.
 - Gra po nowym wdrożeniu mapy w czasie sesji (B3c8d4, #1738).
 
-#### Wykonanie (B3c8d3, 13.12)
-
-Część przeglądarkowa B3c8d jako stały spec e2e, a do tego dwie dzierżawy, które zostawały: strona GPS porzucona i metro przy przyjeździe. `keptSince` dla chunka bez kafla przechodzi do B3c8d3b (podział 13.12: wymaga wiersza zależności z wypieku, czyli zmiany `map:bake` z przeglądem kuratora). Kod: sim `content/lublin/tiles.ts` (`MapTileStream.inMemory`); app `session-loop.ts` (`heldFrames`), `game-session.ts`, `session-deps.ts` (`SessionTiles.inMemory`, opcjonalne), `debug-api.ts` (`tiles()`), `gps/walk-grid.ts`, `gps/walk-pages.ts` (`release`), `gps/gps-tracker.ts`; e2e `tiles-memory.spec.ts`; `playwright.config.ts` (grupa 4).
-
-**Jak działa.**
-- **Pomiar pamięci jako stały spec (`e2e/tiles-memory.spec.ts`).** Nowa gra (seed 7), potem teleport na start, na wschód nabrzeża (QUAY) i znowu na start. Przed teleportem `tilesAt` przynosi kafle punktu, w tym samym zadaniu przeglądarki, więc żadna klatka nie pompuje między nimi wokół starego miejsca. W każdym punkcie spec czeka na osiadłe miasto i mierzy stertę JS po dwóch pełnych GC przez CDP oraz kafle w pamięci (`window.__seki.tiles()`: treść i warstwy ruchu z `MapTileStream.inMemory`). Sprawdza: kafle startu, których nabrzeże nie chce, są na nabrzeżu poza pamięcią; sterta na nabrzeżu niższa niż na starcie; po powrocie te same kafle co na starcie i sterta najwyżej 10% nad pierwszą (bez wycieku przez drogę); brak błędów strony. Liczby idą do załącznika `heap.json`, a `HEAP_OUT` zapisuje je też do pliku, więc kolejny krok porównuje je z main tym samym specem, bez pisania sondy od nowa.
-- **Postój w pasie histerezy w przeglądarce (v1657).** `SessionLoop.heldFrames` liczy klatki, w których obraz stoi, bo kafle wokół gracza nie przyszły. Spec sprawdza, że po teleporcie z kaflami przyniesionymi wcześniej przez 30 klatek obraz nie stoi ani razu w żadnym z trzech punktów. Kafel trzymany w pasie histerezy nie chce więc warstwy ruchu, której nie ma. Wczytanie zapisu nad QUAY (miejsce z v1657) idzie przez ten sam `bring`, ale spec go nie rozgrywa: zapis z przeglądarki to osobny przepływ UI.
-- **Grupa e2e.** Spec trwa ok. 4,3 min lokalnie przy load 15 (osiadanie miasta po powrocie na start to ok. 1,5 min), więc idzie do grupy 4, najkrótszej (plik w `GROUP_ONE`, tytuł z `B3c8d3` w `GROUP_FOUR`).
-- **Strona GPS porzucona.** `reset` trackera (nowa gra, wczytanie, brak celu) puszcza dzierżawy stron siatki, które czekają na kafle (`WalkGrid.release`). Strona dalej czeka na odpowiedź, o którą prosiła, więc spóźniona odpowiedź nie puszcza dzierżawy wziętej po niej, a następna potrzeba strony pyta o to, czego wtedy brakuje. Tracker woła `release` tylko po pierwszym wyszukiwaniu, więc gra bez celu nie buduje siatki. Zmiana celu i ponowne wyszukiwanie po drodze dzierżaw nie puszczają: nowe wyszukiwanie zwykle od razu potrzebuje tych samych stron, a puszczenie dałoby zwolnienie i ponowne pobranie tych samych kafli.
-- **Metro przy przyjeździe.** Bez zmiany kodu: `arrive` puszczał już obie dzierżawy (B3c8d). Test sesji jedzie teraz do przyjazdu.
-
-**Zmierzone.**
-- Przeglądarka (`tiles-memory.spec.ts`, HEAD 56d324bd, load 15,8 → 2,3, 256 s): sterta start 733,6 MB, wschód nabrzeża 372,3 MB, powrót na start 749,2 MB (+2,1%). Kafle treści w pamięci: 12, 4 i 12, warstwy ruchu: 16, 14 i 16. Czasy punktu do osiadłego miasta: 65,7 s, 20,9 s i 87,2 s. Klatki postoju po teleporcie: 0, 0, 0. Jednorazowy spec z B3c8d dawał 734,8, 371,1 i 747,4 MB, czyli to samo w granicach szumu. Pamięć GPU i podział sterty na renderer i treść nie są mierzone.
-- Złoty hash bez zmian (kod symulacji: jedna metoda strumienia tylko do odczytu).
-
-**Testy.**
-- `e2e/tiles-memory.spec.ts`: jak wyżej.
-- `tiles-hold-session.test.ts`: jazda metrem z Podzamcza na nabrzeże do przyjazdu. Obie dzierżawy puszczone, a kafle startu, które dzierżawa stacji odjazdu trzymała przez jazdę, wychodzą w klatkach wokół peronu, bez odczytu ducha (plik 13 s).
-- `gps-tiles-session.test.ts`: dzierżawa strony puszczona przy `reset` (drugi `reset` niczego więcej nie puszcza). Kafle przychodzą mimo to, a następne wyszukiwanie daje trasę jak tracker nad całym miastem.
-
-**Sondy mutacyjne** (`docs/mutacje/b3c8d3.json`, `pnpm mutate`): `reset` bez puszczenia stron, `release` siatki bez działania, przyjazd metra bez puszczenia dzierżawy: padają 3 z 3 (HEAD 8853d280). Spec przeglądarki nie ma sondy, bo jedna runda to ok. 4 min.
-
-**Wzorce i różnice.** Test wycieku pamięci przez powtórzenie drogi (pętla „zrób i cofnij”, jak w narzędziu Chrome DevTools „three snapshot technique”): stan po powrocie porównany ze stanem przed drogą. Różnica: porównanie sumy sterty po GC z progiem, bez porównania obiektów migawek, bo próg ma przetrwać szum przebiegów CI.
-
-**Zostaje (B3c8d3b).**
-- `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677). Pamięć takiego chunka jest sprawdzana tylko wtedy, gdy licznik `left` urósł, więc reguła „żaden kafel nie wyszedł od `since`” dałaby to samo co dzisiejsze `false`. Zysk daje dopiero wiersz zależności chunka spoza kafli (które kafle czyta jego treść, np. szwy terenu z sąsiadami) z wypieku `map:bake`. Dziś zachowanie jest poprawne, a kosztuje ponowne liczenie po każdym wyjściu kafla. Kosztu nie mierzono.
-- Gra po nowym wdrożeniu mapy w czasie sesji (B3c8d4, #1738).
-
 #### Wykonanie (B3c8d3b, 13.12)
 
-`keptSince` dla chunka spoza kafli (uwaga v1677) z wierszem zależności z wypieku, a przy okazji uwaga weryfikatora v1740 o dzierżawie strony GPS przy zmianie celu. Kod: sim `content/lublin/tile-registry.ts` (`keptSince`, parametr `offTile`, typ `OffTileReach`), `tiles.ts` (`openMapTiles` podaje `OFF_TILE_REACH`), `tile-slot.ts` (opis kontraktu), tablica `content/lublin/off-tile-reach.generated.ts`; app `gps/gps-tracker.ts`. Gałąź zawiera scaloną gałąź #1740 (B3c8d3).
+`keptSince` dla chunka spoza kafli (uwaga v1677) z wierszem zależności z wypieku, a przy okazji uwaga weryfikatora v1740 o dzierżawie strony GPS przy zmianie celu. Kod: sim `content/lublin/tile-registry.ts` (`keptSince`, parametr `offTile`, typ `OffTileReach`), `tiles.ts` (`openMapTiles` podaje `OFF_TILE_REACH`), `tile-slot.ts` (opis kontraktu), tablica `content/lublin/off-tile-reach.generated.ts`; app `gps/gps-tracker.ts`. Na main po #1740 (B3c8d3).
 
 **Jak działa.**
 - **Wiersz zależności chunka spoza kafli.** `pnpm map:bake` piecze `OFF_TILE_REACH`: kafle, które czyta treść każdego chunka bez kafla (`WORLD_CHUNKS` bez `tile`). Sonda jest ta sama co dla wierszy `CONTENT_REACH` (`fixtures/content-reach.ts`, `chunkReads` bez własnego kafla: każdy chunk każdego kafla notuje odczyt). Wiersze dziś: `nabrzeze-w3` to 9_0, 10_0, 9_1, 10_1 (teren nabrzeża pod rekwizytami hali), `stare-miasto-trasa-podziemna` to 1_-1, 1_0, 2_-1, 2_0.
