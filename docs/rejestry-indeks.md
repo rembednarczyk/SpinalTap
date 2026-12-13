@@ -57,7 +57,7 @@ Decyzje z 7 dni do 13.12 (28):
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 
-## Glitche (505: ID · ważność · status · pakiet · tytuł)
+## Glitche (510: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -563,6 +563,11 @@ Decyzje z 7 dni do 13.12 (28):
 - G-1286 · S4 · zgłoszone · architekt (docs/adr/0120) · ADR-0120 D3 nie opisuje przypadku up = Infinity (twarz od nieba)
 - G-1287 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/sav… · Zapis i wczytanie auta pełzającego po polu bloczków rozjeżdża tor do 2 m (także…
 - G-1288 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/tyr… · Koło i nadwozie przy poślizgu łączonym nie wymieniają jednego impulsu: obrót z…
+- G-1289 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Auto cofające pod strome zbocze wpada w pętlę obrotów na koła
+- G-1290 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Kilka obrotów na koła z rzędu na grzbiecie wzdłuż auta i przy ścianie
+- G-1291 · S4 · zgłoszone · app (packages/app/test) · Fixture tile-registry pada pod jsdom
+- G-1292 · S4 · zgłoszone · sim (packages/sim/src/world/contract-pl… · targetPresence w planie kontraktu gubi warunek any
+- G-1293 · S4 · zgłoszone · sim (packages/sim/test) · stream-catalog-lazy nie przełącza obecności z warunkiem any
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
