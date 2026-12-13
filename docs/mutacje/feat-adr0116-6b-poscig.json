@@ -119,6 +119,46 @@
       "testy": [
         "packages/sim/test/police-shots.test.ts"
       ]
+    },
+    {
+      "nazwa": "v1742 START_GAP 0",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const START_GAP = 30;",
+      "zamiana": "const START_GAP = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742 PARK_GAP 0",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const PARK_GAP = 11;",
+      "zamiana": "export const PARK_GAP = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742 engage bez keptOnHunt",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "if (u.stage !== \"engage\" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat)) u.left -= dt;",
+      "zamiana": "if (u.stage !== \"engage\" || !tessenHunts(heat)) u.left -= dt;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742 recall bez keptOnHunt",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "if (!tessenHunts(heat) || !seenAway(u, heat) || !keptOnHunt(ctx.session.police, u, heat)) return false;",
+      "zamiana": "if (!tessenHunts(heat) || !seenAway(u, heat)) return false;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
     }
   ]
 }

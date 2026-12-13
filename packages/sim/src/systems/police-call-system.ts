@@ -57,10 +57,6 @@ const WAY_BACK_REACH = 6;
 const WAIT_UNSEEN = 1;
 /** A unit comes in no nearer another unit than this (m): two at once came in on one spot (v1742). */
 const START_GAP = 30;
-/** It takes its body only with no other unit's car this near (m): a car's length and a margin. */
-const CLEAR = 6;
-/** Stood this long held up near its place by another unit's car (s), it parks there; short of `STUCK_AFTER`. */
-const HELD_UP = 2;
 
 type Car = Entity & { car: CarState };
 type Flat = { readonly x: number; readonly z: number };
@@ -68,10 +64,6 @@ type Flat = { readonly x: number; readonly z: number };
 const carOf = (ctx: SimContext, id: EntityId): Car | null => (ctx.world.with("car").entities.find((e) => e.id === id) as Car | undefined) ?? null;
 const flat = (a: Flat, b: Flat): number => Math.hypot(a.x - b.x, a.z - b.z);
 const lanePoint = (at: LanePoint): Flat => pointAt(TRAFFIC_ROUTES[at.route]!.points, at.s);
-
-/** Is a car of another unit within `r` of `p` (m)? */
-const policeCarNear = (ctx: SimContext, self: EntityId, p: Flat, r: number): boolean =>
-  ctx.world.with("car", "police").entities.some((e) => e.id !== self && flat(e.car.pos, p) < r);
 
 /** Would the player see a unit come or go at `p`? */
 const watched = (ctx: SimContext, player: Entity | null, p: Flat): boolean =>
@@ -351,8 +343,6 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
     disembody(ctx, body);
     [u.stuck, u.ghost] = [0, GHOST];
   }
-  // Held up short of its place by another of Tessen's cars parked by it (stage 6b, v1742): it parks where it stands.
-  if (u.stuck > HELD_UP && u.path.length - u.along <= PARK_GAP * MAX_UNITS && policeCarNear(ctx, u.id, car.pos, PARK_GAP)) return true;
   return u.path.length - u.along <= ARRIVED.gap && Math.abs(v) < ARRIVED.speed;
 };
 
@@ -366,7 +356,7 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   const near = player !== null && flat(here, player.position) <= PATROL_RADIUS;
   const driving = u.stage === "respond" || u.stage === "return";
   if (was && !near && !watched(ctx, player, here)) disembody(ctx, was);
-  else if (!was && near && u.ghost <= 0 && !watched(ctx, player, here) && !policeCarNear(ctx, u.id, here, CLEAR)) embody(ctx, u, driving ? speedOn(u.path, u.along) * paceOf(u) : 0);
+  else if (!was && near && u.ghost <= 0 && !watched(ctx, player, here)) embody(ctx, u, driving ? speedOn(u.path, u.along) * paceOf(u) : 0);
   const body = carOf(ctx, u.id);
   // Its siren on the way to the call (stage 5c): a wail now and then, where she hears it.
   if (body && player && sirenOn(u) && wailsAt(ctx.tick, u.id) && flat(body.position, player.position) <= SIREN_HEARD)

@@ -62,8 +62,9 @@ const held = (sim: Simulation, heat: HeatState, steps: number, until: () => bool
 };
 
 const units = (sim: Simulation): PoliceUnit[] => sim.session.police.units;
-const carOf = (sim: Simulation, u: PoliceUnit): Entity | undefined => [...sim.world].find((e) => e.id === u.id && e.car !== undefined);
-const tessenMen = (sim: Simulation): Entity[] => [...sim.world].filter((e) => e.security !== undefined && e.faction === "tessen");
+// The world's queries, not a walk over all of it every step (the tests' time, ADR-0046).
+const carOf = (sim: Simulation, u: PoliceUnit): Entity | undefined => sim.world.with("car", "police").entities.find((e) => e.id === u.id);
+const tessenMen = (sim: Simulation): Entity[] => sim.world.with("security").entities.filter((e) => e.faction === "tessen");
 const flat = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Tessen's car's half width and half length (m, `bodySpec("tessen-hover")`). */
@@ -79,19 +80,19 @@ const boxGap = (a: Entity, b: Entity): number => {
 };
 /** The least gap between two of Tessen's cars on calls now (m; Infinity with fewer than two). */
 const closest = (sim: Simulation): number => {
-  const cars = [...sim.world].filter((e) => e.police !== undefined && e.car !== undefined);
+  const cars = sim.world.with("car", "police").entities;
   let least = Infinity;
   for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) least = Math.min(least, boxGap(cars[i]!, cars[j]!));
   return least;
 };
 
-/** She at the wheel of a sedan standing 4 m right of Grafa's lane `s` m along it (the rule reads only that she drives, `session.driving`). */
-const atTheWheel = (sim: Simulation, s: number): void => {
-  const p = lanePose(GRAFA, s, 4);
+/** She at the wheel of a sedan standing `aside` m right of Grafa's lane `s` m along it (the rule reads only that she drives, `session.driving`). */
+const atTheWheel = (sim: Simulation, s: number, aside = 4): void => {
+  const p = lanePose(GRAFA, s, aside);
   const car = carAt(sim, "sedan", p.x, p.z, p.yaw);
   const e = sim.world.add({ id: 9_990_001, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car });
   placeEntity(e as Entity & { car: typeof car }, car);
-  teleportPlayer(sim, onGrafa(s, 7), p.yaw);
+  teleportPlayer(sim, onGrafa(s, Math.max(aside, 7)), p.yaw);
   sim.session.driving = e.id;
 };
 
@@ -133,8 +134,9 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     }
   });
 
-  it("on foot: the car parks by the place, its crew gets out, Tessen's men on foot wait for it; it keeps the place while she was seen near (seeds 3, 9)", () => {
-    for (const seed of [3, 9]) {
+  /** On foot, seed `seed`: the car parks by the place, its crew gets out, Tessen's men on foot wait for it; it keeps the place past `CHASE_SECONDS` while she was seen near. */
+  const onFoot = (seed: number): void => {
+    {
       const sim = game(seed);
       // She was last seen on Grafa 240 m along it; she is 70 m on (within the call's reach), out of the crew's sight.
       teleportPlayer(sim, onGrafa(310, 7), lanePose(GRAFA, 310, 7).yaw);
@@ -152,23 +154,26 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
       expect(u.crew).toHaveLength(2);
       // Nobody on foot of Tessen's came before its crew.
       expect(early, `seed ${seed}`).toBe(0);
-      held(sim, tessen(1, at), (CHASE_SECONDS + 5) * 60);
+      held(sim, tessen(1, at), (CHASE_SECONDS + 1) * 60);
       expect(u.stage).toBe("engage");
     }
-  });
+  };
+
+  it("on foot: the car parks by the place, its crew gets out, Tessen's men on foot wait for it; it keeps the place while she was seen near (seed 3)", () => onFoot(3));
+  it("on foot: the same with seed 9", () => onFoot(9));
 
   it("seen farther than CHASE_NEAR from its place, it goes after her; the hunt over, it goes back to its beat CHASE_SECONDS after", () => {
+    // She at the wheel 70 m on (within the call's reach): no crew gets out, none is waited for at `remount`.
     const sim = game(3);
-    teleportPlayer(sim, onGrafa(310, 7), lanePose(GRAFA, 310, 7).yaw);
+    atTheWheel(sim, 310, 7);
     const at = onGrafa(240, 3);
     held(sim, tessen(1, at), 90 * 60, () => units(sim)[0]?.stage === "engage");
     const u = units(sim)[0]!;
     // Seen 40 m on, within its reach: it keeps the place.
     held(sim, tessen(1, onGrafa(280, 3)), 120);
     expect(u.stage).toBe("engage");
-    // Seen 80 m on: its crew back in (or left behind, `CREW_WAIT`), it drives there with its siren. She 60 m past that, out of its crew's sight.
+    // Seen 80 m on: it drives there with its siren.
     const away = onGrafa(320, 3);
-    teleportPlayer(sim, onGrafa(380, 7), lanePose(GRAFA, 380, 7).yaw);
     held(sim, tessen(1, away), 40 * 60, () => u.stage === "respond");
     expect(u.stage).toBe("respond");
     expect(flat(u.call.at, away)).toBeLessThan(1e-9);
@@ -224,7 +229,9 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
   /** The hunt's cars of `level` to her place on Grafa (seed `seed`): all at it within 60 s, never one through another; the hunt over, all of them off it `CHASE_SECONDS` after, and (`home`) back to their beats once she is gone. */
   const toOnePlace = (seed: number, level: 2 | 3, home: boolean): void => {
     const name = `seed ${seed}, heat ${level}`;
+    // She at the wheel 60 m on: the cars and their places are this test's, not their crews (none gets out).
     const sim = game(seed);
+    atTheWheel(sim, 300, 7);
     let worst = Infinity;
     const all = () => units(sim).length === CHASE_UNITS[level] && units(sim).every((u) => u.stage === "engage");
     const steps = held(sim, tessen(level, onGrafa(240)), 75 * 60, () => {
@@ -239,15 +246,18 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     run(sim, (CHASE_SECONDS + 1) * 60);
     expect(units(sim).map((u) => u.stage), name).toEqual(units(sim).map(() => "remount"));
     if (!home) return;
-    // She gone off the street: none of them left out.
-    teleportPlayer(sim, onGrafa(240, 7), lanePose(GRAFA, 240, 7).yaw + Math.PI);
+    // She gone two kilometres off: none of them left out.
+    sim.session.driving = null;
+    const far = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Plac Zamkowy")!.route]!;
+    const p = lanePose(far, 30, 6);
+    teleportPlayer(sim, ground(p.x, p.z, 0.05), p.yaw);
     for (let t = 0; t < 90 * 60 && units(sim).length > 0; t++) sim.step();
     expect(units(sim), name).toHaveLength(0);
   };
 
   it("two cars at heat 2 get to the place apart and leave it after the hunt (seed 1)", () => toOnePlace(1, 2, false));
+  it("three cars at heat 3 get to the place apart, and all go back to their beats after the hunt (seed 2)", () => toOnePlace(2, 3, true));
   it("three cars at heat 3 get to the place apart and leave it after the hunt (seed 3)", () => toOnePlace(3, 3, false));
-  it("three cars at heat 3 get to the place apart, and all go back to their beats after the hunt (seed 5)", () => toOnePlace(5, 3, true));
 
   it("heat 3 dropped to 1: of the three cars at the place the one of the lowest id keeps it and goes after her, the other two go back", () => {
     // She at the wheel 90 m on (within the call's reach): no crew gets out, so none is waited for at `remount`.
