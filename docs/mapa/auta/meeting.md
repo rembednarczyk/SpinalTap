@@ -1,10 +1,10 @@
 ---
 title: meeting, poziomy podłogi i dachu
 kind: object
-description: które punkty bryły nadwozia pytają grunt w podkroku; heurystyka near do wymiany w E1
+description: które punkty bryły nadwozia pytają grunt w podkroku; siatka poziomu i przejście z highestIn (E1)
 status: verified
 date: 2026-12-12
-commit: 47b2fa41
+commit: 3fff3c7f
 ---
 # meeting, poziomy podłogi i dachu
 
@@ -12,27 +12,28 @@ commit: 47b2fa41
 
 ## Why this shape
 - Bryła to kilka poziomów punktów, nie pudło: punkty przeciw polu wysokości, jak wierzchołki pudła w ODE (komentarz na początku `body-ground.ts`). Podłoga leży `DRIVE_OVER` 0,25 m nad podłogą w spoczynku, więc krawężnik należy do kół, wyższy grunt do nadwozia.
-- Sprawdzanie wszystkich 136 punktów podłogi w każdym podkroku jest drogie, więc końce rzędów zawsze, a punkty boków tylko wtedy, gdy grunt przy końcu odcinka jest blisko (`near`, test granicy przed dokładnym, Ericson rozdz. 4). Ta heurystyka nie widzi bloczka między rzędami: G-1254.
-- Pary lustrzane (G-1227): punkt rozwiązywany sam przed swoim lustrem brał impuls obu i kładł auto na bok.
+- Poziom to siatka co `SPACING` na całym obrysie (sedan 8 × 17 = 136 punktów). Czytanie wszystkich w każdym podkroku jest drogie, więc przejście (`descend`) dzieli siatkę na prostokąty i pyta grunt o maksimum w każdym (`highestIn`): prostokąt z gruntem pod najniższym narożnikiem odpada bez próbkowania (Ericson rozdz. 4, maximum mipmaps Tevs i in. 2008). Na równej drodze wystarcza jedno pytanie, a bloczek między rzędami jest widziany (G-1254). Grunt bez `highestIn` czyta wszystkie punkty.
+- Pary lustrzane (G-1227): punkt rozwiązywany sam przed swoim lustrem brał impuls obu i kładł auto na bok. Rzędy przodu, środka i tyłu idą pierwsze, jak przed E1: krawędź leżąca wzdłuż gruntu wychodzi końcami (sedan na boku pod 55° nie pełznie po krawędzi).
 
 ## Shape
-- Stałe: `packages/sim/src/world/vehicle/body-ground.ts:138 SPACING` (0,3 m między punktami odcinka), `packages/sim/src/world/vehicle/body-ground.ts:145 NEAR` (0,1 m), `packages/sim/src/world/vehicle/body-ground.ts:128 UPRIGHT` (dach pytany przy up.y < 0,7), `packages/sim/src/world/vehicle/body.ts:14 DRIVE_OVER`.
-- Poziom: `packages/sim/src/world/vehicle/body-ground.ts:162 Level` (6 końców, rzędy przód, środek i tył, boki lewe i prawe), budowany przez `packages/sim/src/world/vehicle/body-ground.ts:192 levelAt` z `packages/sim/src/world/vehicle/body-ground.ts:175 ROWS`, `packages/sim/src/world/vehicle/body-ground.ts:180 SIDES` i `packages/sim/src/world/vehicle/body-ground.ts:169 between`.
-- Bryła modelu: `packages/sim/src/world/vehicle/body-ground.ts:199 Frame` (wysokości poziomów, podłoga, dach i `area`, cała podłoga z `packages/sim/src/world/vehicle/body-ground.ts:207 areaOf`), robiona raz na model w `packages/sim/src/world/vehicle/body-ground.ts:224 frameOf` (pyłek, `packages/sim/src/world/vehicle/body-ground.ts:217 FRAMES`).
-- Wybór: `packages/sim/src/world/vehicle/body-ground.ts:265 meeting`; pary z `packages/sim/src/world/vehicle/body-ground.ts:244 mirrored`; punkt `packages/sim/src/world/vehicle/body-ground.ts:238 Point` niesie wysokość gruntu odczytaną na końcu rzędu.
-- Liczby sedana (ADR-0120 „Podkrok auta dziś”): 6 końców, 24 punkty rzędów, 28 punktów boków, 136 punktów całej podłogi (te czyta tylko `floorUnder`).
+- Stałe: `packages/sim/src/world/vehicle/body-ground.ts:138 SPACING` (0,3 m), `packages/sim/src/world/vehicle/body-ground.ts:128 UPRIGHT` (dach pytany przy up.y < 0,7), `packages/sim/src/world/vehicle/body.ts:14 DRIVE_OVER`.
+- Poziom: `packages/sim/src/world/vehicle/body-ground.ts:166 Level` (siatka `xs` × `zs`, `points` rząd po rzędzie, kolejność `rows`), budowany przez `packages/sim/src/world/vehicle/body-ground.ts:181 levelAt` z `packages/sim/src/world/vehicle/body-ground.ts:162 lines`.
+- Bryła modelu: `packages/sim/src/world/vehicle/body-ground.ts:190 Frame` (wysokości poziomów, podłoga, dach), robiona raz na model w `packages/sim/src/world/vehicle/body-ground.ts:207 frameOf` (pyłek, `packages/sim/src/world/vehicle/body-ground.ts:200 FRAMES`).
+- Wybór: `packages/sim/src/world/vehicle/body-ground.ts:276 meeting` (pary od końców rzędu do środka) z przejściem `packages/sim/src/world/vehicle/body-ground.ts:230 descend` (węzeł to prostokąt siatki, dzielony dłuższym bokiem do komórki).
+- Koszt (ADR-0120 E1, `pnpm bench:ab`): jezdnia −25 do −33% wobec main, krawężniki −19%, pole bloczków +51% (limit 2×).
 
 ## Connected to
-- Czyta: [CarGround](car-ground.md) (`heightAt` na końcach).
-- Woła: [groundContacts](ground-contacts.md) z `whole = true` (rzędy zawsze w całości) i `bodyUnder` z `whole` jako argumentem ([obrót na koła](obrot-na-kola.md)).
-- Wygląda podobnie, ale to nie to: `areaOf` i `floorUnder` czytają całą podłogę bez `near`; to miara, nie zbiór kontaktów.
+- Czyta: [CarGround](car-ground.md) (`highestIn` w przejściu, `heightAt` w punktach).
+- Woła: [groundContacts](ground-contacts.md) i `bodyUnder` ([obrót na koła](obrot-na-kola.md)), ten sam zbiór punktów.
+- `meeting` daje punkty, które mogą dotknąć gruntu; `groundContacts` z nich odsiewa punkty wnętrza rzędów pośrednich niewystające ponad niższy koniec rzędu o `INSIDE` ([groundContacts](ground-contacts.md)). `bodyUnder` czyta wszystkie.
+- Wygląda podobnie, ale to nie to: `floorUnder` czyta wszystkie punkty siatki podłogi bez przejścia, a `rowsUnder` tylko rzędy przodu, środka i tyłu; to miary, nie zbiór kontaktów.
 
 ## If you change this
 - **Hits:** zbiór kontaktów w każdym podkroku każdego auta (bity `pnpm car:probe` wszędzie), miary obrotu na koła przez `bodyUnder`, testy `vehicle-bank` i `vehicle-high-centred`. Kolejność grup ustala kolejność rozwiązywania (lustro, `car:probe mirror`). Zmiana `SPACING` rusza też `floorUnder` i próg testu przyjęcia G-1254.
 - **Does not hit:** kół i zawieszenia ([bottomOut](bottom-out.md), `suspensionForces` mają własne promienie); `determinism` (podłoga testowa bez aut); kolizji z bryłami miasta (`collideSolids`).
 
 ## Surfaces
-Tylko `sim`: `groundContacts` w podkroku, `bodyUnder` w `righting.ts`, sonda `field` przez `bodyUnder`.
+Tylko `sim`: `groundContacts` w podkroku, `bodyUnder` w `righting.ts`; sonda `field` mierzy podłogę przez `floorUnder`.
 
 ## See
-ADR-0120 D2 (`near` znika, przejście piramidą przez `highestIn`, jeden zbiór dla kontaktu i miary). G-1254 w naprawie (E1), G-1195, G-1198, G-1227.
+ADR-0120 D2 i E1 (przejście przez `highestIn`, jeden zbiór dla kontaktu i miary). G-1254, G-1195, G-1198, G-1227.

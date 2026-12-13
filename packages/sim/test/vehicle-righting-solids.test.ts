@@ -45,7 +45,8 @@ const worldOf = (heightAt: (x: number, z: number) => number, solids: Solid[]): S
       world.add({ ...still, id: id++, solid: p.box, prisms: [p] } as Entity);
     }
   }
-  const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), gridAt: () => null } as unknown as GroundField;
+  // No bound on its highest in a box (ADR-0120 D1): the body reads every point of its levels, as on a test floor.
+  const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), bound: { highestIn: () => Infinity }, gridAt: () => null } as unknown as GroundField;
   return { world, streamer: { ground } } as unknown as SimContext;
 };
 
@@ -163,6 +164,19 @@ describe("a car turned upright by a solid (G-1202)", () => {
       expect(median(targets.map((t, k) => (t > fences[k]! ? 1 : 0))), at).toBe(0);
     }
   });
+
+  // G-1263: no spot clear of the solids where its whole floor stands, it was turned where it stood, onto
+  // the ridge between its rows again, twice before it gave up.
+  it("hemmed in on the ridge on its wheels, is not turned where it stands", () => {
+    for (const model of MODELS) {
+      const { z } = vehicleSpec(model).half;
+      const turns = SEEDS.map((gap) => {
+        const fence = z + gap;
+        return lieThere(worldOf(ridge(true), [{ box: [-10, -fence - 0.25, 10, -fence, 0.6] }, { box: [-10, fence, 10, fence + 0.1, 1.5] }]), model).turns;
+      });
+      expect(median(turns), `${model}: ${turns.join(", ")} turns`).toBe(0);
+    }
+  });
 });
 
 /*
@@ -188,7 +202,7 @@ describe("a car turned off a 0.3 m ridge along under its floor (G-1203 round 2)"
         const turning = car.righting !== undefined;
         driveCar(car, HELD, g, DT);
         if (!turning && car.righting) turns++;
-        if (turning && !car.righting && turns === 1) floor = bodyUnder(model, spec, car, g, false, true);
+        if (turning && !car.righting && turns === 1) floor = bodyUnder(model, spec, car, g, false);
       }
       return { turns, floor };
     });

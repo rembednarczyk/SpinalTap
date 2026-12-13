@@ -6,7 +6,7 @@ import { type Contact, pushOut } from "../src/world/vehicle/contact";
 import { type V3, add, dot, length, sub, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { SUBSTEPS, driveCar } from "../src/world/vehicle/step";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * Two points of a car's floor in the facing sides of two blocks (G-1256, ADR-0120 D3, D4): their ways
