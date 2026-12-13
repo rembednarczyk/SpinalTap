@@ -97,6 +97,11 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 - engine: `renderer-tiles.test.ts`, `map-reach-readers.test.ts`, `detail-tiles.test.ts`, `renderer-tile-memories.test.ts` (B3c8c), `lane-wiring.test.ts` (chunki trzymane po skoku, B3c8d).
 - app: `import-over-ring.test.ts` (Z5), `tiles-leave-session.test.ts` (B3c8a), `tiles-hold-session.test.ts` (B3c8d), `tiles-render-session.test.ts` (B3c8d2: sesja z `BabylonRenderer` na `NullEngine`), `map-tiles-fetch.test.ts`, `scenery-rings-session.test.ts`, `gps-tiles-session.test.ts`, `gps-areas.test.ts`, `walk-areas.test.ts` (B3c7b), `gps-slices.test.ts`, `walk-pages.test.ts`; e2e `tiles-memory.spec.ts` (B3c8d3: sterta i kafle w trzech punktach, postój po teleporcie); pomocnicy `test/fixtures/ring-ghosts.ts` (`shutRing`, `diskPort`, `noteGhostReads`, `noteBrings`).
 
+## Skan wybranych kafli (ADR-0114 E4)
+- `tools/glitch-scan/src/scan-tiles.ts`: `loadTiles` (cel, `CONTENT_REACH`, `ringOf`, kafle `CORE_DISTRICTS`), `resolveTiles` (dzielnica albo id kafla), `scanScope` (`within`: klucze kafli celu; `baseAfter`: reszta bazy bez zmian; strażnik: za mało wczytanych kafli rzuca), `keyTile`, `chunkTiles`.
+- `tools/glitch-scan/src/scan-tiles-cli.ts` (`pnpm scan:tiles`): ustawia `SEKI_SCAN_TILES` i `SEKI_MAP_TILES` i puszcza test skanu. `tools/osm-import/src/tiles-install.ts` czyta `SEKI_MAP_TILES` (`readCity(dir, withProps, only)`); `test/scan-cache.ts` dokłada zestaw kafli do klucza procesu rodzajów; `scan-diff.ts` porównuje tylko kafle z pola `tiles` raportu.
+- Test: `tools/glitch-scan/test/scan-tiles.test.ts`; równość z pełnym skanem zmierzona ręcznie (ADR-0114 „Wykonanie E4”).
+
 ## Narzędzia przeglądu i pomiaru (`tools/review-probes`, README tam)
 - `pnpm reach:equal <ref>`: gra per chunk równa refowi co do bitu, ok. 45 s.
 - `pnpm ring:edge [<ref>]`: odczyty renderera w pierścieniu `CONTENT_REACH`, zapas zasięgu, zmiany pierścienia wobec refu, ok. 5 s.
