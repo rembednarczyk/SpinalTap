@@ -227,3 +227,14 @@ Gałąź `feat/smierc-e0`. Zapis, reguły symulacji i złoty hash bez zmian (sta
   - **E1:** gdy zwłoki ze strzału zostaną w świecie, ich widok utworzony z `dead` (wczytanie, powrót chunka) powinien leżeć w pozie śmierci, a nie ogłuszenia, bo inaczej poza zmieni się po powrocie chunka. Warunki: symulacja odróżnia przyczynę (`death.cause`), zwłoki z obezwładnienia zostają w pozie ogłuszenia, a poza śmierci dostaje obrót i odsunięcie od ścian jak `layOffset` (G-458). Klip trzeba wybrać bez kierunku trafienia, bo symulacja go nie zapisuje; bez trafienia jest to „Death”;
   - stopy suną po ziemi w upadku po skróceniu bioder (`DEATH_CARRY`); poprawka trzyma stopy na miejscu, a skraca tylko tułów, albo przesuwa byt w symulacji;
   - koszt rysowania wielu zwłok zmierzy E2 w `npr-perf`.
+
+## Wykonanie E2 (13.12)
+
+Gałąź `feat/smierc-e2`. Zapis bez zmian (bez nowego pola i wersji), złoty hash podłogi i `hashes:check` bez zmian: na podłodze żadna reguła nie usuwa zwłok.
+
+- **Symulacja:** `clearCorpses` (`sim/src/world/corpses.ts`, wzorzec Object Pool z wypieraniem najstarszych jak w E1) w `corpseSystem` zaraz po `deathSystem`. System patrzy co 15 kroków (jak tłum, `LOOK_STEPS`) i w kroku każdej śmierci, więc walka poza kadrem nigdy nie trzyma więcej niż 10 zwłok, nawet przez ćwierć sekundy. Kadr to `inPlayerView`, liczony raz na krok tylko dla zwłok, które reguła waży. Uśpione zwłoki ze starych zapisów liczą się do puli i są zawsze poza kadrem.
+- **Chunk:** `unloadChunks` usuwa zwłoki bez migawki. Posiłki nie mają własnego chunka (G-179), więc ich zwłoki znikają regułą odległości po odejściu gracza. Po zniknięciu zwłok posiłku `watch.sent` po końcu heatu wraca do 0, bo nie leży już żadne ciało z numerem (G-179).
+- **Renderer:** `CharacterDeaths.sink` zapada widok z `dead` przez 1,2 s po `despawn` z „removed”, z wyjątkiem niesionego (kryjówka). Nie ma zmiany kontraktu portu.
+- **Testy:** `corpse-cleanup.test.ts` (6 testów, ok. 2 s lokalnie) zastępuje `corpse-cap.test.ts`; bez zmiany pada wszystkie 6 i test zapadania w `corpse-hold.test.ts`. Testy, które zabijały strażnika alejki 67 m od gracza i potem szukały jego zwłok (`loot`, `corpse-save`, `streaming`), stawiają gracza obok niego. Zabici napastnicy mikrozdarzeń i posiłki nie wracają po odejściu (`micro-body-streaming`, `reinforcement-downed-streaming`).
+- **Pomiar orientacyjny** (bez `bench:ab`, plac, 2 NPC z AI, 18 zwłok 30 m od gracza poza kadrem): 0,37–0,54 ms na krok wobec 0,33–0,45 ms bez zwłok. Pomiar `body-watch` przy 32 zwłokach i ok. 20 NPC z backlogu zostaje otwarty.
+- **Poza E2:** ogłuszony posiłek bez chunka zostaje w świecie na zawsze jak dotąd (G-219); torba na wynos po zniknięciu nieprzeszukanych zwłok to E3.
