@@ -3259,9 +3259,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1271 Auto dostawcze na dachu w poprzek wału 0,4×1 m obracane dwa razy
 - Ważność: S4 · Zasięg: auto dostawcze na dachu w poprzek wału 0,4 m wysokości i 1 m szerokości, także na main
 - Opis: Z #1703 (G-1269, autor i v1703, 13.12): delivery 6/7 przebiegów sondy dachu z dwoma obrotami, tak samo na main (wszystkie modele na main 12/28, po G-1269 6/28). Postawione okrakiem nad wałem siada podłogą na wał po ugięciu sprężyn, przód wisi w powietrzu; mechanizm inny niż G-1269 (rów). Uwaga v1703: car:probe all nie ma rodziny auta na dachu (obrót na koła), więc nie łapie regresji w righting*.
-- Status: zgłoszone
+- Status: w PR (fix/g1271-dach-na-wale); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: sonda dachu w poprzek wału 0,4×1 m, 4 modele × 7 położeń × 2 kierunki: najwyżej jeden obrót w każdym przebiegu
+- Przyczyna i poprawka (dcbc5f3d): przy każdym miejscu, gdzie stoi cała podłoga, obrót przemiatał nadwozie przez wał (sweeps), więc szukanie kończyło się bez obrotu czystego; atCap na limicie odczytów brał miejsce z samych rzędów podłogi (wał między rzędami), a koniec szukania (wał 0,8x2) najbliższe miejsce. Sprężyny opuszczały auto podłogą na wał i było obracane drugi raz. Teraz atCap (także na końcu szukania) bierze najpierw miejsce z całą podłogą (floorUnder), potem rzędy, potem najbliższe; obrót przejeżdża nad wałem przez liftOut. Przebiegi z więcej niż jednym obrotem (4 modele x 7 x 2 kierunki w poprzek): wał 0,4x1 13/56 -> 0, 0,3x1 6 -> 0, 0,5x1 18 -> 0, 0,4x0,6 28 -> 0, 0,8x2 21 -> 0; pozostałe grunty sondy v1703 identyczne co do wiersza. Test vehicle-righting-ditch (wał 0,4x1 i 0,8x2, oba kierunki). Nowa rodzina car:probe roof (420 przebiegów): na main 46 z więcej niż jednym obrotem, po 0. Złoty hash bez zmian.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
