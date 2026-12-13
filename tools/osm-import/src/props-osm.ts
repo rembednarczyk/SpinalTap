@@ -17,6 +17,7 @@ import type { Pt } from "./geometry.ts";
 import { COVER } from "../../orto/src/classify.ts";
 import { coverAt, readCover } from "../../orto/src/cover.ts";
 import { ROW_DISTRICTS } from "./props-kerb-lines.ts";
+import { readDistricts } from "./tile-scope.ts";
 import type { KerbRuleContext } from "./props-kerb-bollards.ts";
 import type { PlanItem, PropsPlan } from "./props-gen.ts";
 import { type LitWay, isLitWay, lampLineOf, markCourts, withLitRule } from "./props-lit.ts";
@@ -65,7 +66,7 @@ export const litWaysOf = (osm: OsmData, keep: (tags: Tags | undefined) => boolea
       return pts.every((n) => n !== undefined) ? [{ id: w.id, tags: w.tags!, pts: pts.map((n) => geoToWorld(n!.lat, n!.lon)) }] : [];
     });
 
-const loadDistricts = (root: string): OsmData => mergeOsm(DISTRICTS.map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
+const loadDistricts = (root: string): OsmData => mergeOsm(readDistricts().map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
 
 /** The structures of the districts' extracts no tree of the crowns stands in (`structures.ts`, G-815), the finished sites' land none (G-872). */
 export const loadStructures = (root = REPO): Structure[] => structuresOf(withBuiltSites(loadDistricts(root), loadMapLod1(root)));

@@ -3,7 +3,7 @@
  * the test's coverage, by the name of their cache file: `kinds`, every such kind over the whole
  * city at once, as the scan runs them (one process loads the city's modules once for all).
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { planDroneLanes } from "../../../packages/engine/src/renderer/drones/drone-lanes";
 import { droneWorldOf, streetAxes } from "../../../packages/engine/src/renderer/drones/drone-world";
@@ -18,18 +18,23 @@ import { worldSceneryId } from "../../../packages/sim/src/presentation/world-sce
 import { extractFeatures } from "../../osm-import/src/features.ts";
 import { type OsmData, mergeOsm, parseExtract } from "../../osm-import/src/osm.ts";
 import { REPO } from "../../osm-import/src/paths.ts";
+import { readDistricts } from "../../osm-import/src/tile-scope.ts";
 import { patrolChecks } from "./patrol-pieces";
 import { inChunks, walkBlocked } from "./walk-blocked";
 import { cityWalkWorld } from "./walk-world";
 
 type Finding = { readonly at: string; readonly what: string };
 
-/** The map data the city is generated from (ADR-0042), read by the scan and its makers alike. */
+/**
+ * The map data the city is generated from (ADR-0042), read by the scan and its makers alike: in a
+ * scan of some tiles the extracts of their districts alone (`readDistricts`, ADR-0114 E4 part 2).
+ */
 export const OSM_DIR = join(REPO, "data/osm");
 export const readSourceOsm = (): OsmData =>
   mergeOsm(
-    readdirSync(OSM_DIR)
-      .filter((f) => f.endsWith(".json"))
+    readDistricts()
+      .map((d) => `${d.slug}.json`)
+      .sort()
       .map((f) => parseExtract(readFileSync(join(OSM_DIR, f), "utf8"))),
   );
 

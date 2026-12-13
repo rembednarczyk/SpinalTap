@@ -29,6 +29,7 @@ import { ALL_CHUNKS } from "../src/config.ts";
 import { type Generated, generate } from "../src/generate.ts";
 import { loadInputs } from "../src/load.ts";
 import { REPO } from "../src/paths.ts";
+import { chunksOfTiles, mapTilesOnly } from "../src/tile-scope.ts";
 import { importsOf, resolveImport } from "../../test-related/src/graph.ts";
 import { type PropsOut, type PropsPlan, generateProps } from "../src/props-gen.ts";
 import { loadPropsPlan } from "../src/props-osm.ts";
@@ -89,6 +90,9 @@ const inputKey = (): string => {
   if (key !== undefined) return key;
   const h = createHash("sha256");
   for (const f of [...INPUTS.flatMap(filesOf), ...generatorSources()].sort()) h.update(f).update("\0").update(readFileSync(join(REPO, f))).update("\0");
+  // A scan of some tiles (`SEKI_MAP_TILES`, ADR-0114 E4) reads their districts alone: its files apart from the whole city's.
+  const tiles = mapTilesOnly();
+  if (tiles !== undefined) h.update(`tiles ${tiles.join(",")}`);
   return (key = h.digest("hex").slice(0, 32));
 };
 
@@ -139,8 +143,9 @@ const cached = <T>(name: keyof typeof MAKE, arg = ""): T => {
  * city paid its 9-19 s to the time gate (#1062, #1071), not its own work.
  */
 export const warmCity = (): void => {
-  const { file } = fileOf("generate", "");
-  if (!existsSync(file)) make("generate", "", file);
+  const [name, arg] = cityCall();
+  const { file } = fileOf(name, arg);
+  if (!existsSync(file)) make(name, arg, file);
 };
 
 /** The committed tables of every district, as `pnpm osm:props` reads them. */
@@ -166,8 +171,17 @@ export const MAKE = {
   },
 };
 
-/** `generate` of the committed raw data over every chunk, as `pnpm osm:build` runs it. */
-export const generatedCity = (): Generated => cached("generate");
+/**
+ * `generate` of the committed raw data over every chunk, as `pnpm osm:build` runs it; in a scan of
+ * some tiles (`SEKI_MAP_TILES`, ADR-0114 E4 part 2) over their chunks, from their districts' data.
+ */
+export const generatedCity = (): Generated => cached(...cityCall());
+
+/** The call of `MAKE` `generatedCity` reads (and `warmCity` makes): over the tiles of `SEKI_MAP_TILES`, else the whole city. */
+const cityCall = (): ["generate" | "around", string] => {
+  const tiles = mapTilesOnly();
+  return tiles === undefined ? ["generate", ""] : ["around", chunksOfTiles(tiles).join(",")];
+};
 
 /** `generateProps` of the plan over the committed tables, with no node tags, boards or market. */
 export const cityProps = (): PropsOut => cached("props");
