@@ -1,0 +1,1 @@
+Rozmowy: postać mówi jedną kwestię naraz, każda trwa tyle, ile jej powiedzenie; E, Enter, Spacja, klik albo dotyk napisów przechodzą dalej, przytrzymanie przewija do opcji, a każde pominięcie daje krótki glitch ekranu (ADR-0124 E1).

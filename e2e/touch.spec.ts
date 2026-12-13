@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { type Page, expect, test } from "@playwright/test";
-import { gameState, giveKaitoPistol, place, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
+import { gameState, giveKaitoPistol, place, sayAll, teleportTo, newGame, waitForGame, waitForPlay } from "./helpers";
 
 // Landscape phone: coarse pointer, touch events, notch insets ignored.
 test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
@@ -67,7 +67,11 @@ test("phone: on-screen pad moves, looks and talks", async ({ page }) => {
   await page.getByRole("button", { name: /^Interact/ }).tap();
   await expect(page.getByTestId("dialogue")).toBeVisible();
   await expect(page.getByTestId("touch-controls")).toBeHidden();
+  // A tap on the way on skips Kaito's line (ADR-0124); the options come up once all are said.
+  await page.getByTestId("dialogue-next").tap();
+  await sayAll(page);
   await page.getByTestId("dialogue").getByRole("button").first().tap();
+  await sayAll(page);
   await expect(page.getByTestId("dialogue")).toContainText("I fix things.");
 });
 
