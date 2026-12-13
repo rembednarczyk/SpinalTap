@@ -3243,9 +3243,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1267 Auto z kierowcą na polu gęstych bloczków bez wolnego miejsca nie wyjeżdża
 - Ważność: S3 · Zasięg: auta prowadzone na polu bloczków bez miejsca z kołami na gruncie i wolną podłogą (siatka 1,2 m, bloczki 0,3×0,4 m; pole 1,5 m, bloczki 0,35 m)
 - Opis: Wydzielone z E1 ADR-0120 decyzją użytkownika 12.12 (v1681, warunek 3). Po E1 (G-1254, G-1263) podłoga nie wchodzi w bloczki, a obrót nie stawia auta drugi raz w tym samym miejscu, więc auto z kierowcą na polu bez wolnego miejsca stoi: 18/18 utknięte (<2 m). Na main 12-13/18, a te, które ruszają, ruszają tylko przez podłogę w bloczkach albo obroty w miejscu. Warianty rundy 3 (koła podnoszą auto, średnia z kół, zasięg 10-20 m po STAYS) nie pomagają albo przywracają G-1263. Kierunek: ratunek dla auta z kierowcą, np. obrót z podniesionym torem albo wyjazd po wierzchach bloczków. Raport: g1254-e1-r3-raport.md.
-- Status: zgłoszone
+- Status: w PR (fix/g1267-ratunek-pole, 13.12): auto z kierowcą po poddaniu się pełznie na pedale, podłoga bez tarcia poniżej 0,7 m/s (crawls); sonda: utknięte 18/18 -> 4/18 (pole 1,2 m) i 11/18 (1,5 m, 0,35), 0 obrotów w miejscu; wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: sonda pól z rundy 3 E1 (g1263r3): pole 1,2 m i 1,5 m, 18 przebiegów: utknięte <2 m najwyżej jak na main, 0 obrotów w miejscu
+- Poprawka 13.12: righting.ts crawls i CRAWL, step.ts slides, body-ground.ts bez tarcia przy slides; test vehicle-stuck-field.test.ts; mutacje docs/mutacje/g1267.json 7/7. car:probe field: kroki z podłogą > 2 cm 1 -> 4 (najgłębiej 2,44 -> 2,54 cm, auta teraz jadą po bloczkach). Auta z kołami w powietrzu (bloczki 0,35 m) stoją dalej: nic ich nie pcha.
 
 ### G-1268 Auto zrzucone przodem na płaski grunt przesuwa się 4-20 m
 - Ważność: S4 · Zasięg: auto zrzucone przodem z 1,5-2,5 m na płaski grunt

@@ -1,0 +1,52 @@
+{
+ "opis": "G-1267: pełzanie auta z kierowcą osadzonego podwoziem bez miejsca do obrotu (righting.ts crawls, CRAWL; step.ts slides). Każda mutacja ma dać czerwień testu przyjęcia albo testów obrotu. Wyjątek: bez strażnika nadwozia (overturned) testy przechodzą, widzi to tylko sonda 18 przebiegów (mediana podłogi 2,2 -> 2,9 cm, utknięte 4 -> 5 na polu 1,2 m).",
+ "testy": [
+  "packages/sim/test/vehicle-stuck-field.test.ts",
+  "packages/sim/test/vehicle-high-centred.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez pełzania",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "const slides = crawls(car, input !== null);",
+   "zamiana": "const slides = crawls(car, input !== null) && false;"
+  },
+  {
+   "nazwa": "CRAWL 1",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "const CRAWL = 0.7;",
+   "zamiana": "const CRAWL = 1;"
+  },
+  {
+   "nazwa": "bez progu prędkości",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "bez poddania się",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  gaveUp(car) &&\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "bez pedału",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  gaveUp(car) &&\n  Math.max(car.controls.throttle, car.controls.brake) > PRESSED.pedal &&\n",
+   "zamiana": "  gaveUp(car) &&\n"
+  },
+  {
+   "nazwa": "na boku i na dachu też",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  toWorld(car.q, UP).y >= UPRIGHT &&\n  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&\n",
+   "zamiana": "  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&\n"
+  },
+  {
+   "nazwa": "bez nadwozia niosącego ciężar",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": "  Math.hypot(car.vel.x, car.vel.z) < CRAWL &&\n  overturned(car);",
+   "zamiana": "  Math.hypot(car.vel.x, car.vel.z) < CRAWL;",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}
