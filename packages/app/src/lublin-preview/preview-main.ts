@@ -28,6 +28,8 @@ interface Placed {
   readonly view: ViewDescriptor;
   /** A car's driver's door, 0 shut .. 1 up (`Transform.door`): the door's cut seen open (shots of 6.12). */
   readonly door?: number;
+  /** Tessen's patrol car's other door, as `door` (`Transform.doorRight`, ADR-0116 stage 5b2). */
+  readonly doorRight?: number;
 }
 
 interface Fixture {
@@ -139,7 +141,7 @@ const start = async (): Promise<void> => {
   const data = params.get("data");
   const fixture: Fixture = data ? ((await (await fetch(data)).json()) as Fixture) : gallery ? galleryViews() : lublinViews(params.get("props") !== "0");
   let id: EntityId = 1;
-  for (const v of fixture.views) renderer.spawn(id++, v.view, { position: v.position, yaw: 0, pitch: 0, speed: 0, ...(v.door === undefined ? {} : { door: v.door }) });
+  for (const v of fixture.views) renderer.spawn(id++, v.view, { position: v.position, yaw: 0, pitch: 0, speed: 0, ...(v.door === undefined ? {} : { door: v.door }), ...(v.doorRight === undefined ? {} : { doorRight: v.doorRight }) });
 
   const lift = (p: Vec3): Vec3 => ({ x: p.x, y: p.y + (renderer.mapHeightAt(p.x, p.z) ?? 0), z: p.z });
   const api: LublinPreviewApi = {
