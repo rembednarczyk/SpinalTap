@@ -44,7 +44,7 @@ const IN_FIST = { side: -0.018, ahead: 0.035, up: 0.01 };
  */
 const BLADE_ON_BACK = { z: -0.035, turn: -1.4, lift: 0.12 } as const;
 
-interface Mounted {
+export interface Mounted {
   readonly look: WeaponLook;
   readonly node: TransformNode;
 }
@@ -83,6 +83,8 @@ interface State {
   /** Visible implants (optics at the temples, rings on the right forearm). */
   implants: Mesh[];
   model: OnModel | null;
+  /** The slot whose weapon left the hand (`letGo`, a death): mounted nowhere on the body again. */
+  dropped: WeaponSlot | null;
 }
 
 /**
@@ -171,7 +173,7 @@ export class Loadouts {
       back.parent = sling;
       back.rotation.y = Math.PI / 2;
       const stowage = [holsterR, holsterL, sling].map((n) => ({ node: n, at: n.position.clone() }));
-      s = { look, name, holsterR, holsterL, back, stowage, mounted: {}, implants: [], model: null };
+      s = { look, name, holsterR, holsterL, back, stowage, mounted: {}, implants: [], model: null, dropped: null };
       this.states.set(rig, s);
       const waiting = this.pending.get(rig);
       this.pending.delete(rig);
@@ -261,6 +263,25 @@ export class Loadouts {
     return { kind, shown: true };
   }
 
+  /**
+   * The weapon in hand leaves it (a death, the user 13.12): taken off the loadout, its slot is
+   * mounted nowhere on the body again, and its holder goes to the caller still on the hand, to fall
+   * (`DroppedWeapons`). Null unless one is drawn; `any`: one not drawn too (a body made dead by a load).
+   */
+  letGo(rig: CharacterRig, any = false): Mounted | null {
+    const s = this.states.get(rig);
+    const w = s?.look.weapons;
+    if (!s || !w || s.dropped !== null || !w[w.active] || !(any || rig.drawn >= 0.5)) return null;
+    const order: readonly Place[] = s.model?.hand ? ["long", "model", "hand"] : ["long", "hand", "model"];
+    const place = order.find((p) => s.mounted[p]);
+    const held = place && s.mounted[place];
+    if (!place || !held) return null;
+    delete s.mounted[place];
+    s.dropped = w.active;
+    this.arm(rig, s);
+    return held;
+  }
+
   dispose(rig: CharacterRig): void {
     this.pending.delete(rig);
     const s = this.states.get(rig);
@@ -328,16 +349,17 @@ export class Loadouts {
 
   private arm(rig: CharacterRig, s: State): void {
     const w = s.look.weapons;
-    const active = w[w.active];
+    const kept = (slot: WeaponSlot): WeaponLook | null => (s.dropped === slot ? null : w[slot]);
+    const active = kept(w.active);
     const kind = active ? WEAPON_MODEL[active].kind : null;
     // A long gun hangs on the body and both hands go to it; the rig poses them (G-282).
     rig.grip = rig.aiming && kind ? (LONG_GUN[kind] ?? null) : null;
     const long = rig.grip !== null;
     this.place(s, "hand", long ? null : rig.gunHand, active);
     this.place(s, "long", long ? rig.gunHold : null, active);
-    this.place(s, "hip", s.holsterR, w.secondary);
-    this.place(s, "stowedMelee", w.melee === "blade" ? (s.back.parent as TransformNode) : s.holsterL, w.melee);
-    this.place(s, "back", s.back, w.primary);
+    this.place(s, "hip", s.holsterR, kept("secondary"));
+    this.place(s, "stowedMelee", w.melee === "blade" ? (s.back.parent as TransformNode) : s.holsterL, kept("melee"));
+    this.place(s, "back", s.back, kept("primary"));
     this.place(s, "model", long ? null : (s.model?.fist ?? null), active);
   }
 
@@ -378,7 +400,8 @@ export class Loadouts {
       return;
     }
     void this.mounts.mount(holder, model.kind, holder.name, "hand").then((pivot) => {
-      if (!pivot || s.mounted[place] !== mounted) return pivot?.dispose();
+      // Replaced or gone, its holder was disposed; let go (`letGo`), it still takes its model.
+      if (!pivot || holder.isDisposed()) return pivot?.dispose();
       pivot.scaling.scaleInPlace(model.scale);
       this.onMeshes(pivot.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0));
     });
