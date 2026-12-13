@@ -27,7 +27,7 @@ import { poseArm } from "./pose-lay";
  */
 export const DEATH_CARRY = 0.5;
 
-interface Hit {
+export interface Hit {
   readonly at: Vec3;
   readonly head: boolean;
 }
@@ -37,6 +37,9 @@ const hits = new WeakMap<CharacterRig, Hit>();
 export const noteHit = (rig: CharacterRig, at: Vec3, head: boolean): void => {
   hits.set(rig, { at, head });
 };
+
+/** The figure's last hit, null without one (the weapon it lets fall goes the hit's way, `dropped-weapons.ts`). */
+export const lastHitOf = (rig: CharacterRig): Hit | null => hits.get(rig) ?? null;
 
 /** The death clip of the figure's last hit: in the head, from behind or (also without a hit) from the front. */
 export const deathClipOf = (rig: CharacterRig): BodyClip => {
