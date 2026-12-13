@@ -544,6 +544,7 @@ Zapis jednostek w akcji i załoga radiowozu, jeden PR.
 
 Testy:
 - `sim/test/police-save` (G-1211): wezwanie daleko od gracza (bez ciała) i 20 m od niego (z ciałem, w `engage` z załogą), zapis po 1 s `respond` i w `engage`. Po 120 i 600 krokach `police` i stany załogi są równe grze ciągłej (ziarna 3, 404, 17, ruch wyłączony).
-- `sim/test/police-crew` (ziarna 9, 17, 404): załoga 1,62 m od auta; mediana 1,05 m od miejsca po 5 s; 0 alarmów i 0 obrażeń graczki; wsiadanie 0,62–0,64 m od drzwi (krok przed zniknięciem), `remount` 2,0 s; maruder 200 m dalej zostaje po 32,0 s.
+- `sim/test/police-crew` (ziarna 9, 17, 404): załoga 1,62 m od auta; mediana 1,05 m od miejsca po 5 s; 0 alarmów i 0 obrażeń graczki; wsiadanie 0,62–0,64 m od drzwi (krok przed zniknięciem), `remount` 2,0 s; maruder 200 m dalej zostaje po 32,0 s; graczka 4 m przed strażnikiem bez heatu: 0 alarmów i podejrzeń w 4 s.
+- Mutacje (`docs/mutacje/feat-adr0116-5b-zapis-zaloga.json`): 10/10 padają. Bez `along`, bez bryły i bez kluczy załogi w zapisie, bez migracji 58→59, `AT_DOOR` 0,8, `IN_REACH` 1,0, `BESIDE` 1,6, `CREW_WAIT` bez końca, heat 0 odsyła załogę, załoga bez tolerancji.
 - `persistence/test/police-save`: migracja, kodek i walidator.
 - Złoty hash `sim/test/determinism` zmienia się tylko przez numer wersji zapisu: 8bf0ead5 → 1d4e735c, a przy `SAVE_SCHEMA_VERSION` 58 na tej gałęzi wychodzi 8bf0ead5. Na podłodze testowej nie ma wezwań. Hash nie jest zmieniony w tym PR-ze i czeka na decyzję użytkownika.
