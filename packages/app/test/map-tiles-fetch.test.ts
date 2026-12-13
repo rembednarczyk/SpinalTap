@@ -45,6 +45,75 @@ describe("the game's map tile port (ADR-0114 E1a)", () => {
     expect(asked).toEqual([{ url: "map/index.json", cache: "no-cache" }, { url: "map/1_0.props.json?v=0123456789ab" }]);
   });
 
+  it("gives up a request that takes longer than its limit, aborting it, and fails as a server's error does (ADR-0115 B3c8d)", async () => {
+    vi.useFakeTimers();
+    try {
+      const { get } = server({ "map/index.json": INDEX });
+      let signal: AbortSignal | undefined;
+      // The layer's request hangs for good; the index comes.
+      const hanging: Fetch = (url, init) => (url.startsWith("map/index.json") ? get(url, init) : ((signal = init?.signal), new Promise(() => {})));
+      const port = fetchTilePort("map/", hanging, 1000);
+      await port.index();
+      const load = port.load("1_0", "chunks");
+      const failed = expect(load).rejects.toThrow("map/1_0.chunks.json?v=cccccccccccc: nothing came to the port in 1 s");
+      await vi.advanceTimersByTimeAsync(999);
+      expect(signal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await failed;
+      expect(signal?.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("brings in a slow link's requests queued six at a time, however long, and gives up when the port gets nothing (ADR-0115 B3c8d, v1706b)", async () => {
+    vi.useFakeTimers();
+    try {
+      const { get } = server({ "map/index.json": INDEX });
+      const layer = new TextEncoder().encode(JSON.stringify({ format: MAP_TILE_FORMAT, props: {} }));
+      // The browser's six connections to the host over HTTP/1.1: a request waits in its queue, without a byte, for one free.
+      let free = 6;
+      const queue: (() => void)[] = [];
+      const connection = () => (free > 0 ? (free--, Promise.resolve()) : new Promise<void>((r) => queue.push(r)));
+      const release = () => (queue.length > 0 ? queue.shift()!() : free++);
+      let stalledSignal: AbortSignal | undefined;
+      /** A body coming a byte each 200 ms over its connection, `stallAt` bytes in at most. */
+      const trickle = (stallAt = Infinity) => {
+        let at = 0;
+        return new ReadableStream<Uint8Array>({
+          pull: (c) =>
+            new Promise<void>((done) =>
+              at >= stallAt ? undefined : setTimeout(() => (at < layer.length ? c.enqueue(layer.slice(at, ++at)) : (c.close(), release()), done()), 200),
+            ),
+        });
+      };
+      const slow: Fetch = async (url, init) => {
+        if (url.startsWith("map/index.json")) return get(url, init);
+        await connection();
+        const stalls = url.startsWith("map/1_0.chunks");
+        if (stalls) stalledSignal = init?.signal;
+        return { ok: true, status: 200, body: trickle(stalls ? 5 : Infinity), json: async () => ({}), text: async () => "" };
+      };
+      // The boot's forty-one layers at once, each over 4 s on its connection, the last ones some 30 s in the queue: far past
+      // the limit of 1 s, but the port never 1 s without a byte.
+      expect(200 * layer.length).toBeGreaterThan(4 * 1000);
+      const port = fetchTilePort("map/", slow, 1000);
+      await port.index();
+      const layers = Array.from({ length: 41 }, () => port.load("1_0", "props"));
+      await vi.advanceTimersByTimeAsync(200 * (layer.length + 2) * Math.ceil(41 / 6));
+      expect(await Promise.all(layers)).toEqual(Array.from({ length: 41 }, () => ({ format: MAP_TILE_FORMAT, props: {} })));
+      // A request that stalls 5 bytes in with nothing else on its way: the port gets nothing for 1 s, and it is given up.
+      const stalled = expect(port.load("1_0", "chunks")).rejects.toThrow("map/1_0.chunks.json?v=cccccccccccc: nothing came to the port in 1 s");
+      await vi.advanceTimersByTimeAsync(200 * 5 + 999);
+      expect(stalledSignal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await stalled;
+      expect(stalledSignal?.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("fails on a missing file and on an index of another format", async () => {
     await expect(fetchTilePort("map/", server({ "map/index.json": INDEX }).get).load("9_9", "chunks")).rejects.toThrow("map/9_9.chunks.json: HTTP 404");
     await expect(fetchTilePort("map/", server({ "map/index.json": { ...INDEX, format: 7 } }).get).index()).rejects.toThrow("map/index.json: map tile format 7");
