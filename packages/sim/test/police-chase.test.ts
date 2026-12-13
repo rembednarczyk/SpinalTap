@@ -85,6 +85,16 @@ const closest = (sim: Simulation): number => {
   return least;
 };
 
+/** She at the wheel of a sedan standing 4 m right of Grafa's lane `s` m along it (the rule reads only that she drives, `session.driving`). */
+const atTheWheel = (sim: Simulation, s: number): void => {
+  const p = lanePose(GRAFA, s, 4);
+  const car = carAt(sim, "sedan", p.x, p.z, p.yaw);
+  const e = sim.world.add({ id: 9_990_001, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car });
+  placeEntity(e as Entity & { car: typeof car }, car);
+  teleportPlayer(sim, onGrafa(s, 7), p.yaw);
+  sim.session.driving = e.id;
+};
+
 describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
   it("each level sends its number of cars to where she was last seen, their sirens on", () => {
     for (const level of [1, 2, 3] as const) {
@@ -200,12 +210,7 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
 
   it("after her in a car, the crew stays in", () => {
     const sim = game(3);
-    const p = lanePose(GRAFA, 300, 4);
-    const car = carAt(sim, "sedan", p.x, p.z, p.yaw);
-    const e = sim.world.add({ id: 9_990_001, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car });
-    placeEntity(e as Entity & { car: typeof car }, car);
-    teleportPlayer(sim, onGrafa(300, 7), p.yaw);
-    sim.session.driving = e.id;
+    atTheWheel(sim, 300);
     const at = onGrafa(240, 3);
     let crew = 0;
     held(sim, tessen(1, at), 90 * 60, () => {
@@ -244,19 +249,25 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
   it("three cars at heat 3 get to the place apart and leave it after the hunt (seed 3)", () => toOnePlace(3, 3, false));
   it("three cars at heat 3 get to the place apart, and all go back to their beats after the hunt (seed 5)", () => toOnePlace(5, 3, true));
 
-  it("heat 3 dropped to 1: of the three cars at the place the one of the lowest id keeps it, the other two go back", () => {
+  it("heat 3 dropped to 1: of the three cars at the place the one of the lowest id keeps it and goes after her, the other two go back", () => {
+    // She at the wheel 90 m on (within the call's reach): no crew gets out, so none is waited for at `remount`.
     const sim = game(3);
-    const at = onGrafa(240);
+    atTheWheel(sim, 330);
+    const at = onGrafa(260);
     held(sim, tessen(3, at), 75 * 60, () => units(sim).length === 3 && units(sim).every((u) => u.stage === "engage"));
     expect(units(sim).map((u) => u.stage)).toEqual(["engage", "engage", "engage"]);
     const first = Math.min(...units(sim).map((u) => u.id));
-    // The two past the level's one finish their call (`CHASE_SECONDS`) and go: their crews back in, then back to their beats.
+    // The two past the level's one finish their call (`CHASE_SECONDS`) and go back to their beats.
     held(sim, tessen(1, at), (CHASE_SECONDS + 1) * 60);
     expect(units(sim).filter((u) => u.stage === "engage").map((u) => u.id)).toEqual([first]);
-    held(sim, tessen(1, at), 40 * 60);
-    const out = units(sim).filter((u) => u.stage !== "return");
+    // Seen 80 m on meanwhile, before her car: the level's one goes after her, the two do not.
+    const away = onGrafa(340, 3);
+    expect(units(sim).filter((u) => u.stage === "remount" || u.stage === "return")).toHaveLength(2);
+    const going = () => units(sim).filter((u) => u.stage !== "return");
+    held(sim, tessen(1, away), 40 * 60, () => going().length === 1 && going()[0]!.stage === "respond");
+    const out = going();
     expect(out.map((u) => u.id)).toEqual([first]);
-    expect(out[0]!.stage).toBe("engage");
+    expect(flat(out[0]!.call.at, away)).toBeLessThan(1e-9);
   });
 
   it("saved on the way to her, the loaded hunt goes on as the one played on (seed 3, heat 2 left to run down)", () => {
