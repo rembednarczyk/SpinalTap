@@ -398,7 +398,7 @@ Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main 
 
 ```text
 Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
-Użycie: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|all>[,…] [--ref origin/main | --no-ref]
+Użycie: pnpm car:probe <dips|dip|ditch|hump|mirror|save|field|ledge|field64|all>[,…] [--ref origin/main | --no-ref]
   [--quick] [--threads 2] [--work <dir>] [--out <dir | plik.json>] [--list 20] [--no-cache]
 Wejście: HEAD to bieżące drzewo ze zmianami, ref idzie do worktree w --work (usuwany); wiersze drzewa
   z commita wracają z <work>/cache/car-probe.
