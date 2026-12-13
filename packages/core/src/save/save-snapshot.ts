@@ -8,6 +8,8 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v62: a dead enemy's loot lies in its body (`LootContainer.body`, its key, ADR-0119 E3 part 2),
+ * optional; an older save has its loot in bags on the ground.
  * v61: the weapon a dead enemy let fall lies as a container of its own (`LootContainer.style`
  * "weapon", ADR-0119 E3), optional; an older save has none (its fallen weapons were only drawn).
  * v60: a patrol car's crew at its doors (ADR-0116 stage 5b2): each getting out or in with the clip
@@ -128,7 +130,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 61;
+export const SAVE_SCHEMA_VERSION = 62;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {

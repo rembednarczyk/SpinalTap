@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { LOOT_LIFETIME_SECONDS, type DomainEvents, type SaveSnapshot } from "@seki/core";
+import { CARRY_PROMPT, SEARCH_PROMPT, SIM_HZ, Simulation, type Entity } from "../src";
+import { alleySim, byKey, input, run, teleportPlayer } from "./helpers";
+import { besideHer, corpse, gangerAt, plac } from "./corpse-scenes";
+
+/*
+ * ADR-0119 E3, part 2: a dead enemy's loot lies in its body (`body`), with no bag on the ground and
+ * no expiry while the body lies. The key on the body searches it (the bag's panel), and once it is
+ * emptied picks it up; the panel's "Pick up the body" picks it up with the rest still in it. A body
+ * cleared away (E2) leaves its loot as a bag of 300 s where it lay; a searched one leaves nothing.
+ */
+
+/** Steps to one look of the corpse system at least (E2 looks every 15). */
+const LOOK = 16;
+
+const INTERACT = input({ interact: true });
+
+/** Kills `gs` in one step, by her hand. */
+const fell = (sim: Simulation, ...gs: Entity[]): void => {
+  for (const g of gs) {
+    g.health = { ...g.health!, current: 0 };
+    g.lastHitBy = sim.player()!.id;
+  }
+  sim.step();
+};
+
+const lootOf = (sim: Simulation, key: string) => sim.domain.loot.containers.find((c) => c.key === `loot:${key}`);
+const bagOf = (sim: Simulation, key: string) => sim.world.with("lootBag").entities.find((b) => b.lootBag.key === `loot:${key}`);
+
+/** A ganger shot dead 2 m north of her on Plac Litewski, and she 1 m south of its body (the weapon it let fall lies 0.6 m to its side). */
+const shotBeside = (): { sim: Simulation; g: Entity } => {
+  const sim = plac();
+  sim.step();
+  const g = gangerAt(sim, 4300, besideHer(sim, 0, 2), 80);
+  fell(sim, g);
+  const body = corpse(sim, g.id)!.position;
+  teleportPlayer(sim, { ...body, z: body.z - 1 });
+  sim.step();
+  return { sim, g };
+};
+
+describe("a dead enemy's loot in its body (ADR-0119 E3, part 2)", () => {
+  it("lies in the body, no bag: the key searches it, and once emptied picks it up", () => {
+    const { sim, g } = shotBeside();
+    const loot = lootOf(sim, g.key!)!;
+    expect(loot.body).toBe(g.key);
+    expect(loot.lines.length).toBeGreaterThan(0);
+    expect(bagOf(sim, g.key!)).toBeUndefined();
+    expect(sim.session.focusPrompt).toBe(SEARCH_PROMPT);
+
+    const started: DomainEvents["InteractionStarted"][] = [];
+    sim.bus.on("InteractionStarted", (e) => started.push(e));
+    sim.step(INTERACT);
+    expect(started).toEqual([{ targetId: g.id, dialogueId: `loot:${g.key}`, kind: "loot" }]);
+    expect(sim.session.carrying).toBeNull();
+
+    sim.enqueue({ type: "take-loot", containerKey: `loot:${g.key}`, line: "all" });
+    sim.enqueue({ type: "end-dialogue" });
+    sim.step();
+    expect(lootOf(sim, g.key!)).toBeUndefined();
+    sim.step();
+    expect(sim.session.focusPrompt).toBe(CARRY_PROMPT);
+  });
+
+  it("goes along with the body on her shoulder", () => {
+    const { sim, g } = shotBeside();
+    sim.step(INTERACT);
+    // The panel's "Pick up the body": the panel closes and the body goes onto her shoulder.
+    sim.enqueue({ type: "end-dialogue" });
+    sim.enqueue({ type: "carry-body" });
+    sim.step();
+    expect(sim.session.carrying).toBe(g.id);
+    const at = { ...sim.player()!.position, x: sim.player()!.position.x + 4 };
+    teleportPlayer(sim, at);
+    run(sim, 2);
+    const loot = lootOf(sim, g.key!)!;
+    expect(loot.body).toBe(g.key);
+    expect(Math.hypot(loot.position.x - at.x, loot.position.z - at.z)).toBeLessThan(0.6);
+  });
+
+  it("a body cleared away leaves its loot as a bag of 300 s where it lay; a searched one nothing", () => {
+    const sim = plac();
+    sim.step();
+    // She faces east down the open square: 50 m east of her in sight, so the bodies stay (E2).
+    teleportPlayer(sim, { ...sim.player()!.position }, Math.PI / 2);
+    const full = gangerAt(sim, 4310, besideHer(sim, 50, 0), 80);
+    const searched = gangerAt(sim, 4311, besideHer(sim, 50, 1), 80);
+    fell(sim, full, searched);
+    sim.enqueue({ type: "take-loot", containerKey: `loot:${searched.key}`, line: "all" });
+    run(sim, LOOK);
+    const lay = corpse(sim, full.id)!.position;
+    expect(lootOf(sim, full.key!)?.body).toBe(full.key);
+    expect(lootOf(sim, searched.key!)).toBeUndefined();
+    // She turns away: out of sight 50 m off, both go.
+    teleportPlayer(sim, { ...sim.player()!.position }, -Math.PI / 2);
+    run(sim, LOOK);
+    expect(corpse(sim, full.id)).toBeUndefined();
+    const bag = lootOf(sim, full.key!)!;
+    expect(bag.body).toBeUndefined();
+    expect(bag.position).toEqual(lay);
+    const life = LOOT_LIFETIME_SECONDS * SIM_HZ;
+    expect(bag.expiresAtTick - sim.tick).toBeGreaterThan(life - LOOK - 2);
+    expect(bag.expiresAtTick - sim.tick).toBeLessThanOrEqual(life);
+    expect(bagOf(sim, full.key!)?.view).toMatchObject({ kind: "loot", style: "bag" });
+    expect(lootOf(sim, searched.key!)).toBeUndefined();
+  });
+
+  it("stays in the body past its 300 s, through a save and a load", () => {
+    const sim = alleySim({ seed: 21 });
+    sim.step();
+    const guard = byKey(sim, "guard")!;
+    teleportPlayer(sim, { ...guard.position, z: guard.position.z - 1.5 }, 0);
+    fell(sim, guard);
+    const snap = JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot;
+    // Its 300 s long past: the loot in a body waits for the body.
+    const loot = snap.domain.loot.containers.map((c) => (c.key === "loot:guard" ? { ...c, expiresAtTick: 0 } : c));
+    const loaded = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, loot: { ...snap.domain.loot, containers: loot } } });
+    run(loaded, 2);
+    expect(lootOf(loaded, "guard")?.body).toBe("guard");
+    expect(bagOf(loaded, "guard")).toBeUndefined();
+    expect(loaded.session.focusPrompt).toBe(SEARCH_PROMPT);
+  });
+});

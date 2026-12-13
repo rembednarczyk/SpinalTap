@@ -2,6 +2,7 @@ import { type LootContainer, type LootLine, WEAPON_CATALOG, addContainer, bestLo
 import { WORLD_STASHES } from "../content/world-map";
 import { districtLevelAt } from "../world/enemy-scaling";
 import { raiseFlag } from "../world/domain-ops";
+import { followBodyLoot } from "../world/body-loot";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 
@@ -51,6 +52,7 @@ export const lootSystem: System = {
   name: "loot",
   run(ctx) {
     placeStashes(ctx);
+    followBodyLoot(ctx);
     syncBags(ctx);
   },
 };
@@ -110,11 +112,12 @@ export const syncBags = (ctx: SimContext): void => {
   const containers = ctx.state.domain.loot.containers;
   const live = new Map<string, Entity>();
   for (const e of [...ctx.world.with("lootBag")]) {
-    if (containers.some((c) => c.key === e.lootBag.key)) live.set(e.lootBag.key, e);
+    if (containers.some((c) => c.key === e.lootBag.key && c.body === undefined)) live.set(e.lootBag.key, e);
     else ctx.world.remove(e);
   }
   for (const c of containers) {
-    if (live.has(c.key) || (c.chunk !== "" && !ctx.streamer.isLoaded(c.chunk))) continue;
+    // The loot in a body has no bag: the body is searched (ADR-0119 E3).
+    if (live.has(c.key) || c.body !== undefined || (c.chunk !== "" && !ctx.streamer.isLoaded(c.chunk))) continue;
     ctx.world.add(bagEntity(ctx, ctx.streamer.takeId(), c));
   }
 };
