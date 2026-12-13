@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (3):
+Glitche w naprawie i w PR (4):
 - G-1266 · S4 · w naprawie · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - G-1278 · S4 · w PR · engine · LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową…
 - G-1291 · S4 · w PR · app (packages/app/test) · Fixture tile-registry pada pod jsdom
