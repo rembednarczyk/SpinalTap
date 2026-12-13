@@ -112,7 +112,8 @@ describe("the crew of Tessen's patrol car on a call (ADR-0116 stage 5b)", () => 
       expect(r.hurt).toBe(0);
       expect(r.left).toBe(0);
     }
-    expect(median(runs.map((r) => r.fromCar))).toBeLessThan(2.5);
+    // At their doors: the side 1.12 m off the centre, the door 0.5 m past it.
+    expect(median(runs.map((r) => r.fromCar))).toBeLessThan(1.8);
     expect(median(runs.map((r) => r.toPlace))).toBeLessThan(1.5);
     // Each got in at a door: its side 1.12 m off the car's centre, the door 0.5 m past it, within 0.6 m of it.
     expect(Math.max(...runs.map((r) => r.gotIn))).toBeLessThan(2.4);
