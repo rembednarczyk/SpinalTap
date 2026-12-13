@@ -3292,6 +3292,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Test przyjęcia: lane-wiring.test.ts: despawn chunku z gruntem o obrysie poniżej 3 punktów zwalnia go z HeldScenery
 
+### G-1277 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
+- Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
+- Opis: Źródło: v1706b. Od B3c8d (80ce26bf) planer bierze grunt tylko nad treścią w pamięci (pointHeld), a gdzie jej nie ma, próbka nie daje pasa. Plan kanionu jest trzymany po kluczu listy chunków far (canyon, kept) i liczony od nowa tylko, gdy kafel wyjdzie (tilesLeftCheck); gdy brakujący kafel dojdzie przy tych samych pierścieniach, plan zostaje krótszy (mniej dronów). Tylko wygląd. Na scenie W-3 z mostu plan jest równy planowi nad całym miastem (test sesji tiles-hold-session). Poprawka: planować od nowa po mapTilesEntered, gdy plan trafił na grunt poza treścią.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

@@ -57,7 +57,7 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
 
 ## Sesja i rozruch (app)
 - `packages/app/src/boot.ts`: rozruch `openMapTiles(port, MAP_BOOT_AT)` (kafle wokół startu) podany `MapTileStream` (B3c6d3b). `boot-tiles.ts`: `setBootTiles`; `map-tiles-fetch.ts`: port HTTP z `checkMapTileFormat`.
-- `packages/app/src/boot.ts`: strumień z `release` (B3c8d). `map-tiles-fetch.ts`: `TILE_IDLE_MS`, żądanie bez bajtu przez limit jest przerwane i kończy się błędem (B3c8d, v1706).
+- `packages/app/src/boot.ts`: strumień z `release` (B3c8d). `map-tiles-fetch.ts`: `TILE_IDLE_MS`, limit bezczynności całego portu: gdy żadne żądanie nie dostało bajtu przez limit, wszystkie w drodze są przerwane i kończą się błędem (B3c8d, v1706b).
 - `packages/app/src/session-deps.ts`: `SessionTiles` (`ready`, `pump`, `bring`, `holds`, `holdAt`); bez `tiles` sesja działa nad całym miastem (testy, narzędzia).
 - `packages/app/src/session-loop.ts`: `pump` co klatkę po synchronizacji renderera, krok i obraz stoją, gdy kafle wokół gracza nie są gotowe („block on slow streaming”), i wtedy `pump(at, false)` niczego nie zwalnia (pierścienie renderera są jeszcze przy starym miejscu, B3c8d).
 - `packages/app/src/session-flow.ts` i `controllers/loading-controller.ts` (`bringTiles`): nowa gra i wczytanie czekają na etapie „Mapa” ekranu ładowania, z ponowieniem; dzierżawa punktu i śpiących do startu (B3c8d).

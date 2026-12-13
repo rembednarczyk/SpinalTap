@@ -50,7 +50,7 @@ Decyzje z 7 dni do 13.12 (25):
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 - 9.12 · Górne światło drona (9.12).
 
-## Glitche (493: ID · ważność · status · pakiet · tytuł)
+## Glitche (494: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -544,6 +544,7 @@ Decyzje z 7 dni do 13.12 (25):
 - G-1274 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
 - G-1275 · S4 · zgłoszone · sim (packages/sim/src/world/vehicle/rig… · Van w alejce przy wale 0,8x2 zostaje na dachu, dostawczy kończy obrót rogami w…
 - G-1276 · S3 · w PR · engine · HeldScenery nie zwalnia gruntu o obrysie poniżej 3 punktów po despawn: chunk tr…
+- G-1277 · S4 · zgłoszone · engine · LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
