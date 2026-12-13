@@ -5,6 +5,7 @@ import { ChunkIndex, distanceTo } from "./chunk-index";
 import type { Entity } from "./components";
 import { type GroundDeck, deckCeiling, flightGradientAt, groundOver, onFlight } from "./deck";
 import { GentleBlocks } from "./gentle-ground";
+import { GroundBound } from "./ground-bound";
 import { type GroundChunk, GroundChunks, type GroundPlan, planOf } from "./ground-plan";
 import { firstBelow, inside, nextLine, rectEntry, rectExit } from "./ground-ray";
 import { type GroundVault, VaultIndex } from "./vault";
@@ -75,6 +76,8 @@ export class GroundField {
   private readonly chunkCuts: readonly (readonly Rect[])[];
   /** Where no point is too steep to walk, known without sampling a slope (G-886). */
   readonly gentle: GentleBlocks;
+  /** Its highest ground in a box (`bound.highestIn`, ADR-0120 D1): its own part, the field at its 20 methods (ADR-0031). */
+  readonly bound: GroundBound;
   /** What it was made of, as given: the steering's shared store knows two grounds of the same content by it (`nav-share.ts`). */
   readonly made: { readonly chunks: readonly GroundChunk[]; readonly cuts: readonly GroundCut[]; readonly vaults: readonly GroundVault[] };
 
@@ -101,6 +104,7 @@ export class GroundField {
     this.rayStep = Math.min(known.rayStep, own.rayStep);
     const bounds = this.chunks.bounds;
     this.index = new ChunkIndex(bounds, this.cuts, this.hasTerrain);
+    this.bound = new GroundBound(this.index, this.chunks, this.hasTerrain);
     this.flightBoxes = known.decks.filter((d) => d.flight).map((d) => d.box);
     this.deckBoxes = known.decks.filter((d) => !d.flight).map((d) => d.box);
     const cutBounds = bounds.slice(0, this.cuts);

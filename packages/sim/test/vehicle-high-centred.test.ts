@@ -7,7 +7,7 @@ import { type Quat, type V3, add, fromYaw, qmul, scale, toWorld, v3 } from "../s
 import { type CarState, mountOf, newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 import { bumpyGround, type Lying } from "../src/world/vehicle/run-over";
-import type { CarGround } from "../src/world/vehicle/suspension";
+import type { CarGround } from "../src/world/vehicle/car-ground";
 
 /*
  * A car driven nose first off a ledge (G-1198 round 2): slowly, its front wheels go over the edge and
@@ -222,27 +222,32 @@ describe("a car with one wheel on a 0.3 m block (G-1201)", () => {
     expect(median(runs.map((r) => r.away)), told(runs)).toBeGreaterThan(3);
   });
 
-  it("a hatchback whose floor a wider block holds in reverse is turned upright once its driver gets nowhere, and drives away", () => {
+  // Before ADR-0120 E1 its floor was read at its rows and, near the ground, along its sides: the block's
+  // edge went into it unseen between them and caught it, it got nowhere in reverse and was turned upright
+  // once. Read whole, its floor slides off the edge and it reverses off the block on its own (the user's
+  // decision of 12.12).
+  it("a hatchback whose floor a wider block holds reverses off it on its own, never turned upright", () => {
     const runs = BLOCK_SEEDS.map(heldByTheBlock);
     const at = runs.map((r) => `${r.resting} turns resting, floor ${r.floor.toFixed(3)} m, wheels ${r.carried.toFixed(2)}; ${r.turns} turns, ${r.away.toFixed(1)} m`).join("; ");
     // What the test is about holds: its floor on the block, its body bearing its weight (`BEARS`, 0.75), not turned at rest.
     expect(median(runs.map((r) => r.resting)), at).toBe(0);
     expect(median(runs.map((r) => r.floor)), at).toBeGreaterThan(-0.01);
     expect(median(runs.map((r) => r.carried)), at).toBeLessThan(0.75);
-    expect(median(runs.map((r) => r.turns)), at).toBe(1);
+    expect(median(runs.map((r) => r.turns)), at).toBe(0);
     expect(median(runs.map((r) => r.away)), at).toBeGreaterThan(3);
   });
 });
 
 /**
  * A `model` driven at a light throttle for 18 s from the start over a field of 0.3 m blocks 0.4 m wide,
- * 1.5 m apart each way, shifted (`ox`, `oz`) m: the turns upright it took, the most it moved in a step
- * (m) and its least up.
+ * 1.5 m apart each way, shifted (`ox`, `oz`) m (`roof`: dropped onto it on its roof from 1.5 m): the turns
+ * upright it took, the most it moved in a step (m) and its least up.
  */
-const overTheField = (model: VehicleModel, ox: number, oz: number): { turns: number; leap: number; least: number } => {
+const overTheField = (model: VehicleModel, ox: number, oz: number, roof = false): { turns: number; leap: number; least: number } => {
   const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
   const g: CarGround = { heightAt: (x, z) => (cell(x + ox) && cell(z + oz) ? 0.3 : 0) };
-  const car = newCar(model, 0, 0, 0, 0);
+  const car = newCar(model, 0, roof ? 1.5 : 0, 0, 0);
+  if (roof) car.q = { w: 0, x: 0, y: 0, z: 1 };
   for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
   let turns = 0;
   let leap = 0;
@@ -283,6 +288,60 @@ describe("a car on a field of 0.3 m blocks (G-1209 round 2)", () => {
     // No seed's: a leap through the field or a car on its roof is no spread of seeds but a broken step.
     expect(Math.max(...runs.map((r) => r.leap)), told).toBeLessThan(LEAP);
     expect(Math.min(...runs.map((r) => r.least)), told).toBeGreaterThan(0.5);
+  });
+
+  // G-1263: no spot within its search's reach clear of the blocks under its whole floor, the turn set it on
+  // its wheels, its floor on the blocks between its rows (their reads clear), and turned it again where it
+  // stood every 4.4 s.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s dropped onto it on its roof is turned upright once, not again where it was set down", (model) => {
+    const runs = [
+      [0, 0],
+      [0.1, 0.1],
+      [0.1, 0],
+    ].map(([ox, oz]) => overTheField(model, ox!, oz!, true));
+    const told = runs.map((r) => `${r.turns} turns, least up ${r.least.toFixed(2)}`).join("; ");
+    expect(median(runs.map((r) => r.turns)), told).toBe(1);
+  });
+
+  // G-1263 round 3: blocks 0.4 m wide 1.2 m apart, driven on in an arc. Its spot's rest read from the plane
+  // under its centre, a block's top, the turn set it there with its wheels in the gaps round the block and
+  // its floor on it, and turned it again where it stood every 4.2 s (7 times in 30 s for the sedan).
+  it.each(["sedan", "hatchback", "datsun", "taxi"] as VehicleModel[])("a %s driven on a field of blocks 1.2 m apart is not turned again where it was turned", (model) => {
+    const cell = (v: number): boolean => Math.abs((((v % 1.2) + 1.2) % 1.2) - 0.6) < 0.2;
+    const runs = [
+      [0, 0],
+      [0.1, 0.1],
+      [0.4, 0.2],
+    ].map(([ox, oz]) => {
+      const g: CarGround = { heightAt: (x, z) => (cell(x + ox!) && cell(z + oz!) ? 0.3 : 0) };
+      const car = newCar(model, 0, 0, 0, 0);
+      for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
+      let again = 0;
+      let last: { x: number; z: number; i: number } | null = null;
+      for (let i = 0; i < 60 * 30; i++) {
+        const turning = car.righting !== undefined;
+        driveCar(car, { ...HELD, throttle: 0.6, steer: i < 60 * 15 ? 0.3 : -0.3 }, g, DT);
+        if (turning || !car.righting) continue;
+        if (last && i - last.i < 60 * 6 && Math.hypot(car.pos.x - last.x, car.pos.z - last.z) < 1) again++;
+        last = { x: car.pos.x, z: car.pos.z, i };
+      }
+      return again;
+    });
+    expect(median(runs), `turned again where it was turned: ${runs.join(", ")}`).toBe(0);
+  });
+
+  it("a car nobody drives, beached on it, is not turned and falls asleep within 6 s (G-1263)", () => {
+    const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
+    const g: CarGround = { heightAt: (x, z) => (cell(x) && cell(z) ? 0.3 : 0) };
+    const car = newCar("sedan", 0, 0, 0, 0);
+    for (const w of car.wheels) w.compression = staticSag(vehicleSpec("sedan"));
+    let turned = false;
+    for (let i = 0; i < 60 * 6; i++) {
+      driveCar(car, null, g, DT);
+      turned ||= car.righting !== undefined;
+    }
+    expect(turned).toBe(false);
+    expect(car.asleep).toBe(true);
   });
 });
 
