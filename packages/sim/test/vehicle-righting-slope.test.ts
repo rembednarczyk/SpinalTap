@@ -14,6 +14,11 @@ import { driveCar } from "../src/world/vehicle/step";
  * so its driver "got nowhere under a pedal" (`pushedInVain`), and it was turned 1 m up the slope, rolled
  * back and stopped there again. Its wheels pushed it less than the slope pulled it back: its floor held
  * it, it did not stop it. One turn is the most, and it stands.
+ *
+ * And a delivery van on full throttle by the foot of a 40% slope: its tail on the level, its floor took
+ * the load of its rear tyres, which spun (1400% slip) short of the slope's pull. Its floor stops it, so it
+ * is turned up the slope and drives on up it; read as held by the slope, it stood spinning its wheels at
+ * the foot till its tyres' grip fell under its floor's scrape (`highCentred`), 2.5 m on in 14 s, not 5.6.
  */
 
 const DT = 1 / 60;
@@ -23,8 +28,8 @@ const MODELS: VehicleModel[] = ["sedan", "hatchback", "van", "delivery"];
 const EDGES = [0, 0.6];
 
 /** How many times it is turned onto its wheels in 14 s on its roof by the foot of a 30% slope rising at `edge` ahead of it, and its up at the end. */
-const turnsBy = (model: VehicleModel, edge: number): { edge: number; turns: number; up: number } => {
-  const g: CarGround = { heightAt: (x) => 0.3 * Math.max(0, x - edge) };
+const turnsBy = (model: VehicleModel, edge: number, grade = 0.3, input = GAS): { edge: number; turns: number; up: number; x: number } => {
+  const g: CarGround = { heightAt: (x) => grade * Math.max(0, x - edge) };
   const spec = vehicleSpec(model);
   const yaw = Math.PI / 2;
   const car = newCar(model, 0, 1.5, 0, yaw);
@@ -33,10 +38,10 @@ const turnsBy = (model: VehicleModel, edge: number): { edge: number; turns: numb
   let turns = 0;
   for (let i = 0; i < 14 / DT; i++) {
     const turning = car.righting !== undefined;
-    driveCar(car, GAS, g, DT);
+    driveCar(car, input, g, DT);
     if (!turning && car.righting) turns++;
   }
-  return { edge, turns, up: toWorld(car.q, UP).y };
+  return { edge, turns, up: toWorld(car.q, UP).y, x: car.pos.x };
 };
 
 describe("a car on its roof by the foot of a 30% slope, on a light throttle up it (G-1273)", () => {
@@ -47,4 +52,12 @@ describe("a car on its roof by the foot of a 30% slope, on a light throttle up i
       for (const r of runs) expect(r.up).toBeGreaterThan(0.9);
     });
   }
+});
+
+describe("a delivery van on its roof by the foot of a 40% slope, on full throttle up it (G-1273)", () => {
+  it("its rear tyres spinning under its floor's load, it is turned up the slope and drives on up it", () => {
+    const run = turnsBy("delivery", 0.6, 0.4, { ...GAS, throttle: 1 });
+    expect(run.x).toBeGreaterThan(4);
+    expect(run.up).toBeGreaterThan(0.9);
+  });
 });

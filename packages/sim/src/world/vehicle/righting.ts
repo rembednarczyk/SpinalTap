@@ -95,20 +95,27 @@ const highCentred = (car: CarState, up: number): boolean => {
 /** A pedal pressed past this (0..1) drives it; slower than this (m/s) under it, it gets nowhere. */
 export const PRESSED = { pedal: 0.1, v: 0.2 } as const;
 
+/** A road tyre's slip ratio at its longitudinal peak (`vehicle-spec.ts`: some 12%): past it, it spins. */
+const PEAK_SLIP = 0.12;
+
 /**
  * Its driver presses a pedal (throttle, or the brake that reverses it) and it gets nowhere, its body
  * bearing its weight (G-1201): its wheels' grip was more than its body's scrape (`highCentred`), but
- * the edge of a block under its floor caught its floor as it moved. Only where its tyres push it its way
- * (its gear's) harder than the slope pulls it back (G-1273): the van at the foot of a 30% slope on a light
- * throttle, its front wheels on the slope and its floor's tail on the level, pushed with 1960 N against the
- * slope's 3400 N; its floor held it from rolling back, it did not stop it. Turned 1 m up the slope, it
- * rolled back onto its tail and was turned again; the other models stopped there on their wheels alone.
+ * the edge of a block under its floor caught its floor as it moved. Not where the slope holds it back
+ * (G-1273): its tyres, gripping under their peak, push it its way (its gear's) less than the slope pulls
+ * it back. The van at the foot of a 30% slope on a light throttle, its front wheels on the slope and its
+ * floor's tail on the level, its rear tyres at 4% slip, pushed with 1960 N against the slope's 3400 N:
+ * its floor held it from rolling back, it did not stop it. Turned 1 m up the slope, it rolled back onto
+ * its tail and was turned again; the other models stopped there on their wheels alone. Its driven tyres
+ * spinning past their peak (`PEAK_SLIP`), its floor took their load and their grip: a delivery van on full
+ * throttle at a 40% slope's foot, its tail on the level and its rear tyres at 1400% slip, is turned up it.
  */
 const pushedInVain = (car: CarState, up: number): boolean => {
   if (car.hover || Math.max(car.controls.throttle, car.controls.brake) <= PRESSED.pedal || length(car.vel) >= PRESSED.v) return false;
-  const mass = vehicleSpec(car.model).mass;
-  const push = car.wheels.reduce((sum, w) => sum + w.fx, 0) - GRAVITY * mass * toWorld(car.q, FORWARD).y;
-  return push * Math.sign(car.gear) > 0 && carried(car) < BEARS * GRAVITY * mass * up;
+  const spec = vehicleSpec(car.model);
+  const push = car.wheels.reduce((sum, w) => sum + w.fx, 0) - GRAVITY * spec.mass * toWorld(car.q, FORWARD).y;
+  const spins = car.wheels.some((w, i) => driven(spec, i) && Math.abs(w.slipRatio) > PEAK_SLIP);
+  return (spins || push * Math.sign(car.gear) > 0) && carried(car) < BEARS * GRAVITY * spec.mass * up;
 };
 
 /**
