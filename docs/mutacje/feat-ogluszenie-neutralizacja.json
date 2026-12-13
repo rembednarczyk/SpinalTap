@@ -1,0 +1,26 @@
+{
+  "opis": "Ogłuszenie celu likwidacji i kuriera M0 zalicza neutralizację, cel nie budzi się (decyzja 13.12)",
+  "testy": ["packages/sim/test/knockout-neutralize.test.ts"],
+  "mutacje": [
+    { "nazwa": "M0 tylko killed", "plik": "packages/core/src/quest/definitions.ts",
+      "tekst": "{ type: \"flag\", flag: downFlag(M0_TARGET_KEY) }] },", "zamiana": "{ type: \"flag\", flag: killedFlag(M0_TARGET_TAG) }] },", "oczekiwanie": "pada" },
+    { "nazwa": "znalazca budzi trzymanego", "plik": "packages/sim/src/systems/ai/body-watch-system.ts",
+      "tekst": "if (b.downed.dead || heldDown(ctx, b)) {", "zamiana": "if (b.downed.dead) {", "oczekiwanie": "pada" },
+    { "nazwa": "kontrakt tylko dead", "plik": "packages/sim/src/systems/death-system.ts",
+      "tekst": " || (kind === \"eliminate\" && flags.includes(downFlag(key)));", "zamiana": ";", "oczekiwanie": "pada" },
+    { "nazwa": "down liczy też ochronę (równoważna)", "plik": "packages/sim/src/systems/death-system.ts",
+      "tekst": "(kind === \"eliminate\" && flags.includes(downFlag(key)))", "zamiana": "flags.includes(downFlag(key))", "oczekiwanie": "przechodzi" },
+    { "nazwa": "śmierć nie opuszcza down", "plik": "packages/sim/src/systems/death-system.ts",
+      "tekst": "        lowerFlag(ctx, downFlag(e.key));\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "ogłuszenie nie sprawdza kontraktu", "plik": "packages/sim/src/systems/takedown-system.ts",
+      "tekst": "    checkContractCleared(ctx);\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "każdy kontrakt neutralizuje", "plik": "packages/sim/src/world/neutralize.ts",
+      "tekst": "if (!c || contractKind(c) !== \"eliminate\") return false;", "zamiana": "if (!c) return false;", "oczekiwanie": "pada" },
+    { "nazwa": "zwykły strażnik trzymany", "plik": "packages/sim/src/world/neutralize.ts",
+      "tekst": "!!e.key && (e.tag === M0_TARGET_TAG || markOf(ctx.state.domain.contracts.active, e.key));", "zamiana": "!!e.key;", "oczekiwanie": "pada" },
+    { "nazwa": "odłamek tylko po śmierci", "plik": "packages/sim/src/world/hook-tracker.ts",
+      "tekst": " || hasFlag(ctx.state.domain.flags, downFlag(key)));", "zamiana": ");", "oczekiwanie": "pada" },
+    { "nazwa": "Presence.any ignorowane", "plik": "packages/sim/src/world/presence.ts",
+      "tekst": "(!presence.any || presence.any.some((f) => flags.includes(f))) &&", "zamiana": "true &&", "testy": ["packages/sim/test/territory-groups.test.ts"], "oczekiwanie": "pada" }
+  ]
+}
