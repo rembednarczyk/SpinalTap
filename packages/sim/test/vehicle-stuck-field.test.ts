@@ -2,6 +2,7 @@ import { type CarSnapshot, type DriveInput, type VehicleModel, vehicleSpec } fro
 import { describe, expect, it } from "vitest";
 import { staticSag } from "../src/world/vehicle/body";
 import { floorUnder } from "../src/world/vehicle/body-ground";
+import { gaveUp, overturned } from "../src/world/vehicle/righting";
 import type { CarGround } from "../src/world/vehicle/car-ground";
 import type { Entity } from "../src";
 import { PLAYER_CAR_ID_BASE, carsSnapshot, restoreCars } from "../src/world/vehicle/saved-cars";
@@ -33,15 +34,17 @@ const probeInput = (i: number): DriveInput =>
  * runs, over the test's time: 9 runs of 30 s took 4.4 s here and over 20 s on CI). How far it ended from
  * its start (m, level), its turns within 1 m and 6 s of the one before (turned where it was turned), how
  * deep its floor went into a block (`floorUnder`) and the most a step moved it off its velocity's move
- * (m), past its first second (set down on the blocks) and outside its turns.
+ * (m), past its first second (set down on the blocks) and outside its turns, and its top level speed
+ * beached on the blocks with its turns given up (m/s).
  */
-const driven = (model: VehicleModel, g: CarGround): { away: number; again: number; deep: number; jump: number } => {
+const driven = (model: VehicleModel, g: CarGround): { away: number; again: number; deep: number; jump: number; fast: number } => {
   const spec = vehicleSpec(model);
   const car = newCar(model, 0, 0, 0, 0);
   for (const w of car.wheels) w.compression = staticSag(spec);
   let again = 0;
   let deep = 0;
   let jump = 0;
+  let fast = 0;
   let last: { x: number; z: number; i: number } | null = null;
   for (let i = 0; i < 60 * 15; i++) {
     const turning = car.righting !== undefined;
@@ -54,8 +57,9 @@ const driven = (model: VehicleModel, g: CarGround): { away: number; again: numbe
     if (turning || car.righting || i < 60) continue;
     jump = Math.max(jump, Math.hypot(car.pos.x - p.x - v.x * DT, car.pos.y - p.y - v.y * DT, car.pos.z - p.z - v.z * DT));
     deep = Math.max(deep, floorUnder(model, spec, car, g));
+    if (gaveUp(car) && overturned(car)) fast = Math.max(fast, Math.hypot(car.vel.x, car.vel.z));
   }
-  return { away: Math.hypot(car.pos.x, car.pos.z), again, deep, jump };
+  return { away: Math.hypot(car.pos.x, car.pos.z), again, deep, jump, fast };
 };
 
 describe("a driven car on a field of blocks with no spot within its turn's reach (G-1267)", () => {
@@ -75,17 +79,20 @@ describe("a driven car on a field of blocks with no spot within its turn's reach
       [0.1, 0.1],
       [0.4, 0.2],
     ].map(([ox, oz]) => driven(model, field(h, pitch, ox!, oz!)));
-    const told = runs.map((r) => `${r.away.toFixed(1)} m, ${r.again} again, floor ${r.deep.toFixed(3)}, jump ${r.jump.toFixed(3)}`).join("; ");
+    const told = runs.map((r) => `${r.away.toFixed(1)} m, ${r.again} again, floor ${r.deep.toFixed(3)}, jump ${r.jump.toFixed(3)}, ${r.fast.toFixed(2)} m/s`).join("; ");
     expect(Math.max(...runs.map((r) => r.away)), told).toBeGreaterThanOrEqual(2);
     expect(Math.max(...runs.map((r) => r.again)), told).toBe(0);
     // The thresholds of G-1254 (`vehicle-floor-blocks.test.ts`): its floor 3 cm in a block at the median, no step's push past 5 cm.
     expect([...runs.map((r) => r.deep)].sort((a, b) => a - b)[1], told).toBeLessThanOrEqual(0.03);
     expect(Math.max(...runs.map((r) => r.jump)), told).toBeLessThanOrEqual(0.05);
+    // On the 1.5 m field nothing but its crawl moves it, at a walk (`CRAWL` 0.7 m/s; unscraped past it,
+    // it glided over the blocks at 1 m/s). On the 1.2 m field its wheels in the gaps drive it as well.
+    if (pitch === 1.5) expect(Math.max(...runs.map((r) => r.fast)), told).toBeLessThanOrEqual(0.8);
   });
 });
 
-/** How a car lies on the slope: on its `roof`, on the field's `blocks`, at heading `yaw`, on a `rise` (m/m along z). */
-type Slope = { roof?: boolean; blocks?: boolean; yaw?: number; rise?: number };
+/** How a car lies on the slope: on its `roof`, on the field's `blocks`, at heading `yaw` (0 its nose up the slope), on a `rise` (m/m along z), its turns not yet given up (`fresh`). */
+type Slope = { roof?: boolean; blocks?: boolean; yaw?: number; rise?: number; fresh?: boolean };
 
 /**
  * `model` on ground rising along z (`rise`, 15%; `blocks`: with the 1.5 m field's 0.35 m blocks on it, its
@@ -94,15 +101,16 @@ type Slope = { roof?: boolean; blocks?: boolean; yaw?: number; rise?: number };
  * driver at `input` for `seconds`: how far it moved (m, level) and how far down the slope.
  */
 const onTheSlope = (model: VehicleModel, at: Slope, input: DriveInput, seconds: number): { moved: number; down: number } => {
-  const { roof = false, blocks = false, yaw = 0, rise = 0.15 } = at;
+  const { roof = false, blocks = false, yaw = 0, rise = 0.15, fresh = false } = at;
   const cell = (v: number): boolean => Math.abs((((v % 1.5) + 1.5) % 1.5) - 0.75) < 0.2;
   const g: CarGround = { heightAt: (x, z) => rise * z + (blocks && cell(x) && cell(z) ? 0.35 : 0) };
   const car = newCar(model, 0, roof ? 1.5 : 0.35, 0, yaw);
-  if (roof) car.q = { w: 0, x: 0, y: 0, z: 1 };
+  // Rolled over about its own length: its heading times a half turn about z.
+  if (roof) car.q = { w: -car.q.z, x: car.q.y, y: -car.q.x, z: car.q.w };
   for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
   // Settled first, its driver's hands off the pedals, then given up.
   for (let i = 0; i < 60; i++) driveCar(car, { throttle: 0, brake: 0, steer: 0, handbrake: false }, g, DT);
-  car.rightings = { n: 2, stood: 0 };
+  if (!fresh) car.rightings = { n: 2, stood: 0 };
   const from = { ...car.pos };
   for (let i = 0; i < 60 * seconds; i++) driveCar(car, input, g, DT);
   return { moved: Math.hypot(car.pos.x - from.x, car.pos.z - from.z), down: from.z - car.pos.z };
@@ -111,11 +119,25 @@ const onTheSlope = (model: VehicleModel, at: Slope, input: DriveInput, seconds: 
 describe("a car that gave up its turns back on a slope (G-1267)", () => {
   const HANDS_OFF: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };
   // Its floor's scrape holds it on the slope (0.15 under `SCRAPE` 0.5): unscraped, it slid down it.
+  // Each nose up and down the slope: its wheels' way (forward in a forward gear) down it in one of them.
+  const HEADINGS = [0, Math.PI];
+  const most = (runs: number[]): [number, string] => [Math.max(...runs), runs.map((r) => r.toFixed(3)).join(", ")];
   it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s beached on blocks with its driver's hands off the pedals does not slide down on its floor", (model) => {
-    expect(onTheSlope(model, { blocks: true }, HANDS_OFF, 2.5).moved).toBeLessThan(0.1);
+    const [moved, told] = most(HEADINGS.map((yaw) => onTheSlope(model, { blocks: true, yaw }, HANDS_OFF, 2.5).moved));
+    expect(moved, told).toBeLessThan(0.1);
   });
   it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s on its roof with its driver at the throttle does not slide down on its roof", (model) => {
-    expect(onTheSlope(model, { roof: true }, { ...HANDS_OFF, throttle: 0.6 }, 2.5).moved).toBeLessThan(0.1);
+    const [moved, told] = most(HEADINGS.map((yaw) => onTheSlope(model, { roof: true, yaw }, { ...HANDS_OFF, throttle: 0.6 }, 2.5).moved));
+    expect(moved, told).toBeLessThan(0.1);
+  });
+  // Its turns not yet given up, it waits for them on the blocks (`RIGHTING.wait` 3 s): no crawl yet.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s beached on blocks nose down the slope does not crawl before it gave up its turns", (model) => {
+    expect(onTheSlope(model, { blocks: true, yaw: Math.PI, fresh: true }, { ...HANDS_OFF, throttle: 0.6 }, 2.5).moved).toBeLessThan(0.1);
+  });
+  // Its nose up the slope under the throttle: its wheels' way up it, its floor's scrape holds it against sliding down.
+  it.each(["sedan", "hatchback", "van"] as VehicleModel[])("a %s beached on blocks nose up the slope under the throttle does not slide down it", (model) => {
+    const [down, told] = most([0.15, 0.3].map((rise) => onTheSlope(model, { blocks: true, rise }, { ...HANDS_OFF, throttle: 0.6 }, 5).down));
+    expect(down, told).toBeLessThanOrEqual(0.1);
   });
   // The verifier's probe (v1699): across a 15% and a 30% slope on the blocks, unscraped every way under
   // its driver's throttle, it slid 0.8-2.2 m down it in 10 s, its handbrake on as well; on main 0.03-0.07 m.
@@ -149,17 +171,18 @@ const reloaded = (car: CarState): CarState => {
 describe("a game saved while a car crawls on the field of blocks (G-1267)", () => {
   // Its crawl read its wheels' loads of the step before, which the save does not hold: loaded, it
   // crawled where the saved one did not (34 of 107 saves apart, up to 1.6 m in 5 s). The seeds: those
-  // of the verifier's probe (v1699) whose saves came apart within the first 10 s, a second on from each.
+  // of the verifier's probe (v1699) whose saves came apart within the first 10 s; saved every 7 steps
+  // over 5-7 s, where both of them crawl (so did the saves read from the loads before the substep's).
   it.each([
     ["sedan", 0.4, 0.2],
-    ["van", 0, 0],
+    ["hatchback", 0.4, 0.2],
   ] as [VehicleModel, number, number][])("a %s loaded goes on as the saved one does (field shifted %f, %f m)", (model, ox, oz) => {
     const g = field(0.3, 1.2, ox, oz);
     const car = newCar(model, 0, 0, 0, 0);
     for (const w of car.wheels) w.compression = staticSag(vehicleSpec(model));
     const apart: string[] = [];
-    for (let i = 0; i < 60 * 10; i++) {
-      if (i >= 120 && i % 97 === 0 && !car.righting) {
+    for (let i = 0; i < 60 * 7; i++) {
+      if (i >= 60 * 5 && i % 7 === 0 && !car.righting) {
         const [saved, loaded] = [structuredClone(car), reloaded(car)];
         for (let k = 0; k < 60; k++) {
           driveCar(saved, probeInput(i + k), g, DT);

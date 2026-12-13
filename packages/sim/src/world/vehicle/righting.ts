@@ -130,23 +130,22 @@ const CRAWL = 0.7;
 /**
  * It gave up its turns back (`gaveUp`: no spot within its reach where its whole floor stands, `STAYS`, or
  * two turns that left it lying), stands on its wheels with its body bearing its weight (`overturned`),
- * its driver presses a pedal with the handbrake off, and it goes slower than `CRAWL`: its floor slides
- * unscraped on what it bears on the way its wheels drive it, and they drag it along (G-1267;
- * `groundContacts`). On a field of 0.3 m blocks 1.2 m apart, wider than its search's reach, its floor on
- * their tops and its wheels in the gaps, its tyres' grip was less than its floor's scrape and it stood
- * for good (18 runs of 18). Its driver's hands off the pedals or on the handbrake, or on its side or
- * roof, it does not slide down a slope on its body (across it, 0.8-2.2 m in 10 s with its handbrake on);
- * on its wheels again, its floor scrapes as before (unscraped as long as it crawls on, the median of the
- * field's runs' deepest floor went from 2.2 to 2.9 cm). The racing game's chassis of no friction (a car's
- * body that slides off what it hangs on, its wheels' grip what moves it); unlike the games', only where
- * its turns gave up and under its driver's pedal, at a crawl: nothing pushes it, so one whose wheels hang
- * free stays (on 0.35 m blocks).
+ * its driver at its wheel with the handbrake off, and it goes slower than `CRAWL`: under the throttle
+ * (`crawlsAlong`), its floor slides unscraped on what it bears on the way its wheels drive it, and they
+ * drag it along (G-1267; `groundContacts`). On a field of 0.3 m blocks 1.2 m apart, wider than its
+ * search's reach, its floor on their tops and its wheels in the gaps, its tyres' grip was less than its
+ * floor's scrape and it stood for good (18 runs of 18). Its driver's hands off the pedals or on the
+ * handbrake, or on its side or roof, it does not slide down a slope on its body (across it, 0.8-2.2 m in
+ * 10 s with its handbrake on); on its wheels again, its floor scrapes as before (unscraped as long as it
+ * crawls on, the median of the field's runs' deepest floor went from 2.2 to 2.9 cm). The racing game's
+ * chassis of no friction (a car's body that slides off what it hangs on, its wheels' grip what moves it);
+ * unlike the games', only where its turns gave up and under its driver's pedal, at a crawl: nothing
+ * pushes it, so one whose wheels hang free stays (on 0.35 m blocks).
  */
 export const crawls = (car: CarState, driven: boolean): boolean =>
   driven &&
   !car.controls.handbrake &&
   gaveUp(car) &&
-  Math.max(car.controls.throttle, car.controls.brake) > PRESSED.pedal &&
   toWorld(car.q, UP).y >= UPRIGHT &&
   Math.hypot(car.vel.x, car.vel.z) < CRAWL &&
   overturned(car);
