@@ -221,6 +221,19 @@ describe("loot panel", () => {
     expect(i.takeLoot).toHaveBeenCalledTimes(1);
   });
 
+  it("a dead body's loot (ADR-0119 E3): named as its pockets, and it picks the body up; a bag has no such button", () => {
+    const { i } = mount({ loot: { ...loot, owner: "body" } });
+    const panel = screen.getByTestId("loot");
+    expect(panel.textContent).toContain("Body");
+    expect(panel.textContent).toContain("Ganger's pockets");
+    fireEvent.click(screen.getByTestId("loot-carry"));
+    expect(i.carryBody).toHaveBeenCalled();
+    expect(i.closeLoot).not.toHaveBeenCalled();
+    cleanup();
+    mount({ loot });
+    expect(screen.queryByTestId("loot-carry")).toBeNull();
+  });
+
   it("says when the bag is empty and goes away when closed", () => {
     const { store } = mount({ loot: { ...loot, lines: [] } });
     expect(screen.getByTestId("loot").textContent).toContain("Empty.");

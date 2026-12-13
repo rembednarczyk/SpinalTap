@@ -41,14 +41,17 @@ export const gangerAt = (sim: Simulation, id: number, at: Vec3, hp = 1, type: "h
 export const corpse = (sim: Simulation, id: EntityId) => sim.world.with("downed").entities.find((e) => e.id === id);
 
 /**
- * Where she stands to search a dead enemy's bag (`loot:<key>`): 1 m past it, away from its corpse,
- * which lies nearer her side (ADR-0119 E1, the bag past the body as she saw it die).
+ * Where she stands to search an enemy's loot (`loot:<key>`): 1 m off it, away from the body lying by
+ * a bag (one knocked out, G-918), else away from the weapon a dead one let fall (ADR-0119 E3): in
+ * its body, the body the nearest; its body gone, the bag where it lay.
  */
 export const pastBag = (sim: Simulation, key: string): Vec3 => {
-  const bag = sim.domain.loot.containers.find((c) => c.key === `loot:${key}`)!.position;
-  const body = sim.world.with("downed").entities.find((e) => e.key === key)!.position;
-  const d = Math.hypot(bag.x - body.x, bag.z - body.z) || 1;
-  return { x: bag.x + (bag.x - body.x) / d, y: bag.y, z: bag.z + (bag.z - body.z) / d };
+  const loot = sim.domain.loot.containers.find((c) => c.key === `loot:${key}`)!;
+  const at = loot.position;
+  const body = loot.body === undefined ? sim.world.with("downed").entities.find((e) => e.key === key)?.position : undefined;
+  const from = body ?? sim.domain.loot.containers.find((c) => c.key === `weapon:${key}`)?.position ?? { ...at, z: at.z - 1 };
+  const d = Math.hypot(at.x - from.x, at.z - from.z) || 1;
+  return { x: at.x + (at.x - from.x) / d, y: at.y, z: at.z + (at.z - from.z) / d };
 };
 
 /** Every corpse in the world (dead bodies, carried and hidden too). */
@@ -63,7 +66,7 @@ export const kills = (sim: Simulation): DomainEvents["EntityKilled"][] => {
 
 /**
  * What each death leaves (ADR-0119 E1): under the same id a corpse, dead and lying unconscious, of
- * `cause`, with nothing alive about it (no health, no mind), killed once; an enemy's bag beside it.
+ * `cause`, with nothing alive about it (no health, no mind), killed once; an enemy's loot in it (E3).
  */
 export const expectCorpse = (sim: Simulation, g: Entity, cause: CorpseCause, killed: readonly DomainEvents["EntityKilled"][]): NonNullable<ReturnType<typeof corpse>> => {
   const c = corpse(sim, g.id);
