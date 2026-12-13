@@ -1,4 +1,4 @@
-import { type ContractLog, type EntityId, M0_TARGET_TAG, contractTag } from "@seki/core";
+import { type ContractLog, type EntityId, M0_TARGET_KEY, M0_TARGET_TAG, contractTag, downFlag, killedFlag } from "@seki/core";
 import { type Entity, type InteriorFloor, SIDEWALKS, SIDEWALK_HEIGHT, type StaticProp, interiorFloorAt } from "@seki/sim";
 import type { MapFloorVm, MapLinkVm, MapMarkerVm, MapPlayerVm, MapRectVm, MapVm } from "@seki/ui";
 import type { QuestMark } from "./quest-target";
@@ -209,7 +209,9 @@ export const createMinimapTracker = (groundAt: GroundAt = FLAT_GROUND) => {
   return (entities: Iterable<Entity>, flags: readonly string[], contracts: ContractLog, ctx: MinimapContext = { ticksPerSecond: 60 }): MinimapFrame => {
     const targetTags = new Set<string>();
     // The map marks the same job as the HUD (`shownEntryId`): the main thread or the contract.
-    if (ctx.focus !== "contract" && !flags.includes(`killed:${M0_TARGET_TAG}`)) targetTags.add(M0_TARGET_TAG);
+    // Killed or held down (13.12), the courier is no longer the job.
+    const courierOut = flags.includes(killedFlag(M0_TARGET_TAG)) || flags.includes(downFlag(M0_TARGET_KEY));
+    if (ctx.focus !== "contract" && !courierOut) targetTags.add(M0_TARGET_TAG);
     const contract = contracts.active?.status === "active" && ctx.focus !== "story";
     if (contracts.active && contract) targetTags.add(contractTag(contracts.active.id));
     let nextPlayer: MapPlayerVm | null = null;
