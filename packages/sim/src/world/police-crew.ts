@@ -74,12 +74,15 @@ const standing = (e: Entity | null): e is Entity => !!e && !!e.ai && !e.downed &
 
 type Car = Entity & { car: CarState };
 
+/** How many get out of a car: its driver and the other seat's. */
+export const CREW_SIZE = 2;
+
 /** The two get out of the car `car` by their doors with the clip of getting out, then walk to the call's place. */
 export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   const watch = ctx.session.watch;
   // On the car's own level, as in 5b (the walk settles it on the ground); the clip's floor is the ground under the car.
   const [y, floor] = [car.position.y, driveModeOf(car.car).groundUnder(car.car)];
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < CREW_SIZE; i++) {
     const right = i === 1;
     const out = exitSpot(car.car, right);
     watch.sent += 1;
