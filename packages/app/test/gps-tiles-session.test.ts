@@ -9,6 +9,7 @@ import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/tr
 import { NABRZEZE, QUAY, START } from "../../sim/test/fixtures/tile-registry";
 import { GpsController } from "../src/controllers/gps-controller";
 import { GameSession } from "../src/game-session";
+import { createGpsTracker } from "../src/gps/gps-tracker";
 import { WAIT, findRoute, routeSteps } from "../src/gps/route";
 import { MAP_CHUNKS, WORLD_CHUNKS, WORLD_METRO } from "@seki/sim";
 import { CELL, type CellWindow } from "../src/gps/walk-grid";
@@ -212,6 +213,42 @@ describe("a page of the walking grid waiting for its tiles (ADR-0115 B3c7)", () 
     let step = second.next();
     while (!step.done) step = second.next();
     expect(step.value).toEqual(findRoute(buildWalkGrid(), from, to));
+    expect(holding).toBe(0);
+  });
+
+  it("lets go of the tiles a page waiting holds once its search is given up, the tracker's reset (B3c8d3)", async () => {
+    const [from, to] = [{ x: 319.6, z: -64.9 }, { x: 328, z: -77 }];
+    let came = false;
+    let answer: () => void = () => {};
+    let holding = 0;
+    const g = pagedWalkGrid(undefined, {
+      hold: () => {
+        holding++;
+        return () => void holding--;
+      },
+      holds: () => came,
+      bring: () =>
+        new Promise<void>((done) => {
+          answer = () => {
+            came = true;
+            done();
+          };
+        }),
+    });
+    const track = createGpsTracker(() => g);
+    const goal = { ...to, to: "waypoint" as const };
+    expect(track(from, goal)).toBeNull();
+    expect(holding).toBe(1);
+    // A new game, a load or no goal: the search and the holds of its pages go; one reset more lets go of nothing more.
+    track.reset();
+    track.reset();
+    expect(holding).toBe(0);
+    // The tiles come all the same: the next search paints the page without asking again, the route that of the city.
+    answer();
+    await new Promise((r) => setTimeout(r, 0));
+    const route = track(from, goal);
+    expect(route).not.toBeNull();
+    expect(route).toEqual(createGpsTracker(() => buildWalkGrid())(from, goal));
     expect(holding).toBe(0);
   });
 });
