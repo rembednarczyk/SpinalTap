@@ -4,7 +4,7 @@ import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { CROUCH_TIME, SIM_DT, type Entity, ground } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
-import { giveKaitoPistol, nearKaito } from "./story-helpers";
+import { giveKaitoPistol, nearKaito, pickShopLine } from "./story-helpers";
 import { GameSession, RECALL_CALM_TICKS } from "../src/game-session";
 
 const render: RenderPort = {
@@ -118,6 +118,7 @@ describe("violence interrupts a conversation (app loop)", () => {
     const mori = byKey(session, "mori");
     teleport(session.sim.player()!, mori.position.x + 1.5, mori.position.z, -Math.PI / 2);
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState().shopOpen).toBe(true);
     const guard = byKey(session, "guard");
     // Across the clinic from the counter, in the room (the clinic faces the deptak, ADR-0045).

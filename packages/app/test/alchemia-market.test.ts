@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { EMPTY_INPUT, type InputFrame, SAVE_SCHEMA_VERSION } from "@seki/core";
 import { ALCHEMIA_WAKE, MOVED_STASHES, OLD_MARKET_WAKE, PAVILION_STASHES, checksum } from "@seki/persistence";
 import { FOODHALL, STALL_KEEPERS, TARG_OVERPASS_STASH, TARG_ROOF_STASH, beforeHatch, beforeKeeper, chunkAt, groundY, opening } from "@seki/sim";
-import { CITY_BUILD_MS, buildCity, frame, setup, steps, teleport } from "./story-helpers";
+import { CITY_BUILD_MS, buildCity, frame, pickShopLine, setup, steps, teleport } from "./story-helpers";
 import type { GameSession } from "../src/game-session";
 
 /**
@@ -103,10 +103,22 @@ describe("the market in Alchemia's food hall (ADR-0074 stage 1)", () => {
       expect(Math.hypot(p.x - beforeKeeper(key).x, p.z - beforeKeeper(key).z), key).toBeLessThan(0.5);
       expect(ui.getState().prompt ?? "", key).toMatch(expected[key]);
       if (key !== "oyaji" && key !== "fumiko") continue;
+      // The talk first, the shop one of its lines (13.12); its goodbye frees the player as well.
       steps(session, 1, frame({ interact: true }));
-      expect(ui.getState().shopOpen, key).toBe(true);
+      expect(ui.getState().shopOpen, key).toBe(false);
+      expect(ui.getState().dialogue?.lines[0]?.speaker, key).toMatch(/Oyaji|Fumiko/);
+      pickShopLine(session, ui);
+      expect(ui.getState(), key).toMatchObject({ dialogue: null, shopId: key === "fumiko" ? "yatai" : "oyaji" });
       session.intents.closeShop();
       steps(session, 2);
+      expect(session.inControl, key).toBe(true);
+      steps(session, 1, frame({ interact: true }));
+      session.intents.choose((ui.getState().dialogue?.choices.length ?? 1) - 1);
+      expect(ui.getState().dialogue?.ended, key).toBe(true);
+      session.intents.closeDialogue();
+      expect(ui.getState().shopOpen, key).toBe(false);
+      steps(session, 2);
+      expect(session.inControl, key).toBe(true);
     }
   });
 

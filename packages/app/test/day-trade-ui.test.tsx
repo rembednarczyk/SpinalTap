@@ -77,7 +77,12 @@ describe("Oyaji's stall in the game", () => {
     run(() => g.seki.teleport(oyaji.position.x + Math.sin(oyaji.yaw) * 1.9, oyaji.position.z + Math.cos(oyaji.yaw) * 1.9, 0, 0, oyaji.position.y));
     g.step(1);
     expect(screen.getByTestId("prompt").textContent).toContain("Oyaji's stall");
+    // The talk first, the stall one of its lines (13.12).
     g.step(1, { interact: true });
+    expect(screen.queryByTestId("shop")).toBeNull();
+    const talk = screen.getByTestId("dialogue");
+    fireEvent.click(within(talk).getByRole("button", { name: /^Pokaż towar\./ }));
+    expect(screen.queryByTestId("dialogue")).toBeNull();
 
     const shop = screen.getByTestId("shop");
     expect(shop.textContent).toContain("Oyaji");
