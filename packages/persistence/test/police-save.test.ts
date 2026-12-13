@@ -51,12 +51,12 @@ describe("Tessen's units on calls in the save (v58 to v59, ADR-0116 stage 5b)", 
     expect(SAVE_SCHEMA_VERSION).toBeGreaterThanOrEqual(59);
   });
 
-  it("a v58 save gets an empty list of calls and units: none was saved out, its patrols are on their beats", () => {
+  it("a v58 save changes only the version: none was saved out (no `police`, the empty list), its patrols are on their beats", () => {
     const old = { version: 58, tick: 5, entities: [], cars: [{ model: "sedan" }] };
-    expect(MIGRATIONS[58]!(old)).toEqual({ ...old, version: 59, police: { calls: [], units: [] } });
+    expect(MIGRATIONS[58]!(old)).toEqual({ ...old, version: 59 });
     const loaded = decodeSave("v58", wrap({ ...snapshot(), version: 58 }));
     expect(loaded.version).toBe(SAVE_SCHEMA_VERSION);
-    expect(loaded.police).toEqual({ calls: [], units: [] });
+    expect(loaded.police).toBeUndefined();
   });
 
   it("keeps them through the codec: the call, the stage, the way, the counters, the car and the crew's keys", () => {

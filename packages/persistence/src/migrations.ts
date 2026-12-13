@@ -462,9 +462,10 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v57 -> v58 (G-978, ADR-0115): a taken parked car's flag by its place; an index flag gets the place
   // of a frozen table, or is dropped when the index named different cars (`parked-taken-places.ts`).
   57: placeParkedFlags,
-  // v58 -> v59 (ADR-0116 stage 5b, G-1211): Tessen's calls and its units on them. An older save has
-  // none out (a unit on a call was not saved, its patrol back on its beat): an empty list of each.
-  58: (old) => ({ ...old, version: 59, police: { calls: [], units: [] } }),
+  // v58 -> v59 (ADR-0116 stage 5b, G-1211): Tessen's calls and its units on them, optional. An older
+  // save has none out (a unit on a call was not saved, its patrol back on its beat): its list is empty,
+  // which the save writes as no `police` at all, so only the version changes.
+  58: (old) => ({ ...old, version: 59 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

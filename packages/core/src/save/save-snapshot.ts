@@ -12,7 +12,7 @@ import type { CorpseDeath } from "./corpse-death";
  * the units on theirs (`police`), each with its stage, its way and where along it, its counters,
  * its body as a car's (absent with none) and its crew's keys (`security:<n>@<since>`, G-202). The
  * patrols on their beats are not saved: their timetable is the seed's and the clock's. An older
- * save has none out: the migration gives it an empty list.
+ * save has none out, an empty list, written as no `police` at all: the migration changes only the version.
  * v58: a parked car she took is named by its place in every flag (`parked-taken:<x,z>`, G-978,
  * ADR-0115 v58): the flags of an older save that name it by its index in the list of that time
  * (`parked-taken:<n>`, 21.11-26.11) get its place from a frozen table, and one the table does

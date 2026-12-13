@@ -39,7 +39,7 @@
     {
       "nazwa": "brak migracji 58->59",
       "plik": "packages/persistence/src/migrations.ts",
-      "tekst": "  58: (old) => ({ ...old, version: 59, police: { calls: [], units: [] } }),\n",
+      "tekst": "  58: (old) => ({ ...old, version: 59 }),\n",
       "zamiana": "",
       "oczekiwanie": "pada",
       "testy": [
