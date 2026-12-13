@@ -194,22 +194,39 @@ export const talkTo = (s: GameSession, key: string, go: Approach = TELEPORT) => 
   steps(s, 1, frame({ interact: true }));
 };
 
-/** Mori's interaction opens the clinic; the counter has a button to talk instead. */
-export const openClinic = (s: GameSession, ui: Ui, go: Approach = TELEPORT) => {
+/** The shop line of each shopkeeper's talk, in both languages (ink `open_shop`, 13.12). */
+const SHOP_LINE = /^(Pokaż, co masz na półkach|Show me what's on the shelves|Pokaż towar|Show me the goods|Poproszę miskę|A bowl, please|To tylko na wynos|Takeaway, then)\./;
+
+/**
+ * A shopkeeper's talk is open: its shop line opens the counter (ADR-0101, addendum of 13.12).
+ * Plot choices before it are taken first-choice-first, as `finishDialogue` does.
+ */
+export const pickShopLine = (s: GameSession, ui: Ui) => {
+  // A job's card paid in this talk holds it till closed (G-1116), the counter too.
+  closeCard(s);
+  for (let guard = 0; guard < 10 && !ui.getState().shopOpen; guard++) {
+    const choices = ui.getState().dialogue?.choices ?? [];
+    const line = choices.find((c) => SHOP_LINE.test(c.text));
+    s.intents.choose(line ? line.index : 0);
+  }
+  expect(ui.getState().shopOpen).toBe(true);
+};
+
+export const talkToMori = (s: GameSession, ui: Ui, go: Approach = TELEPORT) => {
   go.to(s, "mori", () => {
     const at = placeOf(s, "mori");
     return [at.x + 1.5, at.z, -Math.PI / 2, at.y];
   });
   closeCard(s);
   steps(s, 1, frame({ interact: true }));
-  expect(ui.getState().shopOpen).toBe(true);
-};
-
-export const talkToMori = (s: GameSession, ui: Ui, go: Approach = TELEPORT) => {
-  openClinic(s, ui, go);
-  s.intents.talkToShopkeeper();
   expect(ui.getState().shopOpen).toBe(false);
   expect(ui.getState().dialogue).not.toBeNull();
+};
+
+/** Mori's interaction opens the talk; its shelves line opens the clinic. */
+export const openClinic = (s: GameSession, ui: Ui, go: Approach = TELEPORT) => {
+  talkToMori(s, ui, go);
+  pickShopLine(s, ui);
 };
 
 export const allText = (ui: Ui) => (ui.getState().dialogue?.lines ?? []).map((l) => l.text).join("\n");
@@ -218,8 +235,10 @@ export const allText = (ui: Ui) => (ui.getState().dialogue?.lines ?? []).map((l)
 export const finishDialogue = (s: GameSession, ui: Ui, pick: number | string = 0) => {
   for (let guard = 0; guard < 10 && !ui.getState().dialogue?.ended; guard++) {
     const choices = ui.getState().dialogue?.choices ?? [];
-    const index = typeof pick === "number" ? pick : choices.findIndex((c) => c.text.startsWith(pick));
-    s.intents.choose(index < 0 ? 0 : index);
+    const found = typeof pick === "number" ? pick : choices.findIndex((c) => c.text.startsWith(pick));
+    const index = found < 0 ? 0 : found;
+    // A shopkeeper's shop line would leave the talk for the counter: the goodbye instead.
+    s.intents.choose(SHOP_LINE.test(choices[index]?.text ?? "") ? choices.length - 1 : index);
   }
   expect(ui.getState().dialogue?.ended).toBe(true);
   s.intents.closeDialogue();

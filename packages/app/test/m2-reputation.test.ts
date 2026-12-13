@@ -5,6 +5,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { KRAKOWSKIE_SITE_POINTS } from "@seki/sim";
 import { GameSession } from "../src/game-session";
+import { pickShopLine } from "./story-helpers";
 
 const render: RenderPort = {
   spawn() {},
@@ -54,6 +55,7 @@ describe("M2: NPCs react to reputation", () => {
     steps(session, 1);
     played.length = 0;
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState().shopOpen).toBe(true);
     expect(ui.getState().toasts.map((t) => t.title)).not.toContain("Mori shuts the clinic door");
     const eddies = ui.getState().eddies;

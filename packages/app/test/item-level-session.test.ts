@@ -5,7 +5,7 @@ import { MIGRATIONS, MemorySaveStore, SavePersistence } from "@seki/persistence"
 import { createUiStore } from "@seki/ui";
 import { beforeKeeper, ground } from "@seki/sim";
 import { GameSession } from "../src/game-session";
-import { pastBag } from "./story-helpers";
+import { pastBag, pickShopLine } from "./story-helpers";
 
 /** In the food hall a few metres before Oyaji's counter (ADR-0074; on P3 since ADR-0093 O3), on its floor. */
 const STALLS = beforeKeeper("oyaji", 2.4);
@@ -63,6 +63,7 @@ describe("item level in play (ADR-0059, stage 4)", () => {
     teleport(session, byOyaji(oyaji()!.position).x, byOyaji(oyaji()!.position).z, byOyaji(oyaji()!.position).y);
     steps(session, 1);
     steps(session, 1, frame({ interact: true }));
+    pickShopLine(session, ui);
     expect(ui.getState()).toMatchObject({ shopOpen: true, shopId: "oyaji", level: 10 });
     const terms = shopTerms(session.sim.domain.reputation[SHOPS.oyaji.owner]);
     const price = stockPrice(stockEntry("oyaji", "oni44")!, terms, 10);
