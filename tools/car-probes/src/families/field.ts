@@ -3,8 +3,9 @@
  * 0.3 m high and 0.4 m square on a 1.5 m grid, shifted by 9 offsets under 6 models driven at throttle 0.3 for 18 s:
  * the car's turns back onto its wheels, the largest move of its position in one step (17.74 m on v1644's HEAD: a car
  * thrown across the field), the steps with a push no speed explains (the position moved more than 5 cm off its
- * velocity, G-1225), how deep its floor went into a block (`bodyUnder` as its contacts read it, and `floorUnder` over its
- * whole floor, which sees a block between its rows: G-1254, ADR-0120 E1), the lowest up and the up at the end.
+ * velocity, G-1225), how deep its floor went into a block from its drive's second step on (`SET_DOWN`; `bodyUnder` as
+ * its contacts read it, and `floorUnder` over its whole floor, which sees a block between its rows: G-1254, ADR-0120
+ * E1), the lowest up and the up at the end.
  * `field64`: the same over 64 offsets (an 8 × 8 grid over the field's cell, ADR-0120 E2), by its name alone.
  */
 import { type Case, CARS, DT, type Family, type Headline, type Metric, type Row, axes, median, round, stateHash } from "../family.ts";
@@ -38,6 +39,13 @@ export const KICK = 0.05;
 export const isKick = (off: number): boolean => off > KICK;
 /** Deep in a block: the floor under the ground by more than this (m). */
 const DEEP = 0.02;
+/**
+ * The first step of the drive whose floor counts (G-1268, the user's decision of 13.12). Step 0 is already a step
+ * of the physics, from the car set down at (0, 0) with blocks under it: mostly it tells how it was set down (a
+ * datsun at 0.05, 0.9 2.44 cm on main and with the fix alike), but not only (a hatchback there 2.42 cm, 1.86 on main,
+ * under the 3 cm of G-1267's E1; verification v1714). The measure leaves it out all the same.
+ */
+export const SET_DOWN = 1;
 
 /** The field: a block 0.3 m high where both coordinates (shifted) lie within 0.2 m of a 1.5 m cell's middle. */
 export const fieldGround = (ox: number, oz: number): CarGround => {
@@ -78,12 +86,15 @@ const run = (m: SimModules, c: FieldCase): Row => {
       kick = Math.max(kick, off);
       if (isKick(off)) kicks++;
     }
-    const u = m.bodyGround.bodyUnder(c.model, spec, car, g, false);
-    deep = Math.max(deep, u);
-    if (u > DEEP) deepSteps++;
-    const f = m.bodyGround.floorUnder(c.model, spec, car, g);
-    floor = Math.max(floor, f);
-    if (f > DEEP) floorSteps++;
+    // The floor from the drive's second step (`SET_DOWN`): the first starts from the car set down on blocks.
+    if (i >= SET_DOWN) {
+      const u = m.bodyGround.bodyUnder(c.model, spec, car, g, false);
+      deep = Math.max(deep, u);
+      if (u > DEEP) deepSteps++;
+      const f = m.bodyGround.floorUnder(c.model, spec, car, g);
+      floor = Math.max(floor, f);
+      if (f > DEEP) floorSteps++;
+    }
     minUp = Math.min(minUp, axes(m, car).up);
   }
   const v = { turns, jump: round(jump, 3), jumpAt, kicks, kick: round(kick, 3), deep: round(deep, 4), deepSteps, floor: round(floor, 4), floorSteps, minUp: round(minUp, 3), endUp: round(axes(m, car).up, 3), dist: round(Math.hypot(car.pos.x, car.pos.z), 3) };
