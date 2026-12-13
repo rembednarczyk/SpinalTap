@@ -5,15 +5,84 @@
 #   every test into a timeout or a "Target crashed").
 # - Each checkout gets its own preview port, so worktrees never reuse each other's server.
 # - Needs explicit spec files; the full suite is CI's job (pass --all to run it anyway).
+# - `--out <katalog>` (ADR-0122 P17): the whole output to <katalog>/e2e.log, and after the run a
+#   summary (spec, result, time, retries; commit, port, load at the start and the end) in
+#   <katalog>/e2e.txt and e2e.json, from Playwright's JSON report (`tools/czekaj/src/e2e-cli.ts`).
+#   `--bg` with it starts the run apart in a slot of `tools/heavy.sh` and returns at once; one
+#   `pnpm czekaj <katalog>/e2e.json` waits for the summary. Without `--out` nothing changes.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if [[ $# -eq 0 ]]; then
-  echo "usage: tools/e2e.sh e2e/<spec>.spec.ts [...] [playwright args] | --all" >&2
+usage() {
+  cat <<'EOF'
+Uruchamia wybrane specy e2e (Playwright) z własnym portem podglądu i zamkiem jednego biegu na maszynę.
+
+Składnia: pnpm e2e e2e/<spec>.spec.ts [...] [argumenty Playwrighta] | --all [...]
+          pnpm e2e --bg --out <katalog> e2e/<spec>.spec.ts [...]
+
+Wejście: pliki speców (bez nich błąd; pełny zestaw to --all, zwykle robota CI); E2E_PORT wymusza port.
+  --out <katalog>  pełny log do <katalog>/e2e.log, po biegu podsumowanie <katalog>/e2e.txt i e2e.json
+                   (spec, wynik, czas, ponowienia; commit, port, load na starcie i końcu)
+  --bg             (z --out) bieg w tle w miejscu zamka tools/heavy.sh, powrót od razu;
+                   na wynik czeka jedno `pnpm czekaj <katalog>/e2e.json` (ogon to tabela z e2e.txt)
+
+Wyjście: bez --out wyjście Playwrighta; z --out tabela podsumowania na stdout, werdykt w ostatniej linii.
+
+Kody: kod Playwrighta (0 zielone, 1 padnięte testy); 2 zły argument; 3 E2E_PORT zajęty przez cudzy serwer;
+  z --bg 0, gdy bieg ruszył (wynik w e2e.json, pole exitCode).
+EOF
+}
+
+out="" bg=0 rest=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --help | -h) usage; exit 0 ;;
+    --out)
+      [[ $# -ge 2 && -n "$2" ]] || { echo "e2e: --out needs a directory" >&2; exit 2; }
+      out="$2"; shift 2 ;;
+    --bg) bg=1; shift ;;
+    *) rest+=("$1"); shift ;;
+  esac
+done
+if [[ ${#rest[@]} -eq 0 ]]; then
+  usage >&2
   exit 2
 fi
-args=("$@")
+if [[ -n "$out" ]]; then
+  mkdir -p "$out"
+  out="$(cd "$out" && pwd)"
+fi
+
+if [[ $bg -eq 1 ]]; then
+  [[ -n "$out" ]] || { echo "e2e: --bg needs --out <katalog>" >&2; exit 2; }
+  rm -f "$out/e2e.json" "$out/e2e.txt" "$out/playwright.json"
+  echo "e2e: w tle od $(date +%T), czeka na miejsce zamka tools/heavy.sh" > "$out/e2e.log"
+  # A slot of its own: `seki-heavy pnpm e2e --bg` would free the caller's slot when it returns.
+  E2E_LOG_READY=1 setsid nohup env -u SEKI_HEAVY_SLOT bash tools/heavy.sh bash tools/e2e.sh --out "$out" "${rest[@]}" \
+    > /dev/null 2>&1 < /dev/null &
+  echo "e2e: w tle (pid $!), log $out/e2e.log; wynik: pnpm czekaj $out/e2e.json"
+  exit 0
+fi
+
+if [[ -n "$out" ]]; then
+  rm -f "$out/e2e.json" "$out/e2e.txt" "$out/playwright.json"
+  [[ -n "${E2E_LOG_READY:-}" ]] || : > "$out/e2e.log"
+  exec 3>&1 >> "$out/e2e.log" 2>&1
+  # The summary on every exit (also a port held by someone else or a run cut short), so that
+  # `pnpm czekaj <katalog>/e2e.json` always gets its file; the exit code stays the run's.
+  t0="$(date +%s)" load0="?"
+  summary() {
+    local rc=$?
+    node tools/czekaj/src/e2e-cli.ts --out "$out" --kod "$rc" --port "${E2E_PORT:-?}" \
+      --commit "$(git rev-parse --short HEAD 2>/dev/null || echo ?)" --load-start "$load0" --start "$t0" -- "${rest[@]}" > /dev/null
+    cat "$out/e2e.txt" >&3
+    exit "$rc"
+  }
+  trap summary EXIT
+fi
+
+args=("${rest[@]}")
 if [[ "${args[0]}" == "--all" ]]; then
   args=("${args[@]:1}")
 fi
@@ -49,5 +118,13 @@ if ! flock -n 9; then
   flock 9
 fi
 
-echo "e2e: port $E2E_PORT, load $(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo ?)" >&2
-exec pnpm exec playwright test "${args[@]}"
+load0="$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo ?)"
+echo "e2e: port $E2E_PORT, load $load0" >&2
+if [[ -z "$out" ]]; then
+  exec pnpm exec playwright test "${args[@]}"
+fi
+
+# The JSON report feeds the summary (trap above); list keeps the log readable, html stays where it was.
+t0="$(date +%s)"
+PLAYWRIGHT_JSON_OUTPUT_FILE="$out/playwright.json" PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR=reports/playwright \
+  pnpm exec playwright test --reporter=list,json,html "${args[@]}"
