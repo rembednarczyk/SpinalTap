@@ -1,4 +1,4 @@
-import { type MetroArchetype, type MetroRiderActivity, type MetroSceneRole, type MetroSceneRule, type MetroStationId, killedFlag, M0_TARGET_TAG } from "@seki/core";
+import { type MetroArchetype, type MetroRiderActivity, type MetroSceneRole, type MetroSceneRule, type MetroStationId, downFlag, killedFlag, M0_TARGET_KEY, M0_TARGET_TAG } from "@seki/core";
 
 /** The speaker's call of a stop (`ink/*\/metro.ink`): a ride calls only its own stops (ADR-0117 §4). */
 export const metroStopKnot = (station: MetroStationId): string => `metro_stop_${station}`;
@@ -8,6 +8,8 @@ const role = (speaker: string | null, archetype: MetroArchetype, activity: Metro
   speaker === null ? { archetype, activity } : { speaker, archetype, activity };
 
 const COURIER = killedFlag(M0_TARGET_TAG);
+/** The courier knocked out, not killed (`down:courier`, decision of 13.12): he woke up and is gone. */
+const COURIER_DOWN = downFlag(M0_TARGET_KEY);
 const NIGHT: readonly [number, number] = [22, 5];
 const MORNING: readonly [number, number] = [6, 10];
 const LIKED = ["friendly", "trusted"] as const;
@@ -91,4 +93,7 @@ export const METRO_SCENES: readonly MetroSceneRule[] = [
   { knot: "metro_ride_36", minRide: 9, when: { via: ["targ"] }, cast: [role(null, "busker", "perform_music"), role("PASAZERKA", "student", "sit")] },
   { knot: "metro_ride_37", minRide: 7, when: { to: ["kanal"] }, cast: [role("KAZNODZIEJA", "preacher", "talk")] },
   { knot: "metro_ride_38", minRide: 7, when: { to: ["shinsekai"] }, cast: [role("PASAZERKA", "student", "phone")] },
+  // The Hebi courier knocked out, not killed (G-1297): 9 and 25 ask for his death, these for him found out cold.
+  { knot: "metro_ride_39", minRide: 9, when: { flags: [COURIER_DOWN], without: [COURIER] }, cast: [role("PASAZERKA", "student", "sit"), role("PASAZER", "commuter", "idle")] },
+  { knot: "metro_ride_40", minRide: 7, when: { flags: [COURIER_DOWN], without: [COURIER] }, cast: [role("GANGER", "ganger", "idle")] },
 ];

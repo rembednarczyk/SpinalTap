@@ -11,7 +11,9 @@ import {
   type WeatherId,
   WEATHER_IDS,
   createDomainState,
+  downFlag,
   killedFlag,
+  M0_TARGET_KEY,
   M0_TARGET_TAG,
   metroRideSeconds,
   metroRoute,
@@ -93,6 +95,15 @@ describe("metro scene rules", () => {
     expect(picks({ flags: [killedFlag(M0_TARGET_TAG)] })).toContain("metro_ride_9");
   });
 
+  // G-1297: knocked out (`down:courier`, decision of 13.12) the courier is not killed, so 9 and 25 stay
+  // silent; the car tells of him found out cold instead, and not once she has killed him.
+  it.each(["metro_ride_39", "metro_ride_40"])("tells of the courier found knocked out (%s) only when he was knocked out, not killed", (knot) => {
+    expect(picks({})).not.toContain(knot);
+    expect(picks({ flags: [downFlag(M0_TARGET_KEY)] })).toContain(knot);
+    expect(picks({ flags: [killedFlag(M0_TARGET_TAG)] })).not.toContain(knot);
+    expect(picks({ flags: [killedFlag(M0_TARGET_TAG), downFlag(M0_TARGET_KEY)] })).not.toContain(knot);
+  });
+
   it("plays the last train only late at night", () => {
     for (const hour of [7, 13, 18, 21]) expect(picks({ hour }), `${hour}:00`).not.toContain("metro_ride_10");
     expect(picks({ hour: 0 })).toContain("metro_ride_10");
@@ -114,6 +125,8 @@ describe("metro scene rules", () => {
     ["metro_ride_23", { weather: "storm" }],
     ["metro_ride_24", { weather: "smog" }],
     ["metro_ride_25", { flags: [killedFlag(M0_TARGET_TAG)] }],
+    ["metro_ride_39", { flags: [downFlag(M0_TARGET_KEY)] }],
+    ["metro_ride_40", { flags: [downFlag(M0_TARGET_KEY)] }],
     ["metro_ride_26", ended(false)],
     ["metro_ride_27", ended(true)],
     ["metro_ride_28", rep({ civilians: 30 })],
