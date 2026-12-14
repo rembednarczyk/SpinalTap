@@ -56,6 +56,9 @@ export interface HintTick {
 /** Seconds crouched with an enemy wary that count as having learnt to sneak. */
 const CROUCH_LEARNT = 1;
 
+/** The container of a weapon a dead enemy let fall (`weapon:<key>`, ADR-0119 E3). */
+const isWeaponDrop = (key: string): boolean => key.startsWith("weapon:");
+
 /**
  * First-run hints (onboarding): each one comes up once, when its moment arrives (a new game,
  * the first talk, the first job, the first bag), stays until the player does it or its time
@@ -116,11 +119,12 @@ export class HintTracker {
       case "ShotFired":
         if ((e as DomainEvents["ShotFired"]).shooterId === player && ++this.shots >= 2) this.done("fight");
         return;
+      // A fallen weapon is picked up, not searched (ADR-0119 E3): it neither raises nor clears the search.
       case "LootDropped":
-        this.want("loot");
+        if (!isWeaponDrop((e as DomainEvents["LootDropped"]).containerKey)) this.want("loot");
         return;
       case "LootTaken":
-        this.done("loot");
+        if (!isWeaponDrop((e as DomainEvents["LootTaken"]).containerKey)) this.done("loot");
         this.want("inventory");
         return;
       case "WeaponSwitched":

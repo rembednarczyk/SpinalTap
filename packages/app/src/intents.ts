@@ -58,7 +58,7 @@ const SHOP: Keys<ShopIntents> = {
   closeShop: true,
   talkToShopkeeper: true,
 };
-const LOOT: Keys<LootIntents> = { takeLoot: true, closeLoot: true };
+const LOOT: Keys<LootIntents> = { takeLoot: true, closeLoot: true, carryBody: true };
 const CHARACTER: Keys<CharacterIntents> = {
   openCharacterScreen: true,
   closeCharacterScreen: true,

@@ -39,6 +39,7 @@ const intents = (): UiIntents => ({
   reload: vi.fn(),
   takeLoot: vi.fn(),
   closeLoot: vi.fn(),
+  carryBody: vi.fn(),
   openCharacterScreen: vi.fn(),
   closeCharacterScreen: vi.fn(),
   setPreviewViewport: vi.fn(),

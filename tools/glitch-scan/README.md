@@ -47,6 +47,16 @@ pnpm scan:diff origin/main report --fail-on-new   # kod 1, gdy przybył klucz
 ```
 Wypisuje przybyłe, urosłe i ubyłe klucze rodzaj po rodzaju oraz sumy. `report` z przebiegu z `-t` porównuje tylko przebiegnięte rodzaje. Ref sprzed kluczy (`glitch-baseline.json`) daje tylko sumy na rodzaj.
 
+## Skan wybranych kafli (ADR-0114 E4)
+```
+pnpm scan:tiles nabrzeze                 # kafle dzielnicy
+pnpm scan:tiles 9_0 10_0 -- -t fill-gap  # kafle po id, argumenty Vitesta po --
+GLITCH_BASELINE=accept pnpm scan:tiles <dzielnica>   # przyjęcie kluczy tylko tych kafli
+```
+Proces wczytuje tabele miasta tylko z kafli celu, ich zasięgu treści (`CONTENT_REACH`), ośmiu sąsiadów i kafli dzielnic z kuracją (`CORE_DISTRICTS` w `src/scan-tiles.ts`: ich moduły szukają swoich chunków przy imporcie). Z bazą porównuje tylko klucze, których kawałek leży na kaflu celu; `accept` i `update` piszą tylko te klucze, reszta bazy zostaje. Klucze bez kafla (`poza`, `? …`) sprawdza tylko pełny skan. Raport `reports/glitch-scan.json` dostaje pole `tiles`, a `pnpm scan:diff origin/main report` porównuje wtedy tylko te kafle. Dziś każdy kafel należy do dzielnicy z kuracją, więc skan kafli wczytuje całą mapę; zysk przychodzi z surowymi dzielnicami (pilot E5).
+
+`pnpm scan:tiles --changed` (E4 cz. 2) skanuje tylko kafle, których skrót wejść (`src/tile-inputs.ts`) nie ma zapisanych kluczy, a zapisane klucze reszty (`node_modules/.cache/seki-scan-tiles`, `src/tile-memory.ts`) porównuje z obecną bazą bez skanu. Skrót kafla to część wspólna (kod skanu z importami, w tym tablice `*.generated.ts`; sieć ruchu; surowe dane `data/*`; rejestry czytane przez rodzaje) i warstwy `chunks`, `props`, `map` kafli, które wczytuje jego skan. Klucze zapisuje każdy skan kafli, który przebiegł wszystkie rodzaje; raport obejmuje wszystkie kafle (pole `kept`: z pamięci). Bez `GLITCH_BASELINE` i argumentów Vitesta; pełny skan zostaje źródłem prawdy.
+
 ## Gałąź sprzed kluczy
 Gałąź, która obniżała starą bazę `glitch-baseline.json`, po scaleniu z main rozwiązuje konflikt tak:
 ```

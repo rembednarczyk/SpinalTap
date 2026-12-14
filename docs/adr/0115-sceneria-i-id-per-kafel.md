@@ -1467,7 +1467,7 @@ B3c (rejestr z częścią miasta) nie mieści się w jednym PR-ze. Przed podzia�
 | B3c8d | app | `release` włączone w grze: dzierżawy stron GPS do pomalowania (warunek k1657, pętla v1657), śpiących przy wczytaniu i kafli stacji metra, `crimeInReach` (#1650), postój w pasie histerezy (v1657), wiszące żądanie kafla bez limitu czasu, pomiar pamięci | równy main, mniej pamięci z dala od części miasta | B3c8b, B3c8c |
 | B3c8d2 | app | port kafli bierze każdą warstwę tylko taką, jaką podaje indeks (rozmiar i sha256, jak tabela tras; G-188), więc kafel wraca ten sam; test sesji na rendererze (`HeldScenery` z `RenderSync` przy zwalnianiu, uwaga B3c8c). Podział 13.12: część przeglądarkowa w B3c8d3 | brak; równy main | B3c8d |
 | B3c8d3 | app, engine, e2e | pomiar pamięci renderera w przeglądarce jako stały spec e2e albo miara `pnpm lublin:pomiary`, postój w pasie histerezy sprawdzony w przeglądarce (v1657), strona GPS porzucona z dzierżawą (zwolnienie przy `reset` trackera), test sesji zwolnienia dzierżawy metra przy przyjeździe, `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677). Podział 13.12: `keptSince` w B3c8d3b | mniej pamięci w przeglądarce z dala od części miasta, równy main | B3c8d2 |
-| B3c8d3b | sim (treść), `map:bake` | `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677): wiersz zależności chunka spoza kafli (kafle, które czyta jego treść, jak wiersz `CONTENT_REACH`) z wypieku, a bez niego zachowanie dzisiejsze (pamięć liczona znowu po każdym wyjściu kafla); pomiar kosztu ponownego liczenia przy wyjściu | brak; równy main | B3c8d3 |
+| B3c8d3b | sim (treść), `map:bake` | `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677): wiersz zależności chunka spoza kafli (kafle, które czyta jego treść, jak wiersz `CONTENT_REACH`) z wypieku, a bez niego zachowanie dzisiejsze (pamięć liczona znowu po każdym wyjściu kafla); pomiar kosztu ponownego liczenia przy wyjściu; zrobione 13.12 (`OFF_TILE_REACH`, koszt dziś 0, wykonanie niżej) | brak; równy main | B3c8d3 |
 | B3c8d4 | app, ui | nowa mapa wdrożona w czasie sesji: port odróżnia warstwę innego wypieku od błędu serwera (świeży indeks), okno „mapa zaktualizowana, zapisz grę i przeładuj stronę” zamiast nazw kafli `stuck` (decyzja 13.12) | brak; równy main | B3c8d2 |
 
 Na dzisiejszej mapie (0,95 km²) start i Nabrzeże mają w promieniu 12 i 6 z 16 kafli, więc zysk B3c6 i B3c8 przy dzisiejszym mieście jest mały; przychodzi z kolejnymi dzielnicami (ADR-0114 E5).
@@ -3998,6 +3998,26 @@ Część przeglądarkowa B3c8d jako stały spec e2e, a do tego dwie dzierżawy, 
 **Zostaje (B3c8d3b).**
 - `keptSince` dla chunka bez kafla (W-3, Trasa Podziemna, uwaga v1677). Pamięć takiego chunka jest sprawdzana tylko wtedy, gdy licznik `left` urósł, więc reguła „żaden kafel nie wyszedł od `since`” dałaby to samo co dzisiejsze `false`. Zysk daje dopiero wiersz zależności chunka spoza kafli (które kafle czyta jego treść, np. szwy terenu z sąsiadami) z wypieku `map:bake`. Dziś zachowanie jest poprawne, a kosztuje ponowne liczenie po każdym wyjściu kafla. Kosztu nie mierzono.
 - Gra po nowym wdrożeniu mapy w czasie sesji (B3c8d4, #1738).
+
+#### Wykonanie (B3c8d3b, 13.12)
+
+`keptSince` dla chunka spoza kafli (uwaga v1677) z wierszem zależności z wypieku, a przy okazji uwaga weryfikatora v1740 o dzierżawie strony GPS przy zmianie celu. Kod: sim `content/lublin/tile-registry.ts` (`keptSince`, parametr `offTile`, typ `OffTileReach`), `tiles.ts` (`openMapTiles` podaje `OFF_TILE_REACH`), `tile-slot.ts` (opis kontraktu), tablica `content/lublin/off-tile-reach.generated.ts`; app `gps/gps-tracker.ts`. Na main po #1740 (B3c8d3).
+
+**Jak działa.**
+- **Wiersz zależności chunka spoza kafli.** `pnpm map:bake` piecze `OFF_TILE_REACH`: kafle, które czyta treść każdego chunka bez kafla (`WORLD_CHUNKS` bez `tile`). Sonda jest ta sama co dla wierszy `CONTENT_REACH` (`fixtures/content-reach.ts`, `chunkReads` bez własnego kafla: każdy chunk każdego kafla notuje odczyt). Wiersze dziś: `nabrzeze-w3` to 9_0, 10_0, 9_1, 10_1 (teren nabrzeża pod rekwizytami hali), `stare-miasto-trasa-podziemna` to 1_-1, 1_0, 2_-1, 2_0.
+- **`keptSince` w rejestrze.** Chunk z kafla: jego kafel z wierszem `CONTENT_REACH` (bez zmian; `holdsChunk` to ten sam warunek „cały wiersz w pamięci”). Chunk spoza kafli: jego wiersz `OFF_TILE_REACH`, wszystkie kafle w pamięci i żaden nie wyszedł od `since`, także gdy wrócił. Bez wiersza (rejestr testu albo narzędzia bez tablicy) `false`, czyli zachowanie sprzed zmiany. `holdsChunk` chunka spoza kafli zostaje `false`, bo czytają go strumień i tłum.
+- **Dzierżawa strony GPS przy zmianie celu (v1740).** Potwierdzone sondą: cel daleko (1100, 770) czeka na stronę z kaflami spoza pamięci, potem cel obok startu kończy się trasą bez tej strony, a dzierżawa zostaje (1) także po dojściu kafli, bo strona puszcza ją dopiero przy malowaniu albo porażce. Tracker po końcu wyszukiwania woła `release` siatki. Wszystkie strony skończonego wyszukiwania są wtedy pomalowane albo padły, więc to, co trzymają strony czekające, należy do wyszukiwań porzuconych. Koszt: najwyżej jedno ponowne pobranie, gdy późniejsze wyszukiwanie wróci do tej strony.
+
+**Pomiar kosztu ponownego liczenia (sonda sesji z `release`, seed 41).** Droga start, Trasa Podziemna, hala W-3, wschód nabrzeża, W-3, start, Trasa, W-3, start, Trasa (30 kroków na odcinek, 27 wyjść kafli): 10 498 zapytań `keptSince`, z tego 0 o chunk spoza kafli, przed zmianą i po. Na tej drodze żadna pamięć treści nie zapytała o chunk spoza kafli (rekwizyty hali i Trasy to listy modułu, których leniwe punkty zostają z liczbami; przyczyny braku odczytu chunka W-3 w `GroundChunks` nie sprawdzano), więc ponowne liczenie kosztowało 0. Zmiana domyka kontrakt dla pamięci, które kiedyś będą trzymać chunk spoza kafli. Gra bez zmian: `reach:equal` równe wobec origin/main (6 punktów, 900 kroków), złoty hash bez zmian.
+
+**Testy.**
+- `tile-world-memories.test.ts`: `GroundChunks` trzyma W-3 i Trasę przy wyjściu kafla spoza ich wierszy i puszcza każdy z kaflem swojego wiersza, a bez wierszy puszcza oba jak dotąd; rejestr nie trzyma W-3 wokół startu bez kafli nabrzeża, a trzyma Trasę; wyjście i powrót kafla wiersza po `since` daje `false`; `openMapTiles` daje rejestr z wierszami.
+- `baked-terrain.test.ts`: „is the table” dla `OFF_TILE_REACH` (w `pnpm map:bake`).
+- `gps-tiles-session.test.ts`: dzierżawa 0 po końcu nowego wyszukiwania i po dojściu kafli.
+
+**Sondy mutacyjne** (`docs/mutacje/b3c8d3b.json`, `pnpm mutate`): 5/5 padają (chunk spoza kafli bez wiersza, wiersz bez warunku „w pamięci”, wiersz bez warunku „nie wyszedł od `since`”, gra bez wierszy spoza kafli, koniec wyszukiwania GPS bez `release`).
+
+**Wzorce i różnice.** Zapisane zależności kroku budowania (depfile Make i Ninja), jak `CONTENT_REACH`. Różnica: wiersz jest kluczowany id chunka, nie kafla, bo chunk spoza kafli nie ma własnego kafla, który mógłby wyjść.
 
 ### 6. Teren per chunk, szwy parami
 - `terrainOf(id)` liczy chunk leniwie; `SHAPED_TERRAIN` zostaje jako `lazyRecord` nad nim, a `groundY` bierze chunk pod punktem.

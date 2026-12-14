@@ -35,6 +35,7 @@
     "changelog": "node tools/changelog/changelog.mjs",
     "changelog:nowy": "node tools/changelog/nowy.mjs",
     "scan:diff": "node tools/glitch-scan/src/scan-diff.ts",
+    "scan:tiles": "node tools/glitch-scan/src/scan-tiles-cli.ts",
     "scan:walk-coverage": "node tools/glitch-scan/src/walk-coverage-cli.ts",
     "rooms:write": "ROOMS_CARDS=write vitest run tools/rooms/test/cards.test.ts",
     "map:bake:terrain": "CITY_MAP_BAKE=write vitest run packages/sim/test/baked-terrain.test.ts -t \"the whole map's terrain gives\"",

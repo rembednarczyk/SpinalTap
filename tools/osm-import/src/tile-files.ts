@@ -202,13 +202,19 @@ export const readLayer = (id: string, layer: MapTileLayer, dir = MAP_DIR): Recor
 /**
  * The whole city from the tiles: the chunks in the city's order, the furniture keyed in the same
  * order (none without `withProps`) and the map's layer in the same order (ADR-0115 B3; none when a
- * tile has no file of it yet, before `pnpm osm:build` wrote it).
+ * tile has no file of it yet, before `pnpm osm:build` wrote it). With `only`, the city of those tiles
+ * alone, in the same order (ADR-0114 E4: the scan of some tiles, `tools/glitch-scan/src/scan-tiles.ts`).
  */
-export const readCity = (dir = MAP_DIR, withProps = true): { readonly chunks: LublinChunkData[]; readonly props: LublinPropTable; readonly map?: LublinMapChunkData[] } => {
+export const readCity = (
+  dir = MAP_DIR,
+  withProps = true,
+  only?: ReadonlySet<string>,
+): { readonly chunks: LublinChunkData[]; readonly props: LublinPropTable; readonly map?: LublinMapChunkData[] } => {
   const index = readIndex(dir);
   const placed: { chunk: LublinChunkData; map: LublinMapChunkData | undefined; order: number }[] = [];
   const props: Record<string, LublinPropTable[string]> = {};
   for (const t of index.tiles) {
+    if (only && !only.has(t.id)) continue;
     const chunks = readLayer(t.id, "chunks", dir).chunks as LublinChunkData[];
     const map = textOf(layerFile(t.id, "map", dir)) === undefined ? undefined : (readLayer(t.id, "map", dir).chunks as LublinMapChunkData[]);
     chunks.forEach((chunk, i) => placed.push({ chunk, map: map?.[i], order: t.chunks[i]!.order }));

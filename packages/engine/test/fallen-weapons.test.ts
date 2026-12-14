@@ -80,6 +80,26 @@ describe("a weapon on the ground as the simulation keeps it (ADR-0119 E3)", () =
     expect(pistols(scene)).toHaveLength(0);
   });
 
+  it("knocked out first, then killed: no weapon falls, as the simulation lays none (its bag got it, G-918)", () => {
+    const { scene, views } = viewsOn();
+    const out: Transform = { ...ALIVE, unconscious: true };
+    views.spawn(7, { kind: "enemy", preset: "ganger" }, ALIVE);
+    views.setAppearance(7, LOOK);
+    setWeaponDrawn(views.rigOf(7)!, true);
+    for (let i = 0; i < 30; i++) views.update(DT);
+    views.move(7, out);
+    for (let i = 0; i < 30; i++) views.update(DT);
+    expect(pistols(scene)).toHaveLength(1);
+    // Its death and its unarmed look in one sync, and no weapon of the simulation's beside it.
+    views.move(7, { ...out, dead: true });
+    views.setAppearance(7, { ...LOOK, weapons: { ...LOOK.weapons, secondary: null } });
+    for (let i = 0; i < 45; i++) {
+      views.move(7, { ...out, dead: true });
+      views.update(DT);
+    }
+    expect(pistols(scene)).toHaveLength(0);
+  });
+
   it("with no body drawn (a load, a chunk back) lies at its place at once", () => {
     const { scene, views } = viewsOn();
     views.spawn(20, { kind: "loot", style: "weapon", look: "pistol", best: "common" }, LYING);

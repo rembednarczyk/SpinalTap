@@ -16,7 +16,8 @@ import type { GameSession } from "../src/game-session";
 type Ui = ReturnType<typeof setup>["ui"];
 
 const PLANT = /Plant a charge|Podłóż ładunek/;
-const SEARCH = /^(Search|Przeszukaj)$/;
+/** A bag's, or a dead body's with its loot in it (ADR-0119 E3). */
+const SEARCH = /^(Search|Przeszukaj)( the body| ciało)?$/;
 const GRAB = /^(Grab|Chwyć)$/;
 const PICK_UP = /^(Pick up|Podnieś)$/;
 const DOOR = /^(Keypad door: locked|Drzwi na kod: zamknięte)$/;

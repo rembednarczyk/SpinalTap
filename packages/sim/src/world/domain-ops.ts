@@ -129,15 +129,29 @@ export const payQuest = (ctx: SimContext, questId: string, title: string, amount
   ctx.bus.emit("QuestDebrief", { questId, title, ...pay });
 };
 
-/** Puts a container into the domain (the loot system spawns its bag) and reports it. */
-export const dropLoot = (ctx: SimContext, key: string, at: { x: number; y: number; z: number }, lines: readonly LootLine[], style?: LootContainer["style"]): void => {
+/** The tick a bag dropped now is gone at (`LOOT_LIFETIME_SECONDS`). */
+export const lootExpiry = (ctx: SimContext): number => ctx.tick + Math.round(LOOT_LIFETIME_SECONDS / ctx.dt);
+
+/**
+ * Puts a container into the domain (the loot system spawns its bag) and reports it. In a body
+ * (`body`, its key, ADR-0119 E3): no bag, the body is searched; the loot system follows it.
+ */
+export const dropLoot = (
+  ctx: SimContext,
+  key: string,
+  at: { x: number; y: number; z: number },
+  lines: readonly LootLine[],
+  style?: LootContainer["style"],
+  body?: string,
+): void => {
   const container: LootContainer = {
     key,
     position: { x: at.x, y: at.y, z: at.z },
     chunk: ctx.streamer.chunkIdAt(at),
-    expiresAtTick: ctx.tick + Math.round(LOOT_LIFETIME_SECONDS / ctx.dt),
+    expiresAtTick: lootExpiry(ctx),
     lines,
     ...(style ? { style } : {}),
+    ...(body === undefined ? {} : { body }),
   };
   const r = addContainer(ctx.state.domain.loot, container);
   ctx.state.domain = { ...ctx.state.domain, loot: r.loot };

@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { BASE_DIR, baseKinds, readKind } from "./scan-base.ts";
 import { type FoundKey, SAMPLED_KINDS, diffKind, formatDiff, parseKind } from "./scan-keys.ts";
+import { chunkTiles, keyTile } from "./scan-tiles.ts";
+import { readIndex } from "../../osm-import/src/tile-files.ts";
 
 /**
  * `pnpm scan:diff <A> <B> [--fail-on-new]`: the glitch scan's keys that came and went from A to B,
@@ -10,6 +12,7 @@ import { type FoundKey, SAMPLED_KINDS, diffKind, formatDiff, parseKind } from ".
  * - `.`: the base in the working tree;
  * - `report` or `report:<file>`: the keys of the last scan run (`reports/glitch-scan.json`), so
  *   `pnpm scan:diff origin/main report` shows what a change does before its base is updated.
+ *   A report of a scan of some tiles (`pnpm scan:tiles`, its `tiles`) compares those tiles' keys alone.
  * A ref from before the keys (`glitch-baseline.json`, counts by kind) gives counts only.
  */
 
@@ -18,6 +21,7 @@ const HELP = `Klucze skanu glitchy, które doszły i odeszły od strony A do B, 
 Użycie: pnpm scan:diff <A> <B> [--fail-on-new]   np. pnpm scan:diff origin/main report
 Wejście: strona to ref gita (baza skanu w commicie), „.” (baza w drzewie roboczym) albo
   report[:plik] (klucze ostatniego przebiegu skanu, domyślnie reports/glitch-scan.json).
+  Raport skanu kafli (pnpm scan:tiles, pole „tiles”) porównuje tylko klucze tych kafli.
 Wyjście: liczby i klucze dodane oraz usunięte na rodzaj; ref sprzed kluczy daje same liczby.
 Kody: 0 gotowe, 1 nowe klucze z --fail-on-new albo brak bazy strony, 2 zły argument.`;
 if (process.argv.includes("--help")) {
@@ -25,8 +29,10 @@ if (process.argv.includes("--help")) {
   process.exit(0);
 }
 
-/** A side's keys by kind; a report holds only the kinds its run ran (`-t`), `ran`. */
-type Side = { readonly keys: Map<string, Map<string, number>>; readonly ran?: ReadonlySet<string> } | { readonly counts: Record<string, number> };
+/** A side's keys by kind; a report holds only the kinds its run ran (`-t`), `ran`, and of a scan of tiles only their keys, `tiles`. */
+type Side =
+  | { readonly keys: Map<string, Map<string, number>>; readonly ran?: ReadonlySet<string>; readonly tiles?: readonly string[] }
+  | { readonly counts: Record<string, number> };
 
 const git = (args: string[]) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28 });
 
@@ -47,9 +53,9 @@ const fromRef = (ref: string): Side => {
 
 const fromReport = (file: string): Side => {
   if (!existsSync(file)) throw new Error(`${file} missing: run pnpm exec vitest run tools/glitch-scan/test/glitch-scan.test.ts first`);
-  const r = JSON.parse(readFileSync(file, "utf8")) as { keys?: Record<string, Record<string, number>>; counts: Record<string, number> };
+  const r = JSON.parse(readFileSync(file, "utf8")) as { tiles?: string[]; keys?: Record<string, Record<string, number>>; counts: Record<string, number> };
   if (!r.keys) return { counts: r.counts };
-  return { keys: new Map(Object.entries(r.keys).map(([k, m]) => [k, new Map(Object.entries(m))])), ran: new Set(Object.keys(r.keys)) };
+  return { keys: new Map(Object.entries(r.keys).map(([k, m]) => [k, new Map(Object.entries(m))])), ran: new Set(Object.keys(r.keys)), ...(r.tiles ? { tiles: r.tiles } : {}) };
 };
 
 const sideOf = (spec: string): Side => {
@@ -71,6 +77,14 @@ if (!a || !b) {
 const [A, B] = [sideOf(a), sideOf(b)];
 let added = 0;
 if ("keys" in A && "keys" in B) {
+  // A scan of tiles on either side: both sides' keys of the tiles both scanned.
+  const scanned = [A.tiles, B.tiles].filter((t) => t !== undefined);
+  if (scanned.length > 0) {
+    const tiles = new Set(scanned.reduce((x, y) => x.filter((t) => y.includes(t))));
+    const tileOf = chunkTiles(readIndex());
+    for (const s of [A, B]) for (const [k, m] of s.keys) s.keys.set(k, new Map([...m].filter(([key]) => tiles.has(keyTile(key, tileOf) ?? ""))));
+    console.log(`only the keys of tiles ${[...tiles].join(",")} (a scan of tiles, pnpm scan:tiles)`);
+  }
   const ran = (k: string) => [A, B].every((s) => !("ran" in s) || !s.ran || s.ran.has(k));
   const kinds = [...new Set([...A.keys.keys(), ...B.keys.keys()])].filter(ran).sort();
   const lines: string[] = [];

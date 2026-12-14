@@ -1,0 +1,20 @@
+{
+  "opis": "ADR-0115 B3c8d3b: keptSince chunka spoza kafli z wiersza OFF_TILE_REACH (rejestr), wyszukiwanie GPS po zakończeniu puszcza dzierżawy stron porzuconych (v1740)",
+  "mutacje": [
+    { "nazwa": "chunk spoza kafli bez wiersza (jak przed zmianą)", "plik": "packages/sim/src/content/lublin/tile-registry.ts",
+      "tekst": "    const row = tile === undefined ? this.offTile[id] : [tile, ...(this.reach[tile] ?? [])];", "zamiana": "    const row = tile === undefined ? undefined : [tile, ...(this.reach[tile] ?? [])];",
+      "testy": ["packages/sim/test/tile-world-memories.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "wiersz bez warunku „w pamięci”", "plik": "packages/sim/src/content/lublin/tile-registry.ts",
+      "tekst": "    return row !== undefined && row.every((t) => this.held.has(t) && (this.leftAt.get(t) ?? 0) <= since);", "zamiana": "    return row !== undefined && row.every((t) => (this.leftAt.get(t) ?? 0) <= since);",
+      "testy": ["packages/sim/test/tile-world-memories.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "wiersz bez warunku „nie wyszedł od since”", "plik": "packages/sim/src/content/lublin/tile-registry.ts",
+      "tekst": "    return row !== undefined && row.every((t) => this.held.has(t) && (this.leftAt.get(t) ?? 0) <= since);", "zamiana": "    return row !== undefined && row.every((t) => this.held.has(t));",
+      "testy": ["packages/sim/test/tile-world-memories.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "gra bez wierszy spoza kafli", "plik": "packages/sim/src/content/lublin/tiles.ts",
+      "tekst": "new Map(content), CONTENT_REACH, OFF_TILE_REACH);", "zamiana": "new Map(content), CONTENT_REACH);",
+      "testy": ["packages/sim/test/tile-world-memories.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "koniec wyszukiwania GPS bez puszczenia stron", "plik": "packages/app/src/gps/gps-tracker.ts",
+      "tekst": "        job.grid.release?.();\n", "zamiana": "",
+      "testy": ["packages/app/test/gps-tiles-session.test.ts"], "oczekiwanie": "pada" }
+  ]
+}

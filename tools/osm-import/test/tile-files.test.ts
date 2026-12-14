@@ -83,6 +83,17 @@ describe("the map's tiles on disk (ADR-0114 E1a)", () => {
     expect(readCity(dir).chunks.map((c) => c.id)).toEqual(chunks.map((c) => c.id));
   });
 
+  it("reads the city of some tiles alone, in the city's order, with their furniture and map layer only (ADR-0114 E4)", () => {
+    const { dir, chunks, props, tiles } = written();
+    const only = new Set([tiles[2]!.id, tiles[0]!.id]);
+    const kept = chunks.filter((c) => only.has(tileOfChunk(c.bounds)));
+    expect(kept.length).toBeLessThan(chunks.length);
+    const back = readCity(dir, true, only);
+    expect(back.chunks.map((c) => c.id)).toEqual(kept.map((c) => c.id));
+    expect(Object.keys(back.props)).toEqual(kept.filter((c) => props[c.id]).map((c) => c.id));
+    expect(JSON.stringify(back.map)).toBe(JSON.stringify(kept.map(mapChunkOf)));
+  });
+
   it("drops the files of a layer whose tile is gone and leaves the other layer", () => {
     const { dir, tiles } = written();
     const [kept, ...rest] = tiles.map((t) => t.id);

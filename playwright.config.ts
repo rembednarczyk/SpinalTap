@@ -37,11 +37,30 @@ const PORT = Number(process.env.E2E_PORT ?? 4173);
  *
  * On 13.12 tiles-memory (ADR-0115 B3c8d3: the start, the quay and back, the city settling at each; 2.9 min locally,
  * models off) joins group 4, the shortest, by its title.
+ *
+ * Later on 13.12 group 2 ran out of the 25 min on #1743 (tests 1478 s: ui-scale 8.9 min, wait-window 5.2,
+ * smoke 10.4 with a retry of its quicksave test). Medians of the clean runs since #1736 (13.12 18:40, 11-27
+ * runs a spec, seconds on a median runner): smoke 341 (about 280 before #1736), ui-scale 430 (desktop 258,
+ * phone 172), fpp-hands 377 (214, 163), wait-window 224, touch-layout 569, npr-perf 443 (259 in group 1, 184
+ * in group 4), gpu-queue 230, touch 225, graphics-toggles 221 (157, 64), dialogue-fit 182, smoke-play 140,
+ * models 92, tiles-memory about 86 (3 runs), hud-layout 76; groups 862, 995, 840 and 952. A smoke retry costs
+ * about 150-200 s, and runners differ: 0.73-1.53 of the median (p90 1.35). fpp-hands goes to group 2,
+ * ui-scale to groups 1 and 4 (by title, as fpp-hands did), tiles-memory to group 3: 906, 942, 925 and 875.
+ * With setup and overhead (about 40 s) and one retry (about 200 s) the heaviest takes some 1185 s of the
+ * 1500 on a median runner; on a p90 runner about 1310 s without a retry. *
+ * On #1746 (a slow runner, 1.4 of the median) group 2 still took 1443 s of tests: fpp-hands 526, smoke 622
+ * with a retry of its quicksave test (about 150 s), wait-window 287; group 1 736. sayAll then clicked through
+ * each line a frame apart (1-2 s a frame under SwiftShader, 19 clicks in smoke's first talk); since it clicks
+ * them in one task, smoke without a retry takes about 430 s there and group 2 about 1240 s, over 20 min.
+ * wait-window moves to group 1, whole: group 1 about 1020 s on that runner, group 2 about 960 (1110 with a retry).
  */
-const GROUP_ONE = /(npr-perf|gpu-queue|models|fpp-hands|graphics-toggles|touch|smoke-play|tiles-memory)\.spec\.ts$/;
-const GROUP_TWO = /(smoke|ui-scale|wait-window)\.spec\.ts$/;
-/** The npr-perf scenes, gpu-queue, fpp-hands, graphics-toggles, touch and tiles-memory tests of group 4, by title. */
-const GROUP_FOUR = /P-2|Zielona|W-3|phone|GPU|WebGL|B3c8d3/;
+const GROUP_ONE = /(npr-perf|gpu-queue|models|ui-scale|graphics-toggles|touch|smoke-play|wait-window)\.spec\.ts$/;
+const GROUP_TWO = /(smoke|fpp-hands)\.spec\.ts$/;
+/**
+ * The npr-perf scenes, gpu-queue, ui-scale, graphics-toggles and touch tests of group 4, by title; Playwright
+ * matches the file's name too, so wait-window's phone tests stay with its desktop one in group 1.
+ */
+const GROUP_FOUR = /^(?!.*wait-window\.spec\.ts).*(P-2|Zielona|W-3|phone|GPU|WebGL)/;
 const group = process.env.E2E_GROUP;
 const groups =
   group === "1"

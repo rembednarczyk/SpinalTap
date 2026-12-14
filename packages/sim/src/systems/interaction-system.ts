@@ -20,7 +20,8 @@ import { helpPasserBy } from "../world/micro-events";
 import { tipArtist } from "../world/stage-tips";
 import { STAND_PROMPT, buyTicket, isSeated, standUp } from "../world/cinema-seat";
 import { GRAB_PROMPT, TAKEDOWN_PROMPT } from "../world/takedown";
-import { CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT } from "../world/bodies";
+import { CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT } from "../world/bodies";
+import { lootInBody } from "../world/body-loot";
 
 /** Is this the crate of the running retrieval job, or the data of an infiltration? */
 const contractCrate = (ctx: SimContext, crate: Entity): boolean => {
@@ -72,15 +73,35 @@ const startHack = (ctx: SimContext, terminal: Entity): void => {
   raiseAlarm(ctx, started);
 };
 
+/** The loot in the body `id` (ADR-0119 E3), if it lies with some still in it. */
+const searchable = (ctx: SimContext, id: EntityId) => {
+  const body = ctx.world.with("downed").entities.find((e) => e.id === id);
+  return body ? lootInBody(ctx, body) : null;
+};
+
+/** The key on a body with loot in it (ADR-0119 E3): its loot panel opens, as a bag's. */
+const searchBody = (ctx: SimContext, id: EntityId): void => {
+  const loot = searchable(ctx, id);
+  if (!loot) return;
+  ctx.session.dialogueActive = true;
+  ctx.session.talkingTo = id;
+  ctx.session.focusId = null;
+  ctx.session.focusPrompt = null;
+  ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
+  ctx.bus.emit("InteractionStarted", { targetId: id, dialogueId: loot.key, kind: "loot" });
+};
+
 /**
  * What the interact key does with a body (ADR-0065), if that holds the prompt: with a body on
  * her shoulder always (hide it in reach of a hiding place, else drop it, or say there is no room
  * to: hands full, nothing else), else a takedown or a body to pick up nearer than anything else, the nearer of the two
  * (a tie goes to the takedown). The key takes down and picks up only what the prompt names, so
  * the loser's target is cleared. A takedown under way keeps the key (ADR-0075): the grab offers
- * its choice, and the end chosen offers nothing.
+ * its choice, and the end chosen offers nothing. A dead enemy with its loot in it is searched
+ * first (ADR-0119 E3): its loot panel picks it up, and once emptied the key does.
  */
-const bodyAction = (session: SimContext["session"], bestDist: number): { id: EntityId; prompt: string | null } | null => {
+const bodyAction = (ctx: SimContext, bestDist: number): { id: EntityId; prompt: string | null } | null => {
+  const { session } = ctx;
   if (session.carrying !== null) {
     session.takedownTarget = null;
     session.bodyTarget = null;
@@ -101,7 +122,8 @@ const bodyAction = (session: SimContext["session"], bestDist: number): { id: Ent
   if (!takingDown) session.takedownTarget = null;
   if (!pickingUp) session.bodyTarget = null;
   if (takingDown) return { id: takedown.id, prompt: TAKEDOWN_PROMPT };
-  return pickingUp ? { id: body.id, prompt: CARRY_PROMPT } : null;
+  if (!pickingUp) return null;
+  return { id: body.id, prompt: searchable(ctx, body.id) ? SEARCH_PROMPT : CARRY_PROMPT };
 };
 
 /**
@@ -191,7 +213,7 @@ export const interactionSystem: System = {
       return;
     }
     const { best, bestDist } = nearest(ctx, player);
-    const action = bodyAction(session, bestDist);
+    const action = bodyAction(ctx, bestDist);
     // Nothing else in reach: a car of her own, else a street car she can take, holds the prompt (the vehicle system takes it).
     const car = !action && !best ? (ownCarToEnter(ctx, player) ?? carToTake(ctx, player)) : null;
     // Then Tessen's patrol car standing empty (ADR-0116 §6), then a parked car she can break into (ADR-0097 §3).
@@ -203,6 +225,10 @@ export const interactionSystem: System = {
       session.focusId = focusId;
       session.focusPrompt = prompt;
       ctx.bus.emit("InteractionFocusChanged", { targetId: focusId, prompt });
+    }
+    if (action?.prompt === SEARCH_PROMPT && ctx.input.interact) {
+      searchBody(ctx, action.id);
+      return;
     }
     if (best && !action && ctx.input.interact) {
       const { interactable } = best;
