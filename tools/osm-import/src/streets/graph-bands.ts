@@ -16,7 +16,7 @@
  */
 import { parseLength } from "../building-tags.ts";
 import { type Band } from "../ground.ts";
-import { ALL_CHUNKS } from "../config.ts";
+import { ALL_CHUNKS, DISTRICTS } from "../config.ts";
 import { type Line } from "../features.ts";
 import { type Pt, type Rect, lineLength, offsetLine, pointInRing, r1, rectsOverlap, ringBounds, selfIntersects, signedArea } from "../geometry.ts";
 import { type Tags } from "../osm.ts";
@@ -288,7 +288,19 @@ const coverReads = <B extends Band>(bands: readonly Boxed<B>[], inside: (box: Re
   return { greens, vergeAt, pavedAt, vergeOf, greenStrip };
 };
 
-/** The bands with the districts' streets laid from the street graph (see the head of the file). */
+/** The area of the rects. */
+const regionOf = (rects: readonly Rect[]): Area => join(...rects.map((r) => areaOfRing([{ x: r.minX, z: r.minZ }, { x: r.maxX, z: r.minZ }, { x: r.maxX, z: r.maxZ }, { x: r.minX, z: r.maxZ }])));
+
+/**
+ * The bands with the districts' streets laid from the street graph (see the head of the file).
+ *
+ * One district at a time, each from the bands over its own chunks (ADR-0114 E4 cz. 3): Clipper's
+ * sweep clamps an intersection's rounded point to its scanbeam, and the scanbeams are cut at every
+ * vertex of the operation's input. Laid in one operation with the other districts, a street's
+ * corner on Nabrzeże moved by a millimetre with Krakowskie's vertices 2 km away, and the rounding
+ * to 0.1 m made it a piece of sidewalk or lawn more or less: the ground of a chunk depended on
+ * which other chunks were built. A district built whole now lays its streets as the whole city does.
+ */
 export const graphBands = <B extends Band>(
   bands: readonly Boxed<B>[],
   lines: readonly Line[],
@@ -297,11 +309,55 @@ export const graphBands = <B extends Band>(
   cover: (p: Pt) => number = () => COVER.none,
   districts = graphDistricts(),
 ): Boxed<B>[] => {
-  if (districts.size === 0) return [...bands];
-  const rects = ALL_CHUNKS.filter((c) => districts.has(c.district.slug) || districts.has(c.district.id)).map((c) => c.rect);
-  if (rects.length === 0) return [...bands];
+  const each = DISTRICTS.filter((d) => districts.has(d.slug) || districts.has(d.id))
+    .map((d) => ALL_CHUNKS.filter((c) => c.district === d).map((c) => c.rect))
+    .filter((rects) => rects.length > 0);
+  if (each.length === 0) return [...bands];
+  const report = new WidthReport();
+  const laid: Boxed<B>[] = [];
+  const ways = new Set<string>();
+  const replaced = new Set<Band>();
+  for (const rects of each) {
+    const d = districtGraph(bands, lines, buildings, estimated, cover, rects, report);
+    laid.push(...d.laid);
+    for (const w of d.ways) ways.add(w);
+    for (const b of d.replaced) replaced.add(b);
+  }
+  if (ways.size > 0) console.log(report.toString());
+  const out: Boxed<B>[] = [];
+  for (const b of bands) {
+    // A band of theirs wholly outside the districts stays as it was: the next district's ground is not touched.
+    // Cut by the districts it reaches into only: another's corners in the operation moved its cut too.
+    const theirs = (ways.has(b.source) && (b.carriageway || b.along || b.patch || b.slit || b.surface === "sidewalk")) || replaced.has(b);
+    const reach = theirs ? each.filter((rects) => rects.some((r) => rectsOverlap(r, b.box))) : [];
+    const region = regionOf(reach.flat());
+    const own = reach.length > 0 ? areaOfRing(b.ring) : [];
+    if (!theirs || within(own, region).length === 0) {
+      out.push(b);
+      continue;
+    }
+    for (const ring of rings(less(own, region))) {
+      const { along: _along, ...rest } = b;
+      out.push({ ...rest, ring, box: ringBounds(ring) } as unknown as Boxed<B>);
+    }
+  }
+  // The pieces the graph laid share their edges' vertices: none rounds apart from its neighbour (`weldTJunctions`).
+  const welded = weldTJunctions(laid.map((l) => l.ring));
+  return [...out, ...laid.map((l, i) => ({ ...l, ring: welded[i]! }))];
+};
+
+/** One district's streets laid from the graph (`graphBands`): its pieces, the ways they replace and the mapped sidewalks laid with them. */
+const districtGraph = <B extends Band>(
+  bands: readonly Boxed<B>[],
+  lines: readonly Line[],
+  buildings: readonly (readonly Pt[])[],
+  estimated: (source: string, side: 1 | -1) => boolean,
+  cover: (p: Pt) => number,
+  rects: readonly Rect[],
+  report: WidthReport,
+): { laid: Boxed<B>[]; ways: ReadonlySet<string>; replaced: ReadonlySet<Band> } => {
   const inside = (box: Rect) => rects.some((r) => rectsOverlap(r, box));
-  const region: Area = join(...rects.map((r) => areaOfRing([{ x: r.minX, z: r.minZ }, { x: r.maxX, z: r.minZ }, { x: r.maxX, z: r.maxZ }, { x: r.minX, z: r.maxZ }])));
+  const region = regionOf(rects);
   const tags = new Map(lines.map((l) => [l.id, l.tags]));
   // Not a street the game closes to cars (T-324's deptak): a place for walkers, laid as before with its square ends and stalls.
   const streets = bands.filter((b) => b.carriageway && b.kerb && !b.bridge && !b.patch && !isCarFree(b.source) && STREETS.has(tags.get(b.source)?.highway ?? "") && inside(b.box));
@@ -341,7 +397,6 @@ export const graphBands = <B extends Band>(
   // the gap is green, its asphalt out to it where the street's width is the estimate and the gap a
   // lane's (G-570, T-247: a parking lane or a bay); else the sidewalk by type.
   // The carriageway's half width each side by the order of the sources (`widths.ts`), and the report of where they come from.
-  const report = new WidthReport();
   const widthOf = new Map(pieces.map((b) => [b, sourcedWidth(b.source, tags.get(b.source)!, b.kerb!.line, b.kerb!.half, estimated, report)] as const));
   const sideOf = (b: Boxed<B>, side: 1 | -1): { kerb: number; verge: number; walk: number } => {
     const [axis, half] = [b.kerb!.line, widthOf.get(b)![side > 0 ? 0 : 1].half];
@@ -362,7 +417,6 @@ export const graphBands = <B extends Band>(
     if (m.near > GAP) return pavedAt(axis, half + m.near / 2, side) ? { kerb: half, verge: 0, walk: m.far } : { kerb: half, verge: m.near, walk: Math.max(WALK_MIN, m.far - m.near) };
     return estimated(b.source, side) ? { kerb: half + m.near, verge: 0, walk: Math.max(WALK_MIN, m.far - m.near) } : { kerb: half, verge: 0, walk: m.far };
   };
-  if (pieces.length > 0) console.log(report.toString());
   const edges: StreetEdge[] = pieces.map((b) => {
     const [l, r] = [sideOf(b, 1), sideOf(b, -1)];
     return { way: b.source, axis: b.kerb!.line, left: l.kerb, right: r.kerb, walkLeft: l.walk, walkRight: r.walk, vergeLeft: l.verge, vergeRight: r.verge, kerbRadius: kerbRadius(tags.get(b.source)!.highway!) };
@@ -428,21 +482,5 @@ export const graphBands = <B extends Band>(
   // The verges the orthophoto shows green over most of their piece laid as lawn: narrow, the bare ground rule drops them (`dropLoose`).
   for (const ring of rings(areas.verges)) if (greenShare(ring, cover) > 0.5) add({ surface: "grass", ring: [], bridge: false, source: edges[0]!.way } as unknown as B, areaOfRing(ring), {});
   for (const island of islands(join(areas.c, areas.sidewalks, gaps, areas.verges), kept, near, cover)) add({ surface: island.surface, ring: [], bridge: false, source: edges[0]!.way } as unknown as B, island.area, {});
-  const out: Boxed<B>[] = [];
-  for (const b of bands) {
-    // A band of theirs wholly outside the districts stays as it was: the next district's ground is not touched.
-    const theirs = (ways.has(b.source) && (b.carriageway || b.along || b.patch || b.slit || b.surface === "sidewalk")) || replaced.has(b);
-    const own = theirs && inside(b.box) ? areaOfRing(b.ring) : [];
-    if (!theirs || within(own, region).length === 0) {
-      out.push(b);
-      continue;
-    }
-    for (const ring of rings(less(own, region))) {
-      const { along: _along, ...rest } = b;
-      out.push({ ...rest, ring, box: ringBounds(ring) } as unknown as Boxed<B>);
-    }
-  }
-  // The pieces the graph laid share their edges' vertices: none rounds apart from its neighbour (`weldTJunctions`).
-  const welded = weldTJunctions(laid.map((l) => l.ring));
-  return [...out, ...laid.map((l, i) => ({ ...l, ring: welded[i]! }))];
+  return { laid, ways, replaced };
 };

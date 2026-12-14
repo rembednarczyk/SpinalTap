@@ -172,6 +172,12 @@ export const generatedCity = (): Generated => cached("generate");
 /** `generateProps` of the plan over the committed tables, with no node tags, boards or market. */
 export const cityProps = (): PropsOut => cached("props");
 
+/** `generate` as `generatedCity` runs it, over only the chunks of the ids, in the order of `ALL_CHUNKS`. */
+export const generatedOver = (ids: readonly string[]): Generated => {
+  const want = new Set(ids);
+  return cached("around", ALL_CHUNKS.filter((c) => want.has(c.id)).map((c) => c.id).join(","));
+};
+
 /**
  * `generate` as `generatedCity` runs it, over only the city's chunks within `margin` of `points`,
  * for a test that reads a few places of the city (ADR-0083: about 1 s a place against 5-7 s for
