@@ -153,6 +153,7 @@ export const Hud = ({ touch }: { touch?: TouchPadSink | undefined } = {}) => {
   const cameraMode = useUi((s) => s.cameraMode);
   const prompt = useUi((s) => s.prompt);
   const promptHold = useUi((s) => s.promptHold);
+  const promptLong = useUi((s) => s.promptLong);
   const vehicle = useUi((s) => s.vehicle);
   const controls = useUi((s) => s.controls);
   const combat = useUi((s) => s.combat);
@@ -215,6 +216,15 @@ export const Hud = ({ touch }: { touch?: TouchPadSink | undefined } = {}) => {
               <span className="hud__prompt-sep">{" · "}</span>
               <span className="hud__prompt-action" data-testid="prompt-hold">
                 {!touch && <kbd>{keyOf(controls, "fire", "LMB", t)}</kbd>} {promptHold}
+              </span>
+            </>
+          )}
+          {promptLong && (
+            // What a hold of the same key does (ADR-0119 E3): a body with loot in it picked up.
+            <>
+              <span className="hud__prompt-sep">{" · "}</span>
+              <span className="hud__prompt-action" data-testid="prompt-long">
+                {!touch && <kbd>{keyOf(controls, "interact", "E", t)}</kbd>} {promptLong}
               </span>
             </>
           )}

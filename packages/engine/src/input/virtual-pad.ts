@@ -123,6 +123,8 @@ export class VirtualPad {
       // A tap shorter than a step still reaches the frame: in toggle mode it is what latches (ADR-0072).
       aim: this.held.has("aim") || edge("aim"),
       interact: edge("interact"),
+      // The "Use" button held (ADR-0119 E3): a hold on a body with loot in it picks it up.
+      ...(this.held.has("interact") ? { interactHeld: true } : {}),
       // The handbrake is held as long as the finger stays on it; a jump is one press.
       jump: edge("jump") || this.held.has("handbrake"),
       toggleCamera: edge("toggleCamera"),

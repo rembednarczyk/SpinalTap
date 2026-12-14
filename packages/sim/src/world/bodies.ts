@@ -13,8 +13,13 @@ export const DROP_PROMPT = "prompt.body.drop";
 export const HIDE_PROMPT = "prompt.body.hide";
 /** With a body on her shoulder and no room around her to put it down (G-479). */
 export const NO_ROOM_PROMPT = "prompt.body.no-room";
-/** A dead enemy's body with its loot still in it (ADR-0119 E3): the key searches it, the loot panel picks it up. */
+/**
+ * A dead enemy's body with its loot still in it (ADR-0119 E3): a press of the key searches it, a hold
+ * of `CARRY_HOLD_SECONDS` picks it up, as does the loot panel.
+ */
 export const SEARCH_PROMPT = "prompt.body.search";
+/** How long the key is held on a body with loot in it to pick it up rather than search it (ADR-0119, question 3). */
+export const CARRY_HOLD_SECONDS = 0.4;
 
 export type Body = Entity & { downed: DownedBody };
 
