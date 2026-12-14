@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LOOT_LIFETIME_SECONDS, type DomainEvents, type SaveSnapshot } from "@seki/core";
-import { CARRY_PROMPT, SEARCH_PROMPT, SIM_HZ, Simulation, type Entity } from "../src";
+import { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, SEARCH_PROMPT, SIM_HZ, Simulation, type Entity } from "../src";
 import { alleySim, byKey, input, run, teleportPlayer } from "./helpers";
 import { besideHer, corpse, gangerAt, plac } from "./corpse-scenes";
 
@@ -15,6 +15,11 @@ import { besideHer, corpse, gangerAt, plac } from "./corpse-scenes";
 const LOOK = 16;
 
 const INTERACT = input({ interact: true });
+/** The key going down and staying down, then only held (ADR-0119 E3, part 3). */
+const PRESS = input({ interact: true, interactHeld: true });
+const HELD = input({ interactHeld: true });
+/** Steps the key is held, from its edge, before a hold picks the body up. */
+const HOLD_STEPS = Math.round(CARRY_HOLD_SECONDS * SIM_HZ);
 
 /** Kills `gs` in one step, by her hand. */
 const fell = (sim: Simulation, ...gs: Entity[]): void => {
@@ -163,5 +168,59 @@ describe("a dead enemy's loot in its body (ADR-0119 E3, part 2)", () => {
     expect(lootOf(loaded, "guard")?.body).toBe("guard");
     expect(bagOf(loaded, "guard")).toBeUndefined();
     expect(loaded.session.focusPrompt).toBe(SEARCH_PROMPT);
+  });
+});
+
+describe("the key held on a body with loot in it (ADR-0119 E3, part 3)", () => {
+  const panels = (sim: Simulation): DomainEvents["InteractionStarted"][] => {
+    const started: DomainEvents["InteractionStarted"][] = [];
+    sim.bus.on("InteractionStarted", (e) => started.push(e));
+    return started;
+  };
+
+  it("held 0.4 s picks the body up with its loot still in it, no panel", () => {
+    const { sim, g } = shotBeside();
+    const started = panels(sim);
+    sim.step(PRESS);
+    for (let i = 1; i < HOLD_STEPS; i++) sim.step(HELD);
+    expect(sim.session.carrying).toBeNull();
+    sim.step(HELD);
+    expect(sim.session.carrying).toBe(g.id);
+    expect(started).toEqual([]);
+    expect(lootOf(sim, g.key!)?.body).toBe(g.key);
+    // Still held, then let go: the key does nothing more, the next press drops the body.
+    sim.step(HELD);
+    sim.step();
+    expect(started).toEqual([]);
+    expect(sim.session.carrying).toBe(g.id);
+    expect(sim.session.focusPrompt).toBe(DROP_PROMPT);
+  });
+
+  it("let go sooner searches it then, not on the press", () => {
+    const { sim, g } = shotBeside();
+    const started = panels(sim);
+    sim.step(PRESS);
+    for (let i = 2; i < HOLD_STEPS; i++) sim.step(HELD);
+    expect(started).toEqual([]);
+    sim.step();
+    expect(started).toEqual([{ targetId: g.id, dialogueId: `loot:${g.key}`, kind: "loot" }]);
+    expect(sim.session.carrying).toBeNull();
+  });
+
+  it("walked off the body while held, nothing: let go there, and held on coming back", () => {
+    const { sim, g } = shotBeside();
+    const started = panels(sim);
+    const at = sim.player()!.position;
+    sim.step(PRESS);
+    teleportPlayer(sim, { ...at, x: at.x + 6 });
+    for (let i = 0; i < 3; i++) sim.step(HELD);
+    sim.step();
+    teleportPlayer(sim, at);
+    sim.step();
+    for (let i = 0; i < HOLD_STEPS + 2; i++) sim.step(HELD);
+    expect(started).toEqual([]);
+    expect(sim.session.carrying).toBeNull();
+    expect(sim.session.focusPrompt).toBe(SEARCH_PROMPT);
+    expect(lootOf(sim, g.key!)?.body).toBe(g.key);
   });
 });

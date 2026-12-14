@@ -19,6 +19,12 @@ export interface InputFrame {
   readonly aim: boolean;
   /** Edge-triggered: true only on the tick the button went down. */
   readonly interact: boolean;
+  /**
+   * Held: the interact button is down (ADR-0119 E3), on its edge tick too. On a body with loot in
+   * it a press searches the body when let go, a hold of `CARRY_HOLD_SECONDS` picks it up. Absent
+   * (older frames and replays, a tap shorter than a poll): not held, so the edge acts at once.
+   */
+  readonly interactHeld?: boolean;
   /** Edge-triggered: jump (ADR-0021). The simulation buffers it briefly, so an early press still counts. */
   readonly jump: boolean;
   /** Edge-triggered. */
