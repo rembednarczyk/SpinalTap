@@ -6,15 +6,20 @@ import { newCar } from "../src/world/vehicle/state";
 import { driveCar } from "../src/world/vehicle/step";
 
 /*
- * A parked car (nobody at the wheel: on the handbrake) on a 20-25% slope facing up it, pushed tail first
- * down it (G-1112). On c181616c the sedan pushed at 3 m/s down a 20% slope rolled on, sank through the
- * ground after some 19 s, fell 1.5 km and ended in NaN (its spin up to 1e252); a 25% slope did so from
- * 0.3 m/s. The handbrake stops it within metres, and it sleeps where it stopped, on the ground.
+ * A parked car (nobody at the wheel: on the handbrake) set down level on a 20-25% slope facing up it,
+ * then pushed tail first down it (G-1112, the probe of the verification of #1373). On c181616c the sedan
+ * reared onto its rear wheels as it was set down; pushed at 3 m/s down a 20% slope it lost its wheels'
+ * ground within 1.5 s, sank through it, fell 1.5 km and ended in NaN after some 19 s (its spin up to
+ * 1e252); on 25% it sank already standing, before the push. It sank on main till the body met the ground
+ * (G-1158, #1492); today the bump stop (`bottomOut`) holds it too, either alone. The handbrake stops it
+ * within metres, and it sleeps where it stopped, on the ground.
  */
 
-const DT = 1 / 60;
-/** Seconds the car is watched after the push: the sedan on c181616c sank at about 19 s. */
-const WATCH = 25;
+const HZ = 60;
+const DT = 1 / HZ;
+/** Steps the car stands set down before the push (2 s), and steps it is watched after it (25 s). */
+const SETTLE = 2 * HZ;
+const WATCH = 25 * HZ;
 /** The least height of the car's centre over the ground (m): the sedan stands at about 0.6. */
 const ABOVE = 0.3;
 
@@ -28,14 +33,15 @@ const RUNS: Run[] = [
   { model: "van", grade: 0.25, push: 3 },
 ];
 
-/** The first step after the push with the car not finite or under `ABOVE` over the ground, and where it is at the end. */
+/** The first step (from the car set down) with the car not finite or under `ABOVE` over the ground, and where it is at the end. */
 const pushDown = ({ model, grade, push }: Run): { bad: string | null; asleep: boolean; z: number } => {
   const g: CarGround = { heightAt: (_x, z) => grade * z };
   const car = newCar(model, 0, 0, 0, 0);
-  for (let i = 0; i < 2 / DT; i++) driveCar(car, null, g, DT);
-  car.asleep = false;
-  car.vel = v3(0, -grade * push, -push);
-  for (let i = 0; i < WATCH / DT; i++) {
+  for (let i = 0; i < SETTLE + WATCH; i++) {
+    if (i === SETTLE) {
+      car.asleep = false;
+      car.vel = v3(0, -grade * push, -push);
+    }
     driveCar(car, null, g, DT);
     const state = [car.pos.x, car.pos.y, car.pos.z, car.ang.x, car.ang.y, car.ang.z];
     const above = car.pos.y - g.heightAt(car.pos.x, car.pos.z);
