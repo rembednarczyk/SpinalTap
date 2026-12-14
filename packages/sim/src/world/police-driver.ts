@@ -25,7 +25,7 @@ const LOOK = { least: 6, per: 0.6, most: 16 } as const;
 /** The bends ahead are read every this many metres. */
 const BEND_STEP = 3;
 /** The gap it stops short of what stands on its way (m), and the room it leaves beside it (m). */
-const STOP_GAP = 2.5;
+export const STOP_GAP = 2.5;
 const SIDE_ROOM = 0.4;
 /** The pursuit's gains on the speed: throttle and brake per m/s off. */
 const THROTTLE_GAIN = 0.5;
@@ -56,7 +56,22 @@ export interface Obstacle {
   readonly w: number;
   readonly l: number;
   readonly pass?: boolean;
+  /** A car's heading: it is then a box of `w` by `l` half sizes, not a disc (stage 6b, v1742: a car's corner across the way). */
+  readonly yaw?: number;
 }
+
+/**
+ * Is the car's middle at `p` in the way of obstacle `o` moved on by `t` s: within `room` (m) of its disc, or of its box
+ * if it has a heading (the gap then as the disc's for one lined up with the way, so a car followed keeps its distance).
+ */
+const meets = (o: Obstacle, p: { x: number; z: number }, t: number, room: number): boolean => {
+  const [dx, dz] = [p.x - o.x - o.vx * t, p.z - o.z - o.vz * t];
+  if (Math.hypot(dx, dz) < room + o.w) return true;
+  if (o.yaw === undefined) return false;
+  const [s, c] = [Math.sin(o.yaw), Math.cos(o.yaw)];
+  const [ex, ez] = [Math.max(0, Math.abs(dx * c - dz * s) - o.w), Math.max(0, Math.abs(dx * s + dz * c) - o.l)];
+  return Math.hypot(ex, ez) < room;
+};
 
 /** How it goes round a body on its way: its way's offset to the side (m, right of it as the traffic's `lanePose`) and how long a body has held it up (s). */
 export interface GoingRound {
@@ -149,8 +164,8 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
     if ((o.x - car.pos.x) * here.tx + (o.z - car.pos.z) * here.tz < 0) continue;
     for (let d = 0; d <= reach && d - half.z - o.l < gap; d += 1) {
       const p = offWay(path, along + d, aside);
-      if (FORESEE.some((t) => Math.hypot(o.x + o.vx * t - p.x, o.z + o.vz * t - p.z) < half.x + o.w + SIDE_ROOM)) {
-        gap = d - half.z - o.l - (o.pass ? BODY_ROOM : 0);
+      if (FORESEE.some((t) => meets(o, p, t, half.x + SIDE_ROOM))) {
+        gap = d - half.z - (o.yaw === undefined ? o.l : o.w) - (o.pass ? BODY_ROOM : 0);
         break;
       }
     }

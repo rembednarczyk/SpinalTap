@@ -29,6 +29,8 @@ import type { Entity, WitnessCall } from "../world/components";
 import type { Offence, SimContext, StreetDisturbance, System } from "../world/context";
 import { reinforcementEntity, securityKey } from "../world/reinforcements";
 import { crewKeys } from "../world/police-crew";
+import { chaseGoal } from "../world/police-chase";
+import { unitSees } from "./police-sight";
 import { locatedCar } from "../world/vehicle/police-car";
 import { patrolSighted } from "../world/police-patrol";
 import { enemyScalingIn } from "../world/enemy-scaling";
@@ -367,8 +369,8 @@ export const staffPass = (ctx: SimContext, faction: FactionId): boolean => {
 const hunterContact = (ctx: SimContext, faction: FactionId, player: Entity): boolean => {
   if (coveredFrom(ctx, faction)) return false;
   for (const g of ctx.world.with("ai")) if (g.faction === faction && g.ai.sees) return true;
-  // Tessen's patrol cars are its eyes on the street (ADR-0116 stage 4).
-  if (faction === "tessen" && patrolSighted(ctx.world)) return true;
+  // Tessen's patrol cars are its eyes on the street (ADR-0116 stage 4), and so are its units on calls with their crews in (stage 6b).
+  if (faction === "tessen" && (patrolSighted(ctx.world) || unitSees(ctx, player))) return true;
   for (const cam of ctx.world.with("device")) if (cam.device.faction === faction && cameraSees(ctx, cam, player)) return true;
   return false;
 };
@@ -428,6 +430,11 @@ const runReinforcements = (ctx: SimContext, player: Entity | null, dt: number): 
   }
   const type = SECURITY_ENEMY[heat.faction];
   if (!player || !type || live.length >= HEAT_REINFORCEMENTS[heat.level] || watch.reinforce > 0) return;
+  // Tessen's support comes by car where one gets to her (ADR-0116 stage 6b, the user's decision of 13.12): none on foot; look again in a second.
+  if (heat.faction === "tessen" && heat.lastKnown && chaseGoal(player.position, heat.lastKnown)) {
+    watch.reinforce = ENTRY_RETRY;
+    return;
+  }
   const at = entryFor(ctx, player, heat.lastKnown ?? player.position);
   // No entry out of sight right now: look again in a second, not every step.
   if (!at) {
