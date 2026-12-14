@@ -127,8 +127,10 @@ export const freeze = (page: Page) => page.evaluate(() => window.__seki!.setPaus
 
 /**
  * Skips the lines of the conversation's step through its way-on button till the options are up
- * (ADR-0124): a frozen game says no line on its own. Clicks in the page, a frame apart, so a line
- * that ends by itself between two clicks cannot turn a click into a pick.
+ * (ADR-0124): a frozen game says no line on its own. Clicks in the page within one task: React
+ * commits each skipped line in a microtask, so the button is gone once the step is done and no click
+ * turns into a pick. Not a frame apart: a frame of Lublin under SwiftShader takes 1-2 s, and the 19
+ * lines of Kaito's first talk took the smoke test from 31 s to 60 s (#1736).
  */
 export const sayAll = async (page: Page) => {
   await expect(page.getByTestId("dialogue")).toBeVisible();
@@ -137,7 +139,7 @@ export const sayAll = async (page: Page) => {
       const next = document.querySelector<HTMLElement>('[data-testid="dialogue-next"]');
       if (!next) return;
       next.click();
-      await new Promise((r) => requestAnimationFrame(r));
+      await new Promise<void>((r) => queueMicrotask(r));
     }
   });
 };

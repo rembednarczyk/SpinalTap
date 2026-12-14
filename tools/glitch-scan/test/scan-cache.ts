@@ -12,6 +12,7 @@
  * One process computes every such kind (`SCAN_MAKERS.kinds`: the city's modules, 4-5 s of their
  * own, loaded once). The scan starts it before its first test (`startMade`) and awaits it in the kinds'.
  */
+import { createHash } from "node:crypto";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,9 +45,14 @@ export const makerInputs = (): string[] => [...new Set([...moduleClosure([rel(MA
 const MAKER_DATA = ["data/osm", "packages/app/public/map"];
 
 let key: string | undefined;
+/** The tiles the process loads (`SEKI_MAP_TILES`, ADR-0114 E4): a scan of some tiles keeps its findings apart from the whole city's. */
+const loadedTiles = (): string => {
+  const tiles = process.env.SEKI_MAP_TILES ?? "";
+  return tiles === "" ? "" : `-t${createHash("sha256").update(tiles).digest("hex").slice(0, 8)}`;
+};
 const CACHE = processCache({
   dir: join(REPO, "node_modules/.cache/seki-scan"),
-  key: () => (key ??= filesKey(REPO, makerInputs())),
+  key: () => (key ??= `${filesKey(REPO, makerInputs())}${loadedTiles()}`),
   argv: (name, file, arg) => ["--experimental-transform-types", "--disable-warning=ExperimentalWarning", "--import", RESOLVE, MAKE, name, file, arg],
 });
 
