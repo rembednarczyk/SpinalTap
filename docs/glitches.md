@@ -2932,9 +2932,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1180 Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
 - Ważność: S3 · Zasięg: auto przy ścianie uskoku terenu, kontakt bokiem
 - Opis: Weryfikacja #1492 (v1492e, ślad datsuna 45°, spadek 2,46 m, gaz 1): kontakt boku nadwozia ze ścianą uskoku przewraca auto, które po obrocie jedzie dalej i przewraca się ponownie co ok. 50 m.
-- Status: zgłoszone
+- Status: w naprawie (gałąź worktree-agent-a20d8084b7887aaee, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto jadące wzdłuż ściany uskoku bokiem do niej nie przewraca się
+- g1180 (14.12): nie odtwarza się na main 3a2495b7. Sonda (4 modele, 300 przebiegów, gaz 1): zjazd z uskoku 2,46/3,08 m pod kątem 30/45/75/90° przez 120 s, 3+ przewrotki: b9ace2be (#1492) 12 z 192 (datsun 45° 2,46/0,62: 3, jak w v1492e), main 0; jazda dolnym poziomem przy licu 1-3,7 m (bok 0,05-0,8 m od lica, zbieżność 0-5°, 30 s), choć jedna przewrotka: b9ace2be 25 z 108 (do 23, raz NaN), main 0. Ten sam mechanizm co G-1179: bisekcja testu strażnika: przed #1542 pada 10 z 10, na 0b354c37 (G-1195) 1, od bd4a5157 (ADR-0120 E4, #1668) 0. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-wall.test.ts (10 przebiegów, które padały na b9ace2be); mutacje docs/mutacje/g1180.json: bez kontaktu nadwozia i bez lica jako ściany (FACE.reach 0) pada. Do zamknięcia (g-archive) po scaleniu.
 
 ### G-1181 Miejsce obrotu auta (spotFor) nie widzi brył: przesuwa przez płoty, żywopłoty i na zaparkowane auta
 - Ważność: S3 · Zasięg: przewrócone auto przy płotach, żywopłotach, parkingach; zbocza (Szkolna), Plac Zamkowy 722,284
@@ -2946,9 +2947,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1182 Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone ok. 40° bokiem
 - Ważność: S3 · Zasięg: uskoki ok. 1 m, krawędź 0,3–1,2 m; van przodem przy uskoku 2,25 m
 - Opis: Raport G-1158 runda 5 i v1492d: przodem nad uskokiem 1 m (krawędź 1,2 m) auto śpi na brzuchu, koła w powietrzu, przechył ok. 25°; bokiem nad uskokiem 1 m (krawędź 0,3–0,8 m) śpi przechylone ok. 40° i nie liczy się jako przewrócone; van przodem nad uskokiem 2,25 m (krawędź 0,15 m) z pełnym gazem wisi 120 s oparty o ścianę (up 0,89). Stan sprzed rundy 5.
-- Status: zgłoszone
+- Status: w naprawie (gałąź worktree-agent-a20d8084b7887aaee, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto nad uskokiem nie zasypia z kołami w powietrzu ani przechylone ponad próg przewrócenia
+- g1182 (14.12): nie odtwarza się na main 3a2495b7. Sonda (4 modele, 124 przebiegi): bez kierowcy nad uskokiem 0,75-1,25 m przodem (krawędź 1-1,4 m) i bokiem (0,2-0,8 m), 20 s, śpi przechylone (up < 0,95) albo z kołem w powietrzu: b9ace2be (#1492) 52 z 84 (sedan przodem 1/1,2: up 0,90, koła 0000; bokiem 1/0,5: up 0,77, jak w raporcie rundy 5), main 0, każde śpi na czterech kołach z up 1,00; pełny gaz przodem nad uskokiem 1,25-2,75 m, 120 s, stoi przechylone ponad 30 s: b9ace2be 5 z 40 (118-119 s), main 0. Van 2,25/0,15 z v1492d nie wisiał już na b9ace2be (runda 6). Bisekcja testu strażnika: przed #1542 pada 10 z 10, na 0b354c37 (G-1195) 8, od 3f91295d (G-1198, #1549: gęste punkty podłogi i highCentred) 0. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-sleep.test.ts (10 przebiegów, które padały na b9ace2be); mutacje docs/mutacje/g1182.json: overturned bez highCentred, overturned z samego przechyłu i rzadkie punkty podłogi pada. Do zamknięcia (g-archive) po scaleniu.
 
 ### G-1183 Opona z niezerowym kątem poślizgu przy prędkości bliskiej zera rozpędza auto bez gazu
 - Ważność: S3 · Zasięg: model opony tyre.ts, każde auto
