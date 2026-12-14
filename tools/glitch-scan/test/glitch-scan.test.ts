@@ -150,6 +150,7 @@ import { abutmentSteps } from "./deck-abutment";
 import { kerbSteps } from "./deck-kerb";
 import { madeFindings, startMade } from "./scan-cache";
 import { MAP_TILES_ENV, SCAN_TILES_ENV, idList, scanScope } from "../src/scan-tiles.ts";
+import { startKeeping } from "../src/tile-memory.ts";
 import { readIndex } from "../../osm-import/src/tile-files.ts";
 import { CONTENT_REACH } from "../../../packages/sim/src/content/lublin/content-reach.generated";
 import { type MadeKind, cityPatrolLanes, cityWalkBlocked, readSourceOsm } from "./scan-makers";
@@ -3325,6 +3326,8 @@ describe("the glitch scan against its baseline (ADR-0054)", () => {
   const mode = process.env.GLITCH_BASELINE;
   // ADR-0114 E4: with `SEKI_SCAN_TILES` (`pnpm scan:tiles`) the keys of those tiles alone, against their part of the base.
   const scope = scanScope(idList(process.env[SCAN_TILES_ENV]), idList(process.env[MAP_TILES_ENV]), readIndex(), CONTENT_REACH);
+  // ADR-0114 E4 part 2: a scan of tiles keeps their findings under their fingerprints (`pnpm scan:tiles --changed`).
+  const keep = scope.tiles ? startKeeping(scope.tiles, idList(process.env[MAP_TILES_ENV]), readIndex(), CONTENT_REACH) : undefined;
   const found: Record<string, Finding[]> = {};
   const diffs: { d: KindDiff; keys: Map<string, FoundKey>; base: Map<string, number> }[] = [];
   afterAll(() => {
@@ -3334,6 +3337,7 @@ describe("the glitch scan against its baseline (ADR-0054)", () => {
     mkdirSync("reports", { recursive: true });
     writeFileSync("reports/glitch-scan.json", JSON.stringify({ ...(scope.tiles ? { tiles: scope.tiles } : {}), counts, keys, found }, null, 2));
     writeFileSync("reports/glitch-scan-diff.txt", lines.length ? `${lines.join("\n")}\n` : "");
+    if (keep && diffs.length === Object.keys(CHECKS).length) keep(new Map(diffs.map(({ d, keys: m }) => [d.kind, m])));
     if (mode === "update" || mode === "accept") {
       for (const { d, keys: m, base } of diffs) writeKind(BASE, d.kind, scope.baseAfter(readKind(BASE, d.kind), mode === "accept" ? accepted(m) : pruned(base, m)));
       if (!scope.tiles && diffs.length === Object.keys(CHECKS).length) for (const k of baseKinds(BASE)) if (!(k in CHECKS)) dropKind(BASE, k);

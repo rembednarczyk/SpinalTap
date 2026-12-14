@@ -136,12 +136,17 @@ Kody: 0 gotowe, 1 nowe klucze z --fail-on-new albo brak bazy strony, 2 zły argu
 Skan glitchy wybranych kafli (ADR-0114 E4): wczytuje kafle celu, ich zasięg treści
 (CONTENT_REACH), 8 sąsiadów i kafle dzielnic z kuracją, porównuje z bazą tylko klucze celu.
 Użycie: pnpm scan:tiles <kafel|dzielnica>... [-- <argumenty vitest, np. -t rodzaj>]
+       pnpm scan:tiles --changed   (E4 cz. 2: tylko kafle o zmienionym skrócie wejść, reszta z pamięci)
   np. pnpm scan:tiles nabrzeze      pnpm scan:tiles 9_0 10_0
 Wejście: kafel to id z packages/app/public/map/index.json (np. 9_0), dzielnica to przedrostek
   id chunków (np. nabrzeze); GLITCH_BASELINE=accept|update pisze tylko klucze kafli celu.
 Wyjście: jedna linia o kaflach, potem wynik Vitesta; raport reports/glitch-scan.json z polem
   „tiles”, więc pnpm scan:diff origin/main report porównuje tylko kafle celu.
   Klucze bez kafla („poza”, „? …”) sprawdza tylko pełny skan.
+  --changed: skan kafli zapisuje klucze każdego kafla celu pod skrótem jego wejść
+  (node_modules/.cache/seki-scan-tiles); kafle bez zapisu pod obecnym skrótem skanuje, zapisane
+  porównuje z bazą bez skanu; raport obejmuje wszystkie kafle (pole „kept”: z pamięci).
+  Bez GLITCH_BASELINE i argumentów vitest.
 Kody: kod Vitesta (0 bez nowych kluczy), 2 zły argument.
 ```
 
