@@ -5,12 +5,25 @@
  * process: a tool's own city (`setLublinTables`) stays. The traffic's net the same way (ADR-0115
  * B3c5c2): the table of routes and every tile's `traffic` layer, the reader made over them by the
  * simulation on first use (`traffic-source.ts`).
+ *
+ * `SEKI_MAP_TILES=<id>,<id>…` (ADR-0114 E4, `pnpm scan:tiles`): the city's tables of those tiles
+ * alone, for the scan of some tiles; the traffic's net stays whole (its table of routes names every
+ * tile). An id not in the index throws.
  */
 import { hasLublinTables, setLublinTables } from "../../../packages/sim/src/content/lublin/tile-slot.ts";
 import { hasTrafficSource, setTrafficSource } from "../../../packages/sim/src/content/lublin/traffic-slot.ts";
 import { readCity, readIndex, readLayer, readRoutes } from "./tile-files.ts";
 
-if (!hasLublinTables()) setLublinTables(readCity());
+const onlyTiles = (): ReadonlySet<string> | undefined => {
+  const ids = (process.env.SEKI_MAP_TILES ?? "").split(",").filter((s) => s !== "");
+  if (ids.length === 0) return undefined;
+  const known = new Set(readIndex().tiles.map((t) => t.id));
+  const unknown = ids.filter((id) => !known.has(id));
+  if (unknown.length > 0) throw new Error(`SEKI_MAP_TILES: no tile ${unknown.join(", ")} in map/index.json`);
+  return new Set(ids);
+};
+
+if (!hasLublinTables()) setLublinTables(readCity(undefined, true, onlyTiles()));
 if (!hasTrafficSource()) {
   const index = readIndex();
   setTrafficSource({ tiles: { index, table: readRoutes(), layers: new Map(index.tiles.map((t) => [t.id, readLayer(t.id, "traffic")] as const)) } });
