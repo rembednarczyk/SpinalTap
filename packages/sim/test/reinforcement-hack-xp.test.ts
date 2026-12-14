@@ -10,7 +10,7 @@ import { ALLEY_START, alleySim, collect, input } from "./helpers";
  */
 
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
-const HEAT: HeatState = { level: 2, faction: "hebi", searching: true, lastKnown: ALLEY_START, searchLeft: 30, cooldown: 0 };
+const HEAT: HeatState = { level: 2, faction: "tessen", searching: true, lastKnown: ALLEY_START, searchLeft: 30, cooldown: 0 };
 
 type Holder = { holder: { domain: DomainState } };
 const setDomain = (sim: Simulation, change: (d: DomainState) => DomainState): void => {

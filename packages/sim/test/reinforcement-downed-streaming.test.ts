@@ -15,11 +15,11 @@ import { CROUCH, offset, quietStreet, takeDown } from "./takedown-scenes";
 
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
 const hash = (sim: Simulation) => stateHash(sim.snapshot(null, "t", ""));
-const HEAT: HeatState = { level: 1, faction: "hebi", searching: true, lastKnown: null, searchLeft: 4, cooldown: 0 };
+const HEAT: HeatState = { level: 1, faction: "tessen", searching: true, lastKnown: null, searchLeft: 4, cooldown: 0 };
 
 const theDowned = (sim: Simulation) => sim.world.with("downed").entities.find((b) => b.security?.n === 1);
 
-/** Plac Litewski with Hebi's heat up and its first reinforcement knocked out (or killed), the player then `far` metres east of it. */
+/** Plac Litewski with Tessen's heat up and its first reinforcement knocked out (or killed), the player then `far` metres east of it. */
 const leftBehind = (seed: number, dead: boolean, far: number): Simulation => {
   const start = quietStreet(seed);
   const fresh = roundTrip(start.snapshot(null, "t", ""));
@@ -28,7 +28,7 @@ const leftBehind = (seed: number, dead: boolean, far: number): Simulation => {
   p.posture!.crouched = true;
   p.posture!.amount = 1;
   p.posture!.prevAmount = 1;
-  const g = sim.world.add(reinforcementEntity(4000, 1, sim.tick, "hebi_ganger", offset(sim, 0, 1.2), enemyScalingOf(sim.domain)));
+  const g = sim.world.add(reinforcementEntity(4000, 1, sim.tick, "tessen_guard", offset(sim, 0, 1.2), enemyScalingOf(sim.domain)));
   g.hackFx = { pinged: 0, blind: 100, crippled: 0 };
   sim.session.watch.sent = 1;
   takeDown(sim, dead);

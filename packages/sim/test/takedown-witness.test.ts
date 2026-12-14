@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, WITNESS_CALL_SECONDS } from "@seki/core";
-import { TAKEDOWN_TIME, escortEntity, takedownDistance } from "../src";
+import { TAKEDOWN_TIME, escortEntity, gangerEntity, takedownDistance } from "../src";
 import { collect, run, teleportPlayer } from "./helpers";
 import { CROUCH, camera, offset, patrol, quietStreet, stallholder, takeDown, ticks, victim } from "./takedown-scenes";
 
@@ -32,7 +32,24 @@ describe("witnesses of a takedown (ADR-0065)", () => {
         lethal ? [["assault", "patrol", w.id], ["murder", "patrol", w.id]] : [["assault", "patrol", w.id]],
       );
       expect(sim.domain.heat.level).toBe(lethal ? 2 : 1);
-      expect(sim.domain.heat.faction).toBe("hebi");
+      expect(sim.domain.heat.faction).toBe("tessen");
+    }
+  });
+
+  it("a Hebi ganger on its own ground is no witness: the security is Tessen's in every district (ADR-0116 question 3)", () => {
+    for (const lethal of [false, true]) {
+      const sim = quietStreet();
+      const guard = victim(sim);
+      // Where the patrol of the test above stands, looking at her: a member of the Rynek's gang.
+      const g = gangerEntity(4100, { key: "hebi-4100", position: offset(sim, 7, 0), yaw: -Math.PI / 2 }, null, 80, sim.player()!.chunk ?? "");
+      g.ai = { ...g.ai!, territory: "rynek" };
+      sim.world.add(g);
+      const done = collect<DomainEvents["TakedownDone"]>(sim, "TakedownDone");
+      const reports = collect(sim, "CrimeReported");
+      takeDown(sim, lethal);
+      expect(done).toEqual([{ target: guard.id, lethal, witnessed: false }]);
+      expect(reports).toEqual([]);
+      expect(sim.domain.heat.level).toBe(0);
     }
   });
 

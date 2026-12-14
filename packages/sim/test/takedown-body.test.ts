@@ -120,7 +120,7 @@ describe("a body found (ADR-0065)", () => {
     expect(finder?.civilian?.crowd?.state).toBe("fleeing");
     // The street around the body takes fright, as at a death (ADR-0029).
     expect(noise.filter((d) => d.kind === "body").map((d) => d.sourceId)).toEqual([c.id]);
-    // A Hebi patrol walks over to it too, but calls nobody: no heat for a civilian.
+    // A Tessen patrol walks over to it too, but calls nobody: no heat for a civilian.
     const g = patrol(sim, 4100, { ...c.position, x: c.position.x + 10 }, -Math.PI / 2);
     run(sim, ticks(3), CROUCH);
     expect(found.at(-1)).toEqual({ body: c.id, finder: g.id });

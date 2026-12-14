@@ -166,7 +166,7 @@ describe("clearing corpses away (ADR-0119 E2)", () => {
     teleportPlayer(sim, { ...guard.position, z: guard.position.z - 5 }, 0);
     fell(sim, guard);
     expect(corpse(sim, guard.id)?.downed.dead).toBe(true);
-    const r = sim.world.add(reinforcementEntity(4700, 1, sim.tick, "hebi_ganger", besideHer(sim, 2, 2), enemyScalingOf(sim.domain)));
+    const r = sim.world.add(reinforcementEntity(4700, 1, sim.tick, "tessen_guard", besideHer(sim, 2, 2), enemyScalingOf(sim.domain)));
     sim.session.watch.sent = 1;
     fell(sim, r);
     expect(corpse(sim, r.id)?.downed.dead).toBe(true);
@@ -187,7 +187,7 @@ describe("clearing corpses away (ADR-0119 E2)", () => {
     // The deptak by Plac Łokietka, as the reinforcements' own tests (G-179), its gangers gone.
     const start = alleySim({ seed: 21 });
     const fresh = start.snapshot(null, "t", "");
-    const heat: HeatState = { level: 3, faction: "hebi", searching: true, lastKnown: ALLEY_START, searchLeft: 30, cooldown: 0 };
+    const heat: HeatState = { level: 3, faction: "tessen", searching: true, lastKnown: ALLEY_START, searchLeft: 30, cooldown: 0 };
     const sim = Simulation.fromSnapshot({ ...fresh, domain: { ...fresh.domain, heat } });
     for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
     const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
