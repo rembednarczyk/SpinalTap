@@ -326,6 +326,18 @@ export const generate = (
   covers?: readonly Cover[],
 ): Generated => generateMap(withBuiltSites(data, lod1), src, chunks, added, lod1, lod2, covers);
 
+/**
+ * Every water area of the data, near the built chunks or not: whether a river's line is drawn as a
+ * polygon already is read along its whole course (`coveredByWater`), so the same whichever chunks
+ * are built. Of the built chunks' only, Podzamcze alone laid the Bystrzyca's band the whole city
+ * does not (ADR-0114 E4 cz. 3).
+ */
+const waterRings = (areas: readonly Area[]): (readonly Pt[])[] =>
+  areas.flatMap((a) => {
+    const b = areaBand(a);
+    return b?.surface === "water" ? [b.ring] : [];
+  });
+
 /** `generate` on the map as it would have caught up with the buildings finished on its sites (G-872, `built-sites.ts`). */
 const generateMap = (
   data: OsmData,
@@ -363,18 +375,13 @@ const generateMap = (
   // The ground is laid as far past the chunks as the kerbs' fills in them read it (G-522).
   const nearGround = (pts: readonly Pt[]) => nearAny(pts, rectsFill);
   const areaBands: (Band & { box: Rect })[] = [];
-  // Every water area of the data, near the chunks or not: whether a river's line is drawn as a
-  // polygon already is read along its whole course (`coveredByWater`), so the same whichever chunks
-  // are built. Of the built chunks' only, Podzamcze alone laid the Bystrzyca's band the whole city
-  // does not (ADR-0114 E4 cz. 3).
-  const water: Pt[][] = [];
   for (const a of areas) {
     const b = areaBand(a);
-    if (b?.surface === "water") water.push(b.ring);
     if (b && nearGround(b.ring)) areaBands.push({ ...b, box: ringBounds(b.ring) });
   }
   const holed = new Set(areas.filter((a) => a.holes > 0).map((a) => a.id));
   const bands = openPavings(areaBands, (b) => !holed.has(b.source));
+  const water = waterRings(areas);
   const rects = chunks.map((c) => c.rect);
   const tunnels = streetLevelTunnels(data);
   // Paved only where it runs through a building: elsewhere it may pass under a street of its own.
