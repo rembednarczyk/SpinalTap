@@ -2952,9 +2952,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1183 Opona z niezerowym kątem poślizgu przy prędkości bliskiej zera rozpędza auto bez gazu
 - Ważność: S3 · Zasięg: model opony tyre.ts, każde auto
 - Opis: Raport G-1158 runda 6: wheel.alpha zostawał z upadku i auto stojące bez gazu pełzło 0,03 → 0,26 m/s w 8 s, także na płaskim; z alpha 0 stoi. Runda 6 zeruje alpha przy obrocie na koła, ale ten sam stan może powstać inną drogą (model poślizgu przy v≈0 bez relaksacji).
-- Status: zgłoszone
+- Status: w PR (worktree-agent-af12ea503b0c96244, 81cd9d9e); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: auto na płaskim z niezerowym alpha i bez gazu stoi
+- 14.12 (naprawiacz): przyczyna w tyreForces: koło bez gruntu w zasięgu zachowywało alpha z poślizgu lub upadku; teraz je zeruje. Test packages/sim/test/vehicle-tyre-air.test.ts (auto upuszczone z 0,4 m z alpha 0,3-1,4: przed 0,12-3,7 m bokiem do 6,1 m/s, po < 5 cm). Zostaje osobno: pełzanie w bok na zboczu poprzecznym z kierowcą bez pedałów (alpha 0, przeciek relaksacji v0) i odbicie ok. 1 m/s po poślizgu bokiem do zatrzymania.
 
 ### G-1184 Test świateł drona przyjmuje pasek reklamy sterczący 12 cm z ekranu (wersja z pudełek)
 - Ważność: S4 · Zasięg: drony reklamowe, daleki LOD i bliski bez pliku (boxDrone)
