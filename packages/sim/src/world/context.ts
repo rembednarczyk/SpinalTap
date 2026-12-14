@@ -56,6 +56,11 @@ export interface SessionState {
    * by the interaction system only when it holds the prompt, like `takedownTarget`.
    */
   bodyTarget: { readonly id: EntityId; readonly distance: number } | null;
+  /**
+   * The interact key held down on a body with loot in it (ADR-0119 E3): its id and the seconds held.
+   * Let go before `CARRY_HOLD_SECONDS` it searches the body, held that long it picks it up. Transient, not saved.
+   */
+  bodyHold: { readonly id: EntityId; readonly held: number } | null;
   /** The free hiding place in reach of the carried body, null when none: the key hides it there. */
   hideSpot: EntityId | null;
   /** Room beside the player to put the carried body down (G-479); recomputed every step, not saved. */
@@ -223,6 +228,7 @@ export const freshSession = (): SessionState => ({
   attackLock: false,
   carrying: null,
   bodyTarget: null,
+  bodyHold: null,
   hideSpot: null,
   dropRoom: true,
   pendingDifficulty: null,

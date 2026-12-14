@@ -58,10 +58,18 @@ export const glitchKeyframes = (motion: boolean): Keyframe[] =>
 
 const animatable = (el: Element): el is HTMLElement => typeof (el as HTMLElement).animate === "function";
 
-/** One burst on `el`; nothing where the browser has no Web Animations (old engines, jsdom). */
+/** The burst running on each element. */
+const running = new WeakMap<Element, Animation>();
+
+/**
+ * One burst on `el`; nothing where the browser has no Web Animations (old engines, jsdom). A new burst replaces
+ * the one still running: added to each other, a few skips within one frame (taps on a slow phone, a test) stacked
+ * their drop-shadows, and a frame under that many filters took minutes under SwiftShader.
+ */
 export const glitch = (el: Element, ms: number, motion: boolean): void => {
   if (!animatable(el)) return;
-  el.animate(glitchKeyframes(motion), { duration: ms, composite: "add" });
+  running.get(el)?.cancel();
+  running.set(el, el.animate(glitchKeyframes(motion), { duration: ms, composite: "add" }));
 };
 
 /** A band of interference across a window coming up (PodRcr's `malf-band`), gone when its run ends. */
