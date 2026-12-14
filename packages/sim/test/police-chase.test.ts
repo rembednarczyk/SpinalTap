@@ -1,14 +1,15 @@
 import { type DomainState, type HeatState, NO_HEAT, type SaveSnapshot, type Vec3, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
-import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
 import { CALL_REACH } from "../src/content/police-reach";
 import { SECURITY_ENTRIES } from "../src/content/devices";
 import { patrolBeats } from "../src/world/police-patrol";
 import { CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, onTheHunt, seenAway } from "../src/world/police-chase";
 import { type PoliceDispatch, type PoliceUnit, callPolice, freshDispatch } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
-import { nearestLanePoint } from "../src/world/police-lanes";
+import { lanePointsNear, nearestLanePoint } from "../src/world/police-lanes";
+import { poseOn } from "../src/world/police-driver";
 import { carAt, run, teleportPlayer } from "./helpers";
 import { placeEntity } from "../src/world/vehicle/world-car";
 
@@ -86,6 +87,21 @@ const closest = (sim: Simulation): number => {
   return least;
 };
 
+/**
+ * The lanes across a car of Tessen's (more than 30° off its heading) within 4 m of its middle (`CROSS_ROOM`): its half
+ * length and a car of the traffic's half width. None where one parks: the traffic stops before it for good (v1742c).
+ */
+const crossings = (sim: Simulation): string[] =>
+  sim.world.with("car", "police").entities.flatMap((c) =>
+    lanePointsNear(c.position.x, c.position.z, 4)
+      .filter((q) => {
+        const r = TRAFFIC_ROUTES[q.route]!;
+        const [a, b] = [pointAt(r.points, Math.max(0, q.s - 0.5)), pointAt(r.points, Math.min(r.length, q.s + 0.5))];
+        return Math.abs((b.x - a.x) * Math.sin(c.yaw) + (b.z - a.z) * Math.cos(c.yaw)) / Math.hypot(b.x - a.x, b.z - a.z) < Math.cos(Math.PI / 6);
+      })
+      .map((q) => `${c.id}: ${TRAFFIC_ROUTES[q.route]!.street}#${q.route} ${q.d.toFixed(1)} m`),
+  );
+
 /** She at the wheel of a sedan standing `aside` m right of Grafa's lane `s` m along it (the rule reads only that she drives, `session.driving`). */
 const atTheWheel = (sim: Simulation, s: number, aside = 4): void => {
   const p = lanePose(GRAFA, s, aside);
@@ -108,7 +124,7 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     }
   });
 
-  it("no car goes where she was last seen farther than CHASE_LANE off a lane, or farther than the call's reach from her", () => {
+  it("no car goes where she was last seen farther than CHASE_LANE off a lane", () => {
     // Within 70 m of her (240 m along Grafa), the point nearest her as far from the nearest lane (any) as wanted: 2 m short of it and past it.
     const off = (d: number): Vec3 => {
       const her = onGrafa(240, 7);
@@ -124,7 +140,6 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
       // `CHASE_LANE` (30 m) between them.
       ["28 m off the lanes", off(28), onGrafa(240, 7), 1],
       ["32 m off the lanes", off(32), onGrafa(240, 7), 0],
-      [`she ${CALL_REACH + 5} m on`, onGrafa(240), onGrafa(240 + CALL_REACH + 5), 0],
     ];
     for (const [name, at, her, cars] of cases) {
       const sim = game(3);
@@ -213,6 +228,38 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     expect(foot).toBe(0);
   });
 
+  it("by W-3, she last seen 93 and 124 m off along her lane (past the call's reach): Tessen's support comes by car to the reach's edge, none on foot (seeds 2 and 3, v1742c)", () => {
+    for (const seed of [2, 3])
+      for (const off of [93, 124]) {
+        const name = `seed ${seed}, ${off} m`;
+        const sim = game(seed);
+        const [entry, lane] = SECURITY_ENTRIES.filter((p) => p.x > 2000)
+          .map((p) => [p, nearestLanePoint(p.x, p.z)!] as const)
+          .filter(([, l]) => l.d > 14)
+          .sort((a, b) => a[1].d - b[1].d)[0]!;
+        const r = TRAFFIC_ROUTES[lane.route]!;
+        const her = lanePose(r, lane.s, 0);
+        teleportPlayer(sim, ground(her.x, her.z, 0.05), Math.atan2(her.x - entry.x, her.z - entry.z));
+        const seen = lanePose(r, lane.s + off <= r.length ? lane.s + off : lane.s - off, 0);
+        const at = ground(seen.x, seen.z, 0.05);
+        expect(flat(at, sim.player()!.position), name).toBeGreaterThan(CALL_REACH);
+        let foot = 0;
+        held(sim, tessen(3, at), 3 * 60, () => {
+          foot = Math.max(foot, tessenMen(sim).length);
+          return false;
+        });
+        // Before: 4 of Tessen's on foot at once, no car (the call was farther than `CALL_REACH` from her).
+        expect(foot, name).toBe(0);
+        expect(units(sim).length, name).toBeGreaterThan(0);
+        // Each to the lane by the reach's edge, within the ring of lanes the searches read, its crew to walk on to the place.
+        for (const u of units(sim)) {
+          expect(flat(u.call.at, at), name).toBeLessThan(1e-9);
+          const end = poseOn(u.path, u.path.length);
+          expect(Math.hypot(end.x - her.x, end.z - her.z), name).toBeLessThan(CALL_REACH + 3);
+        }
+      }
+  });
+
   it("after her in a car, the crew stays in", () => {
     const sim = game(3);
     atTheWheel(sim, 300);
@@ -242,6 +289,8 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     expect(steps * STEP, name).toBeLessThan(60);
     // No two bodies overlap (their boxes' gap below 0): parked in a row, metres apart (before: 0.00 m, on one spot).
     expect(worst, name).toBeGreaterThan(2);
+    // None on the crossing with Mełgiewska 8 m short of the place (before: the second at 232-233 m, its lanes 0.8-1.6 m off).
+    expect(crossings(sim), name).toEqual([]);
     holder(sim).domain = { ...holder(sim).domain, heat: NO_HEAT };
     run(sim, (CHASE_SECONDS + 1) * 60);
     expect(units(sim).map((u) => u.stage), name).toEqual(units(sim).map(() => "remount"));
@@ -272,6 +321,7 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     });
     expect(units(sim).map((u) => u.stage), `seed ${seed}`).toEqual(["engage", "engage", "engage"]);
     expect(worst, `seed ${seed}`).toBeGreaterThan(0.5);
+    expect(crossings(sim), `seed ${seed}`).toEqual([]);
   };
 
   it("on foot at the end of Grafa, three cars at heat 3 park in a row in the order they come (seed 2)", () => atTheEnd(2));

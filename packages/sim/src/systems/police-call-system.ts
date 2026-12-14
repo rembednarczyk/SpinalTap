@@ -9,10 +9,11 @@ import { driveHeightAt } from "../world/drive-surface";
 import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
+import { rowSpot } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId, patrolOn } from "../world/police-patrol";
-import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, callPolice, onCall } from "../world/police-unit";
+import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
 import { CHASE_SECONDS, PARK_GAP, chaseGoal, chaseLacks, keptOnHunt, seenAway, tessenHunts } from "../world/police-chase";
 import { v3 } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
@@ -128,20 +129,26 @@ const PARKED: readonly PoliceStage[] = ["arrive", "dismount", "engage", "remount
 
 /**
  * Where along its way a unit lines up (stage 6b, v1742 round 2): `PARK_GAP` short of the nearest unit parked on its way
- * (across it by `LINE_SIDE` at most) within the last `PARK_GAP · MAX_UNITS` of it; Infinity with none. The cars to one
- * place park in a row in the order they come, the first at the place, each next behind the last: none has to get by
- * one parked (an order fixed at the call made the first there close the lane to one whose place lay past it).
+ * (across it by `LINE_SIDE` at most) within the last `PARK_GAP · MAX_UNITS` of it, then back off the crossings and the
+ * corners (`rowSpot`); Infinity with none. The cars to one place park in a row in the order they come, the first at the
+ * place, each next behind the last: none has to get by one parked (an order fixed at the call made the first there
+ * close the lane to one whose place lay past it). One still driving there with less of its way to go (the lower id on a
+ * tie) is in the row ahead too: its place behind it is known before it stops, so the next brakes for it in time
+ * (v1742c: it came on 4 m past its place, onto the crossing); `firm` only of those parked: it stands there for good.
  */
-const lineUp = (ctx: SimContext, u: PoliceUnit): number => {
-  let at = Infinity;
+const lineUp = (ctx: SimContext, u: PoliceUnit): { at: number; firm: boolean } => {
+  let [at, firm] = [Infinity, false];
+  const toGo = (o: PoliceUnit): number => o.path.length - o.along;
   for (const o of ctx.session.police.units) {
-    if (o === u || !PARKED.includes(o.stage)) continue;
+    const parked = PARKED.includes(o.stage);
+    if (o === u || !(parked || (o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;
     const p = spotOf(ctx, o);
     const a = progressOn(u.path, p.x, p.z, u.along, 0, u.path.length - u.along + 1);
     const on = poseOn(u.path, a);
-    if (a > u.along && u.path.length - a <= PARK_GAP * MAX_UNITS && flat(on, p) <= LINE_SIDE) at = Math.min(at, a - PARK_GAP);
+    if (a > u.along && u.path.length - a <= PARK_GAP * MAX_UNITS && flat(on, p) <= LINE_SIDE && a - PARK_GAP <= at) [at, firm] = [a - PARK_GAP, parked];
   }
-  return at;
+  // Off the crossings and the corners: there the traffic stood before it for good (v1742c).
+  return { at: at === Infinity ? at : rowSpot(u.path, at), firm };
 };
 
 /** A unit coming in from further off: the patrol of the beat nearest the call, on a lane `COME_IN` of driving short of it, out of her sight. */
@@ -189,10 +196,10 @@ const disembody = (ctx: SimContext, e: Car): void => {
   ctx.streamer.streamedOut.add(e.id);
 };
 
-/** Answers a call: the nearest free patrol, or one coming in; none at all with `MAX_UNITS` out or no lane near the call. */
-const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall): void => {
+/** Answers a call at `to` (the hunt's, `chaseGoal`), else at the lane's point nearest it: the nearest free patrol, or one coming in; none at all with `MAX_UNITS` out or no lane near the call. */
+const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall, to: LanePoint | null = null): void => {
   const d = ctx.session.police;
-  const near = nearestLanePoint(call.at.x, call.at.z);
+  const near = to ?? nearestLanePoint(call.at.x, call.at.z);
   if (d.units.length >= MAX_UNITS || !near) return;
   const goal = { route: near.route, s: near.s };
   const free = patrolBeats()
@@ -230,11 +237,11 @@ export const pullUp = (ctx: SimContext, patrol: Entity, at: Vec3): void => {
   const d = ctx.session.police;
   if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return;
   const r = TRAFFIC_ROUTES[st.route]!;
-  // Short of her if she stands on its lane ahead (`SHORT_OF_HER`), as far as its stop lets it.
+  // Short of her if she stands on its lane ahead (`SHORT_OF_HER`), braking harder than at 4 m/s² if it must: never on her (v1742c).
   const her = projectOn(r.points, at.x, at.z);
   const stop = st.s + (st.v * st.v) / (2 * 4);
-  const ahead = her.s > st.s && her.d < SHORT_OF_HER ? her.s - SHORT_OF_HER : Infinity;
-  const to = Math.max(stop + 1, Math.min(stop + PULL_UP, ahead));
+  const ahead = her.s > st.s && her.d < SHORT_OF_HER;
+  const to = ahead ? Math.max(st.s + 1, Math.min(stop + PULL_UP, her.s - SHORT_OF_HER)) : stop + PULL_UP;
   if (to > r.length) return;
   const points = slice(r.points, st.s, to);
   takeCall(ctx, { unit: st.patrol.unit, path: lanePath(points, points.map(() => r.speed)), live: patrol }, { at: { ...at }, kind: "secure", seconds: CHASE_SECONDS });
@@ -357,11 +364,11 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
 const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car | null, dt: number): boolean => {
   // Its end: its way's, or its place in the line of cars parked by it.
-  const line = lineUp(ctx, u);
+  const { at: line, firm } = lineUp(ctx, u);
   const end = Math.min(u.path.length, line);
   if (!body) {
     u.along = Math.max(u.along, Math.min(end, u.along + speedOn(u.path, u.along) * paceOf(u) * dt));
-    return u.along >= end - ARRIVED.gap;
+    return u.along >= end - ARRIVED.gap && (firm || end === u.path.length);
   }
   const car = body.car;
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
@@ -370,7 +377,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
   const gap = Math.min(gapAhead(car, u.path, u.along, near, u.aside), line - u.along + STOP_GAP);
   u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside);
-  if (line < u.path.length && line - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
+  if (firm && line < u.path.length && line - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
   u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;
@@ -427,9 +434,10 @@ export const policeCallSystem: System = {
     const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
     const lacks = chaseLacks(d, heat, ctx.tick, ctx.dt);
     if (d.calls.length === 0 && d.units.length === 0 && lacks === 0) return;
-    const to = lacks > 0 && heat.lastKnown && chaseGoal(player?.position ?? null, heat.lastKnown) ? heat.lastKnown : null;
-    for (let i = 0; to && i < lacks; i++) callPolice(d, to, CHASE_SECONDS);
+    // The hunt's to its goal, by the lane within the call's reach of her (`chaseGoal`), the board's ones first.
+    const goal = lacks > 0 && heat.lastKnown ? chaseGoal(player?.position ?? null, heat.lastKnown) : null;
     for (const call of d.calls.splice(0)) dispatch(ctx, player, call);
+    for (let i = 0; goal && heat.lastKnown && i < lacks; i++) dispatch(ctx, player, { at: { ...heat.lastKnown }, kind: "secure", seconds: CHASE_SECONDS }, goal);
     const dt = ctx.dt * worldTimeScale(ctx);
     for (const u of [...d.units].sort((a, b) => a.id - b.id)) stepUnit(ctx, player, u, dt);
   },
