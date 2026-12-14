@@ -149,6 +149,10 @@ import { citySeamWorld } from "./seam-world";
 import { abutmentSteps } from "./deck-abutment";
 import { kerbSteps } from "./deck-kerb";
 import { madeFindings, startMade } from "./scan-cache";
+import { MAP_TILES_ENV, SCAN_TILES_ENV, idList, scanScope } from "../src/scan-tiles.ts";
+import { startKeeping } from "../src/tile-memory.ts";
+import { readIndex } from "../../osm-import/src/tile-files.ts";
+import { CONTENT_REACH } from "../../../packages/sim/src/content/lublin/content-reach.generated";
 import { type MadeKind, cityPatrolLanes, cityWalkBlocked, readSourceOsm } from "./scan-makers";
 import { cityChurches, cityFakeTowers, cityTowers, doubleTowers, dwellingTowers, towersOffBuilding } from "./landmark-towers";
 import { cityCrownsOffSurface } from "./landmark-crowns";
@@ -3320,6 +3324,10 @@ const MADE: readonly MadeKind[] = ["walk-blocked", "drone-low-pool"];
 
 describe("the glitch scan against its baseline (ADR-0054)", () => {
   const mode = process.env.GLITCH_BASELINE;
+  // ADR-0114 E4: with `SEKI_SCAN_TILES` (`pnpm scan:tiles`) the keys of those tiles alone, against their part of the base.
+  const scope = scanScope(idList(process.env[SCAN_TILES_ENV]), idList(process.env[MAP_TILES_ENV]), readIndex(), CONTENT_REACH);
+  // ADR-0114 E4 part 2: a scan of tiles keeps their findings under their fingerprints (`pnpm scan:tiles --changed`).
+  const keep = scope.tiles ? startKeeping(scope.tiles, idList(process.env[MAP_TILES_ENV]), readIndex(), CONTENT_REACH) : undefined;
   const found: Record<string, Finding[]> = {};
   const diffs: { d: KindDiff; keys: Map<string, FoundKey>; base: Map<string, number> }[] = [];
   afterAll(() => {
@@ -3327,18 +3335,19 @@ describe("the glitch scan against its baseline (ADR-0054)", () => {
     const keys = Object.fromEntries(diffs.map(({ d, keys: m }) => [d.kind, Object.fromEntries([...m].map(([key, f]) => [key, f.n]))]));
     const lines = diffs.flatMap(({ d }) => formatDiff(d, Infinity));
     mkdirSync("reports", { recursive: true });
-    writeFileSync("reports/glitch-scan.json", JSON.stringify({ counts, keys, found }, null, 2));
+    writeFileSync("reports/glitch-scan.json", JSON.stringify({ ...(scope.tiles ? { tiles: scope.tiles } : {}), counts, keys, found }, null, 2));
     writeFileSync("reports/glitch-scan-diff.txt", lines.length ? `${lines.join("\n")}\n` : "");
+    if (keep && diffs.length === Object.keys(CHECKS).length) keep(new Map(diffs.map(({ d, keys: m }) => [d.kind, m])));
     if (mode === "update" || mode === "accept") {
-      for (const { d, keys: m, base } of diffs) writeKind(BASE, d.kind, mode === "accept" ? accepted(m) : pruned(base, m));
-      if (diffs.length === Object.keys(CHECKS).length) for (const k of baseKinds(BASE)) if (!(k in CHECKS)) dropKind(BASE, k);
+      for (const { d, keys: m, base } of diffs) writeKind(BASE, d.kind, scope.baseAfter(readKind(BASE, d.kind), mode === "accept" ? accepted(m) : pruned(base, m)));
+      if (!scope.tiles && diffs.length === Object.keys(CHECKS).length) for (const k of baseKinds(BASE)) if (!(k in CHECKS)) dropKind(BASE, k);
       const added = diffs.flatMap(({ d }) => (mode === "accept" ? d.added.map((a) => `  + ${describeKey(d.kind, a.key)}: ${a.what}`) : []));
       const removed = diffs.reduce((n, { d }) => n + d.removed.length, 0);
       process.stdout.write(`GLITCH_BASELINE=${mode}: ${removed} key(s) removed or come down${added.length ? `, ${added.length} added:\n${added.join("\n")}` : ""}\n`);
     }
     if (lines.length) process.stdout.write(`The scan against its base (all in reports/glitch-scan-diff.txt):\n${diffs.flatMap(({ d }) => formatDiff(d)).join("\n")}\n`);
-    // The hits per cell of the map's coverage register (docs/mapa-pokrycie.md), for its report.
-    writeFileSync("reports/map-coverage-hits.json", JSON.stringify(hitsPerCell(found, MAP_CHUNKS), null, 2));
+    // The hits per cell of the map's coverage register (docs/mapa-pokrycie.md), for its report: the whole scan's.
+    if (!scope.tiles) writeFileSync("reports/map-coverage-hits.json", JSON.stringify(hitsPerCell(found, MAP_CHUNKS), null, 2));
   });
   const title = (k: string) => `finds no new place of ${k} (baseline/${k}.txt)`;
   const CITY_KINDS = ["fill-on-green", "lawn-strip-on-paving", "lawn-on-leafoff-paving", "fill-area-mismatch", "fill-gap"];
@@ -3357,8 +3366,8 @@ describe("the glitch scan against its baseline (ADR-0054)", () => {
   for (const [k, check] of Object.entries(CHECKS)) {
     it(title(k), async () => {
       found[k] = await check();
-      const keys = keysOf(k, found[k], MAP_CHUNKS);
-      const base = readKind(BASE, k);
+      const keys = scope.within(keysOf(k, found[k], MAP_CHUNKS));
+      const base = scope.within(readKind(BASE, k));
       const d = diffKind(k, base, keys);
       diffs.push({ d, keys, base });
       if (mode !== "accept" && fails(d)) expect.fail(`${formatDiff(d).join("\n")}\n(a new place of a glitch: fix it, or take it in on purpose with GLITCH_BASELINE=accept, README.md)`);
@@ -3376,7 +3385,7 @@ describe("the glitch scan against its baseline (ADR-0054)", () => {
   });
   // After every kind has run: a cell of the coverage register is `czyste` only with no hit of the scan in it.
   it("holds no hit in a cell the coverage register calls czyste (docs/mapa-pokrycie.json)", () => {
-    if (Object.keys(found).length < Object.keys(CHECKS).length) return;
+    if (scope.tiles || Object.keys(found).length < Object.keys(CHECKS).length) return;
     const register = JSON.parse(readFileSync(join(__dirname, "../../../docs/mapa-pokrycie.json"), "utf8")) as CoverageRegister;
     expect(registerProblems(register, MAP_CHUNKS, hitsPerCell(found, MAP_CHUNKS))).toEqual([]);
   });

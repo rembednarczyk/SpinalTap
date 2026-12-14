@@ -245,3 +245,45 @@ Czasy narzędzi nad całym miastem (log `seki-heavy`, pojedyncze przebiegi na ma
 - Dopóki E1 nie wejdzie, nowe dzielnice nie trafiają do main (każda dokłada ok. 3 MB paczki na km², pomiar E0).
 - Krawędzie dzielnic zostają niesprawdzone aż do scalenia całości: w tym czasie mogą tam być dziury, podwójne krawężniki i ucięte budynki. Skan je znajdzie po włączeniu kontroli krawędzi.
 - Dalszy krok (poza tym ADR): wielopoziomowe LOD dalekiego miasta dla całego Lublina (dziś `FarCity` obejmuje zestaw ręczny).
+
+## Wykonanie E4 (skan i testy per kafel)
+Decyzje użytkownika 13.12 do pytań z E3 (`docs/decyzje.md`): próg przeniesienia wyciągów ok. 10 km², magazyn w zasobach wydania na GitHubie, kolejność E4 przed E3b.
+
+### E4 cz. 1: skan wybranych kafli (13.12)
+**Pomiar przed kodem (main 7a461d28).** Pełny skan 77 s (346 testów, 323 rodzaje). Czas rozkłada się na wszystkie rodzaje: najdroższy 4,4 s (`paving-overlap-step`), dziesięć najdroższych razem 27 s. Przyspieszenie kilku rodzajów nie zmienia więc wzrostu z mapą; skan musi liczyć mniej miasta.
+
+**Podzbiór kafli.** Tabele miasta z części kafli (`readCity(dir, withProps, only)`, `SEKI_MAP_TILES` w `tiles-install.ts`) i porównanie z bazą tylko kluczy kafli celu (`SEKI_SCAN_TILES`, `scanScope` w `tools/glitch-scan/src/scan-tiles.ts`). Sieć ruchu zostaje cała (tabela tras wymienia każdy kafel). `pnpm scan:tiles <dzielnica|kafel>` wczytuje cel, jego wiersz `CONTENT_REACH`, 8 sąsiadów i kafle dzielnic z kuracją; strażnik rzuca, gdy proces wczytał mniej niż cel, zasięg i sąsiadów. `GLITCH_BASELINE=accept|update` pisze tylko klucze celu, raport ma pole `tiles`, a `scan:diff` porównuje wtedy tylko te kafle.
+
+**Rdzeń.** Treść z kuracją szuka swoich chunków po miejscu przy imporcie modułów (pawilony metra, tarasy Alchemii, deptak, pryzmaty mebli), więc bez nich import rzuca. Próba z każdym kaflem pominiętym osobno: 8 z 16 kafli jest potrzebnych przy imporcie, a bez części pozostałych rzucają trzy rodzaje kontraktów i dwa testy konkretnych budynków (G-050, G-708 na `stare-miasto-1-1`). Rdzeniem są więc wszystkie kafle dzielnic z kuracją (`CORE_DISTRICTS`). Dziś to cała mapa, więc `pnpm scan:tiles nabrzeze` wczytuje 16 z 16 kafli (71 s, wynik równy main). Surowa dzielnica nie ma takich modułów: jej skan kosztuje rdzeń i ją, niezależnie od liczby innych surowych dzielnic.
+
+**Równość z pełnym skanem (pomiar na gałęzi).**
+- Pełny skan bez zmiennych: 73 s, `scan:diff origin/main report` bez zmian (4809 → 4809).
+- Cel Nabrzeże 9_0 i 10_0, wczytane 10 z 16 kafli (bez sześciu kafli Krakowskiego, Starego Miasta i Podzamcza, których import nie wymaga): 48 s; 320 z 320 rodzajów, które przeszły, ma na celu te same klucze co pełny skan (354 klucze); `GLITCH_BASELINE=accept` nie zmienił bazy. Rzuciło pięć testów kafli pominiętych (trzy rodzaje kontraktów, G-050, G-708).
+- Cel Krakowskie −1_−1, wczytane 11 z 16 kafli: 53 s, 320 z 320 rodzajów równych (181 kluczy).
+
+**Nie zrobione w tej części.**
+- Wykrycie zmienionych kafli ze skrótu wejść i wynik reszty z pamięci podręcznej (w CI z cache akcji). Dziś skan czyta też wejścia całego miasta: wyciągi `data/osm` scalane w całości (`readSourceOsm`), `traffic-routes.json`, miasto z danych (`generatedCity`). Ich zmiana unieważnia każdy kafel, więc skrót per kafel potrzebuje najpierw podziału tych wejść (E4 cz. 2, razem z wyciągami per kafel z E3b).
+- Baza skanu w plikach per kafel: dziś plik per rodzaj, a skan kafli pisze tylko klucze celu, więc dwie dzielnice importowane równolegle zmieniają rozłączne wiersze tych samych plików.
+- Kontrole krawędzi: klucze `poza` i `? …` nie należą do żadnego kafla i sprawdza je tylko pełny skan.
+
+### E4 cz. 2: skrót wejść kafla i pamięć wyników (13.12)
+**Skrót kafla** (`tools/glitch-scan/src/tile-inputs.ts`). Każdy plik, który czyta skan, należy do kafla albo do części wspólnej. Kafla: warstwy `chunks`, `props`, `map` i wpis w indeksie. Wspólne: moduły skanu i procesów, które uruchamia, z importami (tablice `*.generated.ts` też), lockfile, konfiguracja Vitesta i każdy inny plik danych skanu (`data/*`, sieć ruchu, modele `public/city`, `docs/world`, `docs/topografia.md`, `docs/mapa-pokrycie.json`). Plik, którego podział nie zna, jest wspólny, więc nieznany czytelnik kosztuje czas, a nie przeoczoną zmianę. Skrót kafla to część wspólna i części kafli, które wczytuje jego skan (`loadTiles`). Liczenie skrótów całej mapy trwa 0,2–0,3 s.
+
+**Pamięć** (`tile-memory.ts`, `node_modules/.cache/seki-scan-tiles/<kafel>.json`). Skan kafli, który przebiegł wszystkie rodzaje i wczytał pełny zestaw `scan:tiles`, zapisuje klucze każdego kafla celu pod skrótem z chwili startu. Zapisuje znalezione klucze, nie wynik porównania, więc zmiana bazy nie wymaga skanu. `pnpm scan:tiles --changed` skanuje kafle bez zapisu pod obecnym skrótem, zapisane porównuje z bazą (`diffKind`) i pisze raport wszystkich kafli. Pełny skan nie zapisuje nic i zostaje źródłem prawdy na main i w nocnym przebiegu.
+
+**Podział wejść całego miasta (pomiar).**
+- `generatedCity` nie dzieli się per kafel. Generowanie z danymi wszystkich dzielnic nad czterema kaflami Nabrzeża daje na Nabrzeżu inny grunt niż całe miasto (`ground[27]` chunka 9_0). Tak samo z dołożoną połową pozostałych kafli. Bez jednego dalekiego kafla (3_2, −1_−1, 2_0) wynik jest równy. Generator ma więc zależność dalekiego zasięgu: zakres nie wyszedł poza część miasta.
+- Odczyt `data/osm` i `data/terrain` tylko dzielnic wczytanych kafli (próba na gałęzi) niczego by nie dał, bo `generatedCity` i tak czyta całość. Wycofany, więc surowe dane należą do części wspólnej.
+- Sieć ruchu zostaje wspólna (cz. 1: tabela tras wymienia każdy kafel).
+
+**Pomiar (gałąź, 16 kafli).**
+- Pełny skan: 76 s (346 testów).
+- `--changed` po zmianie kodu: 16 z 16 kafli, 75 s. Bez zmian: 0 z 16, 0,6 s.
+- Raport z pamięci ma klucze równe skanowi (4678 kluczy, 323 rodzaje). `scan:diff origin/main report` nie pokazuje zmian.
+- Zmiana warstwy jednego kafla unieważnia dziś 16 z 16 kafli, bo każdy kafel jest rdzeniem. Bez rdzenia unieważniłaby 4–5 kafli (cel, sąsiedzi, zasięg).
+
+**Zostaje.**
+- Lokalność generatora, czyli `generate` nad podzbiorem chunków równy całości na celu, i sieci ruchu. Dopiero wtedy surowe dane i ruch przejdą do części kafla. Zmiana generatora wymaga przeglądu kuratora.
+- Tablice `content/lublin/*.generated.ts` per kafel: dziś są kodem, a import dzielnicy je przepisuje.
+- Cache akcji w CI (`actions/cache` na `node_modules/.cache/seki-scan-tiles`), gdy zmiana surowej dzielnicy przestanie unieważniać całość.
+- Baza per kafel i kontrole krawędzi, jak w cz. 1.
