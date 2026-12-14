@@ -1,0 +1,1 @@
+Przy pościgu Tessen radiowozy jadą na sygnale tam, gdzie widziano graczkę: jeden, dwa albo trzy zależnie od poziomu; przy pieszej graczce załoga wysiada, a gdy uciekniesz dalej, radiowóz rusza za tobą (ADR-0116 6b).

@@ -1,4 +1,4 @@
-import { type DomainEvents, POLICE_SHOT_RADIUS, VEHICLE_SIZE, hm } from "@seki/core";
+import { type DomainEvents, type DomainState, POLICE_SHOT_RADIUS, VEHICLE_SIZE, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
@@ -41,12 +41,12 @@ const patrol = (sim: Simulation): Vehicle | undefined => [...sim.world].find((e)
 
 /**
  * She waits 60 m ahead of the patrol for it to come onto the street, then stands `ahead` m before it on its
- * lane: her back to it, her gun up in the air, or (`aim`) facing it, her gun on the middle of its body.
+ * lane (`aside` m right of it): her back to it, her gun up in the air, or (`aim`) facing it, her gun on the middle of its body.
  */
-const before = (sim: Simulation, ahead: number, aim = false): Vehicle => {
+const before = (sim: Simulation, ahead: number, aim = false, aside = 0): Vehicle => {
   const at = patrolAt(sim.seed, TURYSTYCZNA, sim.clock);
   const stand = (s: number) => {
-    const p = lanePose(TRAFFIC_ROUTES[at.route]!, s);
+    const p = lanePose(TRAFFIC_ROUTES[at.route]!, s, s === at.s + 60 ? 0 : aside);
     teleportPlayer(sim, ground(p.x, p.z, 0.05), p.yaw);
   };
   stand(at.s + 60);
@@ -77,6 +77,60 @@ describe("a shot at Tessen's patrol car or near it starts the hunt (ADR-0116 sta
     expect(reported).toHaveLength(0);
   });
 
+  it("the patrol that heard it pulls up and its crew gets out after her; no man of Tessen's on foot comes from anywhere else (the user's decision of 13.12)", () => {
+    const sim = game();
+    const p = before(sim, 20);
+    run(sim, 1, input({ fire: true }));
+    const unit = sim.session.police.units.find((u) => u.id === p.id);
+    expect(unit?.stage).toBe("respond");
+    for (let i = 0; i < 6 * 60 && unit!.crew.length === 0; i++) sim.step();
+    expect(unit!.crew).toHaveLength(2);
+    // Its car stopped within its stop and `PULL_UP` of where it heard the shot.
+    const car = [...sim.world].find((e) => e.id === p.id && e.car !== undefined)!;
+    expect(flat(car, p)).toBeLessThan(30);
+    const crew = new Set(unit!.crew);
+    for (let i = 0; i < 4 * 60; i++) sim.step();
+    const others = sim.world.with("security").entities.filter((e) => e.faction === "tessen" && !crew.has(`security:${e.security.n}@${e.security.since}`));
+    expect(others).toHaveLength(0);
+  });
+
+  it("a patrol 15 m past her that heard it pulls up within its stop and 8 m more (`PULL_UP`)", () => {
+    const sim = game();
+    const p = before(sim, -15);
+    const [v, from] = [p.vehicle.v, { ...p.position }];
+    run(sim, 1, input({ fire: true }));
+    const unit = sim.session.police.units.find((u) => u.id === p.id)!;
+    for (let i = 0; i < 6 * 60 && unit.crew.length === 0; i++) sim.step();
+    expect(unit.crew).toHaveLength(2);
+    const car = [...sim.world].find((e) => e.id === p.id && e.car !== undefined)!;
+    expect(Math.hypot(car.position.x - from.x, car.position.z - from.z)).toBeLessThan((v * v) / 8 + 8 + 3);
+  });
+
+  it("a patrol 12 and 16 m behind her that heard it, nearer than its stop at 4 m/s² and 8 m: it stops before her or by her, never on her (seed 3, v1742c)", () => {
+    // Before: its way ran on its stop and a metre, past her: its body on her middle, 0.17 m into her 3 m aside.
+    const HALF = { w: 1.12, l: 2.3 };
+    for (const [ahead, aside] of [[12, 0], [16, 0], [16, 3]] as const) {
+      const sim = game();
+      const p = before(sim, ahead, false, aside);
+      run(sim, 1, input({ fire: true }));
+      const unit = sim.session.police.units.find((u) => u.id === p.id);
+      expect(unit?.stage, `${ahead} m, ${aside} m aside`).toBe("respond");
+      const me = sim.player()!;
+      let least = Infinity;
+      for (let i = 0; i < 6 * 60; i++) {
+        sim.step();
+        const car = sim.world.with("car", "police").entities.find((e) => e.id === p.id);
+        if (!car) continue;
+        // Her middle to the car's box (her body's radius 0.35 m round it).
+        const [dx, dz] = [me.position.x - car.position.x, me.position.z - car.position.z];
+        const [fx, fz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
+        const [along, side] = [Math.abs(dx * fx + dz * fz) - HALF.l, Math.abs(dx * fz - dz * fx) - HALF.w];
+        least = Math.min(least, Math.hypot(Math.max(0, along), Math.max(0, side)) - 0.35);
+      }
+      expect(least, `${ahead} m, ${aside} m aside`).toBeGreaterThan(0);
+    }
+  });
+
   it("the same shot with the patrol 50 m behind her: nothing", () => {
     const sim = game();
     const p = before(sim, 50);
@@ -101,6 +155,19 @@ describe("a shot at Tessen's patrol car or near it starts the hunt (ADR-0116 sta
     run(sim, 20, input({ fire: true, aim: true }));
     expect(shots.length).toBeGreaterThan(1);
     expect(reported.filter((r) => r.crime === "assault")).toHaveLength(1);
+  });
+
+  it("the same shots with Hebi hunting her: their hunt stays as it was, no assault reported to raise it (stage 6b)", () => {
+    const sim = game();
+    before(sim, 50, true);
+    const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
+    holder.domain = { ...holder.domain, heat: { level: 1, faction: "hebi", searching: true, lastKnown: { ...sim.player()!.position }, searchLeft: 20, cooldown: 0 } };
+    const reported = collect<Reported>(sim, "CrimeReported");
+    const shots = collect<DomainEvents["ShotFired"]>(sim, "ShotFired");
+    run(sim, 1, input({ fire: true, aim: true }));
+    expect(shots).toHaveLength(1);
+    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "hebi" });
+    expect(reported.filter((r) => r.crime === "assault")).toHaveLength(0);
   });
 
   it("the empty car in the car park by W-3: a shot beside it brings nothing", () => {

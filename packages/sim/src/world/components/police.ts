@@ -33,7 +33,8 @@ export interface PoliceUnit {
   /** The beat it left (`patrolBeats`), its id the patrol's (`patrolId`). */
   readonly unit: number;
   readonly id: EntityId;
-  readonly call: PoliceCall;
+  /** Its call; on the hunt a new one, where she was last seen (stage 6b). */
+  call: PoliceCall;
   stage: PoliceStage;
   /** The way it drives now (to the call, or back to its beat), and how far along it it is (m). */
   path: LanePath;
