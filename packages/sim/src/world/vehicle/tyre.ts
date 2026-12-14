@@ -93,10 +93,11 @@ export const tyreForces = (car: CarState, spec: VehicleSpec, torques: WheelTorqu
       w.omega = Math.abs(free) <= stop ? 0 : free - Math.sign(free) * stop;
       w.rolled += w.omega * r * dt;
       w.fx = w.fy = w.slipRatio = 0;
-      // The relaxed slip angle is the tread's sideways deflection over the relaxation length, and a tyre
-      // off the ground carries no load to deflect it (G-1183): kept from the slide or the fall before, it
-      // pushed a car set down still, with no throttle, sideways at up to 6 m/s.
-      w.alpha = w.slipAngle = 0;
+      // The relaxed slip angle is the tread's sideways deflection over the relaxation length: off the ground
+      // (no ground in the wheel's reach) nothing holds it (G-1183). Kept from the slide or the fall before, it
+      // pushed a car set down still, with no throttle, sideways at up to 6 m/s. A tread still at the ground
+      // with its strut rebounding (no load for a substep) keeps it, as it stays on the road.
+      if (!w.contact) w.alpha = w.slipAngle = 0;
       w.eased = null;
       return;
     }
