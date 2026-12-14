@@ -1,13 +1,12 @@
-import { PATROL_FOLLOW_REST, PATROL_FOLLOW_SECONDS, PATROL_SIGHT, angleTo, patrolReaction, sightOf, wantedSighting } from "@seki/core";
+import { PATROL_FOLLOW_REST, PATROL_FOLLOW_SECONDS, PATROL_SIGHT, patrolReaction, sightOf, wantedSighting } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { coveredFrom } from "../world/disguise";
-import { chestOf, clearSight } from "../world/hitscan";
 import { detectionPaceOf } from "../world/progression-ops";
 import { worldTimeScale } from "./ability-system";
 import { setHeat } from "./crime-system";
-import { weatherSightShare } from "./ai/weather-sight";
+import { crewSight } from "./police-sight";
 
 /*
  * What the crews of Tessen's patrol cars see of the player (ADR-0116 §5 point 2, stage 4). Pattern: a
@@ -23,8 +22,6 @@ import { weatherSightShare } from "./ai/weather-sight";
 
 type Patrol = Entity & { vehicle: VehicleState & { patrol: PatrolWatch } };
 
-/** The crew's eyes over the road (m): an officer's seated in the coupé on its 0.6 m hover. */
-const EYE = 1.6;
 /** How fast the suspicion drains out of sight (1/s), and how much of its pace is left at the far end of sight: a guard's. */
 const DRAIN = 0.5;
 const FAR_SHARE = 0.45;
@@ -39,18 +36,6 @@ const FOLLOW_ACROSS = 10;
 /** The patrol cars on the street, in id order. */
 export const patrolsOf = (world: World<Entity>): Patrol[] => (world.with("vehicle").entities.filter((v) => v.vehicle.patrol) as Patrol[]).sort((a, b) => a.id - b.id);
 
-/** How far she is (m) if the crew of `v` has her in sight now, else null. */
-const inSight = (ctx: SimContext, v: Patrol, player: Entity): number | null => {
-  const vision = sightOf("tessen_guard");
-  const crouched = (player.posture?.amount ?? 0) > 0.5;
-  const range = PATROL_SIGHT * weatherSightShare(ctx) * (crouched ? vision.crouchSight : 1);
-  const d = Math.hypot(player.position.x - v.position.x, player.position.z - v.position.z);
-  if (d > range) return null;
-  const facing = Math.abs(angleTo({ x: v.position.x, z: v.position.z, yaw: v.yaw }, player.position.x, player.position.z)) <= vision.cone;
-  if (!facing && (crouched || d > vision.near)) return null;
-  return clearSight(ctx.world, { x: v.position.x, y: v.position.y + EYE, z: v.position.z }, chestOf(player)) ? d : null;
-};
-
 /** How fast it may drive keeping behind her: closing on `FOLLOW_GAP` behind her ahead of it, at a crawl with her elsewhere. */
 const followSpeed = (v: Patrol, player: Entity): number => {
   const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
@@ -63,7 +48,7 @@ const followSpeed = (v: Patrol, player: Entity): number => {
 /** One step of one crew's watch: what it sees, and whether it keeps behind her. */
 const watch = (ctx: SimContext, v: Patrol, player: Entity | null, looks: boolean, follows: boolean, hunted: boolean, dt: number): void => {
   const w = v.vehicle.patrol;
-  const d = player && looks ? inSight(ctx, v, player) : null;
+  const d = player && looks ? crewSight(ctx, v, player) : null;
   if (d === null) w.seen = Math.max(0, w.seen - DRAIN * dt);
   else if (hunted) w.seen = 1;
   else {

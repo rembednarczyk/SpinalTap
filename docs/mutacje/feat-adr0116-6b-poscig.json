@@ -1,0 +1,327 @@
+{
+  "opis": "ADR-0116 6b: pościg Tessen radiowozami według poziomu, progi i strażniki",
+  "testy": [
+    "packages/sim/test/police-chase.test.ts",
+    "packages/sim/test/police-patrol.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "CHASE_UNITS 2 -> 3",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const CHASE_UNITS: Readonly<Record<HeatLevel, number>> = { 0: 0, 1: 1, 2: 2, 3: 3 };",
+      "zamiana": "export const CHASE_UNITS: Readonly<Record<HeatLevel, number>> = { 0: 0, 1: 1, 2: 3, 3: 3 };",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "CHASE_RETRY 2",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const CHASE_RETRY = 1;",
+      "zamiana": "export const CHASE_RETRY = 2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "CHASE_NEAR 100",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const CHASE_NEAR = 60;",
+      "zamiana": "export const CHASE_NEAR = 100;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "CHASE_LANE 40",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const CHASE_LANE = 30;",
+      "zamiana": "export const CHASE_LANE = 40;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "CHASE_SECONDS 12",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const CHASE_SECONDS = 10;",
+      "zamiana": "export const CHASE_SECONDS = 12;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez wezwań pościgu",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const lacks = chaseLacks(d, heat, ctx.tick, ctx.dt);",
+      "zamiana": "const lacks = 0 * chaseLacks(d, heat, ctx.tick, ctx.dt);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c callPlace bez przycięcia do CALL_REACH",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "  if (!her || d <= CALL_REACH) return at;",
+      "zamiana": "  return at;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "engage bez trzymania",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "if (u.stage !== \"engage\" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat)) u.left -= dt;",
+      "zamiana": "if (dt > 0) u.left -= dt;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "engage bez końca przy seenAway",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "else if (seenAway(u, heat)) u.left = Math.min(u.left, 0);",
+      "zamiana": "else if (seenAway(u, heat)) u.left = Math.min(u.left, u.left);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez recall",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "    if (recall(ctx, player, u, here)) return;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "załoga wysiada zawsze",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "!(tessenHunts(ctx.state.domain.heat) && ctx.session.driving !== null)",
+      "zamiana": "true",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "radiowóz nie widzi",
+      "plik": "packages/sim/src/systems/crime-system.ts",
+      "tekst": "(patrolSighted(ctx.world) || unitSees(ctx, player))",
+      "zamiana": "(patrolSighted(ctx.world) || (unitSees(ctx, player) && false))",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "napaść przy cudzym pościgu",
+      "plik": "packages/sim/src/systems/police-shots.ts",
+      "tekst": "shot.has(hit.id) || ctx.state.domain.heat.faction !== \"tessen\") return;",
+      "zamiana": "shot.has(hit.id)) return;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-shots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742 START_GAP 0",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const START_GAP = 30;",
+      "zamiana": "const START_GAP = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742 PARK_GAP 0",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const PARK_GAP = 11;",
+      "zamiana": "export const PARK_GAP = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742 engage bez keptOnHunt",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "if (u.stage !== \"engage\" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat)) u.left -= dt;",
+      "zamiana": "if (u.stage !== \"engage\" || !tessenHunts(heat)) u.left -= dt;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742 recall bez keptOnHunt",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "if (!tessenHunts(heat) || !seenAway(u, heat) || !keptOnHunt(ctx.session.police, u, heat)) return false;",
+      "zamiana": "if (!tessenHunts(heat) || !seenAway(u, heat)) return false;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742b PARK_GAP 6",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "export const PARK_GAP = 11;",
+      "zamiana": "export const PARK_GAP = 6;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742b LINE_SIDE 3.5",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const LINE_SIDE = 5.5;",
+      "zamiana": "const LINE_SIDE = 3.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742b bez kolejki",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "  const line = lineUp(ctx, u);",
+      "zamiana": "  const line = Infinity * lineUp(ctx, u);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742b auto jako koło",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "  if (o.yaw === undefined) return false;",
+      "zamiana": "  if (o.yaw === undefined || o.w > 0) return false;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "13.12 piesze wsparcie Tessen przy dojeździe",
+      "plik": "packages/sim/src/systems/crime-system.ts",
+      "tekst": "if (heat.faction === \"tessen\" && heat.lastKnown && chaseGoal(player.position, heat.lastKnown)) {",
+      "zamiana": "if (heat.faction === \"tessen\" && heat.lastKnown && !chaseGoal(player.position, heat.lastKnown) && false) {",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-shots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "13.12 bez pullUp",
+      "plik": "packages/sim/src/systems/police-shots.ts",
+      "tekst": "  if (patrol) pullUp(ctx, patrol, shooter.position);",
+      "zamiana": "  if (patrol && !patrol) pullUp(ctx, patrol, shooter.position);",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-shots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "13.12 PULL_UP 20",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const PULL_UP = 8;",
+      "zamiana": "const PULL_UP = 20;",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-shots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "13.12 SHORT_OF_HER 0",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const SHORT_OF_HER = 8;",
+      "zamiana": "const SHORT_OF_HER = 0;",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-shots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c bez rowSpot",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "  return at === Infinity ? at : rowSpot(u.path, at);",
+      "zamiana": "  return at;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c bez jadących w rzędzie",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "if (o === u || !(PARKED.includes(o.stage) || (o.stage === \"respond\" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;",
+      "zamiana": "if (o === u || !PARKED.includes(o.stage)) continue;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c CROSS_ROOM 3.5",
+      "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "export const CROSS_ROOM = 4.5;",
+      "zamiana": "export const CROSS_ROOM = 3.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-row.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c PARK_BEND 30°",
+      "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "export const PARK_BEND = Math.PI / 9;",
+      "zamiana": "export const PARK_BEND = Math.PI / 6;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-row.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c pullUp za nią",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const to = ahead ? Math.max(st.s + 1, Math.min(stop + PULL_UP, her.s - SHORT_OF_HER)) : stop + PULL_UP;",
+      "zamiana": "const to = Math.max(stop + 1, Math.min(stop + PULL_UP, ahead ? her.s - SHORT_OF_HER : Infinity));",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-shots.test.ts"
+      ]
+    }
+  ]
+}
