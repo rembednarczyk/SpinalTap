@@ -134,21 +134,20 @@ const PARKED: readonly PoliceStage[] = ["arrive", "dismount", "engage", "remount
  * place, each next behind the last: none has to get by one parked (an order fixed at the call made the first there
  * close the lane to one whose place lay past it). One still driving there with less of its way to go (the lower id on a
  * tie) is in the row ahead too: its place behind it is known before it stops, so the next brakes for it in time
- * (v1742c: it came on 4 m past its place, onto the crossing); `firm` only of those parked: it stands there for good.
+ * (v1742c: it came on 4 m past its place, onto the crossing).
  */
-const lineUp = (ctx: SimContext, u: PoliceUnit): { at: number; firm: boolean } => {
-  let [at, firm] = [Infinity, false];
+const lineUp = (ctx: SimContext, u: PoliceUnit): number => {
+  let at = Infinity;
   const toGo = (o: PoliceUnit): number => o.path.length - o.along;
   for (const o of ctx.session.police.units) {
-    const parked = PARKED.includes(o.stage);
-    if (o === u || !(parked || (o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;
+    if (o === u || !(PARKED.includes(o.stage) || (o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;
     const p = spotOf(ctx, o);
     const a = progressOn(u.path, p.x, p.z, u.along, 0, u.path.length - u.along + 1);
     const on = poseOn(u.path, a);
-    if (a > u.along && u.path.length - a <= PARK_GAP * MAX_UNITS && flat(on, p) <= LINE_SIDE && a - PARK_GAP <= at) [at, firm] = [a - PARK_GAP, parked];
+    if (a > u.along && u.path.length - a <= PARK_GAP * MAX_UNITS && flat(on, p) <= LINE_SIDE) at = Math.min(at, a - PARK_GAP);
   }
   // Off the crossings and the corners: there the traffic stood before it for good (v1742c).
-  return { at: at === Infinity ? at : rowSpot(u.path, at), firm };
+  return at === Infinity ? at : rowSpot(u.path, at);
 };
 
 /** A unit coming in from further off: the patrol of the beat nearest the call, on a lane `COME_IN` of driving short of it, out of her sight. */
@@ -364,11 +363,11 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
 const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car | null, dt: number): boolean => {
   // Its end: its way's, or its place in the line of cars parked by it.
-  const { at: line, firm } = lineUp(ctx, u);
+  const line = lineUp(ctx, u);
   const end = Math.min(u.path.length, line);
   if (!body) {
     u.along = Math.max(u.along, Math.min(end, u.along + speedOn(u.path, u.along) * paceOf(u) * dt));
-    return u.along >= end - ARRIVED.gap && (firm || end === u.path.length);
+    return u.along >= end - ARRIVED.gap;
   }
   const car = body.car;
   u.along = progressOn(u.path, car.pos.x, car.pos.z, u.along);
@@ -377,7 +376,7 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
   const gap = Math.min(gapAhead(car, u.path, u.along, near, u.aside), line - u.along + STOP_GAP);
   u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside);
-  if (firm && line < u.path.length && line - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
+  if (line < u.path.length && line - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
   u.stuck = Math.abs(v) < 0.5 && u.path.length - u.along > ARRIVED.gap ? u.stuck + dt : 0;

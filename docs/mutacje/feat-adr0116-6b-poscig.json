@@ -212,8 +212,8 @@
     {
       "nazwa": "v1742b bez kolejki",
       "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "  const { at: line, firm } = lineUp(ctx, u);",
-      "zamiana": "  const { at: line, firm } = { ...lineUp(ctx, u), at: Infinity };",
+      "tekst": "  const line = lineUp(ctx, u);",
+      "zamiana": "  const line = Infinity * lineUp(ctx, u);",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/police-chase.test.ts",
@@ -274,8 +274,8 @@
     {
       "nazwa": "v1742c bez rowSpot",
       "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "return { at: at === Infinity ? at : rowSpot(u.path, at), firm };",
-      "zamiana": "return { at, firm };",
+      "tekst": "  return at === Infinity ? at : rowSpot(u.path, at);",
+      "zamiana": "  return at;",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/police-chase.test.ts",
@@ -285,19 +285,8 @@
     {
       "nazwa": "v1742c bez jadących w rzędzie",
       "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "if (o === u || !(parked || (o.stage === \"respond\" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;",
-      "zamiana": "if (o === u || !parked) continue;",
-      "oczekiwanie": "pada",
-      "testy": [
-        "packages/sim/test/police-chase.test.ts",
-        "packages/sim/test/police-patrol.test.ts"
-      ]
-    },
-    {
-      "nazwa": "v1742c przyjazd bez firm",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "if (firm && line < u.path.length",
-      "zamiana": "if (line < u.path.length",
+      "tekst": "if (o === u || !(PARKED.includes(o.stage) || (o.stage === \"respond\" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;",
+      "zamiana": "if (o === u || !PARKED.includes(o.stage)) continue;",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/police-chase.test.ts",
