@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS, GameUi, type UiIntents, type UiState, createUiStore, patchUi } from "../src";
-import { HIT_MS, OPEN_MS, glitchKeyframes } from "../src/glitch/ui-glitch";
+import { HIT_MS, OPEN_MS, glitch, glitchKeyframes } from "../src/glitch/ui-glitch";
 
 /** Every intent is a spy, including ones added later. */
 const intents = (): UiIntents => new Proxy({}, { get: (t: Record<string | symbol, unknown>, k) => (t[k] ??= vi.fn()) }) as unknown as UiIntents;
@@ -80,6 +80,20 @@ describe("interface glitches (decision 5.12, PodRcr's malfunction in small)", ()
     const frames = animate.mock.calls[0]?.[0] as Keyframe[];
     expect(frames.some((f) => "translate" in f)).toBe(false);
     expect(frames[0]?.filter).toContain("drop-shadow");
+  });
+
+  it("lets a new burst on an element replace the running one instead of adding to it", () => {
+    // Bursts add to the element's values (`composite: "add"`): eight skips within one frame stacked sixteen
+    // drop-shadows on the conversation's layer, and under SwiftShader the next two frames took 133 s each.
+    const running = Array.from({ length: 8 }, () => ({ cancel: vi.fn() }));
+    running.forEach((a) => animate.mockReturnValueOnce(a));
+    const el = document.createElement("div");
+    const other = document.createElement("div");
+    for (let i = 0; i < 7; i++) glitch(el, HIT_MS, true);
+    glitch(other, HIT_MS, true);
+    expect(running.slice(0, 6).every((a) => a.cancel.mock.calls.length === 1)).toBe(true);
+    expect(running[6]!.cancel).not.toHaveBeenCalled();
+    expect(running[7]!.cancel).not.toHaveBeenCalled();
   });
 
   it("moves at most 4 px and ends where it started", () => {
