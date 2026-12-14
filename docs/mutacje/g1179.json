@@ -1,0 +1,20 @@
+{
+ "opis": "G-1179: test vehicle-ledge-throttle pada, gdy auto traci kontakt nadwozia z gruntem albo dach jako kontakt (G-1266); punkty podłogi co 0,3 m, alongFace i bottomOut same nie trzymają tych przebiegów na main (mutacje przechodzą)",
+ "testy": [
+  "packages/sim/test/vehicle-ledge-throttle.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez kontaktu nadwozia z gruntem",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "  groundContacts(car, spec, ground, dt, along);\n",
+   "zamiana": "\n"
+  },
+  {
+   "nazwa": "bez dachu jako kontaktu (sprzed G-1266)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "  for (const level of [frame.floor, frame.roof]) {\n    const upright",
+   "zamiana": "  for (const level of [frame.floor]) {\n    const upright"
+  }
+ ]
+}
