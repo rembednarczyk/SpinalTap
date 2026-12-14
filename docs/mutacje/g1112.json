@@ -1,0 +1,27 @@
+{
+ "opis": "G-1112: test vehicle-slope-push pada, gdy auto traci kontakt nadwozia z gruntem (sprzed G-1158, #1492, pierwszy zielony commit bisekcji); pozostałe mutacje sprawdzają, co jeszcze trzyma te przebiegi na main",
+ "testy": [
+  "packages/sim/test/vehicle-slope-push.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez kontaktu nadwozia z gruntem (sprzed G-1158)",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "  groundContacts(car, spec, ground, dt, along);\n",
+   "zamiana": "\n"
+  },
+  {
+   "nazwa": "bez kontaktu zachowanego przez tarczę koła",
+   "plik": "packages/sim/src/world/vehicle/suspension.ts",
+   "tekst": "    return groundHit(g, from, down, reach) ?? keptContact(car, spec, g, i, from, down, reach);\n",
+   "zamiana": "    return groundHit(g, from, down, reach);\n",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "bez ręcznego hamulca auta bez kierowcy",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "const PARKED: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: true };",
+   "zamiana": "const PARKED: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };"
+  }
+ ]
+}
