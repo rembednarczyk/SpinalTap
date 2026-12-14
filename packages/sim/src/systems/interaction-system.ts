@@ -20,7 +20,8 @@ import { helpPasserBy } from "../world/micro-events";
 import { tipArtist } from "../world/stage-tips";
 import { STAND_PROMPT, buyTicket, isSeated, standUp } from "../world/cinema-seat";
 import { GRAB_PROMPT, TAKEDOWN_PROMPT } from "../world/takedown";
-import { CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT } from "../world/bodies";
+import { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT } from "../world/bodies";
+import { carryBody } from "./carry-system";
 import { lootInBody } from "../world/body-loot";
 
 /** Is this the crate of the running retrieval job, or the data of an infiltration? */
@@ -92,13 +93,39 @@ const searchBody = (ctx: SimContext, id: EntityId): void => {
 };
 
 /**
+ * The key on a body with loot in it (ADR-0119 E3, question 3): a press searches it when let go, a
+ * hold of `CARRY_HOLD_SECONDS` picks it up, loot and all. A press not held (a tap shorter than a
+ * poll, frames from before the hold) searches at once. `hold` is the last step's; the key let go
+ * elsewhere, or the prompt lost, ends it. True when the key went to the body this step.
+ */
+const searchOrCarry = (ctx: SimContext, id: EntityId | null, hold: SimContext["session"]["bodyHold"]): boolean => {
+  const { session, input } = ctx;
+  if (id === null) return false;
+  if (input.interact) {
+    if (input.interactHeld) session.bodyHold = { id, held: 0 };
+    else searchBody(ctx, id);
+    return true;
+  }
+  if (hold?.id !== id) return false;
+  if (!input.interactHeld) {
+    searchBody(ctx, id);
+    return true;
+  }
+  const held = hold.held + ctx.dt;
+  // A hair under the threshold counts: steps of 1/60 s add up to 0.4 s with a rounding error.
+  if (held < CARRY_HOLD_SECONDS - 1e-6) session.bodyHold = { id, held };
+  else carryBody(ctx);
+  return true;
+};
+
+/**
  * What the interact key does with a body (ADR-0065), if that holds the prompt: with a body on
  * her shoulder always (hide it in reach of a hiding place, else drop it, or say there is no room
  * to: hands full, nothing else), else a takedown or a body to pick up nearer than anything else, the nearer of the two
  * (a tie goes to the takedown). The key takes down and picks up only what the prompt names, so
  * the loser's target is cleared. A takedown under way keeps the key (ADR-0075): the grab offers
  * its choice, and the end chosen offers nothing. A dead enemy with its loot in it is searched
- * first (ADR-0119 E3): its loot panel picks it up, and once emptied the key does.
+ * first (ADR-0119 E3): a hold of the key or its loot panel picks it up, and once emptied a press does.
  */
 const bodyAction = (ctx: SimContext, bestDist: number): { id: EntityId; prompt: string | null } | null => {
   const { session } = ctx;
@@ -187,6 +214,9 @@ export const interactionSystem: System = {
   name: "interaction",
   run(ctx) {
     const { session, world } = ctx;
+    // A hold on a body lasts only while this system follows it from step to step (`searchOrCarry`).
+    const hold = session.bodyHold;
+    session.bodyHold = null;
     if (session.dialogueActive || session.gameOver) return;
     const player = world.with("player").first;
     if (!player) return;
@@ -226,10 +256,7 @@ export const interactionSystem: System = {
       session.focusPrompt = prompt;
       ctx.bus.emit("InteractionFocusChanged", { targetId: focusId, prompt });
     }
-    if (action?.prompt === SEARCH_PROMPT && ctx.input.interact) {
-      searchBody(ctx, action.id);
-      return;
-    }
+    if (searchOrCarry(ctx, action?.prompt === SEARCH_PROMPT ? action.id : null, hold)) return;
     if (best && !action && ctx.input.interact) {
       const { interactable } = best;
       if (interactable.kind === "elevator") {

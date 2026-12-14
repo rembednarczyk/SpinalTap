@@ -218,6 +218,28 @@ describe("generator", () => {
     expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(6.5, 1);
   });
 
+  // ADR-0114 E4 cz. 3: a chunk's ground is the same whichever other chunks are built. A river whose
+  // bed is mapped far from the chunk is drawn by its bed: built alone, the chunk read the water areas
+  // near it only and laid the river's band, which the whole build does not.
+  it("lays a river's band the same whichever chunks are built", () => {
+    const node = (id: number, x: number, z: number) => {
+      const g = worldToGeo({ x, z });
+      return ` <node id="${id}" lat="${g.lat}" lon="${g.lon}"/>`;
+    };
+    const along = Array.from({ length: 22 }, (_, k) => node(10 + k, -100 + 100 * k, 50));
+    const map = parseOsmXml(
+      ["<osm>", ...along, node(1, 300, 0), node(2, 2100, 0), node(3, 2100, 100), node(4, 300, 100),
+        ` <way id="20">${along.map((_, k) => `<nd ref="${10 + k}"/>`).join("")}<tag k="waterway" v="river"/></way>`,
+        ' <way id="21"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="1"/><tag k="natural" v="water"/></way>',
+        "</osm>"].join("\n"),
+    );
+    const far = { id: "test-1-0", district: OFF_GRAPH, rect: { minX: 1000, minZ: -50, maxX: 1200, maxZ: 150 } };
+    const alone = generate(map, slope, tinyChunk, []).chunks[0]!.ground;
+    const whole = generate(map, slope, [...tinyChunk, far], []).chunks[0]!.ground;
+    expect(alone).toEqual(whole);
+    expect(alone.filter((g) => g.surface === "water")).toEqual([]);
+  });
+
   // Determinism over the committed data: two runs in one process on the very same inputs, so a
   // module's state or an input the first run changed shows too. One chunk of the Old Town, in a
   // process out of the coverage (`generate-twice.ts`): the whole district twice under coverage took
