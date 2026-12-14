@@ -47,12 +47,20 @@ const PORT = Number(process.env.E2E_PORT ?? 4173);
  * about 150-200 s, and runners differ: 0.73-1.53 of the median (p90 1.35). fpp-hands goes to group 2,
  * ui-scale to groups 1 and 4 (by title, as fpp-hands did), tiles-memory to group 3: 906, 942, 925 and 875.
  * With setup and overhead (about 40 s) and one retry (about 200 s) the heaviest takes some 1185 s of the
- * 1500 on a median runner; on a p90 runner about 1310 s without a retry.
+ * 1500 on a median runner; on a p90 runner about 1310 s without a retry. *
+ * On #1746 (a slow runner, 1.4 of the median) group 2 still took 1443 s of tests: fpp-hands 526, smoke 622
+ * with a retry of its quicksave test (about 150 s), wait-window 287; group 1 736. sayAll then clicked through
+ * each line a frame apart (1-2 s a frame under SwiftShader, 19 clicks in smoke's first talk); since it clicks
+ * them in one task, smoke without a retry takes about 430 s there and group 2 about 1240 s, over 20 min.
+ * wait-window moves to group 1, whole: group 1 about 1020 s on that runner, group 2 about 960 (1110 with a retry).
  */
-const GROUP_ONE = /(npr-perf|gpu-queue|models|ui-scale|graphics-toggles|touch|smoke-play)\.spec\.ts$/;
-const GROUP_TWO = /(smoke|fpp-hands|wait-window)\.spec\.ts$/;
-/** The npr-perf scenes, gpu-queue, ui-scale, graphics-toggles and touch tests of group 4, by title. */
-const GROUP_FOUR = /P-2|Zielona|W-3|phone|GPU|WebGL/;
+const GROUP_ONE = /(npr-perf|gpu-queue|models|ui-scale|graphics-toggles|touch|smoke-play|wait-window)\.spec\.ts$/;
+const GROUP_TWO = /(smoke|fpp-hands)\.spec\.ts$/;
+/**
+ * The npr-perf scenes, gpu-queue, ui-scale, graphics-toggles and touch tests of group 4, by title; Playwright
+ * matches the file's name too, so wait-window's phone tests stay with its desktop one in group 1.
+ */
+const GROUP_FOUR = /^(?!.*wait-window\.spec\.ts).*(P-2|Zielona|W-3|phone|GPU|WebGL)/;
 const group = process.env.E2E_GROUP;
 const groups =
   group === "1"

@@ -153,6 +153,8 @@ const useLingeringPrompt = (): string | null => {
 export const UseButton = ({ pad }: { pad: TouchPadSink }) => {
   const t = useT();
   const prompt = useLingeringPrompt();
+  // What a hold does (ADR-0119 E3), on its own line: the prompt's line is cut at the pill's width.
+  const long = useUi((s) => (s.prompt ? s.promptLong : null));
   if (!prompt) return null;
   return (
     <PadButtonView
@@ -162,6 +164,7 @@ export const UseButton = ({ pad }: { pad: TouchPadSink }) => {
         <>
           <span className="touch__use-verb">{t("touch.use")}</span>
           <span className="touch__use-what">{prompt}</span>
+          {long && <span className="touch__use-what touch__use-long" data-testid="touch-use-long">{long}</span>}
         </>
       }
       hint={t("touch.interact", { what: prompt })}

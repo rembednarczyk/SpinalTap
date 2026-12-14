@@ -2924,9 +2924,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1179 Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłogę, czasem NaN
 - Ważność: S2 · Zasięg: uskoki terenu ≥2,5 m, auto gracza z gazem 1 po upadku lub obrocie
 - Opis: Weryfikacja #1492 (v1492e, sonda E3, 1152 przypadki, 40 s, gaz 1): środek auta pod dolną podłogą w 92, NaN w 6 (np. hatchback 30°, odchylenie 0,4 rad, spadek 2,46 m, krawędź 0,08 m). Mechanizm wg autora rundy 6: auto po obrocie jedzie dolnym poziomem ok. 120 km/h i pod ok. 7° wchodzi w podnóże ściany uskoku na 0,8 m, dalej niż FACE.reach 0,5 m; koło przy ścianie dostaje poziomą normalną (groundNormal w suspension) i auto osiada 0,5–0,65 m pod podłogą. Stan sprzed rundy 6 (9765328a: NaN 203, c6ce6ec2: pod podłogą 94).
-- Status: zgłoszone
+- Status: w naprawie (gałąź worktree-agent-af724f583cdaccff5, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: sonda uskoku z gazem 1: 0 przypadków pod dolną podłogą i 0 NaN
+- g1179 (14.12): nie odtwarza się na main 288f6831: sonda E3 (4 modele, kąty 90/30/45/75, odchylenie 0 i 0,4, spadek 0,6-3,7 m, krawędź 0,08-1,43 m, 40 s, gaz 1) 0 z 1152 pod podłogą i 0 NaN; na 29940ee0 ta sama sonda dla sedana 24 pod podłogą i 2 NaN ze 144 (linie jak v1492e). Sonda mechanizmu (dolnym poziomem w podnóże lica, 432 przebiegi): 29940ee0 6, main 0. Bisekcja: pierwszy zielony 0b354c37 (G-1195, #1542), reszta po kontaktach nadwozia ADR-0120 i dachu G-1266. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-throttle.test.ts (9 przebiegów, które padały na 29940ee0; przed #1542 pada 9 z 9, na 0b354c37 2 z 9, na main 0, najgłębiej 0,035 m przy progu 0,25 m); mutacje docs/mutacje/g1179.json: bez kontaktu nadwozia i bez dachu jako kontaktu pada. Do zamknięcia (g-archive) po scaleniu.
 
 ### G-1180 Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
 - Ważność: S3 · Zasięg: auto przy ścianie uskoku terenu, kontakt bokiem

@@ -101,6 +101,20 @@ describe("gamepad mapping", () => {
     expect(mapGamepad(pad([0, 0, 0, 0]), 1 / 60)).toMatchObject({ reload: false, weaponSlot: 0 });
   });
 
+  it("says the interact button is held on E or X, on its edge too (ADR-0119 E3)", () => {
+    expect(mapKeyboardMouse(keys(["KeyE"], ["KeyE"]), { yaw: 0, pitch: 0 })).toMatchObject({ interact: true, interactHeld: true });
+    expect(mapKeyboardMouse(keys(["KeyF"]), { yaw: 0, pitch: 0 })).toMatchObject({ interact: false, interactHeld: true });
+    // A tap shorter than a poll is an edge, not a hold; nothing held leaves the field out (replays).
+    expect(mapKeyboardMouse(keys([], ["KeyE"]), { yaw: 0, pitch: 0 })).toMatchObject({ interact: true });
+    expect(mapKeyboardMouse(keys([]), { yaw: 0, pitch: 0 }).interactHeld).toBeUndefined();
+    const buttons: boolean[] = [];
+    buttons[2] = true;
+    expect(mapGamepad(pad([0, 0, 0, 0], buttons), 1 / 60).interactHeld).toBe(true);
+    expect(mapGamepad(pad([0, 0, 0, 0]), 1 / 60).interactHeld).toBeUndefined();
+    expect(mergeFrames(EMPTY_INPUT, { ...EMPTY_INPUT, interactHeld: true }).interactHeld).toBe(true);
+    expect(mergeFrames(EMPTY_INPUT, EMPTY_INPUT).interactHeld).toBeUndefined();
+  });
+
   it("merges devices", () => {
     const f = mergeFrames({ ...EMPTY_INPUT, moveX: 1, fire: true }, { ...EMPTY_INPUT, moveX: 1, lookYaw: 0.2, reload: true, weaponSlot: 3 });
     expect(f).toMatchObject({ moveX: 1, fire: true, lookYaw: 0.2, reload: true, weaponSlot: 3 });

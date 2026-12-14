@@ -5,7 +5,8 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (7):
+Glitche w naprawie i w PR (8):
+- G-1179 · S2 · w naprawie · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
 - G-1180 · S3 · w naprawie · sim · Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
 - G-1182 · S3 · w naprawie · sim · Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone o…
 - G-1266 · S4 · w naprawie · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
@@ -14,8 +15,7 @@ Glitche w naprawie i w PR (7):
 - G-1291 · S4 · w PR · app (packages/app/test) · Fixture tile-registry pada pod jsdom
 - G-1297 · S4 · w naprawie · packages/narrative · Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogł…
 
-Glitche S1–S2 zgłoszone i potwierdzone (1):
-- G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
+Glitche S1–S2 zgłoszone i potwierdzone (0):
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -511,7 +511,7 @@ Decyzje z 7 dni do 13.12 (41):
 - G-1175 · S4 · zgłoszone · tools (city_vehicle_hover), packages/ap… · Drzwi nożycowe hovera Tessenu: paski i promienie przy dachu
 - G-1177 · S4 · odłożone · sim · Złoty hash determinizmu nie pilnuje fizyki aut
 - G-1178 · S4 · zgłoszone · sim · Kryty odcinek rampy P-1: punkt auta wyżej niż 2,7 m widzi taras nad stropem
-- G-1179 · S2 · zgłoszone · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
+- G-1179 · S2 · w naprawie · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
 - G-1180 · S3 · w naprawie · sim · Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
 - G-1181 · S3 · zgłoszone · sim · Miejsce obrotu auta (spotFor) nie widzi brył: przesuwa przez płoty, żywopłoty i…
 - G-1182 · S3 · w naprawie · sim · Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone o…

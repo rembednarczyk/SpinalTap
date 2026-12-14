@@ -34,6 +34,15 @@ describe("VirtualPad", () => {
     expect(pad.poll()).toMatchObject({ moveX: 0, moveZ: 0 });
   });
 
+  it("holds the \"Use\" button from poll to poll, its press an edge once (ADR-0119 E3)", () => {
+    const pad = new VirtualPad();
+    pad.press("interact");
+    expect(pad.poll()).toMatchObject({ interact: true, interactHeld: true });
+    expect(pad.poll()).toMatchObject({ interact: false, interactHeld: true });
+    pad.release("interact");
+    expect(pad.poll().interactHeld).toBeUndefined();
+  });
+
   it("maps the stick to move axes and clamps it to the unit circle", () => {
     const pad = new VirtualPad();
     pad.setStick(3, 4);
