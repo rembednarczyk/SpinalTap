@@ -177,24 +177,31 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
   it("on foot: the car parks by the place, its crew gets out, Tessen's men on foot wait for it; it keeps the place while she was seen near (seed 3)", () => onFoot(3));
   it("on foot: the same with seed 9", () => onFoot(9));
 
-  it("seen farther than CHASE_NEAR from its place, it goes after her; the hunt over, it goes back to its beat CHASE_SECONDS after", () => {
-    // She at the wheel 70 m on (within the call's reach): no crew gets out, none is waited for at `remount`.
+  /** Seed 3, she at the wheel 70 m on (within the call's reach: no crew gets out, none is waited for at `remount`); the car at its place on Grafa 240 m along it. */
+  const atItsPlace = (): { sim: Simulation; u: PoliceUnit } => {
     const sim = game(3);
     atTheWheel(sim, 310, 7);
-    const at = onGrafa(240, 3);
-    held(sim, tessen(1, at), 90 * 60, () => units(sim)[0]?.stage === "engage");
+    held(sim, tessen(1, onGrafa(240, 3)), 90 * 60, () => units(sim)[0]?.stage === "engage");
     const u = units(sim)[0]!;
+    expect(u.stage).toBe("engage");
+    return { sim, u };
+  };
+
+  // Two tests, not one: one was 10.6 s on CI, over half its limit (#1742).
+  it("seen farther than CHASE_NEAR from its place, it goes after her with its siren; seen nearer, it keeps the place", () => {
+    const { sim, u } = atItsPlace();
     // Seen 40 m on, within its reach: it keeps the place.
     held(sim, tessen(1, onGrafa(280, 3)), 120);
     expect(u.stage).toBe("engage");
-    // Seen 80 m on: it drives there with its siren.
+    // Seen 80 m on: it drives there.
     const away = onGrafa(320, 3);
     held(sim, tessen(1, away), 40 * 60, () => u.stage === "respond");
     expect(u.stage).toBe("respond");
     expect(flat(u.call.at, away)).toBeLessThan(1e-9);
-    held(sim, tessen(1, away), 90 * 60, () => u.stage === "engage");
-    expect(u.stage).toBe("engage");
-    // The hunt over: CHASE_SECONDS more at the place, then back in.
+  });
+
+  it("the hunt over, it keeps its place CHASE_SECONDS more, then goes back to its beat", () => {
+    const { sim, u } = atItsPlace();
     holder(sim).domain = { ...holder(sim).domain, heat: NO_HEAT };
     let t = 0;
     for (; t < 30 * 60 && u.stage === "engage"; t++) sim.step();
