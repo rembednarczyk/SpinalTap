@@ -72,10 +72,10 @@
       ]
     },
     {
-      "nazwa": "chaseGoal bez CALL_REACH",
+      "nazwa": "v1742c callPlace bez przycięcia do CALL_REACH",
       "plik": "packages/sim/src/world/police-chase.ts",
-      "tekst": "Math.hypot(at.x - her.x, at.z - her.z) > CALL_REACH) return null;",
-      "zamiana": "Math.hypot(at.x - her.x, at.z - her.z) > CALL_REACH * 10) return null;",
+      "tekst": "  if (!her || d <= CALL_REACH) return at;",
+      "zamiana": "  return at;",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/police-chase.test.ts",
@@ -212,8 +212,8 @@
     {
       "nazwa": "v1742b bez kolejki",
       "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "  const line = lineUp(ctx, u);",
-      "zamiana": "  const line = Infinity * lineUp(ctx, u);",
+      "tekst": "  const { at: line, firm } = lineUp(ctx, u);",
+      "zamiana": "  const { at: line, firm } = { ...lineUp(ctx, u), at: Infinity };",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/police-chase.test.ts",
@@ -268,6 +268,69 @@
       "zamiana": "const SHORT_OF_HER = 0;",
       "testy": [
         "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-shots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c bez rowSpot",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "return { at: at === Infinity ? at : rowSpot(u.path, at), firm };",
+      "zamiana": "return { at, firm };",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c bez jadących w rzędzie",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "if (o === u || !(parked || (o.stage === \"respond\" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;",
+      "zamiana": "if (o === u || !parked) continue;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c przyjazd bez firm",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "if (firm && line < u.path.length",
+      "zamiana": "if (line < u.path.length",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts",
+        "packages/sim/test/police-patrol.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c CROSS_ROOM 3.5",
+      "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "export const CROSS_ROOM = 4.5;",
+      "zamiana": "export const CROSS_ROOM = 3.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-row.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c PARK_BEND 30°",
+      "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "export const PARK_BEND = Math.PI / 9;",
+      "zamiana": "export const PARK_BEND = Math.PI / 6;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-row.test.ts"
+      ]
+    },
+    {
+      "nazwa": "v1742c pullUp za nią",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const to = ahead ? Math.max(st.s + 1, Math.min(stop + PULL_UP, her.s - SHORT_OF_HER)) : stop + PULL_UP;",
+      "zamiana": "const to = Math.max(stop + 1, Math.min(stop + PULL_UP, ahead ? her.s - SHORT_OF_HER : Infinity));",
+      "oczekiwanie": "pada",
+      "testy": [
         "packages/sim/test/police-shots.test.ts"
       ]
     }
