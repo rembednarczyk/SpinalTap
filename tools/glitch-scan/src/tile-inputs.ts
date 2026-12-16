@@ -15,9 +15,11 @@
  * Read whole, so every tile's (measured 13.12, ADR-0114 „Wykonanie E4”):
  * - the traffic's net: every tile's `traffic` layer and the table of routes (part 1);
  * - the raw data (`data/osm`, `data/terrain`, `data/orto`, `data/gugik`): the city generated from
- *   it (`generatedCity`) is one computation over every chunk. Generated over Nabrzeże's four tiles
- *   alone, from every district's data, its ground differs on Nabrzeże from the whole city's, and
- *   over Nabrzeże with half of the other tiles too; with one far tile left out it is equal.
+ *   it (`generatedCity`). Since the street net is laid a district at a time (ADR-0114 E4 cz. 3,
+ *   `generate-local.test.ts`) a district built with its neighbours is the whole city's there, but a
+ *   tile's part would gain nothing yet: every tile's scan loads every curated district's tiles, and
+ *   every district with data is curated. Split at the first raw district outside them (E5), by the
+ *   elements whose boxes reach its chunks: a file's ways reach other districts, and the water any file holds is every tile's.
  *
  * Pattern: the action key of a build cache (Bazel: the digest of a target's inputs and command),
  * with the inputs of a tile from the reach the scan of tiles loads (part 1).

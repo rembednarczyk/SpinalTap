@@ -27,10 +27,11 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 16.12 (46):
+Decyzje z 7 dni do 16.12 (47):
 - 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
 - 16.12 · Tolerancja gangu po przestępstwie na jego terenie (16.12, ADR-0116/ADR-0091)
 - 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
+- 16.12 · Sieć ulic per dzielnica (16.12, ADR-0114 E4 cz.3)
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 - 13.12 · G-1268: dokładny obrót koła, koszt przyjęty, miara pola od kroku 1 (13.12)
@@ -75,7 +76,7 @@ Decyzje z 7 dni do 16.12 (46):
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 
-## Glitche (509: ID · ważność · status · pakiet · tytuł)
+## Glitche (511: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -585,6 +586,8 @@ Decyzje z 7 dni do 16.12 (46):
 - G-1299 · S3 · zgłoszone · tools · tools/orkiestracja ci-stan.test.ts:157 niestabilny: oczekuje „po 0 s”, dostaje…
 - G-1300 · S4 · zgłoszone · packages/sim · Śmierć E2: brak testu uśpionych zwłok ze starego zapisu liczonych do puli; kome…
 - G-1301 · S3 · zgłoszone · packages/engine · Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kry…
+- G-1302 · S4 · zgłoszone · tools/osm-import · Nabrzeże, narożnik Grafa i ronda Cybulskiego: kawałek chodnika ok. 4 m² zamieni…
+- G-1303 · S4 · zgłoszone · tools/osm-import · Nabrzeże, Mełgiewska: pas trawy 0,15 m między ciągiem pieszym a chodnikiem skró…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -596,7 +599,7 @@ Decyzje z 7 dni do 16.12 (46):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (164: data · początek wpisu)
+## Decyzje (165: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -762,6 +765,7 @@ Decyzje z 7 dni do 16.12 (46):
 - 13.12 · Złoty hash po łupie w ciele (13.12)
 - 13.12 · Łup schowanego ciała (13.12)
 - 13.12 · Tessen we wszystkich dzielnicach (13.12)
+- 16.12 · Sieć ulic per dzielnica (16.12, ADR-0114 E4 cz.3)
 
 ## Topografia (390: ID · miejsce · status)
 

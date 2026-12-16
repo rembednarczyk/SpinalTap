@@ -1,5 +1,6 @@
 # lawn-strip-on-paving: grid 10 m (x,z = the square's corner at its least x and z)
 krakowskie-2-0 330,-230
+nabrzeze-0-0 2490,210
 nabrzeze-0-1 2470,280
 nabrzeze-0-1 2390,330
 nabrzeze-0-1 2390,440
