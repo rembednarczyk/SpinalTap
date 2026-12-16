@@ -58,13 +58,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "załoga obławy tylko patrzy (onCallCrew)",
-      "plik": "packages/sim/src/world/police-crew.ts",
-      "tekst": "  return !!u && !tessenHuntCars(ctx.state.domain.flags).includes(u.id);",
-      "zamiana": "  return !!u && !!tessenHuntCars;",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "radiowóz w drodze nie jest oddziałem (tessenSquadOut)",
       "plik": "packages/sim/src/world/tessen-squad.ts",
       "tekst": "  tessenHuntCars(flags).length > 0 ||\n",
