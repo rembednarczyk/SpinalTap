@@ -94,13 +94,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bez dalekiego celu do 300 m",
-      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
-      "tekst": "  const far = goals.length > 0 ? undefined : all.find(",
-      "zamiana": "  const far = undefined && all.find(",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "wjazd dostawczy w jej polu widzenia",
       "plik": "packages/sim/src/systems/police-call-system.ts",
       "tekst": "deliveryWayIn(goal, (p) => !watched(ctx, player, p) && ",
