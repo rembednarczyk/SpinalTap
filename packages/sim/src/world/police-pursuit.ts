@@ -33,7 +33,7 @@ export const BEHIND = 9;
 export const SEPARATION = 6;
 /** She moving slower than this (m/s), her heading is not read: the column lies on the side the car comes from. */
 const STILL = 1;
-/** The lanes beside where it stands it takes its new way from (m): `wayBack`'s. */
+/** How far from where it stands the lanes it may take its new way from lie (m): its own lane, moved to the kerb by up to 2.4 m (`pullOver`), and the lanes beside it (`wayBack`'s). */
 const WAY_REACH = 6;
 
 type Flat = { readonly x: number; readonly z: number };

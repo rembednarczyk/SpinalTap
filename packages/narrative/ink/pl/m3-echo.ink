@@ -97,6 +97,8 @@ To była ta noc. Wrak na Krakowskim, przy Placu Litewskim. Teraz wiesz, jak traf
 Biała lampa nad fotelem świeci ci prosto w oczy. Pachnie spirytusem i przypalonym chromem.
 MORI: Siadaj powoli, szwy na karku jeszcze się nie zdecydowały.
 MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.
+MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, dwa porty na karku, trochę chromu tam, gdzie było mięso.
+MORI: Przy okazji masz panel quickhacków. Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.
 MORI: Kaito mówi wszystkim, że dawałem ci jedną noc. Mówiłem, że nie przeżyjesz jej za darmo. On zapłacił.
 MORI: Czeka na ciebie w Neon Koi, po drugiej stronie deptaka. Drzwi otwierają się same. Nie kop ich, są droższe od ciebie.
 -> counter
