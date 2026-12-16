@@ -18,5 +18,5 @@ export const STARE_MIASTO_CHUNKS = of("kanal");
 export const PODZAMCZE_CHUNKS = of("targ");
 /** Nabrzeże Bystrzycy. */
 export const NABRZEZE_CHUNKS = of("doki");
-/** Czwartek, the raw pilot of ADR-0114 E5. */
-export const CZWARTEK_CHUNKS = of("czwartek");
+/** Dolina Czechówki, the raw pilot of ADR-0114 E5. */
+export const CZECHOWKA_CHUNKS = of("czechowka");

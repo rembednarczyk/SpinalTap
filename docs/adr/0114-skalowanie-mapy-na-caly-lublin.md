@@ -312,21 +312,21 @@ Decyzje użytkownika 13.12 do pytań z E3 (`docs/decyzje.md`): próg przeniesien
 
 ## Wykonanie E5 (pilot, 16.12)
 
-### Wybór dzielnicy: Czwartek
-- **Czwartek** (wzgórze z kościołem św. Mikołaja, ok. 51,2528 N, 22,5635 E, w grze ok. x 266, z 488): najstarsza osada Lublina, dziś część Śródmieścia. Prostokąt x 100..520, z 160..580 (0,176 km², 2 × 2 chunki po 210 m, krawędzie z jak `zEdges` Podzamcza 160, 370, 580).
+### Wybór dzielnicy: Dolina Czechówki
+- **Dolina Czechówki** (`czechowka`): prostokąt x 100..520, z 160..790 (0,265 km², 2 × 3 chunki po 210 m, krawędzie z jak `zEdges` Podzamcza 160, 370, 580, 790), od północnej krawędzi Krakowskiego (Plac Ofiar Getta, Świętoduska) przez Kowalską, Cyruliczą, Szewską i Probostwo w dół do doliny Czechówki z aleją Solidarności. Najpierw nazwałem ją Czwartkiem i wziąłem prostokąt do z 580, ale wyciąg OSM pokazał, że wzgórze Czwartek z kościołem św. Mikołaja leży już w północnym rzędzie Podzamcza (ok. x 880, z 560); pobranie powtórzyłem z prostokątem do z 790 i nazwą od doliny (czas obu w tabeli).
 - **Przylega do dwóch obecnych dzielnic**: Krakowskiego na południu (z 160) i Podzamcza na wschodzie (x 520, Lubartowska), więc pilot sprawdza też jednostkę lokalności „dzielnica z sąsiadami” (E4 cz. 3) na prawdziwym szwie, a nie na samotnej dzielnicy jak Nabrzeże.
-- **Dane w otwartych źródłach**: OSM (ODbL), NMT 1 m i NMPT z WCS GUGiK, BDOT10k, LoD1 i LoD2 już w pamięci podręcznej (cały powiat 0663). Teren ze skarpą wzgórza (spadek ku Podzamczu) to dobry sprawdzian terenu NMT.
-- **Mały przyrost**: ok. 18% obecnej mapy (0,95 km²), według pomiaru E3 ok. 2,2 MB w drzewie, daleko od progu 10 km² i 125 MB (E3b niepotrzebne w pilocie).
-- **Nowe kafle**: środki chunków leżą w kaflach (0,1) i (1,1), których dziś nie ma, więc żaden kafel obecnych dzielnic nie dostaje nowego chunka.
+- **Dane w otwartych źródłach**: OSM (ODbL), NMT 1 m i NMPT z WCS GUGiK, BDOT10k, LoD1 i LoD2 już w pamięci podręcznej (cały powiat 0663). Skarpa ku dolinie Czechówki to dobry sprawdzian terenu NMT.
+- **Mały przyrost**: ok. 28% obecnej mapy (0,95 km²), według pomiaru E3 ok. 3,3 MB w drzewie, daleko od progu 10 km² i 125 MB (E3b niepotrzebne w pilocie).
+- **Nowe kafle**: środki chunków leżą w kaflach (0,1), (1,1), (0,2) i (1,2), których dziś nie ma, więc żaden kafel obecnych dzielnic nie dostaje nowego chunka.
 - Odrzucone: pas na zachód od Krakowskiego (Ogród Saski, Wieniawa: większy, park z małą liczbą ulic, słabszy sprawdzian sieci), dzielnica przy Nabrzeżu (samotna, bez szwu z obecną mapą).
 
 ### Plan i pomiar czasu
 Każdy krok osobno, czas ścienny z maszyny agentów (`seki-heavy`, `map:przelicz` podaje czas kroku), wynik w tabeli poniżej. Kroki:
-1. Deklaracja dzielnicy w `tools/osm-import/src/config.ts` i id gry `czwartek` (rodzaj dzielnicy w `core`, nazwy, reguły pionu, paleta): surowa dzielnica dostaje własne id, a nie id sąsiada, bo kolejność chunków i tablice per dzielnica (`build.ts`, `tables.ts`) zakładają jedno id na prostokąt.
-2. Pobranie: `osm:fetch --only=czwartek` (OSM i NMT), `osm:hydrants`, `osm:entrances`, NMPT (`gugik:nmpt`), ortofoto (`tools/orto`), wyciąg BDOT i LoD z pamięci podręcznej.
+1. Deklaracja dzielnicy w `tools/osm-import/src/config.ts` i id gry `czechowka` (rodzaj dzielnicy w `core`, nazwy, reguły pionu, paleta): surowa dzielnica dostaje własne id, a nie id sąsiada, bo kolejność chunków i tablice per dzielnica (`build.ts`, `tables.ts`) zakładają jedno id na prostokąt.
+2. Pobranie: `osm:fetch --only=czechowka` (OSM i NMT), `osm:hydrants`, `osm:entrances`, NMPT (`gugik:nmpt`), ortofoto (`tools/orto`), wyciąg BDOT i LoD z pamięci podręcznej.
 3. Przeliczenie: `pnpm map:przelicz` (`osm:build`, `map:bake:terrain`, `osm:props`, `map:bake`, punkt stały, test tablic).
-4. Test lokalności „generator nad jednostką równy całości” dla Czwartku i pomiar całej dzielnicy (`generate-local.ts czwartek`).
-5. Skan `pnpm scan:tiles czwartek` (nowe klucze do oceny kuratora, nie do bazy) i złote hashe (`hashes:check`).
+4. Test lokalności „generator nad jednostką równy całości” dla doliny i pomiar całej dzielnicy (`generate-local.ts czechowka`).
+5. Skan `pnpm scan:tiles czechowka` (nowe klucze do oceny kuratora, nie do bazy) i złote hashe (`hashes:check`).
 6. Szkic karty dzielnicy, wiersz w tabeli statusu (`docs/backlog.md`), mapa kodu.
 
 Tablice mapy (`public/map`, `*.generated.ts`) i złote hashe nie wchodzą do gałęzi pilota: liczby idą do raportu, a tablice przepisuje po zgodzie użytkownika ten, kto scali (`pnpm map:przelicz`), jak w E4 cz. 3.

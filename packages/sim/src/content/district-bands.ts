@@ -17,7 +17,7 @@ export const DISTRICT_BANDS: Readonly<Record<BandId, LevelBand>> = {
   targ: { min: 10, max: 20 },
   doki: { min: 16, max: 30 },
   // Raw (ADR-0114 E5): Podzamcze's next door, its band until the full card.
-  czwartek: { min: 10, max: 20 },
+  czechowka: { min: 10, max: 20 },
   // The hall of W-3 (ADR-0082, the user's decision of 15.11): its sabotage from level 10.
   w3: { min: 10, max: 30 },
 };

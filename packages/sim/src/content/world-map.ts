@@ -56,8 +56,8 @@ export const DISTRICTS = {
   kanal: { name: "Stare Miasto" },
   targ: { name: "Podzamcze" },
   doki: { name: "Nabrzeże Bystrzycy" },
-  // The raw pilot of ADR-0114 E5: a sketch card (`docs/lokacje/dzielnica-czwartek.md`), no content of its own yet.
-  czwartek: { name: "Czwartek" },
+  // The raw pilot of ADR-0114 E5: a sketch card (`docs/lokacje/dzielnica-czechowka.md`), no content of its own yet.
+  czechowka: { name: "Dolina Czechówki" },
 } as const;
 
 export type DistrictId = keyof typeof DISTRICTS;

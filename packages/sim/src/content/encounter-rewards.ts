@@ -54,5 +54,5 @@ export const MICRO_SPOTS: Readonly<Record<DistrictId, readonly Vec3[]>> = {
   // north of it: Montażowa, Towarowa, Kresowa and Kalinowszczyzna.
   doki: [ground(2540, 387), ground(2570, 386.5), ground(2478, 390.5), spotNear(2682, 78), spotNear(2316, 342), spotNear(2520, 78), spotNear(2358, 444)],
   // Raw (ADR-0114 E5): no street crimes until the district's full card places them.
-  czwartek: [],
+  czechowka: [],
 };

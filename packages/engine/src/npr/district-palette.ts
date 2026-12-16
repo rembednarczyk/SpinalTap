@@ -75,8 +75,8 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     highlights: { hue: 30, density: 40, saturation: 36 },
     wet: "#dde4f2",
   },
-  // Czwartek, raw (ADR-0114 E5): Podzamcze's amber one street up the hill, dimmer, until its full card.
-  czwartek: {
+  // Dolina Czechówki, raw (ADR-0114 E5): Podzamcze's amber west of Lubartowska, dimmer, until its full card.
+  czechowka: {
     fog: "#21160f",
     ambient: "#463331",
     rim: "#ffae55",

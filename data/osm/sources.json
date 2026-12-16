@@ -5,6 +5,18 @@
   "nmt": "Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT: free for any use (art. 40a Prawo geodezyjne i kartograficzne)"
  },
  "tiles": {
+  "nmt-748342-381874-748842-382374.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748342,748842)&SUBSET=y(381874,382374)",
+   "fetched": "2026-12-16",
+   "bytes": 4902482,
+   "sha256": "b3235fd88f66c44b96db9e98e29f329a29076711b760645018cd74411bf68928"
+  },
+  "nmt-748342-382374-748842-382629.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748342,748842)&SUBSET=y(382374,382629)",
+   "fetched": "2026-12-16",
+   "bytes": 2500359,
+   "sha256": "0f30e4f64d8ebca60365c0f4d90ae757550559cdccc68c7d8f4931aa8dae8c16"
+  },
   "nmt-748352-381874-748852-382374.asc": {
    "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748352,748852)&SUBSET=y(381874,382374)",
    "fetched": "2026-12-16",
@@ -16,6 +28,18 @@
    "fetched": "2026-12-16",
    "bytes": 442761,
    "sha256": "b9b0fd6a111c6cf70f30acb42921437cc553a8d16278da492855ce3a8ed057fd"
+  },
+  "nmt-748842-381874-748898-382374.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748842,748898)&SUBSET=y(381874,382374)",
+   "fetched": "2026-12-16",
+   "bytes": 551220,
+   "sha256": "80dc1778ea78862be4ab9da3b32579ea74343032fbdd769fedafdca4b5b8e3e2"
+  },
+  "nmt-748842-382374-748898-382629.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748842,748898)&SUBSET=y(382374,382629)",
+   "fetched": "2026-12-16",
+   "bytes": 281778,
+   "sha256": "fd629b972c9560a136256800a3b72cf287ee79c53d86849e3357cfc8b8ef6a7b"
   },
   "nmt-748852-381874-748898-382374.asc": {
    "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748852,748898)&SUBSET=y(381874,382374)",
@@ -29,11 +53,23 @@
    "bytes": 42013,
    "sha256": "af189add8dcfabc23c3596a77e0f695028e2b8c9994b9907b4c28b5894dcb19f"
   },
+  "osm-22.56050_51.24946_22.56766_51.25265.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56050,51.24946,22.56766,51.25265",
+   "fetched": "2026-12-16",
+   "bytes": 3132332,
+   "sha256": "7be230c5e26cfa52a5db6b897e0528d743899751fcae6f625dcafa53197e29a5"
+  },
   "osm-22.56050_51.24946_22.56766_51.25395.osm": {
    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56050,51.24946,22.56766,51.25395",
    "fetched": "2026-12-16",
    "bytes": 3548585,
    "sha256": "df9703b4ac852935f8b62223d53fb70948bf0b136c45928cec9c24908e5c5b23"
+  },
+  "osm-22.56050_51.25265_22.56766_51.25584.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56050,51.25265,22.56766,51.25584",
+   "fetched": "2026-12-16",
+   "bytes": 2241889,
+   "sha256": "902aa30f309e9e460ab6a8352f00c7a8be3491cb958c503a8361a874c23eb5b9"
   }
  }
 }
