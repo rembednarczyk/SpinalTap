@@ -11,14 +11,14 @@
  *   extracts drop unnamed nodes, into `data/osm/points/furniture.json`, and the rows of bollards
  *   mapped as lines into `data/osm/points/bollard-lines.json` (G-818); both written only when every
  *   district's tiles were read, so `--only` keeps the files as they were.
- * - Every raw tile (OSM and NMT) gets its address, date, size and sha256 in `data/osm/sources.json`
+ * - Every raw tile (OSM and NMT) gets its address, date, size and sha256 in `data/osm/sources/tiles.json`
  *   (`fetch-manifest.ts`, ADR-0114 E3a); a cached tile whose bytes differ from it is reported.
  * Flags: `--refresh` refetches cached tiles, `--only=<slug>` limits to one district, `--keep-terrain` keeps a
  *   grown district's mosaic where it had cells (`keepTerrain`),
  * `--skip-osm`, `--skip-dtm`, `--eudem`, `--points-only` (the furniture file alone: no extract, no terrain).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { DISTRICTS, type DistrictSpec, ELEVATION_MARGIN, ELEVATION_STEP, FETCH_MARGIN, MAX_TILE_DEG, USER_AGENT } from "./config.ts";
 import { DTM_OFFSET, DTM_SCALE, type DtmHeader, dtmFromBytes, dtmToBytes, encodeHeight } from "./dtm.ts";
 import { FETCH_MANIFEST, FetchManifest, today } from "./fetch-manifest.ts";
@@ -270,7 +270,10 @@ const main = async () => {
     }
   } finally {
     // Also after a failed request: the tiles cached before it keep their entries.
-    if (manifest.recorded) writeFileSync(MANIFEST_FILE, manifest.text());
+    if (manifest.recorded) {
+      mkdirSync(dirname(MANIFEST_FILE), { recursive: true });
+      writeFileSync(MANIFEST_FILE, manifest.text());
+    }
   }
   if (only || (args.has("--skip-osm") && !pointsOnly)) return;
   const rows = [...furniture.values()].sort((a, b) => a[0] - b[0]);
