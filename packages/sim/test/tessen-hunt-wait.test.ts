@@ -1,14 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { type DomainState, SECONDS_PER_HOUR, TESSEN_HUNT, gameDayOf, isTessenHuntRollFlag, tessenHuntFlag, tessenHuntRollFlag, tessenSquadDue, tessenSquadFlag } from "@seki/core";
-import { CLINIC_WAKE_SPOT, SIM_HZ, Simulation, TESSEN_SQUAD_BACK_PREFIX, TESSEN_SQUAD_LATE_SECONDS, ground, tessenHuntStretch, tessenSquadAfterHer, tessenSquadBack, tessenSquadBackFlag } from "../src";
-import { GIVE_UP } from "../src/systems/ai/ganger-perception";
+import {
+  CLINIC_WAKE_SPOT,
+  SIM_HZ,
+  Simulation,
+  TESSEN_SQUAD_BACK_PREFIX,
+  TESSEN_SQUAD_LATE_SECONDS,
+  ground,
+  tessenHuntCars,
+  tessenHuntStretch,
+  tessenSquadAfterHer,
+  tessenSquadBack,
+  tessenSquadBackFlag,
+} from "../src";
 import { run, teleportPlayer } from "./helpers";
 
 /*
  * ADR-0082, after the playtest of 17.11: while a squad of Tessen's hunt is after her, she cannot
  * wait. On its way (G-911) to its tick and 20 s past it (round 3), and in the city on its feet; gone back to wait for her where a way leads
  * (G-922) only in the stretch of the day it went back in (round 2 of 17.11); not once the hunt is
- * over, nor once a squad that lost her went home. The `wait` command
+ * over, nor once a squad that lost her went home. Since ADR-0116 stage 6b2 the squad comes by car: on its way in it
+ * too, and the squad gone back is only a save's from before it. The `wait` command
  * refuses nothing (ADR-0017): the window asks `tessenSquadAfterHer`, as it asks for a fight.
  */
 
@@ -25,13 +37,31 @@ const STRETCH = TESSEN_HUNT.everyHours * SECONDS_PER_HOUR;
 const toNextStretch = (sim: Simulation, second: number): void =>
   setDomain(sim, (d) => ({ ...d, clock: { ...d.clock, seconds: d.clock.seconds - (d.clock.seconds % STRETCH) + STRETCH + second } }));
 
-/** On the hunt's first day, with Tessen at -60, by the Rynek, with `flags` of the hunt besides. */
+/**
+ * On the hunt's first day on the deptak's east end, a lane by her, with `flags` of the hunt besides. Tessen at 0: at -60
+ * the patrols on the street see her and Tessen's heat is up (ADR-0116 stage 6), its men the heat's.
+ */
 const hunted = (seed: number, ...flags: string[]): Simulation => {
-  const sim = Simulation.create({ seed });
+  const sim = Simulation.create({ seed, crowd: "off", traffic: "off" });
   const day = gameDayOf(sim.domain.clock);
-  setDomain(sim, (d) => ({ ...d, flags: [...d.flags, tessenHuntFlag(day + TESSEN_HUNT.days), ...flags], reputation: { ...d.reputation, tessen: -60 } }));
-  teleportPlayer(sim, ground(575, -38), 0);
+  setDomain(sim, (d) => ({ ...d, flags: [...d.flags, tessenHuntFlag(day + TESSEN_HUNT.days), ...flags] }));
+  teleportPlayer(sim, ground(450, -96), 0);
   return sim;
+};
+
+/** Once a second, up to `limit` s, until the hunt's cars went back to their beats (their flags down); whether they did. */
+const carsGone = (sim: Simulation, limit: number): boolean => {
+  for (let s = 0; s < limit && tessenHuntCars(sim.domain.flags).length > 0; s++) run(sim, SIM_HZ);
+  return tessenHuntCars(sim.domain.flags).length === 0;
+};
+
+/** Once a second, up to `limit` s, until the hunt's car is in `stage`; whether it got there. */
+const carIn = (sim: Simulation, stage: string, limit: number): boolean => {
+  for (let s = 0; s < limit; s++) {
+    if (sim.session.police.units.some((u) => tessenHuntCars(sim.domain.flags).includes(u.id) && u.stage === stage)) return true;
+    run(sim, SIM_HZ);
+  }
+  return false;
 };
 
 describe("no waiting with Tessen's squad after her (ADR-0082, 17.11)", () => {
@@ -80,10 +110,11 @@ describe("no waiting with Tessen's squad after her (ADR-0082, 17.11)", () => {
   });
 
   it("a squad gone back to wait for her where a way leads refuses it in the stretch it went back in, not past it (G-922)", () => {
-    // The Trybunał's block: no way leads to her from an entry, so the squad goes back at once.
-    const sim = hunted(7, tessenSquadFlag(TESSEN_HUNT.squadMin, 0));
+    // A save from before stage 6b2, the squad gone back in this stretch; she in the Trybunał's block, where no lane leads to her.
+    const sim = hunted(7);
+    setDomain(sim, (d) => ({ ...d, flags: [...d.flags, tessenSquadBackFlag(TESSEN_HUNT.squadMin, d.clock)] }));
     teleportPlayer(sim, ground(608, -5), 0);
-    for (let s = 0; s < 10 && !tessenSquadBack(sim.domain.flags); s++) run(sim, SIM_HZ);
+    run(sim, SIM_HZ);
     const back = tessenSquadBack(sim.domain.flags);
     expect(back).toMatchObject({ size: TESSEN_HUNT.squadMin, stretch: tessenHuntStretch(sim.domain.clock) });
     // Gone back, it is no roll's: no roll comes while it waits (G-934).
@@ -109,7 +140,7 @@ describe("no waiting with Tessen's squad after her (ADR-0082, 17.11)", () => {
     expect(due).not.toBeNull();
     expect(squad(sim)).toEqual([]);
     run(sim, due!.tick - sim.tick + SIM_HZ);
-    expect(squad(sim).length).toBe(due!.size);
+    expect(tessenHuntCars(sim.domain.flags)).toHaveLength(Math.ceil(due!.size / 2));
   });
 
   it("the flag of a squad gone back keeps the stretch of the roll", () => {
@@ -118,25 +149,29 @@ describe("no waiting with Tessen's squad after her (ADR-0082, 17.11)", () => {
     expect(tessenHuntRollFlag("x", sim.domain.clock)).toBe(`tessen-hunt-roll:x@${tessenHuntStretch(sim.domain.clock)}`);
   });
 
-  it("a squad come in refuses it while on its feet; once it lost her and went home, she waits", () => {
+  it("a squad in its car and out of it refuses it; once it lost her, got back in and its car went back, she waits", () => {
     const sim = hunted(3, tessenSquadFlag(TESSEN_HUNT.squadMin, 0));
-    run(sim, 2 * SIM_HZ);
-    const out = squad(sim);
-    expect(out.length).toBe(TESSEN_HUNT.squadMin);
+    run(sim, SIM_HZ);
+    expect(squad(sim)).toEqual([]);
     expect(sim.domain.flags.some((f) => f.startsWith("tessen-hunt-squad:") || f.startsWith(TESSEN_SQUAD_BACK_PREFIX))).toBe(false);
     expect(afterHer(sim)).toBe(true);
-    // Crippled where they came in, out of her view, they lose her as any chase does and go home.
-    for (const g of out) g.hackFx = { pinged: 0, blind: 0, crippled: 60 };
-    run(sim, (GIVE_UP + 4) * SIM_HZ);
+    expect(carIn(sim, "engage", 20)).toBe(true);
+    expect(squad(sim).length).toBe(TESSEN_HUNT.squadMin);
+    expect(afterHer(sim)).toBe(true);
+    // She is off 150 m along the deptak, and they gave up her trail: back in the car, it goes.
+    teleportPlayer(sim, ground(300, -84), 0);
+    for (const g of squad(sim)) g.ai = { ...g.ai!, alerted: false, lastKnown: null, lost: 0 };
+    expect(carsGone(sim, 30)).toBe(true);
     expect(squad(sim)).toEqual([]);
     expect(afterHer(sim)).toBe(false);
   });
 
-  it("knocked out, the squad is not after her", () => {
+  it("knocked out, the squad is not after her once its car went back", () => {
     const sim = hunted(3, tessenSquadFlag(TESSEN_HUNT.squadMin, 0));
-    run(sim, 2 * SIM_HZ);
+    expect(carIn(sim, "engage", 20)).toBe(true);
     for (const g of squad(sim)) g.health = { current: 0, max: g.health!.max };
-    run(sim, 2);
+    expect(afterHer(sim)).toBe(true);
+    expect(carsGone(sim, 30)).toBe(true);
     expect(afterHer(sim)).toBe(false);
   });
 });
