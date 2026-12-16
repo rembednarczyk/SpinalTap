@@ -47,6 +47,8 @@ export interface CharacterRig {
   /** 0 holstered .. 1 drawn, eased towards `drawTarget` over DRAW_SECONDS. */
   drawn: number;
   drawTarget: boolean;
+  /** The next `easeDrawn` puts `drawn` at its target at once (a character brought in, G-1324). */
+  snapDraw?: boolean;
   /** Both hands taken (a takedown grab, a body on the shoulder; G-459): the weapon stays holstered. */
   handsBusy: boolean;
   /** Seki with no weapon in the active slot (the prologue, before Kaito's pistol): nothing to draw, the arm hangs free. */
