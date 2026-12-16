@@ -88,6 +88,10 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     // At a walk of 3.1 m/s, with the way round the blocks.
     expect(met!).toBeLessThan(walk / 2 + 5);
     expect(cars(sim)[0]?.stage).toBe("engage");
+    // The hunt's squad, not a crew on a call that only watches her: at -60 it goes for her.
+    const health = sim.player()!.health!.current;
+    for (let s = 0; s < 8 && sim.player()!.health!.current >= health; s++) run(sim, SIM_HZ);
+    expect(sim.player()!.health!.current).toBeLessThan(health);
   });
 
   it("its crew lost her: the car waits 10 s more, the crew gets back in and the car goes, the hunt's no more", () => {
@@ -129,10 +133,12 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     expect(cars(sim)).toHaveLength(2);
   });
 
-  // The Trybunał's block and Królewska by the cathedral: no lane in the window a walk to her is planned in.
+  // The Trybunał's block, Królewska by the cathedral and the Rynek (Bajkowskiego's lane 131 m off, past the 96 m of the
+  // window a walk to her is planned in): no lane a walk leads to her from.
   it.each([
     { x: 608, z: -5 },
     { x: 640, z: -80 },
+    { x: 575, z: -38 },
   ])("where no lane leads to her ($x, $z) no car comes and no man on foot; where one does, it comes", (at) => {
     const sim = hunted(7, at, TESSEN_HUNT.squadMin);
     run(sim, 10 * SIM_HZ);

@@ -25,22 +25,15 @@
     {
       "nazwa": "radiowóz po graczkę w klinice",
       "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
-      "tekst": "  if (!offClinic(me)) return null;\n",
+      "tekst": "  if (Math.hypot(me.x - CLINIC_WAKE_SPOT.x, me.z - CLINIC_WAKE_SPOT.z) < TESSEN_HUNT.clinicClear) return null;\n",
       "zamiana": "\n",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "pas przy klinice",
-      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
-      "tekst": "    if (offClinic(at) && mayWalk(ctx, at, me)) return",
-      "zamiana": "    if (mayWalk(ctx, at, me)) return",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "bez mayWalk (pas poza oknem marszu)",
       "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
-      "tekst": "    if (offClinic(at) && mayWalk(ctx, at, me)) return",
-      "zamiana": "    if (offClinic(at)) return",
+      "tekst": "    if (mayWalk(ctx, at, me)) return",
+      "zamiana": "    if (at.y > -Infinity) return",
       "oczekiwanie": "pada"
     },
     {

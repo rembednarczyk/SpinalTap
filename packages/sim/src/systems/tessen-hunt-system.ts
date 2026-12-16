@@ -97,19 +97,19 @@ const WAYLESS_PREFIX = "tessen-hunt-wayless:";
 
 /**
  * Where the hunt's cars go for her (ADR-0116 stage 6b2), she 60 m from the clinic at least: the nearest lane's point
- * within 140 m of her, at least 60 m from the clinic (no car of Tessen's pulls up at it), that its crew may walk to her from (in the window its way is
- * planned in, `mayWalk`); null with none (the clinic, a roof, the Old Town's heart over 96 m from a lane). Its chunk
- * may be unloaded, as where a car of the heat's hunt parks (stage 6b): the crew gets out by the car.
+ * within 140 m of her that its crew may walk to her from (in the window its way is planned in, `mayWalk`); null with
+ * none (the clinic, a roof, the Old Town's heart over 96 m from a lane). Its chunk may be unloaded, as where a car of
+ * the heat's hunt parks (stage 6b): the crew gets out by the car. No lane within 60 m of the clinic leads to her from
+ * 60 m off it (the sonde of 16.12: those by it lie on another floor or past a wall), so none is kept off it.
  */
 const huntGoal = (ctx: SimContext, player: Entity): LanePoint | null => {
   const me = player.position;
-  const offClinic = (p: { x: number; z: number }) => Math.hypot(p.x - CLINIC_WAKE_SPOT.x, p.z - CLINIC_WAKE_SPOT.z) >= TESSEN_HUNT.clinicClear;
   // At the clinic she is let be: its crew would walk in on her there (the squad on foot found no entry by it, G-934).
-  if (!offClinic(me)) return null;
+  if (Math.hypot(me.x - CLINIC_WAKE_SPOT.x, me.z - CLINIC_WAKE_SPOT.z) < TESSEN_HUNT.clinicClear) return null;
   for (const near of lanePointsNear(me.x, me.z, MAX_DISTANCE)) {
     const p = pointAt(TRAFFIC_ROUTES[near.route]!.points, near.s);
     const at = { x: p.x, y: driveHeightAt(ctx.streamer.ground, p.x, p.z), z: p.z };
-    if (offClinic(at) && mayWalk(ctx, at, me)) return { route: near.route, s: near.s };
+    if (mayWalk(ctx, at, me)) return { route: near.route, s: near.s };
   }
   return null;
 };
