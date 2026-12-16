@@ -2634,13 +2634,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (content/lublin/roads, worldGround)
 
-### G-1112 Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
-- Ważność: S3 · Zasięg: auta na kołach na zboczach od ok. 20% (rampy, strome ulice), po potrąceniu
-- Opis: Sonda weryfikatora #1373 (fizyka aut z ADR-0097, test na podłodze testowej): sedan zaparkowany (bez kierowcy) na zboczu 20% pchnięty tyłem w dół z 3 m/s po ok. 19 s ma NaN w pozycji, prędkość kątowa rośnie do 1e252, auto spada pod grunt. Na zboczu 25% już od 0,3 m/s. Tak samo na main c181616c, więc nie z PR #1373. Do ustalenia, ile takich zboczy jest w Lublinie (rampy parkingów, Zamkowa) i czy potrącenie przez ruch to wywołuje. Sondy: scratchpad sesji v1373r4-out/.
-- Status: w naprawie (gałąź worktree-agent-a3fa9025e1a833a94, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
-- Pakiet właściciela: sim (world/vehicle: step, suspension)
-- g1112 (14.12): nie odtwarza się na main fad7f2ea: sonda zgłoszenia (sedan postawiony poziomo na zboczu, 2 s, pchnięty tyłem w dół, 40 s) 0 NaN i 0 pod gruntem dla 4 modeli, zboczy 15-30% i pchnięć 0,3-8 m/s (80 przebiegów), sonda brzegowa (zbocza 10-50%, pchnięcia do 12 m/s, trzy kursy, oba kierunki) 0 z 480. Na c181616c sedan na 20% przy 3 m/s traci koła po 1,5 s, spada i ma NaN po ok. 19 s, na 25% wpada już przy postawieniu. Bisekcja: pierwszy zielony b9ace2be (G-1158, #1492, kontakt nadwozia z gruntem); dziś trzyma także odbój (bottomOut), każde z osobna. Bez zmiany kodu: test packages/sim/test/vehicle-slope-push.test.ts (6 przebiegów; c181616c i ff53b12c pada 6 z 6, b9ace2be i main 0); pnpm dowod z bazą bez kontaktu nadwozia i bez odboju naraz: pada 4 z 6; mutacje docs/mutacje/g1112.json 3/3 zgodne (bez ręcznego pada, bez jednej z dwóch ochron przechodzi). Do zamknięcia (g-archive) po scaleniu.
-
 ### G-1113 Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
 - Ważność: S4 · Zasięg: wsiadanie i wysiadanie z auta na zboczu, gdy coś je potrąci
 - Opis: Sonda weryfikatora #1373: sedan pod HELD (brake 1, ręczny) pchnięty tyłem w dół zbocza rozpędza się wstecz do ok. 20 m/s, bo przy biegu wstecznym pedały się zamieniają (automatic) i hamulec działa jak gaz wstecz. Istniejące zachowanie, także na main. Radiowóz zawisu (ADR-0116) trzyma się pod HELD od #1373.
@@ -2922,44 +2915,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: test sim: auto z punktem skrzyni 3 m nad krytą rampą P-1 zostaje pod stropem
 
-### G-1179 Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłogę, czasem NaN
-- Ważność: S2 · Zasięg: uskoki terenu ≥2,5 m, auto gracza z gazem 1 po upadku lub obrocie
-- Opis: Weryfikacja #1492 (v1492e, sonda E3, 1152 przypadki, 40 s, gaz 1): środek auta pod dolną podłogą w 92, NaN w 6 (np. hatchback 30°, odchylenie 0,4 rad, spadek 2,46 m, krawędź 0,08 m). Mechanizm wg autora rundy 6: auto po obrocie jedzie dolnym poziomem ok. 120 km/h i pod ok. 7° wchodzi w podnóże ściany uskoku na 0,8 m, dalej niż FACE.reach 0,5 m; koło przy ścianie dostaje poziomą normalną (groundNormal w suspension) i auto osiada 0,5–0,65 m pod podłogą. Stan sprzed rundy 6 (9765328a: NaN 203, c6ce6ec2: pod podłogą 94).
-- Status: w naprawie (gałąź worktree-agent-af724f583cdaccff5, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: sonda uskoku z gazem 1: 0 przypadków pod dolną podłogą i 0 NaN
-- g1179 (14.12): nie odtwarza się na main 288f6831: sonda E3 (4 modele, kąty 90/30/45/75, odchylenie 0 i 0,4, spadek 0,6-3,7 m, krawędź 0,08-1,43 m, 40 s, gaz 1) 0 z 1152 pod podłogą i 0 NaN; na 29940ee0 ta sama sonda dla sedana 24 pod podłogą i 2 NaN ze 144 (linie jak v1492e). Sonda mechanizmu (dolnym poziomem w podnóże lica, 432 przebiegi): 29940ee0 6, main 0. Bisekcja: pierwszy zielony 0b354c37 (G-1195, #1542), reszta po kontaktach nadwozia ADR-0120 i dachu G-1266. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-throttle.test.ts (9 przebiegów, które padały na 29940ee0; przed #1542 pada 9 z 9, na 0b354c37 2 z 9, na main 0, najgłębiej 0,035 m przy progu 0,25 m); mutacje docs/mutacje/g1179.json: bez kontaktu nadwozia i bez dachu jako kontaktu pada. Do zamknięcia (g-archive) po scaleniu.
-
-### G-1180 Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
-- Ważność: S3 · Zasięg: auto przy ścianie uskoku terenu, kontakt bokiem
-- Opis: Weryfikacja #1492 (v1492e, ślad datsuna 45°, spadek 2,46 m, gaz 1): kontakt boku nadwozia ze ścianą uskoku przewraca auto, które po obrocie jedzie dalej i przewraca się ponownie co ok. 50 m.
-- Status: w naprawie (gałąź worktree-agent-a20d8084b7887aaee, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: auto jadące wzdłuż ściany uskoku bokiem do niej nie przewraca się
-- g1180 (14.12): nie odtwarza się na main 3a2495b7. Sonda (4 modele, 300 przebiegów, gaz 1): zjazd z uskoku 2,46/3,08 m pod kątem 30/45/75/90° przez 120 s, 3+ przewrotki: b9ace2be (#1492) 12 z 192 (datsun 45° 2,46/0,62: 3, jak w v1492e), main 0; jazda dolnym poziomem przy licu 1-3,7 m (bok 0,05-0,8 m od lica, zbieżność 0-5°, 30 s), choć jedna przewrotka: b9ace2be 25 z 108 (do 23, raz NaN), main 0. Ten sam mechanizm co G-1179: bisekcja testu strażnika: przed #1542 pada 10 z 10, na 0b354c37 (G-1195) 1, od bd4a5157 (ADR-0120 E4, #1668) 0. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-wall.test.ts (10 przebiegów, które padały na b9ace2be); mutacje docs/mutacje/g1180.json: bez kontaktu nadwozia i bez lica jako ściany (FACE.reach 0) pada. Do zamknięcia (g-archive) po scaleniu.
-
 ### G-1181 Miejsce obrotu auta (spotFor) nie widzi brył: przesuwa przez płoty, żywopłoty i na zaparkowane auta
 - Ważność: S3 · Zasięg: przewrócone auto przy płotach, żywopłotach, parkingach; zbocza (Szkolna), Plac Zamkowy 722,284
 - Opis: Weryfikacja #1492 (v1492e, 8871 miejsc nad stopniem na pasach aut): spotFor szuka tylko poziomu terenu. Przez płoty i na auta 93 → 113 (od rundy 4), budynki 0. Zmiana poziomu >1 m 44 → 141 po zasięgu 5 m z rundy 6: 88 na zboczu Szkolnej (do 4,5 m w górę stoku, +3,5 m), Plac Zamkowy 722,284 (wąski wykop, auto w poprzek, podniesione 3,5 m na plac), Mełgiewska +2 m, Al. Unii Lubelskiej +1,2 m. Kurs auta w szukaniu stały; krokiem luzowania mógłby być kurs dopasowany do wykopu.
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: spotFor omija bryły i nie zmienia poziomu o więcej niż 1 m, gdy auto spadło z mniej niż 1 m
-
-### G-1182 Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone ok. 40° bokiem
-- Ważność: S3 · Zasięg: uskoki ok. 1 m, krawędź 0,3–1,2 m; van przodem przy uskoku 2,25 m
-- Opis: Raport G-1158 runda 5 i v1492d: przodem nad uskokiem 1 m (krawędź 1,2 m) auto śpi na brzuchu, koła w powietrzu, przechył ok. 25°; bokiem nad uskokiem 1 m (krawędź 0,3–0,8 m) śpi przechylone ok. 40° i nie liczy się jako przewrócone; van przodem nad uskokiem 2,25 m (krawędź 0,15 m) z pełnym gazem wisi 120 s oparty o ścianę (up 0,89). Stan sprzed rundy 5.
-- Status: w naprawie (gałąź worktree-agent-a20d8084b7887aaee, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: auto nad uskokiem nie zasypia z kołami w powietrzu ani przechylone ponad próg przewrócenia
-- g1182 (14.12): nie odtwarza się na main 3a2495b7. Sonda (4 modele, 124 przebiegi): bez kierowcy nad uskokiem 0,75-1,25 m przodem (krawędź 1-1,4 m) i bokiem (0,2-0,8 m), 20 s, śpi przechylone (up < 0,95) albo z kołem w powietrzu: b9ace2be (#1492) 52 z 84 (sedan przodem 1/1,2: up 0,90, koła 0000; bokiem 1/0,5: up 0,77, jak w raporcie rundy 5), main 0, każde śpi na czterech kołach z up 1,00; pełny gaz przodem nad uskokiem 1,25-2,75 m, 120 s, stoi przechylone ponad 30 s: b9ace2be 5 z 40 (118-119 s), main 0. Van 2,25/0,15 z v1492d nie wisiał już na b9ace2be (runda 6). Bisekcja testu strażnika: przed #1542 pada 10 z 10, na 0b354c37 (G-1195) 8, od 3f91295d (G-1198, #1549: gęste punkty podłogi i highCentred) 0. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-sleep.test.ts (10 przebiegów, które padały na b9ace2be); mutacje docs/mutacje/g1182.json: overturned bez highCentred, overturned z samego przechyłu i rzadkie punkty podłogi pada. Do zamknięcia (g-archive) po scaleniu.
-
-### G-1183 Opona z niezerowym kątem poślizgu przy prędkości bliskiej zera rozpędza auto bez gazu
-- Ważność: S3 · Zasięg: model opony tyre.ts, każde auto
-- Opis: Raport G-1158 runda 6: wheel.alpha zostawał z upadku i auto stojące bez gazu pełzło 0,03 → 0,26 m/s w 8 s, także na płaskim; z alpha 0 stoi. Runda 6 zeruje alpha przy obrocie na koła, ale ten sam stan może powstać inną drogą (model poślizgu przy v≈0 bez relaksacji).
-- Status: w PR (worktree-agent-af12ea503b0c96244, 81cd9d9e); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: auto na płaskim z niezerowym alpha i bez gazu stoi
-- 14.12 (naprawiacz): przyczyna w tyreForces: koło bez gruntu w zasięgu zachowywało alpha z poślizgu lub upadku; teraz je zeruje. Test packages/sim/test/vehicle-tyre-air.test.ts (auto upuszczone z 0,4 m z alpha 0,3-1,4: przed 0,12-3,7 m bokiem do 6,1 m/s, po < 5 cm). Zostaje osobno: pełzanie w bok na zboczu poprzecznym z kierowcą bez pedałów (alpha 0, przeciek relaksacji v0) i odbicie ok. 1 m/s po poślizgu bokiem do zatrzymania.
 
 ### G-1184 Test świateł drona przyjmuje pasek reklamy sterczący 12 cm z ekranu (wersja z pudełek)
 - Ważność: S4 · Zasięg: drony reklamowe, daleki LOD i bliski bez pliku (boxDrone)
@@ -3416,6 +3377,146 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Test przyjęcia: pas trawy ciągły jak w main, klucze ground-strip-gap znikają
 - Klucze skanu: ground-strip-gap nabrzeze-1-0 2610,130; ground-strip-gap nabrzeze-1-0 2620,130
+
+### G-1304 Auto bez pedałów pełznie bokiem na zboczu 20–30%
+- Ważność: S3 · Zasięg: auto bez gazu i hamulca na zboczu 20–30% (packages/sim, ruch pojazdów)
+- Opis: Znalezisko z G-1183 (#1753, 16.12): po poprawce opony przy prędkości bliskiej zera auto bez pedałów na zboczu 20–30% nadal pełznie bokiem (ruch bez napędu).
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: auto bez pedałów zaparkowane na zboczu 20–30% stoi w miejscu przez 60 s (przesunięcie poniżej 0,05 m)
+
+### G-1305 Policja v1742c/d: pierwsze auto zatrzymuje się przy skrzyżowaniu
+- Ważność: S4 · Zasięg: radiowóz oddziału 6b przy skrzyżowaniu (packages/sim/src/world/police*)
+- Opis: Z weryfikacji v1742c/d (#1742): pierwsze auto jadące do miejsca czynu zatrzymuje się przy skrzyżowaniu zamiast je przejechać. Do potwierdzenia sondą.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: radiowóz jadący na wezwanie przejeżdża skrzyżowanie bez postoju, test w police-crew
+
+### G-1306 Policja: pullUp zatrzymuje radiowóz bliżej, niż pozwala droga hamowania
+- Ważność: S4 · Zasięg: pullUp radiowozu (packages/sim/src/world/police*)
+- Opis: Z v1742c/d (#1742): pullUp ustawia postój bliżej celu, niż wynika z drogi hamowania przy prędkości dojazdu, więc radiowóz przejeżdża cel albo hamuje nienaturalnie.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: postój pullUp nie bliżej niż droga hamowania z prędkości dojazdu; test dla 3 prędkości
+
+### G-1307 Policja: rowSpot (pamięć miejsca postoju) nie jest odtwarzana po wczytaniu zapisu
+- Ważność: S4 · Zasięg: rowSpot w radiowozach po wczytaniu (packages/sim/src/world/police-save.ts)
+- Opis: Z v1742c/d (#1742): rowSpot jest pamięcią miejsca postoju radiowozu, po wczytaniu zapisu ginie i radiowóz wybiera nowe miejsce.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: zapis i wczytanie w trakcie dojazdu: ten sam rowSpot po wczytaniu
+
+### G-1308 Policja: Grafa s12/s30 przez 40 s bez radiowozu
+- Ważność: S3 · Zasięg: ziarna 12 i 30, okolica Grafa (packages/sim, oddział policji)
+- Opis: Z v1742c/d (#1742): w scenach s12 i s30 przez 40 s od wezwania nie ma żadnego radiowozu w okolicy Grafa.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: s12 i s30: radiowóz w okolicy w ciągu 25 s od wezwania
+
+### G-1309 Policja: kolejność ciał (zwłok) po wczytaniu zapisu inna niż przed zapisem
+- Ważność: S4 · Zasięg: ciała w świecie po wczytaniu (packages/sim)
+- Opis: Z v1742c/d (#1742): po wczytaniu zapisu kolejność ciał w kolekcji różni się od kolejności przed zapisem, co zmienia wybór ciała przez radiowóz.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: zapis i wczytanie: te same ciała w tej samej kolejności, test wyboru ciała
+
+### G-1310 Policja: pullUp przy MAX_UNITS
+- Ważność: S4 · Zasięg: oddział policji przy limicie MAX_UNITS (packages/sim/src/world/police*)
+- Opis: Z v1742c/d (#1742): zachowanie pullUp przy osiągniętym MAX_UNITS jest niezdefiniowane i nieprzetestowane.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: test: przy MAX_UNITS wezwanie wsparcia nie gubi jednostki ani nie dubluje postoju
+
+### G-1311 gangWitnesses nie sprawdza, czy miejsce czynu leży na terenie członka gangu
+- Ważność: S4 · Zasięg: packages/sim/src/systems/gang-witness.ts
+- Opis: Z #1758 (1A+2A, 16.12): gangWitnesses uznaje członka za świadka bez sprawdzenia, czy miejsce czynu leży na jego terenie.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: czyn poza terenem gangu nie odbiera tolerancji członkowi, test w gang-witness
+
+### G-1312 test:related przy zmianie crime-system nie wybiera determinism, territory ani street-crime*
+- Ważność: S3 · Zasięg: tools/test-related (zależności crime-system)
+- Opis: Z #1758 (16.12): test:related dla zmiany crime-system pomija determinism.test.ts, testy territory i street-crime*, więc gates u autora nie łapią regresji.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: tools
+- Test przyjęcia: test:related po zmianie crime-system wybiera determinism, territory i street-crime*
+
+### G-1313 Brak wskaźnika postępu przytrzymania E3
+- Ważność: S4 · Zasięg: przytrzymanie 0,4 s (E3 cz.3, #1748), packages/ui
+- Opis: Przytrzymanie 0,4 s z E3 cz.3 nie pokazuje graczowi wskaźnika postępu.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/ui
+- Test przyjęcia: podczas przytrzymania widoczny pasek postępu do 0,4 s
+
+### G-1314 Broń (vE3b): letFall ogłuszonego, potem zabitego zostawia broń jako sam obraz; u egzekutora dubluje strzelbę z torby
+- Ważność: S4 · Zasięg: packages/engine/src/.../character-views.ts:130 letFall
+- Opis: Z vE3b (E3 cz.1): ogłuszony, a potem zabity NPC zostawia broń jako sam obraz (letFall), u egzekutora dubluje to strzelbę z torby.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: ogłuszony, potem zabity egzekutor: jedna strzelba (z torby), bez obrazu-duplikatu
+
+### G-1315 LootTaken przy podniesieniu broni zamyka podpowiedź loot
+- Ważność: S4 · Zasięg: podniesienie broni z ziemi (vE3, packages/ui i sim)
+- Opis: Z vE3: zdarzenie LootTaken przy podniesieniu broni zamyka podpowiedź loot także dla pozostałego łupu przy ciele.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/ui
+- Test przyjęcia: po podniesieniu broni podpowiedź loot zostaje, gdy w ciele jest jeszcze łup
+
+### G-1316 Zwłoki z kluczem ze starych zapisów bez broni
+- Ważność: S4 · Zasięg: zwłoki wczytane ze starych zapisów (packages/sim, persistence)
+- Opis: Z vE3: zwłoki z kluczem we wczytanym starym zapisie nie mają broni, więc ścieżka łupu (klucz) różni się od nowej gry.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: wczytanie starego zapisu ze zwłokami z kluczem: klucz do wzięcia, brak błędu bez broni
+
+### G-1317 Hebi: trafienie radiowozu z załogą podnosi Hebi z 1 na 2 (raport po heat.faction), 3× HeatChanged w jednym kroku, brak testu strzału NPC przy patrolu
+- Ważność: S3 · Zasięg: pościg Hebi (v1737, packages/sim, do 6b)
+- Opis: Z v1737: przy pościgu Hebi trafienie radiowozu z załogą podnosi Hebi 1→2 (raportowane po heat.faction); w jednym kroku powstają 3 zdarzenia HeatChanged; brak testu strzału NPC przy patrolu.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: pościg Hebi: trafienie radiowozu daje jedno HeatChanged i poziom zgodny z decyzją; test strzału NPC przy patrolu
+
+### G-1318 Zakleszczenie ruchu: rondo Cybulskiego (także main, ziarno 404) i Mełgiewska/Grafa po postoju radiowozu
+- Ważność: S3 · Zasięg: rondo Cybulskiego (ziarno 404), Mełgiewska/Grafa (packages/sim, ruch)
+- Opis: Z v1737: ruch zakleszcza się na rondzie Cybulskiego (także na main, ziarno 404) oraz na Mełgiewskiej/Grafa po postoju radiowozu.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: ziarno 404: ruch na rondzie Cybulskiego płynie 120 s bez postoju dłuższego niż 30 s
+
+### G-1319 traffic-siren: liczenie co krok
+- Ważność: S4 · Zasięg: traffic-siren (packages/sim, v1737)
+- Opis: Z v1737: system traffic-siren przelicza dane co krok symulacji zamiast przy zmianie, zbędny koszt.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: traffic-siren liczy tylko przy zmianie stanu jednostki; test liczby wywołań
+
+### G-1320 roomRight: róg z jezdni
+- Ważność: S4 · Zasięg: roomRight (v1737)
+- Opis: Z v1737: roomRight wybiera róg pomieszczenia z jezdni zamiast z wnętrza.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: róg roomRight leży w obrysie pomieszczenia
+
+### G-1321 Zwłoki z ramienia ze starym death.tick
+- Ważność: S4 · Zasięg: zwłoki noszone na ramieniu, wczytane ze starego zapisu (packages/sim)
+- Opis: Z review po #1730: zwłoki z ramienia mają po wczytaniu stary death.tick.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: zwłoki z ramienia po wczytaniu mają poprawny death.tick
+
+### G-1322 Policja: drugi radiowóz oddziału 3 spóźniony o 10–25 s, przy ziarnie 2 tylko jeden
+- Ważność: S3 · Zasięg: oddział 3, ziarno 2 (6b2, packages/sim)
+- Opis: Z v6b2 (16.12, #1759): drugi radiowóz oddziału 3 przyjeżdża o 10–25 s później, przy ziarnie 2 przyjeżdża tylko jeden.
+- Status: zgłoszone (16.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: oddział 3: dwa radiowozy w ciągu 10 s od pierwszego, ziarno 2 też
+
+### G-1323 Zmiana celu GPS bez resetu może zostawić dzierżawę strony starego wyszukiwania (niepotwierdzone)
+- Ważność: S4 · Zasięg: GPS (v1740, packages/sim)
+- Opis: Niepotwierdzone. Z v1740: zmiana celu bez reset może zostawić dzierżawę strony starego wyszukiwania. Wyciek dzierżawy GPS naprawiono w B3c8d3b (#1743), więc do sprawdzenia, czy zgłoszenie jeszcze aktualne.
+- Status: zgłoszone (16.12, niepotwierdzone)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: zmiana celu GPS bez reset zwalnia dzierżawę strony starego wyszukiwania
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
