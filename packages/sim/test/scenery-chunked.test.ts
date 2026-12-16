@@ -118,7 +118,7 @@ describe("the game's scenery per chunk (ADR-0115 A2)", () => {
     const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
     const read: string[] = [];
     const cat = chunkedSceneryCatalog(chunks, (c) => (read.push(c), worldSceneryOf(c)));
-    const port = { spawn: () => {}, despawn: () => {}, updateTransform: () => {}, setAppearance: () => {}, attachCamera: () => {}, clear: () => {} } as unknown as RenderPort;
+    const port = { spawn: () => {}, despawn: () => {}, updateTransform: () => {}, setAppearance: () => {}, attachCamera: () => {}, playEffect: () => {}, clear: () => {} } as unknown as RenderPort;
     new RenderSync(port, cat).sync(sim.world, 0, sim.streamer.streamedOut, sim.domain);
     // Krakowskie: all but the Nabrzeże's four chunks, 1.8 km off (ADR-0115 commit 4).
     expect(read.filter((c) => c.startsWith("nabrzeze"))).toEqual([]);
