@@ -3400,6 +3400,22 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: cztery sceny (a-d): broń z kabury leży przy kaburze po powrocie kafla; ciało w kryjówce nie zabiera cudzej broni; broń przy krawędzi dachu leży na dachu; po doczytaniu modelu broń ma model
 
+### G-1302 Nabrzeże, narożnik Grafa i ronda Cybulskiego: kawałek chodnika ok. 4 m² zamieniony w trawę do krawężnika
+- Ważność: S4 · Zasięg: nabrzeze-0-0 (2493,5–2495,9; 212,3–215,3), po sieci ulic per dzielnica (E4 cz.3)
+- Opis: Ten sam obrys, w main sidewalk, teraz grass. Ortofoto: 2,4 m² kostki (przy krawężniku i zebrze), 1,6 m² zieleni. Klasa G-825
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: kostka wzdłuż krawężnika i przy zebrze, klucz lawn-strip-on-paving znika
+- Klucze skanu: lawn-strip-on-paving nabrzeze-0-0 2490,210
+
+### G-1303 Nabrzeże, Mełgiewska: pas trawy 0,15 m między ciągiem pieszym a chodnikiem skrócony, goła rysa ok. 6,5 m
+- Ważność: S4 · Zasięg: nabrzeze-1-0 (2616,5–2623; 137–140), po sieci ulic per dzielnica (E4 cz.3)
+- Opis: Kawałek trawy 66 w main sięga x 2616,5–2631, teraz 2623–2631; goły teren +0,43 m². Ortofoto: zieleń
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: pas trawy ciągły jak w main, klucze ground-strip-gap znikają
+- Klucze skanu: ground-strip-gap nabrzeze-1-0 2610,130; ground-strip-gap nabrzeze-1-0 2620,130
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
