@@ -27,7 +27,8 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 13.12 (44):
+Decyzje z 7 dni do 16.12 (44):
+- 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
 - 13.12 · G-1268: dokładny obrót koła, koszt przyjęty, miara pola od kroku 1 (13.12)
@@ -71,7 +72,6 @@ Decyzje z 7 dni do 13.12 (44):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
-- 9.12 · Górne światło drona (9.12).
 
 ## Glitche (509: ID · ważność · status · pakiet · tytuł)
 
@@ -594,7 +594,7 @@ Decyzje z 7 dni do 13.12 (44):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (161: data · początek wpisu)
+## Decyzje (162: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -754,6 +754,7 @@ Decyzje z 7 dni do 13.12 (44):
 - 13.12 · Kto ściga przy heat w mieście (13.12, ADR-0116 pytanie 3)
 - 13.12 · Wsparcie policji pojazdem, załoga radiowozu zaczyna akcję (13.12, ADR-0116)
 - 13.12 · Złote hashe policji zatwierdza orkiestrator (13.12, ADR-0116)
+- 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
 - 13.12 · Złoty hash po łupie w ciele (13.12)
 - 13.12 · Łup schowanego ciała (13.12)
 - 13.12 · Tessen we wszystkich dzielnicach (13.12)
