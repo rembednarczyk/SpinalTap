@@ -3518,6 +3518,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: zmiana celu GPS bez reset zwalnia dzierżawę strony starego wyszukiwania
 
+### G-1324 Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była schowana
+- Ważność: S3 · Zasięg: wczytanie zapisu, zmiana lokalizacji (powrót postaci do świata: metro, kafel), każda postać z bronią
+- Opis: Symulacja zapisuje i przywraca schowanie broni (stance.holstered, G-883), ale model postaci i kamera FPP startują z bronią w ręce i o schowaniu słyszą tylko ze zdarzenia WeaponToggled. Po wczytaniu (renderSync.reset) i po każdym ponownym spawnie postaci (przyjazd metrem, near/far) broń widać wyciągniętą; kamera FPP trzyma stan sprzed wczytania. Zgłoszenie użytkownika 16.12.
+- Status: w naprawie
+- Pakiet właściciela: sim (presentation/render-sync)
+- Test przyjęcia: packages/sim/test/render-holster.test.ts
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
