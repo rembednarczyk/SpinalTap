@@ -7,7 +7,7 @@ import { input, run, streetSim, teleportPlayer } from "./helpers";
 export const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT - 1e-9);
 export const CROUCH = input({ crouch: true });
 
-/** Plac Litewski with nobody armed on it, the player crouched (Hebi's ground: its security). */
+/** Plac Litewski with nobody armed on it, the player crouched (Tessen's security, as everywhere: ADR-0116 question 3). */
 export const quietStreet = (seed = 7): Simulation => {
   const sim = streetSim({ seed });
   for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
@@ -45,12 +45,12 @@ export const stallholder = (sim: Simulation, id = 4000, spot = offset(sim, 0, 1.
   });
 };
 
-/** A Hebi street patrol (the security of the square) at `at`, facing `yaw`: it watches a neutral player, it does not attack. */
-export const patrol = (sim: Simulation, id: number, at: Vec3, yaw: number): Entity => {
-  const g = gangerEntity(id, { key: `patrol-${id}`, position: at, yaw }, null, 80, sim.player()!.chunk ?? "");
-  g.ai = { ...g.ai!, territory: "rynek" };
-  return sim.world.add(g);
-};
+/**
+ * A Tessen street patrol (the security of the square, ADR-0116 question 3) at `at`, facing `yaw`:
+ * it watches a neutral player, it does not attack.
+ */
+export const patrol = (sim: Simulation, id: number, at: Vec3, yaw: number): Entity =>
+  sim.world.add(gangerEntity(id, { key: `patrol-${id}`, position: at, yaw }, null, 80, sim.player()!.chunk ?? "", undefined, "tessen_guard"));
 
 /** A Hebi camera at `at` (2.5 m up), facing `yaw`, watching no zone. */
 export const camera = (sim: Simulation, id: number, at: Vec3, yaw: number): Entity =>

@@ -174,7 +174,7 @@ describe("witnesses, the call and the heat (ADR-0028, ADR-0029)", () => {
     return { sim, ume, calls, reports, heat };
   };
 
-  it("a civilian who saw it phones it in after a few seconds; the heat goes up for Hebi", () => {
+  it("a civilian who saw it phones it in after a few seconds; the heat goes up for Tessen", () => {
     const { sim, ume, calls, reports, heat } = shootInFrontOfUme();
     expect(calls).toEqual([{ witnessId: ume.id, crime: "gunfire", duration: WITNESS_CALL_SECONDS }]);
     expect(reports).toHaveLength(0);
@@ -182,8 +182,8 @@ describe("witnesses, the call and the heat (ADR-0028, ADR-0029)", () => {
     expect(reports).toHaveLength(0);
     run(sim, 0.4 * SIM_HZ);
     expect(reports).toEqual([expect.objectContaining({ crime: "gunfire", channel: "civilian", witnessId: ume.id, offenderId: sim.player()!.id })]);
-    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "hebi" });
-    expect(heat[0]).toMatchObject({ level: 1, previous: 0, faction: "hebi" });
+    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
+    expect(heat[0]).toMatchObject({ level: 1, previous: 0, faction: "tessen" });
   });
 
   it("a dead witness does not get through", () => {
@@ -229,7 +229,7 @@ describe("witnesses, the call and the heat (ADR-0028, ADR-0029)", () => {
     expect(security).toHaveLength(1);
     const g = security[0]!;
     expect(g.key).toBeUndefined();
-    expect(g.faction).toBe("hebi");
+    expect(g.faction).toBe("tessen");
     expect(flat(g.position, sim.player()!.position)).toBeGreaterThanOrEqual(SPAWN_MIN);
     expect(heat.some((h) => h.searching)).toBe(true);
     // Away into the Old Town, out of everyone's sight: the search runs out and the heat goes.
@@ -255,7 +255,7 @@ describe("witnesses, the call and the heat (ADR-0028, ADR-0029)", () => {
     const STREET = { x: 300, z: -83 };
     const base = streetSim({ seed: 6 });
     const snap = base.snapshot(null, "t", "");
-    const heat = { level: 2 as const, faction: "hebi" as const, searching: true, lastKnown: at(STREET.x, STREET.z), searchLeft: 30, cooldown: 0 };
+    const heat = { level: 2 as const, faction: "tessen" as const, searching: true, lastKnown: at(STREET.x, STREET.z), searchLeft: 30, cooldown: 0 };
     for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
       const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, heat } });
       teleportPlayer(sim, at(STREET.x, STREET.z), yaw);

@@ -77,8 +77,11 @@ const ENTRY_RETRY = 1;
 /** Searchers spread around the last known position this far. */
 const SEARCH_SPREAD = 4;
 
-/** Whose security a place belongs to: Tessen's in the docks, Hebi's elsewhere (ADR-0028). */
-export const securityAt = (ctx: SimContext, at: Vec3): FactionId => (ctx.streamer.districtAt(at) === "doki" ? "tessen" : "hebi");
+/**
+ * Whose security a place belongs to: Tessen's in every district (ADR-0116 question 3, user's
+ * decision 13.12). The Hebi stay a gang with territories (ADR-0091) and answer no witness's call.
+ */
+export const securityAt = (_ctx: SimContext, _at: Vec3): FactionId => "tessen";
 
 /** Does this camera see the point right now (working, in its cone and range, nothing in between)? */
 export const cameraSeesPoint = (ctx: SimContext, cam: Entity, p: Vec3): boolean => {

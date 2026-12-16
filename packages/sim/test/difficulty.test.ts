@@ -118,7 +118,7 @@ describe("reinforce: how often the heat brings security in (ADR-0066)", () => {
     const base = streetSim({ seed: 6 });
     const snap = base.snapshot(null, "t", "");
     const at = ground(300, -83);
-    const heat = { level: 3 as const, faction: "hebi" as const, searching: true, lastKnown: at, searchLeft: 60, cooldown: 0 };
+    const heat = { level: 3 as const, faction: "tessen" as const, searching: true, lastKnown: at, searchLeft: 60, cooldown: 0 };
     const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, heat, difficulty: profile(patch) } });
     const ticks: number[] = [];
     const intervals: number[] = [];
@@ -147,13 +147,13 @@ describe("reinforce: how often the heat brings security in (ADR-0066)", () => {
   it("the reinforcements appear with the difficulty's health", () => {
     const base = streetSim({ seed: 6 });
     const snap = base.snapshot(null, "t", "");
-    const heat = { level: 1 as const, faction: "hebi" as const, searching: true, lastKnown: ground(300, -83), searchLeft: 60, cooldown: 0 };
+    const heat = { level: 1 as const, faction: "tessen" as const, searching: true, lastKnown: ground(300, -83), searchLeft: 60, cooldown: 0 };
     const sim = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, heat, difficulty: profile({ npcHealth: 1.5 }) } });
     teleportPlayer(sim, ground(300, -83), 0);
     run(sim, SIM_HZ);
     const security = [...sim.world].filter((e) => e.security);
     expect(security).toHaveLength(1);
-    const hp = Math.round(ENEMY_TYPES.hebi_ganger.hp * 1.5);
+    const hp = Math.round(ENEMY_TYPES.tessen_guard.hp * 1.5);
     expect(security[0]!.health).toEqual({ current: hp, max: hp });
   });
 });

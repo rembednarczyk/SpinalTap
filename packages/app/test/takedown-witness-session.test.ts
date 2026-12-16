@@ -71,7 +71,7 @@ describe("takedown witnesses and bodies in the session (ADR-0065)", () => {
     expect(ui.getState().toasts).toContainEqual(expect.objectContaining({ kind: "heat", title: "Świadek zadzwonił: napaść", text: "Zgłoszone ochronie" }));
   });
 
-  it("a Hebi patrol finds the body: the call, the heat from where she stood, and the guard woken alerted after 6 s", () => {
+  it("a Tessen patrol finds the body: the call, the heat from where she stood, and the guard woken alerted after 6 s", () => {
     const { session, ui, guard } = behindGuard(true);
     takeDown(session);
     const stood = { ...session.sim.player()!.position };
@@ -82,9 +82,8 @@ describe("takedown witnesses and bodies in the session (ADR-0065)", () => {
     const found = collect(session, "BodyFound");
     const p = session.sim.player()!;
     const at = { x: guard.position.x - 1.2, y: guard.position.y, z: guard.position.z };
-    const g = gangerEntity(9100, { key: "test-patrol", position: at, yaw: Math.PI / 2 }, null, 80, p.chunk ?? "");
-    g.ai = { ...g.ai!, territory: "rynek" };
-    const finder = session.sim.world.add(g);
+    // The security of every district is Tessen's (ADR-0116 question 3).
+    const finder = session.sim.world.add(gangerEntity(9100, { key: "test-patrol", position: at, yaw: Math.PI / 2 }, null, 80, p.chunk ?? "", undefined, "tessen_guard"));
     steps(session, 1, CROUCH);
     expect(found).toEqual([{ body: guard.id, finder: finder.id }]);
     expect(ui.getState().heat.level).toBe(1);

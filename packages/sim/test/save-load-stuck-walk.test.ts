@@ -13,7 +13,7 @@ const hash = (sim: Simulation) => stateHash(sim.snapshot(null, "t", ""));
 
 /** With the heat up (`level` stars), `after` steps after the first reinforcement came in. */
 const withReinforcements = (seed: number, level: HeatLevel, after: number): Simulation => {
-  const heat: HeatState = { level, faction: "hebi", searching: true, lastKnown: ALLEY_START, searchLeft: 30, cooldown: 0 };
+  const heat: HeatState = { level, faction: "tessen", searching: true, lastKnown: ALLEY_START, searchLeft: 30, cooldown: 0 };
   const fresh = alleySim({ seed }).snapshot(null, "t", "");
   const sim = Simulation.fromSnapshot(roundTrip({ ...fresh, domain: { ...fresh.domain, heat } }));
   for (let i = 0; i < 10 * SIM_HZ && sim.world.with("security").entities.length === 0; i++) sim.step();

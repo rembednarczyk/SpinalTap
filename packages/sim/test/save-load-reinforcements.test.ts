@@ -7,7 +7,7 @@ import { ALLEY_START, alleySim, run, teleportPlayer } from "./helpers";
 
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
 const hash = (sim: Simulation) => stateHash(sim.snapshot(null, "t", ""));
-const HEAT: HeatState = { level: 2, faction: "hebi", searching: true, lastKnown: ALLEY_START, searchLeft: 30, cooldown: 0 };
+const HEAT: HeatState = { level: 2, faction: "tessen", searching: true, lastKnown: ALLEY_START, searchLeft: 30, cooldown: 0 };
 
 /**
  * The reinforcements as the world has them (no key): which of the heat's, where, how hurt and
