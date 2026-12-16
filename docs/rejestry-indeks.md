@@ -5,7 +5,8 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (9):
+Glitche w naprawie i w PR (10):
+- G-1112 · S3 · w naprawie · sim (world/vehicle: step, suspension) · Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
 - G-1179 · S2 · w naprawie · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
 - G-1180 · S3 · w naprawie · sim · Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
 - G-1182 · S3 · w naprawie · sim · Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone o…
@@ -26,7 +27,8 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 16.12 (44):
+Decyzje z 7 dni do 16.12 (45):
+- 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
 - 16.12 · Sieć ulic per dzielnica (16.12, ADR-0114 E4 cz.3)
 - 13.12 · Policja ADR-0116: kolejność i etap 7 (13.12)
 - 13.12 · Strzał do radiowozu albo przy nim uruchamia pościg (13.12)
@@ -470,7 +472,7 @@ Decyzje z 7 dni do 16.12 (44):
 - G-1109 · S4 · zgłoszone · tools/glitch-scan · Skan deck-paint numeruje grunty po liście, nie po id gry
 - G-1110 · S3 · zgłoszone · tools (city_qem, wypiek aut) · Wersja -lite Porsche 930 ma dziurę w burcie kierowcy (+x)
 - G-1111 · S4 · zgłoszone · sim (content/lublin/roads, worldGround) · Basen W-3: grunt jazdy to dno (-31,56 m), nie lustro wody (-30,6 m)
-- G-1112 · S3 · zgłoszone · sim (world/vehicle: step, suspension) · Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
+- G-1112 · S3 · w naprawie · sim (world/vehicle: step, suspension) · Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
 - G-1113 · S4 · zgłoszone · sim (world/vehicle: step, car-act) · Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
 - G-1114 · S4 · zgłoszone · tools, engine · Radiowóz Tessenu w zbliżeniu -hi: refleksy szyb, kropki na progach i jaśniejsze…
 - G-1115 · S4 · częściowo · engine · Drony renderera liczą czas z zegara klatek, nie z zegara gry
@@ -595,7 +597,7 @@ Decyzje z 7 dni do 16.12 (44):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (162: data · początek wpisu)
+## Decyzje (163: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -755,6 +757,7 @@ Decyzje z 7 dni do 16.12 (44):
 - 13.12 · Kto ściga przy heat w mieście (13.12, ADR-0116 pytanie 3)
 - 13.12 · Wsparcie policji pojazdem, załoga radiowozu zaczyna akcję (13.12, ADR-0116)
 - 13.12 · Złote hashe policji zatwierdza orkiestrator (13.12, ADR-0116)
+- 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
 - 13.12 · Złoty hash po łupie w ciele (13.12)
 - 13.12 · Łup schowanego ciała (13.12)
 - 13.12 · Tessen we wszystkich dzielnicach (13.12)

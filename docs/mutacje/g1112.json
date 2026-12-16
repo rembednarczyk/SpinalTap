@@ -1,0 +1,28 @@
+{
+ "opis": "G-1112: nie odtwarza się na main; strażnik vehicle-slope-push trzymają dziś dwie niezależne rzeczy, kontakt nadwozia z gruntem (G-1158, #1492, pierwszy zielony commit bisekcji) i odbój zawieszenia (bottomOut); każda z osobna wystarcza, więc mutacja jednej przechodzi, bez obu naraz pada 4 z 6 (dowód: pnpm dowod z bazą bez obu, raport g1112); bez ręcznego hamulca auta bez kierowcy pada",
+ "testy": [
+  "packages/sim/test/vehicle-slope-push.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez kontaktu nadwozia z gruntem (sprzed G-1158), odbój trzyma",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "  groundContacts(car, spec, ground, dt, along);\n",
+   "zamiana": "\n",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "bez odboju zawieszenia, kontakt nadwozia trzyma",
+   "plik": "packages/sim/src/world/vehicle/suspension.ts",
+   "tekst": "  const limited = bottomOut(car, spec, hits, reach - s.travel - STOP);\n",
+   "zamiana": "  const limited = null as boolean[] | null;\n",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "bez ręcznego hamulca auta bez kierowcy",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "const PARKED: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: true };",
+   "zamiana": "const PARKED: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };"
+  }
+ ]
+}
