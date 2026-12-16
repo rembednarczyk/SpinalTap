@@ -99,6 +99,13 @@
       "tekst": "deliveryWayIn(goal, (p) => !watched(ctx, player, p) && ",
       "zamiana": "deliveryWayIn(goal, (p) => ",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wjazd dostawczy obok niej (bez clearOf)",
+      "plik": "packages/sim/src/world/police-deliveries.ts",
+      "tekst": "    if ((!her || clearOf(points, her)) && free({ x, z })) return",
+      "zamiana": "    if (free({ x, z })) return",
+      "oczekiwanie": "pada"
     }
   ]
 }
