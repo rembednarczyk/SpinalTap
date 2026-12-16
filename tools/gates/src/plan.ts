@@ -99,7 +99,8 @@ export interface Options {
   readonly full: boolean;
 }
 
-export const WAIT_DEFAULT_S = 540;
+/** Below the subagent's 5-min prompt cache life, like `czekaj` (analysis 16.12). */
+export const WAIT_DEFAULT_S = 270;
 
 export const USAGE = [
   "użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]",

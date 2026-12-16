@@ -135,6 +135,9 @@ def handoff(role, fields):
 
 
 NOT_DONE = "Nie kończ, dopóki każda bramka, pomiar i sprawdzenie nie da wyniku. Nie kończ tury z „czekam na wynik”."
+# Analiza 16.12: pamięć podręczna agenta żyje 5 min, a koszt tury rośnie z długością przebiegu.
+TURNS = ("Czekanie najwyżej 270 s w jednym wywołaniu (`pnpm czekaj`, `pnpm gates --wait` mają ten limit domyślnie), potem wołasz jeszcze raz. "
+         "Po ok. 100 turach commitujesz to, co ma zielone bramki, i oddajesz raport stanu z następnym krokiem; dalszą część orkiestrator zleca nowemu przebiegowi.")
 
 
 def build(role, fields, root=ROOT):
@@ -163,7 +166,7 @@ def build(role, fields, root=ROOT):
     lines += section("Zasady", rules(role, fields))
     lines += section("Bramki", gates(role, fields))
     lines += section("Oddanie", handoff(role, fields))
-    lines += [NOT_DONE, ""]
+    lines += [TURNS, NOT_DONE, ""]
     return "\n".join(lines)
 
 
