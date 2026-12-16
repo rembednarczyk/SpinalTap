@@ -20,7 +20,7 @@ export { type BodyFrame, sampleBody } from "./body-sample";
  * jolt back and the hips drop, as hard as the hit. The procedural rig stays underneath; walking,
  * crouched, in the air, on a ladder, knocked out, dying or busy with an activity the idle eases out,
  * and arms holding a weapon, a guard or a grip keep theirs. On a ladder the legs climb as in the
- * ladder clip.
+ * ladder clip. Crouched still, it goes down on one knee (`crouch-clips.ts`).
  */
 
 /** Below this many m/s it stands (the leg clips take over from here, `leg-pose.ts`). */

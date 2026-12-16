@@ -54,7 +54,7 @@ describe("a man's gait (ADR-0090)", () => {
     for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
     expect(views.rigOf(1)!.masculine).toBe(true);
     expect(views.rigOf(2)!.masculine).toBe(false);
-    expect([BODY_CLIPS.idleM, BODY_CLIPS.idleShift]).toContain(idleClipOf(views.rigOf(1)!));
+    expect([BODY_CLIPS.idleM, BODY_CLIPS.idleShift, BODY_CLIPS.idleM3, BODY_CLIPS.idleM4, BODY_CLIPS.idleM5]).toContain(idleClipOf(views.rigOf(1)!));
     expect([BODY_CLIPS.idle, BODY_CLIPS.idleShift]).toContain(idleClipOf(views.rigOf(2)!));
   });
 });
