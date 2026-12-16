@@ -2,6 +2,45 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1112 Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
+- Ważność: S3 · Zasięg: auta na kołach na zboczach od ok. 20% (rampy, strome ulice), po potrąceniu
+- Opis: Sonda weryfikatora #1373 (fizyka aut z ADR-0097, test na podłodze testowej): sedan zaparkowany (bez kierowcy) na zboczu 20% pchnięty tyłem w dół z 3 m/s po ok. 19 s ma NaN w pozycji, prędkość kątowa rośnie do 1e252, auto spada pod grunt. Na zboczu 25% już od 0,3 m/s. Tak samo na main c181616c, więc nie z PR #1373. Do ustalenia, ile takich zboczy jest w Lublinie (rampy parkingów, Zamkowa) i czy potrącenie przez ruch to wywołuje. Sondy: scratchpad sesji v1373r4-out/.
+- Status: naprawione (16.12, 1756 scalony); wcześniej: w naprawie (gałąź worktree-agent-a3fa9025e1a833a94, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
+- Pakiet właściciela: sim (world/vehicle: step, suspension)
+- g1112 (14.12): nie odtwarza się na main fad7f2ea: sonda zgłoszenia (sedan postawiony poziomo na zboczu, 2 s, pchnięty tyłem w dół, 40 s) 0 NaN i 0 pod gruntem dla 4 modeli, zboczy 15-30% i pchnięć 0,3-8 m/s (80 przebiegów), sonda brzegowa (zbocza 10-50%, pchnięcia do 12 m/s, trzy kursy, oba kierunki) 0 z 480. Na c181616c sedan na 20% przy 3 m/s traci koła po 1,5 s, spada i ma NaN po ok. 19 s, na 25% wpada już przy postawieniu. Bisekcja: pierwszy zielony b9ace2be (G-1158, #1492, kontakt nadwozia z gruntem); dziś trzyma także odbój (bottomOut), każde z osobna. Bez zmiany kodu: test packages/sim/test/vehicle-slope-push.test.ts (6 przebiegów; c181616c i ff53b12c pada 6 z 6, b9ace2be i main 0); pnpm dowod z bazą bez kontaktu nadwozia i bez odboju naraz: pada 4 z 6; mutacje docs/mutacje/g1112.json 3/3 zgodne (bez ręcznego pada, bez jednej z dwóch ochron przechodzi). Do zamknięcia (g-archive) po scaleniu.
+
+### G-1183 Opona z niezerowym kątem poślizgu przy prędkości bliskiej zera rozpędza auto bez gazu
+- Ważność: S3 · Zasięg: model opony tyre.ts, każde auto
+- Opis: Raport G-1158 runda 6: wheel.alpha zostawał z upadku i auto stojące bez gazu pełzło 0,03 → 0,26 m/s w 8 s, także na płaskim; z alpha 0 stoi. Runda 6 zeruje alpha przy obrocie na koła, ale ten sam stan może powstać inną drogą (model poślizgu przy v≈0 bez relaksacji).
+- Status: naprawione (16.12, 1753 scalony); wcześniej: w PR (worktree-agent-af12ea503b0c96244, 81cd9d9e); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto na płaskim z niezerowym alpha i bez gazu stoi
+- 14.12 (naprawiacz): przyczyna w tyreForces: koło bez gruntu w zasięgu zachowywało alpha z poślizgu lub upadku; teraz je zeruje. Test packages/sim/test/vehicle-tyre-air.test.ts (auto upuszczone z 0,4 m z alpha 0,3-1,4: przed 0,12-3,7 m bokiem do 6,1 m/s, po < 5 cm). Zostaje osobno: pełzanie w bok na zboczu poprzecznym z kierowcą bez pedałów (alpha 0, przeciek relaksacji v0) i odbicie ok. 1 m/s po poślizgu bokiem do zatrzymania.
+
+### G-1182 Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone ok. 40° bokiem
+- Ważność: S3 · Zasięg: uskoki ok. 1 m, krawędź 0,3–1,2 m; van przodem przy uskoku 2,25 m
+- Opis: Raport G-1158 runda 5 i v1492d: przodem nad uskokiem 1 m (krawędź 1,2 m) auto śpi na brzuchu, koła w powietrzu, przechył ok. 25°; bokiem nad uskokiem 1 m (krawędź 0,3–0,8 m) śpi przechylone ok. 40° i nie liczy się jako przewrócone; van przodem nad uskokiem 2,25 m (krawędź 0,15 m) z pełnym gazem wisi 120 s oparty o ścianę (up 0,89). Stan sprzed rundy 5.
+- Status: naprawione (16.12, 1754 scalony); wcześniej: w naprawie (gałąź worktree-agent-a20d8084b7887aaee, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto nad uskokiem nie zasypia z kołami w powietrzu ani przechylone ponad próg przewrócenia
+- g1182 (14.12): nie odtwarza się na main 3a2495b7. Sonda (4 modele, 124 przebiegi): bez kierowcy nad uskokiem 0,75-1,25 m przodem (krawędź 1-1,4 m) i bokiem (0,2-0,8 m), 20 s, śpi przechylone (up < 0,95) albo z kołem w powietrzu: b9ace2be (#1492) 52 z 84 (sedan przodem 1/1,2: up 0,90, koła 0000; bokiem 1/0,5: up 0,77, jak w raporcie rundy 5), main 0, każde śpi na czterech kołach z up 1,00; pełny gaz przodem nad uskokiem 1,25-2,75 m, 120 s, stoi przechylone ponad 30 s: b9ace2be 5 z 40 (118-119 s), main 0. Van 2,25/0,15 z v1492d nie wisiał już na b9ace2be (runda 6). Bisekcja testu strażnika: przed #1542 pada 10 z 10, na 0b354c37 (G-1195) 8, od 3f91295d (G-1198, #1549: gęste punkty podłogi i highCentred) 0. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-sleep.test.ts (10 przebiegów, które padały na b9ace2be); mutacje docs/mutacje/g1182.json: overturned bez highCentred, overturned z samego przechyłu i rzadkie punkty podłogi pada. Do zamknięcia (g-archive) po scaleniu.
+
+### G-1180 Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
+- Ważność: S3 · Zasięg: auto przy ścianie uskoku terenu, kontakt bokiem
+- Opis: Weryfikacja #1492 (v1492e, ślad datsuna 45°, spadek 2,46 m, gaz 1): kontakt boku nadwozia ze ścianą uskoku przewraca auto, które po obrocie jedzie dalej i przewraca się ponownie co ok. 50 m.
+- Status: naprawione (16.12, 1754 scalony); wcześniej: w naprawie (gałąź worktree-agent-a20d8084b7887aaee, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: auto jadące wzdłuż ściany uskoku bokiem do niej nie przewraca się
+- g1180 (14.12): nie odtwarza się na main 3a2495b7. Sonda (4 modele, 300 przebiegów, gaz 1): zjazd z uskoku 2,46/3,08 m pod kątem 30/45/75/90° przez 120 s, 3+ przewrotki: b9ace2be (#1492) 12 z 192 (datsun 45° 2,46/0,62: 3, jak w v1492e), main 0; jazda dolnym poziomem przy licu 1-3,7 m (bok 0,05-0,8 m od lica, zbieżność 0-5°, 30 s), choć jedna przewrotka: b9ace2be 25 z 108 (do 23, raz NaN), main 0. Ten sam mechanizm co G-1179: bisekcja testu strażnika: przed #1542 pada 10 z 10, na 0b354c37 (G-1195) 1, od bd4a5157 (ADR-0120 E4, #1668) 0. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-wall.test.ts (10 przebiegów, które padały na b9ace2be); mutacje docs/mutacje/g1180.json: bez kontaktu nadwozia i bez lica jako ściany (FACE.reach 0) pada. Do zamknięcia (g-archive) po scaleniu.
+
+### G-1179 Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłogę, czasem NaN
+- Ważność: S2 · Zasięg: uskoki terenu ≥2,5 m, auto gracza z gazem 1 po upadku lub obrocie
+- Opis: Weryfikacja #1492 (v1492e, sonda E3, 1152 przypadki, 40 s, gaz 1): środek auta pod dolną podłogą w 92, NaN w 6 (np. hatchback 30°, odchylenie 0,4 rad, spadek 2,46 m, krawędź 0,08 m). Mechanizm wg autora rundy 6: auto po obrocie jedzie dolnym poziomem ok. 120 km/h i pod ok. 7° wchodzi w podnóże ściany uskoku na 0,8 m, dalej niż FACE.reach 0,5 m; koło przy ścianie dostaje poziomą normalną (groundNormal w suspension) i auto osiada 0,5–0,65 m pod podłogą. Stan sprzed rundy 6 (9765328a: NaN 203, c6ce6ec2: pod podłogą 94).
+- Status: naprawione (16.12, 1751 scalony); wcześniej: w naprawie (gałąź worktree-agent-af724f583cdaccff5, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda uskoku z gazem 1: 0 przypadków pod dolną podłogą i 0 NaN
+- g1179 (14.12): nie odtwarza się na main 288f6831: sonda E3 (4 modele, kąty 90/30/45/75, odchylenie 0 i 0,4, spadek 0,6-3,7 m, krawędź 0,08-1,43 m, 40 s, gaz 1) 0 z 1152 pod podłogą i 0 NaN; na 29940ee0 ta sama sonda dla sedana 24 pod podłogą i 2 NaN ze 144 (linie jak v1492e). Sonda mechanizmu (dolnym poziomem w podnóże lica, 432 przebiegi): 29940ee0 6, main 0. Bisekcja: pierwszy zielony 0b354c37 (G-1195, #1542), reszta po kontaktach nadwozia ADR-0120 i dachu G-1266. Bez zmiany kodu: test packages/sim/test/vehicle-ledge-throttle.test.ts (9 przebiegów, które padały na 29940ee0; przed #1542 pada 9 z 9, na 0b354c37 2 z 9, na main 0, najgłębiej 0,035 m przy progu 0,25 m); mutacje docs/mutacje/g1179.json: bez kontaktu nadwozia i bez dachu jako kontaktu pada. Do zamknięcia (g-archive) po scaleniu.
+
 ### G-1277 Start gry bez ponowienia ani ekranu błędu, gdy openMapTiles odrzuci: pusta strona
 - Ważność: S3 · Zasięg: przeglądarka, start gry, gdy dowolne żądanie kafli mapy przy rozruchu się nie powiedzie (sieć, serwer, limit czasu)
 - Opis: Z v1706 i v1706b (13.12): await najwyższego poziomu w packages/app/src/boot.ts czeka na openMapTiles (packages/sim/src/content/lublin/tiles.ts:68-73, ok. 41 plików, 4,2 MB); pierwsze odrzucenie zatrzymuje rozruch bez ponowienia i bez komunikatu, gracz widzi pustą stronę. Było przed B3c8d; limit czasu żądania z B3c8d (#1706) dokłada ścieżkę przez wolne łącze. W grze (po starcie) są ponowienia z odstępem i ekran z przyciskiem ponowienia.
