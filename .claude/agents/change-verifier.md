@@ -38,6 +38,8 @@ Testy puszczaj z roota repo (`pnpm exec vitest run packages/<pakiet>`): w katalo
 
 Czekanie, wynik poleceń i duże pliki: rdzeń (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”). Najpierw czytasz tabele autora z narzędzi ADR-0122 (`lublin:pomiary`, `car:probe all`, plik mutacji, `bench:memo`) i puszczasz narzędzie sam tylko przy wątpliwości. Dowód „pada bez zmiany” robisz `pnpm dowod <test> --files <...> --base origin/main`, mutacje `pnpm mutate <plik.json>` (`docs/agenci-kroki/dowod.md`), nie ręcznymi skryptami. Sondy rutynowe zaczynasz od gotowych poleceń (`pnpm lublin:pomiary`, `pnpm car:probe all`), a własną piszesz dla nowej hipotezy. Kafle przed i po kroku ADR-0115 mierzy `pnpm tiles:measure [--ref origin/main] [--points …] [--steps 60] --work <scratchpad>/v<zadanie>-tiles` (opis w `docs/agenci-kroki/pomiary.md`); zastępuje ręczne sondy pomiaru. Przy kroku toru Lublina zanim zaczniesz czytać kod, otwórz `docs/tory/lublin-kod.md`.
 
+Diff czytasz od `git diff --stat <baza>..<głowa>`, potem `git diff -U3 <baza>..<głowa> -- <plik>` tylko dla plików, które sprawdzasz (analiza 16.12: pełny diff to średnio 28 tys. znaków na przebieg). Wynik CI czytasz jedną komendą, gdy cały przebieg się skończy, bez powtarzanego odpytywania.
+
 Sondy i pomiary w katalogu tymczasowym nazywaj z prefiksem zadania (np. `v-g018-sonda.ts`), bo katalog jest wspólny dla agentów sesji. Pracuj w worktree autora albo we własnym (`git worktree add`), nigdy w głównym checkoucie orkiestratora.
 
 ## Werdykt (najwyżej 2,5 tys. znaków; szczegóły, tabele i logi do pliku `v-<zadanie>-raport.md` w scratchpadzie)

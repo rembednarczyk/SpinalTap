@@ -37,9 +37,9 @@ describe("the options", () => {
     expect(opts(["log", "--na", "a.b"]).pattern?.source).toBe("a.b");
   });
 
-  it("fits the limit into one Bash call (600 s) with the start of pnpm and Node", () => {
-    expect(LIMIT_DEFAULT_S).toBeLessThan(600);
-    expect(LIMIT_DEFAULT_S).toBeGreaterThanOrEqual(540);
+  it("keeps one wait under the subagent's 5-min prompt cache life (analysis 16.12)", () => {
+    expect(LIMIT_DEFAULT_S).toBeLessThan(300);
+    expect(LIMIT_DEFAULT_S).toBeGreaterThanOrEqual(240);
   });
 
   it("refuses a wrong argument with a message", () => {

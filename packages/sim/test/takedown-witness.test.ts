@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DomainEvents, WITNESS_CALL_SECONDS } from "@seki/core";
+import { type CrimeKind, type DomainEvents, WITNESS_CALL_SECONDS, gangProvoked, standingOf } from "@seki/core";
 import { TAKEDOWN_TIME, escortEntity, gangerEntity, takedownDistance } from "../src";
 import { collect, run, teleportPlayer } from "./helpers";
 import { CROUCH, camera, offset, patrol, quietStreet, stallholder, takeDown, ticks, victim } from "./takedown-scenes";
@@ -36,7 +36,7 @@ describe("witnesses of a takedown (ADR-0065)", () => {
     }
   });
 
-  it("a Hebi ganger on its own ground is no witness: the security is Tessen's in every district (ADR-0116 question 3)", () => {
+  it("a Hebi ganger on its own ground calls no police (ADR-0116 question 3), but its gang stops tolerating her there (decision 2A of 16.12)", () => {
     for (const lethal of [false, true]) {
       const sim = quietStreet();
       const guard = victim(sim);
@@ -46,11 +46,43 @@ describe("witnesses of a takedown (ADR-0065)", () => {
       sim.world.add(g);
       const done = collect<DomainEvents["TakedownDone"]>(sim, "TakedownDone");
       const reports = collect(sim, "CrimeReported");
+      const provoked = collect<DomainEvents["TerritoryProvoked"]>(sim, "TerritoryProvoked");
       takeDown(sim, lethal);
       expect(done).toEqual([{ target: guard.id, lethal, witnessed: false }]);
       expect(reports).toEqual([]);
       expect(sim.domain.heat.level).toBe(0);
+      // The Rynek's gang (Kanał) is provoked once, as its heat made it hostile when the Hebi were the security.
+      expect(provoked.filter((e) => e.territory === "rynek")).toEqual([{ territory: "rynek", cause: "alarm" }]);
+      expect(gangProvoked(standingOf(sim.domain.gangStandings, "hebi", "kanal"), sim.domain.clock)).toBe(true);
     }
+  });
+
+  it("its gang loses its tolerance for a shot, an assault or a murder, not for trespass, theft or a hack; and once only", () => {
+    const provokedBy = (crimes: readonly CrimeKind[]): number => {
+      const sim = quietStreet();
+      const g = gangerEntity(4100, { key: "hebi-4100", position: offset(sim, 7, 0), yaw: -Math.PI / 2 }, null, 80, sim.player()!.chunk ?? "");
+      g.ai = { ...g.ai!, territory: "rynek" };
+      sim.world.add(g);
+      const provoked = collect(sim, "TerritoryProvoked");
+      for (const crime of crimes) sim.session.street.offences.push({ crime, at: offset(sim, 0, 0), incident: 1 });
+      sim.step(CROUCH);
+      return provoked.filter((e) => (e as { territory: string }).territory === "rynek").length;
+    };
+    expect(provokedBy(["trespass", "theft", "hacking"])).toBe(0);
+    for (const crime of ["gunfire", "assault", "murder"] as const) expect(provokedBy([crime])).toBe(1);
+    // Provoked by the first, it no longer tolerates her: the second costs nothing more.
+    expect(provokedBy(["assault", "murder"])).toBe(1);
+  });
+
+  it("a gang's member that does not see the takedown leaves its gang calm", () => {
+    const sim = quietStreet();
+    victim(sim);
+    // Where the ganger above stands, but with its back to her.
+    const g = gangerEntity(4100, { key: "hebi-4100", position: offset(sim, 7, 0), yaw: Math.PI / 2 }, null, 80, sim.player()!.chunk ?? "");
+    g.ai = { ...g.ai!, territory: "rynek" };
+    sim.world.add(g);
+    takeDown(sim);
+    expect(gangProvoked(standingOf(sim.domain.gangStandings, "hebi", "kanal"), sim.domain.clock)).toBe(false);
   });
 
   it("a camera is a witness", () => {

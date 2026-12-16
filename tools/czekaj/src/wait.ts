@@ -8,8 +8,11 @@
 import { closeSync, existsSync, openSync, readFileSync, readlinkSync, readSync, statSync } from "node:fs";
 import { dirname, join, basename } from "node:path";
 
-/** 590 s, not 600: the Bash tool's call ends at 600 s, and pnpm and Node take a second to start. */
-export const LIMIT_DEFAULT_S = 590;
+/**
+ * 270 s: a subagent's prompt cache lives 5 min, so a longer wait makes its next turn rebuild the
+ * whole context (analysis 16.12: 1193 rebuilds, all after a pause over 5 min). Call it again instead.
+ */
+export const LIMIT_DEFAULT_S = 270;
 export const TAIL_DEFAULT = 30;
 export const QUIET_DEFAULT_S = 60;
 
@@ -20,7 +23,7 @@ export const EXIT_LIMIT = 4;
 export const HELP = [
   "Czeka w jednym wywołaniu na koniec procesu, wzorzec w pliku albo plik w spoczynku i wypisuje ogon pliku z jedną linią wyniku.",
   "",
-  "Składnia: pnpm czekaj <pid|plik> [--na <wzorzec>] [--limit 590] [--tail 30] [--log <plik>] [--cisza 60]",
+  "Składnia: pnpm czekaj <pid|plik> [--na <wzorzec>] [--limit 270] [--tail 30] [--log <plik>] [--cisza 60]",
   "",
   "Wejście:",
   "  <pid>          czeka, aż proces się skończy (albo do wzorca --na w jego logu); log to plik, do którego",
@@ -28,7 +31,7 @@ export const HELP = [
   "  <plik>         z --na: czeka, aż treść pliku pasuje do wzorca (wyrażenie regularne JS, flaga m);",
   "                 bez --na: pliku nie ma, to czeka, aż się pojawi (wynik zapisany na końcu biegu,",
   "                 np. <katalog>/e2e.json z `pnpm e2e --bg --out`); plik jest, to czeka na --cisza s bez zmian",
-  "  --limit <s>    najdłuższe czekanie (domyślnie 590: wywołanie Basha kończy się po 600 s)",
+  "  --limit <s>    najdłuższe czekanie (domyślnie 270: pamięć podręczna agenta żyje 5 min)",
   "  --tail <n>     liczba linii ogona (0: bez ogona)",
   "",
   "Wyjście: ogon pliku (dla <x>.json z <x>.txt obok: ogon <x>.txt, czyli tabela podsumowania),",

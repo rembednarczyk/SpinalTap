@@ -1,4 +1,4 @@
-import type { Vec3 } from "@seki/core";
+import type { FactionId, Vec3 } from "@seki/core";
 import { SIM_DT, type Simulation, TAKEDOWN_TIME, deviceEntity, gangerEntity, type Entity } from "../src";
 import { input, run, streetSim, teleportPlayer } from "./helpers";
 
@@ -52,9 +52,12 @@ export const stallholder = (sim: Simulation, id = 4000, spot = offset(sim, 0, 1.
 export const patrol = (sim: Simulation, id: number, at: Vec3, yaw: number): Entity =>
   sim.world.add(gangerEntity(id, { key: `patrol-${id}`, position: at, yaw }, null, 80, sim.player()!.chunk ?? "", undefined, "tessen_guard"));
 
-/** A Hebi camera at `at` (2.5 m up), facing `yaw`, watching no zone. */
-export const camera = (sim: Simulation, id: number, at: Vec3, yaw: number): Entity =>
-  sim.world.add(deviceEntity(id, { key: `cam-${id}`, chunk: sim.player()!.chunk ?? "", kind: "camera", position: { ...at, y: at.y + 2.5 }, yaw, network: "hebi", faction: "hebi" }));
+/**
+ * A camera at `at` (2.5 m up), facing `yaw`, watching no zone: Tessen's, the security's (ADR-0116
+ * question 3), unless `faction` makes it a gang's (decision 1A of 16.12: no police, no heat).
+ */
+export const camera = (sim: Simulation, id: number, at: Vec3, yaw: number, faction: FactionId = "tessen"): Entity =>
+  sim.world.add(deviceEntity(id, { key: `cam-${id}`, chunk: sim.player()!.chunk ?? "", kind: "camera", position: { ...at, y: at.y + 2.5 }, yaw, network: faction, faction }));
 
 /** Takes down whoever the prompt offers and waits for the end of it. */
 export const takeDown = (sim: Simulation, lethal = false): void => {
