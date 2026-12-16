@@ -4,6 +4,12 @@ Decyzja użytkownika 12.11: źródłem animacji ruchu jest Mixamo (konto Adobe u
 
 Nazwy to hasła do wyszukania w Mixamo: biblioteka bywa zmieniana, więc jeśli dokładnej nazwy nie ma, bierzemy najbliższy wariant i zapisujemy, co pobrano (plik `tools/animations/manifest.json` przy imporcie). Licencja: animacje wolno używać w grze, nie wolno udostępniać samych plików animacji; przy imporcie sprawdzamy aktualny regulamin Adobe i trzymamy pliki wyłącznie w buildzie gry.
 
+## Gdzie leżą pliki
+Wszystkie pobrane animacje (FBX i paczki zip) są na Dysku Google użytkownika, w folderze https://drive.google.com/drive/folders/19eJMIvwtfzkuniHPTWJoTWVk4B0wn6eW (podfoldery m.in. `combat`, `car`, `pistol`, `rifle`). Decyzja użytkownika 16.12.
+- Pliki nie trafiają do repozytorium (licencja Mixamo); do gita idą tylko tabele generowane przez `tools/animations`.
+- Kontener sesji jest tymczasowy: pliki pobiera sesja główna albo agent ogólny (narzędzia Google Drive) do `/root/mixamo/<podfolder>` i stamtąd czyta je `node tools/animations/src/import.ts <katalog>`.
+- Agenci budujący nie mają dostępu do Dysku: brakujący klip zgłaszają w raporcie, orkiestrator go pobiera.
+
 ## Ustawienia pobierania
 - Postać w Mixamo: domyślna **Y Bot** (wszystkie klipy na tym samym szkielecie; retarget na VRM robimy raz u nas).
 - **Format:** FBX Binary (.fbx). **Skin:** pierwszy plik „With Skin” (wzorzec szkieletu), wszystkie kolejne „Without Skin”. **Frames per second:** 30. **Keyframe Reduction:** none.
