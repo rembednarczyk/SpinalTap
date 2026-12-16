@@ -53,10 +53,10 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "REAIM 6 -> 40",
+      "nazwa": "REAIM 6 -> 12",
       "plik": "packages/sim/src/world/police-pursuit.ts",
       "tekst": "export const REAIM = 6;",
-      "zamiana": "export const REAIM = 40;",
+      "zamiana": "export const REAIM = 12;",
       "oczekiwanie": "pada"
     },
     {
