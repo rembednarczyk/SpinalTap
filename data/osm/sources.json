@@ -1,0 +1,39 @@
+{
+ "about": "Raw tiles of pnpm osm:fetch (tools/osm-import/src/fetch.ts), cached in data/osm/cache/ and not committed: OSM API map tiles (osm-*.osm) and GUGiK NMT WCS tiles (nmt-*.asc). ADR-0114 E3a.",
+ "license": {
+  "osm": "ODbL 1.0, © OpenStreetMap contributors",
+  "nmt": "Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT: free for any use (art. 40a Prawo geodezyjne i kartograficzne)"
+ },
+ "tiles": {
+  "nmt-748352-381874-748852-382374.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748352,748852)&SUBSET=y(381874,382374)",
+   "fetched": "2026-12-16",
+   "bytes": 4902675,
+   "sha256": "19fecb42fefe959bd41f6b42964dcf6c4110b9e1ed1ade4bc2eb1b9ab8efdd60"
+  },
+  "nmt-748352-382374-748852-382419.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748352,748852)&SUBSET=y(382374,382419)",
+   "fetched": "2026-12-16",
+   "bytes": 442761,
+   "sha256": "b9b0fd6a111c6cf70f30acb42921437cc553a8d16278da492855ce3a8ed057fd"
+  },
+  "nmt-748852-381874-748898-382374.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748852,748898)&SUBSET=y(381874,382374)",
+   "fetched": "2026-12-16",
+   "bytes": 452995,
+   "sha256": "20d1c6dc07b67dffce1aae18a9697be41d2dac9607d2c57a28bbb0680bca00e8"
+  },
+  "nmt-748852-382374-748898-382419.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748852,748898)&SUBSET=y(382374,382419)",
+   "fetched": "2026-12-16",
+   "bytes": 42013,
+   "sha256": "af189add8dcfabc23c3596a77e0f695028e2b8c9994b9907b4c28b5894dcb19f"
+  },
+  "osm-22.56050_51.24946_22.56766_51.25395.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56050,51.24946,22.56766,51.25395",
+   "fetched": "2026-12-16",
+   "bytes": 3548585,
+   "sha256": "df9703b4ac852935f8b62223d53fb70948bf0b136c45928cec9c24908e5c5b23"
+  }
+ }
+}
