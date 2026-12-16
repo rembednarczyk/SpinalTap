@@ -6,7 +6,7 @@ import { MAP_CHUNKS } from "../src/content/lublin/sites";
 /** The scenery's ids a port gets, in order. */
 const spawns = (scenery: ConstructorParameters<typeof RenderSync>[1], sim: Simulation): EntityId[] => {
   const out: EntityId[] = [];
-  const port = { spawn: (id: EntityId) => isSceneryViewId(id) && out.push(id), despawn: () => {}, updateTransform: () => {}, setAppearance: () => {}, attachCamera: () => {}, clear: () => {} } as unknown as RenderPort;
+  const port = { spawn: (id: EntityId) => isSceneryViewId(id) && out.push(id), despawn: () => {}, updateTransform: () => {}, setAppearance: () => {}, attachCamera: () => {}, playEffect: () => {}, clear: () => {} } as unknown as RenderPort;
   new RenderSync(port, scenery).sync(sim.world, 0, sim.streamer.streamedOut, sim.domain);
   return out;
 };
