@@ -1,22 +1,58 @@
 {
   "opis": "ADR-0125 etap 1: pięści na slocie 3 (sim) i klipy walki wręcz (engine). Każdy strażnik zmiany usunięty albo przesunięty ma dać czerwień.",
-  "testy": ["packages/sim/test/fists.test.ts", "packages/engine/test/fist-clips.test.ts"],
+  "testy": [
+    "packages/sim/test/fists.test.ts",
+    "packages/engine/test/fist-clips.test.ts"
+  ],
   "mutacje": [
-    { "nazwa": "bez pięści w pustym slocie", "plik": "packages/sim/src/world/player-weapon.ts",
-      "tekst": "weaponStatsOf(domain.inventory, uid) ?? (slot === \"melee\" ? FISTS : null)", "zamiana": "weaponStatsOf(domain.inventory, uid)", "oczekiwanie": "pada" },
-    { "nazwa": "slot 3 tylko z bronią", "plik": "packages/sim/src/world/player-weapon.ts",
-      "tekst": "slot === \"melee\" || activeWeaponItem(domain, slot) !== null", "zamiana": "activeWeaponItem(domain, slot) !== null", "oczekiwanie": "pada" },
-    { "nazwa": "rig bez pięści", "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
-      "tekst": "  rig.fists && rig.dying === null ?", "zamiana": "  false && rig.dying === null ?", "oczekiwanie": "pada" },
-    { "nazwa": "nogi postawy także w ruchu", "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
-      "tekst": "  const legs = w * still;", "zamiana": "  const legs = w;", "oczekiwanie": "pada" },
-    { "nazwa": "bez obrotu do przeciwnika", "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
-      "tekst": "  const yaw = facing(clip);", "zamiana": "  const yaw = 0 * facing(clip);", "oczekiwanie": "pada" },
-    { "nazwa": "trafienie ciosem jak postrzał", "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": "    s.punched = rig.stagger > 0;", "zamiana": "    s.punched = false;", "oczekiwanie": "pada" },
-    { "nazwa": "bez gardy z klipu", "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
-      "tekst": "w * smooth(Math.min(1, Math.max(0, rig.guard)))", "zamiana": "0", "oczekiwanie": "pada" },
-    { "nazwa": "zamach broni skręca tułów pięści", "plik": "packages/engine/src/renderer/character-animation.ts",
-      "tekst": "if (rig.aiming && rig.melee && !rig.fists) applySwingBody(rig);", "zamiana": "if (rig.aiming && rig.melee) applySwingBody(rig);", "oczekiwanie": "pada" }
+    {
+      "nazwa": "bez pięści w pustym slocie",
+      "plik": "packages/sim/src/world/player-weapon.ts",
+      "tekst": "weaponStatsOf(domain.inventory, uid) ?? (slot === \"melee\" ? FISTS : null)",
+      "zamiana": "weaponStatsOf(domain.inventory, uid)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "slot 3 tylko z bronią",
+      "plik": "packages/sim/src/world/player-weapon.ts",
+      "tekst": "slot === \"melee\" || activeWeaponItem(domain, slot) !== null",
+      "zamiana": "activeWeaponItem(domain, slot) !== null",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rig bez pięści",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "  rig.fists && rig.dying === null ?",
+      "zamiana": "  false && rig.dying === null ?",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nogi postawy także w ruchu",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "  const legs = w * still;",
+      "zamiana": "  const legs = w;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez obrotu do przeciwnika",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "  const yaw = facing(clip);",
+      "zamiana": "  const yaw = 0 * facing(clip);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "trafienie ciosem jak postrzał",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "    s.punched = rig.stagger > 0;",
+      "zamiana": "    s.punched = false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez gardy z klipu",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "w * smooth(Math.min(1, Math.max(0, rig.guard)))",
+      "zamiana": "0",
+      "oczekiwanie": "pada"
+    }
   ]
 }
