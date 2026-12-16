@@ -1,0 +1,111 @@
+{
+  "opis": "ADR-0116 6b2: obława W-3 radiowozem z załogą, strażniki i warunki; Stare Miasto ulicą dostawczą, postój 45 m od niej",
+  "testy": [
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/tessen-hunt-wait.test.ts",
+    "packages/sim/test/tessen-hunt-retry.test.ts",
+    "packages/sim/test/tessen-hunt-stretch.test.ts",
+    "packages/sim/test/w3-sabotage-loud.test.ts",
+    "packages/app/test/w3-sabotage-loud-session.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "załoga bez tropu (onHerTrail)",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "    onHerTrail(ctx, player, u);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "radiowóz nie czeka na załogę na tropie",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "  const waits = u.stage === \"engage\" && crewOnTrail(ctx, u);",
+      "zamiana": "  const waits = false && crewOnTrail(ctx, u);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "radiowóz po graczkę w klinice",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "  if (Math.hypot(me.x - CLINIC_WAKE_SPOT.x, me.z - CLINIC_WAKE_SPOT.z) < TESSEN_HUNT.clinicClear) return [];\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez mayWalk (pas poza oknem marszu)",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "    if (mayWalk(ctx, p.at, me)) goals.push",
+      "zamiana": "    if (p.at.y > -Infinity) goals.push",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jeden radiowóz na oddział",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "Math.ceil(size / CREW_SIZE)",
+      "zamiana": "1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "flaga radiowozu zostaje po powrocie (dropCars)",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "  dropCars(ctx);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez keepTrail dla załogi",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "getsOn(ctx, g, lead)) g.ai.lost = Math.min(g.ai.lost ?? 0, TRAIL_FRESH);",
+      "zamiana": "getsOn(ctx, g, lead)) void TRAIL_FRESH;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "radiowóz w drodze nie jest oddziałem (tessenSquadOut)",
+      "plik": "packages/sim/src/world/tessen-squad.ts",
+      "tekst": "  tessenHuntCars(flags).length > 0 ||\n",
+      "zamiana": "  false ||\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cel na ulicy dostawczej jedzie grafem pasów (bez wjazdu dostawczego)",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "  if (isDeliveryRoute(goal.route)) {",
+      "zamiana": "  if (false && isDeliveryRoute(goal.route)) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez ulic dostawczych w celach obławy",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "  [...lanePointsNear(x, z, within), ...deliveryPointsNear(x, z, within)]",
+      "zamiana": "  [...lanePointsNear(x, z, within)]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "postój przy niej (bez progu 45 m)",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "  const least = TESSEN_HUNT.minDistance;",
+      "zamiana": "  const least = 0;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tylko pierwszy cel (bez kolejnych prób)",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "const GOAL_TRIES = 3;",
+      "zamiana": "const GOAL_TRIES = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wjazd dostawczy w jej polu widzenia",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "deliveryWayIn(goal, (p) => !watched(ctx, player, p) && ",
+      "zamiana": "deliveryWayIn(goal, (p) => ",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wjazd dostawczy obok niej (bez clearOf)",
+      "plik": "packages/sim/src/world/police-deliveries.ts",
+      "tekst": "    if ((!her || clearOf(points, her)) && free({ x, z })) return",
+      "zamiana": "    if (free({ x, z })) return",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
