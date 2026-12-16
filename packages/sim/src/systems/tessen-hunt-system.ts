@@ -68,8 +68,6 @@ import { heightApart } from "../world/ground";
 const DOORS = 1.4;
 /** A lane's point this far from her at most for a walk planned whole: the car parks round the corner, not across the city. */
 const MAX_DISTANCE = 140;
-/** Past it, the nearest drivable point on her floor this far off at most: as near as a car gets (stage 6b2). */
-const FAR_DISTANCE = 300;
 /**
  * The window a chase plans its way round the blocks in, round her (G-922): its edge in by the doors, so each of the
  * crew is in it.
@@ -137,29 +135,27 @@ const parkingOn = (ctx: SimContext, me: Vec3, near: LanePoint & { readonly d: nu
 };
 
 /**
- * Where the hunt's cars go for her (ADR-0116 stage 6b2), she 60 m from the clinic at least, the nearest first: the
- * nearest `GOAL_TRIES` drivable points (a lane's or a delivery street's) 45-140 m off her that its crew may walk to her from in the window its way is planned
- * in (`mayWalk`), in her sight or not (out of it, on the deptak, a car parked round a block the crew found no way from:
- * the sonde of 16.12); else, as near as a car gets (the user's request of 16.12), the nearest on her floor within
- * `FAR_DISTANCE`, its crew's chase going as far as it gets; none at the clinic or on a roof. Its chunk may be
- * unloaded, as where a car of the heat's hunt parks (stage 6b): the crew gets out by the car. No lane within 60 m of the clinic leads to her from 60 m off it (the sonde
- * of 16.12), so none is kept off it.
+ * Where the hunt's cars go for her (ADR-0116 stage 6b2), she 60 m from the clinic at least, tried in turn: the nearest
+ * `GOAL_TRIES` drivable points (a lane's or, the user's request of 16.12, a delivery street's) 45-140 m off her that its
+ * crew may walk to her from in the window its way is planned in (`mayWalk`), in her sight or not (out of it, on the
+ * deptak, a car parked round a block the crew found no way from: the sonde of 16.12); none at the clinic or on a roof.
+ * Its chunk may be unloaded, as where a car of the heat's hunt parks (stage 6b): the crew gets out by the car. No lane
+ * within 60 m of the clinic leads to her from 60 m off it (the sonde of 16.12), so none is kept off it.
  */
 const huntGoals = (ctx: SimContext, player: Entity): LanePoint[] => {
   const me = player.position;
   // At the clinic she is let be: its crew would walk in on her there (the squad on foot found no entry by it, G-934).
   if (Math.hypot(me.x - CLINIC_WAKE_SPOT.x, me.z - CLINIC_WAKE_SPOT.z) < TESSEN_HUNT.clinicClear) return [];
-  const all = drivableNear(me.x, me.z, FAR_DISTANCE)
+  const all = drivableNear(me.x, me.z, MAX_DISTANCE)
     .flatMap((near) => parkingOn(ctx, me, near))
-    .filter((p) => p.d <= FAR_DISTANCE)
+    .filter((p) => p.d <= MAX_DISTANCE)
     .sort((a, b) => a.d - b.d || a.route - b.route || a.s - b.s);
   const goals: LanePoint[] = [];
   for (const p of all) {
-    if (p.d > MAX_DISTANCE || goals.length === GOAL_TRIES) break;
+    if (goals.length === GOAL_TRIES) break;
     if (mayWalk(ctx, p.at, me)) goals.push({ route: p.route, s: p.s });
   }
-  const far = goals.length > 0 ? undefined : all.find((p) => heightApart(ctx.world, me, p.at) <= SAME_FLOOR);
-  return far ? [{ route: far.route, s: far.s }] : goals;
+  return goals;
 };
 
 /**

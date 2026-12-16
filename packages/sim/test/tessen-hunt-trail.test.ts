@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type DomainState, HEAT_SEARCH_SECONDS, NO_HEAT, type SaveSnapshot, TESSEN_HUNT, gameDayOf, tessenHuntFlag, tessenSquadFlag } from "@seki/core";
 import { CLINIC_WAKE_SPOT, SIM_HZ, Simulation, W3_ROOF, ground, stateHash, tessenHuntCars, w3 } from "../src";
 import { GIVE_UP } from "../src/systems/ai/ganger-perception";
+import { inPlayerView } from "../src/systems/crime-system";
 import type { Entity } from "../src/world/components";
 import type { PoliceUnit } from "../src/world/police-unit";
 import { run, teleportPlayer } from "./helpers";
@@ -156,6 +157,17 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     expect(out.before).toBe(0);
     expect(out.crew).toHaveLength(2);
     expect(seen(sim, 15)).not.toBeNull();
+  });
+
+  it.each([0, 1, 2, 3])("by the Rynek, she facing %i quarter(s) round, the car comes onto the delivery street out of her sight", (q) => {
+    const sim = hunted(3, { x: 575, z: -38 }, TESSEN_HUNT.squadMin);
+    teleportPlayer(sim, ground(575, -38), (q * Math.PI) / 2);
+    run(sim, SIM_HZ);
+    const [u] = cars(sim);
+    expect(u).toBeDefined();
+    const [x, z] = u!.path.points[0]!;
+    const me = sim.player()!;
+    expect(inPlayerView({ world: sim.world } as never, me, { x, y: me.position.y, z })).toBe(false);
   });
 
   it("on W-3's roof, off the floor of every street, no car comes for her: its crew would find no way up", () => {
