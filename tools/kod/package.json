@@ -1,0 +1,13 @@
+{
+  "name": "@seki/kod",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One declaration of a TypeScript file instead of the whole file: the outline with line ranges, or one function, class, method, type or constant by name.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
