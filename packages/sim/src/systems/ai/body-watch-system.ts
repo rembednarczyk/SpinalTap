@@ -11,6 +11,7 @@ import { heldDown } from "../../world/neutralize";
 import { worldTimeScale } from "../ability-system";
 import { cameraSeesPoint, dropBodyCalls, report, securityAt, sendSecurity } from "../crime-system";
 import { BODY_NOISE } from "../death-system";
+import { gangCamera } from "../gang-witness";
 import { scare } from "./civilian-ai-system";
 import { TRACK_GRACE, giveLead, inSightCone } from "./ganger-perception";
 import { weatherSightShare } from "./weather-sight";
@@ -119,11 +120,12 @@ const lookForFinder = (ctx: SimContext, b: Body, ais: readonly Entity[], civilia
   return finder;
 };
 
-/** A camera seeing the body is a witness; a civilian seeing it first runs and makes the street look. */
+/** A camera of the security seeing the body is a witness (a gang's calls no police, decision 1A of 16.12); a civilian seeing it first runs and makes the street look. */
 const watchFromAfar = (ctx: SimContext, b: Body): void => {
   if (!b.downed.reported && !civilianBody(b)) {
     const at = lyingAt(b);
-    const cam = inCreationOrder(ctx.world.with("device")).find((c) => cameraSeesPoint(ctx, c, at));
+    const security = securityAt(ctx, b.position);
+    const cam = inCreationOrder(ctx.world.with("device")).find((c) => !gangCamera(c, security) && cameraSeesPoint(ctx, c, at));
     if (cam) {
       found(ctx, b, cam, "camera");
       return;

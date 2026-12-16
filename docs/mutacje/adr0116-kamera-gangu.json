@@ -1,0 +1,24 @@
+{
+  "opis": "ADR-0116 securityAt, decyzje 1A i 2A z 16.12: kamera gangu bez policji, gang traci tolerancję po przestępstwie na swoim terenie",
+  "testy": ["packages/sim/test/gang-camera.test.ts", "packages/sim/test/takedown-witness.test.ts"],
+  "mutacje": [
+    { "nazwa": "AFFRONTS + trespass", "plik": "packages/sim/src/systems/gang-witness.ts",
+      "tekst": "new Set<CrimeKind>([\"gunfire\", \"assault\", \"murder\"])", "zamiana": "new Set<CrimeKind>([\"gunfire\", \"assault\", \"murder\", \"trespass\"])", "oczekiwanie": "pada" },
+    { "nazwa": "bez strażnika tolerates", "plik": "packages/sim/src/systems/gang-witness.ts",
+      "tekst": "if (tolerates(ctx, g, hunted) && glimpses(ctx, g, player))", "zamiana": "if (glimpses(ctx, g, player))", "oczekiwanie": "pada" },
+    { "nazwa": "bez strażnika glimpses", "plik": "packages/sim/src/systems/gang-witness.ts",
+      "tekst": "if (tolerates(ctx, g, hunted) && glimpses(ctx, g, player))", "zamiana": "if (tolerates(ctx, g, hunted))", "oczekiwanie": "pada" },
+    { "nazwa": "gangCamera zawsze false", "plik": "packages/sim/src/systems/gang-witness.ts",
+      "tekst": "!!cam.device && cam.device.faction !== security;", "zamiana": "!!cam.device && false;", "oczekiwanie": "pada" },
+    { "nazwa": "strefa: kamera gangu zgłasza", "plik": "packages/sim/src/systems/crime-system.ts",
+      "tekst": "if (!gangCamera(cam, securityAt(ctx, player.position))) report(", "zamiana": "report(", "oczekiwanie": "pada" },
+    { "nazwa": "strefa: bez tropu dla swoich", "plik": "packages/sim/src/systems/crime-system.ts",
+      "tekst": "      tipOff(ctx, d.faction, cam.position, CAMERA_ALARM_RADIUS, player.position);\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "przestępstwo w widoku: bez tropu", "plik": "packages/sim/src/systems/crime-system.ts",
+      "tekst": "      tipOff(ctx, cam.device.faction, cam.position, CAMERA_ALARM_RADIUS, o.at);\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "seenCommitting liczy kamerę gangu", "plik": "packages/sim/src/systems/crime-system.ts",
+      "tekst": "if (!gangCamera(cam, security) && cameraSees(ctx, cam, player)) return true;", "zamiana": "if (cameraSees(ctx, cam, player)) return true;", "oczekiwanie": "pada" },
+    { "nazwa": "ciało: kamera gangu zgłasza", "plik": "packages/sim/src/systems/ai/body-watch-system.ts",
+      "tekst": "!gangCamera(c, security) && cameraSeesPoint(ctx, c, at)", "zamiana": "cameraSeesPoint(ctx, c, at)", "oczekiwanie": "pada" }
+  ]
+}

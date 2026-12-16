@@ -2637,8 +2637,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1112 Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
 - Ważność: S3 · Zasięg: auta na kołach na zboczach od ok. 20% (rampy, strome ulice), po potrąceniu
 - Opis: Sonda weryfikatora #1373 (fizyka aut z ADR-0097, test na podłodze testowej): sedan zaparkowany (bez kierowcy) na zboczu 20% pchnięty tyłem w dół z 3 m/s po ok. 19 s ma NaN w pozycji, prędkość kątowa rośnie do 1e252, auto spada pod grunt. Na zboczu 25% już od 0,3 m/s. Tak samo na main c181616c, więc nie z PR #1373. Do ustalenia, ile takich zboczy jest w Lublinie (rampy parkingów, Zamkowa) i czy potrącenie przez ruch to wywołuje. Sondy: scratchpad sesji v1373r4-out/.
-- Status: zgłoszone
+- Status: w naprawie (gałąź worktree-agent-a3fa9025e1a833a94, 14.12: nie odtwarza się na main, test strażnik); wcześniej: zgłoszone
 - Pakiet właściciela: sim (world/vehicle: step, suspension)
+- g1112 (14.12): nie odtwarza się na main fad7f2ea: sonda zgłoszenia (sedan postawiony poziomo na zboczu, 2 s, pchnięty tyłem w dół, 40 s) 0 NaN i 0 pod gruntem dla 4 modeli, zboczy 15-30% i pchnięć 0,3-8 m/s (80 przebiegów), sonda brzegowa (zbocza 10-50%, pchnięcia do 12 m/s, trzy kursy, oba kierunki) 0 z 480. Na c181616c sedan na 20% przy 3 m/s traci koła po 1,5 s, spada i ma NaN po ok. 19 s, na 25% wpada już przy postawieniu. Bisekcja: pierwszy zielony b9ace2be (G-1158, #1492, kontakt nadwozia z gruntem); dziś trzyma także odbój (bottomOut), każde z osobna. Bez zmiany kodu: test packages/sim/test/vehicle-slope-push.test.ts (6 przebiegów; c181616c i ff53b12c pada 6 z 6, b9ace2be i main 0); pnpm dowod z bazą bez kontaktu nadwozia i bez odboju naraz: pada 4 z 6; mutacje docs/mutacje/g1112.json 3/3 zgodne (bez ręcznego pada, bez jednej z dwóch ochron przechodzi). Do zamknięcia (g-archive) po scaleniu.
 
 ### G-1113 Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
 - Ważność: S4 · Zasięg: wsiadanie i wysiadanie z auta na zboczu, gdy coś je potrąci
@@ -3399,6 +3400,22 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (13.12)
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: cztery sceny (a-d): broń z kabury leży przy kaburze po powrocie kafla; ciało w kryjówce nie zabiera cudzej broni; broń przy krawędzi dachu leży na dachu; po doczytaniu modelu broń ma model
+
+### G-1302 Nabrzeże, narożnik Grafa i ronda Cybulskiego: kawałek chodnika ok. 4 m² zamieniony w trawę do krawężnika
+- Ważność: S4 · Zasięg: nabrzeze-0-0 (2493,5–2495,9; 212,3–215,3), po sieci ulic per dzielnica (E4 cz.3)
+- Opis: Ten sam obrys, w main sidewalk, teraz grass. Ortofoto: 2,4 m² kostki (przy krawężniku i zebrze), 1,6 m² zieleni. Klasa G-825
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: kostka wzdłuż krawężnika i przy zebrze, klucz lawn-strip-on-paving znika
+- Klucze skanu: lawn-strip-on-paving nabrzeze-0-0 2490,210
+
+### G-1303 Nabrzeże, Mełgiewska: pas trawy 0,15 m między ciągiem pieszym a chodnikiem skrócony, goła rysa ok. 6,5 m
+- Ważność: S4 · Zasięg: nabrzeze-1-0 (2616,5–2623; 137–140), po sieci ulic per dzielnica (E4 cz.3)
+- Opis: Kawałek trawy 66 w main sięga x 2616,5–2631, teraz 2623–2631; goły teren +0,43 m². Ortofoto: zieleń
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Test przyjęcia: pas trawy ciągły jak w main, klucze ground-strip-gap znikają
+- Klucze skanu: ground-strip-gap nabrzeze-1-0 2610,130; ground-strip-gap nabrzeze-1-0 2620,130
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

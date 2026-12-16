@@ -58,7 +58,8 @@ const setStandings = (ctx: SimContext, gangStandings: GangStandings): void => {
   if (gangStandings !== ctx.state.domain.gangStandings) ctx.state.domain = { ...ctx.state.domain, gangStandings };
 };
 
-const provoke = (ctx: SimContext, t: TerritoryId, cause: TerritoryProvocation): void => {
+/** The gang of `t` provoked in its district: every territory of it there hears (also the crimes its members see, `gang-witness.ts`). */
+export const provoke = (ctx: SimContext, t: TerritoryId, cause: TerritoryProvocation): void => {
   const g = groundOf(t);
   setStandings(ctx, provokeGang(ctx.state.domain.gangStandings, g.faction, g.district, ctx.state.domain.clock));
   for (const other of territoriesOf(g)) ctx.bus.emit("TerritoryProvoked", { territory: other, cause });

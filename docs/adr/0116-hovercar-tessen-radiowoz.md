@@ -243,6 +243,21 @@ Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. 
    - **7b drony zwiadowcze Tessenu:** na najwyższym poziomie pościgu 1–2 drony nad graczem utrzymują kontakt (`heatContact`) i podają pozycję radiowozom; nie strzelają; można je zestrzelić albo zhakować.
    - **7c quickhack na lokalizator:** tylko w skradzionym radiowozie, za RAM kasuje resztę czasu lokalizatora, Tessen przechodzi do szukania, kara −5 zostaje. Nowy cel `vehicle` w `HackTargetKind` (`core`) wymaga dopisku do ADR przed budową.
 
+8. **Czyny nielegalne przy policji (polecenie użytkownika 16.12, `docs/decyzje.md`), osobne PR-y po 6b2 i 6c.** Patrol widzi czyn, gdy graczka jest w jego polu widzenia w zasięgu wzroku patrolu, tak jak przy dzisiejszym świadku-patrolu. Kamera Tessen widzi tak samo i podaje pozycję. Reakcja to zgłoszenie z heat Tessen i wsparcie według 6b: pojazdem, a pobliski patrol pieszy dołącza.
+   - **8a kradzież auta przy policji:** kradzież auta z ulicy albo z parkingu, którą widzi patrol (pieszy albo radiowóz), daje heat 1 i od razu pościg. Najpierw ustalić, co dziś robi `offend(…, "theft")` w `vehicle-system.ts` i jakie ma świadki.
+   - **8b radiowóz dołącza do pościgu:** gdy trwa pościg, a patrolujący radiowóz zobaczy graczkę albo jej auto, zgłasza się do bazy (zdarzenie i komunikat radia) i przechodzi do pościgu. Odświeża `lastKnown` i kontakt. Dołącza ponad `CHASE_UNITS` danego poziomu, do limitu `MAX_UNITS`.
+   - **8c czyny w ruchu drogowym:**
+     - strzelanie z jadącego auta: heat 2, pościg od razu radiowozami;
+     - potrącenie pieszego i ucieczka: heat 1, a przy śmierci jak zabójstwo, heat 2;
+     - taranowanie radiowozu albo policjanta autem: napaść na policję, heat 2;
+     - niebezpieczna jazda przy patrolu (po chodniku, pod prąd, na czerwonym): heat 1, patrol próbuje zatrzymać.
+   - **8d czyny pieszo:**
+     - broń w ręku w zasięgu wzroku patrolu: najpierw ostrzeżenie, a po kilku sekundach bez schowania broni heat 1;
+     - ucieczka przed kontrolą: patrol każe się zatrzymać (pieszo albo autem), graczka ucieka, więc heat 1 i pościg;
+     - niszczenie mienia (rozbijanie aut, witryn, kamer miejskich): heat 1, a kamera Tessen podaje też pozycję;
+     - włamanie do zaparkowanego auta albo bagażnika bez kradzieży auta: heat 1 przy świadku.
+   - Nowe rodzaje w `CrimeKind` i `CRIME_HEAT` (`core`) to zmiana kontraktu, więc najpierw dopisek do tego ADR z listą rodzajów, potem budowa. Wartości heat to propozycje do strojenia z medianą ziaren, jak w etapie 6. Teksty dla gracza (ostrzeżenie, radio) w `i18n/{en,pl}`.
+
 ## Pytania do użytkownika (z rekomendacją)
 1. **Drugi model.** Cyberpunk Hovercar jako rzadki cywilny hovercar na własnej bryle po etapie 6, czy pominąć? Rekomendacja: później, jako cywilny, bo jako radiowóz jest za duży i nie wygląda na lewitujący.
 2. **Wysokość zawisu.** 0,6 m od spodu gondoli (spód nadwozia 0,73 m, dach 1,88 m), czy wyżej, 0,8–1,0 m? Rekomendacja: 0,6 m. Zawis jest wyraźny, a radiowóz zostaje w skali auta i mieści się pod wiaduktami.
@@ -255,7 +270,7 @@ Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. 
 9. **Osiągi wobec auta gracza.** Radiowóz 190–220 km/h, wolniejszy od auta sportowego (230–310 km/h), ale zwrotniejszy, czy równie szybki? Rekomendacja: wolniejszy. Ucieczka autem na prostej daje grze sens, a zakręty i blokady wyrównują pościg.
 
 ## Złoty hash (decyzja użytkownika 13.12)
-Dla całego tego ADR (etapy 6b, 6b2, 6c, 7 i `securityAt`) zmianę złotego hasha `sim/test/determinism` i skrótów testów policji zatwierdza orkiestrator, gdy:
+Dla całego tego ADR (etapy 6b, 6b2, 6c, 7, 8 i `securityAt`) zmianę złotego hasha `sim/test/determinism` i skrótów testów policji zatwierdza orkiestrator, gdy:
 - weryfikator przyjął zmianę;
 - commit podaje regułę, która zmienia hash;
 - nową wartość wpisuje się ręcznie (`vitest -u`).
@@ -701,3 +716,13 @@ Pomiar po zmianie (ziarno 3, Tessen −60): Rynek trasa 34 m, postój 46 m od ni
 Testy: `sim/test/tessen-hunt-trail` (radiowóz 45–140 m od niej i 2 osoby załogi przy aucie, czujne, 0 pieszych przed nimi, przy (520, −60), (520, 0) i Trybunale (450, −96); Rynek (575, −38) i deptak (240, −66): radiowóz staje 45–60 m od niej, załoga wysiada i ją znajduje w 15 s, a wjeżdża na ulicę dostawczą poza jej wzrokiem przy każdym z 4 kierunków patrzenia; na dachu W-3 radiowóz nie przyjeżdża; przy Podzamczu załoga znajduje graczkę szybciej niż marsz/2 + 5 s, a radiowóz czeka w `engage`; oddział 3 w dwóch radiowozach, sami członkowie załóg; okaleczony gubi trop, drugi go trzyma; przy heat Tessen trop nie jest trzymany; załoga, która zgubiła graczkę, wsiada, a flaga spada; zapis w `respond` i w marszu daje ten sam stan), `tessen-hunt-wait`, `tessen-hunt-retry`, `tessen-hunt-stretch`, `w3-sabotage-loud`, `app/test/w3-sabotage-loud-session` (klinika, Krakowskie Przedmieście, oddział „wrócił” z zapisu). Mutacje: `docs/mutacje/feat-adr0116-6b2-oblawa.json`.
 
 Do rejestru: patrol na trasie nie jest zapisywany (5b), więc po wczytaniu stoi kilka milimetrów obok, a droga wezwania, które bierze, zaczyna się o tyle dalej (test zapisu w `tessen-hunt-retry` porównuje stan do kroku przed wezwaniem i samo wezwanie).
+
+## Wykonanie (skutki `securityAt`: kamera i tolerancja gangu, 16.12)
+Decyzje użytkownika 1A i 2A z 16.12 (`docs/decyzje.md`). Wzorzec: gangi z GTA i Cyberpunka 2077 same odpowiadają na przestępstwo na swoim terenie i nie dzwonią na policję.
+
+- **Kamera gangu (1A)** (`sim/systems/gang-witness.ts`, `gangCamera`): kamera frakcji innej niż ochrona miejsca (`securityAt`, dziś każda kamera nie-Tessen; w treści gry skrytka Hebi `dev:targ-stash-cam`) nie wywołuje `report`, więc nie daje `CrimeReported` ani heat. Dotyczy trzech miejsc: wykrycia w strefie zakazanej (`runCameras`: alarm i trop dla ludzi jej frakcji w `CAMERA_ALARM_RADIUS` zostają), przestępstwa w widoku (`witness`: ludzie jej frakcji w 20 m od kamery dostają trop do miejsca czynu, a świadkiem może być dalej kamera ochrony, patrol albo cywil) i ciała (`body-watch-system`: kamera gangu go nie zgłasza). `seenCommitting` nie liczy kamery gangu, więc obezwładnienie w jej widoku ma `witnessed: false`. Kamery Tessen bez zmian. Trop dla ludzi kamery i dla ochrony przy zgłoszeniu idzie przez jedną funkcję `tipOff`.
+- **Tolerancja gangu (2A)** (`gangWitnesses`, wołane na początku `witness`): członek terenu (ADR-0091), przytomny, którego gang toleruje graczkę i który ją widzi (`glimpses`) przy strzale, napaści albo zabójstwie, prowokuje swój gang w dzielnicy (`provoke` z `territory-system`, przyczyna `alarm`, bo nowa przyczyna to zmiana kontraktu `TerritoryProvocation`). Kradzież, wtargnięcie i włamanie nie prowokują. Gang już nietolerancyjny nie jest prowokowany drugi raz. Policji nikt nie zgłasza.
+- **Różnica wobec heat Hebi sprzed `securityAt`:** prowokacja trwa `provokedHours` (6 godzin gry, ok. 6 min) i dodaje 5 urazy, a heat Hebi trwał do końca szukania. Ludzie gangu w pobliżu nie dostają tropu do miejsca czynu (dawne `sendSecurity` w 50 m); widzący gangster sam ją widzi i po prowokacji zaczyna walkę jak przy heat.
+- **Testy:** `sim/test/gang-camera` (strefa: kamera Hebi 0 zgłoszeń, heat 0, trop gangstera 15 m od graczki, kamera Tessen zgłasza `trespass`; obezwładnienie w widoku kamery Hebi: 0 zgłoszeń, `witnessed: false`, trop do miejsca; ciało w widoku: 0 zgłoszeń), `sim/test/takedown-witness` (członek Rynku widzi obezwładnienie i zabójstwo: 1 `TerritoryProvoked` rynek, gang Kanału sprowokowany, 0 zgłoszeń; strzał, napaść, zabójstwo po 1, wtargnięcie, kradzież, włamanie 0, dwa czyny naraz 1; tyłem do czynu: gang spokojny). Pomocnik `camera` w `sim/test/takedown-scenes` to kamera Tessen (wcześniej Hebi), z frakcją jako parametrem. Dowód `pnpm dowod`: 5 z 14 testów pada z plikami z bazy. Mutacje `docs/mutacje/adr0116-kamera-gangu.json`: 9/9.
+- **Złoty hash** `sim/test/determinism` bez zmiany (7685856c): na podłodze testowej nie ma kamery gangu ani członka terenu.
+- **Nie sprawdzono:** gra w przeglądarce (skrytka Hebi w Alchemii przy zleceniu `retrieve`, prowokacja Rynku po strzale na żywo). Pełny zestaw testów i e2e puszcza CI.

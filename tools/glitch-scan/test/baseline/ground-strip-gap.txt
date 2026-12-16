@@ -225,6 +225,7 @@ nabrzeze-0-0 2480,150
 nabrzeze-0-0 2490,150
 nabrzeze-0-0 2460,160
 nabrzeze-0-0 2430,190
+nabrzeze-0-0 2440,200
 nabrzeze-0-0 2440,210
 nabrzeze-0-0 2430,230
 nabrzeze-0-0 2440,230
@@ -309,6 +310,7 @@ nabrzeze-0-1 2380,450
 nabrzeze-0-1 2410,450
 nabrzeze-0-1 2420,450
 nabrzeze-0-1 2430,450
+nabrzeze-0-1 2400,460
 nabrzeze-0-1 2420,460
 nabrzeze-0-1 2430,460
 nabrzeze-0-1 2440,460
@@ -340,6 +342,8 @@ nabrzeze-1-0 2680,110
 nabrzeze-1-0 2640,120
 nabrzeze-1-0 2670,120
 nabrzeze-1-0 2510,130
+nabrzeze-1-0 2610,130
+nabrzeze-1-0 2620,130
 nabrzeze-1-0 2630,130
 nabrzeze-1-0 2690,130
 nabrzeze-1-0 2600,140
@@ -422,7 +426,6 @@ nabrzeze-1-1 2600,290
 nabrzeze-1-1 2610,290
 nabrzeze-1-1 2660,290
 nabrzeze-1-1 2670,310
-nabrzeze-1-1 2610,320
 nabrzeze-1-1 2620,320
 nabrzeze-1-1 2630,320
 nabrzeze-1-1 2500,330
@@ -558,7 +561,6 @@ podzamcze-0-2 610,650
 podzamcze-0-2 600,670
 podzamcze-0-2 620,710
 podzamcze-0-2 710,720
-podzamcze-0-2 620,780
 podzamcze-1-0 730,160
 podzamcze-1-0 740,160
 podzamcze-1-0 720,170
