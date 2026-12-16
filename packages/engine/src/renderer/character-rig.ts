@@ -62,6 +62,8 @@ export interface CharacterRig {
   reloadHold: number;
   /** Holds a melee weapon (from the appearance): swings and guards instead of aiming (ADR-0019). */
   melee: boolean;
+  /** Bare fists (ADR-0125): the melee slot active with no weapon in it; the fight clips pose the body. */
+  fists: boolean;
   /** The melee swing being played, or null. */
   swing: Swing | null;
   /** 0..1 guard pose, eased towards the transform's guard. */

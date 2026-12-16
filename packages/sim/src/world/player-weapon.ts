@@ -1,4 +1,4 @@
-import { type DomainState, type ItemInstance, type WeaponSlot, ammoCount, findItem, isWeaponId, setAmmo, updateItem, usesAmmo, weaponStatsOf } from "@seki/core";
+import { type DomainState, type ItemInstance, type WeaponSlot, type WeaponStats, ammoCount, effectiveWeapon, findItem, isWeaponId, setAmmo, updateItem, usesAmmo, weaponStatsOf } from "@seki/core";
 import type { Combatant, Entity } from "./components";
 import type { SimContext } from "./context";
 
@@ -12,6 +12,12 @@ export const activeWeaponItem = (domain: DomainState, slot: WeaponSlot = domain.
   return item && isWeaponId(item.def) ? item : null;
 };
 
+/** Bare fists (ADR-0125): what the melee slot holds while no melee weapon is equipped in it. */
+const FISTS: WeaponStats = effectiveWeapon("fists", "common");
+
+/** Is there something to fight with in `slot`: a weapon, or the fists in an empty melee slot (ADR-0125)? */
+export const slotArmed = (domain: DomainState, slot: WeaponSlot): boolean => slot === "melee" || activeWeaponItem(domain, slot) !== null;
+
 /**
  * Refreshes the player's combatant from the domain. A different weapon showing up in hand
  * (a command equipped it into the active slot) is drawn and cancels a reload; the first sync
@@ -23,7 +29,7 @@ export const syncPlayerWeapon = (domain: DomainState, c: Combatant): boolean => 
   const slot = domain.equipment.active;
   const item = activeWeaponItem(domain, slot);
   const uid = item?.uid ?? null;
-  const stats = weaponStatsOf(domain.inventory, uid);
+  const stats = weaponStatsOf(domain.inventory, uid) ?? (slot === "melee" ? FISTS : null);
   const intoEmptyHand = c.uid === null && uid !== null && !c.holstered;
   if (c.uid !== undefined && c.uid !== uid) {
     c.reloading = 0;

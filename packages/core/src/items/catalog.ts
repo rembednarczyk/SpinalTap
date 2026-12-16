@@ -353,7 +353,7 @@ export const MOD_CATALOG = {
   },
 } as const satisfies Record<ModId, ModDefinition>;
 
-export type WeaponClass = "pistol" | "revolver" | "smg" | "shotgun" | "rifle" | "baton" | "blade";
+export type WeaponClass = "pistol" | "revolver" | "smg" | "shotgun" | "rifle" | "baton" | "blade" | "fists";
 
 /** How NPCs fire a weapon: today's ganger balance, independent of the player's numbers. */
 export interface NpcWeaponProfile {
@@ -683,6 +683,42 @@ export const WEAPON_CATALOG = {
       comboWindow: 0.4,
       npcWindup: 0.45,
       block: { ...MELEE_BLOCK, parryWindow: 0.22 },
+    },
+  },
+  // Fists (ADR-0125): slot 3 holds them while no melee weapon is equipped. Never an item: no
+  // instance, no loot, no price. Two light jabs, then a heavy cross that staggers longer; a guard
+  // with bare hands takes less off a blow than a baton's and nothing off a bullet.
+  fists: {
+    id: "fists",
+    name: "item.fists.name",
+    description: "item.fists.desc",
+    category: "weapon",
+    class: "fists",
+    slot: "melee",
+    damage: 14,
+    pellets: 1,
+    interval: 0.5,
+    magazine: 0,
+    reload: 0,
+    reloadMode: "magazine",
+    ammo: null,
+    spread: NO_SPREAD,
+    range: 1.5,
+    drawTime: 0.2,
+    modSlots: [],
+    alertRadius: MELEE_ALERT,
+    value: 0,
+    look: "fists",
+    melee: {
+      combo: [
+        { damage: 1, windup: 0.12, recovery: 0.22, stagger: 0.3 },
+        { damage: 1, windup: 0.12, recovery: 0.22, stagger: 0.3 },
+        { damage: 1.8, windup: 0.3, recovery: 0.45, stagger: 0.7 },
+      ],
+      arc: 0.8,
+      comboWindow: 0.4,
+      npcWindup: 0.45,
+      block: { ...MELEE_BLOCK, melee: 0.4, projectile: 1, move: 0.6, parryWindow: 0.15, parryStun: 0.9 },
     },
   },
 } as const satisfies Record<WeaponId, WeaponDefinition>;

@@ -18,6 +18,8 @@ export interface WeaponDressDeps {
  * (`Loadouts`) and one lying on the ground (`FallenWeapons`, ADR-0119 E3) alike.
  */
 export const dressWeapon = (holder: TransformNode, look: WeaponLook, d: WeaponDressDeps): void => {
+  // Bare fists (ADR-0125) hold nothing.
+  if (look === "fists") return;
   const model = WEAPON_MODEL[look];
   if (!model.kind || !d.mounts.has(model.kind)) {
     // Melee weapons and missing models: a plain shape along the forearm axis.

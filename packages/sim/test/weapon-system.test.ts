@@ -128,23 +128,26 @@ describe("weapon slots (plan E4)", () => {
   it("the mouse wheel cycles through the slots that hold a weapon, both ways", () => {
     const sim = simWith((d) => give(d, [smg], { primary: "i4" }));
     sim.step(input({ weaponCycle: 1 }));
-    // Secondary -> melee is empty -> primary.
+    // Secondary -> melee, held by the fists while empty (ADR-0125) -> primary.
+    expect(sim.domain.equipment.active).toBe("melee");
+    sim.step(input({ weaponCycle: 1 }));
     expect(sim.domain.equipment.active).toBe("primary");
     sim.step(input({ weaponCycle: 1 }));
     expect(sim.domain.equipment.active).toBe("secondary");
     sim.step(input({ weaponCycle: -1 }));
     expect(sim.domain.equipment.active).toBe("primary");
-    // Only one weapon: nothing to cycle to.
+    // Only the pistol: the wheel goes to the fists, never to the empty primary slot.
     const lone = armedSim({ seed: 5 });
-    const switched = collect(lone, "WeaponSwitched");
+    const switched = collect<{ slot: string }>(lone, "WeaponSwitched");
     lone.step(input({ weaponCycle: 1 }));
-    expect(switched).toHaveLength(0);
+    expect(switched.map((s) => s.slot)).toEqual(["melee"]);
   });
 
   it("ignores an empty slot and draws a holstered weapon when its own slot is chosen", () => {
     const sim = armedSim({ seed: 5 });
     const switched = collect(sim, "WeaponSwitched");
-    sim.step(input({ weaponSlot: 3 }));
+    // The primary slot is empty (slot 3 never is: the fists hold it, ADR-0125).
+    sim.step(input({ weaponSlot: 1 }));
     expect(switched).toHaveLength(0);
     expect(sim.domain.equipment.active).toBe("secondary");
     sim.step(input({ toggleWeapon: true }));

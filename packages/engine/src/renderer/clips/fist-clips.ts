@@ -1,0 +1,153 @@
+import { Quaternion, Vector3 } from "../../babylon";
+import type { CharacterRig } from "../character-rig";
+import { swingEnd } from "../melee-timing";
+import type { BodyClip } from "./body-clip";
+import { BODY_CLIPS } from "./body-clips.generated";
+import { type BodyFrame, sampleBody } from "./body-sample";
+import { poseLeg } from "./leg-pose";
+import { layPose, rotationOf } from "./pose-lay";
+
+/*
+ * Bare fists from Mixamo clips (ADR-0125 stage 1). With the fists up a figure stands in the fight
+ * stance (“Fight Idle”); walking or running its legs stay the walk's and the stance keeps the upper
+ * body. A light jab is “Punching”, the heavy cross that ends the combo “Cross Punch”, each played so
+ * that its blow lands when the simulation's does (the end of the windup). The aim button's guard
+ * holds “Body Block” at its fists' highest (both up before the face). A blow taken unguarded jolts the figure as in
+ * “Taking Punch” (`punchTaken`).
+ */
+
+const smooth = (t: number): number => t * t * (3 - 2 * t);
+
+/**
+ * The way a clip's fighter faces, as a yaw (radians, +Z is 0, towards +X positive): where its head
+ * looks on average. Mixamo's fighters stand bladed, the chest turned some 60° off the opponent;
+ * the head looks at him, so the clips are turned for it to look along the figure's +Z.
+ */
+const facingOf = (clip: BodyClip): number => {
+  let x = 0;
+  let z = 0;
+  for (let f = 0; f < clip.frames; f++) {
+    const at = (f * clip.cycle) / clip.frames;
+    const s = sampleBody(clip, at, false);
+    const ahead = Vector3.Forward().applyRotationQuaternion(s.chest.multiply(s.head));
+    x += ahead.x;
+    z += ahead.z;
+  }
+  return Math.atan2(x, z);
+};
+const FACING = new Map<BodyClip, number>();
+const facing = (clip: BodyClip): number => {
+  let yaw = FACING.get(clip);
+  if (yaw === undefined) FACING.set(clip, (yaw = facingOf(clip)));
+  return yaw;
+};
+
+/** A frame of a fight clip turned to face the figure's +Z (`facingOf`): the chest, the hips and the legs about +Y. */
+export const fightFrame = (clip: BodyClip, t: number, loop: boolean): BodyFrame => {
+  const f = sampleBody(clip, t, loop);
+  const yaw = facing(clip);
+  const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
+  const turn = (x: number, z: number): [number, number] => [x * c - z * s, x * s + z * c];
+  const legs = [...f.legs];
+  for (let i = 0; i + 2 < legs.length; i += 3) [legs[i], legs[i + 2]] = turn(legs[i]!, legs[i + 2]!);
+  const [hx, hz] = turn(f.hips.x, f.hips.z);
+  return { ...f, chest: Quaternion.RotationAxis(Vector3.Up(), -yaw).multiply(f.chest), hips: new Vector3(hx, f.hips.y, hz), legs };
+};
+
+/** How far ahead of the figure the further fist reaches (the wrists' sum of arm directions, forward), and how high both are. */
+const reachOf = (clip: BodyClip, t: number): { readonly ahead: number; readonly high: number } => {
+  const f = fightFrame(clip, t, false);
+  const a = f.arms;
+  const dir = (i: number): Vector3 => new Vector3(a[i]!, a[i + 1]!, a[i + 2]!).applyRotationQuaternion(f.chest);
+  // Upper arm and forearm, left from 0 and right from 9: the wrist is where they end.
+  const left = dir(0).add(dir(3));
+  const right = dir(9).add(dir(12));
+  return { ahead: Math.max(left.z, right.z), high: left.y + right.y };
+};
+
+/** The second of a clip that most has `by`. */
+const mostAt = (clip: BodyClip, by: (t: number) => number): number => {
+  let best = 0;
+  for (let f = 1; f < clip.frames; f++) {
+    const t = (f * clip.cycle) / clip.frames;
+    if (by(t) > by(best)) best = t;
+  }
+  return best;
+};
+
+/** Seconds into the clip where the blow lands: the fist furthest ahead. */
+export const impactOf = (clip: BodyClip): number => mostAt(clip, (t) => reachOf(clip, t).ahead);
+const IMPACT = new Map<BodyClip, number>([BODY_CLIPS.punch, BODY_CLIPS.punchCross].map((c) => [c, impactOf(c)]));
+/** The guard's frame: both fists highest. */
+export const GUARD_AT = mostAt(BODY_CLIPS.guardBody, (t) => reachOf(BODY_CLIPS.guardBody, t).high);
+
+/** Seconds of a clip played before its blow and after it. */
+const LEAD = 0.35;
+const TAIL = 0.5;
+/** Seconds the swing eases in and out over the stance. */
+const EASE = 0.08;
+
+/** The clip of strike `strike` of the combo: the jabs, then the cross. */
+export const strikeClipOf = (strike: number): BodyClip => (strike >= 2 ? BODY_CLIPS.punchCross : BODY_CLIPS.punch);
+
+/**
+ * Where in its clip a swing is `elapsed` seconds in: the windup plays the LEAD before the blow,
+ * the rest of the swing the TAIL after it.
+ */
+export const strikeTime = (clip: BodyClip, elapsed: number, windup: number, recovery: number): number => {
+  const hit = IMPACT.get(clip) ?? impactOf(clip);
+  const from = Math.max(0, hit - LEAD);
+  const to = Math.min(clip.cycle, hit + TAIL);
+  if (elapsed < windup) return from + (hit - from) * (elapsed / Math.max(1e-3, windup));
+  const after = swingEnd(windup, recovery) - windup;
+  return hit + (to - hit) * Math.min(1, (elapsed - windup) / Math.max(1e-3, after));
+};
+
+/** How much of the body the fight clips have: fists up, standing on the ground, not climbing or knocked out. */
+const fightWeight = (rig: CharacterRig): number =>
+  rig.fists && rig.dying === null ? smooth(Math.min(1, Math.max(0, rig.drawn))) * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout) : 0;
+
+/** Lays a fight frame at weight `w`: the upper body always, the legs only as far as the figure stands (`still`). */
+const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, loop: boolean): number => {
+  if (w < 1e-3) return 0;
+  const f = fightFrame(clip, t, loop);
+  const x = layPose(rig, f, w, [w, w], true, { legs: false });
+  const legs = w * still;
+  if (legs > 1e-3) {
+    const unlean = Quaternion.Inverse(rotationOf(rig.body));
+    poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, legs, unlean, 1);
+    poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, legs, unlean, 1);
+  }
+  return x * still;
+};
+
+/**
+ * The fists' clips over the rig: the stance, the guard over it and a swing over both. `still` is
+ * 1 standing and 0 on the move (the legs are the walk's then). Returns the hips' sideways shift laid on.
+ */
+export const poseFists = (rig: CharacterRig, still: number): number => {
+  const w = fightWeight(rig);
+  if (w < 1e-3) return 0;
+  let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, true);
+  x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, false);
+  const sw = rig.swing;
+  if (sw) {
+    const end = swingEnd(sw.windup, sw.recovery);
+    const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
+    const clip = strikeClipOf(sw.strike);
+    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, false);
+  }
+  return x;
+};
+
+/** “Taking Punch” from where the head starts back to where it is up again (s); it fades over the last FADE. */
+export const PUNCH_TAKEN_FROM = 0.25;
+export const PUNCH_TAKEN_TO = 2;
+const FADE = 0.5;
+
+/** A blow taken: the delta of “Taking Punch” `t` seconds after it, and how much of it still shows. */
+export const punchTaken = (t: number): { readonly frame: BodyFrame; readonly fade: number } | null => {
+  const at = PUNCH_TAKEN_FROM + t;
+  if (at >= PUNCH_TAKEN_TO) return null;
+  return { frame: sampleBody(BODY_CLIPS.takePunch, at, false), fade: Math.min(1, (PUNCH_TAKEN_TO - at) / FADE) };
+};
