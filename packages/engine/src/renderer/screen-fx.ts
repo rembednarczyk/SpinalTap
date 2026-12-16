@@ -276,8 +276,8 @@ export class ScreenFx {
     const own = this.isCameraTarget(effect.entityId);
     switch (effect.kind) {
       case "weapon":
-        if (rig) setWeaponDrawn(rig, effect.drawn);
-        if (own) camera.setWeaponDrawn(effect.drawn);
+        if (rig) setWeaponDrawn(rig, effect.drawn, effect.instant);
+        if (own) camera.setWeaponDrawn(effect.drawn, effect.instant);
         return;
       case "talk":
         if (rig) this.deps.actors.talk(effect.entityId, effect.seconds);

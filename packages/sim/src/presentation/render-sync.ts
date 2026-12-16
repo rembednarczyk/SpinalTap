@@ -154,7 +154,8 @@ export class RenderSync {
         this.spawned.delete(e.id);
         this.activities.delete(e.id);
       }
-      if (!this.spawned.has(e.id)) {
+      const fresh = !this.spawned.has(e.id);
+      if (fresh) {
         this.spawned.add(e.id);
         this.standIns.spawned(e, view);
         this.port.spawn(e.id, view, transform);
@@ -171,6 +172,7 @@ export class RenderSync {
         this.cameraTarget = e.id;
         this.port.attachCamera(e.id);
       }
+      if (fresh) this.syncHolster(e);
     }
     for (const id of [...this.spawned]) {
       if (seen.has(id)) continue;
@@ -194,6 +196,16 @@ export class RenderSync {
     this.standIns.clear();
     this.playerLook = null;
     this.cameraTarget = null;
+  }
+
+  /**
+   * A rig and the FPP camera are built with the weapon drawn and hear of the holster only from
+   * `WeaponToggled` (G-1324): a character brought in (a load, back from the metro, near again) gets
+   * its state at once (`instant`), after the camera, which keeps the one of the game before a load, is on the player.
+   */
+  private syncHolster(e: Entity): void {
+    const c = e.combatant;
+    if (c && (e.player || c.holstered)) this.port.playEffect({ kind: "weapon", entityId: e.id, drawn: !c.holstered, instant: true });
   }
 
   /** What the character does where it stands (ADR-0040), sent when it changes. */
