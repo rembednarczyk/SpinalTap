@@ -74,13 +74,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "bez pasa graczki w aimLane",
-      "plik": "packages/sim/src/world/police-pursuit.ts",
-      "tekst": "near.find((o) => o.route === hers?.route) ?? ",
-      "zamiana": "",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "bez kierunku w aimLane",
       "plik": "packages/sim/src/world/police-pursuit.ts",
       "tekst": "?? near.find((o) => runs(o, heading)) ",
@@ -92,13 +85,6 @@
       "plik": "packages/sim/src/world/police-pursuit.ts",
       "tekst": "  if (!moving && (u.stage !== \"respond\" || Math.hypot(car.car.pos.x - goal.x, car.car.pos.z - goal.z) >= BEHIND + REAIM)) return false;",
       "zamiana": "  if (!moving) return false;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "bez cięcia drogi przed miejscem w kolumnie",
-      "plik": "packages/sim/src/world/police-pursuit.ts",
-      "tekst": "  if (!moving && Math.hypot(here.x - p.x, here.z - p.z) <= BEHIND + rank * PARK_GAP + REAIM) {",
-      "zamiana": "  if (false) {",
       "oczekiwanie": "pada"
     },
     {

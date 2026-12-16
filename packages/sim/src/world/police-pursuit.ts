@@ -3,7 +3,7 @@ import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt } from "../content/traffic";
 import { backCost } from "../content/police-reach";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
-import { type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute } from "./police-lanes";
+import { type LanePath, type LanePoint, lanePointsNear, laneRoute } from "./police-lanes";
 import { poseOn } from "./police-driver";
 import { pullOver } from "./police-kerb";
 import { CHASE_LANE, CHASE_NEAR, CHASE_SECONDS, PARK_GAP, keptOnHunt, tessenHunts } from "./police-chase";
@@ -33,8 +33,6 @@ export const BEHIND = 9;
 export const SEPARATION = 6;
 /** She moving slower than this (m/s), her heading is not read: the column lies on the side the car comes from. */
 const STILL = 1;
-/** The braking it stops at where it stands short of its place (m/s²): the driver's comfortable `BRAKE`. */
-const STOP_BRAKE = 4;
 /** The lanes beside where it stands it takes its new way from (m): `wayBack`'s. */
 const WAY_REACH = 6;
 
@@ -65,15 +63,10 @@ const runs = (q: LanePoint, heading: Flat): boolean => {
   return (b.x - a.x) * heading.x + (b.z - a.z) * heading.z > 0;
 };
 
-/**
- * The lane's point nearest `aim` within `CHASE_LANE`: of her own lane (the one nearest `her` running her way) if it
- * passes there, else of one running her way (`heading`), else any. A lane nearer the point aimed at but off her road
- * (a roundabout's by Grafa) takes the way round it.
- */
-export const aimLane = (aim: Flat, heading: Flat, her: Flat = aim): LanePoint | null => {
+/** The lane's point nearest `aim` within `CHASE_LANE`, of a lane running her way (`heading`) if one is there. */
+export const aimLane = (aim: Flat, heading: Flat): LanePoint | null => {
   const near = lanePointsNear(aim.x, aim.z, CHASE_LANE);
-  const hers = lanePointsNear(her.x, her.z, WAY_REACH).find((q) => runs(q, heading));
-  const q = near.find((o) => o.route === hers?.route) ?? near.find((o) => runs(o, heading)) ?? near[0];
+  const q = near.find((o) => runs(o, heading)) ?? near[0];
   return q ? { route: q.route, s: q.s } : null;
 };
 
@@ -92,14 +85,6 @@ export const wayFrom = (u: Pick<PoliceUnit, "path">, here: Flat, to: LanePoint, 
     if (way) return way;
   }
   return null;
-};
-
-/** The way cut at arc length `s` (its end moved back to there; the whole of it past its length). */
-const cutAt = (path: LanePath, s: number): LanePath => {
-  if (s >= path.length) return path;
-  const keep = path.points.flatMap((q, k) => (path.cum[k]! < s ? [k] : []));
-  const end = poseOn(path, s);
-  return lanePath([...keep.map((k) => path.points[k]!), [end.x, end.z]], [...keep.map((k) => path.speeds[k]!), path.speeds[keep.length - 1] ?? 0]);
 };
 
 /** Her car, at its wheel (Tessen in contact sees how fast it goes). */
@@ -133,14 +118,9 @@ export const afterHerCar = (ctx: SimContext, player: Entity | null, u: PoliceUni
   const moving = Math.hypot(vel.x, vel.z) >= STILL;
   const goal = u.stage === "respond" ? poseOn(u.path, u.path.length) : here;
   if (!moving && (u.stage !== "respond" || Math.hypot(car.car.pos.x - goal.x, car.car.pos.z - goal.z) >= BEHIND + REAIM)) return false;
-  // Her car standing, this one nearer her than its place in the column: it stops where it is (a way back to its place would go round the block).
-  if (!moving && Math.hypot(here.x - p.x, here.z - p.z) <= BEHIND + rank * PARK_GAP + REAIM) {
-    u.path = cutAt(u.path, u.along + (speed * speed) / (2 * STOP_BRAKE));
-    return false;
-  }
   // Her way: her velocity's, or standing her car's heading (the nearest lane may be the other carriageway's).
   const facing = { x: Math.sin(car.yaw), z: Math.cos(car.yaw) };
-  const to = aimLane(aimAt(p, vel, here, speed, rank, facing), moving ? vel : facing, car.car.pos);
+  const to = aimLane(aimAt(p, vel, here, speed, rank, facing), moving ? vel : facing);
   if (!to) return false;
   const end = pointAt(TRAFFIC_ROUTES[to.route]!.points, to.s);
   if (Math.hypot(end.x - goal.x, end.z - goal.z) <= REAIM) return false;
