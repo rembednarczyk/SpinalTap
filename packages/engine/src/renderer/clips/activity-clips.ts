@@ -10,7 +10,9 @@ import { figureSeed, layPose } from "./pose-lay";
  * The passers-by's activities from Mixamo clips (ADR-0090; the user's clips of 18.11). Over the
  * procedural activity pose (ADR-0040) a clip lays the whole figure: a smoker draws on the
  * cigarette in the right hand, shifts and looks about; someone on the phone holds it to the right
- * ear and talks, or types on it with both thumbs (half of them); at a terminal the hands work a
+ * ear and talks, types on it with both thumbs or paces a metre to and fro as it talks (a third each,
+ * “Talking Phone Pacing”, its 9.3 s from 31.9 s that close a loop; the hips go ahead and back, not
+ * sideways); at a terminal the hands work a
  * screen; in a talk the hands and the head go through gestures one after another, each figure in
  * its own order; leaning, it stands at ease; drinking, it sways drunk while the procedural arm
  * lifts the can. The procedural poses of these put the hands up by the
@@ -21,7 +23,7 @@ import { figureSeed, layPose } from "./pose-lay";
 /** The clips an activity can show; a figure keeps its one. */
 const CLIPS: Partial<Readonly<Record<ActivityId, readonly BodyClip[]>>> = {
   smoke: [BODY_CLIPS.smoke],
-  phone: [BODY_CLIPS.phoneTalk, BODY_CLIPS.phoneText],
+  phone: [BODY_CLIPS.phoneTalk, BODY_CLIPS.phoneText, BODY_CLIPS.phonePace],
   terminal: [BODY_CLIPS.tablet],
   // No lean against a wall in the packs: standing at ease with the weight shifting. The procedural
   // lean bent the arms up by the head on the models, as if the hands were up (G-731).

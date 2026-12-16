@@ -35,8 +35,13 @@ export interface RawBody {
 }
 
 export type BodyMode = "pose" | "delta";
-/** What a pose clip's hips are measured from: their mean, the clip's first frame (one that starts standing, as a fall) or its last (one that ends standing, as a landing). */
-export type HipsFrom = "mean" | "first" | "last";
+/**
+ * What a pose clip's hips are measured from: their mean, the clip's first frame (one that starts
+ * standing, as a fall), its last (one that ends standing, as a landing) or, with "stand", their
+ * mean across and their height in the bind pose (a kneel and the moves into and out of it: how far
+ * down from standing the hips are in every frame).
+ */
+export type HipsFrom = "mean" | "first" | "last" | "stand";
 
 export interface BodyClip {
   readonly cycle: number;
@@ -179,6 +184,7 @@ export const toBodyClip = (raw: RawBody, mode: BodyMode, hipsFrom: HipsFrom = "m
     if (hipsFrom === "first") return at(a, 0);
     const m: [number, number, number] = [0, 0, 0];
     for (let f = 0; f < n; f++) for (let i = 0; i < 3; i++) m[i]! += a[f * 3 + i]! / n;
+    if (hipsFrom === "stand") m[1] = raw.bind.hips[1]!;
     return m;
   };
   const hipsRef = ref(raw.hips);

@@ -45,10 +45,15 @@ const walk = (r: CharacterRig, dx: number, dz: number, speed: number, seconds: n
 };
 
 describe("legs from the locomotion clips (ADR-0090)", () => {
-  it("are made of the fifteen clips (two of them a man's walk and run ahead), each a loop with its stride the way it goes", () => {
-    expect(Object.keys(LEG_CLIPS).sort()).toEqual(["crouch", "crouchBackLeft", "crouchBackRight", "crouchLeft", "crouchRight", "run", "runBack", "runBackHurt", "runHurt", "runLeft", "runM", "runRight", "walk", "walkBack", "walkBackHurt", "walkHurt", "walkLeft", "walkM", "walkRight"]);
-    // The left ones crouched are the right ones mirrored.
-    expect(LEG_CLIPS.crouchLeft.stride.x).toBeCloseTo(-LEG_CLIPS.crouchRight.stride.x, 9);
+  it("are made of the clips (a man's walk and run ahead, the hurt's, the drunk's), each a loop with its stride the way it goes", () => {
+    expect(Object.keys(LEG_CLIPS).sort()).toEqual(["crouch", "crouchBackLeft", "crouchBackRight", "crouchLeft", "crouchRight", "run", "runBack", "runBackHurt", "runDrunk", "runHurt", "runLeft", "runM", "runRight", "walk", "walkBack", "walkBackHurt", "walkDrunk", "walkHurt", "walkLeft", "walkM", "walkRight"]);
+    // Crouched sideways, each way its own clip (Adventure's sneaking, turned round), not the right one mirrored.
+    expect(LEG_CLIPS.crouchLeft.stride.x).toBeLessThan(-1);
+    expect(LEG_CLIPS.crouchRight.stride.x).toBeGreaterThan(1);
+    expect(LEG_CLIPS.crouchLeft.frames).not.toBe(LEG_CLIPS.crouchRight.frames);
+    // The drunk's walk and run go ahead (only in the tables: no figure walks drunk yet).
+    expect(LEG_CLIPS.walkDrunk.stride.z).toBeGreaterThan(1);
+    expect(LEG_CLIPS.runDrunk.stride.z).toBeGreaterThan(LEG_CLIPS.walkDrunk.stride.z);
     expect(LEG_CLIPS.walk.stride.z).toBeGreaterThan(1);
     expect(LEG_CLIPS.walkM.stride.z).toBeGreaterThan(1);
     expect(LEG_CLIPS.runM.stride.z).toBeGreaterThan(LEG_CLIPS.walkM.stride.z);
