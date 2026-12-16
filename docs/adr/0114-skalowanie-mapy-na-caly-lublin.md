@@ -350,4 +350,10 @@ Znaleziska:
 - **Jednostka lokalności to dzielnica z sąsiadami** także dla doliny: sama daje inne pierścienie na szwach (`weldTJunctions` dokłada wierzchołki kawałków sąsiadów, ten sam grunt). Test `generate-local.test.ts` sprawdza dolinę z sąsiadami wobec sieci całego miasta (ok. 1,2 s).
 - **Nowe id gry dotyka 11 plików** w `core`, `sim` i `engine` (rekordy per dzielnica). Przy kilkudziesięciu surowych dzielnicach potrzebna jest wartość domyślna dla dzielnicy bez karty zamiast wpisu w każdym rekordzie.
 
-Tablice mapy (kafle `public/map`, `*.generated.ts`) i liczba pomostów w teście nie weszły do gałęzi: czekają na zgodę użytkownika, potem `pnpm map:przelicz` i przegląd `topography-curator`.
+**Tablice (decyzja użytkownika 16.12, „Tak zgadzam się”).** Użytkownik zgodził się na tablice mapy z doliną: przeliczone `pnpm map:przelicz` na main po scaleniu (nie z patcha pomiaru), razem z liczbą pomostów w `baked-terrain.test.ts` (13 → 16). Przegląd `topography-curator` i ocena kluczy skanu po scaleniu tablic.
+
+**Następne kroki (znaleziska pilota, bez wdrożenia).**
+1. Numery łańcuchów ulic (`rank` z `chainRefs`) i indeksy sieci ruchu liczone w obrębie kafla albo po stałym id zamiast w całym mieście, żeby nowa dzielnica nie przepisywała kafli pozostałych (warunek zysku `--changed` z E4 i małego churnu w gicie).
+2. Wartość domyślna dla dzielnicy bez karty (nazwa, pas, paleta, pion, puste miejsca zdarzeń) zamiast wpisu w 11 plikach rekordów per dzielnica.
+3. Punkty miasta (`data/osm/points`: meble, słupki, hydranty, wejścia, gatunki drzew) per dzielnica albo z `--only`, żeby surowa dzielnica dostała swoje punkty bez pobierania całego miasta; dolina jest dziś bez nich.
+4. Ortofotomapa doliny: ponowić nalot archiwalny 2024-06 albo dopuścić pokrycie z samego nalotu bieżącego.
