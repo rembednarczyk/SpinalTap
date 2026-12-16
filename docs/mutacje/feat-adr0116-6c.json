@@ -76,8 +76,8 @@
     {
       "nazwa": "bez kierunku w aimLane",
       "plik": "packages/sim/src/world/police-pursuit.ts",
-      "tekst": "?? near.find((o) => runs(o, heading)) ",
-      "zamiana": "",
+      "tekst": "const q = near.find((o) => runs(o, heading)) ?? near[0];",
+      "zamiana": "const q = near[0];",
       "oczekiwanie": "pada"
     },
     {
