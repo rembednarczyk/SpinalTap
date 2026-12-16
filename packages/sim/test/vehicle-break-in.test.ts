@@ -66,6 +66,7 @@ describe("breaking into a parked car (ADR-0097 §3)", () => {
       updateTransform: () => {},
       setAppearance: () => {},
       attachCamera: () => {},
+      playEffect: () => {},
       clear: () => spawned.clear(),
     } as unknown as RenderPort;
     const fresh = new RenderSync(port, WORLD_SCENERY);

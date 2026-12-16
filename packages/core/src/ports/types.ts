@@ -488,8 +488,11 @@ export type EffectDescriptor =
    * it was the head: a fall that follows goes the way the hit came (ADR-0090).
    */
   | { readonly kind: "flinch"; readonly entityId: EntityId; readonly at?: Vec3; readonly head?: boolean }
-  /** The entity holstered its weapon or started drawing it. */
-  | { readonly kind: "weapon"; readonly entityId: EntityId; readonly drawn: boolean; readonly slot?: WeaponSlot }
+  /**
+   * The entity holstered its weapon or started drawing it. `instant`: the state of a character
+   * brought in (a load, off the metro; G-1324), taken at once instead of animated.
+   */
+  | { readonly kind: "weapon"; readonly entityId: EntityId; readonly drawn: boolean; readonly slot?: WeaponSlot; readonly instant?: boolean }
   /** The entity speaks a line: its mouth moves for about `seconds` (0 stops it). */
   | { readonly kind: "talk"; readonly entityId: EntityId; readonly seconds: number }
   /** The entity started reloading; the animation should last `duration` seconds. */

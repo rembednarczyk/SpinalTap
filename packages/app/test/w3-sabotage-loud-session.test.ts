@@ -28,7 +28,9 @@ import {
   W3_Y,
   stateHash,
   stationChargeAt,
+  tessenHuntCars,
   tessenSquadBack,
+  tessenSquadBackFlag,
 } from "@seki/sim";
 import { translateText } from "@seki/ui";
 import { buildCity, CITY_BUILD_MS, frame, objective, setup, steps, teleport } from "./story-helpers";
@@ -248,22 +250,26 @@ describe("W-3's sabotage, the loud way, in a session (ADR-0082 stage 3b)", () =>
     setDomain(session, (d) => ({ ...d, flags: [...d.flags, tessenHuntFlag(day + TESSEN_HUNT.days)], reputation: { ...d.reputation, tessen: -60 } }));
     const squad = () => [...session.sim.world].filter((e) => e.security && e.enemy?.type === "tessen_guard" && (e.health?.current ?? 0) > 0);
     const warned = () => toasts(u).filter((t) => /Tessen is on your trail|Tessen na twoim tropie/.test(t)).length;
-    // Stare Miasto by the Rynek. Not (600; 30), inside the Trybunał's block, where no way leads (G-922).
+    // Stare Miasto by the Rynek: the hunt's car comes in on the delivery vans' street (ADR-0116 stage 6b2).
     teleport(session, 575, -38, 0);
     steps(session, 2 * SIM_HZ);
     const due = tessenSquadDue(session.sim.domain.flags);
+    const cars = () => tessenHuntCars(session.sim.domain.flags);
     expect(due).not.toBeNull();
     expect(warned()).toBe(1);
     expect(squad()).toEqual([]);
     expect(due!.tick - session.sim.tick).toBeGreaterThanOrEqual((TESSEN_HUNT.delayMinSeconds - 2) * SIM_HZ);
     steps(session, due!.tick - session.sim.tick - SIM_HZ);
-    expect(squad()).toEqual([]);
+    expect(cars()).toEqual([]);
     steps(session, 2 * SIM_HZ);
-    expect(squad().length).toBeGreaterThanOrEqual(TESSEN_HUNT.squadMin);
+    // By car, its crew to walk to her (the user's decision of 13.12): no man of Tessen's on foot yet.
+    // A car for each two of it (the coupé's seats).
+    expect(cars()).toHaveLength(Math.ceil(due!.size / 2));
+    expect(squad()).toEqual([]);
     expect(warned()).toBe(1);
   });
 
-  it("where no way leads to her from an entry near, the squad waits for her without a warning again and again (G-922)", () => {
+  it("in the kanal by Grodzka the squad she was warned of comes once, with no warning again and again (G-922)", () => {
     const { session, ui: u } = start();
     const day = gameDayOf(session.sim.domain.clock);
     setDomain(session, (d) => ({ ...d, flags: [...d.flags, tessenHuntFlag(day + TESSEN_HUNT.days)], reputation: { ...d.reputation, tessen: -60 } }));
@@ -273,12 +279,16 @@ describe("W-3's sabotage, the loud way, in a session (ADR-0082 stage 3b)", () =>
       for (const t of u.getState().toasts) if (/Tessen is on your trail/.test(`${t.title} | ${t.text}`)) pushes.set(t.id, Math.max(pushes.get(t.id) ?? 0, t.count ?? 1));
       return [...pushes.values()].reduce((a, b) => a + b, 0);
     };
-    // In the kanal by Grodzka: the only entry near in a loaded chunk is Grodzka's, in a closed cell.
+    // In the kanal by Grodzka: before stage 6b2 the only entry near was in a closed cell; now its car comes by the lane.
     teleport(session, 520, 0, 0);
-    for (let s = 0; s < 150; s++) {
+    // The warning, the car 20-40 s after it, and 10 s more: no warning again while it is out.
+    let came = 0;
+    for (let s = 1; s <= 60 && (came === 0 || s < came + 10); s++) {
       steps(session, SIM_HZ);
       warned();
+      if (came === 0 && tessenHuntCars(session.sim.domain.flags).length > 0) came = s;
     }
+    expect(came).toBeGreaterThan(0);
     expect(warned()).toBe(1);
   });
 
@@ -286,34 +296,32 @@ describe("W-3's sabotage, the loud way, in a session (ADR-0082 stage 3b)", () =>
     const { session, ui: u } = start();
     const day = gameDayOf(session.sim.domain.clock);
     setDomain(session, (d) => ({ ...d, flags: [...d.flags, tessenHuntFlag(day + TESSEN_HUNT.days)], reputation: { ...d.reputation, tessen: -60 } }));
-    const squad = () => [...session.sim.world].filter((e) => e.security && e.enemy?.type === "tessen_guard" && (e.health?.current ?? 0) > 0);
     const pushes = new Map<number, number>();
     const warned = () => {
       for (const t of u.getState().toasts) if (/Tessen is on your trail/.test(`${t.title} | ${t.text}`)) pushes.set(t.id, Math.max(pushes.get(t.id) ?? 0, t.count ?? 1));
       return [...pushes.values()].reduce((a, b) => a + b, 0);
     };
     const back = () => tessenSquadBack(session.sim.domain.flags);
-    // The Trybunał's block: warned, the squad comes in, finds no way to her and goes back.
-    teleport(session, 608, -5, 0);
-    for (let s = 0; s < 60 && !back(); s++) {
-      steps(session, SIM_HZ);
-      warned();
-    }
+    // A save from before stage 6b2: the squad gone back in this stretch; she in the clinic, where no car comes for her (60 m).
+    setDomain(session, (d) => ({ ...d, flags: [...d.flags, tessenSquadBackFlag(TESSEN_HUNT.squadMin, d.clock)] }));
+    teleport(session, CLINIC_WAKE_SPOT.x, CLINIC_WAKE_SPOT.z, 0, 0, CLINIC_WAKE_SPOT.y);
+    steps(session, 2 * SIM_HZ);
+    warned();
     expect(back()).not.toBeNull();
-    expect(warned()).toBe(1);
+    expect(warned()).toBe(0);
     // A game minute before the stretch's end; the clock takes it on in a second.
     const stretch = TESSEN_HUNT.everyHours * SECONDS_PER_HOUR;
     setDomain(session, (d) => ({ ...d, clock: { ...d.clock, seconds: d.clock.seconds - (d.clock.seconds % stretch) + stretch - 60 } }));
     steps(session, 3 * SIM_HZ);
-    teleport(session, 575, -38, 0);
+    teleport(session, 520, -60, 0);
     let came = 0;
     for (let s = 1; s <= 60 && came === 0; s++) {
       steps(session, SIM_HZ);
       warned();
-      if (squad().length > 0) came = s;
+      if (tessenHuntCars(session.sim.domain.flags).length > 0) came = s;
     }
     expect(back()).toBeNull();
-    expect(warned()).toBe(2);
+    expect(warned()).toBe(1);
     expect(came).toBeGreaterThanOrEqual(TESSEN_HUNT.delayMinSeconds - 2);
   });
 
@@ -340,8 +348,8 @@ describe("W-3's sabotage, the loud way, in a session (ADR-0082 stage 3b)", () =>
       warned();
     };
     const startStretch = Math.floor(session.sim.domain.clock.seconds / stretch);
-    // By the Rynek a squad is put on its way; in the clinic no entry is near for it (60 m).
-    teleport(session, 575, -38, 0);
+    // On Krakowskie Przedmieście a squad is put on its way; in the clinic no car comes for it (60 m).
+    teleport(session, 520, -60, 0);
     for (let s = 0; s < 3 && !due(); s++) second();
     const first = due();
     expect(first).not.toBeNull();
@@ -353,7 +361,7 @@ describe("W-3's sabotage, the loud way, in a session (ADR-0082 stage 3b)", () =>
     expect(due()).toBeNull();
     expect(warned()).toBe(1);
     // Out of it, the roll's next try warns her anew.
-    teleport(session, 575, -38, 0);
+    teleport(session, 520, -60, 0);
     second();
     expect(due()).not.toBeNull();
     expect(due()!.flag).not.toBe(first!.flag);

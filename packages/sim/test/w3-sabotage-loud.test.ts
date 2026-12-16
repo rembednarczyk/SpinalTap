@@ -18,7 +18,7 @@ import {
   tessenHuntUntil,
   tessenSquadDue,
 } from "@seki/core";
-import { CLINIC_WAKE_SPOT, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, W3_STATION_SPOTS, W3_TECHNICIANS, W3_VIRUS_TERMINAL, ground, stateHash, w3 } from "../src";
+import { CLINIC_WAKE_SPOT, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, W3_STATION_SPOTS, W3_TECHNICIANS, W3_VIRUS_TERMINAL, ground, stateHash, tessenHuntCars, w3 } from "../src";
 import { byKey, collect, input, run, teleportPlayer } from "./helpers";
 
 /**
@@ -282,41 +282,48 @@ describe("W-3's sabotage, the loud way (ADR-0082 stage 3b)", () => {
     sameAfter(seen, 30);
   });
 
-  it("Tessen's hunt: a squad of 2-3 comes in on Stare Miasto 45 m and more away, never by the clinic, one at a time; three days on it is over", () => {
-    const sim = Simulation.create({ seed: 3 });
+  it("Tessen's hunt: a squad of 2-3 comes by car on Krakowskie Przedmieście, never to the clinic, one at a time; three days on it is over", () => {
+    // No crowd nor traffic (the patrols drive at any density, G-1147): the hunt's car and crew alone.
+    const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
     const day = gameDayOf(sim.domain.clock);
     setDomain(sim, (d) => ({ ...d, flags: [...d.flags, tessenHuntFlag(day + TESSEN_HUNT.days)], reputation: { ...d.reputation, tessen: -60 } }));
-    // Stare Miasto by the Rynek, in the day. Not (600; 30), inside the Trybunał's block: no way leads
-    // there, so a squad goes back from its entry at once (G-922).
-    teleportPlayer(sim, ground(575, -38), 0);
+    // Krakowskie Przedmieście by Bajkowskiego, in the day.
+    teleportPlayer(sim, ground(520, -60), 0);
     run(sim, 3 * SIM_HZ);
     const squad = (s = sim) => [...s.world].filter((e) => e.security && e.enemy?.type === "tessen_guard" && (e.health?.current ?? 0) > 0);
-    // G-911: the roll puts a squad on its way for the HUD to warn of; it comes in 20-40 s on, not at once.
+    const cars = (s = sim) => s.session.police.units.filter((u) => tessenHuntCars(s.domain.flags).includes(u.id));
+    // G-911: the roll puts a squad on its way for the HUD to warn of; it comes 20-40 s on, not at once.
     const due = tessenSquadDue(sim.domain.flags);
     expect(due).not.toBeNull();
     expect(due!.tick - sim.tick).toBeGreaterThanOrEqual((TESSEN_HUNT.delayMinSeconds - 3) * SIM_HZ);
     expect(due!.tick - sim.tick).toBeLessThanOrEqual(TESSEN_HUNT.delayMaxSeconds * SIM_HZ);
     run(sim, (TESSEN_HUNT.delayMinSeconds - 4) * SIM_HZ);
     expect(squad()).toEqual([]);
+    expect(cars()).toEqual([]);
     // A save on the way keeps the squad coming on the same tick.
-    const loaded = reload(sim);
+    sim.calmForSave();
+    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")), undefined, "off", "off");
     run(sim, due!.tick - sim.tick + 2 * SIM_HZ);
     run(loaded, due!.tick - loaded.tick + 2 * SIM_HZ);
     expect(tessenSquadDue(sim.domain.flags)).toBeNull();
-    expect(squad(loaded).map((g) => g.position)).toEqual(squad().map((g) => g.position));
-    const first = squad();
-    expect(first.length).toBeGreaterThanOrEqual(2);
-    expect(first.length).toBeLessThanOrEqual(3);
+    // By car (the user's decision of 13.12): one for each two of it, no man of Tessen's on foot before its crew.
+    expect(cars(loaded).map((u) => u.id)).toEqual(cars().map((u) => u.id));
+    expect(cars().length).toBeGreaterThan(0);
+    expect(cars().length).toBeLessThanOrEqual(Math.ceil(due!.size / 2));
+    expect(squad()).toEqual([]);
+    // Each to a lane's point near her, off the clinic: its crew walks from there (`tessen-hunt-trail`).
     const me = sim.player()!.position;
-    for (const g of first) {
-      expect(Math.hypot(g.position.x - me.x, g.position.z - me.z)).toBeGreaterThan(TESSEN_HUNT.minDistance - 5);
-      expect(Math.hypot(g.position.x - CLINIC_WAKE_SPOT.x, g.position.z - CLINIC_WAKE_SPOT.z)).toBeGreaterThan(TESSEN_HUNT.clinicClear - 5);
-      expect(g.ai?.alerted).toBe(true);
+    for (const u of cars()) {
+      const [x, z] = u.path.points[u.path.points.length - 1]!;
+      expect(Math.hypot(x - me.x, z - me.z)).toBeLessThan(140);
+      expect(Math.hypot(x - CLINIC_WAKE_SPOT.x, z - CLINIC_WAKE_SPOT.z)).toBeGreaterThan(TESSEN_HUNT.clinicClear - 5);
     }
     // Another district while they are out: no second squad.
     teleportPlayer(sim, ground(300, -90), 0);
+    const out = cars().length;
     run(sim, 3 * SIM_HZ);
-    expect(squad().length).toBeLessThanOrEqual(first.length);
+    expect(tessenSquadDue(sim.domain.flags)).toBeNull();
+    expect(cars().length).toBe(out);
     // Three days on, the hunt is over and its flags gone.
     setDomain(sim, (d) => ({ ...d, clock: { ...d.clock, seconds: (day + TESSEN_HUNT.days) * 86_400 + 3600 } }));
     run(sim, 2);
