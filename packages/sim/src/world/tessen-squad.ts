@@ -27,8 +27,22 @@ export const tessenSquadBack = (flags: readonly string[]): { flag: string; size:
   return { flag, size: Number(size), stretch: stretch ?? null };
 };
 
-/** A squad of the hunt still on its feet in the world? */
-export const tessenSquadOut = (world: World<Entity>): boolean =>
+/**
+ * A patrol car of Tessen's sent by the hunt (ADR-0116 stage 6b2, the user's decision of 13.12): its squad comes by car,
+ * its crew walks to her on her trail. A flag of the domain, `<id>` the unit's, so a load keeps it; down once the unit
+ * goes back to its beat.
+ */
+export const TESSEN_HUNT_CAR_PREFIX = "tessen-hunt-car:";
+
+export const tessenHuntCarFlag = (id: number): string => `${TESSEN_HUNT_CAR_PREFIX}${id}`;
+
+/** The ids of the hunt's cars out, from the flags. */
+export const tessenHuntCars = (flags: readonly string[]): number[] =>
+  flags.flatMap((f) => (f.startsWith(TESSEN_HUNT_CAR_PREFIX) ? [Number(f.slice(TESSEN_HUNT_CAR_PREFIX.length))] : []));
+
+/** A squad of the hunt still on its feet in the world, or on its way in a car? */
+export const tessenSquadOut = (world: World<Entity>, flags: readonly string[] = []): boolean =>
+  tessenHuntCars(flags).length > 0 ||
   world.with("security").entities.some((e) => !!e.ai && !e.downed && e.enemy?.type === "tessen_guard" && (e.health?.current ?? 0) > 0);
 
 /**
@@ -51,7 +65,7 @@ export const tessenSquadComing = (flags: readonly string[], tick: number): boole
 /**
  * Is a squad of Tessen's hunt after her (ADR-0082, after the playtest of 17.11) at the step `tick`?
  * On its way to its tick and the lateness past it (round 3: one that has no way in where she is
- * does not keep her from waiting for good), or in the city on its feet; gone back to wait for her
+ * does not keep her from waiting for good), or in the city on its feet or in its cars (stage 6b2); gone back to wait for her
  * where a way leads (G-922) only in the stretch of the day it went back in (round 2): past it she
  * may wait. Waiting is refused then: she does not sit the hours out with a squad on her trail. Over
  * with the hunt.
@@ -59,7 +73,7 @@ export const tessenSquadComing = (flags: readonly string[], tick: number): boole
 export const tessenSquadAfterHer = (world: World<Entity>, domain: Pick<DomainState, "flags" | "clock">, tick: number): boolean => {
   if (!tessenHuntActive(domain.flags, domain.clock)) return false;
   const back = tessenSquadBack(domain.flags);
-  return tessenSquadComing(domain.flags, tick) || back?.stretch === tessenHuntStretch(domain.clock) || tessenSquadOut(world);
+  return tessenSquadComing(domain.flags, tick) || back?.stretch === tessenHuntStretch(domain.clock) || tessenSquadOut(world, domain.flags);
 };
 
 /**
