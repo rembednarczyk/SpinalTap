@@ -330,3 +330,24 @@ Każdy krok osobno, czas ścienny z maszyny agentów (`seki-heavy`, `map:przelic
 6. Szkic karty dzielnicy, wiersz w tabeli statusu (`docs/backlog.md`), mapa kodu.
 
 Tablice mapy (`public/map`, `*.generated.ts`) i złote hashe nie wchodzą do gałęzi pilota: liczby idą do raportu, a tablice przepisuje po zgodzie użytkownika ten, kto scali (`pnpm map:przelicz`), jak w E4 cz. 3.
+
+### Pomiar (16.12, maszyna agentów, pojedyncze przebiegi)
+Czasy kroków (ścienne):
+- `osm:fetch --only` (OSM i NMT): 387 s dla pierwszego prostokąta (1 kafel OSM), 368 s dla ostatecznego (2 kafle OSM, NMT 556 × 755 m); ponowny wyciąg z pamięci podręcznej po zmianie nazwy 1 s.
+- NMPT (`nmpt-fetch --only`, nowa opcja, i wyciąg): 802 s za 9 kafli przy pustej pamięci, 251 s za dobranie trzeciego rzędu. Jeden kafel ok. 90 s, więc NMPT jest najwolniejszym krokiem pobrania.
+- Ortofotomapa (`orto/src/fetch.ts --only`): bieżący nalot 2025-04 pobrany (4 komórki), archiwalny 2024-06 odpowiada wyjątkiem WMS dla `czwartek-1-0`; pominięta (64 s), pokrycie gruntu bez niej.
+- BDOT10k, LoD1, LoD2: bez pracy (cały powiat już w `data/gugik`). Punkty miasta (`data/osm/points`: meble, słupki, hydranty, wejścia, gatunki drzew): pominięte, bo pliki obejmują całe miasto i ich odświeżenie pobiera od nowa wszystkie dzielnice.
+- `pnpm map:przelicz` (całe miasto z nową dzielnicą): `osm:build` 62 s, `map:bake:terrain` 66 s, `osm:props` 38 s, `map:bake` 73 s, punkt stały 51 s, test tablic 33 s (razem 323 s; pada tylko liczba pomostów w `baked-terrain.test.ts`, 13 → 16, trzy nowe pomosty w dolinie).
+- `hashes:check --bez-pamieci` 45 s: złote hashe (`determinism`, `map-ground-golden`, `ground-cut`) bez zmian.
+- `pnpm scan:tiles czechowka` 113 s: 1372 nowe klucze w 35 rodzajach, wszystkie w chunkach doliny, zero nowych, urosłych i ubyłych w obecnych dzielnicach. Najwięcej `landuse-bare` 456 (brak ortofotomapy), `ground-strip-gap` 326, `kerb-gap-bare` 238.
+- Budowa jednostki (dolina z sąsiadami, 25 chunków) 42 s.
+
+Przyrost danych: wyciągi 1,62 MB (OSM 0,46, NMT 0,84, NMPT 0,32, manifest kafli 5 kB) i nowe kafle `public/map` 0,94 MB (gzip 0,25), razem 2,57 MB na 0,265 km², czyli ok. 9,7 MB na km² (E3 szacowało 12,4 z ortofotomapą). Mapa 1,215 km², dane mapy w drzewie ok. 14,3 MB plus stałe 8,2 MB GUGiK: próg 125 MB daleko. Liniowo 147 km² to ok. 1,4 GB.
+
+Znaleziska:
+- **Globalne numery w kaflach.** Nowa dzielnica przepisała 56 plików obecnych kafli (także Nabrzeża 2 km dalej) i `index.json`, `traffic-routes.json` oraz 5 tablic `*.generated.ts`: `rank` łańcuchów ulic (`chainRefs`, numer w całym mieście) i indeksy sieci ruchu przesuwają się przy każdej nowej ulicy. Dodanie dzielnicy unieważnia więc skróty wszystkich kafli (E4 cz. 2, `--changed`) i daje churn w gicie przy każdej dzielnicy. Do poprawy przed seryjnym importem: numer lokalny (id łańcucha z kafla) zamiast globalnego.
+- **Manifest E3a w folderze wyciągów.** Pierwsze pobranie zapisało `data/osm/sources.json`, a skan i 11 testów czytają każdy `data/osm/*.json` jako wyciąg; poprawione przeniesieniem do `data/osm/sources/tiles.json`.
+- **Jednostka lokalności to dzielnica z sąsiadami** także dla doliny: sama daje inne pierścienie na szwach (`weldTJunctions` dokłada wierzchołki kawałków sąsiadów, ten sam grunt). Test `generate-local.test.ts` sprawdza dolinę z sąsiadami wobec sieci całego miasta (ok. 1,2 s).
+- **Nowe id gry dotyka 11 plików** w `core`, `sim` i `engine` (rekordy per dzielnica). Przy kilkudziesięciu surowych dzielnicach potrzebna jest wartość domyślna dla dzielnicy bez karty zamiast wpisu w każdym rekordzie.
+
+Tablice mapy (kafle `public/map`, `*.generated.ts`) i liczba pomostów w teście nie weszły do gałęzi: czekają na zgodę użytkownika, potem `pnpm map:przelicz` i przegląd `topography-curator`.

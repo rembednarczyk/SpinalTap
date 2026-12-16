@@ -40,6 +40,7 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 | Stare Miasto | kuracja |
 | Podzamcze | kuracja |
 | Nabrzeże | kuracja |
+| Dolina Czechówki | surowa, szkic karty (`docs/lokacje/dzielnica-czechowka.md`; pilot ADR-0114 E5, tablice mapy czekają na zgodę użytkownika) |
 
 **E3 (13.12, ADR-0114 „E3: pomiar i propozycja”):** wyciągi i wynik rosną o ok. 12,4 MB na km² w drzewie (ok. 1,8 GB na 147 km² w każdym worktree), a `osm:build`, `map:bake:terrain` i skan liczą całe miasto (103 s, 110 s, 74 s na 0,95 km²). E3a zrobione (manifest sha256 surowych kafli OSM i NMT, `data/osm/sources.json`). Do decyzji: próg przeniesienia wyciągów (ok. 10 km²), magazyn (zasoby wydania GitHub, Git LFS albo sparse checkout) i kolejność E4 przed E3b.
 
