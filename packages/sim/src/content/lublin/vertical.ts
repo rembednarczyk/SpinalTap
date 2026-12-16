@@ -34,6 +34,8 @@ const RULES: Readonly<Record<District, DistrictRule>> = {
   targ: { share: 0.9, min: 3, max: 8, clutter: 0.9, shopfronts: true },
   kanal: { share: 0.3, min: 1, max: 1, clutter: 0.25 },
   doki: { share: 0.6, min: 1, max: 4, clutter: 0.5, shopfronts: true },
+  // Raw (ADR-0114 E5): tenements on the hill, Podzamcze's next door without its market.
+  czwartek: { share: 0.6, min: 1, max: 4, clutter: 0.6 },
 };
 
 /** The Rynek: the Trybunał's centre and the radius in which the Old Town keeps its skyline. */
