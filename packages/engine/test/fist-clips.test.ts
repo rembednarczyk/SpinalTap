@@ -1,6 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { Scene, Vector3 } from "../src/babylon";
+import { Scene, type Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine, startStagger, startSwing } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
