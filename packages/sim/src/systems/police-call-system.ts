@@ -20,6 +20,9 @@ import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
 import { placeEntity } from "../world/vehicle/world-car";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
+import { TRACK_GRACE } from "./ai/ganger-perception";
+import { securityKey } from "../world/reinforcements";
+import { tessenHuntCars } from "../world/tessen-squad";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -196,21 +199,40 @@ const disembody = (ctx: SimContext, e: Car): void => {
 };
 
 /** Answers a call at `to` (the hunt's, `chaseGoal`), else at the lane's point nearest it: the nearest free patrol, or one coming in; none at all with `MAX_UNITS` out or no lane near the call. */
-const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall, to: LanePoint | null = null): void => {
+const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall, to: LanePoint | null = null): PoliceUnit | null => {
   const d = ctx.session.police;
   const near = to ?? nearestLanePoint(call.at.x, call.at.z);
-  if (d.units.length >= MAX_UNITS || !near) return;
+  if (d.units.length >= MAX_UNITS || !near) return null;
   const goal = { route: near.route, s: near.s };
   const free = patrolBeats()
     .map((b) => b.unit)
     .filter((unit) => !onCall(d, unit));
   const answer = answerCall(ctx, player, call, goal, free, d.units.map((u) => spotOf(ctx, u)));
-  if (!answer) return;
-  takeCall(ctx, answer, call);
+  return answer ? takeCall(ctx, answer, call) : null;
 };
 
+/**
+ * A car of Tessen's hunt after W-3 (ADR-0116 stage 6b2, the user's decision of 13.12): it drives to `goal`, a lane's point
+ * near her at `at`, and its crew walks to her on her trail (`onHerTrail`); null with none free (`MAX_UNITS` out, no way).
+ */
+export const huntCar = (ctx: SimContext, player: Entity, goal: LanePoint): PoliceUnit | null =>
+  dispatch(ctx, player, { at: { ...player.position }, kind: "secure", seconds: CHASE_SECONDS }, goal);
+
+/** The crew of the hunt's car `u` out of it: on her trail, as its squad came in on foot (ADR-0082): alerted, where she is, past the tracking's grace. */
+const onHerTrail = (ctx: SimContext, player: Entity | null, u: PoliceUnit): void => {
+  if (!player || !tessenHuntCars(ctx.state.domain.flags).includes(u.id)) return;
+  for (const g of ctx.world.with("security").entities)
+    if (g.ai && u.crew.includes(securityKey(g.security))) g.ai = { ...g.ai, alerted: true, lastKnown: { ...player.position }, lost: TRACK_GRACE };
+};
+
+/** Is a crew member of the hunt's car `u` still after her (stage 6b2)? The car waits for it at its place. */
+const crewOnTrail = (ctx: SimContext, u: PoliceUnit): boolean =>
+  u.crew.length > 0 &&
+  tessenHuntCars(ctx.state.domain.flags).includes(u.id) &&
+  ctx.world.with("security").entities.some((g) => !!g.ai?.alerted && !g.downed && u.crew.includes(securityKey(g.security)));
+
 /** The patrol of `answer` out on `call` along its way (by the kerb at its end); one on the street becomes the car on the call where it drives, as it drives. */
-const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): void => {
+const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): PoliceUnit => {
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
   const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], acts: [] };
   ctx.session.police.units.push(u);
@@ -219,6 +241,7 @@ const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): void => {
     ctx.world.remove(answer.live);
     embody(ctx, u, v);
   }
+  return u;
 };
 
 /** How far on along its lane a patrol that heard a shot pulls up (m): its stop at 4 m/s² from its speed, and this much more. */
@@ -357,7 +380,10 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
   // Its crew (stage 5b): out of a car with its body, on foot to the place; back to their doors after (`crewWalk`).
   const car = carOf(ctx, u.id);
   // On the hunt (stage 6b) the crew gets out to her on foot only: after her in a car, they stay in it.
-  if (u.stage === "dismount" && car && !(tessenHunts(ctx.state.domain.heat) && ctx.session.driving !== null)) crewOut(ctx, u, car);
+  if (u.stage === "dismount" && car && !(tessenHunts(ctx.state.domain.heat) && ctx.session.driving !== null)) {
+    crewOut(ctx, u, car);
+    onHerTrail(ctx, player, u);
+  }
 };
 
 /** One step of driving its way: the driver at the stick of its car, or on along the way with no body. */
@@ -410,8 +436,10 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   u.input = PARKED_INPUT;
   // On the hunt it keeps the place while she was last seen near it, and goes after her once seen farther (stage 6b).
   const heat = ctx.state.domain.heat;
-  if (u.stage !== "engage" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat)) u.left -= dt;
-  else if (seenAway(u, heat)) u.left = Math.min(u.left, 0);
+  // The hunt's car (stage 6b2) waits for its crew while it is on her trail.
+  const waits = u.stage === "engage" && crewOnTrail(ctx, u);
+  if (!waits && (u.stage !== "engage" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat))) u.left -= dt;
+  else if (!waits && seenAway(u, heat)) u.left = Math.min(u.left, 0);
   // Its crew's clips at the doors (stage 5b2); each gets in as it reaches its door, and it drives off with them all in, or past `CREW_WAIT` without those not back.
   const parked = parkedOf(ctx, u);
   stepCrewActs(ctx, u, body, dt);

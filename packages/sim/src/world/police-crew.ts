@@ -4,6 +4,7 @@ import type { CrewAct } from "./components/police";
 import type { SimContext } from "./context";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
+import { tessenHuntCars } from "./tessen-squad";
 import { enemyScalingIn } from "./enemy-scaling";
 import { doorTarget, onTheWay, seatInWorld, startAct, stepAct } from "./vehicle/car-act";
 import { doorFacing, doorSpot, exitSpot, nextRound, stepApproach } from "./vehicle/door-approach";
@@ -42,11 +43,16 @@ export type Parked = Flat & { readonly yaw: number };
 /** The keys of the crews out of their cars: the heat's own do not send them home. */
 export const crewKeys = (d: PoliceDispatch): Set<string> => new Set(d.units.flatMap((u) => u.crew));
 
-/** Is `g` of a patrol car's crew out on a call? It keeps an eye on her then, unless the security hunts her (`ganger-perception`). */
-export const onCallCrew = (d: PoliceDispatch, g: Pick<Entity, "security">): boolean => {
+/**
+ * Is `g` of a patrol car's crew out on a call? It keeps an eye on her then, unless the security hunts her (`ganger-perception`).
+ * The crew of a car of Tessen's hunt (stage 6b2, `tessenHuntCars`) is not: it is the hunt's squad, on her trail.
+ */
+export const onCallCrew = (ctx: Pick<SimContext, "session" | "state">, g: Pick<Entity, "security">): boolean => {
+  const d = ctx.session.police;
   if (!g.security || d.units.length === 0) return false;
   const key = securityKey(g.security);
-  return d.units.some((u) => u.crew.includes(key));
+  const u = d.units.find((o) => o.crew.includes(key));
+  return !!u && !tessenHuntCars(ctx.state.domain.flags).includes(u.id);
 };
 
 /** Crew member `i`'s door of a car parked at `car` (0 the driver's, on the left). */

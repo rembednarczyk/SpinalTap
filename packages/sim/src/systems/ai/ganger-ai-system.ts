@@ -191,7 +191,7 @@ class GangerAgent {
     const { ctx, self, seen } = this;
     if (!ctx || !self || !seen.player) return State.FAILED;
     // A patrol car's crew walks on to its post or its door meanwhile (ADR-0116 stage 5b2): stopped where it first saw her, it never got back in.
-    if (onCallCrew(ctx.session.police, self) && Math.hypot(self.ai.home.x - self.position.x, self.ai.home.z - self.position.z) > 0.3) this.walk.walkTo(self.ai.home);
+    if (onCallCrew(ctx, self) && Math.hypot(self.ai.home.x - self.position.x, self.ai.home.z - self.position.z) > 0.3) this.walk.walkTo(self.ai.home);
     else {
       self.velocity = { x: 0, y: 0, z: 0 };
       faceTowards(this, seen.player);
