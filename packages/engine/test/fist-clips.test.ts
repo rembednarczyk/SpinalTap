@@ -108,6 +108,27 @@ describe("bare fists from the clips (ADR-0125)", () => {
     expect(off(fists.kneeR, plain.kneeR)).toBeLessThan(0.05);
   });
 
+  it("off the fight clips (in the air) a swing of the fists does not twist the torso as a baton's does", () => {
+    /** Most the body's yaw parts between a figure swinging in the air and its twin not swinging. */
+    const twist = (fists: boolean): number => {
+      const [a, b] = [fighter(`air-a-${fists}`, fists), fighter(`air-b-${fists}`, fists)];
+      const air = (r: CharacterRig) => {
+        animateRig(r, 0, DT, 0, {}, { air: 2 });
+        poseBodyFromClips(r, 0, DT, 0);
+      };
+      for (let i = 0; i < 20; i++) [a, b].forEach(air);
+      startSwing(a, 2, 0.3, 0.45);
+      let most = 0;
+      for (let i = 0; i < 20; i++) {
+        [a, b].forEach(air);
+        most = Math.max(most, Math.abs(a.body.rotation.y - b.body.rotation.y));
+      }
+      return most;
+    };
+    expect(twist(false)).toBeGreaterThan(0.1);
+    expect(twist(true)).toBeLessThan(0.02);
+  });
+
   it("a blow taken unguarded jolts the head back as in “Taking Punch”, longer than a shot's flinch", () => {
     const head = (r: CharacterRig): number => at(r, r.head).z;
     const hit = (name: string, punched: boolean): number[] => {

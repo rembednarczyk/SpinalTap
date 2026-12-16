@@ -114,6 +114,8 @@ describe("validation of levels and traits (v29)", () => {
       { uid: "i9", def: "hebi_smg", rarity: "epic", level: 3, traits: ["silenced", "hot_loads"] },
       { uid: "i9", def: "hebi_smg", rarity: "legendary", level: 3, traits: ["silenced"] },
       { uid: "i9", def: "hebi_smg", rarity: "epic", level: 3, traits: "silenced" },
+      // The fists are never an item (ADR-0125).
+      { uid: "i9", def: "fists", rarity: "common" },
     ]) {
       expect(findSchemaError(withItem(bad)), JSON.stringify(bad)).toBe("inventory items");
     }

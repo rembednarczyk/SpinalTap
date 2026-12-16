@@ -30,7 +30,8 @@ export const syncPlayerWeapon = (domain: DomainState, c: Combatant): boolean => 
   const item = activeWeaponItem(domain, slot);
   const uid = item?.uid ?? null;
   const stats = weaponStatsOf(domain.inventory, uid) ?? (slot === "melee" ? FISTS : null);
-  const intoEmptyHand = c.uid === null && uid !== null && !c.holstered;
+  // Raised fists are no empty hand (ADR-0125): a weapon put on their slot comes into the hand.
+  const intoEmptyHand = c.uid === null && c.weapon !== "fists" && uid !== null && !c.holstered;
   if (c.uid !== undefined && c.uid !== uid) {
     c.reloading = 0;
     if (intoEmptyHand) c.holstered = true;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DomainState, type ItemInstance, WEAPON_CATALOG } from "@seki/core";
+import { type CyberwareLoadout, type DomainState, type ItemInstance, WEAPON_CATALOG } from "@seki/core";
 import { SIM_DT, Simulation, gangerEntity, idleMelee, playerStatsOf, type Entity } from "../src";
 import { STREET_START, collect, input, run, streetSim } from "./helpers";
 
@@ -103,6 +103,38 @@ describe("fists on the melee slot (ADR-0125)", () => {
     expect(blocked).toEqual([expect.objectContaining({ parried: false, kind: "melee", defenderId: p.id })]);
     const hit = hits.find((h) => h.targetId === p.id)!;
     expect(hit.amount).toBeLessThan(WEAPON_CATALOG.baton.npc.damage);
+  });
+
+  it("a baton put on slot 3 while the fists are up comes straight into the hand", () => {
+    // The baton in the bag, not on the slot.
+    const sim = fistsUp((d) => ({ ...withBaton(d), equipment: d.equipment }));
+    const c = sim.player()!.combatant!;
+    expect(c.weapon).toBe("fists");
+    expect(c.holstered).toBe(false);
+    sim.enqueue({ type: "equip-item", uid: "b1" });
+    sim.step(input());
+    expect(sim.domain.equipment.melee).toBe("b1");
+    expect(c.weapon).toBe("baton");
+    expect(c.holstered).toBe(false);
+  });
+
+  it("a guard of bare fists stops no bullet: no block, no deflection even with the Tsubame reflex", () => {
+    const tsubame: CyberwareLoadout = { optics: "hitomi_optics_mk1", arms: "tsubame_reflex" };
+    const sim = fistsUp((d) => ({ ...d, character: { ...d.character, cyberware: tsubame } }));
+    const p = sim.player()!;
+    p.yaw = 0;
+    p.pitch = 0;
+    const g = gangerEntity(4000, { key: "shooter", position: { x: p.position.x, y: p.position.y, z: p.position.z + 7 }, yaw: Math.PI }, null, 5000, p.chunk ?? "", undefined, "hebi_ganger");
+    g.ai!.alerted = true;
+    sim.world.add(g);
+    const hits = collect<Hit>(sim, "DamageDealt");
+    const back = collect(sim, "ProjectileReflected");
+    const blocked = collect(sim, "AttackBlocked");
+    run(sim, ticks(2.4), input({ aim: true }));
+    expect(p.melee!.guard).toBe(true);
+    expect(back).toEqual([]);
+    expect(blocked).toEqual([]);
+    expect(hits.some((h) => h.targetId === p.id && h.amount > 0)).toBe(true);
   });
 
   it("the mouse wheel reaches the fists too", () => {

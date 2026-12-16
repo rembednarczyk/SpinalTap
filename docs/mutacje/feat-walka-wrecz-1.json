@@ -2,7 +2,8 @@
   "opis": "ADR-0125 etap 1: pięści na slocie 3 (sim) i klipy walki wręcz (engine). Każdy strażnik zmiany usunięty albo przesunięty ma dać czerwień.",
   "testy": [
     "packages/sim/test/fists.test.ts",
-    "packages/engine/test/fist-clips.test.ts"
+    "packages/engine/test/fist-clips.test.ts",
+    "packages/persistence/test/item-level-save.test.ts"
   ],
   "mutacje": [
     {
@@ -52,6 +53,34 @@
       "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
       "tekst": "w * smooth(Math.min(1, Math.max(0, rig.guard)))",
       "zamiana": "0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zamach broni skręca tułów pięści",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "if (rig.aiming && rig.melee && !rig.fists) applySwingBody(rig);",
+      "zamiana": "if (rig.aiming && rig.melee) applySwingBody(rig);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "garda pięściami spotyka kulę",
+      "plik": "packages/core/src/combat/melee.ts",
+      "tekst": "  if (kind === \"projectile\" && block.projectile >= 1) return OPEN;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pięści jako przedmiot w zapisie",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "(isWeaponId(id) && id !== \"fists\")",
+      "zamiana": "isWeaponId(id)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pałka do kabury spod pięści",
+      "plik": "packages/sim/src/world/player-weapon.ts",
+      "tekst": "c.uid === null && c.weapon !== \"fists\" && uid !== null",
+      "zamiana": "c.uid === null && uid !== null",
       "oczekiwanie": "pada"
     }
   ]

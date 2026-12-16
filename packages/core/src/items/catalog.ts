@@ -731,8 +731,9 @@ export const isModId = (id: unknown): id is ModId => has(MOD_CATALOG, id);
 export const isAmmoId = (id: unknown): id is AmmoId => has(AMMO_CATALOG, id);
 export const isStackableId = (id: unknown): id is StackableId => has(STACKABLE_CATALOG, id);
 export const isConsumableId = (id: unknown): id is ConsumableId => isStackableId(id) && STACKABLE_CATALOG[id].category === "consumable";
+// The fists (ADR-0125) are a weapon but never an item: a saved or looted piece of them is refused.
 export const isInstanceDefId = (id: unknown): id is InstanceDefId =>
-  isWeaponId(id) || isGarmentId(id) || isModId(id) || (typeof id === "string" && isCyberwareId(id));
+  (isWeaponId(id) && id !== "fists") || isGarmentId(id) || isModId(id) || (typeof id === "string" && isCyberwareId(id));
 
 /** Display data shared by every kind of item. */
 export interface ItemSummary {

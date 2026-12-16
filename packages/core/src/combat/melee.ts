@@ -78,6 +78,8 @@ const OPEN: GuardOutcome = { blocked: false, parried: false, multiplier: 1 };
  */
 export const guardOutcome = (block: BlockProfile | null, guarding: boolean, parryLeft: number, kind: "melee" | "projectile", angle: number): GuardOutcome => {
   if (!block || !guarding || Math.abs(angle) > block.arc) return OPEN;
+  // A guard that takes nothing off a bullet (bare fists, ADR-0125) does not meet it at all: no block, no deflection.
+  if (kind === "projectile" && block.projectile >= 1) return OPEN;
   if (kind === "projectile") return { blocked: true, parried: false, multiplier: block.projectile };
   if (parryLeft > 0) return { blocked: true, parried: true, multiplier: 0 };
   return { blocked: true, parried: false, multiplier: block.melee };
