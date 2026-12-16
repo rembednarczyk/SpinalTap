@@ -1,12 +1,12 @@
 import { type EntityId, type Vec3, bodySpec } from "@seki/core";
 import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
 import { BOX_SLACK, offBox } from "../content/lane-graph";
-import { COME_IN, NEAR_UNIT, SEEN_SHARE, backCost, nearCost } from "../content/police-reach";
+import { COME_IN, NEAR_UNIT, SEEN_SHARE, nearCost } from "../content/police-reach";
 import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { driveHeightAt } from "../world/drive-surface";
-import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
+import { JOIN_GAP, type LanePath, type LanePoint, lanePath, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
@@ -24,6 +24,7 @@ import { inPlayerView } from "./crime-system";
 import { TRACK_GRACE } from "./ai/ganger-perception";
 import { securityKey } from "../world/reinforcements";
 import { tessenHuntCars } from "../world/tessen-squad";
+import { SEPARATION, afterHerCar, crewToHer, wayFrom } from "../world/police-pursuit";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -56,8 +57,6 @@ const STAGE_SECONDS: Readonly<Partial<Record<PoliceStage, number>>> = { arrive: 
 const STUCK_AFTER = 6;
 const UNSEEN_AFTER = 1.5;
 const GHOST = 5;
-/** How far from where it parked the lanes it may drive back from lie (m): its own lane, moved to the kerb by up to 2.4 m (`pullOver`), and the lanes beside it. */
-const WAY_BACK_REACH = 6;
 /** Parked with no way back in her sight, it looks again after this long (s). */
 const WAIT_UNSEEN = 1;
 /** A unit comes in no nearer another unit than this (m): two at once came in on one spot (v1742). */
@@ -292,7 +291,8 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
     if (c.id === self) continue;
     const half = bodySpec(c.car.model).half;
     // A box by its heading: across the way at a merge its corner reaches past the disc (v1742).
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw });
+    // Another of Tessen's it stops `SEPARATION` behind (stage 6c), any other `STOP_GAP`.
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0 });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;
@@ -320,20 +320,6 @@ const release = (ctx: SimContext, u: PoliceUnit): void => {
 export const wayBack = (u: Pick<PoliceUnit, "unit" | "path">, here: Flat): LanePath | null => {
   const route = patrolBeats()[u.unit]!.route;
   return wayFrom(u, here, { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s });
-};
-
-/** The way to `to` from where the unit stands parked: from the nearest lane beside it that runs its way and has one (`wayBack`). */
-const wayFrom = (u: Pick<PoliceUnit, "path">, here: Flat, to: LanePoint): LanePath | null => {
-  const facing = poseOn(u.path, u.path.length);
-  const most = backCost(LANE_GRAPH.least);
-  for (const from of lanePointsNear(here.x, here.z, WAY_BACK_REACH)) {
-    const r = TRAFFIC_ROUTES[from.route]!;
-    const [a, b] = [pointAt(r.points, from.s), pointAt(r.points, Math.min(r.length, from.s + 1))];
-    if ((b.x - a.x) * facing.tx + (b.z - a.z) * facing.tz <= 0) continue;
-    const way = laneRoute({ route: from.route, s: from.s }, to, 1, most);
-    if (way) return way;
-  }
-  return null;
 };
 
 /**
@@ -441,6 +427,8 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   // Its siren on the way to the call (stage 5c): a wail now and then, where she hears it.
   if (body && player && sirenOn(u) && wailsAt(ctx.tick, u.id) && flat(body.position, player.position) <= SIREN_HEARD)
     ctx.bus.emit("PoliceSiren", { vehicleId: u.id, at: { ...body.position } });
+  // After her car (stage 6c): a new way to where she will be, from where it is.
+  if (afterHerCar(ctx, player, u, here, body ? Math.abs(forwardSpeed(body.car)) : speedOn(u.path, u.along) * paceOf(u))) return;
   if (driving) {
     if (drive(ctx, player, u, body, dt)) next(ctx, player, u, body ? body.car.pos : poseOn(u.path, u.along));
     return;
@@ -454,6 +442,7 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   else if (!waits && seenAway(u, heat)) u.left = Math.min(u.left, 0);
   // Its crew's clips at the doors (stage 5b2); each gets in as it reaches its door, and it drives off with them all in, or past `CREW_WAIT` without those not back.
   const parked = parkedOf(ctx, u);
+  crewToHer(ctx, player, u, body);
   stepCrewActs(ctx, u, body, dt);
   crewWalk(ctx, u, body, parked);
   const aboard = u.stage !== "remount" || crewIn(ctx, u, body, parked, u.left <= -CREW_WAIT);
