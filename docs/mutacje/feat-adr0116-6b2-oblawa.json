@@ -1,0 +1,82 @@
+{
+  "opis": "ADR-0116 6b2: obława W-3 radiowozem z załogą, strażniki i warunki",
+  "testy": [
+    "packages/sim/test/tessen-hunt-trail.test.ts",
+    "packages/sim/test/tessen-hunt-wait.test.ts",
+    "packages/sim/test/tessen-hunt-retry.test.ts",
+    "packages/sim/test/tessen-hunt-stretch.test.ts",
+    "packages/sim/test/w3-sabotage-loud.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "załoga bez tropu (onHerTrail)",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "    onHerTrail(ctx, player, u);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "radiowóz nie czeka na załogę na tropie",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "  const waits = u.stage === \"engage\" && crewOnTrail(ctx, u);",
+      "zamiana": "  const waits = false && crewOnTrail(ctx, u);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "radiowóz po graczkę w klinice",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "  if (!offClinic(me)) return null;\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas przy klinice",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "    if (offClinic(at) && mayWalk(ctx, at, me)) return",
+      "zamiana": "    if (mayWalk(ctx, at, me)) return",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez mayWalk (pas poza oknem marszu)",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "    if (offClinic(at) && mayWalk(ctx, at, me)) return",
+      "zamiana": "    if (offClinic(at)) return",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jeden radiowóz na oddział",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "Math.ceil(size / CREW_SIZE)",
+      "zamiana": "1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "flaga radiowozu zostaje po powrocie (dropCars)",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "  dropCars(ctx);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez keepTrail dla załogi",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "getsOn(ctx, g, lead)) g.ai.lost = Math.min(g.ai.lost ?? 0, TRAIL_FRESH);",
+      "zamiana": "getsOn(ctx, g, lead)) void TRAIL_FRESH;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "załoga obławy tylko patrzy (onCallCrew)",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "  return !!u && !tessenHuntCars(ctx.state.domain.flags).includes(u.id);",
+      "zamiana": "  return !!u && !!tessenHuntCars;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "radiowóz w drodze nie jest oddziałem (tessenSquadOut)",
+      "plik": "packages/sim/src/world/tessen-squad.ts",
+      "tekst": "  tessenHuntCars(flags).length > 0 ||\n",
+      "zamiana": "  false ||\n",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
