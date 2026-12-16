@@ -102,7 +102,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "nowy plan zeruje stuck, aside i blocked także w drodze",
+      "nazwa": "nowy plan zeruje liczniki także w drodze",
       "plik": "packages/sim/src/world/police-pursuit.ts",
       "tekst": "  if (u.stage !== \"respond\") [u.stuck, u.aside, u.blocked] = [0, 0, 0];",
       "zamiana": "  [u.stuck, u.aside, u.blocked] = [0, 0, 0];",
