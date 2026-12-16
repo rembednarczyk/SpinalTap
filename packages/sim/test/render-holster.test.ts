@@ -20,7 +20,8 @@ const port = () => {
     setCameraMode: () => {},
     attachCamera: (id: EntityId) => heard.push(`camera ${id}`),
     playEffect: (e: EffectDescriptor) => {
-      if (e.kind === "weapon") heard.push(`weapon ${e.entityId} ${e.drawn ? "drawn" : "holstered"}`);
+      // Taken at once by the picture (`instant`): no holstering as she steps off the train.
+      if (e.kind === "weapon") heard.push(`weapon ${e.entityId} ${e.drawn ? "drawn" : "holstered"}${e.instant ? "" : " animated"}`);
     },
     setAppearance: () => {},
   } as unknown as RenderPort;

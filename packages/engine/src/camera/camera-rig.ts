@@ -268,9 +268,10 @@ export class CameraRig {
     beginReload(this.reload, seconds, perRound);
   }
 
-  /** Holster or draw the FPP weapon; the viewmodel drops out of view or comes back up. */
-  setWeaponDrawn(drawn: boolean): void {
+  /** Holster or draw the FPP weapon; the viewmodel drops out of view or comes back up, at once if `instant` (G-1324). */
+  setWeaponDrawn(drawn: boolean, instant = false): void {
     this.weaponDrawn = drawn;
+    if (instant) this.draw = drawn ? 1 : 0;
   }
 
   /** Short camera shake, e.g. when the player is hit. */

@@ -347,9 +347,10 @@ export const startStagger = (rig: CharacterRig, seconds: number): void => {
   rig.swing = null;
 };
 
-/** Holsters or draws the pistol (animated). */
-export const setWeaponDrawn = (rig: CharacterRig, drawn: boolean): void => {
+/** Holsters or draws the pistol, animated unless `instant` (a character brought in, G-1324). */
+export const setWeaponDrawn = (rig: CharacterRig, drawn: boolean, instant = false): void => {
   rig.drawTarget = drawn;
+  if (instant) rig.drawn = drawn ? 1 : 0;
 };
 
 /** Plays a reload step of `seconds`; `perRound` for one round of a shotgun's run of rounds. */
