@@ -46,6 +46,7 @@ import { detectionPaceOf } from "../world/progression-ops";
 import { worldTimeScale } from "./ability-system";
 import { COWER_RADIUS, scare } from "./ai/civilian-ai-system";
 import { effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
+import { gangCamera, gangWitnesses, tipOff } from "./gang-witness";
 import { weatherSightShare } from "./ai/weather-sight";
 
 /**
@@ -167,9 +168,7 @@ const chargeStreet = (ctx: SimContext, crime: CrimeKind, victim: EntityId | unde
 
 /** The security of `faction` within `REPORT_LEAD_RADIUS` of `at` goes to look there. */
 export const sendSecurity = (ctx: SimContext, faction: FactionId, at: Vec3): void => {
-  for (const g of inCreationOrder(ctx.world.with("ai"))) {
-    if (g.faction === faction && Math.hypot(g.position.x - at.x, g.position.z - at.z) <= REPORT_LEAD_RADIUS) giveLead(g, at);
-  }
+  tipOff(ctx, faction, at, REPORT_LEAD_RADIUS, at);
 };
 
 /**
@@ -225,8 +224,8 @@ const civilianWitness = (ctx: SimContext, c: Entity, player: Entity): boolean =>
  * end of the step, for the takedown's `witnessed` (ADR-0065).
  */
 export const seenCommitting = (ctx: SimContext, player: Entity, at: Vec3): boolean => {
-  for (const cam of ctx.world.with("device")) if (cameraSees(ctx, cam, player)) return true;
   const security = securityAt(ctx, at);
+  for (const cam of ctx.world.with("device")) if (!gangCamera(cam, security) && cameraSees(ctx, cam, player)) return true;
   for (const g of ctx.world.with("ai")) if (patrolWitness(ctx, g, player, security)) return true;
   for (const c of ctx.world.with("civilian")) if (civilianWitness(ctx, c, player)) return true;
   return false;
@@ -237,14 +236,21 @@ export const seenCommitting = (ctx: SimContext, player: Entity, at: Vec3): boole
  * who saw it starts a call (the first through makes the report).
  */
 const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
+  // The gangs see for themselves: no call, their tolerance lost (decision 2A of 16.12).
+  gangWitnesses(ctx, o.crime, player);
+  const security = securityAt(ctx, o.at);
   for (const cam of inCreationOrder(ctx.world.with("device"))) {
     if (!cameraSees(ctx, cam, player)) continue;
     noteDetected(ctx);
+    // A gang's camera calls no police (decision 1A of 16.12): its people near it come to look.
+    if (gangCamera(cam, security)) {
+      tipOff(ctx, cam.device.faction, cam.position, CAMERA_ALARM_RADIUS, o.at);
+      continue;
+    }
     report(ctx, o.crime, "camera", cam.id, player.id, o.at, o.victim);
     bodyReported(ctx, o.crime, o.body);
     return;
   }
-  const security = securityAt(ctx, o.at);
   for (const g of inCreationOrder(ctx.world.with("ai"))) {
     if (!patrolWitness(ctx, g, player, security)) continue;
     report(ctx, o.crime, "patrol", g.id, player.id, o.at, o.victim);
@@ -348,10 +354,9 @@ const runCameras = (ctx: SimContext, player: Entity | null, dt: number, aware: M
       d.cooldown = CAMERA_REPORT_COOLDOWN;
       noteDetected(ctx);
       disturb(ctx, "alarm", cam.position, CAMERA_ALARM_RADIUS, cam.id);
-      report(ctx, "trespass", "camera", cam.id, player.id, player.position);
-      for (const g of inCreationOrder(ctx.world.with("ai"))) {
-        if (g.faction === d.faction && Math.hypot(g.position.x - cam.position.x, g.position.z - cam.position.z) <= CAMERA_ALARM_RADIUS) giveLead(g, player.position);
-      }
+      // A gang's camera only raises its alarm and tells its own people (decision 1A of 16.12).
+      if (!gangCamera(cam, securityAt(ctx, player.position))) report(ctx, "trespass", "camera", cam.id, player.id, player.position);
+      tipOff(ctx, d.faction, cam.position, CAMERA_ALARM_RADIUS, player.position);
     }
     const state: AwarenessState = d.spot >= 1 ? "alerted" : d.spot > 0 ? "suspicious" : "unaware";
     const last = aware.get(cam.id) ?? { state: "unaware", level: 0 };
