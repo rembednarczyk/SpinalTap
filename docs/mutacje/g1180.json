@@ -1,0 +1,20 @@
+{
+ "opis": "G-1180: test vehicle-ledge-wall pada, gdy auto traci kontakt nadwozia z gruntem albo lico uskoku jako ścianę (FACE.reach); dach jako kontakt (G-1266), rzadkie punkty podłogi (sprzed G-1195), miękkie lico (FACE_UP) i normalna bez minmod same tych przebiegów na main nie trzymają (mutacje przechodzą)",
+ "testy": [
+  "packages/sim/test/vehicle-ledge-wall.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez kontaktu nadwozia z gruntem",
+   "plik": "packages/sim/src/world/vehicle/step.ts",
+   "tekst": "  groundContacts(car, spec, ground, dt, along);\n",
+   "zamiana": "\n"
+  },
+  {
+   "nazwa": "bez lica uskoku jako ściany (FACE.reach 0)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "const FACE = { reach: 0.5, step: 0.05 } as const;",
+   "zamiana": "const FACE = { reach: 0, step: 0.05 } as const;"
+  }
+ ]
+}

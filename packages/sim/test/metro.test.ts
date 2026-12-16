@@ -58,7 +58,7 @@ describe("riding the metro (ADR-0034)", () => {
     poor.enqueue({ type: "travel-metro", to: "doki" });
     run(poor, 1);
     const job = { id: "c2", kind: "eliminate", siteId: "east_lot", targets: 2, reward: 400, status: "active" } as const;
-    const hot = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, contracts: { active: job, completed: 1 }, heat: { ...snap.domain.heat, level: 1, faction: "hebi" } } });
+    const hot = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, contracts: { active: job, completed: 1 }, heat: { ...snap.domain.heat, level: 1, faction: "tessen" } } });
     const hotRefused = collect<{ reason: string }>(hot, "MetroRefused");
     hot.enqueue({ type: "travel-metro", to: "doki" });
     run(hot, 1);

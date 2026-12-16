@@ -14,7 +14,7 @@ const FINDER = 4100;
 
 /** The first reinforcement of the heat, 1.2 m north of the player with its back to her, blinded by a hack. */
 const reinforcement = (sim: Simulation): Entity => {
-  const g = sim.world.add(reinforcementEntity(4000, 1, sim.tick, "hebi_ganger", offset(sim, 0, 1.2), enemyScalingOf(sim.domain)));
+  const g = sim.world.add(reinforcementEntity(4000, 1, sim.tick, "tessen_guard", offset(sim, 0, 1.2), enemyScalingOf(sim.domain)));
   g.hackFx = { pinged: 0, blind: 100, crippled: 0 };
   sim.session.watch.sent = 1;
   return g;
@@ -36,8 +36,8 @@ const killed = (lethal: boolean, seed = 7): { sim: Simulation; body: Entity } =>
   return { sim, body };
 };
 
-/** The unkeyed body of a Hebi ganger: only a reinforcement is one (not `security`, which is what is to be kept). */
-const theBody = (sim: Simulation) => sim.world.with("downed").entities.find((b) => !b.key && b.enemy?.type === "hebi_ganger");
+/** The unkeyed body of a Tessen guard: only a reinforcement is one (not `security`, which is what is to be kept). */
+const theBody = (sim: Simulation) => sim.world.with("downed").entities.find((b) => !b.key && b.enemy?.type === "tessen_guard");
 
 /** What finding it brings, with the body's id (another in a loaded game) left out. */
 const watching = (sim: Simulation, body: () => EntityId | undefined) => {
@@ -77,7 +77,7 @@ describe("the body of a reinforcement in the save (G-193)", () => {
       // A passer-by of the square has seen it already: the security has not been told.
       expect(back!.downed).toMatchObject({ dead: true, carried: false, hidden: false, found: body.downed!.found, reported: false });
       expect(back!.position).toEqual(body.position);
-      expect(back!.enemy?.type).toBe("hebi_ganger");
+      expect(back!.enemy?.type).toBe("tessen_guard");
       expect(back!.health).toBeUndefined();
       expect(back!.ai).toBeUndefined();
       expect(hash(loaded)).toBe(hash(sim));
@@ -146,7 +146,7 @@ describe("the body of a reinforcement in the save (G-193)", () => {
     expect(sim.domain.heat.level).toBe(0);
     expect(sim.session.watch.sent).toBe(1);
     const snap = roundTrip(sim.snapshot(null, "t", ""));
-    const heat: HeatState = { level: 2, faction: "hebi", searching: true, lastKnown: sim.player()!.position, searchLeft: 30, cooldown: 0 };
+    const heat: HeatState = { level: 2, faction: "tessen", searching: true, lastKnown: sim.player()!.position, searchLeft: 30, cooldown: 0 };
     const hot = Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, heat } });
     const alive = () => hot.world.with("security").entities.filter((e) => e.ai);
     for (let i = 0; i < 10 * SIM_HZ && alive().length === 0; i++) hot.step(CROUCH);

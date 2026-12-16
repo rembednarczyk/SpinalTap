@@ -1,0 +1,26 @@
+{
+ "opis": "G-1182: test vehicle-ledge-sleep pada, gdy auto oparte nadwoziem o krawędź nie liczy się jako przewrócone (highCentred, G-1198) albo punkty podłogi są rzadkie (co 2,25 m, sprzed G-1195); samo pushedInVain (G-1201) tych przebiegów nie trzyma (mutacja przechodzi)",
+ "testy": [
+  "packages/sim/test/vehicle-ledge-sleep.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "overturned bez highCentred",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": " || highCentred(car, up) || pushedInVain(car, up);",
+   "zamiana": " || pushedInVain(car, up);"
+  },
+  {
+   "nazwa": "overturned z samego przechyłu (jak na b9ace2be)",
+   "plik": "packages/sim/src/world/vehicle/righting.ts",
+   "tekst": " || highCentred(car, up) || pushedInVain(car, up);",
+   "zamiana": ";"
+  },
+  {
+   "nazwa": "rzadkie punkty podłogi (co 2,25 m, sprzed G-1195)",
+   "plik": "packages/sim/src/world/vehicle/body-ground.ts",
+   "tekst": "const SPACING = 0.3;",
+   "zamiana": "const SPACING = 2.25;"
+  }
+ ]
+}
