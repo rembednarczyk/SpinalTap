@@ -5,7 +5,7 @@
  * cached tile is not asked for again unless `--refresh`. One request per tile, two seconds apart;
  * a connection the far side closes mid-answer (the geoportal does, every few tiles) is asked once
  * more after five seconds, nothing else is: an HTTP 429 or any other error stops it. Behind a
- * proxy run it with `NODE_USE_ENV_PROXY=1`. The answers are untrusted data: only parsed as numbers.
+ * proxy run it with `NODE_USE_ENV_PROXY=1`. `--only=<slug>` fetches one district's tiles. The answers are untrusted data: only parsed as numbers.
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { DISTRICTS } from "../../osm-import/src/config.ts";
@@ -14,6 +14,8 @@ import { DSM_STEP, NMPT_CACHE, TILE, districtBox, parseAsciiGrid, tileFile, tile
 /** Who asks (ADR-0042: no user data). */
 const USER_AGENT = "SekiSenshi-topo/1.0";
 const refresh = process.argv.includes("--refresh");
+/** `--only=<slug>`: one district's tiles, as `pnpm osm:fetch --only` (a new district without refetching the others, ADR-0114 E5). */
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length);
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** A tile's answer; one more try after a dropped connection, none after an HTTP error. */
@@ -34,7 +36,7 @@ const getTile = async (url: string, again = true): Promise<string> => {
 
 mkdirSync(NMPT_CACHE, { recursive: true });
 const tiles = new Map<string, { e: number; n: number }>();
-for (const d of DISTRICTS) for (const t of tilesOf(districtBox(d))) tiles.set(`${t.e},${t.n}`, t);
+for (const d of DISTRICTS) if (!only || d.slug === only) for (const t of tilesOf(districtBox(d))) tiles.set(`${t.e},${t.n}`, t);
 let fetched = 0;
 for (const { e, n } of [...tiles.values()].sort((a, b) => a.n - b.n || a.e - b.e)) {
   const file = tileFile(e, n);
