@@ -145,6 +145,28 @@ describe("the hunt after her car (ADR-0116 stage 6c)", () => {
     expect(crew).toBe(0);
   });
 
+  it("after her car with a car across its lane, it still gives up its body out of her sight (v1742's way out; a new way each second kept its stuck time at 0)", () => {
+    // At 6 s a sedan stands 18 m ahead on the way of the unit nearest her (seed 3: 86 m behind her on Grafa, out of her sight).
+    let [lost, placed] = [false, null as number | null];
+    chase(16 * 60, (sim, _s, i) => {
+      const u = units(sim).find((o) => o.id === placed) ?? null;
+      if (i === 6 * 60) {
+        const her = herCar(sim).car.pos;
+        const bodies = sim.world.with("car", "police").entities;
+        const far = (u: PoliceUnit): number => flat(bodies.find((c) => c.id === u.id)?.position ?? her, her);
+        const back = [...units(sim)].sort((a, b) => far(a) - far(b))[0]!;
+        const p = poseOn(back.path, back.along + 18);
+        const car = carAt(sim, "sedan", p.x, p.z, Math.atan2(p.tx, p.tz));
+        const e = sim.world.add({ id: 9_990_002, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: Math.atan2(p.tx, p.tz), prevYaw: Math.atan2(p.tx, p.tz), pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car });
+        placeEntity(e as Entity & { car: CarState }, car);
+        placed = back.id;
+      } else if (u && !sim.world.with("car", "police").entities.some((c) => c.id === u.id)) lost = true;
+    });
+    // Stuck `STUCK_AFTER` (6 s) unseen: off the street, on along its way with no body (before: it stood behind the sedan to the end, stuck at most 0.98 s).
+    expect(placed).not.toBeNull();
+    expect(lost).toBe(true);
+  });
+
   it("saved after her car, the loaded hunt goes on as the one played on", () => {
     const sim = chase(6 * 60);
     expect(units(sim).map((u) => u.stage)).toEqual(["respond", "respond"]);

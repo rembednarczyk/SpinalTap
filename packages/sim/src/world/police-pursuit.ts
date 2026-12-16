@@ -127,7 +127,10 @@ export const afterHerCar = (ctx: SimContext, player: Entity | null, u: PoliceUni
   const way = wayFrom(u, here, to, u.stage === "respond" ? u.along : u.path.length);
   if (!way) return false;
   u.call = { at: { ...p }, kind: "secure", seconds: CHASE_SECONDS };
-  [u.stage, u.path, u.along, u.left, u.stuck, u.aside, u.blocked] = ["respond", pullOver(way, bodySpec("tessen-hover").half.x), 0, 0, 0, 0, 0];
+  // On its way already, it keeps its time stuck, held up and its way round a body: a new way each second must not keep
+  // it from giving up its body unseen (`STUCK_AFTER`) or from going round one on the lane (`PASS_AFTER`).
+  if (u.stage !== "respond") [u.stuck, u.aside, u.blocked] = [0, 0, 0];
+  [u.stage, u.path, u.along, u.left] = ["respond", pullOver(way, bodySpec("tessen-hover").half.x), 0, 0];
   return true;
 };
 
