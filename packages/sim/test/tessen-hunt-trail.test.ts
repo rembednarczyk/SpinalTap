@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DomainState, HEAT_SEARCH_SECONDS, NO_HEAT, type SaveSnapshot, TESSEN_HUNT, gameDayOf, tessenHuntFlag, tessenSquadFlag } from "@seki/core";
-import { CLINIC_WAKE_SPOT, SIM_HZ, Simulation, ground, stateHash, tessenHuntCars } from "../src";
+import { CLINIC_WAKE_SPOT, SIM_HZ, Simulation, W3_ROOF, ground, stateHash, tessenHuntCars, w3 } from "../src";
 import { GIVE_UP } from "../src/systems/ai/ganger-perception";
 import type { Entity } from "../src/world/components";
 import type { PoliceUnit } from "../src/world/police-unit";
@@ -156,6 +156,14 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     expect(out.before).toBe(0);
     expect(out.crew).toHaveLength(2);
     expect(seen(sim, 15)).not.toBeNull();
+  });
+
+  it("on W-3's roof, off the floor of every street, no car comes for her: its crew would find no way up", () => {
+    const sim = hunted(3, { x: 520, z: 0 }, TESSEN_HUNT.squadMin);
+    teleportPlayer(sim, w3(2522, W3_ROOF, 436), 0);
+    run(sim, 3 * SIM_HZ);
+    expect(cars(sim)).toEqual([]);
+    expect(sim.domain.flags.some((f) => f.startsWith("tessen-hunt-squad:"))).toBe(true);
   });
 
   it("one stopped in its tracks loses her as any chase does; the other keeps the trail", () => {
