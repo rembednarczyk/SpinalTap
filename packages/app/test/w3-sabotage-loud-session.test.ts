@@ -263,7 +263,8 @@ describe("W-3's sabotage, the loud way, in a session (ADR-0082 stage 3b)", () =>
     expect(cars()).toEqual([]);
     steps(session, 2 * SIM_HZ);
     // By car, its crew to walk to her (the user's decision of 13.12): no man of Tessen's on foot yet.
-    expect(cars().length).toBeGreaterThan(0);
+    // A car for each two of it (the coupé's seats).
+    expect(cars()).toHaveLength(Math.ceil(due!.size / 2));
     expect(squad()).toEqual([]);
     expect(warned()).toBe(1);
   });

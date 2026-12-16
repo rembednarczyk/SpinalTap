@@ -214,7 +214,7 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall, to: 
   const taken = d.units.map((u) => spotOf(ctx, u));
   // On a delivery street (stage 6b2) it comes in on it as a van does, out of her sight, off the other units.
   if (isDeliveryRoute(goal.route)) {
-    const way = deliveryWayIn(goal, (p) => !watched(ctx, player, p) && taken.every((q) => flat(p, q) > START_GAP));
+    const way = deliveryWayIn(goal, (p) => !watched(ctx, player, p) && taken.every((q) => flat(p, q) > START_GAP), player?.position ?? null);
     return takeAnswer(ctx, way && leaveBeat(ctx, player, call, free, way), call);
   }
   const answer = answerCall(ctx, player, call, goal, free, taken);

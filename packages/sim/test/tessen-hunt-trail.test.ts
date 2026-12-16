@@ -159,6 +159,31 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     expect(seen(sim, 15)).not.toBeNull();
   });
 
+  // The verifier's sonde of 16.12: it came in 15 m behind her and passed her 3 m off. It comes from the side of its
+  // goal away from her, 45 m off her all along its way.
+  it.each([
+    { seed: 1, at: { x: 240, z: -66 } },
+    { seed: 3, at: { x: 240, z: -66 } },
+    { seed: 7, at: { x: 240, z: -66 } },
+    { seed: 3, at: { x: 560, z: -20 } },
+    { seed: 3, at: { x: 575, z: -38 } },
+  ])("seed $seed at ($at.x, $at.z): the car's way in keeps 45 m off her all along", ({ seed, at }) => {
+    const sim = hunted(seed, at, TESSEN_HUNT.squadMin);
+    run(sim, SIM_HZ);
+    const [u] = cars(sim);
+    expect(u).toBeDefined();
+    const me = sim.player()!.position;
+    const pts = u!.path.points;
+    expect(flat({ x: pts[0]![0], z: pts[0]![1] }, me)).toBeGreaterThanOrEqual(TESSEN_HUNT.minDistance);
+    let least = Infinity;
+    for (let k = 0; k + 1 < pts.length; k++)
+      for (let i = 0; i <= 10; i++) {
+        const [[ax, az], [bx, bz]] = [pts[k]!, pts[k + 1]!];
+        least = Math.min(least, flat({ x: ax + ((bx - ax) * i) / 10, z: az + ((bz - az) * i) / 10 }, me));
+      }
+    expect(least).toBeGreaterThanOrEqual(TESSEN_HUNT.minDistance);
+  });
+
   it.each([0, 1, 2, 3])("by the Rynek, she facing %i quarter(s) round, the car comes onto the delivery street out of her sight", (q) => {
     const sim = hunted(3, { x: 575, z: -38 }, TESSEN_HUNT.squadMin);
     teleportPlayer(sim, ground(575, -38), (q * Math.PI) / 2);
