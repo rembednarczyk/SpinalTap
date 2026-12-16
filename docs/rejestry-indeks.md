@@ -5,7 +5,8 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (9):
+Glitche w naprawie i w PR (10):
+- G-1112 · S3 · w naprawie · sim (world/vehicle: step, suspension) · Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
 - G-1179 · S2 · w naprawie · sim · Auto z kierowcą na pełnym gazie przy uskoku 2,5–3,7 m tuneluje pod dolną podłog…
 - G-1180 · S3 · w naprawie · sim · Auto jadące pełnym gazem wzdłuż ściany uskoku przewraca się co ok. 50 m
 - G-1182 · S3 · w naprawie · sim · Auto nad uskokiem zasypia zawieszone: na brzuchu na krawędzi albo przechylone o…
@@ -470,7 +471,7 @@ Decyzje z 7 dni do 13.12 (44):
 - G-1109 · S4 · zgłoszone · tools/glitch-scan · Skan deck-paint numeruje grunty po liście, nie po id gry
 - G-1110 · S3 · zgłoszone · tools (city_qem, wypiek aut) · Wersja -lite Porsche 930 ma dziurę w burcie kierowcy (+x)
 - G-1111 · S4 · zgłoszone · sim (content/lublin/roads, worldGround) · Basen W-3: grunt jazdy to dno (-31,56 m), nie lustro wody (-30,6 m)
-- G-1112 · S3 · zgłoszone · sim (world/vehicle: step, suspension) · Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
+- G-1112 · S3 · w naprawie · sim (world/vehicle: step, suspension) · Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
 - G-1113 · S4 · zgłoszone · sim (world/vehicle: step, car-act) · Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
 - G-1114 · S4 · zgłoszone · tools, engine · Radiowóz Tessenu w zbliżeniu -hi: refleksy szyb, kropki na progach i jaśniejsze…
 - G-1115 · S4 · częściowo · engine · Drony renderera liczą czas z zegara klatek, nie z zegara gry
