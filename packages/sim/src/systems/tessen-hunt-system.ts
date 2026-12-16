@@ -21,6 +21,7 @@ import type { SimContext, System } from "../world/context";
 import { lowerFlag, raiseFlag } from "../world/domain-ops";
 import { driveHeightAt } from "../world/drive-surface";
 import { lanePointsNear } from "../world/police-lanes";
+import { deliveryPointsNear } from "../world/police-deliveries";
 import { poseOn } from "../world/police-driver";
 import { CREW_SIZE } from "../world/police-crew";
 import { securityKey } from "../world/reinforcements";
@@ -65,8 +66,10 @@ import { heightApart } from "../world/ground";
 
 /** The crew gets out this far at most from the car's middle (its doors): the window its walk is planned in is this much smaller. */
 const DOORS = 1.4;
-/** A lane's point this far from her at most: the car parks round the corner, not across the city. */
+/** A lane's point this far from her at most for a walk planned whole: the car parks round the corner, not across the city. */
 const MAX_DISTANCE = 140;
+/** Past it, the nearest drivable point on her floor this far off at most: as near as a car gets (stage 6b2). */
+const FAR_DISTANCE = 300;
 /**
  * The window a chase plans its way round the blocks in, round her (G-922): its edge in by the doors, so each of the
  * crew is in it.
@@ -96,33 +99,84 @@ const mayWalk = (ctx: SimContext, from: Vec3, to: Vec3): boolean =>
 const WAYLESS_PREFIX = "tessen-hunt-wayless:";
 
 /**
- * Where the hunt's cars go for her (ADR-0116 stage 6b2), she 60 m from the clinic at least: the nearest lane's point
- * within 140 m of her that its crew may walk to her from (in the window its way is planned in, `mayWalk`); null with
- * none (the clinic, a roof, the Old Town's heart over 96 m from a lane). Its chunk may be unloaded, as where a car of
- * the heat's hunt parks (stage 6b): the crew gets out by the car. No lane within 60 m of the clinic leads to her from
- * 60 m off it (the sonde of 16.12: those by it lie on another floor or past a wall), so none is kept off it.
+ * The drivable points near (x, z) within `within` m, the nearest first: the patrol cars' lanes and the delivery vans'
+ * streets (stage 6b2: the Old Town's and the deptak's).
  */
-const huntGoal = (ctx: SimContext, player: Entity): LanePoint | null => {
+const drivableNear = (x: number, z: number, within: number) =>
+  [...lanePointsNear(x, z, within), ...deliveryPointsNear(x, z, within)].sort((a, b) => a.d - b.d || a.route - b.route);
+
+/** The nearest points a car of the hunt may be sent to, tried in turn: a car comes in out of her sight, or by no way, to one (Trybunał's, the sonde of 16.12). */
+const GOAL_TRIES = 3;
+
+/** A step along a route looking for its point `TESSEN_HUNT.minDistance` off her (m). */
+const OFF_STEP = 2;
+
+type Parking = LanePoint & { readonly at: Vec3; readonly d: number };
+
+/**
+ * The points a car may park at on the route of `near` (its point nearest her): that point, 45 m off her at least
+ * (`TESSEN_HUNT.minDistance`, the verifier's note of 16.12: a car pulling up by her is a crew out in her face), else the
+ * nearest that far each way along the route.
+ */
+const parkingOn = (ctx: SimContext, me: Vec3, near: LanePoint & { readonly d: number }): Parking[] => {
+  const r = TRAFFIC_ROUTES[near.route]!;
+  const least = TESSEN_HUNT.minDistance;
+  const ats = near.d >= least ? [near.s] : [-1, 1].map((dir) => {
+    for (let s = near.s + dir * Math.sqrt(least * least - near.d * near.d); s >= 0 && s <= r.length; s += dir * OFF_STEP) {
+      const p = pointAt(r.points, s);
+      if (Math.hypot(p.x - me.x, p.z - me.z) >= least) return s;
+    }
+    return null;
+  });
+  return ats.flatMap((s) => {
+    if (s === null) return [];
+    const p = pointAt(r.points, s);
+    const at = { x: p.x, y: driveHeightAt(ctx.streamer.ground, p.x, p.z), z: p.z };
+    return [{ route: near.route, s, at, d: Math.hypot(p.x - me.x, p.z - me.z) }];
+  });
+};
+
+/**
+ * Where the hunt's cars go for her (ADR-0116 stage 6b2), she 60 m from the clinic at least, the nearest first: the
+ * nearest `GOAL_TRIES` drivable points (a lane's or a delivery street's) 45-140 m off her that its crew may walk to her from in the window its way is planned
+ * in (`mayWalk`), in her sight or not (out of it, on the deptak, a car parked round a block the crew found no way from:
+ * the sonde of 16.12); else, as near as a car gets (the user's request of 16.12), the nearest on her floor within
+ * `FAR_DISTANCE`, its crew's chase going as far as it gets; none at the clinic or on a roof. Its chunk may be
+ * unloaded, as where a car of the heat's hunt parks (stage 6b): the crew gets out by the car. No lane within 60 m of the clinic leads to her from 60 m off it (the sonde
+ * of 16.12), so none is kept off it.
+ */
+const huntGoals = (ctx: SimContext, player: Entity): LanePoint[] => {
   const me = player.position;
   // At the clinic she is let be: its crew would walk in on her there (the squad on foot found no entry by it, G-934).
-  if (Math.hypot(me.x - CLINIC_WAKE_SPOT.x, me.z - CLINIC_WAKE_SPOT.z) < TESSEN_HUNT.clinicClear) return null;
-  for (const near of lanePointsNear(me.x, me.z, MAX_DISTANCE)) {
-    const p = pointAt(TRAFFIC_ROUTES[near.route]!.points, near.s);
-    const at = { x: p.x, y: driveHeightAt(ctx.streamer.ground, p.x, p.z), z: p.z };
-    if (mayWalk(ctx, at, me)) return { route: near.route, s: near.s };
+  if (Math.hypot(me.x - CLINIC_WAKE_SPOT.x, me.z - CLINIC_WAKE_SPOT.z) < TESSEN_HUNT.clinicClear) return [];
+  const all = drivableNear(me.x, me.z, FAR_DISTANCE)
+    .flatMap((near) => parkingOn(ctx, me, near))
+    .filter((p) => p.d <= FAR_DISTANCE)
+    .sort((a, b) => a.d - b.d || a.route - b.route || a.s - b.s);
+  const goals: LanePoint[] = [];
+  for (const p of all) {
+    if (p.d > MAX_DISTANCE || goals.length === GOAL_TRIES) break;
+    if (mayWalk(ctx, p.at, me)) goals.push({ route: p.route, s: p.s });
   }
-  return null;
+  const far = goals.length > 0 ? undefined : all.find((p) => heightApart(ctx.world, me, p.at) <= SAME_FLOOR);
+  return far ? [{ route: far.route, s: far.s }] : goals;
 };
 
 /**
  * The squad of `size` comes by car (the user's decision of 13.12): a car for each two of it (`CREW_SIZE`, the coupé's
- * seats), to `goal`, each the hunt's by its flag; false with none free, and the squad waits as for an entry before.
+ * seats), to the first of `goals` it finds a way in to, each the hunt's by its flag; false with none free, and the squad
+ * waits as for an entry before.
  */
-const sendCars = (ctx: SimContext, player: Entity, goal: LanePoint, size: number): boolean => {
+const sendCars = (ctx: SimContext, player: Entity, goals: readonly LanePoint[], size: number): boolean => {
   const ids: number[] = [];
   for (let i = 0; i < Math.ceil(size / CREW_SIZE); i++) {
-    const u = huntCar(ctx, player, goal);
-    if (u) ids.push(u.id);
+    for (const goal of goals) {
+      const u = huntCar(ctx, player, goal);
+      if (u) {
+        ids.push(u.id);
+        break;
+      }
+    }
   }
   for (const id of ids) raiseFlag(ctx, tessenHuntCarFlag(id));
   return ids.length > 0;
@@ -225,8 +279,8 @@ export const tessenHuntSystem: System = {
     const due = tessenSquadDue(now);
     const back = tessenSquadBack(now);
     if (due || back) {
-      const goal = !out && (back || (due && ctx.tick >= due.tick)) ? huntGoal(ctx, player) : null;
-      if (!goal || !sendCars(ctx, player, goal, back?.size ?? due?.size ?? TESSEN_HUNT.squadMin)) return;
+      const goals = !out && (back || (due && ctx.tick >= due.tick)) ? huntGoals(ctx, player) : [];
+      if (!sendCars(ctx, player, goals, back?.size ?? due?.size ?? TESSEN_HUNT.squadMin)) return;
       for (const f of [due?.flag, back?.flag]) if (f) lowerFlag(ctx, f);
       return;
     }
@@ -236,11 +290,11 @@ export const tessenHuntSystem: System = {
     if (tries && (!tries.left || tries.spent >= TESSEN_HUNT_TRIES)) return;
     const roll = tessenHuntTryFlag(key, tries?.spent ?? 0);
     // One squad at a time: the roll goes by while one is out.
-    const at = out ? null : huntGoal(ctx, player);
-    if (!out && !at) return;
+    const at = out ? [] : huntGoals(ctx, player);
+    if (!out && at.length === 0) return;
     for (const f of now.filter(isTessenHuntRollFlag)) lowerFlag(ctx, f);
     raiseFlag(ctx, roll);
-    if (!at) return;
+    if (at.length === 0) return;
     const draw = deriveRandom(ctx.seed, roll);
     const size = tessenSquadSize(draw.next());
     raiseFlag(ctx, tessenSquadFlag(size, ctx.tick + tessenSquadDelaySeconds(draw.next()) * rate));

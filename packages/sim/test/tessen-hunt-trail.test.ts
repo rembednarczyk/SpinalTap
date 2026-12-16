@@ -10,8 +10,9 @@ import { run, teleportPlayer } from "./helpers";
  * ADR-0116 stage 6b2 (the user's decision of 13.12): Tessen's hunt after W-3 (ADR-0082 §3.7) comes by car. Its squad came
  * in on foot at a street entry 45-140 m off her (G-922), men of Tessen's out of nowhere; now a patrol car of Tessen's for
  * each two of it drives to the nearest lane's point a walk leads to her from, and its crew walks her trail (G-922: it
- * keeps it while it gets on). Where no lane is in the window a walk is planned in (the Trybunał's block, a roof), none
- * comes. The seed of each case only draws the world; the place is what differs.
+ * keeps it while it gets on), 45 m off her at least. Where no lane of cars is near, it comes in on the delivery vans'
+ * street (the Old Town, the deptak: the user's request of 16.12). The seed of
+ * each case only draws the world; the place is what differs.
  */
 
 type Holder = { holder: { domain: DomainState } };
@@ -57,11 +58,13 @@ const seen = (sim: Simulation, limit: number): number | null => {
 };
 
 describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6b2, G-922)", () => {
-  // Krakowskie Przedmieście by Bajkowskiego, the kanal by Grodzka: the lane some 75 m off.
+  // Krakowskie Przedmieście by Bajkowskiego, the kanal by Grodzka: the lane some 75 m off; by the Trybunał 4 m off (the
+  // verifier's sonde of 16.12: the crew got out in her face), the car parks 45 m off along it.
   it.each([
     { seed: 1, at: { x: 520, z: -60 } },
     { seed: 3, at: { x: 520, z: 0 } },
-  ])("seed $seed: a car parks by the lane near her, its crew of two gets out by it on her trail; no man of Tessen's on foot before", ({ seed, at }) => {
+    { seed: 3, at: { x: 450, z: -96 } },
+  ])("seed $seed at ($at.x, $at.z): a car parks 45-140 m off her, its crew of two gets out by it on her trail; no man of Tessen's on foot before", ({ seed, at }) => {
     const sim = hunted(seed, at, TESSEN_HUNT.squadMin);
     run(sim, SIM_HZ);
     expect(cars(sim)).toHaveLength(1);
@@ -71,6 +74,7 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     expect(out.crew).toHaveLength(2);
     const car = bodyOf(sim, cars(sim)[0]!)!;
     expect(flat(car.position, sim.player()!.position)).toBeLessThan(140);
+    expect(flat(car.position, sim.player()!.position)).toBeGreaterThan(TESSEN_HUNT.minDistance - 2);
     expect(flat(car.position, CLINIC_WAKE_SPOT)).toBeGreaterThan(TESSEN_HUNT.clinicClear);
     for (const g of out.crew) {
       expect(flat(g.position, car.position)).toBeLessThan(4);
@@ -95,12 +99,12 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
   });
 
   it("its crew lost her: the car waits 10 s more, the crew gets back in and the car goes, the hunt's no more", () => {
-    const sim = hunted(3, { x: 450, z: -96 }, TESSEN_HUNT.squadMin);
-    const { crew } = crewOut(sim, 20);
+    const sim = hunted(3, { x: 520, z: 0 }, TESSEN_HUNT.squadMin);
+    const { crew } = crewOut(sim, 30);
     expect(crew).toHaveLength(2);
     const [u] = cars(sim);
-    // She is off 150 m along the deptak, and they gave up her trail.
-    teleportPlayer(sim, ground(300, -84), 0);
+    // She is off to Podzamcze, and they gave up her trail.
+    teleportPlayer(sim, ground(700, 300), 0);
     run(sim, 1);
     for (const g of crew) g.ai = { ...g.ai!, alerted: false, lastKnown: null, lost: 0 };
     run(sim, 9 * SIM_HZ);
@@ -108,7 +112,8 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     let back = 0;
     for (let s = 1; s <= 30 && !back; s++) {
       run(sim, SIM_HZ);
-      if (u!.stage === "return") back = s;
+      // On its way back, or gone at once with no lane back by it out of her sight.
+      if (u!.stage === "return" || !sim.session.police.units.includes(u!)) back = s;
     }
     expect(back).toBeGreaterThan(0);
     expect(squad(sim)).toEqual([]);
@@ -121,33 +126,36 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     run(sim, SIM_HZ);
     expect(cars(sim)).toHaveLength(2);
     let most = 0;
-    // The second drives round the block (some 200 m): she is in a fight with the first crew meanwhile.
-    for (let s = 0; s < 15; s++) {
+    // The second drives round the block (some 200 m): she is in a fight with the first crew meanwhile, the second's
+    // out some 10 s after it.
+    for (let s = 0; s < 25; s++) {
       run(sim, SIM_HZ);
       const crews = new Set(cars(sim).flatMap((u) => u.crew));
       const men = squad(sim);
       expect(men.every((g) => crews.has(`security:${g.security!.n}@${g.security!.since}`))).toBe(true);
       most = Math.max(most, men.length);
     }
-    expect(most).toBe(2);
+    expect(most).toBe(4);
     expect(cars(sim)).toHaveLength(2);
   });
 
-  // The Trybunał's block, Królewska by the cathedral and the Rynek (Bajkowskiego's lane 131 m off, past the 96 m of the
-  // window a walk to her is planned in): no lane a walk leads to her from.
+  // The user's request of 16.12: no lane of cars is within the 96 m a walk to her is planned in there (Bajkowskiego's 131 m
+  // off the Rynek, 97 m off the deptak), but the delivery vans drive in. So does the car, as near as it gets.
   it.each([
-    { x: 608, z: -5 },
-    { x: 640, z: -80 },
-    { x: 575, z: -38 },
-  ])("where no lane leads to her ($x, $z) no car comes and no man on foot; where one does, it comes", (at) => {
-    const sim = hunted(7, at, TESSEN_HUNT.squadMin);
-    run(sim, 10 * SIM_HZ);
-    expect(sim.session.police.units).toEqual([]);
-    expect(squad(sim)).toEqual([]);
-    expect(sim.domain.flags.some((f) => f.startsWith("tessen-hunt-squad:"))).toBe(true);
-    teleportPlayer(sim, ground(450, -96), 0);
+    { seed: 3, at: { x: 575, z: -38 } },
+    { seed: 7, at: { x: 240, z: -66 } },
+  ])("by the Rynek and on the deptak ($at.x, $at.z) a car comes as near as it gets, 45 m off, its crew gets out and finds her", ({ seed, at }) => {
+    const sim = hunted(seed, at, TESSEN_HUNT.squadMin);
     run(sim, SIM_HZ);
-    expect(cars(sim)).toHaveLength(1);
+    const [u] = cars(sim);
+    expect(u).toBeDefined();
+    const [x, z] = u!.path.points[u!.path.points.length - 1]!;
+    expect(flat({ x, z }, sim.player()!.position)).toBeGreaterThanOrEqual(TESSEN_HUNT.minDistance);
+    expect(flat({ x, z }, sim.player()!.position)).toBeLessThan(TESSEN_HUNT.minDistance + 15);
+    const out = crewOut(sim, 25);
+    expect(out.before).toBe(0);
+    expect(out.crew).toHaveLength(2);
+    expect(seen(sim, 15)).not.toBeNull();
   });
 
   it("one stopped in its tracks loses her as any chase does; the other keeps the trail", () => {
@@ -164,6 +172,8 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     const sim = hunted(3, { x: 520, z: 0 }, TESSEN_HUNT.squadMin);
     const { crew } = crewOut(sim, 30);
     expect(crew).toHaveLength(2);
+    // Off out of their sight: they walk on to where she was (45 m off, some 15 s), and never see her meanwhile.
+    teleportPlayer(sim, ground(700, 300), 0);
     setDomain(sim, (d) => ({ ...d, heat: { ...NO_HEAT, level: 1, faction: "tessen", searchLeft: HEAT_SEARCH_SECONDS[1] } }));
     run(sim, 12 * SIM_HZ);
     for (const g of crew) expect(g.ai?.lost ?? 0).toBeGreaterThan(10);

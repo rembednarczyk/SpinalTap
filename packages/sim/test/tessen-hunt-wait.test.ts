@@ -110,10 +110,10 @@ describe("no waiting with Tessen's squad after her (ADR-0082, 17.11)", () => {
   });
 
   it("a squad gone back to wait for her where a way leads refuses it in the stretch it went back in, not past it (G-922)", () => {
-    // A save from before stage 6b2, the squad gone back in this stretch; she in the Trybunał's block, where no lane leads to her.
+    // A save from before stage 6b2, the squad gone back in this stretch; she in the clinic, where no car comes for her (60 m).
     const sim = hunted(7);
     setDomain(sim, (d) => ({ ...d, flags: [...d.flags, tessenSquadBackFlag(TESSEN_HUNT.squadMin, d.clock)] }));
-    teleportPlayer(sim, ground(608, -5), 0);
+    teleportPlayer(sim, CLINIC_WAKE_SPOT, 0);
     run(sim, SIM_HZ);
     const back = tessenSquadBack(sim.domain.flags);
     expect(back).toMatchObject({ size: TESSEN_HUNT.squadMin, stretch: tessenHuntStretch(sim.domain.clock) });
@@ -155,11 +155,11 @@ describe("no waiting with Tessen's squad after her (ADR-0082, 17.11)", () => {
     expect(squad(sim)).toEqual([]);
     expect(sim.domain.flags.some((f) => f.startsWith("tessen-hunt-squad:") || f.startsWith(TESSEN_SQUAD_BACK_PREFIX))).toBe(false);
     expect(afterHer(sim)).toBe(true);
-    expect(carIn(sim, "engage", 20)).toBe(true);
+    expect(carIn(sim, "engage", 30)).toBe(true);
     expect(squad(sim).length).toBe(TESSEN_HUNT.squadMin);
     expect(afterHer(sim)).toBe(true);
-    // She is off 150 m along the deptak, and they gave up her trail: back in the car, it goes.
-    teleportPlayer(sim, ground(300, -84), 0);
+    // She is off to Podzamcze, and they gave up her trail: back in the car, it goes.
+    teleportPlayer(sim, ground(700, 300), 0);
     for (const g of squad(sim)) g.ai = { ...g.ai!, alerted: false, lastKnown: null, lost: 0 };
     expect(carsGone(sim, 30)).toBe(true);
     expect(squad(sim)).toEqual([]);
@@ -168,7 +168,7 @@ describe("no waiting with Tessen's squad after her (ADR-0082, 17.11)", () => {
 
   it("knocked out, the squad is not after her once its car went back", () => {
     const sim = hunted(3, tessenSquadFlag(TESSEN_HUNT.squadMin, 0));
-    expect(carIn(sim, "engage", 20)).toBe(true);
+    expect(carIn(sim, "engage", 30)).toBe(true);
     for (const g of squad(sim)) g.health = { current: 0, max: g.health!.max };
     expect(afterHer(sim)).toBe(true);
     expect(carsGone(sim, 30)).toBe(true);

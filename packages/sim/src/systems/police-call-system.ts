@@ -9,6 +9,7 @@ import { driveHeightAt } from "../world/drive-surface";
 import { JOIN_GAP, type LanePath, type LanePoint, lanePath, lanePointsNear, laneRoute, nearestLanePoint, startsToward } from "../world/police-lanes";
 import { type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
+import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
 import { rowSpot } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
@@ -161,8 +162,11 @@ const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal
   starts.sort((a, b) => Math.abs(a.length - COME_IN.best) - Math.abs(b.length - COME_IN.best) || a.at.route - b.at.route || a.at.s - b.at.s);
   const from = starts[0];
   const path = from ? laneRoute(from.at, goal) : null;
-  if (!path) return null;
-  // The patrol leaves its beat unseen, or another goes.
+  return path ? leaveBeat(ctx, player, call, free, path) : null;
+};
+
+/** The patrol nearest the call leaves its beat unseen (or another goes) and comes in along `path`; null with none. */
+const leaveBeat = (ctx: SimContext, player: Entity | null, call: PoliceCall, free: readonly number[], path: LanePath): Answer | null => {
   const pick = nearestUnit(ctx, player, call, free);
   if (!pick) return null;
   if (pick.live) {
@@ -207,9 +211,17 @@ const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall, to: 
   const free = patrolBeats()
     .map((b) => b.unit)
     .filter((unit) => !onCall(d, unit));
-  const answer = answerCall(ctx, player, call, goal, free, d.units.map((u) => spotOf(ctx, u)));
-  return answer ? takeCall(ctx, answer, call) : null;
+  const taken = d.units.map((u) => spotOf(ctx, u));
+  // On a delivery street (stage 6b2) it comes in on it as a van does, out of her sight, off the other units.
+  if (isDeliveryRoute(goal.route)) {
+    const way = deliveryWayIn(goal, (p) => !watched(ctx, player, p) && taken.every((q) => flat(p, q) > START_GAP));
+    return takeAnswer(ctx, way && leaveBeat(ctx, player, call, free, way), call);
+  }
+  const answer = answerCall(ctx, player, call, goal, free, taken);
+  return takeAnswer(ctx, answer, call);
 };
+
+const takeAnswer = (ctx: SimContext, answer: Answer | null, call: PoliceCall): PoliceUnit | null => (answer ? takeCall(ctx, answer, call) : null);
 
 /**
  * A car of Tessen's hunt after W-3 (ADR-0116 stage 6b2, the user's decision of 13.12): it drives to `goal`, a lane's point

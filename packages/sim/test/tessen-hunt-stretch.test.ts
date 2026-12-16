@@ -48,12 +48,12 @@ const hunted = (seed: number, ...flags: string[]): Simulation => {
   return sim;
 };
 
-/** A save from before stage 6b2: the squad gone back in this stretch from where no way led to her, with an entry no way led from; she in the Trybunał's block, where no lane leads to her. */
+/** A save from before stage 6b2: the squad gone back in this stretch from where no way led to her, with an entry no way led from; she in the clinic, where no car comes for her (60 m). */
 const goneBack = (seed: number): Simulation => {
   const probe = Simulation.create({ seed, crowd: "off", traffic: "off" });
   const stretch = tessenHuntStretch(probe.domain.clock);
   const sim = hunted(seed, tessenSquadBackFlag(TESSEN_HUNT.squadMin, probe.domain.clock), `tessen-hunt-wayless:3@608,0,-5@${stretch}`);
-  teleportPlayer(sim, ground(608, -5), 0);
+  teleportPlayer(sim, CLINIC_WAKE_SPOT, 0);
   run(sim, SIM_HZ);
   expect(tessenSquadBack(sim.domain.flags)).toMatchObject({ stretch: tessenHuntStretch(sim.domain.clock) });
   return sim;
