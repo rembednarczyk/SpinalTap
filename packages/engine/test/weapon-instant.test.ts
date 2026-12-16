@@ -26,7 +26,23 @@ const holstered = (instant: boolean) => {
   return { rig: parts(renderer).characters.rigOf(1)!.drawn, view: viewDraw(renderer) };
 };
 
+/** Seki before Kaito's pistol: nothing in any slot, holstered false, so the effect says drawn. */
+const emptyHanded = () => {
+  const renderer = nullRenderer();
+  renderer.spawn(1, { kind: "heroine" }, at);
+  renderer.setAppearance(1, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: {}, implants: [] });
+  renderer.attachCamera(1);
+  for (let i = 0; i < 60; i++) renderer.frame(1 / 60);
+  renderer.playEffect({ kind: "weapon", entityId: 1, drawn: true, instant: true });
+  renderer.frame(1 / 60);
+  return { rig: parts(renderer).characters.rigOf(1)!.drawn, view: viewDraw(renderer) };
+};
+
 describe("G-1324: the weapon's state of a character brought in, at once", () => {
+  it("instant goes to what the frame would ease to: an empty hand draws nothing, not even for a frame", () => {
+    expect(emptyHanded()).toEqual({ rig: 0, view: 0 });
+  });
+
   it("instant: put away in the next frame, on the rig and in the FPP view", () => {
     expect(holstered(true)).toEqual({ rig: 0, view: 0 });
   });

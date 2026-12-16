@@ -260,6 +260,8 @@ export class CameraRig {
   private emptyHand = false;
   /** 0 holstered (viewmodel out of view) .. 1 drawn; eased towards `weaponDrawn`. */
   private draw = 1;
+  /** The next update puts `draw` at its target at once (`setWeaponDrawn` with `instant`, G-1324). */
+  private snapDraw = false;
 
   private readonly reload: ReloadMotion = { reload: 0, reloadTotal: 0, reloadRound: false, reloadHold: 0 };
 
@@ -271,7 +273,8 @@ export class CameraRig {
   /** Holster or draw the FPP weapon; the viewmodel drops out of view or comes back up, at once if `instant` (G-1324). */
   setWeaponDrawn(drawn: boolean, instant = false): void {
     this.weaponDrawn = drawn;
-    if (instant) this.draw = drawn ? 1 : 0;
+    // Settled by the next update, to what it would ease to: an empty hand or a ladder shows nothing even then.
+    if (instant) this.snapDraw = true;
   }
 
   /** Short camera shake, e.g. when the player is hit. */
@@ -378,7 +381,8 @@ export class CameraRig {
     // On a ladder (and pulling up onto a ledge) both hands hold on: the weapon drops out of view
     // (ADR-0021); so it does with a body on the shoulder or in a takedown grab (G-459).
     const held = this.weaponDrawn && !this.emptyHand && target.climb === undefined && !this.handsBusy && target.grab === undefined ? 1 : 0;
-    this.draw += Math.sign(held - this.draw) * Math.min(Math.abs(held - this.draw), dt / 0.35);
+    this.draw = this.snapDraw ? held : this.draw + Math.sign(held - this.draw) * Math.min(Math.abs(held - this.draw), dt / 0.35);
+    this.snapDraw = false;
     tickReload(this.reload, dt);
     // Down and rolled in; loading rounds, it stays there and nudges in with each shell.
     const reloading = reloadDown(this.reload) * (this.reload.reloadRound ? 0.85 + 0.15 * reloadReach(this.reload) : 1);
