@@ -23,7 +23,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 17.12 (59):
+Decyzje z 7 dni do 17.12 (60):
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
 - 17.12 · Okno walki po ciosie pięścią (17.12)
@@ -626,7 +626,7 @@ Decyzje z 7 dni do 17.12 (59):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (178: data · początek wpisu)
+## Decyzje (179: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
