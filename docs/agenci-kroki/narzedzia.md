@@ -57,6 +57,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm czekaj`: Czeka w jednym wywołaniu na koniec procesu, wzorzec w pliku albo plik w spoczynku i wypisuje ogon pliku z jedną linią wyniku.
 - `pnpm sonda`: pnpm sonda: uruchamia sondę symulacji spoza repo (plik .ts ze scratchpadu) z konfiguracją testów sim i zapisuje jej wynik jako JSON.
 - `pnpm adr`: Sama sekcja ADR-u albo spis jego nagłówków, z numerami linii źródła (zamiast czytania całego pliku).
+- `pnpm kod`: Spis deklaracji pliku TS z zakresami linii albo jedna deklaracja po nazwie (zamiast cat i szerokiego sed).
 - `pnpm narzedzia`: Narzędzia agentów z package.json: lista z opisem, pełna pomoc jednego, ściąga w docs.
 - `python3 -I tools/brief/brief.py`: Składa brief agenta ze stałych sekcji (zasady, bramki, oddanie, „nie kończ”, budżet startu roli) i pól zadania z JSON-a (ADR-0122 P19).
 
@@ -625,6 +626,17 @@ Wyjście: bez drugiego argumentu „linia: ## nagłówek” dla każdego nagłó
   których nagłówek ma etap jako słowo, a gdy żadnego, zawiera fragment; każda po linii „plik:od-do”.
   Ponad 4 pasujące sekcje: ich spis do zawężenia.
 Kody: 0 wynik, 1 brak trafienia albo za dużo sekcji, 2 zły argument albo brak ADR-u.
+```
+
+## pnpm kod
+
+```text
+Spis deklaracji pliku TS z zakresami linii albo jedna deklaracja po nazwie (zamiast cat i szerokiego sed).
+Użycie: pnpm kod <plik.ts> [<nazwa|Klasa.metoda>]   np. pnpm kod packages/sim/src/world/police-pursuit.ts afterHerCar
+Wejście: plik .ts/.tsx względem bieżącego katalogu; nazwa funkcji, klasy, metody, typu, interfejsu, stałej.
+Wyjście: bez nazwy „od-do rodzaj nazwa” (składowe klas wcięte); z nazwą linia „plik:od-do”
+  i ponumerowane linie deklaracji (z komentarzem dokumentującym). Ponad 4 trafienia: ich spis do zawężenia.
+Kody: 0 wynik, 1 brak trafienia albo za dużo trafień, 2 zły argument albo brak pliku.
 ```
 
 ## pnpm narzedzia

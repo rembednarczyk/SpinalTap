@@ -79,6 +79,7 @@
     "czekaj": "node tools/czekaj/src/czekaj.ts",
     "sonda": "node tools/sonda/src/sonda.ts",
     "adr": "node tools/adr/src/adr.ts",
+    "kod": "node tools/kod/src/kod.ts",
     "narzedzia": "node tools/narzedzia/src/narzedzia.ts"
   },
   "devDependencies": {

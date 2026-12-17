@@ -138,6 +138,9 @@ NOT_DONE = "Nie kończ, dopóki każda bramka, pomiar i sprawdzenie nie da wynik
 # Analiza 16.12: pamięć podręczna agenta żyje 5 min, a koszt tury rośnie z długością przebiegu.
 TURNS = ("Czekanie najwyżej 270 s w jednym wywołaniu (`pnpm czekaj`, `pnpm gates --wait` mają ten limit domyślnie), potem wołasz jeszcze raz. "
          "Po ok. 100 turach commitujesz to, co ma zielone bramki, i oddajesz raport stanu z następnym krokiem; dalszą część orkiestrator zleca nowemu przebiegowi.")
+# Pomiar 16.12: czytanie plików to ok. 2/3 kosztu odczytów kontekstu.
+READING = ("Czytasz deklaracje, nie pliki: `pnpm kod <plik.ts> [<nazwa>]`, `pnpm adr <numer> [<sekcja>]`; "
+           "`cat` do ok. 80 linii, `Read` z `limit`, `grep` po wielu plikach najpierw `-l`.")
 
 
 def build(role, fields, root=ROOT):
@@ -166,7 +169,7 @@ def build(role, fields, root=ROOT):
     lines += section("Zasady", rules(role, fields))
     lines += section("Bramki", gates(role, fields))
     lines += section("Oddanie", handoff(role, fields))
-    lines += [TURNS, NOT_DONE, ""]
+    lines += [READING, TURNS, NOT_DONE, ""]
     return "\n".join(lines)
 
 
