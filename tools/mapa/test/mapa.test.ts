@@ -1,15 +1,18 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { checkMap, clustersOf } from "../src/cytaty";
 
 /*
- * The System maps of `docs/mapa` (ADR-0121 (d)): every citation `path:line symbol` of a card stands on
- * its symbol, and each cluster's `_index.md` is what `tools/mapa/index.py` writes (`pnpm mapa:index`).
- * A change that moves a cited line fails here with the card and the citation to fix; its author fixes
- * the card in the same pull request (a `docs:` commit). The sample cards in `fixture/` hold the guards.
+ * The System maps of `docs/mapa` (ADR-0121 (d)): every citation `path symbol` of a card names a file
+ * that holds the symbol, and each cluster's `_index.md` is what `tools/mapa/index.py` writes
+ * (`pnpm mapa:index`). A citation carries no line number (G-1460): lines move with every edit of the
+ * file and broke CI twice in a day, a symbol moves only when the code it names changes. A change that
+ * drops a cited symbol fails here with the card and the citation to fix; its author fixes the card in
+ * the same pull request (a `docs:` commit). The sample cards in `fixture/` hold the guards.
  */
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const MAPS = "docs/mapa";
@@ -20,9 +23,9 @@ const generated = (cluster: string): string =>
   execFileSync("python3", ["-I", join(ROOT, "tools/mapa/index.py"), "--stdout", cluster], { cwd: ROOT, encoding: "utf8" });
 
 describe("System map (docs/mapa, ADR-0121 (d))", () => {
-  it("every citation of a card stands on its symbol", () => {
+  it("every citation of a card names a file holding its symbol", () => {
     expect(clustersOf(ROOT, MAPS).length).toBeGreaterThan(0);
-    // Each problem names the card's line, the citation and where the symbol is now.
+    // Each problem names the card's line, the citation and what to fix.
     expect(checkMap(ROOT, MAPS)).toEqual([]);
   });
 
@@ -33,20 +36,35 @@ describe("System map (docs/mapa, ADR-0121 (d))", () => {
     }
   });
 
-  it("on the sample cards: a moved line, a citation with no symbol or file and a verified card with no citation fail", () => {
+  it("on the sample cards: a line number, a citation with no symbol, file or symbol in the file and a verified card with no citation fail", () => {
     const at = "tools/mapa/test/fixture/mapa/wzor";
+    const line = "cytat z numerem linii; zapisz `ścieżka symbol` (numery linii przesuwa każda zmiana pliku)";
     expect(checkMap(ROOT, FIXTURE)).toEqual([
-      `${at}/forma.md:7: \`tools/mapa/test/fixture/src/zrodlo.ts:2\`: cytat bez symbolu albo w złej formie; zapisz \`ścieżka:linia symbol\``,
-      `${at}/forma.md:7: \`tools/mapa/test/fixture/src/brak.ts:1 alfa\`: nie ma pliku tools/mapa/test/fixture/src/brak.ts (ścieżka od korzenia repozytorium)`,
-      `${at}/pusta.md: status verified bez żadnego cytatu \`ścieżka:linia symbol\``,
-      `${at}/zla.md:10: \`tools/mapa/test/fixture/src/zrodlo.ts:3 alfa\`: w linii 3 nie ma \`alfa\` (jest w linii 2; popraw numer w karcie)`,
+      `${at}/forma.md:7: \`tools/mapa/test/fixture/src/zrodlo.ts:2\`: ${line}`,
+      `${at}/forma.md:7: \`tools/mapa/test/fixture/src/brak.ts alfa\`: nie ma pliku tools/mapa/test/fixture/src/brak.ts (ścieżka od korzenia repozytorium)`,
+      `${at}/pusta.md: status verified bez żadnego cytatu \`ścieżka symbol\``,
+      `${at}/zla.md:10: \`tools/mapa/test/fixture/src/zrodlo.ts:2 alfa\`: ${line}`,
+      `${at}/zla.md:10: \`tools/mapa/test/fixture/src/zrodlo.ts gamma\`: w pliku nie ma \`gamma\`; popraw kartę`,
     ]);
+  });
+
+  it("on the sample cards: lines added to a cited file break no citation (G-1460)", () => {
+    const root = mkdtempSync(join(tmpdir(), "mapa-"));
+    try {
+      cpSync(join(ROOT, "tools/mapa/test/fixture"), join(root, "tools/mapa/test/fixture"), { recursive: true });
+      const source = join(root, "tools/mapa/test/fixture/src/zrodlo.ts");
+      writeFileSync(source, `// one\n// two\n// three\n${readFileSync(source, "utf8")}`);
+      expect(checkMap(root, FIXTURE)).toEqual(checkMap(ROOT, FIXTURE));
+      expect(checkMap(root, FIXTURE).some((p) => p.startsWith(`${FIXTURE}/wzor/dobra.md`))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("on the sample cards: the index lists the cards by kind and the files they cite", () => {
     const index = generated(`${FIXTURE}/wzor`);
     expect(index).toBe(readFileSync(join(ROOT, FIXTURE, "wzor/_index.md"), "utf8"));
-    expect(index).toContain("- `tools/mapa/test/fixture/src/zrodlo.ts`: [Dobra karta](dobra.md), [Karta z przesuniętą linią](zla.md)");
-    expect(index).toMatch(/## Procesy\n\n- \[Karta z przesuniętą linią\]\(zla\.md\)/);
+    expect(index).toContain("- `tools/mapa/test/fixture/src/zrodlo.ts`: [Dobra karta](dobra.md), [Karta z numerem linii](zla.md)");
+    expect(index).toMatch(/## Procesy\n\n- \[Karta z numerem linii\]\(zla\.md\)/);
   });
 });
