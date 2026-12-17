@@ -4210,6 +4210,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: police-lanes „A* finds the quickest way” zielony przy progu 120 m
 - OSM w1004769663 ma tu odcinek 113 m bez węzłów; poprawki importu nie umieją wstawiać węzłów. Plan: reguła importu dzieląca długie kawałki linii ulicy (17.12).
 - 17.12: podział kawałków >100 m przy imporcie cofnięty (mikrozałamania, 7 miejsc w skanie, 3 testy policji). Plan: dzielić długie kawałki w pasach ruchu w sim, na prostej, bez zmiany tablic.
+- Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
 
 ### G-1448 Wierzchołki miasta zużywają 79% budżetu 2,5 mln
 - Ważność: S4 · Zasięg: map-city, budżet wierzchołków, ADR-0114 rozrost
@@ -4282,6 +4283,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: traffic-bodies-beside i traffic-junction-drive zielone z Niecałą
+- Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
 
 ### G-1459 drive() w testach ruchu liczy kolizje w całym mieście
 - Ważność: S4 · Zasięg: packages/sim/test, testy ruchu
@@ -4297,6 +4299,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: zmiana linii w pliku źródłowym nie psuje testu mapy, gdy symbol nadal istnieje w pliku; brak symbolu dalej pada
 - PR #1816: cytaty plik symbol bez numeru linii, ADR-0121 (d) dopisek.
+
+### G-1461 cannotStop uznaje wolno jadące auto za spóźnione, gdy miejsce spotkania jest bliżej niż 1 m
+- Ważność: S4 · Zasięg: ruch uliczny, traffic-system.ts
+- Opis: Przy 0,6 m/s i miejscu spotkania bliżej niż 1 m auto liczy się jako niezdolne do zatrzymania. Po G-1458 rozstrzyga to reguła „kto stoi w miejscu spotkania, jedzie pierwszy”, ale sama definicja jest do przeglądu. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: auto 0,6 m/s 0,8 m przed miejscem spotkania zatrzymuje się
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
