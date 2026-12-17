@@ -85,6 +85,8 @@ import { groundUnderPlinth, steepWayCut } from "./terrain-cuts";
 import { generatedCity } from "../../osm-import/test/city.ts";
 import { cityLanduseWorld, landuseBare } from "./landuse-bare";
 import { duplicateSolids } from "./building-duplicate";
+import { buildingCutLoss, drawnAreas } from "./building-cut-loss";
+import { DISTRICTS } from "../../osm-import/src/config.ts";
 import { edgeBuildingsDropped, offMapAreas, osmBuildings } from "./edge-buildings";
 import { constructionBuilt, lod1UnderSites, siteLandBuilt } from "./construction-built";
 import { loadStructures } from "../../osm-import/src/props-osm.ts";
@@ -2137,6 +2139,12 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     };
     return duplicateSolids(MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b) && own(b.id)).map((b) => ({ id: b.id, ring: worldOutline(b) }))));
   },
+  /** A building drawn with over 20 m² less of its OSM outline than lies in the districts (T-395, `building-cut-loss.ts`). */
+  "building-cut-loss": () => {
+    const drawn = drawnAreas(MAP_CHUNKS.flatMap((c) => c.buildings.map((b) => ({ id: b.id, ring: worldOutline(b) }))));
+    const osm = withoutReplaced(extractFeatures(SOURCE_OSM)).areas.filter((a) => a.tags.building !== undefined && a.tags["building:part"] === undefined);
+    return buildingCutLoss(osm, drawn, DISTRICTS.map((d) => d.rect));
+  },
   /**
    * A passage whose way the map signs with a clearance (`maxheight`, in metres or `below_default`,
    * under 4 m) lower than the game's vault over it (G-089): the passage's middle within 1.5 m of the way.
@@ -3063,7 +3071,8 @@ describe("the glitch scan (ADR-0054)", () => {
 
   it("measures the surface model under every building of stare-miasto-1-1, not only the corrected ones (G-708)", () => {
     const cell = MAP_CHUNKS.find((c) => c.id === "stare-miasto-1-1")!.buildings.map((b) => b.id.split("/")[0]!);
-    expect(cell).toHaveLength(55);
+    // 54 since Podwale (ADR-0114): w106936650 on the edge x 760 went to podwale-0-1.
+    expect(cell).toHaveLength(54);
     expect(cell.filter((id) => BUILDING_SURFACE[id] === undefined)).toEqual([]);
   });
 

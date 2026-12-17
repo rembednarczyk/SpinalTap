@@ -58,6 +58,8 @@ export const DISTRICTS = {
   doki: { name: "Nabrzeże Bystrzycy" },
   // The raw pilot of ADR-0114 E5: a sketch card (`docs/lokacje/dzielnica-czechowka.md`), no content of its own yet.
   czechowka: { name: "Dolina Czechówki" },
+  // Raw after the pilot (ADR-0114): a sketch card (`docs/lokacje/dzielnica-podwale.md`), no content of its own yet.
+  podwale: { name: "Podwale" },
 } as const;
 
 export type DistrictId = keyof typeof DISTRICTS;
