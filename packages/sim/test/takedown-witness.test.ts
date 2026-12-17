@@ -69,7 +69,8 @@ describe("witnesses of a takedown (ADR-0065)", () => {
       return provoked.filter((e) => (e as { territory: string }).territory === "rynek").length;
     };
     expect(provokedBy(["trespass", "theft", "hacking"])).toBe(0);
-    for (const crime of ["gunfire", "assault", "murder"] as const) expect(provokedBy([crime])).toBe(1);
+    // From her car too (ADR-0116 stage 8c): a drive-by, a hit-and-run.
+    for (const crime of ["gunfire", "assault", "murder", "driveBy", "hitAndRun"] as const) expect(provokedBy([crime])).toBe(1);
     // Provoked by the first, it no longer tolerates her: the second costs nothing more.
     expect(provokedBy(["assault", "murder"])).toBe(1);
   });

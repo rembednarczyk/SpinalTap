@@ -886,3 +886,38 @@ Czego etap 8b nie sprawdził:
 - graczki za kierownicą widzianej przez patrol: reguła ta sama (`crewSight` celuje w jej klatkę piersiową, jak kontakt w pościgu 6c), ale bez osobnego testu;
 - patrolu, który widzi graczkę, ale nie ma drogi do niej po grafie (koniec trasy bez łącznika): nie dołącza, kontakt zostaje; przy pierwszym ustawieniu testu (graczka na 1/3 trasy) patrol był za nią na pętli trasy i drogi nie było;
 - balansu: dołączenie podnosi liczbę radiowozów na poziomach 1–2 do 3, cele ucieczki z §5 nie były mierzone medianą ziaren.
+
+## Etap 8c (plan, 17.12): czyny w ruchu drogowym
+Stan na dziś: strzał graczki poza walką zgłasza `gunfire` (`combat-system.ts`, heat 1) także zza kierownicy (`drive-by.ts`, broń jednoręczna z okna). Potrącenie pieszego (`world/vehicle/strike.ts`, `blow`) liczy się jak każdy jej cios (`noteViolence`): `assault` (heat 1), a śmierć potrąconego to `murder` (heat 2, `death-system.ts`). Świadkami są kamera, pieszy patrol i cywil. Załoga radiowozu widzi od 8a tylko kradzież auta (`carTheft`). Wzorzec: GTA, w którym strzelanie z auta i potrącenie przy policji dają od razu gwiazdki, a strzelanie z auta więcej niż ze strzelaniny pieszo.
+
+Całość 8c to cztery czyny. Ten etap buduje dwa pierwsze (strzelanie z auta i potrącenie), a taranowanie i niebezpieczną jazdę przenosi do 8c2 (niżej), bo wymagają nowych wykryć: kontaktu auta z radiowozem i jazdy po chodniku, pod prąd i na czerwonym, oraz nowego zachowania patrolu (próba zatrzymania).
+
+Plan 8c:
+- **Kontrakt (`core/crime`):** dwa nowe rodzaje w `CrimeKind` i `CRIME_HEAT`: `driveBy` (strzelanie zza kierownicy, heat 2) i `hitAndRun` (potrącenie pieszego, heat 1). Śmierć potrąconego zostaje `murder` (heat 2). `CRIME_REPORTED_COST` dostaje `hitAndRun: -1`, jak napaść, więc koszt ulicy się nie zmienia. Bez nowego zdarzenia i komendy, bez zmiany `WitnessChannel`.
+- **Reguła (`sim`):** czyn zza kierownicy niesie pole `atWheel` w `Offence` (typ `sim`), i wtedy, jak kradzież auta z 8a, świadkiem jest też załoga radiowozu Tessen (`crewWitness`, wzrok `crewSight`). Kolejność świadków bez zmian: kamera, pieszy patrol (`patrolWitness`), radiowóz, cywil. Zgłoszenie kanałem `patrol` daje heat i od razu wsparcie według 6b (`chaseLacks` co `CHASE_RETRY`), czyli pościg radiowozami.
+  - strzał poza walką zza kierownicy: `driveBy` zamiast `gunfire` (także dla kamery i cywila: strzelanie z auta jest cięższe bez względu na świadka);
+  - potrącenie: `hitAndRun` zamiast `assault`, gdy cios zadaje auto prowadzone przez graczkę; śmierć z potrącenia (`lastHitCause` `struck`) to `murder` z `atWheel`, więc załoga radiowozu też ją widzi;
+  - gangi traktują oba czyny jak strzał i napaść (`AFFRONTS`).
+- **Ucieczka:** gra nie ma dziś zatrzymania się na miejscu potrącenia, więc każde widziane potrącenie zza kierownicy jest zgłaszane od razu jako `hitAndRun`. Zatrzymanie przez patrol (i jego ucieczka) przychodzi z 8c2.
+- **Teksty:** `heat.crime.driveBy` („strzelanie z auta”) i `heat.crime.hitAndRun` („potrącenie”) w `ui/i18n/{en,pl}`, do istniejącego toastu „Patrol widział: …”.
+- **Zapis:** bez zmiany schematu. Rodzaj czynu nie jest zapisywany (rozmowy świadków i `Offence` są przejściowe), heat i wezwania są w zapisie od v56 i v61.
+
+Plan 8c2 (osobny PR, po 8c):
+- **Taranowanie radiowozu albo policjanta autem:** nowy rodzaj `policeAssault` (heat 2). Policjant Tessen potrącony autem prowadzonym przez graczkę to `policeAssault` zamiast `hitAndRun`; radiowóz trafiony przez jej auto ponad próg prędkości zbliżania (kontakt brył aut, do ustalenia w pliku kontaktu nadwozi) też. Świadkiem jest sama załoga trafionego radiowozu.
+- **Niebezpieczna jazda przy patrolu:** nowy rodzaj `recklessDriving` (heat 1): jazda po chodniku (koła poza jezdnią z grafu pasów), pod prąd (kierunek pasa) albo na czerwonym (stan świateł skrzyżowania), widziana przez załogę radiowozu albo pieszy patrol przez ciągłą chwilę. Patrol najpierw próbuje zatrzymać graczkę (radio i jazda za nią), a dopiero ucieczka daje heat i pościg; to samo zatrzymanie domyka „ucieczkę” po potrąceniu. Wymaga nowego stanu patrolu w `police-call-system` (plik na limicie, więc osobny moduł) i może wymagać zapisu stanu zatrzymania.
+
+## Wykonanie (etap 8c, 17.12)
+Zgodnie z planem 8c wyżej: strzelanie z auta i potrącenie. Zmiana kontraktu: `driveBy` (heat 2) i `hitAndRun` (heat 1) w `CrimeKind` i `CRIME_HEAT`, `hitAndRun: -1` w `CRIME_REPORTED_COST`. Schemat zapisu bez zmiany. Taranowanie i niebezpieczna jazda zostają na 8c2.
+
+- **Reguła** (`sim`): czyn zza kierownicy niesie `atWheel` w `Offence` (`world/street.ts`, `offend`). Strzał poza walką przy `session.driving` to `driveBy` (`combat-system.ts`), cios auta prowadzonego przez graczkę to `hitAndRun` (`noteViolence` z `atWheel`, `world/vehicle/strike.ts`), a śmierć z potrącenia (`lastHitCause` `struck`) to `murder` z `atWheel` (`death-system.ts`). W `witness` (`crime-system.ts`) czyn z `atWheel` widzi też załoga radiowozu (`crewWitness`), jak kradzież z 8a.
+- **Pieszy strażnik a strzał z auta:** strzał alarmuje strażników w zasięgu słuchu (`alertNearbyGangers`) jeszcze w tym samym kroku, a `patrolWitness` pomijał zaalarmowanych („kto walczy, nie dzwoni”). Strażnik, który widział strzał z auta, nie zgłaszał go więc nigdy. Dla czynów z `atWheel` zaalarmowany strażnik też jest świadkiem (strzał z auta liczy się jako czyn tylko poza walką, `playerEngaged`, więc alarm pochodzi od niego samego). To samo dotyczy strzału pieszo (`gunfire`) i zostaje bez zmiany, zob. „Czego etap 8c nie sprawdził”.
+- **Gangi:** `driveBy` i `hitAndRun` odbierają tolerancję jak strzał i napaść (`AFFRONTS`, `gang-witness.ts`).
+- **Teksty:** toast „Patrol widział: strzelanie z auta” i „…: potrącenie” (`heat.crime.driveBy`, `heat.crime.hitAndRun`).
+
+Testy: `sim/test/police-traffic-crime` (Aleja Tysiąclecia ze strażnikiem Tessen 10 m z boku, ziarno 3; Kapucyńska z radiowozem patrolu 15–30 m za autem graczki, ziarno 3, południe): strzał z auta daje `driveBy` kanałem `patrol`, heat 2 i co najmniej 1 jednostkę pościgu po 61 krokach (przed zmianą: przy strażniku heat 0 i brak zgłoszenia, przy radiowozie heat 1 tylko z usłyszanego strzału, `policeShot`, bez zgłoszenia); potrącenie przy strażniku i przy załodze daje `hitAndRun` i heat 1 (przed zmianą załoga nie zgłaszała, a strażnik zgłaszał `assault`); bez strażnika i z radiowozem 44–55 m heat 0; zapis tuż po zgłoszeniu załogi i wczytanie dają ten sam przebieg przez 360 kroków. Dowód: z `sim/src` sprzed zmiany 5 testów pozytywnych pada, 3 kontrolne przechodzą. `vehicle-strike` czyta `hitAndRun` zamiast `assault`, `takedown-witness` sprawdza tolerancję gangu dla obu nowych rodzajów. Złote hashe `determinism` i `reinforcement-sidestep` bez zmiany.
+
+Czego etap 8c nie sprawdził:
+- śmierci potrąconego przy załodze radiowozu: reguła ta sama (`murder` z `atWheel`), ale w próbie (Kapucyńska, 70–90 km/h, hamowanie) potrącony umierał dopiero, gdy graczka była ok. 30 m dalej, a radiowóz jako jednostka pościgu nie miał jej w stożku, więc test tego nie obejmuje;
+- strzału pieszo przy strażniku Tessen: dawna luka zostaje (alarm strzału odbiera strażnikowi rolę świadka, heat tylko z kamery, cywila albo usłyszenia przez radiowóz). Kandydat do rejestru;
+- strzału z auta stojącego: liczy się jak z jadącego (`session.driving`), bez progu prędkości;
+- balansu heat 2 za strzał z auta widziany przez kamerę i cywila (rodzaj czynu nie zależy od świadka).

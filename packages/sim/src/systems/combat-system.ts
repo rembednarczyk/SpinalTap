@@ -153,6 +153,7 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   consumeRound(ctx, shot.shooter);
   // Fire opened outside a fight is a crime once someone sees it (ADR-0029); judged before the shot alerts anyone.
   const crime = !!shot.shooter.player && !playerEngaged(ctx, shot.shooter);
+  const atWheel = !!shot.shooter.player && ctx.session.driving !== null;
   let first: HitscanResult | null = null;
   let hurtPlayer = false;
   let farthest: Vec3 = shot.origin;
@@ -173,7 +174,9 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   combatant.bloom = addBloom(weapon.spread, combatant.bloom);
   alertNearbyGangers(ctx, shot.origin, weapon.alertRadius, shot.shooter);
   disturb(ctx, "gunshot", shot.origin, weapon.alertRadius, shot.shooter.id);
-  if (crime) offend(ctx, "gunfire", shot.origin);
+  // From behind the wheel it is a drive-by (ADR-0116 stage 8c): heat 2, and a patrol car's crew sees it too.
+  if (crime && atWheel) offend(ctx, "driveBy", shot.origin, undefined, undefined, { atWheel });
+  else if (crime) offend(ctx, "gunfire", shot.origin);
   // Tessen's patrol cars hear her shot, or take it (ADR-0116 §5 point 5): fight or no fight.
   if (shot.shooter.player) policeHearShot(ctx, shot.shooter, shot.origin, ends, weapon.alertRadius);
   // And Tessen's scout drones take it (ADR-0116 stage 7b).

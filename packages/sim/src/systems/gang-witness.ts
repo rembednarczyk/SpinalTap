@@ -22,8 +22,8 @@ export const tipOff = (ctx: SimContext, faction: FactionId, from: Vec3, radius: 
   }
 };
 
-/** The crimes that cost a gang its tolerance when its members see them on its ground (decision 2A): a shot, an assault, a murder. */
-const AFFRONTS: ReadonlySet<CrimeKind> = new Set<CrimeKind>(["gunfire", "assault", "murder"]);
+/** The crimes that cost a gang its tolerance when its members see them on its ground (decision 2A): a shot, an assault, a murder; from a car too (ADR-0116 stage 8c). */
+const AFFRONTS: ReadonlySet<CrimeKind> = new Set<CrimeKind>(["gunfire", "assault", "murder", "driveBy", "hitAndRun"]);
 
 type Member = Ganger & { ai: { territory: TerritoryId } };
 

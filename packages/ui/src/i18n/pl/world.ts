@@ -442,6 +442,8 @@ export const plWorld = {
   "heat.crime.trespass": "wtargnięcie",
   "heat.crime.hacking": "włamanie do sieci",
   "heat.crime.theft": "kradzież auta",
+  "heat.crime.driveBy": "strzelanie z auta",
+  "heat.crime.hitAndRun": "potrącenie",
   "hint.move": "ruch i rozglądanie",
   "hint.move.touch": "Lewy kciuk: ruch. Prawy: rozglądanie.",
   "hint.sprint": "sprint, skok, kucanie",

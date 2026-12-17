@@ -201,9 +201,9 @@ const react = (ctx: SimContext, d: StreetDisturbance): void => {
 };
 
 /** A patrol of the security of the crime's place that saw the player commit it and phones it in. */
-const patrolWitness = (ctx: SimContext, g: Entity, player: Entity, security: FactionId): boolean =>
-  // Someone already fighting the player does not phone it in: it fights. Nor does one knocked out or dead.
-  g.faction === security && !!g.ai && !g.ai.alerted && !g.unconscious && (g.health?.current ?? 1) > 0 && patrolSees(ctx, g, player);
+const patrolWitness = (ctx: SimContext, g: Entity, player: Entity, security: FactionId, atWheel = false): boolean =>
+  // One fighting her does not phone it in: it fights; one alerted by her deed at the wheel does (ADR-0116 8c). Nor one knocked out or dead.
+  g.faction === security && !!g.ai && (!g.ai.alerted || atWheel) && !g.unconscious && (g.health?.current ?? 1) > 0 && patrolSees(ctx, g, player);
 
 /**
  * Would a crime the player commits now at `at` have a witness (ADR-0029): a camera, a patrol of
@@ -238,9 +238,9 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
     bodyReported(ctx, o.crime, o.body);
     return;
   }
-  const g = inCreationOrder(ctx.world.with("ai")).find((a) => patrolWitness(ctx, a, player, security));
-  // A car taken before the eyes of a patrol car's crew of Tessen too (ADR-0116 stage 8a).
-  const seer = g?.id ?? (o.carTheft ? crewWitness(ctx, player) : null);
+  const g = inCreationOrder(ctx.world.with("ai")).find((a) => patrolWitness(ctx, a, player, security, o.atWheel));
+  // A car taken, or a deed at the wheel, before the eyes of a patrol car's crew of Tessen too (ADR-0116 stages 8a, 8c).
+  const seer = g?.id ?? (o.carTheft || o.atWheel ? crewWitness(ctx, player) : null);
   if (seer !== null) {
     report(ctx, o.crime, "patrol", seer, player.id, o.at, o.victim);
     // Its patrol car taken before Tessen's eyes (ADR-0116 §6): Tessen's people at once at heat 2.
