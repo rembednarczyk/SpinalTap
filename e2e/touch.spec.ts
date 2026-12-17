@@ -58,7 +58,18 @@ test("phone: on-screen pad moves, looks and talks", async ({ page }) => {
   const yaw = () => page.evaluate(() => window.__seki!.session.sim.player()!.yaw);
   const yaw0 = await yaw();
   await fingers.drag([600, 200], [700, 200], 200);
-  expect(await yaw()).toBeGreaterThan(yaw0 + 0.3);
+  const turnedOn = (await yaw()) - yaw0;
+  expect(turnedOn).toBeGreaterThan(0.3);
+  // Aim assist off (ADR-0066 stage 3, ADR-0072): the same drag turns the view as much as with the
+  // default level, so the assist adds nothing to touch look away from a target.
+  await page.evaluate(() => window.__seki!.session.intents.changeSettings({ aimAssist: "off" }));
+  const yaw1 = await yaw();
+  await fingers.drag([600, 200], [700, 200], 200);
+  // The yaw may wrap past ±π on the second turn.
+  const d = (await yaw()) - yaw1;
+  const turnedOff = Math.atan2(Math.sin(d), Math.cos(d));
+  expect(turnedOff).toBeCloseTo(turnedOn, 2);
+  await page.evaluate(() => window.__seki!.session.intents.changeSettings({ aimAssist: "standard" }));
 
   // E lights up near Kaito and opens the dialogue; the pad hides during it.
   // Kaito waits at the Neon Koi counter from the start (G-034): stand 1.5 m in front of him.
