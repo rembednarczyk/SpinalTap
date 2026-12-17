@@ -142,6 +142,19 @@ describe("house plates on glazed walls", () => {
     expect(l.lift).toBeCloseTo(PLATE_LIFT, 1);
   });
 
+  it("puts the plate only where the street runs in front of the plate itself, not just of the wall's middle", () => {
+    // A shop window from 1.4 to 11 m on a 12 m wall: piers at its ends only, the left one nearer the
+    // middle. The street begins at x = 5.5, in front of the middle and of the right pier, not of the left one.
+    const w = wall(0, { b: { x: 12, z: 40 }, length: 12, ground: { panes: [{ u0: 1.4, u1: 11, y0: 0.3, y1: 3 }], height: 3.75 } });
+    const byChunk = new Map<string, StreetPropItem[]>([["t-0-0", []]]);
+    const site = new Site([{ ...chunk(), streets: [{ name: "Testowa", kind: "residential", line: [5.5, 30, 300, 30] }] }]);
+    addDecals(byChunk, site, [w], { groundY: () => 0, buildingTags: tags });
+    const p = byChunk.get("t-0-0")!.filter((i) => i.prop === "house-plate");
+    expect(p).toHaveLength(1);
+    // The right pier from 11.1 to 11.7 m (PANE_ROOM, END_ROOM): the plate's middle HOUSE_PLATE.width / 2 in.
+    expect(p[0]!.x).toBeCloseTo(11.1 + HOUSE_PLATE.width / 2, 2);
+  });
+
   it("keeps the plate on a wall without glass facing the street where the building has one", () => {
     const { ground: _, ...plain } = wall(0);
     const p = decals([wall(0), { ...plain, glassFree: true }], tags)("house-plate");

@@ -368,11 +368,11 @@ export const zonesOf = (w: DecalWall): DecalZone[] => [
   ...(!w.glassFree && !w.blind && w.ground ? ["pier" as const] : []),
 ];
 
-/** The names of the streets whose axes run in front of the wall's middle, within `STREET_REACH`. */
-export const streetsInFront = (site: Site, w: DecalWall): Set<string> => {
+/** The names of the streets whose axes run in front of the wall at u (its middle by default), within `STREET_REACH`. */
+export const streetsInFront = (site: Site, w: DecalWall, u = w.length / 2): Set<string> => {
   const out = new Set<string>();
   for (let d = 1; d <= STREET_REACH; d += 1) {
-    const q = pointOn(w, w.length / 2, d);
+    const q = pointOn(w, u, d);
     for (const st of site.streets) {
       for (let k = 0; k + 1 < st.line.length; k++) {
         const a = st.line[k]!;
@@ -399,8 +399,9 @@ const plateAt = (w: DecalWall, u: number, ctx: DecalContext, no: NonNullable<Ret
 /**
  * The house plate of a building: on its longest wall without glass that faces the street of its
  * `addr:street`; with none, between the panes of its longest glazed wall facing it that has room,
- * nearest the wall's middle. None without `addr:street` (a plate shows the number alone, so on a
- * wall of another street it would read as that street's: T-125).
+ * nearest the wall's middle, the street in front of the plate itself. None without `addr:street`
+ * (a plate shows the number alone, so on a wall of another street it would read as that
+ * street's: T-125).
  */
 const plateSpot = (site: Site, walls: readonly DecalWall[], tags: Tags, ctx: DecalContext): { w: DecalWall; s: WallSpot } | null => {
   const no = parseHouseNumber(tags["addr:housenumber"]);
@@ -421,7 +422,9 @@ const plateSpot = (site: Site, walls: readonly DecalWall[], tags: Tags, ctx: Dec
     const us = clearOfPanes(w.ground?.panes ?? [], Infinity, END_ROOM, w.length - END_ROOM)
       .filter(([a, b]) => b - a >= HOUSE_PLATE.width)
       .map(([a, b]) => Math.min(Math.max(mid, a + half), b - half))
-      .sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid));
+      .sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid))
+      // A pier far off the middle of a wide pane may no longer face the street the middle faces.
+      .filter((u) => streetsInFront(site, w, u).has(street));
     for (const u of us) {
       const s = plateAt(w, u, ctx, no);
       if (s) return { w, s };
