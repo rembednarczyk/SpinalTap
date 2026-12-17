@@ -4070,7 +4070,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1421 layCarryClip ignoruje rig.leftHold
 - Ważność: S3 · Zasięg: postacie proceduralne z parasolem i ładunkiem
 - Opis: layCarryClip (activity-clips.ts:137-142) nadpisuje lewą rękę bez sprawdzenia rig.leftHold, więc parasol wyglądał jak kij wbity w ziemię. Poprawka w toku u autora ADR-0128 e2 (9554950e). Weryfikator, 17.12.
-- Status: w naprawie
+- Status: w PR; wcześniej: w naprawie
 - Pakiet właściciela: Rendering / NPR (engine)
 - Test przyjęcia: postać z parasolem i ładunkiem trzyma parasol w górze lewą dłonią
 
@@ -4193,6 +4193,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: UI / HUD (ui)
 - Test przyjęcia: TerritoryWarned daje toast w HUD w en i pl
+
+### G-1439 Napisy, skyline i atmosfera liczą czas z zegara klatek mimo simClock
+- Ważność: S4 · Zasięg: e2e npr-perf, migawki
+- Opis: Po __seki.simClock(true) postacie, tłum i auta stoją, ale napisy, światła skyline i atmosfera dalej idą na zegarze klatek; ujęcie klatkę później różni się w 8–15 px. Autor ADR-0128 e2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: dwa ujęcia przy simClock identyczne co do piksela
+
+### G-1440 Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, czas CI
+- Opis: beforeAll sceny zakupowiczki (startTpp) trwa ok. 65 s poza czasem testu; dokłada do czasu shardu e2e. Autor ADR-0128 e2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: scena korzysta ze wspólnej gry shardu albo start poniżej 20 s
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
