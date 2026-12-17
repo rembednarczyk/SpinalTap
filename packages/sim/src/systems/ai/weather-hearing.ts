@@ -1,5 +1,5 @@
-import { weatherAt } from "@seki/core";
 import type { SimContext } from "../../world/context";
+import { stepWeather } from "../../world/step-weather";
 
 /**
  * How far the player's steps carry in the rain (ADR-0112 stage 3, the user's choice of 3.12: the
@@ -28,7 +28,7 @@ const memo = new WeakMap<SimContext, { readonly tick: number; readonly share: nu
 export const weatherHearingShare = (ctx: SimContext): number => {
   const known = memo.get(ctx);
   if (known && known.tick === ctx.tick) return known.share;
-  const share = hearingShareIn(weatherAt(ctx.seed, ctx.state.domain.clock).rain);
+  const share = hearingShareIn(stepWeather(ctx).rain);
   memo.set(ctx, { tick: ctx.tick, share });
   return share;
 };

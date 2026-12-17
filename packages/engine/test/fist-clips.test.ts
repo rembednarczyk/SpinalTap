@@ -7,6 +7,7 @@ import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { GUARD_AT, impactOf, strikeClipOf, strikeTime } from "../src/renderer/clips/fist-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { PIVOT_LEFT, PIVOT_RIGHT, pivotFrame } from "../src/renderer/clips/pivot-clips";
 import { swingEnd } from "../src/renderer/melee-timing";
 
 /*
@@ -219,5 +220,51 @@ describe("crouched still with the fists up (G-1334)", () => {
     expect(feet, what).toBeGreaterThan(-0.03);
     // Punching on the way, a blow's turn of the body moves the hips' joints a few centimetres more.
     expect(play(fighter(`crouch-fists-${what}-punching`, true), held, true).feet, `${what}, punching`).toBeGreaterThan(-0.05);
+  });
+});
+
+describe("turning on the spot with the fists up (ADR-0125 etap 3, “Pivot”)", () => {
+  /** Where a node is in the figure's own frame (it turns). */
+  const inRoot = (r: CharacterRig, n: CharacterRig["kneeR"]): Vector3 =>
+    Vector3.TransformCoordinates(n.computeWorldMatrix(true).getTranslation(), r.root.computeWorldMatrix(true).clone().invert());
+  /** How far the rear knee moves from the stance's over `seconds` turning at `rate` (rad/s). */
+  const kneeSwing = (name: string, rate: number, seconds = 0.5): number => {
+    const r = fighter(name, true);
+    const stance = inRoot(r, r.kneeR);
+    let most = 0;
+    for (let t = 0; t < seconds; t += DT) {
+      r.root.rotation.y += rate * DT;
+      frame(r);
+      most = Math.max(most, Vector3.Distance(inRoot(r, r.kneeR), stance));
+    }
+    return most;
+  };
+
+  it("pivots as in the clip, the rear leg stepping round, both ways; standing still the stance's feet stay put", () => {
+    expect(kneeSwing("pivot-still", 0)).toBeLessThan(0.05);
+    expect(kneeSwing("pivot-right", 3)).toBeGreaterThan(0.12);
+    expect(kneeSwing("pivot-left", -3)).toBeGreaterThan(0.12);
+  });
+
+  it("takes the clip's pivot of the turn's way, only standing in the stance and turning faster than a slow look round", () => {
+    const r = buildHeroine(scene, materials, "pivot-way");
+    const turned = (rate: number, standing = 1) => {
+      let f = null as ReturnType<typeof pivotFrame>;
+      for (let i = 0; i < 6; i++) {
+        r.root.rotation.y += rate * DT;
+        f = pivotFrame(r, DT, standing);
+      }
+      return f;
+    };
+    const right = turned(3)!;
+    expect(right.t).toBeGreaterThan(PIVOT_RIGHT[0]);
+    expect(right.t).toBeLessThan(PIVOT_RIGHT[1]);
+    const left = turned(-3)!;
+    expect(left.t).toBeGreaterThanOrEqual(PIVOT_LEFT[0]);
+    expect(left.t).toBeLessThan(PIVOT_LEFT[1]);
+    for (let i = 0; i < 30; i++) turned(0.3);
+    expect(turned(0.3)).toBeNull();
+    for (let i = 0; i < 30; i++) turned(3, 0);
+    expect(turned(3, 0)).toBeNull();
   });
 });
