@@ -6,7 +6,7 @@ import { type Rect } from "./geometry.ts";
 
 export interface DistrictSpec {
   /** District id the game already uses (ADR-0042 keeps the ids). */
-  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka";
+  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale";
   /** File and chunk id prefix. */
   readonly slug: string;
   readonly name: string;
@@ -79,6 +79,18 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     cols: 2,
     rows: 3,
     defaultLevels: [2, 4],
+  },
+  {
+    // The first raw district after the pilot (ADR-0114 E5, raw: no edge checks until the whole city is
+    // merged): east of Stare Miasto and south of Podzamcze, from Podwale under the Old Town's walls to
+    // Aleja Unii Lubelskiej; its rows on Stare Miasto's edges (z -40), its east edge Podzamcze's.
+    id: "podwale",
+    slug: "podwale",
+    name: "Podwale",
+    rect: { minX: 760, minZ: -240, maxX: 1120, maxZ: 160 },
+    cols: 2,
+    rows: 2,
+    defaultLevels: [3, 4],
   },
 ];
 
