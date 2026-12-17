@@ -4,7 +4,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { type Mesh, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { parseCityProps } from "../src/renderer/city-props";
+import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
 import { TAKEAWAY_MODEL } from "../src/renderer/loot-takeaway";
 import { buildLootBag } from "../src/renderer/props";
 
@@ -46,6 +46,9 @@ describe("the loot bag", () => {
     const props = parseCityProps(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
     const model = props.models.get(TAKEAWAY_MODEL)!;
     expect(model).toBeDefined();
+    // On the palette of the other props files: the app merges it with them (a mismatch would throw).
+    const room = (readFileSync as (url: URL) => Uint8Array)(new URL("../../app/public/city/room-detail-props.glb", import.meta.url));
+    expect(mergeCityProps(parseCityProps(room.buffer.slice(room.byteOffset, room.byteOffset + room.byteLength) as ArrayBuffer), props).models.get(TAKEAWAY_MODEL)).toBe(model);
     const at = new Vector3(10, 2, -3);
     const view = buildLootBag(scene, materials, "takeaway-test", { kind: "loot", style: "takeaway", best: "epic" }, at, props);
     expect(view.root.getChildMeshes(true)).toHaveLength(2);
