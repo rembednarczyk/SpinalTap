@@ -4100,14 +4100,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1428 Rewiry policji przeskakują na ślepe pętle sąsiedniej dzielnicy przy rozroście mapy
 - Ważność: S3 · Zasięg: policja, rewiry Krakowskiego (beatsOf), pościg w Starym Mieście
 - Opis: Po imporcie Niecałej rewiry Krakowskiego przechodzą z Kapucyńskiej i pierścienia Bajkowskiego na ślepe pętle Niecała i Cicha; police-patrol traci rewir Kapucyńskiej, police-lanes krok 153 m przy progu 120 m, tessen-hunt-trail załoga wysiada po 42 s (G-911: 20–40 s). Agent Lublina, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: rewiry dzielnicy nie zmieniają się po imporcie sąsiedniej dzielnicy; pościg w Starym Mieście w oknie G-911
 
 ### G-1429 Dojazd do rewiru przekracza WAY_BACK po zszyciu grafu miasta
 - Ważność: S3 · Zasięg: policja, police-over-tiles:516, ADR-0114
 - Opis: Niecała łączy Al. Solidarności z Prusa i Chmielną; Podzamcze dociera do Czechówki i zachodu Krakowskiego. Najdroższy dojazd: rewir Niecała 403 s, Szewska 361 s przy progu 300 s. Niezmiennik nie utrzyma się przy dalszym rozroście. Agent Lublina, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: police-over-tiles:516 zielony na mapie z Niecałą bez podnoszenia progu
 
@@ -4236,6 +4236,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: police-lanes „A* finds the quickest way” zielony przy progu 120 m
+- OSM w1004769663 ma tu odcinek 113 m bez węzłów; poprawki importu nie umieją wstawiać węzłów. Plan: reguła importu dzieląca długie kawałki linii ulicy (17.12).
 
 ### G-1448 Wierzchołki miasta zużywają 79% budżetu 2,5 mln
 - Ważność: S4 · Zasięg: map-city, budżet wierzchołków, ADR-0114 rozrost
@@ -4250,6 +4251,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: ground przy aucie na -20,7 zwraca poziom jezdni
+
+### G-1450 Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość auta
+- Ważność: S3 · Zasięg: Niecała, 3 Maja (-97;193)…(-95;233), Żołnierzy Niepodległej, zakręt Cichej
+- Opis: Dwie jednokierunkowe jezdnie 3 Maja zbiegają się do 4 m i łączą w dwukierunkową; G-1081 pada, traffic-bodies-beside 11/12 seedów (zderzenia przy 3 Maja i Żołnierzy Niepodległej), traffic-junction-drive 4 testy (G-075, G-744). Źródło: tablice Niecałej (31d0a34d). Agent Lublina, 17.12.
+- Status: w naprawie
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: G-1081, traffic-bodies-beside, traffic-junction-drive zielone na mapie z Niecałą
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
