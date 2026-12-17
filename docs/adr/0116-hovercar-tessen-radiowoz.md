@@ -241,7 +241,7 @@ Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. 
 7. **Po etapie 6 (decyzja użytkownika 13.12, `docs/decyzje.md`), osobne PR-y:**
    - **7a cywilny Cyberpunk Hovercar:** rzadki pojazd w ruchu ulicznym, własna bryła kolizji i fizyka zawisu jak radiowóz, przejęcie jak każde auto. Najpierw pomiar skali pliku, zmniejszenie i LOD-y (87 tys. trójkątów), budżety telefonu bez zmian.
    - **7b drony zwiadowcze Tessenu:** na najwyższym poziomie pościgu 1–2 drony nad graczem utrzymują kontakt (`heatContact`) i podają pozycję radiowozom; nie strzelają; można je zestrzelić albo zhakować.
-   - **7c quickhack na lokalizator:** tylko w skradzionym radiowozie, za RAM kasuje resztę czasu lokalizatora, Tessen przechodzi do szukania, kara −5 zostaje. Nowy cel `vehicle` w `HackTargetKind` (`core`) wymaga dopisku do ADR przed budową.
+   - **7d quickhack na lokalizator** (wcześniej opisany jako 7c; numer 7c zajęły w PR-ze dronów quickhacki na drony): tylko w skradzionym radiowozie, za RAM kasuje resztę czasu lokalizatora, Tessen przechodzi do szukania, kara −5 zostaje. Nowy cel `vehicle` w `HackTargetKind` (`core`) wymaga dopisku do ADR przed budową (dopisek „Etap 7d (plan, 17.12)” niżej).
 
 8. **Czyny nielegalne przy policji (polecenie użytkownika 16.12, `docs/decyzje.md`), osobne PR-y po 6b2 i 6c.** Patrol widzi czyn, gdy graczka jest w jego polu widzenia w zasięgu wzroku patrolu, tak jak przy dzisiejszym świadku-patrolu. Kamera Tessen widzi tak samo i podaje pozycję. Reakcja to zgłoszenie z heat Tessen i wsparcie według 6b: pojazdem, a pobliski patrol pieszy dołącza.
    - **8a kradzież auta przy policji:** kradzież auta z ulicy albo z parkingu, którą widzi patrol (pieszy albo radiowóz), daje heat 1 i od razu pościg. Najpierw ustalić, co dziś robi `offend(…, "theft")` w `vehicle-system.ts` i jakie ma świadki.
@@ -781,3 +781,20 @@ Czego etap 7a nie zrobił i nie sprawdził:
 - kołysania (`hoverFx` idzie za belką radiowozu) i buczenia hovercara w ruchu kinematycznym;
 - wyglądu w grze, na telefonie i w migawce e2e (tylko zrzuty pliku z Cycles w Blenderze);
 - test przejęcia podmienia ciało auta na drodze. Hovercar z samego ziarna na Alei Tysiąclecia trafia się rzadko (ok. 1 na 55 aut).
+
+## Etap 7d (plan, 17.12): quickhack na lokalizator
+Numer: w „Etapach” ten krok był opisany jako 7c, ale etap 7c zajęły w PR-ze dronów (#1798 i następny) quickhacki na drony, więc quickhack na lokalizator to 7d.
+
+Wzorzec: tabela quickhacków jako Type Object (ADR-0028), czyli nowy wiersz i nowy rodzaj celu zamiast osobnego mechanizmu. Wzór z gier: w Cyberpunku 2077 quickhacki na pojazdy działają przez skaner, a w Watch Dogs 2 graczka kasuje namiar policji z telefonu. Różnica: tu celem jest wyłącznie radiowóz, którym graczka jedzie, a nie dowolne auto w stożku skanera.
+
+Kontrakt (`core/src/hacking/quickhacks.ts`, rodzaj celu trafia też do zdarzenia `ScanFocusChanged.kind`, więc ten dopisek jest zgodą na poszerzenie):
+- **`HackTargetKind` dostaje `"vehicle"`**, dopisany w osobnej linii unii, bez przestawiania istniejących rodzajów (PR dronów dopisuje swój rodzaj obok).
+- **Nowy quickhack `wipe_locator`** („Wipe Locator” / „Kasuj lokalizator”): cel tylko `vehicle`, kategoria `covert`, 4 RAM, wysyłanie 2 s, efekt natychmiastowy. Listy pozostałych rodzajów celu się nie zmieniają, więc klawisze 1–5 przy kamerach, urządzeniach i ludziach znaczą to samo co wcześniej.
+
+Reguły w `sim` (`scanner-system`):
+- **Cel:** gdy graczka prowadzi auto z działającym lokalizatorem (`car.locator` > 0, ma go tylko przejęty radiowóz), fokusem skanera jest to auto, przed wszystkim w stożku. Cyberdek jest wpięty w sieć radiowozu. Gdy lokalizator zgaśnie albo graczka wysiądzie, auto przestaje być celem i stożek działa jak wcześniej. Pustego radiowozu z zewnątrz zhakować się nie da („tylko w skradzionym radiowozie”).
+- **Efekt:** kasuje resztę czasu lokalizatora (`car.locator` znika). Na końcu tego samego kroku `locatorContact` w `crime-system` daje `heatLost`, jeśli nikt z Tessenu jej nie widzi, więc zaczyna się szukanie. Kara −5 u Tessenu zostaje, bo reputacji efekt nie rusza. Ślad (`QuickhackTraced`) działa jak przy każdym quickhacku.
+- **Bez XP i bez łańcucha:** auto nie ma klucza wroga, więc `grantQuickhackXp` nic nie daje, a `Chain` nie znajduje drugiego celu tego rodzaju.
+- **Zapis bez nowej wersji:** cel wysyłania w zapisie to `vehicle:driven`, czyli auto z `session.driving`. Gra zapisana w trakcie wysyłania kończy je po wczytaniu, inaczej niż cel `#<id>` (G-194). `Upload.hackId` przyjmuje jedną wartość więcej, bez nowego pola, jak Datsun 4.12. Stan lokalizatora jest w zapisie od v55.
+- **HUD:** karta skanera z rodzajem `scan.kind.vehicle` i nazwą radiowozu; renderer nie podświetla auta, w którym graczka siedzi (`scanClassOfTarget` daje null dla `vehicle`).
+
