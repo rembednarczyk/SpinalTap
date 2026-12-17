@@ -4097,6 +4097,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: police-over-tiles:516 zielony na mapie z Niecałą bez podnoszenia progu
 - 17.12 weryfikator: NIE PRZYJĘTE, test zawężony bez poprawki w sim; wraca do autora (poprawka w sim, limit 300 s zostaje).
+- 17.12 autor: przesunięcie rewiru nie wystarczy (Krakowskie min. 326 s w głównej sieci); użytkownik wybrał skręt Al. Solidarności → Wodopojna/Świętoduska (b), hash zatwierdzony z góry.
 
 ### G-1430 Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
 - Ważność: S4 · Zasięg: krakowskie-0-1, x -60..-40, z 155..160
@@ -4348,6 +4349,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1470 determinism.test nie obejmuje ruchu miejskiego
 - Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts
 - Opis: Złoty hash liczy podłogę (FLOOR) bez ruchu aut w mieście, więc niezmieniony hash nie świadczy, że ruch jest ten sam. Luka w teście: brak skrótu stanu ruchu miejskiego.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1471 Test dojazdu do rewiru pomija węzły bez drogi
+- Ważność: S4 · Zasięg: packages/sim/test/police-over-tiles.test.ts (dearest way to each beat)
+- Opis: Węzły bez drogi do rewiru nie liczą się, więc ślepe zakończenia na brzegu mapy ukrywają złe połączenia grafu radiowozów; każda nowa dzielnica może je odsłonić (G-1429 przy Niecałej). Test powinien zgłaszać węzły głównej sieci bez drogi.
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
