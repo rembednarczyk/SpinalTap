@@ -45,6 +45,8 @@ export class HeatHud implements HudPart {
           ctx.toast("heat", this.t("heat.reported", reported), this.t("heat.reportedText"));
         }
       }),
+      // A patrol car on its beat reports in and joins the chase (ADR-0116 stage 8b): the dispatch's radio.
+      bus.on("PoliceJoined", () => ctx.toast("heat", this.t("heat.radioJoined"), this.t("heat.radioJoinedText"))),
       bus.on("EntityKilled", (e) => {
         this.witnesses.delete(e.entityId);
         this.observers.delete(e.entityId);

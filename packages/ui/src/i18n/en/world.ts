@@ -431,6 +431,8 @@ export const enWorld = {
   "heat.chaseText": "District security is looking for you",
   "heat.reported": "{channel}: {crime}",
   "heat.reportedText": "Reported to security",
+  "heat.radioJoined": "Tessen radio: a patrol car joins the chase",
+  "heat.radioJoinedText": "A unit on its beat saw you",
   "heat.tessenHunt": "Tessen is on your trail",
   "heat.tessenHuntText": "A Tessen squad is on its way to you",
   "heat.channel.civilian": "A witness called it in",

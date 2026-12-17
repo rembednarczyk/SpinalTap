@@ -429,6 +429,8 @@ export const plWorld = {
   "heat.chaseText": "Ochrona dystryktu cię szuka",
   "heat.reported": "{channel}: {crime}",
   "heat.reportedText": "Zgłoszone ochronie",
+  "heat.radioJoined": "Radio Tessenu: radiowóz dołącza do pościgu",
+  "heat.radioJoinedText": "Patrol z trasy cię zauważył",
   "heat.tessenHunt": "Tessen na twoim tropie",
   "heat.tessenHuntText": "Oddział Tessen jest w drodze po ciebie",
   "heat.channel.civilian": "Świadek zadzwonił",
