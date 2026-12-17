@@ -1,12 +1,12 @@
 import type { DomainEvents } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { type Simulation, ground } from "../src";
+import { type Entity, type Simulation, ground } from "../src";
 import { stopsOf } from "../src/world/police-chase";
 import { WARN_SECONDS, warningOf } from "../src/systems/police-armed";
 import { STOP_SECONDS } from "../src/systems/police-stop";
 import { patrol as guardAt } from "./takedown-scenes";
 import { press, record } from "./strike-helpers";
-import { reload } from "./contract-save-helpers";
+import { hash, reload } from "./contract-save-helpers";
 import { armedSim, run, teleportPlayer } from "./helpers";
 import { patchDomain } from "./perk-scenes";
 import { patrolBehind, patrolCar } from "./police-road-scenes";
@@ -38,6 +38,18 @@ const onFoot = (watched: boolean, tessen = 20): Simulation => {
   sim.step();
   if (watched) guardAt(sim, GUARD, ground(TYSIACLECIA.x, TYSIACLECIA.z + 10), Math.PI);
   return sim;
+};
+
+/**
+ * Out of her car where it stood, the pistol in hand: the car gone and her out of its seat. Left seated in no car, she was
+ * no body in a unit's way, and a load (which seats her in no car) made her one (G-1436).
+ */
+const outOf = (sim: Simulation, car: Entity): void => {
+  sim.session.driving = null;
+  sim.world.remove(car);
+  const her = sim.player()!;
+  delete her.seated;
+  delete her.carPose;
 };
 
 /** Steps on till the warning is given (at most `n`). */
@@ -83,8 +95,7 @@ describe("a weapon in her hand before Tessen's patrol (ADR-0116 stage 8d1)", () 
   it("Tessen neutral (0): a patrol car's crew still warns her, and 4 s on reports brandishing, heat 1", () => {
     const { sim, car } = patrolBehind(15, 30, 4);
     expect(sim.domain.reputation.tessen).toBe(0);
-    sim.session.driving = null;
-    sim.world.remove(car);
+    outOf(sim, car);
     const id = patrolCar(sim)!.id;
     const warnings = record(sim, "PoliceWarning");
     const seen = reported(sim);
@@ -124,9 +135,7 @@ describe("a weapon in her hand before Tessen's patrol (ADR-0116 stage 8d1)", () 
 
   it("a patrol car's crew sees it: warned, put away, the car sets off to check her; she walks off, evading a check, heat 1 and the car on the hunt", () => {
     const { sim, car } = patrolBehind(15, 30, 4);
-    // Out of the car and on her feet where it stood, the pistol in hand.
-    sim.session.driving = null;
-    sim.world.remove(car);
+    outOf(sim, car);
     const id = patrolCar(sim)!.id;
     const warnings = record(sim, "PoliceWarning");
     const seen = reported(sim);
@@ -143,21 +152,24 @@ describe("a weapon in her hand before Tessen's patrol (ADR-0116 stage 8d1)", () 
     expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
   });
 
-  it("saved and loaded in the warning, the warning runs out the same: the same report on the same step, the same domain", () => {
+  // The patrol is no part of a save (the traffic's, ADR-0050): the loaded game puts it on its timetable, where it joins the hunt from (G-1436).
+  it("saved and loaded in the warning, the warning runs out the same: the same report on the same step, the patrol joins the hunt alike, the same game", () => {
     const { sim, car } = patrolBehind(15, 30, 4);
-    sim.session.driving = null;
-    sim.world.remove(car);
+    outOf(sim, car);
+    const id = patrolCar(sim)!.id;
     untilWarned(sim);
     run(sim, 60);
     const loaded = reload(sim);
     const [a, b] = [reported(sim), reported(loaded)];
+    const [joined, rejoined] = [record(sim, "PoliceJoined"), record(loaded, "PoliceJoined")];
     for (let i = 0; i < WARN_STEPS; i++) {
       sim.step();
       loaded.step();
       expect(b).toEqual(a);
-      expect(loaded.domain.flags).toEqual(sim.domain.flags);
-      expect(loaded.domain.heat).toEqual(sim.domain.heat);
+      expect(rejoined).toEqual(joined);
+      expect(hash(loaded)).toBe(hash(sim));
     }
     expect(a).toEqual([expect.objectContaining({ crime: "brandishing", channel: "patrol" })]);
+    expect(joined).toEqual([expect.objectContaining({ vehicleId: id })]);
   });
 });
