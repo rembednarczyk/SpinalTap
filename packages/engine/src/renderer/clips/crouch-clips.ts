@@ -43,28 +43,57 @@ interface CrouchState {
   off: number;
   /** How far down the hips are shown this frame, 0 standing to 1 as low as the full crouch. */
   down: number;
+  /** The kneel's clips, chosen as it goes down (a pistol in the hand or not). */
+  set: KneelSet;
 }
 const states = new WeakMap<CharacterRig, CrouchState>();
 
-/** The kneel's mean drop in leg lengths (negative). */
-const KNEEL = (() => {
-  const { hips, frames } = BODY_CLIPS.crouchIdle;
+/** A clip's mean drop of the hips in leg lengths (negative). */
+const meanDrop = ({ hips, frames }: BodyClip): number => {
   let sum = 0;
   for (let f = 0; f < frames; f++) sum += hips[f * 3 + 1]!;
   return sum / frames;
-})();
+};
 
-const depths = new WeakMap<CharacterRig, { readonly hip: number; readonly knee: number; readonly depth: number }>();
+/**
+ * A kneel's clips: down onto the knee (`back`: the rise played backwards), the kneel and up again,
+ * and the kneel's mean drop (leg lengths, negative), which its depth is scaled from.
+ */
+interface KneelSet {
+  readonly down: BodyClip;
+  readonly back: boolean;
+  readonly idle: BodyClip;
+  readonly up: BodyClip;
+  readonly kneel: number;
+}
+/** The rifle pack's kneel, for anyone with no pistol in the hand. */
+const RIFLE: KneelSet = { down: BODY_CLIPS.crouchDown, back: false, idle: BODY_CLIPS.crouchIdle, up: BODY_CLIPS.crouchUp, kneel: meanDrop(BODY_CLIPS.crouchIdle) };
+/**
+ * With the pistol drawn (stage B, candidate 1): “Pistol Kneeling Idle” and “Pistol Kneel To Stand”,
+ * which starts from that kneel (the rifle's rise from a deeper squat); the pack's “stand to kneel”
+ * does not load, so the rise played backwards takes her down. The kneel is 15 cm higher in the file
+ * than the rifle's: laid as deep as the crouch, it is laid deeper.
+ */
+const PISTOL: KneelSet = { down: BODY_CLIPS.pistolKneelUp, back: true, idle: BODY_CLIPS.pistolKneelIdle, up: BODY_CLIPS.pistolKneelUp, kneel: meanDrop(BODY_CLIPS.pistolKneelIdle) };
+/** A pistol in the hand, drawn (not a long gun, a melee weapon or bare fists). */
+const pistolDrawn = (rig: CharacterRig): boolean => rig.aiming && rig.grip === null && !rig.melee && !rig.emptyHand && rig.drawn >= 0.5;
+export const kneelSetOf = (rig: CharacterRig): KneelSet => (pistolDrawn(rig) ? PISTOL : RIFLE);
+
+/** The move's clip `t` seconds in: the down clip played backwards where it is the rise. */
+const sampleMove = (set: KneelSet, move: "down" | "up", t: number): BodyFrame =>
+  move === "up" ? sampleBody(set.up, t, false) : sampleBody(set.down, set.back ? set.down.cycle - t : t, false);
+
+const depths = new WeakMap<CharacterRig, { readonly hip: number; readonly knee: number; readonly kneel: number; readonly depth: number }>();
 /**
  * How deep the clips are laid for this rig: the kneel as low as its full crouch, no lower. Kept per
  * rig while its build stays: the hips' height and the thigh (`fullCrouchDrop` reads both).
  */
-export const crouchDepth = (rig: CharacterRig): number => {
+export const crouchDepth = (rig: CharacterRig, kneel = RIFLE.kneel): number => {
   const [hip, knee] = [rig.legL.position.y, rig.kneeL.position.y];
   const kept = depths.get(rig);
-  if (kept?.hip === hip && kept.knee === knee) return kept.depth;
-  const depth = Math.min(1, Math.max(0, fullCrouchDrop(rig) / (KNEEL * RIG_LEG)));
-  depths.set(rig, { hip, knee, depth });
+  if (kept?.hip === hip && kept.knee === knee && kept.kneel === kneel) return kept.depth;
+  const depth = Math.min(1, Math.max(0, fullCrouchDrop(rig) / (kneel * RIG_LEG)));
+  depths.set(rig, { hip, knee, kneel, depth });
   return depth;
 };
 
@@ -79,10 +108,10 @@ const timeAtHeight = (clip: BodyClip, y: number, depth: number): number => {
 
 /** The frame of the crouch, whether it is easing out (the rise over) and how far down on the knee it is (0..1); null standing. */
 const frameOf = (rig: CharacterRig, s: CrouchState): { readonly frame: BodyFrame; readonly out: boolean; readonly kneel: number } | null => {
-  const { crouchDown: down, crouchUp: up, crouchIdle: idle } = BODY_CLIPS;
-  if (s.move === "up") return { frame: sampleBody(up, s.t, false), out: s.t >= up.cycle, kneel: Math.max(0, 1 - s.t / up.cycle) };
+  const { down, up, idle } = s.set;
+  if (s.move === "up") return { frame: sampleMove(s.set, "up", s.t), out: s.t >= up.cycle, kneel: Math.max(0, 1 - s.t / up.cycle) };
   if (s.crouch < HALF) return null;
-  if (s.move === "down" && s.t < down.cycle) return { frame: sampleBody(down, s.t, false), out: false, kneel: s.t / down.cycle };
+  if (s.move === "down" && s.t < down.cycle) return { frame: sampleMove(s.set, "down", s.t), out: false, kneel: s.t / down.cycle };
   return { frame: sampleBody(idle, rig.time + figureSeed(rig) * idle.cycle, true), out: false, kneel: 1 };
 };
 
@@ -90,7 +119,7 @@ const frameOf = (rig: CharacterRig, s: CrouchState): { readonly frame: BodyFrame
 const moveFrom = (before: number, c: number): Move | undefined => (before < HALF && c >= HALF ? "down" : before >= HALF && c < HALF ? "up" : undefined);
 
 /** Steps the state by a frame: a move started where its clip's hips are as high as shown, or time on. Whether one started. */
-const step = (s: CrouchState, crouch: number, dt: number, standing: number, depth: number): boolean => {
+const step = (rig: CharacterRig, s: CrouchState, crouch: number, dt: number, standing: number): boolean => {
   const started = moveFrom(s.crouch, crouch);
   s.crouch = crouch;
   if (started === undefined) {
@@ -98,7 +127,12 @@ const step = (s: CrouchState, crouch: number, dt: number, standing: number, dept
     return false;
   }
   s.move = started;
-  s.t = timeAtHeight(started === "down" ? BODY_CLIPS.crouchDown : BODY_CLIPS.crouchUp, s.shown, depth);
+  // The kneel goes down with the hands as they are now, and up as it went down.
+  if (started === "down") s.set = kneelSetOf(rig);
+  const depth = crouchDepth(rig, s.set.kneel);
+  const clip = started === "down" ? s.set.down : s.set.up;
+  const at = timeAtHeight(clip, s.shown, depth);
+  s.t = started === "down" && s.set.back ? clip.cycle - at : at;
   // Still, the clip has the figure from the height it stood at, not eased in under the procedural crouch.
   s.w = Math.max(s.w, standing);
   return true;
@@ -113,11 +147,11 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   const b = rig.body;
   let s = states.get(rig);
   if (!s) {
-    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y, off: 0, down: crouch };
+    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y, off: 0, down: crouch, set: kneelSetOf(rig) };
     states.set(rig, s);
   }
-  const depth = crouchDepth(rig);
-  const started = step(s, crouch, dt, standing, depth);
+  const started = step(rig, s, crouch, dt, standing);
+  const depth = crouchDepth(rig, s.set.kneel);
   const before = s.shown;
   const f = frameOf(rig, s);
   if (f) s.w += ((f.out ? 0 : standing) - s.w) * Math.min(1, dt * EASE);

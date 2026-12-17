@@ -376,6 +376,28 @@
         1.17
       ],
       "hipsFrom": "first"
+    },
+    "reload": {
+      "file": "Basic Shooter Pack/reloading.fbx",
+      "mode": "delta",
+      "fps": 15
+    },
+    "rifleAim": {
+      "file": "Basic Shooter Pack/rifle aiming idle.fbx",
+      "mode": "pose",
+      "fps": 10
+    },
+    "pistolKneelIdle": {
+      "file": "pistol/Pistol Kneeling Idle.fbx",
+      "mode": "pose",
+      "fps": 10,
+      "hipsFrom": "stand"
+    },
+    "pistolKneelUp": {
+      "file": "pistol/Pistol Kneel To Stand.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "stand"
     }
   }
 }
