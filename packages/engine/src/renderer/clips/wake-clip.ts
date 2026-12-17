@@ -68,11 +68,12 @@ export const wakeEyeOf = (rig: CharacterRig): { readonly eye: Vector3; readonly 
 /** What the waking shows of the player the camera follows: her head's eye for the camera, the blur for the picture. */
 export interface WakeSinks {
   wakeEye: { readonly eye: Vector3; readonly look: Vector3; readonly weight: number } | null;
-  setWake(amount: number): void;
+  /** The blur over the picture (`GameplayFxState.wake`). */
+  wake: number;
 }
 
 /** One frame of the camera's target's waking, after the characters were posed: `seconds` null when she is not waking. */
-export const syncWake = (seconds: number | null, rig: CharacterRig | null, camera: Pick<WakeSinks, "wakeEye">, fx: Pick<WakeSinks, "setWake">): void => {
+export const syncWake = (seconds: number | null, rig: CharacterRig | null, camera: Pick<WakeSinks, "wakeEye">, fx: Pick<WakeSinks, "wake">): void => {
   camera.wakeEye = seconds !== null && rig ? { ...wakeEyeOf(rig), weight: wakeEyeWeight(seconds) } : null;
-  fx.setWake(seconds === null ? 0 : wakeBlur(seconds));
+  fx.wake = seconds === null ? 0 : wakeBlur(seconds);
 };

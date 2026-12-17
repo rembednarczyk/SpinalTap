@@ -474,7 +474,7 @@ export class BabylonRenderer implements RenderPort {
     if (this.map.current) (this.platforms ??= this.platformViews()).update();
     const target = this.cameraTargetTransform;
     const id = this.cameraTarget;
-    syncWake(id === null ? null : this.activities.wakeOf(id), id === null ? null : this.characters.rigOf(id), this.rig, this.fx);
+    syncWake(id === null ? null : this.activities.wakeOf(id), id === null ? null : this.characters.rigOf(id), this.rig, this.fx.fx);
     this.rig.update(target, dt);
     this.metro.afterCamera();
     // Shadow and light slots follow what the camera looks at (the player, the metro car or the fixed

@@ -130,7 +130,8 @@ export class ScreenFx {
   readonly grading: Grading;
   /** Every effect that brightens the frame asks here first: three flashes a second at most. */
   private readonly limiter = new FlashLimiter();
-  private readonly fx = new GameplayFxState(this.limiter);
+  /** The gameplay post-process's state; the renderer sets its `wake` (the first waking's blur) each frame. */
+  readonly fx = new GameplayFxState(this.limiter);
   private readonly fxPost: GameplayPost;
   private readonly effects: Effects;
   /** Flames at the muzzles and their smoke. */
@@ -374,11 +375,6 @@ export class ScreenFx {
   }
 
   /** A gameplay moment over the whole frame (ADR-0030): a hit, a quickhack, heat. */
-  /** The first waking's blur over the picture (decision of 17.12), 0 without. */
-  setWake(amount: number): void {
-    this.fx.wake = amount;
-  }
-
   gameplayFx(e: GameplayFxEvent): void {
     switch (e.kind) {
       case "player-hurt":
