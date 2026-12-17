@@ -75,7 +75,7 @@ export const pl = {
   "help.move": "ruch",
   "help.sprint": "sprint",
   "help.jump": "skok",
-  "help.crouch": "kucanie",
+  "help.crouch": "kucanie (w biegu: przewrót)",
   "help.fireAim": "strzał / celowanie",
   "help.reload": "przeładowanie",
   "help.interact": "interakcja",

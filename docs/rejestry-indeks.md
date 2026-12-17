@@ -23,8 +23,14 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 17.12 (52):
+Decyzje z 7 dni do 17.12 (58):
+- 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
+- 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
+- 17.12 · Okno walki po ciosie pięścią (17.12)
+- 17.12 · Hasze ADR-ów w toku (17.12)
+- 17.12 · Drabina, skrzynie i osłona, ADR-0127–0129 (17.12)
 - 17.12 · Budżet wydajności po E5 (17.12)
+- 17.12 · Pominięcie walki, Blender i hash torby (17.12)
 - 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
 - 16.12 · Tolerancja gangu po przestępstwie na jego terenie (16.12, ADR-0116/ADR-0091)
 - 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
@@ -77,7 +83,7 @@ Decyzje z 7 dni do 17.12 (52):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (527: ID · ważność · status · pakiet · tytuł)
+## Glitche (529: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -605,6 +611,8 @@ Decyzje z 7 dni do 17.12 (52):
 - G-1322 · S3 · zgłoszone · packages/sim · Policja: drugi radiowóz oddziału 3 spóźniony o 10–25 s, przy ziarnie 2 tylko je…
 - G-1323 · S4 · zgłoszone · packages/sim · Zmiana celu GPS bez resetu może zostawić dzierżawę strony starego wyszukiwania…
 - G-1324 · S3 · w naprawie · sim (presentation/render-sync) · Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była…
+- G-1335 · S3 · zgłoszone · packages/engine · Chód w kucki bez pięści: kostka pod podłogą przez kilka klatek
+- G-1336 · S4 · zgłoszone · packages/engine · Kuc z pięściami w gardzie: kostka pod podłogą przy schodzeniu, tylna stopa za w…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -616,7 +624,7 @@ Decyzje z 7 dni do 17.12 (52):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (171: data · początek wpisu)
+## Decyzje (177: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -788,7 +796,13 @@ Decyzje z 7 dni do 17.12 (52):
 - 16.12 · Walka wręcz: pięści i broń biała (16.12)
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
+- 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
+- 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
+- 17.12 · Okno walki po ciosie pięścią (17.12)
+- 17.12 · Hasze ADR-ów w toku (17.12)
+- 17.12 · Drabina, skrzynie i osłona, ADR-0127–0129 (17.12)
 - 17.12 · Budżet wydajności po E5 (17.12)
+- 17.12 · Pominięcie walki, Blender i hash torby (17.12)
 
 ## Topografia (390: ID · miejsce · status)
 

@@ -37,7 +37,7 @@ export const syncPlayerWeapon = (domain: DomainState, c: Combatant): boolean => 
     if (intoEmptyHand) c.holstered = true;
     c.drawing = stats && !c.holstered ? stats.drawTime : 0;
   }
-  if (c.holstered || stats?.id !== "fists") c.struck = false;
+  if (c.holstered || stats?.id !== "fists") c.fistFight = 0;
   c.uid = uid;
   c.slot = slot;
   c.weapon = stats?.id ?? null;
@@ -46,11 +46,21 @@ export const syncPlayerWeapon = (domain: DomainState, c: Combatant): boolean => 
 };
 
 /**
- * Does the player show a weapon in hand to those who watch (a disguise, a gang's warning, a
- * witness, a technician)? Raised fists do only once they have thrown a blow (ADR-0125, the user's
- * decision of 16.12); lowered or swapped, they are neutral again.
+ * How long she stays in the fight after her last blow with the fists (s): the user's proposal of
+ * 17.12 (ADR-0125 p. 3a). Each blow starts it over; after it the fists are neutral again.
  */
-export const weaponShown = (c: Combatant | undefined): boolean => !!c?.weapon && !c.holstered && (c.weapon !== "fists" || c.struck === true);
+export const FIST_COMBAT_TIME = 15;
+
+/** Is the player in a fist fight: a blow thrown less than `FIST_COMBAT_TIME` ago, the fists still up? */
+export const inFistFight = (c: Combatant | undefined): boolean => c?.weapon === "fists" && !c.holstered && (c.fistFight ?? 0) > 0;
+
+/**
+ * Does the player show a weapon in hand to those who watch (a disguise, a gang's warning, a
+ * witness, a technician)? Raised fists do only in the fight after a blow (ADR-0125, the user's
+ * decision of 16.12 and proposal of 17.12); lowered, swapped or `FIST_COMBAT_TIME` after the last
+ * blow, they are neutral again.
+ */
+export const weaponShown = (c: Combatant | undefined): boolean => !!c?.weapon && !c.holstered && (c.weapon !== "fists" || inFistFight(c));
 
 /** Rounds in the magazine: the player's from the weapon instance, an NPC's from the combatant. */
 export const loadedOf = (ctx: SimContext, e: Entity): number => {

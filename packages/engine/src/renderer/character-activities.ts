@@ -5,6 +5,7 @@ import { type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshB
 import { ActivityProps, PROP_DRAW_DISTANCE } from "./activity-props";
 import { applyActivityPose } from "./activity-rig";
 import { handAtLips, layActivityClip } from "./clips/activity-clips";
+import { poseWake } from "./clips/wake-clip";
 import type { CharacterRig } from "./character-rig";
 import type { HumanoidRetarget } from "./model-rig";
 
@@ -43,6 +44,8 @@ export type CameraPosition = () => { readonly x: number; readonly y: number; rea
  */
 export class CharacterActivities {
   private readonly doing = new Map<EntityId, Doing>();
+  /** Seconds into the first waking (decision of 17.12) of the characters in it: its own clip, outside the blend. */
+  private readonly waking = new Map<EntityId, number>();
   private readonly props: ActivityProps;
 
   constructor(
@@ -55,6 +58,11 @@ export class CharacterActivities {
 
   /** The character now does `activity` (null: back to walking and standing). */
   set(id: EntityId, activity: ActivityId | null, options: ActivityOptions = {}): void {
+    if (activity === "wake") {
+      if (!this.waking.has(id)) this.waking.set(id, 0);
+      return;
+    }
+    this.waking.delete(id);
     let d = this.doing.get(id);
     if (!d) {
       if (activity === null) return;
@@ -72,7 +80,12 @@ export class CharacterActivities {
 
   /** What the character is doing now (debug and tests). */
   activityOf(id: EntityId): ActivityId | null {
-    return this.doing.get(id)?.blend.target ?? null;
+    return this.waking.has(id) ? "wake" : (this.doing.get(id)?.blend.target ?? null);
+  }
+
+  /** Seconds into the first waking of the character, null when it is not waking. */
+  wakeOf(id: EntityId): number | null {
+    return this.waking.get(id) ?? null;
   }
 
   get count(): number {
@@ -81,6 +94,7 @@ export class CharacterActivities {
 
   /** Drops a character's activity and its props, before its rig (or its model) goes. */
   forget(id: EntityId): void {
+    this.waking.delete(id);
     const d = this.doing.get(id);
     if (!d) return;
     this.dropProps(d);
@@ -89,6 +103,7 @@ export class CharacterActivities {
 
   clear(): void {
     for (const id of [...this.doing.keys()]) this.forget(id);
+    this.waking.clear();
   }
 
   /**
@@ -96,6 +111,12 @@ export class CharacterActivities {
    * the walk. `retarget` is the imported model dressed over the rig, if any.
    */
   apply(id: EntityId, rig: CharacterRig, speed: number, dt: number, retarget: HumanoidRetarget | null, clock = dt): void {
+    const waking = this.waking.get(id);
+    if (waking !== undefined) {
+      this.waking.set(id, waking + dt);
+      poseWake(rig, waking + dt);
+      return;
+    }
     const d = this.doing.get(id);
     if (!d) return;
     const showing = stepBlend(d.blend, dt, speed > MOVING, clock);

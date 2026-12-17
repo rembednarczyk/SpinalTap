@@ -63,6 +63,7 @@ Strzelba (jeśli osobna): Shotgun Idle, Shoot Shotgun, Shotgun Reload.
 1. Punching (2–3 ciosy), Cross Punch, Hook
 2. Melee: Stab / Knife Attack, Sword Slash (pod pałkę/ostrze), Kick
 3. Block / Blocking, Dodge (unik w bok i do tyłu)
+   - Przewrotka (ADR-0126, 17.12): „falling to roll” z `Action Adventure Pack (1)`, wpis `dodgeRoll` przycięty polami `from`/`to` manifestu do 0,1–1,17 s (sam przewrót, bez spadania); alternatywa „standing dive forward” z `Pro Longbow Pack` (szczupak).
 4. Hit Reaction (trafienie z przodu, z tyłu), Big Hit / Knocked Down
 5. Takedown / chwyt od tyłu: szukać haseł Choke, Grab, Stealth Kill (dwa klipy: atakujący i ofiara, jeśli są w parze)
 6. Getting Up (wstawanie po powaleniu)
@@ -83,6 +84,7 @@ Strzelba (jeśli osobna): Shotgun Idle, Shoot Shotgun, Shotgun Reload.
 
 ## H. Tłum i życie miasta (ADR-0040, ADR-0041, ADR-0058 etap 8)
 1. Sitting Idle (ławka), Sit Down / Stand Up (siadanie i wstawanie)
+   - Pobrane 17.12: `wybudzenie/Stand Up.fbx` (wstawanie z leżenia na plecach, 30 kl./s, 249 klatek) jako `standUp`, przycięte do 6,5 s (`"until"` w manifeście; po 7 s postać kładzie się z powrotem): pierwsze wybudzenie na materacu w klinice. Drugi wariant `Stand Up (1).fbx` zaczyna od siedzenia z biodrami 78 cm nad podłogą (wysoki stołek), nieużyty.
 2. Sitting Talking, Sitting Drinking
 3. Leaning On Wall (opieranie o ścianę), Smoking Idle (opcjonalnie, styl cyberpunk)
 4. Standing Conversation (para), Phone Call
@@ -99,7 +101,10 @@ Najpierw A i B (zgłoszenie: chód w bok, chód w kucki), potem D (broń w ruchu
 
 ## Kandydaci animacji
 Klipy z Dysku (16.12), które pasowałyby do gry, a nie są jeszcze wdrożone. Zgłasza agent przy imporcie, decyzję podejmuje użytkownik.
-1. `pistol/Pistol Kneel To Stand` (z `Pistol Kneeling Idle`): wstawanie zaczyna się od klęku na kolano, a „Crouch To Stand” z etapu A od głębszego przysiadu (biodra 11 cm wyżej, przeskok na początku wstawania); dla postaci z pistoletem także klęk z pistoletem.
+1. Wdrożone w etapie B (ADR-0090 p. 16) dla postaci z pistoletem w ręce. `pistol/Pistol Kneel To Stand` (z `Pistol Kneeling Idle`): wstawanie zaczyna się od klęku na kolano, a „Crouch To Stand” z etapu A od głębszego przysiadu (biodra 11 cm wyżej, przeskok na początku wstawania); dla postaci z pistoletem także klęk z pistoletem.
 2. `Action Adventure Pack/stand to cover`, `left cover sneak`, `right cover sneak`, `cover to stand`: wejście za osłonę i krok wzdłuż niej dla strzelców z ADR-0089 i gracza przy niskiej osłonie.
-3. `Action Adventure Pack/falling to roll`: przewrót po lądowaniu z wysoka w biegu (dziś twarde lądowanie albo proceduralny przysiad).
+3. Wdrożone w etapie B (ADR-0090 p. 16). `Action Adventure Pack/falling to roll`: przewrót po lądowaniu z wysoka w biegu (dziś twarde lądowanie albo proceduralny przysiad).
 4. `Farming Pack/holding idle`, `holding walk`, `holding turn left/right`: postój i chód z czymś w rękach (torba, skrzynka) dla przechodniów z zakupami (H6).
+5. `Farming Pack/box idle`, `box walk arc`, `box turn`: postój, chód i obrót ze skrzynką przed sobą (tragarze na targu); wymaga czynności „carry” w ADR-0040 (core i sim).
+6. `_root/Climbing To Top` i `_root/Jumping Down`: wyjście z drabiny górą (dziś krok z drabiny 0,6 s w symulacji, klip trwa kilka sekund) i zeskok; wymaga stanu wyjścia lub zeskoku w `Transform` (port renderera).
+7. `rifle/Rifle Aim To Down`: opuszczenie karabinu z celowania do niskiej gotowości (dziś proceduralne).

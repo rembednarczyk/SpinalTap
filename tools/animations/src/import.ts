@@ -33,6 +33,8 @@ const POINTS: Readonly<Record<LegJoint | ArmPoint | "hips" | "neck", string>> = 
   fingerR: "RightHandMiddle1",
 };
 const TURNS = { head: "Head" } as const;
+/** The right hand's knuckles, read only for a clip with `"grip": true` (a weapon in that hand). */
+const GRIP = { indexR: "RightHandIndex1", pinkyR: "RightHandPinky1" } as const;
 
 interface Sampled {
   readonly cycle: number;
@@ -47,13 +49,14 @@ interface Sampled {
 /** Seconds of a clip to take, from and to (the whole clip without). */
 type Window = readonly [number, number];
 
-const sample = (file: string, fps: number, turned = false, window?: Window): Sampled => {
+const sample = (file: string, fps: number, turned = false, window?: Window, grip = false): Sampled => {
   const buf = readFileSync(file);
   const group = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), "");
   const clip = group.animations[0];
   if (!clip) throw new Error(`no animation in ${file}`);
   const nodes = new Map<string, THREE.Object3D>();
-  const names = { ...POINTS, ...TURNS };
+  const points: Readonly<Record<string, string>> = grip ? { ...POINTS, ...GRIP } : POINTS;
+  const names = { ...points, ...TURNS };
   group.traverse((o) => {
     for (const [k, n] of Object.entries(names)) if (o.name === `mixamorig${n}`) nodes.set(k, o);
   });
@@ -71,7 +74,7 @@ const sample = (file: string, fps: number, turned = false, window?: Window): Sam
   const [from, to] = window ?? [0, clip.duration];
   const cycle = Math.min(to, clip.duration) - from;
   const frames = Math.max(1, Math.round(cycle * fps));
-  const paths = new Map<string, number[]>(Object.keys(POINTS).map((k) => [k, []]));
+  const paths = new Map<string, number[]>(Object.keys(points).map((k) => [k, []]));
   const turns = { head: [] as number[] };
   const v = new THREE.Vector3();
   const pose = (t: number) => {
@@ -96,7 +99,7 @@ const sample = (file: string, fps: number, turned = false, window?: Window): Sam
   };
   for (let f = 0; f < frames; f++) {
     pose(from + (f * cycle) / frames);
-    for (const k of Object.keys(POINTS)) paths.get(k)!.push(...where(k));
+    for (const k of Object.keys(points)) paths.get(k)!.push(...where(k));
     for (const k of Object.keys(TURNS) as (keyof typeof TURNS)[]) turns[k].push(...turn(k));
   }
   pose(from + cycle - 1e-4);
@@ -112,7 +115,7 @@ if (!dir) throw new Error("usage: node tools/animations/src/import.ts <dir with 
 const onlyAt = process.argv.indexOf("--only");
 const only = onlyAt > 0 ? new Set((process.argv[onlyAt + 1] ?? "").split(",").filter(Boolean)) : null;
 type Source = string | { readonly file: string; readonly mirror?: boolean; readonly turn?: boolean };
-type BodySource = { readonly file: string; readonly mode: BodyMode; readonly fps?: number; readonly turn?: boolean; readonly hipsFrom?: HipsFrom; readonly inPlace?: boolean; readonly window?: Window };
+type BodySource = { readonly file: string; readonly mode: BodyMode; readonly fps?: number; readonly turn?: boolean; readonly hipsFrom?: HipsFrom; readonly inPlace?: boolean; readonly window?: Window; readonly grip?: boolean };
 const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { clips: Record<string, Source>; body: Record<string, BodySource> };
 
 const legs: Record<string, LegClip> = {};
@@ -154,9 +157,9 @@ for (const [name, src] of Object.entries(manifest.body)) {
     if (bodyKept!.clips[name]) [body[name], bodySources[name]] = [bodyKept!.clips[name]!, bodyKept!.sources[name] ?? ""];
     continue;
   }
-  const s = sample(join(dir, src.file), src.fps ?? 30, src.turn ?? false, src.window);
+  const s = sample(join(dir, src.file), src.fps ?? 30, src.turn ?? false, src.window, src.grip ?? false);
   const bind = { hips: s.bind.get("hips")!, neck: s.bind.get("neck")!, shoulderL: s.bind.get("shoulderL")!, shoulderR: s.bind.get("shoulderR")! };
-  const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, neck: s.paths.get("neck")!, bind, head: s.turns.head, arms: pick(s, ARM_POINTS), legs: pick(s, LEG_JOINTS) };
+  const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, neck: s.paths.get("neck")!, bind, head: s.turns.head, arms: pick(s, ARM_POINTS), legs: pick(s, LEG_JOINTS), ...(src.grip ? { grip: { index: s.paths.get("indexR")!, pinky: s.paths.get("pinkyR")! } } : {}) };
   if (src.inPlace) {
     const { raw: still, turn } = withoutTurn(raw);
     body[name] = { ...toBodyClip(still, src.mode, src.hipsFrom), turn: Math.round(turn * 1000) / 1000 };

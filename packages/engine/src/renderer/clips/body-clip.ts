@@ -24,4 +24,9 @@ export interface BodyClip {
   readonly gun: readonly number[];
   /** Radians a turn on the spot turns about +Y in a loop (left positive), taken out of the clip: the game turns the figure. */
   readonly turn?: number;
+  /**
+   * Per frame the unit direction in the chest's frame of the handle in the right fist, from the
+   * little finger's knuckle to the index's (clips with a weapon in hand, ADR-0125 stage 2).
+   */
+  readonly grip?: readonly number[];
 }

@@ -58,7 +58,7 @@ export const RENDERER_READ_REACH = 94;
  * them together), whose streets the title's backdrop shows. A load elsewhere brings its own tiles in behind the loading
  * screen (`MapTileStream.bring`).
  */
-export const MAP_BOOT_AT = { x: 319.6, z: -64.9 } as const;
+export const MAP_BOOT_AT = { x: 321.3, z: -65.0 } as const;
 
 /** The content tiles a start at `at` holds: those within `MAP_TILE_DRAW_RADIUS` and the tiles their content reads (`CONTENT_REACH`), in the index's order. */
 export const firstMapTiles = (index: MapTileIndex, at: { readonly x: number; readonly z: number }): MapTileId[] =>

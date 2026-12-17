@@ -93,11 +93,25 @@ const drawn = (p: StaticProp): StaticProp => ({ ...p, scenery: true });
 const indoor = (props: readonly StaticProp[]): StaticProp[] =>
   props.map((p) => ({ ...p, interior: true, ...(p.view.kind === "block" ? { view: { ...p.view, interior: true } } : {}) }));
 
-/** Where Seki wakes up: on the treatment chair, facing the length of the room. */
 export const CLINIC_CHAIR_TOP = 0.45;
-export const CLINIC_WAKE_SPOT: Vec3 = at(CLINIC, -14.6, CLINIC_CHAIR_TOP, 2.6);
-/** Yaw of the wake-up: along the chair, towards its foot. */
-export const CLINIC_WAKE_YAW = Math.PI / 2;
+/**
+ * Where Seki wakes up (decision of 17.12): on a low mattress on the surgery's floor north of the chair,
+ * her head towards the partition, her feet off its west end. The "Stand Up" clip gets her up on the plane
+ * she lies on, her hips 0.8 m towards her feet; she lies so far down the mattress that her feet stand on
+ * the floor past its end (the renderer lowers her by its height as she sits up). The spawn is where she
+ * stands at the end, facing old -x (towards Mori); the mattress lies behind her.
+ */
+export const CLINIC_MATTRESS_TOP = 0.16;
+/**
+ * The mattress's foot end, this far behind where she stands (m): her heels stay off it as she sits up, and
+ * her body (radius 0.38 m) clears it standing, so the spawn does not overlap the solid and get pushed out.
+ */
+export const CLINIC_MATTRESS_GAP = 0.42;
+const WAKE_X = -14.45;
+const WAKE_Z = 4.3;
+export const CLINIC_WAKE_SPOT: Vec3 = at(CLINIC, WAKE_X, 0, WAKE_Z);
+/** Yaw of the wake-up: away from the mattress, towards Mori at the monitors (the world's +z). */
+export const CLINIC_WAKE_YAW = 0;
 
 /** The clinic's door in the front wall, an opening of 1.6 m. */
 export const CLINIC_DOOR: DoorDef = turnDoor(CLINIC, {
@@ -138,6 +152,9 @@ const clinic = (): StaticProp[] => [
   neon(-11.85, 2, 3, v(0.05, 0.6, 1.2), "#00e5ff", "NUMER 7"),
   // Surgery: the chair (seat and headrest at the south end), lamps, monitors, cart, cabinet.
   drawn(box(-15, -14.2, 0, CLINIC_CHAIR_TOP, 1.7, 3.7, "metal")),
+  // The low mattress Seki wakes on (1.6 x 0.9 m), a rolled blanket for a pillow at its head by the partition.
+  box(WAKE_X + CLINIC_MATTRESS_GAP, WAKE_X + CLINIC_MATTRESS_GAP + 1.6, 0, CLINIC_MATTRESS_TOP, WAKE_Z - 0.45, WAKE_Z + 0.45),
+  slab(WAKE_X + CLINIC_MATTRESS_GAP + 1.4, CLINIC_MATTRESS_TOP + 0.05, WAKE_Z, v(0.25, 0.1, 0.6), "concrete"),
   drawn(box(-15, -14.2, CLINIC_CHAIR_TOP, 1.15, 1.6, 1.85, "metal")),
   drawn(slab(-14.6, 3.45, 2.8, v(0.08, 0.9, 0.08), "metal")),
   drawn(slab(-14.6, 2.95, 2.4, v(0.8, 0.12, 0.6), "glass")),

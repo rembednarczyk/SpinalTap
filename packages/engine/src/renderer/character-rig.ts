@@ -1,5 +1,5 @@
 import type { ActivityId } from "@seki/core";
-import type { Mesh, TransformNode } from "../babylon";
+import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { LadderRungs } from "./ladder-rungs";
 import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
 
@@ -66,6 +66,13 @@ export interface CharacterRig {
   melee: boolean;
   /** Bare fists (ADR-0125): the melee slot active with no weapon in it; the fight clips pose the body. */
   fists: boolean;
+  /** The melee weapon in hand is the blade (ADR-0125 stage 2): its cuts are the sword's clips, the baton's the axe's. */
+  blade: boolean;
+  /**
+   * How the melee weapon's clips turn it in the fist (ADR-0125 stage 2): in the forearm's frame, the
+   * handle along the clip's knuckles, and how much of that holds (0 without the clips).
+   */
+  meleeGrip: { readonly turn: Quaternion; readonly weight: number } | null;
   /** The melee swing being played, or null. */
   swing: Swing | null;
   /** 0..1 guard pose, eased towards the transform's guard. */
@@ -98,6 +105,8 @@ export interface CharacterRig {
   deathGround: number;
   /** Vertical speed last frame while airborne, null on the ground (ADR-0021). */
   lastAir: number | null;
+  /** Seconds into a dodge roll (ADR-0126, `Transform.roll`), null outside one. */
+  roll: number | null;
   /** 0..1 blend of the jump pose, eased in on take-off and out on landing. */
   airBlend: number;
   /** 0..1 knee dip after landing, stronger after a long drop; decays. */

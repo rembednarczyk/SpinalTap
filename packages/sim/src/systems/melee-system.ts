@@ -5,6 +5,7 @@ import { bodyHeightOf } from "../world/hitboxes";
 import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { KNOCKBACK_SPEED, KNOCKBACK_TIME } from "../world/knockback";
 import { inCreationOrder } from "../world/ordering";
+import { FIST_COMBAT_TIME } from "../world/player-weapon";
 import { incapacitated, playerHeld } from "../world/takedown";
 import { worldTimeScale } from "./ability-system";
 import { disturb, isEngaged, noteViolence } from "../world/street";
@@ -12,6 +13,7 @@ import { disturb, isEngaged, noteViolence } from "../world/street";
 /** A blow that lands is heard and seen this far (ADR-0029). */
 const FIGHT_NOISE = 10;
 import { NPC_CRIT, alertNearbyGangers, defenderOf, guardAgainst, landedDamage, threaten, wearPlayerClothes } from "./combat-system";
+import { rollEvades } from "../world/roll";
 import { playerStatsOf } from "./player-control-system";
 
 /** A phase that ends within float noise of the step counts as over (0.3 s = 18 steps). */
@@ -93,7 +95,8 @@ const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
   let hits = 0;
   let parried = false;
   for (const t of inCreationOrder(ctx.world.with("health", "body"))) {
-    if (t === f || t.health.current <= 0 || (!f.player && t.ai)) continue;
+    // The start of a dodge roll (ADR-0126): the blow misses her.
+    if (t === f || t.health.current <= 0 || (!f.player && t.ai) || rollEvades(t)) continue;
     const reach = meleeReach(facing, t.position.x, t.position.z, t.body.radius, weapon.range, profile.arc);
     if (!reach) continue;
     const chest = chestOf(t);
@@ -156,8 +159,8 @@ const handlePlayer = (ctx: SimContext, f: Fighter, profile: MeleeProfile): void 
   if (m.phase !== "idle" || m.stagger > 0 || m.guard || c.holstered || c.drawing > 0) return;
   if (!ctx.input.fire && !m.queued) return;
   const strike = nextStrike(profile, m.strike, m.combo);
-  // From the first blow the fists count as a melee weapon drawn (ADR-0125).
-  c.struck = true;
+  // From a blow the fists count as a melee weapon drawn, for FIST_COMBAT_TIME after the last one (ADR-0125 p. 3a).
+  c.fistFight = FIST_COMBAT_TIME;
   startSwing(ctx, f.id, m, profile, strike, strikeAt(profile, strike).windup);
 };
 
@@ -174,6 +177,7 @@ export const meleeSystem: System = {
     for (const f of inCreationOrder(ctx.world.with("melee", "combatant"))) {
       const m = f.melee;
       const dt = f.player ? ctx.dt : enemyDt;
+      if (f.combatant.fistFight) f.combatant.fistFight = Math.max(0, f.combatant.fistFight - dt);
       m.stagger = Math.max(0, m.stagger - dt);
       if (m.stagger === 0) m.stunned = false;
       m.parry = Math.max(0, m.parry - dt);

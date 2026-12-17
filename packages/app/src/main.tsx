@@ -161,6 +161,9 @@ const session = new GameSession({
   tiles: bootTiles(),
   // A new map deployed in the session (ADR-0115 B3c8d4): the game asks to save and reload.
   mapUpdated: bootMapUpdated,
+  // The first waking (17.12) on a player's new game; a fixed seed is a spec's or a repro's run, which starts in
+  // control as before unless it asks for it (`?wake=on`), and the reference frame never plays it.
+  wake: !reference && (seedParam === null || params.get("wake") === "on"),
   settings: {
     applied: { ...settings, quality },
     save: (next) => saveSettings(storage, next),

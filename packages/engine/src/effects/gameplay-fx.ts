@@ -16,6 +16,8 @@ export interface FxUniforms {
   readonly hurt: number;
   /** Radial motion blur of the player's own dash (ADR-0036); halved with reduced flashes. */
   readonly blur: number;
+  /** The first waking's blur and dimmed edges (decision of 17.12), 1 at the start, 0 once the picture is back. */
+  readonly wake: number;
   /** Seconds, for the scanline crawl and the slice pattern; frozen with reduced flashes. */
   readonly time: number;
   /** 1 with reduced flashes: the shader keeps everything still. */
@@ -48,6 +50,8 @@ export class GameplayFxState {
   private time = 0;
   private reduce = false;
   private blur = 0;
+  /** The first waking's blur, set each frame by the renderer. */
+  wake = 0;
 
   constructor(readonly limiter: FlashLimiter = new FlashLimiter()) {}
 
@@ -137,6 +141,7 @@ export class GameplayFxState {
       heatMix,
       hurt: this.hurt,
       blur: this.blur,
+      wake: this.wake,
       time: this.time,
       reduce: this.reduce ? 1 : 0,
     };
@@ -144,6 +149,6 @@ export class GameplayFxState {
 
   /** Anything on screen: the post-process can stay detached otherwise. */
   get active(): boolean {
-    return this.blur > 0.001 || this.aberration > 0.001 || this.glitch > 0.001 || this.scan > 0.001 || this.hurt > 0.001 || this.heat > 0.001 || this.heatTarget > 0 || this.scanTarget > 0;
+    return this.wake > 0.001 || this.blur > 0.001 || this.aberration > 0.001 || this.glitch > 0.001 || this.scan > 0.001 || this.hurt > 0.001 || this.heat > 0.001 || this.heatTarget > 0 || this.scanTarget > 0;
   }
 }

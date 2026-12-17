@@ -71,7 +71,7 @@ describe("fixer conversation", () => {
     const { runtime, commands } = setup();
     const view = runtime.start("mori", atStep(0));
     const all = view.lines.map((l) => l.text).join("\n");
-    expect(all).toContain("Biała lampa nad fotelem");
+    expect(all).toContain("Biała lampa pod sufitem");
     expect(all).toContain("Czeka na ciebie w Neon Koi");
     // The talk comes first, the clinic's shelves are one of its lines.
     expect(view.choices.map((c) => c.tone)).toEqual(["main", "leave"]);

@@ -83,6 +83,8 @@ type PoseFn = (t: number) => Partial<ActivityJoints>;
 
 const POSES: Readonly<Record<ActivityId, PoseFn>> = {
   idle: (t) => ({ twist: 0.03 * Math.sin(t * 0.4) }),
+  // The first waking lays its own clip over the whole figure (`clips/wake-clip.ts`), not through the blend.
+  wake: () => ({}),
   smoke: (t) => {
     const up = smokeDrag(t);
     return {

@@ -130,7 +130,8 @@ export class ScreenFx {
   readonly grading: Grading;
   /** Every effect that brightens the frame asks here first: three flashes a second at most. */
   private readonly limiter = new FlashLimiter();
-  private readonly fx = new GameplayFxState(this.limiter);
+  /** The gameplay post-process's state; the renderer sets its `wake` (the first waking's blur) each frame. */
+  readonly fx = new GameplayFxState(this.limiter);
   private readonly fxPost: GameplayPost;
   private readonly effects: Effects;
   /** Flames at the muzzles and their smoke. */

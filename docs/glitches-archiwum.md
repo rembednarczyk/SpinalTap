@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1334 Kuc w miejscu z dobytymi pięściami: stopy pod podłogą
+- Ważność: S3 · Zasięg: wąski (gracz i NPC z pięściami, kuc w miejscu)
+- Opis: Seki kuca w miejscu z dobytymi pięściami (weryfikacja #1769, błąd z #1768). poseFists (layFight przy still = 1, packages/engine/src/renderer/clips/fist-clips.ts) kładzie na wierzch nogi postawy walki i nadpisuje nogi klęku (layCrouch, kneel-legs.ts): biodra schodzą jak w kucu, nogi zostają proste, stopy ok. 0,13 m pod podłogą (sonda weryfikatora: kolano 0,286, kostka −0,13; stanie z pięściami: kostka 0,247). Przyczyna: nogi walki ważone tylko przez still, nie przez kuc; skręt tułowia walki przechyla nogi klęku, które wiszą na ciele.
+- Status: naprawione (17.12, 1774 scalony); wcześniej: w naprawie
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: fist-clips.test.ts „crouched still with the fists up (G-1334)”: po 2 s kucu kostki ≥ −0,01 m, tylne kolano jak w klęku bez pięści, pięści w gardzie; skok bioder ≤ 0,11 m na klatkę
+
 ### G-1112 Zaparkowane auto pchnięte tyłem na stromym zboczu dostaje NaN i wpada pod grunt
 - Ważność: S3 · Zasięg: auta na kołach na zboczach od ok. 20% (rampy, strome ulice), po potrąceniu
 - Opis: Sonda weryfikatora #1373 (fizyka aut z ADR-0097, test na podłodze testowej): sedan zaparkowany (bez kierowcy) na zboczu 20% pchnięty tyłem w dół z 3 m/s po ok. 19 s ma NaN w pozycji, prędkość kątowa rośnie do 1e252, auto spada pod grunt. Na zboczu 25% już od 0,3 m/s. Tak samo na main c181616c, więc nie z PR #1373. Do ustalenia, ile takich zboczy jest w Lublinie (rampy parkingów, Zamkowa) i czy potrącenie przez ruch to wywołuje. Sondy: scratchpad sesji v1373r4-out/.

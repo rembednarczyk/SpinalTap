@@ -49,6 +49,9 @@ const isLadderSettle = (v: unknown): boolean =>
   isTime(v.t) &&
   (v.t as number) <= v.duration;
 
+/** ADR-0126: a dodge roll `t` seconds in (or done) along a way on the ground, with its cooldown. */
+const isRoll = (v: unknown): boolean => isObject(v) && isTime(v.t) && isTime(v.cooldown) && isObject(v.dir) && isNum(v.dir.x) && isNum(v.dir.z);
+
 /** G-883: the player's posture, gun, time in the air and dash; G-913: her step onto a ladder. */
 const isStance = (v: unknown): boolean =>
   isObject(v) &&
@@ -61,7 +64,8 @@ const isStance = (v: unknown): boolean =>
   optional(v.landing, isTime) &&
   optional(v.jump, isJump) &&
   optional(v.perks, isPerks) &&
-  optional(v.ladderSettle, isLadderSettle);
+  optional(v.ladderSettle, isLadderSettle) &&
+  optional(v.roll, isRoll);
 
 /** What a fight leaves on an entity between two steps (G-883, v41): its velocity, its blow and, the player's only, her stance. */
 export const findMotionError = (e: Json): string | null => {
