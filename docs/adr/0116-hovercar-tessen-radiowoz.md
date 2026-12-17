@@ -781,3 +781,12 @@ Czego etap 7a nie zrobił i nie sprawdził:
 - kołysania (`hoverFx` idzie za belką radiowozu) i buczenia hovercara w ruchu kinematycznym;
 - wyglądu w grze, na telefonie i w migawce e2e (tylko zrzuty pliku z Cycles w Blenderze);
 - test przejęcia podmienia ciało auta na drodze. Hovercar z samego ziarna na Alei Tysiąclecia trafia się rzadko (ok. 1 na 55 aut).
+
+## Etap 8a (plan, 17.12): kradzież auta przy policji
+Stan na dziś (grep `offend(…, "theft")`, `sim/systems/vehicle-system.ts`): włamanie do zaparkowanego auta (`breakIn`) i przejęcie pustego radiowozu (`takePolice`) zgłaszają `theft`, a przejęcie auta z ruchu (`takeCar`) zgłasza `assault`, bo kierowca zostaje wyciągnięty. Każde trafia do `witness` w `crime-system.ts`. Świadkami są kamera, pieszy patrol Tessen (`patrolWitness`: pole widzenia i zasięg strażnika, `patrolSees`) i cywil z telefonem. Patrol pieszy daje już dziś zgłoszenie, heat 1 (`CRIME_HEAT.theft`, `assault`) i wsparcie z 6b. Załoga radiowozu nie jest świadkiem żadnego czynu: radiowóz na trasie widzi graczkę tylko przez `patrolWatchSystem` (heat bez czynu przy wrogim Tessenie), a jednostka na wezwaniu tylko przy trwającym pościgu (`unitSees`).
+
+Plan:
+- **Świadek-radiowóz:** czyn z nowym polem `carTheft` w `Offence` (typ `sim`, nie kontrakt) widzi też załoga radiowozu Tessen: patrolu na trasie (`vehicle.patrol`) albo jednostki na wezwaniu z załogą w środku. Reguła wzroku to `crewSight` (`police-sight.ts`), ta sama co u patrolu na trasie: stożek strażnika Tessen przed autem, dookoła w jego `near`, 40 m, czysta linia z oczu załogi, przykucnięta graczka z połowy zasięgu. Zgłoszenie idzie kanałem `patrol` (`report`), więc heat Tessen 1 i od razu wsparcie według 6b (`chaseLacks` co `CHASE_RETRY`). Kolejność świadków: kamera, pieszy patrol, radiowóz, cywil.
+- **Które czyny:** `carTheft` dostają włamanie (`breakIn`), przejęcie z ruchu (`takeCar`) i przejęcie radiowozu (`takePolice`, z jego `seenBySecurity`). Bez nowych rodzajów w `CrimeKind` i `CRIME_HEAT`: kradzież to `theft` (heat 1), a przejęcie z ruchu zostaje `assault` (heat 1).
+- **Teksty:** zgłoszenie patrolu ma już toast „Patrol widział: kradzież auta” (`heat.channel.patrol`, `heat.crime.theft`), więc bez nowych kluczy i bez zmiany `WitnessChannel`.
+- **Zapis:** bez zmiany schematu. Heat i wezwania są już w zapisie (v56, v61).
