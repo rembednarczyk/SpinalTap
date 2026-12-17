@@ -94,7 +94,7 @@ Decyzje z 7 dni do 17.12 (69):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (603: ID · ważność · status · pakiet · tytuł)
+## Glitche (606: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -698,6 +698,9 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1414 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Goły grunt w obrysie garażu VIVO w173070505 po stronie Podwala
 - G-1415 · S4 · zgłoszone · Simulation / ECS (sim) · Margines mijania gracza 0,1 w ruchu ulicznym nie ma wpływu na otwartym pasie
 - G-1416 · S4 · zgłoszone · Simulation / ECS (sim) · traffic.test „goes round” sprawdza tylko |aside| > 1
+- G-1417 · S4 · zgłoszone · Simulation / ECS (sim) · Radiowozu na wezwaniu nie da się staranować
+- G-1418 · S4 · zgłoszone · Simulation / ECS (sim) · Wjazd czołowy w radiowóz na jego pasie uruchamia zatrzymanie przed kontaktem
+- G-1419 · S4 · zgłoszone · Simulation / ECS (sim) · collideTraffic liczy uderzenie tylko z prędkości auta graczki
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

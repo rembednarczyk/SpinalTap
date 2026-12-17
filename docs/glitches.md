@@ -3902,6 +3902,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: plik podzielony, każdy poniżej 450 linii
+- 8c2 (17.12): podział crime-system → crime-report.ts (345+153), police-call-system → police-answer.ts (397, po 8c2 416); nowy etap policji znów blisko progu 450.
 
 ### G-1398 Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
 - Ważność: S4 · Zasięg: testy
@@ -4037,6 +4038,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: mutacja PASS_ROOM 0 daje czerwony test
+
+### G-1417 Radiowozu na wezwaniu nie da się staranować
+- Ważność: S4 · Zasięg: policja, auta z fizyką
+- Opis: Auta z fizyką nie zderzają się ze sobą, więc taranowanie (policeAssault) działa tylko na radiowozy patrolu z trasy. ADR-0116 8c2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: wjazd w radiowóz na wezwaniu > 4 m/s daje policeAssault
+
+### G-1418 Wjazd czołowy w radiowóz na jego pasie uruchamia zatrzymanie przed kontaktem
+- Ważność: S4 · Zasięg: policja, niebezpieczna jazda
+- Opis: Jazda pod prąd na radiowóz patrolu wykrywana jako recklessDriving, patrol rusza zatrzymać, zanim dojdzie do staranowania. ADR-0116 8c2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: decyzja: priorytet taranowania przed zatrzymaniem przy czołowym wjeździe
+
+### G-1419 collideTraffic liczy uderzenie tylko z prędkości auta graczki
+- Ważność: S4 · Zasięg: kolizje aut, VehicleHit, takeHit
+- Opis: Przy ścianie collideTraffic, VehicleHit i takeHit liczą siłę uderzenia bez ruchu auta ruchu ulicznego (brak prędkości względnej). Autor ADR-0116 8c2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zderzenie czołowe z jadącym autem silniejsze niż z autem stojącym
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
