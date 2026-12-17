@@ -40,7 +40,27 @@ def _mesh(P, UV):
     return me
 
 
+def _sides(P):
+    """Each triangle's layer: 0, or k for the k-th repeat of the same three welded vertices (a two-sided sheet, a lamp's
+    glass: welded by position, its back would be a duplicate face, which Blender's validation drops, the front with it
+    for half of them, 17.12)."""
+    keys = np.round(P.reshape(-1, 3) / WELD).astype(np.int64)
+    ids = np.unique(keys, axis=0, return_inverse=True)[1].reshape(-1, 3)
+    seen, out = {}, np.zeros(len(P), int)
+    for t, k in enumerate(map(tuple, np.sort(ids, 1))):
+        out[t] = seen.get(k, 0)
+        seen[k] = out[t] + 1
+    return out
+
+
 def _run(P, UV, target, angle):
+    """The job's layers (`_sides`) each decimated to its share of `target`, in turn."""
+    side = _sides(P)
+    parts = [_layer(P[side == k], UV[side == k], round(target * (side == k).sum() / len(P)) if target else 0, angle) for k in range(side.max() + 1)]
+    return tuple(np.concatenate([q[i] for q in parts]) for i in range(3))
+
+
+def _layer(P, UV, target, angle):
     me = _mesh(P, UV)
     ob = bpy.data.objects.new('job', me)
     bpy.context.scene.collection.objects.link(ob)

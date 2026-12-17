@@ -57,11 +57,17 @@ interface Look {
   readonly lampCell: readonly [number, number, number, number];
   /** No triangle of that cell under this (m): its lit lamps' foot, the bumper below (the 930's indicators from 0.38 m). */
   readonly litFrom: number;
+  /**
+   * Its close-up's normals its decimated faces' (Blender, `hi.blender` in the look's table, 17.12): at most this many
+   * triangles with a corner's normal over 60 degrees off its face. Without it (the Datsun, still by meshoptimizer with
+   * the source's normals carried through: 2761 of 11 383) not measured.
+   */
+  readonly normalsOff?: number;
 }
 
 const LOOKS: readonly Look[] = [
   // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m; its phone's 1.277 m.
-  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", realWidth: 1.775, height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000, lampCell: [0, 512, 256, 256], litFrom: 0.34 },
+  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", realWidth: 1.775, height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000, lampCell: [0, 512, 256, 256], litFrom: 0.34, normalsOff: 12 },
   // The 240K GT (Skyline C110 hardtop): 1.63 m wide and 1.375 m high on 4.46 m, wheelbase 2.61 m, on its own body
   // (4.12; on the sedan's 1.82 x 4.5 m before, 2.63 m between its axles); its phone's 1.36 m, its roof's crown kept
   // (`lite_height`; 1.284 m before, 8 cm lower).
@@ -194,6 +200,34 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
       if (u >= cx && u < cx + cw && v >= cy && v < cy + ch && y < look.litFrom) low.push(Math.round(y * 1000) / 1000);
     }
     expect(low, "heights (m) of self-lit triangles under the lamps").toEqual([]);
+  });
+
+  // The user's word of 17.12: the 930's close-up came out shredded. Its normals were the source's (241 thousand
+  // triangles) carried through the collapses to 12 thousand: a corner over 60 degrees off its face on 2248 of 11 350
+  // triangles (a fifth of the paint's, half the plastics'), which the toon shader's bands drew as patches.
+  it.skipIf(look.normalsOff === undefined)("shades its close-up by its own faces: no corner's normal far off its triangle", () => {
+    const hi = hiFile.models.get(hiKey)!;
+    const p = hi.positions;
+    const n = hi.normals;
+    const at = (a: number, k: number): number => p[3 * a + k]!;
+    let off = 0;
+    let along = 0;
+    const tris = hi.indices.length / 3;
+    const dots: number[][] = [];
+    for (let i = 0; i < hi.indices.length; i += 3) {
+      const [a, b, c] = [hi.indices[i]!, hi.indices[i + 1]!, hi.indices[i + 2]!];
+      const e1 = [at(b, 0) - at(a, 0), at(b, 1) - at(a, 1), at(b, 2) - at(a, 2)];
+      const e2 = [at(c, 0) - at(a, 0), at(c, 1) - at(a, 1), at(c, 2) - at(a, 2)];
+      const f = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
+      const len = Math.hypot(f[0]!, f[1]!, f[2]!) || 1;
+      const d = [a, b, c].map((v) => (n[3 * v]! * f[0]! + n[3 * v + 1]! * f[1]! + n[3 * v + 2]! * f[2]!) / len / (Math.hypot(n[3 * v]!, n[3 * v + 1]!, n[3 * v + 2]!) || 1));
+      along += d.filter((x) => x > 0).length;
+      dots.push(d);
+    }
+    // The file's winding either way round (the engine's frame): the normals agree with most faces' turn.
+    const sign = along > (3 * tris) / 2 ? 1 : -1;
+    for (const d of dots) if (Math.min(...d.map((x) => sign * x)) < 0.5) off++;
+    expect(off, "triangles with a corner's normal over 60 degrees off the face").toBeLessThanOrEqual(look.normalsOff!);
   });
 
   it("lines its own door, so that its window is clear from the seat (the engine's copy of it showed a black slab)", () => {

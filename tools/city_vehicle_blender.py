@@ -26,12 +26,15 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageFilter
 from city_qem import qem_simplify_attributes
+from city_vehicle_wheels import _pieces
 from city_vehicle_simplify import FILLED, GRILLE_SHARE, SPECK, MIN_CLOSED, WEIGHTS, _area, grilles, plan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The occlusion's maps (texels a side), Cycles' samples a texel, the reach of its rays (m) and how far it darkens
 # (1: black where nothing of the sky is seen).
 AO_SIDE, AO_SAMPLES, AO_DISTANCE, AO_STRENGTH = 1024, 64, 0.5, 0.85
+# How far round a headlight's lens (m) the lamp material's triangles count as lying on it (`_over_lenses`).
+LENS_BOX = 0.005
 
 
 def run(jobs, angle):
@@ -45,10 +48,30 @@ def run(jobs, angle):
     return [(out[f'P{i}'].astype(np.float64), out[f'N{i}'].astype(np.float64), out[f'UV{i}'].astype(np.float64)) for i in range(len(jobs))]
 
 
+def _over_lenses(P, names, opts):
+    """The lamp material's triangles lying on a headlight's lens (`lens`: its pieces left after `_source`), each corner
+    in the lens's box `LENS_BOX` m round it: a dark glass a millimetre over the self-lit lens, which drew in shreds of
+    the two (a ray from ahead hit the lens on 79 of 137 points of the left headlight, the glass on 58) before
+    Blender's decimation laid the glass over all of it (137 of 137, 17.12)."""
+    out = np.zeros(len(P), bool)
+    if 'lens' not in opts:
+        return out
+    lamp = next(m for m, r in opts['roles'].items() if r == 'lamp')
+    idx, cand = np.flatnonzero(names == opts['lens'][0]), np.flatnonzero(names == lamp)
+    for g in _pieces(P[idx]):
+        v = P[idx[g]].reshape(-1, 3)
+        lo, hi = v.min(0) - LENS_BOX, v.max(0) + LENS_BOX
+        out[cand[np.all((P[cand] > lo) & (P[cand] < hi), (1, 2))]] = True
+    print(f'  {int(out.sum())} triangles of {lamp} on the lenses left out')
+    return out
+
+
 def simplified(P, N, UV, names, opts):
     """The close-up's body as `city_vehicle_simplify.simplified`, decimated by Blender: triangles, unit normals, UVs
     and material names. `N` (the source's normals) is not used: the normals are the decimated surface's."""
     angle = opts['blender']
+    keep = ~_over_lenses(P, names, opts)
+    P, N, UV, names = P[keep], N[keep], UV[keep], names[keep]
     left = set(names.tolist()) - set(opts['budget'])
     if left:
         raise SystemExit(f'no close-up budget for {sorted(left)}')
