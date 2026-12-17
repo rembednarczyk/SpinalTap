@@ -1,6 +1,7 @@
 import type { EntityId } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
+import { coveredFrom } from "../world/disguise";
 import { lowerFlag, raiseFlag } from "../world/domain-ops";
 import { inCreationOrder } from "../world/ordering";
 import { stopFlag, stopsOf } from "../world/police-chase";
@@ -15,8 +16,8 @@ import { crewWitness } from "./police-sight";
  * A weapon in her hand before Tessen's patrol (ADR-0116 stage 8d1). Pattern: the police of GTA and of Cyberpunk 2077 2.0,
  * who shout before they act, and the gangs' warning of ADR-0091 stage 3 (a time from the first look, put away it is over).
  * With no heat, she on foot with a weapon drawn (not her fists, `weaponShown`) in sight of a guard of Tessen (`patrolSees`:
- * his cone and range, one only watching her, `lenientTo`, not fighting, not down) or of a patrol car's crew (`crewWitness`): a warning (`PoliceWarning`
- * `weapon`). Put away within `WARN_SECONDS`: the warning is over, and the patrol that gave it checks her (`check`, the stop
+ * his cone and range, one only watching her, `lenientTo`, not fighting, not down, not fooled by her disguise) or of a
+ * patrol car's crew (`crewWitness`): a warning (`PoliceWarning` `weapon`). Put away within `WARN_SECONDS`: the warning is over, and the patrol that gave it checks her (`check`, the stop
  * of `police-stop.ts`: a patrol car's crew comes to her, a guard where he stands), which she runs from at the cost of
  * `evadingStop`. Not put away: whoever of Tessen sees her with it then reports `brandishing` (heat 1, the support of 6b);
  * nobody does, the warning is over. Its state is a flag of the domain (`tessen-warn:<id>@<tick>`), so a save keeps it.
@@ -45,10 +46,19 @@ const armed = (ctx: SimContext, player: Entity): boolean => {
 
 /**
  * A guard of Tessen who would warn or check her: on his feet, not fighting, and one who only watches her (`lenientTo`: Tessen
- * friendly, a crew out on a call, her disguise of Tessen). One who would go for her is alerted within seconds and fights: no warning.
+ * friendly, a crew out on a call). One who would go for her is alerted within seconds and fights: no warning. Nor one her
+ * disguise of Tessen still covers (G-1442): he sees a colleague, and his meter, filling at the weapon (ADR-0033), decides when
+ * he has found her out; a warning before that would give him away to her ahead of the stealth AI (a contract in Tessen's building).
  */
 const onDuty = (ctx: SimContext, g: Entity): boolean =>
-  g.faction === "tessen" && !!g.ai && !!g.velocity && !g.ai.alerted && !g.unconscious && (g.health?.current ?? 1) > 0 && lenientTo(ctx, g as Ganger);
+  g.faction === "tessen" &&
+  !!g.ai &&
+  !!g.velocity &&
+  !g.ai.alerted &&
+  !g.unconscious &&
+  (g.health?.current ?? 1) > 0 &&
+  !coveredFrom(ctx, g.faction) &&
+  lenientTo(ctx, g as Ganger);
 
 /** Who of Tessen sees her now: the first guard on foot, else the crew of the patrol car with the lowest id; null with none. */
 const tessenEye = (ctx: SimContext, player: Entity): EntityId | null => {

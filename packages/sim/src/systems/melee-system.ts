@@ -9,6 +9,7 @@ import { FIST_COMBAT_TIME } from "../world/player-weapon";
 import { incapacitated, playerHeld } from "../world/takedown";
 import { worldTimeScale } from "./ability-system";
 import { disturb, isEngaged, noteViolence } from "../world/street";
+import { strikeParked } from "./vandalism";
 
 /** A blow that lands is heard and seen this far (ADR-0029). */
 const FIGHT_NOISE = 10;
@@ -148,6 +149,8 @@ const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
     }
     if (t.player) threaten(ctx, "damage", f.id);
   }
+  // Her blow on a parked car smashes it (ADR-0116 stage 8d2).
+  if (f.player && !parried) strikeParked(ctx, eye, facing, weapon.range, profile.arc);
   ctx.bus.emit("MeleeStrike", { entityId: f.id, strike: f.melee.strike, hits });
   alertNearbyGangers(ctx, chestOf(f), weapon.alertRadius, f);
   if (hits > 0) disturb(ctx, "fight", f.position, FIGHT_NOISE, f.id);

@@ -259,5 +259,9 @@ export interface WitnessCall {
   readonly body?: EntityId;
   /** Whom it was done to (ADR-0070, `Offence.victim`). */
   readonly victim?: EntityId;
+  /** The theft of a car she broke into (`Offence.followsBreakIn`). */
+  readonly followsBreakIn?: true;
+  /** The car broken into (`Offence.brokenCar`). */
+  readonly brokenCar?: EntityId;
   left: number;
 }

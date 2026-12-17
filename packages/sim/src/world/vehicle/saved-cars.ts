@@ -21,6 +21,9 @@ type Car = Entity & { car: CarState };
 /** Her cars: Tessen's patrol car standing empty is none of hers (ADR-0116 §6, under her cars' ids), it stands again with its chunk. */
 const cars = (world: World<Entity>): Car[] => [...(world.with("car").entities as Car[])].filter((c) => c.id >= PLAYER_CAR_ID_BASE).sort((a, b) => a.id - b.id);
 
+/** Her cars' ids, oldest first: the order a save keeps them in (`restoreCars` numbers them so). */
+export const savedCarIds = (world: World<Entity>): EntityId[] => cars(world).map((c) => c.id);
+
 /** The id for her next car: past the highest of those in the world (a load brings them back under theirs). */
 export const nextCarId = (world: World<Entity>): EntityId => cars(world).reduce((id, c) => Math.max(id, c.id + 1), PLAYER_CAR_ID_BASE);
 
