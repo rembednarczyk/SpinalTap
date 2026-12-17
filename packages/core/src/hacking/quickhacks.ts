@@ -6,8 +6,15 @@
  */
 export type QuickhackCategory = "covert" | "control" | "combat";
 
-/** What a quickhack can be uploaded into. */
-export type HackTargetKind = "camera" | "device" | "person";
+/**
+ * What a quickhack can be uploaded into. `vehicle`: the car she drives while it carries a locator,
+ * the patrol car she took from Tessen (ADR-0116 stage 7d).
+ */
+export type HackTargetKind =
+  | "camera"
+  | "device"
+  | "person"
+  | "vehicle";
 
 export interface QuickhackDef {
   readonly id: string;
@@ -34,6 +41,8 @@ export const QUICKHACKS = {
   cripple_movement: { id: "cripple_movement", title: "quickhack.cripple_movement", category: "control", targets: ["person"], ram: 4, upload: 1.2, duration: 6 },
   /** Damage through the implants; shocks a device into a short circuit. */
   short_circuit: { id: "short_circuit", title: "quickhack.short_circuit", category: "combat", targets: ["person", "device"], ram: 5, upload: 1.5, duration: 0 },
+  /** Wipes the rest of the time of the locator of the patrol car she drives (ADR-0116 stage 7d): Tessen loses its contact. */
+  wipe_locator: { id: "wipe_locator", title: "quickhack.wipe_locator", category: "covert", targets: ["vehicle"], ram: 4, upload: 2, duration: 0 },
 } as const satisfies Record<string, QuickhackDef>;
 
 export type QuickhackId = keyof typeof QUICKHACKS;
