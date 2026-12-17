@@ -4222,6 +4222,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: w kontrakcie Tessenu ostrzeżenie dopiero po wykryciu przez miernik podejrzenia
 
+### G-1443 pnpm gates usuwa dist, e2e zaraz potem pada na webServer
+- Ważność: S4 · Zasięg: tools/e2e.sh, pnpm gates (build)
+- Opis: Bramka build w pnpm gates usuwa dist, więc pnpm e2e --bg zaraz po bramkach pada z „dist does not exist”. Wystarczy build w tools/e2e.sh, gdy dist brak, albo czytelny komunikat. Weryfikator ADR-0128 e2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: pnpm gates, potem pnpm e2e -g shopper przechodzi bez ręcznego buildu
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
