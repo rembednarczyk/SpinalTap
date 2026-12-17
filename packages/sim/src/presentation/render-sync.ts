@@ -140,6 +140,8 @@ export class RenderSync {
         ...(e.mantle ? { climb: 1.5 } : {}),
         // The way out over a ladder's top (ADR-0127): its clip, from the seconds gone.
         ...(e.mantle?.ladderTop ? { ladderOut: { kind: "top" as const, t: e.mantle.t } } : {}),
+        // The drop from a ladder let go of high (ADR-0127), while she is in the air.
+        ...(e.ladderOff && e.fall !== undefined ? { ladderOut: { kind: "off" as const, t: e.ladderOff.t } } : {}),
         // Knocked out by a takedown (ADR-0065): the renderer's knockout poses (G-449).
         ...(e.unconscious ? { unconscious: true } : {}),
         // A body left lying dead (ADR-0119 E0): the renderer holds its death pose while it is here.

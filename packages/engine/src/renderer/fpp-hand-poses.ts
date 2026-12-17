@@ -1,6 +1,7 @@
 import type { WeaponLook } from "@seki/core";
 import { Vector3 } from "../babylon";
 import type { ViewArmsFrame } from "../camera/view-arms";
+import type { FistInView, FistsInView } from "../camera/view-fists";
 import { GRIP, LONG_GUN, VIEW_MELEE_TILT, VIEW_SHIFT, WEAPON_MODEL, type WeaponKind } from "./weapon-mount";
 
 /**
@@ -184,3 +185,9 @@ export const chokeHands = (choke: NonNullable<ViewArmsFrame["choke"]>): ArmsTarg
     left: hand(at(choke.left), choke.left.dir.clone(), choke.left.dir.add(v(0, 0.3, 0)), v(0, -0.2, 1), 0.35),
   };
 };
+
+/** A closed fist round the point the stance or the punch puts it at (`fistsInView`), the knuckles along the forearm, the thumb across. */
+const fist = (f: FistInView): HandTarget => grasp(f.at, f.fore, f.fore, f.palm, 1, 1, 0.8);
+
+/** Bare fists up in the fight (ADR-0125 etap 3): each hand a fist where `fistsInView` puts it. */
+export const fistHands = (fists: FistsInView): ArmsTarget => ({ right: fist(fists.right), left: fist(fists.left) });

@@ -24,6 +24,8 @@ export interface ViewmodelPose {
   readonly adsLow?: { readonly y: number; readonly z: number };
   /** From the hip the muzzle turns this much (radians) in towards the view's centre, so the eye looks along the gun, not at its side. */
   readonly yaw?: number;
+  /** With the guard held (melee), where the hand goes instead of the camera's melee guard across the view. */
+  readonly guard?: ViewmodelPoint;
 }
 
 const PISTOL: ViewmodelPose = {
@@ -102,6 +104,9 @@ const POSES: Readonly<Partial<Record<WeaponLook, ViewmodelPose>>> = {
   // nearer the middle, the second fist lower, at the pommel.
   baton: { ...PISTOL, hip: { x: 0.15, y: -0.5, z: 0.5 }, low: { y: -0.06, z: 0 } },
   blade: { ...PISTOL, hip: { x: 0.14, y: -0.5, z: 0.45 }, low: { y: -0.12, z: 0 } },
+  // Bare fists (ADR-0125 etap 3): the viewmodel between them, low in the middle, the fists'
+  // bottoms in the frame (`fitPose`); the guard raises them before the face (`view-fists.ts`).
+  fists: { ...PISTOL, hip: { x: 0, y: -0.2, z: 0.4 }, low: { y: -0.03, z: 0 }, guard: { x: 0, y: -0.07, z: 0.3 } },
 };
 
 /** The pose for a weapon in hand; an empty hand takes the pistol's. */
