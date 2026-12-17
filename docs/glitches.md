@@ -3961,6 +3961,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: strzał pieszo w polu widzenia strażnika daje heat jak przy świadku
+- Potwierdzone w 8d2 (17.12): strzał alarmuje strażnika (alertNearbyGangers) przed oceną świadków, więc pieszy patrol nie zgłasza ani gunfire, ani vandalism ze strzału.
 
 ### G-1407 Pomocnik testowy takedown-scenes.patrol: strażnik poza zapisem
 - Ważność: S4 · Zasięg: testy sim
@@ -4242,6 +4243,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Rendering / NPR (engine)
 - Test przyjęcia: budżet wierzchołków liczony per widoczny zasięg albo z zapasem ≥ 30% po kolejnej dzielnicy
+
+### G-1449 ground() przy szeregu aut na Podzamczu zwraca poziom 18 m niżej
+- Ważność: S3 · Zasięg: sim ground(x, z, y), Podzamcze
+- Opis: W teście 8d2 ground(x, z, y) dla punktu przy szeregu zaparkowanych aut na Podzamczu zwrócił y ok. -41,8 przy aucie na -20,7. Do ustalenia: podziemie (garaż, przejście) czy błąd podpowiedzi y. Autor ADR-0116 8d2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: ground przy aucie na -20,7 zwraca poziom jezdni
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
