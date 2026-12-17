@@ -30,6 +30,7 @@ Decyzje z 7 dni do 17.12 (59):
 - 17.12 · Hasze ADR-ów w toku (17.12)
 - 17.12 · Drabina, skrzynie i osłona, ADR-0127–0129 (17.12)
 - 17.12 · Budżet wydajności po E5 (17.12)
+- 17.12 · Hash torby ADR-0119 E3 cz.4 zatwierdza orkiestrator (17.12)
 - 17.12 · Pominięcie walki, Blender i hash torby (17.12)
 - 17.12 · Tokeny po nocy 16/17.12 (17.12)
 - 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
@@ -803,6 +804,7 @@ Decyzje z 7 dni do 17.12 (59):
 - 17.12 · Hasze ADR-ów w toku (17.12)
 - 17.12 · Drabina, skrzynie i osłona, ADR-0127–0129 (17.12)
 - 17.12 · Budżet wydajności po E5 (17.12)
+- 17.12 · Hash torby ADR-0119 E3 cz.4 zatwierdza orkiestrator (17.12)
 - 17.12 · Pominięcie walki, Blender i hash torby (17.12)
 - 17.12 · Tokeny po nocy 16/17.12 (17.12)
 

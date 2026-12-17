@@ -33,7 +33,7 @@ const bagEntity = (ctx: SimContext, id: number, c: LootContainer): Entity => {
     yaw,
     prevYaw: yaw,
     pitch: 0,
-    view: look ? { kind: "loot", style: "weapon", look, best, ...(holder === undefined ? {} : { holder }) } : { kind: "loot", style: "bag", best },
+    view: look ? { kind: "loot", style: "weapon", look, best, ...(holder === undefined ? {} : { holder }) } : { kind: "loot", style: c.style === "takeaway" ? "takeaway" : "bag", best },
     lootBag: look ? { key: c.key, style: "weapon" } : { key: c.key },
     // A fallen weapon is picked up on the spot (ADR-0119 E3); a bag opens to be searched.
     interactable: { kind: "loot", dialogueId: c.key, prompt: look ? "prompt.weapon" : "prompt.loot", radius: LOOT_REACH },
