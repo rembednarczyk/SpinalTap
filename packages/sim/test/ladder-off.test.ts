@@ -68,8 +68,9 @@ describe("the drop from a ladder (ADR-0127 stage 2)", () => {
     const { sent, fall, after, player } = letGo(sim);
     const off = sent.filter((o) => o !== undefined);
     expect(off.every((o) => o.kind === "off")).toBe(true);
-    // From the step she lets go, for 0.5 s, every step seconds on, and only in the air.
-    expect(off.length * SIM_DT).toBeCloseTo(LADDER_OFF_TIME, 5);
+    // From the step she lets go, for the clip's 0.5 s (ADR-0127), every step seconds on, and only in the air.
+    expect(LADDER_OFF_TIME).toBe(0.5);
+    expect(off.length * SIM_DT).toBeCloseTo(0.5, 5);
     expect(sent.slice(0, off.length)).toEqual(off);
     off.forEach((o, i) => expect(o.t).toBeCloseTo(i * SIM_DT, 9));
     // The fall goes on after it (3 m take 0.55 s), and the landing is the usual one.
@@ -79,8 +80,9 @@ describe("the drop from a ladder (ADR-0127 stage 2)", () => {
     expect(player.position.y - MARKET_PLACE.y).toBeCloseTo(0, 5);
   });
 
-  it("let go just over LADDER_DROP_MIN, the landing ends it sooner", () => {
-    const sim = onFirstLadder(LADDER_DROP_MIN + 0.1);
+  it("let go just over the 1.5 m of LADDER_DROP_MIN, the landing ends it sooner", () => {
+    expect(LADDER_DROP_MIN).toBe(1.5);
+    const sim = onFirstLadder(1.6);
     const { sent, fall } = letGo(sim);
     const off = sent.filter((o) => o !== undefined);
     expect(off.length).toBeGreaterThan(10);
@@ -91,8 +93,8 @@ describe("the drop from a ladder (ADR-0127 stage 2)", () => {
     });
   });
 
-  it("let go of 1 m over the street, shows nothing new", () => {
-    const sim = onFirstLadder(1);
+  it.each([1, 1.4])("let go of %s m over the street, shows nothing new", (height) => {
+    const sim = onFirstLadder(height);
     const { sent, fall, player } = letGo(sim);
     expect(fall[0]).toBeDefined();
     expect(sent.every((o) => o === undefined)).toBe(true);
