@@ -4156,7 +4156,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1436 Wczytanie zapisu po dołączeniu radiowozu do pościgu rozjeżdża pełny skrót
 - Ważność: S3 · Zasięg: policja, ADR-0116 8b, zapis
 - Opis: Po wczytaniu zapisu z radiowozem, który dołączył do pościgu, pierwszy punkt drogi jednostki różni się na ostatnich cyfrach (146.9054207652098 wobec …8672); pełny skrót stanu się rozjeżdża. Autor 8d1, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (fix-g1436, weryfikacja); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: zapis i wczytanie z jednostką dołączoną (8b) dają identyczny pełny skrót
 
@@ -4258,6 +4258,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: G-1081, traffic-bodies-beside, traffic-junction-drive zielone na mapie z Niecałą
+
+### G-1451 Sceny testowe zdejmują auto graczki bez wysadzenia jej z fotela
+- Ważność: S4 · Zasięg: sim/test: sceny z driving = null i world.remove(car)
+- Opis: Graczka zostaje seated z carPose bez auta; w obstacles nie jest przeszkodą, a po wczytaniu stoi pieszo, więc gra i jej kopia z zapisu rozjeżdżają się. Pomocnik outOf w police-armed.test.ts (G-1436); inne testy z tym wzorcem do przejrzenia. Autor G-1436, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: żaden test nie zostawia graczki seated bez auta (wspólny pomocnik)
+
+### G-1452 Obserwacja radiowozu (watch: seen, follow) poza zapisem
+- Ważność: S4 · Zasięg: sim radiowozy, ADR-0050, ADR-0116 8b
+- Opis: watch radiowozu nie trafia do zapisu i po wczytaniu startuje od zera; bez pościgu może dać inną chwilę dołączenia niż w grze granej dalej. Zgodne z ADR-0050, do oceny. Autor G-1436, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zapis i wczytanie w trakcie obserwacji patrolu daje to samo dołączenie
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
