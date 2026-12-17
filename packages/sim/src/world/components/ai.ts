@@ -243,5 +243,7 @@ export interface WitnessCall {
   readonly victim?: EntityId;
   /** The theft of a car she broke into (`Offence.followsBreakIn`). */
   readonly followsBreakIn?: true;
+  /** The car broken into (`Offence.brokenCar`). */
+  readonly brokenCar?: EntityId;
   left: number;
 }

@@ -24,7 +24,7 @@ import { circleTouches } from "../world/solids";
 import { STEP_HEIGHT } from "./step";
 import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
-import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, parkedCarToBreak, satDown } from "../world/vehicle/break-in";
+import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, leftCar, parkedCarToBreak, satDown } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
 import { rammedPolice } from "../world/vehicle/police-ram";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
@@ -252,6 +252,8 @@ const stepOut = (ctx: SimContext, player: Entity, car: Car, at: V3): void => {
   delete player.seated;
   delete player.carPose;
   footCamera(ctx, player);
+  // A car she broke into: where she left it (ADR-0116 stage 8d2).
+  leftCar(ctx, car);
   ctx.bus.emit("VehicleExited", { vehicleId: car.id });
 };
 

@@ -159,7 +159,7 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
       tipOff(ctx, cam.device.faction, cam.position, CAMERA_ALARM_RADIUS, o.at);
       continue;
     }
-    report(ctx, o.crime, "camera", cam.id, player.id, o.at, o.victim, o.followsBreakIn);
+    report(ctx, o.crime, "camera", cam.id, player.id, o.at, o.victim, o);
     bodyReported(ctx, o.crime, o.body);
     return;
   }
@@ -168,7 +168,7 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
   // (ADR-0116 stages 8a, 8c, 8d2); the crew of the car it was done to reports it at any rate (8c2).
   const seer = g?.id ?? o.crew ?? (o.carTheft || o.atWheel || CREW_SEES.has(o.crime) ? crewWitness(ctx, player) : null);
   if (seer !== null) {
-    report(ctx, o.crime, "patrol", seer, player.id, o.at, o.victim, o.followsBreakIn);
+    report(ctx, o.crime, "patrol", seer, player.id, o.at, o.victim, o);
     // Its patrol car taken before Tessen's eyes (ADR-0116 §6): Tessen's people at once at heat 2.
     if (o.seenBySecurity !== undefined && (g?.faction ?? "tessen") === "tessen") setHeat(ctx, heatAtLeast(ctx.state.domain.heat, o.seenBySecurity), true);
     bodyReported(ctx, o.crime, o.body);
@@ -187,6 +187,7 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
       ...(o.body === undefined ? {} : { body: o.body }),
       ...(o.victim === undefined ? {} : { victim: o.victim }),
       ...(o.followsBreakIn ? { followsBreakIn: true as const } : {}),
+      ...(o.brokenCar === undefined ? {} : { brokenCar: o.brokenCar }),
     };
     ctx.bus.emit("WitnessCalling", { witnessId: c.id, crime: o.crime, duration: WITNESS_CALL_SECONDS });
   }

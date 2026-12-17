@@ -248,6 +248,49 @@ describe("the theft of a car she broke into (ADR-0116 stage 8d2)", () => {
     expect(sim.session.driving).toBe(id);
     expect(brokenFlags(sim)).toHaveLength(1);
   });
+
+  it("driven off in short legs, out of it and back in between: the legs add up, past `DRIVE_OFF` it is a theft", () => {
+    const sim = byTheCar(0.8, false);
+    breakIn(sim);
+    atTheWheel(sim);
+    const id = sim.session.driving!;
+    const e = [...sim.world].find((c) => c.id === id)!;
+    const out = (): number => Math.hypot(e.position.x - CAR.x, e.position.z - CAR.z);
+    const leg = (to: number): void => {
+      for (let i = 0; i < 600 && out() < to; i++) sim.step({ ...EMPTY_INPUT, drive: { throttle: 0.4, brake: 0, steer: 0, handbrake: false } });
+      run(sim, 120, { ...EMPTY_INPUT, drive: { throttle: 0, brake: 0, steer: 0, handbrake: true } });
+    };
+    const outAndIn = (): void => {
+      sim.step({ ...EMPTY_INPUT, interact: true });
+      for (let i = 0; i < 600 && sim.session.driving !== null; i++) sim.step();
+      expect(sim.session.driving).toBeNull();
+      for (let i = 0; i < 120 && sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) sim.step();
+      sim.step({ ...EMPTY_INPUT, interact: true });
+      atTheWheel(sim);
+      expect(sim.session.driving).toBe(id);
+    };
+    leg(2.5);
+    outAndIn();
+    leg(4);
+    expect(brokenFlags(sim)).toHaveLength(1);
+    outAndIn();
+    leg(6);
+    expect(out()).toBeGreaterThanOrEqual(DRIVE_OFF);
+    expect(brokenFlags(sim)).toEqual([]);
+  });
+
+  it("the break-in unseen, the heat 1 of another deed: the theft seen past the report's cooldown raises it to 2, as in stage 8a", () => {
+    const sim = byTheCar(0.8, false);
+    breakIn(sim);
+    atTheWheel(sim);
+    camera(sim, GUARD, { ...before(6), y: CAR.y }, FACING_CAR);
+    const at = sim.player()!.position;
+    patchDomain(sim, (d) => ({ ...d, heat: { level: 1, faction: "tessen", searching: false, lastKnown: { ...at }, searchLeft: 20, cooldown: 0 } }));
+    const seen = reported(sim);
+    expect(driveOff(sim, true)).toBeGreaterThanOrEqual(DRIVE_OFF);
+    expect(seen.map((r) => r.crime)).toEqual(["theft"]);
+    expect(sim.domain.heat.level).toBe(2);
+  });
 });
 
 describe("a shot at a man by a parked car (ADR-0116 stage 8d2)", () => {
