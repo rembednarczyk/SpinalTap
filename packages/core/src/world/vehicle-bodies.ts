@@ -39,3 +39,16 @@ export const bodyOf = (drawn: VehicleModel, tint: number): VehicleModel => {
 
 /** Every body a car drawn as `drawn` may get: the drawn one and its shares'. */
 export const bodiesOf = (drawn: VehicleModel): readonly VehicleModel[] => [drawn, ...(BODY_SHARES[drawn] ?? []).map(([m]) => m).filter((m) => m !== drawn)];
+
+/**
+ * The civilian hovercar's share of the lanes' cars (ADR-0116 stage 7a: a rare vehicle of the street's traffic): one in
+ * `HOVER_ONE_IN` of the drawn sedans and hatchbacks, by their tint seed under a salt of its own, so the Datsuns' share
+ * (`bodyOf`) and every other draw stay as they were. The parked cars keep their bodies: only the traffic drives it.
+ */
+export const HOVER_ONE_IN = 30;
+const HOVER_DRAWN: readonly VehicleModel[] = ["sedan", "hatchback"];
+const HOVER_SALT = 23;
+
+/** The body of a lane's car drawn as `drawn` with tint seed `tint`: now and then the hovercar, else `bodyOf`'s. */
+export const trafficBodyOf = (drawn: VehicleModel, tint: number): VehicleModel =>
+  HOVER_DRAWN.includes(drawn) && seedHash(tint >>> 0, HOVER_SALT) % HOVER_ONE_IN === 0 ? "cyber-hover" : bodyOf(drawn, tint);

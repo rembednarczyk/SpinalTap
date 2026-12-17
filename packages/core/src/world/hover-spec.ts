@@ -3,7 +3,7 @@ import { type BodySpec, vehicleSpec } from "./vehicle-spec";
 
 /**
  * A vehicle on repulsors (ADR-0116 §2-3, Type Object): the body (`BodySpec`) and, in place of the
- * wheels, tyres and engine of `VehicleSpec`, four repulsors under the pods, thrust along the body,
+ * wheels, tyres and engine of `VehicleSpec`, repulsors under the pods (four, three on a three-wheeler), thrust along the body,
  * drag, a side force of anisotropic friction and a yaw the stick gives. Units SI (kg, m, N, W, s, rad),
  * the body's frame as the car's (y up, z forward, x to the driver's right).
  *
@@ -14,7 +14,7 @@ import { type BodySpec, vehicleSpec } from "./vehicle-spec";
  */
 export interface HoverSpec extends BodySpec {
   readonly repulsors: {
-    /** The pods' undersides in the body's frame, from the centre of mass: front left, front right, rear left, rear right (m). */
+    /** The pods' undersides in the body's frame, from the centre of mass (m): four as front left, front right, rear left, rear right; three as nose, rear left, rear right. */
     readonly pods: readonly { readonly x: number; readonly y: number; readonly z: number }[];
     /** The hover: a pod's underside over the ground with someone at the stick (m). */
     readonly hover: number;
@@ -112,8 +112,43 @@ export const TESSEN_HOVER: HoverSpec = {
   airBrake: { drag: 3, rearGrip: 0.4, assisted: 0.7, rate: 6, hold: { accel: 4, damping: 16, below: 4 } },
 };
 
+/**
+ * The civilian hovercar (ADR-0116 stage 7a): Karol Miklas's Cyberpunk Hovercar at 4.70 m, a three-wheeler on rings,
+ * one under its nose and two behind on struts (`tools/city_vehicle_cyber.py`, the pods the rings' undersides as
+ * baked: 1.585 m ahead of the body's middle and 0.585 m behind it, the rear ones 1.65 m apart). Its box from the
+ * rings' undersides to its fin (1.78 m), the centre of mass 0.6 m over them. Its physics the patrol car's, lighter
+ * and a little slower; its weight on its rings by the lever rule (the nose's ring 0.27 of it, each rear one 0.365).
+ */
+export const CYBER_HOVER: HoverSpec = {
+  mass: 1350,
+  half: { x: 1.07, y: 0.89, z: 2.35 },
+  comHeight: 0.6,
+  hips: 1.0,
+  repulsors: {
+    pods: [
+      { x: 0, y: -0.6, z: 1.585 },
+      { x: -0.826, y: -0.6, z: -0.585 },
+      { x: 0.826, y: -0.6, z: -0.585 },
+    ],
+    hover: 0.35,
+    reach: 1.8,
+    floor: 0.1,
+    idle: 0.15,
+    frequency: 1.2,
+    damping: 0.6,
+    maxG: 2.5,
+  },
+  thrust: { accel: 6, power: 220_000, brake: 9, reverse: 4, reverseTop: 12 },
+  drag: { area: 0.8, linear: 0.03 },
+  lateral: { grip: 3.2, limit: 8.5, air: 0.25, water: 0.6 },
+  yaw: { rate: 1.5, share: 0.85, gain: 6, accel: 4.5, damping: 3, speed: 12, still: 0.35, air: 0.4 },
+  trim: { stiffness: 9, damping: 6 },
+  bankArm: 0.45,
+  airBrake: { drag: 3, rearGrip: 0.4, assisted: 0.7, rate: 6, hold: { accel: 4, damping: 16, below: 4 } },
+};
+
 /** The bodies on repulsors and their specs; every other drives on wheels. */
-const HOVER_SPECS: Readonly<Partial<Record<VehicleModel, HoverSpec>>> = { "tessen-hover": TESSEN_HOVER };
+const HOVER_SPECS: Readonly<Partial<Record<VehicleModel, HoverSpec>>> = { "tessen-hover": TESSEN_HOVER, "cyber-hover": CYBER_HOVER };
 
 /** What carries a body (ADR-0116 §2): its wheels, or its repulsors. */
 export const propulsionOf = (model: VehicleModel): "wheels" | "hover" => (HOVER_SPECS[model] ? "hover" : "wheels");
