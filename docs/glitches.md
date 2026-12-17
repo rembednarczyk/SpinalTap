@@ -4138,6 +4138,41 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: landuse-bare-krakowskie-0-1 zielony bez zmiany progu
 
+### G-1431 Ścieżki pod wzgórzem zamkowym w grze jako trawa
+- Ważność: S4 · Zasięg: podwale-0-1 x 790–978, z 94–142
+- Opis: Ścieżki w515166975, w65351893, w234976434 (302 m) są w remoncie jak w T-050, ale od Podwala leżą w mapie i renderują się trawą. Poprawka: dopisać je do PATHS_UNDER_WORKS. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: trzy ścieżki z T-050 traktowane jak PATHS_UNDER_WORKS
+
+### G-1432 Przebudowa Al. Unii Lubelskiej weszła z OSM bez nawierzchni
+- Ważność: S3 · Zasięg: x 989–1063, z -240…66
+- Opis: Ścieżka rowerowo-piesza w1547199412 (305 m) to goły teren, chodnik w862213009 (59 m) bez nawierzchni. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: obie drogi mają nawierzchnię w tablicach mapy
+
+### G-1433 Wschodnia jezdnia Al. Unii Lubelskiej dwukierunkowa na czas robót
+- Ważność: S4 · Zasięg: x 1001–1048, z -240…87
+- Opis: OSM zdjął oneway=yes 30.06.2025 na czas robót, gra przejęła ruch dwukierunkowy. Do decyzji: stan docelowy jednokierunkowy jako odstępstwo T. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: wschodnia jezdnia jednokierunkowa albo wpis T z uzasadnieniem
+
+### G-1434 Czechówka w173070506 za przepustem ma wodę tylko na 5 m
+- Ważność: S3 · Zasięg: x 1079–1120, z 39–57
+- Opis: Za przepustem woda kończy się po ok. 5 m, dalej ok. 45 m trawy w korycie. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: koryto Czechówki za przepustem wypełnione wodą na całej długości
+
+### G-1435 Graf Podwala poszerza ulicę Podwale na Starym Mieście do 5 m
+- Ważność: S3 · Zasięg: stare-miasto-1-0 x 735–760, z -185…-169; stare-miasto-1-1 x 725–760, z -3…111
+- Opis: Nowszy podwale.json nadpisuje drogi stare-miasto.json; chodnik w179264852 (2,19 m od osi) wchodzi pod jezdnię, ubyło 87 m² chodnika i 28 m² ścieżki, 4 nowe klucze skanu. Klasa G-1350. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: szerokość Podwala na Starym Mieście jak przed importem; chodnik w179264852 poza jezdnią
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
