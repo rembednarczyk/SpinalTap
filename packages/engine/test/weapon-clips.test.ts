@@ -69,7 +69,10 @@ describe("weapon clips (stage B)", () => {
     // The head turns to the gun (the clip's some 30°, with the chest's), looking neither up nor down.
     expect(Math.max(...turns)).toBeGreaterThan(20);
     expect(Math.max(...tips)).toBeLessThan(12);
-    for (let i = 0; i < 15; i++) [frame(r), frame(twin)];
+    for (let i = 0; i < 15; i++) {
+      frame(r);
+      frame(twin);
+    }
     expect(turned(look(twin), look(r))).toBeLessThan(1);
   });
 });
