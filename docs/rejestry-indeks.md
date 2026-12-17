@@ -91,7 +91,7 @@ Decyzje z 7 dni do 17.12 (69):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (600: ID · ważność · status · pakiet · tytuł)
+## Glitche (601: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -692,6 +692,7 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1411 · S4 · zgłoszone · Simulation / ECS (sim) · Śmierć potrąconego bez świadka, gdy graczka odjeżdża
 - G-1412 · S3 · zgłoszone · Simulation / ECS (sim) · Test „stops before Seki” nie wykrywa mutacji mijania gracza
 - G-1413 · S4 · zgłoszone · Simulation / ECS (sim) · Krok ruchu ulicznego: drive i lookAhead ok. połowy czasu, world.with w każdym k…
+- G-1414 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Goły grunt w obrysie garażu VIVO w173070505 po stronie Podwala
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

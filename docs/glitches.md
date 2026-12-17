@@ -4016,6 +4016,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: pomiar przed/po: krok ruchu co najmniej 30% szybszy, hash bez zmian
 
+### G-1414 Goły grunt w obrysie garażu VIVO w173070505 po stronie Podwala
+- Ważność: S4 · Zasięg: Podwale, x 1083–1087, z 88–110
+- Opis: 17 gołych próbek landuse w obrysie garażu w173070505 poza obrysem galerii, odsłonięte importem Podwala; test landuse-bare-podzamcze zawężony do Podzamcza (z ≥ 160). Poprawka gruntu wymaga ortofoto (kuracja). Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools, generator mapy)
+- Test przyjęcia: landuse-bare bez zawężenia: 0 gołych próbek w obrysie garażu
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
