@@ -12,6 +12,9 @@ krakowskie-2-0 350,-90
 krakowskie-2-1 340,70
 krakowskie-2-1 340,80
 krakowskie-2-1 350,100
+krakowskie-2-1 340,120
+krakowskie-2-1 350,120
+krakowskie-2-1 370,120
 krakowskie-2-1 350,150
 nabrzeze-0-0 2450,140
 nabrzeze-0-1 2320,300

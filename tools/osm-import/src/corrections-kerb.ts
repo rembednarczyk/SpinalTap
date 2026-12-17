@@ -160,18 +160,5 @@ export const withOrtho = (manual: readonly TagCorrection[]): Map<string, TagCorr
   return out;
 };
 
-/**
- * Ciasna w227679341: OSM redrew it as `highway=service` on 11.12.2026 (the extracts of 17.12, ADR-0114 E5), off the
- * street graph, so BDOT10k's line and `KERBS_CHECKED` no longer measure it and it fell to a service road's 4 m. The
- * orthophoto PZGiK 2025-04 gives 5 m at its mouth off Lubartowska, between the wall and the kiosk; its north-south run
- * is the aisle of the lot w227679484, which the lot's own surface covers (T-363).
- */
-const CIASNA: TagCorrection = {
-  id: "w227679341",
-  tags: { "width:carriageway": "5" },
-  reason: "Ciasna: wylot z Lubartowskiej 5 m między ścianą a kioskiem na ortofoto PZGiK, w OSM highway=service bez szerokości",
-  ref: "T-363",
-};
-
-/** The tail of `TAG_CORRECTIONS`: the pedestrian streets' widths (T-199), the setts of the streets the game closes to cars (T-324), Ciasna (T-363). */
-export const TAG_CORRECTIONS_TAIL: readonly TagCorrection[] = [CIASNA, ...DEPTAKI_CORRECTIONS, ...CAR_FREE_CORRECTIONS, ...KATEDRA_CORRECTIONS, ...TRYNITARSKA_CORRECTIONS, ...MURKI_CORRECTIONS, ...KATEDRALNY_PARKING_CORRECTIONS, ...PATHS_UNDER_WORKS, ...CASTLE_GATE];
+/** The tail of `TAG_CORRECTIONS`: the pedestrian streets' widths (T-199) and the setts of the streets the game closes to cars (T-324). */
+export const TAG_CORRECTIONS_TAIL: readonly TagCorrection[] = [...DEPTAKI_CORRECTIONS, ...CAR_FREE_CORRECTIONS, ...KATEDRA_CORRECTIONS, ...TRYNITARSKA_CORRECTIONS, ...MURKI_CORRECTIONS, ...KATEDRALNY_PARKING_CORRECTIONS, ...PATHS_UNDER_WORKS, ...CASTLE_GATE];
