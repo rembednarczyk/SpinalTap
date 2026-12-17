@@ -108,26 +108,33 @@ const leave = (c: CoverTactic): void => {
 
 /**
  * A gunner fighting the player in the open looks for a cover point, as one of the world's
- * `COVER_DECISIONS` this step and not while it waits; found, it walks there.
+ * `COVER_DECISIONS` this step and not while it waits; found, it walks there. A look takes a
+ * decision only with a point on its side in its band from her (shot lines to cast), and makes its
+ * tactic only when it finds one: a look that found none made it, and its draw from `ctx.rng`,
+ * before it first fired, and the fight went another way than stage 4's (corridor S, seeds 77, 79).
  */
 export const seekCover = (at: GangerBinding, her: Entity): boolean => {
   const { ctx, self } = at;
-  if (!ctx || !self || self.ai.keepOff === undefined || self.combatant?.stats?.melee || novice(self)) return false;
+  if (!ctx || !self || !self.ai.burst || self.ai.keepOff === undefined || self.combatant?.stats?.melee || novice(self)) return false;
   if (self.ai.tactic?.cover) return holdsCover(self);
   const near = COVER_POINTS.filter((p) => Math.abs(p.at.y - self.position.y) < 1.5 && flat(p.at, self.position) <= COVER_REACH);
   // No point in reach (the city, stage 7a): its fight is stage 4's, its tactic made when it first fires, not here.
   if (near.length === 0) return false;
-  const t = tacticOf(ctx, self);
-  if (!t) return false;
-  const tal = tallyOf(ctx);
-  if (tal.decisions >= COVER_DECISIONS) return false;
-  tal.decisions += 1;
+  const fit = near.filter((p) => p.low && ahead(p, self.position) <= SAME_SIDE && inBand(self, flat(p.at, her.position), 0) && offFacing(p, her.position) <= COVER_ARC);
+  if (fit.length > 0) {
+    const tal = tallyOf(ctx);
+    if (tal.decisions >= COVER_DECISIONS) return false;
+    tal.decisions += 1;
+  }
   const held = heldPoints(ctx.world, self);
-  const point = near
-    .filter((p) => p.low && !held.has(p.id) && ahead(p, self.position) <= SAME_SIDE && inBand(self, flat(p.at, her.position), 0) && offFacing(p, her.position) <= COVER_ARC)
+  const point = fit
+    .filter((p) => !held.has(p.id))
     .sort((a, b) => flat(a.at, self.position) - flat(b.at, self.position) || (a.id < b.id ? -1 : 1))
     .slice(0, COVER_CANDIDATES)
     .find((p) => covers(ctx, p, her));
+  // None found: a gunner that has fought waits `COVER_RETRY` to look again, one that has not looks again next step.
+  if (!point && !self.ai.tactic) return false;
+  const t = tacticOf(ctx, self)!;
   t.cover = point ? { point: point.id, phase: "go", timer: 0, crouch: 0 } : { phase: "wait", timer: COVER_RETRY, crouch: 0 };
   return !!point;
 };

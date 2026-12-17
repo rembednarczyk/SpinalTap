@@ -164,6 +164,22 @@ describe("a W-3 gunner fights from cover (ADR-0089 stage 7a)", () => {
   });
 });
 
+describe("no point for it, a W-3 gunner fights as in stage 4 (ADR-0089 stage 7a)", () => {
+  // Corridor S at level 6 (w3-start-save-session): its gunners find no point, and a look made the
+  // tactic and its draw before they fired, so the fights went another way (seeds 77 and 79).
+  it("chasing her on the aisle, the points on their belts' other sides, it makes no tactic before it fires", () => {
+    const { sim, wave, g } = hall(1);
+    for (const e of wave) if (e !== g) sim.world.remove(e);
+    const at = w3(HER.x - g.ai!.attackRange - 4, 0, 418);
+    g.position = { ...at };
+    g.prevPosition = { ...at };
+    for (let i = 0; i < 30; i++) step(sim);
+    expect(flat(g.position, HER)).toBeGreaterThan(g.ai!.attackRange);
+    expect(W3_COVER_POINTS.some((p) => flat(p.at, g.position) < 15), "points in its reach").toBe(true);
+    expect(g.ai!.tactic).toBeUndefined();
+  });
+});
+
 describe("out of W-3 the fight is stage 4's (ADR-0089 stage 7a)", () => {
   it("a gunner chasing her on the street, no cover point in reach, makes no tactic before it fires", () => {
     const sim = streetSim({ seed: 3 });
