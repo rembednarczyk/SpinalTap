@@ -164,6 +164,15 @@ describe("scanner view models", () => {
     const camera = { ...base, id: 35, key: "docks-camera-1" } as unknown as Entity;
     expect(scanTargetVm(camera, "en")).toMatchObject({ kind: "camera", name: "Security camera" });
   });
+
+  it("names the patrol car she drives while its locator runs (ADR-0116 stage 7d), a plain car is none", () => {
+    const patrol = { ...base, id: 38, car: { locator: 12 } } as unknown as Entity;
+    expect(scanKind(patrol)).toBe("vehicle");
+    expect(scanTargetVm(patrol, "en")).toMatchObject({ kind: "vehicle", name: "Patrol car", faction: "Tessen security", hostile: false, profile: null });
+    expect(scanTargetVm(patrol, "pl")).toMatchObject({ name: "Radiowóz" });
+    const wiped = { ...base, id: 39, car: {} } as unknown as Entity;
+    expect(scanKind(wiped)).not.toBe("vehicle");
+  });
 });
 
 describe("settings of wave 1", () => {
