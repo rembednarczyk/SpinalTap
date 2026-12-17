@@ -3,6 +3,7 @@ import { type BoxFace, type CityKitData, GeometrySink, swatchUv } from "../city-
 import { type CityProps, kitUvs, swatchAt } from "../city-props";
 import { DRONE_SIZE, type DroneKind } from "./drone-flight";
 import { type DroneFlash, type DroneLamp, type DroneTemplate, LENS_DOME, STROBE, STROBE_SWATCH, withLenses } from "./drone-lenses";
+import type { DroneRotor } from "./drone-rotors";
 
 /**
  * The drones' geometry on the city kit's texture (ADR-0022), in the drone's own frame: front +z,
@@ -14,7 +15,7 @@ import { type DroneFlash, type DroneLamp, type DroneTemplate, LENS_DOME, STROBE,
 
 export type { DroneTemplate } from "./drone-lenses";
 
-const toTemplate = (sink: GeometrySink, flashes?: readonly DroneFlash[], lamps?: readonly DroneLamp[]): DroneTemplate => ({
+const toTemplate = (sink: GeometrySink, flashes?: readonly DroneFlash[], lamps?: readonly DroneLamp[], rotors?: readonly DroneRotor[]): DroneTemplate => ({
   positions: Float32Array.from(sink.positions),
   normals: Float32Array.from(sink.normals),
   uvs: Float32Array.from(sink.uvs),
@@ -23,6 +24,7 @@ const toTemplate = (sink: GeometrySink, flashes?: readonly DroneFlash[], lamps?:
   vertexCount: sink.vertexCount,
   ...(flashes ? { flashes } : {}),
   ...(lamps ? { lamps } : {}),
+  ...(rotors ? { rotors } : {}),
 });
 
 const AXES: readonly [Vec3, Vec3, Vec3] = [
@@ -126,7 +128,10 @@ export const boxDrone = (data: CityKitData, kind: DroneKind): DroneTemplate => {
   return toTemplate(sink, flashes, lamps);
 };
 
-/** The model of a kind from the props, turned to face +z, on the kit's UVs; null when the props lack it. */
+/**
+ * The model of a kind from the props, turned to face +z, on the kit's UVs, its fans' rotors with it (turned as it is:
+ * x and z negated; the fan on +x spinning one way, the other the other way); null when the props lack it.
+ */
 export const propsDrone = (data: CityKitData, props: CityProps, kind: DroneKind): DroneTemplate | null => {
   const m = props.models.get(`drone-${kind}`);
   if (!m) return null;
@@ -139,7 +144,8 @@ export const propsDrone = (data: CityKitData, props: CityProps, kind: DroneKind)
     sink.uvs[v * 2] = uv[0];
     sink.uvs[v * 2 + 1] = uv[1];
   }
-  return toTemplate(sink);
+  const rotors = m.rotors?.map(({ range: [first, count], at, axis }): DroneRotor => ({ from: first, to: first + count, at: [-at.x, at.y, -at.z], axis: [-axis.x, axis.y, -axis.z], spin: at.x < 0 ? 1 : -1 }));
+  return toTemplate(sink, undefined, undefined, rotors);
 };
 
 /** The near and far geometry of each kind: the props' model near when there is one, its lights as lenses (`drone-lenses.ts`). */
