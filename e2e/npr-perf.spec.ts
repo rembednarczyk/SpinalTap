@@ -182,8 +182,9 @@ test.describe("the city in TPP, one game", () => {
  * ADR-0128 stage 2: the market's shopper on Plac Litewski by day, her shopping in her hands as she walks between the
  * benches, from a fixed camera ahead of her. A game of its own, so the shot does not hang on the scenes before it: the
  * player is put on the square at 21:00, its passers-by come in on its benches; at 10:21 the shopper is on the leg with her
- * shopping (`marketStop`) and sets off. Found by what she does (`doing()`), shot in one call of the page and again three frames
- * on: the grain and the walk's clips run on the frames' clock, so the two differ, but well under the tolerance.
+ * shopping (`marketStop`) and sets off. Found by what she does (`doing()`), all in one call of the page. The figures run on
+ * the simulation's clock and the film grain holds (`simClock`): the frozen game draws them the same each frame and each run
+ * (the walk no longer hangs on the seconds a frame takes under SwiftShader), checked by a second shot.
  */
 test.describe("the market on Plac Litewski by day, one game", () => {
   let page: Page;
@@ -199,6 +200,7 @@ test.describe("the market on Plac Litewski by day, one game", () => {
     const shot = await page.evaluate(async () => {
       const s = window.__seki!;
       const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      s.simClock!(true);
       // Onto the square at night (the game starts on the deptak): its passers-by come in on their benches.
       await s.tilesAt(128, -30);
       s.teleport(128, -30, Math.PI);
@@ -211,16 +213,25 @@ test.describe("the market on Plac Litewski by day, one game", () => {
         shopper = s.doing().find((d) => d.activity === "carry_bag" && d.speed > 0.3);
       }
       if (!shopper) return null;
-      const { x, y, z } = shopper;
-      // Ahead of her on her way west, a little to the side, at eye height.
-      s.view({ x: x - 5, y: y + 1.7, z: z + 2.2 }, { x, y: y + 0.9, z });
+      // Her way from one more step; the camera ahead of her on it, a little to the side, at eye height.
+      const { id, x: x0, z: z0 } = shopper;
+      s.step(1);
+      const { x, y, z } = s.doing().find((d) => d.id === id) ?? shopper;
+      const len = Math.hypot(x - x0, z - z0) || 1;
+      const [dx, dz] = [(x - x0) / len, (z - z0) / len];
+      s.view({ x: x + dx * 4.5 - dz * 1.6, y: y + 1.6, z: z + dz * 4.5 + dx * 1.6 }, { x, y: y + 0.9, z });
+      // Two frames without time bring her rig and her shopping in; half a second on, in one frame, they blend in.
+      const shown = s.frames!();
+      while (s.frames!() < shown + 2) await frame();
+      s.step(30);
       const from = s.frames!();
       while (!(s.frames!() > from && s.citySettled())) await frame();
       const settled = s.frames!();
       while (s.frames!() < settled + 2) await frame();
       const first = s.capture!();
-      for (let i = 0; i < 3; i++) await frame();
-      // The same shot three frames on: what still moves on the frames' clock (the film grain, the walk's clips) stays under the snapshot's tolerance.
+      const later = s.frames!();
+      while (s.frames!() < later + 1) await frame();
+      // The same shot a frame on: under the snapshot's threshold (0.2) nothing moves in a frozen game with the figures on its clock.
       const pixels = async (url: string) => {
         const img = new Image();
         img.src = url;
@@ -235,9 +246,9 @@ test.describe("the market on Plac Litewski by day, one game", () => {
       return { first, moved: moved / (a.length / 4) };
     });
     expect(shot).not.toBeNull();
-    const png = (url: string) => Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
-    expect(shot!.moved).toBeLessThan(0.01);
-    expect(png(shot!.first)).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+    // The signs' flicker and the skyline's lights still run on the frames' clock: a few pixels far off (some 10 of 921 600).
+    expect(shot!.moved).toBeLessThan(0.0005);
+    expect(Buffer.from(shot!.first.slice(shot!.first.indexOf(",") + 1), "base64")).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
   });
 });
 
