@@ -156,6 +156,8 @@ const handlePlayer = (ctx: SimContext, f: Fighter, profile: MeleeProfile): void 
   if (m.phase !== "idle" || m.stagger > 0 || m.guard || c.holstered || c.drawing > 0) return;
   if (!ctx.input.fire && !m.queued) return;
   const strike = nextStrike(profile, m.strike, m.combo);
+  // From the first blow the fists count as a melee weapon drawn (ADR-0125).
+  c.struck = true;
   startSwing(ctx, f.id, m, profile, strike, strikeAt(profile, strike).windup);
 };
 

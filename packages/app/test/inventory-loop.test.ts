@@ -54,7 +54,8 @@ describe("HUD weapon strip from the game", () => {
     session.render(0);
     const first = ui.getState().weapons;
     expect(first).toMatchObject({ active: "secondary", loaded: 12, magazine: 12, reserve: 48, ammoName: "ammo.9mm", reloading: false });
-    expect(first?.slots.map((s) => s.name)).toEqual([null, "item.unity9.name", null]);
+    // Slot 3 holds the fists while no melee weapon is equipped (ADR-0125).
+    expect(first?.slots.map((s) => s.name)).toEqual([null, "item.unity9.name", "item.fists.name"]);
     steps(session, 1);
     // Nothing changed: the same object, so React does not re-render.
     expect(ui.getState().weapons).toBe(first);

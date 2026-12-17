@@ -3,7 +3,7 @@ import type { Entity } from "../world/components";
 import { playerHeld } from "../world/takedown";
 import type { SimContext, System } from "../world/context";
 import { inCreationOrder } from "../world/ordering";
-import { SLOT_BY_INPUT, activeWeaponItem, loadedOf, reserveOf, setRounds, syncPlayerWeapon } from "../world/player-weapon";
+import { SLOT_BY_INPUT, loadedOf, reserveOf, setRounds, slotArmed, syncPlayerWeapon } from "../world/player-weapon";
 import { worldTimeScale } from "./ability-system";
 
 const TIME_EPSILON = 1e-6;
@@ -65,7 +65,7 @@ const toggleHolster = (ctx: SimContext, p: Armed): void => {
 /**
  * Switches to another slot: the current weapon goes away (half its draw time) and the new one
  * is drawn (its full draw time). Choosing the active slot while holstered draws it. Empty slots
- * are ignored.
+ * are ignored; the melee slot is never empty, the fists hold it (ADR-0125).
  */
 const selectSlot = (ctx: SimContext, p: Armed, index: number): void => {
   const slot = SLOT_BY_INPUT[index];
@@ -76,7 +76,7 @@ const selectSlot = (ctx: SimContext, p: Armed, index: number): void => {
     if (c.holstered) toggleHolster(ctx, p);
     return;
   }
-  if (!activeWeaponItem(domain, slot)) return;
+  if (!slotArmed(domain, slot)) return;
   const away = c.stats && !c.holstered ? holsterTime(c.stats) : 0;
   ctx.state.domain = { ...domain, equipment: { ...domain.equipment, active: slot } };
   // Re-arm at once without the draw a plain equip would start: the timing is set below.
@@ -92,7 +92,7 @@ const selectSlot = (ctx: SimContext, p: Armed, index: number): void => {
 
 /**
  * The slot input `step` places away from the active one, wrapping round and skipping empty
- * slots (mouse wheel). 0 when no other slot holds a weapon.
+ * slots (mouse wheel; the fists fill the melee slot). 0 when no other slot holds a weapon.
  */
 const cycledSlot = (ctx: SimContext, step: 1 | -1): 0 | 1 | 2 | 3 => {
   const domain = ctx.state.domain;
@@ -101,7 +101,7 @@ const cycledSlot = (ctx: SimContext, step: 1 | -1): 0 | 1 | 2 | 3 => {
   for (let k = 1; k < order.length; k++) {
     const i = order[(current + step * k + order.length * 2) % order.length] ?? 1;
     const slot = SLOT_BY_INPUT[i];
-    if (slot && activeWeaponItem(domain, slot)) return i;
+    if (slot && slotArmed(domain, slot)) return i;
   }
   return 0;
 };

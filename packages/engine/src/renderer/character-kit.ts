@@ -106,8 +106,10 @@ export class CharacterKit {
   /** Weapons in hand, holster and on the back, garment add-ons, for a rig that can aim. */
   arm(id: EntityId, rig: CharacterRig, name: string, appearance: AppearanceDescriptor): void {
     const w = appearance.weapons;
-    // A baton or blade in hand swings and guards instead of aiming (ADR-0019).
-    rig.melee = w.active === "melee" && w.melee !== null;
+    // A baton or blade in hand swings and guards instead of aiming (ADR-0019); so do bare fists, the
+    // melee slot with nothing in it (ADR-0125).
+    rig.fists = w.active === "melee" && (w.melee === null || w.melee === "fists");
+    rig.melee = w.active === "melee";
     this.held.set(id, w[w.active]);
     this.rigs.set(id, rig);
     // Only the character the camera follows has an empty hand (`holdInView`, also when the camera

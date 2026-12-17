@@ -16,6 +16,8 @@ export type ItemIconKey =
   | "dmr"
   | "baton"
   | "blade"
+  // Bare fists on the melee slot (ADR-0125).
+  | "fist"
   | "ammo-9mm"
   | "ammo-44"
   | "ammo-12g"
@@ -59,6 +61,7 @@ export const WEAPON_ICONS: Readonly<Record<WeaponId, ItemIconKey>> = {
   kagero_dmr: "dmr",
   baton: "baton",
   shirasaya: "blade",
+  fists: "fist",
 };
 
 export const AMMO_ICONS: Readonly<Record<AmmoId, ItemIconKey>> = {
