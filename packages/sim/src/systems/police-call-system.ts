@@ -13,7 +13,7 @@ import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/pol
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
-import { CHASE_SECONDS, PARK_GAP, chaseGoal, chaseLacks, joinedFlag, joinedUnits, keptOnHunt, seenAway, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
+import { CHASE_SECONDS, PARK_GAP, chaseGoal, chaseLacks, joinedFlag, joinedUnits, keptOnHunt, seenAway, type StopReason, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
 import { settleStops } from "./police-stop";
 import { lowerFlag, raiseFlag } from "../world/domain-ops";
 import { v3 } from "../world/vehicle/frame";
@@ -211,13 +211,16 @@ const afterHer = (ctx: SimContext, patrol: Entity, player: Entity): PoliceUnit |
 };
 
 /**
- * A patrol on its beat whose crew saw her drive recklessly (ADR-0116 stage 8c2) goes after her to stop her, its siren on (the
- * way to a call's, `sirenOn`), with no hunt: `stopFlag` marks it and its start (`police-stop.ts` settles it). False with none.
+ * A patrol on its beat whose crew saw her drive recklessly (ADR-0116 stage 8c2), or warned her of her weapon (`check`, 8d1),
+ * goes after her to stop her, its siren on (the way to a call's, `sirenOn`), with no hunt: `stopFlag` marks it, its start and
+ * why (`police-stop.ts` settles it), and its crew tells her to stop (`PoliceWarning`). False with none.
  */
-export const stopHer = (ctx: SimContext, patrol: Entity, player: Entity): boolean => {
+export const stopHer = (ctx: SimContext, patrol: Entity, player: Entity, reason: StopReason = "reckless"): boolean => {
   const u = afterHer(ctx, patrol, player);
-  if (u) raiseFlag(ctx, stopFlag(u.id, ctx.tick));
-  return u !== null;
+  if (!u) return false;
+  raiseFlag(ctx, stopFlag(u.id, ctx.tick, reason));
+  ctx.bus.emit("PoliceWarning", { by: u.id, warning: "stop", at: { ...patrol.position } });
+  return true;
 };
 
 /** What stands or drives on a unit's way: the traffic's vehicles, the cars with physics, the bodies on their feet. */
