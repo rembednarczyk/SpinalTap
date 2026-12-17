@@ -16,7 +16,7 @@ import { ModelLibrary } from "../src/renderer/model-library";
  * view and the arm come back as before.
  */
 
-const look = (secondary: "pistol" | null): AppearanceDescriptor => ({ weapons: { primary: null, secondary, melee: null, active: "secondary" }, garments: {}, implants: [] });
+const look = (secondary: "pistol" | null, active: "secondary" | "melee" = "secondary"): AppearanceDescriptor => ({ weapons: { primary: null, secondary, melee: null, active }, garments: {}, implants: [] });
 const standing: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
 
 const setup = (target: { id: number | null } = { id: 1 }) => {
@@ -69,5 +69,18 @@ describe("an empty hand (decision of 5.12)", () => {
     expect(viewShown()).toBe(false);
     expect(rig.emptyHand).toBe(true);
     expect(rig.drawn).toBe(0);
+  });
+
+  it("raises her bare fists in TPP like anyone's: the melee slot with nothing in it is no empty hand (ADR-0125, 17.12)", () => {
+    // Before: the player's rig took the fists for an empty hand, drawn stayed 0 and the fight clips
+    // (stance, guard, punches) had no weight on her; only other characters raised their fists.
+    const { kit, rig, settle, viewShown } = setup();
+    kit.arm(1, rig, "hero", look("pistol", "melee"));
+    settle();
+    expect(rig.fists).toBe(true);
+    expect(rig.emptyHand).toBe(false);
+    expect(rig.drawn).toBe(1);
+    // The FPP view still holds nothing up: the fists in the frame are a later stage of ADR-0125.
+    expect(viewShown()).toBe(false);
   });
 });
