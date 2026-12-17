@@ -206,3 +206,8 @@ Przegląd sekcji z 30.11 (status każdej pozycji, propozycje archiwum i scaleń)
 
 - Własne modele postaci (VRoid lub grafik) po MVP. Decyzja: obsada z próbek VRoid (CC0 / VRoid Hub license v1)
   zostaje w MVP gry.
+
+- Kamery miejskie i witryny sklepów jako obiekty, potem ich niszczenie jako czyn widziany przez policję Tessen
+  (decyzja użytkownika 17.12 „Później, osobny etap”, ADR-0116 po 8d2).
+- Widoczne uszkodzenia zaparkowanego auta po niszczeniu (wybita szyba, wgniecenia) jako osobny etap w rendererze z migawką NPR
+  (decyzja użytkownika 17.12 „Tak, osobny etap”, ADR-0116 8d2 daje sam czyn w symulacji).

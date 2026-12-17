@@ -248,3 +248,4 @@ Stałe decyzje użytkownika o sposobie pracy zespołu agentów i o produkcie. Cz
 
 - **Rewiry policji przy rozroście mapy (17.12, ADR-0114/0116, G-1428, G-1429):** odpowiedź użytkownika „Poprawka w sim”. Przed PR-em Niecałej Simulation poprawia wybór rewirów (ślepa pętla nie jest rewirem, dzielnica według większości trasy) i dojazd; limity testów (WAY_BACK 300 s, okno pościgu G-911) zostają.
 - **Grunt na krawędzi Krakowskiego z Niecałą (17.12, G-1430):** odpowiedź użytkownika „Kuracja w PR Niecałej”. Agent Lublina uzupełnia grunt krakowskie-0-1 w tym samym PR, próg testu bez zmian.
+- **Kamery, witryny i wygląd zniszczonego auta (17.12, ADR-0116 8d2):** odpowiedzi użytkownika „Później, osobny etap” (kamery miejskie i witryny najpierw jako obiekty, potem czyn) i „Tak, osobny etap” (widoczne uszkodzenia zaparkowanego auta w rendererze). Etap 8d2 zostaje przy czynie w symulacji; obie pozycje w backlogu, sekcja „Później”.
