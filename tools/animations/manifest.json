@@ -405,6 +405,15 @@
       ],
       "hipsFrom": "first"
     },
+    "ladderOff": {
+      "file": "_root/Jumping Down.fbx",
+      "mode": "pose",
+      "window": [
+        1.45,
+        1.75
+      ],
+      "hipsFrom": "first"
+    },
     "meleeIdle": {
       "file": "Pro Melee Axe Pack/standing idle.fbx",
       "mode": "pose",

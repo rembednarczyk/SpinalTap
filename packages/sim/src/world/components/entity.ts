@@ -9,7 +9,7 @@ import type { CivilianAi, DownedBody, EscortAi, GangerAi, HideKind, SniperState,
 import type { CharacterBody, Combatant, MeleeState, Posture } from "./body";
 import type { Device, HackEffects } from "./devices";
 import type { DoorLeaf, Elevator, ElevatorGate, Interactable, LadderDef, Shuttle } from "./interaction";
-import type { Climbing, JumpState, Mantle, RollState } from "./movement";
+import type { Climbing, JumpState, LadderOff, Mantle, RollState } from "./movement";
 import type { PerkState } from "./perks";
 import type { PoliceUnit } from "./police";
 import type { Scheduled } from "./schedule";
@@ -82,6 +82,8 @@ export interface Entity {
   climb?: Climbing;
   /** Pulling up onto a ledge (mantle). Transient, not saved: a game saved mid-mantle loads on the ground below. */
   mantle?: Mantle;
+  /** The drop from a ladder let go of high over the floor (ADR-0127 stage 2). Transient, not saved, as `mantle`. */
+  ladderOff?: LadderOff;
   ladder?: LadderDef;
   elevator?: Elevator;
   gate?: ElevatorGate;

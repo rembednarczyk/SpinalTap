@@ -1,6 +1,7 @@
 import type { Entity, LadderDef, LadderSettle } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { groundOf } from "../world/ground";
+import { dropFromLadder, stepLadderOff } from "../world/ladder-off";
 import { LADDER_TOP_TIME } from "../world/ladder-top";
 import { inCreationOrder } from "../world/ordering";
 import { solidIndexOf } from "../world/solid-index";
@@ -187,6 +188,8 @@ export const resumeOnLadderTop = (world: SimContext["world"], e: Entity, carryin
 export const ladderSystem: System = {
   name: "ladder",
   run(ctx) {
+    // The drop from a ladder let go of high (ADR-0127) moves on also once the ladder has streamed out.
+    for (const p of ctx.world.with("player")) stepLadderOff(p, ctx.dt);
     const all = ladders(ctx);
     if (all.length === 0) return;
     const { input } = ctx;
@@ -242,6 +245,9 @@ export const ladderSystem: System = {
         p.fall = 0;
         p.airPeak = p.position.y;
         p.velocity = { x: -Math.sin(l.yaw) * PUSH_OFF, y: 0, z: -Math.cos(l.yaw) * PUSH_OFF };
+        // High over the floor below the picture shows the drop (ADR-0127): only the picture.
+        const { x, y, z } = p.position;
+        dropFromLadder(p, y - groundAt(solidIndexOf(ctx.world).collidersNear(x - 1, z - 1, x + 1, z + 1), groundOf(ctx.world), x, z, y));
         // Letting go is no step off a floor: no jump in the air after it, and no catch at the top.
         if (p.jump) {
           p.jump.buffer = 0;
