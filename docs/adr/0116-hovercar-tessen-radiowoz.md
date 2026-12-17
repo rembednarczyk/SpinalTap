@@ -822,6 +822,19 @@ Domknięcie hakowania dronów z 7b (uwagi weryfikatora). Quickhack na lokalizato
 - **Cel skanera:** `hackTargetKind` daje `drone` tylko lecącemu dronowi. Spadający (1,5 s) i odlatujący dron nie jest celem skanera ani łańcucha (Chain), a wgrywanie na niego się urywa (`lost-target`, połowa RAM wraca).
 - **Zapis wgrywania:** cel wgrywania na drona zapisuje się jako `scout:<ranga>` (jak `security:<n>`), nie `#id`, które po wczytaniu nie wskazuje niczego. `findTarget` szuka lecącego drona tej rangi.
 - **Wczytanie:** `Simulation.fromSnapshot` stawia lecące drony z flag `scout-drone:` od razu, w miejscu z `droneAt` dla kroku zapisu. Skaner idzie w kroku przed systemem dronów, więc bez tego pierwszy krok po wczytaniu nie widzi drona i urywa wgrywanie. Bez zmiany schematu zapisu (v65).
-- **Aplikacja i UI:** karta skanera rozpoznaje drona po komponencie `scoutDrone`: rodzaj „Dron”, nazwa „Dron Tessenu”, wrogi. Podświetlenie jak urządzenie. Teksty w `i18n/{en,pl}`.
+- **Aplikacja i UI:** karta skanera rozpoznaje drona po komponencie `scoutDrone`: rodzaj „Dron”, nazwa „Dron Tessenu”, wrogi. Podświetlenie wrogie (czerwone), bo dron na nią poluje. Teksty w `i18n/{en,pl}`.
 - **Testy:** reguły listy hacków dla drona; dron spadający i odlatujący poza skanerem; zapis i wczytanie w trakcie wgrywania zwarcia na drona daje ten sam przebieg (`firstDivergence` bez rozjazdu, dron strącony w obu); karta skanera w aplikacji.
 - **Hash:** `sim/test/determinism` bez zmiany (na podłodze testowej nie ma poziomu 3). Skróty `sim/test/reinforcement-sidestep` sprawdzane ręcznie, nowe wartości wpisuje orkiestrator.
+
+## Wykonanie (etap 7c, 17.12)
+Plan 7c wyżej bez odstępstw. Kontrakt: `HackTargetKind` z `drone` (`core/hacking/quickhacks.ts`), ping i zwarcie mają w `targets` rodzaj `drone`. Kod: `hackTargetKind`, `targetRef` i `findTarget` (`sim/systems/scanner-system.ts`), `restoreScoutDrones` (`sim/systems/scout-drone-system.ts`, wołane w `Simulation.fromSnapshot` po `restorePolice`), `scanKind` i `scanTargetVm` (`app/scan-view.ts`), `scanClassOfTarget` (`engine/renderer/scan-highlight.ts`), klucz `scan.kind.drone`.
+
+- **Wczytanie:** lecący dron z flagi staje w `droneAt(ranga, jej miejsce, (krok zapisu − 1 − start) · dt)`, czyli tam, gdzie zostawił go ostatni krok zapisanej gry. Spadający i odlatujący dalej nie wracają (tylko wygląd). Efekt pingu na samym dronie (`hackFx.pinged`, obrys) po wczytaniu znika, bo dron nie jest encją zapisu; strażnicy Tessen oznaczeni pingiem go zachowują.
+- **XP:** hak drona dalej nie daje XP (bez klucza w `xpKey`).
+- **Złoty hash** `sim/test/determinism` bez zmiany, skróty `sim/test/reinforcement-sidestep` bez zmiany względem 7b (oba sprawdzone ręcznie). Schemat zapisu bez zmiany (v65).
+
+Testy: `sim/test/scout-drone-hacks` (listy hacków czterech rodzajów; spadający i odlatujący dron nie jest celem; klawisz 2 na dronie to zwarcie z celem `scout:0`, klawisz 3 nic nie zaczyna, dron spada; zapis w 20. kroku zwarcia i wczytanie: `firstDivergence` bez rozjazdu przez 180 kroków, dron strącony w obu), `sim/test/scout-drones` (dron celem `drone`), `app/test/wave1-hud` (karta drona po angielsku i polsku), `engine/test/scan-highlight`. Dowód: bez `restoreScoutDrones` rozjazd w 1. kroku po wczytaniu; przed zmianą `core` klawisz 2 na dronie był odwróceniem uwagi, a 3 zwarciem (4 z 4 testów padały).
+
+Sonda (ziarna 3, 5 i 11, Grafa s 120, 200 i 400, ping i zwarcie, zapis po 1, 30 i 70 krokach wgrywania): 18 z 18 przebiegów bez rozjazdu przez 180 kroków, zwarcie strąca drona w obu grach.
+
+Nie sprawdzono: skaner na dronie w przeglądarce (karta, obrys na modelu w siatce dronów, dotyk), Chain (łańcuch) z drona na drugiego drona w grze (reguła `chainTarget` po rodzaju celu go dopuszcza). Zostaje 7d: quickhack na lokalizator skradzionego radiowozu (cel `vehicle`).
