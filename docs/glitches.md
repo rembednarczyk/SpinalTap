@@ -3938,6 +3938,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: zmiana w core/src/.../activity wybiera te trzy pliki testów
 
+### G-1403 Podział budynku na szwie: building:part dostaje to samo id w obu kawałkach
+- Ważność: S4 · Zasięg: budynki ze środkiem poza mapą, z częściami przez szew
+- Opis: Po T-395 (Podwale) budynek dzielony per dzielnica (<id>/<k>); część building:part przechodząca przez szew dostałaby to samo id w obu kawałkach. VIVO takich części nie ma. Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools, generator mapy)
+- Test przyjęcia: część przez szew ma różne id w kawałkach
+
+### G-1404 Podział budynku na szwie: passages nie trafiają do kawałka <id>/<k>
+- Ważność: S4 · Zasięg: budynki dzielone per dzielnica z przejściami
+- Opis: Po T-395 kod podziału nie dopisuje przejść przez budynek (passages) do kawałków <id>/<k>. Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools, generator mapy)
+- Test przyjęcia: przejście leżące w kawałku <id>/<k> jest w tym kawałku
+
+### G-1405 Timeouty kontroli skanu pod obciążeniem bramek
+- Ważność: S4 · Zasięg: bramki, test:related
+- Opis: Przy load ok. 23 na 4 rdzeniach test:related padł na limitach czasu kontroli vehicle-closeup-off-body i paving-overlap-step; powtórka zielona. Bramki Podwala, 17.12. Pokrewne G-1398.
+- Status: zgłoszone
+- Pakiet właściciela: QA (testy przekrojowe)
+- Test przyjęcia: obie kontrole mieszczą się w 75% limitu pod obciążeniem bramek
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
