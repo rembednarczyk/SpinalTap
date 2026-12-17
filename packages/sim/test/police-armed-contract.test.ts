@@ -41,12 +41,17 @@ const inTheOffice = (tessen: number) => {
   return { sim, door, warnings };
 };
 
-/** Steps while his meter is below full and her disguise holds, at most `n`; the steps taken. */
-const whileUnseen = (sim: Simulation, door: { ai?: { suspicion?: number } }, n = 600): number => {
+/**
+ * Steps while her disguise holds (his meter below full), at most `n`, each with no warning given yet; the steps taken. The
+ * step his meter fills in is the last: from then on he has found her out.
+ */
+const whileUnseen = (sim: Simulation, door: { ai?: { suspicion?: number } }, warnings: readonly unknown[], n = 600): number => {
   let i = 0;
   for (; i < n && !sim.domain.disguise.blown; i++) {
     sim.step();
-    if (!sim.domain.disguise.blown) expect((door.ai?.suspicion ?? 0) < 1).toBe(true);
+    if (sim.domain.disguise.blown) break;
+    expect(door.ai?.suspicion ?? 0).toBeLessThan(1);
+    expect(warnings).toEqual([]);
   }
   return i;
 };
@@ -54,9 +59,7 @@ const whileUnseen = (sim: Simulation, door: { ai?: { suspicion?: number } }, n =
 describe("the weapon warning on a contract in Tessen's building (G-1442)", () => {
   it("Tessen friendly: no warning while his meter fills; seen through, he warns", () => {
     const { sim, door, warnings } = inTheOffice(20);
-    const steps = whileUnseen(sim, door);
-    expect(steps).toBeGreaterThan(5);
-    expect(warnings).toEqual([]);
+    expect(whileUnseen(sim, door, warnings)).toBeGreaterThan(5);
     expect(sim.domain.disguise.blown).toBe(true);
     for (let i = 0; i < 30 && !warningOf(sim.domain.flags); i++) sim.step();
     expect(warnings).toEqual([expect.objectContaining({ by: door.id, warning: "weapon" })]);
@@ -64,8 +67,8 @@ describe("the weapon warning on a contract in Tessen's building (G-1442)", () =>
 
   it("Tessen neutral: no warning before his meter fills, and after it he fights, he does not warn", () => {
     const { sim, door, warnings } = inTheOffice(0);
-    expect(whileUnseen(sim, door)).toBeGreaterThan(5);
-    expect(warnings).toEqual([]);
+    expect(whileUnseen(sim, door, warnings)).toBeGreaterThan(5);
+    expect(sim.domain.disguise.blown).toBe(true);
     for (let i = 0; i < 240; i++) sim.step();
     expect(door.ai?.alerted).toBe(true);
     expect(warnings).toEqual([]);
