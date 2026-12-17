@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Vec3 } from "@seki/core";
-import { SIM_DT, Simulation, ground } from "../src";
+import { LADDER_TOP_TIME, SIM_DT, Simulation, ground } from "../src";
 import { market, oldMarketFloor, oldMarketFloorOf } from "./fixtures/old-market";
 import type { LadderDef } from "../src/world/components";
 import { collect, input, run, teleportPlayer } from "./helpers";
@@ -154,10 +154,10 @@ describe("loading a game saved by a ladder's top (G-313)", () => {
         settled(sim, l, saved, `swing ${k}`);
         down.step(input());
       }
-      // Up: from where the swing ended, the pull-over, saved in every step of it.
+      // Up: from where the swing ended, the way out over the top (1.2 s since ADR-0127), saved in every step of it.
       for (let i = 0; i < 300 && down.player()!.climb; i++) down.step(input({ moveZ: 1 }));
       expect(down.player()!.mantle).toBeDefined();
-      for (let k = 0; k <= 40; k++) {
+      for (let k = 0; k <= Math.round(LADDER_TOP_TIME / SIM_DT); k++) {
         const { sim, saved, fell } = loadAndRun(down, 10);
         expect(fell, `pull-over ${k}: fell`).toBe(false);
         settled(sim, l, saved, `pull-over ${k}`);
