@@ -89,4 +89,19 @@ describe("bodies along their lanes (G-744)", () => {
     expect(goesFirst(a, 11, b, 10)).toBe(true);
     expect(goesFirst(b, 10, a, 11)).toBe(false);
   });
+
+  // Mełgiewska × Andersa, seed 5 (G-1458 rule): a car of a lane ending in the junction, held on its end in her sight,
+  // had its body where it met the one going on beside it; read as one clearing that place, it went first, never moved,
+  // and the other stood behind it for the whole 235 s of the measurement, the street queued behind them.
+  it("does not let one held on its lane's end go first for having its body where they meet: it does not clear it", () => {
+    const end = TRAFFIC_ROUTES.findIndex((r) => !r.ring && !r.then && r.length > 50);
+    const held = at(9, end, TRAFFIC_ROUTES[end]!.length - 0.01, 0);
+    const going = at(10, north, 30, 0);
+    expect(goesFirst(going, 0.5, held, 0)).toBe(true);
+    expect(goesFirst(held, 0, going, 0.5)).toBe(false);
+    // One with its lane ahead still clears it (G-1458).
+    const turning = at(11, end, 20, 0);
+    expect(goesFirst(going, 0.5, turning, 0)).toBe(false);
+    expect(goesFirst(turning, 0, going, 0.5)).toBe(true);
+  });
 });

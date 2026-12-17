@@ -275,6 +275,12 @@ const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, que
   }
 };
 
+/** Does `self` give way to the body of `o` crossing its way, as `giveWayToBody` reads it from the crossing (G-1458)? */
+const waitsForBody = (self: Vehicle, o: Vehicle): boolean => {
+  const met = bodiesMeet(self, reachOf(self), o, CROSS_LOOK);
+  return met !== null && !goesFirst(self, met.a, o, met.b);
+};
+
 /**
  * Broad phase of `lookAhead` (a bounding-square cull before the narrow phase, Ericson, "Real-Time
  * Collision Detection", ch. 7): is `o` farther from `self` along x or z than any of its rules reads
@@ -336,8 +342,9 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
       const allowed = out.allowed;
       const player = out.player;
       yieldAtCrossing(self, o, pose, ox, oz, out);
-      // Only where their ways meet: read as straight lines they can cross where the ways do not.
-      if (out.allowed < allowed && !waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN)) {
+      // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one giving way to
+      // its body (G-1458): that one stands on its line short of it, and waiting for each other the two stood for good.
+      if (out.allowed < allowed && (!waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) || waitsForBody(o, self))) {
         out.allowed = allowed;
         out.player = player;
       }
