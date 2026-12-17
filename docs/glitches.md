@@ -3541,6 +3541,126 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: fist-clips.test.ts: kuc z gardą 0,6 i 1, kostki ≥ −0,03 m, tylne kolano jak w klęku bez pięści
 
+### G-1337 Cięcie ostrzem obraca postać o ok. 41° na klatkę
+- Ważność: S3 · Zasięg: lokalny
+- Opis: Przy ataku bronią białą postać obraca się o ok. 41° na klatkę, czytelny skok orientacji. Źródło: znalezisko weryfikatora 17.12, PR #1778.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1338 Pałka po trafieniu: urwane przejście klipu 0,07/0,13 s
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Po trafieniu pałką klip przechodzi w następny w 0,07/0,13 s, bez płynnego przejścia. Źródło: znalezisko weryfikatora 17.12, PR #1778.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1339 Przeładowanie przerwane strzałem przeskakuje pozę bez przejścia
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Strzał w trakcie przeładowania przełącza pozę skokowo, bez przejścia między klipami. Źródło: znalezisko weryfikatora 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1340 Przeładowanie z perkiem obraca postać o ok. 4° na klatkę
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Przeładowanie z perkiem obraca postać o ok. 4° na klatkę. Źródło: znalezisko weryfikatora 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1341 Po przekroczeniu limitu czasu zostają kopie katalogu dowod
+- Ważność: S4 · Zasięg: rzadki
+- Opis: Po przekroczeniu limitu czasu w repozytorium zostają kopie katalogu dowod. Źródło: znalezisko weryfikatora 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1342 W TPP pięści zostają uniesione przez 15 s w czasie rozmowy
+- Ważność: S3 · Zasięg: lokalny
+- Opis: W widoku TPP pięści pozostają uniesione przez 15 s podczas rozmowy. Źródło: znalezisko weryfikatora 17.12, PR #1781.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1343 fists.test sprawdza stałą przed zachowaniem
+- Ważność: S4 · Zasięg: rzadki
+- Opis: Test fists.test sprawdza stałą przed zachowaniem; kolejność asercji do odwrócenia. Źródło: znalezisko weryfikatora 17.12, PR #1781.
+- Status: zgłoszone
+- Pakiet właściciela: QA
+
+### G-1344 Po onProps nie odświeżają się widoki łupu w prop-views
+- Ważność: S3 · Zasięg: lokalny
+- Opis: Po wywołaniu onProps widoki łupu w prop-views nie są odświeżane. Źródło: znalezisko weryfikatora 17.12, PR #1782.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1345 migrations.ts ma 534 linie, ponad limit 500
+- Ważność: S4 · Zasięg: rzadki
+- Opis: Plik packages/persistence/src/migrations.ts ma 534 linie, ponad limit 500 (ADR-0031). Źródło: znalezisko weryfikatora 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/persistence
+
+### G-1346 test:related w pnpm gates pomija testy sim osiągane przez index.ts
+- Ważność: S3 · Zasięg: szeroki
+- Opis: test:related nie uruchamia testów sim osiąganych przez index.ts; przypadek: loot.test w PR #1782. Źródło: znalezisko weryfikatora 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1347 test:related pomija corrections.test.ts przy zmianie data/osm/*.json
+- Ważność: S3 · Zasięg: szeroki
+- Opis: Zmiana data/osm/*.json nie uruchamia tools/osm-import/test/corrections.test.ts w test:related. Źródło: znalezisko weryfikatora 17.12, PR #1771.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1348 Brak testu istnienia ID korekt OSM i landmark-heights w wyciągach
+- Ważność: S3 · Zasięg: szeroki
+- Opis: Brak testu, że każde ID korekty OSM i landmark-heights istnieje w wyciągach; zmiana ID w OSM po cichu wyłącza korektę (Karmelici r5420467→w1588492813). Źródło: znalezisko weryfikatora 17.12, PR #1771.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1349 Kładki poza ulicą: 10 z 15; brak kontroli skanu footbridge-off-street
+- Ważność: S3 · Zasięg: lokalny
+- Opis: 10 z 15 kładek leży poza ulicą, a skan nie ma kontroli footbridge-off-street. Źródło: znalezisko weryfikatora 17.12, PR #1771.
+- Status: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+
+### G-1350 Import footway=sidewalk daje chodniki na jezdni
+- Ważność: S2 · Zasięg: szeroki
+- Opis: Import footway=sidewalk daje chodniki na jezdni (29 kluczy footway-on-carriageway na Czechówce). Źródło: znalezisko weryfikatora 17.12, PR #1771.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1351 Chodniki Szewskiej i Probostwa leżą na jezdni
+- Ważność: S3 · Zasięg: lokalny
+- Opis: Chodniki ulic Szewskiej i Probostwa leżą na jezdni. Źródło: uwagi kuratora, PR #1771.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1352 Pliki veh-porsche*.glb bez pliku .license
+- Ważność: S4 · Zasięg: rzadki
+- Opis: Pliki veh-porsche*.glb nie mają pliku .license. Źródło: znalezisko weryfikatora 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1353 Stopa ześlizguje się ze szczebla przy wyjściu z drabiny na wysokości ≠ 1,1 m
+- Ważność: S3 · Zasięg: lokalny
+- Opis: Przy wyjściu z drabiny na wysokości innej niż 1,1 m stopa ześlizguje się ze szczebla. Źródło: znalezisko weryfikatora 17.12, PR #1784.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1354 Pas 5 cm w onWayOut drabiny
+- Ważność: S4 · Zasięg: rzadki
+- Opis: W onWayOut drabiny jest pas 5 cm. Źródło: znalezisko weryfikatora 17.12, PR #1784.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1355 Klip drabiny bez interpolacji
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Klip drabiny odtwarzany jest bez interpolacji. Źródło: znalezisko weryfikatora 17.12, PR #1784.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1356 Manifest drabiny wskazuje brakujący folder broadside/
+- Ważność: S4 · Zasięg: rzadki
+- Opis: Manifest drabiny wskazuje nieistniejący folder broadside/. Źródło: znalezisko weryfikatora 17.12, PR #1784.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
