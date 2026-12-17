@@ -4264,7 +4264,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1455 Załoga radiowozu ostrzega graczkę w przebraniu Tessenu od razu, bez miernika podejrzeń
 - Ważność: S3 · Zasięg: policja, ulica, ADR-0116 8d1, ADR-0033
 - Opis: Poprawka G-1442 wyłącza ostrzeżenie strażnika zwiedzionego przebraniem do czasu, aż miernik przejrzy przebranie. Załoga radiowozu (crewWitness) na ulicy nadal ostrzega graczkę w mundurze Tessenu z bronią w ręku w pierwszym kroku. Autor G-1442, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: graczka w przebraniu Tessenu z bronią przy radiowozie: ostrzeżenie dopiero po przejrzeniu przebrania
 - Poprawka 12b1885b (tessenEye: coveredFrom → bez crewWitness), weryfikacja w toku. Uwagi autora: założenie munduru w trakcie 4 s ostrzeżenia kończy je bez zgłoszenia (jak strażnik po G-1442); załoga nie ma miernika ADR-0033, więc sama nie przejrzy przebrania (ewentualny etap ADR-0116).
@@ -4314,6 +4314,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: QA (testy przekrojowe)
 - Test przyjęcia: combat-pace mieści się w 75% limitu przy równoległym test:related
+
+### G-1463 Brak testu: radiowóz ostrzega graczkę w przebraniu innej frakcji niż Tessen
+- Ważność: S4 · Zasięg: packages/sim/test/police-armed.test.ts, G-1455
+- Opis: Mutacja „dowolna frakcja przebrania” w tessenEye przeżywa: żaden test nie pilnuje, że przebranie Hebi albo innej frakcji nie chowa graczki przed załogą radiowozu. Kod jest poprawny. Weryfikator G-1455, 18.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: mutacja dowolnej frakcji w tessenEye pada
+
+### G-1464 Mundur Tessenu założony w trakcie ostrzeżenia gasi je bez zgłoszenia
+- Ważność: S4 · Zasięg: ADR-0116 8d1, police-armed.ts settle
+- Opis: Graczka bez przebrania z bronią dostaje ostrzeżenie; w ciągu 4 s zakłada mundur Tessenu, nadal z bronią. settle nie znajduje świadka, ostrzeżenie wygasa bez zgłoszenia brandishing i bez kontroli. Wynika z reguły „nikt jej nie widzi”, ale nie ma tego w ADR. Do decyzji, czy tak ma zostać. Autor i weryfikator G-1455, 18.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zachowanie zgodne z decyzją i zapisane w ADR-0116
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
