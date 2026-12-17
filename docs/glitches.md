@@ -3780,6 +3780,62 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (konfiguracje vitest)
 - Test przyjęcia: vitest uruchomiony w packages/sim przechodzi albo jasno wskazuje root
 
+### G-1374 Upadek po Quick Takedown: biodra przeskakują o ok. 0,10 m w jednej klatce
+- Ważność: S4 · Zasięg: walka wręcz, Quick Takedown
+- Opis: Przy przejściu z duszenia w upadek biodra ofiary przeskakują o ok. 0,103 m w jednej klatce (przy pełnym duszeniu 0,039 m). grab-clip.ts, layHeld i fallClipTime; test pilnuje tylko głowy (próg 0,1). Weryfikator ADR-0125 e3c r2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: skok bioder przy przejściu duszenie→upadek poniżej 0,05 m na klatkę, mierzony przez CharacterViews
+
+### G-1375 Wczytanie zapisu z obudzonym strażnikiem: alerted=false, lastKnown zostaje
+- Ważność: S4 · Zasięg: zapis i wczytanie, AI strażników
+- Opis: Zapis z obudzonym strażnikiem (alerted=true, search=0) po wczytaniu daje alerted=false przy zachowanym lastKnown. Hash zgadza się z grą bez wczytania, więc możliwa normalizacja; do sprawdzenia. Weryfikator ADR-0125 e3c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems/ai)
+- Test przyjęcia: firstDivergence null i ten sam stan alerted po wczytaniu w chwili alarmu
+
+### G-1376 Ping na dronie zwiadowczym nie oznacza drugiego drona; Chain na dronach bez testu
+- Ważność: S4 · Zasięg: quickhacki, drony zwiadowcze (ADR-0116 7c)
+- Opis: Przy dwóch dronach ping oznacza tylko zhakowanego; zachowanie perka Chain na dronach nie ma testu. Weryfikator ADR-0116 7c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: test: ping przy dwóch dronach i Chain z drona na drona (albo jawny brak)
+
+### G-1377 Wczytany dron zwiadowczy przesunięty, gdy graczka teleportuje się w ostatnim kroku przed zapisem
+- Ważność: S4 · Zasięg: zapis i wczytanie, drony zwiadowcze
+- Opis: Dron liczony względem graczki: przy teleporcie (np. metro) w ostatnim kroku przed zapisem wczytany dron stoi w innym miejscu niż bez wczytania. Weryfikator ADR-0116 7c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: firstDivergence null dla zapisu w kroku teleportu przy aktywnym dronie
+
+### G-1378 wipe_locator nie daje XP za hack
+- Ważność: S4 · Zasięg: quickhacki, radiowóz (ADR-0116 7d)
+- Opis: xpKey zwraca undefined dla auta bez klucza, więc grantQuickhackXp wychodzi bez XP. ADR nie rozstrzyga, czy tak ma być. scanner-system.ts. Weryfikator 7d, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: decyzja w ADR-0116 i test XP za wipe_locator zgodny z nią
+
+### G-1379 scanName nazywa każde auto „Radiowóz”
+- Ważność: S4 · Zasięg: skaner, karta celu
+- Opis: scanner-system.ts:71 zwraca „Radiowóz” dla każdego e.car. Dziś celem jest tylko radiowóz z lokalizatorem, ale przy kolejnych celach vehicle nazwa będzie myląca; zawęzić do isPoliceCar. Weryfikator 7d, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: karta zwykłego auta jako celu nie mówi „Radiowóz”
+
+### G-1380 scan:tiles: rodzaje contract-* padają, gdy wczytane kafle nie mają wszystkich chunków z pomostami
+- Ważność: S4 · Zasięg: narzędzia, skan per kafel
+- Opis: scan:tiles <dzielnica> pada w contract-*: ground-plan.ts zgłasza „no chunk czechowka-0-1”, gdy wybrane kafle nie zawierają chunków z pomostami. Prawdopodobnie od B3c6d1; na main niesprawdzone. Import Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: scan:tiles podwale przechodzi rodzaje contract-* albo pomija pomosty spoza wczytanych kafli
+
+### G-1381 glitch-shots przekracza limit 100 s przy kliknięciu Start na Starym Mieście
+- Ważność: S4 · Zasięg: narzędzia, zrzuty z gry
+- Opis: Spec glitch-shots przy load 7–15 nie dochodzi do gry na Starym Mieście (Start > 100 s) w obu buildach; dwukrotnie przy ADR-0058 e6, 17.12. Log scratchpad adr58-shots-plate.log.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: zrzut stare-miasto-1-1 kończy się w limicie przy obciążeniu jak w CI
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

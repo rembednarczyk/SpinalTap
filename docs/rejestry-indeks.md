@@ -91,7 +91,7 @@ Decyzje z 7 dni do 17.12 (65):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (566: ID · ważność · status · pakiet · tytuł)
+## Glitche (574: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -658,6 +658,14 @@ Decyzje z 7 dni do 17.12 (65):
 - G-1371 · S4 · zgłoszone · packages/engine (auta, Blender) · Datsun: szewron na zbliżeniu
 - G-1372 · S4 · zgłoszone · packages/engine (test) · fpp-hands.test nie przywraca fetch (brak vi.unstubAllGlobals)
 - G-1373 · S4 · zgłoszone · Infra / Build (konfiguracje vitest) · vitest uruchomiony z katalogu packages/sim pada bez kafli mapy (setupFiles tylk…
+- G-1374 · S4 · zgłoszone · Rendering / NPR (engine/src/renderer) · Upadek po Quick Takedown: biodra przeskakują o ok. 0,10 m w jednej klatce
+- G-1375 · S4 · zgłoszone · AI / NPC (sim/src/systems/ai) · Wczytanie zapisu z obudzonym strażnikiem: alerted=false, lastKnown zostaje
+- G-1376 · S4 · zgłoszone · Simulation / ECS (sim) · Ping na dronie zwiadowczym nie oznacza drugiego drona; Chain na dronach bez tes…
+- G-1377 · S4 · zgłoszone · Simulation / ECS (sim) · Wczytany dron zwiadowczy przesunięty, gdy graczka teleportuje się w ostatnim kr…
+- G-1378 · S4 · zgłoszone · Simulation / ECS (sim) · wipe_locator nie daje XP za hack
+- G-1379 · S4 · zgłoszone · Simulation / ECS (sim) · scanName nazywa każde auto „Radiowóz”
+- G-1380 · S4 · zgłoszone · Infra / Build (tools) · scan:tiles: rodzaje contract-* padają, gdy wczytane kafle nie mają wszystkich c…
+- G-1381 · S4 · zgłoszone · QA (e2e) · glitch-shots przekracza limit 100 s przy kliknięciu Start na Starym Mieście
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
