@@ -4209,6 +4209,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: police-lanes „A* finds the quickest way” zielony przy progu 120 m
 - OSM w1004769663 ma tu odcinek 113 m bez węzłów; poprawki importu nie umieją wstawiać węzłów. Plan: reguła importu dzieląca długie kawałki linii ulicy (17.12).
+- 17.12: podział kawałków >100 m przy imporcie cofnięty (mikrozałamania, 7 miejsc w skanie, 3 testy policji). Plan: dzielić długie kawałki w pasach ruchu w sim, na prostej, bez zmiany tablic.
 
 ### G-1448 Wierzchołki miasta zużywają 79% budżetu 2,5 mln
 - Ważność: S4 · Zasięg: map-city, budżet wierzchołków, ADR-0114 rozrost
@@ -4274,6 +4275,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: zabita postać z keep zostaje po zmianie flagi warunku obecności
 - Decyzja użytkownika 17.12: zwłoki Kurosawy mogą zniknąć po zmianie flagi obecności. Zostaje do sprawdzenia Ren i inne nazwane postacie z warunkiem when.
 - Decyzja użytkownika 17.12: Ren też może zniknąć. Zachowanie zamierzone dla obu postaci z warunkiem when; wpis do archiwum razem z PR rejestru.
+
+### G-1458 Kolizje aut na zakręcie Chmielna × Dolna 3 Maja
+- Ważność: S3 · Zasięg: ruch uliczny, Niecała (ADR-0114), węzeł (−87; 299)
+- Opis: Po imporcie Niecałej trasy Prusa → Dolna 3 Maja → Chmielna i odwrotna dają kolizje: Chmielna jest wąska i dwukierunkowa z ostrym zakrętem (pasy przeciwne 2,4 m), auto czekające przed lewym skrętem stoi na łuku, skręcające w prawo w nie wjeżdża. Czerwone: traffic-bodies-beside 10, traffic-junction-drive 4. Klasa G-744. Agent Lublina, 17.12.
+- Status: potwierdzone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: traffic-bodies-beside i traffic-junction-drive zielone z Niecałą
+
+### G-1459 drive() w testach ruchu liczy kolizje w całym mieście
+- Ważność: S4 · Zasięg: packages/sim/test, testy ruchu
+- Opis: Test przypisany do jednego skrzyżowania (np. 3 Maja przy Żołnierzy Niepodległej) łapie kolizje z węzła 210 m dalej, więc nazwa testu myli przy diagnozie. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: test skrzyżowania liczy tylko kolizje w swoim promieniu albo podaje miejsce kolizji
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
