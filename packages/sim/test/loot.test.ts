@@ -67,7 +67,7 @@ describe("loot from enemies (plan E6)", () => {
     expect(bags(sim)).toHaveLength(0);
   });
 
-  it("a bag of 300 s once its body is gone", () => {
+  it("a takeaway bag of 300 s once its body is gone (ADR-0119 E3 part 4)", () => {
     const { sim } = quietAlley();
     byGuard(sim);
     kill(sim, "guard");
@@ -76,10 +76,11 @@ describe("loot from enemies (plan E6)", () => {
     sim.step();
     const container = lootOf(sim);
     expect(container.body).toBeUndefined();
+    expect(container.style).toBe("takeaway");
     expect(container.position).toEqual(lay.position);
     expect(container.expiresAtTick).toBe(sim.tick - 1 + LOOT_LIFETIME_SECONDS * SIM_HZ);
     expect(bags(sim)).toHaveLength(1);
-    expect(bags(sim)[0]).toMatchObject({ lootBag: { key: "loot:guard" }, interactable: { kind: "loot", prompt: "prompt.loot", radius: 1.6 }, view: { kind: "loot", style: "bag" } });
+    expect(bags(sim)[0]).toMatchObject({ lootBag: { key: "loot:guard" }, interactable: { kind: "loot", prompt: "prompt.loot", radius: 1.6 }, view: { kind: "loot", style: "takeaway" } });
   });
 
   it("the same enemy with the same seed drops the same bag, however many shots came before", () => {
