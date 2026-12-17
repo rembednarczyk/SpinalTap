@@ -1,4 +1,6 @@
+import type { Vector3 } from "../babylon";
 import { moveOf, swingEnd, swingPhase } from "../renderer/melee-timing";
+import { type FistsInView, fistsInView } from "./view-fists";
 
 export interface ViewOffset {
   x: number;
@@ -40,8 +42,10 @@ const STILL: ViewOffset = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0 };
  * camera rig (ADR-0031), which asks it once a frame for the guard share and the swing's offset.
  */
 export class ViewMelee {
-  /** A baton or a blade is in hand: the guard and the swings apply only then. */
+  /** A baton, a blade or bare fists are in hand: the guard and the swings apply only then. */
   held = false;
+  /** Bare fists (ADR-0125): the viewmodel does not swing, each fist throws its punch (`fistsAt`). */
+  fists = false;
   /** Eased 0..1 guard. */
   private guard = 0;
   private swing: { strike: number; windup: number; recovery: number; elapsed: number } | null = null;
@@ -69,6 +73,11 @@ export class ViewMelee {
     }
     sw.elapsed += dt;
     if (sw.elapsed >= swingEnd(sw.windup, sw.recovery)) this.swing = null;
-    return viewSwingOffset(sw.strike, sw.elapsed, sw.windup, sw.recovery);
+    return this.fists ? STILL : viewSwingOffset(sw.strike, sw.elapsed, sw.windup, sw.recovery);
+  }
+
+  /** Both fists round the viewmodel at `origin` after this frame's `step`; null without bare fists in hand. */
+  fistsAt(origin: Vector3): FistsInView | null {
+    return this.held && this.fists ? fistsInView(origin, smooth(this.guard), this.swing) : null;
   }
 }

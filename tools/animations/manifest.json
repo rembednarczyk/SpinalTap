@@ -368,6 +368,25 @@
       "mode": "pose",
       "fps": 15
     },
+    "parryOut": {
+      "file": "combat/Outward Block.fbx",
+      "mode": "pose",
+      "fps": 20,
+      "window": [
+        0.3,
+        1.6
+      ]
+    },
+    "fightPivot": {
+      "file": "combat/Pivot.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "inPlace": true,
+      "window": [
+        0.4,
+        3.6
+      ]
+    },
     "dodgeRoll": {
       "file": "Action Adventure Pack (1)/falling to roll.fbx",
       "mode": "pose",

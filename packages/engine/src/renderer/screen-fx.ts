@@ -297,7 +297,9 @@ export class ScreenFx {
         return;
       case "block":
         this.effects.hitSpark(v3(effect.at), effect.parried);
-        if (rig) rig.flinch = Math.max(rig.flinch, 0.4);
+        // Bare fists knock a parried blow aside (ADR-0125 etap 3) instead of flinching.
+        if (rig && effect.parried && rig.fists) rig.parriedAt = rig.time;
+        else if (rig) rig.flinch = Math.max(rig.flinch, 0.4);
         if (own) camera.shake(effect.parried ? 0.15 : 0.35);
         return;
       case "flinch":
