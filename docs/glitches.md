@@ -4262,14 +4262,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: pojazd na pierścieniu przy s≈0 po zapisie i wczytaniu ma tę samą pozycję co do bitu
 
-### G-1455 Załoga radiowozu ostrzega graczkę w przebraniu Tessenu od razu, bez miernika podejrzeń
-- Ważność: S3 · Zasięg: policja, ulica, ADR-0116 8d1, ADR-0033
-- Opis: Poprawka G-1442 wyłącza ostrzeżenie strażnika zwiedzionego przebraniem do czasu, aż miernik przejrzy przebranie. Załoga radiowozu (crewWitness) na ulicy nadal ostrzega graczkę w mundurze Tessenu z bronią w ręku w pierwszym kroku. Autor G-1442, 17.12.
-- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: graczka w przebraniu Tessenu z bronią przy radiowozie: ostrzeżenie dopiero po przejrzeniu przebrania
-- Poprawka 12b1885b (tessenEye: coveredFrom → bez crewWitness), weryfikacja w toku. Uwagi autora: założenie munduru w trakcie 4 s ostrzeżenia kończy je bez zgłoszenia (jak strażnik po G-1442); załoga nie ma miernika ADR-0033, więc sama nie przejrzy przebrania (ewentualny etap ADR-0116).
-
 ### G-1457 Zwłoki nazwanej postaci znikają, gdy warunek obecności (when) przestaje działać
 - Ważność: S3 · Zasięg: presence-sync.ts:30-40, ADR-0119 E5, Kurosawa, Ren
 - Opis: syncPresence usuwa byt i stan uśpienia, gdy when przestaje być spełniony (Kurosawa: KAGAMI_AMBUSH_FLAG, ACT_TWO_ENDING_FLAG; Ren: koniec kagami), także zwłoki z corpse: keep. Zwłoki z imieniem mogą zniknąć na oczach gracza, wbrew ADR-0119 §1 i §7. Działało tak przed E2. Weryfikator E5, 17.12.
