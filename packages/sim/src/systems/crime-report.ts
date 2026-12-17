@@ -1,8 +1,10 @@
 import {
+  CRIME_HEAT,
   type CrimeKind,
   type EntityId,
   type FactionId,
   type HeatState,
+  HEAT_SEARCH_SECONDS,
   INTIMIDATED_SECONDS,
   type Vec3,
   type WitnessChannel,
@@ -10,6 +12,7 @@ import {
 } from "@seki/core";
 import type { Entity, WitnessCall } from "../world/components";
 import type { SimContext } from "../world/context";
+import { breakInReported } from "../world/vehicle/break-in";
 import { inCreationOrder } from "../world/ordering";
 import { noteAlarm } from "../world/street";
 import { applyReputationCause } from "../world/domain-ops";
@@ -56,11 +59,18 @@ export const report = (
   offenderId: EntityId,
   at: Vec3,
   victim?: EntityId,
+  car: { readonly followsBreakIn?: true; readonly brokenCar?: EntityId } = {},
 ): void => {
   ctx.bus.emit("CrimeReported", { crime, channel, witnessId, offenderId, at: { ...at } });
   chargeStreet(ctx, crime, victim);
   const faction = securityAt(ctx, at);
-  setHeat(ctx, reportCrime(ctx.state.domain.heat, crime, faction, at), true);
+  const before = ctx.state.domain.heat;
+  const next = reportCrime(before, crime, faction, at);
+  // The theft of a car she broke into carries the break-in on (ADR-0116 stage 8d2): no higher than a theft alone brings it.
+  const held = !!car.followsBreakIn && before.level >= CRIME_HEAT[crime] && next.level > before.level;
+  setHeat(ctx, held ? { ...next, level: before.level, searchLeft: HEAT_SEARCH_SECONDS[before.level], cooldown: before.cooldown } : next, true);
+  // A car's break-in reported: its theft later carries it on (stage 8d2).
+  if (crime === "carBreakIn" && car.brokenCar !== undefined) breakInReported(ctx, car.brokenCar);
   noteAlarm(ctx);
   const hunting = ctx.state.domain.heat.faction;
   if (hunting) sendSecurity(ctx, hunting, at);
@@ -135,7 +145,7 @@ export const runCalls = (ctx: SimContext, player: Entity | null, dt: number): vo
 
 const callThrough = (ctx: SimContext, witnessId: EntityId, call: WitnessCall, player: Entity | null): void => {
   dropCalls(ctx, call.incident);
-  report(ctx, call.crime, "civilian", witnessId, player?.id ?? 0, call.at, call.victim);
+  report(ctx, call.crime, "civilian", witnessId, player?.id ?? 0, call.at, call.victim, call);
   bodyReported(ctx, call.crime, call.body);
 };
 
