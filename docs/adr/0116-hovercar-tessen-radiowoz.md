@@ -790,3 +790,18 @@ Plan:
 - **Które czyny:** `carTheft` dostają włamanie (`breakIn`), przejęcie z ruchu (`takeCar`) i przejęcie radiowozu (`takePolice`, z jego `seenBySecurity`). Bez nowych rodzajów w `CrimeKind` i `CRIME_HEAT`: kradzież to `theft` (heat 1), a przejęcie z ruchu zostaje `assault` (heat 1).
 - **Teksty:** zgłoszenie patrolu ma już toast „Patrol widział: kradzież auta” (`heat.channel.patrol`, `heat.crime.theft`), więc bez nowych kluczy i bez zmiany `WitnessChannel`.
 - **Zapis:** bez zmiany schematu. Heat i wezwania są już w zapisie (v56, v61).
+
+## Wykonanie (etap 8a, 17.12)
+Zgodnie z planem wyżej, bez zmiany kontraktów `core` i schematu zapisu. Wzorzec: świadek policji w GTA, który zgłasza kradzież auta widzianą z radiowozu, i obserwator z jednym stożkiem wzroku dla każdego oka (ADR-0069).
+
+- **Reguła** (`sim/systems/crime-system.ts`, `witness`): świadkiem czynu z `carTheft` jest po kamerze i pieszym patrolu załoga radiowozu Tessen, czyli patrol na trasie albo jednostka na wezwaniu z załogą w środku, o najniższym id (`crewWitness`, `sim/systems/police-sight.ts`, wzrok `crewSight`). Zgłoszenie idzie kanałem `patrol`, więc daje heat Tessen 1 (`theft`, `assault`) albo 2 przy kradzieży pustego radiowozu (`seenBySecurity`), a 6b dowołuje radiowóz pościgu przy najbliższym `CHASE_RETRY`. Załoga widzi kradzież bez względu na stosunek Tessenu do graczki, bo `patrolReaction` dotyczy samego widoku graczki, a nie czynu.
+- **Czyny z `carTheft`:** `breakIn` (zaparkowane), `takeCar` (z ruchu, `assault`) i `takePolice`.
+- **Teksty:** istniejący toast „Patrol widział: kradzież auta” (przejęcie z ruchu: „napaść”). Bez nowych kluczy.
+
+Testy: `sim/test/police-car-theft` (Kapucyńska, ziarno 3, południe; ziarna 5 i 9 sprawdzone sondą): włamanie, gdy radiowóz jedzie na graczkę z 36 m, daje heat Tessen 1 i 1 jednostkę na pościgu po 61 krokach (przed zmianą heat 0); z 42–48 m heat 0 i nikt nie jedzie; pieszy strażnik Tessen 5 m przed graczką daje heat 1 (tak było już przed zmianą); zapis w pierwszym kroku za kierownicą po kradzieży i wczytanie dają ten sam przebieg przez 360 kroków. Złote hashe `sim/test/determinism` i `reinforcement-sidestep` bez zmiany.
+
+Czego etap 8a nie sprawdził i co zostaje:
+- przejęcia auta z ruchu i pustego radiowozu przy załodze innego radiowozu: reguła ta sama, ale bez testu;
+- zapisu w trakcie aktu wsiadania tuż po kradzieży, bo gubi drogę do drzwi i rozjeżdża się także bez świadka (G-1087). Test zapisuje dopiero za kierownicą;
+- graczka stojąca za szeregiem zaparkowanych aut jest dla załogi zasłonięta, bo `crewSight` celuje w klatkę piersiową, a karoseria ją zasłania. Na Kapucyńskiej, w środku szeregu, linię z radiowozu przesłaniały sąsiednie auta, a z odległości poniżej 27 m także samo auto, do którego się włamuje. Rzadsze świadectwo przy krawężniku to skutek tej samej reguły, a nie błąd. Do decyzji: czy załoga ma widzieć głowę ponad dachem;
+- mgła tnie wzrok załogi (`weatherSightShare`, o 8:00 przy ziarnie 3 zasięg 24 m), więc test działa w południe.
