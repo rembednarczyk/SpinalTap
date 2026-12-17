@@ -33,6 +33,7 @@ import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
 import { rollCrouch } from "./clips/roll-clips";
 import { stepCover } from "./clips/cover-clips";
+import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
 
 export { isFallenWeapon };
 
@@ -98,6 +99,8 @@ export interface CharacterViewsDeps {
    * §4; default a computer's) and the drawn ground they lie on; the walls are `wall`'s.
    */
   readonly ragdolls?: Omit<RagdollsDeps, "wall">;
+  /** The followed figure goes in and out of this kind of cover on a loop (ADR-0129 stage 1, `cover-preview.ts`). */
+  readonly coverPreview?: CoverPreview;
 }
 
 /** What the loading screen waits for and what loads after it (ADR-0057, ADR-0076 stage 4a). */
@@ -171,6 +174,8 @@ export class CharacterViews implements FxActors {
   );
   /** The character the followed one holds in a takedown grab, kept while her clip eases out. */
   private held: EntityId | null = null;
+  /** Seconds of the cover preview's loop (`CharacterViewsDeps.coverPreview`). */
+  private coverTime = 0;
 
   /** Model files, loaded once for characters and weapons alike. */
   private readonly library: ModelLibrary;
@@ -334,9 +339,12 @@ export class CharacterViews implements FxActors {
     const busy = holder !== undefined && followed !== null && (holder.transform.grab !== undefined || carrying(this.views, followed));
     if (holder) holder.rig.handsBusy = busy;
     this.deps.camera.handsBusy = busy;
+    this.coverTime += clock;
     for (const [id, v] of this.views) {
       // Far characters are switched off and skip their animation (ADR-0040).
-      const t = v.transform;
+      let t = v.transform;
+      // The cover preview (ADR-0129 stage 1): the followed figure in its loop, turned and moved there.
+      if (id === followed && this.deps.coverPreview) applyTransform(v.rig, (t = coverPreviewOf(t, this.coverTime, this.deps.coverPreview)), v.lift);
       const shoulder = carriedShoulder(id, t, followed, this.views);
       // A dead body picked up (ADR-0119 E0): off its held pose, onto the shoulder from lying.
       if (shoulder !== null && this.deaths.release(v.rig)) {

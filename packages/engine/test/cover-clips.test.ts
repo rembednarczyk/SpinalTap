@@ -6,6 +6,7 @@ import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 
 /*
  * ADR-0129 stage 1: cover from the Action Adventure pack's clips, posed as the game poses a figure
@@ -28,7 +29,7 @@ interface Sample {
   readonly knee: number;
 }
 
-const viewsOf = (): CharacterViews => {
+const viewsOf = (coverPreview?: "low" | "high"): CharacterViews => {
   const scene = new Scene(new NullEngine());
   const views = new CharacterViews({
     scene,
@@ -37,6 +38,7 @@ const viewsOf = (): CharacterViews => {
     camera: { camera: { position: new Vector3(2, 1.6, 2) } } as unknown as CameraRig,
     cameraTarget: () => 1,
     lift: () => 0,
+    ...(coverPreview ? { coverPreview } : {}),
   });
   views.spawn(1, { kind: "heroine" }, STAND);
   return views;
@@ -99,5 +101,20 @@ describe("cover from the clips (ADR-0129)", () => {
       expect(mostPerFrame(s, "hips")).toBeLessThan(0.1);
       expect(mostPerFrame(s, "head")).toBeLessThan(0.1);
     }
+  });
+
+  it("the preview takes the followed figure in behind the cover, turned with her back to it, and out", () => {
+    const views = viewsOf("low");
+    const rig = views.rigOf(1)!;
+    const seen: { cover: number; yaw: number; hips: number }[] = [];
+    for (let i = 0; i < 9 * 30; i++) {
+      const s = frame(views, STAND);
+      seen.push({ cover: rig.cover?.amount ?? 0, yaw: rig.root.rotation.y, hips: s.hips });
+    }
+    // Facing the cover before the way in, away from it in (the simulation's yaw), and down behind it.
+    expect(seen[15]!.yaw).toBeCloseTo(BODY_CLIPS.coverEnter.turn!, 3);
+    expect(seen[75]!).toMatchObject({ cover: 1, yaw: 0 });
+    expect(seen[75]!.hips).toBeLessThan(seen[15]!.hips - 0.3);
+    expect(seen.at(-1)!.cover).toBe(0);
   });
 });
