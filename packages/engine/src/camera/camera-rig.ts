@@ -196,10 +196,13 @@ export class CameraRig {
   setHeldWeapon(look: WeaponLook | null, empty = false): void {
     this.emptyHand = empty;
     const melee = look === "baton" || look === "blade";
-    this.meleeView.held = melee;
+    // Bare fists (ADR-0125) guard and punch as melee, with nothing in the hand.
+    const fists = look === "fists";
+    this.meleeView.held = melee || fists;
+    this.meleeView.fists = fists;
     this.look = look;
     this.pose = viewmodelPose(look);
-    this.gunHolder.setEnabled(!melee);
+    this.gunHolder.setEnabled(!melee && !fists);
     this.meleeHolder.setEnabled(melee);
     if (!melee || look === this.meleeLook) return;
     this.meleeLook = look;
@@ -408,11 +411,8 @@ export class CameraRig {
     const { guard, offset: sw } = this.meleeView.step(target.guard ?? 0, dt);
     const zoomed = viewmodelScale(Math.tan(aimedFov(1, target.aimZoom ?? 1, this.hipFov) / 2), view.aimed);
     const { hip, ads: aimed } = fitPose(this.pose, view.hip, view.aimed, zoomed);
-    const base = {
-      x: hip.x + (aimed.x - hip.x) * ads + (VIEWMODEL_GUARD.x - hip.x) * guard,
-      y: hip.y + (aimed.y - hip.y) * ads + (VIEWMODEL_GUARD.y - hip.y) * guard,
-      z: hip.z + (aimed.z - hip.z) * ads + (VIEWMODEL_GUARD.z - hip.z) * guard,
-    };
+    const g = this.pose.guard ?? VIEWMODEL_GUARD;
+    const base = { x: hip.x + (aimed.x - hip.x) * ads + (g.x - hip.x) * guard, y: hip.y + (aimed.y - hip.y) * ads + (g.y - hip.y) * guard, z: hip.z + (aimed.z - hip.z) * ads + (g.z - hip.z) * guard };
     // Weapon sways with the walk, sinks and tips down when put away.
     this.viewmodel.position.x = base.x + Math.sin(t) * 0.012 * bob + sw.x;
     this.viewmodel.position.y = base.y - Math.abs(Math.cos(t)) * 0.01 * bob - away * 0.32 + sw.y;
@@ -422,7 +422,7 @@ export class CameraRig {
     this.viewmodel.rotation.y = sw.ry - (this.pose.yaw ?? 0) * (1 - ads);
     // The guard turns the weapon flat across the view.
     this.viewmodel.rotation.z = Math.sin(t) * 0.02 * bob + reloading * 0.7 + guard * 1.25 + sw.rz;
-    this.poseArms({ viewmodel: this.viewmodel.isEnabled(false) ? this.viewmodel : null, look: this.look, aim: ads, choke: this.chokeArms.forearms() });
+    this.poseArms({ viewmodel: this.viewmodel.isEnabled(false) ? this.viewmodel : null, look: this.look, aim: ads, choke: this.chokeArms.forearms(), fists: this.meleeView.fistsAt(this.viewmodel.position) });
     // At the wheel her figure sits in the car, with the clip of driving (ADR-0097, clips of 21.11).
     // The chase camera stands metres off: the shoulder camera's place (pulled in by the car round her
     // seat) would fade her to dots while she gets in or out (user notes of 21.11).

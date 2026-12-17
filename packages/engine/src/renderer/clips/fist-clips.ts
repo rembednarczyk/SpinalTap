@@ -5,6 +5,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { poseLeg, turnTowards } from "./leg-pose";
+import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
 import { type LayOptions, layPose, rotationOf } from "./pose-lay";
 
 /*
@@ -135,16 +136,21 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
 };
 
 /**
- * The fists' clips over the rig: the stance, the guard over it and a swing over both. `still` is
+ * The fists' clips over the rig: the stance (turning on the spot, the pivot over it), the guard and a parry over it and a swing over all. `still` is
  * 1 standing and 0 on the move (the legs are the walk's then); `down` how far down the crouch has
  * the hips (0..1, `crouchShown`). Returns the hips' sideways shift laid on.
  */
-export const poseFists = (rig: CharacterRig, still: number, down: number): number => {
+export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0): number => {
   const w = fightWeight(rig);
+  // Turned on the spot standing in the stance, the figure pivots (`pivot-clips.ts`); it follows the yaw every frame.
+  const pivot = pivotFrame(rig, dt, w > 0.5 ? still : 0);
   if (w < 1e-3) return 0;
   const upright = 1 - Math.min(1, Math.max(0, down));
   let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, upright, true);
+  if (pivot) x += layFight(rig, PIVOT_CLIP, pivot.t, w * pivot.w, still, upright, false);
   x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, false);
+  const parry = parryOf(rig);
+  if (parry) x += layFight(rig, BODY_CLIPS.parryOut, parry.t, w * parry.w, still, upright, false);
   const sw = rig.swing;
   if (sw) {
     const end = swingEnd(sw.windup, sw.recovery);
@@ -153,6 +159,29 @@ export const poseFists = (rig: CharacterRig, still: number, down: number): numbe
     x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, upright, false);
   }
   return x;
+};
+
+/** The parry's frame: the lead (left) arm furthest out to the side, knocking the blow away. */
+export const PARRY_AT = mostAt(BODY_CLIPS.parryOut, (t) => {
+  const f = fightFrame(BODY_CLIPS.parryOut, t, false);
+  return -new Vector3(f.arms[0]!, f.arms[1]!, f.arms[2]!).applyRotationQuaternion(f.chest).x;
+});
+/** The parry comes in this long before its frame (s): the blow is parried when it lands, the arm is already on its way. */
+const PARRY_LEAD = 0.1;
+/** Seconds the parry fades back into the stance at its end. */
+const PARRY_FADE = 0.3;
+
+/**
+ * “Outward Block” after bare fists parried (`rig.parriedAt`): where in the clip and how much of it
+ * shows, from shortly before its frame (`PARRY_AT`) to the clip's end; null outside it.
+ */
+export const parryOf = (rig: CharacterRig): { readonly t: number; readonly w: number } | null => {
+  if (rig.parriedAt === undefined) return null;
+  const clip = BODY_CLIPS.parryOut;
+  const elapsed = rig.time - rig.parriedAt;
+  const t = Math.max(0, PARRY_AT - PARRY_LEAD) + elapsed;
+  if (elapsed < 0 || t >= clip.cycle) return null;
+  return { t, w: smooth(Math.min(1, elapsed / EASE, (clip.cycle - t) / PARRY_FADE)) };
 };
 
 /** “Taking Punch” from where the head starts back to where it is up again (s); it fades over the last FADE. */
