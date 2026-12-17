@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1460 Cytaty z numerem linii w kartach mapy psują CI przy każdej zmianie pliku źródłowego
+- Ważność: S4 · Zasięg: docs/mapa, tools/mapa (ADR-0121 (d)), CI Unit
+- Opis: Karta docs/mapa/auta/drive-car.md:18 cytuje vehicle-system.ts:NNN symbol. Każda zmiana tego pliku przesuwa linie i test mapy pada w CI (17.12 dwa razy: #1804 i #1814), choć symbol dalej istnieje. Reguła 15.11: powtórzone drugi raz przestaje być pracą ręczną.
+- Status: naprawione (17.12, 1816 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: zmiana linii w pliku źródłowym nie psuje testu mapy, gdy symbol nadal istnieje w pliku; brak symbolu dalej pada
+- PR #1816: cytaty plik symbol bez numeru linii, ADR-0121 (d) dopisek.
+
 ### G-1456 Karta kiosku na parkingu Alchemii obiecuje trwałe ciała czyścicieli, a od ADR-0119 E2 znikają z pulą
 - Ważność: S4 · Zasięg: docs/lokacje/alchemia-parking-kiosk.md, ADR-0119
 - Opis: Karta mówi, że ciała czyścicieli „zostają jak ciała z flagami dead:”. Od E2 zwłoki bez imienia podlegają puli i odległości, a E5 daje corpse: keep tylko postaciom z imieniem. Karta albo treść do uzgodnienia. Autor E5, 17.12.

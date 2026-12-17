@@ -4293,14 +4293,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: test skrzyżowania liczy tylko kolizje w swoim promieniu albo podaje miejsce kolizji
 
-### G-1460 Cytaty z numerem linii w kartach mapy psują CI przy każdej zmianie pliku źródłowego
-- Ważność: S4 · Zasięg: docs/mapa, tools/mapa (ADR-0121 (d)), CI Unit
-- Opis: Karta docs/mapa/auta/drive-car.md:18 cytuje vehicle-system.ts:NNN symbol. Każda zmiana tego pliku przesuwa linie i test mapy pada w CI (17.12 dwa razy: #1804 i #1814), choć symbol dalej istnieje. Reguła 15.11: powtórzone drugi raz przestaje być pracą ręczną.
-- Status: w PR; wcześniej: potwierdzone
-- Pakiet właściciela: Infra / Build (tools)
-- Test przyjęcia: zmiana linii w pliku źródłowym nie psuje testu mapy, gdy symbol nadal istnieje w pliku; brak symbolu dalej pada
-- PR #1816: cytaty plik symbol bez numeru linii, ADR-0121 (d) dopisek.
-
 ### G-1461 cannotStop uznaje wolno jadące auto za spóźnione, gdy miejsce spotkania jest bliżej niż 1 m
 - Ważność: S4 · Zasięg: ruch uliczny, traffic-system.ts
 - Opis: Przy 0,6 m/s i miejscu spotkania bliżej niż 1 m auto liczy się jako niezdolne do zatrzymania. Po G-1458 rozstrzyga to reguła „kto stoi w miejscu spotkania, jedzie pierwszy”, ale sama definicja jest do przeglądu. Agent Lublina, 17.12.
