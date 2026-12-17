@@ -158,3 +158,21 @@ describe("stowing a body for good (ADR-0119 E4)", () => {
     expect(freezers[0]!.prisms).toHaveLength(1);
   });
 });
+
+describe("a stranger's trunk forced for a body (ADR-0116 stage 8d2)", () => {
+  it("before a camera of Tessen's the parked car's trunk is a break-in (carBreakIn) beside the body's murder", () => {
+    const sim = quietStreet();
+    carrying(sim);
+    const cam = camera(sim, 4200, offset(sim, 0, -6), 0);
+    const reports = collect<DomainEvents["CrimeReported"]>(sim, "CrimeReported");
+    const length = VEHICLE_SIZE.sedan.length;
+    const c = offset(sim, 0, -(length / 2 + 0.7));
+    sim.world.add({ id: 4600, position: c, prevPosition: c, yaw: Math.PI, prevYaw: Math.PI, pitch: 0, parkedCar: { place: "1.0,2.0", model: "sedan", tint: 0, yaw: Math.PI } });
+    sim.step(STAND);
+    expect(sim.session.focusPrompt).toBe(TRUNK_PROMPT);
+    stow(sim);
+    run(sim, ticks(2), STAND);
+    expect(reports.map((r) => [r.crime, r.channel, r.witnessId])).toContainEqual(["carBreakIn", "camera", cam.id]);
+    expect(reports.map((r) => r.crime)).toContain("murder");
+  });
+});
