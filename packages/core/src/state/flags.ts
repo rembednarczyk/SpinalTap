@@ -17,3 +17,15 @@ export const killedFlag = (tag: string): string => `killed:${tag}`;
  * held so is woken by nobody.
  */
 export const downFlag = (key: string): string => `down:${key}`;
+
+/**
+ * A body stowed for good (ADR-0119 §6, E4): the hiding place taken, never to be used again. A
+ * hiding place of the content (a container, a dumpster, a locker, a freezer) is named by the spot
+ * the body goes to, its floor's centre (`stowedSpotFlag`); a parked car's trunk by its place on the
+ * map (`stowedTrunkFlag`, as `parked-taken:<place>`). The player's own cars keep theirs (`CarSnapshot.trunk`).
+ */
+export const stowedSpotFlag = (at: { readonly x: number; readonly y: number; readonly z: number }): string =>
+  `stowed:${at.x.toFixed(2)},${at.y.toFixed(2)},${at.z.toFixed(2)}`;
+
+/** A parked car's trunk taken (ADR-0119 E4): its place on the map (`parkedPlace` of the simulation). */
+export const stowedTrunkFlag = (place: string): string => `stowed:trunk:${place}`;

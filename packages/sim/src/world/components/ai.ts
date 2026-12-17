@@ -36,8 +36,11 @@ export interface DownedBody {
   frame: CharacterBody | null;
 }
 
-/** What a hiding place for bodies is (ADR-0065); one body fits in each. */
-export type HideKind = "container" | "dumpster" | "locker";
+/**
+ * What a hiding place for bodies is (ADR-0065); one body fits in each, for good (ADR-0119 E4). A
+ * freezer of a venue's kitchen and a car's trunk since E4; `trunk` is a car's, never content's.
+ */
+export type HideKind = "container" | "dumpster" | "locker" | "freezer" | "trunk";
 
 export interface GangerAi {
   readonly home: Vec3;
