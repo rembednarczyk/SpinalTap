@@ -75,6 +75,8 @@ export const VEHICLE_VARIANTS: Readonly<Record<VehicleModel, readonly VehicleVar
   // Tessen's patrol car (ADR-0116): Karol Miklas's Merc Hovercar in Tessen's navy (stage 2); only this body wears it,
   // and nothing puts the body on the road before stage 3.
   "tessen-hover": [{ key: "veh-tessen", weight: 1, livery: TESSEN_LIVERY }],
+  // The civilian hovercar (ADR-0116 stage 7a): Karol Miklas's Cyberpunk Hovercar in the street's paints.
+  "cyber-hover": [{ key: "veh-cyber", weight: 1 }],
 };
 
 /**
