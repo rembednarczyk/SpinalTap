@@ -18,6 +18,20 @@ import { roadHalfWidth } from "../src/content/traffic-reach";
 const pairs = (flat: readonly number[]): Pt[] => Array.from({ length: flat.length / 2 }, (_, i): Pt => [flat[2 * i]!, flat[2 * i + 1]!]);
 const past = (b: { minX: number; maxX: number; minZ: number; maxZ: number }, [x, z]: Pt): number => Math.max(b.minX - x, x - b.maxX, b.minZ - z, z - b.maxZ, 0);
 const CARS = ROAD_CHAINS.filter((c) => c.use === "cars");
+/**
+ * The reference passes skip an item whose box lies farther from the probe than the rule's reach: its answer for the item
+ * is then the pass's anyway (a distance to a polyline or polygon is at least the distance to its box). The passes stay
+ * over the whole map; the skip keeps the test's time from growing with the map's square (ADR-0114 E5: 5 s on main,
+ * 8 s with Dolina Czechówki, over the 20 s limit in CI).
+ */
+type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
+const boxOf = (pts: readonly Pt[]): Box => ({
+  minX: Math.min(...pts.map((p) => p[0])),
+  maxX: Math.max(...pts.map((p) => p[0])),
+  minZ: Math.min(...pts.map((p) => p[1])),
+  maxZ: Math.max(...pts.map((p) => p[1])),
+});
+const boxGap = (b: Box, x: number, z: number): number => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
 
 /** The passes over the whole map, as `parked-cars` made them before the rules per chunk. */
 const whole = {
@@ -31,6 +45,7 @@ const whole = {
   multi: MAP_CHUNKS.flatMap((c) => c.multiLaneWays ?? []).flatMap((w) => pairs(w.line).slice(1).map((b, i) => [pairs(w.line)[i]!, b] as const)),
   parks: [...new Map(MAP_CHUNKS.flatMap((c) => c.carParks ?? []).map((p) => [p.id, p])).values()],
 };
+const ZEBRA_BOXES = whole.zebras.map(boxOf);
 const zebraClear = (x: number, z: number, yaw: number, model: VehicleModel): boolean => {
   const { width, length } = VEHICLE_SIZE[model];
   const [fx, fz] = [Math.sin(yaw), Math.cos(yaw)];
@@ -38,7 +53,12 @@ const zebraClear = (x: number, z: number, yaw: number, model: VehicleModel): boo
   const reach = width / 2 + 1;
   const ahead = length / 2 + Math.max(0, 10 - reach);
   const front: Pt = [x + fx * ahead, z + fz * ahead];
-  return !surfacesAt(x, z).includes("crossing") && whole.zebras.every((pts) => pts.every((p, i) => segmentsGap(back, front, pts[(i + 1) % pts.length]!, p) >= reach));
+  // The car's segment lies within `span` of (x, z).
+  const span = Math.max(length / 2, ahead);
+  return (
+    !surfacesAt(x, z).includes("crossing") &&
+    whole.zebras.every((pts, k) => boxGap(ZEBRA_BOXES[k]!, x, z) >= span + reach || pts.every((p, i) => segmentsGap(back, front, pts[(i + 1) % pts.length]!, p) >= reach))
+  );
 };
 const stopsClear = (x: number, z: number, model: VehicleModel): boolean => {
   const reach = 15 + VEHICLE_SIZE[model].length / 2;
@@ -57,9 +77,12 @@ const multiClear = (x: number, z: number, yaw: number): boolean =>
   }) || whole.parks.some((p) => pointInPairRingEvenOdd(x, z, pairs(p.outline)));
 const kerbPark = (x: number, z: number): boolean => whole.parks.some((p) => (p.kind === "street_side" || p.kind === "lane" || p.kind === "half_on_kerb") && pointInPairRingEvenOdd(x, z, pairs(p.outline)));
 const HALF = new Map(CARS.map((c) => [c, [roadHalfWidth(c, 1), roadHalfWidth(c, -1)] as const]));
+const CAR_BOXES = new Map(CARS.map((c) => [c, boxOf(c.points)]));
 const otherRoadsClear = (x: number, z: number, hw: number, own: RoadChain): boolean =>
   CARS.every((c) => {
     if (c === own) return true;
+    const [left, right] = HALF.get(c)!;
+    if (boxGap(CAR_BOXES.get(c)!, x, z) >= Math.max(left, right) + hw) return true;
     const q = projectOn(c.points, x, z);
     return q.d >= HALF.get(c)![q.side >= 0 ? 0 : 1] + hw;
   });
