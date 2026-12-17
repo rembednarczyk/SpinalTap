@@ -54,9 +54,7 @@ czechowka-1-2 342,693
 czechowka-1-2 519,705
 czechowka-1-2 350,711
 czechowka-1-2 511,712
-czechowka-1-2 363,726
-czechowka-1-2 366,729
-czechowka-1-2 370,732
+czechowka-1-2 370,732 *2
 czechowka-1-2 378,741
 czechowka-1-2 384,750
 czechowka-1-2 445,751
@@ -87,7 +85,6 @@ krakowskie-0-0 -120,-58 *2
 krakowskie-0-1 -70,113
 krakowskie-0-1 -56,113
 krakowskie-0-1 -55,113
-krakowskie-0-1 -9,113
 krakowskie-0-1 5,113
 krakowskie-0-1 19,113
 krakowskie-0-1 -92,115
@@ -201,15 +198,12 @@ podzamcze-0-1 668,456
 podzamcze-0-1 660,457
 podzamcze-0-1 635,464
 podzamcze-0-1 543,471
-podzamcze-0-1 557,478
+podzamcze-0-1 553,479
 podzamcze-0-1 627,480
 podzamcze-0-1 706,507
+podzamcze-0-1 648,532
 podzamcze-0-1 712,539
-podzamcze-0-1 631,545
-podzamcze-0-1 654,548
-podzamcze-0-1 658,558
-podzamcze-0-1 626,567
-podzamcze-0-1 591,576
+podzamcze-0-1 656,555
 podzamcze-0-2 650,583
 podzamcze-0-2 669,586
 podzamcze-0-2 644,587
@@ -219,7 +213,7 @@ podzamcze-0-2 684,626
 podzamcze-0-2 576,647
 podzamcze-0-2 545,678
 podzamcze-0-2 533,691
-podzamcze-0-2 529,695
+podzamcze-0-2 530,694
 podzamcze-0-2 718,714
 podzamcze-0-2 625,777
 podzamcze-1-0 740,319 *2

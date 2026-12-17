@@ -1,7 +1,6 @@
 # sidewalk-step: grid 1 m (x,z rounded); a count after the place is how many findings hold it
 czechowka-0-0 277,245
 czechowka-0-0 283,250
-czechowka-0-1 107,377
 czechowka-0-1 110,389
 czechowka-0-1 284,462
 czechowka-0-1 153,502
@@ -31,7 +30,7 @@ czechowka-1-0 320,295
 czechowka-1-0 490,321
 czechowka-1-0 497,339
 czechowka-1-1 432,533
-czechowka-1-2 364,652
+czechowka-1-2 364,651
 czechowka-1-2 519,705 *2
 czechowka-1-2 345,706
 czechowka-1-2 511,712
@@ -72,7 +71,6 @@ krakowskie-0-1 -7,113
 krakowskie-0-1 3,113
 krakowskie-0-1 19,113
 krakowskie-0-1 -18,114
-krakowskie-0-1 -11,114
 krakowskie-0-1 -91,115
 krakowskie-0-1 -89,115
 krakowskie-0-1 -101,127
@@ -101,15 +99,12 @@ krakowskie-1-1 176,88
 krakowskie-1-1 149,93
 krakowskie-1-1 122,98
 krakowskie-1-1 196,102
-krakowskie-1-1 99,104
 krakowskie-1-1 77,108
 krakowskie-1-1 80,108
 krakowskie-1-1 68,109
-krakowskie-1-1 55,111
 krakowskie-1-1 30,112
-krakowskie-1-1 45,124
 krakowskie-1-1 50,142
-krakowskie-1-1 52,152
+krakowskie-1-1 52,153
 krakowskie-2-0 330,-267
 krakowskie-2-0 416,-260
 krakowskie-2-0 330,-254
@@ -240,11 +235,10 @@ podzamcze-0-1 656,555
 podzamcze-0-1 695,562
 podzamcze-0-1 683,566
 podzamcze-0-1 676,569
-podzamcze-0-2 649,584
+podzamcze-0-2 649,583
 podzamcze-0-2 645,586
 podzamcze-0-2 672,595
 podzamcze-0-2 576,647
-podzamcze-0-2 573,650
 podzamcze-0-2 589,651
 podzamcze-0-2 533,691
 podzamcze-0-2 532,692

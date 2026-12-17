@@ -2,6 +2,11 @@
 czechowka-1-1 450,480
 czechowka-1-2 340,680
 czechowka-1-2 340,690
+czechowka-1-2 340,700
+czechowka-1-2 350,700
+czechowka-1-2 350,710
+czechowka-1-2 360,710
+czechowka-1-2 360,720
 podzamcze-1-2 880,630
 podzamcze-2-2 940,600
 podzamcze-2-2 950,600
