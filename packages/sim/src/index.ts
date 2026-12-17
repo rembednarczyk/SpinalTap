@@ -77,6 +77,7 @@ export {
   shuttleProgress,
 } from "./systems";
 export { GRAB_PROMPT, TAKEDOWN_PROMPT } from "./world/takedown";
+export { LADDER_TOP_TIME, ladderTopAt } from "./world/ladder-top";
 export { ROLL_COOLDOWN, ROLL_DISTANCE, ROLL_DOWN_TIME, ROLL_IFRAMES, ROLL_MIN_SPEED, ROLL_TIME, rolling } from "./world/roll";
 export { gearName as carGear, kmh as carKmh, revs as carRevs } from "./world/vehicle/step";
 export { assists as carAssists, skid as carSkid } from "./world/vehicle/tyre";

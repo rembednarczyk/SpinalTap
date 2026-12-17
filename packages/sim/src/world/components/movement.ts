@@ -6,6 +6,8 @@ export interface Mantle {
   readonly to: Vec3;
   readonly duration: number;
   t: number;
+  /** The way out over a ladder's top (ADR-0127): along the clip's hips (`ladderTopAt`), not the ledge's lift then step. */
+  readonly ladderTop?: true;
 }
 
 /** Jump timers of the player (ADR-0021). Saved with her stance (G-883). */
