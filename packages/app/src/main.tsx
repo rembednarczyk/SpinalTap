@@ -83,6 +83,8 @@ const stage = new Stage(canvas, { reference, quality: renderQuality });
 // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
 // Lublin is drawn to the horizon from the map (ADR-0045): no far city of the old streets.
 const cityOn = params.get("city") !== "off";
+// The cover preview (ADR-0129 stage 1), a developer's mode: the heroine goes in and out of cover on a loop.
+const coverPreview = params.get("cover");
 const renderer = new BabylonRenderer(stage, {
   cityKit: cityOn ? new URL("city/city-kit.glb", document.baseURI).href : null,
   // Facade props (ADR-0058), the CC-BY street furniture (ADR-0063), the vehicles (ADR-0058 stage 4), the drones (stage 7), the still crowd (stage 8), and the capsule room (ADR-0063 stage 3), after the kit; ?city=off leaves them out too.
@@ -92,6 +94,7 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
+  ...(coverPreview === "low" || coverPreview === "high" ? { coverPreview } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = params.get("telemetry") === "1" ? new VehicleTelemetry(stage.scene) : null;
