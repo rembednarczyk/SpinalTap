@@ -4208,6 +4208,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: QA (e2e)
 - Test przyjęcia: scena korzysta ze wspólnej gry shardu albo start poniżej 20 s
 
+### G-1441 Ostrzeżenie o broni sortuje świadków Tessenu co krok
+- Ważność: S4 · Zasięg: sim police-armed (ADR-0116 8d1), wydajność
+- Opis: Przy broni w ręku i heat 0 (zwykła walka z gangiem) tessenEye sortuje wszystkich z ai, a crewWitness wszystkie radiowozy w każdym kroku. Koszt do zmierzenia. Weryfikator 8d1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: pomiar kroku sim w walce z gangiem z bronią nie gorszy niż przed 8d1
+
+### G-1442 Ostrzeżenie o broni może zdradzić strażnika Tessenu w kontrakcie
+- Ważność: S3 · Zasięg: kontrakty w budynkach Tessenu, ADR-0116 8d1
+- Opis: patrolSees daje od razu tak/nie bez miernika podejrzenia, więc komunikat „schowaj broń!” może się pojawić, zanim AI skradania wykryje graczkę. 8d1 tego nie sprawdził. Weryfikator 8d1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: w kontrakcie Tessenu ostrzeżenie dopiero po wykryciu przez miernik podejrzenia
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
