@@ -21,19 +21,24 @@ export interface DifficultyProfile {
    * pauses after a burst and how often they step aside.
    */
   readonly npcPressure: number;
+  /**
+   * The player's parry window when she raises a melee guard (ADR-0066 stage 3, the assist
+   * "longer parry window"): the weapon's own window is multiplied by it.
+   */
+  readonly parryWindow: number;
 }
 
 export type DifficultyField = keyof DifficultyProfile;
 
-export const DIFFICULTY_FIELDS: readonly DifficultyField[] = ["damageTaken", "npcAccuracy", "awareness", "reinforce", "npcHealth", "snipeTell", "npcPressure"];
+export const DIFFICULTY_FIELDS: readonly DifficultyField[] = ["damageTaken", "npcAccuracy", "awareness", "reinforce", "npcHealth", "snipeTell", "npcPressure", "parryWindow"];
 
 export type DifficultyPresetId = "story" | "normal" | "hard";
 
 /** The presets of ADR-0066; starting values, tuned by stage 8 of ADR-0059. */
 export const DIFFICULTY_PRESETS: Readonly<Record<DifficultyPresetId, DifficultyProfile>> = {
-  story: { damageTaken: 0.5, npcAccuracy: 0.6, awareness: 0.6, reinforce: 0.5, npcHealth: 0.8, snipeTell: 1.6, npcPressure: 0.6 },
-  normal: { damageTaken: 1, npcAccuracy: 1, awareness: 1, reinforce: 1, npcHealth: 1, snipeTell: 1, npcPressure: 1 },
-  hard: { damageTaken: 1.4, npcAccuracy: 1.25, awareness: 1.3, reinforce: 1.5, npcHealth: 1.2, snipeTell: 0.8, npcPressure: 1.5 },
+  story: { damageTaken: 0.5, npcAccuracy: 0.6, awareness: 0.6, reinforce: 0.5, npcHealth: 0.8, snipeTell: 1.6, npcPressure: 0.6, parryWindow: 1.5 },
+  normal: { damageTaken: 1, npcAccuracy: 1, awareness: 1, reinforce: 1, npcHealth: 1, snipeTell: 1, npcPressure: 1, parryWindow: 1 },
+  hard: { damageTaken: 1.4, npcAccuracy: 1.25, awareness: 1.3, reinforce: 1.5, npcHealth: 1.2, snipeTell: 0.8, npcPressure: 1.5, parryWindow: 0.8 },
 };
 
 /** The default, and the only level the balance of ADR-0059 is measured on. */
@@ -62,7 +67,7 @@ export const presetOf = (p: DifficultyProfile): DifficultyPresetId | "custom" =>
   return "custom";
 };
 
-/** Only the seven multipliers, as a fresh object (a command or a save may carry more). */
+/** Only the eight multipliers, as a fresh object (a command or a save may carry more). */
 export const difficultyProfile = (p: DifficultyProfile): DifficultyProfile => ({
   damageTaken: p.damageTaken,
   npcAccuracy: p.npcAccuracy,
@@ -71,6 +76,7 @@ export const difficultyProfile = (p: DifficultyProfile): DifficultyProfile => ({
   npcHealth: p.npcHealth,
   snipeTell: p.snipeTell,
   npcPressure: p.npcPressure,
+  parryWindow: p.parryWindow,
 });
 
 /** Gunners firing at the player at once (ADR-0089 stage 4) for a pressure: Story 1, Normal 2, Hard 3, at most 4. */

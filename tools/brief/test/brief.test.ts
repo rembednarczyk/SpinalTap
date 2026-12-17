@@ -54,6 +54,7 @@ describe("brief.py (ADR-0122 P19)", () => {
     expect(r.out).toContain("ostatnim commicie `docs:`");
     expect(r.out).toContain("2,5 tys. znaków");
     expect(r.out).toMatch(/Czekanie najwyżej 270 s w jednym wywołaniu/);
+    expect(r.out).toMatch(/Czytasz deklaracje, nie pliki: `pnpm kod/);
     expect(r.out).toMatch(/Po ok\. 100 turach commitujesz/);
     expect(r.out.trimEnd().split("\n").at(-1)).toBe("Nie kończ, dopóki każda bramka, pomiar i sprawdzenie nie da wyniku. Nie kończ tury z „czekam na wynik”.");
   });

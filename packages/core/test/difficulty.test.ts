@@ -8,11 +8,11 @@ describe("difficulty profile (ADR-0066)", () => {
   });
 
   it("the presets follow the ADR's table: easier one way, harder the other, field by field", () => {
-    expect(DIFFICULTY_PRESETS.story).toEqual({ damageTaken: 0.5, npcAccuracy: 0.6, awareness: 0.6, reinforce: 0.5, npcHealth: 0.8, snipeTell: 1.6, npcPressure: 0.6 });
-    expect(DIFFICULTY_PRESETS.hard).toEqual({ damageTaken: 1.4, npcAccuracy: 1.25, awareness: 1.3, reinforce: 1.5, npcHealth: 1.2, snipeTell: 0.8, npcPressure: 1.5 });
-    // A longer warning is easier; every other multiplier is easier below one.
+    expect(DIFFICULTY_PRESETS.story).toEqual({ damageTaken: 0.5, npcAccuracy: 0.6, awareness: 0.6, reinforce: 0.5, npcHealth: 0.8, snipeTell: 1.6, npcPressure: 0.6, parryWindow: 1.5 });
+    expect(DIFFICULTY_PRESETS.hard).toEqual({ damageTaken: 1.4, npcAccuracy: 1.25, awareness: 1.3, reinforce: 1.5, npcHealth: 1.2, snipeTell: 0.8, npcPressure: 1.5, parryWindow: 0.8 });
+    // A longer warning or parry window is easier; every other multiplier is easier below one.
     for (const f of DIFFICULTY_FIELDS) {
-      const easier = f === "snipeTell" ? (a: number, b: number) => a > b : (a: number, b: number) => a < b;
+      const easier = f === "snipeTell" || f === "parryWindow" ? (a: number, b: number) => a > b : (a: number, b: number) => a < b;
       expect(easier(DIFFICULTY_PRESETS.story[f], 1), f).toBe(true);
       expect(easier(1, DIFFICULTY_PRESETS.hard[f]), f).toBe(true);
     }
@@ -30,7 +30,7 @@ describe("difficulty profile (ADR-0066)", () => {
     expect(presetOf({ ...NORMAL_DIFFICULTY, awareness: 1.1 })).toBe("custom");
   });
 
-  it("a valid profile has all seven multipliers in range", () => {
+  it("a valid profile has all eight multipliers in range", () => {
     for (const p of Object.values(DIFFICULTY_PRESETS)) expect(isDifficultyProfile(p)).toBe(true);
     expect(isDifficultyProfile({ ...NORMAL_DIFFICULTY, npcHealth: DIFFICULTY_MIN })).toBe(true);
     expect(isDifficultyProfile({ ...NORMAL_DIFFICULTY, npcHealth: DIFFICULTY_MAX })).toBe(true);

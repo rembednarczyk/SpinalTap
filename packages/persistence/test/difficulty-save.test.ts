@@ -24,8 +24,8 @@ describe("the difficulty in the save (v17 to v18, ADR-0066)", () => {
     expect(loaded.domain.difficulty).toEqual(NORMAL_DIFFICULTY);
     expect(findSchemaError(loaded as unknown as Record<string, unknown>)).toBeNull();
     // A broken one does not throw.
-    // v18's profile had six multipliers; v47 adds the pressure (ADR-0089).
-    const { npcPressure: _p, ...six } = NORMAL_DIFFICULTY;
+    // v18's profile had six multipliers; v47 adds the pressure (ADR-0089), v63 the parry window.
+    const { npcPressure: _p, parryWindow: _w, ...six } = NORMAL_DIFFICULTY;
     expect(MIGRATIONS[17]!({ version: 17 })).toEqual({ version: 18, domain: { difficulty: six } });
   });
 

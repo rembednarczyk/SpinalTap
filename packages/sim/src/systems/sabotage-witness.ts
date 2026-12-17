@@ -3,6 +3,7 @@ import { W3_HALL } from "../content/tessen-w3";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { coveredFrom, inNoGoZone } from "../world/disguise";
+import { weaponShown } from "../world/player-weapon";
 import { chestOf, clearSight, eyeOf } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { incapacitated } from "../world/takedown";
@@ -28,7 +29,7 @@ const inHall = (p: Entity): boolean => p.position.x >= W3_HALL.minX && p.positio
 /** Is Seki doing what she should not, in a technician's eyes? */
 const offending = (ctx: SimContext, player: Entity): boolean => {
   const c = player.combatant;
-  if (c?.weapon && !c.holstered) return true;
+  if (weaponShown(c)) return true;
   if (inNoGoZone(ctx, player, "tessen") && !staffPass(ctx, "tessen")) return true;
   return inHall(player) && !coveredFrom(ctx, "tessen");
 };

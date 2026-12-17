@@ -17,7 +17,7 @@ import { lastHitOf } from "./clips/death-clips";
  */
 
 /** Half each weapon's thickness across its side (the files' Z, metres): lying on its side, its grip is this high over the ground. */
-export const HALF_THICK: Readonly<Record<WeaponLook, number>> = { pistol: 0.014, revolver: 0.02, smg: 0.024, shotgun: 0.021, rifle: 0.022, baton: 0.021, blade: 0.034 };
+export const HALF_THICK: Readonly<Record<WeaponLook, number>> = { pistol: 0.014, revolver: 0.02, smg: 0.024, shotgun: 0.021, rifle: 0.022, baton: 0.021, blade: 0.034, fists: 0 };
 
 const GRAVITY = 9.81;
 /** Longest flight (s): past it the weapon lies on the ground under it. */

@@ -30,4 +30,5 @@ packages:
   - "tools/sonda"
   - "tools/seki-cache"
   - "tools/adr"
+  - "tools/kod"
   - "tools/narzedzia"
