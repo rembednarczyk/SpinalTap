@@ -102,3 +102,19 @@ export const runLocator = (car: CarState, dt: number): void => {
   car.locator = Math.max(0, car.locator - dt);
   if (car.locator <= 0) delete car.locator;
 };
+
+/**
+ * The car she drives while its locator runs (only a patrol car she took has one), else null: the
+ * scanner's target of `wipe_locator` (ADR-0116 stage 7d), the cyberdeck plugged into its network.
+ */
+export const drivenLocatedCar = (ctx: SimContext): Car | null => {
+  const id = ctx.session.driving;
+  if (id === null) return null;
+  const e = (ctx.world.with("car").entities as Car[]).find((c) => c.id === id);
+  return e && (e.car.locator ?? 0) > 0 ? e : null;
+};
+
+/** Wipes the rest of the locator's time (`wipe_locator`): Tessen's contact through it ends with the step. */
+export const wipeLocator = (car: CarState): void => {
+  delete car.locator;
+};
