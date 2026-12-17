@@ -256,7 +256,8 @@ describe("the map tiles' registry with what each tile's content reads (ADR-0115 
     expect(CONTENT_REACH["0_0"]).not.toEqual(expect.arrayContaining(["2_0"]));
     expect(registry.has("1_-1")).toBe(true);
     // ADR-0114 E5: the Czechówka valley's 0_1, read by Krakowskie's 0_0 and -1_0, reads Podzamcze's 2_1 and 2_2 by its seam, so they stay.
-    expect(registry.toLeave(west.x, west.z)).toEqual(["2_0", "3_1", "3_2", "9_0", "10_0", "9_1", "10_1"]);
+    // Podwale (ADR-0114, 17.12): its four tiles go, and the Old Town's 2_-1, held before, goes with them.
+    expect(registry.toLeave(west.x, west.z)).toEqual(["2_-1", "2_0", "3_1", "3_2", "9_0", "10_0", "9_1", "10_1", "3_-1", "4_-1", "3_0", "4_0"]);
   });
 
   it("fails a read of a tile not in every time, naming its chunk, and reads the city's once it is in (k1498)", async () => {
