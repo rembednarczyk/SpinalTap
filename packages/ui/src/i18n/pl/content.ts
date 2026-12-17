@@ -61,6 +61,8 @@ export const plContent = {
   "prompt.body.hold-carry": "Przytrzymaj: podnieś",
   "prompt.body.drop": "Upuść",
   "prompt.body.hide": "Ukryj",
+  "prompt.body.freezer": "Włóż do zamrażarki",
+  "prompt.body.trunk": "Włóż do bagażnika",
   "prompt.body.no-room": "Brak miejsca, by je odłożyć",
   // Wnętrza (sim `INTERIORS`, ADR-0061).
   "interior.clinic": "Klinika doktora Mori",

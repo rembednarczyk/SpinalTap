@@ -90,6 +90,8 @@ export interface CarState {
   assist: DrivingAssist;
   /** 0 whole .. 1 a wreck (`damage.ts`). */
   damage: number;
+  /** A body in its trunk (ADR-0119 E4): taken for good. Saved (`CarSnapshot.trunk`). */
+  trunk?: true;
   /** The driver's door, 0 shut .. 1 up (`car-act.ts`, the picture only). Not saved: a loaded car stands shut. */
   door: number;
   /** The other seat's door (the right), as `door`: a patrol car's crew gets in and out by it (ADR-0116 stage 5b2). Not saved. */
