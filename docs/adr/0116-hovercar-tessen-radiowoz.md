@@ -808,3 +808,9 @@ Testy: `sim/test/scout-drones` (reguły celu, lotu i trafienia; poziom 3: dwa dr
 Sonda (Grafa s 60 i s 400, ziarno 3, graczka przesuwana o 12 m co sekundę przez 10 s): oba drony 5,0 m od niej, kontakt bez przerwy. Przy s 400 załogi zabijają ją po 7 s, a drony znikają z końcem gry.
 
 Nie sprawdzono: gra w przeglądarce (wygląd dronów nad nią, plama reflektora, zestrzelenie myszą i dotykiem), kontakt pod dachem i w metrze (zakłada `clearSight`), pościg autem sportowym szybszym niż 25 m/s, balans poziomu 3 z dronami. Zostaje: strzały z okna (6c2) i dalsze punkty 6c.
+
+**Poprawki po weryfikacji (17.12):**
+- *Poza encjami zapisu.* Dron nie ma klucza, więc `Simulation.snapshot` nie bierze go do `entities` (wcześniej `scout-drone:0` i `:1`). Hak drona nie daje XP, bo nie ma go po czym zapamiętać.
+- *Wczytanie bez rozjazdu* (CI: `sim/test/save-load-stuck-walk`, seed 5, 3 gwiazdki, rozjazd w 1. kroku). Lecący dron to flaga domeny `scout-drone:<ranga>@<krok>/<trafienia>`, a czas do powrotu strąconego to `scout-drone-back:<ranga>@<krok>`. Flagi idą z domeną, więc schemat zostaje v65 (wzorzec `tessen-hunt-car:` z 6b2). Miejsce drona to funkcja jej miejsca i kroku startu (`droneAt`): przylot 25 m/s z 250 m względem niej, potem 10 m nad nią i 5 m w bok. Wczytana gra stawia go więc tam samo. Spadający i odlatujący dron nic nie widzi i nie ma flagi, a wczytanie go pomija (tylko wygląd). Różnica wobec pierwszej wersji: dron nie zostaje za szybkim autem, a graczka gubi go tylko zasłoną albo strąceniem.
+- *Odwrócenie uwagi na dronie zostaje.* Listę hacków liczy z rodzaju celu `core` (`quickhacksFor`, `hackInSlot`) w UI i w sim. Zdjęcie go z drona wymaga nowego rodzaju `drone` w `HackTargetKind`, czyli dopisku do ADR.
+- *Złote hashe* `sim/test/reinforcement-sidestep` (seed 5, 3 gwiazdki na W-3) zmieniają się przez flagi w domenie. Wpisuje je orkiestrator. `sim/test/determinism` bez zmiany.
