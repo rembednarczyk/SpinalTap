@@ -93,6 +93,8 @@ describe("the drop from a ladder from the clip (ADR-0127 stage 2)", () => {
     // In a frame the hips move against the falling root no more than a walk's sway.
     const air = drop.s.slice(drop.from - 1, drop.landed);
     expect(Math.max(...air.slice(1).map((x, i) => Vector3.Distance(x.hips, air[i]!.hips)))).toBeLessThan(0.02);
+    // No hop up and no leap ahead of the root: the simulation drops her (the clip's hips go 0.33 m up and 0.9 m on).
+    air.forEach((x, i) => expect(Vector3.Distance(x.hips, fall.s[drop.from - 1 + i]!.hips)).toBeLessThan(0.05));
     // Half a second after the landing the figure stands as after a plain fall, the ladder pose gone.
     const end = drop.landed + 30;
     expect(Vector3.Distance(drop.s[end]!.hips, fall.s[end]!.hips)).toBeLessThan(0.01);
