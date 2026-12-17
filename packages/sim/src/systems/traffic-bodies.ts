@@ -193,6 +193,8 @@ export const cannotStop = (v: Vehicle, at: number): boolean => at - STEP < (v.ve
 export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {
   const [late, lateB] = [cannotStop(a, atA), cannotStop(b, atB)];
   if (late !== lateB) return late;
+  // One whose body is already where they meet, in the other's way (on a bend, the other's arc sweeps its lane), goes on and clears it (G-1458).
+  if ((atA <= 0) !== (atB <= 0)) return atA <= 0;
   if (Math.abs(atA - atB) > HOLD) return atA < atB;
   return a.id < b.id;
 };

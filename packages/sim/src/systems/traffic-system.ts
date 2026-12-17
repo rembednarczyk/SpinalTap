@@ -255,8 +255,8 @@ const queuedBehind = (o: Vehicle, self: Vehicle): boolean => {
  * its way in the lane beside, where one of the two turns out across the other. The one `goesFirst`
  * does not choose waits short of where they meet.
  */
-const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false): void => {
-  const met = bodiesMeet(self, reach, o, reachOf(o));
+const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false, theirs = reachOf(o)): void => {
+  const met = bodiesMeet(self, reach, o, theirs);
   if (!met || goesFirst(self, met.a, o, met.b)) return;
   // One queued behind it that stops short of where their bodies meet (braking as `drive` does) waits for it to move
   // on: waiting for that one as well, both stood (G-999). One that would still drive into that place does not (G-744).
@@ -324,6 +324,9 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
         giveWayToBody(self, o, reach, out);
         continue;
       }
+      // Crossing round a bend, the other's body may sweep across its lane before their lines meet (G-1458): their bodies
+      // read as far ahead of the other as the crossing rule looks, not its stopping distance alone.
+      giveWayToBody(self, o, reach, out, false, CROSS_LOOK);
       const allowed = out.allowed;
       const player = out.player;
       yieldAtCrossing(self, o, pose, ox, oz, out);
