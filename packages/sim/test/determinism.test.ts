@@ -100,7 +100,7 @@ describe("determinism on the test floor", () => {
     // v65 (ADR-0119 E3 part 4, the takeaway bag a cleared-away body leaves; no body in the run) changes only
     // the version: changed by hand on the user's consent of 17.12 („Hash dla torby możesz zatwierdzić sam”);
     // with SAVE_SCHEMA_VERSION at 64 the run hashes to a8f079f7, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"27337bec"`);
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"b260047d"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {

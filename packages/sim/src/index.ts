@@ -88,7 +88,7 @@ export { BREAK_IN_PROMPT } from "./world/vehicle/break-in";
 export { POLICE_CAR_PLACE, POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT } from "./world/vehicle/police-car";
 export { carTelemetry } from "./world/vehicle/telemetry";
 export type { CarState } from "./world/vehicle/state";
-export { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT } from "./world/bodies";
+export { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, FREEZER_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT, TRUNK_PROMPT } from "./world/bodies";
 export {
   CIVILIAN_FLEE_SPEED,
   CIVILIAN_TREE,
