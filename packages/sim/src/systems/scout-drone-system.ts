@@ -65,8 +65,8 @@ export const shootDrones = (ctx: SimContext, from: Vec3, ends: readonly Vec3[]):
  * saved as flags; the scanner names an unkeyed upload's target by its id for the session, and a hack of one gives no
  * XP (none to remember it by).
  */
-const droneEntity = (ctx: SimContext, rank: number, at: Vec3, hits: number): Drone => ({
-  id: ctx.streamer.takeId(),
+const droneEntity = (takeId: () => number, rank: number, at: Vec3, hits: number): Drone => ({
+  id: takeId(),
   position: at,
   prevPosition: at,
   yaw: rank === 0 ? Math.PI / 2 : -Math.PI / 2,
@@ -100,7 +100,7 @@ const flyOut = (ctx: SimContext, drones: readonly Drone[], her: Vec3): void => {
   for (const out of scoutsOut(ctx.state.domain.flags)) {
     let d = drones.find((x) => flying(x) && x.scoutDrone.rank === out.rank);
     const at = droneAt(out.rank, her, (ctx.tick - out.since) * ctx.dt);
-    if (!d) d = ctx.world.add(droneEntity(ctx, out.rank, at, out.hits)) as Drone;
+    if (!d) d = ctx.world.add(droneEntity(() => ctx.streamer.takeId(), out.rank, at, out.hits)) as Drone;
     // Shot down or shorted by her scanner: it falls and is gone, and its rank comes again after a while.
     if (out.hits >= DRONE_HITS || (d.device?.broken ?? 0) > 0) {
       d.scoutDrone.falling = ctx.dt / 2;
@@ -112,6 +112,16 @@ const flyOut = (ctx: SimContext, drones: readonly Drone[], her: Vec3): void => {
     d.position = at;
     d.velocity = { x: (at.x - from.x) / ctx.dt, y: (at.y - from.y) / ctx.dt, z: (at.z - from.z) / ctx.dt };
   }
+};
+
+/**
+ * A loaded game's flying drones (ADR-0116 stage 7c), by the flags, where the saved step left them (`tick` is the
+ * saved one: its last step ran at `tick - 1`). The scanner runs before this system, so without them the first step
+ * after a load would not see a drone, and an upload into one would be cut off.
+ */
+export const restoreScoutDrones = (world: SimContext["world"], takeId: () => number, flags: readonly string[], her: Vec3 | null, tick: number, dt: number): void => {
+  if (!her) return;
+  for (const out of scoutsOut(flags)) world.add(droneEntity(takeId, out.rank, droneAt(out.rank, her, (tick - 1 - out.since) * dt), out.hits));
 };
 
 export const createScoutDroneSystem = (): System => ({

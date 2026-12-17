@@ -128,12 +128,12 @@ describe("Tessen's scout drones (ADR-0116 stage 7b)", () => {
     expect(drones(sim).map((d) => d.scoutDrone.rank)).toEqual([1]);
   });
 
-  it("a drone is a device to her scanner, and a short circuit brings it down", () => {
+  it("a drone is a target of her scanner (its own kind, ADR-0116 stage 7c), and a short circuit brings it down", () => {
     const sim = hunted(3);
     run(sim, 1);
     const [d] = drones(sim);
-    expect(hackTargetKind(d!)).toBe("device");
-    expect(quickhacksFor("device")).toContain("short_circuit");
+    expect(hackTargetKind(d!)).toBe("drone");
+    expect(quickhacksFor("drone")).toContain("short_circuit");
     d!.device!.broken = 15;
     run(sim, 2 * SECOND);
     expect(sim.world.has(d!)).toBe(false);
