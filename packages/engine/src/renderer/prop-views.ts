@@ -160,7 +160,7 @@ export class PropViews {
         return;
       }
       case "loot": {
-        const prop = buildLootBag(scene, materials, name, view, at);
+        const prop = buildLootBag(scene, materials, name, view, at, this.deps.cityKit.props);
         for (const m of prop.glowing) glow.addIncludedOnlyMesh(m);
         this.props.set(id, { prop, lightKey: null, decor: { meshes: [], flicker: null }, at, shown: true });
         return;
