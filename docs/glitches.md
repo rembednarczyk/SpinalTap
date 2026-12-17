@@ -4307,6 +4307,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: auto 0,6 m/s 0,8 m przed miejscem spotkania zatrzymuje się
 
+### G-1462 combat-pace.test.ts przekracza limit 20 s pod obciążeniem maszyny
+- Ważność: S4 · Zasięg: packages/sim/test/combat-pace.test.ts, bramki lokalne
+- Opis: W test:related cały plik trwał 153 s, a „w3, hebi_enforcer on normal” przekroczył 20 s, choć osobno trwa 4,5 s (load ok. 46–60). Test podatny na obciążenie; bez związku z ADR-0089 7a. Weryfikator 7a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (testy przekrojowe)
+- Test przyjęcia: combat-pace mieści się w 75% limitu przy równoległym test:related
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
