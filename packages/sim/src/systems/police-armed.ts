@@ -17,7 +17,8 @@ import { crewWitness } from "./police-sight";
  * who shout before they act, and the gangs' warning of ADR-0091 stage 3 (a time from the first look, put away it is over).
  * With no heat, she on foot with a weapon drawn (not her fists, `weaponShown`) in sight of a guard of Tessen (`patrolSees`:
  * his cone and range, one only watching her, `lenientTo`, not fighting, not down, not fooled by her disguise) or of a
- * patrol car's crew (`crewWitness`): a warning (`PoliceWarning` `weapon`). Put away within `WARN_SECONDS`: the warning is over, and the patrol that gave it checks her (`check`, the stop
+ * patrol car's crew (`crewWitness`, blind to her disguise of Tessen while it holds):
+ * a warning (`PoliceWarning` `weapon`). Put away within `WARN_SECONDS`: the warning is over, and the patrol that gave it checks her (`check`, the stop
  * of `police-stop.ts`: a patrol car's crew comes to her, a guard where he stands), which she runs from at the cost of
  * `evadingStop`. Not put away: whoever of Tessen sees her with it then reports `brandishing` (heat 1, the support of 6b);
  * nobody does, the warning is over. Its state is a flag of the domain (`tessen-warn:<id>@<tick>`), so a save keeps it.
@@ -60,10 +61,14 @@ const onDuty = (ctx: SimContext, g: Entity): boolean =>
   !coveredFrom(ctx, g.faction) &&
   lenientTo(ctx, g as Ganger);
 
-/** Who of Tessen sees her now: the first guard on foot, else the crew of the patrol car with the lowest id; null with none. */
+/**
+ * Who of Tessen sees her now: the first guard on foot, else the crew of the patrol car with the lowest id; null with none.
+ * The crew has no meter of its own (ADR-0116, the guard's sight): her disguise of Tessen hides her from it, as from the
+ * patrols' watch, till someone of Tessen sees through it (G-1455).
+ */
 const tessenEye = (ctx: SimContext, player: Entity): EntityId | null => {
   for (const g of inCreationOrder(ctx.world.with("ai"))) if (onDuty(ctx, g) && patrolSees(ctx, g, player)) return g.id;
-  return crewWitness(ctx, player);
+  return coveredFrom(ctx, "tessen") ? null : crewWitness(ctx, player);
 };
 
 /** She put it away: the patrol that warned her checks her, a patrol car on its beat coming to her, a guard where he stands. */
