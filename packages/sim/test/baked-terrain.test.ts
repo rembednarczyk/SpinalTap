@@ -29,7 +29,7 @@ import { groundY } from "../src/content/lublin/terrain";
 import { ACTOR_SPOT_SHIFT } from "../src/content/actor-reach.generated";
 import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { chunkReads, contentReads } from "./fixtures/content-reach";
+import { chunkReads, tileRow } from "./fixtures/content-reach";
 import { INDEX } from "./fixtures/tile-registry";
 import { terrainBake, terrainBakeText, wholeTerrain } from "./fixtures/terrain-bake";
 import { abutmentRamps } from "../src/content/lublin/abutments";
@@ -413,7 +413,7 @@ describe("what each tile's content reads of the other tiles, baked (ADR-0115 B3c
   });
 
   it.each(INDEX.tiles.map((t) => [t.id, t] as const))("is the table's row of tile %s, the tiles its chunks' content reads", async (id, t) => {
-    const reads = await contentReads(lublinTables(), t);
+    const reads = await tileRow(lublinTables(), t);
     rows.set(id, reads);
     if (WRITE) return;
     expect(CONTENT_REACH[id], `the content of tile ${id} and the table differ: \`pnpm map:bake\` writes the table again`).toEqual(reads);

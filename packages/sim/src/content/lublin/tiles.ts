@@ -45,6 +45,15 @@ const contentOf = async (port: MapTilePort, id: MapTileId): Promise<MapTileConte
 const trafficOf = (port: MapTilePort, ids: readonly MapTileId[]): Promise<(readonly [MapTileId, unknown])[]> => Promise.all(ids.map(async (id) => [id, await port.load(id, "traffic")] as const));
 
 /**
+ * How far off a drawn chunk's bounds the renderer reads the map data (m, along either axis): its farthest reader, the
+ * places of remembrance by a building (`BUILDING_OVERHANG` + `MEMORIAL_CLEAR` + the canyons' `SPAN_MAX`), held equal to
+ * the engine's `RENDER_CONTEXT` by its test. `pnpm map:bake` puts the tiles of the chunks this near a tile's chunks in its
+ * row of `CONTENT_REACH` besides what its content reads, so a chunk at the ring's edge reads no ghost across a district's
+ * seam the content does not cross (G-1333, ADR-0114 E5).
+ */
+export const RENDERER_READ_REACH = 94;
+
+/**
  * Where the game boots (ADR-0115 B3c6d3): the new game's start, the clinic's wake spot (`PLAYER_SPAWN`, a test holds
  * them together), whose streets the title's backdrop shows. A load elsewhere brings its own tiles in behind the loading
  * screen (`MapTileStream.bring`).
