@@ -87,6 +87,7 @@ krakowskie-0-1 -56,113
 krakowskie-0-1 -55,113
 krakowskie-0-1 5,113
 krakowskie-0-1 19,113
+krakowskie-0-1 -15,114
 krakowskie-0-1 -92,115
 krakowskie-0-1 -89,115
 krakowskie-0-1 -188,155
@@ -112,6 +113,7 @@ krakowskie-1-1 100,53
 krakowskie-1-1 102,56
 krakowskie-1-1 176,88
 krakowskie-1-1 154,92
+krakowskie-1-1 25,112
 krakowskie-2-0 412,-254
 krakowskie-2-0 395,-229
 krakowskie-2-0 332,-191

@@ -68,7 +68,15 @@ krakowskie-1-1 160,10
 krakowskie-1-1 110,20
 krakowskie-1-1 120,20
 krakowskie-1-1 160,90
+krakowskie-1-1 120,100
+krakowskie-1-1 140,100
+krakowskie-1-1 130,110
+krakowskie-1-1 140,110
+krakowskie-1-1 100,120
+krakowskie-1-1 130,120
+krakowskie-1-1 140,120
 krakowskie-1-1 160,120
+krakowskie-1-1 100,130
 krakowskie-1-1 160,130
 krakowskie-1-1 100,140
 krakowskie-1-1 130,140

@@ -280,6 +280,7 @@ krakowskie-0-1 -80,110
 krakowskie-0-1 -60,110
 krakowskie-0-1 -10,110
 krakowskie-0-1 -50,120
+krakowskie-0-1 -10,120
 krakowskie-0-1 -50,130
 krakowskie-0-1 -190,140
 krakowskie-0-1 -180,140
@@ -347,10 +348,11 @@ krakowskie-1-1 130,90
 krakowskie-1-1 140,90
 krakowskie-1-1 20,100
 krakowskie-1-1 30,100
-krakowskie-1-1 60,110
 krakowskie-1-1 100,110
 krakowskie-1-1 200,110
 krakowskie-1-1 100,120
+krakowskie-1-1 100,130
+krakowskie-1-1 130,130
 krakowskie-1-1 20,140
 krakowskie-1-1 40,140
 krakowskie-1-1 100,140
