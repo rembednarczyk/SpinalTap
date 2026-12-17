@@ -3527,12 +3527,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Poprawka 16.12 (gałąź worktree-agent-a10a231f04dc413cc): RenderSync po spawnie postaci i podpięciu kamery wysyła efekt weapon ze stanem broni (gracz zawsze, inni schowaną); test packages/sim/test/render-holster.test.ts (dowód: pada bez zmiany 3/3, mutacje 3/3). Zapis bez zmian. Zostaje: schowanie przy wczytaniu animowane 0,4 s (rig startuje z bronią w ręce, engine).
 - Ciąg dalszy 16.12: efekt weapon z opcjonalnym polem instant (kontrakt core/ports, bez zmiany granic); RenderSync wysyła instant przy spawnie, engine ustawia rig.drawn i draw FPP od razu (test packages/engine/test/weapon-instant.test.ts). Animacja 0,4 s po metrze i wczytaniu usunięta.
 
-### G-1334 Kuc w miejscu z dobytymi pięściami: stopy pod podłogą
-- Ważność: S3 · Zasięg: wąski (gracz i NPC z pięściami, kuc w miejscu)
-- Opis: Seki kuca w miejscu z dobytymi pięściami (weryfikacja #1769, błąd z #1768). poseFists (layFight przy still = 1, packages/engine/src/renderer/clips/fist-clips.ts) kładzie na wierzch nogi postawy walki i nadpisuje nogi klęku (layCrouch, kneel-legs.ts): biodra schodzą jak w kucu, nogi zostają proste, stopy ok. 0,13 m pod podłogą (sonda weryfikatora: kolano 0,286, kostka −0,13; stanie z pięściami: kostka 0,247). Przyczyna: nogi walki ważone tylko przez still, nie przez kuc; skręt tułowia walki przechyla nogi klęku, które wiszą na ciele.
-- Status: w naprawie
+### G-1335 Chód w kucki bez pięści: kostka pod podłogą przez kilka klatek
+- Ważność: S3 · Zasięg: wąski (gracz i NPC, chód w kucki bez dobytych pięści)
+- Opis: Proceduralny chód w kucki bez pięści obniża kostkę do −0,19 m na kilka klatek (znalezisko poboczne naprawy G-1334, PR #1774).
+- Status: zgłoszone
 - Pakiet właściciela: packages/engine
-- Test przyjęcia: fist-clips.test.ts „crouched still with the fists up (G-1334)”: po 2 s kucu kostki ≥ −0,01 m, tylne kolano jak w klęku bez pięści, pięści w gardzie; skok bioder ≤ 0,11 m na klatkę
+- Test przyjęcia: crouch-clips.test.ts: chód w kucki bez pięści, kostki ≥ −0,03 m w każdej klatce
+
+### G-1336 Kuc z pięściami w gardzie: kostka pod podłogą przy schodzeniu, tylna stopa za wysoko w klęku
+- Ważność: S4 · Zasięg: wąski (gracz i NPC z pięściami w gardzie ≥ 0,6, kuc w miejscu)
+- Opis: Weryfikacja PR #1774: przy gardzie ≥ 0,6 w kucu w miejscu kostka w trakcie schodzenia spada do −0,031…−0,037 m (na HEAD^ ≥ +0,007), a w ustalonym klęku tylna kostka jest na 0,087 m zamiast 0,060 jak bez pięści. Test G-1334 puszcza tylko guard = 0. Sonda weryfikatora: v-g1334-probe.test.ts (scratchpad orkiestratora).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+- Test przyjęcia: fist-clips.test.ts: kuc z gardą 0,6 i 1, kostki ≥ −0,03 m, tylne kolano jak w klęku bez pięści
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
