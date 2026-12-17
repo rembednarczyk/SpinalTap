@@ -1040,3 +1040,10 @@ Czego etap 8d2 nie sprawdził i co zostaje:
 - aut z ruchu i jej własnych: cios i strzał w nie nie są `vandalism` (z ruchu strzał to `gunfire` albo napaść na kierowcę, jej auta nie);
 - włamania z zapisem między rozbiciem szyby a odjazdem: flaga jest w domenie, ale bez testu wczytania;
 - załogi radiowozu jako świadka `vandalism`: ta sama reguła co przy `carBreakIn` (sprawdzona testem 8a), bez osobnego testu.
+
+### Poprawki 8d2 po weryfikacji (17.12)
+- **Zapis:** flaga `car-broken:<id>@…` zapisuje się pod id, które auto dostanie po wczytaniu (`savedBreakIns` w `snapshot`; `restoreCars` numeruje auta po kolei, więc po `retireOldest` id w grze i po wczytaniu się różnią). Wcześniej luka w numerach gubiła kradzież albo zgłaszała fałszywą innym autem.
+- **Heat (decyzja orkiestratora):** kradzież auta po jego włamaniu to ten sam czyn dalej: zgłoszenie `theft` (`followsBreakIn`) nie podnosi heat ponad poziom samej kradzieży, więc włamanie i odjazd przy świadku dają heat 1 jak w 8a, także po `HEAT_REPORT_COOLDOWN`.
+- **Odjazd:** 5 m liczy się od miejsca, w którym usiadła za kierownicą (`satDown` na końcu aktu wsiadania), a nie od postoju; `droveOff` nie działa w trakcie aktu.
+- **Strzał:** `vandalism` daje tylko linia zakończona na geometrii, a nie na postaci stojącej przy aucie.
+Testy w `sim/test/police-vandalism`, każdy pada bez swojej poprawki. Test strażnika, który walczy i nie dzwoni, jest kontrolny: przechodzi też przed 8d2.
