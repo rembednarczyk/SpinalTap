@@ -68,6 +68,34 @@
       "tekst": "  rig.meleeGrip = null;\n",
       "zamiana": "",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skręt zamachu pod klipem broni",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": " && rig.meleeGrip === null) applySwingBody(rig);",
+      "zamiana": ") applySwingBody(rig);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cios obraca się dalej od klatki postawy",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "left, 0, mix.over);",
+      "zamiana": "left, 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "klip biegnie w czasie wygaszenia",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "Math.min(1, (elapsed - windup) / span)",
+      "zamiana": "Math.min(1, (elapsed - windup) / (span + EASE_OUT))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wyjście bez granicy obrotu klatki",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "    if (STANCE.some((s) => apart(s, chest) > TURN_MOST)) break;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
     }
   ]
 }
