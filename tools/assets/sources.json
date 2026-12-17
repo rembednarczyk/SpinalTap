@@ -551,7 +551,7 @@
       "files": [
         { "path": "free_cyberpunk_hovercar.glb", "url": "https://drive.usercontent.google.com/download?id=1P_10aQQ2vs6wcl3cDwiEdpJ35H-Hhouv&export=download&confirm=t", "sha256": "8c3b3563551d1fc208563ebac2451d498890070bc1e190a5654c12fb2ce11220" }
       ],
-      "used": []
+      "used": ["veh-cyber"]
     },
     {
       "id": "sketchfab-merc-hovercar",
