@@ -7,7 +7,7 @@ Modele rzeczy z inwentarzy kart pomieszczeń (`docs/pomieszczenia/`), budowane s
 - `build.py`: buduje wszystkie modele i eksportuje jeden glTF.
 - `../city_blender.py`: uruchamia `build.py`, wypieka role na UV palety i zapisuje plik rekwizytów z `extras` {size, styles}.
 
-Przebudowa: `python3 tools/city_blender.py packages/app/public/city` (wymaga `blender` na ścieżce; w obrazie środowiska jest Blender 4.0). Te same skrypty dają ten sam plik: bez losowości, warianty z `hashf`.
+Przebudowa: `python3 tools/city_blender.py packages/app/public/city` (wymaga `blender` na ścieżce i `numpy`; Blender 4.0 i `python3-numpy` z apt instaluje skrypt startowy środowiska chmurowego, od 17.12). Te same skrypty dają ten sam plik: bez losowości, warianty z `hashf`.
 
 Nowy model:
 1. Dopisz go do karty pomieszczenia (inwentarz docelowy, źródło: Blender).
