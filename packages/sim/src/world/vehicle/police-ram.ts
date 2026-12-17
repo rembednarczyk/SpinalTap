@@ -12,10 +12,17 @@ import { offend } from "../street";
 /** The closing speed past which her car's hit on a patrol car is ramming it (m/s, some 15 km/h): a bump while parking is none. */
 export const RAM_SPEED = 4;
 
-/** Her car hit `other` closing at `speed` (m/s) at `at`: an assault on the police if `other` is a patrol car and the hit hard enough. */
-export const rammedPolice = (ctx: SimContext, other: EntityId | null, speed: number, at: Vec3): void => {
-  if (other === null || speed <= RAM_SPEED) return;
+/**
+ * Her car (at `at`, with velocity `vel`) hit `other`: an assault on the police if `other` is a patrol car and they closed
+ * faster than `RAM_SPEED` (her velocity less the patrol's, along the line between them: a patrol driving into her is none).
+ */
+export const rammedPolice = (ctx: SimContext, other: EntityId | null, at: Vec3, vel: Vec3): void => {
+  if (other === null) return;
   const patrol = ctx.world.with("vehicle").entities.find((v) => v.id === other);
   if (!patrol?.vehicle.patrol) return;
+  const [dx, dz] = [patrol.position.x - at.x, patrol.position.z - at.z];
+  const d = Math.hypot(dx, dz);
+  const [px, pz] = [Math.sin(patrol.yaw) * patrol.vehicle.v, Math.cos(patrol.yaw) * patrol.vehicle.v];
+  if (d < 1e-6 || ((vel.x - px) * dx + (vel.z - pz) * dz) / d <= RAM_SPEED) return;
   offend(ctx, "policeAssault", at, undefined, undefined, { atWheel: true, crew: other });
 };

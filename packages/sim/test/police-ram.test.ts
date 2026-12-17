@@ -37,17 +37,23 @@ const strike = (sim: Simulation, car: Car): void => {
   sim.step();
 };
 
-/** The patrol coming at her on Kapucyńska; her car driven at it at `v` (m/s) till it hits it. */
+/**
+ * Her car on the lane of the patrol coming at her on Kapucyńska, 10 m behind it, driven after it `v` (m/s) faster than it till
+ * it hits its rear: with its lane's way, so it is no reckless driving (a car driven at it head-on on its lane is: its crew sets off to stop her first).
+ */
 const driveInto = (v: number): { sim: Simulation; seen: DomainEvents["CrimeReported"][] } => {
   const { sim, car } = patrolBehind(15, 30);
   const seen = reported(sim);
   const bumps = record(sim, "VehicleHit");
   const hit = (): boolean => bumps.some((h) => h.other === patrolId(KAPUCYNSKA));
+  // On its lane 10 m behind it, driven along its way `v` faster than it.
+  const patrol = patrolCar(sim)!;
+  const [tx, tz] = [Math.sin(patrol.yaw), Math.cos(patrol.yaw)];
+  car.car.pos = { x: patrol.position.x - tx * 10, y: car.car.pos.y, z: patrol.position.z - tz * 10 };
+  [car.car.hold, car.car.stood] = [null, null];
   for (let i = 0; i < 300 && !hit(); i++) {
-    const p = patrolCar(sim)!.position;
-    const [dx, dz] = [p.x - car.car.pos.x, p.z - car.car.pos.z];
-    const d = Math.hypot(dx, dz);
-    car.car.vel = { x: (dx / d) * v, y: 0, z: (dz / d) * v };
+    const w = patrol.vehicle!.v + v;
+    car.car.vel = { x: tx * w, y: 0, z: tz * w };
     car.car.asleep = false;
     sim.step();
   }
@@ -75,13 +81,13 @@ describe("ramming the police (ADR-0116 stage 8c2)", () => {
     expect(sim.domain.heat.level).toBe(0);
   });
 
-  it("her car driven into the patrol car at 8 m/s is ramming it: its crew reports it, heat 2", () => {
+  it("her car driven into the patrol car's rear 8 m/s faster than it is ramming it: its crew reports it, heat 2", () => {
     const { sim, seen } = driveInto(8);
     expect(seen).toContainEqual(expect.objectContaining({ crime: "policeAssault", channel: "patrol", witnessId: patrolId(KAPUCYNSKA) }));
     expect(sim.domain.heat).toMatchObject({ level: 2, faction: "tessen" });
   });
 
-  it("a bump into it at 2 m/s is no ramming: no heat", () => {
+  it("a bump into its rear 2 m/s faster than it is no ramming: no heat", () => {
     const { sim, seen } = driveInto(2);
     run(sim, 30);
     expect(seen).toEqual([]);

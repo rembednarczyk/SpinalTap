@@ -370,9 +370,10 @@ export const createVehicleSystem = (): System => {
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), ctx.dt);
         catchFallen(ctx, e.car);
         const wall = collideSolids(ctx, e.car);
+        const closing = { ...e.car.vel };
         const traffic = collideTraffic(ctx, e.car, e.id);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
-        if (mine) rammedPolice(ctx, traffic.other, traffic.speed, { ...e.car.pos });
+        if (mine) rammedPolice(ctx, traffic.other, { ...e.car.pos }, closing);
         collideBodies(ctx, e.car, e.id);
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
