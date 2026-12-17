@@ -80,7 +80,7 @@ export const en = {
   "help.move": "move",
   "help.sprint": "sprint",
   "help.jump": "jump",
-  "help.crouch": "crouch",
+  "help.crouch": "crouch (on the run: roll)",
   "help.fireAim": "fire / aim",
   "help.reload": "reload",
   "help.interact": "interact",

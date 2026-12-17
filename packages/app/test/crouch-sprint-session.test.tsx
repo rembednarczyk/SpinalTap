@@ -68,12 +68,14 @@ describe("the 'Sprint stands up from crouch' setting", () => {
   });
 });
 
+/** Forward and right at once: 45° off where she looks, so a crouch in the run is a crouch, not a dodge roll (ADR-0126). */
 describe("crouch and sprint in a session (29.11)", () => {
   it("by default Shift keeps her crouched; with the setting on, a Shift press stands her up running", () => {
     const g = start();
     const s = g.ui.getState().settings;
     expect([s.crouchMode, s.sprintMode, s.sprintLiftsCrouch]).toEqual(["toggle", "hold", false]);
     key("keydown", "KeyW");
+    key("keydown", "KeyD");
     steps(g, 5);
     tapCrouch(g);
     expect(stance(g)).toEqual({ crouched: true, sprinting: false });
@@ -90,6 +92,7 @@ describe("crouch and sprint in a session (29.11)", () => {
     expect(stance(g)).toEqual({ crouched: false, sprinting: true });
     key("keyup", "ShiftLeft");
     key("keyup", "KeyW");
+    key("keyup", "KeyD");
     steps(g, 1);
   });
 
@@ -97,6 +100,7 @@ describe("crouch and sprint in a session (29.11)", () => {
     const g = start();
     run(() => g.session.intents.changeSettings({ sprintMode: "toggle" }));
     key("keydown", "KeyW");
+    key("keydown", "KeyD");
     key("keydown", "ShiftLeft");
     steps(g, 1);
     key("keyup", "ShiftLeft");
@@ -109,6 +113,7 @@ describe("crouch and sprint in a session (29.11)", () => {
     steps(g, 10);
     expect(stance(g)).toEqual({ crouched: false, sprinting: false });
     key("keyup", "KeyW");
+    key("keyup", "KeyD");
     steps(g, 1);
   });
 });

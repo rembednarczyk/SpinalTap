@@ -8,6 +8,7 @@ import { activitySeatOf } from "../world/activity";
 import { StandIns } from "./stand-in";
 import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
 import { ScenerySync } from "./scenery-sync";
+import { rolling } from "../world/roll";
 
 export { SCENERY_ID_BASE, isSceneryViewId } from "./scenery-catalog";
 
@@ -127,6 +128,8 @@ export class RenderSync {
         // A bystander cowering from a shot (ADR-0029) is drawn down on its haunches (ADR-0041).
         ...(e.civilian?.crowd?.state === "cowering" ? { crouch: 1 } : {}),
         ...aimOf(e, alpha),
+        // The dodge roll's clip (ADR-0126).
+        ...(rolling(e) ? { roll: e.roll.t } : {}),
         // Jumps, falls and ladders (ADR-0021).
         ...(e.fall !== undefined ? { air: e.fall } : {}),
         ...(e.climb ? { climb: e.climb.speed } : {}),

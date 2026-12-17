@@ -31,6 +31,7 @@ import { Ragdolls, type RagdollsDeps } from "./ragdoll/ragdolls";
 import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
+import { rollCrouch } from "./clips/roll-clips";
 
 export { isFallenWeapon };
 
@@ -365,11 +366,14 @@ export class CharacterViews implements FxActors {
       updateAimTurn(v.rig);
       // Hurt (ADR-0090 point 14): it eases into the limp over half a second, out of it as slowly.
       v.rig.hurt = easeHurt(v.rig.hurt ?? 0, t.hurt ?? 0, dt);
-      animateRig(v.rig, t.speed, dt, t.crouch, { aim: t.aim ?? 0, guard: t.guard ?? 0 }, motion);
+      // A dodge roll (ADR-0126): the clip has the body, the rig stands under it until the crouch takes over.
+      v.rig.roll = t.roll ?? null;
+      const crouch = rollCrouch(t.crouch ?? 0, v.rig.roll);
+      animateRig(v.rig, t.speed, dt, crouch, { aim: t.aim ?? 0, guard: t.guard ?? 0 }, motion);
       // The legs from the locomotion clips, by the way it moves against its facing (ADR-0090).
-      poseLegsFromClips(v.rig, t.position, t.speed, dt, t.crouch ?? 0);
+      poseLegsFromClips(v.rig, t.position, t.speed, dt, crouch);
       // Standing, the idle clip; on a hit, the hit reaction (ADR-0090 stage 2).
-      poseBodyFromClips(v.rig, t.speed, dt, t.crouch ?? 0);
+      poseBodyFromClips(v.rig, t.speed, dt, crouch);
       // Her feet coming down in the picture: the footsteps' sound goes with them (user notes of 18.11).
       if (id === followed) this.deps.footfalls?.add(footfallsOf(v.rig, t.speed));
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);

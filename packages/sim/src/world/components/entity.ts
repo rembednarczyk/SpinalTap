@@ -9,7 +9,7 @@ import type { CivilianAi, DownedBody, EscortAi, GangerAi, HideKind, SniperState,
 import type { CharacterBody, Combatant, MeleeState, Posture } from "./body";
 import type { Device, HackEffects } from "./devices";
 import type { DoorLeaf, Elevator, ElevatorGate, Interactable, LadderDef, Shuttle } from "./interaction";
-import type { Climbing, JumpState, Mantle } from "./movement";
+import type { Climbing, JumpState, Mantle, RollState } from "./movement";
 import type { PerkState } from "./perks";
 import type { PoliceUnit } from "./police";
 import type { Scheduled } from "./schedule";
@@ -75,6 +75,8 @@ export interface Entity {
   /** Seconds left of the slow walk after a hard landing (ADR-0021). Saved like `fall`. */
   landing?: number;
   jump?: JumpState;
+  /** The dodge roll and its cooldown (ADR-0126), the player only. */
+  roll?: RollState;
   /** Dash and deflection (ADR-0033), the player only. */
   perks?: PerkState;
   climb?: Climbing;
