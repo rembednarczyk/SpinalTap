@@ -84,6 +84,8 @@ const residentPlan = (i: number, at: Vec3, yaw: number): ResidentPlan => ({
   index: i,
   look: 7919 * (i + 1),
   umbrella: i % 2 === 1,
+  // Put in by hand, out of the crowd system's reach: the rain never sends them under a roof (ADR-0112).
+  shelter: 1,
   role: { kind: "stander", spot: { chunk: FLOOR_ID, at, yaw, does: ["talk", "smoke", "phone"] } },
 });
 
