@@ -23,9 +23,10 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 17.12 (57):
+Decyzje z 7 dni do 17.12 (58):
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
+- 17.12 · Okno walki po ciosie pięścią (17.12)
 - 17.12 · Hasze ADR-ów w toku (17.12)
 - 17.12 · Drabina, skrzynie i osłona, ADR-0127–0129 (17.12)
 - 17.12 · Budżet wydajności po E5 (17.12)
@@ -623,7 +624,7 @@ Decyzje z 7 dni do 17.12 (57):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (176: data · początek wpisu)
+## Decyzje (177: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -797,6 +798,7 @@ Decyzje z 7 dni do 17.12 (57):
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
+- 17.12 · Okno walki po ciosie pięścią (17.12)
 - 17.12 · Hasze ADR-ów w toku (17.12)
 - 17.12 · Drabina, skrzynie i osłona, ADR-0127–0129 (17.12)
 - 17.12 · Budżet wydajności po E5 (17.12)
