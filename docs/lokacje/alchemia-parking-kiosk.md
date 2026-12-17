@@ -72,7 +72,7 @@ Seki wchodzi od Bajkowskiego osią wejścia, między pasami LED, pod płytę L2.
 
 ### Pora i stan świata
 - Kurosawa nie ma planu dnia: jest od `kagami_job` do zasadzki albo zakończenia aktu, w dzień i w nocy. Ink mówi o nocy („przekazanie w nocy”, „zdejmą go z dachu jeszcze tej nocy”), a galeria ma godziny 10–24 (food hall).
-- Przed `kagami_job` pasaż żyje sam: przechodnie, metro, auta P−1. Po zakończeniu aktu II Kurosawy i czyścicieli nie ma. Ciała czyścicieli zostają jak ciała z flagami `dead:`.
+- Przed `kagami_job` pasaż żyje sam: przechodnie, metro, auta P−1. Po zakończeniu aktu II Kurosawy i czyścicieli nie ma. Flagi `dead:kagami-cleaner-1..3` zostają, więc czyściciele nie wracają. Ich zwłoki (postacie bez imienia) podlegają regułom zwłok ADR-0119: znikają z puli, po 45 m poza kadrem i przy uśpieniu chunka; zostają tylko zwłoki postaci z imieniem (`corpse: "keep"`, E5).
 - Frakcje: Kagami pojawia się tylko w tym zadaniu. Pasmo targu 10–20 z obszaru `alchemia-car-park`. Terytoria ADR-0091 nie sięgają pasażu.
 
 ### Wymagania wobec sceny
