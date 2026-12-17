@@ -3959,6 +3959,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: QA (testy przekrojowe)
 - Test przyjęcia: obie kontrole mieszczą się w 75% limitu pod obciążeniem bramek
 
+### G-1406 Strzał pieszo przy pieszym strażniku Tessen nie jest zgłaszany
+- Ważność: S3 · Zasięg: przestępstwa pieszo, strażnicy Tessen
+- Opis: Alarm strzału odbiera pieszemu strażnikowi rolę świadka, więc heat za strzał pieszo bierze się tylko z kamery, cywila albo radiowozu, który usłyszał strzał. Stara luka; ADR-0116 8c naprawił to tylko dla czynów zza kierownicy (atWheel). Autor 8c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: strzał pieszo w polu widzenia strażnika daje heat jak przy świadku
+
+### G-1407 Pomocnik testowy takedown-scenes.patrol: strażnik poza zapisem
+- Ważność: S4 · Zasięg: testy sim
+- Opis: Strażnik dodany przez takedown-scenes.patrol (chunk "") nie trafia do zapisu, więc sonda zapis/wczytanie rozjeżdża się w 1. kroku; testy zapisu muszą go omijać. Autor ADR-0116 8c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: sonda zapisu ze strażnikiem z pomocnika: firstDivergence null
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
