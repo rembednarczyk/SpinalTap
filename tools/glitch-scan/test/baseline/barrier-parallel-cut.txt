@@ -1,7 +1,6 @@
 # barrier-parallel-cut: grid 1 m (x,z rounded); a count after the place is how many findings hold it
 krakowskie-0-0 -70,-185
 krakowskie-2-0 387,-27
-podzamcze-0-1 539,517
 podzamcze-0-1 700,533
 podzamcze-1-0 733,165
 podzamcze-1-0 766,185

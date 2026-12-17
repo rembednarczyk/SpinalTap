@@ -38,3 +38,9 @@ Użytkownik chciał, żeby megabloki 2077 nadbudowały i osaczyły dzisiejsze t�
   - impostor: skala do szczytu wieży (wysokość w `uv2.y` wież i `normal.y` świateł), więc szczyt bliskiej wysokiej wieży nie wypada za płaszczyznę daleką;
   - e2e (`npr-perf`, SwiftShader): wywołania rysowania i aktywne siatki bez zmian we wszystkich scenach (reference 191 / 81, krakowskie-tpp 370 / 162, rynek-tpp 230 / 90, podzamcze-tpp 282 / 113, nabrzeze 236 / 102, phone-low 227 / 149), migawka NPR bez zmian; aktywne trójkąty ok. +130 tys. na scenach desktopowych;
   - wpis w `docs/topografia.md`: T-056 opisuje rzędy, pierścień i warunki strażnika.
+- **Etap 2** (życie panoramy, 17.12):
+  - ruch na kładkach: spód każdej ze 116 kładek (88 w `near`, 28 w `docks`; tabela urosła od etapu 1 do 47 i 14 wież) ma kod `TRAFFIC` w `uv2.x` (5,05 plus ziarno kładki do 0,9, liczone z końców i wysokości, bez dodatkowych losowań) i metry wzdłuż kładki w alfie koloru; shader wież puszcza po nim dwa strumienie podów w przeciwnych kierunkach (co 26 m z 17 m/s i co 41 m z 12 m/s, część miejsc pusta); kod w `packages/engine/src/renderer/mapcity/skyline-life.ts`;
+  - reklamy: dodatkowe reklamy megawież (169, `uv2.y` = 3) w shaderze wierzchołków świateł co 7–12 s biorą następny z trzech wzorów reklam panoramy (ADR-0063) i kolor z puli neonów, a przez ostatnie 12% czasu wzoru migają 2,5 Hz (poniżej progu 3 błysków na sekundę; przy ograniczeniu błysków bez migania); w chwili 0 każda reklama ma wzór i kolor jak przy budowie; główna reklama i światło na szczycie bez zmian;
+  - czas: `MapSkyline.update` daje `time` obu materiałom, zatrzymany razem ze światłami;
+  - telefon (`low`): pusty układ, więc bez kładek i zmiennych reklam; test `skyline-life.test.ts` (metry wzdłuż każdej kładki, różne ziarna, liczba reklam, telefon bez zmian);
+  - e2e (`npr-perf`): bez nowych siatek i materiałów, wywołania rysowania i aktywne siatki w budżecie, migawka NPR bez zmian.

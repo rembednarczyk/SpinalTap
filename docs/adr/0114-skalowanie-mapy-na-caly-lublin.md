@@ -309,3 +309,51 @@ Decyzje użytkownika 13.12 do pytań z E3 (`docs/decyzje.md`): próg przeniesien
 - `--changed` po zmianie jednej obecnej dzielnicy dałby i tak 16 z 16: każda jest rdzeniem (cz. 2), a `osm:build` przepisuje warstwy jej kafli. Zysk ma dopiero surowa dzielnica spoza rdzenia (E5).
 
 **Sieć ruchu (ocena, bez zmiany).** `traffic-routes.json` ma 109 tras, 58 w jednym kaflu, 51 przez 2–4 kafle, z polem `fingerprint` całej sieci. Część kafla mogłaby brać trasy, których `tiles` mają kafel wczytany przez skan, z ich `links`, i warstwy `traffic` tych kafli, bez `fingerprint`. Trasy piecze `pnpm osm:props` z tablic kafli i mebli (ADR-0115 B3c5b), nie z surowych danych, więc ten podział nie czeka na generator; sprawdzić trzeba, czy wynik skanu kafla zależy od tras spoza jego wczytanych kafli (cz. 1: tabela wymienia każdy kafel).
+
+## Wykonanie E5 (pilot, 16.12)
+
+### Wybór dzielnicy: Dolina Czechówki
+- **Dolina Czechówki** (`czechowka`): prostokąt x 100..520, z 160..790 (0,265 km², 2 × 3 chunki po 210 m, krawędzie z jak `zEdges` Podzamcza 160, 370, 580, 790), od północnej krawędzi Krakowskiego (Plac Ofiar Getta, Świętoduska) przez Kowalską, Cyruliczą, Szewską i Probostwo w dół do doliny Czechówki z aleją Solidarności. Najpierw nazwałem ją Czwartkiem i wziąłem prostokąt do z 580, ale wyciąg OSM pokazał, że wzgórze Czwartek z kościołem św. Mikołaja leży już w północnym rzędzie Podzamcza (ok. x 880, z 560); pobranie powtórzyłem z prostokątem do z 790 i nazwą od doliny (czas obu w tabeli).
+- **Przylega do dwóch obecnych dzielnic**: Krakowskiego na południu (z 160) i Podzamcza na wschodzie (x 520, Lubartowska), więc pilot sprawdza też jednostkę lokalności „dzielnica z sąsiadami” (E4 cz. 3) na prawdziwym szwie, a nie na samotnej dzielnicy jak Nabrzeże.
+- **Dane w otwartych źródłach**: OSM (ODbL), NMT 1 m i NMPT z WCS GUGiK, BDOT10k, LoD1 i LoD2 już w pamięci podręcznej (cały powiat 0663). Skarpa ku dolinie Czechówki to dobry sprawdzian terenu NMT.
+- **Mały przyrost**: ok. 28% obecnej mapy (0,95 km²), według pomiaru E3 ok. 3,3 MB w drzewie, daleko od progu 10 km² i 125 MB (E3b niepotrzebne w pilocie).
+- **Nowe kafle**: środki chunków leżą w kaflach (0,1), (1,1), (0,2) i (1,2), których dziś nie ma, więc żaden kafel obecnych dzielnic nie dostaje nowego chunka.
+- Odrzucone: pas na zachód od Krakowskiego (Ogród Saski, Wieniawa: większy, park z małą liczbą ulic, słabszy sprawdzian sieci), dzielnica przy Nabrzeżu (samotna, bez szwu z obecną mapą).
+
+### Plan i pomiar czasu
+Każdy krok osobno, czas ścienny z maszyny agentów (`seki-heavy`, `map:przelicz` podaje czas kroku), wynik w tabeli poniżej. Kroki:
+1. Deklaracja dzielnicy w `tools/osm-import/src/config.ts` i id gry `czechowka` (rodzaj dzielnicy w `core`, nazwy, reguły pionu, paleta): surowa dzielnica dostaje własne id, a nie id sąsiada, bo kolejność chunków i tablice per dzielnica (`build.ts`, `tables.ts`) zakładają jedno id na prostokąt.
+2. Pobranie: `osm:fetch --only=czechowka` (OSM i NMT), `osm:hydrants`, `osm:entrances`, NMPT (`gugik:nmpt`), ortofoto (`tools/orto`), wyciąg BDOT i LoD z pamięci podręcznej.
+3. Przeliczenie: `pnpm map:przelicz` (`osm:build`, `map:bake:terrain`, `osm:props`, `map:bake`, punkt stały, test tablic).
+4. Test lokalności „generator nad jednostką równy całości” dla doliny i pomiar całej dzielnicy (`generate-local.ts czechowka`).
+5. Skan `pnpm scan:tiles czechowka` (nowe klucze do oceny kuratora, nie do bazy) i złote hashe (`hashes:check`).
+6. Szkic karty dzielnicy, wiersz w tabeli statusu (`docs/backlog.md`), mapa kodu.
+
+Tablice mapy (`public/map`, `*.generated.ts`) i złote hashe nie wchodzą do gałęzi pilota: liczby idą do raportu, a tablice przepisuje po zgodzie użytkownika ten, kto scali (`pnpm map:przelicz`), jak w E4 cz. 3.
+
+### Pomiar (16.12, maszyna agentów, pojedyncze przebiegi)
+Czasy kroków (ścienne):
+- `osm:fetch --only` (OSM i NMT): 387 s dla pierwszego prostokąta (1 kafel OSM), 368 s dla ostatecznego (2 kafle OSM, NMT 556 × 755 m); ponowny wyciąg z pamięci podręcznej po zmianie nazwy 1 s.
+- NMPT (`nmpt-fetch --only`, nowa opcja, i wyciąg): 802 s za 9 kafli przy pustej pamięci, 251 s za dobranie trzeciego rzędu. Jeden kafel ok. 90 s, więc NMPT jest najwolniejszym krokiem pobrania.
+- Ortofotomapa (`orto/src/fetch.ts --only`): bieżący nalot 2025-04 pobrany (4 komórki), archiwalny 2024-06 odpowiada wyjątkiem WMS dla `czwartek-1-0`; pominięta (64 s), pokrycie gruntu bez niej.
+- BDOT10k, LoD1, LoD2: bez pracy (cały powiat już w `data/gugik`). Punkty miasta (`data/osm/points`: meble, słupki, hydranty, wejścia, gatunki drzew): pominięte, bo pliki obejmują całe miasto i ich odświeżenie pobiera od nowa wszystkie dzielnice.
+- `pnpm map:przelicz` (całe miasto z nową dzielnicą): `osm:build` 62 s, `map:bake:terrain` 66 s, `osm:props` 38 s, `map:bake` 73 s, punkt stały 51 s, test tablic 33 s (razem 323 s; pada tylko liczba pomostów w `baked-terrain.test.ts`, 13 → 16, trzy nowe pomosty w dolinie).
+- `hashes:check --bez-pamieci` 45 s: złote hashe (`determinism`, `map-ground-golden`, `ground-cut`) bez zmian.
+- `pnpm scan:tiles czechowka` 113 s: 1372 nowe klucze w 35 rodzajach, wszystkie w chunkach doliny, zero nowych, urosłych i ubyłych w obecnych dzielnicach. Najwięcej `landuse-bare` 456 (brak ortofotomapy), `ground-strip-gap` 326, `kerb-gap-bare` 238.
+- Budowa jednostki (dolina z sąsiadami, 25 chunków) 42 s.
+
+Przyrost danych: wyciągi 1,62 MB (OSM 0,46, NMT 0,84, NMPT 0,32, manifest kafli 5 kB) i nowe kafle `public/map` 0,94 MB (gzip 0,25), razem 2,57 MB na 0,265 km², czyli ok. 9,7 MB na km² (E3 szacowało 12,4 z ortofotomapą). Mapa 1,215 km², dane mapy w drzewie ok. 14,3 MB plus stałe 8,2 MB GUGiK: próg 125 MB daleko. Liniowo 147 km² to ok. 1,4 GB.
+
+Znaleziska:
+- **Globalne numery w kaflach.** Nowa dzielnica przepisała 56 plików obecnych kafli (także Nabrzeża 2 km dalej) i `index.json`, `traffic-routes.json` oraz 5 tablic `*.generated.ts`: `rank` łańcuchów ulic (`chainRefs`, numer w całym mieście) i indeksy sieci ruchu przesuwają się przy każdej nowej ulicy. Dodanie dzielnicy unieważnia więc skróty wszystkich kafli (E4 cz. 2, `--changed`) i daje churn w gicie przy każdej dzielnicy. Do poprawy przed seryjnym importem: numer lokalny (id łańcucha z kafla) zamiast globalnego.
+- **Manifest E3a w folderze wyciągów.** Pierwsze pobranie zapisało `data/osm/sources.json`, a skan i 11 testów czytają każdy `data/osm/*.json` jako wyciąg; poprawione przeniesieniem do `data/osm/sources/tiles.json`.
+- **Jednostka lokalności to dzielnica z sąsiadami** także dla doliny: sama daje inne pierścienie na szwach (`weldTJunctions` dokłada wierzchołki kawałków sąsiadów, ten sam grunt). Test `generate-local.test.ts` sprawdza dolinę z sąsiadami wobec sieci całego miasta (ok. 1,2 s).
+- **Nowe id gry dotyka 11 plików** w `core`, `sim` i `engine` (rekordy per dzielnica). Przy kilkudziesięciu surowych dzielnicach potrzebna jest wartość domyślna dla dzielnicy bez karty zamiast wpisu w każdym rekordzie.
+
+**Tablice (decyzja użytkownika 16.12, „Tak zgadzam się”).** Użytkownik zgodził się na tablice mapy z doliną: przeliczone `pnpm map:przelicz` na main po scaleniu (nie z patcha pomiaru), razem z liczbą pomostów w `baked-terrain.test.ts` (13 → 16). Przegląd `topography-curator` i ocena kluczy skanu po scaleniu tablic.
+
+**Następne kroki (znaleziska pilota, bez wdrożenia).**
+1. Numery łańcuchów ulic (`rank` z `chainRefs`) i indeksy sieci ruchu liczone w obrębie kafla albo po stałym id zamiast w całym mieście, żeby nowa dzielnica nie przepisywała kafli pozostałych (warunek zysku `--changed` z E4 i małego churnu w gicie).
+2. Wartość domyślna dla dzielnicy bez karty (nazwa, pas, paleta, pion, puste miejsca zdarzeń) zamiast wpisu w 11 plikach rekordów per dzielnica.
+3. Punkty miasta (`data/osm/points`: meble, słupki, hydranty, wejścia, gatunki drzew) per dzielnica albo z `--only`, żeby surowa dzielnica dostała swoje punkty bez pobierania całego miasta; dolina jest dziś bez nich.
+4. Ortofotomapa doliny: ponowić nalot archiwalny 2024-06 albo dopuścić pokrycie z samego nalotu bieżącego.

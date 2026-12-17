@@ -6,7 +6,7 @@ import { type Rect } from "./geometry.ts";
 
 export interface DistrictSpec {
   /** District id the game already uses (ADR-0042 keeps the ids). */
-  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki";
+  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka";
   /** File and chunk id prefix. */
   readonly slug: string;
   readonly name: string;
@@ -65,6 +65,19 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     rect: { minX: 2300, minZ: 60, maxX: 2700, maxZ: 480 },
     cols: 2,
     rows: 2,
+    defaultLevels: [2, 4],
+  },
+  {
+    // The pilot of ADR-0114 E5, raw (no edge checks until the whole city is merged): from Krakowskie's
+    // north edge over Świętoduska, Kowalska and Probostwo down into the Czechówka's valley (Aleja
+    // Solidarności), west of Podzamcze (Lubartowska), its rows on Podzamcze's edges. The Czwartek hill
+    // itself lies in Podzamcze's north row.
+    id: "czechowka",
+    slug: "czechowka",
+    name: "Dolina Czechówki",
+    rect: { minX: 100, minZ: 160, maxX: 520, maxZ: 790 },
+    cols: 2,
+    rows: 3,
     defaultLevels: [2, 4],
   },
 ];

@@ -1,4 +1,4 @@
-import type { DomainEvents, DomainState, EntityId, EventBus } from "@seki/core";
+import type { DomainEvents, DomainState, EntityId, EventBus, Weather } from "@seki/core";
 import type { Entity } from "@seki/sim";
 import { type DamageNumbersMode, type PhoneLineVm, type UiState, type UiStore, expireToast, pushToast } from "@seki/ui";
 
@@ -14,6 +14,8 @@ export interface Wave1Hooks {
   /** Renders a phone knot to lines. */
   readonly renderKnot: (knot: string, domain: DomainState) => PhoneLineVm[];
   readonly toastMs?: number;
+  /** The run's sky (ADR-0112, `weatherAt` of its seed and clock, as the simulation reads it); none in tests that do not need it. */
+  readonly weather?: () => Weather;
 }
 
 /** What each part of the wave 1 HUD gets. */

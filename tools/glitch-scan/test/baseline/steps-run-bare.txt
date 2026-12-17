@@ -1,0 +1,2 @@
+# steps-run-bare: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-0 246,298

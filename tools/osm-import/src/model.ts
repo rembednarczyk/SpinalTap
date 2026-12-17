@@ -188,7 +188,7 @@ export interface PoiOut {
 
 export interface ChunkOut {
   readonly id: string;
-  readonly district: "shinsekai-7" | "kanal" | "targ" | "doki";
+  readonly district: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka";
   readonly bounds: { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
   readonly terrain: TerrainGrid;
   readonly buildings: readonly BuildingOut[];

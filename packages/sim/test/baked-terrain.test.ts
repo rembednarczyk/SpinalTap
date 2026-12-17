@@ -29,7 +29,7 @@ import { groundY } from "../src/content/lublin/terrain";
 import { ACTOR_SPOT_SHIFT } from "../src/content/actor-reach.generated";
 import { CONTENT_REACH } from "../src/content/lublin/content-reach.generated";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
-import { chunkReads, contentReads } from "./fixtures/content-reach";
+import { chunkReads, tileRow } from "./fixtures/content-reach";
 import { INDEX } from "./fixtures/tile-registry";
 import { terrainBake, terrainBakeText, wholeTerrain } from "./fixtures/terrain-bake";
 import { abutmentRamps } from "../src/content/lublin/abutments";
@@ -413,7 +413,7 @@ describe("what each tile's content reads of the other tiles, baked (ADR-0115 B3c
   });
 
   it.each(INDEX.tiles.map((t) => [t.id, t] as const))("is the table's row of tile %s, the tiles its chunks' content reads", async (id, t) => {
-    const reads = await contentReads(lublinTables(), t);
+    const reads = await tileRow(lublinTables(), t);
     rows.set(id, reads);
     if (WRITE) return;
     expect(CONTENT_REACH[id], `the content of tile ${id} and the table differ: \`pnpm map:bake\` writes the table again`).toEqual(reads);
@@ -500,7 +500,8 @@ describe("the terrain's table after a bridge's outline moves (ADR-0115 B3c6d1e, 
     vi.resetModules();
   });
 
-  it("holds every bridge's piece", () => expect(OUTLINES.length).toBe(13));
+  // 16 since ADR-0114 E5: Dolina Czechówki adds three decks (the user's decision of 16.12 on its tables).
+  it("holds every bridge's piece", () => expect(OUTLINES.length).toBe(16));
 
   it.each(OUTLINES.map((o, i) => [i, o.split(",").slice(0, 2).join(", ")] as const))("is baked in one pass with piece %i at %s moved", async (i) => {
     const moved = (outline: readonly number[]) => [outline[0]! + 0.05, ...outline.slice(1)];

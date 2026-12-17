@@ -12,6 +12,9 @@ krakowskie-2-0 350,-90
 krakowskie-2-1 340,70
 krakowskie-2-1 340,80
 krakowskie-2-1 350,100
+krakowskie-2-1 340,120
+krakowskie-2-1 350,120
+krakowskie-2-1 370,120
 krakowskie-2-1 350,150
 nabrzeze-0-0 2450,140
 nabrzeze-0-1 2320,300
@@ -44,6 +47,9 @@ podzamcze-0-1 700,370
 podzamcze-0-1 660,380
 podzamcze-0-1 690,380
 podzamcze-0-1 540,420
+podzamcze-0-1 560,550
+podzamcze-0-1 570,550
+podzamcze-0-1 640,550
 podzamcze-0-2 680,580
 podzamcze-0-2 700,580
 podzamcze-0-2 710,590
