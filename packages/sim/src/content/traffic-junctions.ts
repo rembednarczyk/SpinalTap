@@ -2,7 +2,7 @@ import { segmentDistance } from "@seki/core";
 import { type Pt, onRoad, polylineLength } from "./lublin/roads";
 import { inBuilding } from "./lublin/places";
 import { MAP_CHUNKS } from "./lublin/sites";
-import { TURN_SPEED, type TrafficRoute, pointAt, slice } from "./traffic-lane";
+import { ROUTE_VEHICLES_MAX, TURN_SPEED, type TrafficRoute, pointAt, slice } from "./traffic-lane";
 
 /**
  * Turns at junctions (ADR-0055): a lane that ends where another street's lane of the same use
@@ -172,7 +172,49 @@ export const junctionJoins = (routes: readonly TrafficRoute[]): Join[] => {
     ended.add(p.from);
     started.add(p.to);
   }
-  return untangle(routes, out);
+  return capped(routes, untangle(routes, out));
+};
+
+/** Each chain of `joins` as its lanes and joins: from the lanes nothing drives into, then the rings, opened at their first lane. */
+const chainsThrough = (routes: readonly TrafficRoute[], joins: readonly Join[]): { lanes: number[]; chain: Join[] }[] => {
+  const next = new Map(joins.map((j) => [j.from, j]));
+  const into = new Set(joins.map((j) => j.to));
+  const done = new Set<number>();
+  const out: { lanes: number[]; chain: Join[] }[] = [];
+  const follow = (head: number): void => {
+    const lanes = [head];
+    const chain: Join[] = [];
+    done.add(head);
+    for (let j = next.get(head); j && !done.has(j.to); j = next.get(j.to)) {
+      chain.push(j);
+      lanes.push(j.to);
+      done.add(j.to);
+    }
+    out.push({ lanes, chain });
+  };
+  routes.forEach((_, i) => void (!into.has(i) && follow(i)));
+  routes.forEach((_, i) => void (!done.has(i) && follow(i)));
+  return out;
+};
+
+/**
+ * The joins without those a chain over `ROUTE_VEHICLES_MAX` vehicles is cut at: the join leaving the larger part the
+ * fewest, again till every part holds its vehicles' ids (Biernackiego's chain through Ruska and the Aleje reached 41 with
+ * the Czechówka valley, ADR-0114 E5). Counted without stopping short at the last lane's end, which only shortens it.
+ */
+const capped = (routes: readonly TrafficRoute[], joins: readonly Join[]): Join[] => {
+  const cut = new Set<Join>();
+  const vehicles = (lanes: readonly number[], chain: readonly Join[]): number => compose(routes, lanes, chain, 0).vehicles;
+  const split = (lanes: readonly number[], chain: readonly Join[]): void => {
+    if (chain.length === 0 || vehicles(lanes, chain) <= ROUTE_VEHICLES_MAX) return;
+    const parts = chain.map((_, k) => Math.max(vehicles(lanes.slice(0, k + 1), chain.slice(0, k)), vehicles(lanes.slice(k + 1), chain.slice(k + 1))));
+    const k = parts.indexOf(Math.min(...parts));
+    cut.add(chain[k]!);
+    split(lanes.slice(0, k + 1), chain.slice(0, k));
+    split(lanes.slice(k + 1), chain.slice(k + 1));
+  };
+  for (const { lanes, chain } of chainsThrough(routes, joins)) split(lanes, chain);
+  return cut.size === 0 ? [...joins] : joins.filter((j) => !cut.has(j));
 };
 
 /** Do two polylines cross? */
@@ -352,27 +394,8 @@ const compose = (routes: readonly TrafficRoute[], lanes: readonly number[], join
 export const joinAtJunctions = (routes: readonly TrafficRoute[]): TrafficRoute[] => {
   const joins = junctionJoins(routes);
   const short = stopsShort(routes, joins);
-  const next = new Map(joins.map((j) => [j.from, j]));
-  const into = new Set(joins.map((j) => j.to));
-  const done = new Set<number>();
-  const out: TrafficRoute[] = [];
-  const follow = (head: number): void => {
-    const lanes = [head];
-    const chain: Join[] = [];
-    done.add(head);
-    for (let j = next.get(head); j && !done.has(j.to); j = next.get(j.to)) {
-      chain.push(j);
-      lanes.push(j.to);
-      done.add(j.to);
-    }
+  return chainsThrough(routes, joins).map(({ lanes, chain }) => {
     const cut = short.get(lanes[lanes.length - 1]!) ?? 0;
-    out.push(chain.length === 0 && cut === 0 ? routes[head]! : compose(routes, lanes, chain, cut));
-  };
-  routes.forEach((_, i) => {
-    if (!into.has(i)) follow(i);
+    return chain.length === 0 && cut === 0 ? routes[lanes[0]!]! : compose(routes, lanes, chain, cut);
   });
-  routes.forEach((_, i) => {
-    if (!done.has(i)) follow(i);
-  });
-  return out;
 };

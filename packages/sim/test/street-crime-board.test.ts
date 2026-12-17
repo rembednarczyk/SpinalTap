@@ -143,6 +143,8 @@ describe("the street's board of crimes (ADR-0091 stage 5a)", () => {
 
   it("stands every spot of the board on the pavement of its district, with room round it", () => {
     for (const [district, spots] of Object.entries(MICRO_SPOTS)) {
+      // A raw district (ADR-0114 E5) has no spots until its full card places them.
+      if (district === "czechowka" && spots.length === 0) continue;
       expect(spots.length, district).toBeGreaterThanOrEqual(6);
       expect(spots.length, district).toBeLessThanOrEqual(8);
       for (const p of spots) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Dtm, dtmAtGrid, dtmFromBytes, dtmToBytes, encodeHeight, latticeAt } from "../src/dtm.ts";
-import { assembleRings } from "../src/features.ts";
+import { assembleRings, extractFeatures } from "../src/features.ts";
 import { readGeoTiff } from "../src/geotiff.ts";
 import { filterOsm, parseExtract, parseOsmXml, serializeOsm } from "../src/osm.ts";
 
@@ -53,6 +53,16 @@ describe("OSM data", () => {
     const text = serializeOsm(f, { test: true });
     const back = parseExtract(text);
     expect(serializeOsm(back, { test: true })).toBe(text);
+  });
+
+  it("keeps a building relation that lost its type in an edit, as the Carmelites' convent r5420467 (ADR-0114 E5)", () => {
+    const typeless = XML.replace('<tag k="type" v="route"/>', '<tag k="building" v="monastery"/>');
+    const f = filterOsm(parseOsmXml(typeless));
+    expect(f.relations.get(20)!.tags).toEqual({ building: "monastery" });
+    expect(extractFeatures(f).areas.map((a) => a.id)).toContain("r20");
+    // A relation of another kind without a type, and one with no outer way, stay out.
+    expect(filterOsm(parseOsmXml(XML.replace('<tag k="type" v="route"/>', '<tag k="name" v="x"/>'))).relations.size).toBe(0);
+    expect(filterOsm(parseOsmXml(typeless.replace('role="outer"', 'role="inner"'))).relations.size).toBe(0);
   });
 
   it("keeps walls for the scan's steps between walls (G-203), not kerbs", () => {

@@ -1,6 +1,6 @@
 import { type EntityId, type GameClock, VEHICLE_SIZE, type VehicleModel, bodyOf, hourOf, trafficBodyOf } from "@seki/core";
 import { CAR_MODELS, DELIVERY_HOURS, TRAFFIC_BY_HOUR, TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, type TrafficDensity, type TrafficRoute, type TrafficRow, routesLeftCheck } from "../content/traffic";
-import { pointOn } from "../content/traffic-lane";
+import { ROUTE_VEHICLES_MAX, pointOn } from "../content/traffic-lane";
 import { deriveRandom } from "../rng/derive-random";
 import { realSeconds } from "./crowd";
 
@@ -16,8 +16,8 @@ import { realSeconds } from "./crowd";
 
 /** Vehicles' ids live far above everything else's (the street's solids are at 2 000 000). */
 export const VEHICLE_ID_BASE = 3_000_000;
-/** Ids per lane; more than any lane holds. */
-export const VEHICLE_IDS_PER_ROUTE = 32;
+/** Ids per lane; no route holds more (`ROUTE_VEHICLES_MAX`: the junctions' chains stop short of it). */
+export const VEHICLE_IDS_PER_ROUTE = ROUTE_VEHICLES_MAX;
 
 /** Seconds a trolleybus stands at each stop. */
 export const TROLLEY_DWELL = 12;

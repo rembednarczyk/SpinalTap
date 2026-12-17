@@ -261,7 +261,7 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
   });
 
   it("brings a tile's traffic layer in with its content or alone, once, and one that failed when asked again", async () => {
-    const fail = new Set(["0_-1.traffic"]);
+    const fail = new Set(["-1_-1.traffic"]);
     const asked: string[] = [];
     const port: MapTilePort = {
       index: async () => INDEX,
@@ -272,20 +272,21 @@ describe("the traffic's layers the game reads (ADR-0115 B3c5c2)", () => {
       },
       routes: async () => TABLE,
     };
-    // Opened east of the quay, whose ring (ADR-0115 B3c6d2: the calls' too) leaves out tiles of the start's.
+    // Opened east of the quay, whose ring (ADR-0115 B3c6d2: the calls' too) leaves out tiles of the start's: Krakowskie's
+    // west, -1_-1 (its 0_-1 is in it since Kapucyńska's beat, ADR-0114 E5).
     const held = await openMapTiles(port, QUAY);
     const content = held.registry.toEnter(START.x, START.z);
     const traffic = held.traffic.toEnter(START.x, START.z, [...held.registry.tilesIn(), ...content]);
     expect(traffic.length).toBeGreaterThan(0);
     asked.length = 0;
-    await expect(enterMapTiles(held, port, content, traffic)).rejects.toThrow("map tiles not loaded: map tile 0_-1: map/0_-1.traffic.json: HTTP 503");
+    await expect(enterMapTiles(held, port, content, traffic)).rejects.toThrow("map tiles not loaded: map tile -1_-1: map/-1_-1.traffic.json: HTTP 503");
     // The tile whose traffic failed stays out, content and all, and is named again; each layer was asked once.
-    expect([held.registry.has("0_-1"), held.traffic.has("0_-1")]).toEqual([false, false]);
+    expect([held.registry.has("-1_-1"), held.traffic.has("-1_-1")]).toEqual([false, false]);
     expect(new Set(asked).size).toBe(asked.length);
-    expect(held.registry.toEnter(START.x, START.z)).toEqual(["0_-1"]);
-    expect(held.traffic.toEnter(START.x, START.z, INDEX.tiles.map((t) => t.id))).toEqual(["0_-1"]);
+    expect(held.registry.toEnter(START.x, START.z)).toEqual(["-1_-1"]);
+    expect(held.traffic.toEnter(START.x, START.z, INDEX.tiles.map((t) => t.id))).toEqual(["-1_-1"]);
     fail.clear();
-    await enterMapTiles(held, port, ["0_-1"], ["0_-1"]);
+    await enterMapTiles(held, port, ["-1_-1"], ["-1_-1"]);
     expect(INDEX.tiles.every((t) => held.registry.has(t.id) && held.traffic.has(t.id))).toBe(true);
     expect(held.traffic.routes).toEqual(MAIN);
     expect(mapTilesWithin(INDEX, QUAY.x, QUAY.z, MAP_TILE_DRAW_RADIUS).length).toBeLessThan(INDEX.tiles.length);
@@ -529,10 +530,11 @@ interface Drive {
 }
 /** Podzamcze north to south, to the Old Town's west edge (k1608 W1b): the tiles of Śródmieście's east come in on the way. */
 const DRIVE: Drive = { path: [[512, 700], [512, 100]], speed: FETCH.carSpeed };
-/** The drives of k1608 W1a: through Krakowskie Przedmieście, the Old Town to Krakowskie, Podzamcze to the Old Town by car, and a stretch of Podzamcze on foot. */
+/** The drives of k1608 W1a: through Krakowskie Przedmieście, Krakowskie to the Old Town, Podzamcze to the Old Town by car, and a stretch of Podzamcze on foot. */
 const DRIVES: readonly (readonly [string, Drive])[] = [
   ["through Krakowskie Przedmieście by car", { path: [[-180, 70], [450, 70], [450, -250]], speed: FETCH.carSpeed }],
-  ["from the Old Town to Krakowskie Przedmieście by car", { path: [[740, -150], [-180, -150]], speed: FETCH.carSpeed }],
+  // From the west: the Old Town's ring takes in all Krakowskie's tiles since the Czechówka valley joins their streets (ADR-0114 E5).
+  ["from Krakowskie Przedmieście to the Old Town by car", { path: [[-180, -150], [740, -150]], speed: FETCH.carSpeed }],
   ["from Podzamcze to the Old Town by car", { path: [[1100, 700], [540, 300], [600, -20]], speed: FETCH.carSpeed }],
   ["along Podzamcze on foot", { path: [[512, 500], [512, 400]], speed: 5 }],
 ];
