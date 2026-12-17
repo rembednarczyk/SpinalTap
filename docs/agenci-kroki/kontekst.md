@@ -9,7 +9,7 @@ Agent nie wykona `/clear`: komendy z ukośnikiem działają tylko w wiadomości 
 - Agent sam kończy pracę raportem, a długie szczegóły zapisuje do pliku w scratchpadzie (rdzeń, „Raport”), żeby następny agent mógł zacząć od pliku zamiast od rozmowy.
 
 ## Mapa systemu fizyki aut (ADR-0121 (d))
-Przy fizyce aut zacznij od `docs/mapa/auta/_index.md` (karty z cytatami `plik:linia symbol`, Hits / Does not hit), nie od modułów po kolei; autor zmiany w cytowanym pliku poprawia karty w swoim commicie `docs:` i puszcza `pnpm mapa:index`, a test `tools/mapa` pokazuje, który cytat się przesunął.
+Przy fizyce aut zacznij od `docs/mapa/auta/_index.md` (karty z cytatami `plik symbol` bez numeru linii, linię daje `grep -n`; Hits / Does not hit), nie od modułów po kolei; autor zmiany, która usuwa albo przenosi cytowany symbol, poprawia karty w swoim commicie `docs:` i puszcza `pnpm mapa:index`, a test `tools/mapa` pokazuje, którego symbolu nie ma w pliku.
 
 ## Skąd zasady czekania (decyzja użytkownika 12.12)
 Autorzy wydawali 14–37% tokenów na czekanie na testy i czytanie logów, a 8–25% na bramki. Stąd reguły w rdzeniu, „Czekanie i wyniki poleceń”: jedno wywołanie czekania, ograniczony wynik poleceń, duży plik wycinkami.

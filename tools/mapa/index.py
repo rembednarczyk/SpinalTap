@@ -25,7 +25,7 @@
 FOLDER is relative to the repository root; none given: every folder of docs/mapa/. A card is a .md
 file of the folder (not _index.md). Each line is  - [title](file) - description (status, commit,
 date), objects and processes apart (frontmatter `kind`), then the change-impact index: each source
-file the cards cite (`path:line symbol` in backticks) with the cards that cite it. --stdout prints the
+file the cards cite (`path symbol` in backticks) with the cards that cite it. --stdout prints the
 index instead of writing it (the test in tools/mapa/test compares the two). Never edit _index.md by
 hand. Standard library only.
 
@@ -45,24 +45,25 @@ except Exception:
 ROOT = Path(__file__).resolve().parent.parent.parent
 MAPS = "docs/mapa"
 NOT_CARDS = {"_index.md", "readme.md"}
-# A citation: `path/file.ts:123 symbol` (the same pattern as tools/mapa/src/cytaty.ts).
-CITATION = re.compile(r"`([\w./-]+\.[A-Za-z]+):(\d+) ([A-Za-z_$][\w$]*)`")
+# A citation: `path/file.ts symbol` (the same pattern as tools/mapa/src/cytaty.ts).
+CITATION = re.compile(r"`([\w./-]+\.[A-Za-z]+) ([A-Za-z_$][\w$]*)`")
 KINDS = (("object", "Obiekty"), ("process", "Procesy"))
 
 INTRO = """\
-Karty „System map” (ADR-0121 (d)): obiekty i procesy jednego obszaru kodu z cytatami `plik:linia symbol`
+Karty „System map” (ADR-0121 (d)): obiekty i procesy jednego obszaru kodu z cytatami `plik symbol`
 i sekcją „If you change this: Hits / Does not hit”. Zacznij od karty procesu, potem otwórz tylko karty
 plików, które zmieniasz (lista „Plik → karty” niżej), zamiast czytać moduły po kolei.
 
 Wzorzec: System map z Interpretable Context Methodology (ICM; J. Van Clief, D. McDermott,
 arXiv:2603.16021, MIT). Różnica od mapy kodu toru (`docs/tory/lublin-kod.md`, wzorzec ARCHITECTURE.md,
-A. Kladov 2021): tam opis katalogów i niezmienników bez numerów linii, tu cytaty linii sprawdzane testem
-i skutki zmiany (Hits / Does not hit). Od ICM: bez folderów `objects/`, `processes/` i `effects/`
+A. Kladov 2021): tam opis katalogów i niezmienników, tu cytaty symboli sprawdzane testem i skutki zmiany
+(Hits / Does not hit). Od ICM: bez folderów `objects/`, `processes/` i `effects/`
 (rodzaj karty we frontmatter, indeks skutków generowany z cytatów).
 
 Utrzymanie: autor zmiany w cytowanym pliku poprawia karty w swoim commicie `docs:`. Test
-`tools/mapa/test/mapa.test.ts` sprawdza, że symbol z każdego cytatu stoi w podanej linii, i że ten
-plik równa się wynikowi `pnpm mapa:index`. Indeksu nie edytuj ręcznie."""
+`tools/mapa/test/mapa.test.ts` sprawdza, że symbol z każdego cytatu jest w podanym pliku (bez numeru
+linii, G-1460; linię daje `grep -n`), i że ten plik równa się wynikowi `pnpm mapa:index`. Indeksu nie
+edytuj ręcznie."""
 
 
 def split(text):
@@ -114,7 +115,7 @@ def render(folder):
 
 HELP = """Indeks _index.md każdego klastra Mapy systemu (ADR-0121 (d)): linia na kartę i pliki, które karty cytują.
 Użycie: pnpm mapa:index [--stdout] [FOLDER ...]
-Wejście: karty .md folderów docs/mapa/ (bez FOLDER wszystkie), ich frontmatter i cytaty `ścieżka:linia symbol`.
+Wejście: karty .md folderów docs/mapa/ (bez FOLDER wszystkie), ich frontmatter i cytaty `ścieżka symbol`.
 Wyjście: FOLDER/_index.md (karty według rodzaju, potem plik → karty); --stdout drukuje zamiast zapisu.
 Kody: 0 gotowe, 1 zły argument albo brak folderu."""
 
