@@ -102,8 +102,11 @@ export const CLINIC_CHAIR_TOP = 0.45;
  * stands at the end, facing old -x (towards Mori); the mattress lies behind her.
  */
 export const CLINIC_MATTRESS_TOP = 0.16;
-/** The mattress's foot end, this far behind where she stands (m): her heels stay off it as she sits up. */
-export const CLINIC_MATTRESS_GAP = 0.3;
+/**
+ * The mattress's foot end, this far behind where she stands (m): her heels stay off it as she sits up, and
+ * her body (radius 0.38 m) clears it standing, so the spawn does not overlap the solid and get pushed out.
+ */
+export const CLINIC_MATTRESS_GAP = 0.42;
 const WAKE_X = -14.45;
 const WAKE_Z = 4.3;
 export const CLINIC_WAKE_SPOT: Vec3 = at(CLINIC, WAKE_X, 0, WAKE_Z);
