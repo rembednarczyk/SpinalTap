@@ -82,6 +82,20 @@
       "tekst": "c.uid === null && c.weapon !== \"fists\" && uid !== null",
       "zamiana": "c.uid === null && uid !== null",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pięści zawsze widoczne",
+      "plik": "packages/sim/src/world/player-weapon.ts",
+      "tekst": "(c.weapon !== \"fists\" || c.struck === true)",
+      "zamiana": "true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cios nie odsłania pięści",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "  c.struck = true;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
     }
   ]
 }

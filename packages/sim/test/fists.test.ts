@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type CyberwareLoadout, type DomainState, type ItemInstance, WEAPON_CATALOG } from "@seki/core";
 import { SIM_DT, Simulation, gangerEntity, idleMelee, playerStatsOf, type Entity } from "../src";
-import { STREET_START, collect, input, run, streetSim } from "./helpers";
+import { STREET_START, collect, input, run, streetSim, teleportPlayer } from "./helpers";
+import { offset, quietStreet, stallholder, takeDown, victim } from "./takedown-scenes";
 
 /*
  * Fists on the melee slot (ADR-0125 stage 1): slot 3 holds them while no melee weapon is equipped
@@ -142,5 +143,44 @@ describe("fists on the melee slot (ADR-0125)", () => {
     sim.step(input({ weaponCycle: 1 }));
     expect(sim.domain.equipment.active).toBe("melee");
     expect(sim.player()!.combatant!.weapon).toBe("fists");
+  });
+});
+
+describe("raised fists are neutral until the first blow (ADR-0125, decision of 16.12)", () => {
+  it("in a Tessen uniform the guard sees nothing amiss with the fists up; the first blow gives her away", () => {
+    const sim = fistsUp((d) => {
+      const uniform: ItemInstance = { uid: "u1", def: "tessen_uniform", rarity: "common", condition: 100 };
+      return { ...d, inventory: { ...d.inventory, items: [...d.inventory.items, uniform], nextUid: d.inventory.nextUid + 1 }, equipment: { ...d.equipment, torso: "u1" } };
+    });
+    for (const c of [...sim.world.with("device")]) sim.world.remove(c);
+    const p = sim.player()!;
+    expect(p.combatant!.weapon).toBe("fists");
+    expect(p.combatant!.holstered).toBe(false);
+    const g = gangerEntity(4100, { key: "c9-g1", position: { x: p.position.x, y: 0, z: p.position.z + 6 }, yaw: Math.PI }, null, 500, p.chunk ?? "", undefined, "tessen_guard");
+    sim.world.add(g);
+    run(sim, ticks(3));
+    expect(sim.domain.disguise.blown).toBe(false);
+    expect(g.ai!.alerted).toBe(false);
+    sim.step(input({ fire: true }));
+    run(sim, ticks(3));
+    expect(sim.domain.disguise.blown).toBe(true);
+  });
+
+  it("a witness on the phone keeps calling in front of raised fists, and drops the phone at the first blow", () => {
+    const sim = quietStreet();
+    victim(sim);
+    const w = stallholder(sim, 4300, offset(sim, -2, 0));
+    const calls = collect(sim, "WitnessCalling");
+    takeDown(sim);
+    expect(calls).toHaveLength(1);
+    sim.step(input({ weaponSlot: 3 }));
+    // Facing the witness from close by (west of her, she stands east), the fists up.
+    teleportPlayer(sim, { ...w.position, x: w.position.x + 1.4 }, -Math.PI / 2);
+    run(sim, ticks(0.6));
+    expect(sim.player()!.combatant!.weapon).toBe("fists");
+    expect(w.civilian!.crowd?.call).toBeTruthy();
+    sim.step(input({ fire: true }));
+    run(sim, ticks(0.3));
+    expect(w.civilian!.crowd?.call ?? null).toBeNull();
   });
 });

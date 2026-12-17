@@ -37,12 +37,20 @@ export const syncPlayerWeapon = (domain: DomainState, c: Combatant): boolean => 
     if (intoEmptyHand) c.holstered = true;
     c.drawing = stats && !c.holstered ? stats.drawTime : 0;
   }
+  if (c.holstered || stats?.id !== "fists") c.struck = false;
   c.uid = uid;
   c.slot = slot;
   c.weapon = stats?.id ?? null;
   c.stats = stats;
   return intoEmptyHand;
 };
+
+/**
+ * Does the player show a weapon in hand to those who watch (a disguise, a gang's warning, a
+ * witness, a technician)? Raised fists do only once they have thrown a blow (ADR-0125, the user's
+ * decision of 16.12); lowered or swapped, they are neutral again.
+ */
+export const weaponShown = (c: Combatant | undefined): boolean => !!c?.weapon && !c.holstered && (c.weapon !== "fists" || c.struck === true);
 
 /** Rounds in the magazine: the player's from the weapon instance, an NPC's from the combatant. */
 export const loadedOf = (ctx: SimContext, e: Entity): number => {

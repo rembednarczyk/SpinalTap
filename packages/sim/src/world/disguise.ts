@@ -3,6 +3,7 @@ import { DASH_FORBIDDEN_WEIGHT, DISGUISE_FACTION, ZONE_ACCESS, contractKind, dis
 export { isEnforcer } from "./enforcer";
 import type { Device, Entity } from "./components";
 import type { SimContext } from "./context";
+import { weaponShown } from "./player-weapon";
 import { noteDetected } from "./street";
 
 /*
@@ -43,7 +44,7 @@ export const coveredFrom = (ctx: SimContext, faction: FactionId | undefined): bo
  */
 export const forbiddenAct = (ctx: SimContext, player: Entity, faction: FactionId): number => {
   const c = player.combatant;
-  if (c?.weapon && !c.holstered) return 1;
+  if (weaponShown(c)) return 1;
   if (player.posture?.sprinting) return 1;
   const role = ctx.state.domain.disguise.role;
   if (role !== null && !ZONE_ACCESS[role] && DISGUISE_FACTION[role] === faction && inNoGoZone(ctx, player, faction)) return 1;
