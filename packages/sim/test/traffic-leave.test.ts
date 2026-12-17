@@ -166,11 +166,14 @@ describe("the stream's holds and the traffic's layers (ADR-0115 B3c8d, v1682)", 
 
   it("keeps the layers next to the content wanted round a point and not in yet: no layer let go only to be fetched again", async () => {
     // Opened at the quay's east (the start's ring takes in every layer of the city but three since the Czechówka valley,
-    // ADR-0114 E5): west of it, in the gap to Podzamcze, the content wanted takes in tiles not in yet, whose layers are.
+    // ADR-0114 E5): north of it, in the gap to Podzamcze, the content wanted takes in tiles not in yet, whose layers are.
+    // At (2100; 700) till Niecała (ADR-0114, 17.12): the layers opened at the quay follow its routes' `then` on to the
+    // last, which now run west into Niecała (-1_1, 0_2) and no longer through 2_-1, the one layer let go there; at
+    // (2300; 700) three are (1_-1, 1_0, 0_2).
     const held = await openMapTiles(port, QUAY);
     const stream = new MapTileStream(held, port, { release: true });
     const { registry, traffic } = held;
-    const at = { x: 2100, z: 700 };
+    const at = { x: 2300, z: 700 };
     const leaving = new Set(registry.toLeave(at.x, at.z));
     const after = registry.tilesIn().filter((id) => !leaving.has(id));
     const kept = new Set(traffic.toLeave(at.x, at.z, [...registry.wanted(at.x, at.z), ...after]));
