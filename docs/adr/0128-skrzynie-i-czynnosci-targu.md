@@ -29,6 +29,13 @@ Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytko
 2. Rutyny tragarzy i zakupowiczów na jednym targu (propozycja: Plac Litewski), test `sim`, hash ręcznie.
 3. Czynności targowe wg odpowiedzi na pytanie 2.
 
+## Plan zmiany kontraktu (etap 1, 17.12)
+- `core/src/world/wave2.ts`: `ActivityId` += `"carry_bag" | "carry_box"`, `ACTIVITY_IDS` z 18 do 20 (bez „wake”, jak dotąd). `RenderPort.setActivity` i `ActivityOptions` bez zmian: ładunek to czynność.
+- Grep po `ActivityId` w `persistence` nic nie znajduje (czynność nie wchodzi do zapisu), więc `SAVE_SCHEMA_VERSION` zostaje 66 (punkt 4 pisał 64 sprzed ADR-0119 E4).
+- `sim` bez zmian zachowania: żadna rutyna ani miejsce czynności nie wskazuje jeszcze `carry_*`, złoty hash bez zmiany.
+- Obraz: czynność `carry_*` nie wygasa w marszu (inne czynności tak, `MOVING` = 0,6 m/s): w miejscu ciało z klipu `carry*Idle`, w ruchu nogi z chodu i ręce z `carry*Walk`. Skręty w miejscu (`holding turn`, `box turn`) zostają na etap 2, gdy nosiciele zaczną skręcać.
+- Podgląd NPC: metoda debug API, która ustawia czynność wskazanej postaci (bez nowego trybu w grze).
+
 ## Pytania do użytkownika
 Odpowiedzi użytkownika (17.12): 1. A, skrzynie i torby noszą tylko NPC. 2. A, nowe czynności `sell` i `browse` z gestów po etapie 2.
 
