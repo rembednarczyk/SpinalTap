@@ -141,6 +141,7 @@ export const VENUE_NAMES: readonly (readonly [osm: string, name: string, colour?
   ["Gruziński Dom Wina", "KIELICH KAUKAZU"],
   ["Grycan", "LODY MISTRZA ZIMNA", "#7a1e3a"],
   ["Halka", "OPERA NA TALERZU"],
+  ["Haze Cafe", "KAWA WE MGLE"],
   ["Hello Boba", "PERŁOWA SŁOMKA"],
   ["Hobby & Art Studio", "WŁÓCZKA I PĘDZEL"],
   ["Horus Optyk", "SOKOLI WZROK"],

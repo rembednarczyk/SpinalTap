@@ -141,7 +141,7 @@ export const TAG_CORRECTIONS: readonly TagCorrection[] = [
   church("w232674421", 3.8, 0.6, "Niecała 4, niski budynek w podwórzu", 1.2, 1.8),
   // The Carmelites' church on its own outline since OSM split it off the convent r5420467 (3.12.2026): the ridge as
   // measured over the whole cloister, the eaves from NMPT 0.5 m 0.75-1.5 m inside the outline (median 5.8, ADR-0114 E5).
-  church("w1588492813", 17.6, 9, "Karmelici, kościół (konwent r5420467 osobno)", 5.5, 14.5),
+  church("w1588492813", 20.8, 9, "Karmelici, kościół (konwent r5420467 osobno)", 5.5, 14.5),
   church("w66335226", 21.4, 7.2, "św. Piotra, nawa (szczyt fasady do y 20,9)", 12.5, 19.7),
   church("w66258180", 14.6, 4, "św. Mikołaja, nawa z dala od drzew", 8.5, 12.5),
   church("w66264148", 12.6, 2.7, "cerkiew Przemienienia, nawa (dzwonnica osobno)", -7, -4.3),
