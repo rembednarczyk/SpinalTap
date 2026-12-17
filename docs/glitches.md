@@ -4173,6 +4173,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: szerokość Podwala na Starym Mieście jak przed importem; chodnik w179264852 poza jezdnią
 
+### G-1436 Wczytanie zapisu po dołączeniu radiowozu do pościgu rozjeżdża pełny skrót
+- Ważność: S3 · Zasięg: policja, ADR-0116 8b, zapis
+- Opis: Po wczytaniu zapisu z radiowozem, który dołączył do pościgu, pierwszy punkt drogi jednostki różni się na ostatnich cyfrach (146.9054207652098 wobec …8672); pełny skrót stanu się rozjeżdża. Autor 8d1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zapis i wczytanie z jednostką dołączoną (8b) dają identyczny pełny skrót
+
+### G-1437 Strażnik dodany w scenie testowej nie trafia do zapisu
+- Ważność: S4 · Zasięg: sim/test takedown-scenes.patrol
+- Opis: Strażnik dodany przez takedown-scenes.patrol nie jest zapisywany, więc testy zapisu z tą sceną nie mogą porównać pełnego skrótu. Autor 8d1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: scena z dodanym strażnikiem przechodzi zapis i wczytanie z tym samym skrótem
+
+### G-1438 TerritoryWarned bez odbiorcy w app
+- Ważność: S4 · Zasięg: core/events TerritoryWarned, app presenters
+- Opis: Zdarzenie TerritoryWarned jest emitowane, ale żaden presenter w app go nie obsługuje; graczka nie widzi ostrzeżenia o terytorium. Autor 8d1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: UI / HUD (ui)
+- Test przyjęcia: TerritoryWarned daje toast w HUD w en i pl
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
