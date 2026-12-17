@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { MAP_CHUNKS } from "../src/content/lublin/map-chunks";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { type Pt, pointAt } from "../src/content/traffic-lane";
+import type { Pt } from "../src/content/lublin/road-chains";
+import { pointAt } from "../src/content/traffic-lane";
 import { keptDistrict } from "../src/content/traffic-rows";
 import { patrolBeats } from "../src/world/police-patrol";
 
