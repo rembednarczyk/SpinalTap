@@ -4250,6 +4250,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: police-lanes „A* finds the quickest way” zielony przy progu 120 m
 
+### G-1448 Wierzchołki miasta zużywają 79% budżetu 2,5 mln
+- Ważność: S4 · Zasięg: map-city, budżet wierzchołków, ADR-0114 rozrost
+- Opis: Po Podwalu całe wygenerowane miasto ma 1,98 mln wierzchołków przy budżecie 2,5 mln (map-city.test.ts); kolejne dzielnice szybko go wyczerpią. Potrzebny plan (LOD dalekich bloków, budżet per kafel). Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: budżet wierzchołków liczony per widoczny zasięg albo z zapasem ≥ 30% po kolejnej dzielnicy
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
