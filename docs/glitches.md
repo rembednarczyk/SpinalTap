@@ -3937,6 +3937,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: pomiar medianą ziaren: czasy ucieczki na poziomach 1–2 w celach §5
 
+### G-1396 PoliceJoined: dwa patrole w jednym kroku dają dwa jednakowe komunikaty radia
+- Ważność: S4 · Zasięg: HUD, pościg
+- Opis: heat-hud.ts:49 daje osobny toast na każde PoliceJoined; dwa dołączenia w jednym kroku to dwa jednakowe komunikaty. Weryfikator ADR-0116 8b, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: UI / HUD (app)
+- Test przyjęcia: dwa PoliceJoined w jednym kroku dają jeden toast
+
+### G-1397 police-call-system.ts blisko limitu 500 linii (491)
+- Ważność: S4 · Zasięg: code-health
+- Opis: Po ADR-0116 8b police-call-system.ts ma 491/500 linii; następny etap policji musi go podzielić. Weryfikator 8b, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: plik podzielony, każdy poniżej 450 linii
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
