@@ -60,6 +60,7 @@ Każdy brief autora (naprawiacza, budowniczego, `lublin-rozrost`) ma też:
    - zdecyduj: naprawiamy teraz, później, czy odrzucamy z uzasadnieniem.
    - Wpisz to do rejestru.
 4. **Przydział.** Weź najwyżej 3 poprawki naraz (limit WIP), w rozłącznych pakietach lub plikach. Dwie poprawki w tych samych plikach idą jedna po drugiej, nie równolegle.
+   - **Najpierw dokończ rozpoczęte (decyzja użytkownika 17.12).** Wolny slot dostaje najpierw kolejny etap ADR-u wieloetapowego, który już jest w toku (np. ADR-0125 etap 3b przed nowym ADR-em). Nowy temat bierzesz, gdy żaden rozpoczęty ADR nie ma etapu gotowego do zlecenia albo gdy użytkownik wprost każe zacząć coś nowego. Kolejka w pliku stanu trzyma rozpoczęte ADR-y na górze.
 5. **Naprawa.** Każdy `glitch-fixer` pracuje w swoim worktree:
    - najpierw test albo kontrola skanu, która pada;
    - potem poprawka;
