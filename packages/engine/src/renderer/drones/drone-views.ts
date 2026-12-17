@@ -8,6 +8,7 @@ import { type Drone, type DroneKind, DRONE_KINDS, type DronePose, droneFleet, dr
 import { type DroneLane, type DroneWorld, planDroneLanes } from "./drone-lanes";
 import { flashLit, lampGrowth } from "./drone-lenses";
 import { type DroneTemplate, droneTemplates } from "./drone-models";
+import { type Spun, spinBuffers, spinRotors } from "./drone-rotors";
 import type { LanePlan } from "./lane-planner";
 import { PATROL_LOD, type Patrol, patrolFade, type PatrolLane, type PatrolPose, patrolFleet, patrolPose } from "./patrol-flight";
 
@@ -83,6 +84,8 @@ interface Slot {
   shown: boolean;
   /** Where a patrol's pool was laid on the paving last (its place and radius), null for nowhere. */
   pool: { readonly x: number; readonly z: number; readonly r: number } | null;
+  /** The template with its rotors turned this frame (`drone-rotors.ts`), null without rotors. */
+  readonly spun: Spun | null;
 }
 
 /** The searchlight's key among the toon materials' point lights. */
@@ -238,7 +241,7 @@ export class DroneViews {
       for (const near of [true, false]) {
         const template = near ? templates[kind].near : templates[kind].far;
         for (let k = 0; k < (near ? lod.nearSlots : lod.farSlots); k++) {
-          this.slots.push({ kind, near, template, offset: total, shown: false, pool: null });
+          this.slots.push({ kind, near, template, offset: total, shown: false, pool: null, spun: spinBuffers(template) });
           total += template.vertexCount;
         }
       }
@@ -248,7 +251,7 @@ export class DroneViews {
     for (const near of [true, false]) {
       for (let k = 0; k < (near ? plod.nearSlots : plod.farSlots); k++) {
         const template = near ? watch.near : watch.far;
-        this.slots.push({ kind: "watch", near, template, offset: total, shown: false, pool: null });
+        this.slots.push({ kind: "watch", near, template, offset: total, shown: false, pool: null, spun: spinBuffers(template) });
         total += template.vertexCount;
       }
     }
@@ -339,12 +342,13 @@ export class DroneViews {
     mesh.buildBoundingInfo(this.min, this.max);
   }
 
-  /** Writes a slot's template turned by the yaw, scaled and moved to the pose; a patrol's pool after it (`placePool`). */
+  /** Writes a slot's template, its rotors spun, turned by the yaw, scaled and moved to the pose; a patrol's pool after it (`placePool`). */
   private place(slot: Slot, p: DronePose | PatrolPose, dist: number, beat: number): void {
     const c = Math.cos(p.yaw);
     const s = Math.sin(p.yaw);
-    const src = slot.template.positions;
-    const nsrc = slot.template.normals;
+    if (slot.spun) spinRotors(slot.template, this.time, beat, slot.spun);
+    const src = slot.spun?.positions ?? slot.template.positions;
+    const nsrc = slot.spun?.normals ?? slot.template.normals;
     const beam = "beam" in slot.template ? slot.template.beam * 3 : src.length;
     const scale = "scale" in p ? p.scale : 1;
     let o = slot.offset * 3;

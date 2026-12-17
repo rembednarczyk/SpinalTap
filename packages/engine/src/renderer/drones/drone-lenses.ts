@@ -1,4 +1,5 @@
 import { type CityKitData, swatchUv } from "../city-kit-data";
+import type { DroneRotor } from "./drone-rotors";
 
 /**
  * A drone's lights as lamps, not blocks (the user's note of 22.11): every light of the model (its triangles on a neon
@@ -25,6 +26,8 @@ export interface DroneTemplate {
   readonly flashes?: readonly DroneFlash[];
   /** The lamps that stay light points from afar (`LIGHT_POINT`), none when absent. */
   readonly lamps?: readonly DroneLamp[];
+  /** The fans' rotors that spin (`drone-rotors.ts`), none when absent. */
+  readonly rotors?: readonly DroneRotor[];
 }
 
 /** A lamp's glowing part: a range of the template's vertices, the point on its foot it grows from, how wide it is (m). */
@@ -300,5 +303,6 @@ export const withLenses = (data: CityKitData, t: DroneTemplate, flash: Readonly<
     vertexCount: o.pos.length / 3,
     flashes,
     lamps,
+    ...(t.rotors ? { rotors: t.rotors } : {}),
   };
 };
