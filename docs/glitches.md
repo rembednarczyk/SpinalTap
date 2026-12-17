@@ -4279,7 +4279,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1458 Kolizje aut na zakręcie Chmielna × Dolna 3 Maja
 - Ważność: S3 · Zasięg: ruch uliczny, Niecała (ADR-0114), węzeł (−87; 299)
 - Opis: Po imporcie Niecałej trasy Prusa → Dolna 3 Maja → Chmielna i odwrotna dają kolizje: Chmielna jest wąska i dwukierunkowa z ostrym zakrętem (pasy przeciwne 2,4 m), auto czekające przed lewym skrętem stoi na łuku, skręcające w prawo w nie wjeżdża. Czerwone: traffic-bodies-beside 10, traffic-junction-drive 4. Klasa G-744. Agent Lublina, 17.12.
-- Status: potwierdzone
+- Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: traffic-bodies-beside i traffic-junction-drive zielone z Niecałą
 
