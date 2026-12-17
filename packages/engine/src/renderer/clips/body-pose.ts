@@ -206,8 +206,8 @@ const poseRecoil = (rig: CharacterRig, dt: number): number => {
 };
 
 /** A reload (`weapon-clips.ts`): the torso bends over the gun and the head looks down at it. */
-const poseReload = (rig: CharacterRig): number => {
-  const r = reloadFrame(rig);
+const poseReload = (rig: CharacterRig, dt: number): number => {
+  const r = reloadFrame(rig, dt);
   return r ? layMove(rig, r.frame, r.w) : 0;
 };
 
@@ -235,7 +235,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.hit = null;
   }
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseHit(rig, s, dt) + poseReload(rig) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   if (alive) poseLadder(rig);
   rig.body.position.x += shift - s.shift;
