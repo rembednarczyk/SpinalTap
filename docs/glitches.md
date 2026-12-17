@@ -3902,6 +3902,27 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: radiowóz 20 m od graczki włamującej się w środku szeregu aut widzi kradzież albo decyzja w ADR
 
+### G-1391 Radiowóz z martwą załogą po remount liczy się jako obsadzony i widzi graczkę
+- Ważność: S3 · Zasięg: policja, wzrok załogi
+- Opis: Jednostka, której cała załoga zginęła poza autem, po remount ma crew=[] (crewIn odrzuca leżących) i liczy się jako radiowóz z załogą w unitSees, crewWitness i police-shots: puste auto widzi graczkę i kradzieże. police-crew.ts:126-145, police-sight.ts:40. Z czytania kodu, bez sondy. Weryfikator ADR-0116 8a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: radiowóz z martwą załogą nie zgłasza kradzieży ani nie strzela
+
+### G-1392 Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
+- Ważność: S4 · Zasięg: przestępstwa, obezwładnienie (ADR-0065)
+- Opis: Po ADR-0116 8a witness (crime-system) liczy załogę radiowozu, a seenCommitting (świadek obezwładnienia) nie. Weryfikator 8a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: obezwładnienie na oczach załogi radiowozu ma świadka albo decyzja w ADR
+
+### G-1393 Nieaktualny komentarz przy POLICE_CREW_HEAT
+- Ważność: S4 · Zasięg: dokumentacja kodu
+- Opis: core/src/crime/rules.ts:62-66 mówi, że patrol Tessenu inny niż załoga daje heat 1, a kod i ADR-0116 §6 dają 2. Weryfikator 8a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Core Domain (core)
+- Test przyjęcia: komentarz zgodny z kodem
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
