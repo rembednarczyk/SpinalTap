@@ -71,6 +71,7 @@ export const LOCATIONS: readonly LocationDef[] = [
   place("dzielnica-doki", "Nabrzeże Bystrzycy (Doki)", "district", { districts: ["doki"], encounters: ["doki_laidoff", "doki_gull", "doki_container"] }),
   // Raw (ADR-0114 E5): no encounters yet.
   place("dzielnica-czechowka", "Dolina Czechówki", "district", { districts: ["czechowka"] }),
+  place("dzielnica-podwale", "Podwale", "district", { districts: ["podwale"] }),
   // Squares and streets.
   place("plac-lokietka", "Plac Łokietka i Nowy Ratusz", "place", { metro: ["kanal-A"] }),
   place("plac-po-farze", "Plac po Farze", "place"),

@@ -265,13 +265,16 @@ describe("the cell report's sections on stare-miasto-1-0", () => {
 
   // The curators' probes of 12.11 (topo-sm10, topo-k10): IoU 0.939 at (0; 0), pairs 0.26 m; 7 yards of about 2500 m² without an opening.
   it("matches the curators' footprints and yards", () => {
-    expect(s.footprints.iouZero).toBeCloseTo(0.939, 2);
+    // 0.931 and 21 pairs since Podwale (ADR-0114, 17.12): Podwale 3 w66293125 on the seam x 760 is drawn in podwale-0-0.
+    expect(s.footprints.iouZero).toBeCloseTo(0.931, 2);
     expect(s.footprints.best).toMatchObject({ dx: 0, dz: 0 });
-    expect(s.footprints.pairs.count).toBe(22);
-    expect(Math.abs(s.footprints.pairs.medianOffset - 0.26)).toBeLessThan(0.05);
+    expect(s.footprints.pairs.count).toBe(21);
+    // Median offset of the pairs 0.10 m since Podwale (was 0.26 m with w66293125, ADR-0114, 17.12).
+    expect(Math.abs(s.footprints.pairs.medianOffset - 0.1)).toBeLessThan(0.05);
     // The opening by 1 m trims the yards' edges: 7 yards within 10% of 2500 m².
-    expect(s.bare.classes.yard.count).toBe(7);
-    expect(Math.abs(s.bare.classes.yard.m2 - 2500)).toBeLessThan(250);
+    // 6 yards of 2183 m² since Podwale (ADR-0114, 17.12), with w66293125 on the seam x 760 drawn in podwale-0-0.
+    expect(s.bare.classes.yard.count).toBe(6);
+    expect(Math.abs(s.bare.classes.yard.m2 - 2183)).toBeLessThan(220);
     expect(s.absent.standing).toEqual([]);
   });
 

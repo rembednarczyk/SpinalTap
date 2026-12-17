@@ -31,6 +31,7 @@ describe("building-duplicate (G-600)", () => {
 describe("VIVO on Podzamcze (G-600)", () => {
   it("stands as one solid: its underground garage w173070505 (`level=-2`) is none", () => {
     const solids = MAP_CHUNKS.flatMap((c) => c.buildings).filter((b) => b.x > 1090 && b.x < 1120 && b.z > 180 && b.z < 210);
-    expect(solids.map((b) => b.id)).toEqual(["r5601275"]);
+    // Its piece in Podzamcze since Podwale cut it at the seam z 160 (T-395): r5601275/1, the larger piece r5601275 in Podwale.
+    expect(solids.map((b) => b.id)).toEqual(["r5601275/1"]);
   });
 });

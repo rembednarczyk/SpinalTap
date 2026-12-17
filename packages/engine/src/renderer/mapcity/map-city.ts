@@ -20,6 +20,7 @@ import { SceneLamps } from "./scene-lamps";
 import { cellKey, grow } from "./map-index";
 import { MapLook } from "./map-look";
 import { NameRows } from "./name-rows";
+import { buildTerrainTiles, dropTerrainTile, terrainTilePieces } from "./terrain-tiles";
 import { type Box2, type P2, boundsOf, centroid, cleanRing } from "./polygon";
 
 export type { CellLod } from "./map-cells";
@@ -58,7 +59,7 @@ const toRing = (outline: readonly { x: number; z: number }[], at: Vec3): P2[] =>
  * The city from map data (ADR-0044) behind the `BabylonRenderer` facade: buildings, terrain and
  * ground surfaces batched per 128 m cell. Each cell has a far mesh (one block per building), a
  * near mesh with the full facades built on demand, one sign mesh and one ground mesh (plus
- * water); terrain is one mesh per chunk. `update` picks the level per cell from the camera.
+ * water); terrain is one mesh per map tile. `update` picks the level per cell from the camera.
  *
  * A facade over its parts: `MapEntries` (the data and the queries on it), `MapCells` (the cells
  * and their rebuild marks), `CellBuilder` (the meshes), `streamCells` (levels of detail),
@@ -184,7 +185,8 @@ export class MapCity {
     const t = this.entries.terrains.get(id);
     if (t) {
       this.entries.terrains.delete(id);
-      t.mesh?.dispose(false, false);
+      dropTerrainTile(this.entries.terrains, t);
+      this.terrainsDirty = true;
       this.grid.touch(t.bounds);
       return;
     }
@@ -249,7 +251,7 @@ export class MapCity {
     if (this.terrainsDirty) {
       this.terrainsDirty = false;
       changed = true;
-      for (const [id, t] of this.entries.terrains) if (!t.mesh) t.mesh = this.builder.terrain(id, t);
+      buildTerrainTiles(this.entries.terrains, (tile, grids) => this.builder.terrain(tile, grids));
     }
     if (this.namesStale) {
       this.namesStale = false;
@@ -289,7 +291,7 @@ export class MapCity {
     }
     if (!keep) return;
     closeOff([...this.cells.values()].map((c) => ({ bounds: c.bounds, meshes: cellMeshes(c) })), keep);
-    closeOff([...this.entries.terrains].map(([, t]) => ({ bounds: t.bounds, meshes: [t.mesh] })), keep);
+    closeOff(terrainTilePieces(this.entries.terrains), keep);
     this.furniture.current?.closeOff(keep);
   }
 
