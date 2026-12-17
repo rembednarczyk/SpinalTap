@@ -15,10 +15,12 @@
  * The first raw district off the core (ADR-0114 E5, Dolina Czechówki) borders two curated ones on
  * the graph: `fixtures/graph-seam-czechowka.json` is the input of `graphBands` in the build of the
  * unit (the district with Krakowskie, Stare Miasto and Podzamcze), cut to the bands and lines over
- * its two seams, 40 m each side of Krakowskie's edge (z 160) and Podzamcze's (x 520), with the
- * Nabrzeże case above for a far district in the same build. The unit is the district with its
- * neighbours: laid alone, its pieces on a seam lack the vertices the neighbours' pieces weld onto
- * them (`weldTJunctions` over every district's pieces), the same ground with other rings.
+ * its two seams, 10 m each side of Krakowskie's edge (z 160) and Podzamcze's (x 520), with the
+ * Nabrzeże case above for a far district in the same build (40 m each side took 13.7 s in CI, past
+ * half its limit; 10 m keeps 138 pieces on the district: carriageways, sidewalks, crossings and
+ * steps over both seams). The unit is the district with its neighbours: laid alone, its pieces on
+ * a seam lack the vertices the neighbours' pieces weld onto them (`weldTJunctions` over every
+ * district's pieces), the same ground with other rings.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
