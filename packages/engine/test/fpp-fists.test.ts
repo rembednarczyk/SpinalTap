@@ -1,6 +1,6 @@
 import type { AppearanceDescriptor, Transform } from "@seki/core";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { Scene, type TransformNode, Vector3 } from "../src/babylon";
 import { CameraRig } from "../src/camera/camera-rig";
 import { fistsInView } from "../src/camera/view-fists";
@@ -26,6 +26,8 @@ const FISTS: AppearanceDescriptor = { weapons: { primary: "rifle", secondary: "p
 const standing: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
 
 afterAll(disposeModelScenes);
+// The shared worker runs other files after this one: the game's files served from disk must not stay `fetch` for them (data URLs).
+afterEach(() => vi.unstubAllGlobals());
 
 const setup = async (size: readonly [number, number]) => {
   serveModels();
