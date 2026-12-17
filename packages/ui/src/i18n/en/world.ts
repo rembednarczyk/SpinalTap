@@ -446,6 +446,8 @@ export const enWorld = {
   "heat.crime.theft": "car theft",
   "heat.crime.driveBy": "drive-by shooting",
   "heat.crime.hitAndRun": "hit-and-run",
+  "heat.crime.policeAssault": "ramming the police",
+  "heat.crime.recklessDriving": "reckless driving, failed to stop",
   "hint.move": "move and look around",
   "hint.move.touch": "Left thumb: move. Right: look around.",
   "hint.sprint": "sprint, jump, crouch",

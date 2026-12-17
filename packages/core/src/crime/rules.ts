@@ -24,7 +24,7 @@ export interface HeatState {
 
 export const NO_HEAT: HeatState = { level: 0, faction: null, searching: false, lastKnown: null, searchLeft: 0, cooldown: 0 };
 
-/** The level a fresh report of this crime brings the heat up to. Killing and a drive-by (ADR-0116 stage 8c) are worse than the rest. */
+/** The level a fresh report of this crime brings the heat up to. Killing, a drive-by (ADR-0116 stage 8c) and ramming the police (8c2) are worse than the rest. */
 export const CRIME_HEAT: Readonly<Record<CrimeKind, HeatLevel>> = {
   trespass: 1,
   hacking: 1,
@@ -34,6 +34,8 @@ export const CRIME_HEAT: Readonly<Record<CrimeKind, HeatLevel>> = {
   murder: 2,
   driveBy: 2,
   hitAndRun: 1,
+  policeAssault: 2,
+  recklessDriving: 1,
 };
 
 /** Seconds of search (no contact) that drop the heat one level, per level. */

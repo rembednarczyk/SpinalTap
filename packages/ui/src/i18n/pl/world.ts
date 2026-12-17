@@ -444,6 +444,8 @@ export const plWorld = {
   "heat.crime.theft": "kradzież auta",
   "heat.crime.driveBy": "strzelanie z auta",
   "heat.crime.hitAndRun": "potrącenie",
+  "heat.crime.policeAssault": "taranowanie policji",
+  "heat.crime.recklessDriving": "niebezpieczna jazda i ucieczka przed zatrzymaniem",
   "hint.move": "ruch i rozglądanie",
   "hint.move.touch": "Lewy kciuk: ruch. Prawy: rozglądanie.",
   "hint.sprint": "sprint, skok, kucanie",
