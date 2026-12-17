@@ -5,14 +5,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { atrapa, calls, git, HERE, run, write } from "./pomoc.ts";
 
 /**
- * `oddaj.sh` and `scal.sh` (ADR-0122 P5) on a throwaway repository: a bare origin, the orchestrator's clone
+ * `handoff.sh` and `merge-pr.sh` (ADR-0122 P5) on a throwaway repository: a bare origin, the orchestrator's clone
  * and an agent's worktree, with `gh` replaced by a stub in PATH that logs each call and answers from files.
  * Each guard has a case on both sides: CI green and not, main moved in sim and only in docs, push failing
  * once and rejected, merge clean and in conflict.
  */
 
-const ODDAJ = join(HERE, "..", "oddaj.sh");
-const SCAL = join(HERE, "..", "scal.sh");
+const HANDOFF = join(HERE, "..", "handoff.sh");
+const MERGE_PR = join(HERE, "..", "merge-pr.sh");
 const STOPKA = "Co-Authored-By: Testowy <test@example.com>\nClaude-Session: https://example.com/sesja";
 
 const dirs: string[] = [];
@@ -93,17 +93,17 @@ const mainCommit = (fx: Fx, file: string, text: string): void => {
   git(fx.seed, "push", "-q", "origin", "main");
 };
 
-const oddaj = (fx: Fx, extra: string[] = [], env: Record<string, string> = {}): Run =>
-  run("bash", [ODDAJ, ...extra, fx.wt, "Tytuł PR-a", fx.body], fx.work, { ...fx.env, ...env });
+const handoff = (fx: Fx, extra: string[] = [], env: Record<string, string> = {}): Run =>
+  run("bash", [HANDOFF, ...extra, fx.wt, "Tytuł PR-a", fx.body], fx.work, { ...fx.env, ...env });
 
-describe("oddaj.sh", () => {
+describe("handoff.sh", () => {
   it("merges main with the footer, commits the register index, pushes and opens the PR", () => {
     const fx = fixture();
     mainCommit(fx, "docs/rejestr.txt", "a\nb\n");
-    const r = oddaj(fx);
+    const r = handoff(fx);
     expect(r.status, r.stderr).toBe(0);
     const head = git(fx.wt, "rev-parse", "HEAD");
-    expect(r.stdout.trim()).toBe(`oddaj: PR #42 sha ${head} gałąź feat/x (PR nowy; scalenie main: tak; indeks: commit)`);
+    expect(r.stdout.trim()).toBe(`handoff: PR #42 sha ${head} gałąź feat/x (PR nowy; scalenie main: tak; indeks: commit)`);
     expect(git(fx.wt, "log", "-1", "--format=%B", "HEAD")).toBe(`docs: indeks rejestrów po scaleniu main\n\n${STOPKA}`);
     expect(git(fx.wt, "log", "-1", "--format=%B", "HEAD^")).toBe(`chore: scalenie main do feat/x\n\n${STOPKA}`);
     expect(git(fx.wt, "rev-list", "--parents", "-n", "1", "HEAD^").split(" ")).toHaveLength(3);
@@ -119,7 +119,7 @@ describe("oddaj.sh", () => {
     const fx = fixture();
     mainCommit(fx, "docs/rejestr.txt", "a\nb\n");
     const before = git(fx.wt, "rev-parse", "HEAD");
-    const r = oddaj(fx, [], { ORKIESTRACJA_STOPKA: "" });
+    const r = handoff(fx, [], { ORKIESTRACJA_STOPKA: "" });
     expect(r.status).toBe(2);
     expect(r.stderr).toContain("brak stopki");
     expect(git(fx.wt, "rev-parse", "HEAD")).toBe(before);
@@ -130,7 +130,7 @@ describe("oddaj.sh", () => {
     const fx = fixture();
     const f = join(fx.root, "stopka.txt");
     writeFileSync(f, `${STOPKA}\n`);
-    const r = oddaj(fx, ["--stopka", f], { ORKIESTRACJA_STOPKA: "" });
+    const r = handoff(fx, ["--stopka", f], { ORKIESTRACJA_STOPKA: "" });
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("scalenie main: nie trzeba; indeks: bez zmian");
     expect(git(fx.wt, "log", "-1", "--format=%s")).toBe("feat: b");
@@ -149,7 +149,7 @@ describe("oddaj.sh", () => {
   it("resolves a conflict in the register index alone by regenerating it, and goes on", () => {
     const fx = fixture();
     indexConflict(fx);
-    const r = oddaj(fx);
+    const r = handoff(fx);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("scalenie main: tak (konflikt indeksu przeliczony); indeks: bez zmian");
     expect(readFileSync(join(fx.wt, "docs/rejestry-indeks.md"), "utf8")).toBe("indeks: 4\n");
@@ -165,7 +165,7 @@ describe("oddaj.sh", () => {
     mainCommit(fx, "wspolny.txt", "main 2\n");
     write(join(fx.wt, "wspolny.txt"), "gałąź\n");
     git(fx.wt, "commit", "-q", "-am", "feat: wspólny");
-    const r = oddaj(fx);
+    const r = handoff(fx);
     expect(r.status).toBe(3);
     expect(r.stderr).toContain("  docs/rejestry-indeks.md\n  wspolny.txt");
     expect(git(fx.wt, "rev-parse", "-q", "--verify", "MERGE_HEAD")).not.toBe("");
@@ -177,17 +177,17 @@ describe("oddaj.sh", () => {
     mainCommit(fx, "wspolny.txt", "main 2\n");
     write(join(fx.wt, "wspolny.txt"), "gałąź\n");
     git(fx.wt, "commit", "-q", "-am", "feat: wspólny");
-    const r = oddaj(fx);
+    const r = handoff(fx);
     expect(r.status).toBe(3);
     expect(r.stderr).toContain("  wspolny.txt");
     expect(calls(fx)).toEqual([]);
     expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/feat/x"], fx.origin).status).not.toBe(0);
     write(join(fx.wt, "wspolny.txt"), "razem\n");
     git(fx.wt, "add", "wspolny.txt");
-    expect(oddaj(fx).stderr).toContain("trwa scalenie");
+    expect(handoff(fx).stderr).toContain("trwa scalenie");
     git(fx.wt, "commit", "-q", "--no-edit");
     expect(git(fx.wt, "log", "-1", "--format=%B")).toBe(`chore: scalenie main do feat/x\n\n${STOPKA}`);
-    const again = oddaj(fx);
+    const again = handoff(fx);
     expect(again.status, again.stderr).toBe(0);
     expect(again.stdout).toContain("scalenie main: nie trzeba");
   });
@@ -195,7 +195,7 @@ describe("oddaj.sh", () => {
   it("keeps an open PR of the branch instead of opening a second", () => {
     const fx = fixture();
     writeFileSync(join(fx.stub, "list.json"), JSON.stringify([{ number: 7 }]));
-    const r = oddaj(fx);
+    const r = handoff(fx);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("PR #7 ");
     expect(calls(fx).map((x) => x.m)).toEqual(["GET"]);
@@ -204,7 +204,7 @@ describe("oddaj.sh", () => {
   it("--dry-run merges locally but neither pushes nor opens the PR", () => {
     const fx = fixture();
     mainCommit(fx, "docs/rejestr.txt", "a\nb\n");
-    const r = oddaj(fx, ["--dry-run"]);
+    const r = handoff(fx, ["--dry-run"]);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("PR #(dry-run)");
     expect(r.stderr).toContain("[dry-run] git -C");
@@ -219,7 +219,7 @@ describe("oddaj.sh", () => {
     const hook = join(fx.work, ".git", "hooks", "pre-push");
     write(hook, `#!/bin/sh\n[ -e "${fx.root}/raz" ] && exit 0\ntouch "${fx.root}/raz"\necho "fatal: unable to access: Connection reset" >&2\nexit 1\n`);
     chmodSync(hook, 0o755);
-    const r = oddaj(fx);
+    const r = handoff(fx);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stderr).toContain("ponowienie 1 z 4");
     expect(r.stderr).not.toContain("ponowienie 2");
@@ -235,7 +235,7 @@ describe("oddaj.sh", () => {
     write(join(fx.wt, "d.txt"), "d\n");
     git(fx.wt, "add", "-A");
     git(fx.wt, "commit", "-q", "-m", "d");
-    const rej = oddaj(fx);
+    const rej = handoff(fx);
     expect(rej.status).toBe(5);
     expect(rej.stderr).toContain("bez ponowień");
     expect(rej.stderr).not.toContain("ponowienie");
@@ -245,7 +245,7 @@ describe("oddaj.sh", () => {
     const fx = fixture();
     for (const url of ["https://github.com/wl/Repo", "git@github.com:wl/Repo.git", "https://github.com/wl/Repo.git"]) {
       git(fx.work, "remote", "set-url", "origin", url);
-      const r = run("bash", ["-c", `NAZWA=t; . "${join(HERE, "..", "wspolne.sh")}"; repo_of .`], fx.work, { ORKIESTRACJA_REPO: "" });
+      const r = run("bash", ["-c", `NAZWA=t; . "${join(HERE, "..", "common.sh")}"; repo_of .`], fx.work, { ORKIESTRACJA_REPO: "" });
       expect(r.stdout.trim(), url).toBe("wl/Repo");
     }
   });
@@ -263,16 +263,16 @@ function pushed(checks: object = green): Fx & { head: string } {
   return { ...fx, head };
 }
 
-const scal = (fx: Fx, extra: string[] = []): Run => run("bash", [SCAL, ...extra, "42", fx.wt], fx.work, fx.env);
+const mergePr = (fx: Fx, extra: string[] = []): Run => run("bash", [MERGE_PR, ...extra, "42", fx.wt], fx.work, fx.env);
 
-describe("scal.sh", () => {
+describe("merge-pr.sh", () => {
   it("squash-merges a green PR with the full head sha and removes the agent's worktree and branch", () => {
     const fx = pushed();
     mainCommit(fx, "docs/rejestr.txt", "a\nb\n");
     git(fx.work, "worktree", "lock", fx.wt);
-    const r = scal(fx);
+    const r = mergePr(fx);
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout.trim()).toBe(`scal: PR #42 scalony squash, sha ${"f".repeat(40)} (head ${fx.head}); CI 2 zielonych; worktree usunięte: 1; gałęzie: feat/x`);
+    expect(r.stdout.trim()).toBe(`merge-pr: PR #42 scalony squash, sha ${"f".repeat(40)} (head ${fx.head}); CI 2 zielonych; worktree usunięte: 1; gałęzie: feat/x`);
     const c = calls(fx);
     expect(c.map((x) => `${x.m} ${x.ep}`)).toEqual([
       "GET repos/wlasciciel/repo/pulls/42",
@@ -289,7 +289,7 @@ describe("scal.sh", () => {
     const fx = pushed();
     git(fx.work, "branch", "worktree-wt-x", "origin/main");
     git(fx.work, "branch", "worktree-inna", "origin/main");
-    const r = scal(fx);
+    const r = mergePr(fx);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("gałęzie: feat/x worktree-wt-x");
     expect(run("git", ["rev-parse", "-q", "--verify", "refs/heads/worktree-wt-x"], fx.work).status).not.toBe(0);
@@ -303,7 +303,7 @@ describe("scal.sh", () => {
     ["no checks", { check_runs: [] }, "brak check-runs"],
   ])("stops on %s without merging", (_name, checks, line) => {
     const fx = pushed(checks);
-    const r = scal(fx);
+    const r = mergePr(fx);
     expect(r.status).toBe(3);
     expect(r.stderr).toContain(line);
     expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
@@ -321,7 +321,7 @@ describe("scal.sh", () => {
     writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ state: "open", merged: false, head: { sha: head, ref: "feat/x" }, base: { ref: "main" } }));
     writeFileSync(join(fx.stub, "checks.json"), JSON.stringify(green));
     mainCommit(fx, "packages/sim/src/a.ts", "export const a = 3;\n");
-    const r = scal({ ...fx, head } as Fx);
+    const r = mergePr({ ...fx, head } as Fx);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stderr).not.toContain("main ruszył");
     expect(calls(fx).some((x) => x.m === "PUT")).toBe(true);
@@ -330,7 +330,7 @@ describe("scal.sh", () => {
   it("stops when main moved in sim, engine or app since the branch's merge base", () => {
     const fx = pushed();
     mainCommit(fx, "packages/sim/src/a.ts", "export const a = 3;\n");
-    const r = scal(fx);
+    const r = mergePr(fx);
     expect(r.status).toBe(4);
     expect(r.stderr).toContain("main ruszył w sim/engine/app");
     expect(r.stderr).toContain("  packages/sim/src/a.ts");
@@ -342,7 +342,7 @@ describe("scal.sh", () => {
     const other = git(fx.work, "rev-parse", "origin/main");
     writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ state: "open", merged: false, head: { sha: other, ref: "feat/x" }, base: { ref: "main" } }));
     writeFileSync(join(fx.stub, "checks.json"), JSON.stringify(green));
-    const r = scal(fx);
+    const r = mergePr(fx);
     expect(r.status).toBe(2);
     expect(r.stderr).toContain("to nie head PR-a");
     expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
@@ -351,14 +351,14 @@ describe("scal.sh", () => {
   it("stops on a PR that is not open", () => {
     const fx = pushed();
     writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ state: "closed", merged: true, head: { sha: fx.head, ref: "feat/x" }, base: { ref: "main" } }));
-    const r = scal(fx);
+    const r = mergePr(fx);
     expect(r.status).toBe(2);
     expect(calls(fx)).toHaveLength(1);
   });
 
   it("--dry-run checks everything but neither merges nor removes anything", () => {
     const fx = pushed();
-    const r = scal(fx, ["--dry-run"]);
+    const r = mergePr(fx, ["--dry-run"]);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("sha (dry-run)");
     expect(r.stderr).toContain("[dry-run] gh api -X PUT repos/wlasciciel/repo/pulls/42/merge -f merge_method=squash");
@@ -370,7 +370,7 @@ describe("scal.sh", () => {
 
   it("never removes the worktree it runs in", () => {
     const fx = pushed();
-    const r = run("bash", [SCAL, "42", fx.work], fx.work, fx.env);
+    const r = run("bash", [MERGE_PR, "42", fx.work], fx.work, fx.env);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stderr).toContain("pomijam bieżący albo główny worktree");
     expect(existsSync(fx.work)).toBe(true);
