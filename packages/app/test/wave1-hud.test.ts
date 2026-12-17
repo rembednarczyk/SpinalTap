@@ -161,6 +161,9 @@ describe("scanner view models", () => {
     const sign = { ...base, id: 36 } as unknown as Entity;
     expect(scanTargetVm(sign, "en")).toMatchObject({ kind: "device", name: "Device", faction: null });
     expect(scanTargetVm(sign, "pl")).toMatchObject({ name: "Urządzenie" });
+    const drone = { ...base, id: 38, device: { kind: "drone" }, scoutDrone: { rank: 0, hits: 0, falling: 0, leaving: false }, faction: "tessen" } as unknown as Entity;
+    expect(scanTargetVm(drone, "en")).toMatchObject({ kind: "drone", name: "Tessen drone", faction: "Tessen security", hostile: true });
+    expect(scanTargetVm(drone, "pl")).toMatchObject({ name: "Dron Tessenu" });
     const camera = { ...base, id: 35, key: "docks-camera-1" } as unknown as Entity;
     expect(scanTargetVm(camera, "en")).toMatchObject({ kind: "camera", name: "Security camera" });
   });

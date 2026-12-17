@@ -59,6 +59,8 @@ export const passerBy = (id: number, locale: Locale): { name: string; profile: s
  * recognised by its key or tag until the simulation names the kind (see the report).
  */
 export const scanKind = (e: Entity): HackTargetKind => {
+  // Tessen's scout drone over her (ADR-0116 stage 7c): a kind of its own, with its own list of hacks.
+  if (e.scoutDrone) return "drone";
   const label = `${e.key ?? ""} ${e.tag ?? ""}`;
   if (/camera|kamera/i.test(label)) return "camera";
   if (e.health && (e.ai || e.civilian || e.enemy || e.escort || e.sniper || e.interactable?.kind === "dialogue" || e.interactable?.kind === "shop")) return "person";
@@ -70,6 +72,7 @@ export const scanTargetVm = (e: Entity, locale: Locale): ScanTargetVm => {
   const hostile = e.ai !== undefined || e.enemy !== undefined || e.sniper !== undefined;
   const faction = e.faction ? translate(locale, FACTIONS[e.faction]) : null;
   if (kind === "camera") return { id: e.id, kind, name: translate(locale, "scan.camera"), faction, profile: null, hostile: false };
+  if (kind === "drone") return { id: e.id, kind, name: translate(locale, "scan.name.drone"), faction, profile: null, hostile: true };
   if (kind === "device") return { id: e.id, kind, name: translate(locale, e.interactable?.kind === "terminal" ? "scan.terminal" : "scan.device"), faction, profile: null, hostile: false };
   const dialogue = e.interactable?.dialogueId;
   // Mori carries a title, so her name comes from the catalog in the player's language (G-248).
