@@ -42,8 +42,7 @@ describe("bare terrain on the shops' land of Podzamcze (G-536, G-540)", () => {
     ["the stops by Szkolna", [848, 878, 487, 526], 27],
     ["the block between Lubartowska and the Bazar", [606, 662, 386, 461], 53],
     ["the dairy cooperative's yard", [520, 530, 417, 474], 31],
-    // A third sample (645.75; 578.25) since Podzamcze's ways come from one extract with the Czechówka valley (ADR-0114 E5, G-1326).
-    ["the kiosks by the car park w227679484", [636, 650, 559, 580], 3],
+    ["the kiosks by the car park w227679484", [636, 650, 559, 580], 2],
     ["the shops by Ruska", [676, 715, 566, 580], 41],
   ])("leaves at most a sliver of %s bare", (_, box, most) => {
     const left = bare.filter((p) => inBox(p, box));

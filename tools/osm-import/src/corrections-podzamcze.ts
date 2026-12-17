@@ -206,11 +206,16 @@ const LAWN_KIOSKS = area("trawnik-przy-kioskach", LAWN, [
   635, 570, 635.5, 569.25, 638, 568, 639, 568, 639.5, 567.5, 641, 567.75, 641, 581, 638.5, 581, 637.25, 580, 637, 578.5, 635.5, 575.5, 635.75, 572.5,
 ], "trawnik pod drzewami na zachód od kiosków przy parkingu w227679484 na ortofoto PZGiK, w OSM bez obszaru");
 
-/** The pavement round the same kiosks, east of the lawn, to the footway by the street. */
+/**
+ * The pavement round the same kiosks, east of the lawn, to the footway by the street. Its north-east
+ * corners lie 0.5 m under the sidewalk w227665955, which bends at (646.8; 577.9) towards (640.7; 580.5)
+ * since the Czechówka valley's newer extract (ADR-0114 E5, G-1326): on the older line they left a
+ * 0.5 m sample bare between the setts and the sidewalk.
+ */
 const FRONT_KIOSKS = area("kioski-przy-parkingu", SETTS, [
   641, 568, 641.75, 568.5, 642.25, 570, 646.25, 568.25, 645.25, 565.5, 644, 565.5, 642.68, 563.7, 643.15, 563.51, 646.27, 562.26, 644.99, 559.1,
-  644.68, 558.33, 647, 558.25, 648.25, 559.5, 649.5, 563.5, 650.5, 565, 650.5, 566, 651.5, 567.5, 651.5, 570.5, 651, 571, 651, 573, 650.25, 574.5,
-  647.5, 577.25, 646.5, 577.5, 646, 578.25, 642.5, 580, 641.5, 581, 641, 581,
+  644.68, 558.33, 647, 558.25, 648.25, 559.5, 649.5, 563.5, 650.5, 565, 650.5, 566, 651.5, 567.5, 651.5, 570.5, 651, 571, 651, 573, 650.5, 574.75,
+  647.75, 577.75, 646.75, 578, 645.25, 579, 642.5, 580, 641.5, 581, 641, 581,
 ], "kostka wokół kiosków przy parkingu w227679484 na ortofoto PZGiK, w OSM bez nawierzchni");
 
 /** The strips along the shops by Ruska (w407019272 among them), between their walls and the street. */
