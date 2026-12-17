@@ -155,6 +155,11 @@ describe("ci-czekaj.sh", () => {
     const none = ci(fx, ["42"], { ORKIESTRACJA_BEZ_RUNOW: "0" });
     expect(none.status).toBe(4);
     expect(none.stdout).toBe(`ci: brak check-runów po 0 s; PR #42 sha ${SHA} (CI nie ruszyło?)\n`);
+    const slow = fixture();
+    checks(slow, { check_runs: [] });
+    writeFileSync(join(slow.stub, "checks.delay"), "1.1");
+    const late1 = ci(slow, ["42"], { ORKIESTRACJA_BEZ_RUNOW: "0" });
+    expect(late1.stdout, "G-1299: komunikat podaje próg, nie zegar").toBe(`ci: brak check-runów po 0 s; PR #42 sha ${SHA} (CI nie ruszyło?)\n`);
     const late = fixture();
     checks(late, { check_runs: [] }, "checks.poll1.json");
     checks(late, runsOf(["unit", "completed", "success"]));
