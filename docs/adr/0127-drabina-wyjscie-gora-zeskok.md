@@ -10,7 +10,7 @@ Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytko
 ## Decyzja
 1. **Kontrakt.** `Transform.ladderOut?: { kind: "top" | "off"; t: number }` w `core/src/ports/types.ts`: `top` to wyjście górą, `off` to zeskok z drabiny (puszczenie w dół lub w bok); `t` w sekundach od początku, pole nieobecne poza tym. Bez nowej komendy i bez zdarzenia.
 2. **Wyjście górą.** Długość `STEP_OFF_TIME` rośnie z 0,6 s do `LADDER_TOP_TIME` (propozycja 1,2 s, do ustalenia po pytaniu 1), a droga `mantle.from → to` idzie krzywą bioder z klipu (tabela 8 do 10 punktów w `sim`, jak `ROLL_PATH` w ADR-0126). Sterowanie podczas wyjścia jak dziś w mantlu: bez ruchu, kamera swobodna w granicach tułowia.
-3. **Zeskok.** Puszczenie drabiny klawiszem „w dół” na wysokości powyżej `LADDER_DROP_MIN` = 1,5 m nad ziemią gra `off` przez `LADDER_OFF_TIME` = 0,5 s (klip przycięty do odbicia i fazy lotu, lądowanie obsługuje istniejący klip lądowania z ADR-0021). Poniżej progu bez zmian: zwykłe zejście na ziemię.
+3. **Zeskok.** Dotychczasowe puszczenie drabiny przyciskiem skoku (odbicie od ściany i spadek bez zmian, bez nowego wejścia; odpowiedź użytkownika 2) wyżej niż `LADDER_DROP_MIN` = 1,5 m nad podłogą pod postacią gra `off` przez `LADDER_OFF_TIME` = 0,5 s albo do wcześniejszego lądowania (klip przycięty do fazy lotu, 1,45-1,75 s „Jumping Down”, z pochyleniem tułowia odwróconym od ściany; lądowanie obsługuje istniejący klip lądowania z ADR-0021). Poniżej progu bez zmian.
 4. **Klipy.** Wpisy `ladderTop` i `ladderOff` w sekcji `body` manifestu, przycięte polem `window` (jak `dodgeRoll`), `hipsFrom: "first"`. Renderer (`clips/ladder-clips.ts`) gra je od `ladderOut.t` z prędkością `klip / czas sim`, bierze z bioder tylko wysokość i pochylenie (drogę robi symulacja). Wejście i wyjście z klipu z wagą rampy 0,12 s, jak w ADR-0126.
 5. **Stan i zapis.** `mantle` jest już w stanie gracza. Jeśli `StanceSnapshot` go zapisuje, zmiana długości nie zmienia schematu i `SAVE_SCHEMA_VERSION` zostaje (64). Jeśli zapis go nie obejmuje, nowy `ladderOut` też go nie dostaje (gra zapisana na drabinie wczytuje się na drabinie). Potwierdza etap 1 grepem po `mantle` w `packages/persistence` i `core/src/save`.
 6. **Kolejność systemów.** Bez zmian w `createSystems()`: `ladder-system` już poprzedza `movementSystem`.
@@ -18,7 +18,7 @@ Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytko
 ## Test przyjęcia
 - Test `sim`: pełne wyjście górą trwa `LADDER_TOP_TIME`, kończy na `l.exit` z błędem poniżej 1 cm, `ladderOut` znika po końcu; zeskok z 3 m daje `off` 0,5 s, z 1 m nie daje.
 - Test obrazu (`engine`): stopa na krawędzi nie przesuwa się o więcej niż 3 cm względem świata między 60% a 100% klipu.
-- `pnpm dowod`: „pada bez zmiany, przechodzi z nią” dla wyjścia górą i zeskoku; jeden spec e2e z drabiną Pawilonu Alchemii (`content/alchemia/pavilion.ts`) i migawka obejrzana przed commitem.
+- `pnpm dowod`: „pada bez zmiany, przechodzi z nią” dla wyjścia górą i zeskoku; zrzuty zeskoku z drabiny Pawilonu Alchemii (`content/alchemia/pavilion.ts`) obejrzane przed commitem (spec e2e zeskoku poza repozytorium: sprawdzał tylko stan symulacji, a grupa E2E(3) jest blisko limitu jobu).
 - Hash: skrypty złotego hasha wchodzą na drabinę tylko wtedy, gdy któryś ją zawiera (etap 1 sprawdza grepem). Przy zawartej drabinie hash zmienia się przez dłuższy `mantle`, zapisuje go orkiestrator ręcznie z przyczyną.
 
 ## Konsekwencje
@@ -28,7 +28,7 @@ Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytko
 
 ## Etapy (każdy osobny PR, ok. 80 tur)
 1. Kontrakt `ladderOut`, pomiar klipów, `LADDER_TOP_TIME`, krzywa bioder, test `sim`, wyjście górą w obrazie.
-2. Zeskok `off`, próg wysokości, przycięcie klipu, dowód i e2e.
+2. Zeskok `off`, próg wysokości, przycięcie klipu, dowód (bez speca e2e: test sim i test obrazu w engine; weryfikacja 17.12).
 
 ## Pytania do użytkownika
 Odpowiedzi użytkownika (17.12): 1. B, wyjście górą przycięte do ok. 1,2 s. 2. Tylko animacja puszczenia drabiny powyżej 1,5 m, bez nowej mechaniki.
