@@ -3745,6 +3745,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: AI / NPC (sim/src/systems/ai)
 - Test przyjęcia: firstDivergence null i ten sam stan alerted po wczytaniu w chwili alarmu
+- 17.12: weryfikator e3c r2 potwierdza, nadal otwarte; hash przy wczytaniu zgodny, możliwa normalizacja.
 
 ### G-1376 Ping na dronie zwiadowczym nie oznacza drugiego drona; Chain na dronach bez testu
 - Ważność: S4 · Zasięg: quickhacki, drony zwiadowcze (ADR-0116 7c)
