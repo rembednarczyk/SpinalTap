@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1410 Strażnik Tessen zgłasza własne potrącenie autem, a uderzony pieszo nie zgłasza
+- Ważność: S4 · Zasięg: policja, strażnicy Tessen
+- Opis: Po ADR-0116 8c strażnik potrącony autem jest świadkiem (hitAndRun, heat 1); uderzony pieszo tylko walczy. Asymetria do decyzji w 8c2 (policeAssault). Weryfikator 8c, 17.12.
+- Status: naprawione (17.12, 1804 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: decyzja 8c2 i spójna reguła dla obu przypadków
+
+### G-1409 Strzał zza kierownicy w obsadzony radiowóz daje dwa zgłoszenia i dwa toasty
+- Ważność: S4 · Zasięg: policja, strzał z auta w radiowóz
+- Opis: Jeden strzał zza kierownicy trafiający obsadzony radiowóz daje w tym samym kroku assault (police-shots.ts) i driveBy od tej samej załogi: dwa toasty „Patrol widział…”. Reputacja nie liczy się podwójnie (driveBy bez kosztu). Weryfikator ADR-0116 8c, 17.12.
+- Status: naprawione (17.12, 1804 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: jeden strzał w radiowóz: jedno zgłoszenie załogi
+
 ### G-1299 tools/orkiestracja ci-stan.test.ts:157 niestabilny: oczekuje „po 0 s”, dostaje „po 1 s”
 - Ważność: S3 · Zasięg: test jednostkowy tools/orkiestracja, losowo w CI i lokalnie
 - Opis: tools/orkiestracja/test/ci-stan.test.ts:157 (stop z kodem 4 bez check-runów): wynik zależy od zegara ściennego, na granicy sekundy komunikat ma „po 1 s” zamiast „po 0 s”. Poprawka: zegar wstrzyknięty albo asercja bez liczby sekund.

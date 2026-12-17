@@ -3976,20 +3976,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools, generator mapy)
 - Test przyjęcia: stopień dachu VIVO ok. 12–13 m nad gruntem ze ścieżką i drzewami; klucze skanu przy VIVO znikają
 
-### G-1409 Strzał zza kierownicy w obsadzony radiowóz daje dwa zgłoszenia i dwa toasty
-- Ważność: S4 · Zasięg: policja, strzał z auta w radiowóz
-- Opis: Jeden strzał zza kierownicy trafiający obsadzony radiowóz daje w tym samym kroku assault (police-shots.ts) i driveBy od tej samej załogi: dwa toasty „Patrol widział…”. Reputacja nie liczy się podwójnie (driveBy bez kosztu). Weryfikator ADR-0116 8c, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: jeden strzał w radiowóz: jedno zgłoszenie załogi
-
-### G-1410 Strażnik Tessen zgłasza własne potrącenie autem, a uderzony pieszo nie zgłasza
-- Ważność: S4 · Zasięg: policja, strażnicy Tessen
-- Opis: Po ADR-0116 8c strażnik potrącony autem jest świadkiem (hitAndRun, heat 1); uderzony pieszo tylko walczy. Asymetria do decyzji w 8c2 (policeAssault). Weryfikator 8c, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: decyzja 8c2 i spójna reguła dla obu przypadków
-
 ### G-1411 Śmierć potrąconego bez świadka, gdy graczka odjeżdża
 - Ważność: S4 · Zasięg: policja, potrącenie ze skutkiem śmiertelnym
 - Opis: murder z atWheel zgłaszany tylko, gdy auto stoi przy świadku; przy odjeździe (strażnik 29–48 m, załoga poza stożkiem) nikt nie widzi śmierci. Brak testu murder z atWheel przy załodze radiowozu. Autor i weryfikator ADR-0116 8c, 17.12.
@@ -4176,7 +4162,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1437 Strażnik dodany w scenie testowej nie trafia do zapisu
 - Ważność: S4 · Zasięg: sim/test takedown-scenes.patrol
 - Opis: Strażnik dodany przez takedown-scenes.patrol nie jest zapisywany, więc testy zapisu z tą sceną nie mogą porównać pełnego skrótu. Autor 8d1, 17.12.
-- Status: zgłoszone
+- Status: duplikat G-1407; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: scena z dodanym strażnikiem przechodzi zapis i wczytanie z tym samym skrótem
 
