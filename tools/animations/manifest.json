@@ -257,6 +257,29 @@
       "fps": 15,
       "hipsFrom": "last",
       "until": 6.5
+    },
+    "punch": {
+      "file": "combat/Punching.fbx",
+      "mode": "pose"
+    },
+    "punchCross": {
+      "file": "combat/Cross Punch.fbx",
+      "mode": "pose"
+    },
+    "takePunch": {
+      "file": "combat/Taking Punch.fbx",
+      "mode": "delta",
+      "fps": 20
+    },
+    "fightIdle": {
+      "file": "combat/Fight Idle.fbx",
+      "mode": "pose",
+      "fps": 15
+    },
+    "guardBody": {
+      "file": "combat/Body Block.fbx",
+      "mode": "pose",
+      "fps": 15
     }
   }
 }

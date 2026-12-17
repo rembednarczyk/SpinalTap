@@ -45,6 +45,10 @@ export const ICON_PATHS: Readonly<Record<ItemIconKey, IconDrawing>> = {
     body: ["M2.94 26.94l6-6 2.12 2.12-6 6z", "M9.15 21.15Q18 11.5 29.2 2.8Q21 14 10.85 22.85z"],
     line: ["M8.4 20.4l3.2 3.2", "M4.5 26.5l1 1M6.5 24.5l1 1"],
   },
+  fist: {
+    body: ["M7 12.5h15a3 3 0 0 1 3 3v7a5 5 0 0 1-5 5h-9.5a3.5 3.5 0 0 1-3.5-3.5z", "M10.5 29h9v2.5h-9z"],
+    line: ["M12 12.5v5M16.5 12.5v5M21 12.5v5", "M7 19.5h8.5a2 2 0 0 1 0 4H9"],
+  },
   "ammo-9mm": {
     body: [
       "M7.2 15h4.6v11H7.2z",

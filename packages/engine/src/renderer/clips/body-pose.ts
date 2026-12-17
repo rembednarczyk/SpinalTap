@@ -2,6 +2,7 @@ import { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
+import { poseFists, punchTaken } from "./fist-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
@@ -34,6 +35,8 @@ interface BodyState {
   flinch: number;
   hit: number | null;
   hitAmount: number;
+  /** The hit is a blow taken unguarded (a stagger came with it): “Taking Punch” instead of the hit reaction (ADR-0125). */
+  punched: boolean;
   /** The hips' sideways shift laid on last frame: nothing else sets the body's x each frame (a car's clip does; `restBodyShift`). */
   shift: number;
 }
@@ -42,7 +45,7 @@ const states = new WeakMap<CharacterRig, BodyState>();
 const stateOf = (rig: CharacterRig, idle: number): BodyState => {
   let s = states.get(rig);
   if (!s) {
-    s = { idle, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, shift: 0 };
+    s = { idle, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, shift: 0 };
     states.set(rig, s);
   }
   return s;
@@ -104,14 +107,16 @@ const poseHit = (rig: CharacterRig, s: BodyState, dt: number): number => {
   if (jump > 0.2) {
     s.hit = 0;
     s.hitAmount = Math.min(1, jump);
+    s.punched = rig.stagger > 0;
   } else if (s.hit !== null) s.hit += dt;
   if (s.hit === null) return 0;
-  if (s.hit >= BODY_CLIPS.hit.cycle) {
+  const punch = s.punched ? punchTaken(s.hit) : null;
+  if ((s.punched && !punch) || (!s.punched && s.hit >= BODY_CLIPS.hit.cycle)) {
     s.hit = null;
     return 0;
   }
-  const f = sampleBody(BODY_CLIPS.hit, s.hit, false);
-  const k = s.hitAmount;
+  const f = punch ? punch.frame : sampleBody(BODY_CLIPS.hit, s.hit, false);
+  const k = s.hitAmount * (punch ? punch.fade : 1);
   const b = rig.body;
   const x = turnAboutHips(rig, Quaternion.Slerp(Quaternion.Identity(), f.chest, k).multiply(rotationOf(b)), 1, f.hips.scale(k));
   turnTowards(rig.head, Quaternion.Slerp(Quaternion.Identity(), f.head, k).multiply(rotationOf(rig.head)), 1);
@@ -197,7 +202,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.idle = 0;
     s.hit = null;
   }
-  const shift = alive ? poseIdle(rig, s, target, dt) + poseAir(rig, speed, dt) + poseHit(rig, s, dt) + poseRecoil(rig, dt) : 0;
+  const shift = alive ? poseIdle(rig, s, target, dt) + poseFists(rig, Math.max(0, 1 - speed / STANDING)) + poseAir(rig, speed, dt) + poseHit(rig, s, dt) + poseRecoil(rig, dt) : 0;
   if (alive) poseLadder(rig);
   rig.body.position.x += shift - s.shift;
   s.shift = shift;

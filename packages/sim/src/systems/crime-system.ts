@@ -27,6 +27,7 @@ import {
 import { SECURITY_ENTRIES } from "../content/devices";
 import type { Entity, WitnessCall } from "../world/components";
 import type { Offence, SimContext, StreetDisturbance, System } from "../world/context";
+import { weaponShown } from "../world/player-weapon";
 import { reinforcementEntity, securityKey } from "../world/reinforcements";
 import { crewKeys } from "../world/police-crew";
 import { chaseGoal } from "../world/police-chase";
@@ -279,7 +280,7 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
 /** The player aims a drawn weapon at a civilian from close by: it drops the phone and cowers. */
 const aimedAt = (player: Entity, c: Entity): boolean => {
   const w = player.combatant;
-  if (!w || !w.weapon || w.holstered) return false;
+  if (!weaponShown(w)) return false;
   if (Math.hypot(c.position.x - player.position.x, c.position.z - player.position.z) > INTIMIDATE_RANGE) return false;
   return Math.abs(angleTo({ x: player.position.x, z: player.position.z, yaw: player.yaw }, c.position.x, c.position.z)) <= INTIMIDATE_CONE;
 };

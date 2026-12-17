@@ -331,7 +331,8 @@ export const animateRig = (rig: CharacterRig, speed: number, dt: number, crouch 
     reachForRungs(rig, rig.climbBlend, rig.ladder);
     climbLegs(rig, rig.climbBlend);
   }
-  if (rig.aiming && rig.melee) applySwingBody(rig);
+  // Bare fists take the body from their clips (ADR-0125): no weapon swing twists it.
+  if (rig.aiming && rig.melee && !rig.fists) applySwingBody(rig);
   applyStagger(rig, dt);
 };
 

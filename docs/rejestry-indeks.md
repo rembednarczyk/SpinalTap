@@ -23,11 +23,12 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 16.12 (51):
+Decyzje z 7 dni do 16.12 (52):
 - 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
 - 16.12 · Tolerancja gangu po przestępstwie na jego terenie (16.12, ADR-0116/ADR-0091)
 - 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
 - 16.12 · Sieć ulic per dzielnica (16.12, ADR-0114 E4 cz.3)
+- 16.12 · Walka wręcz z klipów Mixamo (16.12, ADR-0125)
 - 16.12 · Animacje Mixamo z Dysku i kandydaci (16.12)
 - 16.12 · Walka wręcz: pięści i broń biała (16.12)
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
@@ -615,7 +616,7 @@ Decyzje z 7 dni do 16.12 (51):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (169: data · początek wpisu)
+## Decyzje (170: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -782,6 +783,7 @@ Decyzje z 7 dni do 16.12 (51):
 - 13.12 · Łup schowanego ciała (13.12)
 - 13.12 · Tessen we wszystkich dzielnicach (13.12)
 - 16.12 · Sieć ulic per dzielnica (16.12, ADR-0114 E4 cz.3)
+- 16.12 · Walka wręcz z klipów Mixamo (16.12, ADR-0125)
 - 16.12 · Animacje Mixamo z Dysku i kandydaci (16.12)
 - 16.12 · Walka wręcz: pięści i broń biała (16.12)
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)

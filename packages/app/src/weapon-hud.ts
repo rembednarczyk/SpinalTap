@@ -28,7 +28,8 @@ export const createWeaponHud = () => {
     const slots: WeaponSlotVm[] = WEAPON_SLOTS.map((slot) => {
       const uid = equipment[slot];
       const item = uid === null ? undefined : findItem(inventory, uid);
-      const weapon = item && isWeaponId(item.def) ? item.def : null;
+      // The melee slot with no weapon in it holds the fists (ADR-0125).
+      const weapon = item && isWeaponId(item.def) ? item.def : slot === "melee" ? "fists" : null;
       const def = weapon ? WEAPON_CATALOG[weapon] : null;
       return { slot, key: KEYS[slot], name: def?.name ?? null, rarity: def && item ? item.rarity : null, icon: weapon ? WEAPON_ICONS[weapon] : null };
     });
