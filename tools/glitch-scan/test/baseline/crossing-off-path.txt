@@ -1,4 +1,5 @@
 # crossing-off-path: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-1-0 511,198
 krakowskie-2-0 431,-24
 krakowskie-2-0 385,-22
 krakowskie-2-1 385,-20

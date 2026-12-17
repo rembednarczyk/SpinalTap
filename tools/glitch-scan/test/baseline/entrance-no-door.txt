@@ -1,4 +1,6 @@
 # entrance-no-door: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-1-2 512,652
+czechowka-1-2 500,665
 krakowskie-0-1 -143,32
 krakowskie-1-0 156,-265
 krakowskie-2-0 427,-245

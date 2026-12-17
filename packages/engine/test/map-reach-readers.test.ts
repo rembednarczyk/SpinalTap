@@ -1,6 +1,6 @@
 import { MEMORIAL_CLEAR, REMEMBRANCE_PLACES, SCENE_LAMP_GROUPS, type SceneLamp, type SceneLampGroup } from "@seki/sim";
 import { BUILDING_OVERHANG, CANOPY_POST, LUBLIN_CHUNKS, type LublinBuildingData, MAP_REACH, canopyPosts } from "@seki/sim/lublin";
-import { CONTENT_REACH } from "@seki/sim/map-tiles";
+import { CONTENT_REACH, RENDERER_READ_REACH } from "@seki/sim/map-tiles";
 import { tileOfBounds } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { BELL_TOWERS } from "../src/renderer/mapcity/landmarks/bell-towers";
@@ -295,6 +295,8 @@ describe("the tiles a tile's content reads, round the chunks the renderer draws 
     // The readers' reaches are the engine's one source (`render-readers.ts`, B3c6d1e step 6), `pnpm ring:edge`'s too.
     expect(RENDER_READERS).toEqual({ landmarks: LANDMARK_CONTEXT, spans: SPAN_MAX + AT_SLACK, views: 2 * AT_SLACK, poles: STREET_REACH + 2 * AT_SLACK, steps: RUN_REACH + 2 * AT_SLACK, remembrance: BUILDING_OVERHANG + MEMORIAL_CLEAR + SPAN_MAX });
     expect(RENDER_CONTEXT).toBe(RENDER_READERS.remembrance);
+    // The bake's reach round a tile's chunks (G-1333): the rows hold it across a seam the content does not cross.
+    expect(RENDERER_READ_REACH).toBe(RENDER_CONTEXT);
     expect(unheld(CONTENT_REACH)).toEqual([]);
   });
 

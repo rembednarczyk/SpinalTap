@@ -46,6 +46,8 @@ export interface Span {
   readonly seed: number;
   /** The places of remembrance its building's signs keep off (G-943): its billboard and curtain too. */
   readonly remembrance?: MapBuilding["remembrance"];
+  /** Another footbridge of the same building hangs within FOOTBRIDGE_GAP: this span carries none. */
+  readonly footbridgeless?: true;
 }
 
 /** Narrowest and widest street a span crosses, metres. */
@@ -53,6 +55,11 @@ export const SPAN_MIN = 5;
 export const SPAN_MAX = 34;
 /** Share of main spans over a busy street that get a footbridge (a few in the whole city). */
 const FOOTBRIDGE_CHANCE = 0.12;
+/**
+ * Least distance between two footbridges of one building, metres (ADR-0114 E5): a corner building
+ * or an L-shaped one could hang two over the same crossing, 8 and 21 m apart; the first one stays.
+ */
+export const FOOTBRIDGE_GAP = 40;
 
 const along = (w: Wall): P2 => ({ x: (w.b.x - w.a.x) / w.length, z: (w.b.z - w.a.z) / w.length });
 
@@ -85,7 +92,21 @@ export const findSpans = (f: FacadeFrame, across: AcrossAt): Span[] => {
       }
     });
   }
-  return out;
+  return spacedFootbridges(out);
+};
+
+const midpoint = (s: Span): P2 => ({ x: (s.a.x + s.b.x) / 2, z: (s.a.z + s.b.z) / 2 });
+
+/** A building's spans with the footbridges closer than FOOTBRIDGE_GAP to an earlier one left off. */
+const spacedFootbridges = (spans: Span[]): Span[] => {
+  const kept: P2[] = [];
+  return spans.map((s) => {
+    if (spanFootbridge(s) === null) return s;
+    const m = midpoint(s);
+    if (kept.some((k) => Math.hypot(k.x - m.x, k.z - m.z) < FOOTBRIDGE_GAP)) return { ...s, footbridgeless: true };
+    kept.push(m);
+    return s;
+  });
 };
 
 const DARK: Rgba = hexColor("#15161b");
@@ -276,7 +297,7 @@ const billboardFrame = (sink: MeshSink, s: Span, bb: Billboard): void => {
 /** A footbridge over a main span, or null: a few in the city, two to four storeys up. */
 export const spanFootbridge = (s: Span): { y: number; ring: P2[] } | null => {
   const rand = prng(Math.floor(s.seed * 0xfffffff) ^ 0xf00b);
-  if (!s.main || s.clutter < 0.6 || s.width < 7 || s.width > 24 || rand() > FOOTBRIDGE_CHANCE) return null;
+  if (!s.main || s.footbridgeless || s.clutter < 0.6 || s.width < 7 || s.width > 24 || rand() > FOOTBRIDGE_CHANCE) return null;
   // Two to four storeys up (the second storey starts some 6 m over the street), under both cornices.
   const y = Math.min(s.base + 6 + rand() * 5, s.top - 3.2);
   if (y < s.base + 5.5) return null;

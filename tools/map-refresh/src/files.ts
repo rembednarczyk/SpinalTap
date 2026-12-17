@@ -30,7 +30,7 @@ export const fileTable = (root: string, dirs: readonly string[] = WATCHED_DIRS):
 };
 
 /** The manifests whose `fetched` dates change with every download of the same files. */
-export const DATED_MANIFESTS = ["data/gugik/sources.json", "data/orto/sources.json", "data/osm/sources.json"] as const;
+export const DATED_MANIFESTS = ["data/gugik/sources.json", "data/orto/sources.json", "data/osm/sources/tiles.json"] as const;
 
 const undated = (v: unknown): unknown => {
   if (Array.isArray(v)) return v.map(undated);

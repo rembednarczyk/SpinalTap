@@ -1,4 +1,10 @@
 # water-under-grass: grid 10 m (x,z = the square's corner at its least x and z)
+czechowka-1-0 400,350
+czechowka-1-0 410,350
+czechowka-1-0 420,350
+czechowka-1-0 400,360
+czechowka-1-0 410,360
+czechowka-1-0 420,360
 nabrzeze-0-0 2360,60
 nabrzeze-0-0 2360,70
 nabrzeze-0-0 2370,70

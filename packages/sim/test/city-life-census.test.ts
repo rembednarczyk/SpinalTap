@@ -21,6 +21,8 @@ const FLOOR: Census = {
   kanal: { people: 12, hebi: 9, hides: 1, spots: 7 },
   targ: { people: 11, hebi: 11, hides: 0, spots: 7 },
   doki: { people: 2, hebi: 0, hides: 10, spots: 7 },
+  // Raw (ADR-0114 E5): nobody placed until the full card.
+  czechowka: { people: 0, hebi: 0, hides: 0, spots: 0 },
 };
 
 /** Metres from the clinic's wake spot to the nearest Hebi on 18.11: the Bramowa patrol. */
