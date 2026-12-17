@@ -191,6 +191,30 @@ describe("map city batches (ADR-0044)", () => {
     expect(city.meshes.some((m) => m.name.startsWith("map-ground"))).toBe(true);
   });
 
+  it("draws the terrain one mesh per map tile, its chunks' grids in it, and builds a tile again as a chunk leaves (17.12)", () => {
+    const city = makeCity();
+    const grid = (originX: number) => ({ originX, originZ: 0, cell: 5, cols: 9, rows: 9, heights: Array.from({ length: 81 }, (_, i) => (i % 9) * 0.5) });
+    const terrains = () => city.meshes.filter((m) => m.name.startsWith("map-terrain")).map((m) => [m.name, m.getTotalVertices()] as const);
+    // Two grids in tile 0_0 (256 m), one in tile 1_0.
+    city.spawn(1, { kind: "terrain", grid: grid(0) }, { x: 0, y: 0, z: 0 });
+    city.spawn(2, { kind: "terrain", grid: grid(100) }, { x: 0, y: 0, z: 0 });
+    city.spawn(3, { kind: "terrain", grid: grid(300) }, { x: 0, y: 0, z: 0 });
+    city.flush();
+    const both = terrains();
+    expect(both.map(([n]) => n)).toEqual(["map-terrain-0_0", "map-terrain-1_0"]);
+    expect(city.stats.terrains).toBe(3);
+    city.despawn(1);
+    city.flush();
+    const one = terrains();
+    expect(one.map(([n]) => n).sort()).toEqual(["map-terrain-0_0", "map-terrain-1_0"]);
+    // The tile kept the other chunk's grid: as many vertices as the tile of one grid.
+    expect(one.find(([n]) => n === "map-terrain-0_0")![1]).toBe(one.find(([n]) => n === "map-terrain-1_0")![1]);
+    expect(both[0]![1]).toBeGreaterThan(one[0]![1]);
+    city.despawn(2);
+    city.flush();
+    expect(terrains().map(([n]) => n)).toEqual(["map-terrain-1_0"]);
+  });
+
   // The generated Lublin in two parts, each a test of its own: the whole city in one test took
   // 15-16 s of the 20 s limit on slow CI runners (ADR-0083), 95% of it the ground of every cell.
   // One part is Krakowskie Przedmieście round Plac Litewski with Nabrzeże (1.7 km east, touching no
