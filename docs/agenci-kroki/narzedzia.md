@@ -49,6 +49,8 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm merge-pr`: Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
 - `pnpm ci:wait`: pnpm ci:wait: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
 - `pnpm status`: pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+- `pnpm registry-commit`: Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkiestratora.
+- `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum jego glitchy w gałęzi rejestru i lista PR-ów do odświeżenia main (ADR-0122 P24).
 - `pnpm car:probe`: Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
 - `pnpm seki-cache`: pnpm seki-cache: pokazuje pamięć wyników ciężkich narzędzi (car:probe, reach:equal i lublin:pomiary, hashes:check) i ją czyści.
 - `pnpm mutate`: Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
@@ -509,6 +511,32 @@ Wyjście:  stdout, blok Markdown: tabela PR-ów (numer, gałąź, head 8 znaków
           (czas, nazwa). --zapisz <plik> podmienia w pliku tylko treść między liniami `<!-- auto -->`
           i `<!-- /auto -->` (bez bloku: dopisuje go na końcu; brak pliku: tworzy); reszta pliku bez zmian.
 Kody:     0 gotowe, 2 zły argument albo blok bez linii zamykającej, 6 API GitHuba.
+```
+
+## pnpm registry-commit
+
+```text
+Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkiestratora.
+Użycie: pnpm registry-commit [--dry-run] [--stopka <plik>] [--stan <plik>] "<opis>"
+Wejście: worktree gałęzi rejestru (bieżący katalog) ze zmianami rej.py w docs/; stopka atrybucji
+  z --stopka albo ORKIESTRACJA_STOPKA.
+Wyjście: docs/rejestry-indeks.md z HEAD, commit „docs(rejestr): <opis>” ze stopką, push z ponowieniem;
+  jedna linia „<sha> G-<n>” z następnym wolnym numerem glitcha. --stan <plik> podmienia w pliku
+  „Następny wolny G-NNNN”. --dry-run robi kroki lokalne, push tylko wypisuje.
+Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
+```
+
+## pnpm after-merge
+
+```text
+Po weryfikacji: scalenie PR-a, archiwum jego glitchy w gałęzi rejestru i lista PR-ów do odświeżenia main (ADR-0122 P24).
+Użycie: pnpm after-merge [--dry-run] [--refresh] [--registry <worktree>] [--map <plik>] [--stopka <plik>]
+  [--stan <plik>] <PR> [<worktree agenta>...] [G-NNN...]
+Wejście: jak merge-pr; G-NNN wymaga --registry (worktree gałęzi rejestru) i stopki (--stopka albo
+  ORKIESTRACJA_STOPKA); --map: linie „PR|worktree|plik-opisu.md” otwartych PR-ów orkiestratora.
+Wyjście: do 10 linii: wynik merge-pr, linia rejestru („<sha> G-<n>”), a gdy scalony PR dotykał packages/,
+  otwarte PR-y z mapy z gotową komendą „pnpm handoff …” (z --refresh: handoff wykonany, jego linia).
+Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh.
 ```
 
 ## pnpm car:probe

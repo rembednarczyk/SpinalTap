@@ -1,6 +1,6 @@
 # Krok: oddanie i scalenie PR-a, dziennik kontekstu (orkiestrator)
 
-Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). ADR-0122 P5, P6, P9 i P10. Skrypty: `tools/orkiestracja/`, opis kroków w ich nagłówkach i w `--help`.
+Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). ADR-0122 P5, P6, P9, P10, P23 i P24 (nazwy angielskie od zmiany 17.12). Skrypty: `tools/orkiestracja/`, opis kroków w ich nagłówkach i w `--help`.
 
 ## Po raporcie agenta: `pnpm handoff`
 ```
@@ -40,6 +40,22 @@ pnpm status [--zapisz /root/.claude/stan-orkiestratora.md] [--scratchpad <katalo
 - Kiedy: na starcie sesji i po każdym scaleniu, zamiast serii `git worktree list`, `git log`, odczytów PR-ów i CI.
 - Wynik to blok Markdown: otwarte PR-y (head 8 znaków, CI `zielone`/`CZERWONE`/`w toku` z liczbami, mergeable z `mergeable_state`), worktree (gałąź, `+przed/-za` origin/main po `git fetch`, powód locka) i 5 najnowszych `*-raport.md` w scratchpadzie.
 - `--zapisz` podmienia w pliku stanu tylko treść między liniami `<!-- auto -->` i `<!-- /auto -->`. Resztę pliku (decyzje, kolejka, notatki) piszesz ręcznie jak dotąd i nie wpisujesz jej do bloku, bo następne `pnpm status` ją nadpisze. Plik bez bloku dostaje go na końcu. Blok bez linii zamykającej daje kod 2 i plik zostaje nietknięty.
+
+## Gałąź rejestru: `pnpm registry-commit`
+```
+cd <worktree gałęzi rejestru> && pnpm registry-commit [--dry-run] [--stopka <plik>] [--stan <plik stanu>] "<opis>"
+```
+- Kiedy: po poleceniach `rej.py` (g-new, g-archive, …) w worktree gałęzi rejestru, zamiast ręcznego add, commit, push i liczenia numeru.
+- Indeks `docs/rejestry-indeks.md` wraca do wersji z HEAD (przelicza go `handoff` przy oddaniu gałęzi), commit `docs(rejestr): <opis>` ze stopką obejmuje tylko `docs/`, push do `origin <bieżąca gałąź>` z 4 ponowieniami. Bez zmian w `docs/` commitu nie ma, push i tak idzie.
+- Wynik to jedna linia `<sha> G-<n>`: sha HEAD i następny wolny numer (największy G w `docs/glitches.md` i archiwum plus 1). `--stan` podmienia w pliku każde „Następny wolny G-NNNN”. Kod 5: push odrzucony albo nieudany, commit zostaje lokalnie.
+
+## Po weryfikacji, wszystko naraz: `pnpm after-merge`
+```
+pnpm after-merge [--refresh] [--registry <worktree rejestru>] [--map <plik mapy>] [--stopka <plik>] <PR> <worktree agenta> [G-NNN...]
+```
+- Woła `merge-pr` (jego kody błędu kończą skrypt), potem w worktree rejestru `rej.py g-archive G-NNN <PR>` dla każdego podanego G i `registry-commit`. Kod 7: krok rejestru padł po scaleniu.
+- Gdy scalony PR dotykał `packages/`, wypisuje otwarte PR-y z mapy (linie `PR|worktree|plik-opisu.md`: worktree względem `.claude/worktrees` głównego checkoutu, opis względem katalogu mapy) z gotową komendą `pnpm handoff`. Z `--refresh` sam robi `handoff` dla każdego i pokazuje jego linię; nieudany daje kod 8. PR bez `packages/` kończy się linią „main do innych PR-ów niepotrzebny”.
+- Wynik do 10 linii. `--dry-run` przekazuje `--dry-run` do `merge-pr`, a rejestr i odświeżanie tylko opisuje.
 
 ## Dziennik kontekstu (hook `SubagentStop`)
 Po każdym agencie hook dopisuje jedną linię do `~/.claude/kontekst-dziennik.md`: agent, typ, czytane na starcie wobec budżetu, tury, tokeny, linia `Kontekst: …`, opis. Zamiast `pnpm kontekst <agentId>` czytasz ostatnią linię (`tail -n 1`). Linię inną niż `Kontekst: w normie` przepisujesz jak dotąd (`docs/agenci-kroki/kontekst.md`). Linia z `błąd sondy` oznacza, że trzeba puścić `pnpm kontekst` ręcznie.
