@@ -147,7 +147,9 @@ describe("a dead enemy's loot in its body (ADR-0119 E3, part 2)", () => {
     sim.step();
     sim.enqueue({ type: "drop-body" });
     sim.step();
-    expect(corpse(sim, guard.id)?.downed.hidden).toBe(true);
+    // Out of the world for good (ADR-0119 E4).
+    expect(sim.session.carrying).toBeNull();
+    expect(corpse(sim, guard.id)).toBeUndefined();
     const bag = lootOf(sim, "guard")!;
     expect(bag.body).toBeUndefined();
     expect(bag.lines).toEqual(lines);
