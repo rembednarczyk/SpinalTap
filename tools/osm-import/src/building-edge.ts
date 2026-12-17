@@ -131,6 +131,18 @@ export const edgeOutlines = (buildings: readonly { readonly id: string; readonly
   return out;
 };
 
+/** A building's piece as placed: its cut, and for a piece `<id>/<k>` the id of the building it is of. */
+export type PlacedCut = Omit<EdgeCut, "more"> & { readonly of?: string };
+
+/** The buildings with their cuts at the map's edge, a piece in another district (T-395) as a building `<id>/<k>` of the same source. */
+export const withEdgeCuts = <T extends { readonly id: string }>(buildings: readonly T[], cut: ReadonlyMap<string, EdgeCut>): (T & { readonly edge?: PlacedCut })[] =>
+  buildings.flatMap((b) => {
+    const edge = cut.get(b.id);
+    if (!edge) return [b];
+    const { more, ...first } = edge;
+    return [{ ...b, edge: first }, ...(more ?? []).map((m, k) => ({ ...b, id: `${b.id}/${k + 1}`, edge: { ...m, of: b.id } }))];
+  });
+
 /** The parts (`building:part`) of a building cut at the map's edge, cut there too: none of them reaches off the map. */
 export const partsWithin = <T extends { readonly ring: readonly Pt[] }>(parts: readonly T[], rect: Rect): T[] =>
   parts.flatMap((p) => {
