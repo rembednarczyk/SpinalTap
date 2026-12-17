@@ -8,8 +8,11 @@
  */
 import { createHash } from "node:crypto";
 
-/** The manifest, from the repository root. */
-export const FETCH_MANIFEST = "data/osm/sources.json";
+/**
+ * The manifest, from the repository root. In a folder of its own: the scan and the tests read every
+ * `data/osm/*.json` as a district's extract (found by the first fetch, ADR-0114 E5).
+ */
+export const FETCH_MANIFEST = "data/osm/sources/tiles.json";
 
 /** One raw tile of the cache, by its file name. */
 export interface RawTile {

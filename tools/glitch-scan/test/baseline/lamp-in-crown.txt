@@ -7,6 +7,7 @@ krakowskie-1-1 86,-7
 podzamcze-0-1 696,476
 podzamcze-0-1 708,491
 podzamcze-0-1 714,524
+podzamcze-0-1 646,542
 podzamcze-0-2 706,704
 podzamcze-1-2 867,604
 podzamcze-2-2 1075,745

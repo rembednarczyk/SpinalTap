@@ -1,9 +1,12 @@
 # crossing-shape-glow: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-1 267,558
+czechowka-0-1 258,563
+czechowka-0-2 288,789
+czechowka-1-0 462,185
 krakowskie-0-0 -101,-269
 krakowskie-2-0 431,-24
 krakowskie-2-0 385,-22
 nabrzeze-1-0 2667,113
-podzamcze-0-0 520,186
 podzamcze-0-0 522,194
 podzamcze-2-1 930,467
 podzamcze-2-2 999,789

@@ -30,10 +30,26 @@ export interface OsmRelation {
   readonly tags?: Tags;
 }
 
+export interface GeoBox {
+  readonly minLon: number;
+  readonly minLat: number;
+  readonly maxLon: number;
+  readonly maxLat: number;
+}
+
+/** What a committed extract's header says about it: the box it was fetched for and when (G-1326). */
+export interface ExtractInfo {
+  readonly bbox: GeoBox;
+  /** Day of the fetch, `YYYY-MM-DD`; extracts written before the header had it count as older than any dated one. */
+  readonly fetched?: string;
+}
+
 export interface OsmData {
   readonly nodes: ReadonlyMap<number, OsmNode>;
   readonly ways: ReadonlyMap<number, OsmWay>;
   readonly relations: ReadonlyMap<number, OsmRelation>;
+  /** Set on a committed extract (`parseExtract`), not on a raw API tile. */
+  readonly extract?: ExtractInfo;
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
@@ -147,13 +163,23 @@ const wayNodeTags = (tags: Tags | undefined): Tags | undefined => {
   return undefined;
 };
 
+/**
+ * A relation the import reads as an area: a multipolygon, a building relation, or a building with outer ways that lost
+ * its `type` in an edit (r5420467, the Carmelites' convent at Świętoduska 14 since 3.12.2026: `building=monastery`,
+ * outer and inner ways, no `type`). Without it the convent's wings would leave the map (ADR-0114 E5).
+ */
+export const isAreaRelation = (r: OsmRelation): boolean => {
+  const t = r.tags?.type;
+  if (t === "multipolygon" || t === "building") return true;
+  return t === undefined && r.tags?.building !== undefined && r.members.some((m) => m.type === "way" && m.role === "outer");
+};
+
 /** Only what the generator reads: map features, multipolygons, their nodes and named points of interest. */
 export const filterOsm = (data: OsmData): OsmData => {
   const relations = new Map<number, OsmRelation>();
   const wayIds = new Set<number>();
   for (const r of data.relations.values()) {
-    const t = r.tags?.type;
-    if (t !== "multipolygon" && t !== "building") continue;
+    if (!isAreaRelation(r)) continue;
     const tags = cleanTags(r.tags);
     relations.set(r.id, { id: r.id, members: r.members.filter((m) => m.type === "way"), ...(tags ? { tags } : {}) });
     for (const m of r.members) if (m.type === "way") wayIds.add(m.ref);
@@ -177,18 +203,54 @@ export const filterOsm = (data: OsmData): OsmData => {
   return { nodes, ways, relations };
 };
 
+/** Older extracts first, keeping the given order among equals, so the newest copy of an element wins. */
+const byFetch = (parts: readonly OsmData[]): OsmData[] =>
+  parts
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => (a.p.extract?.fetched ?? "").localeCompare(b.p.extract?.fetched ?? "") || a.i - b.i)
+    .map(({ p }) => p);
+
+const inBox = (n: OsmNode | undefined, b: GeoBox): boolean =>
+  n !== undefined && n.lon >= b.minLon && n.lon <= b.maxLon && n.lat >= b.minLat && n.lat <= b.maxLat;
+
+/**
+ * Ways of `older` deleted from OSM by the time of `newer`: lying wholly in the newer extract's box
+ * (the API hands every way with a node in the box, so it would be there) and missing from it.
+ */
+const deletedWays = (older: OsmData, newer: OsmData): number[] => {
+  const box = newer.extract?.bbox;
+  if (!box) return [];
+  const out: number[] = [];
+  for (const w of older.ways.values()) {
+    if (newer.ways.has(w.id)) continue;
+    if (w.nodes.every((id) => inBox(older.nodes.get(id), box))) out.push(w.id);
+  }
+  return out;
+};
+
+/**
+ * Merges extracts (or the raw tiles of one fetch). Overlapping extracts of neighbouring districts
+ * may come from different days: the newer one's copy of an element wins, and an older extract's way
+ * the newer one should hold but does not was deleted from OSM meanwhile and is dropped (G-1326).
+ */
 export const mergeOsm = (parts: readonly OsmData[]): OsmData => {
   const nodes = new Map<number, OsmNode>();
   const ways = new Map<number, OsmWay>();
   const relations = new Map<number, OsmRelation>();
-  for (const p of parts) {
+  const ordered = byFetch(parts);
+  // Per part, its ways some newer extract no longer has; a still newer copy elsewhere is kept.
+  const gone = ordered.map((older, i) => {
+    const at = older.extract?.fetched ?? "";
+    return new Set(ordered.slice(i + 1).flatMap((newer) => (at < (newer.extract?.fetched ?? "") ? deletedWays(older, newer) : [])));
+  });
+  ordered.forEach((p, i) => {
     for (const n of p.nodes.values()) nodes.set(n.id, n);
-    for (const w of p.ways.values()) ways.set(w.id, w);
+    for (const w of p.ways.values()) if (!gone[i]!.has(w.id)) ways.set(w.id, w);
     for (const r of p.relations.values()) {
       // A relation cut by a tile edge lists all its members in every tile, so any copy will do.
       relations.set(r.id, r);
     }
-  }
+  });
   return { nodes, ways, relations };
 };
 
@@ -209,13 +271,15 @@ type RawWay = [number, number[], Tags?];
 type RawRelation = [number, [string, number, string][], Tags?];
 
 export const parseExtract = (json: string): OsmData => {
-  const raw = JSON.parse(json) as { nodes: RawNode[]; ways: RawWay[]; relations: RawRelation[] };
+  const raw = JSON.parse(json) as { header?: Partial<ExtractInfo>; nodes: RawNode[]; ways: RawWay[]; relations: RawRelation[] };
   const type = (c: string): OsmMember["type"] => (c === "n" ? "node" : c === "w" ? "way" : "relation");
+  const h = raw.header;
   return {
     nodes: new Map(raw.nodes.map(([id, lat, lon, tags]) => [id, { id, lat, lon, ...(tags ? { tags } : {}) }])),
     ways: new Map(raw.ways.map(([id, nodes, tags]) => [id, { id, nodes, ...(tags ? { tags } : {}) }])),
     relations: new Map(
       raw.relations.map(([id, members, tags]) => [id, { id, members: members.map(([t, ref, role]) => ({ type: type(t), ref, role })), ...(tags ? { tags } : {}) }]),
     ),
+    ...(h?.bbox ? { extract: { bbox: h.bbox, ...(h.fetched ? { fetched: h.fetched } : {}) } } : {}),
   };
 };

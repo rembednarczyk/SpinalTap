@@ -19,7 +19,7 @@ describe("raw tiles manifest of osm:fetch (ADR-0114 E3a)", () => {
     const other = m.check(OSM, bytes("<osm>"));
     expect(other).toContain(sha256Of(bytes("<osm>")));
     expect(other).toContain(sha256Of(bytes("<osm/>")));
-    expect(m.check(NMT, bytes("ncols 1"))).toContain("not in data/osm/sources.json");
+    expect(m.check(NMT, bytes("ncols 1"))).toContain("not in data/osm/sources/tiles.json");
   });
 
   it("reads back what it wrote, with tiles sorted whatever the order of downloads", () => {

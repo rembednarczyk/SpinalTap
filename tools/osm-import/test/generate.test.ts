@@ -44,7 +44,8 @@ describe("generator", () => {
         expect(c.rect.maxZ - c.rect.minZ).toBeLessThanOrEqual(250);
       }
     }
-    expect(ALL_CHUNKS).toHaveLength(23);
+    // 6 chunks of the Czechówka valley (ADR-0114 E5).
+    expect(ALL_CHUNKS).toHaveLength(29);
   });
 
   it("builds a chunk from a small map", () => {

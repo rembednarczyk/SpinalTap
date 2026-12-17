@@ -33,7 +33,7 @@ User-Agent `SekiSenshi-topo/1.0`, bez ponowień po HTTP 429 (zasady agentów). G
 
 Zerwane połączenie (ECONNRESET, ETIMEDOUT) to nie 429: `orto-fetch` ponawia takie zapytanie raz, po 5 s (`tools/orto/src/http.ts`). Gdy krok pobrania padnie mimo to (drugie zerwanie, inny błąd HTTP), jego źródło jest **nieświeże**: pozostałe kroki tego źródła (dalsze pobrania i wyciąg) są pomijane, więc jego dane zostają takie, jak w repo, a nie z niepełnej pamięci podręcznej. Budowa, skan i testy złote przebiegają mimo to. Raport wymienia nieświeże źródła na górze i w werdykcie (zawsze „przegląd kuratora”), a kod wyjścia to 2. Nieudany krok poza pobraniem zatrzymuje resztę jak dotąd. Przed pobraniem komenda sprawdza, czy `osm:fetch` w tym checkoucie spełnia te zasady. Jeśli nie, odmawia pracy online.
 
-Manifesty `data/gugik/sources.json`, `data/orto/sources.json` i `data/osm/sources.json` (surowe kafle OSM i NMT, ADR-0114 E3a) dostają z powrotem stary tekst, gdy różnią się tylko datą pobrania (`fetched`). Te same pliki pobrane drugi raz nie są zmianą mapy.
+Manifesty `data/gugik/sources.json`, `data/orto/sources.json` i `data/osm/sources/tiles.json` (surowe kafle OSM i NMT, ADR-0114 E3a) dostają z powrotem stary tekst, gdy różnią się tylko datą pobrania (`fetched`). Te same pliki pobrane drugi raz nie są zmianą mapy.
 
 ## Werdykt i progi
 „Bez przeglądu”, gdy jednocześnie:

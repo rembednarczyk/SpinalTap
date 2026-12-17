@@ -6,6 +6,7 @@ import type * as Crowd from "../../src/content/crowd";
 import type * as Activity from "../../src/content/activity-spots";
 import type * as StreetProps from "../../src/content/street-props";
 import type * as Terrain from "../../src/content/lublin/terrain";
+import { RENDERER_READ_REACH } from "../../src/content/lublin/tiles";
 import { INDEX } from "./tile-registry";
 
 /**
@@ -49,6 +50,21 @@ const spied = (city: LublinTables, own: MapTileId | undefined, read: Set<MapTile
   return { ...city, chunks, props };
 };
 
+/**
+ * The other tiles with a chunk within `reach` m (along either axis) of a chunk of `tile`: what the renderer reads round a
+ * chunk it draws (`RENDERER_READ_REACH`, G-1333), in the index's order.
+ */
+const drawnReads = (city: LublinTables, tile: MapTileEntry, reach: number): MapTileId[] => {
+  const own = new Set(tile.chunks.map((c) => c.id));
+  const mine = city.chunks.filter((c) => own.has(c.id)).map((c) => c.bounds);
+  const near = new Set(
+    city.chunks
+      .filter((k) => !own.has(k.id) && mine.some((b) => Math.max(0, b.minX - k.bounds.maxX, k.bounds.minX - b.maxX, b.minZ - k.bounds.maxZ, k.bounds.minZ - b.maxZ) <= reach))
+      .map((k) => TILE_OF.get(k.id)),
+  );
+  return INDEX.tiles.filter((t) => t.id !== tile.id && near.has(t.id)).map((t) => t.id);
+};
+
 /** The other tiles the content of `tile` reads, in the index's order; the city's tables in the slot again after. */
 export const contentReads = (city: LublinTables, tile: MapTileEntry): Promise<MapTileId[]> =>
   chunkReads(
@@ -84,4 +100,10 @@ export const chunkReads = async (city: LublinTables, own: MapTileId | undefined,
     vi.resetModules();
   }
   return INDEX.tiles.filter((t) => read.has(t.id)).map((t) => t.id);
+};
+
+/** A tile's row of `CONTENT_REACH`: what its content reads and what the renderer reads round its chunks (G-1333), in the index's order. */
+export const tileRow = async (city: LublinTables, tile: MapTileEntry): Promise<MapTileId[]> => {
+  const both = new Set([...(await contentReads(city, tile)), ...drawnReads(city, tile, RENDERER_READ_REACH)]);
+  return INDEX.tiles.filter((t) => both.has(t.id)).map((t) => t.id);
 };
