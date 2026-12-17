@@ -10,10 +10,18 @@ import { type BodyFrame, sampleBody } from "./body-sample";
  * the clip lays the whole body over the rig with only its hips' sway to the side (and as low as its
  * bent knees hold them): their height and their way forward are the root's. It comes in over the ladder pose at the start and, held on its
  * last frame, eases out into standing once she is on the roof, with the ladder pose gone under it.
+ *
+ * The drop from a ladder let go of high (ADR-0127 stage 2, `kind` "off") from Mixamo's “Jumping
+ * Down”, cut to 1.0-1.5 s of the file: the push-off, the legs tucked in the flight and reaching down
+ * for the ground. The simulation pushes her off and drops her, so the clip's hips keep only their
+ * sway: no hop up and no leap forward. It comes in over the ladder pose as she lets go and eases
+ * out into the fall's clip (or the landing's, after a lower drop) when it ends.
  */
 
 /** The simulation's `LADDER_TOP_TIME` (s): the clip is played to fit it. */
 export const LADDER_TOP_TIME = 1.2;
+/** The simulation's `LADDER_OFF_TIME` (s): the drop's clip, its 0.5 s as they are. */
+export const LADDER_OFF_TIME = 0.5;
 /**
  * Leg lengths the clip's hips stand lower over its feet than straight legs do (the root's height):
  * 0.894 m over the ankle on the roof at its end, 0.879 m over the rung at its start, 0.956 m in
@@ -25,42 +33,45 @@ const IN = 0.12;
 /** Seconds it takes to ease out into standing after the way out. */
 const OUT = 0.12;
 
-interface TopState {
-  /** Seconds into the way out, as last sent. */
+interface OutState {
+  /** The way out over the top or the drop. */
+  kind: "top" | "off";
+  /** Seconds into it, as last sent. */
   t: number;
   /** Seconds since it ended (0 while on the way). */
   after: number;
 }
-const states = new WeakMap<CharacterRig, TopState>();
+const states = new WeakMap<CharacterRig, OutState>();
 
-/** How much of the figure the clip has `t` seconds into the way out and `after` seconds past its end. */
-export const ladderTopWeight = (t: number, after: number): number => {
+/** How much of the figure the clip has `t` seconds into the way out (or the drop) and `after` seconds past its end. */
+export const ladderOutWeight = (t: number, after: number): number => {
   const k = Math.max(0, Math.min(1, t / IN, 1 - after / OUT));
   return k * k * (3 - 2 * k);
 };
 
 /**
- * The way out's frame and weight for the figure this frame (`rig.ladderOut`), or null when there
- * is none. Easing out, it keeps the ladder pose under it no stronger than itself.
+ * The way out's or the drop's frame and weight for the figure this frame (`rig.ladderOut`), or null
+ * when there is none. Easing out, it keeps the ladder pose under it no stronger than itself.
  */
-export const ladderTopFrame = (rig: CharacterRig, dt: number): { readonly frame: BodyFrame; readonly w: number } | null => {
+export const ladderOutFrame = (rig: CharacterRig, dt: number): { readonly frame: BodyFrame; readonly w: number } | null => {
   if (rig.dying !== null) {
     states.delete(rig);
     return null;
   }
   let s = states.get(rig);
-  if (rig.ladderOut?.kind === "top") {
-    s = { t: rig.ladderOut.t, after: 0 };
+  if (rig.ladderOut) {
+    s = { kind: rig.ladderOut.kind, t: rig.ladderOut.t, after: 0 };
     states.set(rig, s);
   } else if (s) s.after += dt;
   else return null;
-  const w = ladderTopWeight(s.t, s.after);
+  const w = ladderOutWeight(s.t, s.after);
   if (w < 1e-3) {
     if (s.after > 0) states.delete(rig);
     return null;
   }
   if (s.after > 0) rig.climbBlend = Math.min(rig.climbBlend, w);
-  const clip = BODY_CLIPS.ladderTop;
-  const f = sampleBody(clip, Math.min(1, s.t / LADDER_TOP_TIME) * clip.cycle, false);
-  return { frame: { ...f, hips: new Vector3(f.hips.x, -KNEES, 0) }, w };
+  const top = s.kind === "top";
+  const clip = top ? BODY_CLIPS.ladderTop : BODY_CLIPS.ladderOff;
+  const f = sampleBody(clip, Math.min(1, s.t / (top ? LADDER_TOP_TIME : LADDER_OFF_TIME)) * clip.cycle, false);
+  return { frame: { ...f, hips: new Vector3(f.hips.x, top ? -KNEES : 0, 0) }, w };
 };
