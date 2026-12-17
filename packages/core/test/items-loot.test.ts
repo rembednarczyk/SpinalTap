@@ -148,6 +148,23 @@ describe("bags", () => {
     // A bag on the ground is not in a body: nothing to release.
     expect(releaseFromBody(r.loot, "b1", { x: 0, y: 0, z: 0 }, "", 1)).toEqual({ loot: r.loot, released: null, evicted: [] });
   });
+
+  it("a body cleared away leaves a takeaway bag, one of the bags' limit, not the weapons' (ADR-0119 E3 part 4)", () => {
+    const inBody: LootContainer = { ...bag("loot:g", 10), body: "g" };
+    let loot = addContainer(EMPTY_LOOT, inBody).loot;
+    for (let i = 0; i < MAX_LOOT_CONTAINERS; i++) loot = addContainer(loot, { ...bag(`w${i}`, 50), style: "weapon" }).loot;
+    for (let i = 0; i < MAX_LOOT_CONTAINERS; i++) loot = addContainer(loot, bag(`b${i}`, 50)).loot;
+    const r = releaseFromBody(loot, "loot:g", { x: 1, y: 2, z: 3 }, "c-1", 900, true);
+    expect(r.released).toEqual({ key: "loot:g", position: { x: 1, y: 2, z: 3 }, chunk: "c-1", expiresAtTick: 900, lines: inBody.lines, style: "takeaway" });
+    // The oldest bag goes, every weapon stays.
+    expect(r.evicted.map((c) => c.key)).toEqual(["b0"]);
+    // A bag added after it pushes out the next bag, and the takeaway bag counts among them.
+    let next = r.loot;
+    for (let i = 0; i < MAX_LOOT_CONTAINERS - 1; i++) next = addContainer(next, bag(`n${i}`, 60)).loot;
+    expect(next.containers.some((c) => c.key === "loot:g")).toBe(true);
+    const over = addContainer(next, bag("last", 60));
+    expect(over.evicted.map((c) => c.key)).toEqual(["loot:g"]);
+  });
 });
 
 describe("takeLoot", () => {

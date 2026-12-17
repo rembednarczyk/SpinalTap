@@ -107,8 +107,15 @@ describe("a dead enemy's loot in its body (ADR-0119 E3, part 2)", () => {
     const life = LOOT_LIFETIME_SECONDS * SIM_HZ;
     expect(bag.expiresAtTick - sim.tick).toBeGreaterThan(life - LOOK - 2);
     expect(bag.expiresAtTick - sim.tick).toBeLessThanOrEqual(life);
-    expect(bagOf(sim, full.key!)?.view).toMatchObject({ kind: "loot", style: "bag" });
+    // The takeaway bag of the user's rule 3 (6.12, E3 part 4), kept as one through a save and a load.
+    expect(bag.style).toBe("takeaway");
+    expect(bagOf(sim, full.key!)?.view).toMatchObject({ kind: "loot", style: "takeaway" });
+    expect(bagOf(sim, full.key!)?.interactable).toMatchObject({ kind: "loot", prompt: "prompt.loot" });
     expect(lootOf(sim, searched.key!)).toBeUndefined();
+    const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot);
+    run(loaded, 2);
+    expect(lootOf(loaded, full.key!)).toEqual(bag);
+    expect(bagOf(loaded, full.key!)?.view).toMatchObject({ kind: "loot", style: "takeaway" });
   });
 
   it("a body hidden away lets its loot fall as a bag by the hiding place, the same lines, kept through a save and a load", () => {
@@ -146,6 +153,8 @@ describe("a dead enemy's loot in its body (ADR-0119 E3, part 2)", () => {
     expect(bag.lines).toEqual(lines);
     expect(Math.hypot(bag.position.x - her.x, bag.position.z - her.z)).toBeLessThan(1e-9);
     expect(bag.expiresAtTick - sim.tick).toBe(LOOT_LIFETIME_SECONDS * SIM_HZ - 1);
+    // An ordinary bag by the hiding place (the user 13.12), not a takeaway one.
+    expect(bag.style).toBeUndefined();
     sim.step();
     expect(bagOf(sim, "guard")?.view).toMatchObject({ kind: "loot", style: "bag" });
     const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot);

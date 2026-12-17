@@ -487,6 +487,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v63 -> v64 (ADR-0126): the player's dodge roll and its cooldown in her stance, optional. An older
   // save has none, so only the version changes.
   63: (old) => ({ ...old, version: 64 }),
+  // v64 -> v65 (ADR-0119 E3, part 4): the takeaway bag of a body cleared away (`style` "takeaway"); an
+  // older save's lies as an ordinary bag, so only the version changes.
+  64: (old) => ({ ...old, version: 65 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

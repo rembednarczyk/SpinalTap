@@ -2,6 +2,8 @@ import { Color3, DynamicTexture, type Mesh, MeshBuilder, MeshClass, type Scene, 
 import type { BlockFront, ViewDescriptor } from "@seki/core";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { PresetName } from "../npr/presets";
+import type { CityProps } from "./city-props";
+import { TAKEAWAY_STRIP, takeawayBody } from "./loot-takeaway";
 
 export interface PropView {
   readonly root: TransformNode;
@@ -116,19 +118,29 @@ const duffelBody = (scene: Scene, name: string): Mesh => {
   return bag;
 };
 
-/** A dark duffel bag with a neon strip in the colour of the best item inside (ADR-0015). */
-export const buildLootBag = (scene: Scene, materials: ToonMaterials, name: string, v: Loot, at: Vector3): PropView => {
+/**
+ * A dark duffel bag with a neon strip in the colour of the best item inside (ADR-0015); "takeaway" the small paper bag a
+ * body cleared away leaves (ADR-0119 §5, E3 part 4), Blender's model of `props` (`loot-takeaway.ts`), the strip
+ * across its stickers on both broad sides.
+ */
+export const buildLootBag = (scene: Scene, materials: ToonMaterials, name: string, v: Loot, at: Vector3, props: CityProps | null = null): PropView => {
   const root = new TransformNode(name, scene);
   root.position.copyFrom(at);
-  const bag = duffelBody(scene, name);
+  const takeaway = v.style === "takeaway";
+  let bag: Mesh;
+  if (takeaway) bag = takeawayBody(scene, materials, name, props);
+  else {
+    bag = duffelBody(scene, name);
+    bag.material = materials.get("cyberDark");
+  }
   bag.parent = root;
-  bag.material = materials.get("cyberDark");
   bag.isPickable = true;
   bag.freezeWorldMatrix();
-  const strip = MeshBuilder.CreateBox(`${name}-strip`, { width: 0.42, height: 0.03, depth: 0.012 }, scene);
+  const s = takeaway ? TAKEAWAY_STRIP : { width: 0.42, height: 0.03, depth: 0.012, y: 0.17 };
+  const strip = MeshBuilder.CreateBox(`${name}-strip`, { width: s.width, height: s.height, depth: s.depth }, scene);
   strip.parent = root;
-  // Along the bag's side, a hand under its top, on the canvas.
-  strip.position.set(0, 0.17, -0.145);
+  // Along the duffel's side, a hand under its top, on the canvas; through the takeaway bag, on both its stickers.
+  strip.position.set(0, s.y, takeaway ? 0 : -0.145);
   strip.isPickable = false;
   const mat = new StandardMaterial(`${name}-strip-mat`, scene);
   mat.disableLighting = true;
