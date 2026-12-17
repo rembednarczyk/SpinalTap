@@ -185,13 +185,14 @@ describe("the patrol cars' graph and searches over the map tiles (ADR-0115 B3c6b
       const at = { route: beat.route, s: 0 };
       for (const goal of G.nodes) {
         const off = offBox(cityLanes.laneGraph().box(beat.route), point(goal).x, point(goal).z);
-        if (off <= (far?.off ?? 200)) continue;
+        if (off <= (far?.off ?? 100)) continue;
         const way = LANES_MAIN.laneRoute(at, goal);
         if (way && way.length <= 400) far = { unit: beat.unit, at, goal, off };
       }
     }
-    // Further than a filter much tighter than `NEAR_UNIT` would let through (287 m on today's map).
-    expect(far!.off).toBeGreaterThan(250);
+    // Further than a filter much tighter than `NEAR_UNIT` would let through (160 m on today's map: the 287 m of
+    // Staszica's beat went with it to Kapucyńska, ADR-0114 E5).
+    expect(far!.off).toBeGreaterThan(150);
     const { unit, at, goal } = far!;
     const call = { x: point(goal).x, z: point(goal).z };
     const live = [{ id: patrolId(unit), vehicle: at }];
