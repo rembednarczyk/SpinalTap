@@ -5,19 +5,16 @@ import { smooth } from "./character-poses";
 import { type JointPose, type MutablePose, mixPose } from "./joint-pose";
 
 /**
- * The takedown grab's clips (ADR-0075 stage 2) as joint targets of the rig, like the knockout
- * poses (G-449): no model files, so a ragdoll (stage 4) can take over the end of the kill. Pure:
- * each pose is a function of the rig's build, the phase and the seconds into it.
+ * The player's side of the takedown grab (ADR-0075 stage 2) as joint targets of the rig, like the
+ * knockout poses (G-449). Pure: each pose is a function of the rig's build, the phase and the
+ * seconds into it. The target held moves as Mixamo's "Stealth Assassination" (`clips/takedown-clips`,
+ * ADR-0125 etap 3c).
  *
  * - hold: the player behind the target, the right forearm across its throat, the left hand on
- *   the back of its head (the arms are put there by `grab-reach`); the target leans back into
- *   her, clutching at the arm and kicking;
- * - choke: over `CHOKE_TIME` the struggle dies down and the target sinks onto its knees, upright
- *   in the player's arms, the head dropped; the player goes down on one knee with it;
- * - kill: a short struggle, the neck snapped (`SNAP`, a turn of the head and the player's
- *   shoulders), then the body goes limp onto its knees the same way.
- *
- * From the knees the knockout's fall takes over (`grab-clip` eases the clip out over it).
+ *   the back of its head (the arms are put there by `grab-clip`);
+ * - choke: over `CHOKE_TIME` the player goes down on one knee with the target sinking onto its knees;
+ * - kill: a short struggle, the neck snapped (`SNAP`, a wrench of the player's shoulders), then
+ *   down on one knee the same way.
  */
 
 /** The target is pulled this far in front of the player, metres between the roots (ADR-0075). */
@@ -27,93 +24,9 @@ export const CHOKE_TIME = 1.2;
 export const KILL_TIME = 1.2;
 /** When the neck snaps in the kill, seconds; the body is limp `LIMP` later. */
 export const SNAP = 0.4;
-const SNAP_TURN = 0.12;
+export const SNAP_TURN = 0.12;
 
 const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
-
-/** The target fighting the hold: 0 still .. 1 kicking. */
-const struggleOf = (phase: GrabPhase, t: number): number => {
-  if (phase === "hold") return 1;
-  if (phase === "choke") return 1 - clamp01(t / (CHOKE_TIME * 0.7));
-  return t < SNAP ? 1.3 : 0;
-};
-
-/** The target pulled back into the hold, clutching at the forearm across its throat. */
-const heldUp = (t: number, struggle: number): JointPose => {
-  const kick = Math.sin(t * 9) * struggle;
-  const pull = Math.sin(t * 5.3 + 1) * struggle;
-  return {
-    x: 0,
-    y: -0.02,
-    z: 0,
-    pitch: -0.08 + 0.03 * pull,
-    yaw: 0.06 * pull,
-    roll: 0.04 * kick,
-    thighL: -0.25 + 0.25 * kick,
-    thighR: 0.12 - 0.2 * kick,
-    kneeL: 0.35 + 0.2 * Math.max(0, kick),
-    kneeR: 0.12 + 0.2 * Math.max(0, -kick),
-    armLX: -0.6 + 0.12 * pull,
-    armLZ: -0.3,
-    armLY: 0,
-    armRX: -0.55 - 0.12 * pull,
-    armRZ: 0.3,
-    armRY: 0,
-    elbowL: -2.3,
-    elbowR: -2.25,
-    headX: -0.3,
-    headY: 0.1 * kick,
-  };
-};
-
-/** Limp on its knees, upright where the player's arms held it, the head dropped and the arms hanging. */
-const onKnees = (rig: CharacterRig): JointPose => {
-  const drop = crouchOffset(rig, 0, 1.5, 0).y;
-  return {
-    x: 0,
-    y: drop,
-    z: 0,
-    pitch: 0.05,
-    yaw: 0,
-    roll: 0.04,
-    thighL: -0.05,
-    thighR: 0.02,
-    kneeL: 1.5,
-    kneeR: 1.45,
-    armLX: 0.05,
-    armLZ: -0.08,
-    armLY: 0,
-    armRX: 0.02,
-    armRZ: 0.1,
-    armRY: 0,
-    elbowL: -0.2,
-    elbowR: -0.15,
-    headX: 0.55,
-    headY: 0.1,
-  };
-};
-
-const HELD_MIX: MutablePose = { ...heldUp(0, 0) };
-
-/** Where the target is `t` seconds into `phase`: held up, sinking to its knees, or limp after the snap. */
-export const heldPose = (rig: CharacterRig, phase: GrabPhase, t: number): JointPose => {
-  const up = heldUp(t, struggleOf(phase, t));
-  if (phase === "hold") return up;
-  const knees = onKnees(rig);
-  if (phase === "choke") return mixPose(up, knees, smooth(clamp01(t / CHOKE_TIME)), HELD_MIX);
-  // The kill: the head goes round with the snap and stays turned on the limp body.
-  const snapped = clamp01((t - SNAP) / SNAP_TURN);
-  const limp = smooth(clamp01((t - SNAP - SNAP_TURN) / (KILL_TIME - SNAP - SNAP_TURN - 0.1)));
-  const pose = mixPose(up, knees, limp, HELD_MIX) as MutablePose;
-  pose.headY += 0.9 * snapped;
-  pose.headX += 0.25 * snapped * (1 - limp);
-  // The arms let go of the forearm at once.
-  pose.armLX += (knees.armLX - pose.armLX) * snapped;
-  pose.armRX += (knees.armRX - pose.armRX) * snapped;
-  pose.elbowL += (knees.elbowL - pose.elbowL) * snapped;
-  pose.elbowR += (knees.elbowR - pose.elbowR) * snapped;
-  return pose;
-};
 
 /** The player standing up into the hold, leaning a little over the target, the head turned to its side. */
 const holdingUp = (t: number): JointPose => {

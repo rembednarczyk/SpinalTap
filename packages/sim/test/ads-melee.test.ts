@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BASE_STATS, type DomainState, type ItemInstance, PARRY_COOLDOWN, WEAPON_CATALOG } from "@seki/core";
+import { BASE_STATS, type DomainState, type ItemInstance, MELEE_KNOCKDOWN, PARRY_COOLDOWN, WEAPON_CATALOG } from "@seki/core";
 import { KNOCKBACK_SPEED, KNOCKBACK_TIME, MELEE_CHASE_SPEED, RenderSync, SIM_DT, SPRINT_MULTIPLIER, Simulation, aimSpreadOf, gangerEntity, idleMelee, playerStatsOf, type Entity } from "../src";
 import { STREET_START, byKey, collect, input, run, teleportPlayer, streetSim } from "./helpers";
 
@@ -204,6 +204,21 @@ describe("melee combo and arc (ADR-0019)", () => {
     run(sim, ticks(BATON.combo[0].windup) + 1);
     expect(staggered).toEqual([{ entityId: t.id, duration: BATON.combo[0].stagger, cause: "hit" }]);
     expect(t.melee!.phase).toBe("idle");
+  });
+
+  it("a blow on a fighter stunned by a parry knocks him down (ADR-0125 etap 3b)", () => {
+    const sim = simWith(withBaton);
+    const p = sim.player()!;
+    const t = sim.world.add(target(5001, p.position.x, p.position.z + 1.5, { melee: { ...idleMelee(), stagger: 1, stunned: true } }));
+    const staggered = collect<{ entityId: number; duration: number }>(sim, "Staggered");
+    run(sim, ticks(0.4));
+    sim.step(input({ fire: true }));
+    run(sim, ticks(BATON.combo[0].windup) + 1);
+    expect(staggered).toEqual([{ entityId: t.id, duration: MELEE_KNOCKDOWN, cause: "hit" }]);
+    expect(t.melee!.stunned).toBe(false);
+    // Down, he does not get up before the knockdown is over.
+    run(sim, ticks(MELEE_KNOCKDOWN - 1));
+    expect(t.melee!.stagger).toBeGreaterThan(0);
   });
 });
 
