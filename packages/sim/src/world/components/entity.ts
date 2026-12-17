@@ -163,6 +163,8 @@ export interface Entity {
   unconscious?: true;
   /** The finding, the waking, the carrying and the hiding of a body (ADR-0065), with `unconscious`. */
   downed?: DownedBody;
+  /** Woken from a knockout and getting up off its chest (ADR-0125 etap 3c): seconds left, doing nothing meanwhile. Saved (v67). */
+  rising?: number;
   /** A hiding place for a body (ADR-0065): a container, a dumpster, a locker of the content. */
   hide?: HideKind;
   /**

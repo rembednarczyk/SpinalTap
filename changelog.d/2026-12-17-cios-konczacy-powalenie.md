@@ -1,0 +1,1 @@
+Cios kończący odrzuca głowę przeciwnika, cios w przeciwnika ogłuszonego parowaniem powala go na kilka sekund (upadek na plecy i wstawanie), a parowanie pięściami widać w widoku z pierwszej osoby (ADR-0125 etap 3).

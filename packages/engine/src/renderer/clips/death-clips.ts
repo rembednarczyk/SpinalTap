@@ -5,6 +5,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
+import { diedDown } from "./knockdown-clips";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { poseArm } from "./pose-lay";
 
@@ -72,6 +73,12 @@ export const deathPosed = (rig: CharacterRig): boolean => rig.dying !== null && 
 /** Lays the death clip on a dying rig, after `animateRig` (which played the procedural fall). */
 export const poseDeathFromClip = (rig: CharacterRig): void => {
   if (rig.dying === null) return;
+  // Killed while knocked down (ADR-0125 etap 3b): it lies as the knockdown laid it (`poseKnockdown`), upright root and no lift.
+  if (diedDown(rig)) {
+    rig.root.rotation.x = 0;
+    rig.root.position.y -= deathLift(rig.dying);
+    return;
+  }
   let clip = chosen.get(rig);
   if (!clip) {
     clip = deathClipOf(rig);

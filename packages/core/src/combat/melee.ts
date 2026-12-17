@@ -92,3 +92,16 @@ export const nextStrike = (profile: MeleeProfile, last: number, comboLeft: numbe
 /** The strike at `index` (wrapping), so a stale index never reads past the combo. */
 export const strikeAt = (profile: MeleeProfile, index: number): MeleeStrike =>
   profile.combo[((index % profile.combo.length) + profile.combo.length) % profile.combo.length] ?? profile.combo[0];
+
+/**
+ * Seconds a blow on a fighter stunned by a parry knocks him down for (ADR-0125 etap 3b): the fall,
+ * a moment on the ground and the getting up, all as one long stagger (`Staggered`, cause "hit").
+ * A stagger this long is a knockdown to the renderer.
+ */
+export const MELEE_KNOCKDOWN = 5;
+
+/**
+ * A stagger at least this long came with a combo's last, heavy blow (ADR-0125 etap 3b): every
+ * profile's finisher staggers 0.7 s or more and its other strikes 0.45 s or less.
+ */
+export const HEAVY_STAGGER = 0.6;
