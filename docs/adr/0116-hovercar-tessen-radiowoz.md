@@ -886,3 +886,22 @@ Czego etap 8b nie sprawdził:
 - graczki za kierownicą widzianej przez patrol: reguła ta sama (`crewSight` celuje w jej klatkę piersiową, jak kontakt w pościgu 6c), ale bez osobnego testu;
 - patrolu, który widzi graczkę, ale nie ma drogi do niej po grafie (koniec trasy bez łącznika): nie dołącza, kontakt zostaje; przy pierwszym ustawieniu testu (graczka na 1/3 trasy) patrol był za nią na pętli trasy i drogi nie było;
 - balansu: dołączenie podnosi liczbę radiowozów na poziomach 1–2 do 3, cele ucieczki z §5 nie były mierzone medianą ziaren.
+
+## Etap 8c (plan, 17.12): czyny w ruchu drogowym
+Stan na dziś: strzał graczki poza walką zgłasza `gunfire` (`combat-system.ts`, heat 1) także zza kierownicy (`drive-by.ts`, broń jednoręczna z okna). Potrącenie pieszego (`world/vehicle/strike.ts`, `blow`) liczy się jak każdy jej cios (`noteViolence`): `assault` (heat 1), a śmierć potrąconego to `murder` (heat 2, `death-system.ts`). Świadkami są kamera, pieszy patrol i cywil. Załoga radiowozu widzi od 8a tylko kradzież auta (`carTheft`). Wzorzec: GTA, w którym strzelanie z auta i potrącenie przy policji dają od razu gwiazdki, a strzelanie z auta więcej niż ze strzelaniny pieszo.
+
+Całość 8c to cztery czyny. Ten etap buduje dwa pierwsze (strzelanie z auta i potrącenie), a taranowanie i niebezpieczną jazdę przenosi do 8c2 (niżej), bo wymagają nowych wykryć: kontaktu auta z radiowozem i jazdy po chodniku, pod prąd i na czerwonym, oraz nowego zachowania patrolu (próba zatrzymania).
+
+Plan 8c:
+- **Kontrakt (`core/crime`):** dwa nowe rodzaje w `CrimeKind` i `CRIME_HEAT`: `driveBy` (strzelanie zza kierownicy, heat 2) i `hitAndRun` (potrącenie pieszego, heat 1). Śmierć potrąconego zostaje `murder` (heat 2). `CRIME_REPORTED_COST` dostaje `hitAndRun: -1`, jak napaść, więc koszt ulicy się nie zmienia. Bez nowego zdarzenia i komendy, bez zmiany `WitnessChannel`.
+- **Reguła (`sim`):** czyn zza kierownicy niesie pole `atWheel` w `Offence` (typ `sim`), i wtedy, jak kradzież auta z 8a, świadkiem jest też załoga radiowozu Tessen (`crewWitness`, wzrok `crewSight`). Kolejność świadków bez zmian: kamera, pieszy patrol (`patrolWitness`), radiowóz, cywil. Zgłoszenie kanałem `patrol` daje heat i od razu wsparcie według 6b (`chaseLacks` co `CHASE_RETRY`), czyli pościg radiowozami.
+  - strzał poza walką zza kierownicy: `driveBy` zamiast `gunfire` (także dla kamery i cywila: strzelanie z auta jest cięższe bez względu na świadka);
+  - potrącenie: `hitAndRun` zamiast `assault`, gdy cios zadaje auto prowadzone przez graczkę; śmierć z potrącenia (`lastHitCause` `struck`) to `murder` z `atWheel`, więc załoga radiowozu też ją widzi;
+  - gangi traktują oba czyny jak strzał i napaść (`AFFRONTS`).
+- **Ucieczka:** gra nie ma dziś zatrzymania się na miejscu potrącenia, więc każde widziane potrącenie zza kierownicy jest zgłaszane od razu jako `hitAndRun`. Zatrzymanie przez patrol (i jego ucieczka) przychodzi z 8c2.
+- **Teksty:** `heat.crime.driveBy` („strzelanie z auta”) i `heat.crime.hitAndRun` („potrącenie”) w `ui/i18n/{en,pl}`, do istniejącego toastu „Patrol widział: …”.
+- **Zapis:** bez zmiany schematu. Rodzaj czynu nie jest zapisywany (rozmowy świadków i `Offence` są przejściowe), heat i wezwania są w zapisie od v56 i v61.
+
+Plan 8c2 (osobny PR, po 8c):
+- **Taranowanie radiowozu albo policjanta autem:** nowy rodzaj `policeAssault` (heat 2). Policjant Tessen potrącony autem prowadzonym przez graczkę to `policeAssault` zamiast `hitAndRun`; radiowóz trafiony przez jej auto ponad próg prędkości zbliżania (kontakt brył aut, do ustalenia w pliku kontaktu nadwozi) też. Świadkiem jest sama załoga trafionego radiowozu.
+- **Niebezpieczna jazda przy patrolu:** nowy rodzaj `recklessDriving` (heat 1): jazda po chodniku (koła poza jezdnią z grafu pasów), pod prąd (kierunek pasa) albo na czerwonym (stan świateł skrzyżowania), widziana przez załogę radiowozu albo pieszy patrol przez ciągłą chwilę. Patrol najpierw próbuje zatrzymać graczkę (radio i jazda za nią), a dopiero ucieczka daje heat i pościg; to samo zatrzymanie domyka „ucieczkę” po potrąceniu. Wymaga nowego stanu patrolu w `police-call-system` (plik na limicie, więc osobny moduł) i może wymagać zapisu stanu zatrzymania.
