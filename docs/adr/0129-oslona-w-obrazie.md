@@ -24,6 +24,13 @@ Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytko
 - Etap 1 nie dodaje osłon w grze: bez ADR-0089 C i bez wejścia gracza pole `cover` nie jest nigdzie ustawiane, więc jedyny widok to tryb podglądu postaci.
 - Zależność od ADR-0089 C: ten ADR niczego tam nie rozstrzyga, tylko dostarcza obraz i stan.
 
+## Plan etapu 1 (17.12, po przeglądzie klipów)
+- **Kontrakt** jak w pkt 1, bez zmian granic: jedno pole opcjonalne w `Transform`, bez komendy, zdarzenia i zapisu. Sim go nie ustawia, złoty hash i `SAVE_SCHEMA_VERSION` bez zmian.
+- **Klipy.** Paczka ma po dwa warianty wejścia i wyjścia: `stand to cover (2)` kończy w kucu (biodra -0,51 długości nogi od pozy wiązania), `stand to cover` stojąco (-0,11); `cover to stand` zaczyna z kucu, `cover to stand (2)` ze stania. Kroki `left/right cover sneak` stoją plecami do ściany (-0,10..-0,17), więc są krokiem wzdłuż osłony wysokiej. Tablica ma 4 wpisy z pkt 3: `coverEnter` = `stand to cover (2)` (okno 0,17–1,0 s, `hipsFrom: "first"`), `coverExit` = `cover to stand` (okno 0–1,2 s, `hipsFrom: "last"`, bo kończy na stojąco), oba z `inPlace` (skręt ok. -130° i +138° zostaje w polu `turn`, obraca korzeń przez `yaw` sim), `coverSneakL/R` z `turn` (klip stoi tyłem), pętla, biodra od średniej.
+- **Obraz.** Wejście i wyjście grają we własnym tempie (0,83 s i 1,2 s), `amount` wybiera tylko kierunek: sterowane samym `amount` w 0,5 i 0,4 s z pkt 2 głowa skakała o 0,11–0,13 m na klatkę. Wyjście dogrywa się po zniknięciu pola. Osłona niska trzyma ostatnią klatkę wejścia na wysokości pełnego kucu (głębokość liczona dla rigu), rig stoi pod spodem; krok wzdłuż niskiej osłony nie ma klipu (nogi stoją, korzeń jedzie), do decyzji w etapie 2. Osłona wysoka: postawa i krok z `coverSneakL/R` (dodatnie `lateral` to jej lewa ręka, plecami do osłony), bez klipu wejścia i wyjścia (tylko waga od `amount`).
+- **Podgląd:** `?cover=low|high` (opcja renderera `coverPreview`), śledzona postać w pętli 8,5 s.
+- **Dla etapu 2:** `ENTER_COVER_TIME` i `EXIT_COVER_TIME` krótsze od klipów (0,5/0,4 s wobec 0,83/1,2 s), więc obraz dochodzi później niż stan sim; do wyrównania albo przycięcia okien. Punkt 4: `tactic` NPC jest w zapisie (`TacticSnapshot`, od v46), więc punkt osłony zarezerwowany w `tactic` zmienia schemat zapisu także przy osłonie tylko dla NPC.
+
 ## Etapy (każdy osobny PR, ok. 80 tur)
 1. Kontrakt `cover`, 4 klipy, renderer, tryb podglądu postaci w osłonie, test obrazu.
 2. Komponent `cover` w sim i system osłony po ADR-0089 C: strzelec W-3 chowa się i wychyla; hash ręcznie.
