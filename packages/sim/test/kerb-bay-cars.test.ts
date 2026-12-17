@@ -124,9 +124,10 @@ describe("cars of a kerb car park by the furniture and the footway past its kerb
   // ground falls 0.4-0.5 m across a bay, and a bay steeper than T-087's 0.15 m stays empty: on main one car stood in its one
   // level bay, by the bays' phase along Ciasna's axis; with the street graph's axis (E4) the bays fall elsewhere and none is
   // level (the user's decision of 28.11: the empty strip is T-087's, back with the cars' tilt, G-133). Any car it keeps stands
-  // across the kerb, wholly in the strip.
+  // across the kerb, wholly in the strip. OSM merged the strip into the yard's private lot w227679484 on 11.12.2026 (the
+  // extracts of 17.12, ADR-0114 E5): the same ground, so the same check over the lot.
   it("keep any car of Ciasna's deep strip across the kerb and wholly in it, none on its slope", () => {
-    const ring = ringOf("w227679486");
+    const ring = ringOf("w227679484");
     const cars = carsIn(ring);
     for (const c of cars) for (const q of corners(c, 0.1)) expect(inRing(q, ring), `${c.model} ${c.x},${c.z} corner`).toBe(true);
   });

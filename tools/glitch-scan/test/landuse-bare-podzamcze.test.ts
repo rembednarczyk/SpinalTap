@@ -42,7 +42,9 @@ describe("bare terrain on the shops' land of Podzamcze (G-536, G-540)", () => {
     ["the stops by Szkolna", [848, 878, 487, 526], 27],
     ["the block between Lubartowska and the Bazar", [606, 662, 386, 461], 53],
     ["the dairy cooperative's yard", [520, 530, 417, 474], 31],
-    ["the kiosks by the car park w227679484", [636, 650, 559, 580], 2],
+    // 5 since the extracts of 17.12 (ADR-0114 E5): OSM deleted the kiosk w227679388 and cut the shop w227679373's north-east
+    // corner back 1.2 m; the cells they leave between the lot and the shop are paving on the orthophoto, not yet an added area.
+    ["the kiosks by the car park w227679484", [636, 650, 559, 580], 5],
     ["the shops by Ruska", [676, 715, 566, 580], 41],
   ])("leaves at most a sliver of %s bare", (_, box, most) => {
     const left = bare.filter((p) => inBox(p, box));
