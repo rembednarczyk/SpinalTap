@@ -27,7 +27,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 from city_qem import qem_simplify_attributes
 from city_vehicle_wheels import _pieces
-from city_vehicle_simplify import FILLED, GRILLE_SHARE, SPECK, MIN_CLOSED, WEIGHTS, _area, grilles, plan
+from city_vehicle_simplify import FILLED, GRILLE_SHARE, SPECK, MIN_CLOSED, WEIGHTS, _area, by_part, grilles, plan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The occlusion's maps (texels a side), Cycles' samples a texel, the reach of its rays (m) and how far it darkens
@@ -86,7 +86,12 @@ def simplified(P, N, UV, names, opts):
             grille[grilles(P[idx])] = True
         share = int(budget * GRILLE_SHARE) if grille.any() else 0
         rest = idx[~grille]
-        if paint:
+        if m in opts.get('meshopt', ()):
+            # Shaped by meshoptimizer as before (`city_vehicle_simplify.by_part`), its normals by Blender.
+            Q, B = by_part(P[rest], np.concatenate([N[rest], UV[rest]], -1), budget - share, opts.get('speck', SPECK), opts.get('layers', False), opts.get('min_closed', MIN_CLOSED))
+            jobs.append((Q, B[..., 3:5], 0))
+            tags.append((m, None))
+        elif paint:
             jobs.append((P[rest], UV[rest], budget))
             tags.append((m, None))
         elif len(rest):
@@ -200,3 +205,18 @@ def occluded(j, blob, P, uv, names, wheels, opts):
         j['textures'].append({'source': len(j['images']) - 1})
         info['index'] = len(j['textures']) - 1
     return j, bytes(blob)
+
+
+def darkened(colour, P, uv, sel, keep):
+    """A skin in the source's own UVs (Tessen's: one texture for the whole car, its UVs unique but for 2.9 % of its
+    texels) times the ambient occlusion of the triangles `sel` of `P` (the source as fitted, every triangle shading),
+    baked by Cycles in their `uv` (`blender/bake_ao.py`): `colour` RGBA uint8, darkened where `keep` (its texels in
+    the source's UVs, not its drawn cells nor its self-lit texels; 17.12)."""
+    maps = _blender('bake_ao.py', {'P': P.astype(np.float32), 'UV': uv.astype(np.float32), 'group': np.where(sel, 0, -1), 'maps': 1,
+                                   'side': AO_SIDE, 'samples': AO_SAMPLES, 'distance': AO_DISTANCE})
+    n = colour.shape[0]
+    a = Image.fromarray((np.clip(maps['ao0'], 0, 1) * 255).round().astype(np.uint8), 'L').resize((n, n), Image.BILINEAR).filter(ImageFilter.GaussianBlur(n / AO_SIDE))
+    f = (1 - AO_STRENGTH * (1 - np.asarray(a, np.float64) / 255)) ** (1 / 2.2)
+    out = colour.copy()
+    out[..., :3] = np.where(keep[..., None], np.clip(colour[..., :3] * f[..., None], 0, 255).round(), colour[..., :3]).astype(np.uint8)
+    return out

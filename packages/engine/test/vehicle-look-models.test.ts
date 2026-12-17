@@ -9,7 +9,7 @@ import { parseCityProps, triangleCount } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
 import { decodePng } from "./png-rgba";
 import { doorFaults } from "./vehicle-door-probes";
-import { openRays, pillarSlivers, seatFaults, windowHits } from "./vehicle-probes";
+import { normalsOff, openRays, pillarSlivers, seatFaults, windowHits } from "./vehicle-probes";
 
 /**
  * The models of the looks with files of their own (ADR-0058, user's decision of 4.12 "option 3"), each held to
@@ -206,27 +206,7 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
   // triangles) carried through the collapses to 12 thousand: a corner over 60 degrees off its face on 2248 of 11 350
   // triangles (a fifth of the paint's, half the plastics'), which the toon shader's bands drew as patches.
   it("shades its close-up by its own faces: no corner's normal far off its triangle", () => {
-    const hi = hiFile.models.get(hiKey)!;
-    const p = hi.positions;
-    const n = hi.normals;
-    const at = (a: number, k: number): number => p[3 * a + k]!;
-    let off = 0;
-    let along = 0;
-    const tris = hi.indices.length / 3;
-    const dots: number[][] = [];
-    for (let i = 0; i < hi.indices.length; i += 3) {
-      const [a, b, c] = [hi.indices[i]!, hi.indices[i + 1]!, hi.indices[i + 2]!];
-      const e1 = [at(b, 0) - at(a, 0), at(b, 1) - at(a, 1), at(b, 2) - at(a, 2)];
-      const e2 = [at(c, 0) - at(a, 0), at(c, 1) - at(a, 1), at(c, 2) - at(a, 2)];
-      const f = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
-      const len = Math.hypot(f[0]!, f[1]!, f[2]!) || 1;
-      const d = [a, b, c].map((v) => (n[3 * v]! * f[0]! + n[3 * v + 1]! * f[1]! + n[3 * v + 2]! * f[2]!) / len / (Math.hypot(n[3 * v]!, n[3 * v + 1]!, n[3 * v + 2]!) || 1));
-      along += d.filter((x) => x > 0).length;
-      dots.push(d);
-    }
-    // The file's winding either way round (the engine's frame): the normals agree with most faces' turn.
-    const sign = along > (3 * tris) / 2 ? 1 : -1;
-    for (const d of dots) if (Math.min(...d.map((x) => sign * x)) < 0.5) off++;
+    const off = normalsOff(hiFile.models.get(hiKey)!);
     expect(off, "triangles with a corner's normal over 60 degrees off the face").toBeLessThanOrEqual(look.normalsOff);
   });
 
