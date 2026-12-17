@@ -4199,9 +4199,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1442 Ostrzeżenie o broni może zdradzić strażnika Tessenu w kontrakcie
 - Ważność: S3 · Zasięg: kontrakty w budynkach Tessenu, ADR-0116 8d1
 - Opis: patrolSees daje od razu tak/nie bez miernika podejrzenia, więc komunikat „schowaj broń!” może się pojawić, zanim AI skradania wykryje graczkę. 8d1 tego nie sprawdził. Weryfikator 8d1, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: w kontrakcie Tessenu ostrzeżenie dopiero po wykryciu przez miernik podejrzenia
+- Poprawka fix-g1442 f0e0e39e (onDuty: !coveredFrom), weryfikacja w toku. Tekst ADR-0116 8d1 o przebraniu do dopisania.
 
 ### G-1443 pnpm gates usuwa dist, e2e zaraz potem pada na webServer
 - Ważność: S4 · Zasięg: tools/e2e.sh, pnpm gates (build)
@@ -4287,6 +4288,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: pojazd na pierścieniu przy s≈0 po zapisie i wczytaniu ma tę samą pozycję co do bitu
+
+### G-1455 Załoga radiowozu ostrzega graczkę w przebraniu Tessenu od razu, bez miernika podejrzeń
+- Ważność: S3 · Zasięg: policja, ulica, ADR-0116 8d1, ADR-0033
+- Opis: Poprawka G-1442 wyłącza ostrzeżenie strażnika zwiedzionego przebraniem do czasu, aż miernik przejrzy przebranie. Załoga radiowozu (crewWitness) na ulicy nadal ostrzega graczkę w mundurze Tessenu z bronią w ręku w pierwszym kroku. Autor G-1442, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: graczka w przebraniu Tessenu z bronią przy radiowozie: ostrzeżenie dopiero po przejrzeniu przebrania
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
