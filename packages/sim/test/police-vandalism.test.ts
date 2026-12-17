@@ -1,11 +1,13 @@
-import { type DomainEvents, type DomainState, EMPTY_INPUT, type ItemInstance, VEHICLE_SIZE, type Vec3 } from "@seki/core";
+import { type DomainEvents, type DomainState, EMPTY_INPUT, type ItemInstance, type SaveSnapshot, VEHICLE_SIZE, type Vec3 } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { type Simulation, ground } from "../src";
+import { type Entity, Simulation, ground } from "../src";
+import { TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
+import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { BREAK_IN_PROMPT, DRIVE_OFF } from "../src/world/vehicle/break-in";
 import { camera, patrol as guardAt } from "./takedown-scenes";
 import { press, record } from "./strike-helpers";
-import { armedSim, run, teleportPlayer } from "./helpers";
+import { armedSim, carAt, run, teleportPlayer } from "./helpers";
 import { patchDomain } from "./perk-scenes";
 
 /*
@@ -122,6 +124,7 @@ describe("a parked car smashed before Tessen's eyes (ADR-0116 stage 8d2)", () =>
     expect(sim.domain.heat.level).toBe(0);
   });
 
+  // A control, not a proof: it holds before stage 8d2 as well (`patrolWitness` skips the alerted since 8a); it keeps the lesson of 8d1.
   it("a guard of Tessen already fighting her does not phone the blow in (he fights, he does not call)", () => {
     const sim = byTheCar(0.6, true);
     patchDomain(sim, withBaton);
@@ -146,5 +149,120 @@ describe("a parked car smashed before Tessen's eyes (ADR-0116 stage 8d2)", () =>
     expect(shots).toHaveLength(1);
     expect(seen.map((r) => r.crime).sort()).toEqual(["gunfire", "vandalism"]);
     expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
+  });
+});
+
+/** A save of `sim` loaded (crowd and traffic off, as the scene). */
+const load = (sim: Simulation): Simulation => Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot, undefined, "off", "off");
+
+/** One of her cars (a sedan) under `id`, `dx` m along the row from the car, as one she drove and left there. */
+const herCar = (sim: Simulation, id: number, dx: number): void => {
+  const x = CAR.x + AHEAD.z * dx;
+  const z = CAR.z - AHEAD.x * dx;
+  const car = carAt(sim, "sedan", x, z, CAR.yaw, ground(x, z, CAR.y + 2).y + 1);
+  sim.world.add({ id, position: { ...car.pos }, prevPosition: { ...car.pos }, yaw: CAR.yaw, prevYaw: CAR.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car } as Entity);
+};
+
+/** Her two cars left before (ids `PLAYER_CAR_ID_BASE` and +1), then the break-in unseen (the car gets +2); the oldest retired: a gap in the ids. */
+const gapAfterBreakIn = (): Simulation => {
+  const sim = armedSim({ seed: 3, crowd: "off", traffic: "off" });
+  herCar(sim, PLAYER_CAR_ID_BASE, 30);
+  herCar(sim, PLAYER_CAR_ID_BASE + 1, 40);
+  teleportPlayer(sim, before(0.8), FACING_CAR);
+  sim.step();
+  breakIn(sim);
+  atTheWheel(sim);
+  expect(sim.session.driving).toBe(PLAYER_CAR_ID_BASE + 2);
+  sim.world.remove([...sim.world].find((e) => e.id === PLAYER_CAR_ID_BASE)!);
+  return sim;
+};
+
+describe("a break-in not driven off yet, through a save (ADR-0116 stage 8d2)", () => {
+  it("a gap in her cars' ids: loaded, the car broken into keeps its break-in under its new id, and driven off it is a theft", () => {
+    const sim = load(gapAfterBreakIn());
+    expect(sim.session.driving).toBe(PLAYER_CAR_ID_BASE + 1);
+    expect(brokenFlags(sim)).toEqual([expect.stringMatching(new RegExp(`^car-broken:${PLAYER_CAR_ID_BASE + 1}@`))]);
+    guardAt(sim, GUARD, { ...before(5), y: CAR.y }, FACING_CAR);
+    const seen = reported(sim);
+    expect(driveOff(sim, true)).toBeGreaterThanOrEqual(DRIVE_OFF);
+    expect(seen).toEqual([expect.objectContaining({ crime: "theft", witnessId: GUARD })]);
+    expect(brokenFlags(sim)).toEqual([]);
+  });
+
+  it("a gap in the ids and a newer car of hers driven: loaded, that car is no theft, the break-in stays with the car broken into", () => {
+    const sim = gapAfterBreakIn();
+    herCar(sim, PLAYER_CAR_ID_BASE + 3, 60);
+    sim.session.driving = PLAYER_CAR_ID_BASE + 3;
+    sim.player()!.seated = PLAYER_CAR_ID_BASE + 3;
+    const loaded = load(sim);
+    expect(loaded.session.driving).toBe(PLAYER_CAR_ID_BASE + 2);
+    const seen = reported(loaded);
+    const crimes: string[] = [];
+    loaded.bus.on("WitnessCalling", (e) => crimes.push(e.crime));
+    guardAt(loaded, GUARD, { ...before(5), y: CAR.y }, FACING_CAR);
+    run(loaded, 60);
+    expect(seen.filter((r) => r.crime === "theft")).toEqual([]);
+    expect(brokenFlags(loaded)).toEqual([expect.stringMatching(new RegExp(`^car-broken:${PLAYER_CAR_ID_BASE + 1}@`))]);
+  });
+});
+
+describe("the theft of a car she broke into (ADR-0116 stage 8d2)", () => {
+  it("both before a camera of Tessen's, the theft past the report's cooldown: heat stays 1, as a theft alone (stage 8a)", () => {
+    const sim = byTheCar(0.8, false);
+    const front = before(6);
+    camera(sim, GUARD, { ...front, y: CAR.y }, FACING_CAR);
+    const seen = reported(sim);
+    breakIn(sim);
+    expect(seen.map((r) => r.crime)).toEqual(["carBreakIn"]);
+    atTheWheel(sim);
+    run(sim, 9 * 60);
+    expect(sim.domain.heat.level).toBe(1);
+    expect(driveOff(sim, true)).toBeGreaterThanOrEqual(DRIVE_OFF);
+    expect(seen.map((r) => r.crime)).toEqual(["carBreakIn", "theft"]);
+    expect(sim.domain.heat.level).toBe(1);
+  });
+
+  it("pushed away while she was out of it, the car broken into is measured from where she sits down in it again: no theft at once", () => {
+    const sim = byTheCar(0.8, false);
+    breakIn(sim);
+    atTheWheel(sim);
+    const id = sim.session.driving!;
+    // Out of the row's slot first (no door opens between its neighbours), short of `DRIVE_OFF`, then still.
+    const e = [...sim.world].find((c) => c.id === id)!;
+    const out = (): number => Math.hypot(e.position.x - CAR.x, e.position.z - CAR.z);
+    for (let i = 0; i < 600 && out() < 2.5; i++) sim.step({ ...EMPTY_INPUT, drive: { throttle: 0.4, brake: 0, steer: 0, handbrake: false } });
+    run(sim, 120, { ...EMPTY_INPUT, drive: { throttle: 0, brake: 0, steer: 0, handbrake: true } });
+    expect(out()).toBeLessThan(DRIVE_OFF);
+    expect(brokenFlags(sim)).toHaveLength(1);
+    sim.step({ ...EMPTY_INPUT, interact: true });
+    for (let i = 0; i < 600 && sim.session.driving !== null; i++) sim.step();
+    expect(sim.session.driving).toBeNull();
+    e.car!.pos = { ...e.car!.pos, x: e.car!.pos.x + AHEAD.x * 6, z: e.car!.pos.z + AHEAD.z * 6 };
+    run(sim, 30);
+    teleportPlayer(sim, ground(e.position.x + AHEAD.z * 1.6, e.position.z - AHEAD.x * 1.6, CAR.y + 0.05), FACING_CAR);
+    for (let i = 0; i < 120 && sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) sim.step();
+    expect(sim.session.focusPrompt).toBe(TAKE_CAR_PROMPT);
+    sim.step({ ...EMPTY_INPUT, interact: true });
+    atTheWheel(sim);
+    run(sim, 60);
+    expect(sim.session.driving).toBe(id);
+    expect(brokenFlags(sim)).toHaveLength(1);
+  });
+});
+
+describe("a shot at a man by a parked car (ADR-0116 stage 8d2)", () => {
+  it("the shot ends on him, not on the car: no vandalism", () => {
+    const sim = byTheCar(4, false);
+    run(sim, 30);
+    // Pressed against the car's front: the shot ends on him within a hand of the car's body.
+    const out = VEHICLE_SIZE[CAR.model].length / 2;
+    const at = { x: CAR.x + AHEAD.x * out, y: sim.player()!.position.y, z: CAR.z + AHEAD.z * out };
+    const man = sim.world.add({ id: 4700, position: at, prevPosition: at, yaw: FACING_CAR + Math.PI, prevYaw: FACING_CAR + Math.PI, pitch: 0, body: { radius: 0.38, height: 1.8 }, health: { current: 10_000, max: 10_000 } });
+    const p = sim.player()!;
+    const shots = record(sim, "ShotFired");
+    p.pitch = Math.atan2(p.position.y + 1.4 - (at.y + 1.3), Math.hypot(at.x - p.position.x, at.z - p.position.z));
+    sim.step(press({ fire: true }));
+    expect(shots.map((s) => s.hitEntity)).toEqual([man.id]);
+    expect([...sim.session.street.smashed]).toEqual([]);
   });
 });
