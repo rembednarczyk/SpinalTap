@@ -78,6 +78,8 @@ describe("a wall on the map's edge (G-556)", () => {
     for (const id of ["w181329779", "w181329804", "w181329806", "w227665924", "w227665919"]) expect(edgeWalls(id).map(([a, c]) => [a!.z, c!.z])).toEqual([[790, 790]]);
     // Nine fewer since Dolina Czechówki (ADR-0114 E5, 16.12): Krakowskie's north edge (x 100..460),
     // Stare Miasto's (x 460..520) and Podzamcze's west edge (x 520, z 160..790) are seams now, not the map's edge.
-    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(34);
+    // Three fewer net since Podwale (ADR-0114, 17.12): Stare Miasto's east edge (x 760) and Podzamcze's south (z 160, x 760..1120)
+    // are seams; Podwale's own south (z -240) and east (x 1120) edges are the map's.
+    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(31);
   });
 });
