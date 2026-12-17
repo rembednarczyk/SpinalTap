@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SIM_HZ, Simulation, TAKEDOWN_TIME, WAKE_RISE, stateHash, type Entity, type SaveSnapshot } from "../src";
+import type { SaveSnapshot } from "@seki/core";
+import { SIM_HZ, Simulation, TAKEDOWN_TIME, WAKE_RISE, stateHash, type Entity } from "../src";
 import { input, run, streetSim, teleportPlayer } from "./helpers";
 
 /**
