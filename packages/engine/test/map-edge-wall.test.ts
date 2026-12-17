@@ -76,6 +76,8 @@ describe("a wall on the map's edge (G-556)", () => {
     expect(edgeWalls("T-261/garaz-vivo").map(([a, c]) => [a!.x, c!.x])).toEqual([[1120, 1120]]);
     // Five more since Podzamcze's row north of z 580 (23.11): the houses cut on its north edge, z 790.
     for (const id of ["w181329779", "w181329804", "w181329806", "w227665924", "w227665919"]) expect(edgeWalls(id).map(([a, c]) => [a!.z, c!.z])).toEqual([[790, 790]]);
-    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(43);
+    // Nine fewer since Dolina Czechówki (ADR-0114 E5, 16.12): Krakowskie's north edge (x 100..460),
+    // Stare Miasto's (x 460..520) and Podzamcze's west edge (x 520, z 160..790) are seams now, not the map's edge.
+    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(34);
   });
 });

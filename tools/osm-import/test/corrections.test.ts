@@ -85,7 +85,7 @@ describe("tag corrections (ADR-0042)", () => {
     ["w66264082", 11.5, 22], // Brygidki
     ["w66264126", 16.5, 20.4], // Świętego Ducha
     ["w232674421", 1.2, 1.8], // Niecała 4
-    ["r5420467", 5, 14.5], // Karmelici
+    ["w1588492813", 5.5, 14.5], // Karmelici, the church alone
     ["w66335226", 12.5, 19.7], // św. Piotra
     ["w66258180", 8.5, 12.5], // św. Mikołaja
     ["w66264148", -7, -4.3], // cerkiew Przemienienia

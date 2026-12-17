@@ -86,7 +86,9 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
 
   it("by Podzamcze its crew walks from the car to her and finds her; the car waits for it meanwhile", () => {
     const sim = hunted(2, { x: 700, z: 300 }, TESSEN_HUNT.squadMin);
-    expect(crewOut(sim, 30).crew).toHaveLength(2);
+    // Its car drives round the block, 215 m (its crew out at some 33 s) since the Czechówka valley (ADR-0114 E5:
+    // Podzamcze's roads of one extract with it, G-1326), within the hunt's 20-40 s on the way (G-911).
+    expect(crewOut(sim, 40).crew).toHaveLength(2);
     const walk = flat(bodyOf(sim, cars(sim)[0]!)!.position, sim.player()!.position);
     const met = seen(sim, 40);
     expect(met).not.toBeNull();
@@ -128,8 +130,9 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     expect(cars(sim)).toHaveLength(2);
     let most = 0;
     // The second drives round the block (some 200 m): she is in a fight with the first crew meanwhile, the second's
-    // out some 10 s after it.
-    for (let s = 0; s < 25; s++) {
+    // out some 10 s after it. Since the Czechówka valley (ADR-0114 E5) the second is Kapucyńska's beat (Staszica's
+    // before), 202 m off: its crew out at some 26 s.
+    for (let s = 0; s < 30; s++) {
       run(sim, SIM_HZ);
       const crews = new Set(cars(sim).flatMap((u) => u.crew));
       const men = squad(sim);

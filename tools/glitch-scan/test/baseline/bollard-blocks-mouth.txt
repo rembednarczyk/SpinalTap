@@ -1,4 +1,5 @@
 # bollard-blocks-mouth: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-0 243,200
 krakowskie-0-0 -98,-99
 krakowskie-0-0 -97,-94
 krakowskie-2-0 277,-169

@@ -1,4 +1,19 @@
 # crossing-shape-kerb: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-0 226,161
+czechowka-0-0 225,168
+czechowka-0-1 110,391
+czechowka-0-1 273,452
+czechowka-0-1 299,509
+czechowka-0-1 297,540
+czechowka-0-2 275,789
+czechowka-0-2 288,789
+czechowka-1-0 500,177
+czechowka-1-0 460,179
+czechowka-1-0 508,369
+czechowka-1-1 495,371
+czechowka-1-1 508,371
+czechowka-1-1 339,374
+czechowka-1-2 344,704
 krakowskie-0-0 -101,-269
 krakowskie-0-0 -94,-177
 krakowskie-0-0 -108,-138
@@ -6,14 +21,14 @@ krakowskie-0-0 -101,-72
 krakowskie-0-1 -86,106
 krakowskie-2-0 443,-94
 krakowskie-2-1 385,-17
-krakowskie-2-1 437,156
 nabrzeze-0-1 2361,432
 nabrzeze-1-0 2670,107
 nabrzeze-1-0 2667,113
 nabrzeze-1-0 2645,258
 nabrzeze-1-1 2605,290
 podzamcze-0-0 520,186
-podzamcze-0-1 551,479
+podzamcze-0-1 543,476
+podzamcze-0-1 550,479
 podzamcze-0-1 715,548
 podzamcze-0-2 718,725
 podzamcze-1-0 913,346
