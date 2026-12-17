@@ -9,6 +9,7 @@ import { StandIns } from "./stand-in";
 import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
 import { ScenerySync } from "./scenery-sync";
 import { rolling } from "../world/roll";
+import { inFistFight } from "../world/player-weapon";
 
 export { SCENERY_ID_BASE, isSceneryViewId } from "./scenery-catalog";
 
@@ -78,6 +79,8 @@ export class RenderSync {
   private readonly activities = new Map<EntityId, string>();
   /** Grab phase sent last per entity (ADR-0075), so a still one gets its change too. */
   private readonly grabbed = new Map<EntityId, GrabPhase>();
+  /** The player's bare fists as last sent (`syncFists`): up in the fight, down neutral, null with no fists or put away. */
+  private fists: boolean | null = null;
   private playerLook: { inv: unknown; eq: unknown; cyber: unknown; look: AppearanceDescriptor } | null = null;
   /** Who is drawn near as a full character and far as one of the crowd (ADR-0101). */
   private readonly standIns = new StandIns();
@@ -176,6 +179,7 @@ export class RenderSync {
         this.port.attachCamera(e.id);
       }
       if (fresh) this.syncHolster(e);
+      if (e.player) this.syncFists(e, fresh);
     }
     for (const id of [...this.spawned]) {
       if (seen.has(id)) continue;
@@ -198,6 +202,7 @@ export class RenderSync {
     this.grabbed.clear();
     this.standIns.clear();
     this.playerLook = null;
+    this.fists = null;
     this.cameraTarget = null;
   }
 
@@ -209,6 +214,21 @@ export class RenderSync {
   private syncHolster(e: Entity): void {
     const c = e.combatant;
     if (c && (e.player || c.holstered)) this.port.playEffect({ kind: "weapon", entityId: e.id, drawn: !c.holstered, instant: true });
+  }
+
+  /**
+   * Bare fists (ADR-0125 p. 3a, the user's proposal of 17.12): the fight stance while she fights
+   * (`FIST_COMBAT_TIME` after a blow, the guard, a swing), lowered as an unarmed hand when neutral.
+   * Sent as the weapon drawn or put away when it changes, after `WeaponSwitched` and `WeaponToggled`
+   * drew them; a blow raises them at once, so the punch shows from its windup.
+   */
+  private syncFists(e: Entity, fresh: boolean): void {
+    const c = e.combatant;
+    const m = e.melee;
+    const up = c?.weapon === "fists" && !c.holstered ? inFistFight(c) || !!m?.guard || (m !== undefined && m.phase !== "idle") : null;
+    if (up === this.fists && !fresh) return;
+    this.fists = up;
+    if (up !== null) this.port.playEffect({ kind: "weapon", entityId: e.id, drawn: up, ...(fresh || (up && m?.phase !== "idle") ? { instant: true } : {}) });
   }
 
   /** What the character does where it stands (ADR-0040), sent when it changes. */
