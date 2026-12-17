@@ -6,7 +6,7 @@ import { type Rect } from "./geometry.ts";
 
 export interface DistrictSpec {
   /** District id the game already uses (ADR-0042 keeps the ids). */
-  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale";
+  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale" | "niecala";
   /** File and chunk id prefix. */
   readonly slug: string;
   readonly name: string;
