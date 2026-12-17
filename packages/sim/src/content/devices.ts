@@ -33,6 +33,7 @@ const VIEWS: Readonly<Record<DeviceKind, ViewDescriptor>> = {
   vending: { kind: "block", size: v(0.9, 1.9, 0.8), material: "glass" },
   speaker: { kind: "block", size: v(0.5, 0.6, 0.35), material: "metal" },
   neon: { kind: "neon", size: v(2.2, 0.6, 0.12), color: "#ff3b8d", label: "HEBI" },
+  drone: { kind: "drone" },
 };
 
 export const deviceView = (kind: DeviceKind): ViewDescriptor => VIEWS[kind];

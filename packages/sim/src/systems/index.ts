@@ -44,6 +44,7 @@ import { createVehicleSystem } from "./vehicle-system";
 import { policeCallSystem } from "./police-call-system";
 import { takedownSystem } from "./takedown-system";
 import { carrySystem } from "./carry-system";
+import { createScoutDroneSystem } from "./scout-drone-system";
 import { difficultySystem } from "../world/difficulty";
 
 export { aimSpreadOf, fireShot, GUNFIRE_INTERRUPT_RADIUS, NPC_CRIT } from "./combat-system";
@@ -163,6 +164,8 @@ export const createSystems = (): readonly System[] => [
   createVehicleSystem(),
   createTrafficSystem(),
   patrolWatchSystem,
+  // Tessen's scout drones fly over her before the crime system asks who sees her (ADR-0116 stage 7b).
+  createScoutDroneSystem(),
   activitySystem,
   weaponSystem,
   meleeSystem,
