@@ -18,19 +18,21 @@ procedural. Sizes: `DRONE_SIZE` of packages/engine/src/renderer/drones/drone-fli
 `SIZE` here (a test holds the two together): the model is fitted into it, foot on y = 0, centred on X/Z.
 
 Colours per triangle from the textures: emissive texels as the nearest neon, the saturated red of the hull as the
-kind's livery, orange cables as amber trim, the rest by the value of the mean texel. Node `extras`:
-{"size", "styles", "credit": source id}.
+kind's livery, orange cables as amber trim, the rest by the value of the mean texel. The airframe is decimated by
+Blender with the normals of its surface and its fans' rotors kept apart, the model's last vertices, which the engine
+spins (`city_drone_rotors.py`, the user's decision of 17.12). Node `extras`: {"size", "styles", "credit": source id,
+"rotors": [{"first", "count": its vertices, "at": its hub's centre, "axis": the fan's, up}], glTF's frame}.
 
 Usage: python3 -I tools/city_kit.py --drones DIR --out DIR (DIR as filled by tools/assets/fetch.mjs).
 """
 import os, zlib
 import numpy as np
-from city_ccby import flat_normals, simplify, weld
+from city_ccby import flat_normals, weld
+from city_drone_rotors import baked
 from city_kit_gltf import png_bytes, scene_triangles, write_glb
 from city_kit_palette import GRID, SWATCHES, hsv, palette_images, swatch_uv
 from city_props import material_image, nearest_neon, texel_mean
 from city_street import box_tris
-from city_street_e2 import drop_specks
 
 SOURCE = ('sketchfab-cyberpunk-drone', 'cyberpunk_drone_concept_design.glb')
 
@@ -43,8 +45,8 @@ HULL = {'patrol': 'paint', 'delivery': 'fabric-amber', 'ad': 'dark'}
 # The light under the hull per kind: what the street sees of a drone at night.
 BELLY = {'patrol': 'neon-blue', 'delivery': 'neon-amber', 'ad': 'neon-pink'}
 
-# The airframe's triangles, the same for every kind, its gear and lights on top (G-1155: cut to what the gear left,
-# the ad drone's fan rims came apart).
+# The airframe's triangles with its rotors, the same for every kind, its gear and lights on top (G-1155: cut to what
+# the gear left, the ad drone's fan rims came apart; a test holds a model to 1000).
 AIRFRAME_TRIS = 800
 MAX_TRIS = 1500
 
@@ -84,12 +86,12 @@ def source_roles(path):
     return P, roles
 
 
-def fit_frame(P, width):
-    """Scaled to `width` across (uniformly), foot on y = 0, centred on X/Z."""
+def frame_of(P, width):
+    """How the source P is fitted `width` across (uniformly), foot on y = 0, centred on X/Z: (its point that goes to
+    the origin, the scale)."""
     flat = P.reshape(-1, 3)
     lo, hi = flat.min(0), flat.max(0)
-    k = width / (hi[0] - lo[0])
-    return (P - np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])) * k
+    return np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]), width / (hi[0] - lo[0])
 
 
 def closed_box(cx, cy, cz, w, h, d):
@@ -160,6 +162,8 @@ ROOF_HALF = (0.18, 0.15)
 # The courier's hanger: its half size across and where along (z) it meets the keel, just aft of the belly light (z 0.06
 # and on), so it covers no lens, where the V of the keel is lowest: from z -0.08 aft its sides step up 20 cm (G-1163).
 HANGER, HANG_Z = 0.04, -0.03
+# A ray up to a socket that meets the airframe this much over the others' median went through a seam (`socket`).
+CRACK = 0.05
 # The ad drone's screen posts: their half size across and how far out (x) they meet the airframe, where its underside
 # is flat between the hull and the fan (2.76 to 2.78 m over the post; at 0.6 the post's corner was over the fan's
 # opening, G-1194).
@@ -248,11 +252,20 @@ def socket(P, centre, half):
     """Where a part hung under the airframe P ends, its attachment point: `SINK` into it over its highest point above
     the part's square of half size `half` at `centre` (x, z), as rays up from under it find it (G-1163: the parcel's
     hanger stopped 2 cm over the airframe's lowest point, `lift`, and the keel over it is 15 to 35 cm higher; G-1194:
-    the screen's posts too, 53 cm under the airframe)."""
-    s = surface(P, 1, -1, centre, (half * np.sqrt(2),) * 2)
-    if None in s:
-        raise ValueError(f'no airframe over the part at {centre}')
-    return max(s) + SINK
+    the screen's posts too, 53 cm under the airframe). The rays go up at its corners, the middles of its sides and its
+    middle, a millimetre in (as `drone-hung.ts` checks it); one more than `CRACK` over their median went up a seam
+    between two of the airframe's pieces (decimated each on its own, 17.12: one ray of nine met the hull's roof 19 cm
+    over its keel) and does not count."""
+    s = []
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            o = np.array([centre[0] + dx * (half - 1e-3), -10.0, centre[1] + dz * (half - 1e-3)])
+            t = ray_hit(P, o, np.array([0.0, 1.0, 0.0]))
+            if t is None:
+                raise ValueError(f'no airframe over the part at {centre}')
+            s.append(t - 10.0)
+    mid = float(np.median(s))
+    return max(y for y in s if y <= mid + CRACK) + SINK
 
 
 def lights(P, belly):
@@ -271,40 +284,71 @@ on the hull's roof, where it is flattest, a white strobe looking up (the upper b
     return out
 
 
-def drone(kind, P0, roles0):
-    """The kind's model: the airframe in its livery over its gear, its lights set into it, (triangles, roles)."""
-    P = fit_frame(P0, FRAME[kind])
-    roles = [HULL[kind] if r == 'hull' else r for r in roles0]
+def drone(kind, P0, base):
+    """The kind's model: the airframe in its livery over its gear, its lights set into it, (triangles, normals, roles),
+    and its rotors [(triangles, normals, roles, centre, axis)] (`city_drone_rotors.baked`: `base`), all fitted as P0
+    (the baked triangles) is."""
+    lo, k = frame_of(P0, FRAME[kind])
     w, h, l = SIZE[kind]
-    frame_h = float(P.reshape(-1, 3)[:, 1].max())
+    frame_h = float((P0.reshape(-1, 3)[:, 1].max() - lo[1]) * k)
     lift = 0.0 if kind == 'patrol' else h - frame_h
-    P = P + np.array([0, lift, 0])
-    P, roles = drop_specks(*simplify(P, roles, AIRFRAME_TRIS))
+    fit = lambda X: (X - lo) * k + np.array([0, lift, 0])
+    Pa, N, roles0 = base['air']
+    P = fit(Pa)
+    roles = [HULL[kind] if r == 'hull' else r for r in roles0]
     # The roof under the light bar, as rays from above find it over the hull's width (G-1155: the bar stood on the
     # airframe's highest point, a fan's rim, 5 to 10 cm over the hull).
     roof = [y for y in surface(P, 1, 1, (0.0, 0.0), ROOF_HALF) if y is not None]
     parts = gear(kind, lift, (min(roof), max(roof)), P) + lights(P, BELLY[kind])
+    N = np.concatenate([N] + [flat_normals(t) for t, _ in parts])
     P = np.concatenate([P] + [t for t, _ in parts])
     roles = list(roles) + [r for t, r in parts for _ in range(len(t))]
-    return P, roles
+    rotors = [(fit(Pr), Nr, [HULL[kind] if r == 'hull' else r for r in rr], fit(c), axis) for Pr, Nr, rr, c, axis in base['rotors']]
+    return (P, N, roles), rotors
+
+
+def merged(key, parts):
+    """Welded parts as one model, in turn (each its own vertices: a rotor's range shares none with the airframe),
+    and each part's [first vertex, vertex count]."""
+    out = {'key': key, 'pos': [], 'nor': [], 'uv': [], 'ind': []}
+    ranges, n = [], 0
+    for P, N, roles in parts:
+        m = weld(key, P, N, roles, swatch_uv, MAX_TRIS)
+        out['pos'].append(m['pos'])
+        out['nor'].append(m['nor'])
+        out['uv'].append(m['uv'])
+        out['ind'].append(m['ind'] + n)
+        ranges.append((n, len(m['pos'])))
+        n += len(m['pos'])
+    m = {k: (v if k == 'key' else np.concatenate(v)) for k, v in out.items()}
+    m['pos'] = m['pos'].astype(np.float32)
+    m['ind'] = m['ind'].astype(np.uint32)
+    if len(m['ind']) // 3 > MAX_TRIS:
+        raise ValueError(f'{key}: {len(m["ind"]) // 3} triangles, over {MAX_TRIS}')
+    return m, ranges
 
 
 def build_drones(folder, out_dir):
     P0, roles0 = source_roles(os.path.join(folder, *SOURCE))
+    base = baked(P0, roles0, AIRFRAME_TRIS)
+    # Fitted as drawn: the collapse moves a corner out of the source's box by a millimetre or so.
+    P0 = np.concatenate([base['air'][0]] + [r[0] for r in base['rotors']])
     out, extras = [], {}
     for kind in ('patrol', 'delivery', 'ad'):
         key = f'drone-{kind}'
-        P, roles = drone(kind, P0, roles0)
-        flat = P.reshape(-1, 3)
+        body, rotors = drone(kind, P0, base)
+        flat = np.concatenate([body[0]] + [r[0] for r in rotors]).reshape(-1, 3)
         lo, hi = flat.min(0), flat.max(0)
         size = [round(float(x), 3) for x in hi - lo]
         w, h, l = SIZE[kind]
         if size[0] > w + 1e-3 or size[1] > h + 1e-3 or size[2] > l + 1e-3:
             raise ValueError(f'{key}: {size} over its size {SIZE[kind]}')
-        m = weld(key, P, flat_normals(P), roles, swatch_uv, MAX_TRIS)
+        m, ranges = merged(key, [body] + [r[:3] for r in rotors])
         out.append(m)
-        extras[key] = {'size': size, 'styles': [key], 'credit': SOURCE[0]}
-        print(f"{key:16s} verts {len(m['pos']):5d} tris {len(m['ind']) // 3:5d} size {size} roles {','.join(sorted(set(roles)))}")
+        spin = [{'first': int(f), 'count': int(c), 'at': [round(float(x), 4) for x in r[3]], 'axis': [round(float(x), 4) for x in r[4]]} for (f, c), r in zip(ranges[1:], rotors)]
+        extras[key] = {'size': size, 'styles': [key], 'credit': SOURCE[0], 'rotors': spin}
+        roles = sorted(set(body[2]) | {x for r in rotors for x in r[2]})
+        print(f"{key:16s} verts {len(m['pos']):5d} tris {len(m['ind']) // 3:5d} size {size} rotors {[c for _, c in ranges[1:]]} roles {','.join(roles)}")
     albedo, glow = palette_images()
     dst = os.path.join(out_dir, 'drone-props.glb')
     write_glb(out, png_bytes(albedo), png_bytes(glow), dst, extras, SWATCHES, GRID)
