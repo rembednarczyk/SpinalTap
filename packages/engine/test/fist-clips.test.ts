@@ -186,6 +186,8 @@ describe("crouched still with the fists up (G-1334)", () => {
     const r = kneeler("crouch-fists", true);
     const plain = kneeler("crouch-plain", false);
     const backKnee = (k: CharacterRig) => Math.min(at(k, k.kneeL).y, at(k, k.kneeR).y);
+    // As low as the kneel without the fists: the simulation's crouched eye (G-1095) is measured on it.
+    expect(Math.abs(at(r, r.legL).y - at(plain, plain.legL).y), "hips").toBeLessThan(0.01);
     expect(Math.min(ankle(r, r.kneeL), ankle(r, r.kneeR)), "ankles").toBeGreaterThan(-0.01);
     expect(Math.abs(backKnee(r) - backKnee(plain)), "back knee").toBeLessThan(0.05);
     expect(backKnee(r), "back knee").toBeLessThan(0.15);
