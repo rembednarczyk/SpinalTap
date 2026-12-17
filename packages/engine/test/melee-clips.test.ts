@@ -1,4 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { WEAPON_CATALOG } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Quaternion, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -8,7 +9,7 @@ import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { sampleBody } from "../src/renderer/clips/body-sample";
 import { strikeTime } from "../src/renderer/clips/fist-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
-import { weaponImpactOf, weaponStrikeOf } from "../src/renderer/clips/melee-clips";
+import { weaponImpactOf, weaponStrikeOf, weaponStrikeTime } from "../src/renderer/clips/melee-clips";
 import { rotationOf } from "../src/renderer/clips/pose-lay";
 import { swingEnd } from "../src/renderer/melee-timing";
 
@@ -65,9 +66,9 @@ describe("the baton and the blade from the clips (ADR-0125 stage 2)", () => {
     expect([0, 1, 2].map((s) => weaponStrikeOf(true, s))).toEqual([BODY_CLIPS.bladeCut, BODY_CLIPS.bladeRise, BODY_CLIPS.bladeSweep]);
     for (const clip of [BODY_CLIPS.batonSide, BODY_CLIPS.bladeSweep]) {
       const hit = weaponImpactOf(clip);
-      expect(strikeTime(clip, 0.16, 0.16, 0.3, hit)).toBeCloseTo(hit);
-      expect(strikeTime(clip, 0, 0.16, 0.3, hit)).toBeLessThan(hit);
-      expect(strikeTime(clip, swingEnd(0.16, 0.3), 0.16, 0.3, hit)).toBeGreaterThan(hit);
+      expect(weaponStrikeTime(clip, 0.16, 0.16, 0.3)).toBeCloseTo(hit);
+      expect(weaponStrikeTime(clip, 0, 0.16, 0.3)).toBeLessThan(hit);
+      expect(weaponStrikeTime(clip, swingEnd(0.16, 0.3), 0.16, 0.3)).toBeGreaterThan(hit);
     }
   });
 
@@ -123,6 +124,32 @@ describe("the baton and the blade from the clips (ADR-0125 stage 2)", () => {
       const want = yaw(sampleBody(clip, t, false).chest);
       const body = yaw(Quaternion.Inverse(turnOf(r.root)).multiply(turnOf(r.body)));
       expect(Math.abs(body - want), `${blade ? "blade" : "baton"} ${strike}: ${body} vs ${want}`).toBeLessThan(0.1);
+    }
+  });
+
+  it("after the blow the body turns back to the stance smoothly, never round in a spin (PR #1778 review)", () => {
+    const yaw = (r: CharacterRig): number => {
+      const ahead = new Vector3(0, 0, 1).applyRotationQuaternion(Quaternion.Inverse(turnOf(r.root)).multiply(turnOf(r.body)));
+      return Math.atan2(ahead.x, ahead.z);
+    };
+    const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+    for (const [blade, profile] of [[false, WEAPON_CATALOG.baton.melee], [true, WEAPON_CATALOG.shirasaya.melee]] as const) {
+      for (const [strike, s] of profile!.combo.entries()) {
+        const r = holder(`spin-${blade}-${strike}`, blade);
+        const stance = yaw(r);
+        startSwing(r, strike, s.windup, s.recovery);
+        while (r.swing && r.swing.elapsed < s.windup) frame(r);
+        let last = yaw(r);
+        let step = 0;
+        while (r.swing) {
+          frame(r);
+          step = Math.max(step, Math.abs(wrap(yaw(r) - last)));
+          last = yaw(r);
+        }
+        // 30 frames a second: no step of 40° or more (the ease flipping its way round jumped 88°).
+        expect(step, `${blade ? "blade" : "baton"} ${strike}`).toBeLessThan(0.7);
+        expect(Math.abs(wrap(last - stance)), `${blade ? "blade" : "baton"} ${strike} back`).toBeLessThan(0.2);
+      }
     }
   });
 

@@ -52,9 +52,46 @@ export const weaponStrikeOf = (blade: boolean, strike: number): BodyClip => {
   return set[Math.min(set.length - 1, Math.max(0, strike))]!;
 };
 
+/** Seconds of a weapon clip played after its blow at most. */
+const TAIL = 0.3;
+/**
+ * The most (radians) the chest may have turned from the stance's where a swing's clip stops. The
+ * ease back to the stance slerps the short way round; a follow-through turned further (the rising
+ * baton's faces back 0.5 s after its blow) would have it flip to the other way mid-ease, or spin on
+ * round (PR #1778 review).
+ */
+const TURN_MOST = 2.6;
+const STANCE = Array.from({ length: BODY_CLIPS.meleeIdle.frames }, (_, f) => sampleBody(BODY_CLIPS.meleeIdle, (f * BODY_CLIPS.meleeIdle.cycle) / BODY_CLIPS.meleeIdle.frames, true).chest);
+const apart = (a: Quaternion, b: Quaternion): number => 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(a, b))));
+
+/** Seconds of `clip` played after its blow at `hit`: up to TAIL, and only while its chest stays within TURN_MOST of the stance's. */
+export const weaponTailOf = (clip: BodyClip, hit: number): number => {
+  const step = clip.cycle / clip.frames;
+  let t = 0;
+  while (t + step <= TAIL + 1e-9) {
+    const chest = sampleBody(clip, hit + t + step, false).chest;
+    if (STANCE.some((s) => apart(s, chest) > TURN_MOST)) break;
+    t += step;
+  }
+  return t;
+};
+const TAILS = new Map<BodyClip, number>([...IMPACT].map(([c, hit]) => [c, weaponTailOf(c, hit)]));
 /** Seconds the swing eases in over the stance, and out at its end (the clips follow through far round). */
 const EASE_IN = 0.08;
 const EASE_OUT = 0.2;
+
+/**
+ * Where in its clip a weapon's swing is `elapsed` seconds in: the windup as the fists'
+ * (`strikeTime`), then the clip's follow-through (`weaponTailOf`) up to the ease out, held there
+ * while the swing fades back into the stance: a fixed frame to fade from, so the fade turns the
+ * body one way only.
+ */
+export const weaponStrikeTime = (clip: BodyClip, elapsed: number, windup: number, recovery: number): number => {
+  const hit = IMPACT.get(clip) ?? weaponImpactOf(clip);
+  if (elapsed < windup) return strikeTime(clip, elapsed, windup, recovery, hit);
+  const span = Math.max(1e-3, swingEnd(windup, recovery) - EASE_OUT - windup);
+  return hit + (TAILS.get(clip) ?? weaponTailOf(clip, hit)) * Math.min(1, (elapsed - windup) / span);
+};
 
 /**
  * The weapon in the fist as a frame of a clip holds it, in the forearm's frame: the handle (the
@@ -115,7 +152,7 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
     const end = swingEnd(sw.windup, sw.recovery);
     const ease = Math.min(1, sw.elapsed / EASE_IN, (end - sw.elapsed) / EASE_OUT);
     const clip = weaponStrikeOf(rig.blade, sw.strike);
-    const t = strikeTime(clip, sw.elapsed, sw.windup, sw.recovery, IMPACT.get(clip) ?? weaponImpactOf(clip));
+    const t = weaponStrikeTime(clip, sw.elapsed, sw.windup, sw.recovery);
     // The sword pack's left arm holds a shield: the blade's cuts leave it to the stance.
     x += layMelee(rig, mix, clip, t, w * smooth(Math.max(0, ease)), still, upright, false, rig.blade ? 0 : 1);
   }
