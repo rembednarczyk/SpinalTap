@@ -32,6 +32,8 @@ export interface RawBody {
   readonly head: readonly number[];
   readonly arms: Readonly<Record<ArmPoint, readonly number[]>>;
   readonly legs: Readonly<Record<LegJoint, readonly number[]>>;
+  /** Per frame, the right hand's knuckles of the index and the little finger (a clip with a weapon in that hand). */
+  readonly grip?: { readonly index: readonly number[]; readonly pinky: readonly number[] };
 }
 
 export type BodyMode = "pose" | "delta";
@@ -66,6 +68,11 @@ export interface BodyClip {
   readonly gun: readonly number[];
   /** Radians the clip turns about +Y over one loop, taken out of it (`withoutTurn`): left positive; absent when not. */
   readonly turn?: number;
+  /**
+   * Per frame, the unit direction in the chest's frame of a handle the right fist closes on: along its
+   * knuckles, from the little finger's to the index's (pose clips with a weapon, ADR-0125 stage 2).
+   */
+  readonly grip?: readonly number[];
 }
 
 const at = (a: readonly number[], f: number): [number, number, number] => [a[f * 3]!, a[f * 3 + 1]!, a[f * 3 + 2]!];
@@ -199,6 +206,7 @@ export const toBodyClip = (raw: RawBody, mode: BodyMode, hipsFrom: HipsFrom = "m
   const arms: number[] = [];
   const legs: number[] = [];
   const gun: number[] = [];
+  const grip: number[] = [];
   const rh0 = at(raw.arms.wristR, 0);
   const along = unit(sub(at(raw.arms.wristL, 0), rh0));
   let prevC: Quat = [0, 0, 0, 1];
@@ -231,10 +239,11 @@ export const toBodyClip = (raw: RawBody, mode: BodyMode, hipsFrom: HipsFrom = "m
       ] as const)
         arms.push(...unit(rotate(back, sub(p(b), p(a)))).map(round2));
     }
+    if (raw.grip) grip.push(...unit(rotate(back, sub(at(raw.grip.index, f), at(raw.grip.pinky, f)))).map(round2));
     const hip = at(raw.hips, f);
     for (const j of LEG_JOINTS) legs.push(...sub(at(raw.legs[j], f), hip).map((v) => round2(v / u)));
   }
-  return { cycle: round(raw.cycle), frames: n, hips, chest, head, arms, legs, gun };
+  return { cycle: round(raw.cycle), frames: n, hips, chest, head, arms, legs, gun, ...(raw.grip && mode === "pose" ? { grip } : {}) };
 };
 
 /** The generated module of the engine's body clips. */
