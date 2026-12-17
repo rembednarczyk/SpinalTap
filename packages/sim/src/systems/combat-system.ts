@@ -41,6 +41,7 @@ import { playerHeld } from "../world/takedown";
 import { difficultyOf } from "../world/difficulty";
 import { driveByOrigin, firesFromCar } from "../world/vehicle/drive-by";
 import { policeHearShot } from "./police-shots";
+import { shootDrones } from "./scout-drone-system";
 
 /** Crit chances of NPC attacks (shots and swings). */
 export const NPC_CRIT = { critChance: 0.05, critMultiplier: 1.5, damageBonus: 0 } as const;
@@ -175,6 +176,8 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   if (crime) offend(ctx, "gunfire", shot.origin);
   // Tessen's patrol cars hear her shot, or take it (ADR-0116 §5 point 5): fight or no fight.
   if (shot.shooter.player) policeHearShot(ctx, shot.shooter, shot.origin, ends, weapon.alertRadius);
+  // And Tessen's scout drones take it (ADR-0116 stage 7b).
+  if (shot.shooter.player) shootDrones(ctx, shot.origin, ends);
   const result = first ?? { distance: 0, point: farthest, entity: null, zone: null };
   if (!shot.shooter.player) warnPlayer(ctx, shot, hurtPlayer, result.point);
   return result;

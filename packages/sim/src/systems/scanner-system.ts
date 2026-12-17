@@ -56,7 +56,7 @@ export const hackTargetKind = (e: Entity): HackTargetKind | null => {
   return null;
 };
 
-const DEVICE_NAMES: Readonly<Record<DeviceKind, string>> = { camera: "scan.name.camera", vending: "scan.name.vending", speaker: "scan.name.speaker", neon: "scan.name.neon" };
+const DEVICE_NAMES: Readonly<Record<DeviceKind, string>> = { camera: "scan.name.camera", vending: "scan.name.vending", speaker: "scan.name.speaker", neon: "scan.name.neon", drone: "scan.name.drone" };
 
 /**
  * What the scanner calls it: the device, the fighter's side, or a passer-by. A key of the app's

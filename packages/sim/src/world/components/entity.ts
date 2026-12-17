@@ -11,7 +11,7 @@ import type { Device, HackEffects } from "./devices";
 import type { DoorLeaf, Elevator, ElevatorGate, Interactable, LadderDef, Shuttle } from "./interaction";
 import type { Climbing, JumpState, LadderOff, Mantle, RollState } from "./movement";
 import type { PerkState } from "./perks";
-import type { PoliceUnit } from "./police";
+import type { PoliceUnit, ScoutDrone } from "./police";
 import type { Scheduled } from "./schedule";
 import type { VehicleState } from "./vehicle";
 
@@ -186,6 +186,8 @@ export interface Entity {
   car?: CarState;
   /** A patrol car of Tessen's on a call (ADR-0116 stage 5a): its unit, whose driver sets its controls. Not saved. */
   police?: PoliceUnit;
+  /** Tessen's scout drone over her at the top of the hunt (ADR-0116 stage 7b). Not saved. */
+  scoutDrone?: ScoutDrone;
   /** A parked car's solid (ADR-0050) she can break into (ADR-0097): which, its body and facing. A static prop, not saved. */
   parkedCar?: ParkedCarRef;
 }
