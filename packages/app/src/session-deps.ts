@@ -96,4 +96,9 @@ export interface GameSessionDeps {
    * of the old map will not come, and the game asks the player to save and load the page anew. Never without.
    */
   readonly mapUpdated?: () => boolean;
+  /**
+   * A new game opens with the first waking (decision of 17.12): she lies on the clinic's mattress and gets up,
+   * then Mori speaks. Off without: the player starts standing, in control (tests, specs with a fixed seed).
+   */
+  readonly wake?: boolean;
 }

@@ -374,6 +374,11 @@ export class ScreenFx {
   }
 
   /** A gameplay moment over the whole frame (ADR-0030): a hit, a quickhack, heat. */
+  /** The first waking's blur over the picture (decision of 17.12), 0 without. */
+  setWake(amount: number): void {
+    this.fx.wake = amount;
+  }
+
   gameplayFx(e: GameplayFxEvent): void {
     switch (e.kind) {
       case "player-hurt":

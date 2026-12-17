@@ -56,6 +56,16 @@ export { type ViewOffset, viewSwingOffset } from "./view-melee";
  * viewmodel; TPP orbits behind the shoulder on the aim ray and is pulled in when a wall is
  * between the shoulder and the desired camera position.
  */
+/** The FPP camera `wake.weight` of the way from the standing eye (`pos`, `yaw`, `pitch`) to the waking head's. */
+const placeWakeEye = (camera: FreeCamera, wake: NonNullable<CameraRig["wakeEye"]>, pos: Vector3, yaw: number, pitch: number): void => {
+  const w = wake.weight;
+  camera.position.copyFrom(Vector3.Lerp(pos, wake.eye, w));
+  const l = wake.look;
+  const lookPitch = -Math.atan2(l.y, Math.hypot(l.x, l.z));
+  const dy = Math.atan2(l.x, l.z) - yaw;
+  camera.rotation.set(pitch + (lookPitch - pitch) * w, yaw + Math.atan2(Math.sin(dy), Math.cos(dy)) * w, 0);
+};
+
 export class CameraRig {
   readonly camera: FreeCamera;
   /**
@@ -298,6 +308,12 @@ export class CameraRig {
     this.chokeArms.showProps(!model);
   }
 
+  /**
+   * The FPP eye held on the player's head while she wakes (decision of 17.12): where it is and where it
+   * looks (world), `weight` of the way from the standing eye; null the rest of the time.
+   */
+  wakeEye: { readonly eye: Vector3; readonly look: Vector3; readonly weight: number } | null = null;
+
   update(target: Transform | null, dt: number): void {
     if (this.reference) {
       this.camera.position.copyFrom(this.reference.position);
@@ -374,6 +390,7 @@ export class CameraRig {
       Math.sin(t * 23) * 0.02 * sh,
     );
 
+    if (this.wakeEye && this.blend < 0.35) placeWakeEye(this.camera, this.wakeEye, pos, yaw, pitch);
     if (seat && target.car) this.carChase.place(this.camera, target.car, p, yaw, dt);
     else this.carChase.reset();
 

@@ -49,7 +49,7 @@ Nowa gra: Seki otwiera oczy na fotelu zabiegowym w gabinecie (319,6; −64,9), t
 
 ### Postacie i miejsca
 - Doktor Mori (`mori`, frakcja `clinic`, sklep i rozmowa `mori`) przy monitorach za fotelem (322,2; −63,3), twarzą na zachód-południowy zachód, ku fotelowi. Stoi tu zawsze, bez planu dnia.
-- Seki leży na fotelu tylko na starcie nowej gry. Potem fotel jest miejscem zabiegów w scenach (`mori.module`, `recall_operating_table`).
+- Od 17.12 (decyzja użytkownika) Seki budzi się na niskim materacu (1,6 × 0,9 × 0,16 m) na podłodze gabinetu na północ od fotela, głową ku ściance działowej: obraz wraca z rozmycia, Seki wstaje klipem „Stand Up” i staje stopami na podłodze za końcem materaca, twarzą ku Moriemu, który zaczyna rozmowę sam (`mori.wake_up`). Materac to na razie bryła z bloków: model `rd-clinic-mattress` z Blendera do zrobienia (w kontenerze nie było Blendera). Dawniej: Seki leży na fotelu tylko na starcie nowej gry. Potem fotel jest miejscem zabiegów w scenach (`mori.module`, `recall_operating_table`).
 - Babcia Ume (`ume`) zamiata deptak przed kliniką (328,5; −76,8) od 6:30, a o 23:00 idzie spać do bramy obok (329,2; −73,4) (`schedules.ts`).
 - Przed drzwiami na deptaku właz z parą (312; −83). Drzwi Neon Koi są 22 m na południowy zachód, po drugiej stronie deptaka.
 

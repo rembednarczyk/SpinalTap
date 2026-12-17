@@ -38,7 +38,8 @@ export class SessionLoop {
     if (!screen.inControl) this.deps.sim().session.bodyHold = null;
     if (!screen.running || this.holding()) return;
     const c = this.deps.controllers();
-    const frame = screen.inControl ? c.hack.withTouchScan(input) : EMPTY_INPUT;
+    // While she wakes (a new game's first seconds) the player waits for her to stand.
+    const frame = screen.inControl && !c.wake.holding ? c.hack.withTouchScan(input) : EMPTY_INPUT;
     // The interact key on a takedown's target or a body is a command for this very step (ADR-0065).
     c.takedown.input(frame);
     c.carry.input(frame);
@@ -46,6 +47,7 @@ export class SessionLoop {
     c.metro.tick(1 / SIM_HZ);
     c.radio.tick(1 / SIM_HZ);
     c.dialogue.tick(1 / SIM_HZ);
+    if (screen.inControl) c.wake.tick(1 / SIM_HZ);
     patchUi(ui, { scanning: screen.inControl && c.hack.scanning(input) });
     this.playPendingRecall();
     this.showEndScreen();
