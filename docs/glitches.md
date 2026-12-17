@@ -3155,29 +3155,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: app (gps, siatka marszu) i dane mapy
 
-### G-1266 Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
-- Ważność: S4 · Zasięg: auta przy czołowym albo skośnym uderzeniu w stopień terenu wyższy niż zderzak (2 m), także na main
-- Opis: Z G-1235 r3 (sonda lica v1668): dach i górna bryła stojącego auta nie są punktami kontaktu nadwozia, więc przy uderzeniu czołowym w stopień 2 m (skos albo hatchback prosto) wchodzą w lico na 0,17-0,26 m przez chwilę, na main i po E4. Kandydat do kontaktu górnej bryły z licem w ADR kontaktu nadwozia.
-- Status: w naprawie (gałąź fix/g1266-dach-w-licu, 13.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
-- g1266 (13.12): przyczyna: groundContacts pytał dach tylko przy up.y < UPRIGHT, auto na kołach pochylone nosem w dół przy uderzeniu w stopień wsuwało narożniki dachu w lico. Dach jest kontaktem w każdej pozie; dach auta na kołach widzi grunt z wysokości podłogi (seenLower), bo z własnej brał pokład do 0,5 m nad autem za grunt (driveHeightAt STEP). Sonda lica 2 m (7 modeli, 15-35 m/s, skos -0,3..0,3, gaz 0 i 1, 420 przebiegów): dach > 5 cm 309 -> 0, najgłębiej 0,310 -> 0,001 m; stopnie 1,5 i 3 m: 0,256 i 0,310 -> 0,029 i 0,001 m. car:probe all wobec main: 0 zmian co do bitu z 13 768. Koszt: znaczniki meeting raz na poziom, jezdnia -11% wobec main. Poza zakresem: przód nadwozia między podłogą a dachem przy stopniu 1-1,5 m wchodzi w lico do 0,17-0,23 m (też na main), do osobnego zgłoszenia.
-
 ### G-1272 Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
 - Ważność: S4 · Zasięg: obrót na koła, gdy żadne miejsce nie ma całej podłogi wolnej (pole bloczków G-1209 r2)
 - Opis: Źródło: v1707 (13.12), weryfikacja G-1271. atCap w righting.ts wybiera najpierw miejsce z całą podłogą (floorUnder), potem z samymi rzędami (rowsUnder, G-1209 r2). Drugiego wyboru nie pilnuje żaden test ani sonda: mutacja atCap bez rzędów przechodzi na gałęzi G-1271, atCap -> undefined przechodzi też na origin/main; rodzina field car:probe nie ma ani jednego obrotu na koła (obroty razem 0), więc atCap nie ćwiczy. Luka sprzed G-1271. Szczegóły: scratchpad v1707-raport.md.
 - Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/test, tools/car-probes)
 - Test przyjęcia: test albo rodzina car:probe, w której auto na dachu bez miejsca z całą podłogą trafia w atCap; mutacja atCap bez rzędów pada
-
-### G-1273 Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
-- Ważność: S4 · Zasięg: van na dachu przy załomie zbocza 30% w górę, kierowca na gazie 0,3 (krawędzie 0 i 0,6), także na main
-- Opis: Źródło: v1707 (13.12), sonda weryfikatora G-1271 (A, gaz 0,3 na 2 krawędziach). Van postawiony na koła przy załomie w zbocze 30% w górę jest obracany drugi raz w 14 s; ten sam wynik na main (nie z G-1271). Szczegóły: scratchpad v1707-raport.md i v1707/.
-- Status: w PR (fix/g1273-van-zalom); wcześniej: zgłoszone
-- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
-- Test przyjęcia: van na dachu przy załomie w zbocze 30% w górę, gaz 0,3, krawędzie 0 i 0,6: najwyżej jeden obrót
-- Przyczyna: po pierwszym obrocie van jedzie pod zbocze, którego gaz 0,3 nie wciąga, i staje przednimi kołami na zboczu, ogonem podłogi na płaskim (zwis tylny, nos 15° w górę); podłoga niesie 28% ciężaru, więc pushedInVain (pedał, < 0,2 m/s, koła < 75% ciężaru) uznawał go za zatrzymanego podłogą, choć opony (poślizg 4%) pchały 1960 N wobec 3400 N zbocza: podłoga trzymała go przed stoczeniem. Obrót 1 m w górę zbocza, stoczenie na ogon, drugi obrót. Poprawka (g1273, 13.12): pushedInVain tylko, gdy opony pchają w stronę biegu mocniej, niż zbocze ciągnie, albo koło napędzane buksuje za szczytem (PEAK_SLIP 0,12). Van 2/2 krawędzi -> 0; sonda brzegowa 288 przebiegów (zbocza 20-40%, 6 modeli, 20 s): >1 obrót 85 -> 78, gorzej 1 (hatchback wstecz pod 40%, pętla 3 -> 4 obroty w 20 s, też na main). Nie ta sama przyczyna co G-1274 i G-1275 (sonda v1707 A/B na HEAD: te wiersze co do bitu jak przed zmianą).
-- Runda 2 (v1716 NIE PRZYJĘTE, 13.12): crawlsAlong w podkroku czytał pushedInVain przed tyreForces, czyli w.fx i w.slipRatio z podkroku wcześniej, których zapis nie trzyma (mechanizm G-1267): sonda weryfikatora 21/2520 rozjazdów zapisu na zboczu 40-50%. Poprawka: crawlsAlong po tyreForces; 21 -> 0, test zapisu w trakcie pełzania w vehicle-righting-slope. Poboczne: PEAK_SLIP 0,12 dubluje TC_SLIP w tyre.ts (wspólna stała po G-1268).
 
 ### G-1274 Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
 - Ważność: S4 · Zasięg: auto dostawcze na dachu na schodach 0,17 m wysokości i 0,3 m głębokości (krawędź 0), także na main
@@ -3192,13 +3175,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: wał 0,8x2 w alejce między ścianami, 4 modele: auto stoi na kołach w 14 s, żaden róg w bryle po obrocie
-
-### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
-- Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
-- Opis: Źródło: v1706b. Od B3c8d (80ce26bf) planer bierze grunt tylko nad treścią w pamięci (pointHeld), a gdzie jej nie ma, próbka nie daje pasa. Plan kanionu jest trzymany po kluczu listy chunków far (canyon, kept) i liczony od nowa tylko, gdy kafel wyjdzie (tilesLeftCheck); gdy brakujący kafel dojdzie przy tych samych pierścieniach, plan zostaje krótszy (mniej dronów). Tylko wygląd. Na scenie W-3 z mostu plan jest równy planowi nad całym miastem (test sesji tiles-hold-session). Poprawka: planować od nowa po mapTilesEntered, gdy plan trafił na grunt poza treścią.
-- Status: w PR (fix/g1278-plan-kanionu, f2c396c7); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-- Naprawa (13.12, fix/g1278-plan-kanionu): próbka gruntu bez treści (pointHeld) znaczy plany, dla których jest (kanion, plan pierścieni lub zadanie w toku, plan trzymany); po wzroście mapTilesEntered LanePlanner puszcza oznaczony kanion i plan trzymany i planuje od nowa przy tych samych pierścieniach. Test lane-planner.test.ts (2 nowe), dowód: pada bez zmiany; mutacje docs/mutacje/g1278.json 6/6.
 
 ### G-1279 Koła napędzane w powietrzu rozkręcają się do ogranicznika, auto ląduje na kołach szybszych od jazdy
 - Ważność: S4 · Zasięg: auto z gazem w powietrzu (rów, skok, koło zwisające w szczelinie pola bloczków)
@@ -3284,14 +3260,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: te przypadki sondy brzegowej: najwyżej 1 obrót
 
-### G-1291 Fixture tile-registry pada pod jsdom
-- Ważność: S4 · Zasięg: testy app w środowisku jsdom, które ładują rejestr kafli
-- Opis: Znalezisko G-1277 (13.12): fixture tile-registry nie działa pod jsdom, więc testy rozruchu musiały ominąć rejestr kafli własnym portem.
-- Status: w PR (fix/g1291-fixture-jsdom, 94f9340e); wcześniej: zgłoszone
-- Pakiet właściciela: app (packages/app/test)
-- Test przyjęcia: test app pod jsdom ładuje fixture tile-registry
-- Przyczyna: fixture packages/sim/test/fixtures/tile-registry.ts brał katalog mapy przez new URL(…, import.meta.url), który w transformacji web Vitesta (test app pod jsdom) Vite przepisuje na adres strony http://localhost:3000/app/public/map, a readFileSync go odrzuca (The URL must be of scheme file). Poprawka g1291 (13.12): odczyt ścieżką (fileURLToPath + join); flaky-port testów rozruchu G-1277 czyta mapę przez fixture; test packages/app/test/tile-registry-jsdom.test.ts, pnpm dowod: pada bez zmiany, przechodzi z nią.
-
 ### G-1292 targetPresence w planie kontraktu gubi warunek any
 - Ważność: S4 · Zasięg: kontrakty, których cel ma obecność z warunkiem any (dziś żaden)
 - Opis: Znalezisko v1718 (13.12): sim/src/world/contract-plan.ts:61 targetPresence przepisuje tylko all i none, więc any z bazy celu po cichu znika. Ryzyko ukryte, ujawni się przy pierwszym celu z any.
@@ -3326,14 +3294,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (13.12)
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: otwarte drzwi pasażera radiowozu mają panel wewnętrzny; migawka obejrzana przed commitem
-
-### G-1297 Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogłuszony przed met_fixer
-- Ważność: S4 (13.12, wcześniej S1: wątek nie stoi, M0 kończy też down:courier; brakuje tylko plotek metra) · Zasięg: wątek Narrative: sceny metra 9 i 25 po ogłuszeniu kuriera Hebi przed spotkaniem z fixerem (po #1718)
-- Opis: Znalezisko z v1718 (13.12): sceny metra 9 i 25 w packages/narrative mają warunek killed:hebi_courier; kurier ogłuszony (nie zabity) przed met_fixer nie ustawia flagi, więc sceny nie odpalają i wątek stoi. Do potwierdzenia przejściem wątku.
-- Status: w naprawie (13.12, gałąź fix/g1297-metro-ogluszony: decyzja użytkownika 13.12, sceny 9 i 25 zostają przy zabiciu, nowe neutralne sceny 39 i 40 z warunkiem down:courier bez killed:hebi_courier, pl i en; test packages/app/test/metro-scenes.test.ts); wcześniej: zgłoszone (13.12)
-- Pakiet właściciela: packages/narrative
-- Test przyjęcia: ścieżka: kurier ogłuszony przed met_fixer, potem metro: sceny 9 i 25 dostępne (warunek także dla stanu ogłuszony)
-- Test przyjęcia po decyzji użytkownika 13.12: po samym down:courier pula metra ma sceny 39 i 40, po killed:hebi_courier nie; sceny 9 i 25 tylko po zabiciu (bez zmiany kontraktu core, pole when.without).
 
 ### G-1298 Kroki: armourLoad zależy od stanu przedmiotu, więc tempo i masa kroku zmieniają się z zużyciem ubrania
 - Ważność: S4 · Zasięg: kroki gracza z pancerną odzieżą (audio i sim)
