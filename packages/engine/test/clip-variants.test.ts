@@ -49,6 +49,7 @@ describe("the variants from the Mixamo packs (ADR-0090 point 15)", () => {
     const WALL = -0.55;
     let back = 0;
     let ahead = 0;
+    let feet = 0;
     for (const p of pacers.slice(0, 4)) {
       const r = buildHeroine(scene, materials, p.root.name);
       for (let i = 0; i < 60; i++) {
@@ -61,12 +62,18 @@ describe("the variants from the Mixamo packs (ADR-0090 point 15)", () => {
           back = Math.min(back, z);
           ahead = Math.max(ahead, z);
         }
-        for (const k of [r.kneeL, r.kneeR]) back = Math.min(back, Vector3.TransformCoordinates(new Vector3(0, -0.42, 0), k.computeWorldMatrix(true)).z);
+        for (const k of [r.kneeL, r.kneeR]) {
+          const z = Vector3.TransformCoordinates(new Vector3(0, -0.42, 0), k.computeWorldMatrix(true)).z;
+          back = Math.min(back, z);
+          feet = Math.max(feet, Math.abs(z));
+        }
       }
     }
     // The hips, knees, ankles and head stay within a step of the spot: clear of the wall and of the next one in a queue (0.9 m).
     expect(back).toBeGreaterThan(WALL + 0.2);
     expect(ahead).toBeLessThan(0.45);
+    // The feet step on the spot, under the hips (the clip's walk slid them up to 0.45 m ahead).
+    expect(feet).toBeLessThan(0.2);
   });
 
   it("a hurt figure springs off the ground otherwise than an unhurt twin", () => {
