@@ -50,9 +50,10 @@ Zaakceptowana przez użytkownika 1.11 w całości (presety z Własnym, wspomagan
 1. `DifficultyProfile` w `core`, komenda `set-difficulty`, zasób w `sim`, mnożniki w walce, czujności, wsparciu i snajperze; testy symulacji (dla każdego pola: ten sam scenariusz, różny wynik w oczekiwanym kierunku), drugi złoty hash; zapis i migracja.
 2. UI: wybór przy nowej grze, opcje w pauzie, etykieta slotu, i18n; testy sesji bez renderera i komponentów.
 3. Wspomaganie: pomoc celowania (engine/input), okno parowania.
+   Zbudowane. Okno parowania: `parryWindow` w profilu (#1772). Pomoc celowania zbudował ADR-0072 (etapy 3 i 4, przyjęty 6.11, później niż ten ADR): `packages/engine/src/input/aim-assist.ts` (spowolnienie nad celem i przyciąganie przy wejściu w celownik, dotyk i pad, nigdy mysz), cele z `packages/app/src/aim-assist-feed.ts`, ustawienie `aimAssist` w zakładce „Dotyk i pad”. Zamiast siły 0–1 z osobnymi domyślnymi dla dotyku (0,5) i pada (0,3) są poziomy „wyłączone”, „lekkie” i „standardowe”, wspólne dla obu urządzeń, domyślnie standardowe (decyzja użytkownika 6.11 w ADR-0072). Wyłączone wspomaganie nie zmienia obrotu: test sesji `aim-assist-session.test.tsx` (podniesienie celownika bez przyciągania) i e2e `touch.spec.ts` (ten sam przeciąg daje ten sam obrót przy poziomie standardowym i wyłączonym). Pominięcia walki nie ma (decyzja 17.12).
 
 ## Konsekwencje
 - Etap 8 ADR-0059 balansuje tylko „Normalny”, pozostałe poziomy wynikają z tabeli.
 - Każdy nowy system z liczbami walki albo wykrywania musi zdecydować, które pole profilu go dotyczy (albo żadne) i mieć na to test.
 - Zapis gry zmienia schemat w etapie 1.
-- Pomoc celowania zmienia odczucie gry na dotyku; e2e dotyku (`touch.spec.ts`) sprawdza, że przy sile 0 zachowanie jest jak dziś.
+- Pomoc celowania zmienia odczucie gry na dotyku; e2e dotyku (`touch.spec.ts`) sprawdza, że przy wyłączonym wspomaganiu zachowanie jest jak dziś.
