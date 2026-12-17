@@ -1580,6 +1580,7 @@ kbd {
 .scan-card--hostile .scan-card__kind { color: var(--tok-threat); }
 .scan-card__name { font-size: 20px; font-weight: 700; letter-spacing: 0.06em; }
 .scan-card__faction { font-size: 14px; color: var(--amber); }
+.scan-card__storm { font-size: 13px; color: var(--amber); margin-top: 4px; }
 .scan-card__profile { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-dim); }
 .scan-card__profile li::before { content: "› "; color: var(--tok-hack); }
 .hacks { margin: 8px 0 0; padding: 0; list-style: none; }
