@@ -456,6 +456,8 @@ export const enWorld = {
   "heat.crime.recklessDriving": "reckless driving, failed to stop",
   "heat.crime.brandishing": "weapon in hand",
   "heat.crime.evadingStop": "evading a check",
+  "heat.crime.vandalism": "property damage",
+  "heat.crime.carBreakIn": "car break-in",
   "hint.move": "move and look around",
   "hint.move.touch": "Left thumb: move. Right: look around.",
   "hint.sprint": "sprint, jump, crouch",
