@@ -31,7 +31,7 @@ Zaakceptowana przez użytkownika 1.11 w całości (presety z Własnym, wspomagan
 - **Wspomaganie (niezależne od presetu, w opcjach dostępności):**
   - pomoc celowania na padzie i dotyku: przyciąganie celownika przy wejściu w cel (siła 0–1, domyślnie 0,5 na dotyku, 0,3 na padzie, 0 na myszy); żyje w `engine/src/input` i nie dotyka `sim`;
   - okno parowania: pole profilu `parryWindow` (Opowieść 1,5, Normalny 1, Trudny 0,8), więc zależy od presetu i trafia do zapisu jak reszta profilu (decyzja użytkownika 17.12, etap 3). Gra nie ma QTE, więc „dłuższe okno QTE” odpada;
-  - pominięcie walki w zleceniu po dwóch przegranych z rzędu (pytanie w dialogu po śmierci); zlecenie liczy się jako wykonane bez XP za walkę. Czeka na decyzję użytkownika (komenda, licznik w sesji `app`, zakres przy eskorcie i ochronie).
+  - pominięcia walki w zleceniu nie ma (decyzja użytkownika 17.12: „Nie” na propozycję pytania w dialogu po dwóch przegranych z rzędu).
 - **Gdzie żyje stan:**
   - profil trudności jest częścią stanu gry (`sim`), bo zmienia wynik symulacji; zmienia go komenda `set-difficulty` (`core/src/commands`) z pełnym profilem, przyjmowana w dowolnej chwili poza walką (NPC zaalarmowany w pobliżu: komenda czeka do końca walki);
   - zapis gry przechowuje profil (zmiana schematu: `SAVE_SCHEMA_VERSION` + migracja w `packages/persistence/src/migrations.ts`; stare zapisy dostają „Normalny”);
@@ -43,13 +43,13 @@ Zaakceptowana przez użytkownika 1.11 w całości (presety z Własnym, wspomagan
   - opis presetu jednym zdaniem; suwaki w zwiniętej sekcji „Własny”;
   - teksty w katalogach i18n en/pl (ADR-0056);
   - na ekranie zapisu (slot) mała etykieta presetu.
-- **XP i osiągnięcia:** poziom nie zmienia XP (gracz nie jest karany za Opowieść); jedyny wpływ to pominięcie walki z listy wspomagania.
+- **XP i osiągnięcia:** poziom nie zmienia XP (gracz nie jest karany za Opowieść).
 - **Determinizm:** profil to dane wejściowe symulacji jak ziarno; ten sam profil i te same komendy dają ten sam przebieg. Test determinizmu dostaje drugi złoty hash dla „Trudnego”.
 
 ## Etapy (osobne PR-y)
 1. `DifficultyProfile` w `core`, komenda `set-difficulty`, zasób w `sim`, mnożniki w walce, czujności, wsparciu i snajperze; testy symulacji (dla każdego pola: ten sam scenariusz, różny wynik w oczekiwanym kierunku), drugi złoty hash; zapis i migracja.
 2. UI: wybór przy nowej grze, opcje w pauzie, etykieta slotu, i18n; testy sesji bez renderera i komponentów.
-3. Wspomaganie: pomoc celowania (engine/input), okno parowania, pominięcie walki w zleceniu.
+3. Wspomaganie: pomoc celowania (engine/input), okno parowania.
 
 ## Konsekwencje
 - Etap 8 ADR-0059 balansuje tylko „Normalny”, pozostałe poziomy wynikają z tabeli.

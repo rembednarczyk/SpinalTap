@@ -38,6 +38,16 @@ describe("a Mixamo clip's upper body for the engine (ADR-0090 stage 2)", () => {
     expect(c.legs).toHaveLength(2 * 24);
   });
 
+  it("reads the handle in the right fist along its knuckles, in the chest's frame, only when asked (ADR-0125 stage 2)", () => {
+    // The knuckles across +X (little finger to index) in both frames: upright, then the torso leaning.
+    const grip = { index: [0.25, 0.8, 0, 0.25, 0.8, 0], pinky: [0.15, 0.8, 0, 0.15, 0.8, 0] };
+    const c = toBodyClip({ ...raw(0.3), grip }, "pose");
+    expect(c.grip!.slice(0, 3)).toEqual([1, 0, 0]);
+    expect(c.grip!.slice(3, 6)).toEqual([1, 0, 0]);
+    expect(toBodyClip(raw(0.3), "pose").grip).toBeUndefined();
+    expect(toBodyClip({ ...raw(0.3), grip }, "delta").grip).toBeUndefined();
+  });
+
   it("keeps of a delta clip only how the torso, the head and the hips move from its first frame", () => {
     const c = toBodyClip(raw(0.3), "delta");
     expect(c.chest.slice(0, 4)).toEqual([0, 0, 0, 1]);

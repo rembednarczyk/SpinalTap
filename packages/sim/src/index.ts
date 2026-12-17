@@ -148,7 +148,7 @@ export {
 } from "./world/factory";
 export { ESCORT_ARRIVE, HACK_RANGE } from "./systems/contract-system";
 export { firingPosition, routeAcrossLevels } from "./world/nav";
-export { activeWeaponItem, loadedOf, readyToFire, reserveOf } from "./world/player-weapon";
+export { FIST_COMBAT_TIME, activeWeaponItem, inFistFight, loadedOf, readyToFire, reserveOf } from "./world/player-weapon";
 export { deviceEntity } from "./world/factory";
 export { STEP_HEIGHT } from "./systems/step";
 export { phoneKnot } from "./world/street";

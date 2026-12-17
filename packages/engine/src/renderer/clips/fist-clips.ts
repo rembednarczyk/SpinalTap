@@ -5,7 +5,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { poseLeg, turnTowards } from "./leg-pose";
-import { layPose, rotationOf } from "./pose-lay";
+import { type LayOptions, layPose, rotationOf } from "./pose-lay";
 
 /*
  * Bare fists from Mixamo clips (ADR-0125 stage 1). With the fists up a figure stands in the fight
@@ -42,10 +42,12 @@ const facing = (clip: BodyClip): number => {
   return yaw;
 };
 
-/** A frame of a fight clip turned to face the figure's +Z (`facingOf`): the chest, the hips and the legs about +Y. */
-export const fightFrame = (clip: BodyClip, t: number, loop: boolean): BodyFrame => {
+/**
+ * A frame of a fight clip turned to face the figure's +Z (`facingOf`, or by `yaw` given): the chest,
+ * the hips and the legs about +Y.
+ */
+export const fightFrame = (clip: BodyClip, t: number, loop: boolean, yaw = facing(clip)): BodyFrame => {
   const f = sampleBody(clip, t, loop);
-  const yaw = facing(clip);
   const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
   const turn = (x: number, z: number): [number, number] => [x * c - z * s, x * s + z * c];
   const legs = [...f.legs];
@@ -66,7 +68,7 @@ const reachOf = (clip: BodyClip, t: number): { readonly ahead: number; readonly 
 };
 
 /** The second of a clip that most has `by`. */
-const mostAt = (clip: BodyClip, by: (t: number) => number): number => {
+export const mostAt = (clip: BodyClip, by: (t: number) => number): number => {
   let best = 0;
   for (let f = 1; f < clip.frames; f++) {
     const t = (f * clip.cycle) / clip.frames;
@@ -91,11 +93,10 @@ const EASE = 0.08;
 export const strikeClipOf = (strike: number): BodyClip => (strike >= 2 ? BODY_CLIPS.punchCross : BODY_CLIPS.punch);
 
 /**
- * Where in its clip a swing is `elapsed` seconds in: the windup plays the LEAD before the blow,
- * the rest of the swing the TAIL after it.
+ * Where in its clip a swing is `elapsed` seconds in: the windup plays the LEAD before the blow
+ * (`hit` seconds into the clip), the rest of the swing the TAIL after it.
  */
-export const strikeTime = (clip: BodyClip, elapsed: number, windup: number, recovery: number): number => {
-  const hit = IMPACT.get(clip) ?? impactOf(clip);
+export const strikeTime = (clip: BodyClip, elapsed: number, windup: number, recovery: number, hit = IMPACT.get(clip) ?? impactOf(clip)): number => {
   const from = Math.max(0, hit - LEAD);
   const to = Math.min(clip.cycle, hit + TAIL);
   if (elapsed < windup) return from + (hit - from) * (elapsed / Math.max(1e-3, windup));
@@ -103,22 +104,22 @@ export const strikeTime = (clip: BodyClip, elapsed: number, windup: number, reco
   return hit + (to - hit) * Math.min(1, (elapsed - windup) / Math.max(1e-3, after));
 };
 
-/** How much of the body the fight clips have: fists up, standing on the ground, not climbing or knocked out. */
-const fightWeight = (rig: CharacterRig): number =>
-  rig.fists && rig.dying === null ? smooth(Math.min(1, Math.max(0, rig.drawn))) * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout) : 0;
+/** How much of the body a drawn weapon's clips have (`fists` the fists' or a melee weapon's): standing on the ground, not climbing or knocked out. */
+export const fightWeight = (rig: CharacterRig, fists = true): number =>
+  rig.melee && rig.fists === fists && rig.dying === null ? smooth(Math.min(1, Math.max(0, rig.drawn))) * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout) : 0;
 
 /**
- * Lays a fight frame at weight `w`: the upper body always, the legs only as far as the figure stands
- * (`still`) and upright (`upright`, 0 with the hips as low as the full crouch). Crouched, the hips'
- * height and the legs are the crouch's (G-1334): the stance's legs stand straight, so they fit only
- * hips about upright and come in late on the way up (the cube).
+ * Lays a fight frame at weight `w`: the upper body always (the left arm `left` of it), the legs only
+ * as far as the figure stands (`still`) and upright (`upright`, 0 with the hips as low as the full
+ * crouch; `yaw` turns the clip, `fightFrame`; `over` the turns it is laid on, `LayOptions`). Crouched, the hips' height and the legs are the crouch's (G-1334): the stance's legs stand
+ * straight, so they fit only hips about upright and come in late on the way up (the cube).
  */
-const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean): number => {
+export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, yaw?: number, over?: LayOptions["over"]): number => {
   if (w < 1e-3) return 0;
-  const fight = fightFrame(clip, t, loop);
+  const fight = fightFrame(clip, t, loop, yaw);
   const f = { ...fight, hips: new Vector3(fight.hips.x, fight.hips.y * upright, fight.hips.z) };
   const body = rotationOf(rig.body).clone();
-  const x = layPose(rig, f, w, [w, w], true, { legs: false });
+  const x = layPose(rig, f, w, [w * left, w], true, over ? { legs: false, over } : { legs: false });
   // Crouched, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
   if (upright < 1 - 1e-3) {
     const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(body);
