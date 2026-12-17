@@ -36,10 +36,26 @@ export const tessenHunts = (heat: HeatState): heat is HeatState & { readonly las
 /** The units on the hunt: the calls not yet answered and the units not yet going back to their beats. */
 export const onTheHunt = (d: PoliceDispatch): number => d.calls.length + d.units.filter((u) => u.stage !== "return").length;
 
-/** How many cars the level lacks now: none between the retries (`CHASE_RETRY`, by the step, so a save loads into the same tries). */
-export const chaseLacks = (d: PoliceDispatch, heat: HeatState, tick: number, dt: number): number => {
+/**
+ * A patrol on its beat that saw her while Tessen hunts her and joined the hunt (stage 8b): a flag of the domain, `<id>` the
+ * unit's, so a load keeps it, as the hunt's cars of stage 6b2 (`tessen-hunt-car:`); down once the unit is off the street.
+ */
+export const JOINED_PREFIX = "tessen-joined:";
+
+export const joinedFlag = (id: number): string => `${JOINED_PREFIX}${id}`;
+
+/** The ids of the units that joined the hunt, from the flags. */
+export const joinedUnits = (flags: readonly string[]): number[] =>
+  flags.flatMap((f) => (f.startsWith(JOINED_PREFIX) ? [Number(f.slice(JOINED_PREFIX.length))] : []));
+
+/**
+ * How many cars the level lacks now: none between the retries (`CHASE_RETRY`, by the step, so a save loads into the same tries).
+ * The units that joined on seeing her (`joined`, stage 8b) are past the level's number: they do not stand for its cars.
+ */
+export const chaseLacks = (d: PoliceDispatch, heat: HeatState, tick: number, dt: number, joined: readonly number[] = []): number => {
   if (!tessenHunts(heat) || tick % Math.max(1, Math.round(CHASE_RETRY / dt)) !== 0) return 0;
-  return Math.max(0, CHASE_UNITS[heat.level] - onTheHunt(d));
+  const extra = d.units.filter((u) => u.stage !== "return" && joined.includes(u.id)).length;
+  return Math.max(0, CHASE_UNITS[heat.level] - (onTheHunt(d) - extra));
 };
 
 /** Was she last seen far from the unit's place (it goes after her)? */
@@ -73,8 +89,10 @@ export const chaseGoal = (her: Vec3 | null, at: Vec3): LanePoint | null => {
 /**
  * Is the unit one of the level's on the hunt: the first `CHASE_UNITS` of those out (not going back), by id? The rest
  * keep no place and go after nobody: they finish their call and go back (a level dropped, a call of the board's, v1742).
+ * One that joined on seeing her (`joined`, stage 8b) is on the hunt past the level's number while it lasts.
  */
-export const keptOnHunt = (d: PoliceDispatch, u: PoliceUnit, heat: HeatState): boolean => {
-  const out = d.units.filter((o) => o.stage !== "return").sort((a, b) => a.id - b.id);
+export const keptOnHunt = (d: PoliceDispatch, u: PoliceUnit, heat: HeatState, joined: readonly number[] = []): boolean => {
+  if (joined.includes(u.id)) return true;
+  const out = d.units.filter((o) => o.stage !== "return" && !joined.includes(o.id)).sort((a, b) => a.id - b.id);
   return out.indexOf(u) < CHASE_UNITS[heat.level];
 };

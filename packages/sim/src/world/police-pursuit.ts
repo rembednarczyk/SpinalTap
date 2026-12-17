@@ -6,7 +6,7 @@ import type { SimContext } from "./context";
 import { type LanePath, type LanePoint, lanePointsNear, laneRoute } from "./police-lanes";
 import { poseOn } from "./police-driver";
 import { pullOver } from "./police-kerb";
-import { CHASE_LANE, CHASE_NEAR, CHASE_SECONDS, PARK_GAP, keptOnHunt, tessenHunts } from "./police-chase";
+import { CHASE_LANE, CHASE_NEAR, CHASE_SECONDS, PARK_GAP, joinedUnits, keptOnHunt, tessenHunts } from "./police-chase";
 import { crewOut } from "./police-crew";
 import type { PoliceUnit } from "./police-unit";
 import type { CarState } from "./vehicle/state";
@@ -109,7 +109,7 @@ export const afterHerCar = (ctx: SimContext, player: Entity | null, u: PoliceUni
   const d = ctx.session.police;
   if (!player || ctx.session.driving === null || !tessenHunts(heat) || heat.searching) return false;
   if (ctx.tick % Math.max(1, Math.round(REPLAN / ctx.dt)) !== 0 || !AFTER_HER.has(u.stage) || u.crew.length > 0 || u.acts.length > 0) return false;
-  if (!keptOnHunt(d, u, heat)) return false;
+  if (!keptOnHunt(d, u, heat, joinedUnits(ctx.state.domain.flags))) return false;
   const rank = d.units.filter((o) => o.stage !== "return").sort((a, b) => a.id - b.id).indexOf(u);
   const car = herCar(ctx);
   if (!car) return false;
