@@ -142,7 +142,25 @@ export interface GunTactic {
    * Without one it holds its fire and spreads out round the player. Absent when it has none.
    */
   token?: { since: number; last: number };
+  /** Its fight from a cover point (ADR-0089 stage 7a); absent out of cover and not waiting to look for one. */
+  cover?: CoverTactic;
 }
+
+/**
+ * A gunner's fight from cover (ADR-0089 stage 7a), as `CoverTacticSnapshot`: `go` walks to the
+ * point, `hide` crouches behind it, `peek` stands and fires a burst with an attack token, `wait`
+ * holds no point and counts down to looking for one again.
+ */
+export interface CoverTactic {
+  /** The cover point it holds (`CoverPoint.id`); none while it waits. */
+  point?: string;
+  phase: CoverPhase;
+  /** Seconds: walked to the point (`go`), left to hide (`hide`), without a line (`peek`), left to wait (`wait`). */
+  timer: number;
+  /** Its crouch, 0 standing .. 1 crouched, eased over `CROUCH_TIME`; its `posture` mirrors it. */
+  crouch: number;
+}
+export type CoverPhase = "go" | "hide" | "peek" | "wait";
 
 /**
  * The stuck check of a walking ganger (ADR-0025): where it stood when the current stretch began,

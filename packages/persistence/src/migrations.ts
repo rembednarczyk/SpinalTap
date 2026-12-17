@@ -215,6 +215,8 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   65: stowHiddenBodies,
   // v66 -> v67 (ADR-0125 etap 3c): a woken body's getting up (`rising`), optional: an older save's woken stand.
   66: (old) => ({ ...old, version: 67 }),
+  // v67 -> v68 (ADR-0089 stage 7a): a gunner's fight from cover (`tactic.cover`), optional: an older save's gunners fight in the open.
+  67: (old) => ({ ...old, version: 68 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */
