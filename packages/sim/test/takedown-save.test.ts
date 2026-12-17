@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Vec3 } from "@seki/core";
+import { type Vec3, stowedSpotFlag } from "@seki/core";
 import { SIM_DT, Simulation, TAKEDOWN_TIME, type Entity } from "../src";
 import { byKey, input, run, streetSim, teleportPlayer } from "./helpers";
 
@@ -83,19 +83,19 @@ describe("bodies in the save (ADR-0065, stage 3)", () => {
     expect(back.body).toBeDefined();
   });
 
-  it("a body in a hiding place stays hidden after a load: out of sight, not drawn", () => {
+  it("a body put in a hiding place is gone for good (ADR-0119 E4): dead, not back after a load, its spot still taken", () => {
     const { sim, key } = contentBody();
     const bin = dumpster(sim);
     pickUp(sim);
     sim.enqueue({ type: "drop-body" });
     sim.step(STAND);
-    expect(byKey(sim, key)!.downed?.hidden).toBe(true);
+    expect(byKey(sim, key)).toBeUndefined();
+    expect(sim.domain.flags).toContain(`dead:${key}`);
+    const spot = stowedSpotFlag({ x: bin.position.x, y: bin.solid!.min.y, z: bin.position.z });
+    expect(sim.domain.flags).toContain(spot);
     const loaded = reload(sim);
-    const back = byKey(loaded, key)!;
-    expect(back.downed?.hidden).toBe(true);
-    expect(back.view).toBeUndefined();
-    expect(back.body).toBeUndefined();
-    expect(flat(back.position, bin.position)).toBeLessThan(1e-9);
+    expect(byKey(loaded, key)).toBeUndefined();
+    expect(loaded.domain.flags).toContain(spot);
     loaded.step(STAND);
     expect(loaded.session.bodyTarget).toBeNull();
   });
