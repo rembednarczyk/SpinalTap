@@ -1043,7 +1043,7 @@ Czego etap 8d2 nie sprawdził i co zostaje:
 
 ### Poprawki 8d2 po weryfikacji (17.12)
 - **Zapis:** flaga `car-broken:<id>@…` zapisuje się pod id, które auto dostanie po wczytaniu (`savedBreakIns` w `snapshot`; `restoreCars` numeruje auta po kolei, więc po `retireOldest` id w grze i po wczytaniu się różnią). Wcześniej luka w numerach gubiła kradzież albo zgłaszała fałszywą innym autem.
-- **Heat (decyzja orkiestratora):** kradzież auta po jego włamaniu to ten sam czyn dalej: zgłoszenie `theft` (`followsBreakIn`) nie podnosi heat ponad poziom samej kradzieży, więc włamanie i odjazd przy świadku dają heat 1 jak w 8a, także po `HEAT_REPORT_COOLDOWN`.
-- **Odjazd:** 5 m liczy się od miejsca, w którym usiadła za kierownicą (`satDown` na końcu aktu wsiadania), a nie od postoju; `droveOff` nie działa w trakcie aktu.
+- **Heat (decyzja orkiestratora):** kradzież auta po jego zgłoszonym włamaniu to ten sam czyn dalej: zgłoszenie `theft` (`followsBreakIn`) nie podnosi heat ponad poziom samej kradzieży, więc włamanie i odjazd przy świadku dają heat 1 jak w 8a, także po `HEAT_REPORT_COOLDOWN`. Zgłoszenie `carBreakIn` znaczy flagę (`#seen`); niezgłoszone włamanie nie trzyma heat, więc widziana kradzież przy heat 1 z innego czynu po cooldownie podnosi go do 2, jak w 8a (poprawka r2).
+- **Odjazd:** 5 m liczy się od postoju, przesuniętego o to, o ile auto ruszyło bez niej: flaga pamięta miejsce przy wysiadaniu (`leftCar`), a `satDown` na końcu aktu wsiadania przesuwa punkt odniesienia tylko, gdy auto stoi ponad 0,3 m dalej. Odcinki jazdy z wysiadaniem się sumują (poprawka r2: wcześniej każde wsiadanie zerowało odległość). `droveOff` nie działa w trakcie aktu.
 - **Strzał:** `vandalism` daje tylko linia zakończona na geometrii, a nie na postaci stojącej przy aucie.
 Testy w `sim/test/police-vandalism`, każdy pada bez swojej poprawki. Test strażnika, który walczy i nie dzwoni, jest kontrolny: przechodzi też przed 8d2.
