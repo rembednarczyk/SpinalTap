@@ -45,6 +45,14 @@ describe("a Mixamo clip's upper body for the engine (ADR-0090 stage 2)", () => {
     expect(c.arms).toEqual([]);
     expect(c.legs).toEqual([]);
   });
+
+  it("measures a kneel's hips down from the bind pose's height with \"stand\", across from their mean", () => {
+    const low = { ...raw(0), hips: [0.2, 0.4, 0, 0.4, 0.4, 0] };
+    const c = toBodyClip(low, "pose", "stand");
+    // Legs of 1: the hips 0.6 below the bind pose's, across 0.1 either side of their mean.
+    expect(c.hips.slice(0, 3)).toEqual([-0.1, -0.6, 0]);
+    expect(toBodyClip(low, "pose").hips[1]).toBe(0);
+  });
 });
 
 describe("a turn on the spot taken out of a clip (ADR-0090)", () => {

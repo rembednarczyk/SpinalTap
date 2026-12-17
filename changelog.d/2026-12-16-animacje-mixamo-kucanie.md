@@ -1,0 +1,1 @@
+Postacie klęczą na kolano, gdy kucają w miejscu, chodzą w kucki w bok własnym krokiem, ranni obracają się i skaczą jak ranni, a przechodnie z telefonem czasem chodzą tam i z powrotem (ADR-0090 p. 15).

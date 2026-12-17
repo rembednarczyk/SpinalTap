@@ -8,7 +8,8 @@ import { yawOf } from "./leg-pose";
  * Turning on the spot from the Female Locomotion pack's turns (ADR-0090): a figure standing that
  * turns faster than `TURNING` steps round as in the clip instead of sliding its feet. The clips'
  * own turn is taken out by the tool (`inPlace`); the phase runs with the angle turned, one loop per
- * the clip's quarter turn, so the feet keep up at any rate and stop when the turning does.
+ * the clip's quarter turn, so the feet keep up at any rate and stop when the turning does. A badly
+ * hurt figure (`rig.hurt` over half) turns as the Male Injured pack's do, bent and dragging a leg.
  */
 
 /** Turning faster than this (rad/s) standing, the figure steps round. */
@@ -24,8 +25,14 @@ interface TurnState {
 }
 const states = new WeakMap<CharacterRig, TurnState>();
 
+/** Hurt over this much (0..1, `rig.hurt`), the figure turns as the injured do. */
+const HURT = 0.5;
+
 /** The clip that turns the way `dyaw` (the root's change of yaw) does: the clips' turn is the heading's, opposite to the yaw. */
-const clipFor = (dyaw: number): BodyClip => ((BODY_CLIPS.turnLeft.turn ?? 0) * -dyaw > 0 ? BODY_CLIPS.turnLeft : BODY_CLIPS.turnRight);
+export const turnClipFor = (dyaw: number, hurt = 0): BodyClip => {
+  const [left, right] = hurt > HURT ? [BODY_CLIPS.turnLeftHurt, BODY_CLIPS.turnRightHurt] : [BODY_CLIPS.turnLeft, BODY_CLIPS.turnRight];
+  return (left.turn ?? 0) * -dyaw > 0 ? left : right;
+};
 
 /**
  * This frame's step round on the spot and its weight, or null. `standing` (0..1): how far the
@@ -42,7 +49,7 @@ export const turnFrame = (rig: CharacterRig, dt: number, standing: number): { re
   s.yaw = yaw;
   const turning = dt > 0 && standing > 0.5 && Math.abs(dyaw / dt) > TURNING;
   if (turning) {
-    s.clip = clipFor(dyaw);
+    s.clip = turnClipFor(dyaw, rig.hurt ?? 0);
     s.phase += Math.abs(dyaw) / Math.abs(s.clip.turn ?? Math.PI / 2);
   }
   s.w += ((turning ? 1 : 0) - s.w) * Math.min(1, dt * EASE);
