@@ -7,10 +7,11 @@ import { poseFists, punchTaken } from "./fist-clips";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
-import { sampleBody } from "./body-sample";
+import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
 import { figureSeed, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
+import { readyStance, reloadFrame } from "./weapon-clips";
 
 export { type BodyFrame, sampleBody } from "./body-sample";
 
@@ -97,7 +98,8 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
   const turn = turnFrame(rig, dt, w);
   if (w < 1e-3) return 0;
   const clip = idleClipOf(rig);
-  let x = layPose(rig, sampleBody(clip, rig.time + s.offset * clip.cycle, true), w, freeArms(rig), true);
+  const t = rig.time + s.offset * clip.cycle;
+  let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w, freeArms(rig), true);
   // Hurt, the injured stance over it as far as it is hurt; the hips' shift is the two mixed.
   const h = rig.hurt ?? 0;
   if (h > 1e-3) {
@@ -189,14 +191,23 @@ const poseRoll = (rig: CharacterRig): number => {
 const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number): number =>
   layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig));
 
-/** A shot's kick (`recoil.ts`): the torso and the head jolt back about the hips. */
-const poseRecoil = (rig: CharacterRig, dt: number): number => {
-  const kick = stepRecoil(rig, dt);
-  if (!kick) return 0;
-  const { frame: f, amount: k } = kick;
+/** A move from its first frame (a shot's kick, a reload): the torso and the head turn about the hips, `k` of the way. */
+const layMove = (rig: CharacterRig, f: BodyFrame, k: number): number => {
   const x = turnAboutHips(rig, Quaternion.Slerp(Quaternion.Identity(), f.chest, k).multiply(rotationOf(rig.body)), 1, f.hips.scale(k));
   turnTowards(rig.head, Quaternion.Slerp(Quaternion.Identity(), f.head, k).multiply(rotationOf(rig.head)), 1);
   return x;
+};
+
+/** A shot's kick (`recoil.ts`): the torso and the head jolt back about the hips. */
+const poseRecoil = (rig: CharacterRig, dt: number): number => {
+  const kick = stepRecoil(rig, dt);
+  return kick ? layMove(rig, kick.frame, kick.amount) : 0;
+};
+
+/** A reload (`weapon-clips.ts`): the torso bends over the gun and the head looks down at it. */
+const poseReload = (rig: CharacterRig): number => {
+  const r = reloadFrame(rig);
+  return r ? layMove(rig, r.frame, r.w) : 0;
 };
 
 /**
@@ -223,7 +234,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.hit = null;
   }
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseHit(rig, s, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseHit(rig, s, dt) + poseReload(rig) + poseRecoil(rig, dt)
     : 0;
   if (alive) poseLadder(rig);
   rig.body.position.x += shift - s.shift;
