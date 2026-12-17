@@ -490,6 +490,10 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v64 -> v65 (ADR-0119 E3, part 4): the takeaway bag of a body cleared away (`style` "takeaway"); an
   // older save's lies as an ordinary bag, so only the version changes.
   64: (old) => ({ ...old, version: 65 }),
+  // v65 -> v66: ADR-0119 E4's (PR #1796, bodies stowed for good); its step replaces this one when it lands.
+  65: (old) => ({ ...old, version: 66 }),
+  // v66 -> v67 (ADR-0125 etap 3c): a woken body's getting up (`rising`), optional: an older save's woken stand.
+  66: (old) => ({ ...old, version: 67 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

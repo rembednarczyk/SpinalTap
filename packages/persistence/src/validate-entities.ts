@@ -89,6 +89,8 @@ export const findEntityError = (e: unknown, tick: number): string | null => {
   if (e.suspicion !== undefined && !(isNum(e.suspicion) && e.suspicion > 0 && e.suspicion <= 1)) return `entity ${e.key} suspicion`;
   // G-188: seconds outside every loaded chunk of an AI pinned in the world.
   if (e.away !== undefined && !(isNum(e.away) && e.away >= 0)) return `entity ${e.key} away`;
+  // ADR-0125 etap 3c: seconds left getting up after a knockout.
+  if (e.rising !== undefined && !(isNum(e.rising) && e.rising > 0)) return `entity ${e.key} rising`;
   if (e.gun !== undefined && !isGun(e.gun)) return `entity ${e.key} gun`;
   if (e.sniper !== undefined && !isSniper(e.sniper)) return `entity ${e.key} sniper`;
   if (e.tactic !== undefined && !isTactic(e.tactic, tick)) return `entity ${e.key} tactic`;
