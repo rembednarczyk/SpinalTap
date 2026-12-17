@@ -54,7 +54,8 @@ describe("carrying on a leg of the routine (ADR-0128)", () => {
   });
 
   it("the market is a pure function of the clock: by day a crate there and back empty, a bag; nothing at night or off the square", () => {
-    const legs = Array.from({ length: 6 }, (_, i) => marketStop(MARKET_CHUNK, 0, { seconds: clockAt(9).seconds + i * MARKET_LEG_SECONDS }));
+    // Six legs of the morning's carrying (from noon the market trades, stage 3).
+    const legs = Array.from({ length: 6 }, (_, i) => marketStop(MARKET_CHUNK, 0, { seconds: clockAt(8).seconds + i * MARKET_LEG_SECONDS }));
     expect(legs.map((l) => l?.carry ?? null)).toEqual(expect.arrayContaining(["carry_box", null]));
     expect(new Set(legs.map((l) => l!.spot.at)).size).toBe(2);
     expect([...Array(12)].some((_, i) => marketStop(MARKET_CHUNK, 1, { seconds: clockAt(9).seconds + i * MARKET_LEG_SECONDS })?.carry === "carry_bag")).toBe(true);

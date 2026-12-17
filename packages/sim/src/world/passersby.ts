@@ -77,7 +77,7 @@ export const passerbyStop = (seed: number, chunk: string, index: number, count: 
   // The square before Centrum Kultury plays its stage's programme while an act is on (ADR-0111).
   const stage = stageStop(seed, chunk, index, clock);
   if (stage) return stage;
-  // Plac Litewski's market by day (ADR-0128): a porter and a shopper carry between the benches.
+  // Plac Litewski's market by day (ADR-0128): a porter and a shopper carry between the benches, trade from noon.
   const market = marketStop(chunk, index, clock);
   if (market) return market;
   const slot = slotOf(clock);
