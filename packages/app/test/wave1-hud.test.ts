@@ -316,6 +316,15 @@ describe("game session: wave 1 events on the HUD", () => {
     expect(ui.getState().witnesses).toEqual([]);
   });
 
+  it("a patrol car joining the chase is the dispatch's radio toast, in either language (ADR-0116 stage 8b)", () => {
+    const { session, ui, player } = start();
+    emit(session, "PoliceJoined", { vehicleId: 7, at: player.position });
+    expect(ui.getState().toasts.at(-1)).toMatchObject({ kind: "heat", title: "Tessen radio: a patrol car joins the chase", text: "A unit on its beat saw you" });
+    patchUi(ui, { settings: { ...ui.getState().settings, locale: "pl" } });
+    emit(session, "PoliceJoined", { vehicleId: 7, at: player.position });
+    expect(ui.getState().toasts.at(-1)).toMatchObject({ title: "Radio Tessenu: radiowóz dołącza do pościgu", text: "Patrol z trasy cię zauważył" });
+  });
+
   it("fills the scanner card, the upload, RAM and the notes", () => {
     const { session, ui, npc } = start();
     emit(session, "ScanFocusChanged", { targetId: npc.id });

@@ -1,0 +1,1 @@
+Taranowanie radiowozu albo strażnika Tessenu autem to napaść na policję (heat 2), a patrol, który widzi jazdę po chodniku albo pod prąd, jedzie za tobą z syreną: zatrzymaj się, bo po 8 s zgłosi niebezpieczną jazdę i zacznie się pościg (ADR-0116 etap 8c2).

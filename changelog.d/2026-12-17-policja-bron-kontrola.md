@@ -1,0 +1,1 @@
+Patrol Tessen ostrzega przed bronią w ręku, po kilku sekundach zgłasza ją z heat 1, a po schowaniu broni każe stanąć do kontroli; ucieczka z kontroli to heat 1 i pościg; zatrzymanie przez patrol ma teraz komunikat w HUD (ADR-0116 etap 8d1).
