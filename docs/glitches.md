@@ -4134,7 +4134,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1430 Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
 - Ważność: S4 · Zasięg: krakowskie-0-1, x -60..-40, z 155..160
 - Opis: 291 z 800 próbek gołego gruntu na dawnym brzegu mapy (tak samo na Podwalu e733e675); z Niecałą 232 próbki przy progu 136, 203 z nich do 5 m od budynku w523488898. Ortofoto bez wpływu; krawędź do scalenia (decyzja 4.12) albo kuracja gruntu. Agent Lublina, 17.12.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: landuse-bare-krakowskie-0-1 zielony bez zmiany progu
 
@@ -4228,6 +4228,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: pnpm gates, potem pnpm e2e -g shopper przechodzi bez ręcznego buildu
+
+### G-1444 Gołe próbki gruntu przy ścieżce na szwie Niecałej
+- Ważność: S4 · Zasięg: niecala-0-0, z 160, x -67..-65
+- Opis: Po załataniu G-1430 zostało kilka gołych próbek gruntu przy ścieżce na szwie z Krakowskim, po stronie Niecałej. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: brak gołych próbek przy z 160, x -67..-65
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
