@@ -20,6 +20,7 @@ import {
 } from "@seki/core";
 import type { SimContext } from "./context";
 import { adjustReputation, grantMemory, raiseFlag } from "./domain-ops";
+import { returnMembersAfterWait } from "./gang-return";
 import { inCreationOrder } from "./ordering";
 import { placeOnSchedule, planFor } from "./schedule";
 import { endEncounter } from "./street-scenes";
@@ -56,8 +57,11 @@ export const storyChoice = (ctx: SimContext, cmd: Command<"story-choice">): void
 export const waitMinutes = (ctx: SimContext, cmd: Command<"wait">): void => {
   const minutes = Math.floor(cmd.minutes);
   if (!(minutes >= 1)) return;
-  const clock = advanceClock(ctx.state.domain.clock, minutes * SECONDS_PER_MINUTE);
+  const from = ctx.state.domain.clock;
+  const clock = advanceClock(from, minutes * SECONDS_PER_MINUTE);
   ctx.state.domain = { ...ctx.state.domain, clock };
+  // The gangs' killed come back after an hour or a dawn (ADR-0119 E6), out of her sight with the cut.
+  returnMembersAfterWait(ctx, from, clock);
   // A cut, not a fast-forward: everyone on a daily plan is where it says at the new time, and a
   // plan the flags changed takes over now, the time passing out of the player's sight (ADR-0108, stage 1).
   for (const e of inCreationOrder(ctx.world.with("schedule"))) {
