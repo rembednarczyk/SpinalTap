@@ -84,8 +84,8 @@ export const carToTake = (ctx: SimContext, player: Entity): (Entity & { vehicle:
 export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: NonNullable<Entity["vehicle"]> }): Car => {
   const view = v.view!.kind === "vehicle" ? v.view! : { kind: "vehicle" as const, model: "sedan" as const, tint: 0 };
   // It stopped for her: she pulls the door open and gets in (ADR-0097, clip of 21.11), the car still.
-  // Its driver pulled out: an assault in the crime's rules (ADR-0029), if anyone sees it.
-  offend(ctx, "assault", v.position);
+  // Its driver pulled out: an assault in the crime's rules (ADR-0029), if anyone sees it, a patrol car's crew too (ADR-0116 stage 8a).
+  offend(ctx, "assault", v.position, undefined, undefined, { carTheft: true });
   ctx.world.remove(v);
   ctx.streamer.streamedOut.add(v.id);
   const e = addCar(ctx, view.model, view.tint, v.position, v.yaw);
@@ -117,7 +117,7 @@ const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, ya
  */
 export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car => {
   const { place, model, tint, yaw } = p.parkedCar;
-  offend(ctx, "theft", p.position);
+  offend(ctx, "theft", p.position, undefined, undefined, { carTheft: true });
   raiseFlag(ctx, parkedTakenFlag(place));
   ctx.world.remove(p);
   const e = addCar(ctx, model, tint, p.position, yaw);
@@ -133,7 +133,7 @@ export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car =
  */
 const takePolice = (ctx: SimContext, player: Entity, police: Car): Car => {
   const at = { x: police.position.x, y: floorOf(police), z: police.position.z };
-  offend(ctx, "theft", at, undefined, undefined, { seenBySecurity: POLICE_CREW_HEAT });
+  offend(ctx, "theft", at, undefined, undefined, { seenBySecurity: POLICE_CREW_HEAT, carTheft: true });
   applyReputationCause(ctx, { type: "police-car-taken" });
   raiseFlag(ctx, POLICE_CAR_TAKEN_FLAG);
   ctx.world.remove(police);

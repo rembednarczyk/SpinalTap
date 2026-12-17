@@ -1,4 +1,4 @@
-import { PATROL_SIGHT, angleTo, sightOf } from "@seki/core";
+import { type EntityId, PATROL_SIGHT, angleTo, sightOf } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { chestOf, clearSight } from "../world/hitscan";
@@ -31,9 +31,22 @@ export const crewSight = (ctx: SimContext, car: Pick<Entity, "position" | "yaw">
  * near enough to see her) and their crew in it (out of it, they are guards with their own eyes). Tessen
  * hunting her, its crews see her at once, as a patrol's do; the crime system asks only then.
  */
-export const unitSees = (ctx: SimContext, player: Entity): boolean => {
+export const unitSees = (ctx: SimContext, player: Entity): boolean => crewedUnits(ctx).some((e) => crewSight(ctx, e, player) !== null);
+
+/** The cars of the units on calls with their crew in them. */
+const crewedUnits = (ctx: SimContext): Entity[] => {
   const units = ctx.session.police.units;
-  if (units.length === 0) return false;
+  if (units.length === 0) return [];
   const inside = new Set(units.filter((u) => u.crew.length === 0 && u.acts.length === 0).map((u) => u.id));
-  return ctx.world.with("car", "police").entities.some((e) => inside.has(e.id) && crewSight(ctx, e, player) !== null);
+  return ctx.world.with("car", "police").entities.filter((e) => inside.has(e.id));
+};
+
+/**
+ * The patrol car of Tessen whose crew sees her now, for a car she takes (stage 8a): of the patrols on their
+ * beats and the units on calls with their crew in, the lowest id; null when none does. The same eyes as the
+ * patrols' watch, whatever Tessen thinks of her: a theft before them is a theft.
+ */
+export const crewWitness = (ctx: SimContext, player: Entity): EntityId | null => {
+  const cars = [...ctx.world.with("vehicle").entities.filter((v) => v.vehicle.patrol), ...crewedUnits(ctx)].sort((a, b) => a.id - b.id);
+  return cars.find((e) => crewSight(ctx, e, player) !== null)?.id ?? null;
 };

@@ -30,7 +30,7 @@ export const disturb = (ctx: SimContext, kind: DisturbanceKind, at: Vec3, radius
 };
 
 /** The player did something that is a crime if a civilian, a camera or a patrol sees it. */
-export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: EntityId, victim?: EntityId, more?: Pick<Offence, "seenBySecurity">): void => {
+export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: EntityId, victim?: EntityId, more?: Pick<Offence, "seenBySecurity" | "carTheft">): void => {
   const street = ctx.session.street;
   street.incidents += 1;
   street.offences.push({
@@ -40,6 +40,7 @@ export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: Entit
     ...(body === undefined ? {} : { body }),
     ...(victim === undefined ? {} : { victim }),
     ...(more?.seenBySecurity === undefined ? {} : { seenBySecurity: more.seenBySecurity }),
+    ...(more?.carTheft ? { carTheft: true as const } : {}),
   });
 };
 

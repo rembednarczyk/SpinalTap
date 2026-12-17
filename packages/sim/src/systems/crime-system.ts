@@ -31,7 +31,7 @@ import { weaponShown } from "../world/player-weapon";
 import { reinforcementEntity, securityKey } from "../world/reinforcements";
 import { crewKeys } from "../world/police-crew";
 import { chaseGoal } from "../world/police-chase";
-import { unitSees } from "./police-sight";
+import { crewWitness, unitSees } from "./police-sight";
 import { droneSees } from "./scout-drone-system";
 import { locatedCar } from "../world/vehicle/police-car";
 import { patrolSighted } from "../world/police-patrol";
@@ -253,11 +253,13 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
     bodyReported(ctx, o.crime, o.body);
     return;
   }
-  for (const g of inCreationOrder(ctx.world.with("ai"))) {
-    if (!patrolWitness(ctx, g, player, security)) continue;
-    report(ctx, o.crime, "patrol", g.id, player.id, o.at, o.victim);
-    // Its patrol car taken before its crew's eyes (ADR-0116 §6): Tessen's people at once at heat 2.
-    if (o.seenBySecurity !== undefined && g.faction === "tessen") setHeat(ctx, heatAtLeast(ctx.state.domain.heat, o.seenBySecurity), true);
+  const g = inCreationOrder(ctx.world.with("ai")).find((a) => patrolWitness(ctx, a, player, security));
+  // A car taken before the eyes of a patrol car's crew of Tessen too (ADR-0116 stage 8a).
+  const seer = g?.id ?? (o.carTheft ? crewWitness(ctx, player) : null);
+  if (seer !== null) {
+    report(ctx, o.crime, "patrol", seer, player.id, o.at, o.victim);
+    // Its patrol car taken before Tessen's eyes (ADR-0116 §6): Tessen's people at once at heat 2.
+    if (o.seenBySecurity !== undefined && (g?.faction ?? "tessen") === "tessen") setHeat(ctx, heatAtLeast(ctx.state.domain.heat, o.seenBySecurity), true);
     bodyReported(ctx, o.crime, o.body);
     return;
   }
