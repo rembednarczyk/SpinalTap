@@ -259,6 +259,7 @@ export const plWorld = {
   "contract.guard": "Strażnik",
   "scan.ram": "RAM {current} z {max}",
   "scan.quickhacks": "Quickhacki",
+  "scan.storm": "Burza: +{ram} RAM za quickhack",
   "scan.brand": "KIROSHI · SKAN",
   "map.minimap": "Minimapa",
   "buffs.label": "Efekty",
