@@ -5,7 +5,7 @@
  * cut at the edge of the district holding most of it: its outline closes along the edge, so it is
  * drawn and solid as a whole building with a wall there, and its centroid falls in one chunk.
  */
-import { type Pt, type Rect, ccw, centroid, inRect, openRing, signedArea } from "./geometry.ts";
+import { type Pt, type Rect, ccw, centroid, inRect, openRing, ringBounds, signedArea } from "./geometry.ts";
 
 /** One side of a rectangle: what lies inside it, where a segment crosses it and how far along it a point on it is. */
 interface Side {
@@ -104,12 +104,34 @@ export const edgeDepth = (ring: readonly Pt[], piece: readonly Pt[], rect: Rect)
   return Math.min(...sides.filter((s) => ring.some(s.past)).map((s) => Math.max(...piece.map(s.from))));
 };
 
-/** Buildings centred off every district, by id: their largest piece in a district, if `MIN_EDGE_DEPTH` deep. */
+/**
+ * The rectangle the districts make over a ring's box when two or more of them abut there and cover one rectangle
+ * of it (T-395: VIVO r5601275 off the east edge x 1120, across Podzamcze's and Podwale's seam z 160); null otherwise.
+ * The ring is then cut by the map's edge alone, not by the seam between districts.
+ */
+export const joinedRect = (ring: readonly Pt[], districts: readonly Rect[]): Rect | null => {
+  const box = ringBounds(ring);
+  const parts = districts.flatMap((r) => {
+    const i = { minX: Math.max(r.minX, box.minX), minZ: Math.max(r.minZ, box.minZ), maxX: Math.min(r.maxX, box.maxX), maxZ: Math.min(r.maxZ, box.maxZ) };
+    return i.maxX > i.minX && i.maxZ > i.minZ ? [i] : [];
+  });
+  if (parts.length < 2) return null;
+  const j = { minX: Math.min(...parts.map((r) => r.minX)), minZ: Math.min(...parts.map((r) => r.minZ)), maxX: Math.max(...parts.map((r) => r.maxX)), maxZ: Math.max(...parts.map((r) => r.maxZ)) };
+  const area = (r: Rect) => (r.maxX - r.minX) * (r.maxZ - r.minZ);
+  // The districts do not overlap: the parts fill the rectangle round them only when they tile it.
+  return Math.abs(parts.reduce((n, r) => n + area(r), 0) - area(j)) <= 1e-6 * area(j) ? j : null;
+};
+
+/**
+ * Buildings centred off every district, by id: their largest piece in a district, or in the districts joined round it
+ * (`joinedRect`), if `MIN_EDGE_DEPTH` deep.
+ */
 export const edgeOutlines = (buildings: readonly { readonly id: string; readonly ring: readonly Pt[] }[], districts: readonly Rect[]): ReadonlyMap<string, EdgeCut> => {
   const out = new Map<string, EdgeCut>();
   for (const b of buildings) {
     if (districts.some((r) => inRect(centroid(b.ring), r))) continue;
-    const best = largestPiece(b.ring, districts);
+    const joined = joinedRect(b.ring, districts);
+    const best = largestPiece(b.ring, joined ? [joined, ...districts] : districts);
     if (best && edgeDepth(b.ring, best.ring, best.rect) >= MIN_EDGE_DEPTH) out.set(b.id, best);
   }
   return out;
