@@ -4113,14 +4113,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1428 Rewiry policji przeskakują na ślepe pętle sąsiedniej dzielnicy przy rozroście mapy
 - Ważność: S3 · Zasięg: policja, rewiry Krakowskiego (beatsOf), pościg w Starym Mieście
 - Opis: Po imporcie Niecałej rewiry Krakowskiego przechodzą z Kapucyńskiej i pierścienia Bajkowskiego na ślepe pętle Niecała i Cicha; police-patrol traci rewir Kapucyńskiej, police-lanes krok 153 m przy progu 120 m, tessen-hunt-trail załoga wysiada po 42 s (G-911: 20–40 s). Agent Lublina, 17.12.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: rewiry dzielnicy nie zmieniają się po imporcie sąsiedniej dzielnicy; pościg w Starym Mieście w oknie G-911
 
 ### G-1429 Dojazd do rewiru przekracza WAY_BACK po zszyciu grafu miasta
 - Ważność: S3 · Zasięg: policja, police-over-tiles:516, ADR-0114
 - Opis: Niecała łączy Al. Solidarności z Prusa i Chmielną; Podzamcze dociera do Czechówki i zachodu Krakowskiego. Najdroższy dojazd: rewir Niecała 403 s, Szewska 361 s przy progu 300 s. Niezmiennik nie utrzyma się przy dalszym rozroście. Agent Lublina, 17.12.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: police-over-tiles:516 zielony na mapie z Niecałą bez podnoszenia progu
 
@@ -4242,6 +4242,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: QA (e2e)
 - Test przyjęcia: zrzut handlu o 12:30 obejrzany; gesty czytelne przy stoisku
+
+### G-1447 Krok drogi A* 124,5 m na Ruskiej po zszyciu grafu
+- Ważność: S4 · Zasięg: police-lanes, Ruska, mapa z Niecałą
+- Opis: Kawałek Ruskiej bez węzła pośredniego (124,5 m przy progu kroku 120 m) był już na Podwalu e733e675 (obok Turystycznej 227 m, Mełgiewskiej 229 m), ale po zszyciu grafu przez Niecałą droga Plac Zamkowy → Bajkowskiego/Szewska przez niego biegnie. Agent Simulation (G-1428), 17.12.
+- Status: w naprawie
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: police-lanes „A* finds the quickest way” zielony przy progu 120 m
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
