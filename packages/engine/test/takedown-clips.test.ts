@@ -93,6 +93,19 @@ describe("the takedown from the clips (ADR-0125 etap 3c)", () => {
     expect(front(r).y).toBeLessThan(-0.95);
   });
 
+  it("a choke cut short (Quick Takedown, 0.72 s) falls on from where it was, without a jump", () => {
+    const views = setup();
+    const r = rigOf(views, GUARD);
+    grab(views, "hold");
+    play(views, 1);
+    grab(views, "choke");
+    play(views, 0.72);
+    grab(views, null, { unconscious: true });
+    play(views, 2, (_, moved) => expect(moved).toBeLessThan(0.1));
+    expect(world(r.head).y).toBeLessThan(0.3);
+    expect(front(r).y).toBeLessThan(-0.95);
+  });
+
   it("woken, it gets up off its chest over the simulation's WAKE_RISE, without a jump, and stands as before", () => {
     const views = setup();
     const r = rigOf(views, GUARD);
