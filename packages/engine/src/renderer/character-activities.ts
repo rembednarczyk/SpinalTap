@@ -135,7 +135,8 @@ export class CharacterActivities {
     if (showing) layClips(rig, b, w, d.stride);
     rig.doing = showing ? doingOf(d.blend) : [];
     if (!showing) {
-      this.forget(id);
+      // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
+      if (dt > 0 || d.blend.target === null) this.forget(id);
       return;
     }
     this.updateProps(d, rig, retarget);

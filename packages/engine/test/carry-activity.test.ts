@@ -70,11 +70,11 @@ const walker = (wired: boolean, id = 5, umbrella = false) => {
   const local = (): [Vector3, Vector3] => [hipsOf(rig).subtract(worldOf(rig.root)), worldOf(rig.head).subtract(worldOf(rig.root))];
   let [hips, head] = local();
   const state = { worst: 0 };
-  const run = (seconds: number, speed: number, each?: () => void): void => {
+  const run = (seconds: number, speed: number, each?: () => void, dt = DT): void => {
     for (let i = 0; i < seconds / DT; i++) {
-      t = { ...t, position: { x: 0, y: 0, z: t.position.z + speed * DT }, speed };
+      t = { ...t, position: { x: 0, y: 0, z: t.position.z + speed * dt }, speed };
       views.move(id, t);
-      views.update(DT);
+      views.update(dt);
       const [h, n] = local();
       state.worst = Math.max(state.worst, Vector3.Distance(h, hips), Vector3.Distance(n, head));
       [hips, head] = [h, n];
@@ -155,5 +155,14 @@ describe("carrying a load (ADR-0128 stage 1)", () => {
     w.run(0.4, 1.3);
     w.run(1, 1.3, check);
     expect(Math.max(...checks)).toBeLessThan(1e-6);
+  });
+
+  it("a load set before a frame that moves no time is still held once time moves (a frozen game on the simulation's clock)", () => {
+    const w = walker(true, 5, true);
+    w.activities.set(5, "carry_bag");
+    w.run(0.2, 0, undefined, 0);
+    expect(w.activities.activityOf(5)).toBe("carry_bag");
+    w.run(1, 1.3);
+    expect(gap(w.scene, w.rig, "bag")[1]).toBeLessThan(HOLD);
   });
 });
