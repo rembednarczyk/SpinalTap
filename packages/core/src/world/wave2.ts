@@ -96,7 +96,15 @@ export type ActivityId =
   | "perform_circus"
   | "paint"
   | "dance"
-  | "watch";
+  | "watch"
+  // The new game's first waking (decision of 17.12): the player on the clinic's mattress, then up ("Stand Up").
+  | "wake";
+
+/**
+ * The first waking's timing (s, decision of 17.12): she lies `lie` while the picture comes back from a blur
+ * over `blur`, then gets up over `stand` (the clip, cut where she stands); after `total` Mori speaks.
+ */
+export const WAKE_SCENE = { lie: 2, blur: 3.5, stand: 6.5, total: 8.5 } as const;
 
 export const ACTIVITY_IDS: readonly ActivityId[] = ["idle", "smoke", "phone", "lean", "sit", "eat", "drink", "cook", "sweep", "talk", "sleep", "terminal", "guard", "perform_music", "perform_circus", "paint", "dance", "watch"];
 

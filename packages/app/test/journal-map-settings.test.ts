@@ -185,8 +185,8 @@ describe("minimap data", () => {
     expect(ui.getState().map?.blocks.length).toBeGreaterThan(0);
     s.newGame();
     const st = ui.getState();
-    // On the chair in the clinic (ADR-0038), on Krakowskie Przedmieście (ADR-0045).
-    expect(st.mapPlayer).toMatchObject({ x: 319.5, z: -64.75 });
+    // In the clinic (ADR-0038), on Krakowskie Przedmieście (ADR-0045): since 17.12 by the mattress she wakes on, no more on the chair.
+    expect(st.mapPlayer).toMatchObject({ x: 321.25, z: -65 });
     // Kaito at the Neon Koi counter is the first step's target: his fixer dot gets the quest ring too.
     // Mori's clinic is open: a trader on the map (ADR-0100).
     expect(st.mapMarkers.map((m) => m.kind).sort()).toEqual(["fixer", "quest", "ripperdoc", "target"]);
