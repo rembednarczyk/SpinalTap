@@ -4,7 +4,7 @@ import type { StaticProp } from "../builders";
 import { lazy, lazyArray } from "../lazy";
 import { FOODHALL_CUT, FOODHALL_STAIR_CUT, shellPieces } from "./foodhall";
 import { ALCHEMIA_LIFT_MECHANISM, ALCHEMIA_LIFT_NE, ALCHEMIA_LIFT_NE_MECHANISM, LIFT_SHAFT_CUT, liftPieces } from "./lift";
-import { HALL, type Piece, solidProp, tiledSolidProps } from "./plan";
+import { HALL, type Piece, piece, solidProp, tiledSolidProps } from "./plan";
 import { terracePieces } from "./terrace-steps";
 import { ARKADY_PAVEMENT_PROP } from "./arkady";
 import { PAVILION_PROPS } from "./pavilion";
@@ -36,7 +36,7 @@ import { drawnOnly } from "./front-fit";
 import { FRONT_GREEN_PROPS, FRONT_PLANTER_SOLIDS } from "./front-green";
 import { FOODHALL_PROPS, seatingPieces } from "./foodhall-seating";
 import { kitchenPieces } from "./foodhall-kitchens";
-import { fumikoWindowPieces } from "./fumiko-p0";
+import { FUMIKO_FREEZER, fumikoWindowPieces } from "./fumiko-p0";
 import { LANDMARK_PROPS, landmarkPieces } from "./landmark";
 import { ROOF_GARDEN_PROPS, roofGardenPieces } from "./roof-garden";
 import { ROOF_DRESS_PROPS, roofDressPieces } from "./roof-dress";
@@ -274,6 +274,9 @@ export const FOODHALL_SOLID_PROPS: readonly StaticProp[] = lazyArray(() => [
   solidProp(modelBoxes([...FOODHALL_PROPS, ...LANDMARK_PROPS])),
 ]);
 
+/** Fumiko's freezer (ADR-0119 E4): the fridge's own box, drawn and solid with her place, a body's hiding place. */
+const FUMIKO_FREEZER_PROP = lazy((): StaticProp => ({ ...solidProp([piece(FUMIKO_FREEZER, "machine", true)]), hide: "freezer" }));
+
 /**
  * The square before the front (C5): its podium, stairs, fountain, kiosks, tables and chairs and the
  * game's models on it, a prop per 8 m tile (a walker near a prop gets all its prisms).
@@ -386,6 +389,8 @@ export const ALCHEMIA_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...DEPTAK_NIGHT_SOLID_PROPS,
   // Ren's camp and the services on the pavilion's roof (23.11, `docs/lokacje/alchemia-pawilon-dach.md`), last, so every id above stays.
   ...PAVILION_ROOF_PROPS,
+  // Fumiko's freezer (ADR-0119 E4), last, so every id above stays.
+  FUMIKO_FREEZER_PROP(),
 ]);
 
 /** The ground dug out under Alchemia. */
