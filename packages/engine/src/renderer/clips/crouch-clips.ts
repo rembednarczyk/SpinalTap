@@ -41,8 +41,8 @@ interface CrouchState {
   shown: number;
   /** How far the shown height is still off the clip's since the move started (the rig's units), easing away. */
   off: number;
-  /** How far the legs were last put onto the ground (`kneelLegs`'s weight). */
-  kneel: number;
+  /** How far down the hips are shown this frame, 0 standing to 1 as low as the full crouch. */
+  down: number;
 }
 const states = new WeakMap<CharacterRig, CrouchState>();
 
@@ -113,7 +113,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   const b = rig.body;
   let s = states.get(rig);
   if (!s) {
-    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y, off: 0, kneel: 0 };
+    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y, off: 0, down: crouch };
     states.set(rig, s);
   }
   const depth = crouchDepth(rig);
@@ -125,7 +125,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   if (!f || s.w < 1e-3) {
     s.shown = b.position.y;
     s.off = 0;
-    s.kneel = 0;
+    s.down = crouch;
     return 0;
   }
   // The clip's height (and none of the crouch's shift ahead) in place of the procedural crouch's.
@@ -139,13 +139,11 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   b.position.y += s.off;
   s.shown = b.position.y;
   // The clip's legs were bent for its deeper kneel: down on the knee, they go onto the ground.
-  s.kneel = s.w * f.kneel * f.kneel;
-  kneelLegs(rig, s.kneel);
+  // The rise outlasts the simulation's crouch: the hips are still down while it is back to 0.
+  s.down = Math.max(crouch, Math.min(1, Math.max(0, s.shown / fullCrouchDrop(rig))));
+  kneelLegs(rig, s.w * f.kneel * f.kneel);
   return x;
 };
 
-/**
- * Puts the kneel's legs back onto the ground after a pose laid over it turned or moved the hips
- * (the fight stance's torso, G-1334): they hang from the body, so its turn would tip them.
- */
-export const kneelAgain = (rig: CharacterRig): void => kneelLegs(rig, states.get(rig)?.kneel ?? 0);
+/** How far down the hips were shown this frame (0..1, the full crouch's drop): the crouch's, or its clips' while they play. */
+export const crouchShown = (rig: CharacterRig): number => states.get(rig)?.down ?? 0;

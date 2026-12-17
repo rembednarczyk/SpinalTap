@@ -2,7 +2,7 @@ import { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
-import { layCrouch } from "./crouch-clips";
+import { crouchShown, layCrouch } from "./crouch-clips";
 import { poseFists, punchTaken } from "./fist-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -216,7 +216,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.hit = null;
   }
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouch) + poseAir(rig, speed, dt) + poseHit(rig, s, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseHit(rig, s, dt) + poseRecoil(rig, dt)
     : 0;
   if (alive) poseLadder(rig);
   rig.body.position.x += shift - s.shift;

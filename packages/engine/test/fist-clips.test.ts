@@ -161,18 +161,25 @@ describe("crouched still with the fists up (G-1334)", () => {
     r.root.computeWorldMatrix(true);
     return Vector3.TransformCoordinates(new Vector3(0, -0.42, 0), knee.computeWorldMatrix(true)).y;
   };
-  /** Plays spans of crouch held down or not (seconds), the crouch easing after it; the hips' height per frame. */
-  const play = (r: CharacterRig, held: readonly (readonly [boolean, number])[]): { c: number; ys: number[] } => {
+  /**
+   * Plays spans of crouch held down or not (seconds), the crouch easing after it, with `punching` a
+   * blow every 20 frames; the hips' height per frame and the lower ankle's lowest.
+   */
+  const play = (r: CharacterRig, held: readonly (readonly [boolean, number])[], punching = false): { ys: number[]; feet: number } => {
     let c = 0;
+    let n = 0;
+    let feet = Infinity;
     const ys: number[] = [];
     for (const [down, seconds] of held) {
-      for (let i = 0; i < Math.round(seconds / DT); i++) {
+      for (let i = 0; i < Math.round(seconds / DT); i++, n++) {
         c = down ? Math.min(1, c + STEP) : Math.max(0, c - STEP);
+        if (punching && n % 20 === 0) startSwing(r, (n / 20) % 3, 0.15, 0.3);
         frame(r, 0, 0, c);
         ys.push(at(r, r.legL).y);
+        feet = Math.min(feet, ankle(r, r.kneeL), ankle(r, r.kneeR));
       }
     }
-    return { c, ys };
+    return { ys, feet };
   };
   const kneeler = (name: string, fists: boolean): CharacterRig => {
     const r = fists ? fighter(name, true) : buildHeroine(scene, materials, name);
@@ -189,6 +196,8 @@ describe("crouched still with the fists up (G-1334)", () => {
     // As low as the kneel without the fists: the simulation's crouched eye (G-1095) is measured on it.
     expect(Math.abs(at(r, r.legL).y - at(plain, plain.legL).y), "hips").toBeLessThan(0.01);
     expect(Math.min(ankle(r, r.kneeL), ankle(r, r.kneeR)), "ankles").toBeGreaterThan(-0.01);
+    // Each foot where the plain kneel has it: the one in front flat, the one behind on its toes.
+    for (const [a, b] of [[r.kneeL, plain.kneeL], [r.kneeR, plain.kneeR]] as const) expect(Math.abs(ankle(r, a) - ankle(plain, b)), "feet").toBeLessThan(0.03);
     expect(Math.abs(backKnee(r) - backKnee(plain)), "back knee").toBeLessThan(0.05);
     expect(backKnee(r), "back knee").toBeLessThan(0.15);
     // The fists where the stance has them under the head (give or take the crouch's lean), well over a plain kneel's hands.
@@ -203,8 +212,12 @@ describe("crouched still with the fists up (G-1334)", () => {
     ["down and up", [[false, 0.5], [true, 2], [false, 2]]],
     ["a tap", [[false, 0.5], [true, 0.15], [false, 2]]],
     ["down again half way up", [[false, 0.5], [true, 2], [false, 0.4], [true, 2], [false, 2]]],
-  ] as const)("%s: the hips move no more in a frame than the procedural crouch did", (what, held) => {
-    const { ys } = play(fighter(`crouch-fists-${what}`, true), held);
+  ] as const)("%s: the hips move no more in a frame than the procedural crouch did, the feet stay on the ground", (what, held) => {
+    const { ys, feet } = play(fighter(`crouch-fists-${what}`, true), held);
     expect(Math.max(...ys.slice(1).map((y, i) => Math.abs(y - ys[i]!))), what).toBeLessThan(MOST_PER_FRAME);
+    // The stance's straight legs under hips still down (the rise outlasts the simulation's crouch) would push the feet in.
+    expect(feet, what).toBeGreaterThan(-0.03);
+    // Punching on the way, a blow's turn of the body moves the hips' joints a few centimetres more.
+    expect(play(fighter(`crouch-fists-${what}-punching`, true), held, true).feet, `${what}, punching`).toBeGreaterThan(-0.05);
   });
 });
