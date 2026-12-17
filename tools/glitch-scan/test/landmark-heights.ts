@@ -76,7 +76,7 @@ export const CHURCH_SURFACE: Readonly<Record<string, { readonly eaves: number; r
   w66264082: { eaves: 11.5, ridge: 22 }, // Brygidki, nave (tower to y 32 apart)
   w66264126: { eaves: 16.5, ridge: 20.4 }, // Świętego Ducha, nave (tower to y 26.5 apart)
   w232674421: { eaves: 1.2, ridge: 1.8 }, // Niecała 4, a low building in the yard
-  r5420467: { eaves: 5, ridge: 14.5 }, // Karmelici: wings' eaves, the church's ridge
+  w1588492813: { eaves: 5.5, ridge: 14.5 }, // Karmelici, the church alone (convent r5420467 apart since 3.12.2026)
   w66335226: { eaves: 12.5, ridge: 19.7 }, // św. Piotra, nave (façade's gable to y 20.9)
   w66258180: { eaves: 8.5, ridge: 12.5 }, // św. Mikołaja, nave away from the trees
   w66264148: { eaves: -7, ridge: -4.3 }, // cerkiew Przemienienia, nave (belfry to y 6.5 apart)
