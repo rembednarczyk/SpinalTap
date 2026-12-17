@@ -370,6 +370,7 @@ export const enWorld = {
   "scan.kind.camera": "Camera",
   "scan.kind.device": "Device",
   "scan.kind.person": "Person",
+  "scan.kind.drone": "Drone",
   "scan.cat.covert": "covert",
   "scan.cat.control": "control",
   "scan.cat.combat": "combat",

@@ -12,6 +12,7 @@ describe("scanner highlight (ADR-0030)", () => {
     expect(scanClassOfView({ kind: "lamp", color: "#fff" })).toBeNull();
     expect(scanClassOfTarget("camera", null)).toBe("device");
     expect(scanClassOfTarget("device", "civilian")).toBe("device");
+    expect(scanClassOfTarget("drone", null)).toBe("hostile");
     expect(scanClassOfTarget("person", "hostile")).toBe("hostile");
     expect(scanClassOfTarget("person", null)).toBe("civilian");
     expect(scanClassOfTarget(undefined, null)).toBeNull();
