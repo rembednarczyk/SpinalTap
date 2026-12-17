@@ -20,6 +20,7 @@ import {
 } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
+import { returnMembersAway } from "../world/gang-return";
 import { weaponShown } from "../world/player-weapon";
 import { glimpses, tolerates } from "./ai/ganger-perception";
 import type { Ganger } from "./ai/ganger-perception";
@@ -32,7 +33,8 @@ import type { Ganger } from "./ai/ganger-perception";
  *   away or out of range of all of them it ends, run out it provokes the gang;
  * - a member alerted (hit, shot near, the heat's hunt) provokes the gang;
  * - a member the player killed or knocked out adds to the grudge, and provokes the gang;
- * - each dawn lowers the grudge, and a provocation runs out after its hours.
+ * - each dawn lowers the grudge, and a provocation runs out after its hours;
+ * - a killed member comes back once she is in another district, its chunk asleep (`gang-return.ts`).
  * The gang's state is the domain's (`gangStandings`, saved), so a load goes on the same.
  */
 
@@ -147,6 +149,8 @@ export const createTerritorySystem = (): System => {
       }
       for (const id of [...down.keys()]) if (!seen.has(id)) down.delete(id);
       runWarnings(ctx, warning);
+      // The killed of a district she left come back with their chunk (ADR-0119 E6).
+      returnMembersAway(ctx, player);
     },
   };
 };
