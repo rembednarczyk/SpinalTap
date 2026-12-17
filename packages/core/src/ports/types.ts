@@ -38,6 +38,13 @@ export interface Transform {
    */
   readonly roll?: number;
   /**
+   * In cover (ADR-0129); absent outside it. `amount` 0 out of cover .. 1 in it, eased by the
+   * simulation as `crouch` is (rising: the way in, falling: the way out); `lateral` the speed in m/s
+   * along the cover, positive to the right looking at it; `low` a low cover (crouched behind it)
+   * against a high one (standing, back to the wall). The figure faces away from the cover (`yaw`).
+   */
+  readonly cover?: { readonly amount: number; readonly lateral: number; readonly low: boolean };
+  /**
    * Vertical speed in m/s while airborne (a jump or a fall, ADR-0021); absent on the ground.
    * The rig tucks the legs on the way up, reaches for the ground on the way down and dips
    * on landing.
@@ -182,6 +189,11 @@ export type ViewDescriptor =
    * kerb (static). `tint` seeds the paint. Drawn in bulk; collision is the simulation's.
    */
   | { readonly kind: "vehicle"; readonly model: VehicleModel; readonly tint: number; readonly parked?: true }
+  /**
+   * Tessen's scout drone over her at the top of the hunt (ADR-0116 stage 7b): drawn with the low
+   * patrol's model of the drones, moving (its transform sent every step). No collision.
+   */
+  | { readonly kind: "drone" }
   /**
    * "corpo": Tessen's security in the docks (ADR-0024); "ganger": Hebi. `enforcer`: sees through
    * disguises (ADR-0033), the HUD marks it with an icon. `cast` and `look` pick the model as an

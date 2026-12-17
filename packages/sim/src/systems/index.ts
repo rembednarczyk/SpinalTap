@@ -44,6 +44,7 @@ import { createVehicleSystem } from "./vehicle-system";
 import { policeCallSystem } from "./police-call-system";
 import { takedownSystem } from "./takedown-system";
 import { carrySystem } from "./carry-system";
+import { createScoutDroneSystem } from "./scout-drone-system";
 import { difficultySystem } from "../world/difficulty";
 
 export { aimSpreadOf, fireShot, GUNFIRE_INTERRUPT_RADIUS, NPC_CRIT } from "./combat-system";
@@ -101,7 +102,8 @@ export {
 export { createBodySystem, cyberCapacityOf } from "./body-system";
 export { doorForcedFlag, doorSnapshots, doorSystem, forceDoor, restoreDoors } from "./door-system";
 export { shuttleProgress, shuttleSystem } from "./shuttle-system";
-export { CARRY_REACH, CARRY_SPEED, HIDE_REACH, bodyCandidate, carriedBody, carrySystem, hideSpotNear } from "./carry-system";
+export { CARRY_REACH, CARRY_SPEED, bodyCandidate, carriedBody, carrySystem } from "./carry-system";
+export { HIDE_REACH, TRUNK_REACH, stowageNear } from "../world/stowage";
 export { GRAB_TIME, TAKEDOWN_BACK_CONE, TAKEDOWN_REACH, TAKEDOWN_TIME, takedownCandidate, takedownDistance, takedownSystem } from "./takedown-system";
 
 /**
@@ -163,6 +165,8 @@ export const createSystems = (): readonly System[] => [
   createVehicleSystem(),
   createTrafficSystem(),
   patrolWatchSystem,
+  // Tessen's scout drones fly over her before the crime system asks who sees her (ADR-0116 stage 7b).
+  createScoutDroneSystem(),
   activitySystem,
   weaponSystem,
   meleeSystem,

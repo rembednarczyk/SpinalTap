@@ -77,6 +77,11 @@ export const GANG_RULES = {
   /** The hour of the dawn, when the grudge falls by `dawnRelief`. */
   dawnHour: 5,
   dawnRelief: 20,
+  /**
+   * A wait of this many game hours (or one past a dawn) brings the killed members of the territories
+   * back (ADR-0119 §8, E6; the user's answer 4 of 6.12).
+   */
+  returnWaitHours: 1,
 } as const;
 
 /** What changes a gang's grudge in a district, and by how much. */
