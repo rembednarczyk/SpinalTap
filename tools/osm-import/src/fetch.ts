@@ -87,6 +87,8 @@ const fetchOsm = async (d: DistrictSpec) => {
   const nx = Math.ceil((box.maxLon - box.minLon) / MAX_TILE_DEG.lon);
   const nz = Math.ceil((box.maxLat - box.minLat) / MAX_TILE_DEG.lat);
   const parts = [];
+  // The extract's date (G-1326): its oldest tile's, so a merge never takes it for newer than it is.
+  const dates: string[] = [];
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
       const f = (v: number) => v.toFixed(5);
@@ -97,7 +99,9 @@ const fetchOsm = async (d: DistrictSpec) => {
         box.minLat + ((box.maxLat - box.minLat) * (j + 1)) / nz,
       ].map(f);
       const url = `https://api.openstreetmap.org/api/0.6/map?bbox=${b.join(",")}`;
-      const file = await rawTile(`osm-${b.join("_")}.osm`, url, `osm ${d.slug} tile ${i},${j}: ${b.join(",")}`, 3000);
+      const name = `osm-${b.join("_")}.osm`;
+      const file = await rawTile(name, url, `osm ${d.slug} tile ${i},${j}: ${b.join(",")}`, 3000);
+      dates.push(manifest.get(name)?.fetched ?? today());
       const raw: OsmData = parseOsmXml(readFileSync(file, "utf8"));
       for (const r of furnitureRows(raw.nodes.values())) furniture.set(r[0], r);
       for (const r of bollardLineRows(raw)) bollardLines.set(r[0], r);
@@ -106,7 +110,7 @@ const fetchOsm = async (d: DistrictSpec) => {
   }
   if (pointsOnly) return;
   const merged = mergeOsm(parts);
-  const header = { source: "api.openstreetmap.org/api/0.6/map", license: "ODbL 1.0, © OpenStreetMap contributors", district: d.slug, bbox: box, tiles: nx * nz };
+  const header = { source: "api.openstreetmap.org/api/0.6/map", license: "ODbL 1.0, © OpenStreetMap contributors", district: d.slug, bbox: box, tiles: nx * nz, fetched: dates.sort()[0] };
   writeFileSync(join(OSM_DIR, `${d.slug}.json`), serializeOsm(merged, header));
   console.log(`osm ${d.slug}: ${merged.nodes.size} nodes, ${merged.ways.size} ways, ${merged.relations.size} relations`);
 };
