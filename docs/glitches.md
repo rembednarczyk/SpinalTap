@@ -3973,6 +3973,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: sonda zapisu ze strażnikiem z pomocnika: firstDivergence null
 
+### G-1408 VIVO (Tarasy Zamkowe): brak zielonego tarasu na dachu
+- Ważność: S4 · Zasięg: Podzamcze/Podwale, VIVO x 1088–1116, z 147–239
+- Opis: W grze płaska bryła 17,2/19,9 m; ścieżka w427417969 (lit=yes), schody w427417971 i 6 drzew n10664125139…144 zostają pod nią (import je pomija). NMPT: taras ok. 11,6–13,2 m nad NMT, korpus 15,8–19 m. Stąd klucze lit-street-dark, osm-furniture-missing, canopy-without-tree przy VIVO. Pokrewne G-676. Kurator, przegląd Podwala 17.12; wiersz topografii dopisany na gałęzi lublin-podwale.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools, generator mapy)
+- Test przyjęcia: stopień dachu VIVO ok. 12–13 m nad gruntem ze ścieżką i drzewami; klucze skanu przy VIVO znikają
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
