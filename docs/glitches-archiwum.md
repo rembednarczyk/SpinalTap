@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1456 Karta kiosku na parkingu Alchemii obiecuje trwałe ciała czyścicieli, a od ADR-0119 E2 znikają z pulą
+- Ważność: S4 · Zasięg: docs/lokacje/alchemia-parking-kiosk.md, ADR-0119
+- Opis: Karta mówi, że ciała czyścicieli „zostają jak ciała z flagami dead:”. Od E2 zwłoki bez imienia podlegają puli i odległości, a E5 daje corpse: keep tylko postaciom z imieniem. Karta albo treść do uzgodnienia. Autor E5, 17.12.
+- Status: naprawione (17.12, 1813 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: karta i zachowanie ciał czyścicieli są zgodne
+- PR #1813 (b89b8384): karta opisuje reguły zwłok ADR-0119, flagi dead: zostają.
+
 ### G-1442 Ostrzeżenie o broni może zdradzić strażnika Tessenu w kontrakcie
 - Ważność: S3 · Zasięg: kontrakty w budynkach Tessenu, ADR-0116 8d1
 - Opis: patrolSees daje od razu tak/nie bez miernika podejrzenia, więc komunikat „schowaj broń!” może się pojawić, zanim AI skradania wykryje graczkę. 8d1 tego nie sprawdził. Weryfikator 8d1, 17.12.
