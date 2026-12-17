@@ -1,4 +1,4 @@
-import { type BreachDaemonId, type DomainEvents, type DomainState, EMPTY_INPUT, type InputFrame, type MetroStationId, formatClock } from "@seki/core";
+import { type ActivityId, type BreachDaemonId, type DomainEvents, type DomainState, EMPTY_INPUT, type InputFrame, type MetroStationId, formatClock } from "@seki/core";
 import type { PerfSample, PreviewState } from "@seki/engine";
 import { type FixedStepLoop, clinicPoint, koiPoint, w3 } from "@seki/sim";
 import type { UiStore } from "@seki/ui";
@@ -94,6 +94,8 @@ export interface DebugApi {
   breach(terminalKey: string, daemons?: readonly BreachDaemonId[]): void;
   /** Opens the metro line map as the kiosk at `from` would (ADR-0035). */
   metro(from: MetroStationId): void;
+  /** The NPC preview (ADR-0128): the character `id` shows `activity` (a carry, say) until the simulation gives it another. */
+  activity(id: number, activity: ActivityId | null): void;
   /**
    * A point of a set piece in its own coordinates, in the world (ADR-0045): W-3's are the
    * world's x and z with y over its floor (ADR-0082), the clinic and Neon Koi are turned into
@@ -210,6 +212,7 @@ export const createDebugApi = (
   metro(from) {
     session.debug.openMetro(from);
   },
+  activity: (id, activity) => session.debug.showActivity(id, activity),
   wait(minutes) {
     session.sim.enqueue({ type: "wait", minutes });
   },
