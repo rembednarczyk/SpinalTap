@@ -193,7 +193,7 @@ export const GANG_KILL_GAIN = 1;
 export const GANG_KILL_CEILING = 25;
 
 /** What a reported crime costs with the street (ADR-0070); the others only raise the heat. */
-export const CRIME_REPORTED_COST: Readonly<Partial<Record<CrimeKind, number>>> = { assault: -1, murder: -2 };
+export const CRIME_REPORTED_COST: Readonly<Partial<Record<CrimeKind, number>>> = { assault: -1, hitAndRun: -1, murder: -2 };
 
 /**
  * The street's view of a dead ganger (ADR-0070): thanks for one killed in a fight, outside
