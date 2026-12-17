@@ -169,6 +169,8 @@ export interface Offence {
   readonly victim?: EntityId;
   /** The heat a patrol of Tessen seeing it brings at once: its patrol car taken before its crew's eyes (ADR-0116 §6). */
   readonly seenBySecurity?: HeatLevel;
+  /** A car taken (ADR-0116 stage 8a): the crew of a patrol car of Tessen seeing it reports it too. */
+  readonly carTheft?: true;
 }
 
 export interface StreetLog {
