@@ -523,6 +523,41 @@
       "fps": 15,
       "inPlace": true
     },
+    "takeUppercut": {
+      "file": "combat/Receive Uppercut To The Face.fbx",
+      "mode": "delta",
+      "fps": 20
+    },
+    "knockedOut": {
+      "file": "combat/Knocked Out.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "first",
+      "window": [
+        0.6,
+        2.6
+      ]
+    },
+    "takedownHeld": {
+      "file": "combat/Stealth Assassination.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "first",
+      "window": [
+        1.3,
+        5.8
+      ]
+    },
+    "gettingUp": {
+      "file": "combat/Getting Up.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "last",
+      "window": [
+        1.2,
+        6.2
+      ]
+    },
     "coverEnter": {
       "file": "Action Adventure Pack (1)/stand to cover (2).fbx",
       "mode": "pose",

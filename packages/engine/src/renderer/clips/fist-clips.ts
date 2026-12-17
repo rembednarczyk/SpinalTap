@@ -14,7 +14,7 @@ import { type LayOptions, layPose, rotationOf } from "./pose-lay";
  * body. A light jab is “Punching”, the heavy cross that ends the combo “Cross Punch”, each played so
  * that its blow lands when the simulation's does (the end of the windup). The aim button's guard
  * holds “Body Block” at its fists' highest (both up before the face). A blow taken unguarded jolts the figure as in
- * “Taking Punch” (`punchTaken`).
+ * “Taking Punch”, the combo's finisher snaps the head back as in “Receive Uppercut To The Face” (`punchTaken`).
  */
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
@@ -189,8 +189,19 @@ export const PUNCH_TAKEN_FROM = 0.25;
 export const PUNCH_TAKEN_TO = 2;
 const FADE = 0.5;
 
-/** A blow taken: the delta of “Taking Punch” `t` seconds after it, and how much of it still shows. */
-export const punchTaken = (t: number): { readonly frame: BodyFrame; readonly fade: number } | null => {
+/** “Receive Uppercut To The Face” fades over its last UPPERCUT_FADE seconds (the head snaps back in its first 0.3 s). */
+const UPPERCUT_FADE = 0.4;
+
+/**
+ * A blow taken: the delta of “Taking Punch” `t` seconds after it, and how much of it still shows;
+ * `heavy`, the combo's finisher (ADR-0125 etap 3b), “Receive Uppercut To The Face” from its start.
+ */
+export const punchTaken = (t: number, heavy = false): { readonly frame: BodyFrame; readonly fade: number } | null => {
+  if (heavy) {
+    const clip = BODY_CLIPS.takeUppercut;
+    if (t >= clip.cycle) return null;
+    return { frame: sampleBody(clip, t, false), fade: Math.min(1, (clip.cycle - t) / UPPERCUT_FADE) };
+  }
   const at = PUNCH_TAKEN_FROM + t;
   if (at >= PUNCH_TAKEN_TO) return null;
   return { frame: sampleBody(BODY_CLIPS.takePunch, at, false), fade: Math.min(1, (PUNCH_TAKEN_TO - at) / FADE) };
