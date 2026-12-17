@@ -190,6 +190,11 @@ export type ViewDescriptor =
    */
   | { readonly kind: "vehicle"; readonly model: VehicleModel; readonly tint: number; readonly parked?: true }
   /**
+   * Tessen's scout drone over her at the top of the hunt (ADR-0116 stage 7b): drawn with the low
+   * patrol's model of the drones, moving (its transform sent every step). No collision.
+   */
+  | { readonly kind: "drone" }
+  /**
    * "corpo": Tessen's security in the docks (ADR-0024); "ganger": Hebi. `enforcer`: sees through
    * disguises (ADR-0033), the HUD marks it with an icon. `cast` and `look` pick the model as an
    * NPC's do (ADR-0076).

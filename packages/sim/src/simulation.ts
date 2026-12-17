@@ -42,6 +42,7 @@ import { reinforcementsSnapshot, restoreReinforcements } from "./world/reinforce
 import { restoreStrayBodies, strayBodiesSnapshot } from "./world/stray-bodies";
 import { carsSnapshot, restoreCars } from "./world/vehicle/saved-cars";
 import { restoreThreat, threatSnapshot } from "./world/threat-save";
+import { restoreScoutDrones } from "./systems/scout-drone-system";
 import { policeSnapshot, restorePolice } from "./world/police-save";
 import { calmStreet } from "./systems/ai/civilian-ai-system";
 import { type EnemyScaling, enemyScalingOf } from "./world/enemy-grade";
@@ -177,6 +178,8 @@ export class Simulation {
     restoreCars(sim.world, sim.session, sim.player() ?? null, snapshot.cars);
     // Tessen's calls and its units on them (ADR-0116 stage 5b, v59), their cars and crews with them.
     restorePolice(sim.world, sim.session.police, snapshot.police);
+    // Tessen's scout drones over her (ADR-0116 stage 7c), from the domain's flags: an upload into one goes on.
+    restoreScoutDrones(sim.world, () => sim.streamer.takeId(), snapshot.domain.flags, sim.player()?.position ?? null, snapshot.tick, SIM_DT);
     // Saved in the step across the top of a ladder (ADR-0021): onto the rungs or the roof.
     const player = sim.player();
     if (player) resumeOnLadderTop(sim.world, player, sim.session.carrying !== null);

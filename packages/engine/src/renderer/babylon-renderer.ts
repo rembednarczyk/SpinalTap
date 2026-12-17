@@ -341,11 +341,13 @@ export class BabylonRenderer implements RenderPort {
     } else if (isCharacter(view) || isFallenWeapon(view)) this.characters.spawn(id, view, t);
     else if (view.kind === "crowd") this.crowd.spawn(id, view, t);
     else if (view.kind === "vehicle") this.vehicles.spawn(id, view, t);
+    // Tessen's scout drones (ADR-0116 stage 7b) among the drones, in their model.
+    else if (view.kind === "drone") this.drones.scout(id, t, true);
     else this.props.spawn(id, view, t);
   }
 
   updateTransform(id: EntityId, t: Transform): void {
-    if (!this.props.move(id, t) && !this.characters.move(id, t) && !this.vehicles.move(id, t)) this.crowd.move(id, t);
+    if (!this.props.move(id, t) && !this.characters.move(id, t) && !this.vehicles.move(id, t) && !this.drones.scout(id, t)) this.crowd.move(id, t);
   }
 
   despawn(id: EntityId, reason: DespawnReason = "removed"): void {
@@ -353,7 +355,7 @@ export class BabylonRenderer implements RenderPort {
     // out clears them at once.
     // Held things leave first: they may sit in the hand of a model that goes back to its pool.
     this.activities.forget(id);
-    if (this.map.despawn(id)) return;
+    if (this.map.despawn(id) || this.drones.scout(id, null)) return;
     if (this.characters.has(id)) this.characters.despawn(id, !this.resetting && reason === "removed" && id !== this.cameraTarget);
     else if (this.crowd.has(id)) this.crowd.despawn(id);
     else if (this.vehicles.has(id)) this.vehicles.despawn(id);
