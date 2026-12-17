@@ -179,19 +179,26 @@ describe("the cars in and out of Alchemia's P-1 (ADR-0074 §4, G-491)", () => {
     expect(d.rampIds.map((s) => s.size)).toEqual([2, 2]);
   });
 
-  it("stops before Seki on the ramp's east lane, and she never stands inside it (G-492: the traffic's body)", () => {
+  it("stops before Seki on the ramp's east lane, goes round her and on, never into her (G-492: the traffic's body)", () => {
     const session = start();
     const lane = (P1_RAMP.minX + P1_RAMP.walk) / 2 + 1.6;
     const at = { x: lane, z: P1_RAMP.top + 8 };
     teleport(session, at.x, at.z, Math.PI, 0, p1RampY(at.z));
+    const r = session.sim.player()!.body!.radius;
     let stopped = false;
     /** The car that stopped before her, and has it got past her since (its tail behind her, or gone). */
     let stopper: number | null = null;
     let past = false;
     const inside: string[] = [];
+    // G-1412: a car's body pushes hers out of its footprint every step, so `inside` holds even for one that drives
+    // through her; standing still she is never pushed by one that gives her way, nor ever moved.
+    const pushed: string[] = [];
+    /** The stopper on the move nearer her than it goes by: 0.5 m round her beside it, its 0.1 m to move on with her ahead. */
+    const close: string[] = [];
     for (let i = 0; i < 60 * 40 && !past; i++) {
       session.step(EMPTY_INPUT);
       const me = session.sim.player()!.position;
+      if (Math.hypot(me.x - at.x, me.z - at.z) > 0.01) pushed.push(`${i}: ${me.x.toFixed(2)},${me.z.toFixed(2)}`);
       const ins = cars(session).filter((v) => v.vehicle.route === IN);
       // Waits for the state, not the clock (ADR-0046, G-1398): stopped before her, then round her and on.
       if (stopper !== null && !ins.some((c) => c.id === stopper)) past = true;
@@ -200,6 +207,8 @@ describe("the cars in and out of Alchemia's P-1 (ADR-0074 §4, G-491)", () => {
         const [dx, dz] = [me.x - c.position.x, me.z - c.position.z];
         const [fwd, lat] = [dx * tx + dz * tz, dx * tz - dz * tx];
         if (Math.abs(fwd) < c.vehicle.half.l && Math.abs(lat) < c.vehicle.half.w) inside.push(`${i}: ${fwd.toFixed(2)},${lat.toFixed(2)}`);
+        const room = Math.abs(lat) - c.vehicle.half.w - r;
+        if (c.id === stopper && c.vehicle.v > 0 && fwd > -c.vehicle.half.l && room < (fwd < c.vehicle.half.l ? 0.4 : 0.05)) close.push(`${i}: ${fwd.toFixed(2)},${room.toFixed(2)}`);
         if (c.vehicle.v === 0 && fwd > 0 && fwd < c.vehicle.half.l + 3 && Math.abs(lat) < 1) {
           stopped = true;
           stopper ??= c.id;
@@ -207,7 +216,8 @@ describe("the cars in and out of Alchemia's P-1 (ADR-0074 §4, G-491)", () => {
         if (c.id === stopper && fwd < -c.vehicle.half.l) past = true;
       }
     }
-    expect(inside).toEqual([]);
+    expect({ inside, pushed, close }).toEqual({ inside: [], pushed: [], close: [] });
     expect(stopped).toBe(true);
+    expect(past).toBe(true);
   });
 });
