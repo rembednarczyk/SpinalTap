@@ -1,4 +1,3 @@
-import type { EntityId } from "@seki/core";
 import { ALCHEMIA_CUTS, METRO_CUTS, W3_CUTS, lazy } from "@seki/sim";
 import type { Mesh, Scene } from "../../babylon";
 import type { MoonShadow } from "../../npr/moon-shadow";
@@ -63,11 +62,12 @@ export interface CellBuilderDeps {
 export class CellBuilder {
   constructor(private readonly deps: CellBuilderDeps) {}
 
-  terrain(id: EntityId, t: TerrainEntry): Mesh | null {
+  /** A map tile's terrain, its chunks' grids in one mesh (`terrain-tiles.ts`). */
+  terrain(tile: string, grids: readonly TerrainEntry[]): Mesh | null {
     const sink = new MeshSink();
-    planTerrain(sink, t.grid, t.open);
+    for (const t of grids) planTerrain(sink, t.grid, t.open);
     cutGround(sink, shafts());
-    return sink.empty ? null : this.mesh(`map-terrain-${id}`, sink, "mapTerrain");
+    return sink.empty ? null : this.mesh(`map-terrain-${tile}`, sink, "mapTerrain");
   }
 
   /** The facade frames and spans of a cell, its far and sign meshes, then its ground and water. */

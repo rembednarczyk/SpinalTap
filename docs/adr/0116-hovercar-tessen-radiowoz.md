@@ -241,7 +241,7 @@ Kolejność z briefu zmieniona w jednym miejscu: przejęcie idzie przed patrol. 
 7. **Po etapie 6 (decyzja użytkownika 13.12, `docs/decyzje.md`), osobne PR-y:**
    - **7a cywilny Cyberpunk Hovercar:** rzadki pojazd w ruchu ulicznym, własna bryła kolizji i fizyka zawisu jak radiowóz, przejęcie jak każde auto. Najpierw pomiar skali pliku, zmniejszenie i LOD-y (87 tys. trójkątów), budżety telefonu bez zmian.
    - **7b drony zwiadowcze Tessenu:** na najwyższym poziomie pościgu 1–2 drony nad graczem utrzymują kontakt (`heatContact`) i podają pozycję radiowozom; nie strzelają; można je zestrzelić albo zhakować.
-   - **7c quickhack na lokalizator:** tylko w skradzionym radiowozie, za RAM kasuje resztę czasu lokalizatora, Tessen przechodzi do szukania, kara −5 zostaje. Nowy cel `vehicle` w `HackTargetKind` (`core`) wymaga dopisku do ADR przed budową.
+   - **7d quickhack na lokalizator** (wcześniej opisany jako 7c; numer 7c zajęły w PR-ze dronów quickhacki na drony): tylko w skradzionym radiowozie, za RAM kasuje resztę czasu lokalizatora, Tessen przechodzi do szukania, kara −5 zostaje. Nowy cel `vehicle` w `HackTargetKind` (`core`) wymaga dopisku do ADR przed budową (dopisek „Etap 7d (plan, 17.12)” niżej).
 
 8. **Czyny nielegalne przy policji (polecenie użytkownika 16.12, `docs/decyzje.md`), osobne PR-y po 6b2 i 6c.** Patrol widzi czyn, gdy graczka jest w jego polu widzenia w zasięgu wzroku patrolu, tak jak przy dzisiejszym świadku-patrolu. Kamera Tessen widzi tak samo i podaje pozycję. Reakcja to zgłoszenie z heat Tessen i wsparcie według 6b: pojazdem, a pobliski patrol pieszy dołącza.
    - **8a kradzież auta przy policji:** kradzież auta z ulicy albo z parkingu, którą widzi patrol (pieszy albo radiowóz), daje heat 1 i od razu pościg. Najpierw ustalić, co dziś robi `offend(…, "theft")` w `vehicle-system.ts` i jakie ma świadki.
@@ -838,3 +838,175 @@ Testy: `sim/test/scout-drone-hacks` (listy hacków czterech rodzajów; spadając
 Sonda (ziarna 3, 5 i 11, Grafa s 120, 200 i 400, ping i zwarcie, zapis po 1, 30 i 70 krokach wgrywania): 18 z 18 przebiegów bez rozjazdu przez 180 kroków, zwarcie strąca drona w obu grach.
 
 Nie sprawdzono: skaner na dronie w przeglądarce (karta, obrys na modelu w siatce dronów, dotyk), Chain (łańcuch) z drona na drugiego drona w grze (reguła `chainTarget` po rodzaju celu go dopuszcza). Zostaje 7d: quickhack na lokalizator skradzionego radiowozu (cel `vehicle`).
+
+## Etap 7d (plan, 17.12): quickhack na lokalizator
+Numer: w „Etapach” ten krok był opisany jako 7c, ale etap 7c zajęły w PR-ze dronów (#1798 i następny) quickhacki na drony, więc quickhack na lokalizator to 7d.
+
+Wzorzec: tabela quickhacków jako Type Object (ADR-0028), czyli nowy wiersz i nowy rodzaj celu zamiast osobnego mechanizmu. Wzór z gier: w Cyberpunku 2077 quickhacki na pojazdy działają przez skaner, a w Watch Dogs 2 graczka kasuje namiar policji z telefonu. Różnica: tu celem jest wyłącznie radiowóz, którym graczka jedzie, a nie dowolne auto w stożku skanera.
+
+Kontrakt (`core/src/hacking/quickhacks.ts`, rodzaj celu trafia też do zdarzenia `ScanFocusChanged.kind`, więc ten dopisek jest zgodą na poszerzenie):
+- **`HackTargetKind` dostaje `"vehicle"`**, dopisany w osobnej linii unii, bez przestawiania istniejących rodzajów (PR dronów dopisuje swój rodzaj obok).
+- **Nowy quickhack `wipe_locator`** („Wipe Locator” / „Kasuj lokalizator”): cel tylko `vehicle`, kategoria `covert`, 4 RAM, wysyłanie 2 s, efekt natychmiastowy. Listy pozostałych rodzajów celu się nie zmieniają, więc klawisze 1–5 przy kamerach, urządzeniach i ludziach znaczą to samo co wcześniej.
+
+Reguły w `sim` (`scanner-system`):
+- **Cel:** gdy graczka prowadzi auto z działającym lokalizatorem (`car.locator` > 0, ma go tylko przejęty radiowóz), fokusem skanera jest to auto, przed wszystkim w stożku. Cyberdek jest wpięty w sieć radiowozu. Gdy lokalizator zgaśnie albo graczka wysiądzie, auto przestaje być celem i stożek działa jak wcześniej. Pustego radiowozu z zewnątrz zhakować się nie da („tylko w skradzionym radiowozie”).
+- **Efekt:** kasuje resztę czasu lokalizatora (`car.locator` znika). Na końcu tego samego kroku `locatorContact` w `crime-system` daje `heatLost`, jeśli nikt z Tessenu jej nie widzi, więc zaczyna się szukanie. Kara −5 u Tessenu zostaje, bo reputacji efekt nie rusza. Ślad (`QuickhackTraced`) działa jak przy każdym quickhacku.
+- **Bez XP i bez łańcucha:** auto nie ma klucza wroga, więc `grantQuickhackXp` nic nie daje, a `Chain` nie znajduje drugiego celu tego rodzaju.
+- **Zapis bez nowej wersji:** cel wysyłania w zapisie to `vehicle:driven`, czyli auto z `session.driving`. Gra zapisana w trakcie wysyłania kończy je po wczytaniu, inaczej niż cel `#<id>` (G-194). `Upload.hackId` przyjmuje jedną wartość więcej, bez nowego pola, jak Datsun 4.12. Stan lokalizatora jest w zapisie od v55.
+- **HUD:** karta skanera z rodzajem `scan.kind.vehicle` i nazwą radiowozu; renderer nie podświetla auta, w którym graczka siedzi (`scanClassOfTarget` daje null dla `vehicle`).
+
+
+## Wykonanie (etap 7d, 17.12)
+Quickhack na lokalizator według planu wyżej (`core`, `sim`, `app`, katalogi tekstów). Bez zmian w rendererze, w `ports`, `events` i `commands` poza poszerzeniem rodzaju celu, bez nowej wersji zapisu.
+
+Wynik:
+- `HackTargetKind` z `"vehicle"` w osobnej linii unii; `wipe_locator` (4 RAM, 2 s, `covert`) jako jedyny hack tego rodzaju. Listy kamer, urządzeń i ludzi bez zmian (test).
+- `scanner-system`: fokus to radiowóz z działającym lokalizatorem, którym graczka jedzie (`drivenLocatedCar` w `police-car.ts`), przed stożkiem. Efekt `wipeLocator` usuwa `car.locator`. Cel w zapisie `vehicle:driven`.
+- `app/scan-view`: karta „Radiowóz” / „Patrol car”, frakcja Tessenu, bez profilu.
+- Złote hashe `sim/test/determinism` i `sim/test/reinforcement-sidestep` bez zmian (sprawdzone ręcznie).
+
+Testy:
+- `sim/test/police-locator-hack`: tabela; za kierownicą fokus na radiowozie, upload 4 RAM, przez wysyłanie kontakt trwa, po nim brak lokalizatora, szukanie Tessenu w tym samym kroku, reputacja bez zmiany; z zewnątrz pusty radiowóz nie jest celem; zapis w trakcie wysyłania i po nim bez rozjazdu (`firstDivergence` null). Bez zmian w `sim` padają 2 z 4; z celem `#<id>` zamiast `vehicle:driven` zapis w trakcie wysyłania rozjeżdża się w 1. kroku.
+- `app/test/wave1-hud`: karta radiowozu w en i pl, auto bez lokalizatora nie jest celem.
+
+Czego etap 7d nie sprawdził:
+- przeglądarki i telefonu: czy skaner w aucie jest dostępny z dotyku (przycisk skanera w HUD jazdy) i jak karta wygląda nad deską;
+- czasu świata przy skanerze w czasie jazdy (`SCAN_TIME_SCALE` spowalnia świat, a wysyłanie idzie w czasie graczki), czyli balansu 2 s w pościgu.
+- po scaleniu z 7c: póki lokalizator działa, radiowóz zajmuje fokus skanera także przed dronami zwiadowczymi, więc w tym czasie (do 30 s po przejęciu) drona z radiowozu zhakować się nie da. Drony przylatują dopiero na poziomie 3, więc oba stany spotkają się rzadko; do oceny w grze.
+
+## Etap 8a (plan, 17.12): kradzież auta przy policji
+Stan na dziś (grep `offend(…, "theft")`, `sim/systems/vehicle-system.ts`): włamanie do zaparkowanego auta (`breakIn`) i przejęcie pustego radiowozu (`takePolice`) zgłaszają `theft`, a przejęcie auta z ruchu (`takeCar`) zgłasza `assault`, bo kierowca zostaje wyciągnięty. Każde trafia do `witness` w `crime-system.ts`. Świadkami są kamera, pieszy patrol Tessen (`patrolWitness`: pole widzenia i zasięg strażnika, `patrolSees`) i cywil z telefonem. Patrol pieszy daje już dziś zgłoszenie, heat 1 (`CRIME_HEAT.theft`, `assault`) i wsparcie z 6b. Załoga radiowozu nie jest świadkiem żadnego czynu: radiowóz na trasie widzi graczkę tylko przez `patrolWatchSystem` (heat bez czynu przy wrogim Tessenie), a jednostka na wezwaniu tylko przy trwającym pościgu (`unitSees`).
+
+Plan:
+- **Świadek-radiowóz:** czyn z nowym polem `carTheft` w `Offence` (typ `sim`, nie kontrakt) widzi też załoga radiowozu Tessen: patrolu na trasie (`vehicle.patrol`) albo jednostki na wezwaniu z załogą w środku. Reguła wzroku to `crewSight` (`police-sight.ts`), ta sama co u patrolu na trasie: stożek strażnika Tessen przed autem, dookoła w jego `near`, 40 m, czysta linia z oczu załogi, przykucnięta graczka z połowy zasięgu. Zgłoszenie idzie kanałem `patrol` (`report`), więc heat Tessen 1 i od razu wsparcie według 6b (`chaseLacks` co `CHASE_RETRY`). Kolejność świadków: kamera, pieszy patrol, radiowóz, cywil.
+- **Które czyny:** `carTheft` dostają włamanie (`breakIn`), przejęcie z ruchu (`takeCar`) i przejęcie radiowozu (`takePolice`, z jego `seenBySecurity`). Bez nowych rodzajów w `CrimeKind` i `CRIME_HEAT`: kradzież to `theft` (heat 1), a przejęcie z ruchu zostaje `assault` (heat 1).
+- **Teksty:** zgłoszenie patrolu ma już toast „Patrol widział: kradzież auta” (`heat.channel.patrol`, `heat.crime.theft`), więc bez nowych kluczy i bez zmiany `WitnessChannel`.
+- **Zapis:** bez zmiany schematu. Heat i wezwania są już w zapisie (v56, v61).
+
+## Wykonanie (etap 8a, 17.12)
+Zgodnie z planem wyżej, bez zmiany kontraktów `core` i schematu zapisu. Wzorzec: świadek policji w GTA, który zgłasza kradzież auta widzianą z radiowozu, i obserwator z jednym stożkiem wzroku dla każdego oka (ADR-0069).
+
+- **Reguła** (`sim/systems/crime-system.ts`, `witness`): świadkiem czynu z `carTheft` jest po kamerze i pieszym patrolu załoga radiowozu Tessen, czyli patrol na trasie albo jednostka na wezwaniu z załogą w środku, o najniższym id (`crewWitness`, `sim/systems/police-sight.ts`, wzrok `crewSight`). Zgłoszenie idzie kanałem `patrol`, więc daje heat Tessen 1 (`theft`, `assault`) albo 2 przy kradzieży pustego radiowozu (`seenBySecurity`), a 6b dowołuje radiowóz pościgu przy najbliższym `CHASE_RETRY`. Załoga widzi kradzież bez względu na stosunek Tessenu do graczki, bo `patrolReaction` dotyczy samego widoku graczki, a nie czynu.
+- **Czyny z `carTheft`:** `breakIn` (zaparkowane), `takeCar` (z ruchu, `assault`) i `takePolice`.
+- **Teksty:** istniejący toast „Patrol widział: kradzież auta” (przejęcie z ruchu: „napaść”). Bez nowych kluczy.
+
+Testy: `sim/test/police-car-theft` (Kapucyńska, ziarno 3, południe; ziarna 5 i 9 sprawdzone sondą): włamanie, gdy radiowóz jedzie na graczkę z 36 m, daje heat Tessen 1 i 1 jednostkę na pościgu po 61 krokach (przed zmianą heat 0); z 42–48 m heat 0 i nikt nie jedzie; pieszy strażnik Tessen 5 m przed graczką daje heat 1 (tak było już przed zmianą); zapis w pierwszym kroku za kierownicą po kradzieży i wczytanie dają ten sam przebieg przez 360 kroków. Złote hashe `sim/test/determinism` i `reinforcement-sidestep` bez zmiany.
+
+Czego etap 8a nie sprawdził i co zostaje:
+- przejęcia auta z ruchu i pustego radiowozu przy załodze innego radiowozu: reguła ta sama, ale bez testu;
+- zapisu w trakcie aktu wsiadania tuż po kradzieży, bo gubi drogę do drzwi i rozjeżdża się także bez świadka (G-1087). Test zapisuje dopiero za kierownicą;
+- graczka stojąca za szeregiem zaparkowanych aut jest dla załogi zasłonięta, bo `crewSight` celuje w klatkę piersiową, a karoseria ją zasłania. Na Kapucyńskiej, w środku szeregu, linię z radiowozu przesłaniały sąsiednie auta, a z odległości poniżej 27 m także samo auto, do którego się włamuje. Rzadsze świadectwo przy krawężniku to skutek tej samej reguły, a nie błąd. Do decyzji: czy załoga ma widzieć głowę ponad dachem;
+- mgła tnie wzrok załogi (`weatherSightShare`, o 8:00 przy ziarnie 3 zasięg 24 m), więc test działa w południe.
+
+## Etap 8b (plan, 17.12): radiowóz dołącza do pościgu
+Stan na dziś: przy pościgu Tessenu załoga patrolu na trasie widzi graczkę od razu (`patrolWatchSystem`, `hunted`), a `hunterContact` w `crime-system.ts` liczy to jako kontakt (`patrolSighted`), więc `lastKnown` i kontakt już się odświeżają. Sam patrol jedzie jednak dalej swoją trasą: do pościgu wchodzi tylko radiowóz wysłany przez poziom (`chaseLacks`, `CHASE_UNITS`) albo ten, który usłyszał strzał (`pullUp`). Wzorzec: radiowóz w GTA, który mija graczkę w pościgu i włącza się do niego z komunikatem radia dyspozytora.
+
+Plan:
+- **Reguła** (`sim`): gdy Tessen ściga graczkę (`tessenHunts`), a patrol na trasie ją widzi (`sees`, wzrok załogi `crewSight` z etapu 4, ten sam co świadka z 8a), patrol zgłasza się do bazy i staje się jednostką pościgu: wolna droga po grafie pasów do punktu pasa przy niej (`chaseGoal`), wezwanie na jej pozycję z `CHASE_SECONDS`, jak jednostka poziomu. Bez drogi (graczka dalej niż `CHASE_LANE` od pasa) albo przy `MAX_UNITS` jednostek na wezwaniach nie dołącza, a kontakt zostaje jak dziś.
+- **Ponad poziom:** dołączona jednostka nie liczy się do `CHASE_UNITS` poziomu (`chaseLacks` dalej wysyła radiowozy poziomu) i zostaje w pościgu (`keptOnHunt`), dopóki pościg trwa. Wszystkie razem do `MAX_UNITS` (3). Dołączenie trzyma flaga domeny `tessen-joined:<id>` (jak `tessen-hunt-car:` z 6b2), więc zapis i wczytanie ją zachowują bez zmiany schematu; flaga znika, gdy jednostka wraca na trasę.
+- **Kontrakt (`core/events`):** nowe zdarzenie `PoliceJoined { vehicleId, at }`, tylko do prezentacji: komunikat radia w HUD (`heat.radioJoined`, `heat.radioJoinedText` w `ui/i18n/{en,pl}`), wzorem `PoliceSiren`. Bez nowej komendy i bez zmian `CrimeKind`.
+- **Zapis:** bez zmiany schematu (jednostki od v59, flagi domeny w zapisie).
+
+## Wykonanie (etap 8b, 17.12)
+Zgodnie z planem wyżej. Zmiana kontraktu: zdarzenie `PoliceJoined` w `core/events` (prezentacja). Schemat zapisu bez zmiany.
+
+- **Reguła** (`sim/systems/police-call-system.ts`, `joinHunt`, wołane z `patrolWatchSystem`): przy `tessenHunts` patrol, którego załoga widzi graczkę (`sees`), staje się jednostką na wezwaniu na jej pozycję (`CHASE_SECONDS`), z drogą A\* od swojego miejsca na pasie do `chaseGoal` (`nearestPatrol` tylko dla niego). Bez drogi albo przy `MAX_UNITS` nie dołącza.
+- **Ponad poziom** (`world/police-chase.ts`): flaga `tessen-joined:<id>` (`joinedFlag`, `joinedUnits`); `chaseLacks` nie liczy dołączonych do `CHASE_UNITS`, `keptOnHunt` trzyma je w pościgu. Flagę zdejmuje `release`, gdy jednostka wraca na trasę poza wzrokiem graczki.
+- **Kontakt:** bez zmian w `crime-system.ts`: dołączona jednostka z załogą w środku jest okiem Tessenu przez `unitSees`, jak wcześniej patrol przez `patrolSighted`, więc `lastKnown` i kontakt odświeżają się w tym samym kroku.
+- **Radio:** `HeatHud` daje toast `heat.radioJoined` („Radio Tessenu: radiowóz dołącza do pościgu”).
+
+Testy: `sim/test/police-join` (Kapucyńska, ziarno 3, południe, graczka 4 m od pasa, patrol 20–36 m przed nią): przy poziomie 1 patrol dołącza w pierwszym kroku pościgu, `lastKnown` przesuwa się z 80 m na jej miejsce, a po 2 s na wezwaniach są 2 jednostki (przed zmianą 0 dołączonych); przy poziomie 3 dołącza i razem jest 3 (`MAX_UNITS`); bez pościgu nikt; zapis tuż po dołączeniu i wczytanie dają ten sam przebieg przez 360 kroków. Ziarno 9 przechodzi tak samo; przy ziarnie 5 rozkład nie stawia patrolu na tym odcinku w oknie testu. `sim/test/police-chase` „on foot, seed 9”: patrol z trasy na Grafie teraz dołącza, więc test czyta jednostkę poziomu i liczy pieszych Tessenu bez załóg radiowozów. Złote hashe `determinism` i `reinforcement-sidestep` bez zmiany.
+
+Czego etap 8b nie sprawdził:
+- graczki za kierownicą widzianej przez patrol: reguła ta sama (`crewSight` celuje w jej klatkę piersiową, jak kontakt w pościgu 6c), ale bez osobnego testu;
+- patrolu, który widzi graczkę, ale nie ma drogi do niej po grafie (koniec trasy bez łącznika): nie dołącza, kontakt zostaje; przy pierwszym ustawieniu testu (graczka na 1/3 trasy) patrol był za nią na pętli trasy i drogi nie było;
+- balansu: dołączenie podnosi liczbę radiowozów na poziomach 1–2 do 3, cele ucieczki z §5 nie były mierzone medianą ziaren.
+
+## Etap 8c (plan, 17.12): czyny w ruchu drogowym
+Stan na dziś: strzał graczki poza walką zgłasza `gunfire` (`combat-system.ts`, heat 1) także zza kierownicy (`drive-by.ts`, broń jednoręczna z okna). Potrącenie pieszego (`world/vehicle/strike.ts`, `blow`) liczy się jak każdy jej cios (`noteViolence`): `assault` (heat 1), a śmierć potrąconego to `murder` (heat 2, `death-system.ts`). Świadkami są kamera, pieszy patrol i cywil. Załoga radiowozu widzi od 8a tylko kradzież auta (`carTheft`). Wzorzec: GTA, w którym strzelanie z auta i potrącenie przy policji dają od razu gwiazdki, a strzelanie z auta więcej niż ze strzelaniny pieszo.
+
+Całość 8c to cztery czyny. Ten etap buduje dwa pierwsze (strzelanie z auta i potrącenie), a taranowanie i niebezpieczną jazdę przenosi do 8c2 (niżej), bo wymagają nowych wykryć: kontaktu auta z radiowozem i jazdy po chodniku, pod prąd i na czerwonym, oraz nowego zachowania patrolu (próba zatrzymania).
+
+Plan 8c:
+- **Kontrakt (`core/crime`):** dwa nowe rodzaje w `CrimeKind` i `CRIME_HEAT`: `driveBy` (strzelanie zza kierownicy, heat 2) i `hitAndRun` (potrącenie pieszego, heat 1). Śmierć potrąconego zostaje `murder` (heat 2). `CRIME_REPORTED_COST` dostaje `hitAndRun: -1`, jak napaść, więc koszt ulicy się nie zmienia. Bez nowego zdarzenia i komendy, bez zmiany `WitnessChannel`.
+- **Reguła (`sim`):** czyn zza kierownicy niesie pole `atWheel` w `Offence` (typ `sim`), i wtedy, jak kradzież auta z 8a, świadkiem jest też załoga radiowozu Tessen (`crewWitness`, wzrok `crewSight`). Kolejność świadków bez zmian: kamera, pieszy patrol (`patrolWitness`), radiowóz, cywil. Zgłoszenie kanałem `patrol` daje heat i od razu wsparcie według 6b (`chaseLacks` co `CHASE_RETRY`), czyli pościg radiowozami.
+  - strzał poza walką zza kierownicy: `driveBy` zamiast `gunfire` (także dla kamery i cywila: strzelanie z auta jest cięższe bez względu na świadka);
+  - potrącenie: `hitAndRun` zamiast `assault`, gdy cios zadaje auto prowadzone przez graczkę; śmierć z potrącenia (`lastHitCause` `struck`) to `murder` z `atWheel`, więc załoga radiowozu też ją widzi;
+  - gangi traktują oba czyny jak strzał i napaść (`AFFRONTS`).
+- **Ucieczka:** gra nie ma dziś zatrzymania się na miejscu potrącenia, więc każde widziane potrącenie zza kierownicy jest zgłaszane od razu jako `hitAndRun`. Zatrzymanie przez patrol (i jego ucieczka) przychodzi z 8c2.
+- **Teksty:** `heat.crime.driveBy` („strzelanie z auta”) i `heat.crime.hitAndRun` („potrącenie”) w `ui/i18n/{en,pl}`, do istniejącego toastu „Patrol widział: …”.
+- **Zapis:** bez zmiany schematu. Rodzaj czynu nie jest zapisywany (rozmowy świadków i `Offence` są przejściowe), heat i wezwania są w zapisie od v56 i v61.
+
+Plan 8c2 (osobny PR, po 8c):
+- **Taranowanie radiowozu albo policjanta autem:** nowy rodzaj `policeAssault` (heat 2). Policjant Tessen potrącony autem prowadzonym przez graczkę to `policeAssault` zamiast `hitAndRun`; radiowóz trafiony przez jej auto ponad próg prędkości zbliżania (kontakt brył aut, do ustalenia w pliku kontaktu nadwozi) też. Świadkiem jest sama załoga trafionego radiowozu.
+- **Niebezpieczna jazda przy patrolu:** nowy rodzaj `recklessDriving` (heat 1): jazda po chodniku (koła poza jezdnią z grafu pasów), pod prąd (kierunek pasa) albo na czerwonym (stan świateł skrzyżowania), widziana przez załogę radiowozu albo pieszy patrol przez ciągłą chwilę. Patrol najpierw próbuje zatrzymać graczkę (radio i jazda za nią), a dopiero ucieczka daje heat i pościg; to samo zatrzymanie domyka „ucieczkę” po potrąceniu. Wymaga nowego stanu patrolu w `police-call-system` (plik na limicie, więc osobny moduł) i może wymagać zapisu stanu zatrzymania.
+
+## Wykonanie (etap 8c, 17.12)
+Zgodnie z planem 8c wyżej: strzelanie z auta i potrącenie. Zmiana kontraktu: `driveBy` (heat 2) i `hitAndRun` (heat 1) w `CrimeKind` i `CRIME_HEAT`, `hitAndRun: -1` w `CRIME_REPORTED_COST`. Schemat zapisu bez zmiany. Taranowanie i niebezpieczna jazda zostają na 8c2.
+
+- **Reguła** (`sim`): czyn zza kierownicy niesie `atWheel` w `Offence` (`world/street.ts`, `offend`). Strzał poza walką przy `session.driving` to `driveBy` (`combat-system.ts`), cios auta prowadzonego przez graczkę to `hitAndRun` (`noteViolence` z `atWheel`, `world/vehicle/strike.ts`), a śmierć z potrącenia (`lastHitCause` `struck`) to `murder` z `atWheel` (`death-system.ts`). W `witness` (`crime-system.ts`) czyn z `atWheel` widzi też załoga radiowozu (`crewWitness`), jak kradzież z 8a.
+- **Pieszy strażnik a strzał z auta:** strzał alarmuje strażników w zasięgu słuchu (`alertNearbyGangers`) jeszcze w tym samym kroku, a `patrolWitness` pomijał zaalarmowanych („kto walczy, nie dzwoni”). Strażnik, który widział strzał z auta, nie zgłaszał go więc nigdy. Dla czynów z `atWheel` zaalarmowany strażnik też jest świadkiem (strzał z auta liczy się jako czyn tylko poza walką, `playerEngaged`, więc alarm pochodzi od niego samego). To samo dotyczy strzału pieszo (`gunfire`) i zostaje bez zmiany, zob. „Czego etap 8c nie sprawdził”.
+- **Gangi:** `driveBy` i `hitAndRun` odbierają tolerancję jak strzał i napaść (`AFFRONTS`, `gang-witness.ts`).
+- **Teksty:** toast „Patrol widział: strzelanie z auta” i „…: potrącenie” (`heat.crime.driveBy`, `heat.crime.hitAndRun`).
+
+Testy: `sim/test/police-traffic-crime` (Aleja Tysiąclecia ze strażnikiem Tessen 10 m z boku, ziarno 3; Kapucyńska z radiowozem patrolu 15–30 m za autem graczki, ziarno 3, południe): strzał z auta daje `driveBy` kanałem `patrol`, heat 2 i co najmniej 1 jednostkę pościgu po 61 krokach (przed zmianą: przy strażniku heat 0 i brak zgłoszenia, przy radiowozie heat 1 i zgłoszenie `assault` od załogi z `police-shots`, bo strzał przecina bryłę radiowozu; po zmianie ten sam strzał daje `assault` i `driveBy`, dwa toasty, G-1409); potrącenie przy strażniku i przy załodze daje `hitAndRun` i heat 1 (przed zmianą załoga nie zgłaszała, a strażnik zgłaszał `assault`); bez strażnika i z radiowozem 44–55 m heat 0; zapis tuż po zgłoszeniu załogi i wczytanie dają ten sam przebieg przez 360 kroków. Dowód: z `sim/src` sprzed zmiany 5 testów pozytywnych pada, 3 kontrolne przechodzą. `vehicle-strike` czyta `hitAndRun` zamiast `assault`, `takedown-witness` sprawdza tolerancję gangu dla obu nowych rodzajów. Złote hashe `determinism` i `reinforcement-sidestep` bez zmiany.
+
+Czego etap 8c nie sprawdził:
+- śmierci potrąconego przy załodze radiowozu: reguła ta sama (`murder` z `atWheel`), ale w próbie (Kapucyńska, 70–90 km/h, hamowanie) potrącony umierał dopiero, gdy graczka była ok. 30 m dalej, a radiowóz jako jednostka pościgu nie miał jej w stożku, więc test tego nie obejmuje;
+- strzału pieszo przy strażniku Tessen: dawna luka zostaje (alarm strzału odbiera strażnikowi rolę świadka, heat tylko z kamery, cywila albo usłyszenia przez radiowóz). Kandydat do rejestru;
+- strzału z auta stojącego: liczy się jak z jadącego (`session.driving`), bez progu prędkości;
+- balansu heat 2 za strzał z auta widziany przez kamerę i cywila (rodzaj czynu nie zależy od świadka).
+
+## Wykonanie (etap 8c2, 17.12)
+Zgodnie z planem 8c2 wyżej, z rozstrzygnięciami poniżej. Zmiana kontraktu: `policeAssault` (heat 2, koszt ulicy -1 jak napaść) i `recklessDriving` (heat 1, bez kosztu) w `CrimeKind`, `CRIME_HEAT` i `CRIME_REPORTED_COST`. Schemat zapisu bez zmiany. Przed dopisaniem podział plików na limicie (G-1397): zgłoszenie czynu, koszt ulicy i telefony cywilów z `crime-system.ts` do `crime-report.ts` (478 → 345 i 153 linie), wybór patrolu na wezwanie z `police-call-system.ts` do `police-answer.ts` (491 → 397 i 111; po 8c2 416).
+
+- **Taranowanie** (`world/vehicle/police-ram.ts`): strażnik Tessen potrącony autem graczki to `policeAssault` zamiast `hitAndRun` (`noteViolence`). Kontakt aut: jej nadwozie z autami ruchu (`collideTraffic`), czyli z patrolem na trasie, przy prędkości zbliżania ponad `RAM_SPEED` 4 m/s (ok. 15 km/h: jej prędkość minus prędkość patrolu wzdłuż linii między nimi; stuknięcie przy parkowaniu i patrol, który wjeżdża w nią, nie są taranowaniem). Wjazd czołowy w radiowóz na jego pasie jest najpierw jazdą pod prąd, więc załoga zwykle rusza ją zatrzymać, zanim dojdzie do kontaktu. Świadkiem jest załoga trafionego radiowozu, widzi graczkę czy nie (`Offence.crew`, w `witness` przed `crewWitness`). Radiowozy na wezwaniach to auta z fizyką, a te jeszcze się ze sobą nie zderzają (§3, etap 6), więc ich staranować się nie da.
+- **G-1410, decyzja:** ofiara nie zgłasza napaści na siebie, pieszo i autem tak samo: walczy, jak od ADR-0029 („kto walczy, nie dzwoni”, `patrolWitness` pomija `o.victim`). Potrącony strażnik daje heat 2, gdy widzi to inny strażnik, załoga radiowozu, kamera albo cywil; sam nic (przed zmianą zgłaszał sam `hitAndRun`, heat 1). Załoga staranowanego radiowozu zgłasza, bo z auta nie walczy (jak w 8a i 8c). Odwrotna reguła (ofiara zgłasza zawsze) dałaby heat 2 za każdy pierwszy cios strażnikowi Tessen w kontraktach, więc odrzucona.
+- **G-1409:** strzał zza kierownicy przez obsadzony radiowóz daje jedno zgłoszenie: `driveBy` od jego załogi (`policeHearShot` z `driveBy` zwraca trafione auto zamiast zgłaszać `assault`). Strzał pieszo przez radiowóz zostaje `assault`, jak od 6c.
+- **Niebezpieczna jazda** (`world/reckless.ts`, `systems/police-stop.ts`): auto szybsze niż 4 m/s na chodniku (poza jezdnią, na powierzchni `sidewalk`, `footway`, `square` albo `steps`) albo pod prąd pasa z grafu (w 1,75 m od jego linii, cosinus z kierunkiem pasa najwyżej -0,7). „Ciągła chwila” to odcinek drogi: warunek spełniony tu i 5 m wstecz wzdłuż prędkości, bez stanu. Czerwonego światła nie ma, bo miasto nie ma sygnalizacji (ruch ustępuje na skrzyżowaniach, ADR-0050). Pas tras ruchu `cars` (2,5 m od linii) nigdy nie jest chodnikiem, także trasy z własną drogą poza jezdnią mapy (Bajkowskiego, `alchemia-p1:in/out`), za to trasy dostawcze (`deliveries`) na deptaku (Krakowskie Przedmieście, Plac Litewski, Rybna; 488 próbek) liczą się dla graczki jako chodnik, celowo. Taranowanie zgłasza się raz na radiowóz (`street.rammedCars`, jak `shotCars`, bez zapisu), a gangi traktują `policeAssault` jak napaść (`AFFRONTS`).
+- **Zatrzymanie:** załoga patrolu z trasy, która widzi taką jazdę (`crewSight`), przy heat 0 zjeżdża z trasy i jedzie za autem z syreną (`stopHer`, `afterHerCar` bez pościgu). Graczka stoi (auto wolniejsze niż 1 m/s albo poza nim) w 30 m od radiowozu: koniec, radiowóz staje przy niej, załoga wysiada na chwilę i wraca na trasę. Nie stanie w 8 s: załoga zgłasza `recklessDriving` (heat 1), radiowóz zostaje w pościgu jako dołączony (`joinedFlag`, 8b). Jedno zatrzymanie naraz, żadne przy heat. Stan to flaga domeny `tessen-stop:<id>@<krok>`, jak flagi oddziału Tessen, więc zapis go trzyma bez nowego pola.
+
+Testy: `sim/test/police-ram` (Aleja Tysiąclecia, ziarno 3; Kapucyńska, ziarno 3, południe): potrącony strażnik przy drugim strażniku daje `policeAssault` i heat 2 (przed: `hitAndRun`, heat 1), sam nic (przed: heat 1), wjazd w tył radiowozu 8 m/s szybciej niż on daje `policeAssault` od załogi i heat 2 (przed: 0), 2 m/s szybciej nic, zapis tuż po zgłoszeniu bez rozjazdu przez 360 kroków. `sim/test/police-stop`: jazda pod prąd i po chodniku przy patrolu daje zatrzymanie z syreną bez heat, dalsza jazda po 8 s `recklessDriving` i heat 1, zatrzymanie się nic, jazda zgodnie z pasem nic, zapis w trakcie zatrzymania bez rozjazdu przez 600 kroków. `police-traffic-crime` sprawdza jedno zgłoszenie strzału przez radiowóz (G-1409). Dowód: z `sim/src` sprzed zmiany 5 testów pozytywnych taranowania pada, 8 przechodzi; bez wywołania w `patrol-watch` 5 testów zatrzymania pada, 1 kontrolny przechodzi.
+
+Czego etap 8c2 nie sprawdził:
+- pieszego patrolu przy niebezpiecznej jeździe: plan wymieniał też pieszy patrol, ale pieszy nie pojedzie za autem; widzi tylko załoga radiowozu;
+- komunikatu radia przy zatrzymaniu: sygnałem jest syrena; toast wymaga nowego zdarzenia w `core/events` (zgoda orkiestratora);
+- „ucieczki” po potrąceniu: `hitAndRun` dalej zgłaszany od razu, zatrzymanie domyka tylko niebezpieczną jazdę;
+- taranowania radiowozu na wezwaniu (brak zderzeń aut z fizyką) i balansu progów (4 m/s, 8 s, 30 m) medianą ziaren.
+
+## Etap 8d (plan, 17.12): czyny pieszo
+Stan na dziś: broń w ręku przy patrolu Tessen nie daje nic (strażnik Tessen reaguje na nią tylko przez przebranie, `disguise.ts`; ostrzeżenie za broń mają gangi, `territory-system.ts`, `TerritoryWarned`). Zatrzymanie istnieje od 8c2 tylko za niebezpieczną jazdę (`police-stop.ts`, flaga `tessen-stop:<id>@<krok>`), bez komunikatu dla graczki. Niszczenie mienia i włamanie do auta bez kradzieży nie są czynami. Wzorzec: GTA i Cyberpunk 2077 2.0 (policja przy broni w ręku najpierw krzyczy, potem reaguje) oraz ostrzeżenie gangu z ADR-0091 etap 3 (licznik od pierwszego spojrzenia, schowanie broni kończy).
+
+Całość 8d to cztery czyny. Etap 8d1 buduje dwa pierwsze (broń w ręku i ucieczka przed kontrolą), 8d2 dwa pozostałe (niszczenie mienia, włamanie), bo wymagają nowych wykryć (trafienie w szybę, auto, kamerę miejską; otwarcie bagażnika).
+
+**Kontrakt (`core/crime`), lista rodzajów dla całego 8d** (heat to propozycje do strojenia medianą ziaren, jak w etapie 6):
+
+| rodzaj `CrimeKind` | czyn | `CRIME_HEAT` | koszt ulicy | świadkowie | kto zgłasza | etap |
+|---|---|---|---|---|---|---|
+| `brandishing` | broń w ręku (nie pięści) pieszo w polu i zasięgu wzroku patrolu Tessen, nieschowana mimo ostrzeżenia | 1 | brak | pieszy strażnik Tessen (`patrolSees`), załoga radiowozu (`crewSight`) | patrol, który widzi ją z bronią po upływie ostrzeżenia, kanał `patrol` | 8d1 |
+| `evadingStop` | ucieczka przed kontrolą: patrol kazał się zatrzymać, a ona nie stanęła przy nim | 1 | brak | ten, kto kontroluje (strażnik albo załoga radiowozu) | ten sam patrol, kanał `patrol`; radiowóz zostaje w pościgu (`joinedFlag`) | 8d1 |
+| `vandalism` | niszczenie mienia: rozbite auto, witryna, kamera miejska | 1 | brak | kamera (podaje pozycję), pieszy patrol, załoga radiowozu, cywil | jak dziś w `witness` (kamera, patrol, załoga, cywil telefonem) | 8d2 |
+| `carBreakIn` | włamanie do zaparkowanego auta albo bagażnika bez kradzieży auta | 1 | brak | kamera, pieszy patrol, załoga radiowozu, cywil | jak dziś w `witness` | 8d2 |
+
+Kradzież auta zostaje `theft` (8a), a ucieczka przed zatrzymaniem za niebezpieczną jazdę zostaje `recklessDriving` (8c2). Rodzaje 8d2 wchodzą do `CrimeKind` dopiero z budową 8d2.
+
+Plan 8d1:
+- **Kontrakt (`core/events`):** nowe zdarzenie `PoliceWarning { by, warning: "weapon" | "stop", at }`, tylko do prezentacji: komunikat patrolu w HUD wzorem `PoliceJoined` (8b). `stop` wysyła każde zatrzymanie, także za niebezpieczną jazdę z 8c2 (zamyka lukę „komunikatu radia przy zatrzymaniu”). Bez nowej komendy.
+- **Broń w ręku** (`sim/systems/police-armed.ts`, system po `patrolWatchSystem`): przy heat 0 graczka pieszo z bronią w ręku (`weaponShown`, bez pięści) w polu widzenia strażnika Tessen (`patrolSees`, niezaalarmowany, przytomny) albo załogi radiowozu (`crewWitness`): ostrzeżenie (`PoliceWarning` `weapon`, flaga domeny `tessen-warn:<id>@<krok>`). Schowa broń w `WARN_SECONDS` (4 s): ostrzeżenie się kończy, a patrol, który ostrzegł, każe jej stanąć (kontrola niżej). Nie schowa: po 4 s zgłoszenie `brandishing` od tego, kto ją wtedy widzi z bronią (heat 1, wsparcie według 6b); nikt jej wtedy nie widzi: koniec ostrzeżenia bez zgłoszenia.
+- **Ucieczka przed kontrolą** (`police-stop.ts`): kontrola to zatrzymanie z 8c2 z powodem w fladze (`tessen-stop:<id>@<krok>#check`). Załoga radiowozu z trasy jedzie do niej jak w 8c2 (`stopHer`), pieszy strażnik kontroluje z miejsca. Po `STOP_SECONDS` (8 s) graczka jest w `STOP_NEAR` (30 m) od patrolu: koniec kontroli. Dalej, pieszo albo autem: `evadingStop` (heat 1) i pościg (radiowóz dołącza, `joinedFlag`; przy strażniku wsparcie według 6b). Zatrzymanie za jazdę z 8c2 bez zmiany reguły.
+- **Teksty:** `heat.warnWeapon`, `heat.warnWeaponText`, `heat.warnStop`, `heat.warnStopText`, `heat.crime.brandishing`, `heat.crime.evadingStop` w `ui/i18n/{en,pl}`.
+- **Zapis:** bez zmiany schematu. Ostrzeżenie i kontrola to flagi domeny, jak zatrzymanie z 8c2; flaga z 8c2 bez powodu czyta się jak niebezpieczna jazda.
+
+## Wykonanie (etap 8d1, 17.12)
+Zgodnie z planem 8d1 wyżej. Zmiana kontraktu: `brandishing` i `evadingStop` (heat 1, bez kosztu ulicy) w `CrimeKind` i `CRIME_HEAT`, typ `PoliceWarningKind` i zdarzenie `PoliceWarning` w `core/events` (prezentacja). Schemat zapisu bez zmiany.
+
+- **Broń w ręku** (`sim/systems/police-armed.ts`, system `police-armed` w `createSystems()` po dronach zwiadowczych, przed `weaponSystem`): ostrzeżenie daje pierwszy widzący strażnik Tessen (`patrolSees`, wyeksportowany z `crime-system.ts`), a bez niego załoga radiowozu (`crewWitness`). Jedno ostrzeżenie albo zatrzymanie naraz, żadne przy heat. Zgłoszenie po 4 s daje ten z Tessen, kto ją wtedy widzi z bronią, kanałem `patrol` (`report`: heat 1, wsparcie 6b). Ostrzega i kontroluje tylko strażnik, który ją jedynie obserwuje (`lenientTo`: Tessen przyjazny, załoga na wezwaniu, przebranie Tessenu); strażnik, który i tak ją zaatakuje (np. przy reputacji Tessen 0), alarmuje się sam w ok. 3 s i walczy, więc nie ostrzega („kto walczy, nie dzwoni”; poprawka po weryfikacji: wcześniej ostrzegał, kazał stanąć do kontroli i strzelał). Załoga radiowozu ostrzega przy każdej reputacji.
+- **Kontrola** (`police-stop.ts`, `world/police-chase.ts`): `stopFlag` i `stopsOf` niosą powód (`reckless`, `check`; flaga bez `#check` to 8c2, więc stare zapisy czytają się bez zmian). `settleStops` zna zatrzymującego strażnika (`stopperAt`: jednostka na wezwaniu albo strażnik przytomny i niezaalarmowany). Kontrola kończy się po 8 s: w 30 m od patrolu nic, dalej `evadingStop`. `stopHer` wysyła `PoliceWarning` `stop` przy każdym zatrzymaniu, także z 8c2.
+- **HUD** (`app/presenters/heat-hud.ts`): toast „Tessen: schowaj broń!” i „Tessen: stój, kontrola!” z podpisem (`heat.warnWeapon*`, `heat.warnStop*`), toast zgłoszenia „Patrol widział: broń w ręku” i „…: ucieczka przed kontrolą”.
+
+Testy: `sim/test/police-armed` (Aleja Tysiąclecia, ziarno 3, strażnik Tessen 10 m przed nią, Tessen przyjazny; Kapucyńska, ziarno 3, południe, radiowóz patrolu 15–30 m od niej, ona pieszo): ostrzeżenie bez heat, po 4 s `brandishing` od strażnika i heat 1; bez strażnika nic; schowana broń i postój przy strażniku: kontrola bez zgłoszenia; schowana broń i odejście 45 m: `evadingStop` od strażnika, heat 1; to samo przy radiowozie: ostrzeżenie i kontrola od jego załogi, `evadingStop`, heat 1; zapis w trakcie ostrzeżenia daje to samo zgłoszenie w tym samym kroku i tę samą domenę. Dowód: bez systemu w `createSystems()` 5 testów pada, kontrolny przechodzi; z `police-stop.ts` sprzed zmiany 2 testy ucieczki padają. Złoty hash `determinism` bez zmiany; `police-stop`, `police-traffic-crime`, `police-ram`, `police-join`, `police-car-theft`, `police-patrol`, `police-save` zielone.
+
+Czego etap 8d1 nie sprawdził:
+- pełnej rozbieżności po wczytaniu, gdy radiowóz z trasy dołącza do pościgu po wczytaniu: punkt startu drogi jednostki różni się na ostatnich cyfrach (pozycja patrolu na trasie liczona od nowa, 8b), więc test zapisu porównuje zgłoszenia i domenę, a nie pełny skrót;
+- strażnika Tessen przy reputacji neutralnej: alarmuje się sam w ok. 3 s (ADR-0069) i walczy, więc ostrzeżenie zwykle przechodzi w walkę, a nie w zgłoszenie;
+- balansu progów (4 s, 8 s, 30 m) medianą ziaren i ostrzeżenia w budynkach Tessenu w kontraktach (reguła ta sama co na ulicy).

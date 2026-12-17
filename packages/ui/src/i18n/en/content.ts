@@ -168,6 +168,7 @@ export const enContent = {
   "scan.name.neon": "Neon",
   "scan.name.enemy": "Enemy",
   "scan.name.passerBy": "Passer-by",
+  "scan.name.patrolCar": "Patrol car",
   // Dialogue speakers who are a role; names stay as they are.
   "speaker.you": "You",
   "speaker.ume": "Grandma Ume",

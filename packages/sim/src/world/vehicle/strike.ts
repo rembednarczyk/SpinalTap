@@ -176,8 +176,8 @@ const promote = (ctx: SimContext, b: Entity): void => {
 export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: EntityId, driver: Entity | undefined, dir: Vec3): boolean => {
   if (b.health && b.health.current <= 0) return false;
   if (driver) {
-    // As a blow of hers (ADR-0029): an assault on anyone not fighting her (one without health too, as before), its death a murder.
-    noteViolence(ctx, b, isEngaged(b), b.position, b.unconscious ? b.id : undefined);
+    // As a blow of hers (ADR-0029): a hit-and-run (ADR-0116 stage 8c) on anyone not fighting her (one without health too, as before), its death a murder.
+    noteViolence(ctx, b, isEngaged(b), b.position, b.unconscious ? b.id : undefined, true);
     b.lastHitBy = driver.id;
   }
   if (b.ai && !b.unconscious) b.ai.alerted = true;

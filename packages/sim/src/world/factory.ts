@@ -439,7 +439,9 @@ export const entitySnapshotOf = (e: Entity & { key: string }): EntitySnapshot =>
   // Pinned in the world while its chunk sleeps (G-188): marked, with its time away.
   const pinned = e.ai?.away !== undefined ? { ...sure, away: e.ai.away } : sure;
   // A body (ADR-0065): knocked out or dead, where the player left it.
-  const lying = e.downed ? { ...pinned, downed: bodySnapshotOf(e.downed) } : pinned;
+  const down = e.downed ? { ...pinned, downed: bodySnapshotOf(e.downed) } : pinned;
+  // Getting up after a knockout (ADR-0125 etap 3c): it goes on doing nothing for as long.
+  const lying = e.rising !== undefined ? { ...down, rising: e.rising } : down;
   // Its fight already in her style (ADR-0059 stage 6): a load does not count it again.
   const counted = e.fought ? { ...lying, fought: true as const } : lying;
   // Mid-fight (G-185): an NPC's gun and a sniper's aim go on as they were.

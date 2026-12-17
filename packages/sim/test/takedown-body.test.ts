@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, WITNESS_CALL_SECONDS } from "@seki/core";
-import { WAKE_REACH, WAKE_TIME } from "../src";
+import { WAKE_REACH, WAKE_RISE, WAKE_TIME } from "../src";
 import { collect, run } from "./helpers";
 import { CROUCH, camera, offset, patrol, quietStreet, stallholder, takeDown, ticks, victim, walkAway } from "./takedown-scenes";
 
@@ -57,8 +57,16 @@ describe("a body found (ADR-0065)", () => {
     expect(guard.ai!.lastKnown?.z).toBeCloseTo(stood.z, 6);
     expect(finder.ai!.lastKnown?.z).toBeCloseTo(stood.z, 6);
     expect(finder.ai!.alerted).toBe(false);
-    // She stood right there: the woken guard looks around the place it remembers.
-    sim.step(CROUCH);
+    // It gets up off its chest first (ADR-0125 etap 3c): where it lay, doing nothing.
+    expect(guard.rising).toBe(WAKE_RISE);
+    const lay = { ...guard.position };
+    run(sim, ticks(WAKE_RISE) - 1, CROUCH);
+    expect(guard.rising).toBeGreaterThan(0);
+    expect(guard.ai!.search).toBe(0);
+    expect(Math.hypot(guard.position.x - lay.x, guard.position.z - lay.z)).toBeLessThan(1e-6);
+    // Standing, it looks around the place it remembers: she stood right there.
+    run(sim, 2, CROUCH);
+    expect(guard.rising).toBeUndefined();
     expect(guard.ai!.search).toBeGreaterThan(0);
   });
 

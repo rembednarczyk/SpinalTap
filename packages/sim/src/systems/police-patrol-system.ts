@@ -7,6 +7,9 @@ import { detectionPaceOf } from "../world/progression-ops";
 import { worldTimeScale } from "./ability-system";
 import { setHeat } from "./crime-system";
 import { crewSight } from "./police-sight";
+import { joinHunt, stopHer } from "./police-call-system";
+import { watchRoad } from "./police-stop";
+import { tessenHunts } from "../world/police-chase";
 
 /*
  * What the crews of Tessen's patrol cars see of the player (ADR-0116 §5 point 2, stage 4). Pattern: a
@@ -84,5 +87,9 @@ export const patrolWatchSystem: System = {
     const dt = ctx.dt * worldTimeScale(ctx);
     for (const v of patrols) watch(ctx, v, player, looks, reaction === "follow", hunted, dt);
     if (player && patrols.some((v) => v.vehicle.patrol.sees)) setHeat(ctx, wantedSighting(heat, tessen, player.position));
+    // Tessen hunting her, a crew that sees her reports in and joins the hunt (ADR-0116 stage 8b).
+    if (player && tessenHunts(ctx.state.domain.heat)) for (const v of patrols) if (v.vehicle.patrol.sees) joinHunt(ctx, v, player);
+    // With no hunt, a crew that sees her drive recklessly sets off to stop her (ADR-0116 stage 8c2).
+    if (player) watchRoad(ctx, patrols, player, (v) => stopHer(ctx, v, player));
   },
 };

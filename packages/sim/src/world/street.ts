@@ -30,7 +30,7 @@ export const disturb = (ctx: SimContext, kind: DisturbanceKind, at: Vec3, radius
 };
 
 /** The player did something that is a crime if a civilian, a camera or a patrol sees it. */
-export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: EntityId, victim?: EntityId, more?: Pick<Offence, "seenBySecurity">): void => {
+export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: EntityId, victim?: EntityId, more?: Pick<Offence, "seenBySecurity" | "carTheft" | "atWheel" | "crew">): void => {
   const street = ctx.session.street;
   street.incidents += 1;
   street.offences.push({
@@ -40,6 +40,9 @@ export const offend = (ctx: SimContext, crime: CrimeKind, at: Vec3, body?: Entit
     ...(body === undefined ? {} : { body }),
     ...(victim === undefined ? {} : { victim }),
     ...(more?.seenBySecurity === undefined ? {} : { seenBySecurity: more.seenBySecurity }),
+    ...(more?.carTheft ? { carTheft: true as const } : {}),
+    ...(more?.atWheel ? { atWheel: true as const } : {}),
+    ...(more?.crew === undefined ? {} : { crew: more.crew }),
   });
 };
 
@@ -75,13 +78,16 @@ export const playerEngaged = (ctx: SimContext, player: Entity): boolean => {
 /**
  * The player hurt `target`. A civilian (anyone not fighting: no AI, or an AI that was not
  * engaged before the blow) makes it an assault; its death later is a murder. `body`: the target
- * lies knocked out (ADR-0065), so the report of it covers its body too.
+ * lies knocked out (ADR-0065), so the report of it covers its body too. `atWheel`: her car struck it, a
+ * hit-and-run that a patrol car's crew sees too (ADR-0116 stage 8c); a man of Tessen's struck is an assault
+ * on the police (stage 8c2), which he does not phone in himself (`witness`: he fights), as on foot.
  */
-export const noteViolence = (ctx: SimContext, target: Entity, engagedBefore: boolean, at: Vec3, body?: EntityId): void => {
+export const noteViolence = (ctx: SimContext, target: Entity, engagedBefore: boolean, at: Vec3, body?: EntityId, atWheel = false): void => {
   // One of a gang's crime in progress (ADR-0091 stage 5c) lets her walk up, but stopping it is no assault.
   if (engagedBefore || target.player || target.ai?.crime) return;
   target.wronged = true;
-  offend(ctx, "assault", at, body, target.id);
+  const crime = !atWheel ? "assault" : target.faction === "tessen" ? "policeAssault" : "hitAndRun";
+  offend(ctx, crime, at, body, target.id, atWheel ? { atWheel } : undefined);
 };
 
 /** Updates the running contract's debrief counters (no-op without an active contract). */

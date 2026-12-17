@@ -8,6 +8,8 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v67: a body woken from a knockout and getting up off its chest (`EntitySnapshot.rising`, seconds
+ * left, ADR-0125 etap 3c), optional: an older save's woken are on their feet.
  * v66: bodies stowed for good (ADR-0119 E4): a body put into a hiding place leaves the world and
  * its place is taken for good, a flag (`stowed:<x,y,z>` of the spot, `stowed:trunk:<place>` of a
  * parked car) or a car's `trunk`; one knocked out dies of it. An older save's hidden bodies
@@ -140,7 +142,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 66;
+export const SAVE_SCHEMA_VERSION = 67;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -175,6 +177,8 @@ export interface EntitySnapshot {
    * chunk, 0 in a loaded one. Absent for everyone else, so a loaded game tells it from a sleeper.
    */
   readonly away?: number;
+  /** Woken from a knockout, seconds left getting up (ADR-0125 etap 3c, v67): it does nothing meanwhile. Absent for everyone else. */
+  readonly rising?: number;
   /** Knocked out, or killed in a takedown and left lying (ADR-0065). Absent for everyone else. */
   readonly downed?: BodySnapshot;
   /** Its fight is already in the player's style (ADR-0059, stage 6). Absent until then. */

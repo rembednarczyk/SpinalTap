@@ -1,5 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { Transform } from "@seki/core";
+import { WAKE_RISE } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { Scene, type TransformNode, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
@@ -75,7 +76,8 @@ describe("a knocked-out body (G-449)", () => {
     views.move(GUARD, at(0, 1.2, OUT));
     run(views, 2);
     views.move(GUARD, at(0, 1.2));
-    run(views, 2);
+    // Off its chest with "Getting Up", over the simulation's time for it (ADR-0125 etap 3c).
+    run(views, WAKE_RISE + 0.2);
     expect(world(rig(views, GUARD).head).y).toBeGreaterThan(1.4);
     expect(rig(views, GUARD).body.rotation.x).toBeLessThan(0.3);
   });
