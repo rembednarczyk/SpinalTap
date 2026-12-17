@@ -12,6 +12,7 @@ import { disturb, isEngaged, noteViolence } from "../world/street";
 /** A blow that lands is heard and seen this far (ADR-0029). */
 const FIGHT_NOISE = 10;
 import { NPC_CRIT, alertNearbyGangers, defenderOf, guardAgainst, landedDamage, threaten, wearPlayerClothes } from "./combat-system";
+import { rollEvades } from "../world/roll";
 import { playerStatsOf } from "./player-control-system";
 
 /** A phase that ends within float noise of the step counts as over (0.3 s = 18 steps). */
@@ -93,7 +94,8 @@ const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
   let hits = 0;
   let parried = false;
   for (const t of inCreationOrder(ctx.world.with("health", "body"))) {
-    if (t === f || t.health.current <= 0 || (!f.player && t.ai)) continue;
+    // The start of a dodge roll (ADR-0126): the blow misses her.
+    if (t === f || t.health.current <= 0 || (!f.player && t.ai) || rollEvades(t)) continue;
     const reach = meleeReach(facing, t.position.x, t.position.z, t.body.radius, weapon.range, profile.arc);
     if (!reach) continue;
     const chest = chestOf(t);

@@ -474,6 +474,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v61 -> v62 (ADR-0119 E3, part 2): a dead enemy's loot in its body (`body`); an older save's lies
   // as bags on the ground, so only the version changes.
   61: (old) => ({ ...old, version: 62 }),
+  // v62 -> v63 (ADR-0126): the player's dodge roll and its cooldown in her stance, optional. An older
+  // save has none, so only the version changes.
+  62: (old) => ({ ...old, version: 63 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */
