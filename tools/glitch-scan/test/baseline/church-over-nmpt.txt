@@ -1,4 +1,3 @@
 # church-over-nmpt: grid 1 m (x,z rounded); a count after the place is how many findings hold it
 czechowka-0-0 201,225
-krakowskie-2-1 377,99
 podzamcze-0-2 545,788
