@@ -3866,6 +3866,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools/osm-import)
 - Test przyjęcia: każdy z trzech kluczy znika albo dostaje wpis T jako zamierzony
 
+### G-1386 npr-perf: poza bohaterki (broń w ręce albo nie) zmienia ok. 800 px migawki reference-m0
+- Ważność: S4 · Zasięg: e2e, migawki NPR
+- Opis: Przy ADR-0058 e6 migawka reference-m0 różniła się ok. 800 px tylko w polu ręki bohaterki (pistolet podniesiony albo opuszczony), bez zmian mapy w kadrze. Możliwa niestabilność animacji niezależna od zmian. Weryfikator ADR-0058 e6, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: dwa przebiegi npr-perf na tym samym commicie dają tę samą pozę ręki
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
