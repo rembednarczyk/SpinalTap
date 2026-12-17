@@ -175,6 +175,40 @@ test.describe("the city in TPP, one game", () => {
     expect((await gameState(page)).loadedChunks).toContain("nabrzeze-w3");
     within("w3-hala", await sampleNow(page));
   });
+
+  /*
+   * ADR-0128 stage 2, last, as it moves the clock: the market's shopper on Plac Litewski by day, her shopping in
+   * her hands as she walks between the benches, from a fixed camera ahead of her. At 10:00 she comes in with the
+   * square at the empty leg's bench; at 10:21 she is a minute into the leg with her shopping (`marketStop`).
+   * Found by what she does (`doing()`), so the shot does not hang on her pace.
+   */
+  test("a shopper with her bag on Plac Litewski matches the approved snapshot", async () => {
+    const minutesTo = async (hour: number, minute: number) => {
+      const [h, m] = (await gameState(page)).clock.split(":").map(Number) as [number, number];
+      return (hour * 60 + minute - (h * 60 + m) + 1440) % 1440;
+    };
+    // Away from the square first (where the scenes before end), so its passers-by come in afresh at 10:00 also when this runs alone.
+    await teleportTo(page, { x: 2511, y: -28.6, z: 418 });
+    await step(page, 2);
+    await page.evaluate((minutes) => window.__seki!.wait(minutes), await minutesTo(10, 0));
+    await step(page, 1);
+    await teleport(page, 128, -30, Math.PI);
+    await step(page, 2);
+    await page.evaluate((minutes) => window.__seki!.wait(minutes), await minutesTo(10, 21));
+    type Doing = ReturnType<NonNullable<typeof window.__seki>["doing"]>[number];
+    let shopper: Doing | undefined;
+    for (let i = 0; i < 8 && !shopper; i++) {
+      await step(page, 30);
+      shopper = (await page.evaluate(() => window.__seki!.doing())).find((d) => d.activity === "carry_bag" && d.speed > 0.3);
+    }
+    expect(shopper).toBeDefined();
+    const s = shopper!;
+    // Ahead of her on her way west, a little to the side, at eye height.
+    await page.evaluate(([x, y, z]) => window.__seki!.view({ x: x - 3.2, y: y + 1.6, z: z + 1.4 }, { x, y: y + 0.9, z }), [s.x, s.y, s.z] as const);
+    await sampleNow(page);
+    const png = await page.evaluate(() => window.__seki!.capture!());
+    expect(Buffer.from(png.slice(png.indexOf(",") + 1), "base64")).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+  });
 });
 
 test("a phone (low quality, 800x370) in Tessen's W-3 hall stays within the perf budget", async ({ page }) => {
