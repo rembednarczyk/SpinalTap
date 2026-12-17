@@ -52,6 +52,8 @@ export interface DebugApi {
   perf(): PerfSample;
   /** The street's cars round the player (ADR-0050): where each is, its heading and speed (m/s). */
   cars(): { x: number; y: number; z: number; yaw: number; speed: number }[];
+  /** The characters doing something (ADR-0040, a carry of ADR-0128 too), where they are and how fast they go: the e2e finds a carrier by it. */
+  doing(): { id: number; activity: ActivityId; x: number; y: number; z: number; speed: number }[];
   /** Sets the damage (0..1) of the car she drives (ADR-0097 §5; the smoke's screenshots); false on foot. */
   damageCar(damage: number): boolean;
   setPaused(paused: boolean): void;
@@ -161,6 +163,9 @@ export const createDebugApi = (
   perf,
   cars() {
     return [...session.sim.world].filter((e) => e.vehicle !== undefined).map((e) => ({ x: e.position.x, y: e.position.y, z: e.position.z, yaw: e.yaw, speed: e.vehicle!.v }));
+  },
+  doing() {
+    return [...session.sim.world].flatMap((e) => (e.activity ? [{ id: e.id, activity: e.activity, x: e.position.x, y: e.position.y, z: e.position.z, speed: Math.hypot(e.velocity?.x ?? 0, e.velocity?.z ?? 0) }] : []));
   },
   damageCar(damage) {
     const car = [...session.sim.world].find((e) => e.id === session.sim.session.driving)?.car;
