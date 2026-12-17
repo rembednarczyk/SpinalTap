@@ -4,6 +4,7 @@ import type { Entity, HideKind } from "./components";
 import type { SimContext } from "./context";
 import { raiseFlag } from "./domain-ops";
 import { inCreationOrder } from "./ordering";
+import { offend } from "./street";
 import { attitude } from "./vehicle/frame";
 import { isPoliceCar } from "./vehicle/police-car";
 import { type CarState, forwardSpeed } from "./vehicle/state";
@@ -74,7 +75,18 @@ const parkedTrunks = (ctx: SimContext, player: Entity, flags: readonly string[])
     const distance = toBack(e.position, p.yaw, VEHICLE_SIZE[p.model].length, player.position.x, player.position.z);
     if (distance > TRUNK_REACH) continue;
     const flag = stowedTrunkFlag(p.place);
-    if (!hasFlag(flags, flag)) out.push({ id: e.id, kind: "trunk", distance, take: (c) => raiseFlag(c, flag) });
+    // Forcing a stranger's trunk is a break-in (ADR-0116 stage 8d2), where the car stands.
+    const at = { ...e.position };
+    if (!hasFlag(flags, flag))
+      out.push({
+        id: e.id,
+        kind: "trunk",
+        distance,
+        take: (c) => {
+          raiseFlag(c, flag);
+          offend(c, "carBreakIn", at);
+        },
+      });
   }
   return out;
 };

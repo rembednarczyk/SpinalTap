@@ -173,6 +173,10 @@ export interface Offence {
   readonly seenBySecurity?: HeatLevel;
   /** A car taken (ADR-0116 stage 8a): the crew of a patrol car of Tessen seeing it reports it too. */
   readonly carTheft?: true;
+  /** The theft of a car whose break-in was reported (ADR-0116 stage 8d2): the same deed carried on, it raises the heat no higher than a theft alone. */
+  readonly followsBreakIn?: true;
+  /** The car broken into (ADR-0116 stage 8d2, `carBreakIn`): its report marks its break-in seen. */
+  readonly brokenCar?: EntityId;
   /** Done by her at the wheel (ADR-0116 stage 8c): a drive-by, a pedestrian struck; the crew of a patrol car of Tessen seeing it reports it too. */
   readonly atWheel?: true;
   /** The patrol car of Tessen whose crew took it (ADR-0116 stage 8c2): rammed, or shot through from her car. Its crew reports it, seeing her or not. */
@@ -200,6 +204,8 @@ export interface StreetLog {
   shotCars: Set<EntityId>;
   /** Tessen's patrol cars she rammed (ADR-0116 stage 8c2): one report a car, not one a step while she pushes it. Not saved, as `shotCars`. */
   rammedCars: Set<EntityId>;
+  /** Parked cars and cameras she smashed (ADR-0116 stage 8d2): one report each, not one a blow or a shot. Not saved, as `shotCars`. */
+  smashed: Set<EntityId>;
 }
 
 export interface SessionWatch {
@@ -228,7 +234,7 @@ export const freshSession = (): SessionState => ({
   focusId: null,
   focusPrompt: null,
   lastThreat: null,
-  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set() },
+  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set(), smashed: new Set() },
   watch: { district: null, playerHp: null, focus: null, ram: null, reinforce: 0, sent: 0, uploadId: null },
   passenger: null,
   street2: { encounter: null, npcs: {}, micro: null, district: null },
