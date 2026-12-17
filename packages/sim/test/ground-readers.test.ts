@@ -16,7 +16,16 @@ const TRAFFIC_LANES = trafficLanes();
 
 /** Points of the car lanes off the carriageway on the ground laid in layers (glitches of their own, not the partition's). */
 // By street, lane and place: a chain's number moves with the map's data (the deptak's of T-324 moved these).
-const KNOWN_OFF_ROAD = new Set(["Radziwiłłowska:f -18.6,115.8", "Mełgiewska:0 2448.8,249.6", "Mełgiewska:t 2448.8,249.6", "Mełgiewska:0 2459.2,304.2", "Mełgiewska:t 2459.2,304.2"]);
+const KNOWN_OFF_ROAD = new Set([
+  "Radziwiłłowska:f -18.6,115.8",
+  "Mełgiewska:0 2448.8,249.6",
+  "Mełgiewska:t 2448.8,249.6",
+  "Mełgiewska:0 2459.2,304.2",
+  "Mełgiewska:t 2459.2,304.2",
+  // Raw Podwale (ADR-0114, 17.12, to the curator's pass): two points of Aleja Unii Lubelskiej's lane off its asphalt.
+  "Aleja Unii Lubelskiej:1 994.7,-156.7",
+  "Aleja Unii Lubelskiej:1 994.7,-157.0",
+]);
 /** Parked cars on a sidewalk's piece on the ground laid in layers. */
 const KNOWN_ON_SIDEWALK = new Set(["taxi 733,298"]);
 

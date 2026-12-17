@@ -102,7 +102,8 @@ describe("the points the game asks the lanes at (ADR-0115 B3c5c3, W5b)", () => {
     // A crowd's loop runs over its chunk's edge, and past its tile's too; a barrier's line is clipped to its chunk, a parked car's body stands in its tile.
     expect(past("crowd")).toBeGreaterThan(1);
     expect(past("crowd")).toBeLessThanOrEqual(ASK_OVERHANG);
-    expect([past("barriers"), past("parked")]).toEqual([0, 0]);
+    // Within rounding: a barrier of Podwale clipped at its chunk's edge on its tile's edge lies 1e-14 m past it (ADR-0114).
+    expect([past("barriers"), past("parked")].map((p) => p < 1e-9)).toEqual([true, true]);
   });
 
   it("answers every point a chunk's content asks at as main with only its tile's ring in, naming no tile not loaded", () => {
