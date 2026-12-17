@@ -13,7 +13,8 @@ import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/pol
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
-import { CHASE_SECONDS, PARK_GAP, chaseGoal, chaseLacks, joinedFlag, joinedUnits, keptOnHunt, seenAway, tessenHunts } from "../world/police-chase";
+import { CHASE_SECONDS, PARK_GAP, chaseGoal, chaseLacks, joinedFlag, joinedUnits, keptOnHunt, seenAway, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
+import { settleStops } from "./police-stop";
 import { lowerFlag, raiseFlag } from "../world/domain-ops";
 import { v3 } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed, newCar } from "../world/vehicle/state";
@@ -193,15 +194,30 @@ export const pullUp = (ctx: SimContext, patrol: Entity, at: Vec3): void => {
  * `MAX_UNITS` out, or with no way to her (she off the lanes: its crew's eyes keep the contact as before).
  */
 export const joinHunt = (ctx: SimContext, patrol: Entity, player: Entity): void => {
-  const st = patrol.vehicle;
-  const d = ctx.session.police;
-  if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return;
-  const goal = chaseGoal(player.position, player.position);
-  const answer = goal && nearestPatrol(ctx, goal, [st.patrol.unit]);
-  if (!answer) return;
-  const u = takeCall(ctx, answer, { at: { ...player.position }, kind: "secure", seconds: CHASE_SECONDS });
+  const u = afterHer(ctx, patrol, player);
+  if (!u) return;
   raiseFlag(ctx, joinedFlag(u.id));
   ctx.bus.emit("PoliceJoined", { vehicleId: u.id, at: { ...patrol.position } });
+};
+
+/** The patrol on its beat off it and after her, on its way to the lane by her (`chaseGoal`); null with `MAX_UNITS` out or no way. */
+const afterHer = (ctx: SimContext, patrol: Entity, player: Entity): PoliceUnit | null => {
+  const st = patrol.vehicle;
+  const d = ctx.session.police;
+  if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return null;
+  const goal = chaseGoal(player.position, player.position);
+  const answer = goal && nearestPatrol(ctx, goal, [st.patrol.unit]);
+  return answer ? takeCall(ctx, answer, { at: { ...player.position }, kind: "secure", seconds: CHASE_SECONDS }) : null;
+};
+
+/**
+ * A patrol on its beat whose crew saw her drive recklessly (ADR-0116 stage 8c2) goes after her to stop her, its siren on (the
+ * way to a call's, `sirenOn`), with no hunt: `stopFlag` marks it and its start (`police-stop.ts` settles it). False with none.
+ */
+export const stopHer = (ctx: SimContext, patrol: Entity, player: Entity): boolean => {
+  const u = afterHer(ctx, patrol, player);
+  if (u) raiseFlag(ctx, stopFlag(u.id, ctx.tick));
+  return u !== null;
 };
 
 /** What stands or drives on a unit's way: the traffic's vehicles, the cars with physics, the bodies on their feet. */
@@ -232,6 +248,7 @@ const release = (ctx: SimContext, u: PoliceUnit): void => {
   const d = ctx.session.police;
   d.units = d.units.filter((o) => o !== u);
   lowerFlag(ctx, joinedFlag(u.id));
+  for (const s of stopsOf(ctx.state.domain.flags)) if (s.id === u.id) lowerFlag(ctx, s.flag);
 };
 
 /**
@@ -383,8 +400,10 @@ export const policeCallSystem: System = {
   run(ctx) {
     const d = ctx.session.police;
     // Tessen hunting her: the level's number of cars to where she was last seen (stage 6b).
-    const heat = ctx.state.domain.heat;
     const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
+    // A stop for reckless driving (stage 8c2) she sat out, or ran from: before the hunt's count, which counts one she ran from.
+    settleStops(ctx, player);
+    const heat = ctx.state.domain.heat;
     const lacks = chaseLacks(d, heat, ctx.tick, ctx.dt, joinedUnits(ctx.state.domain.flags));
     if (d.calls.length === 0 && d.units.length === 0 && lacks === 0) return;
     // The hunt's to its goal, by the lane within the call's reach of her (`chaseGoal`), the board's ones first.

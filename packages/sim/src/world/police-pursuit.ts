@@ -6,7 +6,7 @@ import type { SimContext } from "./context";
 import { type LanePath, type LanePoint, lanePointsNear, laneRoute } from "./police-lanes";
 import { poseOn } from "./police-driver";
 import { pullOver } from "./police-kerb";
-import { CHASE_LANE, CHASE_NEAR, CHASE_SECONDS, PARK_GAP, joinedUnits, keptOnHunt, tessenHunts } from "./police-chase";
+import { CHASE_LANE, CHASE_NEAR, CHASE_SECONDS, PARK_GAP, joinedUnits, keptOnHunt, stopsOf, tessenHunts } from "./police-chase";
 import { crewOut } from "./police-crew";
 import type { PoliceUnit } from "./police-unit";
 import type { CarState } from "./vehicle/state";
@@ -107,14 +107,17 @@ const AFTER_HER = new Set<PoliceUnit["stage"]>(["respond", "arrive", "dismount",
 export const afterHerCar = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat, speed: number): boolean => {
   const heat = ctx.state.domain.heat;
   const d = ctx.session.police;
-  if (!player || ctx.session.driving === null || !tessenHunts(heat) || heat.searching) return false;
+  // A unit stopping her for reckless driving (stage 8c2) goes after her car with no hunt: to where she is.
+  const stopping = stopsOf(ctx.state.domain.flags).some((s) => s.id === u.id);
+  if (!player || ctx.session.driving === null || (!stopping && (!tessenHunts(heat) || heat.searching))) return false;
   if (ctx.tick % Math.max(1, Math.round(REPLAN / ctx.dt)) !== 0 || !AFTER_HER.has(u.stage) || u.crew.length > 0 || u.acts.length > 0) return false;
-  if (!keptOnHunt(d, u, heat, joinedUnits(ctx.state.domain.flags))) return false;
+  if (!stopping && !keptOnHunt(d, u, heat, joinedUnits(ctx.state.domain.flags))) return false;
   const rank = d.units.filter((o) => o.stage !== "return").sort((a, b) => a.id - b.id).indexOf(u);
   const car = herCar(ctx);
   if (!car) return false;
   // Where Tessen saw her last (in contact: where she is), and her car's velocity.
-  const [p, vel] = [heat.lastKnown, car.car.vel];
+  const [p, vel] = [stopping ? player.position : heat.lastKnown, car.car.vel];
+  if (!p) return false;
   const moving = Math.hypot(vel.x, vel.z) >= STILL;
   const goal = u.stage === "respond" ? poseOn(u.path, u.path.length) : here;
   if (!moving && (u.stage !== "respond" || Math.hypot(car.car.pos.x - goal.x, car.car.pos.z - goal.z) >= BEHIND + REAIM)) return false;

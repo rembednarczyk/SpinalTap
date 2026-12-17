@@ -49,6 +49,23 @@ export const joinedUnits = (flags: readonly string[]): number[] =>
   flags.flatMap((f) => (f.startsWith(JOINED_PREFIX) ? [Number(f.slice(JOINED_PREFIX.length))] : []));
 
 /**
+ * A patrol on its beat setting off to stop her for reckless driving (stage 8c2): a flag of the domain, `<id>@<tick>` the
+ * unit's and the step it set off at, so a load keeps it and its time, as the joined ones; down once she stopped, ran or the
+ * unit is off the street.
+ */
+export const STOP_PREFIX = "tessen-stop:";
+
+export const stopFlag = (id: number, tick: number): string => `${STOP_PREFIX}${id}@${tick}`;
+
+/** The units trying to stop her, from the flags: each one's id, the step it set off at and its flag. */
+export const stopsOf = (flags: readonly string[]): { readonly id: number; readonly since: number; readonly flag: string }[] =>
+  flags.flatMap((flag) => {
+    if (!flag.startsWith(STOP_PREFIX)) return [];
+    const [id, since] = flag.slice(STOP_PREFIX.length).split("@").map(Number);
+    return [{ id: id!, since: since!, flag }];
+  });
+
+/**
  * How many cars the level lacks now: none between the retries (`CHASE_RETRY`, by the step, so a save loads into the same tries).
  * The units that joined on seeing her (`joined`, stage 8b) are past the level's number: they do not stand for its cars.
  */

@@ -31,9 +31,10 @@ const behind = (sim: Simulation, AT: Vec3, lo: number, hi: number): boolean => {
   return d > lo && d < hi && Math.abs(angleTo({ x: p.position.x, z: p.position.z, yaw: p.yaw }, AT.x, AT.z)) <= 0.8;
 };
 
-/** Noon (no fog), Tessen neutral, her armed at the wheel by the beat; stepped on till the patrol is `lo`–`hi` m behind her, facing her. */
-export const patrolBehind = (lo: number, hi: number, side = 4): { sim: Simulation; car: Car } => {
+/** Noon (no fog), Tessen neutral, her armed at the wheel by the beat (`turned`: against the lane's way); stepped on till the patrol is `lo`–`hi` m behind her, facing her. */
+export const patrolBehind = (lo: number, hi: number, side = 4, turned = false): { sim: Simulation; car: Car } => {
   const AT = herSpot(side);
+  const yaw = HEADING + (turned ? Math.PI : 0);
   const fresh = Simulation.create({ seed: SEED, crowd: "off", traffic: "off" });
   const now = Math.floor((fresh.clock.seconds % 86400) / 60);
   fresh.enqueue({ type: "wait", minutes: (hm(12) - now + 1440) % 1440 });
@@ -47,9 +48,9 @@ export const patrolBehind = (lo: number, hi: number, side = 4): { sim: Simulatio
   if (k > 0) fresh.enqueue({ type: "wait", minutes: k });
   fresh.step();
   const sim = arm(Simulation.fromSnapshot(fresh.snapshot(null, "test", "")));
-  teleportPlayer(sim, AT, HEADING);
+  teleportPlayer(sim, AT, yaw);
   sim.step();
-  const car = sim.world.add({ id: PLAYER_CAR_ID_BASE, position: { ...AT }, prevPosition: { ...AT }, yaw: HEADING, prevYaw: HEADING, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", AT.x, AT.z, HEADING, AT.y) }) as Car;
+  const car = sim.world.add({ id: PLAYER_CAR_ID_BASE, position: { ...AT }, prevPosition: { ...AT }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car: carAt(sim, "sedan", AT.x, AT.z, yaw, AT.y) }) as Car;
   sim.session.driving = car.id;
   for (let i = 0; i < 900 && !behind(sim, AT, lo, hi); i++) sim.step();
   expect(behind(sim, AT, lo, hi)).toBe(true);
