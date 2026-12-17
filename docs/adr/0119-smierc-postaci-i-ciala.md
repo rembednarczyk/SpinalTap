@@ -283,6 +283,14 @@ Ostatni kawałek §5: ciało usunięte przed przeszukaniem zostawia łup w torbi
 - **Zapis.** Wersja 64 → 65, migracja zmienia tylko numer (stare zapisy mają zwykłe torby), walidacja przyjmuje `takeaway`. Złoty hash podłogi i skróty `reinforcement-sidestep` zmieniają się samym numerem wersji; zatwierdza je orkiestrator (decyzja 17.12).
 - **Poza częścią 4.** Łup ogłuszonego w ciele (G-918, decyzja zachowana w części 2). Torba postawiona przed wczytaniem plików props zostaje pudełkiem do zniknięcia.
 
+## Wykonanie E4: pojemniki na ciała (17.12)
+- **Schowanie na zawsze.** `drop-body` przy kryjówce albo bagażniku (`world/stowage.ts`, `stowageNear`) usuwa ciało ze świata i zajmuje miejsce na zawsze: kryjówka z treści flagą `stowed:<x,y,z>` środka jej podłogi (`stowedSpotFlag`, dwa miejsca po przecinku), bagażnik zaparkowanego auta flagą `stowed:trunk:<miejsce>` (`stowedTrunkFlag`, miejsce jak w `parked-taken:`), bagażnik auta gracza polem `CarState.trunk` (`CarSnapshot.trunk`). Dotąd miejsce zajmowało leżące w nim ciało.
+- **Rodzaje.** `HideKind` dostaje `freezer` i `trunk`. Bagażnik: auto stoi (do 0,5 m/s), gracz do 1,2 m od środka tyłu auta (`TRUNK_REACH`), bez radiowozu i auta, którym jedzie. Podpowiedzi `prompt.body.freezer` i `prompt.body.trunk` (en/pl).
+- **Zamrażarki w treści.** Na razie jedna: lodówka z zamrażarką w kuchni Fumiko na P0 (`FUMIKO_FREEZER`, prop bez widoku na końcu `ALCHEMIA_PROPS`, więc id wcześniejszych propów zostają, ta sama bryła co lodówka). Kuchnie lokali hali (`foodhall-kitchens.ts`) i inne lokale z kartami pomieszczeń to dalsza lista.
+- **Ogłuszony.** Schowany dostaje `health` 0, `lastHitBy` gracza i `lastHitCause: "stowed"`; system śmierci w tym samym kroku przechodzi zwykłą drogę (`dead:<key>` bez `down:<key>`, reputacja, XP, morderstwo przy świadku, jeśli nie walczył), ale bez zwłok (`downed.hidden`). Łup wypada torbą u stóp gracza.
+- **Zapis.** Wersja 65 → 66 (`stowed-bodies.ts`): ciała z `downed.hidden` w bytach, posiłkach i ciałach napastników znikają, ich kryjówki dostają flagi, ogłuszony z kluczem `dead:<key>` (bez reputacji i XP), kurier M0 też `killed:hebi_courier`; ciała napastników dostają nowe klucze `stray:<i>`. Migracje 1–17 przeszły do `migrations-early.ts` (G-1345).
+- **Poza E4.** Auto z mapy, do którego bagażnika schowano ciało, a potem je ukradziono, ma pusty bagażnik (flaga zostaje przy miejscu). Model otwieranego bagażnika i klapy zamrażarki: brak, ciało znika od razu.
+
 ## Wykonanie: ogłuszenie jako neutralizacja (13.12)
 Decyzja użytkownika 13.12 (`docs/decyzje.md`): ogłuszenie celu zalicza neutralizację, a cel się nie budzi.
 - **Flaga.** `knockOut` (`takedown-system.ts`) podnosi `down:<key>` (`downFlag`, `core/state/flags.ts`) dla celu likwidacji (klucze `<kontrakt>-g<i>`) i kuriera M0 (`M0_TARGET_KEY`), od razu sprawdza kontrakt. Wybór celu: `world/neutralize.ts`.
