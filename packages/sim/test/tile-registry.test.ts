@@ -235,8 +235,9 @@ describe("the map tiles' registry with what each tile's content reads (ADR-0115 
     const enter = registry.toEnter(QUAY.x, QUAY.z);
     expect(enter).toEqual(["10_1", "10_0", "9_1", "9_0"]);
     for (const id of enter) registry.enter(id, content(id));
-    // At the quay's western edge: the draw radius names Podzamcze's two eastern tiles of Śródmieście, their content three more
-    // (B3c6d1e step 4: the barriers' cuts baked, Podzamcze reads no tile of Krakowskie; six more before).
+    // At the quay's western edge: the draw radius names Podzamcze's two eastern tiles of Śródmieście and, since 17.12, Podwale's
+    // four (ADR-0114); their content six more, the Old Town's 2_-1 and 2_0, Podzamcze's 2_1 and 2_2 and the valley's 1_1 and
+    // 1_2 (B3c6d1e step 4: the barriers' cuts baked, Podzamcze reads no tile of Krakowskie).
     const at = NABRZEZE;
     const drawn = mapTilesWithin(INDEX, at.x, at.z, MAP_TILE_DRAW_RADIUS).filter((id) => !registry.has(id));
     const wanted = registry.toEnter(at.x, at.z);
@@ -256,7 +257,7 @@ describe("the map tiles' registry with what each tile's content reads (ADR-0115 
     expect(CONTENT_REACH["0_0"]).not.toEqual(expect.arrayContaining(["2_0"]));
     expect(registry.has("1_-1")).toBe(true);
     // ADR-0114 E5: the Czechówka valley's 0_1, read by Krakowskie's 0_0 and -1_0, reads Podzamcze's 2_1 and 2_2 by its seam, so they stay.
-    // Podwale (ADR-0114, 17.12): its four tiles go, and the Old Town's 2_-1, held before, goes with them.
+    // Podwale (ADR-0114, 17.12): its four tiles go, and with them the Old Town's 2_-1, which only Podwale's tiles read.
     expect(registry.toLeave(west.x, west.z)).toEqual(["2_-1", "2_0", "3_1", "3_2", "9_0", "10_0", "9_1", "10_1", "3_-1", "4_-1", "3_0", "4_0"]);
   });
 
