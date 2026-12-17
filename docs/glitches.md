@@ -3836,6 +3836,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: QA (e2e)
 - Test przyjęcia: zrzut stare-miasto-1-1 kończy się w limicie przy obciążeniu jak w CI
 
+### G-1382 VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
+- Ważność: S2 · Zasięg: każdy budynek ze środkiem poza mapą leżący w dwóch dzielnicach
+- Opis: Po imporcie Podwala VIVO (r5601275) jest cięte brzegiem prostokąta Podwala: znika 1732 m² w Podzamczu (z 160–240), stopa spada z −23,7 do −26,4, dach 2,7 m za nisko (T-395). Poprawka: cięcie po sumie prostokątów dzielnic, stopa z LoD1/EGiB (building-edge.ts, buildings.ts). Proponowana kontrola skanu building-cut-loss (próg 20 m²). Kurator, przegląd Podwala 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import)
+- Test przyjęcia: building-cut-loss 0 na gałęzi Podwala; VIVO w całości z dachem na wysokości sprzed importu
+- Klucze skanu: tree-in-structure podzamcze-2-0 1093,165; tree-in-structure podzamcze-2-0 1102,204
+
+### G-1383 Schody Podwala w1021530105: teren wbrew incline i NMT
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Na schodach w1021530105 przy (778,3; −13,5) teren gry rośnie o 0,47 m w kierunku biegu, NMT płaski (−0,08 m); wzorzec T-131 (T-396). Kurator 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import, wypiek terenu)
+- Test przyjęcia: teren pod schodami zgodny z NMT w granicy 0,15 m
+
+### G-1384 Targ „Pod Zamkiem” (w65351889) to pusty plac
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Targ w65351889 w Podwalu nie ma straganów ani rekwizytów (T-398). Kurator 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import, rekwizyty)
+- Test przyjęcia: marketplace-empty 0 w podwale-0-0
+- Klucze skanu: marketplace-empty podwale-0-0 919,-133
+
+### G-1385 Podwale: walk-blocked, duplikat hali sportowej, zapadnięty stopień do sprawdzenia
+- Ważność: S4 · Zasięg: Podwale
+- Opis: Klucze do sprawdzenia przez naprawiacza: walk-blocked podwale-1-1 1060..1070,80..90; building-duplicate podwale-0-1 842,-5 (hala sportowa w1266177251); steps-tread-sunk podwale-1-1 1108,66. Kurator 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import)
+- Test przyjęcia: każdy z trzech kluczy znika albo dostaje wpis T jako zamierzony
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

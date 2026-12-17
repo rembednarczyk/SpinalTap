@@ -13,8 +13,9 @@ Glitche w naprawie i w PR (6):
 - G-1297 · S4 · w naprawie · packages/narrative · Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogł…
 - G-1324 · S3 · w naprawie · sim (presentation/render-sync) · Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była…
 
-Glitche S1–S2 zgłoszone i potwierdzone (1):
+Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-1350 · S2 · zgłoszone · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
+- G-1382 · S2 · zgłoszone · Infra / Build (tools/osm-import) · VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -95,7 +96,7 @@ Decyzje z 7 dni do 17.12 (69):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (574: ID · ważność · status · pakiet · tytuł)
+## Glitche (578: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -670,6 +671,10 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1379 · S4 · zgłoszone · Simulation / ECS (sim) · scanName nazywa każde auto „Radiowóz”
 - G-1380 · S4 · zgłoszone · Infra / Build (tools) · scan:tiles: rodzaje contract-* padają, gdy wczytane kafle nie mają wszystkich c…
 - G-1381 · S4 · zgłoszone · QA (e2e) · glitch-shots przekracza limit 100 s przy kliknięciu Start na Starym Mieście
+- G-1382 · S2 · zgłoszone · Infra / Build (tools/osm-import) · VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
+- G-1383 · S4 · zgłoszone · Infra / Build (tools/osm-import, wypiek… · Schody Podwala w1021530105: teren wbrew incline i NMT
+- G-1384 · S4 · zgłoszone · Infra / Build (tools/osm-import, rekwiz… · Targ „Pod Zamkiem” (w65351889) to pusty plac
+- G-1385 · S4 · zgłoszone · Infra / Build (tools/osm-import) · Podwale: walk-blocked, duplikat hali sportowej, zapadnięty stopień do sprawdzen…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
