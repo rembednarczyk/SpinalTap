@@ -8,4 +8,4 @@ commit: 47b2fa41
 ---
 # Dobra karta
 
-Stała `tools/mapa/test/fixture/src/zrodlo.ts:2 alfa` i funkcja `tools/mapa/test/fixture/src/zrodlo.ts:4 beta`.
+Stała `tools/mapa/test/fixture/src/zrodlo.ts alfa` i funkcja `tools/mapa/test/fixture/src/zrodlo.ts beta`.

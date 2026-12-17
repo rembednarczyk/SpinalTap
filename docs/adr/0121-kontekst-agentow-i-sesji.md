@@ -260,6 +260,7 @@ Przy każdym punkcie podaję szacowany zysk z pomiaru i koszt utrzymania. Zyski 
   - łączne tokeny tylko w raporcie, bo zależą od zadania.
 - **Porównanie.** Mapę kodu toru Lublina (#1646) mierzymy tą samą sondą na krokach Lublina (podstawa: mediana 35,8 mln, 82 tys. czytane na starcie).
 - **Koszt.** Jednorazowo ok. 8 kart po ok. 50 linii, pisze je jeden agent. Autor każdej zmiany w tym obszarze poprawia karty w swoim commicie `docs:`, a test cytatów pada, gdy linia się przesunie.
+- **Zmiana 17.12 (G-1460): cytaty bez numeru linii.** Cytat ma formę `plik symbol`, a test sprawdza, że symbol jest w pliku. Cytat z numerem linii jest błędem testu. Powód: 17.12 karta `drive-car.md` rozjechała się dwa razy (#1804, #1814), bo PR-y dopisały kod nad cytowaną linią w `vehicle-system.ts`, choć cytowanego kodu nie ruszały. Numer linii przesuwa każda edycja pliku, a symbol znika tylko wtedy, gdy zmienia się kod, który karta opisuje. Spośród trzech wariantów ten jeden spełnia warunek „przesunięcie linii nie psuje testu”: okno ±N linii pada przy większym dopisku i zostawia w kartach nieaktualne numery, a narzędzie przeliczające numery nadal zostawia czerwone CI do ręcznego uruchomienia. W 132 różnych cytatach żadna para plik i symbol nie wskazywała dwóch różnych linii, więc nic się nie gubi. Linię daje `grep -n`. Autor poprawia kartę wtedy, gdy usuwa albo przenosi cytowany symbol. Zmienia to zdania „stoi w tej linii” i „pada, gdy linia się przesunie” w punktach wyżej.
 
 ### (e) Sonda kontekstu jako narzędzie
 

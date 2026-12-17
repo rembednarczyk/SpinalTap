@@ -16,9 +16,9 @@ commit: 3b947624
 - Bez impulsu prędkości: jeden taki impuls przed pozostałymi kładł auto lądujące na nierównym gruncie na bok. Prędkość w odbój bierze sprężyna z tłumikiem (`strutSpeed`).
 
 ## Shape
-- `packages/sim/src/world/vehicle/suspension.ts:125 bottomOut`: wołany z `packages/sim/src/world/vehicle/suspension.ts:170 suspensionForces` przed siłami, z progiem `reach - travel - STOP`; po trzymaniu promienie liczone od nowa (`packages/sim/src/world/vehicle/suspension.ts:92 wheelRays`).
-- Osie: `packages/sim/src/world/vehicle/suspension.ts:101 AXLES` (przód, potem tył; kolejność zachowuje lustro). Odbój: `packages/sim/src/world/vehicle/suspension.ts:31 STOP` (0,1 m), bez oddawania pchnięcia na wyjściu `packages/sim/src/world/vehicle/suspension.ts:45 REBOUND`.
-- Prędkość rozpórki trzymanego koła: `packages/sim/src/world/vehicle/suspension.ts:157 strutSpeed`.
+- `packages/sim/src/world/vehicle/suspension.ts bottomOut`: wołany z `packages/sim/src/world/vehicle/suspension.ts suspensionForces` przed siłami, z progiem `reach - travel - STOP`; po trzymaniu promienie liczone od nowa (`packages/sim/src/world/vehicle/suspension.ts wheelRays`).
+- Osie: `packages/sim/src/world/vehicle/suspension.ts AXLES` (przód, potem tył; kolejność zachowuje lustro). Odbój: `packages/sim/src/world/vehicle/suspension.ts STOP` (0,1 m), bez oddawania pchnięcia na wyjściu `packages/sim/src/world/vehicle/suspension.ts REBOUND`.
+- Prędkość rozpórki trzymanego koła: `packages/sim/src/world/vehicle/suspension.ts strutSpeed`.
 - Para: [solve i block](solve-block.md) wzdłuż `up` bryły; zakłada k12 > 0 dla kół osi (test `vehicle-axle-k12`: 7 modeli, pochylenie i przechył do 80°; tylna oś trolejbusa ma zapas 0,5% k11, G-1259).
 
 ## Connected to
