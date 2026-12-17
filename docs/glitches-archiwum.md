@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1324 Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była schowana
+- Ważność: S3 · Zasięg: wczytanie zapisu, zmiana lokalizacji (powrót postaci do świata: metro, kafel), każda postać z bronią
+- Opis: Symulacja zapisuje i przywraca schowanie broni (stance.holstered, G-883), ale model postaci i kamera FPP startują z bronią w ręce i o schowaniu słyszą tylko ze zdarzenia WeaponToggled. Po wczytaniu (renderSync.reset) i po każdym ponownym spawnie postaci (przyjazd metrem, near/far) broń widać wyciągniętą; kamera FPP trzyma stan sprzed wczytania. Zgłoszenie użytkownika 16.12.
+- Status: naprawione (17.12, 1764 scalony); wcześniej: w naprawie
+- Pakiet właściciela: sim (presentation/render-sync)
+- Test przyjęcia: packages/sim/test/render-holster.test.ts
+- Poprawka 16.12 (gałąź worktree-agent-a10a231f04dc413cc): RenderSync po spawnie postaci i podpięciu kamery wysyła efekt weapon ze stanem broni (gracz zawsze, inni schowaną); test packages/sim/test/render-holster.test.ts (dowód: pada bez zmiany 3/3, mutacje 3/3). Zapis bez zmian. Zostaje: schowanie przy wczytaniu animowane 0,4 s (rig startuje z bronią w ręce, engine).
+- Ciąg dalszy 16.12: efekt weapon z opcjonalnym polem instant (kontrakt core/ports, bez zmiany granic); RenderSync wysyła instant przy spawnie, engine ustawia rig.drawn i draw FPP od razu (test packages/engine/test/weapon-instant.test.ts). Animacja 0,4 s po metrze i wczytaniu usunięta.
+
 ### G-1334 Kuc w miejscu z dobytymi pięściami: stopy pod podłogą
 - Ważność: S3 · Zasięg: wąski (gracz i NPC z pięściami, kuc w miejscu)
 - Opis: Seki kuca w miejscu z dobytymi pięściami (weryfikacja #1769, błąd z #1768). poseFists (layFight przy still = 1, packages/engine/src/renderer/clips/fist-clips.ts) kładzie na wierzch nogi postawy walki i nadpisuje nogi klęku (layCrouch, kneel-legs.ts): biodra schodzą jak w kucu, nogi zostają proste, stopy ok. 0,13 m pod podłogą (sonda weryfikatora: kolano 0,286, kostka −0,13; stanie z pięściami: kostka 0,247). Przyczyna: nogi walki ważone tylko przez still, nie przez kuc; skręt tułowia walki przechyla nogi klęku, które wiszą na ciele.
