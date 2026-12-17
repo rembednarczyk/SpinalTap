@@ -30,7 +30,6 @@ interface Sample {
   readonly hips: Vector3;
   readonly ankleL: Vector3;
   /** How far the rearmost ankle is behind the hips, away from the wall (she faces it, +z). */
-  readonly back: number;
   /** How far the head is ahead of the hips, towards the wall. */
   readonly lean: number;
 }
@@ -49,9 +48,8 @@ const frame = (r: CharacterRig, y: number, z: number, motion: { climb?: number; 
   const ankleL = at(r.kneeL, -0.42);
   const feet = Math.min(ankleL.y, at(r.kneeR, -0.42).y) - root.y;
   const hips = r.legL.computeWorldMatrix(true).getTranslation();
-  const back = hips.z - Math.min(ankleL.z, at(r.kneeR, -0.42).z);
   const lean = r.head.computeWorldMatrix(true).getTranslation().z - hips.z;
-  return { feet, hips: hips.subtract(root), ankleL: ankleL.subtract(root), back, lean };
+  return { feet, hips: hips.subtract(root), ankleL: ankleL.subtract(root), lean };
 };
 
 /** On the rungs for half a second, let go and fall to the street as the simulation moves her, then a second standing. */
