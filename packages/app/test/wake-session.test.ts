@@ -46,7 +46,7 @@ describe("the first waking (17.12)", () => {
     steps(session, SIM_HZ);
     expect(render.activities.get(player.id)).toBeNull();
     expect(ui.getState().dialogue).not.toBeNull();
-    expect(allText(ui)).toContain("Siadaj powoli");
+    expect(allText(ui)).toContain("Powoli, szwy na karku");
   });
 
   it("starts in control without it (specs, a fixed seed)", () => {
