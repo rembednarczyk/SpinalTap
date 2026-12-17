@@ -4101,6 +4101,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: każdy punkt pasa Al. Unii Lubelskiej leży na asfalcie
+- Dwa punkty pasa (994.7,-156.7) i (994.7,-157.0) dopisane w #1809 do KNOWN_OFF_ROAD (packages/sim/test/ground-readers.test.ts:27); po poprawce usunąć je z listy. Weryfikator r3, 17.12.
 
 ### G-1426 scan:tiles zgłasza błąd kontraktu dla podzbioru kafli
 - Ważność: S4 · Zasięg: tools scan:tiles
