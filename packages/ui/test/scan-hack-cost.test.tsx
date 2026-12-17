@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { QUICKHACKS, hackCost } from "@seki/core";
+import { QUICKHACKS, STORM_HACK_RAM, hackCost } from "@seki/core";
 import { GameUi, type ScanTargetVm, type UiIntents, type UiState, createUiStore } from "../src";
 
 /*
@@ -31,5 +31,17 @@ describe("G-374: the quickhack list's RAM cost", () => {
     for (const id of HACKS) expect(costOf(id), id).toBe(`${hackCost(id, true)} RAM`);
     const dearest = HACKS.find((id) => QUICKHACKS[id].ram === most)!;
     expect(screen.getByTestId(`hack-${dearest}`).className).not.toContain("hacks__row--short");
+  });
+
+  it("in a storm (ADR-0112), a RAM more on every hack, a note that says so, and a hack short by it greyed out", () => {
+    mount({ ram: { current: QUICKHACKS.ping.ram, max: 8, storm: true } });
+    for (const id of HACKS) expect(costOf(id), id).toBe(`${QUICKHACKS[id].ram + STORM_HACK_RAM} RAM`);
+    expect(screen.getByTestId("scan-storm").textContent).toBe(`Storm: +${STORM_HACK_RAM} RAM per quickhack`);
+    expect(screen.getByTestId("hack-ping").className).toContain("hacks__row--short");
+  });
+
+  it("with no storm, no note", () => {
+    mount({ ram: { current: 8, max: 8 } });
+    expect(screen.queryByTestId("scan-storm")).toBeNull();
   });
 });

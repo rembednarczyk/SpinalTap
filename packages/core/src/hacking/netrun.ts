@@ -1,3 +1,4 @@
+import type { Weather } from "../world/weather";
 import { BASE_RAM, type HackTargetKind, QUICKHACKS, type QuickhackId, RAM_REGEN_PER_SECOND, quickhacksFor } from "./quickhacks";
 
 /**
@@ -31,8 +32,18 @@ export const hacksFor = (kind: HackTargetKind): readonly QuickhackId[] => quickh
 /** The n-th hack (1-based) of the target's list, or null past its end. */
 export const hackInSlot = (kind: HackTargetKind, slot: number): QuickhackId | null => hacksFor(kind)[slot - 1] ?? null;
 
-/** RAM a hack costs; the ICEpick daemon of a breached network takes one off (never below 1). */
-export const hackCost = (id: QuickhackId, icepick: boolean): number => Math.max(1, QUICKHACKS[id].ram - (icepick ? 1 : 0));
+/** RAM a storm adds to every quickhack (ADR-0112, the fourth effect of the weather). */
+export const STORM_HACK_RAM = 1;
+
+/** The storm jams the uplink (ADR-0112): the sky's `storm` state, the one the lightning strikes in. */
+export const stormJamsHacks = (w: Weather): boolean => w.id === "storm";
+
+/**
+ * RAM a hack costs: the ICEpick daemon of a breached network takes one off, a storm puts one on
+ * (ADR-0112), never below 1.
+ */
+export const hackCost = (id: QuickhackId, icepick: boolean, storm = false): number =>
+  Math.max(1, QUICKHACKS[id].ram - (icepick ? 1 : 0) + (storm ? STORM_HACK_RAM : 0));
 
 /** RAM after `dt` seconds of regeneration, capped at `max`. */
 export const regenRam = (ram: number, max: number, dt: number): number => Math.min(max, ram + RAM_REGEN_PER_SECOND * dt);
