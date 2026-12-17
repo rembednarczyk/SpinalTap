@@ -1,4 +1,4 @@
-import type { CoverPoint } from "../cover-points";
+import type { CoverPoint } from "../cover-point";
 import { ARMS_X, BELT_L1, BELT_L2, BELT_X } from "./layout";
 import { w3 } from "./site";
 
