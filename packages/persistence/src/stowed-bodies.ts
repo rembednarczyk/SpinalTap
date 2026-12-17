@@ -3,7 +3,8 @@
  * is taken for good. Until v66 a hidden body stayed an entity (`downed.hidden`) at its spot's floor
  * centre, and that body was what took the spot; now a flag does, `stowed:<x,y,z>` of that centre
  * (two decimals). So every hidden body of an older save is dropped and its spot's flag raised; one
- * knocked out (not dead) dies of it as it would now: `dead:<key>` raised, `down:<key>` lowered, with
+ * knocked out (not dead) dies of it as it would now: `dead:<key>` raised, `down:<key>` lowered (M0's
+ * courier also `killed:hebi_courier`, its tag's), with
  * no reputation, XP nor crime (nobody saw it then). Bodies lie in the saved entities, in the heat's
  * reinforcements and in the muggers' stray bodies (keyed by their place in the list, so keyed
  * anew, and with no `dead:` flag of such a key). Spelled out: a migration describes the schema
@@ -28,6 +29,9 @@ const leftBy = (state: unknown, keyed: boolean): { raise: string[]; lower: strin
   if (keyed && state.downed.dead !== true && typeof state.key === "string") {
     raise.push(`dead:${state.key}`);
     lower.push(`down:${state.key}`);
+    // M0's courier (key `courier`, tag `hebi_courier`): the death system raises its tag's flag too,
+    // which the main story's `eliminate_courier` step and the metro's scenes wait on.
+    if (state.key === "courier") raise.push("killed:hebi_courier");
   }
   return { raise, lower };
 };

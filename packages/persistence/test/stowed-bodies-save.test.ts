@@ -67,6 +67,12 @@ describe("bodies stowed for good in the save (v65 to v66, ADR-0119 E4)", () => {
     expect(stowedSpotFlag(at(10.5, 0, -3.25))).toBe("stowed:10.50,0.00,-3.25");
   });
 
+  it("M0's courier knocked out and hidden is killed too: `killed:hebi_courier`, as the death system raises it", () => {
+    const out = MIGRATIONS[65]!({ version: 65, entities: [lying("courier", { ...KNOCKED, hidden: true }, at(3, 0, 4))], domain: { flags: ["down:courier"] } });
+    expect(out.entities).toEqual([]);
+    expect((out.domain as { flags: string[] }).flags).toEqual(["dead:courier", "killed:hebi_courier", stowedSpotFlag(at(3, 0, 4))]);
+  });
+
   it("changes only the version of a save with no hidden bodies", () => {
     expect(MIGRATIONS[65]!({ version: 65, entities: [lying("lies", DEAD)] })).toEqual({ version: 66, entities: [lying("lies", DEAD)] });
   });
