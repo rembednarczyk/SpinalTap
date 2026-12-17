@@ -3903,6 +3903,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: plik podzielony, każdy poniżej 450 linii
 
+### G-1398 Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
+- Ważność: S4 · Zasięg: testy
+- Opis: W test:related pod obciążeniem (load 24) test app alchemia-ramp-traffic przekracza limit czasu; osobno przechodzi 2/2 w 21 s. Bramki ADR-0128 e1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (testy przekrojowe)
+- Test przyjęcia: test mieści się w 75% limitu przy obciążeniu bramek
+
+### G-1399 Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczelina przy modelach VRM
+- Ważność: S4 · Zasięg: NPC z czynnością carry_*
+- Opis: ADR-0128 e1 rozpina bryłę rekwizytu między nadgarstkami; nie sprawdzone na modelach VRM. Klip box idle trzyma skrzynię krzywo (nadgarstki 1,1 m i 0,87 m), holding idle ma dłonie 0,5 m od siebie (torba jak szeroki worek). Autor e1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
