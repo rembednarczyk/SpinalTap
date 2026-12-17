@@ -95,7 +95,7 @@ describe("a car striking someone on foot (ADR-0118)", () => {
     expect(Math.hypot(body.position.x - at.x, body.position.z - at.z)).toBeLessThan(1e-9);
   });
 
-  it("makes a background passer-by a full character: hurt, the victim of her assault, killed where the throw ends", () => {
+  it("makes a background passer-by a full character: hurt, the victim of her hit-and-run, killed where the throw ends", () => {
     for (const seed of [1, 2, 3]) {
       const { sim, car, ahead } = atTheWheel(seed);
       const at = ahead(14);
@@ -109,7 +109,7 @@ describe("a car striking someone on foot (ADR-0118)", () => {
       expect(w.passerby).toBeUndefined();
       expect(w.health!.current).toBeLessThan(w.health!.max);
       expect(sim.session.runDown.has(w.id)).toBe(true);
-      expect(seen).toContainEqual(expect.objectContaining({ crime: "assault", victim: w.id }));
+      expect(seen).toContainEqual(expect.objectContaining({ crime: "hitAndRun", victim: w.id }));
       const rest = w.struck!.run!.plan.rest.at;
       let diedAt: { x: number; z: number } | null = null;
       sim.bus.on("EntityKilled", (e) => {
