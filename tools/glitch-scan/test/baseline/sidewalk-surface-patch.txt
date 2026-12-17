@@ -124,9 +124,9 @@ podzamcze-1-2 803,725
 podzamcze-1-2 827,728
 podzamcze-1-2 756,732
 podzamcze-1-2 742,735 *2
-podzamcze-2-0 1062,162
+podzamcze-2-0 1062,161
+podzamcze-2-0 1045,206
 podzamcze-2-0 1079,228
-podzamcze-2-0 1081,234
 podzamcze-2-0 1039,330
 podzamcze-2-0 1068,351
 podzamcze-2-0 1069,354
@@ -156,13 +156,10 @@ stare-miasto-1-0 616,-230 *2
 stare-miasto-1-0 625,-215
 stare-miasto-1-0 626,-214
 stare-miasto-1-0 672,-204
-stare-miasto-1-0 740,-182 *2
-stare-miasto-1-0 757,-172
-stare-miasto-1-1 759,-2
-stare-miasto-1-1 758,0
+stare-miasto-1-0 741,-182
+stare-miasto-1-1 756,3 *2
 stare-miasto-1-1 682,9
-stare-miasto-1-1 749,15
-stare-miasto-1-1 735,40
+stare-miasto-1-1 735,39
 stare-miasto-1-1 649,64
 stare-miasto-1-1 611,145
 stare-miasto-1-1 633,148 *2
