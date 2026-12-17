@@ -5,8 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (2):
+Glitche w naprawie i w PR (4):
 - G-1398 · S4 · w PR · QA (testy przekrojowe) · Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
+- G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
+- G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
 - G-1412 · S3 · w PR · Simulation / ECS (sim) · Test „stops before Seki” nie wykrywa mutacji mijania gracza
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
@@ -679,8 +681,8 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1397 · S4 · zgłoszone · Simulation / ECS (sim) · police-call-system.ts blisko limitu 500 linii (491)
 - G-1398 · S4 · w PR · QA (testy przekrojowe) · Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
 - G-1399 · S4 · zgłoszone · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
-- G-1400 · S3 · zgłoszone · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
-- G-1401 · S4 · zgłoszone · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
+- G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
+- G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
 - G-1402 · S4 · zgłoszone · Infra / Build (tools) · test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - G-1403 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Podział budynku na szwie: building:part dostaje to samo id w obu kawałkach
 - G-1404 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Podział budynku na szwie: passages nie trafiają do kawałka <id>/<k>
