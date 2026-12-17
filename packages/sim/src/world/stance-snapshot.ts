@@ -59,6 +59,7 @@ const stanceOf = (e: Entity): StanceSnapshot | null => {
     ...(e.landing !== undefined ? { landing: e.landing } : {}),
     ...(e.jump ? { jump: { ...e.jump } } : {}),
     ...(e.climb?.settle ? { ladderSettle: ladderSettleOf(e.climb.ladder, e.climb.settle) } : {}),
+    ...(e.roll ? { roll: { t: e.roll.t, dir: { ...e.roll.dir }, cooldown: e.roll.cooldown } } : {}),
   };
   return e.perks ? { ...s, perks: { ...e.perks, dashDir: { ...e.perks.dashDir } } } : s;
 };
@@ -85,6 +86,7 @@ export const applyMotion = (e: Entity, s: EntitySnapshot): void => {
   if (st.landing !== undefined) e.landing = st.landing;
   if (st.jump) e.jump = { ...st.jump };
   if (st.perks) e.perks = { ...st.perks, dashDir: { ...st.perks.dashDir } };
+  if (st.roll) e.roll = { t: st.roll.t, dir: { ...st.roll.dir }, cooldown: st.roll.cooldown };
   // The step onto the rungs goes on (G-913); a climb without it is taken up by the ladder system.
   const ls = st.ladderSettle;
   if (ls) e.climb = { ladder: ls.ladder, speed: 0, settle: { from: { ...ls.from }, fromYaw: ls.fromYaw, y: ls.y, over: ls.over, duration: ls.duration, t: ls.t } };

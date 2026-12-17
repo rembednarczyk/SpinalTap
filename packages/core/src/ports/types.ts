@@ -33,6 +33,11 @@ export interface Transform {
   /** 1 while guarding with a melee weapon. Absent means 0. */
   readonly guard?: number;
   /**
+   * Seconds into the player's dodge roll (ADR-0126); absent outside it. The renderer plays the roll
+   * clip from it; the simulation moves her and keeps her crouched (`crouch` 1) through it.
+   */
+  readonly roll?: number;
+  /**
    * Vertical speed in m/s while airborne (a jump or a fall, ADR-0021); absent on the ground.
    * The rig tucks the legs on the way up, reaches for the ground on the way down and dips
    * on landing.

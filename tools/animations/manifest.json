@@ -367,6 +367,15 @@
       "file": "combat/Body Block.fbx",
       "mode": "pose",
       "fps": 15
+    },
+    "dodgeRoll": {
+      "file": "Action Adventure Pack (1)/falling to roll.fbx",
+      "mode": "pose",
+      "window": [
+        0.1,
+        1.17
+      ],
+      "hipsFrom": "first"
     }
   }
 }

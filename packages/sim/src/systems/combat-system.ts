@@ -27,6 +27,7 @@ import {
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { crouchOf } from "../world/hitboxes";
+import { rollEvades } from "../world/roll";
 import { chestOf, clearSight, hitscan, type HitscanResult, shotOrigin } from "../world/hitscan";
 import { LEVEL_GAP } from "../world/nav";
 import { groundOf } from "../world/ground";
@@ -182,7 +183,7 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
 /**
  * One pellet hits `target` in `zone`: a raised melee guard takes some of a shot from the front
  * (ADR-0019), `resolveAttack` draws the crit (one random number), the damage lands and any AI
- * hit is alerted. Returns whether the player was hurt. A dashing player is not there for the
+ * hit is alerted. Returns whether the player was hurt. A rolling (ADR-0126) or dashing player is not there for the
  * bullet (with Bullet Dance it flies back, ADR-0059), and a guard with the Tsubame reflex sends
  * it back instead (ADR-0033).
  */
@@ -193,6 +194,8 @@ const hitWithPellet = (
   { target, health, point, zone }: { target: Entity; health: NonNullable<Entity["health"]>; point: Vec3; zone: HitZone },
   rng: RandomPort,
 ): boolean => {
+  // The start of a dodge roll (ADR-0126): the bullet passes her by, with no dance.
+  if (rollEvades(target)) return false;
   if (target.player && (target.perks?.iframes ?? 0) > 0) {
     // Bullet Dance (ADR-0059): the bullet that meets her dash flies back along her aim.
     if (dancesBullet(ctx, target)) deflectShot(ctx, { shooter: shot.shooter, defender: target, at: point, weapon }, (e) => defenderOf(ctx, e), rng);

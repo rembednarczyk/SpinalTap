@@ -484,6 +484,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
     const difficulty = isObject(domain.difficulty) ? { difficulty: withParry(domain.difficulty) } : {};
     return { ...old, version: 63, ...pending, domain: { ...domain, ...difficulty } };
   },
+  // v63 -> v64 (ADR-0126): the player's dodge roll and its cooldown in her stance, optional. An older
+  // save has none, so only the version changes.
+  63: (old) => ({ ...old, version: 64 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */
