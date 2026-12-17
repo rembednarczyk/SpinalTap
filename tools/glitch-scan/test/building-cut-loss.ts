@@ -26,14 +26,23 @@ const onMap = (ring: readonly Pt[], districts: readonly Rect[]): { area: number;
 };
 
 /** The OSM buildings whose ground in the districts the game's outlines (by id, its pieces `<id>/<k>` summed) fall short of. */
-export const buildingCutLoss = (osm: readonly { readonly id: string; readonly ring: readonly Pt[] }[], drawn: ReadonlyMap<string, number>, districts: readonly Rect[]): Finding[] =>
-  osm.flatMap((b) => {
-    const game = drawn.get(b.id);
-    if (game === undefined) return [];
+export const buildingCutLoss = (osm: readonly { readonly id: string; readonly ring: readonly Pt[] }[], drawn: ReadonlyMap<string, number>, districts: readonly Rect[]): Finding[] => {
+  const outlines = new Set(osm.map((b) => b.id));
+  // A building across a seam is drawn as pieces `<id>/<k>` (T-395); a relation's own outer rings `r<id>/<k>` are outlines of their own.
+  const pieces = new Map<string, number>();
+  for (const [id, area] of drawn) {
+    const slash = id.lastIndexOf("/");
+    if (slash > 0 && !outlines.has(id)) pieces.set(id.slice(0, slash), (pieces.get(id.slice(0, slash)) ?? 0) + area);
+  }
+  return osm.flatMap((b) => {
+    const own = drawn.get(b.id);
+    if (own === undefined) return [];
+    const game = own + (pieces.get(b.id) ?? 0);
     const { area, at } = onMap(b.ring, districts);
     const lost = area - game;
     return lost > CUT_LOSS_MIN ? [{ at: `${Math.round(at.x)},${Math.round(at.z)}`, what: `${b.id}: ${Math.round(lost)} m² of ${Math.round(area)} m² on the map not drawn` }] : [];
   });
+};
 
 /** The game's ground (m²) by building id, its outlines summed. */
 export const drawnAreas = (buildings: readonly { readonly id: string; readonly ring: readonly Pt[] }[]): Map<string, number> => {

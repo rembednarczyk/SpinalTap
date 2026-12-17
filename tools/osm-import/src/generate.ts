@@ -127,7 +127,7 @@ const generateChunk = (
   spec: ChunkSpec,
   src: HeightSource,
   t: ChunkTerrain,
-  buildings: readonly (Area & { readonly edge?: EdgeCut })[],
+  buildings: readonly (Area & { readonly edge?: EdgeCut & { readonly of?: string } })[],
   bands: readonly (Band & { box: Rect })[],
   lines: readonly Line[],
   pois: ReturnType<typeof allPois>,
@@ -155,14 +155,17 @@ const generateChunk = (
   let withHoles = 0;
   for (const a of buildings) {
     if (!inRect(centroid(a.edge?.ring ?? a.ring), spec.rect)) continue;
-    const own = a.edge ? partsWithin(parts.get(a.id) ?? [], a.edge.rect) : parts.get(a.id);
-    const r = makeBuilding(a, { src, grid: t.grid, altitude, range: spec.district.defaultLevels, shopPoints, namedPoints, civicPoints, alone, towered }, own, a.edge?.ring);
-    if ("skipped" in r) {
+    // A piece `<id>/<k>` of a building across a seam (T-395) is its source building's: look, height, parts, venues.
+    const id = a.edge?.of ?? a.id;
+    const own = a.edge ? partsWithin(parts.get(id) ?? [], a.edge.rect) : parts.get(id);
+    const made = makeBuilding(id === a.id ? a : { ...a, id }, { src, grid: t.grid, altitude, range: spec.district.defaultLevels, shopPoints, namedPoints, civicPoints, alone, towered }, own, a.edge?.ring);
+    if ("skipped" in made) {
       skipped++;
       continue;
     }
+    const r = id === a.id ? made : { ...made, ok: { ...made.ok, id: a.id } };
     if (a.holes > 0) withHoles++;
-    const crowned = heights.orphans.has(a.id) || (parts.get(a.id)?.length ?? 0) > 0;
+    const crowned = heights.orphans.has(id) || (parts.get(id)?.length ?? 0) > 0;
     const lod1 = withLod1Height(r.ok, heights.lod1, crowned, a.edge && a.ring, altitude);
     const roofed = withLod2Roof(lod1, {
       ...(heights.lod2 ? { lod2: heights.lod2 } : {}),
@@ -175,7 +178,7 @@ const generateChunk = (
     const built = withSurfaceTop(roofed);
     // A building cut at the map's edge signs only the venues on its part on the map (G-556).
     const edge = a.edge?.rect;
-    const signs = edge ? venues.get(a.id)?.filter((v) => inRect(v.at, edge)) : venues.get(a.id);
+    const signs = edge ? venues.get(id)?.filter((v) => inRect(v.at, edge)) : venues.get(id);
     const ok = signs?.length ? { ...built, venues: signs.map((v) => venueOut(v, built)) } : built;
     // A building's parts follow it, in its chunk, wherever their own centroids fall.
     out.push(ok, ...r.lifted);
@@ -485,9 +488,12 @@ const generateMap = (
   // A building across the map's edge, centred off it, is cut at the edge rather than dropped (G-556);
   // the whole map's districts, so it is cut the same whichever chunks are built.
   const cut = edgeOutlines(buildings, DISTRICTS.map((d) => d.rect));
-  const placed = buildings.map((b) => {
+  // Its pieces in the other districts it crosses into (T-395) as buildings `<id>/<k>` of the same source (`edge.of`).
+  const placed = buildings.flatMap((b) => {
     const edge = cut.get(b.id);
-    return edge ? { ...b, edge } : b;
+    if (!edge) return [b];
+    const { more, ...first } = edge;
+    return [{ ...b, edge: first }, ...(more ?? []).map((m, k) => ({ ...b, id: `${b.id}/${k + 1}`, edge: { ...m, of: b.id } }))];
   });
   // Walls, fences and hedges (ADR-0077) clear of the buildings, carriageways, steps and the ways through them.
   const barriers = worldBarriers(data, lines, areas, { buildings, bands, lines, ...ruinTops(lod1) });

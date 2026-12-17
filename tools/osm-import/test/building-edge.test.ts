@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KRAKOWSKIE_CHUNKS } from "../src/tile-tables.ts";
 import { LUBLIN_CHUNKS } from "../../../packages/sim/src/content/lublin";
-import { MIN_EDGE_DEPTH, edgeDepth, edgeOutlines, joinedRect, piecesInRect } from "../src/building-edge.ts";
+import { MIN_EDGE_DEPTH, edgeDepth, edgeOutlines, piecesInRect } from "../src/building-edge.ts";
 import { ALL_CHUNKS } from "../src/config.ts";
 import { generate } from "../src/generate.ts";
 import { type Pt, signedArea } from "../src/geometry.ts";
@@ -67,18 +67,31 @@ describe("buildings across the map's edge (G-556)", () => {
     expect(piecesInRect(u, { minX: -100, minZ: -100, maxX: 100, maxZ: 100 })).toHaveLength(1);
   });
 
-  it("finds the rectangle two abutting districts make round a building off the map's edge (T-395)", () => {
+  it("cuts a building off the map's edge across two districts into a piece in each, the larger keeping its id (T-395)", () => {
     // Two districts meeting at z 160, the map's edge at x 1120: a building from z 70 to 240, x 1080 to 1200, centred off it.
     const south = { minX: 760, minZ: -240, maxX: 1120, maxZ: 160 };
     const north = { minX: 520, minZ: 160, maxX: 1120, maxZ: 790 };
     const ring = pts([1080, 70, 1200, 70, 1200, 240, 1080, 240]);
-    expect(joinedRect(ring, [south, north])).toEqual({ minX: 1080, minZ: 70, maxX: 1120, maxZ: 240 });
-    // Districts that do not tile the ring's box (a step in the edge) join nothing.
-    const stepped = { minX: 520, minZ: 160, maxX: 1100, maxZ: 790 };
-    expect(joinedRect(ring, [south, stepped])).toBeNull();
-    // The cut takes the largest piece in one district until a building across a seam gets a piece per district
-    // (T-395 open: VIVO joined reaches 79.7 m past its chunk, past BUILDING_OVERHANG).
-    expect(signedArea([...edgeOutlines([{ id: "w1", ring }], [south, north]).get("w1")!.ring])).toBeCloseTo(40 * 90, 6);
+    const cut = edgeOutlines([{ id: "w1", ring }], [south, north]).get("w1")!;
+    expect(cut.rect).toEqual(south);
+    expect(signedArea([...cut.ring])).toBeCloseTo(40 * 90, 6);
+    expect(cut.more?.map((m) => [m.rect, signedArea([...m.ring])])).toEqual([[north, 40 * 80]]);
+    // A piece under MIN_EDGE_DEPTH deep from the seam stays off, as at the map's edge.
+    const sliver = pts([1080, 70, 1200, 70, 1200, 162, 1080, 162]);
+    expect(edgeOutlines([{ id: "w2", ring: sliver }], [south, north]).get("w2")!.more).toBeUndefined();
+  });
+
+  it("draws VIVO r5601275 whole on the map, its piece in Podzamcze as r5601275/1 with the same look and roof (T-395)", () => {
+    const all = LUBLIN_CHUNKS.flatMap((c) => c.buildings.map((b) => ({ chunk: c.id, b })));
+    const main = all.find((x) => x.b.id === "r5601275")!;
+    const north = all.find((x) => x.b.id === "r5601275/1")!;
+    expect([main.chunk, north.chunk]).toEqual(["podwale-1-1", "podzamcze-2-0"]);
+    const zs = [main, north].flatMap(({ b }) => pts(b.outline).map((p) => p.z + b.z));
+    // OSM's outline from z 67.8 to 239.7 east to the map's edge x 1120.
+    expect(Math.min(...zs)).toBeLessThan(70);
+    expect(Math.max(...zs)).toBeGreaterThan(239);
+    expect(north.b.look).toBe(main.b.look);
+    expect(north.b.y + north.b.height).toBeCloseTo(main.b.y + main.b.height, 1);
   });
 
   it("keeps Cicha 3, 5, 6 and 8 in krakowskie-0-1, once in the city, inside the map", () => {

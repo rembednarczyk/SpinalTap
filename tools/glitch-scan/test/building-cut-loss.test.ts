@@ -22,5 +22,7 @@ describe("building-cut-loss (T-395)", () => {
     expect(buildingCutLoss([vivo], new Map([["r1", 40 * 170]]), [south, north])).toEqual([]);
     expect(buildingCutLoss([vivo], new Map([["r1", 40 * 170 - 19]]), [south, north])).toEqual([]);
     expect(buildingCutLoss([vivo], new Map(), [south, north])).toEqual([]);
+    // Drawn as a piece in each district (T-395): r1 and r1/1.
+    expect(buildingCutLoss([vivo], new Map([["r1", 40 * 90], ["r1/1", 40 * 80]]), [south, north])).toEqual([]);
   });
 });
