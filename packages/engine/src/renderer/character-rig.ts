@@ -111,6 +111,8 @@ export interface CharacterRig {
   roll: number | null;
   /** Off a ladder (ADR-0127, `Transform.ladderOut`): the way out over its top or the drop, and the seconds into it; null otherwise. */
   ladderOut: { readonly kind: "top" | "off"; readonly t: number } | null;
+  /** In cover (ADR-0129, `Transform.cover`): how far in, the speed along it and how low; null outside one. */
+  cover: { readonly amount: number; readonly lateral: number; readonly low: boolean } | null;
   /** 0..1 blend of the jump pose, eased in on take-off and out on landing. */
   airBlend: number;
   /** 0..1 knee dip after landing, stronger after a long drop; decays. */

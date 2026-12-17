@@ -8,6 +8,8 @@
  *    `heritage` or one of the listed buildings the map does not tag (`LISTED_BUILDINGS`). Three places on a wall:
  *    - `street`: a wall without glass from the ground up (a garage's, a short stretch of an
  *      outline), the piece from `STREET_LIFT` over the pavement;
+ *    - `pier`: a glazed wall at street level, between the ground floor's panes or under high ones
+ *      (`ground`, the renderer's `groundGlass`), `PANE_ROOM` off them and under the first floor;
  *    - `mural`: a firewall over its lower neighbour where no holo-ad may hang (`holoMayHang`),
  *      from `MURAL_LIFT` over the neighbour's top;
  *    - `plinth`: on the face of the plinth band the renderer draws round a building's foot
@@ -18,11 +20,12 @@
  *    A wall takes one piece per `WALL_STEP` of its length at most, by a hash of the building's
  *    place, the wall and the zone against the district's share.
  * 2. **A house number** (`addr:housenumber` of the building's outline in the map) on one wall
- *    without glass of its building facing the street of its `addr:street` (none without one), its plate
+ *    without glass of its building facing the street of its `addr:street` (none without one), with
+ *    none between the panes of a glazed one facing it, nearest its middle; its plate
  *    `PLATE_LIFT` over the pavement. The plate shows the map's number. Not on landmarks.
  * Every wall decal keeps `END_ROOM` from its wall's ends, its corners out of the neighbours taller
  * than it, its span off the venues' boards on the wall (`BOARD_ROOM`), its middle `PASSAGE_ROOM`
- * from a passage's axis and off a building with the game's doorways or passages, and an open
+ * past a passage's half width (the game's `PASSAGES`, as the glitch scan has it) and off a building with the game's doorways or passages, and an open
  * ground in front of it at street level (`FRONT`); its bottom stays over the paving under both its
  * ends. The rest (stickers, gully grates) is in `props-decals-street.ts`. No decal goes into a
  * block of the renderer's furniture (`blockOf`) the furniture leaves empty: it would be a mesh more.
@@ -37,6 +40,14 @@ import { addStreetDecals } from "./props-decals-street.ts";
 import { LISTED_BUILDINGS } from "./listed-buildings.ts";
 import { fnv, unit, yawOf } from "./props-place.ts";
 import type { Site } from "./props-site.ts";
+
+/** A pane of a wall's ground floor: metres along the wall from `a`, metres over its ground floor's line. */
+export interface WallPane {
+  readonly u0: number;
+  readonly u1: number;
+  readonly y0: number;
+  readonly y1: number;
+}
 
 /** A drawn wall of a building of the map (`decal-walls.ts` takes them from the renderer's frames). */
 export interface DecalWall {
@@ -60,6 +71,12 @@ export interface DecalWall {
   readonly blind: boolean;
   /** The facade shader paints no glass on it at all (`glassFree`). */
   readonly glassFree: boolean;
+  /**
+   * The ground floor of a glazed wall as the facade shader paints it (`groundGlass`): its panes and
+   * its height over `base` (the first floor's panes start over it). Absent on a wall without glass
+   * and where the layout is not known (a church's lancets): such a wall takes graffiti on its plinth band only.
+   */
+  readonly ground?: { readonly panes: readonly WallPane[]; readonly height: number };
   /** A holo-ad may hang on it (`holoMayHang`). */
   readonly holo: boolean;
   /** The renderer's plinth band round the building's foot (world y), or null (`plinthBand`). */
@@ -91,9 +108,14 @@ export interface DecalContext {
    * its own, so a decal goes only into a block the furniture fills (no mesh more, ADR-0058).
    */
   readonly blockOf?: (p: Pt) => string;
+  /**
+   * The game's passages with their widths (`PASSAGES`: the hand-made ones too, which the chunks'
+   * passages of `Site` lack): a wall decal keeps `PASSAGE_ROOM` past a passage's half width.
+   */
+  readonly passages?: readonly { readonly from: Pt; readonly to: Pt; readonly width: number }[];
 }
 
-export type DecalZone = "street" | "mural" | "plinth";
+export type DecalZone = "street" | "pier" | "mural" | "plinth";
 
 /** Share of the walls of each zone that take a piece, by district (ADR-0058: the districts' character). */
 export const PAINT: Readonly<Record<string, number>> = {
@@ -104,6 +126,7 @@ export const PAINT: Readonly<Record<string, number>> = {
 };
 const ZONE_SHARE: Readonly<Record<DecalZone, number>> = {
   street: 0.8,
+  pier: 0.5,
   mural: 0.55,
   plinth: 0.4,
 };
@@ -126,6 +149,10 @@ const PLINTH_FOOT = 0.12;
 const PLINTH_HEAD = 0.05;
 /** A piece on the wall itself keeps this far over the plinth band's top (m). */
 export const BAND_ROOM = 0.05;
+/** From a pane's edge and under the first floor (m): over the shader's mask's 5 cm samples and the place's 1 cm rounding. */
+export const PANE_ROOM = 0.1;
+/** The widest piece between the panes (m). */
+const PIER_WIDTH = 2.4;
 /** A piece per this much wall at most (m). */
 export const WALL_STEP = 9;
 /** A house plate's bottom over the pavement (m), and how far in front of its wall a street's axis may run. */
@@ -214,6 +241,7 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
   if (taken.some((b) => b.u0 < u1 + DECAL_ROOM && b.u1 > u0 - DECAL_ROOM && b.bottom < top + DECAL_ROOM && b.top > bottom - DECAL_ROOM)) return "decal";
   if (w.passages || site.nearPassage(at, PASSAGE_ROOM)) return "passage";
+  if (ctx.passages?.some((p) => segmentDistance(at.x, at.z, p.from.x, p.from.z, p.to.x, p.to.z) < p.width / 2 + PASSAGE_ROOM)) return "passage";
   if (street && !site.standable(pointOn(w, s.u, FRONT))) return "front";
   taken.push({ u0, u1, bottom, top });
   return {
@@ -226,8 +254,69 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
   };
 };
 
+/**
+ * The highest a decal from u0 to u1 may reach on a glazed wall (world y): `PANE_ROOM` under the
+ * lowest pane beside or over it and under the first floor; -Infinity on a wall of unknown panes.
+ */
+export const paneCap = (w: DecalWall, u0: number, u1: number): number => {
+  if (!w.ground) return -Infinity;
+  const near = w.ground.panes.filter((p) => p.u0 < u1 + PANE_ROOM && p.u1 > u0 - PANE_ROOM);
+  return w.base + Math.min(w.ground.height, ...near.map((p) => p.y0)) - PANE_ROOM;
+};
+
+/** The stretches from s0 to s1 clear of the panes that start under `y` over the ground floor, `PANE_ROOM` round them. */
+const clearOfPanes = (panes: readonly WallPane[], y: number, s0: number, s1: number): [number, number][] => {
+  const out: [number, number][] = [];
+  let u = s0;
+  const blocked = panes
+    .filter((p) => p.y0 < y)
+    .map((p): [number, number] => [p.u0 - PANE_ROOM, p.u1 + PANE_ROOM])
+    .sort((p, q) => p[0] - q[0]);
+  for (const [a, b] of blocked) {
+    if (a > u) out.push([u, Math.min(a, s1)]);
+    u = Math.max(u, b);
+  }
+  if (u < s1) out.push([u, s1]);
+  return out.filter(([a, b]) => b > a);
+};
+
+/**
+ * The graffiti of a glazed wall at street level (`pier`): in each slot taken by hash, a piece in the
+ * widest stretch of it clear of the panes it would reach (between the windows, or under the high
+ * panes of a warehouse), its top under the panes over it and under the first floor (`paneCap`).
+ */
+const pierSpots = (w: DecalWall, ctx: DecalContext, key: string): WallSpot[] => {
+  const g = w.ground;
+  if (!g) return [];
+  const share = (PAINT[w.district] ?? 0) * ZONE_SHARE.pier;
+  const count = Math.max(1, Math.floor(w.length / WALL_STEP));
+  const slot = w.length / count;
+  const overBand = (w.band?.top ?? -Infinity) + BAND_ROOM;
+  const out: WallSpot[] = [];
+  for (let k = 0; k < count; k++) {
+    const kk = `${key}:pier:${k}`;
+    if (unit(kk) >= share) continue;
+    const [s0, s1] = [k * slot + END_ROOM, (k + 1) * slot - END_ROOM];
+    const tall = 0.5 + unit(`${kk}:h`) * 1.1;
+    const reach = Math.max(pavingUnder(ctx, w, s0, s1) + STREET_LIFT, overBand) + tall + PANE_ROOM - w.base;
+    const stretch = clearOfPanes(g.panes, reach, s0, s1).sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0];
+    if (!stretch) continue;
+    const room = stretch[1] - stretch[0];
+    const maxW = Math.min(PIER_WIDTH, room);
+    if (maxW < 0.6) continue;
+    const width = dmDown(0.6 + unit(`${kk}:w`) * (maxW - 0.6));
+    const u = stretch[0] + width / 2 + unit(`${kk}:u`) * (room - width);
+    const bottom = Math.max(pavingUnder(ctx, w, u - width / 2, u + width / 2) + STREET_LIFT, overBand);
+    const top = Math.min(w.top - TOP_ROOM, bottom + tall, paneCap(w, u - width / 2, u + width / 2));
+    const d = fnv(`${kk}:d`) % GRAFFITI_DESIGNS;
+    out.push({ kind: "graffiti", u, width, bottom, top, variant: (lift, height) => graffitiVariant({ design: d, width, height, lift }), maxLift: GRAFFITI_MAX_LIFT });
+  }
+  return out;
+};
+
 /** The graffiti spots of a wall in a zone, by hash: its size from the room the zone leaves. */
 const graffitiSpots = (w: DecalWall, zone: DecalZone, ctx: DecalContext, key: string): WallSpot[] => {
+  if (zone === "pier") return pierSpots(w, ctx, key);
   const share = (PAINT[w.district] ?? 0) * ZONE_SHARE[zone];
   const count = Math.max(1, Math.floor(w.length / WALL_STEP));
   const out: WallSpot[] = [];
@@ -271,13 +360,19 @@ const graffitiSpots = (w: DecalWall, zone: DecalZone, ctx: DecalContext, key: st
 };
 
 /** The zones a wall offers graffiti. */
-export const zonesOf = (w: DecalWall): DecalZone[] => [...(w.glassFree && !w.blind ? ["street" as const] : []), ...(w.glassFree && w.blind && !w.holo ? ["mural" as const] : []), "plinth"];
+export const zonesOf = (w: DecalWall): DecalZone[] => [
+  ...(w.glassFree && !w.blind ? ["street" as const] : []),
+  ...(w.glassFree && w.blind && !w.holo ? ["mural" as const] : []),
+  "plinth",
+  // Last: the pieces between the panes go round those of the plinth band.
+  ...(!w.glassFree && !w.blind && w.ground ? ["pier" as const] : []),
+];
 
-/** The names of the streets whose axes run in front of the wall's middle, within `STREET_REACH`. */
-export const streetsInFront = (site: Site, w: DecalWall): Set<string> => {
+/** The names of the streets whose axes run in front of the wall at u (its middle by default), within `STREET_REACH`. */
+export const streetsInFront = (site: Site, w: DecalWall, u = w.length / 2): Set<string> => {
   const out = new Set<string>();
   for (let d = 1; d <= STREET_REACH; d += 1) {
-    const q = pointOn(w, w.length / 2, d);
+    const q = pointOn(w, u, d);
     for (const st of site.streets) {
       for (let k = 0; k + 1 < st.line.length; k++) {
         const a = st.line[k]!;
@@ -289,38 +384,53 @@ export const streetsInFront = (site: Site, w: DecalWall): Set<string> => {
   return out;
 };
 
+/** A house plate on a wall at u, `PLATE_LIFT` over the paving and over the plinth band; null where it would rise out of sight or reach a pane. */
+const plateAt = (w: DecalWall, u: number, ctx: DecalContext, no: NonNullable<ReturnType<typeof parseHouseNumber>>): WallSpot | null => {
+  const half = HOUSE_PLATE.width / 2;
+  const paving = pavingUnder(ctx, w, u - half, u + half);
+  const bottom = Math.max(paving + PLATE_LIFT, (w.band?.top ?? -Infinity) + BAND_ROOM);
+  // A plinth band high over a steep street would lift the plate out of a passer-by's sight.
+  if (bottom > paving + PLATE_HIGHEST) return null;
+  const top = Math.min(bottom + HOUSE_PLATE.height + 0.1, w.top - 0.2);
+  if (!w.glassFree && paneCap(w, u - half, u + half) < top) return null;
+  return { kind: "house-plate", u, width: HOUSE_PLATE.width, bottom, top, variant: (lift) => plateVariant({ ...no, lift }), maxLift: PLATE_MAX_LIFT };
+};
+
 /**
  * The house plate of a building: on its longest wall without glass that faces the street of its
- * `addr:street`; none without one (a plate shows the number alone, so on a wall of another street it
- * would read as that street's: T-125).
+ * `addr:street`; with none, between the panes of its longest glazed wall facing it that has room,
+ * nearest the wall's middle, the street in front of the plate itself. None without `addr:street`
+ * (a plate shows the number alone, so on a wall of another street it would read as that
+ * street's: T-125).
  */
 const plateSpot = (site: Site, walls: readonly DecalWall[], tags: Tags, ctx: DecalContext): { w: DecalWall; s: WallSpot } | null => {
   const no = parseHouseNumber(tags["addr:housenumber"]);
   if (!no) return null;
-  const fits = walls.filter((w) => !w.landmark && w.glassFree && !w.blind && w.length >= HOUSE_PLATE.width + 2 * END_ROOM);
+  const fits = walls.filter((w) => !w.landmark && (w.glassFree || w.ground) && !w.blind && w.length >= HOUSE_PLATE.width + 2 * END_ROOM);
   const street = tags["addr:street"];
   if (!street) return null;
   const facing = fits.filter((w) => streetsInFront(site, w).has(street));
   facing.sort((p, q) => q.length - p.length);
-  const pick = facing[0];
-  if (!pick) return null;
-  const u = pick.length / 2;
-  const paving = pavingUnder(ctx, pick, u - HOUSE_PLATE.width / 2, u + HOUSE_PLATE.width / 2);
-  const bottom = Math.max(paving + PLATE_LIFT, (pick.band?.top ?? -Infinity) + BAND_ROOM);
-  // A plinth band high over a steep street would lift the plate out of a passer-by's sight.
-  if (bottom > paving + PLATE_HIGHEST) return null;
-  return {
-    w: pick,
-    s: {
-      kind: "house-plate",
-      u,
-      width: HOUSE_PLATE.width,
-      bottom,
-      top: Math.min(bottom + HOUSE_PLATE.height + 0.1, pick.top - 0.2),
-      variant: (lift) => plateVariant({ ...no, lift }),
-      maxLift: PLATE_MAX_LIFT,
-    },
-  };
+  const plain = facing.find((w) => w.glassFree);
+  if (plain) {
+    const s = plateAt(plain, plain.length / 2, ctx, no);
+    return s ? { w: plain, s } : null;
+  }
+  const half = HOUSE_PLATE.width / 2;
+  for (const w of facing) {
+    const mid = w.length / 2;
+    const us = clearOfPanes(w.ground?.panes ?? [], Infinity, END_ROOM, w.length - END_ROOM)
+      .filter(([a, b]) => b - a >= HOUSE_PLATE.width)
+      .map(([a, b]) => Math.min(Math.max(mid, a + half), b - half))
+      .sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid))
+      // A pier far off the middle of a wide pane may no longer face the street the middle faces.
+      .filter((u) => streetsInFront(site, w, u).has(street));
+    for (const u of us) {
+      const s = plateAt(w, u, ctx, no);
+      if (s) return { w, s };
+    }
+  }
+  return null;
 };
 
 export interface DecalsOut {

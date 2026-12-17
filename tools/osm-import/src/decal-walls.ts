@@ -7,13 +7,16 @@
  * renderer's modules: Node loads it through Vite's module runner (`props-build.ts`), the tests directly.
  */
 import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, plinthBand } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
+import { groundGlass } from "../../../packages/engine/src/renderer/mapcity/door-slots";
 import { cellKey } from "../../../packages/engine/src/renderer/mapcity/map-index";
 import { PROP_BLOCK } from "../../../packages/engine/src/renderer/mapcity/prop-shapes";
 import { isPoleLamp } from "../../../packages/engine/src/renderer/mapcity/utility-poles";
 import { holoMayHang } from "../../../packages/engine/src/renderer/mapcity/sign-plan";
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
+/** The game's passages with their widths (hand-made and the map's), which the wall decals keep off. */
+export { PASSAGES } from "../../../packages/sim/src/content/lublin/sites";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
-import type { DecalWall } from "./props-decals.ts";
+import type { DecalWall, WallPane } from "./props-decals.ts";
 import { type DrawnView, cityFrames, framedBoards } from "./venue-boards.ts";
 
 /**
@@ -25,6 +28,18 @@ import { type DrawnView, cityFrames, framedBoards } from "./venue-boards.ts";
  * pins the GLSL this rule reads.
  */
 export const glassFree = (f: FacadeFrame, w: Wall): boolean => metaStorey(frameWallMeta(f, w)[0]) < 0.05;
+
+/**
+ * The ground floor of a glazed wall as the shader paints it (`groundGlass`, the slots of the doors'
+ * port, ADR-0058 stage 9): its panes, and its height over the ground floor's line, the shader's
+ * `storey * 1.25` (`facadeDecode`). Undefined on a wall without glass and where `groundGlass` gives no
+ * pane on a glazed wall (a church's lancets, a hidden wall): the rules take no pier there.
+ */
+export const wallGround = (f: FacadeFrame, w: Wall): { panes: WallPane[]; height: number } | undefined => {
+  if (glassFree(f, w)) return undefined;
+  const panes = groundGlass(f, w).map(({ u0, u1, y0, y1 }) => ({ u0, u1, y0, y1 }));
+  return panes.length > 0 ? { panes, height: metaStorey(frameWallMeta(f, w)[0]) * 1.25 } : undefined;
+};
 
 /** The map's building of a view, by its centre (`chunkBuildings` puts the view's entity there). */
 const buildingIds = (): Map<string, { id: string; district: string }> => {
@@ -52,6 +67,7 @@ export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
       // its three samples (`coveredTo`) takes none either: a decal's spot along it may lie within the
       // neighbour, though the renderer draws the open stretches of such a wall (`hiddenWall`, G-959).
       if ((w.blind && w.coveredTo >= f.top - 0.1) || w.edge) return [];
+      const ground = wallGround(f, w);
       return [
         {
           building,
@@ -69,6 +85,7 @@ export const cityDecalWalls = (views: readonly DrawnView[]): DecalWall[] => {
           from: w.blind ? Math.max(w.coveredTo, f.b.foot) : f.b.foot,
           blind: w.blind,
           glassFree: glassFree(f, w),
+          ...(ground ? { ground } : {}),
           holo: holoMayHang(f, w),
           band: plinthBand(f.b),
           passages: (f.b.passages?.length ?? 0) + (f.b.doorways?.length ?? 0) > 0,
