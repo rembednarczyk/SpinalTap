@@ -98,6 +98,8 @@ export interface CharacterRig {
   deathGround: number;
   /** Vertical speed last frame while airborne, null on the ground (ADR-0021). */
   lastAir: number | null;
+  /** Seconds into a dodge roll (ADR-0126, `Transform.roll`), null outside one. */
+  roll: number | null;
   /** 0..1 blend of the jump pose, eased in on take-off and out on landing. */
   airBlend: number;
   /** 0..1 knee dip after landing, stronger after a long drop; decays. */

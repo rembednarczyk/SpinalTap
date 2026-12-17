@@ -3,6 +3,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { poseFists, punchTaken } from "./fist-clips";
+import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
@@ -169,6 +170,12 @@ const poseAir = (rig: CharacterRig, speed: number, dt: number): number => {
   return a ? layPose(rig, a.frame, a.w, freeArms(rig), true) : 0;
 };
 
+/** A dodge roll (`roll-clips.ts`, ADR-0126): the whole body, its hips' height only; the arms that hold something keep it. */
+const poseRoll = (rig: CharacterRig): number => {
+  const r = rollFrame(rig);
+  return r ? layPose(rig, r.frame, r.w, freeArms(rig), false, { hips: "height" }) : 0;
+};
+
 /** A shot's kick (`recoil.ts`): the torso and the head jolt back about the hips. */
 const poseRecoil = (rig: CharacterRig, dt: number): number => {
   const kick = stepRecoil(rig, dt);
@@ -202,7 +209,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.idle = 0;
     s.hit = null;
   }
-  const shift = alive ? poseIdle(rig, s, target, dt) + poseFists(rig, Math.max(0, 1 - speed / STANDING)) + poseAir(rig, speed, dt) + poseHit(rig, s, dt) + poseRecoil(rig, dt) : 0;
+  const shift = alive ? poseIdle(rig, s, target, dt) + poseFists(rig, Math.max(0, 1 - speed / STANDING)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseHit(rig, s, dt) + poseRecoil(rig, dt) : 0;
   if (alive) poseLadder(rig);
   rig.body.position.x += shift - s.shift;
   s.shift = shift;

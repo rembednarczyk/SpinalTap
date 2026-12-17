@@ -44,7 +44,8 @@ interface Sampled {
   readonly bind: ReadonlyMap<string, readonly number[]>;
 }
 
-const sample = (file: string, fps: number, turned = false): Sampled => {
+/** `span`: the seconds of the clip to keep, `[from, to]` (ADR-0126: a roll cut out of a fall); the whole clip without it. */
+const sample = (file: string, fps: number, turned = false, span?: readonly [number, number]): Sampled => {
   const buf = readFileSync(file);
   const group = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), "");
   const clip = group.animations[0];
@@ -65,7 +66,9 @@ const sample = (file: string, fps: number, turned = false): Sampled => {
   const bind = Object.fromEntries(Object.keys(TURNS).map((k) => [k, node(k).getWorldQuaternion(new THREE.Quaternion()).invert()])) as Record<keyof typeof TURNS, THREE.Quaternion>;
   const mixer = new THREE.AnimationMixer(group);
   mixer.clipAction(clip).play();
-  const frames = Math.max(1, Math.round(clip.duration * fps));
+  const [from, to] = span ?? [0, clip.duration];
+  const duration = to - from;
+  const frames = Math.max(1, Math.round(duration * fps));
   const paths = new Map<string, number[]>(Object.keys(POINTS).map((k) => [k, []]));
   const turns = { head: [] as number[] };
   const v = new THREE.Vector3();
@@ -90,12 +93,12 @@ const sample = (file: string, fps: number, turned = false): Sampled => {
     return [q.x, -q.y, -q.z, q.w];
   };
   for (let f = 0; f < frames; f++) {
-    pose((f * clip.duration) / frames);
+    pose(from + (f * duration) / frames);
     for (const k of Object.keys(POINTS)) paths.get(k)!.push(...where(k));
     for (const k of Object.keys(TURNS) as (keyof typeof TURNS)[]) turns[k].push(...turn(k));
   }
-  pose(clip.duration - 1e-4);
-  return { cycle: clip.duration, frames, paths, turns, hipsEnd: where("hips"), bind: bindAt };
+  pose(span ? to : clip.duration - 1e-4);
+  return { cycle: duration, frames, paths, turns, hipsEnd: where("hips"), bind: bindAt };
 };
 
 const pick = <K extends string>(s: Sampled, keys: readonly K[]): Record<K, readonly number[]> => Object.fromEntries(keys.map((k) => [k, s.paths.get(k)!])) as Record<K, readonly number[]>;
@@ -107,7 +110,17 @@ if (!dir) throw new Error("usage: node tools/animations/src/import.ts <dir with 
 const onlyAt = process.argv.indexOf("--only");
 const only = onlyAt > 0 ? new Set((process.argv[onlyAt + 1] ?? "").split(",").filter(Boolean)) : null;
 type Source = string | { readonly file: string; readonly mirror: boolean };
-type BodySource = { readonly file: string; readonly mode: BodyMode; readonly fps?: number; readonly turn?: boolean; readonly hipsFrom?: HipsFrom; readonly inPlace?: boolean };
+type BodySource = {
+  readonly file: string;
+  readonly mode: BodyMode;
+  readonly fps?: number;
+  readonly turn?: boolean;
+  readonly hipsFrom?: HipsFrom;
+  readonly inPlace?: boolean;
+  /** Seconds of the file where the clip starts and ends (cut out of a longer one); the whole file without them. */
+  readonly from?: number;
+  readonly to?: number;
+};
 const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8")) as { clips: Record<string, Source>; body: Record<string, BodySource> };
 
 const legs: Record<string, LegClip> = {};
@@ -148,14 +161,14 @@ for (const [name, src] of Object.entries(manifest.body)) {
     if (bodyKept!.clips[name]) [body[name], bodySources[name]] = [bodyKept!.clips[name]!, bodyKept!.sources[name] ?? ""];
     continue;
   }
-  const s = sample(join(dir, src.file), src.fps ?? 30, src.turn ?? false);
+  const s = sample(join(dir, src.file), src.fps ?? 30, src.turn ?? false, src.from !== undefined && src.to !== undefined ? [src.from, src.to] : undefined);
   const bind = { hips: s.bind.get("hips")!, neck: s.bind.get("neck")!, shoulderL: s.bind.get("shoulderL")!, shoulderR: s.bind.get("shoulderR")! };
   const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, neck: s.paths.get("neck")!, bind, head: s.turns.head, arms: pick(s, ARM_POINTS), legs: pick(s, LEG_JOINTS) };
   if (src.inPlace) {
     const { raw: still, turn } = withoutTurn(raw);
     body[name] = { ...toBodyClip(still, src.mode, src.hipsFrom), turn: Math.round(turn * 1000) / 1000 };
   } else body[name] = toBodyClip(raw, src.mode, src.hipsFrom);
-  bodySources[name] = src.file;
+  bodySources[name] = src.from !== undefined ? `${src.file} (${src.from}-${src.to} s)` : src.file;
 }
 writeFileSync(out("leg-clips.generated.ts"), legClipsModule(legs, legSources));
 writeFileSync(out("body-clips.generated.ts"), bodyClipsModule(body, bodySources));

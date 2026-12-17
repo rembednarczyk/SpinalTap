@@ -63,6 +63,7 @@ Strzelba (jeśli osobna): Shotgun Idle, Shoot Shotgun, Shotgun Reload.
 1. Punching (2–3 ciosy), Cross Punch, Hook
 2. Melee: Stab / Knife Attack, Sword Slash (pod pałkę/ostrze), Kick
 3. Block / Blocking, Dodge (unik w bok i do tyłu)
+   - Przewrotka (ADR-0126, 17.12): „falling to roll” z `Action Adventure Pack (1)`, wpis `dodgeRoll` przycięty polami `from`/`to` manifestu do 0,1–1,17 s (sam przewrót, bez spadania); alternatywa „standing dive forward” z `Pro Longbow Pack` (szczupak).
 4. Hit Reaction (trafienie z przodu, z tyłu), Big Hit / Knocked Down
 5. Takedown / chwyt od tyłu: szukać haseł Choke, Grab, Stealth Kill (dwa klipy: atakujący i ofiara, jeśli są w parze)
 6. Getting Up (wstawanie po powaleniu)
