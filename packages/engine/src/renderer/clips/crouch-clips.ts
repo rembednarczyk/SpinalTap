@@ -4,6 +4,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { kneelLegs } from "./kneel-legs";
 import { RIG_LEG } from "./leg-pose";
 import { figureSeed, layPose } from "./pose-lay";
 
@@ -16,7 +17,8 @@ import { figureSeed, layPose } from "./pose-lay";
  * `hipsFrom: "stand"`), laid no deeper than the walk's crouch: the kneel is scaled (`depth`) to the
  * crouch's drop, and the chest and the head keep the crouch's lean (the rifle kneel's leans some
  * 28° further, 10 cm lower at the eyes), so her eyes stay where the simulation's crouched eye is
- * (`eyeHeightAt`, G-1095) and her figure as tall as its crouched one: the clips give the legs and the arms. A move starts at the point of its clip where the hips
+ * (`eyeHeightAt`, G-1095) and her figure as tall as its crouched one: the clips give the arms, and
+ * the legs on the way down and up; kneeling, the legs are solved onto the ground (`kneel-legs.ts`). A move starts at the point of its clip where the hips
  * are as high as they were shown, so a quick tap, a rise cut short or a crouch again half way up do
  * not jump; the rise holds its last frame as it eases out. Walking crouched, the leg clips have it
  * (`leg-pose.ts`); the kneel eases out as the figure moves.
@@ -50,8 +52,16 @@ const KNEEL = (() => {
   return sum / frames;
 })();
 
-/** How deep the clips are laid for this rig: the kneel as low as its full crouch, no lower. */
-export const crouchDepth = (rig: CharacterRig): number => Math.min(1, Math.max(0, fullCrouchDrop(rig) / (KNEEL * RIG_LEG)));
+const depths = new WeakMap<CharacterRig, { readonly hip: number; readonly depth: number }>();
+/** How deep the clips are laid for this rig: the kneel as low as its full crouch, no lower. Kept per rig while its build (hips' height) stays. */
+export const crouchDepth = (rig: CharacterRig): number => {
+  const hip = rig.legL.position.y;
+  const kept = depths.get(rig);
+  if (kept?.hip === hip) return kept.depth;
+  const depth = Math.min(1, Math.max(0, fullCrouchDrop(rig) / (KNEEL * RIG_LEG)));
+  depths.set(rig, { hip, depth });
+  return depth;
+};
 
 /** The time in `clip` at which its hips, laid `depth` deep, are nearest `y` (the rig's units); the earliest of equals. */
 const timeAtHeight = (clip: BodyClip, y: number, depth: number): number => {
@@ -62,13 +72,13 @@ const timeAtHeight = (clip: BodyClip, y: number, depth: number): number => {
   return (best * clip.cycle) / clip.frames;
 };
 
-/** The frame of the crouch and whether it is easing out (the rise over); null standing. */
-const frameOf = (rig: CharacterRig, s: CrouchState): { readonly frame: BodyFrame; readonly out: boolean } | null => {
+/** The frame of the crouch, whether it is easing out (the rise over) and how far down on the knee it is (0..1); null standing. */
+const frameOf = (rig: CharacterRig, s: CrouchState): { readonly frame: BodyFrame; readonly out: boolean; readonly kneel: number } | null => {
   const { crouchDown: down, crouchUp: up, crouchIdle: idle } = BODY_CLIPS;
-  if (s.move === "up") return { frame: sampleBody(up, s.t, false), out: s.t >= up.cycle };
+  if (s.move === "up") return { frame: sampleBody(up, s.t, false), out: s.t >= up.cycle, kneel: Math.max(0, 1 - s.t / up.cycle) };
   if (s.crouch < HALF) return null;
-  if (s.move === "down" && s.t < down.cycle) return { frame: sampleBody(down, s.t, false), out: false };
-  return { frame: sampleBody(idle, rig.time + figureSeed(rig) * idle.cycle, true), out: false };
+  if (s.move === "down" && s.t < down.cycle) return { frame: sampleBody(down, s.t, false), out: false, kneel: s.t / down.cycle };
+  return { frame: sampleBody(idle, rig.time + figureSeed(rig) * idle.cycle, true), out: false, kneel: 1 };
 };
 
 /** Which move the crouch `c` starts, from `before`: down past half way, up back below it. */
@@ -122,5 +132,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   else s.off *= Math.exp(-dt * EASE);
   b.position.y += s.off;
   s.shown = b.position.y;
+  // The clip's legs were bent for its deeper kneel: down on the knee, they go onto the ground.
+  kneelLegs(rig, s.w * f.kneel * f.kneel);
   return x;
 };

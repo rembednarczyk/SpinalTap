@@ -1,6 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { Scene, type Vector3 } from "../src/babylon";
+import { Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { fullCrouchDrop } from "../src/renderer/character-animation";
 import { type CharacterRig, animateRig, buildHeroine } from "../src/renderer/characters";
@@ -32,6 +32,11 @@ const world = (r: CharacterRig, n: CharacterRig["head"]): Vector3 => {
   return n.computeWorldMatrix(true).getTranslation().clone();
 };
 const hips = (r: CharacterRig): number => world(r, r.legL).y;
+/** The ankle at the end of the shin (the rig's 0.42 m), in the world. */
+const ankle = (r: CharacterRig, knee: CharacterRig["kneeL"]): Vector3 => {
+  r.root.computeWorldMatrix(true);
+  return Vector3.TransformCoordinates(new Vector3(0, -0.42, 0), knee.computeWorldMatrix(true));
+};
 
 /**
  * Plays `held`: per span, whether crouch is held down and for how many seconds, the simulation's
@@ -61,12 +66,19 @@ describe("crouched still, down on one knee from the clips (ADR-0090 point 15)", 
   it("kneels as low as the crouch, one knee down, and gets up", () => {
     const r = buildHeroine(scene, materials, "kneeler");
     const stand = play(r, [[false, 1]]).at(-1)!;
-    play(r, [[true, 1.5]]);
+    const ankleStand = Math.min(ankle(r, r.kneeL).y, ankle(r, r.kneeR).y);
+    play(r, [[true, 2]]);
     const knee = (n: CharacterRig["kneeL"]) => world(r, n).y;
     expect(Math.abs(procedural("kneeler-proc") - hips(r))).toBeLessThan(0.02);
     expect(stand - hips(r)).toBeGreaterThan(-fullCrouchDrop(r) - 0.03);
     // One knee lower than the other, as in a kneel (the procedural crouch keeps them level).
     expect(Math.abs(knee(r.kneeL) - knee(r.kneeR))).toBeGreaterThan(0.08);
+    // On the ground: the foot in front stands where a standing foot does (within 6 cm), the knee behind
+    // is down by the ground, and the foot behind it no higher than a toe's height.
+    const [front, back] = knee(r.kneeL) > knee(r.kneeR) ? [r.kneeL, r.kneeR] : [r.kneeR, r.kneeL];
+    expect(Math.abs(ankle(r, front).y - ankleStand), "front foot").toBeLessThan(0.06);
+    expect(knee(back), "back knee").toBeLessThan(0.15);
+    expect(ankle(r, back).y - ankleStand, "back foot").toBeLessThan(0.08);
     const ys = play(r, [[false, 0.5]]);
     // Half a second into the rise it is on its way up, not yet standing.
     expect(stand - ys.at(-1)!).toBeGreaterThan(0.05);
