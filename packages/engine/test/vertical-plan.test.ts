@@ -150,9 +150,23 @@ describe("over the streets (ADR-0051)", () => {
 
   it("puts a few footbridges over the busy streets of the whole city", () => {
     const frames = lublin();
-    const index = new Map<number, FacadeFrame>(frames.map((f) => [f.b.id, f]));
+    // The frames by the 32 m cells their reach (the box's half diagonal at most) covers, in the frames' order: the
+    // first frame round a point is the one a scan of them all finds (ADR-0114 E5: 3.7 s a scan, 20 s in CI).
+    const CELL = 32;
+    const grid = new Map<string, FacadeFrame[]>();
+    for (const f of frames) {
+      const { cx, cz, halfLong, halfShort } = f.box;
+      const reach = halfLong + halfShort;
+      for (let i = Math.floor((cx - reach) / CELL); i <= Math.floor((cx + reach) / CELL); i++)
+        for (let j = Math.floor((cz - reach) / CELL); j <= Math.floor((cz + reach) / CELL); j++) {
+          const key = `${i},${j}`;
+          const cell = grid.get(key);
+          if (cell) cell.push(f);
+          else grid.set(key, [f]);
+        }
+    }
     const at: AcrossAt = (x, z, self) => {
-      for (const f of index.values()) {
+      for (const f of grid.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []) {
         if (f.b.id === self) continue;
         const r = f.box;
         if (Math.abs(x - r.cx) > r.halfLong + r.halfShort || Math.abs(z - r.cz) > r.halfLong + r.halfShort) continue;
@@ -160,14 +174,15 @@ describe("over the streets (ADR-0051)", () => {
       }
       return null;
     };
-    const spans = frames.flatMap((f) => findSpans(f, at));
+    const byFrame = frames.map((f) => findSpans(f, at));
+    const spans = byFrame.flat();
     const bridges = spans.filter((s) => spanFootbridge(s) !== null).length;
     expect(spans.length).toBeGreaterThan(100);
     expect(bridges).toBeGreaterThanOrEqual(3);
     expect(bridges).toBeLessThanOrEqual(15);
     // One building hangs no two footbridges over one crossing (ADR-0114 E5: 8 and 21 m apart before).
-    for (const f of frames) {
-      const mids = findSpans(f, at)
+    for (const own of byFrame) {
+      const mids = own
         .filter((s) => spanFootbridge(s) !== null)
         .map((s) => ({ x: (s.a.x + s.b.x) / 2, z: (s.a.z + s.b.z) / 2 }));
       for (const [i, m] of mids.entries()) for (const n of mids.slice(i + 1)) expect(Math.hypot(m.x - n.x, m.z - n.z)).toBeGreaterThanOrEqual(FOOTBRIDGE_GAP);
