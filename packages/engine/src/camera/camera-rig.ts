@@ -225,6 +225,11 @@ export class CameraRig {
     this.meleeView.start(strike, windup, recovery);
   }
 
+  /** Bare fists parried a blow (ADR-0125 etap 3b): the left forearm sweeps out in the frame. */
+  parry(): void {
+    this.meleeView.parry();
+  }
+
   /**
    * Stand-ins shown while the weapon in hand has no model mounted: the box pistol (G-282) and
    * the baton or blade shape.
