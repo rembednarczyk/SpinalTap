@@ -5,6 +5,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { poseLeg, turnTowards } from "./leg-pose";
+import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
 import { type LayOptions, layPose, rotationOf } from "./pose-lay";
 
 /*
@@ -135,15 +136,18 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
 };
 
 /**
- * The fists' clips over the rig: the stance, the guard over it and a swing over both. `still` is
+ * The fists' clips over the rig: the stance (turning on the spot, the pivot over it), the guard over it and a swing over all. `still` is
  * 1 standing and 0 on the move (the legs are the walk's then); `down` how far down the crouch has
  * the hips (0..1, `crouchShown`). Returns the hips' sideways shift laid on.
  */
-export const poseFists = (rig: CharacterRig, still: number, down: number): number => {
+export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0): number => {
   const w = fightWeight(rig);
+  // Turned on the spot standing in the stance, the figure pivots (`pivot-clips.ts`); it follows the yaw every frame.
+  const pivot = pivotFrame(rig, dt, w > 0.5 ? still : 0);
   if (w < 1e-3) return 0;
   const upright = 1 - Math.min(1, Math.max(0, down));
   let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, upright, true);
+  if (pivot) x += layFight(rig, PIVOT_CLIP, pivot.t, w * pivot.w, still, upright, false);
   x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, false);
   const sw = rig.swing;
   if (sw) {

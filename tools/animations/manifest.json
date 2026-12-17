@@ -368,6 +368,16 @@
       "mode": "pose",
       "fps": 15
     },
+    "fightPivot": {
+      "file": "combat/Pivot.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "inPlace": true,
+      "window": [
+        0.4,
+        3.6
+      ]
+    },
     "dodgeRoll": {
       "file": "Action Adventure Pack (1)/falling to roll.fbx",
       "mode": "pose",
