@@ -84,6 +84,7 @@ Strzelba (jeśli osobna): Shotgun Idle, Shoot Shotgun, Shotgun Reload.
 
 ## H. Tłum i życie miasta (ADR-0040, ADR-0041, ADR-0058 etap 8)
 1. Sitting Idle (ławka), Sit Down / Stand Up (siadanie i wstawanie)
+   - Pobrane 17.12: `wybudzenie/Stand Up.fbx` (wstawanie z leżenia na plecach, 30 kl./s, 249 klatek) jako `standUp`, przycięte do 6,5 s (`"until"` w manifeście; po 7 s postać kładzie się z powrotem): pierwsze wybudzenie na materacu w klinice. Drugi wariant `Stand Up (1).fbx` zaczyna od siedzenia z biodrami 78 cm nad podłogą (wysoki stołek), nieużyty.
 2. Sitting Talking, Sitting Drinking
 3. Leaning On Wall (opieranie o ścianę), Smoking Idle (opcjonalnie, styl cyberpunk)
 4. Standing Conversation (para), Phone Call

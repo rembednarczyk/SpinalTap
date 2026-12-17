@@ -33,7 +33,7 @@ describe("the world moves to Lublin (v14 to v15, ADR-0045)", () => {
   it("wakes the player on the clinic's chair with her things, and forgets where everyone else stood", () => {
     const loaded = decodeSave("v14", wrap(v14Payload()));
     expect(loaded.version).toBe(SAVE_SCHEMA_VERSION);
-    expect(loaded.entities).toEqual([{ key: "player", position: CLINIC_CHAIR, yaw: Math.PI / 2, pitch: 0, hp: 77, cooldown: 0, alerted: false }]);
+    expect(loaded.entities).toEqual([{ key: "player", position: CLINIC_CHAIR, yaw: 0, pitch: 0, hp: 77, cooldown: 0, alerted: false }]);
     expect(loaded.streaming).toEqual({ loadedChunks: [] });
     expect(loaded.doors).toEqual([]);
     // What she carries, her standing and the story stay as they were.

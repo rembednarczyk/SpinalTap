@@ -16,6 +16,7 @@ import { MoonShadow } from "../npr/moon-shadow";
 import { type QualityTier, WET_PRESETS, qualityTier } from "../npr/quality";
 import { ToonMaterials } from "../npr/toon-material";
 import { Atmosphere } from "./atmosphere";
+import { syncWake } from "./clips/wake-clip";
 import { CharacterActivities } from "./character-activities";
 import { type CharacterDescriptor, CharacterViews, isFallenWeapon } from "./character-views";
 import { CityKitLoader } from "./city-kit-loader";
@@ -472,6 +473,8 @@ export class BabylonRenderer implements RenderPort {
     this.fx.indoorFade.set(this.w3.interior || this.alchemia.rooms.interior || this.smallRooms.interior, indoor);
     if (this.map.current) (this.platforms ??= this.platformViews()).update();
     const target = this.cameraTargetTransform;
+    const id = this.cameraTarget;
+    syncWake(id === null ? null : this.activities.wakeOf(id), id === null ? null : this.characters.rigOf(id), this.rig, this.fx.fx);
     this.rig.update(target, dt);
     this.metro.afterCamera();
     // Shadow and light slots follow what the camera looks at (the player, the metro car or the fixed

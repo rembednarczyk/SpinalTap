@@ -50,9 +50,10 @@ test.describe("M0 smoke", () => {
     await freeze(page);
     expect((await gameState(page)).screen).toBe("playing");
 
-    // Movement goes through the whole loop: off the chair, east across the clinic (ADR-0045).
+    // Movement goes through the whole loop: from the mattress she wakes by (17.12) she faces Mori, 2 m off the
+    // surgery's back wall, so she steps right, east along the surgery past the doorway (ADR-0045).
     const start = (await gameState(page)).player!;
-    await step(page, 60, { moveZ: 1 });
+    await step(page, 90, { moveX: 1 });
     const moved = (await gameState(page)).player!;
     expect(Math.hypot(moved.x - start.x, moved.z - start.z)).toBeGreaterThan(2.5);
 

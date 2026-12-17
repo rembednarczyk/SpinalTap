@@ -65,7 +65,10 @@ export class SessionFlow implements FlowIntents {
     this.deps.narrative.resetState();
     this.deps.controllers().hints.start();
     // Keys, not sentences: the card follows a language switch while it is up (G-466).
-    this.startPlaying(() => pushToastTimed(ui, "system", textRef("newGame.place"), textRef("newGame.intro")));
+    this.startPlaying(() => {
+      pushToastTimed(ui, "system", textRef("newGame.place"), textRef("newGame.intro"));
+      if (this.deps.session.wake) this.deps.controllers().wake.start();
+    });
   }
 
   /** Asks again for the map's tiles the loading screen names as not loaded (ADR-0115 B3c6d3). */
@@ -88,6 +91,7 @@ export class SessionFlow implements FlowIntents {
 
   quitToTitle(): void {
     this.deps.loading.cancel();
+    this.deps.controllers().wake.reset();
     this.deps.screen.closePanels();
     this.deps.screen.set("title");
     void this.deps.controllers().saves.refreshSlots();
@@ -135,6 +139,7 @@ export class SessionFlow implements FlowIntents {
 
   private replaceSimulation(next: Simulation): void {
     const c = this.deps.controllers();
+    c.wake.reset();
     this.deps.renderSync.reset();
     this.simulation = next;
     c.hud.reset(next);
