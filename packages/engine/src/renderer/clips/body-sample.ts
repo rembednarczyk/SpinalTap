@@ -10,6 +10,8 @@ export interface BodyFrame {
   readonly legs: readonly number[];
   /** How far the gun has gone back along its barrel, in leg lengths (0 for a clip without it). */
   readonly gun: number;
+  /** The handle in the right fist, a unit direction in the chest's frame (clips with a weapon, `BodyClip.grip`). */
+  readonly grip?: readonly number[];
 }
 
 const mixRows = (a: readonly number[], f0: number, f1: number, k: number, width: number): number[] => {
@@ -35,6 +37,7 @@ export const sampleBody = (clip: BodyClip, t: number, loop: boolean): BodyFrame 
     arms: clip.arms.length ? mixRows(clip.arms, f0, f1, k, 18) : [],
     legs: clip.legs.length ? mixRows(clip.legs, f0, f1, k, 24) : [],
     gun: clip.gun.length ? mixRows(clip.gun, f0, f1, k, 1)[0]! : 0,
+    ...(clip.grip ? { grip: mixRows(clip.grip, f0, f1, k, 3) } : {}),
   };
 };
 

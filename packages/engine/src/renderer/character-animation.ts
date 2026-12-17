@@ -334,8 +334,10 @@ export const animateRig = (rig: CharacterRig, speed: number, dt: number, crouch 
     reachForRungs(rig, rig.climbBlend, rig.ladder);
     climbLegs(rig, rig.climbBlend);
   }
-  // Bare fists take the body from their clips (ADR-0125): no weapon swing twists it.
-  if (rig.aiming && rig.melee && !rig.fists) applySwingBody(rig);
+  // Bare fists take the body from their clips (ADR-0125), and so does a baton or blade while its
+  // clips hold the figure (stage 2; `meleeGrip` is set by the last frame's `poseMelee`): no
+  // procedural swing twists it under the clip's chest.
+  if (rig.aiming && rig.melee && !rig.fists && rig.meleeGrip === null) applySwingBody(rig);
   applyStagger(rig, dt);
 };
 

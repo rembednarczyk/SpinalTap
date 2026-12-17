@@ -51,6 +51,12 @@ const shiftHips = (b: CharacterRig["body"], by: Vector3): number => {
  */
 export interface LayOptions {
   readonly legs?: boolean;
+  /**
+   * The body's and the head's turns the clip's chest and head are laid over (default: theirs now).
+   * Layers of one move (a stance, then a swing) give the same, so each replaces the one under it
+   * instead of turning on from it.
+   */
+  readonly over?: { readonly body: Quaternion; readonly head: Quaternion };
   readonly hips?: "all" | "height";
   readonly depth?: number;
 }
@@ -66,8 +72,8 @@ export const layPose = (rig: CharacterRig, f: BodyFrame, w: number, arms: readon
   const by = f.hips.scale(w * depth);
   if (!sideways || options.hips === "height") by.x = 0;
   if (options.hips === "height") by.z = 0;
-  const x = turnAboutHips(rig, f.chest.multiply(rotationOf(b)), w, by);
-  turnTowards(rig.head, f.head.multiply(rotationOf(rig.head)), w);
+  const x = turnAboutHips(rig, f.chest.multiply(options.over?.body ?? rotationOf(b)), w, by);
+  turnTowards(rig.head, f.head.multiply(options.over?.head ?? rotationOf(rig.head)), w);
   if (options.legs !== false) {
     const unlean = Quaternion.Inverse(rotationOf(b));
     poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w * depth, unlean, 1);

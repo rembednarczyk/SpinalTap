@@ -237,10 +237,18 @@ export class Loadouts {
     this.show(s.mounted.back, stowed("primary") || (rig.grip !== null && w.active === "primary" && !inHands));
     this.show(s.mounted.long, inHands);
     // A baton or blade in hand is cocked across the fist by the pose's wrist (melee-poses.ts); the
-    // curved blade by its chord, as its handle leaves the blade's line at MELEE_HOLD's angle.
+    // curved blade by its chord, as its handle leaves the blade's line at MELEE_HOLD's angle. Under
+    // the melee clips the fist holds it as theirs does (ADR-0125 stage 2): the handle along the knuckles.
     const kind = w.active === "melee" && w.melee ? WEAPON_MODEL[w.melee].kind : null;
-    const wrist = kind && isMeleeKind(kind) ? -meleeWrist(rig, MELEE_HOLD[kind].handle) : 0;
-    for (const m of [s.mounted.hand, s.mounted.model]) if (m) m.node.rotation.x = wrist;
+    const melee = kind !== null && isMeleeKind(kind);
+    const wrist = melee ? -meleeWrist(rig, MELEE_HOLD[kind].handle) : 0;
+    const held = melee && rig.meleeGrip ? rig.meleeGrip : null;
+    const turn = held ? Quaternion.Slerp(Quaternion.RotationAxis(Vector3.Right(), wrist), held.turn, held.weight) : null;
+    for (const m of [s.mounted.hand, s.mounted.model]) {
+      if (!m) continue;
+      m.node.rotationQuaternion = turn ? (m.node.rotationQuaternion ?? new Quaternion()).copyFrom(turn) : null;
+      if (!turn) m.node.rotation.x = wrist;
+    }
   }
 
   /**

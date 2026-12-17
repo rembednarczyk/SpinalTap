@@ -1,9 +1,10 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { type AppearanceDescriptor, WEAPON_CATALOG } from "@seki/core";
 import { describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, Scene, TransformNode, Vector3 } from "../src/babylon";
+import { type AbstractMesh, Quaternion, Scene, TransformNode, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { animateRig, buildHeroine, setWeaponDrawn, startSwing } from "../src/renderer/characters";
+import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { Loadouts } from "../src/renderer/loadout";
 import { ModelLibrary } from "../src/renderer/model-library";
 import { meleeWrist } from "../src/renderer/melee-poses";
@@ -35,9 +36,11 @@ const armed = async (kind: MeleeKind, active: "melee" | "secondary" = "melee") =
   const model = (): AbstractMesh | undefined => holder.getChildMeshes(false).find((m) => m.getTotalVertices() > 0);
   await vi.waitFor(() => expect(model()).toBeDefined());
   const mesh = model()!;
-  const play = (seconds: number, guard = 0) => {
+  /** Steps the rig (with the body clips laid over it when `clips`) and the weapon in its hand. */
+  const play = (seconds: number, guard = 0, clips = false) => {
     for (let t = 0; t < seconds - 1e-9; t += DT) {
       animateRig(rig, 0, DT, 0, { guard });
+      if (clips) poseBodyFromClips(rig, 0, DT, 0);
       loadouts.update(rig);
     }
   };
@@ -134,6 +137,20 @@ describe("melee weapon in hand (ADR-0019)", () => {
     setWeaponDrawn(rig, false);
     play(0.6);
     expect(meleeWrist(rig)).toBe(0);
+  });
+});
+
+describe("the weapon in the fist under the melee clips (ADR-0125 stage 2)", () => {
+  it("lies along the clip's knuckles: the baton's handle where the clips' grip has it", async () => {
+    const { rig, play, pose } = await armed("baton");
+    play(0.6, 0, true);
+    expect(rig.meleeGrip!.weight).toBeGreaterThan(0.99);
+    const q = new Quaternion();
+    rig.elbowR.computeWorldMatrix(true).decompose(undefined, q);
+    const toRig = new Quaternion();
+    rig.root.computeWorldMatrix(true).decompose(undefined, toRig);
+    const want = new Vector3(0, -1, 0).applyRotationQuaternion(Quaternion.Inverse(toRig).multiply(q).multiply(rig.meleeGrip!.turn));
+    expect(Vector3.Dot(pose().dir, want)).toBeGreaterThan(0.95);
   });
 });
 
