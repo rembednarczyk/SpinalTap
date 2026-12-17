@@ -1,6 +1,7 @@
 import type { Entity, LadderDef, LadderSettle } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { groundOf } from "../world/ground";
+import { LADDER_TOP_TIME } from "../world/ladder-top";
 import { inCreationOrder } from "../world/ordering";
 import { solidIndexOf } from "../world/solid-index";
 import { playerHeld } from "../world/takedown";
@@ -29,11 +30,10 @@ const TOP_GRAB_ACROSS = 0.45;
 /** Letting go with the jump button pushes off the wall at this speed, m/s. */
 const PUSH_OFF = 1.6;
 /**
- * At the top she pulls herself over onto the exit, from this far below the top (metres) and
- * over this long (seconds): the last rungs and the step across, not a jump onto the roof.
+ * At the top she goes out over it onto the exit from this far below the top (metres), over
+ * `LADDER_TOP_TIME` (ADR-0127): a step onto the edge and the pull up, not a jump onto the roof.
  */
 const STEP_OFF_LIFT = 0.6;
-const STEP_OFF_TIME = 0.6;
 /** A walk over the edge by a ladder's top catches the rungs this close to its line (metres, horizontally: the edge is 0.4-0.6 m from it)... */
 const TOP_CATCH_REACH = 0.7;
 /** ...at up to this many times her walking speed (a little over it: a buff, rounding). */
@@ -133,6 +133,21 @@ const caughtAtTop = (ctx: SimContext, p: Entity, all: readonly Ladder[]): Ladder
 const onLadderLine = (e: Entity, l: LadderDef): boolean =>
   Math.hypot(e.position.x - l.x, e.position.z - l.z) < 0.05 && e.position.y > l.bottom + 0.05 && e.position.y < l.top + 0.05;
 
+/** Over a way out's rise above the top (the clip's hips go 13% over the 0.6 m), and a little more. */
+const WAY_OUT_OVER = 0.1;
+
+/**
+ * In the way out over a ladder's top (ADR-0127): over the line from its rungs to its exit, short of
+ * both ends, between the last rungs and a little over the roof. The way out is not saved.
+ */
+const onWayOut = (l: LadderDef, x: number, y: number, z: number): boolean => {
+  const [dx, dz] = [l.exit.x - l.x, l.exit.z - l.z];
+  const across = dx * dx + dz * dz;
+  if (across < 1e-6 || y <= l.top - STEP_OFF_LIFT - 0.05 || y >= l.top + WAY_OUT_OVER) return false;
+  const s = ((x - l.x) * dx + (z - l.z) * dz) / across;
+  return s > 0 && s < 1 && Math.hypot(x - l.x - s * dx, z - l.z - s * dz) < 0.05;
+};
+
 /**
  * A game saved in the step across the top of a ladder (the swing onto the rungs or the
  * pull-over, neither saved) loads with her at the roof's height by the ladder's top. On the roof
@@ -141,16 +156,20 @@ const onLadderLine = (e: Entity, l: LadderDef): boolean =>
  * a walk over the edge is caught (TOP_CATCH_REACH: further aside she falls live too, and a save
  * in that fall loads falling), she goes onto the rungs where a grab from the top ends, instead
  * of dropping down the gap or hanging with her feet at the roof's height; with a body on her
- * shoulder (no ladder then, ADR-0065) onto the exit. Called once, on load.
+ * shoulder (no ladder then, ADR-0065) onto the exit. Saved on the way out over the top (ADR-0127),
+ * off the floor, she is back on the rungs too. Called once, on load.
  */
 export const resumeOnLadderTop = (world: SimContext["world"], e: Entity, carrying: boolean): void => {
   if (e.climb || e.mantle) return;
   const { x, y, z } = e.position;
   for (const { ladder: l } of inCreationOrder(world.with("ladder"))) {
-    if (Math.abs(y - l.top) >= 0.05 || Math.hypot(x - l.x, z - l.z) > TOP_CATCH_REACH) continue;
+    const out = onWayOut(l, x, y, z);
+    if (!out && (Math.abs(y - l.top) >= 0.05 || Math.hypot(x - l.x, z - l.z) > TOP_CATCH_REACH)) continue;
     const solids = solidIndexOf(world).collidersNear(x - 1, z - 1, x + 1, z + 1);
-    // The floor a step of movement keeps her on: she stands there.
-    if (groundAt(solids, groundOf(world), x, z, y) >= y - SNAP_DOWN) return;
+    const ground = groundAt(solids, groundOf(world), x, z, y);
+    // The floor a step of movement keeps her on: she stands there. On the way out over the top
+    // only right on it: there she was over the gap, or over the roof or in it as the clip's hips go.
+    if (out ? Math.abs(ground - y) < 1e-4 : ground >= y - SNAP_DOWN) return;
     // The ladder system takes her back on the rungs in the first step.
     e.position = carrying ? { ...l.exit } : { x: l.x, y: l.top - TOP_GRAB_DROP, z: l.z };
     if (!carrying) e.yaw = l.yaw;
@@ -234,9 +253,9 @@ export const ladderSystem: System = {
       p.climb.speed = speed;
       const y = p.position.y + speed * ctx.dt;
       if (speed > 0 && y >= l.top - STEP_OFF_LIFT) {
-        // The pull-over plays in movement, as a mantle onto a ledge does.
+        // The way out over the top plays in movement, as a mantle onto a ledge does.
         letGo(ctx, p, l.key);
-        p.mantle = { from: { x: l.x, y, z: l.z }, to: { ...l.exit }, duration: STEP_OFF_TIME, t: 0 };
+        p.mantle = { from: { x: l.x, y, z: l.z }, to: { ...l.exit }, duration: LADDER_TOP_TIME, t: 0, ladderTop: true };
         continue;
       }
       if (speed < 0 && y <= l.bottom) {

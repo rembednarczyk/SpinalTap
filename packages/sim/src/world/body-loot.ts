@@ -40,7 +40,7 @@ const moved = (loot: LootState, c: LootContainer, at: Entity["position"], chunk:
  * place along (saved with it), and put into a hiding place it lets it fall (`dropBodyLoot`); a body asleep with its chunk (an older save's) keeps it. A body gone
  * from the world by any way (cleared away, its chunk asleep, ADR-0119 §3) leaves its loot where it
  * last lay as a bag of the usual 300 s, among the bags' 12: the takeaway bag of the user's rule 3
- * (6.12). One searched empty is gone already and leaves nothing.
+ * (6.12, `style: "takeaway"`, E3 part 4). One searched empty is gone already and leaves nothing.
  */
 export const followBodyLoot = (ctx: SimContext): void => {
   const start = ctx.state.domain.loot;
@@ -60,7 +60,7 @@ export const followBodyLoot = (ctx: SimContext): void => {
     }
     asleep ??= new Set(ctx.streamer.dormantSnapshots().flatMap((s) => (s.downed?.dead ? [s.key] : [])));
     if (asleep.has(c.body!)) continue;
-    const r = releaseFromBody(loot, c.key, c.position, c.chunk, lootExpiry(ctx));
+    const r = releaseFromBody(loot, c.key, c.position, c.chunk, lootExpiry(ctx), true);
     loot = r.loot;
     evicted.push(...r.evicted);
     if (r.released) released.push(r.released);

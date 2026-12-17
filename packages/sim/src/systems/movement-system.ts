@@ -3,6 +3,7 @@ import type { World } from "miniplex";
 import type { Entity } from "../world/components";
 import { bodyHeightOf } from "../world/hitboxes";
 import { type GroundField, groundOf } from "../world/ground";
+import { ladderTopAt } from "../world/ladder-top";
 import { type Collider, circleTouches, closestXZ, collidersOf, colliderTop, overCollider, pushCircleOut, rayCollider } from "../world/solids";
 import type { SimContext, System } from "../world/context";
 import { inCreationOrder } from "../world/ordering";
@@ -294,17 +295,23 @@ const bodyCrosses = (solids: readonly Collider[], field: GroundField, e: Body, l
   return false;
 };
 
+const ease = (v: number) => v * v * (3 - 2 * v);
+
+/** Shares of the rise and of the way across a pull-up has done: a ledge's lifts, then steps over; a ladder's top goes as its clip (ADR-0127). */
+const mantleShares = (m: NonNullable<Entity["mantle"]>): { readonly up: number; readonly across: number } => {
+  if (m.ladderTop) return ladderTopAt(m.t);
+  const f = m.t / m.duration;
+  return { up: ease(Math.min(1, f / MANTLE_LIFT)), across: ease(Math.max(0, (f - MANTLE_LIFT) / (1 - MANTLE_LIFT))) };
+};
+
 /** Moves a pull-up on; at its end the character stands on the ledge. */
 const stepMantle = (m: NonNullable<Entity["mantle"]>, e: Entity, dt: number): void => {
   m.t = Math.min(m.duration, m.t + dt);
-  const f = m.t / m.duration;
-  const lift = Math.min(1, f / MANTLE_LIFT);
-  const over = Math.max(0, (f - MANTLE_LIFT) / (1 - MANTLE_LIFT));
-  const ease = (v: number) => v * v * (3 - 2 * v);
+  const { up, across } = mantleShares(m);
   e.position = {
-    x: m.from.x + (m.to.x - m.from.x) * ease(over),
-    y: m.from.y + (m.to.y - m.from.y) * ease(lift),
-    z: m.from.z + (m.to.z - m.from.z) * ease(over),
+    x: m.from.x + (m.to.x - m.from.x) * across,
+    y: m.from.y + (m.to.y - m.from.y) * up,
+    z: m.from.z + (m.to.z - m.from.z) * across,
   };
   if (m.t >= m.duration) delete e.mantle;
 };

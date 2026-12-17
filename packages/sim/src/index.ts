@@ -77,6 +77,7 @@ export {
   shuttleProgress,
 } from "./systems";
 export { GRAB_PROMPT, TAKEDOWN_PROMPT } from "./world/takedown";
+export { LADDER_TOP_TIME, ladderTopAt } from "./world/ladder-top";
 export { ROLL_COOLDOWN, ROLL_DISTANCE, ROLL_DOWN_TIME, ROLL_IFRAMES, ROLL_MIN_SPEED, ROLL_TIME, rolling } from "./world/roll";
 export { gearName as carGear, kmh as carKmh, revs as carRevs } from "./world/vehicle/step";
 export { assists as carAssists, skid as carSkid } from "./world/vehicle/tyre";
@@ -148,7 +149,7 @@ export {
 } from "./world/factory";
 export { ESCORT_ARRIVE, HACK_RANGE } from "./systems/contract-system";
 export { firingPosition, routeAcrossLevels } from "./world/nav";
-export { activeWeaponItem, loadedOf, readyToFire, reserveOf } from "./world/player-weapon";
+export { FIST_COMBAT_TIME, activeWeaponItem, inFistFight, loadedOf, readyToFire, reserveOf } from "./world/player-weapon";
 export { deviceEntity } from "./world/factory";
 export { STEP_HEIGHT } from "./systems/step";
 export { phoneKnot } from "./world/street";

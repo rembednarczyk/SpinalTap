@@ -12,7 +12,7 @@
  * first lines of its errors (`report.ts`, `parse.ts`). Exit 1 when a
  * gate failed. The heavy gates go through the machine's lock (`seki-heavy`); Vitest gets
  * `VITEST_MAX_WORKERS=2` unless it is set. `--bg` starts the run apart and returns at once;
- * `--wait <dir>` waits in one call until it ends (or `--timeout`, default 270 s: exit 3, call it
+ * `--wait <dir>` waits in one call until it ends (or `--timeout`, default and at most 240 s: exit 3, call it
  * again) and prints the same summary. A Facade (GoF) over the gates' own commands.
  */
 import { spawn, spawnSync } from "node:child_process";
