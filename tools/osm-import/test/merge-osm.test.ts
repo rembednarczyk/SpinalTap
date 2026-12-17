@@ -49,10 +49,12 @@ describe("merging extracts of different days (G-1326)", () => {
     expect(mergeOsm([old, fresh, newest]).ways.get(10)?.tags?.v).toBe("2026-12-17");
   });
 
-  it("drops from the committed extracts the 7 ways the Czechówka valley's newer fetch no longer has", () => {
+  // Krakowskie, Podzamcze and the valley are fetched on one day (17.12), so none of theirs is stale;
+  // Stare Miasto's and Nabrzeże's older ways all still stand in them.
+  it("drops nothing from the committed extracts", () => {
     const parts = DISTRICTS.map((d) => parseExtract(readFileSync(join(REPO, "data/osm", `${d.slug}.json`), "utf8")));
     const merged = mergeOsm(parts);
     const dropped = [...new Set(parts.flatMap((p) => [...p.ways.keys()]))].filter((id) => !merged.ways.has(id)).sort((a, b) => a - b);
-    expect(dropped).toEqual([227679440, 227679453, 232656675, 252541795, 444375269, 444375270, 1054482093]);
+    expect(dropped).toEqual([]);
   });
 });

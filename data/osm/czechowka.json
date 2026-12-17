@@ -1,4 +1,4 @@
-{"header":{"source":"api.openstreetmap.org/api/0.6/map","license":"ODbL 1.0, © OpenStreetMap contributors","district":"czechowka","bbox":{"minLon":22.56049932528126,"minLat":51.24945862231999,"maxLon":22.567660369291744,"maxLat":51.25584047104661},"tiles":2,"fetched":"2026-12-16"},
+{"header":{"source":"api.openstreetmap.org/api/0.6/map","license":"ODbL 1.0, © OpenStreetMap contributors","district":"czechowka","bbox":{"minLon":22.56049932528126,"minLat":51.24945862231999,"maxLon":22.567660369291744,"maxLat":51.25584047104661},"tiles":2,"fetched":"2026-12-17"},
 "nodes":[
 [481919846,51.2500406,22.566096],
 [481920001,51.2499841,22.5662978],
