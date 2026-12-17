@@ -1,5 +1,5 @@
-import { weatherAt } from "@seki/core";
 import type { SimContext } from "../../world/context";
+import { stepWeather } from "../../world/step-weather";
 
 /**
  * How far eyes reach in the weather (ADR-0112 stage 3, the user's choice of 2.12: fog cuts sight).
@@ -26,7 +26,7 @@ const memo = new WeakMap<SimContext, { readonly tick: number; readonly share: nu
 export const weatherSightShare = (ctx: SimContext): number => {
   const known = memo.get(ctx);
   if (known && known.tick === ctx.tick) return known.share;
-  const w = weatherAt(ctx.seed, ctx.state.domain.clock);
+  const w = stepWeather(ctx);
   const share = sightShareIn(w.fog, w.smog);
   memo.set(ctx, { tick: ctx.tick, share });
   return share;

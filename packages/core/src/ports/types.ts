@@ -354,15 +354,17 @@ export type ViewDescriptor =
 /**
  * The vehicles' bodies: the street's (ADR-0050), five cars of the city kit (ADR-0022) and the procedural
  * trolleybus, the bodies of the looks whose real car fits none of those (`datsun`, the user's decision of
- * 4.12: the Datsun 240K GT, 1.63 m wide against the sedan's 1.82 m; ADR-0058), and Tessen's patrol car on
- * repulsors (`tessen-hover`, ADR-0116), which the police put on the road, never the traffic's draw.
+ * 4.12: the Datsun 240K GT, 1.63 m wide against the sedan's 1.82 m; ADR-0058), Tessen's patrol car on
+ * repulsors (`tessen-hover`, ADR-0116), which the police put on the road, never the traffic's draw, and the civilian
+ * hovercar (`cyber-hover`, ADR-0116 stage 7a), a rare share of the traffic's cars (`trafficBodyOf`).
  */
-export type VehicleModel = "sedan" | "hatchback" | "taxi" | "van" | "delivery" | "trolleybus" | "datsun" | "tessen-hover";
+export type VehicleModel = "sedan" | "hatchback" | "taxi" | "van" | "delivery" | "trolleybus" | "datsun" | "tessen-hover" | "cyber-hover";
 
 /**
  * The street's bodies, the ones a save's cars may carry (ADR-0097 v52; `datsun` from 4.12, a value more, no
  * field: a save of before reads as it did). The patrol car joins them with its look and its taking (ADR-0116
- * stages 2-3, save v55); till then it has no look and no place in a save.
+ * stages 2-3, save v55); till then it has no look and no place in a save. Neither it nor the civilian hovercar
+ * (`cyber-hover`, a share of the traffic's draw, not a draw of its own) is in the list; a save takes both.
  */
 export const VEHICLE_MODELS: readonly VehicleModel[] = ["sedan", "hatchback", "taxi", "van", "delivery", "trolleybus", "datsun"];
 
@@ -380,6 +382,9 @@ export const VEHICLE_SIZE: Readonly<Record<VehicleModel, { readonly width: numbe
   // Karol Miklas's Merc Hovercar at 4.60 m (ADR-0116 §1): 2.24 m wide over its pods, its roof 1.88 m over the
   // road at the hover of 0.6 m (the collision's width the drawing's, as for the Datsun).
   "tessen-hover": { width: 2.24, length: 4.6, height: 1.88 },
+  // Karol Miklas's Cyberpunk Hovercar at 4.70 m (ADR-0116 stage 7a, `tools/city_vehicle_cyber.py`): 2.14 m wide, its
+  // fin 2.13 m over the road at the hover of 0.35 m.
+  "cyber-hover": { width: 2.14, length: 4.7, height: 2.13 },
 };
 
 /** An opening through a map building's facade (ADR-0045). */
