@@ -65,3 +65,15 @@ export interface CrewAct {
   readonly right: boolean;
   readonly act: CarActState;
 }
+
+/** Tessen's scout drone (ADR-0116 stage 7b): its place in the pair, the hits it took, and its fall or its way off. */
+export interface ScoutDrone {
+  /** 0 or 1: which side of her it hangs on. */
+  readonly rank: number;
+  /** Her shots that went through it. */
+  hits: number;
+  /** Seconds it has been falling, shot down or shorted; 0 while it flies. */
+  falling: number;
+  /** Going away: the top of the hunt is over. */
+  leaving: boolean;
+}
