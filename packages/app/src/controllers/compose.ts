@@ -1,3 +1,4 @@
+import { WakeController } from "./wake-controller";
 import { type DomainEvents, type EventBus, type SaveSnapshot, formatClock, typicalWeather } from "@seki/core";
 import type { NarrativeRuntime } from "@seki/narrative";
 import { SIM_HZ } from "@seki/sim";
@@ -57,6 +58,7 @@ export interface Controllers {
   readonly focus: Focus;
   readonly hints: HintSync;
   readonly dialogue: DialogueController;
+  readonly wake: WakeController;
   readonly shop: ShopController;
   readonly loot: LootController;
   readonly character: CharacterMenuController;
@@ -235,5 +237,6 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const facts = () => ({ fighting: hud.inCombat, airborne: airborne() });
   const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
-  return { focus, hints, dialogue, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
+  const wake = new WakeController({ sim, bus, render });
+  return { focus, hints, dialogue, wake, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
 };

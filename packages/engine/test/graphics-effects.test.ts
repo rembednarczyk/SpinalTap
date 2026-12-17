@@ -76,7 +76,7 @@ describe("graphics toggles of the High effects (14.11)", () => {
 
   it("drops the bloom from the grade and brings it back, the gameplay overlay staying last", () => {
     const c = highChain();
-    c.post.update({ time: 0, aberration: 0, glitch: 0, scan: 1, heat: 0, heatMix: 0, hurt: 0, blur: 0, reduce: 0 }, true);
+    c.post.update({ time: 0, aberration: 0, glitch: 0, scan: 1, heat: 0, heatMix: 0, hurt: 0, blur: 0, wake: 0, reduce: 0 }, true);
     expect(bloomIn(c.names())).toBe(true);
     expect(c.names().at(-1)).toBe("gameplay-fx");
     expect(c.grading.setBloom(false)).toBe(true);

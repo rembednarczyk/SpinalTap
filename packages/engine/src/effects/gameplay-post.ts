@@ -19,6 +19,7 @@ uniform float heat;
 uniform float heatMix;
 uniform float hurt;
 uniform float blur;
+uniform float wake;
 uniform float reduce;
 
 float hash(float x) { return fract(sin(x * 127.1) * 43758.5453); }
@@ -47,6 +48,18 @@ void main(void) {
     for (int i = 1; i <= 5; i++) acc += texture2D(textureSampler, uv - d * k * float(i)).rgb;
     col = acc / 6.0;
   }
+  // The first waking: the whole picture blurred, the edges dark as under heavy lids, coming back (17.12).
+  if (wake > 0.001) {
+    vec3 acc = col;
+    float r = wake * 0.012;
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * 0.7854;
+      acc += texture2D(textureSampler, uv + vec2(cos(a), sin(a) * screenSize.x / screenSize.y) * r).rgb;
+      acc += texture2D(textureSampler, uv + vec2(cos(a + 0.39), sin(a + 0.39) * screenSize.x / screenSize.y) * r * 0.5).rgb;
+    }
+    col = acc / 17.0;
+    col *= 1.0 - wake * (0.25 + 0.6 * smoothstep(0.15, 0.75, length(d * vec2(1.0, 1.4))));
+  }
   // Distance to the frame edge, 0 in the middle, 1 at the border.
   float edge = max(abs(d.x), abs(d.y)) * 2.0;
   float radial = length(d * vec2(1.0, 0.8)) * 1.6;
@@ -72,7 +85,7 @@ void main(void) {
 }
 `;
 
-const NAMES = ["screenSize", "time", "aberration", "glitch", "scan", "heat", "heatMix", "hurt", "blur", "reduce"];
+const NAMES = ["screenSize", "time", "aberration", "glitch", "scan", "heat", "heatMix", "hurt", "blur", "wake", "reduce"];
 
 /**
  * The pass itself. It stays off the camera while nothing is on screen, so idle frames (and the
@@ -101,6 +114,7 @@ export class GameplayPost {
       effect.setFloat("heatMix", v?.heatMix ?? 0);
       effect.setFloat("hurt", v?.hurt ?? 0);
       effect.setFloat("blur", v?.blur ?? 0);
+      effect.setFloat("wake", v?.wake ?? 0);
       effect.setFloat("reduce", v?.reduce ?? 0);
     };
     this.setActive(false);

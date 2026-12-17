@@ -45,11 +45,11 @@ Frakcja: technika (ripperdoc); druga: ulica (kafle, wiadro).
 ## Scenariusz
 
 ### Pierwszy kadr
-Nowa gra: Seki otwiera oczy na fotelu zabiegowym w gabinecie (319,6; −64,9), twarzą na wschód, wzdłuż fotela ku podnóżkowi (`CLINIC_WAKE_SPOT`, `CLINIC_WAKE_YAW`). Nad nią dwie głowice lampy zabiegowej świecą bielą (#eafcff), jak w ink `mori.wake_up`: „Biała lampa nad fotelem świeci ci prosto w oczy”. Po lewej przy tylnej ścianie turkusowy ekran PULS 48 i Mori przy monitorach. Po prawej z przodu przejście w ściance działowej do poczekalni, a za nim szklane drzwi na deptak. Wzrok ma iść na Moriego (rozmowa) i na przejście (droga do Neon Koi). Kto wraca z deptaku, wchodzi od południa pod turkusowym neonem KLINIKA, przez drzwi 1,6 m (321,4; −72,3): poczekalnia z ławką i ladą recepcji, ekran NUMER 7, w głębi biel lampy nad fotelem.
+Do 17.12: nowa gra zaczynała się na fotelu zabiegowym w gabinecie (319,6; −64,9), twarzą na wschód, wzdłuż fotela ku podnóżkowi (`CLINIC_WAKE_SPOT`, `CLINIC_WAKE_YAW`). Nad nią dwie głowice lampy zabiegowej świecą bielą (#eafcff), jak w ink `mori.wake_up`: „Biała lampa pod sufitem świeci ci prosto w oczy”. Po lewej przy tylnej ścianie turkusowy ekran PULS 48 i Mori przy monitorach. Po prawej z przodu przejście w ściance działowej do poczekalni, a za nim szklane drzwi na deptak. Wzrok ma iść na Moriego (rozmowa) i na przejście (droga do Neon Koi). Kto wraca z deptaku, wchodzi od południa pod turkusowym neonem KLINIKA, przez drzwi 1,6 m (321,4; −72,3): poczekalnia z ławką i ladą recepcji, ekran NUMER 7, w głębi biel lampy nad fotelem.
 
 ### Postacie i miejsca
 - Doktor Mori (`mori`, frakcja `clinic`, sklep i rozmowa `mori`) przy monitorach za fotelem (322,2; −63,3), twarzą na zachód-południowy zachód, ku fotelowi. Stoi tu zawsze, bez planu dnia.
-- Seki leży na fotelu tylko na starcie nowej gry. Potem fotel jest miejscem zabiegów w scenach (`mori.module`, `recall_operating_table`).
+- Od 17.12 (decyzja użytkownika) Seki budzi się na niskim materacu (1,6 × 0,9 × 0,16 m) na podłodze gabinetu na północ od fotela, głową ku ściance działowej: obraz wraca z rozmycia, Seki wstaje klipem „Stand Up” i staje stopami na podłodze za końcem materaca, twarzą ku Moriemu, który zaczyna rozmowę sam (`mori.wake_up`). Materac to na razie bryła z bloków: model `rd-clinic-mattress` z Blendera do zrobienia (w kontenerze nie było Blendera). Dawniej: Seki leży na fotelu tylko na starcie nowej gry. Potem fotel jest miejscem zabiegów w scenach (`mori.module`, `recall_operating_table`).
 - Babcia Ume (`ume`) zamiata deptak przed kliniką (328,5; −76,8) od 6:30, a o 23:00 idzie spać do bramy obok (329,2; −73,4) (`schedules.ts`).
 - Przed drzwiami na deptaku właz z parą (312; −83). Drzwi Neon Koi są 22 m na południowy zachód, po drugiej stronie deptaka.
 
@@ -98,7 +98,7 @@ Zrobione 23.11: lampa Moriego z czterema soczewkami na głowicę (ink odróżnia
 - blender: rd-k-curtain × 1
 - blender: rd-k-washbasin × 1
 - blender: rd-tessen-lights × 1
-- prop: blok (concrete) × 3
+- prop: blok (concrete) × 5
 - prop: blok (concrete), rysunek osobno × 1
 - prop: blok (glass), rysunek osobno × 2
 - prop: blok (metal) × 1
@@ -110,7 +110,7 @@ Pomiary zasad (§12–§16):
 - rzut: 1 prostokąt, 62 m², wysokość 3,9 m
 - siatka 0,5 m: 0 z 2 wymiarów
 - architektura (ściany, płyty, stopnie, instalacje na wierzchu): 3
-- warstwy wyposażenia: makro 6, mezo 17, mikro 18
+- warstwy wyposażenia: makro 7, mezo 18, mikro 18
 - drobiazg w skupiskach (≥ 3 w 1,2 m): 4 skupisk, 18 rzeczy w nich, 0 luzem
 - widoczne źródła światła (lampy, neony, ekrany, szyldy): 7
 <!-- inwentarz-gry:end -->

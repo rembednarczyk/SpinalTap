@@ -17,12 +17,12 @@ export const snapshot = (overrides: Partial<SaveSnapshot> = {}): SaveSnapshot =>
   ...overrides,
 });
 
-/** Where the v15 migration (ADR-0045) wakes the player of an older save: the chair in Mori's clinic, in Lublin. */
-export const CLINIC_CHAIR = { x: 319.6, y: -0.05, z: -64.86 } as const;
+/** Where the v15 migration (ADR-0045) wakes the player of an older save: in Mori's clinic, in Lublin, by the mattress a new game wakes on (17.12). */
+export const CLINIC_CHAIR = { x: 321.3, y: -0.5, z: -65.01 } as const;
 
 /** What the v15 migration leaves of an older save's entities: the player on the chair, nobody else. */
 export const wokenInClinic = (entities: SaveSnapshot["entities"]): SaveSnapshot["entities"] =>
-  entities.filter((e) => e.key === "player").map((e) => ({ ...e, position: CLINIC_CHAIR, yaw: Math.PI / 2, pitch: 0, alerted: false }));
+  entities.filter((e) => e.key === "player").map((e) => ({ ...e, position: CLINIC_CHAIR, yaw: 0, pitch: 0, alerted: false }));
 
 /** What v6 (world streaming) wrote: a medkit counter, no day clock, no equipment. */
 export const v6Payload = (medkits = 3) => {

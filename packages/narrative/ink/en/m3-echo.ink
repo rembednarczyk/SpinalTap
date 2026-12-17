@@ -92,10 +92,10 @@ That was the night. The wreck on Krakowskie, by Plac Litewski. Now you know how 
 - else: -> small_talk
 }
 
-// The opening (ADR-0038, G-034): Seki comes round on Mori's chair; Kaito waits at the bar across the deptak.
+// The opening (ADR-0038, G-034): Seki comes round on the mattress in Mori's clinic; Kaito waits at the bar across the deptak.
 = wake_up
-The white lamp over the chair shines straight in your eyes. It smells of surgical spirit and burnt chrome.
-MORI: Sit up slowly, the stitches on your neck haven't made up their minds yet.
+The white lamp on the ceiling shines straight in your eyes. It smells of surgical spirit and burnt chrome.
+MORI: Easy now, the stitches on your neck haven't made up their minds yet.
 MORI: I pulled three shards of glass out of you, a piece of seat belt and half a meter of someone else's cable. The glass was yours. The cable wasn't.
 MORI: To get you out of that, I had to make a few modifications. A new neural link, two ports in your neck, some chrome where there used to be meat.
 MORI: Side effect: you've got a quickhack panel now. Look at someone with implants, or at a camera, and you'll see what you can do to them. Don't thank me, Kaito's paying.
