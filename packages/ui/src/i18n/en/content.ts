@@ -162,6 +162,7 @@ export const enContent = {
   "hook.hack_2": "Under the tower's stair the sniper on the roof can't see you",
   // What the scanner calls a thing (ScanFocusChanged.name).
   "scan.name.camera": "Camera",
+  "scan.name.drone": "Tessen drone",
   "scan.name.vending": "Vending machine",
   "scan.name.speaker": "Loudspeaker",
   "scan.name.neon": "Neon",

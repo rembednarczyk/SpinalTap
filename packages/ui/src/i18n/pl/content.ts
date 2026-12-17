@@ -159,6 +159,7 @@ export const plContent = {
   "hook.hack_2": "Pod schodami wieży snajper z dachu cię nie widzi",
   // What the scanner calls a thing (ScanFocusChanged.name).
   "scan.name.camera": "Kamera",
+  "scan.name.drone": "Dron Tessenu",
   "scan.name.vending": "Automat z napojami",
   "scan.name.speaker": "Głośnik",
   "scan.name.neon": "Neon",

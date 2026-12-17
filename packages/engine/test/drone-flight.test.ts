@@ -162,6 +162,28 @@ describe("drone views (ADR-0058 stage 7)", () => {
     expect(DRONE_LOD.low.nearSlots).toBe(0);
   });
 
+  it("draws Tessen's scout drones of the simulation in the patrol's model, on a phone too, and takes them away (ADR-0116 stage 7b)", () => {
+    const { views, mesh } = setup("low");
+    views.update(0.016, false);
+    expect(mesh()).toBeUndefined();
+    const at = (x: number) => ({ position: { x, y: 12, z: 40 }, yaw: 0, pitch: 0, speed: 0 });
+    // A move of an entity that is no scout is not the drones'.
+    expect(views.scout(7, at(100))).toBe(false);
+    views.scout(7, at(100), true);
+    views.update(0.016, false);
+    expect(mesh()!.isEnabled(false)).toBe(true);
+    expect(views.stats.near).toBe(1);
+    const box = () => mesh()!.getBoundingInfo().boundingBox;
+    expect(box().minimum.x).toBeLessThan(100);
+    expect(box().maximum.x).toBeGreaterThan(100);
+    expect(views.scout(7, at(130))).toBe(true);
+    views.update(0.016, false);
+    expect(box().minimum.x).toBeGreaterThan(120);
+    expect(views.scout(7, null)).toBe(true);
+    views.update(0.016, false);
+    expect(mesh()!.isEnabled(false)).toBe(false);
+  });
+
   it("turns the mesh off when a new plan has no lanes or the map is gone, drones not left frozen in the air", () => {
     const { views, box, mesh } = setup("high");
     box.world = world();
