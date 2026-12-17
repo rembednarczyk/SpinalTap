@@ -111,6 +111,8 @@ describe("the plan of the gates", () => {
     const o = parseArgs(["--pkgs", "sim,app", "--skip", "build,hashes:check", "--out", "/s/g", "--bg"]);
     expect(o).toMatchObject({ pkgs: ["sim", "app"], skip: ["build", "hashes:check"], out: "/s/g", bg: true });
     expect(parseArgs(["--wait", "/s/g", "--timeout", "60"])).toMatchObject({ wait: "/s/g", timeout: 60 });
+    // A wait longer than the agent's 5 min prompt cache is cut to 240 s (user decision 17.12).
+    expect(parseArgs(["--wait", "/s/g", "--timeout", "900"])).toMatchObject({ timeout: 240 });
     expect(() => parseArgs(["--only", "tests"])).toThrow(/nieznana bramka: tests/);
     expect(() => parseArgs(["--only", "lint", "--skip", "build"])).toThrow(/nie oba/);
     expect(() => parseArgs(["--out"])).toThrow(/potrzebuje wartości/);

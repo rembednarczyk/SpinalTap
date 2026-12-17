@@ -585,7 +585,7 @@ Kody:
 ```text
 Czeka w jednym wywołaniu na koniec procesu, wzorzec w pliku albo plik w spoczynku i wypisuje ogon pliku z jedną linią wyniku.
 
-Składnia: pnpm czekaj <pid|plik> [--na <wzorzec>] [--limit 270] [--tail 30] [--log <plik>] [--cisza 60]
+Składnia: pnpm czekaj <pid|plik> [--na <wzorzec>] [--limit 240] [--tail 30] [--log <plik>] [--cisza 60]
 
 Wejście:
   <pid>          czeka, aż proces się skończy (albo do wzorca --na w jego logu); log to plik, do którego
@@ -593,7 +593,7 @@ Wejście:
   <plik>         z --na: czeka, aż treść pliku pasuje do wzorca (wyrażenie regularne JS, flaga m);
                  bez --na: pliku nie ma, to czeka, aż się pojawi (wynik zapisany na końcu biegu,
                  np. <katalog>/e2e.json z `pnpm e2e --bg --out`); plik jest, to czeka na --cisza s bez zmian
-  --limit <s>    najdłuższe czekanie (domyślnie 270: pamięć podręczna agenta żyje 5 min)
+  --limit <s>    najdłuższe czekanie (domyślnie i najwyżej 240: pamięć podręczna agenta żyje 5 min)
   --tail <n>     liczba linii ogona (0: bez ogona)
 
 Wyjście: ogon pliku (dla <x>.json z <x>.txt obok: ogon <x>.txt, czyli tabela podsumowania),

@@ -100,7 +100,9 @@ export interface Options {
 }
 
 /** Below the subagent's 5-min prompt cache life, like `czekaj` (analysis 16.12). */
-export const WAIT_DEFAULT_S = 270;
+export const WAIT_DEFAULT_S = 240;
+/** The longest `--timeout` of `--wait`: a larger one is cut to this (user decision 17.12). */
+export const WAIT_MAX_S = 240;
 
 export const USAGE = [
   "użycie: pnpm gates [--pkgs sim,app] [--only a,b | --skip a,b] [--pelne] [--out <katalog>] [--keep-dist] [--bg]",
@@ -154,6 +156,7 @@ export const parseArgs = (argv: readonly string[]): Options => {
   if (!(timeout > 0)) throw new Error("--timeout: liczba sekund większa od 0");
   if (only && skip.length > 0) throw new Error("--only albo --skip, nie oba");
   if (wait && bg) throw new Error("--wait albo --bg, nie oba");
+  timeout = Math.min(timeout, WAIT_MAX_S);
   return { pkgs, only, skip, out, bg, wait, timeout, keepDist, full };
 };
 
