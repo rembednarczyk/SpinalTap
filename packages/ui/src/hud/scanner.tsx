@@ -1,5 +1,5 @@
 import { type CSSProperties } from "react";
-import { QUICKHACKS, type QuickhackSlotInput, hackCost, quickhacksFor } from "@seki/core";
+import { QUICKHACKS, type QuickhackSlotInput, STORM_HACK_RAM, hackCost, quickhacksFor } from "@seki/core";
 import { useT } from "../i18n/use-t";
 import type { RamVm } from "../store/hud-vm";
 import { useHackIntents, useUi } from "../use-ui";
@@ -82,11 +82,17 @@ const ScanTarget = ({ touch }: { touch: boolean }) => {
           ))}
         </ul>
       )}
+      {ram.storm && (
+        <div className="scan-card__storm" data-testid="scan-storm">
+          {t("scan.storm", { ram: STORM_HACK_RAM })}
+        </div>
+      )}
       <ol className="hacks" aria-label={t("scan.quickhacks")}>
         {hacks.map((id, i) => {
           const def = QUICKHACKS[id];
-          // What the simulation takes for it now: 1 RAM less with the breached network's ICEpick (G-374).
-          const cost = hackCost(id, ram.icepick ?? false);
+          // What the simulation takes for it now: 1 RAM less with the breached network's ICEpick (G-374),
+          // 1 more in a storm (ADR-0112).
+          const cost = hackCost(id, ram.icepick ?? false, ram.storm ?? false);
           const short = ram.current < cost;
           const slot = (i + 1) as Exclude<QuickhackSlotInput, 0>;
           const body = (

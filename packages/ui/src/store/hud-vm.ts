@@ -146,6 +146,8 @@ export interface RamVm {
   readonly max: number;
   /** The breached network's ICEpick runs (ADR-0029): every quickhack costs 1 RAM less (G-374). */
   readonly icepick?: boolean;
+  /** A storm jams the uplink (ADR-0112): every quickhack costs 1 RAM more. */
+  readonly storm?: boolean;
 }
 
 export interface UploadVm {
