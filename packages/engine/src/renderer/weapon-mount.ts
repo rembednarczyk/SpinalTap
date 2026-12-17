@@ -19,6 +19,8 @@ export const WEAPON_MODEL: Readonly<Record<WeaponLook, { readonly kind: WeaponKi
   rifle: { kind: "rifle", scale: 1 },
   baton: { kind: "baton", scale: 1 },
   blade: { kind: "blade", scale: 1 },
+  // Bare fists (ADR-0125): nothing in the hand (`dressWeapon` dresses none).
+  fists: { kind: null, scale: 1 },
 };
 
 /** URLs of the weapon models (glTF/GLB) by kind. */

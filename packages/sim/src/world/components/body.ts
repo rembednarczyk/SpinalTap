@@ -26,6 +26,8 @@ export interface Combatant {
   cooldown: number;
   /** Weapon put away: no shots until drawn again. Saved for the player (`stance`, G-883). */
   holstered: boolean;
+  /** Raised fists have thrown a blow since they came up (ADR-0125, decision of 16.12): until then they are no weapon in anyone's eyes. */
+  struck?: boolean;
   /** Seconds left of the draw; shots wait for it. */
   drawing: number;
   /** Extra spread from recent shots in radians; recovers over time. Saved (G-185, for the player G-883). */

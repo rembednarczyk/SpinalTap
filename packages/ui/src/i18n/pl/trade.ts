@@ -27,6 +27,7 @@ export const plTrade = {
   "inventory.class.rifle": "Karabinek",
   "inventory.class.baton": "Pałka",
   "inventory.class.blade": "Ostrze",
+  "inventory.class.fists": "Pięści",
   "inventory.kind.consumable": "Do użycia",
   "inventory.kind.junk": "Drobiazg na sprzedaż",
   "inventory.kind.garment": "Odzież · {slot}",

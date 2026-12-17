@@ -30,6 +30,7 @@ export const enTrade = {
   "inventory.class.rifle": "Carbine",
   "inventory.class.baton": "Baton",
   "inventory.class.blade": "Blade",
+  "inventory.class.fists": "Fists",
   "inventory.kind.consumable": "Consumable",
   "inventory.kind.junk": "Trinket to sell",
   "inventory.kind.garment": "Clothing · {slot}",

@@ -12,6 +12,7 @@ const PLAYER_SHOT: Readonly<Record<WeaponLook, AudioCue>> = {
   rifle: "shot-rifle",
   baton: "shot",
   blade: "shot",
+  fists: "shot",
 };
 /** A weapon drawn or switched to: its own handling (user notes of 21.11). */
 const DRAW: Readonly<Record<WeaponLook, AudioCue>> = {
@@ -22,6 +23,8 @@ const DRAW: Readonly<Record<WeaponLook, AudioCue>> = {
   rifle: "draw-rifle",
   baton: "draw-baton",
   blade: "draw-blade",
+  // Bare fists (ADR-0125): nothing drawn, only the switch.
+  fists: "weapon-switch",
 };
 /** The weapon in the player's hand, as the HUD's strip names it; null with an empty hand. */
 const activeLook = (ui: UiStore): WeaponLook | null => {
@@ -38,6 +41,7 @@ const ENEMY_SHOT: Readonly<Record<WeaponLook, AudioCue>> = {
   rifle: "enemy-shot-rifle",
   baton: "enemy-shot",
   blade: "enemy-shot",
+  fists: "enemy-shot",
 };
 
 /** Combat: shots, weapons, melee, hits and kills, the sniper's laser and the overdrive. */
