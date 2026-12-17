@@ -3923,6 +3923,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Core Domain (core)
 - Test przyjęcia: komentarz zgodny z kodem
 
+### G-1394 Patrol widzi graczkę, ale bez drogi po grafie pasów nie dołącza do pościgu
+- Ważność: S4 · Zasięg: policja, pościg (ADR-0116 8b)
+- Opis: W pierwszym ustawieniu testu 8b (graczka na 1/3 trasy 7) A* z s=146 do s=54 nie znalazł drogi nawet bez limitu kosztu, więc patrol, który widzi graczkę, nie dołącza. Zastępstwo: pullUp (zatrzymanie, załoga pieszo). Autor 8b, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: patrol bez drogi do graczki zatrzymuje się i wysyła załogę albo graf pasów ma drogę z s=146 do s=54 na trasie 7
+
+### G-1395 Balans ucieczki na poziomach 1–2 z dołączającymi radiowozami niezmierzony
+- Ważność: S4 · Zasięg: policja, balans pościgu
+- Opis: Po 8b na poziomach 1–2 mogą być 3 radiowozy (MAX_UNITS); cele ucieczki z ADR-0116 §5 nie były mierzone medianą ziaren. Autor 8b, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: pomiar medianą ziaren: czasy ucieczki na poziomach 1–2 w celach §5
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
