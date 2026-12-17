@@ -13,7 +13,7 @@ export const CROUCH_THIGH = -0.9;
 /** Knee bend when fully crouched. */
 export const CROUCH_KNEE = 1.88;
 /** Knees out when fully crouched (radians each way), clear of the middle of a skirt. */
-const CROUCH_SPREAD = 0.25;
+export const CROUCH_SPREAD = 0.25;
 /** Share of the stride left when fully crouched: short, careful steps. */
 const CROUCH_STRIDE = 0.25;
 /**
