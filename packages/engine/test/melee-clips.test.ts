@@ -108,6 +108,24 @@ describe("the baton and the blade from the clips (ADR-0125 stage 2)", () => {
     expect(turned(false)).toBeGreaterThan(blade + 0.3);
   });
 
+  it("at the blow the body turns as the clip's chest does, with no procedural swing twist on top", () => {
+    /** The turn about +Y (radians) of `q`: where it takes +Z. */
+    const yaw = (q: Quaternion): number => {
+      const ahead = new Vector3(0, 0, 1).applyRotationQuaternion(q);
+      return Math.atan2(ahead.x, ahead.z);
+    };
+    for (const [blade, strike] of [[false, 0], [false, 2], [true, 0], [true, 1]] as const) {
+      const r = holder(`twist-${blade}-${strike}`, blade);
+      startSwing(r, strike, 0.2, 0.3);
+      while (r.swing && r.swing.elapsed < r.swing.windup - 1e-6) frame(r);
+      const clip = weaponStrikeOf(blade, strike);
+      const t = strikeTime(clip, r.swing!.elapsed, r.swing!.windup, r.swing!.recovery, weaponImpactOf(clip));
+      const want = yaw(sampleBody(clip, t, false).chest);
+      const body = yaw(Quaternion.Inverse(turnOf(r.root)).multiply(turnOf(r.body)));
+      expect(Math.abs(body - want), `${blade ? "blade" : "baton"} ${strike}: ${body} vs ${want}`).toBeLessThan(0.1);
+    }
+  });
+
   it("without a weapon drawn nothing of the clips holds it", () => {
     const r = holder("holstered", false);
     r.drawTarget = false;

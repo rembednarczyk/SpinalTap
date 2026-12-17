@@ -6,6 +6,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { fightFrame, fightWeight, layFight, mostAt, strikeTime } from "./fist-clips";
 import { swing } from "./leg-pose";
+import { rotationOf } from "./pose-lay";
 
 /*
  * The baton and the blade from Mixamo clips (ADR-0125 stage 2). Drawn, a figure stands as the axe
@@ -81,6 +82,8 @@ export const gripTurn = (f: BodyFrame): Quaternion | null => {
 interface GripMix {
   turn: Quaternion | null;
   weight: number;
+  /** The body's and the head's turns before the clips: every layer is laid over these (`LayOptions.over`). */
+  readonly over: { readonly body: Quaternion; readonly head: Quaternion };
 }
 
 const layMelee = (rig: CharacterRig, mix: GripMix, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1): number => {
@@ -91,7 +94,7 @@ const layMelee = (rig: CharacterRig, mix: GripMix, clip: BodyClip, t: number, w:
     mix.turn = mix.turn ? Quaternion.Slerp(mix.turn, turn, w * w) : turn;
     mix.weight = Math.max(mix.weight, w * w);
   }
-  return layFight(rig, clip, t, w, still, upright, loop, left, 0);
+  return layFight(rig, clip, t, w, still, upright, loop, left, 0, mix.over);
 };
 
 /**
@@ -104,7 +107,7 @@ export const poseMelee = (rig: CharacterRig, still: number, down: number): numbe
   rig.meleeGrip = null;
   if (w < 1e-3) return 0;
   const upright = 1 - Math.min(1, Math.max(0, down));
-  const mix: GripMix = { turn: null, weight: 0 };
+  const mix: GripMix = { turn: null, weight: 0, over: { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() } };
   let x = layMelee(rig, mix, BODY_CLIPS.meleeIdle, rig.time, w, still, upright, true);
   x += layMelee(rig, mix, BODY_CLIPS.meleeGuard, rig.time, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, true);
   const sw = rig.swing;

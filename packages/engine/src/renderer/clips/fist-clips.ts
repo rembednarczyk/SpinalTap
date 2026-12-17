@@ -5,7 +5,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { poseLeg, turnTowards } from "./leg-pose";
-import { layPose, rotationOf } from "./pose-lay";
+import { type LayOptions, layPose, rotationOf } from "./pose-lay";
 
 /*
  * Bare fists from Mixamo clips (ADR-0125 stage 1). With the fists up a figure stands in the fight
@@ -111,15 +111,15 @@ export const fightWeight = (rig: CharacterRig, fists = true): number =>
 /**
  * Lays a fight frame at weight `w`: the upper body always (the left arm `left` of it), the legs only
  * as far as the figure stands (`still`) and upright (`upright`, 0 with the hips as low as the full
- * crouch; `yaw` turns the clip, `fightFrame`). Crouched, the hips' height and the legs are the crouch's (G-1334): the stance's legs stand
+ * crouch; `yaw` turns the clip, `fightFrame`; `over` the turns it is laid on, `LayOptions`). Crouched, the hips' height and the legs are the crouch's (G-1334): the stance's legs stand
  * straight, so they fit only hips about upright and come in late on the way up (the cube).
  */
-export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, yaw?: number): number => {
+export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, yaw?: number, over?: LayOptions["over"]): number => {
   if (w < 1e-3) return 0;
   const fight = fightFrame(clip, t, loop, yaw);
   const f = { ...fight, hips: new Vector3(fight.hips.x, fight.hips.y * upright, fight.hips.z) };
   const body = rotationOf(rig.body).clone();
-  const x = layPose(rig, f, w, [w * left, w], true, { legs: false });
+  const x = layPose(rig, f, w, [w * left, w], true, over ? { legs: false, over } : { legs: false });
   // Crouched, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
   if (upright < 1 - 1e-3) {
     const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(body);
