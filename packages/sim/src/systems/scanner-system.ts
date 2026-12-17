@@ -53,6 +53,8 @@ const COMBAT_THREAT_SECONDS = 3;
 
 /** What a quickhack can do to this entity, or null when it cannot be scanned. */
 export const hackTargetKind = (e: Entity): HackTargetKind | null => {
+  // Tessen's scout drone (ADR-0116 stage 7c): only while it flies; a falling or leaving one is no target.
+  if (e.scoutDrone) return e.scoutDrone.falling === 0 && !e.scoutDrone.leaving ? "drone" : null;
   if (e.device) return e.device.kind === "camera" ? "camera" : "device";
   if (e.body && e.health && (e.ai || e.sniper || e.civilian || e.escort)) return "person";
   return null;
@@ -107,11 +109,13 @@ export const scanFocus = (ctx: SimContext, player: Entity): Entity | null => {
 
 /**
  * How the upload names its target in the save: the entity's key, a reinforcement's place in the
- * heat (`security:<n>`, G-194: unkeyed, its id changes on loading), else `#<id>`, good only for this session.
+ * heat (`security:<n>`, G-194: unkeyed, its id changes on loading), a scout drone's rank (`scout:<rank>`,
+ * ADR-0116 stage 7c: saved as a flag, made again on loading), else `#<id>`, good only for this session.
  */
-const targetRef = (e: Entity): string => e.key ?? (e.security ? `security:${e.security.n}` : `#${e.id}`);
+const targetRef = (e: Entity): string => e.key ?? (e.security ? `security:${e.security.n}` : e.scoutDrone ? `scout:${e.scoutDrone.rank}` : `#${e.id}`);
 
 const SECURITY_REF = /^security:(\d+)$/;
+const SCOUT_REF = /^scout:(\d+)$/;
 
 /**
  * What a quickhack's XP remembers the target by, across saves (G-202): its key, or a
@@ -131,6 +135,11 @@ const findTarget = (ctx: SimContext, ref: string): Entity | null => {
   if (security) {
     const n = Number(security[1]);
     return ctx.world.with("security").entities.find((e) => e.security.n === n) ?? null;
+  }
+  const scout = SCOUT_REF.exec(ref);
+  if (scout) {
+    const rank = Number(scout[1]);
+    return ctx.world.with("scoutDrone").entities.find((e) => e.scoutDrone.rank === rank && hackTargetKind(e) === "drone") ?? null;
   }
   for (const e of ctx.world) if (e.key === ref) return e;
   return null;
