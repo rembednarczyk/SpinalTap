@@ -176,7 +176,11 @@ LOOKS = [
         # The close-up's (12 thousand triangles, 4.12): most to the body, the bumpers' bellows and lips, the lamps; the parts
         # down to 3 x 3 cm kept (the door's handle, the wipers' arms).
         'hi': {'budget': {'paint': 4000, 'black': 500, '930_plastics': 2400, '930_chromes': 800, 'glass': 350, '930_lights': 800, 'plate': 40,
-                          '930_lights_refraction': 200}, 'speck': 1e-3, 'cabin': {**PORSCHE_CABIN, 'detail': 2}},
+                          '930_lights_refraction': 200}, 'speck': 1e-3, 'cabin': {**PORSCHE_CABIN, 'detail': 2},
+               # Decimated by Blender, the normals the surface's own split over 35 degrees (17.12: the source's were shreds).
+               'blender': 35,
+               # Its paint (the clear coat's map) and plastics darkened by their ambient occlusion (Cycles, 17.12).
+               'ao': {'paint': 'coat', '930_plastics': '930_plastics'}},
         # The source's own door (6.12): its panel (its rear edge leaning forward, its lower corner round), its glass
         # under the A-pillar and its mirror, each the side view's hull of the source's pieces 4 mm out (convex parts).
         # At first a box 3 cm past the panel's front and its foot and 20 cm past its rear lower corner: slices of the
@@ -250,7 +254,10 @@ LOOKS = [
         # bolts, the door's handle, the wipers), the rebuilt lamps at 24 segments round.
         'hi': {'budget': {'paint': 4000, 'black_matte': 1000, 'lining': 400, 'black_paint': 600, 'chrome': 1700, 'glass': 350, 'headlights': 16,
                           'red_glass': 8, 'orange_glass': 80, 'license': 24}, 'speck': 2e-3, 'min_closed': 16, 'lamp_segments': 24,
-               'cabin': {**DATSUN_CABIN, 'detail': 2}},
+               'cabin': {**DATSUN_CABIN, 'detail': 2},
+               # Decimated by Blender as the 930's (17.12), the normals the surface's own split over 35 degrees. No
+               # occlusion: its source's UVs overlap (92 % of the paint's texels twice, from -1.2 to 2.0), no map of its own.
+               'blender': 35, 'flat_cells': True},
         # Its parts under 12 x 12 cm left out (the grille's slats, its frame's strips, the bolts, the door's handle and
         # the fuel cap: a few triangles each, they came out as spikes), its lamps' lenses one of each three
         # (`city_vehicle_simplify`).

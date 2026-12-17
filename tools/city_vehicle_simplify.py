@@ -74,19 +74,22 @@ def _layers(P, parts):
     return out
 
 
-def by_part(P, A, budget, speck=SPECK, layers=False, closed=MIN_CLOSED):
-    """P [T, 3, 3] with attributes A down to about `budget` triangles part by part (see the module's text); with
-    `layers` a part lying over another of the same box left out (`_layers`)."""
+def plan(P, budget, speck=SPECK, layers=False, closed=MIN_CLOSED):
+    """The parts of P [T, 3, 3] kept and their budgets (see the module's text), largest first: (triangles' indices,
+    target, area) each; with `layers` a part lying over another of the same box left out (`_layers`)."""
     parts = sorted(_pieces(P), key=lambda g: -_area(P[g]).sum())
     areas = np.array([_area(P[g]).sum() for g in parts])
     under = _layers(P, parts) if layers else set()
     shares = np.sqrt(areas * np.array([len(g) for g in parts])) * (areas >= speck) * np.array([i not in under for i in range(len(parts))])
     total = max(float(shares.sum()), 1e-12)
+    return [(g, max(closed if _borders(P[g]) < 0.02 * len(g) else MIN_PART, int(round(budget * share / total))), a)
+            for g, a, share in zip(parts, areas, shares) if share > 0]
+
+
+def by_part(P, A, budget, speck=SPECK, layers=False, closed=MIN_CLOSED):
+    """P [T, 3, 3] with attributes A down to about `budget` triangles part by part (`plan`)."""
     outP, outA = [], []
-    for g, a, share in zip(parts, areas, shares):
-        if share == 0:
-            continue
-        target = max(closed if _borders(P[g]) < 0.02 * len(g) else MIN_PART, int(round(budget * share / total)))
+    for g, target, a in plan(P, budget, speck, layers, closed):
         out = (P[g], A[g]) if len(g) <= target else _part(P[g], A[g], target, a)
         if out is None:
             print(f'    a part of {len(g)} triangles, {a:.4f} m2, left out: it covers its opening at {target}')
@@ -110,7 +113,11 @@ def _part(P, A, target, area):
 
 def simplified(P, N, UV, names, opts):
     """The close-up's body: each material down to its budget (`opts['budget']`), the paint whole, the others part
-    by part, their grilles clustered. Triangles, unit normals, UVs and material names."""
+    by part, their grilles clustered. Triangles, unit normals, UVs and material names. With `opts['blender']` (the
+    normals' split angle) decimated by Blender instead (`city_vehicle_blender`, 17.12)."""
+    if opts.get('blender'):
+        from city_vehicle_blender import simplified as by_blender
+        return by_blender(P, N, UV, names, opts)
     A = np.concatenate([N, UV], -1)
     outP, outA, outM = [], [], []
     left = set(names.tolist()) - set(opts['budget'])

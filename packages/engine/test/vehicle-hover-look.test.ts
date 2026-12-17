@@ -13,7 +13,7 @@ import { type VehicleTemplate, closeUpTemplate, vehicleTemplates } from "../src/
 import { VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
 import { decodePng } from "./png-rgba";
 import { paintGrey } from "./skin-probes";
-import { glbExtras } from "./vehicle-probes";
+import { glbExtras, normalsOff } from "./vehicle-probes";
 
 /**
  * Tessen's patrol car on repulsors (ADR-0116 stage 2): Karol Miklas's Merc Hovercar baked as `veh-tessen`
@@ -187,6 +187,12 @@ describe("Tessen's patrol car (ADR-0116 stage 2)", () => {
         expect(span(dark === "red" ? "cyan" : "red")).toBeGreaterThan(0.2);
       }
     }
+  });
+
+  // The user's decision of 17.12 (the 930's close-up shredded, Tessen's by the same lane): its normals its decimated
+  // faces' (Blender), not the source's carried through meshoptimizer's collapses (551 of 11 351 before).
+  it("shades its close-up by its own faces: no corner's normal far off its triangle", () => {
+    expect(normalsOff(hi.models.get("veh-tessen-hi")!), "triangles with a corner's normal over 60 degrees off the face").toBeLessThanOrEqual(12);
   });
 
   it("bobs ±3 cm in a phase of its own, the simulation's transform untouched", () => {
