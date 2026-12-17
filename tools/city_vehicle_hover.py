@@ -30,7 +30,8 @@ from city_vehicle_accents import leds, split
 from city_vehicle_cabin import cabin
 from city_vehicle_doors import cut_door
 from city_vehicle_atlas import cell_uv
-from city_vehicle_hover_skin import cell_of, flat_uv, skin, text_uv
+from city_vehicle_blender import darkened
+from city_vehicle_hover_skin import CELLS, SCALE, cell_of, flat_uv, skin, text_uv
 from city_vehicle_hover_lods import palette_versions, ranges
 from city_vehicle_simplify import simplified
 from city_vehicle_skin import skin_model
@@ -180,11 +181,15 @@ def light_bar(P):
     return housing, lamp(1), lamp(-1)
 
 
+# The parts on flat cells of the close-up's skin, not on the source's UVs (the clear material's are its normal map's).
+FLAT = {'mirror': 'paint-flat', 'ring': 'ring', 'marker': 'black', 'lens-head': 'head', 'lens-tail': 'red'}
+
+
 def _close_up_uvs(part, uv):
     """The close-up's skin UVs of the source's triangles: its own (the skin's 0..1 is the source's), the mirrors on
     the paint's cell, the clear material's on the lights' cells (its UVs are its normal map's)."""
     out = uv.copy()
-    for name, cell in (('mirror', 'paint-flat'), ('ring', 'ring'), ('marker', 'black'), ('lens-head', 'head'), ('lens-tail', 'red')):
+    for name, cell in FLAT.items():
         sel = part == name
         out[sel] = flat_uv(int(sel.sum()), cell)
     return out
@@ -246,7 +251,10 @@ def _close_up(F, N, uv, part, bar, credit):
     (front left, front right, rear left, rear right in the game's frame: the file's +x is its left), the bar's red
     and cyan lamps and the door with its card, each a range of its own at the end."""
     names = part.copy()
-    opts = {'budget': T.HI, 'roles': T.ROLES, 'speck': 1e-3, 'min_closed': 12}
+    # Decimated by Blender (`city_vehicle_blender`, 17.12): the normals the surface's own, split over 35 degrees. The
+    # pods shaped by meshoptimizer as before: Blender's collapse moved the front left one's foot 3.4 cm back (the test
+    # holds them to the repulsors within 3 cm).
+    opts = {'budget': T.HI, 'roles': T.ROLES, 'speck': 1e-3, 'min_closed': 12, 'blender': 35, 'meshopt': ('pod', 'pod-dark')}
     HP, HN, HUV, HM = simplified(F, N, _close_up_uvs(part, uv), names, opts)
     V, HM, led = leds(np.concatenate([HP, HN, HUV], -1), HM, [T.LED])
     V[led, :, 6:8] = flat_uv(int(led.sum()), 'led')
@@ -287,6 +295,14 @@ def _close_up(F, N, uv, part, bar, credit):
     return m, extras
 
 
+def _ao_texels(colour):
+    """The skin's texels the occlusion darkens: the source's (not the drawn cells of `CELLS`), not self-lit."""
+    keep = colour[..., 3] != 0
+    for (x, y, w, h), *_ in CELLS.values():
+        keep[SCALE * y:SCALE * (y + h), SCALE * x:SCALE * (x + w)] = False
+    return keep
+
+
 def build_hover(folder, out_dir):
     """`veh-tessen.glb` and `veh-tessen-hi.glb` in `out_dir` (see the module's text)."""
     tex = base_texture(folder)
@@ -297,6 +313,7 @@ def build_hover(folder, out_dir):
     albedo, palette_glow = palette_images()
     hi, hi_extras = _close_up(F, N, uv, part, bar, credit)
     color, glow = skin(tex)
+    color = darkened(color, F, uv, ~np.isin(part, FLAT), _ao_texels(color))
     dst = os.path.join(out_dir, f'{KEY}-hi.glb')
     write_glb([hi], png_bytes(albedo), png_bytes(palette_glow), dst, {hi['key']: hi_extras}, SWATCHES, GRID, [(f'skin:{KEY}', png_bytes(color)), (f'skin-glow:{KEY}', png_bytes(glow))])
     print(f"{hi['key']:24s} verts {len(hi['pos']):5d} tris {len(hi['ind']) // 3:5d} file {os.path.getsize(dst) // 1024} KB")

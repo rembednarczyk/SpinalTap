@@ -194,3 +194,28 @@ export const pillarSlivers = (t: VehicleTemplate, seat: SeatAt): string[] => {
   }
   return out;
 };
+
+/**
+ * The triangles of a model with a corner's normal over 60 degrees off its face (17.12: the close-ups' normals the
+ * source's carried through meshoptimizer's collapses, shreds in the toon shader's bands). The file's winding either
+ * way round: the normals agree with most faces' turn.
+ */
+export const normalsOff = (m: { readonly positions: ArrayLike<number>; readonly normals: ArrayLike<number>; readonly indices: ArrayLike<number> }): number => {
+  const p = m.positions;
+  const n = m.normals;
+  const at = (a: number, k: number): number => p[3 * a + k]!;
+  const dots: number[][] = [];
+  let along = 0;
+  for (let i = 0; i < m.indices.length; i += 3) {
+    const [a, b, c] = [m.indices[i]!, m.indices[i + 1]!, m.indices[i + 2]!];
+    const e1 = [at(b, 0) - at(a, 0), at(b, 1) - at(a, 1), at(b, 2) - at(a, 2)];
+    const e2 = [at(c, 0) - at(a, 0), at(c, 1) - at(a, 1), at(c, 2) - at(a, 2)];
+    const f = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
+    const len = Math.hypot(f[0]!, f[1]!, f[2]!) || 1;
+    const d = [a, b, c].map((v) => (n[3 * v]! * f[0]! + n[3 * v + 1]! * f[1]! + n[3 * v + 2]! * f[2]!) / len / (Math.hypot(n[3 * v]!, n[3 * v + 1]!, n[3 * v + 2]!) || 1));
+    along += d.filter((x) => x > 0).length;
+    dots.push(d);
+  }
+  const sign = along > m.indices.length / 2 ? 1 : -1;
+  return dots.filter((d) => Math.min(...d.map((x) => sign * x)) < 0.5).length;
+};
