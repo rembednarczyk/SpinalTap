@@ -46,7 +46,7 @@ KIT = os.path.join(HERE, '..', 'packages', 'app', 'public', 'city', 'city-kit.gl
 SIZE = {
     'sedan': (1.82, 1.45, 4.5), 'hatchback': (1.75, 1.4, 4.1), 'taxi': (1.82, 1.6, 4.6),
     'van': (1.95, 1.95, 5.0), 'delivery': (2.05, 2.45, 5.8), 'trolleybus': (2.55, 3.4, 12.0),
-    'datsun': (1.63, 1.375, 4.46), 'tessen-hover': (2.24, 1.88, 4.6), 'cyber-hover': (2.13, 2.14, 4.7),
+    'datsun': (1.63, 1.375, 4.46), 'tessen-hover': (2.24, 1.88, 4.6), 'cyber-hover': (2.14, 2.13, 4.7),
 }
 # The trolleybus's body up to its roof; the roof's gear and the booms above are the engine's.
 TROLLEY_BODY = 3.05

@@ -22,20 +22,22 @@ import { groundHit } from "./suspension";
 type Push = (at: V3, force: V3) => void;
 
 /**
- * The weight a pod carries standing level (N): its axle's share by the lever rule (the pods' order
- * front left, front right, rear left, rear right), half of it each side. A quarter each would tip a body
- * whose centre of mass is off the middle of its pods, and it would drift on the tilt.
+ * The weight a pod carries standing level (N): its axle's share by the lever rule, split evenly among the pods on its
+ * side of the centre of mass (the patrol car's two a side, the three-wheeler's one ahead and two behind: ADR-0116
+ * stage 7a). A share each by count would tip a body whose centre of mass is off the middle of its pods, and it would
+ * drift on the tilt.
  */
 const podWeight = (spec: HoverSpec, i: number): number => {
   const pods = spec.repulsors.pods;
-  const own = Math.abs(pods[i]?.z ?? 0);
-  const other = Math.abs(pods[(i + 2) % pods.length]?.z ?? 0);
-  return (spec.mass * GRAVITY * other) / (own + other || 1) / 2;
+  const z = pods[i]?.z ?? 0;
+  const own = Math.abs(z);
+  const other = Math.abs(pods.find((p) => p.z >= 0 !== z >= 0)?.z ?? 0);
+  return (spec.mass * GRAVITY * other) / (own + other || 1) / pods.filter((p) => p.z >= 0 === z >= 0).length;
 };
 
 /**
  * The repulsors: from each pod's underside a ray down the body's axis, as long as the hover and the
- * reach. Its force along the body's axis `m·g·share + k·(h₀ − t) + c·ẋ`, clamped to `0..m·g·maxG/4`,
+ * reach. Its force along the body's axis `m·g·share + k·(h₀ − t) + c·ẋ`, clamped to `0..m·g·maxG/n` (n pods),
  * the target `h₀` the hover with someone at the stick, the idle hover without. Returns the least gap
  * seen (Infinity with every pod out of reach) and how many pods saw none.
  */
@@ -43,9 +45,10 @@ const repulsorForces = (car: CarState, hover: HoverState, spec: HoverSpec, g: Ca
   const r = spec.repulsors;
   const up = toWorld(car.q, UP);
   const down = scale(up, -1);
-  const k = (spec.mass * (2 * Math.PI * r.frequency) ** 2) / 4;
-  const c = (2 * r.damping * Math.sqrt(k * 4 * spec.mass)) / 4;
-  const most = ((spec.mass * GRAVITY) / 4) * r.maxG;
+  const n = r.pods.length;
+  const k = (spec.mass * (2 * Math.PI * r.frequency) ** 2) / n;
+  const c = (2 * r.damping * Math.sqrt(k * n * spec.mass)) / n;
+  const most = ((spec.mass * GRAVITY) / n) * r.maxG;
   const target = manned ? r.hover : r.idle;
   let lowest = Infinity;
   let out = 0;

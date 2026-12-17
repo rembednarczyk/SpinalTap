@@ -53,6 +53,8 @@ const PORSCHE = ["city/vehicles/veh-porsche.glb", "city/vehicles/veh-porsche-hi.
 const DATSUN = ["city/vehicles/veh-datsun.glb", "city/vehicles/veh-datsun-hi.glb"] as const;
 /** Tessen's patrol car on repulsors (ADR-0116 stage 2). */
 const TESSEN = ["city/vehicles/veh-tessen.glb", "city/vehicles/veh-tessen-hi.glb"] as const;
+/** The civilian hovercar (ADR-0116 stage 7a). */
+const CYBER = ["city/vehicles/veh-cyber.glb"] as const;
 const DRONES = ["city/drone-props.glb"] as const;
 const CROWD = ["city/crowd-props.glb"] as const;
 const ROOMS = ["city/room-props.glb"] as const;
@@ -120,6 +122,7 @@ export const CREDITS: readonly Credit[] = [
   { id: "sketchfab-datsun-240k-gt", section: "street", title: "(FREE) 1972 Datsun 240k GT", author: "Karol Miklas", authorUrl: "https://sketchfab.com/karolmiklas", url: "https://sketchfab.com/3d-models/free-1972-datsun-240k-gt-b2303a552b444e5b8637fdf5169b41cb", license: "CC-BY-SA-4.0", files: DATSUN, changed: true },
   // CC BY-SA 4.0 (the same pack, ADR-0116 stage 2): the Merc Hovercar as Tessen's patrol car on repulsors, files of its own.
   { id: "sketchfab-merc-hovercar", section: "street", title: "(FREE) Merc Hovercar", author: "Karol Miklas", authorUrl: "https://sketchfab.com/karolmiklas", url: "https://sketchfab.com/3d-models/free-merc-hovercar-oFfjKlslHqXgtKdKqEtpffmSv6h", license: "CC-BY-SA-4.0", files: TESSEN, changed: true },
+  { id: "sketchfab-cyberpunk-hovercar", section: "street", title: "(FREE) Cyberpunk Hovercar", author: "Karol Miklas", authorUrl: "https://sketchfab.com/karolmiklas", url: "https://sketchfab.com/3d-models/free-cyberpunk-hovercar-3205b1075bb44ffc826bce0c2a04d74c", license: "CC-BY-SA-4.0", files: CYBER, changed: true },
   // CC0 (ADR-0058 stage 4): SUV, pickup and garbage truck, also in vehicle-props.glb (with the far and phone versions of the city kit cars, Car Kit 3.1).
   { id: "kenney-car-kit-2", section: "street", title: "Car Kit 2.0", author: "Kenney", authorUrl: "https://kenney.nl", url: "https://opengameart.org/content/car-kit", license: "CC0-1.0", files: VEHICLES, changed: true },
   // CC-BY 4.0 (ADR-0058 stage 7, E4 of the second pack): the drones over the street canyons, drone-props.glb.
