@@ -1,14 +1,11 @@
 import {
   type AwarenessState,
-  CIVILIAN_SIGHT,
   type CrimeKind,
   type EntityId,
   type FactionId,
   HEAT_REINFORCEMENTS,
   type HeatState,
   INTIMIDATED_SECONDS,
-  INTIMIDATE_CONE,
-  INTIMIDATE_RANGE,
   SECURITY_ENEMY,
   type Vec3,
   WITNESS_CALL_SECONDS,
@@ -27,11 +24,12 @@ import {
 import { SECURITY_ENTRIES } from "../content/devices";
 import type { Entity, WitnessCall } from "../world/components";
 import type { Offence, SimContext, StreetDisturbance, System } from "../world/context";
-import { weaponShown } from "../world/player-weapon";
 import { reinforcementEntity, securityKey } from "../world/reinforcements";
 import { crewKeys } from "../world/police-crew";
 import { chaseGoal } from "../world/police-chase";
 import { crewWitness, unitSees } from "./police-sight";
+import { droneSees } from "./scout-drone-system";
+import { aimedAt, civilianWitness } from "./civilian-witness";
 import { locatedCar } from "../world/vehicle/police-car";
 import { patrolSighted } from "../world/police-patrol";
 import { enemyScalingIn } from "../world/enemy-scaling";
@@ -102,10 +100,6 @@ export const inPlayerView = (ctx: SimContext, player: Entity, p: Vec3): boolean 
   if (Math.abs(angleTo({ x: player.position.x, z: player.position.z, yaw: player.yaw }, p.x, p.z)) > VIEW_HALF_ANGLE) return false;
   return clearSight(ctx.world, eyeOf(player), { x: p.x, y: p.y + 1.25, z: p.z });
 };
-
-/** Does a civilian see the player (all round, close enough, nothing solid in between)? */
-const civilianSees = (ctx: SimContext, c: Entity, player: Entity): boolean =>
-  Math.hypot(player.position.x - c.position.x, player.position.z - c.position.z) <= CIVILIAN_SIGHT && clearSight(ctx.world, eyeOf(c), chestOf(player));
 
 /** Does a member of the security see the player (its sight range, its cone until alerted, ADR-0069)? */
 const patrolSees = (ctx: SimContext, g: Entity, player: Entity): boolean => {
@@ -211,14 +205,6 @@ const patrolWitness = (ctx: SimContext, g: Entity, player: Entity, security: Fac
   // Someone already fighting the player does not phone it in: it fights. Nor does one knocked out or dead.
   g.faction === security && !!g.ai && !g.ai.alerted && !g.unconscious && (g.health?.current ?? 1) > 0 && patrolSees(ctx, g, player);
 
-/** A civilian that saw the player commit it and starts a call. */
-const civilianWitness = (ctx: SimContext, c: Entity, player: Entity): boolean => {
-  const mind = c.civilian?.crowd;
-  // Background passers-by (ADR-0040) run like anyone but never phone it in: they are not saved. A
-  // technician of a job reports to the job's alarm instead (ADR-0082 stage 3b, `sabotage-witness.ts`).
-  return !c.passerby && !c.staff && !c.unconscious && (c.health?.current ?? 1) > 0 && !mind?.call && (mind?.scared ?? 0) <= 0 && civilianSees(ctx, c, player);
-};
-
 /**
  * Would a crime the player commits now at `at` have a witness (ADR-0029): a camera, a patrol of
  * the place's security or a civilian who would phone it in. The rule `witness` applies at the
@@ -277,14 +263,6 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
     };
     ctx.bus.emit("WitnessCalling", { witnessId: c.id, crime: o.crime, duration: WITNESS_CALL_SECONDS });
   }
-};
-
-/** The player aims a drawn weapon at a civilian from close by: it drops the phone and cowers. */
-const aimedAt = (player: Entity, c: Entity): boolean => {
-  const w = player.combatant;
-  if (!weaponShown(w)) return false;
-  if (Math.hypot(c.position.x - player.position.x, c.position.z - player.position.z) > INTIMIDATE_RANGE) return false;
-  return Math.abs(angleTo({ x: player.position.x, z: player.position.z, yaw: player.yaw }, c.position.x, c.position.z)) <= INTIMIDATE_CONE;
 };
 
 /** Calls in progress: cut off by the player's aim or a knock-out, through after WITNESS_CALL_SECONDS. */
@@ -380,8 +358,8 @@ export const staffPass = (ctx: SimContext, faction: FactionId): boolean => {
 const hunterContact = (ctx: SimContext, faction: FactionId, player: Entity): boolean => {
   if (coveredFrom(ctx, faction)) return false;
   for (const g of ctx.world.with("ai")) if (g.faction === faction && g.ai.sees) return true;
-  // Tessen's patrol cars are its eyes on the street (ADR-0116 stage 4), and so are its units on calls with their crews in (stage 6b).
-  if (faction === "tessen" && (patrolSighted(ctx.world) || unitSees(ctx, player))) return true;
+  // Tessen's patrol cars are its eyes on the street (ADR-0116 stage 4), so are its units on calls with their crews in (stage 6b), and its scout drones (7b).
+  if (faction === "tessen" && (patrolSighted(ctx.world) || unitSees(ctx, player) || droneSees(ctx, player))) return true;
   for (const cam of ctx.world.with("device")) if (cam.device.faction === faction && cameraSees(ctx, cam, player)) return true;
   return false;
 };

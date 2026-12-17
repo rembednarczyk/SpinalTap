@@ -368,6 +368,7 @@ export const plWorld = {
   "scan.kind.camera": "Kamera",
   "scan.kind.device": "Urządzenie",
   "scan.kind.person": "Osoba",
+  "scan.kind.drone": "Dron",
   "scan.cat.covert": "ukryty",
   "scan.cat.control": "kontrola",
   "scan.cat.combat": "bojowy",
