@@ -102,7 +102,7 @@ describe("determinism on the test floor", () => {
     // with SAVE_SCHEMA_VERSION at 64 the run hashes to a8f079f7, the golden of before.
     // v66 (ADR-0119 E4) and v67 (ADR-0125 stage 3c, the getting up saved) change only the version: v67 by hand
     // on the user's consent of 17.12 to the fist fight's hash; at v66 the run hashes to b260047d.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"6d2fa43a"`);
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"bc23334b"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {
