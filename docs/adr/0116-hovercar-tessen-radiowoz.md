@@ -756,3 +756,28 @@ Pomiar (Grafa, ziarno 3, heat 2, graczka 6 m/s od s 200 przez 12 s, potem stoi):
 Testy: `sim/test/police-pursuit` (reguły `leadTime` i `aimAt`; pas w jej kierunku; pogoń, kolumna i postój za nią z załogą w środku; zapis w trakcie pogoni; załoga wysiada przy graczce 20 m od radiowozu, a nie wysiada 80 m dalej ani po końcu pościgu; sedan 18 m przed radiowozem w pościgu: radiowóz traci bryłę poza jej wzrokiem), `sim/test/police-chase` (próg szczeliny 2 → 5 m). Mutacje: `docs/mutacje/feat-adr0116-6c.json`. Złoty hash bez zmiany, bo na podłodze testowej nie ma radiowozów. Zapis bez zmiany schematu: droga jednostki jest już zapisywana (v59).
 
 Zostaje: strzały z okna (6c2), potem zderzenia brył z PodRcr, PIT, blokada, przeczesywanie pasów, krąg na minimapie, pościg W-3 radiowozem i balans z prędkością pościgu.
+
+## Wykonanie (etap 7a, 17.12)
+Cywilny Cyberpunk Hovercar w ruchu ulicznym: wypiek (`tools`), bryła i fizyka (`core`, `sim`), wygląd (`engine`, `app`), wpis w „Autorach” (`ui`). Bez zbliżenia `-hi` i bez zmiany wersji zapisu.
+
+Pomiar źródła (`free_cyberpunk_hovercar.glb`, sha256 z `tools/assets/sources.json`): 86 943 trójkąty w 126 częściach (7 węzłów o skali zero, 28 trójkątów, i grunt sceny pominięte: 86 913), 7 materiałów (`cdp_metal` 44 736, `cdp_plastic` 15 224, `cdp_body` 14 220, `gloss` 10 626, `thruster` 1155, `white_light` 952), 11 obrazów. W skali pliku 6,26 × 2,84 m, 2,38 m od spodu pierścieni do płetwy. Pierścienie (`Torus.000`–`002`: opona z plastiku i obręcz z metalu) stoją na gruncie sceny: jeden pod nosem, dwa z tyłu.
+
+Wzorce jak w etapie 2: dyskretny LOD z budżetem na poziom (Luebke i in., 2002), Type Object (`VEHICLE_VARIANTS["cyber-hover"]` z jednym wyglądem `veh-cyber`), flota Flyweight (ADR-0050). Udział w ruchu jak Datsun (`bodyOf`, 4.12), z własną solą.
+
+Wynik:
+- **Skala i bryła:** jedna skala 0,75 (4,7 m długości), 2,14 m szerokości, płetwa 2,13 m nad drogą przy zawisie 0,35 m. `VEHICLE_SIZE["cyber-hover"]`, pudło kolizji 2,14 × 1,78 × 4,7 m (od spodu pierścieni do płetwy), środek masy 0,6 m nad spodem pierścieni. Bryły nie ma w `VEHICLE_MODELS` (to udział losowania, nie losowanie).
+- **Wypiek** `tools/city_vehicle_cyber.py` (`city_kit.py --cyber`, też z `--looks`), Blender bez okna (`decimate.py`, jeden wątek, `setarch -R`). Role z materiałów: lakier w barwach ulicy, chrom `metal`, plastik `dark`, szkło, opony pierścieni `tyre`, obręcze `neon-violet`, dysza `neon-amber`, lampy po miejscu (przód `headlight`, tył `taillight`, reszta `neon-cyan`). Trójkąty:
+  - bliska 2492 (budżet 2500), Blender rola po roli, każdy pierścień osobno. Chrom stawał na ok. 1200 (ok. 300 zamkniętych części), więc rola, która nie mieści się w udziale, traci kolejno drobniejsze części (`STEPS`);
+  - telefon 350 (350): obręcze (3 × 35) i lampy Blenderem, nadwozie grupowane (`simplifySloppy`) i zwijane jak telefon radiowozu. Sam Blender zostawiał przy ok. 300 trójkątach strzępy otwartych paneli i dziury (zrzut z Cycles, 17.12). Bez chromu (jego podwozie to samo 170 trójkątów) i bez opon pierścieni;
+  - daleka 110 (`far_lod`);
+  - plik 191 KB; dwa przebiegi naraz dają te same bajty (crc `16da71e8`).
+- **Fizyka** (`CYBER_HOVER`): zawis radiowozu na trzech repulsorach w spodach pierścieni z wypieku (nos 1,585 m przed środkiem, tył 0,585 m za nim, rozstaw 1,65 m), zawis 0,35 m, jałowy 0,15 m, 1350 kg, 6 m/s², 220 kW, `Cd·A` 0,8 m²; reszta stałych jak radiowóz. `hover.ts`: ciężar gondoli z reguły dźwigni dzieli się między gondole jej strony środka masy (nos 0,27 ciężaru, każda z tyłu 0,365), sztywność, tłumienie i siła największa na liczbę gondol zamiast stałego 4. Radiowóz liczy to samo bit w bit. Na starym kodzie trójkołowiec wisiał 0,257 m zamiast 0,35 m.
+- **Ruch:** `trafficBodyOf` (core) daje hovercara co trzydziestemu wylosowanemu sedanowi i hatchbackowi pasa (sól 23). Udział Datsunów i każde inne losowanie zostają, zaparkowane auta też. W ziarnie 7 to ok. 1,8% aut ruchu. Ruch kinematyczny rysuje go na zawisie, bo plik ma spody pierścieni na 0,35 m.
+- **Przejęcie:** bez nowego kodu, bo `takeCar` i `carOn` znały zawis z etapu 3. `strike-front` ma wiersz nosa (krawędź 1,0 m, szyba 1,5 m 1,4 m za nią, szczyt 1,9 m). Zapis przyjmuje `cyber-hover` jako wartość więcej, bez pola (jak Datsun 4.12), więc bez v66.
+- **Testy:** `sim/test/cyber-hover.test.ts` (zawis poziomo, 0–100 km/h w 4–7 s, prędkość maksymalna 170–220 km/h, postój na zboczu 15%, udział w ruchu, przejęcie z ruchu i jazda), `core/test/vehicle-bodies.test.ts` (udział 1/30, reszta bez zmian), `engine/test/vehicle-cyber-look.test.ts` (budżety, wymiary, pierścienie na zawisie). Złote hashe bez zmian.
+
+Czego etap 7a nie zrobił i nie sprawdził:
+- zbliżenia `veh-cyber-hi` z kabiną, fotelem i drzwiami. Silnik zostaje przy wersji bliskiej (`CloseUpFiles`), więc sondy fotela (`vehicle-probes.ts`) nie mają czego mierzyć, a `hips` 1,0 m to szacunek;
+- kołysania (`hoverFx` idzie za belką radiowozu) i buczenia hovercara w ruchu kinematycznym;
+- wyglądu w grze, na telefonie i w migawce e2e (tylko zrzuty pliku z Cycles w Blenderze);
+- test przejęcia podmienia ciało auta na drodze. Hovercar z samego ziarna na Alei Tysiąclecia trafia się rzadko (ok. 1 na 55 aut).
