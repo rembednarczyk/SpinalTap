@@ -6,6 +6,7 @@ import { digAlchemiaParking } from "./alchemia-parking";
 import { startActThree } from "./act3-story";
 import { dateCorpses } from "./corpse-death";
 import { placeParkedFlags } from "./parked-taken-places";
+import { stowHiddenBodies } from "./stowed-bodies";
 import { rebuildDocksAsW3 } from "./w3-site";
 import { withV28Level } from "./progression-migration";
 
@@ -210,6 +211,8 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v64 -> v65 (ADR-0119 E3, part 4): the takeaway bag of a body cleared away (`style` "takeaway"); an
   // older save's lies as an ordinary bag, so only the version changes.
   64: (old) => ({ ...old, version: 65 }),
+  // v65 -> v66 (ADR-0119 E4): hidden bodies leave the world, their spots taken for good by flags.
+  65: stowHiddenBodies,
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */
