@@ -4321,6 +4321,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: zachowanie zgodne z decyzją i zapisane w ADR-0116
 
+### G-1465 Dół w jezdni 3 Maja (rów z NMT)
+- Ważność: S3 · Zasięg: Niecała, 3 Maja (−95…−90; 240–253), zebra w300663418
+- Opis: Teren do 2,3 m poniżej sąsiedniej jezdni (−6,7 wobec −4,4). NMT ma tu rów do 5 m, NMPT pokazuje poziom ulicy: błąd danych NMT. Poprawka: wyrównać do sąsiadów i dopisać wpis T. Kurator proponuje kontrolę skanu road-terrain-pit (punkt nawierzchni niższy o >1 m od obu sąsiadów w 5 m; baza 14, w tym 6 na 3 Maja).
+- Status: zgłoszone
+- Pakiet właściciela: dane mapy (Niecała)
+
+### G-1466 Brak pasa ruchu na 39 m 3 Maja (w186145863)
+- Ważność: S3 · Zasięg: Niecała: 3 Maja (−92,9; 243,1)…(−94; 257,2); Szeligowskiego × Północna (−108; 738)
+- Opis: Trasa na północ kończy się lane-dead-end, trasa na południe zaczyna 14 m dalej. Auta z 3 Maja nie wjeżdżają na Dolną 3 Maja ani w Chmielną. Wzorzec G-022 (klasa G-723).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1467 Karta Niecałej: adres Collegium Medicum i odstępstwa
+- Ważność: S4 · Zasięg: karta dzielnicy Niecała
+- Opis: Collegium Medicum to Radziwiłłowska 11, nie „przy Staszica”. Punkt „Odstępstwa: do oceny kuratora” zastąpić odsyłaczem do T-401.
+- Status: zgłoszone
+- Pakiet właściciela: docs
+
+### G-1468 Paski gołej ziemi na szwie z=160 przy SPSK1
+- Ważność: S4 · Zasięg: szew z 160, x −69,6…−66,6 (podwórze SPSK1)
+- Opis: Paski 0,2–0,6 m gołej ziemi między kaflami Niecałej i Krakowskiego.
+- Status: zgłoszone
+- Pakiet właściciela: dane mapy (Niecała)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
