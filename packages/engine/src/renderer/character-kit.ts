@@ -71,7 +71,8 @@ export class CharacterKit {
     }
     this.viewed = id;
     const rig = this.rigs.get(id);
-    if (rig) rig.emptyHand = empty;
+    // Bare fists (ADR-0125) hold nothing either, but they rise in TPP: the fight clips weigh by `drawn`.
+    if (rig) rig.emptyHand = empty && !rig.fists;
     this.deps.camera.setHeldWeapon(look, empty);
     this.view.show(look);
   }
