@@ -30,8 +30,8 @@ Zaakceptowana przez użytkownika 1.11 w całości (presety z Własnym, wspomagan
   Wartości są punktem startu; poprawia je etap 8 ADR-0059. Normalny ma same jedynki, więc złote hashe symulacji się nie zmieniają.
 - **Wspomaganie (niezależne od presetu, w opcjach dostępności):**
   - pomoc celowania na padzie i dotyku: przyciąganie celownika przy wejściu w cel (siła 0–1, domyślnie 0,5 na dotyku, 0,3 na padzie, 0 na myszy); żyje w `engine/src/input` i nie dotyka `sim`;
-  - dłuższe okno QTE i parowania (`parryWindow` ×1,5);
-  - pominięcie walki w zleceniu po dwóch przegranych z rzędu (pytanie w dialogu po śmierci); zlecenie liczy się jako wykonane bez XP za walkę.
+  - okno parowania: pole profilu `parryWindow` (Opowieść 1,5, Normalny 1, Trudny 0,8), więc zależy od presetu i trafia do zapisu jak reszta profilu (decyzja użytkownika 17.12, etap 3). Gra nie ma QTE, więc „dłuższe okno QTE” odpada;
+  - pominięcie walki w zleceniu po dwóch przegranych z rzędu (pytanie w dialogu po śmierci); zlecenie liczy się jako wykonane bez XP za walkę. Czeka na decyzję użytkownika (komenda, licznik w sesji `app`, zakres przy eskorcie i ochronie).
 - **Gdzie żyje stan:**
   - profil trudności jest częścią stanu gry (`sim`), bo zmienia wynik symulacji; zmienia go komenda `set-difficulty` (`core/src/commands`) z pełnym profilem, przyjmowana w dowolnej chwili poza walką (NPC zaalarmowany w pobliżu: komenda czeka do końca walki);
   - zapis gry przechowuje profil (zmiana schematu: `SAVE_SCHEMA_VERSION` + migracja w `packages/persistence/src/migrations.ts`; stare zapisy dostają „Normalny”);

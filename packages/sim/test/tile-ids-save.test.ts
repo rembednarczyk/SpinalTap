@@ -14,7 +14,7 @@ import { Simulation } from "../src";
  * stage 5b) only adds Tessen's units on calls, none of them out here (no `police`), likewise, v60
  * (stage 5b2) only their crews at the doors, and v61 (ADR-0119 E3) only the weapons fallen from dead
  * hands, none in them; v62 (ADR-0119 E3 part 2) only the loot kept in dead bodies, none in them
- * either.
+ * either; v63 (ADR-0066 stage 3) gives their Normal profile its parry window 1, as the migration does.
  */
 
 const SAVES = new URL("./fixtures/saves-before-tile-ids/", import.meta.url);
