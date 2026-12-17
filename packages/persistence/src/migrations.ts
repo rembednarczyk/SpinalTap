@@ -213,6 +213,8 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   64: (old) => ({ ...old, version: 65 }),
   // v65 -> v66 (ADR-0119 E4): hidden bodies leave the world, their spots taken for good by flags.
   65: stowHiddenBodies,
+  // v66 -> v67 (ADR-0125 etap 3c): a woken body's getting up (`rising`), optional: an older save's woken stand.
+  66: (old) => ({ ...old, version: 67 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */
