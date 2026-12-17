@@ -295,7 +295,8 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
     expect(all(), name).toBe(true);
     expect(steps * STEP, name).toBeLessThan(60);
     // No two bodies overlap (their boxes' gap below 0): parked in a row, metres apart (before: 0.00 m, on one spot).
-    expect(worst, name).toBeGreaterThan(2);
+    // Stage 6c: one stops `SEPARATION` (6 m) behind another of Tessen's, so none comes within 5 m (before: 3.26 m with seeds 1 and 3).
+    expect(worst, name).toBeGreaterThan(5);
     // None on the crossing with Mełgiewska 8 m short of the place (before: the second at 232-233 m, its lanes 0.8-1.6 m off).
     expect(crossings(sim), name).toEqual([]);
     holder(sim).domain = { ...holder(sim).domain, heat: NO_HEAT };
