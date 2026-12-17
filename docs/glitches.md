@@ -3661,6 +3661,125 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-1357 test:related nie łapie pięciu zależności testów (zapis, credits, mapa, fikstury migracji, propy Alchemii)
+- Ważność: S4 · Zasięg: narzędzia · Koszt: średni
+- Opis: Zmiana nie uruchamia powiązanych testów w: reinforcement-sidestep przy zmianie wersji zapisu; credits.test przy nowym glb; tools/mapa/test/mapa.test.ts przy przesunięciu cytowanej linii; fikstur saves-before-tile-ids i łańcucha migracji w packages/app/test/item-level-session.test.ts; testów liczących propy Alchemii od końca (PAVILION_ROOF_PROPS.length) przy dodaniu propu na końcu ALCHEMIA_PROPS. Źródło: znalezisko weryfikatora.
+- Status: zgłoszone
+- Pakiet właściciela: tools (test:related, mapa zależności)
+- Test przyjęcia: test:related dla każdej z pięciu zmian wybiera wskazany test
+
+### G-1358 Obserwowany mieszkaniec, który powinien się schować przed deszczem, zachowuje starą aktywność przy zmianie slotu
+- Ważność: S4 · Zasięg: lokalny · Koszt: mały
+- Opis: crowd-system.ts:97: obserwowany mieszkaniec, który powinien się schować przed deszczem, zachowuje starą aktywność przy zmianie slotu (ADR-0112).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (crowd-system.ts)
+- Test przyjęcia: test crowd-system: obserwowany mieszkaniec chowa się przy zmianie slotu na deszczowy
+
+### G-1359 stepWeather ignoruje parametr URL ?weather=
+- Ważność: S4 · Zasięg: rzadki · Koszt: mały
+- Opis: stepWeather nie uwzględnia parametru URL ?weather=, więc wymuszona pogoda nie obowiązuje w tej ścieżce.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (pogoda) albo packages/app
+- Test przyjęcia: test: ?weather=rain wymusza pogodę także w stepWeather
+
+### G-1360 glitch-shots: limit 180 s za krótki na SwiftShader
+- Ważność: S4 · Zasięg: narzędzia · Koszt: mały
+- Opis: Limit 180 s w glitch-shots jest za krótki na SwiftShader (bez GPU); zrzuty przerywane przez timeout.
+- Status: zgłoszone
+- Pakiet właściciela: e2e (glitch-shots)
+- Test przyjęcia: glitch-shots kończy zrzut na SwiftShader w podniesionym limicie
+
+### G-1361 ADR-0067: liczby etapu 1 nieaktualne (47 wież i 88 mostów, nie 41 i 80)
+- Ważność: S4 · Zasięg: dokumentacja · Koszt: mały
+- Opis: W ADR-0067 liczby etapu 1 są nieaktualne: jest 47 wież i 88 mostów, a ADR podaje 41 i 80.
+- Status: zgłoszone
+- Pakiet właściciela: docs/adr (Architekt)
+- Test przyjęcia: ADR-0067 podaje 47 wież i 88 mostów
+
+### G-1362 Panorama: podHash w shaderze rośnie przy długiej grze (precyzja)
+- Ważność: S4 · Zasięg: rzadki · Koszt: mały
+- Opis: Panorama: podHash w shaderze rośnie wraz z czasem długiej gry, więc maleje precyzja float i ruch kładek oraz reklam może się rwać.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (panorama)
+- Test przyjęcia: podHash ograniczony (modulo) i stabilny po wielogodzinnej grze
+
+### G-1363 Drony zwiadowcze: droneAt trzyma drona 10 m nad graczką bez względu na geometrię, w tunelu wisi w bryle
+- Ważność: S4 · Zasięg: rzadki · Koszt: średni
+- Opis: ADR-0116 7b: droneAt trzyma drona 10 m nad graczką bez względu na geometrię, w tunelu wisi w bryle. Do tego: kolejność skaner→drony w createSystems() nieudokumentowana komentarzem (ADR-0002); dach pomieszczenia sprawdzany tylko w kodzie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (droneAt, createSystems)
+- Test przyjęcia: test: dron w tunelu i pod dachem nie leży w bryle; komentarz kolejności w createSystems()
+
+### G-1364 Wirniki dronów: przy 30 kl./s krok 36° wobec połowy podziałki 22,5°, łopaty pozornie kręcą się wstecz
+- Ważność: S4 · Zasięg: rzadki · Koszt: mały
+- Opis: drone-rotors.ts ROTOR_SPEED: przy 30 kl./s krok 36° przekracza połowę podziałki 22,5° (efekt wagon wheel), łopaty pozornie kręcą się wstecz. Drony zwiadowcze mają beat: 0, więc oba wirniki są w tej samej fazie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (drone-rotors.ts)
+- Test przyjęcia: krok wirnika na klatkę poniżej połowy podziałki; wirniki w różnych fazach
+
+### G-1365 Hovercar cywilny: brak zbliżenia -hi, brak kołysania i dźwięku
+- Ważność: S4 · Zasięg: lokalny · Koszt: średni
+- Opis: ADR-0116 7a: cywilny hovercar nie ma zbliżenia -hi, kołysania ani dźwięku.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (auta, audio)
+- Test przyjęcia: hovercar ma model -hi, kołysanie i dźwięk
+
+### G-1366 Walka (ADR-0125 3b): cztery rozjazdy po parowaniu, wczytaniu w powaleniu i śmierci w powaleniu
+- Ważność: S3 · Zasięg: lokalny · Koszt: średni
+- Opis: (1) postrzał NPC ogłuszonego po parowaniu gra uppercut zamiast „Taking Punch” (renderer poznaje cios kończący po długości ogłuszenia); (2) wczytanie zapisu w trakcie powalenia pokazuje stojącego NPC (knockedAt poza zapisem, grozi migracją schematu); (3) śmierć w powaleniu z ragdollem niesprawdzona; (4) pierwsza klatka zabitego po progu 0,12 s osiada z pozy powalenia zamiast grać klip śmierci (knockdown-clips.ts:109).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine, packages/sim, packages/persistence
+- Test przyjęcia: testy: klip po postrzale ogłuszonego, wczytanie w powaleniu, śmierć w powaleniu, klip śmierci od pierwszej klatki
+
+### G-1367 ADR-0119 E4: migracja usuwa powalone ciało bez łupu, gdy nie ma torby
+- Ważność: S3 · Zasięg: lokalny · Koszt: mały
+- Opis: Migracja ADR-0119 E4 usuwa powalone ciało bez łupu, gdy nie ma torby (możliwa utrata ciała przy wczytaniu starego zapisu).
+- Status: zgłoszone
+- Pakiet właściciela: packages/persistence (migrations.ts)
+- Test przyjęcia: test migracji: powalone ciało bez torby zostaje
+
+### G-1368 Burza (ADR-0112): weatherAt liczone dwa razy na klatkę
+- Ważność: S4 · Zasięg: lokalny · Koszt: mały
+- Opis: Przy burzy weatherAt jest liczone dwa razy na klatkę (zbędny koszt).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: weatherAt wywołane raz na klatkę
+
+### G-1369 ADR-0119 E6: ponowna śmierć członka z tym samym kluczem zastępuje nieodebraną torbę i broń poprzedniej śmierci
+- Ważność: S3 · Zasięg: lokalny · Koszt: średni
+- Opis: packages/core/src/items/loot.ts:391: klucz pojemnika bez ticku, więc ponowna śmierć członka z tym samym kluczem zastępuje nieodebraną torbę i broń poprzedniej śmierci; łup ponownie zabitego identyczny (strumień loot:<key>).
+- Status: zgłoszone
+- Pakiet właściciela: packages/core (items/loot.ts)
+- Test przyjęcia: test: dwie śmierci tego samego członka dają dwie torby i różny łup
+
+### G-1370 Wczytanie zapisu z obudzonym strażnikiem alerted=true, search=0 daje alerted=false przy zachowanym lastKnown (do sprawdzenia)
+- Ważność: S3 · Zasięg: lokalny · Koszt: mały
+- Opis: Po wczytaniu zapisu ze strażnikiem alerted=true i search=0 wychodzi alerted=false przy zachowanym lastKnown. Do sprawdzenia, czy to zamierzone.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (ai), packages/persistence
+- Test przyjęcia: test: round-trip zapisu strażnika alerted=true, search=0
+
+### G-1371 Datsun: szewron na zbliżeniu
+- Ważność: S4 · Zasięg: lokalny · Koszt: mały
+- Opis: Szewron widoczny na zbliżeniu Datsuna. Zrzut: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-dt-speck.png.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (auta, Blender)
+- Test przyjęcia: nowy zrzut zbliżenia Datsuna bez szewronu
+
+### G-1372 fpp-hands.test nie przywraca fetch (brak vi.unstubAllGlobals)
+- Ważność: S4 · Zasięg: narzędzia · Koszt: mały
+- Opis: fpp-hands.test podmienia fetch i nie przywraca go (brak vi.unstubAllGlobals), co może przeciekać do innych testów.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (test)
+- Test przyjęcia: fpp-hands.test wywołuje vi.unstubAllGlobals w afterEach
+
+### G-1373 vitest uruchomiony z katalogu packages/sim pada bez kafli mapy (setupFiles tylko w głównym configu)
+- Ważność: S4 · Zasięg: narzędzia · Koszt: mały
+- Opis: vitest z katalogu packages/sim pada bez kafli mapy, bo setupFiles jest tylko w głównym configu.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (konfiguracje vitest)
+- Test przyjęcia: vitest uruchomiony w packages/sim przechodzi albo jasno wskazuje root
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
