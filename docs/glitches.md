@@ -3897,13 +3897,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: plik podzielony, każdy poniżej 450 linii
 - 8c2 (17.12): podział crime-system → crime-report.ts (345+153), police-call-system → police-answer.ts (397, po 8c2 416); nowy etap policji znów blisko progu 450.
 
-### G-1398 Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
-- Ważność: S4 · Zasięg: testy
-- Opis: W test:related pod obciążeniem (load 24) test app alchemia-ramp-traffic przekracza limit czasu; osobno przechodzi 2/2 w 21 s. Bramki ADR-0128 e1, 17.12.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: QA (testy przekrojowe)
-- Test przyjęcia: test mieści się w 75% limitu przy obciążeniu bramek
-
 ### G-1399 Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczelina przy modelach VRM
 - Ważność: S4 · Zasięg: NPC z czynnością carry_*
 - Opis: ADR-0128 e1 rozpina bryłę rekwizytu między nadgarstkami; nie sprawdzone na modelach VRM. Klip box idle trzyma skrzynię krzywo (nadgarstki 1,1 m i 0,87 m), holding idle ma dłonie 0,5 m od siebie (torba jak szeroki worek). Autor e1, 17.12.
@@ -3983,13 +3976,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: potrącenie śmiertelne w polu widzenia świadka zgłoszone mimo odjazdu; test przy załodze
-
-### G-1412 Test „stops before Seki” nie wykrywa mutacji mijania gracza
-- Ważność: S3 · Zasięg: testy ruchu ulicznego, app/sim
-- Opis: alchemia-ramp-traffic „stops before Seki” przechodzi przy 3 mutacjach traffic-system.ts (mniejszy margines mijania, mniejszy odstęp omijania, pomijanie gracza w lookAhead), przed i po G-1398. Albo chroni inna warstwa (wypychanie ciała), albo asercja inside jest za słaba. Fixer G-1398, 17.12.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: każda z 3 mutacji powoduje czerwony test
 
 ### G-1413 Krok ruchu ulicznego: drive i lookAhead ok. połowy czasu, world.with w każdym kroku
 - Ważność: S4 · Zasięg: wydajność sim, ok. 40 aut przy high
@@ -4152,14 +4138,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: szerokość Podwala na Starym Mieście jak przed importem; chodnik w179264852 poza jezdnią
-
-### G-1436 Wczytanie zapisu po dołączeniu radiowozu do pościgu rozjeżdża pełny skrót
-- Ważność: S3 · Zasięg: policja, ADR-0116 8b, zapis
-- Opis: Po wczytaniu zapisu z radiowozem, który dołączył do pościgu, pierwszy punkt drogi jednostki różni się na ostatnich cyfrach (146.9054207652098 wobec …8672); pełny skrót stanu się rozjeżdża. Autor 8d1, 17.12.
-- Status: w PR; wcześniej: w PR (fix-g1436, weryfikacja); wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: zapis i wczytanie z jednostką dołączoną (8b) dają identyczny pełny skrót
-- PR #1811, weryfikator PRZYJĘTE (541/541 testów ruchu i policji).
 
 ### G-1437 Strażnik dodany w scenie testowej nie trafia do zapisu
 - Ważność: S4 · Zasięg: sim/test takedown-scenes.patrol

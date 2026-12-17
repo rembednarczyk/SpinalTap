@@ -2,6 +2,28 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1436 Wczytanie zapisu po dołączeniu radiowozu do pościgu rozjeżdża pełny skrót
+- Ważność: S3 · Zasięg: policja, ADR-0116 8b, zapis
+- Opis: Po wczytaniu zapisu z radiowozem, który dołączył do pościgu, pierwszy punkt drogi jednostki różni się na ostatnich cyfrach (146.9054207652098 wobec …8672); pełny skrót stanu się rozjeżdża. Autor 8d1, 17.12.
+- Status: naprawione (17.12, 1811 scalony); wcześniej: w PR; wcześniej: w PR (fix-g1436, weryfikacja); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zapis i wczytanie z jednostką dołączoną (8b) dają identyczny pełny skrót
+- PR #1811, weryfikator PRZYJĘTE (541/541 testów ruchu i policji).
+
+### G-1412 Test „stops before Seki” nie wykrywa mutacji mijania gracza
+- Ważność: S3 · Zasięg: testy ruchu ulicznego, app/sim
+- Opis: alchemia-ramp-traffic „stops before Seki” przechodzi przy 3 mutacjach traffic-system.ts (mniejszy margines mijania, mniejszy odstęp omijania, pomijanie gracza w lookAhead), przed i po G-1398. Albo chroni inna warstwa (wypychanie ciała), albo asercja inside jest za słaba. Fixer G-1398, 17.12.
+- Status: naprawione (17.12, 1808 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: każda z 3 mutacji powoduje czerwony test
+
+### G-1398 Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
+- Ważność: S4 · Zasięg: testy
+- Opis: W test:related pod obciążeniem (load 24) test app alchemia-ramp-traffic przekracza limit czasu; osobno przechodzi 2/2 w 21 s. Bramki ADR-0128 e1, 17.12.
+- Status: naprawione (17.12, 1808 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: QA (testy przekrojowe)
+- Test przyjęcia: test mieści się w 75% limitu przy obciążeniu bramek
+
 ### G-1410 Strażnik Tessen zgłasza własne potrącenie autem, a uderzony pieszo nie zgłasza
 - Ważność: S4 · Zasięg: policja, strażnicy Tessen
 - Opis: Po ADR-0116 8c strażnik potrącony autem jest świadkiem (hitAndRun, heat 1); uderzony pieszo tylko walczy. Asymetria do decyzji w 8c2 (policeAssault). Weryfikator 8c, 17.12.
