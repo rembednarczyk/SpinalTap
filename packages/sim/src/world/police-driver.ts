@@ -58,6 +58,8 @@ export interface Obstacle {
   readonly pass?: boolean;
   /** A car's heading: it is then a box of `w` by `l` half sizes, not a disc (stage 6b, v1742: a car's corner across the way). */
   readonly yaw?: number;
+  /** More room it stops short of it than `STOP_GAP` (m): another of Tessen's cars, `SEPARATION` behind it (stage 6c). */
+  readonly room?: number;
 }
 
 /**
@@ -165,7 +167,7 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
     for (let d = 0; d <= reach && d - half.z - o.l < gap; d += 1) {
       const p = offWay(path, along + d, aside);
       if (FORESEE.some((t) => meets(o, p, t, half.x + SIDE_ROOM))) {
-        gap = d - half.z - (o.yaw === undefined ? o.l : o.w) - (o.pass ? BODY_ROOM : 0);
+        gap = d - half.z - (o.yaw === undefined ? o.l : o.w) - (o.pass ? BODY_ROOM : 0) - (o.room ?? 0);
         break;
       }
     }

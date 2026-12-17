@@ -1,0 +1,112 @@
+{
+  "opis": "ADR-0116 6c: pościg za autem graczki z przewidywaniem, kolumna offsetów, separacja 6 m, załoga wysiada przy pieszej graczce",
+  "testy": [
+    "packages/sim/test/police-pursuit.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "pogoń za autem wyłączona (afterHerCar)",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "  if (afterHerCar(ctx, player, u, here, body ? Math.abs(forwardSpeed(body.car)) : speedOn(u.path, u.along) * paceOf(u))) return;\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "załoga nie wysiada przy graczce (crewToHer)",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "  crewToHer(ctx, player, u, body);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez separacji 6 m",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "room: c.police ? SEPARATION - STOP_GAP : 0",
+      "zamiana": "room: 0",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "SEPARATION 6 -> 4",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "export const SEPARATION = 6;",
+      "zamiana": "export const SEPARATION = 4;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-chase.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez przewidywania (LEAD_MOST 0)",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "export const LEAD_MOST = 3;",
+      "zamiana": "export const LEAD_MOST = 0;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BEHIND 9 -> 4",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "export const BEHIND = 9;",
+      "zamiana": "export const BEHIND = 4;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "REAIM 6 -> 12",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "export const REAIM = 6;",
+      "zamiana": "export const REAIM = 12;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "REPLAN 1 -> 8 s",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "export const REPLAN = 1;",
+      "zamiana": "export const REPLAN = 8;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STILL 1 -> 0,5",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "const STILL = 1;",
+      "zamiana": "const STILL = 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez kierunku w aimLane",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "const q = near.find((o) => runs(o, heading)) ?? near[0];",
+      "zamiana": "const q = near[0];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez pogoni przy stojącym aucie",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "  if (!moving && (u.stage !== \"respond\" || Math.hypot(car.car.pos.x - goal.x, car.car.pos.z - goal.z) >= BEHIND + REAIM)) return false;",
+      "zamiana": "  if (!moving) return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "crewToHer bez CHASE_NEAR",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "|| Math.hypot(player.position.x - car.car.pos.x, player.position.z - car.car.pos.z) > CHASE_NEAR) return;",
+      "zamiana": ") return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "crewToHer bez warunku pościgu",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "  if (!tessenHunts(ctx.state.domain.heat) || Math.hypot",
+      "zamiana": "  if (Math.hypot",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nowy plan zeruje liczniki także w drodze",
+      "plik": "packages/sim/src/world/police-pursuit.ts",
+      "tekst": "  if (u.stage !== \"respond\") [u.stuck, u.aside, u.blocked] = [0, 0, 0];",
+      "zamiana": "  [u.stuck, u.aside, u.blocked] = [0, 0, 0];",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
