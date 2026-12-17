@@ -2,7 +2,7 @@ import type { EntityId, Vec3 } from "@seki/core";
 import { CROWD_CHUNKS } from "../content/crowd";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
-import { type ResidentPlan, crowdCount, inShelter, residentEntity, residentOf, standerActivity } from "../world/crowd";
+import { type ResidentPlan, crowdCount, hidesFromRain, residentEntity, residentOf, standerActivity } from "../world/crowd";
 import { slotOf } from "../world/passersby";
 import { stepWeather } from "../world/step-weather";
 import { inPlayerView } from "./crime-system";
@@ -89,12 +89,12 @@ export const createCrowdSystem = (): System => {
           if (wanted && !r) {
             if (!fresh && !look) continue;
             const plan = residentOf(ctx.seed, chunk.id, i);
-            if (!plan || inShelter(plan, rain)) continue;
+            if (!plan || hidesFromRain(plan, rain)) continue;
             const made = residentEntity(id, ctx.seed, plan, clock, (x, z) => ctx.streamer.ground.heightAt(x, z));
             if (!fresh && watched(ctx, player, made.position)) continue;
             live.set(id, { entity: ctx.world.add(made), plan, slot });
             ctx.streamer.streamedOut.delete(id);
-          } else if (r && (!wanted || inShelter(r.plan, rain))) {
+          } else if (r && (!wanted || hidesFromRain(r.plan, rain))) {
             if (!look || watched(ctx, player, r.entity.position)) continue;
             ctx.world.remove(r.entity);
             live.delete(id);

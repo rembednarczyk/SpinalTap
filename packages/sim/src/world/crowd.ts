@@ -61,7 +61,7 @@ export const crowdCount = (chunk: string, cap: number, clock: GameClock): number
  * open world's pedestrians (GTA V: fewer of them in the rain, those left under umbrellas), here
  * one threshold per resident from the seed, so the same ones go first.
  */
-export const inShelter = (plan: ResidentPlan, rain: number): boolean => plan.shelter < Math.min(1, rain);
+export const hidesFromRain = (plan: ResidentPlan, rain: number): boolean => plan.shelter < Math.min(1, rain);
 
 /** The lanes handed out to walkers, by id: their chunks' lanes were laid when they were (ADR-0115 B3c6d1). */
 const HANDED = new Map<string, CrowdLane>();

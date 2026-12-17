@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { weatherAt } from "@seki/core";
 import { CROWD_CAP, CROWD_CHUNKS, type Entity, SIM_HZ, Simulation, crowdCount } from "../src";
-import { inShelter, residentOf } from "../src/world/crowd";
+import { hidesFromRain, residentOf } from "../src/world/crowd";
 import { armedSim, run } from "./helpers";
 
 /*
@@ -40,17 +40,17 @@ describe("fewer people in the rain (ADR-0112 stage 3)", () => {
   it("the rain takes those in the open without an umbrella, as large a share as it falls, the same ones first", () => {
     const plans = Object.keys(CROWD_CHUNKS).flatMap((c) => plansOf(c, CROWD_CAP.high));
     const open = plans.filter((p) => !p.umbrella && !(p.role.kind === "stander" && p.role.spot.indoor));
-    const share = (rain: number) => open.filter((p) => inShelter(p, rain)).length / open.length;
-    expect(plans.filter((p) => inShelter(p, 0))).toHaveLength(0);
-    expect(plans.filter((p) => inShelter(p, 1)).length).toBe(open.length);
+    const share = (rain: number) => open.filter((p) => hidesFromRain(p, rain)).length / open.length;
+    expect(plans.filter((p) => hidesFromRain(p, 0))).toHaveLength(0);
+    expect(plans.filter((p) => hidesFromRain(p, 1)).length).toBe(open.length);
     expect(share(0.1)).toBeCloseTo(0.1, 1);
     expect(share(0.45)).toBeCloseTo(0.45, 1);
     expect(share(0.85)).toBeCloseTo(0.85, 1);
     // The umbrellas and the people indoors (the food hall's stools and tables) stay in any rain.
     expect(plans.some((p) => p.role.kind === "stander" && p.role.spot.indoor)).toBe(true);
-    for (const p of plans) if (p.umbrella || (p.role.kind === "stander" && p.role.spot.indoor)) expect(inShelter(p, 1)).toBe(false);
+    for (const p of plans) if (p.umbrella || (p.role.kind === "stander" && p.role.spot.indoor)) expect(hidesFromRain(p, 1)).toBe(false);
     // Whoever is under a roof in a drizzle is under it in the rain too.
-    for (const p of plans) if (inShelter(p, 0.1)) expect(inShelter(p, 0.45)).toBe(true);
+    for (const p of plans) if (hidesFromRain(p, 0.1)) expect(hidesFromRain(p, 0.45)).toBe(true);
   });
 
   it("the deptak at night thins in a storm's downpour, the umbrellas out in it", () => {
@@ -59,7 +59,7 @@ describe("fewer people in the rain (ADR-0112 stage 3)", () => {
     const count = crowdCount(S7, CROWD_CAP.high, { seconds: DRY });
     expect(count).toBe(crowdCount(S7, CROWD_CAP.high, { seconds: STORM }));
     expect(dry).toHaveLength(count);
-    const stay = plansOf(S7, count).filter((p) => !inShelter(p, weatherAt(SEED, { seconds: STORM }).rain));
+    const stay = plansOf(S7, count).filter((p) => !hidesFromRain(p, weatherAt(SEED, { seconds: STORM }).rain));
     expect(storm).toHaveLength(stay.length);
     expect(storm.length).toBeLessThan(dry.length * 0.7);
     const umbrellas = (rs: readonly Entity[]) => rs.filter((r) => r.view?.kind === "crowd" && r.view.umbrella).length / rs.length;
