@@ -56,6 +56,12 @@ const ASIDE_RATE = 1.2;
 const BACK_RATE = 0.6;
 /** A vehicle this far off its timetable jumps back onto it, out of sight (m). */
 const RESYNC = 40;
+/**
+ * A vehicle this close to its timetable (m) is put on it to the bit: the rest is the rounding of its steps, which a loaded
+ * game has not got (the traffic is not saved, ADR-0050, a load puts it where its timetable does). A patrol joining the
+ * hunt from there took it into the save's unit and the game went on otherwise (G-1436).
+ */
+const ON_TIME = 1e-6;
 /** Within this share of the radius nobody comes or goes in plain view of the player. */
 const SEEN_SHARE = 0.6;
 /** Across another lane's vehicle, a vehicle appears this far past its side at the least (m): on a parallel lane, not on its line. */
@@ -629,6 +635,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   let lag = st.guest || following(st) ? 0 : tt.s - st.s;
   if (lag > lane.length / 2) lag -= lane.length;
   if (lag < -lane.length / 2) lag += lane.length;
+  if (!st.guest && !following(st) && Math.abs(tt.s - st.s) < ON_TIME) [st.s, lag] = [tt.s, 0];
   // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - TURN_BRAKE && st.s < b) === true;
   const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
