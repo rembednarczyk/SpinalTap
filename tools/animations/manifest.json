@@ -501,6 +501,21 @@
       "mode": "pose",
       "fps": 15,
       "hipsFrom": "stand"
+    },
+    "takeUppercut": {
+      "file": "combat/Receive Uppercut To The Face.fbx",
+      "mode": "delta",
+      "fps": 20
+    },
+    "knockedOut": {
+      "file": "combat/Knocked Out.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "first",
+      "window": [
+        0.6,
+        2.6
+      ]
     }
   }
 }

@@ -1,3 +1,4 @@
+import { HEAVY_STAGGER } from "@seki/core";
 import { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
@@ -42,6 +43,8 @@ interface BodyState {
   hitAmount: number;
   /** The hit is a blow taken unguarded (a stagger came with it): “Taking Punch” instead of the hit reaction (ADR-0125). */
   punched: boolean;
+  /** The blow was a combo's finisher (its stagger at least `HEAVY_STAGGER`): “Receive Uppercut To The Face” (ADR-0125 etap 3b). */
+  heavy: boolean;
   /** The hips' sideways shift laid on last frame: nothing else sets the body's x each frame (a car's clip does; `restBodyShift`). */
   shift: number;
 }
@@ -50,7 +53,7 @@ const states = new WeakMap<CharacterRig, BodyState>();
 const stateOf = (rig: CharacterRig, idle: number): BodyState => {
   let s = states.get(rig);
   if (!s) {
-    s = { idle, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, shift: 0 };
+    s = { idle, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, heavy: false, shift: 0 };
     states.set(rig, s);
   }
   return s;
@@ -119,9 +122,10 @@ const poseHit = (rig: CharacterRig, s: BodyState, dt: number): number => {
     s.hit = 0;
     s.hitAmount = Math.min(1, jump);
     s.punched = rig.stagger > 0;
+    s.heavy = s.punched && rig.staggerTotal >= HEAVY_STAGGER;
   } else if (s.hit !== null) s.hit += dt;
   if (s.hit === null) return 0;
-  const punch = s.punched ? punchTaken(s.hit) : null;
+  const punch = s.punched ? punchTaken(s.hit, s.heavy) : null;
   if ((s.punched && !punch) || (!s.punched && s.hit >= BODY_CLIPS.hit.cycle)) {
     s.hit = null;
     return 0;
