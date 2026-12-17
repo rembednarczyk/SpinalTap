@@ -256,7 +256,7 @@ export class DroneViews {
       }
     }
     for (let k = 0; k < SCOUT_SLOTS; k++) {
-      this.slots.push({ kind: "scout", near: true, template: watch.near, offset: total, shown: false, pool: null });
+      this.slots.push({ kind: "scout", near: true, template: watch.near, offset: total, shown: false, pool: null, spun: spinBuffers(watch.near) });
       total += watch.near.vertexCount;
     }
     this.positions = new Float32Array(total * 3);
