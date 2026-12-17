@@ -13,6 +13,8 @@ import { PROP_BLOCK } from "../../../packages/engine/src/renderer/mapcity/prop-s
 import { isPoleLamp } from "../../../packages/engine/src/renderer/mapcity/utility-poles";
 import { holoMayHang } from "../../../packages/engine/src/renderer/mapcity/sign-plan";
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
+/** The game's passages with their widths (hand-made and the map's), which the wall decals keep off. */
+export { PASSAGES } from "../../../packages/sim/src/content/lublin/sites";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
 import type { DecalWall, WallPane } from "./props-decals.ts";
 import { type DrawnView, cityFrames, framedBoards } from "./venue-boards.ts";

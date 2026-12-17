@@ -8,6 +8,8 @@
  *    `heritage` or one of the listed buildings the map does not tag (`LISTED_BUILDINGS`). Three places on a wall:
  *    - `street`: a wall without glass from the ground up (a garage's, a short stretch of an
  *      outline), the piece from `STREET_LIFT` over the pavement;
+ *    - `pier`: a glazed wall at street level, between the ground floor's panes or under high ones
+ *      (`ground`, the renderer's `groundGlass`), `PANE_ROOM` off them and under the first floor;
  *    - `mural`: a firewall over its lower neighbour where no holo-ad may hang (`holoMayHang`),
  *      from `MURAL_LIFT` over the neighbour's top;
  *    - `plinth`: on the face of the plinth band the renderer draws round a building's foot
@@ -18,11 +20,12 @@
  *    A wall takes one piece per `WALL_STEP` of its length at most, by a hash of the building's
  *    place, the wall and the zone against the district's share.
  * 2. **A house number** (`addr:housenumber` of the building's outline in the map) on one wall
- *    without glass of its building facing the street of its `addr:street` (none without one), its plate
+ *    without glass of its building facing the street of its `addr:street` (none without one), with
+ *    none between the panes of a glazed one facing it, nearest its middle; its plate
  *    `PLATE_LIFT` over the pavement. The plate shows the map's number. Not on landmarks.
  * Every wall decal keeps `END_ROOM` from its wall's ends, its corners out of the neighbours taller
  * than it, its span off the venues' boards on the wall (`BOARD_ROOM`), its middle `PASSAGE_ROOM`
- * from a passage's axis and off a building with the game's doorways or passages, and an open
+ * past a passage's half width (the game's `PASSAGES`, as the glitch scan has it) and off a building with the game's doorways or passages, and an open
  * ground in front of it at street level (`FRONT`); its bottom stays over the paving under both its
  * ends. The rest (stickers, gully grates) is in `props-decals-street.ts`. No decal goes into a
  * block of the renderer's furniture (`blockOf`) the furniture leaves empty: it would be a mesh more.
@@ -105,6 +108,11 @@ export interface DecalContext {
    * its own, so a decal goes only into a block the furniture fills (no mesh more, ADR-0058).
    */
   readonly blockOf?: (p: Pt) => string;
+  /**
+   * The game's passages with their widths (`PASSAGES`: the hand-made ones too, which the chunks'
+   * passages of `Site` lack): a wall decal keeps `PASSAGE_ROOM` past a passage's half width.
+   */
+  readonly passages?: readonly { readonly from: Pt; readonly to: Pt; readonly width: number }[];
 }
 
 export type DecalZone = "street" | "pier" | "mural" | "plinth";
@@ -233,6 +241,7 @@ const settle = (site: Site, w: DecalWall, s: WallSpot, ctx: DecalContext, street
   if (w.boards.some((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM && b.bottom < top + BOARD_ROOM && b.top > bottom - BOARD_ROOM)) return "board";
   if (taken.some((b) => b.u0 < u1 + DECAL_ROOM && b.u1 > u0 - DECAL_ROOM && b.bottom < top + DECAL_ROOM && b.top > bottom - DECAL_ROOM)) return "decal";
   if (w.passages || site.nearPassage(at, PASSAGE_ROOM)) return "passage";
+  if (ctx.passages?.some((p) => segmentDistance(at.x, at.z, p.from.x, p.from.z, p.to.x, p.to.z) < p.width / 2 + PASSAGE_ROOM)) return "passage";
   if (street && !site.standable(pointOn(w, s.u, FRONT))) return "front";
   taken.push({ u0, u1, bottom, top });
   return {
@@ -353,9 +362,10 @@ const graffitiSpots = (w: DecalWall, zone: DecalZone, ctx: DecalContext, key: st
 /** The zones a wall offers graffiti. */
 export const zonesOf = (w: DecalWall): DecalZone[] => [
   ...(w.glassFree && !w.blind ? ["street" as const] : []),
-  ...(!w.glassFree && !w.blind && w.ground ? ["pier" as const] : []),
   ...(w.glassFree && w.blind && !w.holo ? ["mural" as const] : []),
   "plinth",
+  // Last: the pieces between the panes go round those of the plinth band.
+  ...(!w.glassFree && !w.blind && w.ground ? ["pier" as const] : []),
 ];
 
 /** The names of the streets whose axes run in front of the wall's middle, within `STREET_REACH`. */

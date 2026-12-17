@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HOUSE_PLATE, graffitiLayout, plateLayout } from "../../../packages/core/src/world/decals.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
-import { type DecalWall, type WallPane, END_ROOM, PANE_ROOM, PLATE_LIFT, addDecals } from "../src/props-decals.ts";
+import { type DecalContext, type DecalWall, type WallPane, END_ROOM, PANE_ROOM, PASSAGE_ROOM, PLATE_LIFT, addDecals } from "../src/props-decals.ts";
 import { Site } from "../src/props-site.ts";
 import type { Tags } from "../src/osm.ts";
 
@@ -62,9 +62,9 @@ const wall = (x0: number, patch: Partial<DecalWall> = {}): DecalWall => ({
 
 const row = (patch: Partial<DecalWall> = {}): DecalWall[] => Array.from({ length: 30 }, (_, k) => wall(k * 10, patch));
 
-const decals = (walls: readonly DecalWall[], buildingTags?: ReadonlyMap<string, Tags>) => {
+const decals = (walls: readonly DecalWall[], buildingTags?: ReadonlyMap<string, Tags>, passages?: DecalContext["passages"]) => {
   const byChunk = new Map<string, StreetPropItem[]>([["t-0-0", []]]);
-  addDecals(byChunk, new Site([chunk()]), walls, { groundY: () => 0, ...(buildingTags ? { buildingTags } : {}) });
+  addDecals(byChunk, new Site([chunk()]), walls, { groundY: () => 0, ...(buildingTags ? { buildingTags } : {}), ...(passages ? { passages } : {}) });
   return (prop: string) => byChunk.get("t-0-0")!.filter((i) => i.prop === prop);
 };
 
@@ -113,6 +113,16 @@ describe("graffiti on glazed walls (ADR-0058 stage 6, `pier`)", () => {
     expect(decals(row({ ground: shop }))("graffiti")).toEqual([]);
     const { ground: _, ...unknown } = wall(0);
     expect(decals([unknown])("graffiti")).toEqual([]);
+  });
+});
+
+describe("the game's passages", () => {
+  it("keep every wall decal `PASSAGE_ROOM` past their half width (the hand-made ones too, which `Site` lacks)", () => {
+    // A passage 4 m wide through the building behind, its axis across the wall at a piece painted without it.
+    const x = decals(row())("graffiti")[3]!.x;
+    const all = decals(row(), undefined, [{ from: { x, z: 40 }, to: { x, z: 52 }, width: 4 }])("graffiti");
+    expect(all.length).toBeGreaterThan(5);
+    for (const i of all) expect(Math.abs(i.x - x)).toBeGreaterThanOrEqual(2 + PASSAGE_ROOM);
   });
 });
 
