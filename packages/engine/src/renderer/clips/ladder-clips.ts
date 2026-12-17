@@ -1,4 +1,4 @@
-import { Vector3 } from "../../babylon";
+import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
@@ -12,15 +12,16 @@ import { type BodyFrame, sampleBody } from "./body-sample";
  * last frame, eases out into standing once she is on the roof, with the ladder pose gone under it.
  *
  * The drop from a ladder let go of high (ADR-0127 stage 2, `kind` "off") from Mixamo's “Jumping
- * Down”, cut to 1.0-1.5 s of the file: the push-off, the legs tucked in the flight and reaching down
- * for the ground. The simulation pushes her off and drops her, so the clip's hips keep only their
- * sway: no hop up and no leap forward. It comes in over the ladder pose as she lets go and eases
+ * Down”, cut to 1.45-1.75 s of the file: the flight past its top, the legs coming down under the
+ * body for the ground (the take-off before it threw them back towards the camera, away from the wall).
+ * The simulation pushes her off and drops her, so the clip's hips keep only their sway: no hop up and
+ * no leap forward; and its lean into the leap is turned back, away from the wall she drops from. It comes in over the ladder pose as she lets go and eases
  * out into the fall's clip (or the landing's, after a lower drop) when it ends.
  */
 
 /** The simulation's `LADDER_TOP_TIME` (s): the clip is played to fit it. */
 export const LADDER_TOP_TIME = 1.2;
-/** The simulation's `LADDER_OFF_TIME` (s): the drop's clip, its 0.5 s as they are. */
+/** The simulation's `LADDER_OFF_TIME` (s): the drop's clip (0.3 s) is played to fit it. */
 export const LADDER_OFF_TIME = 0.5;
 /**
  * Leg lengths the clip's hips stand lower over its feet than straight legs do (the root's height):
@@ -50,6 +51,12 @@ export const ladderOutWeight = (t: number, after: number): number => {
 };
 
 /**
+ * A turn of the chest or the head turned over the plane of the body's front and back (a quaternion's
+ * x and y negated): the drop's clip leans into its leap ahead, and she drops away from the wall.
+ */
+const backwards = (q: Quaternion): Quaternion => new Quaternion(-q.x, -q.y, q.z, q.w);
+
+/**
  * The way out's or the drop's frame and weight for the figure this frame (`rig.ladderOut`), or null
  * when there is none. Easing out, it keeps the ladder pose under it no stronger than itself.
  */
@@ -73,5 +80,6 @@ export const ladderOutFrame = (rig: CharacterRig, dt: number): { readonly frame:
   const top = s.kind === "top";
   const clip = top ? BODY_CLIPS.ladderTop : BODY_CLIPS.ladderOff;
   const f = sampleBody(clip, Math.min(1, s.t / (top ? LADDER_TOP_TIME : LADDER_OFF_TIME)) * clip.cycle, false);
-  return { frame: { ...f, hips: new Vector3(f.hips.x, top ? -KNEES : 0, 0) }, w };
+  if (top) return { frame: { ...f, hips: new Vector3(f.hips.x, -KNEES, 0) }, w };
+  return { frame: { ...f, chest: backwards(f.chest), head: backwards(f.head), hips: new Vector3(f.hips.x, 0, 0) }, w };
 };

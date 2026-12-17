@@ -11,7 +11,8 @@ import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 /*
  * ADR-0127 stage 2: the drop from a ladder let go of high, from “Jumping Down”. The simulation
  * pushes her off and drops her as before; the clip only lays the body over the falling root: the
- * legs tucked in the flight, the arms up, and nothing left of it once she has landed.
+ * legs coming down under her, upright (its lean into the leap turned back), and nothing left of it
+ * once she has landed.
  */
 
 const scene = new Scene(new NullEngine());
@@ -25,11 +26,13 @@ const GRAVITY = 20;
 interface Sample {
   /** The lower ankle's height over the root (the feet). */
   readonly feet: number;
-  /** The lower wrist's height over the head. */
-  readonly hands: number;
   /** The hips against the root. */
   readonly hips: Vector3;
   readonly ankleL: Vector3;
+  /** How far the rearmost ankle is behind the hips, away from the wall (she faces it, +z). */
+  readonly back: number;
+  /** How far the head is ahead of the hips, towards the wall. */
+  readonly lean: number;
 }
 
 const at = (node: CharacterRig["kneeL"], y: number): Vector3 => Vector3.TransformCoordinates(new Vector3(0, y, 0), node.computeWorldMatrix(true));
@@ -45,8 +48,10 @@ const frame = (r: CharacterRig, y: number, z: number, motion: { climb?: number; 
   const root = r.root.position;
   const ankleL = at(r.kneeL, -0.42);
   const feet = Math.min(ankleL.y, at(r.kneeR, -0.42).y) - root.y;
-  const hands = Math.min(r.wristL.computeWorldMatrix(true).getTranslation().y, r.wristR.computeWorldMatrix(true).getTranslation().y) - r.head.computeWorldMatrix(true).getTranslation().y;
-  return { feet, hands, hips: r.legL.computeWorldMatrix(true).getTranslation().subtract(root), ankleL: ankleL.subtract(root) };
+  const hips = r.legL.computeWorldMatrix(true).getTranslation();
+  const back = hips.z - Math.min(ankleL.z, at(r.kneeR, -0.42).z);
+  const lean = r.head.computeWorldMatrix(true).getTranslation().z - hips.z;
+  return { feet, hips: hips.subtract(root), ankleL: ankleL.subtract(root), back, lean };
 };
 
 /** On the rungs for half a second, let go and fall to the street as the simulation moves her, then a second standing. */
@@ -70,21 +75,23 @@ describe("the drop from a ladder from the clip (ADR-0127 stage 2)", () => {
     expect(LADDER_OFF_TIME).toBe(SIM_LADDER_OFF_TIME);
   });
 
-  it("in the flight the legs reach down and the arms go up, over the plain fall's tuck", () => {
+  it("in the flight the legs reach down and she stays upright, not leaning into the wall she drops from", () => {
     const drop = play("dropper", true);
     const fall = play("dropper", false);
     // From when it has come in (0.12 s) to its end, both while she is in the air.
     const steps = Math.round(LADDER_OFF_TIME / DT);
     expect(drop.landed - drop.from).toBeGreaterThan(steps);
     const legs: number[] = [];
-    const arms: number[] = [];
+    const lean: number[] = [];
     for (let k = 8; k < steps; k++) {
       legs.push(fall.s[drop.from + k]!.feet - drop.s[drop.from + k]!.feet);
-      arms.push(drop.s[drop.from + k]!.hands - fall.s[drop.from + k]!.hands);
+      lean.push(drop.s[drop.from + k]!.lean);
     }
+    // The plain fall tucks the feet 0.27-0.55 m over the root; the drop's legs reach down (0.07-0.08 m).
     expect(Math.min(...legs)).toBeGreaterThan(0.1);
-    expect(Math.min(...arms)).toBeGreaterThan(0.05);
-    expect(arms.reduce((a, b) => a + b, 0) / arms.length).toBeGreaterThan(0.15);
+    // The head 0.07-0.12 m ahead of the hips, as on the rungs (0.08 m); the plain fall leans 0.3 m into
+    // the wall, and the clip's own lean into its leap 0.45-0.49 m (the screenshot of 17.12: a leap into the wall).
+    expect(Math.max(...lean)).toBeLessThan(0.16);
   });
 
   it("comes in over the ladder pose without the hips jumping and leaves nothing once she has landed", () => {
