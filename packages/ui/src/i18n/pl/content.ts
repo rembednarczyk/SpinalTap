@@ -165,6 +165,7 @@ export const plContent = {
   "scan.name.neon": "Neon",
   "scan.name.enemy": "Wróg",
   "scan.name.passerBy": "Przechodzień",
+  "scan.name.patrolCar": "Radiowóz",
   // Dialogue speakers who are a role; names stay as they are.
   "speaker.you": "Ty",
   "speaker.ume": "Babcia Ume",
