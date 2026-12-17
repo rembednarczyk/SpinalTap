@@ -1,0 +1,73 @@
+{
+  "opis": "ADR-0125 etap 2: pałka i ostrze z klipów Mixamo (engine). Każdy strażnik zmiany usunięty albo przesunięty ma dać czerwień.",
+  "testy": [
+    "packages/engine/test/melee-clips.test.ts",
+    "packages/engine/test/melee-weapons.test.ts",
+    "packages/engine/test/fist-clips.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bez klipów broni białej",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) +",
+      "zamiana": "0 +",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "klipy broni także dla pięści",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "rig.melee && rig.fists === fists && rig.dying === null",
+      "zamiana": "rig.melee && rig.dying === null",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ostrze z ciosami pałki",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "const set = blade ? STRIKES.blade : STRIKES.baton;",
+      "zamiana": "const set = STRIKES.baton;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cięcia ostrza z lewą ręką tarczy",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "rig.blade ? 0 : 1",
+      "zamiana": "1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez gardy z klipu",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "w * smooth(Math.min(1, Math.max(0, rig.guard)))",
+      "zamiana": "0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rękojeść odwrócona",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "  const y = g.negate();",
+      "zamiana": "  const y = g;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "chwyt bez przedramienia",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "const toFore = Quaternion.Inverse(upper.multiply(lower));",
+      "zamiana": "const toFore = Quaternion.Identity();",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "broń w ręce bez chwytu klipu",
+      "plik": "packages/engine/src/renderer/loadout.ts",
+      "tekst": "const held = melee && rig.meleeGrip ? rig.meleeGrip : null;",
+      "zamiana": "const held = null as { turn: Quaternion; weight: number } | null;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "chwyt po schowaniu broni",
+      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
+      "tekst": "  rig.meleeGrip = null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
