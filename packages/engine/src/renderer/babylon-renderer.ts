@@ -108,9 +108,11 @@ const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string
 
 /**
  * What the quality allows the characters: model files in memory (ADR-0076 stage 4b) and the struck's
- * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included.
+ * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included;
+ * and the cover preview when asked for (ADR-0129 stage 1).
  */
-const charactersOf = (tier: QualityTier, map: MapCitySlot) => ({
+const charactersOf = (tier: QualityTier, map: MapCitySlot, coverPreview: CoverPreview | undefined) => ({
+  ...(coverPreview ? { coverPreview } : {}),
   modelFiles: tier.modelFiles,
   ragdolls: {
     budget: tier.ragdolls,
@@ -230,8 +232,7 @@ export class BabylonRenderer implements RenderPort {
       lift: this.map.liftAt,
       rungs: (x, y, z) => rungsNear(this.props.ladderViews(), x, y, z),
       wall: wallProbe(scene, (m) => this.props.isBlocker(m), () => this.wallRay),
-      ...charactersOf(tier, this.map),
-      ...(options.coverPreview ? { coverPreview: options.coverPreview } : {}),
+      ...charactersOf(tier, this.map, options.coverPreview),
     });
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
