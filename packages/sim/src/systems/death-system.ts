@@ -167,7 +167,8 @@ export const deathSystem: System = {
       const corpse = (e.downed || isCharacter(e)) && !e.downed?.hidden ? corpseFor(ctx, e, player, byPlayer) : null;
       // Killing someone who was not fighting is a murder once someone sees it (ADR-0029). The body
       // left lying (below) is that murder's: once reported, it brings no second report.
-      if (byPlayer && wronged(e)) offend(ctx, "murder", e.position, corpse ? e.id : undefined, e.id);
+      // Struck dead by her car, a patrol car's crew sees it too (ADR-0116 stage 8c).
+      if (byPlayer && wronged(e)) offend(ctx, "murder", e.position, corpse ? e.id : undefined, e.id, e.lastHitCause === "struck" ? { atWheel: true } : undefined);
       if (byPlayer && !isContractTarget(ctx, e)) noteTally(ctx, (t) => ({ ...t, extraKills: t.extraKills + 1 }));
       disturb(ctx, "body", e.position, BODY_NOISE, e.id);
       if (e.tag) raiseFlag(ctx, killedFlag(e.tag));
