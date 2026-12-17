@@ -123,15 +123,15 @@ export const joinedRect = (ring: readonly Pt[], districts: readonly Rect[]): Rec
 };
 
 /**
- * Buildings centred off every district, by id: their largest piece in a district, or in the districts joined round it
- * (`joinedRect`), if `MIN_EDGE_DEPTH` deep.
+ * Buildings centred off every district, by id: their largest piece in a district, if `MIN_EDGE_DEPTH` deep.
  */
 export const edgeOutlines = (buildings: readonly { readonly id: string; readonly ring: readonly Pt[] }[], districts: readonly Rect[]): ReadonlyMap<string, EdgeCut> => {
   const out = new Map<string, EdgeCut>();
   for (const b of buildings) {
     if (districts.some((r) => inRect(centroid(b.ring), r))) continue;
-    const joined = joinedRect(b.ring, districts);
-    const best = largestPiece(b.ring, joined ? [joined, ...districts] : districts);
+    // Not `joinedRect` yet: VIVO joined reaches 79.7 m past its chunk, past `BUILDING_OVERHANG` (40 m); a building
+    // across a seam wants a piece per district (T-395, open).
+    const best = largestPiece(b.ring, districts);
     if (best && edgeDepth(b.ring, best.ring, best.rect) >= MIN_EDGE_DEPTH) out.set(b.id, best);
   }
   return out;
