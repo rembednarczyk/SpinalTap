@@ -41,6 +41,7 @@ const ZONES_BY_WEAPON: Partial<Record<WeaponId, Readonly<Record<HitZone, number>
   // Plan §3.2: a blow to the head hurts, limbs take a little more than from a bullet.
   baton: { head: 1.3, torso: 1, arm: 0.8, leg: 0.8 },
   shirasaya: { head: 1.5, torso: 1, arm: 0.8, leg: 0.8 },
+  fists: { head: 1.3, torso: 1, arm: 0.8, leg: 0.8 },
 };
 
 const base = (def: WeaponDefinition): WeaponStats => ({

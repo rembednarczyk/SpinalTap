@@ -20,6 +20,7 @@ import {
 } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
+import { weaponShown } from "../world/player-weapon";
 import { glimpses, tolerates } from "./ai/ganger-perception";
 import type { Ganger } from "./ai/ganger-perception";
 
@@ -92,7 +93,7 @@ const wronged = (ctx: SimContext, m: Member, player: Entity | null): void => {
 /** Does the member see the player hold a drawn weapon within the warning's range? */
 const warns = (ctx: SimContext, m: Member, player: Entity): boolean => {
   const c = player.combatant;
-  if (!c || c.holstered || !c.stats) return false;
+  if (!c || !c.stats || !weaponShown(c)) return false;
   const range = gangWarning(ctx.state.domain.reputation[groundOf(m.ai.territory).faction]).range;
   return Math.hypot(player.position.x - m.position.x, player.position.z - m.position.z) <= range && glimpses(ctx, m, player);
 };

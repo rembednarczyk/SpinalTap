@@ -28,7 +28,7 @@ export type TraitId =
 
 export type ItemCategory = "weapon" | "ammo" | "consumable" | "garment" | "cyberware" | "mod" | "junk";
 
-export type WeaponId = "unity9" | "oni44" | "hebi_smg" | "raijin12" | "tessen_ar5" | "kagero_dmr" | "baton" | "shirasaya";
+export type WeaponId = "unity9" | "oni44" | "hebi_smg" | "raijin12" | "tessen_ar5" | "kagero_dmr" | "baton" | "shirasaya" | "fists";
 export type AmmoId = "9mm" | "44" | "12g" | "556";
 /**
  * Street food (ADR-0026) heals too, but only from the bag: quick use takes medical kit only.
@@ -66,7 +66,7 @@ export type ModSlot = "muzzle" | "sight" | "magazine";
 export type ItemRef = { readonly uid: string } | { readonly stack: StackableId };
 
 /** What the renderer draws for a weapon, in hand or stowed. */
-export type WeaponLook = "pistol" | "revolver" | "smg" | "shotgun" | "rifle" | "baton" | "blade";
+export type WeaponLook = "pistol" | "revolver" | "smg" | "shotgun" | "rifle" | "baton" | "blade" | "fists";
 
 /** Colour slot of the procedural rig that a garment recolours. */
 export type PaletteKey = "jacket-seki" | "jacket-hebi" | "jacket-tessen" | "cargo" | "kevlar" | "vest";

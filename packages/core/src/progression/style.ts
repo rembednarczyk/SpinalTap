@@ -28,6 +28,7 @@ const STYLE_OF_CLASS: Readonly<Record<WeaponClass, StyleKind>> = {
   rifle: "rifle",
   baton: "melee",
   blade: "melee",
+  fists: "melee",
 };
 
 /** The kind a weapon counts as. */
