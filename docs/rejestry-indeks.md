@@ -24,7 +24,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 17.12 (63):
+Decyzje z 7 dni do 17.12 (65):
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
 - 17.12 · Okno walki po ciosie pięścią (17.12)
@@ -37,6 +37,8 @@ Decyzje z 7 dni do 17.12 (63):
 - 17.12 · Najpierw dokończ rozpoczęte ADR-y (17.12)
 - 17.12 · Slot na pokrycie Lublina (17.12)
 - 17.12 · Pięć grup e2e (17.12, polecenie koordynatora po uciętych jobach)
+- 17.12 · Burza zakłóca hakowanie (17.12, ADR-0112)
+- 17.12 · Pomoc celowania na padzie (17.12, ADR-0066)
 - 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
 - 16.12 · Tolerancja gangu po przestępstwie na jego terenie (16.12, ADR-0116/ADR-0091)
 - 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
@@ -650,7 +652,7 @@ Decyzje z 7 dni do 17.12 (63):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (182: data · początek wpisu)
+## Decyzje (184: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -834,6 +836,8 @@ Decyzje z 7 dni do 17.12 (63):
 - 17.12 · Najpierw dokończ rozpoczęte ADR-y (17.12)
 - 17.12 · Slot na pokrycie Lublina (17.12)
 - 17.12 · Pięć grup e2e (17.12, polecenie koordynatora po uciętych jobach)
+- 17.12 · Burza zakłóca hakowanie (17.12, ADR-0112)
+- 17.12 · Pomoc celowania na padzie (17.12, ADR-0066)
 
 ## Topografia (390: ID · miejsce · status)
 

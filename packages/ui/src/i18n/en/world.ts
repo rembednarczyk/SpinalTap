@@ -261,6 +261,7 @@ export const enWorld = {
   "contract.guard": "Guard",
   "scan.ram": "RAM {current} of {max}",
   "scan.quickhacks": "Quickhacks",
+  "scan.storm": "Storm: +{ram} RAM per quickhack",
   "scan.brand": "KIROSHI · SCAN",
   "map.minimap": "Minimap",
   "buffs.label": "Effects",

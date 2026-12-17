@@ -1,4 +1,4 @@
-import { type EntityId, type Locale, icepickRunning } from "@seki/core";
+import { type EntityId, type Locale, icepickRunning, stormJamsHacks } from "@seki/core";
 import { type MessageKey, type MessageParams, type ScanNoteVm, patchUi, translate } from "@seki/ui";
 import { scanTargetVm } from "../scan-view";
 import type { HudPart, HudPartContext, HudPartFrame, HudPatch } from "./hud-part";
@@ -64,8 +64,11 @@ export class HackingHud implements HudPart {
     }
     // The breached network's ICEpick (ADR-0029): the list's costs come down with it (G-374).
     const icepick = icepickRunning(this.ctx.hooks.domain().contracts.active);
+    // A storm jams the uplink (ADR-0112): the costs go up by one, as the simulation takes them.
+    const weather = this.ctx.hooks.weather?.();
+    const storm = weather ? stormJamsHacks(weather) : false;
     const ram = ui.getState().ram;
-    if ((ram.icepick ?? false) !== icepick) out.ram = { ...ram, icepick };
+    if ((ram.icepick ?? false) !== icepick || (ram.storm ?? false) !== storm) out.ram = { ...ram, icepick, storm };
     if (ui.getState().scanNote && f.tick - this.noteTick >= NOTE_SECONDS * this.ctx.hooks.ticksPerSecond) out.scanNote = null;
     return out;
   }
