@@ -7,7 +7,6 @@ import { type CharacterRig, animateRig, buildHeroine, startSwing } from "../src/
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { sampleBody } from "../src/renderer/clips/body-sample";
-import { strikeTime } from "../src/renderer/clips/fist-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 import { weaponImpactOf, weaponStrikeOf, weaponStrikeTime } from "../src/renderer/clips/melee-clips";
 import { rotationOf } from "../src/renderer/clips/pose-lay";
