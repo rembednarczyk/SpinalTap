@@ -210,9 +210,11 @@ const LAWN_KIOSKS = area("trawnik-przy-kioskach", LAWN, [
  * The pavement round the same kiosks, east of the lawn, to the footway by the street. Its north-east
  * corners lie 0.5 m under the sidewalk w227665955, which bends at (646.8; 577.9) towards (640.7; 580.5)
  * since the Czechówka valley's newer extract (ADR-0114 E5, G-1326): on the older line they left a
- * 0.5 m sample bare between the setts and the sidewalk. Its edge along the shop w227679373 follows the shop's walls of that
- * extract: OSM moved the north-east wall 1.1 m south-west, (640.5; 571.0)-(646.5; 568.6) to (640.1; 570.0)-(646.1; 567.5),
- * and on the older edge the strip it left was bare (four samples); the edge by the car park takes the fifth, 0.2 m off it.
+ * 0.5 m sample bare between the setts and the sidewalk. Its edge along the shop w227679373 runs about 1.1 m inside the
+ * shop's north-east wall of that extract: OSM moved the wall 1.2 m south, (641.7; 571.3)-(647.6; 568.9) to
+ * (641.2; 570.2)-(647.2; 567.8), and the edge moved with it, (642.25; 570)-(646.25; 568.25) to (642.25; 568.75)-(645.9; 567.25);
+ * on the older edge the strip the wall left was bare. The vertex by the car park lies 0.2 m south of the older one,
+ * (643.15; 563.3). Two cells round the kiosks stay bare (`landuse-bare-podzamcze.test.ts`).
  */
 const FRONT_KIOSKS = area("kioski-przy-parkingu", SETTS, [
   641, 568, 641.75, 568.5, 642.25, 568.75, 645.9, 567.25, 645.25, 565.5, 644, 565.5, 642.68, 563.7, 643.15, 563.3, 646.27, 562.26, 644.99, 559.1,
