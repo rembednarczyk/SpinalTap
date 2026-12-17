@@ -856,7 +856,7 @@ Decyzje z 7 dni do 17.12 (65):
 - 17.12 · Burza zakłóca hakowanie (17.12, ADR-0112)
 - 17.12 · Pomoc celowania na padzie (17.12, ADR-0066)
 
-## Topografia (390: ID · miejsce · status)
+## Topografia (396: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1248,3 +1248,9 @@ Decyzje z 7 dni do 17.12 (65):
 - T-392 · Krakowskie, zebra w814972373 przez Narutowicza/Pl. Wolności przy Wróblewskiego… · do poprawy
 - T-393 · Nabrzeże, Bystrzyca: koryto x 2448..2472 przy z ≈ 420 (całe koryto w chunkach n… · do poprawy
 - T-394 · Krakowskie i Stare Miasto, ulice poza murami w prostokącie dzielnicy kanal (x 4… · do poprawy
+- T-395 · Podzamcze i Podwale, VIVO! r5601275 (Tarasy Zamkowe, Al. Unii Lubelskiej 2): w… · poprawione
+- T-396 · Podwale, schody w1021530105 (`incline=down`, 2,4 m) z (780,4; −12,4) do (778,3;… · do poprawy
+- T-397 · Podwale, cała dzielnica `podwale` (x 760–1120, z −240–160, 4 chunki, 0,144 km²) · celowe
+- T-398 · Podwale, Targ „Pod Zamkiem” w65351889 (`amenity=marketplace`, x 825,7–944, z −3… · do poprawy
+- T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
+- T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
