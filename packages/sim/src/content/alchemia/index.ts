@@ -4,7 +4,7 @@ import type { StaticProp } from "../builders";
 import { lazy, lazyArray } from "../lazy";
 import { FOODHALL_CUT, FOODHALL_STAIR_CUT, shellPieces } from "./foodhall";
 import { ALCHEMIA_LIFT_MECHANISM, ALCHEMIA_LIFT_NE, ALCHEMIA_LIFT_NE_MECHANISM, LIFT_SHAFT_CUT, liftPieces } from "./lift";
-import { HALL, type Piece, solidProp, tiledSolidProps } from "./plan";
+import { HALL, type Piece, piece, solidProp, tiledSolidProps } from "./plan";
 import { terracePieces } from "./terrace-steps";
 import { ARKADY_PAVEMENT_PROP } from "./arkady";
 import { PAVILION_PROPS } from "./pavilion";
@@ -36,7 +36,7 @@ import { drawnOnly } from "./front-fit";
 import { FRONT_GREEN_PROPS, FRONT_PLANTER_SOLIDS } from "./front-green";
 import { FOODHALL_PROPS, seatingPieces } from "./foodhall-seating";
 import { kitchenPieces } from "./foodhall-kitchens";
-import { fumikoWindowPieces } from "./fumiko-p0";
+import { FUMIKO_FREEZER, fumikoWindowPieces } from "./fumiko-p0";
 import { LANDMARK_PROPS, landmarkPieces } from "./landmark";
 import { ROOF_GARDEN_PROPS, roofGardenPieces } from "./roof-garden";
 import { ROOF_DRESS_PROPS, roofDressPieces } from "./roof-dress";
@@ -265,13 +265,15 @@ export const MALL_PROPS: readonly StaticProp[] = lazyArray(() => [...mallSolidPr
 
 /**
  * The food hall's kitchens on P3 a prop per tile, Fumiko's second place and P0's landmark (ADR-0093
- * O3), the boxes of the game's models in both last: Alchemia's last solids.
+ * O3), the boxes of the game's models in both, and Fumiko's freezer (ADR-0119 E4) last: Alchemia's last solids.
  */
 export const FOODHALL_SOLID_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...tiledSolidProps(KITCHENS(), 12),
   solidProp(FUMIKO_P0()),
   solidProp(LANDMARK()),
   solidProp(modelBoxes([...FOODHALL_PROPS, ...LANDMARK_PROPS])),
+  // Fumiko's freezer (ADR-0119 E4): the fridge's own box, drawn and solid with her place, a body's hiding place.
+  { ...solidProp([piece(FUMIKO_FREEZER, "machine", true)]), hide: "freezer" },
 ]);
 
 /**

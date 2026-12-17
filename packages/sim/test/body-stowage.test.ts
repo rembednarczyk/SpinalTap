@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, type SaveSnapshot, VEHICLE_SIZE, type Vec3, stowedSpotFlag, stowedTrunkFlag } from "@seki/core";
 import { DROP_PROMPT, FREEZER_PROMPT, type Entity, type Simulation, Simulation as Sim, TRUNK_PROMPT } from "../src";
+import { FOODHALL_SOLID_PROPS } from "../src/content/alchemia";
 import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
 import { carAt, collect, input, run } from "./helpers";
 import { camera, offset, quietStreet, takeDown, ticks, victim } from "./takedown-scenes";
@@ -146,5 +147,12 @@ describe("stowing a body for good (ADR-0119 E4)", () => {
     expect(snap.cars?.map((c) => c.trunk)).toEqual([true]);
     const loaded = Sim.fromSnapshot(snap);
     expect(loaded.world.with("car").entities.map((e) => e.car.trunk)).toEqual([true]);
+  });
+
+  it("the content's freezers: Fumiko's kitchen on P0 (the fridge's box)", () => {
+    const freezers = FOODHALL_SOLID_PROPS.filter((p) => p.hide === "freezer");
+    expect(freezers).toHaveLength(1);
+    expect(freezers[0]!.solid).toBe(true);
+    expect(freezers[0]!.prisms).toHaveLength(1);
   });
 });
