@@ -4060,6 +4060,62 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: zderzenie czołowe z jadącym autem silniejsze niż z autem stojącym
 
+### G-1420 Migawki npr-perf z niezapauzowaną grą zależą od RAF
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, sceny bez freeze
+- Opis: Scena migawki bez pauzy gry daje inny kadr przy każdym przebiegu (4% różnicy przy progu 2%), bo symulacja idzie dalej między klatkami RAF. Weryfikator ADR-0128 e2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: każda scena npr-perf pauzuje grę; dwa przebiegi dają identyczną migawkę
+
+### G-1421 layCarryClip ignoruje rig.leftHold
+- Ważność: S3 · Zasięg: postacie proceduralne z parasolem i ładunkiem
+- Opis: layCarryClip (activity-clips.ts:137-142) nadpisuje lewą rękę bez sprawdzenia rig.leftHold, więc parasol wyglądał jak kij wbity w ziemię. Poprawka w toku u autora ADR-0128 e2 (9554950e). Weryfikator, 17.12.
+- Status: w naprawie
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: postać z parasolem i ładunkiem trzyma parasol w górze lewą dłonią
+
+### G-1422 Daleki skan kluczy idzie przez sieć ulic całego miasta
+- Ważność: S4 · Zasięg: skan per kafel, nowe dzielnice
+- Opis: Dodanie dzielnicy (Niecała) zmienia klucze skanu daleko od niej, bo część kluczy liczona jest przez sieć ulic całego miasta. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: dodanie kafla zmienia klucze skanu tylko w nim i u sąsiadów
+
+### G-1423 Ortofoto wysokiej rozdzielczości puste dla niecala-0-1 i niecala-1-1
+- Ważność: S4 · Zasięg: dane mapy Niecałej
+- Opis: Pobranie ortofoto high-res zwraca pusty kafel dla niecala-0-1 i niecala-1-1; landuse opiera się na niższej rozdzielczości. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: oba kafle mają niepuste ortofoto high-res albo udokumentowany powód
+
+### G-1424 Każda nowa dzielnica przepisuje props w całym mieście
+- Ważność: S4 · Zasięg: packages/app/public/map/*.props.json
+- Opis: Import dzielnicy przelicza i zmienia pliki props w kaflach odległych od niej, co rodzi konflikty tablic między PR-ami mapy (Podwale vs decale #1805). Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: import kafla zmienia props tylko w nim i u sąsiadów
+
+### G-1425 Pas Al. Unii Lubelskiej schodzi z asfaltu przy (994.7, -157)
+- Ważność: S3 · Zasięg: Podwale, ruch uliczny
+- Opis: Pas ruchu Al. Unii Lubelskiej biegnie poza nawierzchnią w okolicy (994.7, -157). Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: każdy punkt pasa Al. Unii Lubelskiej leży na asfalcie
+
+### G-1426 scan:tiles zgłasza błąd kontraktu dla podzbioru kafli
+- Ważność: S4 · Zasięg: tools scan:tiles
+- Opis: Uruchomienie scan:tiles na podzbiorze kafli kończy się błędem kontraktu, który nie występuje przy pełnym skanie. Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: scan:tiles na dowolnym podzbiorze kafli przechodzi kontrakt
+
+### G-1427 onCarsRoute bez wstępnego filtra bbox
+- Ważność: S4 · Zasięg: policja, niebezpieczna jazda (ADR-0116 8c2)
+- Opis: onCarsRoute sprawdza trasę każdego auta bez odrzucenia po prostokącie otaczającym; koszt rośnie z liczbą aut. Weryfikator 8c2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: pomiar kroku sim z 60 autami nie gorszy niż bez reguły
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
