@@ -4267,6 +4267,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: graczka w przebraniu Tessenu z bronią przy radiowozie: ostrzeżenie dopiero po przejrzeniu przebrania
+- Poprawka 12b1885b (tessenEye: coveredFrom → bez crewWitness), weryfikacja w toku. Uwagi autora: założenie munduru w trakcie 4 s ostrzeżenia kończy je bez zgłoszenia (jak strażnik po G-1442); załoga nie ma miernika ADR-0033, więc sama nie przejrzy przebrania (ewentualny etap ADR-0116).
 
 ### G-1457 Zwłoki nazwanej postaci znikają, gdy warunek obecności (when) przestaje działać
 - Ważność: S3 · Zasięg: presence-sync.ts:30-40, ADR-0119 E5, Kurosawa, Ren
