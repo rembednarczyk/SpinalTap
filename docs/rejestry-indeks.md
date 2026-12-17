@@ -5,13 +5,14 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (7):
 - G-1266 · S4 · w naprawie · sim · Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
 - G-1273 · S4 · w PR · sim (packages/sim/src/world/vehicle/rig… · Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
 - G-1278 · S4 · w PR · engine · LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową…
 - G-1291 · S4 · w PR · app (packages/app/test) · Fixture tile-registry pada pod jsdom
 - G-1297 · S4 · w naprawie · packages/narrative · Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogł…
 - G-1324 · S3 · w naprawie · sim (presentation/render-sync) · Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była…
+- G-1334 · S3 · w naprawie · packages/engine · Kuc w miejscu z dobytymi pięściami: stopy pod podłogą
 
 Glitche S1–S2 zgłoszone i potwierdzone (0):
 
@@ -77,7 +78,7 @@ Decyzje z 7 dni do 16.12 (52):
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 - 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 
-## Glitche (527: ID · ważność · status · pakiet · tytuł)
+## Glitche (528: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -605,6 +606,7 @@ Decyzje z 7 dni do 16.12 (52):
 - G-1322 · S3 · zgłoszone · packages/sim · Policja: drugi radiowóz oddziału 3 spóźniony o 10–25 s, przy ziarnie 2 tylko je…
 - G-1323 · S4 · zgłoszone · packages/sim · Zmiana celu GPS bez resetu może zostawić dzierżawę strony starego wyszukiwania…
 - G-1324 · S3 · w naprawie · sim (presentation/render-sync) · Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była…
+- G-1334 · S3 · w naprawie · packages/engine · Kuc w miejscu z dobytymi pięściami: stopy pod podłogą
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

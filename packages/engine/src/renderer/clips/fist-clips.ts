@@ -4,7 +4,7 @@ import { swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
-import { poseLeg } from "./leg-pose";
+import { poseLeg, turnTowards } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
 
 /*
@@ -107,12 +107,24 @@ export const strikeTime = (clip: BodyClip, elapsed: number, windup: number, reco
 const fightWeight = (rig: CharacterRig): number =>
   rig.fists && rig.dying === null ? smooth(Math.min(1, Math.max(0, rig.drawn))) * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout) : 0;
 
-/** Lays a fight frame at weight `w`: the upper body always, the legs only as far as the figure stands (`still`). */
-const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, loop: boolean): number => {
+/**
+ * Lays a fight frame at weight `w`: the upper body always, the legs only as far as the figure stands
+ * (`still`) and upright (`upright`, 0 with the hips as low as the full crouch). Crouched, the hips'
+ * height and the legs are the crouch's (G-1334): the stance's legs stand straight, so they fit only
+ * hips about upright and come in late on the way up (the cube).
+ */
+const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean): number => {
   if (w < 1e-3) return 0;
-  const f = fightFrame(clip, t, loop);
+  const fight = fightFrame(clip, t, loop);
+  const f = { ...fight, hips: new Vector3(fight.hips.x, fight.hips.y * upright, fight.hips.z) };
+  const body = rotationOf(rig.body).clone();
   const x = layPose(rig, f, w, [w, w], true, { legs: false });
-  const legs = w * still;
+  // Crouched, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
+  if (upright < 1 - 1e-3) {
+    const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(body);
+    for (const thigh of [rig.legL, rig.legR]) turnTowards(thigh, back.multiply(rotationOf(thigh)), 1 - upright);
+  }
+  const legs = w * still * upright ** 3;
   if (legs > 1e-3) {
     const unlean = Quaternion.Inverse(rotationOf(rig.body));
     poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, legs, unlean, 1);
@@ -123,19 +135,21 @@ const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still
 
 /**
  * The fists' clips over the rig: the stance, the guard over it and a swing over both. `still` is
- * 1 standing and 0 on the move (the legs are the walk's then). Returns the hips' sideways shift laid on.
+ * 1 standing and 0 on the move (the legs are the walk's then); `down` how far down the crouch has
+ * the hips (0..1, `crouchShown`). Returns the hips' sideways shift laid on.
  */
-export const poseFists = (rig: CharacterRig, still: number): number => {
+export const poseFists = (rig: CharacterRig, still: number, down: number): number => {
   const w = fightWeight(rig);
   if (w < 1e-3) return 0;
-  let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, true);
-  x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, false);
+  const upright = 1 - Math.min(1, Math.max(0, down));
+  let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, upright, true);
+  x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, false);
   const sw = rig.swing;
   if (sw) {
     const end = swingEnd(sw.windup, sw.recovery);
     const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
     const clip = strikeClipOf(sw.strike);
-    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, false);
+    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, upright, false);
   }
   return x;
 };
