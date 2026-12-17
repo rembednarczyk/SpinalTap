@@ -52,14 +52,17 @@ const KNEEL = (() => {
   return sum / frames;
 })();
 
-const depths = new WeakMap<CharacterRig, { readonly hip: number; readonly depth: number }>();
-/** How deep the clips are laid for this rig: the kneel as low as its full crouch, no lower. Kept per rig while its build (hips' height) stays. */
+const depths = new WeakMap<CharacterRig, { readonly hip: number; readonly knee: number; readonly depth: number }>();
+/**
+ * How deep the clips are laid for this rig: the kneel as low as its full crouch, no lower. Kept per
+ * rig while its build stays: the hips' height and the thigh (`fullCrouchDrop` reads both).
+ */
 export const crouchDepth = (rig: CharacterRig): number => {
-  const hip = rig.legL.position.y;
+  const [hip, knee] = [rig.legL.position.y, rig.kneeL.position.y];
   const kept = depths.get(rig);
-  if (kept?.hip === hip) return kept.depth;
+  if (kept?.hip === hip && kept.knee === knee) return kept.depth;
   const depth = Math.min(1, Math.max(0, fullCrouchDrop(rig) / (KNEEL * RIG_LEG)));
-  depths.set(rig, { hip, depth });
+  depths.set(rig, { hip, knee, depth });
   return depth;
 };
 
