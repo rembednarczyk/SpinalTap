@@ -2,13 +2,15 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
+import { fullCrouchDrop } from "../src/renderer/character-animation";
 import { type CharacterRig, animateRig, buildHeroine } from "../src/renderer/characters";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 
 /*
  * ADR-0090 point 15: crouched still, a figure goes down on one knee as in the rifle pack's clips,
- * with its feet on the ground, and gets up again as in “Crouch To Stand”.
+ * no lower than the crouch (her eyes at the simulation's crouched eye, G-1095), and gets up again
+ * as in “Crouch To Stand”; a tap, a rise cut short or a crouch again half way up do not jump.
  */
 
 const scene = new Scene(new NullEngine());
@@ -16,6 +18,8 @@ const materials = new ToonMaterials(scene);
 const DT = 1 / 30;
 /** The simulation's crouch eases over 0.22 s (`CROUCH_TIME`). */
 const STEP = DT / 0.22;
+/** The most the hips moved in a frame on main (the procedural crouch), with a little to spare. */
+const MOST_PER_FRAME = 0.11;
 
 const frame = (r: CharacterRig, crouch: number, speed = 0): void => {
   animateRig(r, speed, DT, crouch);
@@ -27,52 +31,67 @@ const world = (r: CharacterRig, n: CharacterRig["head"]): Vector3 => {
   r.root.computeWorldMatrix(true);
   return n.computeWorldMatrix(true).getTranslation().clone();
 };
-/** Each leg's ankle and knee in the world (the knee's end, the rig's shin of 0.42 m). */
-const leg = (r: CharacterRig, knee: CharacterRig["kneeL"]) => ({ knee: world(r, knee), ankle: Vector3.TransformCoordinates(new Vector3(0, -0.42, 0), knee.computeWorldMatrix(true)) });
 const hips = (r: CharacterRig): number => world(r, r.legL).y;
 
-/** Crouches over the simulation's 0.22 s, or stands up, and holds it for `seconds`. */
-const crouchTo = (r: CharacterRig, from: number, to: number, seconds: number): void => {
-  let c = from;
-  for (let i = 0; i < seconds / DT; i++) {
-    c = to > c ? Math.min(to, c + STEP) : Math.max(to, c - STEP);
-    frame(r, c);
+/**
+ * Plays `held`: per span, whether crouch is held down and for how many seconds, the simulation's
+ * crouch easing after it; returns the hips' height per frame.
+ */
+const play = (r: CharacterRig, held: readonly (readonly [boolean, number])[]): number[] => {
+  let c = 0;
+  const ys: number[] = [];
+  for (const [down, seconds] of held) {
+    for (let i = 0; i < Math.round(seconds / DT); i++) {
+      c = down ? Math.min(1, c + STEP) : Math.max(0, c - STEP);
+      frame(r, c);
+      ys.push(hips(r));
+    }
   }
+  return ys;
 };
+/** The hips of a twin crouched by the procedural rig alone (as on main): the height the simulation's eye is measured on. */
+const procedural = (name: string): number => {
+  const t = buildHeroine(scene, materials, name);
+  for (let i = 0; i < 30; i++) animateRig(t, 0, DT, 1);
+  return hips(t);
+};
+const mostPerFrame = (ys: readonly number[]): number => Math.max(...ys.slice(1).map((y, i) => Math.abs(y - ys[i]!)));
 
 describe("crouched still, down on one knee from the clips (ADR-0090 point 15)", () => {
-  it("kneels lower than the procedural crouch, one knee near the ground, the feet on it, and gets up", () => {
+  it("kneels as low as the crouch, one knee down, and gets up", () => {
     const r = buildHeroine(scene, materials, "kneeler");
-    for (let i = 0; i < 30; i++) frame(r, 0);
-    const stand = hips(r);
-    const ankleStand = leg(r, r.kneeL).ankle.y;
-    crouchTo(r, 0, 1, 1.5);
-    const [l, rt] = [leg(r, r.kneeL), leg(r, r.kneeR)];
-    // The procedural crouch drops the hips some 0.37 m; the kneel some 0.6.
-    expect(stand - hips(r)).toBeGreaterThan(0.5);
-    // One knee down by the ground, the other up over the foot in front.
-    expect(Math.abs(l.knee.y - rt.knee.y)).toBeGreaterThan(0.2);
-    expect(Math.min(l.knee.y, rt.knee.y)).toBeLessThan(0.2);
-    // The foot in front stands where a standing foot does (within 6 cm).
-    expect(Math.abs(Math.min(l.ankle.y, rt.ankle.y) - ankleStand)).toBeLessThan(0.06);
-    crouchTo(r, 1, 0, 0.5);
+    const stand = play(r, [[false, 1]]).at(-1)!;
+    play(r, [[true, 1.5]]);
+    const knee = (n: CharacterRig["kneeL"]) => world(r, n).y;
+    expect(Math.abs(procedural("kneeler-proc") - hips(r))).toBeLessThan(0.02);
+    expect(stand - hips(r)).toBeGreaterThan(-fullCrouchDrop(r) - 0.03);
+    // One knee lower than the other, as in a kneel (the procedural crouch keeps them level).
+    expect(Math.abs(knee(r.kneeL) - knee(r.kneeR))).toBeGreaterThan(0.08);
+    const ys = play(r, [[false, 0.5]]);
     // Half a second into the rise it is on its way up, not yet standing.
-    expect(stand - hips(r)).toBeGreaterThan(0.05);
-    crouchTo(r, 0, 0, 1.5);
-    expect(Math.abs(stand - hips(r))).toBeLessThan(0.04);
+    expect(stand - ys.at(-1)!).toBeGreaterThan(0.05);
+    expect(Math.abs(stand - play(r, [[false, 1.5]]).at(-1)!)).toBeLessThan(0.04);
   });
 
   it("a figure first seen crouched is down at once; one crouched on the move keeps the crouching walk", () => {
+    const t = buildHeroine(scene, materials, "kneeler-b-twin");
+    frame(t, 0);
+    const stand = hips(t);
     const r = buildHeroine(scene, materials, "kneeler-b");
-    const stand = (() => {
-      const t = buildHeroine(scene, materials, "kneeler-b-twin");
-      frame(t, 0);
-      return hips(t);
-    })();
     frame(r, 1);
-    expect(stand - hips(r)).toBeGreaterThan(0.5);
+    expect(Math.abs(procedural("kneeler-b-proc") - hips(r))).toBeLessThan(0.02);
     const w = buildHeroine(scene, materials, "kneeler-walk");
     for (let i = 0; i < 30; i++) frame(w, 1, 1.2);
     expect(stand - hips(w)).toBeLessThan(0.45);
+  });
+
+  it.each([
+    ["down and up", [[false, 0.5], [true, 2], [false, 2]]],
+    ["a tap", [[false, 0.5], [true, 0.15], [false, 2]]],
+    ["held 0.4 s", [[false, 0.5], [true, 0.4], [false, 2]]],
+    ["down again half way up", [[false, 0.5], [true, 2], [false, 0.4], [true, 2], [false, 2]]],
+  ] as const)("%s: the hips move no more in a frame than the procedural crouch did", (what, held) => {
+    const ys = play(buildHeroine(scene, materials, `kneeler-${what}`), held);
+    expect(mostPerFrame(ys), what).toBeLessThan(MOST_PER_FRAME);
   });
 });

@@ -75,6 +75,9 @@ const crouchDelta = (rig: CharacterRig, thigh: number, knee: number, lean: numbe
   return { y: pose.y - rest.y, z: pose.z - rest.z };
 };
 
+/** How far the body drops (negative) fully crouched, as the walk's crouch lays it: the height a crouch clip is scaled to (`clips/crouch-clips.ts`). */
+export const fullCrouchDrop = (rig: CharacterRig): number => crouchDelta(rig, CROUCH_THIGH, CROUCH_KNEE, CROUCH_LEAN, CROUCH_SPREAD).y;
+
 /** Aim and guard from the simulation (`Transform.aim`, `Transform.guard`), 0..1. */
 export interface RigCombat {
   readonly aim?: number;

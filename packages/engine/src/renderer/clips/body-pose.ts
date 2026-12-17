@@ -2,7 +2,7 @@ import { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
-import { crouchFrame } from "./crouch-clips";
+import { layCrouch } from "./crouch-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
@@ -171,16 +171,11 @@ const poseAir = (rig: CharacterRig, speed: number, dt: number): number => {
 };
 
 /**
- * Crouched still, down on one knee (`crouch-clips.ts`): the clip's hips are how far down from
- * standing, so its height and its shift ahead take the place of the procedural crouch's.
+ * Crouched still, down on one knee (`crouch-clips.ts`), no lower than the crouch: its height and
+ * its shift ahead take the place of the procedural crouch's.
  */
-const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number): number => {
-  const c = crouchFrame(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed));
-  if (!c) return 0;
-  rig.body.position.y *= 1 - c.w;
-  rig.body.position.z *= 1 - c.w;
-  return layPose(rig, c.frame, c.w, freeArms(rig), true, { hips: "height" });
-};
+const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number): number =>
+  layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig));
 
 /** A shot's kick (`recoil.ts`): the torso and the head jolt back about the hips. */
 const poseRecoil = (rig: CharacterRig, dt: number): number => {

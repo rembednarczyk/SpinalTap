@@ -1,18 +1,19 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { Scene } from "../src/babylon";
+import { Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine } from "../src/renderer/characters";
-import { activityFrame } from "../src/renderer/clips/activity-clips";
+import { layActivityClip } from "../src/renderer/clips/activity-clips";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { hurtIdleOf, idleClipOf, poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { figureSeed } from "../src/renderer/clips/pose-lay";
 import { turnClipFor } from "../src/renderer/clips/turn-clips";
 
 /*
  * ADR-0090 point 15: the hurt turn on the spot, stumble about and spring as the Male Injured pack's
  * clips do; a man stands in one of the Action Adventure pack's idles (a woman never, G-870); someone
- * on the phone may pace to and fro as in “Talking Phone Pacing”.
+ * on the phone may pace restlessly on the spot as in “Talking Phone Pacing”, clear of a wall behind.
  */
 
 const scene = new Scene(new NullEngine());
@@ -41,15 +42,31 @@ describe("the variants from the Mixamo packs (ADR-0090 point 15)", () => {
     expect(new Set(figures("hurt").map(hurtIdleOf))).toContain(BODY_CLIPS.idleHurt3);
   });
 
-  it("on the phone a third pace a metre and more to and fro; the rest stand", () => {
-    const span = (r: CharacterRig): number => {
-      const zs = Array.from({ length: 40 }, (_, i) => activityFrame(r, "phone", (i * BODY_CLIPS.phonePace.cycle) / 40)!.hips.z);
-      return Math.max(...zs) - Math.min(...zs);
-    };
-    const spans = figures("caller").map(span);
-    const pacing = spans.filter((s) => s > 1).length;
-    expect(pacing).toBeGreaterThan(12);
-    expect(spans.filter((s) => s < 0.3).length).toBeGreaterThan(24);
+  it("on the phone a third pace restlessly as they talk, on the spot: at a wall spot (0.55 m off the facade) nothing goes into the wall", () => {
+    const pacers = figures("caller").filter((r) => Math.floor(figureSeed(r) * 3) === 2);
+    expect(pacers.length).toBeGreaterThan(12);
+    // A wall spot stands 0.55 m off the facade with its back to it (`activity-spots.ts`): the wall is 0.55 m behind.
+    const WALL = -0.55;
+    let back = 0;
+    let ahead = 0;
+    for (const p of pacers.slice(0, 4)) {
+      const r = buildHeroine(scene, materials, p.root.name);
+      for (let i = 0; i < 60; i++) {
+        const t = (i * BODY_CLIPS.phonePace.cycle) / 60;
+        animateRig(r, 0, DT);
+        layActivityClip(r, "phone", t, 1);
+        r.root.computeWorldMatrix(true);
+        for (const n of [r.legL, r.legR, r.kneeL, r.kneeR, r.head]) {
+          const z = n.computeWorldMatrix(true).getTranslation().z;
+          back = Math.min(back, z);
+          ahead = Math.max(ahead, z);
+        }
+        for (const k of [r.kneeL, r.kneeR]) back = Math.min(back, Vector3.TransformCoordinates(new Vector3(0, -0.42, 0), k.computeWorldMatrix(true)).z);
+      }
+    }
+    // The hips, knees, ankles and head stay within a step of the spot: clear of the wall and of the next one in a queue (0.9 m).
+    expect(back).toBeGreaterThan(WALL + 0.2);
+    expect(ahead).toBeLessThan(0.45);
   });
 
   it("a hurt figure springs off the ground otherwise than an unhurt twin", () => {
