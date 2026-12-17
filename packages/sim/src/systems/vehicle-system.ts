@@ -24,7 +24,7 @@ import { circleTouches } from "../world/solids";
 import { STEP_HEIGHT } from "./step";
 import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
-import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, parkedCarToBreak } from "../world/vehicle/break-in";
+import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, parkedCarToBreak } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
 import { rammedPolice } from "../world/vehicle/police-ram";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
@@ -105,6 +105,7 @@ export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: 
 const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, yaw: number, body?: CarState): Car => {
   const car = body ?? carOn(model, worldGround(ctx), at.x, at.z, yaw, at.y);
   const id = nextCarId(ctx.world);
+  forgetBreakIn(ctx, id);
   const e = ctx.world.add({ id, position: { ...at }, prevPosition: { ...at }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model, tint }, car }) as Car;
   ctx.streamer.streamedOut.delete(id);
   ctx.session.driving = id;
@@ -112,16 +113,18 @@ const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, ya
 };
 
 /**
- * Breaks into a parked car (ADR-0097 §3): a theft if anyone sees it (ADR-0029); the street's solid
+ * Breaks into a parked car (ADR-0097 §3): a break-in if anyone sees it (ADR-0029), a theft once she drives
+ * it off (ADR-0116 stage 8d2); the street's solid
  * goes, its place stays empty for good (the flag, which the scenery and the streaming read), and
  * she works at the door before the clip of getting in plays.
  */
 export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car => {
   const { place, model, tint, yaw } = p.parkedCar;
-  offend(ctx, "theft", p.position, undefined, undefined, { carTheft: true });
   raiseFlag(ctx, parkedTakenFlag(place));
   ctx.world.remove(p);
   const e = addCar(ctx, model, tint, p.position, yaw);
+  // The window smashed is a break-in; driven off, a theft (ADR-0116 stage 8d2, `droveOff`).
+  brokenInto(ctx, p, e.id);
   ctx.session.carAct = startAct("enter", BREAK_IN_WAIT, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
   return e;
 };
@@ -393,6 +396,7 @@ export const createVehicleSystem = (): System => {
         } else if (mine) {
           placeSeat(player, e, false);
           feet.step(ctx, e.position, Math.abs(forwardSpeed(e.car)), ctx.dt);
+          droveOff(ctx, e);
           // Free look round the car with the mouse, back behind it when let go.
           look = ctx.input.lookYaw !== 0 ? look + ctx.input.lookYaw : look * Math.max(0, 1 - LOOK_BACK * ctx.dt);
           player.yaw = attitude(e.car.q).yaw + look;
@@ -424,6 +428,7 @@ export const createVehicleSystem = (): System => {
 const retireOldest = (ctx: SimContext): void => {
   const mine = ctx.world.with("car").entities.filter((c) => c.id !== ctx.session.driving && !isPoliceCar(c)).sort((a, b) => a.id - b.id);
   for (const c of mine.slice(0, Math.max(0, mine.length - LEFT_CARS + 1))) {
+    forgetBreakIn(ctx, c.id);
     ctx.world.remove(c);
     ctx.streamer.streamedOut.add(c.id);
   }

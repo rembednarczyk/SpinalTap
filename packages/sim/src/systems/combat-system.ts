@@ -42,6 +42,7 @@ import { difficultyOf } from "../world/difficulty";
 import { driveByOrigin, firesFromCar } from "../world/vehicle/drive-by";
 import { policeHearShot } from "./police-shots";
 import { shootDrones } from "./scout-drone-system";
+import { shootParked } from "./vandalism";
 
 /** Crit chances of NPC attacks (shots and swings). */
 export const NPC_CRIT = { critChance: 0.05, critMultiplier: 1.5, damageBonus: 0 } as const;
@@ -181,6 +182,8 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   else if (crime) offend(ctx, "gunfire", shot.origin);
   // And Tessen's scout drones take it (ADR-0116 stage 7b).
   if (shot.shooter.player) shootDrones(ctx, shot.origin, ends);
+  // And a parked car a line of hers ends on is smashed (stage 8d2).
+  if (shot.shooter.player) shootParked(ctx, ends);
   const result = first ?? { distance: 0, point: farthest, entity: null, zone: null };
   if (!shot.shooter.player) warnPlayer(ctx, shot, hurtPlayer, result.point);
   return result;

@@ -200,6 +200,8 @@ export interface StreetLog {
   shotCars: Set<EntityId>;
   /** Tessen's patrol cars she rammed (ADR-0116 stage 8c2): one report a car, not one a step while she pushes it. Not saved, as `shotCars`. */
   rammedCars: Set<EntityId>;
+  /** Parked cars and cameras she smashed (ADR-0116 stage 8d2): one report each, not one a blow or a shot. Not saved, as `shotCars`. */
+  smashed: Set<EntityId>;
 }
 
 export interface SessionWatch {
@@ -228,7 +230,7 @@ export const freshSession = (): SessionState => ({
   focusId: null,
   focusPrompt: null,
   lastThreat: null,
-  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set() },
+  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set(), smashed: new Set() },
   watch: { district: null, playerHp: null, focus: null, ram: null, reinforce: 0, sent: 0, uploadId: null },
   passenger: null,
   street2: { encounter: null, npcs: {}, micro: null, district: null },
