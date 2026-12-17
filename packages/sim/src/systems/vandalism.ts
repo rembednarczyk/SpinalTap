@@ -52,7 +52,7 @@ const smash = (ctx: SimContext, p: Parked): void => {
   offend(ctx, "vandalism", p.position);
 };
 
-/** Her shot from `from` with its lines ending at `ends`: a parked car a line ends on is smashed. */
+/** Her shot's lines that ended on geometry (not on someone) at `ends`: a parked car a line ends on is smashed. */
 export const shootParked = (ctx: SimContext, ends: readonly Vec3[]): void => {
   for (const p of inCreationOrder(ctx.world.with("parkedCar")) as Parked[]) if (ends.some((to) => onBody(p, to))) smash(ctx, p);
 };

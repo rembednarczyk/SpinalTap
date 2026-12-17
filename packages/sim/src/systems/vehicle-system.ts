@@ -24,7 +24,7 @@ import { circleTouches } from "../world/solids";
 import { STEP_HEIGHT } from "./step";
 import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
-import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, parkedCarToBreak } from "../world/vehicle/break-in";
+import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, parkedCarToBreak, satDown } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
 import { rammedPolice } from "../world/vehicle/police-ram";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
@@ -286,6 +286,7 @@ const getOut = (ctx: SimContext, player: Entity, car: Car): void => {
 const endAct = (ctx: SimContext, player: Entity, car: Car, act: CarActState): void => {
   if (act.kind === "enter") {
     ctx.session.carAct = null;
+    satDown(ctx, car);
     return;
   }
   const side = exitSide(ctx, car);
@@ -396,7 +397,7 @@ export const createVehicleSystem = (): System => {
         } else if (mine) {
           placeSeat(player, e, false);
           feet.step(ctx, e.position, Math.abs(forwardSpeed(e.car)), ctx.dt);
-          droveOff(ctx, e);
+          if (!ctx.session.carAct) droveOff(ctx, e);
           // Free look round the car with the mouse, back behind it when let go.
           look = ctx.input.lookYaw !== 0 ? look + ctx.input.lookYaw : look * Math.max(0, 1 - LOOK_BACK * ctx.dt);
           player.yaw = attitude(e.car.q).yaw + look;

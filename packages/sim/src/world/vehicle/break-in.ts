@@ -41,18 +41,21 @@ export const parkedCarToBreak = (ctx: SimContext, player: Entity): ParkedEntity 
 
 /*
  * A break-in is not yet a theft (ADR-0116 stage 8d2): the window smashed at the door is `carBreakIn`, and the car is
- * stolen (`theft`, ADR-0116 stage 8a) once she drives it `DRIVE_OFF` from where it stood. Till then a flag of the domain
- * keeps the car's id and its place (`car-broken:<id>@<x>,<z>`), so a save in between keeps it, without a schema change.
+ * stolen (`theft`, ADR-0116 stage 8a) once she drives it `DRIVE_OFF` from where it stood when she last sat down in it.
+ * Till then a flag of the domain keeps the car's id and that spot (`car-broken:<id>@<x>,<z>`), so a save in between
+ * keeps it, without a schema change. A save gives her cars new ids in their order (`restoreCars`), so the flags are
+ * saved under those (`savedBreakIns`). The theft of the car broken into is the same deed carried on: it raises the
+ * heat no higher than a theft alone would (`followsBreakIn`).
  */
 
-/** How far from where it stood she drives a car she broke into before it is stolen (m). */
+/** How far from where it stood when she sat down in it she drives a car she broke into before it is stolen (m). */
 export const DRIVE_OFF = 5;
 const BROKEN_PREFIX = "car-broken:";
 
-/** The flag of the car `id` broken into where it stood at `at`. */
+/** The flag of the car `id` broken into, measured from `at`. */
 export const brokenFlag = (id: EntityId, at: { x: number; z: number }): string => `${BROKEN_PREFIX}${id}@${at.x.toFixed(1)},${at.z.toFixed(1)}`;
 
-/** The flag of a break-in into the car `id` not driven off yet, with where it stood; null when there is none. */
+/** The flag of a break-in into the car `id` not driven off yet, with the spot it is measured from; null when there is none. */
 const brokenOf = (flags: readonly string[], id: EntityId): { flag: string; x: number; z: number } | null => {
   const head = `${BROKEN_PREFIX}${id}@`;
   const flag = flags.find((f) => f.startsWith(head));
@@ -73,10 +76,33 @@ export const brokenInto = (ctx: SimContext, p: Entity, id: EntityId): void => {
   raiseFlag(ctx, brokenFlag(id, p.position));
 };
 
-/** Her car `car` she broke into, now `DRIVE_OFF` from where it stood: stolen, the theft of stage 8a (`carTheft`). */
+/** She sat down in `car` (the clip of getting in over): a car she broke into is measured from where it stands now, not where it was pushed from. */
+export const satDown = (ctx: SimContext, car: Entity): void => {
+  const broken = brokenOf(ctx.state.domain.flags, car.id);
+  const now = brokenFlag(car.id, car.position);
+  if (!broken || broken.flag === now) return;
+  lowerFlag(ctx, broken.flag);
+  raiseFlag(ctx, now);
+};
+
+/** Her car `car` she broke into, now `DRIVE_OFF` from where she sat down in it: stolen, the theft of stage 8a (`carTheft`). */
 export const droveOff = (ctx: SimContext, car: Entity): void => {
   const broken = brokenOf(ctx.state.domain.flags, car.id);
   if (!broken || Math.hypot(car.position.x - broken.x, car.position.z - broken.z) < DRIVE_OFF) return;
   lowerFlag(ctx, broken.flag);
-  offend(ctx, "theft", car.position, undefined, undefined, { carTheft: true });
+  offend(ctx, "theft", car.position, undefined, undefined, { carTheft: true, followsBreakIn: true });
+};
+
+/**
+ * The domain's flags as saved: each break-in's under the id its car gets back on a load (its place among `ids`, her
+ * cars oldest first, past `base`), one whose car is gone dropped.
+ */
+export const savedBreakIns = (flags: readonly string[], ids: readonly EntityId[], base: EntityId): readonly string[] => {
+  if (!flags.some((f) => f.startsWith(BROKEN_PREFIX))) return flags;
+  return flags.flatMap((f) => {
+    if (!f.startsWith(BROKEN_PREFIX)) return [f];
+    const at = f.indexOf("@");
+    const i = ids.indexOf(Number(f.slice(BROKEN_PREFIX.length, at)));
+    return i < 0 ? [] : [`${BROKEN_PREFIX}${base + i}${f.slice(at)}`];
+  });
 };

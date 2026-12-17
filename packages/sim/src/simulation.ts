@@ -40,7 +40,14 @@ import { withCarry } from "./world/bodies";
 import { resumeSession } from "./world/session-resume";
 import { reinforcementsSnapshot, restoreReinforcements } from "./world/reinforcements";
 import { restoreStrayBodies, strayBodiesSnapshot } from "./world/stray-bodies";
-import { carsSnapshot, restoreCars } from "./world/vehicle/saved-cars";
+import { PLAYER_CAR_ID_BASE, carsSnapshot, restoreCars, savedCarIds } from "./world/vehicle/saved-cars";
+import { savedBreakIns } from "./world/vehicle/break-in";
+
+/** The domain as saved: its break-ins under the ids their cars get back on a load (ADR-0116 stage 8d2). */
+const savedDomain = (domain: DomainState, world: World<Entity>): DomainState => {
+  const flags = savedBreakIns(domain.flags, savedCarIds(world), PLAYER_CAR_ID_BASE);
+  return flags === domain.flags ? domain : { ...domain, flags };
+};
 import { restoreThreat, threatSnapshot } from "./world/threat-save";
 import { restoreScoutDrones } from "./systems/scout-drone-system";
 import { policeSnapshot, restorePolice } from "./world/police-save";
@@ -327,7 +334,8 @@ export class Simulation {
       entities,
       streaming: { loadedChunks: this.streamer.loadedChunks },
       doors: doorSnapshots(this),
-      domain: this.holder.domain,
+      // A break-in under the id its car gets back on a load (ADR-0116 stage 8d2).
+      domain: savedDomain(this.holder.domain, this.world),
       ...(this.session.pendingDifficulty ? { pendingDifficulty: this.session.pendingDifficulty } : {}),
       ...(ended ? { endedContract: ended } : {}),
       ...(former.length > 0 ? { formerContracts: former } : {}),
