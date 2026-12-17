@@ -1,4 +1,4 @@
-import type { DomainEvents } from "@seki/core";
+import type { DomainEvents, DomainState, ItemInstance } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Entity, type Simulation, ground } from "../src";
 import { stopsOf } from "../src/world/police-chase";
@@ -50,6 +50,13 @@ const outOf = (sim: Simulation, car: Entity): void => {
   const her = sim.player()!;
   delete her.seated;
   delete her.carPose;
+};
+
+/** She in Tessen's uniform (ADR-0033): a disguise against Tessen, which the body system puts on her next step. */
+const uniform = (d: DomainState): DomainState => {
+  const piece: ItemInstance = { uid: "i9", def: "tessen_uniform", rarity: "common", condition: 100 };
+  const inventory = { ...d.inventory, items: [...d.inventory.items, piece], nextUid: d.inventory.nextUid + 1 };
+  return { ...d, inventory, equipment: { ...d.equipment, torso: "i9" } };
 };
 
 /** Steps on till the warning is given (at most `n`). */
@@ -104,6 +111,25 @@ describe("a weapon in her hand before Tessen's patrol (ADR-0116 stage 8d1)", () 
     run(sim, WARN_STEPS + 2);
     expect(seen).toEqual([expect.objectContaining({ crime: "brandishing", channel: "patrol", witnessId: id })]);
     expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
+  });
+
+  // The crew has no meter of its own (ADR-0116, the guard's sight): her disguise of Tessen hides her from it, as from a guard
+  // fooled by it, till someone of Tessen sees through it (G-1455).
+  it("in Tessen's uniform, a patrol car's crew gives no warning and no check while her disguise holds; seen through, it warns", () => {
+    const { sim, car } = patrolBehind(15, 30, 4);
+    outOf(sim, car);
+    patchDomain(sim, uniform);
+    const id = patrolCar(sim)!.id;
+    const warnings = record(sim, "PoliceWarning");
+    const seen = reported(sim);
+    run(sim, 90);
+    expect(sim.domain.disguise).toEqual({ role: "tessen_guard", blown: false });
+    expect(warnings).toEqual([]);
+    expect(stopsOf(sim.domain.flags)).toEqual([]);
+    patchDomain(sim, (d) => ({ ...d, disguise: { ...d.disguise, blown: true } }));
+    untilWarned(sim);
+    expect(warnings).toEqual([expect.objectContaining({ by: id, warning: "weapon" })]);
+    expect(seen).toEqual([]);
   });
 
   it("put away after the warning: the guard checks her; she stands by him and it is over, no report, no heat", () => {
