@@ -3305,7 +3305,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1299 tools/orkiestracja ci-stan.test.ts:157 niestabilny: oczekuje „po 0 s”, dostaje „po 1 s”
 - Ważność: S3 · Zasięg: test jednostkowy tools/orkiestracja, losowo w CI i lokalnie
 - Opis: tools/orkiestracja/test/ci-stan.test.ts:157 (stop z kodem 4 bez check-runów): wynik zależy od zegara ściennego, na granicy sekundy komunikat ma „po 1 s” zamiast „po 0 s”. Poprawka: zegar wstrzyknięty albo asercja bez liczby sekund.
-- Status: zgłoszone (13.12)
+- Status: w PR; wcześniej: zgłoszone (13.12)
 - Pakiet właściciela: tools
 - Test przyjęcia: test przechodzi 100 razy z rzędu, także z opóźnionym startem na granicy sekundy
 
