@@ -756,3 +756,14 @@ Pomiar (Grafa, ziarno 3, heat 2, graczka 6 m/s od s 200 przez 12 s, potem stoi):
 Testy: `sim/test/police-pursuit` (reguły `leadTime` i `aimAt`; pas w jej kierunku; pogoń, kolumna i postój za nią z załogą w środku; zapis w trakcie pogoni; załoga wysiada przy graczce 20 m od radiowozu, a nie wysiada 80 m dalej ani po końcu pościgu; sedan 18 m przed radiowozem w pościgu: radiowóz traci bryłę poza jej wzrokiem), `sim/test/police-chase` (próg szczeliny 2 → 5 m). Mutacje: `docs/mutacje/feat-adr0116-6c.json`. Złoty hash bez zmiany, bo na podłodze testowej nie ma radiowozów. Zapis bez zmiany schematu: droga jednostki jest już zapisywana (v59).
 
 Zostaje: strzały z okna (6c2), potem zderzenia brył z PodRcr, PIT, blokada, przeczesywanie pasów, krąg na minimapie, pościg W-3 radiowozem i balans z prędkością pościgu.
+
+## Etap 7b (plan, 17.12): drony zwiadowcze Tessenu
+Pkt 7b z „Etapów”. Wzorzec: śmigłowiec policji w GTA V i dron zwiadowczy w Watch Dogs 2, które przy najwyższym poziomie poszukiwania wiszą nad graczem, podają jego pozycję jednostkom na ziemi i nie strzelają, a gracz może je zestrzelić albo zhakować.
+
+- **Kiedy:** pościg Tessen na poziomie 3. Dwa drony (`DRONE_COUNT`) przylatują z 250 m (poza zasięgiem rysowania patroli dronów, `PATROL_LOD`: najwyżej 220 m) na wysokości przelotowej, a nad graczką wiszą 10 m nad nią i 5 m w bok, jeden z każdej strony. Zestrzelony albo zhakowany dron wraca po 60 s, dopóki trwa poziom 3. Gdy poziom spada albo pościg się kończy, drony odlatują i znikają 250 m od niej.
+- **Kontakt:** dron widzi graczkę w 50 m, gdy nic stałego nie zasłania linii od drona do jej piersi (`clearSight`, jak kamera). Wtedy `hunterContact` daje kontakt, więc `heatContact` odświeża `lastKnown`, a radiowozy 6b i 6c jadą tam, gdzie ona jest. Wnętrza i metro zrywają kontakt, bo dach zasłania linię.
+- **Nie strzela:** dron nie ma broni ani żetonu ataku.
+- **Zestrzelenie:** strzał graczki, którego linia przechodzi w promieniu 0,7 m od środka drona, to trafienie (wzorzec: promień i bryła z 6a, `police-shots`). Po trzech trafieniach dron spada.
+- **Hakowanie:** dron jest urządzeniem (`device`, rodzaj symulacji `drone`), więc skaner daje mu istniejący rodzaj celu `device` z `HackTargetKind` (ping, odwrócenie uwagi, zwarcie). Zwarcie (`short_circuit`) strąca drona. Bez nowego rodzaju celu w `core`.
+- **Kontrakt (zmiana w `core/ports`):** nowy wariant `ViewDescriptor` `{ kind: "drone" }`. Renderer rysuje go modelem niskiego patrolu Tessen, który już jest w grze (`drone-props.glb`, `patrol-models.ts`), w dwóch własnych miejscach wspólnej siatki dronów, na każdej jakości grafiki, także na telefonie. Wygląd modelu bez zmian.
+- **Zapis i hash:** drony nie są zapisywane. Po wczytaniu przy poziomie 3 przylatują znowu. Na podłodze testowej nie ma poziomu 3, więc złoty hash się nie zmienia.
