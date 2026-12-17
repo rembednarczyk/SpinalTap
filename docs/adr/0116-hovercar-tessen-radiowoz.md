@@ -1022,3 +1022,21 @@ Plan (rodzaje i heat z tabeli 8d wyżej, bez kosztu ulicy, bez nowych zdarzeń i
 - **Gangi:** `vandalism` i `carBreakIn` nie odbierają tolerancji (`AFFRONTS` bez zmiany): decyzja 2A z 16.12 dotyczy przemocy (strzał, napaść, zabójstwo), a kradzież i wtargnięcie też jej nie odbierają. Strzał w auto albo kamerę poza walką zostaje `gunfire`, więc gang i tak go widzi.
 - **Teksty:** `heat.crime.vandalism` i `heat.crime.carBreakIn` w `ui/i18n/{en,pl}` (toast „Patrol widział: …”).
 - **Zapis:** bez zmiany schematu.
+
+## Wykonanie (etap 8d2, 17.12)
+Zgodnie z planem 8d2 wyżej (po poprawce: bez kamer i witryn). Zmiana kontraktu: `vandalism` i `carBreakIn` (heat 1, bez kosztu ulicy) w `CrimeKind` i `CRIME_HEAT`. Schemat zapisu bez zmiany.
+
+- **Niszczenie mienia** (`sim/systems/vandalism.ts`): cios wręcz graczki (`melee-system`, `land`, poza sparowanym), którego zasięg i łuk sięgają najbliższego punktu obrysu zaparkowanego auta przy czystej linii z oczu, oraz jej strzał, którego linia kończy się na bryle auta (`combat-system`, `fireShot`, obok `shootDrones`), dają `vandalism` w miejscu auta, raz na auto w sesji (`street.smashed`, bez zapisu jak `shotCars`). Strzał poza walką daje też `gunfire`, jak dotąd.
+- **Włamanie bez kradzieży** (`world/vehicle/break-in.ts`): `breakIn` zgłasza `carBreakIn` i podnosi flagę `car-broken:<id>@<x>,<z>`; `droveOff` (w `vehicle-system` za kierownicą) zgłasza `theft` z `carTheft`, gdy auto jest 5 m od swojego miejsca, i zdejmuje flagę. Nowe auto o tym samym id i auto zdjęte przez `retireOldest` zdejmują starą flagę (`forgetBreakIn`). Bagażnik zaparkowanego auta wzięty na ciało (`stowage.ts`, `parkedTrunks`) zgłasza `carBreakIn` w miejscu auta.
+- **Świadkowie** (`crime-system`, `witness`): `CREW_SEES` (`vandalism`, `carBreakIn`) dokłada załogę radiowozu (`crewWitness`) jak przy kradzieży z 8a. Kamera, patrol (bez zaalarmowanych) i cywil jak dotąd.
+- **Gangi:** `AFFRONTS` bez zmiany (uzasadnienie w planie).
+- **Teksty:** „Patrol widział: niszczenie mienia” i „…: włamanie do auta” (`heat.crime.vandalism`, `heat.crime.carBreakIn`).
+
+Testy: `sim/test/police-vandalism` (szereg aut na skos od krawężnika przy Alei Tysiąclecia, ziarno 3, hatchback (763,2; 410,9), ok. 120 m od tras patroli; ziarno 9 sprawdzone sondą): włamanie przy strażniku Tessen 6 m z boku: `carBreakIn`, heat 1, po 5 s bez ruchu żadnej kradzieży; włamanie bez świadka i odjazd 5 m wstecz przy strażniku przed autem: `theft`, heat 1; trzy ciosy pałką przy strażniku: jedno `vandalism`, heat 1; te same ciosy bez świadka: nic; strażnik zaalarmowany (walczy) nie zgłasza ciosu; strzał w auto przy kamerze Tessenu: `gunfire` i `vandalism`, heat 1 (strażnik słyszy strzał i walczy, więc nie dzwoni). `sim/test/body-stowage`: bagażnik zaparkowanego auta na ciało przy kamerze: `carBreakIn` obok zabójstwa. Dowód: z `melee-system`, `combat-system`, `vehicle-system` i `stowage.ts` sprzed zmiany 5 testów pada, 2 kontrolne przechodzą; z `crime-system` sprzed zmiany padają 2 testy 8a (`police-car-theft`: załoga nie widzi `carBreakIn`). Test 8a z kodem 8d2 zielony (4/4), bo załoga widzi włamanie, a heat to nadal 1.
+
+Czego etap 8d2 nie sprawdził i co zostaje:
+- kamer miejskich i witryn: nie ma ich jako obiektów (kamery gry to kamery miejsc kontraktów, ich rozbijanie strzałem do decyzji użytkownika);
+- widoku zniszczenia: zaparkowane auto po ciosie i strzale wygląda tak samo (scena bez uszkodzeń), a gracz widzi tylko toast zgłoszenia;
+- aut z ruchu i jej własnych: cios i strzał w nie nie są `vandalism` (z ruchu strzał to `gunfire` albo napaść na kierowcę, jej auta nie);
+- włamania z zapisem między rozbiciem szyby a odjazdem: flaga jest w domenie, ale bez testu wczytania;
+- załogi radiowozu jako świadka `vandalism`: ta sama reguła co przy `carBreakIn` (sprawdzona testem 8a), bez osobnego testu.
