@@ -202,9 +202,13 @@ describe("a shot at Tessen's patrol car or near it starts the hunt (ADR-0116 sta
     sim.step();
     const p = lanePose(route, at + 60, 5);
     callPolice(sim.session.police, ground(p.x, p.z, 0), 8);
+    // Her gun holstered while the crew comes and gets out: one drawn before its eyes is a warning and a report (stage 8d1).
+    const gun = sim.player()!.combatant!;
+    gun.holstered = true;
     for (let i = 0; i < 60 * 60 && sim.session.police.units[0]?.stage !== "engage"; i++) sim.step();
     expect(sim.session.police.units[0]?.stage).toBe("engage");
     expect(sim.domain.heat.level).toBe(0);
+    gun.holstered = false;
     const car = [...sim.world].find((e) => e.police !== undefined && e.car !== undefined)!;
     // From 40 m off the car, past the 30 m, her gun on the middle of its body.
     const away = Math.atan2(sim.player()!.position.x - car.position.x, sim.player()!.position.z - car.position.z);
