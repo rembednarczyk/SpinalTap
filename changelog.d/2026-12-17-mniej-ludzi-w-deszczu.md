@@ -1,0 +1,1 @@
+W deszczu na ulicach jest mniej ludzi: kto idzie bez parasola, chowa się pod dach, tym częściej, im mocniej pada (w ulewie zostaje ok. 45% przechodniów); ludzie pod parasolami i w środku budynków zostają, po deszczu wszyscy wracają (ADR-0112 etap 3).

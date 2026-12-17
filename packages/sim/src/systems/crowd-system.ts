@@ -2,8 +2,9 @@ import type { EntityId, Vec3 } from "@seki/core";
 import { CROWD_CHUNKS } from "../content/crowd";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
-import { type ResidentPlan, crowdCount, residentEntity, residentOf, standerActivity } from "../world/crowd";
+import { type ResidentPlan, crowdCount, inShelter, residentEntity, residentOf, standerActivity } from "../world/crowd";
 import { slotOf } from "../world/passersby";
+import { stepWeather } from "../world/step-weather";
 import { inPlayerView } from "./crime-system";
 
 /** Steps between looks at who may come or go (a look casts a ray per waiting resident). */
@@ -33,7 +34,8 @@ const peopledAfter = (live: ReadonlyMap<EntityId, Live>, cap: number, idOf: (i: 
 /**
  * The residents of the city (ADR-0041): keeps each resident chunk's crowd at the size the hour,
  * the district and the crowd density ask for. A chunk that streams in comes with its crowd; as
- * the hour changes people come and go, but never where the player is looking. Standers change
+ * the hour changes people come and go, but never where the player is looking; in the rain those
+ * out in the open without an umbrella go under a roof (ADR-0112 stage 3). Standers change
  * what they do with the passers-by's routine slots. Residents are never saved and use no shared
  * randomness: who each one is comes from the seed (world/crowd.ts).
  */
@@ -43,6 +45,8 @@ export const createCrowdSystem = (): System => {
   /** The chunks with someone of theirs in `live` after their last pass. */
   const peopled = new Set<string>();
   let wait = 0;
+  /** The rain at the last look (ADR-0112 stage 3): who of the open's crowd is under a roof. */
+  let rain = 0;
   return {
     name: "crowd",
     run(ctx) {
@@ -52,7 +56,10 @@ export const createCrowdSystem = (): System => {
       const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
       wait -= 1;
       const look = wait <= 0;
-      if (look) wait = LOOK_STEPS;
+      if (look) {
+        wait = LOOK_STEPS;
+        rain = stepWeather(ctx).rain;
+      }
       const slot = slotOf(clock);
       ctx.streamer.chunks.forEach((chunk, order) => {
         const loaded = ctx.streamer.isLoaded(chunk.id);
@@ -82,12 +89,12 @@ export const createCrowdSystem = (): System => {
           if (wanted && !r) {
             if (!fresh && !look) continue;
             const plan = residentOf(ctx.seed, chunk.id, i);
-            if (!plan) continue;
+            if (!plan || inShelter(plan, rain)) continue;
             const made = residentEntity(id, ctx.seed, plan, clock, (x, z) => ctx.streamer.ground.heightAt(x, z));
             if (!fresh && watched(ctx, player, made.position)) continue;
             live.set(id, { entity: ctx.world.add(made), plan, slot });
             ctx.streamer.streamedOut.delete(id);
-          } else if (!wanted && r) {
+          } else if (r && (!wanted || inShelter(r.plan, rain))) {
             if (!look || watched(ctx, player, r.entity.position)) continue;
             ctx.world.remove(r.entity);
             live.delete(id);

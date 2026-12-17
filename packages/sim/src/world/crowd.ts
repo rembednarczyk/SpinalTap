@@ -32,6 +32,12 @@ export interface ResidentPlan {
   readonly index: number;
   readonly look: number;
   readonly umbrella: boolean;
+  /**
+   * How hard it must rain to send them under a roof (ADR-0112 stage 3): out of the street once the
+   * weather's rain channel is past it. Drawn evenly in 0–1 for those out in the open without an
+   * umbrella, 1 (never) for those with one and those indoors.
+   */
+  readonly shelter: number;
   readonly role: ResidentRole;
 }
 
@@ -45,6 +51,17 @@ export const crowdCount = (chunk: string, cap: number, clock: GameClock): number
   const level = CROWD_BY_HOUR[c.profile]?.[hourOf(clock)] ?? 0;
   return Math.min(cap, Math.round(cap * c.share * level));
 };
+
+/**
+ * Is resident `plan` under a roof in rain `rain` (0–1, `Weather.rain`)? Fewer people in the rain
+ * (ADR-0112 stage 3, the user's choice of 16.12): of those out in the open without an umbrella,
+ * as large a share as the rain's channel goes in (its `shelter` below it), so a drizzle (0.1)
+ * thins them by a tenth, the rain (0.45) by almost half, a storm's downpour (0.85) leaves one in
+ * seven; the umbrellas and the people indoors stay. Pattern: the weather in the density of an
+ * open world's pedestrians (GTA V: fewer of them in the rain, those left under umbrellas), here
+ * one threshold per resident from the seed, so the same ones go first.
+ */
+export const inShelter = (plan: ResidentPlan, rain: number): boolean => plan.shelter < Math.min(1, rain);
 
 /** The lanes handed out to walkers, by id: their chunks' lanes were laid when they were (ADR-0115 B3c6d1). */
 const HANDED = new Map<string, CrowdLane>();
@@ -135,7 +152,9 @@ export const residentOf = (seed: number, chunk: string, index: number): Resident
   const rng = deriveRandom(seed, `crowd-look:${chunk}:${index}`);
   const look = Math.floor(rng.next() * 0x7fffffff);
   const indoor = role?.kind === "stander" && role.spot.indoor === true;
-  const plan = role ? { chunk, index, look, umbrella: !indoor && rng.next() < 0.35, role } : null;
+  const umbrella = role !== null && !indoor && rng.next() < 0.35;
+  const shelter = role && !indoor && !umbrella ? deriveRandom(seed, `crowd-shelter:${chunk}:${index}`).next() : 1;
+  const plan = role ? { chunk, index, look, umbrella, shelter, role } : null;
   plans.set(key, plan);
   return plan;
 };
