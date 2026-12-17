@@ -1,4 +1,4 @@
-import { type EntityId, type MeleeProfile, applyDamage, knockbackScale, meleeReach, nextStrike, parryStunScale, resolveAttack, strikeAt, strikeZone } from "@seki/core";
+import { type EntityId, MELEE_KNOCKDOWN, type MeleeProfile, applyDamage, knockbackScale, meleeReach, nextStrike, parryStunScale, resolveAttack, strikeAt, strikeZone } from "@seki/core";
 import type { Entity, MeleeState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { bodyHeightOf } from "../world/hitboxes";
@@ -135,7 +135,9 @@ const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
     ctx.bus.emit("DamageDealt", { sourceId: f.id, targetId: t.id, amount: outcome.damage, critical: outcome.critical, zone: outcome.zone, at: chest });
     if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
     else {
-      stagger(ctx, t, strike.stagger, "hit");
+      // A blow on a fighter a parry stunned knocks him down (ADR-0125 etap 3b); the player stays on her feet.
+      const down = !t.player && !!t.melee?.stunned && t.melee.stagger > 0;
+      stagger(ctx, t, down ? MELEE_KNOCKDOWN : strike.stagger, "hit");
       // Shoved away from the attacker; movement keeps it out of walls.
       if (t.melee) {
         const d = Math.max(1e-6, reach.distance);
