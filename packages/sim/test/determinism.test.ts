@@ -97,7 +97,10 @@ describe("determinism on the test floor", () => {
     // v64 (ADR-0126, the player's dodge roll in her stance; the script crouches running sideways, so no
     // roll) changes only the version: changed by hand on the user's consent of 17.12 to the hashes of the
     // ADRs in progress; with SAVE_SCHEMA_VERSION at 63 the run hashes to 47b1ea26, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"a8f079f7"`);
+    // v65 (ADR-0119 E3 part 4, the takeaway bag a cleared-away body leaves; no body in the run) changes only
+    // the version: changed by hand on the user's consent of 17.12 („Hash dla torby możesz zatwierdzić sam”);
+    // with SAVE_SCHEMA_VERSION at 64 the run hashes to a8f079f7, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"27337bec"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {
