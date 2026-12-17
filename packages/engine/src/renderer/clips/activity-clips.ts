@@ -4,7 +4,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
-import { figureSeed, layPose } from "./pose-lay";
+import { figureSeed, layPose, rotationOf } from "./pose-lay";
 
 /*
  * The passers-by's activities from Mixamo clips (ADR-0090; the user's clips of 18.11). Over the
@@ -116,4 +116,28 @@ export const handAtLips = (rig: CharacterRig): number => {
   const head = rig.head.computeWorldMatrix(true).getTranslation();
   const d = Vector3.Distance(hand, head) / (Math.abs(rig.root.scaling.y) || 1);
   return Math.max(0, Math.min(1, (0.5 - d) / 0.3));
+};
+
+/** The carrier's clips (ADR-0128, Mixamo's Farming pack): shopping held before the hips, a crate before the chest. */
+const CARRY: Readonly<Record<"carry_bag" | "carry_box", { readonly stand: BodyClip; readonly walk: BodyClip }>> = {
+  carry_bag: { stand: BODY_CLIPS.carryBagIdle, walk: BODY_CLIPS.carryBagWalk },
+  carry_box: { stand: BODY_CLIPS.carryBoxIdle, walk: BODY_CLIPS.carryBoxWalk },
+};
+
+/**
+ * Lays a carry over the walk, `w` of the way (the activity's blend weight), `stride` 0 standing ..
+ * 1 walking. Of the walking clip only the arms, the chest and the head: the legs and the hips stay
+ * the walk animation's, so a carrier steps as anyone does. Standing, the stand clip lays all of
+ * the figure over that, `1 - stride` of the way, so the arms hold the load either way.
+ */
+export const layCarryClip = (rig: CharacterRig, activity: "carry_bag" | "carry_box", t: number, w: number, stride: number): void => {
+  if (w <= 1e-3 || rig.dying !== null) return;
+  const seed = figureSeed(rig);
+  const c = CARRY[activity];
+  const arms = rig.handsBusy ? 0 : 1;
+  // Both laid over the turns of the walk under them, so the stand replaces the walk's chest and head instead of turning on from them.
+  const over = { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() };
+  layPose(rig, sampleBody(c.walk, t + seed * c.walk.cycle, true), w, [arms, arms], false, { legs: false, depth: 0, over });
+  const still = w * (1 - stride);
+  if (still > 1e-3) layPose(rig, sampleBody(c.stand, t + seed * c.stand.cycle, true), still, [arms, arms], false, { over });
 };

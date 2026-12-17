@@ -97,6 +97,9 @@ export type ActivityId =
   | "paint"
   | "dance"
   | "watch"
+  // Carrying (ADR-0128): shopping in the hands, a crate held before the chest; only passers-by carry (17.12).
+  | "carry_bag"
+  | "carry_box"
   // The new game's first waking (decision of 17.12): the player on the clinic's mattress, then up ("Stand Up").
   | "wake";
 
@@ -106,7 +109,7 @@ export type ActivityId =
  */
 export const WAKE_SCENE = { lie: 2, blur: 3.5, stand: 6.5, total: 8.5 } as const;
 
-export const ACTIVITY_IDS: readonly ActivityId[] = ["idle", "smoke", "phone", "lean", "sit", "eat", "drink", "cook", "sweep", "talk", "sleep", "terminal", "guard", "perform_music", "perform_circus", "paint", "dance", "watch"];
+export const ACTIVITY_IDS: readonly ActivityId[] = ["idle", "smoke", "phone", "lean", "sit", "eat", "drink", "cook", "sweep", "talk", "sleep", "terminal", "guard", "perform_music", "perform_circus", "paint", "dance", "watch", "carry_bag", "carry_box"];
 
 /** Radio stations (ADR-0036): Neon Drift 88.1, Yoru FM 76.5, Tessen Info 24. */
 export type RadioStationId = "drift" | "yoru" | "tessen";

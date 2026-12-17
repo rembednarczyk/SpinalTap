@@ -32,7 +32,10 @@ export interface ActivityJoints {
 }
 
 /** Things held or used in an activity. */
-export type ActivityProp = "cigarette" | "phone" | "can" | "bowl" | "broom" | "stool";
+export type ActivityProp = "cigarette" | "phone" | "can" | "bowl" | "broom" | "stool" | "bag" | "crate";
+
+/** Carrying (ADR-0128): the load stays in the hands on the move, where the other activities blend out. */
+export const isCarry = (activity: ActivityId | null): activity is "carry_bag" | "carry_box" => activity === "carry_bag" || activity === "carry_box";
 
 /** Seconds of the blend from walking into an activity, out of it and between two of them. */
 export const ACTIVITY_BLEND_SECONDS = 0.3;
@@ -290,6 +293,9 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
     headX: -0.05,
     headY: 0.08 * Math.sin(t * 0.3),
   }),
+  // Carrying (ADR-0128): the far crowd's stand-in for the clips, the forearms forward to the load.
+  carry_bag: () => ({ armLX: -0.35, armLZ: -0.2, elbowL: -0.9, armRX: -0.35, armRZ: 0.2, elbowR: -0.9 }),
+  carry_box: () => ({ armLX: -0.6, armLZ: -0.3, elbowL: -1.1, armRX: -0.6, armRZ: 0.3, elbowR: -1.1 }),
 };
 
 /** The joints of `activity` `t` seconds into it. */
@@ -314,6 +320,10 @@ export const propsOf = (activity: ActivityId): readonly ActivityProp[] => {
     case "sit":
     case "sleep":
       return ["stool"];
+    case "carry_bag":
+      return ["bag"];
+    case "carry_box":
+      return ["crate"];
     default:
       return [];
   }
