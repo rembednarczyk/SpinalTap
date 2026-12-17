@@ -100,8 +100,10 @@ describe("turns at junctions (ADR-0055)", () => {
     const joins = junctionJoins(TRAFFIC_LANES);
     const into = joins.filter((j) => {
       const e = end(TRAFFIC_LANES[j.from]!);
-      return j.way === "right" && Math.hypot(e.x - 1051, e.z - 281) < 8 && TRAFFIC_LANES[j.from]!.street === "Aleja Tysiąclecia" && TRAFFIC_LANES[j.to]!.street === "Aleja Unii Lubelskiej";
+      return j.way === "right" && Math.hypot(e.x - 1051, e.z - 281) < 8 && TRAFFIC_LANES[j.from]!.street === "Aleja Tysiąclecia" && TRAFFIC_LANES[j.to]!.street === "Aleja Unii Lubelskiej" && TRAFFIC_LANES[j.from]!.use === "cars";
     });
+    // The trolleybuses turn there too since Podwale carries the avenue on south (ADR-0114, 17.12): their lane runs on the outer car lane's line.
+    expect(joins.some((j) => TRAFFIC_LANES[j.from]!.use === "trolley" && TRAFFIC_LANES[j.to]!.street === "Aleja Unii Lubelskiej" && into.some((c) => c.arc[0]![0] === j.arc[0]![0]))).toBe(true);
     // Both lanes turn right side by side, each into its own lane.
     expect(into).toHaveLength(2);
     expect(new Set(into.map((j) => j.to)).size).toBe(2);
