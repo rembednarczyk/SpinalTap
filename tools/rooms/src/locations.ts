@@ -69,6 +69,8 @@ export const LOCATIONS: readonly LocationDef[] = [
   place("dzielnica-kanal", "Stare Miasto (Kanał)", "district", { districts: ["kanal"], encounters: ["kanal_flowers", "kanal_fisherman", "kanal_vending", "kanal_recruit"] }),
   place("dzielnica-targ", "Podzamcze (Targ)", "district", { districts: ["targ"], encounters: ["targ_fortune", "targ_chicken", "targ_debt", "targ_idol"] }),
   place("dzielnica-doki", "Nabrzeże Bystrzycy (Doki)", "district", { districts: ["doki"], encounters: ["doki_laidoff", "doki_gull", "doki_container"] }),
+  // Raw (ADR-0114 E5): no encounters yet.
+  place("dzielnica-czechowka", "Dolina Czechówki", "district", { districts: ["czechowka"] }),
   // Squares and streets.
   place("plac-lokietka", "Plac Łokietka i Nowy Ratusz", "place", { metro: ["kanal-A"] }),
   place("plac-po-farze", "Plac po Farze", "place"),

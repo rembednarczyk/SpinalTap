@@ -23,8 +23,11 @@ type Vehicle = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
 const SEED = 3;
 const TURYSTYCZNA = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Turystyczna")!.unit;
-/** Staszica's beat: a residential street turned round at its dead end, one lane each way. */
-const STASZICA = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Stanisława Staszica")!.unit;
+/**
+ * Kapucyńska's beat: a residential street turned round at its dead end, one lane each way. Staszica's was till the
+ * Czechówka valley (ADR-0114 E5): its dead end at the map's edge now goes on into Świętoduska, a route of no loop.
+ */
+const KAPUCYNSKA = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Kapucyńska")!.unit;
 
 const skipTo = (sim: Simulation, minute: number): void => {
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
@@ -171,9 +174,9 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
   it("Tessen wary: the patrol slows down and keeps behind her some 10 s with no heat, then drives on, back on its timetable out of sight", () => {
     // On a street of one lane each way: on Turystyczna's two lanes a car of the lane beside drives level with
     // where its timetable has it, and it lands there (RESYNC) only once that one has gone on (the traffic's own rule).
-    const sim = game(-30, SEED, STASZICA, 150);
-    const p = before(sim, STASZICA, 30);
-    const tt = () => timetable(patrolPlan(SEED, STASZICA), sim.clock).s;
+    const sim = game(-30, SEED, KAPUCYNSKA, 150);
+    const p = before(sim, KAPUCYNSKA, 30);
+    const tt = () => timetable(patrolPlan(SEED, KAPUCYNSKA), sim.clock).s;
     const her = projectOn(TRAFFIC_ROUTES[p.vehicle.route]!.points, sim.player()!.position.x, sim.player()!.position.z).s;
     let steps = 0;
     let lag = 0;
@@ -196,15 +199,15 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
     expect(p.vehicle.patrol).toMatchObject({ follow: 0, cap: Infinity });
   });
 
-  it("keeps its beat at night, when its lane's own vehicles have gone for the hour (3:00 on Staszica)", () => {
-    const sim = game(0, SEED, STASZICA, 150, 3);
-    // At 3:00 Staszica's lane drives none of its own: a lane's vehicle past the hour's count goes out of sight.
-    expect(vehicleCount(SEED, patrolPlan(SEED, STASZICA).route, "high", sim.clock)).toBe(0);
+  it("keeps its beat at night, when its lane's own vehicles have gone for the hour (1:00 on Kapucyńska)", () => {
+    const sim = game(0, SEED, KAPUCYNSKA, 150, 1);
+    // At 1:00 Kapucyńska's lane drives none of its own: a lane's vehicle past the hour's count goes out of sight.
+    expect(vehicleCount(SEED, patrolPlan(SEED, KAPUCYNSKA).route, "high", sim.clock)).toBe(0);
     // Her back to it: out of her sight, a lane's spare vehicle would go at the next look and come back new.
-    const p = before(sim, STASZICA, 30);
+    const p = before(sim, KAPUCYNSKA, 30);
     for (let i = 0; i < 300; i++) {
       sim.step();
-      expect(patrol(sim, STASZICA)).toBe(p);
+      expect(patrol(sim, KAPUCYNSKA)).toBe(p);
     }
   });
 

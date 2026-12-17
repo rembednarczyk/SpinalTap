@@ -101,7 +101,8 @@ export {
 export { createBodySystem, cyberCapacityOf } from "./body-system";
 export { doorForcedFlag, doorSnapshots, doorSystem, forceDoor, restoreDoors } from "./door-system";
 export { shuttleProgress, shuttleSystem } from "./shuttle-system";
-export { CARRY_REACH, CARRY_SPEED, HIDE_REACH, bodyCandidate, carriedBody, carrySystem, hideSpotNear } from "./carry-system";
+export { CARRY_REACH, CARRY_SPEED, bodyCandidate, carriedBody, carrySystem } from "./carry-system";
+export { HIDE_REACH, TRUNK_REACH, stowageNear } from "../world/stowage";
 export { GRAB_TIME, TAKEDOWN_BACK_CONE, TAKEDOWN_REACH, TAKEDOWN_TIME, takedownCandidate, takedownDistance, takedownSystem } from "./takedown-system";
 
 /**

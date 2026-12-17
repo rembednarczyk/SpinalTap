@@ -22,6 +22,9 @@ export const TRAFFIC_RANGE: Readonly<Record<TrafficDensity, { readonly radius: n
 /** Speed through a turn: round before a block, or into another street at a junction (m/s). */
 export const TURN_SPEED = 4;
 
+/** Most vehicles a route holds: its ids (`VEHICLE_IDS_PER_ROUTE`, `world/traffic.ts`); a chain of joins stops short of more. */
+export const ROUTE_VEHICLES_MAX = 32;
+
 /** One lane of one road, driven from its first point to its last. */
 export interface TrafficRoute {
   readonly id: string;

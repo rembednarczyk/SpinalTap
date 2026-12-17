@@ -20,7 +20,7 @@ import { helpPasserBy } from "../world/micro-events";
 import { tipArtist } from "../world/stage-tips";
 import { STAND_PROMPT, buyTicket, isSeated, standUp } from "../world/cinema-seat";
 import { GRAB_PROMPT, TAKEDOWN_PROMPT } from "../world/takedown";
-import { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT } from "../world/bodies";
+import { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, FREEZER_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT, TRUNK_PROMPT } from "../world/bodies";
 import { carryBody } from "./carry-system";
 import { lootInBody } from "../world/body-loot";
 
@@ -132,7 +132,7 @@ const bodyAction = (ctx: SimContext, bestDist: number): { id: EntityId; prompt: 
   if (session.carrying !== null) {
     session.takedownTarget = null;
     session.bodyTarget = null;
-    if (session.hideSpot !== null) return { id: session.hideSpot, prompt: HIDE_PROMPT };
+    if (session.hideSpot !== null) return { id: session.hideSpot, prompt: session.hideKind === "trunk" ? TRUNK_PROMPT : session.hideKind === "freezer" ? FREEZER_PROMPT : HIDE_PROMPT };
     return { id: session.carrying, prompt: session.dropRoom ? DROP_PROMPT : NO_ROOM_PROMPT };
   }
   const run = session.takedown;

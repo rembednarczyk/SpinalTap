@@ -67,8 +67,8 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     const held = new HeldScenery();
     new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG).sync(START, []);
     // All but the Nabrzeże's four chunks in the far ring, and but three of Podzamcze's in the near one (ADR-0115 commit 4).
-    expect(held.chunks("far")).toHaveLength(19);
-    expect(held.chunks("near")).toHaveLength(16);
+    expect(held.chunks("far")).toHaveLength(25);
+    expect(held.chunks("near")).toHaveLength(22);
     const planner = new LanePlanner({ held });
     planner.run(Infinity);
     atStart = planner.plan;
@@ -85,8 +85,9 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     const sync = new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG);
     const planner = new LanePlanner({ held });
     const leg = (at: { x: number; z: number }) => {
-      // A slice of a millisecond a sync: the plans start over as the chunks come in, and are done after.
-      for (let f = 0; f < 20; f++) {
+      // A slice of a millisecond a sync: the plans start over as the chunks come in, and are done after (30 syncs: the
+      // start's 25 far and 22 near chunks come in by two, 24 syncs since the Czechówka valley, ADR-0114 E5).
+      for (let f = 0; f < 30; f++) {
         sync.sync(at, []);
         planner.run(1);
       }

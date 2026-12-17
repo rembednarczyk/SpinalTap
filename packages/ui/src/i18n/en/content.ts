@@ -64,6 +64,8 @@ export const enContent = {
   "prompt.body.hold-carry": "Hold: pick up",
   "prompt.body.drop": "Drop",
   "prompt.body.hide": "Hide",
+  "prompt.body.freezer": "Put in the freezer",
+  "prompt.body.trunk": "Put in the trunk",
   "prompt.body.no-room": "No room to put it down",
   // Interiors (sim `INTERIORS`, ADR-0061); Lublin's own places keep their names.
   "interior.clinic": "Doctor Mori's clinic",

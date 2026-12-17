@@ -33,7 +33,7 @@ describe("G-374: ICEpick on the HUD", () => {
     frame();
     expect(ui.getState().ram.icepick).toBe(true);
     bus.emit("RamChanged", { current: 3, max: 8 });
-    expect(ui.getState().ram).toEqual({ current: 3, max: 8, icepick: true });
+    expect(ui.getState().ram).toEqual({ current: 3, max: 8, icepick: true, storm: false });
     // Another daemon is no discount; nor is an ICEpick past its job.
     withJob({ ...HACK, breach: ["datamine"] } as Contract);
     frame();

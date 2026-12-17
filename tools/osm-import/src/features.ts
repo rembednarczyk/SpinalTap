@@ -1,5 +1,5 @@
 /** Map features in world metres: closed areas (ways and multipolygons) and open lines. */
-import { type OsmData, type OsmWay, type Tags } from "./osm.ts";
+import { type OsmData, type OsmWay, type Tags, isAreaRelation } from "./osm.ts";
 import { type Pt, openRing } from "./geometry.ts";
 import { geoToWorld } from "./project.ts";
 
@@ -80,14 +80,14 @@ export const extractFeatures = (data: OsmData): { areas: Area[]; lines: Line[] }
   }
   const rels = [...data.relations.values()].sort((a, b) => a.id - b.id);
   for (const r of rels) {
-    if (!r.tags || (r.tags.type !== "multipolygon" && r.tags.type !== "building")) continue;
+    if (!r.tags || !isAreaRelation(r)) continue;
     const member = (role: string) =>
       r.members
         .filter((m) => m.type === "way" && (role === "outer" ? m.role !== "inner" : m.role === "inner"))
         .map((m) => data.ways.get(m.ref)?.nodes)
         .filter((n): n is readonly number[] => !!n);
     // An untagged multipolygon takes the tags of its outer way (old-style tagging).
-    const tags = Object.keys(r.tags).length > 1 ? r.tags : null;
+    const tags = Object.keys(r.tags).some((k) => k !== "type") ? r.tags : null;
     if (!tags) continue;
     const outers = assembleRings(member("outer"));
     const inners = assembleRings(member("inner")).length;

@@ -110,10 +110,13 @@ describe("the traffic's reader letting go of a tile (ADR-0115 B3c8b3b)", () => {
 describe("the traffic's layers let go round the player (ADR-0115 B3c8b3b)", () => {
   it("keeps the tiles of a whole route a quarter tile past the ring, and lets go of the rest", () => {
     const layers = new TrafficLayers(INDEX, TABLE, LAYERS);
-    const content = firstMapTiles(INDEX, QUAY);
-    const ring = new Set(layers.ring.wanted(QUAY.x, QUAY.z, content));
-    const kept = new Set(layers.ring.wanted(QUAY.x, QUAY.z, content, () => true));
-    const leave = layers.toLeave(QUAY.x, QUAY.z, content);
+    // South of the quay's east: round the quay itself every route a quarter tile on is in the ring since the Czechówka
+    // valley's beats (ADR-0114 E5); here Kapucyńska's (0_-1) is not.
+    const at = { x: QUAY.x, z: QUAY.z + 100 };
+    const content = firstMapTiles(INDEX, at);
+    const ring = new Set(layers.ring.wanted(at.x, at.z, content));
+    const kept = new Set(layers.ring.wanted(at.x, at.z, content, () => true));
+    const leave = layers.toLeave(at.x, at.z, content);
     expect([...kept].filter((id) => !ring.has(id)).length).toBeGreaterThan(0);
     expect(leave).toEqual(TILES.filter((id) => !kept.has(id)));
     // The pieces of a tile let go: a reader near it is told so, and a route on it is a ghost in the graph too.
@@ -162,11 +165,12 @@ describe("the stream's holds and the traffic's layers (ADR-0115 B3c8d, v1682)", 
   });
 
   it("keeps the layers next to the content wanted round a point and not in yet: no layer let go only to be fetched again", async () => {
-    const held = await openMapTiles(port, START);
+    // Opened at the quay's east (the start's ring takes in every layer of the city but three since the Czechówka valley,
+    // ADR-0114 E5): west of it, in the gap to Podzamcze, the content wanted takes in tiles not in yet, whose layers are.
+    const held = await openMapTiles(port, QUAY);
     const stream = new MapTileStream(held, port, { release: true });
     const { registry, traffic } = held;
-    // North-east of the start, where the content wanted takes in tiles of the quay not in yet, whose layers are.
-    const at = { x: 800, z: 730 };
+    const at = { x: 2100, z: 700 };
     const leaving = new Set(registry.toLeave(at.x, at.z));
     const after = registry.tilesIn().filter((id) => !leaving.has(id));
     const kept = new Set(traffic.toLeave(at.x, at.z, [...registry.wanted(at.x, at.z), ...after]));
@@ -177,17 +181,18 @@ describe("the stream's holds and the traffic's layers (ADR-0115 B3c8d, v1682)", 
     expect(byComing.filter((id) => !traffic.has(id))).toEqual([]);
   });
 
-  /** Off the map's south-west corner: the start's tiles and the traffic's ring past its content leave there, but for a hold. */
+  /** Off the map's south-west corner: the quay's tiles and the traffic's ring past its content leave there, but for a hold. */
   const AWAY = { x: -700, z: -770 };
 
   it("holds what bringing a point brings in: the content round it and the traffic's layers with it", async () => {
-    const held = await openMapTiles(port, START);
+    // At the quay's east: the start's content takes in all the layers held there since the Czechówka valley (ADR-0114 E5).
+    const held = await openMapTiles(port, QUAY);
     const stream = new MapTileStream(held, port, { release: true });
     const { registry, traffic } = held;
     const content = registry.tilesIn();
     const layers = TILES.filter((id) => traffic.has(id));
     expect(layers.filter((id) => !content.includes(id)).length).toBeGreaterThan(0);
-    const letGo = stream.holdAt(START);
+    const letGo = stream.holdAt(QUAY);
     stream.release(AWAY);
     expect([registry.tilesIn(), TILES.filter((id) => traffic.has(id))]).toEqual([content, layers]);
     letGo();
