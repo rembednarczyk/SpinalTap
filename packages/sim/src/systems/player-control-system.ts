@@ -30,6 +30,7 @@ import { restingLevel } from "./elevator-system";
 import { roomToStand } from "./movement-system";
 import { holdSeated } from "../world/cinema-seat";
 import { ROLL_DOWN_TIME, rollVelocity, stepRoll } from "../world/roll";
+import { difficultyOf } from "../world/difficulty";
 
 export const PITCH_LIMIT = 1.25;
 /** The sprint over the run: 6 m/s (21.6 km/h) from the base 3.5, a fit runner's sprint (user's notes of 21.11). */
@@ -150,7 +151,7 @@ const weaponReady = (p: Entity): boolean => {
  * unless the guard went up less than PARRY_COOLDOWN ago. Neither while staggered, a swing is
  * on its way or the weapon is not ready. Frozen (dialogue, death) both drop.
  */
-const updateAimAndGuard = (p: Entity, wantsAim: boolean, frozen: boolean, dt: number, adsScale: number): void => {
+const updateAimAndGuard = (p: Entity, wantsAim: boolean, frozen: boolean, dt: number, scale: { ads: number; parry: number }): void => {
   const weapon = p.combatant?.stats ?? null;
   const posture = p.posture;
   const melee = p.melee;
@@ -158,14 +159,15 @@ const updateAimAndGuard = (p: Entity, wantsAim: boolean, frozen: boolean, dt: nu
   const able = wantsAim && !frozen && !staggered && weaponReady(p);
   if (posture) {
     posture.aiming = able && !!weapon?.ads;
-    const step = dt / ((weapon?.ads?.time ?? DEFAULT_ADS_TIME) * adsScale);
+    const step = dt / ((weapon?.ads?.time ?? DEFAULT_ADS_TIME) * scale.ads);
     const target = posture.aiming ? 1 : 0;
     posture.aim = posture.aim < target ? Math.min(target, posture.aim + step) : Math.max(target, posture.aim - step);
   }
   if (melee) {
     const guard = able && !!weapon?.melee && melee.phase === "idle";
     if (guard && !melee.guard) {
-      melee.parry = melee.parryCooldown <= 0 && weapon?.melee ? weapon.melee.block.parryWindow : 0;
+      // The difficulty lengthens or shortens the weapon's window (`parryWindow`, ADR-0066 stage 3).
+      melee.parry = melee.parryCooldown <= 0 && weapon?.melee ? weapon.melee.block.parryWindow * scale.parry : 0;
       melee.parryCooldown = PARRY_COOLDOWN;
     }
     if (!guard) melee.parry = 0;
@@ -291,7 +293,8 @@ export const playerControlSystem: System = {
       const roll = stepRoll(ctx, p, frozen);
       // Let go under a ceiling too low to stand (the culvert, ADR-0082), the crouch holds.
       if (p.posture) updateCrouch(p.posture, roll || input.crouch || (p.posture.amount > 0 && !roomToStand(ctx.world, p)), frozen, ctx.dt, roll ? ROLL_DOWN_TIME : CROUCH_TIME);
-      updateAimAndGuard(p, input.aim, frozen, ctx.dt, adsTimeScale(ctx.state.domain.progression.attributes) * perkAdsTimeScale(ctx.state.domain.progression.perks));
+      const ads = adsTimeScale(ctx.state.domain.progression.attributes) * perkAdsTimeScale(ctx.state.domain.progression.perks);
+      updateAimAndGuard(p, input.aim, frozen, ctx.dt, { ads, parry: difficultyOf(ctx).parryWindow });
       // No jump out of a roll: she is on her back half of it.
       updateJump(ctx, p, frozen || roll);
       const landingSlow = tickLanding(p, ctx.dt);

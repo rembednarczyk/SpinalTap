@@ -8,6 +8,8 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v63: the difficulty's `parryWindow` (ADR-0066 stage 3); an older preset gets its preset's, any
+ * other profile 1.
  * v62: a dead enemy's loot lies in its body (`LootContainer.body`, its key, ADR-0119 E3 part 2),
  * optional; an older save has its loot in bags on the ground.
  * v61: the weapon a dead enemy let fall lies as a container of its own (`LootContainer.style`
@@ -130,7 +132,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 63;
+export const SAVE_SCHEMA_VERSION = 64;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -243,7 +245,7 @@ export interface StanceSnapshot {
   readonly perks?: PerkSnapshot;
   /** Her step onto a ladder's rungs, under way (G-913, v44). Absent on the rungs and off them. */
   readonly ladderSettle?: LadderSettleSnapshot;
-  /** Her dodge roll under way or its cooldown (ADR-0126, v63): `t` seconds in, along `dir`. Absent once the cooldown is over. */
+  /** Her dodge roll under way or its cooldown (ADR-0126, v64): `t` seconds in, along `dir`. Absent once the cooldown is over. */
   readonly roll?: { readonly t: number; readonly dir: { readonly x: number; readonly z: number }; readonly cooldown: number };
 }
 

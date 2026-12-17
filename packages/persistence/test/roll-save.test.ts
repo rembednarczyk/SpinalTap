@@ -3,7 +3,7 @@ import { type EntitySnapshot, SAVE_SCHEMA_VERSION, type StanceSnapshot } from "@
 import { MIGRATIONS, checksum, decodeSave, encodeSave, findSchemaError } from "../src";
 import { snapshot } from "./fixtures";
 
-/** The dodge roll in the save (ADR-0126): schema v63 and the v62 -> v63 migration. */
+/** The dodge roll in the save (ADR-0126): schema v64 and the v63 -> v64 migration. */
 
 const STANCE: StanceSnapshot = { crouched: true, crouch: 1, sprinting: false, aiming: false, aim: 0, holstered: false, reloading: 0, drawing: 0, bloom: 0 };
 const ROLL = { t: 0.25, dir: { x: 0.6, z: 0.8 }, cooldown: 1.25 };
@@ -15,15 +15,15 @@ const wrap = (payload: unknown) => {
 };
 const errorOf = (...entities: EntitySnapshot[]) => findSchemaError(snapshot({ entities }) as unknown as Record<string, unknown>);
 
-describe("the dodge roll in the save (v62 to v63, ADR-0126)", () => {
-  it("is schema v63 or later", () => {
-    expect(SAVE_SCHEMA_VERSION).toBeGreaterThanOrEqual(63);
+describe("the dodge roll in the save (v63 to v64, ADR-0126)", () => {
+  it("is schema v64 or later", () => {
+    expect(SAVE_SCHEMA_VERSION).toBeGreaterThanOrEqual(64);
   });
 
-  it("a v62 save changes only the version: it loads without a roll", () => {
-    const old = { version: 62, tick: 5, entities: [{ ...PLAYER, stance: STANCE }] };
-    expect(MIGRATIONS[62]!(old)).toEqual({ ...old, version: 63 });
-    const loaded = decodeSave("v62", wrap({ ...snapshot(), version: 62 }));
+  it("a v63 save changes only the version: it loads without a roll", () => {
+    const old = { version: 63, tick: 5, entities: [{ ...PLAYER, stance: STANCE }] };
+    expect(MIGRATIONS[63]!(old)).toEqual({ ...old, version: 64 });
+    const loaded = decodeSave("v63", wrap({ ...snapshot(), version: 63 }));
     expect(loaded.version).toBe(SAVE_SCHEMA_VERSION);
     expect(findSchemaError(loaded as unknown as Record<string, unknown>)).toBeNull();
   });

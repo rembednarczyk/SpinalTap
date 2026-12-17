@@ -77,6 +77,16 @@ describe("new game setup", () => {
     expect(i.newGame).toHaveBeenCalledWith({ ...DIFFICULTY_PRESETS.normal, npcPressure: 2 });
   });
 
+  it("the parry window is a slider of its own: moved, it starts on that window (ADR-0066 stage 3)", () => {
+    const { i } = mount();
+    openSetup();
+    fireEvent.click(radio("Custom"));
+    fireEvent.change(slider("Parry window"), { target: { value: "1.8" } });
+    expect(radio("Custom").getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(i.newGame).toHaveBeenCalledWith({ ...DIFFICULTY_PRESETS.normal, parryWindow: 1.8 });
+  });
+
   it("starts W-3's start save on the chosen difficulty instead of a new game (ADR-0082)", () => {
     const { i } = mount();
     openSetup();

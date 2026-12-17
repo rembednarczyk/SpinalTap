@@ -42,7 +42,7 @@ export interface LadderSettle {
 /**
  * The player's dodge roll (ADR-0126): `t` seconds into it (`ROLL_TIME` and over once it is done),
  * along `dir` (unit, the run's way at the start), and `cooldown` seconds until the next one. Saved
- * with her stance (v63); gone once the cooldown is over.
+ * with her stance (v64); gone once the cooldown is over.
  */
 export interface RollState {
   t: number;

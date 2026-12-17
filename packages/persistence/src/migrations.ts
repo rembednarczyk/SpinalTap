@@ -474,9 +474,18 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v61 -> v62 (ADR-0119 E3, part 2): a dead enemy's loot in its body (`body`); an older save's lies
   // as bags on the ground, so only the version changes.
   61: (old) => ({ ...old, version: 62 }),
-  // v62 -> v63 (ADR-0126): the player's dodge roll and its cooldown in her stance, optional. An older
+  // v62 -> v63 (ADR-0066 stage 3): the difficulty's `parryWindow`. A profile that is one of the
+  // presets gets its preset's (Story 1.5, Hard 0.8), any other 1, the window every game had before;
+  // the profile waiting for a fight's end too.
+  62: (old) => {
+    const domain = isObject(old.domain) ? old.domain : {};
+    const pending = isObject(old.pendingDifficulty) ? { pendingDifficulty: withParry(old.pendingDifficulty) } : {};
+    const difficulty = isObject(domain.difficulty) ? { difficulty: withParry(domain.difficulty) } : {};
+    return { ...old, version: 63, ...pending, domain: { ...domain, ...difficulty } };
+  },
+  // v63 -> v64 (ADR-0126): the player's dodge roll and its cooldown in her stance, optional. An older
   // save has none, so only the version changes.
-  62: (old) => ({ ...old, version: 63 }),
+  63: (old) => ({ ...old, version: 64 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */
@@ -489,6 +498,18 @@ const V46_PRESSURES: readonly (readonly [Readonly<Record<string, number>>, numbe
 const withPressure = (p: Json): Json => {
   const preset = V46_PRESSURES.find(([fields]) => Object.entries(fields).every(([k, v]) => p[k] === v));
   return { ...p, npcPressure: preset?.[1] ?? 1 };
+};
+
+/** The v62 presets' seven multipliers and the parry window each gets in v63 (ADR-0066 stage 3), spelled out. */
+const V62_PARRY: readonly (readonly [Readonly<Record<string, number>>, number])[] = [
+  [{ damageTaken: 0.5, npcAccuracy: 0.6, awareness: 0.6, reinforce: 0.5, npcHealth: 0.8, snipeTell: 1.6, npcPressure: 0.6 }, 1.5],
+  [{ damageTaken: 1.4, npcAccuracy: 1.25, awareness: 1.3, reinforce: 1.5, npcHealth: 1.2, snipeTell: 0.8, npcPressure: 1.5 }, 0.8],
+];
+
+/** A v62 difficulty profile with its v63 `parryWindow`: its preset's, else 1. */
+const withParry = (p: Json): Json => {
+  const preset = V62_PARRY.find(([fields]) => Object.entries(fields).every(([k, v]) => p[k] === v));
+  return { ...p, parryWindow: preset?.[1] ?? 1 };
 };
 
 export class MigrationError extends Error {}
