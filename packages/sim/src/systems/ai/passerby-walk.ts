@@ -1,4 +1,6 @@
 import type { Vec3 } from "@seki/core";
+import { ACTIVITY_REACH } from "../../world/activity";
+import { CARRY_SPEED_FACTOR } from "../../world/activity-types";
 import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
 import { followSchedule } from "../../world/schedule";
@@ -28,11 +30,18 @@ export const walkRoutine = (ctx: SimContext, self: Walker, dt: number): void => 
     walkLane(ctx, self as Parameters<typeof walkLane>[1], dt);
     return;
   }
-  const speed = WALK[p.index % WALK.length] ?? WALK[0];
+  // A carrier walks slower with its load (ADR-0128).
+  const speed = (WALK[p.index % WALK.length] ?? WALK[0]) * (p.carry ? CARRY_SPEED_FACTOR : 1);
   const dx = p.goal.x - self.position.x;
   const dz = p.goal.z - self.position.z;
-  if (Math.hypot(dx, dz) <= FINAL_APPROACH) {
+  const left = Math.hypot(dx, dz);
+  if (left <= FINAL_APPROACH) {
     p.waypoint = null;
+    // At the spot the carrier stands with the load a moment, then puts it down.
+    if (p.carry && left <= ACTIVITY_REACH) {
+      p.carry.drop -= dt;
+      if (p.carry.drop <= 0) delete p.carry;
+    }
     followSchedule(self, { stop: 0, position: p.goal, heading: p.yaw, arrived: true }, speed, dt);
     return;
   }
