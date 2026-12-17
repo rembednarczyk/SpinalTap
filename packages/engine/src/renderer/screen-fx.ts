@@ -300,7 +300,7 @@ export class ScreenFx {
         // Bare fists knock a parried blow aside (ADR-0125 etap 3) instead of flinching.
         if (rig && effect.parried && rig.fists) rig.parriedAt = rig.time;
         else if (rig) rig.flinch = Math.max(rig.flinch, 0.4);
-        if (own && effect.parried) camera.parry();
+        if (own && effect.parried) camera.meleeView.parry();
         if (own) camera.shake(effect.parried ? 0.15 : 0.35);
         return;
       case "flinch":
