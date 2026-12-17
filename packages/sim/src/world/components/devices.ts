@@ -1,7 +1,7 @@
 import type { ContractKind, FactionId } from "@seki/core";
 
-/** Kinds of hackable things placed in the districts (ADR-0029). */
-export type DeviceKind = "camera" | "vending" | "speaker" | "neon";
+/** Kinds of hackable things placed in the districts (ADR-0029), and Tessen's scout drone over her (ADR-0116 stage 7b). */
+export type DeviceKind = "camera" | "vending" | "speaker" | "neon" | "drone";
 
 /**
  * A camera or a device (ADR-0029). A camera sees in a cone in front of it (the entity's yaw) and

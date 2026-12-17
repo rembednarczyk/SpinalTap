@@ -782,6 +782,63 @@ Czego etap 7a nie zrobił i nie sprawdził:
 - wyglądu w grze, na telefonie i w migawce e2e (tylko zrzuty pliku z Cycles w Blenderze);
 - test przejęcia podmienia ciało auta na drodze. Hovercar z samego ziarna na Alei Tysiąclecia trafia się rzadko (ok. 1 na 55 aut).
 
+## Etap 7b (plan, 17.12): drony zwiadowcze Tessenu
+Pkt 7b z „Etapów”. Wzorzec: śmigłowiec policji w GTA V i dron zwiadowczy w Watch Dogs 2, które przy najwyższym poziomie poszukiwania wiszą nad graczem, podają jego pozycję jednostkom na ziemi i nie strzelają, a gracz może je zestrzelić albo zhakować.
+
+- **Kiedy:** pościg Tessen na poziomie 3. Dwa drony (`DRONE_COUNT`) przylatują z 250 m (poza zasięgiem rysowania patroli dronów, `PATROL_LOD`: najwyżej 220 m) na wysokości przelotowej, a nad graczką wiszą 10 m nad nią i 5 m w bok, jeden z każdej strony. Zestrzelony albo zhakowany dron wraca po 60 s, dopóki trwa poziom 3. Gdy poziom spada albo pościg się kończy, drony odlatują i znikają 250 m od niej.
+- **Kontakt:** dron widzi graczkę w 50 m, gdy nic stałego nie zasłania linii od drona do jej piersi (`clearSight`, jak kamera). Wtedy `hunterContact` daje kontakt, więc `heatContact` odświeża `lastKnown`, a radiowozy 6b i 6c jadą tam, gdzie ona jest. Wnętrza i metro zrywają kontakt, bo dach zasłania linię.
+- **Nie strzela:** dron nie ma broni ani żetonu ataku.
+- **Zestrzelenie:** strzał graczki, którego linia przechodzi w promieniu 0,7 m od środka drona, to trafienie (wzorzec: promień i bryła z 6a, `police-shots`). Po trzech trafieniach dron spada.
+- **Hakowanie:** dron jest urządzeniem (`device`, rodzaj symulacji `drone`), więc skaner daje mu istniejący rodzaj celu `device` z `HackTargetKind` (ping, odwrócenie uwagi, zwarcie). Zwarcie (`short_circuit`) strąca drona. Bez nowego rodzaju celu w `core`.
+- **Kontrakt (zmiana w `core/ports`):** nowy wariant `ViewDescriptor` `{ kind: "drone" }`. Renderer rysuje go modelem niskiego patrolu Tessen, który już jest w grze (`drone-props.glb`, `patrol-models.ts`), w dwóch własnych miejscach wspólnej siatki dronów, na każdej jakości grafiki, także na telefonie. Wygląd modelu bez zmian.
+- **Zapis i hash:** drony nie są zapisywane. Po wczytaniu przy poziomie 3 przylatują znowu. Na podłodze testowej nie ma poziomu 3, więc złoty hash się nie zmienia.
+
+## Wykonanie (etap 7b, 17.12)
+Plan 7b wyżej bez odstępstw w zasadach. Kod: reguły w `sim/world/scout-drones.ts`, krok dronów w `sim/systems/scout-drone-system.ts` (w `createSystems()` po `patrolWatchSystem`, przed walką i przed `crime`), kontakt jednym warunkiem w `hunterContact` (`crime-system.ts`), trafienie jednym wywołaniem `shootDrones` w `fireShot` (`combat-system.ts`), obok `policeHearShot`.
+
+- **Encja drona:** `device` rodzaju `drone` (typ symulacji `DeviceKind`, nie kontrakt `core`), frakcja Tessen, widok `{ kind: "drone" }`, komponent `scoutDrone` (ranga, trafienia, czas spadania, odlot), bez `chunk`, więc strumieniowanie go nie usuwa. `velocity` tylko dla interpolacji: bez `body` ruch i kolizje go nie dotyczą. Kamery (`cameraSeesPoint`, strefy, świadkowie, ciała) liczą tylko rodzaj `camera`, więc dron nie zgłasza przestępstw ani ciał; jego jedynym skutkiem jest kontakt.
+- **Lot:** prosto do celu z prędkością 25 m/s (`DRONE_SPEED`): na wysokości przelotowej 35 m nad jej stopami, gdy jest dalej niż 30 m, potem 10 m nad nią i 5 m w bok wzdłuż osi x (ranga 0 po lewej, 1 po prawej). Przodem do niej. Bez omijania budynków: 35 m to ponad dachami Starego Miasta i Nabrzeża, a nad nią 10 m.
+- **Zastępstwo:** strącony dron znika po 1,5 s spadania (`DRONE_FALL`, grawitacja). Jego ranga wraca po 60 s (`DRONE_REPLACE`), licznik w zamknięciu systemu jak `aware` w `crime`, bez zapisu. Przy odlocie licznik się zeruje.
+- **Hakowanie:** `hackTargetKind` daje dla każdego `device` poza kamerą rodzaj `device`, więc skaner listuje ping, odwrócenie uwagi i zwarcie bez zmiany w `core`. Zwarcie ustawia `broken`, a dron z `broken > 0` spada. Nazwa w skanerze: `scan.name.drone` („Dron Tessenu”).
+- **Renderer** (`engine/renderer/drones/drone-views.ts`, `babylon-renderer.ts`): `DroneViews.scout(id, t, spawn)` trzyma transformacje dronów symulacji. Rysuje je w dwóch miejscach rodzaju `scout` z bliskim modelem niskiego patrolu (`patrolTemplates(...).near`, z paskiem świateł i plamą reflektora na bruku tam, gdzie jest plan patroli). Na telefonie (`low`) drony miasta nie latają, a siatka włącza się tylko dla dronów Tessen. Wygląd modelu bez zmian.
+- **Złoty hash** `sim/test/determinism` bez zmiany (10/10 testów): na podłodze testowej nie ma poziomu 3. **Zapis** bez zmiany schematu (v65 na main): drony nie są zapisywane, a po wczytaniu przy poziomie 3 przylatują znowu z 250 m.
+
+Testy: `sim/test/scout-drones` (reguły celu, lotu i trafienia; poziom 3: dwa drony 250 m od niej, po 12 s 5 m w bok i 10 m nad nią, przy poziomie 2 żadnego; kontakt: szukanie przy starcie, kontakt po 12 s, a po przejściu 30 m `lastKnown` przy niej, bez dronów szukanie trwa; trzy trafienia z broni graczki strącają drona, drugi zostaje, a przez 8 s nie przychodzi nowy; dron jest celem `device` ze zwarciem, a `broken` go strąca; spadek poziomu: odlatują w 12 s; gra wczytana przy poziomie 3 nie ma dronów, a po kroku przylatują dwa z 250 m), `engine/test/drone-flight` (dron Tessen na jakości `low` pojawia się, idzie za transformacją i znika). Dowód: bez warunku w `hunterContact` pada test kontaktu, bez `shootDrones` w `fireShot` test strzałów, bez systemu w `createSystems()` 5 z 6 testów, bez `broken` test zwarcia.
+
+Sonda (Grafa s 60 i s 400, ziarno 3, graczka przesuwana o 12 m co sekundę przez 10 s): oba drony 5,0 m od niej, kontakt bez przerwy. Przy s 400 załogi zabijają ją po 7 s, a drony znikają z końcem gry.
+
+Nie sprawdzono: gra w przeglądarce (wygląd dronów nad nią, plama reflektora, zestrzelenie myszą i dotykiem), kontakt pod dachem i w metrze (zakłada `clearSight`), pościg autem sportowym szybszym niż 25 m/s, balans poziomu 3 z dronami. Zostaje: strzały z okna (6c2) i dalsze punkty 6c.
+
+**Poprawki po weryfikacji (17.12):**
+- *Poza encjami zapisu.* Dron nie ma klucza, więc `Simulation.snapshot` nie bierze go do `entities` (wcześniej `scout-drone:0` i `:1`). Hak drona nie daje XP, bo nie ma go po czym zapamiętać.
+- *Wczytanie bez rozjazdu* (CI: `sim/test/save-load-stuck-walk`, seed 5, 3 gwiazdki, rozjazd w 1. kroku). Lecący dron to flaga domeny `scout-drone:<ranga>@<krok>/<trafienia>`, a czas do powrotu strąconego to `scout-drone-back:<ranga>@<krok>`. Flagi idą z domeną, więc schemat zostaje v65 (wzorzec `tessen-hunt-car:` z 6b2). Miejsce drona to funkcja jej miejsca i kroku startu (`droneAt`): przylot 25 m/s z 250 m względem niej, potem 10 m nad nią i 5 m w bok. Wczytana gra stawia go więc tam samo. Spadający i odlatujący dron nic nie widzi i nie ma flagi, a wczytanie go pomija (tylko wygląd). Różnica wobec pierwszej wersji: dron nie zostaje za szybkim autem, a graczka gubi go tylko zasłoną albo strąceniem.
+- *Odwrócenie uwagi na dronie zostaje.* Listę hacków liczy z rodzaju celu `core` (`quickhacksFor`, `hackInSlot`) w UI i w sim. Zdjęcie go z drona wymaga nowego rodzaju `drone` w `HackTargetKind`, czyli dopisku do ADR.
+- *Złote hashe* `sim/test/reinforcement-sidestep` (seed 5, 3 gwiazdki na W-3) zmieniają się przez flagi w domenie. Wpisuje je orkiestrator. `sim/test/determinism` bez zmiany.
+
+## Etap 7c (plan, 17.12): quickhack na drony zwiadowcze
+Domknięcie hakowania dronów z 7b (uwagi weryfikatora). Quickhack na lokalizator skradzionego radiowozu z listy „Etapy” (dawny pkt 7c, cel `vehicle`) przechodzi do osobnego PR-u 7d. Wzorzec: dron w Watch Dogs 2, który da się zhakować i strącić, ale nie da się go użyć jak przynęty.
+
+- **Kontrakt (zmiana w `core/hacking`, dopisek Architekta):** `HackTargetKind` dostaje rodzaj `drone`. W tabeli `QUICKHACKS` dron jest celem pingu i zwarcia, a nie odwrócenia uwagi (dziś hałas drona 10 m nad graczką ściąga strażników prosto do niej), oślepienia ani paraliżu. Lista skanera dla drona: 1 ping, 2 zwarcie. Inne rodzaje celu bez zmian, więc klawisze kamer, urządzeń i osób zostają.
+- **Cel skanera:** `hackTargetKind` daje `drone` tylko lecącemu dronowi. Spadający (1,5 s) i odlatujący dron nie jest celem skanera ani łańcucha (Chain), a wgrywanie na niego się urywa (`lost-target`, połowa RAM wraca).
+- **Zapis wgrywania:** cel wgrywania na drona zapisuje się jako `scout:<ranga>` (jak `security:<n>`), nie `#id`, które po wczytaniu nie wskazuje niczego. `findTarget` szuka lecącego drona tej rangi.
+- **Wczytanie:** `Simulation.fromSnapshot` stawia lecące drony z flag `scout-drone:` od razu, w miejscu z `droneAt` dla kroku zapisu. Skaner idzie w kroku przed systemem dronów, więc bez tego pierwszy krok po wczytaniu nie widzi drona i urywa wgrywanie. Bez zmiany schematu zapisu (v65).
+- **Aplikacja i UI:** karta skanera rozpoznaje drona po komponencie `scoutDrone`: rodzaj „Dron”, nazwa „Dron Tessenu”, wrogi. Podświetlenie wrogie (czerwone), bo dron na nią poluje. Teksty w `i18n/{en,pl}`.
+- **Testy:** reguły listy hacków dla drona; dron spadający i odlatujący poza skanerem; zapis i wczytanie w trakcie wgrywania zwarcia na drona daje ten sam przebieg (`firstDivergence` bez rozjazdu, dron strącony w obu); karta skanera w aplikacji.
+- **Hash:** `sim/test/determinism` bez zmiany (na podłodze testowej nie ma poziomu 3). Skróty `sim/test/reinforcement-sidestep` sprawdzane ręcznie, nowe wartości wpisuje orkiestrator.
+
+## Wykonanie (etap 7c, 17.12)
+Plan 7c wyżej bez odstępstw. Kontrakt: `HackTargetKind` z `drone` (`core/hacking/quickhacks.ts`), ping i zwarcie mają w `targets` rodzaj `drone`. Kod: `hackTargetKind`, `targetRef` i `findTarget` (`sim/systems/scanner-system.ts`), `restoreScoutDrones` (`sim/systems/scout-drone-system.ts`, wołane w `Simulation.fromSnapshot` po `restorePolice`), `scanKind` i `scanTargetVm` (`app/scan-view.ts`), `scanClassOfTarget` (`engine/renderer/scan-highlight.ts`), klucz `scan.kind.drone`.
+
+- **Wczytanie:** lecący dron z flagi staje w `droneAt(ranga, jej miejsce, (krok zapisu − 1 − start) · dt)`, czyli tam, gdzie zostawił go ostatni krok zapisanej gry. Spadający i odlatujący dalej nie wracają (tylko wygląd). Efekt pingu na samym dronie (`hackFx.pinged`, obrys) po wczytaniu znika, bo dron nie jest encją zapisu; strażnicy Tessen oznaczeni pingiem go zachowują.
+- **XP:** hak drona dalej nie daje XP (bez klucza w `xpKey`).
+- **Złoty hash** `sim/test/determinism` bez zmiany, skróty `sim/test/reinforcement-sidestep` bez zmiany względem 7b (oba sprawdzone ręcznie). Schemat zapisu bez zmiany (v65).
+
+Testy: `sim/test/scout-drone-hacks` (listy hacków czterech rodzajów; spadający i odlatujący dron nie jest celem; klawisz 2 na dronie to zwarcie z celem `scout:0`, klawisz 3 nic nie zaczyna, dron spada; zapis w 20. kroku zwarcia i wczytanie: `firstDivergence` bez rozjazdu przez 180 kroków, dron strącony w obu), `sim/test/scout-drones` (dron celem `drone`), `app/test/wave1-hud` (karta drona po angielsku i polsku), `engine/test/scan-highlight`. Dowód: bez `restoreScoutDrones` rozjazd w 1. kroku po wczytaniu; przed zmianą `core` klawisz 2 na dronie był odwróceniem uwagi, a 3 zwarciem (4 z 4 testów padały).
+
+Sonda (ziarna 3, 5 i 11, Grafa s 120, 200 i 400, ping i zwarcie, zapis po 1, 30 i 70 krokach wgrywania): 18 z 18 przebiegów bez rozjazdu przez 180 kroków, zwarcie strąca drona w obu grach.
+
+Nie sprawdzono: skaner na dronie w przeglądarce (karta, obrys na modelu w siatce dronów, dotyk), Chain (łańcuch) z drona na drugiego drona w grze (reguła `chainTarget` po rodzaju celu go dopuszcza). Zostaje 7d: quickhack na lokalizator skradzionego radiowozu (cel `vehicle`).
+
 ## Etap 7d (plan, 17.12): quickhack na lokalizator
 Numer: w „Etapach” ten krok był opisany jako 7c, ale etap 7c zajęły w PR-ze dronów (#1798 i następny) quickhacki na drony, więc quickhack na lokalizator to 7d.
 
@@ -815,3 +872,4 @@ Testy:
 Czego etap 7d nie sprawdził:
 - przeglądarki i telefonu: czy skaner w aucie jest dostępny z dotyku (przycisk skanera w HUD jazdy) i jak karta wygląda nad deską;
 - czasu świata przy skanerze w czasie jazdy (`SCAN_TIME_SCALE` spowalnia świat, a wysyłanie idzie w czasie graczki), czyli balansu 2 s w pościgu.
+- po scaleniu z 7c: póki lokalizator działa, radiowóz zajmuje fokus skanera także przed dronami zwiadowczymi, więc w tym czasie (do 30 s po przejęciu) drona z radiowozu zhakować się nie da. Drony przylatują dopiero na poziomie 3, więc oba stany spotkają się rzadko; do oceny w grze.

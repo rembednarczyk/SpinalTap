@@ -7,13 +7,15 @@
 export type QuickhackCategory = "covert" | "control" | "combat";
 
 /**
- * What a quickhack can be uploaded into. `vehicle`: the car she drives while it carries a locator,
- * the patrol car she took from Tessen (ADR-0116 stage 7d).
+ * What a quickhack can be uploaded into: Tessen's scout drone over her is a kind of its own (ADR-0116
+ * stage 7c); `vehicle`: the car she drives while it carries a locator, the patrol car she took from
+ * Tessen (ADR-0116 stage 7d).
  */
 export type HackTargetKind =
   | "camera"
   | "device"
   | "person"
+  | "drone"
   | "vehicle";
 
 export interface QuickhackDef {
@@ -32,15 +34,15 @@ export interface QuickhackDef {
 
 export const QUICKHACKS = {
   /** Shows every enemy and camera wired to the same network as the target for a while. */
-  ping: { id: "ping", title: "quickhack.ping", category: "covert", targets: ["camera", "device", "person"], ram: 2, upload: 0.6, duration: 12 },
+  ping: { id: "ping", title: "quickhack.ping", category: "covert", targets: ["camera", "device", "person", "drone"], ram: 2, upload: 0.6, duration: 12 },
   /** A camera stops seeing; a guard's optics go dark and he loses track of the player. */
   reboot_optics: { id: "reboot_optics", title: "quickhack.reboot_optics", category: "covert", targets: ["camera", "person"], ram: 3, upload: 1, duration: 10 },
-  /** A device (a vending machine, a radio, a sign) makes noise: guards nearby go to look. */
+  /** A device (a vending machine, a radio, a sign) makes noise: guards nearby go to look. Not a drone: its noise over her would bring them to her. */
   distract: { id: "distract", title: "quickhack.distract", category: "covert", targets: ["device"], ram: 2, upload: 0.8, duration: 8 },
   /** The target cannot walk for a while. */
   cripple_movement: { id: "cripple_movement", title: "quickhack.cripple_movement", category: "control", targets: ["person"], ram: 4, upload: 1.2, duration: 6 },
-  /** Damage through the implants; shocks a device into a short circuit. */
-  short_circuit: { id: "short_circuit", title: "quickhack.short_circuit", category: "combat", targets: ["person", "device"], ram: 5, upload: 1.5, duration: 0 },
+  /** Damage through the implants; shocks a device into a short circuit, and a drone out of the air. */
+  short_circuit: { id: "short_circuit", title: "quickhack.short_circuit", category: "combat", targets: ["person", "device", "drone"], ram: 5, upload: 1.5, duration: 0 },
   /** Wipes the rest of the time of the locator of the patrol car she drives (ADR-0116 stage 7d): Tessen loses its contact. */
   wipe_locator: { id: "wipe_locator", title: "quickhack.wipe_locator", category: "covert", targets: ["vehicle"], ram: 4, upload: 2, duration: 0 },
 } as const satisfies Record<string, QuickhackDef>;
