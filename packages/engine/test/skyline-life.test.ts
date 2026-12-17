@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parseCityProps } from "../src/renderer/city-props";
 import { MEGA_SITES, planSkyline, skylineLayoutFor } from "../src/renderer/mapcity/skyline";
 import { megaBodies } from "../src/renderer/mapcity/skyline-bodies";
-import { CYCLING_AD, TRAFFIC, bridgeSeed } from "../src/renderer/mapcity/skyline-life";
+import { AD_CYCLE_GLSL, CYCLING_AD, TRAFFIC, bridgeSeed } from "../src/renderer/mapcity/skyline-life";
 
 /** The skyline's life (ADR-0067 stage 2): pods on the skybridges, ads changing designs, in the same two meshes. */
 
@@ -65,5 +65,13 @@ describe("the skyline's life (ADR-0067 stage 2)", () => {
     const phone = planSkyline(MEGA_SITES, bodies, skylineLayoutFor("low"));
     for (let i = 0; i < phone.towers.vertexCount; i++) expect(isTraffic(phone.towers.uvs2[i * 2]!)).toBe(false);
     for (let i = 0; i < phone.lights.vertexCount; i++) expect(phone.lights.uvs2[i * 2 + 1]).not.toBe(CYCLING_AD);
+  });
+});
+
+describe("skyline ads with reduced flashes (ADR-0067 stage 2)", () => {
+  it("every blink of a changing ad is multiplied out by the reduce-flashes uniform", () => {
+    const blinks = AD_CYCLE_GLSL.split("\n").filter((l) => /\bblink\b\s*=/.test(l));
+    expect(blinks.length).toBeGreaterThan(0);
+    for (const l of blinks) expect(l).toContain("(1.0 - reduce)");
   });
 });
