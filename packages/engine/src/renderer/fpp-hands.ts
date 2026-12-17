@@ -3,7 +3,7 @@ import type { CameraRig } from "../camera/camera-rig";
 import type { ViewArms, ViewArmsFrame } from "../camera/view-arms";
 import { armMesh } from "./arm-mesh";
 import { FingerCurl } from "./finger-curl";
-import { type ArmsTarget, type HandTarget, chokeHands, weaponHands } from "./fpp-hand-poses";
+import { type ArmsTarget, type HandTarget, chokeHands, fistHands, weaponHands } from "./fpp-hand-poses";
 import type { CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
 import { findHumanoidBones, normaliseBoneName } from "./model-rig";
 
@@ -193,6 +193,7 @@ export class FppHands implements ViewArms {
     if (frame.choke) return chokeHands(frame.choke);
     const vm = frame.viewmodel;
     if (!vm) return null;
+    if (frame.fists) return fistHands(frame.fists);
     const turn = vm.rotationQuaternion ?? Quaternion.RotationYawPitchRoll(vm.rotation.y, vm.rotation.x, vm.rotation.z);
     return weaponHands(frame.look, { position: vm.position, turn: (d) => d.applyRotationQuaternion(turn) });
   }

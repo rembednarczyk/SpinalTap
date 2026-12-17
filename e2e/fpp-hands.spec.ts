@@ -5,13 +5,13 @@ import { freeze, newGame, step, teleport, waitForGame, waitForPlay } from "./hel
 
 /**
  * Seki's own forearms and hands in first person (user's wish of 13.11), with the models on: the
- * pistol and the rifle from the hip and aimed, the DMR aimed, the baton and the sword, on a desktop and on a
+ * pistol and the rifle from the hip and aimed, the DMR aimed, the baton and the sword, bare fists up and in the guard, on a desktop and on a
  * phone, for a look (`SHOTS` keeps them; without it they go to the test's output). The logic of the arms (shown in FPP, hidden
  * in TPP, the stand-in without models, the grip in the hand) is the engine's `fpp-hands.test.ts`.
  */
 
 /** Shots of `poses`, each a settled frame of its own (up to ~35 s under load), and the start before them. */
-const SHOTS = 7;
+const SHOTS = 9;
 const TIMEOUT = 120_000 + SHOTS * 35_000;
 
 /** The deptak west of the clinic at midday, looking east along it. */
@@ -149,6 +149,17 @@ const poses = async (page: Page, prefix: string): Promise<void> => {
   await equip(page, "melee", "i92");
   await step(page, 30, { weaponSlot: 3 });
   await shoot(page, `${prefix}-blade`);
+  // Bare fists (ADR-0125 etap 3): the melee slot emptied, up in the fight after a jab, then in the guard.
+  await page.evaluate(() => {
+    const s = window.__seki!;
+    s.jump({ equipment: { ...s.session.saves.snapshot().domain.equipment, melee: null } });
+  });
+  await step(page, 30, { weaponSlot: 3 });
+  await step(page, 1, { fire: true });
+  await step(page, 40);
+  await shoot(page, `${prefix}-fists`);
+  await step(page, 30, { aim: true });
+  await shoot(page, `${prefix}-fists-guard`);
   // Every weapon has been in hand once: its model is in.
   await swap(page);
   const first = await census(page);

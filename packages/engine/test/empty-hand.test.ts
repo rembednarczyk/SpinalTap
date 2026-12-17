@@ -80,7 +80,7 @@ describe("an empty hand (decision of 5.12)", () => {
     expect(rig.fists).toBe(true);
     expect(rig.emptyHand).toBe(false);
     expect(rig.drawn).toBe(1);
-    // The FPP view still holds nothing up: the fists in the frame are a later stage of ADR-0125.
-    expect(viewShown()).toBe(false);
+    // In FPP both fists come up in the frame (ADR-0125 etap 3; before it the view held nothing up).
+    expect(viewShown()).toBe(true);
   });
 });
