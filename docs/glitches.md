@@ -4198,7 +4198,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1442 Ostrzeżenie o broni może zdradzić strażnika Tessenu w kontrakcie
 - Ważność: S3 · Zasięg: kontrakty w budynkach Tessenu, ADR-0116 8d1
 - Opis: patrolSees daje od razu tak/nie bez miernika podejrzenia, więc komunikat „schowaj broń!” może się pojawić, zanim AI skradania wykryje graczkę. 8d1 tego nie sprawdził. Weryfikator 8d1, 17.12.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: w kontrakcie Tessenu ostrzeżenie dopiero po wykryciu przez miernik podejrzenia
 
