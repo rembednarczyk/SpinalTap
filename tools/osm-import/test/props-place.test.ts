@@ -140,8 +140,10 @@ describe("the traffic lights a node on the road stands for (G-825 r3)", () => {
     // the graph's kerb, (-104.1; 49.7) 2.1 m off the asphalt BDOT10k's width lays there now.
     // The first moved 0.5 m from (-105.1; 120.1) with the extracts of 17.12 (ADR-0114 E5), still on the pavement: no OSM way
     // within 30 m changed, so Krakowskie's graph laid elsewhere moved its corner (a district's chunks are not local, E4 cz. 3).
+    // With Niecała (ADR-0114, 17.12) it moved 0.5 m again, from (-105.4; 120.5): Cicha's graph, whose node it stands at,
+    // runs on north of z 160 now; the scan has no new key in its 10 m cell.
     const before: [string, number, number][] = [
-      ["krakowskie-0-1", -105.4, 120.5],
+      ["krakowskie-0-1", -105.7, 120.9],
       ["krakowskie-0-1", -104, 51.8],
       // The street graph of Podzamcze and Nabrzeże (E4): 0.5 m on at Rondo Dmowskiego, and two by Rondo Cybulskiego and
       // Turystyczna onto their nodes' other corners, as far from the poles on the orthophoto as before (the curator's
