@@ -13,7 +13,7 @@ export const CROUCH_THIGH = -0.9;
 /** Knee bend when fully crouched. */
 export const CROUCH_KNEE = 1.88;
 /** Knees out when fully crouched (radians each way), clear of the middle of a skirt. */
-const CROUCH_SPREAD = 0.25;
+export const CROUCH_SPREAD = 0.25;
 /** Share of the stride left when fully crouched: short, careful steps. */
 const CROUCH_STRIDE = 0.25;
 /**
@@ -74,6 +74,9 @@ const crouchDelta = (rig: CharacterRig, thigh: number, knee: number, lean: numbe
   const pose = crouchOffset(rig, thigh, knee + KNEE_REST, lean, spread);
   return { y: pose.y - rest.y, z: pose.z - rest.z };
 };
+
+/** How far the body drops (negative) fully crouched, as the walk's crouch lays it: the height a crouch clip is scaled to (`clips/crouch-clips.ts`). */
+export const fullCrouchDrop = (rig: CharacterRig): number => crouchDelta(rig, CROUCH_THIGH, CROUCH_KNEE, CROUCH_LEAN, CROUCH_SPREAD).y;
 
 /** Aim and guard from the simulation (`Transform.aim`, `Transform.guard`), 0..1. */
 export interface RigCombat {

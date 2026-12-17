@@ -1,5 +1,5 @@
 {
-  "about": "Mixamo locomotion clips the legs' table is made from (ADR-0090). The FBX files are the user's downloads, kept off the repository (Adobe's terms); only the table derived from them is committed. A clip given as {\"file\", \"mirror\": true} is the file turned left for right: x over, the legs swapped, half a loop on so the left foot leads as in the others. The body clips (stage 2) give the chest, the head, the arms and the legs: a \"pose\" clip as the figure stands in it (from the T-pose), a \"delta\" clip as it moves from its first frame; \"fps\" samples it more sparsely. A clip with \"turn\": true faces the other way in its file (Mixamo's ladder climbs towards -Z) and is turned round first. \"hipsFrom\": \"last\" or \"first\" measures a pose clip's hips from its last frame (a landing that ends standing) or its first (a fall that starts standing) instead of their mean. \"inPlace\": true takes a turn on the spot out of a clip (the game turns the figure) and keeps how far it turns in a loop as \"turn\".",
+  "about": "Mixamo locomotion clips the legs' table is made from (ADR-0090). The FBX files are the user's downloads, kept off the repository (Adobe's terms); only the table derived from them is committed. A clip given as {\"file\", \"mirror\": true} is the file turned left for right: x over, the legs swapped, half a loop on so the left foot leads as in the others. The body clips (stage 2) give the chest, the head, the arms and the legs: a \"pose\" clip as the figure stands in it (from the T-pose), a \"delta\" clip as it moves from its first frame; \"fps\" samples it more sparsely. A clip (legs or body) with \"turn\": true faces the other way in its file (Mixamo's ladder climbs towards -Z, the Adventure pack's crouched sneaking faces back) and is turned round first. \"hipsFrom\": \"last\" or \"first\" measures a pose clip's hips from its last frame (a landing that ends standing) or its first (a fall that starts standing) instead of their mean. \"inPlace\": true takes a turn on the spot out of a clip (the game turns the figure) and keeps how far it turns in a loop as \"turn\". \"hipsFrom\": \"stand\" measures the hips' height from the bind pose's (a kneel and the moves into and out of it, how far down from standing), across from their mean. \"window\": [from, to] takes those seconds of the clip only (a stretch that loops, or the part of a move the game plays).",
   "clips": {
     "walk": "Female Locomotion Pack/walking.fbx",
     "walkLeft": "Female Locomotion Pack/left strafe walk.fbx",
@@ -10,10 +10,13 @@
     "runRight": "Female Locomotion Pack/right strafe.fbx",
     "runBack": "Pistol_Handgun Locomotion Pack/pistol run backward.fbx",
     "crouch": "rifle/Walk Crouching Forward.fbx",
-    "crouchRight": "rifle/Walk Crouching Right.fbx",
+    "crouchRight": {
+      "file": "Action Adventure Pack/crouched sneaking right.fbx",
+      "turn": true
+    },
     "crouchLeft": {
-      "file": "rifle/Walk Crouching Right.fbx",
-      "mirror": true
+      "file": "Action Adventure Pack/crouched sneaking left.fbx",
+      "turn": true
     },
     "crouchBackRight": "rifle/Walk Crouching Backward Right.fbx",
     "crouchBackLeft": {
@@ -25,7 +28,9 @@
     "walkHurt": "Male Injured Pack/injured walk.fbx",
     "walkBackHurt": "Male Injured Pack/injured walk backwards.fbx",
     "runHurt": "Male Injured Pack/injured run.fbx",
-    "runBackHurt": "Male Injured Pack/injured run backwards.fbx"
+    "runBackHurt": "Male Injured Pack/injured run backwards.fbx",
+    "walkDrunk": "Male Drunk Pack/drunk walk.fbx",
+    "runDrunk": "Male Drunk Pack/drunk run forward.fbx"
   },
   "body": {
     "idle": {
@@ -250,6 +255,85 @@
       "mode": "pose",
       "fps": 15,
       "hipsFrom": "first"
+    },
+    "crouchIdle": {
+      "file": "rifle/Rifle Kneel Idle.fbx",
+      "mode": "pose",
+      "fps": 10,
+      "hipsFrom": "stand"
+    },
+    "crouchDown": {
+      "file": "rifle/Rifle Stand To Kneel.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "stand"
+    },
+    "crouchUp": {
+      "file": "rifle/Crouch To Stand.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "stand",
+      "window": [
+        0.8,
+        2.1
+      ]
+    },
+    "idleHurt3": {
+      "file": "Male Injured Pack/injured stumble idle.fbx",
+      "mode": "pose",
+      "fps": 10
+    },
+    "turnLeftHurt": {
+      "file": "Male Injured Pack/injured turn left.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "inPlace": true
+    },
+    "turnRightHurt": {
+      "file": "Male Injured Pack/injured turn right.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "inPlace": true
+    },
+    "jumpHurt": {
+      "file": "Male Injured Pack/injured standing jump.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "first",
+      "window": [
+        0.3,
+        0.9
+      ]
+    },
+    "drunkTurn": {
+      "file": "Male Drunk Pack/drunk turn.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "inPlace": true
+    },
+    "phonePace": {
+      "file": "_root/Talking Phone Pacing.fbx",
+      "mode": "pose",
+      "fps": 10,
+      "window": [
+        31.9,
+        41.23
+      ]
+    },
+    "idleM3": {
+      "file": "Action Adventure Pack/idle (3).fbx",
+      "mode": "pose",
+      "fps": 10
+    },
+    "idleM4": {
+      "file": "Action Adventure Pack/idle (4).fbx",
+      "mode": "pose",
+      "fps": 10
+    },
+    "idleM5": {
+      "file": "Action Adventure Pack/idle (5).fbx",
+      "mode": "pose",
+      "fps": 10
     },
     "punch": {
       "file": "combat/Punching.fbx",

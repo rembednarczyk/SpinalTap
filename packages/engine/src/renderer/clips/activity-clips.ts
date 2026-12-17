@@ -10,7 +10,10 @@ import { figureSeed, layPose } from "./pose-lay";
  * The passers-by's activities from Mixamo clips (ADR-0090; the user's clips of 18.11). Over the
  * procedural activity pose (ADR-0040) a clip lays the whole figure: a smoker draws on the
  * cigarette in the right hand, shifts and looks about; someone on the phone holds it to the right
- * ear and talks, or types on it with both thumbs (half of them); at a terminal the hands work a
+ * ear and talks, types on it with both thumbs or paces restlessly as it talks (a third each;
+ * “Talking Phone Pacing”, its 9.3 s from 31.9 s that close a loop, on the spot: the clip walks a
+ * metre ahead and back, which at a spot 0.55 m off a wall or in a queue went into the wall or the
+ * next one, so its hips keep only their height and its feet step on the spot under them); at a terminal the hands work a
  * screen; in a talk the hands and the head go through gestures one after another, each figure in
  * its own order; leaning, it stands at ease; drinking, it sways drunk while the procedural arm
  * lifts the can. The procedural poses of these put the hands up by the
@@ -21,7 +24,7 @@ import { figureSeed, layPose } from "./pose-lay";
 /** The clips an activity can show; a figure keeps its one. */
 const CLIPS: Partial<Readonly<Record<ActivityId, readonly BodyClip[]>>> = {
   smoke: [BODY_CLIPS.smoke],
-  phone: [BODY_CLIPS.phoneTalk, BODY_CLIPS.phoneText],
+  phone: [BODY_CLIPS.phoneTalk, BODY_CLIPS.phoneText, BODY_CLIPS.phonePace],
   terminal: [BODY_CLIPS.tablet],
   // No lean against a wall in the packs: standing at ease with the weight shifting. The procedural
   // lean bent the arms up by the head on the models, as if the hands were up (G-731).
@@ -47,6 +50,8 @@ const GESTURES: readonly BodyClip[] = [
 ];
 /** A drinker sways as the Male Drunk pack's idles do; its arms keep the procedural pose, which lifts the can. */
 const DRUNK: readonly BodyClip[] = [BODY_CLIPS.drunkIdle, BODY_CLIPS.drunkIdle2];
+/** How far of their reach from the hips the pacing's legs keep ahead, back and across: they step on the spot. */
+const PACE_STEP = 0.3;
 /** Seconds one gesture eases into the next. */
 const GESTURE_EASE = 0.3;
 
@@ -84,7 +89,10 @@ export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number
   const choices = CLIPS[activity];
   if (!choices) return null;
   const clip = choices[Math.floor(seed * choices.length)]!;
-  return sampleBody(clip, t + seed * clip.cycle, true);
+  const f = sampleBody(clip, t + seed * clip.cycle, true);
+  if (clip !== BODY_CLIPS.phonePace) return f;
+  // On the spot: the hips stay over it and the feet step under them, not sliding where the clip walked.
+  return { ...f, hips: new Vector3(0, f.hips.y, 0), legs: f.legs.map((v, i) => (i % 3 === 1 ? v : v * PACE_STEP)) };
 };
 
 /**

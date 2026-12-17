@@ -96,3 +96,10 @@ Strzelba (jeśli osobna): Shotgun Idle, Shoot Shotgun, Shotgun Reload.
 
 ## Kolejność importu
 Najpierw A i B (zgłoszenie: chód w bok, chód w kucki), potem D (broń w ruchu, bo dziś się z tym łączy), potem C, E, F; G i H wtedy, gdy etap tłumu i dialogów będzie gotowy na klipy.
+
+## Kandydaci animacji
+Klipy z Dysku (16.12), które pasowałyby do gry, a nie są jeszcze wdrożone. Zgłasza agent przy imporcie, decyzję podejmuje użytkownik.
+1. `pistol/Pistol Kneel To Stand` (z `Pistol Kneeling Idle`): wstawanie zaczyna się od klęku na kolano, a „Crouch To Stand” z etapu A od głębszego przysiadu (biodra 11 cm wyżej, przeskok na początku wstawania); dla postaci z pistoletem także klęk z pistoletem.
+2. `Action Adventure Pack/stand to cover`, `left cover sneak`, `right cover sneak`, `cover to stand`: wejście za osłonę i krok wzdłuż niej dla strzelców z ADR-0089 i gracza przy niskiej osłonie.
+3. `Action Adventure Pack/falling to roll`: przewrót po lądowaniu z wysoka w biegu (dziś twarde lądowanie albo proceduralny przysiad).
+4. `Farming Pack/holding idle`, `holding walk`, `holding turn left/right`: postój i chód z czymś w rękach (torba, skrzynka) dla przechodniów z zakupami (H6).
