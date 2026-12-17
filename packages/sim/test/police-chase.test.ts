@@ -5,13 +5,14 @@ import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
 import { CALL_REACH } from "../src/content/police-reach";
 import { SECURITY_ENTRIES } from "../src/content/devices";
 import { patrolBeats } from "../src/world/police-patrol";
-import { CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, onTheHunt, seenAway } from "../src/world/police-chase";
+import { CHASE_NEAR, CHASE_SECONDS, CHASE_UNITS, chaseLacks, joinedUnits, onTheHunt, seenAway } from "../src/world/police-chase";
 import { type PoliceDispatch, type PoliceUnit, callPolice, freshDispatch } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { lanePointsNear, nearestLanePoint } from "../src/world/police-lanes";
 import { poseOn } from "../src/world/police-driver";
 import { carAt, run, teleportPlayer } from "./helpers";
 import { placeEntity } from "../src/world/vehicle/world-car";
+import { securityKey } from "../src/world/reinforcements";
 
 /*
  * Tessen's hunt by its patrol cars (ADR-0116 stage 6b), on Grafa on the Nabrzeże: while Tessen hunts her the
@@ -63,9 +64,13 @@ const held = (sim: Simulation, heat: HeatState, steps: number, until: () => bool
 };
 
 const units = (sim: Simulation): PoliceUnit[] => sim.session.police.units;
+/** The level's first unit: not a patrol that joined on seeing her (stage 8b; seed 9 on foot, unit 5 on Grafa). */
+const levelUnit = (sim: Simulation): PoliceUnit | undefined => units(sim).find((u) => !joinedUnits(sim.domain.flags).includes(u.id));
 // The world's queries, not a walk over all of it every step (the tests' time, ADR-0046).
 const carOf = (sim: Simulation, u: PoliceUnit): Entity | undefined => sim.world.with("car", "police").entities.find((e) => e.id === u.id);
 const tessenMen = (sim: Simulation): Entity[] => sim.world.with("security").entities.filter((e) => e.faction === "tessen");
+/** Tessen's men not of a car's crew: on foot from its entries (a car that joined on seeing her has its crew out early, stage 8b). */
+const onFootMen = (sim: Simulation): Entity[] => tessenMen(sim).filter((e) => !units(sim).some((u) => u.crew.includes(securityKey(e.security!))));
 const flat = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Tessen's car's half width and half length (m, `bodySpec("tessen-hover")`). */
@@ -158,11 +163,11 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
       const at = onGrafa(240, 3);
       let early = 0;
       const steps = held(sim, tessen(1, at), 90 * 60, () => {
-        const u = units(sim)[0];
-        if (u && (u.stage === "respond" || u.stage === "arrive")) early = Math.max(early, tessenMen(sim).length);
+        const u = levelUnit(sim);
+        if (u && (u.stage === "respond" || u.stage === "arrive")) early = Math.max(early, onFootMen(sim).length);
         return u?.stage === "engage";
       });
-      const u = units(sim)[0]!;
+      const u = levelUnit(sim)!;
       expect(u.stage, `seed ${seed}`).toBe("engage");
       expect(steps * STEP).toBeLessThan(60);
       expect(flat(carOf(sim, u)!.position, at)).toBeLessThan(10);

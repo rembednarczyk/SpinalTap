@@ -152,6 +152,8 @@ export interface DomainEvents {
   VehicleHorned: { vehicleId: EntityId; at: Vec3 };
   /** A Tessen car on a call sounds its siren within the player's earshot: one wail (ADR-0116 stage 5c). Presentation only. */
   PoliceSiren: { vehicleId: EntityId; at: Vec3 };
+  /** A Tessen patrol on its beat saw the player while Tessen hunts her and reported in: it joins the hunt (ADR-0116 stage 8b). Presentation only (the radio). */
+  PoliceJoined: { vehicleId: EntityId; at: Vec3 };
   /** A civilian started phoning it in; the call lands after `duration` seconds unless cut off. */
   WitnessCalling: { witnessId: EntityId; crime: CrimeKind; duration: number };
   /** A crime reached the district's security. `witnessId` is the civilian, camera or patrol. */

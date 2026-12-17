@@ -862,3 +862,27 @@ Czego etap 8a nie sprawdził i co zostaje:
 - zapisu w trakcie aktu wsiadania tuż po kradzieży, bo gubi drogę do drzwi i rozjeżdża się także bez świadka (G-1087). Test zapisuje dopiero za kierownicą;
 - graczka stojąca za szeregiem zaparkowanych aut jest dla załogi zasłonięta, bo `crewSight` celuje w klatkę piersiową, a karoseria ją zasłania. Na Kapucyńskiej, w środku szeregu, linię z radiowozu przesłaniały sąsiednie auta, a z odległości poniżej 27 m także samo auto, do którego się włamuje. Rzadsze świadectwo przy krawężniku to skutek tej samej reguły, a nie błąd. Do decyzji: czy załoga ma widzieć głowę ponad dachem;
 - mgła tnie wzrok załogi (`weatherSightShare`, o 8:00 przy ziarnie 3 zasięg 24 m), więc test działa w południe.
+
+## Etap 8b (plan, 17.12): radiowóz dołącza do pościgu
+Stan na dziś: przy pościgu Tessenu załoga patrolu na trasie widzi graczkę od razu (`patrolWatchSystem`, `hunted`), a `hunterContact` w `crime-system.ts` liczy to jako kontakt (`patrolSighted`), więc `lastKnown` i kontakt już się odświeżają. Sam patrol jedzie jednak dalej swoją trasą: do pościgu wchodzi tylko radiowóz wysłany przez poziom (`chaseLacks`, `CHASE_UNITS`) albo ten, który usłyszał strzał (`pullUp`). Wzorzec: radiowóz w GTA, który mija graczkę w pościgu i włącza się do niego z komunikatem radia dyspozytora.
+
+Plan:
+- **Reguła** (`sim`): gdy Tessen ściga graczkę (`tessenHunts`), a patrol na trasie ją widzi (`sees`, wzrok załogi `crewSight` z etapu 4, ten sam co świadka z 8a), patrol zgłasza się do bazy i staje się jednostką pościgu: wolna droga po grafie pasów do punktu pasa przy niej (`chaseGoal`), wezwanie na jej pozycję z `CHASE_SECONDS`, jak jednostka poziomu. Bez drogi (graczka dalej niż `CHASE_LANE` od pasa) albo przy `MAX_UNITS` jednostek na wezwaniach nie dołącza, a kontakt zostaje jak dziś.
+- **Ponad poziom:** dołączona jednostka nie liczy się do `CHASE_UNITS` poziomu (`chaseLacks` dalej wysyła radiowozy poziomu) i zostaje w pościgu (`keptOnHunt`), dopóki pościg trwa. Wszystkie razem do `MAX_UNITS` (3). Dołączenie trzyma flaga domeny `tessen-joined:<id>` (jak `tessen-hunt-car:` z 6b2), więc zapis i wczytanie ją zachowują bez zmiany schematu; flaga znika, gdy jednostka wraca na trasę.
+- **Kontrakt (`core/events`):** nowe zdarzenie `PoliceJoined { vehicleId, at }`, tylko do prezentacji: komunikat radia w HUD (`heat.radioJoined`, `heat.radioJoinedText` w `ui/i18n/{en,pl}`), wzorem `PoliceSiren`. Bez nowej komendy i bez zmian `CrimeKind`.
+- **Zapis:** bez zmiany schematu (jednostki od v59, flagi domeny w zapisie).
+
+## Wykonanie (etap 8b, 17.12)
+Zgodnie z planem wyżej. Zmiana kontraktu: zdarzenie `PoliceJoined` w `core/events` (prezentacja). Schemat zapisu bez zmiany.
+
+- **Reguła** (`sim/systems/police-call-system.ts`, `joinHunt`, wołane z `patrolWatchSystem`): przy `tessenHunts` patrol, którego załoga widzi graczkę (`sees`), staje się jednostką na wezwaniu na jej pozycję (`CHASE_SECONDS`), z drogą A\* od swojego miejsca na pasie do `chaseGoal` (`nearestPatrol` tylko dla niego). Bez drogi albo przy `MAX_UNITS` nie dołącza.
+- **Ponad poziom** (`world/police-chase.ts`): flaga `tessen-joined:<id>` (`joinedFlag`, `joinedUnits`); `chaseLacks` nie liczy dołączonych do `CHASE_UNITS`, `keptOnHunt` trzyma je w pościgu. Flagę zdejmuje `release`, gdy jednostka wraca na trasę poza wzrokiem graczki.
+- **Kontakt:** bez zmian w `crime-system.ts`: dołączona jednostka z załogą w środku jest okiem Tessenu przez `unitSees`, jak wcześniej patrol przez `patrolSighted`, więc `lastKnown` i kontakt odświeżają się w tym samym kroku.
+- **Radio:** `HeatHud` daje toast `heat.radioJoined` („Radio Tessenu: radiowóz dołącza do pościgu”).
+
+Testy: `sim/test/police-join` (Kapucyńska, ziarno 3, południe, graczka 4 m od pasa, patrol 20–36 m przed nią): przy poziomie 1 patrol dołącza w pierwszym kroku pościgu, `lastKnown` przesuwa się z 80 m na jej miejsce, a po 2 s na wezwaniach są 2 jednostki (przed zmianą 0 dołączonych); przy poziomie 3 dołącza i razem jest 3 (`MAX_UNITS`); bez pościgu nikt; zapis tuż po dołączeniu i wczytanie dają ten sam przebieg przez 360 kroków. Ziarno 9 przechodzi tak samo; przy ziarnie 5 rozkład nie stawia patrolu na tym odcinku w oknie testu. `sim/test/police-chase` „on foot, seed 9”: patrol z trasy na Grafie teraz dołącza, więc test czyta jednostkę poziomu i liczy pieszych Tessenu bez załóg radiowozów. Złote hashe `determinism` i `reinforcement-sidestep` bez zmiany.
+
+Czego etap 8b nie sprawdził:
+- graczki za kierownicą widzianej przez patrol: reguła ta sama (`crewSight` celuje w jej klatkę piersiową, jak kontakt w pościgu 6c), ale bez osobnego testu;
+- patrolu, który widzi graczkę, ale nie ma drogi do niej po grafie (koniec trasy bez łącznika): nie dołącza, kontakt zostaje; przy pierwszym ustawieniu testu (graczka na 1/3 trasy) patrol był za nią na pętli trasy i drogi nie było;
+- balansu: dołączenie podnosi liczbę radiowozów na poziomach 1–2 do 3, cele ucieczki z §5 nie były mierzone medianą ziaren.
