@@ -163,13 +163,23 @@ const wayNodeTags = (tags: Tags | undefined): Tags | undefined => {
   return undefined;
 };
 
+/**
+ * A relation the import reads as an area: a multipolygon, a building relation, or a building with outer ways that lost
+ * its `type` in an edit (r5420467, the Carmelites' convent at Świętoduska 14 since 3.12.2026: `building=monastery`,
+ * outer and inner ways, no `type`). Without it the convent's wings would leave the map (ADR-0114 E5).
+ */
+export const isAreaRelation = (r: OsmRelation): boolean => {
+  const t = r.tags?.type;
+  if (t === "multipolygon" || t === "building") return true;
+  return t === undefined && r.tags?.building !== undefined && r.members.some((m) => m.type === "way" && m.role === "outer");
+};
+
 /** Only what the generator reads: map features, multipolygons, their nodes and named points of interest. */
 export const filterOsm = (data: OsmData): OsmData => {
   const relations = new Map<number, OsmRelation>();
   const wayIds = new Set<number>();
   for (const r of data.relations.values()) {
-    const t = r.tags?.type;
-    if (t !== "multipolygon" && t !== "building") continue;
+    if (!isAreaRelation(r)) continue;
     const tags = cleanTags(r.tags);
     relations.set(r.id, { id: r.id, members: r.members.filter((m) => m.type === "way"), ...(tags ? { tags } : {}) });
     for (const m of r.members) if (m.type === "way") wayIds.add(m.ref);
