@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type DomainEvents, type SaveSnapshot, VEHICLE_SIZE, type Vec3, stowedSpotFlag, stowedTrunkFlag } from "@seki/core";
 import { DROP_PROMPT, FREEZER_PROMPT, type Entity, type Simulation, Simulation as Sim, TRUNK_PROMPT } from "../src";
-import { FOODHALL_SOLID_PROPS } from "../src/content/alchemia";
+import { ALCHEMIA_PROPS } from "../src/content/alchemia";
 import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
 import { carAt, collect, input, run } from "./helpers";
 import { camera, offset, quietStreet, takeDown, ticks, victim } from "./takedown-scenes";
@@ -150,8 +150,10 @@ describe("stowing a body for good (ADR-0119 E4)", () => {
   });
 
   it("the content's freezers: Fumiko's kitchen on P0 (the fridge's box)", () => {
-    const freezers = FOODHALL_SOLID_PROPS.filter((p) => p.hide === "freezer");
+    const freezers = ALCHEMIA_PROPS.filter((p) => p.hide === "freezer");
     expect(freezers).toHaveLength(1);
+    // Last, so no id of Alchemia's props before it moves.
+    expect(ALCHEMIA_PROPS.at(-1)).toBe(freezers[0]);
     expect(freezers[0]!.solid).toBe(true);
     expect(freezers[0]!.prisms).toHaveLength(1);
   });

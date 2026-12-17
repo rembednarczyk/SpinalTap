@@ -265,16 +265,17 @@ export const MALL_PROPS: readonly StaticProp[] = lazyArray(() => [...mallSolidPr
 
 /**
  * The food hall's kitchens on P3 a prop per tile, Fumiko's second place and P0's landmark (ADR-0093
- * O3), the boxes of the game's models in both, and Fumiko's freezer (ADR-0119 E4) last: Alchemia's last solids.
+ * O3), the boxes of the game's models in both last: Alchemia's last solids.
  */
 export const FOODHALL_SOLID_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...tiledSolidProps(KITCHENS(), 12),
   solidProp(FUMIKO_P0()),
   solidProp(LANDMARK()),
   solidProp(modelBoxes([...FOODHALL_PROPS, ...LANDMARK_PROPS])),
-  // Fumiko's freezer (ADR-0119 E4): the fridge's own box, drawn and solid with her place, a body's hiding place.
-  { ...solidProp([piece(FUMIKO_FREEZER, "machine", true)]), hide: "freezer" },
 ]);
+
+/** Fumiko's freezer (ADR-0119 E4): the fridge's own box, drawn and solid with her place, a body's hiding place. */
+const FUMIKO_FREEZER_PROP = lazy((): StaticProp => ({ ...solidProp([piece(FUMIKO_FREEZER, "machine", true)]), hide: "freezer" }));
 
 /**
  * The square before the front (C5): its podium, stairs, fountain, kiosks, tables and chairs and the
@@ -388,6 +389,8 @@ export const ALCHEMIA_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...DEPTAK_NIGHT_SOLID_PROPS,
   // Ren's camp and the services on the pavilion's roof (23.11, `docs/lokacje/alchemia-pawilon-dach.md`), last, so every id above stays.
   ...PAVILION_ROOF_PROPS,
+  // Fumiko's freezer (ADR-0119 E4), last, so every id above stays.
+  FUMIKO_FREEZER_PROP(),
 ]);
 
 /** The ground dug out under Alchemia. */
