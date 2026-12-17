@@ -4324,7 +4324,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1465 Dół w jezdni 3 Maja (rów z NMT)
 - Ważność: S3 · Zasięg: Niecała, 3 Maja (−95…−90; 240–253), zebra w300663418
 - Opis: Teren do 2,3 m poniżej sąsiedniej jezdni (−6,7 wobec −4,4). NMT ma tu rów do 5 m, NMPT pokazuje poziom ulicy: błąd danych NMT. Poprawka: wyrównać do sąsiadów i dopisać wpis T. Kurator proponuje kontrolę skanu road-terrain-pit (punkt nawierzchni niższy o >1 m od obu sąsiadów w 5 m; baza 14, w tym 6 na 3 Maja).
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: dane mapy (Niecała)
 
 ### G-1466 Brak pasa ruchu na 39 m 3 Maja (w186145863)
@@ -4336,7 +4336,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1467 Karta Niecałej: adres Collegium Medicum i odstępstwa
 - Ważność: S4 · Zasięg: karta dzielnicy Niecała
 - Opis: Collegium Medicum to Radziwiłłowska 11, nie „przy Staszica”. Punkt „Odstępstwa: do oceny kuratora” zastąpić odsyłaczem do T-401.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: docs
 
 ### G-1468 Paski gołej ziemi na szwie z=160 przy SPSK1
