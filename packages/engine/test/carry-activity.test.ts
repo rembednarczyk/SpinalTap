@@ -60,13 +60,13 @@ const gap = (scene: Scene, rig: CharacterRig, kind: string): [number, number] =>
 };
 
 /** A figure of the views: steps `seconds` at `speed` ahead, noting the most the hips and the head (from the root) moved in a frame. */
-const walker = (wired: boolean, id = 5) => {
+const walker = (wired: boolean, id = 5, umbrella = false) => {
   const { scene, views, activities, camera } = setup(wired);
   let t: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
   views.spawn(id, { kind: "npc", preset: "civilian", look: 0 }, t);
   const rig = views.rigOf(id)!;
   // As under an imported model, which shows no umbrella: the procedural figure's hold of it lets go.
-  rig.leftHold = null;
+  if (!umbrella) rig.leftHold = null;
   const local = (): [Vector3, Vector3] => [hipsOf(rig).subtract(worldOf(rig.root)), worldOf(rig.head).subtract(worldOf(rig.root))];
   let [hips, head] = local();
   const state = { worst: 0 };
@@ -137,5 +137,23 @@ describe("carrying a load (ADR-0128 stage 1)", () => {
     expect(place.mock.calls.length).toBe(near + 1);
     expect(Math.max(...gap(w.scene, w.rig, "crate"))).toBeLessThan(HOLD);
     place.mockRestore();
+  });
+
+  it.each(["carry_bag", "carry_box"] as const)("%s under an umbrella: the left hand keeps it up, the right holds the load (ADR-0041)", (activity) => {
+    const w = walker(true, 5, true);
+    const hold = w.rig.leftHold!;
+    expect(hold).not.toBeNull();
+    w.activities.set(5, activity);
+    const checks: number[] = [];
+    const check = (): void => {
+      checks.push(Math.abs(w.rig.armL.rotation.x - hold[0]), Math.abs(w.rig.elbowL.rotation.x - hold[1]));
+      const [, right] = gap(w.scene, w.rig, activity === "carry_bag" ? "bag" : "crate");
+      expect(right).toBeLessThan(HOLD);
+    };
+    w.run(0.5, 0);
+    w.run(1, 0, check);
+    w.run(0.4, 1.3);
+    w.run(1, 1.3, check);
+    expect(Math.max(...checks)).toBeLessThan(1e-6);
   });
 });
