@@ -102,7 +102,7 @@ Najpierw A i B (zgłoszenie: chód w bok, chód w kucki), potem D (broń w ruchu
 ## Kandydaci animacji
 Klipy z Dysku (16.12), które pasowałyby do gry, a nie są jeszcze wdrożone. Zgłasza agent przy imporcie, decyzję podejmuje użytkownik.
 1. Wdrożone w etapie B (ADR-0090 p. 16) dla postaci z pistoletem w ręce. `pistol/Pistol Kneel To Stand` (z `Pistol Kneeling Idle`): wstawanie zaczyna się od klęku na kolano, a „Crouch To Stand” z etapu A od głębszego przysiadu (biodra 11 cm wyżej, przeskok na początku wstawania); dla postaci z pistoletem także klęk z pistoletem.
-2. `Action Adventure Pack/stand to cover`, `left cover sneak`, `right cover sneak`, `cover to stand`: wejście za osłonę i krok wzdłuż niej dla strzelców z ADR-0089 i gracza przy niskiej osłonie.
+2. Obraz wdrożony w ADR-0129 etap 1 (`Transform.cover`, podgląd `?cover=low|high`), w grze czeka na etap 2 (sim). `Action Adventure Pack (1)/stand to cover (2)` (wejście za osłonę niską), `cover to stand` (wyjście z niej), `left cover sneak`, `right cover sneak` (krok wzdłuż osłony wysokiej). Warianty `stand to cover` i `cover to stand (2)` (osłona wysoka) nie są w tablicy.
 3. Wdrożone w etapie B (ADR-0090 p. 16). `Action Adventure Pack/falling to roll`: przewrót po lądowaniu z wysoka w biegu (dziś twarde lądowanie albo proceduralny przysiad).
 4. `Farming Pack/holding idle`, `holding walk`, `holding turn left/right`: postój i chód z czymś w rękach (torba, skrzynka) dla przechodniów z zakupami (H6).
 5. `Farming Pack/box idle`, `box walk arc`, `box turn`: postój, chód i obrót ze skrzynką przed sobą (tragarze na targu); wymaga czynności „carry” w ADR-0040 (core i sim).

@@ -17,6 +17,7 @@ import { type QualityTier, WET_PRESETS, qualityTier } from "../npr/quality";
 import { ToonMaterials } from "../npr/toon-material";
 import { Atmosphere } from "./atmosphere";
 import { syncWake } from "./clips/wake-clip";
+import type { CoverPreview } from "./clips/cover-preview";
 import { CharacterActivities } from "./character-activities";
 import { type CharacterDescriptor, CharacterViews, isFallenWeapon } from "./character-views";
 import { CityKitLoader } from "./city-kit-loader";
@@ -54,6 +55,8 @@ export type { GameplayFxEvent } from "./screen-fx";
 export type { MetroRideView } from "./metro-ride";
 
 export interface RendererOptions {
+  /** The followed figure goes in and out of cover on a loop (ADR-0129 stage 1: `?cover=low|high`, nothing in the game sets it yet). */
+  readonly coverPreview?: CoverPreview;
   /**
    * URL of the city kit (ADR-0022). Skinned blocks are drawn from it once it loads; until
    * then, and without it, they are plain boxes.
@@ -105,9 +108,11 @@ const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string
 
 /**
  * What the quality allows the characters: model files in memory (ADR-0076 stage 4b) and the struck's
- * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included.
+ * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included;
+ * and the cover preview when asked for (ADR-0129 stage 1).
  */
-const charactersOf = (tier: QualityTier, map: MapCitySlot) => ({
+const charactersOf = (tier: QualityTier, map: MapCitySlot, coverPreview: CoverPreview | undefined) => ({
+  ...(coverPreview ? { coverPreview } : {}),
   modelFiles: tier.modelFiles,
   ragdolls: {
     budget: tier.ragdolls,
@@ -227,7 +232,7 @@ export class BabylonRenderer implements RenderPort {
       lift: this.map.liftAt,
       rungs: (x, y, z) => rungsNear(this.props.ladderViews(), x, y, z),
       wall: wallProbe(scene, (m) => this.props.isBlocker(m), () => this.wallRay),
-      ...charactersOf(tier, this.map),
+      ...charactersOf(tier, this.map, options.coverPreview),
     });
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
