@@ -39,6 +39,9 @@ krakowskie-2-0 274,-24
 krakowskie-2-1 249,-7
 nabrzeze-1-1 2681,297
 nabrzeze-1-1 2664,308
+podwale-0-0 882,-130
+podwale-0-0 780,-47
+podwale-0-1 766,-20
 podzamcze-0-0 624,175
 podzamcze-0-0 718,228
 podzamcze-0-0 642,278
@@ -57,7 +60,6 @@ podzamcze-1-1 806,382
 podzamcze-1-1 839,439
 podzamcze-1-1 743,539
 podzamcze-2-0 936,220
-podzamcze-2-0 1080,247
 podzamcze-2-1 974,460
 podzamcze-2-2 1075,675
 podzamcze-2-2 1075,710
@@ -132,6 +134,7 @@ stare-miasto-1-0 647,-56
 stare-miasto-1-0 632,-53
 stare-miasto-1-1 680,-37
 stare-miasto-1-1 680,-22
+stare-miasto-1-1 751,6
 stare-miasto-1-1 610,9
 stare-miasto-1-1 669,15
 stare-miasto-1-1 621,23

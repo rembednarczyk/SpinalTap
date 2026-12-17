@@ -1,2 +1,4 @@
 # walk-blocked: grid 10 m (x,z = the square's corner at its least x and z)
+podwale-1-1 1060,80
+podwale-1-1 1070,150
 podzamcze-1-0 780,190

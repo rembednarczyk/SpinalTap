@@ -75,9 +75,12 @@ describe("flights' ramps in the city (G-236)", () => {
   const game = (x: number, z: number) => terrainHeightAt(SHAPED_TERRAIN.get(chunkAt(x, z).id)!, x, z);
 
   it("ramps the cathedral's portal steps w66335060 from their foot on the square up 7 risers", () => {
-    // The flight and the landing past its top.
-    expect(FLIGHT_RAMPS).toHaveLength(2);
-    const { a, b, ya, yb } = FLIGHT_RAMPS.find((r) => r.ya !== r.yb)!;
+    // The flight and the landing past its top. The other two are Podwale's raw steps w1021530105 (778.3; -13.5), 0.47 m
+    // up on the terrain falling the other way (ADR-0114, to the curator's review).
+    const cathedral = FLIGHT_RAMPS.filter((r) => r.a.x < 700);
+    expect(cathedral).toHaveLength(2);
+    expect(FLIGHT_RAMPS.filter((r) => r.a.x >= 760).map((r) => r.a.x)).toEqual([780.4, 778.3]);
+    const { a, b, ya, yb } = cathedral.find((r) => r.ya !== r.yb)!;
     expect([a.x, a.z, b.x, b.z]).toEqual([597.3, -185.3, 603.5, -184.6]);
     expect(yb - ya).toBeCloseTo(7 * STEP_RISE, 6);
     // The foot stays on the square's terrain; the top climbs 0.76 of 1.12 m: the grid row 2.1 m off

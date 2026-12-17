@@ -86,6 +86,17 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     highlights: { hue: 38, density: 30, saturation: 24 },
     wet: "#f0e4da",
   },
+  // Podwale, raw (ADR-0114, after E5): Stare Miasto's cold cyan below its walls, dimmer, until its full card.
+  podwale: {
+    fog: "#101a21",
+    ambient: "#2f384d",
+    rim: "#7fe6ff",
+    rimWeight: 0.4,
+    saturation: -18,
+    shadows: { hue: 192, density: 34, saturation: 24 },
+    highlights: { hue: 38, density: 10, saturation: 8 },
+    wet: "#dcecef",
+  },
 };
 
 /** Seconds a change of district takes to blend through. */
