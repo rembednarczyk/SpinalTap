@@ -109,6 +109,13 @@ export class ActivityProps {
     const l = Vector3.TransformCoordinates(rig.wristL.computeWorldMatrix(true).getTranslation(), inv);
     const r = Vector3.TransformCoordinates(rig.wristR.computeWorldMatrix(true).getTranslation(), inv);
     const size = kind === "bag" ? BAG : CRATE;
+    // The left hand holds an umbrella up (ADR-0041): the load hangs from the right one alone, square to the figure.
+    if (rig.leftHold) {
+      node.position.set(r.x, r.y + LOAD_GRIP - size.h / 2, r.z);
+      node.rotation.y = 0;
+      node.scaling.x = 1;
+      return;
+    }
     const mid = l.add(r).scale(0.5);
     if (kind === "bag") mid.y = Math.max(l.y, r.y) + LOAD_GRIP - size.h / 2;
     node.position.copyFrom(mid);

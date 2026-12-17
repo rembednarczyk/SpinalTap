@@ -1,10 +1,11 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { ActivityId, Transform } from "@seki/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Scene, type TransformNode, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
+import { ActivityProps } from "../src/renderer/activity-props";
 import { CharacterActivities } from "../src/renderer/character-activities";
 import type { CharacterRig } from "../src/renderer/character-rig";
 import { CharacterViews } from "../src/renderer/character-views";
@@ -36,7 +37,7 @@ const setup = (wired: boolean) => {
     lift: () => 0,
     ...(wired ? { pose: (id: number, rig: CharacterRig, speed: number, dt: number, retarget: unknown, clock: number) => activities.apply(id, rig, speed, dt, retarget as null, clock) } : {}),
   });
-  return { scene, views, activities };
+  return { scene, views, activities, camera };
 };
 
 const worldOf = (n: TransformNode): Vector3 => n.computeWorldMatrix(true).getTranslation();
@@ -59,28 +60,28 @@ const gap = (scene: Scene, rig: CharacterRig, kind: string): [number, number] =>
 };
 
 /** A figure of the views: steps `seconds` at `speed` ahead, noting the most the hips and the head (from the root) moved in a frame. */
-const walker = (wired: boolean, id = 5) => {
-  const { scene, views, activities } = setup(wired);
+const walker = (wired: boolean, id = 5, umbrella = false) => {
+  const { scene, views, activities, camera } = setup(wired);
   let t: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
   views.spawn(id, { kind: "npc", preset: "civilian", look: 0 }, t);
   const rig = views.rigOf(id)!;
   // As under an imported model, which shows no umbrella: the procedural figure's hold of it lets go.
-  rig.leftHold = null;
+  if (!umbrella) rig.leftHold = null;
   const local = (): [Vector3, Vector3] => [hipsOf(rig).subtract(worldOf(rig.root)), worldOf(rig.head).subtract(worldOf(rig.root))];
   let [hips, head] = local();
   const state = { worst: 0 };
-  const run = (seconds: number, speed: number, each?: () => void): void => {
+  const run = (seconds: number, speed: number, each?: () => void, dt = DT): void => {
     for (let i = 0; i < seconds / DT; i++) {
-      t = { ...t, position: { x: 0, y: 0, z: t.position.z + speed * DT }, speed };
+      t = { ...t, position: { x: 0, y: 0, z: t.position.z + speed * dt }, speed };
       views.move(id, t);
-      views.update(DT);
+      views.update(dt);
       const [h, n] = local();
       state.worst = Math.max(state.worst, Vector3.Distance(h, hips), Vector3.Distance(n, head));
       [hips, head] = [h, n];
       each?.();
     }
   };
-  return { scene, rig, activities, run, state };
+  return { scene, rig, activities, camera, run, state };
 };
 
 /** The rig's joint turns, rounded, for a figure drawn the same way twice. */
@@ -118,5 +119,50 @@ describe("carrying a load (ADR-0128 stage 1)", () => {
       b.run(s, v);
       expect(jointsOf(a.rig)).toEqual(jointsOf(b.rig));
     }
+  });
+
+  it("a load past the props' draw distance is not placed each frame, and is held again on coming near (G-1401)", () => {
+    const place = vi.spyOn(ActivityProps.prototype, "holdLoad");
+    const w = walker(true);
+    w.activities.set(5, "carry_box");
+    w.run(1, 0);
+    const near = place.mock.calls.length;
+    expect(near).toBeGreaterThan(20);
+    // Past the props (16 m), within the characters' draw distance (60 m): the figure is still posed.
+    w.camera.set(0, 2, -35);
+    w.run(1, 1.3);
+    expect(place.mock.calls.length).toBe(near);
+    w.camera.set(0, 2, w.rig.root.position.z - 4);
+    w.run(DT, 1.3);
+    expect(place.mock.calls.length).toBe(near + 1);
+    expect(Math.max(...gap(w.scene, w.rig, "crate"))).toBeLessThan(HOLD);
+    place.mockRestore();
+  });
+
+  it.each(["carry_bag", "carry_box"] as const)("%s under an umbrella: the left hand keeps it up, the right holds the load (ADR-0041)", (activity) => {
+    const w = walker(true, 5, true);
+    const hold = w.rig.leftHold!;
+    expect(hold).not.toBeNull();
+    w.activities.set(5, activity);
+    const checks: number[] = [];
+    const check = (): void => {
+      checks.push(Math.abs(w.rig.armL.rotation.x - hold[0]), Math.abs(w.rig.elbowL.rotation.x - hold[1]));
+      const [, right] = gap(w.scene, w.rig, activity === "carry_bag" ? "bag" : "crate");
+      expect(right).toBeLessThan(HOLD);
+    };
+    w.run(0.5, 0);
+    w.run(1, 0, check);
+    w.run(0.4, 1.3);
+    w.run(1, 1.3, check);
+    expect(Math.max(...checks)).toBeLessThan(1e-6);
+  });
+
+  it("a load set before a frame that moves no time is still held once time moves (a frozen game on the simulation's clock)", () => {
+    const w = walker(true, 5, true);
+    w.activities.set(5, "carry_bag");
+    w.run(0.2, 0, undefined, 0);
+    expect(w.activities.activityOf(5)).toBe("carry_bag");
+    w.run(1, 1.3);
+    expect(gap(w.scene, w.rig, "bag")[1]).toBeLessThan(HOLD);
   });
 });

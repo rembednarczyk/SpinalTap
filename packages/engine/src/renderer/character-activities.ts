@@ -135,7 +135,8 @@ export class CharacterActivities {
     if (showing) layClips(rig, b, w, d.stride);
     rig.doing = showing ? doingOf(d.blend) : [];
     if (!showing) {
-      this.forget(id);
+      // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
+      if (dt > 0 || d.blend.target === null) this.forget(id);
       return;
     }
     this.updateProps(d, rig, retarget);
@@ -156,8 +157,9 @@ export class CharacterActivities {
     for (const h of d.props) {
       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
       if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
+      // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
+      if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
       // The cigarette glows as the hand brings it to the lips (the smoking clip's drags).
-      if (isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
       this.props.update(rig, h.kind === "stool" ? h.node : null, h.tip, h.tip ? 0.35 + 0.65 * handAtLips(rig) : 0);
     }
   }

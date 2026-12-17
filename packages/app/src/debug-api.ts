@@ -1,6 +1,6 @@
 import { type ActivityId, type BreachDaemonId, type DomainEvents, type DomainState, EMPTY_INPUT, type InputFrame, type MetroStationId, formatClock } from "@seki/core";
 import type { PerfSample, PreviewState } from "@seki/engine";
-import { type FixedStepLoop, clinicPoint, koiPoint, w3 } from "@seki/sim";
+import { type Entity, type FixedStepLoop, clinicPoint, koiPoint, w3 } from "@seki/sim";
 import type { UiStore } from "@seki/ui";
 import type { GameSession } from "./game-session";
 
@@ -20,6 +20,12 @@ export interface DebugApi {
    * only in the next one, so a shot waits for this to grow past its value after the step.
    */
   frames?: () => number;
+  /**
+   * The characters, the crowd and the cars on the simulation's clock (ADR-0128 stage 2), the film grain held: a
+   * frame moves their walks, eases and idles by the steps since the one before, none in a frozen game, so a
+   * snapshot of moving figures comes out the same each frame and each run. Off: on the browser's clock again.
+   */
+  simClock?: (on: boolean) => void;
   /** Renders of the wet-asphalt probe so far, null on low quality without one (G-114). */
   probeRenders?: () => number | null;
   state(): {
@@ -52,6 +58,8 @@ export interface DebugApi {
   perf(): PerfSample;
   /** The street's cars round the player (ADR-0050): where each is, its heading and speed (m/s). */
   cars(): { x: number; y: number; z: number; yaw: number; speed: number }[];
+  /** The characters doing something (ADR-0040, a carry of ADR-0128 too), where they are and how fast they go: the e2e finds a carrier by it. */
+  doing(): { id: number; activity: ActivityId; x: number; y: number; z: number; speed: number }[];
   /** Sets the damage (0..1) of the car she drives (ADR-0097 §5; the smoke's screenshots); false on foot. */
   damageCar(damage: number): boolean;
   setPaused(paused: boolean): void;
@@ -117,6 +125,10 @@ const FRAMES: Readonly<Record<PlaceFrame, (x: number, y: number, z: number) => {
 /** Shortest turn from `a` to `b`, radians. */
 const turn = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
+/** A character doing something, for `doing()`: none without an activity. */
+const doingOf = (e: Entity): ReturnType<DebugApi["doing"]> =>
+  e.activity ? [{ id: e.id, activity: e.activity, x: e.position.x, y: e.position.y, z: e.position.z, speed: Math.hypot(e.velocity?.x ?? 0, e.velocity?.z ?? 0) }] : [];
+
 export const createDebugApi = (
   session: GameSession,
   ui: UiStore,
@@ -162,6 +174,7 @@ export const createDebugApi = (
   cars() {
     return [...session.sim.world].filter((e) => e.vehicle !== undefined).map((e) => ({ x: e.position.x, y: e.position.y, z: e.position.z, yaw: e.yaw, speed: e.vehicle!.v }));
   },
+  doing: () => [...session.sim.world].flatMap(doingOf),
   damageCar(damage) {
     const car = [...session.sim.world].find((e) => e.id === session.sim.session.driving)?.car;
     if (!car) return false;

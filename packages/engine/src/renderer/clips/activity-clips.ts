@@ -135,9 +135,11 @@ export const layCarryClip = (rig: CharacterRig, activity: "carry_bag" | "carry_b
   const seed = figureSeed(rig);
   const c = CARRY[activity];
   const arms = rig.handsBusy ? 0 : 1;
+  // A hand holding an umbrella keeps holding it up (ADR-0041): the load goes in the other one (`holdLoad`).
+  const hands: [number, number] = [rig.leftHold ? 0 : arms, arms];
   // Both laid over the turns of the walk under them, so the stand replaces the walk's chest and head instead of turning on from them.
   const over = { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() };
-  layPose(rig, sampleBody(c.walk, t + seed * c.walk.cycle, true), w, [arms, arms], false, { legs: false, depth: 0, over });
+  layPose(rig, sampleBody(c.walk, t + seed * c.walk.cycle, true), w, hands, false, { legs: false, depth: 0, over });
   const still = w * (1 - stride);
-  if (still > 1e-3) layPose(rig, sampleBody(c.stand, t + seed * c.stand.cycle, true), still, [arms, arms], false, { over });
+  if (still > 1e-3) layPose(rig, sampleBody(c.stand, t + seed * c.stand.cycle, true), still, hands, false, { over });
 };
