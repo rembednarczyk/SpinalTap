@@ -28,8 +28,11 @@ const findRightingError = (c: Json): string | null => {
 const findControlsError = (c: unknown): string | null =>
   isObject(c) && isNum(c.throttle) && c.throttle >= 0 && c.throttle <= 1 && isNum(c.brake) && c.brake >= 0 && c.brake <= 1 && isUnit(c.steer) && typeof c.handbrake === "boolean" ? null : "car controls";
 
-/** The bodies a saved car may have: the street's drivable ones and Tessen's patrol car on repulsors (v55, ADR-0116). */
-const SAVED_MODELS: readonly VehicleModel[] = [...VEHICLE_MODELS.filter(isDrivable), "tessen-hover"];
+/**
+ * The bodies a saved car may have: the street's drivable ones, Tessen's patrol car on repulsors (v55, ADR-0116) and the
+ * civilian hovercar (ADR-0116 stage 7a: a value more, no field, so a save of before reads as it did).
+ */
+const SAVED_MODELS: readonly VehicleModel[] = [...VEHICLE_MODELS.filter(isDrivable), "tessen-hover", "cyber-hover"];
 
 /** A car on repulsors (v55): no wheels, one compression a pod (or null out of reach), the air brake 0..1; on wheels four wheels and neither. */
 const findDriveError = (c: Json, model: VehicleModel): string | null => {

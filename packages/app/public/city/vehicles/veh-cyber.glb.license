@@ -1,0 +1,12 @@
+SPDX-FileCopyrightText: Karol Miklas (https://sketchfab.com/karolmiklas)
+SPDX-License-Identifier: CC-BY-SA-4.0
+
+veh-cyber.glb is a changed version of "(FREE) Cyberpunk Hovercar" by Karol Miklas
+(https://sketchfab.com/3d-models/free-cyberpunk-hovercar-3205b1075bb44ffc826bce0c2a04d74c),
+licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+
+Changed for Seki Senshi: a civilian hovercar of the street's traffic, fitted to the game's body (4.7 m), its rings'
+undersides on the physics' hover; simplified from 87 thousand triangles to 2.5 thousand (near), 0.35 thousand
+(phone) and 0.11 thousand (far) and recoloured on the city kit's palette (the body in the street's paints, the rings'
+hoops violet); the scene's ground left out. This file is shared under the same licence, CC BY-SA 4.0. The other
+models of the game are not part of this work.

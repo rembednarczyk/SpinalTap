@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BODY_SHARES, VEHICLE_MODELS, VEHICLE_SIZE, bodiesOf, bodyOf, bodySpec, driverSeat, isDrivable, seedHash, vehicleSpec } from "../src";
+import { BODY_SHARES, CYBER_HOVER, HOVER_ONE_IN, VEHICLE_MODELS, VEHICLE_SIZE, bodiesOf, bodyOf, bodySpec, driverSeat, isDrivable, propulsionOf, seedHash, trafficBodyOf, vehicleSpec } from "../src";
 
 /**
  * The Datsun 240K GT on a body of its own (the user's decision of 4.12, ADR-0058): the real car's 4.46 x 1.63 m,
@@ -38,5 +38,29 @@ describe("the Datsun's own body (4.12)", () => {
     expect(Object.keys(BODY_SHARES)).toEqual(["sedan"]);
     expect(bodiesOf("sedan")).toEqual(["sedan", "datsun"]);
     expect(bodiesOf("van")).toEqual(["van"]);
+  });
+});
+
+describe("the civilian hovercar's share of the traffic (ADR-0116 stage 7a)", () => {
+  const tints = Array.from({ length: 6000 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
+
+  it("gives one in 30 of the lanes' sedans and hatchbacks the hovercar's body, and leaves every other draw to bodyOf", () => {
+    for (const drawn of ["sedan", "hatchback"] as const) {
+      const share = tints.filter((t) => trafficBodyOf(drawn, t) === "cyber-hover").length / tints.length;
+      expect(share).toBeGreaterThan(0.8 / HOVER_ONE_IN);
+      expect(share).toBeLessThan(1.2 / HOVER_ONE_IN);
+    }
+    for (const t of tints) if (trafficBodyOf("sedan", t) !== "cyber-hover") expect(trafficBodyOf("sedan", t)).toBe(bodyOf("sedan", t));
+    for (const m of ["taxi", "van", "delivery", "trolleybus"] as const) for (const t of tints.slice(0, 500)) expect(trafficBodyOf(m, t)).toBe(m);
+  });
+
+  it("is a body on three repulsors whose box is its drawn size, out of the street's list (a share, not a draw)", () => {
+    expect(propulsionOf("cyber-hover")).toBe("hover");
+    expect(bodySpec("cyber-hover")).toBe(CYBER_HOVER);
+    expect(CYBER_HOVER.repulsors.pods).toHaveLength(3);
+    expect(CYBER_HOVER.half.x * 2).toBeCloseTo(VEHICLE_SIZE["cyber-hover"].width, 2);
+    expect(CYBER_HOVER.half.z * 2).toBeCloseTo(VEHICLE_SIZE["cyber-hover"].length, 2);
+    expect(CYBER_HOVER.repulsors.hover + CYBER_HOVER.half.y * 2).toBeCloseTo(VEHICLE_SIZE["cyber-hover"].height, 1);
+    expect(VEHICLE_MODELS).not.toContain("cyber-hover");
   });
 });

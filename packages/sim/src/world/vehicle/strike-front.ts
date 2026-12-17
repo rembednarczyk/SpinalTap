@@ -27,6 +27,9 @@ const FRONTS: Readonly<Partial<Record<VehicleModel, StrikeFront>>> = {
   datsun: { edge: 0.75, bonnet: 1.3, screen: 0.95, roof: 1.375 },
   trolleybus: { edge: 2.9, bonnet: 0, screen: 2.9, roof: 3.4 },
   "tessen-hover": { edge: 1.0, bonnet: 1.2, screen: 1.25, roof: 1.88 },
+  // The civilian hovercar's high nose at its hover of 0.35 m (ADR-0116 stage 7a, measured on its bake): its edge
+  // 1.0 m up, its canopy's foot 1.4 m behind it at 1.5 m, its top 1.9 m.
+  "cyber-hover": { edge: 1.0, bonnet: 1.4, screen: 1.5, roof: 1.9 },
 };
 
 export const frontOf = (model: VehicleModel): StrikeFront => FRONTS[model] ?? SPORTS;
