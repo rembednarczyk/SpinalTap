@@ -57,7 +57,26 @@ const setup = async (size: readonly [number, number]) => {
     const tan = Math.tan(camera.camera.fov / 2);
     return p.z > 0 && p.y / p.z > -tan && p.y / p.z < tan && Math.abs(p.x / p.z) < tan * (size[0] / size[1]);
   };
-  return { scene, camera, kit, step, at, inFrame };
+  /**
+   * Over every bone of both hands: the nearest to the crosshair, on the screen in halves of the
+   * frame's height, and the nearest to the eye along the view (m).
+   */
+  const clearance = (): { readonly centre: number; readonly near: number } => {
+    const inv = camera.camera.getWorldMatrix().clone().invert();
+    const tan = Math.tan(camera.camera.fov / 2);
+    let centre = Infinity;
+    let near = Infinity;
+    for (const side of ["r", "l"] as const) {
+      const hand = kit.hands.handBone(side)!;
+      for (const n of [hand, ...(hand.getDescendants(false) as TransformNode[])]) {
+        const p = Vector3.TransformCoordinates(n.computeWorldMatrix(true).getTranslation(), inv);
+        near = Math.min(near, p.z);
+        if (p.z > 0) centre = Math.min(centre, Math.hypot(p.x / p.z, p.y / p.z) / tan);
+      }
+    }
+    return { centre, near };
+  };
+  return { scene, camera, kit, step, at, inFrame, clearance };
 };
 
 describe("bare fists in FPP (ADR-0125 etap 3)", () => {
@@ -65,7 +84,14 @@ describe("bare fists in FPP (ADR-0125 etap 3)", () => {
     ["desktop", [1280, 720]],
     ["phone", [844, 390]],
   ] as const)("%s: both fists show up in the fight, nothing in them; the guard raises them before the face", async (_, size) => {
-    const { scene, camera, kit, step, at, inFrame } = await setup(size);
+    const { scene, camera, kit, step, at, inFrame, clearance } = await setup(size);
+    // The fists leave the crosshair free (a quarter of the frame's half height round it) and stay
+    // off the near plane, in the stance and in the guard (the verifier's measure: 0.29-0.47, z >= 0.098).
+    const clear = (pose: string) => {
+      const c = clearance();
+      expect(c.centre, `${pose}: a hand over the crosshair`).toBeGreaterThanOrEqual(0.25);
+      expect(c.near, `${pose}: a hand at the near plane`).toBeGreaterThanOrEqual(0.04);
+    };
     step();
     expect(kit.hands.drawn.every((m) => m.isEnabled())).toBe(true);
     // No gun and no melee weapon in the view, nor their stand-ins.
@@ -76,12 +102,14 @@ describe("bare fists in FPP (ADR-0125 etap 3)", () => {
     // Right fist right of the middle, left fist left.
     expect(at("r").x).toBeGreaterThan(0.04);
     expect(at("l").x).toBeLessThan(-0.04);
+    clear("stance");
     const low = at("r");
     step({ ...standing, guard: 1 });
     const up = at("r");
     expect(up.y).toBeGreaterThan(low.y + 0.03);
     expect(up.z).toBeLessThan(low.z);
     for (const side of ["r", "l"] as const) expect(inFrame(at(side)), `${side} guarded in the frame`).toBe(true);
+    clear("guard");
   });
 
   it("each strike throws its fist when the blow lands: the left jab, the right cross, the right hook across the middle", async () => {
