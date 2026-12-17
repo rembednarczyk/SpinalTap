@@ -15,7 +15,7 @@ import { figureSeed, layPose, rotationOf } from "./pose-lay";
  * metre ahead and back, which at a spot 0.55 m off a wall or in a queue went into the wall or the
  * next one, so its hips keep only their height and its feet step on the spot under them); at a terminal the hands work a
  * screen; in a talk the hands and the head go through gestures one after another, each figure in
- * its own order; leaning, it stands at ease; drinking, it sways drunk while the procedural arm
+ * its own order (and the market's seller and shopper theirs, ADR-0128 stage 3); leaning, it stands at ease; drinking, it sways drunk while the procedural arm
  * lifts the can. The procedural poses of these put the hands up by the
  * head on the imported models (G-731: the phone's free hand, the lean's both). Each figure at its own point of its clip. The props stay in the hands they were
  * in, so they go where the clip's hands go.
@@ -48,6 +48,20 @@ const GESTURES: readonly BodyClip[] = [
   BODY_CLIPS.talkHardNod,
   BODY_CLIPS.talkLongNod,
 ];
+/** A seller's gestures at the stall (ADR-0128 stage 3): inviting, agreeing, a shift of the weight between. */
+const SELL: readonly BodyClip[] = [
+  BODY_CLIPS.talkHappy,
+  BODY_CLIPS.idleShift,
+  BODY_CLIPS.talkAck,
+  BODY_CLIPS.talkNod,
+  BODY_CLIPS.idleShift,
+  BODY_CLIPS.talkHardNod,
+  BODY_CLIPS.talkCocky,
+];
+/** A shopper's at the stall: looking the goods over, weighing them up, unsure. */
+const BROWSE: readonly BodyClip[] = [BODY_CLIPS.idleShift, BODY_CLIPS.talkLook, BODY_CLIPS.talkShake, BODY_CLIPS.idleShift, BODY_CLIPS.talkLongNod, BODY_CLIPS.talkNo];
+/** The activities played as a run of gestures. */
+const RUNS: Partial<Readonly<Record<ActivityId, readonly BodyClip[]>>> = { talk: GESTURES, sell: SELL, browse: BROWSE };
 /** A drinker sways as the Male Drunk pack's idles do; its arms keep the procedural pose, which lifts the can. */
 const DRUNK: readonly BodyClip[] = [BODY_CLIPS.drunkIdle, BODY_CLIPS.drunkIdle2];
 /** How far of their reach from the hips the pacing's legs keep ahead, back and across: they step on the spot. */
@@ -57,16 +71,16 @@ const GESTURE_EASE = 0.3;
 
 
 /** The figure's order of the gestures: a turn of the list by its seed, every other one backwards. */
-const gestureOrder = (seed: number): BodyClip[] => {
-  const n = GESTURES.length;
+const gestureOrder = (list: readonly BodyClip[], seed: number): BodyClip[] => {
+  const n = list.length;
   const start = Math.floor(seed * n);
   const back = Math.floor(seed * 2 * n) % 2 === 1;
-  return Array.from({ length: n }, (_, i) => GESTURES[(start + (back ? n - i : i)) % n]!);
+  return Array.from({ length: n }, (_, i) => list[(start + (back ? n - i : i)) % n]!);
 };
 
-/** The talk at `t` seconds: the gesture it is in, eased from the end of the one before. */
-const talkFrame = (seed: number, t: number): BodyFrame => {
-  const order = gestureOrder(seed);
+/** A run of gestures at `t` seconds: the gesture it is in, eased from the end of the one before. */
+const gestureFrame = (list: readonly BodyClip[], seed: number, t: number): BodyFrame => {
+  const order = gestureOrder(list, seed);
   const total = order.reduce((a, c) => a + c.cycle, 0);
   let at = (((t + seed * total) % total) + total) % total;
   let i = 0;
@@ -81,7 +95,8 @@ const talkFrame = (seed: number, t: number): BodyFrame => {
 /** The frame of `activity` for this figure at `t` seconds into it, or null when it has no clip. */
 export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number): BodyFrame | null => {
   const seed = figureSeed(rig);
-  if (activity === "talk") return talkFrame(seed, t);
+  const run = RUNS[activity];
+  if (run) return gestureFrame(run, seed, t);
   if (activity === "drink") {
     const clip = DRUNK[Math.floor(seed * DRUNK.length)]!;
     return sampleBody(clip, t + seed * clip.cycle, true);
