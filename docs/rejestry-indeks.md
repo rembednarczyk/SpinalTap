@@ -5,7 +5,8 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (0):
+Glitche w naprawie i w PR (1):
+- G-1398 · S4 · w PR · QA (testy przekrojowe) · Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-1350 · S2 · zgłoszone · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
@@ -90,7 +91,7 @@ Decyzje z 7 dni do 17.12 (69):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (598: ID · ważność · status · pakiet · tytuł)
+## Glitche (600: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -675,7 +676,7 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1395 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Balans ucieczki na poziomach 1–2 z dołączającymi radiowozami niezmierzony
 - G-1396 · S4 · zgłoszone · UI / HUD (app) · PoliceJoined: dwa patrole w jednym kroku dają dwa jednakowe komunikaty radia
 - G-1397 · S4 · zgłoszone · Simulation / ECS (sim) · police-call-system.ts blisko limitu 500 linii (491)
-- G-1398 · S4 · zgłoszone · QA (testy przekrojowe) · Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
+- G-1398 · S4 · w PR · QA (testy przekrojowe) · Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
 - G-1399 · S4 · zgłoszone · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1400 · S3 · zgłoszone · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
 - G-1401 · S4 · zgłoszone · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
@@ -689,6 +690,8 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1409 · S4 · zgłoszone · Simulation / ECS (sim) · Strzał zza kierownicy w obsadzony radiowóz daje dwa zgłoszenia i dwa toasty
 - G-1410 · S4 · zgłoszone · Simulation / ECS (sim) · Strażnik Tessen zgłasza własne potrącenie autem, a uderzony pieszo nie zgłasza
 - G-1411 · S4 · zgłoszone · Simulation / ECS (sim) · Śmierć potrąconego bez świadka, gdy graczka odjeżdża
+- G-1412 · S3 · zgłoszone · Simulation / ECS (sim) · Test „stops before Seki” nie wykrywa mutacji mijania gracza
+- G-1413 · S4 · zgłoszone · Simulation / ECS (sim) · Krok ruchu ulicznego: drive i lookAhead ok. połowy czasu, world.with w każdym k…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

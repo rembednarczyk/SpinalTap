@@ -3906,7 +3906,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1398 Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
 - Ważność: S4 · Zasięg: testy
 - Opis: W test:related pod obciążeniem (load 24) test app alchemia-ramp-traffic przekracza limit czasu; osobno przechodzi 2/2 w 21 s. Bramki ADR-0128 e1, 17.12.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: QA (testy przekrojowe)
 - Test przyjęcia: test mieści się w 75% limitu przy obciążeniu bramek
 
@@ -4001,6 +4001,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: potrącenie śmiertelne w polu widzenia świadka zgłoszone mimo odjazdu; test przy załodze
+
+### G-1412 Test „stops before Seki” nie wykrywa mutacji mijania gracza
+- Ważność: S3 · Zasięg: testy ruchu ulicznego, app/sim
+- Opis: alchemia-ramp-traffic „stops before Seki” przechodzi przy 3 mutacjach traffic-system.ts (mniejszy margines mijania, mniejszy odstęp omijania, pomijanie gracza w lookAhead), przed i po G-1398. Albo chroni inna warstwa (wypychanie ciała), albo asercja inside jest za słaba. Fixer G-1398, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: każda z 3 mutacji powoduje czerwony test
+
+### G-1413 Krok ruchu ulicznego: drive i lookAhead ok. połowy czasu, world.with w każdym kroku
+- Ważność: S4 · Zasięg: wydajność sim, ok. 40 aut przy high
+- Opis: Pomiar w alchemia-ramp-traffic: ok. połowy czasu kroku to drive i lookAhead, ok. 9% zapytania miniplex world.with tworzone w każdym kroku. Kandydat do optymalizacji (zapytania raz, przestrzenny indeks w lookAhead). Fixer G-1398, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: pomiar przed/po: krok ruchu co najmniej 30% szybszy, hash bez zmian
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
