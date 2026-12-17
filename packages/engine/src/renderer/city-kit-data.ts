@@ -1,4 +1,5 @@
 import { type BlockSkin, type BlockStyle, type BlockFront, type Vec3, mulberry32 } from "@seki/core";
+import { type KitRotor, rotorsOf } from "./kit-rotors";
 
 /**
  * The city kit (ADR-0022): buildings, vehicles and street props baked by tools/city_kit.py
@@ -41,6 +42,8 @@ export interface KitModel {
   readonly closeUp?: string;
   /** A hover's light bar's lamps (ADR-0116): [first vertex, vertex count] of its red and its cyan half, flashed in turn. */
   readonly beacon?: { readonly red: readonly [number, number]; readonly cyan: readonly [number, number] };
+  /** A drone's fans' rotors (`kit-rotors.ts`): the parts the engine spins. */
+  readonly rotors?: readonly KitRotor[];
 }
 
 /** A model's own texture (`KitModel.skin`): PNG bytes in the kit's alpha code (ADR-0022), and what of it glows. */
@@ -159,6 +162,7 @@ export const parseCityKit = (bytes: ArrayBuffer): CityKitData => {
       ...doorOf(ex.door),
       ...doorRightOf(ex.doorRight),
       ...beaconOf(ex.beacon),
+      ...rotorsOf(ex.rotors),
     });
   }
   const skins = readSkins(json, bin);

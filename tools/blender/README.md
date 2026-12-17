@@ -25,3 +25,7 @@ Zbliżenia Porsche 930 i Datsuna 240K GT (`veh-porsche-hi.glb`, `veh-datsun-hi.g
 - `bake_ao.py`: okluzja otoczenia (Cycles, 64 próbki, zasięg 0,5 m, ziemia na y = 0) pieczona w UV źródła lakieru i plastików (unikalne: 0,2 i 2,9 % tekseli dwa razy) i mnożona w ich tekstury, zanim trafią do komórek skóry. Skóra ma ten sam rozmiar (2048), gra nie płaci nic. Datsun bez AO: UV jego źródła nakładają się (92 % tekseli lakieru).
 
 Wejście i wyjście to tablice numpy (`.npz`), więc ten sam Python co reszta narzędzia (Blender 4.0 z `python3-numpy`). Przebudowa: `python3 -I tools/city_kit.py --looks DIR --out packages/app/public/city/vehicles`; dwa przebiegi dają te same bajty.
+
+## Drony miejskie (ADR-0058 etap 7, decyzja użytkownika 17.12)
+
+`tools/city_drone_rotors.py` daje płatowiec drona przez ten sam `decimate.py` (część po części, budżet według pola, normalne do 35°) i wycina wirniki wentylatorów (łopaty i piasta) jako ostatnie wierzchołki modelu z osią w `extras.rotors`; silnik je obraca (`drone-rotors.ts`). Przebudowa: `python3 -I tools/city_kit.py --drones DIR --out packages/app/public/city`; dwa przebiegi dają te same bajty.
