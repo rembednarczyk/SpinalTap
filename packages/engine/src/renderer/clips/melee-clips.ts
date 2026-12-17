@@ -82,14 +82,13 @@ const EASE_OUT = 0.2;
 
 /**
  * Where in its clip a weapon's swing is `elapsed` seconds in: the windup as the fists'
- * (`strikeTime`), then the clip's follow-through (`weaponTailOf`) up to the ease out, held there
- * while the swing fades back into the stance: a fixed frame to fade from, so the fade turns the
- * body one way only.
+ * (`strikeTime`), then over the rest of the swing the clip's follow-through as far as
+ * `weaponTailOf` lets it go.
  */
 export const weaponStrikeTime = (clip: BodyClip, elapsed: number, windup: number, recovery: number): number => {
   const hit = IMPACT.get(clip) ?? weaponImpactOf(clip);
   if (elapsed < windup) return strikeTime(clip, elapsed, windup, recovery, hit);
-  const span = Math.max(1e-3, swingEnd(windup, recovery) - EASE_OUT - windup);
+  const span = Math.max(1e-3, swingEnd(windup, recovery) - windup);
   return hit + (TAILS.get(clip) ?? weaponTailOf(clip, hit)) * Math.min(1, (elapsed - windup) / span);
 };
 

@@ -84,13 +84,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "klip biegnie w czasie wygaszenia",
-      "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
-      "tekst": "Math.min(1, (elapsed - windup) / span)",
-      "zamiana": "Math.min(1, (elapsed - windup) / (span + EASE_OUT))",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "wyjście bez granicy obrotu klatki",
       "plik": "packages/engine/src/renderer/clips/melee-clips.ts",
       "tekst": "    if (STANCE.some((s) => apart(s, chest) > TURN_MOST)) break;\n",
