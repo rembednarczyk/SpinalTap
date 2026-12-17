@@ -1,3 +1,4 @@
+import type { EntityId, Transform } from "@seki/core";
 import { type Mesh, MeshClass, type Scene, Vector3, VertexBuffer } from "../../babylon";
 import type { PointLightDef } from "../../npr/lighting";
 import type { RenderQuality } from "../../npr/quality";
@@ -7,6 +8,7 @@ import { type Drone, type DroneKind, DRONE_KINDS, type DronePose, droneFleet, dr
 import { type DroneLane, type DroneWorld, planDroneLanes } from "./drone-lanes";
 import { flashLit, lampGrowth } from "./drone-lenses";
 import { type DroneTemplate, droneTemplates } from "./drone-models";
+import { type Spun, spinBuffers, spinRotors } from "./drone-rotors";
 import type { LanePlan } from "./lane-planner";
 import { PATROL_LOD, type Patrol, patrolFade, type PatrolLane, type PatrolPose, patrolFleet, patrolPose } from "./patrol-flight";
 
@@ -64,7 +66,14 @@ export interface DroneViewsDeps {
 }
 
 /** What a slot holds: a canyon drone of a kind, or a low patrol (`watch`). */
-type SlotKind = DroneKind | "watch";
+type SlotKind = DroneKind | "watch" | "scout";
+
+/**
+ * Tessen's scout drones over her at the top of the hunt (ADR-0116 stage 7b): the simulation's entities, drawn with
+ * the low patrol's model in slots of their own on every quality, phones too, always the near model: they hang 10 m
+ * over her. As many slots as the simulation flies at most.
+ */
+const SCOUT_SLOTS = 2;
 
 /** A place in the shared buffers for one drone of a kind at one level of detail. */
 interface Slot {
@@ -75,6 +84,8 @@ interface Slot {
   shown: boolean;
   /** Where a patrol's pool was laid on the paving last (its place and radius), null for nowhere. */
   pool: { readonly x: number; readonly z: number; readonly r: number } | null;
+  /** The template with its rotors turned this frame (`drone-rotors.ts`), null without rotors. */
+  readonly spun: Spun | null;
 }
 
 /** The searchlight's key among the toon materials' point lights. */
@@ -117,6 +128,8 @@ export class DroneViews {
   private lamp: { readonly x: number; readonly z: number; readonly r: number } | null = null;
   private readonly min = new Vector3();
   private readonly max = new Vector3();
+  /** Tessen's scout drones (ADR-0116 stage 7b): where the simulation has each now. */
+  private readonly scouts = new Map<EntityId, Transform>();
 
   constructor(private readonly deps: DroneViewsDeps) {}
 
@@ -153,14 +166,29 @@ export class DroneViews {
     return this.fleet.map((d) => ({ kind: d.kind, pose: dronePose(d, this.time) }));
   }
 
+  /**
+   * A scout drone of Tessen's (ADR-0116 stage 7b) where the simulation has it: `spawn` adds it, a move of one not
+   * here is not its (false), null takes it away (true when it was here).
+   */
+  scout(id: EntityId, t: Transform | null, spawn = false): boolean {
+    if (!t) return this.scouts.delete(id);
+    if (!spawn && !this.scouts.has(id)) return false;
+    this.scouts.set(id, t);
+    return true;
+  }
+
   /** Call once per frame before rendering; `frozen` holds the time (the reference still); `slice` ms for planning (endless: at once). */
   update(dt: number, frozen: boolean, slice = Infinity): void {
-    if (DRONE_LOD[this.deps.quality].nearSlots === 0) return;
-    this.deps.lanes?.run(slice);
-    this.plan();
+    const city = DRONE_LOD[this.deps.quality].nearSlots > 0;
+    // No city drones on this quality (phones): only Tessen's scouts, when there are any or were last frame.
+    if (!city && this.scouts.size === 0 && !this.mesh?.isEnabled(false)) return;
+    if (city) {
+      this.deps.lanes?.run(slice);
+      this.plan();
+    }
     const kit = this.deps.kit();
     if (!kit) return;
-    if (this.fleet.length === 0 && this.patrols.length === 0) {
+    if (this.fleet.length === 0 && this.patrols.length === 0 && this.scouts.size === 0) {
       this.hide();
       return;
     }
@@ -213,7 +241,7 @@ export class DroneViews {
       for (const near of [true, false]) {
         const template = near ? templates[kind].near : templates[kind].far;
         for (let k = 0; k < (near ? lod.nearSlots : lod.farSlots); k++) {
-          this.slots.push({ kind, near, template, offset: total, shown: false, pool: null });
+          this.slots.push({ kind, near, template, offset: total, shown: false, pool: null, spun: spinBuffers(template) });
           total += template.vertexCount;
         }
       }
@@ -223,9 +251,13 @@ export class DroneViews {
     for (const near of [true, false]) {
       for (let k = 0; k < (near ? plod.nearSlots : plod.farSlots); k++) {
         const template = near ? watch.near : watch.far;
-        this.slots.push({ kind: "watch", near, template, offset: total, shown: false, pool: null });
+        this.slots.push({ kind: "watch", near, template, offset: total, shown: false, pool: null, spun: spinBuffers(template) });
         total += template.vertexCount;
       }
+    }
+    for (let k = 0; k < SCOUT_SLOTS; k++) {
+      this.slots.push({ kind: "scout", near: true, template: watch.near, offset: total, shown: false, pool: null, spun: spinBuffers(watch.near) });
+      total += watch.near.vertexCount;
     }
     this.positions = new Float32Array(total * 3);
     this.normals = new Float32Array(total * 3);
@@ -265,7 +297,13 @@ export class DroneViews {
       const p = { ...pose, scale: pose.scale * patrolFade(far, this.deps.quality) };
       return p.scale > 0 ? [{ kind: "watch" as SlotKind, p, dist: far, near: plod.near, draw: plod.draw, beat: d.bob }] : [];
     });
-    return [...drones, ...patrols].filter((s) => s.dist <= s.draw).sort((a, b) => a.dist - b.dist);
+    // Tessen's scouts at their size, near at any distance: the paving under them for their searchlight's pool.
+    const surface = this.patrolsPlanned?.surfaceAt;
+    const scouts = [...this.scouts.values()].map(({ position: { x, y, z }, yaw }) => {
+      const p: PatrolPose = { x, y, z, yaw, ground: surface ? surface(x, z) : y, scale: 1 };
+      return { kind: "scout" as SlotKind, p, dist: dist(p), near: Infinity, draw: Infinity, beat: 0 };
+    });
+    return [...drones, ...patrols, ...scouts].filter((s) => s.dist <= s.draw).sort((a, b) => a.dist - b.dist);
   }
 
   /** The nearest drones of each kind into its slots, near ones first; the slots left over fold away. */
@@ -304,12 +342,13 @@ export class DroneViews {
     mesh.buildBoundingInfo(this.min, this.max);
   }
 
-  /** Writes a slot's template turned by the yaw, scaled and moved to the pose; a patrol's pool after it (`placePool`). */
+  /** Writes a slot's template, its rotors spun, turned by the yaw, scaled and moved to the pose; a patrol's pool after it (`placePool`). */
   private place(slot: Slot, p: DronePose | PatrolPose, dist: number, beat: number): void {
     const c = Math.cos(p.yaw);
     const s = Math.sin(p.yaw);
-    const src = slot.template.positions;
-    const nsrc = slot.template.normals;
+    if (slot.spun) spinRotors(slot.template, this.time, beat, slot.spun);
+    const src = slot.spun?.positions ?? slot.template.positions;
+    const nsrc = slot.spun?.normals ?? slot.template.normals;
     const beam = "beam" in slot.template ? slot.template.beam * 3 : src.length;
     const scale = "scale" in p ? p.scale : 1;
     let o = slot.offset * 3;
