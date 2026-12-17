@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 
 /**
- * CI runs the specs in three groups of about equal time (ADR-0046; the job limit is 25 min).
+ * CI runs the specs in five groups of about equal time (history below, the current split at the end) (ADR-0046; the job limit is 25 min).
  * Playwright's own `--shard` splits by test count, which put every slow spec in one shard.
  * Six green runs of main on 17.11 (minutes, fastest-slowest runner; runners differ up to 1.8x):
  * group 1 npr-perf 9.2-12.7, gpu-queue 2.2-3.4, models 0.9-1.5, together 12.4-17.6; group 2
@@ -53,25 +53,41 @@ const PORT = Number(process.env.E2E_PORT ?? 4173);
  * each line a frame apart (1-2 s a frame under SwiftShader, 19 clicks in smoke's first talk); since it clicks
  * them in one task, smoke without a retry takes about 430 s there and group 2 about 1240 s, over 20 min.
  * wait-window moves to group 1, whole: group 1 about 1020 s on that runner, group 2 about 960 (1110 with a retry).
+ *
+ * On 17.12 the four groups ran out again: #1771 (a PR) had group 1 cut at 25 min 18 s with 16 of 18 tests green, group
+ * 3 took 23.5, 4 17 and 2 13 min; #1782 had group 1 cut too; groups 3 of main 12.7-21.3 min. Medians of four green
+ * runs of main of 17.12 plus #1771 (seconds a test on a median runner, wall time about 1.2 times the listed time, 1.06
+ * for npr-perf): touch-layout 823 (eight phone and desktop tests, 721 phone), fpp-hands 490 (274 desktop, 216 phone),
+ * ui-scale 396 (209 phone, 187 desktop), npr-perf 311, gpu-queue 274, touch 267, graphics-toggles 209, dialogue-fit
+ * 209, wait-window 205, smoke 198, tiles-memory 187, smoke-play 135, hud-layout 115, models 86; 3904 in all. A fifth
+ * group takes 700-800 s of tests each: 786, 795, 799, 801 and 722, with 20-45 s of setup and 60 s of job overhead,
+ * about 14 min on a median runner and 19 on a 1.4 times slower one (the limit is 25). Setup was 13-46 s, one retry
+ * costs 100-200 s.
  */
-const GROUP_ONE = /(npr-perf|gpu-queue|models|ui-scale|graphics-toggles|touch|smoke-play|wait-window)\.spec\.ts$/;
-const GROUP_TWO = /(smoke|fpp-hands)\.spec\.ts$/;
 /**
- * The npr-perf scenes, gpu-queue, ui-scale, graphics-toggles and touch tests of group 4, by title; Playwright
- * matches the file's name too, so wait-window's phone tests stay with its desktop one in group 1.
+ * Five groups since 17.12 (ADR-0046, last paragraph of the history above). Groups 1-4 are listed; the fifth takes
+ * everything they do not list (touch-layout's phone tests today), so a new spec always runs and lands in the
+ * lightest group. `grep` matches the file name and the titles, so one regex names a file and, where the file is
+ * split, its desktop or phone tests. Check a change with `E2E_GROUP=n pnpm exec playwright test --list`.
  */
-const GROUP_FOUR = /^(?!.*wait-window\.spec\.ts).*(P-2|Zielona|W-3|phone|GPU|WebGL)/;
+const GROUP_1 = /(npr-perf|touch)\.spec\.ts|ui-scale\.spec\.ts.*phone/;
+const GROUP_2 = /(dialogue-fit|hud-layout|smoke|models)\.spec\.ts|ui-scale\.spec\.ts(?!.*phone)/;
+const GROUP_3 = /(gpu-queue|graphics-toggles)\.spec\.ts|touch-layout\.spec\.ts.*desktop|fpp-hands\.spec\.ts.*phone/;
+const GROUP_4 = /(tiles-memory|smoke-play|wait-window)\.spec\.ts|fpp-hands\.spec\.ts(?!.*phone)/;
+const LISTED = [GROUP_1, GROUP_2, GROUP_3, GROUP_4];
 const group = process.env.E2E_GROUP;
 const groups =
   group === "1"
-    ? { testMatch: GROUP_ONE, grepInvert: GROUP_FOUR }
-    : group === "4"
-      ? { testMatch: GROUP_ONE, grep: GROUP_FOUR }
-      : group === "2"
-        ? { testMatch: GROUP_TWO }
-        : group === "3"
-          ? { testIgnore: [GROUP_ONE, GROUP_TWO] }
-          : {};
+    ? { grep: GROUP_1 }
+    : group === "2"
+      ? { grep: GROUP_2 }
+      : group === "3"
+        ? { grep: GROUP_3 }
+        : group === "4"
+          ? { grep: GROUP_4 }
+          : group === "5"
+            ? { grepInvert: LISTED }
+            : {};
 
 export default defineConfig({
   testDir: "e2e",

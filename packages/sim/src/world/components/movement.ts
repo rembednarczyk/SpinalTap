@@ -10,6 +10,11 @@ export interface Mantle {
   readonly ladderTop?: true;
 }
 
+/** The drop from a ladder let go of high over the floor (ADR-0127): seconds since. Transient, not saved, as a mantle. */
+export interface LadderOff {
+  t: number;
+}
+
 /** Jump timers of the player (ADR-0021). Saved with her stance (G-883). */
 export interface JumpState {
   /** Seconds left in which a jump still counts after leaving the ground without one (coyote time). */

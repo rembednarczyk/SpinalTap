@@ -9,7 +9,7 @@ import { parseCityProps, triangleCount } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
 import { decodePng } from "./png-rgba";
 import { doorFaults } from "./vehicle-door-probes";
-import { openRays, pillarSlivers, seatFaults, windowHits } from "./vehicle-probes";
+import { normalsOff, openRays, pillarSlivers, seatFaults, windowHits } from "./vehicle-probes";
 
 /**
  * The models of the looks with files of their own (ADR-0058, user's decision of 4.12 "option 3"), each held to
@@ -57,15 +57,21 @@ interface Look {
   readonly lampCell: readonly [number, number, number, number];
   /** No triangle of that cell under this (m): its lit lamps' foot, the bumper below (the 930's indicators from 0.38 m). */
   readonly litFrom: number;
+  /**
+   * Its close-up's normals its decimated faces' (Blender, `hi.blender` in the look's table, 17.12): at most this many
+   * triangles with a corner's normal over 60 degrees off its face (by meshoptimizer, the source's normals carried
+   * through: the 930's 2247 of 11 350, the Datsun's 2761 of 11 383).
+   */
+  readonly normalsOff: number;
 }
 
 const LOOKS: readonly Look[] = [
   // The 930: 1.31 m high on 4.29 m (stretched up from 1.21 m in proportion), wheelbase 2.27 m; its phone's 1.277 m.
-  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", realWidth: 1.775, height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000, lampCell: [0, 512, 256, 256], litFrom: 0.34 },
+  { key: "veh-porsche", name: "Porsche 930", body: "hatchback", bodies: ["hatchback", "sedan"], credit: "sketchfab-porsche-911-930-turbo", realWidth: 1.775, height: [1.1, Number.POSITIVE_INFINITY], liteHeight: 1.1, wheelbase: 2.0, hiBytes: 2600 * 1024, skinBytes: 1_500_000, lampCell: [0, 512, 256, 256], litFrom: 0.34, normalsOff: 12 },
   // The 240K GT (Skyline C110 hardtop): 1.63 m wide and 1.375 m high on 4.46 m, wheelbase 2.61 m, on its own body
   // (4.12; on the sedan's 1.82 x 4.5 m before, 2.63 m between its axles); its phone's 1.36 m, its roof's crown kept
   // (`lite_height`; 1.284 m before, 8 cm lower).
-  { key: "veh-datsun", name: "Datsun 240K GT", body: "datsun", bodies: ["datsun"], credit: "sketchfab-datsun-240k-gt", realWidth: 1.63, height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000, lampCell: [576, 256, 64, 64], litFrom: 0.4 },
+  { key: "veh-datsun", name: "Datsun 240K GT", body: "datsun", bodies: ["datsun"], credit: "sketchfab-datsun-240k-gt", realWidth: 1.63, height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000, lampCell: [576, 256, 64, 64], litFrom: 0.4, normalsOff: 12 },
 ];
 
 describe.each(LOOKS)("the $name's files (4.12)", (look) => {
@@ -194,6 +200,14 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
       if (u >= cx && u < cx + cw && v >= cy && v < cy + ch && y < look.litFrom) low.push(Math.round(y * 1000) / 1000);
     }
     expect(low, "heights (m) of self-lit triangles under the lamps").toEqual([]);
+  });
+
+  // The user's word of 17.12: the 930's close-up came out shredded (the Datsun's, the same, by the same decision). Its normals were the source's (241 thousand
+  // triangles) carried through the collapses to 12 thousand: a corner over 60 degrees off its face on 2248 of 11 350
+  // triangles (a fifth of the paint's, half the plastics'), which the toon shader's bands drew as patches.
+  it("shades its close-up by its own faces: no corner's normal far off its triangle", () => {
+    const off = normalsOff(hiFile.models.get(hiKey)!);
+    expect(off, "triangles with a corner's normal over 60 degrees off the face").toBeLessThanOrEqual(look.normalsOff);
   });
 
   it("lines its own door, so that its window is clear from the seat (the engine's copy of it showed a black slab)", () => {
