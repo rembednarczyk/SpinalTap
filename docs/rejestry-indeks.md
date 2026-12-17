@@ -856,7 +856,7 @@ Decyzje z 7 dni do 17.12 (65):
 - 17.12 · Burza zakłóca hakowanie (17.12, ADR-0112)
 - 17.12 · Pomoc celowania na padzie (17.12, ADR-0066)
 
-## Topografia (396: ID · miejsce · status)
+## Topografia (397: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1254,3 +1254,4 @@ Decyzje z 7 dni do 17.12 (65):
 - T-398 · Podwale, Targ „Pod Zamkiem” w65351889 (`amenity=marketplace`, x 825,7–944, z −3… · do poprawy
 - T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
 - T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
+- T-401 · Niecała, cała dzielnica `niecala` (x −200–100, z 160–790, 6 chunków, 0,189 km²,… · celowe
