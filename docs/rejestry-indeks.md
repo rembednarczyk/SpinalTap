@@ -96,7 +96,7 @@ Decyzje z 7 dni do 17.12 (69):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (582: ID · ważność · status · pakiet · tytuł)
+## Glitche (583: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -679,6 +679,7 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1387 · S3 · zgłoszone · Rendering / NPR (engine/src/renderer) · Osłona niska: zawrót amount skacze do 0,68 m na klatkę
 - G-1388 · S3 · zgłoszone · Rendering / NPR (engine/src/renderer) · Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
 - G-1389 · S4 · zgłoszone · Rendering / NPR (engine/src/renderer) · Podgląd ?cover: skok yaw o ok. 12° przy zawinięciu pętli
+- G-1390 · S3 · zgłoszone · AI / NPC (sim/src/systems) · Załoga radiowozu nie widzi graczki w szeregu aut przy krawężniku
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

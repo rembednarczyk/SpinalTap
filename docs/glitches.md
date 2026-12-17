@@ -2500,6 +2500,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (world/vehicle)
 - 6.12 weryfikator #1440: dotyczy też radiowozu Tessenu; zapis w 1. kroku aktu wsiadania, po wczytaniu przebieg inny od kroku 0 (auto z ulicy tak samo, dx 7,7 m po 300 krokach).
+- 17.12 (ADR-0116 8a): dotyczy też zapisu tuż po kradzieży przy świadku: w kroku po wczytaniu Seki stoi 1,7 m dalej, heat.lastKnown się różni.
 
 ### G-1088 Seki przechodzi przez własne auto z fizyką
 - Ważność: S3 · Zasięg: auta gracza zostawione w mieście
@@ -3893,6 +3894,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Rendering / NPR (engine/src/renderer)
 - Test przyjęcia: pętla podglądu bez skoku yaw > 2°
+
+### G-1390 Załoga radiowozu nie widzi graczki w szeregu aut przy krawężniku
+- Ważność: S3 · Zasięg: policja, świadek-radiowóz (ADR-0116 8a)
+- Opis: crewSight celuje w klatkę piersiową graczki, więc przy włamaniu w środku szeregu zaparkowanych aut linię wzroku zasłaniają sąsiednie auta, a poniżej 27 m także auto, do którego się włamuje. Test 8a używa ostatniego auta w szeregu. Do decyzji: celować w głowę ponad dachem. Autor 8a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: radiowóz 20 m od graczki włamującej się w środku szeregu aut widzi kradzież albo decyzja w ADR
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
