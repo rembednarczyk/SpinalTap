@@ -67,6 +67,8 @@ const finish = (
     reloadHold: 0,
     melee: false,
     fists: false,
+    blade: false,
+    meleeGrip: null,
     swing: null,
     guard: 0,
     stagger: 0,

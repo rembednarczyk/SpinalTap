@@ -1,0 +1,121 @@
+import { Quaternion, Vector3 } from "../../babylon";
+import type { CharacterRig } from "../character-rig";
+import { swingEnd } from "../melee-timing";
+import type { BodyClip } from "./body-clip";
+import { BODY_CLIPS } from "./body-clips.generated";
+import { type BodyFrame, sampleBody } from "./body-sample";
+import { fightFrame, fightWeight, layFight, mostAt, strikeTime } from "./fist-clips";
+import { swing } from "./leg-pose";
+
+/*
+ * The baton and the blade from Mixamo clips (ADR-0125 stage 2). Drawn, a figure stands as the axe
+ * pack's fighter does (“standing idle”), the guard is its “standing block idle”, and the combo's
+ * strikes are its swings for the baton (across, rising, overhead) and the sword pack's cuts for the
+ * blade (down across, rising back, a wide sweep), without their left arm (it holds a shield there): the left hand keeps the stance's. Each
+ * swing lands when the simulation's does (the end of the windup), as the fists' (`fist-clips.ts`).
+ * The clips also tell how the fist holds the weapon: the handle along its knuckles (`rig.meleeGrip`).
+ */
+
+const smooth = (t: number): number => t * t * (3 - 2 * t);
+const dir = (a: readonly number[], i: number): Vector3 => new Vector3(a[i]!, a[i + 1]!, a[i + 2]!);
+
+/** Arm lengths of a weapon past the fist, to its tip (the clips' arms are unit segments, upper arm and forearm). */
+const WEAPON = 1.2;
+
+/**
+ * How far ahead of the figure the weapon's tip is `t` seconds into a weapon clip. These fighters
+ * face +Z as their files do (`fightFrame` with no turn): their swings carry the head round, so the
+ * head's mean way (the fists' facing) is no measure of it.
+ */
+const tipAhead = (clip: BodyClip, t: number): number => {
+  const f = fightFrame(clip, t, false, 0);
+  const a = f.arms;
+  const grip = f.grip ? dir(f.grip, 0) : Vector3.Zero();
+  const tip = dir(a, 9).add(dir(a, 12)).add(dir(a, 15).scale(0.5)).add(grip.scale(WEAPON));
+  return tip.applyRotationQuaternion(f.chest).z;
+};
+
+/** Seconds into a weapon clip where the blow lands: the weapon's tip furthest ahead. */
+export const weaponImpactOf = (clip: BodyClip): number => mostAt(clip, (t) => tipAhead(clip, t));
+
+/** The strikes of the combo, light ones then the heavy finisher: the baton's from the axe pack, the blade's from the sword pack. */
+const STRIKES = {
+  baton: [BODY_CLIPS.batonSide, BODY_CLIPS.batonRise, BODY_CLIPS.batonDown],
+  blade: [BODY_CLIPS.bladeCut, BODY_CLIPS.bladeRise, BODY_CLIPS.bladeSweep],
+} as const;
+const IMPACT = new Map<BodyClip, number>([...STRIKES.baton, ...STRIKES.blade].map((c) => [c, weaponImpactOf(c)]));
+
+/** The clip of strike `strike` of a weapon's combo (the third and later the finisher). */
+export const weaponStrikeOf = (blade: boolean, strike: number): BodyClip => {
+  const set = blade ? STRIKES.blade : STRIKES.baton;
+  return set[Math.min(set.length - 1, Math.max(0, strike))]!;
+};
+
+/** Seconds the swing eases in over the stance, and out at its end (the clips follow through far round). */
+const EASE_IN = 0.08;
+const EASE_OUT = 0.2;
+
+/**
+ * The weapon in the fist as a frame of a clip holds it, in the forearm's frame: the handle (the
+ * model's -Y at rest, `weapon-mount.ts`) along the knuckles, the edge (its -Z) the way the hand
+ * points. Null for a clip without the knuckles.
+ */
+export const gripTurn = (f: BodyFrame): Quaternion | null => {
+  if (!f.grip) return null;
+  const a = f.arms;
+  const upper = swing(dir(a, 9));
+  const lower = swing(dir(a, 12).applyRotationQuaternion(Quaternion.Inverse(upper)));
+  const toFore = Quaternion.Inverse(upper.multiply(lower));
+  const g = dir(f.grip, 0).applyRotationQuaternion(toFore).normalize();
+  const h = dir(a, 15).applyRotationQuaternion(toFore);
+  const edge = h.subtract(g.scale(Vector3.Dot(h, g)));
+  // A hand straight along the handle (it never is in a fist) leaves the edge where the forearm's frame has it.
+  if (edge.lengthSquared() < 1e-6) edge.set(0, 0, -1);
+  edge.normalize();
+  const y = g.negate();
+  const z = edge.negate();
+  return Quaternion.RotationQuaternionFromAxis(Vector3.Cross(y, z), y, z);
+};
+
+/** The grip being laid this frame: each layer turns it `w` of the way to its own. */
+interface GripMix {
+  turn: Quaternion | null;
+  weight: number;
+}
+
+const layMelee = (rig: CharacterRig, mix: GripMix, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1): number => {
+  if (w < 1e-3) return 0;
+  const turn = gripTurn(sampleBody(clip, t, loop));
+  // As much as the right arm takes of the clip (`layFight` lays the arms at w²).
+  if (turn) {
+    mix.turn = mix.turn ? Quaternion.Slerp(mix.turn, turn, w * w) : turn;
+    mix.weight = Math.max(mix.weight, w * w);
+  }
+  return layFight(rig, clip, t, w, still, upright, loop, left, 0);
+};
+
+/**
+ * The melee weapon's clips over the rig (ADR-0125 stage 2): the stance, the guard over it and a
+ * swing over both, as `poseFists`. `still` is 1 standing and 0 on the move; `down` how far down the
+ * crouch has the hips. Sets `rig.meleeGrip`; returns the hips' sideways shift laid on.
+ */
+export const poseMelee = (rig: CharacterRig, still: number, down: number): number => {
+  const w = fightWeight(rig, false);
+  rig.meleeGrip = null;
+  if (w < 1e-3) return 0;
+  const upright = 1 - Math.min(1, Math.max(0, down));
+  const mix: GripMix = { turn: null, weight: 0 };
+  let x = layMelee(rig, mix, BODY_CLIPS.meleeIdle, rig.time, w, still, upright, true);
+  x += layMelee(rig, mix, BODY_CLIPS.meleeGuard, rig.time, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, true);
+  const sw = rig.swing;
+  if (sw) {
+    const end = swingEnd(sw.windup, sw.recovery);
+    const ease = Math.min(1, sw.elapsed / EASE_IN, (end - sw.elapsed) / EASE_OUT);
+    const clip = weaponStrikeOf(rig.blade, sw.strike);
+    const t = strikeTime(clip, sw.elapsed, sw.windup, sw.recovery, IMPACT.get(clip) ?? weaponImpactOf(clip));
+    // The sword pack's left arm holds a shield: the blade's cuts leave it to the stance.
+    x += layMelee(rig, mix, clip, t, w * smooth(Math.max(0, ease)), still, upright, false, rig.blade ? 0 : 1);
+  }
+  if (mix.turn) rig.meleeGrip = { turn: mix.turn, weight: mix.weight };
+  return x;
+};
