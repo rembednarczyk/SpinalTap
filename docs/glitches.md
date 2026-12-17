@@ -4005,7 +4005,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1412 Test „stops before Seki” nie wykrywa mutacji mijania gracza
 - Ważność: S3 · Zasięg: testy ruchu ulicznego, app/sim
 - Opis: alchemia-ramp-traffic „stops before Seki” przechodzi przy 3 mutacjach traffic-system.ts (mniejszy margines mijania, mniejszy odstęp omijania, pomijanie gracza w lookAhead), przed i po G-1398. Albo chroni inna warstwa (wypychanie ciała), albo asercja inside jest za słaba. Fixer G-1398, 17.12.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: każda z 3 mutacji powoduje czerwony test
 
@@ -4022,6 +4022,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build (tools, generator mapy)
 - Test przyjęcia: landuse-bare bez zawężenia: 0 gołych próbek w obrysie garażu
+
+### G-1415 Margines mijania gracza 0,1 w ruchu ulicznym nie ma wpływu na otwartym pasie
+- Ważność: S4 · Zasięg: ruch uliczny, ciasne przejazdy
+- Opis: passing && b.player ? 0.1 widać tylko przy ruszaniu; na otwartym pasie krok w bok (ASIDE_RATE) dochodzi do PASS_ROOM, zanim auto dojedzie, więc wartości 0,1…-0,4 dają ten sam odstęp 0,5 m. Brak testu w ciasnym miejscu. Fixer G-1412, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: test mijania gracza w ciasnym przejeździe łapie margines 0
+
+### G-1416 traffic.test „goes round” sprawdza tylko |aside| > 1
+- Ważność: S4 · Zasięg: testy sim, ruch uliczny
+- Opis: Asercja przechodzi także przy PASS_ROOM 0 (krok w bok 1,29 m); test nie mierzy odstępu od omijanej przeszkody. Fixer G-1412, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: mutacja PASS_ROOM 0 daje czerwony test
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
