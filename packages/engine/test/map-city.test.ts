@@ -215,11 +215,15 @@ describe("map city batches (ADR-0044)", () => {
     expect(terrains().map(([n]) => n)).toEqual(["map-terrain-1_0"]);
   });
 
-  // The generated Lublin in two parts, each a test of its own: the whole city in one test took
+  // The generated Lublin in three parts, each a test of its own: the whole city in one test took
   // 15-16 s of the 20 s limit on slow CI runners (ADR-0083), 95% of it the ground of every cell.
   // One part is Krakowskie Przedmieście round Plac Litewski with Nabrzeże (1.7 km east, touching no
-  // other district), the other Stare Miasto with Podzamcze: about 50% and 37% of the whole city's time.
+  // other district), one Stare Miasto with Podzamcze, one Czechówka with Podwale. In two parts the
+  // second took 19.6 s on main and 20.4 s with Podwale (CI #1809, 17.12); locally (17.12) the parts
+  // take 2.8, 3.2 and 2.2 s of the whole city's 9.6 s.
   const firstPart = (c: LublinChunkData) => c.district === "shinsekai-7" || c.district === "doki";
+  const oldTownPart = (c: LublinChunkData) => c.district === "kanal" || c.district === "targ";
+  const PARTS = 3;
   const resident = new Map<string, number>();
   const buildPart = (part: string, chunks: readonly LublinChunkData[]) => {
     const city = makeCity();
@@ -236,14 +240,15 @@ describe("map city batches (ADR-0044)", () => {
     expect(s.far).toBeGreaterThan(0);
     // Everything resident at once stays under the target device's budget (ADR-0079: 2.5 million),
     // checked by whichever part is built second. The parts' sum is an upper bound of the whole city's
-    // (17.11: 1 107 751 against 1 107 367, compared cell by cell): built apart, each part has the 32
+    // (17.11: 1 107 751 against 1 107 367, compared cell by cell; 17.12 in three parts with Czechówka
+    // and Podwale: 1 995 112 against 1 984 952): built apart, each part has the 32
     // rows of the names atlas to itself and draws plaques the whole city has no room for (+360), and
     // keeps the walls a building of the other part hides along their seam at x 460 (+24); the ground
     // on both sides of that seam comes out the same. Cut between Stare Miasto and Podzamcze, the
     // ground there drew less (-47: its pieces read the other part's roads and surfaces), so that
     // seam stays inside one part.
     resident.set(part, s.vertices);
-    if (resident.size === 2) expect([...resident.values()].reduce((a, b) => a + b, 0)).toBeLessThan(2_500_000);
+    if (resident.size === PARTS) expect([...resident.values()].reduce((a, b) => a + b, 0)).toBeLessThan(2_500_000);
     return city;
   };
 
@@ -286,8 +291,14 @@ describe("map city batches (ADR-0044)", () => {
     expect(city.stats.near).toBeGreaterThan(0);
   });
 
-  it("builds the rest of the generated Lublin (Stare Miasto, Podzamcze) as far blocks", () => {
-    const rest = LUBLIN_CHUNKS.filter((c) => !firstPart(c));
+  it("builds Stare Miasto and Podzamcze of the generated Lublin as far blocks", () => {
+    const oldTown = LUBLIN_CHUNKS.filter(oldTownPart);
+    expect(oldTown.length).toBeGreaterThan(0);
+    buildPart("old town", oldTown);
+  });
+
+  it("builds the rest of the generated Lublin (Czechówka, Podwale) as far blocks", () => {
+    const rest = LUBLIN_CHUNKS.filter((c) => !firstPart(c) && !oldTownPart(c));
     expect(rest.length).toBeGreaterThan(0);
     buildPart("rest", rest);
   });
