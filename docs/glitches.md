@@ -4156,9 +4156,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1436 Wczytanie zapisu po dołączeniu radiowozu do pościgu rozjeżdża pełny skrót
 - Ważność: S3 · Zasięg: policja, ADR-0116 8b, zapis
 - Opis: Po wczytaniu zapisu z radiowozem, który dołączył do pościgu, pierwszy punkt drogi jednostki różni się na ostatnich cyfrach (146.9054207652098 wobec …8672); pełny skrót stanu się rozjeżdża. Autor 8d1, 17.12.
-- Status: w PR (fix-g1436, weryfikacja); wcześniej: w naprawie; wcześniej: zgłoszone
+- Status: w PR; wcześniej: w PR (fix-g1436, weryfikacja); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: zapis i wczytanie z jednostką dołączoną (8b) dają identyczny pełny skrót
+- PR #1811, weryfikator PRZYJĘTE (541/541 testów ruchu i policji).
 
 ### G-1437 Strażnik dodany w scenie testowej nie trafia do zapisu
 - Ważność: S4 · Zasięg: sim/test takedown-scenes.patrol
@@ -4272,6 +4273,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: zapis i wczytanie w trakcie obserwacji patrolu daje to samo dołączenie
+
+### G-1453 Radiowóz opóźniony względem rozkładu, który dołącza do pościgu, rozjeżdża pełny skrót po wczytaniu
+- Ważność: S4 · Zasięg: policja, ADR-0116 8b, zapis, ADR-0050
+- Opis: Poprawka G-1436 (#1811) dosuwa do rozkładu tylko pojazd odległy o mniej niż 1e-6 m. Radiowóz, który stał w korku albo ustępował syrenom i potem dołącza do pościgu, po wczytaniu startuje z pozycji z rozkładu (ruch nie jest w zapisie), więc pełny skrót może się różnić. Weryfikator G-1436, 17.12; nie sprawdzone sondą.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: sonda: korek przed dołączeniem radiowozu, zapis i wczytanie dają ten sam pełny skrót
+
+### G-1454 Dosuw do rozkładu (ON_TIME) nie działa przy zawinięciu pasa-pierścienia
+- Ważność: S4 · Zasięg: ruch uliczny, traffic-system.ts:635
+- Opis: Dosuw z G-1436 porównuje |tt.s − st.s| bez zawijania. Na pasie-pierścieniu przy przejściu przez 0 (st.s blisko length, tt.s blisko 0) dosuw nie zadziała i rozjazd rzędu 1e-12 m po wczytaniu jest nadal możliwy. Weryfikator G-1436, 17.12; nie testowane.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: pojazd na pierścieniu przy s≈0 po zapisie i wczytaniu ma tę samą pozycję co do bitu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
