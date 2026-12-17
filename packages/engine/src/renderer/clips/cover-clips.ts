@@ -1,0 +1,133 @@
+import { fullCrouchDrop } from "../character-animation";
+import type { CharacterRig } from "../character-rig";
+import type { BodyClip } from "./body-clip";
+import { BODY_CLIPS } from "./body-clips.generated";
+import { type BodyFrame, sampleBody } from "./body-sample";
+import { RIG_LEG } from "./leg-pose";
+
+/*
+ * Cover (ADR-0129) from the Action Adventure pack's clips. `Transform.cover.amount` rising starts the
+ * way in, falling the way out; each plays at its clip's own pace (the way out to its end after the
+ * cover is gone), the turn to the cover being the root's yaw (the clips have theirs taken out, `inPlace`).
+ *
+ * Behind a low cover the way in ends down on the crouch's height (its hips laid as deep as the rig's
+ * full crouch) and holds its last frame while in, the rig standing under it (the rig's own crouch
+ * would come down later, by its kneel's time); the way out starts from the same height and ends
+ * standing. Behind a high one the figure stands with its back to the wall as in the sneak clips:
+ * still, the frame it stopped on; moving along it, the clip the way it goes, as fast as the root moves.
+ */
+
+/** A figure's cover in the picture: the way in or out and the seconds into it, how low, the sneak's clip and time. */
+interface CoverState {
+  amount: number;
+  out: boolean;
+  t: number;
+  low: boolean;
+  sneak: number;
+  clip: BodyClip;
+}
+const states = new WeakMap<CharacterRig, CoverState>();
+
+/** Seconds the way in's clip takes to come in over the pose it starts from. */
+const IN = 0.12;
+/** Seconds the way out's clip takes to come in over the way in's last frame (their chests turn apart by some 45°). */
+const SWAP = 0.25;
+/** Seconds before the end of the way out its clip eases off into standing. */
+const OUT = 0.3;
+/** Below this speed (m/s) along a high cover the figure stands still in it. */
+const STILL = 0.05;
+
+const smooth = (k: number): number => k * k * (3 - 2 * k);
+const clamp01 = (k: number): number => Math.min(1, Math.max(0, k));
+
+/** The hips' drop (leg lengths, negative) a clip ends (`end`) or starts at against its other end. */
+const dropOf = (clip: BodyClip, end: boolean): number => {
+  const y0 = clip.hips[1]!;
+  const y1 = clip.hips[(clip.frames - 1) * 3 + 1]!;
+  return end ? y1 - y0 : y0 - y1;
+};
+
+/** How deep a low cover's clip is laid so its crouched end is as low as this rig's full crouch, no lower. */
+export const coverDepth = (rig: CharacterRig, clip: BodyClip, end: boolean): number =>
+  clamp01(fullCrouchDrop(rig) / (dropOf(clip, end) * RIG_LEG));
+
+/** Metres a sneak clip moves along the wall in a loop, over its time: its own speed (m/s). */
+const sneakSpeed = (clip: BodyClip): number => {
+  const x0 = clip.hips[0]!;
+  const x1 = clip.hips[(clip.frames - 1) * 3]!;
+  return (Math.abs(x1 - x0) * RIG_LEG * clip.frames) / (clip.frames - 1) / clip.cycle;
+};
+
+/** The sneak clip for a step along the cover: positive `lateral` is to the right looking at it, her left with her back to it. */
+export const sneakClipFor = (lateral: number): BodyClip => (lateral > 0 ? BODY_CLIPS.coverSneakL : BODY_CLIPS.coverSneakR);
+
+/** The low cover's clip on its way: in or out. */
+const wayOf = (s: CoverState): BodyClip => (s.out ? BODY_CLIPS.coverExit : BODY_CLIPS.coverEnter);
+
+/** The low cover clip's weight, linear 0..1: in over IN at the way in's start, held, off over OUT at the way out's end. */
+const rampOf = (s: CoverState): number => (s.out ? clamp01((wayOf(s).cycle - s.t) / OUT) : clamp01(s.t / IN));
+
+/** Turns the way in or out by the amount's direction, and steps its clip and the sneak's by `dt`. */
+const stepState = (s: CoverState, amount: number, lateral: number, dt: number): void => {
+  const out = amount < s.amount - 1e-6 ? true : amount > s.amount + 1e-6 ? false : s.out;
+  // Turned back part way: the other clip from its start.
+  if (out !== s.out) [s.out, s.t] = [out, 0];
+  s.amount = amount;
+  s.t = Math.min(wayOf(s).cycle, s.t + dt);
+  if (Math.abs(lateral) > STILL) {
+    const clip = sneakClipFor(lateral);
+    if (clip !== s.clip) [s.clip, s.sneak] = [clip, 0];
+    s.sneak = (s.sneak + (dt * Math.abs(lateral)) / sneakSpeed(clip)) % clip.cycle;
+  }
+};
+
+/**
+ * Steps the figure's cover (`rig.cover`) by `dt` and returns the crouch the rig is posed with under
+ * the clips: behind a low cover none where they have the body, the simulation's as they ease off.
+ * A way out from a low cover plays on to its end after the cover is gone.
+ */
+export const stepCover = (rig: CharacterRig, crouch: number, dt: number): number => {
+  const c = rig.cover;
+  let s = states.get(rig);
+  if (!c) {
+    if (!s || !s.low || !s.out || s.t >= wayOf(s).cycle) {
+      states.delete(rig);
+      return crouch;
+    }
+    stepState(s, 0, 0, dt);
+  } else {
+    if (!s) {
+      s = { amount: 0, out: false, t: 0, low: c.low, sneak: 0, clip: BODY_CLIPS.coverSneakL };
+      states.set(rig, s);
+    }
+    s.low = c.low;
+    stepState(s, c.amount, c.lateral, dt);
+  }
+  return s.low ? crouch * (1 - rampOf(s)) : crouch;
+};
+
+/** One clip frame laid over the rig: the frame, its weight and how deep. */
+export interface CoverFrame {
+  readonly frame: BodyFrame;
+  readonly w: number;
+  readonly depth: number;
+}
+
+/**
+ * The cover's frames for the figure this frame (after `stepCover`), laid in turn; none outside cover.
+ * On the way out from a low cover the way in's last frame gives way to the way out's over SWAP.
+ */
+export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
+  const s = states.get(rig);
+  if (!s || rig.dying !== null) return [];
+  if (!s.low) return s.amount > 0 ? [{ frame: sampleBody(s.clip, s.sneak, true), w: smooth(clamp01(s.amount)), depth: 1 }] : [];
+  const w = smooth(rampOf(s));
+  if (w < 1e-3) return [];
+  const enter = BODY_CLIPS.coverEnter;
+  if (!s.out) return [{ frame: sampleBody(enter, s.t, false), w, depth: coverDepth(rig, enter, true) }];
+  const exit = BODY_CLIPS.coverExit;
+  // The hips are laid on by both (`layPose` adds them), so the two weights share the whole.
+  const k = smooth(clamp01(s.t / SWAP));
+  const held = { frame: sampleBody(enter, enter.cycle, false), w: w * (1 - k), depth: coverDepth(rig, enter, true) };
+  return [held, { frame: sampleBody(exit, s.t, false), w: w * k, depth: coverDepth(rig, exit, false) }];
+};
