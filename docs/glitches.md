@@ -3302,13 +3302,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: ta sama odzież w różnym stanie daje ten sam armourLoad albo test dokumentuje zależność
 
-### G-1299 tools/orkiestracja ci-stan.test.ts:157 niestabilny: oczekuje „po 0 s”, dostaje „po 1 s”
-- Ważność: S3 · Zasięg: test jednostkowy tools/orkiestracja, losowo w CI i lokalnie
-- Opis: tools/orkiestracja/test/ci-stan.test.ts:157 (stop z kodem 4 bez check-runów): wynik zależy od zegara ściennego, na granicy sekundy komunikat ma „po 1 s” zamiast „po 0 s”. Poprawka: zegar wstrzyknięty albo asercja bez liczby sekund.
-- Status: w PR; wcześniej: zgłoszone (13.12)
-- Pakiet właściciela: tools
-- Test przyjęcia: test przechodzi 100 razy z rzędu, także z opóźnionym startem na granicy sekundy
-
 ### G-1300 Śmierć E2: brak testu uśpionych zwłok ze starego zapisu liczonych do puli; komentarz SimulationOptions.crowd nieaktualny
 - Ważność: S4 · Zasięg: usuwanie zwłok poza kadrem (ADR-0119 E2, PR #1730), po scaleniu #1730
 - Opis: Po scaleniu #1730: brak testu, że uśpione zwłoki wczytane ze starego zapisu liczą się do puli (sleepers.forget; dawny test w packages/sim/test/corpse-cap.test.ts). Komentarz SimulationOptions.crowd w packages/sim/src/simulation.ts:57 ("Never saved, so it changes no outcome") nieaktualny: ustawienie wybiera też pulę zwłok.
