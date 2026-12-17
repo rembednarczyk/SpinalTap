@@ -1,0 +1,117 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { describe, expect, it } from "vitest";
+import { Quaternion, Scene, Vector3 } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { type CharacterRig, animateRig, buildHeroine, startSwing } from "../src/renderer/characters";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
+import { sampleBody } from "../src/renderer/clips/body-sample";
+import { strikeTime } from "../src/renderer/clips/fist-clips";
+import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { weaponImpactOf, weaponStrikeOf } from "../src/renderer/clips/melee-clips";
+import { rotationOf } from "../src/renderer/clips/pose-lay";
+import { swingEnd } from "../src/renderer/melee-timing";
+
+/*
+ * The baton and the blade from Mixamo clips (ADR-0125 stage 2): the axe pack's stance and guard,
+ * its swings for the baton and the sword pack's cuts for the blade landing with the simulation's
+ * blow, the blade's cuts leaving the left arm to the stance, and the weapon lying in the fist as
+ * the clip's does.
+ */
+
+const scene = new Scene(new NullEngine());
+const materials = new ToonMaterials(scene);
+const DT = 1 / 30;
+
+const frame = (r: CharacterRig, guard = 0): void => {
+  animateRig(r, 0, DT, 0, { guard });
+  poseLegsFromClips(r, { x: 0, z: 0 }, 0, DT, 0);
+  poseBodyFromClips(r, 0, DT, 0);
+};
+
+/** A heroine with a baton (or the blade) drawn. */
+const holder = (name: string, blade: boolean, guard = 0): CharacterRig => {
+  const r = buildHeroine(scene, materials, name);
+  r.melee = true;
+  r.blade = blade;
+  for (let i = 0; i < 40; i++) frame(r, guard);
+  return r;
+};
+
+const world = (r: CharacterRig, n: CharacterRig["wristR"]): Vector3 => {
+  r.root.computeWorldMatrix(true);
+  return n.computeWorldMatrix(true).getTranslation().clone();
+};
+const turnOf = (n: CharacterRig["wristR"]): Quaternion => {
+  const q = new Quaternion();
+  n.computeWorldMatrix(true).decompose(undefined, q);
+  return q;
+};
+/** Where the weapon's handle points in the world: the forearm's frame turned by the clips' grip. */
+const handle = (r: CharacterRig): Vector3 => new Vector3(0, -1, 0).applyRotationQuaternion(turnOf(r.elbowR).multiply(r.meleeGrip!.turn));
+
+describe("the baton and the blade from the clips (ADR-0125 stage 2)", () => {
+  it("the guard brings the weapon before the face, its tip up and across to the left", () => {
+    const stance = holder("stance", false);
+    const guard = holder("guard", false, 1);
+    expect(world(guard, guard.wristR).z).toBeGreaterThan(world(stance, stance.wristR).z + 0.2);
+    const up = handle(guard);
+    expect(up.y).toBeGreaterThan(0.6);
+    expect(up.x).toBeLessThan(-0.3);
+  });
+
+  it("each weapon's strikes: the baton's from the axe pack, the blade's from the sword pack, the third the finisher", () => {
+    expect([0, 1, 2, 5].map((s) => weaponStrikeOf(false, s))).toEqual([BODY_CLIPS.batonSide, BODY_CLIPS.batonRise, BODY_CLIPS.batonDown, BODY_CLIPS.batonDown]);
+    expect([0, 1, 2].map((s) => weaponStrikeOf(true, s))).toEqual([BODY_CLIPS.bladeCut, BODY_CLIPS.bladeRise, BODY_CLIPS.bladeSweep]);
+    for (const clip of [BODY_CLIPS.batonSide, BODY_CLIPS.bladeSweep]) {
+      const hit = weaponImpactOf(clip);
+      expect(strikeTime(clip, 0.16, 0.16, 0.3, hit)).toBeCloseTo(hit);
+      expect(strikeTime(clip, 0, 0.16, 0.3, hit)).toBeLessThan(hit);
+      expect(strikeTime(clip, swingEnd(0.16, 0.3), 0.16, 0.3, hit)).toBeGreaterThan(hit);
+    }
+  });
+
+  it("the weapon lies in the fist as the clip's: the handle along its knuckles", () => {
+    const r = holder("grip", false);
+    expect(r.meleeGrip!.weight).toBeGreaterThan(0.99);
+    const clip = sampleBody(BODY_CLIPS.meleeIdle, r.time, true).grip!;
+    const want = new Vector3(clip[0]!, clip[1]!, clip[2]!).applyRotationQuaternion(turnOf(r.body));
+    expect(Vector3.Dot(handle(r), want)).toBeGreaterThan(0.95);
+  });
+
+  it("the overhead finisher raises the baton over the head before it comes down", () => {
+    const r = holder("overhead", false);
+    startSwing(r, 2, 0.24, 0.5);
+    let high = -Infinity;
+    for (let t = 0; t < 0.24; t += DT) {
+      frame(r);
+      high = Math.max(high, world(r, r.wristR).y - world(r, r.head).y);
+    }
+    expect(high).toBeGreaterThan(0);
+  });
+
+  it("the blade's cuts leave the left arm to the stance; the baton's swings take it", () => {
+    /** The most the left arm turns at the shoulder (radians) during a light strike. */
+    const turned = (blade: boolean): number => {
+      const r = holder(`left-${blade}`, blade);
+      const rest = rotationOf(r.armL).clone();
+      startSwing(r, 0, 0.16, 0.3);
+      let most = 0;
+      for (let t = 0; t < 0.4; t += DT) {
+        frame(r);
+        most = Math.max(most, 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(rotationOf(r.armL), rest)))));
+      }
+      return most;
+    };
+    const blade = turned(true);
+    expect(blade).toBeLessThan(0.15);
+    expect(turned(false)).toBeGreaterThan(blade + 0.3);
+  });
+
+  it("without a weapon drawn nothing of the clips holds it", () => {
+    const r = holder("holstered", false);
+    r.drawTarget = false;
+    for (let i = 0; i < 40; i++) frame(r);
+    expect(r.meleeGrip).toBeNull();
+  });
+});
