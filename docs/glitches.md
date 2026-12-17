@@ -4093,9 +4093,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1429 Dojazd do rewiru przekracza WAY_BACK po zszyciu grafu miasta
 - Ważność: S3 · Zasięg: policja, police-over-tiles:516, ADR-0114
 - Opis: Niecała łączy Al. Solidarności z Prusa i Chmielną; Podzamcze dociera do Czechówki i zachodu Krakowskiego. Najdroższy dojazd: rewir Niecała 403 s, Szewska 361 s przy progu 300 s. Niezmiennik nie utrzyma się przy dalszym rozroście. Agent Lublina, 17.12.
-- Status: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
+- Status: w naprawie; wcześniej: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: police-over-tiles:516 zielony na mapie z Niecałą bez podnoszenia progu
+- 17.12 weryfikator: NIE PRZYJĘTE, test zawężony bez poprawki w sim; wraca do autora (poprawka w sim, limit 300 s zostaje).
 
 ### G-1430 Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
 - Ważność: S4 · Zasięg: krakowskie-0-1, x -60..-40, z 155..160
@@ -4285,6 +4286,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: traffic-bodies-beside i traffic-junction-drive zielone z Niecałą
 - Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
+- 17.12 weryfikator: NIE PRZYJĘTE, zakleszczenie na Mełgiewskiej × Andersa (2394; 280), ziarno 5; wraca do autora.
 
 ### G-1459 drive() w testach ruchu liczy kolizje w całym mieście
 - Ważność: S4 · Zasięg: packages/sim/test, testy ruchu
@@ -4344,6 +4346,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Paski 0,2–0,6 m gołej ziemi między kaflami Niecałej i Krakowskiego.
 - Status: zgłoszone
 - Pakiet właściciela: dane mapy (Niecała)
+
+### G-1469 Korek na Mełgiewskiej × Andersa
+- Ważność: S3 · Zasięg: Mełgiewska × Andersa (2401; 282)
+- Opis: Na main auta stoją 183–219 s z 240 s (sonda weryfikatora Niecałej, 5 ziaren). Test traffic-junction-drive (60 s, 60 m) tego nie łapie. Dane: scratchpad/v-niecala/probe-base.tsv.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1470 determinism.test nie obejmuje ruchu miejskiego
+- Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts
+- Opis: Złoty hash liczy podłogę (FLOOR) bez ruchu aut w mieście, więc niezmieniony hash nie świadczy, że ruch jest ten sam. Luka w teście: brak skrótu stanu ruchu miejskiego.
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
