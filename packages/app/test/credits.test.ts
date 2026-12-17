@@ -56,6 +56,7 @@ describe("credits (ADR-0063)", () => {
       "sketchfab-cyberpunk-car",
       "sketchfab-cyberpunk-doors-and-windows",
       "sketchfab-cyberpunk-drone",
+      "sketchfab-cyberpunk-hovercar",
       "sketchfab-cyberpunk-led-neon-sign",
       "sketchfab-cyberpunk-scifi-door-3",
       "sketchfab-datsun-240k-gt",
