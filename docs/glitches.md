@@ -4321,6 +4321,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Teren do 2,3 m poniżej sąsiedniej jezdni (−6,7 wobec −4,4). NMT ma tu rów do 5 m, NMPT pokazuje poziom ulicy: błąd danych NMT. Poprawka: wyrównać do sąsiadów i dopisać wpis T. Kurator proponuje kontrolę skanu road-terrain-pit (punkt nawierzchni niższy o >1 m od obu sąsiadów w 5 m; baza 14, w tym 6 na 3 Maja).
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: dane mapy (Niecała)
+- 17.12 kurator: korekta NMT_FILLS przyjęta (UWAGI tylko do T-401). Propozycja kontroli skanu: węzeł terenu >1 m niżej od niższego z sąsiadów w 5 m przy NMPT−NMT ≥ 1 m, pokryciu asfalt/kostka i bez budynku w pobliżu.
 
 ### G-1466 Brak pasa ruchu na 39 m 3 Maja (w186145863)
 - Ważność: S3 · Zasięg: Niecała: 3 Maja (−92,9; 243,1)…(−94; 257,2); Szeligowskiego × Północna (−108; 738)
@@ -4357,6 +4358,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Węzły bez drogi do rewiru nie liczą się, więc ślepe zakończenia na brzegu mapy ukrywają złe połączenia grafu radiowozów; każda nowa dzielnica może je odsłonić (G-1429 przy Niecałej). Test powinien zgłaszać węzły głównej sieci bez drogi.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1472 scan:tiles niecala: kontrakty padają bez chunka podwale-1-1
+- Ważność: S4 · Zasięg: pnpm scan:tiles niecala; contract-spawn-in-sight, contract-no-quiet-way, contract-no-loud-front (ground-plan.ts)
+- Opis: Skan wycinka kafli Niecałej nie podaje chunka podwale-1-1, a plan gruntu go wymaga: „no chunk podwale-1-1 among the chunks given”. Pada tak samo na eaa97f33 (przed poprawkami), więc to wada wycinka skanu, nie zmian Niecałej.
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
