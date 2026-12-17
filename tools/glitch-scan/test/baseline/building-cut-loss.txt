@@ -1,0 +1,4 @@
+# building-cut-loss: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+podwale-1-1 1104,117
+podzamcze-1-0 888,234
+stare-miasto-0-0 560,-149
