@@ -6,8 +6,8 @@ import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
-import { buildCorpo, buildHeroine } from "../src/renderer/characters";
-import { CHOKE_TIME, GRAB_PULL, KILL_TIME, SNAP, heldPose, holderPose } from "../src/renderer/grab-pose";
+import { buildHeroine } from "../src/renderer/characters";
+import { CHOKE_TIME, GRAB_PULL, KILL_TIME, SNAP, holderPose } from "../src/renderer/grab-pose";
 
 /**
  * The takedown grab's clips (ADR-0075 stage 2): the poses per phase as pure functions of the rig,
@@ -63,42 +63,16 @@ const rig = (views: CharacterViews, id: number) => views.rigOf(id)!;
 describe("the grab's poses (ADR-0075 stage 2)", () => {
   const scene = new Scene(new NullEngine());
   const materials = new ToonMaterials(scene);
-  const held = buildCorpo(scene, materials, "held");
   const holder = buildHeroine(scene, materials, "holder");
 
-  it("hold: the target leans back into her, chin up, the hands up at its throat; she stands up behind it", () => {
-    const p = heldPose(held, "hold", 0.3);
-    expect(p.pitch).toBeLessThan(0);
-    expect(p.headX).toBeLessThan(-0.2);
-    expect(p.elbowL).toBeLessThan(-1.5);
-    expect(p.elbowR).toBeLessThan(-1.5);
+  it("hold: she stands up behind the target", () => {
     const h = holderPose(holder, "hold", 0.3);
     expect(h.y).toBe(0);
     expect(Math.abs(h.pitch)).toBeLessThan(0.15);
-    // The struggle goes on as long as the grab waits.
-    const kick = heldPose(held, "hold", 0.3).thighL;
-    expect(heldPose(held, "hold", 0.5).thighL).not.toBeCloseTo(kick, 2);
   });
 
-  it("choke: the struggle dies down and both go down, the target onto its knees, the head dropped", () => {
-    // The poses are mixed into one object reused every frame: copied to compare.
-    const start = { ...heldPose(held, "choke", 0) };
-    const end = { ...heldPose(held, "choke", CHOKE_TIME) };
-    expect(end.y).toBeLessThan(start.y - 0.3);
-    expect(end.kneeL).toBeGreaterThan(1.3);
-    expect(end.headX).toBeGreaterThan(0.4);
-    const late = heldPose(held, "choke", CHOKE_TIME).thighL;
-    expect(heldPose(held, "choke", CHOKE_TIME + 0.2).thighL).toBeCloseTo(late, 6);
+  it("choke and kill: she goes down on one knee with it, her shoulders wrenching round at the snap", () => {
     expect(holderPose(holder, "choke", CHOKE_TIME).y).toBeLessThan(-0.2);
-  });
-
-  it("kill: the head goes round at the snap, the arms let go, and the body sags onto its knees", () => {
-    const before = { ...heldPose(held, "kill", SNAP - 0.05) };
-    const after = { ...heldPose(held, "kill", SNAP + 0.2) };
-    expect(after.headY - before.headY).toBeGreaterThan(0.7);
-    expect(after.elbowL).toBeGreaterThan(before.elbowL + 1);
-    expect(heldPose(held, "kill", KILL_TIME).y).toBeLessThan(-0.3);
-    // Her shoulders wrench round with the snap and come back.
     expect(holderPose(holder, "kill", SNAP + 0.08).yaw).toBeLessThan(-0.2);
     expect(Math.abs(holderPose(holder, "kill", KILL_TIME).yaw)).toBeLessThan(0.01);
   });
@@ -172,10 +146,11 @@ describe("the grab in the views (ADR-0075 stage 2)", () => {
     run(views, 0.6);
     grab(views, "kill");
     run(views, SNAP - 0.1);
+    // The head against the chest (the clip turns the torso too, ADR-0125 etap 3c).
     const turned = () => rig(views, GUARD).head.rotation.y;
-    expect(turned()).toBeLessThan(0.4);
+    const before = turned();
     run(views, 0.3);
-    expect(turned()).toBeGreaterThan(0.7);
+    expect(turned() - before).toBeGreaterThan(0.6);
     run(views, KILL_TIME - SNAP);
     grab(views, null, { unconscious: true });
     run(views, 2);

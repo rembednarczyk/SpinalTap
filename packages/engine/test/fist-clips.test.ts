@@ -1,6 +1,7 @@
+import { HEAVY_STAGGER } from "@seki/core";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { Scene, Vector3 } from "../src/babylon";
+import { Quaternion, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine, startStagger, startSwing } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
@@ -150,6 +151,35 @@ describe("bare fists from the clips (ADR-0125)", () => {
     expect(Math.max(...punched)).toBeGreaterThan(Math.max(...shot) + 0.05);
     // Still back after the shot's reaction has long ended (0.43 s).
     expect(punched[24]!).toBeGreaterThan(0.05);
+  });
+
+  it("the combo's finisher snaps the head up as in “Receive Uppercut To The Face” (ADR-0125 etap 3b)", () => {
+    /** How far the head turns at most from where it was (radians, world) over 1.5 s after a blow staggering `stagger` s, and when. */
+    const tipBack = (name: string, stagger: number): [number, number] => {
+      const r = buildHeroine(scene, materials, name);
+      for (let i = 0; i < 30; i++) frame(r);
+      const turn = (): Quaternion => {
+        r.root.computeWorldMatrix(true);
+        const q = new Quaternion();
+        r.head.computeWorldMatrix(true).decompose(undefined, q);
+        return q;
+      };
+      const q0 = turn();
+      startStagger(r, stagger);
+      r.flinch = 1;
+      let most: [number, number] = [0, 0];
+      for (let i = 0; i < 45; i++) {
+        frame(r);
+        const a = 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(q0, turn()))));
+        if (a > most[0]) most = [a, i * DT];
+      }
+      return most;
+    };
+    const heavy = tipBack("uppercut", HEAVY_STAGGER + 0.1);
+    const light = tipBack("jab", HEAVY_STAGGER - 0.3);
+    // The uppercut snaps the head further (2.03 against 1.17 rad) and sooner (0.17 s against 0.3 s).
+    expect(heavy[0]).toBeGreaterThan(light[0] + 0.6);
+    expect(heavy[1]).toBeLessThan(0.2);
   });
 });
 

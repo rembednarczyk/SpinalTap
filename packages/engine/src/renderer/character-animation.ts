@@ -1,3 +1,4 @@
+import { MELEE_KNOCKDOWN } from "@seki/core";
 import type { CharacterRig } from "./character-rig";
 import { type LadderRungs, reachForRungs } from "./ladder-hands";
 import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
@@ -351,6 +352,8 @@ export const startSwing = (rig: CharacterRig, strike: number, windup: number, re
 export const startStagger = (rig: CharacterRig, seconds: number): void => {
   rig.stagger = rig.staggerTotal = Math.max(0.1, seconds);
   rig.swing = null;
+  // As long as a knockdown (ADR-0125 etap 3b): he goes down (`poseKnockdown`).
+  if (seconds >= MELEE_KNOCKDOWN - 1e-6) rig.knockedAt = rig.time;
 };
 
 /** Holsters or draws the pistol, animated unless `instant` (a character brought in, G-1324). */

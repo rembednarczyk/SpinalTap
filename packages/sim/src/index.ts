@@ -129,6 +129,7 @@ export {
   giveLead,
   scare,
   WAKE_REACH,
+  WAKE_RISE,
   WAKE_TIME,
 } from "./systems/ai";
 export { BAND_AREAS, type BandId, CONTRACT_KIND_BANDS, CONTRACT_SITE_BANDS, DISTRICT_BANDS, bandAt, bandDistrictAt, bandOf } from "./content/district-bands";
