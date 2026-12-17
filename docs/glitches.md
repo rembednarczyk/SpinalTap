@@ -3937,6 +3937,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: zmiana w core/src/.../activity wybiera te trzy pliki testów
+- Ten sam problem dla testów zależnych od tablic mapy: building-duplicate, vivo-garage, landuse-bare-podzamcze nie weszły do test:related po zmianie generatora i tablic Podwala (weryfikator T-395, 17.12); padły dopiero w ręcznym biegu.
 
 ### G-1403 Podział budynku na szwie: building:part dostaje to samo id w obu kawałkach
 - Ważność: S4 · Zasięg: budynki ze środkiem poza mapą, z częściami przez szew
