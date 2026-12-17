@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DomainEvents, EntityId, HeatState, SaveSnapshot } from "@seki/core";
+import { type DomainEvents, type EntityId, type HeatState, type SaveSnapshot, stowedSpotFlag } from "@seki/core";
 import { SIM_HZ, Simulation, stateHash, type Entity } from "../src";
 import { reinforcementEntity } from "../src/world/reinforcements";
 import { enemyScalingOf } from "../src/world/enemy-grade";
@@ -109,7 +109,7 @@ describe("the body of a reinforcement in the save (G-193)", () => {
     expect(hash(loaded)).toBe(hash(sim));
   });
 
-  it("in a hiding place: still hidden after a load, not drawn, found by nobody", () => {
+  it("in a hiding place: out of the world and the save, its spot still taken after a load", () => {
     const { sim } = killed(true, 11);
     const p = sim.player()!.position;
     const c = { x: p.x + 2, y: p.y + 0.7, z: p.z };
@@ -129,13 +129,15 @@ describe("the body of a reinforcement in the save (G-193)", () => {
     sim.step(CROUCH);
     sim.enqueue({ type: "drop-body" });
     sim.step(CROUCH);
-    expect(theBody(sim)!.downed.hidden).toBe(true);
-    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "t", "")));
-    const back = theBody(loaded)!;
-    expect(back.downed.hidden).toBe(true);
-    expect(back.view).toBeUndefined();
-    expect(back.body).toBeUndefined();
-    expect(back.position).toEqual(theBody(sim)!.position);
+    // Out of the world for good (ADR-0119 E4): not saved, its spot taken by a flag.
+    expect(theBody(sim)).toBeUndefined();
+    const spot = stowedSpotFlag({ x: c.x, y: p.y, z: c.z });
+    expect(sim.domain.flags).toContain(spot);
+    const snap = roundTrip(sim.snapshot(null, "t", ""));
+    expect(snap.reinforcements?.people ?? []).toEqual([]);
+    const loaded = Simulation.fromSnapshot(snap);
+    expect(theBody(loaded)).toBeUndefined();
+    expect(loaded.domain.flags).toContain(spot);
     expect(hash(loaded)).toBe(hash(sim));
   });
 

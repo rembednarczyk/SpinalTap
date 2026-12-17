@@ -49,6 +49,19 @@ export const FUMIKO_P0_ROUND: readonly { readonly key: "rd-fh-pot" | "rd-fh-bowl
   ];
 })();
 
+/**
+ * The fridge in the kitchen's corner by the partition to the gallery, a freezer below: one body fits
+ * in it, for good (ADR-0119 E4, `hide: "freezer"` in `FOODHALL_SOLID_PROPS`).
+ */
+export const FUMIKO_FREEZER: Piece["box"] = box(
+  FUMIKO_WINDOW.maxX - W - 0.75,
+  FUMIKO_WINDOW.maxX - W - 0.05,
+  FUMIKO_WINDOW.minZ + W + 0.05,
+  FUMIKO_WINDOW.minZ + W + 0.75,
+  F - 0.05,
+  F + 1.9,
+);
+
 const kitchen = (): Piece[] => {
   const z0 = FUMIKO_WINDOW.minZ + W;
   const z1 = z0 + 0.7;
@@ -86,8 +99,8 @@ export const fumikoWindowPieces = (): Piece[] => {
     // The steam off the cup left on the counter in the hatch (the cup: `FUMIKO_P0_ROUND`): she was here a moment ago (§5).
     piece(box(hatch.x1 - 0.47, hatch.x1 - 0.45, HALL.maxZ - 0.48, HALL.maxZ - 0.45, F + 1.14, F + 1.4), "steam", true, false),
     ...kitchen(),
-    // The fridge in the corner by the partition to the gallery: a tall box, humming.
-    piece(box(q.maxX - W - 0.75, q.maxX - W - 0.05, q.minZ + W + 0.05, q.minZ + W + 0.75, F - 0.05, F + 1.9), "machine", true),
+    // The fridge in the corner by the partition to the gallery: a tall box, humming (its freezer takes a body, `FUMIKO_FREEZER`).
+    piece(FUMIKO_FREEZER, "machine", true),
     piece(box(q.maxX - W - 0.7, q.maxX - W - 0.1, q.minZ + W + 0.76, q.minZ + W + 0.78, F + 1.0, F + 1.6), "display", true, false),
   ];
 };

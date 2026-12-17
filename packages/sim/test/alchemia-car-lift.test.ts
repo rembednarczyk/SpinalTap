@@ -37,7 +37,7 @@ describe("the car lift from P-1's cabins to P-2 (ADR-0074 stage 5e)", () => {
   it("is the last of Alchemia's props, its platform and car riding up y by the clock, together", () => {
     // The gallery round the atrium (ADR-0093 O1) comes after it, its shops (O2) after the gallery, the food hall's fittings (O3) last.
     // The green roof's solids (ADR-0093 O4) come after the food hall's, then the square before the front (ADR-0074 C5), the last of Alchemia's.
-    const after = MALL_PROPS.length + SHOP_SOLID_PROPS.length + FOODHALL_SOLID_PROPS.length + ROOF_SOLID_PROPS.length + FRONT_PLAZA_SOLID_PROPS.length + DEPTAK_SOLID_PROPS.length + (FRONT_O5_PROPS.length + DEPTAK_NIGHT_SOLID_PROPS.length + PAVILION_ROOF_PROPS.length);
+    const after = MALL_PROPS.length + SHOP_SOLID_PROPS.length + FOODHALL_SOLID_PROPS.length + ROOF_SOLID_PROPS.length + FRONT_PLAZA_SOLID_PROPS.length + DEPTAK_SOLID_PROPS.length + (FRONT_O5_PROPS.length + DEPTAK_NIGHT_SOLID_PROPS.length + (PAVILION_ROOF_PROPS.length + 1 /* Fumiko's freezer last, ADR-0119 E4 */));
     expect(ALCHEMIA_PROPS.slice(-CAR_LIFT_PROPS.length - after, -after)).toEqual(CAR_LIFT_PROPS);
     const riders = CAR_LIFT_PROPS.filter((p) => p.mechanism?.kind === "shuttle");
     expect(riders).toHaveLength(3);
