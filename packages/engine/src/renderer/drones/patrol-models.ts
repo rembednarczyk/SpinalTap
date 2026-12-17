@@ -89,7 +89,7 @@ export const patrolTemplates = (data: CityKitData, props: CityProps | null): { r
   // The lamps shrink with the drone (`withBeam`).
   const small = (lamps: readonly DroneLamp[] = []) => lamps.map((l) => ({ ...l, at: l.at.map((x) => x * PATROL_SCALE) as [number, number, number], size: l.size * PATROL_SCALE }));
   return {
-    near: { ...withBeam(data, near), flashes: near.flashes, lamps: small(near.lamps) },
+    near: { ...withBeam(data, near), flashes: near.flashes, lamps: small(near.lamps), ...(near.rotors ? { rotors: near.rotors.map((r) => ({ ...r, at: r.at.map((x) => x * PATROL_SCALE) as [number, number, number] })) } : {}) },
     far: { ...withBeam(data, far), flashes: far.flashes ?? [], lamps: small(far.lamps) },
   };
 };
