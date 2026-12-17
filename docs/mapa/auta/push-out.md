@@ -17,10 +17,10 @@ commit: d7281fcc
 - Ruch skalowany wspólnie (pęd i moment, kierunek zachowany) do `MAX_CORRECTION` 0,2 m na narożnik, który rusza się najbardziej (D4 ADR-0120, `b2_maxLinearCorrection`). Reszta czeka na następny podkrok: para rozwiązana blokiem przy uwarunkowaniu 2,9e-3 przesunęła sedana o 0,83 m naraz (G-1256).
 
 ## Shape
-- `packages/sim/src/world/vehicle/contact.ts:192 pushOut`: `solve` na min(`biasRate`·głębokość, `PUSH`)·h (lico: pełna głębokość), `body.move` sumą pseudo-impulsów i ich momentów przyciętą do `packages/sim/src/world/vehicle/contact.ts:132 MAX_CORRECTION` (ruch narożnika w pierwszym rzędzie z `carried`), potem prędkość w grunt `into` zmiękczona (`soften`: `massScale`, poniżej `REST` całość, odbicie dla pary), `solve`, `body.push`. Zwraca impulsy normalne (N·s).
-- Odbicie: `packages/sim/src/world/vehicle/contact.ts:125 BOUNCE` (e 0,1 od 1 m/s).
-- Miękkość: `packages/sim/src/world/vehicle/contact.ts:153 SOFT`, `packages/sim/src/world/vehicle/contact.ts:154 PUSH`, `packages/sim/src/world/vehicle/contact.ts:161 REST`, `packages/sim/src/world/vehicle/contact.ts:165 soft` (`b2MakeSoft`), lico sztywne `packages/sim/src/world/vehicle/contact.ts:170 FACE_UP`.
-- Bryła: `packages/sim/src/world/vehicle/contact.ts:13 answer` (`move` bez prędkości, `push` z prędkością). Pary rozwiązuje [solve i block](solve-block.md).
+- `packages/sim/src/world/vehicle/contact.ts pushOut`: `solve` na min(`biasRate`·głębokość, `PUSH`)·h (lico: pełna głębokość), `body.move` sumą pseudo-impulsów i ich momentów przyciętą do `packages/sim/src/world/vehicle/contact.ts MAX_CORRECTION` (ruch narożnika w pierwszym rzędzie z `carried`), potem prędkość w grunt `into` zmiękczona (`soften`: `massScale`, poniżej `REST` całość, odbicie dla pary), `solve`, `body.push`. Zwraca impulsy normalne (N·s).
+- Odbicie: `packages/sim/src/world/vehicle/contact.ts BOUNCE` (e 0,1 od 1 m/s).
+- Miękkość: `packages/sim/src/world/vehicle/contact.ts SOFT`, `packages/sim/src/world/vehicle/contact.ts PUSH`, `packages/sim/src/world/vehicle/contact.ts REST`, `packages/sim/src/world/vehicle/contact.ts soft` (`b2MakeSoft`), lico sztywne `packages/sim/src/world/vehicle/contact.ts FACE_UP`.
+- Bryła: `packages/sim/src/world/vehicle/contact.ts answer` (`move` bez prędkości, `push` z prędkością). Pary rozwiązuje [solve i block](solve-block.md).
 
 ## Connected to
 - Woła go tylko [groundContacts](ground-contacts.md) z h podkroku, raz na grupę, a jego impulsy ograniczają tarcie `scrape` (`SCRAPE`·jn).

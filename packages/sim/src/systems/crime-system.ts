@@ -1,5 +1,6 @@
 import {
   type AwarenessState,
+  type CrimeKind,
   type EntityId,
   type FactionId,
   HEAT_REINFORCEMENTS,
@@ -139,6 +140,9 @@ export const seenCommitting = (ctx: SimContext, player: Entity, at: Vec3): boole
   return false;
 };
 
+/** The deeds on foot a patrol car's crew of Tessen sees and reports too (ADR-0116 stage 8d2), beside a car taken and a deed at the wheel. */
+const CREW_SEES: ReadonlySet<CrimeKind> = new Set<CrimeKind>(["vandalism", "carBreakIn"]);
+
 /**
  * Who saw the player commit it: a camera or a patrol reports at once; otherwise every civilian
  * who saw it starts a call (the first through makes the report).
@@ -155,16 +159,16 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
       tipOff(ctx, cam.device.faction, cam.position, CAMERA_ALARM_RADIUS, o.at);
       continue;
     }
-    report(ctx, o.crime, "camera", cam.id, player.id, o.at, o.victim);
+    report(ctx, o.crime, "camera", cam.id, player.id, o.at, o.victim, o);
     bodyReported(ctx, o.crime, o.body);
     return;
   }
   const g = inCreationOrder(ctx.world.with("ai")).find((a) => patrolWitness(ctx, a, player, security, o));
-  // A car taken, or a deed at the wheel, before the eyes of a patrol car's crew of Tessen too (ADR-0116 stages 8a, 8c); the crew of
-  // the car it was done to reports it at any rate (8c2).
-  const seer = g?.id ?? o.crew ?? (o.carTheft || o.atWheel ? crewWitness(ctx, player) : null);
+  // A car taken, a deed at the wheel, a parked car smashed or broken into, before the eyes of a patrol car's crew of Tessen too
+  // (ADR-0116 stages 8a, 8c, 8d2); the crew of the car it was done to reports it at any rate (8c2).
+  const seer = g?.id ?? o.crew ?? (o.carTheft || o.atWheel || CREW_SEES.has(o.crime) ? crewWitness(ctx, player) : null);
   if (seer !== null) {
-    report(ctx, o.crime, "patrol", seer, player.id, o.at, o.victim);
+    report(ctx, o.crime, "patrol", seer, player.id, o.at, o.victim, o);
     // Its patrol car taken before Tessen's eyes (ADR-0116 §6): Tessen's people at once at heat 2.
     if (o.seenBySecurity !== undefined && (g?.faction ?? "tessen") === "tessen") setHeat(ctx, heatAtLeast(ctx.state.domain.heat, o.seenBySecurity), true);
     bodyReported(ctx, o.crime, o.body);
@@ -182,6 +186,8 @@ const witness = (ctx: SimContext, o: Offence, player: Entity): void => {
       left: WITNESS_CALL_SECONDS,
       ...(o.body === undefined ? {} : { body: o.body }),
       ...(o.victim === undefined ? {} : { victim: o.victim }),
+      ...(o.followsBreakIn ? { followsBreakIn: true as const } : {}),
+      ...(o.brokenCar === undefined ? {} : { brokenCar: o.brokenCar }),
     };
     ctx.bus.emit("WitnessCalling", { witnessId: c.id, crime: o.crime, duration: WITNESS_CALL_SECONDS });
   }
