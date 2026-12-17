@@ -47,6 +47,8 @@ describe("the options", () => {
     expect(() => parseArgs(["log", "--na", "("])).toThrow(/zły wzorzec/);
     expect(() => parseArgs(["log", "--limit", "x"])).toThrow(/--limit/);
     expect(() => parseArgs(["log", "--limit", "0"])).toThrow(/--limit/);
+    // A wait longer than the agent's 5 min prompt cache is cut to 240 s (user decision 17.12).
+    expect(opts(["log", "--limit", "600"]).limitS).toBe(240);
     expect(() => parseArgs(["log", "--bzdura"])).toThrow(/nieznana opcja/);
     expect(() => parseArgs(["a", "b"])).toThrow(/nadmiarowy/);
     expect(() => parseArgs(["0"])).toThrow(/zły pid/);

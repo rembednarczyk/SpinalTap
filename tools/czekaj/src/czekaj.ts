@@ -1,5 +1,5 @@
 /**
- * `pnpm czekaj <pid|plik> [--na <wzorzec>] [--limit 270] [--tail 30]` (ADR-0122 P15): one wait in
+ * `pnpm czekaj <pid|plik> [--na <wzorzec>] [--limit 240] [--tail 30]` (ADR-0122 P15): one wait in
  * one call, the file's tail and one line; exit 0 on the end or the pattern, 4 on the limit, 2 on a
  * wrong argument. The help is `HELP` in `wait.ts`.
  */

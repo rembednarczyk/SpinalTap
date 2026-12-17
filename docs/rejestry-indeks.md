@@ -23,14 +23,16 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 17.12 (58):
+Decyzje z 7 dni do 17.12 (60):
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
 - 17.12 · Okno walki po ciosie pięścią (17.12)
 - 17.12 · Hasze ADR-ów w toku (17.12)
 - 17.12 · Drabina, skrzynie i osłona, ADR-0127–0129 (17.12)
 - 17.12 · Budżet wydajności po E5 (17.12)
+- 17.12 · Hash torby ADR-0119 E3 cz.4 zatwierdza orkiestrator (17.12)
 - 17.12 · Pominięcie walki, Blender i hash torby (17.12)
+- 17.12 · Tokeny po nocy 16/17.12 (17.12)
 - 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
 - 16.12 · Tolerancja gangu po przestępstwie na jego terenie (16.12, ADR-0116/ADR-0091)
 - 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
@@ -624,7 +626,7 @@ Decyzje z 7 dni do 17.12 (58):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (177: data · początek wpisu)
+## Decyzje (179: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -802,7 +804,9 @@ Decyzje z 7 dni do 17.12 (58):
 - 17.12 · Hasze ADR-ów w toku (17.12)
 - 17.12 · Drabina, skrzynie i osłona, ADR-0127–0129 (17.12)
 - 17.12 · Budżet wydajności po E5 (17.12)
+- 17.12 · Hash torby ADR-0119 E3 cz.4 zatwierdza orkiestrator (17.12)
 - 17.12 · Pominięcie walki, Blender i hash torby (17.12)
+- 17.12 · Tokeny po nocy 16/17.12 (17.12)
 
 ## Topografia (390: ID · miejsce · status)
 
