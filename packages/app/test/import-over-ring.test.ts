@@ -208,7 +208,10 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     await vi.waitFor(() => expect(s.screen).toBe("playing"));
     play(s);
     expect(reads).toEqual([]);
-    // Besides those round it, the tiles of its sleepers and those the GPS route's pages asked for (B3c7).
+    // Besides those round it, the tiles of its sleepers and those the GPS route's pages asked for (B3c7), once their
+    // fetch is done: since Niecała (ADR-0114, 17.12) the pages' Krakowskie chunks read Niecała's tile -1_1 too
+    // (`CONTENT_REACH`), not in round these starts, so its page is still on its way after the 60 steps.
+    await vi.waitFor(() => expect(brought.pending()).toBe(0));
     const sleepers = snapshot ? held.registry.tilesOfChunks(savedChunks(snapshot.entities)) : [];
     const paged = held.registry.tilesOfChunks(brought.chunks);
     expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, at).includes(id) || sleepers.includes(id) || paged.includes(id)));
