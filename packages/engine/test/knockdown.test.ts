@@ -1,10 +1,11 @@
+import "@babylonjs/core/Animations/animatable";
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { type CharacterRig, animateRig, buildHeroine, startDeath, startStagger } from "../src/renderer/characters";
-import { poseDeathFromClip } from "../src/renderer/clips/death-clips";
+import { CharacterDeaths } from "../src/renderer/character-deaths";
+import { type CharacterRig, animateRig, buildHeroine, startStagger } from "../src/renderer/characters";
 import { animateKnockout } from "../src/renderer/knockout-pose";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { knockdownFrame, poseKnockdown } from "../src/renderer/clips/knockdown-clips";
@@ -20,14 +21,13 @@ const scene = new Scene(new NullEngine());
 const materials = new ToonMaterials(scene);
 const DT = 1 / 15;
 
-/** One frame in the views' order: the walk, the clips, a knockout, the knockdown, then the death clip. */
+/** One frame of a live rig in the views' order: the walk, the clips, a knockout, then the knockdown. */
 const frame = (r: CharacterRig, unconscious = false): void => {
   animateRig(r, 0, DT, 0, { guard: 0 });
   poseLegsFromClips(r, { x: 0, z: 0 }, 0, DT, 0);
   poseBodyFromClips(r, 0, DT, 0);
   animateKnockout(r, DT, unconscious, null);
   poseKnockdown(r);
-  poseDeathFromClip(r);
 };
 const at = (r: CharacterRig, n: CharacterRig["head"]): Vector3 => {
   r.root.computeWorldMatrix(true);
@@ -81,15 +81,36 @@ describe("knocked down by a blow (ADR-0125 etap 3b)", () => {
         startStagger(r, MELEE_KNOCKDOWN);
         for (let t = 0; t < when; t += DT) frame(r);
         const then = at(r, r.head).y;
-        if (how === "killed") startDeath(r);
+        // The game's way: a death is kept by `CharacterDeaths` (the views skip a kept rig), a knockout stays in the views.
+        const deaths = new CharacterDeaths(() => {});
+        if (how === "killed") deaths.keep(r, false);
         const after: number[] = [];
         for (let t = 0; t < 2.5; t += DT) {
-          frame(r, how === "knocked out");
+          if (!deaths.holds(r)) frame(r, how === "knocked out");
+          deaths.update(DT);
           after.push(at(r, r.head).y);
         }
         // Never higher than when it went (0.15 m at 1.5 s, sitting up some 0.8 m at 3 s), lying at the end.
         expect(Math.max(...after), `${how} at ${when} s`).toBeLessThan(Math.max(0.5, then + 0.03));
         expect(after.at(-1)!, `${how} at ${when} s`).toBeLessThan(0.5);
       }
+  });
+
+  it("knocked out while down, it is carried over the shoulder as any knocked out body", () => {
+    const hips = (carried: boolean): number => {
+      const r = buildHeroine(scene, materials, `carried-${carried}`);
+      for (let i = 0; i < 20; i++) frame(r);
+      if (carried) startStagger(r, MELEE_KNOCKDOWN);
+      for (let t = 0; t < 3; t += DT) frame(r, t > 1.5);
+      for (let t = 0; t < 1.5; t += DT) {
+        animateRig(r, 0, DT, 0, { guard: 0 });
+        poseBodyFromClips(r, 0, DT, 0);
+        animateKnockout(r, DT, true, { x: 0.2, y: 1.45, z: 0 });
+        poseKnockdown(r);
+      }
+      return at(r, r.body).y;
+    };
+    // Over the shoulder the hips are where they are without a knockdown before.
+    expect(Math.abs(hips(true) - hips(false))).toBeLessThan(0.05);
   });
 });
