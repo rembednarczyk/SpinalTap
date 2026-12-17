@@ -176,38 +176,68 @@ test.describe("the city in TPP, one game", () => {
     within("w3-hala", await sampleNow(page));
   });
 
-  /*
-   * ADR-0128 stage 2, last, as it moves the clock: the market's shopper on Plac Litewski by day, her shopping in
-   * her hands as she walks between the benches, from a fixed camera ahead of her. At 10:00 she comes in with the
-   * square at the empty leg's bench; at 10:21 she is a minute into the leg with her shopping (`marketStop`).
-   * Found by what she does (`doing()`), so the shot does not hang on her pace.
-   */
-  test("a shopper with her bag on Plac Litewski matches the approved snapshot", async () => {
-    const minutesTo = async (hour: number, minute: number) => {
-      const [h, m] = (await gameState(page)).clock.split(":").map(Number) as [number, number];
-      return (hour * 60 + minute - (h * 60 + m) + 1440) % 1440;
-    };
-    // Away from the square first (where the scenes before end), so its passers-by come in afresh at 10:00 also when this runs alone.
-    await teleportTo(page, { x: 2511, y: -28.6, z: 418 });
-    await step(page, 2);
-    await page.evaluate((minutes) => window.__seki!.wait(minutes), await minutesTo(10, 0));
-    await step(page, 1);
-    await teleport(page, 128, -30, Math.PI);
-    await step(page, 2);
-    await page.evaluate((minutes) => window.__seki!.wait(minutes), await minutesTo(10, 21));
-    type Doing = ReturnType<NonNullable<typeof window.__seki>["doing"]>[number];
-    let shopper: Doing | undefined;
-    for (let i = 0; i < 8 && !shopper; i++) {
-      await step(page, 30);
-      shopper = (await page.evaluate(() => window.__seki!.doing())).find((d) => d.activity === "carry_bag" && d.speed > 0.3);
-    }
-    expect(shopper).toBeDefined();
-    const s = shopper!;
-    // Ahead of her on her way west, a little to the side, at eye height.
-    await page.evaluate(([x, y, z]) => window.__seki!.view({ x: x - 3.2, y: y + 1.6, z: z + 1.4 }, { x, y: y + 0.9, z }), [s.x, s.y, s.z] as const);
-    await sampleNow(page);
-    const png = await page.evaluate(() => window.__seki!.capture!());
-    expect(Buffer.from(png.slice(png.indexOf(",") + 1), "base64")).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+});
+
+/**
+ * ADR-0128 stage 2: the market's shopper on Plac Litewski by day, her shopping in her hands as she walks between the
+ * benches, from a fixed camera ahead of her. A game of its own, so the shot does not hang on the scenes before it: the
+ * player is put on the square at 21:00, its passers-by come in on its benches; at 10:21 the shopper is on the leg with her
+ * shopping (`marketStop`) and sets off. Found by what she does (`doing()`), shot in one call of the page and again three frames
+ * on: the grain and the walk's clips run on the frames' clock, so the two differ, but well under the tolerance.
+ */
+test.describe("the market on Plac Litewski by day, one game", () => {
+  let page: Page;
+  test.beforeAll(async ({ browser }, info) => {
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
+    await startTpp(page, "/?seed=3&models=off");
+  });
+  test.afterAll(async () => {
+    await page?.close();
+  });
+
+  test("a shopper with her bag matches the approved snapshot", async () => {
+    const shot = await page.evaluate(async () => {
+      const s = window.__seki!;
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      // Onto the square at night (the game starts on the deptak): its passers-by come in on their benches.
+      await s.tilesAt(128, -30);
+      s.teleport(128, -30, Math.PI);
+      s.step(5);
+      const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
+      s.wait((10 * 60 + 21 - (h * 60 + m) + 1440) % 1440);
+      let shopper: ReturnType<typeof s.doing>[number] | undefined;
+      for (let i = 0; i < 20 && !shopper; i++) {
+        s.step(i === 0 ? 1 : 15);
+        shopper = s.doing().find((d) => d.activity === "carry_bag" && d.speed > 0.3);
+      }
+      if (!shopper) return null;
+      const { x, y, z } = shopper;
+      // Ahead of her on her way west, a little to the side, at eye height.
+      s.view({ x: x - 5, y: y + 1.7, z: z + 2.2 }, { x, y: y + 0.9, z });
+      const from = s.frames!();
+      while (!(s.frames!() > from && s.citySettled())) await frame();
+      const settled = s.frames!();
+      while (s.frames!() < settled + 2) await frame();
+      const first = s.capture!();
+      for (let i = 0; i < 3; i++) await frame();
+      // The same shot three frames on: what still moves on the frames' clock (the film grain, the walk's clips) stays under the snapshot's tolerance.
+      const pixels = async (url: string) => {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const c = new OffscreenCanvas(img.width, img.height).getContext("2d")!;
+        c.drawImage(img, 0, 0);
+        return c.getImageData(0, 0, img.width, img.height).data;
+      };
+      const [a, b] = [await pixels(first), await pixels(s.capture!())];
+      let moved = 0;
+      for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!)) > 51) moved++;
+      return { first, moved: moved / (a.length / 4) };
+    });
+    expect(shot).not.toBeNull();
+    const png = (url: string) => Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+    expect(shot!.moved).toBeLessThan(0.01);
+    expect(png(shot!.first)).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
   });
 });
 
