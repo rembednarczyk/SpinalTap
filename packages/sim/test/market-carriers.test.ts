@@ -5,7 +5,7 @@ import { ACTIVITY_REACH, CARRY_DROP_TIME, CARRY_SPEED_FACTOR, MARKET_CHUNK, MARK
 import type { Entity, Simulation } from "../src";
 import type { SimContext } from "../src/world/context";
 import { walkRoutine } from "../src/systems/ai/passerby-walk";
-import { armedSim, run, teleportPlayer } from "./helpers";
+import { armedSim, teleportPlayer } from "./helpers";
 
 /**
  * ADR-0128 stage 2: Plac Litewski's market by day. A passer-by on a leg with a load walks it laden at
