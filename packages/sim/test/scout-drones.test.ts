@@ -1,10 +1,10 @@
 import { type DomainState, type HeatState, type SaveSnapshot, type Vec3, hm, quickhacksFor } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { Simulation, ground, type Entity } from "../src";
+import { Simulation, ground, stateHash, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { patrolBeats } from "../src/world/police-patrol";
 import { lanePose } from "../src/world/traffic";
-import { DRONE_HITS, DRONE_HOVER, DRONE_RADIUS, DRONE_SIDE, droneGoal, flyToward, shotThroughDrone } from "../src/world/scout-drones";
+import { DRONE_AWAY, DRONE_CRUISE, DRONE_HITS, DRONE_HOVER, DRONE_RADIUS, DRONE_SIDE, droneAt, scoutsOut, shotThroughDrone } from "../src/world/scout-drones";
 import { hackTargetKind } from "../src/systems/scanner-system";
 import { arm, input, run, teleportPlayer } from "./helpers";
 
@@ -39,6 +39,13 @@ const drones = (sim: Simulation): Drone[] => [...sim.world.with("scoutDrone")] a
 const flat = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.z - b.z);
 const SECOND = 60;
 
+/** She turned to look at `at`. */
+const aimAt = (sim: Simulation, at: Vec3): void => {
+  const p = sim.player()!;
+  const [dx, dy, dz] = [at.x - p.position.x, at.y - (p.position.y + 1.5), at.z - p.position.z];
+  teleportPlayer(sim, p.position, Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz)));
+};
+
 /** She on foot by Grafa at `s`, Tessen at `level` with contact where she is. */
 const hunted = (level: HeatState["level"], s = 200): Simulation => {
   const sim = load();
@@ -48,12 +55,12 @@ const hunted = (level: HeatState["level"], s = 200): Simulation => {
 };
 
 describe("Tessen's scout drones (ADR-0116 stage 7b)", () => {
-  it("rules: over her on its side at the hover, at the cruise height while far; a line within the radius hits", () => {
+  it("rules: in from afar at the cruise height, then over her on its side at the hover; a line within the radius hits", () => {
     const her = { x: 10, y: 2, z: 20 };
-    expect(droneGoal(0, her, { x: 5, y: 12, z: 20 })).toEqual({ x: 10 - DRONE_SIDE, y: 2 + DRONE_HOVER, z: 20 });
-    expect(droneGoal(1, her, { x: 15, y: 12, z: 20 }).x).toBe(10 + DRONE_SIDE);
-    expect(droneGoal(1, her, { x: 200, y: 12, z: 20 }).y).toBeGreaterThan(2 + DRONE_HOVER);
-    expect(flyToward({ x: 0, y: 0, z: 0 }, { x: 100, y: 0, z: 0 }, 1).x).toBe(25);
+    expect(droneAt(0, her, 0)).toEqual({ x: 10 - DRONE_AWAY, y: 2 + DRONE_CRUISE, z: 20 });
+    expect(droneAt(1, her, 1).x).toBe(10 + DRONE_AWAY - 25);
+    expect(droneAt(0, her, 60)).toEqual({ x: 10 - DRONE_SIDE, y: 2 + DRONE_HOVER, z: 20 });
+    expect(droneAt(1, her, 60).x).toBe(10 + DRONE_SIDE);
     const at = { x: 0, y: 10, z: 0 };
     expect(shotThroughDrone(at, { x: 0, y: 1.5, z: -10 }, { x: 0, y: 18.5, z: 10 })).toBe(true);
     expect(shotThroughDrone(at, { x: -10, y: 10 + DRONE_RADIUS * 0.9, z: 0 }, { x: 10, y: 10 + DRONE_RADIUS * 0.9, z: 0 })).toBe(true);
@@ -94,7 +101,9 @@ describe("Tessen's scout drones (ADR-0116 stage 7b)", () => {
     expect(flat(sim.domain.heat.lastKnown!, onGrafa(230))).toBeLessThan(0.5);
     const without = hunted(3);
     for (let i = 0; i < 12 * SECOND; i++) {
+      // Gone, flags and all: each step they set off again from afar.
       for (const d of drones(without)) without.world.remove(d);
+      holder(without).domain = { ...holder(without).domain, flags: holder(without).domain.flags.filter((f) => !f.startsWith("scout-drone")) };
       run(without, 1);
     }
     expect(without.domain.heat).toMatchObject({ level: 3, searching: true });
@@ -104,9 +113,7 @@ describe("Tessen's scout drones (ADR-0116 stage 7b)", () => {
     const sim = arm(hunted(3));
     run(sim, 12 * SECOND);
     const [target] = drones(sim).filter((d) => d.scoutDrone.rank === 0);
-    const p = sim.player()!;
-    const [dx, dy, dz] = [target!.position.x - p.position.x, target!.position.y - (p.position.y + 1.5), target!.position.z - p.position.z];
-    teleportPlayer(sim, p.position, Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz)));
+    aimAt(sim, target!.position);
     let steps = 0;
     while (target!.scoutDrone.falling === 0 && steps++ < 3 * SECOND) run(sim, 1, input({ fire: true, aim: true }));
     expect(target!.scoutDrone.hits).toBeGreaterThanOrEqual(DRONE_HITS);
@@ -133,11 +140,12 @@ describe("Tessen's scout drones (ADR-0116 stage 7b)", () => {
     expect(drones(sim)).toHaveLength(1);
   });
 
-  it("the level drops: they fly off and are gone; a game loaded at level 3 has them come in again", () => {
+  it("the level drops: they fly off and are gone, flags and all; they are no entities of the save", () => {
     const sim = hunted(3);
     run(sim, 12 * SECOND);
     const save = sim.snapshot(null, "test", "");
-    // Not saved: the save holds as many entities with them as with them gone.
+    expect(scoutsOut(save.domain.flags).map((s) => s.rank).sort()).toEqual([0, 1]);
+    // No entities of the save: it holds as many with them as with them gone.
     const kept = drones(sim);
     for (const d of kept) sim.world.remove(d);
     expect(save.entities).toHaveLength(sim.snapshot(null, "test", "").entities.length);
@@ -145,9 +153,31 @@ describe("Tessen's scout drones (ADR-0116 stage 7b)", () => {
     setHeat(sim, tessen(2, sim.player()!.position));
     run(sim, 12 * SECOND);
     expect(drones(sim)).toHaveLength(0);
-    const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(save)) as SaveSnapshot, undefined, "off", "off");
-    expect(drones(loaded)).toHaveLength(0);
-    run(loaded, 1);
-    expect(drones(loaded).map((d) => Math.round(flat(d.position, loaded.player()!.position)))).toEqual([250, 250]);
+    expect(scoutsOut(sim.domain.flags)).toEqual([]);
   });
+
+  for (const [what, at] of [
+    ["coming in", 6],
+    ["over her, one hit in it", 12],
+  ] as const) {
+    it(`saved and loaded with the drones ${what}: the loaded game runs on as the saved one`, () => {
+      const sim = arm(hunted(3));
+      run(sim, at * SECOND);
+      if (at === 12) {
+        const [d] = drones(sim).filter((x) => x.scoutDrone.rank === 1);
+        aimAt(sim, d!.position);
+        for (let i = 0; i < SECOND && d!.scoutDrone.hits === 0; i++) run(sim, 1, input({ fire: true, aim: true }));
+        expect(d!.scoutDrone.hits).toBe(1);
+      }
+      const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "test", ""))) as SaveSnapshot, undefined, "off", "off");
+      for (let i = 1; i <= 4 * SECOND; i++) {
+        sim.step();
+        loaded.step();
+        expect(stateHash(loaded.snapshot(null, "t", ""))).toBe(stateHash(sim.snapshot(null, "t", "")));
+      }
+      const places = (x: Simulation) => drones(x).map((d) => [d.scoutDrone.rank, d.scoutDrone.hits, d.position.x, d.position.y, d.position.z]).sort();
+      expect(places(loaded)).toEqual(places(sim));
+      expect(drones(loaded)).toHaveLength(2);
+    });
+  }
 });

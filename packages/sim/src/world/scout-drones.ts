@@ -29,16 +29,39 @@ export const DRONE_FALL = 1.5;
 export const DRONE_REPLACE = 60;
 const GRAVITY = 9.81;
 
-/** Where drone `rank` hangs over her (feet `her`): to her side along x, at the hover or, while far, at the cruise height. */
-export const droneGoal = (rank: number, her: Vec3, from: Vec3): Vec3 => {
-  const side = rank === 0 ? -DRONE_SIDE : DRONE_SIDE;
-  const x = her.x + side;
-  const far = Math.hypot(from.x - x, from.z - her.z) > DRONE_NEAR;
-  return { x, y: her.y + (far ? DRONE_CRUISE : DRONE_HOVER), z: her.z };
+/**
+ * Where drone `rank` is `t` s after it set off (her feet `her`): on its side of her along x (rank 0 at −x), coming
+ * in at `DRONE_SPEED` from `DRONE_AWAY` m at the cruise height, down to the hover over the last `DRONE_NEAR` m, then
+ * `DRONE_SIDE` m off her. Kept relative to her, so the saved hunt (its flag's step) and her place give it again after a
+ * load (no position in the save); she does not outrun it, she hides from it or brings it down.
+ */
+export const droneAt = (rank: number, her: Vec3, t: number): Vec3 => {
+  const d = Math.max(DRONE_SIDE, DRONE_AWAY - DRONE_SPEED * Math.max(0, t));
+  const k = Math.min(1, (d - DRONE_SIDE) / (DRONE_NEAR - DRONE_SIDE));
+  return { x: her.x + (rank === 0 ? -d : d), y: her.y + DRONE_HOVER + (DRONE_CRUISE - DRONE_HOVER) * k, z: her.z };
 };
 
-/** Where drone `rank` comes in from: `DRONE_AWAY` m from her, on its side, at the cruise height. */
-export const droneStart = (rank: number, her: Vec3): Vec3 => ({ x: her.x + (rank === 0 ? -DRONE_AWAY : DRONE_AWAY), y: her.y + DRONE_CRUISE, z: her.z });
+/**
+ * The domain's flags of the drones (saved with the domain, no schema of their own): drone `rank` out since step
+ * `since` with `hits` of hers in it, and a downed one's rank that may come again from step `back`.
+ */
+export const SCOUT_FLAG = "scout-drone:";
+export const SCOUT_BACK_FLAG = "scout-drone-back:";
+export const scoutFlag = (rank: number, since: number, hits: number): string => `${SCOUT_FLAG}${rank}@${since}/${hits}`;
+export const scoutBackFlag = (rank: number, back: number): string => `${SCOUT_BACK_FLAG}${rank}@${back}`;
+
+/** The drones out by the flags. */
+export const scoutsOut = (flags: readonly string[]): { readonly flag: string; readonly rank: number; readonly since: number; readonly hits: number }[] =>
+  flags.flatMap((flag) => {
+    const m = flag.startsWith(SCOUT_FLAG) ? /^(\d+)@(\d+)\/(\d+)$/.exec(flag.slice(SCOUT_FLAG.length)) : null;
+    return m ? [{ flag, rank: Number(m[1]), since: Number(m[2]), hits: Number(m[3]) }] : [];
+  });
+
+/** The step from which a downed drone's rank may come again, by the flags (0: now). */
+export const scoutBack = (flags: readonly string[], rank: number): { readonly flag: string | null; readonly back: number } => {
+  const flag = flags.find((f) => f.startsWith(`${SCOUT_BACK_FLAG}${rank}@`)) ?? null;
+  return { flag, back: flag ? Number(flag.slice(`${SCOUT_BACK_FLAG}${rank}@`.length)) : 0 };
+};
 
 /** Where a leaving drone goes: `DRONE_AWAY` m from her, straight away from her, at the cruise height. */
 export const droneExit = (at: Vec3, her: Vec3): Vec3 => {
