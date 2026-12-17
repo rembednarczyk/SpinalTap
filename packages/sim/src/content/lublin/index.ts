@@ -1,5 +1,5 @@
 import type { GroundPoint, StreetPropItem, TerrainOpenSides, ViewDescriptor } from "@seki/core";
-import { CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "./tables";
+import { CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODWALE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "./tables";
 import { lazyListedRecord } from "../lazy";
 import { LUBLIN_CONSTRUCTION_SITES, sitePiecesByChunk } from "./construction";
 import { decodePropRow, propsViewOf } from "./props";
@@ -33,7 +33,7 @@ export type { Box, ChunkReach } from "./chunk-reach";
  * `WORLD_CHUNKS` yet: the data waits for the simulation's prisms and terrain and the renderer's
  * buildings, then moves in district by district.
  */
-export const LUBLIN_CHUNKS: readonly LublinChunkData[] = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS, ...CZECHOWKA_CHUNKS];
+export const LUBLIN_CHUNKS: readonly LublinChunkData[] = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS, ...CZECHOWKA_CHUNKS, ...PODWALE_CHUNKS];
 
 /** Names of the districts in Lublin 2077, by the ids the game already uses. */
 export const LUBLIN_DISTRICT_NAMES: Readonly<Record<LublinChunkData["district"], string>> = {
@@ -42,6 +42,7 @@ export const LUBLIN_DISTRICT_NAMES: Readonly<Record<LublinChunkData["district"],
   targ: "Podzamcze",
   doki: "Nabrzeże Bystrzycy",
   czechowka: "Dolina Czechówki",
+  podwale: "Podwale",
 };
 
 /** Flat `[x0, z0, x1, z1, …]` to points. */

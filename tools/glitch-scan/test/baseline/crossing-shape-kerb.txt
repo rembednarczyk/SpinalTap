@@ -26,6 +26,8 @@ nabrzeze-1-0 2670,107
 nabrzeze-1-0 2667,113
 nabrzeze-1-0 2645,258
 nabrzeze-1-1 2605,290
+podwale-0-0 801,-119
+podwale-0-1 799,147
 podzamcze-0-0 520,186
 podzamcze-0-1 543,476
 podzamcze-0-1 550,479

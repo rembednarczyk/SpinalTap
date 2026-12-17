@@ -1,0 +1,2 @@
+# marking-step: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+podwale-1-0 996,-157

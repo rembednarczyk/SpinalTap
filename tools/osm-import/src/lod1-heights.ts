@@ -116,12 +116,17 @@ export const lod1Massing = (
 /**
  * A building with its height from LoD1 (`source: "lod1"`) where the rule above takes it, else as it
  * is. `whole` is the map's outline of a building cut at the map's edge (G-556): LoD1 holds the whole
- * building, so the match is on it, the height going to the part on the map.
+ * building, so the match is on it, the height going to the part on the map. Such a building's foot is the
+ * lowest ground of its piece, which may lie below LoD1's foot of the whole (`altitude` the map's anchor): its
+ * height then counts from LoD1's foot, so the roof stays where LoD1 has it (T-395, VIVO r5601275: foot 2.7 m
+ * under LoD1's 172.1 m on Podwale's side of the slope).
  */
-export const withLod1Height = (b: BuildingOut, index: BoxIndex<Indexed> | undefined, crowned: boolean, whole?: readonly Pt[]): BuildingOut => {
+export const withLod1Height = (b: BuildingOut, index: BoxIndex<Indexed> | undefined, crowned: boolean, whole?: readonly Pt[], altitude?: number): BuildingOut => {
   if (!index || (b.source !== "default" && b.source !== "levels") || lod1Exempt(b, crowned) !== undefined) return b;
   const m = lod1Match(index, whole ?? worldRing(b));
-  return m ? { ...b, ...lod1Massing(b, m.lod1.height), source: "lod1" } : b;
+  if (!m) return b;
+  const below = whole && altitude !== undefined ? Math.max(0, m.lod1.ground - altitude - b.y) : 0;
+  return { ...b, ...lod1Massing(b, m.lod1.height + below), source: "lod1" };
 };
 
 /**

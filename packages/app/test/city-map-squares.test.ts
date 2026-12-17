@@ -25,8 +25,9 @@ const SQUARES = [
   { name: "Skwer Jurka Bitschana", x: 788, z: 271 },
   { name: "Skwer Pod Akacją", x: 699, z: 68 },
   { name: "Skwer Tarasa Szewczenki", x: 1053, z: 511 },
-  // A park with its middle off the map, named on its part in it (the curator's review of T-388).
-  { name: "Błonia pod Zamkiem", x: 995, z: 199 },
+  // A park named on its part on the map (the curator's review of T-388): its middle off the map before Podwale, on it since
+  // (ADR-0114, 17.12), the label moved from (995; 199) south of the castle hill.
+  { name: "Błonia pod Zamkiem", x: 916, z: 112 },
   { name: "Plac Lecha Kaczyńskiego", x: -180, z: -197 },
   { name: "Skwer Dzieci z Pahiatua", x: -175, z: -157 },
 ] as const;
@@ -36,7 +37,7 @@ describe("the squares' names on the city map (G-084)", () => {
     for (const s of SQUARES) {
       const own = labels.filter((l) => l.text === s.name);
       expect(own, s.name).toHaveLength(1);
-      expect(Math.hypot(own[0]!.x - s.x, own[0]!.z - s.z), s.name).toBeLessThan(40);
+      expect(Math.hypot(own[0]!.x - s.x, own[0]!.z - s.z), `${s.name} at ${own[0]!.x.toFixed(0)},${own[0]!.z.toFixed(0)}`).toBeLessThan(40);
     }
   });
 
