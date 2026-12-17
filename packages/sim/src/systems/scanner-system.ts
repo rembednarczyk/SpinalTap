@@ -26,6 +26,7 @@ import {
   regenRam,
   scanRangeScale,
   shortCircuitScale,
+  stormJamsHacks,
   uploadTimeScale,
   workingDeck,
   SABOTAGE,
@@ -36,6 +37,7 @@ import { chestOf, eyeOf, clearSight } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { grantQuickhackXp, ramMaxOf } from "../world/progression-ops";
 import { securityKey } from "../world/reinforcements";
+import { stepWeather } from "../world/step-weather";
 import { alertedNear, disturb, hackFxOf, isEngaged, noteDetected, noteHacked, noteViolence } from "../world/street";
 import { scanning, worldTimeScale } from "./ability-system";
 import { SEARCH_SECONDS, TRACK_GRACE, effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
@@ -349,7 +351,8 @@ const start = (ctx: SimContext, focus: Entity, slot: number): void => {
   const fail = (reason: "no-ram" | "busy" | "wrong-target"): void => ctx.bus.emit("QuickhackFailed", { hackId, targetId: focus.id, reason });
   if (netrun.upload) return fail("busy");
   if ((focus.device?.broken ?? 0) > 0) return fail("wrong-target");
-  const ram = hackCost(hackId, icepick(ctx));
+  // A storm jams the uplink (ADR-0112): every quickhack costs a RAM more in it.
+  const ram = hackCost(hackId, icepick(ctx), stormJamsHacks(stepWeather(ctx)));
   if (netrun.ram + 1e-9 < ram) return fail("no-ram");
   // Net, Fast Upload (ADR-0059) and a cyberdeck implant upload faster.
   const { progression } = ctx.state.domain;

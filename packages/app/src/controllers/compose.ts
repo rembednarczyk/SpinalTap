@@ -1,5 +1,5 @@
 import { WakeController } from "./wake-controller";
-import { type DomainEvents, type EventBus, type SaveSnapshot, formatClock, typicalWeather } from "@seki/core";
+import { type DomainEvents, type EventBus, type SaveSnapshot, formatClock, typicalWeather, weatherAt } from "@seki/core";
 import type { NarrativeRuntime } from "@seki/narrative";
 import { SIM_HZ } from "@seki/sim";
 import type { RadioStationId, Screen } from "@seki/ui";
@@ -174,6 +174,8 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     ticksPerSecond: SIM_HZ,
     damageMode: () => ui.getState().settings.damageNumbers,
     renderKnot: createKnotRenderer(lines, () => ui.getState().settings.locale),
+    // The run's own sky, as the simulation reads it (the quickhacks' cost in a storm), not the debug page's held one.
+    weather: () => weatherAt(sim().seed, sim().clock),
   };
   const wave1 = new Wave1Hud(bus, ui, hudHooks);
   const wave2 = new Wave2Hud(bus, ui, hudHooks);
