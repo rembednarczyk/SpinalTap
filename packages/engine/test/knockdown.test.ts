@@ -3,7 +3,9 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { type CharacterRig, animateRig, buildHeroine, startStagger } from "../src/renderer/characters";
+import { type CharacterRig, animateRig, buildHeroine, startDeath, startStagger } from "../src/renderer/characters";
+import { poseDeathFromClip } from "../src/renderer/clips/death-clips";
+import { animateKnockout } from "../src/renderer/knockout-pose";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { knockdownFrame, poseKnockdown } from "../src/renderer/clips/knockdown-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
@@ -18,11 +20,14 @@ const scene = new Scene(new NullEngine());
 const materials = new ToonMaterials(scene);
 const DT = 1 / 15;
 
-const frame = (r: CharacterRig): void => {
+/** One frame in the views' order: the walk, the clips, a knockout, the knockdown, then the death clip. */
+const frame = (r: CharacterRig, unconscious = false): void => {
   animateRig(r, 0, DT, 0, { guard: 0 });
   poseLegsFromClips(r, { x: 0, z: 0 }, 0, DT, 0);
   poseBodyFromClips(r, 0, DT, 0);
+  animateKnockout(r, DT, unconscious, null);
   poseKnockdown(r);
+  poseDeathFromClip(r);
 };
 const at = (r: CharacterRig, n: CharacterRig["head"]): Vector3 => {
   r.root.computeWorldMatrix(true);
@@ -66,5 +71,25 @@ describe("knocked down by a blow (ADR-0125 etap 3b)", () => {
     // Leg lengths per quarter frame: under 0.15 (some 0.13 m).
     expect(most).toBeLessThan(0.15);
     expect(knockdownFrame(MELEE_KNOCKDOWN)).toBeNull();
+  });
+
+  it("killed or knocked out while down, it does not get up: it settles on its back from where it was", () => {
+    for (const how of ["killed", "knocked out"] as const)
+      for (const when of [1.5, 3]) {
+        const r = buildHeroine(scene, materials, `down-${how}-${when}`);
+        for (let i = 0; i < 20; i++) frame(r);
+        startStagger(r, MELEE_KNOCKDOWN);
+        for (let t = 0; t < when; t += DT) frame(r);
+        const then = at(r, r.head).y;
+        if (how === "killed") startDeath(r);
+        const after: number[] = [];
+        for (let t = 0; t < 2.5; t += DT) {
+          frame(r, how === "knocked out");
+          after.push(at(r, r.head).y);
+        }
+        // Never higher than when it went (0.15 m at 1.5 s, sitting up some 0.8 m at 3 s), lying at the end.
+        expect(Math.max(...after), `${how} at ${when} s`).toBeLessThan(Math.max(0.5, then + 0.03));
+        expect(after.at(-1)!, `${how} at ${when} s`).toBeLessThan(0.5);
+      }
   });
 });

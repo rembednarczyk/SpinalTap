@@ -90,26 +90,63 @@ export const knockdownFrame = (e: number): { readonly frame: BodyFrame; readonly
 /** The body's sideways shift laid on last frame, taken off first (nothing else sets the body's x). */
 const laidX = new WeakMap<CharacterRig, number>();
 
+/** Seconds a figure killed or knocked out while down takes to settle from where the knockdown had it onto its back. */
+const SETTLE = 0.8;
+/** On its back at the fall's end: where a figure killed or knocked out while down settles. */
+const LYING = carried(KO_END, KO_SHARE);
+/** Killed or knocked out while down: how far into the knockdown, when, and the knockout's share last frame. */
+const held = new WeakMap<CharacterRig, { readonly e: number; readonly at: number; k: number }>();
+
 /**
- * Lays the knockdown over a rig after its other poses (the hit, a parry, the fists), as the death
- * clips do: the torso turned about the hips, the hips carried, the head, the legs and the arms.
+ * Killed or knocked out while down (`rig.dying`, `rig.knockout`): it does not get up, it settles on
+ * its back from the knockdown's pose and lies there (no death clip from standing, `poseDeathFromClip`
+ * leaves it). A knockout gives way to the carry and to the getting up when woken. Null: not down.
+ */
+const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; readonly w: number } | null => {
+  let h = held.get(rig);
+  if (!h) {
+    // Killed by the very blow (still fading in): the death clip plays as from standing.
+    if (e < FADE_IN || e >= MELEE_KNOCKDOWN) return null;
+    held.set(rig, (h = { e, at: rig.time, k: rig.knockout }));
+  }
+  const frame = mixFrames(knockdownFrame(h.e)!.frame, LYING, smooth((rig.time - h.at) / SETTLE));
+  if (rig.dying !== null) return { frame, w: 1 };
+  // Knocked out: all of it while it slumps, then as far as it lies (woken, it rises with the knockout).
+  const rising = rig.knockout >= h.k;
+  h.k = rig.knockout;
+  return { frame, w: (rising ? 1 : rig.knockout) * (1 - rig.carried) };
+};
+
+/** Killed while knocked down: it lies as the knockdown left it, without a death clip. */
+export const diedDown = (rig: CharacterRig): boolean => rig.dying !== null && held.has(rig);
+
+/**
+ * Lays the knockdown over a rig after its other poses (the hit, a parry, the fists, a knockout), as
+ * the death clips do: the torso turned about the hips, the hips carried, the head, the legs and the arms.
  */
 export const poseKnockdown = (rig: CharacterRig): void => {
   const b = rig.body;
   b.position.x -= laidX.get(rig) ?? 0;
   laidX.delete(rig);
-  if (rig.knockedAt === undefined || rig.dying !== null || rig.knockout > 0) return;
-  const k = knockdownFrame(rig.time - rig.knockedAt);
-  if (!k) {
+  if (rig.knockedAt === undefined) return;
+  const e = rig.time - rig.knockedAt;
+  const down = rig.dying !== null || rig.knockout > 0 || held.has(rig);
+  const k = down ? heldFrame(rig, e) : knockdownFrame(e);
+  if (!k || (held.has(rig) && rig.dying === null && rig.knockout <= 0)) {
     rig.knockedAt = undefined;
+    held.delete(rig);
     return;
   }
   const { frame: f, w } = k;
   const hip = new Vector3(0, rig.legL.position.y, 0);
   const by = hip.subtract(hip.applyRotationQuaternion(f.chest)).add(f.hips.scale(RIG_LEG)).scale(w);
   turnTowards(b, f.chest, w);
-  b.position.addInPlace(by);
-  laidX.set(rig, by.x);
+  // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
+  if (rig.dying !== null) b.position.copyFrom(by);
+  else {
+    b.position.addInPlace(by);
+    laidX.set(rig, by.x);
+  }
   turnTowards(rig.head, f.head, w);
   const unlean = Quaternion.Inverse(rotationOf(b));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
