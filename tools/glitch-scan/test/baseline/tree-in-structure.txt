@@ -1,2 +1,7 @@
 # tree-in-structure: grid 1 m (x,z rounded); a count after the place is how many findings hold it
 krakowskie-0-1 18,73
+podzamcze-2-0 1093,165
+podzamcze-2-0 1102,204
+podzamcze-2-0 1104,210
+podzamcze-2-0 1106,218
+podzamcze-2-0 1105,235

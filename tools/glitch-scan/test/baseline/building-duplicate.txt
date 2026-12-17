@@ -1,0 +1,2 @@
+# building-duplicate: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+podwale-0-1 842,-5

@@ -5,6 +5,7 @@ krakowskie-2-0 385,-22
 krakowskie-2-1 385,-20
 nabrzeze-0-1 2392,337
 nabrzeze-1-0 2500,207
+podwale-0-1 799,147
 podzamcze-0-0 572,160
 podzamcze-0-0 522,194
 podzamcze-0-0 520,195

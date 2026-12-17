@@ -3063,7 +3063,8 @@ describe("the glitch scan (ADR-0054)", () => {
 
   it("measures the surface model under every building of stare-miasto-1-1, not only the corrected ones (G-708)", () => {
     const cell = MAP_CHUNKS.find((c) => c.id === "stare-miasto-1-1")!.buildings.map((b) => b.id.split("/")[0]!);
-    expect(cell).toHaveLength(55);
+    // 54 since Podwale (ADR-0114): w106936650 on the edge x 760 went to podwale-0-1.
+    expect(cell).toHaveLength(54);
     expect(cell.filter((id) => BUILDING_SURFACE[id] === undefined)).toEqual([]);
   });
 
