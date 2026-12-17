@@ -29,7 +29,7 @@ const dead = (sim: Simulation, key: string): boolean => sim.domain.flags.include
 
 /** Killed by nobody (no grudge, no provocation), with nobody to see it: its body lies under its key. */
 const kill = (sim: Simulation, e: Entity): void => {
-  e.health!.current = 0;
+  e.health = { ...e.health!, current: 0 };
   sim.step();
 };
 
