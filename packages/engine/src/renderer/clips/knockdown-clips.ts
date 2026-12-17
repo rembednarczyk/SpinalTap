@@ -94,6 +94,9 @@ const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; r
   return { frame, w: (rising ? 1 : rig.knockout) * (1 - rig.carried) };
 };
 
+/** Down from a knockdown, on its back (killed or knocked out while down): it gets up the knockdown's way, not off its chest. */
+export const lyingFromKnockdown = (rig: CharacterRig): boolean => held.has(rig);
+
 /** Killed while knocked down: it lies as the knockdown left it, without a death clip. */
 export const diedDown = (rig: CharacterRig): boolean => rig.dying !== null && held.has(rig);
 

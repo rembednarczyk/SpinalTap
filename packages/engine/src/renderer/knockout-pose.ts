@@ -1,5 +1,6 @@
 import type { CharacterRig } from "./character-rig";
 import { crouchOffset } from "./character-animation";
+import { poseRise, stopRise, unlayTakedown } from "./clips/takedown-clips";
 import { smooth } from "./character-poses";
 import { type JointPose, applyPose, blankPose, mixPose } from "./joint-pose";
 
@@ -113,6 +114,7 @@ const lastShoulder = new WeakMap<CharacterRig, Shoulder>();
 
 /** Spawned already knocked out (a chunk streaming in, a load): lying at once, no fall to watch. */
 export const settleKnockout = (rig: CharacterRig, unconscious: boolean, shoulder: Shoulder | null): void => {
+  stopRise(rig);
   rig.knockout = unconscious ? 1 : 0;
   rig.carried = unconscious && shoulder ? 1 : 0;
   if (shoulder) lastShoulder.set(rig, shoulder);
@@ -120,17 +122,22 @@ export const settleKnockout = (rig: CharacterRig, unconscious: boolean, shoulder
 
 /**
  * Eases the fall (or the getting up) and the swing onto the shoulder (or off it), then lays the
- * pose over the rig. Nothing happens to a conscious rig at rest.
+ * pose over the rig; woken lying on its chest, the clip of getting up over it (ADR-0125 etap 3c).
+ * Nothing happens to a conscious rig at rest.
  */
 export const animateKnockout = (rig: CharacterRig, dt: number, unconscious: boolean, shoulder: Shoulder | null): void => {
+  unlayTakedown(rig);
+  const before = rig.knockout;
   const k = unconscious ? Math.min(1, rig.knockout + dt / KNOCKOUT_FALL) : Math.max(0, rig.knockout - dt / KNOCKOUT_RISE);
   rig.knockout = k;
   const carry = unconscious && shoulder !== null;
   rig.carried = carry ? Math.min(1, rig.carried + dt / CARRY_SWING) : Math.max(0, rig.carried - dt / CARRY_SWING);
   if (shoulder) lastShoulder.set(rig, shoulder);
-  if (k <= 0 && rig.carried <= 0) return;
-  const held = shoulder ?? lastShoulder.get(rig) ?? null;
-  const pose = held && rig.carried > 0 ? mixPose(limpPose(rig, k), overShoulder(rig, held), smooth(rig.carried), CARRY_MIX) : limpPose(rig, k);
-  // The walk gives way within the first half of the fall; the shape of the fall itself is the slump.
-  applyPose(rig, pose, Math.max(smooth(Math.min(1, k / 0.5)), rig.carried));
+  if (k > 0 || rig.carried > 0) {
+    const held = shoulder ?? lastShoulder.get(rig) ?? null;
+    const pose = held && rig.carried > 0 ? mixPose(limpPose(rig, k), overShoulder(rig, held), smooth(rig.carried), CARRY_MIX) : limpPose(rig, k);
+    // The walk gives way within the first half of the fall; the shape of the fall itself is the slump.
+    applyPose(rig, pose, Math.max(smooth(Math.min(1, k / 0.5)), rig.carried));
+  }
+  poseRise(rig, unconscious, before);
 };
