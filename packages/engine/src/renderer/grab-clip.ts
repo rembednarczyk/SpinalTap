@@ -3,17 +3,19 @@ import { type Matrix, type TransformNode, Vector3 } from "../babylon";
 import type { LayOffset } from "./body-lay";
 import type { CharacterRig } from "./character-rig";
 import { smooth } from "./character-poses";
-import { GRAB_PULL, heldPose, holderPose } from "./grab-pose";
+import { FALL_FADE, FALL_LAID, fallClipTime, heldClipTime, heldFrame, layTakedown, snapOf } from "./clips/takedown-clips";
+import { GRAB_PULL, holderPose } from "./grab-pose";
 import { applyPose } from "./joint-pose";
 import { KNOCKOUT_FALL, KNOCKOUT_HANDOFF } from "./knockout-pose";
 import { applyArm, rigReach, solveArm } from "./two-hand-hold";
 
 /**
  * Playing the takedown grab (ADR-0075 stage 2) on the player's and the target's rigs, from the
- * views' `Transform.grab`: the clips of `grab-pose` eased in and out, the target pulled in front
- * of the player, and the player's hands put on its neck (two-bone IK, as the long-gun hold). A
- * choke or a kill hands the target over to the knockout poses on its knees. The state lives
- * here per rig, so the views only call in.
+ * views' `Transform.grab`: her clips of `grab-pose` and the target's "Stealth Assassination"
+ * (`takedown-clips`, ADR-0125 etap 3c) eased in and out, the target pulled in front of the player,
+ * and the player's hands put on its neck (two-bone IK, as the long-gun hold). After a choke or a
+ * kill the target falls on its face from its knees and the clip gives way to the knockout's prone
+ * pose. The state lives here per rig, so the views only call in.
  */
 
 /** Seconds to ease into the grab's clips, and out of them once it is over (the target over its fall from the knees). */
@@ -42,6 +44,10 @@ interface Clip {
   /** The target only: 0..1 how far it is pulled in front of the player, and where that was. */
   pull: number;
   anchor: Anchor | null;
+  /** The target only: the clip's seconds now and when the phase began, and seconds into its fall on its face (null: not falling). */
+  clip: number;
+  from: number;
+  fall: number | null;
 }
 
 const clips = new WeakMap<CharacterRig, Clip>();
@@ -58,11 +64,26 @@ const enter = (rig: CharacterRig, c: Clip, grab: GrabPhase | null, role: GrabRol
     c.phase = grab;
     c.last = grab;
     c.time = 0;
+    c.from = c.clip;
+    c.fall = null;
     return;
   }
   c.phase = null;
-  // The knockout goes on from the knees, under the clip easing out.
-  if (role === "held" && c.last !== "hold" && unconscious) rig.knockout = Math.max(rig.knockout, KNOCKOUT_HANDOFF);
+  // The knockout goes on from the knees, under the clip falling on its face and easing out.
+  if (role === "held" && c.last !== "hold" && unconscious) {
+    rig.knockout = Math.max(rig.knockout, KNOCKOUT_HANDOFF);
+    c.fall = 0;
+  }
+};
+
+/** The target's clip this frame: on its feet, going down onto its knees, or falling from them; then laid over its pose. */
+const layHeld = (rig: CharacterRig, c: Clip, dt: number): void => {
+  if (c.fall !== null) {
+    c.fall += dt;
+    c.clip = fallClipTime(c.fall);
+    c.weight = Math.min(c.weight, 1 - smooth(Math.min(1, Math.max(0, (c.fall - FALL_LAID) / FALL_FADE))));
+  } else if (c.phase !== null) c.clip = heldClipTime(c.phase, c.time, c.from);
+  if (c.weight > 0) layTakedown(rig, heldFrame(rig, c.clip, c.last === "kill" ? snapOf(c.time) : 0), smooth(c.weight));
 };
 
 /**
@@ -75,20 +96,19 @@ export const animateGrab = (rig: CharacterRig, dt: number, t: Transform, role: G
   let c = clips.get(rig);
   if (!c) {
     if (!grab) return;
-    c = { phase: null, last: grab, time: 0, weight: 0, pull: 0, anchor: null };
+    c = { phase: null, last: grab, time: 0, weight: 0, pull: 0, anchor: null, clip: 0, from: 0, fall: null };
     clips.set(rig, c);
   }
   if (grab !== c.phase) enter(rig, c, grab, role, !!t.unconscious);
   c.time += dt;
   const on = c.phase !== null;
-  c.weight = on ? Math.min(1, c.weight + dt / GRAB_IN) : Math.max(0, c.weight - dt / (role === "held" ? GRAB_OUT_HELD : GRAB_OUT));
+  const falling = role === "held" && c.fall !== null;
+  if (!falling) c.weight = on ? Math.min(1, c.weight + dt / GRAB_IN) : Math.max(0, c.weight - dt / (role === "held" ? GRAB_OUT_HELD : GRAB_OUT));
   // The body is put back where the simulation has it over the fall, not snapped there.
   if (role === "held") c.pull = on ? Math.min(1, c.pull + dt / GRAB_IN) : Math.max(0, c.pull - dt / KNOCKOUT_FALL);
   if (role === "holder" && c.phase === null && c.weight <= 0) clips.delete(rig);
-  if (c.weight > 0) {
-    const pose = role === "held" ? heldPose(rig, c.last, c.time) : holderPose(rig, c.last, c.time);
-    applyPose(rig, pose, smooth(c.weight), role === "holder" ? 1 : 0.7);
-  }
+  if (role === "held") layHeld(rig, c, dt);
+  else if (c.weight > 0) applyPose(rig, holderPose(rig, c.last, c.time), smooth(c.weight), 1);
 };
 
 const lerpAngle = (a: number, b: number, t: number): number => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
