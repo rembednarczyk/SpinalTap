@@ -90,7 +90,7 @@ export const inPlayerView = (ctx: SimContext, player: Entity, p: Vec3): boolean 
 };
 
 /** Does a member of the security see the player (its sight range, its cone until alerted, ADR-0069)? */
-const patrolSees = (ctx: SimContext, g: Entity, player: Entity): boolean => {
+export const patrolSees = (ctx: SimContext, g: Entity, player: Entity): boolean => {
   if (!g.ai || (g.hackFx?.blind ?? 0) > 0) return false;
   const stance = factionStance(ctx.state.domain.reputation, g.faction ?? "hebi");
   const sight = effectiveAggroRange(g.ai.aggroRange, stance) * weatherSightShare(ctx);

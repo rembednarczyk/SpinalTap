@@ -973,3 +973,40 @@ Czego etap 8c2 nie sprawdził:
 - komunikatu radia przy zatrzymaniu: sygnałem jest syrena; toast wymaga nowego zdarzenia w `core/events` (zgoda orkiestratora);
 - „ucieczki” po potrąceniu: `hitAndRun` dalej zgłaszany od razu, zatrzymanie domyka tylko niebezpieczną jazdę;
 - taranowania radiowozu na wezwaniu (brak zderzeń aut z fizyką) i balansu progów (4 m/s, 8 s, 30 m) medianą ziaren.
+
+## Etap 8d (plan, 17.12): czyny pieszo
+Stan na dziś: broń w ręku przy patrolu Tessen nie daje nic (strażnik Tessen reaguje na nią tylko przez przebranie, `disguise.ts`; ostrzeżenie za broń mają gangi, `territory-system.ts`, `TerritoryWarned`). Zatrzymanie istnieje od 8c2 tylko za niebezpieczną jazdę (`police-stop.ts`, flaga `tessen-stop:<id>@<krok>`), bez komunikatu dla graczki. Niszczenie mienia i włamanie do auta bez kradzieży nie są czynami. Wzorzec: GTA i Cyberpunk 2077 2.0 (policja przy broni w ręku najpierw krzyczy, potem reaguje) oraz ostrzeżenie gangu z ADR-0091 etap 3 (licznik od pierwszego spojrzenia, schowanie broni kończy).
+
+Całość 8d to cztery czyny. Etap 8d1 buduje dwa pierwsze (broń w ręku i ucieczka przed kontrolą), 8d2 dwa pozostałe (niszczenie mienia, włamanie), bo wymagają nowych wykryć (trafienie w szybę, auto, kamerę miejską; otwarcie bagażnika).
+
+**Kontrakt (`core/crime`), lista rodzajów dla całego 8d** (heat to propozycje do strojenia medianą ziaren, jak w etapie 6):
+
+| rodzaj `CrimeKind` | czyn | `CRIME_HEAT` | koszt ulicy | świadkowie | kto zgłasza | etap |
+|---|---|---|---|---|---|---|
+| `brandishing` | broń w ręku (nie pięści) pieszo w polu i zasięgu wzroku patrolu Tessen, nieschowana mimo ostrzeżenia | 1 | brak | pieszy strażnik Tessen (`patrolSees`), załoga radiowozu (`crewSight`) | patrol, który widzi ją z bronią po upływie ostrzeżenia, kanał `patrol` | 8d1 |
+| `evadingStop` | ucieczka przed kontrolą: patrol kazał się zatrzymać, a ona nie stanęła przy nim | 1 | brak | ten, kto kontroluje (strażnik albo załoga radiowozu) | ten sam patrol, kanał `patrol`; radiowóz zostaje w pościgu (`joinedFlag`) | 8d1 |
+| `vandalism` | niszczenie mienia: rozbite auto, witryna, kamera miejska | 1 | brak | kamera (podaje pozycję), pieszy patrol, załoga radiowozu, cywil | jak dziś w `witness` (kamera, patrol, załoga, cywil telefonem) | 8d2 |
+| `carBreakIn` | włamanie do zaparkowanego auta albo bagażnika bez kradzieży auta | 1 | brak | kamera, pieszy patrol, załoga radiowozu, cywil | jak dziś w `witness` | 8d2 |
+
+Kradzież auta zostaje `theft` (8a), a ucieczka przed zatrzymaniem za niebezpieczną jazdę zostaje `recklessDriving` (8c2). Rodzaje 8d2 wchodzą do `CrimeKind` dopiero z budową 8d2.
+
+Plan 8d1:
+- **Kontrakt (`core/events`):** nowe zdarzenie `PoliceWarning { by, warning: "weapon" | "stop", at }`, tylko do prezentacji: komunikat patrolu w HUD wzorem `PoliceJoined` (8b). `stop` wysyła każde zatrzymanie, także za niebezpieczną jazdę z 8c2 (zamyka lukę „komunikatu radia przy zatrzymaniu”). Bez nowej komendy.
+- **Broń w ręku** (`sim/systems/police-armed.ts`, system po `patrolWatchSystem`): przy heat 0 graczka pieszo z bronią w ręku (`weaponShown`, bez pięści) w polu widzenia strażnika Tessen (`patrolSees`, niezaalarmowany, przytomny) albo załogi radiowozu (`crewWitness`): ostrzeżenie (`PoliceWarning` `weapon`, flaga domeny `tessen-warn:<id>@<krok>`). Schowa broń w `WARN_SECONDS` (4 s): ostrzeżenie się kończy, a patrol, który ostrzegł, każe jej stanąć (kontrola niżej). Nie schowa: po 4 s zgłoszenie `brandishing` od tego, kto ją wtedy widzi z bronią (heat 1, wsparcie według 6b); nikt jej wtedy nie widzi: koniec ostrzeżenia bez zgłoszenia.
+- **Ucieczka przed kontrolą** (`police-stop.ts`): kontrola to zatrzymanie z 8c2 z powodem w fladze (`tessen-stop:<id>@<krok>#check`). Załoga radiowozu z trasy jedzie do niej jak w 8c2 (`stopHer`), pieszy strażnik kontroluje z miejsca. Po `STOP_SECONDS` (8 s) graczka jest w `STOP_NEAR` (30 m) od patrolu: koniec kontroli. Dalej, pieszo albo autem: `evadingStop` (heat 1) i pościg (radiowóz dołącza, `joinedFlag`; przy strażniku wsparcie według 6b). Zatrzymanie za jazdę z 8c2 bez zmiany reguły.
+- **Teksty:** `heat.warnWeapon`, `heat.warnWeaponText`, `heat.warnStop`, `heat.warnStopText`, `heat.crime.brandishing`, `heat.crime.evadingStop` w `ui/i18n/{en,pl}`.
+- **Zapis:** bez zmiany schematu. Ostrzeżenie i kontrola to flagi domeny, jak zatrzymanie z 8c2; flaga z 8c2 bez powodu czyta się jak niebezpieczna jazda.
+
+## Wykonanie (etap 8d1, 17.12)
+Zgodnie z planem 8d1 wyżej. Zmiana kontraktu: `brandishing` i `evadingStop` (heat 1, bez kosztu ulicy) w `CrimeKind` i `CRIME_HEAT`, typ `PoliceWarningKind` i zdarzenie `PoliceWarning` w `core/events` (prezentacja). Schemat zapisu bez zmiany.
+
+- **Broń w ręku** (`sim/systems/police-armed.ts`, system `police-armed` w `createSystems()` po dronach zwiadowczych, przed `weaponSystem`): ostrzeżenie daje pierwszy widzący strażnik Tessen (`patrolSees`, wyeksportowany z `crime-system.ts`), a bez niego załoga radiowozu (`crewWitness`). Jedno ostrzeżenie albo zatrzymanie naraz, żadne przy heat. Zgłoszenie po 4 s daje ten z Tessen, kto ją wtedy widzi z bronią, kanałem `patrol` (`report`: heat 1, wsparcie 6b). Ostrzega i kontroluje tylko strażnik, który ją jedynie obserwuje (`lenientTo`: Tessen przyjazny, załoga na wezwaniu, przebranie Tessenu); strażnik, który i tak ją zaatakuje (np. przy reputacji Tessen 0), alarmuje się sam w ok. 3 s i walczy, więc nie ostrzega („kto walczy, nie dzwoni”; poprawka po weryfikacji: wcześniej ostrzegał, kazał stanąć do kontroli i strzelał). Załoga radiowozu ostrzega przy każdej reputacji.
+- **Kontrola** (`police-stop.ts`, `world/police-chase.ts`): `stopFlag` i `stopsOf` niosą powód (`reckless`, `check`; flaga bez `#check` to 8c2, więc stare zapisy czytają się bez zmian). `settleStops` zna zatrzymującego strażnika (`stopperAt`: jednostka na wezwaniu albo strażnik przytomny i niezaalarmowany). Kontrola kończy się po 8 s: w 30 m od patrolu nic, dalej `evadingStop`. `stopHer` wysyła `PoliceWarning` `stop` przy każdym zatrzymaniu, także z 8c2.
+- **HUD** (`app/presenters/heat-hud.ts`): toast „Tessen: schowaj broń!” i „Tessen: stój, kontrola!” z podpisem (`heat.warnWeapon*`, `heat.warnStop*`), toast zgłoszenia „Patrol widział: broń w ręku” i „…: ucieczka przed kontrolą”.
+
+Testy: `sim/test/police-armed` (Aleja Tysiąclecia, ziarno 3, strażnik Tessen 10 m przed nią, Tessen przyjazny; Kapucyńska, ziarno 3, południe, radiowóz patrolu 15–30 m od niej, ona pieszo): ostrzeżenie bez heat, po 4 s `brandishing` od strażnika i heat 1; bez strażnika nic; schowana broń i postój przy strażniku: kontrola bez zgłoszenia; schowana broń i odejście 45 m: `evadingStop` od strażnika, heat 1; to samo przy radiowozie: ostrzeżenie i kontrola od jego załogi, `evadingStop`, heat 1; zapis w trakcie ostrzeżenia daje to samo zgłoszenie w tym samym kroku i tę samą domenę. Dowód: bez systemu w `createSystems()` 5 testów pada, kontrolny przechodzi; z `police-stop.ts` sprzed zmiany 2 testy ucieczki padają. Złoty hash `determinism` bez zmiany; `police-stop`, `police-traffic-crime`, `police-ram`, `police-join`, `police-car-theft`, `police-patrol`, `police-save` zielone.
+
+Czego etap 8d1 nie sprawdził:
+- pełnej rozbieżności po wczytaniu, gdy radiowóz z trasy dołącza do pościgu po wczytaniu: punkt startu drogi jednostki różni się na ostatnich cyfrach (pozycja patrolu na trasie liczona od nowa, 8b), więc test zapisu porównuje zgłoszenia i domenę, a nie pełny skrót;
+- strażnika Tessen przy reputacji neutralnej: alarmuje się sam w ok. 3 s (ADR-0069) i walczy, więc ostrzeżenie zwykle przechodzi w walkę, a nie w zgłoszenie;
+- balansu progów (4 s, 8 s, 30 m) medianą ziaren i ostrzeżenia w budynkach Tessenu w kontraktach (reguła ta sama co na ulicy).

@@ -49,20 +49,26 @@ export const joinedUnits = (flags: readonly string[]): number[] =>
   flags.flatMap((f) => (f.startsWith(JOINED_PREFIX) ? [Number(f.slice(JOINED_PREFIX.length))] : []));
 
 /**
- * A patrol on its beat setting off to stop her for reckless driving (stage 8c2): a flag of the domain, `<id>@<tick>` the
- * unit's and the step it set off at, so a load keeps it and its time, as the joined ones; down once she stopped, ran or the
- * unit is off the street.
+ * A patrol on its beat setting off to stop her for reckless driving (stage 8c2), or a patrol (a car's crew or a guard)
+ * checking her after a weapon warning she heeded (`check`, stage 8d1): a flag of the domain, `<id>@<tick>` the unit's (the
+ * guard's) and the step it set off at, `#check` for a check, so a load keeps it and its time, as the joined ones; down once
+ * she stopped, ran or the patrol is off the street. A flag with no reason is the reckless driving's (8c2 saves).
  */
 export const STOP_PREFIX = "tessen-stop:";
 
-export const stopFlag = (id: number, tick: number): string => `${STOP_PREFIX}${id}@${tick}`;
+/** Why a patrol stops her: her driving (8c2), or a check after the weapon warning (8d1). */
+export type StopReason = "reckless" | "check";
 
-/** The units trying to stop her, from the flags: each one's id, the step it set off at and its flag. */
-export const stopsOf = (flags: readonly string[]): { readonly id: number; readonly since: number; readonly flag: string }[] =>
+export const stopFlag = (id: number, tick: number, reason: StopReason = "reckless"): string =>
+  `${STOP_PREFIX}${id}@${tick}${reason === "check" ? "#check" : ""}`;
+
+/** The patrols trying to stop her, from the flags: each one's id, the step it set off at, why, and its flag. */
+export const stopsOf = (flags: readonly string[]): { readonly id: number; readonly since: number; readonly reason: StopReason; readonly flag: string }[] =>
   flags.flatMap((flag) => {
     if (!flag.startsWith(STOP_PREFIX)) return [];
-    const [id, since] = flag.slice(STOP_PREFIX.length).split("@").map(Number);
-    return [{ id: id!, since: since!, flag }];
+    const [body, why] = flag.slice(STOP_PREFIX.length).split("#");
+    const [id, since] = body!.split("@").map(Number);
+    return [{ id: id!, since: since!, reason: why === "check" ? "check" : "reckless", flag }];
   });
 
 /**
