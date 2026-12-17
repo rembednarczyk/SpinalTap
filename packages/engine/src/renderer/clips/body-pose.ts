@@ -2,6 +2,7 @@ import { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
+import { layCrouch } from "./crouch-clips";
 import { poseFists, punchTaken } from "./fist-clips";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
@@ -21,7 +22,7 @@ export { type BodyFrame, sampleBody } from "./body-sample";
  * jolt back and the hips drop, as hard as the hit. The procedural rig stays underneath; walking,
  * crouched, in the air, on a ladder, knocked out, dying or busy with an activity the idle eases out,
  * and arms holding a weapon, a guard or a grip keep theirs. On a ladder the legs climb as in the
- * ladder clip.
+ * ladder clip. Crouched still, it goes down on one knee (`crouch-clips.ts`).
  */
 
 /** Below this many m/s it stands (the leg clips take over from here, `leg-pose.ts`). */
@@ -65,24 +66,29 @@ const freeArms = (rig: CharacterRig): [number, number] => {
   return [rig.leftHold ? 0 : free * (1 - rig.drawn * support), free * (1 - rig.drawn)];
 };
 
-const idleTarget = (rig: CharacterRig, speed: number, crouch: number): number => {
+/** How far the figure stands still and free (not dying, busy, off the ground, on a ladder or knocked out), crouched or not. */
+const stillTarget = (rig: CharacterRig, speed: number): number => {
   if (rig.dying !== null || (rig.doing ?? []).some((a) => a !== "idle")) return 0;
   const still = Math.max(0, 1 - speed / STANDING);
-  return still * (1 - Math.min(1, Math.max(0, crouch))) * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+  return still * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
 };
+const idleTarget = (rig: CharacterRig, speed: number, crouch: number): number => stillTarget(rig, speed) * (1 - Math.min(1, Math.max(0, crouch)));
 
 /** The idle each figure stands in, its own of two (Adventure's “idle (2)” bent Seki's bust through the ballistic vest, G-870). */
 const IDLES = [BODY_CLIPS.idle, BODY_CLIPS.idleShift] as const;
-/** A man's build stands as the Action Adventure pack's idle or shifts its weight. */
-const IDLES_M = [BODY_CLIPS.idleM, BODY_CLIPS.idleShift] as const;
+/**
+ * A man's build stands as one of the Action Adventure pack's idles or shifts its weight. The pack's
+ * idles are a man's: “idle (2)” bent Seki's bust through the vest (G-870), so a woman keeps hers.
+ */
+const IDLES_M = [BODY_CLIPS.idleM, BODY_CLIPS.idleShift, BODY_CLIPS.idleM3, BODY_CLIPS.idleM4, BODY_CLIPS.idleM5] as const;
 export const idleClipOf = (rig: CharacterRig): BodyClip => {
   const idles = rig.masculine ? IDLES_M : IDLES;
   return idles[Math.floor(figureSeed(rig) * idles.length)]!;
 };
 
-/** Hurt (ADR-0090 point 14), it stands bent over the wound, its own of two. */
-const IDLES_HURT = [BODY_CLIPS.idleHurt, BODY_CLIPS.idleHurt2] as const;
-const hurtIdleOf = (rig: CharacterRig): BodyClip => IDLES_HURT[Math.floor(figureSeed(rig) * IDLES_HURT.length)]!;
+/** Hurt (ADR-0090 point 14), it stands bent over the wound or stumbles about, its own of three. */
+const IDLES_HURT = [BODY_CLIPS.idleHurt, BODY_CLIPS.idleHurt2, BODY_CLIPS.idleHurt3] as const;
+export const hurtIdleOf = (rig: CharacterRig): BodyClip => IDLES_HURT[Math.floor(figureSeed(rig) * IDLES_HURT.length)]!;
 
 const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): number => {
   s.idle += (target - s.idle) * Math.min(1, dt * IDLE_EASE);
@@ -176,6 +182,13 @@ const poseRoll = (rig: CharacterRig): number => {
   return r ? layPose(rig, r.frame, r.w, freeArms(rig), false, { hips: "height" }) : 0;
 };
 
+/**
+ * Crouched still, down on one knee (`crouch-clips.ts`), no lower than the crouch: its height and
+ * its shift ahead take the place of the procedural crouch's.
+ */
+const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number): number =>
+  layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig));
+
 /** A shot's kick (`recoil.ts`): the torso and the head jolt back about the hips. */
 const poseRecoil = (rig: CharacterRig, dt: number): number => {
   const kick = stepRecoil(rig, dt);
@@ -209,7 +222,9 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.idle = 0;
     s.hit = null;
   }
-  const shift = alive ? poseIdle(rig, s, target, dt) + poseFists(rig, Math.max(0, 1 - speed / STANDING)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseHit(rig, s, dt) + poseRecoil(rig, dt) : 0;
+  const shift = alive
+    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseHit(rig, s, dt) + poseRecoil(rig, dt)
+    : 0;
   if (alive) poseLadder(rig);
   rig.body.position.x += shift - s.shift;
   s.shift = shift;

@@ -1,3 +1,4 @@
+import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
@@ -8,7 +9,8 @@ import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
  * take-off) and flails them a little as it falls (“falling idle”), mixed by how fast it rises.
  * A landing from a drop of 7 m/s and more is a hard one (“hard landing”): down on bent knees,
  * a hand to the ground, and up again over two seconds, eased out as soon as it moves on; a
- * lighter landing keeps the procedural dip.
+ * lighter landing keeps the procedural dip. A hurt figure springs as the Male Injured pack's
+ * “injured standing jump” does, off one leg, as far as it is hurt (`rig.hurt`).
  */
 
 /** Falling at least this fast (m/s) when it lands, the landing is a hard one. */
@@ -31,7 +33,10 @@ const states = new WeakMap<CharacterRig, AirState>();
 /** The frame of a figure off the ground, its weight the rig's air blend; null on the ground. */
 const offGround = (rig: CharacterRig, s: AirState): BodyFrame | null => {
   if (rig.lastAir === null || rig.airBlend < 1e-3) return null;
-  const up = sampleBody(BODY_CLIPS.jumpUp, s.air, false);
+  const h = rig.hurt ?? 0;
+  const plain = sampleBody(BODY_CLIPS.jumpUp, s.air, false);
+  // The injured jump from its take-off; the simulation lifts the figure, so its hips' rise goes.
+  const up = h > 1e-3 ? mixFrames(plain, { ...sampleBody(BODY_CLIPS.jumpHurt, s.air, false), hips: Vector3.Zero() }, h) : plain;
   const fall = sampleBody(BODY_CLIPS.fall, s.air, true);
   const rise = Math.max(0, Math.min(1, rig.lastAir / RISE));
   return mixFrames(fall, up, rise);

@@ -82,8 +82,8 @@ describe("hands of the passers-by on the models (G-1154)", () => {
     files.forEach(([, cast], f) => views.spawn(f + 1, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, at(f + 1, 0, 0)));
     for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
     expect(views.modelCounts.dressed).toBe(files.length);
-    // Half of the figures on the phone talk into it (the first of its two clips), the rest type on it.
-    const talkers = files.map((_, f) => f + 1).filter((n) => figureSeed(views.rigOf(n)!) < 0.5);
+    // A third of the figures on the phone talk into it (the first of its three clips), a third type on it, a third pace as they talk.
+    const talkers = files.map((_, f) => f + 1).filter((n) => Math.floor(figureSeed(views.rigOf(n)!) * 3) !== 1);
     expect(talkers.length).toBeGreaterThan(0);
     const ear = new Map<EntityId, number>();
     // Each leg 1.2 s: walking (the phone asked for and held out by the walk), on the phone, walking on, seated on a bench.
