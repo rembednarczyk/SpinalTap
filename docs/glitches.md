@@ -4229,6 +4229,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: brak gołych próbek przy z 160, x -67..-65
 
+### G-1445 Przechodzień nie zmienia czynności, gdy kolejny przedział rutyny ma to samo miejsce
+- Ważność: S4 · Zasięg: sim passerby-system, rutyny przechodniów
+- Opis: Warunek p.goal === stop.spot.at w passerby-system.ts reaguje tylko na zmianę miejsca; gdy następny przedział rutyny daje to samo miejsce z inną czynnością (np. ściana: lean, potem smoke), czynność się nie zmienia. Autor ADR-0128 e3, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: przedział z tym samym miejscem i inną czynnością zmienia czynność przechodnia
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
