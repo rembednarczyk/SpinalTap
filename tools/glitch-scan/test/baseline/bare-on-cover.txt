@@ -229,7 +229,6 @@ podzamcze-0-1 590,550
 podzamcze-0-1 640,560
 podzamcze-0-1 600,570
 podzamcze-0-1 610,570
-podzamcze-0-1 640,570
 podzamcze-0-1 680,570
 podzamcze-0-2 570,600
 podzamcze-0-2 700,600

@@ -249,7 +249,7 @@ podzamcze-0-1 532,481
 podzamcze-0-1 629,484
 podzamcze-0-1 631,488
 podzamcze-0-1 642,516
-podzamcze-0-1 649,535
+podzamcze-0-1 648,534
 podzamcze-0-1 654,549
 podzamcze-0-1 694,562
 podzamcze-0-1 689,564
