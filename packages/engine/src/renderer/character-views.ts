@@ -32,6 +32,7 @@ import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
 import { rollCrouch } from "./clips/roll-clips";
+import { stepCover } from "./clips/cover-clips";
 
 export { isFallenWeapon };
 
@@ -370,7 +371,9 @@ export class CharacterViews implements FxActors {
       v.rig.roll = t.roll ?? null;
       // The way out over a ladder's top or the drop from it (ADR-0127): its clip over the ladder pose.
       v.rig.ladderOut = t.ladderOut ?? null;
-      const crouch = rollCrouch(t.crouch ?? 0, v.rig.roll);
+      // In cover (ADR-0129): its clips over the rig, crouched under them behind a low one.
+      v.rig.cover = t.cover ?? null;
+      const crouch = stepCover(v.rig, rollCrouch(t.crouch ?? 0, v.rig.roll), clock);
       animateRig(v.rig, t.speed, dt, crouch, { aim: t.aim ?? 0, guard: t.guard ?? 0 }, motion);
       // The legs from the locomotion clips, by the way it moves against its facing (ADR-0090).
       poseLegsFromClips(v.rig, t.position, t.speed, dt, crouch);

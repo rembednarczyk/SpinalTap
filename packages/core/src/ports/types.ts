@@ -38,6 +38,13 @@ export interface Transform {
    */
   readonly roll?: number;
   /**
+   * In cover (ADR-0129); absent outside it. `amount` 0 out of cover .. 1 in it, eased by the
+   * simulation as `crouch` is (rising: the way in, falling: the way out); `lateral` the speed in m/s
+   * along the cover, positive to the right looking at it; `low` a low cover (crouched behind it)
+   * against a high one (standing, back to the wall). The figure faces away from the cover (`yaw`).
+   */
+  readonly cover?: { readonly amount: number; readonly lateral: number; readonly low: boolean };
+  /**
    * Vertical speed in m/s while airborne (a jump or a fall, ADR-0021); absent on the ground.
    * The rig tucks the legs on the way up, reaches for the ground on the way down and dips
    * on landing.

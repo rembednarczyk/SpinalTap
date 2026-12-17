@@ -2,6 +2,7 @@ import { Quaternion } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
+import { coverFrames } from "./cover-clips";
 import { crouchShown, layCrouch } from "./crouch-clips";
 import { poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
@@ -187,6 +188,12 @@ const poseRoll = (rig: CharacterRig): number => {
   return r ? layPose(rig, r.frame, r.w, freeArms(rig), false, { hips: "height" }) : 0;
 };
 
+/** In cover (`cover-clips.ts`, ADR-0129): the way in or out, or the stance along a high wall; its hips' height only, laid as deep as the crouch. */
+const poseCover = (rig: CharacterRig): number => {
+  for (const c of coverFrames(rig)) layPose(rig, c.frame, c.w, freeArms(rig), false, { hips: "height", depth: c.depth });
+  return 0;
+};
+
 /** The way out over a ladder's top or the drop from it (`ladder-clips.ts`, ADR-0127): the whole body, its hips' sway aside (the rest is the root's); the arms that hold something keep it. */
 const poseLadderOut = (rig: CharacterRig, out: ReturnType<typeof ladderOutFrame>): number => (out ? layPose(rig, out.frame, out.w, freeArms(rig), true) : 0);
 
@@ -241,7 +248,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   }
   const out = ladderOutFrame(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig), dt) + poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig), dt) + poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (out?.w ?? 0));
