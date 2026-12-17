@@ -1,4 +1,9 @@
 # surface-park-empty: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-1 226,578
+czechowka-0-2 150,655
+czechowka-1-0 359,183
+czechowka-1-0 381,332
+czechowka-1-2 358,757
 krakowskie-0-0 16,-97
 krakowskie-1-0 86,-144
 krakowskie-1-1 24,98

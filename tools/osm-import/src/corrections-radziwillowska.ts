@@ -36,7 +36,25 @@ const CLINIC_LAWN: AddedArea = t245(
     { x: -60.41, z: 144.85 },
   ],
   "trawnik między północną ścianą kliniki przy Radziwiłłowskiej 13 a podjazdem na ortofoto PZGiK, w OSM goła ziemia",
-  [...Array<null>(2).fill(null), "w1011367932", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367932", null],
+  [
+    ...Array<null>(2).fill(null),
+    "w1011367932",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367932",
+    null,
+  ],
 );
 
 /**
@@ -89,7 +107,47 @@ const CLINIC_DRIVE: AddedArea = t245(
     { x: -78.49, z: 152.57 },
   ],
   "kostka (w rzeczywistości asfalt) podjazdu przed kliniką: pętla w1022724910 (highway=service, area=yes, import jej nie rysuje, G-555) i nawierzchnia w łuku ścieżki w1011367937 do osi drogi serwisowej w1011367931",
-  ["w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1011367937", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910", "w1022724910"],
+  [
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1011367937",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+    "w1022724910",
+  ],
 );
 
 /**
@@ -109,7 +167,14 @@ const SIDEWALK_3MAJA_CLINIC: AddedArea = t245(
     { x: -95.13, z: 132.68 },
   ],
   "kostka chodnika 3 Maja od osi w232674453 do pasa trawy w1011367940 (wcześniej trawnik, G-667), w OSM goła ziemia",
-  ["w1011367940", "w1011367940", null, "w232674453", "w232674453", "w232674453"],
+  [
+    "w1011367940",
+    "w1011367940",
+    null,
+    "w232674453",
+    "w232674453",
+    "w232674453",
+  ],
 );
 
 /**
@@ -140,7 +205,18 @@ const COLLEGIUM_NORTH: AddedArea = t245(
     { x: -27.93, z: 144.86 },
   ],
   "kostka dziedzińca na północ od Collegium przy Radziwiłłowskiej 11 i ścieżki między trawnikiem w1011367929 a skrzydłem, w OSM goła ziemia",
-  ["w1011367930", "w1011367930", "w1011367930", "w1011367929", "w1011367929", "w1011367929", "w1011367929", "w1011367929", "w681172446", ...Array<null>(8).fill(null)],
+  [
+    "w1011367930",
+    "w1011367930",
+    "w1011367930",
+    "w1011367929",
+    "w1011367929",
+    "w1011367929",
+    "w1011367929",
+    "w1011367929",
+    "w681172446",
+    ...Array<null>(8).fill(null),
+  ],
 );
 
 /**
@@ -212,7 +288,19 @@ const COLLEGIUM_SOUTH: AddedArea = t245(
     { x: -34.5, z: 136.72 },
   ],
   "kostka i rampa wzdłuż południowej i zachodniej ściany Collegium do osi chodnika w232674453, w OSM goła ziemia",
-  ["w1011367930", "w1011367930", ...Array<null>(13).fill(null), "w1011367948", "w1011367948", "w1011367948", "w1011367948", null, "w232674453", "w232674453", ...Array<null>(2).fill(null)],
+  [
+    "w1011367930",
+    "w1011367930",
+    ...Array<null>(13).fill(null),
+    "w1011367948",
+    "w1011367948",
+    "w1011367948",
+    "w1011367948",
+    null,
+    "w232674453",
+    "w232674453",
+    ...Array<null>(2).fill(null),
+  ],
 );
 
 /**
@@ -230,8 +318,94 @@ const COLLEGIUM_SOUTH_BED: AddedArea = t245(
   "rabata z krzewami na wschód od schodów przed Collegium na ortofoto PZGiK, w OSM goła ziemia",
 );
 
-/** T-245's added areas in draw order: `corrections-zn.ts`'s, then this file's. */
-export const T245_AREAS: readonly AddedArea[] = [...ZN_AREAS, CLINIC_LAWN, CLINIC_DRIVE, SIDEWALK_3MAJA_CLINIC, COLLEGIUM_NORTH, COLLEGIUM_NORTH_BED, COLLEGIUM_EAST, COLLEGIUM_SOUTH, COLLEGIUM_SOUTH_BED];
+/**
+ * Radziwiłłowska from the north (krakowskie-1-1, x 49-104, z 107-150): the sidewalks along the ways
+ * w1054482078 and w891744146 and the lawn behind them as the map drew them before the extracts of
+ * 17.12. OSM now tags the ways `footway=sidewalk` and maps `landuse=commercial` w1590773148 over the
+ * block, so the import lays no paving there and the ground went bare (ADR-0114 E5, G-1326); the rings
+ * are the ones the map had on main, the ways' line unchanged.
+ */
+const t396 = (
+  name: string,
+  tags: AddedArea["tags"],
+  flat: readonly number[],
+  reason: string,
+): AddedArea => {
+  const ring = Array.from({ length: flat.length / 2 }, (_, i) => ({
+    x: flat[2 * i]!,
+    z: flat[2 * i + 1]!,
+  }));
+  return {
+    id: `T-396/${name}`,
+    tags,
+    ring,
+    nodesOf: ring.map(() => null),
+    reason,
+    ref: "T-396",
+  };
+};
+const FOOTWAY = {
+  "area:highway": "footway",
+  surface: "paving_stones",
+} as const;
+const SIDEWALK_RADZIWILLOWSKA_N = t396(
+  "chodnik-radziwillowska-polnoc",
+  FOOTWAY,
+  [
+    100.6, 110.3, 101.03, 112.99, 101, 113, 100.2, 113.1, 100.1, 113.2, 82.9,
+    115.8, 82.9, 115.9, 82.8, 115.9, 81.5, 117, 81.5, 117.1, 79, 117.4, 75.7,
+    117.9, 75.5, 117.9, 74, 118.1, 73.8, 118, 73.5, 117.1, 61.6, 118.2, 60.1,
+    119.7, 59.9, 119.8, 58.4, 119.9, 53.4, 120.4, 53.5, 120.5, 53.3, 120.7,
+    50.2, 120.9, 48.9, 115.1, 48.9, 114.8, 58, 114, 70.3, 112.6, 70.4, 112.5,
+    80.9, 111.1, 81.1, 111.1, 98.3, 107.4, 99.4, 107.18,
+  ],
+  "chodnik w1054482078 i w891744146 po północnej stronie Radziwiłłowskiej, jak rysowała go mapa przed wyciągami z 17.12 (footway=sidewalk)",
+);
+const SIDEWALK_RADZIWILLOWSKA_NE = t396(
+  "chodnik-radziwillowska-wschod",
+  FOOTWAY,
+  [
+    100.2, 113.3, 100.3, 113.3, 100.4, 113.4, 100.5, 113.4, 100.9, 113.7, 101,
+    113.9, 101.18, 113.9, 102.5, 122.1, 103.7, 131.7, 102.3, 136.8, 101.83,
+    137.3, 101.7, 137.3, 99.7, 122.8, 98.9, 116, 98.9, 113.5, 99, 113.4, 100.2,
+    113.2,
+  ],
+  "chodnik w891744146 na wschodnim krańcu, jak rysowała go mapa przed wyciągami z 17.12 (footway=sidewalk)",
+);
+const LAWN_RADZIWILLOWSKA_N = t396(
+  "trawnik-radziwillowska-polnoc",
+  GRASS,
+  [
+    75.6, 118.1, 75.8, 118.1, 76.2, 118.4, 76.3, 118.6, 76.5, 118.6, 77.99,
+    129.06, 80.43, 146.77, 80.4, 146.8, 73.23, 148.06, 59.86, 150.36, 59.8,
+    150.3, 59.8, 150.2, 59.7, 150.2, 59.3, 149.9, 59.1, 149.7, 58.95, 149.7,
+    54.23, 128.59, 52.7, 121.7, 52.7, 121.6, 52.8, 121.6, 52.8, 121.5, 52.9,
+    121.3, 52.9, 121.2, 53.2, 120.9, 53.2, 120.71, 53.3, 120.7, 53.4, 120.6,
+    53.5, 120.6, 53.5, 120.4, 58.6, 119.9, 60, 119.8, 59.7, 120.2, 58.2, 123.2,
+    63, 145.7, 63, 145.8, 78.2, 143.2, 74.3, 119.1, 73.9, 118.2, 74, 118.1,
+    75.6, 117.9,
+  ],
+  "trawnik za chodnikiem po północnej stronie Radziwiłłowskiej, jak rysowała go mapa przed wyciągami z 17.12 (pod landuse=commercial w1590773148)",
+);
 
-/** Krakowskie Przedmieście's added areas in draw order, the tail of `ADDED_AREAS`: T-243's, then T-245's. */
-export const KRAKOWSKIE_ADDED_AREAS: readonly AddedArea[] = [...T243_AREAS, ...T245_AREAS];
+/** T-245's added areas in draw order: `corrections-zn.ts`'s, then this file's. */
+export const T245_AREAS: readonly AddedArea[] = [
+  ...ZN_AREAS,
+  CLINIC_LAWN,
+  CLINIC_DRIVE,
+  SIDEWALK_3MAJA_CLINIC,
+  COLLEGIUM_NORTH,
+  COLLEGIUM_NORTH_BED,
+  COLLEGIUM_EAST,
+  COLLEGIUM_SOUTH,
+  COLLEGIUM_SOUTH_BED,
+];
+
+/** Krakowskie Przedmieście's added areas in draw order, the tail of `ADDED_AREAS`: T-243's, T-245's, then T-396's. */
+export const KRAKOWSKIE_ADDED_AREAS: readonly AddedArea[] = [
+  ...T243_AREAS,
+  ...T245_AREAS,
+  LAWN_RADZIWILLOWSKA_N,
+  SIDEWALK_RADZIWILLOWSKA_N,
+  SIDEWALK_RADZIWILLOWSKA_NE,
+];

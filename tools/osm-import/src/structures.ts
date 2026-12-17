@@ -9,7 +9,7 @@
  */
 import { assembleRings } from "./features.ts";
 import { type Pt, type Rect, openRing, pointInRing, ringBounds } from "./geometry.ts";
-import type { OsmData, Tags } from "./osm.ts";
+import { type OsmData, type Tags, isAreaRelation } from "./osm.ts";
 import { geoToWorld } from "./project.ts";
 
 /** What a structure is. */
@@ -56,7 +56,7 @@ export const structuresOf = (osm: OsmData): Structure[] => {
   }
   for (const r of [...osm.relations.values()].sort((a, b) => a.id - b.id)) {
     const kind = structureKind(r.tags);
-    if (!kind || (r.tags?.type !== "multipolygon" && r.tags?.type !== "building")) continue;
+    if (!kind || !isAreaRelation(r)) continue;
     const member = (inner: boolean): (readonly number[])[] =>
       r.members
         .filter((m) => m.type === "way" && (m.role === "inner") === inner)

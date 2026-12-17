@@ -1,4 +1,12 @@
 # lit-street-dark: grid 10 m (x,z = the square's corner at its least x and z)
+czechowka-0-0 100,330
+czechowka-0-0 100,340
+czechowka-0-0 100,350
+czechowka-0-0 100,360
+czechowka-0-1 100,370
+czechowka-0-1 110,370
+czechowka-0-1 100,380
+czechowka-1-1 410,480
 nabrzeze-0-1 2480,400
 nabrzeze-0-1 2480,410
 nabrzeze-1-0 2510,150

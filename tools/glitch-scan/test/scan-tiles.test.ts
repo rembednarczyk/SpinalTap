@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONTENT_REACH } from "../../../packages/sim/src/content/lublin/content-reach.generated";
 import { readIndex } from "../../osm-import/src/tile-files.ts";
-import { type TileIndex, districtOf, idList, keyTile, chunkTiles, loadTiles, resolveTiles, ringOf, scanScope } from "../src/scan-tiles.ts";
+import { CORE_DISTRICTS, type TileIndex, districtOf, idList, keyTile, chunkTiles, loadTiles, resolveTiles, ringOf, scanScope } from "../src/scan-tiles.ts";
 
 /**
  * The scan of some tiles (ADR-0114 E4, `scan-tiles.ts`): what it loads and which keys it holds to
@@ -41,9 +41,13 @@ describe("the scan of some tiles (ADR-0114 E4)", () => {
     expect(() => loadTiles(["7_7"], INDEX, REACH, CORE)).toThrow(/no tile 7_7/);
   });
 
-  it("loads the whole map today: every tile of the index has a curated district", () => {
+  it("loads the curated map for every tile, and the raw Czechówka valley's tiles only with a target they are read by (ADR-0114 E5)", () => {
     const index = readIndex();
-    for (const t of index.tiles) expect(loadTiles([t.id], index, CONTENT_REACH)).toEqual(index.tiles.map((x) => x.id));
+    const curated = index.tiles.filter((t) => t.chunks.some((c) => CORE_DISTRICTS.includes(districtOf(c.id)))).map((t) => t.id);
+    expect(index.tiles.filter((t) => !curated.includes(t.id)).flatMap((t) => t.chunks.map((c) => districtOf(c.id)))).toEqual(expect.arrayContaining(["czechowka"]));
+    for (const t of index.tiles) expect(loadTiles([t.id], index, CONTENT_REACH)).toEqual(expect.arrayContaining(curated));
+    // The quay reads no tile of the valley.
+    expect(loadTiles(["10_1"], index, CONTENT_REACH)).toEqual(curated);
   });
 
   it("holds the targets' keys to the base and keeps the rest of it, the keys with no tile too", () => {

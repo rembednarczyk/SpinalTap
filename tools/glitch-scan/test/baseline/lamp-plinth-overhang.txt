@@ -1,0 +1,2 @@
+# lamp-plinth-overhang: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-1 137,390

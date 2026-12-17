@@ -1,9 +1,16 @@
 # crossing-shape-overhang: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-0 226,161
+czechowka-0-2 275,789
+czechowka-0-2 288,789
+czechowka-1-0 508,369
+czechowka-1-1 494,370
+czechowka-1-1 495,371
+czechowka-1-1 508,371
 krakowskie-0-0 -101,-269
 krakowskie-1-1 225,159
 nabrzeze-0-0 2497,208
 podzamcze-0-0 572,160
-podzamcze-0-0 520,186
+podzamcze-0-0 520,186 *2
 podzamcze-0-2 718,725
 podzamcze-1-1 919,471
 podzamcze-2-2 999,789
