@@ -39,14 +39,13 @@ krakowskie-2-0 274,-24
 krakowskie-2-1 249,-7
 nabrzeze-1-1 2681,297
 nabrzeze-1-1 2664,308
-podzamcze-0-0 555,160
 podzamcze-0-0 624,175
 podzamcze-0-0 718,228
 podzamcze-0-0 642,278
 podzamcze-0-0 587,346
 podzamcze-0-1 609,415
 podzamcze-0-1 704,438
-podzamcze-0-1 596,472
+podzamcze-0-1 594,473
 podzamcze-0-1 635,538
 podzamcze-0-1 605,570
 podzamcze-0-2 713,683

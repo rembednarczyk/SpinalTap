@@ -1,0 +1,2 @@
+# building-duplicate: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+podzamcze-0-1 596,534
