@@ -9,7 +9,8 @@ import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 /*
  * Jumps, falls and hard landings from Mixamo's Action Adventure clips (ADR-0090): the legs tuck
  * on the way up, a drop of 7 m/s and more lands on bent knees and gets up over two seconds, a
- * lighter one keeps the procedural dip.
+ * lighter one keeps the procedural dip; running into the drop it rolls out of it (stage B) as the
+ * dodge roll does, and comes up running.
  */
 
 const scene = new Scene(new NullEngine());
@@ -57,10 +58,10 @@ describe("off the ground and landing, from the clips (ADR-0090)", () => {
     expect(Math.abs(world(r, r.head).y - stand)).toBeLessThan(0.05);
   });
 
-  it("a light landing and one running on keep the quick procedural dip", () => {
+  it("a light landing keeps the quick procedural dip, standing or running on", () => {
     for (const [name, fall, speed] of [
       ["light", -4, 0],
-      ["runner", -9, 4],
+      ["light-runner", -4, 4],
     ] as const) {
       const r = buildHeroine(scene, materials, name);
       for (let i = 0; i < 30; i++) frame(r, undefined, speed);
@@ -69,6 +70,23 @@ describe("off the ground and landing, from the clips (ADR-0090)", () => {
       for (let i = 0; i < 0.6 / DT; i++) frame(r, undefined, speed);
       expect(Math.abs(world(r, r.head).y - stand), name).toBeLessThan(0.06);
     }
+  });
+
+  it("running into a hard landing, it rolls over the shoulder and comes up running", () => {
+    const r = buildHeroine(scene, materials, "roller");
+    for (let i = 0; i < 30; i++) frame(r, undefined, 4);
+    const run = world(r, r.head).y;
+    for (let i = 0; i < 20; i++) frame(r, -9, 4);
+    // The simulation slows the steps after a hard landing (`HARD_LANDING_SLOW`): the roll is the run's into the drop.
+    let lowest = Infinity;
+    for (let i = 0; i < 0.9 / DT; i++) {
+      frame(r, undefined, 1.2);
+      lowest = Math.min(lowest, world(r, r.head).y);
+    }
+    // Rolled: the head comes down past a crouch (the hard landing's 0.25 m), near the ground.
+    expect(run - lowest).toBeGreaterThan(0.8);
+    for (let i = 0; i < 0.5 / DT; i++) frame(r, undefined, 4);
+    expect(Math.abs(world(r, r.head).y - run)).toBeLessThan(0.06);
   });
 
   it("stopping from a run, the figure stops with no braking pose (the user's call of 18.11)", () => {

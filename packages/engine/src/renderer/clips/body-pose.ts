@@ -172,10 +172,11 @@ const poseLadder = (rig: CharacterRig): void => {
   turnTowards(rig.head, f.head.multiply(rotationOf(rig.head)), w);
 };
 
-/** Off the ground and after a hard landing (`air-clips.ts`); the arms that hold something keep it. */
+/** Off the ground and after a hard landing (`air-clips.ts`, a roll as the dodge roll is laid); the arms that hold something keep it. */
 const poseAir = (rig: CharacterRig, speed: number, dt: number): number => {
-  const a = airFrame(rig, dt, (speed - STANDING) / 1.5);
-  return a ? layPose(rig, a.frame, a.w, freeArms(rig), true) : 0;
+  const a = airFrame(rig, dt, speed);
+  if (!a) return 0;
+  return a.roll ? layPose(rig, a.frame, a.w, freeArms(rig), false, { hips: "height" }) : layPose(rig, a.frame, a.w, freeArms(rig), true);
 };
 
 /** A dodge roll (`roll-clips.ts`, ADR-0126): the whole body, its hips' height only; the arms that hold something keep it. */

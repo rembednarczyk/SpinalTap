@@ -2,6 +2,7 @@ import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
+import { ROLL_TIME, rollWeight } from "./roll-clips";
 
 /*
  * Jumps, falls and hard landings from Mixamo's Action Adventure pack (ADR-0090, the user's clips
@@ -9,14 +10,20 @@ import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
  * take-off) and flails them a little as it falls (“falling idle”), mixed by how fast it rises.
  * A landing from a drop of 7 m/s and more is a hard one (“hard landing”): down on bent knees,
  * a hand to the ground, and up again over two seconds, eased out as soon as it moves on; a
- * lighter landing keeps the procedural dip. A hurt figure springs as the Male Injured pack's
+ * lighter landing keeps the procedural dip. Running into the drop (stage B, 2.5 m/s and more, as the
+ * dodge roll), the figure rolls out of it over the shoulder as in “falling to roll”, the dodge roll's
+ * clip (`roll-clips.ts`) in its time, and comes up running. A hurt figure springs as the Male Injured pack's
  * “injured standing jump” does, off one leg, as far as it is hurt (`rig.hurt`).
  */
 
 /** Falling at least this fast (m/s) when it lands, the landing is a hard one. */
 export const HARD_LANDING = 7;
+/** Below this many m/s it stands (`body-pose.ts`): a landing eases out over the next 1.5 m/s. */
+const STANDING = 0.3;
 /** Seconds into the hard landing when the feet touch the ground. */
 const TOUCH = 0.13;
+/** Moving this fast (m/s) and more off the ground, a hard landing is a roll (the simulation's dodge roll from a run, ADR-0126). */
+export const LANDING_ROLL_SPEED = 2.5;
 /** Rising this fast (m/s) and more, the figure is all in the jump's tuck; falling, in the fall. */
 const RISE = 2;
 
@@ -27,6 +34,10 @@ interface AirState {
   landed: number | null;
   /** The last vertical speed off the ground. */
   lastAir: number | null;
+  /** The last speed along the ground off it (m/s): the simulation slows the steps after a hard landing. */
+  airSpeed: number;
+  /** The hard landing is a roll. */
+  roll: boolean;
 }
 const states = new WeakMap<CharacterRig, AirState>();
 
@@ -42,34 +53,52 @@ const offGround = (rig: CharacterRig, s: AirState): BodyFrame | null => {
   return mixFrames(fall, up, rise);
 };
 
+/** A frame of the figure off the ground or landing, its weight, and whether it is the landing roll (its hips' height only). */
+export interface AirFrame {
+  readonly frame: BodyFrame;
+  readonly w: number;
+  readonly roll: boolean;
+}
+
+/** The hard landing's frame `t` seconds after the feet touch: the roll's or the crouch's, eased out as it moves on (`moving` 0..1). */
+const landedFrame = (s: AirState, t: number, moving: number): AirFrame | null => {
+  if (s.roll) {
+    if (t >= ROLL_TIME) return null;
+    const clip = BODY_CLIPS.dodgeRoll;
+    return { frame: sampleBody(clip, (t / ROLL_TIME) * clip.cycle, false), w: rollWeight(t), roll: true };
+  }
+  if (TOUCH + t >= BODY_CLIPS.hardLanding.cycle) return null;
+  const w = 1 - Math.max(0, Math.min(1, moving));
+  return w > 1e-3 ? { frame: sampleBody(BODY_CLIPS.hardLanding, TOUCH + t, false), w, roll: false } : null;
+};
+
 /**
  * This frame's jump, fall or hard landing for the figure (after `animateRig`): the frame and its
- * weight, or null. `moving` (0..1) eases a landing out as the figure walks or runs on.
+ * weight, or null. `speed` (m/s along the ground) eases a landing out as the figure walks or runs
+ * on, and running into the drop makes it a roll.
  */
-export const airFrame = (rig: CharacterRig, dt: number, moving: number): { readonly frame: BodyFrame; readonly w: number } | null => {
+export const airFrame = (rig: CharacterRig, dt: number, speed: number): AirFrame | null => {
   let s = states.get(rig);
   if (!s) {
-    s = { air: 0, landed: null, lastAir: rig.lastAir };
+    s = { air: 0, landed: null, lastAir: rig.lastAir, airSpeed: 0, roll: false };
     states.set(rig, s);
   }
   if (rig.lastAir !== null) {
     if (s.lastAir === null) s.air = 0;
     s.air += dt;
     s.landed = null;
+    s.airSpeed = speed;
   } else if (s.lastAir !== null && -s.lastAir >= HARD_LANDING && rig.climbBlend < 0.5) {
     s.landed = 0;
+    s.roll = s.airSpeed >= LANDING_ROLL_SPEED;
     // The clip's crouch takes the place of the procedural dip.
     rig.landing = 0;
   } else if (s.landed !== null) s.landed += dt;
   s.lastAir = rig.lastAir;
   const off = offGround(rig, s);
-  if (off) return { frame: off, w: rig.airBlend };
+  if (off) return { frame: off, w: rig.airBlend, roll: false };
   if (s.landed === null) return null;
-  const t = TOUCH + s.landed;
-  if (t >= BODY_CLIPS.hardLanding.cycle || rig.dying !== null) {
-    s.landed = null;
-    return null;
-  }
-  const w = 1 - Math.max(0, Math.min(1, moving));
-  return w > 1e-3 ? { frame: sampleBody(BODY_CLIPS.hardLanding, t, false), w } : null;
+  const f = rig.dying === null ? landedFrame(s, s.landed, (speed - STANDING) / 1.5) : null;
+  if (!f) s.landed = null;
+  return f && f.w > 1e-3 ? f : null;
 };
