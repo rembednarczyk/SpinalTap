@@ -92,6 +92,18 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     rows: 2,
     defaultLevels: [3, 4],
   },
+  {
+    // Raw (ADR-0114, after Podwale; no edge checks until the whole city is merged): the corner west of
+    // the Czechówka's valley and north of Krakowskie, from 3 Maja, Cicha and Staszica down Niecała and
+    // Dolna 3 Maja into the valley (Aleja Solidarności); its rows on the valley's edges.
+    id: "niecala",
+    slug: "niecala",
+    name: "Niecała",
+    rect: { minX: -200, minZ: 160, maxX: 100, maxZ: 790 },
+    cols: 2,
+    rows: 3,
+    defaultLevels: [3, 4],
+  },
 ];
 
 export interface ChunkSpec {
