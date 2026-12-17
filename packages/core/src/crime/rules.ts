@@ -38,6 +38,8 @@ export const CRIME_HEAT: Readonly<Record<CrimeKind, HeatLevel>> = {
   recklessDriving: 1,
   brandishing: 1,
   evadingStop: 1,
+  vandalism: 1,
+  carBreakIn: 1,
 };
 
 /** Seconds of search (no contact) that drop the heat one level, per level. */
