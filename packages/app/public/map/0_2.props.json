@@ -2,6 +2,11 @@
 "attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
 "props":{
 "czechowka-0-2":{
+"clutter":[
+234.3,-20.39,629.5,1.69,39873,
+233.9,-20.38,628.8,1.86,39476,
+233.5,-20.36,628.2,2.71,39078
+],
 "door":[
 112.95,-4.37,753.6,-0.054,12411,
 129.79,-4.42,757.01,-0.0843,8224,
