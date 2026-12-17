@@ -1,6 +1,6 @@
 # ADR-0128: Noszenie skrzyń i czynności targu z klipów Mixamo
 
-Status: Proponowany (szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla drabiny, skrzyń i osłony”; druga część etapu B animacji Mixamo). Dotyczy ADR-0040 (rutyny aktywności przechodniów), ADR-0090 (klipy Mixamo), ADR-0111 (aktywności ulicy), ADR-0001 (granice pakietów). Wzorzec: dane rutyn jako tabela w treści i maszyna stanów aktywności (Data-Driven Design, „Game Programming Patterns”), jak w ADR-0040.
+Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytkownika”; szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla drabiny, skrzyń i osłony”; druga część etapu B animacji Mixamo). Dotyczy ADR-0040 (rutyny aktywności przechodniów), ADR-0090 (klipy Mixamo), ADR-0111 (aktywności ulicy), ADR-0001 (granice pakietów). Wzorzec: dane rutyn jako tabela w treści i maszyna stanów aktywności (Data-Driven Design, „Game Programming Patterns”), jak w ADR-0040.
 
 ## Kontekst
 - `ActivityId` (`core/src/world/wave2.ts`) ma 18 czynności plus „wake”: idle, smoke, phone, lean, sit, eat, drink, cook, sweep, talk, sleep, terminal, guard, perform_music, perform_circus, paint, dance, watch. Brak czynności z czymś w rękach i czynności targowych.
@@ -30,6 +30,8 @@ Status: Proponowany (szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla
 3. Czynności targowe wg odpowiedzi na pytanie 2.
 
 ## Pytania do użytkownika
+Odpowiedzi użytkownika (17.12): 1. A, skrzynie i torby noszą tylko NPC. 2. A, nowe czynności `sell` i `browse` z gestów po etapie 2.
+
 1. Kto nosi skrzynie?
    - A: tylko NPC (tragarze, zakupowicze), rekomendacja: najmniej zmian, bez zapisu.
    - B: także gracz (skrzynia jako przedmiot, spowolnienie, brak broni w rękach): wymaga ADR-u o ekwipunku i wersji zapisu 65.

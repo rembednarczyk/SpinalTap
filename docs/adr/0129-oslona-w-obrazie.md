@@ -1,6 +1,6 @@
 # ADR-0129: Osłona (wejście, krok wzdłuż, wyjście) z klipów Mixamo
 
-Status: Proponowany (szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla drabiny, skrzyń i osłony”; druga część etapu B animacji Mixamo). Dotyczy ADR-0089 (AI walki, wariant C: osłony), ADR-0016 (kucanie), ADR-0126 (wzór pola w `Transform`), ADR-0090 (klipy Mixamo), ADR-0002. Wzorzec: Cover System z gier z widokiem z oczu i trzeciej osoby (punkty osłon z kierunkiem i wysokością, wejście, wychylenie, ruch wzdłuż; Gears of War, The Division) oraz maszyna stanów animacji sterowana stanem sim.
+Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytkownika”; szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla drabiny, skrzyń i osłony”; druga część etapu B animacji Mixamo). Dotyczy ADR-0089 (AI walki, wariant C: osłony), ADR-0016 (kucanie), ADR-0126 (wzór pola w `Transform`), ADR-0090 (klipy Mixamo), ADR-0002. Wzorzec: Cover System z gier z widokiem z oczu i trzeciej osoby (punkty osłon z kierunkiem i wysokością, wejście, wychylenie, ruch wzdłuż; Gears of War, The Division) oraz maszyna stanów animacji sterowana stanem sim.
 
 ## Kontekst
 - Klipy z Dysku (`/root/mixamo/Action Adventure Pack (1)`): `stand to cover`, `left cover sneak`, `right cover sneak`, `cover to stand` (po jednym i po wariancie „(2)”). To kandydat 2 z `docs/animacje-mixamo.md`.
@@ -30,6 +30,8 @@ Status: Proponowany (szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla
 3. Osłona gracza wg odpowiedzi na pytanie 1 (z zapisem v65).
 
 ## Pytania do użytkownika
+Odpowiedzi użytkownika (17.12): 1. A, osłona tylko dla NPC. 2. Etap 2 czeka na pomiary wariantu B z ADR-0089.
+
 1. Czy gracz ma mieć osłonę?
    - A: tylko NPC (rekomendacja na teraz): klipy pracują po ADR-0089 C, bez zapisu i bez nowych wejść.
    - B: gracz wchodzi automatycznie, gdy kuca przy niskiej przeszkodzie (bez nowego klawisza), wersja zapisu 65.

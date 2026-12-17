@@ -1,6 +1,6 @@
 # ADR-0127: Drabina, wyjście górą i zeskok z klipów Mixamo
 
-Status: Proponowany (szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla drabiny, skrzyń i osłony”; druga część etapu B animacji Mixamo). Dotyczy ADR-0021 (skoki, lądowanie, drabiny), ADR-0090 (klipy Mixamo, p. 16), ADR-0126 (wzór pola `Transform.roll`), ADR-0002 (kolejność systemów). Wzorzec: Animation State Machine sterowana stanem symulacji, jak w ADR-0126; bez dodatkowego wzorca spoza tego.
+Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytkownika”; szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla drabiny, skrzyń i osłony”; druga część etapu B animacji Mixamo). Dotyczy ADR-0021 (skoki, lądowanie, drabiny), ADR-0090 (klipy Mixamo, p. 16), ADR-0126 (wzór pola `Transform.roll`), ADR-0002 (kolejność systemów). Wzorzec: Animation State Machine sterowana stanem symulacji, jak w ADR-0126; bez dodatkowego wzorca spoza tego.
 
 ## Kontekst
 - Dziś drabina ma w obrazie jedną pętlę wspinania (`Transform.climb`, prędkość w m/s). Przy górze `ladder-system.ts` puszcza drabinę i ustawia `mantle` o długości `STEP_OFF_TIME` = 0,6 s (podciągnięcie na krawędź w `movementSystem`). Puszczenie drabiny w dół daje `PUSH_OFF` i zwykły lot, bez osobnego obrazu.
@@ -31,6 +31,8 @@ Status: Proponowany (szkic z 17.12, polecenie użytkownika „zaplanuj ADR-y dla
 2. Zeskok `off`, próg wysokości, przycięcie klipu, dowód i e2e.
 
 ## Pytania do użytkownika
+Odpowiedzi użytkownika (17.12): 1. B, wyjście górą przycięte do ok. 1,2 s. 2. Tylko animacja puszczenia drabiny powyżej 1,5 m, bez nowej mechaniki.
+
 1. Jak długie ma być wyjście górą?
    - A: pełny klip (kilka sekund): wiernie, ale gracz stoi bezczynnie, a pościg na drabinie staje się łatwy.
    - B: klip przycięty do ok. 1,2 s (rekomendacja): widać podciągnięcie i krok na krawędź, tempo zbliżone do dziś.
