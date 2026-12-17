@@ -1,0 +1,156 @@
+"""A source car's close-up body down to its budget through Blender (`tools/blender/decimate.py`; the Porsche's, the
+user's decision of 17.12: its close-up came out shredded), in place of meshoptimizer (`city_vehicle_simplify`) for a
+look whose `hi` options ask it (`'blender': angle`).
+
+The plan is `city_vehicle_simplify`'s: the paint whole, the other materials part by part on their shares of the
+budget (`plan`), the grilles clustered by meshoptimizer (`simplifySloppy`, Blender has no clustering that keeps a
+slot's rim). Blender collapses the paint and the parts, keeping the UV seams (its collapse does not slide a corner
+across one), and gives every triangle, the grilles' too, the normals of its decimated surface, split over `angle`
+degrees (`decimate.py`). The source's normals, carried through the collapses by meshoptimizer as attributes, were
+over 60 degrees off their faces on a fifth of the paint's triangles and half the plastics' (17.12): the toon shader's
+bands drew the patches as shreds. A part that comes out larger than it is (`FILLED`: a window frame's ring collapsed
+across its window) goes to clustering as before, or out.
+
+Deterministic: Blender's collapse has no randomness, run on one thread with the address space's layout fixed (`run`),
+and Cycles' sampling has a fixed seed; the same source gives the same file (two runs at once, under load: one hash).
+
+Usage: from city_vehicle_looks; needs `blender` on the PATH (or BLENDER), with numpy in its Python.
+"""
+import copy
+import io
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+import numpy as np
+from PIL import Image, ImageFilter
+from city_qem import qem_simplify_attributes
+from city_vehicle_simplify import FILLED, GRILLE_SHARE, SPECK, MIN_CLOSED, WEIGHTS, _area, grilles, plan
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The occlusion's maps (texels a side), Cycles' samples a texel, the reach of its rays (m) and how far it darkens
+# (1: black where nothing of the sky is seen).
+AO_SIDE, AO_SAMPLES, AO_DISTANCE, AO_STRENGTH = 1024, 64, 0.5, 0.85
+
+
+def run(jobs, angle):
+    """Blender's decimation of `jobs` [(P [T, 3, 3], UV [T, 3, 2], target)], one run: [(P, N, UV)] in turn. One thread
+    and the addresses fixed (`setarch -R`): Blender's collapse breaks ties in an order that follows its allocations, so
+    a batch decimated twice under load came out different in one part of some 200 (17.12)."""
+    data = {'angle': np.float64(angle), 'count': np.int64(len(jobs))}
+    for i, (P, UV, target) in enumerate(jobs):
+        data[f'P{i}'], data[f'UV{i}'], data[f'target{i}'] = P.astype(np.float64), UV.astype(np.float64), np.int64(target)
+    out = _blender('decimate.py', data, True)
+    return [(out[f'P{i}'].astype(np.float64), out[f'N{i}'].astype(np.float64), out[f'UV{i}'].astype(np.float64)) for i in range(len(jobs))]
+
+
+def simplified(P, N, UV, names, opts):
+    """The close-up's body as `city_vehicle_simplify.simplified`, decimated by Blender: triangles, unit normals, UVs
+    and material names. `N` (the source's normals) is not used: the normals are the decimated surface's."""
+    angle = opts['blender']
+    left = set(names.tolist()) - set(opts['budget'])
+    if left:
+        raise SystemExit(f'no close-up budget for {sorted(left)}')
+    jobs, tags = [], []
+    for m, budget in opts['budget'].items():
+        idx = np.flatnonzero(names == m)
+        if not len(idx):
+            continue
+        paint = opts['roles'][m] == 'paint'
+        grille = np.zeros(len(idx), bool)
+        if not paint:
+            grille[grilles(P[idx])] = True
+        share = int(budget * GRILLE_SHARE) if grille.any() else 0
+        rest = idx[~grille]
+        if paint:
+            jobs.append((P[rest], UV[rest], budget))
+            tags.append((m, None))
+        elif len(rest):
+            for g, target, a in plan(P[rest], budget - share, opts.get('speck', SPECK), opts.get('layers', False), opts.get('min_closed', MIN_CLOSED)):
+                jobs.append((P[rest][g], UV[rest][g], target if len(g) > target else 0))
+                tags.append((m, a))
+        if grille.any():
+            sel = idx[grille]
+            Q, B = qem_simplify_attributes(P[sel], np.concatenate([N[sel], UV[sel]], -1), share, WEIGHTS, 1.0, ('Permissive',), True)
+            jobs.append((Q, B[..., 3:5], 0))
+            tags.append((m, None))
+    done = run(jobs, angle)
+    # A part larger than it was (`FILLED`): clustered by meshoptimizer, then its normals by Blender, or left out.
+    redo = []
+    for k, ((Q, _, _), (m, a)) in enumerate(zip(done, tags)):
+        if a is not None and _area(Q).sum() > FILLED * a:
+            S, B = qem_simplify_attributes(jobs[k][0], np.concatenate([np.zeros_like(jobs[k][0]), jobs[k][1]], -1), jobs[k][2], WEIGHTS, 1.0, ('Permissive',), True)
+            if _area(S).sum() <= FILLED * a:
+                redo.append((k, (S, B[..., 3:5], 0)))
+            else:
+                print(f'    a part of {len(jobs[k][0])} triangles, {a:.4f} m2, left out: it covers its opening at {jobs[k][2]}')
+                done[k] = None
+    for (k, _), out in zip(redo, run([j for _, j in redo], angle) if redo else []):
+        done[k] = out
+    outP, outN, outUV, outM = [], [], [], []
+    for out, (m, _) in zip(done, tags):
+        if out is None:
+            continue
+        outP.append(out[0])
+        outN.append(out[1])
+        outUV.append(out[2])
+        outM += [m] * len(out[0])
+    for m in opts['budget']:
+        print(f'  {m:22s} blender {sum(len(p) for p, (n, _) in zip(outP, [t for o, t in zip(done, tags) if o is not None]) if n == m):6d}')
+    N = np.concatenate(outN)
+    return np.concatenate(outP), N / np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9), np.concatenate(outUV), np.array(outM)
+
+
+def _blender(script, data, fixed=False):
+    """`script` of tools/blender/ run by Blender on the arrays `data`: the arrays it wrote. `fixed`: on one thread with
+    the address space's layout fixed (`run`)."""
+    with tempfile.TemporaryDirectory(prefix='blender-') as tmp:
+        src, dst = os.path.join(tmp, 'in.npz'), os.path.join(tmp, 'out.npz')
+        np.savez(src, **data)
+        cmd = [os.environ.get('BLENDER', 'blender'), '-b', '--factory-startup', '--python-exit-code', '1']
+        if fixed:
+            cmd = ['setarch', platform.machine(), '-R'] + cmd + ['--threads', '1']
+        done = subprocess.run(cmd + ['--python', os.path.join(HERE, 'blender', script), '--', src, dst], capture_output=True, text=True)
+        if done.returncode != 0 or not os.path.exists(dst):
+            sys.exit(done.stdout[-3000:] + done.stderr[-3000:])
+        with np.load(dst) as out:
+            return {k: out[k] for k in out.files}
+
+
+def occluded(j, blob, P, uv, names, wheels, opts):
+    """The source's json and blob with the base colour of the materials of `opts['hi']['ao']` ({baked material: the
+    material whose texture it darkens}, the paint's the clear coat's) times their ambient occlusion, baked by Cycles in
+    their UVs (`blender/bake_ao.py`, unique in the 930's paint and plastics: 0.2 and 2.9 % of their texels twice), with
+    `P` the kept source triangles and `wheels` the rebuilt wheels' as fitted to the body. The skin's cells (`_skin`)
+    take them as they took the textures: the arches, the sills, the bumpers' undersides and the panels' gaps darker in
+    the close-up (17.12), at no cost in the game (the same skin, its 2048 texels). Unchanged without the option."""
+    ao = opts['hi'].get('ao')
+    if not ao:
+        return j, blob
+    group = np.full(len(P), -1)
+    for k, m in enumerate(ao):
+        group[names == m] = k
+    maps = _blender('bake_ao.py', {'P': np.concatenate([P, wheels]).astype(np.float32), 'UV': np.concatenate([uv, np.zeros(wheels.shape[:2] + (2,))]).astype(np.float32),
+                                   'group': np.concatenate([group, np.full(len(wheels), -1)]), 'maps': len(ao), 'side': AO_SIDE, 'samples': AO_SAMPLES,
+                                   'distance': AO_DISTANCE})
+    j, blob = copy.deepcopy(j), bytearray(blob)
+    mats = {m.get('name', ''): m for m in j['materials']}
+    for k, target in enumerate(ao.values()):
+        info = mats[target]['pbrMetallicRoughness']['baseColorTexture']
+        view = j['bufferViews'][j['images'][j['textures'][info['index']]['source']]['bufferView']]
+        at = view.get('byteOffset', 0)
+        im = Image.open(io.BytesIO(bytes(blob[at: at + view['byteLength']])))
+        rgba = np.asarray(im.convert('RGBA')).astype(np.float64)
+        a = Image.fromarray((np.clip(maps[f'ao{k}'], 0, 1) * 255).round().astype(np.uint8), 'L').resize(im.size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(im.size[0] / AO_SIDE))
+        # The texture is sRGB: the occlusion's linear factor as such.
+        rgba[..., :3] *= (1 - AO_STRENGTH * (1 - np.asarray(a, np.float64) / 255))[..., None] ** (1 / 2.2)
+        buf = io.BytesIO()
+        Image.fromarray(np.clip(rgba, 0, 255).round().astype(np.uint8), 'RGBA').save(buf, 'PNG')
+        blob += b'\0' * (-len(blob) % 4)
+        j['bufferViews'].append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(buf.getvalue())})
+        blob += buf.getvalue()
+        j['images'].append({'bufferView': len(j['bufferViews']) - 1, 'mimeType': 'image/png'})
+        j['textures'].append({'source': len(j['images']) - 1})
+        info['index'] = len(j['textures']) - 1
+    return j, bytes(blob)
