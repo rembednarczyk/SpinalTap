@@ -3,7 +3,7 @@
 # i odpowiada plikiem $GH_STUB/<klucz>.json przepuszczonym przez `jq -r <--jq>`, jak robi to gh.
 # Klucze: list (GET pulls?head=), open (GET pulls?state=open), create (POST pulls), pr (GET pulls/<n>),
 # checks (check-runs), merge (PUT merge), logs (GET actions/jobs/<id>/logs, plik logs-<id>.txt bez --jq).
-# Plik $GH_STUB/<klucz>.fail: wywołanie pada z kodem 1. Odpowiedź szczegółowa przed ogólną: pr-<n>.json,
+# Plik $GH_STUB/<klucz>.fail: wywołanie pada z kodem 1; <klucz>.delay: odpowiedź po tylu sekundach. Odpowiedź szczegółowa przed ogólną: pr-<n>.json,
 # dla check-runs strona 1 z checks-<sha>.json, checks.poll<k>.json (k-te odpytanie, licznik w checks.polls)
 # albo checks.json; strona p > 1 z checks.page<p>.json, bez niego pusta lista.
 set -euo pipefail
@@ -38,6 +38,7 @@ case "$method $ep" in
   *) echo "atrapa gh: nieznane wywołanie $method $ep" >&2; exit 1 ;;
 esac
 [ ! -e "$GH_STUB/$key.fail" ] || { echo "atrapa gh: $key pada" >&2; exit 1; }
+[ ! -e "$GH_STUB/$key.delay" ] || sleep "$(cat "$GH_STUB/$key.delay")"
 json="$GH_STUB/$key.json"
 case "$key" in
   logs)
