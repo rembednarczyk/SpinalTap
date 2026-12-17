@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Contract, type DomainState, QUICKHACKS, type Vec3 } from "@seki/core";
+import { type Contract, type DomainState, QUICKHACKS, type Vec3, stowedSpotFlag } from "@seki/core";
 import { EYE_HEIGHT, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, W3_STATION_SPOTS, type Entity, w3 } from "../src";
 import { input, run, teleportPlayer } from "./helpers";
 import { besideHer, corpse, expectCorpse, gangerAt, kills, plac, withBaton, withSmg } from "./corpse-scenes";
@@ -145,8 +145,13 @@ describe("every death leaves a corpse with its cause (ADR-0119 E1)", () => {
       hide: "dumpster",
     });
     sim.step();
+    const hidden: unknown[] = [];
+    sim.bus.on("BodyHidden", (e) => hidden.push(e));
     sim.enqueue({ type: "drop-body" });
     sim.step();
-    expect(corpse(sim, g.id)?.downed).toMatchObject({ hidden: true, carried: false, death: { cause: "shot" } });
+    // Out of the world for good (ADR-0119 E4), the bin taken.
+    expect(hidden).toEqual([{ body: g.id, spot: 4500 }]);
+    expect(corpse(sim, g.id)).toBeUndefined();
+    expect(sim.domain.flags).toContain(stowedSpotFlag({ x: center.x, y: p.y, z: center.z }));
   });
 });

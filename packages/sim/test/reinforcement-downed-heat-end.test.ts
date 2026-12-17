@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HACKED_MEMORY, type HeatState, type SaveSnapshot, rememberHack } from "@seki/core";
+import { type DomainEvents, HACKED_MEMORY, type HeatState, type SaveSnapshot, rememberHack } from "@seki/core";
 import { SIM_HZ, Simulation, stateHash } from "../src";
 import { goneReinforcement, reinforcementEntity, securityKey } from "../src/world/reinforcements";
 import { enemyScalingOf } from "../src/world/enemy-grade";
@@ -83,12 +83,16 @@ describe("a reinforcement knocked out when the heat is over (G-196)", () => {
     });
   }
 
-  it("hidden alive in a dumpster: it is still in there when the heat is over", () => {
+  it("put in a dumpster knocked out: it dies of it (ADR-0119 E4), out of the world, and the heat ends without it", () => {
     const sim = knockedOut(11);
+    const id = theDowned(sim)!.id;
+    const killed: DomainEvents["EntityKilled"][] = [];
+    sim.bus.on("EntityKilled", (k) => killed.push(k));
     carryToDumpster(sim, true);
-    expect(theDowned(sim)!.downed).toMatchObject({ hidden: true, dead: false });
+    expect(theDowned(sim)).toBeUndefined();
+    expect(killed.map((k) => k.entityId)).toEqual([id]);
     awayTillCold(sim);
-    expect(theDowned(sim)?.downed.hidden).toBe(true);
+    expect(theDowned(sim)).toBeUndefined();
   });
 
   it("lying there, it takes no place: the heat brings in another on its feet", () => {
@@ -121,17 +125,17 @@ describe("a reinforcement knocked out when the heat is over (G-196)", () => {
 });
 
 describe("the hack memory keeps one knocked out (G-220)", () => {
-  // Lying, on her shoulder or in a dumpster, it is still about: hacked once, it never pays again.
+  // Lying or on her shoulder, it is still about: hacked once, it never pays again. (Put in a
+  // dumpster it dies out of the world, ADR-0119 E4: a reinforcement gone as any other.)
   for (const [how, stow] of [
     ["lying", (_sim: Simulation): void => undefined],
     ["carried", (sim: Simulation): void => carryToDumpster(sim, false)],
-    ["hidden", (sim: Simulation): void => carryToDumpster(sim, true)],
   ] as const) {
     it(`${how}: it stays in a memory full of the gone ones`, () => {
       const sim = knockedOut(11);
       stow(sim);
       const body = theDowned(sim)!;
-      expect(body.downed).toMatchObject({ dead: false, carried: how === "carried", hidden: how === "hidden" });
+      expect(body.downed).toMatchObject({ dead: false, carried: how === "carried", hidden: false });
       const key = securityKey(body.security!);
       const gone = Array.from({ length: HACKED_MEMORY - 1 }, (_, i) => `security:${1000 + i}@${i}`);
       const progression = { ...sim.domain.progression, hacked: [key, ...gone] };

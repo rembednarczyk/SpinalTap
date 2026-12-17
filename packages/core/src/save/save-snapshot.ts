@@ -8,6 +8,10 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v66: bodies stowed for good (ADR-0119 E4): a body put into a hiding place leaves the world and
+ * its place is taken for good, a flag (`stowed:<x,y,z>` of the spot, `stowed:trunk:<place>` of a
+ * parked car) or a car's `trunk`; one knocked out dies of it. An older save's hidden bodies
+ * (`downed.hidden`) become their spots' flags, a keyed one knocked out `dead:<key>` too.
  * v65: a dead enemy's loot left by its body cleared away before it was searched lies in a takeaway
  * bag (`LootContainer.style` "takeaway", ADR-0119 E3 part 4), optional; an older save's lies in an
  * ordinary bag.
@@ -136,7 +140,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 65;
+export const SAVE_SCHEMA_VERSION = 66;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -509,6 +513,8 @@ export interface CarSnapshot {
   readonly act?: { readonly kind: "enter" | "exit"; readonly t: number };
   /** Its damage, 0 whole .. 1 a wreck (ADR-0097 §5, v53). Absent: whole. */
   readonly damage?: number;
+  /** A body in its trunk (ADR-0119 E4, v66): taken for good. Absent: empty. */
+  readonly trunk?: true;
   /**
    * A car on repulsors (ADR-0116 §2, v55: Tessen's patrol car, with no wheels, the engine at 0 and in
    * neutral): each pod's compression (m, null with no ground within reach) and the air brake's

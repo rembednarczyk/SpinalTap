@@ -5,7 +5,7 @@ import type { CameraMode, CrimeKind, DifficultyProfile, DisturbanceKind, Driving
 import type { World } from "miniplex";
 import type { CarActState } from "./vehicle/car-act";
 import type { SeededRandom } from "../rng/seeded-random";
-import type { Entity } from "./components";
+import type { Entity, HideKind } from "./components";
 import type { WorldStreamer } from "./streaming";
 
 /** Transient per-session flags that are not part of the domain model. */
@@ -61,8 +61,10 @@ export interface SessionState {
    * Let go before `CARRY_HOLD_SECONDS` it searches the body, held that long it picks it up. Transient, not saved.
    */
   bodyHold: { readonly id: EntityId; readonly held: number } | null;
-  /** The free hiding place in reach of the carried body, null when none: the key hides it there. */
+  /** The free hiding place (or trunk) in reach of the carried body, null when none: the key stows it there. */
   hideSpot: EntityId | null;
+  /** What `hideSpot` is (ADR-0119 E4: its prompt names it), null with none. Transient, not saved. */
+  hideKind: HideKind | null;
   /** Room beside the player to put the carried body down (G-479); recomputed every step, not saved. */
   dropRoom: boolean;
   /**
@@ -232,6 +234,7 @@ export const freshSession = (): SessionState => ({
   bodyTarget: null,
   bodyHold: null,
   hideSpot: null,
+  hideKind: null,
   dropRoom: true,
   pendingDifficulty: null,
   driving: null,

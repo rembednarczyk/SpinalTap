@@ -117,7 +117,7 @@ describe("clearing corpses away (ADR-0119 E2)", () => {
     expect(lying(sim).map((c) => c.id).sort()).toEqual(all.slice(-CORPSE_POOL_LOW).map((g) => g.id));
   });
 
-  it("one carried and one hidden are never pushed out: the oldest lying is", () => {
+  it("one carried is never pushed out, one stowed is out of the world (ADR-0119 E4): the oldest lying is", () => {
     const sim = facingEast();
     const [a] = row(sim, 1, 4500, -1.2);
     a!.position = besideHer(sim, 1.2, 0);
@@ -132,7 +132,7 @@ describe("clearing corpses away (ADR-0119 E2)", () => {
     expect(corpse(sim, a!.id)?.downed.carried).toBe(true);
     expect(corpse(sim, gs[0]!.id)).toBeUndefined();
     expect(lying(sim)).toHaveLength(CORPSE_LOCAL);
-    // Into a dumpster: hidden, it does not count either.
+    // Into a dumpster: out of the world for good, it does not count either.
     const p = sim.player()!.position;
     const center = { x: p.x - 2, y: p.y + 0.7, z: p.z };
     sim.world.add({
@@ -150,10 +150,10 @@ describe("clearing corpses away (ADR-0119 E2)", () => {
     sim.step();
     sim.enqueue({ type: "drop-body" });
     sim.step();
-    expect(corpse(sim, a!.id)?.downed.hidden).toBe(true);
+    expect(sim.session.carrying).toBeNull();
+    expect(corpse(sim, a!.id)).toBeUndefined();
     fell(sim, gangerAt(sim, 4530, besideHer(sim, -8, 3), 80));
     run(sim, LOOK);
-    expect(corpse(sim, a!.id)?.downed.hidden).toBe(true);
     expect(corpse(sim, gs[1]!.id)).toBeUndefined();
     expect(lying(sim)).toHaveLength(CORPSE_LOCAL);
   });
