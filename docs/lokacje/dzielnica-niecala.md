@@ -2,10 +2,10 @@
 
 Status: **surowa** (druga dzielnica po pilocie ADR-0114 E5, po Podwalu). Karta ma wszystkie sekcje rejestru lokacji (`tools/rooms/test/locations.test.ts`), ale ich treść to stan importu: pełna kuracja (mieszkańcy, sceny, światła gry) przed pierwszym zadaniem albo sceną w dzielnicy (decyzja użytkownika 4.12). Krawędzie z Krakowskim Przedmieściem i Doliną Czechówki niesprawdzone do scalenia całości (decyzja 4.12).
 
-Dzielnica `niecala` (`DISTRICTS` w `tools/osm-import/src/config.ts` i w `world-map.ts`: „Niecała”): sześć chunków `niecala-0-0`…`niecala-1-2`, x −200..100, z 160..790 (0,189 km²), wiersze na krawędziach Doliny Czechówki (z 370, 580). Od tyłów Krakowskiego Przedmieścia (3 Maja, Cicha, Chmielna, klinika i Collegium Medicum przy Staszica) w dół ulicą Niecałą i Dolną 3 Maja na skarpie do doliny Czechówki z aleją Solidarności i Północną; na południu Krakowskie (z 160), na wschodzie Dolina Czechówki (x 100).
+Dzielnica `niecala` (`DISTRICTS` w `tools/osm-import/src/config.ts` i w `world-map.ts`: „Niecała”): sześć chunków `niecala-0-0`…`niecala-1-2`, x −200..100, z 160..790 (0,189 km²), wiersze na krawędziach Doliny Czechówki (z 370, 580). Od tyłów Krakowskiego Przedmieścia (3 Maja, Cicha, Chmielna, klinika SPSK1 przy 3 Maja i Radziwiłłowskiej, Collegium Medicum przy Radziwiłłowskiej 11) w dół ulicą Niecałą i Dolną 3 Maja na skarpie do doliny Czechówki z aleją Solidarności i Północną; na południu Krakowskie (z 160), na wschodzie Dolina Czechówki (x 100).
 
 ## Historia
-Kwartał między Krakowskim Przedmieściem a doliną Czechówki zabudowano w XIX wieku kamienicami przy 3 Maja, Chmielnej i Niecałej oraz pałacykami (Pałac Chrzanowskich, Dwór Chrzanowskich, Pałac Zylbera); przy Staszica stanął szpital, dziś kliniki uniwersytetu medycznego. Skarpa ku dolinie (Dolna 3 Maja) prowadzi do domów zakonnych, akademika i biur przy alei Solidarności, przelotówce w dnie doliny.
+Kwartał między Krakowskim Przedmieściem a doliną Czechówki zabudowano w XIX wieku kamienicami przy 3 Maja, Chmielnej i Niecałej oraz pałacykami (Pałac Chrzanowskich, Dwór Chrzanowskich, Pałac Zylbera); przy Radziwiłłowskiej stoją kliniki szpitala uniwersyteckiego i Collegium Medicum uniwersytetu medycznego (Radziwiłłowska 11). Skarpa ku dolinie (Dolna 3 Maja) prowadzi do domów zakonnych, akademika i biur przy alei Solidarności, przelotówce w dnie doliny.
 
 W 2077 Niecała to zaplecze głównego deptaka: kamienice i kliniki na górze, strome przejścia skarpą, na dole szum alei. Fabuła gry jeszcze tu nie sięga: brak scen, zleceń i nazw dzielnicy w `docs/narrative/lublin-names.md`.
 
@@ -25,7 +25,7 @@ W 2077 Niecała to zaplecze głównego deptaka: kamienice i kliniki na górze, s
 ## Topografia
 - Prawdziwe miejsce: kwartał na północ od Krakowskiego Przedmieścia i skarpa doliny Czechówki, z terenem z NMT (wypiek 2,5 m).
 - Zgodne: siatka ulic, kamienice, kliniki, pałacyki i domy zakonne z OSM (163 budynki w wyciągu z marginesem), trawniki skarpy, parkingi.
-- Odstępstwa: do oceny kuratora po imporcie (punkty miasta, szwy z Krakowskim i doliną).
+- Odstępstwa: T-401 w `docs/topografia.md` (surowy import, klucze skanu, szwy z Krakowskim i doliną, przegląd kuratora 17.12); teren pod 3 Maja: T-402.
 
 ## Inwentarz docelowy
 Architektura:
