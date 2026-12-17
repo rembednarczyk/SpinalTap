@@ -175,6 +175,8 @@ export interface Offence {
   readonly carTheft?: true;
   /** Done by her at the wheel (ADR-0116 stage 8c): a drive-by, a pedestrian struck; the crew of a patrol car of Tessen seeing it reports it too. */
   readonly atWheel?: true;
+  /** The patrol car of Tessen whose crew took it (ADR-0116 stage 8c2): rammed, or shot through from her car. Its crew reports it, seeing her or not. */
+  readonly crew?: EntityId;
 }
 
 export interface StreetLog {

@@ -174,11 +174,11 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   combatant.bloom = addBloom(weapon.spread, combatant.bloom);
   alertNearbyGangers(ctx, shot.origin, weapon.alertRadius, shot.shooter);
   disturb(ctx, "gunshot", shot.origin, weapon.alertRadius, shot.shooter.id);
+  // Tessen's patrol cars hear her shot, or take it (ADR-0116 §5 point 5): fight or no fight. A crewed car a drive-by hit is its witness (8c2).
+  const crew = shot.shooter.player ? policeHearShot(ctx, shot.shooter, shot.origin, ends, weapon.alertRadius, crime && atWheel) : null;
   // From behind the wheel it is a drive-by (ADR-0116 stage 8c): heat 2, and a patrol car's crew sees it too.
-  if (crime && atWheel) offend(ctx, "driveBy", shot.origin, undefined, undefined, { atWheel });
+  if (crime && atWheel) offend(ctx, "driveBy", shot.origin, undefined, undefined, { atWheel, ...(crew === null ? {} : { crew }) });
   else if (crime) offend(ctx, "gunfire", shot.origin);
-  // Tessen's patrol cars hear her shot, or take it (ADR-0116 §5 point 5): fight or no fight.
-  if (shot.shooter.player) policeHearShot(ctx, shot.shooter, shot.origin, ends, weapon.alertRadius);
   // And Tessen's scout drones take it (ADR-0116 stage 7b).
   if (shot.shooter.player) shootDrones(ctx, shot.origin, ends);
   const result = first ?? { distance: 0, point: farthest, entity: null, zone: null };

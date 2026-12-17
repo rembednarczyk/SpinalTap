@@ -26,6 +26,7 @@ import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
 import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, parkedCarToBreak } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
+import { rammedPolice } from "../world/vehicle/police-ram";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
 
 export { PLAYER_CAR_ID_BASE };
@@ -370,6 +371,8 @@ export const createVehicleSystem = (): System => {
         catchFallen(ctx, e.car);
         const wall = collideSolids(ctx, e.car);
         const traffic = collideTraffic(ctx, e.car, e.id);
+        // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
+        if (mine) rammedPolice(ctx, traffic.other, traffic.speed, { ...e.car.pos });
         collideBodies(ctx, e.car, e.id);
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
