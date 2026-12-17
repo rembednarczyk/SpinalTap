@@ -14,7 +14,7 @@ import { type BodySpec, vehicleSpec } from "./vehicle-spec";
  */
 export interface HoverSpec extends BodySpec {
   readonly repulsors: {
-    /** The pods' undersides in the body's frame, from the centre of mass: front left, front right, rear left, rear right (m). */
+    /** The pods' undersides in the body's frame, from the centre of mass (m): four as front left, front right, rear left, rear right; three as nose, rear left, rear right. */
     readonly pods: readonly { readonly x: number; readonly y: number; readonly z: number }[];
     /** The hover: a pod's underside over the ground with someone at the stick (m). */
     readonly hover: number;
