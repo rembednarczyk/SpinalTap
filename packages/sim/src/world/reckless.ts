@@ -1,5 +1,5 @@
 import type { GroundSurface } from "@seki/core";
-import { TRAFFIC_ROUTES, pointAt } from "../content/traffic";
+import { TRAFFIC_ROUTES, pointAt, projectOn } from "../content/traffic";
 import { onRoad, surfacesAt } from "../content/lublin/roads";
 import { nearestLanePoint } from "./police-lanes";
 import type { CarState } from "./vehicle/state";
@@ -25,7 +25,12 @@ const AGAINST = -0.7;
 
 const PAVEMENT: ReadonlySet<GroundSurface> = new Set<GroundSurface>(["sidewalk", "footway", "square", "steps"]);
 
-const onPavement = (x: number, z: number): boolean => !onRoad(x, z) && surfacesAt(x, z).some((s) => PAVEMENT.has(s));
+/** A lane of the cars' traffic (`use` "cars", one with a way of its own among them: Bajkowskiego's) is never pavement, whatever the map paints under it. */
+const CARS_LANE = 2.5;
+const onCarsRoute = (x: number, z: number): boolean => TRAFFIC_ROUTES.some((r) => r.use === "cars" && projectOn(r.points, x, z).d <= CARS_LANE);
+
+/** The deliveries' routes on the pedestrian streets (Krakowskie Przedmieście, Plac Litewski, Rybna) are pavement to her: meant so. */
+const onPavement = (x: number, z: number): boolean => !onRoad(x, z) && surfacesAt(x, z).some((s) => PAVEMENT.has(s)) && !onCarsRoute(x, z);
 
 /** Is (x, z) on a lane of the graph, `(ux, uz)` against its way? */
 const againstLane = (x: number, z: number, ux: number, uz: number): boolean => {

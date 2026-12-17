@@ -23,6 +23,9 @@ export const rammedPolice = (ctx: SimContext, other: EntityId | null, at: Vec3, 
   const [dx, dz] = [patrol.position.x - at.x, patrol.position.z - at.z];
   const d = Math.hypot(dx, dz);
   const [px, pz] = [Math.sin(patrol.yaw) * patrol.vehicle.v, Math.cos(patrol.yaw) * patrol.vehicle.v];
-  if (d < 1e-6 || ((vel.x - px) * dx + (vel.z - pz) * dz) / d <= RAM_SPEED) return;
+  const rammed = ctx.session.street.rammedCars;
+  if (d < 1e-6 || rammed.has(other) || ((vel.x - px) * dx + (vel.z - pz) * dz) / d <= RAM_SPEED) return;
+  // One report a car (as a shot through it, `shotCars`): pushed on, it is the same ramming.
+  rammed.add(other);
   offend(ctx, "policeAssault", at, undefined, undefined, { atWheel: true, crew: other });
 };

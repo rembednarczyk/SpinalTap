@@ -1,6 +1,7 @@
 import type { DomainEvents } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import type { Simulation } from "../src";
+import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
 import { stopsOf } from "../src/world/police-chase";
 import { recklessOf } from "../src/world/reckless";
 import { type Car, record, roll } from "./strike-helpers";
@@ -40,6 +41,17 @@ const onPavement = (side: number): boolean => recklessOf({ pos: herSpot(side), v
 const PAVEMENT_SIDE = Array.from({ length: 40 }, (_, i) => 3 + i * 0.5).find((side) => [-1, 0, 1].every((d) => onPavement(side + d)));
 
 describe("Tessen's patrol stops her for reckless driving (ADR-0116 stage 8c2)", () => {
+  it("driving the cars' lanes of Bajkowskiego with their way, every 2 m, is never reckless (their own way, off the map's carriageway)", () => {
+    const lanes = TRAFFIC_ROUTES.filter((r) => r.id.startsWith("alchemia-p1:"));
+    expect(lanes).toHaveLength(2);
+    for (const r of lanes)
+      for (let s = 1; s + 1 < r.length; s += 2) {
+        const [a, b] = [pointAt(r.points, s), pointAt(r.points, s + 1)];
+        expect(recklessOf({ pos: { x: a.x, y: 0, z: a.z }, vel: { x: (b.x - a.x) * 8, y: 0, z: (b.z - a.z) * 8 } }), `${r.id} at ${s} m`).toBeNull();
+      }
+  });
+
+
   it("against the lane's way before the patrol's crew: it sets off to stop her, siren on, with no heat yet", () => {
     const { sim, seen } = wrongWay();
     const sirens = record(sim, "PoliceSiren");
