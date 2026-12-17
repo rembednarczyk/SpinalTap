@@ -69,6 +69,22 @@ const PUNCHES: readonly Punch[] = [
   },
 ];
 
+/**
+ * The parry (ADR-0125 etap 3b, as “Outward Block” in third person): the lead left forearm sweeps
+ * out to the left, upright with the palm turned out, knocking the blow aside, then comes back.
+ */
+const PARRY_OUT: FistKey = { at: [-0.25, 0.08, 0.1], fore: [-0.3, 0.85, 0.45], palm: [-0.6, 0, 0.8] };
+/** Seconds of the parry: out by the first, held to the second, back by the third. */
+export const PARRY_VIEW = [0.1, 0.25, 0.55] as const;
+
+/** How far out the parrying forearm is `t` seconds after the parry (0..1; 0 once it is back). */
+export const parryShare = (t: number | null): number => {
+  if (t === null || t < 0 || t >= PARRY_VIEW[2]) return 0;
+  const s = (x: number): number => x * x * (3 - 2 * x);
+  if (t < PARRY_VIEW[0]) return s(t / PARRY_VIEW[0]);
+  return t < PARRY_VIEW[1] ? 1 : 1 - s((t - PARRY_VIEW[1]) / (PARRY_VIEW[2] - PARRY_VIEW[1]));
+};
+
 /** Rest, wound up by `cock`, on to the follow-through by `through` (as `viewSwingOffset`). */
 const mix = (rest: Xyz, cocked: Xyz, through: Xyz, cock: number, thru: number): Vector3 =>
   new Vector3(...([0, 1, 2] as const).map((i) => rest[i] + (cocked[i] - rest[i]) * cock + (through[i] - cocked[i]) * thru) as [number, number, number]);
@@ -85,20 +101,24 @@ export interface FistSwing {
 
 /**
  * Both fists, the viewmodel at `origin` (its space): `guard` (0..1, eased) draws them together,
- * `swing` (null: none under way) throws one of them.
+ * `swing` (null: none under way) throws one of them, `parried` (seconds since a parry, null: none)
+ * sweeps the left one out.
  */
-export const fistsInView = (origin: Vector3, guard: number, swing: FistSwing | null): FistsInView => {
+export const fistsInView = (origin: Vector3, guard: number, swing: FistSwing | null, parried: number | null = null): FistsInView => {
+  const out = parryShare(parried);
   const punch = swing ? punchOf(swing.strike) : null;
   const phase = swing ? swingPhase(swing.elapsed, swing.windup, swing.recovery) : { cock: 0, through: 0 };
   const fist = (side: "right" | "left"): FistInView => {
     const rest = REST[side];
-    const key = punch?.side === side ? punch : { cocked: rest, through: rest };
-    const at = mix(rest.at, key.cocked.at, key.through.at, phase.cock, phase.through);
-    at.x *= 1 - GUARD_CLOSE * guard;
+    const parry = side === "left" && out > 0 && !punch;
+    const key = punch?.side === side ? punch : parry ? { cocked: PARRY_OUT, through: PARRY_OUT } : { cocked: rest, through: rest };
+    const [cock, thru] = parry ? [out, 0] : [phase.cock, phase.through];
+    const at = mix(rest.at, key.cocked.at, key.through.at, cock, thru);
+    at.x *= 1 - GUARD_CLOSE * guard * (1 - (parry ? out : 0));
     return {
       at: at.addInPlace(origin),
-      fore: mix(rest.fore, key.cocked.fore, key.through.fore, phase.cock, phase.through).normalize(),
-      palm: mix(rest.palm, key.cocked.palm, key.through.palm, phase.cock, phase.through).normalize(),
+      fore: mix(rest.fore, key.cocked.fore, key.through.fore, cock, thru).normalize(),
+      palm: mix(rest.palm, key.cocked.palm, key.through.palm, cock, thru).normalize(),
     };
   };
   return { right: fist("right"), left: fist("left") };

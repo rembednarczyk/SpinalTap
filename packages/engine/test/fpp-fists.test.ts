@@ -3,7 +3,8 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { Scene, type TransformNode, Vector3 } from "../src/babylon";
 import { CameraRig } from "../src/camera/camera-rig";
-import { fistsInView } from "../src/camera/view-fists";
+import { PARRY_VIEW, fistsInView } from "../src/camera/view-fists";
+import { ViewMelee } from "../src/camera/view-melee";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterKit } from "../src/renderer/character-kit";
@@ -157,5 +158,24 @@ describe("fistsInView", () => {
     expect(out.right.palm.y).toBeLessThan(-0.8);
     expect(out.right.fore.z).toBeGreaterThan(0.9);
     expect(apart.right.palm.x).toBeLessThan(-0.9);
+  });
+
+  it("a parry sweeps the left forearm out, palm out, and brings it back (ADR-0125 etap 3b)", () => {
+    const rest = fistsInView(origin, 1, null);
+    const out = fistsInView(origin, 1, null, PARRY_VIEW[1]);
+    expect(out.left.at.x).toBeLessThan(rest.left.at.x - 0.1);
+    expect(out.left.palm.x).toBeLessThan(-0.5);
+    expect(out.left.fore.y).toBeGreaterThan(0.75);
+    expect(out.right.at.equalsWithEpsilon(rest.right.at, 1e-9)).toBe(true);
+    const back = fistsInView(origin, 1, null, PARRY_VIEW[2]);
+    expect(back.left.at.equalsWithEpsilon(rest.left.at, 1e-9)).toBe(true);
+    // The view's own clock: the parry shows only with bare fists in hand, and ends.
+    const view = new ViewMelee();
+    view.held = view.fists = true;
+    view.parry();
+    view.step(0, PARRY_VIEW[1]);
+    expect(view.fistsAt(origin)!.left.at.x).toBeLessThan(fistsInView(origin, 0, null).left.at.x - 0.1);
+    view.step(0, PARRY_VIEW[2]);
+    expect(view.fistsAt(origin)!.left.at.x).toBeCloseTo(fistsInView(origin, 0, null).left.at.x, 9);
   });
 });
