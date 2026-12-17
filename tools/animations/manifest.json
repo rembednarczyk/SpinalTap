@@ -377,6 +377,15 @@
       ],
       "hipsFrom": "first"
     },
+    "ladderTop": {
+      "file": "_root/Climbing To Top.fbx",
+      "mode": "pose",
+      "window": [
+        1.9,
+        3.4
+      ],
+      "hipsFrom": "first"
+    },
     "meleeIdle": {
       "file": "Pro Melee Axe Pack/standing idle.fbx",
       "mode": "pose",

@@ -3,6 +3,8 @@ import {
   COYOTE_TIME,
   FALL_SAFE_HEIGHT,
   JUMP_SPEED,
+  LADDER_TOP_TIME,
+  SIM_DT,
   Simulation,
   fallDamage,
 } from "../src";
@@ -312,7 +314,8 @@ describe("fire escape ladders (ADR-0021)", () => {
       expect(player(sim).mantle).toBeDefined();
       return sim;
     };
-    for (let k = 0; k <= 40; k++) {
+    // The way out lasts 1.2 s since ADR-0127: every step of it.
+    for (let k = 0; k <= Math.round(LADDER_TOP_TIME / SIM_DT); k++) {
       const sim = start();
       run(sim, k);
       loadsSafely(sim, `pull-over, step ${k}`);

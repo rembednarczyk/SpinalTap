@@ -5,6 +5,7 @@ import { airFrame } from "./air-clips";
 import { crouchShown, layCrouch } from "./crouch-clips";
 import { poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
+import { ladderTopFrame } from "./ladder-clips";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -158,8 +159,8 @@ const ladderReach = (rig: CharacterRig): number => {
  * the feet keep time with the hands up or down and stop when she hangs still. The torso stays the
  * procedural pose's: the hands are solved onto the rungs from it.
  */
-const poseLadder = (rig: CharacterRig): void => {
-  const w = rig.climbBlend;
+const poseLadder = (rig: CharacterRig, share: number): void => {
+  const w = rig.climbBlend * share;
   if (w < 1e-3) return;
   const clip = BODY_CLIPS.ladder;
   const f = sampleBody(clip, (rig.climbPhase / (2 * Math.PI)) * clip.cycle, true);
@@ -185,6 +186,9 @@ const poseRoll = (rig: CharacterRig): number => {
   const r = rollFrame(rig);
   return r ? layPose(rig, r.frame, r.w, freeArms(rig), false, { hips: "height" }) : 0;
 };
+
+/** The way out over a ladder's top (`ladder-clips.ts`, ADR-0127): the whole body, its hips' sway aside (up and across is the root's); the arms that hold something keep it. */
+const poseLadderTop = (rig: CharacterRig, top: ReturnType<typeof ladderTopFrame>): number => (top ? layPose(rig, top.frame, top.w, freeArms(rig), true) : 0);
 
 /**
  * Crouched still, down on one knee (`crouch-clips.ts`), no lower than the crouch: its height and
@@ -235,10 +239,12 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.idle = 0;
     s.hit = null;
   }
+  const top = ladderTopFrame(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseLadderTop(rig, top) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
-  if (alive) poseLadder(rig);
+  // The ladder pose under the way out over the top gives way to its clip.
+  if (alive) poseLadder(rig, 1 - (top?.w ?? 0));
   rig.body.position.x += shift - s.shift;
   s.shift = shift;
 };

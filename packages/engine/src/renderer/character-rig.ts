@@ -107,6 +107,8 @@ export interface CharacterRig {
   lastAir: number | null;
   /** Seconds into a dodge roll (ADR-0126, `Transform.roll`), null outside one. */
   roll: number | null;
+  /** Off a ladder (ADR-0127, `Transform.ladderOut`): the way out over its top and the seconds into it; null otherwise. */
+  ladderOut: { readonly kind: "top" | "off"; readonly t: number } | null;
   /** 0..1 blend of the jump pose, eased in on take-off and out on landing. */
   airBlend: number;
   /** 0..1 knee dip after landing, stronger after a long drop; decays. */

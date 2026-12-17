@@ -13,7 +13,8 @@ Glitche w naprawie i w PR (6):
 - G-1297 · S4 · w naprawie · packages/narrative · Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogł…
 - G-1324 · S3 · w naprawie · sim (presentation/render-sync) · Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była…
 
-Glitche S1–S2 zgłoszone i potwierdzone (0):
+Glitche S1–S2 zgłoszone i potwierdzone (1):
+- G-1350 · S2 · zgłoszone · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -85,7 +86,7 @@ Decyzje z 7 dni do 17.12 (60):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (529: ID · ważność · status · pakiet · tytuł)
+## Glitche (549: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -615,6 +616,26 @@ Decyzje z 7 dni do 17.12 (60):
 - G-1324 · S3 · w naprawie · sim (presentation/render-sync) · Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była…
 - G-1335 · S3 · zgłoszone · packages/engine · Chód w kucki bez pięści: kostka pod podłogą przez kilka klatek
 - G-1336 · S4 · zgłoszone · packages/engine · Kuc z pięściami w gardzie: kostka pod podłogą przy schodzeniu, tylna stopa za w…
+- G-1337 · S3 · zgłoszone · packages/engine · Cięcie ostrzem obraca postać o ok. 41° na klatkę
+- G-1338 · S4 · zgłoszone · packages/engine · Pałka po trafieniu: urwane przejście klipu 0,07/0,13 s
+- G-1339 · S4 · zgłoszone · packages/engine · Przeładowanie przerwane strzałem przeskakuje pozę bez przejścia
+- G-1340 · S4 · zgłoszone · packages/engine · Przeładowanie z perkiem obraca postać o ok. 4° na klatkę
+- G-1341 · S4 · zgłoszone · tools · Po przekroczeniu limitu czasu zostają kopie katalogu dowod
+- G-1342 · S3 · zgłoszone · packages/engine · W TPP pięści zostają uniesione przez 15 s w czasie rozmowy
+- G-1343 · S4 · zgłoszone · QA · fists.test sprawdza stałą przed zachowaniem
+- G-1344 · S3 · zgłoszone · packages/engine · Po onProps nie odświeżają się widoki łupu w prop-views
+- G-1345 · S4 · zgłoszone · packages/persistence · migrations.ts ma 534 linie, ponad limit 500
+- G-1346 · S3 · zgłoszone · tools · test:related w pnpm gates pomija testy sim osiągane przez index.ts
+- G-1347 · S3 · zgłoszone · tools · test:related pomija corrections.test.ts przy zmianie data/osm/*.json
+- G-1348 · S3 · zgłoszone · tools/osm-import · Brak testu istnienia ID korekt OSM i landmark-heights w wyciągach
+- G-1349 · S3 · zgłoszone · tools/glitch-scan · Kładki poza ulicą: 10 z 15; brak kontroli skanu footbridge-off-street
+- G-1350 · S2 · zgłoszone · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
+- G-1351 · S3 · zgłoszone · tools/osm-import · Chodniki Szewskiej i Probostwa leżą na jezdni
+- G-1352 · S4 · zgłoszone · tools · Pliki veh-porsche*.glb bez pliku .license
+- G-1353 · S3 · zgłoszone · packages/engine · Stopa ześlizguje się ze szczebla przy wyjściu z drabiny na wysokości ≠ 1,1 m
+- G-1354 · S4 · zgłoszone · packages/sim · Pas 5 cm w onWayOut drabiny
+- G-1355 · S4 · zgłoszone · packages/engine · Klip drabiny bez interpolacji
+- G-1356 · S4 · zgłoszone · packages/engine · Manifest drabiny wskazuje brakujący folder broadside/
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

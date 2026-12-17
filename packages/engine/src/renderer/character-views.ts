@@ -368,6 +368,8 @@ export class CharacterViews implements FxActors {
       v.rig.hurt = easeHurt(v.rig.hurt ?? 0, t.hurt ?? 0, dt);
       // A dodge roll (ADR-0126): the clip has the body, the rig stands under it until the crouch takes over.
       v.rig.roll = t.roll ?? null;
+      // The way out over a ladder's top (ADR-0127): its clip over the ladder pose.
+      v.rig.ladderOut = t.ladderOut ?? null;
       const crouch = rollCrouch(t.crouch ?? 0, v.rig.roll);
       animateRig(v.rig, t.speed, dt, crouch, { aim: t.aim ?? 0, guard: t.guard ?? 0 }, motion);
       // The legs from the locomotion clips, by the way it moves against its facing (ADR-0090).

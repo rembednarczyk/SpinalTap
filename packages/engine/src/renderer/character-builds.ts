@@ -85,6 +85,7 @@ const finish = (
     deathGround: 0,
     lastAir: null,
     roll: null,
+    ladderOut: null,
     airBlend: 0,
     landing: 0,
     climbBlend: 0,
