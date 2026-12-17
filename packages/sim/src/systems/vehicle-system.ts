@@ -26,6 +26,7 @@ import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
 import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, parkedCarToBreak } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
+import { rammedPolice } from "../world/vehicle/police-ram";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
 
 export { PLAYER_CAR_ID_BASE };
@@ -84,8 +85,8 @@ export const carToTake = (ctx: SimContext, player: Entity): (Entity & { vehicle:
 export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: NonNullable<Entity["vehicle"]> }): Car => {
   const view = v.view!.kind === "vehicle" ? v.view! : { kind: "vehicle" as const, model: "sedan" as const, tint: 0 };
   // It stopped for her: she pulls the door open and gets in (ADR-0097, clip of 21.11), the car still.
-  // Its driver pulled out: an assault in the crime's rules (ADR-0029), if anyone sees it.
-  offend(ctx, "assault", v.position);
+  // Its driver pulled out: an assault in the crime's rules (ADR-0029), if anyone sees it, a patrol car's crew too (ADR-0116 stage 8a).
+  offend(ctx, "assault", v.position, undefined, undefined, { carTheft: true });
   ctx.world.remove(v);
   ctx.streamer.streamedOut.add(v.id);
   const e = addCar(ctx, view.model, view.tint, v.position, v.yaw);
@@ -117,7 +118,7 @@ const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, ya
  */
 export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car => {
   const { place, model, tint, yaw } = p.parkedCar;
-  offend(ctx, "theft", p.position);
+  offend(ctx, "theft", p.position, undefined, undefined, { carTheft: true });
   raiseFlag(ctx, parkedTakenFlag(place));
   ctx.world.remove(p);
   const e = addCar(ctx, model, tint, p.position, yaw);
@@ -133,7 +134,7 @@ export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car =
  */
 const takePolice = (ctx: SimContext, player: Entity, police: Car): Car => {
   const at = { x: police.position.x, y: floorOf(police), z: police.position.z };
-  offend(ctx, "theft", at, undefined, undefined, { seenBySecurity: POLICE_CREW_HEAT });
+  offend(ctx, "theft", at, undefined, undefined, { seenBySecurity: POLICE_CREW_HEAT, carTheft: true });
   applyReputationCause(ctx, { type: "police-car-taken" });
   raiseFlag(ctx, POLICE_CAR_TAKEN_FLAG);
   ctx.world.remove(police);
@@ -369,7 +370,10 @@ export const createVehicleSystem = (): System => {
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), ctx.dt);
         catchFallen(ctx, e.car);
         const wall = collideSolids(ctx, e.car);
+        const closing = { ...e.car.vel };
         const traffic = collideTraffic(ctx, e.car, e.id);
+        // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
+        if (mine) rammedPolice(ctx, traffic.other, { ...e.car.pos }, closing);
         collideBodies(ctx, e.car, e.id);
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).

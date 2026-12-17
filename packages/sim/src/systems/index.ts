@@ -40,6 +40,7 @@ import { createCrowdSystem } from "./crowd-system";
 import { activitySystem } from "./activity-system";
 import { createTrafficSystem } from "./traffic-system";
 import { patrolWatchSystem } from "./police-patrol-system";
+import { policeArmedSystem } from "./police-armed";
 import { createVehicleSystem } from "./vehicle-system";
 import { policeCallSystem } from "./police-call-system";
 import { takedownSystem } from "./takedown-system";
@@ -167,6 +168,8 @@ export const createSystems = (): readonly System[] => [
   patrolWatchSystem,
   // Tessen's scout drones fly over her before the crime system asks who sees her (ADR-0116 stage 7b).
   createScoutDroneSystem(),
+  // A weapon in her hand before Tessen's patrol: the warning, the check after it, the report (ADR-0116 stage 8d1).
+  policeArmedSystem,
   activitySystem,
   weaponSystem,
   meleeSystem,

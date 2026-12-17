@@ -97,7 +97,8 @@ while :; do
   fi
   minelo=$((SECONDS - start))
   if [ "$bledy" = 0 ] && [ -z "$runs" ] && { [ "$minelo" -ge "$bez_runow" ] || [ "$minelo" -ge "$limit" ]; }; then
-    pisz "ci: brak check-runów po $minelo s; $kto (CI nie ruszyło?)"
+    # Próg, nie zegar: $minelo zależy od granicy sekundy i od czasu odpowiedzi API (G-1299).
+    pisz "ci: brak check-runów po $((bez_runow < limit ? bez_runow : limit)) s; $kto (CI nie ruszyło?)"
     exit 4
   fi
   if [ "$minelo" -ge "$limit" ]; then
