@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LUBLIN_CHUNKS, buildingView } from "@seki/sim/lublin";
 import { prng } from "../src/renderer/city-kit-data";
 import { MeshSink } from "../src/renderer/mesh-sink";
-import { type AcrossAt, type Span, findSpans, planFarCanyon, planNearCanyon, spanFootbridge } from "../src/renderer/mapcity/canyon-plan";
+import { type AcrossAt, FOOTBRIDGE_GAP, type Span, findSpans, planFarCanyon, planNearCanyon, spanFootbridge } from "../src/renderer/mapcity/canyon-plan";
 import { planCanyonSigns } from "../src/renderer/mapcity/canyon-signs";
 import { type FacadeFrame, type MapBuilding, facadeFrame } from "../src/renderer/mapcity/facade-frame";
 import { mapBuilding } from "../src/renderer/mapcity/map-building";
@@ -165,6 +165,13 @@ describe("over the streets (ADR-0051)", () => {
     expect(spans.length).toBeGreaterThan(100);
     expect(bridges).toBeGreaterThanOrEqual(3);
     expect(bridges).toBeLessThanOrEqual(15);
+    // One building hangs no two footbridges over one crossing (ADR-0114 E5: 8 and 21 m apart before).
+    for (const f of frames) {
+      const mids = findSpans(f, at)
+        .filter((s) => spanFootbridge(s) !== null)
+        .map((s) => ({ x: (s.a.x + s.b.x) / 2, z: (s.a.z + s.b.z) / 2 }));
+      for (const [i, m] of mids.entries()) for (const n of mids.slice(i + 1)) expect(Math.hypot(m.x - n.x, m.z - n.z)).toBeGreaterThanOrEqual(FOOTBRIDGE_GAP);
+    }
   });
 });
 
