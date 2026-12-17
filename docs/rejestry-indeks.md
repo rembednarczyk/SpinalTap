@@ -90,7 +90,7 @@ Decyzje z 7 dni do 17.12 (69):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (595: ID · ważność · status · pakiet · tytuł)
+## Glitche (598: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -686,6 +686,9 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1406 · S3 · zgłoszone · Simulation / ECS (sim) · Strzał pieszo przy pieszym strażniku Tessen nie jest zgłaszany
 - G-1407 · S4 · zgłoszone · Simulation / ECS (sim) · Pomocnik testowy takedown-scenes.patrol: strażnik poza zapisem
 - G-1408 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · VIVO (Tarasy Zamkowe): brak zielonego tarasu na dachu
+- G-1409 · S4 · zgłoszone · Simulation / ECS (sim) · Strzał zza kierownicy w obsadzony radiowóz daje dwa zgłoszenia i dwa toasty
+- G-1410 · S4 · zgłoszone · Simulation / ECS (sim) · Strażnik Tessen zgłasza własne potrącenie autem, a uderzony pieszo nie zgłasza
+- G-1411 · S4 · zgłoszone · Simulation / ECS (sim) · Śmierć potrąconego bez świadka, gdy graczka odjeżdża
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
