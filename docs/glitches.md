@@ -4236,6 +4236,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: przedział z tym samym miejscem i inną czynnością zmienia czynność przechodnia
 
+### G-1446 Handel na targu (sell/browse) bez zrzutu ani migawki
+- Ważność: S4 · Zasięg: Plac Litewski 12:00–18:00, ADR-0128 e3
+- Opis: Gesty sprzedawcy i kupującego przy stoisku nie zostały obejrzane na zrzucie; brak sceny e2e handlu (np. 12:30). Tragarz o 12:00 idzie do stoiska z pustymi rękami. Weryfikator ADR-0128 e3, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: zrzut handlu o 12:30 obejrzany; gesty czytelne przy stoisku
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
