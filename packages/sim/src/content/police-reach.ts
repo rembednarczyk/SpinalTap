@@ -66,8 +66,10 @@ export const nearCost = (least: number): number => (NEAR_UNIT + CUT_SLACK) / lea
  * A unit drives back to its beat this far at most (m, at the slowest speed): its way back (`wayBack`) is cut at that
  * cost (`backCost`, k1608 W2), so a lane by it with no way to its beat reads no further than the ellipse round the two
  * whose span that cost drives at the fastest speed, never the whole graph it reaches. Past it there is no way back, and
- * the unit leaves out of her sight, as with none. A test holds the dearest way to each beat from anywhere on the graph
- * under it: on the map of 11.12 249 s at most (994 m at the slowest speed).
+ * the unit leaves out of her sight, as with none. A test holds the dearest way to each beat from where its unit answers
+ * a call first (its beat the nearest) under it: 249 s from anywhere on the map of 11.12 (994 m at the slowest speed),
+ * 256 s on the map of 17.12, whose streets Niecała joined into one graph (G-1429): a unit sent further, the nearer
+ * ones out or in her sight, may have no way back within it, as before with none at all.
  */
 export const WAY_BACK = 1200;
 
