@@ -137,6 +137,11 @@ describe("Tessen's scout drones (ADR-0116 stage 7b)", () => {
     const sim = hunted(3);
     run(sim, 12 * SECOND);
     const save = sim.snapshot(null, "test", "");
+    // Not saved: the save holds as many entities with them as with them gone.
+    const kept = drones(sim);
+    for (const d of kept) sim.world.remove(d);
+    expect(save.entities).toHaveLength(sim.snapshot(null, "test", "").entities.length);
+    for (const d of kept) sim.world.add(d);
     setHeat(sim, tessen(2, sim.player()!.position));
     run(sim, 12 * SECOND);
     expect(drones(sim)).toHaveLength(0);

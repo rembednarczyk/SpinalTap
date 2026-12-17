@@ -45,11 +45,14 @@ export const shootDrones = (ctx: SimContext, from: Vec3, ends: readonly Vec3[]):
   for (const d of dronesOf(ctx)) if (flying(d) && ends.some((to) => shotThroughDrone(d.position, from, to))) d.scoutDrone.hits += 1;
 };
 
+/**
+ * A drone of rank `rank` where it comes in from. No key: the save takes keyed entities only, and they are not saved;
+ * the scanner names an unkeyed upload's target by its id for the session, and a hack of one gives no XP (none to remember it by).
+ */
 const droneEntity = (ctx: SimContext, rank: number, her: Vec3): Entity => {
   const at = droneStart(rank, her);
   return {
     id: ctx.streamer.takeId(),
-    key: `scout-drone:${rank}`,
     position: at,
     prevPosition: at,
     yaw: 0,
