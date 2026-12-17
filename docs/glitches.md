@@ -4272,6 +4272,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: zabita postać z keep zostaje po zmianie flagi warunku obecności
+- Decyzja użytkownika 17.12: zwłoki Kurosawy mogą zniknąć po zmianie flagi obecności. Zostaje do sprawdzenia Ren i inne nazwane postacie z warunkiem when.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
