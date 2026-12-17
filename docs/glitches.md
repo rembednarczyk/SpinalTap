@@ -4293,9 +4293,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1460 Cytaty z numerem linii w kartach mapy psują CI przy każdej zmianie pliku źródłowego
 - Ważność: S4 · Zasięg: docs/mapa, tools/mapa (ADR-0121 (d)), CI Unit
 - Opis: Karta docs/mapa/auta/drive-car.md:18 cytuje vehicle-system.ts:NNN symbol. Każda zmiana tego pliku przesuwa linie i test mapy pada w CI (17.12 dwa razy: #1804 i #1814), choć symbol dalej istnieje. Reguła 15.11: powtórzone drugi raz przestaje być pracą ręczną.
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: zmiana linii w pliku źródłowym nie psuje testu mapy, gdy symbol nadal istnieje w pliku; brak symbolu dalej pada
+- PR #1816: cytaty plik symbol bez numeru linii, ADR-0121 (d) dopisek.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
