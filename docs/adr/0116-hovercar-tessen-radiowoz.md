@@ -798,3 +798,20 @@ Reguły w `sim` (`scanner-system`):
 - **Zapis bez nowej wersji:** cel wysyłania w zapisie to `vehicle:driven`, czyli auto z `session.driving`. Gra zapisana w trakcie wysyłania kończy je po wczytaniu, inaczej niż cel `#<id>` (G-194). `Upload.hackId` przyjmuje jedną wartość więcej, bez nowego pola, jak Datsun 4.12. Stan lokalizatora jest w zapisie od v55.
 - **HUD:** karta skanera z rodzajem `scan.kind.vehicle` i nazwą radiowozu; renderer nie podświetla auta, w którym graczka siedzi (`scanClassOfTarget` daje null dla `vehicle`).
 
+
+## Wykonanie (etap 7d, 17.12)
+Quickhack na lokalizator według planu wyżej (`core`, `sim`, `app`, katalogi tekstów). Bez zmian w rendererze, w `ports`, `events` i `commands` poza poszerzeniem rodzaju celu, bez nowej wersji zapisu.
+
+Wynik:
+- `HackTargetKind` z `"vehicle"` w osobnej linii unii; `wipe_locator` (4 RAM, 2 s, `covert`) jako jedyny hack tego rodzaju. Listy kamer, urządzeń i ludzi bez zmian (test).
+- `scanner-system`: fokus to radiowóz z działającym lokalizatorem, którym graczka jedzie (`drivenLocatedCar` w `police-car.ts`), przed stożkiem. Efekt `wipeLocator` usuwa `car.locator`. Cel w zapisie `vehicle:driven`.
+- `app/scan-view`: karta „Radiowóz” / „Patrol car”, frakcja Tessenu, bez profilu.
+- Złote hashe `sim/test/determinism` i `sim/test/reinforcement-sidestep` bez zmian (sprawdzone ręcznie).
+
+Testy:
+- `sim/test/police-locator-hack`: tabela; za kierownicą fokus na radiowozie, upload 4 RAM, przez wysyłanie kontakt trwa, po nim brak lokalizatora, szukanie Tessenu w tym samym kroku, reputacja bez zmiany; z zewnątrz pusty radiowóz nie jest celem; zapis w trakcie wysyłania i po nim bez rozjazdu (`firstDivergence` null). Bez zmian w `sim` padają 2 z 4; z celem `#<id>` zamiast `vehicle:driven` zapis w trakcie wysyłania rozjeżdża się w 1. kroku.
+- `app/test/wave1-hud`: karta radiowozu w en i pl, auto bez lokalizatora nie jest celem.
+
+Czego etap 7d nie sprawdził:
+- przeglądarki i telefonu: czy skaner w aucie jest dostępny z dotyku (przycisk skanera w HUD jazdy) i jak karta wygląda nad deską;
+- czasu świata przy skanerze w czasie jazdy (`SCAN_TIME_SCALE` spowalnia świat, a wysyłanie idzie w czasie graczki), czyli balansu 2 s w pościgu.
