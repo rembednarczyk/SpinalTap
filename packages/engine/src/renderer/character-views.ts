@@ -1,3 +1,4 @@
+import { poseKnockdown } from "./clips/knockdown-clips";
 import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
@@ -381,6 +382,8 @@ export class CharacterViews implements FxActors {
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
+      // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it.
+      poseKnockdown(v.rig);
       // At a car (ADR-0097): seated at the wheel, or getting in or out, from the user's clips.
       if (t.car) poseAtCar(v.rig, t.car);
       else leaveCar(v.rig);

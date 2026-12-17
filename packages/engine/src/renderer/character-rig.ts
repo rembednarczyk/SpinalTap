@@ -79,6 +79,8 @@ export interface CharacterRig {
   guard: number;
   /** `time` when bare fists last parried a blow (ADR-0125 etap 3, “Outward Block”); absent before. */
   parriedAt?: number;
+  /** `time` when a blow knocked the figure down (ADR-0125 etap 3b, a stagger of `MELEE_KNOCKDOWN`); absent when on its feet. */
+  knockedAt?: number;
   /** Seconds left of a stagger, and its full length; 0 when steady. */
   stagger: number;
   staggerTotal: number;
