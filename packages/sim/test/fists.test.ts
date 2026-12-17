@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type CyberwareLoadout, type DomainState, type ItemInstance, WEAPON_CATALOG } from "@seki/core";
-import { SIM_DT, Simulation, gangerEntity, idleMelee, playerStatsOf, type Entity } from "../src";
+import { FIST_COMBAT_TIME, SIM_DT, Simulation, gangerEntity, idleMelee, playerStatsOf, type Entity } from "../src";
+import { weaponShown } from "../src/world/player-weapon";
 import { STREET_START, collect, input, run, streetSim, teleportPlayer } from "./helpers";
 import { offset, quietStreet, stallholder, takeDown, victim } from "./takedown-scenes";
 
@@ -182,5 +183,39 @@ describe("raised fists are neutral until the first blow (ADR-0125, decision of 1
     sim.step(input({ fire: true }));
     run(sim, ticks(0.3));
     expect(w.civilian!.crowd?.call ?? null).toBeNull();
+  });
+});
+
+describe("the fight after a blow lasts FIST_COMBAT_TIME (the user's proposal of 17.12, ADR-0125 p. 3a)", () => {
+  it("shows the fists as a weapon 14.9 s after the last blow and neutral at 15.1 s; each blow starts it over", () => {
+    const sim = fistsUp();
+    const c = sim.player()!.combatant!;
+    expect(FIST_COMBAT_TIME).toBe(15);
+    expect(weaponShown(c)).toBe(false);
+    sim.step(input({ fire: true }));
+    run(sim, ticks(14.9));
+    expect(weaponShown(c)).toBe(true);
+    run(sim, ticks(0.2));
+    // Neutral again with the fists still up: a blow brings the fight back at once.
+    expect([weaponShown(c), c.weapon, c.holstered]).toEqual([false, "fists", false]);
+    sim.step(input({ fire: true }));
+    expect(weaponShown(c)).toBe(true);
+    run(sim, ticks(10));
+    sim.step(input({ fire: true }));
+    run(sim, ticks(14.9));
+    expect(weaponShown(c)).toBe(true);
+    run(sim, ticks(0.2));
+    expect(weaponShown(c)).toBe(false);
+  });
+
+  it("ends with the fists lowered or swapped", () => {
+    const sim = fistsUp();
+    const c = sim.player()!.combatant!;
+    sim.step(input({ fire: true }));
+    run(sim, ticks(1));
+    sim.step(input({ weaponSlot: 2 }));
+    sim.step(input({ weaponSlot: 3 }));
+    run(sim, ticks(1));
+    expect([c.weapon, c.holstered, weaponShown(c)]).toEqual(["fists", false, false]);
   });
 });
