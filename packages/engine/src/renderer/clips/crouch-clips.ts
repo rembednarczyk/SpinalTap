@@ -41,6 +41,8 @@ interface CrouchState {
   shown: number;
   /** How far the shown height is still off the clip's since the move started (the rig's units), easing away. */
   off: number;
+  /** How far the legs were last put onto the ground (`kneelLegs`'s weight). */
+  kneel: number;
 }
 const states = new WeakMap<CharacterRig, CrouchState>();
 
@@ -111,7 +113,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   const b = rig.body;
   let s = states.get(rig);
   if (!s) {
-    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y, off: 0 };
+    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y, off: 0, kneel: 0 };
     states.set(rig, s);
   }
   const depth = crouchDepth(rig);
@@ -123,6 +125,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   if (!f || s.w < 1e-3) {
     s.shown = b.position.y;
     s.off = 0;
+    s.kneel = 0;
     return 0;
   }
   // The clip's height (and none of the crouch's shift ahead) in place of the procedural crouch's.
@@ -136,6 +139,13 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   b.position.y += s.off;
   s.shown = b.position.y;
   // The clip's legs were bent for its deeper kneel: down on the knee, they go onto the ground.
-  kneelLegs(rig, s.w * f.kneel * f.kneel);
+  s.kneel = s.w * f.kneel * f.kneel;
+  kneelLegs(rig, s.kneel);
   return x;
 };
+
+/**
+ * Puts the kneel's legs back onto the ground after a pose laid over it turned or moved the hips
+ * (the fight stance's torso, G-1334): they hang from the body, so its turn would tip them.
+ */
+export const kneelAgain = (rig: CharacterRig): void => kneelLegs(rig, states.get(rig)?.kneel ?? 0);

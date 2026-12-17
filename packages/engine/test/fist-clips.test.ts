@@ -1,6 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { Scene, type Vector3 } from "../src/babylon";
+import { Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine, startStagger, startSwing } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
@@ -19,10 +19,10 @@ const scene = new Scene(new NullEngine());
 const materials = new ToonMaterials(scene);
 const DT = 1 / 30;
 
-const frame = (r: CharacterRig, speed = 0, guard = 0): void => {
-  animateRig(r, speed, DT, 0, { guard });
-  poseLegsFromClips(r, { x: 0, z: 0 }, speed, DT, 0);
-  poseBodyFromClips(r, speed, DT, 0);
+const frame = (r: CharacterRig, speed = 0, guard = 0, crouch = 0): void => {
+  animateRig(r, speed, DT, crouch, { guard });
+  poseLegsFromClips(r, { x: 0, z: 0 }, speed, DT, crouch);
+  poseBodyFromClips(r, speed, DT, crouch);
 };
 
 /** A heroine with the melee slot active; `fists` false is a baton's holder (the procedural melee pose). */
@@ -149,5 +149,60 @@ describe("bare fists from the clips (ADR-0125)", () => {
     expect(Math.max(...punched)).toBeGreaterThan(Math.max(...shot) + 0.05);
     // Still back after the shot's reaction has long ended (0.43 s).
     expect(punched[24]!).toBeGreaterThan(0.05);
+  });
+});
+
+describe("crouched still with the fists up (G-1334)", () => {
+  /** The simulation's crouch eases over 0.22 s (`CROUCH_TIME`); the hips' most per frame as in crouch-clips. */
+  const STEP = DT / 0.22;
+  const MOST_PER_FRAME = 0.11;
+  /** The ankle at the end of the shin (the rig's 0.42 m), in the world. */
+  const ankle = (r: CharacterRig, knee: CharacterRig["kneeL"]): number => {
+    r.root.computeWorldMatrix(true);
+    return Vector3.TransformCoordinates(new Vector3(0, -0.42, 0), knee.computeWorldMatrix(true)).y;
+  };
+  /** Plays spans of crouch held down or not (seconds), the crouch easing after it; the hips' height per frame. */
+  const play = (r: CharacterRig, held: readonly (readonly [boolean, number])[]): { c: number; ys: number[] } => {
+    let c = 0;
+    const ys: number[] = [];
+    for (const [down, seconds] of held) {
+      for (let i = 0; i < Math.round(seconds / DT); i++) {
+        c = down ? Math.min(1, c + STEP) : Math.max(0, c - STEP);
+        frame(r, 0, 0, c);
+        ys.push(at(r, r.legL).y);
+      }
+    }
+    return { c, ys };
+  };
+  const kneeler = (name: string, fists: boolean): CharacterRig => {
+    const r = fists ? fighter(name, true) : buildHeroine(scene, materials, name);
+    play(r, [[true, 2]]);
+    return r;
+  };
+  /** The fists relative to the head: as high and as far ahead. */
+  const guard = (r: CharacterRig): [number, number] => [fistsHigh(r) - at(r, r.head).y, fistsAhead(r) - at(r, r.head).z];
+
+  it("kneels on the ground as without the fists, which stay up in the stance", () => {
+    const r = kneeler("crouch-fists", true);
+    const plain = kneeler("crouch-plain", false);
+    const backKnee = (k: CharacterRig) => Math.min(at(k, k.kneeL).y, at(k, k.kneeR).y);
+    expect(Math.min(ankle(r, r.kneeL), ankle(r, r.kneeR)), "ankles").toBeGreaterThan(-0.01);
+    expect(Math.abs(backKnee(r) - backKnee(plain)), "back knee").toBeLessThan(0.05);
+    expect(backKnee(r), "back knee").toBeLessThan(0.15);
+    // The fists where the stance has them under the head (give or take the crouch's lean), well over a plain kneel's hands.
+    const [high, ahead] = guard(r);
+    const [standHigh, standAhead] = guard(fighter("crouch-fists-stand", true));
+    expect(Math.abs(high - standHigh), "fists' height under the head").toBeLessThan(0.1);
+    expect(Math.abs(ahead - standAhead), "fists ahead of the head").toBeLessThan(0.1);
+    expect(high, "fists over a plain kneel's hands").toBeGreaterThan(guard(plain)[0] + 0.15);
+  });
+
+  it.each([
+    ["down and up", [[false, 0.5], [true, 2], [false, 2]]],
+    ["a tap", [[false, 0.5], [true, 0.15], [false, 2]]],
+    ["down again half way up", [[false, 0.5], [true, 2], [false, 0.4], [true, 2], [false, 2]]],
+  ] as const)("%s: the hips move no more in a frame than the procedural crouch did", (what, held) => {
+    const { ys } = play(fighter(`crouch-fists-${what}`, true), held);
+    expect(Math.max(...ys.slice(1).map((y, i) => Math.abs(y - ys[i]!))), what).toBeLessThan(MOST_PER_FRAME);
   });
 });
