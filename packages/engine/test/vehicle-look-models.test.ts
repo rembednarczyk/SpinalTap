@@ -59,10 +59,10 @@ interface Look {
   readonly litFrom: number;
   /**
    * Its close-up's normals its decimated faces' (Blender, `hi.blender` in the look's table, 17.12): at most this many
-   * triangles with a corner's normal over 60 degrees off its face. Without it (the Datsun, still by meshoptimizer with
-   * the source's normals carried through: 2761 of 11 383) not measured.
+   * triangles with a corner's normal over 60 degrees off its face (by meshoptimizer, the source's normals carried
+   * through: the 930's 2247 of 11 350, the Datsun's 2761 of 11 383).
    */
-  readonly normalsOff?: number;
+  readonly normalsOff: number;
 }
 
 const LOOKS: readonly Look[] = [
@@ -71,7 +71,7 @@ const LOOKS: readonly Look[] = [
   // The 240K GT (Skyline C110 hardtop): 1.63 m wide and 1.375 m high on 4.46 m, wheelbase 2.61 m, on its own body
   // (4.12; on the sedan's 1.82 x 4.5 m before, 2.63 m between its axles); its phone's 1.36 m, its roof's crown kept
   // (`lite_height`; 1.284 m before, 8 cm lower).
-  { key: "veh-datsun", name: "Datsun 240K GT", body: "datsun", bodies: ["datsun"], credit: "sketchfab-datsun-240k-gt", realWidth: 1.63, height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000, lampCell: [576, 256, 64, 64], litFrom: 0.4 },
+  { key: "veh-datsun", name: "Datsun 240K GT", body: "datsun", bodies: ["datsun"], credit: "sketchfab-datsun-240k-gt", realWidth: 1.63, height: [1.33, 1.4], liteHeight: 1.33, wheelbase: 2.55, hiBytes: 580 * 1024, skinBytes: 100_000, lampCell: [576, 256, 64, 64], litFrom: 0.4, normalsOff: 12 },
 ];
 
 describe.each(LOOKS)("the $name's files (4.12)", (look) => {
@@ -202,10 +202,10 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
     expect(low, "heights (m) of self-lit triangles under the lamps").toEqual([]);
   });
 
-  // The user's word of 17.12: the 930's close-up came out shredded. Its normals were the source's (241 thousand
+  // The user's word of 17.12: the 930's close-up came out shredded (the Datsun's, the same, by the same decision). Its normals were the source's (241 thousand
   // triangles) carried through the collapses to 12 thousand: a corner over 60 degrees off its face on 2248 of 11 350
   // triangles (a fifth of the paint's, half the plastics'), which the toon shader's bands drew as patches.
-  it.skipIf(look.normalsOff === undefined)("shades its close-up by its own faces: no corner's normal far off its triangle", () => {
+  it("shades its close-up by its own faces: no corner's normal far off its triangle", () => {
     const hi = hiFile.models.get(hiKey)!;
     const p = hi.positions;
     const n = hi.normals;
@@ -227,7 +227,7 @@ describe.each(LOOKS)("the $name's files (4.12)", (look) => {
     // The file's winding either way round (the engine's frame): the normals agree with most faces' turn.
     const sign = along > (3 * tris) / 2 ? 1 : -1;
     for (const d of dots) if (Math.min(...d.map((x) => sign * x)) < 0.5) off++;
-    expect(off, "triangles with a corner's normal over 60 degrees off the face").toBeLessThanOrEqual(look.normalsOff!);
+    expect(off, "triangles with a corner's normal over 60 degrees off the face").toBeLessThanOrEqual(look.normalsOff);
   });
 
   it("lines its own door, so that its window is clear from the seat (the engine's copy of it showed a black slab)", () => {

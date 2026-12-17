@@ -20,6 +20,8 @@ import bpy
 import numpy as np
 
 WELD = 1e-5
+# A triangle's least height kept (m): the file's rounding of its corners (`city_vehicle_skin.skin_model`).
+SLIVER = 1e-4
 
 
 def _mesh(P, UV):
@@ -54,7 +56,9 @@ def _sides(P):
 
 
 def _run(P, UV, target, angle):
-    """The job's layers (`_sides`) each decimated to its share of `target`, in turn."""
+    """The job's layers (`_sides`) each decimated to its share of `target`, in turn (an empty job empty)."""
+    if not len(P):
+        return np.zeros((0, 3, 3), np.float32), np.zeros((0, 3, 3), np.float32), np.zeros((0, 3, 2), np.float32)
     side = _sides(P)
     parts = [_layer(P[side == k], UV[side == k], round(target * (side == k).sum() / len(P)) if target else 0, angle) for k in range(side.max() + 1)]
     return tuple(np.concatenate([q[i] for q in parts]) for i in range(3))
@@ -87,7 +91,12 @@ def _layer(P, UV, target, angle):
     luv = np.empty(len(out.loops) * 2, np.float32)
     out.uv_layers.active.data.foreach_get('uv', luv)
     co, ln, luv = co.reshape(-1, 3), ln.reshape(-1, 3), luv.reshape(-1, 2)
-    res = co[lv[tri]].reshape(-1, 3, 3), ln[tri].reshape(-1, 3, 3), luv[tri].reshape(-1, 3, 2)
+    T = co[lv[tri]].reshape(-1, 3, 3)
+    # Slivers lower than `SLIVER` left out: the file keeps its corners to 0.1 mm, which turns their faces any way (the
+    # Datsun's sills: some 220 of them, 1 to 3 mm2 each, their normals off their faces, 17.12).
+    area2 = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1)
+    keep = area2 >= SLIVER * np.linalg.norm(T - np.roll(T, 1, 1), axis=-1).max(1)
+    res = T[keep], ln[tri].reshape(-1, 3, 3)[keep], luv[tri].reshape(-1, 3, 2)[keep]
     ob.evaluated_get(dg).to_mesh_clear()
     bpy.data.objects.remove(ob)
     bpy.data.meshes.remove(me)

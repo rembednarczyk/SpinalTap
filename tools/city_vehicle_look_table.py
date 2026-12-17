@@ -254,7 +254,10 @@ LOOKS = [
         # bolts, the door's handle, the wipers), the rebuilt lamps at 24 segments round.
         'hi': {'budget': {'paint': 4000, 'black_matte': 1000, 'lining': 400, 'black_paint': 600, 'chrome': 1700, 'glass': 350, 'headlights': 16,
                           'red_glass': 8, 'orange_glass': 80, 'license': 24}, 'speck': 2e-3, 'min_closed': 16, 'lamp_segments': 24,
-               'cabin': {**DATSUN_CABIN, 'detail': 2}},
+               'cabin': {**DATSUN_CABIN, 'detail': 2},
+               # Decimated by Blender as the 930's (17.12), the normals the surface's own split over 35 degrees. No
+               # occlusion: its source's UVs overlap (92 % of the paint's texels twice, from -1.2 to 2.0), no map of its own.
+               'blender': 35, 'flat_cells': True},
         # Its parts under 12 x 12 cm left out (the grille's slats, its frame's strips, the bolts, the door's handle and
         # the fuel cap: a few triangles each, they came out as spikes), its lamps' lenses one of each three
         # (`city_vehicle_simplify`).

@@ -465,7 +465,7 @@ def build_look(folder, out_dir, key, body, src, opts):
     if opts.get('accents'):
         HP, HN, HUV, HM = accents.close_up(HP, HN, HUV, HM, hi_opts)
     hi, hi_extras = _close_up(key, HP, HN, HUV, HM, (WP, WN, WUV), hi_opts, credit)
-    color, glow = _skin(*occluded(j, blob, fitted[keep], uv[keep], names[keep], (wheel_meshes(rebuilt, opts, HI_SEGMENTS)[0] - centre) * scale, opts), opts, rim, SKIN_SCALE)
+    color, glow = _skin(*occluded(j, blob, fitted[keep], uv[keep], names[keep], lambda: (wheel_meshes(rebuilt, opts, HI_SEGMENTS)[0] - centre) * scale, opts), opts, rim, SKIN_SCALE)
     albedo, palette_glow = palette_images()
     dst = os.path.join(out_dir, f'{key}-hi.glb')
     write_glb([hi], png_bytes(albedo), png_bytes(palette_glow), dst, {hi['key']: hi_extras}, SWATCHES, GRID, [(f'skin:{key}', color), (f'skin-glow:{key}', glow)])

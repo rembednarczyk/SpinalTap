@@ -121,8 +121,30 @@ def simplified(P, N, UV, names, opts):
         outM += [m] * len(out[0])
     for m in opts['budget']:
         print(f'  {m:22s} blender {sum(len(p) for p, (n, _) in zip(outP, [t for o, t in zip(done, tags) if o is not None]) if n == m):6d}')
-    N = np.concatenate(outN)
-    return np.concatenate(outP), N / np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9), np.concatenate(outUV), np.array(outM)
+    N, UV = np.concatenate(outN), np.concatenate(outUV)
+    P = np.concatenate(outP)
+    if opts.get('flat_cells'):
+        UV = _shared_uvs(P, UV, opts['cells'])
+    return P, N / np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9), UV, np.array(outM)
+
+
+def _shared_uvs(P, UV, cells):
+    """The corners of one place in one cell of the skin with one UV, their mean (`flat_cells`: a source without
+    textures, its cells of one colour each): Blender interpolates the UVs as it collapses, and corners of one place with
+    UVs a texel apart are vertices of their own (the Datsun's close-up: 18 588 vertices by place and UV, 15 372 by place
+    and normal; its file over its bound, 17.12)."""
+    c = UV.mean(1) * 1024
+    cell = np.full(len(UV), -1)
+    for k, ((x, y, w, h), *_) in enumerate(cells.values()):
+        cell[(c[:, 0] >= x) & (c[:, 0] < x + w) & (c[:, 1] >= y) & (c[:, 1] < y + h)] = k
+    keys = np.concatenate([np.round(P.reshape(-1, 3), 4) * 1e4, np.repeat(cell, 3)[:, None]], 1).astype(np.int64)
+    _, ids = np.unique(keys, axis=0, return_inverse=True)
+    ids = ids.reshape(-1)
+    flat = UV.reshape(-1, 2)
+    mean = np.zeros((ids.max() + 1, 2))
+    np.add.at(mean, ids, flat)
+    mean /= np.bincount(ids)[:, None]
+    return mean[ids].reshape(UV.shape)
 
 
 def _blender(script, data, fixed=False):
@@ -145,12 +167,13 @@ def occluded(j, blob, P, uv, names, wheels, opts):
     """The source's json and blob with the base colour of the materials of `opts['hi']['ao']` ({baked material: the
     material whose texture it darkens}, the paint's the clear coat's) times their ambient occlusion, baked by Cycles in
     their UVs (`blender/bake_ao.py`, unique in the 930's paint and plastics: 0.2 and 2.9 % of their texels twice), with
-    `P` the kept source triangles and `wheels` the rebuilt wheels' as fitted to the body. The skin's cells (`_skin`)
+    `P` the kept source triangles and `wheels()` the rebuilt wheels' as fitted to the body (built only with the option). The skin's cells (`_skin`)
     take them as they took the textures: the arches, the sills, the bumpers' undersides and the panels' gaps darker in
     the close-up (17.12), at no cost in the game (the same skin, its 2048 texels). Unchanged without the option."""
     ao = opts['hi'].get('ao')
     if not ao:
         return j, blob
+    wheels = wheels()
     group = np.full(len(P), -1)
     for k, m in enumerate(ao):
         group[names == m] = k
