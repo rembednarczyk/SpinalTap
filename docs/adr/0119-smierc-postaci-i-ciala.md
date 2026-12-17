@@ -273,6 +273,16 @@ Pytanie 3 (zgoda użytkownika 6.12): na ciele z łupem krótkie naciśnięcie in
 - **Zapis i złoty hash** bez zmian: nowe pole jest tylko w klatce wejścia i w stanie sesji.
 - **Poza częścią 3 (część 4 E3):** torba na wynos (`style: "takeaway"`, model ze skryptu Blendera w `tools/blender/`). Wymaga nowej wartości `LootContainer.style` w zapisie (wersja +1, jak `weapon` w części 1, więc złoty hash zmienia się numerem wersji i czeka na zgodę użytkownika), wariantu `RenderKind` `loot` (port) i modelu. W środowisku agentów 13.12 nie ma Blendera (brak na ścieżce i w `apt`), więc modelu nie da się zbudować skryptem z `tools/blender/README.md`. Łup ogłuszonego w ciele zostaje przy torbie obok (G-918, decyzja zachowana w części 2).
 
+## Wykonanie E3, część 4: torba na wynos (17.12)
+Ostatni kawałek §5: ciało usunięte przed przeszukaniem zostawia łup w torbie na wynos (reguła 3 użytkownika, 6.12). Blender 4.0 jest w środowisku od 17.12 (odpowiedź użytkownika „Dodać blendera”).
+
+- **Symulacja.** `releaseFromBody` (`core/items/loot.ts`) z flagą `takeaway` daje pojemnik `style: "takeaway"`; woła ją tak `followBodyLoot`, czyli ciało usunięte regułami E2 albo uśpieniem chunka. Ciało schowane w kryjówce wyrzuca dalej zwykłą torbę (`dropBodyLoot`, decyzja 13.12). Torba na wynos to torba we wszystkim poza wyglądem: 300 s, ten sam ekran łupu i podpowiedź `prompt.loot`, limit 12 toreb (`addContainer` dzieli limity na broń i resztę).
+- **Kontrakt portu (zgoda architekta w §5 tego ADR-u).** `RenderKind` `loot`: `style: "bag" | "takeaway"`.
+- **Model.** `tools/blender/props/loot.py`: papierowa torba 24 × 14 × 26 cm z zawiniętym brzegiem i uchwytami, z kubełkiem na makaron (0,42 m z uchem, 396 trójkątów), naklejki na obu bokach. Ścieżka równoległa do detalu pomieszczeń (`props/` zamiast `rooms/`, ten sam `build.py` i `city_blender.py`), bo torba nie jest detalem żadnego pomieszczenia; plik `city/loot-props.glb`, bez klucza w `ROOM_DETAIL_SHAPES`.
+- **Renderer.** `buildLootBag` rysuje model z wczytanych props (`loot-takeaway.ts`, materiał `streetProp`), przed ich wczytaniem pudełko tego rozmiaru; pasek neonu rzadkości przechodzi przez torbę, więc widać go z obu stron.
+- **Zapis.** Wersja 64 → 65, migracja zmienia tylko numer (stare zapisy mają zwykłe torby), walidacja przyjmuje `takeaway`. Złoty hash podłogi i skróty `reinforcement-sidestep` zmieniają się samym numerem wersji; zatwierdza je orkiestrator (decyzja 17.12).
+- **Poza częścią 4.** Łup ogłuszonego w ciele (G-918, decyzja zachowana w części 2). Torba postawiona przed wczytaniem plików props zostaje pudełkiem do zniknięcia.
+
 ## Wykonanie: ogłuszenie jako neutralizacja (13.12)
 Decyzja użytkownika 13.12 (`docs/decyzje.md`): ogłuszenie celu zalicza neutralizację, a cel się nie budzi.
 - **Flaga.** `knockOut` (`takedown-system.ts`) podnosi `down:<key>` (`downFlag`, `core/state/flags.ts`) dla celu likwidacji (klucze `<kontrakt>-g<i>`) i kuriera M0 (`M0_TARGET_KEY`), od razu sprawdza kontrakt. Wybór celu: `world/neutralize.ts`.
