@@ -20,6 +20,12 @@ export interface DebugApi {
    * only in the next one, so a shot waits for this to grow past its value after the step.
    */
   frames?: () => number;
+  /**
+   * The characters, the crowd and the cars on the simulation's clock (ADR-0128 stage 2), the film grain held: a
+   * frame moves their walks, eases and idles by the steps since the one before, none in a frozen game, so a
+   * snapshot of moving figures comes out the same each frame and each run. Off: on the browser's clock again.
+   */
+  simClock?: (on: boolean) => void;
   /** Renders of the wet-asphalt probe so far, null on low quality without one (G-114). */
   probeRenders?: () => number | null;
   state(): {

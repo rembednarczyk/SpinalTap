@@ -441,8 +441,12 @@ export class BabylonRenderer implements RenderPort {
     return city !== null && (city.roofOver(x, y, z) || builtRoofOver(x, y, z));
   }
 
-  /** Per-frame presentation update: animation, camera, VFX, rain. Call before scene.render(). */
-  frame(dt: number): void {
+  /**
+   * Per-frame presentation update: animation, camera, VFX, rain. Call before scene.render(). `figures` is the
+   * characters', the crowd's and the cars' clock, the frame's by default; a test's snapshot gives them the
+   * simulation's (ADR-0128 stage 2), so a frozen game holds their walks while the city and the light settle.
+   */
+  frame(dt: number, figures = dt): void {
     this.fx.beginFrame(dt);
     this.cityKit.flush();
     this.props.flush();
@@ -463,9 +467,9 @@ export class BabylonRenderer implements RenderPort {
     const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000);
     if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
     this.metro.update(dt);
-    this.characters.update(dt, this.stage.options.reference);
-    this.crowd.update(dt, this.stage.options.reference);
-    this.vehicles.update(dt);
+    this.characters.update(figures, this.stage.options.reference);
+    this.crowd.update(figures, this.stage.options.reference);
+    this.vehicles.update(figures);
     // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as
     // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
     this.drones.update(dt, this.stage.options.reference || this.loading.stepped, build.slice);
