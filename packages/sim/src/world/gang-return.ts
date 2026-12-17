@@ -13,7 +13,7 @@ import { lowerFlag } from "./domain-ops";
  * is lowered once she is in another district with the member's chunk asleep, or after she waited an
  * hour of game time or past a dawn. The member then comes as any keyed character does, with its
  * chunk or its condition (`syncPresence`): built new from its template, so with full health, no
- * memory of the fight and its loot rolled again at its next death; G-918's mark goes with the flag.
+ * memory of the fight and, at its next death, the same loot again (its stream is `loot:<key>`); G-918's mark goes with the flag.
  * Nobody else comes back: the contracts' people (`contractTag`), the quests' and the side jobs' are
  * not in the territories' groups, so their flags stay. Flags alone, so the save keeps its schema.
  */
