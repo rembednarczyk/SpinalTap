@@ -243,8 +243,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
     const flags = Array.isArray(domain.flags) ? domain.flags : [];
     const loot = isObject(domain.loot) ? domain.loot : { containers: [], dropSeq: 0 };
     const containers = Array.isArray(loot.containers) ? loot.containers : [];
-    // Numbers are spelled out: a migration describes the world of its time.
-    const chair = { x: 319.6, y: -0.05, z: -64.86 };
+    // Numbers are spelled out: a migration describes the world of its time. Since 17.12 a new game starts on the
+    // clinic's floor by the mattress she wakes on (`CLINIC_WAKE_SPOT`, facing Mori), no more on the chair (319.6, -0.05, -64.86).
+    const chair = { x: 321.3, y: -0.5, z: -65.01 };
     const isStash = (c: unknown) => isObject(c) && typeof c.key === "string" && c.key.startsWith("stash:");
     const stashes = new Set(containers.filter(isStash).map((c: unknown) => (c as { key: string }).key));
     const bags = containers.filter((c: unknown) => isObject(c) && !isStash(c));
@@ -253,7 +254,7 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
     return {
       ...old,
       version: 15,
-      entities: isObject(player) ? [{ ...player, position: chair, yaw: Math.PI / 2, pitch: 0, alerted: false }] : [],
+      entities: isObject(player) ? [{ ...player, position: chair, yaw: 0, pitch: 0, alerted: false }] : [],
       streaming: { loadedChunks: [] },
       doors: [],
       domain: {

@@ -98,7 +98,7 @@ Zrobione 23.11: lampa Moriego z czterema soczewkami na głowicę (ink odróżnia
 - blender: rd-k-curtain × 1
 - blender: rd-k-washbasin × 1
 - blender: rd-tessen-lights × 1
-- prop: blok (concrete) × 3
+- prop: blok (concrete) × 5
 - prop: blok (concrete), rysunek osobno × 1
 - prop: blok (glass), rysunek osobno × 2
 - prop: blok (metal) × 1
@@ -110,7 +110,7 @@ Pomiary zasad (§12–§16):
 - rzut: 1 prostokąt, 62 m², wysokość 3,9 m
 - siatka 0,5 m: 0 z 2 wymiarów
 - architektura (ściany, płyty, stopnie, instalacje na wierzchu): 3
-- warstwy wyposażenia: makro 6, mezo 17, mikro 18
+- warstwy wyposażenia: makro 7, mezo 18, mikro 18
 - drobiazg w skupiskach (≥ 3 w 1,2 m): 4 skupisk, 18 rzeczy w nich, 0 luzem
 - widoczne źródła światła (lampy, neony, ekrany, szyldy): 7
 <!-- inwentarz-gry:end -->
