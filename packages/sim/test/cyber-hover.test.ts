@@ -1,6 +1,6 @@
 import { CYBER_HOVER, type DriveInput, EMPTY_INPUT, type InputFrame, hm, hoverIdleRest, hoverRest } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { type Entity, Simulation, ground } from "../src";
+import { type Entity, ground } from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
 import { lanePose, vehiclePlan } from "../src/world/traffic";

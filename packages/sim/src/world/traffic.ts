@@ -1,4 +1,4 @@
-import { type EntityId, type GameClock, VEHICLE_SIZE, type VehicleModel, hourOf, trafficBodyOf } from "@seki/core";
+import { type EntityId, type GameClock, VEHICLE_SIZE, type VehicleModel, bodyOf, hourOf, trafficBodyOf } from "@seki/core";
 import { CAR_MODELS, DELIVERY_HOURS, TRAFFIC_BY_HOUR, TRAFFIC_RANGE, TRAFFIC_ROUTES, TRAFFIC_ROWS, type TrafficDensity, type TrafficRoute, type TrafficRow, routesLeftCheck } from "../content/traffic";
 import { pointOn } from "../content/traffic-lane";
 import { deriveRandom } from "../rng/derive-random";
@@ -73,9 +73,10 @@ export const vehiclePlan = (seed: number, route: number, index: number): Vehicle
   const own = deriveRandom(seed, `traffic-vehicle:${r.id}:${index}`);
   const drawn: VehicleModel = r.use === "trolley" ? "trolleybus" : r.use === "deliveries" ? (own.next() < 0.5 ? "van" : "delivery") : pickModel(own.next(), r.models);
   const tint = Math.floor(own.next() * 0x7fffffff);
-  // A body's share of a look's own (a third of the sedans are Datsuns, 4.12; now and then a hovercar, ADR-0116 stage
-  // 7a), by the seed: the draws as they were.
-  const model = trafficBodyOf(drawn, tint);
+  // A body's share of a look's own (a third of the sedans are Datsuns, 4.12; now and then a hovercar on a street's lane,
+  // ADR-0116 stage 7a: a lane of its own draw, a car park's ramp into its cabins, keeps to it), by the seed: the draws
+  // as they were.
+  const model = r.models ? bodyOf(drawn, tint) : trafficBodyOf(drawn, tint);
   const spread = (start + index * SPREAD) % 1;
   const phase = r.use === "trolley" ? trolleyCycle({ length: r.length, stops: stopsOf(route) }, speed) * spread : r.length * spread;
   const plan = { route, index, model, tint, speed, phase };
