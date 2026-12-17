@@ -23,7 +23,8 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 16.12 (52):
+Decyzje z 7 dni do 17.12 (52):
+- 17.12 · Budżet wydajności po E5 (17.12)
 - 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
 - 16.12 · Tolerancja gangu po przestępstwie na jego terenie (16.12, ADR-0116/ADR-0091)
 - 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
@@ -75,7 +76,6 @@ Decyzje z 7 dni do 16.12 (52):
 - 12.12 · Procedury zamiast tokenów, druga runda ADR-0122 P9–P13 (12.12)
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
-- 10.12 · Potrącony w basenie W-3 tonie (10.12, G-1185).
 
 ## Glitche (527: ID · ważność · status · pakiet · tytuł)
 
@@ -616,7 +616,7 @@ Decyzje z 7 dni do 16.12 (52):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (170: data · początek wpisu)
+## Decyzje (171: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -788,6 +788,7 @@ Decyzje z 7 dni do 16.12 (52):
 - 16.12 · Walka wręcz: pięści i broń biała (16.12)
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
+- 17.12 · Budżet wydajności po E5 (17.12)
 
 ## Topografia (390: ID · miejsce · status)
 
