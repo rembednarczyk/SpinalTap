@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1442 Ostrzeżenie o broni może zdradzić strażnika Tessenu w kontrakcie
+- Ważność: S3 · Zasięg: kontrakty w budynkach Tessenu, ADR-0116 8d1
+- Opis: patrolSees daje od razu tak/nie bez miernika podejrzenia, więc komunikat „schowaj broń!” może się pojawić, zanim AI skradania wykryje graczkę. 8d1 tego nie sprawdził. Weryfikator 8d1, 17.12.
+- Status: naprawione (17.12, 1812 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: w kontrakcie Tessenu ostrzeżenie dopiero po wykryciu przez miernik podejrzenia
+- Poprawka fix-g1442 f0e0e39e (onDuty: !coveredFrom), weryfikacja w toku. Tekst ADR-0116 8d1 o przebraniu do dopisania.
+
 ### G-1436 Wczytanie zapisu po dołączeniu radiowozu do pościgu rozjeżdża pełny skrót
 - Ważność: S3 · Zasięg: policja, ADR-0116 8b, zapis
 - Opis: Po wczytaniu zapisu z radiowozem, który dołączył do pościgu, pierwszy punkt drogi jednostki różni się na ostatnich cyfrach (146.9054207652098 wobec …8672); pełny skrót stanu się rozjeżdża. Autor 8d1, 17.12.

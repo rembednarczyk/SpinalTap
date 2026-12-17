@@ -4174,14 +4174,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: pomiar kroku sim w walce z gangiem z bronią nie gorszy niż przed 8d1
 
-### G-1442 Ostrzeżenie o broni może zdradzić strażnika Tessenu w kontrakcie
-- Ważność: S3 · Zasięg: kontrakty w budynkach Tessenu, ADR-0116 8d1
-- Opis: patrolSees daje od razu tak/nie bez miernika podejrzenia, więc komunikat „schowaj broń!” może się pojawić, zanim AI skradania wykryje graczkę. 8d1 tego nie sprawdził. Weryfikator 8d1, 17.12.
-- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: w kontrakcie Tessenu ostrzeżenie dopiero po wykryciu przez miernik podejrzenia
-- Poprawka fix-g1442 f0e0e39e (onDuty: !coveredFrom), weryfikacja w toku. Tekst ADR-0116 8d1 o przebraniu do dopisania.
-
 ### G-1443 pnpm gates usuwa dist, e2e zaraz potem pada na webServer
 - Ważność: S4 · Zasięg: tools/e2e.sh, pnpm gates (build)
 - Opis: Bramka build w pnpm gates usuwa dist, więc pnpm e2e --bg zaraz po bramkach pada z „dist does not exist”. Wystarczy build w tools/e2e.sh, gdy dist brak, albo czytelny komunikat. Weryfikator ADR-0128 e2, 17.12.
