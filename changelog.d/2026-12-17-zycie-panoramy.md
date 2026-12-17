@@ -1,0 +1,1 @@
+Panorama megabloków ożywa: po spodach kładek między megawieżami jadą światła podów, a reklamy na megawieżach co kilka sekund mrugają i zmieniają wzór i kolor; na telefonie bez zmian (ADR-0067 etap 2).

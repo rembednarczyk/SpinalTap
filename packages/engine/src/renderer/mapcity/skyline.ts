@@ -8,6 +8,7 @@ import { sinkToMesh } from "../dressing";
 import { LIGHTS_FRAGMENT } from "../far-city";
 import { MeshSink, type Rgba, type Vec } from "../mesh-sink";
 import { BODY_GLOW, type MegaBody, addBody, bodyScale } from "./skyline-bodies";
+import { AD_CYCLE_GLSL, CYCLING_AD, TRAFFIC, TRAFFIC_GLSL, bridgeSeed, stampAlong } from "./skyline-life";
 import { type BridgeSpec, NO_LAYOUT, type SkylineLayout, type TowerSpec, layoutOf } from "./skyline-layout";
 import { LAYOUT_TABLES } from "./skyline-layout-data";
 import { SKYLINE_LANDMARKS, type SkylineLandmark } from "./skyline-landmarks";
@@ -175,7 +176,7 @@ const tower = (plan: SkylinePlan, spec: TowerSpec, rand: () => number, body: Meg
     for (let k = 0; k < spec.ads; k++) {
       const y = Math.min(h * (0.22 + 0.2 * k + rand() * 0.05) + (k > 0 ? h * 0.25 : 0), h * 0.92);
       const tall = k % 2 === 1;
-      light(plan.lights, { x: x + n.x * (reach + 3), y, z: z + n.z * (reach + 3) }, n, half * (tall ? 0.7 : 1.8), half * (tall ? 2.4 : 0.8), color(), [rand(), 0]);
+      light(plan.lights, { x: x + n.x * (reach + 3), y, z: z + n.z * (reach + 3) }, n, half * (tall ? 0.7 : 1.8), half * (tall ? 2.4 : 0.8), color(), [rand(), CYCLING_AD]);
     }
     light(plan.lights, { x, y: h * 1.01, z }, { x: n.x || 1, z: n.z }, 6, 6, hex("#ff3030", 1), [rand(), 2]);
     stamp(plan.lights, l0, { x, z, h }, true);
@@ -202,7 +203,9 @@ const bridge = (plan: SkylinePlan, a: TowerSpec, b: TowerSpec, spec: BridgeSpec,
   const c = { x: (a.x + b.x) / 2, y: spec.y, z: (a.z + b.z) / 2 };
   const rotY = Math.atan2(b.x - a.x, b.z - a.z);
   plan.towers.box(c, spec.width, 5, len, hex("#6d7486", 1), { rotY, uv2: [2.5, 0] });
-  plan.towers.box({ ...c, y: spec.y - 3.2 }, spec.width * 0.35, 1.4, len, hex(NEON[Math.floor(rand() * NEON.length)] ?? "#00e5ff", 1), { rotY, uv2: [BODY_GLOW, 0] });
+  const s0 = plan.towers.vertexCount;
+  plan.towers.box({ ...c, y: spec.y - 3.2 }, spec.width * 0.35, 1.4, len, hex(NEON[Math.floor(rand() * NEON.length)] ?? "#00e5ff", 1), { rotY, uv2: [TRAFFIC + bridgeSeed(a, b, spec.y), 0] });
+  stampAlong(plan.towers, s0, a, b);
   for (let i = t0; i < plan.towers.vertexCount; i++) {
     const px = plan.towers.positions[i * 3] ?? 0;
     const pz = plan.towers.positions[i * 3 + 2] ?? 0;
@@ -310,6 +313,7 @@ uniform float lit;
 // their windows dark glass with the sky in it instead of warm lit dots.
 uniform float day;
 #define BODY_GLOW ${BODY_GLOW.toFixed(1)}
+${TRAFFIC_GLSL}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main(void) {
   vec3 n = normalize(vNormal);
@@ -319,7 +323,11 @@ void main(void) {
   vec3 col = silhouette * body * (abs(n.x) > 0.5 ? 1.5 : 1.15);
   if (n.y > 0.5) col *= 0.7;
   vec3 glow = vec3(0.0);
-  if (vSeed > BODY_GLOW - 0.5) {
+  if (vSeed > ${(TRAFFIC - 0.05).toFixed(2)}) {
+    // A skybridge's underside: its glow with pods running along it (ADR-0067 stage 2).
+    col = vColor.rgb * 0.3;
+    glow = lit * mix(vColor.rgb * 0.85, vec3(1.0, 0.95, 0.85) * 1.6, traffic(vColor.a, vSeed - ${TRAFFIC.toFixed(2)}));
+  } else if (vSeed > BODY_GLOW - 0.5) {
     // A megatower's band of light (ADR-0063): its own colour, dim by day.
     col = vColor.rgb * 0.3;
     glow = lit * vColor.rgb * 0.85;
@@ -362,10 +370,16 @@ varying vec3 vColor;
 varying vec2 vMeta;
 varying float vDist;
 ${IMPOSTOR}
+${AD_CYCLE_GLSL}
 void main(void) {
   vUV = uv;
   vColor = color.rgb;
   vMeta = uv2;
+  // A megablock's ad changes designs (ADR-0067 stage 2), then draws as any ad.
+  if (uv2.y > ${(CYCLING_AD - 0.5).toFixed(1)}) {
+    cycleAd(vMeta.x, vColor);
+    vMeta.y = 0.0;
+  }
   float d;
   vec3 p = impostor(position, normal.xz, normal.y, d);
   // The lights' haze is a third of the street's: scale the distance so it reads like the towers'.
@@ -393,8 +407,9 @@ export class MapSkyline {
     const plan = withLandmarks(planSkyline(MEGA_SITES, [], layout), layout);
     const towers = new ShaderMaterial("map-skyline", scene, { vertexSource: TOWER_VERTEX, fragmentSource: TOWER_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2"],
-      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day"],
+      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time"],
     });
+    towers.setFloat("time", 0);
     this.add(scene, "map-skyline", plan.towers, towers);
     this.lights = withLights
       ? new ShaderMaterial("map-skyline-lights", scene, { vertexSource: LIGHT_VERTEX, fragmentSource: LIGHTS_FRAGMENT }, {
@@ -467,8 +482,9 @@ export class MapSkyline {
       m.setFloat("shell", shell);
       m.setVector3("eye", this.eye.set(eye.x, eye.y, eye.z));
     }
-    if (frozen || !this.lights) return;
+    if (frozen) return;
     this.time += dt;
-    this.lights.setFloat("time", this.time);
+    // The ads' designs and the pods on the skybridges run on it too (ADR-0067 stage 2).
+    for (const m of this.materials) m.setFloat("time", this.time);
   }
 }
