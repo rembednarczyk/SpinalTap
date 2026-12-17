@@ -31,9 +31,9 @@ const reported = (sim: Simulation): DomainEvents["CrimeReported"][] => record(si
  * Tessen friendly to her: its guard only watches her (`watchesOnly`), as a patrol car's crew out on a call does; one that
  * would go for her is alerted in some 3 s and fights, it does not warn.
  */
-const onFoot = (watched: boolean): Simulation => {
+const onFoot = (watched: boolean, tessen = 20): Simulation => {
   const sim = armedSim({ seed: 3, crowd: "off", traffic: "off" });
-  patchDomain(sim, (d) => ({ ...d, reputation: { ...d.reputation, tessen: 20 } }));
+  patchDomain(sim, (d) => ({ ...d, reputation: { ...d.reputation, tessen } }));
   teleportPlayer(sim, TYSIACLECIA, 0);
   sim.step();
   if (watched) guardAt(sim, GUARD, ground(TYSIACLECIA.x, TYSIACLECIA.z + 10), Math.PI);
@@ -69,6 +69,30 @@ describe("a weapon in her hand before Tessen's patrol (ADR-0116 stage 8d1)", () 
     expect(warnings).toEqual([]);
     expect(seen).toEqual([]);
     expect(sim.domain.heat.level).toBe(0);
+  });
+
+  it("Tessen neutral (0): its guard, who goes for her anyway, gives no warning and no check (he fights, he does not warn)", () => {
+    const sim = onFoot(true, 0);
+    const warnings = record(sim, "PoliceWarning");
+    const seen = reported(sim);
+    run(sim, WARN_STEPS + 60);
+    expect(warnings).toEqual([]);
+    expect(seen.filter((r) => r.crime === "brandishing" || r.crime === "evadingStop")).toEqual([]);
+  });
+
+  it("Tessen neutral (0): a patrol car's crew still warns her, and 4 s on reports brandishing, heat 1", () => {
+    const { sim, car } = patrolBehind(15, 30, 4);
+    expect(sim.domain.reputation.tessen).toBe(0);
+    sim.session.driving = null;
+    sim.world.remove(car);
+    const id = patrolCar(sim)!.id;
+    const warnings = record(sim, "PoliceWarning");
+    const seen = reported(sim);
+    untilWarned(sim);
+    expect(warnings).toEqual([expect.objectContaining({ by: id, warning: "weapon" })]);
+    run(sim, WARN_STEPS + 2);
+    expect(seen).toEqual([expect.objectContaining({ crime: "brandishing", channel: "patrol", witnessId: id })]);
+    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
   });
 
   it("put away after the warning: the guard checks her; she stands by him and it is over, no report, no heat", () => {
