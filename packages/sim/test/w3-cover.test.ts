@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { type InputFrame, type SaveSnapshot, contractTag } from "@seki/core";
-import { type Entity, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, W3_WAVE_AIRLOCKS, stateHash, w3 } from "../src";
+import { type Entity, SIM_HZ, Simulation, W3_CORE_BLIND_SPOT, W3_WAVE_AIRLOCKS, gangerEntity, stateHash, w3 } from "../src";
 import { coverPointOf } from "../src/content/cover-points";
 import { W3_COVER_POINTS } from "../src/content/tessen-w3/cover";
 import { COVER_DECISIONS, COVER_CANDIDATES, coverRays } from "../src/systems/ai/ganger-cover";
-import { byKey, collect, input, teleportPlayer } from "./helpers";
+import { byKey, collect, input, streetSim, teleportPlayer } from "./helpers";
 
 /*
  * ADR-0089 stage 7a: a Tessen gunner in W-3's hall fights the player on the production aisle from
@@ -58,7 +58,8 @@ const until = (sim: Simulation, done: () => boolean, seconds: number): number =>
     if (done()) return i;
     step(sim);
   }
-  throw new Error("not in time");
+  expect(done(), `reached in ${seconds} s`).toBe(true);
+  return seconds * SIM_HZ;
 };
 
 const cover = (g: Entity) => g.ai?.tactic?.cover;
@@ -106,6 +107,27 @@ describe("a W-3 gunner fights from cover (ADR-0089 stage 7a)", () => {
     expect(cover(g)?.point).toMatch(/^w3-l1-/);
   });
 
+  it("seeing her in its band from the bay, it takes the point as it fights, not only on its way", () => {
+    const { sim, g } = hall(7);
+    const at = w3(2518.5, 0, 409);
+    g.position = { ...at };
+    g.prevPosition = { ...at };
+    step(sim);
+    expect(g.ai!.sees, "it sees her from there").toBe(true);
+    until(sim, () => cover(g)?.point !== undefined, 0.5);
+    expect(cover(g)?.point).toBe("w3-l1-2520");
+  });
+
+  it("out of the fight behind its cover (it gave her up, or came to), it leaves the point and stands up", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => cover(g)?.phase === "hide" && (g.posture?.amount ?? 0) >= 1, 12);
+    g.ai!.alerted = false;
+    g.ai!.suspicion = 0;
+    step(sim);
+    expect(cover(g)?.point).toBeUndefined();
+    until(sim, () => (g.posture?.amount ?? 0) === 0, 0.5);
+  });
+
   it("casts no more than its budget of shot lines a step", () => {
     const { sim, g } = hall(11);
     let most = 0;
@@ -120,6 +142,8 @@ describe("a W-3 gunner fights from cover (ADR-0089 stage 7a)", () => {
       },
       12,
     );
+    // It chose by its lines, and no step cast more than the budget.
+    expect(most).toBeGreaterThan(0);
     expect(most).toBeLessThanOrEqual(COVER_DECISIONS * COVER_CANDIDATES * 2);
   });
 
@@ -137,5 +161,21 @@ describe("a W-3 gunner fights from cover (ADR-0089 stage 7a)", () => {
       step(loaded);
     }
     expect(hash(loaded)).toBe(hash(sim));
+  });
+});
+
+describe("out of W-3 the fight is stage 4's (ADR-0089 stage 7a)", () => {
+  it("a gunner chasing her on the street, no cover point in reach, makes no tactic before it fires", () => {
+    const sim = streetSim({ seed: 3 });
+    sim.step();
+    for (const e of [...sim.world.with("ai")]) sim.world.remove(e);
+    const p = sim.player()!;
+    const at = { ...p.position, z: p.position.z + 30 };
+    const g = gangerEntity(90_089, { key: "chaser", position: at, yaw: Math.PI }, null, 1e6, sim.streamer.chunkIdAt(at), undefined, "tessen_guard");
+    g.ai!.alerted = true;
+    sim.world.add(g);
+    for (let i = 0; i < 30; i++) step(sim);
+    expect(flat(g.position, p.position)).toBeGreaterThan(g.ai!.attackRange);
+    expect(g.ai!.tactic).toBeUndefined();
   });
 });

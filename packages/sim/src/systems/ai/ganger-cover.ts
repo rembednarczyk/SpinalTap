@@ -113,10 +113,12 @@ const leave = (c: CoverTactic): void => {
 export const seekCover = (at: GangerBinding, her: Entity): boolean => {
   const { ctx, self } = at;
   if (!ctx || !self || self.ai.keepOff === undefined || self.combatant?.stats?.melee || novice(self)) return false;
-  const t = tacticOf(ctx, self);
-  if (!t || t.cover) return holdsCover(self);
+  if (self.ai.tactic?.cover) return holdsCover(self);
   const near = COVER_POINTS.filter((p) => Math.abs(p.at.y - self.position.y) < 1.5 && flat(p.at, self.position) <= COVER_REACH);
+  // No point in reach (the city, stage 7a): its fight is stage 4's, its tactic made when it first fires, not here.
   if (near.length === 0) return false;
+  const t = tacticOf(ctx, self);
+  if (!t) return false;
   const tal = tallyOf(ctx);
   if (tal.decisions >= COVER_DECISIONS) return false;
   tal.decisions += 1;
@@ -203,6 +205,8 @@ export const fightFromCover = (at: GangerBinding, walk: GangerWalk, her: Entity)
 export const easeCover = (ctx: SimContext, g: Entity, timeScale: number): void => {
   const c = g.ai?.tactic?.cover;
   if (!c) return;
+  // Out of the fight (it gave her up, or came to after a takedown): it leaves its point and stands up.
+  if (!g.ai!.alerted && c.phase !== "wait") leave(c);
   const dt = ctx.dt * timeScale;
   const goal = c.phase === "hide" ? 1 : 0;
   const rate = dt / COVER_CROUCH_TIME;
