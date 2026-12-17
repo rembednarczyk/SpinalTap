@@ -162,6 +162,8 @@ ROOF_HALF = (0.18, 0.15)
 # The courier's hanger: its half size across and where along (z) it meets the keel, just aft of the belly light (z 0.06
 # and on), so it covers no lens, where the V of the keel is lowest: from z -0.08 aft its sides step up 20 cm (G-1163).
 HANGER, HANG_Z = 0.04, -0.03
+# A ray up to a socket that meets the airframe this much over the others' median went through a seam (`socket`).
+CRACK = 0.05
 # The ad drone's screen posts: their half size across and how far out (x) they meet the airframe, where its underside
 # is flat between the hull and the fan (2.76 to 2.78 m over the post; at 0.6 the post's corner was over the fan's
 # opening, G-1194).
@@ -250,11 +252,20 @@ def socket(P, centre, half):
     """Where a part hung under the airframe P ends, its attachment point: `SINK` into it over its highest point above
     the part's square of half size `half` at `centre` (x, z), as rays up from under it find it (G-1163: the parcel's
     hanger stopped 2 cm over the airframe's lowest point, `lift`, and the keel over it is 15 to 35 cm higher; G-1194:
-    the screen's posts too, 53 cm under the airframe)."""
-    s = surface(P, 1, -1, centre, (half * np.sqrt(2),) * 2)
-    if None in s:
-        raise ValueError(f'no airframe over the part at {centre}')
-    return max(s) + SINK
+    the screen's posts too, 53 cm under the airframe). The rays go up at its corners, the middles of its sides and its
+    middle, a millimetre in (as `drone-hung.ts` checks it); one more than `CRACK` over their median went up a seam
+    between two of the airframe's pieces (decimated each on its own, 17.12: one ray of nine met the hull's roof 19 cm
+    over its keel) and does not count."""
+    s = []
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            o = np.array([centre[0] + dx * (half - 1e-3), -10.0, centre[1] + dz * (half - 1e-3)])
+            t = ray_hit(P, o, np.array([0.0, 1.0, 0.0]))
+            if t is None:
+                raise ValueError(f'no airframe over the part at {centre}')
+            s.append(t - 10.0)
+    mid = float(np.median(s))
+    return max(y for y in s if y <= mid + CRACK) + SINK
 
 
 def lights(P, belly):
