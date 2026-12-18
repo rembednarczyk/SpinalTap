@@ -4704,6 +4704,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 weryfikator r2 PRZYJĘTE z uwagami (v1551b-raport): U1 lokalność w obrębie grupy kandydatów poniżej 15 m (Podzamcze ok. 59 m), U2 brak przypadku 10–15 m w teście, U3 PIECE_REACH bez BASKET_REACH, U4 scalić main. Poprawki U1–U4 w toku, potem kurator i PR.
 - 18.12 U1–U4 zrobione (5e4ffbce merge main, 8884d971 PIECE_REACH, bee05b8f test 14,2 m, d8be73eb opis); bramki 7/7, mutacje 15→14 padają. Kurator w toku, potem PR.
 - 18.12 sprostowanie: szafka z a90246df (890; 629,7) stała przy krawężniku obok pasa Słowikowskiego, nie za ślepym końcem (G-1570 nie odtwarza się; reguła szafek: G-1575).
+- 18.12 kurator ZGODNE Z UWAGAMI (k1551-raport, T-422, T-423 w 9f61a19c): miejsca czyste, scan:diff 7015→7015; regresja Podwale: kosz na 17 z 19 latarni (main 9), everySecond w rzędzie jednostronnym. Poprawka w toku w tym samym PR.
 
 ### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
 - Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
