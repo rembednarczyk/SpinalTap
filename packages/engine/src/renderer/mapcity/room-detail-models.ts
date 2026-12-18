@@ -1,9 +1,22 @@
-import { ROOM_DETAIL_SHAPES } from "@seki/core";
+import { ROOM_DETAIL_SHAPES, type RoomDetailShape } from "@seki/core";
+import { restingPlane } from "@seki/sim";
 import type { RenderQuality } from "../../npr/quality";
-import { type CityProps, addPropToSink } from "../city-props";
+import { type CityProps, type PropXform, addPropToSink } from "../city-props";
 import type { MeshSink } from "../mesh-sink";
 import { pieceXform } from "./market-models";
 import type { WorldProp } from "./prop-batch";
+
+/**
+ * A room-detail model's place: level at its foot, or a laid cloth (`laid`, G-1507) sheared onto the plane it rests on over
+ * the surface drawn under its footprint, every point of it lifted by that plane's rise from its foot, so its uphill edge is not sunk.
+ */
+export const roomDetailXform = (p: WorldProp, shape: RoomDetailShape): PropXform => {
+  const xf = pieceXform(p);
+  if (!shape.laid) return xf;
+  const { gx, gz } = restingPlane(p.x, p.z, p.yaw, shape.laid);
+  const [a, b, c] = xf.axes.map((v) => ({ x: v.x, y: v.y + gx * v.x + gz * v.z, z: v.z }));
+  return { origin: xf.origin, axes: [a!, b!, c!] };
+};
 
 /**
  * The rooms' detail of ADR-0098 at its place: a piece of kind `room-detail` is the model of
@@ -17,5 +30,5 @@ export const bakeRoomDetail = (sink: MeshSink, props: CityProps | null, p: World
   const shape = ROOM_DETAIL_SHAPES[p.shape];
   if (!shape || (quality === "low" && shape.fine)) return;
   const model = props ? props.models.get(quality === "low" && shape.lod ? shape.lod : shape.key) : undefined;
-  if (model) addPropToSink(sink, props!, model, pieceXform(p));
+  if (model) addPropToSink(sink, props!, model, roomDetailXform(p, shape));
 };

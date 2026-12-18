@@ -1,9 +1,9 @@
-import { type StreetPropItem, roomDetailShape } from "@seki/core";
+import { ROOM_DETAIL_SHAPES, type StreetPropItem, roomDetailShape } from "@seki/core";
 import { type StaticProp, v } from "./builders";
 import { PAVILION as PAVILION_SIZE } from "./metro-pavilion";
 import { METRO_ENTRANCE_SITES } from "./metro";
 import { turnLocal } from "./lublin/furniture";
-import { groundY, surfaceY } from "./lublin/terrain";
+import { groundY, restingPlane } from "./lublin/terrain";
 import { streetPropsNear } from "./street-props";
 import { lazy, lazyArray, lazyFields } from "./lazy";
 
@@ -39,22 +39,30 @@ export const PLAC_ZAMKOWY_STALLS: readonly StreetPropItem[] = lazyArray(() =>
 
 /** The middle of a stall's blanket of goods before its counter, in its frame (`rd-pz-blanket`'s foot). */
 const BLANKET_Z = 1.75;
+/**
+ * The steepest paving a blanket of goods is laid on (rise per metre, some 17 degrees, as a parked bike's tilt): past it
+ * the goods would slide off. Stall (753.1; 189.0) stands on the castle's slope, 54 cm/m under its blanket (G-1507).
+ */
+const LAID_STEEPEST = 0.3;
 
 /**
  * A stall's blanket of goods on the paving drawn over the ground before its counter, not on the ground with the stall's
- * solid (G-1503: the paving and the square's slope stood up to 30 cm over it there).
+ * solid (G-1503: the paving and the square's slope stood up to 30 cm over it there), resting on it as the plane of the
+ * paving under it goes (`laid`, G-1507), none on paving too steep for one.
  */
-const blanketOf = (s: StreetPropItem): StreetPropItem => {
+const blanketOf = (s: StreetPropItem): StreetPropItem[] => {
   const d = turnLocal(s.yaw, 0, BLANKET_Z);
   const [x, z] = [s.x + d.x, s.z + d.z];
-  return { prop: "room-detail", x, y: surfaceY(x, z), z, yaw: s.yaw, variant: roomDetailShape("rd-pz-blanket") };
+  const variant = roomDetailShape("rd-pz-blanket");
+  const plane = restingPlane(x, z, s.yaw, ROOM_DETAIL_SHAPES[variant]!.laid!);
+  return Math.hypot(plane.gx, plane.gz) > LAID_STEEPEST ? [] : [{ prop: "room-detail", x, y: plane.y, z, yaw: s.yaw, variant }];
 };
 
 export const PLAC_ZAMKOWY_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   ...PLAC_ZAMKOWY_STALLS.map((s): StreetPropItem => ({ prop: "room-detail", x: s.x, y: s.y, z: s.z, yaw: s.yaw, variant: roomDetailShape("rd-pz-stall") })),
   { prop: "room-detail", x: PLAC_ZAMKOWY_METRO.at.x, y: groundY(PLAC_ZAMKOWY_METRO.at.x, PLAC_ZAMKOWY_METRO.at.z), z: PLAC_ZAMKOWY_METRO.at.z, yaw: PLAC_ZAMKOWY_METRO.yaw, variant: roomDetailShape("rd-pz-metro-lamp") },
   // After the lamp, so the scene's pieces before keep their places.
-  ...PLAC_ZAMKOWY_STALLS.map(blanketOf),
+  ...PLAC_ZAMKOWY_STALLS.flatMap(blanketOf),
 ]);
 
 /** The pavilion's roof slab over its walls (`metro-pavilion.ts`): the sign stands on it. */

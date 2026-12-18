@@ -34,6 +34,12 @@ export interface RoomDetailShape {
    * is an emitter of the rooms' soundscape, heard whole in its room and dull through the walls.
    */
   readonly sound?: RoomSound;
+  /**
+   * A cloth laid on the drawn surface (a market's blanket of goods, G-1507): half its width along x and half its depth
+   * along z round its foot (m). It follows the surface's slope under that footprint (`restingPlane` of the simulation),
+   * where a level model sinks its uphill edge in it.
+   */
+  readonly laid?: { readonly x: number; readonly z: number };
 }
 
 /**
@@ -342,7 +348,7 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   // Alchemia's T1 (G-1492): the bowls, cups and bottles on Fumiko's counter, off the stools' model (those on the paving).
   { key: "rd-t1-counter", clutter: 6 },
   // Plac Zamkowy (G-1503): a stall's blanket of goods with the butts and the cup round it, off the festoon's model (that on the stall's solid).
-  { key: "rd-pz-blanket", clutter: 9 },
+  { key: "rd-pz-blanket", clutter: 9, laid: { x: 0.8, z: 0.5 } },
 ];
 
 /** A shape's index by its key (throws on a key that is not in the table: a typo in a room's list). */
