@@ -4365,6 +4365,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-1473 seekCover: strzelec bez walki szuka osłony co krok
+- Ważność: S4 · Zasięg: packages/sim/src/systems/ai/ganger-cover.ts seekCover (ADR-0089 7a, 05e45dd0)
+- Opis: Strzelec, który jeszcze nie strzelał, z niepustym fit i nieudanymi covers() szuka znowu w każdym kroku zamiast po COVER_RETRY, więc może zabierać budżet COVER_DECISIONS innym. Twardy limit promieni się trzyma; w sondzie hali nie wystąpiło. Do obserwacji (weryfikator delty #1817).
+- Status: później
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
