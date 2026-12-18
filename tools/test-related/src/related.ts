@@ -6,7 +6,7 @@
  * With no files, the change against `origin/main` and the work tree (`git diff --name-only`). Runs
  * `vitest run` with the test files within `--depth` import steps of the changed files, past no hub
  * (`graph.ts`), the far dependents of `data/far.json` and the packages' golden tests the change reaches
- * through hubs too (G-1532), nearest first, at most `--max`. `--list`
+ * through hubs too (G-1532), nearest first, at most `--max` and every golden one (G-1533). `--list`
  * only prints them. A quick check: the full suite of the packages (`pnpm test:rerun`) and CI still
  * run after it.
  */
@@ -18,7 +18,7 @@ const HELP = `Testy blisko zmiany przed commitem: pliki testów w zasięgu impor
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
   do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
-  cudzysłowie) osiągalne także przez huby, najbliższe najpierw, do --max.
+  cudzysłowie) osiągalne także przez huby, najbliższe najpierw, do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.`;
 if (process.argv.includes("--help")) {
@@ -55,7 +55,7 @@ if (code.length === 0) {
   console.log(`test:related: no source file among ${new Set(changed).size} changed`);
   process.exit(0);
 }
-console.log(`test:related: ${code.length} changed source file(s), ${tests.length} test file(s)${tests.length > max ? `, the nearest ${max} run` : ""}`);
+console.log(`test:related: ${code.length} changed source file(s), ${tests.length} test file(s)${tests.length > max ? `, ${chosen.length} run (the nearest ${max} and the golden ones)` : ""}`);
 if (hubs.length > 0) console.log(`  not walked through (hubs): ${hubs.join(", ")}`);
 for (const t of chosen) console.log(`  ${t}`);
 if (list || chosen.length === 0) process.exit(0);
