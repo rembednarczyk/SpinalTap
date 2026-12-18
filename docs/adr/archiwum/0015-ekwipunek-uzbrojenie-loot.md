@@ -1,7 +1,7 @@
 # ADR-0015: Ekwipunek, uzbrojenie i łupy
 
 ## Kontekst
-Backlog zapowiada lootowanie wrogów i menu postaci na telefonie. Dziś ekwipunek to licznik apteczek, broń nie ma amunicji ani przeładowania, pancerz to jedna liczba, a pokonany wróg znika bez śladu. Równolegle pakiet walki wprowadza strefy trafień (głowa, tors, ręce, nogi), rozrzut zależny od postawy i statystykę `aimStability`, a harmonogramy dobowe zajmują zapis v7. Pełny projekt z liczbami: [`docs/ekwipunek-i-uzbrojenie.md`](../ekwipunek-i-uzbrojenie.md).
+Backlog zapowiada lootowanie wrogów i menu postaci na telefonie. Dziś ekwipunek to licznik apteczek, broń nie ma amunicji ani przeładowania, pancerz to jedna liczba, a pokonany wróg znika bez śladu. Równolegle pakiet walki wprowadza strefy trafień (głowa, tors, ręce, nogi), rozrzut zależny od postawy i statystykę `aimStability`, a harmonogramy dobowe zajmują zapis v7. Pełny projekt z liczbami: [`docs/ekwipunek-i-uzbrojenie.md`](../../ekwipunek-i-uzbrojenie.md).
 
 ## Decyzja
 - **Model przedmiotów w `core/items`**: definicje w katalogach, w ekwipunku stosy (licznik po id) dla przedmiotów bez stanu i instancje z `uid` (z licznika w domenie, bez RNG) dla broni, odzieży, modów i nieinstalowanych wszczepów. Rzadkość (`common`, `uncommon`, `rare`, `unique`) daje stałe mnożniki zamiast losowych afiksów, więc zapis trzyma tylko poziom.
