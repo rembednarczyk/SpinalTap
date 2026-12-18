@@ -32,7 +32,7 @@ const still = { position: { x: 0, y: 0, z: 0 }, prevPosition: { x: 0, y: 0, z: 0
 
 type Solid = { box?: [number, number, number, number, number]; prism?: { x: number; z: number }[]; top?: number };
 
-/** A ground's height at (x, z) relative to `AT`, and with `highest` its highest in a box relative to `AT` (exact, as `GroundBound`'s is never low). */
+/** A ground's height at (x, z) relative to `AT`, and with `highest` its highest in a box relative to `AT` (never low, as `GroundBound`'s). */
 type Height = ((x: number, z: number) => number) & { highest?: (x0: number, z0: number, x1: number, z1: number) => number };
 
 /** A world of `solids` (relative to `AT`) over the ground `heightAt` (relative to `AT`), and its context. */
@@ -49,8 +49,8 @@ const worldOf = (heightAt: Height, solids: Solid[]): SimContext => {
     }
   }
   // Its highest in a box (ADR-0120 D1) where the ground gives it, as the map's: the body reads only the points of its
-  // levels that may meet the ground (G-1486: every point, every substep, cost the high-centred cars 2-3 s a test). With
-  // none, every point, as on a test floor.
+  // levels that may meet the ground, the same contacts (G-1486: every point every substep cost the high-centred cars a
+  // third of their test's time). With none, every point, as on a test floor.
   const { highest } = heightAt;
   const highestIn = highest ? (x0: number, z0: number, x1: number, z1: number) => highest(x0 - AT.x, z0 - AT.z, x1 - AT.x, z1 - AT.z) : () => Infinity;
   const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), bound: { highestIn }, gridAt: () => null } as unknown as GroundField;
