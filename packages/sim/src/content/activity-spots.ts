@@ -129,7 +129,7 @@ const krakowskie = (): readonly Placed[] => [
   wallSpot("s7-koi-wall", "wall", 309, -93),
   // Neon Koi's doorway shell stands a little proud of the facade.
   wallSpot("s7-tower-wall", "wall", 323, -93, undefined, 0.85),
-  wallSpot("s7-hotel-wall", "wall", 336, -76),
+  wallSpot("s7-hotel-wall", "wall", 335.79, -72.26),
   wallSpot("s7-ramen", "stall", 314, -73.5),
   wallSpot("s7-ramen-bar", "bar", 316.6, -73.5),
   wallSpot("s7-pachinko-vending", "vending", 304, -72.4),
@@ -150,9 +150,9 @@ const krakowskie = (): readonly Placed[] => [
 /** Stare Miasto: the Rynek round the Trybunał, the corner of Grodzka. */
 const kanal = (): readonly Placed[] => [
   wallSpot("kanal-sake-bar", "bar", 541, -68),
-  wallSpot("kanal-karaoke-bar", "bar", 560, -36),
-  wallSpot("kanal-south-wall", "wall", 600, -95),
-  wallSpot("kanal-north-wall", "wall", 530, -53),
+  wallSpot("kanal-karaoke-bar", "bar", 557.74, -33.19),
+  wallSpot("kanal-south-wall", "wall", 603.58, -96.69),
+  wallSpot("kanal-north-wall", "wall", 529.38, -50.86),
   wallSpot("kanal-vending", "vending", 594, -17),
   benchSpot("kanal-bench", 585, -88),
 ];
