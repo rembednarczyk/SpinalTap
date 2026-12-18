@@ -37,6 +37,7 @@ from city_vehicle_roles import settle_roles
 from city_vehicle_skin import fitted_normals, skin_images, skin_model
 from city_vehicle_wheels import wheels
 from city_vehicle_doors import cut_door
+from city_vehicle_koziol_cabin import with_cabin
 from city_vehicle_livery import far as livery_far, lite as livery_lite, near as livery_near, trolleybus as livery_trolleybus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -410,6 +411,12 @@ def build_vehicles(folder, out_dir):
         P = fit(P, body)
         for k, Q, r in lods(key, P, roles)[1:]:
             emit(k, body, Q, r, ['veh-lite' if k.endswith('-lite') else 'veh-far'], None)
+    # The Kozioł GT's cabin built in its close-up (ADR-0131 stage 1), once: a lined one is kept as it is.
+    for i, m in enumerate(out):
+        if m['key'] == 'veh-koziol-hi':
+            sk = dict(images)
+            out[i], extras[m['key']], color, glow = with_cabin(m, extras[m['key']], sk['skin:veh-koziol'], sk['skin-glow:veh-koziol'])
+            images = [(n, {'skin:veh-koziol': color, 'skin-glow:veh-koziol': glow}.get(n, b)) for n, b in images]
     albedo, glow = palette_images()
     write_glb(out, png_bytes(albedo), png_bytes(glow), dst, extras, SWATCHES, GRID, images)
     print(dst, f'{os.path.getsize(dst) // 1024} KB', 'crc', format(zlib.crc32(open(dst, 'rb').read()), '08x'))
