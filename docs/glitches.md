@@ -4955,6 +4955,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Runda 3 18.12, 35c8762c: HURT_MOVE_LEAN 0,5; hurt 0,57: 37,6/49,8° -> 18,8/24,9° (średnio/szczyt), hurt 0,29: 11,0/14,8°. Bramki 7/7, mutacje 6/6. Weryfikacja rund 2-3 zlecona.
 - Weryfikator r2-3 18.12: NIE PRZYJĘTE. Ranna celująca w ruchu trzyma broń ok. 20° poniżej celu (pistolet hurt 0,57 2,9 m/s 21,2/28,6° wobec 0,8/1,4° na c6c59768; karabin hurt 1 22,1/30,3°): pointPistol przed poseBodyFromClips, layHurtMove pochyla rig.body z rękami. Reszta bez uwag (progi 10-28° sensowne, import klipów OK, wyłączenia OK). Brak asercji głowy. Konflikt tekstowy z G-1593 (#1875) w body-pose.ts (BodyState, stateOf, linia shift), proste rozwiązanie. Runda 4 zlecona razem z G-1608 (celowanie rannej na postoju).
 - Runda 4 18.12 (4838e7a2, razem z G-1608): aimShare = drawn × wygładzone aim; w ruchu pochylenie × (1-aimShare), na postoju idleHurt bez pochylenia i skrętu przy celowaniu. Lufa w ruchu 20-21° → 0,6-1,1° (szczyt <2°), postój 13,7-26,2° → 3,5-3,9° (zdrowa 3,6-4,1°). Asercja głowy, mutacje 6/6, bramki zielone, changelog.d. body-pose.ts: tylko import i blok hurt w poseIdle (konflikt z #1875 mniejszy). Weryfikator zlecony.
+- Weryfikator r4 18.12: PRZYJĘTE (4838e7a2 z G-1608). Lufa w ruchu 0,6-1,6° (szczyt 2,7°), postój jak zdrowa, odchyłka pionowa -0,1..0,4°; bez celowania i przy hurt 0 bez zmian; pięści i wręcz aimShare 0. Skutki uboczne do rundy 5: głowa zadarta 5-12° przy celowaniu w ruchu (kompensacja z pełnego klipu), ranny NPC bez posture prostuje tułów o ok. 21° w jednej klatce (render-sync.ts:40). Konflikt z #1875: 3 miejsca w body-pose.ts, mechaniczne (były już w 35c8762c). Sonda v-g1594r4/out.txt. Runda 5 zlecona.
 
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
@@ -5039,7 +5040,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1608 Ranna Seki na postoju celuje za nisko
 - Ważność: S3 · Zasięg: postać gracza i NPC, celowanie przy ranach
 - Opis: poseIdle z idleHurt pochyla tułów po pointPistol (body-pose.ts:128): odchyłka lufy od celu przy hurt 0,57 13,7° średnio, hurt 1 22,8° (pistolet) i 26,2° (karabin). Jest na main. Zgłoszenie weryfikatora G-1594 18.12, scratchpad v-g1594r3/.
-- Status: w naprawie (fix/g1594-chod-rannej 4838e7a2; weryfikacja); wcześniej: w naprawie
+- Status: w naprawie (PRZYJĘTE r4 4838e7a2 na fix/g1594-chod-rannej; razem z G-1594); wcześniej: w naprawie (fix/g1594-chod-rannej 4838e7a2; weryfikacja); wcześniej: w naprawie
 - Pakiet właściciela: engine (renderer)
 
 ### G-1609 scan:tiles na wybranych kaflach wywraca kontrakty bez Podwala
