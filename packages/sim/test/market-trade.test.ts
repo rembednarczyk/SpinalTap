@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { hm } from "@seki/core";
-import { ACTIVITY_REACH, MARKET_CHUNK, MARKET_LEG_SECONDS, SIM_HZ, marketStop } from "../src";
+import { ACTIVITY_REACH, AT_STALL, MARKET_CHUNK, MARKET_LEG_SECONDS, SIM_HZ, marketStop } from "../src";
 import type { Simulation } from "../src";
 import { armedSim, teleportPlayer } from "./helpers";
 
 /**
  * ADR-0128 stage 3: Plac Litewski's trade. Till noon the porter and the shopper carry (stage 2); from
  * noon to the close the porter sells at his stall before bench 2 and the shopper, by turns, looks the
- * goods over a metre before him, facing him, and carries her shopping from there to bench 3.
+ * goods over its counter before him (`AT_STALL`, stage 4: a metre till the stall stood there), facing him, and
+ * carries her shopping from there to bench 3.
  */
 
 const DAY = 86400;
@@ -26,10 +27,10 @@ describe("the market's trade is a pure function of the clock (ADR-0128 stage 3)"
     const browse = stops.find((s) => s.activity === "browse")!;
     const laden = stops.find((s) => s.carry === "carry_bag")!;
     expect(browse.carry).toBeUndefined();
-    // A metre before the seller, facing him.
-    expect(Math.hypot(browse.spot.at.x - seller.spot.at.x, browse.spot.at.z - seller.spot.at.z)).toBeCloseTo(1, 5);
+    // Over the stall's counter before the seller, facing him.
+    expect(Math.hypot(browse.spot.at.x - seller.spot.at.x, browse.spot.at.z - seller.spot.at.z)).toBeCloseTo(AT_STALL, 5);
     expect(Math.abs(Math.cos(browse.spot.yaw - seller.spot.yaw) + 1)).toBeLessThan(1e-9);
-    expect(Math.sin(seller.spot.yaw) * (browse.spot.at.x - seller.spot.at.x) + Math.cos(seller.spot.yaw) * (browse.spot.at.z - seller.spot.at.z)).toBeCloseTo(1, 5);
+    expect(Math.sin(seller.spot.yaw) * (browse.spot.at.x - seller.spot.at.x) + Math.cos(seller.spot.yaw) * (browse.spot.at.z - seller.spot.at.z)).toBeCloseTo(AT_STALL, 5);
     // From the stall to where the morning's shopper took hers (bench 3), one leg each by turns.
     const morningLaden = Array.from({ length: 4 }, (_, i) => marketStop(MARKET_CHUNK, 1, { seconds: clockAt(8, 30).seconds + i * MARKET_LEG_SECONDS })).find((s) => s?.carry);
     expect(laden.spot.at).toBe(morningLaden!.spot.at);
@@ -76,6 +77,6 @@ describe("Plac Litewski's seller and shopper (ADR-0128 stage 3)", () => {
     expect(selling).toBeGreaterThan(0.9 * steps);
     expect(browsing).toBeGreaterThan(0.2 * steps);
     expect(carried).toBe(true);
-    expect(apart).toBeLessThan(1 + 2 * ACTIVITY_REACH);
+    expect(apart).toBeLessThan(AT_STALL + 2 * ACTIVITY_REACH);
   });
 });

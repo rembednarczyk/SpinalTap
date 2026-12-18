@@ -8,6 +8,7 @@ import { DEPTAK_SOLIDS } from "./deptak-detail";
 import { PLAC_ZAMKOWY_SIGNS } from "./plac-zamkowy-detail";
 import { FARA_BENCHES } from "./po-farze-detail";
 import { LUBARTOWSKA_FURNITURE } from "./lubartowska-detail";
+import { PLAC_LITEWSKI_FURNITURE } from "./plac-litewski-detail";
 import { type GroundPoint, type TerrainGrid, type StreetPropItem, tileOfBounds, tileSlot } from "@seki/core";
 import { type ActorDef, type NavGraph, type Rect, type StaticProp, lazyNav, mergeNav } from "./builders";
 import { S7_STASHES } from "./district-m0";
@@ -174,6 +175,7 @@ export const STREET_SCENES = {
   "po-farze": () => FARA_BENCHES.map(spot),
   lubartowska: () => LUBARTOWSKA_FURNITURE.map(spot),
   "plac-zamkowy": () => PLAC_ZAMKOWY_SIGNS.map(centre),
+  "plac-litewski": () => PLAC_LITEWSKI_FURNITURE.map(spot),
 } as const satisfies Record<string, () => readonly GroundPoint[]>;
 /** The cards whose sites hold a scene: its own, Neon Koi's back the bar's and the yard's (its doors open on the bar). */
 const SCENE_CARDS: Partial<Record<keyof typeof STREET_SCENES, readonly string[]>> = { "koi-back": ["koi", "koi-back"] };
@@ -296,6 +298,8 @@ const streetOf = (c: MapChunk): StaticProp[] => [
   ...chunkCanopies(c),
   // Plac Zamkowy's neon on the metro pavilion (its card, §13), last, so the ids before it stay.
   ...sceneIn("plac-zamkowy", PLAC_ZAMKOWY_SIGNS, centre,c.id),
+  // Plac Litewski's market stall and its crates (ADR-0128 stage 4), last, so the ids before them stay.
+  ...furnitureProps(sceneIn("plac-litewski", PLAC_LITEWSKI_FURNITURE, spot,c.id)),
 ];
 
 /**

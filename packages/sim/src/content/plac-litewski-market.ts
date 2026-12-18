@@ -19,8 +19,14 @@ export const TRADE_HOUR = 12;
 export const MARKET_LEG_SECONDS = 40 * SECONDS_PER_MINUTE;
 /** Where a carrier stands: this far before a bench (m), on the alley it faces. */
 const BEFORE_BENCH = 1.1;
-/** How far before the seller a shopper at his stall stands (m), facing him. */
-const AT_STALL = 1;
+/**
+ * The stall's middle this far before its seller (m): he stands behind its counter as the deptak's sellers do (`stallSeller`
+ * of `alchemia/deptak-stalls.ts`, 0.15 m behind the middle of the map's `market-stall`, whose counter runs 0.3..0.8 m
+ * before it, `furniture.ts`).
+ */
+export const SELLER_BEHIND = 0.15;
+/** How far before the seller a shopper at his stall stands (m), facing him: over the counter, as the deptak's customers at 1.3 m before a stall's middle. */
+export const AT_STALL = SELLER_BEHIND + 1.3;
 
 /** A carrier's way between two benches: laden from the first to the second, back without the load. */
 interface CarryRoute {
@@ -59,7 +65,7 @@ const beforeBench = (id: string): ActivitySpot | null => {
 
 /**
  * The stall (ADR-0128 stage 3): where the porter brings his crates (before his route's last bench), its seller's
- * place and its shopper's a metre before him, facing him. Their own objects, so the passer-by system tells the
+ * place and its shopper's `AT_STALL` before him over its counter (stage 4), facing him. Their own objects, so the passer-by system tells the
  * trade from the leg that ended there (`goal`). Null with the bench missing.
  */
 const STALL = new Map<"seller" | "shopper", ActivitySpot | null>();
@@ -90,6 +96,15 @@ const tradeStop = (index: number, leg: number): CarryStop | null => {
   const home = route ? beforeBench(route.to) : null;
   if (!route || !shopper || !home) return null;
   return leg % 2 === 0 ? { spot: home, activity: "idle", carry: route.load } : { spot: shopper, activity: "browse" };
+};
+
+/**
+ * The porter's stall (ADR-0128 stage 4): the map's `market-stall` with its seller behind its counter, its front (+z of its
+ * frame) to the alley he faces. Null with the bench missing.
+ */
+export const marketStall = (): { readonly x: number; readonly z: number; readonly yaw: number } | null => {
+  const s = stall("seller");
+  return s ? { x: s.at.x + Math.sin(s.yaw) * SELLER_BEHIND, z: s.at.z + Math.cos(s.yaw) * SELLER_BEHIND, yaw: s.yaw } : null;
 };
 
 /** The market is on at the clock's time. */
