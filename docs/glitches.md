@@ -4852,11 +4852,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1578 Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
 - Ważność: S3 · Zasięg: Chopina, Karłowicza (-296; -195)
 - Opis: Bez przesunięcia pasów zderzenie w ziarnach 12, 15, 28, 31, 32, 38; stąd porażka traffic-bodies-shifted ziarno 28 również na bazie chopina-fix e0a610c3 (znalezione przy G-1546).
-- Status: w naprawie (chopina-fix 6f1743dc heldAtCrossing; weryfikacja po wolnym slocie); wcześniej: w naprawie (57b6e6c9 NIE PRZYJĘTE: zakleszczenie na Mełgiewskiej; runda 4 chopina-fix); wcześniej: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (chopina-fix 6f1743dc PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix 6f1743dc heldAtCrossing; weryfikacja po wolnym slocie); wcześniej: w naprawie (57b6e6c9 NIE PRZYJĘTE: zakleszczenie na Mełgiewskiej; runda 4 chopina-fix); wcześniej: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 weryfikator: na chopina-fix traffic-bodies-shifted ziarno 28 pada (35/36), na origin/main 24/24 zielone. BLOKUJE PR Chopiny; fixer na chopina-fix po kuratorze.
 - Weryfikator 18.12 (57b6e6c9): NIE PRZYJĘTE. Zderzenia przy (-108; -150), ziarna 1-40: 11 -> 1 (ziarno 37 = G-1579); testy nie osłabione. Usunięty strażnik apart w traffic-system.ts:344 (giveWayToBody bez strażnika w gałęzi ruchu poprzecznego): goesFirst może przeczyć yieldAtCrossing drugiego auta i oba stoją. Mełgiewska/Andersa, ziarno 1, gracz (2401; 257): auta 3003266 i 3003299 czekają na 3002977 z trasy 93, ono czeka na nie; trasa 93 stoi 64-96 s; stanie 88,6 -> 217 (ze strażnikiem 91,1). Ruska/Lwowska stanie 1,8 -> 7,7. traffic-junction-drive sprawdza Mełgiewską tylko na ziarnach 3 i 7. Poprawka: przywrócić strażnika albo ustępować nadwoziu tylko temu, kogo reguła skrzyżowania i tak zatrzyma; test postoju Mełgiewska ziarno 1 drive(1, 2401, 282).stood <= ok. 120. Sondy: scratchpad v-g1578-*.
 - Runda 4 18.12, 6f1743dc: heldAtCrossing(o, self) czyta regułę skrzyżowania z pasa drugiego auta; nie ustępuje nadwoziu tego, kogo skrzyżowanie i tak zatrzymuje. Mełgiewska stanie ziarna 1-6: 88,0/49,1/214,1/13,3/50,8/5,2 (przed G-1578 88,6/48,9/214,1/15,2/47,9/4,4; 57b6e6c9 217/28,6/211,6/23,1/169,8/5,0). Ruska 1,8 jak baza. Zderzenia 1-40 przy (-108;-150): 3 (G-1589, G-1579), Karłowicza 0. Testy postoju Mełgiewska ziarna 1 i 5. Bramki 7/7 (scratchpad chopina-r4-gates), hash bez zmian.
+- Weryfikator r4 18.12: PRZYJĘTE. 10 skrzyżowań, ziarna 1-6: bez nowego zakleszczenia; Kowalska/Świętoduska/Furmańska zderzenia 18 -> 11; test postoju Mełgiewskiej z zapasem (88/51 wobec progu 120). Hash stoi.
 
 ### G-1579 Ruch z 3 Maja w Kołłątaja zderza się z końcem pasa Krakowskiego
 - Ważność: S3 · Zasięg: skrzyżowanie 3 Maja/Kołłątaja (-112; -59)
@@ -4937,9 +4938,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1591 Chopina: goła ziemia zamiast kostki przed w67884896 po przeliczeniu G-1546
 - Ważność: S3 · Zasięg: Chopina, blok między ul. Chopina a w67884896 (x -381..-350, z -246..-150)
 - Opis: Po pierwszym pełnym przeliczeniu G-1546 (611a91d7/b0ea0e31) wypełnienie chodnikiem (405 m²) zastąpiła łata trawy i placu; trawa na zieleni z ortofoto (122 m²) jest poprawna, ale zostało 103 m² gołej ziemi tam, gdzie ortofoto pokazuje kostkę lub asfalt. Klucze: 4 bare-on-cover, 5 landuse-bare, 5 ground-strip-gap, 2 kerb-gap-bare. Przyczyna nieustalona. Do poprawy przed scaleniem gałęzi Chopiny (kurator chopina-fix 18.12, scratchpad topo-chopina-fix-raport.md). Proponowana kontrola skanu bare-in-fill (baza: Chopina 103 m²).
-- Status: w naprawie (chopina-fix d106f114, ISLAND_MAX 400 -> 420; weryfikacja i kurator po wolnym slocie); wcześniej: potwierdzone
+- Status: w naprawie (chopina-fix d106f114 PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix d106f114, ISLAND_MAX 400 -> 420; weryfikacja i kurator po wolnym slocie); wcześniej: potwierdzone
 - Pakiet właściciela: tools/osm-import
 - Runda 4 18.12, d106f114: dziedziniec Chopina 6 po G-1546 ma 413,7 m², ponad ISLAND_MAX 400 w graph-bands.ts islands(), więc trafił do reguły okrywy (asfalt jako goła ziemia). Próg 420 (w mieście między 400 a 420 m² tylko ta wysepka, następna 431 m²); chodnik 262,6 + 142,6 m² wraca, przepada 122 m² trawy z ortofoto. Uwaga: sztywny próg jest kruchy; trwalsza reguła: wysepka w całości, trawa tam, gdzie okrywa pokazuje zieleń.
+- Weryfikator r4 18.12: PRZYJĘTE. Zmienia się tylko kafel -2_-1, jeden rekwizyt, index.json; znika 14 kluczy gołej ziemi. Nowy klucz nie podany przez autora: sidewalk-gap chopina-0-0 -362,-175 (0,50 m bez chodnika w paśmie, zastępuje sidewalk-step). Baza skanu -2_-1: 24 nowe klucze (głównie G-1546) do decyzji przed PR. ISLAND_MAX 420 ma ok. 11 m² zapasu do następnej wysepki (431 m²); utrata 122 m² trawy zgodna z regułą (greenShare 0,30 < 0,5).
 
 ### G-1592 Szczeliny nawierzchni przy końcach przedłużenia ulic po G-1546
 - Ważność: S4 · Zasięg: Krakowskie x -260..-240, Chopina/Karłowicza, Podzamcze zach. jezdnia, Plac Zamkowy, Biernackiego, Al. Solidarności, Prusa, Al. Unii Lubelskiej, Turystyczna, Mełgiewska, Rondo Dmowskiego
@@ -4950,7 +4952,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1593 Bieg Seki w trybie walki na pięści przechyla postać pod kątem
 - Ważność: S3 · Zasięg: Seki, tryb walki wręcz (pięści), bieg; pozostałe animacje walki bez uwag
 - Opis: Zgłoszenie użytkownika z gry 18.12: w trybie walki na pięści psuje się animacja biegania, Seki przechyla się pod kątem. Reszta animacji walki bez uwag. Do ustalenia: klip biegu w postawie walki (Mixamo) albo przechył z character-animation/leg-pose nakładany na bieg w walce.
-- Status: w naprawie (PRZYJĘTE 927503fa; PR po spadku otwartych poniżej 8); wcześniej: w naprawie (runda 2 69b0721a, 927503fa; weryfikacja po wolnym slocie); wcześniej: w naprawie (1a47f44b NIE PRZYJĘTE: skok 30° przy starcie/stopie w gardzie, ciosy w ruchu bez pochylenia; runda 2); wcześniej: w naprawie (fix/g1593-bieg-piesci 1a47f44b, weryfikacja); wcześniej: potwierdzone
+- Status: w PR (#1875); wcześniej: w naprawie (PRZYJĘTE 927503fa; PR po spadku otwartych poniżej 8); wcześniej: w naprawie (runda 2 69b0721a, 927503fa; weryfikacja po wolnym slocie); wcześniej: w naprawie (1a47f44b NIE PRZYJĘTE: skok 30° przy starcie/stopie w gardzie, ciosy w ruchu bez pochylenia; runda 2); wcześniej: w naprawie (fix/g1593-bieg-piesci 1a47f44b, weryfikacja); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
 - Fixer 18.12: layFight (fist-clips.ts) kładł obrót klatki postawy na rig.body po pochyleniu biegu, nogi obracały się z ciałem. W ruchu zostaje skręt wokół kręgosłupa, uda w układzie korzenia. Kąty przy speed 7: pięści przed 18-24° w przód / 22-29° w bok, garda 1-7° / 29-36°, pałka 20-26° / 14-19°; po 13,7° / 0° jak bieg bez walki. Kandydaci: przy sprincie bez gardy pięści nie są podniesione (zamierzone?); warstwy pięści mnożą obroty klatki bez over, inaczej niż broń biała.
 - Weryfikator 18.12: bieg prosty we wszystkich trybach (0-0,4° względem zwykłego biegu), kucanie 25-33° -> 0, stanie identyczne co do bitu; zmieniony test nie osłabiony. NIE PRZYJĘTE: still = 1 - speed/0,3 przełącza się w jednej klatce (prędkość na ziemi natychmiastowa), garda: skok tułowia 29,4° start i 31,5° stop (zwykły bieg 13,7°); chestOnTheMove zdejmuje też pochylenie ciosów w ruchu (cross 22-26°/25-39° -> 0, pałka do 30°/56°, ostrze do 24°/62°). Uda przy ruszeniu z postawy walki skaczą 53-60° już na main (zwykły bieg 22°), naprawiane razem w rundzie 2. Sondy scratchpad v-g1593/.
@@ -4992,13 +4994,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Na main 5,9-7,0 min przy limicie 7,25 min (ok. 24 s na zrzut, kolejka GPU SwiftShadera). Każde zwolnienie sceny przy 1280x720 wywraca spec. Zgłoszenie agenta #1854 18.12, dane scratchpad g1121t-ci-*.txt.
 - Status: zgłoszone
 - Pakiet właściciela: e2e (QA)
+- Weryfikator G-1599 18.12: rozrzut fpp desktop na runnerach CI 3,5-7,4 min dla podobnych zmian w jednej rundzie; limit 7,25 min słabo odróżnia regresję od szumu.
 
 ### G-1599 Wskrzeszone komórki z tytułu trzymają szczegółowe siatki spoza pierścienia gry
 - Ważność: S3 · Zasięg: gałęzie z MapCitySlot.park/revive (#1854 fix/g1121-tytul, fix/g1121-rozruch)
 - Opis: Po revive zostaje 9 siatek zbudowanych za tytułem, 7 wyłączonych (props--1:-1, props--1:0, props-2:-1, props-2:0 po 1,3-2,1 mln wierzchołków, map-near--1:*); aktywne props-1:-1 i props-1:0 mają 4% i 7% więcej indeksów niż na main. Przy tym fpp-hands desktop zwalnia ok. 1,6 raza (34-38 s na zrzut wobec 24 s na main), telefon nie. Hipoteza: stare uniqueId zmieniają kolejność rysowania albo pamięć. Zgłoszenie agenta #1854 18.12, scratchpad g1121t-dump-{pr,main}.json.
-- Status: w PR (#1854, 63dfbe71..2a8cd9e2; pomiar czasu w CI, weryfikacja po wolnym slocie); wcześniej: w naprawie (fixer na fix/g1121-tytul, #1854); wcześniej: potwierdzone
+- Status: w PR (#1854, PRZYJĘTE; czeka na czas fpp-hands w CI); wcześniej: w PR (#1854, 63dfbe71..2a8cd9e2; pomiar czasu w CI, weryfikacja po wolnym slocie); wcześniej: w naprawie (fixer na fix/g1121-tytul, #1854); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
 - Fixer 18.12: przyczyna histereza detalu (siatki bliskie do 2x lod.near, upieczony blok propsów nigdy nie zwalniany, zapas 15 m i 10 m, kafle drzew 10 m) przeniesiona przez park/revive. Po clear w pierwszej klatce bez kamery stałej: forgetNear i StreetProps.forgetDetail. Scena przy pierwszym zrzucie fpp-hands: siatki 862 -> 855, trójkąty 11 009 015 -> 10 886 491, lista identyczna z main. Test renderer-title-revive (5,5 s i 3,4 s przy obciążeniu, limit 20 s). Mutacje 7/7. Niewykluczone: starsze uniqueId siatek z tytułu (kolejność rysowania). Kandydat: po wczytaniu zapisu w grze czyszczenie też rusza (drobny koszt przebudowy).
+- Weryfikator 18.12: PRZYJĘTE. Dowód 66/64 i 67/63 siatek na 7a3ec2b9; mutacje 7/7. Szybki start zostaje: clear i pierwsza klatka 7-17 ms (main 1514-1869 ms). Po szybkim ruchu włączonych siatek tyle co na main, bez dziur. Do merge: odczytać czas fpp-hands desktop na 4eb37f12 z CI.
 
 ### G-1600 Ranna Seki cofając się prawie nie kuleje
 - Ważność: S4 · Zasięg: postać gracza, ruch wstecz przy ranach
@@ -5017,6 +5021,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1602 Zmiana broni w biegu szarpie tułowiem o ok. 50° w jednej klatce
 - Ważność: S4 · Zasięg: postać gracza, przełączenie walki wręcz w biegu
 - Opis: Przełączenie rig.melee w biegu: obrót tułowia 49-53° w jednej klatce, tak samo na main. Sonda przełączała flagę od razu, bez animacji wyciągania broni; do sprawdzenia w grze. Zgłoszenie weryfikatora G-1593 18.12, scratchpad v-g1593r2/.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer)
+
+### G-1603 Tysiąclecia/Unii Lubelskiej: długie postoje i zderzenia aut
+- Ważność: S4 · Zasięg: Tysiąclecia/Unii Lubelskiej (1051; 281)
+- Opis: Na main stoi 150-400 pojazdo-s na minutę, do ok. 50 s jednym ciągiem, 1-4 zderzenia na ziarno przy (1047; 282). Może to zawyżać gracz postawiony 25 m na południe na jezdni w sondzie. Ognisko zderzeń także przy Świętoduskiej/Kowalskiej (440; -22) i (584; 368). Zgłoszenie weryfikatora chopina-fix r4 18.12, scratchpad v-r4-junc-*.tsv.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1604 Komórki czekają na siatki bliskie po szybkim ruchu kamery
+- Ważność: S4 · Zasięg: renderer, jakość medium i high
+- Opis: Po 40 klatkach szybkiego ruchu (4 m na klatkę) zostają 4 komórki czekające na siatki bliskie, także na main; do sprawdzenia, czy budowanie nie jest zablokowane. Zgłoszenie weryfikatora G-1599 18.12, scratchpad v-g1599-sonda.txt.
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
