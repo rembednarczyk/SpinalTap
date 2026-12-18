@@ -41,7 +41,8 @@ import { laidZebras, zebraSpots } from "./zebra-fit.ts";
 import { taperedJoins } from "./lane-fit.ts";
 import { lanePlaces, placedPieces, placementOffset } from "./lane-place.ts";
 import { roundJoints } from "./line-buffer.ts";
-import { busStopPosts, chunkBusStops, chunkCarParks, chunkMultiLaneWays, isParkingAisle } from "./kerbside.ts";
+import { stopPosts } from "./bus-stops.ts";
+import { chunkBusStops, chunkCarParks, chunkMultiLaneWays, isParkingAisle } from "./kerbside.ts";
 import { type StreetHalves, streetHalves } from "./street-half.ts";
 import { type LaidWay, type StreetWidths, carriagewaySource, streetWidths } from "./street-section.ts";
 import { WORK_ON_A_WALL, allPois, chunkFlights, chunkFootWays, chunkPois, chunkServiceWays, chunkStepRuns, chunkStreets } from "./labels.ts";
@@ -484,7 +485,7 @@ const generateMap = (
   // All of them, so a building at a chunk's edge gets the same venues whichever chunks are built.
   const venues = assignVenues(allVenues(data, areas), buildings.map((b) => ({ id: b.id, ring: b.ring })));
   const mapped = allVenues(data, areas).filter((v) => chunks.some((c) => inRect(v.at, c.rect)));
-  const kerb = { carParks: areas, busStops: busStopPosts(data, mapLines, areas), aisles: mapLines.filter((l) => isParkingAisle(l.tags)) };
+  const kerb = { carParks: areas, busStops: stopPosts({ data, lines: mapLines, areas }, carriagewayBins, buildings).posts, aisles: mapLines.filter((l) => isParkingAisle(l.tags)) };
   // A building across the map's edge, centred off it, is cut at the edge rather than dropped (G-556);
   // the whole map's districts, so it is cut the same whichever chunks are built.
   const placed = withEdgeCuts(buildings, edgeOutlines(buildings, DISTRICTS.map((d) => d.rect)));
