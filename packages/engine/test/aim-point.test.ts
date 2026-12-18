@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { Vector3 } from "../src/babylon";
+import { Quaternion, Vector3 } from "../src/babylon";
 import { aimLook, aimShot, updateAimTurn } from "../src/renderer/aim-point";
 import { animateRig } from "../src/renderer/characters";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
@@ -14,6 +14,7 @@ import { type Cast, POINTS, arm, cast, heldGun, palmOf } from "./two-hand-cast";
  */
 
 type Kind = "pistol" | "rifle" | "shotgun" | "smg";
+const DEG = 180 / Math.PI;
 
 /** Plays a second aimed at `point` (world) as the views do: the turn, then the rig, then the model and the gun. */
 const aimAt = (c: Cast, point: Vector3, frames = 30): void => {
@@ -89,28 +90,35 @@ describe("hurt, the gun still points at the aim point (G-1594, G-1608)", () => {
     c = await cast("heroine");
   }, 60_000);
 
-  /** Degrees off the point 10 m ahead over the second of 4 s aimed at `speed` (m/s), with the body clips as the views lay them: the mean and the most. */
-  const offMoving = (hurt: number, speed: number): [number, number] => {
+  /** A frame at `z` and `speed` (m/s), `aim` held up (0..1) at `point`, with the body clips as the views lay them. */
+  const step = (i: number, z: number, speed: number, aim: number, point: Vector3 | null): void => {
+    if (point) aimShot(c.rig, { x: 0, y: 1.5, z }, point);
+    updateAimTurn(c.rig);
+    animateRig(c.rig, speed, 1 / 30, 0, { aim });
+    poseLegsFromClips(c.rig, { x: 0, z }, speed, 1 / 30, 0);
+    poseBodyFromClips(c.rig, speed, 1 / 30, 0);
+    c.rig.root.position.z = z;
+    c.models.update(1 / 30, i / 30);
+    c.loadouts.update(c.rig);
+  };
+
+  /** Degrees off the point 10 m ahead over the second of 4 s aimed at `speed` (m/s): the mean and the most, and the head's pitch (up +) on the mean. */
+  const offMoving = (hurt: number, speed: number): [number, number, number] => {
     c.rig.hurt = hurt;
-    let [z, sum, most, n] = [0, 0, 0, 0];
+    let [z, sum, most, head, n] = [0, 0, 0, 0, 0];
     for (let i = 0; i < 120; i++) {
       z += speed / 30;
       const point = new Vector3(0, 1.5, z + 10);
-      aimShot(c.rig, { x: 0, y: 1.5, z }, point);
-      updateAimTurn(c.rig);
-      animateRig(c.rig, speed, 1 / 30, 0, { aim: 1 });
-      poseLegsFromClips(c.rig, { x: 0, z }, speed, 1 / 30, 0);
-      poseBodyFromClips(c.rig, speed, 1 / 30, 0);
-      c.rig.root.position.z = z;
-      c.models.update(1 / 30, i / 30);
-      c.loadouts.update(c.rig);
+      step(i, z, speed, 1, point);
       if (i < 60) continue;
       const off = offTarget(c, point);
       sum += off;
       most = Math.max(most, off);
+      c.rig.head.computeWorldMatrix(true);
+      head += Math.asin(Vector3.Forward().applyRotationQuaternion(c.rig.head.absoluteRotationQuaternion).y);
       n++;
     }
-    return [sum / n, most];
+    return [sum / n, most, (head / n) * DEG];
   };
 
   it.each(["pistol", "rifle"] as const)("%s: aimed on the move and standing, the hurt torso does not lower the gun", async (kind: Kind) => {
@@ -123,6 +131,37 @@ describe("hurt, the gun still points at the aim point (G-1594, G-1608)", () => {
       expect(mean, `hurt ${hurt} moving`).toBeLessThan(2);
       expect(most, `hurt ${hurt} moving, at most`).toBeLessThan(3);
       expect(offMoving(hurt, 0)[0], `hurt ${hurt} standing`).toBeLessThan(still + 1);
+    }
+  }, 60_000);
+
+  it.each(["pistol", "rifle"] as const)("%s: aimed on the move, the hurt head looks ahead as the unhurt one, not up over the straightened torso", async (kind: Kind) => {
+    await arm(c, kind);
+    for (const speed of [1.2, 4.5]) {
+      const fine = offMoving(0, speed)[2];
+      // Before: 5-12° above the unhurt head's.
+      for (const hurt of [0.57, 1]) expect(Math.abs(offMoving(hurt, speed)[2] - fine), `hurt ${hurt} at ${speed} m/s`).toBeLessThan(2);
+    }
+  }, 60_000);
+
+  it("an NPC's aim up in one frame straightens the hurt torso over a few", async () => {
+    await arm(c, "pistol");
+    c.rig.hurt = 1;
+    for (const speed of [0, 2.9]) {
+      let [z, steady, up] = [0, 0, 0];
+      let was: Quaternion | null = null;
+      for (let i = 0; i < 75; i++) {
+        z += speed / 30;
+        step(i, z, speed, i < 60 ? 0 : 1, i < 60 ? null : new Vector3(0, 1.5, z + 10));
+        c.rig.body.computeWorldMatrix(true);
+        const q = c.rig.body.absoluteRotationQuaternion.clone();
+        const turn = was ? 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(was, q)))) * DEG : 0;
+        was = q;
+        if (i >= 30 && i < 60) steady = Math.max(steady, turn);
+        if (i >= 60) up = Math.max(up, turn);
+      }
+      // Before: 21° in the frame it came up, the walk's own up to 5.5° a frame.
+      if (speed === 0) expect(up, "standing").toBeLessThan(5.5);
+      else expect(up - steady, `at ${speed} m/s, over the walk's own`).toBeLessThan(4);
     }
   }, 60_000);
 });

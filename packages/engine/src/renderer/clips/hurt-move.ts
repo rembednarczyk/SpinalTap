@@ -27,7 +27,7 @@ const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
  * The share of the injured clips' forward lean the torso takes on the move: the user's decision of
  * 18.12 (G-1594) halved it, at 30% of health the whole clip bent her 38° on average and 55° mid-step.
  * Only the lean forward or back is scaled; the dip aside with the bad leg's step stays the clip's.
- * Aiming, none of it (`aimShare`).
+ * Aiming, none of it (`straightOf`).
  */
 const HURT_MOVE_LEAN = 0.5;
 
@@ -36,11 +36,28 @@ const HURT_MOVE_LEAN = 0.5;
  * unhurt one, or the arms, which aim before the clips are laid, would hold the gun 20° and more
  * below the target (G-1594, G-1608). The rest of the hurt pose stays.
  */
-export const aimShare = (rig: CharacterRig): number => {
+const aimShare = (rig: CharacterRig): number => {
   if (!rig.aiming || rig.melee) return 0;
   const a = clamp01(rig.aim);
   return clamp01(rig.drawn) * a * a * (3 - 2 * a);
 };
+
+/**
+ * Seconds the hurt torso takes to straighten all the way: an NPC in a fight raises the gun in one
+ * frame (`aim` 0 to 1), and straightened at once the torso turned 21° in it (G-1594).
+ */
+const STRAIGHTEN_SECONDS = 0.15;
+const straight = new WeakMap<CharacterRig, number>();
+
+/** Eases how far the hurt torso straightens towards `aimShare`, by `dt / STRAIGHTEN_SECONDS` at most; once a frame, before the clips are laid. */
+export const easeStraighten = (rig: CharacterRig, dt: number): void => {
+  const to = aimShare(rig);
+  const was = straight.get(rig) ?? to;
+  straight.set(rig, was + Math.sign(to - was) * Math.min(Math.abs(to - was), dt / STRAIGHTEN_SECONDS));
+};
+
+/** How far the hurt torso straightens over the gun now (0..1, `easeStraighten`). */
+export const straightOf = (rig: CharacterRig): number => straight.get(rig) ?? aimShare(rig);
 
 /** The bend about the hips that tilts the body's up as `chest` does (its twist left out), its lean forward `keep` of the clip's. */
 export const bendOf = (chest: Quaternion, keep: number): Quaternion => {
@@ -50,6 +67,19 @@ export const bendOf = (chest: Quaternion, keep: number): Quaternion => {
   const q = new Quaternion();
   Quaternion.FromUnitVectorsToRef(Vector3.Up(), bent, q);
   return q;
+};
+
+/**
+ * `q` with `share` of its lean forward or back taken off, the lean as seen past `frame` (its twist
+ * and its tilt aside kept): a long gun's blade turns the body, and the head's tilt aside then
+ * read as a lean in the body's own frame (G-1594).
+ */
+const leanLess = (q: Quaternion, share: number, frame: Quaternion): Quaternion => {
+  if (share <= 0) return q;
+  const seen = frame.multiply(q).multiply(Quaternion.Inverse(frame));
+  const up = Vector3.Up().applyRotationQuaternion(seen);
+  const less = Quaternion.RotationAxis(Vector3.Right(), -Math.atan2(up.z, up.y) * share).multiply(seen);
+  return Quaternion.Inverse(frame).multiply(less).multiply(frame);
 };
 
 /** The injured walk's and run's chest and head at the legs' `phase`, ahead or back by `heading` (sideways as ahead). */
@@ -75,10 +105,12 @@ export const layHurtMove = (rig: CharacterRig, move: number, speed: number, free
   const hold = sampleBody(BODY_CLIPS.idleHurt, rig.time, true);
   const full = new Quaternion();
   Quaternion.FromUnitVectorsToRef(Vector3.Up(), Vector3.Up().applyRotationQuaternion(f.chest).normalize(), full);
-  const bend = bendOf(f.chest, HURT_MOVE_LEAN * (1 - aimShare(rig)));
+  const k = straightOf(rig);
+  const bend = bendOf(f.chest, HURT_MOVE_LEAN * (1 - k));
   // The head keeps the clip's twist, from the halved bend it then leans as much less as the torso.
-  const head = Quaternion.Inverse(full).multiply(f.chest).multiply(f.head);
+  // Aiming, its lean back over the bent chest goes as the bend does, or it looks up over the gun.
   const before = rotationOf(rig.body).clone();
+  const head = leanLess(Quaternion.Inverse(full).multiply(f.chest).multiply(f.head), k, before);
   const thighs = [rig.legL, rig.legR].map((t) => rotationOf(t).clone());
   const x = layPose(rig, { ...f, chest: bend, head, arms: hold.arms }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
   const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(before);

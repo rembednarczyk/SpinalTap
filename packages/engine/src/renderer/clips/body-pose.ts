@@ -13,7 +13,7 @@ import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { aimShare, bendOf, layHurtMove } from "./hurt-move";
+import { bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
 import { figureSeed, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
@@ -127,7 +127,7 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
     const hurt = hurtIdleOf(rig);
     const f = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
     // Aiming, the torso straightens over the gun (G-1608): the arms were aimed before this bend.
-    const k = aimShare(rig);
+    const k = straightOf(rig);
     const chest = k > 0 ? Quaternion.Slerp(f.chest, bendOf(f.chest, 0), k) : f.chest;
     x = x * (1 - h) + layPose(rig, { ...f, chest }, w * h, freeArms(rig), true);
   }
@@ -272,6 +272,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.hit = null;
   }
   const out = ladderOutFrame(rig, dt);
+  easeStraighten(rig, dt);
   const shift = alive
     ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig), dt) + poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
