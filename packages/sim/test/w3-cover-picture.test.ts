@@ -196,6 +196,27 @@ describe("a W-3 gunner off its feet as it stands up for a burst (G-1481)", () =>
   });
 });
 
+describe("a W-3 gunner up from the floor on its way into cover (G-1497)", () => {
+  it("loaded as it crouches again, its cover goes on in as it would have", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g), 12);
+    for (let i = 0; i < 5; i++) step(sim);
+    sim.world.addComponent(g, "rising", 0.5);
+    until(sim, () => g.rising === undefined, 1);
+    step(sim);
+    step(sim);
+    expect(g.cover?.t ?? 0, "its cover back with its crouch").toBeGreaterThan(0);
+    sim.calmForSave();
+    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
+    const twin = byKey(loaded, g.key!)!;
+    for (let i = 0; i < SIM_HZ / 4 && hiding(g); i++) {
+      step(sim);
+      step(loaded);
+      expect(twin.cover?.t ?? 0, `${i + 1} steps on`).toBeCloseTo(g.cover?.t ?? 0, 6);
+    }
+  });
+});
+
 describe("a W-3 gunner staggered behind its cover (G-1498)", () => {
   /** Staggered once `at` holds: its crouch and its cover stand together for the whole stagger, the cover there all along. */
   const staggered = (at: (g: Entity) => boolean) => {
