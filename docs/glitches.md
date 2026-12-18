@@ -4661,8 +4661,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1535 Bramka build w pnpm gates usuwa packages/app/dist pod równoległym e2e
 - Ważność: S4 · Zasięg: narzędzia: pnpm gates, pnpm e2e
 - Opis: Bramka build w pnpm gates czyści packages/app/dist. Równoległe pnpm e2e (inny agent albo ten sam w drugim terminalu) traci wtedy podgląd i pada niezależnie od zmiany. Do rozważenia: build do katalogu tymczasowego albo blokada współdzielona z e2e. Znalezione przy G-1121.
-- Status: zgłoszone (18.12)
+- Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- PR #1855 (build do <out>/dist; --keep-dist bez zmian). Uwaga: --keep-dist dalej nadpisuje podgląd e2e w tym samym drzewie (z założenia).
 
 ### G-1536 Pole reference w camera-rig publiczne i zapisywalne z zewnątrz
 - Ważność: S4 · Zasięg: engine/camera: camera-rig.ts:115
