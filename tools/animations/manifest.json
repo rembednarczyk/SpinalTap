@@ -502,6 +502,27 @@
       "fps": 15,
       "hipsFrom": "stand"
     },
+    "carryBagIdle": {
+      "file": "Farming Pack/holding idle.fbx",
+      "mode": "pose",
+      "fps": 15
+    },
+    "carryBagWalk": {
+      "file": "Farming Pack/holding walk.fbx",
+      "mode": "pose",
+      "fps": 15
+    },
+    "carryBoxIdle": {
+      "file": "Farming Pack/box idle.fbx",
+      "mode": "pose",
+      "fps": 15
+    },
+    "carryBoxWalk": {
+      "file": "Farming Pack/box walk arc.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "inPlace": true
+    },
     "takeUppercut": {
       "file": "combat/Receive Uppercut To The Face.fbx",
       "mode": "delta",
