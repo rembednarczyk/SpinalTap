@@ -1462,4 +1462,4 @@ Decyzje z 7 dni do 18.12 (96):
 - T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
 - T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
-- T-404 · Czechówka, Podzamcze, Podwale: 13 słupków grupy planu `stops.bus-stop` (kafle 0… · celowe
+- T-413 · Czechówka, Podzamcze, Podwale: 13 słupków grupy planu `stops.bus-stop` (kafle 0… · celowe
