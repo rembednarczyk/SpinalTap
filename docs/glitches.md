@@ -4599,10 +4599,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1538 Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
 - Ważność: S4 · Zasięg: narzędzie deweloperskie lublin-preview
 - Opis: Po G-1121 cz. 2 stała kamera podglądu idzie ścieżką cell-queue.within, która ignoruje slice. Po przesunięciu kamery orbitalnej (klawisze, api.view) wszystkie komórki wchodzące w promień 1500 m budują się w jednej klatce; na main były cięte po kawałku. Gracza nie dotyczy; nie mierzone. Znalezione przy weryfikacji G-1121 cz. 2.
-- Status: w naprawie (runda 2 95cc3969, 3e712ed3, 8332e0fa; weryfikacja po wolnym slocie; potem do #1854); wcześniej: w naprawie (fix/g1538-podglad-slice na fix/g1121-tytul; weryfikacja; do wcielenia w #1854); wcześniej: zgłoszone (18.12)
+- Status: w PR #1854 (PRZYJĘTE r2, wcielone 8332e0fa); wcześniej: w naprawie (runda 2 95cc3969, 3e712ed3, 8332e0fa; weryfikacja po wolnym slocie; potem do #1854); wcześniej: w naprawie (fix/g1538-podglad-slice na fix/g1121-tytul; weryfikacja; do wcielenia w #1854); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 - Weryfikator 18.12: NIE PRZYJĘTE. map-city.ts:267 dzieli na plastry także przebudowę po pierwszym wyborze nazw tablic na nieruchomym tytule; CellQueue.nearest (cell-queue.ts:68, letGoOfNames) zdejmuje wtedy siatki napisów komórkom w kolejce: kamera EYE (146; 2,2; -49), zegar 1 komórka/klatkę, klatki 2-8 bez napisów 3 komórek (326-374 m), baza 0. Poprawka: plastry tylko po ruchu kamery stałej, przebudowa samych signsDirty w zasięgu całością; test, że na nieruchomym tytule żadna komórka nie traci signs (renderer-title-city tego nie sprawdza). Sondy: scratchpad v-g1538-probe2-*.txt.
 - Runda 2 18.12: plastry tylko po ruchu stałej kamery (FixedEye pamięta poprzednią pozycję), stojąca kamera buduje całością. Nieruchomy tytuł: komórki bez napisów w klatkach 1-12 z 3,3,3,3,2,1,1,0.. na 0. Skok 300 m: 8+4 komórki w dwóch klatkach (bez zmian wobec 9fdaf4e5). G-1596 bez zmian. Dowód, mutacje 6/6, bramki 7/7 (scratchpad g1538r2-*).
+- Weryfikator r2 18.12: PRZYJĘTE. Dowód pada/przechodzi, nieruchomy tytuł 0 zdjętych napisów w 10 klatkach, skok 300 m tnie jak main przed G-1121 cz. 2, gra/metro/ładowanie bez FixedEye. Uwaga: JSDoc FixedEye.moved nieścisły (kończy plastry tylko przy at = null). Wcielone fast-forward do fix/g1121-tytul, #1854 709c0211.
 
 ### G-1541 Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - Ważność: S4 · Zasięg: Kanał, kanal-patrols.ts:98, tablica ACTOR_SPOT_SHIFT
