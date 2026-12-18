@@ -71,6 +71,7 @@ Sabotaż `sabotage` (kontrakt `w3_hall`, ADR-0082 §1–§2, `tessen-w3/mission.
 - Cicha Q1: kolektor, piwnica, schody A na linię podzespołów albo schody B do warsztatu W2, korytarz S, drzwi hali 2512 albo 2546, aleja, korytarz N, drzwi serwerowni (2566; 432). Osłony: taśmy 1,2 m (kucanie), podstawy ramion 1,8 m, palety 1,4 m.
 - Cicha Q2: drabina rurociągu na zachodnim brzegu, chodnik +10, podest wieży, kładka na dach N, około 64 m po dachu między agregatami chłodzenia, właz. Pułapka: obserwator w kabinie wieży widzi dach i plac odbioru.
 - Głośna: zbrojownia S od korytarza S (drzwi zewnętrzne (2552; 396) są na razie zamkniętym skrzydłem). Fale wchodzą ze śluz od zachodu i z placu odbioru od północy.
+- Punkty osłon strzelców (ADR-0089 etap 7a, `content/tessen-w3/cover.ts`): osiem niskich za taśmami, w połowie między podstawami ramion (x 2520, 2528, 2536, 2544): cztery w zatoce S na z 409,3 twarzą na północ, cztery w zatoce N na z 426,7 twarzą na południe. Fala ze śluz kuca za taśmą i wychyla się na serię nad aleję produkcyjną; gracz na alei zachodzi ją z boku albo od końca taśmy.
 - Ucieczka: śluzy na zachodni plac i do furtki, metro A Nabrzeże (wejście na pasie publicznym, peron pod magazynem S). Tor suwnicy N +12 (drabina (2520; 429,3)) to punkt widokowy nad linią.
 - Kryjówki ciał: szafki w szatni piwnicy i w śluzach, skrzynie części w magazynach, kontener na placu odbioru.
 
