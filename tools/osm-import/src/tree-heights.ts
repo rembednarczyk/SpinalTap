@@ -2,7 +2,7 @@
  * The heights of the city's trees (G-422, T-195; audit of ADR-0077 14.11, gap 4), metres from the
  * ground to the crown's top, by one rule for every tree rather than a table of some: OSM `height`
  * where the node has one (the oaks of Plac Litewski, pomniki przyrody); else, for the furniture's
- * trees (`measureCityTree`), the height of GUGiK's 3D tree within `MATCH_REACH` of it (decision of
+ * trees (`furnitureTreeVariant`), the height of GUGiK's 3D tree within `MATCH_REACH` of it (decision of
  * 18.12: GUGiK sizes the trees the game stands, it adds and takes none); else the highest NMPT less
  * NMT within `CROWN_REACH` of the tree (`data/gugik/nmpt`, `pnpm gugik:nmpt`), leaving out the cells
  * within `OFF_ROOF` of a building's outline (eaves and facades, not crowns), clamped to
@@ -27,6 +27,9 @@ import {
 } from "../../../packages/core/src/world/trees.ts";
 import { type Chm, highestAround, loadChms } from "../../gugik/src/nmpt.ts";
 import type { GugikTrees } from "../../gugik/src/trees.ts";
+import { treeSpeciesOf } from "./tree-species.ts";
+
+export type { GugikTrees };
 import type { FurniturePoint } from "./furniture.ts";
 import type { Pt } from "./geometry.ts";
 import type { Tags } from "./osm.ts";
@@ -84,11 +87,7 @@ export const measureTree = (site: Site, p: Pt, tags: Tags | undefined, chms: rea
   return { height: inRange(top), from: "nmpt" };
 };
 
-/**
- * The height of a tree of the furniture (`props-gen`): `measureTree` over the city's extracts, with GUGiK's `trees`
- * in the last placement only (`props-crowns.ts`): the crowns' rule reads the trees as the surface model sizes them.
- */
-export const measureCityTree = (site: Site, p: Pt, tags: Tags | undefined, trees?: GugikTrees): TreeHeight | null => measureTree(site, p, tags, cityChms(), OFF_ROOF, trees);
+
 
 /** `tags` with the OSM `height` of the extract's trees (`furniture.json`, its detail) where they have none. */
 export const withTreeHeights = (tags: ReadonlyMap<string, Tags>, points: readonly FurniturePoint[]): ReadonlyMap<string, Tags> => {
@@ -147,3 +146,12 @@ export const treeVariant = (site: Site, p: Pt, seed: number, species: number | u
   const narrow = TREE_SPREADS.map((w) => narrowTreeVariant(v, w)!);
   return narrow.find((n) => crownClear(site, p, n)) ?? narrow[narrow.length - 1]!;
 };
+
+/**
+ * The variant of a tree of the furniture (`props-gen`) from its seed and OSM `tags`: its species
+ * (`tree-species.ts`), its height measured over the city's extracts (`measureTree`), with GUGiK's
+ * `trees` in the last placement only (`props-crowns.ts`: the crowns' rule reads the trees as the
+ * surface model sizes them, so GUGiK neither adds a tree nor takes one).
+ */
+export const furnitureTreeVariant = (site: Site, p: Pt, seed: number, tags: Tags | undefined, trees?: GugikTrees): number =>
+  treeVariant(site, p, seed, treeSpeciesOf(tags), measureTree(site, p, tags, cityChms(), OFF_ROOF, trees)?.height ?? null);
