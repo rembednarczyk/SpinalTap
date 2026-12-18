@@ -112,7 +112,15 @@ export class HudSync implements ContractIntents {
 
   /** The player fought within a few seconds or is hunted: the contextual HUD shows. */
   get inCombat(): boolean {
-    return !isCalm(this.deps.sim()) || this.deps.wave1.fighting || this.deps.wave1.hunted;
+    return this.fightOn || this.deps.wave1.hunted;
+  }
+
+  /**
+   * A fight on, the heat aside: the wait window reads the heat itself and refuses it as a pursuit,
+   * so a chase the HUD knows of (a load since G-1515) must not count as a fight there.
+   */
+  get fightOn(): boolean {
+    return !isCalm(this.deps.sim()) || this.deps.wave1.fighting || this.deps.wave1.engaged;
   }
 
   /** A new game or a load: the views were cleared and the district is the new one's. */
