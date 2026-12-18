@@ -4429,13 +4429,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12: część (1) w PR #1840; reszta czeka na zapis t osłony (jak G-1500).
 - 18.12 część 1 (t kucania po wczytaniu w ukryciu) scalona #1840 df936310; reszta i G-1500 przy podbiciu wersji zapisu.
 
-### G-1499 Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
-- Ważność: S4 · Zasięg: engine hala W-3 (taśmy, ramiona, suwnica), migawki e2e
-- Opis: Fixer G-1482 (18.12): jednostki na taśmie, ramiona, suwnica i strażnicy na alejce ruszają się przy zamrożonej grze (ok. 1,2% pikseli klatki); każda migawka W-3 potrzebuje maski. Przy okazji: dwaj strażnicy Tessenu na alejce poza falą bez tagu kontraktu (sprawdzić, czy zamierzone).
-- Status: w PR #1836; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: engine
-- Fixer 18.12 (7691d3ae): W3View.update na figures; ruch w zamrożonej klatce 1,70% → 0. Maska w #1833 zostaje: faza linii zależy od sekund klatek sprzed simClock(true) (W3View.time od startu renderera); usunięcie wymaga podawania czasu symulacji do frame (Infra). Iskry spawania (ParticleSystem) dalej na zegarze Babylona. Strażnicy na alejce to W3_TECHNICIANS (ADR-0082 §3.6), zamierzone. W specu #1833 c1-w1 i c1-w2 wracają po sim.world.remove (opis „dwaj usunięci” nieprawdziwy).
-
 ### G-1500 Osłona wraca po wczytaniu w oknie po wstaniu z ziemi w peek
 - Ważność: S4 · Zasięg: strzelcy W3 w osłonie
 - Opis: Po wstaniu z ziemi w fazie peek kuc schodzi jeszcze ok. 0,3 s, a osłony już nie ma. Zapis w tym oknie po wczytaniu odtwarza osłonę, której oryginał nie ma (startAt z G-1481). Znalezisko poboczne G-1498.
@@ -4708,6 +4701,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 weryfikator PRZYJĘTE (lokalność 0 różnic dla 5 dzielnic, dowód pada/przechodzi, limity bez wybuchu, cięcie BARRIER_CUTS płot 40 podzamcze-0-1 przez szafkę zamierzone). Regresje wyglądu do poprawy przed PR: pary włazów 3,3–5 m na stykach kawałków, kosze z kwiatami bez rytmu co druga latarnia; fixer w toku. Zostaje: chunki stykające się z nową dzielnicą zmieniają słupki, latarnie, drzewa z grup z punktami (osobne zjawisko).
 - 18.12 runda 2 (75e6ee92..c16cf898): włazy i kosze z kwiatami co najmniej 15 m, kosz naprzemiennie po stronach rzędu, ostatni punkt w kluczu tylko na rozwidleniach; sim 360b86b1: kosz odchodzi z latarnią zdjętą przez grę. Włazy 185 (0 par <15 m), kosze 85 (0). Ponowna weryfikacja w toku.
 - 18.12 weryfikator r2 PRZYJĘTE z uwagami (v1551b-raport): U1 lokalność w obrębie grupy kandydatów poniżej 15 m (Podzamcze ok. 59 m), U2 brak przypadku 10–15 m w teście, U3 PIECE_REACH bez BASKET_REACH, U4 scalić main. Poprawki U1–U4 w toku, potem kurator i PR.
+- 18.12 U1–U4 zrobione (5e4ffbce merge main, 8884d971 PIECE_REACH, bee05b8f test 14,2 m, d8be73eb opis); bramki 7/7, mutacje 15→14 padają. Kurator w toku, potem PR.
 
 ### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
 - Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
