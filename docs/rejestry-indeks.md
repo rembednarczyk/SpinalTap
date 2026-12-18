@@ -47,7 +47,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 18.12 (102):
+Decyzje z 7 dni do 18.12 (101):
 - 18.12 · Hasze i tryb nocny (18.12)
 - 18.12 · Stragan na Placu Litewskim jako tło (18.12, ADR-0128 e4, wybór zalecany, tryb nocny)
 - 18.12 · Drzewa 3D GUGiK (18.12, wybór zalecany, tryb nocny)
@@ -58,7 +58,6 @@ Decyzje z 7 dni do 18.12 (102):
 - 18.12 · Archiwum wdrożonych ADR-ów (18.12)
 - 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
 - 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
-- 18.12 · Chodnik z OSM przed jezdnią BDOT10k do 1 m (18.12, G-1350)
 - 18.12 · Ogień przez postacie na linii strzału (18.12, G-1531, ADR-0089/0116)
 - 18.12 · Stół Tetsu jak stół z Grodzkiej (18.12, G-1529)
 - 18.12 · Tło ekranu tytułowego tylko w kadrze (18.12, G-1121)
@@ -859,7 +858,7 @@ Decyzje z 7 dni do 18.12 (102):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (221: data · początek wpisu)
+## Decyzje (220: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1076,14 +1075,13 @@ Decyzje z 7 dni do 18.12 (102):
 - 18.12 · Archiwum wdrożonych ADR-ów (18.12)
 - 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
 - 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
-- 18.12 · Chodnik z OSM przed jezdnią BDOT10k do 1 m (18.12, G-1350)
 - 18.12 · Ogień przez postacie na linii strzału (18.12, G-1531, ADR-0089/0116)
 - 18.12 · Stół Tetsu jak stół z Grodzkiej (18.12, G-1529)
 - 18.12 · Tło ekranu tytułowego tylko w kadrze (18.12, G-1121)
 - 18.12 · Zderzenie uszkadza oba auta (18.12, ADR-0130)
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 
-## Topografia (400: ID · miejsce · status)
+## Topografia (399: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1482,6 +1480,5 @@ Decyzje z 7 dni do 18.12 (102):
 - T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
 - T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
-- T-410 · Krakowskie, Radziwiłłowska w914787972 (krakowskie-0-1, x −87…−45, z 110,5–121,5… · do poprawy, G-1524
-- T-411 · Czechówka i Podzamcze: Probostwo w85577844 (351–543; 676–480) i w1086233345 (34… · celowe
-- T-412 · Czechówka, Szewska w177535720 przy chodniku w1054482092 (x 375–421, z 218–264),… · do poprawy, G-1351
+- T-404 · Nabrzeże, nabrzeze-1-1 (kafel 10_1): rów w995914397 (`waterway=stream`), (2591;… · celowe
+- T-406 · Czechówka, Dolina Czechówki: czechowka-0-1, czechowka-1-1, czechowka-1-0 (kafle… · do poprawy
