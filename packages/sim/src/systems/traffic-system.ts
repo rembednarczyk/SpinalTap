@@ -275,10 +275,14 @@ const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, que
   }
 };
 
-/** Does `self` give way to the body of `o` crossing its way, as `giveWayToBody` reads it from the crossing (G-1458)? */
-const waitsForBody = (self: Vehicle, o: Vehicle): boolean => {
-  const met = bodiesMeet(self, reachOf(self), o, CROSS_LOOK);
-  return met !== null && !goesFirst(self, met.a, o, met.b);
+/**
+ * Does `o` stand giving way to the body of `self` crossing its way, as `giveWayToBody` reads it from the crossing
+ * (G-1458), the way of `self` clear of it where it stands? Not one still braking: it may not stop short of it.
+ */
+const standsForBody = (o: Vehicle, self: Vehicle, reach: number): boolean => {
+  if (o.vehicle.v > 0 || bodiesMeet(self, reach, o, 0)) return false;
+  const met = bodiesMeet(o, reachOf(o), self, CROSS_LOOK);
+  return met !== null && !goesFirst(o, met.a, self, met.b);
 };
 
 /**
@@ -342,9 +346,9 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
       const allowed = out.allowed;
       const player = out.player;
       yieldAtCrossing(self, o, pose, ox, oz, out);
-      // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one giving way to
-      // its body (G-1458): that one stands on its line short of it, and waiting for each other the two stood for good.
-      if (out.allowed < allowed && (!waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) || waitsForBody(o, self))) {
+      // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one standing on
+      // its line short of its body, giving way to it (G-1458): waiting for each other, the two stood for good.
+      if (out.allowed < allowed && (!waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) || standsForBody(o, self, reach))) {
         out.allowed = allowed;
         out.player = player;
       }
