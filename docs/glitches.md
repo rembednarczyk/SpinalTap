@@ -4986,7 +4986,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1599 Wskrzeszone komórki z tytułu trzymają szczegółowe siatki spoza pierścienia gry
 - Ważność: S3 · Zasięg: gałęzie z MapCitySlot.park/revive (#1854 fix/g1121-tytul, fix/g1121-rozruch)
 - Opis: Po revive zostaje 9 siatek zbudowanych za tytułem, 7 wyłączonych (props--1:-1, props--1:0, props-2:-1, props-2:0 po 1,3-2,1 mln wierzchołków, map-near--1:*); aktywne props-1:-1 i props-1:0 mają 4% i 7% więcej indeksów niż na main. Przy tym fpp-hands desktop zwalnia ok. 1,6 raza (34-38 s na zrzut wobec 24 s na main), telefon nie. Hipoteza: stare uniqueId zmieniają kolejność rysowania albo pamięć. Zgłoszenie agenta #1854 18.12, scratchpad g1121t-dump-{pr,main}.json.
-- Status: potwierdzone
+- Status: w naprawie (fixer na fix/g1121-tytul, #1854); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
