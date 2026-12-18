@@ -191,13 +191,12 @@ describe("the scenes' models on the paving (G-1490, G-1492, G-1501)", () => {
     const models = ROOM_DETAILS.flatMap((r) => r.items.filter((i) => i.prop === "room-detail").map((i) => ({ name: `${r.name}/${keyOf(i)}`, i }))).filter(
       ({ name }) => ON_SOLID.has(name) || OVER_SOLID.has(name),
     );
-    expect([...OVER_SOLID].filter((n) => !models.some((m) => m.name === n))).toEqual([]);
     const vertices = modelVertices(new Set(models.map(({ i }) => keyOf(i))));
     const sunk = models.flatMap(({ name, i }) => {
       const { depth, at } = sunkOffSolid(i, vertices.get(keyOf(i))!);
       return depth > SINK ? [`${name} at ${i.x.toFixed(2)},${i.z.toFixed(2)}: ${(depth * 100).toFixed(1)} cm under the paving at ${at}`] : [];
     });
-    expect(sunk).toEqual([]);
+    expect({ sunk, missing: [...OVER_SOLID].filter((n) => !models.some((m) => m.name === n)) }).toEqual({ sunk: [], missing: [] });
   });
 
   it("stands every model on W-3's factory floor on its top, none sunk in it from the halls' floor", () => {
