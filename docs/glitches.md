@@ -4668,6 +4668,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Diagnoza 18.12: schody do Sądu Okręgowego, podest +1,6 m w węźle siatki 2,5 m, punkt 2,08 m od pasa dostaje +0,089 m z interpolacji. Kod obiecuje teren mapy od jednej komórki (2,5 m), test wymaga 2 m. Opcje: komórka 1,25 m pod schodami z rampą (map:przelicz) albo sprawdzenie danych przez kuratora. Czeka na decyzję.
+- 18.12 decyzja użytkownika (a): komórka 1,25 m pod schodami z rampą.
 
 ### G-1545 Auta w skośnym pasie w55897048 stoją pod złym kątem po imporcie Chopiny
 - Ważność: S4 · Zasięg: Krakowskie Przedmieście, pas skośny przy x -170
@@ -4682,6 +4683,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Diagnoza 18.12: zderzenie nie przy 3 Maja, tylko dwa trolejbusy z naprzeciwka na Krakowskim (-246; -68): pasy 3,2 m od siebie, uskok osi 0,6 m na 6 m (przesunięcie z orto drogi w154962958 schodzi do zera na węźle wspólnym z niepomierzoną w300663416); goesFirst przy remisie oddaje pierwszeństwo po id, ustępujący staje ciałem na drodze. Ziarna 1–30: 11, 14 (-112; -59) i 29 (miejsce G-075, 3 zderzenia). Opcje: rampa bez uskoku w imporcie (map:przelicz) albo zmiana reguły pierwszeństwa (pomiar G-744, G-999, G-1081). Czeka na decyzję.
+- 18.12 decyzja użytkownika (a): rampa bez uskoku w imporcie (docs/decyzje.md).
 
 ### G-1547 Plan pasów po metrze do Nabrzeża i z powrotem różni się od startowego po imporcie Chopiny
 - Ważność: S4 · Zasięg: engine: lane-planner
@@ -4751,6 +4753,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kostki w pozie z 3.12 na 0,318 m przy biodrach 0,33 m; w prawdziwym aucie pięta 15–20 cm pod biodrem. Przez to car-seat-model wymaga podłogi 0,2–0,2156 m, a sonda seatFaults poniżej 0,18 m: nie da się spełnić obu, część podłogowa G-1106 zostaje otwarta. Propozycja weryfikatora ADR-0131 E1: car-seat-model mierzy podłogę pod stopami i porównuje z górą siedziska; podłoga pod siedziskiem ok. 0,17 m, siedzisko ok. 0,20 m. Zmiana pozy wymaga decyzji użytkownika (poza z 3.12).
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: engine
+- 18.12 decyzja użytkownika: obniżyć stopy w pozie Driving.
 
 ### G-1558 Środek siedziska Kozła GT w kolorze wykładziny zamiast skóry
 - Ważność: S4 · Zasięg: veh-koziol-hi, widok przez otwarte drzwi
