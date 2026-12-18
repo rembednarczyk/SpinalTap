@@ -4447,6 +4447,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: .github
 
+### G-1492 Modele bez bryły w innych scenach stoją na groundY pod podniesionym brukiem
+- Ważność: S3 · Zasięg: ok. 25 modeli w kilku scenach (t1, t2, ryokan, garaż, dzielnica pizzy, hebi, po-far)
+- Opis: Po G-1490 (myjnia, brama) ten sam błąd w innych scenach: modele bez bryły na groundY, bruk rysowany na surfaceY 4-16 cm wyżej, część modelu schowana. Przykłady: t2 (4), t1 butts i stools, rd-ry-sake, rd-gr-litter, rd-dp-ramen, rd-pz-metro-lamp, latarnie hebi-bulbs (16 cm), teleskop po-far. Lista: raport fixera G-1490. Poprawka: wzorzec laid z brama-detail.ts i test scene-models-paving rozszerzony na wszystkie sceny.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
