@@ -16,6 +16,7 @@ import { interactionSystem } from "./interaction-system";
 import { interiorSystem } from "./interior-system";
 import { interpolationSystem } from "./interpolation-system";
 import { ladderSystem } from "./ladder-system";
+import { coverSystem } from "./cover-system";
 import { itemSystem } from "./item-system";
 import { movementSystem } from "./movement-system";
 import { playerControlSystem } from "./player-control-system";
@@ -87,6 +88,7 @@ export {
 } from "./player-control-system";
 export { FALL_DAMAGE_PER_METRE, FALL_SAFE_HEIGHT, GRAVITY, HARD_LANDING_HEIGHT, MANTLE_REACH, MANTLE_TIME, fallDamage } from "./movement-system";
 export { CLIMB_SPEED, grabLadder } from "./ladder-system";
+export { ENTER_COVER_TIME, EXIT_COVER_TIME } from "./cover-system";
 export {
   DASH_COOLDOWN,
   DASH_EXIT_SPEED,
@@ -136,6 +138,8 @@ export { GRAB_TIME, TAKEDOWN_BACK_CONE, TAKEDOWN_REACH, TAKEDOWN_TIME, takedownC
  * the traffic, which sees the car where this step left it.
  * ADR-0066: the difficulty first, so a profile that waited for the end of a fight is in force for
  * the whole of the next step.
+ * ADR-0129: the cover after the AI (it reads the gunners' cover tactic of this step), before the
+ * movement.
  */
 export const createSystems = (): readonly System[] => [
   difficultySystem,
@@ -157,6 +161,7 @@ export const createSystems = (): readonly System[] => [
   sniperAiSystem,
   createCivilianAiSystem(),
   escortAiSystem,
+  coverSystem,
   elevatorSystem,
   doorSystem,
   shuttleSystem,
