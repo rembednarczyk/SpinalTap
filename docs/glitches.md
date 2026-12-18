@@ -4651,6 +4651,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Diagnoza 18.12: schody do Sądu Okręgowego, podest +1,6 m w węźle siatki 2,5 m, punkt 2,08 m od pasa dostaje +0,089 m z interpolacji. Kod obiecuje teren mapy od jednej komórki (2,5 m), test wymaga 2 m. Opcje: komórka 1,25 m pod schodami z rampą (map:przelicz) albo sprawdzenie danych przez kuratora. Czeka na decyzję.
 - 18.12 decyzja użytkownika (a): komórka 1,25 m pod schodami z rampą.
 - 18.12 b22cb911 STEPS_CELL 1,25 m (flightGrid z parametrem, laidWith); test flight-ramps padał 0,056; ground-cut stare-miasto-0-0 zmieniony 55fa529c. Weryfikator i kurator w toku.
+- 18.12 weryfikator PRZYJĘTE: ground-cut stare-miasto-0-0 dalej 0 cięć, zmiana skrótu uzasadniona; rekwizyty 1–4 cm zgodnie z terenem.
 
 ### G-1545 Auta w skośnym pasie w55897048 stoją pod złym kątem po imporcie Chopiny
 - Ważność: S4 · Zasięg: Krakowskie Przedmieście, pas skośny przy x -170
@@ -4667,6 +4668,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Diagnoza 18.12: zderzenie nie przy 3 Maja, tylko dwa trolejbusy z naprzeciwka na Krakowskim (-246; -68): pasy 3,2 m od siebie, uskok osi 0,6 m na 6 m (przesunięcie z orto drogi w154962958 schodzi do zera na węźle wspólnym z niepomierzoną w300663416); goesFirst przy remisie oddaje pierwszeństwo po id, ustępujący staje ciałem na drodze. Ziarna 1–30: 11, 14 (-112; -59) i 29 (miejsce G-075, 3 zderzenia). Opcje: rampa bez uskoku w imporcie (map:przelicz) albo zmiana reguły pierwszeństwa (pomiar G-744, G-999, G-1081). Czeka na decyzję.
 - 18.12 decyzja użytkownika (a): rampa bez uskoku w imporcie (docs/decyzje.md).
 - 18.12 diagnoza poprawiona: w300663416 pomierzona, obie drogi -0,6 m BDOT10k, rampa 0,1 do węzła x -242 dawała V pasa (zgięcie 0,216 rad). Poprawka b0ea0e31 runOnEnds (średnie przesunięcie na styku dróg tej samej nazwy, 51 końców); test traffic-lane-run-on. Weryfikator i kurator w toku.
+- 18.12 weryfikator PRZYJĘTE (v1546-raport): 51 dróg/56 końców, wszystkie orthoPieces, koniec bitowo wspólny, skręt do 6,7°; ziaren z kolizją w przeglądzie shifted 1–40 tyle samo (9), Krakowskie x -242 czyste.
 
 ### G-1547 Plan pasów po metrze do Nabrzeża i z powrotem różni się od startowego po imporcie Chopiny
 - Ważność: S4 · Zasięg: engine: lane-planner
@@ -4859,8 +4861,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1578 Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
 - Ważność: S3 · Zasięg: Chopina, Karłowicza (-296; -195)
 - Opis: Bez przesunięcia pasów zderzenie w ziarnach 12, 15, 28, 31, 32, 38; stąd porażka traffic-bodies-shifted ziarno 28 również na bazie chopina-fix e0a610c3 (znalezione przy G-1546).
-- Status: zgłoszone (18.12)
+- Status: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 weryfikator: na chopina-fix traffic-bodies-shifted ziarno 28 pada (35/36), na origin/main 24/24 zielone. BLOKUJE PR Chopiny; fixer na chopina-fix po kuratorze.
 
 ### G-1579 Ruch z 3 Maja w Kołłątaja zderza się z końcem pasa Krakowskiego
 - Ważność: S3 · Zasięg: skrzyżowanie 3 Maja/Kołłątaja (-112; -59)
