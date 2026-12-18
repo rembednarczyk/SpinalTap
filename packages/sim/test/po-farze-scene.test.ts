@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FARA_BENCHES, FARA_STEPS_BULB, FARA_TELESCOPE, PO_FARZE_DETAIL, PO_FARZE_LAMPS, SCENE_LAMP_GROUPS, WORLD_SCENERY, groundY, inBuilding, nearestWall, surfaceY } from "../src";
+import { FARA_BENCHES, FARA_STEPS_BULB, FARA_TELESCOPE, PO_FARZE_DETAIL, PO_FARZE_LAMPS, SCENE_LAMP_GROUPS, WORLD_SCENERY, inBuilding, nearestWall, surfaceY } from "../src";
 import { LUBLIN_CHUNKS } from "../src/content/lublin";
 
 /*

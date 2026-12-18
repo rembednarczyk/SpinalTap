@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES } from "@seki/core";
 import { GRODZKA_LANTERN, KANAL_PROPS, RYNEK_DETAIL, RYNEK_FURNITURE, RYNEK_VENDING, TETSU_TABLE, WORLD_SCENERY, inBuilding, nearestWall } from "../src";
 import { ENCOUNTERS } from "../src/content/encounters";
-import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { surfaceY } from "../src/content/lublin/terrain";
 
 /*
  * The Rynek after its card (`docs/lokacje/rynek.md`, ADR-0102 point 5): Tetsu's table drawn where its solid stands, the
