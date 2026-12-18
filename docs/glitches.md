@@ -4390,26 +4390,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
-### G-1492 Modele bez bryły w innych scenach stoją na groundY pod podniesionym brukiem
-- Ważność: S3 · Zasięg: ok. 25 modeli w kilku scenach (t1, t2, ryokan, garaż, dzielnica pizzy, hebi, po-far)
-- Opis: Po G-1490 (myjnia, brama) ten sam błąd w innych scenach: modele bez bryły na groundY, bruk rysowany na surfaceY 4-16 cm wyżej, część modelu schowana. Przykłady: t2 (4), t1 butts i stools, rd-ry-sake, rd-gr-litter, rd-dp-ramen, rd-pz-metro-lamp, latarnie hebi-bulbs (16 cm), teleskop po-far. Lista: raport fixera G-1490. Poprawka: wzorzec laid z brama-detail.ts i test scene-models-paving rozszerzony na wszystkie sceny.
-- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- Weryfikator G-1490 (18.12): overSolid w scene-models-paving.test.ts liczy prostokąt otaczający wszystkie pryzmaty bryły, na Bramie warunek dumpster-nad-bryłą zawsze prawdziwy; rd-cw-bay (płaski 7 × 5,4 m) na krawędzi z=-2,6 nadal ok. 21% śladu pod brukiem (teren +12–15 cm). Przy poprawce G-1492 zaostrzyć overSolid do pryzmatów.
-- 18.12 fixer: rd-kb-crates, rd-kb-scooter (koi-back) i rd-lit-bent-lamp stoją na surfaceY nad własną bryłą, wbrew regule dla modeli z bryłą; do decyzji, czy reguła ich dotyczy. W tessen-office ławka i krzesło na groundY pod blokiem biura, niesprawdzone.
-- 18.12 weryfikator: NIE PRZYJĘTE. laid(rd-t1-stools) podnosi też rzeczy na ladzie okienka (bryła fumiko-p0.ts:26): wiszą 8 cm nad ladą; trzeba podzielić model. Do obejrzenia: koi-back/rd-kb-canopy na groundY-1,2 cm pod brukiem 8 cm (test bierze tylko modele do 1 cm od groundY), rd-w3-barrel (sink pod trawą +4 cm), rd-gr-downpipe (8 cm względem rynny kładki), siedzący NPC (Fumiko na stołku, czujka Hebi, Kiku) na groundY przy siedziskach 8 cm wyżej.
-- 18.12: r2 PRZYJĘTE, PR #1837. Weryfikator r2: rd-kb-crates i rd-kb-scooter (koi-back) 8 cm nad własną bryłą potwierdzone sondą (nierozstrzygnięte); rd-gr-downpipe 8 cm ponad rynnę kładki na 4,6 m, do obejrzenia na zrzucie Grodzkiej.
-
 ### G-1493 flight-walk nie testuje boku odcinka 3 strony −1 (płaski pomost)
 - Ważność: S4 · Zasięg: packages/sim/test/flight-walk.test.ts, odcinek 3, strona −1, 0.3–0.9
 - Opis: Fixer G-1489 (18.12): na odcinku 3 po stronie −1 przy 0.3–0.9 jest płaski pomost bez boku w zasięgu 4 m; pchnięcia przechodzą przez oś i spełniają kryterium odległości, ale ściany boku tam nie sprawdzają. Luka pokrycia testu, nie błąd gry.
 - Status: zgłoszone (18.12)
-- Pakiet właściciela: sim
-
-### G-1494 Skrytka KANAL_ALLEY_STASH i para BAY_DRAIN pod podniesionym brukiem
-- Ważność: S4 · Zasięg: packages/sim district-kanal.ts:179 (skrytka), myjnia BAY_DRAIN
-- Opis: Weryfikator G-1490 (18.12): skrytka KANAL_ALLEY_STASH stoi na groundY, 9 cm pod kartonem rd-bk-behind, na którym wg modelu leży torba; para z odpływu myjni BAY_DRAIN startuje 10 cm pod posadzką, która po G-1490 leży na surfaceY.
-- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1496 Korony drzew szersze niż w GUGiK (promień 1,47 zasięgu w medianie)
@@ -4779,12 +4763,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S3 · Zasięg: stare-miasto-1-1 (613,5; 95,6), jeden budynek, widoczny od Podwala i Zamku
 - Opis: W grze płyta 5,1 m (stopa y −4,6, wierzch 0,5) wśród sąsiadów 12–14 m; powinno być ok. 16 m, wierzch y ok. 11,5 (LoD1 2024, NMPT EVRF p50 11,6; ortofoto 2025-04: jeden dach z lukarnami, bez podwórza). Pomiar T-269 z 12.11 brał starsze pokrycie DSM_PL-KRON86-NH. Poprawka: usunąć wpis w66293276 z tools/osm-import/src/corrections-surface.ts (budynek wraca do LoD1). Proponowana kontrola: każdy wpis SURFACE_TOPS porównany z data/gugik/nmpt, mediana wierzchu w obrysie zgodna z top do 1,5 m (baza 1). Kurator 18.12, sondy w scratchpadzie topo-rybna13/.
 - Status: w PR (#1867); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools
-
-### G-1566 test:related nie uznaje za asset pliku .json czytanego z dysku poza public/ i data/
-- Ważność: S4 · Zasięg: tools/test-related; np. tools/assets/sources.json czytany przez packages/app/test/credits.test.ts
-- Opis: isAsset (G-1556) obejmuje pliki w packages/*/public/ i data/ oraz rozszerzenia binarne; .json poza tymi folderami czytany readFileSync nie wiąże się z testem, więc zmiana sources.json nie wybiera credits.test.ts. Znalezione przy G-1559.
-- Status: w PR #1871; wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1568 Tabela BUILDING_SURFACE skanu z nieaktualnego NMPT KRON86
