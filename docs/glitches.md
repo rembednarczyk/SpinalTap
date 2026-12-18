@@ -4595,13 +4595,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
 - Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
 - Opis: Pasażer strzela zawsze z prawego okna (window-gunner.ts), a graczka w pościgu bywa zwykle po lewej: w scenariuszu Grafu 4 z 4 smug przechodziło przez własny radiowóz. Poprawka: okno po stronie graczki (windowOf ze znakiem strony). Znalezione przy weryfikacji 6c2.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (nad #1850, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 decyzja użytkownika (AskUserQuestion): zacząć przed scaleniem #1850, na jego gałęzi, osobny PR po scaleniu.
 
 ### G-1531 Strzały wrogów trafiają cywilów i strażników na linii ognia
 - Ważność: S3 · Zasięg: AI walki: strzelcy piesi i strzały z okna radiowozu
 - Opis: hitscan bierze każdą postać z ciałem i zdrowiem; w AI nie ma kontroli ognia bratobójczego. Sonda: postać w połowie odcinka okno–graczka dostała 27 punktów z 3 strzałów. Do decyzji: sprawdzać linię przed strzałem (clearShot bez postaci) albo przyjąć jako zamierzone. Znalezione przy weryfikacji 6c2.
-- Status: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (nad #1850, 18.12); wcześniej: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 decyzja użytkownika: Tessen nie strzela przez swoich i unika cywili, gangi bez kontroli (docs/decyzje.md). Naprawa po scaleniu #1850 (window-gunner).
 
