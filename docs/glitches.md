@@ -4717,6 +4717,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 poprawka gotowa (worktree agent-a8e126e65cf1e7c21, 17b0e9fc+ac7d14b9): faza ze skrótu kawałka ulicy, odstęp ze spacing, bez limitów na miasto; jednorazowo: włazy 191→202, kratki 610 przestawionych, szafki 34→32. Zostają zależności z samej reguły: tabliczka na początku całej ulicy (przedłużenie ulicy ją przenosi, skok 96 m w krakowskie-0-1), wygląd latarni lit per droga OSM. Weryfikator w toku.
+- 18.12 weryfikator PRZYJĘTE (lokalność 0 różnic dla 5 dzielnic, dowód pada/przechodzi, limity bez wybuchu, cięcie BARRIER_CUTS płot 40 podzamcze-0-1 przez szafkę zamierzone). Regresje wyglądu do poprawy przed PR: pary włazów 3,3–5 m na stykach kawałków, kosze z kwiatami bez rytmu co druga latarnia; fixer w toku. Zostaje: chunki stykające się z nową dzielnicą zmieniają słupki, latarnie, drzewa z grup z punktami (osobne zjawisko).
 
 ### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
 - Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
