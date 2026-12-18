@@ -4503,6 +4503,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: 18 słupków planu stoi na węzłach OSM, nie przy krawędzi jezdni; dwa nie na chodniku: Nabrzeże (2676; 388,7) na trawie i Brama Krakowska 04 na gołej ziemi. Reguła withStopSigns (BDOT etap 2) dotyczy tylko przystanków bez słupka. Znalezisko poboczne BDOT etap 2.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- 18.12 kurator (słupki BDOT, ZGODNE): 17 z 18 starszych słupków planu stoi 2,2-8,8 m od jezdni; Turystyczna - Leclerc 02 (2676; 388,7) na zieleni, Brama Krakowska 04 (513,2; -208,1) bez nawierzchni, przy Brama Krakowska 01 (454,1; 16,2) brak jezdni w 12 m. Proponowana kontrola skanu bus-stop-off-kerb (bus-stop poza nawierzchnią pieszą albo dalej niż 1,5 m od jezdni), baza 17, nowe 13 dają 0. Poprawka po scaleniu reguły withStopSigns (BDOT etap 2).
+
+### G-1505 Al. Unii Lubelskiej przy Targu pod Zamkiem węższa i przesunięta względem ortofoto
+- Ważność: S4 · Zasięg: Podwale, kafel 4_-1
+- Opis: Jezdnia w grze ma 10,5 m, na ortofoto ok. 13 m, i jest przesunięta; słupek Targ Pod Zamkiem 02 stoi przez to ok. 1,2 m na prawdziwej jezdni (krawędź jezdni gry ok. 1,5 m na zachód od krawężnika z ortofoto). Do dopisania przy T-397 (surowy import Podwala). Kurator, BDOT etap 2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
