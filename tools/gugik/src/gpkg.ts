@@ -1,7 +1,8 @@
 /**
  * Lines out of a BDOT10k GeoPackage (ADR-0077): the file is opened read-only with Node's own
  * SQLite (`node:sqlite`) and only queried, and the geometry blobs (GeoPackage header + WKB) are
- * decoded here. Only (multi)linestrings are read; Z and M ordinates are dropped.
+ * decoded here. Only (multi)linestrings and (multi)points are read, a point as a line of one
+ * vertex; Z and M ordinates are dropped.
  */
 import { DatabaseSync } from "node:sqlite";
 
@@ -16,7 +17,7 @@ export interface GpkgLine {
 
 const ENVELOPE_BYTES = [0, 32, 48, 48, 64];
 
-/** WKB (multi)linestrings of a GeoPackage geometry blob. */
+/** WKB (multi)linestrings of a GeoPackage geometry blob; a point is a line of one vertex. */
 export const decodeLines = (blob: Uint8Array): Line2[] => {
   const view = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
   if (blob[0] !== 0x47 || blob[1] !== 0x50) throw new Error("not a GeoPackage geometry");
@@ -33,13 +34,16 @@ export const decodeLines = (blob: Uint8Array): Line2[] => {
     const iso = Math.floor((raw & 0xffff) / 1000);
     const base = (raw & 0xffff) % 1000;
     const dims = 2 + (iso === 1 || iso === 2 ? 1 : iso === 3 ? 2 : 0) + (raw & 0x80000000 ? 1 : 0) + (raw & 0x40000000 ? 1 : 0);
-    if (base === 2) {
+    if (base === 1) {
+      out.push([[view.getFloat64(at, le), view.getFloat64(at + 8, le)]]);
+      at += 8 * dims;
+    } else if (base === 2) {
       const n = view.getUint32(at, le);
       at += 4;
       const line: [number, number][] = [];
       for (let i = 0; i < n; i++, at += 8 * dims) line.push([view.getFloat64(at, le), view.getFloat64(at + 8, le)]);
       out.push(line);
-    } else if (base === 5) {
+    } else if (base === 4 || base === 5) {
       const n = view.getUint32(at, le);
       at += 4;
       for (let i = 0; i < n; i++) read();
