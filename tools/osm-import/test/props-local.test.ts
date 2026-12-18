@@ -67,3 +67,45 @@ describe("the rules' furniture (G-1551)", () => {
     expect(here([HERE, FAR], far)).toEqual(alone);
   });
 });
+
+/** A 200 x 200 m chunk of asphalt with a grid of streets every 40 m, cut at every crossing into 40 m pieces, as OSM's ways are. */
+const GRID: LublinChunkData = {
+  ...street("siatka-0-0", 0, "Siatka"),
+  bounds: { minX: 0, maxX: 200, minZ: 0, maxZ: 200 },
+  terrain: { originX: 0, originZ: 0, cell: 50, cols: 5, rows: 5, heights: Array<number>(25).fill(0) },
+  buildings: [],
+  ground: [{ surface: "road", outline: [0, 0, 200, 0, 200, 200, 0, 200] }],
+  streets: [20, 60, 100, 140, 180].flatMap((c, i) =>
+    [0, 40, 80, 120, 160].flatMap((a) => [
+      { name: `Wschodnia ${i}`, kind: "residential", line: [a, c, a + 40, c] },
+      { name: `Północna ${i}`, kind: "residential", line: [c, a, c, a + 40] },
+    ]),
+  ),
+};
+
+const minGap = (ps: readonly { x: number; z: number }[]): number => {
+  let best = Infinity;
+  for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) best = Math.min(best, Math.hypot(ps[i]!.x - ps[j]!.x, ps[i]!.z - ps[j]!.z));
+  return best;
+};
+
+describe("the rules' furniture keeps its rhythm, each piece by its own street (G-1551)", () => {
+  it("lays manholes of the streets' short pieces no closer than 15 m, each piece phased by itself", () => {
+    const holes = generateProps({ items: [{ id: "street.manholes", kind: "manhole", count: 4, spacing: 80 }] }, [GRID]).byChunk.get(GRID.id)!.filter((i) => i.prop === "manhole");
+    expect(holes.length).toBeGreaterThan(2);
+    expect(minGap(holes)).toBeGreaterThanOrEqual(15);
+  });
+
+  it("hangs a basket on every second lamp of a row on both sides of a street", () => {
+    const c = street("rzad-0-0", 0, "Rzędowa");
+    const row = { ...c, bounds: { ...c.bounds, maxX: 200 }, buildings: [], ground: c.ground.map((g) => ({ ...g, outline: g.outline.map((v, i) => (i % 2 === 0 && v === 100 ? 200 : v)) })), streets: [{ name: "Rzędowa", kind: "residential", line: [0, 30, 200, 30] }] };
+    row.terrain = { originX: 0, originZ: 0, cell: 50, cols: 5, rows: 2, heights: Array<number>(10).fill(0) };
+    const plan = { items: [{ id: "r.lamps", kind: "lamp-pastoral", lines: [[0, 30, 200, 30]], spacing: 25, note: "po obu stronach" }, RULES[0]!] };
+    const items = generateProps(plan, [row]).byChunk.get(row.id)!;
+    const lamps = items.filter((i) => i.prop === "lamp-pastoral").sort((a, b) => a.x - b.x);
+    const flags = lamps.map((l) => items.some((b) => b.prop === "hanging-basket" && b.x === l.x && b.z === l.z));
+    expect(lamps.length).toBeGreaterThan(8);
+    // Along the row the lamps take turns on the two sides; every second one, one side's, has a basket.
+    expect(flags.every((f, i) => i === 0 || f !== flags[i - 1]), flags.join(" ")).toBe(true);
+  });
+});
