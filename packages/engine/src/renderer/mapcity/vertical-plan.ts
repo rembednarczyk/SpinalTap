@@ -142,13 +142,26 @@ const fitRect = (f: FacadeFrame, su: number, sv: number, cu: number, cv: number,
 };
 
 /**
+ * Each frame's tiers, planned once: the far mesh, the plaques' and the canyon's signs and the near
+ * mesh all ask for them, and the fitting of their rectangles was a tenth of a cell's build (G-1474).
+ */
+const TIERS = new WeakMap<FacadeFrame, readonly StackTier[]>();
+
+/**
  * The tiers of a building's superstructure (empty without a rise or room for one). Each tier
  * is a rectangle a little inside the outline (1 m in from the walls), shifted and resized
  * from the one under it, overhanging it at times like the cantilevered capsules of a megablock,
  * and set back from the landmarks next door it rises over (G-050); the stack ends at the first
  * tier with no room left.
  */
-export const stackTiers = (f: FacadeFrame): StackTier[] => {
+export const stackTiers = (f: FacadeFrame): readonly StackTier[] => {
+  let tiers = TIERS.get(f);
+  if (!tiers) TIERS.set(f, (tiers = planTiers(f)));
+  return tiers;
+};
+
+/** The tiers of `stackTiers`, planned anew. */
+const planTiers = (f: FacadeFrame): StackTier[] => {
   const rise = f.b.rise ?? 0;
   const storeys = Math.round(rise / STACK_STOREY);
   if (storeys <= 0) return [];
