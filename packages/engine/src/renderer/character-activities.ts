@@ -1,10 +1,10 @@
 import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
 import type { Mesh, Scene, TransformNode } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
-import { type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshBlend, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
-import { ActivityProps, PROP_DRAW_DISTANCE } from "./activity-props";
+import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshBlend, isCarry, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
+import { ActivityProps, PROP_DRAW_DISTANCE, isLoad } from "./activity-props";
 import { applyActivityPose } from "./activity-rig";
-import { handAtLips, layActivityClip } from "./clips/activity-clips";
+import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
 import { poseWake } from "./clips/wake-clip";
 import type { CharacterRig } from "./character-rig";
 import type { HumanoidRetarget } from "./model-rig";
@@ -31,6 +31,8 @@ interface Doing {
   propsFor: ActivityId | null;
   /** No stool: the character sits on something of the scene (the metro bench, a bench of the map). */
   seated: boolean;
+  /** 0 standing .. 1 walking, eased: a carrier's clip goes from its stand to its walk (ADR-0128). */
+  stride: number;
 }
 
 /** Position of the camera, for the props' draw distance. */
@@ -66,7 +68,7 @@ export class CharacterActivities {
     let d = this.doing.get(id);
     if (!d) {
       if (activity === null) return;
-      d = { blend: freshBlend(), props: [], propsFor: null, seated: options.seat === "scene" };
+      d = { blend: freshBlend(), props: [], propsFor: null, seated: options.seat === "scene", stride: 0 };
       this.doing.set(id, d);
     }
     // From a bench to a doorway (or back) before the last activity has blended out: the stool follows the new place.
@@ -119,14 +121,22 @@ export class CharacterActivities {
     }
     const d = this.doing.get(id);
     if (!d) return;
-    const showing = stepBlend(d.blend, dt, speed > MOVING, clock);
-    const joints = blendJoints(d.blend);
-    applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? blendWeight(d.blend) : 0);
+    const b = d.blend;
+    const moving = speed > MOVING;
+    // A carrier keeps the load on the move (ADR-0128); the other activities blend out into the walk.
+    const showing = stepBlend(b, dt, moving && !isCarry(b.target ?? b.current), clock);
+    const ease = Math.min(1, dt / ACTIVITY_BLEND_SECONDS);
+    d.stride += ((moving ? 1 : 0) - d.stride) * ease;
+    const joints = blendJoints(b);
+    const w = blendWeight(b);
+    // Walking with a load the walk keeps the legs: the procedural pose only where the carrier stands.
+    applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? w * (isCarry(b.current) ? 1 - d.stride : 1) : 0);
     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
-    if (showing) layActivityClip(rig, d.blend.current, d.blend.time, blendWeight(d.blend) * smoothstep(d.blend.cross));
+    if (showing) layClips(rig, b, w, d.stride);
     rig.doing = showing ? doingOf(d.blend) : [];
     if (!showing) {
-      this.forget(id);
+      // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
+      if (dt > 0 || d.blend.target === null) this.forget(id);
       return;
     }
     this.updateProps(d, rig, retarget);
@@ -147,6 +157,8 @@ export class CharacterActivities {
     for (const h of d.props) {
       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
       if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
+      // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
+      if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
       // The cigarette glows as the hand brings it to the lips (the smoking clip's drags).
       this.props.update(rig, h.kind === "stool" ? h.node : null, h.tip, h.tip ? 0.35 + 0.65 * handAtLips(rig) : 0);
     }
@@ -161,6 +173,14 @@ export class CharacterActivities {
     d.propsFor = null;
   }
 }
+
+/** The clips of the blend over its pose: the current activity's, and a load still fading out of the hands. */
+const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, stride: number): void => {
+  const cross = smoothstep(b.cross);
+  if (isCarry(b.current)) layCarryClip(rig, b.current, b.time, w * cross, stride);
+  else layActivityClip(rig, b.current, b.time, w * cross);
+  if (cross < 1 && isCarry(b.from)) layCarryClip(rig, b.from, b.fromTime, w * (1 - cross), stride);
+};
 
 /** The activities of a blend that shape the pose now: the one blending out, the current one and the one asked for. */
 const doingOf = (b: ActivityBlend): ActivityId[] => {
