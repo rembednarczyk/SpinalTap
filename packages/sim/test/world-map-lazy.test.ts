@@ -109,7 +109,7 @@ const LISTS: Record<string, readonly string[]> = {
   "grodzka-detail": ["GRODZKA_FURNITURE", "GRODZKA_SOLIDS", "GRODZKA_DETAIL"],
   "deptak-detail": ["DEPTAK_FURNITURE", "DEPTAK_SOLIDS", "DEPTAK_DETAIL"],
   "lubartowska-detail": ["LUBARTOWSKA_FURNITURE", "LUBARTOWSKA_DETAIL"],
-  "plac-litewski-detail": ["PLAC_LITEWSKI_DETAIL"],
+  "plac-litewski-detail": ["PLAC_LITEWSKI_FURNITURE", "PLAC_LITEWSKI_DETAIL"],
   "room-dressing-rooms": ["P2_TUNNEL_DRESSING", "TESSEN_OFFICE_DRESSING", "SHELTER_DRESSING", "P1_DRESSING", "W3_HALL_DRESSING"],
 };
 
