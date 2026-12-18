@@ -4443,6 +4443,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 fixer: część (1) zrobiona (b494377c, 4b0f26c3, gałąź worktree-agent-a884103938da50315), weryfikacja w toku. Zostają do zapisu t: końcówka (1) przy pełnym kucu (12 kroków, do 0,37), (2) wait po leave, (3) peek z kucem 0; decyzja jak G-1500 (wybór zalecany, tryb nocny).
 - 18.12 weryfikator: część (1) PRZYJĘTE (b494377c, 4b0f26c3; rozbieżności ok. 10 razy mniejsze). Końcówka przy pełnym kucu występuje też po wstaniu z ziemi w hide w drodze (do 10 kroków, 0,33); obie wymagają zapisu t. PR po scaleniu #1835.
 - 18.12: część (1) w PR #1840; reszta czeka na zapis t osłony (jak G-1500).
+- 18.12 część 1 (t kucania po wczytaniu w ukryciu) scalona #1840 df936310; reszta i G-1500 przy podbiciu wersji zapisu.
 
 ### G-1499 Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
 - Ważność: S4 · Zasięg: engine hala W-3 (taśmy, ramiona, suwnica), migawki e2e
