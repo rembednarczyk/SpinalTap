@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1474 start-city.test ponad 75% limitu, Unit test time czerwone na main
+- Ważność: S3 · Zasięg: packages/engine/test/start-city.test.ts „ends the city stage … flush of everything builds them, their ground and water too” (ADR-0115 B1)
+- Opis: Na main 9048c9f6 job Unit test time czerwony: start-city 16,6 s (pace 1,02), ponad 75% limitu 20 s; na #1815 e31186d9 15,3 s w tempie maina (76%). Blokuje każdy PR. Do przyspieszenia testu (bez podnoszenia limitu). Inne bliskie progu na main: bridge-edges-ai 16,9 s, traffic-junction-drive 53,2 s i 30,4 s (własne limity).
+- Status: naprawione (18.12, 1822 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: engine
+- 18.12 też timeout (20,98 s > 20 s) w Unit tests (3) na #1819 f986313c — test pada już nie tylko na progu czasu.
+- 18.12 PR #1822: stackTiers z pamięcią na ramę, przygotowanie startu raz; lokalnie porównanie 7,66 → 4,14 s.
+
 ### G-1457 Zwłoki nazwanej postaci znikają, gdy warunek obecności (when) przestaje działać
 - Ważność: S3 · Zasięg: presence-sync.ts:30-40, ADR-0119 E5, Kurosawa, Ren
 - Opis: syncPresence usuwa byt i stan uśpienia, gdy when przestaje być spełniony (Kurosawa: KAGAMI_AMBUSH_FLAG, ACT_TWO_ENDING_FLAG; Ren: koniec kagami), także zwłoki z corpse: keep. Zwłoki z imieniem mogą zniknąć na oczach gracza, wbrew ADR-0119 §1 i §7. Działało tak przed E2. Weryfikator E5, 17.12.

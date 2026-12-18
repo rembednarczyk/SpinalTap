@@ -4357,14 +4357,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: sim
 
-### G-1474 start-city.test ponad 75% limitu, Unit test time czerwone na main
-- Ważność: S3 · Zasięg: packages/engine/test/start-city.test.ts „ends the city stage … flush of everything builds them, their ground and water too” (ADR-0115 B1)
-- Opis: Na main 9048c9f6 job Unit test time czerwony: start-city 16,6 s (pace 1,02), ponad 75% limitu 20 s; na #1815 e31186d9 15,3 s w tempie maina (76%). Blokuje każdy PR. Do przyspieszenia testu (bez podnoszenia limitu). Inne bliskie progu na main: bridge-edges-ai 16,9 s, traffic-junction-drive 53,2 s i 30,4 s (własne limity).
-- Status: w PR; wcześniej: potwierdzone
-- Pakiet właściciela: engine
-- 18.12 też timeout (20,98 s > 20 s) w Unit tests (3) na #1819 f986313c — test pada już nie tylko na progu czasu.
-- 18.12 PR #1822: stackTiers z pamięcią na ramę, przygotowanie startu raz; lokalnie porównanie 7,66 → 4,14 s.
-
 ### G-1475 Test straganu nie sprawdza obszaru sceny plac-litewski
 - Ważność: S4 · Zasięg: packages/sim/test/plac-litewski-stall.test.ts; room-detail-scenery.ts:96 (site plac-litewski)
 - Opis: Mutacja obszaru sceny z powrotem od x 96 przechodzi, choć stragan stoi na x 90,95–94,3. Brakuje asercji: każdy element PLAC_LITEWSKI_FURNITURE leży w streetSceneSite("plac-litewski") (weryfikator #1821).
