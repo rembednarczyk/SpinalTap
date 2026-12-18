@@ -8,8 +8,9 @@ import { lazyArray, lazyFields } from "./lazy";
  * besides the landmark's recipe and the district's neons, as street pieces drawn with the furniture (vertices, not draw
  * calls). Pattern: environmental storytelling (Smith and Worch, GDC 2010), the one-page level of Librande (GDC 2010).
  *
- * - Tetsu's folding table of gadgets in front of DENKI drawn where its solid stands (`KANAL_PROPS`, the block no more
- *   drawn: `scenery`), humming from its power strip on a car battery (§17); the boxes and cables under DENKI's window.
+ * - Tetsu's folding table of gadgets out on the square, some 9 m off DENKI's front and turned as it is, drawn where its
+ *   solid stands (`KANAL_PROPS`, the block no more drawn: `scenery`), humming from its power strip on a car battery
+ *   (§17); the boxes and cables under DENKI's window.
  * - SAKE's door with its sake barrels, cups and empties; KARAOKE's with the chalk board of tonight's songs, the flyers
  *   and the butts of those who came out between songs (§14's clusters, at the fronts the district's neons hang on).
  * - The drinks machine of `enc_kanal_vending` (ink: „Automat z napojami przy DENKI”) where the encounter stands, and a
@@ -18,16 +19,20 @@ import { lazyArray, lazyFields } from "./lazy";
  */
 
 /**
- * Tetsu's table: the middle of its solid (`KANAL_PROPS`) and the facing of DENKI's front behind him. The scene reads the
- * map's walls and terrain, so it is made on its first read (ADR-0115 B3b3b2c).
+ * The fronts the district's neons hang on: SAKE, KARAOKE, DENKI (`KANAL_PROPS`, `facadeNeon`), each the point by its
+ * wall where its neon hangs. `againstWall` takes any point to the nearest wall, however far (G-1528, G-1537), so a point
+ * asked for here is where the thing stands: off the wall by less than 0.3 m.
  */
-export const TETSU_TABLE: { readonly x: number; readonly z: number; readonly yaw: number } = lazyFields(["x", "z", "yaw"], () => ({ x: 572.3, z: -32, yaw: againstWall(571.5, -31).yaw }));
-/** The fronts the district's neons hang on: SAKE, KARAOKE, DENKI (`KANAL_PROPS`, `facadeNeon`). */
-export const RYNEK_FRONTS = { sake: { x: 558.4, z: -85.1 }, karaoke: { x: 556, z: -36.5 }, denki: { x: 571, z: -29.5 } } as const;
-/** The drinks machine of the vending encounter (`ENCOUNTERS`, `kanal_vending`, at (590, -10)). */
-export const RYNEK_VENDING = againstWall(590, -10, 0.42);
-/** The lantern on the house at the mouth of Grodzka out of the square (577, -23). */
-export const GRODZKA_LANTERN = againstWall(577, -23, 0.05);
+export const RYNEK_FRONTS = { sake: { x: 558.4, z: -85.1 }, karaoke: { x: 554, z: -33.8 }, denki: { x: 567.36, z: -24.96 } } as const;
+/**
+ * Tetsu's table: the middle of its solid (`KANAL_PROPS`) out on the square, some 9 m off DENKI's front, and the facing of
+ * that front. The scene reads the map's walls and terrain, so it is made on its first read (ADR-0115 B3b3b2c).
+ */
+export const TETSU_TABLE: { readonly x: number; readonly z: number; readonly yaw: number } = lazyFields(["x", "z", "yaw"], () => ({ x: 572.3, z: -32, yaw: againstWall(RYNEK_FRONTS.denki.x, RYNEK_FRONTS.denki.z).yaw }));
+/** The drinks machine of the vending encounter (`ENCOUNTERS`, `kanal_vending`, 2 m off its (590, -10)). */
+export const RYNEK_VENDING = againstWall(591.52, -11.36, 0.42);
+/** The lantern on the house at the mouth of Grodzka out of the square. */
+export const GRODZKA_LANTERN = againstWall(579.86, -24.77, 0.05);
 
 const model = (key: string, x: number, z: number, yaw: number): StreetPropItem => ({ prop: "room-detail", x, y: groundY(x, z), z, yaw, variant: roomDetailShape(key) });
 /** A model at a front's foot, facing out of it. */

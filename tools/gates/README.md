@@ -17,7 +17,7 @@ pnpm gates --wait <katalog> [--timeout <s>]
 | `test:related` | `pnpm test:related` (testy zależne od zmiany wobec `origin/main`) | nie |
 | `test:rerun` | `pnpm test:rerun <pakiety>`, tylko z `--pelne` albo `--only test:rerun` (ADR-0122 P20: pełne testy pakietów idą w CI) | tak |
 | `hashes:check` | `pnpm hashes:check` | tak |
-| `build` | `pnpm build`, potem usuwa `packages/app/dist` (zasady agentów; `--keep-dist` zostawia go dla e2e) | tak |
+| `build` | `pnpm build --outDir <out>/dist --emptyOutDir`, potem usuwa ten katalog (zasady agentów). `packages/app/dist` zostaje nietknięty, bo z niego serwuje podgląd e2e puszczone obok (G-1535). `--keep-dist` buduje do `packages/app/dist` jak CI i go zostawia dla e2e autora | tak |
 
 - Bramki idą po kolei, a porażka nie przerywa biegu, więc jeden bieg daje wynik każdej bramki. `hashes:check` biegnie po testach, nigdy obok nich (lekcja 17.11 w `.claude/agents/orchestrator.md`).
 - Ciężkie bramki biorą miejsce zamka przez `/home/user/bin/seki-heavy` (albo `tools/heavy.sh`, gdy kopii nie ma). Lekkie idą bez zamka, żeby nie blokowały buildów innych agentów.
