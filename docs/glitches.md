@@ -4500,6 +4500,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
+### G-1506 Ciek pod trawą znika z kafli (Czechówka)
+- Ważność: S3 · Zasięg: czechowka-0-1, czechowka-1-1, czechowka-1-0, podwale-1-1
+- Opis: T-406 (kurator, cieki BDOT): partitionGround (ground-partition.ts, SURFACE_LIFT) wycina pas wody cieku spod landuse=grass (w1257512566, w1257512567) i natural=wetland (w338034666): w50733059 ma 10 m wody z ok. 404 m, w173070506 0 m z 50 m. W rzeczywistości strumień na powierzchni 3 m (BDOT 26780F24-26F6), OSM bez tunnel/covered. Kontrola: w40107880 bez trawy jest wodą na całej długości. Oczekiwane: pas cieku nad trawą (ranga wody z linii przed trawą). Proponowana kontrola skanu stream-hidden (baza 4 klucze, ok. 450 m). Stan ten sam na main 3be68373.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
