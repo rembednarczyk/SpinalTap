@@ -4731,12 +4731,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - 18.12 naprawione na gałęzi chopina-fix (e0a610c3): chunkBarriers przycina otwory (furtki, szlabany) do prostokątów dzielnic, słupek poza mapą na brzeg; zmieniła się tylko furtka n4396149267 (−500,4 → −500,0). Dowód pada/przechodzi. Wejdzie z PR Chopiny.
 
-### G-1556 test:related pomija testy czytające assety .glb przez readFileSync
-- Ważność: S3 · Zasięg: tools/test-related, bramki autora
-- Opis: Zmiana samego vehicle-props.glb nie uruchamia testów, które go czytają (car-seat-model, vehicle-props, vehicle-wheels i inne): ADR-0131 E1 przeszedł bramki autora, a car-seat-model.test.ts:370 padał. Wybór testów powinien wiązać pliki .glb (i inne assety czytane z dysku) z testami, które je otwierają.
-- Status: w PR (#1866); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools
-
 ### G-1557 Poza jazdy: stopy kierowcy 1 cm pod biodrami
 - Ważność: S3 · Zasięg: poza Driving (decyzja 3.12), car-seat-model, sonda seatFaults
 - Opis: Kostki w pozie z 3.12 na 0,318 m przy biodrach 0,33 m; w prawdziwym aucie pięta 15–20 cm pod biodrem. Przez to car-seat-model wymaga podłogi 0,2–0,2156 m, a sonda seatFaults poniżej 0,18 m: nie da się spełnić obu, część podłogowa G-1106 zostaje otwarta. Propozycja weryfikatora ADR-0131 E1: car-seat-model mierzy podłogę pod stopami i porównuje z górą siedziska; podłoga pod siedziskiem ok. 0,17 m, siedzisko ok. 0,20 m. Zmiana pozy wymaga decyzji użytkownika (poza z 3.12).
@@ -4751,12 +4745,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zrzut taxi przez otwarte drzwi (weryfikacja ADR-0131 E1c, scratchpad v-e1c3-shots/zoom-drzwi.png): środek siedziska szary jak wykładzina, brązowe tylko boczki. Może odwrócona albo odrzucona ściana góry (m.strip(..., _v(0,-1,0)) w _seat w tools/city_vehicle_cabin.py), może cień; sprawdzić inne kabiny z cabin().
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: engine
-
-### G-1559 test:related pomija import .json w źródłach
-- Ważność: S4 · Zasięg: tools/test-related, bramki autora
-- Opis: resolveImport w tools/test-related dopisuje tylko .ts, więc import "./x.json" nie trafia do grafu: zmiana samego pliku .json importowanego przez kod nie wybiera testów tego kodu. Ta sama klasa co G-1556; znalezione przy jego naprawie.
-- Status: w PR (#1866); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools
 
 ### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
 - Ważność: S3 · Zasięg: Podzamcze, (976; 778), jeden budynek

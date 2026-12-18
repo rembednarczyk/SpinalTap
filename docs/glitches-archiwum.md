@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1559 test:related pomija import .json w źródłach
+- Ważność: S4 · Zasięg: tools/test-related, bramki autora
+- Opis: resolveImport w tools/test-related dopisuje tylko .ts, więc import "./x.json" nie trafia do grafu: zmiana samego pliku .json importowanego przez kod nie wybiera testów tego kodu. Ta sama klasa co G-1556; znalezione przy jego naprawie.
+- Status: naprawione (18.12, 1866 scalony); wcześniej: w PR (#1866); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1556 test:related pomija testy czytające assety .glb przez readFileSync
+- Ważność: S3 · Zasięg: tools/test-related, bramki autora
+- Opis: Zmiana samego vehicle-props.glb nie uruchamia testów, które go czytają (car-seat-model, vehicle-props, vehicle-wheels i inne): ADR-0131 E1 przeszedł bramki autora, a car-seat-model.test.ts:370 padał. Wybór testów powinien wiązać pliki .glb (i inne assety czytane z dysku) z testami, które je otwierają.
+- Status: naprawione (18.12, 1866 scalony); wcześniej: w PR (#1866); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
 ### G-1499 Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
 - Ważność: S4 · Zasięg: engine hala W-3 (taśmy, ramiona, suwnica), migawki e2e
 - Opis: Fixer G-1482 (18.12): jednostki na taśmie, ramiona, suwnica i strażnicy na alejce ruszają się przy zamrożonej grze (ok. 1,2% pikseli klatki); każda migawka W-3 potrzebuje maski. Przy okazji: dwaj strażnicy Tessenu na alejce poza falą bez tagu kontraktu (sprawdzić, czy zamierzone).
