@@ -4787,7 +4787,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1566 test:related nie uznaje za asset pliku .json czytanego z dysku poza public/ i data/
 - Ważność: S4 · Zasięg: tools/test-related; np. tools/assets/sources.json czytany przez packages/app/test/credits.test.ts
 - Opis: isAsset (G-1556) obejmuje pliki w packages/*/public/ i data/ oraz rozszerzenia binarne; .json poza tymi folderami czytany readFileSync nie wiąże się z testem, więc zmiana sources.json nie wybiera credits.test.ts. Znalezione przy G-1559.
-- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Status: w PR #1871; wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1568 Tabela BUILDING_SURFACE skanu z nieaktualnego NMPT KRON86
@@ -4837,6 +4837,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1575 Reguła szafek dopuszcza obudowę wchodzącą w jezdnię przy wąskiej ulicy
 - Ważność: S4 · Zasięg: rekwizyty z reguł (szafki)
 - Opis: Na gałęzi G-1551 szafka stanęła 2,40 m od osi jezdni o połowie szerokości 2,15–2,3 m (Słowikowskiego, 890; 629,7); props-streets nie trzyma całego promienia obudowy poza krawężnikiem, wyłapał to dopiero skan furniture-in-car-lane; na main dziś brak przypadku.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1576 test:related wybiera testy orkiestracji przy każdej zmianie rejestru
+- Ważność: S4 · Zasięg: tools/orkiestracja/test, test:related
+- Opis: Po G-1566 pomocnik tools/orkiestracja/test/repo.ts podaje docs/glitches.md jako ścieżkę w tymczasowym repo, więc test:related wybiera testy orkiestracji przy każdej zmianie rejestru, choć nie czytają prawdziwego pliku (fałszywe powiązanie, nieszkodliwe).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1577 pnpm gates puszcza test:related przy zmianie tylko w dokumentacji
+- Ważność: S4 · Zasięg: pnpm gates, zmiany docs/**
+- Opis: Po G-1566 pliki .md są assetami, więc lokalne gates przy zmianie samej dokumentacji wybierają testy, których CI dla takiej zmiany nie uruchamia (CLAUDE.md, DoD); do rozważenia pominięcie test:related, gdy diff dotyczy tylko docs/**, changelog.d/** i *.md.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
