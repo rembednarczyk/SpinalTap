@@ -4453,6 +4453,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
+### G-1493 flight-walk nie testuje boku odcinka 3 strony −1 (płaski pomost)
+- Ważność: S4 · Zasięg: packages/sim/test/flight-walk.test.ts, odcinek 3, strona −1, 0.3–0.9
+- Opis: Fixer G-1489 (18.12): na odcinku 3 po stronie −1 przy 0.3–0.9 jest płaski pomost bez boku w zasięgu 4 m; pchnięcia przechodzą przez oś i spełniają kryterium odległości, ale ściany boku tam nie sprawdzają. Luka pokrycia testu, nie błąd gry.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
