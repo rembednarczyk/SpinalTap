@@ -4738,10 +4738,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1557 Poza jazdy: stopy kierowcy 1 cm pod biodrami
 - Ważność: S3 · Zasięg: poza Driving (decyzja 3.12), car-seat-model, sonda seatFaults
 - Opis: Kostki w pozie z 3.12 na 0,318 m przy biodrach 0,33 m; w prawdziwym aucie pięta 15–20 cm pod biodrem. Przez to car-seat-model wymaga podłogi 0,2–0,2156 m, a sonda seatFaults poniżej 0,18 m: nie da się spełnić obu, część podłogowa G-1106 zostaje otwarta. Propozycja weryfikatora ADR-0131 E1: car-seat-model mierzy podłogę pod stopami i porównuje z górą siedziska; podłoga pod siedziskiem ok. 0,17 m, siedzisko ok. 0,20 m. Zmiana pozy wymaga decyzji użytkownika (poza z 3.12).
-- Status: zablokowane (18.12, decyzja użytkownika A/B/C); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Status: później (18.12, z etapem 2 ADR-0131); wcześniej: zablokowane (18.12, decyzja użytkownika A/B/C); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 - 18.12 decyzja użytkownika: obniżyć stopy w pozie Driving.
 - 18.12 pomiar (scratchpad g1557/): poza w packages/engine/src/renderer/clips/car-seat-pose.ts leg(), udo 10° w górę, goleń 8°; pięta dziś 7,8 cm pod biodrem. Pięta 15–20 cm (goleń 16–22°) wchodzi 2–8 cm w podłogi Kozła, Datsuna (0,21 m), Porsche i Tessena (rampa pedałów). Warianty: A goleń 16–22° + przebudowa 4 kabin (podłoga 0,13–0,15, siedzisko 0,19–0,20, rampa za piętą), B udo 22–25° w górę, C goleń 12° (pięta 11 cm, mieści się dziś). Czeka na decyzję użytkownika. Poboczne: pośladki 2–4,6 cm w siedziskach Porsche sedan, Datsuna, Kozła #1864 sedan/taxi; stopy w podłodze Kozła van 0,5 cm i delivery 4,6 cm na main.
+- 18.12 decyzja użytkownika: pięta 15–20 cm razem z przebudową 4 kabin (Kozioł, Datsun, Porsche, Tessen) w etapie 2 ADR-0131; do tego czasu poza bez zmian.
 
 ### G-1558 Środek siedziska Kozła GT w kolorze wykładziny zamiast skóry
 - Ważność: S4 · Zasięg: veh-koziol-hi, widok przez otwarte drzwi
@@ -4808,6 +4809,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przy G-1565: wartości BUILDING_SURFACE pochodzą z pokrycia DSM_PL-KRON86-NH z przesunięciem 196,15 (gra: LUBLIN_ANCHOR.altitude 195,8). Rybna 13 była tam 0,1 zamiast 11,6 (EVRF). Pozostałe wpisy mogą być równie nieaktualne; przeliczyć z data/gugik/nmpt (EVRF) i ustalić jedno przesunięcie.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- 18.12 kurator: właściwe przesunięcie dla wyciągu EVRF to 195,8 (NMT + wyciąg − 195,8 = y świata); 196,15 skalibrowano dla surowego NMPT KRON86 na 8 punktach jezdni.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
