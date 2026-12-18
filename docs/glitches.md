@@ -4377,7 +4377,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1482 ADR-0129: brak e2e W-3 ze strzelcem w osłonie i obejrzanej migawki
 - Ważność: S4 · Zasięg: ADR-0129 Test przyjęcia
 - Opis: Weryfikator #1823: etap 2 nie dodał e2e ani migawki postaci w osłonie (twarzą do taśmy po usunięciu obrotu klipu); E2E pominięte przez filtr ścieżek.
-- Status: zgłoszone
+- Status: w PR #1833; wcześniej: zgłoszone
 - Pakiet właściciela: e2e
 
 ### G-1484 flight-walk „keeps the flight's sides a wall” na progu 75% limitu (rozrzut 8,6-17,3 s na main)
@@ -4473,6 +4473,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikator G-1481 (18.12): przy ogłuszeniu wręcz think wraca przed easeCover, kuc stoi, a cover-system dalej zmniejsza t; obraz wychodzi zza osłony, postać wciąż w kucu. Tak samo na main 0ce5bbd3.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
+
+### G-1499 Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
+- Ważność: S4 · Zasięg: engine hala W-3 (taśmy, ramiona, suwnica), migawki e2e
+- Opis: Fixer G-1482 (18.12): jednostki na taśmie, ramiona, suwnica i strażnicy na alejce ruszają się przy zamrożonej grze (ok. 1,2% pikseli klatki); każda migawka W-3 potrzebuje maski. Przy okazji: dwaj strażnicy Tessenu na alejce poza falą bez tagu kontraktu (sprawdzić, czy zamierzone).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
