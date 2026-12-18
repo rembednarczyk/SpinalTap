@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1421 layCarryClip ignoruje rig.leftHold
+- Ważność: S3 · Zasięg: postacie proceduralne z parasolem i ładunkiem
+- Opis: layCarryClip (activity-clips.ts:137-142) nadpisuje lewą rękę bez sprawdzenia rig.leftHold, więc parasol wyglądał jak kij wbity w ziemię. Poprawka w toku u autora ADR-0128 e2 (9554950e). Weryfikator, 17.12.
+- Status: naprawione (18.12, 1807 scalony); wcześniej: w PR; wcześniej: w naprawie
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: postać z parasolem i ładunkiem trzyma parasol w górze lewą dłonią
+
 ### G-1455 Załoga radiowozu ostrzega graczkę w przebraniu Tessenu od razu, bez miernika podejrzeń
 - Ważność: S3 · Zasięg: policja, ulica, ADR-0116 8d1, ADR-0033
 - Opis: Poprawka G-1442 wyłącza ostrzeżenie strażnika zwiedzionego przebraniem do czasu, aż miernik przejrzy przebranie. Załoga radiowozu (crewWitness) na ulicy nadal ostrzega graczkę w mundurze Tessenu z bronią w ręku w pierwszym kroku. Autor G-1442, 17.12.

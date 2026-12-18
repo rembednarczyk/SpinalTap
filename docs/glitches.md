@@ -4033,13 +4033,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: QA (e2e)
 - Test przyjęcia: każda scena npr-perf pauzuje grę; dwa przebiegi dają identyczną migawkę
 
-### G-1421 layCarryClip ignoruje rig.leftHold
-- Ważność: S3 · Zasięg: postacie proceduralne z parasolem i ładunkiem
-- Opis: layCarryClip (activity-clips.ts:137-142) nadpisuje lewą rękę bez sprawdzenia rig.leftHold, więc parasol wyglądał jak kij wbity w ziemię. Poprawka w toku u autora ADR-0128 e2 (9554950e). Weryfikator, 17.12.
-- Status: w PR; wcześniej: w naprawie
-- Pakiet właściciela: Rendering / NPR (engine)
-- Test przyjęcia: postać z parasolem i ładunkiem trzyma parasol w górze lewą dłonią
-
 ### G-1422 Daleki skan kluczy idzie przez sieć ulic całego miasta
 - Ważność: S4 · Zasięg: skan per kafel, nowe dzielnice
 - Opis: Dodanie dzielnicy (Niecała) zmienia klucze skanu daleko od niej, bo część kluczy liczona jest przez sieć ulic całego miasta. Agent Lublina, 17.12.
