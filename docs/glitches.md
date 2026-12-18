@@ -4502,6 +4502,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po podziale rd-pz-blanket (G-1503) koc leży na surfaceY swojego środka; na pochyłym placu najgłębszy punkt 0-5 cm, przy 6 straganach 10-16 cm, stragan (753,1; 189,0) na zboczu (teren +-45 cm) do 56 cm w ziemi. Znalezisko poboczne G-1503.
 - Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 G-1503 r2 (b97f43a3): koc nachylony do płaszczyzny bruku; stragan 6 (753,1; 189,0) stoi na skarpie zamkowej ok. 54 cm/m, bez koca; przesunięcie straganu zmienia rozstawienie mebli, potrzebny kurator.
 
 ### G-1508 Gabinet Tessenu w wieży W-3 bez własnej podłogi
 - Ważność: S4 · Zasięg: tessen-office
@@ -4520,6 +4521,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sim daje w hali surfaceY = W3_Y + 4 cm (trawa), a posadzka jest rysowana na W3_Y + 11,2 cm (W3_FLOOR_TOP), więc stopy postaci mogą być ok. 7 cm w posadzce. Do sprawdzenia zrzutem. Znalezisko poboczne G-1501.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
+
+### G-1511 Stopień rysowanego bruku 7-9 cm w środku Placu Zamkowego
+- Ważność: S4 · Zasięg: Plac Zamkowy (stragany 5, 7, 18)
+- Opis: Pod kocami straganów 5, 7 i 18 kończy się rysowany bruk: stopień 7-9 cm w środku placu, koc leży nad krawędzią (do 7,6 cm). Dane mapy (pakiet tools). Znalezisko poboczne G-1503 r2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
