@@ -4803,6 +4803,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1525 (#1852): w CI #1854 (job 155206109481, Unit tests (2)) polls[gone].at 1797607932081 < endedAt 1797607932620, czyli pierwsza próba z alive=false ma znacznik Date.now() o 539 ms wcześniejszy niż czas zapisany przez date w procesie. at jest brany po sondzie (kill 0 i /proc/pid/stat bez Z), więc albo zegar w workerze vitest jest przestawiony (fałszywe timery innego testu w pliku?), albo sonda myli proces (pid, exec). Kod czekaj i #1854 nietknięte. Uodpornić bez luzowania po ustaleniu przyczyny.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- 18.12 16:00 drugi przypadek: #1824 (job 155252511629, Unit tests (2)), at 1797609192026 < endedAt 1797609192205 (179 ms). Powtarzalne na shardzie 2, blokuje scalanie PR-ów.
 
 ### G-1568 Tabela BUILDING_SURFACE skanu z nieaktualnego NMPT KRON86
 - Ważność: S4 · Zasięg: tools/glitch-scan/test/surface-heights.ts, skan height-vs-nmpt
