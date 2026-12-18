@@ -4537,7 +4537,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1512 Tablica szerokości dróg z ortofoto nieprzeliczana od #976
 - Ważność: S4 · Zasięg: import dróg, 7 dróg w dostępnych komórkach
 - Opis: Przeliczenie orto:widths dodałoby w komórkach z pamięci podręcznej 7 dróg (w1004768547, w1410899654, w1411192100, w154656415, w216204918, w227651579, w438384687). Pełne pnpm orto:widths nie działa offline: brak 13 komórek (krakowskie 6, stare-miasto 4, czechowka 3). Znalezisko poboczne G-1505.
-- Status: zgłoszone (18.12)
+- Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 - 18.12 lublin-rozrost: tablica z pełnego zasięgu (249 dróg, 16 wstrzymanych), kafle bez zmian, gates zielone; gałąź fix/g1512-orto-szerokosci 436d5b24. w227651579: ortofoto 16 m vs BDOT10k 10,4 m (wygrywa BDOT, decyzja 26.11) do decyzji kuratora; w216204918 wstrzymana (G-1513).
 
@@ -4550,7 +4550,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1514 Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofoto
 - Ważność: S4 · Zasięg: Podwale, 53 m jezdni wschodniej
 - Opis: Spór BDOT10k z ortofoto ponad 1 m (log osm:build). Wyjątek KERBS_CHECKED (decyzja 27.11, jak T-365): szerokość ok. 15 m i offset z przekrojów (ortofoto -7,75…+8,25). Poprawka zmienia kafle, potrzebny scan:diff. T-407. Ryzyko: ortofoto 2025-04, aleja przebudowywana w 2026 (OSM opening_date=2026-06-01). Kandydat na kontrolę skanu: spór BDOT10k/ortofoto >1 m bez KERBS_CHECKED ani wiersza T (12 sporów w logu). Przegląd kuratora G-1512.
-- Status: zgłoszone (18.12)
+- Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
