@@ -1,10 +1,10 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { Frustum } from "@babylonjs/core/Maths/math.frustum";
 import { describe, expect, it } from "vitest";
-import { Matrix, Scene, Vector3 } from "../src/babylon";
+import { Matrix, type Plane, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CellBuilder, type CellBuilderDeps } from "../src/renderer/mapcity/cell-builder";
-import { boxOffView } from "../src/renderer/mapcity/frustum-box";
+import { boxOffView, frustumCorners } from "../src/renderer/mapcity/frustum-box";
 import type { TerrainEntry } from "../src/renderer/mapcity/map-entries";
 import type { WorldProp } from "../src/renderer/mapcity/prop-batch";
 import { buildFar, newBlock } from "../src/renderer/mapcity/prop-block";
@@ -66,5 +66,63 @@ describe("map meshes as large as a tile are culled by their box against the view
     expect(boxOffView(planes, { x: 0, y: -50, z: 150 }, { x: 600, y: 50, z: 152 })).toBe(false);
     // Behind the eye.
     expect(boxOffView(planes, { x: 100, y: -5, z: -200 }, { x: 300, y: 5, z: -100 })).toBe(true);
+  });
+
+  it("a box ahead reaching far east or deep down stays in the frame (each axis's own face)", () => {
+    // Ahead at some 100 m; east past every corner of the view (644 m at most), down 200 m under its eye.
+    expect(boxOffView(planes, { x: 280, y: -5, z: 60 }, { x: 1000, y: 5, z: 80 })).toBe(false);
+    expect(boxOffView(planes, { x: 280, y: -200, z: 60 }, { x: 320, y: 1, z: 80 })).toBe(false);
+    // Wholly west, east, under and over the view.
+    expect(boxOffView(planes, { x: -600, y: -5, z: 0 }, { x: -500, y: 5, z: 100 })).toBe(true);
+    expect(boxOffView(planes, { x: 700, y: -5, z: 0 }, { x: 800, y: 5, z: 100 })).toBe(true);
+    expect(boxOffView(planes, { x: 200, y: -600, z: 0 }, { x: 300, y: -500, z: 100 })).toBe(true);
+    expect(boxOffView(planes, { x: 200, y: 500, z: 0 }, { x: 300, y: 600, z: 100 })).toBe(true);
+  });
+
+  it("a view with its far plane at infinity has no corners and takes no box off", () => {
+    const open = Frustum.GetPlanes(view.multiply(Matrix.PerspectiveFovLH(0.88, 1280 / 720, 0.1, 0)));
+    expect(frustumCorners(open)).toBeNull();
+    expect(boxOffView(open, { x: 280, y: -5, z: 60 }, { x: 320, y: 5, z: 80 })).toBe(false);
+    expect(boxOffView(open, { x: 100, y: -5, z: -200 }, { x: 300, y: 5, z: -100 })).toBe(false);
+  });
+
+  it("over random views no box with a point in sight is taken off, and a box taken off has none", () => {
+    // mulberry32: the same views and boxes each run.
+    let seed = 1843;
+    const rnd = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const span = (a: number, b: number) => a + (b - a) * rnd();
+    const inside = (ps: readonly Plane[], p: Vector3) => ps.every((q) => q.dotCoordinate(p) >= 0);
+    let off = 0;
+    for (let i = 0; i < 400; i++) {
+      const at = new Vector3(span(-500, 500), span(-50, 50), span(-500, 500));
+      const dir = new Vector3(span(-1, 1), span(-0.8, 0.8), span(-1, 1)).normalize();
+      const [fov, aspect, near, far] = [span(0.4, 1.4), span(0.5, 2.5), span(0.1, 2), span(50, 800)];
+      const look = Matrix.LookAtLH(at, at.add(dir), Vector3.Up());
+      const ps = Frustum.GetPlanes(look.multiply(Matrix.PerspectiveFovLH(fov, aspect, near, far)));
+      // A point in sight (the view's own coordinates to the world's), and a box of any size round it.
+      const d = span(near, far * 0.98);
+      const ty = Math.tan(fov / 2);
+      const seen = Vector3.TransformCoordinates(new Vector3(d * ty * aspect * span(-0.98, 0.98), d * ty * span(-0.98, 0.98), d), Matrix.Invert(look));
+      expect(inside(ps, seen)).toBe(true);
+      const reach = () => span(0, 1) ** 3 * 1500;
+      const round = { min: { x: seen.x - reach(), y: seen.y - reach(), z: seen.z - reach() }, max: { x: seen.x + reach(), y: seen.y + reach(), z: seen.z + reach() } };
+      expect(boxOffView(ps, round.min, round.max)).toBe(false);
+      // A box anywhere: taken off, none of its points is in sight.
+      const c = at.add(new Vector3(span(-1.5, 1.5) * far, span(-1.5, 1.5) * far, span(-1.5, 1.5) * far));
+      const h = new Vector3(span(1, 300), span(1, 300), span(1, 300));
+      const [min, max] = [c.subtract(h), c.add(h)];
+      if (!boxOffView(ps, min, max)) continue;
+      off++;
+      for (let k = 0; k < 40; k++) {
+        const p = new Vector3(k < 8 ? (k & 1 ? max.x : min.x) : span(min.x, max.x), k < 8 ? (k & 2 ? max.y : min.y) : span(min.y, max.y), k < 8 ? (k & 4 ? max.z : min.z) : span(min.z, max.z));
+        expect(inside(ps, p)).toBe(false);
+      }
+    }
+    expect(off).toBeGreaterThan(50);
   });
 });
