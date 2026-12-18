@@ -1,5 +1,5 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
-import { groundY } from "../lublin/terrain";
+import { groundY, surfaceY } from "../lublin/terrain";
 import { lazyArray } from "../lazy";
 import { opening } from "./foodhall";
 import { HANA_SPOT } from "./market";
@@ -35,6 +35,8 @@ export const T1_EXTRACT = { x: T1_HATCH.x - 1.4, z: T1_HATCH.z + 0.65 } as const
 export const T1_SMOKERS: readonly number[] = [410, 422.5, 428.5];
 
 const model = (key: string, x: number, z: number, yaw = 0): StreetPropItem => ({ prop: "room-detail", x, y: groundY(x, z), z, yaw, variant: roomDetailShape(key) });
+/** A model only drawn on the paving before the front, no solid under it: on the drawn paving over the ground, where it sat (G-1492). */
+const laid = (key: string, x: number, z: number, yaw = 0): StreetPropItem => ({ ...model(key, x, z, yaw), y: surfaceY(x, z) });
 const furniture = (prop: StreetPropItem["prop"], x: number, z: number, yaw: number, variant = 0): StreetPropItem => ({ prop, x, y: groundY(x, z), z, yaw, variant });
 
 /** The café garden at the front's west end, between Fumiko's door and the gallery's entrance, and the bin by her door. */
@@ -45,7 +47,9 @@ export const T1_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   model("rd-t1-cart", T1_CART.x, T1_CART.z),
   model("rd-t1-hatch", T1_HATCH.x, T1_HATCH.z),
   model("rd-t1-extract", T1_EXTRACT.x, T1_EXTRACT.z),
-  model("rd-t1-stools", T1_HATCH.x, T1_HATCH.z),
-  ...T1_SMOKERS.map((x, i) => model("rd-t1-butts", x, T1_HATCH.z, i * 0.4 - 0.4)),
+  laid("rd-t1-stools", T1_HATCH.x, T1_HATCH.z),
+  // What lies on the counter goes with the counter's solid (1.0 m over the hall's floor, `fumiko-p0.ts`), not the paving.
+  model("rd-t1-counter", T1_HATCH.x, T1_HATCH.z),
+  ...T1_SMOKERS.map((x, i) => laid("rd-t1-butts", x, T1_HATCH.z, i * 0.4 - 0.4)),
   ...T1_FURNITURE,
 ]);

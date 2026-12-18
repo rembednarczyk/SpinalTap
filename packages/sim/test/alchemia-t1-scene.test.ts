@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES } from "@seki/core";
 import { ALCHEMIA_MARKET_PROPS, FOODHALL, HANA_SPOT, T1_CART, T1_DETAIL, T1_EXTRACT, T1_FURNITURE, T1_HATCH, T1_SMOKERS, WORLD_SCENERY, beforeHatch, opening } from "../src";
 import { ACTIVITY_SPOTS } from "../src/content/activity-spots";
-import { groundY } from "../src/content/lublin/terrain";
+import { groundY, surfaceY } from "../src/content/lublin/terrain";
 
 /*
  * T1 after its card (`docs/lokacje/alchemia-t1.md`, ADR-0102 point 5): Hana's cart drawn where its solid stands, Fumiko's
@@ -37,7 +37,7 @@ describe("Alchemia's T1 scene (ADR-0102 point 5)", () => {
     const hatch = opening("fumiko-hatch");
     expect(T1_HATCH.x).toBeCloseTo((hatch.x0 + hatch.x1) / 2, 9);
     expect(T1_HATCH.z).toBe(FOODHALL.maxZ);
-    for (const key of ["rd-t1-hatch", "rd-t1-stools"]) {
+    for (const key of ["rd-t1-hatch", "rd-t1-stools", "rd-t1-counter"]) {
       const [m] = models(key);
       expect(flat(m!, T1_HATCH), key).toBeLessThan(1e-9);
     }
@@ -59,8 +59,11 @@ describe("Alchemia's T1 scene (ADR-0102 point 5)", () => {
     expect(butts.map((b) => b.x)).toEqual([...T1_SMOKERS]);
     for (const b of butts) expect(ACTIVITY_SPOTS.some((s) => Math.abs(s.at.x - b.x) < 0.05 && Math.abs(s.at.z - b.z) < 1)).toBe(true);
     for (const i of T1_DETAIL) {
-      expect(i.y, `${i.prop} ${i.x},${i.z}`).toBeCloseTo(groundY(i.x, i.z), 5);
-      expect(Math.abs(i.y - FOODHALL.floor), `${i.prop} ${i.x},${i.z}`).toBeLessThan(0.05);
+      // The stools and the butts only drawn, on the drawn paving over the ground (G-1492); the cart, the hatch, the
+      // extract and the furniture from the ground, with their solids or on the wall.
+      const drawn = i.prop === "room-detail" && ["rd-t1-stools", "rd-t1-butts"].includes(keyOf(i.variant));
+      expect(i.y, `${i.prop} ${i.x},${i.z}`).toBeCloseTo((drawn ? surfaceY : groundY)(i.x, i.z), 5);
+      expect(Math.abs(groundY(i.x, i.z) - FOODHALL.floor), `${i.prop} ${i.x},${i.z}`).toBeLessThan(0.05);
     }
   });
 

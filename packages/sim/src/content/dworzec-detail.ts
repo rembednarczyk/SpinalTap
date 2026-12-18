@@ -1,5 +1,5 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
-import { groundY } from "./lublin/terrain";
+import { surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
 
 /*
@@ -14,7 +14,7 @@ export const KIKU_SPOT = { x: 745, z: 376 } as const;
 /** Her table: 0.75 m west of her, its front to the west (the passers-by on the square). */
 export const KIKU_TABLE = { x: KIKU_SPOT.x - 0.75, z: KIKU_SPOT.z, yaw: -Math.PI / 2 } as const;
 
-/** On the terrain, so placed on its first read (ADR-0115 B3b3b2c). */
+/** On the drawn paving over the terrain, where its cloth and stools sat (G-1492), so placed on its first read (ADR-0115 B3b3b2c). */
 export const DWORZEC_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
-  { prop: "room-detail", x: KIKU_TABLE.x, y: groundY(KIKU_TABLE.x, KIKU_TABLE.z), z: KIKU_TABLE.z, yaw: KIKU_TABLE.yaw, variant: roomDetailShape("rd-dw-kiku") },
+  { prop: "room-detail", x: KIKU_TABLE.x, y: surfaceY(KIKU_TABLE.x, KIKU_TABLE.z), z: KIKU_TABLE.z, yaw: KIKU_TABLE.yaw, variant: roomDetailShape("rd-dw-kiku") },
 ]);
