@@ -1,6 +1,6 @@
-import type { AwarenessState, DomainEvents, EntityId, Vec3 } from "@seki/core";
+import { type AwarenessState, type DomainEvents, type EntityId, HEAT_SEARCH_RADIUS, type Vec3 } from "@seki/core";
 import type { Entity } from "@seki/sim";
-import { type DetectionVm, type HeatVm, type MapPointVm, type MessageKey, type MessageParams, NO_HEAT, translate } from "@seki/ui";
+import { type DetectionVm, type HeatVm, type MapPointVm, type MessageKey, type MessageParams, NO_HEAT, type SearchAreaVm, translate } from "@seki/ui";
 import { type HudPart, type HudPartContext, type HudPartFrame, type HudPatch, snap } from "./hud-part";
 
 /** Seconds of the heat search under which the stars blink. */
@@ -67,7 +67,11 @@ export class HeatHud implements HudPart {
 
   /** Heat on and not searching, or someone fighting the player. */
   get hunted(): boolean {
-    if (this.heat && this.heat.level > 0 && !this.heat.searching) return true;
+    return (this.heat !== null && this.heat.level > 0 && !this.heat.searching) || this.engaged;
+  }
+
+  /** An observer alerted on the player: the fight itself, the heat aside. */
+  get engaged(): boolean {
     for (const o of this.observers.values()) if (o.state === "alerted") return true;
     return false;
   }
@@ -81,14 +85,31 @@ export class HeatHud implements HudPart {
   }
 
   frame(f: HudPartFrame): HudPatch {
-    return { heat: this.heatVm(f.tick), detection: this.detectionVm(f.found, f.player), lastKnown: this.lastKnownVm(), witnesses: this.witnessVm(f.found, f.tick) };
+    return {
+      heat: this.heatVm(f.tick),
+      detection: this.detectionVm(f.found, f.player),
+      lastKnown: this.lastKnownVm(),
+      searchArea: this.searchAreaVm(),
+      witnesses: this.witnessVm(f.found, f.tick),
+    };
   }
 
   reset(): HudPatch {
     this.observers.clear();
     this.witnesses.clear();
-    this.heat = null;
-    return { heat: NO_HEAT, detection: [], lastKnown: null, witnesses: [] };
+    this.heat = this.savedHeat();
+    this.heatTick = this.ctx.hooks.tick();
+    return { heat: this.heatVm(this.heatTick), detection: [], lastKnown: this.lastKnownVm(), searchArea: null, witnesses: [] };
+  }
+
+  /**
+   * The new game's heat as its last HeatChanged would have said (G-1515): a load sends none, so a
+   * game saved mid-chase would show no stars and no silhouette until the heat next changed.
+   */
+  private savedHeat(): DomainEvents["HeatChanged"] | null {
+    const h = this.ctx.hooks.domain().heat;
+    if (h.level === 0) return null;
+    return { level: h.level, previous: h.level, searching: h.searching, lastKnown: h.lastKnown, searchLeft: h.searchLeft, ...(h.faction ? { faction: h.faction } : {}) };
   }
 
   private heatVm(tick: number): HeatVm {
@@ -118,6 +139,16 @@ export class HeatHud implements HudPart {
     let best: Observer | null = null;
     for (const o of this.observers.values()) if (o.lastKnown && o.state !== "suspicious" && (!best || o.seq > best.seq)) best = o;
     return best?.lastKnown ? { x: snap(best.lastKnown.x, MAP_SNAP), z: snap(best.lastKnown.z, MAP_SNAP) } : null;
+  }
+
+  /**
+   * Tessen's search circle (ADR-0116 stage 6d): 150 m round `lastKnown` while it searches, as in Watch Dogs. Read from
+   * the game's heat, which the save keeps, so a game loaded mid-search shows it before any HeatChanged.
+   */
+  private searchAreaVm(): SearchAreaVm | null {
+    const h = this.ctx.hooks.domain().heat;
+    if (h.level === 0 || !h.searching || h.faction !== "tessen" || !h.lastKnown) return null;
+    return { x: snap(h.lastKnown.x, MAP_SNAP), z: snap(h.lastKnown.z, MAP_SNAP), radius: HEAT_SEARCH_RADIUS };
   }
 
   private witnessVm(found: ReadonlyMap<EntityId, Entity>, tick: number): MapPointVm[] {

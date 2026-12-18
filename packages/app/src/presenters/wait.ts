@@ -4,7 +4,7 @@ import type { WaitBlock } from "@seki/ui";
 
 /** What the app knows besides the simulation: the HUD's fight and a jump or a fall under way. */
 export interface WaitFacts {
-  /** The HUD's combat state: shot at lately, or someone fighting or hunting the player. */
+  /** A fight on: shot at lately, the player hitting someone, or someone alerted on her; the heat counts on its own, as "wanted". */
   readonly fighting: boolean;
   readonly airborne: boolean;
 }
