@@ -60,18 +60,18 @@ const SEATS = "seats";
  * sources reads nothing of the map. See `CROWD_SPOTS`.
  */
 export const CROWD_SPOT_SOURCES = lazy((): readonly (SpotSource<CrowdSpot> | typeof SEATS)[] => [
-  wallSpot(300, -73, ["smoke", "phone"]),
-  wallSpot(333, -77, ["phone", "lean"]),
+  wallSpot(300.6, -70.91, ["smoke", "phone"]),
+  wallSpot(332.74, -72.33, ["phone", "lean"]),
   wallSpot(291, -95, ["talk"]),
   wallSpot(326.5, -93, ["lean", "smoke"]),
   wallSpot(344, -97, ["smoke", "phone"]),
-  wallSpot(160, -60.5, ["talk", "phone"]),
+  wallSpot(160.43, -58.26, ["talk", "phone"]),
   given("krakowskie-2-0", () => KOI_CROWD_SPOTS.map((s, i) => spot("krakowskie-2-0", s.at, s.yaw, i === 1 ? ["talk", "drink"] : i === 3 ? ["lean", "phone"] : ["drink"], true))),
-  wallSpot(536, -60, ["lean", "smoke"]),
-  wallSpot(566, -48, ["smoke", "phone"]),
-  wallSpot(604, -100, ["phone", "lean"]),
-  wallSpot(520, -60, ["smoke"]),
-  wallSpot(590, -42, ["talk", "phone"]),
+  wallSpot(534.8, -60.97, ["lean", "smoke"]),
+  wallSpot(570.69, -50.68, ["smoke", "phone"]),
+  wallSpot(602.47, -99.27, ["phone", "lean"]),
+  wallSpot(518.91, -58.47, ["smoke"]),
+  wallSpot(592.44, -34.87, ["talk", "phone"]),
   // Alchemia's square (ADR-0063): two talking by Hana's cart, a smoker by the Arkady's landing, a few on the open square.
   given(MARKET_CHUNK, () => [
     spot(MARKET_CHUNK, ground(441, 71.5), WEST, ["talk"]),
