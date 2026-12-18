@@ -4956,9 +4956,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1594 Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
 - Ważność: S3 · Zasięg: Seki ranna, chód; regresja (wcześniej działało: #732 chód rannego z Male Injured Pack, ADR-0090; #749 ranna zwalnia)
 - Opis: Zgłoszenie użytkownika z gry 18.12: przy ranach Seki ma animację cierpienia, ale chód jest zwykły, a powinna powłóczyć nogą; według użytkownika wcześniej było poprawnie. Do ustalenia, który commit po #732/#749 zgubił chód rannego (git bisect albo log character-animation, leg-pose, render-sync).
-- Status: w naprawie (wariant A: engine, waga rannego min(1, h/0,5), decyzja użytkownika 18.12); wcześniej: potwierdzone (regresji brak, decyzja użytkownika A/B 18.12); wcześniej: potwierdzone
+- Status: w naprawie (wariant A c6c59768, weryfikacja); wcześniej: w naprawie (wariant A: engine, waga rannego min(1, h/0,5), decyzja użytkownika 18.12); wcześniej: potwierdzone (regresji brak, decyzja użytkownika A/B 18.12); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
 - Fixer 18.12: brak regresji. Klipy walkHurt/runHurt i legWeights bez zmian od #732; HEAD i 647eaca0 (przed #1768/#1769) dają te same pozycje stóp. Symetria uniesienia kostek L/P: 100% zdrowia 0,86; 40% 0,77; 30% 0,63; 20% 0,40; 10% 0,43. Przy lekkich ranach (50-35%) kulenia prawie nie widać, bo ranna idzie 2,45-3,5 m/s (zakres biegu), a postój rannego (injured stumble idle z #1769) widać już przy małym h. Warianty: A (engine) waga nóg rannego min(1, h/0,5); B (sim) ranna zwalnia do tempa chodu. Test hurt-gait 'walking ... moves otherwise' jest słaby (sprawdza tylko różnicę stawów). Szczegóły: scratchpad g1594-raport.md.
+- Fixer A 18.12: c6c59768, LIMP_FULL 0,5 w legWeights (leg-pose.ts); stosunek kostek h 0,29 0,77 -> 0,57, h 0,57 0,63 -> 0,36; bramki 7/7, hash bez zmian. Kandydaci: w chodzie i biegu rannej tułów i ręce nie biorą klipu rannego (body-pose.ts stosuje hurt tylko w postoju), więc ranna idzie wyprostowana; runBackHurt prawie nie kuleje (stosunek ok. 0,9).
 
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
