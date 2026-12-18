@@ -79,6 +79,18 @@ export interface BdotLine {
   readonly line: Pt[];
 }
 
+export type WatercourseRow = [id: string, kind: string, width: number | null, line: number[]];
+
+/** A BDOT10k watercourse on the surface over the map (`OT_SWRS_L`, `OT_SWRM_L`, `pnpm gugik:waterways`). */
+export interface BdotWatercourse {
+  readonly id: string;
+  /** BDOT10k's `RODZAJ` (`rzeka`, `strumień, potok lub struga`), `rów melioracyjny` for `OT_SWRM_L`. */
+  readonly kind: string;
+  /** The channel's width (m, `SZEROKOSC`); null where it gives none. */
+  readonly width: number | null;
+  readonly line: Pt[];
+}
+
 export const r1 = (v: number) => Math.round(v * 10) / 10 + 0;
 
 /** Points as delta-coded decimetres. */
@@ -166,3 +178,7 @@ export const loadBdotBusStops = (dir = DATA_DIR): BdotBusStop[] => rows<BusStopR
 /** The BDOT10k carriageways of the map (`pnpm gugik:roads`), for the widths of the streets' graph (ADR-0104 pkt 4). */
 export const loadCarriageways = (dir = DATA_DIR): Carriageway[] =>
   rows<CarriagewayRow>(join(dir, "jezdnie.json"), "carriageways").map(([id, width, roadClass, l]) => ({ id, width, roadClass, line: decode(l) }));
+
+/** The BDOT10k watercourses on the surface over the map (`pnpm gugik:waterways`); none without the file. */
+export const loadWatercourses = (dir = DATA_DIR): BdotWatercourse[] =>
+  rows<WatercourseRow>(join(dir, "cieki.json"), "watercourses").map(([id, kind, width, l]) => ({ id, kind, width, line: decode(l) }));
