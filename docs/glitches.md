@@ -4386,8 +4386,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1478 Skan glitchy po #1815: paving-overlap-step ponad 85% limitu, skany bruku +50%
 - Ważność: S3 · Zasięg: CI Unit test time na wszystkich PR-ach
 - Opis: 18.12 na #1819 (tylko skrypty) i #1820: glitch-scan.test paving-overlap-step 17,1 s przy tempie main (limit 20 s, próg 85%); grass-under-paving 2,6→4,2 s, paving-coplanar 4,5→6,9 s względem main ba65301. Jedyna zmiana main po ba65301 to #1815 (ADR-0119 E5, 4ed0c04a). Do ustalenia profilem (ADR-0083), bez podnoszenia limitu.
-- Status: zgłoszone
+- Status: potwierdzone; wcześniej: zgłoszone
 - Pakiet właściciela: tools/glitch-scan
+- 18.12 pomiar (agent G-1478): to nie #1815 ani kod skanu. W obu czerwonych przebiegach shard 1 trafił na EPYC 7763 (wszystkie pliki shardu ×1,30 względem ba65301), a estymator tempa w tools/test-time ocenił tempo shardu na 1,10-1,11, więc przeliczony czas najcięższego testu przekroczył próg. Lokalnie ba65301 i 4ed0c04a w granicach szumu obciążenia. Poprawka: estymator tempa shardu (Infra, tools/test-time), bez podnoszenia limitów. Dane: scratchpad g1478/.
 
 ### G-1479 Śmieci tylko rysowane na groundY w car-wash, bramie i Lubartowskiej (mogą siedzieć pod brukiem)
 - Ważność: S4 · Zasięg: car-wash-detail.ts:28, brama-detail.ts:92, lubartowska-detail.ts:33
@@ -4412,6 +4413,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikator #1823: etap 2 nie dodał e2e ani migawki postaci w osłonie (twarzą do taśmy po usunięciu obrotu klipu); E2E pominięte przez filtr ścieżek.
 - Status: zgłoszone
 - Pakiet właściciela: e2e
+
+### G-1483 Skan paving-overlap-step: 13,1 s na szybkim runnerze, 66% limitu 20 s, mały zapas
+- Ważność: S4 · Zasięg: tools/glitch-scan, CI Unit test time
+- Opis: Pomiar G-1478 (18.12): na EPYC 9V74 test trwa 13,1 s, na EPYC 7763 ok. 17 s. Kandydat do przyspieszenia skanu (ADR-0083), bez podnoszenia limitu.
+- Status: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
