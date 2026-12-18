@@ -73,6 +73,45 @@ describe("the tests near a change in this checkout (test:related)", () => {
     });
   });
 
+  // G-1566: only the files in a public folder or `data/` and the binary ones were assets, so a change
+  // to tools/assets/sources.json ran no test, though credits.test.ts reads it from the disk.
+  it("runs the tests that read a changed data file outside public/ and data/, by its path in their text", () => {
+    expect(selectRelated(root, ["tools/assets/sources.json"]).chosen).toEqual(expect.arrayContaining(["packages/app/test/credits.test.ts"]));
+    const files: Record<string, string> = {
+      "tools/assets/sources.json": "{}",
+      "tools/assets/seed.json": "{}",
+      "seed.json": "{}",
+      "docs/register.md": "",
+      "packages/a/src/mod.ts": "",
+      "packages/a/test/credits.test.ts": `readFileSync(join(import.meta.dirname, "../../../tools/assets/sources.json"));`,
+      "packages/a/test/own-sources.test.ts": `readFileSync(join(DIR, "sources.json"));`,
+      "packages/a/test/mod.test.ts": `import "../src/mod";`,
+      "packages/a/test/reads-mod.test.ts": `readFileSync("../src/mod.ts");`,
+      "tools/assets/test/sources.test.ts": `readFileSync(join(HERE, "..", "sources.json"));`,
+      "tools/x/test/note.test.ts": "// Like `tools/assets/sources.json`.\n/**\n * See `tools/assets/sources.json`.\n */",
+      "tools/x/test/seed.test.ts": `readFileSync(join(ROOT, "seed.json"));`,
+      "tools/x/test/register.test.ts": `readFileSync(join(ROOT, "docs/register.md"));`,
+    };
+    withCheckout(files, (dir) => {
+      const sources = selectRelated(dir, ["tools/assets/sources.json"]);
+      expect(sources.assets).toEqual(["tools/assets/sources.json"]);
+      // Named with its folder anywhere, or by its name alone in its own tool; a bare name elsewhere is
+      // another file, and a name in a comment is a note, not a read.
+      expect(sources.chosen).toEqual(["packages/a/test/credits.test.ts", "tools/assets/test/sources.test.ts"]);
+      // A file at the root is read by its name alone; a tool's own file of that name is not the root's.
+      expect(selectRelated(dir, ["seed.json"]).chosen).toEqual(["tools/x/test/seed.test.ts"]);
+      expect(selectRelated(dir, ["tools/assets/seed.json"]).chosen).toEqual([]);
+      expect(selectRelated(dir, ["docs/register.md"]).chosen).toEqual(["tools/x/test/register.test.ts"]);
+      // A reader of a changed file ranks as an importer, behind a changed test, so under the limit it
+      // does not push the change's own test out.
+      expect(selectRelated(dir, ["packages/a/test/mod.test.ts", "tools/assets/sources.json"], { depth: 3, hub: 20, max: 1 }).chosen).toEqual(["packages/a/test/mod.test.ts"]);
+      // A source still goes through the import graph alone: a test that reads its text is not near it.
+      const mod = selectRelated(dir, ["packages/a/src/mod.ts"]);
+      expect(mod.assets).toEqual([]);
+      expect(mod.chosen).toEqual(["packages/a/test/mod.test.ts"]);
+    });
+  });
+
   // G-1559: the import was resolved to a source only (`.ts`, `.tsx`), so a module importing a file
   // by its own extension (`./names.json`, `./look.css`, `../changelog.mjs`) left that file out of the
   // graph, and a change to it alone ran no test of the module.

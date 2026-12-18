@@ -226,8 +226,10 @@ Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
   (także plików importowanych z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem
   hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
-  cudzysłowie) osiągalne także przez huby, a dla zmienionego assetu (public/, data/, .glb, .ogg...) pliki,
-  które go nazywają (testy, narzędzia, pomocnicy testów; G-1556), najbliższe najpierw, do --max i wszystkie złote.
+  cudzysłowie) osiągalne także przez huby, a dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
+  rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (testy, narzędzia, pomocnicy testów;
+  sama nazwa tylko w public/, data/, przy .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566),
+  najbliższe najpierw, do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```

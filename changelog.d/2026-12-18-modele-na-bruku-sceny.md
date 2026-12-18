@@ -1,0 +1,1 @@
+Rzeczy tylko rysowane w kolejnych scenach (T1, T2, Rynek, Grodzka, deptak, W-3, dworzec, Plac po Farze, Plac Katedralny, żarówki Hebi) leżą na bruku, a nie częściowo pod nim; torba ze skrytki za kontenerem leży na kartonie, a para w myjni bucha z posadzki (G-1492, G-1494).
