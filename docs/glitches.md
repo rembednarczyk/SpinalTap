@@ -4948,6 +4948,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
+### G-1593 Bieg Seki w trybie walki na pięści przechyla postać pod kątem
+- Ważność: S3 · Zasięg: Seki, tryb walki wręcz (pięści), bieg; pozostałe animacje walki bez uwag
+- Opis: Zgłoszenie użytkownika z gry 18.12: w trybie walki na pięści psuje się animacja biegania, Seki przechyla się pod kątem. Reszta animacji walki bez uwag. Do ustalenia: klip biegu w postawie walki (Mixamo) albo przechył z character-animation/leg-pose nakładany na bieg w walce.
+- Status: potwierdzone
+- Pakiet właściciela: engine (renderer)
+
+### G-1594 Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
+- Ważność: S3 · Zasięg: Seki ranna, chód; regresja (wcześniej działało: #732 chód rannego z Male Injured Pack, ADR-0090; #749 ranna zwalnia)
+- Opis: Zgłoszenie użytkownika z gry 18.12: przy ranach Seki ma animację cierpienia, ale chód jest zwykły, a powinna powłóczyć nogą; według użytkownika wcześniej było poprawnie. Do ustalenia, który commit po #732/#749 zgubił chód rannego (git bisect albo log character-animation, leg-pose, render-sync).
+- Status: potwierdzone
+- Pakiet właściciela: engine (renderer)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
