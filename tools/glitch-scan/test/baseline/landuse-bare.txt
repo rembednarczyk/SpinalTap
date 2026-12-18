@@ -419,6 +419,7 @@ czechowka-1-1 380,530
 czechowka-1-1 390,530
 czechowka-1-1 410,530
 czechowka-1-1 420,530
+czechowka-1-1 430,530
 czechowka-1-1 310,540
 czechowka-1-1 320,540
 czechowka-1-1 330,540
