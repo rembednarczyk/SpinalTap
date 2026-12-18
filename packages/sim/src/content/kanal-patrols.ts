@@ -91,11 +91,15 @@ export const BRAMOWA_PATROL: Route = [
   [497, -79],
 ];
 
-/** Corners the patrols hold by day: under the footbridge, on Bramowa by the gate's east mouth (its card), off the Rynek's west side. */
+/**
+ * Corners the patrols hold by day: under the footbridge, on Bramowa by the gate's east mouth (its card), off the Rynek's
+ * west side. The Rynek's post stands at (537.61, -64.36), 6.9 m from the point asked for: that shift is the characters'
+ * baked reach (`ACTOR_SPOT_SHIFT`, 5.39 m along x), so the point moves to the post with the table baked again (G-1539).
+ */
 const POSTS = {
   grodzka: againstWall(654, 80.5),
   bramowa: { at: ground(BRAMOWA_POST.at.x, BRAMOWA_POST.at.z), yaw: BRAMOWA_POST.yaw },
-  rynek: againstWall(543, -60),
+  rynek: againstWall(543, -60, 0.5, 7),
 } as const;
 
 /** A patrol at its post, facing as the post does: the walls read on first use of the place or the yaw (ADR-0115 B3b3b). */
