@@ -161,4 +161,29 @@ describe("ADR-0090 point 14: the injured walk and stance", () => {
     expect(head).toBeLessThan(10);
     expect(armL).toBeLessThan(15);
   });
+
+  it("hurt and on the move, the torso bends over legs that stay where the leg clips put them (G-1594)", () => {
+    const r = buildHeroine(scene, materials, "hurt-c");
+    r.hurt = 0.57;
+    // Each ankle from its hip, in the world (m): the body's bend turns the thighs with it unless they turn back.
+    const ankles = () => {
+      r.root.computeWorldMatrix(true);
+      r.body.computeWorldMatrix(true);
+      return [r.legL, r.legR].map((thigh, i) => {
+        thigh.computeWorldMatrix(true);
+        const knee = [r.kneeL, r.kneeR][i]!.computeWorldMatrix(true);
+        return Vector3.TransformCoordinates(new Vector3(0, -0.42, 0), knee).subtract(thigh.getAbsolutePosition());
+      });
+    };
+    let [z, most] = [0, 0];
+    for (let i = 0; i < 120; i++) {
+      z += 2.9 * DT;
+      animateRig(r, 2.9, DT);
+      poseLegsFromClips(r, { x: 0, z }, 2.9, DT, 0);
+      const legs = ankles();
+      poseBodyFromClips(r, 2.9, DT, 0);
+      most = Math.max(most, ...ankles().map((a, k) => Vector3.Distance(a, legs[k]!)));
+    }
+    expect(most).toBeLessThan(0.005);
+  });
 });

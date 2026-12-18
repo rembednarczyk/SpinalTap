@@ -1,15 +1,24 @@
+import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { gaitOf, limpOf, runOf } from "./leg-pose";
-import { layPose } from "./pose-lay";
+import { layPose, rotationOf } from "./pose-lay";
 
 /*
  * Moving hurt (ADR-0090 point 14, G-1594): the legs limp (`leg-pose.ts`) and the torso and the head
  * go as in the same Male Injured Pack clips, bent forward and dipping with the bad leg's step in
  * time with the legs. The clips' arms flail out wide for balance; the left hand instead holds the
- * wound as in the injured idle, the right swings as ever.
+ * wound as in the injured idle, the right swings as ever. The legs stay where the leg clips put
+ * them: the body (the whole figure's node) only bends about the hips, its twist goes to the head,
+ * and the thighs turn back by as much as it bends (twisted, it would swing the hips aside, G-1594).
  */
+
+/** Sets `node`'s rotation, whether it turns by a quaternion or by angles. */
+const setRotation = (node: CharacterRig["legL"], q: Quaternion): void => {
+  if (node.rotationQuaternion) node.rotationQuaternion.copyFrom(q);
+  else node.rotation.copyFrom(q.toEulerAngles());
+};
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
@@ -34,5 +43,13 @@ export const layHurtMove = (rig: CharacterRig, move: number, speed: number, free
   if (w < 1e-3 || !gait) return 0;
   const f = gaitFrame(gait.phase, gait.heading, speed);
   const hold = sampleBody(BODY_CLIPS.idleHurt, rig.time, true);
-  return layPose(rig, { ...f, arms: hold.arms }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
+  const bend = new Quaternion();
+  Quaternion.FromUnitVectorsToRef(Vector3.Up(), Vector3.Up().applyRotationQuaternion(f.chest).normalize(), bend);
+  const head = Quaternion.Inverse(bend).multiply(f.chest).multiply(f.head);
+  const before = rotationOf(rig.body).clone();
+  const thighs = [rig.legL, rig.legR].map((t) => rotationOf(t).clone());
+  const x = layPose(rig, { ...f, chest: bend, head, arms: hold.arms }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
+  const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(before);
+  [rig.legL, rig.legR].forEach((t, i) => setRotation(t, back.multiply(thighs[i]!)));
+  return x;
 };
