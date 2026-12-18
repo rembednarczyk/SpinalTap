@@ -45,7 +45,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 18.12 (96):
+Decyzje z 7 dni do 18.12 (98):
 - 18.12 · Hasze i tryb nocny (18.12)
 - 18.12 · Stragan na Placu Litewskim jako tło (18.12, ADR-0128 e4, wybór zalecany, tryb nocny)
 - 18.12 · Drzewa 3D GUGiK (18.12, wybór zalecany, tryb nocny)
@@ -56,6 +56,8 @@ Decyzje z 7 dni do 18.12 (96):
 - 18.12 · Archiwum wdrożonych ADR-ów (18.12)
 - 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
 - 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
+- 18.12 · Zderzenie uszkadza oba auta (18.12, ADR-0130)
+- 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
 - 17.12 · Okno walki po ciosie pięścią (17.12)
@@ -845,7 +847,7 @@ Decyzje z 7 dni do 18.12 (96):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (215: data · początek wpisu)
+## Decyzje (217: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1062,6 +1064,8 @@ Decyzje z 7 dni do 18.12 (96):
 - 18.12 · Archiwum wdrożonych ADR-ów (18.12)
 - 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
 - 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
+- 18.12 · Zderzenie uszkadza oba auta (18.12, ADR-0130)
+- 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 
 ## Topografia (397: ID · miejsce · status)
 
