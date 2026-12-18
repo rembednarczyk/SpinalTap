@@ -72,11 +72,13 @@ export class MapCitySlot {
    * after it brings most of them back at once, the same views of the same scenery, and each of those keeps its cells
    * instead of building them anew (the ground of the start's cells, some 7 s of the loading screen's first frame
    * under SwiftShader, after the title had built them). Those that do not come back go with the frame (`dropParked`).
+   * Their chunks are let go of at once, as on a clear before: only the views that come back are held again.
    */
   park(): void {
     for (const id of this.ids()) {
       const was = this.views.get(id);
       if (was) this.parked.set(id, was);
+      if (was && this.city?.has(id)) this.held.despawn(id);
       else this.despawn(id);
     }
   }
@@ -86,7 +88,10 @@ export class MapCitySlot {
     const was = this.parked.get(id);
     if (!was) return false;
     this.parked.delete(id);
-    if (was.view === view && was.at.x === at.x && was.at.y === at.y && was.at.z === at.z) return true;
+    if (was.view === view && was.at.x === at.x && was.at.y === at.y && was.at.z === at.z) {
+      this.held.spawn(id);
+      return true;
+    }
     this.despawn(id);
     return false;
   }
