@@ -4948,8 +4948,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1593 Bieg Seki w trybie walki na pięści przechyla postać pod kątem
 - Ważność: S3 · Zasięg: Seki, tryb walki wręcz (pięści), bieg; pozostałe animacje walki bez uwag
 - Opis: Zgłoszenie użytkownika z gry 18.12: w trybie walki na pięści psuje się animacja biegania, Seki przechyla się pod kątem. Reszta animacji walki bez uwag. Do ustalenia: klip biegu w postawie walki (Mixamo) albo przechył z character-animation/leg-pose nakładany na bieg w walce.
-- Status: potwierdzone
+- Status: w naprawie (fix/g1593-bieg-piesci 1a47f44b, weryfikacja); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
+- Fixer 18.12: layFight (fist-clips.ts) kładł obrót klatki postawy na rig.body po pochyleniu biegu, nogi obracały się z ciałem. W ruchu zostaje skręt wokół kręgosłupa, uda w układzie korzenia. Kąty przy speed 7: pięści przed 18-24° w przód / 22-29° w bok, garda 1-7° / 29-36°, pałka 20-26° / 14-19°; po 13,7° / 0° jak bieg bez walki. Kandydaci: przy sprincie bez gardy pięści nie są podniesione (zamierzone?); warstwy pięści mnożą obroty klatki bez over, inaczej niż broń biała.
 
 ### G-1594 Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
 - Ważność: S3 · Zasięg: Seki ranna, chód; regresja (wcześniej działało: #732 chód rannego z Male Injured Pack, ADR-0090; #749 ranna zwalnia)
