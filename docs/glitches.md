@@ -4420,7 +4420,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1490 Rysowane modele room-detail na groundY w myjni (10 cm) i bramie (8 cm) mogą siedzieć w bruku
 - Ważność: S4 · Zasięg: car-wash-detail.ts, brama-detail.ts
 - Opis: Fixer G-1479 (18.12): modele room-detail tylko rysowane stoją na groundY, gdzie surfaceLiftAt 8-10 cm; modele z bryłą mogą zostać. Do zmierzenia (ile tylko rysowanych, ile w bruku).
-- Status: zgłoszone
+- Status: w PR #1834; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1491 CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/content
