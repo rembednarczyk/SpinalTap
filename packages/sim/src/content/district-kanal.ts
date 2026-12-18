@@ -3,10 +3,13 @@ import { type ActorDef, type StaticProp, crate, v } from "./builders";
 import type { RoofStash } from "./alchemia/market";
 import { KANAL_PATROL_ACTORS } from "./kanal-patrols";
 import { GATE_STASH, HIDEO_DOORWAY } from "./brama-detail";
+import type { PrismDef } from "../world/prism";
+import { turnLocal } from "./lublin/furniture";
 import { againstWall, spotNear } from "./lublin/places";
 import { TRASA_PODZIEMNA } from "./lublin/sites";
 import { ground, groundY } from "./lublin/terrain";
 import { lazyArray, lazyHeight, lazyPlace } from "./lazy";
+import { TETSU_TABLE } from "./rynek-detail";
 
 /**
  * Stare Miasto (district `kanal`, ADR-0045): Hebi's ground from Brama Krakowska over the Rynek
@@ -103,6 +106,12 @@ export const GRODZKA_WALK: readonly Vec3[] = [
   [722, 147],
 ].map(([x, z]) => ground(x as number, z as number));
 
+/** Tetsu's table's solid (1.4 x 0.7 m, 0.9 m high) turned by the model's yaw: a box along the world's axes left its legs out. */
+const tetsuTable = (): PrismDef => {
+  const turn = (x: number, z: number) => turnLocal(TETSU_TABLE.yaw, x, z);
+  return { points: [turn(-0.7, -0.35), turn(0.7, -0.35), turn(0.7, 0.35), turn(-0.7, 0.35)], bottom: -0.45, top: 0.45 };
+};
+
 /**
  * The district's neons, lamps and crates, on first use (ADR-0115 B3b3b): the neons hang on the walls, the crates stand on
  * the ground, each height read on first use (B3c6d1e step 6).
@@ -121,8 +130,9 @@ export const KANAL_PROPS: readonly StaticProp[] = lazyArray(() => [
   streetLamp(652, 70, "#ffcf8a", "x+"),
   // Tetsu's table of gadgets in front of DENKI, and crates under the footbridge where Hebi meet
   // (Kaito's site `kanal_bridge`).
-  // Drawn by its model (`rd-ry-table`, `rynek-detail.ts`).
-  { ...crate(0, 0, 1.4, 0.9, 0.7), center: onGround(KANAL_SPOTS.tetsu.x + 0.8, KANAL_SPOTS.tetsu.z - 1, 0.45), scenery: true },
+  // Drawn by its model (`rd-ry-table`, `rynek-detail.ts`), its solid turned with it (G-1516); the camera looks past it
+  // as past Grodzka's table (G-1529).
+  { ...crate(0, 0, 1.4, 0.9, 0.7), center: onGround(KANAL_SPOTS.tetsu.x + 0.8, KANAL_SPOTS.tetsu.z - 1, 0.45), prisms: [tetsuTable()], scenery: true, seeThrough: true },
   // By the Hebi post on Grodzka: a body fits in (ADR-0065).
   { ...crate(0, 0, 1.2, 0.9, 1.0), center: onGround(655.5, 76.5, 0.45), hide: "container" },
   { ...crate(0, 0, 0.9, 0.8, 0.9), center: onGround(663, 71.5, 0.4) },
