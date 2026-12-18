@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { heightUnderNmpt } from "./height-nmpt";
 
-describe("default-height-under-nmpt (G-1548)", () => {
+describe("height-under-nmpt (G-1548)", () => {
   // A 20 x 20 m block, its top 15 m (13 m of walls, 2 m of roof); the PUWG frame is the world's here.
   const block = { id: "w1", x: 100, z: 50, outline: [-10, -10, 10, -10, 10, 10, -10, 10], height: 13, roof: 2, source: "default" };
   const same = (p: { x: number; z: number }) => ({ e: p.x, n: p.z });

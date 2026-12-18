@@ -1997,7 +1997,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   /** A measured building whose middle of the roof stands over 4 m above the surface model's median in its outline (G-708, T-269). */
   "height-vs-nmpt": () => buildingsOverSurface(BUILDING_SURFACE, MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)))),
   /** A building from 200 m² whose surface model's p90 (NMPT less NMT, `data/gugik/nmpt`) stands over 6 m above its top (G-1548, `height-nmpt.ts`). */
-  "default-height-under-nmpt": () => {
+  "height-under-nmpt": () => {
     const chms = loadChms();
     return heightUnderNmpt(MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b))), worldToPuwg, (e, n) => chmAt(chms, e, n));
   },

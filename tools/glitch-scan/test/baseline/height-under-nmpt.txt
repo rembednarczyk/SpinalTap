@@ -1,4 +1,4 @@
-# default-height-under-nmpt: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+# height-under-nmpt: grid 1 m (x,z rounded); a count after the place is how many findings hold it
 czechowka-0-0 164,183
 czechowka-0-2 236,605
 czechowka-0-2 272,683

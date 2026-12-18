@@ -1,6 +1,6 @@
 /**
  * Buildings far under the surface model over them (G-1548, the curator's
- * `default-height-under-nmpt`; Karłowicza 4 in Chopina stood at 11.8 m under a
+ * `height-under-nmpt`; Karłowicza 4 in Chopina stood at 11.8 m under a
  * surface at 37.6 m): NMPT GUGiK 0.5 m less NMT (the extract `data/gugik/nmpt`, which the import
  * measures trees by) puts the 90th percentile of the outline's cells over `NMPT_OVER` above the
  * game's top (walls and roof). Each source of the height, as the curator counted (krakowskie 3:
