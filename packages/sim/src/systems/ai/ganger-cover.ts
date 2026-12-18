@@ -46,7 +46,7 @@ const HIDE_SPAN = 0.6;
 /** Standing up with no line to her this long, the point is no good: it leaves (s). */
 const PEEK_BLIND = 1;
 /** A gunner crouches or stands up in this long (s). */
-const COVER_CROUCH_TIME = 0.3;
+export const COVER_CROUCH_TIME = 0.3;
 /** Standing up past this, its eye is over a low cover: it may fire. */
 const STOOD = 0.3;
 
