@@ -61,4 +61,7 @@ export const KERBS_CHECKED: ReadonlyMap<string, { readonly width: number; readon
   ["w330086796", { width: 7, offset: 0.3, reason: "Rondo Mohyły: its two lanes, the painted island apart (T-382)" }],
   // Turystyczna by Rondo Cybulskiego: three lanes −4.8…+5.5 m; BDOT10k 7.1 m laid the left lane as a sidewalk.
   ["w384719820", { width: 10.3, offset: -0.4, reason: "Turystyczna by Rondo Cybulskiego: three lanes kerb to kerb (T-383)" }],
+  // Żołnierzy Niepodległej in Krakowskie Przedmieście (x −183…−141): the north kerb 2.65 m left of the way on the orthophoto,
+  // the south 3.5 m as BDOT10k; BDOT10k's 3.5 m a side laid the north kerb 0.75–1.25 m on T-245's paving.
+  ["w107667221", { width: 6.15, offset: -0.43, reason: "Żołnierzy Niepodległej in Krakowskie Przedmieście: the north kerb by the orthophoto, T-245's paving (T-416)" }],
 ]);

@@ -159,8 +159,13 @@ const taggedWalk = (t: Tags, side: 1 | -1): number | null => {
 
 type Boxed<B> = B & { box: Rect };
 
-/** The largest bare island within the streets' ground laid whole (m²): a traffic island, a corner's triangle between three streets. */
-const ISLAND_MAX = 400;
+/**
+ * The largest bare island within the streets' ground laid whole (m²): a traffic island, a corner's triangle
+ * between three streets, a forecourt between a facade and the sidewalk. Chopina 6's (w67884896) grew from
+ * under 400 to 414 m² with G-1546's carriageway and was left to the cover's rule, bare on its setts and
+ * asphalt (G-1591); the next islands of the city lie over 430 m².
+ */
+const ISLAND_MAX = 420;
 /** The step of the orthophoto's samples over an island or a verge (m): the cover's cell. */
 const ISLAND_STEP = 0.5;
 
