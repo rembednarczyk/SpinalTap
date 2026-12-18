@@ -64,6 +64,7 @@ Decyzje z 7 dni do 18.12 (102):
 - 18.12 · Tło ekranu tytułowego tylko w kadrze (18.12, G-1121)
 - 18.12 · Zderzenie uszkadza oba auta (18.12, ADR-0130)
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
+- 18.12 · Sprzeczności w zasadach agentów (18.12)
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
 - 17.12 · Okno walki po ciosie pięścią (17.12)
@@ -1082,6 +1083,7 @@ Decyzje z 7 dni do 18.12 (102):
 - 18.12 · Tło ekranu tytułowego tylko w kadrze (18.12, G-1121)
 - 18.12 · Zderzenie uszkadza oba auta (18.12, ADR-0130)
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
+- 18.12 · Sprzeczności w zasadach agentów (18.12)
 
 ## Topografia (402: ID · miejsce · status)
 
