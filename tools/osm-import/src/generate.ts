@@ -301,7 +301,8 @@ const slitsOffWidened = <B extends Band & { box: Rect }>(bands: readonly B[], wi
  */
 const carriagewayPieces = (lines: readonly Line[], sidewalks: ReturnType<typeof sidewalkIndex>, offsets: Offsets = ORTHO_OFFSETS, bdot: ReadonlyMap<string, unknown> = new Map()) => {
   const own = (l: Line) => (offsets.has(l.id) ? 0 : placementOffset(l.tags));
-  const runOn = runOnEnds(lines, offsets);
+  // Only between ways of BDOT10k's axis: one measured on the orthophoto only keeps its axis on its line (`streets.axis`, T-424).
+  const runOn = runOnEnds(lines, offsets, (l) => bdot.has(l.id));
   // A measured way's lanes at a node lie where its carriageway is there, off its line (Lwowska's 0.9 m by Ruska's link).
   const places = lanePlaces(lines.filter((l) => l.tags.highway), (l, i) => (offsets.has(l.id) ? orthoOffsetAt(l, i, offsets, runOn) : placementOffset(l.tags)));
   const fittedLanes = new Map<string, readonly Line[]>();

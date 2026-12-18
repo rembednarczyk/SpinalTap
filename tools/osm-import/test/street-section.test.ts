@@ -147,6 +147,23 @@ describe("the report of the streets' width sources", () => {
     expect(runOnEnds([a, b], new Map([["a", -0.6]]))).toEqual(new Map());
   });
 
+  it("leaves both ends on the node where the next way's axis stays on its line, one point (T-424)", () => {
+    // Emanuela Grafa's w225998474 (BDOT10k) into w143716181 (the orthophoto only) at (2423.6; 126.4): the
+    // second one's axis stays on its line, on the node, and the first one's end moved off it to their mean
+    // left a jog of 0.95 m in the street's axis.
+    const tags = { highway: "secondary", name: "Emanuela Grafa" };
+    const a: Line = { id: "a", osmId: 1, tags, line: [{ x: 0, z: 0 }, { x: -40, z: -2.5 }] };
+    const b: Line = { id: "b", osmId: 2, tags, line: [{ x: -100, z: -6 }, { x: -60, z: -4 }, { x: -40, z: -2.5 }] };
+    const offsets = new Map([["a", -1.2], ["b", 0.7]]);
+    // Either way the one whose axis stays on its line (`laid` false).
+    for (const laid of [(l: Line) => l.id !== "b", (l: Line) => l.id !== "a"]) {
+      const runOn = runOnEnds([a, b], offsets, laid);
+      expect(runOn).toEqual(new Map());
+      expect(orthoPieces(a, offsets, runOn)![0]!.line.at(-1)).toEqual(a.line.at(-1));
+      expect(orthoOffsetAt(b, 2, offsets, runOn)).toBe(0);
+    }
+  });
+
   it("of the whole city: printed, every street side counted once", () => {
     const { widths } = generatedCity();
     console.log(`street sides: ${reportLine(widths.streets)}\nwith service ways: ${reportLine(widths.all)}`);

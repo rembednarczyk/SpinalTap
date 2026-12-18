@@ -131,8 +131,11 @@ export type RunOn = ReadonlyMap<string, readonly [RunOnEnd | null, RunOnEnd | nu
  * back to the map's line there: both ways lie off it at the node by the mean of their offsets
  * (each in its own way's sense). Back to the line and out again, two of 0.6 m each turned the
  * lanes by 0.2 rad within 12 m, and a trolleybus's end swung into the oncoming lane (G-1546).
+ * Only between two ways whose axis `orthoPieces` lays too (`laid`): one whose axis stays on its
+ * line keeps its end on the node, and the next one's end moved off it left the street's axis a jog
+ * of up to 0.95 m (T-424).
  */
-export const runOnEnds = (lines: readonly Line[], offsets: Offsets): RunOn => {
+export const runOnEnds = (lines: readonly Line[], offsets: Offsets, laid: (l: Line) => boolean = () => true): RunOn => {
   const key = (p: Pt) => `${p.x},${p.z}`;
   const at = new Map<string, Line[]>();
   for (const l of lines) if (l.tags.highway) for (const k of new Set(l.line.map(key))) at.set(k, [...(at.get(k) ?? []), l]);
@@ -141,7 +144,7 @@ export const runOnEnds = (lines: readonly Line[], offsets: Offsets): RunOn => {
     const others = at.get(key(p))!.filter((o) => o !== l);
     const o = others[0];
     const off = offsets.get(o?.id ?? "");
-    if (others.length !== 1 || !l.tags.name || o!.tags.name !== l.tags.name || !off) return null;
+    if (others.length !== 1 || !l.tags.name || o!.tags.name !== l.tags.name || !off || !laid(o!)) return null;
     // The next way runs on the same way as this one when it starts where this one ends (or ends where it starts).
     const oFirst = key(o!.line[0]!) === key(p);
     if (!oFirst && key(o!.line.at(-1)!) !== key(p)) return null;
@@ -150,7 +153,7 @@ export const runOnEnds = (lines: readonly Line[], offsets: Offsets): RunOn => {
   };
   const out = new Map<string, readonly [RunOnEnd | null, RunOnEnd | null]>();
   for (const l of lines) {
-    if (!l.tags.highway || !offsets.get(l.id) || l.line.length < 2) continue;
+    if (!l.tags.highway || !offsets.get(l.id) || l.line.length < 2 || !laid(l)) continue;
     const ends = [runOn(l, true), runOn(l, false)] as const;
     if (ends[0] || ends[1]) out.set(l.id, ends);
   }

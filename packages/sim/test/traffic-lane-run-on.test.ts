@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
+import { ROAD_CHAINS } from "../src/content/lublin/roads";
 
 /**
  * A lane where its street runs on from one measured way into the next (G-1546): Krakowskie
@@ -38,5 +39,25 @@ describe("a lane where its street runs on from a measured way into the next (G-1
       return [r.id, Math.round(most * 1000) / 1000] as const;
     });
     expect(bends.filter(([, b]) => b > BEND)).toEqual([]);
+  });
+});
+
+describe("a street's chains where one measured way runs on into the next (T-424)", () => {
+  it("meet where their ways do: no two ends of chains of one name 0.05-1.5 m apart, the whole city", () => {
+    // A way of BDOT10k's axis ran on into one whose axis stays on its line (the orthophoto's only): its end
+    // moved off the node and the other's did not. Emanuela Grafa at (2423.6; 126.4) came apart into two
+    // chains 0.95 m apart; Podzamcze (1091.4; 574.8) 0.5 m, Grafa (2462.6; 145.6) 0.22 m.
+    const chains = [...ROAD_CHAINS];
+    const jogs: string[] = [];
+    chains.forEach((a, i) => {
+      for (const b of chains.slice(i + 1).filter((c) => c.name === a.name))
+        for (const p of [a.points[0]!, a.points.at(-1)!])
+          for (const q of [b.points[0]!, b.points.at(-1)!]) {
+            const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+            if (d > 0.05 && d < 1.5) jogs.push(`${a.name} ${a.id}/${b.id} (${p[0].toFixed(1)}; ${p[1].toFixed(1)}) ${d.toFixed(2)} m`);
+          }
+    });
+    expect(chains.length).toBeGreaterThan(100);
+    expect(jogs).toEqual([]);
   });
 });
