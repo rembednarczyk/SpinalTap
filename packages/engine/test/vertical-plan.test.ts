@@ -50,6 +50,14 @@ describe("superstructures (ADR-0051)", () => {
     expect(positions(other)).not.toEqual(positions(a));
   });
 
+  it("are planned once a frame, for its far mesh, its signs and its near mesh alike (G-1474)", () => {
+    const f = facadeFrame(tenement(), none);
+    expect(stackTiers(f)).toBe(stackTiers(f));
+    // Another frame of the same building plans its own, the same.
+    expect(stackTiers(facadeFrame(tenement(), none))).not.toBe(stackTiers(f));
+    expect(stackTiers(facadeFrame(tenement(), none))).toEqual(stackTiers(f));
+  });
+
   it("stack whole storeys from the roof up to the rise, inside the outline", () => {
     const f = facadeFrame(tenement(), none);
     const tiers = stackTiers(f);
