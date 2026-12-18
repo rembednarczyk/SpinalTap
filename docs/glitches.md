@@ -4445,6 +4445,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Fixer G-1481 r2 (18.12): po poprawce zostają rozbieżności wymagające zapisu komponentu (SAVE_SCHEMA_VERSION): zapis w pierwszych 0,4 s ogłuszenia w peek (wczytany 0, zapisany 0,7 → 0) oraz zapis po krótkim ogłuszeniu dalej w peek (wczytany t z kucu 0,79, zapisany 0,25 albo 0).
+- 18.12 fixer: część (1) zrobiona (b494377c, 4b0f26c3, gałąź worktree-agent-a884103938da50315), weryfikacja w toku. Zostają do zapisu t: końcówka (1) przy pełnym kucu (12 kroków, do 0,37), (2) wait po leave, (3) peek z kucem 0; decyzja jak G-1500 (wybór zalecany, tryb nocny).
 
 ### G-1498 Osłona w obrazie gaśnie w czasie ogłuszenia, choć postać zostaje w kucu
 - Ważność: S4 · Zasięg: sim cover-system i ganger-ai-system think (stagger), ADR-0129
@@ -4463,9 +4464,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1500 Osłona wraca po wczytaniu w oknie po wstaniu z ziemi w peek
 - Ważność: S4 · Zasięg: strzelcy W3 w osłonie
 - Opis: Po wstaniu z ziemi w fazie peek kuc schodzi jeszcze ok. 0,3 s, a osłony już nie ma. Zapis w tym oknie po wczytaniu odtwarza osłonę, której oryginał nie ma (startAt z G-1481). Znalezisko poboczne G-1498.
-- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Status: później; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 weryfikator G-1498: po zmianie G-1498 okno wczytania z osłoną po wstaniu w peek wydłuża się o ogłuszenie i zamach (peek, rising 0,5 s, krok, stagger 1,5 s, krok, zapis/wczytanie: 112 różnych kroków; baza 8c9dcd21 była tu równa). Poprawka G-1500 musi objąć oba przypadki.
+- 18.12 fixer: bez zmiany zapisu nienaprawialne (peek po wstaniu i peek po ogłuszeniu są po wczytaniu nieodróżnialne). Rozwiązanie: zapis {pointId, t} przy encji, wersja zapisu 68 → 69, migracja bez danych, ok. 60 linii; usuwa formuły G-1481/G-1498/G-1497. Decyzja (wybór zalecany, tryb nocny): dołączyć do najbliższego podbicia wersji zapisu.
 
 ### G-1501 Modele w halach W-3 do 11 cm pod rysowaną podłogą
 - Ważność: S3 · Zasięg: hale W-3
