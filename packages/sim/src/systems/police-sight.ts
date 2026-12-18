@@ -44,9 +44,9 @@ const crewedUnits = (ctx: SimContext): Entity[] => {
 /**
  * The patrol car of Tessen whose crew sees her now, for a car she takes (stage 8a): of the patrols on their
  * beats and the units on calls with their crew in, the lowest id; null when none does. The same eyes as the
- * patrols' watch, whatever Tessen thinks of her: a theft before them is a theft.
+ * patrols' watch, whatever Tessen thinks of her: a theft before them is a theft. With `only`, that car's crew alone.
  */
-export const crewWitness = (ctx: SimContext, player: Entity): EntityId | null => {
+export const crewWitness = (ctx: SimContext, player: Entity, only?: EntityId): EntityId | null => {
   const cars = [...ctx.world.with("vehicle").entities.filter((v) => v.vehicle.patrol), ...crewedUnits(ctx)].sort((a, b) => a.id - b.id);
-  return cars.find((e) => crewSight(ctx, e, player) !== null)?.id ?? null;
+  return cars.find((e) => (only === undefined || e.id === only) && crewSight(ctx, e, player) !== null)?.id ?? null;
 };
