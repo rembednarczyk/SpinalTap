@@ -56,10 +56,11 @@ describe("the map city the game takes over from the title (G-1599)", () => {
   afterEach(() => vi.restoreAllMocks());
 
   // The game's camera over the player: at the start, some 170 m east of the title's (cells near by the margin of having
-  // been, the trees' tiles in full), and 60 m further on (the near cells and the baked blocks behind it).
+  // been, the trees' tiles in full), and some 40 m south-east of it, 85 m off the title's block (near by the margin of
+  // having been, on the phones' 80 m) and 100 m off the block north of it (baked by the title, beyond the game's reach).
   it.each([
     ["at the start", { x: START.x, y: 1.7, z: START.z }],
-    ["60 m further on", { x: START.x + 60, y: 1.7, z: START.z }],
+    ["south-east of the start", { x: 341, y: 1.7, z: -100 }],
   ])("is the one the game builds from scratch, the player %s", (_, game) => {
     // A clock that stands still: the frames' slices are never spent and each bakes every block due, as a machine fast
     // enough would, so what a frame builds does not hang on the machine's load.
