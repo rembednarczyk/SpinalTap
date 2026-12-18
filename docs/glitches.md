@@ -4886,6 +4886,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
+### G-1582 LoD1 dla building=construction to zdjęcie placu budowy
+- Ważność: S3 · Zasięg: szeroki
+- Opis: LoD1 może obniżyć budynek, który wg NMPT i OSM jest już skończony (Niecała w1248893204, 10 m niżej). Źródło: agent Niecała, PR #1843.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1583 Budynek bez wysokości w większym obrysie LoD1 zostaje przy wysokości domyślnej dzielnicy
+- Ważność: S3 · Zasięg: szeroki
+- Opis: Przy IoU poniżej 0,7 i obrysie OSM w całości wewnątrz LoD1 import mógłby wziąć wysokość LoD1 (Cicha 10, Północna 5 poprawione ręcznie w #1843); prawdopodobnie część kluczy czechowka w bazie height-under-nmpt.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1584 Komentarz corrections-surface.ts podaje kalibrację 196,15 (KRON86)
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Nagłówek pliku opisuje złą stałą; poprawny wzór: y = NMT + ekstrakt EVRF − 195,8.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
