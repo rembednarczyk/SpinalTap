@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Scalenie zweryfikowanego PR-a i sprzątanie (ADR-0122 P5), dla orkiestratora. Działa w repo bieżącego katalogu.
 #
-#   tools/orkiestracja/scal.sh [--dry-run] <PR> [<worktree agenta>...]
+#   tools/orkiestracja/merge-pr.sh [--dry-run] <PR> [<worktree agenta>...]
 #
 # Kroki:
 #  1. PR z `gh api repos/<repo>/pulls/<PR>`: otwarty, do main, pełny sha head;
-#  2. check-runs head (`check_runs` z wspolne.sh, wszystkie strony): każdy zakończony z `success` albo `skipped`,
+#  2. check-runs head (`check_runs` z common.sh, wszystkie strony): każdy zakończony z `success` albo `skipped`,
 #     inaczej stop z listą; brak check-runs to też stop;
 #  3. git fetch origin main <gałąź PR-a>: origin/<gałąź> musi być head PR-a; jeśli PR sam zmienia
 #     packages/{sim,engine,app}: czy main ruszył tam od bazy scalenia (merge-base main i head): tak, to stop
@@ -13,7 +13,7 @@
 #  4. `gh api -X PUT …/pulls/<PR>/merge -f merge_method=squash -f sha=<pełny sha>`;
 #  5. podane worktree agentów: `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
 #     gałęzi harnessu `worktree-<nazwa katalogu>` i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
-# Wynik (stdout, jedna linia): `scal: PR #<n> scalony squash, sha <sha scalenia> (head <sha>); …`.
+# Wynik (stdout, jedna linia): `merge-pr: PR #<n> scalony squash, sha <sha scalenia> (head <sha>); …`.
 # --dry-run czyta PR, CI i git naprawdę, a scalenie i sprzątanie tylko wypisuje.
 # Kody: 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
 # Bez force-push, amend, --no-verify i stash.
@@ -23,29 +23,29 @@ set -euo pipefail
 case " $* " in *" --help "*)
   cat <<'POMOC'
 Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
-Użycie: pnpm scal [--dry-run] <PR> [<worktree agenta>...]
+Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
 Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main nie ruszył
   w packages/{sim,engine,app} od bazy, gdy PR je zmienia.
-Wyjście: jedna linia „scal: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
+Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
 Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
 POMOC
   exit 0 ;;
 esac
-NAZWA=scal
-. "$(dirname "${BASH_SOURCE[0]}")/wspolne.sh"
+NAZWA=merge-pr
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 DRY_RUN=0
 args=()
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY_RUN=1 ;;
-    -*) echo "scal: nieznana opcja $a" >&2; exit 2 ;;
+    -*) echo "merge-pr: nieznana opcja $a" >&2; exit 2 ;;
     *) args+=("$a") ;;
   esac
 done
 if [ "${#args[@]}" -lt 1 ] || ! [[ "${args[0]}" =~ ^[0-9]+$ ]]; then
-  echo "użycie: scal.sh [--dry-run] <PR> [<worktree agenta>...]" >&2
+  echo "użycie: merge-pr.sh [--dry-run] <PR> [<worktree agenta>...]" >&2
   exit 2
 fi
 pr="${args[0]}"
@@ -54,27 +54,27 @@ repo=$(repo_of .) || exit 2
 
 # 1. PR.
 info=$(gh api "repos/$repo/pulls/$pr" --jq '[.state, (.merged | tostring), .head.sha, .head.ref, .base.ref] | @tsv') || {
-  echo "scal: gh api nie odczytał PR-a #$pr" >&2
+  echo "merge-pr: gh api nie odczytał PR-a #$pr" >&2
   exit 6
 }
 IFS=$'\t' read -r state merged sha ref base <<<"$info"
 if [ "$state" != open ] || [ "$merged" = true ]; then
-  echo "scal: PR #$pr nie jest otwarty (state $state, merged $merged)" >&2
+  echo "merge-pr: PR #$pr nie jest otwarty (state $state, merged $merged)" >&2
   exit 2
 fi
-[ "$base" = main ] || { echo "scal: PR #$pr idzie do $base, nie do main" >&2; exit 2; }
-[[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "scal: niepełny sha head PR-a: $sha" >&2; exit 2; }
+[ "$base" = main ] || { echo "merge-pr: PR #$pr idzie do $base, nie do main" >&2; exit 2; }
+[[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "merge-pr: niepełny sha head PR-a: $sha" >&2; exit 2; }
 
 # 2. CI na bieżącym head.
 runs=$(check_runs "$repo" "$sha") || {
-  echo "scal: gh api nie odczytał check-runs $sha" >&2
+  echo "merge-pr: gh api nie odczytał check-runs $sha" >&2
   exit 6
 }
-[ -n "$runs" ] || { echo "scal: brak check-runs na head $sha (CI nie ruszyło?)" >&2; exit 3; }
+[ -n "$runs" ] || { echo "merge-pr: brak check-runs na head $sha (CI nie ruszyło?)" >&2; exit 3; }
 total=$(printf '%s\n' "$runs" | wc -l)
 bad=$(printf '%s\n' "$runs" | ci_zle success skipped)
 if [ -n "$bad" ]; then
-  echo "scal: CI na $sha nie całe zielone ($(printf '%s\n' "$bad" | wc -l) z $total):" >&2
+  echo "merge-pr: CI na $sha nie całe zielone ($(printf '%s\n' "$bad" | wc -l) z $total):" >&2
   printf '%s\n' "$bad" | head -n 20 | awk -F'\t' '{ printf "  %s: %s %s\n", $1, $2, $3 }' >&2
   exit 3
 fi
@@ -83,7 +83,7 @@ fi
 git fetch -q origin main "$ref"
 fetched=$(git rev-parse "refs/remotes/origin/$ref")
 if [ "$fetched" != "$sha" ]; then
-  echo "scal: origin/$ref ($fetched) to nie head PR-a ($sha); ktoś pushował po CI?" >&2
+  echo "merge-pr: origin/$ref ($fetched) to nie head PR-a ($sha); ktoś pushował po CI?" >&2
   exit 2
 fi
 mbase=$(git merge-base origin/main "$sha")
@@ -94,9 +94,9 @@ moved=""
 [ -z "$own" ] || moved=$(git diff --name-only "$mbase" origin/main -- packages/sim packages/engine packages/app)
 if [ -n "$moved" ]; then
   n=$(printf '%s\n' "$moved" | wc -l)
-  echo "scal: main ruszył w sim/engine/app od scalenia ($(git rev-parse --short "$mbase")..$(git rev-parse --short origin/main), $n plików):" >&2
+  echo "merge-pr: main ruszył w sim/engine/app od scalenia ($(git rev-parse --short "$mbase")..$(git rev-parse --short origin/main), $n plików):" >&2
   printf '%s\n' "$moved" | head -n 10 | sed 's/^/  /' >&2
-  echo "  scal main do gałęzi (oddaj.sh) i poczekaj na CI nowego head" >&2
+  echo "  scal main do gałęzi (handoff.sh) i poczekaj na CI nowego head" >&2
   exit 4
 fi
 
@@ -106,7 +106,7 @@ if [ "$DRY_RUN" = 1 ]; then
   msha="(dry-run)"
 else
   msha=$(gh api -X PUT "repos/$repo/pulls/$pr/merge" -f merge_method=squash -f "sha=$sha" --jq .sha) || {
-    echo "scal: gh api nie scalił PR-a #$pr" >&2
+    echo "merge-pr: gh api nie scalił PR-a #$pr" >&2
     exit 6
   }
 fi
@@ -138,5 +138,5 @@ deleted=()
 for b in "${branches[@]}"; do
   if zdalnie git branch -q -D "$b"; then deleted+=("$b"); else warn+=("nie usunięto gałęzi $b"); fi
 done
-for x in "${warn[@]}"; do echo "scal: uwaga: $x" >&2; done
-echo "scal: PR #$pr scalony squash, sha $msha (head $sha); CI $total zielonych; worktree usunięte: $removed; gałęzie: ${deleted[*]:-brak}"
+for x in "${warn[@]}"; do echo "merge-pr: uwaga: $x" >&2; done
+echo "merge-pr: PR #$pr scalony squash, sha $msha (head $sha); CI $total zielonych; worktree usunięte: $removed; gałęzie: ${deleted[*]:-brak}"

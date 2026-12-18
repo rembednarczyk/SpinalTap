@@ -1,8 +1,14 @@
+import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES } from "@seki/core";
 import { GRODZKA_LANTERN, KANAL_PROPS, RYNEK_DETAIL, RYNEK_FURNITURE, RYNEK_VENDING, TETSU_TABLE, WORLD_SCENERY, inBuilding, nearestWall } from "../src";
 import { ENCOUNTERS } from "../src/content/encounters";
+import { turnLocal } from "../src/content/lublin/furniture";
 import { groundY } from "../src/content/lublin/terrain";
+import type { Entity } from "../src/world/components";
+import { propEntity } from "../src/world/factory";
+import { rayGeometry } from "../src/world/hitscan";
+import { type SolidEntity, collidersOf, overCollider } from "../src/world/solids";
 
 /*
  * The Rynek after its card (`docs/lokacje/rynek.md`, ADR-0102 point 5): Tetsu's table drawn where its solid stands, the
@@ -21,6 +27,34 @@ describe("the Rynek's scene (ADR-0102 point 5)", () => {
     expect(flat(modelOf("rd-ry-table"), TETSU_TABLE)).toBeLessThan(1e-9);
     expect(ROOM_DETAIL_SHAPES.find((s) => s.key === "rd-ry-table")?.sound).toBe("hum");
     expect(WORLD_SCENERY.some((s) => s.view.kind === "street-props" && s.view.items === RYNEK_DETAIL)).toBe(true);
+  });
+
+  it("turns the table's solid with the table: its legs in, the walk by its corner out (G-1516)", () => {
+    const prop = KANAL_PROPS.find((p) => Math.abs(p.center.x - TETSU_TABLE.x) < 1e-9 && Math.abs(p.center.z - TETSU_TABLE.z) < 1e-9)!;
+    const colliders = collidersOf([propEntity(9000, prop, "rynek") as SolidEntity]);
+    const solidAt = (x: number, z: number) => {
+      const p = turnLocal(TETSU_TABLE.yaw, x, z);
+      return colliders.some((c) => overCollider(c, TETSU_TABLE.x + p.x, TETSU_TABLE.z + p.z));
+    };
+    // The model's frame (`tools/blender/rooms/rynek.py`): the trestles' feet at x ±0.58, z ±0.28, the board 1.4 x 0.7.
+    for (const [x, z] of [[-0.58, -0.28], [-0.58, 0.28], [0.58, -0.28], [0.58, 0.28], [-0.69, -0.34], [0.69, 0.34]] as const) expect(solidAt(x, z), `${x}, ${z}`).toBe(true);
+    // Past the board's ends and its long sides, where one walks by it.
+    for (const [x, z] of [[-0.95, 0], [0.95, 0], [0, -0.6], [0, 0.6], [-0.85, 0.5], [0.85, -0.5], [-0.85, -0.5], [0.85, 0.5]] as const) expect(solidAt(x, z), `${x}, ${z}`).toBe(false);
+  });
+
+  it("lets the camera through the table, as Grodzka's, the eye and the shot over its board; a body stops at it (G-1529)", () => {
+    const prop = KANAL_PROPS.find((p) => Math.abs(p.center.x - TETSU_TABLE.x) < 1e-9 && Math.abs(p.center.z - TETSU_TABLE.z) < 1e-9)!;
+    const world = new World<Entity>();
+    world.add(propEntity(9000, prop, "rynek"));
+    const floor = prop.center.y - 0.45;
+    // Across the board's short side, 3 m each way of its middle.
+    const side = turnLocal(TETSU_TABLE.yaw, 0, 1);
+    const rayAt = (h: number, channel: "body" | "shot" | "sight" | "camera") =>
+      rayGeometry(world, { x: TETSU_TABLE.x - side.x * 3, y: floor + h, z: TETSU_TABLE.z - side.z * 3 }, { x: side.x, y: 0, z: side.z }, 6, channel);
+    expect(rayAt(0.5, "camera")).toBeNull();
+    expect(rayAt(1.2, "sight")).toBeNull();
+    expect(rayAt(1.2, "shot")).toBeNull();
+    for (const channel of ["body", "shot", "sight"] as const) expect(rayAt(0.5, channel), channel).toBeCloseTo(3 - 0.35, 2);
   });
 
   it("leaves each front's cluster at its wall's foot, out of the house, near its neon", () => {

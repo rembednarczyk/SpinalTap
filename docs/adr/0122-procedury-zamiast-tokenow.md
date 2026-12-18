@@ -47,6 +47,7 @@ Siedem narzędzi, każde z testem w `tools/<nazwa>/test`, wynik w JSON i krótki
   - **P22 pamięć wyników per sha (to jest P8 (b)):** bazy `--ref` w `car:probe`, `lublin:pomiary`, `bench:memo`/`bench:ab` i wynik `hashes:check` zapisane per sha (katalog poza repo, np. `/tmp/seki-cache/<narzędzie>/<sha>`) i brane z pamięci przy tym samym sha i tej samej wersji narzędzia. Dowód: 12 kontroli hashy, 4 `car:probe all` i 4 `bench:ab` liczyły od nowa bazę tego samego main.
   - **Limit agentów z ciężkimi przebiegami 3–4 naraz** (`.claude/agents/orchestrator.md`, „Zasady twarde”).
 - **Zmiany w sposobie pracy (bez narzędzi, decyzja użytkownika 12.12):** orkiestrator nie puszcza testów, skanu, pomiarów ani sond sam (`.claude/agents/orchestrator.md`, „Zasady twarde”); agenci edytują pliki narzędziem Edit, nie heredokiem Pythona (`docs/agenci-zasady.md`).
+- **Zmiana 17.12 (decyzja użytkownika 17.12, „Oszczędność tokenów orkiestratora” w `docs/decyzje.md`: „zmień wszystkie nazwy skryptów na angielskie”).** Skrypty `tools/orkiestracja` mają angielskie nazwy: `oddaj.sh` to `handoff.sh` (`pnpm handoff`), `scal.sh` to `merge-pr.sh` (`pnpm merge-pr`), `stan.sh` to `status.sh` (`pnpm status`), `ci-czekaj.sh` to `ci-wait.sh` (`pnpm ci:wait`), `wspolne.sh` to `common.sh`; prefiks linii wyniku idzie za nazwą (`handoff:`, `merge-pr:`, `status:`), komunikaty zostają po polsku. Opis P5, P9 i P10 wyżej zostaje pod starymi nazwami. Dochodzą dwa skrypty: **P23 `pnpm registry-commit "<opis>"`** (commit i push gałęzi rejestru po `rej.py` z indeksem z HEAD, wynik `sha G-NNNN` z następnym wolnym numerem) i **P24 `pnpm after-merge <PR> <worktree> [G-NNN…]`** (`merge-pr`, archiwizacja glitchy PR-a w gałęzi rejestru, lista otwartych PR-ów do odświeżenia main z gotową komendą `handoff`). Użycie: `docs/agenci-kroki/orkiestracja.md`.
 
 ## Etapy
 
@@ -68,6 +69,7 @@ Każdy osobnym PR-em, równolegle (pliki rozłączne poza `package.json`: przy k
 | E12 | P16 + P18 + P19 | `tools/changelog` (`nowy.mjs`, użycie: `changelog.d/README.md`), `tools/map-przelicz` (nowy; użycie: `docs/agenci-kroki/map-przelicz.md`), `tools/brief` (nowy; użycie: `.claude/agents/orchestrator.md`, „Szablon briefu”); mutacje miary: `docs/mutacje/adr0122-e12.json` | feature-builder |
 | E13 | P20 + P21 | `tools/gates` (`--pelne`; `docs/agenci-kroki/bramki.md`), `tools/dowod` (testy powiązane, przerwanie kodem 2; `docs/agenci-kroki/dowod.md`), `tools/test-related/src/select.ts` | feature-builder |
 | E14 | P22 (P8 (b)) | `tools/seki-cache` (nowy), `tools/car-probes`, `tools/review-probes`, `tools/hashes`; `tools/bench-ab` bez pamięci (czasy); użycie: `docs/agenci-kroki/pomiary.md` | feature-builder, po zwolnieniu slotu ciężkiego |
+| E15 | zmiana 17.12, P23 + P24 | `tools/orkiestracja` (nazwy angielskie, `registry-commit.sh`, `after-merge.sh`); użycie: `docs/agenci-kroki/orkiestracja.md` | feature-builder |
 
 Po scaleniu każdego etapu: wpis w `docs/agenci-kroki/` (kiedy wołać narzędzie) i zmiana briefów orkiestratora (`.claude/agents/orchestrator.md`, „Szablon briefu”: zamiast list komend jedno narzędzie).
 
