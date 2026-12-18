@@ -31,7 +31,10 @@ const site = new Site([
   } satisfies LublinChunkData,
 ]);
 
-/** The surface model over the lawn: a cone 12 m tall reaching 5 m round (20, 12), 0.2 m elsewhere. */
+/**
+ * The surface model over the lawn: a cone 12 m tall reaching 5 m round (20, 12), the plan tree's crown of 14 m
+ * within 1.5 m of (12, 12) (it bears out GUGiK's 23 m over `GUGIK_BY_NMPT`, G-1487), 0.2 m elsewhere.
+ */
 const chm = ((): Chm => {
   const corners = [-5, 105].flatMap((x) => [-5, 65].map((z) => worldToPuwg({ x, z })));
   const [e0, e1] = [Math.floor(Math.min(...corners.map((c) => c.e))), Math.ceil(Math.max(...corners.map((c) => c.e)))];
@@ -41,7 +44,7 @@ const chm = ((): Chm => {
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
       const p = puwgToWorld(e0 + c + 0.5, n1 - r - 0.5);
-      cells[r * cols + c] = encodeChm(Math.max(0.2, 12 - (12 / 5) * Math.hypot(p.x - 20, p.z - 12)));
+      cells[r * cols + c] = encodeChm(Math.hypot(p.x - 12, p.z - 12) <= 1.5 ? 14 : Math.max(0.2, 12 - (12 / 5) * Math.hypot(p.x - 20, p.z - 12)));
     }
   return { header: { source: "test", of: "test", crs: "EPSG:2180", e0, n0: n1, cols, rows, step: 1, scale: CHM_STEP, noData: NO_DATA }, cells };
 })();
@@ -72,7 +75,7 @@ describe("GUGiK sizes the furniture's trees and adds or takes none (decision of 
     const sized = trees(data(gugik));
     expect(without).toHaveLength(2);
     expect(sized.map((t) => [t.x, t.z])).toEqual(without.map((t) => [t.x, t.z]));
-    expect(treeHeight(without[0]!.variant)).toBeLessThan(8);
+    expect(treeHeight(without[0]!.variant)).toBeCloseTo(14, 0);
     expect(treeHeight(sized[0]!.variant)).toBeCloseTo(23, 0);
     // The crown's tree keeps its size: no GUGiK tree within 3 m of it.
     expect(sized[1]!.variant).toBe(without[1]!.variant);
