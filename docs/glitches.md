@@ -4592,8 +4592,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1522 Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
 - Ważność: S3 · Zasięg: e2e npr-perf, budowa Zielona 5A w TPP
 - Opis: PR #1841: npr-perf 'the building site at Zielona 5A in TPP stays within the perf budget' 186 wywołań rysowania przy budżecie 184 (main zielone). Poprawka w geometrii/materiałach pasów cieków (scalić z istniejącą siatką gruntu), bez podnoszenia budżetu.
-- Status: zgłoszone (18.12)
+- Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
+- 18.12 fixer: woda komórki poza zasięgiem mgły (waterReach 2,5/gęstość), 8984de04 w #1841; lokalnie 181→179 wywołań; oczekiwane w CI 186→184 (bez zapasu). Weryfikator w toku. Znalezisko: map-ground rysowany do 650 m przy pełnej mgle od ok. 357 m (ta sama oszczędność).
 
 ### G-1523 Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
 - Ważność: S4 · Zasięg: Podwale, w1411192100 przy szwie (z ok. −32…−20)
