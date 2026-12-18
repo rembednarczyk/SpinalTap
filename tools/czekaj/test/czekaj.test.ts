@@ -81,15 +81,18 @@ describe("the tail and the line", () => {
   });
 });
 
+/** The kernel's uptime in seconds (centiseconds), the clock a shell reads with builtins alone. */
+const uptime = (): number => Number(readFileSync("/proc/uptime", "utf8").split(" ")[0]);
+
 /** The system's probe that notes czekaj's clock readings and its polls of the process with their time. */
-const recording = (): { probe: Probe; polls: { at: number; alive: boolean }[]; clock: number[] } => {
-  const polls: { at: number; alive: boolean }[] = [];
+const recording = (): { probe: Probe; polls: { at: number; up: number; alive: boolean }[]; clock: number[] } => {
+  const polls: { at: number; up: number; alive: boolean }[] = [];
   const clock: number[] = [];
   const probe: Probe = {
     ...systemProbe,
     alive: (pid) => {
       const alive = systemProbe.alive(pid);
-      polls.push({ at: Date.now(), alive });
+      polls.push({ at: Date.now(), up: uptime(), alive });
       return alive;
     },
     now: () => {
@@ -107,19 +110,22 @@ describe("the wait", () => {
   it("ends with a process that ends after 2 s, not before", async () => {
     const start = join(dir, "proc.start");
     const end = join(dir, "proc.end");
-    // A shell and `date`: a node child took seconds to start on a loaded machine.
-    const child = spawn("sh", ["-c", 'date +%s%3N > "$1"; sleep 2; date +%s%3N > "$2"', "sh", start, end], { stdio: "ignore" });
+    // A shell with builtins reading /proc/uptime: a node child took seconds to start on a loaded machine,
+    // and `date +%s%3N` of uutils (ubuntu-26.04's coreutils) drops the zeros leading the nanoseconds,
+    // stamping .020 s as .205 (G-1567).
+    const stamp = 'read t _ < /proc/uptime; echo "$t" >';
+    const child = spawn("sh", ["-c", `${stamp} "$1"; sleep 2; ${stamp} "$2"`, "sh", start, end], { stdio: "ignore" });
     const { probe, polls } = recording();
     const o = await waitFor(opts([String(child.pid), "--limit", "15"]), null, probe, 50);
     expect(o.kind).toBe("ended");
     // The process ran its 2 s and wrote its end before czekaj saw it gone.
     expect(existsSync(end)).toBe(true);
     const endedAt = Number(readFileSync(end, "utf8"));
-    expect(endedAt - Number(readFileSync(start, "utf8"))).toBeGreaterThanOrEqual(1900);
+    expect(endedAt - Number(readFileSync(start, "utf8"))).toBeGreaterThanOrEqual(1.9);
     // Seen alive, then gone only from a poll after the process's end: czekaj waited for the end.
     const gone = polls.findIndex((p) => !p.alive);
     expect(gone).toBeGreaterThan(0);
-    expect(polls[gone]!.at).toBeGreaterThanOrEqual(endedAt);
+    expect(polls[gone]!.up).toBeGreaterThanOrEqual(endedAt);
     expect(polls.slice(gone).every((p) => !p.alive)).toBe(true);
   });
 
