@@ -215,10 +215,18 @@ export const nearestWall = (x: number, z: number, facing = false): { readonly p:
 /** The point a place of `spotNear`, `againstWall` or `ground` was asked for (ADR-0115 B3b3); any other point is its own. */
 export const spotAnchor = (p: GroundPoint): GroundPoint => pointAnchor(p);
 
+/**
+ * How far `againstWall` may take the point asked for (G-1539): the wall nearest a point is found however far it lies, so a
+ * point in the code far off its wall says where a thing does not stand (G-1528). A call that means a far wall says so.
+ */
+export const WALL_SHIFT = 1.5;
+
 /** A place against a wall: the point in front of it and the yaw facing away from it. */
 export interface WallPlace {
   readonly at: Vec3;
   readonly yaw: number;
+  /** How far from the point asked for the place may lie (`WALL_SHIFT`): held by the content's test (`wall-places.test.ts`), not by the game. */
+  readonly maxShift: number;
 }
 
 /** The content's places by a city's walls and ground (`placesOn`). */
@@ -227,9 +235,9 @@ export interface Places {
   spotNear(x: number, z: number, clearance?: number): Vec3;
   /**
    * A point `off` metres in front of the wall nearest to (x, z) (its outside, the side the point is on; from inside a
-   * building, first out of it), and the yaw facing away from the wall.
+   * building, first out of it), and the yaw facing away from the wall; the place is to lie within `maxShift` of (x, z).
    */
-  againstWall(x: number, z: number, off?: number): WallPlace;
+  againstWall(x: number, z: number, off?: number, maxShift?: number): WallPlace;
 }
 
 /**
@@ -252,7 +260,7 @@ export const placesOn = (walls: Pick<BuildingWalls, "inBuilding" | "nearestWall"
     }
     return { x: Math.round(px * 100) / 100, z: Math.round(pz * 100) / 100, gx: px, gz: pz };
   };
-  const againstWall = (x: number, z: number, off = 0.5): WallPlace => {
+  const againstWall = (x: number, z: number, off = 0.5, maxShift = WALL_SHIFT): WallPlace => {
     const place = lazy(() => {
       const from = walls.inBuilding(x, z) ? spotNow(x, z, 0.6) : { x, z };
       const w = walls.nearestWall(from.x, from.z, true);
@@ -265,6 +273,7 @@ export const placesOn = (walls: Pick<BuildingWalls, "inBuilding" | "nearestWall"
       get yaw() {
         return place().yaw;
       },
+      maxShift,
     };
   };
   return { spotNear: (x, z, clearance = 0.6) => lazyPlace({ x, z }, () => spotNow(x, z, clearance), (p) => ground(p.gx, p.gz)), againstWall };
@@ -277,7 +286,8 @@ export const spotNear = (x: number, z: number, clearance = 0.6): Vec3 => PLACES.
 
 /**
  * A point `off` metres in front of the wall nearest to (x, z) (its outside, the side the point is on; from inside a
- * building, first out of it), and the yaw facing away from the wall; both read on first use of either (`placesOn`).
+ * building, first out of it), and the yaw facing away from the wall; both read on first use of either (`placesOn`). The
+ * place is to lie within `maxShift` of (x, z) (`WALL_SHIFT`).
  */
-export const againstWall = (x: number, z: number, off = 0.5): WallPlace => PLACES.againstWall(x, z, off);
+export const againstWall = (x: number, z: number, off = 0.5, maxShift = WALL_SHIFT): WallPlace => PLACES.againstWall(x, z, off, maxShift);
 
