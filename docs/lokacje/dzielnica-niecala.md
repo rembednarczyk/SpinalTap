@@ -25,6 +25,7 @@ W 2077 Niecała to zaplecze głównego deptaka: kamienice i kliniki na górze, s
 ## Topografia
 - Prawdziwe miejsce: kwartał na północ od Krakowskiego Przedmieścia i skarpa doliny Czechówki, z terenem z NMT (wypiek 2,5 m).
 - Zgodne: siatka ulic, kamienice, kliniki, pałacyki i domy zakonne z OSM (163 budynki w wyciągu z marginesem), trawniki skarpy, parkingi.
+- Plac budowy w1283047037 (`landuse=construction`, `construction=residential`, 1020 m², x −89…−38, z 199…224 w `niecala-0-0`): generator ADR-0087 z pełnym zestawem (`LUBLIN_CONSTRUCTION_SITES`), w rejestrze lokacji przy tej karcie do czasu własnej karty budowy. Drugi plac to budynek w budowie w181333407 (`building=construction`, 1065 m², x −52…−33, z 666…727 na szwie `niecala-0-2` i `niecala-1-2`), bez tablicy, tak samo przy tej karcie.
 - Odstępstwa: T-401 w `docs/topografia.md` (surowy import, klucze skanu, szwy z Krakowskim i doliną, przegląd kuratora 17.12); teren pod 3 Maja: T-402.
 
 ## Inwentarz docelowy
@@ -52,4 +53,5 @@ Frakcja: korporacja (Tessen; kliniki i biura na zapleczu Krakowskiego, pełna ka
 ## Dług sceny
 - Mieszkańcy, tłum i postacie z planem dnia (`packages/sim/src/content/schedules.ts`), spotkania i przestępstwa w toku (`MICRO_SPOTS`), rewiry patroli.
 - Punkty miasta (meble, hydranty, wejścia, gatunki drzew) z odświeżenia `data/osm/points` dla całego miasta.
+- Własne karty placów budowy w1283047037 i w181333407 (jak `budowa-plac-koziolka`): prawdziwa inwestycja, tablica, scenariusz tła.
 - Wycięcia pod znane sceny: brak; prostokąt leżał poza mapą, więc żaden chunk sceny ani zadania w nim nie stoi; pas przy 3 Maja i Cichej (budynki G-556 z brzegu Krakowskiego, m.in. Cicha 6) do sprawdzenia przy scaleniu krawędzi.
