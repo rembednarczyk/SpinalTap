@@ -5,13 +5,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { atrapa, calls, git, HERE, run, write, type Run } from "./pomoc.ts";
 
 /**
- * `ci-czekaj.sh` (ADR-0122 P9) and `stan.sh` (P10) with `gh` replaced by the stub in PATH: CI green, red with
+ * `ci-wait.sh` (ADR-0122 P9) and `status.sh` (P10) with `gh` replaced by the stub in PATH: CI green, red with
  * the failed jobs' logs, running until the limit, no check-runs at all; the state block written into a file
  * with the rest of it untouched to the byte.
  */
 
-const CI = join(HERE, "..", "ci-czekaj.sh");
-const STAN = join(HERE, "..", "stan.sh");
+const CI = join(HERE, "..", "ci-wait.sh");
+const STATUS = join(HERE, "..", "status.sh");
 const SHA = "a".repeat(40);
 
 const dirs: string[] = [];
@@ -63,7 +63,7 @@ const checks = (fx: Fx, body: object, file = "checks.json"): void => writeFileSy
 const ci = (fx: Fx, args: string[], env: Record<string, string> = {}): Run => run("bash", [CI, ...args], fx.work, { ...fx.env, ...env });
 const checkCalls = (fx: Fx): string[] => calls(fx).filter((c) => c.ep.includes("check-runs")).map((c) => c.ep.replace(/^.*check-runs/, ""));
 
-describe("ci-czekaj.sh", () => {
+describe("ci-wait.sh", () => {
   it("reports a green PR in one line, neutral and skipped counting as green, and writes --out", () => {
     const fx = fixture();
     checks(fx, runsOf(["unit", "completed", "success"], ["e2e", "completed", "skipped"], ["info", "completed", "neutral"]));
@@ -223,12 +223,12 @@ function world(): Fx & { wt: string; scratch: string } {
   return { ...fx, wt, scratch };
 }
 
-const stan = (fx: Fx, args: string[]): Run => run("bash", [STAN, ...args], fx.work, fx.env);
+const runStatus = (fx: Fx, args: string[]): Run => run("bash", [STATUS, ...args], fx.work, fx.env);
 
-describe("stan.sh", () => {
+describe("status.sh", () => {
   it("lists open PRs with CI and mergeable, worktrees against origin/main and the 5 newest reports", () => {
     const fx = world();
-    const r = stan(fx, ["--scratchpad", fx.scratch]);
+    const r = runStatus(fx, ["--scratchpad", fx.scratch]);
     expect(r.status, r.stderr).toBe(0);
     const lines = r.stdout.split("\n");
     expect(lines).toContain(`| #7 | feat/a | aaaaaaaa | zielone 2/2 | tak (clean) |`);
@@ -247,7 +247,7 @@ describe("stan.sh", () => {
     const head = "# Stan\n\nRęczne notatki <!-- auto --> w linii.\n";
     const tail = "<!-- /auto -->\n\n## Dalej\nbez końca linii";
     writeFileSync(file, `${head}<!-- auto -->\nstary\nblok\n${tail}`);
-    const r = stan(fx, ["--zapisz", file]);
+    const r = runStatus(fx, ["--zapisz", file]);
     expect(r.status, r.stderr).toBe(0);
     expect(readFileSync(file, "utf8")).toBe(`${head}<!-- auto -->\n${r.stdout}${tail}`);
     expect(r.stdout).toContain("scratchpad nie podany");
@@ -257,15 +257,15 @@ describe("stan.sh", () => {
     const fx = world();
     const file = join(fx.root, "stan.md");
     writeFileSync(file, "notatki\nbez końca linii");
-    const r = stan(fx, ["--zapisz", file]);
+    const r = runStatus(fx, ["--zapisz", file]);
     expect(r.status, r.stderr).toBe(0);
     expect(readFileSync(file, "utf8")).toBe(`notatki\nbez końca linii\n<!-- auto -->\n${r.stdout}<!-- /auto -->\n`);
     writeFileSync(join(fx.stub, "open.json"), "[]");
-    const again = stan(fx, ["--zapisz", file]);
+    const again = runStatus(fx, ["--zapisz", file]);
     expect(again.stdout).toContain("### PR-y otwarte (0)");
     expect(readFileSync(file, "utf8")).toBe(`notatki\nbez końca linii\n<!-- auto -->\n${again.stdout}<!-- /auto -->\n`);
     const fresh = join(fx.root, "nowy.md");
-    expect(stan(fx, ["--zapisz", fresh]).status).toBe(0);
+    expect(runStatus(fx, ["--zapisz", fresh]).status).toBe(0);
     expect(readFileSync(fresh, "utf8")).toMatch(/^<!-- auto -->\nStan z .*<!-- \/auto -->\n$/s);
   });
 
@@ -274,17 +274,17 @@ describe("stan.sh", () => {
     const file = join(fx.root, "stan.md");
     const text = "<!-- /auto -->\n<!-- auto -->\nnotatki ręczne\n";
     writeFileSync(file, text);
-    const r = stan(fx, ["--zapisz", file]);
+    const r = runStatus(fx, ["--zapisz", file]);
     expect(r.status).toBe(2);
     expect(readFileSync(file, "utf8")).toBe(text);
   });
 
   it("answers --help with code 0 and refuses an unknown argument with code 2", () => {
     const fx = fixture();
-    const h = stan(fx, ["--help"]);
+    const h = runStatus(fx, ["--help"]);
     expect(h.status).toBe(0);
     for (const k of ["Składnia:", "Wejście:", "Wyjście:", "Kody:"]) expect(h.stdout).toContain(k);
-    expect(stan(fx, ["--cos"]).status).toBe(2);
-    expect(stan(fx, ["--scratchpad", join(fx.root, "brak")]).status).toBe(2);
+    expect(runStatus(fx, ["--cos"]).status).toBe(2);
+    expect(runStatus(fx, ["--scratchpad", join(fx.root, "brak")]).status).toBe(2);
   });
 });
