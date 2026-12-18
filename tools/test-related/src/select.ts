@@ -6,7 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { farTests, importers, isTest, relatedTests, standInsOf } from "./graph.ts";
+import { farTests, goldenTests, importers, isGolden, isTest, relatedTests, standInsOf } from "./graph.ts";
 
 export interface SelectOptions {
   readonly depth: number;
@@ -37,12 +37,15 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   // A changed map tile stands for the modules that read it (ADR-0114 E1a).
   const code = [...new Set(changed.flatMap(standInsOf))].filter((f) => sources.has(f));
   if (code.length === 0) return { code, tests: [], chosen: [], hubs: [] };
-  const near = relatedTests(importers(sources), code, o.depth, o.hub);
+  const rev = importers(sources);
+  const near = relatedTests(rev, code, o.depth, o.hub);
   // A commit before the list (a copy of an old one for `pnpm mutate`) has no far dependents.
   const farPath = join(root, "tools/test-related/data/far.json");
   const far = existsSync(farPath) ? (JSON.parse(readFileSync(farPath, "utf8")) as Record<string, unknown>) : {};
   // The known far dependents rank with the direct importers: they are what the walk cannot see.
-  for (const t of farTests(far, code)) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
+  // So do the golden tests the change reaches past a hub (G-1532).
+  const golden = new Set([...sources].filter(([f, text]) => isGolden(f, text)).map(([f]) => f));
+  for (const t of [...farTests(far, code), ...goldenTests(rev, code, golden)]) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
   const tests = [...near.tests].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([t]) => t).filter(isTest);
   return { code, tests, chosen: tests.slice(0, o.max), hubs: near.hubs };
 };
