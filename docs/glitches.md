@@ -4428,6 +4428,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
+- Ważność: S4 · Zasięg: engine character-views.ts:385, ADR-0129
+- Opis: Weryfikator delty #1823 (18.12): down w stepCover obejmuje unconscious i grab, nie Transform.struck; potrącenie w fazie wyjścia z niskiej osłony może grać coverExit do 1,2 s obok klipu wyrzucenia. Mało prawdopodobne w hali W-3.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
