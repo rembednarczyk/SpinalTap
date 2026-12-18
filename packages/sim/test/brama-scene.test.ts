@@ -96,8 +96,9 @@ describe("Brama Krakowska's scene (ADR-0102 point 5)", () => {
   it("stands every piece on the ground, lets the booth's steam rise over its counter, Hideo sleep at a wall and Sabu fish at his grate", () => {
     for (const i of BRAMA_DETAIL) {
       if (i.prop === "lamp-wall-lantern") continue;
-      // The litter only drawn lies on the drawn paving over the ground (G-1479).
-      const floor = i.prop === "clutter" && !CLUTTER_SOLIDS[i.variant] ? surfaceY : groundY;
+      // The litter and the models only drawn lie on the drawn paving over the ground (G-1479, G-1490).
+      const drawn = i.prop === "clutter" ? !CLUTTER_SOLIDS[i.variant] : i.prop === "room-detail" && ["rd-bk-behind", "rd-bk-booth", "rd-bk-doorway", "rd-bk-grate"].includes(keyOf(i.variant));
+      const floor = drawn ? surfaceY : groundY;
       expect(Math.abs(i.y - floor(i.x, i.z)), `${i.prop} ${i.variant} at ${i.x},${i.z}`).toBeLessThan(0.005);
       expect(inBuilding(i.x, i.z), `${i.prop} ${i.variant} at ${i.x},${i.z}`).toBe(i.prop === "room-detail" && keyOf(i.variant) === "rd-bk-scanner");
     }

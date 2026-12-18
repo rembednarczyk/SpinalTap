@@ -95,6 +95,12 @@ const piece = (prop: StreetPropItem["prop"], x: number, z: number, yaw: number, 
 /** A model of the gate (`ROOM_DETAIL_SHAPES`), on the ground or `up` over it. */
 const model = (key: string, x: number, z: number, yaw: number, up = 0): StreetPropItem => piece("room-detail", x, z, yaw, roomDetailShape(key), up);
 
+/**
+ * A model of the gate only drawn, no solid under it, on the drawn paving over the ground, where the mat and the grate
+ * sat whole (G-1490). The scanner and the neon's box hang off the jambs and the wall, the dumpster's model is its solid's.
+ */
+const laid = (key: string, x: number, z: number, yaw: number): StreetPropItem => ({ ...model(key, x, z, yaw), y: surfaceY(x, z) });
+
 /** The odds and ends of ADR-0096 by shape (`CLUTTER_SHAPES`): what is only drawn lies on the drawn paving, over the ground (G-1479). */
 const odd = (shape: number, x: number, z: number, yaw: number): StreetPropItem => {
   const item = piece("clutter", x, z, yaw, shape);
@@ -119,10 +125,10 @@ export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   ...VAULT_LANTERNS.map((l) => lantern(l.t, l.side)),
   // The dumpster drawn where its solid stands (front west), what lies behind it round the stash.
   model("rd-bk-dumpster", GATE_DUMPSTER.x, GATE_DUMPSTER.z, -Math.PI / 2),
-  model("rd-bk-behind", GATE_DUMPSTER.x + GATE_DUMPSTER.w / 2, GATE_DUMPSTER.z, -Math.PI / 2),
+  laid("rd-bk-behind", GATE_DUMPSTER.x + GATE_DUMPSTER.w / 2, GATE_DUMPSTER.z, -Math.PI / 2),
   model("rd-bk-neon-box", NEON_BOX.x, NEON_BOX.z, NEON_BOX.yaw),
   // The booth's side by the tenement, the litter in front of it where people eat standing.
-  model("rd-bk-booth", booth.x, booth.z, BOOTH.yaw),
+  laid("rd-bk-booth", booth.x, booth.z, BOOTH.yaw),
   ...[
     [CLUTTER.litter[0], -1.2, 1.6, 0.4],
     [CLUTTER.litter[1], -1.6, 2.0, 2.2],
@@ -133,7 +139,7 @@ export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
     return odd(shape!, p.x, p.z, yaw!);
   }),
   // Bramowa: Hideo's doorway at the wall's foot, facing the street; Sabu's grate in the gutter.
-  model("rd-bk-doorway", HIDEO_DOORWAY.x, HIDEO_DOORWAY.z, Math.atan2(HIDEO_DOORWAY.nx, HIDEO_DOORWAY.nz)),
+  laid("rd-bk-doorway", HIDEO_DOORWAY.x, HIDEO_DOORWAY.z, Math.atan2(HIDEO_DOORWAY.nx, HIDEO_DOORWAY.nz)),
   // Its bars across the gutter, along the house's front (the wall from w232362893 runs (0.845, 0.535)).
-  model("rd-bk-grate", SABU_GRATE.x, SABU_GRATE.z, -Math.atan2(0.535, 0.845)),
+  laid("rd-bk-grate", SABU_GRATE.x, SABU_GRATE.z, -Math.atan2(0.535, 0.845)),
 ]);
