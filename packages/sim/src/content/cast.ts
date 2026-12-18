@@ -49,8 +49,23 @@ export const CAST_OF_SPAWN: Readonly<Record<string, CastKey>> = {
   "kurosawa-zamkowa": "kurosawa",
 };
 
+/**
+ * The people of the story without a name (ADR-0076 stage 2): a role and a look of their own. Every
+ * other one is named, and its corpse stays (ADR-0119 E5, `ActorDef.corpse: "keep"`).
+ */
+export const UNNAMED_CAST: ReadonlySet<CastKey> = new Set<CastKey>(["barman", "koi-regular-1", "koi-regular-2", "salaryman", "gull-guard"]);
+
+/** Is the character a spawn key plays (or a street scene's `npcKey`) one with a name in the story? */
+export const isNamedCast = (key: string): boolean => {
+  const cast = castViewOf(key, key).cast;
+  return cast !== undefined && !UNNAMED_CAST.has(cast);
+};
+
 /** The defector of every escort job is Mika (`contractEscortKey`: the contract's id and "-escort"). */
 const ESCORT_SUFFIX = "-escort";
+
+/** Is the key an escort job's defector's (Mika, `contractEscortKey`)? */
+export const isEscortKey = (key: string): boolean => key.endsWith(ESCORT_SUFFIX);
 
 /**
  * The view fields that pick a character's model: its name, if it is one of the story, and the
@@ -58,6 +73,6 @@ const ESCORT_SUFFIX = "-escort";
  * the key, so a loaded game shows the same people; it is no state of the simulation.
  */
 export const castViewOf = (key: string | undefined, seed: string): { readonly cast?: CastKey; readonly look: number } => {
-  const cast = key ? (CAST_OF_SPAWN[key] ?? (key.endsWith(ESCORT_SUFFIX) ? "mika" : undefined)) : undefined;
+  const cast = key ? (CAST_OF_SPAWN[key] ?? (isEscortKey(key) ? "mika" : undefined)) : undefined;
   return cast ? { cast, look: fnv1a(seed) } : { look: fnv1a(seed) };
 };

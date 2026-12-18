@@ -1,0 +1,1 @@
+Zwłoki postaci z imieniem (Oyaji, Mika z eskorty, ludzie scen ulicznych) nie znikają po odejściu ani przy wielu ciałach w okolicy; Oyaji i Mika leżą tam, gdzie zginęli, także po powrocie w to miejsce i po wczytaniu gry (ADR-0119 E5).
