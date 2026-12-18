@@ -3,7 +3,7 @@ import { ROOM_DETAIL_SHAPES } from "@seki/core";
 import { DISTRICT_M0_PROPS, PLAC_LITEWSKI_DETAIL, ROOM_DETAIL_SCENERY, WRECK_BODY, WRECK_FOOT, inBuilding } from "../src";
 import { WORLD_STREET_PROPS } from "../src/content/street-props";
 import { CAR_WASH_DETAIL } from "../src/content/car-wash-detail";
-import { surfaceY } from "../src/content/lublin/terrain";
+import { groundY, surfaceY } from "../src/content/lublin/terrain";
 
 /**
  * Plac Litewski's scene after its card (`docs/lokacje/plac-litewski.md`, ADR-0102): the wreck on its roof drawn by its
@@ -12,7 +12,9 @@ import { surfaceY } from "../src/content/lublin/terrain";
  */
 describe("Plac Litewski's scene (ADR-0102)", () => {
   const key = (variant: number) => ROOM_DETAIL_SHAPES[variant]!.key;
-  const placed = (k: string) => PLAC_LITEWSKI_DETAIL.filter((p) => key(p.variant) === k);
+  /** A piece's shape: the rooms' kit for `room-detail`, else its prop and variant (the porter's stall, ADR-0128 stage 4). */
+  const shape = (p: (typeof PLAC_LITEWSKI_DETAIL)[number]) => (p.prop === "room-detail" ? key(p.variant) : `${p.prop}:${p.variant}`);
+  const placed = (k: string) => PLAC_LITEWSKI_DETAIL.filter((p) => shape(p) === k);
 
   it("draws the wreck by its model on its roof, standing at its solid's foot, the solid kept for the scans", () => {
     expect(WRECK_BODY.scenery).toBe(true);
@@ -39,14 +41,17 @@ describe("Plac Litewski's scene (ADR-0102)", () => {
 
   it("lays every piece on the drawn paving, outside every building, by a shape of the scene or the rooms' kit", () => {
     for (const p of PLAC_LITEWSKI_DETAIL) {
-      expect(key(p.variant), `${p.x},${p.z}`).toMatch(/^rd-(lit|c)-/);
-      expect(inBuilding(p.x, p.z), `${key(p.variant)} at ${p.x},${p.z}`).toBe(false);
-      if (key(p.variant) !== "rd-lit-wreck") expect(p.y).toBeCloseTo(surfaceY(p.x, p.z), 5);
+      expect(shape(p), `${p.x},${p.z}`).toMatch(/^(rd-(lit|c)-|(market-stall|market-goods|clutter):\d+$)/);
+      expect(inBuilding(p.x, p.z), `${shape(p)} at ${p.x},${p.z}`).toBe(false);
+      // The stall's furniture stands on the ground like every street prop; all that is only drawn, on the paving.
+      const furniture = p.prop === "market-stall" || p.prop === "market-goods";
+      if (furniture) expect(p.y).toBeCloseTo(groundY(p.x, p.z), 2);
+      else if (shape(p) !== "rd-lit-wreck") expect(p.y).toBeCloseTo(surfaceY(p.x, p.z), p.prop === "room-detail" ? 5 : 2);
     }
   });
 
   it("leaves the small things in clusters by the wreck and by the van, not over the square (§14)", () => {
-    const things = (x: number, z: number, r: number) => PLAC_LITEWSKI_DETAIL.filter((p) => Math.hypot(p.x - x, p.z - z) <= r && (ROOM_DETAIL_SHAPES[p.variant]!.clutter ?? 0) > 0);
+    const things = (x: number, z: number, r: number) => PLAC_LITEWSKI_DETAIL.filter((p) => p.prop === "room-detail" && Math.hypot(p.x - x, p.z - z) <= r && (ROOM_DETAIL_SHAPES[p.variant]!.clutter ?? 0) > 0);
     const byWreck = things(155, -51, 3).reduce((n, p) => n + (ROOM_DETAIL_SHAPES[p.variant]!.clutter ?? 0), 0);
     const byVan = things(112, -42, 4).reduce((n, p) => n + (ROOM_DETAIL_SHAPES[p.variant]!.clutter ?? 0), 0);
     expect(byWreck).toBeGreaterThanOrEqual(12);
