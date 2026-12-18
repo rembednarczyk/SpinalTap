@@ -4692,13 +4692,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1548 Karłowicza 4 w67884909 o 26 m za niska po imporcie Chopiny
 - Ważność: S3 · Zasięg: Chopina (surowy import): Karłowicza 4 i 10 innych budynków z T-415
 - Opis: Bryła 11,8 m wobec 37,6 m z NMPT; razem 11 budynków niższych od NMPT o ponad 6 m (bloki Wieniawskiej, sąd przy Ewangelickiej 7,1 wobec 20,4 m, kościół św. Trójcy). Kurator proponuje kontrolę skanu default-height-under-nmpt (obrys od 200 m², NMPT p90 wyżej o ponad 6 m; baza: chopina 11, krakowskie 3, podwale 0). Gałąź lublin-chopina, T-415.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12, etap: kontrola skanu); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1549 lane-dead-end przed czterema skrzyżowaniami połączonymi w OSM w Chopinie
 - Ważność: S3 · Zasięg: Chopina: Żołnierzy Niepodległej/Spokojna i Ewangelicka, Jasna/Ewangelicka, Karskiego/Spokojna, Karłowicza/Chopina
 - Opis: Pasy kończą się ślepo tuż przed skrzyżowaniami, które w OSM są połączone. Może mieć wspólną przyczynę z G-1547 (lane-planner). Gałąź lublin-chopina, przegląd kuratora 18.12.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 
 ### G-1550 Kładki przy Karskiego i schody Chopiny niezgodne z terenem i OSM
@@ -4710,7 +4710,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1551 Dodanie dzielnicy przestawia rekwizyty z reguł w całym mieście
 - Ważność: S3 · Zasięg: całe miasto: włazy, szafki, naklejki, słupki, kosze, drzwi, tabliczki
 - Opis: reach:equal po imporcie Chopiny: 83 różnice w rekwizytach stawianych regułami daleko od dzielnicy, m.in. znikają drzwi na Starym Mieście (744,6; −185,1) i dwa kosze, tabliczka ulicy w krakowskie-0-1 przeskakuje o 96 m. Tak samo przy Podzamczu 23.11. Generator reguł nie jest lokalny (zależy od globalnej kolejności/liczników). Gałąź lublin-chopina.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
@@ -4734,13 +4734,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1555 Bariera n4396149267 w Chopinie 0,4 m za brzegiem chunka
 - Ważność: S4 · Zasięg: Chopina, chunk chopina-0-0, (-500,4; -94,3)
 - Opis: barriers.test.ts pada na gałęzi lublin-chopina: bariera leży 0,4 m za brzegiem chunka przy progu 0,02 (zachodni brzeg mapy x -500). Znalezione przy naprawie G-1545/G-1547.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1556 test:related pomija testy czytające assety .glb przez readFileSync
 - Ważność: S3 · Zasięg: tools/test-related, bramki autora
 - Opis: Zmiana samego vehicle-props.glb nie uruchamia testów, które go czytają (car-seat-model, vehicle-props, vehicle-wheels i inne): ADR-0131 E1 przeszedł bramki autora, a car-seat-model.test.ts:370 padał. Wybór testów powinien wiązać pliki .glb (i inne assety czytane z dysku) z testami, które je otwierają.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1557 Poza jazdy: stopy kierowcy 1 cm pod biodrami
