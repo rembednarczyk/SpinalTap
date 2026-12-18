@@ -3,7 +3,7 @@ import type { World } from "miniplex";
 import { COVER_POINTS, type CoverPoint, coverPointOf } from "../../content/cover-points";
 import type { SimContext } from "../../world/context";
 import { difficultyOf } from "../../world/difficulty";
-import type { CoverTactic, Entity } from "../../world/components";
+import type { CoverTactic, Entity, MeleeState } from "../../world/components";
 import { NPC_CROUCH_EYE_HEIGHT, NPC_EYE_HEIGHT, chestOf, clearShot, eyeOf } from "../../world/hitscan";
 import { readyToFire } from "../../world/player-weapon";
 import { attack, faceTowards } from "./ganger-fight";
@@ -203,6 +203,12 @@ export const fightFromCover = (at: GangerBinding, walk: GangerWalk, her: Entity)
   if (up && (!fires || done || (self.combatant?.reloading ?? 0) > 0)) [c.phase, c.timer] = ["hide", hideTime(ctx)];
   return State.SUCCEEDED;
 };
+
+/**
+ * Off balance (staggered) or committed to a swing: the ganger stands where it is, its tree and
+ * crouch wait (`think`), and its cover in the picture with them (G-1498).
+ */
+export const offBalance = (m: MeleeState | undefined): m is MeleeState => !!m && (m.stagger > 0 || m.phase !== "idle");
 
 /**
  * Each step before its tree: the crouch eases to its phase's (crouched hiding, else standing) and

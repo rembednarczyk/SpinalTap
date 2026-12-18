@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { EntityId, RenderPort, SaveSnapshot, Transform } from "@seki/core";
 import { ENTER_COVER_TIME, EXIT_COVER_TIME, type Entity, RenderSync, SIM_HZ, Simulation } from "../src";
 import { coverPointOf } from "../src/content/cover-points";
+import { COVER_CROUCH_TIME } from "../src/systems/ai/ganger-cover";
 import { byKey } from "./helpers";
 import { cover, hall, step, until } from "./fixtures/w3-cover-hall";
 
@@ -150,20 +151,6 @@ describe("a W-3 gunner off its feet as it stands up for a burst (G-1481)", () =>
     }, 3);
   });
 
-  it("loaded staggered with its cover gone, it has none", () => {
-    const { sim, g } = hall(7);
-    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
-    until(sim, () => cover(g)?.phase === "peek", 12);
-    g.melee!.stagger = 1.5;
-    until(sim, () => g.cover === undefined, EXIT_COVER_TIME + 0.1);
-    expect(cover(g)?.phase).toBe("peek");
-    sim.calmForSave();
-    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
-    const twin = byKey(loaded, g.key!)!;
-    step(loaded);
-    expect(twin.cover).toBeUndefined();
-  });
-
   it("getting up from the floor, its cover does not come back", () => {
     offItsFeet((g, sim) => sim.world.addComponent(g, "rising", 0.5), 2);
   });
@@ -184,5 +171,57 @@ describe("a W-3 gunner off its feet as it stands up for a burst (G-1481)", () =>
       expect(twin.cover?.t ?? 0, `${i + 1} steps on`).toBe(g.cover?.t ?? 0);
     }
     expect(twin.rising).toBeUndefined();
+  });
+});
+
+describe("a W-3 gunner staggered behind its cover (G-1498)", () => {
+  /** Staggered once `at` holds: its crouch and its cover stand together for the whole stagger, the cover there all along. */
+  const staggered = (at: (g: Entity) => boolean) => {
+    const { sim, g } = hall(7);
+    until(sim, () => at(g), 12);
+    g.melee!.stagger = 1.5;
+    const crouch = cover(g)!.crouch;
+    const t = g.cover!.t;
+    let steps = 0;
+    for (; g.melee!.stagger > 0; steps++) {
+      step(sim);
+      expect(cover(g)?.crouch, `its crouch, ${steps + 1} steps on`).toBe(crouch);
+      expect(g.cover?.t, `its cover, ${steps + 1} steps on`).toBe(t);
+    }
+    expect(steps).toBeGreaterThan(SIM_HZ);
+    return { sim, g };
+  };
+
+  it("standing up for a burst, it stays as far out as its crouch, and goes on out with it after", () => {
+    const { sim, g } = staggered((g) => cover(g)?.phase === "peek" && (cover(g)?.crouch ?? 1) < 0.9);
+    // Back on its feet its cover goes on out with its crouch, a step ahead of it as before the stagger.
+    const ahead = 1 / (EXIT_COVER_TIME * SIM_HZ);
+    for (let i = 0; i < SIM_HZ && cover(g)?.phase === "peek" && cover(g)!.crouch > 0; i++) {
+      expect(g.cover?.t ?? 0, `${i} steps after`).toBeCloseTo(1 - ((1 - cover(g)!.crouch) * COVER_CROUCH_TIME) / EXIT_COVER_TIME - ahead, 6);
+      step(sim);
+    }
+  });
+
+  it("on its way in, its cover does not go on in while its crouch stands", () => {
+    staggered((g) => hiding(g) && (g.cover?.t ?? 0) > 0.2 && g.cover!.t < 0.5);
+  });
+
+  it("loaded staggered standing up for a burst, it is drawn as it was", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    until(sim, () => cover(g)?.phase === "peek", 12);
+    step(sim);
+    step(sim);
+    g.melee!.stagger = 1.5;
+    step(sim);
+    sim.calmForSave();
+    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
+    const twin = byKey(loaded, g.key!)!;
+    for (let i = 0; i < 2 * SIM_HZ; i++) {
+      step(sim);
+      step(loaded);
+      expect(twin.cover === undefined, `${i + 1} steps on`).toBe(g.cover === undefined);
+      expect(twin.cover?.t ?? 0, `${i + 1} steps on`).toBeCloseTo(g.cover?.t ?? 0, 6);
+    }
   });
 });
