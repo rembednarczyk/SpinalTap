@@ -2,7 +2,7 @@
 
 Status: Zaakceptowany (7.11, decyzje użytkownika w sekcji „Decyzje użytkownika (7.11)”). Wynika z prośby użytkownika z 7.11 (backlog, sekcja „Następne”, „Obezwładnienie, prośba użytkownika 7.11”). Rozszerza ADR-0065 (obezwładnienie) i zastępuje jego regułę „przytrzymanie ataku zabija”. Stan kodu: `origin/main` 4cad348 (zapis v33), PR #356 (G-449, pozy ogłuszenia i niesienia w rendererze) i PR #357 (Alchemia etap 2, zapis v34) otwarte.
 
-Zmiana 6.12: decyzję 3 i §5 (zwłoki tylko po obezwładnieniu, polityka zwłok w rendererze) zastępuje [ADR-0119](0119-smierc-postaci-i-ciala.md): zwłoki w symulacji po każdej śmierci, usuwane przez symulację.
+Zmiana 6.12: decyzję 3 i §5 (zwłoki tylko po obezwładnieniu, polityka zwłok w rendererze) zastępuje [ADR-0119](archiwum/0119-smierc-postaci-i-ciala.md): zwłoki w symulacji po każdej śmierci, usuwane przez symulację.
 
 ## Kontekst
 Użytkownik (7.11):

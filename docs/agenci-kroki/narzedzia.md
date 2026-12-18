@@ -648,7 +648,7 @@ Kody:     0 wynik zapisany, 1 sonda rzuciła albo przebieg padł (stos albo ogon
 ```text
 Sama sekcja ADR-u albo spis jego nagłówków, z numerami linii źródła (zamiast czytania całego pliku).
 Użycie: pnpm adr <numer> [<etap|fragment nagłówka>]   np. pnpm adr 0115 B3c8b2, pnpm adr 122 Etapy
-Wejście: docs/adr/<numer>-*.md (numer z zerami albo bez); drugi argument bez wielkości liter.
+Wejście: docs/adr/<numer>-*.md albo docs/adr/archiwum/<numer>-*.md (numer z zerami albo bez); drugi argument bez wielkości liter.
 Wyjście: bez drugiego argumentu „linia: ## nagłówek” dla każdego nagłówka; z nim wiersze tabel,
   których pierwsza komórka to etap, i sekcje (od nagłówka do następnego tego samego poziomu),
   których nagłówek ma etap jako słowo, a gdy żadnego, zawiera fragment; każda po linii „plik:od-do”.
