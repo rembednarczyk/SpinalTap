@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1457 Zwłoki nazwanej postaci znikają, gdy warunek obecności (when) przestaje działać
+- Ważność: S3 · Zasięg: presence-sync.ts:30-40, ADR-0119 E5, Kurosawa, Ren
+- Opis: syncPresence usuwa byt i stan uśpienia, gdy when przestaje być spełniony (Kurosawa: KAGAMI_AMBUSH_FLAG, ACT_TWO_ENDING_FLAG; Ren: koniec kagami), także zwłoki z corpse: keep. Zwłoki z imieniem mogą zniknąć na oczach gracza, wbrew ADR-0119 §1 i §7. Działało tak przed E2. Weryfikator E5, 17.12.
+- Status: naprawione (18.12, 1815 scalony); wcześniej: odłożone; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zabita postać z keep zostaje po zmianie flagi warunku obecności
+- Decyzja użytkownika 17.12: zwłoki Kurosawy mogą zniknąć po zmianie flagi obecności. Zostaje do sprawdzenia Ren i inne nazwane postacie z warunkiem when.
+- Decyzja użytkownika 17.12: Ren też może zniknąć. Zachowanie zamierzone dla obu postaci z warunkiem when; wpis do archiwum razem z PR rejestru.
+
 ### G-1421 layCarryClip ignoruje rig.leftHold
 - Ważność: S3 · Zasięg: postacie proceduralne z parasolem i ładunkiem
 - Opis: layCarryClip (activity-clips.ts:137-142) nadpisuje lewą rękę bez sprawdzenia rig.leftHold, więc parasol wyglądał jak kij wbity w ziemię. Poprawka w toku u autora ADR-0128 e2 (9554950e). Weryfikator, 17.12.
