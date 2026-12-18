@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (31):
+Glitche w naprawie i w PR (35):
 - G-1350 · S2 · w PR · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
 - G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
 - G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
@@ -30,6 +30,7 @@ Glitche w naprawie i w PR (31):
 - G-1527 · S4 · w PR · sim · Ślad stołu Tetsu dla tłumu nie obraca się ze stołem
 - G-1530 · S3 · w naprawie · sim · Strzał z okna radiowozu idzie przez bryłę własnego auta
 - G-1531 · S3 · w naprawie · sim · Strzały wrogów trafiają cywilów i strażników na linii ognia
+- G-1538 · S4 · w naprawie · engine · Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
 - G-1544 · S4 · w naprawie · sim · Chopina: grunt odstaje od pasma schodów w745330762 o 0,089 m
 - G-1546 · S3 · w naprawie · sim · Zderzenie w ruchu na 3 Maja / Żołnierzy Niepodległej po imporcie Chopiny (powró…
 - G-1551 · S3 · w PR #1872 · sim · Dodanie dzielnicy przestawia rekwizyty z reguł w całym mieście
@@ -37,6 +38,9 @@ Glitche w naprawie i w PR (31):
 - G-1565 · S3 · w PR · tools · Rybna 13 w66293276 o ok. 11 m za niska: SURFACE_TOPS z nieaktualnego NMPT (KRON…
 - G-1566 · S4 · w PR #1871 · tools · test:related nie uznaje za asset pliku .json czytanego z dysku poza public/ i d…
 - G-1578 · S3 · w naprawie · sim · Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
+- G-1593 · S3 · w naprawie · engine (renderer) · Bieg Seki w trybie walki na pięści przechyla postać pod kątem
+- G-1594 · S3 · w naprawie · engine (renderer) · Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
+- G-1599 · S3 · w naprawie · engine (renderer) · Wskrzeszone komórki z tytułu trzymają szczegółowe siatki spoza pierścienia gry
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1382 · S2 · zgłoszone · Infra / Build (tools/osm-import) · VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
@@ -49,7 +53,7 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 18.12 (107):
+Decyzje z 7 dni do 18.12 (110):
 - 18.12 · Hasze i tryb nocny (18.12)
 - 18.12 · Stragan na Placu Litewskim jako tło (18.12, ADR-0128 e4, wybór zalecany, tryb nocny)
 - 18.12 · Drzewa 3D GUGiK (18.12, wybór zalecany, tryb nocny)
@@ -71,6 +75,9 @@ Decyzje z 7 dni do 18.12 (107):
 - 18.12 · Poza jazdy: stopy niżej (18.12, G-1557)
 - 18.12 · Poza jazdy: kiedy niżej stopy (18.12, G-1557)
 - 18.12 · Kolejność dokończenia policji (18.12, ADR-0116)
+- 18.12 · Przytkane CI i tokeny orkiestratora (18.12)
+- 18.12 · Sprzeczności w zasadach agentów (18.12)
+- 18.12 · Limit agentów 3 (18.12, wieczór)
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
 - 17.12 · Okno walki po ciosie pięścią (17.12)
@@ -158,7 +165,7 @@ Decyzje z 7 dni do 18.12 (107):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (728: ID · ważność · status · pakiet · tytuł)
+## Glitche (742: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -843,8 +850,7 @@ Decyzje z 7 dni do 18.12 (107):
 - G-1530 · S3 · w naprawie · sim · Strzał z okna radiowozu idzie przez bryłę własnego auta
 - G-1531 · S3 · w naprawie · sim · Strzały wrogów trafiają cywilów i strażników na linii ognia
 - G-1536 · S4 · zgłoszone · engine · Pole reference w camera-rig publiczne i zapisywalne z zewnątrz
-- G-1538 · S4 · zgłoszone · engine · Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
-- G-1540 · S4 · zgłoszone · sim · Ławka Nobu na Deptaku obrócona według ściany oddalonej o 5,4 m
+- G-1538 · S4 · w naprawie · engine · Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
 - G-1541 · S4 · zgłoszone · sim · Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - G-1543 · S4 · zgłoszone · sim · Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
 - G-1544 · S4 · w naprawie · sim · Chopina: grunt odstaje od pasma schodów w745330762 o 0,089 m
@@ -887,6 +893,21 @@ Decyzje z 7 dni do 18.12 (107):
 - G-1584 · S4 · zgłoszone · tools/osm-import · Komentarz corrections-surface.ts podaje kalibrację 196,15 (KRON86)
 - G-1585 · S4 · zgłoszone · sim (systems/ai) · Strażnik Tessenu z zasłoniętą linią ognia stoi i trzyma żeton zamiast zmienić p…
 - G-1586 · S4 · zgłoszone · sim (systems/ai) · NPC fixers lub clinic z combatant nie liczy się dla Tessenu jako cywil
+- G-1587 · S3 · potwierdzone · tools/osm-import · Dom w budowie w1248893204 (Niecała) z LoD1 etapu budowy: wierzch 6,5-15 m za ni…
+- G-1588 · S3 · zgłoszone · sim (systems/ai) · Radiowozy nie strzelają w pościgu przy 12 m/s
+- G-1589 · S4 · zgłoszone · sim · Zderzenie aut pętli przy Chopinie/Krakowskim (-343; -73), ziarno 27
+- G-1590 · S4 · zgłoszone · tools/osm-import · Sądowa kończy się w skrzyżowaniu ze Spokojną (-395; -244)
+- G-1591 · S3 · potwierdzone · tools/osm-import · Chopina: goła ziemia zamiast kostki przed w67884896 po przeliczeniu G-1546
+- G-1592 · S4 · zgłoszone · tools/osm-import · Szczeliny nawierzchni przy końcach przedłużenia ulic po G-1546
+- G-1593 · S3 · w naprawie · engine (renderer) · Bieg Seki w trybie walki na pięści przechyla postać pod kątem
+- G-1594 · S3 · w naprawie · engine (renderer) · Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
+- G-1595 · S3 · potwierdzone · app / e2e · e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
+- G-1596 · S4 · zgłoszone · engine (renderer) · Podgląd Lublina: napisy komórek w kadrze znikają po ruchu kamery do czasu przeb…
+- G-1597 · S3 · zgłoszone · sim · Mełgiewska/Andersa: trasy 102-104 stoją ponad 100 s przy końcu pasa, korek rozl…
+- G-1598 · S4 · zgłoszone · e2e (QA) · e2e fpp-hands desktop przy limicie czasu już na main
+- G-1599 · S3 · w naprawie · engine (renderer) · Wskrzeszone komórki z tytułu trzymają szczegółowe siatki spoza pierścienia gry
+- G-1600 · S4 · zgłoszone · engine (renderer) · Ranna Seki cofając się prawie nie kuleje
+- G-1601 · S4 · zgłoszone · engine (renderer) · Skok kolana ok. 17° na klatkę przy ruszaniu i zatrzymaniu
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -898,7 +919,7 @@ Decyzje z 7 dni do 18.12 (107):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (226: data · początek wpisu)
+## Decyzje (229: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1126,8 +1147,11 @@ Decyzje z 7 dni do 18.12 (107):
 - 18.12 · Poza jazdy: stopy niżej (18.12, G-1557)
 - 18.12 · Poza jazdy: kiedy niżej stopy (18.12, G-1557)
 - 18.12 · Kolejność dokończenia policji (18.12, ADR-0116)
+- 18.12 · Przytkane CI i tokeny orkiestratora (18.12)
+- 18.12 · Sprzeczności w zasadach agentów (18.12)
+- 18.12 · Limit agentów 3 (18.12, wieczór)
 
-## Topografia (399: ID · miejsce · status)
+## Topografia (402: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1528,3 +1552,6 @@ Decyzje z 7 dni do 18.12 (107):
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
 - T-404 · Nabrzeże, nabrzeze-1-1 (kafel 10_1): rów w995914397 (`waterway=stream`), (2591;… · celowe
 - T-406 · Czechówka, Dolina Czechówki: czechowka-0-1, czechowka-1-1, czechowka-1-0 (kafle… · do poprawy
+- T-425 · Niecała, niecala-0-2, w1248893204 (−152; 653) · do poprawy
+- T-426 · Chopina, x −381..−350, z −246..−150 (przed w67884896) · do poprawy
+- T-427 · różne dzielnice (końce przedłużeń ulic po G-1546) · do poprawy
