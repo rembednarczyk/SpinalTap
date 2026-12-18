@@ -1,1 +1,1 @@
-Włazy, szafki, kratki ściekowe, kosze i kwiaty na latarniach stoją raz na stałe przy swojej ulicy: nowa dzielnica nie przestawia ich już w całym mieście (G-1551).
+Włazy, szafki, kratki ściekowe i kosze z kwiatami na latarniach stoją raz na stałe przy swojej ulicy: nowa dzielnica nie przestawia ich już w całym mieście, a dwa włazy ani dwa kosze z kwiatami nie wiszą już kilka metrów od siebie (G-1551).
