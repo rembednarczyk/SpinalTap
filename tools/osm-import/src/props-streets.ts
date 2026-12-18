@@ -97,24 +97,26 @@ const carries = (st: SiteStreet): boolean => ROADS.has(st.kind) && st.kind !== "
 export const nearTraffic = (site: Site, p: Pt, reach: number): boolean => nearStreet(site.streets, p, reach, carries);
 
 /**
- * Stations every `spacing` metres along each road from a phase of its own hash (its name and end
- * points), each with its street's normal to a side from the hash. Each road's piece in its chunk by
+ * Stations every `spacing` metres along each road from a phase of its own hash (its name and first
+ * point, and its last where another piece of its name starts there too), each with its street's normal to a side from the hash. Each road's piece in its chunk by
  * itself: spread by the city's whole length, or keyed by the road's place in the city's list, every
  * station moved when a district came in (G-1551).
  */
 const roadStations = (site: Site, spacing: number, seed: string) => {
   if (!(spacing > 0)) return [];
-  return site.streets
-    .filter((s) => ROADS.has(s.kind))
-    .flatMap((r) => {
-      // The last point too: pieces of one name forking from one point had one phase, their stations side by side.
-      const [a, b] = [r.line[0]!, r.line[r.line.length - 1]!];
-      const own = `${seed}:${r.name}:${a.x}:${a.z}:${b.x}:${b.z}`;
-      return stations(r.line, spacing, unit(own) * spacing).map((st, k) => {
-        const side = fnv(`${own}:${k}`) % 2 === 0 ? 1 : -1;
-        return { p: st.p, n: { x: -st.dir.z * side, z: st.dir.x * side }, key: `${own}:${k}` };
-      });
+  const roads = site.streets.filter((s) => ROADS.has(s.kind));
+  const start = (r: SiteStreet) => `${r.name}:${r.line[0]!.x}:${r.line[0]!.z}`;
+  const starts = new Map<string, number>();
+  for (const r of roads) starts.set(start(r), (starts.get(start(r)) ?? 0) + 1);
+  return roads.flatMap((r) => {
+    // Pieces of one name forking from one point had one phase, their stations side by side: those take their last point too.
+    const end = r.line[r.line.length - 1]!;
+    const own = `${seed}:${start(r)}${starts.get(start(r))! > 1 ? `:${end.x}:${end.z}` : ""}`;
+    return stations(r.line, spacing, unit(own) * spacing).map((st, k) => {
+      const side = fnv(`${own}:${k}`) % 2 === 0 ? 1 : -1;
+      return { p: st.p, n: { x: -st.dir.z * side, z: st.dir.x * side }, key: `${own}:${k}` };
     });
+  });
 };
 
 /**
