@@ -52,7 +52,7 @@ Każdy brief autora (naprawiacza, budowniczego, `lublin-rozrost`) ma też:
 - **Sonda aut wcześnie (decyzja użytkownika 12.12).** Brief zmiany fizyki pojazdu (kontakt, nadwozie, koła, obrót, sen auta) każe puścić sondę aut trzy razy: przed poprawką (stan wyjścia), po pierwszym działającym commicie poprawki i na końcu. Polecenie `pnpm car:probe all --ref origin/main` (P2 ADR-0122). Regresja wobec main w drugim przebiegu zatrzymuje dalszą pracę: agent naprawia ją albo oddaje liczby, zamiast iść dalej. Powód: w #1668 i E1 G-1254 regresje wychodziły dopiero na końcu, każda runda to ok. godzina. Sonda w CI dopiero po pomiarze czasu P8.
 
 ## Cykl (powtarzaj aż do wysycenia albo do polecenia stop)
-1. **Stan.** Odczytaj sekcję „Teraz” z `docs/rejestry-indeks.md` (pełne wpisy grepem po ID w `docs/glitches.md`), otwarte PR-y i CI na `main`. Wynik skanu glitchy bierzesz z CI na `main`; skanu sam nie puszczasz („Zasady twarde”).
+1. **Stan.** Odczytaj sekcję „Teraz” z `docs/rejestry-indeks.md` (pełne wpisy grepem po ID w `docs/glitches.md`), otwarte PR-y i CI na `main`. Wynik skanu glitchy bierzesz z CI na `main`; skanu sam nie puszczasz („Zasady twarde”). Gdy w trakcie rundy pojawia się temat (czerwone CI, e2e, brief w nowym obszarze, numery w rejestrze, scalanie), przed decyzją przeszukaj grepem `docs/agenci-kroki/lekcje-orkiestratora.md` po tym temacie.
 2. **Polowanie.** Gdy w rejestrze nie ma gotowych pozycji S1–S3, wyślij 1–3 łowców na rozłączne obszary. Dobieraj je z mapy pokrycia w rejestrze, najpierw te dawno nieoglądane.
 3. **Triage.** Każde zgłoszenie oceń według `glitch-triage`:
    - nadaj ID i ważność;
