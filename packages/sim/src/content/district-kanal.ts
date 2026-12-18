@@ -130,8 +130,9 @@ export const KANAL_PROPS: readonly StaticProp[] = lazyArray(() => [
   streetLamp(652, 70, "#ffcf8a", "x+"),
   // Tetsu's table of gadgets in front of DENKI, and crates under the footbridge where Hebi meet
   // (Kaito's site `kanal_bridge`).
-  // Drawn by its model (`rd-ry-table`, `rynek-detail.ts`), its solid turned with it (G-1516).
-  { ...crate(0, 0, 1.4, 0.9, 0.7), center: onGround(KANAL_SPOTS.tetsu.x + 0.8, KANAL_SPOTS.tetsu.z - 1, 0.45), prisms: [tetsuTable()], scenery: true },
+  // Drawn by its model (`rd-ry-table`, `rynek-detail.ts`), its solid turned with it (G-1516); the camera looks past it
+  // as past Grodzka's table (G-1529).
+  { ...crate(0, 0, 1.4, 0.9, 0.7), center: onGround(KANAL_SPOTS.tetsu.x + 0.8, KANAL_SPOTS.tetsu.z - 1, 0.45), prisms: [tetsuTable()], scenery: true, seeThrough: true },
   // By the Hebi post on Grodzka: a body fits in (ADR-0065).
   { ...crate(0, 0, 1.2, 0.9, 1.0), center: onGround(655.5, 76.5, 0.45), hide: "container" },
   { ...crate(0, 0, 0.9, 0.8, 0.9), center: onGround(663, 71.5, 0.4) },
