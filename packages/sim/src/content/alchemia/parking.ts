@@ -71,6 +71,14 @@ export const p1DriveFloor = (x: number, z: number): number | null => {
   return x >= P1.minX && x <= P1.maxX && z >= P1.minZ && z <= P1.maxZ ? F : null;
 };
 
+/** The box of P-1 and its ramp: off it `p1DriveFloor` is null. */
+export const P1_DRIVE_BOX: Rect = {
+  minX: Math.min(P1_RAMP.minX, P1.minX),
+  maxX: Math.max(P1_RAMP.maxX, P1.maxX),
+  minZ: Math.min(P1_RAMP.top, P1_RAMP.foot, P1.minZ),
+  maxZ: Math.max(P1_RAMP.top, P1_RAMP.foot, P1.maxZ),
+};
+
 /**
  * The highest of `p1DriveFloor` over the box [x0, x1] x [z0, z1], or -Infinity off both (ADR-0120 D1): the ramp's
  * surface is straight along z (clamped at its ends), so its highest over the box is at one of the box's ends.

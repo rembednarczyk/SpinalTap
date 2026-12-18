@@ -4,7 +4,8 @@ import { CONTRACT_SITE_SPAWNS, GANGER_SPAWNS, SITE_PLANS, STEAM_VENTS, drinkerWa
 import { BAY_DRAIN, CAR_WASH_DETAIL, YARD_GAP } from "../src/content/car-wash-detail";
 import { CAR_WASH_PROPS } from "../src/content/district-car-wash";
 import { CAR_WASH_PLACE, PADS } from "../src/content/lublin/sites";
-import { groundY } from "../src/content/lublin/terrain";
+import { CLUTTER_SOLIDS } from "../src/content/lublin/furniture";
+import { groundY, surfaceY } from "../src/content/lublin/terrain";
 
 /*
  * The scene of MYJNIA 24H after its card (`docs/lokacje/myjnia-podworko.md`, ADR-0102 point 5): the people of M0 and
@@ -57,7 +58,10 @@ describe("the car wash yard (ADR-0102 point 5)", () => {
         expect(item.y).toBeCloseTo(canopy.center.y - 0.18, 2);
         continue;
       }
-      expect(Math.abs(item.y - groundY(item.x, item.z)), `${item.prop} ${item.variant} at ${item.x},${item.z}`).toBeLessThan(0.005);
+      // The litter and the models only drawn lie on the drawn paving over the ground (G-1479, G-1490).
+      const drawn = item.prop === "clutter" ? !CLUTTER_SOLIDS[item.variant] : item.prop === "room-detail" && ["rd-cw-bay", "rd-cw-courier"].includes(keyOf(item.variant));
+      const floor = drawn ? surfaceY : groundY;
+      expect(Math.abs(item.y - floor(item.x, item.z)), `${item.prop} ${item.variant} at ${item.x},${item.z}`).toBeLessThan(0.005);
     }
     const legs = CAR_WASH_PROPS.filter((p) => p.scenery && p.solid && p.view.kind === "block" && p.view.material === "glass");
     expect(legs).toHaveLength(2);

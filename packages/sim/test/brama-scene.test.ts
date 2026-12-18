@@ -4,7 +4,8 @@ import { GATE_PASSAGES, KANAL_ALLEY_STASH, KANAL_PATROL_ACTORS, KANAL_SPOTS, STE
 import { BOOTH_STEAM, BRAMA_DETAIL, BRAMA_SOLIDS, GATE_DUMPSTER, GATE_STASH, HIDEO_DOORWAY, LANTERN_DROP, SABU_GRATE, SCANNER_AT, inPassage } from "../src/content/brama-detail";
 import { ENCOUNTERS } from "../src/content/encounters";
 import { LOOT_REACH } from "../src/systems/loot-system";
-import { groundY } from "../src/content/lublin/terrain";
+import { CLUTTER_SOLIDS } from "../src/content/lublin/furniture";
+import { groundY, surfaceY } from "../src/content/lublin/terrain";
 
 /*
  * The scene of Brama Krakowska after its card (`docs/lokacje/brama-krakowska.md`, ADR-0102 point 5): the dumpster Tetsu
@@ -95,7 +96,10 @@ describe("Brama Krakowska's scene (ADR-0102 point 5)", () => {
   it("stands every piece on the ground, lets the booth's steam rise over its counter, Hideo sleep at a wall and Sabu fish at his grate", () => {
     for (const i of BRAMA_DETAIL) {
       if (i.prop === "lamp-wall-lantern") continue;
-      expect(Math.abs(i.y - groundY(i.x, i.z)), `${i.prop} ${i.variant} at ${i.x},${i.z}`).toBeLessThan(0.005);
+      // The litter and the models only drawn lie on the drawn paving over the ground (G-1479, G-1490).
+      const drawn = i.prop === "clutter" ? !CLUTTER_SOLIDS[i.variant] : i.prop === "room-detail" && ["rd-bk-behind", "rd-bk-booth", "rd-bk-doorway", "rd-bk-grate"].includes(keyOf(i.variant));
+      const floor = drawn ? surfaceY : groundY;
+      expect(Math.abs(i.y - floor(i.x, i.z)), `${i.prop} ${i.variant} at ${i.x},${i.z}`).toBeLessThan(0.005);
       expect(inBuilding(i.x, i.z), `${i.prop} ${i.variant} at ${i.x},${i.z}`).toBe(i.prop === "room-detail" && keyOf(i.variant) === "rd-bk-scanner");
     }
     expect(STEAM_VENTS).toContainEqual(BOOTH_STEAM);

@@ -131,6 +131,8 @@ export class RenderSync {
         // A bystander cowering from a shot (ADR-0029) is drawn down on its haunches (ADR-0041).
         ...(e.civilian?.crowd?.state === "cowering" ? { crouch: 1 } : {}),
         ...aimOf(e, alpha),
+        // In cover (ADR-0129): the clips of the way in and out; a gunner of W-3 keeps to its point.
+        ...(e.cover ? { cover: { amount: e.cover.t, lateral: 0, low: e.cover.low } } : {}),
         // The dodge roll's clip (ADR-0126).
         ...(rolling(e) ? { roll: e.roll.t } : {}),
         // Jumps, falls and ladders (ADR-0021).

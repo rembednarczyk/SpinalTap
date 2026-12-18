@@ -67,8 +67,9 @@ export const unloadChunks = (
     if (e.ai?.alerted || e.ai?.lastKnown || e.downed?.carried) continue;
     if (e.ai && e.key && near(e.position)) continue;
     // A corpse goes with the chunk it lies in (ADR-0119 §3, E2), keyed or not, and leaves no state
-    // behind: its `dead:<key>` keeps it from coming back. One in a hiding place sleeps as before.
-    if (e.downed?.dead && !e.downed.hidden) {
+    // behind: its `dead:<key>` keeps it from coming back. One in a hiding place sleeps as before,
+    // and so does one of the story (ADR-0119 E5, `keepCorpse`).
+    if (e.downed?.dead && !e.downed.hidden && !e.keepCorpse) {
       world.remove(e);
       continue;
     }

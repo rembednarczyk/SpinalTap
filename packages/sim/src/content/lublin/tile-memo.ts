@@ -13,7 +13,13 @@ export type MadeOf = readonly { readonly id: string }[];
  */
 export class TileMemo<K, V> {
   private readonly entries = new Map<K, { readonly value: V; readonly madeOf: MadeOf }>();
+  /**
+   * The entry the last `get` found, and its key (G-1486): a car's body and wheels read the same cell of the paving's
+   * lookup a hundred times a substep, and a key past a small integer (the cells' are) is a slow key of a `Map`.
+   */
+  private last: { readonly key: K; readonly entry: { readonly value: V } } | null = null;
   private readonly check = tilesLeftCheck((held) => {
+    this.last = null;
     if (!held) return this.entries.clear();
     for (const [k, e] of this.entries) if (!e.madeOf.every((c) => held(c.id))) this.entries.delete(k);
   });
@@ -21,11 +27,15 @@ export class TileMemo<K, V> {
   /** The value kept by `key`, if any (after letting go of those whose chunks are no longer held). */
   get(key: K): V | undefined {
     this.check();
-    return this.entries.get(key)?.value;
+    if (this.last !== null && this.last.key === key) return this.last.entry.value;
+    const entry = this.entries.get(key);
+    if (entry) this.last = { key, entry };
+    return entry?.value;
   }
 
   /** Keeps `value` by `key`, made of the chunks `madeOf`. */
   set(key: K, value: V, madeOf: MadeOf): void {
+    this.last = null;
     this.entries.set(key, { value, madeOf });
   }
 

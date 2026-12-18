@@ -1,0 +1,71 @@
+{
+  "opis": "ADR-0119 E5: zwłoki postaci z imieniem (corpse keep) poza pulą, poza regułą 45 m i śpiące z chunkiem; strażniki weryfikacji vE5",
+  "testy": [
+    "packages/sim/test/corpse-keep.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bez strażnika uśpionych keep (kolejka)",
+      "plik": "packages/sim/src/world/corpses.ts",
+      "tekst": "if (!d?.dead || d.carried || d.hidden || sleepers.keepsCorpse(s.key)) continue;",
+      "zamiana": "if (!d?.dead || d.carried || d.hidden) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez strażnika keep w świecie (kolejka)",
+      "plik": "packages/sim/src/world/corpses.ts",
+      "tekst": "if (!d.dead || d.carried || d.hidden || e.keepCorpse) continue;",
+      "zamiana": "if (!d.dead || d.carried || d.hidden) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "keepsCorpse bez gałęzi eskorty",
+      "plik": "packages/sim/src/world/streaming.ts",
+      "tekst": "keepsCorpse: (key) => kept.has(key) || isEscortKey(key) };",
+      "zamiana": "keepsCorpse: (key) => kept.has(key) };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "keepsCorpse bez treści chunków",
+      "plik": "packages/sim/src/world/streaming.ts",
+      "tekst": "keepsCorpse: (key) => kept.has(key) || isEscortKey(key) };",
+      "zamiana": "keepsCorpse: (key) => isEscortKey(key) };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "scena uliczna bez keepCorpse",
+      "plik": "packages/sim/src/world/street-scenes.ts",
+      "tekst": "  if (cast !== undefined && isNamedCast(cast)) e.keepCorpse = true;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "uśpienie chunka bez strażnika keep",
+      "plik": "packages/sim/src/world/chunk-unload.ts",
+      "tekst": "if (e.downed?.dead && !e.downed.hidden && !e.keepCorpse) {",
+      "zamiana": "if (e.downed?.dead && !e.downed.hidden) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "corpseOf gubi keepCorpse",
+      "plik": "packages/sim/src/world/bodies.ts",
+      "tekst": "  if (e.keepCorpse) c.keepCorpse = true;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "actorEntity gubi corpse keep",
+      "plik": "packages/sim/src/world/factory.ts",
+      "tekst": "  if (def.corpse === \"keep\") e.keepCorpse = true;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "eskorta bez keepCorpse",
+      "plik": "packages/sim/src/world/factory.ts",
+      "tekst": "  keepCorpse: true,\n});",
+      "zamiana": "});",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

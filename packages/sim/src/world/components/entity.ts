@@ -6,7 +6,7 @@ import type { Passerby } from "../activity-types";
 import type { Aabb } from "../collision";
 import type { Prism } from "../prism";
 import type { CivilianAi, DownedBody, EscortAi, GangerAi, HideKind, SniperState, WalkProgress } from "./ai";
-import type { CharacterBody, Combatant, MeleeState, Posture } from "./body";
+import type { CharacterBody, Combatant, CoverHold, MeleeState, Posture } from "./body";
 import type { Device, HackEffects } from "./devices";
 import type { DoorLeaf, Elevator, ElevatorGate, Interactable, LadderDef, Shuttle } from "./interaction";
 import type { Climbing, JumpState, LadderOff, Mantle, RollState } from "./movement";
@@ -94,6 +94,8 @@ export interface Entity {
   doorPanel?: string;
   body?: CharacterBody;
   posture?: Posture;
+  /** In cover (ADR-0129), a gunner holding a cover point of ADR-0089 stage 7a. Transient, not saved. */
+  cover?: CoverHold;
   player?: true;
   health?: Health;
   /**
@@ -163,6 +165,11 @@ export interface Entity {
   unconscious?: true;
   /** The finding, the waking, the carrying and the hiding of a body (ADR-0065), with `unconscious`. */
   downed?: DownedBody;
+  /**
+   * A character of the story (ADR-0119 E5, `ActorDef.corpse: "keep"`): its corpse is out of the
+   * pool and of the 45 m rule, and sleeps with its chunk. Content's, made with the entity, not saved.
+   */
+  keepCorpse?: true;
   /** Woken from a knockout and getting up off its chest (ADR-0125 etap 3c): seconds left, doing nothing meanwhile. Saved (v67). */
   rising?: number;
   /** A hiding place for a body (ADR-0065): a container, a dumpster, a locker of the content. */
