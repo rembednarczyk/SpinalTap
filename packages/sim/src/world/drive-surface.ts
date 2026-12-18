@@ -1,6 +1,6 @@
 import { terrainHeightAt } from "@seki/core";
-import { p1DriveFloor, p1DriveFloorIn } from "../content/alchemia/parking";
-import { surfaceLiftAt, surfaceLiftIn, waterSurfaceAt } from "../content/lublin/roads";
+import { P1_DRIVE_BOX, p1DriveFloor, p1DriveFloorIn } from "../content/alchemia/parking";
+import { surfaceLiftAt, surfaceLiftIn, waterSurfaceAt } from "../content/lublin/surfaces";
 import { W3_BASIN_WATER } from "../content/tessen-w3/site";
 import type { GroundField } from "./ground";
 
@@ -24,8 +24,15 @@ export const roadHeightAt = (g: GroundField, x: number, z: number, reach = Infin
   return y + surfaceLiftAt(x, z, grid !== null && y !== terrain);
 };
 
+/**
+ * The box of every set piece's own carriageway, a broad phase before `p1DriveFloor` (G-1486): read under every
+ * point of a car's body and wheels each substep, almost all of them off it.
+ */
+const OWN_FLOORS = P1_DRIVE_BOX;
+
 /** A set piece's own carriageway at (x, z), or null off every one. */
-export const ownFloorAt = (x: number, z: number): number | null => p1DriveFloor(x, z);
+export const ownFloorAt = (x: number, z: number): number | null =>
+  x < OWN_FLOORS.minX || x > OWN_FLOORS.maxX || z < OWN_FLOORS.minZ || z > OWN_FLOORS.maxZ ? null : p1DriveFloor(x, z);
 
 /**
  * The set pieces' open water over ground dug under it (W-3's basin, its floor a metre under the surface):
@@ -33,9 +40,15 @@ export const ownFloorAt = (x: number, z: number): number | null => p1DriveFloor(
  */
 const OPEN_WATER: readonly { minX: number; maxX: number; minZ: number; maxZ: number; y: number }[] = [W3_BASIN_WATER];
 
-/** The surface of a set piece's open water at (x, z), the highest there, or -Infinity off all of it. */
-const openWaterAt = (x: number, z: number): number =>
-  OPEN_WATER.reduce((y, w) => (x >= w.minX && x <= w.maxX && z >= w.minZ && z <= w.maxZ ? Math.max(y, w.y) : y), -Infinity);
+/**
+ * The surface of a set piece's open water at (x, z), the highest there, or -Infinity off all of it. A loop, not a
+ * `reduce` with a function made each call: it is read under every point of a car's body each substep (G-1486).
+ */
+const openWaterAt = (x: number, z: number): number => {
+  let y = -Infinity;
+  for (const w of OPEN_WATER) if (x >= w.minX && x <= w.maxX && z >= w.minZ && z <= w.maxZ) y = Math.max(y, w.y);
+  return y;
+};
 
 /** A floor up to this much over the point asked from is still under it (a kerb's step; `groundHit` takes 0.5 m). */
 const STEP = 0.5;
