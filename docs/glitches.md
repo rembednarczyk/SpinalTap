@@ -3567,7 +3567,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1350 Import footway=sidewalk daje chodniki na jezdni
 - Ważność: S2 · Zasięg: szeroki
 - Opis: Import footway=sidewalk daje chodniki na jezdni (29 kluczy footway-on-carriageway na Czechówce). Źródło: znalezisko weryfikatora 17.12, PR #1771.
-- Status: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
+- Status: w PR (#1847, 18.12); wcześniej: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
 ### G-1351 Chodniki Szewskiej i Probostwa leżą na jezdni
