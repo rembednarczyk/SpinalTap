@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1489 flight-walk „keeps the flight's sides a wall” zależy od kolejności testów; część pchnięć zablokowana od 1. kroku
+- Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts
+- Opis: Weryfikator #1825 (18.12): uruchomiony sam (-t) test ma gracza przy spawnie (321,-65), bryły wiaduktu niewczytane, trajektorie inne w 57 z 220 pchnięć. W pełnym przebiegu część pchnięć ze strony -1 w odcinku 1 nie rusza w stronę osi (koniec -4,6 przy starcie -4), więc niczego nie sprawdza. Test powinien sam postawić gracza przy schodach i odrzucać pchnięcia bez kontaktu.
+- Status: naprawione (18.12, 1825 scalony); wcześniej: w PR #1825; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1484 flight-walk „keeps the flight's sides a wall” na progu 75% limitu (rozrzut 8,6-17,3 s na main)
+- Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts, CI Unit test time
+- Opis: Pomiar G-1478 (18.12): w #1819/#1820 16,6 s, czyli 15,0 s przy tempie main, dokładnie 75%; mediana na main 11,7 s. Do przyspieszenia (ADR-0083), bez podnoszenia limitu.
+- Status: naprawione (18.12, 1825 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-1498 Osłona w obrazie gaśnie w czasie ogłuszenia, choć postać zostaje w kucu
 - Ważność: S4 · Zasięg: sim cover-system i ganger-ai-system think (stagger), ADR-0129
 - Opis: Weryfikator G-1481 (18.12): przy ogłuszeniu wręcz think wraca przed easeCover, kuc stoi, a cover-system dalej zmniejsza t; obraz wychodzi zza osłony, postać wciąż w kucu. Tak samo na main 0ce5bbd3.

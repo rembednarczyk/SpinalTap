@@ -4369,12 +4369,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
-### G-1484 flight-walk „keeps the flight's sides a wall” na progu 75% limitu (rozrzut 8,6-17,3 s na main)
-- Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts, CI Unit test time
-- Opis: Pomiar G-1478 (18.12): w #1819/#1820 16,6 s, czyli 15,0 s przy tempie main, dokładnie 75%; mediana na main 11,7 s. Do przyspieszenia (ADR-0083), bez podnoszenia limitu.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
 - Ważność: S4 · Zasięg: engine character-views.ts:385, ADR-0129
 - Opis: Weryfikator delty #1823 (18.12): down w stepCover obejmuje unconscious i grab, nie Transform.struck; potrącenie w fazie wyjścia z niskiej osłony może grać coverExit do 1,2 s obok klipu wyrzucenia. Mało prawdopodobne w hali W-3.
@@ -4391,12 +4385,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: packages/sim, każdy krok gry i testów
 - Opis: Profil G-1484 (18.12): po QueryWorld dalszy narzut kroku w systemach, które pracują bez celu (hearNoise bez gangerów, territory), oraz worldTimeScale i inCreationOrder liczone co krok. Kandydat do przyspieszenia (ADR-0083).
 - Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-1489 flight-walk „keeps the flight's sides a wall” zależy od kolejności testów; część pchnięć zablokowana od 1. kroku
-- Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts
-- Opis: Weryfikator #1825 (18.12): uruchomiony sam (-t) test ma gracza przy spawnie (321,-65), bryły wiaduktu niewczytane, trajektorie inne w 57 z 220 pchnięć. W pełnym przebiegu część pchnięć ze strony -1 w odcinku 1 nie rusza w stronę osi (koniec -4,6 przy starcie -4), więc niczego nie sprawdza. Test powinien sam postawić gracza przy schodach i odrzucać pchnięcia bez kontaktu.
-- Status: w PR #1825; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1491 CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/content
