@@ -204,6 +204,10 @@ export const clearOfGame = (x: number, z: number, r: number, pad = 0): boolean =
 /** How far a stall's stock stands from it (ADR-0058 stage 3, `props-food.ts`: beside its canvas), at most. */
 const STOCK_REACH = 2.6;
 
+/** The lamps a flower basket hangs on, at the lamp's own place (the import's `props-streets.ts`), give or take the 0.1 m kept. */
+const BASKET_HOSTS: ReadonlySet<string> = new Set(["lamp-pastoral", "lamp-candelabra"]);
+const BASKET_REACH = 0.3;
+
 /** A lamp under Alchemia's L2 over the passage (B1): its head would touch the slab's underside, and the passage is lit from it. */
 const underFront = (i: StreetPropItem): boolean => i.prop.startsWith("lamp") && [...L2_SLABS, ARCADE_FRONT].some((r) => i.x > r.minX && i.x < r.maxX && i.z > r.minZ && i.z < r.maxZ);
 
@@ -249,7 +253,7 @@ export const piecesReach = (raw: Readonly<Record<string, readonly StreetPropItem
  * kept with its stall or its host and hung on its chain's holder the first time a reader asks for it, from the pieces
  * round it alone, to the bit what the pass over the whole map gives. Each piece stands inside its chunk's rectangle (a
  * test pins it), and each test across pieces is bounded: a stall's stock within `STOCK_REACH`, a still figure's piece
- * within `FIGURE_REACH`, a chain's holder within `HOLD_REACH` of the chain's end. A reader of a cell (the furniture's
+ * within `FIGURE_REACH`, a basket's lamp within `BASKET_REACH`, a chain's holder within `HOLD_REACH` of the chain's end. A reader of a cell (the furniture's
  * index, the barriers' footprints and doors) takes the pieces there (`piecesIn`), and no other piece of the chunk is
  * made: before, a chunk's pieces were made whole, with the whole of each neighbour's, and a chunk's furniture read the
  * chunks two rings off it, at the game's places round every piece of them. Pattern: Lazy Load (PoEAA) per piece over
@@ -310,6 +314,8 @@ export const chunkStreetProps = (chunks: readonly StreetChunk[], raw: Readonly<R
     if (!clear(i)) return null;
     // A stall and its stock, a figure and its piece, may lie on two sides of a chunk's edge.
     if (i.prop === "market-goods" && !withStall(rawNear(i.x, i.z, STOCK_REACH).filter((s) => s.prop === "market-stall" && clear(s)), i)) return null;
+    // A basket on a lamp that gave way to the game would hang in the air (G-1551, Krakowskie by a block).
+    if (i.prop === "hanging-basket" && !rawNear(i.x, i.z, BASKET_REACH).some((l) => BASKET_HOSTS.has(l.prop) && Math.hypot(l.x - i.x, l.z - i.z) <= BASKET_REACH && clear(l))) return null;
     if (i.prop === "figure" && !withHost(rawNear(i.x, i.z, FIGURE_REACH).filter((h) => FIGURE_HOSTS.has(h.prop) && clear(h)), i)) return null;
     return i.prop === "door" || i.prop === "figure" ? i : onItsGround(i, () => Math.round((groundY(i.x, i.z) + (i.prop === "site-cabin" && siteCabinStacked(i.variant) ? SITE_CABIN.height : 0)) * 100) / 100);
   });
