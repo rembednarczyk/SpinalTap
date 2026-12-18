@@ -23,6 +23,23 @@ const setRotation = (node: CharacterRig["legL"], q: Quaternion): void => {
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
+/**
+ * The share of the injured clips' forward lean the torso takes on the move: the user's decision of
+ * 18.12 (G-1594) halved it, at 30% of health the whole clip bent her 38° on average and 55° mid-step.
+ * Only the lean forward or back is scaled; the dip aside with the bad leg's step stays the clip's.
+ */
+const HURT_MOVE_LEAN = 0.5;
+
+/** The bend about the hips that tilts the body's up as `chest` does, its lean forward scaled by `HURT_MOVE_LEAN`. */
+const bendOf = (chest: Quaternion): Quaternion => {
+  const up = Vector3.Up().applyRotationQuaternion(chest);
+  const lean = -Math.atan2(up.z, up.y) * (1 - HURT_MOVE_LEAN);
+  const bent = up.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Right(), lean)).normalize();
+  const q = new Quaternion();
+  Quaternion.FromUnitVectorsToRef(Vector3.Up(), bent, q);
+  return q;
+};
+
 /** The injured walk's and run's chest and head at the legs' `phase`, ahead or back by `heading` (sideways as ahead). */
 const gaitFrame = (phase: number, heading: number, speed: number): BodyFrame => {
   const c = Math.cos(heading);
@@ -44,9 +61,11 @@ export const layHurtMove = (rig: CharacterRig, move: number, speed: number, free
   if (w < 1e-3 || !gait) return 0;
   const f = gaitFrame(gait.phase, gait.heading, speed);
   const hold = sampleBody(BODY_CLIPS.idleHurt, rig.time, true);
-  const bend = new Quaternion();
-  Quaternion.FromUnitVectorsToRef(Vector3.Up(), Vector3.Up().applyRotationQuaternion(f.chest).normalize(), bend);
-  const head = Quaternion.Inverse(bend).multiply(f.chest).multiply(f.head);
+  const full = new Quaternion();
+  Quaternion.FromUnitVectorsToRef(Vector3.Up(), Vector3.Up().applyRotationQuaternion(f.chest).normalize(), full);
+  const bend = bendOf(f.chest);
+  // The head keeps the clip's twist, from the halved bend it then leans as much less as the torso.
+  const head = Quaternion.Inverse(full).multiply(f.chest).multiply(f.head);
   const before = rotationOf(rig.body).clone();
   const thighs = [rig.legL, rig.legR].map((t) => rotationOf(t).clone());
   const x = layPose(rig, { ...f, chest: bend, head, arms: hold.arms }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });

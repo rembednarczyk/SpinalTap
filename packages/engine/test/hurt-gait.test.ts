@@ -110,8 +110,10 @@ describe("ADR-0090 point 14: the injured walk and stance", () => {
     const [hurt, fine, still] = [held(0.57, 2.9), held(0, 2.9), held(1, 0)];
     expect(hurtIdleOf(still.rig)).toBe(BODY_CLIPS.idleHurt);
     expect(fine.bent).toBeLessThan(5);
-    expect(hurt.bent - fine.bent).toBeGreaterThan(20);
-    expect(Math.abs(hurt.bent - own)).toBeLessThan(8);
+    // Half the clip's lean (the user's decision of 18.12): the whole clip's 38° was too much, none reads as unhurt.
+    expect(hurt.bent - fine.bent).toBeGreaterThan(10);
+    expect(hurt.bent).toBeLessThan(28);
+    expect(Math.abs(hurt.bent - own / 2)).toBeLessThan(5);
     // The hand plainly elsewhere than walking unhurt, and near where it holds the wound standing.
     expect(Vector3.Distance(hurt.hand, fine.hand)).toBeGreaterThan(0.1);
     expect(Vector3.Distance(hurt.hand, still.hand)).toBeLessThan(Vector3.Distance(hurt.hand, fine.hand) / 2);
