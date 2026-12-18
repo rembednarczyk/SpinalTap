@@ -92,6 +92,9 @@ const minGap = (ps: readonly { x: number; z: number }[]): number => {
 /** The most of a row's lamps on one side of a street that hang a basket: every second one. */
 const ONE_SIDE_SHARE = 0.5;
 
+/** Do `hung` baskets on a one-sided row of `lamps` keep to about every second lamp? */
+const everySecondAtMost = (hung: number, lamps: number): boolean => hung <= Math.ceil(lamps * ONE_SIDE_SHARE);
+
 /** A 200 m street (as `street`, without the houses) for a row of lamps. */
 const ROW: LublinChunkData = (() => {
   const c = street("rzad-0-0", 0, "Rzędowa");
@@ -130,8 +133,15 @@ describe("the rules' furniture keeps its rhythm, each piece by its own street (G
     expect(lamps.length).toBeGreaterThan(6);
     expect(new Set(lamps.map((l) => l.z)).size, "one side").toBe(1);
     // Podwale's one-sided rows had a basket on 17 of their 19 lamps, as many as a two-sided row's near side.
-    expect(flags.filter(Boolean).length, flags.join(" ")).toBeLessThanOrEqual(Math.ceil(lamps.length * ONE_SIDE_SHARE));
+    expect(everySecondAtMost(flags.filter(Boolean).length, lamps.length), flags.join(" ")).toBe(true);
     expect(flags.every((f, i) => i === 0 || f !== flags[i - 1]), flags.join(" ")).toBe(true);
+  });
+
+  it("takes every second lamp of a one-sided row and rejects a basket on (nearly) each, as Podwale had (guard of the share)", () => {
+    expect(everySecondAtMost(9, 19), "Podwale on main").toBe(true);
+    expect(everySecondAtMost(4, 8)).toBe(true);
+    expect(everySecondAtMost(17, 19), "Podwale before T-423").toBe(false);
+    expect(everySecondAtMost(8, 8)).toBe(false);
   });
 
   it("keeps the baskets 15 m apart where the lamps of a row stand closer", () => {
