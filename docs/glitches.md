@@ -4703,6 +4703,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 runda 2 (75e6ee92..c16cf898): włazy i kosze z kwiatami co najmniej 15 m, kosz naprzemiennie po stronach rzędu, ostatni punkt w kluczu tylko na rozwidleniach; sim 360b86b1: kosz odchodzi z latarnią zdjętą przez grę. Włazy 185 (0 par <15 m), kosze 85 (0). Ponowna weryfikacja w toku.
 - 18.12 weryfikator r2 PRZYJĘTE z uwagami (v1551b-raport): U1 lokalność w obrębie grupy kandydatów poniżej 15 m (Podzamcze ok. 59 m), U2 brak przypadku 10–15 m w teście, U3 PIECE_REACH bez BASKET_REACH, U4 scalić main. Poprawki U1–U4 w toku, potem kurator i PR.
 - 18.12 U1–U4 zrobione (5e4ffbce merge main, 8884d971 PIECE_REACH, bee05b8f test 14,2 m, d8be73eb opis); bramki 7/7, mutacje 15→14 padają. Kurator w toku, potem PR.
+- 18.12 sprostowanie: szafka z a90246df (890; 629,7) stała przy krawężniku obok pasa Słowikowskiego, nie za ślepym końcem (G-1570 nie odtwarza się; reguła szafek: G-1575).
 
 ### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
 - Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
@@ -4824,8 +4825,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1570 Skan furniture-in-car-lane przedłuża ostatni odcinek trasy za ślepy koniec ulicy
 - Ważność: S4 · Zasięg: skan glitchy
 - Opis: Odległość od pasa aut liczona z przedłużeniem końcowego odcinka, więc element za ślepym końcem ulicy (szafka przy Słowikowskiego) wychodzi jako stojący na pasie; fałszywy alarm skanu, znaleziony przy G-1551.
-- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Status: odłożone (nie odtwarza się, błędna diagnoza, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- 18.12 nie odtwarza się: fromStreetLane → projectOn przycina segmentParam do [0,1], więc odległość już liczona do odcinka (sonda: [[0,0],[10,0]], (12,0) → 2). Szafka z G-1551 (890; 629,7) stała w środku odcinka powrotnego pasa Słowikowskiego, 1,21 m od osi pasa przy progu 1,34 m, obudowa 0,1–0,3 m w jezdni: prawdziwe trafienie, zniknęło w a90246df. Błędna diagnoza zgłoszenia.
 
 ### G-1571 scan:tiles z częściowym zbiorem kafli pada w kontrolach contract-* na brakującym chunku
 - Ważność: S4 · Zasięg: narzędzie skanu
@@ -4850,6 +4852,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Job Unit test time na #1859 pokazał test kucania w detection-pace.test.ts na 1,7 s, na main 0,4 s; PR go nie dotyka, może to być rozrzut runnera, do sprawdzenia na kolejnych przebiegach (znalezione przy G-1504).
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
+
+### G-1575 Reguła szafek dopuszcza obudowę wchodzącą w jezdnię przy wąskiej ulicy
+- Ważność: S4 · Zasięg: rekwizyty z reguł (szafki)
+- Opis: Na gałęzi G-1551 szafka stanęła 2,40 m od osi jezdni o połowie szerokości 2,15–2,3 m (Słowikowskiego, 890; 629,7); props-streets nie trzyma całego promienia obudowy poza krawężnikiem, wyłapał to dopiero skan furniture-in-car-lane; na main dziś brak przypadku.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
