@@ -2,8 +2,9 @@ import { type ActivityId, type EntityId, type GameClock, LruMap, type RandomPort
 import { SPOT_ACTIVITIES, activitySpotsOf, spotWeightsAt } from "../content/activity-spots";
 import { castViewOf } from "../content/cast";
 import { stageStop } from "../content/ck-stage";
+import { marketStop } from "../content/plac-litewski-market";
 import { deriveRandom } from "../rng/derive-random";
-import type { ActivitySpot } from "./activity-types";
+import type { ActivitySpot, CarryActivity } from "./activity-types";
 import type { Entity } from "./components";
 import { BODY } from "./factory";
 
@@ -21,6 +22,8 @@ export const ROUTINE_SLOT_SECONDS = 45 * SECONDS_PER_MINUTE;
 export interface RoutineStop {
   readonly spot: ActivitySpot;
   readonly activity: ActivityId;
+  /** Carried on the walk to the spot and put down there (ADR-0128). */
+  readonly carry?: CarryActivity;
 }
 
 /** The activity spots of a chunk, in table order: of it alone (`activitySpotsOf`, ADR-0115 B3c6d1c). */
@@ -74,6 +77,9 @@ export const passerbyStop = (seed: number, chunk: string, index: number, count: 
   // The square before Centrum Kultury plays its stage's programme while an act is on (ADR-0111).
   const stage = stageStop(seed, chunk, index, clock);
   if (stage) return stage;
+  // Plac Litewski's market by day (ADR-0128): a porter and a shopper carry between the benches, trade from noon.
+  const market = marketStop(chunk, index, clock);
+  if (market) return market;
   const slot = slotOf(clock);
   const key = `${seed}:${chunk}:${count}:${slot}`;
   let plan = memo.get(key);

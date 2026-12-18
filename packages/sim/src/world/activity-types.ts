@@ -18,6 +18,13 @@ export const planActivity = (plan: ActivityPlan, clock: GameClock, from = 0): Ac
   return plan.cycle[step % plan.cycle.length] ?? plan.cycle[0];
 };
 
+/** Carrying (ADR-0128): shopping in the hands, a crate before the chest. Only passers-by carry (17.12). */
+export type CarryActivity = Extract<ActivityId, "carry_bag" | "carry_box">;
+/** Seconds a carrier stands with its load at the end of the walk before it puts it down (ADR-0128). */
+export const CARRY_DROP_TIME = 2;
+/** A carrier walks at this share of its speed (ADR-0128). */
+export const CARRY_SPEED_FACTOR = 0.8;
+
 /**
  * Kinds of activity spots (smart spots) placed in the districts. A `stage` spot is a scenario
  * point of a stage's programme (ADR-0111): the programme sends someone there, never a routine.
@@ -62,6 +69,8 @@ export interface Passerby {
   repath: number;
   /** A resident walking a route of the crowd (ADR-0041) instead of going to a spot. */
   lane?: LaneWalk;
+  /** A load carried to the spot (ADR-0128): held on the way and for `drop` seconds more once there. */
+  carry?: { readonly activity: CarryActivity; drop: number };
 }
 
 /**
