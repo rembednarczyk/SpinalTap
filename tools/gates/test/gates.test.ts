@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { EMPTY_LOG, LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
-import { GATES, IN_CI, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
+import { GATES, IN_CI, buildOutOf, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
 import { DETAIL_MAX, detailBlocks, exitOf, summaryLines, waitStep, type GateState, type RunState } from "../src/report.ts";
 
 /**
@@ -89,9 +89,20 @@ describe("the plan of the gates", () => {
     const ctx = { out: "/o", pkgs: ["sim", "app"], heavy: ["/lock"] };
     expect(commandOf("typecheck", ctx)).toEqual(["pnpm", "typecheck"]);
     expect(commandOf("test:rerun", ctx)).toEqual(["/lock", "node", "tools/test-rerun/src/rerun.ts", "sim", "app", "--log-dir", "/o/test-rerun"]);
-    expect(commandOf("build", ctx)).toEqual(["/lock", "pnpm", "build"]);
+    expect(commandOf("build", ctx)).toEqual(["/lock", "pnpm", "build", "--outDir", "/o/dist", "--emptyOutDir"]);
     expect(commandOf("code-health", ctx)).toContain("--outputFile.json=/o/code-health.json");
     expect(commandOf("test:related", ctx)[0]).toBe("node");
+  });
+
+  it("builds into its output directory, not into packages/app/dist that a parallel e2e serves (G-1535)", () => {
+    const ctx = { out: "/o", pkgs: [], heavy: ["/lock"] };
+    const build = commandOf("build", ctx);
+    expect(build.join(" ")).not.toMatch(/packages\/app\/dist/);
+    expect(build[build.indexOf("--outDir") + 1]).toBe(buildOutOf("/o", false));
+    expect(buildOutOf("/o", false)).toBe("/o/dist");
+    // `--keep-dist`: the build for the author's own e2e, into packages/app/dist and left there.
+    expect(commandOf("build", { ...ctx, keepDist: true })).toEqual(["/lock", "pnpm", "build"]);
+    expect(buildOutOf("/o", true)).toBeNull();
   });
 
   it("gives the gates two Vitest workers and no colours, without the silence of `pnpm -s gates`", () => {

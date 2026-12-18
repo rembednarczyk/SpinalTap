@@ -2,6 +2,57 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1521 Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
+- Ważność: S4 · Zasięg: CI: Unit test time na wszystkich PR-ach po #1840
+- Opis: packages/sim/test/w3-cover-picture.test.ts 'loaded on its way in, it goes on in as it would have, staggered too (G-1497)': 11,8 s przy limicie 20 s (nowy test do 50%); cały plik 21,7 -> 47-67 s. Czerwone Unit test time na #1820 i #1829. Skrócić test (mniej kroków, wspólne przygotowanie świata), bez podnoszenia limitów.
+- Status: naprawione (18.12, 1846 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1535 Bramka build w pnpm gates usuwa packages/app/dist pod równoległym e2e
+- Ważność: S4 · Zasięg: narzędzia: pnpm gates, pnpm e2e
+- Opis: Bramka build w pnpm gates czyści packages/app/dist. Równoległe pnpm e2e (inny agent albo ten sam w drugim terminalu) traci wtedy podgląd i pada niezależnie od zmiany. Do rozważenia: build do katalogu tymczasowego albo blokada współdzielona z e2e. Znalezione przy G-1121.
+- Status: naprawione (18.12, 1855 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- PR #1855 (build do <out>/dist; --keep-dist bez zmian). Uwaga: --keep-dist dalej nadpisuje podgląd e2e w tym samym drzewie (z założenia).
+
+### G-1534 Pozostałe testy czekaj mają górne progi zegara ściennego
+- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
+- Opis: Po G-1525 (#1852) inne przypadki w tym pliku nadal mają górne progi zegara ściennego, np. „hits the limit”: o.s < 2 przy limicie 1 s. Na obciążonym runnerze mogą padać tak samo (zatrzymana pętla workera). Uodpornić tym samym sposobem: znaczniki procesu i zapis prób sondy.
+- Status: naprawione (18.12, 1852 scalony); wcześniej: w PR (#1852, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1525 Test czekaj mierzy czas zegarem ściennym i pada na obciążonym runnerze
+- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
+- Opis: 'ends with a process that ends after 2 s, not before': sleep 2 zakończony po 7,16 s przy progu 5 s w CI #1819 (job 154987866146), kod czekaj bez zmian. Uodpornić bez luzowania: np. mierzyć opóźnienie wykrycia końca procesu względem jego faktycznego końca (exit event), a nie od spawn.
+- Status: naprawione (18.12, 1852 scalony); wcześniej: w PR (#1852, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1532 Test hashy reinforcement-sidestep poza test:related dla zmian w systemach walki
+- Ważność: S4 · Zasięg: bramki: test:related
+- Opis: reinforcement-sidestep (test hashy pościgu Tessenu na poziomach 2 i 3) nie trafia do test:related przy zmianach w packages/sim/src/systems/index.ts i combat-system.ts; autor 6c2 go nie puścił, weryfikator tak (2/2). Zmiana hasha mogłaby wyjść dopiero w CI.
+- Status: naprawione (18.12, 1851 scalony); wcześniej: w PR (#1851, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
+- Ważność: S4 · Zasięg: Kanał, stół Tetsu
+- Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.
+- Status: naprawione (18.12, 1849 scalony); wcześniej: w PR (#1849, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 decyzja użytkownika: przepuszcza jak Grodzka (seeThrough). Naprawa na gałęzi #1849.
+- 18.12 sprostowanie: opis był błędny. seeThrough (hitscan.ts passes) przepuszcza tylko kanał camera; wzrok i strzały nad blatem przechodziły już wcześniej na obu stołach, a pod blatem (do 0,67 m Grodzka, 0,9 m Tetsu) oba stoły je zatrzymują. Poprawka 890c26f0 (#1849): seeThrough jak Grodzka, czyli kamera TPP nie zatrzymuje się na stole.
+
+### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
+- Ważność: S4 · Zasięg: Rynek, stół Tetsu (rd-ry-table)
+- Opis: Bryła stołu to prostokąt w osiach świata, a stół jest obrócony o 141°, więc nogi wystają poza bryłę (przechodzenie przez nogi). Znalezisko G-1509.
+- Status: naprawione (18.12, 1849 scalony); wcześniej: w PR (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
+- Ważność: S4 · Zasięg: engine character-views.ts:385, ADR-0129
+- Opis: Weryfikator delty #1823 (18.12): down w stepCover obejmuje unconscious i grab, nie Transform.struck; potrącenie w fazie wyjścia z niskiej osłony może grać coverExit do 1,2 s obok klipu wyrzucenia. Mało prawdopodobne w hali W-3.
+- Status: naprawione (18.12, 1831 scalony); wcześniej: w PR #1831; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-1489 flight-walk „keeps the flight's sides a wall” zależy od kolejności testów; część pchnięć zablokowana od 1. kroku
 - Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts
 - Opis: Weryfikator #1825 (18.12): uruchomiony sam (-t) test ma gracza przy spawnie (321,-65), bryły wiaduktu niewczytane, trajektorie inne w 57 z 220 pchnięć. W pełnym przebiegu część pchnięć ze strony -1 w odcinku 1 nie rusza w stronę osi (koniec -4,6 przy starcie -4), więc niczego nie sprawdza. Test powinien sam postawić gracza przy schodach i odrzucać pchnięcia bez kontaktu.
