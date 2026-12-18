@@ -4294,13 +4294,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: mutacja dowolnej frakcji w tessenEye pada
 
-### G-1464 Mundur Tessenu założony w trakcie ostrzeżenia gasi je bez zgłoszenia
-- Ważność: S4 · Zasięg: ADR-0116 8d1, police-armed.ts settle
-- Opis: Graczka bez przebrania z bronią dostaje ostrzeżenie; w ciągu 4 s zakłada mundur Tessenu, nadal z bronią. settle nie znajduje świadka, ostrzeżenie wygasa bez zgłoszenia brandishing i bez kontroli. Wynika z reguły „nikt jej nie widzi”, ale nie ma tego w ADR. Do decyzji, czy tak ma zostać. Autor i weryfikator G-1455, 18.12.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: zachowanie zgodne z decyzją i zapisane w ADR-0116
-
 ### G-1465 Dół w jezdni 3 Maja (rów z NMT)
 - Ważność: S3 · Zasięg: Niecała, 3 Maja (−95…−90; 240–253), zebra w300663418
 - Opis: Teren do 2,3 m poniżej sąsiedniej jezdni (−6,7 wobec −4,4). NMT ma tu rów do 5 m, NMPT pokazuje poziom ulicy: błąd danych NMT. Poprawka: wyrównać do sąsiadów i dopisać wpis T. Kurator proponuje kontrolę skanu road-terrain-pit (punkt nawierzchni niższy o >1 m od obu sąsiadów w 5 m; baza 14, w tym 6 na 3 Maja).

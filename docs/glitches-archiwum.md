@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1464 Mundur Tessenu założony w trakcie ostrzeżenia gasi je bez zgłoszenia
+- Ważność: S4 · Zasięg: ADR-0116 8d1, police-armed.ts settle
+- Opis: Graczka bez przebrania z bronią dostaje ostrzeżenie; w ciągu 4 s zakłada mundur Tessenu, nadal z bronią. settle nie znajduje świadka, ostrzeżenie wygasa bez zgłoszenia brandishing i bez kontroli. Wynika z reguły „nikt jej nie widzi”, ale nie ma tego w ADR. Do decyzji, czy tak ma zostać. Autor i weryfikator G-1455, 18.12.
+- Status: naprawione (18.12, 1828 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zachowanie zgodne z decyzją i zapisane w ADR-0116
+
 ### G-1480 Obezwładniony strzelec w osłonie: renderer dogrywa coverExit (1,2 s) obok pozy nokautu lub chwytu
 - Ważność: S3 · Zasięg: ADR-0129 e2, NPC W-3 w osłonie
 - Opis: Weryfikator #1823: komponent cover po obezwładnieniu znika dopiero po 0,4 s (EXIT_COVER_TIME), a renderer gra coverExit do końca; poseCover sumuje się z innymi pozami w body-pose.ts:255. Propozycja: zdjąć komponent od razu jak przy śmierci.
