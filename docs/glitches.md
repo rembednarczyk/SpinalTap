@@ -4402,7 +4402,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
 - Ważność: S4 · Zasięg: engine character-views.ts:385, ADR-0129
 - Opis: Weryfikator delty #1823 (18.12): down w stepCover obejmuje unconscious i grab, nie Transform.struck; potrącenie w fazie wyjścia z niskiej osłony może grać coverExit do 1,2 s obok klipu wyrzucenia. Mało prawdopodobne w hali W-3.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR #1831; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-1486 vehicle-righting-solids „high-centred on a 0.3 m ridge…” 15,7 s, 78% limitu 20 s
