@@ -1,11 +1,9 @@
 {
-  "opis": "G-1538: komórki stałej kamery po jej ruchu w plastrach klatki, na stojącej całością; strażniki ścieżki within z plastrem",
+  "opis": "G-1538: komórki stałej kamery po jej ruchu w plastrach klatki, na stojącej całością; strażniki ścieżki within z plastrem (pierwszej klatki tytułu przed wyborem nazw pilnuje teraz też brak ruchu: mutacja names.focused w sliced jest dla stałej kamery równoważna)",
   "testy": ["packages/engine/test/renderer-preview-city.test.ts", "packages/engine/test/cell-queue-within.test.ts", "packages/engine/test/renderer-title-city.test.ts"],
   "mutacje": [
     { "nazwa": "within bez plastra", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
       "tekst": "this.queue.within(due, from, reach, moving ? slice : Infinity)", "zamiana": "this.queue.within(due, from, reach, Infinity)", "oczekiwanie": "pada" },
-    { "nazwa": "plaster przed wyborem nazw", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-      "tekst": "const sliced = Number.isFinite(slice) && from !== null && this.names.focused;", "zamiana": "const sliced = Number.isFinite(slice) && from !== null;", "oczekiwanie": "pada" },
     { "nazwa": "plaster na stojącej kamerze", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
       "tekst": "const moving = sliced && this.sliding;", "zamiana": "const moving = sliced;", "oczekiwanie": "pada" },
     { "nazwa": "ruch nie zaczyna plastrów", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",

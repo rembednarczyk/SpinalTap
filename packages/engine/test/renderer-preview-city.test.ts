@@ -66,8 +66,9 @@ describe("the map city behind a fixed camera that moves (G-1538)", () => {
     const { nullRenderer } = (await import("./fixtures/null-renderer")) as typeof NullRenderer;
     const renderer = nullRenderer();
     const game = sim.WORLD_SCENERY_CATALOG;
-    // The chunks round the title's camera: cells with plaques' names some 330-370 m from it (the verifier's probe).
-    const ids = game.chunks().filter((c) => from(c, EYE) <= 350).map((c) => c.id);
+    // The chunks round the title's camera: cells with plaques' names some 330-370 m from it (the verifier's probe), and one
+    // beyond its reach before and after the move, whose cells wait due all along: the move's own flush finds cells due.
+    const ids = [...game.chunks().filter((c) => from(c, EYE) <= 350).map((c) => c.id), "podzamcze-2-2"];
     const catalog: Sim.SceneryCatalog = { chunks: () => game.chunks().filter((c) => ids.includes(c.id)), itemsOf: (c, t) => game.itemsOf(c, t), viewId: (c, t, i) => game.viewId(c, t, i) };
     const sync = new sim.ScenerySync(renderer, catalog);
     const cells = () => [...((renderer as unknown as { map: { current: MapCity } }).map.current as unknown as { cells: Map<string, Cell> }).cells.values()];
