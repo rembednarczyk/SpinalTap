@@ -30,8 +30,8 @@ Rozjazd między tym, co gra pokazuje lub symuluje, a tym, co gracz uzna za realn
 Kolejka: S1 zawsze pierwsze, potem S2 szerokie, a potem reszta wg priorytetu. Pozycje S4 o koszcie dużym idą do „później” z uzasadnieniem.
 
 ## Statusy w `docs/glitches.md`
-`zgłoszone` → `przyjęte` (ma ważność i właściciela) → `w naprawie` (przydzielone, worktree) → `weryfikacja` → `naprawione (#PR)`. Albo `odrzucone (powód)` / `później (powód)` / `duplikat (ID)`.
-Pośrednie: `w PR #N` (gałąź z PR-em), `częściowo naprawione (co zostało)`, `odłożone: poszerzanie mapy` (brzeg mapy, `docs/decyzje.md`). Wpis z `naprawione`, `odrzucone` albo `duplikat` przenosi się od razu do `docs/glitches-archiwum.md` (na górę).
+`zgłoszone` → `potwierdzone` (ma ważność i właściciela) → `w naprawie` (przydzielone, worktree) → `w PR #N` (gałąź z PR-em). Albo `częściowo (co zostało)` / `zablokowane (przez co)` / `później (powód)` / `odłożone: poszerzanie mapy` (brzeg mapy, `docs/decyzje.md`) / `duplikat (ID)`.
+Status zaczyna się od jednej z tych wartości; `tools/rejestry/rej.py` (`STATUSES`) odrzuca inne. Naprawiony wpis przenosi od razu `rej.py g-archive G-NNN PR` do `docs/glitches-archiwum.md` (status „naprawione”); odrzucony (z powodem) i duplikat też idą do archiwum, na górę.
 
 ## Szablon zgłoszenia
 ```
