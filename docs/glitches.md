@@ -2664,10 +2664,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1121 beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
 - Ważność: S4 (test, nie gra); priorytet niski, bo powtórka przechodzi, ale czerwony shard kosztuje cykl · Zasięg: e2e startujące nową grę w beforeAll: smoke.spec.ts:148 (#1393, run na 03301a2d, powtórka 217 ms), npr-perf.spec.ts:95 (runy 47520950476 i 47490235675)
 - Opis: Weryfikacja r2 #1393: start strony i nowa gra w beforeAll czasem nie mieszczą się w 90 s na runnerze CI, przed jakimkolwiek krokiem testu; w powtórce ten sam test przechodzi. Ten sam wzór w innych PR-ach, niezwiązany z ich zmianą. Do ustalenia: co trwa długo przy rozruchu nowej gry na wolnym runnerze (ślad Playwright, długie zadania), bez podnoszenia limitu (ADR-0046). Pokrewne: G-132.
-- Status: zgłoszone (weryfikator #1393, 5.12)
+- Status: częściowo (PR #1853, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (weryfikator #1393, 5.12)
 - Pakiet właściciela: e2e (QA), możliwa przyczyna w app (rozruch nowej gry)
 - Test przyjęcia: ślad rozruchu nowej gry z wolnego runnera z rozbiciem na fazy; po poprawce kilka przebiegów shardu bez przekroczenia, limit bez zmian
 - 9.12: odtworzone lokalnie poza CI. Grupa „the city in TPP” w npr-perf przekracza 90 s w `beforeAll` na main ffc4e2fe przy obciążeniu maszyny 1,4 (raport B3c3, #1494), a także u autorów #1480 przy obciążeniu 6–10. W CI te same grupy przechodzą (#1480, #1494). Wolny rozruch nie wymaga więc przeciążonej maszyny, więc do śladu rozruchu wystarczy przebieg lokalny.
+- 18.12 #1829 (run 50251448873, job 154988221021): smoke.spec.ts:108 IndexedDB padł 2/2 na waitForFunction screen=playing (90 s), quicksave flaky w tym samym shardzie. Naprawa zlecona 18.12.
+- 18.12 pomiar (fix/g1121-rozruch): ładowanie Start→playing 22,7 → 13,1 s po a26d1694 (clear nie przebudowuje miasta). Zostaje faza tytułu ok. 20 s: pierwsza klatka to jedno zadanie 16–19 s (MapCity.flush buduje wszystkie komórki naraz, queue.all przed pierwszym update). Smoke beforeAll pada lokalnie także na main przy load ok. 3 na kliknięciu Start. Dalsza poprawka (budowa tła tytułu plastrami albo w START_REACH) do decyzji wyglądu.
+- 18.12 decyzja użytkownika: tło tytułu tylko komórki w kadrze (START_REACH), docs/decyzje.md.
+- 18.12 cz. 1 PRZYJĘTE → PR #1853. Uwagi weryfikatora: revive wraca przed props.settleGround() (dziś nieszkodliwe); zysk zależy od kolejności clear → synchronizacja scenerii przed następną klatką i przepada po cichu, gdy klatka wpadnie między nie (żaden e2e nie pilnuje czasu poza 90 s).
+- 18.12: cz. 2 PRZYJĘTE po poprawce zasięgu max(700 m, maxZ) (2e314bf7); PR po #1853.
 
 ### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
@@ -4370,12 +4375,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
-### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
-- Ważność: S4 · Zasięg: engine character-views.ts:385, ADR-0129
-- Opis: Weryfikator delty #1823 (18.12): down w stepCover obejmuje unconscious i grab, nie Transform.struck; potrącenie w fazie wyjścia z niskiej osłony może grać coverExit do 1,2 s obok klipu wyrzucenia. Mało prawdopodobne w hali W-3.
-- Status: w PR #1831; wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine
-
 ### G-1487 Drzewa z wysokością GUGiK wyższe niż korona w NMPT (14, w tym 5 z #1824)
 - Ważność: S3 · Zasięg: tools/osm-import measureTree, drzewa 3D GUGiK etap 1
 - Opis: Kurator #1824 (18.12): 11 drzew zmieniło wysokość o ≥3 m; w 5 NMPT nie widzi wysokiej korony, np. (724,3; 49,9) 9,4→18,1 m, ortofoto trawa. Poprawka: strażnik (GUGiK tylko gdy max NMPT−NMT w 3 m ≥ 0,6 jego wysokości) w PR #1824; kontrola skanu tree-gugik-over-nmpt (drzewo > NMPT o >3 m i >1,5×) osobno, baza 14 → 0 ze strażnikiem.
@@ -4551,12 +4550,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: HeatHud bierze poziom i sylwetkę tylko ze zdarzeń HeatChanged; po wczytaniu gry z heat 2 w domenie HUD ma poziom 0 (sonda: 30 kroków), a krąg szukania 6d (z domain.heat) już jest. Poprawka: HeatHud na starcie i po wczytaniu czyta domain.heat jak searchAreaVm. Znalezisko etapu 6d ADR-0116.
 - Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: app
-
-### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
-- Ważność: S4 · Zasięg: Rynek, stół Tetsu (rd-ry-table)
-- Opis: Bryła stołu to prostokąt w osiach świata, a stół jest obrócony o 141°, więc nogi wystają poza bryłę (przechodzenie przez nogi). Znalezisko G-1509.
-- Status: w PR (18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
+- 18.12 przy naprawie CI #1845 (4201b607): na main pościg na żywo (heat > 0 bez szukania) dawał w oknie czekania powód „combat” zamiast „wanted”, bo inCombat liczył też hunted. Rozdzielone fightOn i hunted. Brak testu, który podnosi heat na żywo zdarzeniem i sprawdza „wanted” (dziś tylko droga przez wczytanie).
 
 ### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
 - Ważność: S4 · Zasięg: kilka scen
@@ -4583,12 +4577,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: app
 
-### G-1521 Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
-- Ważność: S4 · Zasięg: CI: Unit test time na wszystkich PR-ach po #1840
-- Opis: packages/sim/test/w3-cover-picture.test.ts 'loaded on its way in, it goes on in as it would have, staggered too (G-1497)': 11,8 s przy limicie 20 s (nowy test do 50%); cały plik 21,7 -> 47-67 s. Czerwone Unit test time na #1820 i #1829. Skrócić test (mniej kroków, wspólne przygotowanie świata), bez podnoszenia limitów.
-- Status: w PR; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-
 ### G-1522 Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
 - Ważność: S3 · Zasięg: e2e npr-perf, budowa Zielona 5A w TPP
 - Opis: PR #1841: npr-perf 'the building site at Zielona 5A in TPP stays within the perf budget' 186 wywołań rysowania przy budżecie 184 (main zielone). Poprawka w geometrii/materiałach pasów cieków (scalić z istniejącą siatką gruntu), bez podnoszenia budżetu.
@@ -4608,12 +4596,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
 
-### G-1525 Test czekaj mierzy czas zegarem ściennym i pada na obciążonym runnerze
-- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
-- Opis: 'ends with a process that ends after 2 s, not before': sleep 2 zakończony po 7,16 s przy progu 5 s w CI #1819 (job 154987866146), kod czekaj bez zmian. Uodpornić bez luzowania: np. mierzyć opóźnienie wykrycia końca procesu względem jego faktycznego końca (exit event), a nie od spawn.
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: tools
-
 ### G-1526 Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
 - Ważność: S3 · Zasięg: Bystrzyca, długie cieki przypisane do jednej komórki
 - Opis: Warunek d < lod.ground w packages/engine/src/renderer/cell-stream.ts:46 liczy odległość od granic komórki. Długi kawałek wody przypisany do dalekiej komórki, choć część leży blisko kamery, znika razem z jej gruntem. Po G-1522 jest Cell.waterBox z geometrii wody; mógłby zastąpić d także w tym warunku. Znalezione przy weryfikacji G-1522 (PR #1841).
@@ -4629,12 +4611,80 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1528 Front DENKI za Tetsu nie leży na ścianie
 - Ważność: S4 · Zasięg: Kanał, stoisko Tetsu i neon DENKI (571; −29,5)
 - Opis: Komentarz w rynek-detail.ts mówi, że Tetsu stoi przed frontem DENKI za nim, ale nearestWall(571,5; −31) daje 7,46 m do najbliższej ściany. Sprawdzić, czy DENKI i jego neon leżą na ścianie z WALLS, czy ściana ze źródła map jest gdzie indziej (neon w powietrzu?). Stan sprzed G-1516. Znalezione przy weryfikacji G-1516.
+- Status: w PR; wcześniej: w naprawie; wcześniej: potwierdzone; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Zbadane 18.12 (c114d37a): neon DENKI przyklejony przez againstWall do ściany z WALLS (567,36; -24,96), 0,16 m od ściany, dół ok. 4,1 m nad gruntem; nie lewituje. Nominalny punkt (571; -29,5) leży 5,98 m od ściany, Tetsu 7,46 m, stół 8,74 m: stoją na placu, komentarze „in front of DENKI” w rynek-detail.ts i district-kanal.ts są nieprecyzyjne. Poprawka najtańsza: RYNEK_FRONTS.denki na (567,4; -25,0) i komentarze; przesunięcie Tetsu tylko na decyzję projektu (ruszy dialog, patrole, złoty hash). #1837 nie dotyka tego miejsca.
+- PR #1856 (weryfikator PRZYJĘTE; pozycje bitowo bez zmian).
+
+### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
+- Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
+- Opis: Pasażer strzela zawsze z prawego okna (window-gunner.ts), a graczka w pościgu bywa zwykle po lewej: w scenariuszu Grafu 4 z 4 smug przechodziło przez własny radiowóz. Poprawka: okno po stronie graczki (windowOf ze znakiem strony). Znalezione przy weryfikacji 6c2.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
-### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
-- Ważność: S4 · Zasięg: Kanał, stół Tetsu
-- Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.
+### G-1531 Strzały wrogów trafiają cywilów i strażników na linii ognia
+- Ważność: S3 · Zasięg: AI walki: strzelcy piesi i strzały z okna radiowozu
+- Opis: hitscan bierze każdą postać z ciałem i zdrowiem; w AI nie ma kontroli ognia bratobójczego. Sonda: postać w połowie odcinka okno–graczka dostała 27 punktów z 3 strzałów. Do decyzji: sprawdzać linię przed strzałem (clearShot bez postaci) albo przyjąć jako zamierzone. Znalezione przy weryfikacji 6c2.
+- Status: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 decyzja użytkownika: Tessen nie strzela przez swoich i unika cywili, gangi bez kontroli (docs/decyzje.md). Naprawa po scaleniu #1850 (window-gunner).
+
+### G-1533 test:related może odciąć złote testy przy zmianie samego core/src/index.ts
+- Ważność: S4 · Zasięg: bramki: test:related, zmiana packages/core/src/index.ts
+- Opis: Przy zmianie samego packages/core/src/index.ts (1163 testy zależne, limit --max 40) złote testy z rangą 1 (G-1532, #1851) mogą zostać odcięte przez --max. Do rozważenia: złote testy poza limitem --max. Znalezione przy G-1532.
+- Status: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- PR #1857: złote poza limitem --max (core/src/index.ts 0/5 → 5/5 złotych, 45 testów).
+
+### G-1536 Pole reference w camera-rig publiczne i zapisywalne z zewnątrz
+- Ważność: S4 · Zasięg: engine/camera: camera-rig.ts:115
+- Opis: Po G-1121 cz. 2 pole reference jest publiczne bez readonly, a Vector3 zmienny: z zewnątrz da się je nadpisać z pominięciem setReferenceView. Do tego warunek „stała kamera = tło tytułu” w cityBuild jest heurystyką bez nazwy w kontrakcie: nowe wywołanie setReferenceView (np. przerywnik) włączy ograniczenie budowy miasta po cichu. Zasięg liczony z maxZ łagodzi skutek. Znalezione przy weryfikacji G-1121 cz. 2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
+### G-1537 Nominalne punkty frontów Rynku daleko od ściany, do której przykleja się element
+- Ważność: S4 · Zasięg: Kanał/Rynek: KARAOKE, GRODZKA_LANTERN, RYNEK_VENDING
+- Opis: Ta sama klasa co G-1528: againstWall przyciąga element do najbliższej ściany bez limitu odległości, więc pozycja w kodzie rozjeżdża się z faktyczną. Pomiar nearestWall z nominalnych punktów: KARAOKE (556; -36,5) 3,52 m, lampa GRODZKA_LANTERN (577; -23) 3,41 m, automat RYNEK_VENDING (590; -10) 2,46 m; SAKE 0,01 m w porządku. Nie sprawdzono, czy gracz widzi rozjazd. Propozycja: poprawić punkty na faktyczne razem z G-1528 albo ostrzeżenie w againstWall powyżej ok. 1 m. Znalezione przy G-1528.
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- PR #1856 (weryfikator PRZYJĘTE; pozycje bitowo bez zmian).
+
+### G-1538 Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
+- Ważność: S4 · Zasięg: narzędzie deweloperskie lublin-preview
+- Opis: Po G-1121 cz. 2 stała kamera podglądu idzie ścieżką cell-queue.within, która ignoruje slice. Po przesunięciu kamery orbitalnej (klawisze, api.view) wszystkie komórki wchodzące w promień 1500 m budują się w jednej klatce; na main były cięte po kawałku. Gracza nie dotyczy; nie mierzone. Znalezione przy weryfikacji G-1121 cz. 2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
+### G-1539 againstWall poza Rynkiem: nominalne punkty mogą leżeć daleko od ściany, do której przykleja się element
+- Ważność: S4 · Zasięg: Kanał, Grodzka, Deptak: posty patroli, stoły, rury, przystanki, miejsca tłumu
+- Opis: Ta sama klasa co G-1528 i G-1537, poza tabelami Rynku. Do zmierzenia: kanal-patrols.ts (654; 80,5) i (543; -60), grodzka-detail.ts (CHIPS_TABLE, BRIDGE_DOWNPIPE, TESSEN_STOP), deptak-detail.ts, crowd-spots.ts, activity-spots.ts. Propozycja: ogólna kontrola w skanie (przesunięcie againstWall > ok. 1 m) zamiast punktowych testów. Znalezione przy naprawie G-1528.
+- Status: w PR; wcześniej: w naprawie; wcześniej: potwierdzone; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Pomiar 18.12 (c114d37a, bez #1856; dane scratchpad g1539-wynik.json): 36 punktów poza tabelami #1856, przesunięcie >1,0 m: 21, >1,5 m: 16, >2 m: 12, >3 m: 8. Najgorsze: crowd-spots.ts:74 (590,-42) 7,54 m; kanal-patrols.ts:98 post Rynek (543,-60) 6,93 m; deptak-detail.ts:30 PACHINKO_FRONT 5,45 m (yaw ławki Nobu); crowd-spots.ts:71 5,40; :64 4,68; activity-spots.ts:154 3,96; :132 3,75; :153 3,61; TESSEN_STOP 1,91. W normie: CHIPS_TABLE, BRIDGE_DOWNPIPE, post Grodzka, UME_GATE 1,3, ramen, Koi, kiosk Lubartowska. Propozycja: againstWall z opcjonalnym maxShift (domyślnie 1,5 m, ostrzeżenie poza wnętrzami budynków) i test przekrojowy wymuszający wszystkie lazy.
+- PR #1858 (po #1856; PRZYJĘTE). Poza testem: againstWall w engine robodogs.ts:59,63; grep callers() daje głośny fałszywy alarm na komentarzu z againstWall(.
+
+### G-1540 Ławka Nobu na Deptaku obrócona według ściany oddalonej o 5,4 m
+- Ważność: S4 · Zasięg: Deptak, deptak-detail.ts:30 PACHINKO_FRONT (306; -77), NOBU_SEAT
+- Opis: Z wyniku againstWall dla PACHINKO_FRONT użyty jest tylko yaw; ławka Nobu stoi przy NOBU_SEAT (306; -76,3), 5,4 m od fasady, z kątem z odległej ściany. Czy wygląda źle: do oceny zrzutem. Znalezione przy pomiarze G-1539.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1541 Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
+- Ważność: S4 · Zasięg: Kanał, kanal-patrols.ts:98, tablica ACTOR_SPOT_SHIFT
+- Opis: Nominał posta leży 6,9 m od miejsca, gdzie againstWall go stawia (537,61; -64,36), 12 m od trasy patrolu. Przestawienie nominału zmniejsza wypiekany ACTOR_SPOT_SHIFT z 5,39 do 0,45 m (mniejsze zapytanie nearGame), ale wymaga map:bake; do tego czasu wyjątek maxShift 7 w G-1539. Znalezione przy naprawie G-1539.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1542 spotNear przesuwa punkty bez kontroli odległości od nominału
+- Ważność: S4 · Zasięg: sim: wywołania spotNear
+- Opis: Jak againstWall przed G-1539: spotNear odsuwa punkt z kodu do najbliższego wolnego miejsca, a żaden test nie sprawdza, o ile. Niemierzone. Propozycja: pomiar jak w G-1539 i ewentualnie ten sam test przekrojowy z limitem. Znalezione przy naprawie G-1539.
+- Status: w PR (#1862, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Pomiar 18.12 (origin/main 13bb425a): 71 wywołań z 18 miejsc; >0,5 m: 1 (devices.ts:121, (775,366)→(775,18;367,44), 1,45 m), >1,5 m: 0; hideoHome (district-kanal.ts:88) 0,10 m; reszta ≤0,002 m. Błędu w grze nie widać. Poprawka: przenieść nominał devices.ts:121 (bit w bit) i test przekrojowy jak wall-places z progiem 0,5 m (po przeniesieniu 0,15 m), bez maxShift. Dane: scratchpad g1542/out.json.
+
+### G-1543 Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
+- Ważność: S4 · Zasięg: sim: strike.ts, auto gracza i ruch
+- Opis: packages/sim/src/world/vehicle/strike.ts ignoruje wynik takeHit: gdy potrącenie dobija auto do wraku, VehicleWrecked nie idzie (stan auta wrak, ale bez zdarzenia: dźwięk, HUD, wyrzucenie kierowcy). Błąd sprzed ADR-0130 E1, znaleziony przy nim. Poprawka razem z ujednoliceniem dzielnika pieszych z CRASH_SPEC (ADR-0130 §8).
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
