@@ -47,4 +47,28 @@ describe("the tests near a change in this checkout (test:related)", () => {
     expect(chosen).toEqual(expect.arrayContaining(["packages/sim/test/determinism.test.ts", "packages/sim/test/reinforcement-sidestep.test.ts"]));
     expect(chosen.length).toBeGreaterThan(40);
   });
+
+  // G-1556: an asset imports nothing and nothing imports it, so a change to vehicle-props.glb alone
+  // ran no test, and car-seat-model.test.ts, which reads it from the disk, failed only in CI.
+  it("runs the tests that read a changed asset from the disk, by its name in their text", () => {
+    const { code, chosen } = selectRelated(root, ["packages/app/public/city/vehicle-props.glb"]);
+    expect(code).toEqual([]);
+    expect(chosen).toEqual(expect.arrayContaining(["packages/engine/test/car-seat-model.test.ts", "packages/engine/test/vehicle-props.test.ts", "packages/engine/test/vehicle-wheels.test.ts"]));
+    const files: Record<string, string> = {
+      "packages/a/public/city/car.glb": "",
+      "packages/a/src/models.ts": `export const url = "city/car.glb";`,
+      "packages/a/test/models.test.ts": `import "../src/models";`,
+      "packages/a/test/reads.test.ts": `const bytes = file("car.glb");`,
+      "packages/a/test/path.test.ts": `readFileSync(new URL("../public/city/car.glb", import.meta.url));`,
+      "packages/a/test/other-dir.test.ts": `readFileSync("other/car.glb");`,
+      "packages/a/test/longer-name.test.ts": `readFileSync("city/old-car.glb");`,
+      "tools/t/test/pieces.ts": "export const glb = `${dir}/car.glb`;",
+      "tools/t/test/pieces.test.ts": `import "./pieces";`,
+    };
+    withCheckout(files, (dir) => {
+      expect(selectRelated(dir, ["packages/a/public/city/car.glb"]).chosen).toEqual(["packages/a/test/path.test.ts", "packages/a/test/reads.test.ts", "tools/t/test/pieces.test.ts"]);
+      // A change to the code alone chooses as before: the runtime's URL is not a read from the disk.
+      expect(selectRelated(dir, ["packages/a/src/models.ts"]).chosen).toEqual(["packages/a/test/models.test.ts"]);
+    });
+  });
 });

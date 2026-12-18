@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { farTests, goldenTests, importers, importsOf, isGolden, relatedTests, resolveImport, standInsOf } from "../src/graph.ts";
+import { farTests, goldenTests, importers, importsOf, isAsset, isGolden, relatedTests, resolveImport, standInsOf } from "../src/graph.ts";
 
 describe("the tests near a change (test:related)", () => {
   it("reads a file's imports and resolves them to repo paths", () => {
@@ -67,5 +67,11 @@ describe("the tests near a change (test:related)", () => {
     expect(standInsOf("packages/app/public/map/2_1.traffic.json")).toEqual(["tools/osm-import/src/traffic-layer.ts"]);
     expect(standInsOf("packages/app/public/map/traffic-routes.json")).toEqual(["tools/osm-import/src/traffic-layer.ts"]);
     expect(standInsOf("packages/app/public/models/manifest.json")).toEqual(["packages/app/public/models/manifest.json"]);
+  });
+
+  // G-1556: the assets the tests read from the disk, while a map tile keeps its stand-ins.
+  it("tells an asset from a source, a config and a map tile", () => {
+    for (const f of ["packages/app/public/city/vehicle-props.glb", "packages/app/public/audio/manifest.json", "data/osm/krakowskie.json", "tools/blender/rooms/a.glb"]) expect(isAsset(f), f).toBe(true);
+    for (const f of ["packages/engine/src/renderer/vehicle-models.ts", "packages/app/package.json", "packages/app/public/map/2_1.chunks.json", "packages/app/public/map/index.json"]) expect(isAsset(f), f).toBe(false);
   });
 });

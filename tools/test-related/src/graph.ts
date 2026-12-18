@@ -147,3 +147,44 @@ export const standInsOf = (file: string): string[] => {
       : "packages/sim/src/content/lublin/tables.ts";
   return [sim, "tools/osm-import/src/tile-tables.ts"];
 };
+
+/** Asset extensions read from the disk wherever they lie; a public folder or `data/` holds assets of any kind. */
+const ASSET = /\.(glb|gltf|bin|png|jpe?g|webp|ktx2|hdr|ogg|mp3|wav|ink)$/;
+
+/**
+ * An asset (G-1556): a file the tests read from the disk, not a source. It imports nothing and nothing
+ * imports it, so the walk cannot reach the tests that open it; `assetReaders` finds them by its name.
+ * A map tile is not one: it stands for the modules that read it (`standInsOf`), as before.
+ */
+export const isAsset = (file: string): boolean =>
+  (/^packages\/[^/]+\/public\//.test(file) || file.startsWith("data/") || ASSET.test(file)) && standInsOf(file)[0] === file;
+
+const PATH_CHAR = /[\w.@/-]/;
+const QUOTE = new Set(['"', "'", "`"]);
+
+/**
+ * Whether `text` names `asset` in a string: its file name closing the string, after a path that is a
+ * tail of the asset's folder (`"city-props.glb"`, `"../../app/public/city/city-props.glb"`) or after
+ * an expression of a template (`` `${dir}/city-props.glb` ``). A name built at run time is not seen.
+ */
+export const namesAsset = (text: string, asset: string): boolean => {
+  const name = posix.basename(asset);
+  const folder = `/${posix.dirname(asset)}/`;
+  for (let at = text.indexOf(name); at >= 0; at = text.indexOf(name, at + 1)) {
+    if (!QUOTE.has(text[at + name.length] ?? "")) continue;
+    let from = at;
+    while (from > 0 && PATH_CHAR.test(text[from - 1] ?? "")) from--;
+    const before = text[from - 1] ?? "";
+    const path = text.slice(from, at).replace(/^(?:\.\.?\/)+/, "");
+    if (before === "}" || (QUOTE.has(before) && (path === "" || folder.endsWith(`/${path}`)))) return true;
+  }
+  return false;
+};
+
+/**
+ * The files that read the changed `assets` (G-1556): the tests and the tools that name one, and the
+ * test helpers that do (the walk goes on from them). The packages' runtime sources name assets as
+ * URLs for the browser, which no test fetches, so they stand for nothing.
+ */
+export const assetReaders = (sources: ReadonlyMap<string, string>, assets: readonly string[]): string[] =>
+  assets.length === 0 ? [] : [...sources].filter(([f, text]) => !/^packages\/[^/]+\/src\//.test(f) && assets.some((a) => namesAsset(text, a))).map(([f]) => f);
