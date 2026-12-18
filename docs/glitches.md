@@ -4402,7 +4402,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
 - Ważność: S4 · Zasięg: engine character-views.ts:385, ADR-0129
 - Opis: Weryfikator delty #1823 (18.12): down w stepCover obejmuje unconscious i grab, nie Transform.struck; potrącenie w fazie wyjścia z niskiej osłony może grać coverExit do 1,2 s obok klipu wyrzucenia. Mało prawdopodobne w hali W-3.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-1486 vehicle-righting-solids „high-centred on a 0.3 m ridge…” 15,7 s, 78% limitu 20 s
@@ -4459,6 +4459,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1494 Skrytka KANAL_ALLEY_STASH i para BAY_DRAIN pod podniesionym brukiem
 - Ważność: S4 · Zasięg: packages/sim district-kanal.ts:179 (skrytka), myjnia BAY_DRAIN
 - Opis: Weryfikator G-1490 (18.12): skrytka KANAL_ALLEY_STASH stoi na groundY, 9 cm pod kartonem rd-bk-behind, na którym wg modelu leży torba; para z odpływu myjni BAY_DRAIN startuje 10 cm pod posadzką, która po G-1490 leży na surfaceY.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1495 Powalenie ciosem w osłonie: klip osłony może leżeć pod poseKnockdown
+- Ważność: S4 · Zasięg: sim cover-system (down bez stagger), engine character-views, ADR-0125 3b, ADR-0129
+- Opis: Fixer G-1485 (18.12): cover-system nie zdejmuje osłony przy staggerze z MELEE_KNOCKDOWN (rig.knockedAt, startStagger), a down w stepCover nie obejmuje powalenia; jeśli gangera w osłonie da się powalić ciosem, klip osłony gra pod pozą powalenia. Najpierw sprawdzić, czy taki stan jest osiągalny.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
