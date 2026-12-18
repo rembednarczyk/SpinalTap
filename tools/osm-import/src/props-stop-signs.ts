@@ -9,7 +9,8 @@
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { type CrossingBand, crossingBands, inCrossingBand } from "../../../packages/sim/src/content/lublin/crossing-bands.ts";
 import type { BdotBusStop } from "../../gugik/src/extracts.ts";
-import type { Pt } from "./geometry.ts";
+import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
+import { type Pt, pointInRing, ringBounds } from "./geometry.ts";
 import type { OsmData } from "./osm.ts";
 import type { PlanItem, PropsPlan } from "./props-gen.ts";
 import { Site } from "./props-site.ts";
@@ -80,8 +81,27 @@ export const signSpot = (site: Site, bands: readonly CrossingBand[], p: Pt): boo
   return d !== null && d >= KERB_GAP.min;
 };
 
+/** The outlines of the chunks' roads and zebras within `reach` of `at`: every ring a sample of `toRoad` may find "road" in. */
+const roadRings = (site: Site, at: Pt, reach: number): Pt[][] =>
+  site.chunks.flatMap((c) =>
+    c.ground.flatMap((g) => {
+      if (g.surface !== "road" && g.surface !== "crossing") return [];
+      const ring = Array.from({ length: g.outline.length >> 1 }, (_, k) => ({ x: g.outline[2 * k]!, z: g.outline[2 * k + 1]! }));
+      const b = ringBounds(ring);
+      return ring.length >= 3 && b.minX - reach <= at.x && at.x <= b.maxX + reach && b.minZ - reach <= at.z && at.z <= b.maxZ + reach ? [ring] : [];
+    }),
+  );
+
+/** Whether p lies in one of the rings or within `reach` of its edge: a sample `reach` off p can be in none otherwise. */
+const ringWithin = (rings: readonly Pt[][], p: Pt, reach: number): boolean =>
+  rings.some((r) => pointInRing(p, r) || r.some((a, k) => segmentDistance(p.x, p.z, a.x, a.z, r[(k + 1) % r.length]!.x, r[(k + 1) % r.length]!.z) <= reach));
+
 /** The spot nearest `at` a sign may stand (`signSpot`), on a 0.1 m grid within `SPOT_REACH`, or null. */
 export const kerbSpot = (site: Site, bands: readonly CrossingBand[], at: Pt): Pt | null => {
+  // A spot with no road within the kerb's reach fails `signSpot` on its 500 samples of `toRoad`, most of the cells round a post set back
+  // from the kerb: asking the road's outlines first skips them (a centimetre to spare), 6.5 s to 0.2 s a post under coverage.
+  const reach = KERB_GAP.max + 0.01;
+  const roads = roadRings(site, at, SPOT_REACH + reach);
   const c = { x: r1(at.x), z: r1(at.z) };
   const steps = Math.round(SPOT_REACH * 10);
   const cells: { p: Pt; d: number }[] = [];
@@ -92,7 +112,7 @@ export const kerbSpot = (site: Site, bands: readonly CrossingBand[], at: Pt): Pt
       if (d <= SPOT_REACH) cells.push({ p, d });
     }
   cells.sort((a, b) => a.d - b.d || a.p.x - b.p.x || a.p.z - b.p.z);
-  return cells.find((q) => site.chunkAt(q.p) !== null && signSpot(site, bands, q.p))?.p ?? null;
+  return cells.find((q) => site.chunkAt(q.p) !== null && ringWithin(roads, q.p, reach) && signSpot(site, bands, q.p))?.p ?? null;
 };
 
 export interface StopSigns {
