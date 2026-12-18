@@ -19,7 +19,7 @@ import { advanceChasePlans } from "./chase-plan";
 import { attack, faceTowards } from "./ganger-fight";
 import { burstShot, sidestep } from "./ganger-tactic";
 import { spreadOut, takeToken } from "./ganger-tokens";
-import { easeCover, fightFromCover, holdsCover, seekCover } from "./ganger-cover";
+import { easeCover, fightFromCover, holdsCover, offBalance, seekCover } from "./ganger-cover";
 import { type AwarenessState } from "@seki/core";
 import {
   AWARENESS_STEP,
@@ -280,7 +280,7 @@ const think = (ctx: SimContext, g: Ganger, { tree, agent }: Brain, seen: Percept
   agent.timeScale = timeScale;
   if (g.combatant) g.combatant.engaged = false;
   const m = g.melee;
-  if (m && (m.stagger > 0 || m.phase !== "idle")) {
+  if (offBalance(m)) {
     const knock = knockbackVelocity(g);
     g.velocity = { x: knock.x, y: 0, z: knock.z };
     if (g.combatant) g.combatant.engaged = m.stagger === 0;
