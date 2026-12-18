@@ -856,7 +856,7 @@ Decyzje z 7 dni do 17.12 (65):
 - 17.12 · Burza zakłóca hakowanie (17.12, ADR-0112)
 - 17.12 · Pomoc celowania na padzie (17.12, ADR-0066)
 
-## Topografia (397: ID · miejsce · status)
+## Topografia (398: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1255,3 +1255,4 @@ Decyzje z 7 dni do 17.12 (65):
 - T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
 - T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
+- T-404 · Czechówka, Podzamcze, Podwale: 13 słupków grupy planu `stops.bus-stop` (kafle 0… · celowe
