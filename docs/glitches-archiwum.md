@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1540 Ławka Nobu na Deptaku obrócona według ściany oddalonej o 5,4 m
+- Ważność: S4 · Zasięg: Deptak, deptak-detail.ts:30 PACHINKO_FRONT (306; -77), NOBU_SEAT
+- Opis: Z wyniku againstWall dla PACHINKO_FRONT użyty jest tylko yaw; ławka Nobu stoi przy NOBU_SEAT (306; -76,3), 5,4 m od fasady, z kątem z odległej ściany. Czy wygląda źle: do oceny zrzutem. Znalezione przy pomiarze G-1539.
+- Status: odrzucone: nie glitch (18.12, sonda i zrzuty bez zmian w kodzie); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Sonda i zrzuty 18.12 (scratchpad g1540-probe.txt, g1540-shots-przed/): fasada PACHINKO jest najbliższą ścianą i dla NOBU_SEAT (5,47 m), i dla środka ławki (4,80 m), oba dają yaw -172,875°; ławka stoi przodem do deptaku, równolegle do fasady, płyt i sąsiedniej ławki. Nie glitch.
+
 ### G-1539 againstWall poza Rynkiem: nominalne punkty mogą leżeć daleko od ściany, do której przykleja się element
 - Ważność: S4 · Zasięg: Kanał, Grodzka, Deptak: posty patroli, stoły, rury, przystanki, miejsca tłumu
 - Opis: Ta sama klasa co G-1528 i G-1537, poza tabelami Rynku. Do zmierzenia: kanal-patrols.ts (654; 80,5) i (543; -60), grodzka-detail.ts (CHIPS_TABLE, BRIDGE_DOWNPIPE, TESSEN_STOP), deptak-detail.ts, crowd-spots.ts, activity-spots.ts. Propozycja: ogólna kontrola w skanie (przesunięcie againstWall > ok. 1 m) zamiast punktowych testów. Znalezione przy naprawie G-1528.

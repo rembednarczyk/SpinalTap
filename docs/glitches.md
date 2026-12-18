@@ -4618,12 +4618,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (fix/g1538-podglad-slice na fix/g1121-tytul; weryfikacja; do wcielenia w #1854); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 
-### G-1540 Ławka Nobu na Deptaku obrócona według ściany oddalonej o 5,4 m
-- Ważność: S4 · Zasięg: Deptak, deptak-detail.ts:30 PACHINKO_FRONT (306; -77), NOBU_SEAT
-- Opis: Z wyniku againstWall dla PACHINKO_FRONT użyty jest tylko yaw; ławka Nobu stoi przy NOBU_SEAT (306; -76,3), 5,4 m od fasady, z kątem z odległej ściany. Czy wygląda źle: do oceny zrzutem. Znalezione przy pomiarze G-1539.
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: sim
-
 ### G-1541 Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - Ważność: S4 · Zasięg: Kanał, kanal-patrols.ts:98, tablica ACTOR_SPOT_SHIFT
 - Opis: Nominał posta leży 6,9 m od miejsca, gdzie againstWall go stawia (537,61; -64,36), 12 m od trasy patrolu. Przestawienie nominału zmniejsza wypiekany ACTOR_SPOT_SHIFT z 5,39 do 0,45 m (mniejsze zapytanie nearGame), ale wymaga map:bake; do tego czasu wyjątek maxShift 7 w G-1539. Znalezione przy naprawie G-1539.
@@ -4959,6 +4953,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zgłoszenie użytkownika z gry 18.12: przy ranach Seki ma animację cierpienia, ale chód jest zwykły, a powinna powłóczyć nogą; według użytkownika wcześniej było poprawnie. Do ustalenia, który commit po #732/#749 zgubił chód rannego (git bisect albo log character-animation, leg-pose, render-sync).
 - Status: potwierdzone
 - Pakiet właściciela: engine (renderer)
+
+### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
+- Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
+- Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.
+- Status: potwierdzone
+- Pakiet właściciela: app / e2e
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
