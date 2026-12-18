@@ -26,7 +26,7 @@ const FLOORED = INTERIORS.filter((i) => i.id === "w3-hall")
   .flatMap((i) => i.rooms)
   .filter((r) => Math.abs(r.bottom - W3_Y) < 0.01);
 const onFloor = (x: number, z: number): boolean => FLOORED.some((r) => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ);
-/** Tessen's office in W-3's tower: no floor of its own drawn, and the ground under it uneven (G-1505), out of this rule. */
+/** Tessen's office in W-3's tower: no floor of its own drawn, the ground under it uneven (a finding of G-1501's), out of this rule. */
 const OFFICE: ReadonlySet<string> = new Set(["tessen-office", "tessen-office-dressing"]);
 
 /**
@@ -48,7 +48,7 @@ const ON_SOLID: ReadonlyMap<string, number> = new Map([
   ["rynek/rd-ry-table", 0],
   ["grodzka/rd-gr-chips", 0],
   ["deptak/rd-dp-bar", 0.01],
-  // Its blanket of goods lies under the drawn paving: G-1503, a fix of its own (the stall's solid and model stay).
+  // The festoon between the stall's front posts only: its blanket of goods is `rd-pz-blanket`, laid on the paving (G-1503).
   ["plac-zamkowy/rd-pz-stall", 0.31],
   ["targ-market/rd-targ-festoon", 0.31],
 ]);
