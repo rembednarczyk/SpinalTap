@@ -33,37 +33,49 @@ const hidingAt = (e: Entity) => {
 /**
  * The point and `t` a gunner with no component starts from, if any. Hiding, its crouch: none
  * coming from its walk, full when loaded behind the cover. Standing up for a burst it has one
- * only loaded on its way out (G-1481): its crouch and its cover went down together from full (its
- * hide outlasts ENTER_COVER_TIME on every difficulty), the cover the slower, so its crouch tells
- * how far out it is. Stood up, the cover is gone, or for the last 0.1 s of its way out nearly.
+ * only when `loaded` (the system's first look at it) on its way out (G-1481): its crouch and its
+ * cover went down together from full (its hide outlasts ENTER_COVER_TIME on every difficulty), the
+ * cover the slower, so its crouch tells how far out it is. Stood up, the cover is gone, or for the
+ * last 0.1 s of its way out nearly. Its crouch no longer tells once a stagger, a swing or a fall
+ * stopped it (it stays where it was while its cover goes on out): later in its peek, or loaded
+ * staggered or mid-swing, it has none (G-1481).
  */
-const startAt = (e: Entity) => {
+const startAt = (e: Entity, loaded: boolean) => {
   const c = e.ai?.tactic?.cover;
   const point = c?.point ? coverPointOf(c.point) : undefined;
   if (!c || !point) return undefined;
   if (c.phase === "hide") return { point, t: c.crouch };
+  const m = e.melee;
+  if (!loaded || (m && (m.stagger > 0 || m.phase !== "idle"))) return undefined;
   if (c.phase === "peek" && c.crouch > 0) return { point, t: 1 - ((1 - c.crouch) * COVER_CROUCH_TIME) / EXIT_COVER_TIME };
   return undefined;
 };
 
-export const coverSystem: System = {
-  name: "cover",
-  run(ctx) {
-    const dt = ctx.dt * worldTimeScale(ctx);
-    for (const e of ctx.world.with("ai")) {
-      if (down(ctx, e)) {
-        if (e.cover) ctx.world.removeComponent(e, "cover");
-        continue;
+export const createCoverSystem = (): System => {
+  // Every gunner this system has looked at, down or not: one it meets the first time is one loaded
+  // or just come (a simulation, and so this system, is made anew on a load).
+  const known = new WeakSet<Entity>();
+  return {
+    name: "cover",
+    run(ctx) {
+      const dt = ctx.dt * worldTimeScale(ctx);
+      for (const e of ctx.world.with("ai")) {
+        const loaded = !known.has(e);
+        known.add(e);
+        if (down(ctx, e)) {
+          if (e.cover) ctx.world.removeComponent(e, "cover");
+          continue;
+        }
+        if (!e.cover) {
+          const from = startAt(e, loaded);
+          if (!from) continue;
+          ctx.world.addComponent(e, "cover", { pointId: from.point.id, normal: from.point.facing, low: from.point.low, t: from.t });
+        }
+        const c = e.cover!;
+        const hides = hidingAt(e)?.id === c.pointId;
+        c.t = hides ? Math.min(1, c.t + dt / ENTER_COVER_TIME) : Math.max(0, c.t - dt / EXIT_COVER_TIME);
+        if (!hides && c.t <= 0) ctx.world.removeComponent(e, "cover");
       }
-      if (!e.cover) {
-        const from = startAt(e);
-        if (!from) continue;
-        ctx.world.addComponent(e, "cover", { pointId: from.point.id, normal: from.point.facing, low: from.point.low, t: from.t });
-      }
-      const c = e.cover!;
-      const hides = hidingAt(e)?.id === c.pointId;
-      c.t = hides ? Math.min(1, c.t + dt / ENTER_COVER_TIME) : Math.max(0, c.t - dt / EXIT_COVER_TIME);
-      if (!hides && c.t <= 0) ctx.world.removeComponent(e, "cover");
-    }
-  },
+    },
+  };
 };

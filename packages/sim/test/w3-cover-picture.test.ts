@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EntityId, RenderPort, SaveSnapshot, Transform } from "@seki/core";
-import { ENTER_COVER_TIME, EXIT_COVER_TIME, RenderSync, SIM_HZ, Simulation } from "../src";
+import { ENTER_COVER_TIME, EXIT_COVER_TIME, type Entity, RenderSync, SIM_HZ, Simulation } from "../src";
 import { coverPointOf } from "../src/content/cover-points";
 import { byKey } from "./helpers";
 import { cover, hall, step, until } from "./fixtures/w3-cover-hall";
@@ -120,5 +120,37 @@ describe("a W-3 gunner's cover in the picture (ADR-0129 stage 2)", () => {
         expect(twin.cover?.t ?? 0, `${into} steps up, ${i + 1} on`).toBeCloseTo(g.cover?.t ?? 0, 6);
       }
     }
+  });
+});
+
+describe("a W-3 gunner off its feet as it stands up for a burst (G-1481)", () => {
+  /** In its peek part way out of its cover, then `stop` keeps it from thinking: its crouch stays where it was. */
+  const offItsFeet = (stop: (g: Entity, sim: Simulation) => void, seconds: number) => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    until(sim, () => cover(g)?.phase === "peek", 12);
+    step(sim);
+    step(sim);
+    expect(g.cover?.t ?? 0).toBeGreaterThan(0);
+    stop(g, sim);
+    // Its cover only goes down from there, to none, and does not come back while it stands up.
+    let last = g.cover?.t ?? 0;
+    for (let i = 0; i < seconds * SIM_HZ && cover(g)?.phase === "peek"; i++) {
+      step(sim);
+      const t = g.cover?.t ?? 0;
+      expect(t, `${i + 1} steps on`).toBeLessThanOrEqual(last);
+      last = t;
+    }
+  };
+
+  it("staggered, its cover does not come and go", () => {
+    offItsFeet((g) => {
+      expect(g.melee).toBeDefined();
+      g.melee!.stagger = 1.5;
+    }, 3);
+  });
+
+  it("getting up from the floor, its cover does not come back", () => {
+    offItsFeet((g, sim) => sim.world.addComponent(g, "rising", 0.5), 2);
   });
 });
