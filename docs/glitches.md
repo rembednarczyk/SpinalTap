@@ -2500,6 +2500,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (world/vehicle)
 - 6.12 weryfikator #1440: dotyczy też radiowozu Tessenu; zapis w 1. kroku aktu wsiadania, po wczytaniu przebieg inny od kroku 0 (auto z ulicy tak samo, dx 7,7 m po 300 krokach).
+- 17.12 (ADR-0116 8a): dotyczy też zapisu tuż po kradzieży przy świadku: w kroku po wczytaniu Seki stoi 1,7 m dalej, heat.lastKnown się różni.
 
 ### G-1088 Seki przechodzi przez własne auto z fizyką
 - Ważność: S3 · Zasięg: auta gracza zostawione w mieście
@@ -3154,29 +3155,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: app (gps, siatka marszu) i dane mapy
 
-### G-1266 Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
-- Ważność: S4 · Zasięg: auta przy czołowym albo skośnym uderzeniu w stopień terenu wyższy niż zderzak (2 m), także na main
-- Opis: Z G-1235 r3 (sonda lica v1668): dach i górna bryła stojącego auta nie są punktami kontaktu nadwozia, więc przy uderzeniu czołowym w stopień 2 m (skos albo hatchback prosto) wchodzą w lico na 0,17-0,26 m przez chwilę, na main i po E4. Kandydat do kontaktu górnej bryły z licem w ADR kontaktu nadwozia.
-- Status: w naprawie (gałąź fix/g1266-dach-w-licu, 13.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
-- g1266 (13.12): przyczyna: groundContacts pytał dach tylko przy up.y < UPRIGHT, auto na kołach pochylone nosem w dół przy uderzeniu w stopień wsuwało narożniki dachu w lico. Dach jest kontaktem w każdej pozie; dach auta na kołach widzi grunt z wysokości podłogi (seenLower), bo z własnej brał pokład do 0,5 m nad autem za grunt (driveHeightAt STEP). Sonda lica 2 m (7 modeli, 15-35 m/s, skos -0,3..0,3, gaz 0 i 1, 420 przebiegów): dach > 5 cm 309 -> 0, najgłębiej 0,310 -> 0,001 m; stopnie 1,5 i 3 m: 0,256 i 0,310 -> 0,029 i 0,001 m. car:probe all wobec main: 0 zmian co do bitu z 13 768. Koszt: znaczniki meeting raz na poziom, jezdnia -11% wobec main. Poza zakresem: przód nadwozia między podłogą a dachem przy stopniu 1-1,5 m wchodzi w lico do 0,17-0,23 m (też na main), do osobnego zgłoszenia.
-
 ### G-1272 Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
 - Ważność: S4 · Zasięg: obrót na koła, gdy żadne miejsce nie ma całej podłogi wolnej (pole bloczków G-1209 r2)
 - Opis: Źródło: v1707 (13.12), weryfikacja G-1271. atCap w righting.ts wybiera najpierw miejsce z całą podłogą (floorUnder), potem z samymi rzędami (rowsUnder, G-1209 r2). Drugiego wyboru nie pilnuje żaden test ani sonda: mutacja atCap bez rzędów przechodzi na gałęzi G-1271, atCap -> undefined przechodzi też na origin/main; rodzina field car:probe nie ma ani jednego obrotu na koła (obroty razem 0), więc atCap nie ćwiczy. Luka sprzed G-1271. Szczegóły: scratchpad v1707-raport.md.
 - Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/test, tools/car-probes)
 - Test przyjęcia: test albo rodzina car:probe, w której auto na dachu bez miejsca z całą podłogą trafia w atCap; mutacja atCap bez rzędów pada
-
-### G-1273 Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
-- Ważność: S4 · Zasięg: van na dachu przy załomie zbocza 30% w górę, kierowca na gazie 0,3 (krawędzie 0 i 0,6), także na main
-- Opis: Źródło: v1707 (13.12), sonda weryfikatora G-1271 (A, gaz 0,3 na 2 krawędziach). Van postawiony na koła przy załomie w zbocze 30% w górę jest obracany drugi raz w 14 s; ten sam wynik na main (nie z G-1271). Szczegóły: scratchpad v1707-raport.md i v1707/.
-- Status: w PR (fix/g1273-van-zalom); wcześniej: zgłoszone
-- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
-- Test przyjęcia: van na dachu przy załomie w zbocze 30% w górę, gaz 0,3, krawędzie 0 i 0,6: najwyżej jeden obrót
-- Przyczyna: po pierwszym obrocie van jedzie pod zbocze, którego gaz 0,3 nie wciąga, i staje przednimi kołami na zboczu, ogonem podłogi na płaskim (zwis tylny, nos 15° w górę); podłoga niesie 28% ciężaru, więc pushedInVain (pedał, < 0,2 m/s, koła < 75% ciężaru) uznawał go za zatrzymanego podłogą, choć opony (poślizg 4%) pchały 1960 N wobec 3400 N zbocza: podłoga trzymała go przed stoczeniem. Obrót 1 m w górę zbocza, stoczenie na ogon, drugi obrót. Poprawka (g1273, 13.12): pushedInVain tylko, gdy opony pchają w stronę biegu mocniej, niż zbocze ciągnie, albo koło napędzane buksuje za szczytem (PEAK_SLIP 0,12). Van 2/2 krawędzi -> 0; sonda brzegowa 288 przebiegów (zbocza 20-40%, 6 modeli, 20 s): >1 obrót 85 -> 78, gorzej 1 (hatchback wstecz pod 40%, pętla 3 -> 4 obroty w 20 s, też na main). Nie ta sama przyczyna co G-1274 i G-1275 (sonda v1707 A/B na HEAD: te wiersze co do bitu jak przed zmianą).
-- Runda 2 (v1716 NIE PRZYJĘTE, 13.12): crawlsAlong w podkroku czytał pushedInVain przed tyreForces, czyli w.fx i w.slipRatio z podkroku wcześniej, których zapis nie trzyma (mechanizm G-1267): sonda weryfikatora 21/2520 rozjazdów zapisu na zboczu 40-50%. Poprawka: crawlsAlong po tyreForces; 21 -> 0, test zapisu w trakcie pełzania w vehicle-righting-slope. Poboczne: PEAK_SLIP 0,12 dubluje TC_SLIP w tyre.ts (wspólna stała po G-1268).
 
 ### G-1274 Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
 - Ważność: S4 · Zasięg: auto dostawcze na dachu na schodach 0,17 m wysokości i 0,3 m głębokości (krawędź 0), także na main
@@ -3191,13 +3175,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: odłożone (decyzja 13.12: fizyka auta tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: wał 0,8x2 w alejce między ścianami, 4 modele: auto stoi na kołach w 14 s, żaden róg w bryle po obrocie
-
-### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
-- Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
-- Opis: Źródło: v1706b. Od B3c8d (80ce26bf) planer bierze grunt tylko nad treścią w pamięci (pointHeld), a gdzie jej nie ma, próbka nie daje pasa. Plan kanionu jest trzymany po kluczu listy chunków far (canyon, kept) i liczony od nowa tylko, gdy kafel wyjdzie (tilesLeftCheck); gdy brakujący kafel dojdzie przy tych samych pierścieniach, plan zostaje krótszy (mniej dronów). Tylko wygląd. Na scenie W-3 z mostu plan jest równy planowi nad całym miastem (test sesji tiles-hold-session). Poprawka: planować od nowa po mapTilesEntered, gdy plan trafił na grunt poza treścią.
-- Status: w PR (fix/g1278-plan-kanionu, f2c396c7); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-- Naprawa (13.12, fix/g1278-plan-kanionu): próbka gruntu bez treści (pointHeld) znaczy plany, dla których jest (kanion, plan pierścieni lub zadanie w toku, plan trzymany); po wzroście mapTilesEntered LanePlanner puszcza oznaczony kanion i plan trzymany i planuje od nowa przy tych samych pierścieniach. Test lane-planner.test.ts (2 nowe), dowód: pada bez zmiany; mutacje docs/mutacje/g1278.json 6/6.
 
 ### G-1279 Koła napędzane w powietrzu rozkręcają się do ogranicznika, auto ląduje na kołach szybszych od jazdy
 - Ważność: S4 · Zasięg: auto z gazem w powietrzu (rów, skok, koło zwisające w szczelinie pola bloczków)
@@ -3283,14 +3260,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
 - Test przyjęcia: te przypadki sondy brzegowej: najwyżej 1 obrót
 
-### G-1291 Fixture tile-registry pada pod jsdom
-- Ważność: S4 · Zasięg: testy app w środowisku jsdom, które ładują rejestr kafli
-- Opis: Znalezisko G-1277 (13.12): fixture tile-registry nie działa pod jsdom, więc testy rozruchu musiały ominąć rejestr kafli własnym portem.
-- Status: w PR (fix/g1291-fixture-jsdom, 94f9340e); wcześniej: zgłoszone
-- Pakiet właściciela: app (packages/app/test)
-- Test przyjęcia: test app pod jsdom ładuje fixture tile-registry
-- Przyczyna: fixture packages/sim/test/fixtures/tile-registry.ts brał katalog mapy przez new URL(…, import.meta.url), który w transformacji web Vitesta (test app pod jsdom) Vite przepisuje na adres strony http://localhost:3000/app/public/map, a readFileSync go odrzuca (The URL must be of scheme file). Poprawka g1291 (13.12): odczyt ścieżką (fileURLToPath + join); flaky-port testów rozruchu G-1277 czyta mapę przez fixture; test packages/app/test/tile-registry-jsdom.test.ts, pnpm dowod: pada bez zmiany, przechodzi z nią.
-
 ### G-1292 targetPresence w planie kontraktu gubi warunek any
 - Ważność: S4 · Zasięg: kontrakty, których cel ma obecność z warunkiem any (dziś żaden)
 - Opis: Znalezisko v1718 (13.12): sim/src/world/contract-plan.ts:61 targetPresence przepisuje tylko all i none, więc any z bazy celu po cichu znika. Ryzyko ukryte, ujawni się przy pierwszym celu z any.
@@ -3326,27 +3295,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 - Test przyjęcia: otwarte drzwi pasażera radiowozu mają panel wewnętrzny; migawka obejrzana przed commitem
 
-### G-1297 Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogłuszony przed met_fixer
-- Ważność: S4 (13.12, wcześniej S1: wątek nie stoi, M0 kończy też down:courier; brakuje tylko plotek metra) · Zasięg: wątek Narrative: sceny metra 9 i 25 po ogłuszeniu kuriera Hebi przed spotkaniem z fixerem (po #1718)
-- Opis: Znalezisko z v1718 (13.12): sceny metra 9 i 25 w packages/narrative mają warunek killed:hebi_courier; kurier ogłuszony (nie zabity) przed met_fixer nie ustawia flagi, więc sceny nie odpalają i wątek stoi. Do potwierdzenia przejściem wątku.
-- Status: w naprawie (13.12, gałąź fix/g1297-metro-ogluszony: decyzja użytkownika 13.12, sceny 9 i 25 zostają przy zabiciu, nowe neutralne sceny 39 i 40 z warunkiem down:courier bez killed:hebi_courier, pl i en; test packages/app/test/metro-scenes.test.ts); wcześniej: zgłoszone (13.12)
-- Pakiet właściciela: packages/narrative
-- Test przyjęcia: ścieżka: kurier ogłuszony przed met_fixer, potem metro: sceny 9 i 25 dostępne (warunek także dla stanu ogłuszony)
-- Test przyjęcia po decyzji użytkownika 13.12: po samym down:courier pula metra ma sceny 39 i 40, po killed:hebi_courier nie; sceny 9 i 25 tylko po zabiciu (bez zmiany kontraktu core, pole when.without).
-
 ### G-1298 Kroki: armourLoad zależy od stanu przedmiotu, więc tempo i masa kroku zmieniają się z zużyciem ubrania
 - Ważność: S4 · Zasięg: kroki gracza z pancerną odzieżą (audio i sim)
 - Opis: Znalezisko (13.12): packages/sim/src/presentation/footstep-profile.ts:34 armourLoad liczy garmentArmor(g, zone) z worn, a ta wartość zależy od stanu przedmiotu; masa kroku (mass: 1 + armourLoad) zmienia się z zużyciem. Do rozstrzygnięcia, czy zamierzone.
 - Status: zgłoszone (13.12)
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: ta sama odzież w różnym stanie daje ten sam armourLoad albo test dokumentuje zależność
-
-### G-1299 tools/orkiestracja ci-stan.test.ts:157 niestabilny: oczekuje „po 0 s”, dostaje „po 1 s”
-- Ważność: S3 · Zasięg: test jednostkowy tools/orkiestracja, losowo w CI i lokalnie
-- Opis: tools/orkiestracja/test/ci-stan.test.ts:157 (stop z kodem 4 bez check-runów): wynik zależy od zegara ściennego, na granicy sekundy komunikat ma „po 1 s” zamiast „po 0 s”. Poprawka: zegar wstrzyknięty albo asercja bez liczby sekund.
-- Status: zgłoszone (13.12)
-- Pakiet właściciela: tools
-- Test przyjęcia: test przechodzi 100 razy z rzędu, także z opóźnionym startem na granicy sekundy
 
 ### G-1300 Śmierć E2: brak testu uśpionych zwłok ze starego zapisu liczonych do puli; komentarz SimulationOptions.crowd nieaktualny
 - Ważność: S4 · Zasięg: usuwanie zwłok poza kadrem (ADR-0119 E2, PR #1730), po scaleniu #1730
@@ -3518,15 +3472,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: zmiana celu GPS bez reset zwalnia dzierżawę strony starego wyszukiwania
 
-### G-1324 Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była schowana
-- Ważność: S3 · Zasięg: wczytanie zapisu, zmiana lokalizacji (powrót postaci do świata: metro, kafel), każda postać z bronią
-- Opis: Symulacja zapisuje i przywraca schowanie broni (stance.holstered, G-883), ale model postaci i kamera FPP startują z bronią w ręce i o schowaniu słyszą tylko ze zdarzenia WeaponToggled. Po wczytaniu (renderSync.reset) i po każdym ponownym spawnie postaci (przyjazd metrem, near/far) broń widać wyciągniętą; kamera FPP trzyma stan sprzed wczytania. Zgłoszenie użytkownika 16.12.
-- Status: w naprawie
-- Pakiet właściciela: sim (presentation/render-sync)
-- Test przyjęcia: packages/sim/test/render-holster.test.ts
-- Poprawka 16.12 (gałąź worktree-agent-a10a231f04dc413cc): RenderSync po spawnie postaci i podpięciu kamery wysyła efekt weapon ze stanem broni (gracz zawsze, inni schowaną); test packages/sim/test/render-holster.test.ts (dowód: pada bez zmiany 3/3, mutacje 3/3). Zapis bez zmian. Zostaje: schowanie przy wczytaniu animowane 0,4 s (rig startuje z bronią w ręce, engine).
-- Ciąg dalszy 16.12: efekt weapon z opcjonalnym polem instant (kontrakt core/ports, bez zmiany granic); RenderSync wysyła instant przy spawnie, engine ustawia rig.drawn i draw FPP od razu (test packages/engine/test/weapon-instant.test.ts). Animacja 0,4 s po metrze i wczytaniu usunięta.
-
 ### G-1335 Chód w kucki bez pięści: kostka pod podłogą przez kilka klatek
 - Ważność: S3 · Zasięg: wąski (gracz i NPC, chód w kucki bez dobytych pięści)
 - Opis: Proceduralny chód w kucki bez pięści obniża kostkę do −0,19 m na kilka klatek (znalezisko poboczne naprawy G-1334, PR #1774).
@@ -3622,7 +3567,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1350 Import footway=sidewalk daje chodniki na jezdni
 - Ważność: S2 · Zasięg: szeroki
 - Opis: Import footway=sidewalk daje chodniki na jezdni (29 kluczy footway-on-carriageway na Czechówce). Źródło: znalezisko weryfikatora 17.12, PR #1771.
-- Status: zgłoszone
+- Status: w PR (#1847, 18.12); wcześniej: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
 ### G-1351 Chodniki Szewskiej i Probostwa leżą na jezdni
@@ -3630,6 +3575,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Chodniki ulic Szewskiej i Probostwa leżą na jezdni. Źródło: uwagi kuratora, PR #1771.
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
+- 18.12 kurator G-1350: zawęzić do Szewskiej w1054482092 (oś footway 1,1–2 m w asfalcie, poza tolerancją 1 m z decyzji 18.12; krawędź w cieniu na ortofoto) i Probostwa w1593339262; wiersz T w gałęzi G-1350.
 
 ### G-1352 Pliki veh-porsche*.glb bez pliku .license
 - Ważność: S4 · Zasięg: rzadki
@@ -3779,6 +3725,918 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build (konfiguracje vitest)
 - Test przyjęcia: vitest uruchomiony w packages/sim przechodzi albo jasno wskazuje root
+
+### G-1374 Upadek po Quick Takedown: biodra przeskakują o ok. 0,10 m w jednej klatce
+- Ważność: S4 · Zasięg: walka wręcz, Quick Takedown
+- Opis: Przy przejściu z duszenia w upadek biodra ofiary przeskakują o ok. 0,103 m w jednej klatce (przy pełnym duszeniu 0,039 m). grab-clip.ts, layHeld i fallClipTime; test pilnuje tylko głowy (próg 0,1). Weryfikator ADR-0125 e3c r2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: skok bioder przy przejściu duszenie→upadek poniżej 0,05 m na klatkę, mierzony przez CharacterViews
+
+### G-1375 Wczytanie zapisu z obudzonym strażnikiem: alerted=false, lastKnown zostaje
+- Ważność: S4 · Zasięg: zapis i wczytanie, AI strażników
+- Opis: Zapis z obudzonym strażnikiem (alerted=true, search=0) po wczytaniu daje alerted=false przy zachowanym lastKnown. Hash zgadza się z grą bez wczytania, więc możliwa normalizacja; do sprawdzenia. Weryfikator ADR-0125 e3c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems/ai)
+- Test przyjęcia: firstDivergence null i ten sam stan alerted po wczytaniu w chwili alarmu
+- 17.12: weryfikator e3c r2 potwierdza, nadal otwarte; hash przy wczytaniu zgodny, możliwa normalizacja.
+
+### G-1376 Ping na dronie zwiadowczym nie oznacza drugiego drona; Chain na dronach bez testu
+- Ważność: S4 · Zasięg: quickhacki, drony zwiadowcze (ADR-0116 7c)
+- Opis: Przy dwóch dronach ping oznacza tylko zhakowanego; zachowanie perka Chain na dronach nie ma testu. Weryfikator ADR-0116 7c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: test: ping przy dwóch dronach i Chain z drona na drona (albo jawny brak)
+
+### G-1377 Wczytany dron zwiadowczy przesunięty, gdy graczka teleportuje się w ostatnim kroku przed zapisem
+- Ważność: S4 · Zasięg: zapis i wczytanie, drony zwiadowcze
+- Opis: Dron liczony względem graczki: przy teleporcie (np. metro) w ostatnim kroku przed zapisem wczytany dron stoi w innym miejscu niż bez wczytania. Weryfikator ADR-0116 7c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: firstDivergence null dla zapisu w kroku teleportu przy aktywnym dronie
+
+### G-1378 wipe_locator nie daje XP za hack
+- Ważność: S4 · Zasięg: quickhacki, radiowóz (ADR-0116 7d)
+- Opis: xpKey zwraca undefined dla auta bez klucza, więc grantQuickhackXp wychodzi bez XP. ADR nie rozstrzyga, czy tak ma być. scanner-system.ts. Weryfikator 7d, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: decyzja w ADR-0116 i test XP za wipe_locator zgodny z nią
+
+### G-1379 scanName nazywa każde auto „Radiowóz”
+- Ważność: S4 · Zasięg: skaner, karta celu
+- Opis: scanner-system.ts:71 zwraca „Radiowóz” dla każdego e.car. Dziś celem jest tylko radiowóz z lokalizatorem, ale przy kolejnych celach vehicle nazwa będzie myląca; zawęzić do isPoliceCar. Weryfikator 7d, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: karta zwykłego auta jako celu nie mówi „Radiowóz”
+
+### G-1380 scan:tiles: rodzaje contract-* padają, gdy wczytane kafle nie mają wszystkich chunków z pomostami
+- Ważność: S4 · Zasięg: narzędzia, skan per kafel
+- Opis: scan:tiles <dzielnica> pada w contract-*: ground-plan.ts zgłasza „no chunk czechowka-0-1”, gdy wybrane kafle nie zawierają chunków z pomostami. Prawdopodobnie od B3c6d1; na main niesprawdzone. Import Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: scan:tiles podwale przechodzi rodzaje contract-* albo pomija pomosty spoza wczytanych kafli
+
+### G-1381 glitch-shots przekracza limit 100 s przy kliknięciu Start na Starym Mieście
+- Ważność: S4 · Zasięg: narzędzia, zrzuty z gry
+- Opis: Spec glitch-shots przy load 7–15 nie dochodzi do gry na Starym Mieście (Start > 100 s) w obu buildach; dwukrotnie przy ADR-0058 e6, 17.12. Log scratchpad adr58-shots-plate.log.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: zrzut stare-miasto-1-1 kończy się w limicie przy obciążeniu jak w CI
+
+### G-1382 VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
+- Ważność: S2 · Zasięg: każdy budynek ze środkiem poza mapą leżący w dwóch dzielnicach
+- Opis: Po imporcie Podwala VIVO (r5601275) jest cięte brzegiem prostokąta Podwala: znika 1732 m² w Podzamczu (z 160–240), stopa spada z −23,7 do −26,4, dach 2,7 m za nisko (T-395). Poprawka: cięcie po sumie prostokątów dzielnic, stopa z LoD1/EGiB (building-edge.ts, buildings.ts). Proponowana kontrola skanu building-cut-loss (próg 20 m²). Kurator, przegląd Podwala 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import)
+- Test przyjęcia: building-cut-loss 0 na gałęzi Podwala; VIVO w całości z dachem na wysokości sprzed importu
+- Klucze skanu: tree-in-structure podzamcze-2-0 1093,165; tree-in-structure podzamcze-2-0 1102,204
+
+### G-1383 Schody Podwala w1021530105: teren wbrew incline i NMT
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Na schodach w1021530105 przy (778,3; −13,5) teren gry rośnie o 0,47 m w kierunku biegu, NMT płaski (−0,08 m); wzorzec T-131 (T-396). Kurator 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import, wypiek terenu)
+- Test przyjęcia: teren pod schodami zgodny z NMT w granicy 0,15 m
+
+### G-1384 Targ „Pod Zamkiem” (w65351889) to pusty plac
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Targ w65351889 w Podwalu nie ma straganów ani rekwizytów (T-398). Kurator 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import, rekwizyty)
+- Test przyjęcia: marketplace-empty 0 w podwale-0-0
+- Klucze skanu: marketplace-empty podwale-0-0 919,-133
+
+### G-1385 Podwale: walk-blocked, duplikat hali sportowej, zapadnięty stopień do sprawdzenia
+- Ważność: S4 · Zasięg: Podwale
+- Opis: Klucze do sprawdzenia przez naprawiacza: walk-blocked podwale-1-1 1060..1070,80..90; building-duplicate podwale-0-1 842,-5 (hala sportowa w1266177251); steps-tread-sunk podwale-1-1 1108,66. Kurator 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import)
+- Test przyjęcia: każdy z trzech kluczy znika albo dostaje wpis T jako zamierzony
+
+### G-1386 npr-perf: poza bohaterki (broń w ręce albo nie) zmienia ok. 800 px migawki reference-m0
+- Ważność: S4 · Zasięg: e2e, migawki NPR
+- Opis: Przy ADR-0058 e6 migawka reference-m0 różniła się ok. 800 px tylko w polu ręki bohaterki (pistolet podniesiony albo opuszczony), bez zmian mapy w kadrze. Możliwa niestabilność animacji niezależna od zmian. Weryfikator ADR-0058 e6, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: dwa przebiegi npr-perf na tym samym commicie dają tę samą pozę ręki
+
+### G-1387 Osłona niska: zawrót amount skacze do 0,68 m na klatkę
+- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
+- Opis: cover-clips.ts, stepState: przy zmianie kierunku gra drugi klip od początku. Wyjście do amount 0 i wejście przed końcem 1,2 s klipu wyjścia: głowa skacze 0,68 m na klatkę; zawrót w połowie wejścia 0,25 m. Dziś nic nie ustawia cover. Weryfikator ADR-0129 e1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: zawrót amount w trakcie wejścia i wyjścia bez skoku bioder i głowy > 0,1 m na klatkę
+
+### G-1388 Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
+- Ważność: S3 · Zasięg: osłona (ADR-0129 e2), dziś nieaktywne
+- Opis: cover-clips.ts, stepCover: gałąź if (!c) kasuje stan, gdy wyjście się nie zaczęło; głowa 0,50 m, tułów 42° w jednej klatce. ADR: wyjście dogrywa się po zniknięciu pola, kod robi to tylko przy malejącym amount. Weryfikator ADR-0129 e1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: usunięcie pola cover przy amount 1 dogrywa wyjście bez skoku > 0,1 m
+
+### G-1389 Podgląd ?cover: skok yaw o ok. 12° przy zawinięciu pętli
+- Ważność: S4 · Zasięg: tryb deweloperski
+- Opis: cover-preview.ts: turn klipu wejścia i wyjścia się różnią (−2,488 → −2,274 rad). Weryfikator ADR-0129 e1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine/src/renderer)
+- Test przyjęcia: pętla podglądu bez skoku yaw > 2°
+
+### G-1390 Załoga radiowozu nie widzi graczki w szeregu aut przy krawężniku
+- Ważność: S3 · Zasięg: policja, świadek-radiowóz (ADR-0116 8a)
+- Opis: crewSight celuje w klatkę piersiową graczki, więc przy włamaniu w środku szeregu zaparkowanych aut linię wzroku zasłaniają sąsiednie auta, a poniżej 27 m także auto, do którego się włamuje. Test 8a używa ostatniego auta w szeregu. Do decyzji: celować w głowę ponad dachem. Autor 8a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: radiowóz 20 m od graczki włamującej się w środku szeregu aut widzi kradzież albo decyzja w ADR
+
+### G-1391 Radiowóz z martwą załogą po remount liczy się jako obsadzony i widzi graczkę
+- Ważność: S3 · Zasięg: policja, wzrok załogi
+- Opis: Jednostka, której cała załoga zginęła poza autem, po remount ma crew=[] (crewIn odrzuca leżących) i liczy się jako radiowóz z załogą w unitSees, crewWitness i police-shots: puste auto widzi graczkę i kradzieże. police-crew.ts:126-145, police-sight.ts:40. Z czytania kodu, bez sondy. Weryfikator ADR-0116 8a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: radiowóz z martwą załogą nie zgłasza kradzieży ani nie strzela
+
+### G-1392 Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
+- Ważność: S4 · Zasięg: przestępstwa, obezwładnienie (ADR-0065)
+- Opis: Po ADR-0116 8a witness (crime-system) liczy załogę radiowozu, a seenCommitting (świadek obezwładnienia) nie. Weryfikator 8a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: obezwładnienie na oczach załogi radiowozu ma świadka albo decyzja w ADR
+
+### G-1393 Nieaktualny komentarz przy POLICE_CREW_HEAT
+- Ważność: S4 · Zasięg: dokumentacja kodu
+- Opis: core/src/crime/rules.ts:62-66 mówi, że patrol Tessenu inny niż załoga daje heat 1, a kod i ADR-0116 §6 dają 2. Weryfikator 8a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Core Domain (core)
+- Test przyjęcia: komentarz zgodny z kodem
+
+### G-1394 Patrol widzi graczkę, ale bez drogi po grafie pasów nie dołącza do pościgu
+- Ważność: S4 · Zasięg: policja, pościg (ADR-0116 8b)
+- Opis: W pierwszym ustawieniu testu 8b (graczka na 1/3 trasy 7) A* z s=146 do s=54 nie znalazł drogi nawet bez limitu kosztu, więc patrol, który widzi graczkę, nie dołącza. Zastępstwo: pullUp (zatrzymanie, załoga pieszo). Autor 8b, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: patrol bez drogi do graczki zatrzymuje się i wysyła załogę albo graf pasów ma drogę z s=146 do s=54 na trasie 7
+
+### G-1395 Balans ucieczki na poziomach 1–2 z dołączającymi radiowozami niezmierzony
+- Ważność: S4 · Zasięg: policja, balans pościgu
+- Opis: Po 8b na poziomach 1–2 mogą być 3 radiowozy (MAX_UNITS); cele ucieczki z ADR-0116 §5 nie były mierzone medianą ziaren. Autor 8b, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: pomiar medianą ziaren: czasy ucieczki na poziomach 1–2 w celach §5
+
+### G-1396 PoliceJoined: dwa patrole w jednym kroku dają dwa jednakowe komunikaty radia
+- Ważność: S4 · Zasięg: HUD, pościg
+- Opis: heat-hud.ts:49 daje osobny toast na każde PoliceJoined; dwa dołączenia w jednym kroku to dwa jednakowe komunikaty. Weryfikator ADR-0116 8b, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: UI / HUD (app)
+- Test przyjęcia: dwa PoliceJoined w jednym kroku dają jeden toast
+
+### G-1397 police-call-system.ts blisko limitu 500 linii (491)
+- Ważność: S4 · Zasięg: code-health
+- Opis: Po ADR-0116 8b police-call-system.ts ma 491/500 linii; następny etap policji musi go podzielić. Weryfikator 8b, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: plik podzielony, każdy poniżej 450 linii
+- 8c2 (17.12): podział crime-system → crime-report.ts (345+153), police-call-system → police-answer.ts (397, po 8c2 416); nowy etap policji znów blisko progu 450.
+
+### G-1399 Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczelina przy modelach VRM
+- Ważność: S4 · Zasięg: NPC z czynnością carry_*
+- Opis: ADR-0128 e1 rozpina bryłę rekwizytu między nadgarstkami; nie sprawdzone na modelach VRM. Klip box idle trzyma skrzynię krzywo (nadgarstki 1,1 m i 0,87 m), holding idle ma dłonie 0,5 m od siebie (torba jak szeroki worek). Autor e1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
+- ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
+
+### G-1400 Daleki tłum: idący nosiciel carry_* gubi ładunek
+- Ważność: S3 · Zasięg: NPC z czynnością carry_* w dalekim tłumie
+- Opis: crowd-pose.ts:36 woła stepBlend(..., speed > MOVING) bez wyjątku dla carry, więc idący nosiciel w dalekim tłumie macha rękami bez ładunku, a torba pojawia się nagle po wejściu w bliski obraz. Do zrobienia przed ADR-0128 e2. Weryfikator e1, 17.12.
+- Status: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: idący nosiciel w dalekim tłumie ma pozę noszenia
+
+### G-1401 holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
+- Ważność: S4 · Zasięg: wydajność, wielu nosicieli
+- Opis: CharacterActivities.holdLoad robi 3x computeWorldMatrix(true) oraz clone i invert co klatkę także dla rekwizytów poza PROP_DRAW_DISTANCE (brak warunku near). Zmierzyć przy ADR-0128 e2. Weryfikator e1, 17.12.
+- Status: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: holdLoad pomija rekwizyty poza zasięgiem rysowania
+
+### G-1402 test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
+- Ważność: S4 · Zasięg: bramki, test:related
+- Opis: Zmiana ActivityId w core nie wciągnęła engine/test/activities, model-figure-ume ani sim/test/routines (iterują po ACTIVITY_IDS). Weryfikator ADR-0128 e1 puścił je ręcznie, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: zmiana w core/src/.../activity wybiera te trzy pliki testów
+- Ten sam problem dla testów zależnych od tablic mapy: building-duplicate, vivo-garage, landuse-bare-podzamcze nie weszły do test:related po zmianie generatora i tablic Podwala (weryfikator T-395, 17.12); padły dopiero w ręcznym biegu.
+
+### G-1403 Podział budynku na szwie: building:part dostaje to samo id w obu kawałkach
+- Ważność: S4 · Zasięg: budynki ze środkiem poza mapą, z częściami przez szew
+- Opis: Po T-395 (Podwale) budynek dzielony per dzielnica (<id>/<k>); część building:part przechodząca przez szew dostałaby to samo id w obu kawałkach. VIVO takich części nie ma. Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools, generator mapy)
+- Test przyjęcia: część przez szew ma różne id w kawałkach
+
+### G-1404 Podział budynku na szwie: passages nie trafiają do kawałka <id>/<k>
+- Ważność: S4 · Zasięg: budynki dzielone per dzielnica z przejściami
+- Opis: Po T-395 kod podziału nie dopisuje przejść przez budynek (passages) do kawałków <id>/<k>. Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools, generator mapy)
+- Test przyjęcia: przejście leżące w kawałku <id>/<k> jest w tym kawałku
+
+### G-1405 Timeouty kontroli skanu pod obciążeniem bramek
+- Ważność: S4 · Zasięg: bramki, test:related
+- Opis: Przy load ok. 23 na 4 rdzeniach test:related padł na limitach czasu kontroli vehicle-closeup-off-body i paving-overlap-step; powtórka zielona. Bramki Podwala, 17.12. Pokrewne G-1398.
+- Status: zgłoszone
+- Pakiet właściciela: QA (testy przekrojowe)
+- Test przyjęcia: obie kontrole mieszczą się w 75% limitu pod obciążeniem bramek
+
+### G-1406 Strzał pieszo przy pieszym strażniku Tessen nie jest zgłaszany
+- Ważność: S3 · Zasięg: przestępstwa pieszo, strażnicy Tessen
+- Opis: Alarm strzału odbiera pieszemu strażnikowi rolę świadka, więc heat za strzał pieszo bierze się tylko z kamery, cywila albo radiowozu, który usłyszał strzał. Stara luka; ADR-0116 8c naprawił to tylko dla czynów zza kierownicy (atWheel). Autor 8c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: strzał pieszo w polu widzenia strażnika daje heat jak przy świadku
+- Potwierdzone w 8d2 (17.12): strzał alarmuje strażnika (alertNearbyGangers) przed oceną świadków, więc pieszy patrol nie zgłasza ani gunfire, ani vandalism ze strzału.
+
+### G-1407 Pomocnik testowy takedown-scenes.patrol: strażnik poza zapisem
+- Ważność: S4 · Zasięg: testy sim
+- Opis: Strażnik dodany przez takedown-scenes.patrol (chunk "") nie trafia do zapisu, więc sonda zapis/wczytanie rozjeżdża się w 1. kroku; testy zapisu muszą go omijać. Autor ADR-0116 8c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: sonda zapisu ze strażnikiem z pomocnika: firstDivergence null
+
+### G-1408 VIVO (Tarasy Zamkowe): brak zielonego tarasu na dachu
+- Ważność: S4 · Zasięg: Podzamcze/Podwale, VIVO x 1088–1116, z 147–239
+- Opis: W grze płaska bryła 17,2/19,9 m; ścieżka w427417969 (lit=yes), schody w427417971 i 6 drzew n10664125139…144 zostają pod nią (import je pomija). NMPT: taras ok. 11,6–13,2 m nad NMT, korpus 15,8–19 m. Stąd klucze lit-street-dark, osm-furniture-missing, canopy-without-tree przy VIVO. Pokrewne G-676. Kurator, przegląd Podwala 17.12; wiersz topografii dopisany na gałęzi lublin-podwale.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools, generator mapy)
+- Test przyjęcia: stopień dachu VIVO ok. 12–13 m nad gruntem ze ścieżką i drzewami; klucze skanu przy VIVO znikają
+
+### G-1411 Śmierć potrąconego bez świadka, gdy graczka odjeżdża
+- Ważność: S4 · Zasięg: policja, potrącenie ze skutkiem śmiertelnym
+- Opis: murder z atWheel zgłaszany tylko, gdy auto stoi przy świadku; przy odjeździe (strażnik 29–48 m, załoga poza stożkiem) nikt nie widzi śmierci. Brak testu murder z atWheel przy załodze radiowozu. Autor i weryfikator ADR-0116 8c, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: potrącenie śmiertelne w polu widzenia świadka zgłoszone mimo odjazdu; test przy załodze
+
+### G-1413 Krok ruchu ulicznego: drive i lookAhead ok. połowy czasu, world.with w każdym kroku
+- Ważność: S4 · Zasięg: wydajność sim, ok. 40 aut przy high
+- Opis: Pomiar w alchemia-ramp-traffic: ok. połowy czasu kroku to drive i lookAhead, ok. 9% zapytania miniplex world.with tworzone w każdym kroku. Kandydat do optymalizacji (zapytania raz, przestrzenny indeks w lookAhead). Fixer G-1398, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: pomiar przed/po: krok ruchu co najmniej 30% szybszy, hash bez zmian
+
+### G-1414 Goły grunt w obrysie garażu VIVO w173070505 po stronie Podwala
+- Ważność: S4 · Zasięg: Podwale, x 1083–1087, z 88–110
+- Opis: 17 gołych próbek landuse w obrysie garażu w173070505 poza obrysem galerii, odsłonięte importem Podwala; test landuse-bare-podzamcze zawężony do Podzamcza (z ≥ 160). Poprawka gruntu wymaga ortofoto (kuracja). Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools, generator mapy)
+- Test przyjęcia: landuse-bare bez zawężenia: 0 gołych próbek w obrysie garażu
+
+### G-1415 Margines mijania gracza 0,1 w ruchu ulicznym nie ma wpływu na otwartym pasie
+- Ważność: S4 · Zasięg: ruch uliczny, ciasne przejazdy
+- Opis: passing && b.player ? 0.1 widać tylko przy ruszaniu; na otwartym pasie krok w bok (ASIDE_RATE) dochodzi do PASS_ROOM, zanim auto dojedzie, więc wartości 0,1…-0,4 dają ten sam odstęp 0,5 m. Brak testu w ciasnym miejscu. Fixer G-1412, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: test mijania gracza w ciasnym przejeździe łapie margines 0
+
+### G-1416 traffic.test „goes round” sprawdza tylko |aside| > 1
+- Ważność: S4 · Zasięg: testy sim, ruch uliczny
+- Opis: Asercja przechodzi także przy PASS_ROOM 0 (krok w bok 1,29 m); test nie mierzy odstępu od omijanej przeszkody. Fixer G-1412, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: mutacja PASS_ROOM 0 daje czerwony test
+
+### G-1417 Radiowozu na wezwaniu nie da się staranować
+- Ważność: S4 · Zasięg: policja, auta z fizyką
+- Opis: Auta z fizyką nie zderzają się ze sobą, więc taranowanie (policeAssault) działa tylko na radiowozy patrolu z trasy. ADR-0116 8c2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: wjazd w radiowóz na wezwaniu > 4 m/s daje policeAssault
+
+### G-1418 Wjazd czołowy w radiowóz na jego pasie uruchamia zatrzymanie przed kontaktem
+- Ważność: S4 · Zasięg: policja, niebezpieczna jazda
+- Opis: Jazda pod prąd na radiowóz patrolu wykrywana jako recklessDriving, patrol rusza zatrzymać, zanim dojdzie do staranowania. ADR-0116 8c2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: decyzja: priorytet taranowania przed zatrzymaniem przy czołowym wjeździe
+
+### G-1419 collideTraffic liczy uderzenie tylko z prędkości auta graczki
+- Ważność: S4 · Zasięg: kolizje aut, VehicleHit, takeHit
+- Opis: Przy ścianie collideTraffic, VehicleHit i takeHit liczą siłę uderzenia bez ruchu auta ruchu ulicznego (brak prędkości względnej). Autor ADR-0116 8c2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zderzenie czołowe z jadącym autem silniejsze niż z autem stojącym
+
+### G-1420 Migawki npr-perf z niezapauzowaną grą zależą od RAF
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, sceny bez freeze
+- Opis: Scena migawki bez pauzy gry daje inny kadr przy każdym przebiegu (4% różnicy przy progu 2%), bo symulacja idzie dalej między klatkami RAF. Weryfikator ADR-0128 e2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: każda scena npr-perf pauzuje grę; dwa przebiegi dają identyczną migawkę
+
+### G-1422 Daleki skan kluczy idzie przez sieć ulic całego miasta
+- Ważność: S4 · Zasięg: skan per kafel, nowe dzielnice
+- Opis: Dodanie dzielnicy (Niecała) zmienia klucze skanu daleko od niej, bo część kluczy liczona jest przez sieć ulic całego miasta. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: dodanie kafla zmienia klucze skanu tylko w nim i u sąsiadów
+
+### G-1423 Ortofoto wysokiej rozdzielczości puste dla niecala-0-1 i niecala-1-1
+- Ważność: S4 · Zasięg: dane mapy Niecałej
+- Opis: Pobranie ortofoto high-res zwraca pusty kafel dla niecala-0-1 i niecala-1-1; landuse opiera się na niższej rozdzielczości. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: oba kafle mają niepuste ortofoto high-res albo udokumentowany powód
+
+### G-1424 Każda nowa dzielnica przepisuje props w całym mieście
+- Ważność: S4 · Zasięg: packages/app/public/map/*.props.json
+- Opis: Import dzielnicy przelicza i zmienia pliki props w kaflach odległych od niej, co rodzi konflikty tablic między PR-ami mapy (Podwale vs decale #1805). Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: import kafla zmienia props tylko w nim i u sąsiadów
+
+### G-1425 Pas Al. Unii Lubelskiej schodzi z asfaltu przy (994.7, -157)
+- Ważność: S3 · Zasięg: Podwale, ruch uliczny
+- Opis: Pas ruchu Al. Unii Lubelskiej biegnie poza nawierzchnią w okolicy (994.7, -157). Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: każdy punkt pasa Al. Unii Lubelskiej leży na asfalcie
+- Dwa punkty pasa (994.7,-156.7) i (994.7,-157.0) dopisane w #1809 do KNOWN_OFF_ROAD (packages/sim/test/ground-readers.test.ts:27); po poprawce usunąć je z listy. Weryfikator r3, 17.12.
+
+### G-1426 scan:tiles zgłasza błąd kontraktu dla podzbioru kafli
+- Ważność: S4 · Zasięg: tools scan:tiles
+- Opis: Uruchomienie scan:tiles na podzbiorze kafli kończy się błędem kontraktu, który nie występuje przy pełnym skanie. Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: scan:tiles na dowolnym podzbiorze kafli przechodzi kontrakt
+
+### G-1427 onCarsRoute bez wstępnego filtra bbox
+- Ważność: S4 · Zasięg: policja, niebezpieczna jazda (ADR-0116 8c2)
+- Opis: onCarsRoute sprawdza trasę każdego auta bez odrzucenia po prostokącie otaczającym; koszt rośnie z liczbą aut. Weryfikator 8c2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: pomiar kroku sim z 60 autami nie gorszy niż bez reguły
+
+### G-1428 Rewiry policji przeskakują na ślepe pętle sąsiedniej dzielnicy przy rozroście mapy
+- Ważność: S3 · Zasięg: policja, rewiry Krakowskiego (beatsOf), pościg w Starym Mieście
+- Opis: Po imporcie Niecałej rewiry Krakowskiego przechodzą z Kapucyńskiej i pierścienia Bajkowskiego na ślepe pętle Niecała i Cicha; police-patrol traci rewir Kapucyńskiej, police-lanes krok 153 m przy progu 120 m, tessen-hunt-trail załoga wysiada po 42 s (G-911: 20–40 s). Agent Lublina, 17.12.
+- Status: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: rewiry dzielnicy nie zmieniają się po imporcie sąsiedniej dzielnicy; pościg w Starym Mieście w oknie G-911
+
+### G-1429 Dojazd do rewiru przekracza WAY_BACK po zszyciu grafu miasta
+- Ważność: S3 · Zasięg: policja, police-over-tiles:516, ADR-0114
+- Opis: Niecała łączy Al. Solidarności z Prusa i Chmielną; Podzamcze dociera do Czechówki i zachodu Krakowskiego. Najdroższy dojazd: rewir Niecała 403 s, Szewska 361 s przy progu 300 s. Niezmiennik nie utrzyma się przy dalszym rozroście. Agent Lublina, 17.12.
+- Status: w naprawie; wcześniej: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: police-over-tiles:516 zielony na mapie z Niecałą bez podnoszenia progu
+- 17.12 weryfikator: NIE PRZYJĘTE, test zawężony bez poprawki w sim; wraca do autora (poprawka w sim, limit 300 s zostaje).
+- 17.12 autor: przesunięcie rewiru nie wystarczy (Krakowskie min. 326 s w głównej sieci); użytkownik wybrał skręt Al. Solidarności → Wodopojna/Świętoduska (b), hash zatwierdzony z góry.
+- 18.12 weryfikator delty Niecałej: komentarz w packages/sim/test/police-over-tiles.test.ts ok. l. 520 podaje 295 s z Niecałą, pomiar autora 273,7 s; ujednolicić przy następnej zmianie testu. PR #1843.
+
+### G-1430 Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
+- Ważność: S4 · Zasięg: krakowskie-0-1, x -60..-40, z 155..160
+- Opis: 291 z 800 próbek gołego gruntu na dawnym brzegu mapy (tak samo na Podwalu e733e675); z Niecałą 232 próbki przy progu 136, 203 z nich do 5 m od budynku w523488898. Ortofoto bez wpływu; krawędź do scalenia (decyzja 4.12) albo kuracja gruntu. Agent Lublina, 17.12.
+- Status: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: landuse-bare-krakowskie-0-1 zielony bez zmiany progu
+
+### G-1431 Ścieżki pod wzgórzem zamkowym w grze jako trawa
+- Ważność: S4 · Zasięg: podwale-0-1 x 790–978, z 94–142
+- Opis: Ścieżki w515166975, w65351893, w234976434 (302 m) są w remoncie jak w T-050, ale od Podwala leżą w mapie i renderują się trawą. Poprawka: dopisać je do PATHS_UNDER_WORKS. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: trzy ścieżki z T-050 traktowane jak PATHS_UNDER_WORKS
+
+### G-1432 Przebudowa Al. Unii Lubelskiej weszła z OSM bez nawierzchni
+- Ważność: S3 · Zasięg: x 989–1063, z -240…66
+- Opis: Ścieżka rowerowo-piesza w1547199412 (305 m) to goły teren, chodnik w862213009 (59 m) bez nawierzchni. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: obie drogi mają nawierzchnię w tablicach mapy
+
+### G-1433 Wschodnia jezdnia Al. Unii Lubelskiej dwukierunkowa na czas robót
+- Ważność: S4 · Zasięg: x 1001–1048, z -240…87
+- Opis: OSM zdjął oneway=yes 30.06.2025 na czas robót, gra przejęła ruch dwukierunkowy. Do decyzji: stan docelowy jednokierunkowy jako odstępstwo T. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: wschodnia jezdnia jednokierunkowa albo wpis T z uzasadnieniem
+
+### G-1434 Czechówka w173070506 za przepustem ma wodę tylko na 5 m
+- Ważność: S3 · Zasięg: x 1079–1120, z 39–57
+- Opis: Za przepustem woda kończy się po ok. 5 m, dalej ok. 45 m trawy w korycie. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: koryto Czechówki za przepustem wypełnione wodą na całej długości
+
+### G-1435 Graf Podwala poszerza ulicę Podwale na Starym Mieście do 5 m
+- Ważność: S3 · Zasięg: stare-miasto-1-0 x 735–760, z -185…-169; stare-miasto-1-1 x 725–760, z -3…111
+- Opis: Nowszy podwale.json nadpisuje drogi stare-miasto.json; chodnik w179264852 (2,19 m od osi) wchodzi pod jezdnię, ubyło 87 m² chodnika i 28 m² ścieżki, 4 nowe klucze skanu. Klasa G-1350. Kurator, przegląd #1809, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: szerokość Podwala na Starym Mieście jak przed importem; chodnik w179264852 poza jezdnią
+
+### G-1437 Strażnik dodany w scenie testowej nie trafia do zapisu
+- Ważność: S4 · Zasięg: sim/test takedown-scenes.patrol
+- Opis: Strażnik dodany przez takedown-scenes.patrol nie jest zapisywany, więc testy zapisu z tą sceną nie mogą porównać pełnego skrótu. Autor 8d1, 17.12.
+- Status: duplikat G-1407; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: scena z dodanym strażnikiem przechodzi zapis i wczytanie z tym samym skrótem
+
+### G-1438 TerritoryWarned bez odbiorcy w app
+- Ważność: S4 · Zasięg: core/events TerritoryWarned, app presenters
+- Opis: Zdarzenie TerritoryWarned jest emitowane, ale żaden presenter w app go nie obsługuje; graczka nie widzi ostrzeżenia o terytorium. Autor 8d1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: UI / HUD (ui)
+- Test przyjęcia: TerritoryWarned daje toast w HUD w en i pl
+
+### G-1439 Napisy, skyline i atmosfera liczą czas z zegara klatek mimo simClock
+- Ważność: S4 · Zasięg: e2e npr-perf, migawki
+- Opis: Po __seki.simClock(true) postacie, tłum i auta stoją, ale napisy, światła skyline i atmosfera dalej idą na zegarze klatek; ujęcie klatkę później różni się w 8–15 px. Autor ADR-0128 e2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: dwa ujęcia przy simClock identyczne co do piksela
+
+### G-1440 Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, czas CI
+- Opis: beforeAll sceny zakupowiczki (startTpp) trwa ok. 65 s poza czasem testu; dokłada do czasu shardu e2e. Autor ADR-0128 e2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: scena korzysta ze wspólnej gry shardu albo start poniżej 20 s
+
+### G-1441 Ostrzeżenie o broni sortuje świadków Tessenu co krok
+- Ważność: S4 · Zasięg: sim police-armed (ADR-0116 8d1), wydajność
+- Opis: Przy broni w ręku i heat 0 (zwykła walka z gangiem) tessenEye sortuje wszystkich z ai, a crewWitness wszystkie radiowozy w każdym kroku. Koszt do zmierzenia. Weryfikator 8d1, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: pomiar kroku sim w walce z gangiem z bronią nie gorszy niż przed 8d1
+
+### G-1443 pnpm gates usuwa dist, e2e zaraz potem pada na webServer
+- Ważność: S4 · Zasięg: tools/e2e.sh, pnpm gates (build)
+- Opis: Bramka build w pnpm gates usuwa dist, więc pnpm e2e --bg zaraz po bramkach pada z „dist does not exist”. Wystarczy build w tools/e2e.sh, gdy dist brak, albo czytelny komunikat. Weryfikator ADR-0128 e2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: pnpm gates, potem pnpm e2e -g shopper przechodzi bez ręcznego buildu
+
+### G-1444 Gołe próbki gruntu przy ścieżce na szwie Niecałej
+- Ważność: S4 · Zasięg: niecala-0-0, z 160, x -67..-65
+- Opis: Po załataniu G-1430 zostało kilka gołych próbek gruntu przy ścieżce na szwie z Krakowskim, po stronie Niecałej. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: brak gołych próbek przy z 160, x -67..-65
+
+### G-1445 Przechodzień nie zmienia czynności, gdy kolejny przedział rutyny ma to samo miejsce
+- Ważność: S4 · Zasięg: sim passerby-system, rutyny przechodniów
+- Opis: Warunek p.goal === stop.spot.at w passerby-system.ts reaguje tylko na zmianę miejsca; gdy następny przedział rutyny daje to samo miejsce z inną czynnością (np. ściana: lean, potem smoke), czynność się nie zmienia. Autor ADR-0128 e3, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: przedział z tym samym miejscem i inną czynnością zmienia czynność przechodnia
+
+### G-1446 Handel na targu (sell/browse) bez zrzutu ani migawki
+- Ważność: S4 · Zasięg: Plac Litewski 12:00–18:00, ADR-0128 e3
+- Opis: Gesty sprzedawcy i kupującego przy stoisku nie zostały obejrzane na zrzucie; brak sceny e2e handlu (np. 12:30). Tragarz o 12:00 idzie do stoiska z pustymi rękami. Weryfikator ADR-0128 e3, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: zrzut handlu o 12:30 obejrzany; gesty czytelne przy stoisku
+
+### G-1447 Krok drogi A* 124,5 m na Ruskiej po zszyciu grafu
+- Ważność: S4 · Zasięg: police-lanes, Ruska, mapa z Niecałą
+- Opis: Kawałek Ruskiej bez węzła pośredniego (124,5 m przy progu kroku 120 m) był już na Podwalu e733e675 (obok Turystycznej 227 m, Mełgiewskiej 229 m), ale po zszyciu grafu przez Niecałą droga Plac Zamkowy → Bajkowskiego/Szewska przez niego biegnie. Agent Simulation (G-1428), 17.12.
+- Status: w naprawie
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: police-lanes „A* finds the quickest way” zielony przy progu 120 m
+- OSM w1004769663 ma tu odcinek 113 m bez węzłów; poprawki importu nie umieją wstawiać węzłów. Plan: reguła importu dzieląca długie kawałki linii ulicy (17.12).
+- 17.12: podział kawałków >100 m przy imporcie cofnięty (mikrozałamania, 7 miejsc w skanie, 3 testy policji). Plan: dzielić długie kawałki w pasach ruchu w sim, na prostej, bez zmiany tablic.
+- Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
+
+### G-1448 Wierzchołki miasta zużywają 79% budżetu 2,5 mln
+- Ważność: S4 · Zasięg: map-city, budżet wierzchołków, ADR-0114 rozrost
+- Opis: Po Podwalu całe wygenerowane miasto ma 1,98 mln wierzchołków przy budżecie 2,5 mln (map-city.test.ts); kolejne dzielnice szybko go wyczerpią. Potrzebny plan (LOD dalekich bloków, budżet per kafel). Autor Podwala, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: budżet wierzchołków liczony per widoczny zasięg albo z zapasem ≥ 30% po kolejnej dzielnicy
+
+### G-1449 ground() przy szeregu aut na Podzamczu zwraca poziom 18 m niżej
+- Ważność: S3 · Zasięg: sim ground(x, z, y), Podzamcze
+- Opis: W teście 8d2 ground(x, z, y) dla punktu przy szeregu zaparkowanych aut na Podzamczu zwrócił y ok. -41,8 przy aucie na -20,7. Do ustalenia: podziemie (garaż, przejście) czy błąd podpowiedzi y. Autor ADR-0116 8d2, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: ground przy aucie na -20,7 zwraca poziom jezdni
+
+### G-1450 Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość auta
+- Ważność: S3 · Zasięg: Niecała, 3 Maja (-97;193)…(-95;233), Żołnierzy Niepodległej, zakręt Cichej
+- Opis: Dwie jednokierunkowe jezdnie 3 Maja zbiegają się do 4 m i łączą w dwukierunkową; G-1081 pada, traffic-bodies-beside 11/12 seedów (zderzenia przy 3 Maja i Żołnierzy Niepodległej), traffic-junction-drive 4 testy (G-075, G-744). Źródło: tablice Niecałej (31d0a34d). Agent Lublina, 17.12.
+- Status: w naprawie
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: G-1081, traffic-bodies-beside, traffic-junction-drive zielone na mapie z Niecałą
+
+### G-1451 Sceny testowe zdejmują auto graczki bez wysadzenia jej z fotela
+- Ważność: S4 · Zasięg: sim/test: sceny z driving = null i world.remove(car)
+- Opis: Graczka zostaje seated z carPose bez auta; w obstacles nie jest przeszkodą, a po wczytaniu stoi pieszo, więc gra i jej kopia z zapisu rozjeżdżają się. Pomocnik outOf w police-armed.test.ts (G-1436); inne testy z tym wzorcem do przejrzenia. Autor G-1436, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (e2e)
+- Test przyjęcia: żaden test nie zostawia graczki seated bez auta (wspólny pomocnik)
+
+### G-1452 Obserwacja radiowozu (watch: seen, follow) poza zapisem
+- Ważność: S4 · Zasięg: sim radiowozy, ADR-0050, ADR-0116 8b
+- Opis: watch radiowozu nie trafia do zapisu i po wczytaniu startuje od zera; bez pościgu może dać inną chwilę dołączenia niż w grze granej dalej. Zgodne z ADR-0050, do oceny. Autor G-1436, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zapis i wczytanie w trakcie obserwacji patrolu daje to samo dołączenie
+
+### G-1453 Radiowóz opóźniony względem rozkładu, który dołącza do pościgu, rozjeżdża pełny skrót po wczytaniu
+- Ważność: S4 · Zasięg: policja, ADR-0116 8b, zapis, ADR-0050
+- Opis: Poprawka G-1436 (#1811) dosuwa do rozkładu tylko pojazd odległy o mniej niż 1e-6 m. Radiowóz, który stał w korku albo ustępował syrenom i potem dołącza do pościgu, po wczytaniu startuje z pozycji z rozkładu (ruch nie jest w zapisie), więc pełny skrót może się różnić. Weryfikator G-1436, 17.12; nie sprawdzone sondą.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: sonda: korek przed dołączeniem radiowozu, zapis i wczytanie dają ten sam pełny skrót
+
+### G-1454 Dosuw do rozkładu (ON_TIME) nie działa przy zawinięciu pasa-pierścienia
+- Ważność: S4 · Zasięg: ruch uliczny, traffic-system.ts:635
+- Opis: Dosuw z G-1436 porównuje |tt.s − st.s| bez zawijania. Na pasie-pierścieniu przy przejściu przez 0 (st.s blisko length, tt.s blisko 0) dosuw nie zadziała i rozjazd rzędu 1e-12 m po wczytaniu jest nadal możliwy. Weryfikator G-1436, 17.12; nie testowane.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: pojazd na pierścieniu przy s≈0 po zapisie i wczytaniu ma tę samą pozycję co do bitu
+
+### G-1458 Kolizje aut na zakręcie Chmielna × Dolna 3 Maja
+- Ważność: S3 · Zasięg: ruch uliczny, Niecała (ADR-0114), węzeł (−87; 299)
+- Opis: Po imporcie Niecałej trasy Prusa → Dolna 3 Maja → Chmielna i odwrotna dają kolizje: Chmielna jest wąska i dwukierunkowa z ostrym zakrętem (pasy przeciwne 2,4 m), auto czekające przed lewym skrętem stoi na łuku, skręcające w prawo w nie wjeżdża. Czerwone: traffic-bodies-beside 10, traffic-junction-drive 4. Klasa G-744. Agent Lublina, 17.12.
+- Status: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: traffic-bodies-beside i traffic-junction-drive zielone z Niecałą
+- Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
+- 17.12 weryfikator: NIE PRZYJĘTE, zakleszczenie na Mełgiewskiej × Andersa (2394; 280), ziarno 5; wraca do autora.
+- 18.12 zakleszczenie usunięte (1c466dd3, 7aa506a9): heldOnEnd w goesFirst, standsForBody przy przecięciu; sonda 5×240 s: stoi ≥150 s 36→18 (main 15), dystans −1,1% wobec main; ziarno 3 −2,5% bez cyklu, niewyjaśnione.
+
+### G-1459 drive() w testach ruchu liczy kolizje w całym mieście
+- Ważność: S4 · Zasięg: packages/sim/test, testy ruchu
+- Opis: Test przypisany do jednego skrzyżowania (np. 3 Maja przy Żołnierzy Niepodległej) łapie kolizje z węzła 210 m dalej, więc nazwa testu myli przy diagnozie. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: test skrzyżowania liczy tylko kolizje w swoim promieniu albo podaje miejsce kolizji
+
+### G-1461 cannotStop uznaje wolno jadące auto za spóźnione, gdy miejsce spotkania jest bliżej niż 1 m
+- Ważność: S4 · Zasięg: ruch uliczny, traffic-system.ts
+- Opis: Przy 0,6 m/s i miejscu spotkania bliżej niż 1 m auto liczy się jako niezdolne do zatrzymania. Po G-1458 rozstrzyga to reguła „kto stoi w miejscu spotkania, jedzie pierwszy”, ale sama definicja jest do przeglądu. Agent Lublina, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: auto 0,6 m/s 0,8 m przed miejscem spotkania zatrzymuje się
+
+### G-1462 combat-pace.test.ts przekracza limit 20 s pod obciążeniem maszyny
+- Ważność: S4 · Zasięg: packages/sim/test/combat-pace.test.ts, bramki lokalne
+- Opis: W test:related cały plik trwał 153 s, a „w3, hebi_enforcer on normal” przekroczył 20 s, choć osobno trwa 4,5 s (load ok. 46–60). Test podatny na obciążenie; bez związku z ADR-0089 7a. Weryfikator 7a, 17.12.
+- Status: zgłoszone
+- Pakiet właściciela: QA (testy przekrojowe)
+- Test przyjęcia: combat-pace mieści się w 75% limitu przy równoległym test:related
+
+### G-1463 Brak testu: radiowóz ostrzega graczkę w przebraniu innej frakcji niż Tessen
+- Ważność: S4 · Zasięg: packages/sim/test/police-armed.test.ts, G-1455
+- Opis: Mutacja „dowolna frakcja przebrania” w tessenEye przeżywa: żaden test nie pilnuje, że przebranie Hebi albo innej frakcji nie chowa graczki przed załogą radiowozu. Kod jest poprawny. Weryfikator G-1455, 18.12.
+- Status: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: mutacja dowolnej frakcji w tessenEye pada
+
+### G-1465 Dół w jezdni 3 Maja (rów z NMT)
+- Ważność: S3 · Zasięg: Niecała, 3 Maja (−95…−90; 240–253), zebra w300663418
+- Opis: Teren do 2,3 m poniżej sąsiedniej jezdni (−6,7 wobec −4,4). NMT ma tu rów do 5 m, NMPT pokazuje poziom ulicy: błąd danych NMT. Poprawka: wyrównać do sąsiadów i dopisać wpis T. Kurator proponuje kontrolę skanu road-terrain-pit (punkt nawierzchni niższy o >1 m od obu sąsiadów w 5 m; baza 14, w tym 6 na 3 Maja).
+- Status: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: dane mapy (Niecała)
+- 17.12 kurator: korekta NMT_FILLS przyjęta (UWAGI tylko do T-401). Propozycja kontroli skanu: węzeł terenu >1 m niżej od niższego z sąsiadów w 5 m przy NMPT−NMT ≥ 1 m, pokryciu asfalt/kostka i bez budynku w pobliżu.
+
+### G-1466 Brak pasa ruchu na 39 m 3 Maja (w186145863)
+- Ważność: S3 · Zasięg: Niecała: 3 Maja (−92,9; 243,1)…(−94; 257,2); Szeligowskiego × Północna (−108; 738)
+- Opis: Trasa na północ kończy się lane-dead-end, trasa na południe zaczyna 14 m dalej. Auta z 3 Maja nie wjeżdżają na Dolną 3 Maja ani w Chmielną. Wzorzec G-022 (klasa G-723).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1467 Karta Niecałej: adres Collegium Medicum i odstępstwa
+- Ważność: S4 · Zasięg: karta dzielnicy Niecała
+- Opis: Collegium Medicum to Radziwiłłowska 11, nie „przy Staszica”. Punkt „Odstępstwa: do oceny kuratora” zastąpić odsyłaczem do T-401.
+- Status: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: docs
+
+### G-1468 Paski gołej ziemi na szwie z=160 przy SPSK1
+- Ważność: S4 · Zasięg: szew z 160, x −69,6…−66,6 (podwórze SPSK1)
+- Opis: Paski 0,2–0,6 m gołej ziemi między kaflami Niecałej i Krakowskiego.
+- Status: zgłoszone
+- Pakiet właściciela: dane mapy (Niecała)
+
+### G-1469 Korek na Mełgiewskiej × Andersa
+- Ważność: S3 · Zasięg: Mełgiewska × Andersa (2401; 282)
+- Opis: Na main auta stoją 183–219 s z 240 s (sonda weryfikatora Niecałej, 5 ziaren). Test traffic-junction-drive (60 s, 60 m) tego nie łapie. Dane: scratchpad/v-niecala/probe-base.tsv.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- 18.12 łańcuchy czekania kończą się na autach trzymanych na końcu tras 100, 101, 102 wewnątrz skrzyżowania (2395; 285), (2401; 284); kolizje tras 88 i 102 (ziarno 5) jak na main.
+
+### G-1470 determinism.test nie obejmuje ruchu miejskiego
+- Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts
+- Opis: Złoty hash liczy podłogę (FLOOR) bez ruchu aut w mieście, więc niezmieniony hash nie świadczy, że ruch jest ten sam. Luka w teście: brak skrótu stanu ruchu miejskiego.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1471 Test dojazdu do rewiru pomija węzły bez drogi
+- Ważność: S4 · Zasięg: packages/sim/test/police-over-tiles.test.ts (dearest way to each beat)
+- Opis: Węzły bez drogi do rewiru nie liczą się, więc ślepe zakończenia na brzegu mapy ukrywają złe połączenia grafu radiowozów; każda nowa dzielnica może je odsłonić (G-1429 przy Niecałej). Test powinien zgłaszać węzły głównej sieci bez drogi.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1472 scan:tiles niecala: kontrakty padają bez chunka podwale-1-1
+- Ważność: S4 · Zasięg: pnpm scan:tiles niecala; contract-spawn-in-sight, contract-no-quiet-way, contract-no-loud-front (ground-plan.ts)
+- Opis: Skan wycinka kafli Niecałej nie podaje chunka podwale-1-1, a plan gruntu go wymaga: „no chunk podwale-1-1 among the chunks given”. Pada tak samo na eaa97f33 (przed poprawkami), więc to wada wycinka skanu, nie zmian Niecałej.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1473 seekCover: strzelec bez walki szuka osłony co krok
+- Ważność: S4 · Zasięg: packages/sim/src/systems/ai/ganger-cover.ts seekCover (ADR-0089 7a, 05e45dd0)
+- Opis: Strzelec, który jeszcze nie strzelał, z niepustym fit i nieudanymi covers() szuka znowu w każdym kroku zamiast po COVER_RETRY, więc może zabierać budżet COVER_DECISIONS innym. Twardy limit promieni się trzyma; w sondzie hali nie wystąpiło. Do obserwacji (weryfikator delty #1817).
+- Status: później
+- Pakiet właściciela: sim
+
+### G-1475 Test straganu nie sprawdza obszaru sceny plac-litewski
+- Ważność: S4 · Zasięg: packages/sim/test/plac-litewski-stall.test.ts; room-detail-scenery.ts:96 (site plac-litewski)
+- Opis: Mutacja obszaru sceny z powrotem od x 96 przechodzi, choć stragan stoi na x 90,95–94,3. Brakuje asercji: każdy element PLAC_LITEWSKI_FURNITURE leży w streetSceneSite("plac-litewski") (weryfikator #1821).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1476 Odstęp linii tłumu i ławek nie widzi mebli scen
+- Ważność: S4 · Zasięg: furniture-index (WORLD_STREET_PROPS) vs meble scen: stragan Placu Litewskiego, kiosk Lubartowskiej, lada deptaka
+- Opis: Odstęp ławek i linii tłumu liczy się tylko z mebli mapy; przyszła scena może postawić bryłę na linii tłumu i żaden skan tego nie złapie. Dziś bez kolizji (weryfikator #1821).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1477 Kafle 0_1, 0_2, 1_1, 1_2: w grze 2-13 drzew, GUGiK 3D ma 63-125
+- Ważność: S3 · Zasięg: kafle 0_1, 0_2, 1_1, 1_2 (Czechówka)
+- Opis: Zwiad drzew 3D (arkusz GUGiK 0663, LoD1 2023, 18.12): w kaflach 0_1, 0_2, 1_1, 1_2 GUGiK ma 63-125 drzew, gra 2-13. NMPT pokrywa te kafle, przyczyna nieustalona (crown-trees.ts, możliwe pokrycie ortofoto). Wyciąg: /root/.cache/seki-gugik/drzewa/wyciag/<kafel>.json.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
+- Ważność: S4 · Zasięg: engine character-views.ts:385, ADR-0129
+- Opis: Weryfikator delty #1823 (18.12): down w stepCover obejmuje unconscious i grab, nie Transform.struck; potrącenie w fazie wyjścia z niskiej osłony może grać coverExit do 1,2 s obok klipu wyrzucenia. Mało prawdopodobne w hali W-3.
+- Status: w PR #1831; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1487 Drzewa z wysokością GUGiK wyższe niż korona w NMPT (14, w tym 5 z #1824)
+- Ważność: S3 · Zasięg: tools/osm-import measureTree, drzewa 3D GUGiK etap 1
+- Opis: Kurator #1824 (18.12): 11 drzew zmieniło wysokość o ≥3 m; w 5 NMPT nie widzi wysokiej korony, np. (724,3; 49,9) 9,4→18,1 m, ortofoto trawa. Poprawka: strażnik (GUGiK tylko gdy max NMPT−NMT w 3 m ≥ 0,6 jego wysokości) w PR #1824; kontrola skanu tree-gugik-over-nmpt (drzewo > NMPT o >3 m i >1,5×) osobno, baza 14 → 0 ze strażnikiem.
+- Status: w PR
+- Pakiet właściciela: tools/osm-import
+
+### G-1488 Narzut kroku sim bez potrzeby: territory, ganger-ai hearNoise bez gangerów, worldTimeScale, inCreationOrder
+- Ważność: S4 · Zasięg: packages/sim, każdy krok gry i testów
+- Opis: Profil G-1484 (18.12): po QueryWorld dalszy narzut kroku w systemach, które pracują bez celu (hearNoise bez gangerów, territory), oraz worldTimeScale i inCreationOrder liczone co krok. Kandydat do przyspieszenia (ADR-0083).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1491 CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/content
+- Ważność: S4 · Zasięg: .github CI, filtr ścieżek E2E
+- Opis: Weryfikator #1827 (18.12): PR zmieniający wysokość rysowanych śmieci w scenach (sim/content) ma E2E pominięte przez filtr ścieżek; tak samo #1821 (stragan). Sprawdzić, czy filtr celowo pomija sim/content (ADR-0046) i czy migawka NPR nie powinna łapać takich zmian.
+- Status: w PR #1829; wcześniej: zgłoszone
+- Pakiet właściciela: .github
+- Fixer 18.12: wszystkie 5 grup e2e dla zmian treści (+ok. 16% przebiegów e2e na PR). Tańszy wariant: wyjście e2e_shards z ci-scope, macierz fromJSON, tylko grupa 1 (npr-perf) dla samej treści; wymaga zmiany isFull.
+
+### G-1492 Modele bez bryły w innych scenach stoją na groundY pod podniesionym brukiem
+- Ważność: S3 · Zasięg: ok. 25 modeli w kilku scenach (t1, t2, ryokan, garaż, dzielnica pizzy, hebi, po-far)
+- Opis: Po G-1490 (myjnia, brama) ten sam błąd w innych scenach: modele bez bryły na groundY, bruk rysowany na surfaceY 4-16 cm wyżej, część modelu schowana. Przykłady: t2 (4), t1 butts i stools, rd-ry-sake, rd-gr-litter, rd-dp-ramen, rd-pz-metro-lamp, latarnie hebi-bulbs (16 cm), teleskop po-far. Lista: raport fixera G-1490. Poprawka: wzorzec laid z brama-detail.ts i test scene-models-paving rozszerzony na wszystkie sceny.
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Weryfikator G-1490 (18.12): overSolid w scene-models-paving.test.ts liczy prostokąt otaczający wszystkie pryzmaty bryły, na Bramie warunek dumpster-nad-bryłą zawsze prawdziwy; rd-cw-bay (płaski 7 × 5,4 m) na krawędzi z=-2,6 nadal ok. 21% śladu pod brukiem (teren +12–15 cm). Przy poprawce G-1492 zaostrzyć overSolid do pryzmatów.
+- 18.12 fixer: rd-kb-crates, rd-kb-scooter (koi-back) i rd-lit-bent-lamp stoją na surfaceY nad własną bryłą, wbrew regule dla modeli z bryłą; do decyzji, czy reguła ich dotyczy. W tessen-office ławka i krzesło na groundY pod blokiem biura, niesprawdzone.
+- 18.12 weryfikator: NIE PRZYJĘTE. laid(rd-t1-stools) podnosi też rzeczy na ladzie okienka (bryła fumiko-p0.ts:26): wiszą 8 cm nad ladą; trzeba podzielić model. Do obejrzenia: koi-back/rd-kb-canopy na groundY-1,2 cm pod brukiem 8 cm (test bierze tylko modele do 1 cm od groundY), rd-w3-barrel (sink pod trawą +4 cm), rd-gr-downpipe (8 cm względem rynny kładki), siedzący NPC (Fumiko na stołku, czujka Hebi, Kiku) na groundY przy siedziskach 8 cm wyżej.
+- 18.12: r2 PRZYJĘTE, PR #1837. Weryfikator r2: rd-kb-crates i rd-kb-scooter (koi-back) 8 cm nad własną bryłą potwierdzone sondą (nierozstrzygnięte); rd-gr-downpipe 8 cm ponad rynnę kładki na 4,6 m, do obejrzenia na zrzucie Grodzkiej.
+
+### G-1493 flight-walk nie testuje boku odcinka 3 strony −1 (płaski pomost)
+- Ważność: S4 · Zasięg: packages/sim/test/flight-walk.test.ts, odcinek 3, strona −1, 0.3–0.9
+- Opis: Fixer G-1489 (18.12): na odcinku 3 po stronie −1 przy 0.3–0.9 jest płaski pomost bez boku w zasięgu 4 m; pchnięcia przechodzą przez oś i spełniają kryterium odległości, ale ściany boku tam nie sprawdzają. Luka pokrycia testu, nie błąd gry.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1494 Skrytka KANAL_ALLEY_STASH i para BAY_DRAIN pod podniesionym brukiem
+- Ważność: S4 · Zasięg: packages/sim district-kanal.ts:179 (skrytka), myjnia BAY_DRAIN
+- Opis: Weryfikator G-1490 (18.12): skrytka KANAL_ALLEY_STASH stoi na groundY, 9 cm pod kartonem rd-bk-behind, na którym wg modelu leży torba; para z odpływu myjni BAY_DRAIN startuje 10 cm pod posadzką, która po G-1490 leży na surfaceY.
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1496 Korony drzew szersze niż w GUGiK (promień 1,47 zasięgu w medianie)
+- Ważność: S4 · Zasięg: tools/osm-import korony drzew, ok. 570 drzew z bliźniakiem GUGiK
+- Opis: Kurator #1824 (18.12): promień narysowanej korony to w medianie 1,47 zasięgu korony bliźniaka GUGiK (1015 drzew z bliźniakiem); latarnie poza prawdziwą koroną wpadają w narysowaną (T-404). Następczy G-267: szerokość korony z GUGiK zamiast 0,27 × wysokość. Proponowana kontrola skanu crown-wider-than-gugik (promień > 1,3 zasięgu bliźniaka w 3 m), baza 570.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1497 Wczytanie osłony w hide w trakcie wchodzenia i w wait tuż po leave: przeskok obrazu
+- Ważność: S4 · Zasięg: sim cover-system, ADR-0129 zapis
+- Opis: Fixer G-1481 (18.12): (1) wczytanie w hide w trakcie wchodzenia daje t = kuc, a prawdziwe t jest mniejsze (kuc rośnie w 0,3 s, t w 0,5 s): przeskok do ok. 0,3 przez najwyżej 0,5 s; (2) wczytanie w wait tuż po leave() gubi gasnący komponent (do 0,4 s), tactic.cover.point usunięty, odtworzenie wymaga zmiany zapisu; (3) peek kroki 18–22 (kuc 0, t do 0,21) też wymagają zapisu t.
+- Status: częściowo; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Fixer G-1481 r2 (18.12): po poprawce zostają rozbieżności wymagające zapisu komponentu (SAVE_SCHEMA_VERSION): zapis w pierwszych 0,4 s ogłuszenia w peek (wczytany 0, zapisany 0,7 → 0) oraz zapis po krótkim ogłuszeniu dalej w peek (wczytany t z kucu 0,79, zapisany 0,25 albo 0).
+- 18.12 fixer: część (1) zrobiona (b494377c, 4b0f26c3, gałąź worktree-agent-a884103938da50315), weryfikacja w toku. Zostają do zapisu t: końcówka (1) przy pełnym kucu (12 kroków, do 0,37), (2) wait po leave, (3) peek z kucem 0; decyzja jak G-1500 (wybór zalecany, tryb nocny).
+- 18.12 weryfikator: część (1) PRZYJĘTE (b494377c, 4b0f26c3; rozbieżności ok. 10 razy mniejsze). Końcówka przy pełnym kucu występuje też po wstaniu z ziemi w hide w drodze (do 10 kroków, 0,33); obie wymagają zapisu t. PR po scaleniu #1835.
+- 18.12: część (1) w PR #1840; reszta czeka na zapis t osłony (jak G-1500).
+- 18.12 część 1 (t kucania po wczytaniu w ukryciu) scalona #1840 df936310; reszta i G-1500 przy podbiciu wersji zapisu.
+
+### G-1499 Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
+- Ważność: S4 · Zasięg: engine hala W-3 (taśmy, ramiona, suwnica), migawki e2e
+- Opis: Fixer G-1482 (18.12): jednostki na taśmie, ramiona, suwnica i strażnicy na alejce ruszają się przy zamrożonej grze (ok. 1,2% pikseli klatki); każda migawka W-3 potrzebuje maski. Przy okazji: dwaj strażnicy Tessenu na alejce poza falą bez tagu kontraktu (sprawdzić, czy zamierzone).
+- Status: w PR #1836; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- Fixer 18.12 (7691d3ae): W3View.update na figures; ruch w zamrożonej klatce 1,70% → 0. Maska w #1833 zostaje: faza linii zależy od sekund klatek sprzed simClock(true) (W3View.time od startu renderera); usunięcie wymaga podawania czasu symulacji do frame (Infra). Iskry spawania (ParticleSystem) dalej na zegarze Babylona. Strażnicy na alejce to W3_TECHNICIANS (ADR-0082 §3.6), zamierzone. W specu #1833 c1-w1 i c1-w2 wracają po sim.world.remove (opis „dwaj usunięci” nieprawdziwy).
+
+### G-1500 Osłona wraca po wczytaniu w oknie po wstaniu z ziemi w peek
+- Ważność: S4 · Zasięg: strzelcy W3 w osłonie
+- Opis: Po wstaniu z ziemi w fazie peek kuc schodzi jeszcze ok. 0,3 s, a osłony już nie ma. Zapis w tym oknie po wczytaniu odtwarza osłonę, której oryginał nie ma (startAt z G-1481). Znalezisko poboczne G-1498.
+- Status: później; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 weryfikator G-1498: po zmianie G-1498 okno wczytania z osłoną po wstaniu w peek wydłuża się o ogłuszenie i zamach (peek, rising 0,5 s, krok, stagger 1,5 s, krok, zapis/wczytanie: 112 różnych kroków; baza 8c9dcd21 była tu równa). Poprawka G-1500 musi objąć oba przypadki.
+- 18.12 fixer: bez zmiany zapisu nienaprawialne (peek po wstaniu i peek po ogłuszeniu są po wczytaniu nieodróżnialne). Rozwiązanie: zapis {pointId, t} przy encji, wersja zapisu 68 → 69, migracja bez danych, ok. 60 linii; usuwa formuły G-1481/G-1498/G-1497. Decyzja (wybór zalecany, tryb nocny): dołączyć do najbliższego podbicia wersji zapisu.
+
+### G-1501 Modele w halach W-3 do 11 cm pod rysowaną podłogą
+- Ważność: S3 · Zasięg: hale W-3
+- Opis: Modele w halach W-3 stoją na W3_Y, a silnik rysuje podłogę na W3_Y + FLOOR_TOP (11,2 cm), więc ich dół może być schowany w podłodze. Hale są wyłączone z testu scene-models-paving. Znalezisko poboczne G-1492.
+- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12: PRZYJĘTE (c160ce0d, 4460ae89; gałąź worktree-agent-a65e7d12be838c587, baza #1837). Weryfikator: scene-models-paving liczy FLOOR_TOP sam zamiast importować W3_FLOOR_TOP (świadomie niezależne, dwie kopie liczby).
+
+### G-1502 Krawędź posadzki rd-cw-bay poza płytą terenu T-051
+- Ważność: S4 · Zasięg: myjnia
+- Opis: Krawędź posadzki rd-cw-bay (z = -41,1) wychodzi poza płytę terenu T-051 (minZ -41, blend 3); teren rośnie tam o 12-15 cm ponad posadzkę. Propozycja: minZ płyty ok. -42 (map:przelicz, możliwa zmiana złotych hashy) albo podział posadzki w Blenderze. Znalezisko poboczne G-1494.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1503 Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
+- Ważność: S3 · Zasięg: Plac Zamkowy, 21 straganów
+- Opis: Model rd-pz-stall ma ladę (bryła) i koc 1,6 x 1 m z towarem 1,25-2,25 m przed nią na ziemi (y 0..0,024). Sonda: bruk 0,3-28,6 cm nad wierzchem koca, w 15 z 21 ponad 4 cm. Wpis ON_SOLID plac-zamkowy/rd-pz-stall (margines 0,31) w scene-models-paving.test.ts uznaje scenę za czystą. Weryfikator G-1492.
+- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12: r1 NIE PRZYJĘTE: płaski koc na surfaceY środka; 8 z 21 koców ponad 4 cm pod brukiem na spadku, stragan 6 (753,1; 189,0, spadek 36 cm/m) 55,7 cm (przed 48,0), stragan 18 12,5 cm; test sprawdza tylko środek. r2 razem z G-1507 w toku.
+- 18.12: r2 PRZYJĘTE (b97f43a3: koc nachylony do bruku, pole laid w core, ścinanie w rendererze). PR razem z G-1501 i G-1507 po scaleniu #1837 (gałąź worktree-agent-a65e7d12be838c587).
+
+### G-1504 Słupki przystanków planu poza chodnikiem: Nabrzeże na trawie, Brama Krakowska 04 na gołej ziemi
+- Ważność: S4 · Zasięg: przystanki Lublina
+- Opis: 18 słupków planu stoi na węzłach OSM, nie przy krawędzi jezdni; dwa nie na chodniku: Nabrzeże (2676; 388,7) na trawie i Brama Krakowska 04 na gołej ziemi. Reguła withStopSigns (BDOT etap 2) dotyczy tylko przystanków bez słupka. Znalezisko poboczne BDOT etap 2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12 kurator (słupki BDOT, ZGODNE): 17 z 18 starszych słupków planu stoi 2,2-8,8 m od jezdni; Turystyczna - Leclerc 02 (2676; 388,7) na zieleni, Brama Krakowska 04 (513,2; -208,1) bez nawierzchni, przy Brama Krakowska 01 (454,1; 16,2) brak jezdni w 12 m. Proponowana kontrola skanu bus-stop-off-kerb (bus-stop poza nawierzchnią pieszą albo dalej niż 1,5 m od jezdni), baza 17, nowe 13 dają 0. Poprawka po scaleniu reguły withStopSigns (BDOT etap 2).
+
+### G-1505 Al. Unii Lubelskiej przy Targu pod Zamkiem węższa i przesunięta względem ortofoto
+- Ważność: S4 · Zasięg: Podwale, kafel 4_-1
+- Opis: Jezdnia w grze ma 10,5 m, na ortofoto ok. 13 m, i jest przesunięta; słupek Targ Pod Zamkiem 02 stoi przez to ok. 1,2 m na prawdziwej jezdni (krawędź jezdni gry ok. 1,5 m na zachód od krawężnika z ortofoto). Do dopisania przy T-397 (surowy import Podwala). Kurator, BDOT etap 2.
+- Status: później; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12 pomiar: szerokość i oś jezdni zgodne z asfaltem na ortofoto (10,4-10,5 m wobec ok. 10 m). Różnica to betonowa zatoka autobusowa ok. 2,9 m (z -145..-88), której nie ma w OSM; w grze pas jest kostką square. Ortofoto 2025-04 sprzed przebudowy (opening_date 2026-06-01). Propozycja: ręczny obszar zatoki (jak BAY_SZKOLNA) po scaleniu BDOT etap 2 i decyzji kuratora: road czy square, i czy rysować wg zdjęcia sprzed przebudowy. Raport: scratchpad g1505-raport.md.
+
+### G-1506 Ciek pod trawą znika z kafli (Czechówka)
+- Ważność: S3 · Zasięg: czechowka-0-1, czechowka-1-1, czechowka-1-0, podwale-1-1
+- Opis: T-406 (kurator, cieki BDOT): partitionGround (ground-partition.ts, SURFACE_LIFT) wycina pas wody cieku spod landuse=grass (w1257512566, w1257512567) i natural=wetland (w338034666): w50733059 ma 10 m wody z ok. 404 m, w173070506 0 m z 50 m. W rzeczywistości strumień na powierzchni 3 m (BDOT 26780F24-26F6), OSM bez tunnel/covered. Kontrola: w40107880 bez trawy jest wodą na całej długości. Oczekiwane: pas cieku nad trawą (ranga wody z linii przed trawą). Proponowana kontrola skanu stream-hidden (baza 4 klucze, ok. 450 m). Stan ten sam na main 3be68373.
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12: kurator ZGODNE, PR #1841. Uwaga nieblokująca: buriedStream działa na całą linię cieku przecinającego FILL_CLEARED (dziś tylko rów W-3). T-404 tej gałęzi i T-406 z #1839 do uzgodnienia przy scaleniu.
+
+### G-1507 Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
+- Ważność: S4 · Zasięg: Plac Zamkowy, 6 straganów
+- Opis: Po podziale rd-pz-blanket (G-1503) koc leży na surfaceY swojego środka; na pochyłym placu najgłębszy punkt 0-5 cm, przy 6 straganach 10-16 cm, stragan (753,1; 189,0) na zboczu (teren +-45 cm) do 56 cm w ziemi. Znalezisko poboczne G-1503.
+- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 G-1503 r2 (b97f43a3): koc nachylony do płaszczyzny bruku; stragan 6 (753,1; 189,0) stoi na skarpie zamkowej ok. 54 cm/m, bez koca; przesunięcie straganu zmienia rozstawienie mebli, potrzebny kurator.
+
+### G-1508 Gabinet Tessenu w wieży W-3 bez własnej podłogi
+- Ważność: S4 · Zasięg: tessen-office
+- Opis: Pod gabinetem teren od -17,6 do 0 cm; niszczarka wisi 13,6 cm nad trawą, krzesło 4 cm w niej. W teście scene-models-paving gabinet wyłączony z komentarzem. Znalezisko poboczne G-1501 (por. notatka G-1492 o ławce i krześle).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1509 Modele ON_SOLID z geometrią na ziemi poza bryłą pod brukiem
+- Ważność: S3 · Zasięg: myjnia, Rynek, Dolna Panny Marii, T1
+- Opis: Klasa G-1503: wpis ON_SOLID przepuszcza model po stopie bryły, a część geometrii leży na ziemi obok pod brukiem: rd-cw-gantry 30,5 cm, rd-cw-chem 23, rd-ry-table 10,5, rd-cw-machine 10, rd-dp-bar 8, rd-t1-cart 8. Znalezisko poboczne G-1503.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 fixer: ae6b7039 + 2f1c4fbd na worktree-agent-ac2ff0213eed054a2 (baza b97f43a3), hash bez zmian, gates core/sim/engine zielone, dowód i mutacje 8/8; czeka na weryfikatora.
+- 18.12 weryfikator PRZYJĘTE. Uwaga: wierzch bramownicy y 3,943, najniższe świetlówki rd-cw-tubes 3,950: 0,7 cm prześwitu (było ok. 25 cm), wyglądają jak oparte; do decyzji obniżenie bramownicy albo uniesienie świetlówek. Zrzutu myjni brak.
+
+### G-1510 Stopy postaci w hali W-3 do 7 cm w posadzce
+- Ważność: S3 · Zasięg: hale W-3
+- Opis: Sim daje w hali surfaceY = W3_Y + 4 cm (trawa), a posadzka jest rysowana na W3_Y + 11,2 cm (W3_FLOOR_TOP), więc stopy postaci mogą być ok. 7 cm w posadzce. Do sprawdzenia zrzutem. Znalezisko poboczne G-1501.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1511 Stopień rysowanego bruku 7-9 cm w środku Placu Zamkowego
+- Ważność: S4 · Zasięg: Plac Zamkowy (stragany 5, 7, 18)
+- Opis: Pod kocami straganów 5, 7 i 18 kończy się rysowany bruk: stopień 7-9 cm w środku placu, koc leży nad krawędzią (do 7,6 cm). Dane mapy (pakiet tools). Znalezisko poboczne G-1503 r2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12 weryfikator G-1503 r2: koce przy 756,6; 291,0 (narożniki 5,6-6,6 cm nad brukiem), 752,4; 281,1 (środek 7,6 cm), 762,8; 239,3 (do 4,6 cm) wiszą nad stopniem; test pilnuje tylko środka. Zrzut nieudany (limit czasu przy obciążeniu); punkty kamery w scratchpad v-g1503b-spots2.json, e2e/glitch-shots.spec.ts z SHOT_HOUR=13.
+
+### G-1512 Tablica szerokości dróg z ortofoto nieprzeliczana od #976
+- Ważność: S4 · Zasięg: import dróg, 7 dróg w dostępnych komórkach
+- Opis: Przeliczenie orto:widths dodałoby w komórkach z pamięci podręcznej 7 dróg (w1004768547, w1410899654, w1411192100, w154656415, w216204918, w227651579, w438384687). Pełne pnpm orto:widths nie działa offline: brak 13 komórek (krakowskie 6, stare-miasto 4, czechowka 3). Znalezisko poboczne G-1505.
+- Status: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12 lublin-rozrost: tablica z pełnego zasięgu (249 dróg, 16 wstrzymanych), kafle bez zmian, gates zielone; gałąź fix/g1512-orto-szerokosci 436d5b24. w227651579: ortofoto 16 m vs BDOT10k 10,4 m (wygrywa BDOT, decyzja 26.11) do decyzji kuratora; w216204918 wstrzymana (G-1513).
+- 18.12: po Niecałej (#1843) i Podwalu dane dają 265 dróg; tools/orto/test/widths.test.ts lokalnie pada (CI pomija bez obrazu w pamięci). Przeliczyć tablicę ponownie po scaleniu #1843 i #1844.
+
+### G-1513 Szew na rampie przesunięcia jezdni w216204918 po poszerzeniu z ortofoto
+- Ważność: S4 · Zasięg: podwale-1-0
+- Opis: Pomiar ortofoto w216204918 (9,75 -> 10,1 m) przesuwa jezdnię o 1,4 m; po przeliczeniu kafla 4_-1 skan daje 5 nowych kluczy: ground-strip-gap 990,-212 i 991,-205, sidewalk-gap 983,-214, ground-strip-overlap i kerb-gap-bare na przejściu 999,-148. Droga wstrzymana w HELD (tools/orto/src/widths-city.ts) do poprawki szwu; potem zwolnić. Znalezisko G-1512.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1514 Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofoto
+- Ważność: S4 · Zasięg: Podwale, 53 m jezdni wschodniej
+- Opis: Spór BDOT10k z ortofoto ponad 1 m (log osm:build). Wyjątek KERBS_CHECKED (decyzja 27.11, jak T-365): szerokość ok. 15 m i offset z przekrojów (ortofoto -7,75…+8,25). Poprawka zmienia kafle, potrzebny scan:diff. T-407. Ryzyko: ortofoto 2025-04, aleja przebudowywana w 2026 (OSM opening_date=2026-06-01). Kandydat na kontrolę skanu: spór BDOT10k/ortofoto >1 m bez KERBS_CHECKED ani wiersza T (12 sporów w logu). Przegląd kuratora G-1512.
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+- 18.12 lublin-rozrost: KERBS_CHECKED 16 m offset -0,25 (sonda przekrojów), gałąź fix/g1514-unii-lubelskiej na #1844; scan:diff -18/+9 w podwale-1-1. Uwaga: opening_date=2026-06-01 jest na jezdni zachodniej (w216204918, w1410899654), nie na w227651579; w227651579 bez lanes/oneway, placement=left_of:4.
+
+### G-1515 Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
+- Ważność: S3 · Zasięg: HUD heat, każda gra wczytana z heat > 0
+- Opis: HeatHud bierze poziom i sylwetkę tylko ze zdarzeń HeatChanged; po wczytaniu gry z heat 2 w domenie HUD ma poziom 0 (sonda: 30 kroków), a krąg szukania 6d (z domain.heat) już jest. Poprawka: HeatHud na starcie i po wczytaniu czyta domain.heat jak searchAreaVm. Znalezisko etapu 6d ADR-0116.
+- Status: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: app
+
+### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
+- Ważność: S4 · Zasięg: Rynek, stół Tetsu (rd-ry-table)
+- Opis: Bryła stołu to prostokąt w osiach świata, a stół jest obrócony o 141°, więc nogi wystają poza bryłę (przechodzenie przez nogi). Znalezisko G-1509.
+- Status: w PR (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
+- Ważność: S4 · Zasięg: kilka scen
+- Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1518 Nowe klucze chodnika i gruntu po dopasowaniu krawężnika do chodników OSM (G-1350)
+- Ważność: S4 · Zasięg: Probostwo, Łęczyńska, Radziwiłłowska, Prusa, Ruska, Sierocej
+- Opis: 25 nowych kluczy z rodzin chodnika i gruntu przy zwężonych ulicach oraz przy Prusa, Ruskiej i Sierocej (graf dzielnicy zaokrąglony na nowo), w tym kerb-jag 1,07 m w podzamcze-0-2; przyjęte do bazy decyzją użytkownika 18.12. Pary kluczy: scratchpad g1350-pairs.txt (do przeniesienia do PR).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1519 Chodnik na pasie dzielącym Al. Unii Lubelskiej zwęża się z 3,4 do 0,25 m po G-1514
+- Ważność: S4 · Zasięg: podwale-1-1 (1038,5), wylot w177167032 (1041,26 i 1041,30)
+- Opis: Po poszerzeniu w227651579 (KERBS_CHECKED 16 m): sidewalk-width-jump 1038,5 (chodnik na pasie dzielącym 3,38 -> 0,25 m; na ortofoto go nie ma, tam asfalt), sidewalk-width-jump 1041,26 i sidewalk-step 1041,30 przy wylocie, 2 x ground-strip-gap <0,1 m (1030,30 i 1050,30). Przyjęte do bazy przez autora G-1514. Do tego jedna szerokość na całej drodze: pierwsze ok. 20 m od południa o ok. 1,5 m szersze niż na zdjęciu.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+- T-409 (przegląd kuratora 18.12): lewa krawędź do 2,4 m na trawniku pasa dzielącego przy z −23…+3, także rampa na w1411192100; chodnik 0,4–1,5 m na pasie dzielącym przy z +4…+40.
+
+### G-1520 Efekt heat w rendererze nie włącza się po wczytaniu pościgu
+- Ważność: S4 · Zasięg: gra wczytana z heat > 0
+- Opis: packages/app/src/main.tsx:388 gameplayFx({kind:'heat'}) bierze heat tylko z HeatChanged, jak HeatHud przed G-1515; po wczytaniu pościgu efekt pewnie się nie włącza (niepomierzone). Podpowiedzi hints.ts/hint-sync.ts po wczytaniu raczej celowo bez zmian. Znalezisko G-1515.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: app
+
+### G-1521 Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
+- Ważność: S4 · Zasięg: CI: Unit test time na wszystkich PR-ach po #1840
+- Opis: packages/sim/test/w3-cover-picture.test.ts 'loaded on its way in, it goes on in as it would have, staggered too (G-1497)': 11,8 s przy limicie 20 s (nowy test do 50%); cały plik 21,7 -> 47-67 s. Czerwone Unit test time na #1820 i #1829. Skrócić test (mniej kroków, wspólne przygotowanie świata), bez podnoszenia limitów.
+- Status: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1522 Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
+- Ważność: S3 · Zasięg: e2e npr-perf, budowa Zielona 5A w TPP
+- Opis: PR #1841: npr-perf 'the building site at Zielona 5A in TPP stays within the perf budget' 186 wywołań rysowania przy budżecie 184 (main zielone). Poprawka w geometrii/materiałach pasów cieków (scalić z istniejącą siatką gruntu), bez podnoszenia budżetu.
+- Status: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- 18.12 fixer: woda komórki poza zasięgiem mgły (waterReach 2,5/gęstość), 8984de04 w #1841; lokalnie 181→179 wywołań; oczekiwane w CI 186→184 (bez zapasu). Weryfikator w toku. Znalezisko: map-ground rysowany do 650 m przy pełnej mgle od ok. 357 m (ta sama oszczędność).
+
+### G-1523 Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
+- Ważność: S4 · Zasięg: Podwale, w1411192100 przy szwie (z ok. −32…−20)
+- Opis: Na ortofoto 11,6–13,6 m (prawy krawężnik 6,65–8,35 m od osi), w grze prawa krawędź 5,1 m od osi (dalej square); tablica orto daje 9,7 m na całe 337 m drogi. Opisane w T-409 (przegląd kuratora G-1514). OSM: lanes=3, construction=minor (przebudowa 2026).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1524 Radziwiłłowska w914787972: BDOT10k zaniża jezdnię o ok. 3 m
+- Ważność: S4 · Zasięg: Czechówka/Krakowskie, Radziwiłłowska
+- Opis: OSM lanes=3 (2 na zachód, 1 na wschód); BDOT10k 7 m, ortofoto ok. 10 m (z ok. 111,3–121,3). Kandydat do KERBS_CHECKED jak T-365: szerokość ok. 10,0 m, offset ok. −1,3 m, do potwierdzenia sondą przekrojów. Przegląd kuratora G-1350. Kontrola skanu do rozważenia: lanes-narrow (lanes=N i jezdnia < N × 2,25 m).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1525 Test czekaj mierzy czas zegarem ściennym i pada na obciążonym runnerze
+- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
+- Opis: 'ends with a process that ends after 2 s, not before': sleep 2 zakończony po 7,16 s przy progu 5 s w CI #1819 (job 154987866146), kod czekaj bez zmian. Uodpornić bez luzowania: np. mierzyć opóźnienie wykrycia końca procesu względem jego faktycznego końca (exit event), a nie od spawn.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1526 Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
+- Ważność: S3 · Zasięg: Bystrzyca, długie cieki przypisane do jednej komórki
+- Opis: Warunek d < lod.ground w packages/engine/src/renderer/cell-stream.ts:46 liczy odległość od granic komórki. Długi kawałek wody przypisany do dalekiej komórki, choć część leży blisko kamery, znika razem z jej gruntem. Po G-1522 jest Cell.waterBox z geometrii wody; mógłby zastąpić d także w tym warunku. Znalezione przy weryfikacji G-1522 (PR #1841).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
+### G-1527 Ślad stołu Tetsu dla tłumu nie obraca się ze stołem
+- Ważność: S4 · Zasięg: Kanał, stół Tetsu; inne obrócone stoły ze śladem z view.size
+- Opis: Ślad w scene-blocks.ts (footprintOf z view.size, tabela scene-blocks.generated.ts) jest prostokątem 1,4 x 0,7 m w osiach świata, choć stół stoi obrócony o ok. 141°. Trasy tłumu trzymają 0,9 m odstępu, więc dziś tego nie widać. Poprawka wymaga map:bake. Znalezione przy G-1516.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1528 Front DENKI za Tetsu nie leży na ścianie
+- Ważność: S4 · Zasięg: Kanał, stoisko Tetsu i neon DENKI (571; −29,5)
+- Opis: Komentarz w rynek-detail.ts mówi, że Tetsu stoi przed frontem DENKI za nim, ale nearestWall(571,5; −31) daje 7,46 m do najbliższej ściany. Sprawdzić, czy DENKI i jego neon leżą na ścianie z WALLS, czy ściana ze źródła map jest gdzie indziej (neon w powietrzu?). Stan sprzed G-1516. Znalezione przy weryfikacji G-1516.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
+- Ważność: S4 · Zasięg: Kanał, stół Tetsu
+- Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
