@@ -37,7 +37,7 @@ describe("Alchemia's T1 scene (ADR-0102 point 5)", () => {
     const hatch = opening("fumiko-hatch");
     expect(T1_HATCH.x).toBeCloseTo((hatch.x0 + hatch.x1) / 2, 9);
     expect(T1_HATCH.z).toBe(FOODHALL.maxZ);
-    for (const key of ["rd-t1-hatch", "rd-t1-stools"]) {
+    for (const key of ["rd-t1-hatch", "rd-t1-stools", "rd-t1-counter"]) {
       const [m] = models(key);
       expect(flat(m!, T1_HATCH), key).toBeLessThan(1e-9);
     }

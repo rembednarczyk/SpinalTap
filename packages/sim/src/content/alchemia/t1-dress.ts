@@ -48,6 +48,8 @@ export const T1_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   model("rd-t1-hatch", T1_HATCH.x, T1_HATCH.z),
   model("rd-t1-extract", T1_EXTRACT.x, T1_EXTRACT.z),
   laid("rd-t1-stools", T1_HATCH.x, T1_HATCH.z),
+  // What lies on the counter goes with the counter's solid (1.0 m over the hall's floor, `fumiko-p0.ts`), not the paving.
+  model("rd-t1-counter", T1_HATCH.x, T1_HATCH.z),
   ...T1_SMOKERS.map((x, i) => laid("rd-t1-butts", x, T1_HATCH.z, i * 0.4 - 0.4)),
   ...T1_FURNITURE,
 ]);

@@ -284,7 +284,7 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-t1-cart", clutter: 6, sound: "hum" },
   { key: "rd-t1-hatch", clutter: 0 },
   { key: "rd-t1-extract", services: true, sound: "vent" },
-  { key: "rd-t1-stools", clutter: 8 },
+  { key: "rd-t1-stools", clutter: 2 },
   { key: "rd-t1-butts", fine: true, clutter: 6 },
   // Alchemia's T2 under the Arkady (docs/lokacje/alchemia-t2-arkady.md, ADR-0102): the square's name cut in the memorial
   // stone with its pebbles, candles and ribbon, the settlement's outline in the paving, the lookout's and the group's
@@ -339,6 +339,8 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   // The bare bulb by each Hebi group on Podzamcze (docs/lokacje/dzielnica-targ.md): on a wall's bracket, or on a pole in a bucket of concrete.
   { key: "rd-targ-bulb-wall", clutter: 0 },
   { key: "rd-targ-bulb-pole", clutter: 0 },
+  // Alchemia's T1 (G-1492): the bowls, cups and bottles on Fumiko's counter, off the stools' model (those on the paving).
+  { key: "rd-t1-counter", clutter: 6 },
 ];
 
 /** A shape's index by its key (throws on a key that is not in the table: a typo in a room's list). */

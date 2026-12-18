@@ -30,10 +30,13 @@ const ON_SOLID: ReadonlyMap<string, number> = new Map([
   ["car-wash/rd-cw-pay", 0],
   ["brama/rd-bk-dumpster", 0],
   ["t1/rd-t1-cart", 0],
+  // The bowls and cups on Fumiko's counter, 1 m up on its solid, its edge the front wall's face (G-1492).
+  ["t1/rd-t1-counter", 0],
   ["t2/rd-t2-tribute", 0],
   ["rynek/rd-ry-table", 0],
   ["grodzka/rd-gr-chips", 0],
   ["deptak/rd-dp-bar", 0.01],
+  // Its blanket of goods lies under the drawn paving: G-1503, a fix of its own (the stall's solid and model stay).
   ["plac-zamkowy/rd-pz-stall", 0.31],
   ["targ-market/rd-targ-festoon", 0.31],
 ]);
