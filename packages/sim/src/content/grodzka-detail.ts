@@ -27,7 +27,7 @@ export const BRIDGE_DOWNPIPE = againstWall(651.6, 79.6, 0.02);
 /** The Lantern of Memory before Brama Grodzka (754.5, 146.1). */
 export const MEMORY_LANTERN = { x: 754.5, z: 146.1 } as const;
 /** The Tessen bus stop's sign by the gate's east mouth, out of its way. */
-export const TESSEN_STOP = againstWall(731.5, 152.5, 0.45);
+export const TESSEN_STOP = againstWall(730.64, 150.8, 0.45);
 
 const GATE = GATE_PASSAGES[1]!;
 const LENGTH = Math.hypot(GATE.to.x - GATE.from.x, GATE.to.z - GATE.from.z);
