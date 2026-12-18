@@ -9,7 +9,7 @@ import { againstWall, spotNear } from "./lublin/places";
 import { TRASA_PODZIEMNA } from "./lublin/sites";
 import { ground, groundY } from "./lublin/terrain";
 import { lazyArray, lazyHeight, lazyPlace } from "./lazy";
-import { TETSU_TABLE } from "./rynek-detail";
+import { RYNEK_FRONTS, TETSU_TABLE } from "./rynek-detail";
 
 /**
  * Stare Miasto (district `kanal`, ADR-0045): Hebi's ground from Brama Krakowska over the Rynek
@@ -120,15 +120,15 @@ export const KANAL_PROPS: readonly StaticProp[] = lazyArray(() => [
   // SAKE on the Rynek's south-west row, on the Wieniawski house (Rynek 17, w66286362, by WIEJSKI RAJ),
   // 3 m clear of its memorial plaques and over 20 m off the
   // stumbling stones of the Nisenbaums by PUB PERON, where no neon hangs (ADR-0074 §6, G-943).
-  facadeNeon(558.4, -85.1, 2.8, 0.55, 2.8, "#ffb000", "SAKE"),
-  facadeNeon(556, -36.5, 6.4, 0.55, 4.2, "#ff2e88", "KARAOKE"),
-  facadeNeon(571, -29.5, 5.7, 0.55, 3.2, "#00e5ff", "DENKI"),
+  facadeNeon(RYNEK_FRONTS.sake.x, RYNEK_FRONTS.sake.z, 2.8, 0.55, 2.8, "#ffb000", "SAKE"),
+  facadeNeon(RYNEK_FRONTS.karaoke.x, RYNEK_FRONTS.karaoke.z, 6.4, 0.55, 4.2, "#ff2e88", "KARAOKE"),
+  facadeNeon(RYNEK_FRONTS.denki.x, RYNEK_FRONTS.denki.z, 5.7, 0.55, 3.2, "#00e5ff", "DENKI"),
   // Over the Trybunał's door into Trasa Podziemna (ADR-0048), clear of the slanting facade.
   { center: v(566.8, TRASA_PODZIEMNA.door + 4.35, -57), view: { kind: "neon", size: v(0.15, 0.5, 1.8), color: "#ffcf8a", label: "TRASA PODZIEMNA", facing: "x-" }, solid: false },
   streetLamp(552, -48, "#9ad7ff", "x+"),
   streetLamp(598, -28, "#ffcf8a", "x-"),
   streetLamp(652, 70, "#ffcf8a", "x+"),
-  // Tetsu's table of gadgets in front of DENKI, and crates under the footbridge where Hebi meet
+  // Tetsu's table of gadgets out on the square off DENKI's front, and crates under the footbridge where Hebi meet
   // (Kaito's site `kanal_bridge`).
   // Drawn by its model (`rd-ry-table`, `rynek-detail.ts`), its solid turned with it (G-1516); the camera looks past it
   // as past Grodzka's table (G-1529).
@@ -150,7 +150,7 @@ const facingWall = (key: string, position: Vec3, wall: { readonly yaw: number })
 export const KANAL_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
-    spawn: facingWall("hideo", KANAL_SPOTS.hideoSake, againstWall(559.6, -83.5)),
+    spawn: facingWall("hideo", KANAL_SPOTS.hideoSake, againstWall(RYNEK_FRONTS.sake.x, RYNEK_FRONTS.sake.z)),
     corpse: "keep",
     preset: "civilian",
     faction: "civilians",
@@ -159,7 +159,7 @@ export const KANAL_ACTORS: readonly ActorDef[] = [
   },
   {
     kind: "npc",
-    spawn: facingWall("tetsu", KANAL_SPOTS.tetsu, againstWall(571.5, -31)),
+    spawn: facingWall("tetsu", KANAL_SPOTS.tetsu, againstWall(RYNEK_FRONTS.denki.x, RYNEK_FRONTS.denki.z)),
     corpse: "keep",
     preset: "civilian",
     faction: "civilians",
@@ -168,7 +168,7 @@ export const KANAL_ACTORS: readonly ActorDef[] = [
   },
   {
     kind: "npc",
-    spawn: facingWall("mei", KANAL_SPOTS.meiKaraoke, againstWall(556, -38.5)),
+    spawn: facingWall("mei", KANAL_SPOTS.meiKaraoke, againstWall(RYNEK_FRONTS.karaoke.x, RYNEK_FRONTS.karaoke.z)),
     corpse: "keep",
     preset: "civilian",
     faction: "civilians",
