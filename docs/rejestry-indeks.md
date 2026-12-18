@@ -1482,3 +1482,5 @@ Decyzje z 7 dni do 18.12 (101):
 - T-401 · Niecała, cała dzielnica `niecala` (x −200–100, z 160–790, 6 chunków, 0,189 km²,… · celowe
 - T-402 · Niecała, jezdnia 3 Maja przy zebrze w300663418: rów (−97,5…−88,5; 236–256) i ni… · poprawione
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
+- T-404 · Nabrzeże, nabrzeze-1-1 (kafel 10_1): rów w995914397 (`waterway=stream`), (2591;… · celowe
+- T-406 · Czechówka, Dolina Czechówki: czechowka-0-1, czechowka-1-1, czechowka-1-0 (kafle… · do poprawy
