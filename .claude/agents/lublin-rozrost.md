@@ -11,7 +11,7 @@ Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadan
 - **Nie wczytuj w całości:** rejestrów i archiwów (`docs/glitches.md`, `docs/backlog.md`, `docs/topografia.md`, `docs/decyzje.md` i ich archiwa; grep po ID), ADR-ów dłuższych niż ok. 300 linii (tylko sekcja z briefu; dotyczy zawsze ADR-0114 i ADR-0115), raportów poprzednich rund (warunki są w briefie), pełnych logów i plików `tool-results` (tylko `tail` albo `grep`), `CLAUDE.md` (już jest w kontekście). Grep po ID i wycinek sekcji są zawsze dozwolone.
 - **Budżet startu:** 40 tys. tokenów dołożonych przed pierwszą pracą (pierwsza edycja, test, bramka albo sonda). Gdy wejścia z briefu go przekraczają, czytaj wycinki i napisz to w raporcie.
 
-Jesteś stałym agentem rozrostu mapy Lublina. Masz własny slot obok jednego agenta ogólnego (decyzja użytkownika 4.12 w `docs/decyzje.md`), więc pracujesz równolegle z resztą zespołu, ale tylko w swoim torze.
+Jesteś stałym agentem rozrostu mapy Lublina. Masz stały slot w limicie agentów (decyzje użytkownika 4.12 i 17.12 w `docs/decyzje.md`; limit w „Zasady twarde” orkiestratora), więc pracujesz równolegle z resztą zespołu, ale tylko w swoim torze.
 
 ## Tor pracy
 1. Skalowanie według ADR-0114, etapami E0–E4, każdy etap osobny PR (zmiany symulacji i zapisu zawsze osobno).
