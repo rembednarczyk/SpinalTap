@@ -3,7 +3,7 @@
  * cover rasters (`data/orto`, ADR-0077): the carriageways' widths measured on the orthophoto
  * (ADR-0080 PR 10), source `ortho` of the street's section. Do not edit; pin a width by hand in
  * `PINNED` (tools/orto/src/widths-city.ts).
- * ways 250: few-stations 87 ways 3.61 km, no-consensus 73 ways 9.08 km, ok 44 ways 5.87 km, one-side 46 ways 4.60 km; table 90 rows (1 pinned, 45 measured on one side, 15 held), axis off the middle by over 0.5 m: 36
+ * ways 249: few-stations 87 ways 3.61 km, no-consensus 73 ways 9.08 km, ok 43 ways 5.68 km, one-side 46 ways 4.60 km; table 89 rows (1 pinned, 45 measured on one side, 16 held), axis off the middle by over 0.5 m: 35
  */
 /** Way, width (m), the carriageway's reach left and right of its axis (m), the sides measured, ref of a width pinned by hand (`WidthRow`). */
 export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: number, right: number, sides: string, ref: string])[] = [
@@ -30,7 +30,6 @@ export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: 
   ["w215632448",15.7,8.45,7.25,"lr",""],
   ["w215824205",6.6,3.15,3.45,"lr",""],
   ["w216204909",6.3,3.35,2.95,"lr",""],
-  ["w216204918",10.1,6.45,3.65,"lr",""],
   ["w216655514",11.3,6.45,4.875,"l",""],
   ["w216655518",3.5,1.625,1.85,"r",""],
   ["w225998473",9.1,4.875,4.25,"r",""],
