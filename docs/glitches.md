@@ -4555,7 +4555,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
 - Ważność: S4 · Zasięg: Rynek, stół Tetsu (rd-ry-table)
 - Opis: Bryła stołu to prostokąt w osiach świata, a stół jest obrócony o 141°, więc nogi wystają poza bryłę (przechodzenie przez nogi). Znalezisko G-1509.
-- Status: zgłoszone (18.12)
+- Status: w PR (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
@@ -4623,6 +4623,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1527 Ślad stołu Tetsu dla tłumu nie obraca się ze stołem
 - Ważność: S4 · Zasięg: Kanał, stół Tetsu; inne obrócone stoły ze śladem z view.size
 - Opis: Ślad w scene-blocks.ts (footprintOf z view.size, tabela scene-blocks.generated.ts) jest prostokątem 1,4 x 0,7 m w osiach świata, choć stół stoi obrócony o ok. 141°. Trasy tłumu trzymają 0,9 m odstępu, więc dziś tego nie widać. Poprawka wymaga map:bake. Znalezione przy G-1516.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1528 Front DENKI za Tetsu nie leży na ścianie
+- Ważność: S4 · Zasięg: Kanał, stoisko Tetsu i neon DENKI (571; −29,5)
+- Opis: Komentarz w rynek-detail.ts mówi, że Tetsu stoi przed frontem DENKI za nim, ale nearestWall(571,5; −31) daje 7,46 m do najbliższej ściany. Sprawdzić, czy DENKI i jego neon leżą na ścianie z WALLS, czy ściana ze źródła map jest gdzie indziej (neon w powietrzu?). Stan sprzed G-1516. Znalezione przy weryfikacji G-1516.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
+- Ważność: S4 · Zasięg: Kanał, stół Tetsu
+- Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
