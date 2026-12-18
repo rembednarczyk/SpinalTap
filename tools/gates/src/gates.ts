@@ -21,7 +21,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { failureLines } from "./parse.ts";
-import { GATE, GATES, commandOf, gateEnv, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
+import { GATE, GATES, buildOutOf, commandOf, gateEnv, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
 import { exitOf, summaryLines, waitStep, type GateState, type RunState } from "./report.ts";
 
 // ADR-0122 P11: --help before any work.
@@ -121,7 +121,7 @@ const initialState = (o: Options, out: string, pkgs: readonly string[]): RunStat
 /** Runs one gate into its log and fills its state. */
 const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): void => {
   const heavy = existsSync(HEAVY_BIN) ? [HEAVY_BIN] : ["bash", join(root, "tools/heavy.sh")];
-  const [cmd, ...args] = commandOf(g.name, { out: s.out, pkgs: s.pkgs, heavy });
+  const [cmd, ...args] = commandOf(g.name, { out: s.out, pkgs: s.pkgs, heavy, keepDist });
   const env = gateEnv(process.env);
   const fd = openSync(g.log, "w");
   try {
@@ -133,9 +133,10 @@ const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): vo
   }
   g.seconds = Math.round((Date.now() - g.startedAt!) / 1000);
   g.status = g.code === 0 ? "ok" : "fail";
-  if (g.name === "build" && !keepDist) {
+  const built = g.name === "build" ? buildOutOf(s.out, keepDist) : null;
+  if (built) {
     // Agent rules: the build's output goes after the build (the disk is small); `--keep-dist` for e2e.
-    rmSync(join(root, "packages/app/dist"), { recursive: true, force: true });
+    rmSync(built, { recursive: true, force: true });
     g.note = "dist usunięty";
   }
   if (g.status === "fail") {
