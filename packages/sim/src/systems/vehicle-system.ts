@@ -1,4 +1,4 @@
-import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, bodySpec, isDrivable } from "@seki/core";
+import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, bodySpec, isDrivable, wallEnergy } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
@@ -385,13 +385,14 @@ export const createVehicleSystem = (): System => {
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
         const speed = Math.max(wall, traffic.speed, e.car.hover?.hard ?? 0);
         if (speed > TAP_SPEED) {
-          const energy = 0.5 * bodySpec(e.car.model).mass * speed * speed;
+          // A wall's energy at the body's mass in a crash (ADR-0130 §2), not its driving's.
+          const energy = wallEnergy(e.car.model, speed);
           ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : null, energy, at: { ...e.position } });
         }
         if (speed > HIT_SPEED) {
           wake(e.car);
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.
-          if (takeHit(e.car, 0.5 * bodySpec(e.car.model).mass * speed * speed)) ctx.bus.emit("VehicleWrecked", { vehicleId: e.id, at: { ...e.position } });
+          if (takeHit(e.car, wallEnergy(e.car.model, speed))) ctx.bus.emit("VehicleWrecked", { vehicleId: e.id, at: { ...e.position } });
         }
         placeEntity(e, e.car);
         if (mine && ctx.session.carAct && toTheDoor(ctx, player, e, ctx.session.carAct)) {

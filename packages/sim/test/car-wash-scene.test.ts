@@ -70,12 +70,15 @@ describe("the car wash yard (ADR-0102 point 5)", () => {
     expect(gantry.z).toBeCloseTo((legs[0]!.center.z + legs[1]!.center.z) / 2, 5);
   });
 
-  it("lets the steam rise from the bay's drain under the canopy, on the ground", () => {
+  it("lets the steam rise from the bay's drain under the canopy, on its floor", () => {
     const vent = STEAM_VENTS[1]!;
     const drain = old(BAY_DRAIN.x, BAY_DRAIN.z);
     expect(vent.x).toBeCloseTo(drain.x, 5);
     expect(vent.z).toBeCloseTo(drain.z, 5);
-    expect(vent.y).toBeCloseTo(groundY(vent.x, vent.z), 3);
+    // The bay's wet floor with the drain lies on the drawn paving (G-1490): the steam from it, not from under it (G-1494).
+    const bay = CAR_WASH_DETAIL.find((i) => i.prop === "room-detail" && ROOM_DETAIL_SHAPES[i.variant]!.key === "rd-cw-bay")!;
+    expect(Math.hypot(bay.x - drain.x, bay.z - drain.z)).toBeLessThan(1e-6);
+    expect(vent.y).toBeCloseTo(bay.y, 3);
     const canopy = CAR_WASH_PROPS.find((p) => p.view.kind === "block" && p.view.size.x === 7 && p.view.material === "metal")!;
     const size = canopy.view.kind === "block" ? canopy.view.size : { x: 0, z: 0 };
     expect(Math.abs(vent.x - canopy.center.x)).toBeLessThan(size.x / 2);

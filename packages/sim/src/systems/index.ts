@@ -4,6 +4,7 @@ import { restraintSystem } from "./ai/ganger-restraint";
 import { bodyWatchSystem, createCivilianAiSystem, createGangerAiSystem, escortAiSystem, sniperAiSystem } from "./ai";
 import { abilitySystem } from "./ability-system";
 import { combatSystem } from "./combat-system";
+import { policeWindowSystem } from "./ai/window-gunner";
 import { contractSystem } from "./contract-system";
 import { sabotageSystem } from "./sabotage-system";
 import { tessenHuntSystem } from "./tessen-hunt-system";
@@ -179,6 +180,8 @@ export const createSystems = (): readonly System[] => [
   weaponSystem,
   meleeSystem,
   combatSystem,
+  // Shots from Tessen's patrol cars' windows (ADR-0116 stage 6c2): after her trigger (a shot of hers this step counts), before the dead leave.
+  policeWindowSystem,
   takedownSystem,
   carrySystem,
   interactionSystem,

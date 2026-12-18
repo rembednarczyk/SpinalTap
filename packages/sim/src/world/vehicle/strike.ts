@@ -7,7 +7,7 @@ import { sinkHeightAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
 import { isEngaged, noteViolence } from "../street";
-import { takeHit } from "./damage";
+import { DAMAGE_ENERGY, takeHit } from "./damage";
 import type { CarState } from "./state";
 import { PEDESTRIAN, type StrikeSide, frontOf, strikeKind } from "./strike-front";
 import { deathRisk, either, harmShare, wallRisk } from "./strike-risk";
@@ -221,7 +221,8 @@ export const strikeBody = (ctx: SimContext, car: CarState, self: EntityId, b: En
   const loss = (PEDESTRIAN.mass * plan.taken) / spec.mass;
   car.vel = { x: car.vel.x - c.push.x * loss, y: car.vel.y, z: car.vel.z - c.push.z * loss };
   const reduced = (PEDESTRIAN.mass * spec.mass) / (PEDESTRIAN.mass + spec.mass);
-  takeHit(car, 0.5 * reduced * c.speed * c.speed);
+  // The blow's energy over the 400 kJ as before the crash parameters (ADR-0130 §8: the pedestrians as they were).
+  takeHit(car, 0.5 * reduced * c.speed * c.speed, DAMAGE_ENERGY);
   const driver = driverOf(ctx, self);
   const by = driver?.id ?? self;
   const dir = { x: c.push.x, y: 0, z: c.push.z };
