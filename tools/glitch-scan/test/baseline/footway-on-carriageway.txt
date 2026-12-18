@@ -18,6 +18,8 @@ czechowka-1-1 430,510
 czechowka-1-1 440,510
 czechowka-1-1 430,520
 czechowka-1-1 430,530
+krakowskie-0-1 -70,110
+krakowskie-0-1 -60,110
 krakowskie-1-0 20,-110
 krakowskie-1-0 20,-100
 krakowskie-1-1 230,0

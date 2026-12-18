@@ -102,7 +102,7 @@ krakowskie-0-1 -111,-17
 krakowskie-0-1 -111,-14
 krakowskie-0-1 -165,54
 krakowskie-0-1 -195,56
-krakowskie-0-1 -74,113
+krakowskie-0-1 -73,113
 krakowskie-0-1 -71,113
 krakowskie-0-1 1,113
 krakowskie-0-1 -43,114
