@@ -3,7 +3,8 @@
  * ground to the crown's top, by one rule for every tree rather than a table of some: OSM `height`
  * where the node has one (the oaks of Plac Litewski, pomniki przyrody); else, for the furniture's
  * trees (`furnitureTreeVariant`), the height of GUGiK's 3D tree within `MATCH_REACH` of it (decision of
- * 18.12: GUGiK sizes the trees the game stands, it adds and takes none); else the highest NMPT less
+ * 18.12: GUGiK sizes the trees the game stands, it adds and takes none) where the surface model
+ * bears it out (`GUGIK_BY_NMPT`, G-1487); else the highest NMPT less
  * NMT within `CROWN_REACH` of the tree (`data/gugik/nmpt`, `pnpm gugik:nmpt`), leaving out the cells
  * within `OFF_ROOF` of a building's outline (eaves and facades, not crowns), clamped to
  * `TREE_RANGE`; else none, and the tree keeps the random size of its seed. A reading over
@@ -44,6 +45,14 @@ export const TREE_RANGE = { min: 3, max: 30 } as const;
 /** A reading over this is no tree's crown (m). */
 export const NOT_A_CROWN = 35;
 
+/**
+ * GUGiK's tree sizes the game's only where the surface model reads a crown within `CROWN_REACH` of at
+ * least this share of its height (G-1487): a GUGiK tree far over the crown the model sees there (18.1 m
+ * over 9.4 m on Stare Miasto, grass on the orthophoto) is a tree of another year's scan, felled or cut
+ * back, or a trunk placed off its crown, and the model's reading is the nearer truth.
+ */
+export const GUGIK_BY_NMPT = 0.6;
+
 /** Where a tree's height comes from. */
 export type TreeHeightFrom = "osm" | "gugik" | "nmpt";
 
@@ -74,14 +83,25 @@ const cityChms = (): Chm[] => (city ??= loadChms());
 const inRange = (h: number): number => Math.round(Math.min(TREE_RANGE.max, Math.max(TREE_RANGE.min, h)) * 10) / 10;
 
 /**
+ * Whether the surface model within `CROWN_REACH` of p reads at least `GUGIK_BY_NMPT` of a GUGiK tree
+ * `height` tall, or has no data there. Roofs are not left out: this only refuses a tree the model
+ * clearly lacks, and a trunk by a wall keeps its crown cells over the eaves (5 trees of Krakowskie).
+ */
+const borneOut = (chms: readonly Chm[], p: Pt, height: number): boolean => {
+  const seen = highestAround(chms, p, CROWN_REACH, () => false);
+  return seen === null || seen >= GUGIK_BY_NMPT * height;
+};
+
+/**
  * The height of the tree at p with OSM `tags`, and where it comes from; null: no source has one.
- * With `trees`, GUGiK's tree nearest p within `MATCH_REACH` sizes it where OSM does not.
+ * With `trees`, GUGiK's tree nearest p within `MATCH_REACH` sizes it where OSM does not and the
+ * surface model bears it out (`GUGIK_BY_NMPT`).
  */
 export const measureTree = (site: Site, p: Pt, tags: Tags | undefined, chms: readonly Chm[] = cityChms(), offRoof = OFF_ROOF, trees?: GugikTrees): TreeHeight | null => {
   const osm = osmTreeHeight(tags);
   if (osm !== null) return { height: osm, from: "osm" };
   const twin = trees?.nearest(p);
-  if (twin) return { height: inRange(twin.height), from: "gugik" };
+  if (twin && borneOut(chms, p, twin.height)) return { height: inRange(twin.height), from: "gugik" };
   const top = highestAround(chms, p, CROWN_REACH, (q) => byRoof(site, q, offRoof));
   if (top === null || top > NOT_A_CROWN) return null;
   return { height: inRange(top), from: "nmpt" };
