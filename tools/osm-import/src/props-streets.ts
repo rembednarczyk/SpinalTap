@@ -42,16 +42,17 @@ const spacedOut = <T extends { readonly p: Pt; readonly key: string }>(items: re
 const LAMP_TURN = /@(?:\d+:)?(\d+)(:b)?$/;
 
 /**
- * Is the lamp of `key` one of every second in its row? The rows of lamps on both sides alternate, so
- * every second one along the street is the near side's (`@i:k`) or, in a row spread on alternating
- * sides, an even `@k`; a lamp in no row (an OSM node) by its key's hash. The lamp's own key, not its
- * turn in the city's list of lamps, where a lamp added in a new district moved the baskets of every
- * lamp after it (G-1551), nor its hash alone, which lost the rhythm (twice as many baskets within 15 m).
+ * Is the lamp one of every second in its row? The rows of lamps on both sides alternate, so every
+ * second one along the street is the near side's (`@i:k`); in a row on one side only (Podwale, T-423)
+ * or spread on alternating sides (`@k`) it is an even turn; a lamp in no row (an OSM node) goes by its
+ * key's hash. The lamp's own key and row, not its turn in the city's list of lamps, where a lamp added
+ * in a new district moved the baskets of every lamp after it (G-1551), nor its hash alone, which lost
+ * the rhythm (twice as many baskets within 15 m).
  */
-const everySecond = (key: string): boolean => {
-  const m = LAMP_TURN.exec(key);
-  if (!m) return fnv(key) % 2 === 0;
-  return m[0].includes(":") ? m[2] === undefined : Number(m[1]) % 2 === 0;
+const everySecond = (x: Placed): boolean => {
+  const m = LAMP_TURN.exec(x.key);
+  if (!m) return fnv(x.key) % 2 === 0;
+  return m[0].includes(":") && !x.oneSide ? m[2] === undefined : Number(m[1]) % 2 === 0;
 };
 
 /** No two baskets nearer (m) than this, where the rows of two groups or two streets meet. */
@@ -59,7 +60,7 @@ const BASKET_GAP = 15;
 
 /** Baskets on every second pastoral lamp and candelabrum; the plan's count is no cap (G-1551). */
 const baskets = (placed: readonly Placed[]): Placed[] =>
-  spacedOut(placed.filter((x) => BASKET_LAMPS.has(x.prop) && !x.bare && everySecond(x.key)), BASKET_GAP).map((x) => ({ prop: "hanging-basket", p: x.p, yaw: x.yaw, key: `${x.key}${BASKET}` }));
+  spacedOut(placed.filter((x) => BASKET_LAMPS.has(x.prop) && !x.bare && everySecond(x)), BASKET_GAP).map((x) => ({ prop: "hanging-basket", p: x.p, yaw: x.yaw, key: `${x.key}${BASKET}` }));
 
 /** Streets that carry traffic (not paths, steps or service lanes). */
 const ROADS: ReadonlySet<string> = new Set(["primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "primary_link", "secondary_link", "tertiary_link", "trunk"]);

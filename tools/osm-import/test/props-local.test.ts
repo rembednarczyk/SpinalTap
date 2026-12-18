@@ -89,6 +89,9 @@ const minGap = (ps: readonly { x: number; z: number }[]): number => {
   return best;
 };
 
+/** The most of a row's lamps on one side of a street that hang a basket: every second one. */
+const ONE_SIDE_SHARE = 0.5;
+
 /** A 200 m street (as `street`, without the houses) for a row of lamps. */
 const ROW: LublinChunkData = (() => {
   const c = street("rzad-0-0", 0, "Rzędowa");
@@ -116,6 +119,18 @@ describe("the rules' furniture keeps its rhythm, each piece by its own street (G
     const flags = lamps.map((l) => items.some((b) => b.prop === "hanging-basket" && b.x === l.x && b.z === l.z));
     expect(lamps.length).toBeGreaterThan(8);
     // Along the row the lamps take turns on the two sides; every second one, one side's, has a basket.
+    expect(flags.every((f, i) => i === 0 || f !== flags[i - 1]), flags.join(" ")).toBe(true);
+  });
+
+  it("hangs a basket on every second lamp of a row on one side of a street, not on each (T-423)", () => {
+    const plan = { items: [{ id: "r.lamps", kind: "lamp-pastoral", lines: [[0, 30, 200, 30]], spacing: 25 }, RULES[0]!] };
+    const items = generateProps(plan, [ROW]).byChunk.get(ROW.id)!;
+    const lamps = items.filter((i) => i.prop === "lamp-pastoral").sort((a, b) => a.x - b.x);
+    const flags = lamps.map((l) => items.some((b) => b.prop === "hanging-basket" && b.x === l.x && b.z === l.z));
+    expect(lamps.length).toBeGreaterThan(6);
+    expect(new Set(lamps.map((l) => l.z)).size, "one side").toBe(1);
+    // Podwale's one-sided rows had a basket on 17 of their 19 lamps, as many as a two-sided row's near side.
+    expect(flags.filter(Boolean).length, flags.join(" ")).toBeLessThanOrEqual(Math.ceil(lamps.length * ONE_SIDE_SHARE));
     expect(flags.every((f, i) => i === 0 || f !== flags[i - 1]), flags.join(" ")).toBe(true);
   });
 

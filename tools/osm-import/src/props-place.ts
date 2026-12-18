@@ -5,6 +5,8 @@
  * from a hash of the plan's ids, so the same plan gives the same street.
  */
 import { type Pt, pointInRing, ringBounds } from "./geometry.ts";
+import type { StreetPropKind } from "../../../packages/core/src/world/city-geo.ts";
+import type { PlanItem } from "./props-gen.ts";
 import { type Site, type SiteSurface } from "./props-site.ts";
 
 /** FNV-1a, 32 bits. */
@@ -79,6 +81,16 @@ export const evenStations = (lines: readonly (readonly Pt[])[], count: number): 
 
 /** How a thing finds its place beside a street axis. */
 export type SideMode = "kerb" | "facade" | "front" | "path";
+
+/** How pieces of a line find their place, from the plan's note. */
+export const lineMode = (item: PlanItem, prop: StreetPropKind): { mode: SideMode | "axis"; sides: 1 | 2 } => {
+  const note = item.note ?? "";
+  if (prop === "lamp-wall-lantern") return { mode: "facade", sides: 2 };
+  if (prop === "lamp-park" || (prop === "lamp-candelabra" && item.spacing === undefined)) return { mode: "path", sides: prop === "lamp-park" ? 1 : 2 };
+  if (prop.startsWith("lamp-") || prop === "trolley-pole") return { mode: "kerb", sides: note.includes("obu stronach") ? 2 : 1 };
+  if (prop === "cafe-garden" || prop === "a-frame-sign") return { mode: "front", sides: 2 };
+  return { mode: "axis", sides: 1 };
+};
 
 /** How far from a line's axis a facade or a road edge is looked for, metres. */
 const SIDE_REACH = 16;
