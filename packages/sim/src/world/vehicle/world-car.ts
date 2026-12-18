@@ -5,7 +5,7 @@ import { driveHeightAt, driveHighestIn, lowestDriveHeightAt, overWater, ownFloor
 import type { GroundField } from "../ground";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, outlineOverlaps, pushCircleOut } from "../solids";
-import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
+import { type V3, add, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
 import { DRIVE_OVER, restOf, roofOf } from "./body";
 import { driveModeOf } from "./drive-mode";
 import { setDown } from "./righting";
@@ -213,9 +213,10 @@ export interface TrafficHit {
 /**
  * The body against the street's vehicles (kinematic: they stop before anyone in their way, ADR-0050):
  * each of the body's circles kept out of their footprint grown by its radius, the car moved by the
- * deepest push; the speed into them, relative to theirs (their `v` along their heading), lost, as off
- * a wall moving with them. The hit's energy is shared by the two bodies' masses in a crash (ADR-0130 §1,
- * stage 2): the car takes its share; the vehicle drives on as it did (its share waits for stage 3).
+ * deepest push; the speed into them is relative to theirs (their `v` along their heading). The hit is
+ * shared by the two bodies' masses in a crash (ADR-0130 §1, stage 2): the car takes its share of the
+ * energy and its change of speed, v · mB / (mA + mB) with a wall's bounce; the vehicle drives on as it
+ * did (its share waits for stage 3).
  */
 export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): TrafficHit => {
   let hit: TrafficHit = { speed: 0, other: null, energy: 0 };
@@ -242,8 +243,11 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
     pushAside(car, scale(best.n, best.depth));
     const into = dot(sub(car.vel, v3(tx * st.v, 0, tz * st.v)), best.n);
     if (into < 0) {
-      car.vel = sub(car.vel, scale(best.n, into * (1 + BOUNCE)));
-      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: crashShares(CRASH_SPEC[car.model].mass, massOf(v), -into).a };
+      // Her car's change of speed by the masses (the user's decision of 18.12), with a wall's bounce: an equal car
+      // head on leaves her about still, as it did against the vehicle standing (an infinite mass bounces as a wall).
+      const share = crashShares(CRASH_SPEC[car.model].mass, massOf(v), -into);
+      car.vel = add(car.vel, scale(best.n, share.dvA * (1 + BOUNCE)));
+      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a };
     }
   }
   return hit;

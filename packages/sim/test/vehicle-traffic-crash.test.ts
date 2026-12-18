@@ -13,7 +13,9 @@ import { teleportPlayer } from "./helpers";
  * A car into a vehicle of the traffic (ADR-0130 stage 2), on the determinism test's floor, east of its buildings: the
  * hit counts the speed relative to the vehicle (its `v` along its heading), and the car takes its share of the
  * crash's energy by the masses of the two bodies, so running into a car driving 45 km/h at 50 does no damage, two
- * equal cars head on at 50 km/h each damage hers as a wall at 50 does, and a heavier one head on the more.
+ * equal cars head on at 50 km/h each damage hers as a wall at 50 does, and a heavier one head on the more. Her change
+ * of speed is shared alike (the user's decision of 18.12): head on into an equal car she is left about still, not
+ * thrown back at 65 km/h as off a wall coming at 50.
  */
 type Car = Entity & { car: CarState };
 type Vehicle = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
@@ -25,13 +27,17 @@ interface Crash {
   damage: number;
   hits: number[];
   wall: number;
+  /** Her speed (km/h) along her heading, north, at the end of the step of the first hit: below zero, backwards. */
+  after: number;
+  /** The distance (m) between the two bodies' centres at the end of that step and of each of the 10 after it. */
+  gaps: number[];
 }
 
 /**
  * Her `sedan` sent north at `kmh` along the floor's east side, a vehicle `model` of the traffic driving at `theirs`
  * km/h `gap` m ahead (north, or head on south with `head`), moved along its heading each step as the traffic drives.
  */
-const crash = (kmh: number, model: VehicleModel, theirs: number, gap: number, head: boolean): Crash => {
+const run = (kmh: number, model: VehicleModel, theirs: number, gap: number, head: boolean): Crash => {
   const sim = Simulation.create({ seed: 7, chunks: FLOOR, crowd: "off", traffic: "off" });
   teleportPlayer(sim, FLOOR_START);
   sim.step();
@@ -59,12 +65,25 @@ const crash = (kmh: number, model: VehicleModel, theirs: number, gap: number, he
   sim.bus.on("VehicleHit", (h) => {
     if (h.vehicleId === e.id && h.other === id) hits.push(h.energy);
   });
+  let after = Number.NaN;
+  const gaps: number[] = [];
   for (let i = 0; i < 120; i++) {
     // Kinematic, as the traffic drives (ADR-0050): on along its heading, whatever it hit.
     vehicle.position = { x: vehicle.position.x + Math.sin(yaw) * v * SIM_DT, y: vehicle.position.y, z: vehicle.position.z + Math.cos(yaw) * v * SIM_DT };
     sim.step();
+    if (hits.length > 0 && Number.isNaN(after)) after = e.car.vel.z * 3.6;
+    if (hits.length > 0 && gaps.length < 11) gaps.push(Math.hypot(vehicle.position.x - e.car.pos.x, vehicle.position.z - e.car.pos.z));
   }
-  return { damage: e.car.damage, hits, wall: wallEnergy("sedan", kmh / 3.6) / wreckEnergy("sedan") };
+  return { damage: e.car.damage, hits, wall: wallEnergy("sedan", kmh / 3.6) / wreckEnergy("sedan"), after, gaps };
+};
+
+/** Each crash run once for the file's tests (a world on the floor some seconds to make). */
+const runs = new Map<string, Crash>();
+const crash = (kmh: number, model: VehicleModel, theirs: number, gap: number, head: boolean): Crash => {
+  const key = [kmh, model, theirs, gap, head].join();
+  const done = runs.get(key) ?? run(kmh, model, theirs, gap, head);
+  runs.set(key, done);
+  return done;
 };
 
 describe("a car into a vehicle of the traffic (ADR-0130 stage 2)", () => {
@@ -79,11 +98,34 @@ describe("a car into a vehicle of the traffic (ADR-0130 stage 2)", () => {
     const equal = crash(50, "sedan", 50, 3, true);
     expect(equal.hits.length).toBeGreaterThan(0);
     // A wall at 50 km/h: (50 / 87.6)², some 0.33; the closing speed is that of the step of the hit, a little under.
-    expect(equal.damage).toBeGreaterThan(0.85 * equal.wall);
-    expect(equal.damage).toBeLessThan(1.02 * equal.wall);
+    const first = (c: Crash): number => (c.hits[0] ?? 0) / wreckEnergy("sedan");
+    expect(first(equal)).toBeGreaterThan(0.85 * equal.wall);
+    expect(first(equal)).toBeLessThan(1.02 * equal.wall);
+    // The vehicle drives on (kinematic until stage 3) and pushes her still car on: a few hits after, at the speed
+    // she has not taken, some a sixth of the crash's.
+    expect(equal.damage).toBeLessThan(1.25 * equal.wall);
     // Head on into a 3.2 t delivery van: her share mB / (mA + mB) of ½ μ (100 km/h)², some twice a wall's at 50.
     const van = crash(50, "delivery", 50, 3, true);
-    expect(van.damage).toBeGreaterThan(1.6 * equal.damage);
-    expect(van.damage).toBeLessThan(2.4 * equal.damage);
+    expect(first(van)).toBeGreaterThan(1.6 * first(equal));
+    expect(first(van)).toBeLessThan(2.4 * first(equal));
+    expect(van.damage).toBeLessThan(1.25 * 2.4 * equal.wall);
+  });
+
+  it("changes her speed by the masses: about still off an equal car head on, back slower than 50 km/h off a van", () => {
+    // 50 + 50 km/h into a sedan: 1.15 (a wall's bounce) of half the 100 km/h between them, some 7.5 km/h back (it was
+    // 65 against the vehicle as a wall, and 7.5 against a vehicle standing before stage 2).
+    const equal = crash(50, "sedan", 50, 3, true);
+    expect(Math.abs(equal.after)).toBeLessThan(12);
+    // Into a 3.2 t delivery van: 1.15 of 3.2 / 4.55 of 100 km/h, some 31 km/h back.
+    const van = crash(50, "delivery", 50, 3, true);
+    expect(van.after).toBeLessThan(equal.after - 15);
+    expect(van.after).toBeGreaterThan(-50);
+    // Running at 50 into a car driving 45: 1.15 of half the 5 km/h between them taken, as about before.
+    const rear = crash(50, "sedan", 45, 0.05, false);
+    expect(rear.after).toBeGreaterThan(44);
+    expect(rear.after).toBeLessThan(50);
+    // Never into the vehicle driving on: the bodies no closer in the steps after the hit than the push left them.
+    for (const c of [equal, van, rear]) for (const g of c.gaps) expect(g).toBeGreaterThan(c.gaps[0]! - 0.005);
   });
 });
+
