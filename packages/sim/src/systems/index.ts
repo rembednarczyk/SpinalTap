@@ -16,7 +16,7 @@ import { interactionSystem } from "./interaction-system";
 import { interiorSystem } from "./interior-system";
 import { interpolationSystem } from "./interpolation-system";
 import { ladderSystem } from "./ladder-system";
-import { coverSystem } from "./cover-system";
+import { createCoverSystem } from "./cover-system";
 import { itemSystem } from "./item-system";
 import { movementSystem } from "./movement-system";
 import { playerControlSystem } from "./player-control-system";
@@ -161,7 +161,7 @@ export const createSystems = (): readonly System[] => [
   sniperAiSystem,
   createCivilianAiSystem(),
   escortAiSystem,
-  coverSystem,
+  createCoverSystem(),
   elevatorSystem,
   doorSystem,
   shuttleSystem,
