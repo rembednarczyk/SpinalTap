@@ -4920,12 +4920,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Runda 4 18.12, d106f114: dziedziniec Chopina 6 po G-1546 ma 413,7 m², ponad ISLAND_MAX 400 w graph-bands.ts islands(), więc trafił do reguły okrywy (asfalt jako goła ziemia). Próg 420 (w mieście między 400 a 420 m² tylko ta wysepka, następna 431 m²); chodnik 262,6 + 142,6 m² wraca, przepada 122 m² trawy z ortofoto. Uwaga: sztywny próg jest kruchy; trwalsza reguła: wysepka w całości, trawa tam, gdzie okrywa pokazuje zieleń.
 - Weryfikator r4 18.12: PRZYJĘTE. Zmienia się tylko kafel -2_-1, jeden rekwizyt, index.json; znika 14 kluczy gołej ziemi. Nowy klucz nie podany przez autora: sidewalk-gap chopina-0-0 -362,-175 (0,50 m bez chodnika w paśmie, zastępuje sidewalk-step). Baza skanu -2_-1: 24 nowe klucze (głównie G-1546) do decyzji przed PR. ISLAND_MAX 420 ma ok. 11 m² zapasu do następnej wysepki (431 m²); utrata 122 m² trawy zgodna z regułą (greenShare 0,30 < 0,5).
+- Kurator 18.12: PRZYJĘTE Z UWAGAMI; chodnik zgodny z ortofoto (kostka 55%, asfalt 27%), ale 122 m² trawy przy zachodniej ścianie znika: G-1605 / T-428.
 
 ### G-1592 Szczeliny nawierzchni przy końcach przedłużenia ulic po G-1546
 - Ważność: S4 · Zasięg: Krakowskie x -260..-240, Chopina/Karłowicza, Podzamcze zach. jezdnia, Plac Zamkowy, Biernackiego, Al. Solidarności, Prusa, Al. Unii Lubelskiej, Turystyczna, Mełgiewska, Rondo Dmowskiego
 - Opis: G-1546 przesunął oś ku BDOT10k (geometria celowa, np. Podzamcze 1081,7 → 1083,5 przy BDOT10k 1083,2). Na końcach przedłużeń zostają szczeliny nawierzchni, zwykle 0-3 m², Podzamcze 41 m², Krakowskie 10 m². Klucze idą do bazy skanu z tym ID (kurator chopina-fix 18.12).
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
+- Kurator 18.12 (chopina-fix r4): do bazy z ID G-1592: ground-strip-gap chopina-1-0 -350,-120, -260,-80, -260,-60, -250,-60; landuse-bare -280,-80; sidewalk-gap -357,-111 i -362,-175.
 
 ### G-1593 Bieg Seki w trybie walki na pięści przechyla postać pod kątem
 - Ważność: S3 · Zasięg: Seki, tryb walki wręcz (pięści), bieg; pozostałe animacje walki bez uwag
@@ -5013,6 +5015,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po 40 klatkach szybkiego ruchu (4 m na klatkę) zostają 4 komórki czekające na siatki bliskie, także na main; do sprawdzenia, czy budowanie nie jest zablokowane. Zgłoszenie weryfikatora G-1599 18.12, scratchpad v-g1599-sonda.txt.
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
+
+### G-1605 Chopina 6: trawniki z ortofoto przy zachodniej ścianie leżą jako chodnik
+- Ważność: S4 · Zasięg: Chopina 6, dziedziniec (x -368..-361, z -184..-241), T-428
+- Opis: Po G-1591 (ISLAND_MAX 420) wysepka idzie w całości chodnikiem; dwa trawniki ok. 122 m² (z -184..-199 i -218..-241) wyraźne na nalocie 2025-04 (w r3 79% zieleni) giną. Poprawka trwalsza niż próg: islands() kładzie wysepkę w całości i dokłada trawę na płatach zieleni z nakładki. Proponowana kontrola skanu island-green-paved (płat zieleni >= 4 m² pod chodnikiem wysepki; baza 1 miejsce). Zgłoszenie kuratora 18.12, scratchpad topo-chopina-r4-raport.md.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
