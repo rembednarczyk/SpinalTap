@@ -1254,4 +1254,4 @@ Decyzje z 7 dni do 17.12 (65):
 - T-398 · Podwale, Targ „Pod Zamkiem” w65351889 (`amenity=marketplace`, x 825,7–944, z −3… · do poprawy
 - T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
 - T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
-- T-401 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
+- T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
