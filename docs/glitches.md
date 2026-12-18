@@ -4377,7 +4377,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1481 Wczytanie zapisu w fazie peek: obraz skacze z częściowej osłony do żadnej
 - Ważność: S4 · Zasięg: ADR-0129 e2, wczytanie gry
 - Opis: Weryfikator #1823: komponent cover poza zapisem odtwarza się tylko z fazy hide; w peek go nie ma, przy wejściu t = kuc zamiast wartości sprzed zapisu. Różnica poniżej 0,4 s.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1482 ADR-0129: brak e2e W-3 ze strzelcem w osłonie i obejrzanej migawki
@@ -4467,6 +4467,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kurator #1824 (18.12): promień narysowanej korony to w medianie 1,47 zasięgu korony bliźniaka GUGiK (1015 drzew z bliźniakiem); latarnie poza prawdziwą koroną wpadają w narysowaną (T-404). Następczy G-267: szerokość korony z GUGiK zamiast 0,27 × wysokość. Proponowana kontrola skanu crown-wider-than-gugik (promień > 1,3 zasięgu bliźniaka w 3 m), baza 570.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
+
+### G-1497 Wczytanie osłony w hide w trakcie wchodzenia i w wait tuż po leave: przeskok obrazu
+- Ważność: S4 · Zasięg: sim cover-system, ADR-0129 zapis
+- Opis: Fixer G-1481 (18.12): (1) wczytanie w hide w trakcie wchodzenia daje t = kuc, a prawdziwe t jest mniejsze (kuc rośnie w 0,3 s, t w 0,5 s): przeskok do ok. 0,3 przez najwyżej 0,5 s; (2) wczytanie w wait tuż po leave() gubi gasnący komponent (do 0,4 s), tactic.cover.point usunięty, odtworzenie wymaga zmiany zapisu; (3) peek kroki 18–22 (kuc 0, t do 0,21) też wymagają zapisu t.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
