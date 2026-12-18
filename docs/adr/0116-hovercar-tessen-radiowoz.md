@@ -1047,3 +1047,19 @@ Czego etap 8d2 nie sprawdził i co zostaje:
 - **Odjazd:** 5 m liczy się od postoju, przesuniętego o to, o ile auto ruszyło bez niej: flaga pamięta miejsce przy wysiadaniu (`leftCar`), a `satDown` na końcu aktu wsiadania przesuwa punkt odniesienia tylko, gdy auto stoi ponad 0,3 m dalej. Odcinki jazdy z wysiadaniem się sumują (poprawka r2: wcześniej każde wsiadanie zerowało odległość). `droveOff` nie działa w trakcie aktu.
 - **Strzał:** `vandalism` daje tylko linia zakończona na geometrii, a nie na postaci stojącej przy aucie.
 Testy w `sim/test/police-vandalism`, każdy pada bez swojej poprawki. Test strażnika, który walczy i nie dzwoni, jest kontrolny: przechodzi też przed 8d2.
+
+## Etap 6d (plan, 18.12): krąg szukania na minimapie
+Jeden z punktów „Zostaje” po 6c: §5 mówi, że jak w Watch Dogs minimapa pokazuje krąg szukania 150 m wokół `lastKnown`. Wzorzec: Watch Dogs (krąg poszukiwań, z którego graczka ucieka, by zgubić pościg) i szukanie w GTA V, gdzie minimapa pokazuje obszar przeczesywany przez policję.
+
+**Stan przed zmianą** (odczyt kodu 18.12): minimapa pokazuje przy szukaniu tylko sylwetkę w `lastKnown` (`HeatHud.lastKnownVm`, z ostatniego `HeatChanged`). `HeatChanged` niesie `searching`, `lastKnown` i `faction`, a stan heat (`domain.heat`: `level`, `faction`, `searching`, `lastKnown`) jest w zapisie (v23, G-179). Presenter czyta jednak tylko zdarzenie, więc po wczytaniu gry w trakcie szukania nic nie wie do następnej zmiany poziomu.
+
+**Plan:**
+1. Stała `HEAT_SEARCH_RADIUS = 150` w `core/crime/rules.ts` obok `HEAT_SEARCH_SECONDS`, żeby przyszłe przeczesywanie pasów w `sim` brało ten sam promień. Kontrakty (`core/src/{ports,events,commands}`) bez zmian: UI dostaje dane przez presenter `app`, który czyta `domain.heat` (`Wave1Hooks.domain`).
+2. Widok: nowe pole sklepu UI `searchArea` (`{ x, z, radius } | null`, typ `SearchAreaVm` w `hud-vm.ts`), liczone w `HeatHud` z `domain.heat`: jest tylko przy `level > 0`, `searching`, `faction === "tessen"` i `lastKnown`; środek przyciągnięty do 0,5 m jak sylwetka.
+3. Minimapa rysuje krąg w przestrzeni świata (jak trasa GPS) pod markerami: wypełnienie i przerywany obrys w kolorze `--tok-threat` istniejącej palety (z wariantami dla daltonistów), grubość obrysu stała na ekranie przy zoomie. Bez nowych tekstów dla gracza (tytuł `<title>` z istniejącym kluczem `map.lastKnown` nie jest potrzebny; krąg nie ma podpisu).
+
+**Kryteria przyjęcia:**
+- test sesji bez renderera: heat Tessen w szukaniu daje `searchArea` 150 m w `lastKnown`; kontakt (`searching: false`), koniec pościgu (heat 0) i heat innej frakcji dają `null`; stan wczytany z `domain.heat` bez żadnego `HeatChanged` też daje krąg;
+- test komponentu: minimapa z `searchArea` rysuje okrąg o promieniu `150 · k` w środku `lastKnown` względem widoku, bez niego nie rysuje;
+- zapis bez zmiany schematu, `sim` bez zmian, złote hashe bez zmian;
+- zrzut minimapy z kręgiem, jeśli e2e pozwala go zrobić; inaczej wpis w „Czego nie sprawdzono”.
