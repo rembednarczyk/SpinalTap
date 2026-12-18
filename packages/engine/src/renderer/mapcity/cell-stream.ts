@@ -13,6 +13,8 @@ export interface MapLod {
 /** Near meshes built per frame at most: streaming detail in never stalls a frame for long. */
 const NEAR_BUILDS_PER_FRAME = 2;
 
+const distance = (cell: Cell, eye: Vec3): number => Math.hypot(distanceToBox(eye.x, eye.z, cell.bounds), Math.max(eye.y - 2, 0));
+
 /**
  * Levels of detail of the cells from the camera (ADR-0044): near meshes built a few per frame
  * and dropped far behind, the rest shown by distance. Returns the near cells still waiting.
@@ -21,7 +23,7 @@ export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, build
   let builds = 0;
   let waiting = 0;
   for (const cell of cells) {
-    const d = Math.hypot(distanceToBox(eye.x, eye.z, cell.bounds), Math.max(eye.y - 2, 0));
+    const d = distance(cell, eye);
     const wantNear = d < lod.near + (cell.lod === "near" ? 15 : 0);
     // A cell waiting to build again (`MapCity.flush`) builds its detail from its new frames, not its old ones.
     if (wantNear && (cell.nearDirty || !cell.near) && cell.frames.length > 0 && !cell.dirty) {
@@ -43,4 +45,18 @@ export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, build
     cell.water?.setEnabled(d < lod.ground);
   }
   return waiting;
+};
+
+/**
+ * The cells as the camera at `eye` would have built them from scratch (G-1599): the near meshes it does not want go,
+ * not kept as those left behind in play are (up to twice `lod.near`), and no cell is near by the margin of one that was.
+ * After a clear whose views came back as built (G-1121), so the game does not keep what the title's camera had built.
+ */
+export const forgetNear = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod): void => {
+  for (const cell of cells) {
+    cell.lod = "off";
+    if (!cell.near || distance(cell, eye) < lod.near) continue;
+    cell.near.dispose(false, false);
+    cell.near = null;
+  }
 };

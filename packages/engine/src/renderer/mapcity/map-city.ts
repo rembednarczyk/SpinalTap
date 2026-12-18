@@ -9,7 +9,7 @@ import { CellBuilder } from "./cell-builder";
 import { CellQueue } from "./cell-queue";
 import { SiteTexts, siteBoardSpots } from "./construction/site-signs";
 import { FaraHoloState, faraHoloSpot } from "./fara-holo-signs";
-import { type MapLod, streamCells } from "./cell-stream";
+import { type MapLod, forgetNear, streamCells } from "./cell-stream";
 import { landmarkAt } from "./landmarks";
 import { type CellLod, MapCells, cellMeshes } from "./map-cells";
 import { closeOff } from "./interior-mode";
@@ -92,6 +92,11 @@ export class MapCity {
   private readonly furnitureBoxes = new Map<EntityId, Box2>();
   /** The cells due to build again, all at once or nearest first in a frame's slice (ADR-0115 commit 5). */
   private readonly queue: CellQueue;
+  /**
+   * The next update forgets the detail another camera had built (G-1599): the near meshes and the detail its camera
+   * does not want, as the city built from scratch round it would have none (`forgetNear`, `StreetProps.forgetDetail`).
+   */
+  forgetDetail = false;
 
   constructor(private readonly deps: MapCityDeps) {
     this.look = new MapLook(deps);
@@ -280,6 +285,11 @@ export class MapCity {
   update(dt: number, eye: Vec3, frozen: boolean, keep: Box2 | null = null, focus: Vec3 = eye, names: Vec3 = focus): void {
     this.look.update(dt, frozen);
     if (this.names.focus(names.x, names.z)) this.names.mark(this.cells.values());
+    if (this.forgetDetail) {
+      this.forgetDetail = false;
+      forgetNear(this.cells.values(), eye, this.lod);
+      this.furniture.current?.forgetDetail(eye);
+    }
     this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []));
     this.furniture.current?.update(eye);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
