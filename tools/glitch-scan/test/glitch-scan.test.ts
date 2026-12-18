@@ -132,6 +132,8 @@ import { bollardBlocksMouth, kerbBollardDoubleRow, kerbBollardGap } from "./kerb
 import { inRowArea } from "../../osm-import/src/props-kerb-lines.ts";
 import { CHURCH_SURFACE, churchesOverSurface, landmarksAtDefaultHeight, towersAtDefaultHeight, towersSkipped } from "./landmark-heights";
 import { BUILDING_SURFACE, buildingsOverSurface } from "./surface-heights";
+import { heightUnderNmpt } from "./height-nmpt";
+import { chmAt, loadChms } from "../../gugik/src/nmpt.ts";
 import { heightsOffLod1, landmarksOffLod1, levelsTagLost, lod1Under } from "./height-lod1";
 import { flatOverLod2Roof, lod2RidgeAcross, lod2SliverEaves, lod2Under } from "./roof-lod2";
 import { bandAcross, lampsOnSteps, stepsNarrowerThanWalls } from "./steps-walls";
@@ -183,7 +185,7 @@ import { ENTRANCE_REACH, loadEntrances } from "../../osm-import/src/props-doors.
 import { ENTRANCE_ROOM, KEEPS_OFF_ENTRANCES } from "../../osm-import/src/props-entrances.ts";
 import { SHAPES } from "../../osm-import/src/props-kinds.ts";
 import { addressOf } from "../../osm-import/src/labels.ts";
-import { geoToWorld } from "../../osm-import/src/project.ts";
+import { geoToWorld, worldToPuwg } from "../../osm-import/src/project.ts";
 import { cityVenueBoards } from "../../osm-import/src/venue-boards.ts";
 import { CROWD_LANES, CROWD_SPOTS } from "../../../packages/sim/src/content/crowd";
 import { ACTIVITY_SPOTS } from "../../../packages/sim/src/content/activity-spots";
@@ -1994,6 +1996,11 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "church-over-nmpt": () => churchesOverSurface(CHURCH_SURFACE, MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)))),
   /** A measured building whose middle of the roof stands over 4 m above the surface model's median in its outline (G-708, T-269). */
   "height-vs-nmpt": () => buildingsOverSurface(BUILDING_SURFACE, MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)))),
+  /** A building from 200 m² whose surface model's p90 (NMPT less NMT, `data/gugik/nmpt`) stands over 6 m above its top (G-1548, `height-nmpt.ts`). */
+  "height-under-nmpt": () => {
+    const chms = loadChms();
+    return heightUnderNmpt(MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b))), worldToPuwg, (e, n) => chmAt(chms, e, n));
+  },
   /**
    * A building off its GUGiK LoD1 2024 height by more than 3 m (ADR-0077 step 3, `height-lod1.ts`):
    * matched at IoU 0.7 and more, not among the import's exceptions (churches, towers, the listed
