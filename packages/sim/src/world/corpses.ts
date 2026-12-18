@@ -15,20 +15,22 @@ interface Queued {
 }
 
 /**
- * The corpses the rules count: dead (`downed.dead`), not on her shoulder and not in a hiding place
- * (the exceptions of stage E5 come in there too), in the world and asleep, the oldest first.
+ * The corpses the rules count: dead (`downed.dead`), not on her shoulder, not in a hiding place and
+ * not of the story (ADR-0119 E5: `keepCorpse`, asleep known by its key), in the world and asleep,
+ * the oldest first.
  */
 const queue = (ctx: SimContext): Queued[] => {
   const out: Queued[] = [];
   for (const e of ctx.world.with("downed")) {
     const d = e.downed;
-    if (!d.dead || d.carried || d.hidden) continue;
+    if (!d.dead || d.carried || d.hidden || e.keepCorpse) continue;
     out.push({ tick: d.death?.tick ?? 0, id: e.id, key: e.key ?? "", world: e });
   }
   const flags = ctx.state.domain.flags;
+  const sleepers = ctx.streamer.sleepers;
   for (const s of ctx.streamer.dormantSnapshots()) {
     const d = s.downed;
-    if (!d?.dead || d.carried || d.hidden) continue;
+    if (!d?.dead || d.carried || d.hidden || sleepers.keepsCorpse(s.key)) continue;
     out.push({ tick: d.death?.tick ?? 0, id: ctx.streamer.entityIds.idOf(s.key, flags) ?? Number.MAX_SAFE_INTEGER, key: s.key, world: null });
   }
   return out.sort((a, b) => a.tick - b.tick || a.id - b.id || a.key.localeCompare(b.key));

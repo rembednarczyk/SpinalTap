@@ -532,6 +532,178 @@
       }
     },
     {
+      "slug": "podwale",
+      "rect": {
+        "minX": 760,
+        "minZ": -240,
+        "maxX": 1120,
+        "maxZ": 160
+      },
+      "bytes": 41840,
+      "cells": [
+        "podwale-0-0",
+        "podwale-1-0",
+        "podwale-0-1",
+        "podwale-1-1"
+      ],
+      "tiles": [
+        {
+          "cell": "podwale-0-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-0-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-0-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-1-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-1-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-1-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-0-1",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-0-1",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-0-1",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-1-1",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-1-1",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "podwale-1-1",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        }
+      ],
+      "samples": {
+        "none": 0,
+        "green": 252372,
+        "paving": 191633,
+        "asphalt": 56183,
+        "shadow": 2213,
+        "unknown": 1283,
+        "canopy": 64396,
+        "canopyHard": 7920
+      }
+    },
+    {
       "slug": "podzamcze",
       "rect": {
         "minX": 520,

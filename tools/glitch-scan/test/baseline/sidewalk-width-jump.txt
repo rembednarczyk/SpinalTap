@@ -177,6 +177,26 @@ nabrzeze-1-1 2571,312
 nabrzeze-1-1 2613,323
 nabrzeze-1-1 2617,326
 nabrzeze-1-1 2521,352
+podwale-0-0 795,-125
+podwale-1-0 1002,-238
+podwale-1-0 1003,-234
+podwale-1-0 1014,-155
+podwale-1-0 994,-148
+podwale-1-1 1033,-23
+podwale-1-1 1046,75
+podwale-1-1 1046,76
+podwale-1-1 1028,83
+podwale-1-1 1029,91
+podwale-1-1 1030,94
+podwale-1-1 1049,96
+podwale-1-1 1030,98
+podwale-1-1 1049,98
+podwale-1-1 1030,99
+podwale-1-1 1030,103
+podwale-1-1 1051,110
+podwale-1-1 1032,117
+podwale-1-1 1060,152
+podwale-1-1 1038,159 *2
 podzamcze-0-0 558,165
 podzamcze-0-0 626,169
 podzamcze-0-0 627,182
@@ -243,6 +263,7 @@ podzamcze-1-2 807,725
 podzamcze-1-2 771,729
 podzamcze-1-2 739,735
 podzamcze-1-2 875,765
+podzamcze-2-0 1039,166
 podzamcze-2-0 1048,229
 podzamcze-2-0 989,302
 podzamcze-2-0 952,311
@@ -288,5 +309,5 @@ stare-miasto-0-1 556,95
 stare-miasto-1-0 627,-213
 stare-miasto-1-0 634,-133
 stare-miasto-1-0 681,-118
-stare-miasto-1-1 756,3
+stare-miasto-1-1 741,138
 stare-miasto-1-1 742,139

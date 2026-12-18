@@ -1,4 +1,4 @@
-/** The source the sample cards of `tools/mapa/test` cite (its lines are the test's: do not move them). */
+/** The source the sample cards of `tools/mapa/test` cite (a citation names the file and the symbol, no line). */
 export const alfa = 1;
 
 export function beta(): number {

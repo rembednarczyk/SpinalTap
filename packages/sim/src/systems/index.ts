@@ -16,6 +16,7 @@ import { interactionSystem } from "./interaction-system";
 import { interiorSystem } from "./interior-system";
 import { interpolationSystem } from "./interpolation-system";
 import { ladderSystem } from "./ladder-system";
+import { createCoverSystem } from "./cover-system";
 import { itemSystem } from "./item-system";
 import { movementSystem } from "./movement-system";
 import { playerControlSystem } from "./player-control-system";
@@ -40,10 +41,12 @@ import { createCrowdSystem } from "./crowd-system";
 import { activitySystem } from "./activity-system";
 import { createTrafficSystem } from "./traffic-system";
 import { patrolWatchSystem } from "./police-patrol-system";
+import { policeArmedSystem } from "./police-armed";
 import { createVehicleSystem } from "./vehicle-system";
 import { policeCallSystem } from "./police-call-system";
 import { takedownSystem } from "./takedown-system";
 import { carrySystem } from "./carry-system";
+import { createScoutDroneSystem } from "./scout-drone-system";
 import { difficultySystem } from "../world/difficulty";
 
 export { aimSpreadOf, fireShot, GUNFIRE_INTERRUPT_RADIUS, NPC_CRIT } from "./combat-system";
@@ -85,6 +88,7 @@ export {
 } from "./player-control-system";
 export { FALL_DAMAGE_PER_METRE, FALL_SAFE_HEIGHT, GRAVITY, HARD_LANDING_HEIGHT, MANTLE_REACH, MANTLE_TIME, fallDamage } from "./movement-system";
 export { CLIMB_SPEED, grabLadder } from "./ladder-system";
+export { ENTER_COVER_TIME, EXIT_COVER_TIME } from "./cover-system";
 export {
   DASH_COOLDOWN,
   DASH_EXIT_SPEED,
@@ -101,7 +105,8 @@ export {
 export { createBodySystem, cyberCapacityOf } from "./body-system";
 export { doorForcedFlag, doorSnapshots, doorSystem, forceDoor, restoreDoors } from "./door-system";
 export { shuttleProgress, shuttleSystem } from "./shuttle-system";
-export { CARRY_REACH, CARRY_SPEED, HIDE_REACH, bodyCandidate, carriedBody, carrySystem, hideSpotNear } from "./carry-system";
+export { CARRY_REACH, CARRY_SPEED, bodyCandidate, carriedBody, carrySystem } from "./carry-system";
+export { HIDE_REACH, TRUNK_REACH, stowageNear } from "../world/stowage";
 export { GRAB_TIME, TAKEDOWN_BACK_CONE, TAKEDOWN_REACH, TAKEDOWN_TIME, takedownCandidate, takedownDistance, takedownSystem } from "./takedown-system";
 
 /**
@@ -133,6 +138,8 @@ export { GRAB_TIME, TAKEDOWN_BACK_CONE, TAKEDOWN_REACH, TAKEDOWN_TIME, takedownC
  * the traffic, which sees the car where this step left it.
  * ADR-0066: the difficulty first, so a profile that waited for the end of a fight is in force for
  * the whole of the next step.
+ * ADR-0129: the cover after the AI (it reads the gunners' cover tactic of this step), before the
+ * movement.
  */
 export const createSystems = (): readonly System[] => [
   difficultySystem,
@@ -154,6 +161,7 @@ export const createSystems = (): readonly System[] => [
   sniperAiSystem,
   createCivilianAiSystem(),
   escortAiSystem,
+  createCoverSystem(),
   elevatorSystem,
   doorSystem,
   shuttleSystem,
@@ -163,6 +171,10 @@ export const createSystems = (): readonly System[] => [
   createVehicleSystem(),
   createTrafficSystem(),
   patrolWatchSystem,
+  // Tessen's scout drones fly over her before the crime system asks who sees her (ADR-0116 stage 7b).
+  createScoutDroneSystem(),
+  // A weapon in her hand before Tessen's patrol: the warning, the check after it, the report (ADR-0116 stage 8d1).
+  policeArmedSystem,
   activitySystem,
   weaponSystem,
   meleeSystem,

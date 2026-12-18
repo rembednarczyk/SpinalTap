@@ -21,6 +21,9 @@ type Car = Entity & { car: CarState };
 /** Her cars: Tessen's patrol car standing empty is none of hers (ADR-0116 §6, under her cars' ids), it stands again with its chunk. */
 const cars = (world: World<Entity>): Car[] => [...(world.with("car").entities as Car[])].filter((c) => c.id >= PLAYER_CAR_ID_BASE).sort((a, b) => a.id - b.id);
 
+/** Her cars' ids, oldest first: the order a save keeps them in (`restoreCars` numbers them so). */
+export const savedCarIds = (world: World<Entity>): EntityId[] => cars(world).map((c) => c.id);
+
 /** The id for her next car: past the highest of those in the world (a load brings them back under theirs). */
 export const nextCarId = (world: World<Entity>): EntityId => cars(world).reduce((id, c) => Math.max(id, c.id + 1), PLAYER_CAR_ID_BASE);
 
@@ -49,6 +52,7 @@ export const carSnapshotOf = (e: Car): CarSnapshot => {
     still: c.still,
     ...(c.hold ? { hold: v(c.hold) } : {}),
     ...(c.damage > 0 ? { damage: c.damage } : {}),
+    ...(c.trunk ? { trunk: true as const } : {}),
     // On repulsors (v55): each pod's compression and the air brake, and the locator while it runs.
     ...(c.hover ? { repulsors: [...c.hover.repulsors], airBrake: c.hover.airBrake } : {}),
     ...(c.locator !== undefined ? { locator: c.locator } : {}),
@@ -92,6 +96,7 @@ export const carOf = (s: CarSnapshot): CarState => {
   c.still = s.still;
   c.hold = s.hold ? v(s.hold) : null;
   c.damage = s.damage ?? 0;
+  if (s.trunk) c.trunk = true;
   if (c.hover) {
     // A car on repulsors as saved (v55); one saved without them hovers from its first step (`newCar`'s state).
     const r = s.repulsors;

@@ -79,6 +79,8 @@ export interface CharacterRig {
   guard: number;
   /** `time` when bare fists last parried a blow (ADR-0125 etap 3, “Outward Block”); absent before. */
   parriedAt?: number;
+  /** `time` when a blow knocked the figure down (ADR-0125 etap 3b, a stagger of `MELEE_KNOCKDOWN`); absent when on its feet. */
+  knockedAt?: number;
   /** Seconds left of a stagger, and its full length; 0 when steady. */
   stagger: number;
   staggerTotal: number;
@@ -111,6 +113,8 @@ export interface CharacterRig {
   roll: number | null;
   /** Off a ladder (ADR-0127, `Transform.ladderOut`): the way out over its top or the drop, and the seconds into it; null otherwise. */
   ladderOut: { readonly kind: "top" | "off"; readonly t: number } | null;
+  /** In cover (ADR-0129, `Transform.cover`): how far in, the speed along it and how low; null outside one. */
+  cover: { readonly amount: number; readonly lateral: number; readonly low: boolean } | null;
   /** 0..1 blend of the jump pose, eased in on take-off and out on landing. */
   airBlend: number;
   /** 0..1 knee dip after landing, stronger after a long drop; decays. */

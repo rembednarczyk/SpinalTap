@@ -1,6 +1,7 @@
 import { deathSink } from "./character-animation";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
 import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
+import { poseKnockdown } from "./clips/knockdown-clips";
 
 /**
  * Seconds at most a kept body lies on its ragdoll before it holds the pose though the ragdoll has
@@ -126,6 +127,8 @@ export class CharacterDeaths {
       return true;
     }
     animateRig(rig, 0, dt);
+    // Killed while knocked down (ADR-0125 etap 3b): it lies on from the knockdown's pose, the death clip only straightens the root.
+    poseKnockdown(rig);
     poseDeathFromClip(rig);
     return false;
   }

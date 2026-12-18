@@ -61,6 +61,8 @@ export const plContent = {
   "prompt.body.hold-carry": "Przytrzymaj: podnieś",
   "prompt.body.drop": "Upuść",
   "prompt.body.hide": "Ukryj",
+  "prompt.body.freezer": "Włóż do zamrażarki",
+  "prompt.body.trunk": "Włóż do bagażnika",
   "prompt.body.no-room": "Brak miejsca, by je odłożyć",
   // Wnętrza (sim `INTERIORS`, ADR-0061).
   "interior.clinic": "Klinika doktora Mori",
@@ -157,11 +159,13 @@ export const plContent = {
   "hook.hack_2": "Pod schodami wieży snajper z dachu cię nie widzi",
   // What the scanner calls a thing (ScanFocusChanged.name).
   "scan.name.camera": "Kamera",
+  "scan.name.drone": "Dron Tessenu",
   "scan.name.vending": "Automat z napojami",
   "scan.name.speaker": "Głośnik",
   "scan.name.neon": "Neon",
   "scan.name.enemy": "Wróg",
   "scan.name.passerBy": "Przechodzień",
+  "scan.name.patrolCar": "Radiowóz",
   // Dialogue speakers who are a role; names stay as they are.
   "speaker.you": "Ty",
   "speaker.ume": "Babcia Ume",

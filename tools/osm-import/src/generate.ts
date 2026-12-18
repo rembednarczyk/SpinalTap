@@ -12,7 +12,7 @@ import { buildingsWithTowers, mappedTowers } from "./building-towers.ts";
 import { type WorldBarrier, chunkBarriers, worldBarriers } from "./barriers.ts";
 import { toAbutments } from "./bridge-ends.ts";
 import { bridgeFills, onCarriagewayDecks } from "./bridge-fill.ts";
-import { type EdgeCut, edgeOutlines, partsWithin } from "./building-edge.ts";
+import { type PlacedCut, edgeOutlines, partsWithin, withEdgeCuts } from "./building-edge.ts";
 import { makeBuilding } from "./buildings.ts";
 import { withCanopies } from "./canopies.ts";
 import { chunkSquares, namedSquares } from "./squares.ts";
@@ -127,7 +127,7 @@ const generateChunk = (
   spec: ChunkSpec,
   src: HeightSource,
   t: ChunkTerrain,
-  buildings: readonly (Area & { readonly edge?: EdgeCut })[],
+  buildings: readonly (Area & { readonly edge?: PlacedCut })[],
   bands: readonly (Band & { box: Rect })[],
   lines: readonly Line[],
   pois: ReturnType<typeof allPois>,
@@ -155,15 +155,18 @@ const generateChunk = (
   let withHoles = 0;
   for (const a of buildings) {
     if (!inRect(centroid(a.edge?.ring ?? a.ring), spec.rect)) continue;
-    const own = a.edge ? partsWithin(parts.get(a.id) ?? [], a.edge.rect) : parts.get(a.id);
-    const r = makeBuilding(a, { src, grid: t.grid, altitude, range: spec.district.defaultLevels, shopPoints, namedPoints, civicPoints, alone, towered }, own, a.edge?.ring);
-    if ("skipped" in r) {
+    // A piece `<id>/<k>` of a building across a seam (T-395) is its source building's: look, height, parts, venues.
+    const id = a.edge?.of ?? a.id;
+    const own = a.edge ? partsWithin(parts.get(id) ?? [], a.edge.rect) : parts.get(id);
+    const made = makeBuilding(id === a.id ? a : { ...a, id }, { src, grid: t.grid, altitude, range: spec.district.defaultLevels, shopPoints, namedPoints, civicPoints, alone, towered }, own, a.edge?.ring);
+    if ("skipped" in made) {
       skipped++;
       continue;
     }
+    const r = id === a.id ? made : { ...made, ok: { ...made.ok, id: a.id } };
     if (a.holes > 0) withHoles++;
-    const crowned = heights.orphans.has(a.id) || (parts.get(a.id)?.length ?? 0) > 0;
-    const lod1 = withLod1Height(r.ok, heights.lod1, crowned, a.edge && a.ring);
+    const crowned = heights.orphans.has(id) || (parts.get(id)?.length ?? 0) > 0;
+    const lod1 = withLod1Height(r.ok, heights.lod1, crowned, a.edge && a.ring, altitude);
     const roofed = withLod2Roof(lod1, {
       ...(heights.lod2 ? { lod2: heights.lod2 } : {}),
       ...(heights.lod1 ? { lod1: heights.lod1 } : {}),
@@ -175,7 +178,7 @@ const generateChunk = (
     const built = withSurfaceTop(roofed);
     // A building cut at the map's edge signs only the venues on its part on the map (G-556).
     const edge = a.edge?.rect;
-    const signs = edge ? venues.get(a.id)?.filter((v) => inRect(v.at, edge)) : venues.get(a.id);
+    const signs = edge ? venues.get(id)?.filter((v) => inRect(v.at, edge)) : venues.get(id);
     const ok = signs?.length ? { ...built, venues: signs.map((v) => venueOut(v, built)) } : built;
     // A building's parts follow it, in its chunk, wherever their own centroids fall.
     out.push(ok, ...r.lifted);
@@ -484,15 +487,11 @@ const generateMap = (
   const kerb = { carParks: areas, busStops: busStopPosts(data, mapLines, areas), aisles: mapLines.filter((l) => isParkingAisle(l.tags)) };
   // A building across the map's edge, centred off it, is cut at the edge rather than dropped (G-556);
   // the whole map's districts, so it is cut the same whichever chunks are built.
-  const cut = edgeOutlines(buildings, DISTRICTS.map((d) => d.rect));
-  const placed = buildings.map((b) => {
-    const edge = cut.get(b.id);
-    return edge ? { ...b, edge } : b;
-  });
+  const placed = withEdgeCuts(buildings, edgeOutlines(buildings, DISTRICTS.map((d) => d.rect)));
   // Walls, fences and hedges (ADR-0077) clear of the buildings, carriageways, steps and the ways through them.
   const barriers = worldBarriers(data, lines, areas, { buildings, bands, lines, ...ruinTops(lod1) });
   const heights = { ...(lod1 ? { lod1: lod1Index(lod1) } : {}), ...(lod2 ? { lod2: lod2Index(lod2) } : {}), orphans: new Set([...orphans].map((p) => p.id)) };
-  const fill = covers && coverFiller(covers, placed.map((b) => ("edge" in b ? b.edge.ring : b.ring)), townPlaces(data, areas, pathLoops(lines), frontages(lines)));
+  const fill = covers && coverFiller(covers, placed.map((b) => b.edge?.ring ?? b.ring), townPlaces(data, areas, pathLoops(lines), frontages(lines)));
   // On the ways as laid: a stretch on a deck over a tunnel is no bank (G-088).
   const steep = steepWays(laidLines.map((l) => l.piece), gridsHeight(terrains));
   // The named squares once for the map (G-084): a chunk takes those whose names stand in it.

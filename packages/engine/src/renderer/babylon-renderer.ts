@@ -17,6 +17,7 @@ import { type QualityTier, WET_PRESETS, qualityTier } from "../npr/quality";
 import { ToonMaterials } from "../npr/toon-material";
 import { Atmosphere } from "./atmosphere";
 import { syncWake } from "./clips/wake-clip";
+import type { CoverPreview } from "./clips/cover-preview";
 import { CharacterActivities } from "./character-activities";
 import { type CharacterDescriptor, CharacterViews, isFallenWeapon } from "./character-views";
 import { CityKitLoader } from "./city-kit-loader";
@@ -54,6 +55,8 @@ export type { GameplayFxEvent } from "./screen-fx";
 export type { MetroRideView } from "./metro-ride";
 
 export interface RendererOptions {
+  /** The followed figure goes in and out of cover on a loop (ADR-0129 stage 1: `?cover=low|high`, nothing in the game sets it yet). */
+  readonly coverPreview?: CoverPreview;
   /**
    * URL of the city kit (ADR-0022). Skinned blocks are drawn from it once it loads; until
    * then, and without it, they are plain boxes.
@@ -105,9 +108,11 @@ const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string
 
 /**
  * What the quality allows the characters: model files in memory (ADR-0076 stage 4b) and the struck's
- * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included.
+ * ragdolls running at once (ADR-0118 stage 2), which lie on the terrain as drawn, its paving included;
+ * and the cover preview when asked for (ADR-0129 stage 1).
  */
-const charactersOf = (tier: QualityTier, map: MapCitySlot) => ({
+const charactersOf = (tier: QualityTier, map: MapCitySlot, coverPreview: CoverPreview | undefined) => ({
+  ...(coverPreview ? { coverPreview } : {}),
   modelFiles: tier.modelFiles,
   ragdolls: {
     budget: tier.ragdolls,
@@ -227,7 +232,7 @@ export class BabylonRenderer implements RenderPort {
       lift: this.map.liftAt,
       rungs: (x, y, z) => rungsNear(this.props.ladderViews(), x, y, z),
       wall: wallProbe(scene, (m) => this.props.isBlocker(m), () => this.wallRay),
-      ...charactersOf(tier, this.map),
+      ...charactersOf(tier, this.map, options.coverPreview),
     });
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
@@ -336,11 +341,13 @@ export class BabylonRenderer implements RenderPort {
     } else if (isCharacter(view) || isFallenWeapon(view)) this.characters.spawn(id, view, t);
     else if (view.kind === "crowd") this.crowd.spawn(id, view, t);
     else if (view.kind === "vehicle") this.vehicles.spawn(id, view, t);
+    // Tessen's scout drones (ADR-0116 stage 7b) among the drones, in their model.
+    else if (view.kind === "drone") this.drones.scout(id, t, true);
     else this.props.spawn(id, view, t);
   }
 
   updateTransform(id: EntityId, t: Transform): void {
-    if (!this.props.move(id, t) && !this.characters.move(id, t) && !this.vehicles.move(id, t)) this.crowd.move(id, t);
+    if (!this.props.move(id, t) && !this.characters.move(id, t) && !this.vehicles.move(id, t) && !this.drones.scout(id, t)) this.crowd.move(id, t);
   }
 
   despawn(id: EntityId, reason: DespawnReason = "removed"): void {
@@ -348,7 +355,7 @@ export class BabylonRenderer implements RenderPort {
     // out clears them at once.
     // Held things leave first: they may sit in the hand of a model that goes back to its pool.
     this.activities.forget(id);
-    if (this.map.despawn(id)) return;
+    if (this.map.despawn(id) || this.drones.scout(id, null)) return;
     if (this.characters.has(id)) this.characters.despawn(id, !this.resetting && reason === "removed" && id !== this.cameraTarget);
     else if (this.crowd.has(id)) this.crowd.despawn(id);
     else if (this.vehicles.has(id)) this.vehicles.despawn(id);
@@ -434,8 +441,12 @@ export class BabylonRenderer implements RenderPort {
     return city !== null && (city.roofOver(x, y, z) || builtRoofOver(x, y, z));
   }
 
-  /** Per-frame presentation update: animation, camera, VFX, rain. Call before scene.render(). */
-  frame(dt: number): void {
+  /**
+   * Per-frame presentation update: animation, camera, VFX, rain. Call before scene.render(). `figures` is the
+   * characters', the crowd's and the cars' clock, the frame's by default; a test's snapshot gives them the
+   * simulation's (ADR-0128 stage 2), so a frozen game holds their walks while the city and the light settle.
+   */
+  frame(dt: number, figures = dt): void {
     this.fx.beginFrame(dt);
     this.cityKit.flush();
     this.props.flush();
@@ -456,9 +467,9 @@ export class BabylonRenderer implements RenderPort {
     const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000);
     if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
     this.metro.update(dt);
-    this.characters.update(dt, this.stage.options.reference);
-    this.crowd.update(dt, this.stage.options.reference);
-    this.vehicles.update(dt);
+    this.characters.update(figures, this.stage.options.reference);
+    this.crowd.update(figures, this.stage.options.reference);
+    this.vehicles.update(figures);
     // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as
     // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
     this.drones.update(dt, this.stage.options.reference || this.loading.stepped, build.slice);

@@ -262,6 +262,8 @@ export const escortEntity = (id: EntityId, key: string, route: readonly [Vec3, .
   velocity: { x: 0, y: 0, z: 0 },
   health: { current: ESCORT_MAX_HP, max: ESCORT_MAX_HP },
   escort: { route },
+  // Mika, of the story (ADR-0119 E5): her corpse stays.
+  keepCorpse: true,
 });
 
 /** Size of a hack job's terminal. */
@@ -298,6 +300,7 @@ export const actorEntity = (id: EntityId, def: ActorDef, chunk: string): Entity 
         : gangerEntity(id, def.spawn, def.spawn.tag, GANGER_MAX_HP, chunk)
       : npcEntity(id, def, chunk);
   if (def.kind === "ganger" && def.territory && e.ai) e.ai = { ...e.ai, territory: def.territory };
+  if (def.corpse === "keep") e.keepCorpse = true;
   const plan = SCHEDULES[def.spawn.key];
   if (plan) e.schedule = { def: plan, own: e.interactable ?? null, pose: null };
   return e;
@@ -398,7 +401,9 @@ const withFight = (e: Entity, s: EntitySnapshot): EntitySnapshot => {
   const gun = gunOf(e);
   const armed = gun ? { ...s, gun } : s;
   const t = e.ai?.tactic;
-  const tactic = t ? { ...armed, tactic: { shots: t.shots, side: t.side, stride: t.stride, rest: t.rest, ...(t.token ? { token: { ...t.token } } : {}) } } : armed;
+  const tactic = t
+    ? { ...armed, tactic: { shots: t.shots, side: t.side, stride: t.stride, rest: t.rest, ...(t.token ? { token: { ...t.token } } : {}), ...(t.cover ? { cover: { ...t.cover } } : {}) } }
+    : armed;
   return e.sniper ? { ...tactic, sniper: { phase: e.sniper.phase, timer: e.sniper.timer, perch: e.sniper.perch } } : tactic;
 };
 
@@ -439,7 +444,9 @@ export const entitySnapshotOf = (e: Entity & { key: string }): EntitySnapshot =>
   // Pinned in the world while its chunk sleeps (G-188): marked, with its time away.
   const pinned = e.ai?.away !== undefined ? { ...sure, away: e.ai.away } : sure;
   // A body (ADR-0065): knocked out or dead, where the player left it.
-  const lying = e.downed ? { ...pinned, downed: bodySnapshotOf(e.downed) } : pinned;
+  const down = e.downed ? { ...pinned, downed: bodySnapshotOf(e.downed) } : pinned;
+  // Getting up after a knockout (ADR-0125 etap 3c): it goes on doing nothing for as long.
+  const lying = e.rising !== undefined ? { ...down, rising: e.rising } : down;
   // Its fight already in her style (ADR-0059 stage 6): a load does not count it again.
   const counted = e.fought ? { ...lying, fought: true as const } : lying;
   // Mid-fight (G-185): an NPC's gun and a sniper's aim go on as they were.
@@ -496,6 +503,11 @@ export const applyEntitySnapshot = (e: Entity, s: EntitySnapshot): void => {
     if (s.suspicion !== undefined) e.ai.suspicion = s.suspicion;
     if (s.away !== undefined) e.ai.away = s.away;
     // No longer a burst than its weapon's: the weapon is the content's, not the save's.
-    if (s.tactic) e.ai.tactic = { ...s.tactic, shots: Math.min(s.tactic.shots, e.ai.burst ?? s.tactic.shots), ...(s.tactic.token ? { token: { ...s.tactic.token } } : {}) };
+    if (s.tactic) {
+      const { cover, ...rest } = s.tactic;
+      e.ai.tactic = { ...rest, shots: Math.min(s.tactic.shots, e.ai.burst ?? s.tactic.shots), ...(s.tactic.token ? { token: { ...s.tactic.token } } : {}), ...(cover ? { cover: { ...cover } } : {}) };
+      // Crouched behind its cover point (ADR-0089 stage 7a): its hitboxes and eye load so.
+      if (cover) e.posture = { crouched: cover.crouch > 0.5, amount: cover.crouch, prevAmount: cover.crouch, sprinting: false, aiming: false, aim: 0, prevAim: 0 };
+    }
   }
 };

@@ -83,6 +83,8 @@ const stage = new Stage(canvas, { reference, quality: renderQuality });
 // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
 // Lublin is drawn to the horizon from the map (ADR-0045): no far city of the old streets.
 const cityOn = params.get("city") !== "off";
+// The cover preview (ADR-0129 stage 1), a developer's mode: the heroine goes in and out of cover on a loop.
+const coverPreview = params.get("cover");
 const renderer = new BabylonRenderer(stage, {
   cityKit: cityOn ? new URL("city/city-kit.glb", document.baseURI).href : null,
   // Facade props (ADR-0058), the CC-BY street furniture (ADR-0063), the vehicles (ADR-0058 stage 4), the drones (stage 7), the still crowd (stage 8), and the capsule room (ADR-0063 stage 3), after the kit; ?city=off leaves them out too.
@@ -92,6 +94,7 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
+  ...(coverPreview === "low" || coverPreview === "high" ? { coverPreview } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = params.get("telemetry") === "1" ? new VehicleTelemetry(stage.scene) : null;
@@ -202,6 +205,12 @@ const applyControls = (s: typeof settings) => {
 let framesDrawn = 0;
 /** The FPP viewmodel's aim in the last frame drawn, which `capture()` reads (not in a frame posed but skipped). */
 let drawnViewAim = 0;
+/**
+ * The sim's tick the last frame was drawn at while the figures run on the simulation's clock (debug
+ * `simClock`, ADR-0128 stage 2), else null: each frame then moves their walks, eases and idles by the
+ * steps since the last one, none without a step, so a frozen game settles on the same picture each run.
+ */
+let simClockTick: number | null = null;
 /** False while the reference frame waits for its start: the frames update the scene but draw nothing. */
 let drawScene = !reference;
 /**
@@ -254,7 +263,10 @@ const loop = new FixedStepLoop(browserClock, {
       return;
     }
     renderer.effects.setScanning(ui.getState().scanning);
-    renderer.frame(stage.engine.getDeltaTime() / 1000);
+    const dt = stage.engine.getDeltaTime() / 1000;
+    const tick = session.sim.tick;
+    renderer.frame(dt, simClockTick === null ? dt : Math.max(0, tick - simClockTick) * SIM_DT);
+    if (simClockTick !== null) simClockTick = tick;
     const player = renderer.cameraTargetTransform;
     // Her footfalls in the picture lead the footsteps' sound (user notes of 18.11); her gait, stats
     // and clothes make the step itself (user notes of 13.12).
@@ -357,6 +369,11 @@ debug.camera = () => {
   return { x: p.x, y: p.y, z: p.z, yaw: r.y, pitch: r.x };
 };
 debug.frames = () => framesDrawn;
+debug.simClock = (on) => {
+  simClockTick = on ? session.sim.tick : null;
+  // The film grain is drawn afresh each frame; held, its pattern stays (the reference frame has none).
+  if (!reference) renderer.grading.pipeline.grain.animated = !on;
+};
 debug.viewAim = () => drawnViewAim;
 debug.probeRenders = () => renderer.stats.wetProbeRenders;
 window.__seki = debug;

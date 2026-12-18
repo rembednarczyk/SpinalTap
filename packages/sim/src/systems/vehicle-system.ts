@@ -24,8 +24,9 @@ import { circleTouches } from "../world/solids";
 import { STEP_HEIGHT } from "./step";
 import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
-import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, parkedCarToBreak } from "../world/vehicle/break-in";
+import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, leftCar, parkedCarToBreak, satDown } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
+import { rammedPolice } from "../world/vehicle/police-ram";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
 
 export { PLAYER_CAR_ID_BASE };
@@ -84,8 +85,8 @@ export const carToTake = (ctx: SimContext, player: Entity): (Entity & { vehicle:
 export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: NonNullable<Entity["vehicle"]> }): Car => {
   const view = v.view!.kind === "vehicle" ? v.view! : { kind: "vehicle" as const, model: "sedan" as const, tint: 0 };
   // It stopped for her: she pulls the door open and gets in (ADR-0097, clip of 21.11), the car still.
-  // Its driver pulled out: an assault in the crime's rules (ADR-0029), if anyone sees it.
-  offend(ctx, "assault", v.position);
+  // Its driver pulled out: an assault in the crime's rules (ADR-0029), if anyone sees it, a patrol car's crew too (ADR-0116 stage 8a).
+  offend(ctx, "assault", v.position, undefined, undefined, { carTheft: true });
   ctx.world.remove(v);
   ctx.streamer.streamedOut.add(v.id);
   const e = addCar(ctx, view.model, view.tint, v.position, v.yaw);
@@ -104,6 +105,7 @@ export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: 
 const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, yaw: number, body?: CarState): Car => {
   const car = body ?? carOn(model, worldGround(ctx), at.x, at.z, yaw, at.y);
   const id = nextCarId(ctx.world);
+  forgetBreakIn(ctx, id);
   const e = ctx.world.add({ id, position: { ...at }, prevPosition: { ...at }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model, tint }, car }) as Car;
   ctx.streamer.streamedOut.delete(id);
   ctx.session.driving = id;
@@ -111,16 +113,18 @@ const addCar = (ctx: SimContext, model: VehicleModel, tint: number, at: Vec3, ya
 };
 
 /**
- * Breaks into a parked car (ADR-0097 §3): a theft if anyone sees it (ADR-0029); the street's solid
+ * Breaks into a parked car (ADR-0097 §3): a break-in if anyone sees it (ADR-0029), a theft once she drives
+ * it off (ADR-0116 stage 8d2); the street's solid
  * goes, its place stays empty for good (the flag, which the scenery and the streaming read), and
  * she works at the door before the clip of getting in plays.
  */
 export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car => {
   const { place, model, tint, yaw } = p.parkedCar;
-  offend(ctx, "theft", p.position);
   raiseFlag(ctx, parkedTakenFlag(place));
   ctx.world.remove(p);
   const e = addCar(ctx, model, tint, p.position, yaw);
+  // The window smashed is a break-in; driven off, a theft (ADR-0116 stage 8d2, `droveOff`).
+  brokenInto(ctx, p, e.id);
   ctx.session.carAct = startAct("enter", BREAK_IN_WAIT, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
   return e;
 };
@@ -133,7 +137,7 @@ export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car =
  */
 const takePolice = (ctx: SimContext, player: Entity, police: Car): Car => {
   const at = { x: police.position.x, y: floorOf(police), z: police.position.z };
-  offend(ctx, "theft", at, undefined, undefined, { seenBySecurity: POLICE_CREW_HEAT });
+  offend(ctx, "theft", at, undefined, undefined, { seenBySecurity: POLICE_CREW_HEAT, carTheft: true });
   applyReputationCause(ctx, { type: "police-car-taken" });
   raiseFlag(ctx, POLICE_CAR_TAKEN_FLAG);
   ctx.world.remove(police);
@@ -248,6 +252,8 @@ const stepOut = (ctx: SimContext, player: Entity, car: Car, at: V3): void => {
   delete player.seated;
   delete player.carPose;
   footCamera(ctx, player);
+  // A car she broke into: where she left it (ADR-0116 stage 8d2).
+  leftCar(ctx, car);
   ctx.bus.emit("VehicleExited", { vehicleId: car.id });
 };
 
@@ -282,6 +288,7 @@ const getOut = (ctx: SimContext, player: Entity, car: Car): void => {
 const endAct = (ctx: SimContext, player: Entity, car: Car, act: CarActState): void => {
   if (act.kind === "enter") {
     ctx.session.carAct = null;
+    satDown(ctx, car);
     return;
   }
   const side = exitSide(ctx, car);
@@ -369,7 +376,10 @@ export const createVehicleSystem = (): System => {
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), ctx.dt);
         catchFallen(ctx, e.car);
         const wall = collideSolids(ctx, e.car);
+        const closing = { ...e.car.vel };
         const traffic = collideTraffic(ctx, e.car, e.id);
+        // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
+        if (mine) rammedPolice(ctx, traffic.other, { ...e.car.pos }, closing);
         collideBodies(ctx, e.car, e.id);
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
@@ -389,6 +399,7 @@ export const createVehicleSystem = (): System => {
         } else if (mine) {
           placeSeat(player, e, false);
           feet.step(ctx, e.position, Math.abs(forwardSpeed(e.car)), ctx.dt);
+          if (!ctx.session.carAct) droveOff(ctx, e);
           // Free look round the car with the mouse, back behind it when let go.
           look = ctx.input.lookYaw !== 0 ? look + ctx.input.lookYaw : look * Math.max(0, 1 - LOOK_BACK * ctx.dt);
           player.yaw = attitude(e.car.q).yaw + look;
@@ -420,6 +431,7 @@ export const createVehicleSystem = (): System => {
 const retireOldest = (ctx: SimContext): void => {
   const mine = ctx.world.with("car").entities.filter((c) => c.id !== ctx.session.driving && !isPoliceCar(c)).sort((a, b) => a.id - b.id);
   for (const c of mine.slice(0, Math.max(0, mine.length - LEFT_CARS + 1))) {
+    forgetBreakIn(ctx, c.id);
     ctx.world.remove(c);
     ctx.streamer.streamedOut.add(c.id);
   }

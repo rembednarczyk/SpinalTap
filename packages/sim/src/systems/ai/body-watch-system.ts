@@ -18,6 +18,11 @@ import { weatherSightShare } from "./weather-sight";
 
 /** Seconds an NPC spends at the side of someone knocked out before it comes round (ADR-0065). */
 export const WAKE_TIME = 6;
+/**
+ * Seconds a woken body takes to get up off its chest (ADR-0125 etap 3c, Mixamo's "Getting Up"): it
+ * comes round alerted but does nothing until it stands, so the picture can show it rise.
+ */
+export const WAKE_RISE = 3;
 /** How close, metres on the ground, the NPC has to stand for the waking to count. */
 export const WAKE_REACH = 2;
 /** The point of a body lying on the ground that eyes and cameras look for. */
@@ -144,6 +149,7 @@ const wake = (ctx: SimContext, b: Body, finder: Entity): void => {
   const lead = searchFrom(ctx, b);
   ctx.world.removeComponent(b, "downed");
   ctx.world.removeComponent(b, "unconscious");
+  ctx.world.addComponent(b, "rising", WAKE_RISE);
   if (b.ai) {
     b.ai.alerted = true;
     b.ai.lastKnown = { ...playerAt };
@@ -188,6 +194,15 @@ const tend = (ctx: SimContext, b: Body, finder: Entity, dt: number): void => {
   if (b.downed.wake >= WAKE_TIME - 1e-6) wake(ctx, b, finder);
 };
 
+/** The woken get up (`WAKE_RISE`): standing, they are back in the game. */
+const getUp = (ctx: SimContext, dt: number): void => {
+  for (const e of inCreationOrder(ctx.world.with("rising"))) {
+    const left = e.rising - dt;
+    if (left > 1e-6) e.rising = left;
+    else ctx.world.removeComponent(e, "rising");
+  }
+};
+
 /**
  * The knocked out (ADR-0065): an AI that sees one walks over (BodyFound), calls the security in
  * when it is the district's own, and wakes it after `WAKE_TIME` at its side; with no AI about, a
@@ -203,11 +218,12 @@ const tend = (ctx: SimContext, b: Body, finder: Entity, dt: number): void => {
 export const bodyWatchSystem: System = {
   name: "body-watch",
   run(ctx) {
+    const dt = ctx.dt * worldTimeScale(ctx);
+    getUp(ctx, dt);
     const bodies = inCreationOrder(ctx.world.with("downed"));
     if (bodies.length === 0) return;
     const ais = inCreationOrder(ctx.world.with("ai"));
     const civilians = inCreationOrder(ctx.world.with("civilian"));
-    const dt = ctx.dt * worldTimeScale(ctx);
     for (const b of bodies) {
       // On the player's shoulder or in a hiding place nobody sees it (stage 3).
       if (stowed(b)) continue;

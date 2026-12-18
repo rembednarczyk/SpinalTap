@@ -23,9 +23,9 @@ export const scanClassOfView = (view: ViewDescriptor): ScanClass | null => {
   }
 };
 
-/** Scanner class from the focus event's target kind (cameras and devices have no character look). */
+/** Scanner class from the focus event's target kind (cameras and devices have no character look; Tessen's scout drone hunts her). */
 export const scanClassOfTarget = (kind: HackTargetKind | undefined, view: ScanClass | null): ScanClass | null =>
-  kind === "camera" || kind === "device" ? "device" : (view ?? (kind === "person" ? "civilian" : null));
+  kind === "drone" ? "hostile" : kind === "camera" || kind === "device" ? "device" : (view ?? (kind === "person" ? "civilian" : null));
 
 /** Outline weight while scanned, relative to the mesh's own; the focused target gets more. */
 const WIDEN = 1.6;

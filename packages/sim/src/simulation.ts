@@ -17,7 +17,7 @@ import {
   difficultyProfile,
   isDifficultyProfile,
 } from "@seki/core";
-import { World } from "miniplex";
+import type { World } from "miniplex";
 import { SeededRandom } from "./rng/seeded-random";
 import { type AimCandidate, aimSpreadOf, aimTargets, createSystems, playerStatsOf } from "./systems";
 import type { Entity } from "./world/components";
@@ -26,6 +26,7 @@ import { PLAYER_SPAWN } from "./content/district-m0";
 import type { ChunkDef, DistrictId } from "./content/world-map";
 import { IdAllocator, entitySnapshotOf, playerEntity } from "./world/factory";
 import { WorldStreamer } from "./world/streaming";
+import { QueryWorld } from "./world/query-world";
 import { bindGround } from "./world/ground";
 import { applyCommand } from "./world/command-table";
 import { syncPlayerWeapon } from "./world/player-weapon";
@@ -40,8 +41,16 @@ import { withCarry } from "./world/bodies";
 import { resumeSession } from "./world/session-resume";
 import { reinforcementsSnapshot, restoreReinforcements } from "./world/reinforcements";
 import { restoreStrayBodies, strayBodiesSnapshot } from "./world/stray-bodies";
-import { carsSnapshot, restoreCars } from "./world/vehicle/saved-cars";
+import { PLAYER_CAR_ID_BASE, carsSnapshot, restoreCars, savedCarIds } from "./world/vehicle/saved-cars";
+import { savedBreakIns } from "./world/vehicle/break-in";
+
+/** The domain as saved: its break-ins under the ids their cars get back on a load (ADR-0116 stage 8d2). */
+const savedDomain = (domain: DomainState, world: World<Entity>): DomainState => {
+  const flags = savedBreakIns(domain.flags, savedCarIds(world), PLAYER_CAR_ID_BASE);
+  return flags === domain.flags ? domain : { ...domain, flags };
+};
 import { restoreThreat, threatSnapshot } from "./world/threat-save";
+import { restoreScoutDrones } from "./systems/scout-drone-system";
 import { policeSnapshot, restorePolice } from "./world/police-save";
 import { calmStreet } from "./systems/ai/civilian-ai-system";
 import { type EnemyScaling, enemyScalingOf } from "./world/enemy-grade";
@@ -109,7 +118,7 @@ export class Simulation {
     this.bus = bus;
     this.rng = new SeededRandom(seed);
     this.holder = { domain, flagsDirty: false };
-    this.world = new World<Entity>();
+    this.world = new QueryWorld<Entity>();
     const ids = new IdAllocator();
     const player = playerEntity(ids.take(), playerStatsOf(domain).maxHp);
     this.streamer = chunks ? new WorldStreamer(ids, chunks) : new WorldStreamer(ids);
@@ -177,6 +186,8 @@ export class Simulation {
     restoreCars(sim.world, sim.session, sim.player() ?? null, snapshot.cars);
     // Tessen's calls and its units on them (ADR-0116 stage 5b, v59), their cars and crews with them.
     restorePolice(sim.world, sim.session.police, snapshot.police);
+    // Tessen's scout drones over her (ADR-0116 stage 7c), from the domain's flags: an upload into one goes on.
+    restoreScoutDrones(sim.world, () => sim.streamer.takeId(), snapshot.domain.flags, sim.player()?.position ?? null, snapshot.tick, SIM_DT);
     // Saved in the step across the top of a ladder (ADR-0021): onto the rungs or the roof.
     const player = sim.player();
     if (player) resumeOnLadderTop(sim.world, player, sim.session.carrying !== null);
@@ -324,7 +335,8 @@ export class Simulation {
       entities,
       streaming: { loadedChunks: this.streamer.loadedChunks },
       doors: doorSnapshots(this),
-      domain: this.holder.domain,
+      // A break-in under the id its car gets back on a load (ADR-0116 stage 8d2).
+      domain: savedDomain(this.holder.domain, this.world),
       ...(this.session.pendingDifficulty ? { pendingDifficulty: this.session.pendingDifficulty } : {}),
       ...(ended ? { endedContract: ended } : {}),
       ...(former.length > 0 ? { formerContracts: former } : {}),

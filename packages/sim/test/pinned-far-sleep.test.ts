@@ -318,8 +318,8 @@ describe("a guard near the player stays when his chunk falls asleep (G-201)", ()
   /** Where she stands outside every chunk, alive, on the terrain that goes on past them. */
   const OFF_MAP: readonly (readonly [number, number])[] = [
     [2440, 545],
-    // East of the Old Town, north of Podzamcze (ADR-0114 E5: (490; 180), off the map before, is in the Czechówka valley's czechowka-1-0).
-    [790, 140],
+    // South of the Old Town (ADR-0114: (490; 180) is in the Czechówka valley's czechowka-1-0 since E5, (790; 140) in Podwale's podwale-0-1).
+    [600, -265],
   ];
   const calm = (e: NonNullable<ReturnType<typeof byKey>>): void => {
     e.ai = { ...e.ai!, alerted: false, lastKnown: null, search: 0, lost: 0, suspicion: 0 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DomainEvents, Vec3 } from "@seki/core";
+import { type DomainEvents, type Vec3, stowedSpotFlag } from "@seki/core";
 import { CARRY_PROMPT, CARRY_SPEED, DROP_PROMPT, HIDE_PROMPT, type Entity, type Simulation, gangerEntity, playerStatsOf } from "../src";
 import { collect, input, run } from "./helpers";
 import { CROUCH, camera, offset, patrol, quietStreet, takeDown, ticks, victim, walkAway } from "./takedown-scenes";
@@ -146,7 +146,7 @@ describe("carrying a body (ADR-0065, stage 3)", () => {
 });
 
 describe("hiding a body (ADR-0065, stage 3)", () => {
-  it("into a dumpster in reach: BodyHidden, gone from sight, and a guard looking right at it finds nothing", () => {
+  it("into a dumpster in reach: BodyHidden, out of the world for good, dead of it (ADR-0119 E4), and a guard looking right at the bin finds nothing", () => {
     const { sim, guard } = knockedOut();
     const bin = dumpster(sim, 4500, offset(sim, 2, 0));
     pickUp(sim);
@@ -156,10 +156,9 @@ describe("hiding a body (ADR-0065, stage 3)", () => {
     sim.enqueue({ type: "drop-body" });
     sim.step(STAND);
     expect(hidden).toEqual([{ body: guard.id, spot: bin.id }]);
-    expect(guard.downed?.hidden).toBe(true);
-    expect(guard.view).toBeUndefined();
-    expect(guard.body).toBeUndefined();
-    expect(flat(guard.position, bin.position)).toBeLessThan(1e-9);
+    expect([...sim.world].includes(guard)).toBe(false);
+    expect(sim.domain.flags).toContain("dead:victim");
+    expect(sim.domain.flags).toContain(stowedSpotFlag({ x: bin.position.x, y: bin.solid!.min.y, z: bin.position.z }));
     // Nobody picks it up again, and the bin takes no second body.
     sim.step(STAND);
     expect(sim.session.bodyTarget).toBeNull();
@@ -171,7 +170,6 @@ describe("hiding a body (ADR-0065, stage 3)", () => {
     expect(found).toEqual([]);
     expect(reports).toEqual([]);
     expect(sim.domain.heat.level).toBe(0);
-    expect(guard.unconscious).toBe(true);
   });
 
   it("on her shoulder nobody sees it lie: a camera looking right at her reports nothing", () => {
@@ -209,12 +207,12 @@ describe("hiding a body (ADR-0065, stage 3)", () => {
   });
 
   it("one body per hiding place", () => {
-    const { sim, guard } = knockedOut();
+    const { sim } = knockedOut();
     dumpster(sim, 4500, offset(sim, 2, 0));
     pickUp(sim);
     sim.enqueue({ type: "drop-body" });
     sim.step(STAND);
-    expect(guard.downed?.hidden).toBe(true);
+    expect(sim.session.carrying).toBeNull();
     const second = secondGuard(sim);
     takeDown(sim);
     pickUp(sim);
@@ -251,7 +249,7 @@ describe("the dead of a takedown (ADR-0065, stage 3)", () => {
     expect([...sim.world].includes(body)).toBe(true);
   });
 
-  it("can be carried and hidden", () => {
+  it("can be carried and hidden: out of the world, its spot taken", () => {
     const sim = quietStreet();
     victim(sim);
     takeDown(sim, true);
@@ -259,9 +257,12 @@ describe("the dead of a takedown (ADR-0065, stage 3)", () => {
     const bin = dumpster(sim, 4500, offset(sim, 2, 0));
     pickUp(sim);
     expect(sim.session.carrying).toBe(body.id);
+    const killed = collect(sim, "EntityKilled");
     sim.enqueue({ type: "drop-body" });
     sim.step(STAND);
-    expect(body.downed.hidden).toBe(true);
-    expect(flat(body.position, bin.position)).toBeLessThan(1e-9);
+    expect([...sim.world].includes(body)).toBe(false);
+    // Dead already: no second death.
+    expect(killed).toEqual([]);
+    expect(sim.domain.flags).toContain(stowedSpotFlag({ x: bin.position.x, y: bin.solid!.min.y, z: bin.position.z }));
   });
 });

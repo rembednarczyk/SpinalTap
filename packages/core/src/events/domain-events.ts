@@ -11,7 +11,7 @@ import type { ActThreeEndingId, ActTwoEndingId, EndingId, StoryChoiceId, StoryOp
 import type { ConsumableId, EquipSlot, ItemDefId, ItemRef, LootLine, ModSlot, Rarity, WeaponId, WeaponLook, WeaponSlot } from "../items/types";
 import type { GameClock } from "../time/game-clock";
 import type { BreachDaemonId, HackTargetKind, QuickhackFailure, QuickhackId } from "../hacking/quickhacks";
-import type { CrimeKind, CrowdState, DisturbanceKind, HeatLevel, WitnessChannel } from "../crime/heat";
+import type { CrimeKind, CrowdState, DisturbanceKind, HeatLevel, PoliceWarningKind, WitnessChannel } from "../crime/heat";
 import type { BonusCondition, ContractBadge, ContractRank } from "../contracts/debrief";
 import type { BuffId, ContractVariation, DisguiseRole, MetroStationId } from "../world/wave2";
 import type { MetroRefusal } from "../world/metro";
@@ -152,6 +152,10 @@ export interface DomainEvents {
   VehicleHorned: { vehicleId: EntityId; at: Vec3 };
   /** A Tessen car on a call sounds its siren within the player's earshot: one wail (ADR-0116 stage 5c). Presentation only. */
   PoliceSiren: { vehicleId: EntityId; at: Vec3 };
+  /** A Tessen patrol on its beat saw the player while Tessen hunts her and reported in: it joins the hunt (ADR-0116 stage 8b). Presentation only (the radio). */
+  PoliceJoined: { vehicleId: EntityId; at: Vec3 };
+  /** A Tessen patrol (a guard, or a patrol car's crew) tells her to put her weapon away or to stop (ADR-0116 stage 8d1). Presentation only. */
+  PoliceWarning: { by: EntityId; warning: PoliceWarningKind; at: Vec3 };
   /** A civilian started phoning it in; the call lands after `duration` seconds unless cut off. */
   WitnessCalling: { witnessId: EntityId; crime: CrimeKind; duration: number };
   /** A crime reached the district's security. `witnessId` is the civilian, camera or patrol. */

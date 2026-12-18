@@ -41,6 +41,8 @@ import { playerHeld } from "../world/takedown";
 import { difficultyOf } from "../world/difficulty";
 import { driveByOrigin, firesFromCar } from "../world/vehicle/drive-by";
 import { policeHearShot } from "./police-shots";
+import { shootDrones } from "./scout-drone-system";
+import { shootParked } from "./vandalism";
 
 /** Crit chances of NPC attacks (shots and swings). */
 export const NPC_CRIT = { critChance: 0.05, critMultiplier: 1.5, damageBonus: 0 } as const;
@@ -152,10 +154,12 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   consumeRound(ctx, shot.shooter);
   // Fire opened outside a fight is a crime once someone sees it (ADR-0029); judged before the shot alerts anyone.
   const crime = !!shot.shooter.player && !playerEngaged(ctx, shot.shooter);
+  const atWheel = !!shot.shooter.player && ctx.session.driving !== null;
   let first: HitscanResult | null = null;
   let hurtPlayer = false;
   let farthest: Vec3 = shot.origin;
   const ends: Vec3[] = [];
+  const bare: Vec3[] = [];
   for (let i = 0; i < weapon.pellets; i++) {
     const dir = sampleCone(shot.dir, shot.spread, rng);
     const result = hitscan(ctx.world, shot.origin, dir, weapon.range, shot.shooter.id);
@@ -165,6 +169,8 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
     }
     farthest = result.point;
     ends.push(result.point);
+    // A line that ended on the street's geometry, not on someone (ADR-0116 stage 8d2: a car hit, not a man by it).
+    if (!result.entity) bare.push(result.point);
     const target = result.entity;
     if (!target?.health || !result.zone) continue;
     if (hitWithPellet(ctx, shot, weapon, { target, health: target.health, point: result.point, zone: result.zone }, rng)) hurtPlayer = true;
@@ -172,9 +178,15 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
   combatant.bloom = addBloom(weapon.spread, combatant.bloom);
   alertNearbyGangers(ctx, shot.origin, weapon.alertRadius, shot.shooter);
   disturb(ctx, "gunshot", shot.origin, weapon.alertRadius, shot.shooter.id);
-  if (crime) offend(ctx, "gunfire", shot.origin);
-  // Tessen's patrol cars hear her shot, or take it (ADR-0116 §5 point 5): fight or no fight.
-  if (shot.shooter.player) policeHearShot(ctx, shot.shooter, shot.origin, ends, weapon.alertRadius);
+  // Tessen's patrol cars hear her shot, or take it (ADR-0116 §5 point 5): fight or no fight. A crewed car a drive-by hit is its witness (8c2).
+  const crew = shot.shooter.player ? policeHearShot(ctx, shot.shooter, shot.origin, ends, weapon.alertRadius, crime && atWheel) : null;
+  // From behind the wheel it is a drive-by (ADR-0116 stage 8c): heat 2, and a patrol car's crew sees it too.
+  if (crime && atWheel) offend(ctx, "driveBy", shot.origin, undefined, undefined, { atWheel, ...(crew === null ? {} : { crew }) });
+  else if (crime) offend(ctx, "gunfire", shot.origin);
+  // And Tessen's scout drones take it (ADR-0116 stage 7b).
+  if (shot.shooter.player) shootDrones(ctx, shot.origin, ends);
+  // And a parked car a line of hers ends on is smashed (stage 8d2).
+  if (shot.shooter.player) shootParked(ctx, bare);
   const result = first ?? { distance: 0, point: farthest, entity: null, zone: null };
   if (!shot.shooter.player) warnPlayer(ctx, shot, hurtPlayer, result.point);
   return result;

@@ -64,6 +64,8 @@ export const enContent = {
   "prompt.body.hold-carry": "Hold: pick up",
   "prompt.body.drop": "Drop",
   "prompt.body.hide": "Hide",
+  "prompt.body.freezer": "Put in the freezer",
+  "prompt.body.trunk": "Put in the trunk",
   "prompt.body.no-room": "No room to put it down",
   // Interiors (sim `INTERIORS`, ADR-0061); Lublin's own places keep their names.
   "interior.clinic": "Doctor Mori's clinic",
@@ -160,11 +162,13 @@ export const enContent = {
   "hook.hack_2": "Under the tower's stair the sniper on the roof can't see you",
   // What the scanner calls a thing (ScanFocusChanged.name).
   "scan.name.camera": "Camera",
+  "scan.name.drone": "Tessen drone",
   "scan.name.vending": "Vending machine",
   "scan.name.speaker": "Loudspeaker",
   "scan.name.neon": "Neon",
   "scan.name.enemy": "Enemy",
   "scan.name.passerBy": "Passer-by",
+  "scan.name.patrolCar": "Patrol car",
   // Dialogue speakers who are a role; names stay as they are.
   "speaker.you": "You",
   "speaker.ume": "Grandma Ume",

@@ -5,14 +5,35 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (4):
-- G-1398 · S4 · w PR · QA (testy przekrojowe) · Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
+Glitche w naprawie i w PR (26):
+- G-1350 · S2 · w PR · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
 - G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
 - G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
-- G-1412 · S3 · w PR · Simulation / ECS (sim) · Test „stops before Seki” nie wykrywa mutacji mijania gracza
+- G-1428 · S3 · w PR · Simulation / ECS (sim) · Rewiry policji przeskakują na ślepe pętle sąsiedniej dzielnicy przy rozroście m…
+- G-1429 · S3 · w naprawie · Simulation / ECS (sim) · Dojazd do rewiru przekracza WAY_BACK po zszyciu grafu miasta
+- G-1430 · S4 · w naprawie · Infra / Build (tools) · Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
+- G-1447 · S4 · w naprawie · Infra / Build (tools) · Krok drogi A* 124,5 m na Ruskiej po zszyciu grafu
+- G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
+- G-1458 · S3 · w naprawie · Simulation / ECS (sim) · Kolizje aut na zakręcie Chmielna × Dolna 3 Maja
+- G-1465 · S3 · w naprawie · dane mapy (Niecała) · Dół w jezdni 3 Maja (rów z NMT)
+- G-1467 · S4 · w naprawie · docs · Karta Niecałej: adres Collegium Medicum i odstępstwa
+- G-1485 · S4 · w PR #1831 · packages/engine · Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu w…
+- G-1487 · S3 · w PR · tools/osm-import · Drzewa z wysokością GUGiK wyższe niż korona w NMPT (14, w tym 5 z #1824)
+- G-1491 · S4 · w PR #1829 · .github · CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/conte…
+- G-1492 · S3 · w PR · sim · Modele bez bryły w innych scenach stoją na groundY pod podniesionym brukiem
+- G-1494 · S4 · w PR · sim · Skrytka KANAL_ALLEY_STASH i para BAY_DRAIN pod podniesionym brukiem
+- G-1499 · S4 · w PR #1836 · engine · Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
+- G-1501 · S3 · w naprawie · sim · Modele w halach W-3 do 11 cm pod rysowaną podłogą
+- G-1503 · S3 · w naprawie · sim · Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
+- G-1506 · S3 · w PR · tools · Ciek pod trawą znika z kafli (Czechówka)
+- G-1507 · S4 · w naprawie · sim · Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
+- G-1512 · S4 · w PR · tools · Tablica szerokości dróg z ortofoto nieprzeliczana od #976
+- G-1514 · S4 · w PR · tools/osm-import · Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofo…
+- G-1515 · S3 · w PR · app · Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
+- G-1521 · S4 · w PR · sim · Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
+- G-1522 · S3 · w PR · engine · Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
 
-Glitche S1–S2 zgłoszone i potwierdzone (2):
-- G-1350 · S2 · zgłoszone · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
+Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1382 · S2 · zgłoszone · Infra / Build (tools/osm-import) · VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
 
 Backlog „Następne”:
@@ -23,7 +44,17 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 17.12 (69):
+Decyzje z 7 dni do 18.12 (96):
+- 18.12 · Hasze i tryb nocny (18.12)
+- 18.12 · Stragan na Placu Litewskim jako tło (18.12, ADR-0128 e4, wybór zalecany, tryb nocny)
+- 18.12 · Drzewa 3D GUGiK (18.12, wybór zalecany, tryb nocny)
+- 18.12 · G-1429(b), droga powrotu radiowozu a pierścień wezwania (18.12, wybór zalecany, tryb nocny)
+- 18.12 · G-1464, mundur założony w trakcie ostrzeżenia (18.12, wybór orkiestratora, tryb nocny; rejestr nie wskazywał opcji zale…
+- 18.12 · Tryb nocny 18.12: hasze i opcje zalecane (18.12)
+- 18.12 · Osłona: stan `t` w zapisie przy najbliższym podbiciu wersji (18.12, wybór zalecany, tryb nocny)
+- 18.12 · Archiwum wdrożonych ADR-ów (18.12)
+- 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
+- 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
 - 17.12 · Okno walki po ciosie pięścią (17.12)
@@ -42,6 +73,23 @@ Decyzje z 7 dni do 17.12 (69):
 - 17.12 · Powrót gangu przy ukrytym ciele (17.12, ADR-0119 E6)
 - 17.12 · Tablice mapy Podwala (17.12, ADR-0114)
 - 17.12 · Kandydaci do rejestru na bieżąco (17.12)
+- 17.12 · Strażnik nie zgłasza napaści na siebie (17.12, ADR-0116 8c2, G-1410)
+- 17.12 · Tablice mapy Niecałej (17.12, ADR-0114)
+- 17.12 · Rewiry policji przy rozroście mapy (17.12, ADR-0114/0116, G-1428, G-1429)
+- 17.12 · Grunt na krawędzi Krakowskiego z Niecałą (17.12, G-1430)
+- 17.12 · Kamery, witryny i wygląd zniszczonego auta (17.12, ADR-0116 8d2)
+- 17.12 · Wariant C AI walki (17.12, ADR-0089)
+- 17.12 · Zwłoki postaci fabularnych (17.12, ADR-0119 E5)
+- 17.12 · Stragan na Placu Litewskim (17.12, ADR-0128)
+- 17.12 · Zwłoki Kurosawy (17.12, ADR-0119 E5, G-1457)
+- 17.12 · Zakręt Chmielna × Dolna 3 Maja (17.12, ADR-0114 Niecała, G-1458)
+- 17.12 · Dalsze klasy BDOT10k i Zalew Zemborzycki (17.12, ADR-0077, ADR-0114)
+- 17.12 · Dojście do Zalewu Zemborzyckiego (17.12, ADR-0114)
+- 17.12 · Kierunek rozrostu (17.12, ADR-0114, zmienia wpis „Dojście do Zalewu Zemborzyckiego”)
+- 17.12 · Dojazd radiowozów z Podzamcza (17.12, ADR-0114 Niecała, G-1429)
+- 17.12 · Korytarz S na poziomie 6 po osłonach 7a (17.12, ADR-0089)
+- 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
+- 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
 - 16.12 · Kamera gangu bez policji (16.12, ADR-0116)
 - 16.12 · Tolerancja gangu po przestępstwie na jego terenie (16.12, ADR-0116/ADR-0091)
 - 16.12 · Czyny nielegalne przy policji (16.12, ADR-0116 etap 8)
@@ -94,7 +142,7 @@ Decyzje z 7 dni do 17.12 (69):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (606: ID · ważność · status · pakiet · tytuł)
+## Glitche (688: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -591,7 +639,6 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1295 · S3 · zgłoszone · packages/sim · police: restoreUnit po wczytaniu zapisu ustawia drzwi radiowozu inaczej niż w g…
 - G-1296 · S4 · zgłoszone · packages/engine · Radiowóz: drzwi pasażera bez panelu wewnętrznego
 - G-1298 · S4 · zgłoszone · packages/sim · Kroki: armourLoad zależy od stanu przedmiotu, więc tempo i masa kroku zmieniają…
-- G-1299 · S3 · zgłoszone · tools · tools/orkiestracja ci-stan.test.ts:157 niestabilny: oczekuje „po 0 s”, dostaje…
 - G-1300 · S4 · zgłoszone · packages/sim · Śmierć E2: brak testu uśpionych zwłok ze starego zapisu liczonych do puli; kome…
 - G-1301 · S3 · zgłoszone · packages/engine · Broń przy śmierci: po wczytaniu kafla leży z prawej także z kabury, ciało w kry…
 - G-1302 · S4 · zgłoszone · tools/osm-import · Nabrzeże, narożnik Grafa i ronda Cybulskiego: kawałek chodnika ok. 4 m² zamieni…
@@ -631,7 +678,7 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1347 · S3 · zgłoszone · tools · test:related pomija corrections.test.ts przy zmianie data/osm/*.json
 - G-1348 · S3 · zgłoszone · tools/osm-import · Brak testu istnienia ID korekt OSM i landmark-heights w wyciągach
 - G-1349 · S3 · zgłoszone · tools/glitch-scan · Kładki poza ulicą: 10 z 15; brak kontroli skanu footbridge-off-street
-- G-1350 · S2 · zgłoszone · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
+- G-1350 · S2 · w PR · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
 - G-1351 · S3 · zgłoszone · tools/osm-import · Chodniki Szewskiej i Probostwa leżą na jezdni
 - G-1352 · S4 · zgłoszone · tools · Pliki veh-porsche*.glb bez pliku .license
 - G-1353 · S3 · zgłoszone · packages/engine · Stopa ześlizguje się ze szczebla przy wyjściu z drabiny na wysokości ≠ 1,1 m
@@ -679,7 +726,6 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1395 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Balans ucieczki na poziomach 1–2 z dołączającymi radiowozami niezmierzony
 - G-1396 · S4 · zgłoszone · UI / HUD (app) · PoliceJoined: dwa patrole w jednym kroku dają dwa jednakowe komunikaty radia
 - G-1397 · S4 · zgłoszone · Simulation / ECS (sim) · police-call-system.ts blisko limitu 500 linii (491)
-- G-1398 · S4 · w PR · QA (testy przekrojowe) · Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
 - G-1399 · S4 · zgłoszone · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
 - G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
@@ -690,10 +736,7 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1406 · S3 · zgłoszone · Simulation / ECS (sim) · Strzał pieszo przy pieszym strażniku Tessen nie jest zgłaszany
 - G-1407 · S4 · zgłoszone · Simulation / ECS (sim) · Pomocnik testowy takedown-scenes.patrol: strażnik poza zapisem
 - G-1408 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · VIVO (Tarasy Zamkowe): brak zielonego tarasu na dachu
-- G-1409 · S4 · zgłoszone · Simulation / ECS (sim) · Strzał zza kierownicy w obsadzony radiowóz daje dwa zgłoszenia i dwa toasty
-- G-1410 · S4 · zgłoszone · Simulation / ECS (sim) · Strażnik Tessen zgłasza własne potrącenie autem, a uderzony pieszo nie zgłasza
 - G-1411 · S4 · zgłoszone · Simulation / ECS (sim) · Śmierć potrąconego bez świadka, gdy graczka odjeżdża
-- G-1412 · S3 · w PR · Simulation / ECS (sim) · Test „stops before Seki” nie wykrywa mutacji mijania gracza
 - G-1413 · S4 · zgłoszone · Simulation / ECS (sim) · Krok ruchu ulicznego: drive i lookAhead ok. połowy czasu, world.with w każdym k…
 - G-1414 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Goły grunt w obrysie garażu VIVO w173070505 po stronie Podwala
 - G-1415 · S4 · zgłoszone · Simulation / ECS (sim) · Margines mijania gracza 0,1 w ruchu ulicznym nie ma wpływu na otwartym pasie
@@ -701,6 +744,93 @@ Decyzje z 7 dni do 17.12 (69):
 - G-1417 · S4 · zgłoszone · Simulation / ECS (sim) · Radiowozu na wezwaniu nie da się staranować
 - G-1418 · S4 · zgłoszone · Simulation / ECS (sim) · Wjazd czołowy w radiowóz na jego pasie uruchamia zatrzymanie przed kontaktem
 - G-1419 · S4 · zgłoszone · Simulation / ECS (sim) · collideTraffic liczy uderzenie tylko z prędkości auta graczki
+- G-1420 · S4 · zgłoszone · QA (e2e) · Migawki npr-perf z niezapauzowaną grą zależą od RAF
+- G-1422 · S4 · zgłoszone · Infra / Build (tools) · Daleki skan kluczy idzie przez sieć ulic całego miasta
+- G-1423 · S4 · zgłoszone · Infra / Build (tools) · Ortofoto wysokiej rozdzielczości puste dla niecala-0-1 i niecala-1-1
+- G-1424 · S4 · zgłoszone · Infra / Build (tools) · Każda nowa dzielnica przepisuje props w całym mieście
+- G-1425 · S3 · zgłoszone · Simulation / ECS (sim) · Pas Al. Unii Lubelskiej schodzi z asfaltu przy (994.7, -157)
+- G-1426 · S4 · zgłoszone · Infra / Build (tools) · scan:tiles zgłasza błąd kontraktu dla podzbioru kafli
+- G-1427 · S4 · zgłoszone · Simulation / ECS (sim) · onCarsRoute bez wstępnego filtra bbox
+- G-1428 · S3 · w PR · Simulation / ECS (sim) · Rewiry policji przeskakują na ślepe pętle sąsiedniej dzielnicy przy rozroście m…
+- G-1429 · S3 · w naprawie · Simulation / ECS (sim) · Dojazd do rewiru przekracza WAY_BACK po zszyciu grafu miasta
+- G-1430 · S4 · w naprawie · Infra / Build (tools) · Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
+- G-1431 · S4 · zgłoszone · Infra / Build (tools) · Ścieżki pod wzgórzem zamkowym w grze jako trawa
+- G-1432 · S3 · zgłoszone · Infra / Build (tools) · Przebudowa Al. Unii Lubelskiej weszła z OSM bez nawierzchni
+- G-1433 · S4 · zgłoszone · Infra / Build (tools) · Wschodnia jezdnia Al. Unii Lubelskiej dwukierunkowa na czas robót
+- G-1434 · S3 · zgłoszone · Infra / Build (tools) · Czechówka w173070506 za przepustem ma wodę tylko na 5 m
+- G-1435 · S3 · zgłoszone · Infra / Build (tools) · Graf Podwala poszerza ulicę Podwale na Starym Mieście do 5 m
+- G-1437 · S4 · duplikat · Simulation / ECS (sim) · Strażnik dodany w scenie testowej nie trafia do zapisu
+- G-1438 · S4 · zgłoszone · UI / HUD (ui) · TerritoryWarned bez odbiorcy w app
+- G-1439 · S4 · zgłoszone · Rendering / NPR (engine) · Napisy, skyline i atmosfera liczą czas z zegara klatek mimo simClock
+- G-1440 · S4 · zgłoszone · QA (e2e) · Scena market-shopper-bag startuje własną grę w CI (ok. 65 s)
+- G-1441 · S4 · zgłoszone · Simulation / ECS (sim) · Ostrzeżenie o broni sortuje świadków Tessenu co krok
+- G-1443 · S4 · zgłoszone · Infra / Build (tools) · pnpm gates usuwa dist, e2e zaraz potem pada na webServer
+- G-1444 · S4 · zgłoszone · Infra / Build (tools) · Gołe próbki gruntu przy ścieżce na szwie Niecałej
+- G-1445 · S4 · zgłoszone · Simulation / ECS (sim) · Przechodzień nie zmienia czynności, gdy kolejny przedział rutyny ma to samo mie…
+- G-1446 · S4 · zgłoszone · QA (e2e) · Handel na targu (sell/browse) bez zrzutu ani migawki
+- G-1447 · S4 · w naprawie · Infra / Build (tools) · Krok drogi A* 124,5 m na Ruskiej po zszyciu grafu
+- G-1448 · S4 · zgłoszone · Rendering / NPR (engine) · Wierzchołki miasta zużywają 79% budżetu 2,5 mln
+- G-1449 · S3 · zgłoszone · Simulation / ECS (sim) · ground() przy szeregu aut na Podzamczu zwraca poziom 18 m niżej
+- G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
+- G-1451 · S4 · zgłoszone · QA (e2e) · Sceny testowe zdejmują auto graczki bez wysadzenia jej z fotela
+- G-1452 · S4 · zgłoszone · Simulation / ECS (sim) · Obserwacja radiowozu (watch: seen, follow) poza zapisem
+- G-1453 · S4 · zgłoszone · Simulation / ECS (sim) · Radiowóz opóźniony względem rozkładu, który dołącza do pościgu, rozjeżdża pełny…
+- G-1454 · S4 · zgłoszone · Simulation / ECS (sim) · Dosuw do rozkładu (ON_TIME) nie działa przy zawinięciu pasa-pierścienia
+- G-1458 · S3 · w naprawie · Simulation / ECS (sim) · Kolizje aut na zakręcie Chmielna × Dolna 3 Maja
+- G-1459 · S4 · zgłoszone · Simulation / ECS (sim) · drive() w testach ruchu liczy kolizje w całym mieście
+- G-1461 · S4 · zgłoszone · Simulation / ECS (sim) · cannotStop uznaje wolno jadące auto za spóźnione, gdy miejsce spotkania jest bl…
+- G-1462 · S4 · zgłoszone · QA (testy przekrojowe) · combat-pace.test.ts przekracza limit 20 s pod obciążeniem maszyny
+- G-1463 · S4 · zgłoszone · Simulation / ECS (sim) · Brak testu: radiowóz ostrzega graczkę w przebraniu innej frakcji niż Tessen
+- G-1465 · S3 · w naprawie · dane mapy (Niecała) · Dół w jezdni 3 Maja (rów z NMT)
+- G-1466 · S3 · zgłoszone · sim · Brak pasa ruchu na 39 m 3 Maja (w186145863)
+- G-1467 · S4 · w naprawie · docs · Karta Niecałej: adres Collegium Medicum i odstępstwa
+- G-1468 · S4 · zgłoszone · dane mapy (Niecała) · Paski gołej ziemi na szwie z=160 przy SPSK1
+- G-1469 · S3 · zgłoszone · sim · Korek na Mełgiewskiej × Andersa
+- G-1470 · S4 · zgłoszone · sim · determinism.test nie obejmuje ruchu miejskiego
+- G-1471 · S4 · zgłoszone · sim · Test dojazdu do rewiru pomija węzły bez drogi
+- G-1472 · S4 · zgłoszone · tools · scan:tiles niecala: kontrakty padają bez chunka podwale-1-1
+- G-1473 · S4 · później · sim · seekCover: strzelec bez walki szuka osłony co krok
+- G-1475 · S4 · zgłoszone · sim · Test straganu nie sprawdza obszaru sceny plac-litewski
+- G-1476 · S4 · zgłoszone · sim · Odstęp linii tłumu i ławek nie widzi mebli scen
+- G-1477 · S3 · zgłoszone · tools/osm-import · Kafle 0_1, 0_2, 1_1, 1_2: w grze 2-13 drzew, GUGiK 3D ma 63-125
+- G-1485 · S4 · w PR #1831 · packages/engine · Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu w…
+- G-1487 · S3 · w PR · tools/osm-import · Drzewa z wysokością GUGiK wyższe niż korona w NMPT (14, w tym 5 z #1824)
+- G-1488 · S4 · zgłoszone · packages/sim · Narzut kroku sim bez potrzeby: territory, ganger-ai hearNoise bez gangerów, wor…
+- G-1491 · S4 · w PR #1829 · .github · CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/conte…
+- G-1492 · S3 · w PR · sim · Modele bez bryły w innych scenach stoją na groundY pod podniesionym brukiem
+- G-1493 · S4 · zgłoszone · sim · flight-walk nie testuje boku odcinka 3 strony −1 (płaski pomost)
+- G-1494 · S4 · w PR · sim · Skrytka KANAL_ALLEY_STASH i para BAY_DRAIN pod podniesionym brukiem
+- G-1496 · S4 · zgłoszone · tools · Korony drzew szersze niż w GUGiK (promień 1,47 zasięgu w medianie)
+- G-1497 · S4 · częściowo · sim · Wczytanie osłony w hide w trakcie wchodzenia i w wait tuż po leave: przeskok ob…
+- G-1499 · S4 · w PR #1836 · engine · Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
+- G-1500 · S4 · później · sim · Osłona wraca po wczytaniu w oknie po wstaniu z ziemi w peek
+- G-1501 · S3 · w naprawie · sim · Modele w halach W-3 do 11 cm pod rysowaną podłogą
+- G-1502 · S4 · zgłoszone · sim · Krawędź posadzki rd-cw-bay poza płytą terenu T-051
+- G-1503 · S3 · w naprawie · sim · Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
+- G-1504 · S4 · zgłoszone · tools · Słupki przystanków planu poza chodnikiem: Nabrzeże na trawie, Brama Krakowska 0…
+- G-1505 · S4 · później · tools · Al. Unii Lubelskiej przy Targu pod Zamkiem węższa i przesunięta względem ortofo…
+- G-1506 · S3 · w PR · tools · Ciek pod trawą znika z kafli (Czechówka)
+- G-1507 · S4 · w naprawie · sim · Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
+- G-1508 · S4 · zgłoszone · sim · Gabinet Tessenu w wieży W-3 bez własnej podłogi
+- G-1509 · S3 · zgłoszone · sim · Modele ON_SOLID z geometrią na ziemi poza bryłą pod brukiem
+- G-1510 · S3 · zgłoszone · sim · Stopy postaci w hali W-3 do 7 cm w posadzce
+- G-1511 · S4 · zgłoszone · tools · Stopień rysowanego bruku 7-9 cm w środku Placu Zamkowego
+- G-1512 · S4 · w PR · tools · Tablica szerokości dróg z ortofoto nieprzeliczana od #976
+- G-1513 · S4 · zgłoszone · tools · Szew na rampie przesunięcia jezdni w216204918 po poszerzeniu z ortofoto
+- G-1514 · S4 · w PR · tools/osm-import · Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofo…
+- G-1515 · S3 · w PR · app · Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
+- G-1516 · S4 · zgłoszone · sim · Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
+- G-1517 · S4 · zgłoszone · sim · Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
+- G-1518 · S4 · zgłoszone · tools/osm-import · Nowe klucze chodnika i gruntu po dopasowaniu krawężnika do chodników OSM (G-135…
+- G-1519 · S4 · zgłoszone · tools/osm-import · Chodnik na pasie dzielącym Al. Unii Lubelskiej zwęża się z 3,4 do 0,25 m po G-1…
+- G-1520 · S4 · zgłoszone · app · Efekt heat w rendererze nie włącza się po wczytaniu pościgu
+- G-1521 · S4 · w PR · sim · Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
+- G-1522 · S3 · w PR · engine · Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
+- G-1523 · S4 · zgłoszone · tools/osm-import · Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
+- G-1524 · S4 · zgłoszone · tools/osm-import · Radziwiłłowska w914787972: BDOT10k zaniża jezdnię o ok. 3 m
+- G-1525 · S4 · zgłoszone · tools · Test czekaj mierzy czas zegarem ściennym i pada na obciążonym runnerze
+- G-1526 · S3 · zgłoszone · engine · Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
+- G-1527 · S4 · zgłoszone · sim · Ślad stołu Tetsu dla tłumu nie obraca się ze stołem
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -712,7 +842,7 @@ Decyzje z 7 dni do 17.12 (69):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (188: data · początek wpisu)
+## Decyzje (215: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -902,8 +1032,35 @@ Decyzje z 7 dni do 17.12 (69):
 - 17.12 · Powrót gangu przy ukrytym ciele (17.12, ADR-0119 E6)
 - 17.12 · Tablice mapy Podwala (17.12, ADR-0114)
 - 17.12 · Kandydaci do rejestru na bieżąco (17.12)
+- 17.12 · Strażnik nie zgłasza napaści na siebie (17.12, ADR-0116 8c2, G-1410)
+- 17.12 · Tablice mapy Niecałej (17.12, ADR-0114)
+- 17.12 · Rewiry policji przy rozroście mapy (17.12, ADR-0114/0116, G-1428, G-1429)
+- 17.12 · Grunt na krawędzi Krakowskiego z Niecałą (17.12, G-1430)
+- 17.12 · Kamery, witryny i wygląd zniszczonego auta (17.12, ADR-0116 8d2)
+- 17.12 · Wariant C AI walki (17.12, ADR-0089)
+- 17.12 · Zwłoki postaci fabularnych (17.12, ADR-0119 E5)
+- 17.12 · Stragan na Placu Litewskim (17.12, ADR-0128)
+- 17.12 · Zwłoki Kurosawy (17.12, ADR-0119 E5, G-1457)
+- 17.12 · Zakręt Chmielna × Dolna 3 Maja (17.12, ADR-0114 Niecała, G-1458)
+- 17.12 · Dalsze klasy BDOT10k i Zalew Zemborzycki (17.12, ADR-0077, ADR-0114)
+- 17.12 · Dojście do Zalewu Zemborzyckiego (17.12, ADR-0114)
+- 17.12 · Kierunek rozrostu (17.12, ADR-0114, zmienia wpis „Dojście do Zalewu Zemborzyckiego”)
+- 17.12 · Dojazd radiowozów z Podzamcza (17.12, ADR-0114 Niecała, G-1429)
+- 17.12 · Korytarz S na poziomie 6 po osłonach 7a (17.12, ADR-0089)
+- 17.12 · Oszczędność tokenów orkiestratora (17.12, zmienia regułę 13.12 o logach CI)
+- 17.12 · Korytarz S, korekta (17.12, ADR-0089 7a)
+- 18.12 · Hasze i tryb nocny (18.12)
+- 18.12 · Stragan na Placu Litewskim jako tło (18.12, ADR-0128 e4, wybór zalecany, tryb nocny)
+- 18.12 · Drzewa 3D GUGiK (18.12, wybór zalecany, tryb nocny)
+- 18.12 · G-1429(b), droga powrotu radiowozu a pierścień wezwania (18.12, wybór zalecany, tryb nocny)
+- 18.12 · G-1464, mundur założony w trakcie ostrzeżenia (18.12, wybór orkiestratora, tryb nocny; rejestr nie wskazywał opcji zale…
+- 18.12 · Tryb nocny 18.12: hasze i opcje zalecane (18.12)
+- 18.12 · Osłona: stan `t` w zapisie przy najbliższym podbiciu wersji (18.12, wybór zalecany, tryb nocny)
+- 18.12 · Archiwum wdrożonych ADR-ów (18.12)
+- 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
+- 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
 
-## Topografia (390: ID · miejsce · status)
+## Topografia (397: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1295,3 +1452,10 @@ Decyzje z 7 dni do 17.12 (69):
 - T-392 · Krakowskie, zebra w814972373 przez Narutowicza/Pl. Wolności przy Wróblewskiego… · do poprawy
 - T-393 · Nabrzeże, Bystrzyca: koryto x 2448..2472 przy z ≈ 420 (całe koryto w chunkach n… · do poprawy
 - T-394 · Krakowskie i Stare Miasto, ulice poza murami w prostokącie dzielnicy kanal (x 4… · do poprawy
+- T-395 · Podzamcze i Podwale, VIVO! r5601275 (Tarasy Zamkowe, Al. Unii Lubelskiej 2): w… · poprawione
+- T-396 · Podwale, schody w1021530105 (`incline=down`, 2,4 m) z (780,4; −12,4) do (778,3;… · do poprawy
+- T-397 · Podwale, cała dzielnica `podwale` (x 760–1120, z −240–160, 4 chunki, 0,144 km²) · celowe
+- T-398 · Podwale, Targ „Pod Zamkiem” w65351889 (`amenity=marketplace`, x 825,7–944, z −3… · do poprawy
+- T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
+- T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
+- T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe

@@ -8,6 +8,12 @@ import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
 
 /**
+ * v67: a body woken from a knockout and getting up off its chest (`EntitySnapshot.rising`, seconds
+ * left, ADR-0125 etap 3c), optional: an older save's woken are on their feet.
+ * v66: bodies stowed for good (ADR-0119 E4): a body put into a hiding place leaves the world and
+ * its place is taken for good, a flag (`stowed:<x,y,z>` of the spot, `stowed:trunk:<place>` of a
+ * parked car) or a car's `trunk`; one knocked out dies of it. An older save's hidden bodies
+ * (`downed.hidden`) become their spots' flags, a keyed one knocked out `dead:<key>` too.
  * v65: a dead enemy's loot left by its body cleared away before it was searched lies in a takeaway
  * bag (`LootContainer.style` "takeaway", ADR-0119 E3 part 4), optional; an older save's lies in an
  * ordinary bag.
@@ -136,7 +142,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 65;
+export const SAVE_SCHEMA_VERSION = 68;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -171,6 +177,8 @@ export interface EntitySnapshot {
    * chunk, 0 in a loaded one. Absent for everyone else, so a loaded game tells it from a sleeper.
    */
   readonly away?: number;
+  /** Woken from a knockout, seconds left getting up (ADR-0125 etap 3c, v67): it does nothing meanwhile. Absent for everyone else. */
+  readonly rising?: number;
   /** Knocked out, or killed in a takedown and left lying (ADR-0065). Absent for everyone else. */
   readonly downed?: BodySnapshot;
   /** Its fight is already in the player's style (ADR-0059, stage 6). Absent until then. */
@@ -353,6 +361,16 @@ export interface TacticSnapshot {
   readonly rest: number;
   /** Its attack token (ADR-0089 stage 4, v46): the tick it took it and the last it fired on it. Absent without one. */
   readonly token?: { readonly since: number; readonly last: number };
+  /** Its fight from a cover point (ADR-0089 stage 7a, v68). Absent out of cover. */
+  readonly cover?: CoverTacticSnapshot;
+}
+
+/** A gunner's fight from cover (ADR-0089 stage 7a): the point's content id (none while it waits), the phase, its seconds and the crouch. */
+export interface CoverTacticSnapshot {
+  readonly point?: string;
+  readonly phase: "go" | "hide" | "peek" | "wait";
+  readonly timer: number;
+  readonly crouch: number;
 }
 
 /** The longest stride of a gunner round the player, metres: a sidestep is 1.5-3 m (ADR-0089 stage 3), a stride to spread out up to 6 (stage 4). */
@@ -509,6 +527,8 @@ export interface CarSnapshot {
   readonly act?: { readonly kind: "enter" | "exit"; readonly t: number };
   /** Its damage, 0 whole .. 1 a wreck (ADR-0097 §5, v53). Absent: whole. */
   readonly damage?: number;
+  /** A body in its trunk (ADR-0119 E4, v66): taken for good. Absent: empty. */
+  readonly trunk?: true;
   /**
    * A car on repulsors (ADR-0116 §2, v55: Tessen's patrol car, with no wheels, the engine at 0 and in
    * neutral): each pod's compression (m, null with no ground within reach) and the air brake's

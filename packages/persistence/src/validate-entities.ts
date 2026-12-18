@@ -31,9 +31,20 @@ const isToken = (v: unknown, tick: number): boolean =>
  * ADR-0089 stage 3: a gunner's shots left of its burst (no more than any burst), its side, the
  * metres left of its sidestep (no longer than any) and the seconds it stands; stage 4: its token.
  */
+/** ADR-0089 stage 7a (v68): a gunner's fight from cover; a point held in every phase but `wait`, which holds none. */
+const COVER_PHASES: readonly unknown[] = ["go", "hide", "peek", "wait"];
+const isCover = (v: unknown): boolean =>
+  isObject(v) &&
+  COVER_PHASES.includes(v.phase) &&
+  (v.phase === "wait" ? v.point === undefined : typeof v.point === "string" && v.point.length > 0) &&
+  isTime(v.timer) &&
+  isTime(v.crouch) &&
+  (v.crouch as number) <= 1;
+
 const isTactic = (v: unknown, tick: number): boolean =>
   isObject(v) &&
   (v.token === undefined || isToken(v.token, tick)) &&
+  (v.cover === undefined || isCover(v.cover)) &&
   Number.isInteger(v.shots) &&
   (v.shots as number) >= 1 &&
   (v.shots as number) <= MOST_BURST &&
@@ -89,6 +100,8 @@ export const findEntityError = (e: unknown, tick: number): string | null => {
   if (e.suspicion !== undefined && !(isNum(e.suspicion) && e.suspicion > 0 && e.suspicion <= 1)) return `entity ${e.key} suspicion`;
   // G-188: seconds outside every loaded chunk of an AI pinned in the world.
   if (e.away !== undefined && !(isNum(e.away) && e.away >= 0)) return `entity ${e.key} away`;
+  // ADR-0125 etap 3c: seconds left getting up after a knockout.
+  if (e.rising !== undefined && !(isNum(e.rising) && e.rising > 0)) return `entity ${e.key} rising`;
   if (e.gun !== undefined && !isGun(e.gun)) return `entity ${e.key} gun`;
   if (e.sniper !== undefined && !isSniper(e.sniper)) return `entity ${e.key} sniper`;
   if (e.tactic !== undefined && !isTactic(e.tactic, tick)) return `entity ${e.key} tactic`;

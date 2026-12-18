@@ -73,20 +73,24 @@ export const shotAtPolice = (cars: readonly PoliceCarPose[], from: Vec3, ends: r
  * Her shot from `from` (its pellets' lines ending at `ends`) with a gun heard `alertRadius` m round: heat
  * with Tessen if a patrol car heard it or was hit (`policeShot`), and an assault reported by the crew of
  * a car hit with them in it. Before the step's crimes find their witnesses, so a camera's report of the
- * gunfire finds Tessen already hunting her.
+ * gunfire finds Tessen already hunting her. A shot that is a drive-by (`driveBy`, ADR-0116 stage 8c) brings
+ * no assault besides: the crewed car it hit is returned, its crew the drive-by's witness (8c2, G-1409: one
+ * shot, one report).
  */
-export const policeHearShot = (ctx: SimContext, shooter: Entity, from: Vec3, ends: readonly Vec3[], alertRadius: number): void => {
+export const policeHearShot = (ctx: SimContext, shooter: Entity, from: Vec3, ends: readonly Vec3[], alertRadius: number, driveBy = false): EntityId | null => {
   const cars = policeCarsOf(ctx);
-  if (cars.length === 0) return;
+  if (cars.length === 0) return null;
   const { heard, hit } = shotAtPolice(cars, from, ends, Math.min(POLICE_SHOT_RADIUS, alertRadius));
-  if (!heard) return;
+  if (!heard) return null;
   setHeat(ctx, policeShot(ctx.state.domain.heat, shooter.position));
   // A patrol on its beat that heard it pulls up and its crew starts the action: no man on foot comes from nowhere (the user's decision of 13.12).
   const patrol = ctx.state.domain.heat.faction === "tessen" ? patrolsOf(ctx.world).find((v) => v.id === heard.id) : undefined;
   if (patrol) pullUp(ctx, patrol, shooter.position);
   // The crew's report goes to Tessen's hunt only: another security's (one hunt at a time, ADR-0029) it would raise.
+  if (driveBy) return hit?.id ?? null;
   const shot = ctx.session.street.shotCars;
-  if (!hit || shot.has(hit.id) || ctx.state.domain.heat.faction !== "tessen") return;
+  if (!hit || shot.has(hit.id) || ctx.state.domain.heat.faction !== "tessen") return null;
   shot.add(hit.id);
   report(ctx, "assault", "patrol", hit.id, shooter.id, shooter.position);
+  return null;
 };

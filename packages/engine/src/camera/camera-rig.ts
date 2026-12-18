@@ -91,7 +91,8 @@ export class CameraRig {
   /** Walking bob, hit shake and the sprint widening; off for players prone to motion sickness. */
   cameraMotion = true;
   /** The FPP melee viewmodel's guard and swing. */
-  private readonly meleeView = new ViewMelee();
+  /** The FPP melee viewmodel's state; the effects reach it for a parry of the fists (ADR-0125 etap 3b, `ViewMelee.parry`). */
+  readonly meleeView = new ViewMelee();
   /** Behind the car she drives, after PodRcr's chase view (ADR-0097). */
   private readonly carChase: CarChaseView;
   private ads = 0;

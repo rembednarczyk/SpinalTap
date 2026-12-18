@@ -174,6 +174,9 @@ describe("the parked cars per map tile (ADR-0115 B3c4)", () => {
 
 /** Do two boxes meet (closed): a chunk touching a lot, at an edge or a corner. */
 const boxesTouch = (a: Box, b: Box): boolean => a.minX <= b.maxX && a.maxX >= b.minX && a.minZ <= b.maxZ && a.maxZ >= b.minZ;
+/** The widest gap between two districts' grids at a corner (m): Podzamcze's first column ends at x 720, Podwale's starts at 760. */
+const SEAM_GAP = 40;
+const grown = (b: Box, r: number): Box => ({ minX: b.minX - r, maxX: b.maxX + r, minZ: b.minZ - r, maxZ: b.maxZ + r });
 
 /** What each chunk's cars are over the whole city in this graph, read once. */
 let cityCars: Map<string, string> | undefined;
@@ -241,7 +244,10 @@ describe("the parked cars of a chunk alone (ADR-0115 B3c6d1e step 2, the curator
   // a chunk's terrain is made whole, with its neighbours' (step 1), and the game's places read far on first use (B3c6d).
   it.each(INDEX.tiles.map((t) => [t.id] as const))("lays lot %s's cars reading the chunks touching it alone (Z11c)", async (tile) => {
     const lot = lotOfChunk(tileChunks(tile)[0]!)!;
-    const touching = new Set(CITY.chunks.filter((c) => boxesTouch(c.bounds, lot.box)).map((c) => c.id));
+    // Across a seam of two districts' grids a corner chunk not touching the lot lies near it: Podwale's first column starts
+    // 40 m east of Podzamcze's first (ADR-0114, 17.12), and a bus stop or a flight of steps there is within the readers' reach.
+    const district = CITY.chunks.find((c) => c.id === tileChunks(tile)[0])!.district;
+    const touching = new Set(CITY.chunks.filter((c) => boxesTouch(c.district === district ? c.bounds : grown(c.bounds, SEAM_GAP), lot.box)).map((c) => c.id));
     const reads = new Set<string>();
     let armed = false;
     const note = (id: string) => void (armed && reads.add(id));

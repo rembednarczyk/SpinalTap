@@ -13,7 +13,6 @@ stare-miasto-1-0 670,-230
 stare-miasto-1-0 680,-230
 stare-miasto-1-0 620,-220
 stare-miasto-1-0 630,-220
-stare-miasto-1-1 730,30
 stare-miasto-1-1 740,30
 stare-miasto-1-1 730,40
 stare-miasto-1-1 620,140

@@ -161,8 +161,20 @@ describe("scanner view models", () => {
     const sign = { ...base, id: 36 } as unknown as Entity;
     expect(scanTargetVm(sign, "en")).toMatchObject({ kind: "device", name: "Device", faction: null });
     expect(scanTargetVm(sign, "pl")).toMatchObject({ name: "Urządzenie" });
+    const drone = { ...base, id: 38, device: { kind: "drone" }, scoutDrone: { rank: 0, hits: 0, falling: 0, leaving: false }, faction: "tessen" } as unknown as Entity;
+    expect(scanTargetVm(drone, "en")).toMatchObject({ kind: "drone", name: "Tessen drone", faction: "Tessen security", hostile: true });
+    expect(scanTargetVm(drone, "pl")).toMatchObject({ name: "Dron Tessenu" });
     const camera = { ...base, id: 35, key: "docks-camera-1" } as unknown as Entity;
     expect(scanTargetVm(camera, "en")).toMatchObject({ kind: "camera", name: "Security camera" });
+  });
+
+  it("names the patrol car she drives while its locator runs (ADR-0116 stage 7d), a plain car is none", () => {
+    const patrol = { ...base, id: 38, car: { locator: 12 } } as unknown as Entity;
+    expect(scanKind(patrol)).toBe("vehicle");
+    expect(scanTargetVm(patrol, "en")).toMatchObject({ kind: "vehicle", name: "Patrol car", faction: "Tessen security", hostile: false, profile: null });
+    expect(scanTargetVm(patrol, "pl")).toMatchObject({ name: "Radiowóz" });
+    const wiped = { ...base, id: 39, car: {} } as unknown as Entity;
+    expect(scanKind(wiped)).not.toBe("vehicle");
   });
 });
 
@@ -302,6 +314,15 @@ describe("game session: wave 1 events on the HUD", () => {
     emit(session, "WitnessCalling", { witnessId: npc.id, crime: "assault", duration: 1 });
     steps(session, 3 * SIM_HZ);
     expect(ui.getState().witnesses).toEqual([]);
+  });
+
+  it("a patrol car joining the chase is the dispatch's radio toast, in either language (ADR-0116 stage 8b)", () => {
+    const { session, ui, player } = start();
+    emit(session, "PoliceJoined", { vehicleId: 7, at: player.position });
+    expect(ui.getState().toasts.at(-1)).toMatchObject({ kind: "heat", title: "Tessen radio: a patrol car joins the chase", text: "A unit on its beat saw you" });
+    patchUi(ui, { settings: { ...ui.getState().settings, locale: "pl" } });
+    emit(session, "PoliceJoined", { vehicleId: 7, at: player.position });
+    expect(ui.getState().toasts.at(-1)).toMatchObject({ title: "Radio Tessenu: radiowóz dołącza do pościgu", text: "Patrol z trasy cię zauważył" });
   });
 
   it("fills the scanner card, the upload, RAM and the notes", () => {

@@ -9,9 +9,9 @@ import { type GameClock, SECONDS_PER_DAY, SECONDS_PER_HOUR } from "../time/game-
  */
 
 /** The districts of the city (ADR-0042), as the simulation's content names them. */
-export type CityDistrictId = "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka";
+export type CityDistrictId = "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale";
 
-export const CITY_DISTRICT_IDS: readonly CityDistrictId[] = ["shinsekai-7", "kanal", "targ", "doki", "czechowka"];
+export const CITY_DISTRICT_IDS: readonly CityDistrictId[] = ["shinsekai-7", "kanal", "targ", "doki", "czechowka", "podwale"];
 
 /** The territories of ADR-0091 §1; the content places their people (stage 3 and 4). */
 export const TERRITORIES = {
@@ -77,6 +77,11 @@ export const GANG_RULES = {
   /** The hour of the dawn, when the grudge falls by `dawnRelief`. */
   dawnHour: 5,
   dawnRelief: 20,
+  /**
+   * A wait of this many game hours (or one past a dawn) brings the killed members of the territories
+   * back (ADR-0119 §8, E6; the user's answer 4 of 6.12).
+   */
+  returnWaitHours: 1,
 } as const;
 
 /** What changes a gang's grudge in a district, and by how much. */

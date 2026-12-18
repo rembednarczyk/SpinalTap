@@ -12,6 +12,7 @@ export * from "./interiors";
 export * from "./koi-detail";
 export * from "./koi-back";
 export * from "./plac-litewski-detail";
+export * from "./plac-litewski-market";
 export * from "./rynek-detail";
 export * from "./grodzka-detail";
 export * from "./deptak-detail";

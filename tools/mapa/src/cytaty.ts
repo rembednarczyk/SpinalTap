@@ -2,19 +2,23 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 /*
- * The check of a System map's citations (ADR-0121 (d)): every `path:line symbol` of a card names a
- * line of the repository that holds the symbol, so a card goes red the moment its code moves. The
- * pattern: ICM's `scripts/quotes.py` (Van Clief, McDermott, arXiv:2603.16021, MIT), each quote checked
- * word for word against its source. Unlike it, the source is the code itself, not a copy kept beside
- * the map, and a quote is a symbol on a line, not a sentence: the card says what the line does in its
- * own words, the test only that the line is still the symbol's.
+ * The check of a System map's citations (ADR-0121 (d)): every `path symbol` of a card names a file
+ * of the repository that holds the symbol, so a card goes red the moment the code it names is gone.
+ * The pattern: ICM's `scripts/quotes.py` (Van Clief, McDermott, arXiv:2603.16021, MIT), each quote
+ * checked word for word against its source. Unlike it, the source is the code itself, not a copy kept
+ * beside the map, and a quote is a symbol in a file, not a sentence: the card says what the code does
+ * in its own words, the test only that the symbol is still there. No line number (G-1460): any edit
+ * above a cited line moved it and failed CI in pull requests that never touched the cited code.
  */
 
-/** A citation: `path/file.ts:123 symbol` (the same pattern as `tools/mapa/index.py`). */
-const CITATION = /^([\w./-]+\.[A-Za-z]+):(\d+) ([A-Za-z_$][\w$]*)$/;
+/** A citation: `path/file.ts symbol` (the same pattern as `tools/mapa/index.py`). */
+const CITATION = /^([\w./-]+\.[A-Za-z]+) ([A-Za-z_$][\w$]*)$/;
 
-/** Anything in backticks that looks like a citation (`file.ts:12`, with or without a symbol). */
-const CITATION_LIKE = /`([^`\n]*\.[A-Za-z]+:\d+[^`\n]*)`/g;
+/** The old form with a line number (`file.ts:12`, with or without a symbol), refused. */
+const WITH_LINE = /^[\w./-]+\.[A-Za-z]+:\d+/;
+
+/** Anything in backticks. */
+const CODE = /`([^`\n]+)`/g;
 
 /** Files of a map folder that are not cards. */
 const NOT_CARDS = new Set(["_index.md", "readme.md"]);
@@ -23,15 +27,6 @@ const escape = (s: string): string => s.replace(/[$]/g, "\\$");
 
 /** The symbol as a whole word (`$` part of a word, as in TypeScript). */
 const word = (symbol: string): RegExp => new RegExp(`(?<![\\w$])${escape(symbol)}(?![\\w$])`);
-
-/** Where the symbol is declared (`const`, `function`, `interface`, a method or a property), else first named; 1-based, 0 when absent. */
-const declaredAt = (lines: readonly string[], symbol: string): number => {
-  const s = escape(symbol);
-  const decl = new RegExp(`(?:\\b(?:const|let|var|function|interface|type|class|enum)\\s+${s}(?![\\w$]))|^\\s*(?:readonly\\s+)?${s}\\??\\s*[(:<=]`);
-  const at = lines.findIndex((l) => decl.test(l));
-  if (at >= 0) return at + 1;
-  return lines.findIndex((l) => word(symbol).test(l)) + 1;
-};
 
 /** The card's frontmatter fields (`key: value` lines between the `---`). */
 const frontOf = (text: string): Record<string, string> => {
@@ -60,16 +55,17 @@ const checkCard = (root: string, card: string, sources: Map<string, string[]>): 
   const rel = relative(root, card);
   const problems: string[] = [];
   let count = 0;
-  for (const m of text.matchAll(CITATION_LIKE)) {
+  for (const m of text.matchAll(CODE)) {
     const quote = m[1]!;
     const where = `${rel}:${text.slice(0, m.index).split("\n").length}: \`${quote}\``;
-    const c = CITATION.exec(quote);
-    if (!c) {
-      problems.push(`${where}: cytat bez symbolu albo w złej formie; zapisz \`ścieżka:linia symbol\``);
+    if (WITH_LINE.test(quote)) {
+      problems.push(`${where}: cytat z numerem linii; zapisz \`ścieżka symbol\` (numery linii przesuwa każda zmiana pliku)`);
       continue;
     }
+    const c = CITATION.exec(quote);
+    if (!c) continue;
     count++;
-    const [, path, at, symbol] = c as unknown as [string, string, string, string];
+    const [, path, symbol] = c as unknown as [string, string, string];
     const file = join(root, path);
     if (!sources.has(path)) sources.set(path, existsSync(file) && statSync(file).isFile() ? readFileSync(file, "utf8").split("\n") : []);
     const lines = sources.get(path)!;
@@ -77,21 +73,17 @@ const checkCard = (root: string, card: string, sources: Map<string, string[]>): 
       problems.push(`${where}: nie ma pliku ${path} (ścieżka od korzenia repozytorium)`);
       continue;
     }
-    const line = Number(at);
-    if (line >= 1 && line <= lines.length && word(symbol).test(lines[line - 1]!)) continue;
-    const found = declaredAt(lines, symbol);
-    const hint = found > 0 ? `jest w linii ${found}; popraw numer w karcie` : `nie ma go w pliku; popraw kartę`;
-    problems.push(`${where}: w linii ${line} nie ma \`${symbol}\` (${hint})`);
+    if (!lines.some((l) => word(symbol).test(l))) problems.push(`${where}: w pliku nie ma \`${symbol}\`; popraw kartę`);
   }
   const front = frontOf(text);
   if (front["status"] === "verified") {
     if (!front["date"] || !/^[0-9a-f]{7,40}$/.test(front["commit"] ?? "")) problems.push(`${rel}: status verified bez daty albo commitu (hash) we frontmatter`);
-    if (count === 0) problems.push(`${rel}: status verified bez żadnego cytatu \`ścieżka:linia symbol\``);
+    if (count === 0) problems.push(`${rel}: status verified bez żadnego cytatu \`ścieżka symbol\``);
   }
   return problems;
 };
 
-/** Every problem of the cards under `root`/`dir` (none: every citation stands on its symbol). */
+/** Every problem of the cards under `root`/`dir` (none: every citation names a file holding its symbol). */
 export const checkMap = (root: string, dir: string): string[] => {
   const sources = new Map<string, string[]>();
   return cardsIn(join(root, dir)).flatMap((card) => checkCard(root, card, sources));

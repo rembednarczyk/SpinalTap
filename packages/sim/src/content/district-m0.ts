@@ -209,6 +209,7 @@ export const DISTRICT_M0_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
     spawn: FIXER_SPAWN,
+    corpse: "keep",
     preset: "fixer",
     faction: "fixers",
     interactable: { kind: "dialogue", dialogueId: "fixer", prompt: "prompt.talk.kaito", radius: 2.6 },
@@ -216,6 +217,7 @@ export const DISTRICT_M0_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
     spawn: CIVILIAN_SPAWN,
+    corpse: "keep",
     preset: "civilian",
     faction: "civilians",
     bystander: true,
@@ -224,6 +226,7 @@ export const DISTRICT_M0_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
     spawn: RIPPERDOC_SPAWN,
+    corpse: "keep",
     preset: "ripperdoc",
     faction: "clinic",
     interactable: { kind: "shop", dialogueId: "mori", prompt: "prompt.shop.mori", radius: 2.4 },

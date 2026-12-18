@@ -23,6 +23,7 @@ const FLOOR: Census = {
   doki: { people: 2, hebi: 0, hides: 10, spots: 7 },
   // Raw (ADR-0114 E5): nobody placed until the full card.
   czechowka: { people: 0, hebi: 0, hides: 0, spots: 0 },
+  podwale: { people: 0, hebi: 0, hides: 0, spots: 0 },
 };
 
 /** Metres from the clinic's wake spot to the nearest Hebi on 18.11: the Bramowa patrol. */

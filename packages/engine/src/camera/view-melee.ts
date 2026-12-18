@@ -1,6 +1,6 @@
 import type { Vector3 } from "../babylon";
 import { moveOf, swingEnd, swingPhase } from "../renderer/melee-timing";
-import { type FistsInView, fistsInView } from "./view-fists";
+import { type FistsInView, PARRY_VIEW, fistsInView } from "./view-fists";
 
 export interface ViewOffset {
   x: number;
@@ -49,10 +49,17 @@ export class ViewMelee {
   /** Eased 0..1 guard. */
   private guard = 0;
   private swing: { strike: number; windup: number; recovery: number; elapsed: number } | null = null;
+  /** Seconds since the bare fists parried a blow (ADR-0125 etap 3b), null when none is being shown. */
+  private parried: number | null = null;
 
   /** Plays the swing, timed like the simulation's (ADR-0019). */
   start(strike: number, windup: number, recovery: number): void {
     this.swing = { strike, windup, recovery, elapsed: 0 };
+  }
+
+  /** The fists knocked a blow aside: the left forearm sweeps out (`fistsInView`). */
+  parry(): void {
+    if (this.held && this.fists) this.parried = 0;
   }
 
   /**
@@ -62,6 +69,7 @@ export class ViewMelee {
   step(guardHeld: number, dt: number): { readonly guard: number; readonly offset: ViewOffset } {
     const want = this.held && guardHeld > 0.5 && !this.swing ? 1 : 0;
     this.guard += (want - this.guard) * Math.min(1, dt * (want > this.guard ? 16 : 8));
+    if (this.parried !== null) this.parried = this.parried + dt < PARRY_VIEW[2] && this.fists ? this.parried + dt : null;
     return { guard: smooth(this.guard), offset: this.advance(dt) };
   }
 
@@ -78,6 +86,6 @@ export class ViewMelee {
 
   /** Both fists round the viewmodel at `origin` after this frame's `step`; null without bare fists in hand. */
   fistsAt(origin: Vector3): FistsInView | null {
-    return this.held && this.fists ? fistsInView(origin, smooth(this.guard), this.swing) : null;
+    return this.held && this.fists ? fistsInView(origin, smooth(this.guard), this.swing, this.parried) : null;
   }
 }

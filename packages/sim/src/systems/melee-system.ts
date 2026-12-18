@@ -1,4 +1,4 @@
-import { type EntityId, type MeleeProfile, applyDamage, knockbackScale, meleeReach, nextStrike, parryStunScale, resolveAttack, strikeAt, strikeZone } from "@seki/core";
+import { type EntityId, MELEE_KNOCKDOWN, type MeleeProfile, applyDamage, knockbackScale, meleeReach, nextStrike, parryStunScale, resolveAttack, strikeAt, strikeZone } from "@seki/core";
 import type { Entity, MeleeState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { bodyHeightOf } from "../world/hitboxes";
@@ -9,6 +9,7 @@ import { FIST_COMBAT_TIME } from "../world/player-weapon";
 import { incapacitated, playerHeld } from "../world/takedown";
 import { worldTimeScale } from "./ability-system";
 import { disturb, isEngaged, noteViolence } from "../world/street";
+import { strikeParked } from "./vandalism";
 
 /** A blow that lands is heard and seen this far (ADR-0029). */
 const FIGHT_NOISE = 10;
@@ -135,7 +136,9 @@ const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
     ctx.bus.emit("DamageDealt", { sourceId: f.id, targetId: t.id, amount: outcome.damage, critical: outcome.critical, zone: outcome.zone, at: chest });
     if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
     else {
-      stagger(ctx, t, strike.stagger, "hit");
+      // A blow on a fighter a parry stunned knocks him down (ADR-0125 etap 3b); the player stays on her feet.
+      const down = !t.player && !!t.melee?.stunned && t.melee.stagger > 0;
+      stagger(ctx, t, down ? MELEE_KNOCKDOWN : strike.stagger, "hit");
       // Shoved away from the attacker; movement keeps it out of walls.
       if (t.melee) {
         const d = Math.max(1e-6, reach.distance);
@@ -146,6 +149,8 @@ const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
     }
     if (t.player) threaten(ctx, "damage", f.id);
   }
+  // Her blow on a parked car smashes it (ADR-0116 stage 8d2).
+  if (f.player && !parried) strikeParked(ctx, eye, facing, weapon.range, profile.arc);
   ctx.bus.emit("MeleeStrike", { entityId: f.id, strike: f.melee.strike, hits });
   alertNearbyGangers(ctx, chestOf(f), weapon.alertRadius, f);
   if (hits > 0) disturb(ctx, "fight", f.position, FIGHT_NOISE, f.id);

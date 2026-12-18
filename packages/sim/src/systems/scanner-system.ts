@@ -38,6 +38,7 @@ import { inCreationOrder } from "../world/ordering";
 import { grantQuickhackXp, ramMaxOf } from "../world/progression-ops";
 import { securityKey } from "../world/reinforcements";
 import { stepWeather } from "../world/step-weather";
+import { drivenLocatedCar, wipeLocator } from "../world/vehicle/police-car";
 import { alertedNear, disturb, hackFxOf, isEngaged, noteDetected, noteHacked, noteViolence } from "../world/street";
 import { scanning, worldTimeScale } from "./ability-system";
 import { SEARCH_SECONDS, TRACK_GRACE, effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
@@ -53,12 +54,15 @@ const COMBAT_THREAT_SECONDS = 3;
 
 /** What a quickhack can do to this entity, or null when it cannot be scanned. */
 export const hackTargetKind = (e: Entity): HackTargetKind | null => {
+  // Tessen's scout drone (ADR-0116 stage 7c): only while it flies; a falling or leaving one is no target.
+  if (e.scoutDrone) return e.scoutDrone.falling === 0 && !e.scoutDrone.leaving ? "drone" : null;
   if (e.device) return e.device.kind === "camera" ? "camera" : "device";
   if (e.body && e.health && (e.ai || e.sniper || e.civilian || e.escort)) return "person";
+  if ((e.car?.locator ?? 0) > 0) return "vehicle";
   return null;
 };
 
-const DEVICE_NAMES: Readonly<Record<DeviceKind, string>> = { camera: "scan.name.camera", vending: "scan.name.vending", speaker: "scan.name.speaker", neon: "scan.name.neon" };
+const DEVICE_NAMES: Readonly<Record<DeviceKind, string>> = { camera: "scan.name.camera", vending: "scan.name.vending", speaker: "scan.name.speaker", neon: "scan.name.neon", drone: "scan.name.drone" };
 
 /**
  * What the scanner calls it: the device, the fighter's side, or a passer-by. A key of the app's
@@ -66,6 +70,7 @@ const DEVICE_NAMES: Readonly<Record<DeviceKind, string>> = { camera: "scan.name.
  */
 export const scanName = (e: Entity): string => {
   if (e.device) return DEVICE_NAMES[e.device.kind];
+  if (e.car) return "scan.name.patrolCar";
   if (e.ai || e.sniper) return e.faction ? FACTIONS[e.faction] : "scan.name.enemy";
   return "scan.name.passerBy";
 };
@@ -79,6 +84,9 @@ const scanPoint = (e: Entity): Vec3 => (e.device ? e.position : chestOf(e));
  * the nearer one, then creation order.
  */
 export const scanFocus = (ctx: SimContext, player: Entity): Entity | null => {
+  // At the wheel of the patrol car she took, the deck is in its network while its locator runs (ADR-0116 stage 7d).
+  const car = drivenLocatedCar(ctx);
+  if (car) return car;
   const eye = eyeOf(player);
   const dir = directionFromAngles(player.yaw, player.pitch);
   let best: Entity | null = null;
@@ -105,13 +113,23 @@ export const scanFocus = (ctx: SimContext, player: Entity): Entity | null => {
 };
 
 
+const DRIVEN_REF = "vehicle:driven";
+
 /**
  * How the upload names its target in the save: the entity's key, a reinforcement's place in the
- * heat (`security:<n>`, G-194: unkeyed, its id changes on loading), else `#<id>`, good only for this session.
+ * heat (`security:<n>`, G-194: unkeyed, its id changes on loading), a scout drone's rank (`scout:<rank>`,
+ * ADR-0116 stage 7c: saved as a flag, made again on loading), the car she drives (`vehicle:driven`,
+ * ADR-0116 stage 7d), else `#<id>`, good only for this session.
  */
-const targetRef = (e: Entity): string => e.key ?? (e.security ? `security:${e.security.n}` : `#${e.id}`);
+const targetRef = (ctx: SimContext, e: Entity): string => {
+  if (e.key !== undefined) return e.key;
+  if (e.security) return `security:${e.security.n}`;
+  if (e.scoutDrone) return `scout:${e.scoutDrone.rank}`;
+  return e.car && e.id === ctx.session.driving ? DRIVEN_REF : `#${e.id}`;
+};
 
 const SECURITY_REF = /^security:(\d+)$/;
+const SCOUT_REF = /^scout:(\d+)$/;
 
 /**
  * What a quickhack's XP remembers the target by, across saves (G-202): its key, or a
@@ -121,6 +139,7 @@ const SECURITY_REF = /^security:(\d+)$/;
 const xpKey = (e: Entity): string | undefined => e.key ?? (e.security ? securityKey(e.security) : undefined);
 
 const findTarget = (ctx: SimContext, ref: string): Entity | null => {
+  if (ref === DRIVEN_REF) return drivenLocatedCar(ctx);
   if (ref.startsWith("#")) {
     const id = Number(ref.slice(1));
     if (id !== ctx.session.watch.uploadId) return null;
@@ -131,6 +150,11 @@ const findTarget = (ctx: SimContext, ref: string): Entity | null => {
   if (security) {
     const n = Number(security[1]);
     return ctx.world.with("security").entities.find((e) => e.security.n === n) ?? null;
+  }
+  const scout = SCOUT_REF.exec(ref);
+  if (scout) {
+    const rank = Number(scout[1]);
+    return ctx.world.with("scoutDrone").entities.find((e) => e.scoutDrone.rank === rank && hackTargetKind(e) === "drone") ?? null;
   }
   for (const e of ctx.world) if (e.key === ref) return e;
   return null;
@@ -312,6 +336,9 @@ const applyEffect = (ctx: SimContext, player: Entity, hackId: QuickhackId, targe
     case "short_circuit":
       shortCircuit(ctx, player, target);
       break;
+    case "wipe_locator":
+      if (target.car) wipeLocator(target.car);
+      break;
   }
 };
 
@@ -357,7 +384,7 @@ const start = (ctx: SimContext, focus: Entity, slot: number): void => {
   // Net, Fast Upload (ADR-0059) and a cyberdeck implant upload faster.
   const { progression } = ctx.state.domain;
   const upload = QUICKHACKS[hackId].upload * uploadTimeScale(progression.attributes) * perkUploadScale(progression.perks) * workingDeck(ctx.state.domain).uploadScale;
-  ctx.state.domain = { ...ctx.state.domain, netrun: { ram: netrun.ram - ram, upload: { hackId, target: targetRef(focus), left: upload, ram } } };
+  ctx.state.domain = { ...ctx.state.domain, netrun: { ram: netrun.ram - ram, upload: { hackId, target: targetRef(ctx, focus), left: upload, ram } } };
   ctx.session.watch.uploadId = focus.id;
   ctx.bus.emit("QuickhackStarted", { hackId, targetId: focus.id, upload, ram });
 };

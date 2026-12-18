@@ -5,6 +5,7 @@ import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { MapTileStream, openMapTiles } from "@seki/sim/map-tiles";
 import { CRIME_REACH, METRO_STATIONS, metroStationSite, stateHash } from "@seki/sim";
+import { CONTENT_REACH } from "../../sim/src/content/lublin/content-reach.generated";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 import { setTrafficSource, trafficSource } from "../../sim/src/content/lublin/traffic-slot";
 import { INDEX, QUAY, START } from "../../sim/test/fixtures/tile-registry";
@@ -120,14 +121,16 @@ describe("the game letting go of the tiles it left, its readers off the ring hol
   it("plans the drones over the far ring at W-3's bridge without a read of a tile left, the lanes those over the whole city (v1706)", async () => {
     const { s, stream, held, reads } = await overStart();
     const sync = (s as unknown as { loop: { deps: { renderSync: { scenerySlots(): readonly string[] } } } }).loop.deps.renderSync;
-    // From the start to Tessen's W-3 on the bridge: a Podzamcze street of the far ring runs on into ground that reads
-    // Grodzka's `2_-1`, which left with the start's tiles; `2_0` stays as a tile the ring's content reads.
+    // From the start to Tessen's W-3 on the bridge: the far ring's streets run on into the Old Town's ground (`2_-1`, `2_0`,
+    // tiles the ring's content reads, held since Podwale's tiles read them, ADR-0114), which reads Krakowskie's east
+    // (`1_-1`, `1_0`), left with the start's tiles (before Podwale `2_-1` was the tile left).
     const W3 = { x: 2460.2, z: 422.5 };
     await stream.bring(W3);
     const p = s.sim.player()!;
     p.position = p.prevPosition = { x: W3.x, y: -26.75, z: W3.z };
     await frames(s, () => false, 40);
-    expect([held.registry.has("2_0"), held.registry.has("2_-1")]).toEqual([true, false]);
+    expect(["2_0", "2_-1", "1_-1", "1_0"].map((t) => held.registry.has(t))).toEqual([true, true, false, false]);
+    expect(CONTENT_REACH["2_-1"]).toEqual(expect.arrayContaining(["1_-1", "1_0"]));
     const { LanePlanner } = await import("../../engine/src/renderer/drones/lane-planner");
     const { WORLD_SCENERY_CATALOG } = await import("@seki/sim");
     const far = WORLD_SCENERY_CATALOG.chunks().map((c) => c.id).filter((c) => sync.scenerySlots().includes(`${c}|far`));

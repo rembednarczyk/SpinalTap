@@ -9,6 +9,8 @@ export {
   aimSpreadOf,
   AIR_ACCEL,
   CLIMB_SPEED,
+  ENTER_COVER_TIME,
+  EXIT_COVER_TIME,
   COYOTE_TIME,
   FALL_DAMAGE_PER_METRE,
   MANTLE_REACH,
@@ -88,7 +90,7 @@ export { BREAK_IN_PROMPT } from "./world/vehicle/break-in";
 export { POLICE_CAR_PLACE, POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT } from "./world/vehicle/police-car";
 export { carTelemetry } from "./world/vehicle/telemetry";
 export type { CarState } from "./world/vehicle/state";
-export { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT } from "./world/bodies";
+export { CARRY_HOLD_SECONDS, CARRY_PROMPT, DROP_PROMPT, FREEZER_PROMPT, HIDE_PROMPT, NO_ROOM_PROMPT, SEARCH_PROMPT, TRUNK_PROMPT } from "./world/bodies";
 export {
   CIVILIAN_FLEE_SPEED,
   CIVILIAN_TREE,
@@ -129,6 +131,7 @@ export {
   giveLead,
   scare,
   WAKE_REACH,
+  WAKE_RISE,
   WAKE_TIME,
 } from "./systems/ai";
 export { BAND_AREAS, type BandId, CONTRACT_KIND_BANDS, CONTRACT_SITE_BANDS, DISTRICT_BANDS, bandAt, bandDistrictAt, bandOf } from "./content/district-bands";

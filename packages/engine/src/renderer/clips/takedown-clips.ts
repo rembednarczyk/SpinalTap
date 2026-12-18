@@ -1,0 +1,133 @@
+import type { GrabPhase } from "@seki/core";
+import { WAKE_RISE } from "@seki/sim";
+import { Quaternion, Vector3 } from "../../babylon";
+import type { CharacterRig } from "../character-rig";
+import { CHOKE_TIME, SNAP, SNAP_TURN } from "../grab-pose";
+import { BODY_CLIPS } from "./body-clips.generated";
+import type { BodyFrame } from "./body-sample";
+import { fightFrame } from "./fist-clips";
+import { lyingFromKnockdown } from "./knockdown-clips";
+import { bodyAt, layFrame, smooth, wrap, yawFor } from "./lay-frame";
+import { RIG_LEG } from "./leg-pose";
+
+/*
+ * The takedown from the clips (ADR-0125 etap 3c). The one held in the grab (ADR-0075, role `held`)
+ * moves as Mixamo's "Stealth Assassination" victim: seized from behind, it struggles on its feet
+ * while she holds it, goes down onto its knees through the choke or the kill and, knocked out or
+ * dead, falls on its face, lying along its facing as the knockout's prone pose does. Woken, it gets
+ * up off its chest as in "Getting Up", within the `WAKE_RISE` the simulation gives it.
+ *
+ * Until the fall the clip keeps the neck where an upright figure has it (her arms are round it):
+ * the clip leans forward and walks its hips about, so the body is moved under the neck instead.
+ */
+
+const TD = BODY_CLIPS.takedownHeld;
+const UP = BODY_CLIPS.gettingUp;
+/** Seconds of the takedown clip (its window): seized, the struggle on its feet looped back and forth, on its knees before it goes over, lying. */
+const SEIZED = 0.2;
+const SWAY_FROM = 0.6;
+const SWAY_TO = 1.6;
+const KNEELING = 3.15;
+const LYING = 4;
+/** How far the head goes round at the kill's snap of the neck (`SNAP`). */
+const SNAP_YAW = 0.9;
+/** Seconds after the fall over which the clip gives way to the knockout's prone pose. */
+export const FALL_LAID = LYING - KNEELING;
+export const FALL_FADE = 0.4;
+
+/** Lying: the chest's up along +Z, as the knockout's prone pose. */
+const YAW_LYING = yawFor(TD, TD.cycle, Vector3.Up(), 0);
+/** Share of the clip's lean kept on its feet and on its knees: all of it would push the hips into her, the neck being kept. */
+const LEAN = 0.5;
+
+/** Seconds of the clip `t` s into `phase`; `from`: the clip's seconds when the phase began (the choke and the kill go on from the struggle). */
+export const heldClipTime = (phase: GrabPhase, t: number, from: number): number => {
+  if (phase !== "hold") return from + (KNEELING - from) * Math.min(1, t / CHOKE_TIME);
+  const c = SEIZED + t;
+  if (c <= SWAY_TO) return c;
+  const span = SWAY_TO - SWAY_FROM;
+  const k = (c - SWAY_TO) % (2 * span);
+  return k < span ? SWAY_TO - k : SWAY_FROM + (k - span);
+};
+
+/** Seconds of the clip `e` s into the fall from the knees onto the face. */
+export const fallClipTime = (e: number): number => Math.min(TD.cycle, KNEELING + e);
+
+/** 0..1 how far the neck is snapped round `t` s into the kill. */
+export const snapOf = (t: number): number => Math.min(1, Math.max(0, (t - SNAP) / SNAP_TURN));
+
+/**
+ * The held one's frame at the clip's `c` seconds on this rig: facing +Z with the neck over the
+ * upright one's until the fall, then turned and laid along +Z with the hips over the root.
+ * `snap`: how far the neck is snapped round (the kill).
+ */
+export const heldFrame = (rig: CharacterRig, c: number, snap: number): BodyFrame => {
+  const p = smooth((c - KNEELING) / (LYING - KNEELING));
+  // Up to the fall the chest faces +Z (the clip turns the torso about as it struggles), then it turns to lie along +Z.
+  const up = yawFor(TD, Math.min(c, KNEELING), Vector3.Forward(), 0);
+  const turned = fightFrame(TD, c, false, up + wrap(YAW_LYING - up) * p);
+  const f = { ...turned, chest: Quaternion.Slerp(Quaternion.Identity(), turned.chest, LEAN + (1 - LEAN) * p) };
+  const head = rig.head.position;
+  const neck = bodyAt(rig, f).add(head.applyRotationQuaternion(f.chest));
+  const keep = 1 - p;
+  const hips = new Vector3((f.hips.x - (neck.x - head.x) / RIG_LEG) * keep, f.hips.y, (f.hips.z - (neck.z - head.z) / RIG_LEG) * keep);
+  return { ...f, hips, head: snap > 0 ? Quaternion.RotationAxis(Vector3.Up(), SNAP_YAW * snap).multiply(f.head) : f.head };
+};
+
+/** Getting up: from the clip's `UP_FROM` s (still lying), sped up to stand within `WAKE_RISE`; the fades in and out. */
+const UP_FROM = 0.3;
+const RISE_IN = 0.25;
+const RISE_OUT = 0.3;
+const UP_SPEED = (UP.cycle - UP_FROM) / (WAKE_RISE - RISE_OUT);
+/** Lying with the chest's up along +Z (the prone pose's), standing with the head looking along +Z. */
+const UP_YAW_LIE = yawFor(UP, UP_FROM, Vector3.Up(), 0);
+const UP_YAW_STAND = yawFor(UP, UP.cycle, Vector3.Forward(), 0, true);
+const UP_START = fightFrame(UP, UP_FROM, false, UP_YAW_LIE);
+
+/** The getting up `e` seconds in: from lying prone over the root (the knockout's) to standing facing +Z. */
+const riseFrame = (e: number): BodyFrame => {
+  const t = Math.min(UP.cycle, UP_FROM + e * UP_SPEED);
+  const p = smooth((t - UP_FROM) / (UP.cycle - UP_FROM));
+  const f = fightFrame(UP, t, false, UP_YAW_LIE + wrap(UP_YAW_STAND - UP_YAW_LIE) * p);
+  return { ...f, hips: f.hips.subtract(new Vector3(UP_START.hips.x, 0, UP_START.hips.z).scale(1 - p)) };
+};
+
+/** The body's sideways shift the takedown's clips laid on last frame, taken off first (nothing else sets the body's x). */
+const laidX = new WeakMap<CharacterRig, number>();
+
+/** Takes last frame's sideways shift off the body: call before the knockout's pose. */
+export const unlayTakedown = (rig: CharacterRig): void => {
+  rig.body.position.x -= laidX.get(rig) ?? 0;
+  laidX.delete(rig);
+};
+
+/** Lays a frame of the takedown's clips over the poses under it (a knockout's), `w` of the way. */
+export const layTakedown = (rig: CharacterRig, f: BodyFrame, w: number): void => {
+  if (w <= 0) return;
+  laidX.set(rig, (laidX.get(rig) ?? 0) + layFrame(rig, f, w, "mix"));
+};
+
+/** `rig.time` when a woken body began to get up off its chest. */
+const rises = new WeakMap<CharacterRig, number>();
+
+/** Lying no more (carried off, streamed in or out, knocked out again): no getting up under way. */
+export const stopRise = (rig: CharacterRig): void => {
+  rises.delete(rig);
+};
+
+/**
+ * Woken (`unconscious` gone) while lying on its chest: it gets up as in "Getting Up" over the
+ * knockout's own getting up. `before`: the knockout's weight before this frame (1 lying). One
+ * knocked down on its back first (ADR-0125 etap 3b) gets up the knockdown's way.
+ */
+export const poseRise = (rig: CharacterRig, unconscious: boolean, before: number): void => {
+  if (unconscious || rig.carried > 0) return stopRise(rig);
+  let at = rises.get(rig);
+  if (at === undefined) {
+    if (before < 1 - 1e-6 || rig.knockout >= before || lyingFromKnockdown(rig)) return;
+    rises.set(rig, (at = rig.time));
+  }
+  const e = rig.time - at;
+  if (e >= WAKE_RISE) return stopRise(rig);
+  layTakedown(rig, riseFrame(e), smooth(Math.min(e / RISE_IN, (WAKE_RISE - e) / RISE_OUT)));
+};

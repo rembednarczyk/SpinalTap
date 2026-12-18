@@ -84,6 +84,11 @@ const largestPiece = (ring: readonly Pt[], rects: readonly Rect[]): { ring: Pt[]
 export interface EdgeCut {
   readonly ring: readonly Pt[];
   readonly rect: Rect;
+  /**
+   * Its pieces in the other districts it reaches into across a seam (T-395, VIVO r5601275 across Podzamcze's and
+   * Podwale's z 160), the larger first: each drawn as a building `<id>/<k>` (k from 1) in its own district's chunk.
+   */
+  readonly more?: readonly { readonly ring: readonly Pt[]; readonly rect: Rect }[];
 }
 
 /**
@@ -104,16 +109,39 @@ export const edgeDepth = (ring: readonly Pt[], piece: readonly Pt[], rect: Rect)
   return Math.min(...sides.filter((s) => ring.some(s.past)).map((s) => Math.max(...piece.map(s.from))));
 };
 
-/** Buildings centred off every district, by id: their largest piece in a district, if `MIN_EDGE_DEPTH` deep. */
+/**
+ * Buildings centred off every district, by id: their largest piece in each district they reach, if `MIN_EDGE_DEPTH`
+ * deep; the largest of all keeps the building's id, the others go to `more` (T-395: cut by one district's rectangle
+ * alone, a building across a seam lost its piece in the next district, and one outline over both would reach past
+ * `BUILDING_OVERHANG` of its chunk).
+ */
 export const edgeOutlines = (buildings: readonly { readonly id: string; readonly ring: readonly Pt[] }[], districts: readonly Rect[]): ReadonlyMap<string, EdgeCut> => {
   const out = new Map<string, EdgeCut>();
   for (const b of buildings) {
     if (districts.some((r) => inRect(centroid(b.ring), r))) continue;
-    const best = largestPiece(b.ring, districts);
-    if (best && edgeDepth(b.ring, best.ring, best.rect) >= MIN_EDGE_DEPTH) out.set(b.id, best);
+    const pieces = districts
+      .flatMap((rect) => {
+        const best = largestPiece(b.ring, [rect]);
+        return best && edgeDepth(b.ring, best.ring, rect) >= MIN_EDGE_DEPTH ? [best] : [];
+      })
+      .sort((p, q) => signedArea(q.ring) - signedArea(p.ring));
+    const [first, ...more] = pieces;
+    if (first) out.set(b.id, more.length > 0 ? { ...first, more } : first);
   }
   return out;
 };
+
+/** A building's piece as placed: its cut, and for a piece `<id>/<k>` the id of the building it is of. */
+export type PlacedCut = Omit<EdgeCut, "more"> & { readonly of?: string };
+
+/** The buildings with their cuts at the map's edge, a piece in another district (T-395) as a building `<id>/<k>` of the same source. */
+export const withEdgeCuts = <T extends { readonly id: string }>(buildings: readonly T[], cut: ReadonlyMap<string, EdgeCut>): (T & { readonly edge?: PlacedCut })[] =>
+  buildings.flatMap((b) => {
+    const edge = cut.get(b.id);
+    if (!edge) return [b];
+    const { more, ...first } = edge;
+    return [{ ...b, edge: first }, ...(more ?? []).map((m, k) => ({ ...b, id: `${b.id}/${k + 1}`, edge: { ...m, of: b.id } }))];
+  });
 
 /** The parts (`building:part`) of a building cut at the map's edge, cut there too: none of them reaches off the map. */
 export const partsWithin = <T extends { readonly ring: readonly Pt[] }>(parts: readonly T[], rect: Rect): T[] =>

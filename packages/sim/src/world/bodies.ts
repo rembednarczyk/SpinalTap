@@ -11,6 +11,9 @@ import type { DownedBody, Entity } from "./components";
 export const CARRY_PROMPT = "prompt.body.carry";
 export const DROP_PROMPT = "prompt.body.drop";
 export const HIDE_PROMPT = "prompt.body.hide";
+/** The prompts of putting a body into a freezer and into a car's trunk (ADR-0119 E4). */
+export const FREEZER_PROMPT = "prompt.body.freezer";
+export const TRUNK_PROMPT = "prompt.body.trunk";
 /** With a body on her shoulder and no room around her to put it down (G-479). */
 export const NO_ROOM_PROMPT = "prompt.body.no-room";
 /**
@@ -112,6 +115,8 @@ export const corpseOf = (e: Entity, downed: DownedBody, death?: CorpseDeath): Bo
   if (e.security) c.security = e.security;
   // Its look comes from its type (the presentation); nothing else reads it without health.
   if (e.enemy) c.enemy = e.enemy;
+  // One of the story stays (ADR-0119 E5).
+  if (e.keepCorpse) c.keepCorpse = true;
   return c;
 };
 

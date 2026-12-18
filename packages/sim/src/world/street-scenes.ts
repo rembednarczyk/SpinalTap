@@ -1,6 +1,6 @@
 import { type EncounterDef, type EntityId, type Vec3, credit, encounterAvailable, hasFlag, markEncounter } from "@seki/core";
 import { ENCOUNTER_REWARDS, type EncounterReward } from "../content/encounter-rewards";
-import { castViewOf } from "../content/cast";
+import { castViewOf, isNamedCast } from "../content/cast";
 import { ENCOUNTERS } from "../content/encounters";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
@@ -42,6 +42,8 @@ export const passerBy = (ctx: SimContext, at: Vec3, yaw: number, hp: number, key
     health: { current: hp, max: hp },
   };
   if (key) e.key = key;
+  // A street scene's named character (ADR-0119 E5): its corpse is out of the pool, though, unkeyed, not saved.
+  if (cast !== undefined && isNamedCast(cast)) e.keepCorpse = true;
   ctx.world.add(e);
   return e;
 };

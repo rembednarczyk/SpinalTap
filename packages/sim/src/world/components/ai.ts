@@ -36,8 +36,11 @@ export interface DownedBody {
   frame: CharacterBody | null;
 }
 
-/** What a hiding place for bodies is (ADR-0065); one body fits in each. */
-export type HideKind = "container" | "dumpster" | "locker";
+/**
+ * What a hiding place for bodies is (ADR-0065); one body fits in each, for good (ADR-0119 E4). A
+ * freezer of a venue's kitchen and a car's trunk since E4; `trunk` is a car's, never content's.
+ */
+export type HideKind = "container" | "dumpster" | "locker" | "freezer" | "trunk";
 
 export interface GangerAi {
   readonly home: Vec3;
@@ -139,7 +142,25 @@ export interface GunTactic {
    * Without one it holds its fire and spreads out round the player. Absent when it has none.
    */
   token?: { since: number; last: number };
+  /** Its fight from a cover point (ADR-0089 stage 7a); absent out of cover and not waiting to look for one. */
+  cover?: CoverTactic;
 }
+
+/**
+ * A gunner's fight from cover (ADR-0089 stage 7a), as `CoverTacticSnapshot`: `go` walks to the
+ * point, `hide` crouches behind it, `peek` stands and fires a burst with an attack token, `wait`
+ * holds no point and counts down to looking for one again.
+ */
+export interface CoverTactic {
+  /** The cover point it holds (`CoverPoint.id`); none while it waits. */
+  point?: string;
+  phase: CoverPhase;
+  /** Seconds: walked to the point (`go`), left to hide (`hide`), without a line (`peek`), left to wait (`wait`). */
+  timer: number;
+  /** Its crouch, 0 standing .. 1 crouched, eased over `CROUCH_TIME`; its `posture` mirrors it. */
+  crouch: number;
+}
+export type CoverPhase = "go" | "hide" | "peek" | "wait";
 
 /**
  * The stuck check of a walking ganger (ADR-0025): where it stood when the current stretch began,
@@ -238,5 +259,9 @@ export interface WitnessCall {
   readonly body?: EntityId;
   /** Whom it was done to (ADR-0070, `Offence.victim`). */
   readonly victim?: EntityId;
+  /** The theft of a car she broke into (`Offence.followsBreakIn`). */
+  readonly followsBreakIn?: true;
+  /** The car broken into (`Offence.brokenCar`). */
+  readonly brokenCar?: EntityId;
   left: number;
 }
