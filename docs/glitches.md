@@ -4530,6 +4530,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 - 18.12 lublin-rozrost: tablica z pełnego zasięgu (249 dróg, 16 wstrzymanych), kafle bez zmian, gates zielone; gałąź fix/g1512-orto-szerokosci 436d5b24. w227651579: ortofoto 16 m vs BDOT10k 10,4 m (wygrywa BDOT, decyzja 26.11) do decyzji kuratora; w216204918 wstrzymana (G-1513).
+- 18.12: po Niecałej (#1843) i Podwalu dane dają 265 dróg; tools/orto/test/widths.test.ts lokalnie pada (CI pomija bez obrazu w pamięci). Przeliczyć tablicę ponownie po scaleniu #1843 i #1844.
 
 ### G-1513 Szew na rampie przesunięcia jezdni w216204918 po poszerzeniu z ortofoto
 - Ważność: S4 · Zasięg: podwale-1-0
