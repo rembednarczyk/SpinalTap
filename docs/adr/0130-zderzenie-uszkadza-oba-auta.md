@@ -41,7 +41,7 @@ Wzorzec: **zderzenie niesprężyste dwóch ciał z masą zredukowaną** (energia
    | `datsun` | Datsun 240K GT / Skyline C110 ok. 1080–1145 kg | 1100 | 87,6 | 326 kJ |
    | `van` | van osobowy 5 m (VW T4, Toyota HiAce ok. 1800–2100 kg) | 2000 | 87,6 | 593 kJ |
    | `delivery` | dostawczy 3,5 t DMC (Sprinter, Iveco Daily: własna ok. 2,2–2,5 t, w ruchu z ładunkiem) | 3200 | 87,6 | 948 kJ |
-   | `trolleybus` | trolejbus 12 m (masa własna ok. 11–12 t, DMC ok. 18 t) z kilkunastoma pasażerami | 12 500 | ok. 10 (decyzja 5: ok. 4 uderzenia osobówką przy 50 km/h do wraku) | ok. 48 kJ |
+   | `trolleybus` | trolejbus 12 m (masa własna ok. 11–12 t, DMC ok. 18 t) z kilkunastoma pasażerami | 12 500 | 9,72 (2,7 m/s; decyzja 5: ok. 4 uderzenia osobówką przy 50 km/h do wraku) | 45,6 kJ |
    | `tessen-hover` | radiowóz Tessenu, `hover-spec.ts:86` (bez zmian) | 1600 | 80,5 | 400 kJ |
    | `cyber-hover` | cywilny hovercar, `bodySpec` (bez zmian) | 1350 | 87,6 | 400 kJ |
 
