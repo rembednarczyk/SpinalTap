@@ -4950,6 +4950,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Decyzja użytkownika 18.12: tułów i ręce rannej z klipu rannego także w chodzie i biegu, w tym samym PR (runda 2 po weryfikacji wariantu A, tylko engine, hash bez zmian).
 - Weryfikator 18.12 (c6c59768): PRZYJĘTE. Pełne kulenie od 32,5% zdrowia; test 0,25 -> 0,5 to nowa specyfikacja; skoki ud na klatkę naprzód 11,93° -> 11,88°, wstecz 18,81° -> 15,24°; przy hurt 0 identycznie jak main. Sondy scratchpad v-g1594-*.
 - Runda 2 18.12 (774c0066..728913f0): warstwa hurt-move.ts z klipów Male Injured (chód, bieg, wstecz), samo pochylenie w fazie kroku, lewa dłoń przy boku, ręce przy broni zostają; hurt 0,57: 37,6° średnio, do 55° w kroku. Użytkownik: zmniejszyć pochylenie o połowę. Kandydat: tools/animations --only kasuje źródła w linii Sources pliku body-clips (szuka kropki na końcu).
+- Runda 3 18.12, 35c8762c: HURT_MOVE_LEAN 0,5; hurt 0,57: 37,6/49,8° -> 18,8/24,9° (średnio/szczyt), hurt 0,29: 11,0/14,8°. Bramki 7/7, mutacje 6/6. Weryfikacja rund 2-3 zlecona.
 
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
