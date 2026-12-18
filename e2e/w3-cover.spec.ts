@@ -51,19 +51,13 @@ type Gunner = {
 };
 
 /** Shortest turn from `a` to `b`, radians. */
-const turn = (a: number, b: number): number =>
-  Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const turn = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 /**
  * Steps till the gunner `id` is in `phase` (for `hide` fully in, `cover.t` 1), keeping the player
  * alive and still; its state then, or null if it does not come within `seconds`.
  */
-const until = (
-  page: Page,
-  id: number,
-  phase: "hide" | "peek",
-  seconds: number,
-) =>
+const until = (page: Page, id: number, phase: "hide" | "peek", seconds: number) =>
   page.evaluate(
     ([gid, want, steps]): Gunner | null => {
       const s = window.__seki!;
@@ -97,33 +91,18 @@ const until = (
  * Steps the gunner `id` through its peek (at most `seconds`): its lowest crouch, whether its cover
  * went, how far it got from (x, z) and how far it turned from the point's facing (yaw 0).
  */
-const peekRun = (
-  page: Page,
-  id: number,
-  at: { x: number; z: number },
-  seconds: number,
-) =>
+const peekRun = (page: Page, id: number, at: { x: number; z: number }, seconds: number) =>
   page.evaluate(
     ([gid, x, z, steps]) => {
       const s = window.__seki!;
       const sim = s.session.sim;
       const g = [...sim.world].find((e) => e.id === gid)!;
       const run = { steps: 0, crouch: 1, coverGone: false, off: 0, turned: 0 };
-      for (
-        ;
-        run.steps < steps && g.ai?.tactic?.cover?.phase === "peek";
-        run.steps++
-      ) {
+      for (; run.steps < steps && g.ai?.tactic?.cover?.phase === "peek"; run.steps++) {
         run.crouch = Math.min(run.crouch, g.ai.tactic.cover.crouch);
         run.coverGone ||= g.cover === undefined;
-        run.off = Math.max(
-          run.off,
-          Math.hypot(g.position.x - x, g.position.z - z),
-        );
-        run.turned = Math.max(
-          run.turned,
-          Math.abs(Math.atan2(Math.sin(g.yaw), Math.cos(g.yaw))),
-        );
+        run.off = Math.max(run.off, Math.hypot(g.position.x - x, g.position.z - z));
+        run.turned = Math.max(run.turned, Math.abs(Math.atan2(Math.sin(g.yaw), Math.cos(g.yaw))));
         const p = sim.player()!;
         p.health = { ...p.health!, current: p.health!.max };
         s.step(1);
@@ -135,13 +114,13 @@ const peekRun = (
 
 /**
  * The part of the 800x450 frame round the figure, from the camera `view` puts 3 m east, 2 m south
- * and 2.4 m over its cover point: the bay's floor, the belt's side and the figure in front of it.
- * Over the belt's near top edge (`EDGE`, the line y = y0 + slope (x - x0) of the frame, measured)
- * the crop is painted black: the units on the belt, the hall's arms, the crane and the guards of
- * the aisle beyond run on the frames' clock (not the figures', `simClock`), so they move between
- * two frames of the frozen game (some 1.2% of the whole frame's pixels, 0.14% of the crop).
+ * and 2.4 m over its cover point: the bay's floor, the belt's side and the figure in front of it,
+ * tight, so the figure fills it. Over the belt's near top edge (`EDGE`, the line y = y0 + slope
+ * (x - x0) of the frame, measured) the crop is painted black: the units on the belt, the hall's arms,
+ * the crane and the guards of the aisle beyond run on the frames' clock (not the figures', `simClock`),
+ * so they move between two frames of the frozen game (some 1.2% of the whole frame's pixels).
  */
-const CROP = { x: 240, y: 110, w: 260, h: 220 };
+const CROP = { x: 260, y: 120, w: 180, h: 190 };
 const EDGE = { x0: 300, y0: 102, slope: 0.34, margin: 2 };
 
 /** Two frames drawn after the city settled, the figure dressed, then `CROP` of the canvas; the same crop a frame on, and the share of its pixels that moved. */
@@ -149,13 +128,9 @@ const shoot = (page: Page) =>
   page.evaluate(
     async ([box, edge]) => {
       const s = window.__seki!;
-      const frame = () =>
-        new Promise<void>((r) => requestAnimationFrame(() => r()));
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
       const from = s.frames!();
-      while (
-        !(s.frames!() > from && s.citySettled() && s.modelsLoading() === 0)
-      )
-        await frame();
+      while (!(s.frames!() > from && s.citySettled() && s.modelsLoading() === 0)) await frame();
       const settled = s.frames!();
       while (s.frames!() < settled + 2) await frame();
       const crop = async (url: string) => {
@@ -165,8 +140,7 @@ const shoot = (page: Page) =>
         const c = new OffscreenCanvas(box.w, box.h);
         const g = c.getContext("2d")!;
         g.drawImage(img, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
-        const over = (x: number) =>
-          edge.y0 + edge.slope * (x - edge.x0) + edge.margin - box.y;
+        const over = (x: number) => edge.y0 + edge.slope * (x - edge.x0) + edge.margin - box.y;
         g.fillStyle = "#000";
         g.beginPath();
         g.moveTo(0, 0);
@@ -175,11 +149,7 @@ const shoot = (page: Page) =>
         g.lineTo(0, over(box.x));
         g.fill();
         const blob = await c.convertToBlob({ type: "image/png" });
-        const png = btoa(
-          Array.from(new Uint8Array(await blob.arrayBuffer()), (b) =>
-            String.fromCharCode(b),
-          ).join(""),
-        );
+        const png = btoa(Array.from(new Uint8Array(await blob.arrayBuffer()), (b) => String.fromCharCode(b)).join(""));
         return { png, data: g.getImageData(0, 0, box.w, box.h).data };
       };
       const first = await crop(s.capture!());
@@ -189,22 +159,13 @@ const shoot = (page: Page) =>
       const [a, b] = [first.data, second.data];
       let moved = 0;
       for (let i = 0; i < a.length; i += 4)
-        if (
-          Math.max(
-            Math.abs(a[i]! - b[i]!),
-            Math.abs(a[i + 1]! - b[i + 1]!),
-            Math.abs(a[i + 2]! - b[i + 2]!),
-          ) > 51
-        )
-          moved++;
+        if (Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!)) > 51) moved++;
       return { png: first.png, moved: moved / (a.length / 4) };
     },
     [CROP, EDGE] as const,
   );
 
-test("a W-3 gunner hides crouched behind belt L1 facing it, and stands to peek at its point", async ({
-  page,
-}) => {
+test("a W-3 gunner hides crouched behind belt L1 facing it, and stands to peek at its point", async ({ page }) => {
   // About 100 s on a quiet machine (the start with the models some 50 s, the shot 25 s), 137 s at a load of 42.
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 800, height: 450 });
@@ -227,10 +188,7 @@ test("a W-3 gunner hides crouched behind belt L1 facing it, and stands to peek a
     sim.enqueue({ type: "accept-contract", kind: "sabotage" });
     s.step(1);
     const tag = `contract:${sim.domain.contracts.active!.id}`;
-    const crew = () =>
-      [...sim.world].filter(
-        (e) => e.tag === tag && (e.health?.current ?? 0) > 0,
-      );
+    const crew = () => [...sim.world].filter((e) => e.tag === tag && (e.health?.current ?? 0) > 0);
     for (const e of crew()) e.health = { current: 0, max: e.health!.max };
     s.step(1);
     await go(at.armoury, Math.PI);
@@ -239,9 +197,7 @@ test("a W-3 gunner hides crouched behind belt L1 facing it, and stands to peek a
     await go(at.her, Math.PI);
     const men = crew();
     const first = s.place("w3", at.airlock[0], 0, at.airlock[1]);
-    const g = men.find(
-      (e) => Math.hypot(e.position.x - first.x, e.position.z - first.z) < 0.5,
-    );
+    const g = men.find((e) => Math.hypot(e.position.x - first.x, e.position.z - first.z) < 0.5);
     // One gunner in cover (ADR-0129's acceptance): the other two out of the world, so the frame and the fight hold one figure.
     for (const e of men) if (e !== g) sim.world.remove(e);
     return {
@@ -259,10 +215,7 @@ test("a W-3 gunner hides crouched behind belt L1 facing it, and stands to peek a
   const hide = await until(page, wave.id, "hide", 20);
   expect(hide, "the gunner hides at a cover point").not.toBeNull();
   const point = Number(hide!.cover!.pointId.replace("w3-l1-", ""));
-  const at = await page.evaluate(
-    ([x, z]) => window.__seki!.place("w3", x, 0, z),
-    [point, L1_POINT_Z] as const,
-  );
+  const at = await page.evaluate(([x, z]) => window.__seki!.place("w3", x, 0, z), [point, L1_POINT_Z] as const);
   expect(hide!.cover).toMatchObject({
     pointId: `w3-l1-${point}`,
     normal: 0,
@@ -270,34 +223,17 @@ test("a W-3 gunner hides crouched behind belt L1 facing it, and stands to peek a
     t: 1,
   });
   expect(hide!.crouch, "crouched behind the belt").toBeGreaterThan(0.95);
-  expect(
-    Math.hypot(hide!.x - at.x, hide!.z - at.z),
-    "at its point",
-  ).toBeLessThan(AT_POINT);
-  expect(
-    Math.abs(turn(hide!.yaw, hide!.cover!.normal)),
-    "facing the belt",
-  ).toBeLessThan(FACING);
-  expect(
-    Math.abs(turn(hide!.yaw, hide!.toHer)),
-    "facing the player over it",
-  ).toBeLessThan(AT_HER);
+  expect(Math.hypot(hide!.x - at.x, hide!.z - at.z), "at its point").toBeLessThan(AT_POINT);
+  expect(Math.abs(turn(hide!.yaw, hide!.cover!.normal)), "facing the belt").toBeLessThan(FACING);
+  expect(Math.abs(turn(hide!.yaw, hide!.toHer)), "facing the player over it").toBeLessThan(AT_HER);
 
   // From the east of its bay, south of the belt: the figure crouched behind it, turned to it and to the player beyond.
-  await page.evaluate(
-    (p) =>
-      window.__seki!.view(
-        { x: p.x + 3, y: p.y + 2.4, z: p.z - 2 },
-        { x: p.x, y: p.y + 0.6, z: p.z + 0.3 },
-      ),
-    at,
-  );
+  await page.evaluate((p) => window.__seki!.view({ x: p.x + 3, y: p.y + 2.4, z: p.z - 2 }, { x: p.x, y: p.y + 0.6, z: p.z + 0.3 }), at);
   const shot = await shoot(page);
+  // Nothing in the crop moves a frame on, so the snapshot allows 1% of it (half the scenes' 0.02): the figure standing,
+  // as it is drawn without `Transform.cover`, changes some 2.4% (its head goes over the belt, under the black).
   expect(shot.moved).toBeLessThan(0.0005);
-  expect(Buffer.from(shot.png, "base64")).toMatchSnapshot(
-    "w3-gunner-cover-low.png",
-    { maxDiffPixelRatio: 0.02, threshold: 0.2 },
-  );
+  expect(Buffer.from(shot.png, "base64")).toMatchSnapshot("w3-gunner-cover-low.png", { maxDiffPixelRatio: 0.01, threshold: 0.2 });
 
   const peek = await until(page, wave.id, "peek", 20);
   expect(peek, "the gunner stands to peek").not.toBeNull();
