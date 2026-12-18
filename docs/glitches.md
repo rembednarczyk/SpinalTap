@@ -4950,10 +4950,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1593 Bieg Seki w trybie walki na pięści przechyla postać pod kątem
 - Ważność: S3 · Zasięg: Seki, tryb walki wręcz (pięści), bieg; pozostałe animacje walki bez uwag
 - Opis: Zgłoszenie użytkownika z gry 18.12: w trybie walki na pięści psuje się animacja biegania, Seki przechyla się pod kątem. Reszta animacji walki bez uwag. Do ustalenia: klip biegu w postawie walki (Mixamo) albo przechył z character-animation/leg-pose nakładany na bieg w walce.
-- Status: w naprawie (1a47f44b NIE PRZYJĘTE: skok 30° przy starcie/stopie w gardzie, ciosy w ruchu bez pochylenia; runda 2); wcześniej: w naprawie (fix/g1593-bieg-piesci 1a47f44b, weryfikacja); wcześniej: potwierdzone
+- Status: w naprawie (runda 2 69b0721a, 927503fa; weryfikacja po wolnym slocie); wcześniej: w naprawie (1a47f44b NIE PRZYJĘTE: skok 30° przy starcie/stopie w gardzie, ciosy w ruchu bez pochylenia; runda 2); wcześniej: w naprawie (fix/g1593-bieg-piesci 1a47f44b, weryfikacja); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
 - Fixer 18.12: layFight (fist-clips.ts) kładł obrót klatki postawy na rig.body po pochyleniu biegu, nogi obracały się z ciałem. W ruchu zostaje skręt wokół kręgosłupa, uda w układzie korzenia. Kąty przy speed 7: pięści przed 18-24° w przód / 22-29° w bok, garda 1-7° / 29-36°, pałka 20-26° / 14-19°; po 13,7° / 0° jak bieg bez walki. Kandydaci: przy sprincie bez gardy pięści nie są podniesione (zamierzone?); warstwy pięści mnożą obroty klatki bez over, inaczej niż broń biała.
 - Weryfikator 18.12: bieg prosty we wszystkich trybach (0-0,4° względem zwykłego biegu), kucanie 25-33° -> 0, stanie identyczne co do bitu; zmieniony test nie osłabiony. NIE PRZYJĘTE: still = 1 - speed/0,3 przełącza się w jednej klatce (prędkość na ziemi natychmiastowa), garda: skok tułowia 29,4° start i 31,5° stop (zwykły bieg 13,7°); chestOnTheMove zdejmuje też pochylenie ciosów w ruchu (cross 22-26°/25-39° -> 0, pałka do 30°/56°, ostrze do 24°/62°). Uda przy ruszeniu z postawy walki skaczą 53-60° już na main (zwykły bieg 22°), naprawiane razem w rundzie 2. Sondy scratchpad v-g1593/.
+- Runda 2 18.12, 69b0721a: wygładzone fightStill (0,2 s) dla klatki i ud; ciosy i parowanie w ruchu kładą sam obrót ponad postawą (blowOnTheMove). Skok na klatkę 0->7->0: tułów w gardzie 31,4° -> 14,6°, uda z pięściami 64,1° -> 49,3° (zwykły bieg 13,8° i 53°); dodatek ciosu w ruchu względem stojącego 8-36° -> 0,0°. Sonda 108 scenariuszy: stanie i ruch bez ciosu identyczne z 9b8f2e84. Bramki 7/7, mutacje 5/5, hash bez zmian.
 
 ### G-1594 Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
 - Ważność: S3 · Zasięg: Seki ranna, chód; regresja (wcześniej działało: #732 chód rannego z Male Injured Pack, ADR-0090; #749 ranna zwalnia)
@@ -5008,6 +5009,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Maksymalny obrót kolana na klatkę przy 0,3-0,4 m/s (clipShare) ok. 17°, w ruchu ustalonym ok. 12°. Jest na main. Zgłoszenie weryfikatora G-1594 18.12, scratchpad v-g1594-probe-moving.txt.
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
+- Agent G-1593 18.12: zwykły bieg przy ruszaniu z miejsca ma skok ud ok. 53° na klatkę (60 kl./s), bo klipy nóg przełączają się z idle na bieg w jednej klatce.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
