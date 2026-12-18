@@ -4418,7 +4418,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1483 Skan paving-overlap-step: 13,1 s na szybkim runnerze, 66% limitu 20 s, mały zapas
 - Ważność: S3 · Zasięg: tools/glitch-scan, CI Unit test time
 - Opis: Pomiar G-1478 (18.12): na EPYC 9V74 test trwa 13,1 s, na EPYC 7763 ok. 17 s. Kandydat do przyspieszenia skanu (ADR-0083), bez podnoszenia limitu.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: tools/glitch-scan
 - 18.12: ważność podniesiona do S3; mediana przy tempie main 15,7 s (78% limitu), czerwieni PR-y z shardem 1 na wolnym runnerze (#1819, #1820). Dane: scratchpad g1478-tt-raport.md.
 
