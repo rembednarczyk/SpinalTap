@@ -225,7 +225,8 @@ Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmieniony
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
   do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
-  cudzysłowie) osiągalne także przez huby, najbliższe najpierw, do --max i wszystkie złote.
+  cudzysłowie) osiągalne także przez huby, a dla zmienionego assetu (public/, data/, .glb, .ogg...) pliki,
+  które go nazywają (testy, narzędzia, pomocnicy testów; G-1556), najbliższe najpierw, do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
