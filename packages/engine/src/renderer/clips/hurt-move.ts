@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 import { gaitOf, limpOf, runOf } from "./leg-pose";
@@ -27,7 +28,7 @@ const gaitFrame = (phase: number, heading: number, speed: number): BodyFrame => 
   const c = Math.cos(heading);
   const back = Math.max(0, -c) / (Math.abs(c) + Math.abs(Math.sin(heading)) || 1);
   const run = clamp01(runOf(speed));
-  const at = (clip: typeof BODY_CLIPS.walkHurtBody): BodyFrame => sampleBody(clip, phase * clip.cycle, true);
+  const at = (clip: BodyClip): BodyFrame => sampleBody(clip, phase * clip.cycle, true);
   const ahead = mixFrames(at(BODY_CLIPS.walkHurtBody), at(BODY_CLIPS.runHurtBody), run);
   return back > 1e-3 ? mixFrames(ahead, mixFrames(at(BODY_CLIPS.walkBackHurtBody), at(BODY_CLIPS.runBackHurtBody), run), back) : ahead;
 };
