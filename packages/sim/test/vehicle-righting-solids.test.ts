@@ -32,8 +32,11 @@ const still = { position: { x: 0, y: 0, z: 0 }, prevPosition: { x: 0, y: 0, z: 0
 
 type Solid = { box?: [number, number, number, number, number]; prism?: { x: number; z: number }[]; top?: number };
 
+/** A ground's height at (x, z) relative to `AT`, and with `highest` its highest in a box relative to `AT` (exact, as `GroundBound`'s is never low). */
+type Height = ((x: number, z: number) => number) & { highest?: (x0: number, z0: number, x1: number, z1: number) => number };
+
 /** A world of `solids` (relative to `AT`) over the ground `heightAt` (relative to `AT`), and its context. */
-const worldOf = (heightAt: (x: number, z: number) => number, solids: Solid[]): SimContext => {
+const worldOf = (heightAt: Height, solids: Solid[]): SimContext => {
   const world = new World<Entity>();
   let id = 1;
   for (const s of solids) {
@@ -45,8 +48,12 @@ const worldOf = (heightAt: (x: number, z: number) => number, solids: Solid[]): S
       world.add({ ...still, id: id++, solid: p.box, prisms: [p] } as Entity);
     }
   }
-  // No bound on its highest in a box (ADR-0120 D1): the body reads every point of its levels, as on a test floor.
-  const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), bound: { highestIn: () => Infinity }, gridAt: () => null } as unknown as GroundField;
+  // Its highest in a box (ADR-0120 D1) where the ground gives it, as the map's: the body reads only the points of its
+  // levels that may meet the ground (G-1486: every point, every substep, cost the high-centred cars 2-3 s a test). With
+  // none, every point, as on a test floor.
+  const { highest } = heightAt;
+  const highestIn = highest ? (x0: number, z0: number, x1: number, z1: number) => highest(x0 - AT.x, z0 - AT.z, x1 - AT.x, z1 - AT.z) : () => Infinity;
+  const ground = { heightAt: (x: number, z: number) => heightAt(x - AT.x, z - AT.z), bound: { highestIn }, gridAt: () => null } as unknown as GroundField;
   return { world, streamer: { ground } } as unknown as SimContext;
 };
 
@@ -102,8 +109,11 @@ const lieThere = (ctx: SimContext, model: VehicleModel, seconds = 12, roofAt?: n
 /** The middle of three (a seed's median, CLAUDE.md: a threshold of a simulation over three seeds). */
 const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[1]!;
 
-/** A 0.3 m ridge across its way between its axles (`across`), or along it between its wheels. */
-const ridge = (across: boolean) => (x: number, z: number) => (Math.abs(across ? z : x) < 0.25 ? 0.3 : 0);
+/** A 0.3 m ridge across its way between its axles (`across`), or along it between its wheels; its highest in a box, 0.3 m where the box meets it. */
+const ridge = (across: boolean): Height =>
+  Object.assign((x: number, z: number) => (Math.abs(across ? z : x) < 0.25 ? 0.3 : 0), {
+    highest: (x0: number, z0: number, x1: number, z1: number) => ((across ? z0 < 0.25 && z1 > -0.25 : x0 < 0.25 && x1 > -0.25) ? 0.3 : 0),
+  });
 
 /** The places, each with its three seeds (how far the solid stands off its box, m). */
 const PLACES: { name: string; across: boolean; solids: (m: VehicleModel, gap: number) => Solid[] }[] = [
