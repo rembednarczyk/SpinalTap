@@ -233,8 +233,9 @@ export class MapCity {
    * the cells nearest it first, till the slice is spent but at least one, and the rest in the next
    * frames (ADR-0115 commit 5); without, every cell (a reset, a game stepped by hand, the reference
    * frame, tests). With a `reach` (m, the loading screen, ADR-0115 B1), every cell within it of
-   * `from` and none beyond: those wait for the slices of the game's frames. The picture once the
-   * queue is through is the same.
+   * `from` and none beyond: those wait for the slices of the game's frames. With both (a fixed camera
+   * that moves, G-1538) those within it nearest first in the slice. The picture once the queue is
+   * through is the same.
    */
   flush(slice = Infinity, from: P2 | null = null, reach = Infinity): boolean {
     let changed = this.furniture.current?.flush() ?? false;
@@ -262,10 +263,11 @@ export class MapCity {
       this.queue.all(due);
       return changed;
     }
-    // Behind the loading screen a frame with only the cells beyond the reach due builds nothing.
-    if (from && Number.isFinite(reach)) return this.queue.within(due, from, reach) || changed;
     // Before the first update no names are chosen yet and there is no player to start from: everything at once.
-    if (Number.isFinite(slice) && from && this.names.focused) this.queue.nearest(due, from, slice);
+    const sliced = Number.isFinite(slice) && from !== null && this.names.focused;
+    // Behind the loading screen a frame with only the cells beyond the reach due builds nothing.
+    if (from && Number.isFinite(reach)) return this.queue.within(due, from, reach, sliced ? slice : Infinity) || changed;
+    if (sliced) this.queue.nearest(due, from, slice);
     else this.queue.all(due);
     return true;
   }
