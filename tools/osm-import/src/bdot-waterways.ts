@@ -9,7 +9,11 @@
  * `STRAY` off it, takes that watercourse's course between the points across from its ends, and
  * BDOT10k's width where OSM gives none. Rivers keep OSM's line (their water is its polygon), and so
  * does every way in a culvert or under the ground: BDOT10k's surface lines stop short of OSM's
- * culverts under the streets, where OSM is the finer.
+ * culverts under the streets, where OSM is the finer. A small way never takes a river's course
+ * (BDOT10k's `rzeka`, or any channel wider than `WIDE`): a drain running into the Bystrzyca lies
+ * within `ALONG` of its axis by its nearness alone (`w815441384`, 5.8 m on average). Nor does it
+ * take a slice of BDOT10k's line shorter than `SPAN` of its own length, which is a way crossing or
+ * meeting the watercourse, not one drawn beside it.
  */
 import { type BdotWatercourse, loadWatercourses } from "../../gugik/src/extracts.ts";
 import { type Line } from "./features.ts";
@@ -20,6 +24,10 @@ import { underground } from "./ground.ts";
 export const ALONG = 12;
 /** The mean distance from BDOT10k's line over which OSM's course is taken as drawn off the channel (m). */
 export const STRAY = 3;
+/** The width over which a BDOT10k channel is a river, never a small way's course (m). */
+export const WIDE = 5;
+/** The least length of BDOT10k's slice, as a share of the OSM way's, for the way to take it. */
+export const SPAN = 0.8;
 /** The step the OSM way is sampled at (m). */
 const STEP = 1;
 const SMALL = new Set(["stream", "ditch", "drain", "canal"]);
@@ -72,6 +80,7 @@ export const bdotWaterway = (l: Line, courses: readonly BdotWatercourse[]): Line
   const pts = samples(l.line);
   let best: { course: BdotWatercourse; mean: number } | null = null;
   for (const course of courses) {
+    if (course.kind === "rzeka" || (course.width !== null && course.width > WIDE)) continue;
     const mean = offset(pts, course);
     if (mean !== null && (best === null || mean < best.mean)) best = { course, mean };
   }
@@ -79,7 +88,7 @@ export const bdotWaterway = (l: Line, courses: readonly BdotWatercourse[]): Line
   const from = nearest(best.course.line, l.line[0]!).s;
   const to = nearest(best.course.line, l.line[l.line.length - 1]!).s;
   const part = sliceLine(best.course.line, Math.min(from, to), Math.max(from, to)).map((p) => ({ x: r1(p.x), z: r1(p.z) }));
-  if (part.length < 2 || lineLength(part) < STEP) return l;
+  if (part.length < 2 || lineLength(part) < Math.max(STEP, SPAN * lineLength(l.line))) return l;
   const line = from <= to ? part : part.reverse();
   const width = best.course.width;
   return { ...l, line, tags: l.tags.width === undefined && width !== null ? { ...l.tags, width: String(width) } : l.tags };

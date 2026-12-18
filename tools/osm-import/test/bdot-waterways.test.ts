@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type BdotWatercourse, loadWatercourses } from "../../gugik/src/extracts.ts";
-import { bdotWaterway, STRAY } from "../src/bdot-waterways.ts";
+import { bdotWaterway, STRAY, WIDE } from "../src/bdot-waterways.ts";
 import { type Line } from "../src/features.ts";
 import { lineLength } from "../src/geometry.ts";
 import { geoToWorld } from "../src/project.ts";
@@ -32,6 +32,31 @@ describe("BDOT10k's course for a small watercourse (BDOT10k etap 3)", () => {
     expect(bdotWaterway(way(13), [ditch]).line[0]!.x).toBe(13);
     expect(bdotWaterway(way(6, { waterway: "river" }), [ditch]).line[0]!.x).toBe(6);
     expect(bdotWaterway(way(6, { tunnel: "culvert" }), [ditch]).line[0]!.x).toBe(6);
+  });
+
+  it("keeps a way beside a river or a channel wider than WIDE, and one crossing a ditch", () => {
+    const river: BdotWatercourse = { ...ditch, id: "river", kind: "rzeka", width: 13 };
+    const wide: BdotWatercourse = { ...ditch, id: "wide", kind: "strumień, potok lub struga", width: WIDE + 1 };
+    expect(bdotWaterway(way(6, { waterway: "drain" }), [river]).line[0]!.x).toBe(6);
+    expect(bdotWaterway(way(6), [wide]).line[0]!.x).toBe(6);
+    // 16 m across the ditch, 8 m off at its ends (mean 4 m): BDOT10k's slice is 3 m of it.
+    const across: Line = { ...way(0), line: [{ x: -8, z: 50 }, { x: 8, z: 53 }] };
+    expect(bdotWaterway(across, [ditch]).line).toEqual(across.line);
+  });
+
+  it("keeps the drain at the Bystrzyca in Nabrzeże (w815441384) however it is turned", () => {
+    const d = JSON.parse(readFileSync(join(OSM_DIR, "nabrzeze.json"), "utf8")) as { nodes: number[][]; ways: [number, number[], Record<string, string>?][] };
+    const nodes = new Map(d.nodes.map((n) => [n[0]!, geoToWorld(n[1]!, n[2]!)]));
+    const [id, refs, tags = {}] = d.ways.find((w) => w[0] === 815441384)!;
+    const line = refs.map((r) => nodes.get(r)!);
+    const c = { x: line.reduce((a, p) => a + p.x, 0) / line.length, z: line.reduce((a, p) => a + p.z, 0) / line.length };
+    const courses = loadWatercourses();
+    for (const deg of [0, 20, 45, 70]) {
+      const [cos, sin] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+      const turned = line.map((p) => ({ x: c.x + (p.x - c.x) * cos - (p.z - c.z) * sin, z: c.z + (p.x - c.x) * sin + (p.z - c.z) * cos }));
+      const l: Line = { id: `w${id}`, osmId: id, tags, line: turned };
+      expect(bdotWaterway(l, courses), `obrót ${deg}°`).toBe(l);
+    }
   });
 
   it("keeps OSM's own width", () => {
