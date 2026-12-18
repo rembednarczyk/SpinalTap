@@ -125,6 +125,13 @@ export interface MapPointVm {
   readonly z: number;
 }
 
+/** Where the security searches for her (ADR-0116 stage 6d): a circle round the last known position, world metres. */
+export interface SearchAreaVm {
+  readonly x: number;
+  readonly z: number;
+  readonly radius: number;
+}
+
 // ---- scanner and quickhacks ----
 
 export interface ScanTargetVm {
