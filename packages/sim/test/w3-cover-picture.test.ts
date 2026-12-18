@@ -26,6 +26,43 @@ const port = () => {
 const hiding = (g: { ai?: { tactic?: { cover?: { phase: string } } } }) => g.ai?.tactic?.cover?.phase === "hide";
 const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
 
+/**
+ * Loaded `into` steps (and the load's step) on its way into its cover, staggered then if `stagger`,
+ * each load stepped on beside the gunner for `seconds` while it hides, its cover as far in. The
+ * loads share one way in, the hall's walk to the point being the cost (G-1521): a save calms only the
+ * others (`calmForSave`), the gunner going in as it would with a save of its own.
+ */
+const loadedOnItsWayIn = (intos: readonly number[], stagger: number, seconds: number) => {
+  const { sim, g } = hall(7);
+  until(sim, () => hiding(g), 12);
+  const loads: { into: number; loaded: Simulation; twin: Entity; on: number }[] = [];
+  const on = (l: { on: number }) => l.on < seconds * SIM_HZ;
+  const next = () => {
+    // Out of its hide a load is done, as its own way in would have stopped there.
+    for (const l of loads) if (!hiding(g)) l.on = seconds * SIM_HZ;
+    const along = loads.filter(on);
+    step(sim);
+    for (const l of along) {
+      step(l.loaded);
+      l.on++;
+      expect(l.twin.cover?.t ?? 0, `${l.into} steps in, ${l.on} on`).toBeCloseTo(g.cover?.t ?? 0, 6);
+    }
+  };
+  let steps = 0;
+  for (const into of intos) {
+    for (; steps < into; steps++) next();
+    if (stagger) g.melee!.stagger = stagger;
+    next();
+    steps++;
+    // Still on its way after the load's step: its crouch more than a step short of full.
+    expect(cover(g)!.crouch, `${into} steps in`).toBeLessThan(1 - 1 / (COVER_CROUCH_TIME * SIM_HZ));
+    sim.calmForSave();
+    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
+    loads.push({ into, loaded, twin: byKey(loaded, g.key!)!, on: 0 });
+  }
+  while (hiding(g) && loads.some(on)) next();
+};
+
 describe("a W-3 gunner's cover in the picture (ADR-0129 stage 2)", () => {
   it("has none on its way to the point, and goes in over ENTER_COVER_TIME as it hides there", () => {
     const { sim, g } = hall(7);
@@ -103,23 +140,8 @@ describe("a W-3 gunner's cover in the picture (ADR-0129 stage 2)", () => {
   it("loaded on its way in, it goes on in as it would have, staggered too (G-1497)", () => {
     // Its cover goes in from none as its crouch does (in 18 steps, the cover in 30): loaded while
     // the crouch is on its way it is where it was. Once crouched its crouch no longer tells (steps 18 to 30).
-    for (const [into, stagger] of [[1, 0], [6, 0], [12, 0], [15, 0], [5, 1.5]] as const) {
-      const { sim, g } = hall(7);
-      until(sim, () => hiding(g), 12);
-      for (let i = 0; i < into; i++) step(sim);
-      if (stagger) g.melee!.stagger = stagger;
-      step(sim);
-      // Still on its way after the load's step: its crouch more than a step short of full.
-      expect(cover(g)!.crouch, `${into} steps in`).toBeLessThan(1 - 1 / (COVER_CROUCH_TIME * SIM_HZ));
-      sim.calmForSave();
-      const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
-      const twin = byKey(loaded, g.key!)!;
-      for (let i = 0; i < (stagger ? 2 : 0.5) * SIM_HZ && hiding(g); i++) {
-        step(sim);
-        step(loaded);
-        expect(twin.cover?.t ?? 0, `${into} steps in, ${i + 1} on`).toBeCloseTo(g.cover?.t ?? 0, 6);
-      }
-    }
+    loadedOnItsWayIn([1, 6, 12, 15], 0, 0.5);
+    loadedOnItsWayIn([5], 1.5, 2);
   });
 
   it("loaded standing up for a burst, it goes on out of its cover as it would have (G-1481)", () => {
