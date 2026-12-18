@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GeometrySink, parseCityKit } from "../src/renderer/city-kit-data";
 import { kitUvs, mergeCityProps, parseCityProps } from "../src/renderer/city-props";
-import { vehicleTemplates } from "../src/renderer/vehicle-models";
+import { closeUpTemplate, vehicleTemplates } from "../src/renderer/vehicle-models";
+import { VEHICLE_VARIANTS } from "../src/renderer/vehicle-variants";
 import { DOOR_OUT, doorPart, poseDoor } from "../src/renderer/vehicle-door";
 import { DOOR_THICK, solidDoor } from "../src/renderer/vehicle-door-shell";
 
@@ -83,15 +84,20 @@ const openEdges = (t: { positions: Float32Array; indices: Uint32Array | readonly
   return [...uses.values()].filter((n) => n === 1).length;
 };
 
-/** The sports car's close-up with its door made solid. */
+/**
+ * A close-up's door made solid by the engine: Tessen's patrol car's other door (ADR-0116 stage 5b2), the model's last
+ * range, unlined. The sports car's door was the sample until its close-up got its built cabin and its door its card
+ * (ADR-0131 stage 1, `door.lined`: the engine leaves it as it is).
+ */
 const closeUp = () => {
   const file = (name: string): ArrayBuffer => {
     const b = (readFileSync as (url: URL) => Uint8Array)(new URL(`../../app/public/city/${name}`, import.meta.url));
     return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
   };
   const kit = parseCityKit(file("city-kit.glb"));
-  const props = mergeCityProps(parseCityProps(file("city-props.glb")), parseCityProps(file("vehicle-props.glb")));
-  return vehicleTemplates(kit, "hatchback", 0, { props: { data: props, uvs: kitUvs(props, kit) }, variant: { key: "veh-koziol", weight: 1 } })!.high!;
+  const hi = parseCityProps(file("vehicles/veh-tessen-hi.glb"));
+  const t = closeUpTemplate(kit, hi, "veh-tessen-hi", "tessen-hover", 0, VEHICLE_VARIANTS["tessen-hover"][0]!.livery)!;
+  return { ...t, door: t.doorRight! };
 };
 
 describe("the door solid from inside (3.12: open, it showed only a thin line)", () => {
@@ -125,7 +131,7 @@ describe("the door solid from inside (3.12: open, it showed only a thin line)", 
     expect(sink.vertexCount).toBe(4);
   });
 
-  it("closes the sports car's close-up door: no open edge, so it has an inside when it is up", () => {
+  it("closes an unlined close-up door (Tessen's other door): no open edge, so it has an inside when it is up", () => {
     const high = closeUp();
     const door = high.door!;
     expect(door.first + door.count).toBe(high.vertexCount);
