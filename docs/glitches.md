@@ -4714,6 +4714,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: reach:equal po imporcie Chopiny: 83 różnice w rekwizytach stawianych regułami daleko od dzielnicy, m.in. znikają drzwi na Starym Mieście (744,6; −185,1) i dwa kosze, tabliczka ulicy w krakowskie-0-1 przeskakuje o 96 m. Tak samo przy Podzamczu 23.11. Generator reguł nie jest lokalny (zależy od globalnej kolejności/liczników). Gałąź lublin-chopina.
 - Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 poprawka gotowa (worktree agent-a8e126e65cf1e7c21, 17b0e9fc+ac7d14b9): faza ze skrótu kawałka ulicy, odstęp ze spacing, bez limitów na miasto; jednorazowo: włazy 191→202, kratki 610 przestawionych, szafki 34→32. Zostają zależności z samej reguły: tabliczka na początku całej ulicy (przedłużenie ulicy ją przenosi, skok 96 m w krakowskie-0-1), wygląd latarni lit per droga OSM. Weryfikator w toku.
 
 ### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
 - Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
@@ -4786,6 +4787,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola height-under-nmpt (G-1548): Staszica 14 LoD1 7,2 m, 70% oczek na 12–18 m; Hotel PZM 70% oczek na 6–10 m (niżej niż gra) i 23% na 18–24 m. Wymagają podziału na części. Przegląd kuratora 18.12.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
+
+### G-1564 Ogródki, potykacze i szyldy lokali zależą od kolejności i limitu na dzielnicę
+- Ważność: S4 · Zasięg: rekwizyty lokali: ogródki, potykacze, szyldy (pierwszy szyld o danej nazwie)
+- Opis: Przy naprawie G-1551: ogródki i potykacze mają limit na dzielnicę z planu, a „pierwszy szyld lokalu o danej nazwie” zależy od kolejności szyldów. Dopisanie dzielnicy do istniejącego district może przestawiać te rekwizyty daleko od niej. Niezmierzone (sonda G-1551 ich nie obejmuje, potrzebny module runner z renderera).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
