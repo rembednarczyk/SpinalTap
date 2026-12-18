@@ -62,6 +62,7 @@ describe("the tests near a change in this checkout (test:related)", () => {
       "packages/a/test/path.test.ts": `readFileSync(new URL("../public/city/car.glb", import.meta.url));`,
       "packages/a/test/other-dir.test.ts": `readFileSync("other/car.glb");`,
       "packages/a/test/longer-name.test.ts": `readFileSync("city/old-car.glb");`,
+      "packages/a/test/other-file.test.ts": `readFileSync("city/car.glb.import");`,
       "tools/t/test/pieces.ts": "export const glb = `${dir}/car.glb`;",
       "tools/t/test/pieces.test.ts": `import "./pieces";`,
     };
