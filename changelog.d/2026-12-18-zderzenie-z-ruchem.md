@@ -1,1 +1,1 @@
-Uderzenie w auto ruchu liczy prędkość względem niego i masy obu aut: najechanie na jadące przed tobą prawie nie szkodzi, wjazd w dostawczak czy trolejbus boli bardziej niż w małe auto, a jadące z naprzeciwka odrzuca twoje auto do tyłu (ADR-0130 etap 2).
+Uderzenie w auto ruchu liczy prędkość względem niego i masy obu aut: najechanie na jadące przed tobą prawie nie szkodzi, wjazd w dostawczak czy trolejbus boli bardziej niż w małe auto, a po czołowym zderzeniu z równym autem twoje prawie staje, od dostawczaka czy trolejbusu odbija się mocniej (ADR-0130 etap 2).
