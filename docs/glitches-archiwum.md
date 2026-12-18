@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1515 Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
+- Ważność: S3 · Zasięg: HUD heat, każda gra wczytana z heat > 0
+- Opis: HeatHud bierze poziom i sylwetkę tylko ze zdarzeń HeatChanged; po wczytaniu gry z heat 2 w domenie HUD ma poziom 0 (sonda: 30 kroków), a krąg szukania 6d (z domain.heat) już jest. Poprawka: HeatHud na starcie i po wczytaniu czyta domain.heat jak searchAreaVm. Znalezisko etapu 6d ADR-0116.
+- Status: naprawione (18.12, 1845 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: app
+- 18.12 przy naprawie CI #1845 (4201b607): na main pościg na żywo (heat > 0 bez szukania) dawał w oknie czekania powód „combat” zamiast „wanted”, bo inCombat liczył też hunted. Rozdzielone fightOn i hunted. Brak testu, który podnosi heat na żywo zdarzeniem i sprawdza „wanted” (dziś tylko droga przez wczytanie).
+
 ### G-1491 CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/content
 - Ważność: S4 · Zasięg: .github CI, filtr ścieżek E2E
 - Opis: Weryfikator #1827 (18.12): PR zmieniający wysokość rysowanych śmieci w scenach (sim/content) ma E2E pominięte przez filtr ścieżek; tak samo #1821 (stragan). Sprawdzić, czy filtr celowo pomija sim/content (ADR-0046) i czy migawka NPR nie powinna łapać takich zmian.
