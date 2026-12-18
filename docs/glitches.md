@@ -4954,8 +4954,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1594 Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
 - Ważność: S3 · Zasięg: Seki ranna, chód; regresja (wcześniej działało: #732 chód rannego z Male Injured Pack, ADR-0090; #749 ranna zwalnia)
 - Opis: Zgłoszenie użytkownika z gry 18.12: przy ranach Seki ma animację cierpienia, ale chód jest zwykły, a powinna powłóczyć nogą; według użytkownika wcześniej było poprawnie. Do ustalenia, który commit po #732/#749 zgubił chód rannego (git bisect albo log character-animation, leg-pose, render-sync).
-- Status: potwierdzone
+- Status: potwierdzone (regresji brak, decyzja użytkownika A/B 18.12); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
+- Fixer 18.12: brak regresji. Klipy walkHurt/runHurt i legWeights bez zmian od #732; HEAD i 647eaca0 (przed #1768/#1769) dają te same pozycje stóp. Symetria uniesienia kostek L/P: 100% zdrowia 0,86; 40% 0,77; 30% 0,63; 20% 0,40; 10% 0,43. Przy lekkich ranach (50-35%) kulenia prawie nie widać, bo ranna idzie 2,45-3,5 m/s (zakres biegu), a postój rannego (injured stumble idle z #1769) widać już przy małym h. Warianty: A (engine) waga nóg rannego min(1, h/0,5); B (sim) ranna zwalnia do tempa chodu. Test hurt-gait 'walking ... moves otherwise' jest słaby (sprawdza tylko różnicę stawów). Szczegóły: scratchpad g1594-raport.md.
 
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
