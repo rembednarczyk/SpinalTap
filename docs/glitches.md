@@ -4985,6 +4985,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine (renderer)
 - Fixer 18.12: przyczyna histereza detalu (siatki bliskie do 2x lod.near, upieczony blok propsów nigdy nie zwalniany, zapas 15 m i 10 m, kafle drzew 10 m) przeniesiona przez park/revive. Po clear w pierwszej klatce bez kamery stałej: forgetNear i StreetProps.forgetDetail. Scena przy pierwszym zrzucie fpp-hands: siatki 862 -> 855, trójkąty 11 009 015 -> 10 886 491, lista identyczna z main. Test renderer-title-revive (5,5 s i 3,4 s przy obciążeniu, limit 20 s). Mutacje 7/7. Niewykluczone: starsze uniqueId siatek z tytułu (kolejność rysowania). Kandydat: po wczytaniu zapisu w grze czyszczenie też rusza (drobny koszt przebudowy).
 - Weryfikator 18.12: PRZYJĘTE. Dowód 66/64 i 67/63 siatek na 7a3ec2b9; mutacje 7/7. Szybki start zostaje: clear i pierwsza klatka 7-17 ms (main 1514-1869 ms). Po szybkim ruchu włączonych siatek tyle co na main, bez dziur. Do merge: odczytać czas fpp-hands desktop na 4eb37f12 z CI.
+- 18.12 CI na 4eb37f12 zielone 13/13 (fpp-hands desktop w limicie).
 
 ### G-1600 Ranna Seki cofając się prawie nie kuleje
 - Ważność: S4 · Zasięg: postać gracza, ruch wstecz przy ranach
