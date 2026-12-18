@@ -4364,6 +4364,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: sim
 
+### G-1474 start-city.test ponad 75% limitu, Unit test time czerwone na main
+- Ważność: S3 · Zasięg: packages/engine/test/start-city.test.ts „ends the city stage … flush of everything builds them, their ground and water too” (ADR-0115 B1)
+- Opis: Na main 9048c9f6 job Unit test time czerwony: start-city 16,6 s (pace 1,02), ponad 75% limitu 20 s; na #1815 e31186d9 15,3 s w tempie maina (76%). Blokuje każdy PR. Do przyspieszenia testu (bez podnoszenia limitu). Inne bliskie progu na main: bridge-edges-ai 16,9 s, traffic-junction-drive 53,2 s i 30,4 s (własne limity).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
