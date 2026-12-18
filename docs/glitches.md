@@ -4377,6 +4377,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1477 Kafle 0_1, 0_2, 1_1, 1_2: w grze 2-13 drzew, GUGiK 3D ma 63-125
+- Ważność: S3 · Zasięg: kafle 0_1, 0_2, 1_1, 1_2 (Czechówka)
+- Opis: Zwiad drzew 3D (arkusz GUGiK 0663, LoD1 2023, 18.12): w kaflach 0_1, 0_2, 1_1, 1_2 GUGiK ma 63-125 drzew, gra 2-13. NMPT pokrywa te kafle, przyczyna nieustalona (crown-trees.ts, możliwe pokrycie ortofoto). Wyciąg: /root/.cache/seki-gugik/drzewa/wyciag/<kafel>.json.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
