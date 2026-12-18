@@ -4273,6 +4273,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: traffic-bodies-beside i traffic-junction-drive zielone z Niecałą
 - Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
 - 17.12 weryfikator: NIE PRZYJĘTE, zakleszczenie na Mełgiewskiej × Andersa (2394; 280), ziarno 5; wraca do autora.
+- 18.12 zakleszczenie usunięte (1c466dd3, 7aa506a9): heldOnEnd w goesFirst, standsForBody przy przecięciu; sonda 5×240 s: stoi ≥150 s 36→18 (main 15), dystans −1,1% wobec main; ziarno 3 −2,5% bez cyklu, niewyjaśnione.
 
 ### G-1459 drive() w testach ruchu liczy kolizje w całym mieście
 - Ważność: S4 · Zasięg: packages/sim/test, testy ruchu
@@ -4339,6 +4340,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Na main auta stoją 183–219 s z 240 s (sonda weryfikatora Niecałej, 5 ziaren). Test traffic-junction-drive (60 s, 60 m) tego nie łapie. Dane: scratchpad/v-niecala/probe-base.tsv.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- 18.12 łańcuchy czekania kończą się na autach trzymanych na końcu tras 100, 101, 102 wewnątrz skrzyżowania (2395; 285), (2401; 284); kolizje tras 88 i 102 (ziarno 5) jak na main.
 
 ### G-1470 determinism.test nie obejmuje ruchu miejskiego
 - Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts
