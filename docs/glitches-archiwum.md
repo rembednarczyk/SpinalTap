@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1495 Powalenie ciosem w osłonie: klip osłony może leżeć pod poseKnockdown
+- Ważność: S4 · Zasięg: sim cover-system (down bez stagger), engine character-views, ADR-0125 3b, ADR-0129
+- Opis: Fixer G-1485 (18.12): cover-system nie zdejmuje osłony przy staggerze z MELEE_KNOCKDOWN (rig.knockedAt, startStagger), a down w stepCover nie obejmuje powalenia; jeśli gangera w osłonie da się powalić ciosem, klip osłony gra pod pozą powalenia. Najpierw sprawdzić, czy taki stan jest osiągalny.
+- Status: naprawione (18.12, 1832 scalony); wcześniej: w PR #1832; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Fixer 18.12: nieosiągalne (strzelec z bronią wręcz nie bierze osłony, powalenie tylko po sparowanym własnym ciosie); strażnik w teście w3-cover-knockdown, mutacje 3/3. Zamknąć przy scaleniu #1832.
+
 ### G-1490 Rysowane modele room-detail na groundY w myjni (10 cm) i bramie (8 cm) mogą siedzieć w bruku
 - Ważność: S4 · Zasięg: car-wash-detail.ts, brama-detail.ts
 - Opis: Fixer G-1479 (18.12): modele room-detail tylko rysowane stoją na groundY, gdzie surfaceLiftAt 8-10 cm; modele z bryłą mogą zostać. Do zmierzenia (ile tylko rysowanych, ile w bruku).
