@@ -116,4 +116,49 @@ describe("ADR-0090 point 14: the injured walk and stance", () => {
     expect(Vector3.Distance(hurt.hand, fine.hand)).toBeGreaterThan(0.1);
     expect(Vector3.Distance(hurt.hand, still.hand)).toBeLessThan(Vector3.Distance(hurt.hand, fine.hand) / 2);
   });
+
+  it("hands busy (a weapon, a guard, a grip), hurt and on the move, the arms stay theirs and only the torso bends (G-1594)", () => {
+    const [hurt, fine] = [buildHeroine(scene, materials, "hurt-c"), buildHeroine(scene, materials, "hurt-c")];
+    hurt.hurt = 0.57;
+    for (const r of [hurt, fine]) r.handsBusy = true;
+    const arms = (r: CharacterRig) => [r.armL, r.elbowL, r.wristL, r.armR, r.elbowR, r.wristR].flatMap((n) => (n.rotationQuaternion ?? n.rotation.toQuaternion()).asArray());
+    let z = 0;
+    for (let i = 0; i < 90; i++) {
+      z += 2.9 * DT;
+      for (const r of [hurt, fine]) frame(r, 2.9, z);
+    }
+    expect(differs(arms(hurt), arms(fine))).toBeLessThan(1e-6);
+    expect(differs(joints(hurt).slice(0, 4), joints(fine).slice(0, 4))).toBeGreaterThan(0.1);
+  });
+
+  it("hurt eases in and out and she stops, walks and runs: the torso, the head and the held arm do not jump from frame to frame (G-1594)", () => {
+    const r = buildHeroine(scene, materials, "hurt-c");
+    const nodes = [r.body, r.head, r.armL];
+    const at = () => nodes.map((n) => (n.rotationQuaternion ?? n.rotation.toQuaternion()).clone());
+    const step = 1 / 60;
+    // [until (s), speed (m/s), hurt]: the speed changes at 8 m/s², the hurt eases 2 a second (`easeHurt`).
+    const plan: [number, number, number][] = [[1, 0, 0], [2, 1.2, 0], [3, 3.5, 0], [4, 3.5, 0.43], [5, 0, 0.43], [6, 1.2, 0.43], [7, 3.2, 0.43], [8, 3.2, 1], [9, 0, 1], [10, 2.6, 1], [11, 0, 0], [12, 2.9, 0.57], [13, 0, 0.57]];
+    let [t, z, speed, most] = [0, 0, 0, [0, 0, 0]];
+    let hurtNow = 0;
+    let last = at();
+    for (const [until, v, hurt] of plan)
+      for (; t < until; t += step) {
+        speed += Math.max(-8 * step, Math.min(8 * step, v - speed));
+        hurtNow += Math.max(-2 * step, Math.min(2 * step, hurt - hurtNow));
+        r.hurt = hurtNow;
+        z += speed * step;
+        animateRig(r, speed, step);
+        poseLegsFromClips(r, { x: 0, z }, speed, step, 0);
+        poseBodyFromClips(r, speed, step, 0);
+        const now = at();
+        most = most.map((m, i) => Math.max(m, (2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(now[i]!, last[i]!)))) * 180) / Math.PI));
+        last = now;
+      }
+    // Degrees a frame at most: the torso and the head under 8 and 10 (easing the hurt torso in at once turns the torso 21);
+    // the arms swing as unhurt (the left 13, its procedural swing at a stop).
+    const [body, head, armL] = most as [number, number, number];
+    expect(body).toBeLessThan(8);
+    expect(head).toBeLessThan(10);
+    expect(armL).toBeLessThan(15);
+  });
 });
