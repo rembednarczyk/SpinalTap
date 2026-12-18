@@ -4477,6 +4477,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12: r1 NIE PRZYJĘTE: płaski koc na surfaceY środka; 8 z 21 koców ponad 4 cm pod brukiem na spadku, stragan 6 (753,1; 189,0, spadek 36 cm/m) 55,7 cm (przed 48,0), stragan 18 12,5 cm; test sprawdza tylko środek. r2 razem z G-1507 w toku.
+- 18.12: r2 PRZYJĘTE (b97f43a3: koc nachylony do bruku, pole laid w core, ścinanie w rendererze). PR razem z G-1501 i G-1507 po scaleniu #1837 (gałąź worktree-agent-a65e7d12be838c587).
 
 ### G-1504 Słupki przystanków planu poza chodnikiem: Nabrzeże na trawie, Brama Krakowska 04 na gołej ziemi
 - Ważność: S4 · Zasięg: przystanki Lublina
@@ -4529,6 +4530,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pod kocami straganów 5, 7 i 18 kończy się rysowany bruk: stopień 7-9 cm w środku placu, koc leży nad krawędzią (do 7,6 cm). Dane mapy (pakiet tools). Znalezisko poboczne G-1503 r2.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- 18.12 weryfikator G-1503 r2: koce przy 756,6; 291,0 (narożniki 5,6-6,6 cm nad brukiem), 752,4; 281,1 (środek 7,6 cm), 762,8; 239,3 (do 4,6 cm) wiszą nad stopniem; test pilnuje tylko środka. Zrzut nieudany (limit czasu przy obciążeniu); punkty kamery w scratchpad v-g1503b-spots2.json, e2e/glitch-shots.spec.ts z SHOT_HOUR=13.
 
 ### G-1512 Tablica szerokości dróg z ortofoto nieprzeliczana od #976
 - Ważność: S4 · Zasięg: import dróg, 7 dróg w dostępnych komórkach
