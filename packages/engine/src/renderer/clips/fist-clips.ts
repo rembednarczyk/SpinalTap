@@ -125,16 +125,36 @@ const chestOnTheMove = (chest: Quaternion, base: Quaternion, still: number): Qua
 };
 
 /**
+ * A blow's (or a parry's) chest `chest` thrown from the stance's `from` (both laid over `base`, the
+ * body `now`): on the move the blow's turn over that stance alone goes on the body, so a blow
+ * thrown running leans and tilts the torso as one thrown standing does, over the run's lean and
+ * not over the stance's tilt the move leaves out (`chestOnTheMove`).
+ */
+const blowOnTheMove = (chest: Quaternion, from: Quaternion, base: Quaternion, now: Quaternion, still: number): Quaternion => {
+  if (still > 1 - 1e-3) return chest;
+  const moving = chest.multiply(Quaternion.Inverse(from)).multiply(now);
+  return Quaternion.Slerp(moving, chest.multiply(base), still).multiply(Quaternion.Inverse(base));
+};
+
+/** What else a fight frame is laid with: `over` the turns it is laid on (`LayOptions`), `blow` the stance's chest a blow is thrown from (`blowOnTheMove`; a stance has none). */
+interface FightLay {
+  readonly over?: LayOptions["over"];
+  readonly blow?: Quaternion;
+}
+
+/**
  * Lays a fight frame at weight `w`: the upper body always (the left arm `left` of it), the legs only
  * as far as the figure stands (`still`) and upright (`upright`, 0 with the hips as low as the full
- * crouch; `yaw` turns the clip, `fightFrame`; `over` the turns it is laid on, `LayOptions`). Crouched, the hips' height and the legs are the crouch's (G-1334): the stance's legs stand
+ * crouch; `yaw` turns the clip, `fightFrame`; `lay` the rest, `FightLay`). Crouched, the hips' height and the legs are the crouch's (G-1334): the stance's legs stand
  * straight, so they fit only hips about upright and come in late on the way up (the cube).
  */
-export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, yaw?: number, over?: LayOptions["over"]): number => {
+export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, yaw?: number, lay: FightLay = {}): number => {
   if (w < 1e-3) return 0;
+  const { over, blow } = lay;
   const fight = fightFrame(clip, t, loop, yaw);
   const body = rotationOf(rig.body).clone();
-  const chest = chestOnTheMove(fight.chest, over?.body ?? body, still);
+  const base = over?.body ?? body;
+  const chest = blow ? blowOnTheMove(fight.chest, blow, base, body, still) : chestOnTheMove(fight.chest, base, still);
   const f = { ...fight, chest, hips: new Vector3(fight.hips.x, fight.hips.y * upright, fight.hips.z) };
   const x = layPose(rig, f, w, [w * left, w], true, over ? { legs: false, over } : { legs: false });
   // Crouched or on the move, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
@@ -152,6 +172,9 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
   return x * still;
 };
 
+/** The fists' layers each go on over the body as the ones before left it: a blow is thrown from the body as it is. */
+const OVER_STANCE: FightLay = { blow: Quaternion.Identity() };
+
 /**
  * The fists' clips over the rig: the stance (turning on the spot, the pivot over it), the guard and a parry over it and a swing over all. `still` is
  * 1 standing and 0 on the move (the legs are the walk's then); `down` how far down the crouch has
@@ -167,13 +190,14 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
   if (pivot) x += layFight(rig, PIVOT_CLIP, pivot.t, w * pivot.w, still, upright, false);
   x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, false);
   const parry = parryOf(rig);
-  if (parry) x += layFight(rig, BODY_CLIPS.parryOut, parry.t, w * parry.w, still, upright, false);
+  // A parry and a blow go on over the stance as it stands: laid on the body as it is, their turn over it is theirs.
+  if (parry) x += layFight(rig, BODY_CLIPS.parryOut, parry.t, w * parry.w, still, upright, false, 1, undefined, OVER_STANCE);
   const sw = rig.swing;
   if (sw) {
     const end = swingEnd(sw.windup, sw.recovery);
     const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
     const clip = strikeClipOf(sw.strike);
-    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, upright, false);
+    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, upright, false, 1, undefined, OVER_STANCE);
   }
   return x;
 };
