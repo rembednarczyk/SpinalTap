@@ -4599,9 +4599,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1538 Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
 - Ważność: S4 · Zasięg: narzędzie deweloperskie lublin-preview
 - Opis: Po G-1121 cz. 2 stała kamera podglądu idzie ścieżką cell-queue.within, która ignoruje slice. Po przesunięciu kamery orbitalnej (klawisze, api.view) wszystkie komórki wchodzące w promień 1500 m budują się w jednej klatce; na main były cięte po kawałku. Gracza nie dotyczy; nie mierzone. Znalezione przy weryfikacji G-1121 cz. 2.
-- Status: w naprawie (fix/g1538-podglad-slice na fix/g1121-tytul; weryfikacja; do wcielenia w #1854); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (runda 2 95cc3969, 3e712ed3, 8332e0fa; weryfikacja po wolnym slocie; potem do #1854); wcześniej: w naprawie (fix/g1538-podglad-slice na fix/g1121-tytul; weryfikacja; do wcielenia w #1854); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 - Weryfikator 18.12: NIE PRZYJĘTE. map-city.ts:267 dzieli na plastry także przebudowę po pierwszym wyborze nazw tablic na nieruchomym tytule; CellQueue.nearest (cell-queue.ts:68, letGoOfNames) zdejmuje wtedy siatki napisów komórkom w kolejce: kamera EYE (146; 2,2; -49), zegar 1 komórka/klatkę, klatki 2-8 bez napisów 3 komórek (326-374 m), baza 0. Poprawka: plastry tylko po ruchu kamery stałej, przebudowa samych signsDirty w zasięgu całością; test, że na nieruchomym tytule żadna komórka nie traci signs (renderer-title-city tego nie sprawdza). Sondy: scratchpad v-g1538-probe2-*.txt.
+- Runda 2 18.12: plastry tylko po ruchu stałej kamery (FixedEye pamięta poprzednią pozycję), stojąca kamera buduje całością. Nieruchomy tytuł: komórki bez napisów w klatkach 1-12 z 3,3,3,3,2,1,1,0.. na 0. Skok 300 m: 8+4 komórki w dwóch klatkach (bez zmian wobec 9fdaf4e5). G-1596 bez zmian. Dowód, mutacje 6/6, bramki 7/7 (scratchpad g1538r2-*).
 
 ### G-1541 Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - Ważność: S4 · Zasięg: Kanał, kanal-patrols.ts:98, tablica ACTOR_SPOT_SHIFT
@@ -4942,12 +4943,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1594 Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
 - Ważność: S3 · Zasięg: Seki ranna, chód; regresja (wcześniej działało: #732 chód rannego z Male Injured Pack, ADR-0090; #749 ranna zwalnia)
 - Opis: Zgłoszenie użytkownika z gry 18.12: przy ranach Seki ma animację cierpienia, ale chód jest zwykły, a powinna powłóczyć nogą; według użytkownika wcześniej było poprawnie. Do ustalenia, który commit po #732/#749 zgubił chód rannego (git bisect albo log character-animation, leg-pose, render-sync).
-- Status: w naprawie (nogi c6c59768 PRZYJĘTE; runda 2 tułów i ręce); wcześniej: w naprawie (wariant A c6c59768, weryfikacja); wcześniej: w naprawie (wariant A: engine, waga rannego min(1, h/0,5), decyzja użytkownika 18.12); wcześniej: potwierdzone (regresji brak, decyzja użytkownika A/B 18.12); wcześniej: potwierdzone
+- Status: w naprawie (runda 2 728913f0: tułów i ręka; runda 3 pochylenie o połowę wg decyzji użytk. 18.12); wcześniej: w naprawie (nogi c6c59768 PRZYJĘTE; runda 2 tułów i ręce); wcześniej: w naprawie (wariant A c6c59768, weryfikacja); wcześniej: w naprawie (wariant A: engine, waga rannego min(1, h/0,5), decyzja użytkownika 18.12); wcześniej: potwierdzone (regresji brak, decyzja użytkownika A/B 18.12); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
 - Fixer 18.12: brak regresji. Klipy walkHurt/runHurt i legWeights bez zmian od #732; HEAD i 647eaca0 (przed #1768/#1769) dają te same pozycje stóp. Symetria uniesienia kostek L/P: 100% zdrowia 0,86; 40% 0,77; 30% 0,63; 20% 0,40; 10% 0,43. Przy lekkich ranach (50-35%) kulenia prawie nie widać, bo ranna idzie 2,45-3,5 m/s (zakres biegu), a postój rannego (injured stumble idle z #1769) widać już przy małym h. Warianty: A (engine) waga nóg rannego min(1, h/0,5); B (sim) ranna zwalnia do tempa chodu. Test hurt-gait 'walking ... moves otherwise' jest słaby (sprawdza tylko różnicę stawów). Szczegóły: scratchpad g1594-raport.md.
 - Fixer A 18.12: c6c59768, LIMP_FULL 0,5 w legWeights (leg-pose.ts); stosunek kostek h 0,29 0,77 -> 0,57, h 0,57 0,63 -> 0,36; bramki 7/7, hash bez zmian. Kandydaci: w chodzie i biegu rannej tułów i ręce nie biorą klipu rannego (body-pose.ts stosuje hurt tylko w postoju), więc ranna idzie wyprostowana; runBackHurt prawie nie kuleje (stosunek ok. 0,9).
 - Decyzja użytkownika 18.12: tułów i ręce rannej z klipu rannego także w chodzie i biegu, w tym samym PR (runda 2 po weryfikacji wariantu A, tylko engine, hash bez zmian).
 - Weryfikator 18.12 (c6c59768): PRZYJĘTE. Pełne kulenie od 32,5% zdrowia; test 0,25 -> 0,5 to nowa specyfikacja; skoki ud na klatkę naprzód 11,93° -> 11,88°, wstecz 18,81° -> 15,24°; przy hurt 0 identycznie jak main. Sondy scratchpad v-g1594-*.
+- Runda 2 18.12 (774c0066..728913f0): warstwa hurt-move.ts z klipów Male Injured (chód, bieg, wstecz), samo pochylenie w fazie kroku, lewa dłoń przy boku, ręce przy broni zostają; hurt 0,57: 37,6° średnio, do 55° w kroku. Użytkownik: zmniejszyć pochylenie o połowę. Kandydat: tools/animations --only kasuje źródła w linii Sources pliku body-clips (szuka kropki na końcu).
 
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
@@ -5021,6 +5023,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1591 (ISLAND_MAX 420) wysepka idzie w całości chodnikiem; dwa trawniki ok. 122 m² (z -184..-199 i -218..-241) wyraźne na nalocie 2025-04 (w r3 79% zieleni) giną. Poprawka trwalsza niż próg: islands() kładzie wysepkę w całości i dokłada trawę na płatach zieleni z nakładki. Proponowana kontrola skanu island-green-paved (płat zieleni >= 4 m² pod chodnikiem wysepki; baza 1 miejsce). Zgłoszenie kuratora 18.12, scratchpad topo-chopina-r4-raport.md.
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
+
+### G-1606 tools/animations --only kasuje listę źródeł w body-clips
+- Ważność: S4 · Zasięg: narzędzie tools/animations
+- Opis: Przy --only linia Sources pliku body-clips traci źródła, bo parser szuka kropki na końcu linii, której nie ma. Zgłoszenie fixera G-1594 18.12 (linia naprawiona ręcznie).
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
