@@ -12,7 +12,7 @@ Sekcje kroków czytasz dopiero przy kroku (ADR-0121 (b)) i obowiązują tak samo
 - `docs/agenci-kroki/kontekst.md`: nowy agent czy wznowienie.
 - `docs/agenci-kroki/wzorce.md`: wzorzec przy propozycji, briefie i ADR-ze.
 
-Wejścia i budżet startu ma definicja agenta (sekcja „Wejścia”). Grep po ID i wycinek sekcji są zawsze dozwolone; sam wpis rejestru daje `python3 -I tools/rejestry/rej.py show G-NNN`, samą sekcję ADR-u `pnpm adr <numer> <etap|nagłówek>` (ADR-0122 P12). Listę miejsc z briefu sprawdź grepem na `origin/main`, zanim zaczniesz.
+Wejścia i budżet startu ma definicja agenta (sekcja „Wejścia”). Grep po ID i wycinek sekcji są zawsze dozwolone; sam wpis rejestru daje `python3 -I tools/rejestry/rej.py show G-NNN`, samą sekcję ADR-u `pnpm adr <numer> <etap|nagłówek>` (ADR-0122 P12). Archiwum wdrożonych ADR-ów (`docs/adr/archiwum/`) czytasz tylko, gdy zadanie dotyczy wdrożonej funkcji; grep po ADR-ach z wykluczeniem archiwum: `grep -r … docs/adr --exclude-dir=archiwum`. Listę miejsc z briefu sprawdź grepem na `origin/main`, zanim zaczniesz.
 
 ## Bezpieczeństwo (bez wyjątków)
 - W repozytorium żadnych identyfikatorów modeli AI, poza trailerem commita.
