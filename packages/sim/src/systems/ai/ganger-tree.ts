@@ -14,9 +14,17 @@
  *
  * ADR-0077: it sees through a fence or a hedge, but its shot does not pass a fence: it fires
  * only with a clear line to the player (`HasClearShot`), else it chases and walks round.
+ *
+ * ADR-0089 stage 7a: a gunner holding a cover point fights from it first (`HoldsCover`), seen or
+ * not: crouched behind it the player is out of its sight, and it does not chase her for that.
  */
 export const GANGER_TREE = `root {
   selector {
+    sequence {
+      condition [IsAlerted]
+      condition [HoldsCover]
+      action [FightFromCover]
+    }
     sequence {
       condition [IsAlerted]
       condition [SeesPlayer]
