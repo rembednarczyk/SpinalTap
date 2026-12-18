@@ -17,7 +17,7 @@ import {
   difficultyProfile,
   isDifficultyProfile,
 } from "@seki/core";
-import { World } from "miniplex";
+import type { World } from "miniplex";
 import { SeededRandom } from "./rng/seeded-random";
 import { type AimCandidate, aimSpreadOf, aimTargets, createSystems, playerStatsOf } from "./systems";
 import type { Entity } from "./world/components";
@@ -26,6 +26,7 @@ import { PLAYER_SPAWN } from "./content/district-m0";
 import type { ChunkDef, DistrictId } from "./content/world-map";
 import { IdAllocator, entitySnapshotOf, playerEntity } from "./world/factory";
 import { WorldStreamer } from "./world/streaming";
+import { QueryWorld } from "./world/query-world";
 import { bindGround } from "./world/ground";
 import { applyCommand } from "./world/command-table";
 import { syncPlayerWeapon } from "./world/player-weapon";
@@ -117,7 +118,7 @@ export class Simulation {
     this.bus = bus;
     this.rng = new SeededRandom(seed);
     this.holder = { domain, flagsDirty: false };
-    this.world = new World<Entity>();
+    this.world = new QueryWorld<Entity>();
     const ids = new IdAllocator();
     const player = playerEntity(ids.take(), playerStatsOf(domain).maxHp);
     this.streamer = chunks ? new WorldStreamer(ids, chunks) : new WorldStreamer(ids);
