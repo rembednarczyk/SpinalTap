@@ -24,9 +24,12 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 18.12 (68):
+Decyzje z 7 dni do 18.12 (71):
 - 18.12 · Tryb nocny 18.12: hasze i opcje zalecane (18.12)
 - 18.12 · Osłona: stan `t` w zapisie przy najbliższym podbiciu wersji (18.12, wybór zalecany, tryb nocny)
+- 18.12 · Archiwum wdrożonych ADR-ów (18.12)
+- 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
+- 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
 - 18.12 · Chodnik z OSM przed jezdnią BDOT10k do 1 m (18.12, G-1350)
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
@@ -672,7 +675,7 @@ Decyzje z 7 dni do 18.12 (68):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (187: data · początek wpisu)
+## Decyzje (190: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -860,6 +863,9 @@ Decyzje z 7 dni do 18.12 (68):
 - 17.12 · Pomoc celowania na padzie (17.12, ADR-0066)
 - 18.12 · Tryb nocny 18.12: hasze i opcje zalecane (18.12)
 - 18.12 · Osłona: stan `t` w zapisie przy najbliższym podbiciu wersji (18.12, wybór zalecany, tryb nocny)
+- 18.12 · Archiwum wdrożonych ADR-ów (18.12)
+- 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
+- 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
 - 18.12 · Chodnik z OSM przed jezdnią BDOT10k do 1 m (18.12, G-1350)
 
 ## Topografia (400: ID · miejsce · status)
