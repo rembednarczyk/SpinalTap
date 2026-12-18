@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
 #
-#   tools/orkiestracja/oddaj.sh [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+#   tools/orkiestracja/handoff.sh [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 #
 # Kroki w <worktree> (gałąź agenta):
 #  1. git fetch origin main i, gdy gałąź nie ma origin/main, `git merge origin/main` z wiadomością
@@ -12,7 +12,7 @@
 #  3. `git push -u origin HEAD:<gałąź>`, do 4 ponowień (2, 4, 8, 16 s); odrzucenie (non-fast-forward) bez ponowień;
 #  4. PR przez `gh api repos/<repo>/pulls` (title, head, base=main, body z pliku); otwarty PR tej gałęzi
 #     zostaje, nowego nie zakłada.
-# Wynik (stdout, jedna linia): `oddaj: PR #<n> sha <pełny sha> gałąź <gałąź> (…)`.
+# Wynik (stdout, jedna linia): `handoff: PR #<n> sha <pełny sha> gałąź <gałąź> (…)`.
 #
 # Stopka (dwie linie atrybucji z instrukcji sesji) nie leży w repo: `--stopka <plik>` albo zmienna
 # ORKIESTRACJA_STOPKA. --dry-run robi kroki lokalne (scalenie, indeks, commity), a push i POST tylko wypisuje.
@@ -24,16 +24,16 @@ set -euo pipefail
 case " $* " in *" --help "*)
   cat <<'POMOC'
 Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
-Użycie: pnpm oddaj [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Użycie: pnpm handoff [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
 Wyjście: scalenie origin/main, gdy gałąź go nie ma, indeks rejestrów, push, PR przez gh api; jedna linia
-  „oddaj: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne, push i POST tylko wypisuje.
+  „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne, push i POST tylko wypisuje.
 Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
 POMOC
   exit 0 ;;
 esac
-NAZWA=oddaj
-. "$(dirname "${BASH_SOURCE[0]}")/wspolne.sh"
+NAZWA=handoff
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 DRY_RUN=0
 stopka="${ORKIESTRACJA_STOPKA:-}"
@@ -41,32 +41,32 @@ args=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
-    --stopka) [ $# -ge 2 ] || { echo "oddaj: --stopka bez pliku" >&2; exit 2; }; stopka=$(cat -- "$2"); shift ;;
-    -*) echo "oddaj: nieznana opcja $1" >&2; exit 2 ;;
+    --stopka) [ $# -ge 2 ] || { echo "handoff: --stopka bez pliku" >&2; exit 2; }; stopka=$(cat -- "$2"); shift ;;
+    -*) echo "handoff: nieznana opcja $1" >&2; exit 2 ;;
     *) args+=("$1") ;;
   esac
   shift
 done
 if [ "${#args[@]}" -ne 3 ]; then
-  echo "użycie: oddaj.sh [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>" >&2
+  echo "użycie: handoff.sh [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>" >&2
   exit 2
 fi
 wt="${args[0]}" title="${args[1]}" body="${args[2]}"
 body=$(cd "$(dirname -- "$body")" && pwd)/$(basename -- "$body")
-[ -d "$wt" ] || { echo "oddaj: brak worktree $wt" >&2; exit 2; }
-[ -s "$body" ] || { echo "oddaj: pusty albo brak pliku opisu $body" >&2; exit 2; }
+[ -d "$wt" ] || { echo "handoff: brak worktree $wt" >&2; exit 2; }
+[ -s "$body" ] || { echo "handoff: pusty albo brak pliku opisu $body" >&2; exit 2; }
 stopka=$(printf '%s' "$stopka" | sed -e '/^[[:space:]]*$/d')
-[ -n "$stopka" ] || { echo "oddaj: brak stopki (--stopka <plik> albo ORKIESTRACJA_STOPKA)" >&2; exit 2; }
+[ -n "$stopka" ] || { echo "handoff: brak stopki (--stopka <plik> albo ORKIESTRACJA_STOPKA)" >&2; exit 2; }
 
 g() { git -C "$wt" "$@"; }
 branch=$(g rev-parse --abbrev-ref HEAD)
-case "$branch" in HEAD | main) echo "oddaj: $wt nie stoi na gałęzi roboczej (teraz: $branch)" >&2; exit 2 ;; esac
+case "$branch" in HEAD | main) echo "handoff: $wt nie stoi na gałęzi roboczej (teraz: $branch)" >&2; exit 2 ;; esac
 if g rev-parse -q --verify MERGE_HEAD >/dev/null; then
-  echo "oddaj: w $wt trwa scalenie; rozwiąż konflikty, git add, git commit --no-edit, potem ponów" >&2
+  echo "handoff: w $wt trwa scalenie; rozwiąż konflikty, git add, git commit --no-edit, potem ponów" >&2
   exit 2
 fi
 if [ -n "$(g status --porcelain --untracked-files=no)" ]; then
-  echo "oddaj: $wt ma niezacommitowane zmiany" >&2
+  echo "handoff: $wt ma niezacommitowane zmiany" >&2
   exit 2
 fi
 repo=$(repo_of "$wt") || exit 2
@@ -78,22 +78,22 @@ if ! g merge-base --is-ancestor origin/main HEAD; then
   if ! g merge -q origin/main -m "chore: scalenie main do $branch" -m "$stopka" >/dev/null 2>&1; then
     conflicts=$(g diff --name-only --diff-filter=U)
     if [ -z "$conflicts" ]; then
-      echo "oddaj: scalenie origin/main nie powiodło się bez konfliktu w plikach; sprawdź git status w $wt" >&2
+      echo "handoff: scalenie origin/main nie powiodło się bez konfliktu w plikach; sprawdź git status w $wt" >&2
       exit 3
     fi
     # Wiadomość bez listy „# Conflicts”, którą `git commit --no-edit` zostawiłby w treści.
     mm=$(cd "$wt" && realpath -m "$(git rev-parse --git-path MERGE_MSG)")
     printf 'chore: scalenie main do %s\n\n%s\n' "$branch" "$stopka" >"$mm"
     if [ "$conflicts" != docs/rejestry-indeks.md ]; then
-      echo "oddaj: konflikt przy scaleniu origin/main do $branch, scalenie zostaje otwarte w $wt:" >&2
+      echo "handoff: konflikt przy scaleniu origin/main do $branch, scalenie zostaje otwarte w $wt:" >&2
       printf '%s\n' "$conflicts" | sed 's/^/  /' >&2
-      echo "  rozwiąż, git add, git commit --no-edit (wiadomość ze stopką jest w MERGE_MSG), potem ponów oddaj" >&2
+      echo "  rozwiąż, git add, git commit --no-edit (wiadomość ze stopką jest w MERGE_MSG), potem ponów handoff" >&2
       exit 3
     fi
     # Only the generated register index: main's version, regenerated from the merged registers.
     g checkout -q --theirs -- docs/rejestry-indeks.md
     if ! (cd "$wt" && python3 -I tools/rejestry/rej.py index >/dev/null); then
-      echo "oddaj: rej.py index padł przy konflikcie indeksu; scalenie zostaje otwarte w $wt" >&2
+      echo "handoff: rej.py index padł przy konflikcie indeksu; scalenie zostaje otwarte w $wt" >&2
       exit 4
     fi
     g add -- docs/rejestry-indeks.md
@@ -107,7 +107,7 @@ fi
 # 2. Indeks rejestrów.
 index="bez zmian"
 if ! (cd "$wt" && python3 -I tools/rejestry/rej.py index >/dev/null); then
-  echo "oddaj: rej.py index padł w $wt" >&2
+  echo "handoff: rej.py index padł w $wt" >&2
   exit 4
 fi
 if [ -n "$(g status --porcelain -- docs/rejestry-indeks.md)" ]; then
@@ -122,23 +122,23 @@ pushed=0
 [ "$DRY_RUN" = 0 ] || { zdalnie git -C "$wt" push -q -u origin "HEAD:$branch"; pushed=1; }
 for n in 0 1 2 3 4; do
   [ "$pushed" = 0 ] || break
-  [ "$n" -eq 0 ] || { echo "oddaj: push nieudany, ponowienie $n z 4" >&2; przerwa "$n"; }
+  [ "$n" -eq 0 ] || { echo "handoff: push nieudany, ponowienie $n z 4" >&2; przerwa "$n"; }
   if out=$(git -C "$wt" push -q -u origin "HEAD:$branch" 2>&1); then
     pushed=1
     break
   fi
   printf '%s\n' "$out" >&2
   if grep -qiE 'rejected|non-fast-forward|protected branch|permission' <<<"$out"; then
-    echo "oddaj: push odrzucony (nie błąd sieci), bez ponowień" >&2
+    echo "handoff: push odrzucony (nie błąd sieci), bez ponowień" >&2
     exit 5
   fi
 done
-[ "$pushed" = 1 ] || { echo "oddaj: push nieudany po 4 ponowieniach" >&2; exit 5; }
+[ "$pushed" = 1 ] || { echo "handoff: push nieudany po 4 ponowieniach" >&2; exit 5; }
 
 # 4. PR: istniejący otwarty albo nowy.
 owner=${repo%%/*}
 pr=$(gh api "repos/$repo/pulls?head=$owner:$branch&state=open" --jq '.[0].number // empty') || {
-  echo "oddaj: gh api nie odczytał PR-ów gałęzi $branch" >&2
+  echo "handoff: gh api nie odczytał PR-ów gałęzi $branch" >&2
   exit 6
 }
 how="istniejący"
@@ -149,9 +149,9 @@ if [ -z "$pr" ]; then
     pr="(dry-run)"
   else
     pr=$(gh api "repos/$repo/pulls" -f "title=$title" -f "head=$branch" -f base=main -F "body=@$body" --jq .number) || {
-      echo "oddaj: gh api nie założył PR-a dla $branch" >&2
+      echo "handoff: gh api nie założył PR-a dla $branch" >&2
       exit 6
     }
   fi
 fi
-echo "oddaj: PR #$pr sha $sha gałąź $branch (PR $how; scalenie main: $merged; indeks: $index)"
+echo "handoff: PR #$pr sha $sha gałąź $branch (PR $how; scalenie main: $merged; indeks: $index)"

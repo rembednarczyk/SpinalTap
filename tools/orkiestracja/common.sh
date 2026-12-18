@@ -1,4 +1,4 @@
-# Wspólne kawałki `oddaj.sh` i `scal.sh` (ADR-0122 P5). Wczytywany przez `source`, nie uruchamiany.
+# Wspólne kawałki `handoff.sh` i `merge-pr.sh` (ADR-0122 P5). Wczytywany przez `source`, nie uruchamiany.
 # Tylko `gh api` REST: GraphQL i `gh pr` w tej sesji nie działają.
 
 # Właściciel i nazwa repo GitHuba: `ORKIESTRACJA_REPO` (test, inne repo) albo adres `origin` katalogu $1.
@@ -34,7 +34,7 @@ przerwa() {
   sleep $((base * (1 << ($1 - 1))))
 }
 
-# Check-runy commitu $2 w repo $1 (`scal`, `ci:czekaj`, `stan`): strony po 100 (`page=N`) do pierwszej niepełnej,
+# Check-runy commitu $2 w repo $1 (`merge-pr`, `ci:wait`, `status`): strony po 100 (`page=N`) do pierwszej niepełnej,
 # bez `--paginate`. Wynik TSV w linii: nazwa, status, wynik (`brak`, gdy jeszcze go nie ma), id (job Actions).
 # Kod 1, gdy gh api padnie na którejś stronie.
 check_runs() {

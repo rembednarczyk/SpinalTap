@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Stan pracy orkiestratora jednym poleceniem (ADR-0122 P10): otwarte PR-y z CI, worktree, najnowsze raporty.
-# Opis: --help. Check-runy z `check_runs` (wspolne.sh). Zmienna ORKIESTRACJA_SCRATCHPAD zastępuje --scratchpad.
+# Opis: --help. Check-runy z `check_runs` (common.sh). Zmienna ORKIESTRACJA_SCRATCHPAD zastępuje --scratchpad.
 set -euo pipefail
-NAZWA=stan
-. "$(dirname "${BASH_SOURCE[0]}")/wspolne.sh"
+NAZWA=status
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 pomoc() {
   cat <<'EOF'
-pnpm stan: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
-Składnia: pnpm stan [--zapisz <plik>] [--scratchpad <katalog>]
+pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+Składnia: pnpm status [--zapisz <plik>] [--scratchpad <katalog>]
 Wejście:  repo bieżącego katalogu (git fetch origin main przed liczeniem ahead/behind) i jego repo GitHuba
           (origin albo ORKIESTRACJA_REPO=właściciel/repo); --scratchpad (albo ORKIESTRACJA_SCRATCHPAD): katalog
           z plikami *-raport.md.
@@ -21,7 +21,7 @@ EOF
 }
 
 zly() {
-  echo "stan: $1 (pnpm stan --help)" >&2
+  echo "status: $1 (pnpm status --help)" >&2
   exit 2
 }
 
@@ -36,7 +36,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 repo=$(repo_of .) || exit 2
-git fetch -q origin main 2>/dev/null || echo "stan: uwaga: git fetch origin main nieudany, ahead/behind wobec starego origin/main" >&2
+git fetch -q origin main 2>/dev/null || echo "status: uwaga: git fetch origin main nieudany, ahead/behind wobec starego origin/main" >&2
 
 # CI z linii `check_runs` ($1): zielone 23/23, CZERWONE 2/23 (z w toku), w toku 5/23, brak runów.
 ci_opis() {
@@ -57,7 +57,7 @@ ci_opis() {
 }
 
 prs=$(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | [.number, .head.ref, .head.sha] | @tsv') || {
-  echo "stan: gh api nie odczytał otwartych PR-ów" >&2
+  echo "status: gh api nie odczytał otwartych PR-ów" >&2
   exit 6
 }
 pr_rows=() n_pr=0
@@ -101,7 +101,7 @@ if [ -n "$scratch" ]; then
 fi
 
 blok=$(
-  echo "Stan z $(date -u '+%Y-%m-%d %H:%M') UTC (pnpm stan)."
+  echo "Stan z $(date -u '+%Y-%m-%d %H:%M') UTC (pnpm status)."
   echo
   echo "### PR-y otwarte ($n_pr)"
   echo "| PR | gałąź | head | CI | mergeable |"
@@ -146,4 +146,4 @@ else
 fi
 cat "$tmp" >"$zapisz"
 rm -f "$tmp"
-echo "stan: blok auto zapisany w $zapisz" >&2
+echo "status: blok auto zapisany w $zapisz" >&2
