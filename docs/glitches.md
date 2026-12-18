@@ -4963,6 +4963,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.
 - Status: potwierdzone
 - Pakiet właściciela: app / e2e
+- Agent #1854 18.12: waitForGame (limit 60 s) pada lokalnie na main i wielu gałęziach, tytuł gotowy po 68-92 s przy obciążeniu (load do 45).
 
 ### G-1596 Podgląd Lublina: napisy komórek w kadrze znikają po ruchu kamery do czasu przebudowy
 - Ważność: S4 · Zasięg: narzędzie lublin-preview (i słabiej gra, #1349)
@@ -4975,6 +4976,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Już na origin/main (baza chopina-fix 5455c6df): trasy 102, 103 i 104 stoją przy końcu pasa ponad 100 s w każdej wersji; w ziarnach 1 i 5 korek blokuje trasę 93. Ziarno 5 ze strażnikiem apart (03cdd21d): stanie 404 wobec 48 na bazie, mechanizm niezbadany. Zgłoszenie weryfikatora G-1578 18.12, sondy scratchpad v-g1578-melg-*.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1598 e2e fpp-hands desktop przy limicie czasu już na main
+- Ważność: S4 · Zasięg: e2e (CI), spec fpp-hands desktop
+- Opis: Na main 5,9-7,0 min przy limicie 7,25 min (ok. 24 s na zrzut, kolejka GPU SwiftShadera). Każde zwolnienie sceny przy 1280x720 wywraca spec. Zgłoszenie agenta #1854 18.12, dane scratchpad g1121t-ci-*.txt.
+- Status: zgłoszone
+- Pakiet właściciela: e2e (QA)
+
+### G-1599 Wskrzeszone komórki z tytułu trzymają szczegółowe siatki spoza pierścienia gry
+- Ważność: S3 · Zasięg: gałęzie z MapCitySlot.park/revive (#1854 fix/g1121-tytul, fix/g1121-rozruch)
+- Opis: Po revive zostaje 9 siatek zbudowanych za tytułem, 7 wyłączonych (props--1:-1, props--1:0, props-2:-1, props-2:0 po 1,3-2,1 mln wierzchołków, map-near--1:*); aktywne props-1:-1 i props-1:0 mają 4% i 7% więcej indeksów niż na main. Przy tym fpp-hands desktop zwalnia ok. 1,6 raza (34-38 s na zrzut wobec 24 s na main), telefon nie. Hipoteza: stare uniqueId zmieniają kolejność rysowania albo pamięć. Zgłoszenie agenta #1854 18.12, scratchpad g1121t-dump-{pr,main}.json.
+- Status: potwierdzone
+- Pakiet właściciela: engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
