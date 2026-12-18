@@ -1,4 +1,8 @@
 # crossing-shape-kerb: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-0-0 -352,-82
+chopina-0-1 -416,103
+chopina-1-0 -348,-83
+chopina-1-0 -342,-59
 czechowka-0-0 226,161
 czechowka-0-0 225,168
 czechowka-0-1 110,391

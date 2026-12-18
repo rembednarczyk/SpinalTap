@@ -1,4 +1,6 @@
 # lamp-in-crown: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-1-1 -309,67
+chopina-1-1 -259,85
 krakowskie-0-1 6,23
 krakowskie-0-1 -1,71
 krakowskie-0-1 -13,79

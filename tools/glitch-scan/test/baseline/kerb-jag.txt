@@ -1,4 +1,12 @@
 # kerb-jag: grid 10 m (x,z = the square's corner at its least x and z)
+chopina-0-1 -360,-20
+chopina-0-1 -370,60
+chopina-0-1 -360,60
+chopina-0-1 -410,100
+chopina-0-1 -400,100
+chopina-1-0 -340,-70
+chopina-1-0 -350,-60
+chopina-1-0 -340,-60
 czechowka-0-0 210,160
 czechowka-0-1 280,500
 czechowka-0-1 130,540

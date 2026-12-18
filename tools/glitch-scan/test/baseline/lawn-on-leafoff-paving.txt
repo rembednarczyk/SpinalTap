@@ -1,4 +1,10 @@
 # lawn-on-leafoff-paving: grid 10 m (x,z = the square's corner at its least x and z)
+chopina-1-0 -270,-50
+chopina-1-1 -310,0
+chopina-1-1 -290,10
+chopina-1-1 -310,20
+chopina-1-1 -250,50
+chopina-1-1 -220,50
 krakowskie-1-0 230,-200
 krakowskie-1-0 230,-190
 krakowskie-2-0 250,-270

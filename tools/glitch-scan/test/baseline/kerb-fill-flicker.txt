@@ -1,6 +1,7 @@
 # kerb-fill-flicker: grid 10 m (x,z = the square's corner at its least x and z)
-krakowskie-0-0 -190,-60
-krakowskie-0-0 -180,-60
+chopina-0-0 -390,-240
+chopina-1-0 -330,-160
+chopina-1-0 -330,-150
 krakowskie-0-1 -90,80
 krakowskie-0-1 -90,90
 krakowskie-0-1 -50,140

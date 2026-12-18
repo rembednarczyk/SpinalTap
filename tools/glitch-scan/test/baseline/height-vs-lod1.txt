@@ -1,4 +1,5 @@
 # height-vs-lod1: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-0-0 -463,-266
 podwale-0-0 797,-159
 podzamcze-2-2 976,778
 stare-miasto-0-1 514,126

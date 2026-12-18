@@ -1,4 +1,13 @@
 # footway-on-carriageway: grid 10 m (x,z = the square's corner at its least x and z)
+chopina-0-0 -420,-240
+chopina-0-0 -410,-240
+chopina-0-0 -400,-240
+chopina-0-0 -460,-180
+chopina-0-0 -460,-170
+chopina-0-0 -460,-160
+chopina-0-0 -400,-150
+chopina-0-1 -500,70
+chopina-1-0 -350,-210
 czechowka-0-0 220,200
 czechowka-0-0 220,210
 czechowka-0-0 280,250

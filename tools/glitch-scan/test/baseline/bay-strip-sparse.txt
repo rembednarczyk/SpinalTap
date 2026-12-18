@@ -1,4 +1,14 @@
 # bay-strip-sparse: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-0-0 -445,-236
+chopina-0-0 -394,-235
+chopina-0-0 -457,-210
+chopina-0-0 -452,-179
+chopina-0-0 -442,-155
+chopina-0-0 -369,-149
+chopina-0-1 -397,-17
+chopina-1-0 -305,-200
+chopina-1-1 -260,73
+chopina-1-1 -255,131
 czechowka-0-2 189,647
 czechowka-1-0 488,173
 czechowka-1-0 489,183
@@ -6,4 +16,5 @@ czechowka-1-1 440,525
 krakowskie-2-1 361,-7
 podzamcze-0-1 530,478
 podzamcze-2-1 988,470
+poza -257,161
 stare-miasto-1-1 644,148

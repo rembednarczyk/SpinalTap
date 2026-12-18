@@ -1,4 +1,9 @@
 # surface-park-empty: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-0-0 -354,-250
+chopina-1-0 -243,-243
+chopina-1-0 -318,-167
+chopina-1-0 -329,-118
+chopina-1-0 -326,-29
 czechowka-0-1 226,578
 czechowka-0-2 150,655
 czechowka-1-0 359,183
