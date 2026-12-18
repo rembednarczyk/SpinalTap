@@ -16,7 +16,8 @@ import { lazy, lazyArray, lazyFields } from "./lazy";
 const GROUP = TERRITORY_GROUPS.find((g) => g.territory === "lubartowska")!;
 export const LUBARTOWSKA_RING = { x: GROUP.core.x, z: GROUP.core.z } as const;
 
-const WALL = againstWall(LUBARTOWSKA_RING.x, LUBARTOWSKA_RING.z, 0);
+/** The tenement's front nearest the group, 2.6 m from its ring on the pavement: the wall is the group's, however far. */
+const WALL = againstWall(LUBARTOWSKA_RING.x, LUBARTOWSKA_RING.z, 0, 3);
 /**
  * The kiosk's middle: 3.5 m along the tenement's front from the group's foot of the wall, its back 0.05 m off it. By the
  * map's walls, so found on its first read (ADR-0115 B3b3b2c).
