@@ -4470,6 +4470,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine
 - Fixer 18.12 (7691d3ae): W3View.update na figures; ruch w zamrożonej klatce 1,70% → 0. Maska w #1833 zostaje: faza linii zależy od sekund klatek sprzed simClock(true) (W3View.time od startu renderera); usunięcie wymaga podawania czasu symulacji do frame (Infra). Iskry spawania (ParticleSystem) dalej na zegarze Babylona. Strażnicy na alejce to W3_TECHNICIANS (ADR-0082 §3.6), zamierzone. W specu #1833 c1-w1 i c1-w2 wracają po sim.world.remove (opis „dwaj usunięci” nieprawdziwy).
 
+### G-1500 Osłona wraca po wczytaniu w oknie po wstaniu z ziemi w peek
+- Ważność: S4 · Zasięg: strzelcy W3 w osłonie
+- Opis: Po wstaniu z ziemi w fazie peek kuc schodzi jeszcze ok. 0,3 s, a osłony już nie ma. Zapis w tym oknie po wczytaniu odtwarza osłonę, której oryginał nie ma (startAt z G-1481). Znalezisko poboczne G-1498.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
