@@ -4551,12 +4551,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: app
 - 18.12 przy naprawie CI #1845 (4201b607): na main pościg na żywo (heat > 0 bez szukania) dawał w oknie czekania powód „combat” zamiast „wanted”, bo inCombat liczył też hunted. Rozdzielone fightOn i hunted. Brak testu, który podnosi heat na żywo zdarzeniem i sprawdza „wanted” (dziś tylko droga przez wczytanie).
 
-### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
-- Ważność: S4 · Zasięg: Rynek, stół Tetsu (rd-ry-table)
-- Opis: Bryła stołu to prostokąt w osiach świata, a stół jest obrócony o 141°, więc nogi wystają poza bryłę (przechodzenie przez nogi). Znalezisko G-1509.
-- Status: w PR (18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-
 ### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
 - Ważność: S4 · Zasięg: kilka scen
 - Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
@@ -4630,14 +4624,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Komentarz w rynek-detail.ts mówi, że Tetsu stoi przed frontem DENKI za nim, ale nearestWall(571,5; −31) daje 7,46 m do najbliższej ściany. Sprawdzić, czy DENKI i jego neon leżą na ścianie z WALLS, czy ściana ze źródła map jest gdzie indziej (neon w powietrzu?). Stan sprzed G-1516. Znalezione przy weryfikacji G-1516.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
-
-### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
-- Ważność: S4 · Zasięg: Kanał, stół Tetsu
-- Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.
-- Status: w PR (#1849, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 decyzja użytkownika: przepuszcza jak Grodzka (seeThrough). Naprawa na gałęzi #1849.
-- 18.12 sprostowanie: opis był błędny. seeThrough (hitscan.ts passes) przepuszcza tylko kanał camera; wzrok i strzały nad blatem przechodziły już wcześniej na obu stołach, a pod blatem (do 0,67 m Grodzka, 0,9 m Tetsu) oba stoły je zatrzymują. Poprawka 890c26f0 (#1849): seeThrough jak Grodzka, czyli kamera TPP nie zatrzymuje się na stole.
 
 ### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
 - Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)

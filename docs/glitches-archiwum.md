@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
+- Ważność: S4 · Zasięg: Kanał, stół Tetsu
+- Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.
+- Status: naprawione (18.12, 1849 scalony); wcześniej: w PR (#1849, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 decyzja użytkownika: przepuszcza jak Grodzka (seeThrough). Naprawa na gałęzi #1849.
+- 18.12 sprostowanie: opis był błędny. seeThrough (hitscan.ts passes) przepuszcza tylko kanał camera; wzrok i strzały nad blatem przechodziły już wcześniej na obu stołach, a pod blatem (do 0,67 m Grodzka, 0,9 m Tetsu) oba stoły je zatrzymują. Poprawka 890c26f0 (#1849): seeThrough jak Grodzka, czyli kamera TPP nie zatrzymuje się na stole.
+
+### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
+- Ważność: S4 · Zasięg: Rynek, stół Tetsu (rd-ry-table)
+- Opis: Bryła stołu to prostokąt w osiach świata, a stół jest obrócony o 141°, więc nogi wystają poza bryłę (przechodzenie przez nogi). Znalezisko G-1509.
+- Status: naprawione (18.12, 1849 scalony); wcześniej: w PR (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
 ### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
 - Ważność: S4 · Zasięg: engine character-views.ts:385, ADR-0129
 - Opis: Weryfikator delty #1823 (18.12): down w stepCover obejmuje unconscious i grab, nie Transform.struck; potrącenie w fazie wyjścia z niskiej osłony może grać coverExit do 1,2 s obok klipu wyrzucenia. Mało prawdopodobne w hali W-3.
