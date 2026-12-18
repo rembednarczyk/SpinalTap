@@ -13,7 +13,7 @@ import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { layHurtMove } from "./hurt-move";
+import { aimShare, bendOf, layHurtMove } from "./hurt-move";
 import { figureSeed, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
@@ -125,7 +125,11 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
   const h = rig.hurt ?? 0;
   if (h > 1e-3) {
     const hurt = hurtIdleOf(rig);
-    x = x * (1 - h) + layPose(rig, sampleBody(hurt, rig.time + s.offset * hurt.cycle, true), w * h, freeArms(rig), true);
+    const f = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
+    // Aiming, the torso straightens over the gun (G-1608): the arms were aimed before this bend.
+    const k = aimShare(rig);
+    const chest = k > 0 ? Quaternion.Slerp(f.chest, bendOf(f.chest, 0), k) : f.chest;
+    x = x * (1 - h) + layPose(rig, { ...f, chest }, w * h, freeArms(rig), true);
   }
   return turn ? x + layPose(rig, turn.frame, turn.w, freeArms(rig), true) : x;
 };

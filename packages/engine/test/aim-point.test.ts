@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { aimLook, aimShot, updateAimTurn } from "../src/renderer/aim-point";
 import { animateRig } from "../src/renderer/characters";
+import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
+import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 import { gunShape, onGun } from "./body-geometry";
 import { type Cast, POINTS, arm, cast, heldGun, palmOf } from "./two-hand-cast";
 
@@ -79,4 +81,48 @@ describe.each([["heroine"], [null]] as const)("the gun points at the aim point: 
     expect(dir(-0.5)).toBeGreaterThan(Math.sin(0.5) - 0.05);
     expect(dir(0.4)).toBeLessThan(-Math.sin(0.4) + 0.05);
   });
+});
+
+describe("hurt, the gun still points at the aim point (G-1594, G-1608)", () => {
+  let c: Cast;
+  beforeAll(async () => {
+    c = await cast("heroine");
+  }, 60_000);
+
+  /** Degrees off the point 10 m ahead over the second of 4 s aimed at `speed` (m/s), with the body clips as the views lay them: the mean and the most. */
+  const offMoving = (hurt: number, speed: number): [number, number] => {
+    c.rig.hurt = hurt;
+    let [z, sum, most, n] = [0, 0, 0, 0];
+    for (let i = 0; i < 120; i++) {
+      z += speed / 30;
+      const point = new Vector3(0, 1.5, z + 10);
+      aimShot(c.rig, { x: 0, y: 1.5, z }, point);
+      updateAimTurn(c.rig);
+      animateRig(c.rig, speed, 1 / 30, 0, { aim: 1 });
+      poseLegsFromClips(c.rig, { x: 0, z }, speed, 1 / 30, 0);
+      poseBodyFromClips(c.rig, speed, 1 / 30, 0);
+      c.rig.root.position.z = z;
+      c.models.update(1 / 30, i / 30);
+      c.loadouts.update(c.rig);
+      if (i < 60) continue;
+      const off = offTarget(c, point);
+      sum += off;
+      most = Math.max(most, off);
+      n++;
+    }
+    return [sum / n, most];
+  };
+
+  it.each(["pistol", "rifle"] as const)("%s: aimed on the move and standing, the hurt torso does not lower the gun", async (kind: Kind) => {
+    await arm(c, kind);
+    // Standing, the unhurt idle's sway holds it 3.6-4.1° off: hurt, no further off than that.
+    const [still] = offMoving(0, 0);
+    for (const hurt of [0.57, 1]) {
+      // Before: 20-23° off on the move, 30° at most; standing 12-26°.
+      const [mean, most] = offMoving(hurt, 2.9);
+      expect(mean, `hurt ${hurt} moving`).toBeLessThan(2);
+      expect(most, `hurt ${hurt} moving, at most`).toBeLessThan(3);
+      expect(offMoving(hurt, 0)[0], `hurt ${hurt} standing`).toBeLessThan(still + 1);
+    }
+  }, 60_000);
 });

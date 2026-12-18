@@ -119,6 +119,33 @@ describe("ADR-0090 point 14: the injured walk and stance", () => {
     expect(Vector3.Distance(hurt.hand, still.hand)).toBeLessThan(Vector3.Distance(hurt.hand, fine.hand) / 2);
   });
 
+  it("hurt and on the move, the head bends from the halved torso as the clip's from its chest: the halving does not tip it further (G-1594)", () => {
+    const lean = (q: Quaternion): number => {
+      const up = new Vector3(0, 1, 0).applyRotationQuaternion(q);
+      return (Math.atan2(up.z, up.y) * 180) / Math.PI;
+    };
+    // The head's lean in the body's frame (degrees), a loop's mean.
+    const headOf = (hurt: number): number => {
+      const r = buildHeroine(scene, materials, "hurt-c");
+      r.hurt = hurt;
+      let [z, sum, n] = [0, 0, 0];
+      for (let i = 0; i < 150; i++) {
+        z += 2.9 * DT;
+        frame(r, 2.9, z);
+        if (i < 60) continue;
+        sum += lean(r.head.rotationQuaternion ?? r.head.rotation.toQuaternion());
+        n++;
+      }
+      return sum / n;
+    };
+    // The injured walk's head over its chest, over its frames.
+    const clip = BODY_CLIPS.walkHurtBody;
+    let own = 0;
+    for (let f = 0; f < clip.frames; f++) own += lean(Quaternion.FromArray(clip.head, f * 4));
+    own /= clip.frames;
+    expect(Math.abs(headOf(0.57) - headOf(0) - own)).toBeLessThan(5);
+  });
+
   it("hands busy (a weapon, a guard, a grip), hurt and on the move, the arms stay theirs and only the torso bends (G-1594)", () => {
     const [hurt, fine] = [buildHeroine(scene, materials, "hurt-c"), buildHeroine(scene, materials, "hurt-c")];
     hurt.hurt = 0.57;

@@ -27,13 +27,25 @@ const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
  * The share of the injured clips' forward lean the torso takes on the move: the user's decision of
  * 18.12 (G-1594) halved it, at 30% of health the whole clip bent her 38° on average and 55° mid-step.
  * Only the lean forward or back is scaled; the dip aside with the bad leg's step stays the clip's.
+ * Aiming, none of it (`aimShare`).
  */
 const HURT_MOVE_LEAN = 0.5;
 
-/** The bend about the hips that tilts the body's up as `chest` does, its lean forward scaled by `HURT_MOVE_LEAN`. */
-const bendOf = (chest: Quaternion): Quaternion => {
+/**
+ * How far a gun is raised to aim (0..1, eased): aiming, the hurt torso leans no more than the
+ * unhurt one, or the arms, which aim before the clips are laid, would hold the gun 20° and more
+ * below the target (G-1594, G-1608). The rest of the hurt pose stays.
+ */
+export const aimShare = (rig: CharacterRig): number => {
+  if (!rig.aiming || rig.melee) return 0;
+  const a = clamp01(rig.aim);
+  return clamp01(rig.drawn) * a * a * (3 - 2 * a);
+};
+
+/** The bend about the hips that tilts the body's up as `chest` does (its twist left out), its lean forward `keep` of the clip's. */
+export const bendOf = (chest: Quaternion, keep: number): Quaternion => {
   const up = Vector3.Up().applyRotationQuaternion(chest);
-  const lean = -Math.atan2(up.z, up.y) * (1 - HURT_MOVE_LEAN);
+  const lean = -Math.atan2(up.z, up.y) * (1 - keep);
   const bent = up.applyRotationQuaternion(Quaternion.RotationAxis(Vector3.Right(), lean)).normalize();
   const q = new Quaternion();
   Quaternion.FromUnitVectorsToRef(Vector3.Up(), bent, q);
@@ -63,7 +75,7 @@ export const layHurtMove = (rig: CharacterRig, move: number, speed: number, free
   const hold = sampleBody(BODY_CLIPS.idleHurt, rig.time, true);
   const full = new Quaternion();
   Quaternion.FromUnitVectorsToRef(Vector3.Up(), Vector3.Up().applyRotationQuaternion(f.chest).normalize(), full);
-  const bend = bendOf(f.chest);
+  const bend = bendOf(f.chest, HURT_MOVE_LEAN * (1 - aimShare(rig)));
   // The head keeps the clip's twist, from the halved bend it then leans as much less as the torso.
   const head = Quaternion.Inverse(full).multiply(f.chest).multiply(f.head);
   const before = rotationOf(rig.body).clone();
