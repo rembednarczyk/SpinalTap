@@ -139,6 +139,7 @@ const KUROSAWA_WHEN = [
 const kurosawa = (when: (typeof KUROSAWA_WHEN)[number]): ActorDef => ({
   kind: "npc",
   spawn: { key: "kurosawa-zamkowa", position: FAITHFUL_SPOTS.kurosawa, yaw: facing(FAITHFUL_SPOTS.kurosawa, { x: 912, z: 228 }) },
+  corpse: "keep",
   preset: "fixer",
   faction: "kagami",
   when: { all: [...when.all], none: [...when.none] },
@@ -150,6 +151,7 @@ export const FAITHFUL_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
     spawn: { key: "setsuko", position: FAITHFUL_SPOTS.setsukoNight, yaw: WEST },
+    corpse: "keep",
     preset: "civilian",
     faction: "civilians",
     bystander: true,
@@ -160,6 +162,7 @@ export const FAITHFUL_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
     spawn: { key: "nao", position: FAITHFUL_SPOTS.naoNight, yaw: facing(FAITHFUL_SPOTS.naoNight, FARA_PROJECTOR) },
+    corpse: "keep",
     preset: "civilian",
     faction: "civilians",
     bystander: true,

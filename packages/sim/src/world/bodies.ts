@@ -115,6 +115,8 @@ export const corpseOf = (e: Entity, downed: DownedBody, death?: CorpseDeath): Bo
   if (e.security) c.security = e.security;
   // Its look comes from its type (the presentation); nothing else reads it without health.
   if (e.enemy) c.enemy = e.enemy;
+  // One of the story stays (ADR-0119 E5).
+  if (e.keepCorpse) c.keepCorpse = true;
   return c;
 };
 
