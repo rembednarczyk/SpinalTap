@@ -1,20 +1,57 @@
 {
   "opis": "G-1599: po clear z tytułu gra zapomina detal zbudowany kamerą tytułu (forgetNear, StreetProps.forgetDetail, cameraFree)",
-  "testy": ["packages/engine/test/renderer-title-revive.test.ts"],
+  "testy": [
+    "packages/engine/test/renderer-title-revive.test.ts"
+  ],
   "mutacje": [
-    { "nazwa": "bez zerowania poziomu komórki", "plik": "packages/engine/src/renderer/mapcity/cell-stream.ts",
-      "tekst": "    cell.lod = \"off\";\n", "zamiana": "", "oczekiwanie": "pada" },
-    { "nazwa": "siatki bliskie do 2x lod.near", "plik": "packages/engine/src/renderer/mapcity/cell-stream.ts",
-      "tekst": "distance(cell, eye) < lod.near) continue;", "zamiana": "distance(cell, eye) < lod.near * 2) continue;", "oczekiwanie": "pada" },
-    { "nazwa": "kafle detalu bez zerowania", "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
-      "tekst": "      block.lod?.show({ x: Infinity, z: Infinity });\n", "zamiana": "", "oczekiwanie": "pada" },
-    { "nazwa": "bloki do lod.far", "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
-      "tekst": "if (distance(eye, block.bounds) < this.lod.medium + PREFETCH) continue;", "zamiana": "if (distance(eye, block.bounds) < this.lod.far) continue;", "oczekiwanie": "pada" },
-    { "nazwa": "bez zerowania pasma bloku", "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
-      "tekst": "      block.band = \"off\";\n", "zamiana": "", "oczekiwanie": "pada" },
-    { "nazwa": "zapominanie także przy stałej kamerze", "plik": "packages/engine/src/renderer/babylon-renderer.ts",
-      "tekst": "    if (!this.rig.reference) this.map.cameraFree();", "zamiana": "    this.map.cameraFree();", "oczekiwanie": "pada" },
-    { "nazwa": "park bez znacznika", "plik": "packages/engine/src/renderer/map-city-slot.ts",
-      "tekst": "    this.stale = this.city !== null;", "zamiana": "    this.stale = false;", "oczekiwanie": "pada" }
+    {
+      "nazwa": "bez zerowania poziomu komórki",
+      "plik": "packages/engine/src/renderer/mapcity/cell-stream.ts",
+      "tekst": "    cell.lod = \"off\";\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "siatki bliskie do 2x lod.near",
+      "plik": "packages/engine/src/renderer/mapcity/cell-stream.ts",
+      "tekst": "distance(cell, eye) < lod.near) continue;",
+      "zamiana": "distance(cell, eye) < lod.near * 2) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kafle detalu bez zerowania",
+      "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+      "tekst": "      block.lod?.show({ x: Infinity, z: Infinity });\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bloki do lod.far",
+      "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+      "tekst": "if (distance(eye, block.bounds) < this.lod.medium + PREFETCH) continue;",
+      "zamiana": "if (distance(eye, block.bounds) < this.lod.far) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez zerowania pasma bloku",
+      "plik": "packages/engine/src/renderer/mapcity/street-props.ts",
+      "tekst": "    for (const block of this.blocks.values()) {\n      block.band = \"off\";\n",
+      "zamiana": "    for (const block of this.blocks.values()) {\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapominanie także przy stałej kamerze",
+      "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+      "tekst": "    if (!this.rig.reference) this.map.cameraFree();",
+      "zamiana": "    this.map.cameraFree();",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "park bez znacznika",
+      "plik": "packages/engine/src/renderer/map-city-slot.ts",
+      "tekst": "    this.stale = this.city !== null;",
+      "zamiana": "    this.stale = false;",
+      "oczekiwanie": "pada"
+    }
   ]
 }
