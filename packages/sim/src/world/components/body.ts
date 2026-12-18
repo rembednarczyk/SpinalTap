@@ -89,3 +89,16 @@ export interface Posture {
   /** `aim` at the previous step, for interpolated rendering. */
   prevAim: number;
 }
+
+/**
+ * In cover (ADR-0129 point 2): the cover point it holds (`pointId`), the yaw of the side the cover
+ * faces (`normal`, the point's `facing`), how low, and `t` 0 out of it .. 1 in it, eased by the
+ * cover system over ENTER_COVER_TIME in and EXIT_COVER_TIME out. Drawn as `Transform.cover`.
+ * Transient: made again from a gunner's saved `tactic.cover` (ADR-0089 stage 7a) on a load.
+ */
+export interface CoverHold {
+  pointId: string;
+  normal: number;
+  low: boolean;
+  t: number;
+}
