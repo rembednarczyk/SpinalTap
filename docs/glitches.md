@@ -4788,7 +4788,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1565 Rybna 13 w66293276 o ok. 11 m za niska: SURFACE_TOPS z nieaktualnego NMPT (KRON86)
 - Ważność: S3 · Zasięg: stare-miasto-1-1 (613,5; 95,6), jeden budynek, widoczny od Podwala i Zamku
 - Opis: W grze płyta 5,1 m (stopa y −4,6, wierzch 0,5) wśród sąsiadów 12–14 m; powinno być ok. 16 m, wierzch y ok. 11,5 (LoD1 2024, NMPT EVRF p50 11,6; ortofoto 2025-04: jeden dach z lukarnami, bez podwórza). Pomiar T-269 z 12.11 brał starsze pokrycie DSM_PL-KRON86-NH. Poprawka: usunąć wpis w66293276 z tools/osm-import/src/corrections-surface.ts (budynek wraca do LoD1). Proponowana kontrola: każdy wpis SURFACE_TOPS porównany z data/gugik/nmpt, mediana wierzchu w obrysie zgodna z top do 1,5 m (baza 1). Kurator 18.12, sondy w scratchpadzie topo-rybna13/.
-- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Status: w PR (#1867); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1566 test:related nie uznaje za asset pliku .json czytanego z dysku poza public/ i data/
@@ -4800,6 +4800,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1567 Test czekaj „ends after 2 s”: sonda widzi koniec procesu 0,5 s przed jego zapisem końca
 - Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts:122
 - Opis: Po G-1525 (#1852): w CI #1854 (job 155206109481, Unit tests (2)) polls[gone].at 1797607932081 < endedAt 1797607932620, czyli pierwsza próba z alive=false ma znacznik Date.now() o 539 ms wcześniejszy niż czas zapisany przez date w procesie. at jest brany po sondzie (kill 0 i /proc/pid/stat bez Z), więc albo zegar w workerze vitest jest przestawiony (fałszywe timery innego testu w pliku?), albo sonda myli proces (pid, exec). Kod czekaj i #1854 nietknięte. Uodpornić bez luzowania po ustaleniu przyczyny.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1568 Tabela BUILDING_SURFACE skanu z nieaktualnego NMPT KRON86
+- Ważność: S4 · Zasięg: tools/glitch-scan/test/surface-heights.ts, skan height-vs-nmpt
+- Opis: Przy G-1565: wartości BUILDING_SURFACE pochodzą z pokrycia DSM_PL-KRON86-NH z przesunięciem 196,15 (gra: LUBLIN_ANCHOR.altitude 195,8). Rybna 13 była tam 0,1 zamiast 11,6 (EVRF). Pozostałe wpisy mogą być równie nieaktualne; przeliczyć z data/gugik/nmpt (EVRF) i ustalić jedno przesunięcie.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
