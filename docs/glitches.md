@@ -4091,6 +4091,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: police-over-tiles:516 zielony na mapie z Niecałą bez podnoszenia progu
 - 17.12 weryfikator: NIE PRZYJĘTE, test zawężony bez poprawki w sim; wraca do autora (poprawka w sim, limit 300 s zostaje).
 - 17.12 autor: przesunięcie rewiru nie wystarczy (Krakowskie min. 326 s w głównej sieci); użytkownik wybrał skręt Al. Solidarności → Wodopojna/Świętoduska (b), hash zatwierdzony z góry.
+- 18.12 weryfikator delty Niecałej: komentarz w packages/sim/test/police-over-tiles.test.ts ok. l. 520 podaje 295 s z Niecałą, pomiar autora 273,7 s; ujednolicić przy następnej zmianie testu. PR #1843.
 
 ### G-1430 Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
 - Ważność: S4 · Zasięg: krakowskie-0-1, x -60..-40, z 155..160
