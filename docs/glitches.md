@@ -4276,6 +4276,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 17.12 weryfikator: NIE PRZYJĘTE, zakleszczenie na Mełgiewskiej × Andersa (2394; 280), ziarno 5; wraca do autora.
 - 18.12 zakleszczenie usunięte (1c466dd3, 7aa506a9): heldOnEnd w goesFirst, standsForBody przy przecięciu; sonda 5×240 s: stoi ≥150 s 36→18 (main 15), dystans −1,1% wobec main; ziarno 3 −2,5% bez cyklu, niewyjaśnione.
 - #1843 18.12 ~00:15: czerwone npr-perf zielona-budowa-tpp (188 > 184 wywołań; main 184 na granicy) naprawione bez zmiany budżetu: 0c1c10c7 dodatkowe odcinanie siatek mapy po pudełku względem kadru (frustum-box.ts), a002ed19 sygnatura isInFrustum. Lokalnie 176 wywołań, migawki bez zmian, bramki 7/7, npr-perf zielony. Wypchnięte 75fbdb73 (z main); weryfikator zlecony.
+- Weryfikator #1843 18.12: PRZYJĘTE (geometria frustum-box poprawna, sonda 3750 kamer × 150 tys. pudełek: 0 widocznych odciętych; cienie, odbicia i G-bufor bez zmian; 0,33 µs na wywołanie). Luka w teście: mutacje 5/8 (osie x, y, brak rogów). Runda testów zlecona autorowi. CI 75fbdb73 w toku.
 
 ### G-1459 drive() w testach ruchu liczy kolizje w całym mieście
 - Ważność: S4 · Zasięg: packages/sim/test, testy ruchu
