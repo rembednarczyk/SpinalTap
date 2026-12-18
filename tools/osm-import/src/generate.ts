@@ -209,7 +209,7 @@ const generateChunk = (
   const parks = chunkCarParks(kerb.carParks, spec.rect, kerb.aisles);
   const stops = chunkBusStops(kerb.busStops, spec.rect);
   const wide = chunkMultiLaneWays(lines, spec.rect);
-  const walls = chunkBarriers(barriers, spec.rect);
+  const walls = chunkBarriers(barriers, spec.rect, DISTRICTS.map((d) => d.rect));
   const chunk: ChunkOut = {
     id: spec.id,
     district: spec.district.id,
