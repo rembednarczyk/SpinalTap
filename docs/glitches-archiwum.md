@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1491 CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/content
+- Ważność: S4 · Zasięg: .github CI, filtr ścieżek E2E
+- Opis: Weryfikator #1827 (18.12): PR zmieniający wysokość rysowanych śmieci w scenach (sim/content) ma E2E pominięte przez filtr ścieżek; tak samo #1821 (stragan). Sprawdzić, czy filtr celowo pomija sim/content (ADR-0046) i czy migawka NPR nie powinna łapać takich zmian.
+- Status: naprawione (18.12, 1829 scalony); wcześniej: w PR #1829; wcześniej: zgłoszone
+- Pakiet właściciela: .github
+- Fixer 18.12: wszystkie 5 grup e2e dla zmian treści (+ok. 16% przebiegów e2e na PR). Tańszy wariant: wyjście e2e_shards z ci-scope, macierz fromJSON, tylko grupa 1 (npr-perf) dla samej treści; wymaga zmiany isFull.
+
 ### G-1542 spotNear przesuwa punkty bez kontroli odległości od nominału
 - Ważność: S4 · Zasięg: sim: wywołania spotNear
 - Opis: Jak againstWall przed G-1539: spotNear odsuwa punkt z kodu do najbliższego wolnego miejsca, a żaden test nie sprawdza, o ile. Niemierzone. Propozycja: pomiar jak w G-1539 i ewentualnie ten sam test przekrojowy z limitem. Znalezione przy naprawie G-1539.
