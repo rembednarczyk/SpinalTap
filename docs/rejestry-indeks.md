@@ -860,7 +860,7 @@ Decyzje z 7 dni do 18.12 (67):
 - 18.12 · Tryb nocny 18.12: hasze i opcje zalecane (18.12)
 - 18.12 · Osłona: stan `t` w zapisie przy najbliższym podbiciu wersji (18.12, wybór zalecany, tryb nocny)
 
-## Topografia (397: ID · miejsce · status)
+## Topografia (399: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1259,3 +1259,5 @@ Decyzje z 7 dni do 18.12 (67):
 - T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
 - T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
+- T-407 · Podwale, Aleja Unii Lubelskiej w227651579, jezdnia wschodnia przed skrzyżowanie… · do poprawy
+- T-408 · Podwale, Aleja Unii Lubelskiej w216204918 na południe od Podwala (965–993; −349… · do poprawy
