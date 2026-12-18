@@ -4425,7 +4425,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1484 flight-walk „keeps the flight's sides a wall” na progu 75% limitu (rozrzut 8,6-17,3 s na main)
 - Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts, CI Unit test time
 - Opis: Pomiar G-1478 (18.12): w #1819/#1820 16,6 s, czyli 15,0 s przy tempie main, dokładnie 75%; mediana na main 11,7 s. Do przyspieszenia (ADR-0083), bez podnoszenia limitu.
-- Status: zgłoszone
+- Status: w PR; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1485 Wyrzucony autem strzelec w trakcie wyjścia z osłony: coverExit gra obok klipu wyrzucenia
@@ -4445,6 +4445,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kurator #1824 (18.12): 11 drzew zmieniło wysokość o ≥3 m; w 5 NMPT nie widzi wysokiej korony, np. (724,3; 49,9) 9,4→18,1 m, ortofoto trawa. Poprawka: strażnik (GUGiK tylko gdy max NMPT−NMT w 3 m ≥ 0,6 jego wysokości) w PR #1824; kontrola skanu tree-gugik-over-nmpt (drzewo > NMPT o >3 m i >1,5×) osobno, baza 14 → 0 ze strażnikiem.
 - Status: w PR
 - Pakiet właściciela: tools/osm-import
+
+### G-1488 Narzut kroku sim bez potrzeby: territory, ganger-ai hearNoise bez gangerów, worldTimeScale, inCreationOrder
+- Ważność: S4 · Zasięg: packages/sim, każdy krok gry i testów
+- Opis: Profil G-1484 (18.12): po QueryWorld dalszy narzut kroku w systemach, które pracują bez celu (hearNoise bez gangerów, territory), oraz worldTimeScale i inCreationOrder liczone co krok. Kandydat do przyspieszenia (ADR-0083).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
