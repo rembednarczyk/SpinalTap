@@ -382,7 +382,8 @@ export class CharacterViews implements FxActors {
       v.rig.ladderOut = t.ladderOut ?? null;
       // In cover (ADR-0129): its clips over the rig, crouched under them behind a low one.
       v.rig.cover = t.cover ?? null;
-      const crouch = stepCover(v.rig, rollCrouch(t.crouch ?? 0, v.rig.roll), clock, !!t.unconscious || t.grab !== undefined);
+      const down = !!t.unconscious || t.grab !== undefined || t.struck !== undefined;
+      const crouch = stepCover(v.rig, rollCrouch(t.crouch ?? 0, v.rig.roll), clock, down);
       animateRig(v.rig, t.speed, dt, crouch, { aim: t.aim ?? 0, guard: t.guard ?? 0 }, motion);
       // The legs from the locomotion clips, by the way it moves against its facing (ADR-0090).
       poseLegsFromClips(v.rig, t.position, t.speed, dt, crouch);
