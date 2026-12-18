@@ -4762,7 +4762,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
 - Ważność: S3 · Zasięg: Podzamcze, (976; 778), jeden budynek
 - Opis: Kontrola height-under-nmpt (G-1548, PR #1865): LoD1 20,1 m, NMPT p50 30,0 m, 91% oczek obrysu na 28–40 m (płaski dach), NMT płaski. Prawdopodobnie zły dobór obrysu LoD1. Przegląd kuratora 18.12.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1561 Bloki z wysokością default o ok. 10 m za niskie: Prusa 6, Probostwo 19a
