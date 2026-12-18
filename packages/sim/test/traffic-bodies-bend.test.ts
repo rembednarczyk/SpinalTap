@@ -16,4 +16,12 @@ describe("bodies of a street's two lanes at a sharp bend, at right angles (G-157
   it.each([12, 15, 1, 3])("by Karłowicza's bend, seed %i: no two vehicles meet", (seed) => {
     expect(drive(seed, -298, -195).collisions).toBe(0);
   });
+
+  // Not to a body the crossing holds for it: at Mełgiewska and Aleja Andersa two cars turning in gave way to
+  // the body of one on route 93 that the crossing rule held for them, and it for them, for a minute and
+  // more. Measured with the player 25 m south: seed 1 stood 217 vehicle-seconds (88.6 before G-1578's rule),
+  // seed 5 170 (47.9); read only where the ways keep apart, seed 5 stood 404.
+  it.each([1, 5])("by Mełgiewska and Aleja Andersa, seed %i: no two hold each other up (G-1578)", (seed) => {
+    expect(drive(seed, 2401, 282).stood).toBeLessThanOrEqual(120);
+  }, 60_000);
 });
