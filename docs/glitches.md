@@ -4553,6 +4553,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
 
+### G-1515 Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
+- Ważność: S3 · Zasięg: HUD heat, każda gra wczytana z heat > 0
+- Opis: HeatHud bierze poziom i sylwetkę tylko ze zdarzeń HeatChanged; po wczytaniu gry z heat 2 w domenie HUD ma poziom 0 (sonda: 30 kroków), a krąg szukania 6d (z domain.heat) już jest. Poprawka: HeatHud na starcie i po wczytaniu czyta domain.heat jak searchAreaVm. Znalezisko etapu 6d ADR-0116.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: app
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
