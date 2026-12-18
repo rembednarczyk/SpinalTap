@@ -30,6 +30,12 @@ describe("the ways BDOT10k measures (ADR-0104 pkt 4)", () => {
     expect(bdotWays([{ ...lubartowska, id: "other" }], new Set(["krakowskie"])).get("other")?.width).toBe(9);
   });
 
+  it("measures Aleja Unii Lubelskiej in Podwale by its kerbs on the orthophoto, not by BDOT10k's 10.4 m (G-1514, T-407)", () => {
+    const aleja = { ...street("w227651579", { highway: "secondary" }), line: [{ x: 1033.6, z: -19.8 }, { x: 1041.4, z: 32.9 }] };
+    expect(bdotWays([aleja], new Set(["podwale"])).get("w227651579")).toEqual({ width: 16, offset: -0.25 });
+    expect(bdotWays([{ ...aleja, id: "other" }], new Set(["podwale"])).get("other")?.width).toBe(10.4);
+  });
+
   it("measures no bridge: its deck keeps its own width and the sidewalks mapped on it (Mełgiewska, ADR-0104 E4)", () => {
     expect([...bdotWays([street("deck", { bridge: "yes" }), street("plain", {})], new Set(["krakowskie"])).keys()]).toEqual(["plain"]);
   });
