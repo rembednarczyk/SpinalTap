@@ -62,6 +62,13 @@ describe("the ways BDOT10k measures (ADR-0104 pkt 4)", () => {
     expect(measured([street("plain", {}), walk("left", 2), walk("right", -2.4)])).toEqual(bdot);
   });
 
+  it("keeps BDOT10k's carriageway where the kerb short of a sidewalk leaves its mapped lanes under 2.25 m each, as a fitted street's (Radziwiłłowska, G-1350)", () => {
+    // 5.2 m for three lanes: 1.73 m each, under the 6.75 m they keep.
+    expect(measured([street("plain", { lanes: "3" }), walk("sidewalk", 2.5)])).toEqual({ width: 6, offset: -0.2 });
+    // Two lanes keep 4.5 m: 5.2 m holds them.
+    expect(measured([street("plain", { lanes: "2" }), walk("sidewalk", 2.5)]).width).toBeCloseTo(5.2, 6);
+  });
+
   it("measures none while the street graph is off", () => {
     expect(bdotWays([street("plain", {})], new Set()).size).toBe(0);
   });

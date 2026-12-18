@@ -6,7 +6,7 @@
 import { type Line } from "./features.ts";
 import { type Pt } from "./geometry.ts";
 import { MIN_FITTED, roadWidth } from "./ground.ts";
-import { type KerbSample, fitLanes } from "./lane-fit.ts";
+import { type KerbSample, MIN_LANE, fitLanes } from "./lane-fit.ts";
 import { oneway } from "./markings.ts";
 import { type Tags } from "./osm.ts";
 
@@ -132,7 +132,8 @@ export const sidewalkIndex = (lines: readonly Line[]) => {
      * reads a mapped sidewalk (`mappedWalk`). Within the sources' tolerance (ADR-0104 pkt 4) the
      * sidewalk's place is the map's, and the asphalt over its axis buried it; deeper in, the two
      * disagree and the measure stays, a conflict for review (as `KERBS_CHECKED`). Null where no kerb
-     * moves, or where the carriageway would end narrower than `MIN_FITTED`.
+     * moves, or where the carriageway would end narrower than `MIN_FITTED` or its mapped `lanes`
+     * `MIN_LANE` each, as `fitLanes` keeps them.
      */
     measured: (road: Line, m: Measure, conflict: number): Measure | null => {
       const edges = [m.width / 2 + m.offset, m.width / 2 - m.offset] as const;
@@ -146,7 +147,9 @@ export const sidewalkIndex = (lines: readonly Line[]) => {
       });
       const [left, right] = [kerbs[0]!, kerbs[1]!];
       if (left === edges[0] && right === edges[1]) return null;
-      if (left + right < (oneway(road.tags) ? MIN_FITTED.oneway : MIN_FITTED.twoWay)) return null;
+      const lanes = Math.round(Number(road.tags.lanes));
+      const least = Math.max(oneway(road.tags) ? MIN_FITTED.oneway : MIN_FITTED.twoWay, lanes > 0 ? lanes * MIN_LANE : 0);
+      if (left + right < least) return null;
       return { width: Math.round((left + right) * 10) / 10, offset: Math.round(((left - right) / 2) * 10) / 10 };
     },
     /**
