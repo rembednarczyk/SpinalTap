@@ -4467,6 +4467,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Fixer G-1481 (18.12): (1) wczytanie w hide w trakcie wchodzenia daje t = kuc, a prawdziwe t jest mniejsze (kuc rośnie w 0,3 s, t w 0,5 s): przeskok do ok. 0,3 przez najwyżej 0,5 s; (2) wczytanie w wait tuż po leave() gubi gasnący komponent (do 0,4 s), tactic.cover.point usunięty, odtworzenie wymaga zmiany zapisu; (3) peek kroki 18–22 (kuc 0, t do 0,21) też wymagają zapisu t.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- Fixer G-1481 r2 (18.12): po poprawce zostają rozbieżności wymagające zapisu komponentu (SAVE_SCHEMA_VERSION): zapis w pierwszych 0,4 s ogłuszenia w peek (wczytany 0, zapisany 0,7 → 0) oraz zapis po krótkim ogłuszeniu dalej w peek (wczytany t z kucu 0,79, zapisany 0,25 albo 0).
 
 ### G-1498 Osłona w obrazie gaśnie w czasie ogłuszenia, choć postać zostaje w kucu
 - Ważność: S4 · Zasięg: sim cover-system i ganger-ai-system think (stagger), ADR-0129
