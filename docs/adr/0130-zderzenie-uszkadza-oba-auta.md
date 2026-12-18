@@ -26,7 +26,7 @@ Wzorzec: **zderzenie niesprężyste dwóch ciał z masą zredukowaną** (energia
    - udział auta A to mB/(mA+mB), auta B to mA/(mA+mB), czyli proporcjonalnie do Δv każdego z nich (lżejsze bierze więcej);
    - granice zgodne z dzisiejszymi: ściana (mB → ∞) daje A całe ½ mA v², jak `vehicle-system.ts:394`; czołowe zderzenie dwóch równych aut przy 50 km/h każde (v = 100 km/h) daje każdemu po 130 kJ, czyli tyle, ile ściana przy 50 km/h (ADR-0097: trzy takie zostawiają auto sprawne, czwarte robi wrak);
    - udział auta i to dokładnie ½ mᵢ Δvᵢ², więc jego uszkodzenie z pkt 2 wynosi (Δvᵢ / wᵢ)², gdzie wᵢ to prędkość wraku z tabeli: ta sama reguła co przy ścianie (tam Δv = v);
-   - przykład z tabeli z pkt 2: osobówka 1350 kg w trolejbus 12,5 t przy 50 km/h (13,9 m/s): ΔE ≈ 118 kJ, osobówka ≈ 106 kJ (26,5% do wraku), trolejbus ≈ 11 kJ (0,3%); osobówka w dostawczak 3,2 t: osobówka ≈ 64 kJ (16%), dostawczak ≈ 27 kJ (2,9%).
+   - przykład z tabeli z pkt 2: osobówka 1350 kg w trolejbus 12,5 t przy 50 km/h (13,9 m/s): ΔE ≈ 118 kJ, osobówka ≈ 106 kJ (26,5% do wraku), trolejbus ≈ 11 kJ (0,3% przy prędkości wraku 87,6 km/h; po decyzji 5 ok. 25%); osobówka w dostawczak 3,2 t: osobówka ≈ 64 kJ (16%), dostawczak ≈ 27 kJ (2,9%).
    - Różnica od fizyki: w prawdziwym zderzeniu energię odkształcenia dzielą sztywności nadwozi (przy równych po połowie, bez względu na masę). Dzielimy według Δv, bo to miara ciężkości z rekonstrukcji wypadków, daje intuicję gry „cięższy mniej cierpi” i zgadza się z granicą ściany. Pojazd ruchu po zderzeniu **nie zmienia prędkości z pędu** (zostaje kinematyczny, ADR-0050): dostaje tylko uszkodzenia i reakcję z pkt 3; pęd wymieni dopiero fizyka brył (ADR-0116 §3 pkt 11), która ma użyć tej samej funkcji.
    - Próg bez zmian: uszkodzenia od `HIT_SPEED` 2,5 m/s, dźwięk od `TAP_SPEED` 0,8 m/s, liczone od prędkości względnej.
 2. **Tabela parametrów zderzeniowych każdego pojazdu** (decyzja użytkownika 1). `CRASH_SPEC: Record<VehicleModel, CrashSpec>` w nowym `core/src/world/crash-spec.ts` (Core Domain, poza kontraktami), wzorzec Type Object (Nystrom, „Game Programming Patterns”, jak `BODY_SHARES`). Klucz to bryła (`VehicleModel`), więc wygląd na cudzej bryle (Kozioł GT i Porsche 930 na `sedan` i `hatchback`) bierze jej wpis; wygląd, który potrzebuje własnych parametrów, dostaje własną bryłę jak Datsun (ADR-0058). Pola:
@@ -41,7 +41,7 @@ Wzorzec: **zderzenie niesprężyste dwóch ciał z masą zredukowaną** (energia
    | `datsun` | Datsun 240K GT / Skyline C110 ok. 1080–1145 kg | 1100 | 87,6 | 326 kJ |
    | `van` | van osobowy 5 m (VW T4, Toyota HiAce ok. 1800–2100 kg) | 2000 | 87,6 | 593 kJ |
    | `delivery` | dostawczy 3,5 t DMC (Sprinter, Iveco Daily: własna ok. 2,2–2,5 t, w ruchu z ładunkiem) | 3200 | 87,6 | 948 kJ |
-   | `trolleybus` | trolejbus 12 m (masa własna ok. 11–12 t, DMC ok. 18 t) z kilkunastoma pasażerami | 12 500 | 87,6 | 3,70 MJ |
+   | `trolleybus` | trolejbus 12 m (masa własna ok. 11–12 t, DMC ok. 18 t) z kilkunastoma pasażerami | 12 500 | ok. 10 (decyzja 5: ok. 4 uderzenia osobówką przy 50 km/h do wraku) | ok. 48 kJ |
    | `tessen-hover` | radiowóz Tessenu, `hover-spec.ts:86` (bez zmian) | 1600 | 80,5 | 400 kJ |
    | `cyber-hover` | cywilny hovercar, `bodySpec` (bez zmian) | 1350 | 87,6 | 400 kJ |
 
@@ -110,7 +110,7 @@ Przebieg podłogi nie ma aut ani ruchu, a zapis się nie zmienia (decyzja 4), wi
 - **Korki za wrakiem** na wąskich ulicach i rondach: bez miejsca na objazd kolejka czeka, aż graczka odjedzie i wrak zniknie poza wzrokiem. Test etapu 3 na ulicy jednopasmowej.
 - **Wyczucie jazdy:** etap 1 zmienia dzisiejsze uszkodzenia auta gracza od ruchu; zgłoszenia „za mało szkód przy najechaniu” albo „za dużo przy czołowym” stroi `DAMAGE_ENERGY`, nie wzór.
 - **Masy tylko do zderzeń** (decyzja 1): auto gracza o wyglądzie dostawczaka jeździ jak 1350 kg, a w zderzeniu waży 3200 kg. Spójność przyjdzie z własnymi `VehicleSpec` brył (backlog: trolejbus), które wtedy mogą czytać `mass` z `CRASH_SPEC`.
-- **Trolejbusu nie da się zniszczyć autem** (0,3% na uderzenie przy 50 km/h): zgodne z rzeczywistością; jeśli gra ma na to pozwalać, stroi się `wreckSpeed` trolejbusu.
+- **Trolejbus da się rozbić autem** (decyzja 5): przy samej masie 12,5 t i prędkości wraku 87,6 km/h byłoby to 0,3% na uderzenie przy 50 km/h. Cel: ok. 4 mocne uderzenia osobówką przy 50 km/h robią z niego wrak (ok. 25% na uderzenie). Przy jednym wzorze (Δv / w)² wymaga to `wreckSpeed` trolejbusu ok. 2,7 m/s (ok. 10 km/h), co przy uderzeniu trolejbusu w ścianę dałoby wrak już przy ok. 10 km/h. Dziś trolejbus jeździ tylko w ruchu (kinematycznie, w ściany nie uderza), więc w etapie 1 wystarczy ta wartość z testem celu; gdyby trolejbus stał się autem z fizyką albo do przejęcia, etap dokłada osobny próg ściany (np. `wallWreckSpeed`) zamiast zmieniać cel z decyzji.
 - **Glitche obrazu:** wrak ruchu stoi na pasie z kołami bez ruchu (koła ruchu i tak dziś nie skręcają, backlog „fizyka i skręt kół innych uczestników ruchu”); dym na autach, które zjechały w bok do `aside`, jest w miejscu `Transform`.
 
 ## Poza zakresem
@@ -124,3 +124,4 @@ Wpis w `docs/decyzje.md` („Zderzenie uszkadza oba auta”, 18.12).
 2. **Wrak auta ruchu na pasie:** „Stoi, objeżdżają, znika” (wariant A, zalecany): pkt 3, etap 4.
 3. **Czyn przy uderzeniu auta z kierowcą NPC:** „Wandalizm przy świadkach” (wariant B, zalecany): `vandalism` raz na auto przy świadkach z etapu 8d2, patrol Tessenu `policeAssault` jak dziś, wrak patrolu −5 u Tessen (pkt 6, etap 6).
 4. **Uszkodzenia zaparkowanych aut w zapisie:** „Tylko w sesji” (wariant A, zalecany): bez zmiany schematu, złoty hash bez zmian („Zapis”, etap 5).
+5. **Trolejbus** (pytanie dodatkowe 18.12): „Da się go rozbić” (wariant niezalecany; zalecane było „prawie niezniszczalny”): ok. 4 mocne uderzenia osobówką przy 50 km/h robią wrak; parametr i ryzyko ściany w „Konsekwencje”, test celu w etapie 1.
