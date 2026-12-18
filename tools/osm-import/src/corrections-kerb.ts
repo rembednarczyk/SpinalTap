@@ -114,24 +114,59 @@ export const orthoWidth = (id: string): number | null => ORTHO_BY_ID.get(id)?.[1
 
 /** How fast a measured carriageway moves aside from its ends (m aside per m along), as the ADR's ramp between stations. */
 const ORTHO_RAMP = 0.1;
+/**
+ * How fast from an end where the street runs on into its next way on the map's line (`runOnEnds`):
+ * no junction's arcs take the lanes there, and at `ORTHO_RAMP` they jogged by 0.1 rad, a
+ * trolleybus's end 0.6 m across towards the oncoming lane 3.2 m off (Krakowskie at x -242, G-1546).
+ */
+const ORTHO_RAMP_RUN_ON = 0.02;
 
 /** Metres a measured way's carriageway lies left of its line, by way id: the orthophoto's (`ORTHO_OFFSETS`), or BDOT10k's over them (`bdot-ways.ts`). */
 export type Offsets = ReadonlyMap<string, number>;
+/** A measured way's ends (its first point, its last) where the street runs on into its next way on the map's line, by way id (`runOnEnds`). */
+export type RunOn = ReadonlyMap<string, readonly [boolean, boolean]>;
 
-/** The way's length, the ramps of a measured way's offset `off` at its ends (m) and its points' distances along it. */
-const orthoRamp = (l: Line, off: number) => {
+/**
+ * The ends of the measured ways where the street runs on into its next way and nothing else meets
+ * it: one other street's way of the same name ends there, and no offset moves it off its line.
+ */
+export const runOnEnds = (lines: readonly Line[], offsets: Offsets): RunOn => {
+  const key = (p: Pt) => `${p.x},${p.z}`;
+  const at = new Map<string, Line[]>();
+  for (const l of lines) if (l.tags.highway) for (const k of new Set(l.line.map(key))) at.set(k, [...(at.get(k) ?? []), l]);
+  const runsOn = (l: Line, p: Pt) => {
+    const others = at.get(key(p))!.filter((o) => o !== l);
+    const o = others[0];
+    return others.length === 1 && !!l.tags.name && o!.tags.name === l.tags.name && !offsets.get(o!.id) && [o!.line[0]!, o!.line.at(-1)!].some((e) => key(e) === key(p));
+  };
+  const out = new Map<string, readonly [boolean, boolean]>();
+  for (const l of lines) {
+    if (!l.tags.highway || !offsets.get(l.id)) continue;
+    const ends = [runsOn(l, l.line[0]!), runsOn(l, l.line.at(-1)!)] as const;
+    if (ends[0] || ends[1]) out.set(l.id, ends);
+  }
+  return out;
+};
+
+/** The way's length, the ramps of a measured way's offset `off` at its first and last ends (m), and its points' distances along it. */
+const orthoRamp = (l: Line, off: number, runOn: RunOn) => {
   const length = lineLength(l.line);
   const at: number[] = [0];
   for (let i = 1; i < l.line.length; i++) at.push(at[i - 1]! + Math.hypot(l.line[i]!.x - l.line[i - 1]!.x, l.line[i]!.z - l.line[i - 1]!.z));
-  return { length, ramp: Math.min(Math.abs(off) / ORTHO_RAMP, length / 2), at };
+  const [from, to] = (runOn.get(l.id) ?? [false, false]).map((r) => Math.abs(off) / (r ? ORTHO_RAMP_RUN_ON : ORTHO_RAMP)) as [number, number];
+  const fit = Math.min(1, length / (from + to));
+  return { length, from: from * fit, to: to * fit, at };
 };
 
+/** The share of a measured way's offset at `s` m along it: 0 at its ends, 1 past its ramps. */
+const rampShare = ({ length, from, to }: ReturnType<typeof orthoRamp>, s: number): number => (from > 0 && to > 0 ? Math.min(1, s / from, (length - s) / to) : 0);
+
 /** Metres a way's carriageway lies left of its line at its point `i` as `orthoPieces` lays it: 0 at its ends, the whole `ORTHO_OFFSETS` past its ramps. */
-export const orthoOffsetAt = (l: Line, i: number, offsets: Offsets = ORTHO_OFFSETS): number => {
+export const orthoOffsetAt = (l: Line, i: number, offsets: Offsets = ORTHO_OFFSETS, runOn: RunOn = new Map()): number => {
   const off = offsets.get(l.id);
   if (!off) return 0;
-  const { length, ramp, at } = orthoRamp(l, off);
-  return ramp > 0 ? off * Math.min(1, at[i]! / ramp, (length - at[i]!) / ramp) : 0;
+  const ramp = orthoRamp(l, off, runOn);
+  return off * rampShare(ramp, ramp.at[i]!);
 };
 
 /**
@@ -139,15 +174,15 @@ export const orthoOffsetAt = (l: Line, i: number, offsets: Offsets = ORTHO_OFFSE
  * a fitted piece, but from its ends on a ramp of `ORTHO_RAMP`: its ends stay on the nodes it shares
  * with the next ways, so their bands meet and join there (`joinedPoints`). Null on its axis.
  */
-export const orthoPieces = (l: Line, offsets: Offsets = ORTHO_OFFSETS): Line[] | null => {
+export const orthoPieces = (l: Line, offsets: Offsets = ORTHO_OFFSETS, runOn: RunOn = new Map()): Line[] | null => {
   const off = offsets.get(l.id);
   if (!off) return null;
-  const { length, ramp, at } = orthoRamp(l, off);
+  const ramp = orthoRamp(l, off, runOn);
+  const { length, from, to, at } = ramp;
   // The ramps' ends as points of the line, so the offset runs straight between them.
-  const cuts = [...new Set([ramp, length - ramp])].filter((s) => !at.some((a) => Math.abs(a - s) < 0.01));
+  const cuts = [...new Set([from, length - to])].filter((s) => !at.some((a) => Math.abs(a - s) < 0.01));
   const pts = [...l.line.map((p, i) => ({ p, s: at[i]! })), ...cuts.map((s) => ({ p: pointAlong(l.line, s), s }))].sort((a, b) => a.s - b.s);
-  const along = pts.map(({ s }) => (ramp > 0 ? off * Math.min(1, s / ramp, (length - s) / ramp) : 0));
-  return [{ ...l, line: offsetPoints(pts.map((x) => x.p), along) }];
+  return [{ ...l, line: offsetPoints(pts.map((x) => x.p), pts.map(({ s }) => off * rampShare(ramp, s))) }];
 };
 
 /** The corrections by id: those by hand (`manual`), each over the width measured for the same way. */
