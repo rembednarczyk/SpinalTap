@@ -4371,7 +4371,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1481 Wczytanie zapisu w fazie peek: obraz skacze z częściowej osłony do żadnej
 - Ważność: S4 · Zasięg: ADR-0129 e2, wczytanie gry
 - Opis: Weryfikator #1823: komponent cover poza zapisem odtwarza się tylko z fazy hide; w peek go nie ma, przy wejściu t = kuc zamiast wartości sprzed zapisu. Różnica poniżej 0,4 s.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR #1835; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1482 ADR-0129: brak e2e W-3 ze strzelcem w osłonie i obejrzanej migawki
