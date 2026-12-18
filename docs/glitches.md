@@ -4664,7 +4664,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1534 Pozostałe testy czekaj mają górne progi zegara ściennego
 - Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
 - Opis: Po G-1525 (#1852) inne przypadki w tym pliku nadal mają górne progi zegara ściennego, np. „hits the limit”: o.s < 2 przy limicie 1 s. Na obciążonym runnerze mogą padać tak samo (zatrzymana pętla workera). Uodpornić tym samym sposobem: znaczniki procesu i zapis prób sondy.
-- Status: zgłoszone (18.12)
+- Status: w PR (#1852, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
