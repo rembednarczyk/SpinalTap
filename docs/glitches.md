@@ -4837,6 +4837,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Weryfikator 18.12 (57b6e6c9): NIE PRZYJĘTE. Zderzenia przy (-108; -150), ziarna 1-40: 11 -> 1 (ziarno 37 = G-1579); testy nie osłabione. Usunięty strażnik apart w traffic-system.ts:344 (giveWayToBody bez strażnika w gałęzi ruchu poprzecznego): goesFirst może przeczyć yieldAtCrossing drugiego auta i oba stoją. Mełgiewska/Andersa, ziarno 1, gracz (2401; 257): auta 3003266 i 3003299 czekają na 3002977 z trasy 93, ono czeka na nie; trasa 93 stoi 64-96 s; stanie 88,6 -> 217 (ze strażnikiem 91,1). Ruska/Lwowska stanie 1,8 -> 7,7. traffic-junction-drive sprawdza Mełgiewską tylko na ziarnach 3 i 7. Poprawka: przywrócić strażnika albo ustępować nadwoziu tylko temu, kogo reguła skrzyżowania i tak zatrzyma; test postoju Mełgiewska ziarno 1 drive(1, 2401, 282).stood <= ok. 120. Sondy: scratchpad v-g1578-*.
 - Runda 4 18.12, 6f1743dc: heldAtCrossing(o, self) czyta regułę skrzyżowania z pasa drugiego auta; nie ustępuje nadwoziu tego, kogo skrzyżowanie i tak zatrzymuje. Mełgiewska stanie ziarna 1-6: 88,0/49,1/214,1/13,3/50,8/5,2 (przed G-1578 88,6/48,9/214,1/15,2/47,9/4,4; 57b6e6c9 217/28,6/211,6/23,1/169,8/5,0). Ruska 1,8 jak baza. Zderzenia 1-40 przy (-108;-150): 3 (G-1589, G-1579), Karłowicza 0. Testy postoju Mełgiewska ziarna 1 i 5. Bramki 7/7 (scratchpad chopina-r4-gates), hash bez zmian.
 - Weryfikator r4 18.12: PRZYJĘTE. 10 skrzyżowań, ziarna 1-6: bez nowego zakleszczenia; Kowalska/Świętoduska/Furmańska zderzenia 18 -> 11; test postoju Mełgiewskiej z zapasem (88/51 wobec progu 120). Hash stoi.
+- Chopina r5 18.12: gałąź chopina-fix 546d5e36 (przywrócony wpis T-416), 9791a1e2 (topografia T-416 poprawione, T-428), 991c1bd0 (baza skanu kafli -2_-1 i -1_0 wg listy kuratora). Skan 0 nowych, bramki 7/7. Czeka na PR (limit 8 otwartych).
 
 ### G-1579 Ruch z 3 Maja w Kołłątaja zderza się z końcem pasa Krakowskiego
 - Ważność: S3 · Zasięg: skrzyżowanie 3 Maja/Kołłątaja (-112; -59)
@@ -5038,6 +5039,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: poseIdle z idleHurt pochyla tułów po pointPistol (body-pose.ts:128): odchyłka lufy od celu przy hurt 0,57 13,7° średnio, hurt 1 22,8° (pistolet) i 26,2° (karabin). Jest na main. Zgłoszenie weryfikatora G-1594 18.12, scratchpad v-g1594r3/.
 - Status: w naprawie
 - Pakiet właściciela: engine (renderer)
+
+### G-1609 scan:tiles na wybranych kaflach wywraca kontrakty bez Podwala
+- Ważność: S4 · Zasięg: narzędzie glitch-scan, skan części kafli
+- Opis: scan:tiles -2_-1 -1_0 wywraca 3 rodzaje contract-* błędem no chunk podwale-1-1 among the chunks given: CORE_DISTRICTS w tools/glitch-scan/src/scan-tiles.ts nie ma dzielnicy podwale. Z kaflami Podwala (3_-1, 4_-1, 3_0, 4_0) przechodzą, bez nowych kluczy. Znalezione przez chopina-fix r5.
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
