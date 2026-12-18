@@ -58,9 +58,9 @@ describe("paving-overlap-step (G-301)", () => {
 
   // G-1483: each piece laid only round the samples near both pieces of a pair, and read only there,
   // to the bit what it was laid in all the boxes it shares and read at every sample of them.
-  it("reads the same steps near both pieces as over their whole boxes, on the city round Plac Litewski", () => {
+  it("reads the same steps near both pieces as over their whole boxes, on the city from Plac Litewski east", () => {
     const all = drawnPieces(WORLD_SCENERY, groundY);
-    const pieces = [...all.index.within({ minX: 235, maxX: 635, minZ: -294, maxZ: 106 })].sort((a, b) => a - b).map((i) => all.pieces[i]!);
+    const pieces = [...all.index.within({ minX: 400, maxX: 800, minZ: -300, maxZ: 100 })].sort((a, b) => a - b).map((i) => all.pieces[i]!);
     const index = new BinIndex();
     pieces.forEach((p, i) => index.add(i, boundsOf(p.ring)));
     const drawn = { pieces, index };
