@@ -239,7 +239,7 @@ Przegląd backlogu 20.11 (prośba użytkownika): pozycje zrobione w main albo z 
   (pod hitboxy), wszczepy a ekwipunek, tabele łupów, sklepy i ceny, zapis i migracje, kontrakty
   między core, sim, UI i rendererem (co widać na postaci), etapy wdrożenia.
   Plan: [`docs/ekwipunek-i-uzbrojenie.md`](ekwipunek-i-uzbrojenie.md), decyzje w
-  [ADR-0015](adr/0015-ekwipunek-uzbrojenie-loot.md).
+  [ADR-0015](adr/archiwum/0015-ekwipunek-uzbrojenie-loot.md).
 - **[gotowe] Lootowanie wrogów.** Ciało pokonanego wroga (albo upuszczona torba) jako obiekt interakcji:
   eddies, amunicja, apteczki, części i wszczepy z tabel łupów zależnych od typu wroga. Losowanie
   przez `RandomPort`, stan zebranych łupów w zapisie. Wdrożone jako etapy E0 do E6 planu ekwipunku
@@ -250,14 +250,14 @@ Przegląd backlogu 20.11 (prośba użytkownika): pozycje zrobione w main albo z 
   aktualny wygląd z założonymi wszczepami i bronią), statystyki (HP, pancerz, celność, kryt,
   reputacja), siatka inventory z przeciąganiem lub stuknięciem, porównanie przedmiotów. Układ
   pod poziomy ekran telefonu z dużymi celami dotyku; spójny z kartą postaci i dziennikiem.
-- **[gotowe] Celowanie prawym przyciskiem myszy (ADS).** ([ADR-0019](adr/0019-celowanie-ads-i-bron-biala.md)) PPM przytrzymany: zbliżenie widoku (FOV) i broń
+- **[gotowe] Celowanie prawym przyciskiem myszy (ADS).** ([ADR-0019](adr/archiwum/0019-celowanie-ads-i-bron-biala.md)) PPM przytrzymany: zbliżenie widoku (FOV) i broń
   podniesiona do oka w FPP, w TPP kamera przez ramię. Parametry per broń w katalogu: zoom (pistolet
   małe, SMG średnie, karabin duże), czas wejścia w celowanie, mniejszy rozrzut i wolniejszy ruch
   podczas celowania, czułość myszy skalowana zoomem. Celownik zwęża się jak przy kucaniu. Na
   telefonie przycisk celowania (przytrzymaj lub przełącz, w ustawieniach). Wejście jako pole
   `aim` w `InputFrame`, stan w sim, deterministycznie. Wdrożone: PPM, LT na padzie, przycisk ◎ na
   dotyku, ustawienie przytrzymaj lub przełącz.
-- **[gotowe] Broń biała.** ([ADR-0019](adr/0019-celowanie-ads-i-bron-biala.md)) Pałka i ostrze z katalogu jako pełnoprawne bronie slotu „wręcz”: atak lekki (LPM)
+- **[gotowe] Broń biała.** ([ADR-0019](adr/archiwum/0019-celowanie-ads-i-bron-biala.md)) Pałka i ostrze z katalogu jako pełnoprawne bronie slotu „wręcz”: atak lekki (LPM)
   z krótkim combo, trafienie łukiem przed postacią w zasięgu broni, obrażenia per strefa ciała,
   odrzut i przerwanie akcji trafionego. PPM przy broni białej to blok: zmniejsza obrażenia z
   przodu, kosztuje wytrzymałość lub ma limit, blok w dobrym momencie (parry) ogłusza
@@ -266,12 +266,12 @@ Przegląd backlogu 20.11 (prośba użytkownika): pozycje zrobione w main albo z 
   ciosów, łuk i strefy, ogłuszenie z odrzutem, blok i parowanie z cooldownem (bez wytrzymałości),
   brawler Hebi z pałką (co trzeci ganger fali zlecenia) z telegrafowanym zamachem. Później: blok
   u NPC, ciężki atak, ostrze w sklepie (pałkę sprzedaje Oyaji).
-- **[gotowe] Ruch w pionie: schody, windy, mosty.** ([ADR-0020](adr/0020-poziomy-schody-windy-mosty.md))
+- **[gotowe] Ruch w pionie: schody, windy, mosty.** ([ADR-0020](adr/archiwum/0020-poziomy-schody-windy-mosty.md))
   Bryły są podłogą (wejście na stopień do 0,45 m, schodzenie bez spadania, grawitacja przy
   zejściu z krawędzi), schody i poręcze jako rampy, promienie strzałów i linia wzroku liczą
   nachylenie, interakcja nie sięga przez strop. Treść: estakada nad targiem jako chodnik z
   poręczami, schody od zachodu i winda towarowa z bramką na górze; kładka nad ulicą Kanałową.
-- **[gotowe] Ruch w pionie, dalej: skok, upadki, drabiny, AI między poziomami.** ([ADR-0021](adr/0021-skok-upadki-drabiny-nawigacja.md))
+- **[gotowe] Ruch w pionie, dalej: skok, upadki, drabiny, AI między poziomami.** ([ADR-0021](adr/archiwum/0021-skok-upadki-drabiny-nawigacja.md))
   Skok (Spacja, A na padzie, przycisk na dotyku) z coyote time, buforem i ograniczoną kontrolą
   w powietrzu, bez podwójnego skoku. Obrażenia od upadku powyżej 4 m przez zwykłą ścieżkę
   obrażeń, twarde lądowanie spowalnia, dźwięki skoku i lądowania. Drabiny jako stan ruchu.
@@ -287,7 +287,7 @@ Przegląd backlogu 20.11 (prośba użytkownika): pozycje zrobione w main albo z 
   który przechodzi każdą osiągalną ścieżkę wyborów.
 - **[gotowe] Mimika postaci VRoid.** Mruganie co 2–6 s i ruch ust podczas kwestii rozmówcy przez
   morph targety VRM (`blink`, `a`, `i`, `u`, `e`, `o`) w shaderze toon; opis w `docs/models.md`.
-- **[gotowe] Odzież na modelach VRoid i w podglądzie menu.** ([ADR-0015](adr/0015-ekwipunek-uzbrojenie-loot.md), dopisek E7)
+- **[gotowe] Odzież na modelach VRoid i w podglądzie menu.** ([ADR-0015](adr/archiwum/0015-ekwipunek-uzbrojenie-loot.md), dopisek E7)
   Hełm, wizjer i płyta kamizelki na kościach głowy i klatki ubranego modelu (na rigu
   proceduralnym bez modelu), kolor kurtki i spodni jako przebarwienie materiałów „Tops” i
   „Bottoms”, podgląd w menu przez te same `Loadouts` co świat.
@@ -301,7 +301,7 @@ Przegląd backlogu 20.11 (prośba użytkownika): pozycje zrobione w main albo z 
   kontenery, kable), Car Kit (zaparkowane auta). Inne stylistyki przemalowane na noc, teal i
   magentę przez toon shader, z dołożonymi neonami, kablami i klimatyzatorami. Kolizje zostają
   bryłami w sim; budżety draw calli i migawka NPR pilnują wydajności i looku.
-- **[gotowe] Wątek główny, akt II „Lustro”.** ([ADR-0023](adr/0023-watek-glowny-akt-2.md))
+- **[gotowe] Wątek główny, akt II „Lustro”.** ([ADR-0023](adr/archiwum/0023-watek-glowny-akt-2.md))
   Quest `m3_lustro` po akcie I: otwarcie zależne od zakończenia (Ren mówi przez moduł albo Kaito
   pisze, że Mori sprzedał moduł), ślad od Ume lub Mori, Ren Odagiri na dachu targu z chipem
   „zapis zero”, zlecenie Kaito na Rena jako haczyk, Kurosawa z Kagami na estakadzie. Trzy
