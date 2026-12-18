@@ -13,6 +13,7 @@ import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
+import { layHurtMove } from "./hurt-move";
 import { figureSeed, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
@@ -37,6 +38,8 @@ const IDLE_EASE = 3;
 
 interface BodyState {
   idle: number;
+  /** How far it is under way and free for the hurt torso on the move (`hurt-move.ts`), eased as the idle. */
+  move: number;
   /** Where in its idle loop the figure stands, 0..1 of it (`figureSeed`). */
   readonly offset: number;
   flinch: number;
@@ -51,10 +54,10 @@ interface BodyState {
 }
 const states = new WeakMap<CharacterRig, BodyState>();
 /** A figure first seen standing stands in the idle from the start (the reference still, G-030, is posed the same however long it took). */
-const stateOf = (rig: CharacterRig, idle: number): BodyState => {
+const stateOf = (rig: CharacterRig, idle: number, move: number): BodyState => {
   let s = states.get(rig);
   if (!s) {
-    s = { idle, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, heavy: false, shift: 0 };
+    s = { idle, move, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, heavy: false, shift: 0 };
     states.set(rig, s);
   }
   return s;
@@ -80,6 +83,18 @@ const stillTarget = (rig: CharacterRig, speed: number): number => {
   return still * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
 };
 const idleTarget = (rig: CharacterRig, speed: number, crouch: number): number => stillTarget(rig, speed) * (1 - Math.min(1, Math.max(0, crouch)));
+/** How far the figure is under way and free as the idle stands (`stillTarget`), not crouched: the hurt torso goes with it. */
+const moveTarget = (rig: CharacterRig, speed: number, crouch: number): number => {
+  if (rig.dying !== null || (rig.doing ?? []).some((a) => a !== "idle")) return 0;
+  const under = Math.min(1, speed / STANDING);
+  return under * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - Math.min(1, Math.max(0, crouch)));
+};
+
+/** Under way and hurt, the torso and the head bend as in the injured walk and a hand holds the wound (`hurt-move.ts`, G-1594). */
+const poseHurtMove = (rig: CharacterRig, s: BodyState, target: number, speed: number, dt: number): number => {
+  s.move += (target - s.move) * Math.min(1, dt * IDLE_EASE);
+  return layHurtMove(rig, s.move, speed, freeArms(rig));
+};
 
 /** The idle each figure stands in, its own of two (Adventure's “idle (2)” bent Seki's bust through the ballistic vest, G-870). */
 const IDLES = [BODY_CLIPS.idle, BODY_CLIPS.idleShift] as const;
@@ -238,7 +253,8 @@ export const restBodyShift = (rig: CharacterRig): void => {
 /** Lays the body clips over the rig after `animateRig` and the leg clips: the idle standing, the hit reaction on a flinch, a shot's kick, the ladder. */
 export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, crouch: number): void => {
   const target = idleTarget(rig, speed, crouch);
-  const s = stateOf(rig, target);
+  const moving = moveTarget(rig, speed, crouch);
+  const s = stateOf(rig, target, moving);
   // The procedural rig bends the elbows about x only and turns a free hand by no angles: the clips' of the last frame go.
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   // Nor does it tilt the head sideways (an activity does, after this).
@@ -248,11 +264,12 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const alive = rig.dying === null;
   if (!alive) {
     s.idle = 0;
+    s.move = 0;
     s.hit = null;
   }
   const out = ladderOutFrame(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig), dt) + poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig), dt) + poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (out?.w ?? 0));
