@@ -16,7 +16,8 @@
  *   null where they are the whole roof's; `ridgeDir` the main ridge's direction in degrees from
  *   +x towards +z, [0, 180), for skillion, gabled, half-hipped and mansard roofs; `shellEaves` the
  *   main shell's lowest point where a sliver sets it under `mainEaves`; trailing nulls left out;
- * - `bdot.json`: `[id, kind, line]` for the whole city, kind the BDOT10k `RODZAJ`, line delta-coded.
+ * - `bdot.json`: `[id, kind, line]` for the whole city, kind the BDOT10k `RODZAJ`, line delta-coded;
+ * - `przystanki.json`: `[id, name, x, z]`, the BDOT10k bus stops over the map (`pnpm gugik:stops`).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,6 +30,14 @@ export const TILE = 1000;
 export type Lod1Row = [id: string, measuredHeight: number, ground: number, outline: number[]];
 export type Lod2Row = [id: string, roofType: number | null, ground: number, eaves: number | null, ridge: number | null, outline: number[] | null, mainEaves?: number | null, mainRidge?: number | null, ridgeDir?: number | null, shellEaves?: number | null];
 export type BdotRow = [id: string, kind: string, line: number[]];
+export type BusStopRow = [id: string, name: string | null, x: number, z: number];
+
+/** A BDOT10k bus or trolleybus stop (`OT_OIKM_P`, `pnpm gugik:stops`) in world metres. */
+export interface BdotBusStop {
+  readonly id: string;
+  readonly name: string | null;
+  readonly at: Pt;
+}
 
 export interface Lod1Building {
   readonly id: string;
@@ -162,6 +171,9 @@ export const loadLod2 = (tiles?: readonly string[], dir = DATA_DIR): Lod2Buildin
   });
 
 export const loadBdot = (dir = DATA_DIR): BdotLine[] => rows<BdotRow>(join(dir, "bdot.json"), "lines").map(([id, kind, l]) => ({ id, kind, line: decode(l) }));
+
+/** The BDOT10k bus and trolleybus stops of the map (`pnpm gugik:stops`, decyzja 17.12); none without the file. */
+export const loadBdotBusStops = (dir = DATA_DIR): BdotBusStop[] => rows<BusStopRow>(join(dir, "przystanki.json"), "stops").map(([id, name, x, z]) => ({ id, name, at: { x, z } }));
 
 /** The BDOT10k carriageways of the map (`pnpm gugik:roads`), for the widths of the streets' graph (ADR-0104 pkt 4). */
 export const loadCarriageways = (dir = DATA_DIR): Carriageway[] =>

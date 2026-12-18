@@ -31,6 +31,7 @@
     "gugik:extract": "node tools/gugik/src/extract.ts",
     "gugik:roads": "node tools/gugik/src/extract-roads.ts",
     "gugik:waterways": "node tools/gugik/src/extract-waterways.ts",
+    "gugik:stops": "node tools/gugik/src/extract-stops.ts",
     "gugik:report": "node tools/gugik/src/report.ts",
     "gugik:nmpt": "NODE_USE_ENV_PROXY=1 node tools/gugik/src/nmpt-fetch.ts && node tools/gugik/src/nmpt-extract.ts",
     "changelog": "node tools/changelog/changelog.mjs",
