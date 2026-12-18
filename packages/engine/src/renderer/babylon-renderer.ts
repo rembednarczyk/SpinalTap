@@ -497,6 +497,7 @@ export class BabylonRenderer implements RenderPort {
     // Shadow and light slots follow what the camera looks at (the player, the metro car or the fixed
     // reference view): the shadow shrinks to what it shows, the slots go to the lights most important there.
     const { light: focus, place } = frameFocus(target, this.metro.view, this.rig.camera.position);
+    if (!this.rig.reference) this.map.cameraFree();
     city?.update(dt, this.rig.camera.position, this.stage.options.reference, this.w3.interior ? W3_KEEP : null, focus, place);
     if (city) this.props.updateGlow(this.rig.camera.position, this.map.sight);
     this.props.updateInteriors(this.rig.camera.position);
