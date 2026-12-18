@@ -4644,8 +4644,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1533 test:related może odciąć złote testy przy zmianie samego core/src/index.ts
 - Ważność: S4 · Zasięg: bramki: test:related, zmiana packages/core/src/index.ts
 - Opis: Przy zmianie samego packages/core/src/index.ts (1163 testy zależne, limit --max 40) złote testy z rangą 1 (G-1532, #1851) mogą zostać odcięte przez --max. Do rozważenia: złote testy poza limitem --max. Znalezione przy G-1532.
-- Status: zgłoszone (18.12)
+- Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- PR #1857: złote poza limitem --max (core/src/index.ts 0/5 → 5/5 złotych, 45 testów).
 
 ### G-1534 Pozostałe testy czekaj mają górne progi zegara ściennego
 - Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
