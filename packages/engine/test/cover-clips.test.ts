@@ -7,6 +7,7 @@ import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+import { coverFrames } from "../src/renderer/clips/cover-clips";
 
 /*
  * ADR-0129 stage 1: cover from the Action Adventure pack's clips, posed as the game poses a figure
@@ -101,6 +102,25 @@ describe("cover from the clips (ADR-0129)", () => {
       expect(mostPerFrame(s, "hips")).toBeLessThan(0.1);
       expect(mostPerFrame(s, "head")).toBeLessThan(0.1);
     }
+  });
+
+  it("knocked out or grabbed on its way out of a low cover, the way out stops at once (G-1480)", () => {
+    for (const down of [{ unconscious: true }, { grab: "hold" as const }]) {
+      const views = viewsOf();
+      const at = (amount: number): Transform => ({ ...STAND, cover: { amount, lateral: 0, low: true } });
+      for (const a of ramp(ENTER)) frame(views, at(a));
+      for (let i = 0; i < 10; i++) frame(views, at(1));
+      // Standing up to fire: the way out under way, then out of the fight (the simulation takes the cover at once).
+      for (const a of ramp(EXIT).slice(0, 4)) frame(views, at(1 - a));
+      frame(views, { ...STAND, ...down });
+      expect(coverFrames(views.rigOf(1)!), JSON.stringify(down)).toEqual([]);
+    }
+    // Neither down: the way out plays on to its end after the cover is gone.
+    const views = viewsOf();
+    for (const a of ramp(ENTER)) frame(views, { ...STAND, cover: { amount: a, lateral: 0, low: true } });
+    for (const a of ramp(EXIT).slice(0, 4)) frame(views, { ...STAND, cover: { amount: 1 - a, lateral: 0, low: true } });
+    frame(views, STAND);
+    expect(coverFrames(views.rigOf(1)!).length).toBeGreaterThan(0);
   });
 
   it("the preview takes the followed figure in behind the cover, turned with her back to it, and out", () => {
