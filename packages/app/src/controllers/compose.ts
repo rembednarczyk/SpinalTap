@@ -236,7 +236,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const carry = new CarryController(sim);
   const difficulty = new DifficultyController({ sim, ui, screen: s.screen });
   const progression = new ProgressionController({ sim, menuOpen: () => character.isOpen, syncHud: () => hud.sync() });
-  const facts = () => ({ fighting: hud.inCombat, airborne: airborne() });
+  const facts = () => ({ fighting: hud.fightOn, airborne: airborne() });
   const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
   const wake = new WakeController({ sim, bus, render });
