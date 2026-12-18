@@ -4458,8 +4458,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1495 Powalenie ciosem w osłonie: klip osłony może leżeć pod poseKnockdown
 - Ważność: S4 · Zasięg: sim cover-system (down bez stagger), engine character-views, ADR-0125 3b, ADR-0129
 - Opis: Fixer G-1485 (18.12): cover-system nie zdejmuje osłony przy staggerze z MELEE_KNOCKDOWN (rig.knockedAt, startStagger), a down w stepCover nie obejmuje powalenia; jeśli gangera w osłonie da się powalić ciosem, klip osłony gra pod pozą powalenia. Najpierw sprawdzić, czy taki stan jest osiągalny.
-- Status: zgłoszone (18.12)
+- Status: w PR #1832; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- Fixer 18.12: nieosiągalne (strzelec z bronią wręcz nie bierze osłony, powalenie tylko po sparowanym własnym ciosie); strażnik w teście w3-cover-knockdown, mutacje 3/3. Zamknąć przy scaleniu #1832.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
