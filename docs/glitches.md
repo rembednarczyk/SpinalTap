@@ -4651,7 +4651,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1544 Chopina: grunt odstaje od pasma schodów w745330762 o 0,089 m
 - Ważność: S4 · Zasięg: Chopina (surowy import), schody w745330762 w chopina-1-1
 - Opis: Test flight-ramps: w (-289,3; -3,0) grunt różni się od pasma biegu o 0,089 m przy progu 0,05 (7 stopni na 4,3 m). Gałąź lublin-chopina (surowy import 18.12), test nie luzowany.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Diagnoza 18.12: schody do Sądu Okręgowego, podest +1,6 m w węźle siatki 2,5 m, punkt 2,08 m od pasa dostaje +0,089 m z interpolacji. Kod obiecuje teren mapy od jednej komórki (2,5 m), test wymaga 2 m. Opcje: komórka 1,25 m pod schodami z rampą (map:przelicz) albo sprawdzenie danych przez kuratora. Czeka na decyzję.
 - 18.12 decyzja użytkownika (a): komórka 1,25 m pod schodami z rampą.
@@ -4666,7 +4666,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1546 Zderzenie w ruchu na 3 Maja / Żołnierzy Niepodległej po imporcie Chopiny (powrót G-075)
 - Ważność: S3 · Zasięg: skrzyżowanie 3 Maja / Żołnierzy Niepodległej (-105, 90)
 - Opis: Test traffic-junction-drive: 1 zderzenie w 1 z 12 ziaren, przy większym ruchu z zachodu po dołożeniu Chopiny; ten sam objaw co zamknięty G-075. Gałąź lublin-chopina.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Diagnoza 18.12: zderzenie nie przy 3 Maja, tylko dwa trolejbusy z naprzeciwka na Krakowskim (-246; -68): pasy 3,2 m od siebie, uskok osi 0,6 m na 6 m (przesunięcie z orto drogi w154962958 schodzi do zera na węźle wspólnym z niepomierzoną w300663416); goesFirst przy remisie oddaje pierwszeństwo po id, ustępujący staje ciałem na drodze. Ziarna 1–30: 11, 14 (-112; -59) i 29 (miejsce G-075, 3 zderzenia). Opcje: rampa bez uskoku w imporcie (map:przelicz) albo zmiana reguły pierwszeństwa (pomiar G-744, G-999, G-1081). Czeka na decyzję.
 - 18.12 decyzja użytkownika (a): rampa bez uskoku w imporcie (docs/decyzje.md).
@@ -4690,6 +4690,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pasy kończą się ślepo tuż przed skrzyżowaniami, które w OSM są połączone. Może mieć wspólną przyczynę z G-1547 (lane-planner). Gałąź lublin-chopina, przegląd kuratora 18.12.
 - Status: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
+- 18.12 diagnoza: pakiet właściciela sim (traffic-junctions.ts, ADR-0055), nie engine; 16a40705 tego nie usuwa. 1) Żołnierzy Niepodległej/Spokojna/Ewangelicka: łączenie zachłanne zajmuje wyjazdy (lepszy dobór Kuhn: ślepych końców 54 → 51, ale padają traffic-bodies-beside/shifted i traffic-junction-drive przy 3 Maja, G-075; propozycja w scratchpadzie g1549-*); 2) Jasna/Ewangelicka: 3 wjazdy na 2 wyjazdy, model nie zna scalania pasów; 3–4) Karskiego/Spokojna, Karłowicza/Chopina: ulica kończy się w środku przelotowej, trasy bez rozgałęzień (znana klasa, wymaga ADR). Pkt 1 ponownie po G-1546.
 
 ### G-1550 Kładki przy Karskiego i schody Chopiny niezgodne z terenem i OSM
 - Ważność: S4 · Zasięg: Chopina: 4 kładki przy Karskiego, schody w73186543 i w802221654
@@ -4726,8 +4727,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1555 Bariera n4396149267 w Chopinie 0,4 m za brzegiem chunka
 - Ważność: S4 · Zasięg: Chopina, chunk chopina-0-0, (-500,4; -94,3)
 - Opis: barriers.test.ts pada na gałęzi lublin-chopina: bariera leży 0,4 m za brzegiem chunka przy progu 0,02 (zachodni brzeg mapy x -500). Znalezione przy naprawie G-1545/G-1547.
-- Status: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
+- Status: częściowo (18.12, poprawka na gałęzi chopina-fix, bez PR); wcześniej: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 naprawione na gałęzi chopina-fix (e0a610c3): chunkBarriers przycina otwory (furtki, szlabany) do prostokątów dzielnic, słupek poza mapą na brzeg; zmieniła się tylko furtka n4396149267 (−500,4 → −500,0). Dowód pada/przechodzi. Wejdzie z PR Chopiny.
 
 ### G-1556 test:related pomija testy czytające assety .glb przez readFileSync
 - Ważność: S3 · Zasięg: tools/test-related, bramki autora
