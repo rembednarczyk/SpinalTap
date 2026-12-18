@@ -338,7 +338,8 @@ jobs:
     name: E2E (build, smoke, NPR snapshot, perf budget)
     needs: changes
     # A pull request only when it touches what a browser draws (tools/ci-scope: engine, app, ui,
-    # e2e, Playwright, models, map tables, shared files); main and the nightly run always.
+    # e2e, Playwright, models, the simulation's content and map tables, shared files); main and
+    # the nightly run always.
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
