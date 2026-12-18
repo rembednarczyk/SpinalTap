@@ -4683,9 +4683,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1539 againstWall poza Rynkiem: nominalne punkty mogą leżeć daleko od ściany, do której przykleja się element
 - Ważność: S4 · Zasięg: Kanał, Grodzka, Deptak: posty patroli, stoły, rury, przystanki, miejsca tłumu
 - Opis: Ta sama klasa co G-1528 i G-1537, poza tabelami Rynku. Do zmierzenia: kanal-patrols.ts (654; 80,5) i (543; -60), grodzka-detail.ts (CHIPS_TABLE, BRIDGE_DOWNPIPE, TESSEN_STOP), deptak-detail.ts, crowd-spots.ts, activity-spots.ts. Propozycja: ogólna kontrola w skanie (przesunięcie againstWall > ok. 1 m) zamiast punktowych testów. Znalezione przy naprawie G-1528.
-- Status: w naprawie; wcześniej: potwierdzone; wcześniej: zgłoszone (18.12)
+- Status: w PR; wcześniej: w naprawie; wcześniej: potwierdzone; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Pomiar 18.12 (c114d37a, bez #1856; dane scratchpad g1539-wynik.json): 36 punktów poza tabelami #1856, przesunięcie >1,0 m: 21, >1,5 m: 16, >2 m: 12, >3 m: 8. Najgorsze: crowd-spots.ts:74 (590,-42) 7,54 m; kanal-patrols.ts:98 post Rynek (543,-60) 6,93 m; deptak-detail.ts:30 PACHINKO_FRONT 5,45 m (yaw ławki Nobu); crowd-spots.ts:71 5,40; :64 4,68; activity-spots.ts:154 3,96; :132 3,75; :153 3,61; TESSEN_STOP 1,91. W normie: CHIPS_TABLE, BRIDGE_DOWNPIPE, post Grodzka, UME_GATE 1,3, ramen, Koi, kiosk Lubartowska. Propozycja: againstWall z opcjonalnym maxShift (domyślnie 1,5 m, ostrzeżenie poza wnętrzami budynków) i test przekrojowy wymuszający wszystkie lazy.
+- PR #1858 (po #1856; PRZYJĘTE). Poza testem: againstWall w engine robodogs.ts:59,63; grep callers() daje głośny fałszywy alarm na komentarzu z againstWall(.
 
 ### G-1540 Ławka Nobu na Deptaku obrócona według ściany oddalonej o 5,4 m
 - Ważność: S4 · Zasięg: Deptak, deptak-detail.ts:30 PACHINKO_FRONT (306; -77), NOBU_SEAT
