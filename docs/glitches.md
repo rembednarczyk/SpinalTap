@@ -2591,6 +2591,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
 - Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-koziol-hi
 - 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-koziol-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
+- 18.12: ADR-0131 E1 w PR #1864 (kabina Kozła GT, sonda throughGlass); reszta aut w etapach 2–3.
 
 ### G-1105 Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
 - Ważność: S4 · Zasięg: Porsche 930 w ruchu i zaparkowane, widok z boku z bliska
@@ -2604,6 +2605,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 - Test przyjęcia: skan vehicle-closeup-cabin-open i vehicle-closeup-seat bez kluczy veh-koziol-hi
+- 18.12: ADR-0131 E1 w PR #1864 (kabina Kozła GT, sonda throughGlass); reszta aut w etapach 2–3.
 
 ### G-1107 Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
 - Ważność: S4 · Zasięg: veh-porsche-hi, widok z boku z bliska
