@@ -4767,6 +4767,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 poprawka 223d98bc+b39baca5 (worktree agent-aa4e0998df78a671b): próg LOD1_MAX_CHANGE tylko dla wysokości z building:levels; Czwartek 20 30,0 m (NMPT 30,0), 10 budynków w 6 kaflach bliżej NMPT. Bramki 7/7, dowód OK. Kurator w toku.
+- 18.12 kurator ZGODNE Z UWAGAMI (k1560-raport): 10 budynków potwierdza NMPT, Probostwo 19 +1,7 m (G-1572); props.json deterministycznie; T-421 (T-407 zajęty); kontrola lod1-over-nmpt jako G-1573.
 
 ### G-1561 Bloki z wysokością default o ok. 10 m za niskie: Prusa 6, Probostwo 19a
 - Ważność: S3 · Zasięg: Czechówka: Prusa 6 w1255384613 (272; 683), Probostwo 19a w444375206 (490; 608)
@@ -4834,6 +4835,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1571 scan:tiles z częściowym zbiorem kafli pada w kontrolach contract-* na brakującym chunku
 - Ważność: S4 · Zasięg: narzędzie skanu
 - Opis: pnpm scan:tiles dla kafli -1_-1 -1_0 0_1 1_-1 1_2 3_2 pada w 3 rodzajach contract-* z błędem 'the ground's plan: no chunk podwale-1-1 among the chunks given', bo plan gruntu potrzebuje chunka spoza podanych kafli; w pełnym zakresie przechodzi. Nie sprawdzono, czy tak samo na main. Znalezione przy G-1560.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1572 Probostwo 19 o kondygnację wyżej niż sąsiedzi
+- Ważność: S4 · Zasięg: jeden budynek (Krakowskie, 431,9; 609,7)
+- Opis: Po G-1560 w227679344 bierze LoD1 18,7 m (6 kondygnacji) przy NMPT p50 17,0 m, a sąsiednie Probostwo 21 i 23 mają po 5; najpewniej 5 kondygnacji, nie sprawdzone w terenie (kurator, T-421).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1573 Brak kontroli skanu lod1-over-nmpt dla wysokości z LoD1
+- Ważność: S4 · Zasięg: skan glitchy, przyszłe importy
+- Opis: Po G-1560 wysokość domyślna bierze LoD1 bez progu, a height-vs-lod1 porównuje z LoD1; kurator proponuje kontrolę: budynek lod1, wierzch − rozpiętość NMT pod obrysem − NMPT p50 > 4 m, baza 1 (r5601275/1 VIVO, T-395).
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
