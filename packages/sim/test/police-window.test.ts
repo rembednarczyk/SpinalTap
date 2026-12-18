@@ -10,7 +10,7 @@ import { placeEntity } from "../src/world/vehicle/world-car";
 import type { CarState } from "../src/world/vehicle/state";
 import { report } from "../src/systems/crime-report";
 import { holdsToken, takeWindowToken, windowFlag, windowTokens } from "../src/systems/ai/ganger-tokens";
-import { WINDOW_INTERVAL, windowOf } from "../src/systems/ai/window-gunner";
+import { windowOf } from "../src/systems/ai/window-gunner";
 import { FLOOR, floorAt } from "./fixtures/determinism-floor";
 import { carAt, teleportPlayer } from "./helpers";
 
@@ -85,7 +85,7 @@ describe("shots from the window of Tessen's patrol car (ADR-0116 stage 6c2)", ()
     // Seed 3: the first from 7.4 s, then each 1.5 s (before: none).
     expect(shots.length).toBeGreaterThanOrEqual(3);
     const one = shots.filter((s) => s.shooterId === shots[0]!.shooterId);
-    for (let i = 1; i < one.length; i++) expect(one[i]!.tick - one[i - 1]!.tick).toBe(WINDOW_INTERVAL * SIM_HZ);
+    for (let i = 1; i < one.length; i++) expect(one[i]!.tick - one[i - 1]!.tick).toBe(90);
     // From its right window: 1 m right of its middle, 1.3 m over its feet.
     for (const s of shots) {
       const w = windowOf({ position: s.car, yaw: s.car.yaw });
@@ -94,6 +94,10 @@ describe("shots from the window of Tessen's patrol car (ADR-0116 stage 6c2)", ()
     expect(windowOf({ position: { x: 0, y: 0, z: 0 }, yaw: 0 })).toEqual({ x: 1, y: 1.3, z: 0 });
     expect(hurt.length).toBeGreaterThan(0);
     expect(windowTokens(flags(sim)).map((w) => w.id)).toContain(shots[0]!.shooterId);
+    // Tessen down to level 1: the token goes back to the pool in the step.
+    holder(sim).domain = { ...holder(sim).domain, heat: tessen(1, onGrafa(AT_S)) };
+    sim.step();
+    expect(windowTokens(flags(sim))).toHaveLength(0);
   });
 
   it.each([

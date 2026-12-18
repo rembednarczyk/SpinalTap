@@ -56,20 +56,19 @@ const windowGunner = (car: Entity, at: Vec3): Entity => {
   };
 };
 
-/** The hunt's cars whose passenger may fire at her now: a body, the whole crew in, one of the hunt's, and she in its crew's sight and the window's line. */
+/**
+ * The hunt's cars whose passenger may fire at her now: a body, the whole crew in, one of the hunt's, and she in its crew's
+ * sight (40 m, the gun's reach as the NPCs fire it) and the window's line.
+ */
 const gunners = (ctx: SimContext, player: Entity): CarBody[] => {
   const d = ctx.session.police;
   const heat = ctx.state.domain.heat;
   const joined = joinedUnits(ctx.state.domain.flags);
   const units = new Map(d.units.filter((u) => u.stage !== "return" && u.crew.length === 0 && u.acts.length === 0 && keptOnHunt(d, u, heat, joined)).map((u) => [u.id, u] as const));
-  const range = npcWeapon(WINDOW_WEAPON).range;
   return (ctx.world.with("car", "police").entities as CarBody[])
     .filter((e) => units.has(e.id))
     .sort((a, b) => a.id - b.id)
-    .filter((e) => {
-      const seen = crewSight(ctx, e, player);
-      return seen !== null && seen <= range && clearShot(ctx.world, windowOf(e), chestOf(player));
-    });
+    .filter((e) => crewSight(ctx, e, player) !== null && clearShot(ctx.world, windowOf(e), chestOf(player)));
 };
 
 /** One shot of the passenger of `car` at her chest, its randomness the car's and the step's own. */
