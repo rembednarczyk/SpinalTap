@@ -1,7 +1,8 @@
 /**
  * The choice of `pnpm test:related` as a function, for the tools that run tests of a file of their
  * own (`pnpm mutate` on a mutation without `testy`, ADR-0122 P21): the test files near `changed` in
- * the checkout `root` (its tracked `packages` and `tools` sources), nearest first, at most `max`.
+ * the checkout `root` (its tracked `packages` and `tools` sources), nearest first, at most `max` and
+ * the golden tests the change reaches.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -21,7 +22,7 @@ export interface Selection {
   readonly code: readonly string[];
   /** Every test file near them, nearest first. */
   readonly tests: readonly string[];
-  /** The first `max` of `tests`: what is run. */
+  /** The first `max` of `tests` that are not golden and every golden one: what is run. */
   readonly chosen: readonly string[];
   /** The hubs the walk did not pass through. */
   readonly hubs: readonly string[];
@@ -44,8 +45,10 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const far = existsSync(farPath) ? (JSON.parse(readFileSync(farPath, "utf8")) as Record<string, unknown>) : {};
   // The known far dependents rank with the direct importers: they are what the walk cannot see.
   // So do the golden tests the change reaches past a hub (G-1532).
-  const golden = new Set([...sources].filter(([f, text]) => isGolden(f, text)).map(([f]) => f));
-  for (const t of [...farTests(far, code), ...goldenTests(rev, code, golden)]) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
+  const golden = new Set(goldenTests(rev, code, new Set([...sources].filter(([f, text]) => isGolden(f, text)).map(([f]) => f))));
+  for (const t of [...farTests(far, code), ...golden]) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
   const tests = [...near.tests].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([t]) => t).filter(isTest);
-  return { code, tests, chosen: tests.slice(0, o.max), hubs: near.hubs };
+  // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533).
+  let rest = 0;
+  return { code, tests, chosen: tests.filter((t) => golden.has(t) || rest++ < o.max), hubs: near.hubs };
 };
