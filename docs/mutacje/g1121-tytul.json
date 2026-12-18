@@ -1,5 +1,5 @@
 {
- "opis": "G-1121 b: tło ekranu tytułowego buduje tylko komórki w zasięgu kamery tytułu (START_REACH)",
+ "opis": "G-1121 b: tło stałej kamery (tytuł, podgląd Lublina) buduje tylko komórki w jej zasięgu: START_REACH albo daleka płaszczyzna, jeśli sięga dalej",
  "testy": [
   "packages/engine/test/renderer-title-city.test.ts",
   "packages/engine/test/start-city.test.ts"
@@ -8,26 +8,44 @@
   {
    "nazwa": "1 bez gałęzi tła: tytuł buduje jak w grze",
    "plik": "packages/engine/src/renderer/renderer-loading.ts",
-   "tekst": "  if (backdrop) return { slice: frameSlice(frameMs), from: backdrop, reach: START_REACH };\n",
+   "tekst": "  if (backdrop) return { slice: frameSlice(frameMs), from: backdrop, reach: Math.max(START_REACH, far) };\n",
    "zamiana": "\n"
   },
   {
    "nazwa": "2 zasięg tła bez końca",
    "plik": "packages/engine/src/renderer/renderer-loading.ts",
-   "tekst": "from: backdrop, reach: START_REACH }",
+   "tekst": "from: backdrop, reach: Math.max(START_REACH, far) }",
    "zamiana": "from: backdrop, reach: Infinity }"
   },
   {
    "nazwa": "3 renderer nie podaje kamery tła",
    "plik": "packages/engine/src/renderer/babylon-renderer.ts",
-   "tekst": "dt * 1000, this.metro.view ? null : (this.rig.reference?.position ?? null));",
-   "zamiana": "dt * 1000, null);"
+   "tekst": "const backdrop = this.metro.view ? null : (this.rig.reference?.position ?? null);",
+   "zamiana": "const backdrop = null;"
   },
   {
    "nazwa": "4 tło przed ekranem ładowania",
    "plik": "packages/engine/src/renderer/renderer-loading.ts",
-   "tekst": "  if (start) return { slice: Infinity, from: start, reach: START_REACH };\n  if (backdrop) return { slice: frameSlice(frameMs), from: backdrop, reach: START_REACH };\n",
-   "zamiana": "  if (backdrop) return { slice: frameSlice(frameMs), from: backdrop, reach: START_REACH };\n  if (start) return { slice: Infinity, from: start, reach: START_REACH };\n"
+   "tekst": "  if (start) return { slice: Infinity, from: start, reach: START_REACH };\n  if (backdrop) return { slice: frameSlice(frameMs), from: backdrop, reach: Math.max(START_REACH, far) };\n",
+   "zamiana": "  if (backdrop) return { slice: frameSlice(frameMs), from: backdrop, reach: Math.max(START_REACH, far) };\n  if (start) return { slice: Infinity, from: start, reach: START_REACH };\n"
+  },
+  {
+   "nazwa": "5 zasięg tła bez dalekiej płaszczyzny (podgląd Lublina do 700 m)",
+   "plik": "packages/engine/src/renderer/renderer-loading.ts",
+   "tekst": "from: backdrop, reach: Math.max(START_REACH, far) }",
+   "zamiana": "from: backdrop, reach: START_REACH }"
+  },
+  {
+   "nazwa": "6 renderer nie podaje dalekiej płaszczyzny kamery",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "dt * 1000, backdrop, this.rig.camera.maxZ);",
+   "zamiana": "dt * 1000, backdrop);"
+  },
+  {
+   "nazwa": "7 zasięg tła tylko z dalekiej płaszczyzny (tytuł do 320 m)",
+   "plik": "packages/engine/src/renderer/renderer-loading.ts",
+   "tekst": "from: backdrop, reach: Math.max(START_REACH, far) }",
+   "zamiana": "from: backdrop, reach: far }"
   }
  ]
 }

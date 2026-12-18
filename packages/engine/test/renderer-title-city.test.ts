@@ -18,7 +18,13 @@ const AT = { x: 232, y: 3.5, z: -64 };
 /** A chunk under the title's camera, and one in the player's near ring some 800 m east of it. */
 const CHUNKS = ["krakowskie-1-0", "podzamcze-2-0"];
 
-const away = (c: Cell) => Math.hypot(Math.max(c.bounds.minX - EYE.x, 0, EYE.x - c.bounds.maxX), Math.max(c.bounds.minZ - EYE.z, 0, EYE.z - c.bounds.maxZ));
+/** The Lublin preview's view `gora` and its far plane (`lublin-preview/preview-main.ts`). */
+const PREVIEW_EYE = { x: 300, y: 520, z: -560 };
+const PREVIEW_AT = { x: 380, y: 0, z: -20 };
+const PREVIEW_FAR = 1500;
+
+const from = (c: Cell, eye: { x: number; z: number }) => Math.hypot(Math.max(c.bounds.minX - eye.x, 0, eye.x - c.bounds.maxX), Math.max(c.bounds.minZ - eye.z, 0, eye.z - c.bounds.maxZ));
+const away = (c: Cell) => from(c, EYE);
 
 describe("the map city behind the title (G-1121)", () => {
   it("builds the cells within the title camera's reach, and the rest in the game's frames", async () => {
@@ -45,5 +51,26 @@ describe("the map city behind the title (G-1121)", () => {
     renderer.rig.setReferenceView(null);
     for (let i = 0; i < beyond.length && cells().some((c) => c.dirty); i++) renderer.frame(1 / 60);
     expect(cells().filter((c) => c.dirty).map((c) => c.key)).toEqual([]);
+  });
+
+  it("builds a fixed camera's cells as far as its far plane draws: the Lublin preview's 1500 m", async () => {
+    const sim = (await import("@seki/sim")) as typeof Sim;
+    const { nullRenderer } = (await import("./fixtures/null-renderer")) as typeof NullRenderer;
+    const renderer = nullRenderer();
+    const game = sim.WORLD_SCENERY_CATALOG;
+    const catalog: Sim.SceneryCatalog = { chunks: () => game.chunks().filter((c) => CHUNKS.includes(c.id)), itemsOf: (c, t) => game.itemsOf(c, t), viewId: (c, t, i) => game.viewId(c, t, i) };
+    const sync = new sim.ScenerySync(renderer, catalog);
+    const cells = () => [...((renderer as unknown as { map: { current: MapCity } }).map.current as unknown as { cells: Map<string, Cell> }).cells.values()];
+    // The preview's view over the city (`gora` in `lublin-preview`): its camera draws to 1500 m and is set every frame.
+    renderer.rig.camera.maxZ = PREVIEW_FAR;
+    renderer.rig.setReferenceView(PREVIEW_EYE, PREVIEW_AT);
+    sync.sync(START, []);
+    const seen = () => cells().filter((c) => from(c, PREVIEW_EYE) <= PREVIEW_FAR);
+    expect(seen().filter((c) => from(c, PREVIEW_EYE) > START_REACH).length).toBeGreaterThan(0);
+    for (let i = 0; i < cells().length && seen().some((c) => c.dirty); i++) {
+      renderer.rig.setReferenceView(PREVIEW_EYE, PREVIEW_AT);
+      renderer.frame(1 / 60);
+    }
+    expect(seen().filter((c) => c.dirty).map((c) => c.key)).toEqual([]);
   });
 });

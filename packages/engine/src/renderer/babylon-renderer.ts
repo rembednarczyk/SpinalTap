@@ -466,8 +466,10 @@ export class BabylonRenderer implements RenderPort {
     const city = this.map.current;
     // The cells come in a slice of the frame nearest the player first (ADR-0115 commit 5); behind the
     // loading screen those round the start at once (B1), behind the title those round its fixed camera (a fixed one
-    // outside a metro ride, G-1121); in a game stepped by hand and in the reference frame all at once.
-    const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000, this.metro.view ? null : (this.rig.reference?.position ?? null));
+    // outside a metro ride, to its far plane: the Lublin preview's draws to 1500 m, G-1121); in a game stepped by hand
+    // and in the reference frame all at once.
+    const backdrop = this.metro.view ? null : (this.rig.reference?.position ?? null);
+    const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000, backdrop, this.rig.camera.maxZ);
     if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
     this.metro.update(dt);
     this.characters.update(figures, this.stage.options.reference);
