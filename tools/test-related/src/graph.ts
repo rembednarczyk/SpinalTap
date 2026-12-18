@@ -2,9 +2,10 @@
  * The tests near a change (decision of 30.11, `docs/decyzje.md` „Szybsze iteracje”): the test files
  * that import a changed file within `depth` steps of the import graph, never through a hub (a module
  * that more than `hub` files import: the content index, the renderer's facade), plus the known far
- * dependents of `data/far.json`. Pattern: reverse-dependency test selection (as `jest
- * --findRelatedTests`, `vitest related`, Bazel's `rdeps`), cut at hubs; `vitest related` follows the
- * whole graph and through the facades chose 114 files (9 min) for one renderer file.
+ * dependents of `data/far.json` and the golden tests behind any hub (`isGolden`). Pattern:
+ * reverse-dependency test selection (as `jest --findRelatedTests`, `vitest related`, Bazel's
+ * `rdeps`), cut at hubs; `vitest related` follows the whole graph and through the facades chose 114
+ * files (9 min) for one renderer file.
  */
 import { posix } from "node:path";
 
@@ -92,6 +93,34 @@ export const relatedTests = (rev: ReadonlyMap<string, ReadonlySet<string>>, chan
     front = next;
   }
   return { tests, hubs: [...hubs].sort() };
+};
+
+/** A golden value: 8 hex digits quoted, alone or after a count (`"6 408ae390"`), as `pnpm hashes:check` reads it. */
+const GOLDEN = /["'`](?:-?\d+(?:\.\d+)? )?[0-9a-f]{8}["'`]/;
+
+/**
+ * A package's test that pins a golden hash (G-1532): the hash sums up all the test runs, so it hangs
+ * on every module behind the index it imports, which the walk stops at as a hub. The tools' tests
+ * pin no state of the game.
+ */
+export const isGolden = (file: string, text: string): boolean => file.startsWith("packages/") && isTest(file) && GOLDEN.test(text);
+
+/** The tests of `golden` that import a changed file at any depth, through hubs too. */
+export const goldenTests = (rev: ReadonlyMap<string, ReadonlySet<string>>, changed: readonly string[], golden: ReadonlySet<string>): string[] => {
+  const seen = new Set<string>(changed);
+  let front = [...changed];
+  while (front.length > 0) {
+    const next: string[] = [];
+    for (const f of front) {
+      for (const imp of rev.get(f) ?? []) {
+        if (seen.has(imp)) continue;
+        seen.add(imp);
+        next.push(imp);
+      }
+    }
+    front = next;
+  }
+  return [...golden].filter((t) => seen.has(t)).sort();
 };
 
 /** The far dependents of `far` for the changed files (keys are repo paths). */
