@@ -1,7 +1,7 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { type PrepareStage, type RenderPort, SCENERY_NEAR_RADIUS, type Vec3, type ViewDescriptor } from "@seki/core";
 import { ScenerySync, WORLD_SCENERY_CATALOG, groundY } from "@seki/sim";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { FreeCamera, RawTexture, Scene, Vector3 } from "../src/babylon";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -18,8 +18,8 @@ import type { Stage } from "../src/renderer/stage";
  * frames, a slice each, nearest first. A load far from the start waits for the cells round the
  * save's place. The renderer's loading part is the real one over a NullEngine scene; the city gets
  * the buildings of the scenery's rings (the ground of the whole city would only make it slow), and
- * in the start's preparation the two first tests share, the water and the ground by the start and
- * by the reach's edge.
+ * in the start prepared with its ground, whose picture is compared, the water and the ground by the
+ * start and by the reach's edge.
  */
 
 const START = { x: 319.6, z: -64.9 };
@@ -118,25 +118,24 @@ const world = (keep: Keep = buildings) => {
 };
 
 /**
- * The start behind the loading screen with its ground and water, prepared once (G-1474): the two
- * tests that look at it share it, whichever runs first prepares it, and neither changes it. Its own
- * for each, it was the larger half of the slower one's time.
+ * The start behind the loading screen with its ground and water, prepared once (G-1474): the test
+ * of what it built and the test comparing it with a flush of everything share it, whichever runs
+ * first prepares it, and neither changes it. Prepared in the comparison too, it was over 75% of its
+ * time limit on CI.
  */
 let started: Promise<{ w: ReturnType<typeof world>; atCityEnd: Cell[]; afterPrep: Cell[] }> | null = null;
-const startPrepared = () =>
+const startWithGround = () =>
   (started ??= (async () => {
     const w = world(groundAndWater);
     return { w, ...(await w.prepare(START)) };
   })());
 
 describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
-  // The scenery's tables of the rings (parked cars, the props) fill on the first sync in a worker,
-  // about a second, once for the file rather than in whichever test comes first (G-1474).
-  beforeAll(() => new ScenerySync({ spawn: () => {}, despawn: () => {} } as Partial<RenderPort> as RenderPort, WORLD_SCENERY_CATALOG).sync(START, []));
   afterAll(async () => (await started)?.w.scene.dispose());
 
   it("builds every cell within the near ring of the start and ends the city stage before any beyond", async () => {
-    const { w, atCityEnd, afterPrep } = await startPrepared();
+    const w = world();
+    const { atCityEnd, afterPrep } = await w.prepare(START);
     const cells = [...w.cells.values()];
     const near = cells.filter((c) => w.inReach(c, START));
     expect(near.length).toBeGreaterThan(20);
@@ -148,10 +147,23 @@ describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
     for (const c of afterPrep) expect(c.far).toBeNull();
     // Their frames change nothing: the wet probe is not drawn again for them (each of its renders is six faces).
     expect(w.city.flush(Infinity, START, START_REACH)).toBe(false);
+    w.scene.dispose();
+  });
+
+  it("ends the city stage with the cells round the start built with their ground and water, those by the reach's edge too", async () => {
+    const { w, atCityEnd } = await startWithGround();
+    const round = [...w.cells.values()].filter((c) => w.inReach(c, START));
+    expect(round.length).toBeGreaterThan(20);
+    for (const c of round) expect(c.dirty || c.signsDirty).toBe(false);
+    expect(round.filter((c) => c.ground !== null && distanceToBox(START.x, START.z, c.bounds) > START_REACH - 150).length).toBeGreaterThan(5);
+    expect(round.filter((c) => c.water !== null).length).toBeGreaterThan(0);
+    // What waits is beyond the reach.
+    expect(atCityEnd.length).toBeGreaterThan(5);
+    for (const c of atCityEnd) expect(w.inReach(c, START)).toBe(false);
   });
 
   it("ends the city stage with the cells round the start as a flush of everything builds them, their ground and water too", async () => {
-    const { w } = await startPrepared();
+    const { w } = await startWithGround();
     const whole = world(groundAndWater);
     for (let f = 0; f < 3; f++) whole.frame(START, true);
     expect(whole.due()).toHaveLength(0);
