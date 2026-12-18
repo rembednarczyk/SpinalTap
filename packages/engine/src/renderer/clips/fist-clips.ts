@@ -110,6 +110,21 @@ export const fightWeight = (rig: CharacterRig, fists = true): number =>
   rig.melee && rig.fists === fists && rig.dying === null ? smooth(Math.min(1, Math.max(0, rig.drawn))) * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout) : 0;
 
 /**
+ * The clip's chest `chest` to lay over the body's turn `base` with the figure `still` (1 standing):
+ * on the move the stance keeps only its turn about the spine, after the run's lean (G-1593). Its
+ * tilt (the stance leans to the side over legs set wide) and the lean turned with it to the side
+ * fit the stance's legs, not the walk's: over a stride they tipped the figure some 30° sideways.
+ */
+const chestOnTheMove = (chest: Quaternion, base: Quaternion, still: number): Quaternion => {
+  if (still > 1 - 1e-3) return chest;
+  const twist = new Quaternion(0, chest.y, 0, chest.w);
+  if (twist.lengthSquared() < 1e-9) return chest;
+  twist.normalize();
+  const laid = Quaternion.Slerp(base.multiply(twist), chest.multiply(base), still);
+  return laid.multiply(Quaternion.Inverse(base));
+};
+
+/**
  * Lays a fight frame at weight `w`: the upper body always (the left arm `left` of it), the legs only
  * as far as the figure stands (`still`) and upright (`upright`, 0 with the hips as low as the full
  * crouch; `yaw` turns the clip, `fightFrame`; `over` the turns it is laid on, `LayOptions`). Crouched, the hips' height and the legs are the crouch's (G-1334): the stance's legs stand
@@ -118,13 +133,15 @@ export const fightWeight = (rig: CharacterRig, fists = true): number =>
 export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, yaw?: number, over?: LayOptions["over"]): number => {
   if (w < 1e-3) return 0;
   const fight = fightFrame(clip, t, loop, yaw);
-  const f = { ...fight, hips: new Vector3(fight.hips.x, fight.hips.y * upright, fight.hips.z) };
   const body = rotationOf(rig.body).clone();
+  const chest = chestOnTheMove(fight.chest, over?.body ?? body, still);
+  const f = { ...fight, chest, hips: new Vector3(fight.hips.x, fight.hips.y * upright, fight.hips.z) };
   const x = layPose(rig, f, w, [w * left, w], true, over ? { legs: false, over } : { legs: false });
-  // Crouched, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
-  if (upright < 1 - 1e-3) {
+  // Crouched or on the move, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
+  const keep = 1 - still * upright;
+  if (keep > 1e-3) {
     const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(body);
-    for (const thigh of [rig.legL, rig.legR]) turnTowards(thigh, back.multiply(rotationOf(thigh)), 1 - upright);
+    for (const thigh of [rig.legL, rig.legR]) turnTowards(thigh, back.multiply(rotationOf(thigh)), keep);
   }
   const legs = w * still * upright ** 3;
   if (legs > 1e-3) {
