@@ -4751,7 +4751,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1557 Poza jazdy: stopy kierowcy 1 cm pod biodrami
 - Ważność: S3 · Zasięg: poza Driving (decyzja 3.12), car-seat-model, sonda seatFaults
 - Opis: Kostki w pozie z 3.12 na 0,318 m przy biodrach 0,33 m; w prawdziwym aucie pięta 15–20 cm pod biodrem. Przez to car-seat-model wymaga podłogi 0,2–0,2156 m, a sonda seatFaults poniżej 0,18 m: nie da się spełnić obu, część podłogowa G-1106 zostaje otwarta. Propozycja weryfikatora ADR-0131 E1: car-seat-model mierzy podłogę pod stopami i porównuje z górą siedziska; podłoga pod siedziskiem ok. 0,17 m, siedzisko ok. 0,20 m. Zmiana pozy wymaga decyzji użytkownika (poza z 3.12).
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 - 18.12 decyzja użytkownika: obniżyć stopy w pozie Driving.
 
