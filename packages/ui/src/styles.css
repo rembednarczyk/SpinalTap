@@ -1417,6 +1417,8 @@ kbd {
 .minimap__witness rect { fill: var(--tok-threat); stroke: rgba(4, 7, 12, 0.9); stroke-width: 0.5; }
 .minimap__witness path { stroke: rgba(4, 7, 12, 0.9); stroke-width: 0.5; }
 .minimap__ghost { fill: rgba(255, 255, 255, 0.12); stroke: var(--ink); stroke-width: 0.45; stroke-dasharray: 0.8 0.5; }
+/* Tessen's search circle (ADR-0116 stage 6d): the threat colour of the palette, faint inside, a dashed rim. */
+.minimap__search { fill: var(--tok-threat); fill-opacity: 0.1; stroke: var(--tok-threat); stroke-opacity: 0.85; }
 
 /* Contract condition by the objective. */
 .hud__bonus { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 4px; font-size: 14px; color: var(--ok); }
