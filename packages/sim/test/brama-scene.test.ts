@@ -43,7 +43,9 @@ describe("Brama Krakowska's scene (ADR-0102 point 5)", () => {
   it("puts Tetsu's stash behind the dumpster, out of sight from the plaza and within reach from its south end", () => {
     expect(KANAL_ALLEY_STASH.at.x).toBeCloseTo(GATE_STASH.x, 5);
     expect(KANAL_ALLEY_STASH.at.z).toBeCloseTo(GATE_STASH.z, 5);
-    expect(KANAL_ALLEY_STASH.at.y).toBeCloseTo(groundY(GATE_STASH.x, GATE_STASH.z), 3);
+    // On the flattened carton of what lies behind the dumpster (`brama_krakowska.py`: 1.2 cm thick), as the model
+    // lies on the drawn paving (G-1494): not under it.
+    expect(KANAL_ALLEY_STASH.at.y).toBeCloseTo(modelAt("rd-bk-behind").y + 0.012, 3);
     expect(inBuilding(GATE_STASH.x, GATE_STASH.z)).toBe(false);
     expect(inBox(GATE_STASH)).toBe(false);
     // Between the dumpster's back (east) and the annex's front.

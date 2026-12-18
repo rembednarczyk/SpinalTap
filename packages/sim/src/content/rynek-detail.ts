@@ -1,6 +1,6 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
 import { againstWall } from "./lublin/places";
-import { groundY } from "./lublin/terrain";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyFields } from "./lazy";
 
 /*
@@ -30,10 +30,10 @@ export const RYNEK_VENDING = againstWall(590, -10, 0.42);
 export const GRODZKA_LANTERN = againstWall(577, -23, 0.05);
 
 const model = (key: string, x: number, z: number, yaw: number): StreetPropItem => ({ prop: "room-detail", x, y: groundY(x, z), z, yaw, variant: roomDetailShape(key) });
-/** A model at a front's foot, facing out of it. */
+/** A model at a front's foot, facing out of it: only drawn, on the drawn paving, which stands over the ground where the street lifts it (G-1492). */
 const atFront = (key: string, p: { readonly x: number; readonly z: number }): StreetPropItem => {
   const w = againstWall(p.x, p.z, 0.05);
-  return model(key, w.at.x, w.at.z, w.yaw);
+  return { ...model(key, w.at.x, w.at.z, w.yaw), y: surfaceY(w.at.x, w.at.z) };
 };
 
 /** The machine and the lantern, the game's furniture with their solids. */

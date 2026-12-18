@@ -1,51 +1,101 @@
 import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES, type StreetPropItem } from "@seki/core";
-import { BRAMA_DETAIL } from "../src/content/brama-detail";
-import { CAR_WASH_DETAIL } from "../src/content/car-wash-detail";
-import { WORLD_CHUNKS, chunkAt } from "../src/content/world-map";
+import type { StaticProp } from "../src/content/builders";
+import { ROOM_DETAILS } from "../src/content/room-detail-scenery";
+import { WORLD_CHUNKS, distanceToRect } from "../src/content/world-map";
 import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { edgeDistance, makePrism, prismsAt } from "../src/world/prism";
 
 /*
- * G-1490: a scene's room-detail model only drawn (no solid of the simulation where it stands) lies on the drawn paving,
- * which stands 8 to 10 cm over the ground where the street lifts it (`surfaceLiftAt`): the wash's wet floor, the
- * grate and the mat are a centimetre or two thick, so on the ground they sat whole in it. A model drawn over a solid
- * stands on the ground with it, as the furniture does (#1821, G-1479). The models fixed to a wall or a jamb (the
- * neon's box, the scanner) hang off the building, not the paving, and stay as they are.
+ * G-1490, G-1492: a scene's room-detail model only drawn (no solid of the simulation where it stands) lies on the drawn
+ * paving, which stands 4 to 16 cm over the ground where the street lifts it (`surfaceLiftAt`): on the ground, a mat, a
+ * grate, the butts in a joint, a settlement's outline flush with the square sat whole in it. A model drawn over its
+ * solid stands on the ground with it, as the furniture does (#1821, G-1479); one hung on a wall or a jamb stands on no
+ * paving and stays as it is. Every scene, every model where the paving is lifted.
  */
 
-const keyOf = (i: StreetPropItem): string => ROOM_DETAIL_SHAPES[i.variant]!.key;
-const modelsOf = (items: readonly StreetPropItem[], keys: readonly string[]) =>
-  keys.map((key) => {
-    const found = items.filter((i) => i.prop === "room-detail" && keyOf(i) === key);
-    expect(found, key).toHaveLength(1);
-    return found[0]!;
-  });
+/** W-3's halls: their models stand on the factory floor the engine draws over the yard (`FLOOR_TOP`), not on the map's paving. */
+const HALLS: ReadonlySet<string> = new Set(["tessen-office", "tessen-office-dressing", "w3-hall", "w3-hall-dressing", "w3-basement"]);
 
-/** Whether a solid of the chunk's content stands under the point (its box or its prisms' corners round it). */
-const overSolid = (x: number, z: number): boolean => {
-  const c = chunkAt(x, z, WORLD_CHUNKS)!;
-  return [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].some((p) => {
-    if (!p.solid) return false;
-    const pts = p.prisms?.flatMap((q) => q.points.map((g) => ({ x: p.center.x + g.x, z: p.center.z + g.z })));
-    if (pts && pts.length > 0) return x >= Math.min(...pts.map((q) => q.x)) && x <= Math.max(...pts.map((q) => q.x)) && z >= Math.min(...pts.map((q) => q.z)) && z <= Math.max(...pts.map((q) => q.z));
-    if (p.view.kind !== "block") return false;
-    return Math.abs(x - p.center.x) <= p.view.size.x / 2 && Math.abs(z - p.center.z) <= p.view.size.z / 2;
-  });
+/**
+ * The models on the ground drawn over their solid, by scene and key: how far the model's foot may lie off the solid's
+ * footprint (m). The gantry's foot is the middle between its legs' solids, 2.75 m off each; the machine room's model and
+ * its chemistry stand at its block's edge, the bar at its counter's; the stalls' models and their festoons 0.3 m off
+ * their stalls' solids (the awning's front).
+ */
+const ON_SOLID: ReadonlyMap<string, number> = new Map([
+  ["car-wash/rd-cw-gantry", 2.8],
+  ["car-wash/rd-cw-machine", 0.01],
+  ["car-wash/rd-cw-chem", 0.01],
+  ["car-wash/rd-cw-pay", 0],
+  ["brama/rd-bk-dumpster", 0],
+  ["t1/rd-t1-cart", 0],
+  ["t2/rd-t2-tribute", 0],
+  ["rynek/rd-ry-table", 0],
+  ["grodzka/rd-gr-chips", 0],
+  ["deptak/rd-dp-bar", 0.01],
+  ["plac-zamkowy/rd-pz-stall", 0.31],
+  ["targ-market/rd-targ-festoon", 0.31],
+]);
+
+/**
+ * The models hung on a wall or a jamb, none of their geometry on the ground (their Blender scripts): the scanner from
+ * 0.25 m, the neon's box from 2.3 m, Fumiko's hatch from 1 m and her extract over its awning, the metro's lamp from
+ * 2.5 m, the Hebi's bulb on its bracket from 3.4 m.
+ */
+const HUNG: ReadonlySet<string> = new Set([
+  "brama/rd-bk-scanner",
+  "brama/rd-bk-neon-box",
+  "t1/rd-t1-hatch",
+  "t1/rd-t1-extract",
+  "plac-zamkowy/rd-pz-metro-lamp",
+  "dworzec-metro/rd-pz-metro-lamp",
+  "hebi-bulbs/rd-targ-bulb-wall",
+]);
+
+const keyOf = (i: StreetPropItem): string => ROOM_DETAIL_SHAPES[i.variant]!.key;
+
+/** A solid's prisms: its own, a building's outline, or a block's box. */
+const prismsOf = (p: StaticProp) => {
+  const defs = p.prisms ?? (p.view.kind === "building" ? [{ points: p.view.outline, bottom: 0, top: p.view.height }] : null);
+  if (defs) return prismsAt(defs, p.center);
+  if (p.view.kind !== "block") return [];
+  const [hx, hy, hz] = [p.view.size.x / 2, p.view.size.y / 2, p.view.size.z / 2];
+  const { x, y, z } = p.center;
+  return [makePrism([{ x: x - hx, z: z - hz }, { x: x + hx, z: z - hz }, { x: x + hx, z: z + hz }, { x: x - hx, z: z + hz }], y - hy, y + hy)];
 };
 
-describe("the scenes' drawn models on the paving (G-1490)", () => {
-  it.each([
-    ["car-wash", CAR_WASH_DETAIL, ["rd-cw-bay", "rd-cw-courier"], ["rd-cw-gantry", "rd-cw-machine", "rd-cw-chem", "rd-cw-pay"]],
-    ["brama", BRAMA_DETAIL, ["rd-bk-behind", "rd-bk-booth", "rd-bk-doorway", "rd-bk-grate"], ["rd-bk-dumpster"]],
-  ] as const)("%s lays each model only drawn on the paving and stands each over a solid on the ground", (_name, items, drawn, solid) => {
-    for (const i of modelsOf(items, drawn)) {
-      // The paving stands over the ground here, so a model on the ground would sit in it.
-      expect(surfaceY(i.x, i.z) - groundY(i.x, i.z), keyOf(i)).toBeGreaterThan(0.01);
-      expect(i.y, `${keyOf(i)} at ${i.x},${i.z}`).toBeCloseTo(surfaceY(i.x, i.z), 3);
-    }
-    for (const i of modelsOf(items, solid)) {
-      expect(overSolid(i.x, i.z), `${keyOf(i)} over its solid`).toBe(true);
-      expect(i.y, `${keyOf(i)} at ${i.x},${i.z}`).toBeCloseTo(groundY(i.x, i.z), 3);
-    }
+/**
+ * Whether one prism of a solid stands under the model's foot from the ground: the foot within `margin` of its footprint,
+ * its bottom at the foot or below, its top over it. An awning or a vault over the foot is no solid under it.
+ */
+const overSolid = (x: number, z: number, y: number, margin: number): boolean =>
+  WORLD_CHUNKS.filter((c) => distanceToRect(x, z, c.bounds) <= 32)
+    .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
+    .some((p) => p.solid && prismsOf(p).some((q) => edgeDistance(q, x, z) <= margin && q.bottom <= y + 0.05 && q.top >= y + 0.1));
+
+/** The models of every scene but W-3's halls on the ground (within a centimetre) where the paving stands over it. */
+const onGround = () =>
+  ROOM_DETAILS.filter((r) => !HALLS.has(r.name)).flatMap((r) =>
+    r.items
+      .filter((i) => i.prop === "room-detail" && surfaceY(i.x, i.z) - groundY(i.x, i.z) > 0.01 && Math.abs(i.y - groundY(i.x, i.z)) < 0.01)
+      .map((i) => ({ name: `${r.name}/${keyOf(i)}`, i })),
+  );
+
+describe("the scenes' models on the paving (G-1490, G-1492)", () => {
+  it("stands on the ground under the lifted paving only a model over its solid or hung on a wall", () => {
+    const sunk = onGround()
+      .filter(({ name, i }) => {
+        if (HUNG.has(name)) return false;
+        const margin = ON_SOLID.get(name);
+        return margin === undefined || !overSolid(i.x, i.z, i.y, margin);
+      })
+      .map(({ name, i }) => `${name} at ${i.x.toFixed(2)},${i.z.toFixed(2)}: ${((surfaceY(i.x, i.z) - i.y) * 100).toFixed(0)} cm under the paving`);
+    expect(sunk).toEqual([]);
+  });
+
+  it("keeps each model on its solid or hung where the paving is lifted, so none of them is let through by name alone", () => {
+    const names = new Set(onGround().map((m) => m.name));
+    expect([...ON_SOLID.keys(), ...HUNG].filter((n) => !names.has(n))).toEqual([]);
   });
 });

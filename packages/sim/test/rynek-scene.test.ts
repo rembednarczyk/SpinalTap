@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES } from "@seki/core";
 import { GRODZKA_LANTERN, KANAL_PROPS, RYNEK_DETAIL, RYNEK_FURNITURE, RYNEK_VENDING, TETSU_TABLE, WORLD_SCENERY, inBuilding, nearestWall } from "../src";
 import { ENCOUNTERS } from "../src/content/encounters";
-import { groundY } from "../src/content/lublin/terrain";
+import { groundY, surfaceY } from "../src/content/lublin/terrain";
 
 /*
  * The Rynek after its card (`docs/lokacje/rynek.md`, ADR-0102 point 5): Tetsu's table drawn where its solid stands, the
@@ -31,7 +31,8 @@ describe("the Rynek's scene (ADR-0102 point 5)", () => {
       expect(inBuilding(m.x, m.z), key).toBe(false);
       expect(nearestWall(m.x, m.z).d, key).toBeLessThan(0.2);
       expect(flat(m, front), key).toBeLessThan(1);
-      expect(m.y, key).toBeCloseTo(groundY(m.x, m.z), 5);
+      // Only drawn: on the drawn paving over the ground (G-1492).
+      expect(m.y, key).toBeCloseTo(surfaceY(m.x, m.z), 5);
     }
   });
 
