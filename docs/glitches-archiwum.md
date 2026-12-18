@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1490 Rysowane modele room-detail na groundY w myjni (10 cm) i bramie (8 cm) mogą siedzieć w bruku
+- Ważność: S4 · Zasięg: car-wash-detail.ts, brama-detail.ts
+- Opis: Fixer G-1479 (18.12): modele room-detail tylko rysowane stoją na groundY, gdzie surfaceLiftAt 8-10 cm; modele z bryłą mogą zostać. Do zmierzenia (ile tylko rysowanych, ile w bruku).
+- Status: naprawione (18.12, 1834 scalony); wcześniej: w PR #1834; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-1482 ADR-0129: brak e2e W-3 ze strzelcem w osłonie i obejrzanej migawki
 - Ważność: S4 · Zasięg: ADR-0129 Test przyjęcia
 - Opis: Weryfikator #1823: etap 2 nie dodał e2e ani migawki postaci w osłonie (twarzą do taśmy po usunięciu obrotu klipu); E2E pominięte przez filtr ścieżek.
