@@ -81,8 +81,8 @@ export const bdotWaterway = (l: Line, courses: readonly BdotWatercourse[]): Line
   const part = sliceLine(best.course.line, Math.min(from, to), Math.max(from, to)).map((p) => ({ x: r1(p.x), z: r1(p.z) }));
   if (part.length < 2 || lineLength(part) < STEP) return l;
   const line = from <= to ? part : part.reverse();
-  const width = l.tags.width === undefined && best.course.width !== null ? { width: String(best.course.width) } : {};
-  return { ...l, line, tags: { ...l.tags, ...width } };
+  const width = best.course.width;
+  return { ...l, line, tags: l.tags.width === undefined && width !== null ? { ...l.tags, width: String(width) } : l.tags };
 };
 
 let loaded: readonly BdotWatercourse[] | null = null;
