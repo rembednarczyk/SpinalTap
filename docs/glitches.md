@@ -4642,13 +4642,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools
 - PR #1857: złote poza limitem --max (core/src/index.ts 0/5 → 5/5 złotych, 45 testów).
 
-### G-1535 Bramka build w pnpm gates usuwa packages/app/dist pod równoległym e2e
-- Ważność: S4 · Zasięg: narzędzia: pnpm gates, pnpm e2e
-- Opis: Bramka build w pnpm gates czyści packages/app/dist. Równoległe pnpm e2e (inny agent albo ten sam w drugim terminalu) traci wtedy podgląd i pada niezależnie od zmiany. Do rozważenia: build do katalogu tymczasowego albo blokada współdzielona z e2e. Znalezione przy G-1121.
-- Status: w PR; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools
-- PR #1855 (build do <out>/dist; --keep-dist bez zmian). Uwaga: --keep-dist dalej nadpisuje podgląd e2e w tym samym drzewie (z założenia).
-
 ### G-1536 Pole reference w camera-rig publiczne i zapisywalne z zewnątrz
 - Ważność: S4 · Zasięg: engine/camera: camera-rig.ts:115
 - Opis: Po G-1121 cz. 2 pole reference jest publiczne bez readonly, a Vector3 zmienny: z zewnątrz da się je nadpisać z pominięciem setReferenceView. Do tego warunek „stała kamera = tło tytułu” w cityBuild jest heurystyką bez nazwy w kontrakcie: nowe wywołanie setReferenceView (np. przerywnik) włączy ograniczenie budowy miasta po cichu. Zasięg liczony z maxZ łagodzi skutek. Znalezione przy weryfikacji G-1121 cz. 2.

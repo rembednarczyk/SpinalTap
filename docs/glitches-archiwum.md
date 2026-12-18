@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1535 Bramka build w pnpm gates usuwa packages/app/dist pod równoległym e2e
+- Ważność: S4 · Zasięg: narzędzia: pnpm gates, pnpm e2e
+- Opis: Bramka build w pnpm gates czyści packages/app/dist. Równoległe pnpm e2e (inny agent albo ten sam w drugim terminalu) traci wtedy podgląd i pada niezależnie od zmiany. Do rozważenia: build do katalogu tymczasowego albo blokada współdzielona z e2e. Znalezione przy G-1121.
+- Status: naprawione (18.12, 1855 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- PR #1855 (build do <out>/dist; --keep-dist bez zmian). Uwaga: --keep-dist dalej nadpisuje podgląd e2e w tym samym drzewie (z założenia).
+
 ### G-1534 Pozostałe testy czekaj mają górne progi zegara ściennego
 - Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
 - Opis: Po G-1525 (#1852) inne przypadki w tym pliku nadal mają górne progi zegara ściennego, np. „hits the limit”: o.s < 2 przy limicie 1 s. Na obciążonym runnerze mogą padać tak samo (zatrzymana pętla workera). Uodpornić tym samym sposobem: znaczniki procesu i zapis prób sondy.
