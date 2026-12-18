@@ -47,6 +47,8 @@ export const activitySeatOf = (e: Entity): "scene" | undefined => (e.passerby &&
 export const activityOf = (e: Entity, clock: GameClock, talking = false): ActivityId | null => {
   if (interrupted(e)) return null;
   if (talking) return "talk";
+  // A carrier holds its load on the walk too (ADR-0128): the presentation draws it walking laden.
+  if (e.passerby?.carry && !e.passerby.lane) return e.passerby.carry.activity;
   const v = e.velocity;
   if (v && Math.hypot(v.x, v.z) > ACTIVITY_STILL_SPEED) return null;
   // A resident walking its route (ADR-0041) does nothing but walk.

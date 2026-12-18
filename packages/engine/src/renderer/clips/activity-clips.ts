@@ -4,7 +4,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
-import { figureSeed, layPose } from "./pose-lay";
+import { figureSeed, layPose, rotationOf } from "./pose-lay";
 
 /*
  * The passers-by's activities from Mixamo clips (ADR-0090; the user's clips of 18.11). Over the
@@ -15,7 +15,7 @@ import { figureSeed, layPose } from "./pose-lay";
  * metre ahead and back, which at a spot 0.55 m off a wall or in a queue went into the wall or the
  * next one, so its hips keep only their height and its feet step on the spot under them); at a terminal the hands work a
  * screen; in a talk the hands and the head go through gestures one after another, each figure in
- * its own order; leaning, it stands at ease; drinking, it sways drunk while the procedural arm
+ * its own order (and the market's seller and shopper theirs, ADR-0128 stage 3); leaning, it stands at ease; drinking, it sways drunk while the procedural arm
  * lifts the can. The procedural poses of these put the hands up by the
  * head on the imported models (G-731: the phone's free hand, the lean's both). Each figure at its own point of its clip. The props stay in the hands they were
  * in, so they go where the clip's hands go.
@@ -48,6 +48,20 @@ const GESTURES: readonly BodyClip[] = [
   BODY_CLIPS.talkHardNod,
   BODY_CLIPS.talkLongNod,
 ];
+/** A seller's gestures at the stall (ADR-0128 stage 3): inviting, agreeing, a shift of the weight between. */
+const SELL: readonly BodyClip[] = [
+  BODY_CLIPS.talkHappy,
+  BODY_CLIPS.idleShift,
+  BODY_CLIPS.talkAck,
+  BODY_CLIPS.talkNod,
+  BODY_CLIPS.idleShift,
+  BODY_CLIPS.talkHardNod,
+  BODY_CLIPS.talkCocky,
+];
+/** A shopper's at the stall: looking the goods over, weighing them up, unsure. */
+const BROWSE: readonly BodyClip[] = [BODY_CLIPS.idleShift, BODY_CLIPS.talkLook, BODY_CLIPS.talkShake, BODY_CLIPS.idleShift, BODY_CLIPS.talkLongNod, BODY_CLIPS.talkNo];
+/** The activities played as a run of gestures. */
+const RUNS: Partial<Readonly<Record<ActivityId, readonly BodyClip[]>>> = { talk: GESTURES, sell: SELL, browse: BROWSE };
 /** A drinker sways as the Male Drunk pack's idles do; its arms keep the procedural pose, which lifts the can. */
 const DRUNK: readonly BodyClip[] = [BODY_CLIPS.drunkIdle, BODY_CLIPS.drunkIdle2];
 /** How far of their reach from the hips the pacing's legs keep ahead, back and across: they step on the spot. */
@@ -57,16 +71,16 @@ const GESTURE_EASE = 0.3;
 
 
 /** The figure's order of the gestures: a turn of the list by its seed, every other one backwards. */
-const gestureOrder = (seed: number): BodyClip[] => {
-  const n = GESTURES.length;
+const gestureOrder = (list: readonly BodyClip[], seed: number): BodyClip[] => {
+  const n = list.length;
   const start = Math.floor(seed * n);
   const back = Math.floor(seed * 2 * n) % 2 === 1;
-  return Array.from({ length: n }, (_, i) => GESTURES[(start + (back ? n - i : i)) % n]!);
+  return Array.from({ length: n }, (_, i) => list[(start + (back ? n - i : i)) % n]!);
 };
 
-/** The talk at `t` seconds: the gesture it is in, eased from the end of the one before. */
-const talkFrame = (seed: number, t: number): BodyFrame => {
-  const order = gestureOrder(seed);
+/** A run of gestures at `t` seconds: the gesture it is in, eased from the end of the one before. */
+const gestureFrame = (list: readonly BodyClip[], seed: number, t: number): BodyFrame => {
+  const order = gestureOrder(list, seed);
   const total = order.reduce((a, c) => a + c.cycle, 0);
   let at = (((t + seed * total) % total) + total) % total;
   let i = 0;
@@ -81,7 +95,8 @@ const talkFrame = (seed: number, t: number): BodyFrame => {
 /** The frame of `activity` for this figure at `t` seconds into it, or null when it has no clip. */
 export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number): BodyFrame | null => {
   const seed = figureSeed(rig);
-  if (activity === "talk") return talkFrame(seed, t);
+  const run = RUNS[activity];
+  if (run) return gestureFrame(run, seed, t);
   if (activity === "drink") {
     const clip = DRUNK[Math.floor(seed * DRUNK.length)]!;
     return sampleBody(clip, t + seed * clip.cycle, true);
@@ -116,4 +131,30 @@ export const handAtLips = (rig: CharacterRig): number => {
   const head = rig.head.computeWorldMatrix(true).getTranslation();
   const d = Vector3.Distance(hand, head) / (Math.abs(rig.root.scaling.y) || 1);
   return Math.max(0, Math.min(1, (0.5 - d) / 0.3));
+};
+
+/** The carrier's clips (ADR-0128, Mixamo's Farming pack): shopping held before the hips, a crate before the chest. */
+const CARRY: Readonly<Record<"carry_bag" | "carry_box", { readonly stand: BodyClip; readonly walk: BodyClip }>> = {
+  carry_bag: { stand: BODY_CLIPS.carryBagIdle, walk: BODY_CLIPS.carryBagWalk },
+  carry_box: { stand: BODY_CLIPS.carryBoxIdle, walk: BODY_CLIPS.carryBoxWalk },
+};
+
+/**
+ * Lays a carry over the walk, `w` of the way (the activity's blend weight), `stride` 0 standing ..
+ * 1 walking. Of the walking clip only the arms, the chest and the head: the legs and the hips stay
+ * the walk animation's, so a carrier steps as anyone does. Standing, the stand clip lays all of
+ * the figure over that, `1 - stride` of the way, so the arms hold the load either way.
+ */
+export const layCarryClip = (rig: CharacterRig, activity: "carry_bag" | "carry_box", t: number, w: number, stride: number): void => {
+  if (w <= 1e-3 || rig.dying !== null) return;
+  const seed = figureSeed(rig);
+  const c = CARRY[activity];
+  const arms = rig.handsBusy ? 0 : 1;
+  // A hand holding an umbrella keeps holding it up (ADR-0041): the load goes in the other one (`holdLoad`).
+  const hands: [number, number] = [rig.leftHold ? 0 : arms, arms];
+  // Both laid over the turns of the walk under them, so the stand replaces the walk's chest and head instead of turning on from them.
+  const over = { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() };
+  layPose(rig, sampleBody(c.walk, t + seed * c.walk.cycle, true), w, hands, false, { legs: false, depth: 0, over });
+  const still = w * (1 - stride);
+  if (still > 1e-3) layPose(rig, sampleBody(c.stand, t + seed * c.stand.cycle, true), still, hands, false, { over });
 };
