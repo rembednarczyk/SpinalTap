@@ -4551,6 +4551,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: HeatHud bierze poziom i sylwetkę tylko ze zdarzeń HeatChanged; po wczytaniu gry z heat 2 w domenie HUD ma poziom 0 (sonda: 30 kroków), a krąg szukania 6d (z domain.heat) już jest. Poprawka: HeatHud na starcie i po wczytaniu czyta domain.heat jak searchAreaVm. Znalezisko etapu 6d ADR-0116.
 - Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: app
+- 18.12 przy naprawie CI #1845 (4201b607): na main pościg na żywo (heat > 0 bez szukania) dawał w oknie czekania powód „combat” zamiast „wanted”, bo inCombat liczył też hunted. Rozdzielone fightOn i hunted. Brak testu, który podnosi heat na żywo zdarzeniem i sprawdza „wanted” (dziś tylko droga przez wczytanie).
 
 ### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
 - Ważność: S4 · Zasięg: Rynek, stół Tetsu (rd-ry-table)
@@ -4635,8 +4636,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
 - Ważność: S4 · Zasięg: Kanał, stół Tetsu
 - Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 decyzja użytkownika: przepuszcza jak Grodzka (seeThrough). Naprawa na gałęzi #1849.
 
 ### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
 - Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
@@ -4647,8 +4649,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1531 Strzały wrogów trafiają cywilów i strażników na linii ognia
 - Ważność: S3 · Zasięg: AI walki: strzelcy piesi i strzały z okna radiowozu
 - Opis: hitscan bierze każdą postać z ciałem i zdrowiem; w AI nie ma kontroli ognia bratobójczego. Sonda: postać w połowie odcinka okno–graczka dostała 27 punktów z 3 strzałów. Do decyzji: sprawdzać linię przed strzałem (clearShot bez postaci) albo przyjąć jako zamierzone. Znalezione przy weryfikacji 6c2.
-- Status: zgłoszone (18.12)
+- Status: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 decyzja użytkownika: Tessen nie strzela przez swoich i unika cywili, gangi bez kontroli (docs/decyzje.md). Naprawa po scaleniu #1850 (window-gunner).
 
 ### G-1532 Test hashy reinforcement-sidestep poza test:related dla zmian w systemach walki
 - Ważność: S4 · Zasięg: bramki: test:related
