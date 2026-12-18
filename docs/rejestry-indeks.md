@@ -24,7 +24,9 @@ Backlog „Następne”:
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-Decyzje z 7 dni do 17.12 (65):
+Decyzje z 7 dni do 18.12 (67):
+- 18.12 · Tryb nocny 18.12: hasze i opcje zalecane (18.12)
+- 18.12 · Osłona: stan `t` w zapisie przy najbliższym podbiciu wersji (18.12, wybór zalecany, tryb nocny)
 - 17.12 · Pierwsze wybudzenie i parowanie na Trudnym (17.12, ADR-0066 etap 3)
 - 17.12 · Przewrotka jako unik w walce (17.12, ADR-0126)
 - 17.12 · Okno walki po ciosie pięścią (17.12)
@@ -669,7 +671,7 @@ Decyzje z 7 dni do 17.12 (65):
 - 5. [4.12, decyzja użytkownika] Nowe pojazdy z Dysku (ADR-0063 „Zmiana 4.12”, decyzje 4.12).
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 
-## Decyzje (184: data · początek wpisu)
+## Decyzje (186: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -855,6 +857,8 @@ Decyzje z 7 dni do 17.12 (65):
 - 17.12 · Pięć grup e2e (17.12, polecenie koordynatora po uciętych jobach)
 - 17.12 · Burza zakłóca hakowanie (17.12, ADR-0112)
 - 17.12 · Pomoc celowania na padzie (17.12, ADR-0066)
+- 18.12 · Tryb nocny 18.12: hasze i opcje zalecane (18.12)
+- 18.12 · Osłona: stan `t` w zapisie przy najbliższym podbiciu wersji (18.12, wybór zalecany, tryb nocny)
 
 ## Topografia (397: ID · miejsce · status)
 
