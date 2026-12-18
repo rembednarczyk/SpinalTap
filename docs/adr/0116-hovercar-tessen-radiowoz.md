@@ -1081,3 +1081,31 @@ Czego etap 6c2 nie sprawdził:
 - graczki jadącej szybko: test stawia jej auto na postoju, radiowozy dojeżdżają i stoją za nią; przy 12 m/s radiowozy jej nie doganiają (pomiar 6c), więc strzały w ruchu zależą od balansu prędkości pościgu;
 - strzału przez auto graczki z lewej strony radiowozu: pasażer siedzi po prawej, a strzały przechodzą przez auta, więc strzela także na lewo, przez bryłę własnego radiowozu;
 - balansu obrażeń i celności z okna (`WINDOW_SPREAD`, `WINDOW_INTERVAL`) na trzech ziarnach: strojenie zostaje na balans pościgu.
+
+## Etap 6d (plan, 18.12): krąg szukania na minimapie
+Jeden z punktów „Zostaje” po 6c: §5 mówi, że jak w Watch Dogs minimapa pokazuje krąg szukania 150 m wokół `lastKnown`. Wzorzec: Watch Dogs (krąg poszukiwań, z którego graczka ucieka, by zgubić pościg) i szukanie w GTA V, gdzie minimapa pokazuje obszar przeczesywany przez policję.
+
+**Stan przed zmianą** (odczyt kodu 18.12): minimapa pokazuje przy szukaniu tylko sylwetkę w `lastKnown` (`HeatHud.lastKnownVm`, z ostatniego `HeatChanged`). `HeatChanged` niesie `searching`, `lastKnown` i `faction`, a stan heat (`domain.heat`: `level`, `faction`, `searching`, `lastKnown`) jest w zapisie (v23, G-179). Presenter czyta jednak tylko zdarzenie, więc po wczytaniu gry w trakcie szukania nic nie wie do następnej zmiany poziomu.
+
+**Plan:**
+1. Stała `HEAT_SEARCH_RADIUS = 150` w `core/crime/rules.ts` obok `HEAT_SEARCH_SECONDS`, żeby przyszłe przeczesywanie pasów w `sim` brało ten sam promień. Kontrakty (`core/src/{ports,events,commands}`) bez zmian: UI dostaje dane przez presenter `app`, który czyta `domain.heat` (`Wave1Hooks.domain`).
+2. Widok: nowe pole sklepu UI `searchArea` (`{ x, z, radius } | null`, typ `SearchAreaVm` w `hud-vm.ts`), liczone w `HeatHud` z `domain.heat`: jest tylko przy `level > 0`, `searching`, `faction === "tessen"` i `lastKnown`; środek przyciągnięty do 0,5 m jak sylwetka.
+3. Minimapa rysuje krąg w przestrzeni świata (jak trasa GPS) pod markerami: wypełnienie i przerywany obrys w kolorze `--tok-threat` istniejącej palety (z wariantami dla daltonistów), grubość obrysu stała na ekranie przy zoomie. Bez nowych tekstów dla gracza (tytuł `<title>` z istniejącym kluczem `map.lastKnown` nie jest potrzebny; krąg nie ma podpisu).
+
+**Kryteria przyjęcia:**
+- test sesji bez renderera: heat Tessen w szukaniu daje `searchArea` 150 m w `lastKnown`; kontakt (`searching: false`), koniec pościgu (heat 0) i heat innej frakcji dają `null`; stan wczytany z `domain.heat` bez żadnego `HeatChanged` też daje krąg;
+- test komponentu: minimapa z `searchArea` rysuje okrąg o promieniu `150 · k` w środku `lastKnown` względem widoku, bez niego nie rysuje;
+- zapis bez zmiany schematu, `sim` bez zmian, złote hashe bez zmian;
+- zrzut minimapy z kręgiem, jeśli e2e pozwala go zrobić; inaczej wpis w „Czego nie sprawdzono”.
+
+## Wykonanie (etap 6d, 18.12)
+Według planu 6d, bez odstępstw. `HEAT_SEARCH_RADIUS` (150) w `core/crime/rules.ts`; `HeatHud.searchAreaVm` (`app/presenters/heat-hud.ts`) czyta `domain.heat` i daje pole sklepu `searchArea` (`SearchAreaVm` w `ui/store/hud-vm.ts`); `Minimap` rysuje `minimap__search` w przestrzeni świata pod markerami (`--tok-threat`, wypełnienie 0,1, obrys przerywany 0,6 jednostki ekranu przy każdym zoomie). Kontrakty, `sim`, zapis i złote hashe bez zmian.
+
+Testy: `app/test/search-area-session` (gra wczytana z szukaniem Tessenu: krąg 150 m w `lastKnown` przyciągniętym do 0,5 m; brak przy kontakcie, heat 0, frakcji Hebi i bez `lastKnown`; szukanie poziomu 1 z 0,5 s do końca znika po kroku symulacji; nowa gra czyści), `ui/test/minimap-search` (środek i promień w metrach świata, obrys przy zoomie 1,6, znika z `searchArea: null`; bez szukania tylko sylwetka). Dowód: bez zmian w `heat-hud.ts` i `minimap.tsx` padają 3 z 5 testów (2 kontrolne przechodzą); bez warunku frakcji albo `searching` pada 1 z 3 testów sesji.
+
+Zrzut (Playwright, `models=off`, ziarno 7, graczka w (321,4; −80), `lastKnown` 140 m na wschód): obrys przechodzi przez minimapę 10 m na wschód od graczki, wnętrze lekko zabarwione. Zrzutu z graczką w środku kręgu nie zrobiono (drugi kadr tymczasowego specu przekroczył czas na SwiftShaderze).
+
+Czego nie sprawdzono i co zostaje:
+- gwiazdki i sylwetka po wczytaniu gry w trakcie szukania: `HeatHud` bierze je tylko z `HeatChanged`, więc do następnej zmiany poziomu pokazują heat 0, a krąg już jest (sonda: po 30 krokach `heat.level` 0 w HUD przy heat 2 w domenie). Luka sprzed 6d, do osobnej poprawki;
+- krąg na mapie miasta (zakładka mapy) i przeczesywanie pasów w 150 m przez radiowozy;
+- wygląd na telefonie i w trybach kolorów dla daltonistów (kolor z tokenu, bez zrzutu).
