@@ -1,1 +1,1 @@
-Ranna Seki wyraźnie powłóczy nogą już przy lekkich ranach, także gdy idzie szybko (G-1594).
+Ranna Seki wyraźnie powłóczy nogą już przy lekkich ranach, także gdy idzie szybko, a w chodzie i biegu pochyla się i trzyma za ranę (G-1594).
