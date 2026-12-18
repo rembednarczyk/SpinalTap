@@ -56,4 +56,5 @@ export const MICRO_SPOTS: Readonly<Record<DistrictId, readonly Vec3[]>> = {
   // Raw (ADR-0114 E5): no street crimes until the district's full card places them.
   czechowka: [],
   podwale: [],
+  chopina: [],
 };
