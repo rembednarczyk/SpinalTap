@@ -1,6 +1,6 @@
 # ADR-0074: Przebudowa Alchemii według planu inwestora
 
-Status: przyjęty (6.11, decyzje użytkownika do otwartych pytań 1, 3–6 w sekcji „Decyzje użytkownika”; dalsze decyzje 7.11 po etapie 4: plac T0, spójność, teksturowanie, drzwi z metra B). Decyzje użytkownika z 6.11 są wiążące (sekcja „Decyzje użytkownika”). Krok 2 backlogu „Alchemia według przetargu”. Wejście: plan kuratora topografii [`docs/plany/alchemia.md`](../plany/alchemia.md) (źródła S1–S14, D1–D3, tabela NMT w §2). Stan kodu: `origin/main` 948fe48, rejestr topografii z gałęzi sesji.
+Status: przyjęty (6.11, decyzje użytkownika do otwartych pytań 1, 3–6 w sekcji „Decyzje użytkownika”; dalsze decyzje 7.11 po etapie 4: plac T0, spójność, teksturowanie, drzwi z metra B). Decyzje użytkownika z 6.11 są wiążące (sekcja „Decyzje użytkownika”). Krok 2 backlogu „Alchemia według przetargu”. Wejście: plan kuratora topografii [`docs/plany/alchemia.md`](../../plany/alchemia.md) (źródła S1–S14, D1–D3, tabela NMT w §2). Stan kodu: `origin/main` 948fe48, rejestr topografii z gałęzi sesji.
 
 ## Kontekst
 Użytkownik (6.11): „Alchemia powinna wyglądać jak na przetargach (zbierz plan z internetu). W niej są sprzedawcy w swoich sklepach. Trzeba będzie całkowicie przebudować obecną i dodać podziemny parking.” Przetargu nie było: teren ma spółka Arkady w użytkowaniu wieczystym, a jedynym planem jest koncepcja inwestora opisana w prasie 2009–2026 (plan, §1). Wersja z 2026 roku to **układ tarasowy na spadku działki** z trzema obiektami nad dwupoziomowym parkingiem:
@@ -42,7 +42,7 @@ Hala, stoiska i winda nie odpowiadają żadnej bryle z planu. Teren spada ok. 10
 - **Teksturowanie:** dodatkowy etap, w którym cała Alchemia dostaje odpowiednie tekstury w stylu NPR gry.
 
 ## Decyzje użytkownika (15.11, koncepcja rozbudowy)
-Plansza: [`docs/world/koncepty/alchemia/01-rozbudowa-front.jpg`](../world/koncepty/alchemia/01-rozbudowa-front.jpg) (widok od frontu, schemat kondygnacji, aksonometria). Użytkownik: „Podoba mi się taka zmiana”.
+Plansza: [`docs/world/koncepty/alchemia/01-rozbudowa-front.jpg`](../../world/koncepty/alchemia/01-rozbudowa-front.jpg) (widok od frontu, schemat kondygnacji, aksonometria). Użytkownik: „Podoba mi się taka zmiana”.
 - **Wysokie zielone kondygnacje:** kompleks rośnie w górę schodkowymi tarasami z zielenią, jak na planszy. Obecne urozmaicenia dachu (pergole, girlandy, trawniki, ławki z etapu 7) przechodzą na te tarasy zamiast leżeć na jednym poziomie T0.
 - **Parking:** wjazd i rampa na P−1 przesunięte zgodnie z planszą; nowe położenie ustala plan kuratora (stanowisko archeologiczne w1559354344, pawilon metra B T-157 i szyb T-238 zostają warunkami brzegowymi).
 - **Deptak:** ulica po prawej stronie rzutu staje się deptakiem z kioskami i straganami (bez ruchu aut). To nowe celowe odstępstwo od Lublina: kurator wskazuje ulicę i odcinek, a wpis w `docs/topografia.md` powstaje razem z etapem, który to buduje.

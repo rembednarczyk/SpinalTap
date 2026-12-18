@@ -45,10 +45,12 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm rej:index`: Rejestry glitchy, topografii i backlogu: indeks, odczyt wpisu, zapisy jednym poleceniem.
 - `pnpm gates`: Bramki Definition of Done jednym poleceniem: typecheck, lint, depcheck, code-health, testy powiązane, hashe, build.
 - `pnpm kontekst`: Sonda kontekstu agenta (ADR-0121 (e)): zwięzły raport z transkryptu agenta tej sesji.
-- `pnpm oddaj`: Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
-- `pnpm scal`: Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
-- `pnpm ci:czekaj`: pnpm ci:czekaj: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
-- `pnpm stan`: pnpm stan: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+- `pnpm handoff`: Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
+- `pnpm merge-pr`: Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
+- `pnpm ci:wait`: pnpm ci:wait: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
+- `pnpm status`: pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+- `pnpm registry-commit`: Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkiestratora.
+- `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum jego glitchy w gałęzi rejestru i lista PR-ów do odświeżenia main (ADR-0122 P24).
 - `pnpm car:probe`: Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
 - `pnpm seki-cache`: pnpm seki-cache: pokazuje pamięć wyników ciężkich narzędzi (car:probe, reach:equal i lublin:pomiary, hashes:check) i ją czyści.
 - `pnpm mutate`: Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
@@ -222,7 +224,8 @@ Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powt�
 Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
-  do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json, najbliższe najpierw, do --max.
+  do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
+  cudzysłowie) osiągalne także przez huby, najbliższe najpierw, do --max.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
@@ -456,34 +459,34 @@ Wyjście: tury, tokeny (także po wagach), start wobec budżetu, duże wyniki i 
 Kody: 0 gotowe, 2 brak transkryptu albo zły argument, 3 transkrypt bez tur z usage.
 ```
 
-## pnpm oddaj
+## pnpm handoff
 
 ```text
 Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
-Użycie: pnpm oddaj [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Użycie: pnpm handoff [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
 Wyjście: scalenie origin/main, gdy gałąź go nie ma, indeks rejestrów, push, PR przez gh api; jedna linia
-  „oddaj: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne, push i POST tylko wypisuje.
+  „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne, push i POST tylko wypisuje.
 Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
 ```
 
-## pnpm scal
+## pnpm merge-pr
 
 ```text
 Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
-Użycie: pnpm scal [--dry-run] <PR> [<worktree agenta>...]
+Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
 Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main nie ruszył
   w packages/{sim,engine,app} od bazy, gdy PR je zmienia.
-Wyjście: jedna linia „scal: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
+Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
 Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
 ```
 
-## pnpm ci:czekaj
+## pnpm ci:wait
 
 ```text
-pnpm ci:czekaj: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
-Składnia: pnpm ci:czekaj <PR|sha> [--bg] [--limit <s>] [--out <plik>]
+pnpm ci:wait: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
+Składnia: pnpm ci:wait <PR|sha> [--bg] [--limit <s>] [--out <plik>]
 Wejście:  numer PR-a (head z gh api …/pulls/<PR>) albo sha commita (7-40 znaków hex). Repo z origin bieżącego
           katalogu albo ORKIESTRACJA_REPO=właściciel/repo. --limit: najdłuższe czekanie w sekundach (3600).
           --bg niczego nie zmienia: znaczy wywołanie z run_in_background (jedno powiadomienie po końcu
@@ -496,11 +499,11 @@ Kody:     0 zielone (success, skipped, neutral), 2 zły argument, 3 czerwone, 4 
           po 5 min, 6 API GitHuba (3 nieudane odczyty z rzędu albo PR nie do odczytu).
 ```
 
-## pnpm stan
+## pnpm status
 
 ```text
-pnpm stan: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
-Składnia: pnpm stan [--zapisz <plik>] [--scratchpad <katalog>]
+pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+Składnia: pnpm status [--zapisz <plik>] [--scratchpad <katalog>]
 Wejście:  repo bieżącego katalogu (git fetch origin main przed liczeniem ahead/behind) i jego repo GitHuba
           (origin albo ORKIESTRACJA_REPO=właściciel/repo); --scratchpad (albo ORKIESTRACJA_SCRATCHPAD): katalog
           z plikami *-raport.md.
@@ -509,6 +512,32 @@ Wyjście:  stdout, blok Markdown: tabela PR-ów (numer, gałąź, head 8 znaków
           (czas, nazwa). --zapisz <plik> podmienia w pliku tylko treść między liniami `<!-- auto -->`
           i `<!-- /auto -->` (bez bloku: dopisuje go na końcu; brak pliku: tworzy); reszta pliku bez zmian.
 Kody:     0 gotowe, 2 zły argument albo blok bez linii zamykającej, 6 API GitHuba.
+```
+
+## pnpm registry-commit
+
+```text
+Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkiestratora.
+Użycie: pnpm registry-commit [--dry-run] [--stopka <plik>] [--stan <plik>] "<opis>"
+Wejście: worktree gałęzi rejestru (bieżący katalog) ze zmianami rej.py w docs/; stopka atrybucji
+  z --stopka albo ORKIESTRACJA_STOPKA.
+Wyjście: docs/rejestry-indeks.md z HEAD, commit „docs(rejestr): <opis>” ze stopką, push z ponowieniem;
+  jedna linia „<sha> G-<n>” z następnym wolnym numerem glitcha. --stan <plik> podmienia w pliku
+  „Następny wolny G-NNNN”. --dry-run robi kroki lokalne, push tylko wypisuje.
+Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
+```
+
+## pnpm after-merge
+
+```text
+Po weryfikacji: scalenie PR-a, archiwum jego glitchy w gałęzi rejestru i lista PR-ów do odświeżenia main (ADR-0122 P24).
+Użycie: pnpm after-merge [--dry-run] [--refresh] [--registry <worktree>] [--map <plik>] [--stopka <plik>]
+  [--stan <plik>] <PR> [<worktree agenta>...] [G-NNN...]
+Wejście: jak merge-pr; G-NNN wymaga --registry (worktree gałęzi rejestru) i stopki (--stopka albo
+  ORKIESTRACJA_STOPKA); --map: linie „PR|worktree|plik-opisu.md” otwartych PR-ów orkiestratora.
+Wyjście: do 10 linii: wynik merge-pr, linia rejestru („<sha> G-<n>”), a gdy scalony PR dotykał packages/,
+  otwarte PR-y z mapy z gotową komendą „pnpm handoff …” (z --refresh: handoff wykonany, jego linia).
+Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh.
 ```
 
 ## pnpm car:probe
@@ -620,7 +649,7 @@ Kody:     0 wynik zapisany, 1 sonda rzuciła albo przebieg padł (stos albo ogon
 ```text
 Sama sekcja ADR-u albo spis jego nagłówków, z numerami linii źródła (zamiast czytania całego pliku).
 Użycie: pnpm adr <numer> [<etap|fragment nagłówka>]   np. pnpm adr 0115 B3c8b2, pnpm adr 122 Etapy
-Wejście: docs/adr/<numer>-*.md (numer z zerami albo bez); drugi argument bez wielkości liter.
+Wejście: docs/adr/<numer>-*.md albo docs/adr/archiwum/<numer>-*.md (numer z zerami albo bez); drugi argument bez wielkości liter.
 Wyjście: bez drugiego argumentu „linia: ## nagłówek” dla każdego nagłówka; z nim wiersze tabel,
   których pierwsza komórka to etap, i sekcje (od nagłówka do następnego tego samego poziomu),
   których nagłówek ma etap jako słowo, a gdy żadnego, zawiera fragment; każda po linii „plik:od-do”.

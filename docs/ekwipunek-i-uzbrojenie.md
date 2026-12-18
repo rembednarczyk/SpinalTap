@@ -1,6 +1,6 @@
 # Ekwipunek i uzbrojenie: plan systemu
 
-**Status:** projekt do implementacji, decyzje architektoniczne w [ADR-0015](adr/0015-ekwipunek-uzbrojenie-loot.md).
+**Status:** projekt do implementacji, decyzje architektoniczne w [ADR-0015](adr/archiwum/0015-ekwipunek-uzbrojenie-loot.md).
 **Poprzedza:** lootowanie wrogów i menu postaci na telefonie (`docs/backlog.md`).
 **Założenia z prac równoległych:** pakiet walki daje kucanie, rozrzut zależny od postawy i wszczepów
 (statystyka `aimStability`), hitboxy ze strefami ciała `head | torso | arms | legs` i przerywanie
@@ -232,7 +232,7 @@ dawałby graczowi broń słabszą od pistoletu albo gangerzy staliby się zabój
 
 **Broń biała** używa tego samego `fireShot` z zasięgiem 2,2 do 2,6 m i rozrzutem 0 (krótki hitscan
 w osi celowania). Bez amunicji i przeładowania. Trafienie zużywa te same dwie liczby losowe co strzał
-(trafienie, krytyk), więc strumień RNG pozostaje wyrównany. *Zastąpione przez [ADR-0019](adr/0019-celowanie-ads-i-bron-biala.md):
+(trafienie, krytyk), więc strumień RNG pozostaje wyrównany. *Zastąpione przez [ADR-0019](adr/archiwum/0019-celowanie-ads-i-bron-biala.md):
 broń biała ma własny system z combo, łukiem trafienia, blokiem i parowaniem; jedna liczba losowa
 na trafienie (krytyk).*
 

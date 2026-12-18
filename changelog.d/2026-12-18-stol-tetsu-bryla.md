@@ -1,0 +1,1 @@
+Na Rynku nie da się już przejść przez nogi stołu Tetsu: bryła stołu obraca się razem z nim (G-1516). Kamera zza pleców nie zatrzymuje się już na stole Tetsu, tak jak na stole handlarzy na Grodzkiej (G-1529).
