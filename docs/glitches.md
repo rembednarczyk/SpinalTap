@@ -4623,7 +4623,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1528 Front DENKI za Tetsu nie leży na ścianie
 - Ważność: S4 · Zasięg: Kanał, stoisko Tetsu i neon DENKI (571; −29,5)
 - Opis: Komentarz w rynek-detail.ts mówi, że Tetsu stoi przed frontem DENKI za nim, ale nearestWall(571,5; −31) daje 7,46 m do najbliższej ściany. Sprawdzić, czy DENKI i jego neon leżą na ścianie z WALLS, czy ściana ze źródła map jest gdzie indziej (neon w powietrzu?). Stan sprzed G-1516. Znalezione przy weryfikacji G-1516.
-- Status: potwierdzone; wcześniej: zgłoszone (18.12)
+- Status: w naprawie; wcześniej: potwierdzone; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Zbadane 18.12 (c114d37a): neon DENKI przyklejony przez againstWall do ściany z WALLS (567,36; -24,96), 0,16 m od ściany, dół ok. 4,1 m nad gruntem; nie lewituje. Nominalny punkt (571; -29,5) leży 5,98 m od ściany, Tetsu 7,46 m, stół 8,74 m: stoją na placu, komentarze „in front of DENKI” w rynek-detail.ts i district-kanal.ts są nieprecyzyjne. Poprawka najtańsza: RYNEK_FRONTS.denki na (567,4; -25,0) i komentarze; przesunięcie Tetsu tylko na decyzję projektu (ruszy dialog, patrole, złoty hash). #1837 nie dotyka tego miejsca.
 
@@ -4674,7 +4674,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1537 Nominalne punkty frontów Rynku daleko od ściany, do której przykleja się element
 - Ważność: S4 · Zasięg: Kanał/Rynek: KARAOKE, GRODZKA_LANTERN, RYNEK_VENDING
 - Opis: Ta sama klasa co G-1528: againstWall przyciąga element do najbliższej ściany bez limitu odległości, więc pozycja w kodzie rozjeżdża się z faktyczną. Pomiar nearestWall z nominalnych punktów: KARAOKE (556; -36,5) 3,52 m, lampa GRODZKA_LANTERN (577; -23) 3,41 m, automat RYNEK_VENDING (590; -10) 2,46 m; SAKE 0,01 m w porządku. Nie sprawdzono, czy gracz widzi rozjazd. Propozycja: poprawić punkty na faktyczne razem z G-1528 albo ostrzeżenie w againstWall powyżej ok. 1 m. Znalezione przy G-1528.
-- Status: zgłoszone (18.12)
+- Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1538 Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
@@ -4682,6 +4682,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1121 cz. 2 stała kamera podglądu idzie ścieżką cell-queue.within, która ignoruje slice. Po przesunięciu kamery orbitalnej (klawisze, api.view) wszystkie komórki wchodzące w promień 1500 m budują się w jednej klatce; na main były cięte po kawałku. Gracza nie dotyczy; nie mierzone. Znalezione przy weryfikacji G-1121 cz. 2.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: engine
+
+### G-1539 againstWall poza Rynkiem: nominalne punkty mogą leżeć daleko od ściany, do której przykleja się element
+- Ważność: S4 · Zasięg: Kanał, Grodzka, Deptak: posty patroli, stoły, rury, przystanki, miejsca tłumu
+- Opis: Ta sama klasa co G-1528 i G-1537, poza tabelami Rynku. Do zmierzenia: kanal-patrols.ts (654; 80,5) i (543; -60), grodzka-detail.ts (CHIPS_TABLE, BRIDGE_DOWNPIPE, TESSEN_STOP), deptak-detail.ts, crowd-spots.ts, activity-spots.ts. Propozycja: ogólna kontrola w skanie (przesunięcie againstWall > ok. 1 m) zamiast punktowych testów. Znalezione przy naprawie G-1528.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
