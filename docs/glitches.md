@@ -4664,6 +4664,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 diagnoza poprawiona: w300663416 pomierzona, obie drogi -0,6 m BDOT10k, rampa 0,1 do węzła x -242 dawała V pasa (zgięcie 0,216 rad). Poprawka b0ea0e31 runOnEnds (średnie przesunięcie na styku dróg tej samej nazwy, 51 końców); test traffic-lane-run-on. Weryfikator i kurator w toku.
 - 18.12 weryfikator PRZYJĘTE (v1546-raport): 51 dróg/56 końców, wszystkie orthoPieces, koniec bitowo wspólny, skręt do 6,7°; ziaren z kolizją w przeglądzie shifted 1–40 tyle samo (9), Krakowskie x -242 czyste.
 - 18.12 kurator ZGODNE Z UWAGAMI (k1546-raport, T-424 w 2889cce0): Krakowskie x -242 oś prosta (0,94 → 0,34 m od BDOT), średni błąd 51 końców 0,58 → 0,48 m; REGRESJA T-424: runOnEnds obejmuje 3 drogi dopasowane do chodników, uskok osi Grafa 0,95 m, Podzamcze 0,5 m, Grafa 0,22 m. Poprawka (tylko orthoPieces) i G-1578 w toku na chopina-fix; proponowana kontrola skanu street-end-jog.
+- Sprostowanie kuratora 18.12: przegląd G-1546 podał scan:diff 0/0 błędnie; pełne przeliczenie 611a91d7/b0ea0e31 wnosi nowe klucze (G-1591, G-1592, reszta to przesunięcia do 12 m).
 
 ### G-1547 Plan pasów po metrze do Nabrzeża i z powrotem różni się od startowego po imporcie Chopiny
 - Ważność: S4 · Zasięg: engine: lane-planner
@@ -4932,6 +4933,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1590 Sądowa kończy się w skrzyżowaniu ze Spokojną (-395; -244)
 - Ważność: S4 · Zasięg: Sądowa / Spokojna
 - Opis: Koniec Sądowej leży w obrębie skrzyżowania ze Spokojną. Ziarno 22 przy zakręcie: z poprawką G-1578 styk nadwozi przez 1 klatkę, bez niej mijanka o milimetry. Zgłoszenie autora chopina-fix 18.12.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1591 Chopina: goła ziemia zamiast kostki przed w67884896 po przeliczeniu G-1546
+- Ważność: S3 · Zasięg: Chopina, blok między ul. Chopina a w67884896 (x -381..-350, z -246..-150)
+- Opis: Po pierwszym pełnym przeliczeniu G-1546 (611a91d7/b0ea0e31) wypełnienie chodnikiem (405 m²) zastąpiła łata trawy i placu; trawa na zieleni z ortofoto (122 m²) jest poprawna, ale zostało 103 m² gołej ziemi tam, gdzie ortofoto pokazuje kostkę lub asfalt. Klucze: 4 bare-on-cover, 5 landuse-bare, 5 ground-strip-gap, 2 kerb-gap-bare. Przyczyna nieustalona. Do poprawy przed scaleniem gałęzi Chopiny (kurator chopina-fix 18.12, scratchpad topo-chopina-fix-raport.md). Proponowana kontrola skanu bare-in-fill (baza: Chopina 103 m²).
+- Status: potwierdzone
+- Pakiet właściciela: tools/osm-import
+
+### G-1592 Szczeliny nawierzchni przy końcach przedłużenia ulic po G-1546
+- Ważność: S4 · Zasięg: Krakowskie x -260..-240, Chopina/Karłowicza, Podzamcze zach. jezdnia, Plac Zamkowy, Biernackiego, Al. Solidarności, Prusa, Al. Unii Lubelskiej, Turystyczna, Mełgiewska, Rondo Dmowskiego
+- Opis: G-1546 przesunął oś ku BDOT10k (geometria celowa, np. Podzamcze 1081,7 → 1083,5 przy BDOT10k 1083,2). Na końcach przedłużeń zostają szczeliny nawierzchni, zwykle 0-3 m², Podzamcze 41 m², Krakowskie 10 m². Klucze idą do bazy skanu z tym ID (kurator chopina-fix 18.12).
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
