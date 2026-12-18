@@ -1289,6 +1289,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (12.11, kurator przeglądu wysokości LoD1) ; osobny PR po heights
 - Ważność: S4 · Zasięg: 25 budynków z różnicą > 3 m, np. Kowalska 5 (w66309797) 24,5 m wobec LoD1 14,8 m obok Kowalskiej 7 z 15,3 m (uskok 9 m), Kuratorium Oświaty (T-253); proponowana kontrola `lod1-loose-match` (baza 25)
 - Pakiet właściciela: tools/osm-import
+- 18.12: Biblioteka Pedagogiczna w55897083 13,3 m wobec NMPT 21,6 m (kontrola height-under-nmpt, G-1548); też G-1562.
 
 ### G-633 Klasztor Dominikanów: środek dachu 5 m nad LoD1
 - Status: zgłoszone (12.11, kurator przeglądu wysokości LoD1)
@@ -4694,6 +4695,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Bryła 11,8 m wobec 37,6 m z NMPT; razem 11 budynków niższych od NMPT o ponad 6 m (bloki Wieniawskiej, sąd przy Ewangelickiej 7,1 wobec 20,4 m, kościół św. Trójcy). Kurator proponuje kontrolę skanu default-height-under-nmpt (obrys od 200 m², NMPT p90 wyżej o ponad 6 m; baza: chopina 11, krakowskie 3, podwale 0). Gałąź lublin-chopina, T-415.
 - Status: w PR (#1865, etap 1: kontrola skanu; poprawka wysokości osobno); wcześniej: w naprawie (18.12, etap: kontrola skanu); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 kurator ZGODNE Z UWAGAMI: kontrola przemianowana na height-under-nmpt; Rybna 13 (T-269) sprzeczność NMPT z opisem T-269 do sprawdzenia; etap 2: IQR oczek do odróżnienia koron od dachów. Kandydaci: G-1560..G-1563.
 
 ### G-1549 lane-dead-end przed czterema skrzyżowaniami połączonymi w OSM w Chopinie
 - Ważność: S3 · Zasięg: Chopina: Żołnierzy Niepodległej/Spokojna i Ewangelicka, Jasna/Ewangelicka, Karskiego/Spokojna, Karłowicza/Chopina
@@ -4740,7 +4742,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1556 test:related pomija testy czytające assety .glb przez readFileSync
 - Ważność: S3 · Zasięg: tools/test-related, bramki autora
 - Opis: Zmiana samego vehicle-props.glb nie uruchamia testów, które go czytają (car-seat-model, vehicle-props, vehicle-wheels i inne): ADR-0131 E1 przeszedł bramki autora, a car-seat-model.test.ts:370 padał. Wybór testów powinien wiązać pliki .glb (i inne assety czytane z dysku) z testami, które je otwierają.
-- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Status: w PR (#1866); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1557 Poza jazdy: stopy kierowcy 1 cm pod biodrami
@@ -4754,6 +4756,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zrzut taxi przez otwarte drzwi (weryfikacja ADR-0131 E1c, scratchpad v-e1c3-shots/zoom-drzwi.png): środek siedziska szary jak wykładzina, brązowe tylko boczki. Może odwrócona albo odrzucona ściana góry (m.strip(..., _v(0,-1,0)) w _seat w tools/city_vehicle_cabin.py), może cień; sprawdzić inne kabiny z cabin().
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: engine
+
+### G-1559 test:related pomija import .json w źródłach
+- Ważność: S4 · Zasięg: tools/test-related, bramki autora
+- Opis: resolveImport w tools/test-related dopisuje tylko .ts, więc import "./x.json" nie trafia do grafu: zmiana samego pliku .json importowanego przez kod nie wybiera testów tego kodu. Ta sama klasa co G-1556; znalezione przy jego naprawie.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
+- Ważność: S3 · Zasięg: Podzamcze, (976; 778), jeden budynek
+- Opis: Kontrola height-under-nmpt (G-1548, PR #1865): LoD1 20,1 m, NMPT p50 30,0 m, 91% oczek obrysu na 28–40 m (płaski dach), NMT płaski. Prawdopodobnie zły dobór obrysu LoD1. Przegląd kuratora 18.12.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1561 Bloki z wysokością default o ok. 10 m za niskie: Prusa 6, Probostwo 19a
+- Ważność: S3 · Zasięg: Czechówka: Prusa 6 w1255384613 (272; 683), Probostwo 19a w444375206 (490; 608)
+- Opis: Kontrola height-under-nmpt (G-1548): gra 15,6 i 7,0 m, NMPT p50 26,2 i 17,6 m, plateau na 96–100% obrysu (dach, nie drzewa). Przegląd kuratora 18.12.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1562 Wysokości default i levels poniżej NMPT o 4–8 m (6 budynków)
+- Ważność: S4 · Zasięg: Biblioteka Pedagogiczna w55897083 (−160; 72), w66335186 (599; −231), Olejna 7 w66293186 (504; 41), Wodopojna 11 w66324537 (505; 290), Staszica 20 w232656636 (329; 248), w402973275 (324; 188)
+- Opis: Kontrola height-under-nmpt (G-1548): 13,3/21,6; 13,7/19,6; 10,9/16,6; 7,8/12,2; 10,2/14,8; 13,1/17,0 m (gra/NMPT). Biblioteka także w G-630. Przegląd kuratora 18.12.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1563 Obrysy łączące niską i wysoką część budynku: Staszica 14, Hotel PZM
+- Ważność: S4 · Zasięg: Czechówka: Staszica 14 w181310070 (164; 183), Hotel PZM w1593415717 (236; 605)
+- Opis: Kontrola height-under-nmpt (G-1548): Staszica 14 LoD1 7,2 m, 70% oczek na 12–18 m; Hotel PZM 70% oczek na 6–10 m (niżej niż gra) i 23% na 18–24 m. Wymagają podziału na części. Przegląd kuratora 18.12.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
