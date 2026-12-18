@@ -142,7 +142,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 67;
+export const SAVE_SCHEMA_VERSION = 68;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -361,6 +361,16 @@ export interface TacticSnapshot {
   readonly rest: number;
   /** Its attack token (ADR-0089 stage 4, v46): the tick it took it and the last it fired on it. Absent without one. */
   readonly token?: { readonly since: number; readonly last: number };
+  /** Its fight from a cover point (ADR-0089 stage 7a, v68). Absent out of cover. */
+  readonly cover?: CoverTacticSnapshot;
+}
+
+/** A gunner's fight from cover (ADR-0089 stage 7a): the point's content id (none while it waits), the phase, its seconds and the crouch. */
+export interface CoverTacticSnapshot {
+  readonly point?: string;
+  readonly phase: "go" | "hide" | "peek" | "wait";
+  readonly timer: number;
+  readonly crouch: number;
 }
 
 /** The longest stride of a gunner round the player, metres: a sidestep is 1.5-3 m (ADR-0089 stage 3), a stride to spread out up to 6 (stage 4). */

@@ -401,7 +401,9 @@ const withFight = (e: Entity, s: EntitySnapshot): EntitySnapshot => {
   const gun = gunOf(e);
   const armed = gun ? { ...s, gun } : s;
   const t = e.ai?.tactic;
-  const tactic = t ? { ...armed, tactic: { shots: t.shots, side: t.side, stride: t.stride, rest: t.rest, ...(t.token ? { token: { ...t.token } } : {}) } } : armed;
+  const tactic = t
+    ? { ...armed, tactic: { shots: t.shots, side: t.side, stride: t.stride, rest: t.rest, ...(t.token ? { token: { ...t.token } } : {}), ...(t.cover ? { cover: { ...t.cover } } : {}) } }
+    : armed;
   return e.sniper ? { ...tactic, sniper: { phase: e.sniper.phase, timer: e.sniper.timer, perch: e.sniper.perch } } : tactic;
 };
 
@@ -501,6 +503,11 @@ export const applyEntitySnapshot = (e: Entity, s: EntitySnapshot): void => {
     if (s.suspicion !== undefined) e.ai.suspicion = s.suspicion;
     if (s.away !== undefined) e.ai.away = s.away;
     // No longer a burst than its weapon's: the weapon is the content's, not the save's.
-    if (s.tactic) e.ai.tactic = { ...s.tactic, shots: Math.min(s.tactic.shots, e.ai.burst ?? s.tactic.shots), ...(s.tactic.token ? { token: { ...s.tactic.token } } : {}) };
+    if (s.tactic) {
+      const { cover, ...rest } = s.tactic;
+      e.ai.tactic = { ...rest, shots: Math.min(s.tactic.shots, e.ai.burst ?? s.tactic.shots), ...(s.tactic.token ? { token: { ...s.tactic.token } } : {}), ...(cover ? { cover: { ...cover } } : {}) };
+      // Crouched behind its cover point (ADR-0089 stage 7a): its hitboxes and eye load so.
+      if (cover) e.posture = { crouched: cover.crouch > 0.5, amount: cover.crouch, prevAmount: cover.crouch, sprinting: false, aiming: false, aim: 0, prevAim: 0 };
+    }
   }
 };
