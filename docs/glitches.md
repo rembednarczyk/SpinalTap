@@ -4856,7 +4856,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1578 Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
 - Ważność: S3 · Zasięg: Chopina, Karłowicza (-296; -195)
 - Opis: Bez przesunięcia pasów zderzenie w ziarnach 12, 15, 28, 31, 32, 38; stąd porażka traffic-bodies-shifted ziarno 28 również na bazie chopina-fix e0a610c3 (znalezione przy G-1546).
-- Status: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 weryfikator: na chopina-fix traffic-bodies-shifted ziarno 28 pada (35/36), na origin/main 24/24 zielone. BLOKUJE PR Chopiny; fixer na chopina-fix po kuratorze.
 
@@ -4922,6 +4922,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda weryfikatora G-1530/G-1531 (scena Grafy, ziarno 3, 20 s): przy 6 m/s 11 strzałów z okna z 16-21 m, przy 12 m/s zero, tak samo na bazie ebcedb1e (stan sprzed zmiany). Prawdopodobnie kolumna nie nadąża albo traci graczkę z oczu (crewSight). Do sprawdzenia w etapach pościgu ADR-0116 (balans prędkości pościgu).
 - Status: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
+
+### G-1589 Zderzenie aut pętli przy Chopinie/Krakowskim (-343; -73), ziarno 27
+- Ważność: S4 · Zasięg: Chopina, skrzyżowanie z Krakowskim Przedmieściem
+- Opis: Po poprawce G-1578 (gałąź chopina-fix, 57b6e6c9) sonda ziaren 1-40 przy miejscu gracza z testu traffic-bodies-shifted: zderzenia w 10 ziarnach spadły do 3 (2, 27, 37); ziarno 27 to (-343; -73), ziarno 37 to G-1579.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1590 Sądowa kończy się w skrzyżowaniu ze Spokojną (-395; -244)
+- Ważność: S4 · Zasięg: Sądowa / Spokojna
+- Opis: Koniec Sądowej leży w obrębie skrzyżowania ze Spokojną. Ziarno 22 przy zakręcie: z poprawką G-1578 styk nadwozi przez 1 klatkę, bez niej mijanka o milimetry. Zgłoszenie autora chopina-fix 18.12.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
