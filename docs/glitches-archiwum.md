@@ -2,6 +2,21 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1478 Skan glitchy po #1815: paving-overlap-step ponad 85% limitu, skany bruku +50%
+- Ważność: S3 · Zasięg: CI Unit test time na wszystkich PR-ach
+- Opis: 18.12 na #1819 (tylko skrypty) i #1820: glitch-scan.test paving-overlap-step 17,1 s przy tempie main (limit 20 s, próg 85%); grass-under-paving 2,6→4,2 s, paving-coplanar 4,5→6,9 s względem main ba65301. Jedyna zmiana main po ba65301 to #1815 (ADR-0119 E5, 4ed0c04a). Do ustalenia profilem (ADR-0083), bez podnoszenia limitu.
+- Status: naprawione (18.12, 1826 scalony); wcześniej: duplikat; wcześniej: potwierdzone; wcześniej: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+- 18.12 pomiar (agent G-1478): to nie #1815 ani kod skanu. W obu czerwonych przebiegach shard 1 trafił na EPYC 7763 (wszystkie pliki shardu ×1,30 względem ba65301), a estymator tempa w tools/test-time ocenił tempo shardu na 1,10-1,11, więc przeliczony czas najcięższego testu przekroczył próg. Lokalnie ba65301 i 4ed0c04a w granicach szumu obciążenia. Poprawka: estymator tempa shardu (Infra, tools/test-time), bez podnoszenia limitów. Dane: scratchpad g1478/.
+- 18.12 drugi pomiar (estymator, tools/test-time): estymator działa poprawnie (mediana tempa względem 5 przebiegów main); czerwień prawdziwa: paving-overlap-step ma przy tempie main medianę 15,7 s = 78% limitu 20 s (próg 75%). Poprawka w G-1483 (przyspieszenie skanu), ten wpis jako duplikat.
+
+### G-1483 Skan paving-overlap-step: 13,1 s na szybkim runnerze, 66% limitu 20 s, mały zapas
+- Ważność: S3 · Zasięg: tools/glitch-scan, CI Unit test time
+- Opis: Pomiar G-1478 (18.12): na EPYC 9V74 test trwa 13,1 s, na EPYC 7763 ok. 17 s. Kandydat do przyspieszenia skanu (ADR-0083), bez podnoszenia limitu.
+- Status: naprawione (18.12, 1826 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+- 18.12: ważność podniesiona do S3; mediana przy tempie main 15,7 s (78% limitu), czerwieni PR-y z shardem 1 na wolnym runnerze (#1819, #1820). Dane: scratchpad g1478-tt-raport.md.
+
 ### G-1474 start-city.test ponad 75% limitu, Unit test time czerwone na main
 - Ważność: S3 · Zasięg: packages/engine/test/start-city.test.ts „ends the city stage … flush of everything builds them, their ground and water too” (ADR-0115 B1)
 - Opis: Na main 9048c9f6 job Unit test time czerwony: start-city 16,6 s (pace 1,02), ponad 75% limitu 20 s; na #1815 e31186d9 15,3 s w tempie maina (76%). Blokuje każdy PR. Do przyspieszenia testu (bez podnoszenia limitu). Inne bliskie progu na main: bridge-edges-ai 16,9 s, traffic-junction-drive 53,2 s i 30,4 s (własne limity).
