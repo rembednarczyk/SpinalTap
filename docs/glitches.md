@@ -4474,6 +4474,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
+### G-1498 Osłona w obrazie gaśnie w czasie ogłuszenia, choć postać zostaje w kucu
+- Ważność: S4 · Zasięg: sim cover-system i ganger-ai-system think (stagger), ADR-0129
+- Opis: Weryfikator G-1481 (18.12): przy ogłuszeniu wręcz think wraca przed easeCover, kuc stoi, a cover-system dalej zmniejsza t; obraz wychodzi zza osłony, postać wciąż w kucu. Tak samo na main 0ce5bbd3.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
