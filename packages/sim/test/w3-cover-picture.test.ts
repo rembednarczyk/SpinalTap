@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import type { EntityId, RenderPort, SaveSnapshot, Transform } from "@seki/core";
+import { ENTER_COVER_TIME, EXIT_COVER_TIME, RenderSync, SIM_HZ, Simulation } from "../src";
+import { coverPointOf } from "../src/content/cover-points";
+import { byKey } from "./helpers";
+import { cover, hall, step, until } from "./fixtures/w3-cover-hall";
+
+/*
+ * ADR-0129 stage 2: the W-3 gunner of ADR-0089 stage 7a in its cover gets the `cover` component,
+ * eased in over ENTER_COVER_TIME while it hides and out over EXIT_COVER_TIME as it stands up to
+ * fire, and its figure goes to the renderer with `Transform.cover` (the clips of stage 1).
+ * Headless, freeze + step, waiting on the game's state.
+ */
+
+const port = () => {
+  const transforms = new Map<EntityId, Transform>();
+  const calls: Record<string, unknown> = {
+    spawn: (id: EntityId, _v: unknown, t: Transform) => transforms.set(id, t),
+    updateTransform: (id: EntityId, t: Transform) => transforms.set(id, t),
+  };
+  // Everything else the sync sends (appearance, held items) is no matter here.
+  const p = new Proxy(calls, { get: (o, k: string) => o[k] ?? (() => undefined) }) as unknown as RenderPort;
+  return { p, transforms };
+};
+const hiding = (g: { ai?: { tactic?: { cover?: { phase: string } } } }) => g.ai?.tactic?.cover?.phase === "hide";
+const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s)) as SaveSnapshot;
+
+describe("a W-3 gunner's cover in the picture (ADR-0129 stage 2)", () => {
+  it("has none on its way to the point, and goes in over ENTER_COVER_TIME as it hides there", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => cover(g)?.phase === "go", 12);
+    expect(g.cover).toBeUndefined();
+    until(sim, () => hiding(g), 12);
+    const p = coverPointOf(cover(g)!.point!)!;
+    expect(g.cover).toMatchObject({ pointId: p.id, normal: p.facing, low: true });
+    const steps = until(sim, () => !hiding(g) || g.cover!.t >= 1, 2);
+    expect(hiding(g), "still hiding when in").toBe(true);
+    expect(Math.abs(steps - ENTER_COVER_TIME * SIM_HZ)).toBeLessThanOrEqual(1);
+  });
+
+  it("stands up to fire over EXIT_COVER_TIME and goes in again behind it", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    until(sim, () => cover(g)?.phase === "peek", 12);
+    const seen: number[] = [];
+    until(sim, () => cover(g)?.phase !== "peek" || (seen.push(g.cover?.t ?? 0), false), 12);
+    // Out step by step at the way out's pace, down to none; then back in behind the same point.
+    const fall = 1 / (EXIT_COVER_TIME * SIM_HZ);
+    for (let i = 1; i < seen.length; i++) expect(seen[i]!).toBeCloseTo(Math.max(0, seen[i - 1]! - fall), 6);
+    expect(seen.at(-1)).toBe(0);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+  });
+
+  it("goes to the renderer as Transform.cover, and goes when the gunner leaves its point", () => {
+    const { sim, g } = hall(7);
+    const { p, transforms } = port();
+    const sync = new RenderSync(p);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    sync.sync(sim.world, 1);
+    expect(transforms.get(g.id)?.cover).toEqual({ amount: 1, lateral: 0, low: true });
+    g.ai!.alerted = false;
+    g.ai!.suspicion = 0;
+    until(sim, () => g.cover === undefined, EXIT_COVER_TIME + 0.1);
+    sync.sync(sim.world, 1);
+    expect(transforms.get(g.id)?.cover).toBeUndefined();
+  });
+
+  it("dead behind its cover, it has none", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    g.health = { ...g.health!, current: 0 };
+    step(sim);
+    expect(g.cover).toBeUndefined();
+  });
+
+  it("held in a grab behind its cover, it has none at once (G-1480)", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    sim.session.takedown = { target: g.id, phase: "grab", left: 10, lethal: null, finish: 1, health: sim.player()!.health!.current };
+    step(sim);
+    expect(g.cover).toBeUndefined();
+  });
+
+  it("knocked out behind its cover, it has none at once, no way out played (G-1480)", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    g.unconscious = true;
+    step(sim);
+    expect(g.cover).toBeUndefined();
+  });
+
+  it("loaded behind its cover, it is drawn in it, not on its way in again", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1 && (g.posture?.amount ?? 0) >= 1, 12);
+    sim.calmForSave();
+    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
+    const twin = byKey(loaded, g.key!)!;
+    step(loaded);
+    expect(twin.cover).toMatchObject({ pointId: cover(g)!.point, t: 1 });
+  });
+});
