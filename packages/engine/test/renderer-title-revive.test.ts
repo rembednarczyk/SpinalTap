@@ -74,11 +74,13 @@ describe("the map city the game takes over from the title (G-1599)", () => {
     sync.sync(START, []);
     settle(renderer, EYE);
     expect(picture(renderer)).not.toEqual(want);
-    // New game: the renderer cleared, the same scenery round the same place, the camera on the player.
+    // New game: the renderer cleared, the same scenery round the same place; a frame still from the title's camera (the
+    // screen changes after the clear), then the camera on the player.
     renderer.clear();
     sync.reset();
-    renderer.rig.setReferenceView(null);
     sync.sync(START, []);
+    renderer.frame(1 / 60);
+    renderer.rig.setReferenceView(null);
     settle(renderer, game);
     expect(picture(renderer)).toEqual(want);
   });
