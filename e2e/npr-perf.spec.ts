@@ -175,6 +175,81 @@ test.describe("the city in TPP, one game", () => {
     expect((await gameState(page)).loadedChunks).toContain("nabrzeze-w3");
     within("w3-hala", await sampleNow(page));
   });
+
+});
+
+/**
+ * ADR-0128 stage 2: the market's shopper on Plac Litewski by day, her shopping in her hands as she walks between the
+ * benches, from a fixed camera ahead of her. A game of its own, so the shot does not hang on the scenes before it: the
+ * player is put on the square at 21:00, its passers-by come in on its benches; at 10:21 the shopper is on the leg with her
+ * shopping (`marketStop`) and sets off. Found by what she does (`doing()`), all in one call of the page. The figures run on
+ * the simulation's clock and the film grain holds (`simClock`): the frozen game draws them the same each frame and each run
+ * (the walk no longer hangs on the seconds a frame takes under SwiftShader), checked by a second shot.
+ */
+test.describe("the market on Plac Litewski by day, one game", () => {
+  let page: Page;
+  test.beforeAll(async ({ browser }, info) => {
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
+    await startTpp(page, "/?seed=3&models=off");
+  });
+  test.afterAll(async () => {
+    await page?.close();
+  });
+
+  test("a shopper with her bag matches the approved snapshot", async () => {
+    const shot = await page.evaluate(async () => {
+      const s = window.__seki!;
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      s.simClock!(true);
+      // Onto the square at night (the game starts on the deptak): its passers-by come in on their benches.
+      await s.tilesAt(128, -30);
+      s.teleport(128, -30, Math.PI);
+      s.step(5);
+      const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
+      s.wait((10 * 60 + 21 - (h * 60 + m) + 1440) % 1440);
+      let shopper: ReturnType<typeof s.doing>[number] | undefined;
+      for (let i = 0; i < 20 && !shopper; i++) {
+        s.step(i === 0 ? 1 : 15);
+        shopper = s.doing().find((d) => d.activity === "carry_bag" && d.speed > 0.3);
+      }
+      if (!shopper) return null;
+      // Her way from one more step; the camera ahead of her on it, a little to the side, at eye height.
+      const { id, x: x0, z: z0 } = shopper;
+      s.step(1);
+      const { x, y, z } = s.doing().find((d) => d.id === id) ?? shopper;
+      const len = Math.hypot(x - x0, z - z0) || 1;
+      const [dx, dz] = [(x - x0) / len, (z - z0) / len];
+      s.view({ x: x + dx * 4.5 - dz * 1.6, y: y + 1.6, z: z + dz * 4.5 + dx * 1.6 }, { x, y: y + 0.9, z });
+      // Two frames without time bring her rig and her shopping in; half a second on, in one frame, they blend in.
+      const shown = s.frames!();
+      while (s.frames!() < shown + 2) await frame();
+      s.step(30);
+      const from = s.frames!();
+      while (!(s.frames!() > from && s.citySettled())) await frame();
+      const settled = s.frames!();
+      while (s.frames!() < settled + 2) await frame();
+      const first = s.capture!();
+      const later = s.frames!();
+      while (s.frames!() < later + 1) await frame();
+      // The same shot a frame on: under the snapshot's threshold (0.2) nothing moves in a frozen game with the figures on its clock.
+      const pixels = async (url: string) => {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const c = new OffscreenCanvas(img.width, img.height).getContext("2d")!;
+        c.drawImage(img, 0, 0);
+        return c.getImageData(0, 0, img.width, img.height).data;
+      };
+      const [a, b] = [await pixels(first), await pixels(s.capture!())];
+      let moved = 0;
+      for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!)) > 51) moved++;
+      return { first, moved: moved / (a.length / 4) };
+    });
+    expect(shot).not.toBeNull();
+    // The signs' flicker and the skyline's lights still run on the frames' clock: a few pixels far off (some 10 of 921 600).
+    expect(shot!.moved).toBeLessThan(0.0005);
+    expect(Buffer.from(shot!.first.slice(shot!.first.indexOf(",") + 1), "base64")).toMatchSnapshot("market-shopper-bag.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+  });
 });
 
 test("a phone (low quality, 800x370) in Tessen's W-3 hall stays within the perf budget", async ({ page }) => {

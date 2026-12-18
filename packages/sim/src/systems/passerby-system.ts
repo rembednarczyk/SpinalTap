@@ -1,4 +1,5 @@
 import type { EntityId } from "@seki/core";
+import { CARRY_DROP_TIME } from "../world/activity-types";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
 import { passerbyEntity, passerbyStop } from "../world/passersby";
@@ -46,6 +47,9 @@ export const createPasserbySystem = (): System => {
           p.goal = stop.spot.at;
           p.yaw = stop.spot.yaw;
           p.activity = stop.activity;
+          // A load to carry there (ADR-0128), held to the spot and a moment more; none on a leg without one.
+          if (stop.carry) p.carry = { activity: stop.carry, drop: CARRY_DROP_TIME };
+          else delete p.carry;
           if (stop.spot.seat) p.seat = stop.spot.seat;
           else delete p.seat;
           p.waypoint = null;

@@ -1,7 +1,9 @@
 import {
+  type ActivityId,
   type BreachDaemonId,
   type DifficultyProfile,
   type DomainEvents,
+  type EntityId,
   EventBus,
   type InputFrame,
   type MetroStationId,
@@ -37,6 +39,8 @@ export interface SessionDebug {
   openBreach(terminalKey: string, daemons?: readonly BreachDaemonId[]): void;
   /** Shows the line map of a kiosk. */
   openMetro(from: MetroStationId): void;
+  /** Shows a character doing `activity` (the NPC preview, ADR-0128: a carrier before any routine carries), until the simulation gives it another. */
+  showActivity(id: EntityId, activity: ActivityId | null): void;
 }
 
 /**
@@ -100,7 +104,7 @@ export class GameSession {
     const c = this.c;
     this.saves = c.saves;
     this.starts = c.starts;
-    this.debug = { openBreach: (key, daemons) => c.hack.openBreach(key, daemons), openMetro: (from) => c.metro.open(from, false) };
+    this.debug = { openBreach: (key, daemons) => c.hack.openBreach(key, daemons), openMetro: (from) => c.metro.open(from, false), showActivity: (id, activity) => deps.render.setActivity?.(id, activity) };
     this.intents = composeIntents(this.flow, c.saves, controllerIntents(c, () => this.flow.sim));
     void c.saves.refreshSlots();
   }

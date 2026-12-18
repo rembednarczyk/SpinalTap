@@ -1,5 +1,5 @@
 import type { ActivityId } from "@seki/core";
-import { type ActivityBlend, type ActivityJoints, blendJoints, blendWeight, freshBlend, mixJoints, setBlendTarget, stepBlend } from "./activity-poses";
+import { type ActivityBlend, type ActivityJoints, blendJoints, blendWeight, freshBlend, isCarry, mixJoints, setBlendTarget, stepBlend } from "./activity-poses";
 import { PART, PART_COUNT, type PuppetDims, UMBRELLA_ARM } from "./crowd-puppet";
 
 /**
@@ -33,7 +33,8 @@ const COWER_RATE = 4;
 export const stepPuppet = (s: PuppetState, speed: number, crouch: number, dt: number, clock = dt): void => {
   s.time += clock;
   if (speed > 0.05) s.phase += clock * (4 + speed * 1.9);
-  stepBlend(s.blend, dt, speed > MOVING, clock);
+  // A carrier keeps its load on the move (ADR-0128, G-1400), as the full characters do; the rest blend out into the walk.
+  stepBlend(s.blend, dt, speed > MOVING && !isCarry(s.blend.target ?? s.blend.current), clock);
   const to = crouch > 0.5 ? 1 : 0;
   s.cower += Math.max(-COWER_RATE * dt, Math.min(COWER_RATE * dt, to - s.cower));
 };
@@ -104,8 +105,11 @@ export const puppetPose = (s: PuppetState, speed: number, d: PuppetDims, umbrell
   const act = blendJoints(s.blend);
   const w = blendWeight(s.blend);
   if (act && w > 0) {
+    const gait = j;
     j = mixJoints(j, act, w);
-    planted = w;
+    // Walking laden: the arms hold the load, the legs and the bob stay the walk's.
+    if (speed > MOVING && isCarry(s.blend.current)) j = { ...j, legLX: gait.legLX, legRX: gait.legRX, kneeL: gait.kneeL, kneeR: gait.kneeR, spread: gait.spread };
+    else planted = w;
   }
   if (s.cower > 0) {
     const c = s.cower * s.cower * (3 - 2 * s.cower);
