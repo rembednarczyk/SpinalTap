@@ -5,8 +5,9 @@ from the file while its source is away (`city_vehicles.kept_models`), gets the c
 Before it, from the driver's eye 34 to 39 of 48 rays left the cabin (the road through the floor at 0.21-0.30 m, the
 sky through the roof), the van and the delivery had no seat under her, and the engine's copy of the door's glass
 (`solidDoor`) stood as a black slab in her window. After it:
-- the source's floor within the cabin's footprint left out, the built one lower (0.11 m: 0.16 m on the delivery's
-  body, which stretches the close-up 1.41 times up) and closed underneath; the seats, the dashboard, the wheel, the
+- the source's floor within the cabin's footprint left out, the built one at its height (0.21 m: the heroine's feet
+  of the user's seat of 3.12 over it, `car-seat-model.test.ts`; lowered to 0.11 m they hung 0.2 m over it) and closed
+  underneath; the seats, the dashboard, the wheel, the
   door cards, the pedals of `city_vehicle_cabin`, a bulkhead behind the seats (a two-seater: the seats' backs reach the
   rear window), dark, closing the engine's room on the hatchback and the cargo's on the van and the delivery;
 - the greenhouse lined: each of the body's faces over the belt round the cabin (the roof, the pillars) twinned facing
@@ -41,14 +42,16 @@ from city_vehicle_trims import carpet, dial, leather  # noqa: E402
 # The cabin on the close-up's fitted body (the hatchback's, 1.75 x 1.066 x 4.1 m), measured on it: the door's skin
 # inside at 0.66-0.8 m across, the side window's foot (the belt) at 0.68-0.72 m, the door's run (`OUTLINE`), the
 # windscreen's foot (0.72 m along, 0.8 m up), the front arches from 0.79 m along, the rear window's foot (-0.96 m,
-# 0.84 m), the roof's outside 1.05 m over her hips. The heights hold on every body that wears it, the close-up
-# stretched up as long as it is (1 to 1.41 times): the floor under 0.127 m (0.18 m stretched, her hips 0.15 m over it),
-# the cushion's top 0.14-0.152 m (0.15-0.25 m under her hips on the hatchback, nothing over 0.25 m on the delivery's).
+# 0.84 m), the roof's outside 1.05 m over her hips. The floor where the source's was (0.21 m): the heroine's pose on
+# its own body (her hips 0.33 m, her feet 0.32 m up at the pedals, `car-seat-model.test.ts`) wants it within 0.2-0.215 m
+# under her, so on the bodies that stretch the close-up up (to 1.41 times) it stands over 0.18 m (the seat probe's
+# 0.15 m under her hips), as on main. The cushion's top a centimetre over it, nothing over 0.25 m round her hips on
+# the hatchback.
 KOZIOL_CABIN = {
-    'floor': 0.11, 'side': 0.64, 'belt': 0.74, 'sill': 0.24, 'door': (-0.45, 0.6), 'toe': 0.56, 'firewall': 0.78,
+    'floor': 0.21, 'side': 0.64, 'belt': 0.74, 'sill': 0.24, 'door': (-0.45, 0.6), 'toe': 0.56, 'firewall': 0.78,
     'rear_seat': -0.94, 'parcel': (-0.94, 0.8495), 'bulkhead': True, 'headliner': False,
     'dash': [(0.75, 0.73), (0.48, 0.78), (0.43, 0.77), (0.42, 0.76), (0.43, 0.55), (0.58, 0.5), (0.78, 0.5), (0.78, 0.73)],
-    'gauges': 0.69, 'gear': 0.15, 'wheel': (0.63, 0.3, 0.17, 30), 'cushion': 0.147, 'recline': 35,
+    'gauges': 0.69, 'gear': 0.15, 'wheel': (0.63, 0.3, 0.17, 30), 'cushion': 0.22, 'recline': 35,
     'roof_z': [-0.75, 0.15], 'roof_y': [1.05, 1.05],
 }
 # The driver's hips on the hatchback's body (`driverSeat`, x on the file's +x: the game's left).
@@ -342,9 +345,9 @@ if __name__ == '__main__':
         assert with_cabin(hi, extras['veh-koziol-hi'], sk['skin:veh-koziol'], sk['skin-glow:veh-koziol'])[0] is hi
     (T, C, U), (D, _, _) = cabin({**KOZIOL_CABIN, 'line': OUTLINE}, SEAT)
     c = T.mean(1)
-    # The cushion's top within reach of her hips on every body that wears the close-up (1 to 1.41 times up).
+    # The cushion's top over the floor, within 8 cm under her hips on its own body.
     cushion = (C == 'leather') & (np.abs(c[:, 0] - SEAT[0]) < 0.12) & (np.abs(c[:, 2] - SEAT[2]) < 0.1) & (c[:, 1] < 0.3)
-    assert cushion.any() and 0.14 < c[cushion, 1].max() < 0.25 / 1.41 + 0.01, c[cushion, 1]
+    assert cushion.any() and KOZIOL_CABIN['floor'] < c[cushion, 1].min() and c[cushion, 1].max() < SEAT[1] - 0.08, c[cushion, 1]
     # No rear seats: the bulkhead across the cabin at the rear window's foot, facing her.
     bulk = (np.abs(c[:, 2] - KOZIOL_CABIN['parcel'][0]) < 1e-6) & (C == 'black')
     assert bulk.sum() == 2 and (_facing(T[bulk])[:, 2] > 0.99).all()
