@@ -4456,6 +4456,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-1491 CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/content
+- Ważność: S4 · Zasięg: .github CI, filtr ścieżek E2E
+- Opis: Weryfikator #1827 (18.12): PR zmieniający wysokość rysowanych śmieci w scenach (sim/content) ma E2E pominięte przez filtr ścieżek; tak samo #1821 (stragan). Sprawdzić, czy filtr celowo pomija sim/content (ADR-0046) i czy migawka NPR nie powinna łapać takich zmian.
+- Status: zgłoszone
+- Pakiet właściciela: .github
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
