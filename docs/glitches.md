@@ -4638,6 +4638,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
+### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
+- Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
+- Opis: Pasażer strzela zawsze z prawego okna (window-gunner.ts), a graczka w pościgu bywa zwykle po lewej: w scenariuszu Grafu 4 z 4 smug przechodziło przez własny radiowóz. Poprawka: okno po stronie graczki (windowOf ze znakiem strony). Znalezione przy weryfikacji 6c2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1531 Strzały wrogów trafiają cywilów i strażników na linii ognia
+- Ważność: S3 · Zasięg: AI walki: strzelcy piesi i strzały z okna radiowozu
+- Opis: hitscan bierze każdą postać z ciałem i zdrowiem; w AI nie ma kontroli ognia bratobójczego. Sonda: postać w połowie odcinka okno–graczka dostała 27 punktów z 3 strzałów. Do decyzji: sprawdzać linię przed strzałem (clearShot bez postaci) albo przyjąć jako zamierzone. Znalezione przy weryfikacji 6c2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1532 Test hashy reinforcement-sidestep poza test:related dla zmian w systemach walki
+- Ważność: S4 · Zasięg: bramki: test:related
+- Opis: reinforcement-sidestep (test hashy pościgu Tessenu na poziomach 2 i 3) nie trafia do test:related przy zmianach w packages/sim/src/systems/index.ts i combat-system.ts; autor 6c2 go nie puścił, weryfikator tak (2/2). Zmiana hasha mogłaby wyjść dopiero w CI.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
