@@ -43,9 +43,13 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const code = [...new Set(changed.flatMap(standInsOf))].filter((f) => sources.has(f) || rev.has(f));
   // A changed asset stands for the files that name it (G-1556); a change to the code alone has none.
   const assets = [...new Set(changed.filter(isAsset))];
-  const start = [...new Set([...code, ...assetReaders(sources, assets)])];
+  const readers = assetReaders(sources, assets);
+  const start = [...new Set([...code, ...readers])];
   if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [] };
   const near = relatedTests(rev, start, o.depth, o.hub);
+  // A test that reads a changed file is as near as one that imports it, not a changed test itself: the
+  // readers of a register or a config do not push the code's own tests past the limit (G-1566).
+  for (const t of readers) if (near.tests.get(t) === 0 && !code.includes(t)) near.tests.set(t, 1);
   // A commit before the list (a copy of an old one for `pnpm mutate`) has no far dependents.
   const farPath = join(root, "tools/test-related/data/far.json");
   const far = existsSync(farPath) ? (JSON.parse(readFileSync(farPath, "utf8")) as Record<string, unknown>) : {};

@@ -25,7 +25,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
    - czekanie, wynik poleceń i duże pliki według rdzenia (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”).
    - gdy zmieniasz importer albo dane mapy: `pnpm map:przelicz --out <scratchpad>/<zadanie>-przelicz` (`osm:build`, `map:bake:terrain`, `osm:props`, `map:bake`, `bake-fixpoint` i test tablicy terenu po kolei, każdy przez `seki-heavy`, jedna tabela; po błędzie `--od <krok>`; `docs/agenci-kroki/map-przelicz.md`); wygenerowane pliki w tym samym commicie;
    - `pnpm build`, potem `pnpm e2e --bg --out <scratchpad>/<zadanie>-e2e e2e/<spec>.spec.ts`, potem `pnpm czekaj <scratchpad>/<zadanie>-e2e/e2e.json`; `docs/agenci-kroki/czekaj.md`, tylko wtedy, gdy zmieniasz renderer, wygląd albo sam spec (wtedy z load average). W innych przypadkach e2e puszcza weryfikator albo CI.
-7. **Samoweryfikacja** według listy `change-verifier` (punkty 1–7), zanim oddasz pracę: dowód przez podmianę pliku, własne sondy brzegowe (inne ziarno, inne miejsce, inny język, brak celu), regresje i bramki. Połowa pierwszych rund wracała, bo weryfikator znajdował przypadek, którego autor nie sprawdził.
+7. **Samoweryfikacja** według listy `change-verifier` (punkty 1–7), zanim oddasz pracę: dowód z punktu 5 (`pnpm dowod`), własne sondy brzegowe (inne ziarno, inne miejsce, inny język, brak celu), regresje i bramki. Połowa pierwszych rund wracała, bo weryfikator znajdował przypadek, którego autor nie sprawdził.
 8. **Commit.** Jeden commit w Conventional Commits. Treść mówi:
    - jaki glitch (ID);
    - jaka przyczyna;
