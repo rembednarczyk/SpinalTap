@@ -118,7 +118,8 @@ export const SECURITY_ENTRIES: readonly Vec3[] = [
   ground(700, 125),
   // Podzamcze round the old market's place on Aleja Tysiąclecia, and the ends of Alchemia's square.
   spotNear(730, 295),
-  spotNear(775, 366),
+  // Set at (775, 366), inside a building, and taken 1.45 m out of it: here the spot it came to, to the last bit (G-1542).
+  spotNear(775.1806225774831, 367.4449806198639),
   spotNear(805, 360),
   ground(431, 121),
   ground(447, 58),
