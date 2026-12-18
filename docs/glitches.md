@@ -4764,7 +4764,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1559 test:related pomija import .json w źródłach
 - Ważność: S4 · Zasięg: tools/test-related, bramki autora
 - Opis: resolveImport w tools/test-related dopisuje tylko .ts, więc import "./x.json" nie trafia do grafu: zmiana samego pliku .json importowanego przez kod nie wybiera testów tego kodu. Ta sama klasa co G-1556; znalezione przy jego naprawie.
-- Status: zgłoszone (18.12)
+- Status: w PR (#1866); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
@@ -4800,6 +4800,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1565 Rybna 13 w66293276 o ok. 11 m za niska: SURFACE_TOPS z nieaktualnego NMPT (KRON86)
 - Ważność: S3 · Zasięg: stare-miasto-1-1 (613,5; 95,6), jeden budynek, widoczny od Podwala i Zamku
 - Opis: W grze płyta 5,1 m (stopa y −4,6, wierzch 0,5) wśród sąsiadów 12–14 m; powinno być ok. 16 m, wierzch y ok. 11,5 (LoD1 2024, NMPT EVRF p50 11,6; ortofoto 2025-04: jeden dach z lukarnami, bez podwórza). Pomiar T-269 z 12.11 brał starsze pokrycie DSM_PL-KRON86-NH. Poprawka: usunąć wpis w66293276 z tools/osm-import/src/corrections-surface.ts (budynek wraca do LoD1). Proponowana kontrola: każdy wpis SURFACE_TOPS porównany z data/gugik/nmpt, mediana wierzchu w obrysie zgodna z top do 1,5 m (baza 1). Kurator 18.12, sondy w scratchpadzie topo-rybna13/.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1566 test:related nie uznaje za asset pliku .json czytanego z dysku poza public/ i data/
+- Ważność: S4 · Zasięg: tools/test-related; np. tools/assets/sources.json czytany przez packages/app/test/credits.test.ts
+- Opis: isAsset (G-1556) obejmuje pliki w packages/*/public/ i data/ oraz rozszerzenia binarne; .json poza tymi folderami czytany readFileSync nie wiąże się z testem, więc zmiana sources.json nie wybiera credits.test.ts. Znalezione przy G-1559.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
