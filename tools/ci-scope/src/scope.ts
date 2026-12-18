@@ -45,12 +45,17 @@ export const SHARED: readonly RegExp[] = [
  */
 export const UNIT_FULL: readonly RegExp[] = [/(^|\/)vitest\.(config|workspace)\.[^/]+$/, /^tools\/(test-time|ci-scope)\//, /^data\//, /^packages\/app\/public\/map\//];
 
-/** What a browser draws: e2e runs. */
+/**
+ * What a browser draws: e2e runs. The simulation's content (scenes, props, stalls, the map's tables) is
+ * what the renderer draws: the NPR reference frame stands on the deptak of `deptak-detail.ts` (#971
+ * changed it), the market's snapshot on Plac Litewski, and the city's scenes count their draw calls
+ * against the perf budgets (G-1491).
+ */
 export const E2E: readonly RegExp[] = [
   /^packages\/(engine|app|ui)\//,
   /^e2e\//,
   /^playwright\.config\.ts$/,
-  /^packages\/sim\/src\/content\/lublin\/[^/]+\.generated\.ts$/,
+  /^packages\/sim\/src\/content\//,
   /^tools\/perf-budgets\.json$/,
   /^tools\/assets\//,
 ];

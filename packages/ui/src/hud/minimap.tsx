@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 import "../citymap/citymap.css";
-import type { MapBox, MapFloorVm, MapLabelKind, MapLinkKind, MapLinkVm, CrimeMarkerVm, MapMarkerKind, MapMarkerVm, MapRectVm, MapVm } from "../store/ui-store";
+import type { MapBox, MapFloorVm, MapLabelKind, MapLinkKind, MapLinkVm, CrimeMarkerVm, MapMarkerKind, MapMarkerVm, MapRectVm, MapVm, SearchAreaVm } from "../store/ui-store";
 import { useUi } from "../use-ui";
 import { useT } from "../i18n/use-t";
 import { isMessageKey } from "../i18n/t";
@@ -182,6 +182,14 @@ const RouteLength = ({ metres }: { metres: number }) => {
   );
 };
 
+/**
+ * Tessen's search circle round the last known position (ADR-0116 stage 6d, Watch Dogs): drawn in world metres under
+ * the markers, its rim the same width on screen at any zoom. Inside it the whole minimap is tinted; its rim shows near the edge.
+ */
+const SearchArea = ({ area, k }: { area: SearchAreaVm; k: number }) => (
+  <circle className="minimap__search" cx={area.x} cy={-area.z} r={area.radius} strokeWidth={0.6 / k} strokeDasharray={`${(2 / k).toFixed(2)} ${(1.2 / k).toFixed(2)}`} data-testid="minimap-search" />
+);
+
 /** Where the enemies last saw the player: a hollow silhouette (Deus Ex style). */
 const Silhouette = ({ at, view }: { at: { x: number; z: number }; view: MapView }) => {
   const o = markerOffset(at, view);
@@ -208,6 +216,7 @@ export const Minimap = () => {
   const markers = useUi((s) => s.mapMarkers);
   const witnesses = useUi((s) => s.witnesses);
   const lastKnown = useUi((s) => s.lastKnown);
+  const searchArea = useUi((s) => s.searchArea);
   const zoom = useUi((s) => s.mapZoom);
   const showMarkers = useUi((s) => s.settings.mapMarkers);
   const crimes = useUi((s) => s.crimeMarkers);
@@ -228,6 +237,7 @@ export const Minimap = () => {
         <g transform={`scale(${view.k.toFixed(3)}) translate(${(-view.x).toFixed(2)} ${view.z.toFixed(2)})`}>
           <District map={map} city={city} window={window} />
           {player.floor && <FloorPlan floor={player.floor} />}
+          {searchArea && <SearchArea area={searchArea} k={view.k} />}
           {route && <RouteLine route={route} width={1.6 / view.k} prefix="minimap" />}
         </g>
         {waypoint && <Waypoint at={waypoint} view={view} />}
