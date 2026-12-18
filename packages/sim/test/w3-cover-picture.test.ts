@@ -150,6 +150,20 @@ describe("a W-3 gunner off its feet as it stands up for a burst (G-1481)", () =>
     }, 3);
   });
 
+  it("loaded staggered with its cover gone, it has none", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    until(sim, () => cover(g)?.phase === "peek", 12);
+    g.melee!.stagger = 1.5;
+    until(sim, () => g.cover === undefined, EXIT_COVER_TIME + 0.1);
+    expect(cover(g)?.phase).toBe("peek");
+    sim.calmForSave();
+    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
+    const twin = byKey(loaded, g.key!)!;
+    step(loaded);
+    expect(twin.cover).toBeUndefined();
+  });
+
   it("getting up from the floor, its cover does not come back", () => {
     offItsFeet((g, sim) => sim.world.addComponent(g, "rising", 0.5), 2);
   });
