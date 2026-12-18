@@ -4595,14 +4595,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
 - Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
 - Opis: Pasażer strzela zawsze z prawego okna (window-gunner.ts), a graczka w pościgu bywa zwykle po lewej: w scenariuszu Grafu 4 z 4 smug przechodziło przez własny radiowóz. Poprawka: okno po stronie graczki (windowOf ze znakiem strony). Znalezione przy weryfikacji 6c2.
-- Status: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (fix/g1530-g1531 PRZYJĘTE, PR po scaleniu #1850); wcześniej: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 decyzja użytkownika (AskUserQuestion): zacząć przed scaleniem #1850, na jego gałęzi, osobny PR po scaleniu.
 
 ### G-1531 Strzały wrogów trafiają cywilów i strażników na linii ognia
 - Ważność: S3 · Zasięg: AI walki: strzelcy piesi i strzały z okna radiowozu
 - Opis: hitscan bierze każdą postać z ciałem i zdrowiem; w AI nie ma kontroli ognia bratobójczego. Sonda: postać w połowie odcinka okno–graczka dostała 27 punktów z 3 strzałów. Do decyzji: sprawdzać linię przed strzałem (clearShot bez postaci) albo przyjąć jako zamierzone. Znalezione przy weryfikacji 6c2.
-- Status: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (fix/g1530-g1531 PRZYJĘTE, PR po scaleniu #1850); wcześniej: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 decyzja użytkownika: Tessen nie strzela przez swoich i unika cywili, gangi bez kontroli (docs/decyzje.md). Naprawa po scaleniu #1850 (window-gunner).
 
@@ -4901,6 +4901,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po holdsFire (fix/g1530-g1531) strażnik Tessenu, któremu cywil albo swój zasłania linię, nie strzela, ale też nie obchodzi celu: stoi w miejscu i trzyma żeton ataku. Brak kroku AI „obejdź, gdy linia zasłonięta”. Zgłoszenie autora poprawki G-1530/G-1531.
 - Status: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
+- Weryfikator G-1530/G-1531 (18.12): trzymany żeton ataku może odbierać ogień innym strażnikom; krok AI: obejście linii albo oddanie żetonu (ganger-fight.ts:56, ADR-0116 6c3).
 
 ### G-1586 NPC fixers lub clinic z combatant nie liczy się dla Tessenu jako cywil
 - Ważność: S4 · Zasięg: dyscyplina ognia Tessenu (po G-1531)
@@ -4915,6 +4916,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: height-under-nmpt niecala-0-2 -152,653
 - Wiersz topografii: T-425.
+
+### G-1588 Radiowozy nie strzelają w pościgu przy 12 m/s
+- Ważność: S3 · Zasięg: pościg policji W-3, auto graczki szybciej niż ok. 10 m/s
+- Opis: Sonda weryfikatora G-1530/G-1531 (scena Grafy, ziarno 3, 20 s): przy 6 m/s 11 strzałów z okna z 16-21 m, przy 12 m/s zero, tak samo na bazie ebcedb1e (stan sprzed zmiany). Prawdopodobnie kolumna nie nadąża albo traci graczkę z oczu (crewSight). Do sprawdzenia w etapach pościgu ADR-0116 (balans prędkości pościgu).
+- Status: zgłoszone
+- Pakiet właściciela: sim (systems/ai)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
