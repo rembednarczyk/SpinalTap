@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import type { Transform } from "@seki/core";
+import type { CarPose, StruckPose, Transform } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
@@ -121,6 +121,20 @@ describe("cover from the clips (ADR-0129)", () => {
     for (const a of ramp(EXIT).slice(0, 4)) frame(views, { ...STAND, cover: { amount: 1 - a, lateral: 0, low: true } });
     frame(views, STAND);
     expect(coverFrames(views.rigOf(1)!).length).toBeGreaterThan(0);
+  });
+
+  it("struck by a car on its way out of a low cover, the way out stops at once (G-1485)", () => {
+    const views = viewsOf();
+    const at = (amount: number): Transform => ({ ...STAND, cover: { amount, lateral: 0, low: true } });
+    for (const a of ramp(ENTER)) frame(views, at(a));
+    for (let i = 0; i < 10; i++) frame(views, at(1));
+    for (const a of ramp(EXIT).slice(0, 4)) frame(views, at(1 - a));
+    // The car's throw as the simulation sends it (`strike-run.ts`): carried on the bonnet, the old clip with it.
+    const car: CarPose = { act: "thrown", t: 0.05, yaw: 0, seat: { x: 0, y: 0, z: 0 }, floor: 0 };
+    const track = [{ t: 0, at: { x: 0, y: 0.97, z: 0 } }];
+    const struck: StruckPose = { kind: "wrap", phase: "carried", t: 0.05, track, hits: [], rest: { at: { x: 0, y: 0.15, z: 4 }, yaw: 0, t: 2 }, up: 3, spin: 0, fatal: false };
+    frame(views, { ...STAND, car, struck });
+    expect(coverFrames(views.rigOf(1)!)).toEqual([]);
   });
 
   it("the preview takes the followed figure in behind the cover, turned with her back to it, and out", () => {
