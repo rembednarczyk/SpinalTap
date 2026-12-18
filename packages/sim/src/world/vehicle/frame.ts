@@ -48,13 +48,21 @@ export const qnormalize = (q: Quat): Quat => {
   return { w: q.w / l, x: q.x / l, y: q.y / l, z: q.z / l };
 };
 
-/** A body-frame vector in the world. */
-export const toWorld = (q: Quat, v: V3): V3 => {
-  // v + 2 u × (u × v + w v), u the quaternion's vector part.
-  const u = v3(q.x, q.y, q.z);
-  const t = scale(cross(u, v), 2);
-  return add(add(v, scale(t, q.w)), cross(u, t));
+/**
+ * `v` turned by the unit quaternion (w, x, y, z): v + t w + u × t, t = 2 u × v, u = (x, y, z). Written out, one vector
+ * made instead of five (G-1486: it turns every contact's impulse and every point of the body each substep), and
+ * `add(add(v, scale(t, w)), cross(u, t))` to the bit, as `pointAt`.
+ */
+const turned = (w: number, x: number, y: number, z: number, v: V3): V3 => {
+  const { x: vx, y: vy, z: vz } = v;
+  const tx = (y * vz - z * vy) * 2;
+  const ty = (z * vx - x * vz) * 2;
+  const tz = (x * vy - y * vx) * 2;
+  return v3(vx + tx * w + (y * tz - z * ty), vy + ty * w + (z * tx - x * tz), vz + tz * w + (x * ty - y * tx));
 };
+
+/** A body-frame vector in the world. */
+export const toWorld = (q: Quat, v: V3): V3 => turned(q.w, q.x, q.y, q.z, v);
 
 /**
  * Where a point of a body at `pos` turned by `q` is in the world, `local` in its frame, written into `out`:
@@ -73,7 +81,7 @@ export const pointAt = (pos: V3, q: Quat, local: V3, out: V3): V3 => {
 };
 
 /** A world vector in the body's frame. */
-export const toBody = (q: Quat, v: V3): V3 => toWorld({ w: q.w, x: -q.x, y: -q.y, z: -q.z }, v);
+export const toBody = (q: Quat, v: V3): V3 => turned(q.w, -q.x, -q.y, -q.z, v);
 
 /** Turns `q` by the world angular velocity `w` over `dt` (first order, renormalized). */
 export const integrate = (q: Quat, w: V3, dt: number): Quat => {
