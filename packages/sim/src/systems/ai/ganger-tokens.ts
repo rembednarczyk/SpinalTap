@@ -1,5 +1,6 @@
-import { MOST_STRIDE, type Vec3, attackTokensFor } from "@seki/core";
+import { type EntityId, MOST_STRIDE, type Vec3, attackTokensFor } from "@seki/core";
 import { difficultyOf } from "../../world/difficulty";
+import { lowerFlag, raiseFlag } from "../../world/domain-ops";
 import type { World } from "miniplex";
 import type { SimContext } from "../../world/context";
 import { SIM_HZ } from "../../step-rate";
@@ -14,6 +15,10 @@ import { aside, novice, probed, tacticOf } from "./ganger-tactic";
  * held its token `TOKEN_HOLD` seconds takes it over. One without a token holds its fire and
  * steps round her until it stands `SPREAD` off the nearest holder's bearing, so a group parts
  * to the sides instead of firing from one line.
+ * A patrol car's passenger firing from its window (ADR-0116 stage 6c2) is no entity: its token is a flag of the
+ * domain (`tessen-window:<id>@<since>`), in the same pool. A gunner on foot counts the cars' tokens against the
+ * limit and takes one over as it takes a gunner's; a car takes only by the same rules, and holds its token while it
+ * may fire (`window-gunner.ts`).
  */
 
 /** Gunners firing at her at once on Normal; the difficulty's `npcPressure` sets it (stage 5: Story 1, Hard 3). */
@@ -47,6 +52,57 @@ const flat = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.z - b.z);
 const holders = (world: World<Entity>, tick: number, self: Entity): Entity[] =>
   [...world.with("ai")].filter((g) => g !== self && holdsToken(g, tick)).sort((a, b) => a.id - b.id);
 
+/** A token held outside an entity: a patrol car's window (stage 6c2), from the step `since`; a flag of the domain, so a save keeps it. */
+export const WINDOW_PREFIX = "tessen-window:";
+
+export const windowFlag = (id: EntityId, since: number): string => `${WINDOW_PREFIX}${id}@${since}`;
+
+/** The cars holding a token, from the flags: each one's id, the step it took it at, and its flag. */
+export const windowTokens = (flags: readonly string[]): { readonly id: EntityId; readonly since: number; readonly flag: string }[] =>
+  flags.flatMap((flag) => {
+    if (!flag.startsWith(WINDOW_PREFIX)) return [];
+    const [id, since] = flag.slice(WINDOW_PREFIX.length).split("@").map(Number);
+    return [{ id: id!, since: since!, flag }];
+  });
+
+/** A holder of a token of the pool: a gunner's or a car's, where it is (null for a car with no body now) and since when. */
+interface Holder {
+  readonly id: EntityId;
+  readonly at: Vec3 | null;
+  readonly since: number;
+  readonly drop: () => void;
+}
+
+/** Every holder but `self`: the gunners in creation order, then the cars by their flags. */
+const pool = (ctx: SimContext, self: EntityId): Holder[] => {
+  const cars = windowTokens(ctx.state.domain.flags).filter((w) => w.id !== self);
+  const bodies = cars.length === 0 ? [] : ctx.world.with("car").entities;
+  return [
+    ...[...ctx.world.with("ai")]
+      .filter((g) => g.id !== self && holdsToken(g, ctx.tick))
+      .sort((a, b) => a.id - b.id)
+      .map((g) => ({ id: g.id, at: g.position, since: g.ai!.tactic!.token!.since, drop: () => delete g.ai!.tactic!.token })),
+    ...cars.map((w) => ({ id: w.id, at: bodies.find((e) => e.id === w.id)?.position ?? null, since: w.since, drop: () => lowerFlag(ctx, w.flag) })),
+  ];
+};
+
+/**
+ * Whether `self`, `mine` m from the player at `her`, may take a token now: a free one, or the farthest holder's that
+ * has held it `TOKEN_HOLD` and is `TAKEOVER_NEARER` farther off, which it loses.
+ */
+const freeToken = (ctx: SimContext, self: EntityId, mine: number, her: Vec3): boolean => {
+  const others = pool(ctx, self);
+  if (others.length < attackTokensFor(difficultyOf(ctx).npcPressure)) return true;
+  const held = Math.round(TOKEN_HOLD / ctx.dt);
+  const far = (h: Holder): number => flat(h.at!, her);
+  const yields = others
+    .filter((h) => h.at !== null && ctx.tick - h.since >= held && far(h) > mine + TAKEOVER_NEARER)
+    .sort((a, b) => far(b) - far(a) || a.id - b.id)[0];
+  if (!yields) return false;
+  yields.drop();
+  return true;
+};
+
 /**
  * Whether `self`, `distance` from the player at `her`, fires this step: it keeps its token, takes a
  * free one, or takes over the farthest holder's that has held it long enough and is farther off.
@@ -59,18 +115,22 @@ export const takeToken = (ctx: SimContext, self: Entity, her: Vec3): boolean => 
     return true;
   }
   delete t.token;
-  const others = holders(ctx.world, ctx.tick, self);
-  if (others.length >= attackTokensFor(difficultyOf(ctx).npcPressure)) {
-    const mine = flat(self.position, her);
-    const held = Math.round(TOKEN_HOLD / ctx.dt);
-    const yields = others
-      .filter((g) => ctx.tick - g.ai!.tactic!.token!.since >= held && flat(g.position, her) > mine + TAKEOVER_NEARER)
-      .sort((a, b) => flat(b.position, her) - flat(a.position, her) || a.id - b.id)[0];
-    if (!yields) return false;
-    delete yields.ai!.tactic!.token;
-  }
+  if (!freeToken(ctx, self.id, flat(self.position, her), her)) return false;
   t.token = { since: ctx.tick, last: ctx.tick };
   return true;
+};
+
+/** Whether the car `id` at `at` may fire from its window at her at `her` this step: it keeps its token or takes one (stage 6c2). */
+export const takeWindowToken = (ctx: SimContext, id: EntityId, at: Vec3, her: Vec3): boolean => {
+  if (windowTokens(ctx.state.domain.flags).some((w) => w.id === id)) return true;
+  if (!freeToken(ctx, id, flat(at, her), her)) return false;
+  raiseFlag(ctx, windowFlag(id, ctx.tick));
+  return true;
+};
+
+/** The car `id` may fire no more: its token goes back to the pool. */
+export const dropWindowToken = (ctx: SimContext, id: EntityId): void => {
+  for (const w of windowTokens(ctx.state.domain.flags)) if (w.id === id) lowerFlag(ctx, w.flag);
 };
 
 /** The bearing of `p` round the player at `her`. */
