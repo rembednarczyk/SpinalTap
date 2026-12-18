@@ -4764,7 +4764,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
 - Ważność: S3 · Zasięg: Podzamcze, (976; 778), jeden budynek
 - Opis: Kontrola height-under-nmpt (G-1548, PR #1865): LoD1 20,1 m, NMPT p50 30,0 m, 91% oczek obrysu na 28–40 m (płaski dach), NMT płaski. Prawdopodobnie zły dobór obrysu LoD1. Przegląd kuratora 18.12.
-- Status: w naprawie (18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Status: w PR #1870; wcześniej: w naprawie (18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 poprawka 223d98bc+b39baca5 (worktree agent-aa4e0998df78a671b): próg LOD1_MAX_CHANGE tylko dla wysokości z building:levels; Czwartek 20 30,0 m (NMPT 30,0), 10 budynków w 6 kaflach bliżej NMPT. Bramki 7/7, dowód OK. Kurator w toku.
 - 18.12 kurator ZGODNE Z UWAGAMI (k1560-raport): 10 budynków potwierdza NMPT, Probostwo 19 +1,7 m (G-1572); props.json deterministycznie; T-421 (T-407 zajęty); kontrola lod1-over-nmpt jako G-1573.
@@ -4829,7 +4829,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1570 Skan furniture-in-car-lane przedłuża ostatni odcinek trasy za ślepy koniec ulicy
 - Ważność: S4 · Zasięg: skan glitchy
 - Opis: Odległość od pasa aut liczona z przedłużeniem końcowego odcinka, więc element za ślepym końcem ulicy (szafka przy Słowikowskiego) wychodzi jako stojący na pasie; fałszywy alarm skanu, znaleziony przy G-1551.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1571 scan:tiles z częściowym zbiorem kafli pada w kontrolach contract-* na brakującym chunku
