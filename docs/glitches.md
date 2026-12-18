@@ -2670,6 +2670,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 9.12: odtworzone lokalnie poza CI. Grupa „the city in TPP” w npr-perf przekracza 90 s w `beforeAll` na main ffc4e2fe przy obciążeniu maszyny 1,4 (raport B3c3, #1494), a także u autorów #1480 przy obciążeniu 6–10. W CI te same grupy przechodzą (#1480, #1494). Wolny rozruch nie wymaga więc przeciążonej maszyny, więc do śladu rozruchu wystarczy przebieg lokalny.
 - 18.12 #1829 (run 50251448873, job 154988221021): smoke.spec.ts:108 IndexedDB padł 2/2 na waitForFunction screen=playing (90 s), quicksave flaky w tym samym shardzie. Naprawa zlecona 18.12.
 - 18.12 pomiar (fix/g1121-rozruch): ładowanie Start→playing 22,7 → 13,1 s po a26d1694 (clear nie przebudowuje miasta). Zostaje faza tytułu ok. 20 s: pierwsza klatka to jedno zadanie 16–19 s (MapCity.flush buduje wszystkie komórki naraz, queue.all przed pierwszym update). Smoke beforeAll pada lokalnie także na main przy load ok. 3 na kliknięciu Start. Dalsza poprawka (budowa tła tytułu plastrami albo w START_REACH) do decyzji wyglądu.
+- 18.12 decyzja użytkownika: tło tytułu tylko komórki w kadrze (START_REACH), docs/decyzje.md.
 
 ### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
