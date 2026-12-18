@@ -36,6 +36,12 @@ const model = (key: string, x: number, z: number, yaw: number, up?: number): Str
   return { prop: "room-detail", x: p.x, y: CAR_WASH_PLACE.y + up, z: p.z, yaw, variant: roomDetailShape(key) };
 };
 
+/** A model of the wash only drawn, no solid under it, on the drawn paving over the ground: a centimetre thick, it sat whole in it (G-1490). */
+const laid = (key: string, x: number, z: number, yaw: number): StreetPropItem => {
+  const item = model(key, x, z, yaw);
+  return { ...item, y: surfaceY(item.x, item.z) };
+};
+
 /**
  * The odds and ends of ADR-0096 by shape (`CLUTTER_SHAPES`): a barrier with its solid on the ground as the furniture,
  * what is only drawn on the drawn paving, which stands over the ground where the street lifts it (G-1479).
@@ -65,13 +71,13 @@ export const CAR_WASH_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   // The wash: the gantry where its legs' solids stand, the bay's floor from its drain, the machine room's yard wall,
   // the chemistry against its west wall in the bay, the payment post at the way in, the canopy's tubes.
   model("rd-cw-gantry", 12.5, 30.5, 0),
-  model("rd-cw-bay", BAY_DRAIN.x, BAY_DRAIN.z, 0),
+  laid("rd-cw-bay", BAY_DRAIN.x, BAY_DRAIN.z, 0),
   model("rd-cw-machine", 18, 35, 0),
   model("rd-cw-chem", 15, 27, -Math.PI / 2),
   model("rd-cw-pay", 6.8, 32.6, Math.PI),
   model("rd-cw-tubes", 11.6, 30.5, 0, 4.27),
   // What the courier left round his feet.
-  model("rd-cw-courier", COURIER_SPOT.x + 0.3, COURIER_SPOT.z + 0.3, 0),
+  laid("rd-cw-courier", COURIER_SPOT.x + 0.3, COURIER_SPOT.z + 0.3, 0),
   // The yard's east side: the container from the machine room's corner, the barrier to the footway, the gap between.
   piece("container", YARD_EAST.x, YARD_EAST.container, Math.PI / 2, 0),
   odd(CLUTTER.railings[1][0], YARD_EAST.x, YARD_EAST.barrier, Math.PI / 2),
