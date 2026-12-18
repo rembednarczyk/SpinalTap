@@ -179,12 +179,16 @@ export interface TreeSizing {
  * surface model sizes them, so GUGiK neither adds a tree nor takes one). A GUGiK height that would
  * hang the drawn crown over a lamp's lantern is not taken (G-267): the lamps stood by the crowns the
  * surface model sized, and a crown a metre taller or wider buried three lights of Krakowskie and
- * Podzamcze in its leaves; the tree keeps the surface model's size.
+ * Podzamcze in its leaves; the tree keeps the surface model's size, but only where that size takes
+ * the lantern out of the crown in the scan's measure (T-405): a tree it leaves the light buried in,
+ * or one whose light the scan does not find, keeps GUGiK's height.
  */
 export const furnitureTreeVariant = (site: Site, p: Pt, seed: number, tags: Tags | undefined, sizing?: TreeSizing): number => {
   const species = treeSpeciesOf(tags);
   const measured = measureTree(site, p, tags, cityChms(), OFF_ROOF, sizing?.trees);
   const v = treeVariant(site, p, seed, species, measured?.height ?? null);
-  if (measured?.from !== "gugik" || !sizing?.lanterns.inCrown(p, site.heightAt(p), v)) return v;
-  return treeVariant(site, p, seed, species, measureTree(site, p, tags)?.height ?? null);
+  const foot = site.heightAt(p);
+  if (measured?.from !== "gugik" || !sizing?.lanterns.inCrown(p, foot, v)) return v;
+  const surface = treeVariant(site, p, seed, species, measureTree(site, p, tags)?.height ?? null);
+  return sizing.lanterns.inCrown(p, foot, surface) ? v : surface;
 };

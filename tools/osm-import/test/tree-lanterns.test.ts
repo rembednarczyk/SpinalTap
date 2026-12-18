@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
 import { TREE_KIND, measuredTreeVariant, treeSpecies } from "../../../packages/core/src/world/trees.ts";
@@ -7,10 +9,34 @@ import { LUBLIN_CHUNKS } from "../../../packages/sim/src/content/lublin";
 import { GugikTrees, loadGugikTrees } from "../../gugik/src/trees.ts";
 import { Site } from "../src/props-site.ts";
 import { furnitureTreeVariant, measureTree } from "../src/tree-heights.ts";
-import { CROWN_PROFILE, CROWN_STEP, LAMP_LIGHTS, Lanterns } from "../src/tree-lanterns.ts";
+import { REPO } from "../src/paths.ts";
+import { CROWN_BAND, CROWN_SILHOUETTE, LAMP_LIGHTS, Lanterns } from "../src/tree-lanterns.ts";
 
-/** The scan's band round a lantern's height (`lamp-crown.ts`, model units). */
-const BAND = 0.35;
+/**
+ * The crown's reach of a model as the scan reads it (`lamp-crown.ts`: the farthest vertex within the
+ * band of a height), as `CROWN_SILHOUETTE` holds it: from each height where it changes (to 1 mm), the
+ * reach rounded up to 1 mm, 0 over the top.
+ */
+const silhouette = (p: ArrayLike<number>): number[] => {
+  const pts: (readonly [number, number])[] = [];
+  for (let i = 0; i < p.length; i += 3) pts.push([p[i + 1]!, Math.hypot(p[i]!, p[i + 2]!)]);
+  pts.sort((a, b) => a[0] - b[0]);
+  const edges = [...new Set(pts.flatMap(([y]) => [y - CROWN_BAND, y + CROWN_BAND]))].sort((a, b) => a - b);
+  const out: number[] = [];
+  let [lo, hi] = [0, 0];
+  for (let k = 0; k < edges.length; k++) {
+    // The reach between this edge and the next: the vertices within the band of their middle.
+    const mid = k + 1 < edges.length ? (edges[k]! + edges[k + 1]!) / 2 : Infinity;
+    while (lo < pts.length && pts[lo]![0] <= mid - CROWN_BAND) lo++;
+    while (hi < pts.length && pts[hi]![0] < mid + CROWN_BAND) hi++;
+    let r = 0;
+    for (let i = lo; i < hi; i++) r = Math.max(r, pts[i]![1]);
+    const [from, reach] = [Math.round(edges[k]! * 1000) / 1000, Math.max(0, Math.ceil(r * 1000 - 1e-9) / 1000)];
+    if (out.length && out[out.length - 2] === from) out[out.length - 1] = Math.max(out[out.length - 1]!, reach);
+    else if (out[out.length - 1] !== reach) out.push(from, reach);
+  }
+  return out;
+};
 
 describe("the lamps' lanterns against the trees' drawn crowns (G-267, PR #1824)", () => {
   it("holds the renderer's lights of every standing lamp", () => {
@@ -21,20 +47,10 @@ describe("the lamps' lanterns against the trees' drawn crowns (G-267, PR #1824)"
     }
   });
 
-  it("holds each species' drawn crown, its reach rounded up to 0.1 m at every step", () => {
-    CROWN_PROFILE.forEach((steps, species) => {
-      const p = tree(species).positions;
-      const reach = (k: number): number => {
-        let r = 0;
-        for (let i = 0; i < p.length; i += 3) if (p[i + 1]! >= k * CROWN_STEP - BAND && p[i + 1]! < (k + 1) * CROWN_STEP + BAND) r = Math.max(r, Math.hypot(p[i]!, p[i + 2]!));
-        return r;
-      };
-      for (let k = 0; k < steps.length + 2; k++) {
-        const table = steps[k] ?? 0;
-        expect(table, `${species} step ${k}`).toBeGreaterThanOrEqual(reach(k) - 1e-9);
-        expect(table - reach(k), `${species} step ${k}`).toBeLessThan(0.1);
-      }
-    });
+  it("holds each species' drawn crown as the scan reads it, at every height", () => {
+    const drawn = CROWN_SILHOUETTE.map((_, species) => silhouette(tree(species).positions));
+    if (process.env.CROWNS_WRITE) writeFileSync(join(REPO, "tools/osm-import/src/tree-crowns.json"), `{"species": [\n${drawn.map((d) => JSON.stringify(d)).join(",\n")}\n]}\n`);
+    expect(CROWN_SILHOUETTE).toEqual(drawn);
   });
 
   it("finds a lantern in a crown by its height and reach: a road lamp's under a lime, over a seedling", () => {
@@ -72,6 +88,22 @@ describe("the lamps' lanterns against the trees' drawn crowns (G-267, PR #1824)"
       expect(new Lanterns([lamp]).inCrown(p, city.heightAt(p), dark), `${p.x}`).toBe(true);
       expect(lit, `${p.x}`).toBe(nmpt);
       expect(dark, `${p.x}`).toBe(gugikV);
+    }
+  });
+
+  // Two trees PR #1824's first rule gave back the surface model's size for nothing (T-405): the scan does not find the
+  // pole's lantern in the crown GUGiK grew by Krakowskie, and the road lamp's by Podzamcze stays in the crown at either size.
+  const unhelped = [
+    { lamp: { prop: "lamp-modern-pole", x: 19.8, y: -1.07, z: 64.4, yaw: 0.08, variant: 11600 }, tree: { x: 24.8, z: 62.6 }, gugik: 61706, nmpt: 61685, buried: false },
+    { lamp: { prop: "lamp-road", x: 708, y: -20.87, z: 490.7, yaw: -1.41, variant: 57663 }, tree: { x: 707.5, z: 491.5 }, gugik: 64604, nmpt: 64479, buried: true },
+  ] as const;
+
+  it("keeps GUGiK's size of a tree the surface model's would not take a lantern out of (T-405)", () => {
+    for (const { lamp, tree: p, gugik: gugikV, nmpt, buried } of unhelped) {
+      const lanterns = new Lanterns([lamp]);
+      expect(lanterns.inCrown(p, city.heightAt(p), gugikV), `${p.x}`).toBe(buried);
+      expect(lanterns.inCrown(p, city.heightAt(p), nmpt), `${p.x}`).toBe(buried);
+      expect(furnitureTreeVariant(city, p, treeSpecies(nmpt), undefined, { trees: gugik, lanterns }), `${p.x}`).toBe(gugikV);
     }
   });
 });

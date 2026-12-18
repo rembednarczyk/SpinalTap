@@ -3,14 +3,16 @@
  * `lamp-in-crown` finds a light buried in the leaves by the renderer's models. The import does not
  * read those models (they need `@seki/core`, which its node does not resolve), so it holds their
  * measures here, kept equal to the renderer's by `tree-lanterns.test.ts`: the lights of each standing
- * lamp and how far each species' crown reaches at each height. It reads a crown a little wider than
- * the scan (its full reach, not 0.85 of it, and the whole band round each step), so a crown this
- * clears the scan clears too.
+ * lamp and how far each species' crown reaches at each height. It reads a crown as the scan does
+ * (0.85 of its reach, off the trunk), so a tree's size is chosen by what the scan finds (T-405).
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
 import type { StreetPropItem, StreetPropKind } from "../../../packages/core/src/world/city-geo.ts";
 import { treeScale, treeSpecies, treeSpread } from "../../../packages/core/src/world/trees.ts";
 import type { Pt } from "./geometry.ts";
+import { REPO } from "./paths.ts";
 
 /** The lights of the standing lamps at size 1 (m, across, up, ahead of the lamp's yaw): `prop-lamps.ts`. */
 export const LAMP_LIGHTS: Readonly<Partial<Record<StreetPropKind, readonly (readonly [number, number, number])[]>>> = {
@@ -30,26 +32,35 @@ export const LAMP_LIGHTS: Readonly<Partial<Record<StreetPropKind, readonly (read
   "lamp-park": [[0, 3.92, 0]],
 };
 
-/** The height of a step of `CROWN_PROFILE` (m at size 1). */
-export const CROWN_STEP = 0.5;
+/** The scan's band round a lantern's height in which a crown's reach is read (model units, `lamp-crown.ts`). */
+export const CROWN_BAND = 0.35;
+/** The scan's inside: nearer the trunk than this share of the crown's reach. */
+const INSIDE = 0.85;
+/** The scan's trunk (model units): no crown nearer than this. */
+const TRUNK = 0.3;
 
 /**
  * How far each species' drawn crown (`prop-green.ts`: lime, maple, horse chestnut, oak, poplar)
- * reaches from its trunk at size 1, step by `CROWN_STEP` up from its foot (m, rounded up): the
- * farthest vertex within the scan's band (0.35 m) of the step, nothing over the last.
+ * reaches at size 1 as the scan reads it at a height over the tree's foot: the farthest vertex
+ * within `CROWN_BAND` of that height. Per species, pairs of the height (m, to 1 mm) from which a
+ * reach (m, rounded up to 1 mm) holds, up to the next pair's; the last reach is 0
+ * (`tree-crowns.json`, written by `tree-lanterns.test.ts` with `CROWNS_WRITE=1`).
  */
-export const CROWN_PROFILE: readonly (readonly number[])[] = [
-  [0.3, 0, 0, 0.4, 0.4, 0.4, 1.3, 2, 2.6, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.7, 2.3, 1.5, 1.3, 0.5],
-  [0, 0.3, 0.4, 0.4, 0.4, 1.4, 2.3, 2.6, 2.8, 3.1, 3.4, 3.4, 3.4, 3.4, 3.4, 3.2, 1.9, 1.6],
-  [0, 0, 0.4, 0.4, 0.3, 1.4, 2.6, 3, 3.3, 3.4, 3.4, 3.4, 3.3, 3.2, 2.9, 2.6, 2.1, 1.7],
-  [0, 0, 0.5, 0.6, 0.8, 0.8, 1.4, 3.2, 4.2, 4.5, 4.5, 4.5, 4.5, 4.4, 4, 3.4, 3, 2.5, 2.4, 2.1],
-  [0, 0, 0.5, 0.5, 0.5, 0.3, 0.4, 1.5, 2.5, 2.8, 3.2, 3.2, 3.2, 3.2, 3.2, 3.2, 3.2, 3.2, 3.1, 2.9, 2.5, 1.6, 1.5, 1.2, 0.6],
-];
+export const CROWN_SILHOUETTE: readonly (readonly number[])[] = JSON.parse(readFileSync(join(REPO, "tools/osm-import/src/tree-crowns.json"), "utf8")).species;
 
-const WIDEST = Math.max(...CROWN_PROFILE.flat());
+const WIDEST = Math.max(...CROWN_SILHOUETTE.flatMap((s) => s.filter((_, i) => i % 2 === 1)));
 
 /** A species' crown's reach at `rel` metres over its foot at size 1; 0 under it and over its top. */
-const reachAt = (species: number, rel: number): number => (rel < 0 ? 0 : (CROWN_PROFILE[species]?.[Math.floor(rel / CROWN_STEP)] ?? 0));
+const reachAt = (species: number, rel: number): number => {
+  const s = CROWN_SILHOUETTE[species] ?? [];
+  let [lo, hi] = [0, s.length / 2];
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (s[2 * mid]! <= rel) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo === 0 ? 0 : s[2 * lo - 1]!;
+};
 
 type Light = { readonly x: number; readonly y: number; readonly z: number };
 
@@ -67,11 +78,14 @@ export class Lanterns {
     }
   }
 
-  /** Whether a lantern hangs in the drawn crown of the tree `variant` at p, its foot at `foot` (m). */
+  /** Whether a lantern hangs in the drawn crown of the tree `variant` at p, its foot at `foot` (m), as the scan finds it. */
   inCrown(p: Pt, foot: number, variant: number): boolean {
     const size = treeScale(variant);
     const across = size * treeSpread(variant);
     const species = treeSpecies(variant);
-    return this.grid.queryRadius(p.x, p.z, WIDEST * across).some((l) => Math.hypot(l.x - p.x, l.z - p.z) / across < reachAt(species, (l.y - foot) / size));
+    return this.grid.queryRadius(p.x, p.z, WIDEST * across).some((l) => {
+      const off = Math.hypot(l.x - p.x, l.z - p.z) / across;
+      return off > TRUNK && off < INSIDE * reachAt(species, (l.y - foot) / size);
+    });
   }
 }
