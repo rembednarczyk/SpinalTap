@@ -4426,7 +4426,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1489 flight-walk „keeps the flight's sides a wall” zależy od kolejności testów; część pchnięć zablokowana od 1. kroku
 - Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts
 - Opis: Weryfikator #1825 (18.12): uruchomiony sam (-t) test ma gracza przy spawnie (321,-65), bryły wiaduktu niewczytane, trajektorie inne w 57 z 220 pchnięć. W pełnym przebiegu część pchnięć ze strony -1 w odcinku 1 nie rusza w stronę osi (koniec -4,6 przy starcie -4), więc niczego nie sprawdza. Test powinien sam postawić gracza przy schodach i odrzucać pchnięcia bez kontaktu.
-- Status: zgłoszone
+- Status: w PR #1825; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1490 Rysowane modele room-detail na groundY w myjni (10 cm) i bramie (8 cm) mogą siedzieć w bruku
