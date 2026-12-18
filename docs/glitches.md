@@ -4488,8 +4488,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1505 Al. Unii Lubelskiej przy Targu pod Zamkiem węższa i przesunięta względem ortofoto
 - Ważność: S4 · Zasięg: Podwale, kafel 4_-1
 - Opis: Jezdnia w grze ma 10,5 m, na ortofoto ok. 13 m, i jest przesunięta; słupek Targ Pod Zamkiem 02 stoi przez to ok. 1,2 m na prawdziwej jezdni (krawędź jezdni gry ok. 1,5 m na zachód od krawężnika z ortofoto). Do dopisania przy T-397 (surowy import Podwala). Kurator, BDOT etap 2.
-- Status: zgłoszone (18.12)
+- Status: później; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- 18.12 pomiar: szerokość i oś jezdni zgodne z asfaltem na ortofoto (10,4-10,5 m wobec ok. 10 m). Różnica to betonowa zatoka autobusowa ok. 2,9 m (z -145..-88), której nie ma w OSM; w grze pas jest kostką square. Ortofoto 2025-04 sprzed przebudowy (opening_date 2026-06-01). Propozycja: ręczny obszar zatoki (jak BAY_SZKOLNA) po scaleniu BDOT etap 2 i decyzji kuratora: road czy square, i czy rysować wg zdjęcia sprzed przebudowy. Raport: scratchpad g1505-raport.md.
 
 ### G-1506 Ciek pod trawą znika z kafli (Czechówka)
 - Ważność: S3 · Zasięg: czechowka-0-1, czechowka-1-1, czechowka-1-0, podwale-1-1
@@ -4526,6 +4527,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1511 Stopień rysowanego bruku 7-9 cm w środku Placu Zamkowego
 - Ważność: S4 · Zasięg: Plac Zamkowy (stragany 5, 7, 18)
 - Opis: Pod kocami straganów 5, 7 i 18 kończy się rysowany bruk: stopień 7-9 cm w środku placu, koc leży nad krawędzią (do 7,6 cm). Dane mapy (pakiet tools). Znalezisko poboczne G-1503 r2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1512 Tablica szerokości dróg z ortofoto nieprzeliczana od #976
+- Ważność: S4 · Zasięg: import dróg, 7 dróg w dostępnych komórkach
+- Opis: Przeliczenie orto:widths dodałoby w komórkach z pamięci podręcznej 7 dróg (w1004768547, w1410899654, w1411192100, w154656415, w216204918, w227651579, w438384687). Pełne pnpm orto:widths nie działa offline: brak 13 komórek (krakowskie 6, stare-miasto 4, czechowka 3). Znalezisko poboczne G-1505.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
