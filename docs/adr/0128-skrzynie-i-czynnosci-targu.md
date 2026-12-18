@@ -28,6 +28,7 @@ Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytko
 1. `ActivityId`, tabela klipów i rekwizyt w obrazie, widoczne w trybie podglądu NPC.
 2. Rutyny tragarzy i zakupowiczów na jednym targu (propozycja: Plac Litewski), test `sim`, hash ręcznie.
 3. Czynności targowe wg odpowiedzi na pytanie 2.
+4. Stragan tragarza na Placu Litewskim z kartą lokacji (decyzja 17.12).
 
 ## Plan zmiany kontraktu (etap 1, 17.12)
 - `core/src/world/wave2.ts`: `ActivityId` += `"carry_bag" | "carry_box"`, `ACTIVITY_IDS` z 18 do 20 (bez „wake”, jak dotąd). `RenderPort.setActivity` i `ActivityOptions` bez zmian: ładunek to czynność.
@@ -49,6 +50,14 @@ Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytko
 - **Limity.** Bez nowych postaci: ci sami dwaj przechodnie placu (`PASSERSBY` 2), najwyżej 1 sprzedawca i 1 kupujący. Bez nowego rekwizytu i siatki, bez nowych klipów: wywołania rysowania i trójkąty telefonu bez zmian, budżety bez zmian.
 - **Hash i migawka.** Złoty hash podłogi testowej nie zależy od treści Lublina: bez zmiany. Scena `market-shopper-bag` (10:21) zostaje w porze noszenia, więc jej migawka się nie zmienia; nowej migawki etap nie dodaje.
 - **Test.** `sim`: od 12 sprzedawca stoi przy stoisku w `sell`, kupujący dochodzi tam w `browse` i odchodzi z torbą; rano bez zmian. `engine`: obie czynności mają klip z gestów i skończoną pozę.
+
+## Etap 4: stragan (18.12, decyzja użytkownika 17.12 „Tak, po 0128 e3”)
+- **Wzorzec.** Stoisko targowe jak na deptaku Lubartowskiej (`alchemia/deptak-stalls.ts`): model mapy `market-stall` (lada 2,1 × 0,5 m, 1,05 m, płótno na czterech słupkach 2,3 m, girlanda żarówek), sprzedawca 0,15 m za środkiem straganu, klient 1,3 m przed nim. Bez nowego modelu, rodzaju mebla ani kontraktu.
+- **Miejsce.** Stragan stoi wokół miejsca sprzedawcy z etapu 3 (przed ławką 2, `market-stall-seller`), frontem do alejki: środek (92,0; −52,5), front na południe. Skrzynie tragarza (`market-goods` kształt 2, bryła) przy wschodnim boku (93,75; −52,3), poza drogą tragarza z zachodu i poza otwartym tyłem; przy nich 3 drobiazgi `clutter` (rysowane). Stragan i skrzynie to bryły ulicy chunku `krakowskie-1-0` (`PLAC_LITEWSKI_FURNITURE`, na końcu listy, identyfikatory przed nimi bez zmiany), rysowane ze sceną karty `plac-litewski` (obszar od x 90).
+- **Kupujący.** 1 m przed sprzedawcą wypadałby w ladzie (0,45..0,95 m przed nim), więc `AT_STALL` = 1,45 m (1,3 m przed środkiem straganu, jak klienci deptaka).
+- **Zakres.** Odpowiedź 1A: handlują tylko NPC. Stragan nie jest sklepem gracza ani rozmową, więc bez nowego tekstu w `i18n` (punkt „Konsekwencje”). Sklep albo rozmowa przy straganie to nowy `ShopId` albo scenariusz sprzedawcy (ADR-0101), osobna decyzja.
+- **Hash i migawka.** Złoty hash podłogi testowej nie zależy od treści Lublina: bez zmiany. `SAVE_SCHEMA_VERSION` bez zmiany (bryły ulicy nie wchodzą do zapisu).
+- **Test.** `sim`: lada między sprzedawcą a kupującym, oboje co najmniej `BODY_RADIUS` od brył, bryły w ulicy chunku, scena je rysuje, posadzka placu pod narożnikami, odstęp od mebli mapy; testy handlu i noszenia w grze dalej dochodzą do celu.
 
 ## Pytania do użytkownika
 Odpowiedzi użytkownika (17.12): 1. A, skrzynie i torby noszą tylko NPC. 2. A, nowe czynności `sell` i `browse` z gestów po etapie 2.

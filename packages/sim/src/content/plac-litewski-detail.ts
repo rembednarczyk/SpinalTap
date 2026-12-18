@@ -1,6 +1,7 @@
-import { type StreetPropItem, roomDetailShape } from "@seki/core";
+import { CLUTTER, type StreetPropItem, roomDetailShape } from "@seki/core";
 import { WRECK_FOOT } from "./district-m0";
-import { surfaceY } from "./lublin/terrain";
+import { marketStall } from "./plac-litewski-market";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
 
 /*
@@ -27,6 +28,37 @@ const SKID: readonly (readonly [number, number, number])[] = [
   [150.9, -54.3, 0.95],
 ];
 
+/** The crates of the porter's stall (`market-goods` shape 2, `MARKET_GOODS` of `furniture.ts`). */
+const CRATES = 2;
+
+/**
+ * A piece in the frame of the porter's stall (`furniture.ts`: x across, z out of its front, the counter's side), turned
+ * with the stall by `turn`, at `height` there: the ground for furniture (as every street prop), the drawn paving for
+ * what is only drawn.
+ */
+const atStall = (prop: StreetPropItem["prop"], variant: number, x: number, z: number, turn = 0, height = groundY): StreetPropItem[] => {
+  const p = marketStall();
+  if (!p) return [];
+  const [c, s] = [Math.cos(p.yaw), Math.sin(p.yaw)];
+  const [wx, wz] = [Math.round((p.x + x * c + z * s) * 100) / 100, Math.round((p.z - x * s + z * c) * 100) / 100];
+  return [{ prop, x: wx, y: Math.round(height(wx, wz) * 100) / 100, z: wz, yaw: p.yaw + turn, variant }];
+};
+
+/**
+ * The porter's stall on the square (ADR-0128 stage 4, the card's market): the map's `market-stall` round the seller's
+ * spot before bench 2, its counter between him and his shopper, and the crates the porter carried in all morning stacked
+ * on its east side, off the way he comes in from the west and off its open back. Furniture: solids with the street's
+ * (`world-map.ts`), drawn with the scene.
+ */
+export const PLAC_LITEWSKI_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [...atStall("market-stall", 0, 0, 0), ...atStall("market-goods", CRATES, -1.75, -0.25)]);
+
+/** What the trade leaves by the crates (§14, a cluster of three within 1.2 m): flattened cartons, a bag of rubbish, a cup. Drawn only. */
+const STALL_LITTER: readonly (readonly [number, number, number, number])[] = [
+  [CLUTTER.boxes[0]!, -2.6, 0.15, 0.4],
+  [CLUTTER.bags[0]!, -2.5, -0.75, 1.2],
+  [CLUTTER.litter[0]!, -1.9, 0.75, 2.1],
+];
+
 /** On the square's paving, so placed on its first read (ADR-0115 B3b3b2c). */
 export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   // The wreck on its roof in its solid (`WRECK_BODY` of `district-m0.ts`), its driver's door open to the east.
@@ -49,4 +81,7 @@ export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   item("rd-c-bottles", 115.2, -39.6, 1.1),
   // Under Shiro's lamp: the sheets of his poems and his cup.
   item("rd-lit-poems", 97.9, -22.0, 0.2),
+  // The porter's stall and what lies by it (ADR-0128 stage 4), last, so every piece before it stays.
+  ...PLAC_LITEWSKI_FURNITURE,
+  ...STALL_LITTER.flatMap(([shape, x, z, turn]) => atStall("clutter", shape, x, z, turn, surfaceY)),
 ]);
