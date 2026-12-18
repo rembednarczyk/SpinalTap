@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { AIM_RISE } from "../character-poses";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
@@ -42,18 +43,19 @@ const aimShare = (rig: CharacterRig): number => {
   return clamp01(rig.drawn) * a * a * (3 - 2 * a);
 };
 
-/**
- * Seconds the hurt torso takes to straighten all the way: an NPC in a fight raises the gun in one
- * frame (`aim` 0 to 1), and straightened at once the torso turned 21° in it (G-1594).
- */
-const STRAIGHTEN_SECONDS = 0.15;
 const straight = new WeakMap<CharacterRig, number>();
 
-/** Eases how far the hurt torso straightens towards `aimShare`, by `dt / STRAIGHTEN_SECONDS` at most; once a frame, before the clips are laid. */
+/**
+ * Moves how far the hurt torso straightens towards `aimShare` by `AIM_RISE` a second at most, up
+ * and down; once a frame, before the clips are laid. An NPC in a fight raises the gun in one frame
+ * (`aim` 0 to 1), and straightened at once the torso turned 21° in it (G-1594). A shot's aim rising
+ * at `AIM_RISE` eases `aimShare` by less than that (12.4 a second at most), so the player's
+ * straightens with the gun, as it was (the user's decision of 18.12); and so does lowering it.
+ */
 export const easeStraighten = (rig: CharacterRig, dt: number): void => {
   const to = aimShare(rig);
   const was = straight.get(rig) ?? to;
-  straight.set(rig, was + Math.sign(to - was) * Math.min(Math.abs(to - was), dt / STRAIGHTEN_SECONDS));
+  straight.set(rig, was + Math.sign(to - was) * Math.min(Math.abs(to - was), dt * AIM_RISE));
 };
 
 /** How far the hurt torso straightens over the gun now (0..1, `easeStraighten`). */

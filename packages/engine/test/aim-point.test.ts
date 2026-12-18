@@ -143,25 +143,48 @@ describe("hurt, the gun still points at the aim point (G-1594, G-1608)", () => {
     }
   }, 60_000);
 
+  /**
+   * Two seconds lowered at `speed` (m/s), then the gun up at the point 10 m ahead: an NPC's in one
+   * frame (`aim` 1), or a shot's (`aimHold`, it rises at `AIM_RISE`). The torso's most turn a frame
+   * (degrees) over the last second lowered and over the half second raised, and the gun's degrees
+   * off the point in the frames after the one it came up in.
+   */
+  const raise = (hurt: number, speed: number, shot: boolean): { steady: number; up: number; off: number[] } => {
+    c.rig.hurt = hurt;
+    let [z, steady, up] = [0, 0, 0];
+    let was: Quaternion | null = null;
+    const off: number[] = [];
+    for (let i = 0; i < 75; i++) {
+      z += speed / 30;
+      const point = i < 60 ? null : new Vector3(0, 1.5, z + 10);
+      if (shot && point) c.rig.aimHold = 0.5;
+      step(i, z, speed, !shot && point ? 1 : 0, point);
+      c.rig.body.computeWorldMatrix(true);
+      const q = c.rig.body.absoluteRotationQuaternion.clone();
+      const turn = was ? 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(was, q)))) * DEG : 0;
+      was = q;
+      if (i >= 30 && i < 60) steady = Math.max(steady, turn);
+      if (i >= 60) up = Math.max(up, turn);
+      if (point && i > 60 && i < 64) off.push(offTarget(c, point));
+    }
+    return { steady, up, off };
+  };
+
   it("an NPC's aim up in one frame straightens the hurt torso over a few", async () => {
     await arm(c, "pistol");
-    c.rig.hurt = 1;
+    // Before: 21° in the frame it came up, the walk's own up to 5.5° a frame. At `AIM_RISE` it is
+    // over three frames, about as a shot's (8° standing, 13° on the move).
+    expect(raise(1, 0, false).up, "standing").toBeLessThan(11);
+    const walking = raise(1, 2.9, false);
+    expect(walking.up - walking.steady, "at 2.9 m/s, over the walk's own").toBeLessThan(9);
+  }, 60_000);
+
+  it.each(["pistol", "rifle"] as const)("%s: after a shot the hurt torso straightens with the gun, not after it", async (kind: Kind) => {
+    await arm(c, kind);
     for (const speed of [0, 2.9]) {
-      let [z, steady, up] = [0, 0, 0];
-      let was: Quaternion | null = null;
-      for (let i = 0; i < 75; i++) {
-        z += speed / 30;
-        step(i, z, speed, i < 60 ? 0 : 1, i < 60 ? null : new Vector3(0, 1.5, z + 10));
-        c.rig.body.computeWorldMatrix(true);
-        const q = c.rig.body.absoluteRotationQuaternion.clone();
-        const turn = was ? 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(was, q)))) * DEG : 0;
-        was = q;
-        if (i >= 30 && i < 60) steady = Math.max(steady, turn);
-        if (i >= 60) up = Math.max(up, turn);
-      }
-      // Before: 21° in the frame it came up, the walk's own up to 5.5° a frame.
-      if (speed === 0) expect(up, "standing").toBeLessThan(5.5);
-      else expect(up - steady, `at ${speed} m/s, over the walk's own`).toBeLessThan(4);
+      const fine = raise(0, speed, true).off;
+      // Straightened over 0.15 s, the gun was 25° and 12° off two frames after the shot, 13° and 4.5° straightened with it.
+      raise(1, speed, true).off.forEach((off, i) => expect(off, `${speed} m/s, frame ${i + 1}`).toBeLessThan(fine[i]! + 6));
     }
   }, 60_000);
 });
