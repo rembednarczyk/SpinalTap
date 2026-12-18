@@ -4741,6 +4741,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 - 18.12 decyzja użytkownika: obniżyć stopy w pozie Driving.
+- 18.12 pomiar (scratchpad g1557/): poza w packages/engine/src/renderer/clips/car-seat-pose.ts leg(), udo 10° w górę, goleń 8°; pięta dziś 7,8 cm pod biodrem. Pięta 15–20 cm (goleń 16–22°) wchodzi 2–8 cm w podłogi Kozła, Datsuna (0,21 m), Porsche i Tessena (rampa pedałów). Warianty: A goleń 16–22° + przebudowa 4 kabin (podłoga 0,13–0,15, siedzisko 0,19–0,20, rampa za piętą), B udo 22–25° w górę, C goleń 12° (pięta 11 cm, mieści się dziś). Czeka na decyzję użytkownika. Poboczne: pośladki 2–4,6 cm w siedziskach Porsche sedan, Datsuna, Kozła #1864 sedan/taxi; stopy w podłodze Kozła van 0,5 cm i delivery 4,6 cm na main.
 
 ### G-1558 Środek siedziska Kozła GT w kolorze wykładziny zamiast skóry
 - Ważność: S4 · Zasięg: veh-koziol-hi, widok przez otwarte drzwi
