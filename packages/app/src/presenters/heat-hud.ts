@@ -67,7 +67,11 @@ export class HeatHud implements HudPart {
 
   /** Heat on and not searching, or someone fighting the player. */
   get hunted(): boolean {
-    if (this.heat && this.heat.level > 0 && !this.heat.searching) return true;
+    return (this.heat !== null && this.heat.level > 0 && !this.heat.searching) || this.engaged;
+  }
+
+  /** An observer alerted on the player: the fight itself, the heat aside. */
+  get engaged(): boolean {
     for (const o of this.observers.values()) if (o.state === "alerted") return true;
     return false;
   }
