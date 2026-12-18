@@ -73,6 +73,22 @@ describe("a W-3 gunner's cover in the picture (ADR-0129 stage 2)", () => {
     expect(g.cover).toBeUndefined();
   });
 
+  it("held in a grab behind its cover, it has none at once (G-1480)", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    sim.session.takedown = { target: g.id, phase: "grab", left: 10, lethal: null, finish: 1, health: sim.player()!.health!.current };
+    step(sim);
+    expect(g.cover).toBeUndefined();
+  });
+
+  it("knocked out behind its cover, it has none at once, no way out played (G-1480)", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    g.unconscious = true;
+    step(sim);
+    expect(g.cover).toBeUndefined();
+  });
+
   it("loaded behind its cover, it is drawn in it, not on its way in again", () => {
     const { sim, g } = hall(7);
     until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1 && (g.posture?.amount ?? 0) >= 1, 12);
