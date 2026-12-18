@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1498 Osłona w obrazie gaśnie w czasie ogłuszenia, choć postać zostaje w kucu
+- Ważność: S4 · Zasięg: sim cover-system i ganger-ai-system think (stagger), ADR-0129
+- Opis: Weryfikator G-1481 (18.12): przy ogłuszeniu wręcz think wraca przed easeCover, kuc stoi, a cover-system dalej zmniejsza t; obraz wychodzi zza osłony, postać wciąż w kucu. Tak samo na main 0ce5bbd3.
+- Status: naprawione (18.12, 1835 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12: PRZYJĘTE, wcielone do PR #1835 (be8f10f0).
+
+### G-1481 Wczytanie zapisu w fazie peek: obraz skacze z częściowej osłony do żadnej
+- Ważność: S4 · Zasięg: ADR-0129 e2, wczytanie gry
+- Opis: Weryfikator #1823: komponent cover poza zapisem odtwarza się tylko z fazy hide; w peek go nie ma, przy wejściu t = kuc zamiast wartości sprzed zapisu. Różnica poniżej 0,4 s.
+- Status: naprawione (18.12, 1835 scalony); wcześniej: w PR #1835; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-1486 vehicle-righting-solids „high-centred on a 0.3 m ridge…” 15,7 s, 78% limitu 20 s
 - Ważność: S3 · Zasięg: packages/sim/test/vehicle-righting-solids.test.ts, CI Unit test time
 - Opis: 18.12 #1819 (tylko skrypty) na d234c43d: test przekracza próg 75% przy tempie main. Kolejny po G-1483 i G-1484 test na granicy; do przyspieszenia (ADR-0083), bez podnoszenia limitu.
