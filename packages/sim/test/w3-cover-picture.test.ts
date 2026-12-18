@@ -167,4 +167,22 @@ describe("a W-3 gunner off its feet as it stands up for a burst (G-1481)", () =>
   it("getting up from the floor, its cover does not come back", () => {
     offItsFeet((g, sim) => sim.world.addComponent(g, "rising", 0.5), 2);
   });
+
+  it("loaded getting up from the floor, its cover does not come back either", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    until(sim, () => cover(g)?.phase === "peek", 12);
+    sim.world.addComponent(g, "rising", 0.5);
+    step(sim);
+    sim.calmForSave();
+    const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
+    const twin = byKey(loaded, g.key!)!;
+    expect(twin.rising).toBeDefined();
+    for (let i = 0; i < SIM_HZ && cover(g)?.phase === "peek"; i++) {
+      step(sim);
+      step(loaded);
+      expect(twin.cover?.t ?? 0, `${i + 1} steps on`).toBe(g.cover?.t ?? 0);
+    }
+    expect(twin.rising).toBeUndefined();
+  });
 });
