@@ -19,6 +19,7 @@ import { advanceChasePlans } from "./chase-plan";
 import { attack, faceTowards } from "./ganger-fight";
 import { burstShot, sidestep } from "./ganger-tactic";
 import { spreadOut, takeToken } from "./ganger-tokens";
+import { easeCover, fightFromCover, holdsCover, seekCover } from "./ganger-cover";
 import { type AwarenessState } from "@seki/core";
 import {
   AWARENESS_STEP,
@@ -129,10 +130,16 @@ class GangerAgent {
   HasVictim = (): boolean => this.target.victim !== null;
   VictimInAttackRange = (): boolean => !!this.self && this.target.visible && this.target.distance <= this.self.ai.attackRange;
 
+  /** Holds a cover point (ADR-0089 stage 7a) while the player lives. */
+  HoldsCover = (): boolean => !!this.self && !!this.seen.player && holdsCover(this.self);
+  FightFromCover = (): State => (this.seen.player ? fightFromCover(this, this.walk, this.seen.player) : State.FAILED);
+
   /** Fires at her; nearer than its weapon's band it steps back as it fires (ADR-0089 stage 2). */
   ShootAtPlayer = (): State => {
     const { self, seen } = this;
     if (!seen.player) return State.FAILED;
+    // A cover point in reach first (ADR-0089 stage 7a): it walks there this step.
+    if (seekCover(this, seen.player)) return this.FightFromCover();
     const loaded = self?.combatant?.loaded ?? 0;
     const keepOff = self?.ai.keepOff;
     // A gunner fighting the player holds its weapon's band, fires in bursts and only with an
@@ -180,6 +187,8 @@ class GangerAgent {
     const { self, seen } = this;
     if (!self || !seen.player) return State.FAILED;
     const tracking = seen.visible || (self.ai.lost ?? 0) <= TRACK_GRACE || !self.ai.lastKnown;
+    // Out of its reach or out of its sight a moment, a gunner takes a cover point in its band from her (ADR-0089 stage 7a).
+    if (tracking && seekCover(this, seen.player)) return this.FightFromCover();
     const goal = tracking ? seen.player.position : (self.ai.lastKnown ?? seen.player.position);
     this.walk.pursueTo(goal);
     if (tracking) faceTowards(this, seen.player);
@@ -281,6 +290,7 @@ const think = (ctx: SimContext, g: Ganger, { tree, agent }: Brain, seen: Percept
   }
   agent.walk.walking = false;
   agent.walk.goal = null;
+  easeCover(ctx, g, timeScale);
   tree.step();
   // Paralysed by `cripple_movement` (ADR-0029): it turns and shoots, but does not walk.
   if ((g.hackFx?.crippled ?? 0) > 0) g.velocity = { x: 0, y: 0, z: 0 };
