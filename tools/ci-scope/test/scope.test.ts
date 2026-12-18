@@ -54,8 +54,20 @@ describe("CI scope of a pull request (ADR-0046)", () => {
     }
   });
 
-  it("a hand-written file of the map's content is the simulation's: tables and unit tests, no e2e", () => {
-    expect(scope(["packages/sim/src/content/lublin/roads.ts"], TESTS)).toMatchObject({ tables: true, e2e: false, unit: "related" });
+  it("a hand-written file of the map's content runs the tables' job, its unit tests and e2e (G-1491)", () => {
+    expect(scope(["packages/sim/src/content/lublin/roads.ts"], TESTS)).toMatchObject({ tables: true, e2e: true, unit: "related" });
+  });
+
+  it("a change of the simulation's content alone (scenes, props, stalls) runs e2e: the browser draws it (G-1491)", () => {
+    // #1827: the drawn litter's height in three scenes; #1821: the stall on Plac Litewski.
+    const litter = ["packages/sim/src/content/brama-detail.ts", "packages/sim/src/content/car-wash-detail.ts", "packages/sim/test/scene-litter-paving.test.ts", "changelog.d/x.md"];
+    const stall = ["packages/sim/src/content/plac-litewski-detail.ts", "packages/sim/src/content/world-map.ts", "docs/topografia.md"];
+    for (const files of [litter, stall]) {
+      const s = scope(files, TESTS);
+      expect(s, files[0]).toMatchObject({ code: true, tables: false, e2e: true, unit: "related" });
+      expect(s.reasons.join("\n"), files[0]).toContain(`e2e: ${files[0]}`);
+    }
+    expect(scope(["packages/sim/src/systems/body-system.ts", "packages/sim/test/brama-scene.test.ts"], TESTS).e2e).toBe(false);
   });
 
   it("a change of a workflow, a package.json, the lockfile or a tsconfig runs everything", () => {

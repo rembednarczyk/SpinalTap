@@ -80,6 +80,11 @@ export class Wave1Hud {
     return this.heat.hunted;
   }
 
+  /** Someone alerted on the player, the heat aside. */
+  get engaged(): boolean {
+    return this.heat.engaged;
+  }
+
   get heatLevel(): number {
     return this.heat.heatLevel;
   }
