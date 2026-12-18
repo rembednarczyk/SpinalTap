@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1532 Test hashy reinforcement-sidestep poza test:related dla zmian w systemach walki
+- Ważność: S4 · Zasięg: bramki: test:related
+- Opis: reinforcement-sidestep (test hashy pościgu Tessenu na poziomach 2 i 3) nie trafia do test:related przy zmianach w packages/sim/src/systems/index.ts i combat-system.ts; autor 6c2 go nie puścił, weryfikator tak (2/2). Zmiana hasha mogłaby wyjść dopiero w CI.
+- Status: naprawione (18.12, 1851 scalony); wcześniej: w PR (#1851, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
 ### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
 - Ważność: S4 · Zasięg: Kanał, stół Tetsu
 - Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.

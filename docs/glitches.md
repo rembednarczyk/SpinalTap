@@ -4641,12 +4641,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - 18.12 decyzja użytkownika: Tessen nie strzela przez swoich i unika cywili, gangi bez kontroli (docs/decyzje.md). Naprawa po scaleniu #1850 (window-gunner).
 
-### G-1532 Test hashy reinforcement-sidestep poza test:related dla zmian w systemach walki
-- Ważność: S4 · Zasięg: bramki: test:related
-- Opis: reinforcement-sidestep (test hashy pościgu Tessenu na poziomach 2 i 3) nie trafia do test:related przy zmianach w packages/sim/src/systems/index.ts i combat-system.ts; autor 6c2 go nie puścił, weryfikator tak (2/2). Zmiana hasha mogłaby wyjść dopiero w CI.
-- Status: w PR (#1851, 18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools
-
 ### G-1533 test:related może odciąć złote testy przy zmianie samego core/src/index.ts
 - Ważność: S4 · Zasięg: bramki: test:related, zmiana packages/core/src/index.ts
 - Opis: Przy zmianie samego packages/core/src/index.ts (1163 testy zależne, limit --max 40) złote testy z rangą 1 (G-1532, #1851) mogą zostać odcięte przez --max. Do rozważenia: złote testy poza limitem --max. Znalezione przy G-1532.
