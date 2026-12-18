@@ -58,6 +58,14 @@ Surowe dane, z których `tools/osm-import` generuje Lublin 2077 (ADR-0042). Pobi
   - Wyciągi są przetworzone: współrzędne przeliczone z PUWG 1992 (EPSG:2180) do układu gry, obrysy zaokrąglone do 0,1 m, wysokości dachów liczone z powierzchni LoD2.
   - W grze: `pnpm osm:build` bierze z LoD1 wysokość okapu budynków bez wysokości w OSM (`tools/osm-import/src/lod1-heights.ts`, ADR-0077 krok 3), a z LoD2 okap, kalenicę i kształt dachu budynków bez tagów dachu w OSM (`tools/osm-import/src/lod2-roofs.ts`, krok 4), więc tabele `packages/sim/src/content/lublin/*.generated.ts` są też pochodną LoD1 i LoD2.
 
+## Drzewa 3D: GUGiK (decyzja 18.12)
+
+- **Pliki:** `data/gugik/drzewa/<dystrykt>.json`: drzewa nad prostokątem dystryktu z marginesem 3 m, w wierszu miejsce pnia w układzie gry, wysokość nad terenem i zasięg korony (m, zaokrąglone do 0,1 m). Tworzy je `pnpm gugik:drzewa` (`tools/gugik/src/trees*.ts`) z paczki w pamięci podręcznej poza repo (`${XDG_CACHE_HOME:-~/.cache}/seki-gugik/drzewa/0663.zip`, ok. 1,9 GB). Surowa paczka nie trafia do repo.
+  - Modele 3D drzew LoD1 (CityGML 2.0, stan 2023, z chmury punktów), powiat 0663: `opendata.geoportal.gov.pl/InneDane/Drzewa3D/LOD1/2023/06/0663.zip`.
+- **Źródło i licencja:** Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), dane na licencji Creative Commons Uznanie autorstwa 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/.
+  - Wyciągi są przetworzone: współrzędne przeliczone z PUWG 1992 (EPSG:2180) do układu gry, z pary obiektów drzewa (korona i pień) tylko miejsce pnia, wysokość i zasięg korony.
+  - W grze: `pnpm osm:props` bierze wysokość drzewa GUGiK w promieniu 3 m od drzewa gry bez wysokości w OSM (`tools/osm-import/src/tree-heights.ts`), więc warstwy `props` kafli `packages/app/public/map` są też ich pochodną. GUGiK nie dodaje ani nie usuwa drzew gry.
+
 ## Powierzchnia: NMPT GUGiK
 
 - **Pliki:** surowego NMPT nie ma w repo. Trafiają do niego tylko wartości pochodne:

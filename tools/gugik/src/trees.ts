@@ -47,13 +47,14 @@ export type TreeRow = [x: number, z: number, height: number, crown: number];
 const OPEN = "<veg:SolitaryVegetationObject";
 const CLOSE = "</veg:SolitaryVegetationObject>";
 
-/** The objects of a stretch of a sheet's text and what is left of it (the start of an object still open). */
+/** The objects of a stretch of a sheet's text and what is left of it (the start of an object still open, or of its tag). */
 export const vegetationElements = (text: string): { elements: string[]; rest: string } => {
   const elements: string[] = [];
   let at = 0;
   for (;;) {
     const start = text.indexOf(OPEN, at);
-    if (start < 0) return { elements, rest: "" };
+    // An opening tag cut by the stretch's end comes whole with the next.
+    if (start < 0) return { elements, rest: text.slice(Math.max(at, text.length - OPEN.length + 1)) };
     const end = text.indexOf(CLOSE, start);
     if (end < 0) return { elements, rest: text.slice(start) };
     elements.push(text.slice(start, end + CLOSE.length));

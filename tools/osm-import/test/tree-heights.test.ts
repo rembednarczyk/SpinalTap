@@ -8,7 +8,8 @@ import { worldToPuwg } from "../src/project.ts";
 import { Site } from "../src/props-site.ts";
 import { loadFurniture } from "../src/furniture.ts";
 import { LUBLIN_CHUNKS } from "../../../packages/sim/src/content/lublin";
-import { TREE_RANGE, measureTree, osmTreeHeight, treeVariant, withTreeHeights } from "../src/tree-heights.ts";
+import { GugikTrees } from "../../gugik/src/trees.ts";
+import { OFF_ROOF, TREE_RANGE, measureTree, osmTreeHeight, treeVariant, withTreeHeights } from "../src/tree-heights.ts";
 
 /** A 100 x 60 m flat chunk with a row of houses whose south wall runs along z = 38. */
 const site = new Site([
@@ -91,6 +92,18 @@ describe("tree heights by rule: OSM height, else NMPT less NMT around the node (
     expect(measureTree(site, { x: 20, z: 5 }, undefined, [CITY])?.height).toBe(TREE_RANGE.min);
     expect(measureTree(site, { x: 80, z: 20 }, undefined, [CITY])?.height).toBe(TREE_RANGE.max);
     expect(measureTree(site, { x: 80, z: 5 }, undefined, [CITY])).toBeNull();
+  });
+
+  it("takes GUGiK's 3D tree within 3 m over the surface model, OSM height over both (decision of 18.12)", () => {
+    const gugik = new GugikTrees([
+      { x: 52, z: 5, height: 14.2, crown: 3.9 },
+      { x: 5, z: 8, height: 33.6, crown: 9.2 },
+    ]);
+    expect(measureTree(site, { x: 50, z: 5 }, undefined, [CITY], OFF_ROOF, gugik)).toEqual({ height: 14.2, from: "gugik" });
+    expect(measureTree(site, { x: 50, z: 5 }, OAK, [CITY], OFF_ROOF, gugik)).toEqual({ height: 20, from: "osm" });
+    // 3.5 m off it: the surface model's crown; where the model has no data, GUGiK's tree, clamped to the range.
+    expect(measureTree(site, { x: 55.5, z: 5 }, undefined, [CITY], OFF_ROOF, gugik)?.from).toBe("nmpt");
+    expect(measureTree(site, { x: 5, z: 5 }, undefined, [CITY], OFF_ROOF, gugik)).toEqual({ height: TREE_RANGE.max, from: "gugik" });
   });
 
   it("has no height where the surface model has no data", () => {

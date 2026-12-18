@@ -1,7 +1,9 @@
 /**
  * The heights of the city's trees (G-422, T-195; audit of ADR-0077 14.11, gap 4), metres from the
  * ground to the crown's top, by one rule for every tree rather than a table of some: OSM `height`
- * where the node has one (the oaks of Plac Litewski, pomniki przyrody); else the highest NMPT less
+ * where the node has one (the oaks of Plac Litewski, pomniki przyrody); else, for the furniture's
+ * trees (`measureCityTree`), the height of GUGiK's 3D tree within `MATCH_REACH` of it (decision of
+ * 18.12: GUGiK sizes the trees the game stands, it adds and takes none); else the highest NMPT less
  * NMT within `CROWN_REACH` of the tree (`data/gugik/nmpt`, `pnpm gugik:nmpt`), leaving out the cells
  * within `OFF_ROOF` of a building's outline (eaves and facades, not crowns), clamped to
  * `TREE_RANGE`; else none, and the tree keeps the random size of its seed. A reading over
@@ -24,6 +26,7 @@ import {
   withTreeSpecies,
 } from "../../../packages/core/src/world/trees.ts";
 import { type Chm, highestAround, loadChms } from "../../gugik/src/nmpt.ts";
+import type { GugikTrees } from "../../gugik/src/trees.ts";
 import type { FurniturePoint } from "./furniture.ts";
 import type { Pt } from "./geometry.ts";
 import type { Tags } from "./osm.ts";
@@ -39,7 +42,7 @@ export const TREE_RANGE = { min: 3, max: 30 } as const;
 export const NOT_A_CROWN = 35;
 
 /** Where a tree's height comes from. */
-export type TreeHeightFrom = "osm" | "nmpt";
+export type TreeHeightFrom = "osm" | "gugik" | "nmpt";
 
 export interface TreeHeight {
   readonly height: number;
@@ -65,14 +68,27 @@ let city: Chm[] | null = null;
 /** The committed extracts of every district, read once. */
 const cityChms = (): Chm[] => (city ??= loadChms());
 
-/** The height of the tree at p with OSM `tags`, and where it comes from; null: no source has one. */
-export const measureTree = (site: Site, p: Pt, tags: Tags | undefined, chms: readonly Chm[] = cityChms(), offRoof = OFF_ROOF): TreeHeight | null => {
+const inRange = (h: number): number => Math.round(Math.min(TREE_RANGE.max, Math.max(TREE_RANGE.min, h)) * 10) / 10;
+
+/**
+ * The height of the tree at p with OSM `tags`, and where it comes from; null: no source has one.
+ * With `trees`, GUGiK's tree nearest p within `MATCH_REACH` sizes it where OSM does not.
+ */
+export const measureTree = (site: Site, p: Pt, tags: Tags | undefined, chms: readonly Chm[] = cityChms(), offRoof = OFF_ROOF, trees?: GugikTrees): TreeHeight | null => {
   const osm = osmTreeHeight(tags);
   if (osm !== null) return { height: osm, from: "osm" };
+  const twin = trees?.nearest(p);
+  if (twin) return { height: inRange(twin.height), from: "gugik" };
   const top = highestAround(chms, p, CROWN_REACH, (q) => byRoof(site, q, offRoof));
   if (top === null || top > NOT_A_CROWN) return null;
-  return { height: Math.round(Math.min(TREE_RANGE.max, Math.max(TREE_RANGE.min, top)) * 10) / 10, from: "nmpt" };
+  return { height: inRange(top), from: "nmpt" };
 };
+
+/**
+ * The height of a tree of the furniture (`props-gen`): `measureTree` over the city's extracts, with GUGiK's `trees`
+ * in the last placement only (`props-crowns.ts`): the crowns' rule reads the trees as the surface model sizes them.
+ */
+export const measureCityTree = (site: Site, p: Pt, tags: Tags | undefined, trees?: GugikTrees): TreeHeight | null => measureTree(site, p, tags, cityChms(), OFF_ROOF, trees);
 
 /** `tags` with the OSM `height` of the extract's trees (`furniture.json`, its detail) where they have none. */
 export const withTreeHeights = (tags: ReadonlyMap<string, Tags>, points: readonly FurniturePoint[]): ReadonlyMap<string, Tags> => {
