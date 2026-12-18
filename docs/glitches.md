@@ -4386,13 +4386,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #1831; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-1486 vehicle-righting-solids „high-centred on a 0.3 m ridge…” 15,7 s, 78% limitu 20 s
-- Ważność: S3 · Zasięg: packages/sim/test/vehicle-righting-solids.test.ts, CI Unit test time
-- Opis: 18.12 #1819 (tylko skrypty) na d234c43d: test przekracza próg 75% przy tempie main. Kolejny po G-1483 i G-1484 test na granicy; do przyspieszenia (ADR-0083), bez podnoszenia limitu.
-- Status: w PR #1830; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- Fixer 18.12 (aad5fd48): test ściany −43..−48%, plik 22→14 s, wyniki bit w bit; weryfikacja w toku. Dalsze kandydatury: testy fence i hemmed-in liczą te same światy z tymi samymi ziarnami (2 × 1,5 s, wspólne przygotowanie), G-1203 r2 i G-1212 na ziemi bez ograniczenia wysokości (1–1,3 s).
-
 ### G-1487 Drzewa z wysokością GUGiK wyższe niż korona w NMPT (14, w tym 5 z #1824)
 - Ważność: S3 · Zasięg: tools/osm-import measureTree, drzewa 3D GUGiK etap 1
 - Opis: Kurator #1824 (18.12): 11 drzew zmieniło wysokość o ≥3 m; w 5 NMPT nie widzi wysokiej korony, np. (724,3; 49,9) 9,4→18,1 m, ortofoto trawa. Poprawka: strażnik (GUGiK tylko gdy max NMPT−NMT w 3 m ≥ 0,6 jego wysokości) w PR #1824; kontrola skanu tree-gugik-over-nmpt (drzewo > NMPT o >3 m i >1,5×) osobno, baza 14 → 0 ze strażnikiem.

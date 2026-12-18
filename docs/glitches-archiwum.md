@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1486 vehicle-righting-solids „high-centred on a 0.3 m ridge…” 15,7 s, 78% limitu 20 s
+- Ważność: S3 · Zasięg: packages/sim/test/vehicle-righting-solids.test.ts, CI Unit test time
+- Opis: 18.12 #1819 (tylko skrypty) na d234c43d: test przekracza próg 75% przy tempie main. Kolejny po G-1483 i G-1484 test na granicy; do przyspieszenia (ADR-0083), bez podnoszenia limitu.
+- Status: naprawione (18.12, 1830 scalony); wcześniej: w PR #1830; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+- Fixer 18.12 (aad5fd48): test ściany −43..−48%, plik 22→14 s, wyniki bit w bit; weryfikacja w toku. Dalsze kandydatury: testy fence i hemmed-in liczą te same światy z tymi samymi ziarnami (2 × 1,5 s, wspólne przygotowanie), G-1203 r2 i G-1212 na ziemi bez ograniczenia wysokości (1–1,3 s).
+
 ### G-1495 Powalenie ciosem w osłonie: klip osłony może leżeć pod poseKnockdown
 - Ważność: S4 · Zasięg: sim cover-system (down bez stagger), engine character-views, ADR-0125 3b, ADR-0129
 - Opis: Fixer G-1485 (18.12): cover-system nie zdejmuje osłony przy staggerze z MELEE_KNOCKDOWN (rig.knockedAt, startStagger), a down w stepCover nie obejmuje powalenia; jeśli gangera w osłonie da się powalić ciosem, klip osłony gra pod pozą powalenia. Najpierw sprawdzić, czy taki stan jest osiągalny.
