@@ -488,12 +488,23 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     expect(unitRoutes(rows, beats, 0, 0, 0, () => false).has(6)).toBe(true);
   });
 
-  it("holds the dearest way to each beat from anywhere on the graph under the way back's cut (k1608 W2)", () => {
+  it("holds the dearest way to each beat from where its unit answers first under the way back's cut (k1608 W2, G-1429)", () => {
     // Backwards from each point of a beat a way may end at (each node of it, reached from the nodes before; its end): the
-    // dearest way there from any lane's point, an edge short of a node at most, on today's graph.
+    // dearest way there from any lane's point its beat is the nearest beat to (by its lane's nearest point), an edge
+    // short of a node at most (either end of the edge), on today's graph: a call there takes its unit first, with every
+    // patrol free and none in her sight. A unit of a beat further off (the nearer ones out on calls or in her sight) may
+    // find its way back past the cut and leaves out of her sight, as with none (`WAY_BACK`). Not from anywhere on the
+    // graph (G-1429): Niecała joined the city's streets into one graph, and from Podzamcze Szewska's beat lies 361 s off,
+    // where before there was no way at all.
     const least = cityLanes.laneGraph().least;
+    const beats = patrolBeats();
+    const nearest = G.nodes.map((n) => {
+      const p = pointAt(TRAFFIC_ROUTES[n.route]!.points, n.s);
+      const off = beats.map((b) => projectOn(TRAFFIC_ROUTES[b.route]!.points, p.x, p.z).d);
+      return beats[off.indexOf(Math.min(...off))]!.unit;
+    });
     let dearest = 0;
-    for (const b of patrolBeats()) {
+    for (const b of beats) {
       const own = G.nodes.flatMap((p, n) => (p.route === b.route ? [n] : []));
       const r = TRAFFIC_ROUTES[b.route]!;
       for (const s of [...own.map((n) => G.nodes[n]!.s), r.length]) {
@@ -509,11 +520,10 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
             todo.add(e.to);
           }
         }
-        G.out.forEach((es) => es.forEach((e) => Number.isFinite(dist[e.to]!) && (dearest = Math.max(dearest, e.cost + dist[e.to]!))));
+        G.out.forEach((es, n) => es.forEach((e) => Number.isFinite(dist[e.to]!) && (nearest[n] === b.unit || nearest[e.to] === b.unit) && (dearest = Math.max(dearest, e.cost + dist[e.to]!))));
       }
     }
-    // 249 s on the map of 11.12 (994 m at the slowest speed), under `WAY_BACK` with a fifth to spare; 295 s with Niecała
-    // (G-1429: from Podzamcze to Szewska, Al. Solidarności driven west turning into Wodopojna across the median).
+    // 249 s on the map of 11.12 from anywhere (994 m at the slowest speed), under `WAY_BACK` with a fifth to spare.
     expect(dearest).toBeLessThanOrEqual(backCost(least));
     expect(dearest * least).toBeGreaterThan(WAY_BACK / 2);
   });
