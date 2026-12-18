@@ -866,7 +866,7 @@ Decyzje z 7 dni do 18.12 (70):
 - 18.12 · Test pierścienia police-over-tiles na Niecałej (18.12, G-1429 wariant D)
 - 18.12 · Koniec trybu nocnego 18.12 i wybory nocne (18.12)
 
-## Topografia (399: ID · miejsce · status)
+## Topografia (400: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1265,5 +1265,6 @@ Decyzje z 7 dni do 18.12 (70):
 - T-399 · Podzamcze/Podwale, VIVO x 1088–1116, z 147–239 · do poprawy
 - T-400 · klucze building-cut-loss w48500136 i w66286370 · celowe
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
-- T-407 · Podwale, Aleja Unii Lubelskiej w227651579, jezdnia wschodnia przed skrzyżowanie… · do poprawy
+- T-407 · Podwale, Aleja Unii Lubelskiej w227651579, jezdnia wschodnia przed skrzyżowanie… · poprawione
 - T-408 · Podwale, Aleja Unii Lubelskiej w216204918 na południe od Podwala (965–993; −349… · do poprawy
+- T-409 · Podwale, Aleja Unii Lubelskiej, jezdnia wschodnia przy pasie dzielącym: lewa kr… · do poprawy

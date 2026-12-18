@@ -590,12 +590,7 @@ podwale-1-1 970,-20
 podwale-1-1 990,-20
 podwale-1-1 990,-10
 podwale-1-1 990,0
-podwale-1-1 1040,0
-podwale-1-1 1040,10
 podwale-1-1 1050,20
-podwale-1-1 1030,40
-podwale-1-1 1040,40
-podwale-1-1 1030,50
 podwale-1-1 1100,60
 podwale-1-1 1110,60
 podwale-1-1 1020,70
