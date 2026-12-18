@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1479 Śmieci tylko rysowane na groundY w car-wash, bramie i Lubartowskiej (mogą siedzieć pod brukiem)
+- Ważność: S4 · Zasięg: car-wash-detail.ts:28, brama-detail.ts:92, lubartowska-detail.ts:33
+- Opis: Weryfikator delty #1821 (18.12): clutter tylko rysowany stoi na groundY; gdzie surfaceLiftAt > 0, siedzi pod rysowanym brukiem (na Placu Litewskim 8 cm, poprawione w #1821 przez surfaceY). Nie zmierzone.
+- Status: naprawione (18.12, 1827 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-1464 Mundur Tessenu założony w trakcie ostrzeżenia gasi je bez zgłoszenia
 - Ważność: S4 · Zasięg: ADR-0116 8d1, police-armed.ts settle
 - Opis: Graczka bez przebrania z bronią dostaje ostrzeżenie; w ciągu 4 s zakłada mundur Tessenu, nadal z bronią. settle nie znajduje świadka, ostrzeżenie wygasa bez zgłoszenia brandishing i bez kontroli. Wynika z reguły „nikt jej nie widzi”, ale nie ma tego w ADR. Do decyzji, czy tak ma zostać. Autor i weryfikator G-1455, 18.12.

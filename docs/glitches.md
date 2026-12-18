@@ -4368,12 +4368,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
-### G-1479 Śmieci tylko rysowane na groundY w car-wash, bramie i Lubartowskiej (mogą siedzieć pod brukiem)
-- Ważność: S4 · Zasięg: car-wash-detail.ts:28, brama-detail.ts:92, lubartowska-detail.ts:33
-- Opis: Weryfikator delty #1821 (18.12): clutter tylko rysowany stoi na groundY; gdzie surfaceLiftAt > 0, siedzi pod rysowanym brukiem (na Placu Litewskim 8 cm, poprawione w #1821 przez surfaceY). Nie zmierzone.
-- Status: w PR; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-1481 Wczytanie zapisu w fazie peek: obraz skacze z częściowej osłony do żadnej
 - Ważność: S4 · Zasięg: ADR-0129 e2, wczytanie gry
 - Opis: Weryfikator #1823: komponent cover poza zapisem odtwarza się tylko z fazy hide; w peek go nie ma, przy wejściu t = kuc zamiast wartości sprzed zapisu. Różnica poniżej 0,4 s.
