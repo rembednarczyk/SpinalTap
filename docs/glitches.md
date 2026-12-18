@@ -4714,6 +4714,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
+### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
+- Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
+- Opis: Sonda throughGlass (ADR-0131 etap 1, gałąź worktree-agent-a4c832409ddb0ad73): Porsche hatchback 365 i sedan 373 znalezisk (84 z 348 trójkątów szyb; przez przednią szybę promień trafia w pokrywę silnika od środka, otwór pod tylną szybą), Datsun 21 (12 z 347; słupek C 1 cm za bocznymi tylnymi szybami), radiowóz 242 (97 z 263; boki dachu i słupków od środka). Komórka black wspólna dla deski i lakieru (jako lakier: 496/489/72/271). Blokuje etap 3b ADR-0131 (szyby na wszystkich).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
+### G-1553 Dostawczak: oko kierowcy na wysokości stopy szyby
+- Ważność: S4 · Zasięg: veh-koziol-hi, nadwozie delivery
+- Opis: Zbliżenie rozciągnięte 1,41 raza, oko wypada na wysokości dolnej krawędzi szyby; klucz zostaje w bazie skanu window. Znalezione w ADR-0131 etap 1.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
+### G-1554 Pasek drzwi przy krawędzi dachu Kozła bez źródła modelu
+- Ważność: S4 · Zasięg: veh-koziol-hi, krawędź dachu (319 cm²)
+- Opis: Pasek drzwi przy krawędzi dachu wymaga źródła w modelu; klucze bazy door zostają. Znalezione w ADR-0131 etap 1.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
