@@ -3575,6 +3575,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Chodniki ulic Szewskiej i Probostwa leżą na jezdni. Źródło: uwagi kuratora, PR #1771.
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
+- 18.12 kurator G-1350: zawęzić do Szewskiej w1054482092 (oś footway 1,1–2 m w asfalcie, poza tolerancją 1 m z decyzji 18.12; krawędź w cieniu na ortofoto) i Probostwa w1593339262; wiersz T w gałęzi G-1350.
 
 ### G-1352 Pliki veh-porsche*.glb bez pliku .license
 - Ważność: S4 · Zasięg: rzadki
@@ -4597,6 +4598,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1523 Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
 - Ważność: S4 · Zasięg: Podwale, w1411192100 przy szwie (z ok. −32…−20)
 - Opis: Na ortofoto 11,6–13,6 m (prawy krawężnik 6,65–8,35 m od osi), w grze prawa krawędź 5,1 m od osi (dalej square); tablica orto daje 9,7 m na całe 337 m drogi. Opisane w T-409 (przegląd kuratora G-1514). OSM: lanes=3, construction=minor (przebudowa 2026).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1524 Radziwiłłowska w914787972: BDOT10k zaniża jezdnię o ok. 3 m
+- Ważność: S4 · Zasięg: Czechówka/Krakowskie, Radziwiłłowska
+- Opis: OSM lanes=3 (2 na zachód, 1 na wschód); BDOT10k 7 m, ortofoto ok. 10 m (z ok. 111,3–121,3). Kandydat do KERBS_CHECKED jak T-365: szerokość ok. 10,0 m, offset ok. −1,3 m, do potwierdzenia sondą przekrojów. Przegląd kuratora G-1350. Kontrola skanu do rozważenia: lanes-narrow (lanes=N i jezdnia < N × 2,25 m).
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
 
