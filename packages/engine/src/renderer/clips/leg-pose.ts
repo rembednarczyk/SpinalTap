@@ -54,6 +54,11 @@ const crouches = (side: number): Readonly<Record<Dir, LegClip>> => ({
 });
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+/**
+ * Hurt this much (0..1), the legs limp wholly (G-1594): lightly hurt the figure keeps a running
+ * pace, where a mix as far as hurt left the plain clips most of the step and the limp unseen.
+ */
+const LIMP_FULL = 0.5;
 
 /**
  * The clips and their weights (summing to 1) for a heading (radians: 0 the way it faces, +π/2 to
@@ -74,7 +79,7 @@ export const legWeights = (heading: number, run: number, crouch = 0, masculine =
   const low = crouches(s);
   const walks = masculine ? WALKS_M : WALKS;
   const runs = masculine ? RUNS_M : RUNS;
-  const h = clamp01(hurt);
+  const h = clamp01(hurt / LIMP_FULL);
   /** The direction's clip, `share` of it hurt where there is a hurt one. */
   const split = (plain: LegClip, hurtClip: LegClip | undefined, x: number): [LegClip, number][] =>
     hurtClip ? [[plain, x * (1 - h)], [hurtClip, x * h]] : [[plain, x]];
