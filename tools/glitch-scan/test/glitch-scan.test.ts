@@ -1998,7 +1998,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
    * A building off its GUGiK LoD1 2024 height by more than 3 m (ADR-0077 step 3, `height-lod1.ts`):
    * matched at IoU 0.7 and more, not among the import's exceptions (churches, towers, the listed
    * landmarks, parts, hand corrections), historic buildings included (G-632). What stays: mapped
-   * heights LoD1 disagrees with and changes cut at 10 m.
+   * heights LoD1 disagrees with and changes from building:levels cut at 10 m.
    */
   "height-vs-lod1": () => {
     const buildings = MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)));
