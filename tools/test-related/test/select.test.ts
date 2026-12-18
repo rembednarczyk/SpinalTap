@@ -72,4 +72,30 @@ describe("the tests near a change in this checkout (test:related)", () => {
       expect(selectRelated(dir, ["packages/a/src/models.ts"]).chosen).toEqual(["packages/a/test/models.test.ts"]);
     });
   });
+
+  // G-1559: the import was resolved to a source only (`.ts`, `.tsx`), so a module importing a file
+  // by its own extension (`./names.json`, `./look.css`, `../changelog.mjs`) left that file out of the
+  // graph, and a change to it alone ran no test of the module.
+  it("follows an import of a file by its own extension, a .json, .css or .mjs on the disk", () => {
+    expect(selectRelated(root, ["tools/changelog/changelog.mjs"]).chosen).toEqual(expect.arrayContaining(["tools/changelog/test/changelog.test.ts"]));
+    const files: Record<string, string> = {
+      "packages/a/src/names.json": "{}",
+      "packages/a/src/names.ts": `import names from "./names.json" with { type: "json" };`,
+      "packages/a/src/look.css": "",
+      "packages/a/src/panel.tsx": `import "./look.css";`,
+      "packages/a/src/util.ts": "",
+      "packages/a/src/uses-js.ts": `import { u } from "./util.js";`,
+      "packages/a/test/names.test.ts": `import "../src/names";`,
+      "packages/a/test/panel.test.ts": `import "../src/panel";`,
+      "packages/a/test/uses-js.test.ts": `import "../src/uses-js";`,
+    };
+    withCheckout(files, (dir) => {
+      const json = selectRelated(dir, ["packages/a/src/names.json"]);
+      expect(json.code).toEqual(["packages/a/src/names.json"]);
+      expect(json.chosen).toEqual(["packages/a/test/names.test.ts"]);
+      expect(selectRelated(dir, ["packages/a/src/look.css"]).chosen).toEqual(["packages/a/test/panel.test.ts"]);
+      // A `.js` import still means the `.ts` source beside it.
+      expect(selectRelated(dir, ["packages/a/src/util.ts"]).chosen).toEqual(["packages/a/test/uses-js.test.ts"]);
+    });
+  });
 });

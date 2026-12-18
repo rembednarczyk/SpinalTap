@@ -37,13 +37,14 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
     if (!/\.tsx?$/.test(f) || f.includes("node_modules")) continue;
     sources.set(f, readFileSync(join(root, f), "utf8"));
   }
-  // A changed map tile stands for the modules that read it (ADR-0114 E1a).
-  const code = [...new Set(changed.flatMap(standInsOf))].filter((f) => sources.has(f));
+  const rev = importers(sources, new Set(files.filter((f) => !sources.has(f))));
+  // A changed map tile stands for the modules that read it (ADR-0114 E1a); a file a source imports
+  // by its own extension (`./names.json`, G-1559) is in the graph as a source is.
+  const code = [...new Set(changed.flatMap(standInsOf))].filter((f) => sources.has(f) || rev.has(f));
   // A changed asset stands for the files that name it (G-1556); a change to the code alone has none.
   const assets = [...new Set(changed.filter(isAsset))];
   const start = [...new Set([...code, ...assetReaders(sources, assets)])];
   if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [] };
-  const rev = importers(sources);
   const near = relatedTests(rev, start, o.depth, o.hub);
   // A commit before the list (a copy of an old one for `pnpm mutate`) has no far dependents.
   const farPath = join(root, "tools/test-related/data/far.json");

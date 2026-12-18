@@ -23,24 +23,28 @@ export const importsOf = (text: string): string[] => {
 
 const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
 
-/** The repo path an import of `from` resolves to among `files`, or null (a package outside the repo). */
-export const resolveImport = (from: string, spec: string, files: ReadonlySet<string>): string | null => {
+/**
+ * The repo path an import of `from` resolves to among the sources `files`, or else, named with its own
+ * extension, among the other tracked files `onDisk` (G-1559: `./names.json`, `./look.css`,
+ * `../changelog.mjs`), or null (a package outside the repo).
+ */
+export const resolveImport = (from: string, spec: string, files: ReadonlySet<string>, onDisk: ReadonlySet<string> = new Set()): string | null => {
   const base = spec.startsWith("@seki/") ? `packages/${spec.slice("@seki/".length)}/src/index` : spec.startsWith(".") ? posix.join(posix.dirname(from), spec) : null;
   if (base === null) return null;
   for (const ext of EXTENSIONS) {
     const p = (base + ext).replace(/\.js$/, ".ts");
     if (files.has(p)) return p;
   }
-  return null;
+  return onDisk.has(base) ? base : null;
 };
 
-/** For each file, the files that import it. */
-export const importers = (sources: ReadonlyMap<string, string>): Map<string, Set<string>> => {
+/** For each file, the files that import it; `onDisk` are the tracked files that are not sources. */
+export const importers = (sources: ReadonlyMap<string, string>, onDisk: ReadonlySet<string> = new Set()): Map<string, Set<string>> => {
   const files = new Set(sources.keys());
   const rev = new Map<string, Set<string>>();
   for (const [file, text] of sources) {
     for (const spec of importsOf(text)) {
-      const to = resolveImport(file, spec, files);
+      const to = resolveImport(file, spec, files, onDisk);
       if (!to || to === file) continue;
       let set = rev.get(to);
       if (!set) rev.set(to, (set = new Set()));
