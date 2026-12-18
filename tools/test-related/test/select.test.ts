@@ -47,4 +47,55 @@ describe("the tests near a change in this checkout (test:related)", () => {
     expect(chosen).toEqual(expect.arrayContaining(["packages/sim/test/determinism.test.ts", "packages/sim/test/reinforcement-sidestep.test.ts"]));
     expect(chosen.length).toBeGreaterThan(40);
   });
+
+  // G-1556: an asset imports nothing and nothing imports it, so a change to vehicle-props.glb alone
+  // ran no test, and car-seat-model.test.ts, which reads it from the disk, failed only in CI.
+  it("runs the tests that read a changed asset from the disk, by its name in their text", () => {
+    const { code, chosen } = selectRelated(root, ["packages/app/public/city/vehicle-props.glb"]);
+    expect(code).toEqual([]);
+    expect(chosen).toEqual(expect.arrayContaining(["packages/engine/test/car-seat-model.test.ts", "packages/engine/test/vehicle-props.test.ts", "packages/engine/test/vehicle-wheels.test.ts"]));
+    const files: Record<string, string> = {
+      "packages/a/public/city/car.glb": "",
+      "packages/a/src/models.ts": `export const url = "city/car.glb";`,
+      "packages/a/test/models.test.ts": `import "../src/models";`,
+      "packages/a/test/reads.test.ts": `const bytes = file("car.glb");`,
+      "packages/a/test/path.test.ts": `readFileSync(new URL("../public/city/car.glb", import.meta.url));`,
+      "packages/a/test/other-dir.test.ts": `readFileSync("other/car.glb");`,
+      "packages/a/test/longer-name.test.ts": `readFileSync("city/old-car.glb");`,
+      "packages/a/test/other-file.test.ts": `readFileSync("city/car.glb.import");`,
+      "tools/t/test/pieces.ts": "export const glb = `${dir}/car.glb`;",
+      "tools/t/test/pieces.test.ts": `import "./pieces";`,
+    };
+    withCheckout(files, (dir) => {
+      expect(selectRelated(dir, ["packages/a/public/city/car.glb"]).chosen).toEqual(["packages/a/test/path.test.ts", "packages/a/test/reads.test.ts", "tools/t/test/pieces.test.ts"]);
+      // A change to the code alone chooses as before: the runtime's URL is not a read from the disk.
+      expect(selectRelated(dir, ["packages/a/src/models.ts"]).chosen).toEqual(["packages/a/test/models.test.ts"]);
+    });
+  });
+
+  // G-1559: the import was resolved to a source only (`.ts`, `.tsx`), so a module importing a file
+  // by its own extension (`./names.json`, `./look.css`, `../changelog.mjs`) left that file out of the
+  // graph, and a change to it alone ran no test of the module.
+  it("follows an import of a file by its own extension, a .json, .css or .mjs on the disk", () => {
+    expect(selectRelated(root, ["tools/changelog/changelog.mjs"]).chosen).toEqual(expect.arrayContaining(["tools/changelog/test/changelog.test.ts"]));
+    const files: Record<string, string> = {
+      "packages/a/src/names.json": "{}",
+      "packages/a/src/names.ts": `import names from "./names.json" with { type: "json" };`,
+      "packages/a/src/look.css": "",
+      "packages/a/src/panel.tsx": `import "./look.css";`,
+      "packages/a/src/util.ts": "",
+      "packages/a/src/uses-js.ts": `import { u } from "./util.js";`,
+      "packages/a/test/names.test.ts": `import "../src/names";`,
+      "packages/a/test/panel.test.ts": `import "../src/panel";`,
+      "packages/a/test/uses-js.test.ts": `import "../src/uses-js";`,
+    };
+    withCheckout(files, (dir) => {
+      const json = selectRelated(dir, ["packages/a/src/names.json"]);
+      expect(json.code).toEqual(["packages/a/src/names.json"]);
+      expect(json.chosen).toEqual(["packages/a/test/names.test.ts"]);
+      expect(selectRelated(dir, ["packages/a/src/look.css"]).chosen).toEqual(["packages/a/test/panel.test.ts"]);
+      // A `.js` import still means the `.ts` source beside it.
+      expect(selectRelated(dir, ["packages/a/src/util.ts"]).chosen).toEqual(["packages/a/test/uses-js.test.ts"]);
+    });
+  });
 });
