@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (26):
+Glitche w naprawie i w PR (27):
 - G-1350 · S2 · w PR · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
 - G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
 - G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
@@ -30,6 +30,7 @@ Glitche w naprawie i w PR (26):
 - G-1512 · S4 · w PR · tools · Tablica szerokości dróg z ortofoto nieprzeliczana od #976
 - G-1514 · S4 · w PR · tools/osm-import · Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofo…
 - G-1515 · S3 · w PR · app · Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
+- G-1516 · S4 · w PR · sim · Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
 - G-1521 · S4 · w PR · sim · Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
 - G-1522 · S3 · w PR · engine · Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
 
@@ -142,7 +143,7 @@ Decyzje z 7 dni do 18.12 (96):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (688: ID · ważność · status · pakiet · tytuł)
+## Glitche (690: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -819,7 +820,7 @@ Decyzje z 7 dni do 18.12 (96):
 - G-1513 · S4 · zgłoszone · tools · Szew na rampie przesunięcia jezdni w216204918 po poszerzeniu z ortofoto
 - G-1514 · S4 · w PR · tools/osm-import · Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofo…
 - G-1515 · S3 · w PR · app · Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
-- G-1516 · S4 · zgłoszone · sim · Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
+- G-1516 · S4 · w PR · sim · Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
 - G-1517 · S4 · zgłoszone · sim · Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
 - G-1518 · S4 · zgłoszone · tools/osm-import · Nowe klucze chodnika i gruntu po dopasowaniu krawężnika do chodników OSM (G-135…
 - G-1519 · S4 · zgłoszone · tools/osm-import · Chodnik na pasie dzielącym Al. Unii Lubelskiej zwęża się z 3,4 do 0,25 m po G-1…
@@ -831,6 +832,8 @@ Decyzje z 7 dni do 18.12 (96):
 - G-1525 · S4 · zgłoszone · tools · Test czekaj mierzy czas zegarem ściennym i pada na obciążonym runnerze
 - G-1526 · S3 · zgłoszone · engine · Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
 - G-1527 · S4 · zgłoszone · sim · Ślad stołu Tetsu dla tłumu nie obraca się ze stołem
+- G-1528 · S4 · zgłoszone · sim · Front DENKI za Tetsu nie leży na ścianie
+- G-1529 · S4 · zgłoszone · sim · Stół Tetsu zasłania widok i strzały całym obrysem
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
