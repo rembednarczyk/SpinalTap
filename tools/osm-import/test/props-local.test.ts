@@ -127,4 +127,15 @@ describe("the rules' furniture keeps its rhythm, each piece by its own street (G
     expect(hung.length).toBeGreaterThan(2);
     expect(minGap(hung)).toBeGreaterThanOrEqual(15);
   });
+
+  it("gives way at a gap just under 15 m, for manholes and baskets alike", () => {
+    // Stations of the road and lamps of the near side 14.2 m apart: every second one gives way, not one more.
+    const plan = { items: [{ id: "r.lamps", kind: "lamp-pastoral", lines: [[0, 30, 200, 30]], spacing: 14.2, note: "po obu stronach" }, RULES[0]!, { ...RULES[4]!, spacing: 14.2 }] };
+    const items = generateProps(plan, [ROW]).byChunk.get(ROW.id)!;
+    for (const prop of ["manhole", "hanging-basket"]) {
+      const kept = items.filter((i) => i.prop === prop);
+      expect(kept.length, prop).toBeGreaterThan(4);
+      expect(minGap(kept), prop).toBeGreaterThanOrEqual(15);
+    }
+  });
 });
