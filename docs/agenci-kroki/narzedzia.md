@@ -224,7 +224,8 @@ Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powt�
 Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
-  do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
+  (także plików importowanych z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem
+  hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
   cudzysłowie) osiągalne także przez huby, a dla zmienionego assetu (public/, data/, .glb, .ogg...) pliki,
   które go nazywają (testy, narzędzia, pomocnicy testów; G-1556), najbliższe najpierw, do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
