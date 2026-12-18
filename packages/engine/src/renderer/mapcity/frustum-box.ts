@@ -63,8 +63,8 @@ export const boxOffView = (planes: readonly Plane[], min: Point, max: Point): bo
  */
 export const cullByBox = (mesh: Mesh): Mesh => {
   const own = mesh.isInFrustum.bind(mesh);
-  mesh.isInFrustum = (planes, strategy) => {
-    if (!own(planes, strategy)) return false;
+  mesh.isInFrustum = (planes: Plane[]) => {
+    if (!own(planes)) return false;
     const box = mesh.getBoundingInfo().boundingBox;
     return !boxOffView(planes, box.minimumWorld, box.maximumWorld);
   };
