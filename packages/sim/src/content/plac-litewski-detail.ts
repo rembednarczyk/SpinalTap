@@ -32,15 +32,16 @@ const SKID: readonly (readonly [number, number, number])[] = [
 const CRATES = 2;
 
 /**
- * A piece in the frame of the porter's stall (`furniture.ts`: x across, z out of its front, the counter's side), on the
- * ground there, turned with the stall by `turn`.
+ * A piece in the frame of the porter's stall (`furniture.ts`: x across, z out of its front, the counter's side), turned
+ * with the stall by `turn`, at `height` there: the ground for furniture (as every street prop), the drawn paving for
+ * what is only drawn.
  */
-const atStall = (prop: StreetPropItem["prop"], variant: number, x: number, z: number, turn = 0): StreetPropItem[] => {
+const atStall = (prop: StreetPropItem["prop"], variant: number, x: number, z: number, turn = 0, height = groundY): StreetPropItem[] => {
   const p = marketStall();
   if (!p) return [];
   const [c, s] = [Math.cos(p.yaw), Math.sin(p.yaw)];
   const [wx, wz] = [Math.round((p.x + x * c + z * s) * 100) / 100, Math.round((p.z - x * s + z * c) * 100) / 100];
-  return [{ prop, x: wx, y: Math.round(groundY(wx, wz) * 100) / 100, z: wz, yaw: p.yaw + turn, variant }];
+  return [{ prop, x: wx, y: Math.round(height(wx, wz) * 100) / 100, z: wz, yaw: p.yaw + turn, variant }];
 };
 
 /**
@@ -82,5 +83,5 @@ export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   item("rd-lit-poems", 97.9, -22.0, 0.2),
   // The porter's stall and what lies by it (ADR-0128 stage 4), last, so every piece before it stays.
   ...PLAC_LITEWSKI_FURNITURE,
-  ...STALL_LITTER.flatMap(([shape, x, z, turn]) => atStall("clutter", shape, x, z, turn)),
+  ...STALL_LITTER.flatMap(([shape, x, z, turn]) => atStall("clutter", shape, x, z, turn, surfaceY)),
 ]);
