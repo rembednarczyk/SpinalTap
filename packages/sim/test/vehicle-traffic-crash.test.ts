@@ -115,11 +115,12 @@ describe("a car into a vehicle of the traffic (ADR-0130 stage 2)", () => {
     // 50 + 50 km/h into a sedan: 1.15 (a wall's bounce) of half the 100 km/h between them, some 7.5 km/h back (it was
     // 65 against the vehicle as a wall, and 7.5 against a vehicle standing before stage 2).
     const equal = crash(50, "sedan", 50, 3, true);
-    expect(Math.abs(equal.after)).toBeLessThan(12);
-    // Into a 3.2 t delivery van: 1.15 of 3.2 / 4.55 of 100 km/h, some 31 km/h back.
+    expect(equal.after).toBeLessThan(-4);
+    expect(equal.after).toBeGreaterThan(-11);
+    // Into a 3.2 t delivery van: 1.15 of 3.2 / 4.55 of 100 km/h less her 50, some 31 km/h back.
     const van = crash(50, "delivery", 50, 3, true);
-    expect(van.after).toBeLessThan(equal.after - 15);
-    expect(van.after).toBeGreaterThan(-50);
+    expect(van.after).toBeLessThan(-26);
+    expect(van.after).toBeGreaterThan(-37);
     // Running at 50 into a car driving 45: 1.15 of half the 5 km/h between them taken, as about before.
     const rear = crash(50, "sedan", 45, 0.05, false);
     expect(rear.after).toBeGreaterThan(44);
