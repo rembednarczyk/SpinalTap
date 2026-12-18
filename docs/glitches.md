@@ -4676,7 +4676,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1548 Karłowicza 4 w67884909 o 26 m za niska po imporcie Chopiny
 - Ważność: S3 · Zasięg: Chopina (surowy import): Karłowicza 4 i 10 innych budynków z T-415
 - Opis: Bryła 11,8 m wobec 37,6 m z NMPT; razem 11 budynków niższych od NMPT o ponad 6 m (bloki Wieniawskiej, sąd przy Ewangelickiej 7,1 wobec 20,4 m, kościół św. Trójcy). Kurator proponuje kontrolę skanu default-height-under-nmpt (obrys od 200 m², NMPT p90 wyżej o ponad 6 m; baza: chopina 11, krakowskie 3, podwale 0). Gałąź lublin-chopina, T-415.
-- Status: w PR (#1865, etap 1: kontrola skanu; poprawka wysokości osobno); wcześniej: w naprawie (18.12, etap: kontrola skanu); wcześniej: zgłoszone (18.12)
+- Status: częściowo (etap 1 kontrola height-under-nmpt scalony #1865, 18.12); wcześniej: w PR (#1865, etap 1: kontrola skanu; poprawka wysokości osobno); wcześniej: w naprawie (18.12, etap: kontrola skanu); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 kurator ZGODNE Z UWAGAMI: kontrola przemianowana na height-under-nmpt; Rybna 13 (T-269) sprzeczność NMPT z opisem T-269 do sprawdzenia; etap 2: IQR oczek do odróżnienia koron od dachów. Kandydaci: G-1560..G-1563.
 
