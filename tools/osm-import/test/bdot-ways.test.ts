@@ -55,6 +55,10 @@ describe("the ways BDOT10k measures (ADR-0104 pkt 4)", () => {
     expect(measured([street("plain", {}), walk("path", 2.5, {})])).toEqual(bdot);
     // The street says its left sidewalk is mapped on its own: the plain footway there is it (G-655).
     expect(measured([street("plain", { "sidewalk:left": "separate" }), walk("path", 2.5, {})]).width).toBeCloseTo(5.2, 6);
+    // Along a quarter of the street: a sidewalk turning in to a junction says nothing of the rest of it (T-062).
+    expect(measured([street("plain", {}), { ...walk("short", 2.5), line: offsetLine([along[0]!, { x: 397, z: -16.8 }], 2.5) }])).toEqual(bdot);
+    // Both kerbs short of their sidewalks would leave 3.4 m of a two-way street, under `MIN_FITTED`: the measure stays.
+    expect(measured([street("plain", {}), walk("left", 2), walk("right", -2.4)])).toEqual(bdot);
   });
 
   it("measures none while the street graph is off", () => {
