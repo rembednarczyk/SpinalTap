@@ -15,7 +15,8 @@ import type { SimContext } from "../world/context";
 import { breakInReported } from "../world/vehicle/break-in";
 import { inCreationOrder } from "../world/ordering";
 import { noteAlarm } from "../world/street";
-import { applyReputationCause } from "../world/domain-ops";
+import { applyReputationCause, raiseFlag } from "../world/domain-ops";
+import { FIRED_FLAG, tessenOn } from "../world/police-chase";
 import { incapacitated } from "../world/takedown";
 import { scare } from "./ai/civilian-ai-system";
 import { aimedAt } from "./civilian-witness";
@@ -72,6 +73,8 @@ export const report = (
   // A car's break-in reported: its theft later carries it on (stage 8d2).
   if (crime === "carBreakIn" && car.brokenCar !== undefined) breakInReported(ctx, car.brokenCar);
   noteAlarm(ctx);
+  // Her shot reported to Tessen (a witness calls some seconds after it): she fired, its cars may fire back (ADR-0116 stage 6c2).
+  if ((crime === "gunfire" || crime === "driveBy") && tessenOn(ctx.state.domain.heat)) raiseFlag(ctx, FIRED_FLAG);
   const hunting = ctx.state.domain.heat.faction;
   if (hunting) sendSecurity(ctx, hunting, at);
 };
