@@ -4662,6 +4662,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
+### G-1536 Pole reference w camera-rig publiczne i zapisywalne z zewnątrz
+- Ważność: S4 · Zasięg: engine/camera: camera-rig.ts:115
+- Opis: Po G-1121 cz. 2 pole reference jest publiczne bez readonly, a Vector3 zmienny: z zewnątrz da się je nadpisać z pominięciem setReferenceView. Do tego warunek „stała kamera = tło tytułu” w cityBuild jest heurystyką bez nazwy w kontrakcie: nowe wywołanie setReferenceView (np. przerywnik) włączy ograniczenie budowy miasta po cichu. Zasięg liczony z maxZ łagodzi skutek. Znalezione przy weryfikacji G-1121 cz. 2.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
