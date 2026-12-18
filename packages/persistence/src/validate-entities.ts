@@ -31,9 +31,20 @@ const isToken = (v: unknown, tick: number): boolean =>
  * ADR-0089 stage 3: a gunner's shots left of its burst (no more than any burst), its side, the
  * metres left of its sidestep (no longer than any) and the seconds it stands; stage 4: its token.
  */
+/** ADR-0089 stage 7a (v68): a gunner's fight from cover; a point held in every phase but `wait`, which holds none. */
+const COVER_PHASES: readonly unknown[] = ["go", "hide", "peek", "wait"];
+const isCover = (v: unknown): boolean =>
+  isObject(v) &&
+  COVER_PHASES.includes(v.phase) &&
+  (v.phase === "wait" ? v.point === undefined : typeof v.point === "string" && v.point.length > 0) &&
+  isTime(v.timer) &&
+  isTime(v.crouch) &&
+  (v.crouch as number) <= 1;
+
 const isTactic = (v: unknown, tick: number): boolean =>
   isObject(v) &&
   (v.token === undefined || isToken(v.token, tick)) &&
+  (v.cover === undefined || isCover(v.cover)) &&
   Number.isInteger(v.shots) &&
   (v.shots as number) >= 1 &&
   (v.shots as number) <= MOST_BURST &&
