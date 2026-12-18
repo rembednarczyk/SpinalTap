@@ -58,8 +58,9 @@ describe("the car wash yard (ADR-0102 point 5)", () => {
         expect(item.y).toBeCloseTo(canopy.center.y - 0.18, 2);
         continue;
       }
-      // The litter only drawn lies on the drawn paving over the ground (G-1479).
-      const floor = item.prop === "clutter" && !CLUTTER_SOLIDS[item.variant] ? surfaceY : groundY;
+      // The litter and the models only drawn lie on the drawn paving over the ground (G-1479, G-1490).
+      const drawn = item.prop === "clutter" ? !CLUTTER_SOLIDS[item.variant] : item.prop === "room-detail" && ["rd-cw-bay", "rd-cw-courier"].includes(keyOf(item.variant));
+      const floor = drawn ? surfaceY : groundY;
       expect(Math.abs(item.y - floor(item.x, item.z)), `${item.prop} ${item.variant} at ${item.x},${item.z}`).toBeLessThan(0.005);
     }
     const legs = CAR_WASH_PROPS.filter((p) => p.scenery && p.solid && p.view.kind === "block" && p.view.material === "glass");
