@@ -4,6 +4,8 @@ import { Simulation, groundY } from "../src";
 import { STEP_HEIGHT } from "../src/systems/movement-system";
 import { SEAM_STEP } from "../src/world/ground";
 import { bridgeDeckAt } from "../src/content/lublin/decks";
+import { solidIndexOf } from "../src/world/solid-index";
+import { circleTouches, colliderTop } from "../src/world/solids";
 import { input, teleportPlayer } from "./helpers";
 
 /**
@@ -90,6 +92,62 @@ const check = (label: string, w: Walk, R: number) => {
   expect(w.sunk, `${label}: ${w.at}`).toBeLessThan(0.05);
 };
 
+/** Where the player waits out the pushes into the flight's sides: past the steps' foot, 10 m and more from any of them. */
+const PLAZA: P = { x: 712, z: 180 };
+
+const BODY = { radius: 0.38, height: 1.8 } as const;
+const nearest = { x: 0, z: 0 };
+
+/**
+ * Where a body pushed towards the flight from `at` + `out` (a unit vector off its axis) starts: 4 m off, or
+ * nearer where a wall stands on that line (G-1489: by run 1's side -1 a building's wall runs along the
+ * flight 2.7-3 m off, and from inside it a body is pushed out of its far side, never to the flight).
+ */
+const freeFrom = (sim: Simulation, at: P, out: P): P & { readonly off: number; readonly y: number } => {
+  const ground = sim.streamer.ground;
+  const r = BODY.radius;
+  for (let off = 4; off > 0; off -= 0.05) {
+    const [x, z] = [at.x + out.x * off, at.z + out.z * off];
+    const y = ground.heightAt(x, z, ground.heightAt(x, z, -1e9) + STEP_HEIGHT);
+    const walls = solidIndexOf(sim.world).collidersNear(x - r, z - r, x + r, z + r);
+    if (!walls.some((c) => c.box.min.y < y + BODY.height && circleTouches(c, x, z, r, nearest) && colliderTop(c, nearest.x, nearest.z) > y + STEP_HEIGHT)) return { x, z, y, off };
+  }
+  throw new Error(`no room by the flight at (${at.x}, ${at.z})`);
+};
+
+/**
+ * A hand: the flight's side holds a body back from its edge by up to the span its slope is sampled
+ * over (0.25 m, `steepAt`) and a frame's dash.
+ */
+const HAND = 0.5;
+/** Up to the flight's side: its band (1.6-1.9 m either side of its line), a body's radius and a hand. */
+const AT_SIDE = 1.9 + BODY.radius + HAND;
+
+/**
+ * A body pushed for 1.5 s at `v` m/s from `from` towards the line through `at` (`to`, a unit vector
+ * across it), turned `ang` off it: its highest step up, and whether it came up to the flight's side
+ * (`AT_SIDE` of the line, or ground more than a step over the feet a hand ahead of its footprint: the
+ * flight's side from below, the viaduct's abutment from under its deck). A building's wall is neither.
+ */
+const pushInto = (sim: Simulation, at: P, from: P & { readonly y: number }, to: P, v: number, ang: number): { up: number; touched: boolean } => {
+  const start = { x: from.x, y: from.y, z: from.z };
+  const e = sim.world.add({ id: 9_256, position: start, prevPosition: start, yaw: 0, prevYaw: 0, pitch: 0, body: { ...BODY }, velocity: { x: 0, y: 0, z: 0 } });
+  const d = { x: to.x * Math.cos(ang) - to.z * Math.sin(ang), z: to.x * Math.sin(ang) + to.z * Math.cos(ang) };
+  const ahead = BODY.radius + HAND;
+  let up = 0;
+  let touched = false;
+  for (let i = 0; i < 90; i++) {
+    const y = e.position.y;
+    e.velocity = { x: d.x * v, y: e.velocity?.y ?? 0, z: d.z * v };
+    sim.step();
+    const p = e.position;
+    up = Math.max(up, p.y - y);
+    touched ||= Math.abs((p.x - at.x) * to.x + (p.z - at.z) * to.z) <= AT_SIDE || sim.streamer.ground.heightAt(p.x + to.x * ahead, p.z + to.z * ahead, -1e9) - p.y > STEP_HEIGHT;
+  }
+  sim.world.remove(e);
+  return { up, touched };
+};
+
 it("measures the seam beside a flight in the step the movement climbs (G-273)", () => {
   expect(SEAM_STEP).toBe(STEP_HEIGHT);
 });
@@ -169,7 +227,11 @@ describe("walking the steps from the viaduct of Zamkowa (G-255)", () => {
     }
   });
 
-  it("keeps the flight's sides a wall: a body pushed into them from 4 m off never steps up more than a step", () => {
+  it("keeps the flight's sides a wall: a body pushed into them from up to 4 m off never steps up more than a step", () => {
+    // By the steps on its own, run alone (-t) as after the tests above (G-1489): the viaduct's solids streamed in
+    // around the player, who stands past their foot (PLAZA) out of every push's way.
+    teleportPlayer(sim, { ...PLAZA, y: sim.streamer.ground.heightAt(PLAZA.x, PLAZA.z) });
+    sim.step();
     // From here on without the city's gangers (the Hebi of Grodzka and Panasa, ADR-0091, 65-240 m off): the
     // pushes are the subject, and the gangers' thinking through their 19 800 steps was 60% of this test's time.
     // Nor its other people and cars, 100 m off and more (G-1484): the pushes go as with them, a quarter faster.
@@ -181,25 +243,17 @@ describe("walking the steps from the viaduct of Zamkowa (G-255)", () => {
       const u = { x: (b.x - a.x) / l, z: (b.z - a.z) / l };
       for (const s of [0.1, 0.3, 0.5, 0.7, 0.9]) {
         for (const side of [1, -1]) {
+          const at = { x: a.x + u.x * s * l, z: a.z + u.z * s * l };
+          const from = freeFrom(sim, at, { x: -u.z * side, z: u.x * side });
           for (const v of [1.4, 3, 6, 14]) {
             // The run on the viaduct has the viaduct's edges for sides: a dash onto a deck with
             // under 2 m of room under it lifts onto it as on main (G-062), not the flight's doing.
             if (seg === 3 && v > 6) continue;
             for (const ang of [0, 0.6]) {
-              const from = { x: a.x + u.x * s * l - u.z * 4 * side, z: a.z + u.z * s * l + u.x * 4 * side };
-              const y0 = sim.streamer.ground.heightAt(from.x, from.z, sim.streamer.ground.heightAt(from.x, from.z, -1e9) + STEP_HEIGHT);
-              const e = sim.world.add({ id: 9_256, position: { ...from, y: y0 }, prevPosition: { ...from, y: y0 }, yaw: 0, prevYaw: 0, pitch: 0, body: { radius: 0.38, height: 1.8 }, velocity: { x: 0, y: 0, z: 0 } });
-              const d0 = { x: u.z * side, z: -u.x * side };
-              const d = { x: d0.x * Math.cos(ang) - d0.z * Math.sin(ang), z: d0.x * Math.sin(ang) + d0.z * Math.cos(ang) };
-              let up = 0;
-              for (let i = 0; i < 90; i++) {
-                const y = e.position.y;
-                e.velocity = { x: d.x * v, y: e.velocity?.y ?? 0, z: d.z * v };
-                sim.step();
-                up = Math.max(up, e.position.y - y);
-              }
-              sim.world.remove(e);
-              if (up > STEP_HEIGHT) bad.push(`run ${seg} at ${s} side ${side} ${v} m/s ${ang}: ${up.toFixed(2)} m`);
+              const push = `run ${seg} at ${s} side ${side} ${v} m/s ${ang}`;
+              const { up, touched } = pushInto(sim, at, from, { x: u.z * side, z: -u.x * side }, v, ang);
+              if (!touched) bad.push(`${push}: never at the side from ${from.off.toFixed(2)} m off`);
+              if (up > STEP_HEIGHT) bad.push(`${push}: ${up.toFixed(2)} m`);
             }
           }
         }
