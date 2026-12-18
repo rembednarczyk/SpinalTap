@@ -4742,6 +4742,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
+### G-1556 test:related pomija testy czytające assety .glb przez readFileSync
+- Ważność: S3 · Zasięg: tools/test-related, bramki autora
+- Opis: Zmiana samego vehicle-props.glb nie uruchamia testów, które go czytają (car-seat-model, vehicle-props, vehicle-wheels i inne): ADR-0131 E1 przeszedł bramki autora, a car-seat-model.test.ts:370 padał. Wybór testów powinien wiązać pliki .glb (i inne assety czytane z dysku) z testami, które je otwierają.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
