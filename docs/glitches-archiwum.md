@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1534 Pozostałe testy czekaj mają górne progi zegara ściennego
+- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
+- Opis: Po G-1525 (#1852) inne przypadki w tym pliku nadal mają górne progi zegara ściennego, np. „hits the limit”: o.s < 2 przy limicie 1 s. Na obciążonym runnerze mogą padać tak samo (zatrzymana pętla workera). Uodpornić tym samym sposobem: znaczniki procesu i zapis prób sondy.
+- Status: naprawione (18.12, 1852 scalony); wcześniej: w PR (#1852, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1525 Test czekaj mierzy czas zegarem ściennym i pada na obciążonym runnerze
+- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
+- Opis: 'ends with a process that ends after 2 s, not before': sleep 2 zakończony po 7,16 s przy progu 5 s w CI #1819 (job 154987866146), kod czekaj bez zmian. Uodpornić bez luzowania: np. mierzyć opóźnienie wykrycia końca procesu względem jego faktycznego końca (exit event), a nie od spawn.
+- Status: naprawione (18.12, 1852 scalony); wcześniej: w PR (#1852, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
 ### G-1532 Test hashy reinforcement-sidestep poza test:related dla zmian w systemach walki
 - Ważność: S4 · Zasięg: bramki: test:related
 - Opis: reinforcement-sidestep (test hashy pościgu Tessenu na poziomach 2 i 3) nie trafia do test:related przy zmianach w packages/sim/src/systems/index.ts i combat-system.ts; autor 6c2 go nie puścił, weryfikator tak (2/2). Zmiana hasha mogłaby wyjść dopiero w CI.

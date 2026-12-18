@@ -4602,12 +4602,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
 
-### G-1525 Test czekaj mierzy czas zegarem ściennym i pada na obciążonym runnerze
-- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
-- Opis: 'ends with a process that ends after 2 s, not before': sleep 2 zakończony po 7,16 s przy progu 5 s w CI #1819 (job 154987866146), kod czekaj bez zmian. Uodpornić bez luzowania: np. mierzyć opóźnienie wykrycia końca procesu względem jego faktycznego końca (exit event), a nie od spawn.
-- Status: w PR (#1852, 18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools
-
 ### G-1526 Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
 - Ważność: S3 · Zasięg: Bystrzyca, długie cieki przypisane do jednej komórki
 - Opis: Warunek d < lod.ground w packages/engine/src/renderer/cell-stream.ts:46 liczy odległość od granic komórki. Długi kawałek wody przypisany do dalekiej komórki, choć część leży blisko kamery, znika razem z jej gruntem. Po G-1522 jest Cell.waterBox z geometrii wody; mógłby zastąpić d także w tym warunku. Znalezione przy weryfikacji G-1522 (PR #1841).
@@ -4647,12 +4641,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 - PR #1857: złote poza limitem --max (core/src/index.ts 0/5 → 5/5 złotych, 45 testów).
-
-### G-1534 Pozostałe testy czekaj mają górne progi zegara ściennego
-- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
-- Opis: Po G-1525 (#1852) inne przypadki w tym pliku nadal mają górne progi zegara ściennego, np. „hits the limit”: o.s < 2 przy limicie 1 s. Na obciążonym runnerze mogą padać tak samo (zatrzymana pętla workera). Uodpornić tym samym sposobem: znaczniki procesu i zapis prób sondy.
-- Status: w PR (#1852, 18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools
 
 ### G-1535 Bramka build w pnpm gates usuwa packages/app/dist pod równoległym e2e
 - Ważność: S4 · Zasięg: narzędzia: pnpm gates, pnpm e2e
