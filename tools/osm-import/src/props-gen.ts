@@ -33,7 +33,7 @@ import { type BollardRef, stringBollards, walkLegs } from "./props-rows.ts";
 import { Site, ownerOf } from "./props-site.ts";
 import { PropSolidIndex, clearSpot } from "./props-solid.ts";
 import { BASKET, BASKET_LAMPS, nearTraffic, placeStreetGroup } from "./props-streets.ts";
-import { type GugikTrees, furnitureTreeVariant } from "./tree-heights.ts";
+import { type TreeSizing, furnitureTreeVariant } from "./tree-heights.ts";
 
 /** One group of the plan, as far as placement reads it. */
 export interface PlanItem {
@@ -68,8 +68,8 @@ export interface PlanItem {
 
 export interface PropsPlan {
   readonly items: readonly PlanItem[];
-  /** GUGiK's trees that size the trees where OSM gives no height (`furnitureTreeVariant`): the last placement's only (`props-crowns.ts`). */
-  readonly sizedBy?: GugikTrees;
+  /** GUGiK's trees that size the trees where OSM gives no height, off the lamps' lanterns (`furnitureTreeVariant`): the last placement's only (`props-crowns.ts`). */
+  readonly sizedBy?: TreeSizing;
 }
 
 /** A placed piece before it is split into chunks: `key` seeds its variant. */
