@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ORTHO_OFFSETS, orthoPieces } from "../src/corrections-kerb.ts";
+import { ORTHO_OFFSETS, orthoOffsetAt, orthoPieces, runOnEnds } from "../src/corrections-kerb.ts";
 import { type Line } from "../src/features.ts";
 import { lineBands } from "../src/ground.ts";
 import { type StreetSection, carriagewaySource, laidStrips, reportLine, roadSection, streetWidths, widthReport } from "../src/street-section.ts";
@@ -120,6 +120,31 @@ describe("the report of the streets' width sources", () => {
       [100, 0],
     ]);
     expect(orthoPieces({ id: "w1", osmId: 1, tags: {}, line })).toBeNull();
+  });
+
+  it("keeps a measured carriageway off the node where its street runs on into the next measured way, both ends at one point (G-1546)", () => {
+    // Krakowskie Przedmieście's w154962958 into w300663416 at x -242, BDOT10k's 0.6 m right of both: each came back to
+    // the node, and the lanes turned by 0.2 rad within a trolleybus's length there. The second way drawn the other way.
+    const tags = { highway: "tertiary", name: "Krakowskie Przedmieście" };
+    const a: Line = { id: "a", osmId: 1, tags, line: [{ x: 0, z: 0 }, { x: -40, z: -2.5 }] };
+    const b: Line = { id: "b", osmId: 2, tags, line: [{ x: -100, z: -6 }, { x: -60, z: -4 }, { x: -40, z: -2.5 }] };
+    const offsets = new Map([["a", -0.6], ["b", 0.6]]);
+    const runOn = runOnEnds([a, b, { id: "c", osmId: 3, tags: { highway: "residential", name: "Ewangelicka" }, line: [{ x: -100, z: -6 }, { x: -100, z: 30 }] }], offsets);
+    expect([...runOn.keys()]).toEqual(["a", "b"]);
+    const [pa, pb] = [orthoPieces(a, offsets, runOn)![0]!.line, orthoPieces(b, offsets, runOn)![0]!.line];
+    expect(pa.at(-1)).toEqual(pb.at(-1));
+    // On the node, 0.6 m right of a's way (north of it): no ramp back to the line on either side.
+    expect(Math.hypot(pa.at(-1)!.x + 40, pa.at(-1)!.z + 2.5)).toBeCloseTo(0.6, 2);
+    expect([orthoOffsetAt(a, 1, offsets, runOn), orthoOffsetAt(b, 2, offsets, runOn)]).toEqual([-0.6, 0.6]);
+    // b's other end meets Ewangelicka: the ramp from the node there as before.
+    expect(pb[0]).toEqual(b.line[0]);
+    // Two offsets: both ways lie off the node by their mean, and ramp to their own from there.
+    const uneven = new Map([["a", -1], ["b", 0.6]]);
+    const both = runOnEnds([a, b], uneven);
+    expect(orthoOffsetAt(a, 1, uneven, both)).toBeCloseTo(-0.8, 9);
+    expect(orthoPieces(a, uneven, both)![0]!.line.at(-1)).toEqual(orthoPieces(b, uneven, both)![0]!.line.at(-1));
+    // A next way the offsets leave on its line: the node is the end of both, as before.
+    expect(runOnEnds([a, b], new Map([["a", -0.6]]))).toEqual(new Map());
   });
 
   it("of the whole city: printed, every street side counted once", () => {
