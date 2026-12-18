@@ -4617,6 +4617,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1121 cz. 2 stała kamera podglądu idzie ścieżką cell-queue.within, która ignoruje slice. Po przesunięciu kamery orbitalnej (klawisze, api.view) wszystkie komórki wchodzące w promień 1500 m budują się w jednej klatce; na main były cięte po kawałku. Gracza nie dotyczy; nie mierzone. Znalezione przy weryfikacji G-1121 cz. 2.
 - Status: w naprawie (fix/g1538-podglad-slice na fix/g1121-tytul; weryfikacja; do wcielenia w #1854); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
+- Weryfikator 18.12: NIE PRZYJĘTE. map-city.ts:267 dzieli na plastry także przebudowę po pierwszym wyborze nazw tablic na nieruchomym tytule; CellQueue.nearest (cell-queue.ts:68, letGoOfNames) zdejmuje wtedy siatki napisów komórkom w kolejce: kamera EYE (146; 2,2; -49), zegar 1 komórka/klatkę, klatki 2-8 bez napisów 3 komórek (326-374 m), baza 0. Poprawka: plastry tylko po ruchu kamery stałej, przebudowa samych signsDirty w zasięgu całością; test, że na nieruchomym tytule żadna komórka nie traci signs (renderer-title-city tego nie sprawdza). Sondy: scratchpad v-g1538-probe2-*.txt.
 
 ### G-1541 Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - Ważność: S4 · Zasięg: Kanał, kanal-patrols.ts:98, tablica ACTOR_SPOT_SHIFT
@@ -4959,6 +4960,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.
 - Status: potwierdzone
 - Pakiet właściciela: app / e2e
+
+### G-1596 Podgląd Lublina: napisy komórek w kadrze znikają po ruchu kamery do czasu przebudowy
+- Ważność: S4 · Zasięg: narzędzie lublin-preview (i słabiej gra, #1349)
+- Opis: letGoOfNames w CellQueue.nearest (#1349) zdejmuje siatki napisów komórkom czekającym w kolejce. Po skoku kamery podglądu o 300 m (z G-1538) brakuje napisów do 7 komórek przez 12 klatek; przy kamerze z góry widać to bardziej niż w grze. Koszt dzielenia na plastry, nie regres G-1538. Zgłoszenie weryfikatora G-1538 18.12.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
