@@ -1081,7 +1081,7 @@ Decyzje z 7 dni do 18.12 (101):
 - 18.12 · Zderzenie uszkadza oba auta (18.12, ADR-0130)
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 
-## Topografia (399: ID · miejsce · status)
+## Topografia (401: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
