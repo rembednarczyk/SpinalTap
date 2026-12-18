@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1480 Obezwładniony strzelec w osłonie: renderer dogrywa coverExit (1,2 s) obok pozy nokautu lub chwytu
+- Ważność: S3 · Zasięg: ADR-0129 e2, NPC W-3 w osłonie
+- Opis: Weryfikator #1823: komponent cover po obezwładnieniu znika dopiero po 0,4 s (EXIT_COVER_TIME), a renderer gra coverExit do końca; poseCover sumuje się z innymi pozami w body-pose.ts:255. Propozycja: zdjąć komponent od razu jak przy śmierci.
+- Status: naprawione (18.12, 1823 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-1478 Skan glitchy po #1815: paving-overlap-step ponad 85% limitu, skany bruku +50%
 - Ważność: S3 · Zasięg: CI Unit test time na wszystkich PR-ach
 - Opis: 18.12 na #1819 (tylko skrypty) i #1820: glitch-scan.test paving-overlap-step 17,1 s przy tempie main (limit 20 s, próg 85%); grass-under-paving 2,6→4,2 s, paving-coplanar 4,5→6,9 s względem main ba65301. Jedyna zmiana main po ba65301 to #1815 (ADR-0119 E5, 4ed0c04a). Do ustalenia profilem (ADR-0083), bez podnoszenia limitu.
