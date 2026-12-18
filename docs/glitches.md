@@ -4425,6 +4425,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Weryfikator G-1490 (18.12): overSolid w scene-models-paving.test.ts liczy prostokąt otaczający wszystkie pryzmaty bryły, na Bramie warunek dumpster-nad-bryłą zawsze prawdziwy; rd-cw-bay (płaski 7 × 5,4 m) na krawędzi z=-2,6 nadal ok. 21% śladu pod brukiem (teren +12–15 cm). Przy poprawce G-1492 zaostrzyć overSolid do pryzmatów.
 - 18.12 fixer: rd-kb-crates, rd-kb-scooter (koi-back) i rd-lit-bent-lamp stoją na surfaceY nad własną bryłą, wbrew regule dla modeli z bryłą; do decyzji, czy reguła ich dotyczy. W tessen-office ławka i krzesło na groundY pod blokiem biura, niesprawdzone.
+- 18.12 weryfikator: NIE PRZYJĘTE. laid(rd-t1-stools) podnosi też rzeczy na ladzie okienka (bryła fumiko-p0.ts:26): wiszą 8 cm nad ladą; trzeba podzielić model. Do obejrzenia: koi-back/rd-kb-canopy na groundY-1,2 cm pod brukiem 8 cm (test bierze tylko modele do 1 cm od groundY), rd-w3-barrel (sink pod trawą +4 cm), rd-gr-downpipe (8 cm względem rynny kładki), siedzący NPC (Fumiko na stołku, czujka Hebi, Kiku) na groundY przy siedziskach 8 cm wyżej.
 
 ### G-1493 flight-walk nie testuje boku odcinka 3 strony −1 (płaski pomost)
 - Ważność: S4 · Zasięg: packages/sim/test/flight-walk.test.ts, odcinek 3, strona −1, 0.3–0.9
@@ -4488,6 +4489,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1502 Krawędź posadzki rd-cw-bay poza płytą terenu T-051
 - Ważność: S4 · Zasięg: myjnia
 - Opis: Krawędź posadzki rd-cw-bay (z = -41,1) wychodzi poza płytę terenu T-051 (minZ -41, blend 3); teren rośnie tam o 12-15 cm ponad posadzkę. Propozycja: minZ płyty ok. -42 (map:przelicz, możliwa zmiana złotych hashy) albo podział posadzki w Blenderze. Znalezisko poboczne G-1494.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1503 Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
+- Ważność: S3 · Zasięg: Plac Zamkowy, 21 straganów
+- Opis: Model rd-pz-stall ma ladę (bryła) i koc 1,6 x 1 m z towarem 1,25-2,25 m przed nią na ziemi (y 0..0,024). Sonda: bruk 0,3-28,6 cm nad wierzchem koca, w 15 z 21 ponad 4 cm. Wpis ON_SOLID plac-zamkowy/rd-pz-stall (margines 0,31) w scene-models-paving.test.ts uznaje scenę za czystą. Weryfikator G-1492.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
