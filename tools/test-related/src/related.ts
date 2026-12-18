@@ -5,7 +5,8 @@
  *
  * With no files, the change against `origin/main` and the work tree (`git diff --name-only`). Runs
  * `vitest run` with the test files within `--depth` import steps of the changed files, past no hub
- * (`graph.ts`), and the far dependents of `data/far.json`, nearest first, at most `--max`. `--list`
+ * (`graph.ts`), the far dependents of `data/far.json` and the packages' golden tests the change reaches
+ * through hubs too (G-1532), nearest first, at most `--max`. `--list`
  * only prints them. A quick check: the full suite of the packages (`pnpm test:rerun`) and CI still
  * run after it.
  */
@@ -16,7 +17,8 @@ import { selectRelated } from "./select.ts";
 const HELP = `Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
-  do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json, najbliższe najpierw, do --max.
+  do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
+  cudzysłowie) osiągalne także przez huby, najbliższe najpierw, do --max.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.`;
 if (process.argv.includes("--help")) {
