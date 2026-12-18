@@ -255,6 +255,11 @@ export class CameraRig {
       position && target ? { position: new Vector3(position.x, position.y, position.z), target: new Vector3(target.x, target.y, target.z) } : null;
   }
 
+  /** Where the fixed camera stands (`setReferenceView`); null while it follows the character. */
+  get fixedEye(): Vector3 | null {
+    return this.reference?.position ?? null;
+  }
+
   /** World position of the viewmodel muzzle, used as the tracer start in FPP. */
   muzzlePosition(): Vector3 | null {
     if (this.blend > 0.5 || this.reference) return null;

@@ -27,7 +27,7 @@ export interface RendererLoadingDeps {
 
 /** How much of the map city a renderer frame builds, and round where (`MapCity.flush`). */
 export interface CityBuild {
-  /** Milliseconds for the cells; Infinity: every cell due (within `reach`). */
+  /** Milliseconds for the cells and the drones' lanes; Infinity: every cell due. A finite `reach` builds every cell due within it. */
   readonly slice: number;
   readonly from: P2;
   /** Metres from `from`: the cells beyond wait for the game's frames. */
@@ -48,13 +48,16 @@ export const START_REACH = SCENERY_NEAR_RADIUS;
 /**
  * What the map city builds in a frame (ADR-0115 commit 5 and B1): every cell due in a game stepped
  * by hand and in the reference frame; behind the loading screen (`start`, the player's place) every
- * cell within `START_REACH` of it, the rest left for the game; in play a slice of the frame,
- * nearest the `place` the frame centres on first. Streaming as Unreal's World Partition does it:
- * the cells round the streaming source block the start, the rest stream in during play.
+ * cell within `START_REACH` of it, the rest left for the game; behind the title (`backdrop`, its
+ * fixed camera) every cell within `START_REACH` of the camera, which draws no farther, and none
+ * beyond (G-1121: its first frame built the whole near ring, 16-19 s under SwiftShader); in play a
+ * slice of the frame, nearest the `place` the frame centres on first. Streaming as Unreal's World
+ * Partition does it: the cells round the streaming source block the start, the rest stream in during play.
  */
-export const cityBuild = (whole: boolean, start: P2 | null, place: P2, frameMs: number): CityBuild => {
+export const cityBuild = (whole: boolean, start: P2 | null, place: P2, frameMs: number, backdrop: P2 | null = null): CityBuild => {
   if (whole) return { slice: Infinity, from: place, reach: Infinity };
   if (start) return { slice: Infinity, from: start, reach: START_REACH };
+  if (backdrop) return { slice: frameSlice(frameMs), from: backdrop, reach: START_REACH };
   return { slice: frameSlice(frameMs), from: place, reach: Infinity };
 };
 
@@ -102,10 +105,10 @@ export class RendererLoading {
   /**
    * What the map city builds in this frame (`cityBuild`): every cell due while the game is stepped by
    * hand (or in the reference frame, `reference`); behind the loading screen those round the start;
-   * in play a slice of the frame (ADR-0115 commit 5 and B1).
+   * behind the title those round its fixed camera (`backdrop`); in play a slice of the frame (ADR-0115 commit 5 and B1).
    */
-  cityBuild(reference: boolean, place: P2, frameMs: number): CityBuild {
-    return cityBuild(this.stepped || reference, this.prep.active ? this.at : null, place, frameMs);
+  cityBuild(reference: boolean, place: P2, frameMs: number, backdrop: P2 | null = null): CityBuild {
+    return cityBuild(this.stepped || reference, this.prep.active ? this.at : null, place, frameMs, backdrop);
   }
 
   /** The start under way leads nowhere any more (back to the title). */
