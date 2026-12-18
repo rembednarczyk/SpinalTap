@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { terrainHeightAt } from "@seki/core";
-import { FLIGHT_CELL, STEP_RISE, flightGrid, flightRamps, refineGrid, shapeGrid } from "../src/content/lublin/shape";
+import { FLIGHT_CELL, STEPS_CELL, STEP_RISE, flightGrid, flightRamps, flightRampsOf, refineGrid, shapeGrid } from "../src/content/lublin/shape";
 import { underDecks } from "../src/content/lublin/abutments";
 import { breakGrid, nearBreakline } from "../src/content/lublin/breaklines";
 import { inBuilding } from "../src/content/lublin/places";
 import { stitchSeams } from "../src/content/lublin/seams";
 import { DIG_PADS, FLIGHT_RAMPS, MAP_CHUNKS, PADS, RAMPS } from "../src/content/lublin/sites";
-import { SHAPED_TERRAIN, WAY_RAMPS, siteGrid, w3Grid } from "../src/content/lublin/terrain";
+import { SHAPED_TERRAIN, WAY_RAMPS, laidWith, siteGrid, w3Grid } from "../src/content/lublin/terrain";
 import { shapeWays, waySegments } from "../src/content/lublin/steep-ways";
 import type { LublinChunkData, LublinFlightData } from "../src/content/lublin/types";
 
 /** The chunks' terrain after the flights' ramps and the building sites' digs (ADR-0087, on a grid refined under them), before the ground is kept under the decks (`terrain.ts`). */
 // A plain copy of the lazy list (ADR-0115 B3b1): the loops below ask it about a million points.
 const FLIGHTS = [...FLIGHT_RAMPS];
-const FLIGHTS_SHAPED = new Map(MAP_CHUNKS.map((c) => [c.id, shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, RAMPS)), FLIGHT_RAMPS), DIG_PADS, FLIGHT_RAMPS)]));
+const FLIGHTS_SHAPED = new Map(MAP_CHUNKS.map((c) => [c.id, shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, RAMPS)), FLIGHT_RAMPS, STEPS_CELL), DIG_PADS, FLIGHT_RAMPS)]));
 /** Then the steps under the retaining walls (T-351, `breaklines.ts`). */
 const BROKEN = new Map([...FLIGHTS_SHAPED].map(([id, g]) => [id, breakGrid(g)]));
 
@@ -60,6 +60,17 @@ describe("ramps along flights of steps against their incline (G-236)", () => {
       // Off the flight, past its corridor and blend, the ground stays.
       expect(h(7, 5)).toBeCloseTo(-0.7, 6);
     }
+  });
+
+  it("keeps the ground 2 m off a flight's band where a grid point at its edge climbs with it (G-1544)", () => {
+    // The import's 5 m grid far off the city, flat; a flight north along x 11 m, 10 risers: its band of 3 m reaches the
+    // points at x 12.5. On a 2.5 m grid they pulled the ground at x 14.5, 2 m off the band, up by a fifth of their rise.
+    const [x0, z0] = [10_000, 10_000];
+    const terrain = { originX: x0, originZ: z0, cell: 5, cols: 5, rows: 9, heights: Array<number>(45).fill(0) };
+    const flights = flightRampsOf([{ id: "w1", line: [x0 + 11, z0 + 10, x0 + 11, z0 + 30], steps: 10 }], (_, z) => (z > z0 + 20 ? -0.5 : 0));
+    const laid = laidWith({ terrain }, [], flights);
+    expect(terrainHeightAt(laid, x0 + 11, z0 + 30)).toBeCloseTo(10 * STEP_RISE, 6);
+    for (let z = z0 + 10; z <= z0 + 30; z += 0.5) expect(Math.abs(terrainHeightAt(laid, x0 + 14.5, z)), `z ${z - z0}`).toBeLessThanOrEqual(0.05);
   });
 
   it("leaves a flight the terrain climbs or about level, and takes one in two chunks once", () => {
@@ -111,7 +122,7 @@ describe("flights' ramps in the city (G-236)", () => {
 
   it("leaves every chunk's terrain a cell or more off a flight's band as the pads and the steps' ramps shape it on the import's grid (G-236 round 3)", () => {
     // A point of the finer grid is moved only within a band; bilinear, it moves the ground up to a cell's diagonal past it.
-    const reach = (r: (typeof FLIGHT_RAMPS)[number]) => r.width / 2 + FLIGHT_CELL * Math.SQRT2 + 0.05;
+    const reach = (r: (typeof FLIGHT_RAMPS)[number]) => r.width / 2 + STEPS_CELL * Math.SQRT2 + 0.05;
     const near = (x: number, z: number) =>
       FLIGHTS.some((r) => {
         const [dx, dz] = [r.b.x - r.a.x, r.b.z - r.a.z];
