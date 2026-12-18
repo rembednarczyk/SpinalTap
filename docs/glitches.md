@@ -4395,6 +4395,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-1480 Obezwładniony strzelec w osłonie: renderer dogrywa coverExit (1,2 s) obok pozy nokautu lub chwytu
+- Ważność: S3 · Zasięg: ADR-0129 e2, NPC W-3 w osłonie
+- Opis: Weryfikator #1823: komponent cover po obezwładnieniu znika dopiero po 0,4 s (EXIT_COVER_TIME), a renderer gra coverExit do końca; poseCover sumuje się z innymi pozami w body-pose.ts:255. Propozycja: zdjąć komponent od razu jak przy śmierci.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1481 Wczytanie zapisu w fazie peek: obraz skacze z częściowej osłony do żadnej
+- Ważność: S4 · Zasięg: ADR-0129 e2, wczytanie gry
+- Opis: Weryfikator #1823: komponent cover poza zapisem odtwarza się tylko z fazy hide; w peek go nie ma, przy wejściu t = kuc zamiast wartości sprzed zapisu. Różnica poniżej 0,4 s.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1482 ADR-0129: brak e2e W-3 ze strzelcem w osłonie i obejrzanej migawki
+- Ważność: S4 · Zasięg: ADR-0129 Test przyjęcia
+- Opis: Weryfikator #1823: etap 2 nie dodał e2e ani migawki postaci w osłonie (twarzą do taśmy po usunięciu obrotu klipu); E2E pominięte przez filtr ścieżek.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
