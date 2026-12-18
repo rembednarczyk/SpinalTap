@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ROOM_DETAIL_SHAPES, type StreetPropItem } from "@seki/core";
+import { ROOM_DETAIL_SHAPES, SURFACE_LIFT, type StreetPropItem } from "@seki/core";
 import type { StaticProp } from "../src/content/builders";
+import { INTERIORS } from "../src/content/interior-areas";
 import { ROOM_DETAILS } from "../src/content/room-detail-scenery";
 import { WORLD_CHUNKS, distanceToRect } from "../src/content/world-map";
 import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { W3_Y } from "../src/content/tessen-w3/site";
 import { edgeDistance, makePrism, prismsAt } from "../src/world/prism";
 
 /*
@@ -14,8 +16,18 @@ import { edgeDistance, makePrism, prismsAt } from "../src/world/prism";
  * paving and stays as it is. Every scene, every model where the paving is lifted.
  */
 
-/** W-3's halls: their models stand on the factory floor the engine draws over the yard (`FLOOR_TOP`), not on the map's paving. */
-const HALLS: ReadonlySet<string> = new Set(["tessen-office", "tessen-office-dressing", "w3-hall", "w3-hall-dressing", "w3-basement"]);
+/**
+ * G-1501: the factory floor the engine draws in W-3's ground-floor rooms over the yard (`FLOOR_TOP` of
+ * `w3-inside-geometry.ts`, from 2 cm over the halls' floor `W3_Y` up to 1.2 cm over the asphalt's lift): what stands in
+ * them stands on it, not on the map's paving.
+ */
+const FLOOR_TOP = SURFACE_LIFT.road + 0.012;
+const FLOORED = INTERIORS.filter((i) => i.id === "w3-hall")
+  .flatMap((i) => i.rooms)
+  .filter((r) => Math.abs(r.bottom - W3_Y) < 0.01);
+const onFloor = (x: number, z: number): boolean => FLOORED.some((r) => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ);
+/** Tessen's office in W-3's tower: no floor of its own drawn, and the ground under it uneven (G-1505), out of this rule. */
+const OFFICE: ReadonlySet<string> = new Set(["tessen-office", "tessen-office-dressing"]);
 
 /**
  * The models on the ground drawn over their solid, by scene and key: how far the model's foot may lie off the solid's
@@ -77,15 +89,15 @@ const overSolid = (x: number, z: number, y: number, margin: number): boolean =>
     .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
     .some((p) => p.solid && prismsOf(p).some((q) => edgeDistance(q, x, z) <= margin && q.bottom <= y + 0.05 && q.top >= y + 0.1));
 
-/** The models of every scene but W-3's halls on the ground (within a centimetre) where the paving stands over it. */
+/** The models of every scene on the ground (within a centimetre) where the paving stands over it, but W-3's floor's and the office's. */
 const onGround = () =>
-  ROOM_DETAILS.filter((r) => !HALLS.has(r.name)).flatMap((r) =>
+  ROOM_DETAILS.filter((r) => !OFFICE.has(r.name)).flatMap((r) =>
     r.items
-      .filter((i) => i.prop === "room-detail" && surfaceY(i.x, i.z) - groundY(i.x, i.z) > 0.01 && Math.abs(i.y - groundY(i.x, i.z)) < 0.01)
+      .filter((i) => i.prop === "room-detail" && !onFloor(i.x, i.z) && surfaceY(i.x, i.z) - groundY(i.x, i.z) > 0.01 && Math.abs(i.y - groundY(i.x, i.z)) < 0.01)
       .map((i) => ({ name: `${r.name}/${keyOf(i)}`, i })),
   );
 
-describe("the scenes' models on the paving (G-1490, G-1492)", () => {
+describe("the scenes' models on the paving (G-1490, G-1492, G-1501)", () => {
   it("stands on the ground under the lifted paving only a model over its solid or hung on a wall", () => {
     const sunk = onGround()
       .filter(({ name, i }) => {
@@ -100,5 +112,14 @@ describe("the scenes' models on the paving (G-1490, G-1492)", () => {
   it("keeps each model on its solid or hung where the paving is lifted, so none of them is let through by name alone", () => {
     const names = new Set(onGround().map((m) => m.name));
     expect([...ON_SOLID.keys(), ...HUNG].filter((n) => !names.has(n))).toEqual([]);
+  });
+
+  it("stands every model on W-3's factory floor on its top, none sunk in it from the halls' floor", () => {
+    const models = ROOM_DETAILS.flatMap((r) => r.items.filter((i) => i.prop === "room-detail" && onFloor(i.x, i.z)).map((i) => ({ name: `${r.name}/${keyOf(i)}`, i })));
+    const sunk = models
+      .filter(({ i }) => i.y > W3_Y - 0.01 && i.y < W3_Y + FLOOR_TOP - 0.001)
+      .map(({ name, i }) => `${name} at ${i.x.toFixed(2)},${i.z.toFixed(2)}: ${((W3_Y + FLOOR_TOP - i.y) * 100).toFixed(1)} cm under the floor`);
+    expect(sunk).toEqual([]);
+    expect(models.filter(({ i }) => Math.abs(i.y - W3_Y - FLOOR_TOP) < 0.001).length).toBeGreaterThan(10);
   });
 });
