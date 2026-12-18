@@ -1,0 +1,12 @@
+{
+  "opis": "G-1538: komórki stałej kamery po jej ruchu w plastrach klatki; strażniki ścieżki within z plastrem",
+  "testy": ["packages/engine/test/renderer-preview-city.test.ts", "packages/engine/test/cell-queue-within.test.ts", "packages/engine/test/renderer-title-city.test.ts"],
+  "mutacje": [
+    { "nazwa": "within bez plastra", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+      "tekst": "this.queue.within(due, from, reach, sliced ? slice : Infinity)", "zamiana": "this.queue.within(due, from, reach, Infinity)", "oczekiwanie": "pada" },
+    { "nazwa": "plaster przed wyborem nazw", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+      "tekst": "const sliced = Number.isFinite(slice) && from !== null && this.names.focused;", "zamiana": "const sliced = Number.isFinite(slice) && from !== null;", "oczekiwanie": "pada" },
+    { "nazwa": "pending bez komórek w zasięgu", "plik": "packages/engine/src/renderer/mapcity/cell-queue.ts",
+      "tekst": "this.pending += beyond.length;", "zamiana": "this.pending = beyond.length;", "oczekiwanie": "pada" }
+  ]
+}
