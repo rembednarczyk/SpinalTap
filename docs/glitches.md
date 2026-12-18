@@ -4520,6 +4520,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Klasa G-1503: wpis ON_SOLID przepuszcza model po stopie bryły, a część geometrii leży na ziemi obok pod brukiem: rd-cw-gantry 30,5 cm, rd-cw-chem 23, rd-ry-table 10,5, rd-cw-machine 10, rd-dp-bar 8, rd-t1-cart 8. Znalezisko poboczne G-1503.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 18.12 fixer: ae6b7039 + 2f1c4fbd na worktree-agent-ac2ff0213eed054a2 (baza b97f43a3), hash bez zmian, gates core/sim/engine zielone, dowód i mutacje 8/8; czeka na weryfikatora.
 
 ### G-1510 Stopy postaci w hali W-3 do 7 cm w posadzce
 - Ważność: S3 · Zasięg: hale W-3
@@ -4558,6 +4559,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: HeatHud bierze poziom i sylwetkę tylko ze zdarzeń HeatChanged; po wczytaniu gry z heat 2 w domenie HUD ma poziom 0 (sonda: 30 kroków), a krąg szukania 6d (z domain.heat) już jest. Poprawka: HeatHud na starcie i po wczytaniu czyta domain.heat jak searchAreaVm. Znalezisko etapu 6d ADR-0116.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: app
+
+### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
+- Ważność: S4 · Zasięg: Rynek, stół Tetsu (rd-ry-table)
+- Opis: Bryła stołu to prostokąt w osiach świata, a stół jest obrócony o 141°, więc nogi wystają poza bryłę (przechodzenie przez nogi). Znalezisko G-1509.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
+- Ważność: S4 · Zasięg: kilka scen
+- Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
