@@ -4383,6 +4383,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
+### G-1478 Skan glitchy po #1815: paving-overlap-step ponad 85% limitu, skany bruku +50%
+- Ważność: S3 · Zasięg: CI Unit test time na wszystkich PR-ach
+- Opis: 18.12 na #1819 (tylko skrypty) i #1820: glitch-scan.test paving-overlap-step 17,1 s przy tempie main (limit 20 s, próg 85%); grass-under-paving 2,6→4,2 s, paving-coplanar 4,5→6,9 s względem main ba65301. Jedyna zmiana main po ba65301 to #1815 (ADR-0119 E5, 4ed0c04a). Do ustalenia profilem (ADR-0083), bez podnoszenia limitu.
+- Status: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
