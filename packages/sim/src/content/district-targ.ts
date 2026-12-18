@@ -7,7 +7,7 @@ import { boxesMeet } from "./lublin/chunk-reach";
 import { turnLocal } from "./lublin/furniture";
 import { inBuilding, nearestWall } from "./lublin/places";
 import { onRoad } from "./lublin/roads";
-import { groundY } from "./lublin/terrain";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { METRO_ENTRANCE_SITES } from "./metro";
 import { PLAC_ZAMKOWY_AREA, PLAC_ZAMKOWY_METRO, PLAC_ZAMKOWY_STALLS } from "./plac-zamkowy-detail";
 import { PO_FARZE_LAMPS } from "./po-farze-detail";
@@ -139,11 +139,14 @@ function hebiBulb(g: (typeof TERRITORY_GROUPS)[number]): HebiBulb {
   return { territory: g.territory, kind: "pole", at: { x: p.x, z: p.z }, yaw: p.a + Math.PI };
 }
 
+/** A bulb's foot: on its wall's foot, or its pole's bucket on the drawn paving over the ground, where it sat (G-1492). */
+const bulbFoot = (b: HebiBulb): number => (b.kind === "wall" ? groundY(b.at.x, b.at.z) : surfaceY(b.at.x, b.at.z));
+
 export const HEBI_BULB_DETAIL: readonly StreetPropItem[] = lazyArray(() =>
   HEBI_BULBS.map((b) => ({
     prop: "room-detail",
     x: b.at.x,
-    y: groundY(b.at.x, b.at.z),
+    y: bulbFoot(b),
     z: b.at.z,
     yaw: b.yaw,
     variant: roomDetailShape(b.kind === "wall" ? "rd-targ-bulb-wall" : "rd-targ-bulb-pole"),
@@ -154,7 +157,7 @@ export const HEBI_BULB_DETAIL: readonly StreetPropItem[] = lazyArray(() =>
 export const HEBI_LAMPS: readonly SceneLampGroup[] = lazyArray(() =>
   HEBI_BULBS.map((b) => {
     const d = turnLocal(b.yaw, 0, BULB[b.kind].z);
-    const at = { x: b.at.x + d.x, y: groundY(b.at.x, b.at.z) + BULB[b.kind].y, z: b.at.z + d.z };
+    const at = { x: b.at.x + d.x, y: bulbFoot(b) + BULB[b.kind].y, z: b.at.z + d.z };
     return { id: `targ-hebi-${b.territory}`, centre: b.at, near: 40, lamps: [{ key: `targ-hebi-${b.territory}`, at, ...BULB_LIGHT }] };
   }),
 );

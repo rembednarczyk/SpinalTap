@@ -1,6 +1,6 @@
 """Alchemia's T1 after the scene's card (`docs/lokacje/alchemia-t1.md`, ADR-0102 point 5, ADR-0098): Hana's handcart
 with its tarp and the cool box a delivery just went into, the awning and the kitchen's extract over Fumiko's hatch, her
-stools with the bowls and cups on the hatch's counter, the smokers' leavings under the gallery's front.
+stools, the bowls and cups on the hatch's counter, the smokers' leavings under the gallery's front.
 
 Sizes from the simulation (`packages/sim/src/content/alchemia/market.ts`, `fumiko-p0.ts`, `foodhall.ts`): the cart is
 the solid's 0.9 x 1.0 x 1.8 m, its lamp on its pole 1.6 m north of its middle; the hatch is 4.6 m wide and 2.4 m high in
@@ -177,9 +177,9 @@ def extract():
 
 
 def stools():
-    """Before the hatch (its middle at x 0, the wall's face at z 0): three bar stools 1.2 m out, the leavings under them,
-    and on the counter in the hatch two bowls with chopsticks across, cups of tea, the napkin box, the chilli jar and the
-    soy bottle (4.0 x 0.8 x 2.0)."""
+    """Before the hatch (its middle at x 0, the wall's face at z 0): three bar stools 1.2 m out and the leavings under them
+    (3.5 x 0.8 x 0.7). The simulation lays them on the drawn paving over T1, so what lies on the counter is a model of
+    its own (`counter`), on the counter's solid (G-1492)."""
     m = Model('rd-t1-stools')
     for k, x in enumerate((-1.6, 0.0, 1.35)):
         z = 1.2
@@ -192,7 +192,13 @@ def stools():
             r = 0.25 + 0.15 * hashf(j, k, 2.0)
             bx, bz = x + r * math.cos(a), z + r * math.sin(a)
             m.tube((bx, 0.008, bz), (bx + 0.03 * math.cos(a + 1), 0.008, bz + 0.03 * math.sin(a + 1)), 0.005, 'win-white', seg=5)
-    # On the counter (1.0 over T1, from the wall's face 0.8 in): bowls, chopsticks, cups, napkins, chilli, soy.
+    return m
+
+
+def counter():
+    """On the counter in the hatch (1.0 over T1, from the wall's face 0.8 in): two bowls with chopsticks across, cups of
+    tea, the napkin box, the chilli jar and the soy bottle (2.6 x 0.14 x 0.34)."""
+    m = Model('rd-t1-counter')
     c = COUNTER
     for k, x in enumerate((-1.3, 0.4)):
         m.lathe(x, -0.25, [(0.0, 0.0), (0.05, 0.0), (0.09, 0.04), (0.1, 0.08), (0.0, 0.075)], 'trim-light', seg=14, y0=c)
@@ -221,4 +227,4 @@ def butts():
     return m
 
 
-MODELS = [cart, hatch, extract, stools, butts]
+MODELS = [cart, hatch, extract, stools, counter, butts]
