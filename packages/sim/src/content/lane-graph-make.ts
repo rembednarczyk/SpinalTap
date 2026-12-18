@@ -1,5 +1,5 @@
 import type { Pt } from "./lublin/roads";
-import { type TrafficRoute, pointAt } from "./traffic-lane";
+import { type TrafficRoute, pointAt, routeLoops } from "./traffic-lane";
 import { bezier, onCarriageway, tightest } from "./traffic-junctions";
 import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "./lane-graph";
 
@@ -157,6 +157,13 @@ export const makeLaneGraph = (all: readonly TrafficRoute[]): LaneGraphData => {
     }
     const last = ids[ids.length - 1]!;
     if (r.ring) out[last]!.push({ to: ids[0]!, cost: 0, length: 0, arc: null });
+    else if (routeLoops(r)) {
+      // A turn round at a dead end, driven round and round by the traffic: its end goes on into its start, else a start with
+      // no link into it (Plac Zamkowy's, by the castle) is reached by no way, nor is a beat's point before its first link (G-1429).
+      const [a, b] = [pointAt(r.points, r.length), pointAt(r.points, 0)];
+      const gap = Math.hypot(b.x - a.x, b.z - a.z);
+      out[last]!.push({ to: ids[0]!, cost: gap / LINK_SPEED, length: gap, arc: null });
+    }
     if (r.then && along.has(r.then.route)) out[last]!.push({ to: index.get(`${r.then.route}:${r.then.s}`)!, cost: 0, length: 0, arc: null });
   }
   for (const l of links) {

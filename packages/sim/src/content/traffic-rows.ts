@@ -12,9 +12,6 @@ import { lazy } from "./lazy";
  * points of the tiles in: a beat's lane may lie on tiles far off. Only the bake and a tool's own net (`own`) call these.
  */
 
-/** A lane whose end lies this close to its start is driven round and round (a turn round at a dead end, a ring) (m). */
-export const LOOP_GAP = 15;
-
 /** The chains by their ids (ADR-0115 B3c5a), made once. */
 const CHAINS = lazy(() => new Map(ROAD_CHAINS.map((c) => [c.id, c] as const)));
 
@@ -44,8 +41,5 @@ export const routeDistrict = (r: TrafficRoute): CityDistrictId | null => {
   return keptDistrict(district, r, districtAt);
 };
 
-/** Does a lane come back to where it starts: a ring, or a turn round at a dead end back to the street's mouth? */
-export const routeLoops = (r: TrafficRoute): boolean => {
-  const [a, b] = [pointAt(r.points, 0), pointAt(r.points, r.length)];
-  return r.ring === true || Math.hypot(a.x - b.x, a.z - b.z) < LOOP_GAP;
-};
+// Whether a lane comes back to where it starts lies by the lane, for the patrol cars' graph too (`makeLaneGraph`).
+export { routeLoops } from "./traffic-lane";
