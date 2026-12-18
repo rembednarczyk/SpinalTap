@@ -1,6 +1,7 @@
 import { CLUTTER, type StreetPropItem, roomDetailShape } from "@seki/core";
 import { CAR_WASH_PLACE } from "./lublin/sites";
-import { groundY } from "./lublin/terrain";
+import { CLUTTER_SOLIDS } from "./lublin/furniture";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
 
 /*
@@ -35,8 +36,14 @@ const model = (key: string, x: number, z: number, yaw: number, up?: number): Str
   return { prop: "room-detail", x: p.x, y: CAR_WASH_PLACE.y + up, z: p.z, yaw, variant: roomDetailShape(key) };
 };
 
-/** The odds and ends of ADR-0096 by shape (`CLUTTER_SHAPES`). */
-const odd = (shape: number, x: number, z: number, yaw: number): StreetPropItem => piece("clutter", x, z, yaw, shape);
+/**
+ * The odds and ends of ADR-0096 by shape (`CLUTTER_SHAPES`): a barrier with its solid on the ground as the furniture,
+ * what is only drawn on the drawn paving, which stands over the ground where the street lifts it (G-1479).
+ */
+const odd = (shape: number, x: number, z: number, yaw: number): StreetPropItem => {
+  const item = piece("clutter", x, z, yaw, shape);
+  return CLUTTER_SOLIDS[shape] ? item : { ...item, y: surfaceY(item.x, item.z) };
+};
 
 /**
  * The yard's east side (old frame): the container's middle, the two crowd barriers' (the long one by the gap, the short

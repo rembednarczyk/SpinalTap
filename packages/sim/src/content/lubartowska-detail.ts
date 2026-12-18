@@ -1,7 +1,7 @@
 import { CLUTTER, type StreetPropItem } from "@seki/core";
 import { againstWall } from "./lublin/places";
 import { TERRITORY_GROUPS } from "./territory-groups";
-import { groundY } from "./lublin/terrain";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { lazy, lazyArray, lazyFields } from "./lazy";
 
 /*
@@ -30,12 +30,15 @@ export const LUBARTOWSKA_KIOSK: { readonly x: number; readonly z: number; readon
   return { x: w.at.x, z: w.at.z, yaw: w.yaw };
 });
 
-const at = (prop: StreetPropItem["prop"], x: number, z: number, yaw: number, variant: number): StreetPropItem => ({ prop, x, y: groundY(x, z), z, yaw, variant });
+const at = (prop: StreetPropItem["prop"], x: number, z: number, yaw: number, variant: number, height = groundY): StreetPropItem => ({ prop, x, y: height(x, z), z, yaw, variant });
 
 /** The kiosk, the game's furniture with its solid. */
 export const LUBARTOWSKA_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [at("kiosk", LUBARTOWSKA_KIOSK.x, LUBARTOWSKA_KIOSK.z, LUBARTOWSKA_KIOSK.yaw, 0)]);
 
-/** Round the group's ring (1.4 m): bottles and cups (`CLUTTER.litter`), a bag of cans, off the ring itself. */
+/**
+ * Round the group's ring (1.4 m): bottles and cups (`CLUTTER.litter`), a bag of cans, off the ring itself. Only drawn, so
+ * on the drawn paving, which stands over the ground where the street lifts it (G-1479); the kiosk with its solid on the ground.
+ */
 const LITTER: readonly [number, number, number, number][] = [
   [CLUTTER.litter[0]!, 2.1, 0.4, 0.3],
   [CLUTTER.litter[1]!, -1.9, 0.9, 1.9],
@@ -47,5 +50,5 @@ const LITTER: readonly [number, number, number, number][] = [
 
 export const LUBARTOWSKA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   ...LUBARTOWSKA_FURNITURE,
-  ...LITTER.map(([shape, dx, dz, yaw]) => at("clutter", LUBARTOWSKA_RING.x + dx, LUBARTOWSKA_RING.z + dz, yaw, shape)),
+  ...LITTER.map(([shape, dx, dz, yaw]) => at("clutter", LUBARTOWSKA_RING.x + dx, LUBARTOWSKA_RING.z + dz, yaw, shape, surfaceY)),
 ]);
