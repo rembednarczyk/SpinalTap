@@ -4613,7 +4613,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1525 Test czekaj mierzy czas zegarem ściennym i pada na obciążonym runnerze
 - Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
 - Opis: 'ends with a process that ends after 2 s, not before': sleep 2 zakończony po 7,16 s przy progu 5 s w CI #1819 (job 154987866146), kod czekaj bez zmian. Uodpornić bez luzowania: np. mierzyć opóźnienie wykrycia końca procesu względem jego faktycznego końca (exit event), a nie od spawn.
-- Status: zgłoszone (18.12)
+- Status: w PR (#1852, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1526 Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
@@ -4663,6 +4663,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1533 test:related może odciąć złote testy przy zmianie samego core/src/index.ts
 - Ważność: S4 · Zasięg: bramki: test:related, zmiana packages/core/src/index.ts
 - Opis: Przy zmianie samego packages/core/src/index.ts (1163 testy zależne, limit --max 40) złote testy z rangą 1 (G-1532, #1851) mogą zostać odcięte przez --max. Do rozważenia: złote testy poza limitem --max. Znalezione przy G-1532.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1534 Pozostałe testy czekaj mają górne progi zegara ściennego
+- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts
+- Opis: Po G-1525 (#1852) inne przypadki w tym pliku nadal mają górne progi zegara ściennego, np. „hits the limit”: o.s < 2 przy limicie 1 s. Na obciążonym runnerze mogą padać tak samo (zatrzymana pętla workera). Uodpornić tym samym sposobem: znaczniki procesu i zapis prób sondy.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
