@@ -4637,9 +4637,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1529 Stół Tetsu zasłania widok i strzały całym obrysem
 - Ważność: S4 · Zasięg: Kanał, stół Tetsu
 - Opis: Bryła stołu Tetsu nie ma seeThrough, a stół z Grodzkiej (tableSolid w grodzka-detail.ts) ma. Blat 0,9 m blokuje linię wzroku i strzały nad całym obrysem, choć pod blatem jest pusto. Stan sprzed G-1516; do decyzji projektowej (spójność z Grodzką). Znalezione przy weryfikacji G-1516.
-- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Status: w PR (#1849, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 decyzja użytkownika: przepuszcza jak Grodzka (seeThrough). Naprawa na gałęzi #1849.
+- 18.12 sprostowanie: opis był błędny. seeThrough (hitscan.ts passes) przepuszcza tylko kanał camera; wzrok i strzały nad blatem przechodziły już wcześniej na obu stołach, a pod blatem (do 0,67 m Grodzka, 0,9 m Tetsu) oba stoły je zatrzymują. Poprawka 890c26f0 (#1849): seeThrough jak Grodzka, czyli kamera TPP nie zatrzymuje się na stole.
 
 ### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
 - Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
