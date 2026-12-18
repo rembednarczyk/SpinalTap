@@ -1,10 +1,12 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES, SURFACE_LIFT, type StreetPropItem } from "@seki/core";
 import type { StaticProp } from "../src/content/builders";
 import { INTERIORS } from "../src/content/interior-areas";
 import { ROOM_DETAILS } from "../src/content/room-detail-scenery";
 import { WORLD_CHUNKS, distanceToRect } from "../src/content/world-map";
-import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { turnLocal } from "../src/content/lublin/furniture";
+import { groundY, restingPlane, surfaceY } from "../src/content/lublin/terrain";
 import { W3_Y } from "../src/content/tessen-w3/site";
 import { edgeDistance, makePrism, prismsAt } from "../src/world/prism";
 
@@ -31,23 +33,15 @@ const OFFICE: ReadonlySet<string> = new Set(["tessen-office", "tessen-office-dre
 
 /**
  * The models on the ground drawn over their solid, by scene and key: how far the model's foot may lie off the solid's
- * footprint (m). The gantry's foot is the middle between its legs' solids, 2.75 m off each; the machine room's model and
- * its chemistry stand at its block's edge, the bar at its counter's; the stalls' models and their festoons 0.3 m off
- * their stalls' solids (the awning's front).
+ * footprint (m). The stalls' models and their festoons 0.3 m off their stalls' solids (the awning's front).
  */
 const ON_SOLID: ReadonlyMap<string, number> = new Map([
-  ["car-wash/rd-cw-gantry", 2.8],
-  ["car-wash/rd-cw-machine", 0.01],
-  ["car-wash/rd-cw-chem", 0.01],
   ["car-wash/rd-cw-pay", 0],
   ["brama/rd-bk-dumpster", 0],
-  ["t1/rd-t1-cart", 0],
   // The bowls and cups on Fumiko's counter, 1 m up on its solid, its edge the front wall's face (G-1492).
   ["t1/rd-t1-counter", 0],
   ["t2/rd-t2-tribute", 0],
-  ["rynek/rd-ry-table", 0],
   ["grodzka/rd-gr-chips", 0],
-  ["deptak/rd-dp-bar", 0.01],
   // The festoon between the stall's front posts only: its blanket of goods is `rd-pz-blanket`, laid on the paving (G-1503).
   ["plac-zamkowy/rd-pz-stall", 0.31],
   ["targ-market/rd-targ-festoon", 0.31],
@@ -68,7 +62,62 @@ const HUNG: ReadonlySet<string> = new Set([
   "hebi-bulbs/rd-targ-bulb-wall",
 ]);
 
+/**
+ * G-1509: the models over a solid nothing stands on (the solid not drawn, `scenery`: the model is its look), on the paving
+ * drawn over the ground with what stands on it, along its slope where their shape is `laid`. On the ground with their
+ * solids they stood in it off the solids: the gantry's rails (now models of their own) and the chemistry 23-30 cm on
+ * the bay's rising south edge, the machine room's door 10 cm, Tetsu's trestles 10 cm, the cart's wheels and the bar's
+ * stools 8 cm.
+ */
+const OVER_SOLID: ReadonlySet<string> = new Set([
+  "car-wash/rd-cw-gantry",
+  "car-wash/rd-cw-rail",
+  "car-wash/rd-cw-machine",
+  "car-wash/rd-cw-chem",
+  "t1/rd-t1-cart",
+  "rynek/rd-ry-table",
+  "deptak/rd-dp-bar",
+]);
+
+/** How deep a model's geometry off its solids may stand in the drawn paving (m): less than a wheel's or a sleeper's edge. */
+const SINK = 0.02;
+
 const keyOf = (i: StreetPropItem): string => ROOM_DETAIL_SHAPES[i.variant]!.key;
+
+interface Glb {
+  readonly nodes: readonly { readonly name: string; readonly mesh?: number }[];
+  readonly meshes: readonly { readonly primitives: readonly { readonly attributes: { readonly POSITION: number } }[] }[];
+  readonly accessors: readonly { readonly bufferView: number; readonly byteOffset?: number; readonly count: number }[];
+  readonly bufferViews: readonly { readonly byteOffset?: number; readonly byteStride?: number }[];
+}
+
+/**
+ * The vertices of the room-detail files' models of `keys` in a scene's frame (x across, y up, z out of the front, as
+ * `tools/blender/shapes.py` builds them: its glTF's x mirrored), read off the files the renderer draws.
+ */
+const modelVertices = (keys: ReadonlySet<string>): Map<string, Float32Array> => {
+  const city = new URL("../../app/public/city/", import.meta.url);
+  const out = new Map<string, Float32Array>();
+  for (const file of readdirSync(city).filter((f) => /^room-detail-.*\.glb$/.test(f))) {
+    const bytes = readFileSync(new URL(file, city));
+    const length = bytes.readUInt32LE(12);
+    const glb = JSON.parse(bytes.toString("utf8", 20, 20 + length)) as Glb;
+    for (const node of glb.nodes) {
+      if (node.mesh === undefined || !keys.has(node.name)) continue;
+      const a = glb.accessors[glb.meshes[node.mesh]!.primitives[0]!.attributes.POSITION]!;
+      const view = glb.bufferViews[a.bufferView]!;
+      const [start, stride] = [28 + length + (view.byteOffset ?? 0) + (a.byteOffset ?? 0), view.byteStride ?? 12];
+      const v = new Float32Array(a.count * 3);
+      for (let k = 0; k < a.count; k++) {
+        v[3 * k] = -bytes.readFloatLE(start + k * stride);
+        v[3 * k + 1] = bytes.readFloatLE(start + k * stride + 4);
+        v[3 * k + 2] = bytes.readFloatLE(start + k * stride + 8);
+      }
+      out.set(node.name, v);
+    }
+  }
+  return out;
+};
 
 /** A solid's prisms: its own, a building's outline, or a block's box. */
 const prismsOf = (p: StaticProp) => {
@@ -88,6 +137,30 @@ const overSolid = (x: number, z: number, y: number, margin: number): boolean =>
   WORLD_CHUNKS.filter((c) => distanceToRect(x, z, c.bounds) <= 32)
     .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
     .some((p) => p.solid && prismsOf(p).some((q) => edgeDistance(q, x, z) <= margin && q.bottom <= y + 0.05 && q.top >= y + 0.1));
+
+/**
+ * How deep the model's geometry stands in the drawn paving at most where no solid stands (m), and where: its vertices as
+ * the renderer places them (`roomDetailXform`: turned by its yaw, sheared along `restingPlane` where its shape is `laid`).
+ * A vertex in a solid's prism (to a centimetre off its footprint: a wall's face, a block's edge) is the solid's.
+ */
+const sunkOffSolid = (i: StreetPropItem, v: Float32Array): { depth: number; at: string } => {
+  const laid = ROOM_DETAIL_SHAPES[i.variant]!.laid;
+  const { gx, gz } = laid ? restingPlane(i.x, i.z, i.yaw, laid) : { gx: 0, gz: 0 };
+  const solids = WORLD_CHUNKS.filter((c) => distanceToRect(i.x, i.z, c.bounds) <= 32)
+    .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
+    .filter((p) => p.solid)
+    .flatMap(prismsOf)
+    .filter((q) => edgeDistance(q, i.x, i.z) < 8);
+  let worst = { depth: -Infinity, at: "" };
+  for (let k = 0; k < v.length; k += 3) {
+    const d = turnLocal(i.yaw, v[k]!, v[k + 2]!);
+    const [x, y, z] = [i.x + d.x, i.y + v[k + 1]! + gx * d.x + gz * d.z, i.z + d.z];
+    if (solids.some((q) => edgeDistance(q, x, z) <= 0.01 && q.bottom <= y + 0.05 && q.top >= y)) continue;
+    const depth = surfaceY(x, z) - y;
+    if (depth > worst.depth) worst = { depth, at: `${v[k]!.toFixed(2)},${v[k + 1]!.toFixed(2)},${v[k + 2]!.toFixed(2)}` };
+  }
+  return worst;
+};
 
 /** The models of every scene on the ground (within a centimetre) where the paving stands over it, but W-3's floor's and the office's. */
 const onGround = () =>
@@ -112,6 +185,19 @@ describe("the scenes' models on the paving (G-1490, G-1492, G-1501)", () => {
   it("keeps each model on its solid or hung where the paving is lifted, so none of them is let through by name alone", () => {
     const names = new Set(onGround().map((m) => m.name));
     expect([...ON_SOLID.keys(), ...HUNG].filter((n) => !names.has(n))).toEqual([]);
+  });
+
+  it("leaves no geometry of a model on or over its solid sunk in the paving off the solid (G-1509)", () => {
+    const models = ROOM_DETAILS.flatMap((r) => r.items.filter((i) => i.prop === "room-detail").map((i) => ({ name: `${r.name}/${keyOf(i)}`, i }))).filter(
+      ({ name }) => ON_SOLID.has(name) || OVER_SOLID.has(name),
+    );
+    expect([...OVER_SOLID].filter((n) => !models.some((m) => m.name === n))).toEqual([]);
+    const vertices = modelVertices(new Set(models.map(({ i }) => keyOf(i))));
+    const sunk = models.flatMap(({ name, i }) => {
+      const { depth, at } = sunkOffSolid(i, vertices.get(keyOf(i))!);
+      return depth > SINK ? [`${name} at ${i.x.toFixed(2)},${i.z.toFixed(2)}: ${(depth * 100).toFixed(1)} cm under the paving at ${at}`] : [];
+    });
+    expect(sunk).toEqual([]);
   });
 
   it("stands every model on W-3's factory floor on its top, none sunk in it from the halls' floor", () => {

@@ -16,6 +16,8 @@ FILE = 'room-detail-myjnia-props.glb'
 
 # The gantry's legs stand this far either side of its middle, across the bay (the solids' centres).
 LEG_Z = 2.9
+# The middle of its rails along the bay (x -4..1.3 of the gantry's frame), the foot of their model.
+RAIL_X = -1.35
 
 
 def _brush(m, cx, cz, y0, y1, r, seed):
@@ -34,18 +36,12 @@ def gantry():
     """The roll-over wash gantry over the car, stopped mid-programme (comic realism: a real portal of a self-service wash).
     Two side frames on bogies on floor rails, the beam with its motor housing and a red STOP light, two upright brushes
     and the roof brush on its swing arms, the spray arch with its nozzles, the dryer's hood, hoses down to the motors,
-    hazard stripes on the frames (5.3 x 3.9 x 6.1; the middle of the bay at the origin, x along the bay)."""
+    hazard stripes on the frames (3.2 x 3.9 x 6.1; the middle of the bay at the origin, x along the bay). Its two floor
+    rails are a model of their own (`rail`): on the bay's south edge the ground rises 20 cm under them (G-1509)."""
     m = Model('rd-cw-gantry')
-    # Rails along the bay under the legs, the gantry parked over the car's back.
     for s in (-1, 1):
         z = s * LEG_Z
-        m.box(-4.0, 1.3, 0.0, 0.06, z - 0.04, z + 0.04, 'metal')
-        for k in range(8):
-            x = -3.8 + k * 0.7
-            m.box(x - 0.05, x + 0.05, 0.0, 0.02, z - 0.12, z + 0.12, 'dark')
-    for s in (-1, 1):
-        z = s * LEG_Z
-        # The bogie on its rail: housing and two wheels.
+        # The bogie on its rail (`rail`, 6 cm high): housing and two wheels.
         m.box(-0.6, 0.6, 0.06, 0.34, z - 0.15, z + 0.15, 'trim', bevel=0.02)
         for x in (-0.38, 0.38):
             m.tube((x, 0.16, z - 0.16), (x, 0.16, z + 0.16), 0.11, 'tyre', seg=12)
@@ -278,4 +274,16 @@ def courier():
     return m
 
 
-MODELS = [gantry, machine_wall, chemistry, bay_floor, pay_post, canopy_lights, courier]
+def rail():
+    """A floor rail of the gantry along the bay with its sleepers (5.3 x 0.06 x 0.24; its middle at the origin, 1.35 m
+    back along the bay from the gantry's middle, `RAIL_X`), laid on the paving under it on its own, each rail where it
+    runs: the bay's south edge rises across the bay, not along it (G-1509)."""
+    m = Model('rd-cw-rail')
+    m.box(-4.0 - RAIL_X, 1.3 - RAIL_X, 0.0, 0.06, -0.04, 0.04, 'metal')
+    for k in range(8):
+        x = -3.8 + k * 0.7 - RAIL_X
+        m.box(x - 0.05, x + 0.05, 0.0, 0.02, -0.12, 0.12, 'dark')
+    return m
+
+
+MODELS = [gantry, machine_wall, chemistry, bay_floor, pay_post, canopy_lights, courier, rail]

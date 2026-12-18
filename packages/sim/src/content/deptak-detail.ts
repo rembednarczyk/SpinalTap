@@ -70,7 +70,8 @@ export const DEPTAK_SOLIDS: readonly StaticProp[] = lazyArray(() => [counterSoli
 
 /** The deptak's models (`tools/blender/rooms/deptak.py`) and furniture, in the order of the card. */
 export const DEPTAK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
-  model("rd-dp-bar", KOI_COUNTER),
+  // Over its solid, which nothing stands on: the stools and the foot rail on the paving, as the drinker at it (G-1509).
+  laid("rd-dp-bar", KOI_COUNTER),
   laid("rd-dp-koi-door", front(KOI_DOOR.at.x - 2.4, KOI_DOOR.at.z + 0.5)),
   laid("rd-dp-ramen", RAMEN_FRONT),
   laid("rd-dp-ume", UME_GATE),

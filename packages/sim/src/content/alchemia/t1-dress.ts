@@ -44,7 +44,8 @@ export const T1_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [furnitur
 
 /** The models on T1, Blender's (`tools/blender/rooms/alchemia_t1.py`), in the order of the card; on first use, on the terrain (ADR-0115 B3b3b2d). */
 export const T1_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
-  model("rd-t1-cart", T1_CART.x, T1_CART.z),
+  // Over its solid, which nothing stands on: its wheels, legs and the lamp's battery on the paving (G-1509).
+  laid("rd-t1-cart", T1_CART.x, T1_CART.z),
   model("rd-t1-hatch", T1_HATCH.x, T1_HATCH.z),
   model("rd-t1-extract", T1_EXTRACT.x, T1_EXTRACT.z),
   laid("rd-t1-stools", T1_HATCH.x, T1_HATCH.z),

@@ -35,9 +35,10 @@ export interface RoomDetailShape {
    */
   readonly sound?: RoomSound;
   /**
-   * A cloth laid on the drawn surface (a market's blanket of goods, G-1507): half its width along x and half its depth
-   * along z round its foot (m). It follows the surface's slope under that footprint (`restingPlane` of the simulation),
-   * where a level model sinks its uphill edge in it.
+   * A cloth laid on the drawn surface (a market's blanket of goods, G-1507), or a thing on legs, wheels or rails on it
+   * (the car wash's gantry, Tetsu's table, G-1509): half its width along x and half its depth along z round its foot (m).
+   * It follows the surface's slope under that footprint (`restingPlane` of the simulation), where a level model sinks its
+   * uphill edge in it.
    */
   readonly laid?: { readonly x: number; readonly z: number };
 }
@@ -227,10 +228,11 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-k-binders", fine: true, clutter: 6 },
   // MYJNIA 24H and the yard behind it (docs/lokacje/myjnia-podworko.md, ADR-0102 point 5): the gantry and its dryer's hiss,
   // the machine room's wall with its pump, the chemistry by the bay, the bay's wet floor, the payment post, the canopy's
-  // tubes and what the courier left round his feet.
-  { key: "rd-cw-gantry", clutter: 0, sound: "vent" },
+  // tubes and what the courier left round his feet. The gantry on its bogies and the chemistry on the bay's south edge,
+  // where the ground rises 20 cm across the bay, follow the paving's slope (G-1509).
+  { key: "rd-cw-gantry", clutter: 0, sound: "vent", laid: { x: 0.6, z: 3.05 } },
   { key: "rd-cw-machine", services: true, sound: "pump" },
-  { key: "rd-cw-chem", clutter: 4 },
+  { key: "rd-cw-chem", clutter: 4, laid: { x: 1.2, z: 1.1 } },
   { key: "rd-cw-bay", fine: true, clutter: 0 },
   { key: "rd-cw-pay", clutter: 0 },
   { key: "rd-cw-tubes", clutter: 0 },
@@ -300,7 +302,7 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-t2-lookout", fine: true, clutter: 6 },
   { key: "rd-t2-hebi", fine: true, clutter: 6 },
   // The Rynek (docs/lokacje/rynek.md, ADR-0102): Tetsu's table of gadgets, DENKI's boxes, SAKE's barrels, KARAOKE's board.
-  { key: "rd-ry-table", clutter: 9, sound: "hum" },
+  { key: "rd-ry-table", clutter: 9, sound: "hum", laid: { x: 0.6, z: 0.3 } },
   { key: "rd-ry-denki", clutter: 6 },
   { key: "rd-ry-sake", clutter: 8 },
   { key: "rd-ry-karaoke", fine: true, clutter: 9 },
@@ -349,6 +351,8 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-t1-counter", clutter: 6 },
   // Plac Zamkowy (G-1503): a stall's blanket of goods with the butts and the cup round it, off the festoon's model (that on the stall's solid).
   { key: "rd-pz-blanket", clutter: 9, laid: { x: 0.8, z: 0.5 } },
+  // The car wash (G-1509): a floor rail of the gantry, each on the paving where it runs, off the gantry's model.
+  { key: "rd-cw-rail", clutter: 0, laid: { x: 2.65, z: 0.12 } },
 ];
 
 /** A shape's index by its key (throws on a key that is not in the table: a typo in a room's list). */
