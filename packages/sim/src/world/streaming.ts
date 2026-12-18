@@ -3,6 +3,7 @@ import type { World } from "miniplex";
 import { type ChunkDef, type DistrictId, WORLD_CHUNKS, WORLD_DEVICES, WORLD_METRO, chunkAt, distanceToRect, worldNav } from "../content/world-map";
 import { type NavGraph, mergeNav } from "../content/builders";
 import type { DeviceDef } from "../content/devices";
+import { isEscortKey } from "../content/cast";
 import type { MetroStationDef } from "../content/metro";
 import type { Entity } from "./components";
 import type { IdAllocator } from "./factory";
@@ -95,9 +96,11 @@ export class WorldStreamer {
   /**
    * The sleepers as the rules of corpses see them (ADR-0119 E1-E2, `clearCorpses`): `forget` drops the
    * sleeping state of a key, so its chunk brings nothing of it back (its `dead:<key>` keeps a new
-   * one from coming). A narrow part, as `entityIds`: the facade is at its 20 members (ADR-0031).
+   * one from coming). `keepsCorpse` tells one of the story (ADR-0119 E5: `ActorDef.corpse: "keep"`, the
+   * escort's Mika), whose corpse sleeps out of the rules. A narrow part, as `entityIds`: the facade is at
+   * its 20 members (ADR-0031).
    */
-  readonly sleepers: { readonly forget: (key: string) => void };
+  readonly sleepers: { readonly forget: (key: string) => void; readonly keepsCorpse: (key: string) => boolean };
   /** The ground of these chunks (ADR-0043): their terrain, or the street plane. */
   readonly ground: GroundField;
   /** The level graph NPCs take between floors (ADR-0021): the city's, or a world of its own's (`ChunkDef.nav`). */
@@ -132,7 +135,8 @@ export class WorldStreamer {
     this.entityIds = this.catalog;
     this.streamedOut = this.state.streamedOut;
     const dormant = this.state.dormant;
-    this.sleepers = { forget: (key) => void dormant.delete(key) };
+    const kept = new Set(chunks.flatMap((c) => c.actors.flatMap((a) => (a.corpse === "keep" ? [a.spawn.key] : []))));
+    this.sleepers = { forget: (key) => void dormant.delete(key), keepsCorpse: (key) => kept.has(key) || isEscortKey(key) };
     this.spawner = new ActorSpawner(this.state, this.catalog, this.ground, (p) => this.chunkIdAt(p), () => this.enemyScaling());
   }
 

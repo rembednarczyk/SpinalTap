@@ -141,6 +141,7 @@ export const KANAL_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
     spawn: facingWall("hideo", KANAL_SPOTS.hideoSake, againstWall(559.6, -83.5)),
+    corpse: "keep",
     preset: "civilian",
     faction: "civilians",
     bystander: true,
@@ -149,6 +150,7 @@ export const KANAL_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
     spawn: facingWall("tetsu", KANAL_SPOTS.tetsu, againstWall(571.5, -31)),
+    corpse: "keep",
     preset: "civilian",
     faction: "civilians",
     bystander: true,
@@ -157,6 +159,7 @@ export const KANAL_ACTORS: readonly ActorDef[] = [
   {
     kind: "npc",
     spawn: facingWall("mei", KANAL_SPOTS.meiKaraoke, againstWall(556, -38.5)),
+    corpse: "keep",
     preset: "civilian",
     faction: "civilians",
     bystander: true,

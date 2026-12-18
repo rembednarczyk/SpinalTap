@@ -32,6 +32,7 @@ const ARCHIVIST: ActorDef = {
 const KUROSAWA_CASTLE: ActorDef = {
   kind: "npc",
   spawn: { key: "kurosawa-castle", position: KUROSAWA_CASTLE_SPOT, yaw: facing(KUROSAWA_CASTLE_SPOT, CHAPEL_DOOR) },
+  corpse: "keep",
   preset: "fixer",
   faction: "kagami",
   when: { all: [endingFlag("kagami")], none: [ACT_THREE_ENDING_FLAG] },

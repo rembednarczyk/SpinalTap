@@ -73,9 +73,17 @@ export interface GangerSpawn extends ActorSpawn {
 // Presence lives with the world (a daily plan's variants use it too, ADR-0108).
 export { type Presence, isPresent } from "../world/presence";
 
+/**
+ * What is left of a character once killed (ADR-0119 E5): `keep` for one of the story, every one
+ * with a name in the content (decision of the user 17.12), whose corpse stays out of the pool and
+ * of the 45 m rule and sleeps with its chunk. Without it the rules of corpses clear it away.
+ */
+export type CorpseKeep = "keep";
+
 export type ActorDef =
   | {
       readonly kind: "npc";
+      readonly corpse?: CorpseKeep;
       readonly when?: Presence;
       readonly spawn: ActorSpawn;
       readonly preset: "fixer" | "civilian" | "ripperdoc";
@@ -92,6 +100,7 @@ export type ActorDef =
     }
   | {
       readonly kind: "ganger";
+      readonly corpse?: CorpseKeep;
       readonly spawn: GangerSpawn;
       readonly when?: Presence;
       /** Enemy type and its health; without it a Hebi ganger with the default health. */
