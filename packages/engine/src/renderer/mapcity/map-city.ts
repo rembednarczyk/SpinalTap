@@ -88,9 +88,8 @@ export class MapCity {
   /** The fara's hologram's state and the version of it the cells were built with. */
   private readonly faraHolo: FaraHoloState;
   private faraSeen = 0;
-  /** Where a fixed camera was at the last flush, and whether it moved and the cells it came to reach still come in slices (G-1538). */
-  private fixedAt: P2 | null = null;
-  private sliding = false;
+  /** Whether a fixed camera moved and the cells it came to reach still come in slices (G-1538). */
+  private readonly fixed = new FixedEye();
   /** The furniture views' boxes: the facades by them build again when they go, as when they came (ADR-0058). */
   private readonly furnitureBoxes = new Map<EntityId, Box2>();
   /** The cells due to build again, all at once or nearest first in a frame's slice (ADR-0115 commit 5). */
@@ -266,7 +265,7 @@ export class MapCity {
       this.namesStale = false;
       if (this.names.refresh()) this.names.mark(this.cells.values());
     }
-    const moved = this.fixedMoved(slice, from, reach);
+    const moved = this.fixed.moved(slice, from, reach);
     const due = [...this.cells].filter(([, cell]) => cell.dirty || cell.signsDirty);
     if (due.length === 0) {
       this.queue.all(due);
@@ -279,24 +278,14 @@ export class MapCity {
       // A fixed camera slices only once it moves (G-1538): one that stands builds its cells at once, as a slice takes
       // the signs of those waiting whose names the camera no longer chooses. The frame after the move slices too: its
       // update marks the cells the camera came to reach after this flush.
-      const moving = sliced && this.sliding;
+      const moving = sliced && this.fixed.sliding;
       const built = this.queue.within(due, from, reach, moving ? slice : Infinity);
-      this.sliding = moving && (moved || this.queue.pending > this.queue.later);
+      this.fixed.sliding = moving && (moved || this.queue.pending > this.queue.later);
       return built || changed;
     }
     if (sliced) this.queue.nearest(due, from, slice);
     else this.queue.all(due);
     return true;
-  }
-
-  /** Whether a fixed camera (a reach and a slice) moved since the last flush; a move starts its slices (G-1538), anything else ends them. */
-  private fixedMoved(slice: number, from: P2 | null, reach: number): boolean {
-    const fixed = from !== null && Number.isFinite(reach) && Number.isFinite(slice) ? { x: from.x, z: from.z } : null;
-    const moved = fixed !== null && this.fixedAt !== null && (fixed.x !== this.fixedAt.x || fixed.z !== this.fixedAt.z);
-    this.fixedAt = fixed;
-    if (moved) this.sliding = true;
-    else if (!fixed) this.sliding = false;
-    return moved;
   }
 
   /**
@@ -374,5 +363,21 @@ export class MapCity {
   /** Every mesh the map city has built (debug and tests). */
   get meshes(): Mesh[] {
     return mapCityMeshes(this.cells, this.entries, this.furniture.current);
+  }
+}
+
+/** Where a fixed camera was at the last flush, and whether the cells it came to reach still come in slices (G-1538). */
+class FixedEye {
+  private at: P2 | null = null;
+  sliding = false;
+
+  /** Whether a fixed camera (a reach and a slice) moved since the last flush; a move starts its slices, anything else ends them. */
+  moved(slice: number, from: P2 | null, reach: number): boolean {
+    const at = from !== null && Number.isFinite(reach) && Number.isFinite(slice) ? { x: from.x, z: from.z } : null;
+    const moved = at !== null && this.at !== null && (at.x !== this.at.x || at.z !== this.at.z);
+    this.at = at;
+    if (moved) this.sliding = true;
+    else if (!at) this.sliding = false;
+    return moved;
   }
 }
