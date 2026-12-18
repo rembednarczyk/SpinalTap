@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { farTests, importers, importsOf, relatedTests, resolveImport, standInsOf } from "../src/graph.ts";
+import { farTests, goldenTests, importers, importsOf, isGolden, relatedTests, resolveImport, standInsOf } from "../src/graph.ts";
 
 describe("the tests near a change (test:related)", () => {
   it("reads a file's imports and resolves them to repo paths", () => {
@@ -31,6 +31,28 @@ describe("the tests near a change (test:related)", () => {
     expect(r.hubs).toEqual(["p/src/hub.ts"]);
     // A test that imports the changed hub itself still runs.
     expect([...relatedTests(importers(src), ["p/src/hub.ts"], 3, 2).tests.keys()].sort()).toEqual(["p/test/a.test.ts", "p/test/b.test.ts", "p/test/c.test.ts"]);
+  });
+
+  it("follows a golden test past hubs and depth, and tells one by its pinned hash (G-1532)", () => {
+    // leaf <- a <- b <- hub (imported by 3) <- golden.test, x.test, y.test.
+    const src = new Map<string, string>([
+      ["packages/p/src/leaf.ts", ""],
+      ["packages/p/src/a.ts", `import "./leaf";`],
+      ["packages/p/src/b.ts", `import "./a";`],
+      ["packages/p/src/index.ts", `export * from "./b";`],
+      ["packages/p/test/golden.test.ts", `import "../src";\nexpect(hashOf(run())).toBe("9fb8c152");`],
+      ["packages/p/test/x.test.ts", `import "../src";`],
+      ["packages/p/test/y.test.ts", `import "../src";`],
+    ]);
+    const rev = importers(src);
+    expect([...relatedTests(rev, ["packages/p/src/leaf.ts"], 3, 2).tests.keys()]).toEqual([]);
+    const golden = new Set([...src].filter(([f, t]) => isGolden(f, t)).map(([f]) => f));
+    expect([...golden]).toEqual(["packages/p/test/golden.test.ts"]);
+    expect(goldenTests(rev, ["packages/p/src/leaf.ts"], golden)).toEqual(["packages/p/test/golden.test.ts"]);
+    expect(goldenTests(rev, ["packages/p/src/other.ts"], golden)).toEqual([]);
+    expect(isGolden("packages/e/test/cut.test.ts", `const BEFORE = { "k": "6 7608df62" };`)).toBe(true);
+    expect(isGolden("packages/e/test/plain.test.ts", `expect(stateHash(a)).toBe(stateHash(b)); const c = "#ff00ff";`)).toBe(false);
+    expect(isGolden("tools/t/test/report.test.ts", `const head = "abcd1234";`)).toBe(false);
   });
 
   it("adds the known far dependents of a changed file", () => {
