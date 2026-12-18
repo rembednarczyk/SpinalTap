@@ -81,6 +81,26 @@ describe("the tail and the line", () => {
   });
 });
 
+/** The system's probe that notes czekaj's clock readings and its polls of the process with their time. */
+const recording = (): { probe: Probe; polls: { at: number; alive: boolean }[]; clock: number[] } => {
+  const polls: { at: number; alive: boolean }[] = [];
+  const clock: number[] = [];
+  const probe: Probe = {
+    ...systemProbe,
+    alive: (pid) => {
+      const alive = systemProbe.alive(pid);
+      polls.push({ at: Date.now(), alive });
+      return alive;
+    },
+    now: () => {
+      const t = systemProbe.now();
+      clock.push(t);
+      return t;
+    },
+  };
+  return { probe, polls, clock };
+};
+
 describe("the wait", () => {
   // G-1525: measured against the process's own clock and czekaj's polls, not the wall clock from the
   // spawn, which a loaded runner stretches (a 2 s process seen ending after 7 s) without czekaj's fault.
@@ -89,15 +109,7 @@ describe("the wait", () => {
     const end = join(dir, "proc.end");
     // A shell and `date`: a node child took seconds to start on a loaded machine.
     const child = spawn("sh", ["-c", 'date +%s%3N > "$1"; sleep 2; date +%s%3N > "$2"', "sh", start, end], { stdio: "ignore" });
-    const polls: { at: number; alive: boolean }[] = [];
-    const probe: Probe = {
-      ...systemProbe,
-      alive: (pid) => {
-        const alive = systemProbe.alive(pid);
-        polls.push({ at: Date.now(), alive });
-        return alive;
-      },
-    };
+    const { probe, polls } = recording();
     const o = await waitFor(opts([String(child.pid), "--limit", "15"]), null, probe, 50);
     expect(o.kind).toBe("ended");
     // The process ran its 2 s and wrote its end before czekaj saw it gone.
@@ -114,10 +126,16 @@ describe("the wait", () => {
   it("hits the limit while the process still runs", async () => {
     const child = spawn("sleep", ["10"], { stdio: "ignore" });
     try {
-      const o = await waitFor(opts([String(child.pid), "--limit", "1"]), null, undefined, 50);
+      const { probe, polls, clock } = recording();
+      const o = await waitFor(opts([String(child.pid), "--limit", "1"]), null, probe, 50);
       expect(o.kind).toBe("limit");
+      // Not before the limit by czekaj's clock, the process alive at every poll.
       expect(o.s).toBeGreaterThanOrEqual(1);
-      expect(o.s).toBeLessThan(2);
+      expect(polls.length).toBeGreaterThan(0);
+      expect(polls.every((p) => p.alive)).toBe(true);
+      // G-1534: no poll of the process past the limit but the one that ended the wait, counted
+      // from czekaj's polls, not a wall-clock bound from the spawn that a loaded runner stretches.
+      expect(polls.filter((p) => p.at - clock[0]! >= 1000).length).toBeLessThanOrEqual(1);
     } finally {
       child.kill();
     }
@@ -163,7 +181,10 @@ describe("the command", () => {
     expect(ok.out.trim().split("\n")).toEqual(["linia 38", "linia 39", "GOTOWE", "czekaj: wzorzec „GOTOWE” po 0 s"]);
     const limit = await run([log, "--na", "NIGDY", "--limit", "1", "--tail", "1"]);
     expect(limit.code).toBe(EXIT_LIMIT);
-    expect(limit.out).toMatch(/^GOTOWE\nczekaj: limit 1 s minął/);
+    // The seconds of the child's own clock, at least the limit; that it stops at the first poll past
+    // the limit is the loop's test above (G-1534: a loaded runner stretches a child's poll past 1.5 s).
+    const limitS = /^GOTOWE\nczekaj: limit (\d+) s minął/.exec(limit.out)?.[1];
+    expect(Number(limitS)).toBeGreaterThanOrEqual(1);
     const bad = await run(["--limit", "5"]);
     expect(bad.code).toBe(EXIT_ARGS);
     const help = await run(["--help"]);
