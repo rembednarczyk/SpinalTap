@@ -4804,9 +4804,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1567 Test czekaj „ends after 2 s”: sonda widzi koniec procesu 0,5 s przed jego zapisem końca
 - Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts:122
 - Opis: Po G-1525 (#1852): w CI #1854 (job 155206109481, Unit tests (2)) polls[gone].at 1797607932081 < endedAt 1797607932620, czyli pierwsza próba z alive=false ma znacznik Date.now() o 539 ms wcześniejszy niż czas zapisany przez date w procesie. at jest brany po sondzie (kill 0 i /proc/pid/stat bez Z), więc albo zegar w workerze vitest jest przestawiony (fałszywe timery innego testu w pliku?), albo sonda myli proces (pid, exec). Kod czekaj i #1854 nietknięte. Uodpornić bez luzowania po ustaleniu przyczyny.
-- Status: zgłoszone (18.12)
+- Status: w PR (#1868); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 - 18.12 16:00 drugi przypadek: #1824 (job 155252511629, Unit tests (2)), at 1797609192026 < endedAt 1797609192205 (179 ms). Powtarzalne na shardzie 2, blokuje scalanie PR-ów.
+- 18.12 przyczyna: uutils coreutils 0.10.0 na ubuntu-26.04, date +%3N bez zer wiodących nanosekund (0,1–0,9 s błędu w pierwszych 100 ms sekundy). Poprawka testu: /proc/uptime. Inne użycia %N w tools/, .github/ i skryptach: brak (grep 18.12).
 
 ### G-1568 Tabela BUILDING_SURFACE skanu z nieaktualnego NMPT KRON86
 - Ważność: S4 · Zasięg: tools/glitch-scan/test/surface-heights.ts, skan height-vs-nmpt
