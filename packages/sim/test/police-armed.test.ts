@@ -132,6 +132,33 @@ describe("a weapon in her hand before Tessen's patrol (ADR-0116 stage 8d1)", () 
     expect(seen).toEqual([]);
   });
 
+  // A warning already given lasts in the uniform: the crew saw her with the weapon before she put it on (G-1464).
+  it("warned, then in Tessen's uniform with the weapon still in hand: the crew that warned her reports brandishing 4 s on, heat 1", () => {
+    const { sim, car } = patrolBehind(15, 30, 4);
+    outOf(sim, car);
+    const id = patrolCar(sim)!.id;
+    const seen = reported(sim);
+    untilWarned(sim);
+    patchDomain(sim, uniform);
+    run(sim, WARN_STEPS + 2);
+    expect(sim.domain.disguise.role).toBe("tessen_guard");
+    expect(seen).toEqual([expect.objectContaining({ crime: "brandishing", channel: "patrol", witnessId: id })]);
+    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
+  });
+
+  it("warned by a guard, then in Tessen's uniform, the weapon put away: the guard who warned her still checks her (G-1464)", () => {
+    const sim = onFoot(true);
+    const warnings = record(sim, "PoliceWarning");
+    untilWarned(sim);
+    patchDomain(sim, uniform);
+    sim.step();
+    expect(sim.domain.disguise).toEqual({ role: "tessen_guard", blown: false });
+    sim.step(HOLSTER);
+    run(sim, 2);
+    expect(warnings.map((w) => w.warning)).toEqual(["weapon", "stop"]);
+    expect(stopsOf(sim.domain.flags)).toEqual([expect.objectContaining({ id: GUARD, reason: "check" })]);
+  });
+
   it("put away after the warning: the guard checks her; she stands by him and it is over, no report, no heat", () => {
     const sim = onFoot(true);
     const warnings = record(sim, "PoliceWarning");

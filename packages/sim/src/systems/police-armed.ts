@@ -21,7 +21,8 @@ import { crewWitness } from "./police-sight";
  * a warning (`PoliceWarning` `weapon`). Put away within `WARN_SECONDS`: the warning is over, and the patrol that gave it checks her (`check`, the stop
  * of `police-stop.ts`: a patrol car's crew comes to her, a guard where he stands), which she runs from at the cost of
  * `evadingStop`. Not put away: whoever of Tessen sees her with it then reports `brandishing` (heat 1, the support of 6b);
- * nobody does, the warning is over. Its state is a flag of the domain (`tessen-warn:<id>@<tick>`), so a save keeps it.
+ * nobody does, the warning is over. The patrol that gave it saw her with it: her disguise of Tessen, put on in the warning,
+ * hides her from it no more than it did before (G-1464); it hides her only from those who meet her in it. Its state is a flag of the domain (`tessen-warn:<id>@<tick>`), so a save keeps it.
  */
 
 /** Seconds she has to put the weapon away after the warning. */
@@ -50,25 +51,27 @@ const armed = (ctx: SimContext, player: Entity): boolean => {
  * friendly, a crew out on a call). One who would go for her is alerted within seconds and fights: no warning. Nor one her
  * disguise of Tessen still covers (G-1442): he sees a colleague, and his meter, filling at the weapon (ADR-0033), decides when
  * he has found her out; a warning before that would give him away to her ahead of the stealth AI (a contract in Tessen's building).
+ * The one who `warned` her saw her before her disguise, so it fools him no more (G-1464).
  */
-const onDuty = (ctx: SimContext, g: Entity): boolean =>
+const onDuty = (ctx: SimContext, g: Entity, warned = false): boolean =>
   g.faction === "tessen" &&
   !!g.ai &&
   !!g.velocity &&
   !g.ai.alerted &&
   !g.unconscious &&
   (g.health?.current ?? 1) > 0 &&
-  !coveredFrom(ctx, g.faction) &&
+  (warned || !coveredFrom(ctx, g.faction)) &&
   lenientTo(ctx, g as Ganger);
 
 /**
  * Who of Tessen sees her now: the first guard on foot, else the crew of the patrol car with the lowest id; null with none.
  * The crew has no meter of its own (ADR-0116, the guard's sight): her disguise of Tessen hides her from it, as from the
- * patrols' watch, till someone of Tessen sees through it (G-1455).
+ * patrols' watch, till someone of Tessen sees through it (G-1455); but for the patrol that `warned` her (G-1464).
  */
-const tessenEye = (ctx: SimContext, player: Entity): EntityId | null => {
-  for (const g of inCreationOrder(ctx.world.with("ai"))) if (onDuty(ctx, g) && patrolSees(ctx, g, player)) return g.id;
-  return coveredFrom(ctx, "tessen") ? null : crewWitness(ctx, player);
+const tessenEye = (ctx: SimContext, player: Entity, warned: EntityId | null = null): EntityId | null => {
+  for (const g of inCreationOrder(ctx.world.with("ai"))) if (onDuty(ctx, g, g.id === warned) && patrolSees(ctx, g, player)) return g.id;
+  if (!coveredFrom(ctx, "tessen")) return crewWitness(ctx, player);
+  return warned !== null && crewWitness(ctx, player, warned) !== null ? warned : null;
 };
 
 /** She put it away: the patrol that warned her checks her, a patrol car on its beat coming to her, a guard where he stands. */
@@ -80,7 +83,7 @@ const check = (ctx: SimContext, by: EntityId, player: Entity): void => {
     return;
   }
   const g = ctx.world.with("ai").entities.find((e) => e.id === by);
-  if (!g || !onDuty(ctx, g)) return;
+  if (!g || !onDuty(ctx, g, true)) return;
   raiseFlag(ctx, stopFlag(g.id, ctx.tick, "check"));
   ctx.bus.emit("PoliceWarning", { by: g.id, warning: "stop", at: { ...g.position } });
 };
@@ -98,7 +101,7 @@ const settle = (ctx: SimContext, w: NonNullable<ReturnType<typeof warningOf>>, p
   }
   if (ctx.tick - w.since < Math.round(WARN_SECONDS / ctx.dt)) return;
   lowerFlag(ctx, w.flag);
-  const eye = tessenEye(ctx, player);
+  const eye = tessenEye(ctx, player, w.id);
   if (eye !== null) report(ctx, "brandishing", "patrol", eye, player.id, player.position);
 };
 
