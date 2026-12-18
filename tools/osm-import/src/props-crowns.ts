@@ -18,6 +18,7 @@ import { loadStructures } from "./props-osm.ts";
 import type { Structure } from "./structures.ts";
 import { type LitWay, placeLit } from "./props-lit.ts";
 import type { Site } from "./props-site.ts";
+import { Lanterns } from "./tree-lanterns.ts";
 
 /** What the crowns are read from: the districts' rectangles, the orthophoto's cover, the surface model and the map's structures. */
 export interface CrownData {
@@ -68,7 +69,9 @@ export const placeWithCrowns = <T extends { readonly byChunk: ReadonlyMap<string
   const trees = [...lamped.byChunk.values()].flat().flatMap((i) => (i.prop === "tree" ? [{ p: { x: i.x, z: i.z }, reach: crownReach(treeHeight(i.variant)) }] : []));
   const found = crownTrees(data.rects, site, data.covers, data.chms, trees, data.structures, data.lod1);
   if (found.trees.length === 0 && !data.gugik) return { ...lamped.finish(), crowns: { ...found.stats, placed: 0 } };
-  const out = place({ ...last, items: found.trees.length ? [...last.items, crownTreeItem(found.trees)] : last.items, sizedBy: data.gugik }).finish();
+  // The lanterns of the lit passes' lamps: the crowns' trees come after them in the plan (G-267).
+  const sizedBy = data.gugik && { trees: data.gugik, lanterns: new Lanterns([...lamped.byChunk.values()].flat()) };
+  const out = place({ ...last, items: found.trees.length ? [...last.items, crownTreeItem(found.trees)] : last.items, sizedBy }).finish();
   const placed = [...out.byChunk.values()].flat().filter((i) => i.prop === "tree").length - trees.length;
   return { ...out, crowns: { ...found.stats, placed } };
 };

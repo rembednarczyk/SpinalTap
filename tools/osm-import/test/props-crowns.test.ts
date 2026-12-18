@@ -57,7 +57,7 @@ const placing = (always?: GugikTrees) => (plan: PropsPlan) => {
   const items: StreetPropItem[] = plan.items.flatMap((i) =>
     (i.points ?? []).map(([x, z], k): StreetPropItem => {
       const p: Pt = { x, z };
-      return { prop: "tree", x, y: 0, z, yaw: 0, variant: treeVariant(site, p, 3 * k, undefined, measureTree(site, p, undefined, [chm], OFF_ROOF, always ?? plan.sizedBy)?.height ?? null) };
+      return { prop: "tree", x, y: 0, z, yaw: 0, variant: treeVariant(site, p, 3 * k, undefined, measureTree(site, p, undefined, [chm], OFF_ROOF, always ?? plan.sizedBy?.trees)?.height ?? null) };
     }),
   );
   const out = { byChunk: new Map([["test-0-0", items]]) };
