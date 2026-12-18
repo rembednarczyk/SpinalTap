@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Vec3, ViewDescriptor } from "../../../packages/core/src";
 import { groundY } from "../../../packages/sim/src/content/lublin/terrain";
 import { WORLD_SCENERY } from "../../../packages/sim/src/content/world-map";
-import { pointInRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
-import { OVERLAP_STEP, drawnPieces, pavingOverlapSteps, pieceHeightAt } from "./paving-overlap";
+import { BinIndex } from "../../../packages/engine/src/renderer/mapcity/map-index";
+import { boundsOf, pointInRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
+import { type DrawnPiece, OVERLAP_STEP, drawnPieces, pairSteps, pavingOverlapSteps, pieceHeightAt } from "./paving-overlap";
 
 /**
  * Overlapping pieces of drawn paving (G-301, `paving-overlap-step`): on a small world over a hollow,
@@ -53,5 +54,30 @@ describe("paving-overlap-step (G-301)", () => {
       }
     }
     expect(met).toBeGreaterThan(0);
+  });
+
+  // G-1483: each piece laid only round the samples near both pieces of a pair, and read only there,
+  // to the bit what it was laid in all the boxes it shares and read at every sample of them.
+  it("reads the same steps near both pieces as over their whole boxes, on the city round Plac Litewski", () => {
+    const all = drawnPieces(WORLD_SCENERY, groundY);
+    const pieces = [...all.index.within({ minX: 235, maxX: 635, minZ: -294, maxZ: 106 })].sort((a, b) => a - b).map((i) => all.pieces[i]!);
+    const index = new BinIndex();
+    pieces.forEach((p, i) => index.add(i, boundsOf(p.ring)));
+    const drawn = { pieces, index };
+    const steps = pairSteps(drawn);
+    expect(steps.length).toBeGreaterThan(1000);
+    expect(steps.filter((s) => s.step > 0).length).toBeGreaterThan(10);
+    expect(steps).toEqual(pairSteps(drawn, "boxes"));
+  });
+
+  it("finds the same steps near both pieces as over their whole boxes where two pieces lie apart", () => {
+    // The cobble drawn on a ground 2 cm up round (20, 0): a step over the squares round it.
+    const bump = (x: number, z: number) => hollow(x, z) + 0.02 * Math.exp(-((x - 20) ** 2 + z ** 2) / 20);
+    const pieces: DrawnPiece[] = [...drawnPieces(WORLD.slice(0, 2), hollow).pieces, ...drawnPieces(WORLD.slice(2), bump).pieces];
+    const index = new BinIndex();
+    pieces.forEach((p, i) => index.add(i, boundsOf(p.ring)));
+    const found = pavingOverlapSteps({ pieces, index });
+    expect(found.map((f) => f.at)).toEqual(["square and cobble at 20.0,0.0", "square and cobble at 20.0,0.0"]);
+    expect(pairSteps({ pieces, index })).toEqual(pairSteps({ pieces, index }, "boxes"));
   });
 });
