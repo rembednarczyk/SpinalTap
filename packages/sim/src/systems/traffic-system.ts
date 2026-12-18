@@ -261,13 +261,12 @@ const queuedBehind = (o: Vehicle, self: Vehicle): boolean => {
  * its way in the lane beside, where one of the two turns out across the other. The one `goesFirst`
  * does not choose waits short of where they meet.
  */
-const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false, apart: () => boolean = () => true): void => {
+const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false): void => {
   const met = bodiesMeet(self, reach, o, reachOf(o));
   if (!met || goesFirst(self, met.a, o, met.b)) return;
   // One queued behind it that stops short of where their bodies meet (braking as `drive` does) waits for it to move
   // on: waiting for that one as well, both stood (G-999). One that would still drive into that place does not (G-744).
   if (queued && met.b > 0 && (o.vehicle.v * o.vehicle.v) / (3 * BRAKE) < met.b) return;
-  if (!apart()) return;
   const gap = met.a - WAY_STEP;
   const allowed = gap <= 0 ? 0 : Math.sqrt(2 * BRAKE * gap);
   if (allowed < out.allowed) {
@@ -334,16 +333,15 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
       const allowed = out.allowed;
       const player = out.player;
       yieldAtCrossing(self, o, pose, ox, oz, out);
-      let meet: boolean | undefined;
-      const waysCross = () => (meet ??= waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN));
       // Only where their ways meet: read as straight lines they can cross where the ways do not.
-      if (out.allowed < allowed && !waysCross()) {
+      if (out.allowed < allowed && !waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN)) {
         out.allowed = allowed;
         out.player = player;
       }
-      // Ways that keep apart, bodies that meet: the two lanes of a street come round a sharp bend at
-      // right angles, each body swinging out across the corner, and turned oncoming too late (G-1578).
-      if (out.allowed === allowed) giveWayToBody(self, o, reach, out, false, () => !waysCross());
+      // Not held at the crossing, it gives way to a body: the two lanes of a street come round a sharp bend
+      // at right angles, their ways apart, each body swinging out across the corner; read only once one
+      // had turned oncoming, it was too late to stop (G-1578).
+      if (out.allowed === allowed) giveWayToBody(self, o, reach, out);
       continue;
     }
     // Beside it in another lane going its way: their bodies meet where one turns out across the other.
