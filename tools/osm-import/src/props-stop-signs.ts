@@ -25,6 +25,8 @@ export const KERB_GAP = { min: 0.5, max: 0.8 } as const;
 const WALL_GAP = 0.5;
 /** The plan's group of the signs this rule adds. */
 export const STOP_SIGNS = "stops.bus-stop";
+/** The plan's group of their bins, the plan's last (`bins` in `props-streets.ts`): one beside each sign with no bin within 30 m. */
+export const STOP_BINS = "stops.waste-bin";
 
 /** A stop of the map: OSM's post (`n…`) or a BDOT10k stop the chunks took (`bdot:…`). */
 export interface MapStop {
@@ -122,5 +124,6 @@ export const withStopSigns = (plan: PropsPlan, chunks: readonly LublinChunkData[
     ...(stop.id.startsWith("n") ? { osm: stop.id } : {}),
     note: `Słupek przystanku ${stop.name ?? stop.id} przy krawędzi jezdni (BDOT10k etap 2).`,
   }));
-  return { plan: { ...plan, items: [...plan.items, ...items] }, added, unplaced };
+  const binGroup: PlanItem[] = items.length > 0 ? [{ id: STOP_BINS, kind: "waste-bin", count: items.length, note: "Kosz przy słupku przystanku (BDOT10k etap 2)." }] : [];
+  return { plan: { ...plan, items: [...plan.items, ...items, ...binGroup] }, added, unplaced };
 };

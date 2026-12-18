@@ -2,6 +2,9 @@
 "attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
 "props":{
 "podwale-1-1":{
+"bus-stop":[
+1031.3,-22.7,152.5,1.72,33794
+],
 "door":[
 1007.85,-22.59,152.8,-2.9341,23102
 ],
@@ -32,6 +35,10 @@
 1054.7,-23.02,101.92,1.7154,986,
 1044.82,-22.79,103.36,-1.4262,1310,
 1025.54,-22.94,106.25,-1.421,935
+],
+"figure":[
+1031.44,-22.55,151.72,2.07,4106,
+1031.7,-22.54,153.15,1.42,3
 ],
 "hydrant":[
 1007.7,-22.99,122.8,-1.84,241
@@ -147,6 +154,9 @@
 ],
 "vending-machine":[
 1086.5,-23.7,126.5,2.75,13097
+],
+"waste-bin":[
+1031.1,-22.73,151,1.72,57641
 ]
 }
 }}

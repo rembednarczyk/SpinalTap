@@ -1,6 +1,6 @@
 {"format":1,"tileSize":256,
 "attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
-"fingerprint":{"routes":"8a105c903fb397535944aa4295140bd0634e3de7a0bbac1954090c44968eabef","lanes":"b98c86554eb63c5344469201c2d0245bd847dbcad047a20a7e7f5a1170f32a0a"},
+"fingerprint":{"routes":"41d403c758957762a7ae4ca65ab5674cd2f43a8a19dd54f518a6c71d312b5a3e","lanes":"3d3a8687b5c166756588437e16d78488fd98031e884120b4325e0118f8e3a835"},
 "routes":[
 {"id":"Peowiaków#krakowskie-0-0.0:0","use":"cars","street":"Peowiaków","length":221.66683300642546,"speed":8,"vehicles":1,"district":"shinsekai-7","box":[-91,-242.6,113.17,-166.6],"tiles":["0_-1","-1_-1"],"links":[3,4,24]},
 {"id":"Krakowskie Przedmieście#krakowskie-0-0.3:f","use":"cars","street":"Krakowskie Przedmieście","length":96.18972428117188,"speed":10,"vehicles":1,"district":"shinsekai-7","box":[-199.86,-61.69,-103.85,-55.9],"tiles":["-1_-1"]},
