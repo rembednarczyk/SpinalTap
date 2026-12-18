@@ -4541,7 +4541,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1514 Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofoto
 - Ważność: S4 · Zasięg: Podwale, 53 m jezdni wschodniej
 - Opis: Spór BDOT10k z ortofoto ponad 1 m (log osm:build). Wyjątek KERBS_CHECKED (decyzja 27.11, jak T-365): szerokość ok. 15 m i offset z przekrojów (ortofoto -7,75…+8,25). Poprawka zmienia kafle, potrzebny scan:diff. T-407. Ryzyko: ortofoto 2025-04, aleja przebudowywana w 2026 (OSM opening_date=2026-06-01). Kandydat na kontrolę skanu: spór BDOT10k/ortofoto >1 m bez KERBS_CHECKED ani wiersza T (12 sporów w logu). Przegląd kuratora G-1512.
-- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
 - 18.12 lublin-rozrost: KERBS_CHECKED 16 m offset -0,25 (sonda przekrojów), gałąź fix/g1514-unii-lubelskiej na #1844; scan:diff -18/+9 w podwale-1-1. Uwaga: opening_date=2026-06-01 jest na jezdni zachodniej (w216204918, w1410899654), nie na w227651579; w227651579 bez lanes/oneway, placement=left_of:4.
 
@@ -4574,6 +4574,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po poszerzeniu w227651579 (KERBS_CHECKED 16 m): sidewalk-width-jump 1038,5 (chodnik na pasie dzielącym 3,38 -> 0,25 m; na ortofoto go nie ma, tam asfalt), sidewalk-width-jump 1041,26 i sidewalk-step 1041,30 przy wylocie, 2 x ground-strip-gap <0,1 m (1030,30 i 1050,30). Przyjęte do bazy przez autora G-1514. Do tego jedna szerokość na całej drodze: pierwsze ok. 20 m od południa o ok. 1,5 m szersze niż na zdjęciu.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
+- T-409 (przegląd kuratora 18.12): lewa krawędź do 2,4 m na trawniku pasa dzielącego przy z −23…+3, także rampa na w1411192100; chodnik 0,4–1,5 m na pasie dzielącym przy z +4…+40.
 
 ### G-1520 Efekt heat w rendererze nie włącza się po wczytaniu pościgu
 - Ważność: S4 · Zasięg: gra wczytana z heat > 0
@@ -4592,6 +4593,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: PR #1841: npr-perf 'the building site at Zielona 5A in TPP stays within the perf budget' 186 wywołań rysowania przy budżecie 184 (main zielone). Poprawka w geometrii/materiałach pasów cieków (scalić z istniejącą siatką gruntu), bez podnoszenia budżetu.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: engine
+
+### G-1523 Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
+- Ważność: S4 · Zasięg: Podwale, w1411192100 przy szwie (z ok. −32…−20)
+- Opis: Na ortofoto 11,6–13,6 m (prawy krawężnik 6,65–8,35 m od osi), w grze prawa krawędź 5,1 m od osi (dalej square); tablica orto daje 9,7 m na całe 337 m drogi. Opisane w T-409 (przegląd kuratora G-1514). OSM: lanes=3, construction=minor (przebudowa 2026).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
