@@ -4473,7 +4473,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1501 Modele w halach W-3 do 11 cm pod rysowaną podłogą
 - Ważność: S3 · Zasięg: hale W-3
 - Opis: Modele w halach W-3 stoją na W3_Y, a silnik rysuje podłogę na W3_Y + FLOOR_TOP (11,2 cm), więc ich dół może być schowany w podłodze. Hale są wyłączone z testu scene-models-paving. Znalezisko poboczne G-1492.
-- Status: zgłoszone (18.12)
+- Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1502 Krawędź posadzki rd-cw-bay poza płytą terenu T-051
@@ -4485,7 +4485,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1503 Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
 - Ważność: S3 · Zasięg: Plac Zamkowy, 21 straganów
 - Opis: Model rd-pz-stall ma ladę (bryła) i koc 1,6 x 1 m z towarem 1,25-2,25 m przed nią na ziemi (y 0..0,024). Sonda: bruk 0,3-28,6 cm nad wierzchem koca, w 15 z 21 ponad 4 cm. Wpis ON_SOLID plac-zamkowy/rd-pz-stall (margines 0,31) w scene-models-paving.test.ts uznaje scenę za czystą. Weryfikator G-1492.
-- Status: zgłoszone (18.12)
+- Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1504 Słupki przystanków planu poza chodnikiem: Nabrzeże na trawie, Brama Krakowska 04 na gołej ziemi
@@ -4506,6 +4506,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: T-406 (kurator, cieki BDOT): partitionGround (ground-partition.ts, SURFACE_LIFT) wycina pas wody cieku spod landuse=grass (w1257512566, w1257512567) i natural=wetland (w338034666): w50733059 ma 10 m wody z ok. 404 m, w173070506 0 m z 50 m. W rzeczywistości strumień na powierzchni 3 m (BDOT 26780F24-26F6), OSM bez tunnel/covered. Kontrola: w40107880 bez trawy jest wodą na całej długości. Oczekiwane: pas cieku nad trawą (ranga wody z linii przed trawą). Proponowana kontrola skanu stream-hidden (baza 4 klucze, ok. 450 m). Stan ten sam na main 3be68373.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
+
+### G-1507 Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
+- Ważność: S4 · Zasięg: Plac Zamkowy, 6 straganów
+- Opis: Po podziale rd-pz-blanket (G-1503) koc leży na surfaceY swojego środka; na pochyłym placu najgłębszy punkt 0-5 cm, przy 6 straganach 10-16 cm, stragan (753,1; 189,0) na zboczu (teren +-45 cm) do 56 cm w ziemi. Znalezisko poboczne G-1503.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1508 Gabinet Tessenu w wieży W-3 bez własnej podłogi
+- Ważność: S4 · Zasięg: tessen-office
+- Opis: Pod gabinetem teren od -17,6 do 0 cm; niszczarka wisi 13,6 cm nad trawą, krzesło 4 cm w niej. W teście scene-models-paving gabinet wyłączony z komentarzem. Znalezisko poboczne G-1501 (por. notatka G-1492 o ławce i krześle).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1509 Modele ON_SOLID z geometrią na ziemi poza bryłą pod brukiem
+- Ważność: S3 · Zasięg: myjnia, Rynek, Dolna Panny Marii, T1
+- Opis: Klasa G-1503: wpis ON_SOLID przepuszcza model po stopie bryły, a część geometrii leży na ziemi obok pod brukiem: rd-cw-gantry 30,5 cm, rd-cw-chem 23, rd-ry-table 10,5, rd-cw-machine 10, rd-dp-bar 8, rd-t1-cart 8. Znalezisko poboczne G-1503.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1510 Stopy postaci w hali W-3 do 7 cm w posadzce
+- Ważność: S3 · Zasięg: hale W-3
+- Opis: Sim daje w hali surfaceY = W3_Y + 4 cm (trawa), a posadzka jest rysowana na W3_Y + 11,2 cm (W3_FLOOR_TOP), więc stopy postaci mogą być ok. 7 cm w posadzce. Do sprawdzenia zrzutem. Znalezisko poboczne G-1501.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
