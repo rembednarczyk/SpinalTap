@@ -1,7 +1,8 @@
 import { CLUTTER, type StreetPropItem, type Vec3, roomDetailShape } from "@seki/core";
 import type { StaticProp } from "./builders";
 import { GATE_PASSAGES } from "./lublin/gate-passages";
-import { ground, groundY } from "./lublin/terrain";
+import { CLUTTER_SOLIDS } from "./lublin/furniture";
+import { ground, groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
 
 /*
@@ -94,8 +95,11 @@ const piece = (prop: StreetPropItem["prop"], x: number, z: number, yaw: number, 
 /** A model of the gate (`ROOM_DETAIL_SHAPES`), on the ground or `up` over it. */
 const model = (key: string, x: number, z: number, yaw: number, up = 0): StreetPropItem => piece("room-detail", x, z, yaw, roomDetailShape(key), up);
 
-/** The odds and ends of ADR-0096 by shape (`CLUTTER_SHAPES`). */
-const odd = (shape: number, x: number, z: number, yaw: number): StreetPropItem => piece("clutter", x, z, yaw, shape);
+/** The odds and ends of ADR-0096 by shape (`CLUTTER_SHAPES`): what is only drawn lies on the drawn paving, over the ground (G-1479). */
+const odd = (shape: number, x: number, z: number, yaw: number): StreetPropItem => {
+  const item = piece("clutter", x, z, yaw, shape);
+  return CLUTTER_SOLIDS[shape] ? item : { ...item, y: surfaceY(x, z) };
+};
 
 const lantern = (t: number, side: 1 | -1): StreetPropItem => {
   const p = inPassage(t, side * (GATE.width / 2));
