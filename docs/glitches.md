@@ -4787,7 +4787,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1566 test:related nie uznaje za asset pliku .json czytanego z dysku poza public/ i data/
 - Ważność: S4 · Zasięg: tools/test-related; np. tools/assets/sources.json czytany przez packages/app/test/credits.test.ts
 - Opis: isAsset (G-1556) obejmuje pliki w packages/*/public/ i data/ oraz rozszerzenia binarne; .json poza tymi folderami czytany readFileSync nie wiąże się z testem, więc zmiana sources.json nie wybiera credits.test.ts. Znalezione przy G-1559.
-- Status: zgłoszone (18.12)
+- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
 ### G-1567 Test czekaj „ends after 2 s”: sonda widzi koniec procesu 0,5 s przed jego zapisem końca
