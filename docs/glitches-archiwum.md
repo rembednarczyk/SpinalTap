@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1482 ADR-0129: brak e2e W-3 ze strzelcem w osłonie i obejrzanej migawki
+- Ważność: S4 · Zasięg: ADR-0129 Test przyjęcia
+- Opis: Weryfikator #1823: etap 2 nie dodał e2e ani migawki postaci w osłonie (twarzą do taśmy po usunięciu obrotu klipu); E2E pominięte przez filtr ścieżek.
+- Status: naprawione (18.12, 1833 scalony); wcześniej: w PR #1833; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
 ### G-1479 Śmieci tylko rysowane na groundY w car-wash, bramie i Lubartowskiej (mogą siedzieć pod brukiem)
 - Ważność: S4 · Zasięg: car-wash-detail.ts:28, brama-detail.ts:92, lubartowska-detail.ts:33
 - Opis: Weryfikator delty #1821 (18.12): clutter tylko rysowany stoi na groundY; gdzie surfaceLiftAt > 0, siedzi pod rysowanym brukiem (na Placu Litewskim 8 cm, poprawione w #1821 przez surfaceY). Nie zmierzone.

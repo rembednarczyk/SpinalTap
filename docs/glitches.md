@@ -4374,12 +4374,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #1835; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
-### G-1482 ADR-0129: brak e2e W-3 ze strzelcem w osłonie i obejrzanej migawki
-- Ważność: S4 · Zasięg: ADR-0129 Test przyjęcia
-- Opis: Weryfikator #1823: etap 2 nie dodał e2e ani migawki postaci w osłonie (twarzą do taśmy po usunięciu obrotu klipu); E2E pominięte przez filtr ścieżek.
-- Status: w PR #1833; wcześniej: zgłoszone
-- Pakiet właściciela: e2e
-
 ### G-1484 flight-walk „keeps the flight's sides a wall” na progu 75% limitu (rozrzut 8,6-17,3 s na main)
 - Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts, CI Unit test time
 - Opis: Pomiar G-1478 (18.12): w #1819/#1820 16,6 s, czyli 15,0 s przy tempie main, dokładnie 75%; mediana na main 11,7 s. Do przyspieszenia (ADR-0083), bez podnoszenia limitu.
