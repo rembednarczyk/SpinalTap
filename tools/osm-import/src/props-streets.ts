@@ -21,8 +21,10 @@ const byKey = (a: Placed, b: Placed): number => (a.key < b.key ? -1 : a.key > b.
 
 /**
  * Of `items`, those no nearer than `gap` to one kept before them, taken by their keys' hashes (then
- * keys and places): a piece gives way only to those near it, so a district elsewhere moves none. In
- * their own order.
+ * keys and places). A piece's fate is decided within its group, the items linked by steps under
+ * `gap` (one that gave way frees its other neighbour), not within `gap` of it: a group can be wide
+ * (Podzamcze's ring of candelabra, about 59 m), yet a district not linked to it moves none. In their
+ * own order.
  */
 const spacedOut = <T extends { readonly p: Pt; readonly key: string }>(items: readonly T[], gap: number): T[] => {
   const rank = (a: T, b: T) => fnv(a.key) - fnv(b.key) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0) || a.p.x - b.p.x || a.p.z - b.p.z;
