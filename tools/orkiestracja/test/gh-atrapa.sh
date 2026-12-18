@@ -2,7 +2,7 @@
 # Atrapa `gh api` dla testu tools/orkiestracja: zapisuje każde wywołanie do $GH_STUB/log (JSON w linii)
 # i odpowiada plikiem $GH_STUB/<klucz>.json przepuszczonym przez `jq -r <--jq>`, jak robi to gh.
 # Klucze: list (GET pulls?head=), open (GET pulls?state=open), create (POST pulls), pr (GET pulls/<n>),
-# checks (check-runs), merge (PUT merge), logs (GET actions/jobs/<id>/logs, plik logs-<id>.txt bez --jq).
+# checks (check-runs), merge (PUT merge), files (GET pulls/<n>/files; strona p > 1: pusta lista), logs (GET actions/jobs/<id>/logs, plik logs-<id>.txt bez --jq).
 # Plik $GH_STUB/<klucz>.fail: wywołanie pada z kodem 1; <klucz>.delay: odpowiedź po tylu sekundach. Odpowiedź szczegółowa przed ogólną: pr-<n>.json,
 # dla check-runs strona 1 z checks-<sha>.json, checks.poll<k>.json (k-te odpytanie, licznik w checks.polls)
 # albo checks.json; strona p > 1 z checks.page<p>.json, bez niego pusta lista.
@@ -32,6 +32,7 @@ case "$method $ep" in
   "GET "*/pulls\?state=open*) key=open ;;
   "GET "*/actions/jobs/*/logs) key=logs ;;
   "POST "*/pulls) key=create ;;
+  "GET "*/pulls/[0-9]*/files*) key=files ;;
   "GET "*/pulls/[0-9]*) key=pr ;;
   "GET "*/check-runs*) key=checks ;;
   "PUT "*/merge) key=merge ;;
@@ -46,6 +47,7 @@ case "$key" in
     [ -e "$GH_STUB/logs-$id.txt" ] || { echo "atrapa gh: brak logu $id" >&2; exit 1; }
     cat "$GH_STUB/logs-$id.txt"
     exit 0 ;;
+  files) [[ ! "$ep" =~ [?\&]page=([2-9]|[1-9][0-9]) ]] || { echo '[]' | jq -r "$expr"; exit 0; } ;;
   pr) [ ! -e "$GH_STUB/pr-${ep##*/}.json" ] || json="$GH_STUB/pr-${ep##*/}.json" ;;
   checks)
     page=1
