@@ -163,6 +163,11 @@ export interface Entity {
   unconscious?: true;
   /** The finding, the waking, the carrying and the hiding of a body (ADR-0065), with `unconscious`. */
   downed?: DownedBody;
+  /**
+   * A character of the story (ADR-0119 E5, `ActorDef.corpse: "keep"`): its corpse is out of the
+   * pool and of the 45 m rule, and sleeps with its chunk. Content's, made with the entity, not saved.
+   */
+  keepCorpse?: true;
   /** Woken from a knockout and getting up off its chest (ADR-0125 etap 3c): seconds left, doing nothing meanwhile. Saved (v67). */
   rising?: number;
   /** A hiding place for a body (ADR-0065): a container, a dumpster, a locker of the content. */

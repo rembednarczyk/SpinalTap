@@ -148,6 +148,7 @@ export const KAGAMI_CLEANER_TAG = "kagami_cleaner";
 const REN: ActorDef = {
   kind: "npc",
   spawn: { key: "ren", position: REN_SPOT, yaw: REN_YAW },
+  corpse: "keep",
   preset: "civilian",
   faction: "hebi",
   when: { all: [REN_TRAIL_FLAG], none: [endingFlag("kagami")] },
@@ -157,6 +158,7 @@ const REN: ActorDef = {
 const KUROSAWA: ActorDef = {
   kind: "npc",
   spawn: { key: "kurosawa", position: KUROSAWA_SPOT, yaw: facing(KUROSAWA_SPOT, LIFT_DOOR) },
+  corpse: "keep",
   preset: "fixer",
   faction: "kagami",
   when: { all: [KAGAMI_JOB_FLAG], none: [KAGAMI_AMBUSH_FLAG, ACT_TWO_ENDING_FLAG] },
@@ -172,6 +174,8 @@ const CLEANERS: readonly ActorDef[] = KAGAMI_CLEANER_KEYS.map((key, i): ActorDef
 const keeper = (key: KeeperKey, interactable: NonNullable<Extract<ActorDef, { kind: "npc" }>["interactable"]>, maxHp?: number): ActorDef => ({
   kind: "npc",
   spawn: { key, position: STALL_KEEPERS[key], yaw: KEEPER_YAW[key] },
+  // Every keeper has a name (ADR-0119 E5).
+  corpse: "keep",
   preset: "civilian",
   faction: "civilians",
   bystander: true,
@@ -189,7 +193,7 @@ export const HEBI_LOOKOUT_YAW = Math.atan2(431 - HEBI_LOOKOUT_POST.x, 90 - HEBI_
 export const ALCHEMIA_MARKET_ACTORS: readonly ActorDef[] = [
   // By day the shop; from 22:00 the schedule swaps in `oyaji_closed`.
   keeper("oyaji", { kind: "shop", shopId: "oyaji", dialogueId: "oyaji", prompt: "prompt.shop.oyaji", radius: 3 }, OYAJI_MAX_HP),
-  { kind: "npc", spawn: { key: "hana", position: HANA_SPOT, yaw: HANA_YAW }, preset: "civilian", faction: "civilians", interactable: { kind: "dialogue", dialogueId: "hana", prompt: "prompt.talk.hana", radius: 2.4 } },
+  { kind: "npc", spawn: { key: "hana", position: HANA_SPOT, yaw: HANA_YAW }, corpse: "keep", preset: "civilian", faction: "civilians", interactable: { kind: "dialogue", dialogueId: "hana", prompt: "prompt.talk.hana", radius: 2.4 } },
   REN,
   // Reach 3 m like the other keepers (2.4 left the customer's spot before her kiosk, 2.42 m off, just out of it).
   keeper("sachiko", { kind: "dialogue", dialogueId: "sachiko", prompt: "prompt.shop.sachiko", radius: 3 }),
