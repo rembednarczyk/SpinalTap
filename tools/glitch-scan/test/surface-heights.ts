@@ -10,7 +10,7 @@
 export const BUILDING_SURFACE: Readonly<Record<string, number>> = {
   w61102109: -6.2,
   w66293264: 7.9,
-  w66293276: 11.6, // Rybna 13: one roof in the later EVRF scan (G-1565); the KRON86 one had low roofs and a yard at 0.1
+  w66293276: 11.9, // Rybna 13: one roof in the later EVRF scan, NMT + EVRF extract − 195.8 (G-1565); the KRON86 one had low roofs and a yard at 0.1
   w66293292: 3.7,
   w66293296: 7.1,
   w66293302: 8.8,
