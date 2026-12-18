@@ -6,7 +6,7 @@ Plik wejścia: tylko kieruje, szczegóły są w plikach z odsyłaczy (ADR-0121 (
 Sesja w chmurze nie pamięta poprzednich: trwałe jest tylko to, co wypchnięte. Praca w worktree bez pusha ginie z kontenerem, więc stan i decyzje zapisuj na bieżąco w rejestrze i backlogu. Na starcie (budżet głównej sesji 15 tys. tokenów):
 1. sekcja „Teraz” z `docs/rejestry-indeks.md` (generuje `rej.py index`; pełne wpisy grepem po ID w rejestrach);
 2. otwarte PR-y;
-3. orkiestrator: sekcje „Zespół”, „Cykl” i „Szablon briefu” z `.claude/agents/orchestrator.md`, a „Lekcje z pracy” grepem po temacie.
+3. orkiestrator: sekcje „Zespół”, „Cykl” i „Szablon briefu” z `.claude/agents/orchestrator.md`, a lekcje grepem po temacie w `docs/agenci-kroki/lekcje-orkiestratora.md`.
 
 ## Własność pakietów
 - Architekt: root, `docs/adr`, `packages/core/src/{ports,events,commands}`

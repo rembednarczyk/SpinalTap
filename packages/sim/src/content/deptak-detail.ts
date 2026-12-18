@@ -27,7 +27,8 @@ export const KOI_COUNTER = front(KOI_DOOR.at.x + 2.4, KOI_DOOR.at.z + 0.5);
 export const KOI_LANTERN = front(KOI_DOOR.at.x, KOI_DOOR.at.z + 0.5);
 /** Nobu's place on the bench before PACHINKO (`enc_s7_pachinko`) and the bench's middle behind it, facing the deptak. */
 export const NOBU_SEAT = { x: 306, z: -77 } as const;
-const PACHINKO_FRONT = front(306, -77);
+/** PACHINKO's front, 5.4 m behind Nobu's seat: the bench faces away from it (G-1539; how that looks, G-1540). */
+const PACHINKO_FRONT = front(306.68, -71.59);
 /** A bench's seat is 0.67 m in front of its middle (`seats.ts`). By the map's wall, so found on its first read (ADR-0115 B3b3b2c). */
 export const NOBU_BENCH: { readonly x: number; readonly z: number; readonly yaw: number } = lazyFields(["x", "z", "yaw"], () => ({
   x: NOBU_SEAT.x - Math.sin(PACHINKO_FRONT.yaw) * 0.67,
