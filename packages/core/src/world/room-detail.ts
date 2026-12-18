@@ -323,9 +323,9 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-trasa-drip", clutter: 1, sound: "drip" },
   // Mori's clinic (docs/pomieszczenia/clinic.md, ADR-0102): Kaito's stool by the chair with his mug and his butts.
   { key: "rd-clinic-stool", clutter: 4 },
-  // Plac Zamkowy's flea market (docs/lokacje/plac-zamkowy.md, ADR-0102): a stall's blanket of goods and its festoon,
-  // the metro pavilion's green lamp.
-  { key: "rd-pz-stall", clutter: 9 },
+  // Plac Zamkowy's flea market (docs/lokacje/plac-zamkowy.md, ADR-0102): a stall's festoon (its blanket of goods is
+  // `rd-pz-blanket`, G-1503), the metro pavilion's green lamp.
+  { key: "rd-pz-stall", clutter: 0 },
   { key: "rd-pz-metro-lamp", clutter: 0 },
   // The bus station (docs/lokacje/dworzec-autobusowy.md, ADR-0102): Kiku the fortune teller's table and stools.
   { key: "rd-dw-kiku", clutter: 9 },
@@ -341,6 +341,8 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-targ-bulb-pole", clutter: 0 },
   // Alchemia's T1 (G-1492): the bowls, cups and bottles on Fumiko's counter, off the stools' model (those on the paving).
   { key: "rd-t1-counter", clutter: 6 },
+  // Plac Zamkowy (G-1503): a stall's blanket of goods with the butts and the cup round it, off the festoon's model (that on the stall's solid).
+  { key: "rd-pz-blanket", clutter: 9 },
 ];
 
 /** A shape's index by its key (throws on a key that is not in the table: a typo in a room's list). */

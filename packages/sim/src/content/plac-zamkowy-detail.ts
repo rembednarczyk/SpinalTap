@@ -2,7 +2,8 @@ import { type StreetPropItem, roomDetailShape } from "@seki/core";
 import { type StaticProp, v } from "./builders";
 import { PAVILION as PAVILION_SIZE } from "./metro-pavilion";
 import { METRO_ENTRANCE_SITES } from "./metro";
-import { groundY } from "./lublin/terrain";
+import { turnLocal } from "./lublin/furniture";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { streetPropsNear } from "./street-props";
 import { lazy, lazyArray, lazyFields } from "./lazy";
 
@@ -36,9 +37,24 @@ export const PLAC_ZAMKOWY_STALLS: readonly StreetPropItem[] = lazyArray(() =>
   streetPropsNear(PLAC_ZAMKOWY_AREA).filter((i) => i.prop === "market-stall" && i.x > PLAC_ZAMKOWY_AREA.minX && i.x < PLAC_ZAMKOWY_AREA.maxX && i.z > PLAC_ZAMKOWY_AREA.minZ && i.z < PLAC_ZAMKOWY_AREA.maxZ),
 );
 
+/** The middle of a stall's blanket of goods before its counter, in its frame (`rd-pz-blanket`'s foot). */
+const BLANKET_Z = 1.75;
+
+/**
+ * A stall's blanket of goods on the paving drawn over the ground before its counter, not on the ground with the stall's
+ * solid (G-1503: the paving and the square's slope stood up to 30 cm over it there).
+ */
+const blanketOf = (s: StreetPropItem): StreetPropItem => {
+  const d = turnLocal(s.yaw, 0, BLANKET_Z);
+  const [x, z] = [s.x + d.x, s.z + d.z];
+  return { prop: "room-detail", x, y: surfaceY(x, z), z, yaw: s.yaw, variant: roomDetailShape("rd-pz-blanket") };
+};
+
 export const PLAC_ZAMKOWY_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   ...PLAC_ZAMKOWY_STALLS.map((s): StreetPropItem => ({ prop: "room-detail", x: s.x, y: s.y, z: s.z, yaw: s.yaw, variant: roomDetailShape("rd-pz-stall") })),
   { prop: "room-detail", x: PLAC_ZAMKOWY_METRO.at.x, y: groundY(PLAC_ZAMKOWY_METRO.at.x, PLAC_ZAMKOWY_METRO.at.z), z: PLAC_ZAMKOWY_METRO.at.z, yaw: PLAC_ZAMKOWY_METRO.yaw, variant: roomDetailShape("rd-pz-metro-lamp") },
+  // After the lamp, so the scene's pieces before keep their places.
+  ...PLAC_ZAMKOWY_STALLS.map(blanketOf),
 ]);
 
 /** The pavilion's roof slab over its walls (`metro-pavilion.ts`): the sign stands on it. */
