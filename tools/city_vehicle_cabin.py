@@ -278,6 +278,8 @@ def _seat(c, seat):
     us, hs = ROUND_SEAT['cushion'] if fine else ((-0.25, -0.21, -0.15, 0.15, 0.21, 0.25), (-0.03, 0.05, 0.0, 0.0, 0.05, -0.03))
     edge = lambda z, lift: [_v(x + u, top + h + lift, z) for u, h in zip(us, hs)]
     rows = ROUND_SEAT['rows'] if fine else ((0, 0.03), (0.5, 0.012), (1, 0.0))
+    # Its front's lift scaled (`cushion_lift`, 1 but on a car whose cushion lies on its floor, the Kozioł GT's).
+    rows = [(t, lift * c.get('cushion_lift', 1)) for t, lift in rows]
     front, back = edge(zf, rows[0][1]), edge(zb, rows[-1][1])
     m.strip([edge(zf + t * (zb - zf), lift) for t, lift in rows], _v(0, -1, 0), 'leather', closed=False)
     m.strip([[_v(p[0], F, p[2]) for p in front], front], _v(0, 0, 1), 'leather', closed=False)

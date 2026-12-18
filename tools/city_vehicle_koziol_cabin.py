@@ -45,17 +45,22 @@ from city_vehicle_trims import carpet, dial, leather  # noqa: E402
 # 0.84 m), the roof's outside 1.05 m over her hips. The floor where the source's was (0.21 m): the heroine's pose on
 # its own body (her hips 0.33 m, her feet 0.32 m up at the pedals, `car-seat-model.test.ts`) wants it within 0.2-0.215 m
 # under her, so on the bodies that stretch the close-up up (to 1.41 times) it stands over 0.18 m (the seat probe's
-# 0.15 m under her hips), as on main. The cushion's top a centimetre over it, nothing over 0.25 m round her hips on
-# the hatchback.
+# 0.15 m under her hips), as on main. The cushion lies on it, its front's lift a third of a seat's: its top 0.213-0.222 m,
+# so that on the sedan's and the taxi's bodies (the close-up stretched up 1.1 and 1.124 times, her hips staying at
+# 0.33 m) nothing round her hips stands over 0.25 m (the probe's 8 cm under them); at 0.22 m with the whole lift it
+# stood 0.253-0.273 m there.
 KOZIOL_CABIN = {
     'floor': 0.21, 'side': 0.64, 'belt': 0.74, 'sill': 0.24, 'door': (-0.45, 0.6), 'toe': 0.56, 'firewall': 0.78,
     'rear_seat': -0.94, 'parcel': (-0.94, 0.8495), 'bulkhead': True, 'headliner': False,
     'dash': [(0.75, 0.73), (0.48, 0.78), (0.43, 0.77), (0.42, 0.76), (0.43, 0.55), (0.58, 0.5), (0.78, 0.5), (0.78, 0.73)],
-    'gauges': 0.69, 'gear': 0.15, 'wheel': (0.63, 0.3, 0.17, 30), 'cushion': 0.22, 'recline': 35,
+    'gauges': 0.69, 'gear': 0.15, 'wheel': (0.63, 0.3, 0.17, 30), 'cushion': 0.213, 'cushion_lift': 0.3, 'recline': 35,
     'roof_z': [-0.75, 0.15], 'roof_y': [1.05, 1.05],
 }
 # The driver's hips on the hatchback's body (`driverSeat`, x on the file's +x: the game's left).
 SEAT = (0.3675, 0.33, -0.2665)
+# The most the close-up is stretched up on a body of a car (`propsVehicle`: the taxi's 4.6 m over its 4.1 m, 1.122,
+# rounded up), her hips staying where they are.
+CAR_STRETCH = 1.124
 # The greenhouse lined: the body's faces over the belt (less a hair) along the cabin, from the bulkhead to the
 # windscreen's foot, within the body's sides.
 LINED_Z = (-1.15, 0.95)
@@ -345,9 +350,13 @@ if __name__ == '__main__':
         assert with_cabin(hi, extras['veh-koziol-hi'], sk['skin:veh-koziol'], sk['skin-glow:veh-koziol'])[0] is hi
     (T, C, U), (D, _, _) = cabin({**KOZIOL_CABIN, 'line': OUTLINE}, SEAT)
     c = T.mean(1)
-    # The cushion's top over the floor, within 8 cm under her hips on its own body.
+    # The cushion's top over the floor, and on the taxi's body (stretched up `CAR_STRETCH` times) every corner of it
+    # between its bolsters from its front to its back 8 cm under her hips at least (the probe's reach).
     cushion = (C == 'leather') & (np.abs(c[:, 0] - SEAT[0]) < 0.12) & (np.abs(c[:, 2] - SEAT[2]) < 0.1) & (c[:, 1] < 0.3)
-    assert cushion.any() and KOZIOL_CABIN['floor'] < c[cushion, 1].min() and c[cushion, 1].max() < SEAT[1] - 0.08, c[cushion, 1]
+    assert cushion.any() and KOZIOL_CABIN['floor'] < c[cushion, 1].min(), c[cushion, 1]
+    V = T[C == 'leather'].reshape(-1, 3)
+    top = V[(np.abs(V[:, 0] - SEAT[0]) < 0.15) & (np.abs(V[:, 2] - SEAT[2]) < 0.21) & (V[:, 1] < 0.3) & (V[:, 1] > KOZIOL_CABIN['floor'])]
+    assert len(top) and top[:, 1].max() * CAR_STRETCH < SEAT[1] - 0.08, top[:, 1].max()
     # No rear seats: the bulkhead across the cabin at the rear window's foot, facing her.
     bulk = (np.abs(c[:, 2] - KOZIOL_CABIN['parcel'][0]) < 1e-6) & (C == 'black')
     assert bulk.sum() == 2 and (_facing(T[bulk])[:, 2] > 0.99).all()
