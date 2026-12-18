@@ -86,9 +86,11 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     const sync = new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG);
     const planner = new LanePlanner({ held });
     const leg = (at: { x: number; z: number }) => {
-      // A slice of a millisecond a sync: the plans start over as the chunks come in, and are done after (30 syncs: the
-      // start's 29 far and 26 near chunks come in by two: 24 syncs since the Czechówka valley, ADR-0114 E5, 28 since Podwale).
-      for (let f = 0; f < 30; f++) {
+      // A slice of a millisecond a sync: the plans start over as the chunks come in, and are done after. The chunks come in
+      // by two a sync till a sync brings none: back from the Nabrzeże 32 syncs for the start's 33 far and 30 near chunks since
+      // Chopina (ADR-0114). A fixed count fell short with each district added (30 syncs, 28 needed since Podwale; G-1547).
+      for (let f = 0, seen = -1; seen !== held.version && f < 100; f++) {
+        seen = held.version;
         sync.sync(at, []);
         planner.run(1);
       }
