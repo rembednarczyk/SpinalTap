@@ -98,4 +98,27 @@ describe("a W-3 gunner's cover in the picture (ADR-0129 stage 2)", () => {
     step(loaded);
     expect(twin.cover).toMatchObject({ pointId: cover(g)!.point, t: 1 });
   });
+
+  it("loaded standing up for a burst, it goes on out of its cover as it would have (G-1481)", () => {
+    const { sim, g } = hall(7);
+    until(sim, () => hiding(g) && (g.cover?.t ?? 0) >= 1, 12);
+    until(sim, () => cover(g)?.phase === "peek", 12);
+    // Saved part way up (its crouch and its cover on their way down), then stood up with the cover
+    // gone. Stood up for its last 5 steps out (from 18 to 23) its crouch does not tell how far out it is.
+    let up = 0;
+    for (const into of [1, 8, 15, 24]) {
+      for (; up < into; up++) step(sim);
+      expect(cover(g)?.phase, `in its peek, ${into} steps up`).toBe("peek");
+      sim.calmForSave();
+      const loaded = Simulation.fromSnapshot(roundTrip(sim.snapshot(null, "mid", "")));
+      const twin = byKey(loaded, g.key!)!;
+      for (let i = 0; i < 2; i++, up++) {
+        step(sim);
+        step(loaded);
+        expect(cover(twin)?.phase).toBe(cover(g)?.phase);
+        expect(twin.cover?.pointId).toBe(g.cover?.pointId);
+        expect(twin.cover?.t ?? 0, `${into} steps up, ${i + 1} on`).toBeCloseTo(g.cover?.t ?? 0, 6);
+      }
+    }
+  });
 });
