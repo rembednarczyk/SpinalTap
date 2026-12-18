@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process";
-import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { EXIT_ARGS, EXIT_LIMIT, LIMIT_DEFAULT_S, parseArgs, shownFile, tailOf, verdictLine, waitFor, type Options } from "../src/wait.ts";
+import { EXIT_ARGS, EXIT_LIMIT, LIMIT_DEFAULT_S, parseArgs, shownFile, systemProbe, tailOf, verdictLine, waitFor, type Options, type Probe } from "../src/wait.ts";
 
 /**
  * `pnpm czekaj` (ADR-0122 P15): the options, the tail, and the waits on a real process that ends
@@ -82,13 +82,33 @@ describe("the tail and the line", () => {
 });
 
 describe("the wait", () => {
+  // G-1525: measured against the process's own clock and czekaj's polls, not the wall clock from the
+  // spawn, which a loaded runner stretches (a 2 s process seen ending after 7 s) without czekaj's fault.
   it("ends with a process that ends after 2 s, not before", async () => {
-    const child = spawn("sleep", ["2"], { stdio: "ignore" });
-    const t0 = Date.now();
-    const o = await waitFor(opts([String(child.pid), "--limit", "15"]), null, undefined, 50);
+    const start = join(dir, "proc.start");
+    const end = join(dir, "proc.end");
+    // A shell and `date`: a node child took seconds to start on a loaded machine.
+    const child = spawn("sh", ["-c", 'date +%s%3N > "$1"; sleep 2; date +%s%3N > "$2"', "sh", start, end], { stdio: "ignore" });
+    const polls: { at: number; alive: boolean }[] = [];
+    const probe: Probe = {
+      ...systemProbe,
+      alive: (pid) => {
+        const alive = systemProbe.alive(pid);
+        polls.push({ at: Date.now(), alive });
+        return alive;
+      },
+    };
+    const o = await waitFor(opts([String(child.pid), "--limit", "15"]), null, probe, 50);
     expect(o.kind).toBe("ended");
-    expect(Date.now() - t0).toBeGreaterThanOrEqual(1800);
-    expect(o.s).toBeLessThan(5);
+    // The process ran its 2 s and wrote its end before czekaj saw it gone.
+    expect(existsSync(end)).toBe(true);
+    const endedAt = Number(readFileSync(end, "utf8"));
+    expect(endedAt - Number(readFileSync(start, "utf8"))).toBeGreaterThanOrEqual(1900);
+    // Seen alive, then gone only from a poll after the process's end: czekaj waited for the end.
+    const gone = polls.findIndex((p) => !p.alive);
+    expect(gone).toBeGreaterThan(0);
+    expect(polls[gone]!.at).toBeGreaterThanOrEqual(endedAt);
+    expect(polls.slice(gone).every((p) => !p.alive)).toBe(true);
   });
 
   it("hits the limit while the process still runs", async () => {
