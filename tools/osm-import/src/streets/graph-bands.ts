@@ -28,6 +28,7 @@ import { type StreetEdge, streetAreas } from "./street-ground.ts";
 import { weldTJunctions } from "./t-junctions.ts";
 import { abutmentJoints } from "./abutment-joints.ts";
 import { WidthReport, sourcedWidth } from "./widths.ts";
+import { greenShare, islandLawns } from "./island-lawns.ts";
 
 /** The districts whose streets are laid from the street graph (ADR-0104 E3 on), by slug. */
 export const STREET_GRAPH_DISTRICTS: ReadonlySet<string> = new Set<string>(["krakowskie", "podzamcze", "nabrzeze", "czechowka", "podwale", "chopina"]);
@@ -166,27 +167,11 @@ type Boxed<B> = B & { box: Rect };
  * asphalt (G-1591); the next islands of the city lie over 430 m².
  */
 const ISLAND_MAX = 420;
-/** The step of the orthophoto's samples over an island or a verge (m): the cover's cell. */
-const ISLAND_STEP = 0.5;
-
-/** The share of a ring's samples (`ISLAND_STEP` apart: the orthophoto cover's own cells) the orthophoto shows green. */
-const greenShare = (ring: readonly Pt[], cover: (p: Pt) => number): number => {
-  const box = ringBounds(ring);
-  const step = ISLAND_STEP;
-  let [green, all] = [0, 0];
-  for (let x = box.minX + step / 2; x < box.maxX; x += step)
-    for (let z = box.minZ + step / 2; z < box.maxZ; z += step)
-      if (pointInRing({ x, z }, ring)) {
-        all++;
-        if (cover({ x, z }) === COVER.green) green++;
-      }
-  return all === 0 ? 0 : green / all;
-};
-
 /**
  * The islands the ground closes round by a street, up to `ISLAND_MAX`: laid whole, as lawn where
  * the orthophoto shows green over most of them, else as a square's paving by a mapped square or
- * pedestrian area, else as sidewalk. Left bare, the sidewalks round a corner's triangle and their gaps closed made a ring of
+ * pedestrian area, else as sidewalk with lawn on the orthophoto's green patches in it (`islandLawns`:
+ * Chopina 6's beds by the facade, G-1605). Left bare, the sidewalks round a corner's triangle and their gaps closed made a ring of
  * sidewalk round a bare hole (ADR-0104 E2, 185; 85).
  */
 const islands = (street: Area, beside: readonly (Band & { readonly box: Rect })[], buildings: readonly (readonly Pt[])[], cover: (p: Pt) => number): { surface: "grass" | "sidewalk" | "square"; area: Area }[] => {
@@ -203,7 +188,13 @@ const islands = (street: Area, beside: readonly (Band & { readonly box: Rect })[
     if (Math.abs(signedArea(hole)) > ISLAND_MAX || within(area, touches).length === 0 || within(area, carFree).length > 0) return [];
     const paved = within(area, squares).length > 0 ? ("square" as const) : ("sidewalk" as const);
     // Opened by `THIN`, as the gaps: a hole between many bands has seams the rounding to 0.1 m crosses over.
-    return [{ surface: greenShare(hole, cover) > 0.5 ? ("grass" as const) : paved, area: grown(grown(area, -THIN), THIN) }];
+    const whole = grown(grown(area, -THIN), THIN);
+    if (greenShare(hole, cover) > 0.5) return [{ surface: "grass" as const, area: whole }];
+    const lawns = islandLawns(whole, hole, cover);
+    return [
+      { surface: paved, area: less(whole, lawns) },
+      { surface: "grass" as const, area: lawns },
+    ];
   });
 };
 
