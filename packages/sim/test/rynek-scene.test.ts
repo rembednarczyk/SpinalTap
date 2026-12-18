@@ -6,7 +6,7 @@ import { KANAL_ACTORS } from "../src/content/district-kanal";
 import { ENCOUNTERS } from "../src/content/encounters";
 import { RYNEK_FRONTS } from "../src/content/rynek-detail";
 import { turnLocal } from "../src/content/lublin/furniture";
-import { groundY } from "../src/content/lublin/terrain";
+import { surfaceY } from "../src/content/lublin/terrain";
 import type { Entity } from "../src/world/components";
 import { propEntity } from "../src/world/factory";
 import { rayGeometry } from "../src/world/hitscan";
@@ -67,7 +67,8 @@ describe("the Rynek's scene (ADR-0102 point 5)", () => {
       expect(inBuilding(m.x, m.z), key).toBe(false);
       expect(nearestWall(m.x, m.z).d, key).toBeLessThan(0.2);
       expect(flat(m, front), key).toBeLessThan(1);
-      expect(m.y, key).toBeCloseTo(groundY(m.x, m.z), 5);
+      // Only drawn: on the drawn paving over the ground (G-1492).
+      expect(m.y, key).toBeCloseTo(surfaceY(m.x, m.z), 5);
     }
   });
 

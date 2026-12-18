@@ -1,5 +1,5 @@
 import { type StreetPropItem, roomDetailShape } from "@seki/core";
-import { groundY } from "./lublin/terrain";
+import { surfaceY } from "./lublin/terrain";
 import { streetPropsNear } from "./street-props";
 import { lazy, lazyArray } from "./lazy";
 
@@ -24,7 +24,8 @@ export const glazKatowski = lazy(() => pieceAt("granite-block", 582.7, -135));
 
 const before = (p: StreetPropItem, d: number) => ({ x: p.x + Math.sin(p.yaw) * d, z: p.z + Math.cos(p.yaw) * d });
 const beside = (p: StreetPropItem, d: number) => ({ x: p.x + Math.cos(p.yaw) * d, z: p.z - Math.sin(p.yaw) * d });
-const model = (key: string, at: { x: number; z: number }, yaw: number): StreetPropItem => ({ prop: "room-detail", x: at.x, y: groundY(at.x, at.z), z: at.z, yaw, variant: roomDetailShape(key) });
+/** Both only drawn, no solid under them: on the drawn paving over the ground, where the candles and the terminal's foot sat (G-1492). */
+const model = (key: string, at: { x: number; z: number }, yaw: number): StreetPropItem => ({ prop: "room-detail", x: at.x, y: surfaceY(at.x, at.z), z: at.z, yaw, variant: roomDetailShape(key) });
 
 /**
  * The candles 1 m before the monument, facing as it faces; the terminal 1.5 m beside the stone. Each only where

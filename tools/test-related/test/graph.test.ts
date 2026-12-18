@@ -69,9 +69,10 @@ describe("the tests near a change (test:related)", () => {
     expect(standInsOf("packages/app/public/models/manifest.json")).toEqual(["packages/app/public/models/manifest.json"]);
   });
 
-  // G-1556: the assets the tests read from the disk, while a map tile keeps its stand-ins.
-  it("tells an asset from a source, a config and a map tile", () => {
-    for (const f of ["packages/app/public/city/vehicle-props.glb", "packages/app/public/audio/manifest.json", "data/osm/krakowskie.json", "tools/blender/rooms/a.glb"]) expect(isAsset(f), f).toBe(true);
-    for (const f of ["packages/engine/src/renderer/vehicle-models.ts", "packages/app/package.json", "packages/app/public/map/2_1.chunks.json", "packages/app/public/map/index.json"]) expect(isAsset(f), f).toBe(false);
+  // G-1556: the assets the tests read from the disk, while a map tile keeps its stand-ins; G-1566: a
+  // data file or a config outside public/ and data/ is one too, and a source never is.
+  it("tells an asset from a source and a map tile", () => {
+    for (const f of ["packages/app/public/city/vehicle-props.glb", "packages/app/public/audio/manifest.json", "data/osm/krakowskie.json", "tools/blender/rooms/a.glb", "tools/x/sources.json", "packages/a/package.json", "docs/register.md"]) expect(isAsset(f), f).toBe(true);
+    for (const f of ["packages/engine/src/renderer/vehicle-models.ts", "packages/ui/src/hud/panel.tsx", "packages/app/public/map/2_1.chunks.json", "packages/app/public/map/index.json"]) expect(isAsset(f), f).toBe(false);
   });
 });
