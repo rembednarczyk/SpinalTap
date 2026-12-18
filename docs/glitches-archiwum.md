@@ -2,6 +2,21 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1537 Nominalne punkty frontów Rynku daleko od ściany, do której przykleja się element
+- Ważność: S4 · Zasięg: Kanał/Rynek: KARAOKE, GRODZKA_LANTERN, RYNEK_VENDING
+- Opis: Ta sama klasa co G-1528: againstWall przyciąga element do najbliższej ściany bez limitu odległości, więc pozycja w kodzie rozjeżdża się z faktyczną. Pomiar nearestWall z nominalnych punktów: KARAOKE (556; -36,5) 3,52 m, lampa GRODZKA_LANTERN (577; -23) 3,41 m, automat RYNEK_VENDING (590; -10) 2,46 m; SAKE 0,01 m w porządku. Nie sprawdzono, czy gracz widzi rozjazd. Propozycja: poprawić punkty na faktyczne razem z G-1528 albo ostrzeżenie w againstWall powyżej ok. 1 m. Znalezione przy G-1528.
+- Status: naprawione (18.12, 1856 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- PR #1856 (weryfikator PRZYJĘTE; pozycje bitowo bez zmian).
+
+### G-1528 Front DENKI za Tetsu nie leży na ścianie
+- Ważność: S4 · Zasięg: Kanał, stoisko Tetsu i neon DENKI (571; −29,5)
+- Opis: Komentarz w rynek-detail.ts mówi, że Tetsu stoi przed frontem DENKI za nim, ale nearestWall(571,5; −31) daje 7,46 m do najbliższej ściany. Sprawdzić, czy DENKI i jego neon leżą na ścianie z WALLS, czy ściana ze źródła map jest gdzie indziej (neon w powietrzu?). Stan sprzed G-1516. Znalezione przy weryfikacji G-1516.
+- Status: naprawione (18.12, 1856 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Zbadane 18.12 (c114d37a): neon DENKI przyklejony przez againstWall do ściany z WALLS (567,36; -24,96), 0,16 m od ściany, dół ok. 4,1 m nad gruntem; nie lewituje. Nominalny punkt (571; -29,5) leży 5,98 m od ściany, Tetsu 7,46 m, stół 8,74 m: stoją na placu, komentarze „in front of DENKI” w rynek-detail.ts i district-kanal.ts są nieprecyzyjne. Poprawka najtańsza: RYNEK_FRONTS.denki na (567,4; -25,0) i komentarze; przesunięcie Tetsu tylko na decyzję projektu (ruszy dialog, patrole, złoty hash). #1837 nie dotyka tego miejsca.
+- PR #1856 (weryfikator PRZYJĘTE; pozycje bitowo bez zmian).
+
 ### G-1521 Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
 - Ważność: S4 · Zasięg: CI: Unit test time na wszystkich PR-ach po #1840
 - Opis: packages/sim/test/w3-cover-picture.test.ts 'loaded on its way in, it goes on in as it would have, staggered too (G-1497)': 11,8 s przy limicie 20 s (nowy test do 50%); cały plik 21,7 -> 47-67 s. Czerwone Unit test time na #1820 i #1829. Skrócić test (mniej kroków, wspólne przygotowanie świata), bez podnoszenia limitów.
