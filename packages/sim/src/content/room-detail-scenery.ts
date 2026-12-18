@@ -92,7 +92,8 @@ export const ROOM_DETAILS: readonly RoomDetail[] = [
   { name: "w3-hall-dressing", site: W3_BOUNDS, items: W3_HALL_DRESSING },
   { name: "car-wash", site: rect(395, 421, -43, -24), items: CAR_WASH_DETAIL },
   { name: "koi-back", site: rect(290, 316, -122, -96), items: KOI_BACK_DETAIL },
-  { name: "plac-litewski", site: rect(96, 158, -62, -21), items: PLAC_LITEWSKI_DETAIL },
+  // From x 90: the market stall before bench 2 (ADR-0128 stage 4).
+  { name: "plac-litewski", site: rect(90, 158, -62, -21), items: PLAC_LITEWSKI_DETAIL },
   { name: "pavilion-roof", site: ALCHEMIA, items: PAVILION_ROOF_DETAIL },
   { name: "brama", site: rect(452, 511, -99, -66), items: BRAMA_DETAIL },
   { name: "t1", site: ALCHEMIA, items: T1_DETAIL },
