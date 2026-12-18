@@ -51,7 +51,8 @@ describe("the ways BDOT10k measures (ADR-0104 pkt 4)", () => {
   it("keeps BDOT10k's carriageway by a sidewalk past its kerb, one deeper in than 1 m (a conflict for review) and a plain footway on a side not `separate`", () => {
     const bdot = { width: 6, offset: -0.2 };
     expect(measured([street("plain", {}), walk("past", 3)])).toEqual(bdot);
-    expect(measured([street("plain", {}), walk("deep", 1.5)])).toEqual(bdot);
+    // One-way, so 4.2 m would be wide enough: 1.3 m in, the sources disagree.
+    expect(measured([street("plain", { oneway: "yes" }), walk("deep", 1.5)])).toEqual(bdot);
     expect(measured([street("plain", {}), walk("path", 2.5, {})])).toEqual(bdot);
     // The street says its left sidewalk is mapped on its own: the plain footway there is it (G-655).
     expect(measured([street("plain", { "sidewalk:left": "separate" }), walk("path", 2.5, {})]).width).toBeCloseTo(5.2, 6);
