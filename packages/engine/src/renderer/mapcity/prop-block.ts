@@ -16,6 +16,7 @@ import { bakeDoor } from "./door-models";
 import { bakeFigure } from "./figure-models";
 import { bakeClutter } from "./clutter-models";
 import { bakeRoomDetail } from "./room-detail-models";
+import { cullByBox } from "./frustum-box";
 import { cellBounds } from "./map-index";
 import { type WorldProp, bake } from "./prop-batch";
 import { chainModel, farModel, nearModel } from "./prop-models";
@@ -81,7 +82,7 @@ const blockMesh = (deps: PropBakeDeps, name: string, sink: MeshSink): Mesh | nul
   const m = sinkToMesh(deps.scene, name, sink);
   m.material = deps.materials.get("streetProp");
   m.setEnabled(false);
-  return m;
+  return cullByBox(m);
 };
 
 /** Builds a block's far mesh of simplified trees, lamps, monuments and poles. */
