@@ -29,6 +29,7 @@ import {
   type HeatVm,
   type HitKind,
   type MapPointVm,
+  type SearchAreaVm,
   NO_HEAT,
   type PhoneNoticeVm,
   type PhoneVm,
@@ -270,6 +271,8 @@ export interface MapUiState {
   readonly crimeMarkers: readonly CrimeMarkerVm[];
   /** Where the enemies last saw the player (silhouette on the minimap), null when nobody looks. */
   readonly lastKnown: { readonly x: number; readonly z: number } | null;
+  /** Tessen's search circle round `lastKnown` (ADR-0116 stage 6d), null without a search. */
+  readonly searchArea: SearchAreaVm | null;
   /** Civilians phoning a crime in, as minimap markers. */
   readonly witnesses: readonly MapPointVm[];
   /** Minimap range as a multiple of the default (ADR-0035): above 1 while sprinting or dashing. */
@@ -418,6 +421,7 @@ export const initialUiState: UiState = {
   heat: NO_HEAT,
   detection: [],
   lastKnown: null,
+  searchArea: null,
   witnesses: [],
   scanning: false,
   scanTarget: null,

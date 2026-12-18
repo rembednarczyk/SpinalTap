@@ -1,0 +1,19 @@
+# height-under-nmpt: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-0 164,183
+czechowka-0-2 236,605
+czechowka-0-2 272,683
+czechowka-1-0 324,188
+czechowka-1-0 329,248
+czechowka-1-0 505,290
+czechowka-1-0 431,322
+czechowka-1-2 490,608
+krakowskie-0-0 -27,-257
+krakowskie-0-1 -160,72
+krakowskie-0-1 -132,73
+podzamcze-2-1 993,429
+podzamcze-2-2 976,778
+stare-miasto-0-0 599,-231
+stare-miasto-0-0 473,-91
+stare-miasto-0-1 504,41
+stare-miasto-1-0 634,-184
+stare-miasto-1-1 614,96

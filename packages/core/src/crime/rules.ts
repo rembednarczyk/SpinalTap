@@ -44,6 +44,11 @@ export const CRIME_HEAT: Readonly<Record<CrimeKind, HeatLevel>> = {
 
 /** Seconds of search (no contact) that drop the heat one level, per level. */
 export const HEAT_SEARCH_SECONDS: Readonly<Record<HeatLevel, number>> = { 0: 0, 1: 20, 2: 30, 3: 40 };
+/**
+ * Metres round `lastKnown` the security searches while it has lost her (ADR-0116 §5, stage 6d): the circle of
+ * Watch Dogs on the minimap; the patrol cars' sweep of the lanes is to keep to it.
+ */
+export const HEAT_SEARCH_RADIUS = 150;
 
 /** After a report raised the level, further reports wait this long before raising it again. */
 export const HEAT_REPORT_COOLDOWN = 8;
