@@ -4956,11 +4956,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1594 Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
 - Ważność: S3 · Zasięg: Seki ranna, chód; regresja (wcześniej działało: #732 chód rannego z Male Injured Pack, ADR-0090; #749 ranna zwalnia)
 - Opis: Zgłoszenie użytkownika z gry 18.12: przy ranach Seki ma animację cierpienia, ale chód jest zwykły, a powinna powłóczyć nogą; według użytkownika wcześniej było poprawnie. Do ustalenia, który commit po #732/#749 zgubił chód rannego (git bisect albo log character-animation, leg-pose, render-sync).
-- Status: w naprawie (wariant A c6c59768, weryfikacja); wcześniej: w naprawie (wariant A: engine, waga rannego min(1, h/0,5), decyzja użytkownika 18.12); wcześniej: potwierdzone (regresji brak, decyzja użytkownika A/B 18.12); wcześniej: potwierdzone
+- Status: w naprawie (nogi c6c59768 PRZYJĘTE; runda 2 tułów i ręce); wcześniej: w naprawie (wariant A c6c59768, weryfikacja); wcześniej: w naprawie (wariant A: engine, waga rannego min(1, h/0,5), decyzja użytkownika 18.12); wcześniej: potwierdzone (regresji brak, decyzja użytkownika A/B 18.12); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
 - Fixer 18.12: brak regresji. Klipy walkHurt/runHurt i legWeights bez zmian od #732; HEAD i 647eaca0 (przed #1768/#1769) dają te same pozycje stóp. Symetria uniesienia kostek L/P: 100% zdrowia 0,86; 40% 0,77; 30% 0,63; 20% 0,40; 10% 0,43. Przy lekkich ranach (50-35%) kulenia prawie nie widać, bo ranna idzie 2,45-3,5 m/s (zakres biegu), a postój rannego (injured stumble idle z #1769) widać już przy małym h. Warianty: A (engine) waga nóg rannego min(1, h/0,5); B (sim) ranna zwalnia do tempa chodu. Test hurt-gait 'walking ... moves otherwise' jest słaby (sprawdza tylko różnicę stawów). Szczegóły: scratchpad g1594-raport.md.
 - Fixer A 18.12: c6c59768, LIMP_FULL 0,5 w legWeights (leg-pose.ts); stosunek kostek h 0,29 0,77 -> 0,57, h 0,57 0,63 -> 0,36; bramki 7/7, hash bez zmian. Kandydaci: w chodzie i biegu rannej tułów i ręce nie biorą klipu rannego (body-pose.ts stosuje hurt tylko w postoju), więc ranna idzie wyprostowana; runBackHurt prawie nie kuleje (stosunek ok. 0,9).
 - Decyzja użytkownika 18.12: tułów i ręce rannej z klipu rannego także w chodzie i biegu, w tym samym PR (runda 2 po weryfikacji wariantu A, tylko engine, hash bez zmian).
+- Weryfikator 18.12 (c6c59768): PRZYJĘTE. Pełne kulenie od 32,5% zdrowia; test 0,25 -> 0,5 to nowa specyfikacja; skoki ud na klatkę naprzód 11,93° -> 11,88°, wstecz 18,81° -> 15,24°; przy hurt 0 identycznie jak main. Sondy scratchpad v-g1594-*.
 
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
@@ -4991,6 +4992,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S3 · Zasięg: gałęzie z MapCitySlot.park/revive (#1854 fix/g1121-tytul, fix/g1121-rozruch)
 - Opis: Po revive zostaje 9 siatek zbudowanych za tytułem, 7 wyłączonych (props--1:-1, props--1:0, props-2:-1, props-2:0 po 1,3-2,1 mln wierzchołków, map-near--1:*); aktywne props-1:-1 i props-1:0 mają 4% i 7% więcej indeksów niż na main. Przy tym fpp-hands desktop zwalnia ok. 1,6 raza (34-38 s na zrzut wobec 24 s na main), telefon nie. Hipoteza: stare uniqueId zmieniają kolejność rysowania albo pamięć. Zgłoszenie agenta #1854 18.12, scratchpad g1121t-dump-{pr,main}.json.
 - Status: w naprawie (fixer na fix/g1121-tytul, #1854); wcześniej: potwierdzone
+- Pakiet właściciela: engine (renderer)
+
+### G-1600 Ranna Seki cofając się prawie nie kuleje
+- Ważność: S4 · Zasięg: postać gracza, ruch wstecz przy ranach
+- Opis: Klipy runBackHurt (stosunek uniesienia kostek 0,89-0,96) i walkBackHurt (0,87 przy 1,2 m/s) są niemal symetryczne; przy biegu wstecz i hurt 0,29-0,4 mieszanka daje 0,77. Zgłoszenie weryfikatora G-1594 18.12.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer)
+
+### G-1601 Skok kolana ok. 17° na klatkę przy ruszaniu i zatrzymaniu
+- Ważność: S4 · Zasięg: postać gracza, prędkość 0,3-0,4 m/s
+- Opis: Maksymalny obrót kolana na klatkę przy 0,3-0,4 m/s (clipShare) ok. 17°, w ruchu ustalonym ok. 12°. Jest na main. Zgłoszenie weryfikatora G-1594 18.12, scratchpad v-g1594-probe-moving.txt.
+- Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
