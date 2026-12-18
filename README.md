@@ -83,7 +83,7 @@ Keystore tworzy się raz, np. `keytool -genkeypair -v -keystore release.keystore
   - ekwipunek z porównaniem;
   - odzież i pancerz według stref ciała;
   - klinika z wszczepami i pojemnością cyberware;
-  - doświadczenie, poziomy 1–30 i punkty atrybutów (model z etapu 1 [ADR-0059](docs/adr/0059-rozwoj-postaci-i-skalowanie.md));
+  - doświadczenie, poziomy 1–30 i punkty atrybutów (model z etapu 1 [ADR-0059](docs/adr/archiwum/0059-rozwoj-postaci-i-skalowanie.md));
   - sklepy, łupy, karta postaci, dziennik, mapa miasta.
 - **Wnętrza.** Klinika, bar Neon Koi i biuro Tessen, z drzwiami automatycznymi.
 - **Zapis.** Trzy sloty w IndexedDB, szybki zapis, autozapis (po kroku questu, kontrakcie, zmianie dzielnicy, co 5 minut, przy schowaniu i zamknięciu karty), suma kontrolna i migracje schematu.
@@ -95,7 +95,7 @@ Keystore tworzy się raz, np. `keytool -genkeypair -v -keystore release.keystore
   - deszcz i mokry asfalt;
   - grading.
 
-W toku i w planie: zabytki z własnej geometrii w wersji 2077, od Bramy Krakowskiej ([ADR-0062](docs/adr/0062-zabytki-z-zestawu.md)), assety CC-BY od użytkownika z ekranem autorów ([ADR-0063](docs/adr/0063-assety-cc-by.md)), więcej danych z OSM i geoportalu: dachy, wejścia, oświetlenie, szyldy, rejestr zabytków, adresy ([ADR-0064](docs/adr/0064-wiecej-danych-z-osm.md)), wnętrza zabytków z questami ([plan](docs/plany/wnetrza-zabytkow.md)), drzewka atrybutów i skalowanie łupów ([ADR-0059](docs/adr/0059-rozwoj-postaci-i-skalowanie.md)), autozapis przy wejściu do lokalu ([ADR-0061](docs/adr/0061-wejscie-do-lokalu.md)), żywe miasto z assetów CC0 ([ADR-0058](docs/adr/0058-zywe-miasto-assety-cc0.md)), głosy z TTS i zaczepki NPC ([ADR-0060](docs/adr/0060-glosy-i-dzwiek.md)), ekran ładowania ([ADR-0057](docs/adr/0057-ekran-ladowania.md)). Kolejność i priorytety opisują [`docs/backlog.md`](docs/backlog.md) i [`docs/audyt-luk.md`](docs/audyt-luk.md). Zmiany widoczne dla gracza, dzień po dniu: [`CHANGELOG.md`](CHANGELOG.md).
+W toku i w planie: zabytki z własnej geometrii w wersji 2077, od Bramy Krakowskiej ([ADR-0062](docs/adr/0062-zabytki-z-zestawu.md)), assety CC-BY od użytkownika z ekranem autorów ([ADR-0063](docs/adr/0063-assety-cc-by.md)), więcej danych z OSM i geoportalu: dachy, wejścia, oświetlenie, szyldy, rejestr zabytków, adresy ([ADR-0064](docs/adr/0064-wiecej-danych-z-osm.md)), wnętrza zabytków z questami ([plan](docs/plany/wnetrza-zabytkow.md)), drzewka atrybutów i skalowanie łupów ([ADR-0059](docs/adr/archiwum/0059-rozwoj-postaci-i-skalowanie.md)), autozapis przy wejściu do lokalu ([ADR-0061](docs/adr/archiwum/0061-wejscie-do-lokalu.md)), żywe miasto z assetów CC0 ([ADR-0058](docs/adr/0058-zywe-miasto-assety-cc0.md)), głosy z TTS i zaczepki NPC ([ADR-0060](docs/adr/0060-glosy-i-dzwiek.md)), ekran ładowania ([ADR-0057](docs/adr/0057-ekran-ladowania.md)). Kolejność i priorytety opisują [`docs/backlog.md`](docs/backlog.md) i [`docs/audyt-luk.md`](docs/audyt-luk.md). Zmiany widoczne dla gracza, dzień po dniu: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Sterowanie
 
@@ -130,9 +130,9 @@ Na telefonie i tablecie (wykrywane automatycznie):
 - wokół przycisku strzału są przeładowanie, skaner, zryw i „więcej”;
 - „Use” pojawia się przy rzeczach, których można użyć.
 
-Dialog wybiera się na kole kwestii ([ADR-0039](docs/adr/0039-dialog-na-kole.md)) myszą, cyfrą, strzałkami albo tapnięciem.
+Dialog wybiera się na kole kwestii ([ADR-0039](docs/adr/archiwum/0039-dialog-na-kole.md)) myszą, cyfrą, strzałkami albo tapnięciem.
 
-## Dane mapowe ([ADR-0042](docs/adr/0042-lublin-z-danych-mapowych.md))
+## Dane mapowe ([ADR-0042](docs/adr/archiwum/0042-lublin-z-danych-mapowych.md))
 
 Miasto powstaje narzędziem `tools/osm-import`, a gra nie łączy się z siecią. Wierności topografii pilnuje rejestr [`docs/topografia.md`](docs/topografia.md).
 

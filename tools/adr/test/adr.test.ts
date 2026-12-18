@@ -88,6 +88,9 @@ describe("pnpm adr (ADR-0122 P12)", () => {
     const toc = cli("1");
     expect(toc.status).toBe(0);
     expect(toc.stdout).toMatch(/^docs\/adr\/0001-[^:]+\.md: \d+ linii, \d+ nagłówków\n1: # ADR-0001/);
+    const archived = cli("3");
+    expect(archived.status).toBe(0);
+    expect(archived.stdout).toMatch(/^docs\/adr\/archiwum\/0003-[^:]+\.md: \d+ linii/);
     expect(cli("9998").status).toBe(2);
     expect(cli().status).toBe(2);
   });
