@@ -1,8 +1,10 @@
 import { World } from "miniplex";
 import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES } from "@seki/core";
-import { GRODZKA_LANTERN, KANAL_PROPS, RYNEK_DETAIL, RYNEK_FURNITURE, RYNEK_VENDING, TETSU_TABLE, WORLD_SCENERY, inBuilding, nearestWall } from "../src";
+import { GRODZKA_LANTERN, KANAL_PROPS, RYNEK_DETAIL, RYNEK_FURNITURE, RYNEK_VENDING, TETSU_TABLE, WORLD_SCENERY, againstWall, inBuilding, nearestWall, pointAnchor } from "../src";
+import { KANAL_ACTORS } from "../src/content/district-kanal";
 import { ENCOUNTERS } from "../src/content/encounters";
+import { RYNEK_FRONTS } from "../src/content/rynek-detail";
 import { turnLocal } from "../src/content/lublin/furniture";
 import { groundY } from "../src/content/lublin/terrain";
 import type { Entity } from "../src/world/components";
@@ -75,5 +77,24 @@ describe("the Rynek's scene (ADR-0102 point 5)", () => {
     expect(inBuilding(RYNEK_VENDING.at.x, RYNEK_VENDING.at.z)).toBe(false);
     expect(flat(GRODZKA_LANTERN.at, { x: 577, z: -23 })).toBeLessThan(4);
     expect(RYNEK_FURNITURE.map((f) => f.prop)).toEqual(["vending-machine", "lamp-wall-lantern"]);
+  });
+
+  it("asks for each thing by the walls where it stands, as `againstWall` takes a point to the nearest wall however far (G-1528, G-1537)", () => {
+    // The point in the code (`pointAnchor`) and where the wall put the thing: the neons, the machine, the lantern.
+    const neons = KANAL_PROPS.filter((p) => p.view.kind === "neon");
+    expect(neons.length).toBeGreaterThanOrEqual(4);
+    for (const n of neons) expect(flat(pointAnchor(n.center), n.center), n.view.kind === "neon" ? n.view.label : "").toBeLessThan(0.3);
+    for (const [name, p] of [["machine", RYNEK_VENDING.at], ["lantern", GRODZKA_LANTERN.at]] as const) expect(flat(pointAnchor(p), p), name).toBeLessThan(0.3);
+    // The fronts by their walls, their clusters at them; Tetsu, his table, Mei and Hideo face away from theirs.
+    for (const [key, front] of Object.entries(RYNEK_FRONTS)) {
+      expect(nearestWall(front.x, front.z).d, key).toBeLessThan(0.3);
+      expect(flat(modelOf(`rd-ry-${key}`), front), key).toBeLessThan(0.3);
+    }
+    const yawOf = (key: string) => KANAL_ACTORS.find((a) => a.spawn.key === key)!.spawn.yaw;
+    const faceOf = (front: { x: number; z: number }) => againstWall(front.x, front.z).yaw;
+    expect(TETSU_TABLE.yaw).toBe(faceOf(RYNEK_FRONTS.denki));
+    expect(yawOf("tetsu")).toBe(faceOf(RYNEK_FRONTS.denki));
+    expect(yawOf("mei")).toBe(faceOf(RYNEK_FRONTS.karaoke));
+    expect(yawOf("hideo")).toBe(faceOf(RYNEK_FRONTS.sake));
   });
 });
