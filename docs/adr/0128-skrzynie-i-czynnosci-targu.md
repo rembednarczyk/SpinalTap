@@ -29,6 +29,27 @@ Status: Przyjęty (17.12, odpowiedzi użytkownika w sekcji „Pytania do użytko
 2. Rutyny tragarzy i zakupowiczów na jednym targu (propozycja: Plac Litewski), test `sim`, hash ręcznie.
 3. Czynności targowe wg odpowiedzi na pytanie 2.
 
+## Plan zmiany kontraktu (etap 1, 17.12)
+- `core/src/world/wave2.ts`: `ActivityId` += `"carry_bag" | "carry_box"`, `ACTIVITY_IDS` z 18 do 20 (bez „wake”, jak dotąd). `RenderPort.setActivity` i `ActivityOptions` bez zmian: ładunek to czynność.
+- Grep po `ActivityId` w `persistence` nic nie znajduje (czynność nie wchodzi do zapisu), więc `SAVE_SCHEMA_VERSION` zostaje 66 (punkt 4 pisał 64 sprzed ADR-0119 E4).
+- `sim` bez zmian zachowania: żadna rutyna ani miejsce czynności nie wskazuje jeszcze `carry_*`, złoty hash bez zmiany.
+- Obraz: czynność `carry_*` nie wygasa w marszu (inne czynności tak, `MOVING` = 0,6 m/s): w miejscu ciało z klipu `carry*Idle`, w ruchu nogi z chodu i ręce z `carry*Walk`. Skręty w miejscu (`holding turn`, `box turn`) zostają na etap 2, gdy nosiciele zaczną skręcać.
+- Podgląd NPC: metoda debug API, która ustawia czynność wskazanej postaci (bez nowego trybu w grze).
+
+## Etap 2 (17.12)
+- Targ: Plac Litewski (`krakowskie-1-0`), jego dwaj przechodnie w godzinach 8-18 (`content/plac-litewski-market.ts`): tragarz ze skrzynią między ławkami 1 i 2, zakupowicz z torbą między 4 i 3, przed ławkami (1,1 m), odcinek 40 min gry, tam z ładunkiem, z powrotem bez. Najwyżej 2 nosicieli naraz.
+- Bez zmiany kontraktu: `RoutineStop.carry` i `Passerby.carry` (stan przejściowy, nie w zapisie), `CARRY_DROP_TIME` i `CARRY_SPEED_FACTOR` w `world/activity-types.ts`; `activityOf` podaje `carry_*` także w marszu.
+- Hash: złoty hash na podłodze testowej nie zależy od treści Lublina (decyzja 16.11), więc się nie zmienił; test przyjęcia „hash ręcznie” nie ma zastosowania.
+
+## Etap 3: plan (17.12, odpowiedź 2A)
+- **Kontrakt.** `core/src/world/wave2.ts`: `ActivityId` += `"sell" | "browse"`, `ACTIVITY_IDS` z 20 do 22. Plik nie należy do `ports/events/commands`: `RenderPort.setActivity`, `ActivityOptions` i zdarzenia bez zmian. Czynność nie wchodzi do zapisu (grep po `ActivityId` w `persistence` pusty), `SAVE_SCHEMA_VERSION` zostaje 67.
+- **Klipy.** Wszystkie z `Gestures Pack Basic` są już w manifeście i w `body-clips.generated.ts` (rozmowa, ADR-0090), więc etap nic nie pobiera ani nie generuje. `sell` (zachęca, przytakuje): `happy hand gesture`, `acknowledging`, `head nod yes`, `hard head nod`, `being cocky`, przerywane `weight shift`. `browse` (ogląda, waha się): `weight shift`, `look away gesture`, `thoughtful head shake`, `lengthy head nod`, `shaking head no`. Każda postać gra swoją listę po kolei we własnej kolejności, jak „talk”. Daleki tłum dostaje proceduralną pozę (ręka podaje towar, głowa pochylona nad stoiskiem).
+- **Miejsca.** Stoisko tragarza przed ławką 2 Placu Litewskiego (punkt, do którego niesie skrzynie, `market-pl-bench-2`): sprzedawca stoi tam przodem do alejki. Kupujący 1 m przed nim, twarzą do niego.
+- **Godziny.** Targ 8-18 jak w etapie 2. Do 12 noszą (etap 2 bez zmian: tragarz skrzynie 1→2, zakupowicz torbę 4→3). Od 12 handel: tragarz za ladą sprzedaje (`sell`) do zamknięcia; zakupowicz na zmianę ogląda towar przy stoisku (`browse`, odcinek bez ładunku) i niesie torbę ze stoiska do ławki 3 (odcinek z ładunkiem), odcinki po 40 min gry jak dotąd.
+- **Limity.** Bez nowych postaci: ci sami dwaj przechodnie placu (`PASSERSBY` 2), najwyżej 1 sprzedawca i 1 kupujący. Bez nowego rekwizytu i siatki, bez nowych klipów: wywołania rysowania i trójkąty telefonu bez zmian, budżety bez zmian.
+- **Hash i migawka.** Złoty hash podłogi testowej nie zależy od treści Lublina: bez zmiany. Scena `market-shopper-bag` (10:21) zostaje w porze noszenia, więc jej migawka się nie zmienia; nowej migawki etap nie dodaje.
+- **Test.** `sim`: od 12 sprzedawca stoi przy stoisku w `sell`, kupujący dochodzi tam w `browse` i odchodzi z torbą; rano bez zmian. `engine`: obie czynności mają klip z gestów i skończoną pozę.
+
 ## Pytania do użytkownika
 Odpowiedzi użytkownika (17.12): 1. A, skrzynie i torby noszą tylko NPC. 2. A, nowe czynności `sell` i `browse` z gestów po etapie 2.
 
