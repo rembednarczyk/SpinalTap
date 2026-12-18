@@ -4652,6 +4652,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 decyzja użytkownika (a): komórka 1,25 m pod schodami z rampą.
 - 18.12 b22cb911 STEPS_CELL 1,25 m (flightGrid z parametrem, laidWith); test flight-ramps padał 0,056; ground-cut stare-miasto-0-0 zmieniony 55fa529c. Weryfikator i kurator w toku.
 - 18.12 weryfikator PRZYJĘTE: ground-cut stare-miasto-0-0 dalej 0 cięć, zmiana skrótu uzasadniona; rekwizyty 1–4 cm zgodnie z terenem.
+- 18.12 kurator: stopnie na rampie, grunt obok schodów do NMT (odchyłka 0,80 → 0,11 m), zmiany terenu do 0,23 m przybliżają do NMT.
 
 ### G-1545 Auta w skośnym pasie w55897048 stoją pod złym kątem po imporcie Chopiny
 - Ważność: S4 · Zasięg: Krakowskie Przedmieście, pas skośny przy x -170
@@ -4669,6 +4670,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 decyzja użytkownika (a): rampa bez uskoku w imporcie (docs/decyzje.md).
 - 18.12 diagnoza poprawiona: w300663416 pomierzona, obie drogi -0,6 m BDOT10k, rampa 0,1 do węzła x -242 dawała V pasa (zgięcie 0,216 rad). Poprawka b0ea0e31 runOnEnds (średnie przesunięcie na styku dróg tej samej nazwy, 51 końców); test traffic-lane-run-on. Weryfikator i kurator w toku.
 - 18.12 weryfikator PRZYJĘTE (v1546-raport): 51 dróg/56 końców, wszystkie orthoPieces, koniec bitowo wspólny, skręt do 6,7°; ziaren z kolizją w przeglądzie shifted 1–40 tyle samo (9), Krakowskie x -242 czyste.
+- 18.12 kurator ZGODNE Z UWAGAMI (k1546-raport, T-424 w 2889cce0): Krakowskie x -242 oś prosta (0,94 → 0,34 m od BDOT), średni błąd 51 końców 0,58 → 0,48 m; REGRESJA T-424: runOnEnds obejmuje 3 drogi dopasowane do chodników, uskok osi Grafa 0,95 m, Podzamcze 0,5 m, Grafa 0,22 m. Poprawka (tylko orthoPieces) i G-1578 w toku na chopina-fix; proponowana kontrola skanu street-end-jog.
 
 ### G-1547 Plan pasów po metrze do Nabrzeża i z powrotem różni się od startowego po imporcie Chopiny
 - Ważność: S4 · Zasięg: engine: lane-planner
@@ -4861,7 +4863,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1578 Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
 - Ważność: S3 · Zasięg: Chopina, Karłowicza (-296; -195)
 - Opis: Bez przesunięcia pasów zderzenie w ziarnach 12, 15, 28, 31, 32, 38; stąd porażka traffic-bodies-shifted ziarno 28 również na bazie chopina-fix e0a610c3 (znalezione przy G-1546).
-- Status: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 weryfikator: na chopina-fix traffic-bodies-shifted ziarno 28 pada (35/36), na origin/main 24/24 zielone. BLOKUJE PR Chopiny; fixer na chopina-fix po kuratorze.
 
@@ -4876,6 +4878,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przy przesuniętych pasach zderzenia w ziarnach 2 i 25, na bazie w 35 (znalezione przy G-1546).
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
+
+### G-1581 Brak kontroli skanu street-end-jog dla uskoku na styku odcinków ulicy
+- Ważność: S4 · Zasięg: skan glitchy, ulice
+- Opis: Kurator proponuje kontrolę: dwa końce odcinków ulicy tej samej nazwy w odległości 0,05–1,5 m; baza na e0a610c3: 2 miejsca (Bolesława Prusa 100,6; 578,9 i Rynek 609,1; -50,9).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
