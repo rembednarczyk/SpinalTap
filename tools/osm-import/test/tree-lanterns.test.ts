@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
-import { TREE_KIND, measuredTreeVariant, treeSpecies } from "../../../packages/core/src/world/trees.ts";
+import { TREE_KIND, measuredTreeVariant, treeScale, treeSpecies, treeSpread } from "../../../packages/core/src/world/trees.ts";
 import { tree } from "../../../packages/engine/src/renderer/mapcity/prop-green";
 import { propModel } from "../../../packages/engine/src/renderer/mapcity/prop-models";
 import { LUBLIN_CHUNKS } from "../../../packages/sim/src/content/lublin";
@@ -53,6 +53,15 @@ describe("the lamps' lanterns against the trees' drawn crowns (G-267, PR #1824)"
     expect(CROWN_SILHOUETTE).toEqual(drawn);
   });
 
+  /** The reach (m) of the drawn crown of the tree `variant` at `y` metres over its foot, as the scan reads it. */
+  const crownAt = (variant: number, y: number): number => {
+    const size = treeScale(variant);
+    const p = tree(treeSpecies(variant)).positions;
+    let r = 0;
+    for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 1]! - y / size) < CROWN_BAND) r = Math.max(r, Math.hypot(p[i]!, p[i + 2]!));
+    return r * size * treeSpread(variant);
+  };
+
   it("finds a lantern in a crown by its height and reach: a road lamp's under a lime, over a seedling", () => {
     const lamp: StreetPropItem = { prop: "lamp-road", x: 0, y: 0, z: 0, yaw: 0, variant: 0 };
     const lanterns = new Lanterns([lamp]);
@@ -63,6 +72,10 @@ describe("the lamps' lanterns against the trees' drawn crowns (G-267, PR #1824)"
     expect(lanterns.inCrown({ x: 0, z: 11.4 }, 0, lime(14))).toBe(false);
     // Its trunk on ground 5.2 m higher: the lantern hangs among the bare limbs under the crown.
     expect(lanterns.inCrown({ x: 0, z: 3.4 }, 5.2, lime(14))).toBe(false);
+    // Its lantern by the trunk, 0.1 m off it, is the scan's trunk, not its crown; 0.85 of the crown's reach is its edge.
+    expect(lanterns.inCrown({ x: 0, z: 2.48 }, 0, lime(14))).toBe(false);
+    expect(lanterns.inCrown({ x: 0, z: 2.38 + 0.84 * crownAt(lime(14), 8.8) }, 0, lime(14))).toBe(true);
+    expect(lanterns.inCrown({ x: 0, z: 2.38 + 0.86 * crownAt(lime(14), 8.8) }, 0, lime(14))).toBe(false);
   });
 
   const city = new Site(LUBLIN_CHUNKS);
