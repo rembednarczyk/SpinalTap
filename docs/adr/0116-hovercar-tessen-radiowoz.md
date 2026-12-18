@@ -1062,3 +1062,22 @@ Punkt 6 planu 6c i poziom 2 z §5: „pasażer strzela z okna bronią jednoręcz
 - **Dźwięk i efekt:** istniejące `ShotFired` (smuga i błysk z `from`, bo radiowóz nie ma szkieletu z ręką; dźwięk `enemy-shot`) i `DamageDealt` (błysk obrażeń). Bez nowych zdarzeń i bez nowego tekstu dla graczki.
 
 Kryteria przyjęcia: test pada bez zmiany (`pnpm dowod`), mutacje w `docs/mutacje/feat-adr0116-6c2.json`; na Grafie (ziarno 3, heat 2) graczka za kierownicą, która strzelała, dostaje strzały z okna radiowozu, który ją widzi; bez jej strzału, przy heat 1 i pieszo nie dostaje; przy wyczerpanym limicie żetonów radiowóz nie strzela, a pieszy liczy żeton radiowozu; zapis w trakcie daje ten sam przebieg; nowy test do ok. 3 s.
+
+## Wykonanie (etap 6c2, 18.12)
+Zgodnie z planem 6c2. Kod w `sim/systems/ai/window-gunner.ts` (system `police-window` po `combat` w `createSystems`, przed śmiercią), pula żetonów w `ai/ganger-tokens.ts`, flaga `tessen-fired` w `world/police-chase.ts`, podnoszona w `fireShot` i w `report`. Bez zmian kontraktów `core`, bez nowych zdarzeń, schemat zapisu bez zmiany.
+
+- **Strzelec bez ciała** (`windowGunner`, `windowOf`): składany na każdy strzał z id radiowozu, `unity9` NPC (14 obrażeń, zasięg 40 m) i pełnym magazynkiem; okno 1,0 m w prawo i 1,3 m w górę od stopy bryły. Strażnik zasięgu broni wypadł: `crewSight` ma już 40 m (`PATROL_SIGHT`), tyle samo co zasięg broni, więc warunek był równoważny.
+- **Pula żetonów** (`pool`, `freeToken`, `takeWindowToken`, `dropWindowToken`): jedna dla pieszych i radiowozów. `takeToken` pieszego liczy flagi `tessen-window:` do limitu i może przejąć żeton radiowozu (jego miejsce to bryła; radiowóz bez bryły nie oddaje żetonu przez przejęcie, a i tak traci go w tym samym kroku). Rozchodzenie się na boki liczy tylko pieszych, jak w planie.
+- **Kolejność w kroku:** system zdejmuje `tessen-fired` po końcu pościgu Tessenu, potem oddaje żetony radiowozów, które nie mogą strzelać, a dopiero potem bierze żetony i strzela. Strzał graczki w tym kroku (`combat` przed nim) już się liczy.
+
+Pomiar (Grafa, ziarno 3, 10:00, graczka w sedanie 150 m od początku pasa, heat 2 Tessenu w jej miejscu): pierwszy strzał z okna po 7,4 s, potem co 90 kroków; w 30 s 16 strzałów jednego radiowozu, 5 trafień po 6–11 punktów (pancerz startowy). Przy 350 m strzelają oba radiowozy, na zmianę w fazie id (co 1,5 s każdy, 1 krok przesunięcia). Przed zmianą 0 strzałów.
+
+Testy: `sim/test/police-window` (7 przypadków, ok. 7 s razem, najdłuższy 2,5 s z budową bazy): strzały z prawego okna co 90 kroków i trafienia; żeton wraca przy spadku na poziom 1; bez jej strzału, przy heat 1 i pieszo przy aucie 0 strzałów i 0 żetonów; zapis między strzałami daje te same strzały, zdrowie i flagi; flaga po jej strzale w pościgu i po zgłoszeniu `gunfire`, zdjęta po końcu pościgu; pula: z żetonem radiowozu strzela 1 z 2 strażników (przed zmianą 2), radiowóz 30 m od niej nie bierze żetonu z pełnej puli, a 5 m od niej przejmuje żeton dalszego strażnika. Dowód (`pnpm dowod`, `systems/index.ts`, `combat-system.ts`, `crime-report.ts` z bazy): pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/feat-adr0116-6c2.json`: 11/11 zgodne.
+
+**Złoty hash** `determinism`: `bc23334b` → `602de1b2`. Strzał na podłodze testowej zgłoszony Tessenowi zostawia flagę `tessen-fired` w domenie do końca biegu; bez podnoszenia flagi bieg daje `bc23334b`. Zmiana ręczna na zgodę użytkownika z 17.12.
+
+Czego etap 6c2 nie sprawdził:
+- wyglądu i dźwięku strzału z okna w przeglądarce: smuga i błysk idą z `from` (radiowóz nie ma szkieletu), dźwięk `enemy-shot`, bez zrzutu i bez e2e;
+- graczki jadącej szybko: test stawia jej auto na postoju, radiowozy dojeżdżają i stoją za nią; przy 12 m/s radiowozy jej nie doganiają (pomiar 6c), więc strzały w ruchu zależą od balansu prędkości pościgu;
+- strzału przez auto graczki z lewej strony radiowozu: pasażer siedzi po prawej, a strzały przechodzą przez auta, więc strzela także na lewo, przez bryłę własnego radiowozu;
+- balansu obrażeń i celności z okna (`WINDOW_SPREAD`, `WINDOW_INTERVAL`) na trzech ziarnach: strojenie zostaje na balans pościgu.
