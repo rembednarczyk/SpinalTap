@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAP_TILE_LAYERS, MAP_TRAFFIC_ROUTES_FILE, type MapTileIndex, type MapTileLayer, type MapTilePort, type MapTileSyncPort } from "@seki/core";
 import { LUBLIN_CHUNKS, LUBLIN_MAP_CHUNKS, LUBLIN_STREET_PROPS, mapChunkOf } from "../src/content/lublin";
-import { CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODWALE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/content/lublin/tables";
+import { CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, PODWALE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS, CHOPINA_CHUNKS } from "../src/content/lublin/tables";
 import { LUBLIN_PROP_TABLE } from "../src/content/lublin/prop-table";
 import { lublinTables, setLublinTables } from "../src/content/lublin/tile-slot";
 import { installMapTiles, installMapTilesAsync, tablesFromTiles } from "../src/content/lublin/tiles";
@@ -32,7 +32,7 @@ describe("Lublin from its map tiles (ADR-0114 E1a)", () => {
     const tables = tablesFromTiles(disk.index(), (id, layer) => disk.load(id, layer));
     expect(text(tables)).toBe(text(lublinTables()));
     expect(tables.chunks.map((c) => c.id)).toEqual(LUBLIN_CHUNKS.map((c) => c.id));
-    expect([...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS, ...CZECHOWKA_CHUNKS, ...PODWALE_CHUNKS]).toEqual(LUBLIN_CHUNKS);
+    expect([...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS, ...CZECHOWKA_CHUNKS, ...PODWALE_CHUNKS, ...CHOPINA_CHUNKS]).toEqual(LUBLIN_CHUNKS);
     expect(Object.keys(LUBLIN_PROP_TABLE)).toEqual(LUBLIN_CHUNKS.map((c) => c.id).filter((id) => LUBLIN_PROP_TABLE[id]));
     expect(Object.keys(LUBLIN_STREET_PROPS).length).toBeGreaterThan(20);
     // The map's layer (ADR-0115 B3): the chunks cut for the city map, in the same order.

@@ -76,8 +76,8 @@ describe("flights' ramps in the city (G-236)", () => {
 
   it("ramps the cathedral's portal steps w66335060 from their foot on the square up 7 risers", () => {
     // The flight and the landing past its top. The other two are Podwale's raw steps w1021530105 (778.3; -13.5), 0.47 m
-    // up on the terrain falling the other way (ADR-0114, to the curator's review).
-    const cathedral = FLIGHT_RAMPS.filter((r) => r.a.x < 700);
+    // up on the terrain falling the other way (ADR-0114, to the curator's review). Chopina's raw steps lie west of x -200 (18.12).
+    const cathedral = FLIGHT_RAMPS.filter((r) => r.a.x > -200 && r.a.x < 700);
     expect(cathedral).toHaveLength(2);
     expect(FLIGHT_RAMPS.filter((r) => r.a.x >= 760).map((r) => r.a.x)).toEqual([780.4, 778.3]);
     const { a, b, ya, yb } = cathedral.find((r) => r.ya !== r.yb)!;

@@ -95,17 +95,17 @@ describe("minimap data", () => {
 
   it("draws Lublin from the map: its chunks, surfaces, buildings and names (ADR-0045)", () => {
     const map = buildCityMap();
-    // One piece of ground a chunk: 33 with Podwale's four (ADR-0114, 17.12).
-    expect(map.ground).toHaveLength(33);
-    // From the west end of Krakowskie Przedmieście to the east end of Nabrzeże Bystrzycy.
-    expect(map.bounds.x - map.bounds.w / 2).toBe(-200);
+    // One piece of ground a chunk: 33 with Podwale's four (ADR-0114, 17.12), 37 with Chopina's four (18.12).
+    expect(map.ground).toHaveLength(37);
+    // From the west end of Chopina (Krakowskie Przedmieście's west end) to the east end of Nabrzeże Bystrzycy.
+    expect(map.bounds.x - map.bounds.w / 2).toBe(-500);
     expect(map.bounds.x + map.bounds.w / 2).toBe(2700);
     expect(map.buildings!.length).toBeGreaterThan(500);
     // The map's centre has no railway in it.
     expect(new Set(map.areas!.map((a) => a.kind))).toEqual(new Set(["road", "walk", "green", "water"]));
     const names = (kind: string) => map.labels!.filter((l) => l.kind === kind).map((l) => l.text);
     expect(names("street")).toEqual(expect.arrayContaining(["Krakowskie Przedmieście", "Grodzka", "Bramowa", "Lubartowska"]));
-    expect(names("district")).toEqual(["Krakowskie Przedmieście", "Stare Miasto", "Podzamcze", "Nabrzeże Bystrzycy", "Dolina Czechówki", "Podwale"]);
+    expect(names("district")).toEqual(["Krakowskie Przedmieście", "Stare Miasto", "Podzamcze", "Nabrzeże Bystrzycy", "Dolina Czechówki", "Podwale", "Chopina"]);
     expect(names("landmark")).toEqual(expect.arrayContaining(["Brama Krakowska", "Brama Grodzka", "Zamek w Lublinie", "Trybunał Koronny"]));
     expect(names("station")).toEqual(["Ⓜ Plac Litewski", "Ⓜ Brama Krakowska", "Ⓜ Plac Zamkowy", "Ⓜ Nabrzeże Bystrzycy"]);
     // Names never run upside down.

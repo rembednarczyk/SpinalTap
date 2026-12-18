@@ -71,10 +71,10 @@ describe("the game's modules over the tiles round the player (ADR-0115 B3c5c3b, 
     // Off the start's tiles the quay's chunks, off the quay's the scenes' on Krakowskie and in the Old Town; east of the
     // quay the fewest tiles in and the most chunks out, the castle's among them (the curator's W6a).
     ["the start", START, "nabrzeze-0-0", 4],
-    // The 6 chunks of the Czechówka valley lie off both rings (ADR-0114 E5).
-    ["the quay", NABRZEZE, "krakowskie-2-1", 19],
+    // The 6 chunks of the Czechówka valley lie off both rings (ADR-0114 E5), Chopina's 4 too (18.12).
+    ["the quay", NABRZEZE, "krakowskie-2-1", 23],
     // Podwale's 4 chunks lie off the quay's east ring too (ADR-0114, 17.12).
-    ["the quay's east", QUAY, "podzamcze-1-0", 29],
+    ["the quay's east", QUAY, "podzamcze-1-0", 33],
   ])("load over the tiles round %s, reading no chunk off them", async (_, at, off, ghosts) => {
     const ring = shutRing(at);
     expect(ring.out.has(off), off).toBe(true);
