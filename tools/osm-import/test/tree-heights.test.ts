@@ -223,5 +223,7 @@ describe("GUGiK's trees the surface model does not bear out (G-1487, review of P
     expect(measureTree(city, { x: 2554.5, z: 387.5 }, undefined, undefined, OFF_ROOF, gugik)).toEqual({ height: 13.2, from: "gugik" });
     // Stare Miasto (758.7; -203.3): 18.5 m by GUGiK over a crown of 18.2 m.
     expect(measureTree(city, { x: 758.7, z: -203.3 }, undefined, undefined, OFF_ROOF, gugik)).toEqual({ height: 18.5, from: "gugik" });
+    // Krakowskie (67; -129.9) by a wall: its crown of 5.4 m hangs over the eaves, off the roofs 1.6 m; the share reads the eaves too.
+    expect(measureTree(city, { x: 67, z: -129.9 }, undefined, undefined, OFF_ROOF, gugik)).toEqual({ height: 4.9, from: "gugik" });
   });
 });
