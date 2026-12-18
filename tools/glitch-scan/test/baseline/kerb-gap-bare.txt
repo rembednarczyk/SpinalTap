@@ -14,6 +14,8 @@ chopina-0-0 -360,-250
 chopina-0-0 -480,-240
 chopina-0-0 -450,-240
 chopina-0-0 -440,-240
+chopina-0-0 -390,-240
+chopina-0-0 -380,-240
 chopina-0-0 -500,-230
 chopina-0-0 -460,-230
 chopina-0-0 -390,-230
@@ -34,8 +36,6 @@ chopina-0-0 -450,-160
 chopina-0-0 -440,-160
 chopina-0-0 -430,-160
 chopina-0-0 -420,-160
-chopina-0-0 -400,-160
-chopina-0-0 -390,-160
 chopina-0-0 -380,-160
 chopina-0-0 -370,-160
 chopina-0-0 -470,-150
@@ -54,9 +54,7 @@ chopina-0-0 -430,-120
 chopina-0-0 -370,-120
 chopina-0-0 -480,-110
 chopina-0-0 -470,-100
-chopina-0-0 -360,-100
 chopina-0-0 -430,-90
-chopina-0-0 -360,-90
 chopina-0-0 -500,-40
 chopina-0-0 -380,-40
 chopina-0-0 -370,-40
@@ -143,8 +141,6 @@ chopina-1-0 -220,-80
 chopina-1-0 -300,-60
 chopina-1-0 -280,-60
 chopina-1-0 -270,-60
-chopina-1-0 -250,-60
-chopina-1-0 -240,-60
 chopina-1-0 -220,-60
 chopina-1-0 -210,-50
 chopina-1-1 -250,-20
@@ -430,9 +426,11 @@ krakowskie-0-1 -120,10
 krakowskie-0-1 -120,20
 krakowskie-0-1 -120,30
 krakowskie-0-1 -200,40
-krakowskie-0-1 -140,40
 krakowskie-0-1 -130,40
-krakowskie-0-1 -160,50
+krakowskie-0-1 -200,50
+krakowskie-0-1 -180,50
+krakowskie-0-1 -170,50
+krakowskie-0-1 -110,60
 krakowskie-0-1 -100,70
 krakowskie-0-1 -90,80
 krakowskie-0-1 -100,90

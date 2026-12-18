@@ -5,7 +5,6 @@ chopina-0-0 -400,-240
 chopina-0-0 -460,-180
 chopina-0-0 -460,-170
 chopina-0-0 -460,-160
-chopina-0-0 -400,-150
 chopina-0-1 -500,70
 chopina-1-0 -350,-210
 czechowka-0-0 220,200

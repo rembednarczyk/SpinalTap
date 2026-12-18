@@ -28,7 +28,7 @@ chopina-0-1 -407,118
 chopina-1-0 -304,-190
 chopina-1-0 -327,-184
 chopina-1-0 -339,-181
-chopina-1-0 -318,-70
+chopina-1-0 -319,-70
 chopina-1-0 -315,-70
 chopina-1-0 -298,-69
 chopina-1-0 -211,-64
@@ -111,11 +111,10 @@ krakowskie-0-0 -108,-42
 krakowskie-0-1 -111,-18
 krakowskie-0-1 -111,-10
 krakowskie-0-1 -111,0
-krakowskie-0-1 -150,53
-krakowskie-0-1 -161,54
-krakowskie-0-1 -167,55
+krakowskie-0-1 -145,52
+krakowskie-0-1 -161,53
+krakowskie-0-1 -198,56 *2
 krakowskie-0-1 -190,56
-krakowskie-0-1 -198,57 *2
 krakowskie-0-1 -103,86
 krakowskie-0-1 -61,113
 krakowskie-0-1 -8,113

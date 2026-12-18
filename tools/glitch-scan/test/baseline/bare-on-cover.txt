@@ -16,6 +16,7 @@ chopina-0-0 -500,-170
 chopina-0-0 -370,-170
 chopina-0-0 -500,-160
 chopina-0-0 -370,-160
+chopina-0-0 -360,-160
 chopina-0-0 -500,-150
 chopina-0-0 -470,-150
 chopina-0-0 -360,-150
