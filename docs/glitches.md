@@ -3567,7 +3567,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1350 Import footway=sidewalk daje chodniki na jezdni
 - Ważność: S2 · Zasięg: szeroki
 - Opis: Import footway=sidewalk daje chodniki na jezdni (29 kluczy footway-on-carriageway na Czechówce). Źródło: znalezisko weryfikatora 17.12, PR #1771.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
 ### G-1351 Chodniki Szewskiej i Probostwa leżą na jezdni
@@ -4521,6 +4521,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 fixer: ae6b7039 + 2f1c4fbd na worktree-agent-ac2ff0213eed054a2 (baza b97f43a3), hash bez zmian, gates core/sim/engine zielone, dowód i mutacje 8/8; czeka na weryfikatora.
+- 18.12 weryfikator PRZYJĘTE. Uwaga: wierzch bramownicy y 3,943, najniższe świetlówki rd-cw-tubes 3,950: 0,7 cm prześwitu (było ok. 25 cm), wyglądają jak oparte; do decyzji obniżenie bramownicy albo uniesienie świetlówek. Zrzutu myjni brak.
 
 ### G-1510 Stopy postaci w hali W-3 do 7 cm w posadzce
 - Ważność: S3 · Zasięg: hale W-3
@@ -4553,11 +4554,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Spór BDOT10k z ortofoto ponad 1 m (log osm:build). Wyjątek KERBS_CHECKED (decyzja 27.11, jak T-365): szerokość ok. 15 m i offset z przekrojów (ortofoto -7,75…+8,25). Poprawka zmienia kafle, potrzebny scan:diff. T-407. Ryzyko: ortofoto 2025-04, aleja przebudowywana w 2026 (OSM opening_date=2026-06-01). Kandydat na kontrolę skanu: spór BDOT10k/ortofoto >1 m bez KERBS_CHECKED ani wiersza T (12 sporów w logu). Przegląd kuratora G-1512.
 - Status: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
+- 18.12 lublin-rozrost: KERBS_CHECKED 16 m offset -0,25 (sonda przekrojów), gałąź fix/g1514-unii-lubelskiej na #1844; scan:diff -18/+9 w podwale-1-1. Uwaga: opening_date=2026-06-01 jest na jezdni zachodniej (w216204918, w1410899654), nie na w227651579; w227651579 bez lanes/oneway, placement=left_of:4.
 
 ### G-1515 Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
 - Ważność: S3 · Zasięg: HUD heat, każda gra wczytana z heat > 0
 - Opis: HeatHud bierze poziom i sylwetkę tylko ze zdarzeń HeatChanged; po wczytaniu gry z heat 2 w domenie HUD ma poziom 0 (sonda: 30 kroków), a krąg szukania 6d (z domain.heat) już jest. Poprawka: HeatHud na starcie i po wczytaniu czyta domain.heat jak searchAreaVm. Znalezisko etapu 6d ADR-0116.
-- Status: zgłoszone (18.12)
+- Status: w PR; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: app
 
 ### G-1516 Bryła stołu Tetsu nie obraca się ze stołem (141°), nogi poza bryłą
@@ -4571,6 +4573,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
+
+### G-1518 Nowe klucze chodnika i gruntu po dopasowaniu krawężnika do chodników OSM (G-1350)
+- Ważność: S4 · Zasięg: Probostwo, Łęczyńska, Radziwiłłowska, Prusa, Ruska, Sierocej
+- Opis: 25 nowych kluczy z rodzin chodnika i gruntu przy zwężonych ulicach oraz przy Prusa, Ruskiej i Sierocej (graf dzielnicy zaokrąglony na nowo), w tym kerb-jag 1,07 m w podzamcze-0-2; przyjęte do bazy decyzją użytkownika 18.12. Pary kluczy: scratchpad g1350-pairs.txt (do przeniesienia do PR).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1519 Chodnik na pasie dzielącym Al. Unii Lubelskiej zwęża się z 3,4 do 0,25 m po G-1514
+- Ważność: S4 · Zasięg: podwale-1-1 (1038,5), wylot w177167032 (1041,26 i 1041,30)
+- Opis: Po poszerzeniu w227651579 (KERBS_CHECKED 16 m): sidewalk-width-jump 1038,5 (chodnik na pasie dzielącym 3,38 -> 0,25 m; na ortofoto go nie ma, tam asfalt), sidewalk-width-jump 1041,26 i sidewalk-step 1041,30 przy wylocie, 2 x ground-strip-gap <0,1 m (1030,30 i 1050,30). Przyjęte do bazy przez autora G-1514. Do tego jedna szerokość na całej drodze: pierwsze ok. 20 m od południa o ok. 1,5 m szersze niż na zdjęciu.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1520 Efekt heat w rendererze nie włącza się po wczytaniu pościgu
+- Ważność: S4 · Zasięg: gra wczytana z heat > 0
+- Opis: packages/app/src/main.tsx:388 gameplayFx({kind:'heat'}) bierze heat tylko z HeatChanged, jak HeatHud przed G-1515; po wczytaniu pościgu efekt pewnie się nie włącza (niepomierzone). Podpowiedzi hints.ts/hint-sync.ts po wczytaniu raczej celowo bez zmian. Znalezisko G-1515.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
