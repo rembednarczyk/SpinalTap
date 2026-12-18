@@ -4577,12 +4577,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: app
 
-### G-1521 Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
-- Ważność: S4 · Zasięg: CI: Unit test time na wszystkich PR-ach po #1840
-- Opis: packages/sim/test/w3-cover-picture.test.ts 'loaded on its way in, it goes on in as it would have, staggered too (G-1497)': 11,8 s przy limicie 20 s (nowy test do 50%); cały plik 21,7 -> 47-67 s. Czerwone Unit test time na #1820 i #1829. Skrócić test (mniej kroków, wspólne przygotowanie świata), bez podnoszenia limitów.
-- Status: w PR; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-
 ### G-1522 Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
 - Ważność: S3 · Zasięg: e2e npr-perf, budowa Zielona 5A w TPP
 - Opis: PR #1841: npr-perf 'the building site at Zielona 5A in TPP stays within the perf budget' 186 wywołań rysowania przy budżecie 184 (main zielone). Poprawka w geometrii/materiałach pasów cieków (scalić z istniejącą siatką gruntu), bez podnoszenia budżetu.
