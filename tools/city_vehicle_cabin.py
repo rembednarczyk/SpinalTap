@@ -135,11 +135,15 @@ def _shell(m, c):
             m.quad(_v(s * q, F, c['door'][0]), _v(s * (side + 0.06), F, c['door'][0]), _v(s * (side + 0.06), belt, c['door'][0]), _v(s * q, belt, c['door'][0]), (0, 0, 1), 'leather')
     m.quad(_v(-0.065, tun_h, zr), _v(0.065, tun_h, zr), _v(0.065, tun_h, zt + 0.05), _v(-0.065, tun_h, zt + 0.05), (0, 1, 0), 'carpet')
     m.quad(_v(-side, F + 0.28, zf), _v(side, F + 0.28, zf), _v(side, c['dash'][-1][1], zf), _v(-side, c['dash'][-1][1], zf), (0, 0, -1), 'black')
+    bz, by = c['parcel']
+    if c.get('bulkhead'):
+        # A two-seater's (the Kozioł GT's, ADR-0131 stage 1): the bulkhead behind the seats up to the rear window's
+        # foot, dark, closing the engine's or the cargo's room behind (the van's and the delivery's), no rear seats.
+        m.quad(_v(-side, F, bz), _v(side, F, bz), _v(side, by, bz), _v(-side, by, bz), (0, 0, 1), 'black')
+    xs = [] if c.get('bulkhead') else [-side + 0.04, -0.33, -0.06, 0.06, 0.33, side - 0.04]
     # The rear seats: the riser, the cushions (two hollows), the backs laid back to the parcel shelf under the window.
-    xs = [-side + 0.04, -0.33, -0.06, 0.06, 0.33, side - 0.04]
     dip = lambda x: -0.025 if abs(abs(x) - 0.33) < 0.01 else 0.0
     cy, zb = F + 0.17, zr - 0.3
-    bz, by = c['parcel']
     for a, b in zip(xs[:-1], xs[1:]):
         m.quad(_v(a, F, zr), _v(b, F, zr), _v(b, cy + dip(b), zr), _v(a, cy + dip(a), zr), (0, 0, 1), 'leather')
         m.quad(_v(a, cy + dip(a), zr), _v(b, cy + dip(b), zr), _v(b, cy + dip(b), zb), _v(a, cy + dip(a), zb), (0, 1, 0), 'leather', ((0, 0), (1, 0), (1, 1), (0, 1)))
