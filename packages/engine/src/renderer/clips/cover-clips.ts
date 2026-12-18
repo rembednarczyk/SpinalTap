@@ -85,7 +85,7 @@ const stepState = (s: CoverState, amount: number, lateral: number, dt: number): 
  * Steps the figure's cover (`rig.cover`) by `dt` and returns the crouch the rig is posed with under
  * the clips: behind a low cover none where they have the body, the simulation's as they ease off.
  * A way out from a low cover plays on to its end after the cover is gone, unless the figure is
- * `down` (knocked out or in a grab): their poses have the body at once (G-1480).
+ * `down` (knocked out, in a grab or struck by a car): their poses have the body at once (G-1480, G-1485).
  */
 export const stepCover = (rig: CharacterRig, crouch: number, dt: number, down = false): number => {
   const c = rig.cover;
