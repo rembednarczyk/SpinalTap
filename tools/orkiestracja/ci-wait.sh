@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Czekanie na koniec CI head PR-a albo commita (ADR-0122 P9), dla orkiestratora i weryfikatora. Opis: --help.
-# Check-runy z `check_runs` (wspolne.sh, jak scal.sh); logi padniętych jobów z `gh api …/actions/jobs/<id>/logs`.
+# Check-runy z `check_runs` (common.sh, jak merge-pr.sh); logi padniętych jobów z `gh api …/actions/jobs/<id>/logs`.
 # Zmienne testu: ORKIESTRACJA_ODSTEP (pierwszy odstęp, s; rośnie ×1,5 do czterokrotności), ORKIESTRACJA_BEZ_RUNOW (s).
 set -euo pipefail
 NAZWA=ci
-. "$(dirname "${BASH_SOURCE[0]}")/wspolne.sh"
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 pomoc() {
   cat <<'EOF'
-pnpm ci:czekaj: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
-Składnia: pnpm ci:czekaj <PR|sha> [--bg] [--limit <s>] [--out <plik>]
+pnpm ci:wait: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
+Składnia: pnpm ci:wait <PR|sha> [--bg] [--limit <s>] [--out <plik>]
 Wejście:  numer PR-a (head z gh api …/pulls/<PR>) albo sha commita (7-40 znaków hex). Repo z origin bieżącego
           katalogu albo ORKIESTRACJA_REPO=właściciel/repo. --limit: najdłuższe czekanie w sekundach (3600).
           --bg niczego nie zmienia: znaczy wywołanie z run_in_background (jedno powiadomienie po końcu
@@ -24,7 +24,7 @@ EOF
 }
 
 zly() {
-  echo "ci: $1 (pnpm ci:czekaj --help)" >&2
+  echo "ci: $1 (pnpm ci:wait --help)" >&2
   exit 2
 }
 
