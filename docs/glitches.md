@@ -4688,6 +4688,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Pomiar 18.12 (origin/main 13bb425a): 71 wywołań z 18 miejsc; >0,5 m: 1 (devices.ts:121, (775,366)→(775,18;367,44), 1,45 m), >1,5 m: 0; hideoHome (district-kanal.ts:88) 0,10 m; reszta ≤0,002 m. Błędu w grze nie widać. Poprawka: przenieść nominał devices.ts:121 (bit w bit) i test przekrojowy jak wall-places z progiem 0,5 m (po przeniesieniu 0,15 m), bez maxShift. Dane: scratchpad g1542/out.json.
 
+### G-1543 Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
+- Ważność: S4 · Zasięg: sim: strike.ts, auto gracza i ruch
+- Opis: packages/sim/src/world/vehicle/strike.ts ignoruje wynik takeHit: gdy potrącenie dobija auto do wraku, VehicleWrecked nie idzie (stan auta wrak, ale bez zdarzenia: dźwięk, HUD, wyrzucenie kierowcy). Błąd sprzed ADR-0130 E1, znaleziony przy nim. Poprawka razem z ujednoliceniem dzielnika pieszych z CRASH_SPEC (ADR-0130 §8).
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
