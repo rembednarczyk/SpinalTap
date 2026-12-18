@@ -34,10 +34,20 @@ export const reportOf = (g: GateName): string | null =>
   g === "code-health" ? "code-health.json" : g === "test:related" ? "test-related.json" : g === "test:rerun" ? "test-rerun/first.json" : null;
 
 /**
+ * Where the build gate builds, removed after it (null: `--keep-dist`, into `packages/app/dist`, kept
+ * for the author's e2e). Not `packages/app/dist` by default: an e2e run beside the gates (another
+ * agent, a second terminal) serves its preview from there and lost it to the build (G-1535).
+ */
+export const buildOutOf = (out: string, keepDist: boolean): string | null => (keepDist ? null : `${out}/dist`);
+
+/**
  * The command of a gate, run from the repository's root; `out` is the absolute output directory,
  * `heavy` the lock's command (`["/home/user/bin/seki-heavy"]`).
  */
-export const commandOf = (g: GateName, ctx: { readonly out: string; readonly pkgs: readonly string[]; readonly heavy: readonly string[] }): string[] => {
+export const commandOf = (
+  g: GateName,
+  ctx: { readonly out: string; readonly pkgs: readonly string[]; readonly heavy: readonly string[]; readonly keepDist?: boolean },
+): string[] => {
   const json = (f: string): string[] => ["--reporter=default", "--reporter=json", `--outputFile.json=${ctx.out}/${f}`];
   const lock = GATE[g].heavy ? ctx.heavy : [];
   switch (g) {
@@ -54,8 +64,11 @@ export const commandOf = (g: GateName, ctx: { readonly out: string; readonly pkg
       return [...lock, "node", "tools/test-rerun/src/rerun.ts", ...ctx.pkgs, "--log-dir", `${ctx.out}/test-rerun`];
     case "hashes:check":
       return [...lock, "node", "tools/hashes/src/check.ts", "--out", `${ctx.out}/hashes.json`];
-    case "build":
-      return [...lock, "pnpm", "build"];
+    case "build": {
+      // The same `vite build` as CI's, only the output elsewhere; `--emptyOutDir` because it is outside the app's root.
+      const dir = buildOutOf(ctx.out, ctx.keepDist ?? false);
+      return dir ? [...lock, "pnpm", "build", "--outDir", dir, "--emptyOutDir"] : [...lock, "pnpm", "build"];
+    }
   }
 };
 
