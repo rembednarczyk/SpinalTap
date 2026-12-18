@@ -4852,10 +4852,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1578 Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
 - Ważność: S3 · Zasięg: Chopina, Karłowicza (-296; -195)
 - Opis: Bez przesunięcia pasów zderzenie w ziarnach 12, 15, 28, 31, 32, 38; stąd porażka traffic-bodies-shifted ziarno 28 również na bazie chopina-fix e0a610c3 (znalezione przy G-1546).
-- Status: w naprawie (57b6e6c9 NIE PRZYJĘTE: zakleszczenie na Mełgiewskiej; runda 4 chopina-fix); wcześniej: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (chopina-fix 6f1743dc heldAtCrossing; weryfikacja po wolnym slocie); wcześniej: w naprawie (57b6e6c9 NIE PRZYJĘTE: zakleszczenie na Mełgiewskiej; runda 4 chopina-fix); wcześniej: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 weryfikator: na chopina-fix traffic-bodies-shifted ziarno 28 pada (35/36), na origin/main 24/24 zielone. BLOKUJE PR Chopiny; fixer na chopina-fix po kuratorze.
 - Weryfikator 18.12 (57b6e6c9): NIE PRZYJĘTE. Zderzenia przy (-108; -150), ziarna 1-40: 11 -> 1 (ziarno 37 = G-1579); testy nie osłabione. Usunięty strażnik apart w traffic-system.ts:344 (giveWayToBody bez strażnika w gałęzi ruchu poprzecznego): goesFirst może przeczyć yieldAtCrossing drugiego auta i oba stoją. Mełgiewska/Andersa, ziarno 1, gracz (2401; 257): auta 3003266 i 3003299 czekają na 3002977 z trasy 93, ono czeka na nie; trasa 93 stoi 64-96 s; stanie 88,6 -> 217 (ze strażnikiem 91,1). Ruska/Lwowska stanie 1,8 -> 7,7. traffic-junction-drive sprawdza Mełgiewską tylko na ziarnach 3 i 7. Poprawka: przywrócić strażnika albo ustępować nadwoziu tylko temu, kogo reguła skrzyżowania i tak zatrzyma; test postoju Mełgiewska ziarno 1 drive(1, 2401, 282).stood <= ok. 120. Sondy: scratchpad v-g1578-*.
+- Runda 4 18.12, 6f1743dc: heldAtCrossing(o, self) czyta regułę skrzyżowania z pasa drugiego auta; nie ustępuje nadwoziu tego, kogo skrzyżowanie i tak zatrzymuje. Mełgiewska stanie ziarna 1-6: 88,0/49,1/214,1/13,3/50,8/5,2 (przed G-1578 88,6/48,9/214,1/15,2/47,9/4,4; 57b6e6c9 217/28,6/211,6/23,1/169,8/5,0). Ruska 1,8 jak baza. Zderzenia 1-40 przy (-108;-150): 3 (G-1589, G-1579), Karłowicza 0. Testy postoju Mełgiewska ziarna 1 i 5. Bramki 7/7 (scratchpad chopina-r4-gates), hash bez zmian.
 
 ### G-1579 Ruch z 3 Maja w Kołłątaja zderza się z końcem pasa Krakowskiego
 - Ważność: S3 · Zasięg: skrzyżowanie 3 Maja/Kołłątaja (-112; -59)
@@ -4936,8 +4937,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1591 Chopina: goła ziemia zamiast kostki przed w67884896 po przeliczeniu G-1546
 - Ważność: S3 · Zasięg: Chopina, blok między ul. Chopina a w67884896 (x -381..-350, z -246..-150)
 - Opis: Po pierwszym pełnym przeliczeniu G-1546 (611a91d7/b0ea0e31) wypełnienie chodnikiem (405 m²) zastąpiła łata trawy i placu; trawa na zieleni z ortofoto (122 m²) jest poprawna, ale zostało 103 m² gołej ziemi tam, gdzie ortofoto pokazuje kostkę lub asfalt. Klucze: 4 bare-on-cover, 5 landuse-bare, 5 ground-strip-gap, 2 kerb-gap-bare. Przyczyna nieustalona. Do poprawy przed scaleniem gałęzi Chopiny (kurator chopina-fix 18.12, scratchpad topo-chopina-fix-raport.md). Proponowana kontrola skanu bare-in-fill (baza: Chopina 103 m²).
-- Status: potwierdzone
+- Status: w naprawie (chopina-fix d106f114, ISLAND_MAX 400 -> 420; weryfikacja i kurator po wolnym slocie); wcześniej: potwierdzone
 - Pakiet właściciela: tools/osm-import
+- Runda 4 18.12, d106f114: dziedziniec Chopina 6 po G-1546 ma 413,7 m², ponad ISLAND_MAX 400 w graph-bands.ts islands(), więc trafił do reguły okrywy (asfalt jako goła ziemia). Próg 420 (w mieście między 400 a 420 m² tylko ta wysepka, następna 431 m²); chodnik 262,6 + 142,6 m² wraca, przepada 122 m² trawy z ortofoto. Uwaga: sztywny próg jest kruchy; trwalsza reguła: wysepka w całości, trawa tam, gdzie okrywa pokazuje zieleń.
 
 ### G-1592 Szczeliny nawierzchni przy końcach przedłużenia ulic po G-1546
 - Ważność: S4 · Zasięg: Krakowskie x -260..-240, Chopina/Karłowicza, Podzamcze zach. jezdnia, Plac Zamkowy, Biernackiego, Al. Solidarności, Prusa, Al. Unii Lubelskiej, Turystyczna, Mełgiewska, Rondo Dmowskiego
@@ -4981,6 +4983,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Już na origin/main (baza chopina-fix 5455c6df): trasy 102, 103 i 104 stoją przy końcu pasa ponad 100 s w każdej wersji; w ziarnach 1 i 5 korek blokuje trasę 93. Ziarno 5 ze strażnikiem apart (03cdd21d): stanie 404 wobec 48 na bazie, mechanizm niezbadany. Zgłoszenie weryfikatora G-1578 18.12, sondy scratchpad v-g1578-melg-*.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- Runda 4 chopina-fix 18.12: Mełgiewska ziarno 3 stanie ok. 214 na każdej wersji, także przed G-1578.
 
 ### G-1598 e2e fpp-hands desktop przy limicie czasu już na main
 - Ważność: S4 · Zasięg: e2e (CI), spec fpp-hands desktop
