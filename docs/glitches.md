@@ -4995,8 +4995,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1599 Wskrzeszone komórki z tytułu trzymają szczegółowe siatki spoza pierścienia gry
 - Ważność: S3 · Zasięg: gałęzie z MapCitySlot.park/revive (#1854 fix/g1121-tytul, fix/g1121-rozruch)
 - Opis: Po revive zostaje 9 siatek zbudowanych za tytułem, 7 wyłączonych (props--1:-1, props--1:0, props-2:-1, props-2:0 po 1,3-2,1 mln wierzchołków, map-near--1:*); aktywne props-1:-1 i props-1:0 mają 4% i 7% więcej indeksów niż na main. Przy tym fpp-hands desktop zwalnia ok. 1,6 raza (34-38 s na zrzut wobec 24 s na main), telefon nie. Hipoteza: stare uniqueId zmieniają kolejność rysowania albo pamięć. Zgłoszenie agenta #1854 18.12, scratchpad g1121t-dump-{pr,main}.json.
-- Status: w naprawie (fixer na fix/g1121-tytul, #1854); wcześniej: potwierdzone
+- Status: w PR (#1854, 63dfbe71..2a8cd9e2; pomiar czasu w CI, weryfikacja po wolnym slocie); wcześniej: w naprawie (fixer na fix/g1121-tytul, #1854); wcześniej: potwierdzone
 - Pakiet właściciela: engine (renderer)
+- Fixer 18.12: przyczyna histereza detalu (siatki bliskie do 2x lod.near, upieczony blok propsów nigdy nie zwalniany, zapas 15 m i 10 m, kafle drzew 10 m) przeniesiona przez park/revive. Po clear w pierwszej klatce bez kamery stałej: forgetNear i StreetProps.forgetDetail. Scena przy pierwszym zrzucie fpp-hands: siatki 862 -> 855, trójkąty 11 009 015 -> 10 886 491, lista identyczna z main. Test renderer-title-revive (5,5 s i 3,4 s przy obciążeniu, limit 20 s). Mutacje 7/7. Niewykluczone: starsze uniqueId siatek z tytułu (kolejność rysowania). Kandydat: po wczytaniu zapisu w grze czyszczenie też rusza (drobny koszt przebudowy).
 
 ### G-1600 Ranna Seki cofając się prawie nie kuleje
 - Ważność: S4 · Zasięg: postać gracza, ruch wstecz przy ranach
