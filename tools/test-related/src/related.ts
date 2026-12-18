@@ -6,9 +6,9 @@
  * With no files, the change against `origin/main` and the work tree (`git diff --name-only`). Runs
  * `vitest run` with the test files within `--depth` import steps of the changed files, past no hub
  * (`graph.ts`), the far dependents of `data/far.json` and the packages' golden tests the change reaches
- * through hubs too (G-1532) and the files that name a changed asset (G-1556), nearest first, at most
- * `--max` and every golden one (G-1533). `--list` only prints them. A quick check: the full suite of the packages (`pnpm test:rerun`) and CI still
- * run after it.
+ * through hubs too (G-1532) and the files that name a changed file other than a source (G-1556,
+ * G-1566), nearest first, at most `--max` and every golden one (G-1533). `--list` only prints them. A
+ * quick check: the full suite of the packages (`pnpm test:rerun`) and CI still run after it.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { selectRelated } from "./select.ts";
@@ -19,8 +19,10 @@ Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
   (także plików importowanych z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem
   hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
-  cudzysłowie) osiągalne także przez huby, a dla zmienionego assetu (public/, data/, .glb, .ogg...) pliki,
-  które go nazywają (testy, narzędzia, pomocnicy testów; G-1556), najbliższe najpierw, do --max i wszystkie złote.
+  cudzysłowie) osiągalne także przez huby, a dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
+  rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (testy, narzędzia, pomocnicy testów;
+  sama nazwa tylko w public/, data/, przy .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566),
+  najbliższe najpierw, do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.`;
 if (process.argv.includes("--help")) {
