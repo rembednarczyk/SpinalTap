@@ -6,7 +6,7 @@ import type { Passerby } from "../activity-types";
 import type { Aabb } from "../collision";
 import type { Prism } from "../prism";
 import type { CivilianAi, DownedBody, EscortAi, GangerAi, HideKind, SniperState, WalkProgress } from "./ai";
-import type { CharacterBody, Combatant, MeleeState, Posture } from "./body";
+import type { CharacterBody, Combatant, CoverHold, MeleeState, Posture } from "./body";
 import type { Device, HackEffects } from "./devices";
 import type { DoorLeaf, Elevator, ElevatorGate, Interactable, LadderDef, Shuttle } from "./interaction";
 import type { Climbing, JumpState, LadderOff, Mantle, RollState } from "./movement";
@@ -94,6 +94,8 @@ export interface Entity {
   doorPanel?: string;
   body?: CharacterBody;
   posture?: Posture;
+  /** In cover (ADR-0129), a gunner holding a cover point of ADR-0089 stage 7a. Transient, not saved. */
+  cover?: CoverHold;
   player?: true;
   health?: Health;
   /**
