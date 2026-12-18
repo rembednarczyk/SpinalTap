@@ -4436,11 +4436,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1497 Wczytanie osłony w hide w trakcie wchodzenia i w wait tuż po leave: przeskok obrazu
 - Ważność: S4 · Zasięg: sim cover-system, ADR-0129 zapis
 - Opis: Fixer G-1481 (18.12): (1) wczytanie w hide w trakcie wchodzenia daje t = kuc, a prawdziwe t jest mniejsze (kuc rośnie w 0,3 s, t w 0,5 s): przeskok do ok. 0,3 przez najwyżej 0,5 s; (2) wczytanie w wait tuż po leave() gubi gasnący komponent (do 0,4 s), tactic.cover.point usunięty, odtworzenie wymaga zmiany zapisu; (3) peek kroki 18–22 (kuc 0, t do 0,21) też wymagają zapisu t.
-- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Status: częściowo; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Fixer G-1481 r2 (18.12): po poprawce zostają rozbieżności wymagające zapisu komponentu (SAVE_SCHEMA_VERSION): zapis w pierwszych 0,4 s ogłuszenia w peek (wczytany 0, zapisany 0,7 → 0) oraz zapis po krótkim ogłuszeniu dalej w peek (wczytany t z kucu 0,79, zapisany 0,25 albo 0).
 - 18.12 fixer: część (1) zrobiona (b494377c, 4b0f26c3, gałąź worktree-agent-a884103938da50315), weryfikacja w toku. Zostają do zapisu t: końcówka (1) przy pełnym kucu (12 kroków, do 0,37), (2) wait po leave, (3) peek z kucem 0; decyzja jak G-1500 (wybór zalecany, tryb nocny).
 - 18.12 weryfikator: część (1) PRZYJĘTE (b494377c, 4b0f26c3; rozbieżności ok. 10 razy mniejsze). Końcówka przy pełnym kucu występuje też po wstaniu z ziemi w hide w drodze (do 10 kroków, 0,33); obie wymagają zapisu t. PR po scaleniu #1835.
+- 18.12: część (1) w PR #1840; reszta czeka na zapis t osłony (jak G-1500).
 
 ### G-1499 Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
 - Ważność: S4 · Zasięg: engine hala W-3 (taśmy, ramiona, suwnica), migawki e2e
