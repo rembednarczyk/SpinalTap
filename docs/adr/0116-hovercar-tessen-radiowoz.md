@@ -1082,6 +1082,15 @@ Czego etap 6c2 nie sprawdził:
 - strzału przez auto graczki z lewej strony radiowozu: pasażer siedzi po prawej, a strzały przechodzą przez auta, więc strzela także na lewo, przez bryłę własnego radiowozu;
 - balansu obrażeń i celności z okna (`WINDOW_SPREAD`, `WINDOW_INTERVAL`) na trzech ziarnach: strojenie zostaje na balans pościgu.
 
+## Etap 6c3 (plan, 18.12): okno po stronie graczki i dyscyplina ognia (G-1530, G-1531)
+Poprawki po weryfikacji 6c2, nad jego gałęzią, osobny PR po scaleniu #1850 (decyzje użytkownika 18.12: „Kolejność dokończenia policji” i „Ogień przez postacie na linii strzału”). Wzorzec: policja GTA, której pasażer wychyla się z okna po stronie celu, i różnica wyszkolonych i chaotycznych z decyzji użytkownika: „Tessen nie strzela przez swoich i unika cywili; gangi walą po wszystkim”.
+
+- **Okno (G-1530):** `windowOf(car, toward)` bierze okno po stronie celu (znak rzutu na prawą oś auta; na wprost prawe), dłoń 0,3 m za burtą (połowa szerokości `tessen-hover` 1,12 m; dawne 1,0 m leżało w bryle). Radiowóz nie strzela, gdy odcinek okno–pierś przecina jego bryłę (pudło na repulsorach bez przechyłu), czyli przy graczce tuż przed nim albo za nim w jego szerokości; wtedy oddaje żeton jak przy braku linii. Strzały dalej przechodzą przez cudze auta (§5 pkt 5).
+- **Dyscyplina ognia (G-1531):** `holdsFire` w `sim/systems/ai/fire-discipline.ts`. Strzelec Tessenu (strażnik pieszo w `attack`, snajper przed strzałem, okno radiowozu w warunku linii) nie strzela, gdy na odcinku od lufy do piersi celu, w pasie 0,3 m od pudła ciała, stoi ktoś z Tessenu albo ktoś bez broni (`combatant`: mieszkańcy, przechodnie, ludzie baru), żywy i nie leżący. Graczka nigdy nie jest cywilem dla Tessenu. Gangi i strzelcy bez frakcji strzelają jak dotąd. Strażnik stoi i celuje dalej (bez obejścia, to osobny krok AI), snajper trzyma laser do czystej linii.
+- **Bez zmian:** kontrakty `core`, zdarzenia, schemat zapisu, teksty.
+
+Kryteria przyjęcia: smuga z okna nie przecina bryły własnego auta przy graczce po lewej i po prawej; z cywilem i strażnikiem Tessenu na linii okna 0 strzałów, przy czystej linii strzały jak w 6c2; strażnik pieszo i snajper Tessenu wstrzymują ogień przy cywilu i swoim, strzelają przy czystej linii; ganger Hebi strzela mimo cywila i go trafia; testy padają bez zmiany (`pnpm dowod`).
+
 ## Etap 6d (plan, 18.12): krąg szukania na minimapie
 Jeden z punktów „Zostaje” po 6c: §5 mówi, że jak w Watch Dogs minimapa pokazuje krąg szukania 150 m wokół `lastKnown`. Wzorzec: Watch Dogs (krąg poszukiwań, z którego graczka ucieka, by zgubić pościg) i szukanie w GTA V, gdzie minimapa pokazuje obszar przeczesywany przez policję.
 

@@ -100,7 +100,7 @@ const gunners = (ctx: SimContext, player: Entity): CarBody[] => {
 };
 
 /** The window's line to her chest: no solid on it, nor its own body, nor one Tessen would not fire through. */
-const openLine = (ctx: SimContext, car: CarBody, player: Entity): boolean => {
+export const openLine = (ctx: SimContext, car: Pick<Entity, "id" | "position" | "yaw">, player: Entity): boolean => {
   const chest = chestOf(player);
   const from = windowOf(car, chest);
   return clearShot(ctx.world, from, chest) && !throughOwnBody(car, from, chest) && !holdsFire(ctx.world, { id: car.id, faction: "tessen" }, player.id, from, chest);

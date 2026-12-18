@@ -13,7 +13,7 @@ import type { CarState } from "../src/world/vehicle/state";
 import { restOf } from "../src/world/vehicle/body";
 import { report } from "../src/systems/crime-report";
 import { holdsToken, takeWindowToken, windowFlag, windowTokens } from "../src/systems/ai/ganger-tokens";
-import { throughOwnBody, windowOf } from "../src/systems/ai/window-gunner";
+import { openLine, throughOwnBody, windowOf } from "../src/systems/ai/window-gunner";
 import { FLOOR, floorAt } from "./fixtures/determinism-floor";
 import { carAt, teleportPlayer } from "./helpers";
 
@@ -288,6 +288,19 @@ describe("shots from the window of Tessen's patrol car (ADR-0116 stage 6c2)", ()
     const crosses = (her: Vec3): boolean => throughOwnBody(car, windowOf(car, her), her);
     expect([crosses(at(5, 0.3)), crosses(at(-5, -0.3)), crosses(at(5, 0))]).toEqual([true, true, true]);
     expect([crosses(at(30, 0.3)), crosses(at(0, 6)), crosses(at(2, -4)), crosses(at(-20, 0))]).toEqual([false, false, false, false]);
+  });
+
+  it("a car right behind her in its width holds its window's fire; 30 m behind, or off to her side, it fires (G-1530)", () => {
+    const { sim } = scene();
+    const her = sim.player()!;
+    const yaw = sim.world.with("car").entities.find((c) => c.id === 9_990_001)!.yaw;
+    const behind = (back: number, side = 0): Entity => {
+      const at = ground(her.position.x - Math.sin(yaw) * back + Math.cos(yaw) * side, her.position.z - Math.cos(yaw) * back - Math.sin(yaw) * side, 0);
+      return { id: 9_992_000, position: at, prevPosition: at, yaw, prevYaw: yaw, pitch: 0 };
+    };
+    const ctx = ctxOf(sim);
+    expect([openLine(ctx, behind(6), her), openLine(ctx, behind(6, 0.4), her)]).toEqual([false, false]);
+    expect([openLine(ctx, behind(30), her), openLine(ctx, behind(8, -5), her)]).toEqual([true, true]);
   });
 
   it.each([
