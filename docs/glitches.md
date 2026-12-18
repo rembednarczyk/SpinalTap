@@ -4438,8 +4438,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1491 CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/content
 - Ważność: S4 · Zasięg: .github CI, filtr ścieżek E2E
 - Opis: Weryfikator #1827 (18.12): PR zmieniający wysokość rysowanych śmieci w scenach (sim/content) ma E2E pominięte przez filtr ścieżek; tak samo #1821 (stragan). Sprawdzić, czy filtr celowo pomija sim/content (ADR-0046) i czy migawka NPR nie powinna łapać takich zmian.
-- Status: zgłoszone
+- Status: w PR #1829; wcześniej: zgłoszone
 - Pakiet właściciela: .github
+- Fixer 18.12: wszystkie 5 grup e2e dla zmian treści (+ok. 16% przebiegów e2e na PR). Tańszy wariant: wyjście e2e_shards z ci-scope, macierz fromJSON, tylko grupa 1 (npr-perf) dla samej treści; wymaga zmiany isFull.
 
 ### G-1492 Modele bez bryły w innych scenach stoją na groundY pod podniesionym brukiem
 - Ważność: S3 · Zasięg: ok. 25 modeli w kilku scenach (t1, t2, ryokan, garaż, dzielnica pizzy, hebi, po-far)
