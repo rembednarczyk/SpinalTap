@@ -8,7 +8,7 @@ Zanim otworzysz źródło narzędzia: `pnpm narzedzia` (lista z opisem w jednej 
 sekcja ADR-u: `pnpm adr <numer> <etap|nagłówek>`. Nowy skrypt w `package.json` dostaje `--help` w tym formacie
 (pierwsza linia: co robi; `Użycie:` albo `Składnia:`, `Wejście:`, `Wyjście:`, `Kody:`; 5–15 niepustych linii) albo powód w `tools/narzedzia/src/lista.ts`.
 
-Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
+Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:stops`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
 
 ## Lista
 
@@ -224,7 +224,8 @@ Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powt�
 Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
-  do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json, najbliższe najpierw, do --max.
+  do --depth kroków z pominięciem hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
+  cudzysłowie) osiągalne także przez huby, najbliższe najpierw, do --max.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
