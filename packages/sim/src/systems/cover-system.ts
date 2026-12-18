@@ -33,8 +33,9 @@ const hidingAt = (e: Entity) => {
 };
 
 /**
- * The point and `t` a gunner with no component starts from, if any. Hiding, its crouch: none
- * coming from its walk, full when loaded behind the cover. Standing up for a burst it has one
+ * The point and `t` a gunner with no component starts from, if any. Hiding, as far in as its
+ * crouch tells: none coming from its walk, full when crouched (loaded behind the cover; in the
+ * cover's last 0.2 s in its crouch no longer tells). Standing up for a burst it has one
  * only when `loaded` (the system's first look at it) on its way out (G-1481): its crouch and its
  * cover went down together from full (its hide outlasts ENTER_COVER_TIME on every difficulty), the
  * cover the slower, so its crouch tells how far out it is, also staggered or mid-swing, when both
@@ -46,7 +47,14 @@ const startAt = (e: Entity, loaded: boolean, dt: number) => {
   const c = e.ai?.tactic?.cover;
   const point = c?.point ? coverPointOf(c.point) : undefined;
   if (!c || !point) return undefined;
-  if (c.phase === "hide") return { point, t: c.crouch };
+  if (c.phase === "hide") {
+    if (c.crouch >= 1) return { point, t: 1 };
+    // On its way in (G-1497): its cover goes in from none with its crouch, the slower, so it is as far
+    // in as this step's crouch tells, or off balance (its crouch standing) a step further. Back up
+    // from a fall it starts there too, so that one loaded then goes on as it does.
+    const t = (c.crouch * COVER_CROUCH_TIME) / ENTER_COVER_TIME;
+    return { point, t: offBalance(e.melee) ? t + dt / ENTER_COVER_TIME : t };
+  }
   if (!loaded || c.phase !== "peek" || c.crouch <= 0) return undefined;
   // Its cover is a step further out than its crouch tells (its way out starts the step its peek
   // does, the crouch's the next): this step's way out makes that up, but off balance it takes none.
