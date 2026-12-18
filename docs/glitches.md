@@ -4434,6 +4434,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-1486 vehicle-righting-solids „high-centred on a 0.3 m ridge…” 15,7 s, 78% limitu 20 s
+- Ważność: S3 · Zasięg: packages/sim/test/vehicle-righting-solids.test.ts, CI Unit test time
+- Opis: 18.12 #1819 (tylko skrypty) na d234c43d: test przekracza próg 75% przy tempie main. Kolejny po G-1483 i G-1484 test na granicy; do przyspieszenia (ADR-0083), bez podnoszenia limitu.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
