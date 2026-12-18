@@ -2,6 +2,239 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1489 flight-walk „keeps the flight's sides a wall” zależy od kolejności testów; część pchnięć zablokowana od 1. kroku
+- Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts
+- Opis: Weryfikator #1825 (18.12): uruchomiony sam (-t) test ma gracza przy spawnie (321,-65), bryły wiaduktu niewczytane, trajektorie inne w 57 z 220 pchnięć. W pełnym przebiegu część pchnięć ze strony -1 w odcinku 1 nie rusza w stronę osi (koniec -4,6 przy starcie -4), więc niczego nie sprawdza. Test powinien sam postawić gracza przy schodach i odrzucać pchnięcia bez kontaktu.
+- Status: naprawione (18.12, 1825 scalony); wcześniej: w PR #1825; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1484 flight-walk „keeps the flight's sides a wall” na progu 75% limitu (rozrzut 8,6-17,3 s na main)
+- Ważność: S3 · Zasięg: packages/sim/test/flight-walk.test.ts, CI Unit test time
+- Opis: Pomiar G-1478 (18.12): w #1819/#1820 16,6 s, czyli 15,0 s przy tempie main, dokładnie 75%; mediana na main 11,7 s. Do przyspieszenia (ADR-0083), bez podnoszenia limitu.
+- Status: naprawione (18.12, 1825 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1498 Osłona w obrazie gaśnie w czasie ogłuszenia, choć postać zostaje w kucu
+- Ważność: S4 · Zasięg: sim cover-system i ganger-ai-system think (stagger), ADR-0129
+- Opis: Weryfikator G-1481 (18.12): przy ogłuszeniu wręcz think wraca przed easeCover, kuc stoi, a cover-system dalej zmniejsza t; obraz wychodzi zza osłony, postać wciąż w kucu. Tak samo na main 0ce5bbd3.
+- Status: naprawione (18.12, 1835 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12: PRZYJĘTE, wcielone do PR #1835 (be8f10f0).
+
+### G-1481 Wczytanie zapisu w fazie peek: obraz skacze z częściowej osłony do żadnej
+- Ważność: S4 · Zasięg: ADR-0129 e2, wczytanie gry
+- Opis: Weryfikator #1823: komponent cover poza zapisem odtwarza się tylko z fazy hide; w peek go nie ma, przy wejściu t = kuc zamiast wartości sprzed zapisu. Różnica poniżej 0,4 s.
+- Status: naprawione (18.12, 1835 scalony); wcześniej: w PR #1835; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1486 vehicle-righting-solids „high-centred on a 0.3 m ridge…” 15,7 s, 78% limitu 20 s
+- Ważność: S3 · Zasięg: packages/sim/test/vehicle-righting-solids.test.ts, CI Unit test time
+- Opis: 18.12 #1819 (tylko skrypty) na d234c43d: test przekracza próg 75% przy tempie main. Kolejny po G-1483 i G-1484 test na granicy; do przyspieszenia (ADR-0083), bez podnoszenia limitu.
+- Status: naprawione (18.12, 1830 scalony); wcześniej: w PR #1830; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+- Fixer 18.12 (aad5fd48): test ściany −43..−48%, plik 22→14 s, wyniki bit w bit; weryfikacja w toku. Dalsze kandydatury: testy fence i hemmed-in liczą te same światy z tymi samymi ziarnami (2 × 1,5 s, wspólne przygotowanie), G-1203 r2 i G-1212 na ziemi bez ograniczenia wysokości (1–1,3 s).
+
+### G-1495 Powalenie ciosem w osłonie: klip osłony może leżeć pod poseKnockdown
+- Ważność: S4 · Zasięg: sim cover-system (down bez stagger), engine character-views, ADR-0125 3b, ADR-0129
+- Opis: Fixer G-1485 (18.12): cover-system nie zdejmuje osłony przy staggerze z MELEE_KNOCKDOWN (rig.knockedAt, startStagger), a down w stepCover nie obejmuje powalenia; jeśli gangera w osłonie da się powalić ciosem, klip osłony gra pod pozą powalenia. Najpierw sprawdzić, czy taki stan jest osiągalny.
+- Status: naprawione (18.12, 1832 scalony); wcześniej: w PR #1832; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Fixer 18.12: nieosiągalne (strzelec z bronią wręcz nie bierze osłony, powalenie tylko po sparowanym własnym ciosie); strażnik w teście w3-cover-knockdown, mutacje 3/3. Zamknąć przy scaleniu #1832.
+
+### G-1490 Rysowane modele room-detail na groundY w myjni (10 cm) i bramie (8 cm) mogą siedzieć w bruku
+- Ważność: S4 · Zasięg: car-wash-detail.ts, brama-detail.ts
+- Opis: Fixer G-1479 (18.12): modele room-detail tylko rysowane stoją na groundY, gdzie surfaceLiftAt 8-10 cm; modele z bryłą mogą zostać. Do zmierzenia (ile tylko rysowanych, ile w bruku).
+- Status: naprawione (18.12, 1834 scalony); wcześniej: w PR #1834; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1482 ADR-0129: brak e2e W-3 ze strzelcem w osłonie i obejrzanej migawki
+- Ważność: S4 · Zasięg: ADR-0129 Test przyjęcia
+- Opis: Weryfikator #1823: etap 2 nie dodał e2e ani migawki postaci w osłonie (twarzą do taśmy po usunięciu obrotu klipu); E2E pominięte przez filtr ścieżek.
+- Status: naprawione (18.12, 1833 scalony); wcześniej: w PR #1833; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1479 Śmieci tylko rysowane na groundY w car-wash, bramie i Lubartowskiej (mogą siedzieć pod brukiem)
+- Ważność: S4 · Zasięg: car-wash-detail.ts:28, brama-detail.ts:92, lubartowska-detail.ts:33
+- Opis: Weryfikator delty #1821 (18.12): clutter tylko rysowany stoi na groundY; gdzie surfaceLiftAt > 0, siedzi pod rysowanym brukiem (na Placu Litewskim 8 cm, poprawione w #1821 przez surfaceY). Nie zmierzone.
+- Status: naprawione (18.12, 1827 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1464 Mundur Tessenu założony w trakcie ostrzeżenia gasi je bez zgłoszenia
+- Ważność: S4 · Zasięg: ADR-0116 8d1, police-armed.ts settle
+- Opis: Graczka bez przebrania z bronią dostaje ostrzeżenie; w ciągu 4 s zakłada mundur Tessenu, nadal z bronią. settle nie znajduje świadka, ostrzeżenie wygasa bez zgłoszenia brandishing i bez kontroli. Wynika z reguły „nikt jej nie widzi”, ale nie ma tego w ADR. Do decyzji, czy tak ma zostać. Autor i weryfikator G-1455, 18.12.
+- Status: naprawione (18.12, 1828 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zachowanie zgodne z decyzją i zapisane w ADR-0116
+
+### G-1480 Obezwładniony strzelec w osłonie: renderer dogrywa coverExit (1,2 s) obok pozy nokautu lub chwytu
+- Ważność: S3 · Zasięg: ADR-0129 e2, NPC W-3 w osłonie
+- Opis: Weryfikator #1823: komponent cover po obezwładnieniu znika dopiero po 0,4 s (EXIT_COVER_TIME), a renderer gra coverExit do końca; poseCover sumuje się z innymi pozami w body-pose.ts:255. Propozycja: zdjąć komponent od razu jak przy śmierci.
+- Status: naprawione (18.12, 1823 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1478 Skan glitchy po #1815: paving-overlap-step ponad 85% limitu, skany bruku +50%
+- Ważność: S3 · Zasięg: CI Unit test time na wszystkich PR-ach
+- Opis: 18.12 na #1819 (tylko skrypty) i #1820: glitch-scan.test paving-overlap-step 17,1 s przy tempie main (limit 20 s, próg 85%); grass-under-paving 2,6→4,2 s, paving-coplanar 4,5→6,9 s względem main ba65301. Jedyna zmiana main po ba65301 to #1815 (ADR-0119 E5, 4ed0c04a). Do ustalenia profilem (ADR-0083), bez podnoszenia limitu.
+- Status: naprawione (18.12, 1826 scalony); wcześniej: duplikat; wcześniej: potwierdzone; wcześniej: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+- 18.12 pomiar (agent G-1478): to nie #1815 ani kod skanu. W obu czerwonych przebiegach shard 1 trafił na EPYC 7763 (wszystkie pliki shardu ×1,30 względem ba65301), a estymator tempa w tools/test-time ocenił tempo shardu na 1,10-1,11, więc przeliczony czas najcięższego testu przekroczył próg. Lokalnie ba65301 i 4ed0c04a w granicach szumu obciążenia. Poprawka: estymator tempa shardu (Infra, tools/test-time), bez podnoszenia limitów. Dane: scratchpad g1478/.
+- 18.12 drugi pomiar (estymator, tools/test-time): estymator działa poprawnie (mediana tempa względem 5 przebiegów main); czerwień prawdziwa: paving-overlap-step ma przy tempie main medianę 15,7 s = 78% limitu 20 s (próg 75%). Poprawka w G-1483 (przyspieszenie skanu), ten wpis jako duplikat.
+
+### G-1483 Skan paving-overlap-step: 13,1 s na szybkim runnerze, 66% limitu 20 s, mały zapas
+- Ważność: S3 · Zasięg: tools/glitch-scan, CI Unit test time
+- Opis: Pomiar G-1478 (18.12): na EPYC 9V74 test trwa 13,1 s, na EPYC 7763 ok. 17 s. Kandydat do przyspieszenia skanu (ADR-0083), bez podnoszenia limitu.
+- Status: naprawione (18.12, 1826 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+- 18.12: ważność podniesiona do S3; mediana przy tempie main 15,7 s (78% limitu), czerwieni PR-y z shardem 1 na wolnym runnerze (#1819, #1820). Dane: scratchpad g1478-tt-raport.md.
+
+### G-1474 start-city.test ponad 75% limitu, Unit test time czerwone na main
+- Ważność: S3 · Zasięg: packages/engine/test/start-city.test.ts „ends the city stage … flush of everything builds them, their ground and water too” (ADR-0115 B1)
+- Opis: Na main 9048c9f6 job Unit test time czerwony: start-city 16,6 s (pace 1,02), ponad 75% limitu 20 s; na #1815 e31186d9 15,3 s w tempie maina (76%). Blokuje każdy PR. Do przyspieszenia testu (bez podnoszenia limitu). Inne bliskie progu na main: bridge-edges-ai 16,9 s, traffic-junction-drive 53,2 s i 30,4 s (własne limity).
+- Status: naprawione (18.12, 1822 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: engine
+- 18.12 też timeout (20,98 s > 20 s) w Unit tests (3) na #1819 f986313c — test pada już nie tylko na progu czasu.
+- 18.12 PR #1822: stackTiers z pamięcią na ramę, przygotowanie startu raz; lokalnie porównanie 7,66 → 4,14 s.
+
+### G-1457 Zwłoki nazwanej postaci znikają, gdy warunek obecności (when) przestaje działać
+- Ważność: S3 · Zasięg: presence-sync.ts:30-40, ADR-0119 E5, Kurosawa, Ren
+- Opis: syncPresence usuwa byt i stan uśpienia, gdy when przestaje być spełniony (Kurosawa: KAGAMI_AMBUSH_FLAG, ACT_TWO_ENDING_FLAG; Ren: koniec kagami), także zwłoki z corpse: keep. Zwłoki z imieniem mogą zniknąć na oczach gracza, wbrew ADR-0119 §1 i §7. Działało tak przed E2. Weryfikator E5, 17.12.
+- Status: naprawione (18.12, 1815 scalony); wcześniej: odłożone; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zabita postać z keep zostaje po zmianie flagi warunku obecności
+- Decyzja użytkownika 17.12: zwłoki Kurosawy mogą zniknąć po zmianie flagi obecności. Zostaje do sprawdzenia Ren i inne nazwane postacie z warunkiem when.
+- Decyzja użytkownika 17.12: Ren też może zniknąć. Zachowanie zamierzone dla obu postaci z warunkiem when; wpis do archiwum razem z PR rejestru.
+
+### G-1421 layCarryClip ignoruje rig.leftHold
+- Ważność: S3 · Zasięg: postacie proceduralne z parasolem i ładunkiem
+- Opis: layCarryClip (activity-clips.ts:137-142) nadpisuje lewą rękę bez sprawdzenia rig.leftHold, więc parasol wyglądał jak kij wbity w ziemię. Poprawka w toku u autora ADR-0128 e2 (9554950e). Weryfikator, 17.12.
+- Status: naprawione (18.12, 1807 scalony); wcześniej: w PR; wcześniej: w naprawie
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: postać z parasolem i ładunkiem trzyma parasol w górze lewą dłonią
+
+### G-1455 Załoga radiowozu ostrzega graczkę w przebraniu Tessenu od razu, bez miernika podejrzeń
+- Ważność: S3 · Zasięg: policja, ulica, ADR-0116 8d1, ADR-0033
+- Opis: Poprawka G-1442 wyłącza ostrzeżenie strażnika zwiedzionego przebraniem do czasu, aż miernik przejrzy przebranie. Załoga radiowozu (crewWitness) na ulicy nadal ostrzega graczkę w mundurze Tessenu z bronią w ręku w pierwszym kroku. Autor G-1442, 17.12.
+- Status: naprawione (17.12, 1818 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: graczka w przebraniu Tessenu z bronią przy radiowozie: ostrzeżenie dopiero po przejrzeniu przebrania
+- Poprawka 12b1885b (tessenEye: coveredFrom → bez crewWitness), weryfikacja w toku. Uwagi autora: założenie munduru w trakcie 4 s ostrzeżenia kończy je bez zgłoszenia (jak strażnik po G-1442); załoga nie ma miernika ADR-0033, więc sama nie przejrzy przebrania (ewentualny etap ADR-0116).
+
+### G-1460 Cytaty z numerem linii w kartach mapy psują CI przy każdej zmianie pliku źródłowego
+- Ważność: S4 · Zasięg: docs/mapa, tools/mapa (ADR-0121 (d)), CI Unit
+- Opis: Karta docs/mapa/auta/drive-car.md:18 cytuje vehicle-system.ts:NNN symbol. Każda zmiana tego pliku przesuwa linie i test mapy pada w CI (17.12 dwa razy: #1804 i #1814), choć symbol dalej istnieje. Reguła 15.11: powtórzone drugi raz przestaje być pracą ręczną.
+- Status: naprawione (17.12, 1816 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: zmiana linii w pliku źródłowym nie psuje testu mapy, gdy symbol nadal istnieje w pliku; brak symbolu dalej pada
+- PR #1816: cytaty plik symbol bez numeru linii, ADR-0121 (d) dopisek.
+
+### G-1456 Karta kiosku na parkingu Alchemii obiecuje trwałe ciała czyścicieli, a od ADR-0119 E2 znikają z pulą
+- Ważność: S4 · Zasięg: docs/lokacje/alchemia-parking-kiosk.md, ADR-0119
+- Opis: Karta mówi, że ciała czyścicieli „zostają jak ciała z flagami dead:”. Od E2 zwłoki bez imienia podlegają puli i odległości, a E5 daje corpse: keep tylko postaciom z imieniem. Karta albo treść do uzgodnienia. Autor E5, 17.12.
+- Status: naprawione (17.12, 1813 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: karta i zachowanie ciał czyścicieli są zgodne
+- PR #1813 (b89b8384): karta opisuje reguły zwłok ADR-0119, flagi dead: zostają.
+
+### G-1442 Ostrzeżenie o broni może zdradzić strażnika Tessenu w kontrakcie
+- Ważność: S3 · Zasięg: kontrakty w budynkach Tessenu, ADR-0116 8d1
+- Opis: patrolSees daje od razu tak/nie bez miernika podejrzenia, więc komunikat „schowaj broń!” może się pojawić, zanim AI skradania wykryje graczkę. 8d1 tego nie sprawdził. Weryfikator 8d1, 17.12.
+- Status: naprawione (17.12, 1812 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: w kontrakcie Tessenu ostrzeżenie dopiero po wykryciu przez miernik podejrzenia
+- Poprawka fix-g1442 f0e0e39e (onDuty: !coveredFrom), weryfikacja w toku. Tekst ADR-0116 8d1 o przebraniu do dopisania.
+
+### G-1436 Wczytanie zapisu po dołączeniu radiowozu do pościgu rozjeżdża pełny skrót
+- Ważność: S3 · Zasięg: policja, ADR-0116 8b, zapis
+- Opis: Po wczytaniu zapisu z radiowozem, który dołączył do pościgu, pierwszy punkt drogi jednostki różni się na ostatnich cyfrach (146.9054207652098 wobec …8672); pełny skrót stanu się rozjeżdża. Autor 8d1, 17.12.
+- Status: naprawione (17.12, 1811 scalony); wcześniej: w PR; wcześniej: w PR (fix-g1436, weryfikacja); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zapis i wczytanie z jednostką dołączoną (8b) dają identyczny pełny skrót
+- PR #1811, weryfikator PRZYJĘTE (541/541 testów ruchu i policji).
+
+### G-1412 Test „stops before Seki” nie wykrywa mutacji mijania gracza
+- Ważność: S3 · Zasięg: testy ruchu ulicznego, app/sim
+- Opis: alchemia-ramp-traffic „stops before Seki” przechodzi przy 3 mutacjach traffic-system.ts (mniejszy margines mijania, mniejszy odstęp omijania, pomijanie gracza w lookAhead), przed i po G-1398. Albo chroni inna warstwa (wypychanie ciała), albo asercja inside jest za słaba. Fixer G-1398, 17.12.
+- Status: naprawione (17.12, 1808 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: każda z 3 mutacji powoduje czerwony test
+
+### G-1398 Test alchemia-ramp-traffic przekracza limit czasu pod obciążeniem
+- Ważność: S4 · Zasięg: testy
+- Opis: W test:related pod obciążeniem (load 24) test app alchemia-ramp-traffic przekracza limit czasu; osobno przechodzi 2/2 w 21 s. Bramki ADR-0128 e1, 17.12.
+- Status: naprawione (17.12, 1808 scalony); wcześniej: w PR; wcześniej: zgłoszone
+- Pakiet właściciela: QA (testy przekrojowe)
+- Test przyjęcia: test mieści się w 75% limitu przy obciążeniu bramek
+
+### G-1410 Strażnik Tessen zgłasza własne potrącenie autem, a uderzony pieszo nie zgłasza
+- Ważność: S4 · Zasięg: policja, strażnicy Tessen
+- Opis: Po ADR-0116 8c strażnik potrącony autem jest świadkiem (hitAndRun, heat 1); uderzony pieszo tylko walczy. Asymetria do decyzji w 8c2 (policeAssault). Weryfikator 8c, 17.12.
+- Status: naprawione (17.12, 1804 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: decyzja 8c2 i spójna reguła dla obu przypadków
+
+### G-1409 Strzał zza kierownicy w obsadzony radiowóz daje dwa zgłoszenia i dwa toasty
+- Ważność: S4 · Zasięg: policja, strzał z auta w radiowóz
+- Opis: Jeden strzał zza kierownicy trafiający obsadzony radiowóz daje w tym samym kroku assault (police-shots.ts) i driveBy od tej samej załogi: dwa toasty „Patrol widział…”. Reputacja nie liczy się podwójnie (driveBy bez kosztu). Weryfikator ADR-0116 8c, 17.12.
+- Status: naprawione (17.12, 1804 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: jeden strzał w radiowóz: jedno zgłoszenie załogi
+
+### G-1299 tools/orkiestracja ci-stan.test.ts:157 niestabilny: oczekuje „po 0 s”, dostaje „po 1 s”
+- Ważność: S3 · Zasięg: test jednostkowy tools/orkiestracja, losowo w CI i lokalnie
+- Opis: tools/orkiestracja/test/ci-stan.test.ts:157 (stop z kodem 4 bez check-runów): wynik zależy od zegara ściennego, na granicy sekundy komunikat ma „po 1 s” zamiast „po 0 s”. Poprawka: zegar wstrzyknięty albo asercja bez liczby sekund.
+- Status: naprawione (17.12, 1810 scalony); wcześniej: w PR; wcześniej: zgłoszone (13.12)
+- Pakiet właściciela: tools
+- Test przyjęcia: test przechodzi 100 razy z rzędu, także z opóźnionym startem na granicy sekundy
+
+### G-1297 Sceny metra 9 i 25 dostępne tylko po killed:hebi_courier, a kurier może być ogłuszony przed met_fixer
+- Ważność: S4 (13.12, wcześniej S1: wątek nie stoi, M0 kończy też down:courier; brakuje tylko plotek metra) · Zasięg: wątek Narrative: sceny metra 9 i 25 po ogłuszeniu kuriera Hebi przed spotkaniem z fixerem (po #1718)
+- Opis: Znalezisko z v1718 (13.12): sceny metra 9 i 25 w packages/narrative mają warunek killed:hebi_courier; kurier ogłuszony (nie zabity) przed met_fixer nie ustawia flagi, więc sceny nie odpalają i wątek stoi. Do potwierdzenia przejściem wątku.
+- Status: naprawione (17.12, 1735 scalony); wcześniej: w naprawie (13.12, gałąź fix/g1297-metro-ogluszony: decyzja użytkownika 13.12, sceny 9 i 25 zostają przy zabiciu, nowe neutralne sceny 39 i 40 z warunkiem down:courier bez killed:hebi_courier, pl i en; test packages/app/test/metro-scenes.test.ts); wcześniej: zgłoszone (13.12)
+- Pakiet właściciela: packages/narrative
+- Test przyjęcia: ścieżka: kurier ogłuszony przed met_fixer, potem metro: sceny 9 i 25 dostępne (warunek także dla stanu ogłuszony)
+- Test przyjęcia po decyzji użytkownika 13.12: po samym down:courier pula metra ma sceny 39 i 40, po killed:hebi_courier nie; sceny 9 i 25 tylko po zabiciu (bez zmiany kontraktu core, pole when.without).
+
+### G-1291 Fixture tile-registry pada pod jsdom
+- Ważność: S4 · Zasięg: testy app w środowisku jsdom, które ładują rejestr kafli
+- Opis: Znalezisko G-1277 (13.12): fixture tile-registry nie działa pod jsdom, więc testy rozruchu musiały ominąć rejestr kafli własnym portem.
+- Status: naprawione (17.12, 1724 scalony); wcześniej: w PR (fix/g1291-fixture-jsdom, 94f9340e); wcześniej: zgłoszone
+- Pakiet właściciela: app (packages/app/test)
+- Test przyjęcia: test app pod jsdom ładuje fixture tile-registry
+- Przyczyna: fixture packages/sim/test/fixtures/tile-registry.ts brał katalog mapy przez new URL(…, import.meta.url), który w transformacji web Vitesta (test app pod jsdom) Vite przepisuje na adres strony http://localhost:3000/app/public/map, a readFileSync go odrzuca (The URL must be of scheme file). Poprawka g1291 (13.12): odczyt ścieżką (fileURLToPath + join); flaky-port testów rozruchu G-1277 czyta mapę przez fixture; test packages/app/test/tile-registry-jsdom.test.ts, pnpm dowod: pada bez zmiany, przechodzi z nią.
+
+### G-1278 LanePlanner trzyma plan kanionu po samej liście chunków far: plan nad częściową pamięcią nie odświeża się, gdy kafel dojdzie
+- Ważność: S4 · Zasięg: drony kanionu na krawędzi pierścienia far, gdy ulica wchodzi w grunt kafla bez jego CONTENT_REACH
+- Opis: Źródło: v1706b. Od B3c8d (80ce26bf) planer bierze grunt tylko nad treścią w pamięci (pointHeld), a gdzie jej nie ma, próbka nie daje pasa. Plan kanionu jest trzymany po kluczu listy chunków far (canyon, kept) i liczony od nowa tylko, gdy kafel wyjdzie (tilesLeftCheck); gdy brakujący kafel dojdzie przy tych samych pierścieniach, plan zostaje krótszy (mniej dronów). Tylko wygląd. Na scenie W-3 z mostu plan jest równy planowi nad całym miastem (test sesji tiles-hold-session). Poprawka: planować od nowa po mapTilesEntered, gdy plan trafił na grunt poza treścią.
+- Status: naprawione (17.12, 1723 scalony); wcześniej: w PR (fix/g1278-plan-kanionu, f2c396c7); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+- Naprawa (13.12, fix/g1278-plan-kanionu): próbka gruntu bez treści (pointHeld) znaczy plany, dla których jest (kanion, plan pierścieni lub zadanie w toku, plan trzymany); po wzroście mapTilesEntered LanePlanner puszcza oznaczony kanion i plan trzymany i planuje od nowa przy tych samych pierścieniach. Test lane-planner.test.ts (2 nowe), dowód: pada bez zmiany; mutacje docs/mutacje/g1278.json 6/6.
+
+### G-1273 Van na załomie w zbocze 30% w górę na gazie 0,3 obracany dwa razy
+- Ważność: S4 · Zasięg: van na dachu przy załomie zbocza 30% w górę, kierowca na gazie 0,3 (krawędzie 0 i 0,6), także na main
+- Opis: Źródło: v1707 (13.12), sonda weryfikatora G-1271 (A, gaz 0,3 na 2 krawędziach). Van postawiony na koła przy załomie w zbocze 30% w górę jest obracany drugi raz w 14 s; ten sam wynik na main (nie z G-1271). Szczegóły: scratchpad v1707-raport.md i v1707/.
+- Status: naprawione (17.12, 1716 scalony); wcześniej: w PR (fix/g1273-van-zalom); wcześniej: zgłoszone
+- Pakiet właściciela: sim (packages/sim/src/world/vehicle/righting.ts)
+- Test przyjęcia: van na dachu przy załomie w zbocze 30% w górę, gaz 0,3, krawędzie 0 i 0,6: najwyżej jeden obrót
+- Przyczyna: po pierwszym obrocie van jedzie pod zbocze, którego gaz 0,3 nie wciąga, i staje przednimi kołami na zboczu, ogonem podłogi na płaskim (zwis tylny, nos 15° w górę); podłoga niesie 28% ciężaru, więc pushedInVain (pedał, < 0,2 m/s, koła < 75% ciężaru) uznawał go za zatrzymanego podłogą, choć opony (poślizg 4%) pchały 1960 N wobec 3400 N zbocza: podłoga trzymała go przed stoczeniem. Obrót 1 m w górę zbocza, stoczenie na ogon, drugi obrót. Poprawka (g1273, 13.12): pushedInVain tylko, gdy opony pchają w stronę biegu mocniej, niż zbocze ciągnie, albo koło napędzane buksuje za szczytem (PEAK_SLIP 0,12). Van 2/2 krawędzi -> 0; sonda brzegowa 288 przebiegów (zbocza 20-40%, 6 modeli, 20 s): >1 obrót 85 -> 78, gorzej 1 (hatchback wstecz pod 40%, pętla 3 -> 4 obroty w 20 s, też na main). Nie ta sama przyczyna co G-1274 i G-1275 (sonda v1707 A/B na HEAD: te wiersze co do bitu jak przed zmianą).
+- Runda 2 (v1716 NIE PRZYJĘTE, 13.12): crawlsAlong w podkroku czytał pushedInVain przed tyreForces, czyli w.fx i w.slipRatio z podkroku wcześniej, których zapis nie trzyma (mechanizm G-1267): sonda weryfikatora 21/2520 rozjazdów zapisu na zboczu 40-50%. Poprawka: crawlsAlong po tyreForces; 21 -> 0, test zapisu w trakcie pełzania w vehicle-righting-slope. Poboczne: PEAK_SLIP 0,12 dubluje TC_SLIP w tyre.ts (wspólna stała po G-1268).
+
+### G-1266 Dach i górna bryła auta wchodzą w lico stopnia terenu przy czołowym uderzeniu
+- Ważność: S4 · Zasięg: auta przy czołowym albo skośnym uderzeniu w stopień terenu wyższy niż zderzak (2 m), także na main
+- Opis: Z G-1235 r3 (sonda lica v1668): dach i górna bryła stojącego auta nie są punktami kontaktu nadwozia, więc przy uderzeniu czołowym w stopień 2 m (skos albo hatchback prosto) wchodzą w lico na 0,17-0,26 m przez chwilę, na main i po E4. Kandydat do kontaktu górnej bryły z licem w ADR kontaktu nadwozia.
+- Status: naprawione (17.12, 1729 scalony); wcześniej: w naprawie (gałąź fix/g1266-dach-w-licu, 13.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: sonda lica v1668 (stopień 2 m, v 15-35 m/s, skos 0-0,3): narożniki dachu w licu najwyżej 5 cm
+- g1266 (13.12): przyczyna: groundContacts pytał dach tylko przy up.y < UPRIGHT, auto na kołach pochylone nosem w dół przy uderzeniu w stopień wsuwało narożniki dachu w lico. Dach jest kontaktem w każdej pozie; dach auta na kołach widzi grunt z wysokości podłogi (seenLower), bo z własnej brał pokład do 0,5 m nad autem za grunt (driveHeightAt STEP). Sonda lica 2 m (7 modeli, 15-35 m/s, skos -0,3..0,3, gaz 0 i 1, 420 przebiegów): dach > 5 cm 309 -> 0, najgłębiej 0,310 -> 0,001 m; stopnie 1,5 i 3 m: 0,256 i 0,310 -> 0,029 i 0,001 m. car:probe all wobec main: 0 zmian co do bitu z 13 768. Koszt: znaczniki meeting raz na poziom, jezdnia -11% wobec main. Poza zakresem: przód nadwozia między podłogą a dachem przy stopniu 1-1,5 m wchodzi w lico do 0,17-0,23 m (też na main), do osobnego zgłoszenia.
+
+### G-1324 Wczytanie gry albo zmiana miejsca pokazuje Seki z wyciągniętą bronią, choć była schowana
+- Ważność: S3 · Zasięg: wczytanie zapisu, zmiana lokalizacji (powrót postaci do świata: metro, kafel), każda postać z bronią
+- Opis: Symulacja zapisuje i przywraca schowanie broni (stance.holstered, G-883), ale model postaci i kamera FPP startują z bronią w ręce i o schowaniu słyszą tylko ze zdarzenia WeaponToggled. Po wczytaniu (renderSync.reset) i po każdym ponownym spawnie postaci (przyjazd metrem, near/far) broń widać wyciągniętą; kamera FPP trzyma stan sprzed wczytania. Zgłoszenie użytkownika 16.12.
+- Status: naprawione (17.12, 1764 scalony); wcześniej: w naprawie
+- Pakiet właściciela: sim (presentation/render-sync)
+- Test przyjęcia: packages/sim/test/render-holster.test.ts
+- Poprawka 16.12 (gałąź worktree-agent-a10a231f04dc413cc): RenderSync po spawnie postaci i podpięciu kamery wysyła efekt weapon ze stanem broni (gracz zawsze, inni schowaną); test packages/sim/test/render-holster.test.ts (dowód: pada bez zmiany 3/3, mutacje 3/3). Zapis bez zmian. Zostaje: schowanie przy wczytaniu animowane 0,4 s (rig startuje z bronią w ręce, engine).
+- Ciąg dalszy 16.12: efekt weapon z opcjonalnym polem instant (kontrakt core/ports, bez zmiany granic); RenderSync wysyła instant przy spawnie, engine ustawia rig.drawn i draw FPP od razu (test packages/engine/test/weapon-instant.test.ts). Animacja 0,4 s po metrze i wczytaniu usunięta.
+
 ### G-1334 Kuc w miejscu z dobytymi pięściami: stopy pod podłogą
 - Ważność: S3 · Zasięg: wąski (gracz i NPC z pięściami, kuc w miejscu)
 - Opis: Seki kuca w miejscu z dobytymi pięściami (weryfikacja #1769, błąd z #1768). poseFists (layFight przy still = 1, packages/engine/src/renderer/clips/fist-clips.ts) kładzie na wierzch nogi postawy walki i nadpisuje nogi klęku (layCrouch, kneel-legs.ts): biodra schodzą jak w kucu, nogi zostają proste, stopy ok. 0,13 m pod podłogą (sonda weryfikatora: kolano 0,286, kostka −0,13; stanie z pięściami: kostka 0,247). Przyczyna: nogi walki ważone tylko przez still, nie przez kuc; skręt tułowia walki przechyla nogi klęku, które wiszą na ciele.
