@@ -4538,6 +4538,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przeliczenie orto:widths dodałoby w komórkach z pamięci podręcznej 7 dróg (w1004768547, w1410899654, w1411192100, w154656415, w216204918, w227651579, w438384687). Pełne pnpm orto:widths nie działa offline: brak 13 komórek (krakowskie 6, stare-miasto 4, czechowka 3). Znalezisko poboczne G-1505.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
+- 18.12 lublin-rozrost: tablica z pełnego zasięgu (249 dróg, 16 wstrzymanych), kafle bez zmian, gates zielone; gałąź fix/g1512-orto-szerokosci 436d5b24. w227651579: ortofoto 16 m vs BDOT10k 10,4 m (wygrywa BDOT, decyzja 26.11) do decyzji kuratora; w216204918 wstrzymana (G-1513).
+
+### G-1513 Szew na rampie przesunięcia jezdni w216204918 po poszerzeniu z ortofoto
+- Ważność: S4 · Zasięg: podwale-1-0
+- Opis: Pomiar ortofoto w216204918 (9,75 -> 10,1 m) przesuwa jezdnię o 1,4 m; po przeliczeniu kafla 4_-1 skan daje 5 nowych kluczy: ground-strip-gap 990,-212 i 991,-205, sidewalk-gap 983,-214, ground-strip-overlap i kerb-gap-bare na przejściu 999,-148. Droga wstrzymana w HELD (tools/orto/src/widths-city.ts) do poprawki szwu; potem zwolnić. Znalezisko G-1512.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
