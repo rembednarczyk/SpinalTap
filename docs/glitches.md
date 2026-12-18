@@ -4594,7 +4594,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1527 Ślad stołu Tetsu dla tłumu nie obraca się ze stołem
 - Ważność: S4 · Zasięg: Kanał, stół Tetsu; inne obrócone stoły ze śladem z view.size
 - Opis: Ślad w scene-blocks.ts (footprintOf z view.size, tabela scene-blocks.generated.ts) jest prostokątem 1,4 x 0,7 m w osiach świata, choć stół stoi obrócony o ok. 141°. Trasy tłumu trzymają 0,9 m odstępu, więc dziś tego nie widać. Poprawka wymaga map:bake. Znalezione przy G-1516.
-- Status: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Status: w PR (#1869); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 poprawka 67dacb17 (worktree agent-a084109b8cfe2f60a): ślad z obwiedni rogów pryzmatów; stół Tetsu 1,53 × 1,42 m, w3 szyb 5×5 → 8×8 (w śladzie sali). Złoty hash bez zmian. Weryfikator w toku.
 
