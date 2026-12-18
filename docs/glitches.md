@@ -4954,6 +4954,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Runda 2 18.12 (774c0066..728913f0): warstwa hurt-move.ts z klipów Male Injured (chód, bieg, wstecz), samo pochylenie w fazie kroku, lewa dłoń przy boku, ręce przy broni zostają; hurt 0,57: 37,6° średnio, do 55° w kroku. Użytkownik: zmniejszyć pochylenie o połowę. Kandydat: tools/animations --only kasuje źródła w linii Sources pliku body-clips (szuka kropki na końcu).
 - Runda 3 18.12, 35c8762c: HURT_MOVE_LEAN 0,5; hurt 0,57: 37,6/49,8° -> 18,8/24,9° (średnio/szczyt), hurt 0,29: 11,0/14,8°. Bramki 7/7, mutacje 6/6. Weryfikacja rund 2-3 zlecona.
 - Weryfikator r2-3 18.12: NIE PRZYJĘTE. Ranna celująca w ruchu trzyma broń ok. 20° poniżej celu (pistolet hurt 0,57 2,9 m/s 21,2/28,6° wobec 0,8/1,4° na c6c59768; karabin hurt 1 22,1/30,3°): pointPistol przed poseBodyFromClips, layHurtMove pochyla rig.body z rękami. Reszta bez uwag (progi 10-28° sensowne, import klipów OK, wyłączenia OK). Brak asercji głowy. Konflikt tekstowy z G-1593 (#1875) w body-pose.ts (BodyState, stateOf, linia shift), proste rozwiązanie. Runda 4 zlecona razem z G-1608 (celowanie rannej na postoju).
+- Runda 4 18.12 (4838e7a2, razem z G-1608): aimShare = drawn × wygładzone aim; w ruchu pochylenie × (1-aimShare), na postoju idleHurt bez pochylenia i skrętu przy celowaniu. Lufa w ruchu 20-21° → 0,6-1,1° (szczyt <2°), postój 13,7-26,2° → 3,5-3,9° (zdrowa 3,6-4,1°). Asercja głowy, mutacje 6/6, bramki zielone, changelog.d. body-pose.ts: tylko import i blok hurt w poseIdle (konflikt z #1875 mniejszy). Weryfikator zlecony.
 
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
@@ -5038,7 +5039,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1608 Ranna Seki na postoju celuje za nisko
 - Ważność: S3 · Zasięg: postać gracza i NPC, celowanie przy ranach
 - Opis: poseIdle z idleHurt pochyla tułów po pointPistol (body-pose.ts:128): odchyłka lufy od celu przy hurt 0,57 13,7° średnio, hurt 1 22,8° (pistolet) i 26,2° (karabin). Jest na main. Zgłoszenie weryfikatora G-1594 18.12, scratchpad v-g1594r3/.
-- Status: w naprawie
+- Status: w naprawie (fix/g1594-chod-rannej 4838e7a2; weryfikacja); wcześniej: w naprawie
 - Pakiet właściciela: engine (renderer)
 
 ### G-1609 scan:tiles na wybranych kaflach wywraca kontrakty bez Podwala
@@ -5046,6 +5047,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: scan:tiles -2_-1 -1_0 wywraca 3 rodzaje contract-* błędem no chunk podwale-1-1 among the chunks given: CORE_DISTRICTS w tools/glitch-scan/src/scan-tiles.ts nie ma dzielnicy podwale. Z kaflami Podwala (3_-1, 4_-1, 3_0, 4_0) przechodzą, bez nowych kluczy. Znalezione przez chopina-fix r5.
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-1610 Zdrowa Seki na postoju celuje kilka stopni obok celu
+- Ważność: S4 · Zasięg: postać gracza i NPC, celowanie na postoju
+- Opis: Kołysanie idle przechyla tułów po wycelowaniu rąk: odchyłka lufy od celu 10 m 3,6° (pistolet) i 4,1° (karabin) u zdrowej. Na main, przed G-1594. Znalezione w rundzie 4 G-1594 (scratchpad g1594r4).
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
