@@ -93,8 +93,19 @@ export class HeatHud implements HudPart {
   reset(): HudPatch {
     this.observers.clear();
     this.witnesses.clear();
-    this.heat = null;
-    return { heat: NO_HEAT, detection: [], lastKnown: null, searchArea: null, witnesses: [] };
+    this.heat = this.savedHeat();
+    this.heatTick = this.ctx.hooks.tick();
+    return { heat: this.heatVm(this.heatTick), detection: [], lastKnown: this.lastKnownVm(), searchArea: null, witnesses: [] };
+  }
+
+  /**
+   * The new game's heat as its last HeatChanged would have said (G-1515): a load sends none, so a
+   * game saved mid-chase would show no stars and no silhouette until the heat next changed.
+   */
+  private savedHeat(): DomainEvents["HeatChanged"] | null {
+    const h = this.ctx.hooks.domain().heat;
+    if (h.level === 0) return null;
+    return { level: h.level, previous: h.level, searching: h.searching, lastKnown: h.lastKnown, searchLeft: h.searchLeft, ...(h.faction ? { faction: h.faction } : {}) };
   }
 
   private heatVm(tick: number): HeatVm {
