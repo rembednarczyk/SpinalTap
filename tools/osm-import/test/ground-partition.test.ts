@@ -115,19 +115,19 @@ describe("the ground as a partition of the plane (ADR-0078 step 3)", () => {
     expect(overlap(out)).toBeLessThan(1e-3);
   });
 
-  it("keeps a stream's band over the lawn and the marsh it runs through, under a road over it; a pond mapped as an area stays under the lawn (G-1506)", () => {
+  it("keeps a stream's band over the lawn and the marsh it runs through, under a road and a footway over it; a pond mapped as an area stays under the lawn (G-1506)", () => {
     const meadow = box("grass", 0, 0, 100, 40);
     const brook = box("water", 0, 18.5, 100, 21.5);
     STREAM_BANDS.add(brook);
     const lane = box("road", 40, 10, 46, 30);
     const pond = box("water", 70, 2, 80, 10);
-    const flight = box("steps", 60, 17, 62, 23);
-    const ground = partitionGround([pond, brook, meadow, lane, flight], "carriageway");
+    const trail = box("footway", 60, 17, 62, 23);
+    const ground = partitionGround([pond, brook, meadow, lane, trail], "carriageway");
     expect(overlap(ground)).toBeLessThan(1e-3);
     expect(under(ground, 20, 20)).toEqual(["water"]);
     expect(under(ground, 90, 19)).toEqual(["water"]);
     expect(under(ground, 43, 20)).toEqual(["road"]);
-    expect(under(ground, 61, 20)).toEqual(["steps"]);
+    expect(under(ground, 61, 20)).toEqual(["footway"]);
     expect(under(ground, 75, 5)).toEqual(["grass"]);
     // The same band unmarked (a river's, or a mapped water area) is cut out under the lawn, as before.
     const plain = partitionGround([{ ...brook }, meadow], "carriageway");
