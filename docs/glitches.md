@@ -4706,6 +4706,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - 18.12 poprawka gotowa (worktree agent-a8e126e65cf1e7c21, 17b0e9fc+ac7d14b9): faza ze skrótu kawałka ulicy, odstęp ze spacing, bez limitów na miasto; jednorazowo: włazy 191→202, kratki 610 przestawionych, szafki 34→32. Zostają zależności z samej reguły: tabliczka na początku całej ulicy (przedłużenie ulicy ją przenosi, skok 96 m w krakowskie-0-1), wygląd latarni lit per droga OSM. Weryfikator w toku.
 - 18.12 weryfikator PRZYJĘTE (lokalność 0 różnic dla 5 dzielnic, dowód pada/przechodzi, limity bez wybuchu, cięcie BARRIER_CUTS płot 40 podzamcze-0-1 przez szafkę zamierzone). Regresje wyglądu do poprawy przed PR: pary włazów 3,3–5 m na stykach kawałków, kosze z kwiatami bez rytmu co druga latarnia; fixer w toku. Zostaje: chunki stykające się z nową dzielnicą zmieniają słupki, latarnie, drzewa z grup z punktami (osobne zjawisko).
+- 18.12 runda 2 (75e6ee92..c16cf898): włazy i kosze z kwiatami co najmniej 15 m, kosz naprzemiennie po stronach rzędu, ostatni punkt w kluczu tylko na rozwidleniach; sim 360b86b1: kosz odchodzi z latarnią zdjętą przez grę. Włazy 185 (0 par <15 m), kosze 85 (0). Ponowna weryfikacja w toku.
 
 ### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
 - Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
@@ -4815,6 +4816,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 - 18.12 kurator: właściwe przesunięcie dla wyciągu EVRF to 195,8 (NMT + wyciąg − 195,8 = y świata); 196,15 skalibrowano dla surowego NMPT KRON86 na 8 punktach jezdni.
+
+### G-1569 Kratki ściekowe dzielą fazę na rozwidleniach ulic
+- Ważność: S4 · Zasięg: 6 rozwidleń
+- Opis: props-decals-street.ts bierze klucz kratki z nazwy ulicy i pierwszego punktu, więc kawałki jednej nazwy wychodzące z jednego punktu dostają tę samą fazę (to samo, co G-1551 poprawił dla włazów); znalezione przy G-1551.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1570 Skan furniture-in-car-lane przedłuża ostatni odcinek trasy za ślepy koniec ulicy
+- Ważność: S4 · Zasięg: skan glitchy
+- Opis: Odległość od pasa aut liczona z przedłużeniem końcowego odcinka, więc element za ślepym końcem ulicy (szafka przy Słowikowskiego) wychodzi jako stojący na pasie; fałszywy alarm skanu, znaleziony przy G-1551.
+- Status: zgłoszone (18.12)
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
