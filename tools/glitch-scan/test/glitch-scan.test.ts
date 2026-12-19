@@ -64,6 +64,7 @@ import { cutOnRoadInGame } from "./cut-on-road";
 import { contractApproaches, contractSpawnsInSight } from "./contract-world";
 import { signsInNeighbours } from "./sign-neighbours";
 import { signsInCornice } from "./sign-cornice";
+import { propsInBalconies, propsInCornice, propsInDoorFrames } from "./facade-solids";
 import { DRAWN_WALLS, inBuilding, nearestWall } from "./drawn-walls";
 import { neonsOffWall } from "./neon-off-wall";
 import { lowCables } from "./cable-spans";
@@ -2617,6 +2618,12 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "tube-in-neighbour": () => signsIn([MAP_SIGN_KIND.tube]),
   /** A game neon's or the map's flat sign's plate cut by a string course or cornice sticking out of a wall past the outline (`sign-cornice.ts`, G-191). */
   "sign-in-cornice": () => signsInCornice(),
+  /** The map's wall furniture (lanterns, cameras, plates, baskets) cut by a trim band past the outline (`facade-solids.ts`, G-1672). */
+  "prop-in-cornice": () => propsInCornice(),
+  /** A flat sign or the wall furniture in a door's or a game doorway's surround (`facade-solids.ts`, G-1672). */
+  "prop-in-door-frame": () => propsInDoorFrames(),
+  /** A flat sign or the wall furniture in a portico's balcony (`facade-solids.ts`, G-1672). */
+  "prop-in-balcony": () => propsInBalconies(),
   /** A span's cable or lantern over the street (ADR-0051) under 2.5 m over the paving drawn under it, or in it (G-268). */
   "cable-low": () => lowCables().low.map((l) => ({ at: near(l.x, l.z), what: `${l.building}: ${l.clearance.toFixed(2)} m over the paving` })),
   /** The metro line on the map (ADR-0071) under a protected area or a historic building or church, sampled every 5 m (G-314, G-315). */
