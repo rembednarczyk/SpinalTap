@@ -344,3 +344,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 ### ADR-0132 etapy elementów K1–K7 (19.12, użytkownik)
 - Pytanie użytkownika: generator ma osobnym krokiem robić włosy i fryzury; co jeszcze wydzielić. Propozycja orkiestratora przyjęta („Tak, dopisz etapy do ADR i przekaż agentowi E2”): K1 włosy i fryzury, K2 dłonie, K3 ubranie warstwami (z okularami i fartuchem Moriego), K4 twarz i mimika, K5 akcesoria i implanty, K6 buty i stopy, K7 wersje dla tła.
 - Każdy element ma własne wejście z `views.svg`, własny wynik z przypisania błędu do części (E2), test i rozdział umiejętności. W E2 włosy, dłonie i ubranie są bryłami zastępczymi do progu 90%. K1–K3 przed E7, K7 przed E8. Treść etapów w ADR-0132 (commit na gałęzi E2).
+
+### G-1635 obie sondy okna w skanie (tryb nocny, 19.12)
+- Weryfikator: sonda `windowHits` z `kind` nie łapie szyby zamienionej na lakier ani odwróconej. Wybór rekomendowany (weryfikatora): skan puszcza obie sondy, starą sedana i nową z `kind`; na HEAD obie puste, baza bez zmian. Poprawka na gałęzi ADR-0131 razem z G-1643 i G-1639.

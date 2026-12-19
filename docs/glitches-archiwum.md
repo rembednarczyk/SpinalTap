@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1610 Zdrowa Seki na postoju celuje kilka stopni obok celu
+- Ważność: S4 · Zasięg: postać gracza i NPC, celowanie na postoju
+- Opis: Kołysanie idle przechyla tułów po wycelowaniu rąk: odchyłka lufy od celu 10 m 3,6° (pistolet) i 4,1° (karabin) u zdrowej. Na main, przed G-1594. Znalezione w rundzie 4 G-1594 (scratchpad g1594r4).
+- Status: naprawione (19.12, 1878 scalony); wcześniej: w PR (#1878); wcześniej: w naprawie (gotowe na gałęzi fix/g1610-celowanie-idle 07dc6613, weryfikator PRZYJĘTE 19.12; czeka na PR; pytanie: ranna przy celowaniu traci boczne pochylenie 5,1° → 0°); wcześniej: w naprawie (gotowe na gałęzi fix/g1610-celowanie-idle 07dc6613; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1610-gates); wcześniej: zgłoszone
+- Pakiet właściciela: engine (renderer)
+- Naprawa 19.12: poseIdle obracał tułów o ok. 4° po wycelowaniu rąk; przy celowaniu tułów wraca do obrotu celowania. Odchyłka 10 m: Seki pistolet 3,43 → 0,83°, karabin 4,02 → 0,52°, ranna 0,6-0,8°, NPC 0,3-0,55°. Mutacje 4/4, bramki 7/7.
+
 ### G-1633 Szczeliny i skoki chodników po złożeniu G-1546/T-424 z G-1350 i #1844
 - Ważność: S4 · Zasięg: Podzamcze (Al. Tysiąclecia, Lubartowska, Plac Zamkowy), Podwale (Al. Unii), Czechówka i Niecała (Al. Solidarności), Krakowskie (Bernardyńska, Cicha, Karmelicka)
 - Opis: Scalenie main do chopina-fix (0b2dc53e): ok. 72 klucze chodników poza Chopiną (sidewalk-gap 16, sidewalk-width-jump 13, sidewalk-step 13 i inne) z połączenia przedłużeń osi G-1546/T-424 z gałęzi z szerokościami G-1350 i #1844 z main. Klucze przyjęte do bazy z tym wpisem (baza w scaleniu: +159/-175). Lista: scratchpad chopina-main-scan-nowe.txt.

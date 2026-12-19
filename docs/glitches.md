@@ -4925,13 +4925,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools
 - Naprawa 19.12: contract-* tworzą Simulation nad WORLD_CHUNKS, a plan gruntu wskazuje chunk każdego pomostu (podwale-1-1 w 4_0, czechowka-0-1 w 0_1); PLANNED_CHUNKS z GROUND_PLAN_TABLE, loadTiles zawsze wczytuje ich kafle. Pełny skan 7025 → 7025 kluczy. Dowód, mutacje 4/4, bramki 7/7. Bez weryfikatora (narzędzie).
 
-### G-1610 Zdrowa Seki na postoju celuje kilka stopni obok celu
-- Ważność: S4 · Zasięg: postać gracza i NPC, celowanie na postoju
-- Opis: Kołysanie idle przechyla tułów po wycelowaniu rąk: odchyłka lufy od celu 10 m 3,6° (pistolet) i 4,1° (karabin) u zdrowej. Na main, przed G-1594. Znalezione w rundzie 4 G-1594 (scratchpad g1594r4).
-- Status: w PR (#1878); wcześniej: w naprawie (gotowe na gałęzi fix/g1610-celowanie-idle 07dc6613, weryfikator PRZYJĘTE 19.12; czeka na PR; pytanie: ranna przy celowaniu traci boczne pochylenie 5,1° → 0°); wcześniej: w naprawie (gotowe na gałęzi fix/g1610-celowanie-idle 07dc6613; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1610-gates); wcześniej: zgłoszone
-- Pakiet właściciela: engine (renderer)
-- Naprawa 19.12: poseIdle obracał tułów o ok. 4° po wycelowaniu rąk; przy celowaniu tułów wraca do obrotu celowania. Odchyłka 10 m: Seki pistolet 3,43 → 0,83°, karabin 4,02 → 0,52°, ranna 0,6-0,8°, NPC 0,3-0,55°. Mutacje 4/4, bramki 7/7.
-
 ### G-1611 Chodnik spoza wysepek leży na zieleni z nakładki ortofoto w ok. 270 miejscach
 - Ważność: S4 · Zasięg: cała mapa, nawierzchnia chodników
 - Opis: Ogólna wersja kontroli zieleni pod chodnikiem daje 288 miejsc przed G-1605 i 273 po. Część to zapewne trawniki przy chodnikach albo drzewa nad chodnikiem w ortofoto. Do triage próbką z kuratorem. Znalezione przy G-1605 (scratchpad g1605-raport.md).
@@ -5060,14 +5053,16 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1635 Sonda windowHits ma stałe kierunki okna sedana i daje fałszywe trafienie na cyber
 - Ważność: S4 · Zasięg: test vehicle-closeup-window, veh-cyber-hi
 - Opis: Weryfikacja G-1627: 3 promienie sondy (az. 59/45/35,5°, el. 7,3/8,0/3,3° z oka x -0,449 y 1,62 z -0,306) trafiają w lakier ramy x ±0,68 y 1,65; za nim nie ma szyby. Przed G-1627 sonda widziała ulicę tylko przez dziurę w skorupie. Sonda powinna sprawdzać tylko promienie, które bez kabiny przechodzą przez szybę. Klucz 758b849f w bazie (cały cyber wyciszony) do zastąpienia tą poprawką.
-- Status: w naprawie (gałąź ADR-0131 d77fa154: sonda po faktycznych szybach, klucz cyber usunięty z bazy; weryfikacja razem z G-1636); wcześniej: potwierdzone
+- Status: częściowo (obie sondy w skanie); wcześniej: w naprawie (gałąź ADR-0131 d77fa154: sonda po faktycznych szybach, klucz cyber usunięty z bazy; weryfikacja razem z G-1636); wcześniej: potwierdzone
 - Pakiet właściciela: engine (test)
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Usunięcie klucza słuszne, ale sonda z kind jest słabsza: nie łapie szyby zamienionej na lakier, odwróconej (G-1104) ani body przed szybą. Do zrobienia: w tools/glitch-scan/test/vehicle-pieces.ts:231 puszczać obie sondy (stare promienie sedana i nowe z kind); na HEAD obie dają []. Dane: scratchpad v-g1635-sonda.txt.
 
 ### G-1636 Hovercar cyber bez szyby bocznej na wysokości oka kierowcy
 - Ważność: S4 · Zasięg: veh-cyber-hi, kabina (ADR-0131 etap 3)
 - Opis: Weryfikacja G-1627: z fotela kierowcy wokół jest tylko ciemne wyłożenie, ulica widoczna pasami przy elewacji 25-40° i nisko z tyłu; kula 13 140 promieni: 2909 przez szyby. Decyzja o bryle (czy cyber ma mieć okno boczne na wysokości oka).
 - Status: w naprawie (gałąź ADR-0131 b0b1f406, 3dca50f9; weryfikacja razem z G-1635); wcześniej: w naprawie (gałąź ADR-0131, glitch-fixer 19.12; g1636-gates); wcześniej: potwierdzone (decyzja użytkownika 19.12: dodać okno boczne na wysokości oczu kierowcy; gałąź ADR-0131 po G-1635); wcześniej: zgłoszone
 - Pakiet właściciela: tools (city_vehicle)
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Oko kierowcy (y 1,62) w środku szyby 1,393–1,832; sha256 zgodne w dwóch wypiekach; budżet 90,1%; dowód pada bez zmiany. Uwagi: okno tylko w zbliżeniu (dalekie veh-cyber.glb = G-1639), changelog obiecuje „z ulicy” za dużo; opis commita 20+19 trójkątów, jest 14+15; 3dca50f9 przeformatował cały plik testu.
 
 ### G-1637 Spec vehicle-shots nie wczytuje zbliżenia veh-cyber-hi
 - Ważność: S4 · Zasięg: e2e vehicle-shots
@@ -5105,6 +5100,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezione przy G-1633: południowa strona Mełgiewskiej nie ma chodnika, jezdnia dochodzi do trawy; z przedłużeniami osi i bez; w HEAD chopina-fix gołe komórki przy krawędzi jezdni. Do sprawdzenia z OSM (sidewalk=*) i ortofoto.
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
+
+### G-1643 Zbliżenie cyber: widok kierowcy na wprost zasłonięty ciemną płaszczyzną od deski w górę
+- Ważność: S3 · Zasięg: veh-cyber-hi, widok kierowcy
+- Opis: Weryfikator G-1636 (vehicle-shots, Chrome): od G-1627 prawie cały kadr kierowcy na wprost zasłania ciemna płaszczyzna od deski do góry; zrzut przed G-1636 cały czarny, zrzut G-1624-po był czysty. Wygląda na brak przedniej szyby na wysokości oczu (jak G-1636 z boku). Sonda okna sprawdza tylko bok (az 10–170°). Zrzuty: scratchpad v-g1636-shots/.
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicle)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
