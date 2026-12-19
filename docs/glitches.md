@@ -5076,7 +5076,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1636 Hovercar cyber bez szyby bocznej na wysokości oka kierowcy
 - Ważność: S4 · Zasięg: veh-cyber-hi, kabina (ADR-0131 etap 3)
 - Opis: Weryfikacja G-1627: z fotela kierowcy wokół jest tylko ciemne wyłożenie, ulica widoczna pasami przy elewacji 25-40° i nisko z tyłu; kula 13 140 promieni: 2909 przez szyby. Decyzja o bryle (czy cyber ma mieć okno boczne na wysokości oka).
-- Status: w naprawie (gałąź ADR-0131, glitch-fixer 19.12; g1636-gates); wcześniej: potwierdzone (decyzja użytkownika 19.12: dodać okno boczne na wysokości oczu kierowcy; gałąź ADR-0131 po G-1635); wcześniej: zgłoszone
+- Status: w naprawie (gałąź ADR-0131 b0b1f406, 3dca50f9; weryfikacja razem z G-1635); wcześniej: w naprawie (gałąź ADR-0131, glitch-fixer 19.12; g1636-gates); wcześniej: potwierdzone (decyzja użytkownika 19.12: dodać okno boczne na wysokości oczu kierowcy; gałąź ADR-0131 po G-1635); wcześniej: zgłoszone
 - Pakiet właściciela: tools (city_vehicle)
 
 ### G-1637 Spec vehicle-shots nie wczytuje zbliżenia veh-cyber-hi
@@ -5084,12 +5084,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: G-1624 i G-1627 nie mają zrzutów cyber z bliska: spec pokazuje tylko wersję bliską z dystansu. Znalezione przez autora i weryfikatora G-1627.
 - Status: zgłoszone
 - Pakiet właściciela: e2e
+- 19.12 G-1636: kabinę cyber z bliska spec wczytuje (cyber-wnetrze-dzien, cyber-wnetrze-bok-dzien), ujęć z zewnątrz nie (pokazuje wersję daleką).
 
 ### G-1638 Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przodem w pasie aut
 - Ważność: S4 · Zasięg: rondo Dmowskiego, Al. Unii Lubelskiej
 - Opis: Przy G-1631 (chopina-fix 74220c98): koniec pasa trolejbusu Al. Unii Lubelskiej przy rondzie Dmowskiego ma przód pojazdu w pasie aut; przewód w OSM idzie dalej przez rondo, ale rondo nie ma pasa trolejbusu (rodzina G-1614: TROLLEY_RINGS).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1639 Wersja daleka veh-cyber.glb bez okna bocznego: bok owiewki zmienia się z lakieru na szybę przy przełączeniu na zbliżenie
+- Ważność: S4 · Zasięg: veh-cyber.glb / veh-cyber-hi.glb
+- Opis: Po G-1636 (b0b1f406) zbliżenie cyber ma szybę boczną na wysokości oczu (1,39-1,84 m), a wersja daleka ma tam lakier. Decyzja w trybie nocnym (rekomendowana): dodać okno także w veh-cyber.glb, spójnie z decyzją użytkownika o oknie.
+- Status: potwierdzone
+- Pakiet właściciela: tools (city_vehicle)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

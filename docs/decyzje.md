@@ -327,3 +327,6 @@ Weryfikator: winna sonda (stałe kierunki okna sedana), nie geometria. Opcja rek
 
 ### G-1636 okno boczne cyber (19.12)
 Użytkownik: „Tak, dodaj cyber okno boczne na wysokości oczu”. Hovercar cyber dostaje szybę boczną na wysokości oka kierowcy (ADR-0131, gałąź vehicle closeups), po poprawce sondy G-1635.
+
+### G-1639 okno boczne także w wersji dalekiej cyber (tryb nocny, 19.12)
+Po G-1636 zbliżenie ma szybę boczną, wersja daleka lakier, więc bok zmienia się przy przełączeniu. Opcja rekomendowana: dodać okno także w `veh-cyber.glb`, spójnie z decyzją użytkownika „dodaj cyber okno boczne na wysokości oczu”.
