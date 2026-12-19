@@ -1488,7 +1488,7 @@ Decyzje z 7 dni do 18.12 (103):
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
 - T-404 · Nabrzeże, nabrzeze-1-1 (kafel 10_1): rów w995914397 (`waterway=stream`), (2591;… · celowe
 - T-405 · Krakowskie (−86,8; 124) krakowskie-0-1, (24,8; 62,6) krakowskie-1-1; Czechówka… · do poprawy w PR #1824
-- T-406 · Czechówka, Dolina Czechówki: czechowka-0-1, czechowka-1-1, czechowka-1-0 (kafle… · do poprawy
+- T-406 · Czechówka, Dolina Czechówki: czechowka-0-1, czechowka-1-1, czechowka-1-0 (kafle… · poprawione
 - T-407 · Podwale, Aleja Unii Lubelskiej w227651579, jezdnia wschodnia przed skrzyżowanie… · poprawione
 - T-408 · Podwale, Aleja Unii Lubelskiej w216204918 na południe od Podwala (965–993; −349… · do poprawy
 - T-409 · Podwale, Aleja Unii Lubelskiej, jezdnia wschodnia przy pasie dzielącym: lewa kr… · do poprawy
@@ -1497,4 +1497,4 @@ Decyzje z 7 dni do 18.12 (103):
 - T-412 · Czechówka, Szewska w177535720 przy chodniku w1054482092 (x 375–421, z 218–264),… · do poprawy, G-1351
 - T-413 · Czechówka, Podzamcze, Podwale: 13 słupków grupy planu `stops.bus-stop` (kafle 0… · celowe
 - T-419 · Krakowskie i Podzamcze, trzy drzewa reguły wysokości GUGiK (PR #1824, G-267): (… · celowe
-- T-429 · Nabrzeże, Mełgiewska, jezdnia na wschód w172992308 i w849891711, od zachodniego… · do poprawy
+- T-420 · Czechówka, Dolina Czechówki przy al. Solidarności: czechowka-0-1, czechowka-1-1… · poprawione

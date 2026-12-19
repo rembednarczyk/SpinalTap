@@ -1,0 +1,16 @@
+{
+ "id": "cyberpunk",
+ "about": "Seki's world (ADR-0132 pkt 4): a broader build, visor, arm implant, jacket with a standing collar, heavy boots, a sling bag; dark bases with neon accents.",
+ "proportions": {
+  "torso": {"length": 1.0, "girth": 1.04},
+  "arm": {"length": 1.0, "girth": 1.04},
+  "leg": {"length": 1.0, "girth": 1.03},
+  "foot": {"length": 1.04, "girth": 1.06}
+ },
+ "parts": ["visor", "implant", "jacket", "jacket_collar", "boot", "boot_shaft", "bag"],
+ "variants": {
+  "visor": [{"sources": [["head", 0.44, 0.58]], "sector": [-70, 70]}, {"sources": [["head", 0.40, 0.64]], "sector": [-95, 95]}],
+  "jacket": [{"thickness_mm": 12}, {"thickness_mm": 16}]
+ },
+ "palette": {"skin": "#d9ad8a", "hair": "#2a2233", "top": "#1d1f2b", "bottom": "#23262d", "shoes": "#15161c", "accessory": "#19e6d4", "eye": "#ff2f92", "brow": "#2a2233"}
+}

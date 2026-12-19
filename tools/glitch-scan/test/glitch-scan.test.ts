@@ -25,7 +25,7 @@ import { patrolChecks } from "./patrol-pieces";
 import { deckPaint, mapGround } from "./deck-paint";
 import { drawnPieces, pavingOverlapSteps } from "./paving-overlap";
 import { grassUnderPavingFindings } from "./grass-under-paving";
-import { cityWaterWorld, waterUnderGrass } from "./water-under-grass";
+import { cityStreamWorld, cityWaterWorld, streamHidden, waterUnderGrass } from "./water-under-grass";
 import { groundRingSelfCross, groundStripGap, groundStripOverlap, stripRaster } from "./ground-strips";
 import { entrancesWithoutDoor } from "./entrance-no-door";
 import { osmBollardLineMissing, osmFurnitureMissing } from "./osm-furniture";
@@ -2807,6 +2807,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "paving-coplanar": () => pavingCoplanar(mapGround(WORLD_SCENERY)),
   /** A point of a 0.5 m grid (0.25 m²) of the map data's water the import lays as grass: the Bystrzyca by Nabrzeże (T-295, `water-under-grass.ts`). */
   "water-under-grass": () => waterUnderGrass(cityWaterWorld(SOURCE_OSM)),
+  /** A metre of a stream's line on the surface the import lays as grass, its band cut out under a lawn or a marsh: the Czechówka (G-1506, `water-under-grass.ts`). */
+  "stream-hidden": () => streamHidden(cityStreamWorld(SOURCE_OSM)),
   /** A drawn lawn with over 20 m² of it under a square's or a cobbled area's paving, which lies over it: Plac Litewski's lawns (G-421, `grass-under-paving.ts`). */
   "grass-under-paving": () => grassUnderPavingFindings(WORLD_SCENERY),
   /** A lawn or a bed the curator added to the map with under half of it green on the orthophoto cover (G-627, `added-grass.ts`). */

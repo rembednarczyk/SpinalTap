@@ -36,7 +36,7 @@ const LOOKS = [
 ] as const;
 const props = LOOKS.reduce(
   (p, l) => mergeCityProps(p, parseCityProps(fileOf(`vehicles/${l.key}.glb`))),
-  mergeCityProps(parseCityProps(fileOf("city-props.glb")), parseCityProps(fileOf("vehicle-props.glb"))),
+  mergeCityProps(parseCityProps(fileOf("city-props.glb")), mergeCityProps(parseCityProps(fileOf("vehicle-props.glb")), parseCityProps(fileOf("vehicles/veh-koziol-hi.glb")))),
 );
 const has = (k: string) => kit.models.has(k) || props.models.has(k);
 type VehicleView = Extract<ViewDescriptor, { kind: "vehicle" }>;
