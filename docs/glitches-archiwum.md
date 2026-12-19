@@ -2,6 +2,95 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1643 Zbliżenie cyber: widok kierowcy na wprost zasłonięty ciemną płaszczyzną od deski w górę
+- Ważność: S3 · Zasięg: veh-cyber-hi, widok kierowcy
+- Opis: Weryfikator G-1636 (vehicle-shots, Chrome): od G-1627 prawie cały kadr kierowcy na wprost zasłania ciemna płaszczyzna od deski do góry; zrzut przed G-1636 cały czarny, zrzut G-1624-po był czysty. Wygląda na brak przedniej szyby na wysokości oczu (jak G-1636 z boku). Sonda okna sprawdza tylko bok (az 10–170°). Zrzuty: scratchpad v-g1636-shots/.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools (city_vehicle)
+- Naprawione 82184464: przód kopuły owiewki szkłem (WINDSCREEN); sonda patrzy też na wprost (21 promieni, przez karoserię 18 → 0); dowód i mutacje 3/3. Czeka na weryfikatora.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
+
+### G-1639 Wersja daleka veh-cyber.glb bez okna bocznego: bok owiewki zmienia się z lakieru na szybę przy przełączeniu na zbliżenie
+- Ważność: S4 · Zasięg: veh-cyber.glb / veh-cyber-hi.glb
+- Opis: Po G-1636 (b0b1f406) zbliżenie cyber ma szybę boczną na wysokości oczu (1,39-1,84 m), a wersja daleka ma tam lakier. Decyzja w trybie nocnym (rekomendowana): dodać okno także w veh-cyber.glb, spójnie z decyzją użytkownika o oknie.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: tools (city_vehicle)
+- Naprawione 911f1941: veh-cyber.glb szkli boki i przód owiewki jak zbliżenie (196 568 → 199 928 B); dowód. Czeka na weryfikatora.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
+
+### G-1636 Hovercar cyber bez szyby bocznej na wysokości oka kierowcy
+- Ważność: S4 · Zasięg: veh-cyber-hi, kabina (ADR-0131 etap 3)
+- Opis: Weryfikacja G-1627: z fotela kierowcy wokół jest tylko ciemne wyłożenie, ulica widoczna pasami przy elewacji 25-40° i nisko z tyłu; kula 13 140 promieni: 2909 przez szyby. Decyzja o bryle (czy cyber ma mieć okno boczne na wysokości oka).
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (gałąź ADR-0131 b0b1f406, 3dca50f9; weryfikacja razem z G-1635); wcześniej: w naprawie (gałąź ADR-0131, glitch-fixer 19.12; g1636-gates); wcześniej: potwierdzone (decyzja użytkownika 19.12: dodać okno boczne na wysokości oczu kierowcy; gałąź ADR-0131 po G-1635); wcześniej: zgłoszone
+- Pakiet właściciela: tools (city_vehicle)
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Oko kierowcy (y 1,62) w środku szyby 1,393–1,832; sha256 zgodne w dwóch wypiekach; budżet 90,1%; dowód pada bez zmiany. Uwagi: okno tylko w zbliżeniu (dalekie veh-cyber.glb = G-1639), changelog obiecuje „z ulicy” za dużo; opis commita 20+19 trójkątów, jest 14+15; 3dca50f9 przeformatował cały plik testu.
+- weryfikator: PRZYJĘTE (2c7be482)
+
+### G-1635 Sonda windowHits ma stałe kierunki okna sedana i daje fałszywe trafienie na cyber
+- Ważność: S4 · Zasięg: test vehicle-closeup-window, veh-cyber-hi
+- Opis: Weryfikacja G-1627: 3 promienie sondy (az. 59/45/35,5°, el. 7,3/8,0/3,3° z oka x -0,449 y 1,62 z -0,306) trafiają w lakier ramy x ±0,68 y 1,65; za nim nie ma szyby. Przed G-1627 sonda widziała ulicę tylko przez dziurę w skorupie. Sonda powinna sprawdzać tylko promienie, które bez kabiny przechodzą przez szybę. Klucz 758b849f w bazie (cały cyber wyciszony) do zastąpienia tą poprawką.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: częściowo (obie sondy w skanie); wcześniej: w naprawie (gałąź ADR-0131 d77fa154: sonda po faktycznych szybach, klucz cyber usunięty z bazy; weryfikacja razem z G-1636); wcześniej: potwierdzone
+- Pakiet właściciela: engine (test)
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Usunięcie klucza słuszne, ale sonda z kind jest słabsza: nie łapie szyby zamienionej na lakier, odwróconej (G-1104) ani body przed szybą. Do zrobienia: w tools/glitch-scan/test/vehicle-pieces.ts:231 puszczać obie sondy (stare promienie sedana i nowe z kind); na HEAD obie dają []. Dane: scratchpad v-g1635-sonda.txt.
+- 19.12 bed41e0e/faf594a3 na gałęzi ADR-0131: skan woła closeUpWindow (obie sondy), test na veh-cyber-hi (odwrócone, zamalowane, podszycie za okiem), mutacje 2/2. Zostaje: część body przed szybą nie łapana; test nie przechodzi przez całe closeUpChecks.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
+
+### G-1627 Hovercar cyber: z oka kierowcy poziomo widać na zewnątrz przez lakierowaną ramę owiewki
+- Ważność: S4 · Zasięg: veh-cyber-hi, widok z fotela, kąty 0..±20°
+- Opis: Po G-1624: przy patrzeniu poziomo z oka (kąty -10..20°) ok. 18 promieni wychodzi przez ramę owiewki i tył za z=-1,0 m. Rama nieprzezroczysta, szyby etapu 3 ADR-0131 jej nie zakryją; openRays nie sprawdza tych kątów. Liczba 18 od autora, niesprawdzona przez weryfikatora.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (PRZYJĘTE Z UWAGAMI, gałąź ADR-0131 4621a1ff; klucz okna 758b849f do zastąpienia poprawką sondy G-1634); wcześniej: w naprawie (gałąź ADR-0131 4621a1ff; weryfikacja po wolnym slocie); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone
+- Pakiet właściciela: tools (modele aut)
+
+### G-1625 Wersja telefonowa hovercara rozciągnięta wszerz o 11%
+- Ważność: S4 · Zasięg: veh-cyber (ruch), renderer
+- Opis: Model 1,93 m szerokości ze środkiem przesuniętym o 3 cm; renderer rozciąga do 2,14 m, x sięga 1,10 przy granicy bryły 1,09 (vehicle-off-body w bazie skanu, traffic cyber-hover:veh-cyber). Znalezione przy G-1612.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 3b457594: szerokość 2,14 → 1,955 m; weryfikator w toku); wcześniej: zgłoszone
+- Pakiet właściciela: engine (renderer)
+
+### G-1624 Zbliżenie hovercara cywilnego otwarte wokół oka kierowcy
+- Ważność: S3 · Zasięg: veh-cyber-hi, widok z fotela
+- Opis: Skan vehicle-closeup-cabin-open (po G-1612): 16 z 48 promieni z oka kierowcy wychodzi z kabiny — 12 w górę (dach 0,25 m nad okiem, ściany tylko na zewnątrz), 4 w dół i w bok przez burtę na 1,3-1,4 m. Wzorzec G-1106. Klucz w bazie skanu (closeup cyber-hover:veh-cyber-hi).
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 8e59ddd8: promienie z oka 16/48 → 0; weryfikator w toku); wcześniej: zgłoszone
+- Pakiet właściciela: engine (renderer) / tools (modele aut)
+- Poboczne autora: poziomo z oka 18 promieni wychodzi przez lakierowaną ramę owiewki i tył za z=-1,0 m (sprawa szyb etapu 3 ADR-0131, openRays nie sprawdza); szczelina 4 cm podłoga/przegroda zakryta.
+
+### G-1612 Skan glitchy nie wczytuje veh-cyber.glb
+- Ważność: S4 · Zasięg: narzędzie glitch-scan, kontrole brył aut (hovercar cywilny)
+- Opis: Kontrole brył i zbliżeń aut w skanie nie ładują veh-cyber.glb, więc hovercar cywilny (i od ADR-0131 E2 jego zbliżenie veh-cyber-hi) nie jest sprawdzany. Znalezione przy ADR-0131 etap 2 (19.12).
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi feat/adr0131-vehicle-closeups-glb 7dbfdb4f, bramki 7/7; razem z ADR-0131 czeka na PR); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb; g1612-gates); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- Przyczyna: vehicle-pieces.ts miał listy brył i plików na sztywno (bez cyber-hover i veh-cyber); teraz z VEHICLE_VARIANTS. Skan w cyber: zawis wersji telefonowej 0,41 m przy 0,35 obsłużony w kontroli (hover do +8 cm); vehicle-off-body i vehicle-closeup-cabin-open dla cyber przyjęte do bazy z rejestrem G-1622, G-1623.
+
+### G-1558 Środek siedziska Kozła GT w kolorze wykładziny zamiast skóry
+- Ważność: S4 · Zasięg: veh-koziol-hi, widok przez otwarte drzwi
+- Opis: Zrzut taxi przez otwarte drzwi (weryfikacja ADR-0131 E1c, scratchpad v-e1c3-shots/zoom-drzwi.png): środek siedziska szary jak wykładzina, brązowe tylko boczki. Może odwrócona albo odrzucona ściana góry (m.strip(..., _v(0,-1,0)) w _seat w tools/city_vehicle_cabin.py), może cień; sprawdzić inne kabiny z cabin().
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (PRZYJĘTE, gałąź ADR-0131 58c930be; PR przy <8); wcześniej: w naprawie (gałąź ADR-0131 58c930be; weryfikacja po wolnym slocie); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
+### G-1557 Poza jazdy: stopy kierowcy 1 cm pod biodrami
+- Ważność: S3 · Zasięg: poza Driving (decyzja 3.12), car-seat-model, sonda seatFaults
+- Opis: Kostki w pozie z 3.12 na 0,318 m przy biodrach 0,33 m; w prawdziwym aucie pięta 15–20 cm pod biodrem. Przez to car-seat-model wymaga podłogi 0,2–0,2156 m, a sonda seatFaults poniżej 0,18 m: nie da się spełnić obu, część podłogowa G-1106 zostaje otwarta. Propozycja weryfikatora ADR-0131 E1: car-seat-model mierzy podłogę pod stopami i porównuje z górą siedziska; podłoga pod siedziskiem ok. 0,17 m, siedzisko ok. 0,20 m. Zmiana pozy wymaga decyzji użytkownika (poza z 3.12).
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (kabiny gotowe na gałęzi feat/adr0131-vehicle-closeups-glb 8ddf23af, weryfikator PRZYJĘTE r2 19.12; razem z ADR-0131 1a+E2 czeka na PR); wcześniej: w naprawie (19.12, ADR-0131 runda kabin na feat/adr0131-vehicle-closeups-glb); wcześniej: później (18.12, z etapem 2 ADR-0131); wcześniej: zablokowane (18.12, decyzja użytkownika A/B/C); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- 18.12 decyzja użytkownika: obniżyć stopy w pozie Driving.
+- 18.12 pomiar (scratchpad g1557/): poza w packages/engine/src/renderer/clips/car-seat-pose.ts leg(), udo 10° w górę, goleń 8°; pięta dziś 7,8 cm pod biodrem. Pięta 15–20 cm (goleń 16–22°) wchodzi 2–8 cm w podłogi Kozła, Datsuna (0,21 m), Porsche i Tessena (rampa pedałów). Warianty: A goleń 16–22° + przebudowa 4 kabin (podłoga 0,13–0,15, siedzisko 0,19–0,20, rampa za piętą), B udo 22–25° w górę, C goleń 12° (pięta 11 cm, mieści się dziś). Czeka na decyzję użytkownika. Poboczne: pośladki 2–4,6 cm w siedziskach Porsche sedan, Datsuna, Kozła #1864 sedan/taxi; stopy w podłodze Kozła van 0,5 cm i delivery 4,6 cm na main.
+- 18.12 decyzja użytkownika: pięta 15–20 cm razem z przebudową 4 kabin (Kozioł, Datsun, Porsche, Tessen) w etapie 2 ADR-0131; do tego czasu poza bez zmian.
+- Runda kabin 19.12 (feat/adr0131-vehicle-closeups-glb 9042610f): goleń -19°, podłogi Kozioł/Porsche/Datsun/Tessen/cyber obniżone (pięta 17,5 cm pod biodrem), seatFaults 0 poza Kozłem w nadwoziu delivery (baza skanu 5 → 1); wycięte blacha podłogi Datsuna i 45 trójkątów podwozia cyber. Bramki 7/7, dowód, mutacje 4/4. Weryfikator zlecony.
+
+### G-1522 Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
+- Ważność: S3 · Zasięg: e2e npr-perf, budowa Zielona 5A w TPP
+- Opis: PR #1841: npr-perf 'the building site at Zielona 5A in TPP stays within the perf budget' 186 wywołań rysowania przy budżecie 184 (main zielone). Poprawka w geometrii/materiałach pasów cieków (scalić z istniejącą siatką gruntu), bez podnoszenia budżetu.
+- Status: naprawione (19.12, 1841 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- 18.12 fixer: woda komórki poza zasięgiem mgły (waterReach 2,5/gęstość), 8984de04 w #1841; lokalnie 181→179 wywołań; oczekiwane w CI 186→184 (bez zapasu). Weryfikator w toku. Znalezisko: map-ground rysowany do 650 m przy pełnej mgle od ok. 357 m (ta sama oszczędność).
+
+### G-1506 Ciek pod trawą znika z kafli (Czechówka)
+- Ważność: S3 · Zasięg: czechowka-0-1, czechowka-1-1, czechowka-1-0, podwale-1-1
+- Opis: T-406 (kurator, cieki BDOT): partitionGround (ground-partition.ts, SURFACE_LIFT) wycina pas wody cieku spod landuse=grass (w1257512566, w1257512567) i natural=wetland (w338034666): w50733059 ma 10 m wody z ok. 404 m, w173070506 0 m z 50 m. W rzeczywistości strumień na powierzchni 3 m (BDOT 26780F24-26F6), OSM bez tunnel/covered. Kontrola: w40107880 bez trawy jest wodą na całej długości. Oczekiwane: pas cieku nad trawą (ranga wody z linii przed trawą). Proponowana kontrola skanu stream-hidden (baza 4 klucze, ok. 450 m). Stan ten sam na main 3be68373.
+- Status: naprawione (19.12, 1841 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12: kurator ZGODNE, PR #1841. Uwaga nieblokująca: buriedStream działa na całą linię cieku przecinającego FILL_CLEARED (dziś tylko rów W-3). T-404 tej gałęzi i T-406 z #1839 do uzgodnienia przy scaleniu.
+
 ### G-1504 Słupki przystanków planu poza chodnikiem: Nabrzeże na trawie, Brama Krakowska 04 na gołej ziemi
 - Ważność: S4 · Zasięg: przystanki Lublina
 - Opis: 18 słupków planu stoi na węzłach OSM, nie przy krawędzi jezdni; dwa nie na chodniku: Nabrzeże (2676; 388,7) na trawie i Brama Krakowska 04 na gołej ziemi. Reguła withStopSigns (BDOT etap 2) dotyczy tylko przystanków bez słupka. Znalezisko poboczne BDOT etap 2.
