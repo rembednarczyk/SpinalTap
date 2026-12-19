@@ -236,6 +236,15 @@ export interface VehicleTemplates {
   readonly closeUp?: string;
 }
 
+/** Each swatch's colour on a body in a paint (an index into PAINTS): its look's livery, the trolleybus's, else the paint. */
+const tints = (model: VehicleModel, paint: number, livery?: VehicleVariant["livery"]) => {
+  const color = PAINTS[paint] ?? PAINTS[0];
+  return (swatch: string): string => livery?.[swatch] ?? (model === "trolleybus" ? (TROLLEY_LIVERY[swatch] ?? color) : color);
+};
+
+/** The trolleybus's roof gear and booms, added to its near version and its close-up. */
+const gearOf = (data: CityKitData, model: VehicleModel) => (model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data, GEAR_FIT.model) : undefined);
+
 /**
  * The near and far geometry of a model in a paint (index into PAINTS), in the look given; null for
  * a car the kit lacks. A look's model missing from the props falls back to the kit's car (or the
@@ -251,9 +260,8 @@ export const vehicleTemplates = (
   const props = look.props ?? null;
   const key = look.variant?.key;
   const fromProps = (k: string): KitModel | undefined => (props && key !== undefined ? props.data.models.get(k) : undefined);
-  const livery = look.variant?.livery;
-  const tintOf = (swatch: string): string => livery?.[swatch] ?? (model === "trolleybus" ? (TROLLEY_LIVERY[swatch] ?? color) : color);
-  const gear = model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data, GEAR_FIT.model) : undefined;
+  const tintOf = tints(model, paint, look.variant?.livery);
+  const gear = gearOf(data, model);
   const nearModel = (look.lite ? fromProps(`${key}-lite`) : undefined) ?? fromProps(key ?? "");
   const near = props && nearModel ? propsVehicle(props, nearModel, model, tintOf, gear) : model === "trolleybus" ? trolleybus(data) : kitCar(data, model, color);
   const farModel = fromProps(`${key}-far`);
@@ -269,11 +277,12 @@ export const vehicleTemplates = (
 /**
  * The close-up of a look from its own file (`city/vehicles/<look>-hi.glb`, loaded when needed, 4.12),
  * fitted to the body in a paint (an index into PAINTS, or its look's `livery.paint`: Tessen's navy), as
- * `vehicleTemplates` fits one of the props; null when the file lacks it.
+ * `vehicleTemplates` fits one of the props: on the palette (the trolleybus's and the civilian hovercar's,
+ * ADR-0131 stage 2) each swatch tinted as its near version, the trolleybus's gear on its roof; null when
+ * the file lacks it.
  */
 export const closeUpTemplate = (data: CityKitData, file: CityProps, name: string, model: VehicleModel, paint: number, livery?: VehicleVariant["livery"]): VehicleTemplate | null => {
   const m = file.models.get(name);
   if (!m) return null;
-  const color = livery?.paint ?? PAINTS[paint] ?? PAINTS[0];
-  return propsVehicle({ data: file, uvs: kitUvs(file, data) }, m, model, () => color);
+  return propsVehicle({ data: file, uvs: kitUvs(file, data) }, m, model, tints(model, paint, livery), gearOf(data, model));
 };

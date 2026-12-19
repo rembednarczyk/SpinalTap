@@ -1,0 +1,18 @@
+{
+  "opis": "G-1538: komórki stałej kamery po jej ruchu w plastrach klatki, na stojącej całością; strażniki ścieżki within z plastrem (pierwszej klatki tytułu przed wyborem nazw pilnuje teraz też brak ruchu: mutacja names.focused w sliced jest dla stałej kamery równoważna)",
+  "testy": ["packages/engine/test/renderer-preview-city.test.ts", "packages/engine/test/cell-queue-within.test.ts", "packages/engine/test/renderer-title-city.test.ts"],
+  "mutacje": [
+    { "nazwa": "within bez plastra", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+      "tekst": "this.queue.within(due, from, reach, moving ? slice : Infinity)", "zamiana": "this.queue.within(due, from, reach, Infinity)", "oczekiwanie": "pada" },
+    { "nazwa": "plaster na stojącej kamerze", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+      "tekst": "const moving = sliced && this.fixed.sliding;", "zamiana": "const moving = sliced;", "oczekiwanie": "pada" },
+    { "nazwa": "ruch nie zaczyna plastrów", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+      "tekst": "if (moved) this.sliding = true;", "zamiana": "if (moved) this.sliding = false;", "oczekiwanie": "pada" },
+    { "nazwa": "klatka po ruchu bez plastra", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+      "tekst": "this.fixed.sliding = moving && (moved || this.queue.pending > this.queue.later);", "zamiana": "this.fixed.sliding = moving && this.queue.pending > this.queue.later;", "oczekiwanie": "pada" },
+    { "nazwa": "plastry do końca kolejki", "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+      "tekst": "this.fixed.sliding = moving && (moved || this.queue.pending > this.queue.later);", "zamiana": "this.fixed.sliding = moving && moved;", "oczekiwanie": "pada" },
+    { "nazwa": "pending bez komórek w zasięgu", "plik": "packages/engine/src/renderer/mapcity/cell-queue.ts",
+      "tekst": "this.pending += beyond.length;", "zamiana": "this.pending = beyond.length;", "oczekiwanie": "pada" }
+  ]
+}

@@ -72,7 +72,10 @@ const wallAlong = (site: Site, from: Pt, dir: Pt): Pt | null => {
   return null;
 };
 
-/** The plates at the start of every named street, up to the plan's count, the streets by name. */
+/**
+ * The plates at the start of every named street. The plan's count is no cap: the first streets by
+ * name would take them all, and a district's new streets those of others (G-1551).
+ */
 export const startPlates = (site: Site, item: PlanItem, addresses: readonly Address[]): Placed[] => {
   const byName = new Map<string, Pt[][]>();
   for (const s of site.streets) if (s.name) byName.set(s.name, [...(byName.get(s.name) ?? []), [...s.line]]);
@@ -84,7 +87,6 @@ export const startPlates = (site: Site, item: PlanItem, addresses: readonly Addr
     // A street starting through a gate (Brama Krakowska, Grodzka): its walls are the gate's vault, no plate there.
     if (site.nearPassage(at, PASSAGE_ROOM)) continue;
     for (const side of [1, -1] as const) {
-      if (out.length >= (item.count ?? 0)) return out;
       const n = { x: -start.into.z * side, z: start.into.x * side };
       const wall = wallAlong(site, at, n);
       // On the pavement or the bare ground by the wall: a point on a carriageway or the rails would be moved off it, away from the wall.

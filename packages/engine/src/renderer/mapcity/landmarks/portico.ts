@@ -138,6 +138,31 @@ const flags = (sink: MeshSink, f: LandmarkFrame, po: PorticoOn, floor: number): 
   });
 };
 
+/** A box of the balcony as `MeshSink.box` takes it: centre, width along the wall, height, depth out of it, turn. */
+export interface BalconyBox {
+  readonly part: "entablature" | "floor";
+  readonly c: { readonly x: number; readonly y: number; readonly z: number };
+  readonly w: number;
+  readonly h: number;
+  readonly d: number;
+  readonly rotY: number;
+}
+
+/** The entablature under the balcony's `floor` (world y) and the floor's slab over it, as `planPortico` draws them (the glitch scan's `prop-in-balcony`). */
+export const balconyBoxes = (po: PorticoOn, floor: number): [BalconyBox, BalconyBox] => {
+  const y0 = floor - ENTABLATURE.height;
+  const [u0, u1] = spanOf(po);
+  const depth = po.p.out + ENTABLATURE.over;
+  const mid = onWall(po.w, (u0 + u1) / 2, 0, depth / 2);
+  const rotY = alongWall(po.w);
+  // The balcony's floor slab over it, a little proud: the cornice of the entablature.
+  const lip = onWall(po.w, (u0 + u1) / 2, 0, (depth + 0.12) / 2);
+  return [
+    { part: "entablature", c: { x: mid.x, y: y0 + ENTABLATURE.height / 2, z: mid.z }, w: u1 - u0, h: ENTABLATURE.height, d: depth, rotY },
+    { part: "floor", c: { x: lip.x, y: floor - 0.07, z: lip.z }, w: u1 - u0 + 0.12, h: 0.14, d: depth + 0.12, rotY },
+  ];
+};
+
 /** The portico on its wall: the columns up to the entablature under the balcony's `floor` (world y), the balcony, planters and flags. */
 export const planPortico = (sink: MeshSink, f: LandmarkFrame, floor: number, planters = true): void => {
   const po = porticoOn(f);
@@ -146,14 +171,9 @@ export const planPortico = (sink: MeshSink, f: LandmarkFrame, floor: number, pla
   const cream = solid(SWATCH.cream);
   const y0 = floor - ENTABLATURE.height;
   po.us.forEach((u, k) => column(sink, po, u, po.feet[k] as number, y0, stone, cream));
-  const [u0, u1] = spanOf(po);
-  const depth = po.p.out + ENTABLATURE.over;
-  const mid = onWall(po.w, (u0 + u1) / 2, 0, depth / 2);
-  const rotY = alongWall(po.w);
-  sink.box({ x: mid.x, y: y0 + ENTABLATURE.height / 2, z: mid.z }, u1 - u0, ENTABLATURE.height, depth, cream, { rotY });
-  // The balcony's floor slab over it, a little proud: the cornice of the entablature.
-  const lip = onWall(po.w, (u0 + u1) / 2, 0, (depth + 0.12) / 2);
-  sink.box({ x: lip.x, y: floor - 0.07, z: lip.z }, u1 - u0 + 0.12, 0.14, depth + 0.12, solid(SWATCH.plasterTrim), { rotY });
+  const [entablature, lip] = balconyBoxes(po, floor);
+  sink.box(entablature.c, entablature.w, entablature.h, entablature.d, cream, { rotY: entablature.rotY });
+  sink.box(lip.c, lip.w, lip.h, lip.d, solid(SWATCH.plasterTrim), { rotY: lip.rotY });
   balustrade(sink, po, floor, solid(SWATCH.plasterTrim));
   // The dark stone tablet the name's light letters (a sign) stand on: they add light, so a cream ground would swallow them.
   const plate = nameplateOn(f, floor);

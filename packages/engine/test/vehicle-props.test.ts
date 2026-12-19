@@ -25,9 +25,11 @@ const file = (name: string): ArrayBuffer => {
 const kit = parseCityKit(file("city-kit.glb"));
 const vehicleBytes = file("vehicle-props.glb");
 const vehicles = parseCityProps(vehicleBytes);
+/** Its close-ups in files of their own (ADR-0131, 18.12), the Kozioł's loaded with it. */
+const hiFile = parseCityProps(file("vehicles/veh-koziol-hi.glb"));
 /** The looks with files of their own (4.12, `city/vehicles/<look>.glb`), loaded with the props. */
 const looks = mergeCityProps(mergeCityProps(parseCityProps(file("vehicles/veh-porsche.glb")), parseCityProps(file("vehicles/veh-datsun.glb"))), mergeCityProps(parseCityProps(file("vehicles/veh-tessen.glb")), parseCityProps(file("vehicles/veh-cyber.glb"))));
-const props = mergeCityProps(mergeCityProps(parseCityProps(file("city-props.glb")), vehicles), looks);
+const props = mergeCityProps(mergeCityProps(parseCityProps(file("city-props.glb")), mergeCityProps(vehicles, hiFile)), looks);
 /** A look's models in its file: the props file's, or the look's own. */
 const fileOf = (key: string) => (looks.models.has(key) ? looks : vehicles);
 const look = { data: props, uvs: kitUvs(props, kit) };
@@ -53,9 +55,9 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
         // The body the file fits it to (the sports car a hatchback's): the renderer fits it to the vehicle's own.
         const own = v.key.startsWith("veh-") ? (fileOf(v.key).models.get(v.key)!.styles[0]!.slice(4) as typeof model) : model;
         const size = VEHICLE_SIZE[own];
-        const hi = vehicles.models.has(`${v.key}-hi`) ? [`${v.key}-hi`] : [];
+        const hi = hiFile.models.has(`${v.key}-hi`) ? [`${v.key}-hi`] : [];
         for (const k of [`${v.key}-lite`, `${v.key}-far`, ...(v.key.startsWith("veh-") ? [v.key] : []), ...hi]) {
-          const m = fileOf(v.key).models.get(k)!;
+          const m = (hiFile.models.has(k) ? hiFile : fileOf(v.key)).models.get(k)!;
           expect(m, k).toBeDefined();
           // Across and along exactly the body's; never above it.
           expect(m.size.x, k).toBeCloseTo(size.width, 2);
@@ -73,8 +75,9 @@ describe("vehicle-props.glb (ADR-0058 stage 4)", () => {
     // player's car is in plain view (21.11); the file grows with it (845 to 1450 KiB).
     expect(vehicleBytes.byteLength).toBeLessThan(1600 * 1024);
     expect(vehicles.swatches).toEqual(props.swatches);
-    expect(triangleCount(vehicles.models.get("veh-koziol-hi")!)).toBeGreaterThan(11000);
-    for (const m of vehicles.models.values()) {
+    expect(hiFile.swatches).toEqual(props.swatches);
+    expect(triangleCount(hiFile.models.get("veh-koziol-hi")!)).toBeGreaterThan(11000);
+    for (const m of [...vehicles.models.values(), ...hiFile.models.values()]) {
       const cap = m.key.endsWith("-far") ? 200 : m.key.endsWith("-lite") ? 350 : m.key.endsWith("-hi") ? 12000 : 2500;
       expect(triangleCount(m), m.key).toBeLessThanOrEqual(cap);
       expect(m.key).toMatch(/^(veh|car)-[a-z-]+$/);
@@ -148,6 +151,27 @@ describe("vehicle looks (ADR-0058 stage 4)", () => {
     }
   });
 
+  it("lights the front of every look's near, phone and far versions with its headlights (G-250: the sports car's had none)", () => {
+    const [hu, hv] = swatchUv(kit, "headlight");
+    const lit = (t: VehicleTemplate) =>
+      Array.from({ length: t.vertexCount }, (_, v) => v)
+        .filter((v) => Math.abs(t.uvs[v * 2]! - hu) < 1e-4 && Math.abs(t.uvs[v * 2 + 1]! - hv) < 1e-4)
+        .map((v) => t.positions[v * 3 + 2]!);
+    // The looks the street draws, and the old saloon the props file still carries (the glitch's second car).
+    const looks: [VehicleModel, string][] = [...VEHICLE_MODELS.flatMap((m) => VEHICLE_VARIANTS[m].map((v) => [m, v.key] as [VehicleModel, string])), ["sedan", "veh-dirty"]];
+    for (const [model, key] of looks) {
+      const variant = { key, weight: 1 };
+      const pair = vehicleTemplates(kit, model, 2, { props: look, variant })!;
+      const lite = vehicleTemplates(kit, model, 2, { props: look, variant, lite: true })!;
+      for (const [name, t] of [["near", pair.near], ["far", pair.far], ["lite", lite.near]] as const) {
+        const z = lit(t);
+        expect(z.length, `${key} ${name}`).toBeGreaterThan(0);
+        // In the front fifth of the body, facing the road ahead.
+        expect(Math.min(...z), `${key} ${name}`).toBeGreaterThan(extent(t).max[2]! - VEHICLE_SIZE[model].length / 5);
+      }
+    }
+  });
+
   it("paints a car with its paint and the trolleybus with Lublin's livery", () => {
     const colours = (t: VehicleTemplate) => new Set(Array.from({ length: t.vertexCount }, (_, v) => [0, 1, 2].map((k) => Math.round(t.colors[v * 4 + k]! * 255)).join(",")));
     const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",");
@@ -198,10 +222,10 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
   });
 
   it("draws the close-up whole on its own skin, the original's texture in the kit's code, its paint on every vertex (user's notes of 21.11)", () => {
-    const hi = vehicles.models.get("veh-koziol-hi")!;
+    const hi = hiFile.models.get("veh-koziol-hi")!;
     expect(hi.skin).toBe("veh-koziol");
-    expect(vehicles.skins?.get("veh-koziol")?.color.length).toBeGreaterThan(100_000);
-    expect(vehicles.skins?.get("veh-koziol")?.glow).not.toBeNull();
+    expect(hiFile.skins?.get("veh-koziol")?.color.length).toBeGreaterThan(100_000);
+    expect(hiFile.skins?.get("veh-koziol")?.glow).not.toBeNull();
     // Its UVs spread over its texture, at 16 bits: not the palette's swatch corners.
     expect(new Set(Array.from(hi.uvs, (u) => Math.round(u * 1000))).size).toBeGreaterThan(500);
     const scene = new Scene(new NullEngine());

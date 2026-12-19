@@ -20,6 +20,7 @@ export * from "./vehicle-spec";
 export * from "./hover-spec";
 export * from "./vehicle-bodies";
 export * from "./crash-spec";
+export * from "./crash-shares";
 export * from "./weather";
 export * from "./lightning";
 export * from "./tile-ids";

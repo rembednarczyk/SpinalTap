@@ -91,6 +91,14 @@ export const patrolAt = (seed: number, unit: number, clock: GameClock): { route:
 /** A patrol's watch as it comes onto the street: nothing seen, nobody followed. */
 export const freshWatch = (unit: number): NonNullable<VehicleState["patrol"]> => ({ unit, seen: 0, sees: false, follow: 0, rest: 0, cap: Infinity });
 
+/**
+ * A vehicle this close to its timetable (m) is on it to the bit: the rest is the rounding of its steps, which a loaded
+ * game has not got (the traffic is not saved, ADR-0050, a load puts it where its timetable does). The traffic puts it
+ * there (a patrol joining the hunt from there took it into the save's unit, G-1436), and a unit taking over a patrol on
+ * time answers from there (G-1656).
+ */
+export const ON_TIME = 1e-6;
+
 /** A patrol keeping behind the player: off its timetable till it drives on (then back on it, out of sight at once: `RESYNC`). */
 export const following = (st: Pick<VehicleState, "patrol">): boolean => (st.patrol?.follow ?? 0) > 0;
 

@@ -54,22 +54,40 @@ export const leafWidth = (d: DoorLayout): number => d.width - 2 * jambWidth(d);
 /** The surround's colour: aluminium round a shop's and a bank's door, stone round the others. */
 export const surroundColor = (d: DoorLayout): string => (d.model === "shop" || d.model === "code" ? DOOR_METAL : DOOR_STONE);
 
-/** The surround: jambs, lintel, the sill, and the fanlight with its transom over a lower leaf. */
-export const doorSurround = (sink: MeshSink, d: DoorLayout): void => {
+/** A block of a door's surround in the door's frame as `block` takes it: its foot's middle at (x, y, z), w x h x d. */
+export interface SurroundBlock {
+  readonly part: "jamb" | "lintel" | "sill" | "transom" | "fanlight";
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly w: number;
+  readonly h: number;
+  readonly d: number;
+}
+
+/** The blocks of the surround `doorSurround` draws, in its order (the glitch scan's `prop-in-door-frame`). */
+export const doorSurroundBlocks = (d: DoorLayout): SurroundBlock[] => {
   const { depth, lintel } = DOOR_FRAME;
   const side = jambWidth(d);
-  const color = paint(surroundColor(d));
   const z = depth / 2;
-  for (const x of [-(d.width - side) / 2, (d.width - side) / 2]) block(sink, x, 0, z, side, d.height, depth, color);
-  block(sink, 0, d.height - lintel, z, d.width, lintel, depth, color);
+  const out: SurroundBlock[] = [];
+  for (const x of [-(d.width - side) / 2, (d.width - side) / 2]) out.push({ part: "jamb", x, y: 0, z, w: side, h: d.height, d: depth });
+  out.push({ part: "lintel", x: 0, y: d.height - lintel, z, w: d.width, h: lintel, d: depth });
   // The sill a few centimetres out in front of the jambs: a step the ink outlines.
-  block(sink, 0, 0, z + 0.02, d.width, 0.03, depth + 0.04, SILL);
+  out.push({ part: "sill", x: 0, y: 0, z: z + 0.02, w: d.width, h: 0.03, d: depth + 0.04 });
   const leaf = leafHeight(d);
   const gap = d.height - lintel - leaf;
   if (gap > 0.04) {
-    block(sink, 0, leaf, z, d.width - 2 * side, 0.06, depth * 0.8, color);
-    block(sink, 0, leaf + 0.06, DOOR_FRAME.leafAt, d.width - 2 * side, Math.max(gap - 0.06, 0.01), 0.02, FANLIGHT);
+    out.push({ part: "transom", x: 0, y: leaf, z, w: d.width - 2 * side, h: 0.06, d: depth * 0.8 });
+    out.push({ part: "fanlight", x: 0, y: leaf + 0.06, z: DOOR_FRAME.leafAt, w: d.width - 2 * side, h: Math.max(gap - 0.06, 0.01), d: 0.02 });
   }
+  return out;
+};
+
+/** The surround: jambs, lintel, the sill, and the fanlight with its transom over a lower leaf. */
+export const doorSurround = (sink: MeshSink, d: DoorLayout): void => {
+  const color = paint(surroundColor(d));
+  for (const b of doorSurroundBlocks(d)) block(sink, b.x, b.y, b.z, b.w, b.h, b.d, b.part === "sill" ? SILL : b.part === "fanlight" ? FANLIGHT : color);
 };
 
 const leaves: Readonly<Record<DoorModel, (sink: MeshSink, w: number, h: number, z: number) => void>> = {

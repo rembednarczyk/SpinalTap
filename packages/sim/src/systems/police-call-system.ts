@@ -25,7 +25,7 @@ import { type Answer, type Flat, START_GAP, answerCall, flat, leaveBeat, nearest
 import { TRACK_GRACE } from "./ai/ganger-perception";
 import { securityKey } from "../world/reinforcements";
 import { tessenHuntCars } from "../world/tessen-squad";
-import { SEPARATION, afterHerCar, crewToHer, wayFrom } from "../world/police-pursuit";
+import { SEPARATION, SIDE_SEPARATION, afterHerCar, crewToHer, wayFrom } from "../world/police-pursuit";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -155,11 +155,15 @@ const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): PoliceUnit
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
   const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], acts: [] };
   ctx.session.police.units.push(u);
-  if (answer.live?.vehicle) {
-    const v = answer.live.vehicle.v;
-    ctx.world.remove(answer.live);
-    embody(ctx, u, v);
-  }
+  // Off its way at its timetable's speed if it answers from where that puts it: a loaded game has not got the patrol on
+  // the street (the traffic is not saved, ADR-0050), so the unit is the same with it or without (G-1656); without it,
+  // where `stepUnit` would give it a body (near her, out of her sight). Off its timetable, at the patrol's speed.
+  const live = answer.live?.vehicle ? answer.live : null;
+  const player = ctx.world.with("player").first ?? null;
+  const here = poseOn(u.path, u.along);
+  if (live) ctx.world.remove(live);
+  if (live) embody(ctx, u, answer.due ?? live.vehicle!.v);
+  else if (answer.due !== undefined && player && flat(here, player.position) <= PATROL_RADIUS && !watched(ctx, player, here)) embody(ctx, u, answer.due);
   return u;
 };
 
@@ -228,14 +232,16 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
   const out: Obstacle[] = [];
   for (const v of ctx.world.with("vehicle")) {
     const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
-    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l });
+    // A box by its heading too (G-1614): a trolleybus pulled over at a slant reached 6 m behind its middle, past the disc
+    // of its half width, and the car pulling in to the kerb behind it drove into its back.
+    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l, yaw: v.yaw });
   }
   for (const c of ctx.world.with("car")) {
     if (c.id === self) continue;
     const half = bodySpec(c.car.model).half;
     // A box by its heading: across the way at a merge its corner reaches past the disc (v1742).
     // Another of Tessen's it stops `SEPARATION` behind (stage 6c), any other `STOP_GAP`.
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0 });
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0, side: c.police ? SIDE_SEPARATION : undefined });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;
