@@ -24,7 +24,6 @@ niecala-0-0 -155,222
 niecala-0-1 -131,376
 niecala-0-2 -152,653
 podzamcze-2-1 993,429
-podzamcze-2-2 976,778
 stare-miasto-0-0 599,-231
 stare-miasto-0-0 473,-91
 stare-miasto-0-1 504,41
