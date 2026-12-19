@@ -5073,13 +5073,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - 08b7f54f test w traffic-leader.test.ts; mutacja usuwająca samo bodiesMeet przeżywa (strażnik działa tylko przy niemal stykających się bryłach)
+- weryfikator: PRZYJĘTE Z UWAGAMI (08b7f54f); reszta strażnika osobnym wpisem
 
 ### G-1647 Najazd dwóch aut trasy Grafa > rondo > Mełgiewska przy (2378; 322) po tablicach G-1630
 - Ważność: S3 · Zasięg: łuk Andersa / Mełgiewska, nabrzeze (2378; 322)
 - Opis: Weryfikator G-1640/G-1630 (sonda drive, ziarno 8, t 54,4 s): auto najeżdża przy 0,93 m/s na stojące auto tej samej trasy. Na bazie 6eea4c13 nie ma; identyczne z samym G-1630 (bez G-1640), więc skutek zmiany tablic. Dane: scratchpad v-g1640-sonda-s8.txt.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: potwierdzone; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - 6f2ba0e4 na fix/g1640-andersa: freeFor przy RESYNC sprawdza drogę hamowania do pojazdu z przodu; dowód 0/190/187 → 0; czeka na weryfikatora
+- weryfikator: PRZYJĘTE (6f2ba0e4)
 
 ### G-1648 Zderzenie na łuku Andersa (2369; 318) w ziarnie 4 na bazie #1880
 - Ważność: S3 · Zasięg: łuk Andersa przed Mełgiewską, nabrzeze (2369; 318)
@@ -5087,6 +5089,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - e5ebdf84 na fix/g1640-andersa: przyczyna na zjeździe z ronda Cybulskiego (2531; 263), tooLateFor czyta bryły każdego pojazdu spoza odcinka pasa; G-1597 suma 114,5 poj·s (limit 123); czeka na weryfikatora
+- weryfikator: PRZYJĘTE (e5ebdf84; rondo Cybulskiego postoje +5%, bez nowych długich)
+
+### G-1649 standsForBody: części !goesFirst i bodiesMeet bez testu
+- Ważność: S4 · Zasięg: sim/traffic, QA
+- Opis: Weryfikacja G-1646 (08b7f54f): traffic-leader.test.ts zabija tylko mutację v===0; usunięcie || bodiesMeet(self, reach, o, 0) i usunięcie !goesFirst przeżywają (pnpm mutate). Strażniki obronne, ich brak nie daje zderzenia (giveWayToBody zatrzymuje z ok. 1 m zamiast 2,2 m).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1650 test:related pomija 14 plików testów ruchu przy zmianie traffic-system.ts
+- Ważność: S4 · Zasięg: tools/gates, QA
+- Opis: Przy zmianie packages/sim/src/systems/traffic-system.ts (G-1647) pnpm gates test:related nie wybrał m.in. traffic.test, traffic-appear-bodies, traffic-panic, traffic-reach, kairos-traffic, które czytają admit/RESYNC; podobnie police-* przy zmianach ruchu. Wynik bramki autora jest przez to zbyt optymistyczny.
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
