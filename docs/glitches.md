@@ -4971,7 +4971,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1612 Skan glitchy nie wczytuje veh-cyber.glb
 - Ważność: S4 · Zasięg: narzędzie glitch-scan, kontrole brył aut (hovercar cywilny)
 - Opis: Kontrole brył i zbliżeń aut w skanie nie ładują veh-cyber.glb, więc hovercar cywilny (i od ADR-0131 E2 jego zbliżenie veh-cyber-hi) nie jest sprawdzany. Znalezione przy ADR-0131 etap 2 (19.12).
-- Status: w naprawie (gotowe na gałęzi feat/adr0131-vehicle-closeups-glb 7dbfdb4f, bramki 7/7; razem z ADR-0131 czeka na PR); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb; g1612-gates); wcześniej: zgłoszone
+- Status: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi feat/adr0131-vehicle-closeups-glb 7dbfdb4f, bramki 7/7; razem z ADR-0131 czeka na PR); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb; g1612-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools
 - Przyczyna: vehicle-pieces.ts miał listy brył i plików na sztywno (bez cyber-hover i veh-cyber); teraz z VEHICLE_VARIANTS. Skan w cyber: zawis wersji telefonowej 0,41 m przy 0,35 obsłużony w kontroli (hover do +8 cm); vehicle-off-body i vehicle-closeup-cabin-open dla cyber przyjęte do bazy z rejestrem G-1622, G-1623.
 
@@ -5032,14 +5032,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1624 Zbliżenie hovercara cywilnego otwarte wokół oka kierowcy
 - Ważność: S3 · Zasięg: veh-cyber-hi, widok z fotela
 - Opis: Skan vehicle-closeup-cabin-open (po G-1612): 16 z 48 promieni z oka kierowcy wychodzi z kabiny — 12 w górę (dach 0,25 m nad okiem, ściany tylko na zewnątrz), 4 w dół i w bok przez burtę na 1,3-1,4 m. Wzorzec G-1106. Klucz w bazie skanu (closeup cyber-hover:veh-cyber-hi).
-- Status: w naprawie (gotowe na gałęzi ADR-0131 8e59ddd8: promienie z oka 16/48 → 0; weryfikator w toku); wcześniej: zgłoszone
+- Status: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 8e59ddd8: promienie z oka 16/48 → 0; weryfikator w toku); wcześniej: zgłoszone
 - Pakiet właściciela: engine (renderer) / tools (modele aut)
 - Poboczne autora: poziomo z oka 18 promieni wychodzi przez lakierowaną ramę owiewki i tył za z=-1,0 m (sprawa szyb etapu 3 ADR-0131, openRays nie sprawdza); szczelina 4 cm podłoga/przegroda zakryta.
 
 ### G-1625 Wersja telefonowa hovercara rozciągnięta wszerz o 11%
 - Ważność: S4 · Zasięg: veh-cyber (ruch), renderer
 - Opis: Model 1,93 m szerokości ze środkiem przesuniętym o 3 cm; renderer rozciąga do 2,14 m, x sięga 1,10 przy granicy bryły 1,09 (vehicle-off-body w bazie skanu, traffic cyber-hover:veh-cyber). Znalezione przy G-1612.
-- Status: w naprawie (gotowe na gałęzi ADR-0131 3b457594: szerokość 2,14 → 1,955 m; weryfikator w toku); wcześniej: zgłoszone
+- Status: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 3b457594: szerokość 2,14 → 1,955 m; weryfikator w toku); wcześniej: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
 ### G-1626 police-over-tiles: hook beforeAll przekracza 10 s na wolnych runnerach CI (AMD EPYC 7763)
@@ -5047,6 +5047,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Hook budujący graf z tras ruchu trwa lokalnie 1,6-2,6 s, ale na runnerach AMD EPYC 7763 (mediana plików 1,6× wolniej) przekroczył 10 s w #1870, #1872, #1844 (2×); main na tym CPU: shard 4 1143 s, plik 38 s, na Xeonie 678 s. Cały plik z zimną pamięcią miasta ok. 57 s lokalnie. Narusza zasadę testu ≤ 75% limitu na części runnerów. Naprawa: przyspieszyć hook (wspólna pamięć grafu, mniejszy zasięg), bez podnoszenia limitu.
 - Status: w naprawie (glitch-fixer 19.12, nowy worktree; g1626-gates); wcześniej: zgłoszone
 - Pakiet właściciela: sim (testy) / QA
+
+### G-1627 Hovercar cyber: z oka kierowcy poziomo widać na zewnątrz przez lakierowaną ramę owiewki
+- Ważność: S4 · Zasięg: veh-cyber-hi, widok z fotela, kąty 0..±20°
+- Opis: Po G-1624: przy patrzeniu poziomo z oka (kąty -10..20°) ok. 18 promieni wychodzi przez ramę owiewki i tył za z=-1,0 m. Rama nieprzezroczysta, szyby etapu 3 ADR-0131 jej nie zakryją; openRays nie sprawdza tych kątów. Liczba 18 od autora, niesprawdzona przez weryfikatora.
+- Status: zgłoszone
+- Pakiet właściciela: tools (modele aut)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
