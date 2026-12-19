@@ -23,7 +23,7 @@ const bytesOf = (name: string): ArrayBuffer => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
 const kit = parseCityKit(bytesOf("city-kit.glb"));
-const props = mergeCityProps(mergeCityProps(parseCityProps(bytesOf("city-props.glb")), parseCityProps(bytesOf("vehicle-props.glb"))), parseCityProps(bytesOf("vehicles/veh-porsche.glb")));
+const props = mergeCityProps(mergeCityProps(parseCityProps(bytesOf("city-props.glb")), mergeCityProps(parseCityProps(bytesOf("vehicle-props.glb")), parseCityProps(bytesOf("vehicles/veh-koziol-hi.glb")))), parseCityProps(bytesOf("vehicles/veh-porsche.glb")));
 const has = (k: string): boolean => kit.models.has(k) || props.models.has(k);
 const porsche = [...Array(200).keys()].find((i) => pickVariant("sedan", i, has)?.key === "veh-porsche")!;
 const at = (x: number, z: number) => ({ position: { x, y: 0, z }, yaw: 0, pitch: 0, speed: 0 });

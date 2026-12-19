@@ -17,10 +17,17 @@ import { poseLeg } from "./leg-pose";
 /** How far her back is laid back (rad) from the clip's sitting. */
 export const RECLINE = (30 * Math.PI) / 180;
 
+/**
+ * The shins' fall from level to the heels (rad). User's decision of 18.12 (G-1557): as in a real car the heel 15-20 cm
+ * under the hip, the thighs as they were (10 degrees up). At 8 degrees (3.12) her heel was 7.8 cm under her hips;
+ * at 19 it is 17.5 cm (the street's driver 16.6 cm), the cabins' floors under it at 0.13-0.15 m.
+ */
+const SHIN_FALL = (19 * Math.PI) / 180;
+
 /** The legs out to the pedals in the root's frame (leg lengths): hip, knee, ankle and toe, left then right. */
 const leg = (x: number): number[] => {
   const thigh = new Vector3(0, Math.sin((10 * Math.PI) / 180), Math.cos((10 * Math.PI) / 180)).scale(0.5);
-  const shin = new Vector3(0, -Math.sin((8 * Math.PI) / 180), Math.cos((8 * Math.PI) / 180)).scale(0.5);
+  const shin = new Vector3(0, -Math.sin(SHIN_FALL), Math.cos(SHIN_FALL)).scale(0.5);
   const knee = thigh;
   const ankle = knee.add(shin);
   return [x, 0, 0, x + knee.x, knee.y, knee.z, x + ankle.x, ankle.y, ankle.z, x, ankle.y + 0.05, ankle.z + 0.12];
