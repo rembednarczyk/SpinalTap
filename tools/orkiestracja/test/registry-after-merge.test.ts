@@ -87,7 +87,7 @@ describe("registry-commit.sh", () => {
     expect(git(fx.origin, "rev-parse", "refs/heads/rejestr-1")).toBe(before);
   });
 
-  it("retries a push that failed, and does not retry a rejected one", () => {
+  it("retries a push that failed; a rejected one pulls with --no-rebase once and pushes, a conflict undoes the pull", () => {
     const fx = registry();
     const hook = join(fx.work, ".git", "hooks", "pre-push");
     write(hook, `#!/bin/sh\n[ -e "${fx.root}/raz" ] && exit 0\ntouch "${fx.root}/raz"\necho "fatal: Connection reset" >&2\nexit 1\n`);
@@ -97,17 +97,30 @@ describe("registry-commit.sh", () => {
     expect(r.status, r.stderr).toBe(0);
     expect(r.stderr).toContain("ponowienie 1 z 4");
     expect(r.stderr).not.toContain("ponowienie 2");
-    git(fx.seed, "fetch", "-q", "origin", "rejestr-1");
-    git(fx.seed, "checkout", "-q", "-b", "r", "origin/rejestr-1");
-    write(join(fx.seed, "docs/inny.md"), "x\n");
-    git(fx.seed, "add", "-A");
-    git(fx.seed, "commit", "-q", "-m", "inny");
-    git(fx.seed, "push", "-q", "origin", "HEAD:rejestr-1");
+    const other = (file: string, text: string): void => {
+      git(fx.seed, "fetch", "-q", "origin", "rejestr-1");
+      git(fx.seed, "checkout", "-q", "-B", "r", "origin/rejestr-1");
+      write(join(fx.seed, file), text);
+      git(fx.seed, "add", "-A");
+      git(fx.seed, "commit", "-q", "-m", "inny");
+      git(fx.seed, "push", "-q", "origin", "HEAD:rejestr-1");
+    };
+    other("docs/inny.md", "x\n");
     archive(fx, "G-1460");
-    const rej = commit(fx, ["b"]);
-    expect(rej.status).toBe(5);
-    expect(rej.stderr).toContain("bez ponowień");
-    expect(rej.stderr).not.toContain("ponowienie");
+    const pulled = commit(fx, ["b"]);
+    expect(pulled.status, pulled.stderr).toBe(0);
+    expect(pulled.stderr).toContain("git pull --no-rebase origin rejestr-1 i ponowienie");
+    const head = git(fx.reg, "rev-parse", "HEAD");
+    expect(pulled.stdout).toBe(`${head} G-1471\n`);
+    expect(git(fx.reg, "log", "-1", "--format=%B")).toBe(`chore: scalenie origin/rejestr-1 do rejestr-1\n\n${STOPKA}`);
+    expect(git(fx.origin, "rev-parse", "refs/heads/rejestr-1")).toBe(head);
+    other("docs/glitches-archiwum.md", "G-1470 inny\n");
+    write(join(fx.reg, "docs/glitches-archiwum.md"), "G-1470 nasz\n");
+    const bad = commit(fx, ["c"]);
+    expect(bad.status).toBe(5);
+    expect(bad.stderr).toContain("z konfliktem, scalenie cofnięte");
+    expect(run("git", ["rev-parse", "-q", "--verify", "MERGE_HEAD"], fx.reg).status).not.toBe(0);
+    expect(git(fx.reg, "log", "-1", "--format=%s")).toBe("docs(rejestr): c");
   });
 });
 
