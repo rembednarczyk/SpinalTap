@@ -296,3 +296,7 @@ Użytkownik: „Dołącz do #1875”. Gałąź fix/g1594-chod-rannej (chód i ce
 ### #1847 luka krawężnika na Probostwie (tryb nocny, 19.12)
 - Pytanie: po scaleniu main do #1847 (G-1350) stara luka kerb-gap-bare przesunęła się o ok. 10 m (dwa klucze 450..460 → 440..450 na kaflu 1_1). Przyczyna w removeCollinear dla całego miasta, poza zakresem PR.
 - Wybór (rekomendowany, tryb nocny): zamiana kluczy w bazie skanu tylko pod warunkiem, że liczba kerb-gap-bare nie rośnie względem main i stare klucze znikają; naprawa removeCollinear jako osobny glitch G-1618.
+
+### G-1610 tułów przy celowaniu (tryb nocny, 19.12)
+- Pytanie: poprawka celowania na postoju unieruchamia tułów przy celowaniu (przechył 3° → 0°), u rannej znika też boczne pochylenie (5,1° → 0°) na czas celowania; poza celowaniem bez zmian.
+- Wybór (rekomendowany, tryb nocny): przyjąć — celność ważniejsza na czas celowania; do potwierdzenia przez użytkownika rano, ewentualnie część pochylenia rannej w biodrach.
