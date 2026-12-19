@@ -14,20 +14,32 @@ import { teleportPlayer } from "./helpers";
 type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
 const BODY = 0.38;
+/** How far from the spot 15 m ahead of the picked car any other vehicle is (m): the scene is the car's and the passer-by's alone. */
+const CLEAR = 25;
 /** Aleja Tysiąclecia by the market, both carriageways and the trolleybus line. */
 const TYSIACLECIA = ground(820, 352);
 
-/** Rush hour on Aleja Tysiąclecia, stepped until a car drives at `speed` at least: the lowest id of those. */
+/**
+ * Rush hour on Aleja Tysiąclecia at 8:08, stepped until a car drives at `speed` at least: the lowest id of
+ * those. At 8:00 a trolleybus pulling in to its stop by the market (route 11) ran through the passer-by's
+ * spot since the stops of Niecała's import delay it up the line (#1859); with main's G-1512 and G-1350
+ * streets merged in, 8:03 had another car 17 m from it, and 8:08 has none within 43 m (`CLEAR` 25 m).
+ */
 const carAtSpeed = (speed: number): { sim: Simulation; car: Car } => {
   const sim = Simulation.create({ seed: 3, crowd: "high", traffic: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
-  sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+  sim.enqueue({ type: "wait", minutes: (hm(8, 8) - now + 1440) % 1440 });
   sim.step();
   teleportPlayer(sim, TYSIACLECIA, 0);
   for (let i = 0; i < 120; i++) {
     sim.step();
     const car = [...sim.world].filter((e): e is Car => e.vehicle !== undefined && e.vehicle.v >= speed).sort((a, b) => a.id - b.id)[0];
-    if (car) return { sim, car };
+    if (car) {
+      const spot = lanePose(TRAFFIC_ROUTES[car.vehicle.route]!, car.vehicle.s + car.vehicle.half.l + 15);
+      const others = [...sim.world].filter((o) => o !== car && o.vehicle !== undefined).map((o) => Math.hypot(o.position.x - spot.x, o.position.z - spot.z));
+      expect(Math.min(...others), "the nearest other vehicle to the spot ahead").toBeGreaterThan(CLEAR);
+      return { sim, car };
+    }
   }
   throw new Error(`no car at ${speed} m/s`);
 };

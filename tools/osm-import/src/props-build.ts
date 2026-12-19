@@ -15,7 +15,9 @@ import { hasTrafficSource, setTrafficSource } from "../../../packages/sim/src/co
 import { readCity } from "./tile-files.ts";
 import type { StreetPropItem } from "../../../packages/core/src/world/city-geo.ts";
 import { REPO } from "./paths.ts";
-import { loadLitWays, loadPropsPlan, loadKerbRule, loadStreetWays } from "./props-osm.ts";
+import { loadDistricts, loadLitWays, loadPropsPlan, loadKerbRule, loadStreetWays } from "./props-osm.ts";
+import { type StopSigns, mapStops, withStopSigns } from "./props-stop-signs.ts";
+import { loadBdotBusStops } from "../../gugik/src/extracts.ts";
 import { type CrownStats } from "./crown-trees.ts";
 import { loadCrownData, placeWithCrowns } from "./props-crowns.ts";
 import { emitProps, propRows } from "./props-emit.ts";
@@ -85,6 +87,8 @@ export interface BuiltProps {
   readonly doorWalls: { readonly walls: number; readonly boards: number };
   /** The control numbers of the crowns' trees (`crown-trees.ts`). */
   readonly crowns: CrownStats & { readonly placed: number };
+  /** The stop signs the plan lacked, added by the kerb (`withStopSigns`). */
+  readonly stopSigns: Omit<StopSigns, "plan">;
 }
 
 /**
@@ -112,8 +116,9 @@ export const onShapedGround = (table: Map<string, StreetPropItem[]>, site: Site,
 /** The whole table, in one pass: furniture, doors, decals, then the still crowd. */
 export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltProps> => {
   // The current extract's furniture the plan lacks, after the plan's groups (ADR-0077 point 4, G-099).
-  const plan = loadPropsPlan();
   const chunks = CITY.chunks;
+  // A sign by the kerb for each stop the plan has none for (BDOT10k stage 2): its posts are the chunks'.
+  const { plan, ...stopSigns } = withStopSigns(loadPropsPlan(), chunks, mapStops(loadDistricts(), loadBdotBusStops(), chunks));
   // The building sites first (ADR-0087): the simulation every pass reads has their fences and digs.
   // They read the buildings' tags (G-894: a listed building's front) and the venues' boards (G-893:
   // no scaffold over one), which the renderer hangs by the buildings alone: framed here with no site.
@@ -183,6 +188,7 @@ export const buildProps = async (extra: readonly Plugin[] = []): Promise<BuiltPr
     figures,
     entrances: entrances.length,
     doorWalls: { walls: doorWalls.length, boards: doorWalls.reduce((n, w) => n + w.boards.length, 0) },
+    stopSigns,
   };
 };
 

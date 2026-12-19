@@ -41,16 +41,18 @@ export class CellQueue {
   /**
    * Behind the loading screen (ADR-0115 B1): every cell due within `reach` of `focus` at once, as
    * `all` does, and none beyond. Those wait for the game's slices (`nearest`), with their meshes and
-   * without the rows of the names atlas for names they may no longer take, as in `nearest`. Whether
-   * any mesh changed: a frame with only cells beyond due changes nothing (the wet probe stays).
+   * without the rows of the names atlas for names they may no longer take, as in `nearest`. With a
+   * finite `slice` (a fixed camera that moves, G-1538) those within come nearest first in it, as in
+   * the game. Whether any mesh changed: a frame with only cells beyond due changes nothing (the wet probe stays).
    */
-  within(due: readonly DueCell[], focus: P2, reach: number): boolean {
+  within(due: readonly DueCell[], focus: P2, reach: number, slice = Infinity): boolean {
     const near: DueCell[] = [];
     const beyond: DueCell[] = [];
     for (const d of due) (distanceToBox(focus.x, focus.z, d[1].bounds) <= reach ? near : beyond).push(d);
     const released = this.letGoOfNames(beyond);
-    this.all(near);
-    this.pending = beyond.length;
+    if (Number.isFinite(slice)) this.nearest(near, focus, slice);
+    else this.all(near);
+    this.pending += beyond.length;
     this.later = beyond.length;
     return released || near.length > 0;
   }
