@@ -43,7 +43,7 @@ describe("site-under-nmpt (G-1587)", () => {
   it("finds none within 6 m, at the median not the highest cells, off LoD1, not a site or without the surface", () => {
     expect(siteUnderNmpt([site], isSite, same, flat(-6))).toEqual([]);
     // A crane over a fifth of the outline: the median stays on the walls.
-    expect(siteUnderNmpt([site], isSite, same, (e, n) => (e >= 106 ? 40 : -12))).toEqual([]);
+    expect(siteUnderNmpt([site], isSite, same, (e) => (e >= 106 ? 40 : -12))).toEqual([]);
     expect(siteUnderNmpt([{ ...site, source: "levels" }], isSite, same, flat(-1))).toEqual([]);
     expect(siteUnderNmpt([{ ...site, id: "w2" }], isSite, same, flat(-1))).toEqual([]);
     expect(siteUnderNmpt([site], isSite, same, () => Number.NaN)).toEqual([]);

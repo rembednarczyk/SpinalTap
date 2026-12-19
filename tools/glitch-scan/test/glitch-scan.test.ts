@@ -3103,7 +3103,7 @@ describe("the glitch scan (ADR-0054)", () => {
     expect(heightsOffLod1([{ ...house, use: "church" }, { ...house, id: "w2", mappedTower: true as const }], lod1, plain)).toEqual([]);
     expect(heightsOffLod1([house], lod1, () => true)).toEqual([]);
     // A building site LoD1 caught being built keeps its storeys (G-1587); one LoD1 shows finished stays measured.
-    const site = (levels: string) => (id: string) => (id === "w1" ? { building: "construction", "building:levels": levels } : {});
+    const site = (levels: string) => (id: string): Record<string, string> => (id === "w1" ? { building: "construction", "building:levels": levels } : {});
     expect(heightsOffLod1([house], lod1, plain, site("4"))).toEqual([]);
     expect(heightsOffLod1([house], lod1, plain, site("2"))).toHaveLength(1);
     const helmet = { ...house, id: "w3", outline: [-1, -1, 1, -1, 1, 1, -1, 1], soffit: 13 };
