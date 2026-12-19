@@ -42,7 +42,7 @@ describe("the scan of some tiles (ADR-0114 E4)", () => {
     expect(() => loadTiles(["7_7"], INDEX, REACH, CORE)).toThrow(/no tile 7_7/);
   });
 
-  it("loads the curated map for every tile, and the raw Czechówka valley's tiles only with a target they are read by (ADR-0114 E5)", () => {
+  it("loads the curated map for every tile, and the raw Czechówka valley's tiles but its deck's only with a target they are read by (ADR-0114 E5, G-1609)", () => {
     const index = readIndex();
     const curated = index.tiles.filter((t) => t.chunks.some((c) => CORE_DISTRICTS.includes(districtOf(c.id)))).map((t) => t.id);
     expect(index.tiles.filter((t) => !curated.includes(t.id)).flatMap((t) => t.chunks.map((c) => districtOf(c.id)))).toEqual(expect.arrayContaining(["czechowka"]));
