@@ -19,6 +19,8 @@ krakowskie-0-0 -94,-177
 krakowskie-0-0 -108,-138
 krakowskie-0-0 -101,-72
 krakowskie-0-1 -86,106
+krakowskie-0-1 -106,151
+krakowskie-0-1 -100,151
 krakowskie-2-0 443,-94
 krakowskie-2-1 385,-17
 nabrzeze-0-1 2361,432
@@ -26,6 +28,14 @@ nabrzeze-1-0 2670,107
 nabrzeze-1-0 2667,113
 nabrzeze-1-0 2645,258
 nabrzeze-1-1 2605,290
+niecala-0-0 -65,225
+niecala-0-0 -94,248
+niecala-0-0 -101,331
+niecala-1-0 93,300
+niecala-1-1 84,506
+niecala-1-1 95,509
+niecala-1-1 88,563
+niecala-1-1 93,564
 podwale-0-0 801,-119
 podwale-0-1 799,147
 podzamcze-0-0 520,186
