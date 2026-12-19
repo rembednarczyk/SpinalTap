@@ -71,6 +71,25 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     expect(windowHits(of(quad(seat.x + sx * 0.7, 1)), seat, () => "body")).toEqual([]);
   });
 
+  it("finds her view ahead through the body's paint, not through a pane (G-1643)", () => {
+    const seat = driverSeat(vehicleSpec("sedan"));
+    // A quad across her view 1 m ahead of her eye, 0.5 to 2.5 m up and 3 m wide, turned away from her (a windscreen's outside).
+    const z = seat.z + 1;
+    const ahead: VehicleTemplate = {
+      positions: new Float32Array([-1.5, 0.5, z, 1.5, 0.5, z, 1.5, 2.5, z, -1.5, 2.5, z]),
+      normals: new Float32Array([0, 1, 2, 3].flatMap(() => [0, 0, 1])),
+      uvs: new Float32Array(8),
+      colors: new Float32Array(16),
+      indices: new Uint32Array([0, 1, 2, 0, 2, 3]),
+      vertexCount: 4,
+    };
+    expect(windowHits(ahead, seat, () => "glass")).toEqual([]);
+    expect(windowHits(ahead, seat, () => "body")).toHaveLength(21);
+    expect(windowHits(ahead, seat, () => "body")[0]).toBe("-15/0 ahead");
+    // A sedan's window looks at her side alone.
+    expect(windowHits(ahead, seat)).toEqual([]);
+  });
+
   it("finds the civilian hovercar's side panes turned to her, or painted over and lined, by both probes of her window (G-1635)", () => {
     const name = "veh-cyber-hi";
     const b = readFileSync(new URL(`../../../packages/app/public/city/vehicles/${name}.glb`, import.meta.url));
@@ -78,10 +97,10 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     const [seat, kind] = [seatIn("cyber-hover", name), kindIn(name)!];
     expect(closeUpWindow(t, seat, kind)).toEqual([]);
     const [P, I] = [t.positions, t.indices];
-    // Her side's panes: glass, turned out to her side (their corners' normals' x over 0.5 of their length).
+    // Her side's panes: glass, turned out to her side (their corners' normals' x over 0.7 of their length; the windscreen's to 0.6).
     const side = Array.from({ length: I.length / 3 }, (_, i) => i).filter((i) => {
       const n = [0, 1, 2].map((d) => [0, 1, 2].reduce((sum, k) => sum + t.normals[I[i * 3 + k]! * 3 + d]!, 0));
-      return kind(i) === "glass" && (Math.sign(seat.x) * n[0]!) / Math.hypot(...n) > 0.5;
+      return kind(i) === "glass" && (Math.sign(seat.x) * n[0]!) / Math.hypot(...n) > 0.7;
     });
     expect(side.length).toBeGreaterThan(20);
     // Turned to her in place (G-1104's black slab): their winding and their corners' normals the other way.
@@ -92,14 +111,14 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     }
     expect(windowHits(flipped, seat, kind)).toEqual([]);
     expect(closeUpWindow(flipped, seat, kind).length).toBeGreaterThan(0);
-    // A lining turned to her over panes (`over`, each a copy of its pane 2 cm in, its corners' normals the other way),
+    // A lining turned to her over panes (`over`, each a copy of its pane `by` in, its corners' normals the other way),
     // after the close-up's triangles: the inside's.
-    const lined = (over: readonly number[]): VehicleTemplate => {
+    const lined = (over: readonly number[], by = 0): VehicleTemplate => {
       const [n, lining] = [t.vertexCount, over.flatMap((i) => [0, 2, 1].map((c) => I[i * 3 + c]!))];
       const copy = (a: Float32Array, k: number, at: (v: number, d: number) => number) => Float32Array.from([...a, ...lining.flatMap((v) => Array.from({ length: k }, (_, d) => at(v, d)))]);
       const N = (v: number, d: number) => t.normals[v * 3 + d]! / Math.hypot(t.normals[v * 3]!, t.normals[v * 3 + 1]!, t.normals[v * 3 + 2]!);
       return {
-        positions: copy(P, 3, (v, d) => P[v * 3 + d]! - 0.02 * N(v, d)),
+        positions: copy(P, 3, (v, d) => P[v * 3 + d]! - by * N(v, d)),
         normals: copy(t.normals, 3, (v, d) => -N(v, d)),
         uvs: copy(t.uvs, 2, (v, d) => t.uvs[v * 2 + d]!),
         colors: copy(t.colors, 4, (v, d) => t.colors[v * 4 + d]!),
@@ -108,16 +127,17 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
       };
     };
     const inside = (i: number): GlassKind => (i >= I.length / 3 ? "inside" : kind(i));
-    // Painted over (the body's) and lined: the flank before G-1636. A sedan's window meets the lining, the panes' probe
-    // no pane.
-    const painted = new Set(side);
-    const paintedKind = (i: number): GlassKind => (painted.has(i) ? "body" : inside(i));
-    expect(windowHits(lined(side), seat, paintedKind)).toEqual([]);
-    expect(closeUpWindow(lined(side), seat, paintedKind).length).toBeGreaterThan(0);
-    // Her panes behind her eye lined: off a sedan's window (its rays go forward), on the panes' probe's.
-    const behind = side.filter((i) => [0, 1, 2].reduce((z, c) => z + P[I[i * 3 + c]! * 3 + 2]!, 0) / 3 < seat.z);
-    expect(windowHits(lined(behind), seat)).toEqual([]);
-    expect(closeUpWindow(lined(behind), seat, inside).length).toBeGreaterThan(0);
+    const upTo = (z: number) => side.filter((i) => [0, 1, 2].reduce((sum, c) => sum + P[I[i * 3 + c]! * 3 + 2]!, 0) / 3 < z);
+    // Her flank by her (to 0.4 m ahead of her eye, off her view ahead) painted over (the body's) and lined where it is: the
+    // flank before G-1636. A sedan's window meets the lining, the panes' probe no pane.
+    const flank = upTo(seat.z + 0.4);
+    const paintedKind = (i: number): GlassKind => (flank.includes(i) ? "body" : inside(i));
+    expect(windowHits(lined(flank), seat, paintedKind)).toEqual([]);
+    expect(closeUpWindow(lined(flank), seat, paintedKind).length).toBeGreaterThan(0);
+    // Her panes behind her eye lined 2 cm in: off a sedan's window (its rays go forward), on the panes' probe's.
+    const behind = upTo(seat.z);
+    expect(windowHits(lined(behind, 0.02), seat)).toEqual([]);
+    expect(closeUpWindow(lined(behind, 0.02), seat, inside).length).toBeGreaterThan(0);
   });
 
   it("measures a hover's lowest point from its hover, not from the road (ADR-0116)", () => {

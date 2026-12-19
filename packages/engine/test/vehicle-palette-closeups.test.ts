@@ -231,6 +231,35 @@ describe("the trolleybus's and the civilian hovercar's close-ups (ADR-0131 stage
     ).toBeGreaterThan(150);
   });
 
+  // G-1643: ahead of her the canopy's dome was paint on the near version, lined on the close-up after G-1627 (the shell's
+  // box from 1.45 m): a dark sheet over the dashboard, 21 of the probe's 21 rays ahead through the body. Now glass.
+  it("gives the civilian hovercar's driver a windscreen over the dashboard, and finds it painted over", () => {
+    const { template, kind } = closeUp("veh-cyber", "cyber-hover");
+    const seat = driverSeat({
+      ...vehicleSpec("cyber-hover"),
+      hips: hoverSpec("cyber-hover")!.hips,
+    });
+    const ahead = windowHits(template, seat, kind).filter((r) =>
+      r.endsWith("ahead"),
+    );
+    expect(ahead).toEqual([]);
+    // Its panes turned ahead (their corners' normals' z over 0.35 of their length) painted again: the probe sees the body.
+    const N = template.normals;
+    const forward = (i: number) => {
+      const n = [0, 1, 2].map((d) =>
+        [0, 1, 2].reduce(
+          (sum, c) => sum + N[template.indices[i * 3 + c]! * 3 + d]!,
+          0,
+        ),
+      );
+      return n[2]! / Math.hypot(...n) > 0.35;
+    };
+    const painted = windowHits(template, seat, (i) =>
+      kind(i) === "glass" && forward(i) ? "body" : kind(i),
+    ).filter((r) => r.endsWith("ahead"));
+    expect(painted.length).toBeGreaterThanOrEqual(15);
+  });
+
   // Verifier of 19.12: the cut went past the sheet under the floor (its rails 0.81 m behind the bulkhead to 1.09 m ahead of
   // the firewall, the tub's bottom to 0.9 m out), with nothing of the body under some of its faces facing the road.
   it("closes the civilian hovercar from under where its chassis was cut: a face facing the road under every cut face", () => {

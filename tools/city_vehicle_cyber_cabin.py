@@ -8,7 +8,8 @@ The near version (the frame: front +z, the driver's side +x, ground y = 0): the 
 middle to 1.0 m ahead of it, its floor at 0.8 m, its sides 0.95 m out up to the belt (1.25 m), the canopy over it up to
 1.9 m. The source's `gloss` (the role `glass-dark`) is its canopy and its black gloss panels over the whole body (the
 hood, the engine's deck, the flanks): its panes (`panes` in the extras, for the probe `throughGlass` and the glass of
-stage 3a) are the canopy's alone, over the belt along the cockpit (`CANOPY`).
+stage 3a) are the canopy's, over the belt along the cockpit (`CANOPY`), and its paint glazed: the side windows at her
+eye (`SIDE`) and the windscreen over the dashboard (`WINDSCREEN`).
 
 The near version comes from the source (`build_cyber`), so the close-up is made out of veh-cyber.glb as it stands,
 whose near model names it (`closeUp`): with the source away the bake keeps the file's models (their bytes read back
@@ -76,6 +77,11 @@ CANOPY = (-0.64, 1.05, 1.0)
 # unlined, on the glass's swatch. Before it her eye (1.62 m) met the frame's lining all round, the street only in strips
 # 25-40 degrees up.
 SIDE = {'out': 0.78, 'up': (0.3, 0.62), 'y': (1.45, 1.8), 'z': (-0.95, 1.0)}
+# G-1643: her windscreen, the canopy's dome ahead of its gloss band over her (from 0.36 m ahead of the middle) to the
+# hood's line (1.0 m), from the hood's top (1.45 m) up, between the side windows (|x| under 0.6 m), its faces turned
+# ahead (z of their normal over `ahead`; the band's and the roof's 0.23-0.33); painted on the near version as the
+# flanks. Lined after G-1627 (the shell's box from 1.45 m), it stood a dark sheet over the dashboard from her seat.
+WINDSCREEN = {'ahead': 0.35, 'x': 0.6, 'y': (1.45, 1.8), 'z': (0.36, 1.0)}
 # The near model's faces in the cockpit over the built floor (a corner 5 mm over it, the middle under the sills' 0.95 m),
 # between the tub's lined sides (|x| under 0.55 m) from the bulkhead to the firewall: the chassis' rails and the tub's
 # bottom, left out of the close-up, its floor closed underneath in their place (a dark sheet facing the road).
@@ -94,10 +100,25 @@ def side_windows(P, names):
         & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
 
 
-def panes(P, names):
-    """The near model's glass: the canopy's gloss over the belt along the cockpit, and its side windows."""
+def windscreen(P, names):
+    """The near model's painted faces glazed on the close-up ahead of her (`WINDSCREEN`)."""
     c = P.mean(1)
-    return ((names == 'glass-dark') & (c[:, 2] > CANOPY[0]) & (c[:, 2] < CANOPY[1]) & (c[:, 1] > CANOPY[2])) | side_windows(P, names)
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+    (y0, y1), (z0, z1) = WINDSCREEN['y'], WINDSCREEN['z']
+    return (names == 'paint') & (n[:, 2] > WINDSCREEN['ahead']) & (np.abs(c[:, 0]) < WINDSCREEN['x']) \
+        & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+
+
+def glazed(P, names):
+    """The near model's painted faces that are glass on the close-up: its side windows and its windscreen."""
+    return side_windows(P, names) | windscreen(P, names)
+
+
+def panes(P, names):
+    """The near model's glass: the canopy's gloss over the belt along the cockpit, its side windows and windscreen."""
+    c = P.mean(1)
+    return ((names == 'glass-dark') & (c[:, 2] > CANOPY[0]) & (c[:, 2] < CANOPY[1]) & (c[:, 1] > CANOPY[2])) | glazed(P, names)
 
 
 def chassis(P, names):
@@ -135,7 +156,7 @@ def build(near, near_extras):
     """`veh-cyber-hi` (model, extras) from the near model `near` as its file has it."""
     P, names = triangles(near)
     T, C = inside(P, names)
-    return close_up(near, near_extras, f'{KEY}-hi', T, C, panes(P, names), chassis(P, names), side_windows(P, names))
+    return close_up(near, near_extras, f'{KEY}-hi', T, C, panes(P, names), chassis(P, names), glazed(P, names))
 
 
 def bake(src_dir, out_dir):

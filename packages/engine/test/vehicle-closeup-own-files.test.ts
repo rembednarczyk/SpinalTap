@@ -35,9 +35,10 @@ const game = (): CityProps => (merged ??= mergeCityProps(lazy, koziolHi));
 /**
  * The close-ups out of vehicle-props.glb and those of ADR-0131 stage 2 (the trolleybus's and the civilian hovercar's,
  * each the near version and an inside on the palette), together: the Kozioł's 693 308 B, the trolleybus's 132 696 B
- * (903 triangles inside) and the hovercar's 281 636 B (1930, its roof and the shell behind its bulkhead lined, G-1624,
+ * (903 triangles inside) and the hovercar's 281 644 B (1903, its roof and the shell behind its bulkhead lined, G-1624,
  * its canopy's frame and the shell behind it to 2 m and ahead of its firewall too, G-1627, its canopy's flanks glass
- * and its hood's top lined, G-1636; 223 600 B before): 1 107 640 B, 90.1% (the estimate of 18.12: 1 093 kB).
+ * and its hood's top lined, G-1636, its windscreen glass, G-1643; 223 600 B before): 1 107 648 B, 90.1% (the estimate
+ * of 18.12: 1 093 kB).
  */
 const CLOSE_UPS_BYTES = 1200 * 1024;
 

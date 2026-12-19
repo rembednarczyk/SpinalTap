@@ -119,6 +119,12 @@ export const openRays = (t: VehicleTemplate, seat: SeatAt, elevations: readonly 
 /** Her side looked over pane by pane (G-1635): azimuths from ahead of her to behind her, elevations under the belt to the canopy over her (degrees). */
 const SIDE_AZ: readonly number[] = Array.from({ length: 33 }, (_, i) => 10 + i * 5);
 const SIDE_EL: readonly number[] = Array.from({ length: 19 }, (_, i) => -20 + i * 5);
+/**
+ * Her view ahead over the dashboard and the wheel (G-1643): azimuths 15 degrees to either side of straight ahead (to her
+ * side +), elevations level to 10 degrees up. Every ray leaves through a pane: the windscreen.
+ */
+const AHEAD_AZ: readonly number[] = Array.from({ length: 7 }, (_, i) => -15 + i * 5);
+const AHEAD_EL: readonly number[] = [0, 5, 10];
 
 /**
  * The rays from her eye out through the driver's window that meet a face turned to her: the street hidden by her own
@@ -126,7 +132,9 @@ const SIDE_EL: readonly number[] = Array.from({ length: 19 }, (_, i) => -20 + i 
  * from its rear to its front, `dy/dz` up/forward); with the close-up's `kind` (its panes and its inside, G-1635) along
  * every ray round her side (`az/el`, degrees) that, the cabin taken out, leaves through a pane, not its body's paint:
  * a part inside turned to her before that pane (a lining over the glass) is a finding, a hovercar's frame with no
- * pane behind it not. Empty when the window is clear.
+ * pane behind it not. And ahead of her (`AHEAD_AZ`, G-1643: a hovercar's windscreen painted on its near version, lined
+ * on the close-up, a dark sheet over the dashboard) a ray that leaves through the body, not a pane, `az/el ahead`. Empty
+ * when the window is clear.
  */
 export const windowHits = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind): string[] => {
   const eye = [seat.x, rise(seat) + 0.95, seat.z] as const;
@@ -140,13 +148,13 @@ export const windowHits = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: n
   }
   const F = faceTable(t);
   const out: string[] = [];
-  for (const az of SIDE_AZ) {
-    for (const el of SIDE_EL) {
-      const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
-      const hits = hitsAlong(F, eye, [Math.sign(seat.x) * Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], 2.5);
-      const shell = hits.find((x) => kind(x.face) !== "inside");
-      if (shell && kind(shell.face) === "glass" && hits.some((x) => x.facing && x.dist < shell.dist - 1e-4)) out.push(`${az}/${el}`);
-    }
+  const rays = [...SIDE_AZ.flatMap((az) => SIDE_EL.map((el) => [az, el, 0] as const)), ...AHEAD_AZ.flatMap((az) => AHEAD_EL.map((el) => [az, el, 1] as const))];
+  for (const [az, el, ahead] of rays) {
+    const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
+    const hits = hitsAlong(F, eye, [Math.sign(seat.x) * Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], 2.5);
+    const shell = hits.find((x) => kind(x.face) !== "inside");
+    if (ahead && shell && kind(shell.face) !== "glass") out.push(`${az}/${el} ahead`);
+    else if (shell && kind(shell.face) === "glass" && hits.some((x) => x.facing && x.dist < shell.dist - 1e-4)) out.push(`${az}/${el}`);
   }
   return out;
 };
