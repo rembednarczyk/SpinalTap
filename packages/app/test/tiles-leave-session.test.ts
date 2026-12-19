@@ -143,13 +143,16 @@ describe("the game letting go of the tiles it left (ADR-0115 B3c8a)", () => {
   const TILES = new Set(firstMapTiles(INDEX, START).filter((id) => !firstMapTiles(INDEX, QUAY).includes(id)));
   const CHUNKS = new Set(INDEX.tiles.filter((t) => TILES.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
 
-  /** A game over the tiles round the start from `port`, at the legs, the solids of the tile after each. */
+  /**
+   * A game over the tiles round the start from `port`, at the legs, the solids of the tile after each. Without the
+   * crowd and the traffic, neither of them a solid of a chunk: the same solids, a fifth of the time less (G-1651).
+   */
   const play = async (port: MapTilePort, release: boolean, at: readonly Leg[]): Promise<ReturnType<typeof solidsIn>[]> => {
     const held = await openMapTiles(port, START);
     const stream = new MapTileStream(held, port, { release });
     vi.resetModules();
     const { GameSession: Over } = await import("../src/game-session");
-    const s = new Over({ ...deps(SEEDS[0]!), tiles: stream });
+    const s = new Over({ ...deps(SEEDS[0]!), crowd: "off", traffic: "off", tiles: stream });
     s.newGame();
     await vi.waitFor(() => expect(s.screen).toBe("playing"));
     const out: ReturnType<typeof solidsIn>[] = [];
