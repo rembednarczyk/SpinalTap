@@ -6,6 +6,7 @@ import { type WheelPart, wheelParts } from "./vehicle-wheels";
 import { type DoorPart, doorPart } from "./vehicle-door";
 import type { TemplateBeacon } from "./vehicle-hover-fx";
 import { solidDoor } from "./vehicle-door-shell";
+import { type HeadLamp, defaultHeadlamps, headlampsOf } from "./vehicle-lamps";
 
 /**
  * The street's vehicles (ADR-0050) as geometry on the city kit's texture (ADR-0022), in the
@@ -116,6 +117,12 @@ export interface VehicleLook {
   readonly lite?: boolean;
 }
 
+/** How a model of the props is stretched to a body: its footprint, and never above its height. */
+const fitOf = (m: KitModel, model: VehicleModel): { sx: number; sy: number; sz: number } => {
+  const size = VEHICLE_SIZE[model];
+  return { sx: size.width / m.size.x, sy: Math.min(Math.max(1, size.length / m.size.z), size.height / m.size.y), sz: size.length / m.size.z };
+};
+
 /**
  * A model of the props stretched to the body's footprint and never above its height (the
  * trolleybus's booms aside), on the kit's UVs; each vertex coloured by its swatch (`color`), which
@@ -123,10 +130,9 @@ export interface VehicleLook {
  * delivery's) it grows in height with its length, up to the body's.
  */
 const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, color: (swatch: string) => string, extra?: (sink: GeometrySink) => void): VehicleTemplate => {
-  const size = VEHICLE_SIZE[model];
   const sink = new GeometrySink();
   // Front +z in the file is -z once parsed (like the kit's cars): turned round.
-  sink.addModel(m, { key: m.key, x: 0, y: 0, z: 0, turn: Math.PI, sx: size.width / m.size.x, sy: Math.min(Math.max(1, size.length / m.size.z), size.height / m.size.y), sz: size.length / m.size.z, tint: "#ffffff" });
+  sink.addModel(m, { key: m.key, x: 0, y: 0, z: 0, turn: Math.PI, ...fitOf(m, model), tint: "#ffffff" });
   if (m.skin) {
     // Its own texture (the close-up, 21.11): its UVs as they are, the paint on every vertex (the skin's alpha says where it shows).
     const [r, g, b] = hexRgb(color("paint"));
@@ -234,6 +240,8 @@ export interface VehicleTemplates {
   readonly high?: VehicleTemplate;
   /** Its close-up's own file (`KitModel.closeUp`), loaded when needed (4.12). */
   readonly closeUp?: string;
+  /** Its headlights in its own frame (ADR-0134): off its near model's `headlight` triangles, else at the front corners. */
+  readonly lamps: readonly HeadLamp[];
 }
 
 /** Each swatch's colour on a body in a paint (an index into PAINTS): its look's livery, the trolleybus's, else the paint. */
@@ -271,7 +279,11 @@ export const vehicleTemplates = (
   const high = props && highModel ? propsVehicle(props, highModel, model, tintOf, gear) : undefined;
   // Or in a file of its own, loaded when needed (4.12): its name off the near model.
   const closeUp = high || look.lite ? undefined : fromProps(key ?? "")?.closeUp;
-  return near ? { near, far, ...(high ? { high } : {}), ...(closeUp ? { closeUp } : {}) } : null;
+  // The lamps off the near model (not its phone version's, G-1679, nor its close-up's skin, G-1673), the same at every distance.
+  const lampModel = fromProps(key ?? "");
+  const fit = lampModel && fitOf(lampModel, model);
+  const lamps = (props && lampModel && fit ? headlampsOf(props.data, lampModel, fit.sx, fit.sy, fit.sz) : null) ?? defaultHeadlamps(model);
+  return near ? { near, far, lamps, ...(high ? { high } : {}), ...(closeUp ? { closeUp } : {}) } : null;
 };
 
 /**
