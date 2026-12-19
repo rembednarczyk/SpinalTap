@@ -9,8 +9,8 @@ import type { HeadLamp } from "./vehicle-lamps";
  * over its first metres (seen from the seat a cone's cut right at the glass would look like a disc); per car a pool of
  * light on the road ahead, brightest near the car; per lamp a glare on its glass when it looks at the camera (an
  * oncoming car). Sizes are a car's (a 18 m beam, a 12 × 5 m pool), scaled to its width. Only the nearest few cars
- * get them; one point light of the shader's slots (ADR-0047) goes ahead of the car nearest the camera. Pure: matrices
- * and colours into buffers, no Babylon.
+ * get them, all in one mesh; one point light of the shader's slots (ADR-0047) goes ahead of the car nearest the camera.
+ * Pure: vertices into buffers, no Babylon.
  */
 
 /** A beam's length and its radius at the end (m), and how far it looks down (rad): its axis meets the road some 12 m on. */
@@ -54,24 +54,55 @@ export interface LitCar {
   readonly level: number;
 }
 
-/** The buffers of the three kinds of instances: 16 floats of matrix and 4 of colour each. */
+/** A beam's cone: sides round it, its rings along it (0 at the glass .. 1 at its end) and its radius at the glass over the end's. */
+const CONE_SIDES = 12;
+const CONE_RINGS = [0, 0.08, 0.2, 0.38, 0.6, 1] as const;
+const CONE_TIP = 0.08;
+const CONE_VERTS = CONE_SIDES * CONE_RINGS.length;
+const CONE_INDICES = CONE_SIDES * (CONE_RINGS.length - 1) * 6;
+/** A car's vertices and indices: two cones, the pool and two glares (four corners each). */
+export const VERTS_PER_CAR = 2 * CONE_VERTS + 3 * 4;
+const INDICES_PER_CAR = 2 * CONE_INDICES + 3 * 6;
+/** The kinds the shader tells apart (`uv2.x`). */
+export const BEAM = 0;
+export const POOL = 1;
+export const GLARE = 2;
+
+/**
+ * The cars' beams, pools and glares as one mesh in world space (one draw call, one active mesh, however many cars): per
+ * vertex its place, normal (a beam's, for its soft edge), colour (the light times its strength and level), `uv` (along a
+ * beam 0..1; across a pool or a glare −0.5..0.5) and `uv2` (its kind, a glare's size). A car not drawn folds to a point.
+ */
 export interface HeadlightBuffers {
-  readonly beams: Float32Array;
-  readonly beamColors: Float32Array;
-  readonly pools: Float32Array;
-  readonly poolColors: Float32Array;
-  readonly glares: Float32Array;
-  readonly glareColors: Float32Array;
+  readonly positions: Float32Array;
+  readonly normals: Float32Array;
+  readonly colors: Float32Array;
+  readonly uvs: Float32Array;
+  readonly uvs2: Float32Array;
+  readonly indices: Uint32Array;
 }
 
-export const headlightBuffers = (cars: number): HeadlightBuffers => ({
-  beams: new Float32Array(cars * 2 * 16),
-  beamColors: new Float32Array(cars * 2 * 4),
-  pools: new Float32Array(cars * 16),
-  poolColors: new Float32Array(cars * 4),
-  glares: new Float32Array(cars * 2 * 16),
-  glareColors: new Float32Array(cars * 2 * 4),
-});
+/** The buffers for `cars` cars, their triangles laid out once. */
+export const headlightBuffers = (cars: number): HeadlightBuffers => {
+  const indices = new Uint32Array(cars * INDICES_PER_CAR);
+  let i = 0;
+  const quad = (v: number) => indices.set([v, v + 2, v + 1, v, v + 3, v + 2], (i += 6) - 6);
+  for (let car = 0; car < cars; car++) {
+    const base = car * VERTS_PER_CAR;
+    for (const cone of [base, base + CONE_VERTS]) {
+      for (let ring = 0; ring + 1 < CONE_RINGS.length; ring++) {
+        for (let k = 0; k < CONE_SIDES; k++) {
+          const a = cone + ring * CONE_SIDES + k;
+          const b = cone + ring * CONE_SIDES + ((k + 1) % CONE_SIDES);
+          indices.set([a, b, a + CONE_SIDES, b, b + CONE_SIDES, a + CONE_SIDES], (i += 6) - 6);
+        }
+      }
+    }
+    for (let q = 0; q < 3; q++) quad(base + 2 * CONE_VERTS + q * 4);
+  }
+  const n = cars * VERTS_PER_CAR;
+  return { positions: new Float32Array(n * 3), normals: new Float32Array(n * 3), colors: new Float32Array(n * 4), uvs: new Float32Array(n * 2), uvs2: new Float32Array(n * 2), indices };
+};
 
 /** The `max` cars nearest the eye within `reach` (m), nearest first. */
 export const nearestCars = <T extends { readonly transform: Transform }>(cars: readonly T[], eye: { x: number; z: number }, max: number, reach: number): T[] => {
@@ -87,37 +118,69 @@ export const nearestCars = <T extends { readonly transform: Transform }>(cars: r
 /** A car's scale of its beams and pool by its width. */
 const scaleOf = (width: number): number => Math.min(SCALE_MAX, Math.max(SCALE_MIN, width / SEDAN_WIDTH));
 
-/** A lamp of a car in the world: local (x, y, z) turned by its yaw and moved to its place (`GeometrySink.addModel`'s turn). */
-const worldOf = (t: Transform, l: HeadLamp): { x: number; y: number; z: number } => {
-  const s = Math.sin(t.yaw);
-  const c = Math.cos(t.yaw);
-  return { x: t.position.x + l.x * c + l.z * s, y: t.position.y + l.y, z: t.position.z - l.x * s + l.z * c };
-};
-
 type Vec = [number, number, number];
 
-/** Writes a matrix of axes `x`, `y`, `z` (already scaled) and origin `o` at instance `i` (Babylon's row-vector layout). */
-const putMatrix = (out: Float32Array, i: number, x: readonly number[], y: readonly number[], z: readonly number[], o: { x: number; y: number; z: number }): void => {
-  out.set([x[0] ?? 0, x[1] ?? 0, x[2] ?? 0, 0, y[0] ?? 0, y[1] ?? 0, y[2] ?? 0, 0, z[0] ?? 0, z[1] ?? 0, z[2] ?? 0, 0, o.x, o.y, o.z, 1], i * 16);
+/** A lamp of a car in the world: local (x, y, z) turned by its yaw and moved to its place (`GeometrySink.addModel`'s turn). */
+const worldOf = (t: Transform, l: HeadLamp): Vec => {
+  const s = Math.sin(t.yaw);
+  const c = Math.cos(t.yaw);
+  return [t.position.x + l.x * c + l.z * s, t.position.y + l.y, t.position.z - l.x * s + l.z * c];
 };
 
-const putColor = (out: Float32Array, i: number, k: number): void => {
-  out.set([HEADLIGHT_COLOR.r * k, HEADLIGHT_COLOR.g * k, HEADLIGHT_COLOR.b * k, 1], i * 4);
+/** Writes vertex `v`: place, normal, colour (the light times `k`), uv, kind and size. */
+const put = (out: HeadlightBuffers, v: number, p: Vec, n: Vec, k: number, u: number, w: number, kind: number, size = 0): void => {
+  out.positions.set(p, v * 3);
+  out.normals.set(n, v * 3);
+  out.colors.set([HEADLIGHT_COLOR.r * k, HEADLIGHT_COLOR.g * k, HEADLIGHT_COLOR.b * k, 1], v * 4);
+  out.uvs.set([u, w], v * 2);
+  out.uvs2.set([kind, size], v * 2);
+};
+
+/** A beam's cone from lamp `at` along `fwd`, its rings of radius growing to `r` over `len`; `right` and `up` across it. */
+const putCone = (out: HeadlightBuffers, v0: number, at: Vec, fwd: Vec, right: Vec, up: Vec, len: number, r: number, k: number): void => {
+  const slope = 1 - CONE_TIP;
+  // The normal of the cone (radius r·(TIP + slope·z) over length len): out across it, back along it.
+  const back = (slope * r) / len;
+  let v = v0;
+  for (const z of CONE_RINGS) {
+    const rad = r * (CONE_TIP + slope * z);
+    for (let i = 0; i < CONE_SIDES; i++) {
+      const a = (i / CONE_SIDES) * Math.PI * 2;
+      const [ca, sa] = [Math.cos(a), Math.sin(a)];
+      const across = (j: 0 | 1 | 2) => right[j] * ca + up[j] * sa;
+      const p: Vec = [at[0] + fwd[0] * z * len + across(0) * rad, at[1] + fwd[1] * z * len + across(1) * rad, at[2] + fwd[2] * z * len + across(2) * rad];
+      put(out, v++, p, [across(0) - fwd[0] * back, across(1) - fwd[1] * back, across(2) - fwd[2] * back], k, z, 0, BEAM);
+    }
+  }
+};
+
+/** A quad of four corners round `at`, spanned by `x` and `z` (whole lengths), of a kind. */
+const putQuad = (out: HeadlightBuffers, v: number, at: Vec, x: Vec, z: Vec, k: number, kind: number, size = 0): void => {
+  const corners = [
+    [-0.5, -0.5],
+    [0.5, -0.5],
+    [0.5, 0.5],
+    [-0.5, 0.5],
+  ] as const;
+  for (const [i, [u, w]] of corners.entries()) {
+    // A glare's corners sit at its middle: the shader spreads them to the eye by `uv` and its size.
+    const p: Vec = kind === GLARE ? at : [at[0] + x[0] * u + z[0] * w, at[1] + x[1] * u + z[1] * w, at[2] + x[2] * u + z[2] * w];
+    put(out, v + i, p, [0, 1, 0], k, u, w, kind, size);
+  }
 };
 
 /**
- * Writes the beams, pools and glares of `cars` (each with its lamps and level) seen from `eye` into `out`; returns how
- * many of each. A beam is the unit cone (apex at the origin, along +z to 1, radius 1 at its end) stretched to its
- * length and radius; a pool the unit square (x, z in −0.5..0.5) laid on the road under the car; a glare a point the
- * shader turns to the camera, its size in the matrix's first axis.
+ * Writes the beams, pools and glares of `cars` (each with its lamps and level) seen from `eye` into `out`, two lamps a
+ * car; the places of `cars.length` up to `drawn` (the cars drawn before) fold to a point. Returns how many cars.
  */
-export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: number; z: number }, out: HeadlightBuffers): { beams: number; pools: number; glares: number } => {
-  let beams = 0;
-  let pools = 0;
-  let glares = 0;
+export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: number; z: number }, out: HeadlightBuffers, drawn = 0): number => {
+  const room = out.positions.length / 3 / VERTS_PER_CAR;
+  const n = Math.min(cars.length, room);
   const cosP = Math.cos(BEAM_PITCH);
   const sinP = Math.sin(BEAM_PITCH);
-  for (const car of cars) {
+  for (let i = 0; i < n; i++) {
+    const car = cars[i];
+    if (!car) break;
     const t = car.transform;
     const k = scaleOf(car.width);
     const s = Math.sin(t.yaw);
@@ -126,38 +189,31 @@ export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: nu
     const fwd: Vec = [s * cosP, -sinP, c * cosP];
     // up = fwd × right.
     const up: Vec = [fwd[1] * right[2] - fwd[2] * right[1], fwd[2] * right[0] - fwd[0] * right[2], fwd[0] * right[1] - fwd[1] * right[0]];
-    const r = BEAM_RADIUS * k;
-    const len = BEAM_LENGTH * k;
-    let mx = 0;
-    let mz = 0;
-    for (const lamp of car.lamps) {
-      const w = worldOf(t, lamp);
-      mx += w.x / car.lamps.length;
-      mz += w.z / car.lamps.length;
-      if ((beams + 1) * 16 <= out.beams.length) {
-        putMatrix(out.beams, beams, right.map((v) => v * r), up.map((v) => v * r), fwd.map((v) => v * len), w);
-        putColor(out.beamColors, beams++, BEAM_STRENGTH * car.level);
-      }
+    const base = i * VERTS_PER_CAR;
+    const lamps = [car.lamps[0], car.lamps[1] ?? car.lamps[0]];
+    let [mx, mz] = [0, 0];
+    for (const [j, lamp] of lamps.entries()) {
+      const w = lamp ? worldOf(t, lamp) : ([t.position.x, t.position.y, t.position.z] as Vec);
+      mx += w[0] / 2;
+      mz += w[2] / 2;
+      putCone(out, base + j * CONE_VERTS, w, fwd, right, up, BEAM_LENGTH * k, BEAM_RADIUS * k, BEAM_STRENGTH * car.level);
       // The glare grows as the lamp looks at the eye (PodRcr: facing³), and fades close up, where the beam is seen.
-      const tx = eye.x - w.x;
-      const ty = eye.y - w.y;
-      const tz = eye.z - w.z;
-      const dist = Math.hypot(tx, ty, tz);
-      const facing = Math.max(0, (tx * s + tz * c) / Math.max(1e-3, dist));
+      const to: Vec = [eye.x - w[0], eye.y - w[1], eye.z - w[2]];
+      const dist = Math.hypot(...to);
+      const facing = Math.max(0, (to[0] * s + to[2] * c) / Math.max(1e-3, dist));
       const glow = car.level * facing ** 3 * Math.min(1, dist / 6);
-      if (glow > 0.01 && (glares + 1) * 16 <= out.glares.length) {
-        putMatrix(out.glares, glares, [GLARE_SIZE, 0, 0], [0, GLARE_SIZE, 0], [0, 0, GLARE_SIZE], { x: w.x + s * 0.15, y: w.y, z: w.z + c * 0.15 });
-        putColor(out.glareColors, glares++, GLARE_STRENGTH * glow);
-      }
+      putQuad(out, base + 2 * CONE_VERTS + 4 + j * 4, [w[0] + s * 0.15, w[1], w[2] + c * 0.15], right, up, GLARE_STRENGTH * glow, GLARE, GLARE_SIZE);
     }
-    if ((pools + 1) * 16 <= out.pools.length) {
-      const ahead = POOL_AHEAD * k;
-      const at = { x: mx + s * ahead, y: t.position.y + 0.03, z: mz + c * ahead };
-      putMatrix(out.pools, pools, [c * POOL_WIDTH * k, 0, -s * POOL_WIDTH * k], [0, 1, 0], [s * POOL_LENGTH * k, 0, c * POOL_LENGTH * k], at);
-      putColor(out.poolColors, pools++, POOL_STRENGTH * car.level);
-    }
+    const ahead = POOL_AHEAD * k;
+    const pool: Vec = [mx + s * ahead, t.position.y + 0.04, mz + c * ahead];
+    putQuad(out, base + 2 * CONE_VERTS, pool, [c * POOL_WIDTH * k, 0, -s * POOL_WIDTH * k], [s * POOL_LENGTH * k, 0, c * POOL_LENGTH * k], POOL_STRENGTH * car.level, POOL);
   }
-  return { beams, pools, glares };
+  // The cars drawn before and not now: folded to the origin, no area, nothing drawn.
+  const from = n * VERTS_PER_CAR;
+  const to = Math.min(Math.max(drawn, n), room) * VERTS_PER_CAR;
+  out.positions.fill(0, from * 3, to * 3);
+  out.colors.fill(0, from * 4, to * 4);
+  return n;
 };
 
 /** The point light ahead of a lit car (one of the shader's slots, ADR-0047): warm, low over the road, as bright as its beam. */

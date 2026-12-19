@@ -8,7 +8,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
-import { BEAM_LENGTH, BEAM_PITCH, HEADLIGHT_CARS, POOL_AHEAD, headlightBuffers, writeHeadlights } from "../src/renderer/vehicle-headlight-plan";
+import { BEAM_LENGTH, BEAM_PITCH, HEADLIGHT_CARS, POOL_AHEAD, VERTS_PER_CAR, headlightBuffers, writeHeadlights } from "../src/renderer/vehicle-headlight-plan";
 import { HEADLIGHT_LIGHT_KEY } from "../src/renderer/vehicle-headlights";
 import { streetVehicles } from "../src/renderer/vehicle-views";
 
@@ -50,7 +50,7 @@ describe("the cars' headlights", () => {
     const { views, lights } = street(6);
     views.setDaylight(1);
     views.update(1 / 60, true);
-    expect(views.headlights.drawn).toEqual({ beams: 0, pools: 0, glares: 0 });
+    expect(views.headlights.drawn).toBe(0);
     expect(lights.size).toBe(0);
   });
 
@@ -60,8 +60,7 @@ describe("the cars' headlights", () => {
     views.update(1 / 60, true);
     const max = HEADLIGHT_CARS.high;
     // 20 cars out to 157 m: the nearest `max` within the near level of detail (90 m: 11 of them) get beams.
-    expect(views.headlights.drawn.pools).toBe(Math.min(max, 11));
-    expect(views.headlights.drawn.beams).toBe(2 * Math.min(max, 11));
+    expect(views.headlights.drawn).toBe(Math.min(max, 11));
     // Parked cars stay dark.
     expect(views.headlights.isOn(100)).toBe(false);
     expect(views.headlights.isOn(1)).toBe(true);
@@ -77,10 +76,10 @@ describe("the cars' headlights", () => {
     const { views, lights } = street(2);
     views.setDaylight(0.1);
     views.update(1 / 60);
-    expect(views.headlights.drawn.pools).toBe(2);
+    expect(views.headlights.drawn).toBe(2);
     views.setDaylight(1);
     for (let i = 0; i < 30; i++) views.update(1 / 60);
-    expect(views.headlights.drawn.pools).toBe(0);
+    expect(views.headlights.drawn).toBe(0);
     expect(lights.size).toBe(0);
   });
 
@@ -89,30 +88,37 @@ describe("the cars' headlights", () => {
     views.setDaylight(1);
     views.update(1 / 60, true);
     expect([1, 2, 3, 4].map((id) => views.headlights.isOn(id))).toEqual([false, true, false, false]);
-    expect(views.headlights.drawn.pools).toBe(1);
+    expect(views.headlights.drawn).toBe(1);
   });
 
   it("gives no point light with the eye under a roof (the shader's lights shine through walls, G-263)", () => {
     const { views, lights } = street(3, () => true);
     views.setDaylight(0);
     views.update(1 / 60, true);
-    expect(views.headlights.drawn.pools).toBe(3);
+    expect(views.headlights.drawn).toBe(3);
     expect(lights.size).toBe(0);
   });
 
-  it("puts a beam at each lamp along the car's axis, a little down, and the pool ahead", () => {
-    const out = headlightBuffers(1);
+  it("puts a beam at each lamp along the car's axis, a little down, and the pool ahead; a car gone folds", () => {
+    const out = headlightBuffers(2);
     const car = { transform: at(10, 20, Math.PI / 2), lamps: [{ x: -0.6, y: 0.6, z: 2 }, { x: 0.6, y: 0.6, z: 2 }], width: 1.82, level: 1 };
-    expect(writeHeadlights([car], { x: 0, y: 2, z: 0 }, out)).toMatchObject({ beams: 2, pools: 1 });
-    // Facing +x (yaw π/2): the lamps at x 12, the beam's axis (third row) 18 m along +x and down by its pitch.
-    const m = out.beams.subarray(0, 16);
-    expect(m[12]).toBeCloseTo(12);
-    expect(m[13]).toBeCloseTo(0.6);
-    expect(m[8]).toBeCloseTo(BEAM_LENGTH * Math.cos(BEAM_PITCH));
-    expect(m[9]).toBeCloseTo(-BEAM_LENGTH * Math.sin(BEAM_PITCH));
-    expect(Math.abs(m[10]!)).toBeLessThan(1e-6);
+    expect(writeHeadlights([car, car], { x: 0, y: 2, z: 0 }, out)).toBe(2);
+    const p = (v: number) => [out.positions[v * 3]!, out.positions[v * 3 + 1]!, out.positions[v * 3 + 2]!];
+    const mean = (from: number, n: number) => [0, 1, 2].map((k) => Array.from({ length: n }, (_, i) => p(from + i)[k]!).reduce((a, b) => a + b, 0) / n);
+    // Facing +x (yaw π/2): the first cone's glass ring round the lamp at x 12, its end ring 18 m along +x and down by its pitch.
+    const [gx, gy, gz] = mean(0, 12);
+    expect(gx).toBeCloseTo(12);
+    expect(gy).toBeCloseTo(0.6);
+    expect(Math.abs(gz! - 20)).toBeCloseTo(0.6);
+    const [ex, ey] = mean(5 * 12, 12);
+    expect(ex! - gx!).toBeCloseTo(BEAM_LENGTH * Math.cos(BEAM_PITCH));
+    expect(ey! - gy!).toBeCloseTo(-BEAM_LENGTH * Math.sin(BEAM_PITCH));
     // The pool's middle ahead of the lamps, on the road.
-    expect(out.pools[12]).toBeCloseTo(12 + POOL_AHEAD);
-    expect(out.pools[13]).toBeLessThan(0.1);
+    const [px, py] = mean(2 * 72, 4);
+    expect(px).toBeCloseTo(12 + POOL_AHEAD);
+    expect(py).toBeLessThan(0.1);
+    // One car the next frame: the second folds to a point.
+    expect(writeHeadlights([car], { x: 0, y: 2, z: 0 }, out, 2)).toBe(1);
+    expect(out.positions.subarray(VERTS_PER_CAR * 3).every((v) => v === 0)).toBe(true);
   });
 });
