@@ -62,16 +62,19 @@ DATSUN = ('sketchfab-datsun-240k-gt', 'free_1972_datsun_240k_gt.glb')
 # before the front arches, the rear seats' front and the parcel shelf under the rear window (its foot at 0.96 m),
 # the dashboard's profile (z, y) from under the windscreen's foot (0.68 m, 0.89 m) to the firewall, the gauges'
 # middle, the gear lever, the steering wheel (centre y, z, radius 0.19 m as the 930's 380 mm, tilt), the cushion,
-# the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin. The
-# cushion 0.195 m (at first 0.21): on the sedan's body (4.5 m) the close-up is stretched 1.0976 times up and along,
-# and its front 15 cm ahead of her hips came 0.26 m high, 7 cm under them (the test's 8 cm; verifier of PR #1352);
-# now 0.242 m there, 0.221 m on the hatchback's. The A-pillar's trim (`pillar`: the band the pillar shows from the
+# the seat back's recline as the game's driver lies (`car-seat-pose.ts`), the roof's outside over the cabin. The seat's
+# room after the user's decision of 18.12 (G-1557: the driving pose's heel 17.5 cm under her hips at 0.33 m): the
+# floor 0.135 m (0.148 m on the sedan's body, which stretches the close-up 1.0976 times up and along: her heel 0.8 cm
+# over it), the cushion 0.185 m (0.196 m under her hips with its front's lift), the toe board from 0.66 m along, ahead
+# of her soles (at 0.5 m her heel stood 8 cm in it). Before it the floor 0.12 m, the cushion 0.195 m (at first 0.21:
+# its front 15 cm ahead of her hips came 0.26 m high on the sedan's body, 7 cm under them, the test's 8 cm; verifier
+# of PR #1352). The A-pillar's trim (`pillar`: the band the pillar shows from the
 # seat, its rear and front edges at the foot and the head, x, y, z): measured from the eye on the close-up of 12
 # thousand triangles (the door's frame's lining and the windscreen's seal; the coordinator's review of 4.12).
 PORSCHE_CABIN = {
-    'floor': 0.12, 'side': 0.68, 'belt': 0.86, 'sill': 0.29, 'door': (-0.44, 0.67), 'toe': 0.5, 'firewall': 0.78,
+    'floor': 0.135, 'side': 0.68, 'belt': 0.86, 'sill': 0.29, 'door': (-0.44, 0.67), 'toe': 0.66, 'firewall': 0.78,
     'rear_seat': -0.62, 'parcel': (-1.3, 0.9), 'dash': [(0.68, 0.875), (0.5, 0.875), (0.445, 0.865), (0.432, 0.855), (0.44, 0.6), (0.6, 0.55), (0.78, 0.55)],
-    'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.195, 'recline': 35,
+    'gauges': 0.8, 'gear': 0.15, 'wheel': (0.74, 0.31, 0.19, 25), 'cushion': 0.185, 'recline': 35,
     'roof_z': [-0.7, -0.4, -0.1, 0.18], 'roof_y': [1.247, 1.295, 1.31, 1.297],
     'pillar': ((0.639, 0.9, 0.41), (0.51, 1.235, 0.105), (0.587, 0.9, 0.44), (0.497, 1.235, 0.135)),
     # Lublin 2077's navigation screen where the 930's radio sits, in the dash's middle under the gauges, as restomods
@@ -113,17 +116,19 @@ PORSCHE_ACCENTS = {
 # on its own body), its belt at 0.91 m, its sills' top 0.29 m, the windscreen's foot (0.81 m, 0.92 m), the roof's
 # outside 1.33-1.36 m, the rear window's foot (-1.8 m, 1.04 m). A deeper dashboard than
 # the 930's under the longer bonnet, the speedometer and the tachometer before the driver and two small gauges toward
-# the middle (`dials`: dx from the driver, radius, segments), a bench at the back. The floor 0.17 m (under her hips by
-# 0.16 m; the source's own at 0.2 m would leave her 0.13 m), the source's headliner and pillars' trims kept, the
+# the middle (`dials`: dx from the driver, radius, segments), a bench at the back. The floor 0.145 m and the cushion
+# 0.185 m (0.196 m under her hips with its front's lift; G-1557, the user's decision of 18.12: the driving pose's heel
+# 17.5 cm under her hips, 1.1 cm over the floor; before it 0.17 m and 0.22 m), the source's floor pan left out of the
+# close-up (`hi`'s `cabin_drop`: at 0.2 m it stood over the built floor), the source's headliner and pillars' trims kept, the
 # A-pillar's trim over its door's chrome frame as the 930's (`pillar`, measured the same way; its rear edge 1.5 cm
 # further back, past the frame's chrome; its foot 6 cm lower along the same line, behind the dash's top, where the
 # frame's chrome showed under it).
 DATSUN_CABIN = {
-    'floor': 0.17, 'side': 0.591, 'belt': 0.9, 'sill': 0.29, 'door': (-0.436, 0.694), 'toe': 0.714, 'firewall': 0.971,
+    'floor': 0.145, 'side': 0.591, 'belt': 0.9, 'sill': 0.29, 'door': (-0.436, 0.694), 'toe': 0.714, 'firewall': 0.971,
     'rear_seat': -0.714, 'parcel': (-1.388, 0.97),
     'dash': [(0.793, 0.895), (0.545, 0.895), (0.476, 0.885), (0.461, 0.875), (0.466, 0.62), (0.634, 0.57), (0.971, 0.57)],
     'gauges': 0.815, 'dials': [(-0.29, 0.036, 8), (-0.2, 0.036, 8), (-0.075, 0.062, 10), (0.075, 0.062, 10)],
-    'gear': 0.198, 'wheel': (0.74, 0.307, 0.19, 25), 'cushion': 0.22, 'recline': 35,
+    'gear': 0.198, 'wheel': (0.74, 0.307, 0.19, 25), 'cushion': 0.185, 'recline': 35,
     'roof_z': [-1.09, -0.793, -0.396, 0.0, 0.297], 'roof_y': [1.291, 1.349, 1.363, 1.356, 1.327], 'headliner': False,
     'pillar': ((0.663, 0.87, 0.612), (0.536, 1.24, 0.233), (0.64, 0.87, 0.707), (0.504, 1.24, 0.319)),
 }
@@ -255,6 +260,9 @@ LOOKS = [
         'hi': {'budget': {'paint': 4000, 'black_matte': 1000, 'lining': 400, 'black_paint': 600, 'chrome': 1700, 'glass': 350, 'headlights': 16,
                           'red_glass': 8, 'orange_glass': 80, 'license': 24}, 'speck': 2e-3, 'min_closed': 16, 'lamp_segments': 24,
                'cabin': {**DATSUN_CABIN, 'detail': 2},
+               # The source's floor pan under the whole car, its top 0.402 m (the tunnel), past the box of `cabin_drop`
+               # (0.4 m): in the close-up its floor stood at 0.2 m over the built one (G-1557); the near versions keep it.
+               'cabin_drop': ('black_matte', (-0.716, 0.1, -2.28), (0.716, 0.41, 2.28)),
                # Decimated by Blender as the 930's (17.12), the normals the surface's own split over 35 degrees. No
                # occlusion: its source's UVs overlap (92 % of the paint's texels twice, from -1.2 to 2.0), no map of its own.
                'blender': 35, 'flat_cells': True},

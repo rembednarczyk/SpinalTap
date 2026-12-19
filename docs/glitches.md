@@ -4488,7 +4488,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: T-406 (kurator, cieki BDOT): partitionGround (ground-partition.ts, SURFACE_LIFT) wycina pas wody cieku spod landuse=grass (w1257512566, w1257512567) i natural=wetland (w338034666): w50733059 ma 10 m wody z ok. 404 m, w173070506 0 m z 50 m. W rzeczywistości strumień na powierzchni 3 m (BDOT 26780F24-26F6), OSM bez tunnel/covered. Kontrola: w40107880 bez trawy jest wodą na całej długości. Oczekiwane: pas cieku nad trawą (ranga wody z linii przed trawą). Proponowana kontrola skanu stream-hidden (baza 4 klucze, ok. 450 m). Stan ten sam na main 3be68373.
 - Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
-- 18.12: kurator ZGODNE, PR #1841. Uwaga nieblokująca: buriedStream działa na całą linię cieku przecinającego FILL_CLEARED (dziś tylko rów W-3). T-404 tej gałęzi i T-406 z #1839 do uzgodnienia przy scaleniu.
+- 18.12: kurator ZGODNE, PR #1841. Uwaga nieblokująca: buriedStream działa na całą linię cieku przecinającego FILL_CLEARED (dziś tylko rów W-3). T-420 tej gałęzi (przed scaleniem T-404) i T-406 z #1839 uzgodnione przy scaleniu: T-406 poprawione z odsyłaczem do T-420.
 
 ### G-1507 Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
 - Ważność: S4 · Zasięg: Plac Zamkowy, 6 straganów

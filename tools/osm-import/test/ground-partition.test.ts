@@ -1,10 +1,18 @@
 import { FillRule, type Path64, areaPaths, intersect } from "clipper2-ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type GroundSurface } from "../../../packages/core/src/world/city-geo.ts";
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites.ts";
-import { type Pt, pointInRing, ringBounds, selfIntersects } from "../src/geometry.ts";
-import { partitionGround } from "../src/ground-partition.ts";
+import { FILL_CLEARED } from "../src/bare-cover.ts";
+import { DISTRICTS } from "../src/config.ts";
+import { extractFeatures } from "../src/features.ts";
+import { type Pt, clipLineToRect, pointInRing, ringBounds, selfIntersects } from "../src/geometry.ts";
+import { type Band, buriedStream, underground } from "../src/ground.ts";
+import { STREAM_BANDS, partitionGround } from "../src/ground-partition.ts";
 import { type GroundOut } from "../src/model.ts";
+import { mergeOsm, parseExtract } from "../src/osm.ts";
+import { REPO } from "../src/paths.ts";
 import { perKm2 } from "./map-area.ts";
 
 /** ADR-0078 step 3 (ADR-0080 PR 6): the chunk's ground as a partition of the plane, ranked by what the picture draws on top. */
@@ -106,6 +114,61 @@ describe("the ground as a partition of the plane (ADR-0078 step 3)", () => {
     expect(out).toContain(patch);
     expect(under(out, 13, 13)).toEqual(["square"]);
     expect(overlap(out)).toBeLessThan(1e-3);
+  });
+
+  it("keeps a stream's band over the lawn and the marsh it runs through, under a road and a footway over it; a pond mapped as an area stays under the lawn (G-1506)", () => {
+    const meadow = box("grass", 0, 0, 100, 40);
+    const brook = box("water", 0, 18.5, 100, 21.5);
+    STREAM_BANDS.add(brook);
+    const lane = box("road", 40, 10, 46, 30);
+    const pond = box("water", 70, 2, 80, 10);
+    const trail = box("footway", 60, 17, 62, 23);
+    const ground = partitionGround([pond, brook, meadow, lane, trail], "carriageway");
+    expect(overlap(ground)).toBeLessThan(1e-3);
+    expect(under(ground, 20, 20)).toEqual(["water"]);
+    expect(under(ground, 90, 19)).toEqual(["water"]);
+    expect(under(ground, 43, 20)).toEqual(["road"]);
+    expect(under(ground, 61, 20)).toEqual(["footway"]);
+    expect(under(ground, 75, 5)).toEqual(["grass"]);
+    // The same band unmarked (a river's, or a mapped water area) is cut out under the lawn, as before.
+    const plain = partitionGround([{ ...brook }, meadow], "carriageway");
+    expect(under(plain, 20, 20)).toEqual(["grass"]);
+  });
+
+  it("leaves a stream crossing a set piece's rectangle (W-3's ditch, T-002) ranked as the water, the lawn over it", () => {
+    const band: Band = { surface: "water", ring: [], bridge: false, source: "w1", stream: true };
+    const ditch = [{ x: 2581, z: 385 }, { x: 2562, z: 480 }];
+    const brook = [{ x: 100, z: 0 }, { x: 140, z: 30 }];
+    expect(buriedStream(band, ditch, FILL_CLEARED).stream).toBeUndefined();
+    expect(buriedStream(band, brook, FILL_CLEARED).stream).toBe(true);
+  });
+
+  it("lays the city's surface streams as water over the lawns and marshes they run through (the committed tables, G-1506)", () => {
+    const osm = mergeOsm(DISTRICTS.map((d) => parseExtract(readFileSync(join(REPO, "data/osm", `${d.slug}.json`), "utf8"))));
+    const streams = extractFeatures(osm).lines.filter((l) => ["stream", "canal", "ditch"].includes(l.tags.waterway ?? "") && !underground(l.tags) && (l.tags.bridge ?? "no") === "no");
+    // Metres of each stream's line in the chunks, by the surface on top, sampled every 2 m; W-3's ditch is buried by its set piece (T-002).
+    const top = new Map<number, Record<string, number>>();
+    for (const l of streams) {
+      if (FILL_CLEARED.some((r) => clipLineToRect(l.line, r).length > 0)) continue;
+      const tally: Record<string, number> = {};
+      for (let i = 0; i + 1 < l.line.length; i++) {
+        const [a, b] = [l.line[i]!, l.line[i + 1]!];
+        const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2));
+        for (let k = 0; k < n; k++) {
+          const p = { x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n };
+          const c = MAP_CHUNKS.find((m) => p.x >= m.bounds.minX && p.x < m.bounds.maxX && p.z >= m.bounds.minZ && p.z < m.bounds.maxZ);
+          if (!c) continue;
+          const on = c.ground.filter((g) => !g.bridge && pointInRing(p, ringOf(g))).at(-1)?.surface ?? "bare";
+          tally[on] = (tally[on] ?? 0) + 2;
+        }
+      }
+      top.set(l.osmId, tally);
+    }
+    // The Czechówka under the lawns w1257512566-7 (404 m, 2 m of water before), the brook under the marsh w338034666 (0 m of 50).
+    expect(top.get(50733059)!.water).toBeGreaterThan(390);
+    expect(top.get(173070506)!.water).toBeGreaterThan(50);
+    const hidden = [...top].filter(([, t]) => (t.grass ?? 0) > 4).map(([id, t]) => `w${id}: ${t.grass} m`);
+    expect(hidden).toEqual([]);
   });
 
   it("lays the city's ground (the committed tables) with no piece over another and no outline crossing itself", () => {

@@ -155,11 +155,15 @@ const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): PoliceUnit
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
   const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], acts: [] };
   ctx.session.police.units.push(u);
-  if (answer.live?.vehicle) {
-    const v = answer.live.vehicle.v;
-    ctx.world.remove(answer.live);
-    embody(ctx, u, v);
-  }
+  // Off its way at its timetable's speed if it answers from where that puts it: a loaded game has not got the patrol on
+  // the street (the traffic is not saved, ADR-0050), so the unit is the same with it or without (G-1656); without it,
+  // where `stepUnit` would give it a body (near her, out of her sight). Off its timetable, at the patrol's speed.
+  const live = answer.live?.vehicle ? answer.live : null;
+  const player = ctx.world.with("player").first ?? null;
+  const here = poseOn(u.path, u.along);
+  if (live) ctx.world.remove(live);
+  if (live) embody(ctx, u, answer.due ?? live.vehicle!.v);
+  else if (answer.due !== undefined && player && flat(here, player.position) <= PATROL_RADIUS && !watched(ctx, player, here)) embody(ctx, u, answer.due);
   return u;
 };
 

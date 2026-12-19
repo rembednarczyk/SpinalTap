@@ -19,7 +19,7 @@ import { chunkSquares, namedSquares } from "./squares.ts";
 import { COVER } from "../../orto/src/classify.ts";
 import { withBuiltSites } from "./built-sites.ts";
 import { type Cover, coverAt, coverFor } from "../../orto/src/cover.ts";
-import { type CoverFill, coverFiller, pathLoops, townPlaces, withFills } from "./bare-cover.ts";
+import { type CoverFill, FILL_CLEARED, coverFiller, pathLoops, townPlaces, withFills } from "./bare-cover.ts";
 import { frontages } from "./bare-fronts.ts";
 import { type AddedArea, addedAreas, corrected, correctedLine } from "./corrections.ts";
 import { withoutReplaced } from "./corrections-alchemia.ts";
@@ -31,7 +31,7 @@ import { type Area, type Line, extractFeatures, relationInners } from "./feature
 import { CROWD_DISTRICTS, partitionGround, walkAreas } from "./ground-partition.ts";
 import { cutsAtKerb, deptakCuts, deptakLanes, squareDeptakEnds } from "./deptak-ends.ts";
 import { withBdotWaterways } from "./bdot-waterways.ts";
-import { type Band, areaBand, chunkGround, crossingBand, crossingWay, cutSidewalk, fitToKerb, groundJoints, isCarriageway, lineBands, markedCrossing, openPavings } from "./ground.ts";
+import { type Band, areaBand, buriedStream, chunkGround, crossingBand, crossingWay, cutSidewalk, fitToKerb, groundJoints, isCarriageway, lineBands, markedCrossing, openPavings } from "./ground.ts";
 import { geoToWorld } from "./project.ts";
 import { type Marking, chunkMarkings, cutLine, oneway, roadMarkings, stopLines } from "./markings.ts";
 import { type Pt, type Rect, centroid, inRect, pointInRing, rectsOverlap, ringBounds } from "./geometry.ts";
@@ -412,7 +412,7 @@ const generateMap = (
   }
   // A band's end is round where its way meets another on the ground, as far as nothing else covers it: the corner square ends left bare (ADR-0078, G-658).
   const joined = groundJoints(laidLines);
-  for (const { piece, mapped, atStreet: at } of laidLines) for (const b of lineBands(piece, mapped, water, at, joined)) bands.push({ ...b, box: ringBounds(b.ring) });
+  for (const { piece, mapped, atStreet: at } of laidLines) for (const b of lineBands(piece, mapped, water, at, joined)) bands.push({ ...buriedStream(b, piece.line, FILL_CLEARED), box: ringBounds(b.ring) });
   bands.splice(0, bands.length, ...roundJoints(bands, patchBand).map((b) => ({ ...b, box: ringBounds(b.ring) })));
   // Zebras at the crossing nodes of the carriageways, in node order.
   const roads = lines.flatMap(carriageway).filter((l) => l.tags.highway !== undefined && near(l.line));

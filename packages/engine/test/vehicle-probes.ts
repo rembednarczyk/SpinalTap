@@ -94,15 +94,21 @@ export const seatFaults = (t: VehicleTemplate, seat: SeatAt): string[] => {
   return out;
 };
 
+/** The elevations (degrees) `openRays` looks along: down all round and up. */
+export const DOWN_AND_UP: readonly number[] = [-25, -45, -70, 80];
+/** And level round her (G-1627): the cabin's walls and frames between its panes, where the panes don't cover. */
+export const LEVEL: readonly number[] = [-10, 0, 10, 20];
+
 /**
  * The rays out of the cabin with no face turned to her eye (azimuth/elevation, degrees): down all round and up
- * from it, the road seen through the floor or the sky through the roof. Empty when the cabin is closed.
+ * from it (`DOWN_AND_UP`), the road seen through the floor or the sky through the roof; or along `elevations`.
+ * Empty when the cabin is closed.
  */
-export const openRays = (t: VehicleTemplate, seat: SeatAt): string[] => {
+export const openRays = (t: VehicleTemplate, seat: SeatAt, elevations: readonly number[] = DOWN_AND_UP): string[] => {
   const eye = [seat.x, rise(seat) + 0.95, seat.z - 0.3] as const;
   const open: string[] = [];
   for (let az = 0; az < 360; az += 30) {
-    for (const el of [-25, -45, -70, 80]) {
+    for (const el of elevations) {
       const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
       if (!seesFace(t, eye, [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)])) open.push(`${az}/${el}`);
     }
@@ -110,19 +116,47 @@ export const openRays = (t: VehicleTemplate, seat: SeatAt): string[] => {
   return open;
 };
 
+/** Her side looked over pane by pane (G-1635): azimuths from ahead of her to behind her, elevations under the belt to the canopy over her (degrees). */
+const SIDE_AZ: readonly number[] = Array.from({ length: 33 }, (_, i) => 10 + i * 5);
+const SIDE_EL: readonly number[] = Array.from({ length: 19 }, (_, i) => -20 + i * 5);
 /**
- * The rays from her eye out through the driver's window (her side, from its rear to its front, up/forward) that
- * meet a face turned to her: the street hidden by her own door (G-1104: the engine's copy of a door's glass, a
- * black slab). Empty when the window is clear.
+ * Her view ahead over the dashboard and the wheel (G-1643): azimuths 15 degrees to either side of straight ahead (to her
+ * side +), elevations level to 10 degrees up. Every ray leaves through a pane: the windscreen.
  */
-export const windowHits = (t: VehicleTemplate, seat: SeatAt): string[] => {
+const AHEAD_AZ: readonly number[] = Array.from({ length: 7 }, (_, i) => -15 + i * 5);
+const AHEAD_EL: readonly number[] = [0, 5, 10];
+
+/**
+ * The rays from her eye out through the driver's window that meet a face turned to her: the street hidden by her own
+ * door (G-1104: the engine's copy of a door's glass, a black slab). With no `kind` along a sedan's window (her side,
+ * from its rear to its front, `dy/dz` up/forward); with the close-up's `kind` (its panes and its inside, G-1635) along
+ * every ray round her side (`az/el`, degrees) that, the cabin taken out, leaves through a pane, not its body's paint:
+ * a part inside turned to her before that pane (a lining over the glass) is a finding, a hovercar's frame with no
+ * pane behind it not. And ahead of her (`AHEAD_AZ`, G-1643: a hovercar's windscreen painted on its near version, lined
+ * on the close-up, a dark sheet over the dashboard) a ray that leaves through the body, not a pane, `az/el ahead`. Empty
+ * when the window is clear.
+ */
+export const windowHits = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind): string[] => {
   const eye = [seat.x, rise(seat) + 0.95, seat.z] as const;
-  return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
-    .filter(([dy, dz]) => {
-      const l = Math.hypot(1, dy, dz);
-      return seesFace(t, eye, [Math.sign(seat.x) / l, dy / l, dz / l]);
-    })
-    .map(([dy, dz]) => `${dy}/${dz}`);
+  if (!kind) {
+    return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
+      .filter(([dy, dz]) => {
+        const l = Math.hypot(1, dy, dz);
+        return seesFace(t, eye, [Math.sign(seat.x) / l, dy / l, dz / l]);
+      })
+      .map(([dy, dz]) => `${dy}/${dz}`);
+  }
+  const F = faceTable(t);
+  const out: string[] = [];
+  const rays = [...SIDE_AZ.flatMap((az) => SIDE_EL.map((el) => [az, el, 0] as const)), ...AHEAD_AZ.flatMap((az) => AHEAD_EL.map((el) => [az, el, 1] as const))];
+  for (const [az, el, ahead] of rays) {
+    const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
+    const hits = hitsAlong(F, eye, [Math.sign(seat.x) * Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], 2.5);
+    const shell = hits.find((x) => kind(x.face) !== "inside");
+    if (ahead && shell && kind(shell.face) !== "glass") out.push(`${az}/${el} ahead`);
+    else if (shell && kind(shell.face) === "glass" && hits.some((x) => x.facing && x.dist < shell.dist - 1e-4)) out.push(`${az}/${el}`);
+  }
+  return out;
 };
 
 /** The template's faces as rays meet them: corners and edges flat, and their corners' normals summed (`seesFace`). */
@@ -243,6 +277,31 @@ const hitsAlong = (F: Float64Array, o: readonly number[], d: readonly number[], 
 
 /** What a close-up's triangle is to the glass's probe: a pane, the body's shell, or a part inside it (the cabin). */
 export type GlassKind = "glass" | "body" | "inside";
+
+/**
+ * The rays from her eye (as `openRays`'s) along `elevations` (`LEVEL`: looking round her) that leave the cabin through
+ * its walls, not its panes (G-1627): the first of the body's faces met turned away from her (its paint from inside, the
+ * street past it; a part inside turned away is culled and passed) or none within 2.5 m, before any face turned to her
+ * or any pane (the street through the glass, stage 3 of ADR-0131). A finding: `azimuth/elevation: x, y, z` where the
+ * ray leaves, or "out". Empty when only the panes open.
+ */
+export const wallRays = (t: VehicleTemplate, seat: SeatAt, kind: (triangle: number) => GlassKind, elevations: readonly number[] = LEVEL): string[] => {
+  const F = faceTable(t);
+  const eye = [seat.x, rise(seat) + 0.95, seat.z - 0.3] as const;
+  const out: string[] = [];
+  for (let az = 0; az < 360; az += 30) {
+    for (const el of elevations) {
+      const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
+      const d = [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)];
+      const hits = hitsAlong(F, eye, d, 2.5);
+      const first = hits.find((x) => x.facing || kind(x.face) !== "inside");
+      // A lining laid on the paint it lines is met at the same distance: drawn, it hides the street.
+      if (first && (first.facing || kind(first.face) === "glass" || hits.some((y) => y.facing && Math.abs(y.dist - first.dist) < 1e-3))) continue;
+      out.push(`${az}/${el}: ${first ? eye.map((v, k) => (v + d[k]! * first.dist).toFixed(2)).join(", ") : "out"}`);
+    }
+  }
+  return out;
+};
 
 /**
  * What the street will see through a close-up's glass once it is clear (ADR-0131, its gate for the glass of stage 3b):

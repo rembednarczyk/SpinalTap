@@ -11,7 +11,7 @@ import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
 import { VEHICLE_IDS_PER_ROUTE, type VehiclePlan, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
-import { PATROL_RADIUS, following, freshWatch, patrolBeats, patrolId, patrolPlan, planOf } from "../world/police-patrol";
+import { ON_TIME, PATROL_RADIUS, following, freshWatch, patrolBeats, patrolId, patrolPlan, planOf } from "../world/police-patrol";
 import { onCall } from "../world/police-unit";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
@@ -56,12 +56,6 @@ const ASIDE_RATE = 1.2;
 const BACK_RATE = 0.6;
 /** A vehicle this far off its timetable jumps back onto it, out of sight (m). */
 const RESYNC = 40;
-/**
- * A vehicle this close to its timetable (m) is put on it to the bit: the rest is the rounding of its steps, which a loaded
- * game has not got (the traffic is not saved, ADR-0050, a load puts it where its timetable does). A patrol joining the
- * hunt from there took it into the save's unit and the game went on otherwise (G-1436).
- */
-const ON_TIME = 1e-6;
 /** Within this share of the radius nobody comes or goes in plain view of the player. */
 const SEEN_SHARE = 0.6;
 /** Across another lane's vehicle, a vehicle appears this far past its side at the least (m): on a parallel lane, not on its line. */
