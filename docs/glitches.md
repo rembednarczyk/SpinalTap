@@ -3556,7 +3556,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1361 ADR-0067: liczby etapu 1 nieaktualne (47 wież i 88 mostów, nie 41 i 80)
 - Ważność: S4 · Zasięg: dokumentacja · Koszt: mały
 - Opis: W ADR-0067 liczby etapu 1 są nieaktualne: jest 47 wież i 88 mostów, a ADR podaje 41 i 80.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: docs/adr (Architekt)
 - Test przyjęcia: ADR-0067 podaje 47 wież i 88 mostów
 - 19.12: #1881 (megabloki Chopiny) zmienia bliski rząd na 50 wież i 97 kładek; poprawić liczby w ADR-0067 po scaleniu #1881.
@@ -4795,7 +4795,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
 - Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, cała mapa (ok. 1240 próbek bare-on-cover przy Sądzie)
 - Opis: Agent Lublina 19.12: landuse=commercial w1306444439 wypełniany, ale keepKerbs cofa wypełnienia w pasie 5 m od kawałka road (parking w1150789881), za którym leży goły asfalt, którego reguła nie kładzie; w pudełku 20×20 m wypełnienia 460 → 99 komórek. Możliwa poprawka: parkingi nie są zarodkami krawężnika (zmiana reguły w całym mieście).
-- Status: potwierdzone
+- Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: tools/osm-import
 - 19.12 kurator #1881 (T-430): w obrysie w1306444439 po stronie Chopina 1446 m² gołego terenu, na ortofoto 2025-04 asfalt 987 m², kostka 212 m²; parking w1150789881 wypełniony w całości. Ten sam obszar w krakowskie-0-1 (x > −200) wypełniony placem, więc nawierzchnia urywa się na szwie x −200. Zasięg większy niż pudełko 20 × 20 m ze zgłoszenia.
 
