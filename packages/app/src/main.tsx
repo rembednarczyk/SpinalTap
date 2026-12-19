@@ -1,6 +1,6 @@
 import "./fonts";
 import { degToRad, weatherIdOf } from "@seki/core";
-import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, captureFrame } from "@seki/engine";
+import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, captureFrame, whenSceneReady } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
@@ -422,6 +422,7 @@ stage.engine.runRenderLoop(() => {
   stage.engine.stopRenderLoop();
   debug.still = true;
 });
-stage.scene.executeWhenReady(() => {
+// The title's Lublin loaded and compiled; on a slow machine that may take minutes (G-1595).
+whenSceneReady(stage.scene, () => {
   debug.ready = true;
 });
