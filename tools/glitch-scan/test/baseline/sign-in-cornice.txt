@@ -1,11 +1,11 @@
 # sign-in-cornice: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-czechowka-0-0 210,162
 czechowka-0-0 295,207
 czechowka-0-1 173,576
 czechowka-0-2 164,743
 czechowka-0-2 175,752
 czechowka-1-0 493,190
 czechowka-1-1 318,370
+czechowka-1-2 446,620
 krakowskie-0-0 -161,-140
 krakowskie-0-1 -193,-4
 krakowskie-1-0 49,-264
