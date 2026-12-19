@@ -1,9 +1,20 @@
 {
  "id": "mori",
- "about": "Mori, ripperdoc of Seki (ADR-0132 pkt 12). Bare body of the cast's ganger.vrm at the manifest's scale 1.06; the fit's corrections per part in parts.",
+ "about": "Mori, ripperdoc of Seki (ADR-0132 pkt 12). Bare body of the cast's ganger.vrm at the manifest's scale 1.06; parts: corrections of fit.py (2 passes, 34 runs at 512 px, 19.12).",
  "template": "vroid-m",
  "scale": 1.06,
  "style": "cyberpunk",
  "seed": "mori",
- "parts": {}
+ "parts": {
+  "hips": {"grow_mm": 0.5},
+  "spine": {"grow_mm": 0.5},
+  "head": {"grow_mm": 1.0},
+  "shoulder": {"grow_mm": 0.5},
+  "lower_arm": {"grow_mm": 0.5},
+  "hand": {"grow_mm": 0.5},
+  "upper_leg": {"grow_mm": 1.0},
+  "lower_leg": {"grow_mm": 1.0},
+  "foot": {"grow_mm": 0.5},
+  "toe": {"grow_mm": 0.5}
+ }
 }

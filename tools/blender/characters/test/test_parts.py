@@ -50,10 +50,12 @@ class Parts(unittest.TestCase):
                 self.assertRegex(p['bone'], r'^J_(Bip|Adj|Sec)_')
                 self.assertIn(p['role'], ROLES, p['name'])
 
-    def test_parts_are_closed_and_outward(self):
+    def test_parts_are_closed_outward_and_without_degenerate_faces(self):
         for parts in self.built.values():
             for p in parts:
                 self.assertTrue(closed(p['faces']), p['name'])
+                # a face with a repeated point crashed Cycles' Embree in about 1 of 6 renders (19.12)
+                self.assertFalse(any(len({tuple(x) for x in p['verts'][list(f)]}) < len(f) for f in p['faces']), p['name'])
                 self.assertGreater(geometry.volume(p['verts'], p['faces']), 0.0, p['name'])
 
     def test_styles_add_their_parts_and_keep_the_feet_on_the_floor(self):
