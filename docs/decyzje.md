@@ -405,3 +405,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 - Momenty: po scaleniu PR-a z archiwizacją glitchy, po nowych glitchach w rejestrze, najwyżej raz na rundę pętli. Bez zmian w rejestrze i PR-ach nie ma zapisu.
 - Skrypt liczy paczki z rejestru i otwartych PR-ów, wysyła jednym zapisem zbiorczym tylko zmienione paczki (`plan`, zapis ArtifactData batch, `confirm`). Paczki glitchy dzielone stałymi przedziałami numerów (po 200), więc archiwizacja zmienia jedną paczkę aktywnych i jedną archiwum. Paczki ADR-ów (a*) prowadzone ręcznie.
 - Powód: oszczędność tokenów (jeden zapis zamiast kilku na agenta) i brak kolizji wersji paczek przy równoległych agentach.
+
+## ADR-0134 etap 1: wysokość plamy z drogi auta (19.12)
+Po czterech rundach łatek wysokości terenu obok pomostu (wąski most, rampa, łuk) użytkownik wybrał nowe podejście: plama i snop reflektorów biorą wysokość z drogi, którą auto faktycznie jedzie (przekrój jezdni na tej samej stacji, z pomostem), a nie z terenu w punkcie bocznym. `besideAt` usunięty. Powód: każda łatka terenu tworzyła nowy przypadek tej samej wady (G-1684).
