@@ -5141,12 +5141,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikator #1894 (19.12), NIE PRZYJĘTE. vehicle-headlight-plan.ts:15-17, 197, vehicle-headlights.ts:53-59: facing gasi tylko brzegi widziane z boku. Zrzuty sondy: scratchpad/v-a134e1-shots (base-nobeam, top-all). Test przyjęcia: zrzut z góry bez ostrych krawędzi, nowa migawka noc-reflektory.
 - Status: w naprawie
 - Pakiet właściciela: packages/engine (renderer)
+- Poprawka b3f02eda w PR #1894: spód stożka 2 cm nad jezdnią, snop wygasa ku jezdni (smoothstep 0,02–0,5 m). Czeka na ponowną weryfikację.
 
 ### G-1684 Plama reflektora płaska na wysokości auta
 - Ważność: S4 · Zasięg: vehicle-headlight-plan.ts:197: plama na t.position.y + 0.04; na wzniesieniu chowa się pod jezdnią z ostrym cięciem, na spadku wisi nad nią, ucina się na wyższym krawężniku
 - Opis: Weryfikator #1894 (19.12), wniosek z geometrii, bez sondy. Druga uwaga S4: po wczytaniu zapisu nocą wszystkie auta mrugają naraz; dach daje ciemność 0 albo 1, więc pod krótką bramą światła mrugną i zgasną (histereza nie działa).
 - Status: w naprawie
 - Pakiet właściciela: packages/engine (renderer)
+- Poprawki b3f02eda i 43034132 w PR #1894: plama i snop wzdłuż spadku z heightAt (poza mostami), MIN_ON 3 s, auto nowe w widoku bez rozruchu. Czeka na ponowną weryfikację.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
