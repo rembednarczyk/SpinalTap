@@ -4356,9 +4356,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1526 Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
 - Ważność: S3 · Zasięg: Bystrzyca, długie cieki przypisane do jednej komórki
 - Opis: Warunek d < lod.ground w packages/engine/src/renderer/cell-stream.ts:46 liczy odległość od granic komórki. Długi kawałek wody przypisany do dalekiej komórki, choć część leży blisko kamery, znika razem z jej gruntem. Po G-1522 jest Cell.waterBox z geometrii wody; mógłby zastąpić d także w tym warunku. Znalezione przy weryfikacji G-1522 (PR #1841).
-- Status: później (19.12: nie odtwarza się na 74fc1f08, do zamknięcia albo strażnika); wcześniej: zgłoszone (18.12)
+- Status: w PR #1899 (strażnik testowy, decyzja użytkownika 19.12; poprawka niepotrzebna); wcześniej: później (19.12: nie odtwarza się na 74fc1f08, do zamknięcia albo strażnika); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 - Sonda fixera 19.12 (74fc1f08): import przycina grunt do prostokąta chunka (clipRingToRect), woda wystaje z komórki najwyżej 74 m (Czechówka), znika najwcześniej 246 m na low; pod mgłą udział koloru wody do 5% (low, rig dzienny), na high/medium 0,0003. Propozycja: zamknąć albo S4 ze strażnikiem w water-fog-reach.test.ts (wystawanie < MAP_LOD.low.ground − waterReach(DAY_RIG)). Poprzedni commit acbd5a0c błędnie podaje status niepotwierdzone (odrzucony przez rej.py).
+- Użytkownik 19.12: strażnik testowy. PR #1899 (d1a59341): water-fog-reach.test.ts, udział koloru wody pod mgłą przy zgaśnięciu z gruntem komórki < 6% (dziś 5,2%, 74 m).
 
 ### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
 - Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
