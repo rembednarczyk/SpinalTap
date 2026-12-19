@@ -329,7 +329,11 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
   const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);
   for (const o of live.values()) {
     if (o === self || outOfReach(self, o, reach, slack)) continue;
+    const [held, by] = [out.allowed, out.player];
     onItsWay(self, o, mine, reach, out);
+    // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming
+    // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.
+    if (out.allowed < held && o.vehicle.route !== st.route && standsForBody(o, self, reach)) [out.allowed, out.player] = [held, by];
     const ox = Math.sin(o.yaw);
     const oz = Math.cos(o.yaw);
     const along = ox * pose.tx + oz * pose.tz;
