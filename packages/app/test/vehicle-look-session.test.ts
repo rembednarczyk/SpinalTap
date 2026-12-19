@@ -148,10 +148,12 @@ describe.each(LOOKS)("a $name's look through her taking it (4.12)", (look) => {
     teleport(session, avenue.x, avenue.z);
     type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]>; view: VehicleView };
     let car: Car | undefined;
+    // One with no other car near it: she takes the nearest car that stops by her, which must be this one.
+    const alone = (e: Entity): boolean => [...session.sim.world.with("vehicle")].every((o) => o === e || Math.hypot(o.position.x - e.position.x, o.position.z - e.position.z) > 15);
     for (let i = 0; i < 600 && !car; i++) {
       step(session);
       car = [...session.sim.world.with("vehicle")]
-        .filter((e): e is Car => e.view?.kind === "vehicle" && e.vehicle.v > 4 && lookOf(e.view) === look.key)
+        .filter((e): e is Car => e.view?.kind === "vehicle" && e.vehicle.v > 4 && lookOf(e.view) === look.key && alone(e))
         .sort((a, b) => a.id - b.id)[0];
     }
     expect(car, `a ${look.name} in the traffic`).toBeDefined();

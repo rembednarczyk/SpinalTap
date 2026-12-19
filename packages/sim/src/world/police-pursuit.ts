@@ -72,12 +72,15 @@ export const aimLane = (aim: Flat, heading: Flat): LanePoint | null => {
 
 /**
  * The way to `to` from where the unit stands, facing its way at `at` along it: from the nearest lane beside it that
- * runs its way and has one (`wayBack`'s, cut by `backCost`); null with none.
+ * runs its way and has one (`wayBack`'s, cut by `backCost`); null with none. The lane `to` lies ahead on goes first: a
+ * nearer lane beside it may have no way to it (Al. Unii Lubelskiej's two, G-1429), its search reading the cut's whole ellipse.
  */
 export const wayFrom = (u: Pick<PoliceUnit, "path">, here: Flat, to: LanePoint, at = u.path.length): LanePath | null => {
   const facing = poseOn(u.path, at);
   const most = backCost(LANE_GRAPH.least);
-  for (const from of lanePointsNear(here.x, here.z, WAY_REACH)) {
+  const near = lanePointsNear(here.x, here.z, WAY_REACH);
+  const ahead = (o: LanePoint): boolean => o.route === to.route && o.s <= to.s;
+  for (const from of [...near.filter(ahead), ...near.filter((o) => !ahead(o))]) {
     const r = TRAFFIC_ROUTES[from.route]!;
     const [a, b] = [pointAt(r.points, from.s), pointAt(r.points, Math.min(r.length, from.s + 1))];
     if ((b.x - a.x) * facing.tx + (b.z - a.z) * facing.tz <= 0) continue;
