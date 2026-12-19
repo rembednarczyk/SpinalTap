@@ -20,15 +20,15 @@ const CLEAR = 25;
 const TYSIACLECIA = ground(820, 352);
 
 /**
- * Rush hour on Aleja Tysiąclecia at 8:03, stepped until a car drives at `speed` at least: the lowest id of
+ * Rush hour on Aleja Tysiąclecia at 8:08, stepped until a car drives at `speed` at least: the lowest id of
  * those. At 8:00 a trolleybus pulling in to its stop by the market (route 11) ran through the passer-by's
- * spot since the stops of Niecała's import delay it up the line (#1859); at 8:03 no other vehicle is
- * within `CLEAR` of the spot 15 m ahead of the car when it is picked.
+ * spot since the stops of Niecała's import delay it up the line (#1859); with main's G-1512 and G-1350
+ * streets merged in, 8:03 had another car 17 m from it, and 8:08 has none within 43 m (`CLEAR` 25 m).
  */
 const carAtSpeed = (speed: number): { sim: Simulation; car: Car } => {
   const sim = Simulation.create({ seed: 3, crowd: "high", traffic: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
-  sim.enqueue({ type: "wait", minutes: (hm(8, 3) - now + 1440) % 1440 });
+  sim.enqueue({ type: "wait", minutes: (hm(8, 8) - now + 1440) % 1440 });
   sim.step();
   teleportPlayer(sim, TYSIACLECIA, 0);
   for (let i = 0; i < 120; i++) {

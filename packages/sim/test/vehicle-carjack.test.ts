@@ -22,14 +22,15 @@ const CLEAR = 25;
 const press = (over: Partial<InputFrame>): InputFrame => ({ ...EMPTY_INPUT, ...over });
 
 /**
- * Rush hour on Aleja Tysiąclecia at 8:03 with her standing 6 m ahead of a driving car, in its lane. At 8:00
+ * Rush hour on Aleja Tysiąclecia at 8:08 with her standing 6 m ahead of a driving car, in its lane. At 8:00
  * the car she takes drove into a trolleybus standing at its stop by the market (route 11), which the stops
- * of Niecała's import delay up the line (#1859); at 8:03 no other vehicle is within `CLEAR` of its lane 20 m on.
+ * of Niecała's import delay up the line (#1859); with main's G-1512 and G-1350 streets merged in, 8:03 had
+ * another vehicle 15 m from its lane 20 m on, and 8:08 has none within 44 m (`CLEAR` 25 m).
  */
 const inTheWay = (): { sim: Simulation; car: Car } => {
   const sim = armedSim({ seed: 3, crowd: "off", traffic: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
-  sim.enqueue({ type: "wait", minutes: (hm(8, 3) - now + 1440) % 1440 });
+  sim.enqueue({ type: "wait", minutes: (hm(8, 8) - now + 1440) % 1440 });
   sim.step();
   teleportPlayer(sim, TYSIACLECIA, 0);
   for (let i = 0; i < 200; i++) {
