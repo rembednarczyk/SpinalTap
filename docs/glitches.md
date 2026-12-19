@@ -3572,12 +3572,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/glitch-scan
 
-### G-1350 Import footway=sidewalk daje chodniki na jezdni
-- Ważność: S2 · Zasięg: szeroki
-- Opis: Import footway=sidewalk daje chodniki na jezdni (29 kluczy footway-on-carriageway na Czechówce). Źródło: znalezisko weryfikatora 17.12, PR #1771.
-- Status: w PR (#1847, 18.12); wcześniej: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: tools/osm-import
-
 ### G-1351 Chodniki Szewskiej i Probostwa leżą na jezdni
 - Ważność: S3 · Zasięg: lokalny
 - Opis: Chodniki ulic Szewskiej i Probostwa leżą na jezdni. Źródło: uwagi kuratora, PR #1771.
@@ -4467,12 +4461,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
-
-### G-1518 Nowe klucze chodnika i gruntu po dopasowaniu krawężnika do chodników OSM (G-1350)
-- Ważność: S4 · Zasięg: Probostwo, Łęczyńska, Radziwiłłowska, Prusa, Ruska, Sierocej
-- Opis: 25 nowych kluczy z rodzin chodnika i gruntu przy zwężonych ulicach oraz przy Prusa, Ruskiej i Sierocej (graf dzielnicy zaokrąglony na nowo), w tym kerb-jag 1,07 m w podzamcze-0-2; przyjęte do bazy decyzją użytkownika 18.12. Pary kluczy: scratchpad g1350-pairs.txt (do przeniesienia do PR).
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: tools/osm-import
 
 ### G-1519 Chodnik na pasie dzielącym Al. Unii Lubelskiej zwęża się z 3,4 do 0,25 m po G-1514
 - Ważność: S4 · Zasięg: podwale-1-1 (1038,5), wylot w177167032 (1041,26 i 1041,30)
