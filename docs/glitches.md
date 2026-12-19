@@ -5032,8 +5032,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1605 Chopina 6: trawniki z ortofoto przy zachodniej ścianie leżą jako chodnik
 - Ważność: S4 · Zasięg: Chopina 6, dziedziniec (x -368..-361, z -184..-241), T-428
 - Opis: Po G-1591 (ISLAND_MAX 420) wysepka idzie w całości chodnikiem; dwa trawniki ok. 122 m² (z -184..-199 i -218..-241) wyraźne na nalocie 2025-04 (w r3 79% zieleni) giną. Poprawka trwalsza niż próg: islands() kładzie wysepkę w całości i dokłada trawę na płatach zieleni z nakładki. Proponowana kontrola skanu island-green-paved (płat zieleni >= 4 m² pod chodnikiem wysepki; baza 1 miejsce). Zgłoszenie kuratora 18.12, scratchpad topo-chopina-r4-raport.md.
-- Status: zgłoszone
+- Status: w naprawie (gotowe na chopina-fix 125891c8..9368395f; przegląd kuratora); wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
+- Naprawa 19.12: streets/island-lawns.ts kładzie trawę na płatach zieleni z nakładki na wysepce chodnikowej (płat >= 4 m², szwy do 1 m, szer. >= 1 m, 3,3 m od jezdni). Chopina 6: 0 → 123,1 m²; w mieście 32 wysepki, ok. 750 m². Baza +4 klucze (landuse-bare/bare-on-cover -360,-240; sidewalk-gap -359,-176, sidewalk-width-jump -362,-175). Kontrola island-green-paved nie powstała (wymagałaby kopii logiki importera). Dowód, bramki 7/7, złoty hash bez zmian.
 
 ### G-1606 tools/animations --only kasuje listę źródeł w body-clips
 - Ważność: S4 · Zasięg: narzędzie tools/animations
@@ -5059,6 +5060,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kołysanie idle przechyla tułów po wycelowaniu rąk: odchyłka lufy od celu 10 m 3,6° (pistolet) i 4,1° (karabin) u zdrowej. Na main, przed G-1594. Znalezione w rundzie 4 G-1594 (scratchpad g1594r4).
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
+
+### G-1611 Chodnik spoza wysepek leży na zieleni z nakładki ortofoto w ok. 270 miejscach
+- Ważność: S4 · Zasięg: cała mapa, nawierzchnia chodników
+- Opis: Ogólna wersja kontroli zieleni pod chodnikiem daje 288 miejsc przed G-1605 i 273 po. Część to zapewne trawniki przy chodnikach albo drzewa nad chodnikiem w ortofoto. Do triage próbką z kuratorem. Znalezione przy G-1605 (scratchpad g1605-raport.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
