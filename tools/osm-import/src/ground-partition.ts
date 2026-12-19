@@ -34,7 +34,7 @@
 import { EndType, FillRule, JoinType, type Path64, type Paths64, difference, getBounds, inflatePaths, intersect, isPositive } from "clipper2-ts";
 import { SURFACE_LIFT, type GroundSurface } from "../../../packages/core/src/world/city-geo.ts";
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
-import { type Pt, type Rect, ccw, pointInRing, removeCollinear, ringBounds, selfIntersects, signedArea } from "./geometry.ts";
+import { type Pt, type Rect, ccw, pointInRing, removeCollinear, ringBounds, selfIntersects, signedArea, touchesItself } from "./geometry.ts";
 import { type GroundOut, type WalkAreaOut } from "./model.ts";
 import { cutHoles } from "./ring-holes.ts";
 
@@ -122,7 +122,9 @@ const outline = (outer: Path64, holes: readonly Path64[]): Pt[] | null => {
   for (const straight of [STRAIGHT, 0]) {
     const o = removeCollinear(toPts(outer), straight);
     const r = distinct(holes.length > 0 ? cutHoles(o, holes.map((h) => removeCollinear(toPts(h), straight))) : ccw(o));
-    if (!selfIntersects(r)) return r;
+    // Nor with a hole touching the ring at a corner, off its seam (a zebra's corner on a carriageway's edge, Podzamcze
+    // by 731; 351.4): ear clipping laid the road over the zebra. Such a part is halved across its holes.
+    if (!selfIntersects(r) && (holes.length === 0 || !touchesItself(r))) return r;
   }
   return null;
 };
