@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { calls, git, HERE, run, write, type Run } from "./pomoc.ts";
@@ -80,6 +80,40 @@ describe("handoff.sh", () => {
     expect(git(fx.wt, "rev-list", "--parents", "-n", "1", "HEAD").split(" ")).toHaveLength(3);
     expect(git(fx.wt, "status", "--porcelain", "--untracked-files=no")).toBe("");
     expect(git(fx.origin, "rev-parse", "refs/heads/feat/x")).toBe(git(fx.wt, "rev-parse", "HEAD"));
+  });
+
+  it("takes main's map files on a conflict in the map alone, recomputes the map and commits it apart", () => {
+    const fx = fixture();
+    indexConflict(fx);
+    mainCommit(fx, "packages/app/public/map/index.json", '{"main":2}\n');
+    write(join(fx.wt, "packages/app/public/map/index.json"), '{"branch":1}\n');
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "feat: mapa gałęzi");
+    // Fake map:przelicz: rewrites a generated file from the merged sources and writes a log git ignores.
+    const przelicz = join(fx.root, "przelicz.sh");
+    write(przelicz, 'printf \'{"przeliczona":1}\\n\' > packages/app/public/map/index.json\necho przeliczam\n');
+    const r = handoff(fx, [], { ORKIESTRACJA_PRZELICZ: `bash ${przelicz}` });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("scalenie main: tak (konflikt indeksu przeliczony, mapy z main, przeliczona); indeks: bez zmian");
+    expect(git(fx.wt, "log", "-1", "--format=%B")).toBe(`chore(map): przeliczenie mapy po scaleniu main\n\n${STOPKA}`);
+    expect(git(fx.wt, "show", "HEAD^:packages/app/public/map/index.json")).toBe('{"main":2}');
+    expect(git(fx.wt, "log", "-1", "--format=%B", "HEAD^")).toBe(`chore: scalenie main do feat/x\n\n${STOPKA}`);
+    expect(readFileSync(join(fx.wt, "packages/app/public/map/index.json"), "utf8")).toBe('{"przeliczona":1}\n');
+    expect(git(fx.wt, "status", "--porcelain", "--untracked-files=no")).toBe("");
+  });
+
+  it("stops with code 7 when map:przelicz fails, the merge of main already committed", () => {
+    const fx2 = fixture();
+    const przelicz = join(fx2.root, "przelicz.sh");
+    write(przelicz, "exit 1\n");
+    mainCommit(fx2, "packages/app/public/map/a.json", "1\n");
+    write(join(fx2.wt, "packages/app/public/map/a.json"), "2\n");
+    git(fx2.wt, "add", "-A");
+    git(fx2.wt, "commit", "-q", "-m", "feat: a");
+    const bad = handoff(fx2, [], { ORKIESTRACJA_PRZELICZ: `bash ${przelicz}` });
+    expect(bad.status).toBe(7);
+    expect(bad.stderr).toContain("map:przelicz padł");
+    expect(git(fx2.wt, "rev-list", "--parents", "-n", "1", "HEAD").split(" ")).toHaveLength(3);
   });
 
   it("stops with code 3 when the index conflicts together with another file", () => {
@@ -330,5 +364,20 @@ describe("merge-pr.sh", () => {
     expect(r.status, r.stderr).toBe(0);
     expect(r.stderr).toContain("pomijam bieżący albo główny worktree");
     expect(existsSync(fx.work)).toBe(true);
+  });
+
+  it("leaves the worktree of another agent alone, its branch neither the PR nor in its head (13.12)", () => {
+    const fx = pushed();
+    const other = join(fx.root, "wt-inny");
+    git(fx.work, "worktree", "add", "-q", "-b", "feat/inny", other, "origin/main");
+    write(join(other, "c.txt"), "c\n");
+    git(other, "add", "-A");
+    git(other, "commit", "-q", "-m", "feat: c");
+    const r = run("bash", [MERGE_PR, "42", other], fx.work, fx.env);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).toContain(`pomijam ${realpathSync(other)} (gałąź feat/inny: nie należy do PR-a #42 albo ma zmiany)`);
+    expect(r.stdout).toContain("worktree usunięte: 0;");
+    expect(existsSync(other)).toBe(true);
+    expect(git(fx.work, "rev-parse", "--verify", "refs/heads/feat/inny")).not.toBe("");
   });
 });
