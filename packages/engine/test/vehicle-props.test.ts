@@ -151,6 +151,27 @@ describe("vehicle looks (ADR-0058 stage 4)", () => {
     }
   });
 
+  it("lights the front of every look's near, phone and far versions with its headlights (G-250: the sports car's had none)", () => {
+    const [hu, hv] = swatchUv(kit, "headlight");
+    const lit = (t: VehicleTemplate) =>
+      Array.from({ length: t.vertexCount }, (_, v) => v)
+        .filter((v) => Math.abs(t.uvs[v * 2]! - hu) < 1e-4 && Math.abs(t.uvs[v * 2 + 1]! - hv) < 1e-4)
+        .map((v) => t.positions[v * 3 + 2]!);
+    // The looks the street draws, and the old saloon the props file still carries (the glitch's second car).
+    const looks: [VehicleModel, string][] = [...VEHICLE_MODELS.flatMap((m) => VEHICLE_VARIANTS[m].map((v) => [m, v.key] as [VehicleModel, string])), ["sedan", "veh-dirty"]];
+    for (const [model, key] of looks) {
+      const variant = { key, weight: 1 };
+      const pair = vehicleTemplates(kit, model, 2, { props: look, variant })!;
+      const lite = vehicleTemplates(kit, model, 2, { props: look, variant, lite: true })!;
+      for (const [name, t] of [["near", pair.near], ["far", pair.far], ["lite", lite.near]] as const) {
+        const z = lit(t);
+        expect(z.length, `${key} ${name}`).toBeGreaterThan(0);
+        // In the front fifth of the body, facing the road ahead.
+        expect(Math.min(...z), `${key} ${name}`).toBeGreaterThan(extent(t).max[2]! - VEHICLE_SIZE[model].length / 5);
+      }
+    }
+  });
+
   it("paints a car with its paint and the trolleybus with Lublin's livery", () => {
     const colours = (t: VehicleTemplate) => new Set(Array.from({ length: t.vertexCount }, (_, v) => [0, 1, 2].map((k) => Math.round(t.colors[v * 4 + k]! * 255)).join(",")));
     const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",");

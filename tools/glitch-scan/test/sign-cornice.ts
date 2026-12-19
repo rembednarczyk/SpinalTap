@@ -51,17 +51,17 @@ export interface PlateInTrim {
   readonly high: number;
 }
 
-const STEP = 0.05;
+export const STEP = 0.05;
 /**
  * Under this far into a band's solid a sample is a touch, not a cut: off the wall a hair, as the
  * band's face before the plate hides it however near; up or down 3 cm, as a plate's edge that far
  * behind a band reads as the plate's own (a venue's board under a ground floor of 3 m ends 2 cm into
  * the string course over it).
  */
-const TOUCH = { out: 0.01, y: 0.03 } as const;
+export const TOUCH = { out: 0.01, y: 0.03 } as const;
 
 /** The samples of a plate's face, every `STEP` along both its sides. */
-const samples = (p: Plate): [number, number, number][] => {
+export const samples = (p: Plate): [number, number, number][] => {
   const side = (q: readonly [number, number, number]) => [q[0] - p.a[0], q[1] - p.a[1], q[2] - p.a[2]] as const;
   const u = side(p.b);
   const v = side(p.d);
@@ -150,24 +150,29 @@ export const trimShells = (frames: readonly FacadeFrame[], name: (i: number) => 
   frames.map((f, i) => ({ building: name(i), ring: f.b.ring, bands: isLandmarkFrame(f) || f.b.canopy ? [] : trimBands(f) }));
 
 /** The flat signs the map city hangs on the buildings, each face once. */
-export const mapSignPlates = (frames: readonly FacadeFrame[], name: (i: number) => string): Plate[] =>
+export const mapSignPlates = (frames: readonly FacadeFrame[], name: (i: number) => string, nameSlot: (name: string) => number | null = () => null): Plate[] =>
   frames.flatMap((f, i) => {
     if (isLandmarkFrame(f)) return [];
     const sink = new MeshSink();
-    planBuildingSigns(sink, f, () => null);
+    planBuildingSigns(sink, f, nameSlot);
     planVenueSigns(sink, f);
     planCanyonSigns(sink, [f], [], false);
-    const mine: (Plate & { kind: number; mid: readonly number[] })[] = [];
-    for (let v = 0; v + 3 < sink.vertexCount; v += 4) {
-      const kind = sink.uvs2[v * 2 + 1]!;
-      if (!FLAT.has(kind)) continue;
-      const c = [0, 1, 2, 3].map((k) => [sink.positions[(v + k) * 3]!, sink.positions[(v + k) * 3 + 1]!, sink.positions[(v + k) * 3 + 2]!] as const);
-      const mid = [0, 1, 2].map((k) => c.reduce((a, p) => a + p[k]!, 0) / 4);
-      if (mine.some((m) => m.kind === kind && Math.hypot(m.mid[0]! - mid[0]!, m.mid[1]! - mid[1]!, m.mid[2]! - mid[2]!) < 0.15)) continue;
-      mine.push({ what: `${name(i)} kind ${kind}`, a: c[0]!, b: c[1]!, d: c[3]!, kind, mid });
-    }
-    return mine.map(({ what, a, b, d }) => ({ what, a, b, d }));
+    return flatPlates(sink, name(i));
   });
+
+/** A sink's flat signs, each face once (the map's kinds `FLAT`). */
+export const flatPlates = (sink: MeshSink, building: string): Plate[] => {
+  const mine: (Plate & { kind: number; mid: readonly number[] })[] = [];
+  for (let v = 0; v + 3 < sink.vertexCount; v += 4) {
+    const kind = sink.uvs2[v * 2 + 1]!;
+    if (!FLAT.has(kind)) continue;
+    const c = [0, 1, 2, 3].map((k) => [sink.positions[(v + k) * 3]!, sink.positions[(v + k) * 3 + 1]!, sink.positions[(v + k) * 3 + 2]!] as const);
+    const mid = [0, 1, 2].map((k) => c.reduce((a, p) => a + p[k]!, 0) / 4);
+    if (mine.some((m) => m.kind === kind && Math.hypot(m.mid[0]! - mid[0]!, m.mid[1]! - mid[1]!, m.mid[2]! - mid[2]!) < 0.15)) continue;
+    mine.push({ what: `${building} kind ${kind}`, a: c[0]!, b: c[1]!, d: c[3]!, kind, mid });
+  }
+  return mine.map(({ what, a, b, d }) => ({ what, a, b, d }));
+};
 
 /** The city's buildings as the game's scenery draws them (a room's front straightened, `drawn-walls.ts`), framed once. */
 export interface CityTrim {
