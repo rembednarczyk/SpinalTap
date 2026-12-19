@@ -5032,13 +5032,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1624 Zbliżenie hovercara cywilnego otwarte wokół oka kierowcy
 - Ważność: S3 · Zasięg: veh-cyber-hi, widok z fotela
 - Opis: Skan vehicle-closeup-cabin-open (po G-1612): 16 z 48 promieni z oka kierowcy wychodzi z kabiny — 12 w górę (dach 0,25 m nad okiem, ściany tylko na zewnątrz), 4 w dół i w bok przez burtę na 1,3-1,4 m. Wzorzec G-1106. Klucz w bazie skanu (closeup cyber-hover:veh-cyber-hi).
-- Status: zgłoszone
+- Status: w naprawie (gotowe na gałęzi ADR-0131 8e59ddd8: promienie z oka 16/48 → 0; weryfikator w toku); wcześniej: zgłoszone
 - Pakiet właściciela: engine (renderer) / tools (modele aut)
+- Poboczne autora: poziomo z oka 18 promieni wychodzi przez lakierowaną ramę owiewki i tył za z=-1,0 m (sprawa szyb etapu 3 ADR-0131, openRays nie sprawdza); szczelina 4 cm podłoga/przegroda zakryta.
 
 ### G-1625 Wersja telefonowa hovercara rozciągnięta wszerz o 11%
 - Ważność: S4 · Zasięg: veh-cyber (ruch), renderer
 - Opis: Model 1,93 m szerokości ze środkiem przesuniętym o 3 cm; renderer rozciąga do 2,14 m, x sięga 1,10 przy granicy bryły 1,09 (vehicle-off-body w bazie skanu, traffic cyber-hover:veh-cyber). Znalezione przy G-1612.
-- Status: zgłoszone
+- Status: w naprawie (gotowe na gałęzi ADR-0131 3b457594: szerokość 2,14 → 1,955 m; weryfikator w toku); wcześniej: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
 ### G-1626 police-over-tiles: hook beforeAll przekracza 10 s na wolnych runnerach CI (AMD EPYC 7763)
