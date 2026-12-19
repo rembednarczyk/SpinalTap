@@ -1,6 +1,6 @@
 {"format":1,"tileSize":256,
 "attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
-"fingerprint":{"routes":"2b967f68a6615bac70782e33fc17ff616bc43864ddb5c87b81d1a67078133b47","lanes":"3dddccae1297593e4cdcb7739cb8d47bab5cc24bc172ae3cd5f0919dcaae2cd8"},
+"fingerprint":{"routes":"52861dd64a3efc42ae1912263f4acd9ed733377f2dc39c6b576a4c4ab9095ea2","lanes":"ef3a29b2487d5a918743470fa990ebb95ca92e043d00d18ea83c7b6d2d9413c8"},
 "routes":[
 {"id":"Peowiaków#krakowskie-0-0.0:0","use":"cars","street":"Peowiaków","length":221.66683300642546,"speed":8,"vehicles":1,"district":"shinsekai-7","box":[-91,-242.6,113.17,-166.6],"tiles":["0_-1","-1_-1"],"links":[3,4,24]},
 {"id":"Krakowskie Przedmieście#krakowskie-0-0.3:f","use":"cars","street":"Krakowskie Przedmieście","length":96.18972428117188,"speed":10,"vehicles":1,"district":"shinsekai-7","box":[-199.86,-61.69,-103.85,-55.9],"tiles":["-1_-1"]},
@@ -113,8 +113,8 @@
 {"id":"Bolesława Prusa#czechowka-0-2.0:b>Bolesława Prusa#czechowka-0-1.2:f>Dolna 3 Maja#niecala-0-0.0:b>Chmielna#niecala-0-0.1:b","use":"cars","street":"Bolesława Prusa","length":781.5857075936018,"speed":9.46,"vehicles":9,"district":null,"box":[-199.84,298.55,286.05,789.9],"tiles":["0_2","0_1","-1_1"],"links":[48,49,50,51]},
 {"id":"Północna#czechowka-0-2.3:f","use":"cars","street":"Północna","length":443.32210992350286,"speed":10,"vehicles":6,"district":null,"box":[-199.9,676.35,221.17,789.9],"tiles":["0_2","-1_2"],"links":[118]},
 {"id":"Północna#czechowka-0-2.3:b","use":"cars","street":"Północna","length":451.23131242105677,"speed":10,"vehicles":6,"district":null,"box":[-198.93,672.71,229.69,788.29],"tiles":["-1_2","0_2"],"links":[118]},
-{"id":"Probostwo#czechowka-1-2.2:f>Probostwo#podzamcze-0-1.6:0","use":"cars","street":"Probostwo","length":488.312011735169,"speed":8,"vehicles":4,"district":"czechowka","box":[339.1,463.5,614.77,772.54],"tiles":["1_2","1_1","2_1"],"links":[10,32,33,66,67]},
-{"id":"Probostwo#czechowka-1-2.2:b","use":"cars","street":"Probostwo","length":109.41300825845632,"speed":8,"vehicles":1,"district":"czechowka","box":[341.7,676.15,390.62,765.86],"tiles":["1_2"],"links":[68,75,82]},
+{"id":"Probostwo#czechowka-1-2.2:f>Probostwo#podzamcze-0-1.6:0","use":"cars","street":"Probostwo","length":488.66760268010046,"speed":8,"vehicles":4,"district":"czechowka","box":[338.77,463.37,614.73,772.47],"tiles":["1_2","1_1","2_1"],"links":[10,32,33,66,67]},
+{"id":"Probostwo#czechowka-1-2.2:b","use":"cars","street":"Probostwo","length":110.12783022863377,"speed":8,"vehicles":1,"district":"czechowka","box":[341.03,676.18,390.46,765.94],"tiles":["1_2"],"links":[68,75,82]},
 {"id":"Aleja Unii Lubelskiej#podwale-1-0.2:0>Aleja Unii Lubelskiej#podzamcze-2-0.8:0","use":"cars","street":"Aleja Unii Lubelskiej","length":517.086200280845,"speed":12,"vehicles":9,"district":"podwale","box":[1003.32,-239.88,1098.29,266.13],"tiles":["4_-1","4_0","3_1"],"links":[68,76,114]},
 {"id":"Aleja Unii Lubelskiej#podwale-1-0.2:1>Aleja Unii Lubelskiej#podzamcze-2-0.8:1","use":"cars","street":"Aleja Unii Lubelskiej","length":518.2080523320122,"speed":12,"vehicles":9,"district":"podwale","box":[1000.12,-239.78,1095.32,267.31],"tiles":["4_-1","4_0","3_1"],"links":[68,76,113]},
 {"id":"Aleja Unii Lubelskiej#podwale-1-0.2:t>Aleja Unii Lubelskiej#podzamcze-2-0.8:t","use":"trolley","street":"Aleja Unii Lubelskiej","length":517.086200280845,"speed":8.5,"vehicles":2,"district":"podwale","box":[1003.32,-239.88,1098.29,266.13],"tiles":["4_-1","4_0","3_1"]},

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Line } from "../src/features.ts";
+import { offsetLine } from "../src/geometry.ts";
 import { bdotWays } from "../src/streets/bdot-ways.ts";
 
 /** ADR-0104 pkt 4: BDOT10k measures the streets in the districts on the street graph, after the map's own width. */
@@ -38,6 +39,40 @@ describe("the ways BDOT10k measures (ADR-0104 pkt 4)", () => {
 
   it("measures no bridge: its deck keeps its own width and the sidewalks mapped on it (Mełgiewska, ADR-0104 E4)", () => {
     expect([...bdotWays([street("deck", { bridge: "yes" }), street("plain", {})], new Set(["krakowskie"])).keys()]).toEqual(["plain"]);
+  });
+
+  // Bajkowskiego's BDOT10k carriageway: 6 m, its line 0.2 m right of the way's, so its kerbs 2.8 m left and 3.2 m right.
+  const walk = (id: string, off: number, tags: Record<string, string> = { footway: "sidewalk" }): Line => ({ id, osmId: 2, tags: { highway: "footway", ...tags }, line: offsetLine(along, off) });
+  const measured = (lines: readonly Line[]) => bdotWays(lines, new Set(["krakowskie"])).get("plain")!;
+
+  it("ends BDOT10k's carriageway short of a sidewalk mapped along it whose axis lies on its asphalt by up to 1 m (G-1350)", () => {
+    // The sidewalk's axis 2.5 m left of the way, 0.3 m inside BDOT10k's left kerb: the kerb 0.5 m short of it, the right one stays.
+    const fit = measured([street("plain", {}), walk("sidewalk", 2.5)]);
+    expect(fit.width).toBeCloseTo(5.2, 6);
+    expect(fit.offset).toBeCloseTo(-0.6, 6);
+    expect(fit.width / 2 + fit.offset).toBeCloseTo(2, 6);
+    expect(fit.width / 2 - fit.offset).toBeCloseTo(3.2, 6);
+  });
+
+  it("keeps BDOT10k's carriageway by a sidewalk past its kerb, one deeper in than 1 m (a conflict for review) and a plain footway on a side not `separate`", () => {
+    const bdot = { width: 6, offset: -0.2 };
+    expect(measured([street("plain", {}), walk("past", 3)])).toEqual(bdot);
+    // One-way, so 4.2 m would be wide enough: 1.3 m in, the sources disagree.
+    expect(measured([street("plain", { oneway: "yes" }), walk("deep", 1.5)])).toEqual(bdot);
+    expect(measured([street("plain", {}), walk("path", 2.5, {})])).toEqual(bdot);
+    // The street says its left sidewalk is mapped on its own: the plain footway there is it (G-655).
+    expect(measured([street("plain", { "sidewalk:left": "separate" }), walk("path", 2.5, {})]).width).toBeCloseTo(5.2, 6);
+    // Along a quarter of the street: a sidewalk turning in to a junction says nothing of the rest of it (T-062).
+    expect(measured([street("plain", {}), { ...walk("short", 2.5), line: offsetLine([along[0]!, { x: 397, z: -16.8 }], 2.5) }])).toEqual(bdot);
+    // Both kerbs short of their sidewalks would leave 3.4 m of a two-way street, under `MIN_FITTED`: the measure stays.
+    expect(measured([street("plain", {}), walk("left", 2), walk("right", -2.4)])).toEqual(bdot);
+  });
+
+  it("keeps BDOT10k's carriageway where the kerb short of a sidewalk leaves its mapped lanes under 2.25 m each, as a fitted street's (Radziwiłłowska, G-1350)", () => {
+    // 5.2 m for three lanes: 1.73 m each, under the 6.75 m they keep.
+    expect(measured([street("plain", { lanes: "3" }), walk("sidewalk", 2.5)])).toEqual({ width: 6, offset: -0.2 });
+    // Two lanes keep 4.5 m: 5.2 m holds them.
+    expect(measured([street("plain", { lanes: "2" }), walk("sidewalk", 2.5)]).width).toBeCloseTo(5.2, 6);
   });
 
   it("measures none while the street graph is off", () => {

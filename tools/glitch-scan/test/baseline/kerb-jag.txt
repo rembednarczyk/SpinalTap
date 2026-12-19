@@ -19,6 +19,7 @@ nabrzeze-0-1 2400,280
 nabrzeze-0-1 2350,320
 nabrzeze-0-1 2360,420
 nabrzeze-1-0 2660,100
+nabrzeze-1-0 2670,100
 niecala-0-0 -90,230
 niecala-0-0 -90,290
 niecala-0-0 -80,290
@@ -36,6 +37,7 @@ podzamcze-0-1 530,380
 podzamcze-0-1 580,380
 podzamcze-0-1 610,460
 podzamcze-0-2 690,640
+podzamcze-0-2 590,670
 podzamcze-1-0 720,180
 podzamcze-1-0 730,330
 podzamcze-1-0 740,330

@@ -334,6 +334,7 @@ export class BabylonRenderer implements RenderPort {
   }
 
   spawn(id: EntityId, view: ViewDescriptor, t: Transform): void {
+    if (isMapView(view) && this.map.revive(id, view, t.position)) return;
     if (this.characters.has(id) || this.props.has(id) || this.crowd.has(id) || this.vehicles.has(id) || this.map.current?.has(id)) this.despawn(id);
     if (isMapView(view)) {
       this.map.spawn(id, view, t.position);
@@ -448,6 +449,7 @@ export class BabylonRenderer implements RenderPort {
    */
   frame(dt: number, figures = dt): void {
     this.fx.beginFrame(dt);
+    this.map.dropParked();
     this.cityKit.flush();
     this.props.flush();
     // The signs and the stand-ins of the chunks in the far ring, as the scenery's views come and go (ADR-0115 C2).
@@ -510,7 +512,8 @@ export class BabylonRenderer implements RenderPort {
     this.fx.clear();
     this.resetting = true;
     for (const id of this.props.ids()) this.despawn(id);
-    for (const id of this.map.ids()) this.despawn(id);
+    // The map's views stay built till the next frame: the game after the clear brings most back as they were (G-1121).
+    this.map.park();
     this.activities.clear();
     this.characters.clear();
     this.crowd.clear();
