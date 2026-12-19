@@ -51,6 +51,11 @@ nabrzeze-1-1 2630,350
 nabrzeze-1-1 2640,350
 nabrzeze-1-1 2640,360
 nabrzeze-1-1 2650,360
+niecala-0-1 -180,380
+niecala-1-2 -20,750
+niecala-1-2 -20,760
+niecala-1-2 -20,770
+niecala-1-2 -20,780
 podwale-0-0 760,-170
 podwale-0-0 770,-170
 podwale-0-0 780,-160

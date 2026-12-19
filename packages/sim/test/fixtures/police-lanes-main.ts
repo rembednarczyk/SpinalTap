@@ -2,7 +2,7 @@ import { type TrafficRoute, pointAt, projectOn, slice } from "../../src/content/
 import type { Pt } from "../../src/content/lublin/roads";
 import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "../../src/content/lane-graph";
 import { makeLaneGraph } from "../../src/content/lane-graph-make";
-import { lanePath } from "../../src/world/police-lanes";
+import { denser, lanePath } from "../../src/world/police-lanes";
 import type { LanePath } from "../../src/world/components/police";
 
 /**
@@ -106,7 +106,7 @@ export const mainSearches = (R: readonly TrafficRoute[], g: MainGraph) => {
       const e = via[chain[k]!]!;
       const [a, b] = [pointOf(chain[k - 1]!), pointOf(chain[k]!)];
       if (e.arc) join(points, speeds, e.arc, LINK_SPEED);
-      else if (a.route === b.route && b.s >= a.s) join(points, speeds, slice(R[a.route]!.points, a.s, b.s), R[a.route]!.speed);
+      else if (a.route === b.route && b.s >= a.s) join(points, speeds, denser(slice(R[a.route]!.points, a.s, b.s)), R[a.route]!.speed);
     }
     if (points.length === 0) {
       const p = pointAt(R[from.route]!.points, from.s);
