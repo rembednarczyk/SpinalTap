@@ -5044,7 +5044,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1626 police-over-tiles: hook beforeAll przekracza 10 s na wolnych runnerach CI (AMD EPYC 7763)
 - Ważność: S3 · Zasięg: CI, packages/sim/test/police-over-tiles.test.ts, shard 4
 - Opis: Hook budujący graf z tras ruchu trwa lokalnie 1,6-2,6 s, ale na runnerach AMD EPYC 7763 (mediana plików 1,6× wolniej) przekroczył 10 s w #1870, #1872, #1844 (2×); main na tym CPU: shard 4 1143 s, plik 38 s, na Xeonie 678 s. Cały plik z zimną pamięcią miasta ok. 57 s lokalnie. Narusza zasadę testu ≤ 75% limitu na części runnerów. Naprawa: przyspieszyć hook (wspólna pamięć grafu, mniejszy zasięg), bez podnoszenia limitu.
-- Status: zgłoszone
+- Status: w naprawie (glitch-fixer 19.12, nowy worktree; g1626-gates); wcześniej: zgłoszone
 - Pakiet właściciela: sim (testy) / QA
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
