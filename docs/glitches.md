@@ -4971,6 +4971,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Trasa 89, w którą włącza się trolejbus, kończy się w środku mapy bez kontynuacji. Nie badane. Znalezione przy G-1597.
 - Status: w PR (gałąź fix/g1597-melgiewska 97d3c330, weryfikacja); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
+- Weryfikacja 19.12: PRZYJĘTE Z UWAGAMI. U1 (ucięty pas liczy own z pełnej długości, trolejbusy 14→15, 4 pojazdy co 131 m) i U2 (opis commita) do poprawki w tej gałęzi (g1614b-gates).
 
 ### G-1615 Tysiąclecia (585,368): długie postoje aut także na main
 - Ważność: S3 · Zasięg: al. Tysiąclecia ok. (585,368)
@@ -5050,6 +5051,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1614 (97d3c330) trolejbus jedzie przez rondo Cybulskiego; na wyjeździe czeka do 30 s na pierwszeństwo. Nie badane. Znalezione przy G-1614.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1630 Trolejbus na wschód startuje na krawędzi mapy na odcinku Mełgiewskiej bez przewodu
+- Ważność: S4 · Zasięg: Mełgiewska na zachód od Andersa (w849891711)
+- Opis: Weryfikacja G-1614: trasa Mełgiewska 0-0.0:t na wschód zaczyna się na krawędzi mapy na odcinku Mełgiewskiej bez trolley_wire w OSM (849891711, ok. 108 m przed Andersa), a jej własny trolejbus tam startuje. Lustro końcówki, którą G-1614 ucięło na zachodzie.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
