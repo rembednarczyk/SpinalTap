@@ -5040,6 +5040,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 - Kurator G-1614 19.12: to samo co T-429 (na gałęzi fix/g1597-melgiewska 84123767): trasa nr 88 na wschód 108 m Mełgiewską w172992308/w849891711 bez przewodu, było już na main. Poprawka: pas trolejbusu na wschód od włączenia Andersa (s 108). Propozycja kontroli skanu: pas trolejbusu >30 m nad drogą OSM bez trolley_wire.
+- Łatka gotowa (scratchpad g1630-wip.patch), niezacommitowana: pogarsza test G-1597 (ziarno 3, 16,5 s > 15 s). Czeka na G-1640.
 
 ### G-1631 Trasa trolejbusu Krakowskie Przedmieście 0-0.3:bt kończy się na skrzyżowaniu z 3 Maja, nadwozie wchodzi w pas 3 Maja
 - Ważność: S3 · Zasięg: Krakowskie Przedmieście / 3 Maja (-108; -59), gałąź chopina-fix po scaleniu main
@@ -5091,6 +5092,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1636 (b0b1f406) zbliżenie cyber ma szybę boczną na wysokości oczu (1,39-1,84 m), a wersja daleka ma tam lakier. Decyzja w trybie nocnym (rekomendowana): dodać okno także w veh-cyber.glb, spójnie z decyzją użytkownika o oknie.
 - Status: potwierdzone
 - Pakiet właściciela: tools (city_vehicle)
+
+### G-1640 Postój 16,5 s trolejbusu i auta na przejeździe Andersa przez Mełgiewską po G-1630
+- Ważność: S4 · Zasięg: Andersa x Mełgiewska (nabrzeze, x ok. 2368)
+- Opis: Z łatką G-1630 (scratchpad g1630-wip.patch: pas trolejbusu na wschód od wlotu Andersa) test G-1597 w ziarnie 3 daje najdłuższy postój 16,5 s przy progu 15: trolejbus na Andersa i auto z pasa :1 obok stoją razem ok. 16 s na przejeździe przez Mełgiewską na zachód, oba blocked 0, bez przystanków. Prawdopodobnie wzajemne ustępowanie jak G-1458. Blokuje G-1630.
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

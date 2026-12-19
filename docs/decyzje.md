@@ -337,3 +337,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 ### Wolny slot najpierw na stare PR-y (19.12, użytkownik)
 - Decyzja użytkownika: zwolniony slot agenta idzie najpierw na wypchnięcie starych PR-ów (konflikty, czerwone CI, ponowne scalenie main), od najstarszego w kolejce scalania. Nowe pozycje dopiero, gdy żaden stary PR nie czeka na pracę. Agent Lublina bez zmian.
 - Rozwoju nie pauzujemy: agenci na gałęziach nie ruszają main, main zmienia tylko scalenie. Wyścig z mainem ogranicza kolejność scaleń i limit 8 otwartych PR-ów.
+
+### G-1630 po G-1640, #1880 bez G-1630 (tryb nocny, 19.12)
+- Łatka G-1630 wywraca test G-1597 (postój 16,5 s przy progu 15). Wybór rekomendowany: PR #1880 (G-1597, G-1614, kontrola lane-dead-end) idzie bez G-1630; postój badamy jako G-1640, potem G-1630 z łatki. Testu nie luzujemy.
