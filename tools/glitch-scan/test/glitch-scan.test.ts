@@ -166,7 +166,7 @@ import { cityChurches, cityFakeTowers, cityTowers, doubleTowers, dwellingTowers,
 import { cityCrownsOffSurface } from "./landmark-crowns";
 import { churchFakeTowers, dataTops, towersOffNmpt } from "./church-towers";
 import { cityOutlinesOffSurface } from "./landmark-outlines";
-import { cityBricks, plasteredWalls } from "./wall-materials";
+import { cityBricks, cityCopperGreens, plasteredWalls } from "./wall-materials";
 import { EMPTY_STRIPS_KNOWN, bayCarsMisturned, bayCarsOutOfPark, bayStripsEmptyKnown, bayStripsSparse, crowdLanesOnParking, kerbParksOf, kerbStripsOffCarStreets } from "./kerb-bays";
 import { SMALL_ALONE_AREA, smallAlone } from "../../osm-import/src/building-alone.ts";
 import { belowGround, parseLength } from "../../osm-import/src/building-tags.ts";
@@ -2044,6 +2044,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "tower-dwelling-windows": () => dwellingTowers(cityTowers(SOURCE_OSM)),
   /** A building or a lifted part `building:material=brick` in OSM drawn in a plaster of the facades or the landmark kit (G-244). */
   "brick-plastered": () => plasteredWalls(cityBricks(SOURCE_OSM)),
+  /** A building or a lifted part green in OSM, walls and roof, with no material: sheet copper drawn in a mint plaster (G-272). */
+  "green-wall-plastered": () => plasteredWalls(cityCopperGreens(SOURCE_OSM), "copper"),
   /**
    * A monument or an artwork whose shape its OSM tags do not bear out (G-149), judged by the
    * tagged node nearest within 3 m: anything standing for a plaque, a stumbling stone, a mural or
