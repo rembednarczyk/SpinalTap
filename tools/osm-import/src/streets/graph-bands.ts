@@ -18,7 +18,7 @@ import { parseLength } from "../building-tags.ts";
 import { type Band } from "../ground.ts";
 import { ALL_CHUNKS, DISTRICTS } from "../config.ts";
 import { type Line } from "../features.ts";
-import { type Pt, type Rect, lineLength, offsetLine, pointInRing, r1, rectsOverlap, ringBounds, selfIntersects, signedArea } from "../geometry.ts";
+import { type Pt, type Rect, lineLength, offsetLine, pointInRing, r1, rectsOverlap, ringBounds, selfIntersects, signedArea, touchesItself } from "../geometry.ts";
 import { type Tags } from "../osm.ts";
 import { COVER } from "../../../orto/src/classify.ts";
 import { isCarFree } from "../corrections-car-free.ts";
@@ -220,11 +220,11 @@ const PLACES: ReadonlySet<string> = new Set(["square", "cobble", "road"]);
 const THIN = 0.1;
 /**
  * A piece as the rounding to 0.1 m leaves it whole: one whose neck the rounding closes crosses
- * itself (`ground-ring-self-cross`), so it is opened by `THIN` (eroded, then dilated) and its necks
- * narrower than twice that are dropped; a piece that rounds well stays as it is.
+ * itself (`ground-ring-self-cross`) or touches itself (`touchesItself`), so it is opened by `THIN` (eroded,
+ * then dilated) and its necks narrower than twice that are dropped; a piece that rounds well stays as it is.
  */
 export const roundable = (ring: readonly Pt[]): Pt[][] =>
-  selfIntersects(ring.map((p) => ({ x: r1(p.x), z: r1(p.z) }))) ? rings(grown(grown(areaOfRing(ring), -THIN), THIN)) : [[...ring]];
+  ((r) => selfIntersects(r) || touchesItself(r))(ring.map((p) => ({ x: r1(p.x), z: r1(p.z) }))) ? rings(grown(grown(areaOfRing(ring), -THIN), THIN)) : [[...ring]];
 /** Half the widest niche of a facade a street's sidewalk reaches into (m, `graphBands`): a doorway's. */
 const NICHE = 0.3;
 /** How far out from the kerb the gaps are closed (m): a wide sidewalk and the gap past it. */
