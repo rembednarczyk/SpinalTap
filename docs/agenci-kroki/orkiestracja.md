@@ -4,10 +4,10 @@ Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). ADR-0122 P5, P6, 
 
 ## Reguła rundy i scalenia (19.12)
 Obsługa brała ok. 500 z 1270 wywołań głównej sesji (pomiar 19.12). Dlatego orkiestrator woła tylko polecenia `pnpm …` z repo:
-- runda: `pnpm round --out <scratchpad>/runda.md` (PR-y „otwarte X/5”, CI main, padnięte joby i testy, PR-y do scalenia); czekanie na CI: `pnpm ci:wait`;
+- runda: `pnpm round --registry <worktree rejestru> --out <scratchpad>/runda.md` (PR-y „otwarte X/5”, CI main, padnięte joby i testy, PR-y do scalenia, porzucona praca); czekanie na CI: `pnpm ci:wait`;
 - oddanie pracy agenta: `pnpm handoff`; scalenie: jedno `pnpm after-merge --registry <worktree rejestru> --map <mapa>… --stopka <plik> --journal --board <PR> <worktree agenta>` (scalenie, mapy, archiwum G, noc, dziennik stanu, tablica), nie `merge-pr` z ręcznymi krokami;
 - rejestr po `rej.py`: `pnpm registry-commit`; tryb nocny: `pnpm night`; tablica: `pnpm board`; linie „- PR-y (…)”, „- Agenci (…)” i dziennik pliku stanu: `pnpm state`.
-- **Kopie skryptów w scratchpadzie są wycofane** (`orkiestracja-kopia/oddaj.sh`, `scal.sh`, `wspolne.sh`, `oddaj-wiele.sh`, ręczne `re.sub` na pliku stanu, `git add/commit/push` rejestru w pętli). Brak polecenia w repo to zadanie dla Infra, nie nowa kopia.
+- **Kopie skryptów w scratchpadzie są wycofane.** Hook PreToolUse `tools/orkiestracja/guard-hook.sh` (`.claude/settings.json`) odmawia ich wywołania z nazwą polecenia `pnpm`, a przy `pnpm round|after-merge|handoff|merge-pr` w checkoucie za origin/main ostrzega (bez blokady). Dotyczy to: `orkiestracja-kopia/oddaj.sh`, `scal.sh`, `wspolne.sh`, `oddaj-wiele.sh`, ręczne `re.sub` na pliku stanu, `git add/commit/push` rejestru w pętli). Brak polecenia w repo to zadanie dla Infra, nie nowa kopia.
 
 | stare wywołanie | polecenie |
 |---|---|
@@ -27,10 +27,11 @@ Obsługa brała ok. 500 z 1270 wywołań głównej sesji (pomiar 19.12). Dlatego
 
 ## Przegląd rundy: `pnpm round`
 ```
-pnpm round [--out <plik>]
+pnpm round [--out <plik>] [--registry <worktree rejestru>]
 ```
 - Tylko odczyt: niczego nie uruchamia ani nie ponawia. Stdout do 20 linii, `--out` dostaje całość z blokiem `pnpm status`.
 - Linie: CI na main (ostatni przebieg `ci.yml`, a gdy jest w toku, także ostatni zakończony), liczby PR-ów, dla czerwonego main i każdego czerwonego PR-a padnięte joby (`job <id> run <id> próba <n> ponów: tak|nie`) z do 3 tytułami padniętych testów z logu, PR-y w toku, zielone i scalalne od najstarszego.
+- Na końcu sekcja „porzucone” (do 5 linii, całość w `--out`): lokalne gałęzie z pracą poza origin/main bez otwartego PR-a, ostatni commit starszy niż 2 h (zawartość po squashu i scalone PR-y wykluczone, starsze niż 14 dni tylko policzone), a z `--registry` glitche „w naprawie” albo „gotowe na gałęzi” bez numeru PR-a. Każdą pozycję albo oddajesz (`pnpm handoff`), albo zamykasz z wpisem w rejestrze.
 - `ponów: tak` znaczy: przebieg zakończony i pierwsza próba. Ponowienie (rerun) to decyzja orkiestratora, nie skryptu.
 - Kod 6: błąd `gh api`, na stderr `zostało: <kroki>`.
 

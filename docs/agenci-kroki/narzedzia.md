@@ -560,14 +560,15 @@ Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestr
 
 ```text
 pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI na main, padnięte joby i testy).
-Składnia: pnpm round [--out <plik>]
+Składnia: pnpm round [--out <plik>] [--registry <worktree rejestru>]
 Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
           main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
 Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
           ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
           czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
           z logu, PR-y w toku, zielone i scalalne PR-y od najstarszego. --out <plik>: pełny wynik z blokiem
-          pnpm status. Niczego nie uruchamia ani nie ponawia.
+          pnpm status. Na końcu „porzucone” (do 5 linii): gałęzie z pracą poza main bez PR-a starsze niż 2 h
+          i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a. Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 ```
 
