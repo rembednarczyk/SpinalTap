@@ -94,15 +94,21 @@ export const seatFaults = (t: VehicleTemplate, seat: SeatAt): string[] => {
   return out;
 };
 
+/** The elevations (degrees) `openRays` looks along: down all round and up. */
+export const DOWN_AND_UP: readonly number[] = [-25, -45, -70, 80];
+/** And level round her (G-1627): the cabin's walls and frames between its panes, where the panes don't cover. */
+export const LEVEL: readonly number[] = [-10, 0, 10, 20];
+
 /**
  * The rays out of the cabin with no face turned to her eye (azimuth/elevation, degrees): down all round and up
- * from it, the road seen through the floor or the sky through the roof. Empty when the cabin is closed.
+ * from it (`DOWN_AND_UP`), the road seen through the floor or the sky through the roof; or along `elevations`.
+ * Empty when the cabin is closed.
  */
-export const openRays = (t: VehicleTemplate, seat: SeatAt): string[] => {
+export const openRays = (t: VehicleTemplate, seat: SeatAt, elevations: readonly number[] = DOWN_AND_UP): string[] => {
   const eye = [seat.x, rise(seat) + 0.95, seat.z - 0.3] as const;
   const open: string[] = [];
   for (let az = 0; az < 360; az += 30) {
-    for (const el of [-25, -45, -70, 80]) {
+    for (const el of elevations) {
       const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
       if (!seesFace(t, eye, [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)])) open.push(`${az}/${el}`);
     }
@@ -243,6 +249,31 @@ const hitsAlong = (F: Float64Array, o: readonly number[], d: readonly number[], 
 
 /** What a close-up's triangle is to the glass's probe: a pane, the body's shell, or a part inside it (the cabin). */
 export type GlassKind = "glass" | "body" | "inside";
+
+/**
+ * The rays from her eye (as `openRays`'s) along `elevations` (`LEVEL`: looking round her) that leave the cabin through
+ * its walls, not its panes (G-1627): the first of the body's faces met turned away from her (its paint from inside, the
+ * street past it; a part inside turned away is culled and passed) or none within 2.5 m, before any face turned to her
+ * or any pane (the street through the glass, stage 3 of ADR-0131). A finding: `azimuth/elevation: x, y, z` where the
+ * ray leaves, or "out". Empty when only the panes open.
+ */
+export const wallRays = (t: VehicleTemplate, seat: SeatAt, kind: (triangle: number) => GlassKind, elevations: readonly number[] = LEVEL): string[] => {
+  const F = faceTable(t);
+  const eye = [seat.x, rise(seat) + 0.95, seat.z - 0.3] as const;
+  const out: string[] = [];
+  for (let az = 0; az < 360; az += 30) {
+    for (const el of elevations) {
+      const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
+      const d = [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)];
+      const hits = hitsAlong(F, eye, d, 2.5);
+      const first = hits.find((x) => x.facing || kind(x.face) !== "inside");
+      // A lining laid on the paint it lines is met at the same distance: drawn, it hides the street.
+      if (first && (first.facing || kind(first.face) === "glass" || hits.some((y) => y.facing && Math.abs(y.dist - first.dist) < 1e-3))) continue;
+      out.push(`${az}/${el}: ${first ? eye.map((v, k) => (v + d[k]! * first.dist).toFixed(2)).join(", ") : "out"}`);
+    }
+  }
+  return out;
+};
 
 /**
  * What the street will see through a close-up's glass once it is clear (ADR-0131, its gate for the glass of stage 3b):

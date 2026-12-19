@@ -59,9 +59,13 @@ SEAT = (0.449, 1.0, -0.306)
 TUB = (0.55, 0.85, 1.45, -0.64, 0.95)
 # And the shell over her and behind her lined too (G-1624: 12 of the probe's rays from her eye went up through the roof's
 # outward faces 0.25 m over her eye, 3 back over the bulkhead's top through the engine's deck and the tub's rear wall):
-# the roof over the cockpit from 1.8 m up, and behind the bulkhead from the sills up. Not her side over the belt: its
-# panes' frames lined would stand in her window.
-SHELL = (TUB, (0.0, 1.8, 2.2, -1.0, 0.95), (0.0, CYBER_CABIN['sill'], 2.2, -1.0, CYBER_CABIN['parcel'][0]))
+# the roof over the cockpit, and behind the bulkhead from the sills up. G-1627: looking level from her eye (-10..20
+# degrees) 26 of 48 rays still went out, through the canopy's painted frame between the tub's lining and the roof's
+# (1.45-1.8 m: her side over the belt is paint, its panes a few strips) and the shell behind her past 1.0 m (the engine's
+# deck, its gloss and fins to 1.9 m); so the roof's box from the tub's top and both back to 2.0 m behind the middle, and
+# ahead of the firewall to 1.5 m under the dashboard's top (looking down past it). Never the panes (`panes`): the glass
+# of stage 3.
+SHELL = (TUB, (0.0, 1.45, 2.2, -2.0, 0.95), (0.0, CYBER_CABIN['sill'], 2.2, -2.0, CYBER_CABIN['parcel'][0]), (0.0, 0.85, 1.45, 0.95, 1.5))
 CANOPY = (-0.64, 1.05, 1.0)
 # The near model's faces in the cockpit over the built floor (a corner 5 mm over it, the middle under the sills' 0.95 m),
 # between the tub's lined sides (|x| under 0.55 m) from the bulkhead to the firewall: the chassis' rails and the tub's
