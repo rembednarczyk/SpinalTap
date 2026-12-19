@@ -1087,7 +1087,7 @@ Decyzje z 7 dni do 18.12 (104):
 - 18.12 · Odbicie od auta ruchu według mas (18.12, ADR-0130 etap 2)
 - 18.12 · Sprzeczności w zasadach agentów (18.12)
 
-## Topografia (414: ID · miejsce · status)
+## Topografia (421: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1499,6 +1499,13 @@ Decyzje z 7 dni do 18.12 (104):
 - T-412 · Czechówka, Szewska w177535720 przy chodniku w1054482092 (x 375–421, z 218–264),… · do poprawy, G-1351
 - T-422 · Całe miasto: włazy, szafki techniczne i kosze z kwiatami z reguł planu (`street… · celowe
 - T-423 · Podzamcze i Stare Miasto, ulica Podwale: rzędy latarni pastorałowych z reguły o… · poprawione
+- T-414 · Chopina, cała dzielnica `chopina` (x −500..−200, z −270..160, 4 chunki, 0,129 k… · do poprawy przy kuracji dzielnicy
+- T-415 · Chopina: Karłowicza 4 w67884909 (−298; −155); Wieniawska 9 i 11 w1252631685, w1… · do poprawy
+- T-416 · Krakowskie, szew x −200: Żołnierzy Niepodległej w107667221 w krakowskie-0-1 (x… · poprawione
+- T-417 · Chopina, Karskiego: kładki w1110269444, w1110269448, w1110269451, w1110269454 (… · do poprawy
+- T-418 · Chopina: schody w1306444444 (−222,9; −20,1) → (−231,6; −20,6) na szwie wierszy… · do poprawy
+- T-424 · Nabrzeże i Podzamcze, styki dwóch dróg tej samej ulicy z `runOnEnds` (G-1546),… · do poprawy
+- T-428 · Chopina 6, dziedziniec przy zachodniej elewacji: wysepka ulic x −380..−350, z −… · poprawione
 - T-413 · Czechówka, Podzamcze, Podwale: 13 słupków grupy planu `stops.bus-stop` (kafle 0… · celowe
 - T-419 · Krakowskie i Podzamcze, trzy drzewa reguły wysokości GUGiK (PR #1824, G-267): (… · celowe
 - T-420 · Czechówka, Dolina Czechówki przy al. Solidarności: czechowka-0-1, czechowka-1-1… · poprawione
