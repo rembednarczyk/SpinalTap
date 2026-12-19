@@ -395,3 +395,7 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 ## Światła aut (19.12)
 - Pytanie: czy reflektory ze światłem na otoczeniu, stop i cofanie dołożyć do PR G-250, czy osobno.
 - Odpowiedź użytkownika: „ADR + etapy, dorzuć jeszcze kierunkowskazy”. G-250 wchodzi małym PR-em (rola `headlight`), światła idą ADR-0134 w czterech etapach: czujnik zmierzchu i reflektory jak w PodRcr, stop i cofanie, kierunkowskazy z trasy (art. 22 ust. 5 PoRD), auto graczki.
+
+## Skład slotów agentów (19.12)
+- Polecenie użytkownika: „Proponuję mieć w kolejce w pracy jeden glitch, jeden ADR i pokrycie Lublina”.
+- Trzy sloty: glitch (naprawa albo kontrola skanu z rejestru), ADR (etap), Lublin (pokrycie mapy). Weryfikator i kurator zajmują slot pozycji, którą sprawdzają; kolejne pozycje danej kolejki czekają, aż jej slot się zwolni.
