@@ -40,6 +40,18 @@ export const renderScaling = (quality: RenderQuality | undefined, devicePixelRat
   return 1 / (ratio * s);
 };
 
+/**
+ * Calls `fn` once `scene` is ready, however long its files and shaders take (G-1595). Babylon 9
+ * stops checking after `onReadyTimeoutDuration` (2 min by default) and drops every waiting callback
+ * without a word: under SwiftShader on a busy machine the title's Lublin took longer than that, and
+ * `__seki.ready` never came. Set on the scene, so its other waits (the loading screen's
+ * `whenReadyAsync`, which joins the same check) are not dropped either.
+ */
+export const whenSceneReady = (scene: Scene, fn: () => void): void => {
+  scene.onReadyTimeoutDuration = 0;
+  scene.executeWhenReady(fn);
+};
+
 /** Engine + scene + glow layer. WebGL2 baseline (ADR-0004). */
 export class Stage {
   readonly engine: Engine;
