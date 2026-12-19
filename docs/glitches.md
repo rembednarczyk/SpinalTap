@@ -378,7 +378,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 15.11 przegląd S4: Świętoduska w1514058888/89/90 (G-813) to ten sam spadek ponad LEVEL_DROP co w1514058885; dopisane do EMPTY_STRIPS_KNOWN (6bab190, gałąź ccr-ec2c4269-ilh8k8-s4-batch-1).
 
 ### G-191 Gzymsy wystają poza obrys OSM i przycinają płaskie płyty znaków
-- Status: zgłoszone (1.11, autor G-160)
+- Status: w naprawie (glitch-fixer, fix/g191-gzyms-szyld); wcześniej: zgłoszone (1.11, autor G-160)
 - Ważność: S4 · Zasięg: gzymsy w mapcity sięgają poza obrys budynku z OSM; płaska płyta (neon, szyld) na ich wysokości wchodzi w gzyms (tak był ucięty róg SAKE przed runda 2 G-160); kontrole oparte na `inBuilding` i obrysie tego nie widzą, a przy lokalach (`ROOM_SITES`, wycięta kondygnacja) dają fałszywe trafienia
 - Poprawka: kontrola skanu „płyta znaku w bryle gzymsu” (geometria gzymsu z planu fasady); kontrole na obrysie uwzględniają fronty lokali
 - Pakiet właściciela: tools/glitch-scan, packages/engine (mapcity)
@@ -539,7 +539,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: kontrola skanu `tower-lit-tiers` (budynek z `tower: true` i `tower:type` defensive albo bell_tower z oświetlanymi oknami poniżej górnej kondygnacji) 2 → 0
 
 ### G-247 Skan i18n nie widzi tekstu w propsach, stałych i `toast`
-- Status: zgłoszone (2.11, weryfikator G-243)
+- Status: w PR (#1888, 8829d579, ca6ff136; dowód 5/5, mutacje 10/10, baza bez zmian); wcześniej: zgłoszone (2.11, weryfikator G-243)
 - Ważność: S4 (luka w narzędziu) · Zasięg: `tools/i18n-scan` po #214 nie liczy literałów w propsach własnych komponentów (`<Button label="move">`), stałych i obiektach przekazanych do JSX (`{L}`, `{LABELS[k]}`), `.map` po tablicy literałów, `{"x" as string}`, `?:` w `${}` szablonu, `{["Open", x]}`, `toast("Saved")`; dziś w kodzie nic takiego nie ma (przegląd weryfikatora), ale reguła tego nie pilnuje
 - Poprawka: śledzić literały płynące do propsów i do znanych funkcji tekstu (toast, notify); testy dodatnie i ujemne
 - Pakiet właściciela: tools/i18n-scan
@@ -3593,6 +3593,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: docs/adr (Architekt)
 - Test przyjęcia: ADR-0067 podaje 47 wież i 88 mostów
+- 19.12: #1881 (megabloki Chopiny) zmienia bliski rząd na 50 wież i 97 kładek; poprawić liczby w ADR-0067 po scaleniu #1881.
 
 ### G-1362 Panorama: podHash w shaderze rośnie przy długiej grze (precyzja)
 - Ważność: S4 · Zasięg: rzadki · Koszt: mały
