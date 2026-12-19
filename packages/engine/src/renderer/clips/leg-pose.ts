@@ -54,6 +54,15 @@ const crouches = (side: number): Readonly<Record<Dir, LegClip>> => ({
 });
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+/**
+ * Hurt this much (0..1), the legs limp wholly (G-1594): lightly hurt the figure keeps a running
+ * pace, where a mix as far as hurt left the plain clips most of the step and the limp unseen.
+ */
+const LIMP_FULL = 0.5;
+/** How far a figure hurt this much (0..1) limps and, moving, holds itself as hurt (`hurt-move.ts`). */
+export const limpOf = (hurt: number): number => clamp01(hurt / LIMP_FULL);
+/** How much of a step at `speed` (m/s) is the run's, 0..1 (the walk's the rest). */
+export const runOf = (speed: number): number => (speed - WALK) / (RUN - WALK);
 
 /**
  * The clips and their weights (summing to 1) for a heading (radians: 0 the way it faces, +π/2 to
@@ -74,7 +83,7 @@ export const legWeights = (heading: number, run: number, crouch = 0, masculine =
   const low = crouches(s);
   const walks = masculine ? WALKS_M : WALKS;
   const runs = masculine ? RUNS_M : RUNS;
-  const h = clamp01(hurt);
+  const h = limpOf(hurt);
   /** The direction's clip, `share` of it hurt where there is a hurt one. */
   const split = (plain: LegClip, hurtClip: LegClip | undefined, x: number): [LegClip, number][] =>
     hurtClip ? [[plain, x * (1 - h)], [hurtClip, x * h]] : [[plain, x]];
@@ -119,6 +128,8 @@ interface LegState {
   at: { x: number; z: number } | null;
 }
 const states = new WeakMap<CharacterRig, LegState>();
+/** Where the figure's legs are in their loop (0..1 and on) and the heading they step to, once it has stepped. */
+export const gaitOf = (rig: CharacterRig): { readonly phase: number; readonly heading: number } | undefined => states.get(rig);
 
 /** `node`'s rotation mixed `w` of the way towards `q`. */
 export const turnTowards = (node: CharacterRig["body"], q: Quaternion, w: number): void => {
@@ -185,7 +196,7 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   }
   const w = clipShare(rig, speed);
   if (w <= 0) return;
-  const mix = legWeights(s.heading, (speed - WALK) / (RUN - WALK), crouch, rig.masculine ?? false, rig.hurt ?? 0);
+  const mix = legWeights(s.heading, runOf(speed), crouch, rig.masculine ?? false, rig.hurt ?? 0);
   const scale = Math.abs(rig.root.scaling.y) || 1;
   const pace = rig.pace ?? 1;
   s.phase += (speed * dt) / (Math.max(0.5, strideOf(mix) * pace * strideReach(speed)) * RIG_LEG * scale);
