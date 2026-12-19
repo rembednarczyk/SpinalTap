@@ -56,7 +56,10 @@ export const cropped = (t: VehicleTemplate, x0: number, x1: number, z0: number, 
   return { ...t, indices: Uint32Array.from(kept) };
 };
 
-/** A template's faces over (x, z): their height and whether they face up, lowest first. */
+/**
+ * A template's faces over (x, z): their height and whether they face up, lowest first; at one height the face facing down
+ * first (a slab's underside under its top: the Kozioł's floor and its underside both at 0.13 m), whatever the files' order.
+ */
 export const facesAt = (t: VehicleTemplate, x: number, z: number): { readonly y: number; readonly up: boolean }[] => {
   const [P, N, I] = [t.positions, t.normals, t.indices];
   const out: { y: number; up: boolean }[] = [];
@@ -72,12 +75,13 @@ export const facesAt = (t: VehicleTemplate, x: number, z: number): { readonly y:
     const [ay, by, cy] = [P[a * 3 + 1]!, P[b * 3 + 1]!, P[c * 3 + 1]!];
     out.push({ y: ay + u * (by - ay) + w * (cy - ay), up: N[a * 3 + 1]! + N[b * 3 + 1]! + N[c * 3 + 1]! > 0 });
   }
-  return out.sort((p, q) => p.y - q.y);
+  return out.sort((p, q) => p.y - q.y || Number(p.up) - Number(q.up));
 };
 
 /**
  * How deep a point is in a solid of the cabin (m, 0 when not): the nearest face over it within `reach` facing up (the
- * floor's top, the toe board, the dashboard's top over a knee in it).
+ * floor's top, the toe board, the dashboard's top over a knee in it). Under a slab's underside a point is out of it (a
+ * knee under the Kozioł's dashboard shelf), and so is a foot through the whole floor (`underFloor`).
  */
 export const depthIn = (t: VehicleTemplate, x: number, y: number, z: number, reach = 0.12): number => {
   const over = facesAt(t, x, z).find((f) => f.y > y);
@@ -89,3 +93,13 @@ export const floorUnder = (t: VehicleTemplate, x: number, z: number, top: number
   facesAt(t, x, z)
     .filter((f) => f.up && f.y <= top)
     .at(-1)?.y ?? null;
+
+/**
+ * How far a point is under the floor or the toe board over it within `reach` (m, 0 when not): the highest face there
+ * facing up, whatever faces down on the way. A foot 2 mm down the cyber's floor met its sheet facing the road first, and
+ * `depthIn` read 0 for it (verifier of 19.12).
+ */
+export const underFloor = (t: VehicleTemplate, x: number, y: number, z: number, reach = 0.12): number => {
+  const floor = floorUnder(t, x, z, y + reach);
+  return floor !== null && floor > y ? floor - y : 0;
+};

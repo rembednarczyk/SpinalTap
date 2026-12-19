@@ -15,7 +15,7 @@ import type { CharacterModelManifest } from "../src/renderer/model-library";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { readModelFile, serveModels } from "./game-models";
-import { cropped, depthIn, facesAt, floorUnder, seatCabins } from "./seat-cabins";
+import { cropped, depthIn, facesAt, floorUnder, seatCabins, underFloor } from "./seat-cabins";
 
 /*
  * Seated at a car on the game's models (ADR-0097). A dressed model hangs on the rig's body with its
@@ -383,9 +383,13 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
       expect(knee.y - hips, side).toBeCloseTo(0.062, 2);
       expect(knee.z - SEAT.z, side).toBeCloseTo(0.364, 2);
       expect(ankle.z - SEAT.z, side).toBeGreaterThan(0.6);
-      const floor = floorUnder(closeUp, sole.x, sole.z, sole.y)!;
+      // The floor under her sole read from over it (a sole under the floor's top read the face under it, verifier of
+      // 19.12), her sole on it: 2.6 cm over it, its lowest vertex.
+      const floor = floorUnder(closeUp, sole.x, sole.z, sole.y + 0.05)!;
       expect(floor, side).toBeGreaterThan(0.1295);
       expect(floor, side).toBeLessThan(0.1505);
+      expect(sole.y - floor, side).toBeGreaterThan(0);
+      expect(sole.y - floor, side).toBeLessThan(0.035);
       // Nothing of her under the floor where her feet are.
       expect(Math.min(...body.map((v) => v.y))).toBeGreaterThan(floor);
     }
@@ -414,9 +418,10 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
       for (const { name, template, seat, rise } of cabins) {
         // The cabin's faces round her legs, from her knees to her toes.
         const near = cropped(template, seat.x - 0.4, seat.x + 0.4, seat.z + 0.1, seat.z + 1.3);
-        const deepest = (vs: Vector3[], reach: number) => Math.max(0, ...vs.map((v) => depthIn(near, v.x - SEAT.x + seat.x, v.y + rise, v.z - SEAT.z + seat.z, reach)));
-        // A knee in the dashboard is under its top, its underside 0.3 m under it at most.
-        const [inFloor, inDash] = [deepest(feet, 0.12), deepest(legs, 0.4)];
+        const deepest = (vs: Vector3[], depth: typeof depthIn, reach: number) => Math.max(0, ...vs.map((v) => depth(near, v.x - SEAT.x + seat.x, v.y + rise, v.z - SEAT.z + seat.z, reach)));
+        // A foot under the floor or in the toe board, whatever faces down on the way (the cyber's floor sheet); a knee in
+        // the dashboard is under its top, its underside 0.3 m under it at most.
+        const [inFloor, inDash] = [deepest(feet, underFloor, 0.12), deepest(legs, depthIn, 0.4)];
         if (inFloor > 0 || inDash > 0) found.push(`e${id} ${name}: feet ${inFloor.toFixed(3)}, knees ${inDash.toFixed(3)} deep`);
       }
     }
