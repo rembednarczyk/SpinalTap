@@ -1,4 +1,4 @@
-import { type StreetPropItem, roomDetailShape } from "@seki/core";
+import { ROOM_DETAIL_SHAPES, type StreetPropItem, roomDetailShape } from "@seki/core";
 import { METRO_HALL_LAMPS } from "./metro-hall-lamps";
 import { KATEDRALNY_LAMPS } from "./katedralny-lights";
 import { type SceneLamp, type SceneLampGroup, type SceneRadio, lampGroup } from "./scene-lamp";
@@ -7,7 +7,7 @@ import { boxesMeet } from "./lublin/chunk-reach";
 import { turnLocal } from "./lublin/furniture";
 import { inBuilding, nearestWall } from "./lublin/places";
 import { onRoad } from "./lublin/roads";
-import { groundY, surfaceY } from "./lublin/terrain";
+import { groundY, restingPlane } from "./lublin/terrain";
 import { METRO_ENTRANCE_SITES } from "./metro";
 import { PLAC_ZAMKOWY_AREA, PLAC_ZAMKOWY_METRO, PLAC_ZAMKOWY_STALLS } from "./plac-zamkowy-detail";
 import { PO_FARZE_LAMPS } from "./po-farze-detail";
@@ -139,8 +139,12 @@ function hebiBulb(g: (typeof TERRITORY_GROUPS)[number]): HebiBulb {
   return { territory: g.territory, kind: "pole", at: { x: p.x, z: p.z }, yaw: p.a + Math.PI };
 }
 
-/** A bulb's foot: on its wall's foot, or its pole's bucket on the drawn paving over the ground, where it sat (G-1492). */
-const bulbFoot = (b: HebiBulb): number => (b.kind === "wall" ? groundY(b.at.x, b.at.z) : surfaceY(b.at.x, b.at.z));
+/**
+ * A bulb's foot: on its wall's foot, or its pole's bucket on the drawn paving over the ground, where it sat (G-1492), laid
+ * on its slope under the bucket's footprint, where it sank 5 mm at its uphill rim (G-1517).
+ */
+const bulbFoot = (b: HebiBulb): number =>
+  b.kind === "wall" ? groundY(b.at.x, b.at.z) : restingPlane(b.at.x, b.at.z, b.yaw, ROOM_DETAIL_SHAPES[roomDetailShape("rd-targ-bulb-pole")]!.laid!).y;
 
 export const HEBI_BULB_DETAIL: readonly StreetPropItem[] = lazyArray(() =>
   HEBI_BULBS.map((b) => ({

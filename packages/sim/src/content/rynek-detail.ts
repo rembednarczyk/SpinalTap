@@ -2,6 +2,7 @@ import { ROOM_DETAIL_SHAPES, type StreetPropItem, roomDetailShape } from "@seki/
 import { againstWall } from "./lublin/places";
 import { groundY, restingPlane, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyFields } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * The Rynek of the Old Town after its card (`docs/lokacje/rynek.md`, ADR-0102 point 5): what the market square needs
@@ -56,10 +57,10 @@ export const RYNEK_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [
 ]);
 
 /** The square's models (`tools/blender/rooms/rynek.py`) and its furniture, in the order of the card. */
-export const RYNEK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const RYNEK_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   table(),
   atFront("rd-ry-denki", RYNEK_FRONTS.denki),
   atFront("rd-ry-sake", RYNEK_FRONTS.sake),
   atFront("rd-ry-karaoke", RYNEK_FRONTS.karaoke),
   ...RYNEK_FURNITURE,
-]);
+]));

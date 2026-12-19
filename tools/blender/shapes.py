@@ -134,6 +134,14 @@ class Model:
         faces = list({f for v in r_['verts'] for f in v.link_faces})
         self._finish(faces, role, smooth=True)
 
+    def leg(self, p0, p1, r, role, seg=8):
+        """A tube from its foot `p0` on the ground (y = 0) to `p1`, the foot lifted by the lowest point of its slanted
+        end cap, so no edge of it stands in the ground under the model's foot (G-1517)."""
+        d = [p1[i] - p0[i] for i in range(3)]
+        length = math.sqrt(sum(v * v for v in d))
+        lift = r * math.sqrt(max(0.0, 1.0 - (d[1] / length) ** 2)) if length > 1e-6 else 0.0
+        self.tube((p0[0], p0[1] + lift, p0[2]), p1, r, role, seg)
+
     def quad(self, corners, role):
         """A flat quad (a label, a sticker, a sheet of paper) from four corners in the game's frame, counter-clockwise seen from its front."""
         vs = [self.bm.verts.new(_b(*c)) for c in corners]

@@ -1,5 +1,5 @@
 import { ROOM_DETAIL_SHAPES, type RoomDetailShape } from "@seki/core";
-import { restingPlane } from "@seki/sim";
+import { laidPlane } from "@seki/sim";
 import type { RenderQuality } from "../../npr/quality";
 import { type CityProps, type PropXform, addPropToSink } from "../city-props";
 import type { MeshSink } from "../mesh-sink";
@@ -9,11 +9,13 @@ import type { WorldProp } from "./prop-batch";
 /**
  * A room-detail model's place: level at its foot, or a laid cloth (`laid`, G-1507) sheared onto the plane it rests on over
  * the surface drawn under its footprint, every point of it lifted by that plane's rise from its foot, so its uphill edge is not sunk.
+ * A laid shape on a floor of its own (a puddle in a car park under the street) stands level there (`laidPlane`, G-1517).
  */
 export const roomDetailXform = (p: WorldProp, shape: RoomDetailShape): PropXform => {
   const xf = pieceXform(p);
-  if (!shape.laid) return xf;
-  const { gx, gz } = restingPlane(p.x, p.z, p.yaw, shape.laid);
+  const plane = shape.laid ? laidPlane(p.x, p.y, p.z, p.yaw, shape.laid) : null;
+  if (!plane) return xf;
+  const { gx, gz } = plane;
   const [a, b, c] = xf.axes.map((v) => ({ x: v.x, y: v.y + gx * v.x + gz * v.z, z: v.z }));
   return { origin: xf.origin, axes: [a!, b!, c!] };
 };

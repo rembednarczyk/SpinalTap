@@ -2,11 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES, SURFACE_LIFT, type StreetPropItem } from "@seki/core";
 import type { StaticProp } from "../src/content/builders";
-import { INTERIORS } from "../src/content/interior-areas";
+import { INTERIORS, interiorAt } from "../src/content/interior-areas";
 import { ROOM_DETAILS } from "../src/content/room-detail-scenery";
 import { WORLD_CHUNKS, distanceToRect } from "../src/content/world-map";
 import { turnLocal } from "../src/content/lublin/furniture";
-import { groundY, restingPlane, surfaceY } from "../src/content/lublin/terrain";
+import { groundY, laidPlane, surfaceY } from "../src/content/lublin/terrain";
 import { W3_Y } from "../src/content/tessen-w3/site";
 import { edgeDistance, makePrism, prismsAt } from "../src/world/prism";
 
@@ -82,6 +82,25 @@ const OVER_SOLID: ReadonlySet<string> = new Set([
 /** How deep a model's geometry off its solids may stand in the drawn paving (m): less than a wheel's or a sleeper's edge. */
 const SINK = 0.02;
 
+/** How deep any model of a scene out of doors may stand in the drawn paving (m): a millimetre, the file's rounding and the float's. */
+const ON_PAVING = 0.001;
+
+/**
+ * G-1517: the scenes whose models stand indoors, in a room of `INTERIORS` or under the ground (deeper than `UNDERGROUND`
+ * under it), on a floor of their own the map's paving is not drawn on: the bars and the clinic on their floors, the
+ * metro's platforms, W-3's basement, Alchemia's car parks, tunnel, shelter, food hall, gallery and its shops (Szymon's
+ * papers on a shop's counter, 1 m over its floor and 0.3-2 m under the street: no paving over them). A scene out of
+ * doors that shows up here was let out of the rule by a room drawn over it.
+ */
+const INDOORS: ReadonlySet<string> = new Set([
+  // Koi's back yard keeps its stock in the bar's back room, the rest of it out of doors.
+  ...["koi", "koi-back", "clinic", "capsule", "trasa", "w3-basement", "shelter", "p2", "p1", "foodhall", "p2-tunnel-dressing"],
+  ...["shop-dressing", "shelter-dressing", "p1-dressing", "pavilion-roof"],
+  ...["metro-shinsekai-A", "metro-kanal-A", "metro-targ-A", "metro-doki-A"],
+]);
+/** How far under the ground a model's foot stands in a room dug under it (m): a cellar's step, not a dip of the street. */
+const UNDERGROUND = 0.3;
+
 const keyOf = (i: StreetPropItem): string => ROOM_DETAIL_SHAPES[i.variant]!.key;
 
 interface Glb {
@@ -140,12 +159,12 @@ const overSolid = (x: number, z: number, y: number, margin: number): boolean =>
 
 /**
  * How deep the model's geometry stands in the drawn paving at most where no solid stands (m), and where: its vertices as
- * the renderer places them (`roomDetailXform`: turned by its yaw, sheared along `restingPlane` where its shape is `laid`).
+ * the renderer places them (`roomDetailXform`: turned by its yaw, sheared along `laidPlane` where its shape is `laid` and it rests on that plane).
  * A vertex in a solid's prism (to a centimetre off its footprint: a wall's face, a block's edge) is the solid's.
  */
 const sunkOffSolid = (i: StreetPropItem, v: Float32Array): { depth: number; at: string } => {
   const laid = ROOM_DETAIL_SHAPES[i.variant]!.laid;
-  const { gx, gz } = laid ? restingPlane(i.x, i.z, i.yaw, laid) : { gx: 0, gz: 0 };
+  const { gx, gz } = (laid && laidPlane(i.x, i.y, i.z, i.yaw, laid)) || { gx: 0, gz: 0 };
   const solids = WORLD_CHUNKS.filter((c) => distanceToRect(i.x, i.z, c.bounds) <= 32)
     .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
     .filter((p) => p.solid)
@@ -197,6 +216,22 @@ describe("the scenes' models on the paving (G-1490, G-1492, G-1501)", () => {
       return depth > SINK ? [`${name} at ${i.x.toFixed(2)},${i.z.toFixed(2)}: ${(depth * 100).toFixed(1)} cm under the paving at ${at}`] : [];
     });
     expect({ sunk, missing: [...OVER_SOLID].filter((n) => !models.some((m) => m.name === n)) }).toEqual({ sunk: [], missing: [] });
+  });
+
+  it("stands every scene's model out of doors on the drawn paving, none of its geometry sunk in it (G-1517)", () => {
+    const indoors = (i: StreetPropItem): boolean => i.y < groundY(i.x, i.z) - UNDERGROUND || interiorAt({ x: i.x, y: i.y + 0.05, z: i.z }) !== null;
+    const models = ROOM_DETAILS.filter((r) => !OFFICE.has(r.name)).flatMap((r) =>
+      r.items.filter((i) => i.prop === "room-detail" && !onFloor(i.x, i.z)).map((i) => ({ scene: r.name, name: `${r.name}/${keyOf(i)}`, i })),
+    );
+    const out = models.filter(({ name, i }) => !HUNG.has(name) && !indoors(i));
+    const vertices = modelVertices(new Set(out.map(({ i }) => keyOf(i))));
+    const sunk = out.flatMap(({ name, i }) => {
+      const { depth, at } = sunkOffSolid(i, vertices.get(keyOf(i))!);
+      return depth > ON_PAVING ? [`${name} at ${i.x.toFixed(2)},${i.z.toFixed(2)}: ${(depth * 100).toFixed(1)} cm under the paving at ${at}`] : [];
+    });
+    const inside = [...new Set(models.filter(({ i }) => indoors(i)).map(({ scene }) => scene))];
+    expect({ sunk, outdoors: inside.filter((s) => !INDOORS.has(s)) }).toEqual({ sunk: [], outdoors: [] });
+    expect(out.length).toBeGreaterThan(300);
   });
 
   it("stands every model on W-3's factory floor on its top, none sunk in it from the halls' floor", () => {

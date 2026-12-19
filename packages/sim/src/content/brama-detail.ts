@@ -4,6 +4,7 @@ import { GATE_PASSAGES } from "./lublin/gate-passages";
 import { CLUTTER_SOLIDS } from "./lublin/furniture";
 import { ground, groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * The scene of Brama Krakowska after its card (`docs/lokacje/brama-krakowska.md`, ADR-0102 point 5): what the gate, its
@@ -125,7 +126,7 @@ const booth = atBooth(1.6, -0.2);
 /** The neon's transformer on the annex's west front north of the passage (the wall from (460.5, -90.2) to (461.6, -92.5)). */
 const NEON_BOX = { x: 460.96, z: -91.39, yaw: Math.atan2(-0.902, -0.431) } as const;
 
-export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   // The vault: the scanner in its middle, the lanterns either side of it.
   model("rd-bk-scanner", scanner.x, scanner.z, PASSAGE_YAW),
   ...VAULT_LANTERNS.map((l) => lantern(l.t, l.side)),
@@ -148,4 +149,4 @@ export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   laid("rd-bk-doorway", HIDEO_DOORWAY.x, HIDEO_DOORWAY.z, Math.atan2(HIDEO_DOORWAY.nx, HIDEO_DOORWAY.nz)),
   // Its bars across the gutter, along the house's front (the wall from w232362893 runs (0.845, 0.535)).
   laid("rd-bk-grate", SABU_GRATE.x, SABU_GRATE.z, -Math.atan2(0.535, 0.845)),
-]);
+]));

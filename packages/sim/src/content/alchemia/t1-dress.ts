@@ -4,6 +4,7 @@ import { lazyArray } from "../lazy";
 import { opening } from "./foodhall";
 import { HANA_SPOT } from "./market";
 import { HALL } from "./plan";
+import { laidOnPaving } from "../laid-detail";
 
 /*
  * T1 dressed after its card (`docs/lokacje/alchemia-t1.md`, ADR-0102 point 5): the square before the gallery's north
@@ -43,7 +44,7 @@ const furniture = (prop: StreetPropItem["prop"], x: number, z: number, yaw: numb
 export const T1_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [furniture("cafe-garden", 410.2, 61.6, 0), furniture("waste-bin", 407.6, 58.45, 0)]);
 
 /** The models on T1, Blender's (`tools/blender/rooms/alchemia_t1.py`), in the order of the card; on first use, on the terrain (ADR-0115 B3b3b2d). */
-export const T1_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const T1_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   // Over its solid, which nothing stands on: its wheels, legs and the lamp's battery on the paving (G-1509).
   laid("rd-t1-cart", T1_CART.x, T1_CART.z),
   model("rd-t1-hatch", T1_HATCH.x, T1_HATCH.z),
@@ -53,4 +54,4 @@ export const T1_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   model("rd-t1-counter", T1_HATCH.x, T1_HATCH.z),
   ...T1_SMOKERS.map((x, i) => laid("rd-t1-butts", x, T1_HATCH.z, i * 0.4 - 0.4)),
   ...T1_FURNITURE,
-]);
+]));

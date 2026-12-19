@@ -3,6 +3,7 @@ import { CAR_WASH_PLACE } from "./lublin/sites";
 import { CLUTTER_SOLIDS } from "./lublin/furniture";
 import { groundY, restingPlane, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * The scene of MYJNIA 24H and the yard behind it after its card (`docs/lokacje/myjnia-podworko.md`, ADR-0102 point 5):
@@ -85,7 +86,7 @@ export const BAY_DRAIN = { x: 8.7, z: 30.5 } as const;
 export const COURIER_SPOT = { x: 1, z: 38.4 } as const;
 
 /** Computed on first use (ADR-0115 B3b3b2a): each piece stands on the terrain, which the import of the places' modules does not read. */
-export const CAR_WASH_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const CAR_WASH_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   // The wash: the gantry where its legs' solids stand, the bay's floor from its drain, the machine room's yard wall,
   // the chemistry against its west wall in the bay, the payment post at the way in, the canopy's tubes.
   // The gantry, the machine room's wall and the chemistry over solids nothing stands on, on the paving (G-1509).
@@ -117,4 +118,4 @@ export const CAR_WASH_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   // The gantry's floor rails, each on the paving where it runs (G-1509; last, so the pieces above keep their place).
   onSlope("rd-cw-rail", GANTRY.x + RAIL.x, GANTRY.z - RAIL.z, 0),
   onSlope("rd-cw-rail", GANTRY.x + RAIL.x, GANTRY.z + RAIL.z, 0),
-]);
+]));
