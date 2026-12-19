@@ -7,10 +7,11 @@ import { GAME_PROPS, GAME_STREET, type StreetSource, propsNear } from "./street-
 import { METRO_FOOTPRINTS } from "./metro";
 import { groundY } from "./lublin/terrain";
 import { type RouteUse, type TrafficRoute, pointAt, projectOn, slice, uTurn } from "./traffic-lane";
-import { joinAtJunctions } from "./traffic-junctions";
+import { deepInMap, joinAtJunctions } from "./traffic-junctions";
 import { alchemiaRampRoutes } from "./traffic-ramp";
 import { deptakMouthRoutes, ontoRings } from "./traffic-deptak";
 import { laneDrops } from "./traffic-drops";
+import { ontoLanes } from "./traffic-merges";
 import { ownSideSpans } from "./traffic-sides";
 import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reach";
 import { parkingShift } from "./traffic-parking";
@@ -254,6 +255,30 @@ const onPassageAxes = (pts: readonly Pt[]): Pt[] =>
  */
 export const chainIdsOf = (routeId: string): string[] => [...routeId.matchAll(/#([^#:]+):/g)].map((m) => m[1]!);
 
+/**
+ * The stretch of a one-way carriageway a trolleybus line runs along, or null for none. A roundabout carries the lines
+ * from the point where a street of the network ends on it to its end, where the next street of the line goes on (Rondo
+ * Cybulskiego: Mełgiewska in at its western point, out east at its southern). A street carries them all along but for a
+ * stub past the point where another street of the network starts from it, running out to the map's edge in less than
+ * `MIN_TROLLEY`: the line turns off there (westbound Mełgiewska into Aleja Andersa). OSM hangs the wires the same way.
+ */
+const lineAlong = (c: RoadChain, all: readonly RoadChain[], len: number): readonly Pt[] | null => {
+  const pts = c.points;
+  const lines = all.filter((q) => q !== c && TROLLEY_STREETS.has(q.name));
+  const meets = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05;
+  if (TROLLEY_RINGS.has(c.name)) {
+    const k = pts.findIndex((p, i) => i < pts.length - 1 && lines.some((q) => meets(p, q.points[q.points.length - 1]!)));
+    return k < 0 ? null : pts.slice(k);
+  }
+  if (!TROLLEY_STREETS.has(c.name) || len < MIN_TROLLEY) return null;
+  const [x, z] = pts[pts.length - 1]!;
+  if (deepInMap(x, z)) return pts;
+  for (let k = pts.length - 2; k > 0 && polylineLength(pts.slice(k)) < MIN_TROLLEY; k--) {
+    if (lines.some((q) => meets(pts[k]!, q.points[0]!))) return pts.slice(0, k + 1);
+  }
+  return pts;
+};
+
 /** The lanes of one street: one or two per carriageway, both ways on a two-way street. */
 const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
   const len = polylineLength(c.points);
@@ -276,7 +301,13 @@ const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
     // One lane keeps off a parking strip the carriageway's width takes in (traffic-parking.ts).
     const offsets = (c.oneway ? c.lanes >= 2 : true) && half >= 2.6 ? [1.6, -1.6] : [parkingShift(c.points, roadHalfWidth(c, 1, NARROW_Q), roadHalfWidth(c, -1, NARROW_Q))];
     offsets.forEach((off, n) => out.push(routeOf(`${id}:${n}`, c.name, "cars", offsetLine(c.points, off), road.speed, cars(len))));
-    if (trolley) out.push(routeOf(`${id}:t`, c.name, "trolley", trolleyLine(offsetLine(c.points, offsets[0]!), c, all), TROLLEY_SPEED, Math.max(1, Math.round(len / TROLLEY_SPACING))));
+    const line = lineAlong(c, all, len);
+    // A whole street's line has a trolleybus at least. One along part of it (a roundabout, the way off a stub) by its own
+    // length only, none on a few metres: they would crowd the route it joins, which weighs each lane's density (`compose`).
+    const own = line === c.points ? Math.max(1, Math.round(len / TROLLEY_SPACING)) : Math.round(polylineLength(line ?? []) / TROLLEY_SPACING);
+    // A street's line keeps its ends off the streets where the network breaks off (G-1631); a roundabout's runs between two of the network's.
+    const lane = line && (TROLLEY_RINGS.has(c.name) ? offsetLine(line, offsets[0]!) : trolleyLine(offsetLine(line, offsets[0]!), c, all));
+    if (lane) out.push(routeOf(`${id}:t`, c.name, "trolley", lane, TROLLEY_SPEED, own));
     return out;
   }
   // Each lane by its own side's width: an axis off the carriageway's middle (Kołłątaja, 0.4 m) moved both lanes in by the narrower side's.
@@ -484,10 +515,10 @@ export const junctionRoutes = lazy((): readonly TrafficRoute[] => joinAtJunction
 export const cityRoutes = lazy((): readonly TrafficRoute[] => laneDrops(deptakMouthRoutes(junctionRoutes(), trafficLanes())));
 
 /**
- * The routes the vehicles drive: the city's, then the two in and out of Alchemia's P-1 off Bajkowskiego (ADR-0074 §4,
- * G-491); the ones ending where the deptak's ring starts linked on into it (G-1008).
+ * The routes the vehicles drive: the city's, then Alchemia's P-1 in and out (ADR-0074 §4, G-491); the ones ending where the
+ * deptak's ring starts linked into it (G-1008), and on another street's lane going their way merged into it (G-1597).
  */
-export const trafficRoutes = lazy((): readonly TrafficRoute[] => ontoRings([...cityRoutes(), ...alchemiaRampRoutes(cityRoutes())]));
+export const trafficRoutes = lazy((): readonly TrafficRoute[] => ontoLanes(ontoRings([...cityRoutes(), ...alchemiaRampRoutes(cityRoutes())])));
 
 /** How busy the roads are by the hour (0..1 of full traffic): the rush hours, a quiet night. */
 export const TRAFFIC_BY_HOUR: readonly number[] = [

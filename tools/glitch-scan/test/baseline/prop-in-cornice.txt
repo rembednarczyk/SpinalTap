@@ -1,4 +1,26 @@
 # prop-in-cornice: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-0 299,232
+czechowka-0-2 209,680
+czechowka-0-2 248,734
+czechowka-1-0 410,228
+czechowka-1-1 456,507
 krakowskie-0-1 -123,59
+krakowskie-1-0 45,-198
+niecala-0-0 -190,336
+niecala-1-0 93,353
 podzamcze-0-0 623,201
+podzamcze-0-1 527,489
+podzamcze-0-2 692,622
+podzamcze-1-2 855,623
 podzamcze-1-2 873,723
+podzamcze-1-2 790,732
+podzamcze-1-2 828,735
+podzamcze-1-2 843,739
+stare-miasto-0-0 559,-85
+stare-miasto-0-1 538,66
+stare-miasto-1-1 669,77
+stare-miasto-1-1 660,93
+stare-miasto-1-1 662,96
+stare-miasto-1-1 666,101
+stare-miasto-1-1 680,118
+stare-miasto-1-1 623,138
