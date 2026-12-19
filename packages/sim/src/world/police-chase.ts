@@ -121,9 +121,11 @@ export const chaseGoal = (her: Vec3 | null, at: Vec3): LanePoint | null => {
 /**
  * Is the unit one of the level's on the hunt: the first `CHASE_UNITS` of those out (not going back), by id? The rest
  * keep no place and go after nobody: they finish their call and go back (a level dropped, a call of the board's, v1742).
- * One that joined on seeing her (`joined`, stage 8b) is on the hunt past the level's number while it lasts.
+ * One that joined on seeing her (`joined`, stage 8b) is on the hunt past the level's number while it lasts. One going
+ * back is on it no more, joined or not (G-1619).
  */
 export const keptOnHunt = (d: PoliceDispatch, u: PoliceUnit, heat: HeatState, joined: readonly number[] = []): boolean => {
+  if (u.stage === "return") return false;
   if (joined.includes(u.id)) return true;
   const out = d.units.filter((o) => o.stage !== "return" && !joined.includes(o.id)).sort((a, b) => a.id - b.id);
   return out.indexOf(u) < CHASE_UNITS[heat.level];

@@ -1,6 +1,8 @@
-import { type DomainEvents, type DomainState, EMPTY_INPUT, type HeatState, type InputFrame, NO_HEAT, type SaveSnapshot, type Vec3, hm, npcWeapon } from "@seki/core";
+import { type DomainEvents, type DomainState, EMPTY_INPUT, type HeatState, type InputFrame, NO_HEAT, type SaveSnapshot, type Vec3, bodySpec, hm, npcWeapon } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Entity, NPC_CRIT, SIM_HZ, Simulation, fireShot, gangerEntity, ground } from "../src";
+import { BODY } from "../src/world/factory";
+import { chestOf } from "../src/world/hitscan";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { patrolBeats } from "../src/world/police-patrol";
 import { lanePose } from "../src/world/traffic";
@@ -8,16 +10,17 @@ import { FIRED_FLAG } from "../src/world/police-chase";
 import type { SimContext } from "../src/world/context";
 import { placeEntity } from "../src/world/vehicle/world-car";
 import type { CarState } from "../src/world/vehicle/state";
+import { restOf } from "../src/world/vehicle/body";
 import { report } from "../src/systems/crime-report";
 import { holdsToken, takeWindowToken, windowFlag, windowTokens } from "../src/systems/ai/ganger-tokens";
-import { windowOf } from "../src/systems/ai/window-gunner";
+import { openLine, throughOwnBody, windowOf } from "../src/systems/ai/window-gunner";
 import { FLOOR, floorAt } from "./fixtures/determinism-floor";
 import { carAt, teleportPlayer } from "./helpers";
 
 /*
  * Shots from the window of Tessen's patrol car (ADR-0116 stage 6c2), on Grafa on the Nabrzeże (seed 3, 10:00, traffic
  * and crowd off, as `police-pursuit`): she at the wheel of a sedan 150 m along its lane, Tessen at level 2 hunting her
- * there; the hunt's two cars come, and the passenger of the one whose crew sees her fires from its right window each
+ * there; the hunt's two cars come, and the passenger of the one whose crew sees her fires from the window on her side each
  * `WINDOW_INTERVAL`, once she fired, with an attack token of the pool the gunners on foot share (ADR-0089).
  */
 
@@ -47,27 +50,31 @@ interface Scene {
   readonly level?: HeatState["level"];
   readonly fired?: boolean;
   readonly onFoot?: boolean;
+  /** Where her sedan stands off the lane's middle (m, as `lanePose`'s). */
+  readonly aside?: number;
 }
 
 /** She at the wheel of a sedan on Grafa (or by it on foot), Tessen at `level` there each step, `FIRED_FLAG` up when she `fired`. */
-const scene = ({ level = 2, fired = true, onFoot = false }: Scene = {}): { sim: Simulation; shots: (Shot & { tick: number; car: Vec3 & { yaw: number } })[]; play: (steps: number) => void } => {
+type CarShot = Shot & { tick: number; car: Vec3 & { yaw: number }; her: Vec3 };
+const scene = ({ level = 2, fired = true, onFoot = false, aside = 0 }: Scene = {}): { sim: Simulation; shots: CarShot[]; play: (steps: number, each?: () => void) => void } => {
   const sim = load({ ...tenOClock(), seed: 3 });
   teleportPlayer(sim, onGrafa(AT_S, 7), lanePose(GRAFA, AT_S, 7).yaw);
   sim.step();
-  const p = lanePose(GRAFA, AT_S, 0);
+  const p = lanePose(GRAFA, AT_S, aside);
   const car = carAt(sim, "sedan", p.x, p.z, p.yaw);
   const e = sim.world.add({ id: 9_990_001, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car });
   placeEntity(e as Entity & { car: CarState }, car);
   if (!onFoot) sim.session.driving = e.id;
   if (fired) holder(sim).domain = { ...holder(sim).domain, flags: [...flags(sim), FIRED_FLAG] };
-  const shots: (Shot & { tick: number; car: Vec3 & { yaw: number } })[] = [];
+  const shots: CarShot[] = [];
   const units = (): Set<number> => new Set(sim.session.police.units.map((u) => u.id));
   sim.bus.on("ShotFired", (s) => {
     const body = sim.world.with("car", "police").entities.find((c) => c.id === s.shooterId);
-    if (units().has(s.shooterId) && body) shots.push({ ...s, tick: sim.tick, car: { ...body.position, yaw: body.yaw } });
+    if (units().has(s.shooterId) && body) shots.push({ ...s, tick: sim.tick, car: { ...body.position, yaw: body.yaw }, her: chestOf(sim.player()!) });
   });
-  const play = (steps: number): void => {
+  const play = (steps: number, each?: () => void): void => {
     for (let i = 0; i < steps; i++) {
+      each?.();
       holder(sim).domain = { ...holder(sim).domain, heat: tessen(level, onGrafa(AT_S)) };
       sim.step();
     }
@@ -75,8 +82,61 @@ const scene = ({ level = 2, fired = true, onFoot = false }: Scene = {}): { sim: 
   return { sim, shots, play };
 };
 
+
+/** Across the car standing at `car` (m): + to its right, its forward being (sin yaw, cos yaw). */
+const lateral = (car: Vec3 & { yaw: number }, p: Vec3): number => (p.x - car.x) * Math.cos(car.yaw) - (p.z - car.z) * Math.sin(car.yaw);
+
+/** Does the segment `a`-`b` cross the body of the `tessen-hover` standing at `car` (its box on repulsors, untilted)? */
+const throughCar = (car: Vec3 & { yaw: number }, a: Vec3, b: Vec3): boolean => {
+  const half = bodySpec("tessen-hover").half;
+  const local = (p: Vec3): Vec3 => ({ x: lateral(car, p), y: p.y - car.y - restOf("tessen-hover"), z: (p.x - car.x) * Math.sin(car.yaw) + (p.z - car.z) * Math.cos(car.yaw) });
+  const [p, q] = [local(a), local(b)];
+  let [t0, t1] = [0, 1];
+  for (const k of ["x", "y", "z"] as const) {
+    const d = q[k] - p[k];
+    if (Math.abs(d) < 1e-9) {
+      if (Math.abs(p[k]) > half[k]) return false;
+      continue;
+    }
+    const [ta, tb] = [(-half[k] - p[k]) / d, (half[k] - p[k]) / d];
+    t0 = Math.max(t0, Math.min(ta, tb));
+    t1 = Math.min(t1, Math.max(ta, tb));
+    if (t0 > t1) return false;
+  }
+  return true;
+};
+
+/** A figure of `make` on the line from each hunt car's window to her chest, halfway along it; call it each step. */
+const lineFigures = (sim: Simulation, make: (id: number, at: Vec3) => Entity): { place: () => void; figures: Map<number, Entity> } => {
+  const figures = new Map<number, Entity>();
+  const place = (): void => {
+    const her = chestOf(sim.player()!);
+    for (const car of sim.world.with("car", "police").entities) {
+      const w = windowOf(car, her);
+      const at = ground((w.x + her.x) / 2, (w.z + her.z) / 2, 0);
+      let f = figures.get(car.id);
+      if (!f) {
+        f = sim.world.add(make(9_991_000 + figures.size, at));
+        figures.set(car.id, f);
+      }
+      f.position = at;
+      f.prevPosition = at;
+      f.velocity = { x: 0, y: 0, z: 0 };
+    }
+  };
+  return { place, figures };
+};
+
+/** A guard of Tessen's with no mind of its own: one with its tree would take an attack token, and the car would get none. */
+const tessenGuardAt = (id: number, at: Vec3): Entity => {
+  const { ai: _ai, ...guard } = gangerEntity(id, { key: `line-${id}`, position: at, yaw: 0 }, null, 1e6, "", undefined, "tessen_guard");
+  return guard;
+};
+
+const civilianAt = (id: number, at: Vec3): Entity => ({ id, position: at, prevPosition: at, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, body: BODY, health: { current: 100, max: 100 }, faction: "civilians", civilian: { home: at } });
+
 describe("shots from the window of Tessen's patrol car (ADR-0116 stage 6c2)", () => {
-  it("she fired, at the wheel, Tessen at level 2: the passenger fires from the right window each 1.5 s, and hits her", () => {
+  it("she fired, at the wheel, Tessen at level 2: the passenger fires from the window on her side each 1.5 s, and hits her", () => {
     const { sim, shots, play } = scene();
     const hurt: number[] = [];
     const me = sim.player()!.id;
@@ -86,12 +146,16 @@ describe("shots from the window of Tessen's patrol car (ADR-0116 stage 6c2)", ()
     expect(shots.length).toBeGreaterThanOrEqual(3);
     const one = shots.filter((s) => s.shooterId === shots[0]!.shooterId);
     for (let i = 1; i < one.length; i++) expect(one[i]!.tick - one[i - 1]!.tick).toBe(90);
-    // From its right window: 1 m right of its middle, 1.3 m over its feet.
+    // From the window on her side: a hand past its side (half width 1.12 m) right or left of its middle, 1.3 m over its feet.
     for (const s of shots) {
-      const w = windowOf({ position: s.car, yaw: s.car.yaw });
+      const w = windowOf({ position: s.car, yaw: s.car.yaw }, s.her);
       expect(Math.hypot(s.from.x - w.x, s.from.y - w.y, s.from.z - w.z)).toBeLessThan(1e-6);
     }
-    expect(windowOf({ position: { x: 0, y: 0, z: 0 }, yaw: 0 })).toEqual({ x: 1, y: 1.3, z: 0 });
+    const still = { position: { x: 0, y: 0, z: 0 }, yaw: 0 };
+    for (const [x, out] of [[5, 1.42], [-5, -1.42]] as const) {
+      const w = windowOf(still, { x, y: 0, z: 3 });
+      expect([w.x, w.y, w.z + 0]).toEqual([expect.closeTo(out, 9), 1.3, 0]);
+    }
     expect(hurt.length).toBeGreaterThan(0);
     expect(windowTokens(flags(sim)).map((w) => w.id)).toContain(shots[0]!.shooterId);
     // Tessen down to level 1: the token goes back to the pool in the step.
@@ -201,5 +265,54 @@ describe("shots from the window of Tessen's patrol car (ADR-0116 stage 6c2)", ()
     expect(windowTokens(flags(sim)).map((w) => w.id)).toEqual([777]);
     expect(holding()).toBe(1);
     expect(holdsToken(guards[1]!, sim.tick)).toBe(false);
+  });
+
+  it.each([
+    ["her sedan in the lane's middle, she on the car's left", 0, -1],
+    ["her sedan 9 m off it, she on the car's right", 9, 1],
+  ])("%s: the passenger fires from the window on her side, and no tracer crosses its own car's body (G-1530)", (_name, aside, side) => {
+    const { shots, play } = scene({ aside });
+    play(12 * SIM_HZ);
+    expect(shots.length).toBeGreaterThanOrEqual(3);
+    for (const s of shots) {
+      expect(Math.sign(lateral(s.car, s.her))).toBe(side);
+      expect(Math.sign(lateral(s.car, s.from))).toBe(side);
+      // Before: from its right window 1 m out, inside its 1.12 m half width: 4 of 4 through its own body.
+      expect(throughCar(s.car, s.from, s.to)).toBe(false);
+    }
+  });
+
+  it("her straight before or behind it, within its width and near: the window's line crosses its own body, and it holds (G-1530)", () => {
+    const car = { position: { x: 0, y: 0, z: 0 }, yaw: 0.7 };
+    const at = (fwd: number, side: number): Vec3 => ({ x: Math.sin(0.7) * fwd + Math.cos(0.7) * side, y: 1.15, z: Math.cos(0.7) * fwd - Math.sin(0.7) * side });
+    const crosses = (her: Vec3): boolean => throughOwnBody(car, windowOf(car, her), her);
+    expect([crosses(at(5, 0.3)), crosses(at(-5, -0.3)), crosses(at(5, 0))]).toEqual([true, true, true]);
+    expect([crosses(at(30, 0.3)), crosses(at(0, 6)), crosses(at(2, -4)), crosses(at(-20, 0))]).toEqual([false, false, false, false]);
+  });
+
+  it("a car right behind her in its width holds its window's fire; 30 m behind, or off to her side, it fires (G-1530)", () => {
+    const { sim } = scene();
+    const her = sim.player()!;
+    const yaw = sim.world.with("car").entities.find((c) => c.id === 9_990_001)!.yaw;
+    const behind = (back: number, side = 0): Entity => {
+      const at = ground(her.position.x - Math.sin(yaw) * back + Math.cos(yaw) * side, her.position.z - Math.cos(yaw) * back - Math.sin(yaw) * side, 0);
+      return { id: 9_992_000, position: at, prevPosition: at, yaw, prevYaw: yaw, pitch: 0 };
+    };
+    const ctx = ctxOf(sim);
+    expect([openLine(ctx, behind(6), her), openLine(ctx, behind(6, 0.4), her)]).toEqual([false, false]);
+    expect([openLine(ctx, behind(30), her), openLine(ctx, behind(8, -5), her)]).toEqual([true, true]);
+  });
+
+  it.each([
+    ["a civilian", civilianAt],
+    ["a Tessen guard", tessenGuardAt],
+  ])("%s on the line from the window to her: the passenger holds his fire (G-1531)", (_name, make) => {
+    const { sim, shots, play } = scene();
+    const { place, figures } = lineFigures(sim, make);
+    play(12 * SIM_HZ, place);
+    expect(figures.size).toBeGreaterThan(0);
+    // Before: shots as with the line clear, the figure hit by some of them.
+    expect(shots).toHaveLength(0);
+    for (const f of figures.values()) expect(f.health!.current).toBe(f.health!.max);
   });
 });
