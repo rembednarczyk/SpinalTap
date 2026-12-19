@@ -5053,6 +5053,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 
+### G-1631 Trasa trolejbusu Krakowskie Przedmieście 0-0.3:bt kończy się na skrzyżowaniu z 3 Maja, nadwozie wchodzi w pas 3 Maja
+- Ważność: S3 · Zasięg: Krakowskie Przedmieście / 3 Maja (-108; -59), gałąź chopina-fix po scaleniu main
+- Opis: Scalenie main do chopina-fix (0b2dc53e): trasa krakowskie-0-0.3:bt (388,7 m, tylko z Chopiną) kończy się na x -111,94 bez kontynuacji; niewidziany trolejbus jedzie do końca i znika dopiero tam, nadwozie wchodzi w pas 3 Maja. Seed 3, t 12,08 s: zderzenie z autem 3 Maja>Kołłątaja (trasa wydłużona przez Niecałą 441 → 464 m). Padają traffic-bodies-bend (Karłowicza seed 3) i traffic-junction-drive (Peowiaków seed 3, 3 Maja tuzin). Błąd był na gałęzi, ujawnił go inny rozkład pojazdów; 4 warianty logiki ruchu dają te same porażki, przyczyna w tablicach. Pokrewne G-1614 (koniec trasy trolejbusu w środku mapy). Blokuje PR Chopiny.
+- Status: potwierdzone
+- Pakiet właściciela: tools (osm-import)
+
+### G-1632 Chopina po scaleniu main: nowe klucze height-under-nmpt i lamp-on-orto-carriageway
+- Ważność: S4 · Zasięg: chopina-0-0, chopina-0-1, chopina-1-1 (Żołnierzy Niepodległej)
+- Opis: Scalenie main do chopina-fix (0b2dc53e): kontrole z main po raz pierwszy na Chopinie. 10 height-under-nmpt (budynki T-415, np. w66325229 top 16,5 m przy NMPT p90 25,4 m), 2 lamp-on-orto-carriageway, reszta kluczy na Żołnierzy Niepodległej w chopina-1-1 (bay-strip-sparse, lane-dead-end). Klucze przyjęte do bazy z tym wpisem. Lista: scratchpad chopina-main-scan-nowe.txt.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+
+### G-1633 Szczeliny i skoki chodników po złożeniu G-1546/T-424 z G-1350 i #1844
+- Ważność: S4 · Zasięg: Podzamcze (Al. Tysiąclecia, Lubartowska, Plac Zamkowy), Podwale (Al. Unii), Czechówka i Niecała (Al. Solidarności), Krakowskie (Bernardyńska, Cicha, Karmelicka)
+- Opis: Scalenie main do chopina-fix (0b2dc53e): ok. 72 klucze chodników poza Chopiną (sidewalk-gap 16, sidewalk-width-jump 13, sidewalk-step 13 i inne) z połączenia przedłużeń osi G-1546/T-424 z gałęzi z szerokościami G-1350 i #1844 z main. Klucze przyjęte do bazy z tym wpisem (baza w scaleniu: +159/-175). Lista: scratchpad chopina-main-scan-nowe.txt.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
