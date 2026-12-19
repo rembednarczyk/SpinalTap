@@ -4372,36 +4372,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
-### G-1544 Chopina: grunt odstaje od pasma schodów w745330762 o 0,089 m
-- Ważność: S4 · Zasięg: Chopina (surowy import), schody w745330762 w chopina-1-1
-- Opis: Test flight-ramps: w (-289,3; -3,0) grunt różni się od pasma biegu o 0,089 m przy progu 0,05 (7 stopni na 4,3 m). Gałąź lublin-chopina (surowy import 18.12), test nie luzowany.
-- Status: w PR #1881; wcześniej: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- Diagnoza 18.12: schody do Sądu Okręgowego, podest +1,6 m w węźle siatki 2,5 m, punkt 2,08 m od pasa dostaje +0,089 m z interpolacji. Kod obiecuje teren mapy od jednej komórki (2,5 m), test wymaga 2 m. Opcje: komórka 1,25 m pod schodami z rampą (map:przelicz) albo sprawdzenie danych przez kuratora. Czeka na decyzję.
-- 18.12 decyzja użytkownika (a): komórka 1,25 m pod schodami z rampą.
-- 18.12 b22cb911 STEPS_CELL 1,25 m (flightGrid z parametrem, laidWith); test flight-ramps padał 0,056; ground-cut stare-miasto-0-0 zmieniony 55fa529c. Weryfikator i kurator w toku.
-- 18.12 weryfikator PRZYJĘTE: ground-cut stare-miasto-0-0 dalej 0 cięć, zmiana skrótu uzasadniona; rekwizyty 1–4 cm zgodnie z terenem.
-- 18.12 kurator: stopnie na rampie, grunt obok schodów do NMT (odchyłka 0,80 → 0,11 m), zmiany terenu do 0,23 m przybliżają do NMT.
-
 ### G-1545 Auta w skośnym pasie w55897048 stoją pod złym kątem po imporcie Chopiny
 - Ważność: S4 · Zasięg: Krakowskie Przedmieście, pas skośny przy x -170
 - Opis: Test kerb-bay-cars: datsun (-169,52; -66,1) kąt ok. 0/120 zamiast 60. Pewnie streetBy wybiera inną ulicę po przejściu Krakowskiego przez szew z Chopiną albo zmienił się rozstaw aut. Gałąź lublin-chopina.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Naprawa 18.12 na gałęzi chopina-fix (aa1c2b5a): kerbCars sprawdzał zatokę przed zaokrągleniem do cm, stawiał po nim; teraz sprawdza zaokrąglone miejsce. Dowód pada/przechodzi.
-
-### G-1546 Zderzenie w ruchu na 3 Maja / Żołnierzy Niepodległej po imporcie Chopiny (powrót G-075)
-- Ważność: S3 · Zasięg: skrzyżowanie 3 Maja / Żołnierzy Niepodległej (-105, 90)
-- Opis: Test traffic-junction-drive: 1 zderzenie w 1 z 12 ziaren, przy większym ruchu z zachodu po dołożeniu Chopiny; ten sam objaw co zamknięty G-075. Gałąź lublin-chopina.
-- Status: w PR #1881; wcześniej: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- Diagnoza 18.12: zderzenie nie przy 3 Maja, tylko dwa trolejbusy z naprzeciwka na Krakowskim (-246; -68): pasy 3,2 m od siebie, uskok osi 0,6 m na 6 m (przesunięcie z orto drogi w154962958 schodzi do zera na węźle wspólnym z niepomierzoną w300663416); goesFirst przy remisie oddaje pierwszeństwo po id, ustępujący staje ciałem na drodze. Ziarna 1–30: 11, 14 (-112; -59) i 29 (miejsce G-075, 3 zderzenia). Opcje: rampa bez uskoku w imporcie (map:przelicz) albo zmiana reguły pierwszeństwa (pomiar G-744, G-999, G-1081). Czeka na decyzję.
-- 18.12 decyzja użytkownika (a): rampa bez uskoku w imporcie (docs/decyzje.md).
-- 18.12 diagnoza poprawiona: w300663416 pomierzona, obie drogi -0,6 m BDOT10k, rampa 0,1 do węzła x -242 dawała V pasa (zgięcie 0,216 rad). Poprawka b0ea0e31 runOnEnds (średnie przesunięcie na styku dróg tej samej nazwy, 51 końców); test traffic-lane-run-on. Weryfikator i kurator w toku.
-- 18.12 weryfikator PRZYJĘTE (v1546-raport): 51 dróg/56 końców, wszystkie orthoPieces, koniec bitowo wspólny, skręt do 6,7°; ziaren z kolizją w przeglądzie shifted 1–40 tyle samo (9), Krakowskie x -242 czyste.
-- 18.12 kurator ZGODNE Z UWAGAMI (k1546-raport, T-424 w 2889cce0): Krakowskie x -242 oś prosta (0,94 → 0,34 m od BDOT), średni błąd 51 końców 0,58 → 0,48 m; REGRESJA T-424: runOnEnds obejmuje 3 drogi dopasowane do chodników, uskok osi Grafa 0,95 m, Podzamcze 0,5 m, Grafa 0,22 m. Poprawka (tylko orthoPieces) i G-1578 w toku na chopina-fix; proponowana kontrola skanu street-end-jog.
-- Sprostowanie kuratora 18.12: przegląd G-1546 podał scan:diff 0/0 błędnie; pełne przeliczenie 611a91d7/b0ea0e31 wnosi nowe klucze (G-1591, G-1592, reszta to przesunięcia do 12 m).
-- Skutek uboczny runOnEnds (611a91d7) w #1881: krawężnik Prusa odsunięty o ok. 0,4 m, znak Prusa 02 (n1088932038) wypadał poza SPOT_REACH 6 m. d102522c: SPOT_REACH 6,5 m, znak wraca 0,5 m od pozycji z main; test props-stop-signs 35/17 (dwa przystanki Chopiny: Krakowskie Przedmieście 02 i 04).
 
 ### G-1547 Plan pasów po metrze do Nabrzeża i z powrotem różni się od startowego po imporcie Chopiny
 - Ważność: S4 · Zasięg: engine: lane-planner
@@ -4524,17 +4500,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
-### G-1578 Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
-- Ważność: S3 · Zasięg: Chopina, Karłowicza (-296; -195)
-- Opis: Bez przesunięcia pasów zderzenie w ziarnach 12, 15, 28, 31, 32, 38; stąd porażka traffic-bodies-shifted ziarno 28 również na bazie chopina-fix e0a610c3 (znalezione przy G-1546).
-- Status: w PR #1881; wcześniej: w naprawie (chopina-fix 6f1743dc PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix 6f1743dc heldAtCrossing; weryfikacja po wolnym slocie); wcześniej: w naprawie (57b6e6c9 NIE PRZYJĘTE: zakleszczenie na Mełgiewskiej; runda 4 chopina-fix); wcześniej: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 weryfikator: na chopina-fix traffic-bodies-shifted ziarno 28 pada (35/36), na origin/main 24/24 zielone. BLOKUJE PR Chopiny; fixer na chopina-fix po kuratorze.
-- Weryfikator 18.12 (57b6e6c9): NIE PRZYJĘTE. Zderzenia przy (-108; -150), ziarna 1-40: 11 -> 1 (ziarno 37 = G-1579); testy nie osłabione. Usunięty strażnik apart w traffic-system.ts:344 (giveWayToBody bez strażnika w gałęzi ruchu poprzecznego): goesFirst może przeczyć yieldAtCrossing drugiego auta i oba stoją. Mełgiewska/Andersa, ziarno 1, gracz (2401; 257): auta 3003266 i 3003299 czekają na 3002977 z trasy 93, ono czeka na nie; trasa 93 stoi 64-96 s; stanie 88,6 -> 217 (ze strażnikiem 91,1). Ruska/Lwowska stanie 1,8 -> 7,7. traffic-junction-drive sprawdza Mełgiewską tylko na ziarnach 3 i 7. Poprawka: przywrócić strażnika albo ustępować nadwoziu tylko temu, kogo reguła skrzyżowania i tak zatrzyma; test postoju Mełgiewska ziarno 1 drive(1, 2401, 282).stood <= ok. 120. Sondy: scratchpad v-g1578-*.
-- Runda 4 18.12, 6f1743dc: heldAtCrossing(o, self) czyta regułę skrzyżowania z pasa drugiego auta; nie ustępuje nadwoziu tego, kogo skrzyżowanie i tak zatrzymuje. Mełgiewska stanie ziarna 1-6: 88,0/49,1/214,1/13,3/50,8/5,2 (przed G-1578 88,6/48,9/214,1/15,2/47,9/4,4; 57b6e6c9 217/28,6/211,6/23,1/169,8/5,0). Ruska 1,8 jak baza. Zderzenia 1-40 przy (-108;-150): 3 (G-1589, G-1579), Karłowicza 0. Testy postoju Mełgiewska ziarna 1 i 5. Bramki 7/7 (scratchpad chopina-r4-gates), hash bez zmian.
-- Weryfikator r4 18.12: PRZYJĘTE. 10 skrzyżowań, ziarna 1-6: bez nowego zakleszczenia; Kowalska/Świętoduska/Furmańska zderzenia 18 -> 11; test postoju Mełgiewskiej z zapasem (88/51 wobec progu 120). Hash stoi.
-- Chopina r5 18.12: gałąź chopina-fix 546d5e36 (przywrócony wpis T-416), 9791a1e2 (topografia T-416 poprawione, T-428), 991c1bd0 (baza skanu kafli -2_-1 i -1_0 wg listy kuratora). Skan 0 nowych, bramki 7/7. Czeka na PR (limit 8 otwartych).
-
 ### G-1579 Ruch z 3 Maja w Kołłątaja zderza się z końcem pasa Krakowskiego
 - Ważność: S3 · Zasięg: skrzyżowanie 3 Maja/Kołłątaja (-112; -59)
 - Opis: W przeglądzie ziaren 1–30 zderzenie w ziarnie 25 po G-1546 (przed zmianą 14), także na bazie; dodatkowo 3 Maja przy ŻN (-110; 57) ziarno 29 (znalezione przy G-1546).
@@ -4616,15 +4581,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
-### G-1591 Chopina: goła ziemia zamiast kostki przed w67884896 po przeliczeniu G-1546
-- Ważność: S3 · Zasięg: Chopina, blok między ul. Chopina a w67884896 (x -381..-350, z -246..-150)
-- Opis: Po pierwszym pełnym przeliczeniu G-1546 (611a91d7/b0ea0e31) wypełnienie chodnikiem (405 m²) zastąpiła łata trawy i placu; trawa na zieleni z ortofoto (122 m²) jest poprawna, ale zostało 103 m² gołej ziemi tam, gdzie ortofoto pokazuje kostkę lub asfalt. Klucze: 4 bare-on-cover, 5 landuse-bare, 5 ground-strip-gap, 2 kerb-gap-bare. Przyczyna nieustalona. Do poprawy przed scaleniem gałęzi Chopiny (kurator chopina-fix 18.12, scratchpad topo-chopina-fix-raport.md). Proponowana kontrola skanu bare-in-fill (baza: Chopina 103 m²).
-- Status: w PR #1881; wcześniej: w naprawie (chopina-fix d106f114 PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix d106f114, ISLAND_MAX 400 -> 420; weryfikacja i kurator po wolnym slocie); wcześniej: potwierdzone
-- Pakiet właściciela: tools/osm-import
-- Runda 4 18.12, d106f114: dziedziniec Chopina 6 po G-1546 ma 413,7 m², ponad ISLAND_MAX 400 w graph-bands.ts islands(), więc trafił do reguły okrywy (asfalt jako goła ziemia). Próg 420 (w mieście między 400 a 420 m² tylko ta wysepka, następna 431 m²); chodnik 262,6 + 142,6 m² wraca, przepada 122 m² trawy z ortofoto. Uwaga: sztywny próg jest kruchy; trwalsza reguła: wysepka w całości, trawa tam, gdzie okrywa pokazuje zieleń.
-- Weryfikator r4 18.12: PRZYJĘTE. Zmienia się tylko kafel -2_-1, jeden rekwizyt, index.json; znika 14 kluczy gołej ziemi. Nowy klucz nie podany przez autora: sidewalk-gap chopina-0-0 -362,-175 (0,50 m bez chodnika w paśmie, zastępuje sidewalk-step). Baza skanu -2_-1: 24 nowe klucze (głównie G-1546) do decyzji przed PR. ISLAND_MAX 420 ma ok. 11 m² zapasu do następnej wysepki (431 m²); utrata 122 m² trawy zgodna z regułą (greenShare 0,30 < 0,5).
-- Kurator 18.12: PRZYJĘTE Z UWAGAMI; chodnik zgodny z ortofoto (kostka 55%, asfalt 27%), ale 122 m² trawy przy zachodniej ścianie znika: G-1605 / T-428.
-
 ### G-1592 Szczeliny nawierzchni przy końcach przedłużenia ulic po G-1546
 - Ważność: S4 · Zasięg: Krakowskie x -260..-240, Chopina/Karłowicza, Podzamcze zach. jezdnia, Plac Zamkowy, Biernackiego, Al. Solidarności, Prusa, Al. Unii Lubelskiej, Turystyczna, Mełgiewska, Rondo Dmowskiego
 - Opis: G-1546 przesunął oś ku BDOT10k (geometria celowa, np. Podzamcze 1081,7 → 1083,5 przy BDOT10k 1083,2). Na końcach przedłużeń zostają szczeliny nawierzchni, zwykle 0-3 m², Podzamcze 41 m², Krakowskie 10 m². Klucze idą do bazy skanu z tym ID (kurator chopina-fix 18.12).
@@ -4676,14 +4632,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po 40 klatkach szybkiego ruchu (4 m na klatkę) zostają 4 komórki czekające na siatki bliskie, także na main; do sprawdzenia, czy budowanie nie jest zablokowane. Zgłoszenie weryfikatora G-1599 18.12, scratchpad v-g1599-sonda.txt.
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
-
-### G-1605 Chopina 6: trawniki z ortofoto przy zachodniej ścianie leżą jako chodnik
-- Ważność: S4 · Zasięg: Chopina 6, dziedziniec (x -368..-361, z -184..-241), T-428
-- Opis: Po G-1591 (ISLAND_MAX 420) wysepka idzie w całości chodnikiem; dwa trawniki ok. 122 m² (z -184..-199 i -218..-241) wyraźne na nalocie 2025-04 (w r3 79% zieleni) giną. Poprawka trwalsza niż próg: islands() kładzie wysepkę w całości i dokłada trawę na płatach zieleni z nakładki. Proponowana kontrola skanu island-green-paved (płat zieleni >= 4 m² pod chodnikiem wysepki; baza 1 miejsce). Zgłoszenie kuratora 18.12, scratchpad topo-chopina-r4-raport.md.
-- Status: w PR #1881; wcześniej: w naprawie (gotowe na chopina-fix 125891c8..9368395f; przegląd kuratora); wcześniej: zgłoszone
-- Pakiet właściciela: tools (osm-import)
-- Naprawa 19.12: streets/island-lawns.ts kładzie trawę na płatach zieleni z nakładki na wysepce chodnikowej (płat >= 4 m², szwy do 1 m, szer. >= 1 m, 3,3 m od jezdni). Chopina 6: 0 → 123,1 m²; w mieście 32 wysepki, ok. 750 m². Baza +4 klucze (landuse-bare/bare-on-cover -360,-240; sidewalk-gap -359,-176, sidewalk-width-jump -362,-175). Kontrola island-green-paved nie powstała (wymagałaby kopii logiki importera). Dowód, bramki 7/7, złoty hash bez zmian.
-- Kurator 19.12: PRZYJĘTE Z UWAGAMI (sam poprawił T-428, 1e2870b0). 41 płatów w 32 wysepkach, 769,5 m², 80-100% zieleni na ortofoto; brak kolizji z przejściami, przystankami, wejściami; Podzamcze 5,8 m² placu → trawa przy wylocie ścieżki, łączność zachowana; klucze bazy zasadne (Karłowicza: pas 2,75 m przy krawężniku). chopina-fix gotowa do PR (G-1546, G-1544, G-1578, G-1591, G-1605).
 
 ### G-1606 tools/animations --only kasuje listę źródeł w body-clips
 - Ważność: S4 · Zasięg: narzędzie tools/animations
@@ -4751,15 +4699,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1614 (97d3c330) trolejbus jedzie przez rondo Cybulskiego; na wyjeździe czeka do 30 s na pierwszeństwo. Nie badane. Znalezione przy G-1614.
 - Status: zgłoszone
 - Pakiet właściciela: sim
-
-### G-1631 Trasa trolejbusu Krakowskie Przedmieście 0-0.3:bt kończy się na skrzyżowaniu z 3 Maja, nadwozie wchodzi w pas 3 Maja
-- Ważność: S3 · Zasięg: Krakowskie Przedmieście / 3 Maja (-108; -59), gałąź chopina-fix po scaleniu main
-- Opis: Scalenie main do chopina-fix (0b2dc53e): trasa krakowskie-0-0.3:bt (388,7 m, tylko z Chopiną) kończy się na x -111,94 bez kontynuacji; niewidziany trolejbus jedzie do końca i znika dopiero tam, nadwozie wchodzi w pas 3 Maja. Seed 3, t 12,08 s: zderzenie z autem 3 Maja>Kołłątaja (trasa wydłużona przez Niecałą 441 → 464 m). Padają traffic-bodies-bend (Karłowicza seed 3) i traffic-junction-drive (Peowiaków seed 3, 3 Maja tuzin). Błąd był na gałęzi, ujawnił go inny rozkład pojazdów; 4 warianty logiki ruchu dają te same porażki, przyczyna w tablicach. Pokrewne G-1614 (koniec trasy trolejbusu w środku mapy). Blokuje PR Chopiny.
-- Status: w PR #1881; wcześniej: w naprawie (PRZYJĘTE Z UWAGAMI 19.12; chopina-fix 9a509331 + poprawka uwag; PR przy <8); wcześniej: w naprawie (chopina-fix 74220c98, 9a509331; weryfikacja); wcześniej: potwierdzone
-- Pakiet właściciela: tools (osm-import)
-- Weryfikacja: dowód OK, tylko pasy krakowskie-0-0.3 ft/bt zmienione, determinizm OK. Przy scaleniu z fix/g1597-melgiewska konflikt w traffic-net.ts (lineAlong vs trolleyLine w gałęzi jednokierunkowej) i w tablicach: rozwiązanie trolleyLine(offsetLine(...)) i osm:props, sprawdzone próbnie 22/22.
-- Uwagi weryfikatora poprawione na chopina-fix 8cc5e7c7 (komentarz o tagach OSM, test początków pasów co 1 m po nadwoziu); bramki zielone.
-- Przy G-1633: na liście scalenia klucz lane-dead-end niecala-0-0 (-94,230) przy 3 Maja; do sprawdzenia, czy to ten sam przesunięty klucz co 9a509331.
 
 ### G-1632 Chopina po scaleniu main: nowe klucze height-under-nmpt i lamp-on-orto-carriageway
 - Ważność: S4 · Zasięg: chopina-0-0, chopina-0-1, chopina-1-1 (Żołnierzy Niepodległej)
@@ -4858,41 +4797,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikator ADR-0130 E2 19.12: energia wybiera ruch przy traffic.speed >= hard, a pole other przy traffic.speed >= wall; hovercar lądujący twardo przy aucie ruchu dostaje zdarzenie z other=auto i energią ściany (dźwięk, obrażenia auta).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
-
-### G-1662 police-over-tiles CALL_REACH: droga powrotna z wezwania wychodzi poza pierścień CALL_REACH po dołączeniu Chopiny
-- Ważność: S3 · Zasięg: policja, packages/sim zasięg wezwań; blokuje #1881
-- Opis: Agent Lublina 19.12: droga powrotna z wezwania na (1024; 320) czyta trasy Chopiny (Ogrodowa, zachodni koniec Krakowskiego Przedmieścia); elipsa drogi powrotnej wychodzi poza pierścień CALL_REACH, dotąd ukrywał to brzeg mapy. Pada także bez rewirów Chopiny.
-- Status: w naprawie (#1881: fix/g1662-call-reach 487615ed scalone do chopina-fix 15665f20); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
-
-### G-1663 police-chase seed 2 pada na mapie z Chopiną (odstęp 4,8 m; z kodem #1880 1,0 m)
-- Ważność: S3 · Zasięg: policja, pościg; blokuje #1881
-- Opis: Agent Lublina 19.12: police-chase seed 2 pada na tablicach Chopiny; kod z fix/g1597-melgiewska daje gorzej (1,0 m zamiast 4,8). Sondowane bez przeliczenia tablic.
-- Status: w naprawie (#1881: 82132baa scalone do chopina-fix 15665f20); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
-
-### G-1664 police-pursuit czyta odstęp końców dróg dokładnie w 10. sekundzie, wynik zależy od chwili przeplanowania
-- Ważność: S4 · Zasięg: packages/sim/test police-pursuit; blokuje #1881 (17 m)
-- Opis: Agent Lublina 19.12: na mapie z Chopiną odstęp 17 m; test zależy od chwili przeplanowania, prawdopodobnie przez zmianę geometrii ulicy Grafa (G-1546/T-424), niepotwierdzone.
-- Status: w naprawie (#1881 chopina-fix 7503678e); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
-
-### G-1665 traffic.test:215: auto na pasie w861145536 (tylko street_side) stoi w poprzek zakrzywionej 3 Maja, kąt 0,11 > 0,1
-- Ważność: S4 · Zasięg: ruch, Krakowskie/3 Maja; blokuje #1881
-- Opis: Agent Lublina 19.12: pas w861145536 bez nazwy ulicy, najbliższa ulica gry 3 Maja 14 m dalej; test mierzy kąt w najbliższym punkcie 3 Maja, którą zakrzywiła poprawka G-1546; logika z main daje to samo.
-- Status: w naprawie (#1881 chopina-fix 7e72e348); wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
-
-### G-1666 traffic-bodies-beside seed 11 pada na mapie z Chopiną
-- Ważność: S3 · Zasięg: ruch; blokuje #1881
-- Opis: Agent Lublina 19.12: nie zbadany.
-- Status: w naprawie (#1881 chopina-fix b7a16966); wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
 
 ### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
 - Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, cała mapa (ok. 1240 próbek bare-on-cover przy Sądzie)
@@ -5043,19 +4947,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (renderer)
 - Klucze skanu: prop-in-cornice stare-miasto-0-0 559,-85
-
-### G-1690 Radiowóz stojący 4 m przed wlotem Grafa w Turystyczną: drugi mija go o 0,95 m (police-chase seed 2)
-- Ważność: S2 · Zasięg: policja na mapie z Chopiną
-- Opis: Po scaleniu main do chopina-fix (#1881) test police-chase 'three cars at heat 3 (seed 2)' pada stale: worst 0,91 m przy wymaganym > 5. Radiowóz …004 czeka na Turystycznej (#95, 376 m), bo …005 przecina mu drogę (side 5), ale stoi 4 m przed miejscem, gdzie Grafa wpada w Turystyczną (380 m); …005 mija go z 9,6 m/s w odległości 0,95 m (tylko SIDE_ROOM). Przechodzi bez besideRoom (G-1597, #1880). Przyczyna: G-1597 wobec czasów dojazdu na mapie z Chopiną. Logi $S/1881m-*.
-- Status: w PR #1881; wcześniej: w naprawie (#1881)
-- Pakiet właściciela: sim
-
-### G-1691 Rekwizyt w futrynie drzwi na kaflu Chopiny (w55896992)
-- Ważność: S3 · Zasięg: chopina-0-1
-- Opis: Pełny skan na chopina-fix po scaleniu main: nowy klucz prop-in-door-frame chopina-0-1 -406,2 (w55896992). Padał już w CI gałęzi przed scaleniem.
-- Status: w PR #1881; wcześniej: w naprawie (#1881)
-- Pakiet właściciela: osm-import
-- Klucze skanu: prop-in-door-frame chopina-0-1 -406,2
 
 ### G-1692 Dwa radiowozy Tessenów podjeżdżające symetrycznie do krzyżówki czekają na siebie nawzajem
 - Ważność: S3 · Zasięg: policja, węzły (G-1597 side room)
