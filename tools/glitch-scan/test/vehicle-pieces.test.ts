@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { VEHICLE_SIZE, driverSeat, vehicleSpec } from "../../../packages/core/src";
 import type { VehicleTemplate } from "../../../packages/engine/src/renderer/vehicle-models";
 import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
 import { windowHits } from "../../../packages/engine/test/vehicle-probes";
-import { vehicleFaults } from "./vehicle-pieces";
+import { fittedLooks, loadLooks, lookFiles, vehicleFaults } from "./vehicle-pieces";
 
 /**
  * The glitch scan's checks of the vehicles' looks (ADR-0058 stage 4) on boxes of their own: each
@@ -51,6 +52,30 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     expect(vehicleFaults("tessen-hover", "hi", at(0.6))).toEqual({});
     expect(vehicleFaults("tessen-hover", "near", at(0))).toHaveProperty("vehicle-floating");
     expect(vehicleFaults("tessen-hover", "far", at(0.7))).toHaveProperty("vehicle-floating");
+  });
+
+  it("checks every look the game loads, the civilian hovercar and its close-up with them (G-1612)", () => {
+    // The looks with files of their own the game loads with the props (`main.tsx`), the close-ups aside.
+    const game = readFileSync(new URL("../../../packages/app/src/main.tsx", import.meta.url), "utf8");
+    const loaded = [...game.matchAll(/city\/vehicles\/(veh-[a-z-]+)\.glb/g)].map((m) => m[1]!).filter((k) => !k.endsWith("-hi"));
+    expect(loaded).toContain("veh-cyber");
+    expect(lookFiles().sort()).toEqual(loaded.sort());
+    // Every look of every body is in the props the checks fit, so none falls back to the kit's car or none at all.
+    const { kit, look } = loadLooks();
+    const fits = fittedLooks(kit, look);
+    expect(fits.filter((f) => !look.data.models.has(f.variant.key)).map((f) => `${f.model}:${f.variant.key}`)).toEqual([]);
+    const cyber = fits.find((f) => f.model === "cyber-hover" && f.variant.key === "veh-cyber");
+    expect(cyber?.pair?.closeUp).toBe("veh-cyber-hi");
+  });
+
+  it("lets a hover's phone version stand off its hover by its rings' hoops, not its near version or a car's (G-1612)", () => {
+    const c = VEHICLE_SIZE["cyber-hover"];
+    // The civilian hovercar's hover 0.35 m; its phone's rings' undersides 6 cm over it.
+    const at = (y: number) => box(-c.width / 2, y, -c.length / 2, c.width / 2, c.height, c.length / 2);
+    expect(vehicleFaults("cyber-hover", "lite", at(0.41))).toEqual({});
+    expect(vehicleFaults("cyber-hover", "lite", at(0.45))).toHaveProperty("vehicle-floating");
+    expect(vehicleFaults("cyber-hover", "near", at(0.41))).toHaveProperty("vehicle-floating");
+    expect(vehicleFaults("sedan", "lite", box(-w / 2, 0.06, -l / 2, w / 2, h, l / 2))).toHaveProperty("vehicle-floating");
   });
 
   it("finds a look short of its body, and one off the road", () => {
