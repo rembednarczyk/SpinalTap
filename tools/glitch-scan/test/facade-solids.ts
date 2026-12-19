@@ -1,6 +1,7 @@
 import { type StreetPropItem, doorLayout } from "../../../packages/core/src";
+import type { CityProps } from "../../../packages/engine/src/renderer/city-props";
 import { doorwayFrameBoxes } from "../../../packages/engine/src/renderer/mapcity/doorway-frame";
-import type { FacadeFrame } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
+import { type FacadeFrame, PLINTH_BAND, plinthBand } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { isLandmarkFrame } from "../../../packages/engine/src/renderer/mapcity/landmarks";
 import type { LandmarkFrame } from "../../../packages/engine/src/renderer/mapcity/landmarks/landmark-frame";
 import { planLandmarkSigns } from "../../../packages/engine/src/renderer/mapcity/landmarks/landmark-signs";
@@ -10,9 +11,11 @@ import { type Box2, type P2, boundsOf, offsetRing, pointInRing } from "../../../
 import { bake, placePoint, toWorld } from "../../../packages/engine/src/renderer/mapcity/prop-batch";
 import { nearModel } from "../../../packages/engine/src/renderer/mapcity/prop-models";
 import { doorSurroundBlocks } from "../../../packages/engine/src/renderer/mapcity/prop-door";
+import { bakeStreetModel } from "../../../packages/engine/src/renderer/mapcity/street-models";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { GAME_PROPS, WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
 import type { Finding } from "../src/map-coverage";
+import { scanProps } from "./patrol-mesh";
 import { type Plate, STEP, TOUCH, type TrimShell, cityTrim, flatPlates, mapSignPlates, neonPlate, samples } from "./sign-cornice";
 
 /**
@@ -80,14 +83,21 @@ export interface Solid {
 export const boxSolid = (b: SolidBox): Solid => ({ building: b.building, part: b.part, bounds: footprint(b), inside: (x, y, z) => inSolid(b, x, y, z) });
 
 /** The trim bands round the outlines (`trimBands`) as solids: between the outline and the band's face, past a touch (as `platesInTrim`). */
-export const trimSolids = (shells: readonly TrimShell[]): Solid[] =>
+export const trimSolids = (shells: readonly TrimShell[], part = "trim"): Solid[] =>
   shells.flatMap((s) =>
     s.bands.flatMap((band) => {
       const ring = offsetRing(s.ring, band.out - TOUCH.out);
       if (ring === null) return [];
-      return [{ building: s.building, part: "trim", bounds: boundsOf(ring), inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) }];
+      return [{ building: s.building, part, bounds: boundsOf(ring), inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) }];
     }),
   );
+
+/** The plinth bands `planNearBuilding` draws round the buildings' feet (`plinthBand`; none round a landmark, a canopy, a lifted building or one with the game's doorways). */
+export const plinthShells = (frames: readonly FacadeFrame[], name: (i: number) => string): TrimShell[] =>
+  frames.flatMap((f, i) => {
+    const band = isLandmarkFrame(f) || f.b.canopy ? null : plinthBand(f.b);
+    return band ? [{ building: name(i), ring: f.b.ring, bands: [{ out: PLINTH_BAND.out, ...band }] }] : [];
+  });
 
 /** A prop as the scan samples it: its name, its middle and its faces' points every `STEP`. */
 export interface Piece {
@@ -142,14 +152,18 @@ export const platesInSolids = (plates: readonly Plate[], boxes: readonly SolidBo
 /** The furniture of the map hung on walls (ADR-0058): wall lanterns, cameras, street and house plates, hanging baskets. */
 export const WALL_FURNITURE: ReadonlySet<string> = new Set(["lamp-wall-lantern", "cctv", "street-plate", "house-plate", "hanging-basket"]);
 
-/** The wall furniture's pieces, each as its near procedural model baked at its place (as the prop blocks bake it, the high quality). */
-export const wallFurniturePieces = (items: readonly StreetPropItem[]): Piece[] =>
+/**
+ * The wall furniture's pieces, each baked at its place as the prop blocks bake it on the high
+ * quality: a kind's model of the props files where it has one (`bakeStreetModel`: the cameras on
+ * their masts, G-1680), its near procedural model without the files or a model.
+ */
+export const wallFurniturePieces = (items: readonly StreetPropItem[], props: CityProps | null = null): Piece[] =>
   toWorld(
     items.filter((i) => WALL_FURNITURE.has(i.prop)),
     { x: 0, y: 0, z: 0 },
   ).map((p) => {
     const sink = new MeshSink();
-    bake(sink, nearModel(p.prop, p.shape, "high"), p);
+    if (!(props && bakeStreetModel(sink, props, p))) bake(sink, nearModel(p.prop, p.shape, "high"), p);
     const points = meshPoints(sink);
     const mid = [0, 1, 2].map((k) => points.reduce((a, q) => a + q[k]!, 0) / Math.max(1, points.length)) as [number, number, number];
     return { what: `${p.prop} ${p.x.toFixed(1)},${p.z.toFixed(1)}`, mid, points };
@@ -166,9 +180,9 @@ export const doorFrameSolids = (doors: readonly StreetPropItem[]): SolidBox[] =>
     ),
   );
 
-/** The surrounds of the game's doorways (G-270) round the openings of the frames. */
+/** The surrounds of the game's doorways (G-270) round the openings of the frames, a canopy's too (`planNearFrames` draws them on every building but a landmark). */
 export const doorwayFrameSolids = (frames: readonly FacadeFrame[], name: (i: number) => string): SolidBox[] =>
-  frames.flatMap((f, i) => (isLandmarkFrame(f) || f.b.canopy ? [] : doorwayFrameBoxes(f).map((b) => ({ ...b, building: name(i), part: `doorway ${b.part}` }))));
+  frames.flatMap((f, i) => (isLandmarkFrame(f) ? [] : doorwayFrameBoxes(f).map((b) => ({ ...b, building: name(i), part: `doorway ${b.part}` }))));
 
 /** The balconies over the landmarks' porticoes (ADR-0062: Nowy Ratusz, the Archikatedra's terrace). */
 export const balconySolids = (frames: readonly FacadeFrame[], name: (i: number) => string): SolidBox[] =>
@@ -192,7 +206,7 @@ export const facadePlates = (): Piece[] => {
 };
 
 let furniture: Piece[] | undefined;
-const wallFurniture = (): Piece[] => (furniture ??= wallFurniturePieces(Object.values(WORLD_STREET_PROPS).flat()));
+const wallFurniture = (): Piece[] => (furniture ??= wallFurniturePieces(Object.values(WORLD_STREET_PROPS).flat(), scanProps()));
 
 const near = (x: number, z: number) => `${x.toFixed(0)},${z.toFixed(0)}`;
 
@@ -214,5 +228,12 @@ export const propsInBalconies = (): Finding[] => {
   return findings([...facadePlates(), ...wallFurniture()], balconySolids(c.frames, c.name).map(boxSolid));
 };
 
-/** The wall furniture in a trim band (`prop-in-cornice`; the signs' are `sign-in-cornice`'s). */
-export const propsInCornice = (): Finding[] => findings(wallFurniture(), trimSolids(cityTrim().shells));
+/**
+ * The wall furniture in a trim band or a plinth band, a flat sign in a plinth band (`prop-in-cornice`;
+ * a sign in a trim band is `sign-in-cornice`'s).
+ */
+export const propsInCornice = (): Finding[] => {
+  const c = cityTrim();
+  const plinths = trimSolids(plinthShells(c.frames, c.name), "plinth");
+  return [...findings(wallFurniture(), [...trimSolids(c.shells), ...plinths]), ...findings(facadePlates(), plinths)];
+};
