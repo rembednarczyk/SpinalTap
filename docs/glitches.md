@@ -5052,7 +5052,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1631 Trasa trolejbusu Krakowskie Przedmieście 0-0.3:bt kończy się na skrzyżowaniu z 3 Maja, nadwozie wchodzi w pas 3 Maja
 - Ważność: S3 · Zasięg: Krakowskie Przedmieście / 3 Maja (-108; -59), gałąź chopina-fix po scaleniu main
 - Opis: Scalenie main do chopina-fix (0b2dc53e): trasa krakowskie-0-0.3:bt (388,7 m, tylko z Chopiną) kończy się na x -111,94 bez kontynuacji; niewidziany trolejbus jedzie do końca i znika dopiero tam, nadwozie wchodzi w pas 3 Maja. Seed 3, t 12,08 s: zderzenie z autem 3 Maja>Kołłątaja (trasa wydłużona przez Niecałą 441 → 464 m). Padają traffic-bodies-bend (Karłowicza seed 3) i traffic-junction-drive (Peowiaków seed 3, 3 Maja tuzin). Błąd był na gałęzi, ujawnił go inny rozkład pojazdów; 4 warianty logiki ruchu dają te same porażki, przyczyna w tablicach. Pokrewne G-1614 (koniec trasy trolejbusu w środku mapy). Blokuje PR Chopiny.
-- Status: potwierdzone
+- Status: w naprawie (chopina-fix 74220c98, 9a509331; weryfikacja); wcześniej: potwierdzone
 - Pakiet właściciela: tools (osm-import)
 
 ### G-1632 Chopina po scaleniu main: nowe klucze height-under-nmpt i lamp-on-orto-carriageway
@@ -5084,6 +5084,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: G-1624 i G-1627 nie mają zrzutów cyber z bliska: spec pokazuje tylko wersję bliską z dystansu. Znalezione przez autora i weryfikatora G-1627.
 - Status: zgłoszone
 - Pakiet właściciela: e2e
+
+### G-1638 Brak pasa trolejbusu wokół ronda Dmowskiego: koniec Al. Unii Lubelskiej z przodem w pasie aut
+- Ważność: S4 · Zasięg: rondo Dmowskiego, Al. Unii Lubelskiej
+- Opis: Przy G-1631 (chopina-fix 74220c98): koniec pasa trolejbusu Al. Unii Lubelskiej przy rondzie Dmowskiego ma przód pojazdu w pasie aut; przewód w OSM idzie dalej przez rondo, ale rondo nie ma pasa trolejbusu (rodzina G-1614: TROLLEY_RINGS).
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
