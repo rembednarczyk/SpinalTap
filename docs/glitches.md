@@ -5092,6 +5092,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (glitch-scan)
 
+### G-1676 Przesunięte szczeliny krawężnika, chodnika i pasa gruntu po podziale dotykających się pierścieni (#1881)
+- Ważność: S4 · Zasięg: 37 miejsc w 8 rodzajach skanu (kerb-gap-bare, ground-strip-gap, sidewalk-gap, sidewalk-width-jump, bare-on-cover, landuse-bare, kerb-jag, sidewalk-step) na Krakowskim, Podzamczu, Niecałej, Czechówce, Nabrzeżu, Podwalu i Chopinie; w tych samych rodzajach ubyło 49 miejsc
+- Opis: Wprowadził commit 66f8eb2a gałęzi chopina-fix (pinTouches w bare-cover, touchesItself, podział dotykających się pierścieni, G-764/G-421); bisekcja rundy e: na tablicach c3513c0d tych kluczy nie ma. Większość to szczeliny krawężnika 0,00–0,05 m od jezdni i pojedyncze dziury pasa gruntu, czyli przesunięcie miejsc, nie nowa klasa. Przyjęte do bazy według zasady użytkownika „Przyjmij, nowe do rejestru”; zrzutów nie oglądano.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import), packages/sim (content/lublin)
+- Klucze skanu: kerb-jag krakowskie-0-1 -100,120; landuse-bare chopina-1-0 -300,-220; landuse-bare krakowskie-2-0 290,-100; bare-on-cover chopina-1-0 -300,-220; bare-on-cover chopina-0-0 -370,-210; bare-on-cover krakowskie-0-1 -100,120; sidewalk-gap krakowskie-2-0 285,-89; sidewalk-gap krakowskie-2-1 313,108; sidewalk-gap podzamcze-1-2 862,733; sidewalk-gap niecala-0-2 -85,735; sidewalk-step krakowskie-1-0 121,-238; sidewalk-width-jump krakowskie-1-0 80,-266; sidewalk-width-jump krakowskie-2-1 314,107; sidewalk-width-jump czechowka-0-1 273,467; kerb-gap-bare krakowskie-1-0 80,-270; kerb-gap-bare krakowskie-0-1 -90,110; kerb-gap-bare niecala-0-0 -100,160; kerb-gap-bare podzamcze-0-1 590,460; kerb-gap-bare podzamcze-1-1 800,480; kerb-gap-bare nabrzeze-0-1 2340,420; kerb-gap-bare czechowka-0-2 270,760; kerb-gap-bare czechowka-1-2 490,710; kerb-gap-bare niecala-0-0 -100,280; kerb-gap-bare niecala-1-1 50,510; kerb-gap-bare chopina-1-0 -300,-220; kerb-gap-bare chopina-1-0 -300,-210; kerb-gap-bare chopina-1-0 -240,-60; ground-strip-gap krakowskie-2-0 290,-100; ground-strip-gap krakowskie-2-1 330,100; ground-strip-gap podzamcze-2-0 1050,260; ground-strip-gap nabrzeze-0-1 2350,420; ground-strip-gap czechowka-0-2 270,740; ground-strip-gap podwale-1-1 1010,150; ground-strip-gap chopina-0-0 -370,-210; ground-strip-gap chopina-1-0 -230,-60; ground-strip-gap chopina-0-1 -500,100; ground-strip-gap chopina-0-1 -430,100
+
+### G-1677 Trawnik na bezlistnej nawierzchni na Nabrzeżu (2503,76)
+- Ważność: S4 · Zasięg: nabrzeze-1-0, jedno miejsce
+- Opis: Klucz starszy niż zmiany gałęzi chopina-fix (jest już na tablicach c3513c0d), wyszedł w skanie rundy e #1881. Przyjęty do bazy według zasady „Przyjmij, nowe do rejestru”.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+- Klucze skanu: lawn-on-leafoff-paving nabrzeze-1-0 2500,70
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
