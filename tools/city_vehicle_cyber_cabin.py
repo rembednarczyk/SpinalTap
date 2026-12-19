@@ -34,11 +34,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VEHICLES = os.path.join(HERE, '..', 'packages', 'app', 'public', 'city', 'vehicles')
 # The cabin measured on the near version (`city_vehicle_cabin`'s numbers): the floor over the tub's (0.8 m), the door
 # cards inside its sides, the dashboard under the canopy's front (1.8 m at 0.2 m ahead to 1.4 m at 1.0 m), the
-# bulkhead at the tub's rear step (0.6 m behind), the visors under the canopy. No headliner: the canopy narrows over
+# bulkhead just behind the tub's rear step (0.6 m behind: her eye, 0.3 m behind her hips, in front of it), the visors
+# under the canopy. No headliner: the canopy narrows over
 # the belt (it would stand out of it), its roof the glass.
 CYBER_CABIN = {
     'floor': 0.82, 'side': 0.85, 'belt': 1.25, 'sill': 0.95, 'door': (-0.5, 0.4), 'toe': 0.7, 'firewall': 0.95,
-    'rear_seat': -0.55, 'parcel': (-0.58, 1.3), 'bulkhead': True, 'headliner': False,
+    'rear_seat': -0.6, 'parcel': (-0.64, 1.3), 'bulkhead': True, 'headliner': False,
     'dash': [(0.95, 1.36), (0.68, 1.36), (0.63, 1.35), (0.62, 1.34), (0.63, 1.14), (0.78, 1.12), (0.95, 1.12)],
     'gauges': 1.29, 'gear': 0.12, 'wheel': (1.29, 0.42, 0.17, 25), 'cushion': 0.89, 'recline': 35,
     'roof_z': [-0.6, 0.2, 0.6], 'roof_y': [1.85, 1.8, 1.6],
@@ -47,11 +48,12 @@ CYBER_CABIN = {
 # middle, `hips` 1.0 m), the file's +x her side.
 SEAT = (0.449, 1.0, -0.306)
 # The canopy's panes: the gloss over the belt along the cockpit from the bulkhead (z from, to; the lowest middle's
-# height): behind the bulkhead it is the engine's deck's.
+# height): behind the bulkhead it is the engine's deck's. Her hips (1.0 m) stand 0.1 m over the chassis' rails in the
+# tub (0.9 m): the cushion over them, the floor under them (the seat's room is G-1557's).
 # The tub's own faces round the cabin (its rear corners lean in to 0.62 m over the floor) lined where they are, facing
 # in (as the Kozioł GT's greenhouse): within this box (x out from, y from, to, z from, to).
-TUB = (0.55, 0.85, 1.45, -0.6, 0.95)
-CANOPY = (-0.58, 1.05, 1.0)
+TUB = (0.55, 0.85, 1.45, -0.64, 0.95)
+CANOPY = (-0.64, 1.05, 1.0)
 # The cabin's parts on the palette.
 CELLS = {'carpet': 'trim', 'leather': 'trim-light', 'black': 'dark', 'plate': 'metal', 'tyre': 'tyre', 'gauge': 'neon-cyan', 'headliner': 'roof'}
 
