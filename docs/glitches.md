@@ -4977,7 +4977,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1597 Mełgiewska/Andersa: trasy 102-104 stoją ponad 100 s przy końcu pasa, korek rozlewa się na trasę 93
 - Ważność: S3 · Zasięg: Mełgiewska/Andersa (2389; 293)
 - Opis: Już na origin/main (baza chopina-fix 5455c6df): trasy 102, 103 i 104 stoją przy końcu pasa ponad 100 s w każdej wersji; w ziarnach 1 i 5 korek blokuje trasę 93. Ziarno 5 ze strażnikiem apart (03cdd21d): stanie 404 wobec 48 na bazie, mechanizm niezbadany. Zgłoszenie weryfikatora G-1578 18.12, sondy scratchpad v-g1578-melg-*.
-- Status: zgłoszone
+- Status: w naprawie (glitch-fixer 19.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Runda 4 chopina-fix 18.12: Mełgiewska ziarno 3 stanie ok. 214 na każdej wersji, także przed G-1578.
 
@@ -5035,6 +5035,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (gotowe na chopina-fix 125891c8..9368395f; przegląd kuratora); wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 - Naprawa 19.12: streets/island-lawns.ts kładzie trawę na płatach zieleni z nakładki na wysepce chodnikowej (płat >= 4 m², szwy do 1 m, szer. >= 1 m, 3,3 m od jezdni). Chopina 6: 0 → 123,1 m²; w mieście 32 wysepki, ok. 750 m². Baza +4 klucze (landuse-bare/bare-on-cover -360,-240; sidewalk-gap -359,-176, sidewalk-width-jump -362,-175). Kontrola island-green-paved nie powstała (wymagałaby kopii logiki importera). Dowód, bramki 7/7, złoty hash bez zmian.
+- Kurator 19.12: PRZYJĘTE Z UWAGAMI (sam poprawił T-428, 1e2870b0). 41 płatów w 32 wysepkach, 769,5 m², 80-100% zieleni na ortofoto; brak kolizji z przejściami, przystankami, wejściami; Podzamcze 5,8 m² placu → trawa przy wylocie ścieżki, łączność zachowana; klucze bazy zasadne (Karłowicza: pas 2,75 m przy krawężniku). chopina-fix gotowa do PR (G-1546, G-1544, G-1578, G-1591, G-1605).
 
 ### G-1606 tools/animations --only kasuje listę źródeł w body-clips
 - Ważność: S4 · Zasięg: narzędzie tools/animations
