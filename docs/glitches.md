@@ -5066,6 +5066,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-1672 Skan widzi tylko znaki w gzymsach; inne rekwizyty fasady w bryłach balkonów, wykuszy, wieńców i futryn bez kontroli
+- Ważność: S4 · Zasięg: tools/glitch-scan, wszystkie budynki mapcity
+- Opis: Po G-191 (sign-in-cornice, #1889) użytkownik 19.12 zlecił uogólnienie: kontrola „rekwizyt fasady w bryle fasady”, wszystkie płaskie rzeczy na ścianie (szyldy, neony, banery, klimatyzatory, latarnie ścienne, kamery) wobec wszystkich wystających elementów (gzymsy, wieńce, balkony, wykusze, futryny drzwi), siatka 5 cm, rodzaj klucza na parę.
+- Status: w naprawie
+- Pakiet właściciela: tools/glitch-scan
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
