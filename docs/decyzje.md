@@ -324,3 +324,6 @@ Opcja rekomendowana: jak G-1614, trasa trolejbusu wzdłuż przewodów trolley_wi
 
 ### G-1627 klucz okna w bazie skanu, rozstrzygnięcie (tryb nocny, 19.12)
 Weryfikator: winna sonda (stałe kierunki okna sedana), nie geometria. Opcja rekomendowana: poprawka sondy (G-1635: tylko promienie, które bez kabiny przechodzą przez szybę) zamiast trwałego klucza 758b849f, który wycisza całą kontrolę dla cyber.
+
+### G-1636 okno boczne cyber (19.12)
+Użytkownik: „Tak, dodaj cyber okno boczne na wysokości oczu”. Hovercar cyber dostaje szybę boczną na wysokości oka kierowcy (ADR-0131, gałąź vehicle closeups), po poprawce sondy G-1635.
