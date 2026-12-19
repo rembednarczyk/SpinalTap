@@ -4969,7 +4969,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1614 Trolejbus włącza się w trasę 89 kończącą się w środku mapy
 - Ważność: S4 · Zasięg: Mełgiewska, trasa 89 (po scaleniu #1843)
 - Opis: Trasa 89, w którą włącza się trolejbus, kończy się w środku mapy bez kontynuacji. Nie badane. Znalezione przy G-1597.
-- Status: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
+- Status: w PR (gałąź fix/g1597-melgiewska 97d3c330, weryfikacja); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 
 ### G-1615 Tysiąclecia (585,368): długie postoje aut także na main
@@ -5038,6 +5038,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1624: przy patrzeniu poziomo z oka (kąty -10..20°) ok. 18 promieni wychodzi przez ramę owiewki i tył za z=-1,0 m. Rama nieprzezroczysta, szyby etapu 3 ADR-0131 jej nie zakryją; openRays nie sprawdza tych kątów. Liczba 18 od autora, niesprawdzona przez weryfikatora.
 - Status: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools (modele aut)
+
+### G-1628 Trolejbusy Tysiąclecia (57) i Unii Lubelskiej (112) kończą trasę w środku mapy
+- Ważność: S4 · Zasięg: al. Tysiąclecia, Al. Unii Lubelskiej
+- Opis: Po G-1614 (97d3c330) w środku mapy bez pętli i kontynuacji kończą się jeszcze dwie trasy trolejbusów: 57 (Tysiąclecia) i 112 (Unii Lubelskiej). Trolejbus staje na końcu pasa. Znalezione przy G-1614. Pomiar: liczba tras kończących się w środku mapy 38 (2 trolejbusy, 36 aut).
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+
+### G-1629 Trolejbus czeka do 30 s na pierwszeństwo przy wyjeździe z ronda Cybulskiego
+- Ważność: S4 · Zasięg: rondo Cybulskiego, wylot na Andersa
+- Opis: Po G-1614 (97d3c330) trolejbus jedzie przez rondo Cybulskiego; na wyjeździe czeka do 30 s na pierwszeństwo. Nie badane. Znalezione przy G-1614.
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
