@@ -63,6 +63,7 @@ export const HELD: readonly (readonly [id: string, reason: string])[] = [
   ["w1150131460", "Staszica south: its tagged sidewalk's ring on the moved carriageway crosses itself at 184, 46 (ground-partition, ground-ring-self-cross)"],
   ["w225998472", "Mełgiewska: measured as estimated (9.7 m against 9.75), but the 2.5 cm move puts a lamp of the lit rule on the map's east edge at y 0 (2700, 93.5)"],
   ["w40052496", "Królewska east: a parking strip by the measured kerb puts parked cars in the chunks round the start, which the street furniture's streaming test reads as furniture"],
+  ["w216204918", "Al. Unii Lubelskiej south of Podwale: measured 10.1 m (6.45 left, 3.65 right of its axis), the 1.4 m move's ramp leaves ground strip gaps at 990,-212 and 991,-205, a sidewalk gap at 983,-214 and a road overlap with a kerb gap at the crossing 999,-148 (G-1513)"],
 ];
 
 /** Widths measured by hand on the photograph (T-247), kept in the table over the measure: way, width (m), why. */

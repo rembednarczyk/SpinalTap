@@ -15,8 +15,20 @@ import { SCENE_BLOCKS } from "./scene-blocks.generated";
 /** A block whose top lies more than this under the ground is buried (W-3's culvert under the terrace): it clears nothing on the surface. */
 export const BURIED = 0.3;
 
-const footprintOf = (p: StaticProp): Rect | null =>
-  p.view.kind === "block" ? { minX: p.center.x - p.view.size.x / 2, maxX: p.center.x + p.view.size.x / 2, minZ: p.center.z - p.view.size.z / 2, maxZ: p.center.z + p.view.size.z / 2 } : null;
+/**
+ * A block's footprint: its box along the world's axes, or, when its solid is given by prisms (a turned table, G-1527),
+ * the box around their corners, since the view's size is the unturned model's and left a turned table's corners out.
+ * A box around the corners, not the turned shape, as the crowd measures its gap to a box (`crowd.ts`).
+ */
+const footprintOf = (p: StaticProp): Rect | null => {
+  if (p.view.kind !== "block") return null;
+  const { x, z } = p.center;
+  const corners = p.prisms?.flatMap((q) => q.points);
+  if (!corners?.length) return { minX: x - p.view.size.x / 2, maxX: x + p.view.size.x / 2, minZ: z - p.view.size.z / 2, maxZ: z + p.view.size.z / 2 };
+  const xs = corners.map((c) => x + c.x);
+  const zs = corners.map((c) => z + c.z);
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+};
 
 /** A scene's blocks on the surface (its top no more than `BURIED` under the ground), by their footprints: what the furniture keeps clear of. */
 export const surfaceBlocks = (props: readonly StaticProp[]): Rect[] =>

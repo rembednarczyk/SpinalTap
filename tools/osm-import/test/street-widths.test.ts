@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Carriageway } from "../../gugik/src/extracts.ts";
-import { WidthReport, bdotMatch, bdotWidth, streetWidth } from "../src/streets/widths.ts";
+import { WidthReport, bdotMatch, bdotWidth, sourcedWidth, streetWidth } from "../src/streets/widths.ts";
 
 /** ADR-0104 pkt 4: the carriageway's width by the order of the sources, BDOT10k's matched to the axis. */
 
@@ -37,6 +37,11 @@ describe("the carriageway's width from its sources (ADR-0104 pkt 4)", () => {
     // Off an estimate by any amount: BDOT10k's.
     expect(streetWidth({}, 3.25, false, est, 10)).toEqual([{ half: 5, source: "bdot10k" }, { half: 5, source: "bdot10k" }]);
     expect(streetWidth({}, 3, false, (side) => side < 0, null)).toEqual([{ half: 3, source: "fitted" }, { half: 3, source: "default" }]);
+  });
+
+  it("lays BDOT10k's carriageway as fitted to the sidewalks mapped along it, not as matched again on the axis (G-1350)", () => {
+    const sides = sourcedWidth("w1", {}, [{ x: 385, z: -17.2 }, { x: 433, z: -16.4 }], 3, () => true, new WidthReport(), 5.2);
+    expect(sides).toEqual([{ half: 2.6, source: "bdot10k" }, { half: 2.6, source: "bdot10k" }]);
   });
 
   it("reports the length by source and the conflicts over 1 m", () => {
