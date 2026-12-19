@@ -207,6 +207,11 @@ export class MapCity {
     this.flush();
   }
 
+  /** The street furniture's detailed meshes go, baked again for the blocks the camera comes near (`StreetProps.forgetNear`). */
+  forgetFurnitureDetail(): void {
+    this.furniture.current?.forgetNear();
+  }
+
   /** Whether a map building's roof is above (x, y, z): a gate's passage, the footbridge, a room under the floors. */
   roofOver(x: number, y: number, z: number): boolean {
     return this.entries.roofOver(x, y, z);

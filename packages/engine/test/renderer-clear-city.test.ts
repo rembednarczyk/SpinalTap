@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Mesh } from "../src/babylon";
 import type { Cell } from "../src/renderer/mapcity/map-cells";
 import type { MapCity } from "../src/renderer/mapcity/map-city";
+import type { PropBlock } from "../src/renderer/mapcity/prop-block";
 import type * as NullRenderer from "./fixtures/null-renderer";
 import { START } from "./fixtures/tile-ghosts";
 
@@ -28,7 +29,10 @@ const setup = async () => {
   const city = () => (renderer as unknown as { map: { current: MapCity | null } }).map.current!;
   const cells = () => [...(city() as unknown as { cells: Map<string, Cell> }).cells.values()];
   const meshes = () => cells().flatMap((c) => [c.ground, c.far, c.signs, c.water].filter((m): m is Mesh => m !== null));
-  return { renderer, sync, city, cells, meshes };
+  // The street furniture's blocks with their detailed meshes, as the camera at the start bakes them.
+  const blocks = () => [...(city() as unknown as { furniture: { current: { blocks: Map<string, PropBlock> } | null } }).furniture.current!.blocks.values()];
+  const nears = () => blocks().flatMap((b) => (b.near ? [b.near] : []));
+  return { renderer, sync, city, cells, meshes, nears };
 };
 
 describe("the map city through a clear of the renderer (G-1121)", () => {
@@ -63,5 +67,23 @@ describe("the map city through a clear of the renderer (G-1121)", () => {
     renderer.frame(1 / 60);
     expect(city().ids()).toEqual([]);
     expect(built.every((m) => m.isDisposed())).toBe(true);
+  });
+
+  it("lets go of the street furniture's detail it kept, baked again only where the camera comes", async () => {
+    const { renderer, sync, city, nears } = await setup();
+    sync.sync(START, []);
+    renderer.frame(1 / 60);
+    // The camera at the start bakes the detail of the blocks round it, a slice of a frame at a time.
+    const eye = { x: START.x, y: 1.7, z: START.z };
+    for (let i = 0; i < 400 && nears().length === 0; i++) city().update(1 / 60, eye, true);
+    const baked = nears();
+    expect(baked.length).toBeGreaterThan(0);
+    // A new game far off in the same rings (#1853): kept, the title's detail stayed for good, some 4 to 7 million
+    // vertices more under the game after it.
+    renderer.clear();
+    sync.reset();
+    sync.sync(START, []);
+    renderer.frame(1 / 60);
+    expect(baked.filter((m) => !m.isDisposed())).toEqual([]);
   });
 });
