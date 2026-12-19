@@ -4990,30 +4990,35 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Agent Lublina 19.12: droga powrotna z wezwania na (1024; 320) czyta trasy Chopiny (Ogrodowa, zachodni koniec Krakowskiego Przedmieścia); elipsa drogi powrotnej wychodzi poza pierścień CALL_REACH, dotąd ukrywał to brzeg mapy. Pada także bez rewirów Chopiny.
 - Status: w naprawie (#1881: fix/g1662-call-reach 487615ed scalone do chopina-fix 15665f20); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
 
 ### G-1663 police-chase seed 2 pada na mapie z Chopiną (odstęp 4,8 m; z kodem #1880 1,0 m)
 - Ważność: S3 · Zasięg: policja, pościg; blokuje #1881
 - Opis: Agent Lublina 19.12: police-chase seed 2 pada na tablicach Chopiny; kod z fix/g1597-melgiewska daje gorzej (1,0 m zamiast 4,8). Sondowane bez przeliczenia tablic.
 - Status: w naprawie (#1881: 82132baa scalone do chopina-fix 15665f20); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
 
 ### G-1664 police-pursuit czyta odstęp końców dróg dokładnie w 10. sekundzie, wynik zależy od chwili przeplanowania
 - Ważność: S4 · Zasięg: packages/sim/test police-pursuit; blokuje #1881 (17 m)
 - Opis: Agent Lublina 19.12: na mapie z Chopiną odstęp 17 m; test zależy od chwili przeplanowania, prawdopodobnie przez zmianę geometrii ulicy Grafa (G-1546/T-424), niepotwierdzone.
 - Status: w naprawie (#1881 chopina-fix 7503678e); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
 
 ### G-1665 traffic.test:215: auto na pasie w861145536 (tylko street_side) stoi w poprzek zakrzywionej 3 Maja, kąt 0,11 > 0,1
 - Ważność: S4 · Zasięg: ruch, Krakowskie/3 Maja; blokuje #1881
 - Opis: Agent Lublina 19.12: pas w861145536 bez nazwy ulicy, najbliższa ulica gry 3 Maja 14 m dalej; test mierzy kąt w najbliższym punkcie 3 Maja, którą zakrzywiła poprawka G-1546; logika z main daje to samo.
 - Status: w naprawie (#1881 chopina-fix 7e72e348); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
 
 ### G-1666 traffic-bodies-beside seed 11 pada na mapie z Chopiną
 - Ważność: S3 · Zasięg: ruch; blokuje #1881
 - Opis: Agent Lublina 19.12: nie zbadany.
 - Status: w naprawie (#1881 chopina-fix b7a16966); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
 
 ### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
 - Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, cała mapa (ok. 1240 próbek bare-on-cover przy Sądzie)
@@ -5083,6 +5088,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import), packages/sim (content/lublin)
 - Klucze skanu: kerb-jag krakowskie-0-1 -100,120; landuse-bare chopina-1-0 -300,-220; landuse-bare krakowskie-2-0 290,-100; bare-on-cover chopina-1-0 -300,-220; bare-on-cover chopina-0-0 -370,-210; bare-on-cover krakowskie-0-1 -100,120; sidewalk-gap krakowskie-2-0 285,-89; sidewalk-gap krakowskie-2-1 313,108; sidewalk-gap podzamcze-1-2 862,733; sidewalk-gap niecala-0-2 -85,735; sidewalk-step krakowskie-1-0 121,-238; sidewalk-width-jump krakowskie-1-0 80,-266; sidewalk-width-jump krakowskie-2-1 314,107; sidewalk-width-jump czechowka-0-1 273,467; kerb-gap-bare krakowskie-1-0 80,-270; kerb-gap-bare krakowskie-0-1 -90,110; kerb-gap-bare niecala-0-0 -100,160; kerb-gap-bare podzamcze-0-1 590,460; kerb-gap-bare podzamcze-1-1 800,480; kerb-gap-bare nabrzeze-0-1 2340,420; kerb-gap-bare czechowka-0-2 270,760; kerb-gap-bare czechowka-1-2 490,710; kerb-gap-bare niecala-0-0 -100,280; kerb-gap-bare niecala-1-1 50,510; kerb-gap-bare chopina-1-0 -300,-220; kerb-gap-bare chopina-1-0 -300,-210; kerb-gap-bare chopina-1-0 -240,-60; ground-strip-gap krakowskie-2-0 290,-100; ground-strip-gap krakowskie-2-1 330,100; ground-strip-gap podzamcze-2-0 1050,260; ground-strip-gap nabrzeze-0-1 2350,420; ground-strip-gap czechowka-0-2 270,740; ground-strip-gap podwale-1-1 1010,150; ground-strip-gap chopina-0-0 -370,-210; ground-strip-gap chopina-1-0 -230,-60; ground-strip-gap chopina-0-1 -500,100; ground-strip-gap chopina-0-1 -430,100
+- 19.12 weryfikator #1881: klucze w chopina-0-0 i chopina-1-0 układają się z kluczami starszymi w kolumny x=-370 i x=-300, prawdopodobnie szew chunka; do sprawdzenia, czy to jedna przyczyna zamiast 37 miejsc. Trzy skupiska wyglądają na przesunięcie; zrzutów brak.
 
 ### G-1677 Trawnik na bezlistnej nawierzchni na Nabrzeżu (2503,76)
 - Ważność: S4 · Zasięg: nabrzeze-1-0, jedno miejsce
@@ -5116,6 +5122,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import), packages/engine (props)
 - Klucze skanu: prop-in-door-frame podzamcze-1-1 852,373
+
+### G-1682 Pierścień policji ładuje rewir daleko od trasy (unitRoutes z LOAD_AHEAD)
+- Ważność: S4 · Zasięg: packages/sim police-reach.ts unitRoutes: przy ahead=LOAD_AHEAD pierścień trzyma rewir Chopiny (trasa 124, jednostka 11) przy węźle (661,574), 1141 m od jego trasy
+- Opis: Znalezisko weryfikatora #1881 (19.12). Pierścień ładuje więcej, niż potrzeba; test W2 opiera się na unitRoutes tylko przy ahead=0. Bez skutku dla gracza w sondzie (droga powrotna do 387 s tylko dla węzła nieosiągalnego w 400 m).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (police)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
