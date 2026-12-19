@@ -27,7 +27,8 @@ def make(parts, collection):
     out = []
     for p in parts:
         me = bpy.data.meshes.new(p['name'])
-        me.from_pydata([tuple(float(x) for x in v) for v in p['verts']], [], [tuple(int(i) for i in f) for f in p['faces']])
+        verts = [tuple(float(x) for x in v) for v in p['verts']]
+        me.from_pydata(verts, [], [tuple(int(i) for i in f) for f in p['faces']])
         me.validate()
         me.materials.append(role_material(p['role']))
         ob = bpy.data.objects.new(p['name'], me)

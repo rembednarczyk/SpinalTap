@@ -177,7 +177,8 @@ def object_name(spec, side, first):
     bone = bone_name(spec['bone'], side)
     if first:
         return bone
-    return f"{bone}.{spec['id']}" + (f'_{side}' if spec['side'] in ('LR', 'L', 'R') and '{S}' not in spec['bone'] else '')
+    sided = spec['side'] in ('LR', 'L', 'R') and '{S}' not in spec['bone']  # a pair on a centre bone (ears)
+    return f"{bone}.{spec['id']}" + (f'_{side}' if sided else '')
 
 
 def build(card, style=None):

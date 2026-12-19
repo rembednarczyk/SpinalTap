@@ -59,8 +59,9 @@ def rays(seg, centre, n):
 
 def fill_chords(r):
     """A missed ray (NaN) meets the chord between the nearest hits on either side of it (the polygon of the hits),
-    or gets 0 when the chord does not cross it (hits more than half a turn apart); all NaN stays NaN. Filling by the neighbours' radii instead drew
-    spikes where a section has no surface of this part (the front of the hips, under the spine)."""
+    or gets 0 when the chord does not cross it (hits more than half a turn apart); all NaN stays NaN. Filling by
+    the neighbours' radii instead drew spikes where a section has no surface of this part (the front of the hips,
+    under the spine)."""
     r = np.asarray(r, float)
     n = len(r)
     good = np.nonzero(~np.isnan(r))[0]

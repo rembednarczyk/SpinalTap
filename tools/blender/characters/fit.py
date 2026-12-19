@@ -32,8 +32,9 @@ def run(card, args, out):
            '--model', path, '--out', os.path.join(out, 'last'), '--res', str(args.res), '--no-blend']
     if args.style:
         cmd += ['--style', args.style]
-    if subprocess.run(cmd, capture_output=True).returncode == 2:
-        sys.exit('błąd przebiegu views.py')
+    done = subprocess.run(cmd, capture_output=True, text=True)
+    if done.returncode == 2:
+        sys.exit('błąd przebiegu views.py:\n' + done.stderr[-2000:])
     with open(os.path.join(out, 'last', 'report.json'), encoding='utf-8') as fh:
         rep = json.load(fh)
     return round(sum(rep['views'][v]['iou_pct'] for v in SCORED), 2), rep

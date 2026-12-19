@@ -282,7 +282,8 @@ def main():
         for o in objs:
             bpy.data.objects.remove(o, do_unlink=True)
     times['ref_s'] = time.perf_counter() - t0
-    model_objs, model_info = import_model(scene, cfg['model'], cfg['scale'], cfg['shift'], tmp, 'model', cfg.get('style'))
+    model_objs, model_info = import_model(scene, cfg['model'], cfg['scale'], cfg['shift'], tmp, 'model',
+                                          cfg.get('style'))
     t = time.perf_counter()
     named = cfg['model'].endswith('.json')
     gots, names = part_views(scene, cams, tmp, model_objs) if named else (masks_of(scene, cams, tmp), None)
