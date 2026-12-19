@@ -437,7 +437,7 @@ const generateMap = (
   }
   const estimated = estimatedSide(new Set(mapLines.filter((l, k) => parseLength(l.tags.width ?? l.tags["width:carriageway"]) !== null || lines[k]!.tags !== l.tags).map((l) => l.id)), sides);
   const coverOf = coverReader(covers);
-  bands.splice(0, bands.length, ...graphBands(bands, lines, buildings.map((a) => a.ring), estimated, coverOf, onGraph));
+  bands.splice(0, bands.length, ...graphBands(bands, lines, buildings.map((a) => a.ring), estimated, coverOf, onGraph, bdot));
   // A lawn mapped above the ground lies on the roof of a structure under it, off the buildings and carriageways (G-647).
   const raised = new Set(areas.filter((a) => raisedGreen(a.tags)).map((a) => a.id));
   const decks = areas.filter((a) => a.tags.building !== undefined && a.tags.building !== "no" && belowGround(a.tags)).map((a) => a.ring);
