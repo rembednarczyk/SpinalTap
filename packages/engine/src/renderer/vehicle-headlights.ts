@@ -201,7 +201,7 @@ export class VehicleHeadlights {
     }
     for (const [id, s] of this.states) if (!s.seen) this.states.delete(id);
     const shown = nearestCars(lit, f.eye, f.max, f.reach);
-    this.show(writeHeadlights(shown, f.eye, this.buffers, this.count), f.fog);
+    this.show(writeHeadlights(shown, f.eye, this.buffers, this.count, f.groundAt), f.fog);
     this.pointLight(shown, f);
   }
 

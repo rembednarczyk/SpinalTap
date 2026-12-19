@@ -150,7 +150,7 @@ describe("the cars' headlights", () => {
  * A car driving north (+z) at 14 m/s in steps of 0.25 m, by night, past `road` (its height under the car, `surface`
  * where its lights must stay over it): its pool's corners and beams each step, and the pool's rise along it (its grade).
  */
-const drive = (road: (z: number) => number, groundAt: GroundAt, surface: (z: number) => number | null, from: number, to: number) => {
+const drive = (road: (z: number) => number, groundAt: GroundAt, surface: (z: number) => number | null, from: number, to: number, slack = -0.02) => {
   const lights = new VehicleHeadlights(new Scene(new NullEngine()), 1, null, null);
   lights.setDaylight(0);
   const out = lights.vertices;
@@ -166,7 +166,7 @@ const drive = (road: (z: number) => number, groundAt: GroundAt, surface: (z: num
     for (let v = 0; v < 2 * 72 + 4; v++) {
       const [, y, vz] = p(v);
       const h = surface(vz);
-      if (h !== null && y < h + 0.02 - 1e-6) under++;
+      if (h !== null && y < h - slack - 1e-6) under++;
     }
     grades.push((p(2 * 72 + 2)[1] - p(2 * 72 + 1)[1]) / POOL_LENGTH);
   }
@@ -184,6 +184,13 @@ describe("the cars' headlights on a bridge's approach and at the map's edge (G-1
     const { under, jump } = drive(() => 0, roadHeight(decks, terrain), () => 0, -10, 8);
     expect(under, "vertices under the deck").toBe(0);
     expect(jump).toBeLessThan(0.01);
+  });
+
+  it("follows the drawn ground's bumps under the beams, not the grade's plane alone (G-1683)", () => {
+    // Waves of 0.3 m every 25 m along the road: off the 12 m grade's plane by up to some 0.4 m.
+    const ground = (z: number) => 0.3 * Math.sin(0.25 * z);
+    const { under } = drive(ground, (_x, z) => ground(z), ground, -20, 20, 0.1);
+    expect(under, "vertices more than 0.1 m under the ground").toBe(0);
   });
 
   it("eases the grade where the map's terrain ends (null) instead of jumping to level", () => {

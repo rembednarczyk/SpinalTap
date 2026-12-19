@@ -135,6 +135,63 @@ const POOL_LIFT = 0.04;
 const GRADE_AHEAD = 12;
 const GRADE_MATCH = 0.5;
 const GRADE_MAX = 0.3;
+/**
+ * Where the road under a car's beams and pool is read (m): ahead of its middle and across it, a grid the vertices'
+ * heights are interpolated in. The drawn ground is the terrain's drape (`DRAPE_GRID` 2.5 m), not a plane: off a plane by
+ * a few decimetres it cut the beams with a sharp line again (G-1683). A sample off the row before by more than
+ * ROAD_MATCH and a 20% grade is not the car's road (a valley beside a deck's end, a wall): the row before carried on.
+ */
+const ROAD_ALONG = [0, 5, 10, 15, 20, 26] as const;
+const ROAD_ACROSS = [-3.5, 0, 3.5] as const;
+const ROAD_MATCH = 1;
+
+/**
+ * The road's height under a point of a car's lights: the grade's plane (`grade`), bent to the ground read on the grid
+ * (`ROAD_ALONG` × `ROAD_ACROSS`) when `groundAt` knows it, lifted as the car is over the ground under it (its carriageway).
+ */
+export const roadUnder = (t: Transform, grade: number, groundAt: GroundAt | null): ((x: number, z: number) => number) => {
+  const s = Math.sin(t.yaw);
+  const c = Math.cos(t.yaw);
+  const { x: x0, y: y0, z: z0 } = t.position;
+  const plane = (a: number) => y0 + grade * a;
+  if (!groundAt) return (x, z) => plane((x - x0) * s + (z - z0) * c);
+  const here = groundAt(x0, z0, y0);
+  const lift = here !== null && Math.abs(y0 - here) <= GRADE_MATCH ? y0 - here : 0;
+  // A sample the ground does not give (the map's edge, a valley) carries on from the row before along the plane's grade:
+  // as the edge moves past the samples, the road under the lights does not jump (G-1684).
+  const rows: number[][] = [];
+  for (const [r, a] of ROAD_ALONG.entries()) {
+    const prev = rows[r - 1];
+    const step = r > 0 ? plane(a) - plane(ROAD_ALONG[r - 1] ?? 0) : 0;
+    rows.push(
+      ROAD_ACROSS.map((b, k) => {
+        // Off the row before (the car's height first) by more than a 20% grade's rise is not its road.
+        const carried = prev ? (prev[k] ?? plane(a)) + step : y0;
+        const h = groundAt(x0 + s * a + c * b, z0 + c * a - s * b, carried);
+        const before = prev ? (prev[k] ?? y0) : y0;
+        if (h !== null && Math.abs(h + lift - before) <= ROAD_MATCH + 0.2 * (a - (ROAD_ALONG[r - 1] ?? 0))) return h + lift;
+        return carried;
+      }),
+    );
+  }
+  const last = ROAD_ALONG.length - 1;
+  const along = (i: number): number => ROAD_ALONG[i] ?? 0;
+  const across = (j: number): number => ROAD_ACROSS[j] ?? 0;
+  return (x, z) => {
+    const a = Math.max(0, Math.min(along(last), (x - x0) * s + (z - z0) * c));
+    const b = Math.max(across(0), Math.min(across(2), (x - x0) * c - (z - z0) * s));
+    let i = 0;
+    while (i < last - 1 && a > along(i + 1)) i++;
+    const ta = (a - along(i)) / (along(i + 1) - along(i));
+    const j = b > 0 ? 1 : 0;
+    const tb = (b - across(j)) / (across(j + 1) - across(j));
+    const at = (r: number, k: number) => rows[r]?.[k] ?? plane(a);
+    const near = at(i, j) * (1 - tb) + at(i, j + 1) * tb;
+    const far = at(i + 1, j) * (1 - tb) + at(i + 1, j + 1) * tb;
+    // Where the grid ends (behind the car's middle, past its last row) the plane carries on.
+    return near * (1 - ta) + far * ta + (plane((x - x0) * s + (z - z0) * c) - plane(a));
+  };
+};
 
 /** How fast a car's grade follows the road's (s): a change of what it is read off (a deck's end, the map's edge) eases in. */
 export const GRADE_EASE = 0.4;
@@ -144,7 +201,8 @@ export const easeGrade = (grade: number, target: number, dt: number | null): num
   dt === null ? target : grade + (target - grade) * (1 - Math.exp(-Math.max(0, dt) / GRADE_EASE));
 
 /**
- * The road's grade ahead of a car (rise over run): off the ground under it and `GRADE_AHEAD` on, when the ground under it
+ * The road's grade ahead of a car (rise over run): off the ground under it and `GRADE_AHEAD` on (nearer where the ground
+ * ends before), when the ground under it
  * is its road (`groundAt` reads a bridge's deck, not the valley under it); else its own tilt (a car with physics, nose up for
  * a negative pitch); else level.
  */
@@ -152,9 +210,14 @@ export const gradeOf = (t: Transform, groundAt: GroundAt | null): number => {
   const s = Math.sin(t.yaw);
   const c = Math.cos(t.yaw);
   const here = groundAt?.(t.position.x, t.position.z, t.position.y) ?? null;
-  const there = groundAt?.(t.position.x + s * GRADE_AHEAD, t.position.z + c * GRADE_AHEAD, t.position.y) ?? null;
-  const g = here !== null && there !== null && Math.abs(here - t.position.y) <= GRADE_MATCH ? (there - here) / GRADE_AHEAD : t.tilt ? Math.tan(-t.tilt.pitch) : 0;
-  return Math.max(-GRADE_MAX, Math.min(GRADE_MAX, g));
+  if (groundAt && here !== null && Math.abs(here - t.position.y) <= GRADE_MATCH) {
+    // Nearer, where the ground ends before GRADE_AHEAD (the map's edge): the grade it has up to there.
+    for (const d of [GRADE_AHEAD, (GRADE_AHEAD * 3) / 4, GRADE_AHEAD / 2, GRADE_AHEAD / 4]) {
+      const there = groundAt(t.position.x + s * d, t.position.z + c * d, t.position.y);
+      if (there !== null) return Math.max(-GRADE_MAX, Math.min(GRADE_MAX, (there - here) / d));
+    }
+  }
+  return Math.max(-GRADE_MAX, Math.min(GRADE_MAX, t.tilt ? Math.tan(-t.tilt.pitch) : 0));
 };
 
 /** A lamp of a car in the world: local (x, y, z) turned by its yaw and moved to its place (`GeometrySink.addModel`'s turn). */
@@ -218,7 +281,7 @@ const putQuad = (out: HeadlightBuffers, v: number, at: Vec, x: Vec, z: Vec, k: n
  * Writes the beams, pools and glares of `cars` (each with its lamps and level) seen from `eye` into `out`, two lamps a
  * car; the places of `cars.length` up to `drawn` (the cars drawn before) fold to a point. Returns how many cars.
  */
-export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: number; z: number }, out: HeadlightBuffers, drawn = 0): number => {
+export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: number; z: number }, out: HeadlightBuffers, drawn = 0, groundAt: GroundAt | null = null): number => {
   const room = out.positions.length / 3 / VERTS_PER_CAR;
   const n = Math.min(cars.length, room);
   for (let i = 0; i < n; i++) {
@@ -231,7 +294,8 @@ export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: nu
     const right: Vec = [c, 0, -s];
     // Along the road's grade ahead (G-1684), a little down from it.
     const grade = car.grade ?? 0;
-    const road = (p: Vec): number => t.position.y + grade * ((p[0] - t.position.x) * s + (p[2] - t.position.z) * c);
+    const under = roadUnder(t, grade, groundAt);
+    const road = (p: Vec): number => under(p[0], p[2]);
     const aim = Math.atan(grade) - BEAM_PITCH;
     const fwd: Vec = [s * Math.cos(aim), Math.sin(aim), c * Math.cos(aim)];
     // up = fwd × right.
