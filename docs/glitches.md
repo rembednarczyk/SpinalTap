@@ -4817,10 +4817,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1587 Dom w budowie w1248893204 (Niecała) z LoD1 etapu budowy: wierzch 6,5-15 m za nisko
 - Ważność: S3 · Zasięg: Niecała, niecala-0-2 (-152; 653); klasa: building=construction ze źródłem LoD1
 - Opis: LoD1 2024 (7 m) zmierzył etap budowy. NMPT pokazuje gotową bryłę w dwóch uskokach (pn. y 5,5..6,4, pd. y -2,5), OSM/BDOT building:levels=4. W grze wierzch y -9,0. Klucz height-under-nmpt niecala-0-2 -152,653 w bazie skanu (#1843) do poprawy. Naprawa: building=construction z building:levels spod LoD1 (lod1Exempt) albo wpis SURFACE_TOPS; kontrola skanu: construction ze źródłem lod1 i NMPT p50 ponad wierzch + 6 m. Kurator #1843, 18.12.
-- Status: w naprawie (glitch-fixer 19.12, nowy worktree; g1587-gates); wcześniej: potwierdzone
+- Status: w naprawie (gotowe na gałęzi worktree-agent-aa9bf5211a48cb6ad 15390f6c; kurator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1587-gates); wcześniej: potwierdzone
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: height-under-nmpt niecala-0-2 -152,653
 - Wiersz topografii: T-425.
+- Naprawa 19.12: built-sites.ts uznawał budowę z LoD1 za gotowy budynek; teraz budowa traci LoD1, gdy kondygnacje mapy nie mieszczą się pod LoD1 (levels × 2,6 m). w1248893204 10,1 → 19,7 m (4 kondygnacje), zmienia się 1 budynek w mieście. Nowa kontrola skanu site-under-nmpt; bazy -3 klucze. Dowód, mutacje 7/7, bramki ok (test:related po powtórce).
 
 ### G-1588 Radiowozy nie strzelają w pościgu przy 12 m/s
 - Ważność: S3 · Zasięg: pościg policji W-3, auto graczki szybciej niż ok. 10 m/s
