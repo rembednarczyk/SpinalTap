@@ -8,6 +8,8 @@ import { reloadDown, tickReload } from "./reload-motion";
 export const DRAW_SECONDS = 0.4;
 /** Seconds the weapon stays up after a shot before dropping back to low ready. */
 export const AIM_HOLD = 1.4;
+/** How fast the weapon comes up to aim after a shot (the share of the way left, per second). */
+export const AIM_RISE = 14;
 
 export interface ArmPose {
   armX: number;
@@ -47,7 +49,7 @@ export const poseWeaponArms = (rig: CharacterRig, swing: number, amount: number,
   rig.aimHold = Math.max(0, rig.aimHold - dt);
   const aimTarget = rig.aimHold > 0 && rig.drawTarget ? 1 : 0;
   // Snap up to aim, ease back down.
-  rig.aim += (aimTarget - rig.aim) * Math.min(1, dt * (aimTarget > rig.aim ? 14 : 3));
+  rig.aim += (aimTarget - rig.aim) * Math.min(1, dt * (aimTarget > rig.aim ? AIM_RISE : 3));
   // Aiming down sights (or an NPC in a fight) holds the weapon up as long as it lasts.
   if (rig.drawTarget) rig.aim = Math.max(rig.aim, Math.min(1, Math.max(0, aiming)));
 
