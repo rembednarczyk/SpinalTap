@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { type StreetPropItem, doorLayout, doorVariant } from "../../../packages/core/src";
 import { type P2, cleanRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
 import { bake, toWorld } from "../../../packages/engine/src/renderer/mapcity/prop-batch";
+import { PLINTH_BAND } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { DOOR_FRAME, doorSurround } from "../../../packages/engine/src/renderer/mapcity/prop-door";
+import { bakeStreetModel } from "../../../packages/engine/src/renderer/mapcity/street-models";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
-import { type SolidBox, balconySolids, doorFrameSolids, doorwayFrameSolids, inSolid, meshPoints, piecesInSolids, platesInSolids, trimSolids, wallFurniturePieces } from "./facade-solids";
-import type { Plate } from "./sign-cornice";
-import { cityTrim } from "./sign-cornice";
+import { WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
+import { type SolidBox, balconySolids, doorFrameSolids, doorwayFrameSolids, inSolid, meshPoints, piecesInSolids, platesInSolids, plinthShells, trimSolids, wallFurniturePieces } from "./facade-solids";
+import { scanProps } from "./patrol-mesh";
+import { type Plate, TOUCH, cityTrim } from "./sign-cornice";
 
 const box = (x0: number, z0: number, x1: number, z1: number): P2[] => cleanRing([{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]);
 /** The house: its street wall at z = 0, facing -z. */
@@ -136,6 +139,24 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       expect(cut(top - 0.02)).toEqual([]);
       expect(cut(top + 0.3)).toEqual([]);
     });
+
+    it("holds the course out to a touch short of its face: 2 cm in from it, not 0.5 cm", () => {
+      const band = course(1)[0]!;
+      expect(band.inside(5, 1.11, -(0.12 - 0.02))).toBe(true);
+      expect(band.inside(5, 1.11, -(0.12 - TOUCH.out / 2))).toBe(false);
+      expect(band.inside(5, 1.11, -(0.12 + 0.02))).toBe(false);
+    });
+
+    it("bakes a camera as the game draws it on the high quality, its model of the props files on its mast (G-1680)", () => {
+      const camera: StreetPropItem = { prop: "cctv", x: 5, y: 0, z: -0.3, yaw: 0, variant: 0 };
+      const top = (p: ReturnType<typeof wallFurniturePieces>) => Math.max(...p[0]!.points.map((q) => q[1]));
+      const procedural = wallFurniturePieces([camera]);
+      const model = wallFurniturePieces([camera], scanProps());
+      const sink = new MeshSink();
+      expect(bakeStreetModel(sink, scanProps(), toWorld([camera], { x: 0, y: 0, z: 0 })[0]!)).toBe(true);
+      expect(top(model)).toBeCloseTo(Math.max(...Array.from({ length: sink.vertexCount }, (_, i) => sink.positions[i * 3 + 1]!)), 3);
+      expect(top(procedural) - top(model)).toBeGreaterThan(0.03);
+    });
   });
 
   describe("on the city", () => {
@@ -144,6 +165,50 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       const solids = doorwayFrameSolids(c.frames, c.name);
       expect(new Set(solids.map((s) => s.building)).size).toBeGreaterThanOrEqual(3);
       expect(solids.filter((s) => s.part === "doorway lintel").length).toBeGreaterThanOrEqual(3);
+    });
+
+    it("reads a doorway's surround on a building under a canopy, as `planNearFrames` draws it", () => {
+      const c = cityTrim();
+      const withDoor = c.frames.findIndex((f) => doorwayFrameSolids([f], c.name).length > 0);
+      const canopy = c.frames.find((f) => f.b.canopy)!.b.canopy;
+      const f = c.frames[withDoor]!;
+      const covered = doorwayFrameSolids([{ ...f, b: { ...f.b, canopy } }], () => c.name(withDoor));
+      expect(covered.length).toBeGreaterThan(0);
+      expect(covered).toEqual(doorwayFrameSolids([f], () => c.name(withDoor)));
+    });
+
+    it("finds the camera at (-122.9, 59.0), its model of the props files, with its mast in w55897069's string course (G-1680)", () => {
+      const camera = Object.values(WORLD_STREET_PROPS)
+        .flat()
+        .filter((p) => p.prop === "cctv" && Math.hypot(p.x + 122.9, p.z - 59) < 0.5);
+      const shells = cityTrim().shells.filter((s) => s.building === "w55897069");
+      const hits = piecesInSolids(wallFurniturePieces(camera, scanProps()), trimSolids(shells), shells.map((s) => s.ring));
+      expect(hits.map((h) => h.building)).toEqual(["w55897069"]);
+      expect(hits[0]!.low).toBeGreaterThan(2.4);
+      expect(hits[0]!.high).toBeLessThan(2.6);
+    });
+
+    it("reads a plinth band where `planNearBuilding` draws it: from under the foot to over the base, none across the game's doorways", () => {
+      const c = cityTrim();
+      const named = (n: string) => c.frames.findIndex((_, i) => c.name(i) === n);
+      const at = named("w66293199");
+      const [shell] = plinthShells([c.frames[at]!], () => "w66293199");
+      const b = c.frames[at]!.b;
+      expect(shell!.bands).toEqual([{ out: PLINTH_BAND.out, bottom: b.foot - PLINTH_BAND.below, top: b.base + PLINTH_BAND.above }]);
+      const withDoor = c.frames.findIndex((f) => doorwayFrameSolids([f], c.name).length > 0);
+      expect(plinthShells([c.frames[withDoor]!], c.name)).toEqual([]);
+    });
+
+    it("finds the house number at (538.3, 66.4) in w66293199's plinth band, 2.2 m over the street where the slope lifts the band", () => {
+      const c = cityTrim();
+      const at = c.frames.findIndex((_, i) => c.name(i) === "w66293199");
+      const plate = Object.values(WORLD_STREET_PROPS)
+        .flat()
+        .filter((p) => p.prop === "house-plate" && Math.hypot(p.x - 538.3, p.z - 66.4) < 0.5);
+      const shells = plinthShells([c.frames[at]!], () => "w66293199");
+      const hits = piecesInSolids(wallFurniturePieces(plate), trimSolids(shells, "plinth"), shells.map((s) => s.ring));
+      expect(hits.map((h) => `${h.building} ${h.part}`)).toEqual(["w66293199 plinth"]);
+      expect(hits[0]!.low).toBeGreaterThan(plate[0]!.y + 2);
     });
 
     it("reads Nowy Ratusz's balcony over its portico", () => {
