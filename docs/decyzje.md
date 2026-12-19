@@ -306,3 +306,14 @@ Zadanie użytkownika 19.12. Decyzje rekomendowane do potwierdzenia rano: narzęd
 
 ### G-1627 klucz vehicle-closeup-window w bazie skanu (tryb nocny, 19.12)
 Poprawka owiewki cyber (4621a1ff) sprawia, że 3 promienie sondy okna trafiają w lakier ramy (x 0,68, y 1,65), a nie w szybę. Autor przyjął klucz do bazy (758b849f). Decyzja rekomendowana: baza skanu tylko w dół, więc klucz nie wchodzi bez rozstrzygnięcia przez weryfikatora, czy błędna jest sonda (cel promieni), czy geometria (rama zasłania szybę). Dopiero sonda błędna uzasadnia poprawkę sondy; geometria to poprawka w tej gałęzi.
+
+### ADR-0132 odpowiedzi użytkownika (19.12)
+Na pytania z ADR-0132:
+1. Obrazy referencyjne: „Czerpiesz inspiracje z internetu, przełączniki stylu stwórz na cyberpunk i wampiry”.
+2. Poza T czy A: „Co jest dla Ciebie lepsze, żeby później dodać to do gry” (wybór orkiestratora z kodu, w ADR-ze).
+3. Próg IoU 90% w każdym widoku: „Tak”.
+4. „Tło i postacie nazwane”.
+5. Kolor: „Rzutowany z obrazów wzmacnia paletę ról”.
+6. Fizyka z ragdollem: „Tak”.
+7. „Zaczynamy od Moriego”.
+Decyzje nocne z wpisu wyżej zostają, poza tymi, które te odpowiedzi zmieniają (ragdoll, postacie nazwane, kolor).
