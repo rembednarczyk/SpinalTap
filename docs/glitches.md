@@ -4984,7 +4984,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1614 Trolejbus włącza się w trasę 89 kończącą się w środku mapy
 - Ważność: S4 · Zasięg: Mełgiewska, trasa 89 (po scaleniu #1843)
 - Opis: Trasa 89, w którą włącza się trolejbus, kończy się w środku mapy bez kontynuacji. Nie badane. Znalezione przy G-1597.
-- Status: zgłoszone
+- Status: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 
 ### G-1615 Tysiąclecia (585,368): długie postoje aut także na main
@@ -5014,7 +5014,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1619 keptOnHunt zwraca true dla jednostki policji w stanie return
 - Ważność: S4 · Zasięg: sim/systems/ai, pościg policji
 - Opis: Funkcja keptOnHunt daje true także dla radiowozu wracającego (return), więc może utrzymywać go w obławie. Skutki niezbadane. Znalezione przy G-1588.
-- Status: w naprawie (glitch-fixer 19.12 na gałęzi policji; g1619-gates); wcześniej: zgłoszone
+- Status: w naprawie (gotowe na gałęzi policji fix/g1530-g1531 502ee0dd; bez skutku w grze — 24 653 wywołań, 0 dla return; poprawka kontraktu z testem, bramki 7/7; bez osobnego weryfikatora); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi policji; g1619-gates); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
 
 ### G-1620 Radiowóz jadący do wezwania zjeżdża na chodnik i trawę na skrzyżowaniu Grafy (2514, 221)
