@@ -5049,19 +5049,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1664 police-pursuit czyta odstęp końców dróg dokładnie w 10. sekundzie, wynik zależy od chwili przeplanowania
 - Ważność: S4 · Zasięg: packages/sim/test police-pursuit; blokuje #1881 (17 m)
 - Opis: Agent Lublina 19.12: na mapie z Chopiną odstęp 17 m; test zależy od chwili przeplanowania, prawdopodobnie przez zmianę geometrii ulicy Grafa (G-1546/T-424), niepotwierdzone.
-- Status: zgłoszone
+- Status: w naprawie (#1881 chopina-fix 7503678e); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1665 traffic.test:215: auto na pasie w861145536 (tylko street_side) stoi w poprzek zakrzywionej 3 Maja, kąt 0,11 > 0,1
 - Ważność: S4 · Zasięg: ruch, Krakowskie/3 Maja; blokuje #1881
 - Opis: Agent Lublina 19.12: pas w861145536 bez nazwy ulicy, najbliższa ulica gry 3 Maja 14 m dalej; test mierzy kąt w najbliższym punkcie 3 Maja, którą zakrzywiła poprawka G-1546; logika z main daje to samo.
-- Status: potwierdzone
+- Status: w naprawie (#1881 chopina-fix 7e72e348); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-1666 traffic-bodies-beside seed 11 pada na mapie z Chopiną
 - Ważność: S3 · Zasięg: ruch; blokuje #1881
 - Opis: Agent Lublina 19.12: nie zbadany.
-- Status: zgłoszone
+- Status: w naprawie (#1881 chopina-fix b7a16966); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
