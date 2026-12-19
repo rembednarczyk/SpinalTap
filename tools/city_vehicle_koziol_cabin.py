@@ -5,11 +5,11 @@ from the file while its source is away (`city_vehicles.kept_models`), gets the c
 Before it, from the driver's eye 34 to 39 of 48 rays left the cabin (the road through the floor at 0.21-0.30 m, the
 sky through the roof), the van and the delivery had no seat under her, and the engine's copy of the door's glass
 (`solidDoor`) stood as a black slab in her window. After it:
-- the source's floor within the cabin's footprint left out, the built one at its height (0.21 m: the heroine's feet
-  of the user's seat of 3.12 over it, `car-seat-model.test.ts`; lowered to 0.11 m they hung 0.2 m over it) and closed
-  underneath; the seats, the dashboard, the wheel, the
-  door cards, the pedals of `city_vehicle_cabin`, a bulkhead behind the seats (a two-seater: the seats' backs reach the
-  rear window), dark, closing the engine's room on the hatchback and the cargo's on the van and the delivery;
+- the source's floor within the cabin's footprint left out, the built one under it (0.13 m since G-1557: the driving
+  pose's heel 17.5 cm under her hips, `car-seat-model.test.ts`) and closed underneath up to the body's floor; the
+  seats, the dashboard, the wheel, the door cards, the pedals of `city_vehicle_cabin`, a bulkhead behind the seats (a
+  two-seater: the seats' backs reach the rear window), dark, closing the engine's room on the hatchback and the
+  cargo's on the van and the delivery;
 - the greenhouse lined: each of the body's faces over the belt round the cabin (the roof, the pillars) twinned facing
   in, at its own place (her head 1.05 m under the roof's outside on the hatchback: no room for a headliner under it),
   on the headliner's cell; the driver's door lined with its card along its own line (`door.lined`: the engine adds no
@@ -23,7 +23,8 @@ A cabin already lined (`door.lined` in its extras) is left as it is: the bake ke
 The glass is the source's panes: texels lit as they are (the skin's alpha 255, `city_vehicle_skin`) over the belt
 along the cabin.
 
-Usage: from city_vehicles; `python3 -I tools/city_vehicle_koziol_cabin.py` runs the self-test on the file.
+Usage: from city_vehicles; `python3 -I tools/city_vehicle_koziol_cabin.py` runs the self-test on the file; with
+`--rebuild OLD --out packages/app/public/city` it builds the cabin anew out of the close-up before it (`rebuild`).
 """
 import io
 import os
@@ -42,18 +43,17 @@ from city_vehicle_trims import carpet, dial, leather  # noqa: E402
 # The cabin on the close-up's fitted body (the hatchback's, 1.75 x 1.066 x 4.1 m), measured on it: the door's skin
 # inside at 0.66-0.8 m across, the side window's foot (the belt) at 0.68-0.72 m, the door's run (`OUTLINE`), the
 # windscreen's foot (0.72 m along, 0.8 m up), the front arches from 0.79 m along, the rear window's foot (-0.96 m,
-# 0.84 m), the roof's outside 1.05 m over her hips. The floor where the source's was (0.21 m): the heroine's pose on
-# its own body (her hips 0.33 m, her feet 0.32 m up at the pedals, `car-seat-model.test.ts`) wants it within 0.2-0.215 m
-# under her, so on the bodies that stretch the close-up up (to 1.41 times) it stands over 0.18 m (the seat probe's
-# 0.15 m under her hips), as on main. The cushion lies on it, its front's lift a third of a seat's: its top 0.213-0.222 m,
-# so that on the sedan's and the taxi's bodies (the close-up stretched up 1.1 and 1.124 times, her hips staying at
-# 0.33 m) nothing round her hips stands over 0.25 m (the probe's 8 cm under them); at 0.22 m with the whole lift it
-# stood 0.253-0.273 m there.
+# 0.84 m), the roof's outside 1.05 m over her hips. The seat's room after the user's decision of 18.12 (G-1557: the
+# driving pose's shins 19 degrees down, her heel 17.5 cm under her hips at 0.33 m): the floor 0.13 m (her heel 2.6 cm
+# over it, on the taxi's body, the close-up stretched up 1.124 times, 1 cm), the cushion lying on it at 0.19 m with a
+# third of a seat's front lift (0.193 m under her hips), the toe board from 0.66 m along, ahead of her soles (their
+# tips 0.63 m): at 0.56 m her heel stood 3.8 cm in it. At first the floor stood where the source's was (0.21 m), the
+# cushion at 0.213 m.
 KOZIOL_CABIN = {
-    'floor': 0.21, 'side': 0.64, 'belt': 0.74, 'sill': 0.24, 'door': (-0.45, 0.6), 'toe': 0.56, 'firewall': 0.78,
+    'floor': 0.13, 'side': 0.64, 'belt': 0.74, 'sill': 0.24, 'door': (-0.45, 0.6), 'toe': 0.66, 'firewall': 0.78,
     'rear_seat': -0.94, 'parcel': (-0.94, 0.8495), 'bulkhead': True, 'headliner': False,
     'dash': [(0.75, 0.73), (0.48, 0.78), (0.43, 0.77), (0.42, 0.76), (0.43, 0.55), (0.58, 0.5), (0.78, 0.5), (0.78, 0.73)],
-    'gauges': 0.69, 'gear': 0.15, 'wheel': (0.63, 0.3, 0.17, 30), 'cushion': 0.213, 'cushion_lift': 0.3, 'recline': 35,
+    'gauges': 0.69, 'gear': 0.15, 'wheel': (0.63, 0.3, 0.17, 30), 'cushion': 0.19, 'cushion_lift': 0.3, 'recline': 35,
     'roof_z': [-0.75, 0.15], 'roof_y': [1.05, 1.05],
 }
 # The driver's hips on the hatchback's body (`driverSeat`, x on the file's +x: the game's left).
@@ -194,7 +194,7 @@ def _lining(P, N, keep):
 
 
 def _underside():
-    """The cabin's tub under the body's floor (0.21 m): its bottom, its sides and its ends, dark, facing out."""
+    """The cabin's tub from its floor up to the body's (0.22 m): its bottom, its sides and its ends, dark, facing out."""
     cab, m = KOZIOL_CABIN, Parts()
     F, x, (z0, z1), top = cab['floor'], cab['side'] + 0.06, (cab['parcel'][0], cab['firewall']), 0.22
     v = lambda *p: np.array(p, float)
@@ -339,8 +339,33 @@ def with_cabin(m, extras, color, glow):
     return (out, ex, *_skin(color, glow))
 
 
+def rebuild(old_props, out_dir):
+    """The close-up's cabin built anew (G-1557: the cabin's sizes changed) out of the close-up before any cabin, as
+    vehicle-props.glb of 5120109a has it (the source is away): `<out_dir>/vehicles/veh-koziol-hi.glb`."""
+    from city_kit_palette import palette_images
+    from city_vehicle_closeups import write_close_ups
+    from city_vehicles import kept_models
+    models, extras, skins = kept_models(old_props, {'veh-koziol'})
+    hi, sk = next(k for k in models if k['key'] == 'veh-koziol-hi'), dict(skins)
+    assert not extras['veh-koziol-hi'].get('door', {}).get('lined'), 'a close-up with its cabin already'
+    m, ex, color, glow = with_cabin(hi, extras['veh-koziol-hi'], sk['skin:veh-koziol'], sk['skin-glow:veh-koziol'])
+    write_close_ups([m], {'veh-koziol-hi': ex, 'veh-koziol': {}}, [('skin:veh-koziol', color), ('skin-glow:veh-koziol', glow)], out_dir, *palette_images())
+
+
 if __name__ == '__main__':
     from city_vehicles import kept_models
+    if '--rebuild' in sys.argv:
+        # python3 -I tools/city_vehicle_koziol_cabin.py --rebuild OLD.glb --out packages/app/public/city, OLD.glb out of
+        # `git show 5120109a:packages/app/public/city/vehicle-props.glb`: two bakes, the same bytes.
+        import tempfile
+        old, out = sys.argv[sys.argv.index('--rebuild') + 1], sys.argv[sys.argv.index('--out') + 1]
+        path = os.path.join('vehicles', 'veh-koziol-hi.glb')
+        with tempfile.TemporaryDirectory() as tmp:
+            rebuild(old, tmp)
+            first = open(os.path.join(tmp, path), 'rb').read()
+        rebuild(old, out)
+        assert open(os.path.join(out, path), 'rb').read() == first, 'two bakes differ'
+        sys.exit(0)
     here = os.path.dirname(os.path.abspath(__file__))
     models, extras, skins = kept_models(os.path.join(here, '..', 'packages', 'app', 'public', 'city', 'vehicles', 'veh-koziol-hi.glb'), {'veh-koziol'})
     hi = next(k for k in models if k['key'] == 'veh-koziol-hi')

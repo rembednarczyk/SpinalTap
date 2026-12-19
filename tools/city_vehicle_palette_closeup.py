@@ -29,17 +29,19 @@ def runs(mask):
     return [[int(a), int(b - a)] for a, b in zip(edges[::2], edges[1::2])]
 
 
-def close_up(near, near_extras, key, inside, roles, panes):
-    """The close-up `key` (`<look>-hi`): the near model `near` (a dict as `city_vehicles.kept_models` reads it), then
-    the inside's triangles `inside` [T, 3, 3] (wound to face where they show) on the swatches `roles`; `panes` marks
-    the near model's triangles that are glass. Returns (model, extras)."""
-    n = len(near['ind']) // 3
+def close_up(near, near_extras, key, inside, roles, panes, drop=None):
+    """The close-up `key` (`<look>-hi`): the near model `near` (a dict as `city_vehicles.kept_models` reads it) but its
+    triangles `drop` marks (the hovercar's chassis in its cockpit), then the inside's triangles `inside` [T, 3, 3]
+    (wound to face where they show) on the swatches `roles`; `panes` marks the near model's triangles that are glass.
+    Returns (model, extras)."""
+    kept = np.ones(len(near['ind']) // 3, bool) if drop is None else ~np.asarray(drop, bool)
+    n = int(kept.sum())
     if len(inside) == 0:
         raise SystemExit(f'{key}: no inside')
     m = weld(key, inside, flat_normals(inside), list(roles), swatch_uv, len(inside))
     model = {'key': key, 'pos': np.concatenate([near['pos'], m['pos']]).astype(np.float32),
              'nor': np.concatenate([near['nor'], m['nor']]), 'uv': np.concatenate([near['uv'], m['uv']]),
-             'ind': np.concatenate([near['ind'], m['ind'] + len(near['pos'])]).astype(np.uint32)}
-    extras = {'size': near_extras['size'], 'styles': ['veh-hi'], 'panes': runs(panes), 'inside': [n, len(inside)],
+             'ind': np.concatenate([near['ind'].reshape(-1, 3)[kept].reshape(-1), m['ind'] + len(near['pos'])]).astype(np.uint32)}
+    extras = {'size': near_extras['size'], 'styles': ['veh-hi'], 'panes': runs(np.asarray(panes, bool)[kept]), 'inside': [n, len(inside)],
               **({'credit': near_extras['credit']} if 'credit' in near_extras else {})}
     return model, extras

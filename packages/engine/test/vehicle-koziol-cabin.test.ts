@@ -51,23 +51,20 @@ describe("the Kozioł GT's cabin (ADR-0131 stage 1)", () => {
     for (const body of BODIES.filter((b) => b !== "delivery")) expect(windowHits(template(body), seatIn(body)), body).toEqual([]);
   });
 
-  // The floor where the source's was (0.21 m on its own body): the heroine's pose of the user's seat of 3.12 (her hips
-  // 0.33 m, her feet 0.32 m up at the pedals) wants it 0.2-0.215 m under her (`car-seat-model.test.ts`); lowered to
-  // 0.11 m her feet hung 0.2 m over it. The probe's 15 cm under her hips (0.18 m) is short of it on every body, as on
-  // main (G-1106 stays open for it), the cushion lying on it.
-  it("seats the driver on each body: the floor as on main, the cushion under her hips on her own body, the roof over her head", () => {
-    const hatchback = seatFaults(template("hatchback"), seatIn("hatchback"));
-    expect(hatchback).toEqual(["0,0", "0.1,0", "-0.1,0", "0,0.15", "0,-0.15"].map((at) => `floor at ${at}: 0.21`));
-    for (const body of BODIES) {
-      const faults = seatFaults(template(body), seatIn(body));
-      expect(faults.filter((f) => f.startsWith("roof")), body).toEqual([]);
-      expect(faults.filter((f) => f.startsWith("floor")).length, body).toBe(5);
-    }
+  // G-1557 (the user's decision of 18.12): the floor 0.13 m and the cushion 0.19 m on its own body, under her feet and
+  // her hips as the driving pose's heel 17.5 cm under her hips wants them. Before it the floor where the source's was
+  // (0.21 m), short of the probe's 15 cm under her hips (0.18 m) on every body (G-1106).
+  it("seats the driver on each body but the delivery's: the floor under her, the cushion under her hips, the roof over her head (G-1557)", () => {
+    for (const body of BODIES.filter((b) => b !== "delivery")) expect(seatFaults(template(body), seatIn(body)), body).toEqual([]);
+    // The delivery's body stretches the close-up 1.42 times up, her hips staying at 0.33 m: its floor 0.185 m, its cushion
+    // 0.27 m (on main 0.30 m both, no cushion over the floor).
+    const at = ["0,0", "0.1,0", "-0.1,0", "0,0.15", "0,-0.15"];
+    expect(seatFaults(template("delivery"), seatIn("delivery"))).toEqual(at.flatMap((p) => [`floor at ${p}: 0.18`, `room at ${p}: ${p === "0,0.15" ? 0.28 : 0.27}`]));
   });
 
   // The verifier's of 18.12: the cushion 0.22 m with its front's whole lift stood 0.253-0.273 m round her hips on the
   // sedan's and the taxi's bodies (the close-up stretched up 1.1 and 1.124 times, her hips staying at 0.33 m), over the
-  // probe's 8 cm under them: a fault of room main has not. Lying on the floor (its top 0.213-0.222 m on its own body)
+  // probe's 8 cm under them: a fault of room main has not. Lying on the floor (its top 0.19-0.199 m on its own body)
   // nothing stands there; the van and the delivery stretch the floor itself over it, as on main.
   it("leaves room over the cushion round her hips on the sedan, the hatchback and the taxi", () => {
     for (const body of ["sedan", "hatchback", "taxi"] as const) {

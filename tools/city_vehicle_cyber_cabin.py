@@ -36,12 +36,15 @@ VEHICLES = os.path.join(HERE, '..', 'packages', 'app', 'public', 'city', 'vehicl
 # cards inside its sides, the dashboard under the canopy's front (1.8 m at 0.2 m ahead to 1.4 m at 1.0 m), the
 # bulkhead just behind the tub's rear step (0.6 m behind: her eye, 0.3 m behind her hips, in front of it), the visors
 # under the canopy. No headliner: the canopy narrows over
-# the belt (it would stand out of it), its roof the glass.
+# the belt (it would stand out of it), its roof the glass. The seat's room as the street cars' (G-1557, the user's
+# decision of 18.12: the driving pose's heel 17.5 cm under her hips): the floor 0.19 m under her hips (her heel 1.6 cm
+# over it), the cushion 0.145 m under them (0.135 m with its front's lift). At first the floor 0.82 m, the cushion
+# 0.89 m: her seat 2.5 cm over the chassis' rails, which stood through her (`CHASSIS`).
 CYBER_CABIN = {
-    'floor': 0.82, 'side': 0.85, 'belt': 1.25, 'sill': 0.95, 'door': (-0.5, 0.4), 'toe': 0.7, 'firewall': 0.95,
+    'floor': 0.81, 'side': 0.85, 'belt': 1.25, 'sill': 0.95, 'door': (-0.5, 0.4), 'toe': 0.7, 'firewall': 0.95,
     'rear_seat': -0.6, 'parcel': (-0.64, 1.3), 'bulkhead': True, 'headliner': False,
     'dash': [(0.95, 1.36), (0.68, 1.36), (0.63, 1.35), (0.62, 1.34), (0.63, 1.14), (0.78, 1.12), (0.95, 1.12)],
-    'gauges': 1.29, 'gear': 0.12, 'wheel': (1.29, 0.42, 0.17, 25), 'cushion': 0.89, 'recline': 35,
+    'gauges': 1.29, 'gear': 0.12, 'wheel': (1.29, 0.42, 0.17, 25), 'cushion': 0.855, 'recline': 35,
     'roof_z': [-0.6, 0.2, 0.6], 'roof_y': [1.85, 1.8, 1.6],
 }
 # Her hips (`driverSeat` of `CYBER_HOVER`: 0.42 of the half width to the driver's side, 0.065 of the length behind the
@@ -49,11 +52,16 @@ CYBER_CABIN = {
 SEAT = (0.449, 1.0, -0.306)
 # The canopy's panes: the gloss over the belt along the cockpit from the bulkhead (z from, to; the lowest middle's
 # height): behind the bulkhead it is the engine's deck's. Her hips (1.0 m) stand 0.1 m over the chassis' rails in the
-# tub (0.9 m): the cushion over them, the floor under them (the seat's room is G-1557's).
+# tub (0.9 m) and over the slabs of its bottom (their corners up to 1.0 m by the seats): verifier of 19.12, they stood
+# through her and her cushion.
 # The tub's own faces round the cabin (its rear corners lean in to 0.62 m over the floor) lined where they are, facing
 # in (as the Kozioł GT's greenhouse): within this box (x out from, y from, to, z from, to).
 TUB = (0.55, 0.85, 1.45, -0.64, 0.95)
 CANOPY = (-0.64, 1.05, 1.0)
+# The near model's faces in the cockpit over the built floor (a corner 5 mm over it, the middle under the sills' 0.95 m),
+# between the tub's lined sides (|x| under 0.55 m) from the bulkhead to the firewall: the chassis' rails and the tub's
+# bottom, left out of the close-up, its floor closed underneath in their place (a dark sheet facing the road).
+CHASSIS = (0.55, -0.64, 0.95)
 # The cabin's parts on the palette.
 CELLS = {'carpet': 'trim', 'leather': 'trim-light', 'black': 'dark', 'plate': 'metal', 'tyre': 'tyre', 'gauge': 'neon-cyan', 'headliner': 'roof'}
 
@@ -64,6 +72,13 @@ def panes(P, names):
     return (names == 'glass-dark') & (c[:, 2] > CANOPY[0]) & (c[:, 2] < CANOPY[1]) & (c[:, 1] > CANOPY[2])
 
 
+def chassis(P, names):
+    """The near model's faces (of `P`, `names`) in the cockpit over the floor (`CHASSIS`), its panes but."""
+    c, (x0, z0, z1) = P.mean(1), CHASSIS
+    return ~panes(P, names) & (np.abs(c[:, 0]) < x0) & (c[:, 2] > z0) & (c[:, 2] < z1) & (c[:, 1] < CYBER_CABIN['sill']) \
+        & (P[..., 1].max(1) > CYBER_CABIN['floor'] + 0.005)
+
+
 def inside(P, names):
     """The cabin's triangles and swatches: its body's parts and both door cards (no door opens on the close-up), and
     the tub's faces round it (of the near model's `P`, `names`) lined."""
@@ -72,14 +87,17 @@ def inside(P, names):
     x0, y0, y1, z0, z1 = TUB
     tub = ~panes(P, names) & (np.abs(c[:, 0]) > x0) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
     lining = P[tub][:, ::-1]
-    return np.concatenate([T, D, lining]), np.array([CELLS[c] for c in np.concatenate([C, DC])] + ['dark'] * len(lining))
+    # The floor's underside where the chassis' faces were, facing the road (wound clockwise seen from above).
+    F, x, (zb, zf) = CYBER_CABIN['floor'] - 0.002, CYBER_CABIN['side'], (CYBER_CABIN['parcel'][0], CYBER_CABIN['firewall'])
+    under = np.array([[[-x, F, zb], [x, F, zb], [x, F, zf]], [[-x, F, zb], [x, F, zf], [-x, F, zf]]])
+    return np.concatenate([T, D, lining, under]), np.array([CELLS[c] for c in np.concatenate([C, DC])] + ['dark'] * (len(lining) + 2))
 
 
 def build(near, near_extras):
     """`veh-cyber-hi` (model, extras) from the near model `near` as its file has it."""
     P, names = triangles(near)
     T, C = inside(P, names)
-    return close_up(near, near_extras, f'{KEY}-hi', T, C, panes(P, names))
+    return close_up(near, near_extras, f'{KEY}-hi', T, C, panes(P, names), chassis(P, names))
 
 
 def bake(src_dir, out_dir):

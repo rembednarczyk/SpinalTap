@@ -15,6 +15,7 @@ import type { CharacterModelManifest } from "../src/renderer/model-library";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { readModelFile, serveModels } from "./game-models";
+import { depthIn, facesAt, floorUnder, seatCabins } from "./seat-cabins";
 
 /*
  * Seated at a car on the game's models (ADR-0097). A dressed model hangs on the rig's body with its
@@ -67,6 +68,10 @@ const skinned = (meshes: readonly AbstractMesh[]): Vector3[] => {
   }
   return out;
 };
+
+/** A figure's feet: its skinned vertices round each ankle (`ankles`) and below it, the soles. */
+const feetOf = (body: readonly Vector3[], ankles: readonly Vector3[]): Vector3[] =>
+  body.filter((v) => ankles.some((a) => Math.hypot(v.x - a.x, v.z - a.z) < 0.25 && v.y < a.y + 0.03));
 
 interface Seated {
   readonly scene: Scene;
@@ -361,26 +366,63 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
     expect(await worstOverRoof("pulled", drivers(), 0.05, from, to)).toBeLessThan(0);
   });
 
-  it("drive: the heroine wholly between the car's floor and its roof, her legs out to the pedals (3.12)", { timeout: 60000 }, async () => {
+  it("drive: the heroine wholly over the floor under her feet and under her roof, her heel 15-20 cm under her hips, her seat 5-7 cm over the floor (G-1557)", { timeout: 60000 }, async () => {
     // Read only: the scene goes on to the test of the whole clip below.
     const { scene } = await seatToRead("drive", HEROINE);
     const body = skinned(scene.meshes.filter((m) => m.name.startsWith("e1-") && m.getTotalVertices() > 0 && m.isEnabled()));
     expect(body.length).toBeGreaterThan(1000);
-    const floor = surfacesAt(SEAT.x, SEAT.z)[0]!;
-    expect(floor).toBeGreaterThan(0.2);
-    // Nothing under the floor (a centimetre for the seat's cushion over the floor's sheet).
-    const lowest = Math.min(...body.map((v) => v.y));
-    expect(lowest).toBeGreaterThan(floor - 0.015);
+    const hips = (at(bone(scene, 1, "L_UpperLeg")).y + at(bone(scene, 1, "R_UpperLeg")).y) / 2;
+    // The user's decision of 18.12: the shins laid down to the heels 15-20 cm under the hips (the pose of 3.12: 7.8 cm),
+    // the thighs as they were; the floor under her feet 0.13-0.15 m, her seat 0.19-0.20 m (the floor under her
+    // hips was 0.21 m, the cushion lying on it).
+    for (const side of ["L", "R"]) {
+      const [ankle, knee] = [at(bone(scene, 1, `${side}_Foot`)), at(bone(scene, 1, `${side}_LowerLeg`))];
+      const sole = feetOf(body, [ankle]).reduce((a, v) => (v.y < a.y ? v : a));
+      expect(hips - sole.y, side).toBeGreaterThan(0.15);
+      expect(hips - sole.y, side).toBeLessThan(0.2);
+      expect(knee.y - hips, side).toBeCloseTo(0.062, 2);
+      expect(knee.z - SEAT.z, side).toBeCloseTo(0.364, 2);
+      expect(ankle.z - SEAT.z, side).toBeGreaterThan(0.6);
+      const floor = floorUnder(closeUp, sole.x, sole.z, sole.y)!;
+      expect(floor, side).toBeGreaterThan(0.1295);
+      expect(floor, side).toBeLessThan(0.1505);
+      // Nothing of her under the floor where her feet are.
+      expect(Math.min(...body.map((v) => v.y))).toBeGreaterThan(floor);
+    }
+    const seat = facesAt(closeUp, SEAT.x, SEAT.z).filter((f) => f.y < SEAT.y - 0.08).at(-1)!.y;
+    expect(seat).toBeGreaterThan(0.1895);
+    expect(seat).toBeLessThan(0.2005);
+    expect(seat - floorUnder(closeUp, SEAT.x, SEAT.z + 0.85, 0.3)!).toBeGreaterThan(0.04);
     // Her head under the roof where it is.
     const top = body.reduce((a, v) => (v.y > a.y ? v : a));
     const roof = surfacesAt(top.x, top.z).at(-1)!;
     expect(top.y).toBeLessThan(roof);
-    // Her feet out ahead of her hips by most of her legs, on the floor.
-    for (const side of ["L", "R"]) {
-      const foot = at(bone(scene, 1, `${side}_Foot`));
-      expect(foot.z - SEAT.z).toBeGreaterThan(0.6);
-      expect(foot.y).toBeGreaterThan(floor);
-      expect(foot.y).toBeLessThan(floor + 0.15);
+  });
+
+  // G-1557: her heel 17.5 cm under her hips stood 3.8 cm in the Kozioł's toe board and 8 cm in the Porsche's, 2-8 cm under
+  // the floors of the Kozioł and the Datsun (0.21 m). Every cabin on its own body, its height over a car's (`rise`).
+  it("drive: the heroine's and a hijacked car's driver's feet over the floor of every cabin she drives, ahead of its toe board, their knees out of its dashboard (G-1557)", { timeout: 60000 }, async () => {
+    const who = [...HEROINE, ...drivers()];
+    const { scene } = await seatToRead("drive", who);
+    const cabins = seatCabins();
+    const found: string[] = [];
+    for (const [id] of who) {
+      const body = skinned(scene.meshes.filter((m) => m.name.startsWith(`e${id}-`) && m.getTotalVertices() > 0 && m.isEnabled()));
+      const feet = feetOf(body, ["L", "R"].map((s) => at(bone(scene, id, `${s}_Foot`))));
+      const knees = ["L", "R"].map((s) => at(bone(scene, id, `${s}_LowerLeg`)));
+      const legs = body.filter((v) => knees.some((k) => Vector3.Distance(v, k) < 0.15));
+      for (const { name, template, seat, rise } of cabins) {
+        const deepest = (vs: Vector3[]) => Math.max(0, ...vs.map((v) => depthIn(template, v.x - SEAT.x + seat.x, v.y + rise, v.z - SEAT.z + seat.z)));
+        const [inFloor, inDash] = [deepest(feet), deepest(legs)];
+        if (inFloor > 0 || inDash > 0) found.push(`e${id} ${name}: feet ${inFloor.toFixed(3)}, knees ${inDash.toFixed(3)} deep`);
+      }
+    }
+    expect(found).toEqual([]);
+    // Their floors and seats as the decision's: 0.13-0.15 m under her feet, 0.19-0.20 m under her hips.
+    for (const { name, template, seat, rise } of cabins) {
+      const floor = floorUnder(template, seat.x, seat.z + 0.85, rise + 0.3)! - rise;
+      const cushion = facesAt(template, seat.x, seat.z).filter((f) => f.y < seat.y - 0.08).at(-1)!.y - rise;
+      expect([name, floor > 0.1295 && floor < 0.1505, cushion > 0.1895 && cushion < 0.2005]).toEqual([name, true, true]);
     }
   });
 
