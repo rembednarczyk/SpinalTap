@@ -5124,6 +5124,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #1900 (fałszywe trafienie skanu: tabliczka liczona modelem bliskim zamiast bakeDecal; gra poprawna); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine (renderer, facade), tools/osm-import
 - Klucze skanu: prop-in-cornice czechowka-0-0 299,232; prop-in-cornice czechowka-0-2 209,680; prop-in-cornice czechowka-0-2 248,734; prop-in-cornice czechowka-1-0 410,228; prop-in-cornice czechowka-1-1 456,507; prop-in-cornice krakowskie-1-0 45,-198; prop-in-cornice niecala-0-0 -190,336; prop-in-cornice niecala-1-0 93,353; prop-in-cornice podzamcze-0-1 527,489; prop-in-cornice podzamcze-0-2 692,622; prop-in-cornice podzamcze-1-2 855,623; prop-in-cornice podzamcze-1-2 790,732; prop-in-cornice podzamcze-1-2 828,735; prop-in-cornice podzamcze-1-2 843,739; prop-in-cornice stare-miasto-0-1 538,66; prop-in-cornice stare-miasto-1-1 669,77; prop-in-cornice stare-miasto-1-1 660,93; prop-in-cornice stare-miasto-1-1 662,96; prop-in-cornice stare-miasto-1-1 666,101; prop-in-cornice stare-miasto-1-1 680,118; prop-in-cornice stare-miasto-1-1 623,138
+- Na chopina-fix pełny skan znajduje prop-in-cornice chopina-1-0 -317,-223 (tabliczka domu w cokole w67884891). Sprawdzić po scaleniu #1900 (wysokość wg wariantu); jeśli zostanie, osobny glitch.
 
 ### G-1688 Neon SAKE dolną krawędzią w cokole w66286362 (Stare Miasto)
 - Ważność: S4 · Zasięg: 1 klucz: prop-in-cornice stare-miasto-0-0 559,-85, 8 próbek
@@ -5137,6 +5138,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: glitch-scan.test.ts: 'finds no new place of kerb-gap-bare' padł na timeout 20 s w dwóch PR-ach (20381 ms i 20575 ms), na shardzie, na którym frontage-bare trwa 15,6–16 s. Na main ten sam test 12,5 s. Test powyżej 75% limitu na wolnym runnerze łamie regułę limitów; przyspieszyć kontrolę (indeks przestrzenny, wspólne liczenie z frontage-bare) bez podnoszenia limitu. Sprawdzić, czy wzrost z 12,5 s nie pochodzi z ostatnich zmian kafli.
 - Status: zgłoszone
 - Pakiet właściciela: tools/glitch-scan
+
+### G-1690 Radiowóz stojący 4 m przed wlotem Grafa w Turystyczną: drugi mija go o 0,95 m (police-chase seed 2)
+- Ważność: S2 · Zasięg: policja na mapie z Chopiną
+- Opis: Po scaleniu main do chopina-fix (#1881) test police-chase 'three cars at heat 3 (seed 2)' pada stale: worst 0,91 m przy wymaganym > 5. Radiowóz …004 czeka na Turystycznej (#95, 376 m), bo …005 przecina mu drogę (side 5), ale stoi 4 m przed miejscem, gdzie Grafa wpada w Turystyczną (380 m); …005 mija go z 9,6 m/s w odległości 0,95 m (tylko SIDE_ROOM). Przechodzi bez besideRoom (G-1597, #1880). Przyczyna: G-1597 wobec czasów dojazdu na mapie z Chopiną. Logi $S/1881m-*.
+- Status: w naprawie (#1881)
+- Pakiet właściciela: sim
+
+### G-1691 Rekwizyt w futrynie drzwi na kaflu Chopiny (w55896992)
+- Ważność: S3 · Zasięg: chopina-0-1
+- Opis: Pełny skan na chopina-fix po scaleniu main: nowy klucz prop-in-door-frame chopina-0-1 -406,2 (w55896992). Padał już w CI gałęzi przed scaleniem.
+- Status: w naprawie (#1881)
+- Pakiet właściciela: osm-import
+- Klucze skanu: prop-in-door-frame chopina-0-1 -406,2
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
