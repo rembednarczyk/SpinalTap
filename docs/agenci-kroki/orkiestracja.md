@@ -19,7 +19,7 @@ pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
 ```
 - Uruchamiasz w swoim checkoucie (repo bieżącego katalogu). Bieżącego ani głównego worktree skrypt nie usuwa.
 - Kod 3: CI na head nie jest całe `success` albo `skipped`. Lista pokazuje nazwę, status i wynik. Brak check-runs też daje kod 3.
-- Kod 4: PR sam zmienia `packages/{sim,engine,app}`, a main ruszył tam od scalenia. Wtedy `pnpm handoff` (scala main) i czekasz na nowe CI (lekcja 10.12 o kaskadzie CI). PR samych docs i narzędzi scala się bez tej kontroli (decyzja użytkownika 12.12).
+- Kod 4: PR zmienia `packages/{sim,engine,app,core}`, a main od scalenia zmienił plik, który zmienia też PR, albo plik wrażliwy tego samego rodzaju: mapy i tablice generowane (gdy PR je zmienia albo `tools/osm-import`), złoty hash (gdy PR zmienia `packages/sim/src`), kontrakty `core`. Wtedy `pnpm handoff` (scala main) i czekasz na nowe CI. Inne ruchy main nie zatrzymują zielonego PR-a; czerwony main po scaleniu: od razu revert tego PR-a (decyzja użytkownika 19.12, wcześniej 12.12 i lekcja 10.12 o kaskadzie CI).
 - Razem z gałęzią PR-a i gałęzią checkoutu worktree skrypt usuwa gałąź harnessu `worktree-<nazwa katalogu>`, jeśli istnieje.
 - Kod 2: PR zamknięty, nie do main albo `origin/<gałąź>` różni się od head PR-a (push po CI).
 - Wynik to jedna linia ze sha scalenia, liczbą zielonych check-runs, usuniętymi worktree i gałęziami. Ostrzeżenia sprzątania idą na stderr i nie zmieniają kodu.

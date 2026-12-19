@@ -10,6 +10,10 @@
  * (G-629), `building:levels` of the map that fit from the foot at `MIN_STOREY` each stay, the
  * plinth cut under them; otherwise the plinth is cut so a storey stands over it, the rest buried
  * in the slope, and the storeys follow the walls over it.
+ *
+ * Each top stays within 1.5 m of the later EVRF scan (`data/gugik/nmpt`): Rybna 13 (w66293276)
+ * took low roofs at y 0.5 from the KRON86 one, where EVRF, LoD1 2024 and the photograph of
+ * 2025-04 have one roof at y 11.5, so it stands by LoD1 again (G-1565).
  */
 import { MIN_STOREY, STOREY } from "./building-tags.ts";
 import type { TagCorrection } from "./corrections.ts";
@@ -27,16 +31,6 @@ export interface SurfaceTop {
 }
 
 export const SURFACE_TOPS: readonly SurfaceTop[] = [
-  {
-    // Rybna 13: LoD1 2024 (e259afc9-5b94-11ee-ac8a-44e5174962da, 16.1 m) put a flat top at y 11.5
-    // over the whole 528 m². NMPT has low roofs at y -0.4..1.8 (p25..p75, 79% of the cells in
-    // NMPT's reach), a yard at the foot and nothing over 8 m but its neighbours' eaves; LoD2 2017
-    // has only the low strip along the north wall (eaves 4.2 m). The photograph agrees with NMPT.
-    id: "w66293276",
-    top: 0.5,
-    reason: "Rybna 13: niskie dachy y 0,5 z NMPT (p25 −0,4, p75 1,8) wobec płaskiego wierzchu y 11,5 z LoD1 16,1 m",
-    ref: "T-269",
-  },
   {
     // Zaułek Panasa, the beer garden Ogródek pod Murami: no height in the map, so the district's
     // three storeys over a 7.1 m plinth, top at y 1.1. NMPT has a flat top at y -8.9..-8.4 (p25..p75),

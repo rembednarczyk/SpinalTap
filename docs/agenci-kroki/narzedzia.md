@@ -479,11 +479,11 @@ Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestr
 ```text
 Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
 Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
-Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main nie ruszył
-  w packages/{sim,engine,app} od bazy, gdy PR je zmienia.
+Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main od bazy nie zmienił
+  plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
-Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
+Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba.
 ```
 
 ## pnpm ci:wait
