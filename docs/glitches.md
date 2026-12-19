@@ -605,7 +605,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: kontrola skanu `old-town-ring-cuts-block` 22 → 0 przy `outside-ring-in-old-town` (adresy Królewskiej, Podwala, Kowalskiej, Lubartowskiej, Noworybnej w obrysie) = 0; `lamp-road-in-old-town` = 0
 
 ### G-272 Miedziane zwieńczenia wież (`building:colour=green`) rysowane miętowym tynkiem
-- Status: zgłoszone (2.11, kurator, przegląd PR #237; T-143)
+- Status: w naprawie (glitch-fixer, fix/g272-miedz-wiez); wcześniej: zgłoszone (2.11, kurator, przegląd PR #237; T-143)
 - Ważność: S4 (rozpoznawalny punkt orientacyjny, widoczny z daleka, ale mały element) · Zasięg: 3 części: Wieża Trynitarska w618268118 (50–55 m) i w617763432 (55–60 m), wieża Ratusza w619138854 · Koszt: mały
 - Gdzie: Stare Miasto (591,3; −147,3), Krakowskie (415,0; −79,3)
 - Dowód: od #237 `mappedWall` (`packages/engine/src/renderer/mapcity/facade-style.ts`) zamienia nasycony kolor z mapy na pastel i bierze najbliższy tynk: `green` → #a9c2a8, z jasnymi tynkowymi gzymsami (`lighten`). W OSM te części mają też `roof:colour=green` i nie mają `building:material`; w rzeczywistości to blacha miedziana z patyną (wiedza ogólna, zdjęcia niepotwierdzone: Commons 429)
