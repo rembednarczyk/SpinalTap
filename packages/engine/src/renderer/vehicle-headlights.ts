@@ -194,7 +194,11 @@ export class VehicleHeadlights {
       const near = Math.hypot(p.x - f.eye.x, p.z - f.eye.z) <= f.reach;
       const covered = near && this.roofOver !== null && this.roofOver(p.x, p.y + 1.6, p.z);
       stepHeadlights(s, darknessAt(this.daylight, covered), s.shift, first ? null : f.dt);
-      if (s.level <= 0.005 || !near) continue;
+      if (s.level <= 0.005 || !near) {
+        // Back in reach (or lit again) its grade is read anew, not eased from where it left.
+        s.grade = null;
+        continue;
+      }
       // The road's grade eased in time: where it is read off changes (a deck's end, the map's edge) without a jump (G-1684).
       s.grade = easeGrade(s.grade ?? 0, gradeOf(car.transform, f.groundAt), s.grade === null ? null : f.dt);
       lit.push({ id: car.id, transform: car.transform, lamps: car.lamps, width: car.width, level: s.level, grade: s.grade });

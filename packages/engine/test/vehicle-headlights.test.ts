@@ -147,31 +147,37 @@ describe("the cars' headlights", () => {
 });
 
 /**
- * A car driving north (+z) at 14 m/s in steps of 0.25 m, by night, past `road` (its height under the car, `surface`
- * where its lights must stay over it): its pool's corners and beams each step, and the pool's rise along it (its grade).
+ * A car driving north (+z) on its lane at `x0` at 14 m/s in steps of 0.25 m, by night, past `road` (its height under the
+ * car, `surface` where its lights must stay over it): its pool's corners and beams each step, the pool's rise along it
+ * (its grade) and its corners' heights over the car from one step to the next.
  */
-const drive = (road: (z: number) => number, groundAt: GroundAt, surface: (z: number) => number | null, from: number, to: number, slack = -0.02) => {
+const drive = (road: (z: number) => number, groundAt: GroundAt, surface: (x: number, z: number) => number | null, from: number, to: number, slack = -0.02, x0 = 0) => {
   const lights = new VehicleHeadlights(new Scene(new NullEngine()), 1, null, null);
   lights.setDaylight(0);
   const out = lights.vertices;
   const p = (v: number) => [out.positions[v * 3]!, out.positions[v * 3 + 1]!, out.positions[v * 3 + 2]!] as const;
   const grades: number[] = [];
   let under = 0;
+  let corners: number[] = [];
+  let cornerJump = 0;
   for (let z = from; z <= to; z += 0.25) {
-    const transform = { position: { x: 0, y: road(z), z }, yaw: 0, pitch: 0, speed: 14 };
+    const transform = { position: { x: x0, y: road(z), z }, yaw: 0, pitch: 0, speed: 14 };
     lights.update([{ id: 7, transform, lamps: [{ x: -0.6, y: 0.65, z: 2 }, { x: 0.6, y: 0.65, z: 2 }], width: 1.82 }], {
       eye: { x: 0, y: 3, z: z - 6 }, dt: z === from ? null : 0.25 / 14, max: 1, reach: 90, fog: 0, groundAt, chased: null, indoors: false,
     });
     // The pool's corners (2 × 72 on) and every vertex of both beams over the surface where it is known.
     for (let v = 0; v < 2 * 72 + 4; v++) {
-      const [, y, vz] = p(v);
-      const h = surface(vz);
+      const [vx, y, vz] = p(v);
+      const h = surface(vx, vz);
       if (h !== null && y < h - slack - 1e-6) under++;
     }
     grades.push((p(2 * 72 + 2)[1] - p(2 * 72 + 1)[1]) / POOL_LENGTH);
+    const now = [0, 1, 2, 3].map((i) => p(2 * 72 + i)[1] - transform.position.y);
+    if (z > from) cornerJump = Math.max(cornerJump, ...now.map((y, i) => Math.abs(y - corners[i]!)));
+    corners = now;
   }
   const steps = grades.slice(1).map((g, i) => Math.abs(g - grades[i]!));
-  return { under, jump: Math.max(...steps) };
+  return { under, jump: Math.max(...steps), cornerJump };
 };
 
 describe("the cars' headlights on a bridge's approach and at the map's edge (G-1684)", () => {
@@ -189,14 +195,32 @@ describe("the cars' headlights on a bridge's approach and at the map's edge (G-1
   it("follows the drawn ground's bumps under the beams, not the grade's plane alone (G-1683)", () => {
     // Waves of 0.3 m every 25 m along the road: off the 12 m grade's plane by up to some 0.4 m.
     const ground = (z: number) => 0.3 * Math.sin(0.25 * z);
-    const { under } = drive(ground, (_x, z) => ground(z), ground, -20, 20, 0.1);
+    const { under } = drive(ground, (_x, z) => ground(z), (_x, z) => ground(z), -20, 20, 0.1);
     expect(under, "vertices more than 0.1 m under the ground").toBe(0);
   });
 
   it("eases the grade where the map's terrain ends (null) instead of jumping to level", () => {
     // Up a 10% grade; past z 5 the map knows no ground.
     const slope = (z: number) => 0.1 * z;
-    const { jump } = drive(slope, (_x, z) => (z > 5 ? null : slope(z)), (z) => (z > 5 ? null : slope(z)), -20, 10);
+    const { jump } = drive(slope, (_x, z) => (z > 5 ? null : slope(z)), (_x, z) => (z > 5 ? null : slope(z)), -20, 10);
     expect(jump).toBeLessThan(0.01);
+  });
+
+  it("keeps a car's lights on a lane of a narrow bridge over the deck, its valley beside it too, without a jump", () => {
+    // Road bridges in the data are 8.4-13.1 m wide: a car on a lane (x0 ±1.75) lights past the deck's edge, where the
+    // valley under and beside it falls by 10-50% from the abutment at z 2 (the verifier's probe, round 3 of #1894).
+    const worst = { under: 0, cornerJump: 0, at: "" };
+    for (const half of [3.5, 4, 5, 6])
+      for (const slope of [0.1, 0.2, 0.3, 0.5])
+        for (const x0 of [-1.75, 0, 1.75]) {
+          const decks = new Decks();
+          decks.add(1, [{ x: -half, z: 2 }, { x: half, z: 2 }, { x: half, z: 80 }, { x: -half, z: 80 }], { a: { x: 0, y: 0, z: 2 }, b: { x: 0, y: 0, z: 80 } });
+          const terrain = (_x: number, z: number) => (z < 2 ? 0 : -Math.min(8, slope * (z - 2)));
+          const deck = (x: number, z: number) => (z >= 2 && Math.abs(x) <= half ? 0 : null);
+          const r = drive(() => 0, roadHeight(decks, terrain), deck, -10, 30, -0.02, x0);
+          if (r.under > worst.under || r.cornerJump > worst.cornerJump) Object.assign(worst, { under: Math.max(worst.under, r.under), cornerJump: Math.max(worst.cornerJump, r.cornerJump), at: `half ${half}, slope ${slope}, x0 ${x0}` });
+        }
+    expect(worst.under, `vertices under the deck (${worst.at})`).toBe(0);
+    expect(worst.cornerJump, `the pool's corner from step to step (${worst.at})`).toBeLessThan(0.3);
   });
 });

@@ -139,11 +139,15 @@ const GRADE_MAX = 0.3;
  * Where the road under a car's beams and pool is read (m): ahead of its middle and across it, a grid the vertices'
  * heights are interpolated in. The drawn ground is the terrain's drape (`DRAPE_GRID` 2.5 m), not a plane: off a plane by
  * a few decimetres it cut the beams with a sharp line again (G-1683). A sample off the row before by more than
- * ROAD_MATCH and a 20% grade is not the car's road (a valley beside a deck's end, a wall): the row before carried on.
+ * ROAD_MATCH and a 20% grade is not the car's road (a valley beside a deck's end, a wall): the row before carried on,
+ * eased in up to twice that.
  */
 const ROAD_ALONG = [0, 5, 10, 15, 20, 26] as const;
 const ROAD_ACROSS = [-3.5, 0, 3.5] as const;
 const ROAD_MATCH = 1;
+
+/** 1 up to `limit`, easing to 0 at twice it. */
+const ease = (d: number, limit: number): number => Math.max(0, Math.min(1, 2 - d / limit));
 
 /**
  * The road's height under a point of a car's lights: the grade's plane (`grade`), bent to the ground read on the grid
@@ -156,7 +160,8 @@ export const roadUnder = (t: Transform, grade: number, groundAt: GroundAt | null
   const plane = (a: number) => y0 + grade * a;
   if (!groundAt) return (x, z) => plane((x - x0) * s + (z - z0) * c);
   const here = groundAt(x0, z0, y0);
-  const lift = here !== null && Math.abs(y0 - here) <= GRADE_MATCH ? y0 - here : 0;
+  // The car over its road (a carriageway's lift), eased out past GRADE_MATCH: no jump as the ground under it changes.
+  const lift = here === null ? 0 : (y0 - here) * ease(Math.abs(y0 - here), GRADE_MATCH);
   // A sample the ground does not give (the map's edge, a valley) carries on from the row before along the plane's grade:
   // as the edge moves past the samples, the road under the lights does not jump (G-1684).
   const rows: number[][] = [];
@@ -168,9 +173,10 @@ export const roadUnder = (t: Transform, grade: number, groundAt: GroundAt | null
         // Off the row before (the car's height first) by more than a 20% grade's rise is not its road.
         const carried = prev ? (prev[k] ?? plane(a)) + step : y0;
         const h = groundAt(x0 + s * a + c * b, z0 + c * a - s * b, carried);
+        if (h === null) return carried;
+        // Eased out from the limit to twice it, not cut: a sample near it does not switch between frames.
         const before = prev ? (prev[k] ?? y0) : y0;
-        if (h !== null && Math.abs(h + lift - before) <= ROAD_MATCH + 0.2 * (a - (ROAD_ALONG[r - 1] ?? 0))) return h + lift;
-        return carried;
+        return carried + (h + lift - carried) * ease(Math.abs(h + lift - before), ROAD_MATCH + 0.2 * (a - (ROAD_ALONG[r - 1] ?? 0)));
       }),
     );
   }
