@@ -20,6 +20,8 @@ export interface VehicleViewsDeps extends Omit<FleetDeps, "closeUps"> {
   readonly roofOver?: (x: number, y: number, z: number) => boolean;
   /** Sets or clears a point light of the shader's slots (ADR-0047): the one ahead of the chased or nearest lit car. */
   readonly light?: (key: string, l: PointLightDef | null) => void;
+  /** The road's height under a point (the map's terrain): the beams and pools follow its grade (G-1684). */
+  readonly groundAt?: (x: number, z: number) => number | null;
   /** The scene's fog density now: the beams fade into it. */
   readonly fog?: () => number;
 }
@@ -138,6 +140,7 @@ export class VehicleViews {
       max: HEADLIGHT_CARS[this.deps.quality],
       reach: VEHICLE_LOD[this.deps.quality].near,
       fog: this.deps.fog?.() ?? 0.02,
+      groundAt: this.deps.groundAt ?? null,
       chased: this.deps.chase?.() ?? null,
     });
   }

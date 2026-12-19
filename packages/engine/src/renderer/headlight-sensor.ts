@@ -16,6 +16,11 @@ export const THRESHOLD_SPREAD = 0.05;
 /** Seconds of the start's flash and dip, and of the fading out (PodRcr's SWITCH_ON, SWITCH_OFF). */
 export const SWITCH_ON = 0.32;
 export const SWITCH_OFF = 0.25;
+/**
+ * Seconds a beam stays on at least once on (G-1684): a roof's dark is all or nothing, so a car through a short gate's
+ * passage by day would blink; an automatic light switch holds the lights a few seconds after the dark has gone.
+ */
+export const MIN_ON = 3;
 
 /** How dark it is at a car: the night's or the roof's over it (1 under a roof), the darker. */
 export const darknessAt = (daylight: number, covered: boolean): number => (covered ? 1 : Math.max(0, Math.min(1, 1 - daylight)));
@@ -52,11 +57,12 @@ export const startLevel = (since: number): number => {
 
 /**
  * Moves a car's beam `dt` seconds on at a `dark` (`darknessAt`) with its threshold `shift` (`thresholdShift`): on past
- * HEADLIGHTS_ON + shift, off below HEADLIGHTS_OFF + shift, the level after the start or fading. A null `dt` (the
+ * HEADLIGHTS_ON + shift, off below HEADLIGHTS_OFF + shift but not before MIN_ON seconds on, the level after the start or
+ * fading. A null `dt` (the
  * reference frame, a frozen world) settles it at once: whole or out, as the light slots settle (G-030). Returns the state.
  */
 export const stepHeadlights = (s: HeadlightState, dark: number, shift: number, dt: number | null): HeadlightState => {
-  const want = s.on ? dark > HEADLIGHTS_OFF + shift : dark > HEADLIGHTS_ON + shift;
+  const want = s.on ? dark > HEADLIGHTS_OFF + shift || (dt !== null && s.since < MIN_ON) : dark > HEADLIGHTS_ON + shift;
   if (want !== s.on) {
     s.on = want;
     s.since = 0;

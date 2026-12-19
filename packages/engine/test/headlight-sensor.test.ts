@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   HEADLIGHTS_OFF,
   HEADLIGHTS_ON,
+  MIN_ON,
   SWITCH_OFF,
   SWITCH_ON,
   THRESHOLD_SPREAD,
@@ -25,8 +26,8 @@ describe("headlight sensor", () => {
     expect(s.on).toBe(false);
     stepHeadlights(s, 0.41, 0, 0.1);
     expect(s.on).toBe(true);
-    // Between the two thresholds it holds what it was.
-    stepHeadlights(s, 0.3, 0, 0.1);
+    // Between the two thresholds it holds what it was (past its least time on).
+    stepHeadlights(s, 0.3, 0, MIN_ON);
     expect(s.on).toBe(true);
     stepHeadlights(s, 0.24, 0, 0.1);
     expect(s.on).toBe(false);
@@ -62,12 +63,23 @@ describe("headlight sensor", () => {
     const whole = levels.findIndex((l) => l === 1);
     expect((whole + 1) * 0.02).toBeCloseTo(SWITCH_ON, 1);
     expect(levels.at(-1)).toBe(1);
+    stepHeadlights(s, 1, 0, MIN_ON);
     // Off: down by dt / SWITCH_OFF each step, out after SWITCH_OFF.
     stepHeadlights(s, 0, 0, 0.1);
     expect(s.on).toBe(false);
     expect(s.level).toBeCloseTo(1 - 0.1 / SWITCH_OFF);
     stepHeadlights(s, 0, 0, SWITCH_OFF);
     expect(s.level).toBe(0);
+  });
+
+  it("stays on at least 3 s: a car through a short gate's passage by day does not blink (G-1684)", () => {
+    const s = headlightsOff();
+    // Under the roof for 1 s, out in the sun again.
+    for (let t = 0; t < 1; t += 0.1) stepHeadlights(s, 1, 0, 0.1);
+    for (let t = 0; t < 1.5; t += 0.1) stepHeadlights(s, 0, 0, 0.1);
+    expect(s).toMatchObject({ on: true, level: 1 });
+    for (let t = 0; t < 1; t += 0.1) stepHeadlights(s, 0, 0, 0.1);
+    expect(s.on).toBe(false);
   });
 
   it("settles at once in the reference frame (no dt)", () => {
