@@ -5092,6 +5092,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Klucze skanu: prop-in-cornice krakowskie-0-1 -123,59; prop-in-cornice podzamcze-0-0 623,201; prop-in-cornice podzamcze-1-2 873,723
 - 19.12 weryfikator: klucz krakowskie-0-1 -123,59 (cctv) liczony na modelu proceduralnym, może być artefaktem skanu; potwierdzić w etapie 2 G-1672
 - G-1672 etap 2 (fc544424): kolizja potwierdzona na modelu z street-props.glb: maszt kamery (-122.9, 59.0) w gzymsie kordonowym w55897069, y 2,44..2,59 (924 próbki). Skan piecze teraz model z pliku.
+- PR #1900 (G-1687): klucz podzamcze-0-0 623,201 znika (tabliczka liczona jak w grze). Zostaje podzamcze-1-2 873,723: tabliczka na prawdziwej wysokości w gzymsie w1097554230, do sprawdzenia.
 
 ### G-1681 Tablica z nazwą budynku w ościeżu drzwi (Podzamcze 852,373)
 - Ważność: S4 · Zasięg: tablica w458298770 w futrynie drzwi 853.4,372.3
@@ -5139,7 +5140,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1687 Tabliczki numeru w cokole budynków na stoku (21 miejsc): pas cokołu rośnie z bazą budynku
 - Ważność: S4 · Zasięg: 21 kluczy prop-in-cornice: Stare Miasto 7, Podzamcze 6, Czechówka 5, Niecała 2, Krakowskie 1
 - Opis: Skan G-1672 etap 2 (cokół jako bryła, plinthBand jak w rendererze). Na stoku baza budynku leży 2–3 m nad stopą, a cokół sięga do bazy + 0,55 m, więc obejmuje tabliczkę house-plate wiszącą ok. 2,2 m nad ulicą (np. w66293199: stopa -3,30, baza -1,10, tabliczka -0,84..-0,60). Jedna przyczyna: wysokość tabliczki liczona od ulicy, a cokół od bazy (albo odwrotnie). Wyglądu w przeglądarce nie sprawdzono.
-- Status: zgłoszone
+- Status: w PR #1900 (fałszywe trafienie skanu: tabliczka liczona modelem bliskim zamiast bakeDecal; gra poprawna); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine (renderer, facade), tools/osm-import
 - Klucze skanu: prop-in-cornice czechowka-0-0 299,232; prop-in-cornice czechowka-0-2 209,680; prop-in-cornice czechowka-0-2 248,734; prop-in-cornice czechowka-1-0 410,228; prop-in-cornice czechowka-1-1 456,507; prop-in-cornice krakowskie-1-0 45,-198; prop-in-cornice niecala-0-0 -190,336; prop-in-cornice niecala-1-0 93,353; prop-in-cornice podzamcze-0-1 527,489; prop-in-cornice podzamcze-0-2 692,622; prop-in-cornice podzamcze-1-2 855,623; prop-in-cornice podzamcze-1-2 790,732; prop-in-cornice podzamcze-1-2 828,735; prop-in-cornice podzamcze-1-2 843,739; prop-in-cornice stare-miasto-0-1 538,66; prop-in-cornice stare-miasto-1-1 669,77; prop-in-cornice stare-miasto-1-1 660,93; prop-in-cornice stare-miasto-1-1 662,96; prop-in-cornice stare-miasto-1-1 666,101; prop-in-cornice stare-miasto-1-1 680,118; prop-in-cornice stare-miasto-1-1 623,138
 
