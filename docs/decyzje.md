@@ -423,3 +423,9 @@ Dane 19.12: 129 przebiegów CI, kolejka do runnera mediana 0 min (p90 0), czas m
 
 ## Strażniki wtop (19.12)
 Po wtopach 19.12 (łańcuch G-1501…G-1509 i G-1609 gotowe na gałęziach bez PR-a, kopie skryptów ze scratchpada zamiast repo, główny checkout na starym commicie, jednostronny test G-1517, 5 rund łatek reflektorów) użytkownik przyjął trzy strażniki: (1) `pnpm round` wypisuje porzuconą pracę (gałęzie bez PR-a starsze niż 2 h, glitche „w naprawie” bez numeru PR); (2) hook PreToolUse w `.claude/settings.json` repo blokuje wywołania kopii skryptów ze scratchpada i ostrzega, gdy checkout jest za origin/main; (3) każda lekcja wskazuje strażnika, a weryfikator sprawdza progi testów w obie strony; po 2. rundzie NIE PRZYJĘTE tej samej klasy wady orkiestrator pyta użytkownika o zmianę podejścia.
+
+## ADR-0134 etap 1: pochylenie aut osobnym etapem (19.12)
+Plama sztywno przy aucie odstaje od drogi na zmianie spadku (8%: 0,68 m, garb chowa ją częściowo pod jezdnię), bo auta ruchu nie mają pochylenia (sim go nie wysyła, nadwozie też jest poziome). Użytkownik: „Etap 1 teraz, pochylenie osobno”. Odstawanie to znane ograniczenie etapu 1; pochylenie aut ruchu z sim (kontrakt, ADR) jako następny etap, poprawi naraz nadwozie i światło.
+
+## G-1517 runda 3: niedopałki osobnym modelem (19.12)
+Drugie NIE PRZYJĘTE tej samej klasy (zawis nad brukiem): wyjątek 9 cm koca Placu Zamkowego obejmował niedopałki (7,5–8,5 cm). Użytkownik: „Niedopałki osobnym modelem”. Niedopałki i kubek jako osobny model drapowany z progiem 3 cm, wyjątek tylko dla tkaniny.
