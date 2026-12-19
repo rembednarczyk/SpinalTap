@@ -4964,7 +4964,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
 - Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.
-- Status: potwierdzone
+- Status: w naprawie (glitch-fixer 19.12); wcześniej: potwierdzone
 - Pakiet właściciela: app / e2e
 - Agent #1854 18.12: waitForGame (limit 60 s) pada lokalnie na main i wielu gałęziach, tytuł gotowy po 68-92 s przy obciążeniu (load do 45).
 
@@ -5052,6 +5052,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: scan:tiles -2_-1 -1_0 wywraca 3 rodzaje contract-* błędem no chunk podwale-1-1 among the chunks given: CORE_DISTRICTS w tools/glitch-scan/src/scan-tiles.ts nie ma dzielnicy podwale. Z kaflami Podwala (3_-1, 4_-1, 3_0, 4_0) przechodzą, bez nowych kluczy. Znalezione przez chopina-fix r5.
 - Status: zgłoszone
 - Pakiet właściciela: tools
+- Naprawa 19.12: contract-* tworzą Simulation nad WORLD_CHUNKS, a plan gruntu wskazuje chunk każdego pomostu (podwale-1-1 w 4_0, czechowka-0-1 w 0_1); PLANNED_CHUNKS z GROUND_PLAN_TABLE, loadTiles zawsze wczytuje ich kafle. Pełny skan 7025 → 7025 kluczy. Dowód, mutacje 4/4, bramki 7/7. Bez weryfikatora (narzędzie).
 
 ### G-1610 Zdrowa Seki na postoju celuje kilka stopni obok celu
 - Ważność: S4 · Zasięg: postać gracza i NPC, celowanie na postoju
