@@ -5010,6 +5010,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (orto)
 
+### G-1618 removeCollinear w chunkGround usuwa wierzchołki w kolejności pierścienia: paski 1-2 cm gołej ziemi między jezdnią a chodnikiem
+- Ważność: S4 · Zasięg: cała mapa, kerb-gap-bare (baza ok. 1058 kluczy)
+- Opis: chunkGround usuwa wierzchołki prawie współliniowe (eps 0,02 m) po kolei w porządku pierścienia. Jezdnia i chodnik o wspólnym wierzchołku po zaokrągleniu do 0,1 m tracą go różnie (np. Probostwo w85577844: jezdnia 0,026 m od cięciwy zostaje, chodnik 0,018 usunięty) i zostaje pasek 0,01-0,02 m. Próba usuwania od najmniejszego odchylenia: kerb-gap-bare 1058 → 910, ale +5 nowych i po kilka w ground-strip-gap, sidewalk-width-jump, lawn-strip, paving-coplanar. Znalezione przy scalaniu #1847.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

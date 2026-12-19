@@ -292,3 +292,7 @@ Stałe decyzje użytkownika o sposobie pracy zespołu agentów i o produkcie. Cz
 
 ## G-1594 dołączona do PR #1875 (18.12)
 Użytkownik: „Dołącz do #1875”. Gałąź fix/g1594-chod-rannej (chód i celowanie rannej, z G-1608) po rundzie 5 i weryfikacji scalamy do fix/g1593-bieg-piesci. Konflikt w body-pose.ts (stateOf, wywołanie, suma warstw) rozwiązujemy mechanicznie (move + fightStill); weryfikator sprawdza wynik scalenia. Oba zgłoszenia z gry idą jednym PR-em, bez nowego miejsca w limicie 8.
+
+### #1847 luka krawężnika na Probostwie (tryb nocny, 19.12)
+- Pytanie: po scaleniu main do #1847 (G-1350) stara luka kerb-gap-bare przesunęła się o ok. 10 m (dwa klucze 450..460 → 440..450 na kaflu 1_1). Przyczyna w removeCollinear dla całego miasta, poza zakresem PR.
+- Wybór (rekomendowany, tryb nocny): zamiana kluczy w bazie skanu tylko pod warunkiem, że liczba kerb-gap-bare nie rośnie względem main i stare klucze znikają; naprawa removeCollinear jako osobny glitch G-1618.
