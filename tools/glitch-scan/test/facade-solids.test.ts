@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type StreetPropItem, doorLayout, doorVariant } from "../../../packages/core/src";
 import { type P2, cleanRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
+import { bakeDecal } from "../../../packages/engine/src/renderer/mapcity/decal-models";
 import { bake, toWorld } from "../../../packages/engine/src/renderer/mapcity/prop-batch";
 import { PLINTH_BAND } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { DOOR_FRAME, doorSurround } from "../../../packages/engine/src/renderer/mapcity/prop-door";
@@ -199,16 +200,20 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       expect(plinthShells([c.frames[withDoor]!], c.name)).toEqual([]);
     });
 
-    it("finds the house number at (538.3, 66.4) in w66293199's plinth band, 2.2 m over the street where the slope lifts the band", () => {
+    it("bakes a house number at its own lift as the prop blocks do (`bakeDecal`): (538.3, 66.4) over w66293199's plinth band on the slope (G-1687)", () => {
       const c = cityTrim();
       const at = c.frames.findIndex((_, i) => c.name(i) === "w66293199");
       const plate = Object.values(WORLD_STREET_PROPS)
         .flat()
         .filter((p) => p.prop === "house-plate" && Math.hypot(p.x - 538.3, p.z - 66.4) < 0.5);
+      expect(plate).toHaveLength(1);
+      const drawn = new MeshSink();
+      bakeDecal(drawn, toWorld(plate, { x: 0, y: 0, z: 0 })[0]!);
+      const [piece] = wallFurniturePieces(plate, scanProps());
+      expect(piece!.points).toEqual(meshPoints(drawn));
       const shells = plinthShells([c.frames[at]!], () => "w66293199");
-      const hits = piecesInSolids(wallFurniturePieces(plate), trimSolids(shells, "plinth"), shells.map((s) => s.ring));
-      expect(hits.map((h) => `${h.building} ${h.part}`)).toEqual(["w66293199 plinth"]);
-      expect(hits[0]!.low).toBeGreaterThan(plate[0]!.y + 2);
+      expect(piecesInSolids(wallFurniturePieces(plate), trimSolids(shells, "plinth"), shells.map((s) => s.ring))).toEqual([]);
+      expect(Math.min(...piece!.points.map((q) => q[1]))).toBeGreaterThan(shells[0]!.bands[0]!.top);
     });
 
     it("reads Nowy Ratusz's balcony over its portico", () => {
