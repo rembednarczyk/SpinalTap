@@ -22,7 +22,7 @@ describe("stop signs by the kerb (BDOT10k stage 2)", () => {
   const near = (a: Pt, b: Pt, r: number) => Math.hypot(a.x - b.x, a.z - b.z) < r;
 
   it("give every stop of the map exactly one sign within reach", () => {
-    expect(stops.length).toBe(31);
+    expect(stops.length).toBe(33);
     const wrong = stops.flatMap((s) => {
       const n = signs.filter((g) => near(g, s.at, SIGN_REACH)).length;
       return n === 1 ? [] : [`${s.id} ${s.name}: ${n}`];
@@ -33,7 +33,7 @@ describe("stop signs by the kerb (BDOT10k stage 2)", () => {
   it("stand the added signs on the pavement by the kerb, out of the zebras' mouths and the walls", () => {
     // The plan's signs stand on their OSM nodes; the others are the rule's.
     const added = signs.filter((g) => !stops.some((s) => s.id.startsWith("n") && near(g, s.at, 0.2)));
-    expect(added.length).toBe(13);
+    expect(added.length).toBe(15);
     expect(added.filter((g) => !signSpot(site, bands, g))).toEqual([]);
     expect(signs.filter((g) => site.surfaceAt(g) === "road" || site.surfaceAt(g) === "building" || bands.some((b) => inCrossingBand(b, g)))).toEqual([]);
   });
