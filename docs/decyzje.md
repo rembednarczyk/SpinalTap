@@ -367,3 +367,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 
 ### Tablice mapy z dzielnicą Chopina (19.12, użytkownik)
 - Odpowiedź użytkownika: „Tak, przyjmuję tablice Chopiny”. Tablice z commita 3b88513c (kafle -2_-1 i -2_0, mapa 1,36 → 1,49 km², przepisane kafle wszystkich dzielnic jak przy dolinie, Podwalu i Niecałej) wchodzą do PR #1881 po zielonych testach. Porażki testów z danych dzielnicy naprawia agent Lublina bez luzowania progów.
+
+### Taran radiowozu a zapis po ADR-0130 E2 (tryb nocny, 19.12)
+- police-ram po etapie 2 pada, bo auto graczki po odbiciu względem radiowozu zostaje z nim w styku, a ruch nie jest zapisywany (ADR-0050). Opcje: zmiana sceny testu, zapis ruchu przy graczce (zmiana ADR-0050), rozdzielenie brył po zderzeniu w sim. Wybór rekomendowany: rozdzielenie brył po zderzeniu (po odbiciu bryły się nie dotykają, odbicie według mas zostaje), test police-ram bez zmian; zapis ruchu i zmiana sceny testu odrzucone, bo pierwsze to duża zmiana ADR-0050, a drugie chowa rzeczywisty styk po zderzeniu.

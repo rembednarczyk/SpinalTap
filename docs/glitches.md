@@ -5138,6 +5138,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-1656 ADR-0130 E2: po taranie auto graczki zostaje w styku z radiowozem, zapis i wczytanie się rozjeżdżają
+- Ważność: S3 · Zasięg: sim/pojazdy, zapis
+- Opis: police-ram 'saved and loaded just after the crew reported the ramming' pada na gałęzi ADR-0130 E2 (fe31ce06, aff5e0ed): odbicie względem radiowozu zostawia auto przy jego zderzaku, dalej w styku; ruch nie jest zapisywany (ADR-0050), więc po wczytaniu radiowozu nie ma i krok 1 daje inną prędkość (vel.z 7,73 vs 8,47). Na main auto odjeżdżało od radiowozu.
+- Status: w naprawie
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
