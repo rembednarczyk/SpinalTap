@@ -610,9 +610,16 @@ const clearOfBodies = (ctx: SimContext, at: { x: number; z: number; tx: number; 
   return true;
 };
 
-/** Is the place a vehicle would jump back onto its timetable free: no other vehicle as close as `crowded` lets one appear by? */
-const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: { x: number; z: number }): boolean =>
-  [...live.values()].every((o) => o === self || flat(o.position, at) >= o.vehicle.half.l + 9);
+/**
+ * Is the place a vehicle would jump back onto its timetable at `speed` free: no other vehicle as close as `crowded` lets one
+ * appear by, nor one going its way ahead of it within its stopping distance, as the rule of the vehicle ahead brakes it?
+ * Landing at 11 m/s 11 m behind a car stood on Mełgiewska's way off the roundabout, it drove into it (G-1647).
+ */
+const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: Pose, speed: number): boolean => {
+  const reach = self.vehicle.half.l + FOLLOW_GAP + (speed * speed) / (2 * BRAKE);
+  const ahead = (o: Vehicle) => Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz >= MERGE_COS && leaderAt(self, o, at, reach) !== null;
+  return [...live.values()].every((o) => o === self || (flat(o.position, at) >= o.vehicle.half.l + 9 && !ahead(o)));
+};
 
 /**
  * May `v` jump back onto its timetable at `back`, driving there at `speed` (spawn-point validation, as
@@ -624,7 +631,7 @@ const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: { x: n
 const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle, player: Entity | null, back: Pose, speed: number): boolean => {
   const st = v.vehicle;
   const radius = radiusOf(ctx, st);
-  if (watched(ctx, player, v.position, radius) || !freeFor(live, v, back) || !clearOfBodies(ctx, back, st.half, speed)) return false;
+  if (watched(ctx, player, v.position, radius) || !freeFor(live, v, back, speed) || !clearOfBodies(ctx, back, st.half, speed)) return false;
   const y = roadY(ctx, TRAFFIC_ROUTES[st.route]!, back.x, back.z);
   return clearOfCars(ctx, y, back, st.half, speed, BRAKE, STOP_GAP, SIDE_MARGIN) && !watched(ctx, player, { x: back.x, y, z: back.z }, radius);
 };
