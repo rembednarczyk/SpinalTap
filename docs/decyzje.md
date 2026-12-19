@@ -429,3 +429,6 @@ Plama sztywno przy aucie odstaje od drogi na zmianie spadku (8%: 0,68 m, garb ch
 
 ## G-1517 runda 3: niedopałki osobnym modelem (19.12)
 Drugie NIE PRZYJĘTE tej samej klasy (zawis nad brukiem): wyjątek 9 cm koca Placu Zamkowego obejmował niedopałki (7,5–8,5 cm). Użytkownik: „Niedopałki osobnym modelem”. Niedopałki i kubek jako osobny model drapowany z progiem 3 cm, wyjątek tylko dla tkaniny.
+
+## ADR-0134 etap 1: plama z kół, snop z nadwozia (19.12)
+Runda 6 NIE PRZYJĘTE: plama sztywno przy nadwoziu nurkowała z resorami auta graczki (hamowanie 100 km/h 0,26 m pod jezdnią, przyspieszanie 0,23 m nad, zakręt 0,19 m nad), przechył bez testu. Użytkownik: „Plama z kół, snop z nadwozia”. Plama w płaszczyźnie kół (tilt minus resory), na płaskiej drodze zawsze ok. 0,04 m nad jezdnią; snop nurkuje z nadwoziem, bez schodzenia pod płaszczyznę kół; bez czytania terenu.
