@@ -5059,6 +5059,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 19.12: etap 1 gotowy (feat/g1672-rekwizyt-fasady, scalony main 76f675cd); nowe rodzaje prop-in-door-frame, prop-in-balcony, prop-in-cornice; 4 klucze → G-1680, G-1681, przyjęcie do bazy zlecone; etap 2 w g1672-raport.md
 - 19.12: PR #1893 (69731428), weryfikator w toku
 - 19.12 weryfikator #1893 PRZYJĘTE Z UWAGAMI: geometria renderera identyczna (7 tablic MeshSink, 1135 ramek, 18 zabytków, drzwi 0..2999), G-1681 to prawdziwa kolizja. Do etapu 2: (a) mutacja offsetRing band.out - TOUCH.out → + przeżywa, brak testu poziomego marginesu pasa gzymsu w trimSolids; (b) doorwayFrameSolids pomija ramki z canopy, a renderer (cell-plan.ts:55) rysuje na nich obramowania; (c) G-1680 cctv potwierdzić na modelu z pliku.
+- Etap 2 gotowy (feat/g1672-etap2, fc544424, e58af3b3): uwagi a, b, c weryfikatora, cokół jako bryła; nowe klucze → G-1687 (21 tabliczek) i G-1688 (neon SAKE). Etap 3 (rekwizyty city-props.glb, wysięgniki, bryły zabytków, okap, podbitka) w scratchpad g1672e2-raport.md.
 
 ### G-1673 Kozioł GT bez tylnych świateł w żadnej wersji
 - Ważność: S4 · Zasięg: veh-koziol (bliska, -lite, -far): z tyłu tylko 3 trójkąty neon-red, bez roli taillight; Kozioł jeździ jako każde auto ulicy poza trolejbusem
@@ -5115,6 +5116,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (osm-import), packages/engine (props)
 - Klucze skanu: prop-in-cornice krakowskie-0-1 -123,59; prop-in-cornice podzamcze-0-0 623,201; prop-in-cornice podzamcze-1-2 873,723
 - 19.12 weryfikator: klucz krakowskie-0-1 -123,59 (cctv) liczony na modelu proceduralnym, może być artefaktem skanu; potwierdzić w etapie 2 G-1672
+- G-1672 etap 2 (fc544424): kolizja potwierdzona na modelu z street-props.glb: maszt kamery (-122.9, 59.0) w gzymsie kordonowym w55897069, y 2,44..2,59 (924 próbki). Skan piecze teraz model z pliku.
 
 ### G-1681 Tablica z nazwą budynku w ościeżu drzwi (Podzamcze 852,373)
 - Ważność: S4 · Zasięg: tablica w458298770 w futrynie drzwi 853.4,372.3
@@ -5157,6 +5159,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 - Klucze skanu: osm-colour-unreadable czechowka-0-2 193,722
+
+### G-1687 Tabliczki numeru w cokole budynków na stoku (21 miejsc): pas cokołu rośnie z bazą budynku
+- Ważność: S4 · Zasięg: 21 kluczy prop-in-cornice: Stare Miasto 7, Podzamcze 6, Czechówka 5, Niecała 2, Krakowskie 1
+- Opis: Skan G-1672 etap 2 (cokół jako bryła, plinthBand jak w rendererze). Na stoku baza budynku leży 2–3 m nad stopą, a cokół sięga do bazy + 0,55 m, więc obejmuje tabliczkę house-plate wiszącą ok. 2,2 m nad ulicą (np. w66293199: stopa -3,30, baza -1,10, tabliczka -0,84..-0,60). Jedna przyczyna: wysokość tabliczki liczona od ulicy, a cokół od bazy (albo odwrotnie). Wyglądu w przeglądarce nie sprawdzono.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (renderer, facade), tools/osm-import
+- Klucze skanu: prop-in-cornice czechowka-0-0 299,232; prop-in-cornice czechowka-0-2 209,680; prop-in-cornice czechowka-0-2 248,734; prop-in-cornice czechowka-1-0 410,228; prop-in-cornice czechowka-1-1 456,507; prop-in-cornice krakowskie-1-0 45,-198; prop-in-cornice niecala-0-0 -190,336; prop-in-cornice niecala-1-0 93,353; prop-in-cornice podzamcze-0-1 527,489; prop-in-cornice podzamcze-0-2 692,622; prop-in-cornice podzamcze-1-2 855,623; prop-in-cornice podzamcze-1-2 790,732; prop-in-cornice podzamcze-1-2 828,735; prop-in-cornice podzamcze-1-2 843,739; prop-in-cornice stare-miasto-0-1 538,66; prop-in-cornice stare-miasto-1-1 669,77; prop-in-cornice stare-miasto-1-1 660,93; prop-in-cornice stare-miasto-1-1 662,96; prop-in-cornice stare-miasto-1-1 666,101; prop-in-cornice stare-miasto-1-1 680,118; prop-in-cornice stare-miasto-1-1 623,138
+
+### G-1688 Neon SAKE dolną krawędzią w cokole w66286362 (Stare Miasto)
+- Ważność: S4 · Zasięg: 1 klucz: prop-in-cornice stare-miasto-0-0 559,-85, 8 próbek
+- Opis: Skan G-1672 etap 2: dolna krawędź płaskiego neonu SAKE wchodzi w pas cokołu budynku w66286362.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (renderer)
+- Klucze skanu: prop-in-cornice stare-miasto-0-0 559,-85
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
