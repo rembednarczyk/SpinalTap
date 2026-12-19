@@ -121,7 +121,7 @@ describe("a car into a vehicle of the traffic (ADR-0130 stage 2)", () => {
     const van = crash(50, "delivery", 50, 3, true);
     expect(van.after).toBeLessThan(-26);
     expect(van.after).toBeGreaterThan(-37);
-    // Running at 50 into a car driving 45: 1.15 of half the 5 km/h between them taken, as about before.
+    // Running at 50 into a car driving 45: left at a wall's bounce off it, 0.15 of the 5 km/h under its speed (G-1656).
     const rear = crash(50, "sedan", 45, 0.05, false);
     expect(rear.after).toBeGreaterThan(44);
     expect(rear.after).toBeLessThan(50);
@@ -131,11 +131,12 @@ describe("a car into a vehicle of the traffic (ADR-0130 stage 2)", () => {
 
   it("parts the bodies after the hit: running at 60 km/h into a car driving 30, she does not follow it into its back (G-1656)", () => {
     // By the masses alone she would drive on at 60 − 1.15 · 15 km/h, faster than the car ahead, into it again each
-    // step; it drives on as it did (kinematic, ADR-0050), so she keeps at most its speed and they part.
+    // step; it drives on as it did (kinematic, ADR-0050), so she leaves it at a wall's bounce off it, 0.15 of the
+    // 30 km/h between them under its speed (some 25.5 km/h), and they part.
     const rear = crash(60, "sedan", 30, 0.05, false);
     expect(rear.hits).toHaveLength(1);
-    expect(rear.after).toBeLessThan(30.01);
-    expect(rear.after).toBeGreaterThan(28);
+    expect(rear.after).toBeLessThan(27);
+    expect(rear.after).toBeGreaterThan(24);
     expect(rear.gaps.at(-1)!).toBeGreaterThan(rear.gaps[0]! + 0.01);
   });
 });

@@ -17,9 +17,9 @@ describe("the car against the traffic (ADR-0097)", () => {
     const hit = collideTraffic(ctx, car, 99);
     expect(hit.other).toBe(7);
     expect(hit.speed).toBeCloseTo(5, 5);
-    // Slowed by the masses (ADR-0130 stage 2, the user's decision of 18.12): an equal car (a sedan's mass, it shows no
-    // body) takes half the 5 m/s, with a wall's bounce 1.15 of it, so she drives on at 5 − 2.875 into its boot.
-    expect(car.vel.z).toBeCloseTo(5 - 1.15 * 2.5, 5);
+    // By the masses (ADR-0130 stage 2) an equal car would take half the 5 m/s, 1.15 of it, and she would drive on
+    // at 5 − 2.875 into its boot; standing, it takes none, so the bodies part (G-1656): a wall's bounce, 0.15 of 5 back.
+    expect(car.vel.z).toBeCloseTo(-0.15 * 5, 5);
     expect(car.pos.z).toBeLessThan(-4);
   });
 

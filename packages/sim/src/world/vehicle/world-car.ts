@@ -241,12 +241,19 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
     }
     if (!best) continue;
     pushAside(car, scale(best.n, best.depth));
-    const into = dot(sub(car.vel, v3(tx * st.v, 0, tz * st.v)), best.n);
+    // The vehicle's speed along the push: below zero, away from her.
+    const theirs = st.v * dot(v3(tx, 0, tz), best.n);
+    const into = dot(car.vel, best.n) - theirs;
     if (into < 0) {
       // Her car's change of speed by the masses (the user's decision of 18.12), with a wall's bounce: an equal car
       // head on leaves her about still, as it did against the vehicle standing (an infinite mass bounces as a wall).
       const share = crashShares(CRASH_SPEC[car.model].mass, massOf(v), -into);
       car.vel = add(car.vel, scale(best.n, share.dvA * (1 + BOUNCE)));
+      // The bodies part (G-1656): a vehicle standing or driving away from her takes no change of speed (kinematic,
+      // ADR-0050), so she leaves it at a wall's bounce off it at least, not following it into its back on her
+      // wheels' spin; one coming at her pushes her on as before (its share waits for stage 3).
+      const part = theirs - BOUNCE * into - dot(car.vel, best.n);
+      if (theirs <= 0 && part > 0) car.vel = add(car.vel, scale(best.n, part));
       if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a };
     }
   }
