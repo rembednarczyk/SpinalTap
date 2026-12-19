@@ -1,32 +1,16 @@
 /**
  * Groups of the street furniture plan without positions (ADR-0047): flower baskets hang on
- * every second pastoral lamp and candelabrum near their lines, manholes and cabinets follow the
- * streets, name plates stand at junctions, bins go beside bus stops and benches.
+ * about every second pastoral lamp and candelabrum, manholes and cabinets follow the streets,
+ * bins go beside bus stops and benches. Each piece by its own host or street alone (G-1551).
  */
 import type { StreetPropKind } from "../../../packages/core/src/world/city-geo.ts";
 import { segmentDistance } from "../../../packages/core/src/math/geometry2d.ts";
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
 import { type Pt } from "./geometry.ts";
 import type { Placed, PlanItem } from "./props-gen.ts";
-import { fnv, sideOffset, stations, yawOf } from "./props-place.ts";
+import { fnv, sideOffset, stations, unit, yawOf } from "./props-place.ts";
 import { STOP_BINS, STOP_SIGNS } from "./props-stop-signs.ts";
 import type { Site, SiteStreet } from "./props-site.ts";
-
-const flat = (f: readonly number[]): Pt[] => {
-  const out: Pt[] = [];
-  for (let i = 0; i + 1 < f.length; i += 2) out.push({ x: f[i]!, z: f[i + 1]! });
-  return out;
-};
-
-const distToLine = (p: Pt, line: readonly Pt[]): number => {
-  let best = Infinity;
-  for (let i = 0; i + 1 < line.length; i++) {
-    const a = line[i]!;
-    const b = line[i + 1]!;
-    best = Math.min(best, segmentDistance(p.x, p.z, a.x, a.z, b.x, b.z));
-  }
-  return best;
-};
 
 /** What a basket's key adds to its lamp's. */
 export const BASKET = "+basket";
@@ -36,15 +20,48 @@ export const BASKET_LAMPS: ReadonlySet<StreetPropKind> = new Set(["lamp-pastoral
 
 const byKey = (a: Placed, b: Placed): number => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
-/** Baskets on every second pastoral lamp and candelabrum, those within 12 m of the group's lines first. */
-const baskets = (item: PlanItem, placed: readonly Placed[]): Placed[] => {
-  const lines = (item.lines ?? (item.line ? [item.line] : [])).map(flat);
-  // Near the plan's lines first, then the other pastoral lamps and candelabra of the city.
-  const all = placed.filter((x) => BASKET_LAMPS.has(x.prop) && !x.bare).sort(byKey);
-  const near = (x: Placed) => lines.some((l) => distToLine(x.p, l) < 12);
-  const lamps = [...all.filter(near), ...all.filter((x) => !near(x))];
-  return lamps.filter((_, i) => i % 2 === 0).slice(0, item.count ?? lamps.length).map((x) => ({ prop: "hanging-basket", p: x.p, yaw: x.yaw, key: `${x.key}${BASKET}` }));
+/**
+ * Of `items`, those no nearer than `gap` to one kept before them, taken by their keys' hashes (then
+ * keys and places). A piece's fate is decided within its group, the items linked by steps under
+ * `gap` (one that gave way frees its other neighbour), not within `gap` of it: a group can be wide
+ * (Podzamcze's ring of candelabra, about 59 m), yet a district not linked to it moves none. In their
+ * own order.
+ */
+const spacedOut = <T extends { readonly p: Pt; readonly key: string }>(items: readonly T[], gap: number): T[] => {
+  const rank = (a: T, b: T) => fnv(a.key) - fnv(b.key) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0) || a.p.x - b.p.x || a.p.z - b.p.z;
+  const kept = new SpatialHash<Pt>(gap);
+  const keep = new Set<T>();
+  for (const x of [...items].sort(rank)) {
+    if (kept.queryRadius(x.p.x, x.p.z, gap).some((q) => Math.hypot(q.x - x.p.x, q.z - x.p.z) < gap)) continue;
+    kept.insertPoint(x.p, x.p.x, x.p.z);
+    keep.add(x);
+  }
+  return items.filter((x) => keep.has(x));
 };
+
+/** A lamp's turn in its row: `@i:k` on a row's near side and `@i:k:b` on its far one, `@k` spread on alternating sides. */
+const LAMP_TURN = /@(?:\d+:)?(\d+)(:b)?$/;
+
+/**
+ * Is the lamp one of every second in its row? The rows of lamps on both sides alternate, so every
+ * second one along the street is the near side's (`@i:k`); in a row on one side only (Podwale, T-423)
+ * or spread on alternating sides (`@k`) it is an even turn; a lamp in no row (an OSM node) goes by its
+ * key's hash. The lamp's own key and row, not its turn in the city's list of lamps, where a lamp added
+ * in a new district moved the baskets of every lamp after it (G-1551), nor its hash alone, which lost
+ * the rhythm (twice as many baskets within 15 m).
+ */
+const everySecond = (x: Placed): boolean => {
+  const m = LAMP_TURN.exec(x.key);
+  if (!m) return fnv(x.key) % 2 === 0;
+  return m[0].includes(":") && !x.oneSide ? m[2] === undefined : Number(m[1]) % 2 === 0;
+};
+
+/** No two baskets nearer (m) than this, where the rows of two groups or two streets meet. */
+const BASKET_GAP = 15;
+
+/** Baskets on every second pastoral lamp and candelabrum; the plan's count is no cap (G-1551). */
+const baskets = (placed: readonly Placed[]): Placed[] =>
+  spacedOut(placed.filter((x) => BASKET_LAMPS.has(x.prop) && !x.bare && everySecond(x)), BASKET_GAP).map((x) => ({ prop: "hanging-basket", p: x.p, yaw: x.yaw, key: `${x.key}${BASKET}` }));
 
 /** Streets that carry traffic (not paths, steps or service lanes). */
 const ROADS: ReadonlySet<string> = new Set(["primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "primary_link", "secondary_link", "tertiary_link", "trunk"]);
@@ -83,50 +100,51 @@ const carries = (st: SiteStreet): boolean => ROADS.has(st.kind) && st.kind !== "
 /** Is p within `reach` metres of the axis of a street cars drive (where the traffic's lanes run)? */
 export const nearTraffic = (site: Site, p: Pt, reach: number): boolean => nearStreet(site.streets, p, reach, carries);
 
-const lengthOf = (line: readonly Pt[]): number => {
-  let len = 0;
-  for (let k = 1; k < line.length; k++) len += Math.hypot(line[k]!.x - line[k - 1]!.x, line[k]!.z - line[k - 1]!.z);
-  return len;
+/**
+ * Stations every `spacing` metres along each road from a phase of its own hash (its name and first
+ * point, and its last where another piece of its name starts there too), each with its street's normal to a side from the hash. Each road's piece in its chunk by
+ * itself: spread by the city's whole length, or keyed by the road's place in the city's list, every
+ * station moved when a district came in (G-1551).
+ */
+const roadStations = (site: Site, spacing: number, seed: string) => {
+  if (!(spacing > 0)) return [];
+  const roads = site.streets.filter((s) => ROADS.has(s.kind));
+  const start = (r: SiteStreet) => `${r.name}:${r.line[0]!.x}:${r.line[0]!.z}`;
+  const starts = new Map<string, number>();
+  for (const r of roads) starts.set(start(r), (starts.get(start(r)) ?? 0) + 1);
+  return roads.flatMap((r) => {
+    // Pieces of one name forking from one point had one phase, their stations side by side: those take their last point too.
+    const end = r.line[r.line.length - 1]!;
+    const own = `${seed}:${start(r)}${starts.get(start(r))! > 1 ? `:${end.x}:${end.z}` : ""}`;
+    return stations(r.line, spacing, unit(own) * spacing).map((st, k) => {
+      const side = fnv(`${own}:${k}`) % 2 === 0 ? 1 : -1;
+      return { p: st.p, n: { x: -st.dir.z * side, z: st.dir.x * side }, key: `${own}:${k}` };
+    });
+  });
 };
 
-/** `count` stations spread over the roads by length, each with its street's normal to a side from the hash. */
-const roadStations = (site: Site, count: number, seed: string) => {
-  const roads = site.streets.filter((s) => ROADS.has(s.kind));
-  const total = roads.reduce((s, r) => s + lengthOf(r.line), 0);
-  if (count <= 0 || total <= 0) return [];
-  const step = total / count;
-  const first = ((fnv(seed) % 1000) / 1000) * step;
-  const out: { p: Pt; n: Pt; key: string }[] = [];
-  let walked = 0;
-  roads.forEach((r, i) => {
-    const len = lengthOf(r.line);
-    // The next global station at or after this road's start, as a distance along it.
-    const k0 = Math.max(0, Math.ceil((walked - first) / step - 1e-9));
-    const local = first + k0 * step - walked;
-    if (local <= len) {
-      stations(r.line, step, local).forEach((st, k) => {
-        const side = fnv(`${seed}:${i}:${k}`) % 2 === 0 ? 1 : -1;
-        out.push({ p: st.p, n: { x: -st.dir.z * side, z: st.dir.x * side }, key: `${seed}:${r.name}:${i}:${k}` });
-      });
-    }
-    walked += len;
-  });
-  return out;
-};
+/**
+ * No two manholes nearer (m) than this: each piece of a road keeps its own phase, and where short
+ * pieces meet (a junction, a chunk's edge) their stations fell up to 3 m apart (G-1551).
+ */
+const MANHOLE_GAP = 15;
 
 /** Manholes on the carriageway, a metre or two off the axis. */
 const manholes = (site: Site, item: PlanItem): Placed[] =>
-  roadStations(site, item.count ?? 0, item.id).flatMap(({ p, n, key }) => {
-    const q = { x: p.x + n.x * 1.6, z: p.z + n.z * 1.6 };
-    return site.surfaceAt(q) === "road" ? [{ prop: "manhole" as const, p: q, yaw: yawOf(n.z, -n.x), key }] : [];
-  });
+  spacedOut(
+    roadStations(site, item.spacing ?? 0, item.id).flatMap(({ p, n, key }) => {
+      const q = { x: p.x + n.x * 1.6, z: p.z + n.z * 1.6 };
+      return site.surfaceAt(q) === "road" ? [{ prop: "manhole" as const, p: q, yaw: yawOf(n.z, -n.x), key }] : [];
+    }),
+    MANHOLE_GAP,
+  );
 
 /** Things at the kerb along the roads, facing the road (cabinets): on the ground their cables run in, not on a bridge's deck. */
 /** A piece at the kerb keeps this far off a bridge's deck (m): half a cabinet. */
 const DECK_CLEAR = 0.5;
 
 const atKerb = (site: Site, item: PlanItem, prop: StreetPropKind): Placed[] =>
-  roadStations(site, item.count ?? 0, item.id).flatMap(({ p, n, key }) => {
+  roadStations(site, item.spacing ?? 0, item.id).flatMap(({ p, n, key }) => {
     const d = sideOffset(site, p, n, "kerb", 3);
     if (d === null) return [];
     const q = { x: p.x + n.x * (d + 0.5), z: p.z + n.z * (d + 0.5) };
@@ -137,8 +155,10 @@ const atKerb = (site: Site, item: PlanItem, prop: StreetPropKind): Placed[] =>
   });
 
 /**
- * A bin beside every bus stop and then every bench with no bin within 30 m. The stop signs the plan lacked
- * (`withStopSigns`) are hosts of their own group only (`STOP_BINS`, the plan's last): the plan's groups keep their bins.
+ * A bin beside every bus stop and then every bench with no bin within 30 m. No cap of the plan's
+ * count: the city's first hosts by key took them all, and a district added took them from others (G-1551).
+ * The stop signs the plan lacked (`withStopSigns`) are hosts of their own group only (`STOP_BINS`, the plan's
+ * last): the plan's groups keep their bins.
  */
 const bins = (site: Site, item: PlanItem, placed: readonly Placed[], facing: (x: Placed) => number): Placed[] => {
   const have: Pt[] = placed.filter((x) => x.prop === "waste-bin").map((x) => x.p);
@@ -149,7 +169,6 @@ const bins = (site: Site, item: PlanItem, placed: readonly Placed[], facing: (x:
       ? placed.filter((x) => x.prop === "bus-stop" && added(x)).sort(byKey)
       : [...placed.filter((x) => (x.prop === "bus-stop" || x.prop === "bus-shelter") && !added(x)).sort(byKey), ...placed.filter((x) => x.prop === "bench").sort(byKey)];
   for (const h of hosts) {
-    if (out.length >= (item.count ?? 0)) break;
     if (have.some((q) => Math.hypot(q.x - h.p.x, q.z - h.p.z) < 30)) continue;
     const yaw = facing(h);
     const q = { x: h.p.x + Math.cos(yaw) * 1.5, z: h.p.z - Math.sin(yaw) * 1.5 };
@@ -164,7 +183,7 @@ const bins = (site: Site, item: PlanItem, placed: readonly Placed[], facing: (x:
 export const placeStreetGroup = (site: Site, item: PlanItem, placed: readonly Placed[], facing: (x: Placed) => number): Placed[] => {
   switch (item.kind) {
     case "hanging-basket":
-      return baskets(item, placed);
+      return baskets(placed);
     case "manhole":
       return manholes(site, item);
     case "street-cabinet":
