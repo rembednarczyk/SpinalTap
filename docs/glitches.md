@@ -4327,6 +4327,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
 - Status: w PR #1903; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- 19.12 weryfikator #1903 NIE PRZYJĘTE: podłoga myjni rd-cw-bay wisi 6–12 cm nad wklęsłym brukiem (restingPlane podnosi płaszczyznę do najwyższego punktu), test nie ogranicza zawisu; budka Bramy róg 17,2 cm nad jezdnią. Runda 2 u autora (drapowanie podłogi, próg zawisu 3 cm).
 
 ### G-1519 Chodnik na pasie dzielącym Al. Unii Lubelskiej zwęża się z 3,4 do 0,25 m po G-1514
 - Ważność: S4 · Zasięg: podwale-1-1 (1038,5), wylot w177167032 (1041,26 i 1041,30)
