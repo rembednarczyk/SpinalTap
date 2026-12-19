@@ -53,8 +53,22 @@ void main(void) {
 }
 `;
 
+/**
+ * Where `dist * fogDensity` passes it the fog above leaves of the water's colour less than half a step of 8 bits
+ * (exp(-2.5²) < 0.5 / 255): beyond it the water is drawn in the fog's colour alone, as the ground round it is.
+ */
+const FOG_SOLID = 2.5;
+
+/** How far (m) the water shows through the fog of `fogDensity` (`FOG_SOLID`); without fog, as far as the ground. */
+export const waterReach = (fogDensity: number): number => (fogDensity > 0 ? FOG_SOLID / fogDensity : Infinity);
+
 export class MapWaterMaterial {
   readonly material: ShaderMaterial;
+  /**
+   * How far (m) the water still shows through the fog of the look it was given last (`setLook`): a cell's water lying
+   * all further off is left out of the frame (`streamCells`, G-1522), it would only cost a draw call in the fog.
+   */
+  reach = Infinity;
   private time = 0;
 
   constructor(scene: Scene) {
@@ -74,6 +88,7 @@ export class MapWaterMaterial {
     m.setColor3("fogColor", Color3.FromHexString(rig.fogColor));
     m.setFloat("fogDensity", rig.fogDensity);
     m.setFloat("night", 1 - t);
+    this.reach = waterReach(rig.fogDensity);
   }
 
   update(dt: number): void {

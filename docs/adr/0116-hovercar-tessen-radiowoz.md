@@ -556,6 +556,8 @@ Testy: `sim/test/police-lanes` (łuki na jezdni, każda trasa patrolu ma wyjazdy
 
 Testy w `sim/test/police-call` (oba z medianą ziaren 3, 5, 9, oba padają na kodzie sprzed zmiany): objazd gracza na pasie z jednym krokiem spojrzenia w bok po 12 s oraz auto w poprzek pasa, gdzie radiowóz zostaje po jednym kroku poza wzrokiem i traci ciało po 2 s poza nim.
 
+**Dopisek G-1656 (19.12, decyzja nocna): jednostka przejmująca radiowóz z ulicy nie zależy od stanu ruchu.** Ruch nie wchodzi do zapisu (ADR-0050), więc gra wczytana może nie mieć radiowozu na ulicy (np. gdy auto graczki jedzie tuż za miejscem, gdzie miałby wrócić, G-1187) i odpowiada na wezwanie z rozkładu patrolu. Dlatego radiowóz na czas (od rozkładu najwyżej `ON_TIME`, nie w `following`) odpowiada z punktu i z prędkością rozkładu (`plan.speed`), a nie z zaokrągleń swoich kroków. Jednostka dostaje ciało od razu z tą prędkością: z radiowozem na ulicy zawsze, bez niego tam, gdzie dałby je `stepUnit` (blisko graczki, poza jej wzrokiem). Radiowóz spóźniony albo jadący za graczką odpowiada z miejsca, gdzie jest, z własną prędkością. Tak samo `pullUp` i `afterHer`, które wywołuje sam radiowóz na ulicy. Przejęcie nie robi skoku: w testach police-ram, police-chase, police-call, police-join, police-pursuit, police-shots i police-patrol (64 przejęcia, część w kadrze graczki z 4 do 40 m) położenie zmienia się najwyżej o 3e-12 m, prędkość wcale. Testy: `sim/test/police-takeover` i `police-ram` (zapis tuż po taranie, przed poprawką rozjazd w kroku 49).
+
 ## Wykonanie (etap 5b, 13.12)
 Zapis jednostek w akcji i załoga radiowozu, jeden PR.
 

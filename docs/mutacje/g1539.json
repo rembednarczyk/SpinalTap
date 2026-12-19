@@ -1,0 +1,44 @@
+{
+ "opis": "G-1539: test przekrojowy wall-places.test.ts trzyma każde miejsce againstWall w limicie jego wywołania, zna jawne wyjątki i każde wywołanie w treści",
+ "testy": [
+  "packages/sim/test/wall-places.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "1 WALL_SHIFT 10 zamiast 1,5: limit przepuszcza każdy daleki punkt",
+   "plik": "packages/sim/src/content/lublin/places.ts",
+   "tekst": "export const WALL_SHIFT = 1.5;",
+   "zamiana": "export const WALL_SHIFT = 10;"
+  },
+  {
+   "nazwa": "2 punkt tłumu wraca na (590; -42), 7,5 m od ściany",
+   "plik": "packages/sim/src/content/crowd-spots.ts",
+   "tekst": "wallSpot(592.44, -34.87, ",
+   "zamiana": "wallSpot(590, -42, "
+  },
+  {
+   "nazwa": "3 post patrolu na Rynku bez jawnego wyjątku",
+   "plik": "packages/sim/src/content/kanal-patrols.ts",
+   "tekst": "  rynek: againstWall(543, -60, 0.5, 7),",
+   "zamiana": "  rynek: againstWall(543, -60),"
+  },
+  {
+   "nazwa": "4 nowy wyjątek poza listą testu (przystanek Tessen z maxShift 3)",
+   "plik": "packages/sim/src/content/grodzka-detail.ts",
+   "tekst": "export const TESSEN_STOP = againstWall(730.64, 150.8, 0.45);",
+   "zamiana": "export const TESSEN_STOP = againstWall(730.64, 150.8, 0.45, 3);"
+  },
+  {
+   "nazwa": "5 wywołanie, którego test nie wymusza (funkcja nigdzie niewołana)",
+   "plik": "packages/sim/src/content/grodzka-detail.ts",
+   "tekst": "export const TESSEN_STOP = againstWall(730.64, 150.8, 0.45);",
+   "zamiana": "export const TESSEN_STOP = againstWall(730.64, 150.8, 0.45);\nexport const tessenFar = (): unknown => againstWall(731.5, 160, 0.45);"
+  },
+  {
+   "nazwa": "6 limit nie trafia do miejsca (maxShift pomijany, zawsze 1,5)",
+   "plik": "packages/sim/src/content/lublin/places.ts",
+   "tekst": "      maxShift,\n",
+   "zamiana": "      maxShift: WALL_SHIFT,\n"
+  }
+ ]
+}

@@ -68,6 +68,11 @@ export interface Obstacle {
   readonly yaw?: number;
   /** More room it stops short of it than `STOP_GAP` (m): another of Tessen's cars, `SEPARATION` behind it (stage 6c). */
   readonly room?: number;
+  /**
+   * The room it leaves beside it when it drives across the way or into it (m): another of Tessen's cars on a call, `SIDE_SEPARATION`.
+   * The way is read this far to either side of the car's middle line, so it waits for it farther back from a merge (G-1597, PR #1880).
+   */
+  readonly side?: number;
 }
 
 /**
@@ -88,6 +93,23 @@ export interface GoingRound {
   aside: number;
   blocked: number;
 }
+
+/** Slower than this (m/s) an obstacle stands: it keeps only `SIDE_ROOM` beside it, so two cars waiting for each other move off. */
+const MOVING = 1;
+/** An obstacle crosses the way where its heading is more than this off the way's (rad) and less than this off the way back. */
+const ACROSS = Math.PI / 6;
+
+/**
+ * The room beside its middle line the car keeps from obstacle `o` (m): its half width and `SIDE_ROOM`, or `o.side` for one
+ * on the move across the way where the way passes nearest it (into the way at a merge, or over it). A car on the way ahead,
+ * followed or coming the other way, keeps the near room: the way there runs along its heading.
+ */
+const besideRoom = (o: Obstacle, path: LanePath, along: number, ahead: number, halfW: number): number => {
+  const v = Math.hypot(o.vx, o.vz);
+  if (o.side === undefined || v < MOVING) return halfW + SIDE_ROOM;
+  const at = poseOn(path, progressOn(path, o.x, o.z, along, 0, ahead));
+  return Math.abs(o.vx * at.tx + o.vz * at.tz) / v < Math.cos(ACROSS) ? halfW + o.side : halfW + SIDE_ROOM;
+};
 
 /** Where a moving obstacle is read: now and where it drives in these many seconds (a car crossing the way ahead closes it before it is on it). */
 const FORESEE = [0, 0.5, 1, 1.5, 2];
@@ -172,9 +194,10 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
     const far = reach + o.l + 4 + 2 * Math.hypot(o.vx, o.vz);
     if (Math.abs(o.x - car.pos.x) > far || Math.abs(o.z - car.pos.z) > far) continue;
     if ((o.x - car.pos.x) * here.tx + (o.z - car.pos.z) * here.tz < 0) continue;
+    const room = besideRoom(o, path, along, far, half.x);
     for (let d = 0; d <= reach && d - half.z - o.l < gap; d += 1) {
       const p = offWay(path, along + d, aside);
-      if (FORESEE.some((t) => meets(o, p, t, half.x + SIDE_ROOM))) {
+      if (FORESEE.some((t) => meets(o, p, t, room))) {
         gap = d - half.z - (o.yaw === undefined ? o.l : o.w) - (o.pass ? BODY_ROOM : 0) - (o.room ?? 0);
         break;
       }

@@ -1,0 +1,1 @@
+Za kierownicą bohaterka i kierowcy siedzą z goleniami opuszczonymi do podłogi (pięta ok. 17 cm pod biodrem), a podłogi i fotele Kozła GT, Porsche, Datsuna, radiowozu Tessenu i hovercara cywilnego są niżej: stopy nie wchodzą w podłogę ani w rampę pedałów, w hovercarze szyny podwozia nie przechodzą przez fotel (G-1557, ADR-0131).

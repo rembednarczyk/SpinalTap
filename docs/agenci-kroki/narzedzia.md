@@ -8,7 +8,7 @@ Zanim otworzysz źródło narzędzia: `pnpm narzedzia` (lista z opisem w jednej 
 sekcja ADR-u: `pnpm adr <numer> <etap|nagłówek>`. Nowy skrypt w `package.json` dostaje `--help` w tym formacie
 (pierwsza linia: co robi; `Użycie:` albo `Składnia:`, `Wejście:`, `Wyjście:`, `Kody:`; 5–15 niepustych linii) albo powód w `tools/narzedzia/src/lista.ts`.
 
-Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:waterways`, `gugik:stops`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
+Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:drzewa`, `gugik:waterways`, `gugik:stops`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
 
 ## Lista
 
@@ -226,8 +226,10 @@ Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
   (także plików importowanych z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem
   hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
-  cudzysłowie) osiągalne także przez huby, a dla zmienionego assetu (public/, data/, .glb, .ogg...) pliki,
-  które go nazywają (testy, narzędzia, pomocnicy testów; G-1556), najbliższe najpierw, do --max i wszystkie złote.
+  cudzysłowie) osiągalne także przez huby, a dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
+  rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (testy, narzędzia, pomocnicy testów;
+  sama nazwa tylko w public/, data/, przy .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566),
+  najbliższe najpierw, do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
@@ -477,11 +479,11 @@ Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestr
 ```text
 Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
 Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
-Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main nie ruszył
-  w packages/{sim,engine,app} od bazy, gdy PR je zmienia.
+Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main od bazy nie zmienił
+  plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
-Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
+Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba.
 ```
 
 ## pnpm ci:wait

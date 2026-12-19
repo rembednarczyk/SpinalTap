@@ -283,6 +283,8 @@ Każdy model ma wersję na telefon (`-lite`, ok. 0,25–0,35 tys. trójkątów) 
 kilka prostopadłościanów po sylwetce modelu, plaster po plastrze wzdłuż długości); takie same wersje dostają auta
 z kitu (`car-*-lite`, `car-*-far`, z ich modeli w `city-kit.glb`). Bez pliku zostają auta kitu, trolejbus
 proceduralny i dalekie pudełka.
+Zbliżenie Kozła GT (`veh-koziol-hi`) od 18.12 jest w osobnym pliku `vehicles/veh-koziol-hi.glb` (ADR-0131, limit
+`vehicle-props.glb` bez zmian), wiersz w `vehicles/README.md`.
 
 | Klucz w pliku | Tytuł | Autor | Źródło | Licencja | Zmiany |
 |---|---|---|---|---|---|

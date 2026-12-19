@@ -1,0 +1,2 @@
+# steps-narrower-than-walls: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+poza -226,245

@@ -3,12 +3,15 @@
  * cover rasters (`data/orto`, ADR-0077): the carriageways' widths measured on the orthophoto
  * (ADR-0080 PR 10), source `ortho` of the street's section. Do not edit; pin a width by hand in
  * `PINNED` (tools/orto/src/widths-city.ts).
- * ways 208: few-stations 72 ways 3.89 km, no-consensus 50 ways 6.32 km, ok 41 ways 5.37 km, one-side 45 ways 4.29 km; table 86 rows (1 pinned, 44 measured on one side, 15 held), axis off the middle by over 0.5 m: 35
+ * ways 249: few-stations 87 ways 3.61 km, no-consensus 73 ways 9.08 km, ok 43 ways 5.68 km, one-side 46 ways 4.60 km; table 89 rows (1 pinned, 45 measured on one side, 16 held), axis off the middle by over 0.5 m: 35
  */
 /** Way, width (m), the carriageway's reach left and right of its axis (m), the sides measured, ref of a width pinned by hand (`WidthRow`). */
 export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: number, right: number, sides: string, ref: string])[] = [
   ["w1004768546",5.2,2.45,2.75,"lr",""],
+  ["w1004768547",10.6,5.75,4.875,"l",""],
   ["w107667221",5.9,2.65,3.25,"l",""],
+  ["w1410899654",10.4,4.85,5.55,"lr",""],
+  ["w1411192100",9.7,4.85,4.875,"l",""],
   ["w143716181",8.4,3.75,4.65,"lr",""],
   ["w154656414",8.5,4.875,3.65,"r",""],
   ["w154962958",11.3,4.875,6.45,"r",""],
@@ -21,7 +24,6 @@ export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: 
   ["w186145292",7.1,3.25,3.85,"r",""],
   ["w193537825",11.7,5.15,6.5,"l",""],
   ["w210273909",8.4,4.15,4.25,"lr",""],
-  ["w213514954",6.7,3.45,3.25,"l",""],
   ["w215609130",13.6,6.5,7.05,"r",""],
   ["w215632394",7.5,4.35,3.15,"lr",""],
   ["w215632413",10,3.25,6.75,"r",""],
@@ -32,13 +34,14 @@ export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: 
   ["w216655518",3.5,1.625,1.85,"r",""],
   ["w225998473",9.1,4.875,4.25,"r",""],
   ["w225998474",11.3,4.25,7.05,"lr",""],
+  ["w227651579",16,7.75,8.25,"lr",""],
   ["w228683887",6.3,3.05,3.25,"l",""],
   ["w229339814",11.1,4.875,6.25,"r",""],
   ["w229613172",8.6,4.55,4.05,"lr",""],
   ["w229613259",6.9,3.65,3.25,"l",""],
   ["w230503896",9.9,4.05,5.85,"lr",""],
   ["w230504488",12.5,7.25,5.25,"lr",""],
-  ["w230519119",13.7,7.15,6.5,"l",""],
+  ["w230519119",13.6,7.05,6.5,"l",""],
   ["w231037118",14.2,5.55,8.65,"lr",""],
   ["w231037230",8.6,3.75,4.875,"l",""],
   ["w233288741",6.8,3.55,3.25,"l",""],

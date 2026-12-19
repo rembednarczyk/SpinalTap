@@ -3,7 +3,7 @@ import type { StaticProp } from "./builders";
 import { furnitureProps, turnLocal } from "./lublin/furniture";
 import { GATE_PASSAGES } from "./lublin/gate-passages";
 import { againstWall } from "./lublin/places";
-import { groundY } from "./lublin/terrain";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
 
 /*
@@ -27,7 +27,7 @@ export const BRIDGE_DOWNPIPE = againstWall(651.6, 79.6, 0.02);
 /** The Lantern of Memory before Brama Grodzka (754.5, 146.1). */
 export const MEMORY_LANTERN = { x: 754.5, z: 146.1 } as const;
 /** The Tessen bus stop's sign by the gate's east mouth, out of its way. */
-export const TESSEN_STOP = againstWall(731.5, 152.5, 0.45);
+export const TESSEN_STOP = againstWall(730.64, 150.8, 0.45);
 
 const GATE = GATE_PASSAGES[1]!;
 const LENGTH = Math.hypot(GATE.to.x - GATE.from.x, GATE.to.z - GATE.from.z);
@@ -44,6 +44,8 @@ export const GRODZKA_LANTERN_DROP = 1.3;
 
 const piece = (prop: StreetPropItem["prop"], x: number, z: number, yaw: number, variant: number, up = 0): StreetPropItem => ({ prop, x, y: groundY(x, z) + up, z, yaw, variant });
 const model = (key: string, x: number, z: number, yaw: number): StreetPropItem => piece("room-detail", x, z, yaw, roomDetailShape(key));
+/** A model only drawn, no solid under it, on the drawn paving over the ground: the litter and the downpipe's shoe, drain and puddle sat in it (G-1492). */
+const laid = (key: string, x: number, z: number, yaw: number): StreetPropItem => ({ ...model(key, x, z, yaw), y: surfaceY(x, z) });
 
 const lantern = (t: number, side: 1 | -1): StreetPropItem => {
   const p = inGrodzkaGate(t, side * (GATE.width / 2));
@@ -78,8 +80,8 @@ export const GRODZKA_SOLIDS: readonly StaticProp[] = lazyArray(() => [tableSolid
 /** The scene's models (`tools/blender/rooms/grodzka.py`), lanterns and furniture, in the order of the card. */
 export const GRODZKA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   model("rd-gr-chips", CHIPS_TABLE.at.x, CHIPS_TABLE.at.z, CHIPS_TABLE.yaw),
-  model("rd-gr-litter", GRODZKA_RING.x, GRODZKA_RING.z, 0),
-  model("rd-gr-downpipe", BRIDGE_DOWNPIPE.at.x, BRIDGE_DOWNPIPE.at.z, BRIDGE_DOWNPIPE.yaw),
+  laid("rd-gr-litter", GRODZKA_RING.x, GRODZKA_RING.z, 0),
+  laid("rd-gr-downpipe", BRIDGE_DOWNPIPE.at.x, BRIDGE_DOWNPIPE.at.z, BRIDGE_DOWNPIPE.yaw),
   ...GRODZKA_GATE_LANTERNS.map((l) => lantern(l.t, l.side)),
   ...GRODZKA_FURNITURE,
 ]);
