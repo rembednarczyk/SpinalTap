@@ -5111,6 +5111,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1694 Długi postój na włączeniu Andersa w Mełgiewską (seed 15)
+- Ważność: S3 · Zasięg: ruch uliczny, Mełgiewska/Andersa
+- Opis: Na głowie #1881 (87467378) minuta porannego szczytu, ziarno 15: 346 pojazdo-sekund postoju, jeden pojazd stoi 44,7 s, z poprawką G-1578 i bez niej. Kłóci się z celem G-1597. Źródło: scratchpad g1578t-raport.md (agent czasu testów 19.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1695 Zderzenia na Mełgiewskiej/Andersa w minucie szczytu
+- Ważność: S3 · Zasięg: ruch uliczny, Mełgiewska/Andersa
+- Opis: Na głowie #1881 z poprawką G-1578: po 1 zderzeniu w minucie porannego szczytu w ziarnach 2, 3, 5, 8, 19, 20, 21. Źródło: scratchpad g1578t-raport.md (19.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
