@@ -2,7 +2,7 @@ import { bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Obstacle, STOP_GAP, gapAhead } from "../src/world/police-driver";
 import { lanePath } from "../src/world/police-lanes";
-import { SEPARATION, SIDE_SEPARATION } from "../src/world/police-pursuit";
+import { SEPARATION } from "../src/world/police-pursuit";
 import { v3 } from "../src/world/vehicle/frame";
 import { newCar } from "../src/world/vehicle/state";
 
@@ -18,6 +18,8 @@ import { newCar } from "../src/world/vehicle/state";
 const HALF = bodySpec("tessen-hover").half;
 const WAY = lanePath([[0, 0], [0, 120]], [14, 14]);
 const SPEED = 8;
+/** The decision's side room (m), as the call system gives it another of Tessen's (`SIDE_SEPARATION`). */
+const SIDE = 5;
 
 /** Its car `along` m up the way, driving north at `SPEED`. */
 const ours = (along: number) => {
@@ -36,7 +38,7 @@ const tessen = (x: number, z: number, yaw: number, v: number): Obstacle => ({
   l: HALF.z,
   yaw,
   room: SEPARATION - STOP_GAP,
-  side: SIDE_SEPARATION,
+  side: SIDE,
 });
 
 type Box = { x: number; z: number; yaw: number };
@@ -63,12 +65,12 @@ const merge = (angle: number, cross: number): { stop: number; least: number } =>
 /** The gap ours reads to `o` (m), and the gap it would read with no side room kept from it. */
 const gaps = (o: Obstacle, along = 0): [number, number] => [gapAhead(ours(along), WAY, along, [o]), gapAhead(ours(along), WAY, along, [{ ...o, side: undefined }])];
 
-describe("a car of Tessen's on a call keeps SIDE_SEPARATION beside another (G-1597, PR #1880)", () => {
-  it("another driving into its way 35-90° off it: it comes to rest SIDE_SEPARATION off that one's sweep (before: 4.34 m at 35°)", () => {
+describe("a car of Tessen's on a call keeps 5 m beside another (G-1597, PR #1880)", () => {
+  it("another driving into its way 35-90° off it: it comes to rest 5 m off that one's sweep (before: 4.34 m at 35°)", () => {
     for (const angle of [35, 40, 45, 60, 90]) {
       const { stop, least } = merge((angle * Math.PI) / 180, 16);
       expect(stop, `${angle}°`).toBeLessThan(16);
-      expect(least, `${angle}°`).toBeGreaterThan(SIDE_SEPARATION);
+      expect(least, `${angle}°`).toBeGreaterThan(SIDE);
     }
   });
 
