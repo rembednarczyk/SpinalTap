@@ -56,14 +56,29 @@ export const boxOf = (r: TrafficRoute): Box => {
 };
 const near = (a: Box, b: Box, d: number): boolean => a.minX - d <= b.maxX && b.minX - d <= a.maxX && a.minZ - d <= b.maxZ && b.minZ - d <= a.maxZ;
 
+type Sample = { readonly s: number; readonly x: number; readonly z: number };
+/** A route's samples (`samplesOf`), and the same by `x`, for the search of the samples of another near one (`meetings`). */
+type Samples = { readonly along: readonly Sample[]; readonly byX: readonly Sample[] };
+
 /** A route's points every `SAMPLE` m, with their arc lengths, its end included. */
-const samplesOf = (r: TrafficRoute): { s: number; x: number; z: number }[] => {
-  const out: { s: number; x: number; z: number }[] = [];
+const samplesOf = (r: TrafficRoute): Samples => {
+  const along: Sample[] = [];
   for (let s = 0; ; s = Math.min(r.length, s + SAMPLE)) {
     const p = pointAt(r.points, s);
-    out.push({ s, x: p.x, z: p.z });
-    if (s >= r.length) return out;
+    along.push({ s, x: p.x, z: p.z });
+    if (s >= r.length) return { along, byX: [...along].sort((m, n) => m.x - n.x) };
   }
+};
+
+/** The first of `samples` (by `x`) at `x` or past it. */
+const firstFrom = (samples: readonly Sample[], x: number): number => {
+  let [lo, hi] = [0, samples.length];
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (samples[mid]!.x < x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 };
 
 /**
@@ -71,12 +86,14 @@ const samplesOf = (r: TrafficRoute): { s: number; x: number; z: number }[] => {
  * or a start `END_REACH`), the closest pair first, every other within `MEET_APART` of a kept one along
  * both routes left out. Both routes are read along: a route that turns round at a dead end comes back
  * past its own start, so the nearest point of it alone would miss one of the two meetings there.
+ * Only `b`'s samples within `END_REACH` (and a metre) across `x` of each of `a`'s are tried: every pair the sort below
+ * orders, the same as all of them tried (G-1626: all of them took most of the graph's 1.7 s).
  */
-const meetings = (a: TrafficRoute, b: TrafficRoute): { s: number; t: number; d: number }[] => {
-  const [as, bs] = [samplesOf(a), samplesOf(b)];
+const meetings = (a: TrafficRoute, b: TrafficRoute, as: Samples, bs: Samples): { s: number; t: number; d: number }[] => {
   const close: { s: number; t: number; d: number }[] = [];
-  for (const p of as)
-    for (const q of bs) {
+  for (const p of as.along)
+    for (let k = firstFrom(bs.byX, p.x - END_REACH - 1); k < bs.byX.length && bs.byX[k]!.x <= p.x + END_REACH + 1; k++) {
+      const q = bs.byX[k]!;
       const reach = p.s >= a.length - SAMPLE || q.s <= SAMPLE ? END_REACH : MEET;
       if (Math.abs(p.x - q.x) > reach || Math.abs(p.z - q.z) > reach) continue;
       const d = Math.hypot(p.x - q.x, p.z - q.z);
@@ -106,10 +123,10 @@ const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, pairs =
 type Link = { readonly from: LanePoint; readonly to: LanePoint; readonly arc: Pt[] };
 
 /** The links from route `ia` into route `ib` where they meet: turning (not side by side, not back), or a lane's end into a start. */
-const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number): Link[] => {
+const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number, samples: (i: number) => Samples): Link[] => {
   const [a, b] = [routes[ia]!, routes[ib]!];
   const out: Link[] = [];
-  for (const m of meetings(a, b)) {
+  for (const m of meetings(a, b, samples(ia), samples(ib))) {
     const [ta, tb] = [pointAt(a.points, m.s), pointAt(b.points, m.t)];
     const dot = ta.tx * tb.tx + ta.tz * tb.tz;
     const ends = m.s >= a.length - SAMPLE || m.t <= SAMPLE;
@@ -124,8 +141,10 @@ const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number): 
 export const makeLaneGraph = (all: readonly TrafficRoute[]): LaneGraphData => {
   const routes = all.flatMap((r, i) => (drivable(r) ? [i] : []));
   const boxes = new Map(routes.map((i) => [i, boxOf(all[i]!)] as const));
+  const made = new Map<number, Samples>();
+  const samples = (i: number): Samples => made.get(i) ?? made.set(i, samplesOf(all[i]!)).get(i)!;
   const links: Link[] = [];
-  for (const ia of routes) for (const ib of routes) if (ia !== ib && near(boxes.get(ia)!, boxes.get(ib)!, END_REACH)) links.push(...linksBetween(all, ia, ib));
+  for (const ia of routes) for (const ib of routes) if (ia !== ib && near(boxes.get(ia)!, boxes.get(ib)!, END_REACH)) links.push(...linksBetween(all, ia, ib, samples));
   // The points of each route: its ends, where links leave and join it, where it runs on into another (`then`).
   const at = new Map<number, Set<number>>(routes.map((i) => [i, new Set([0, all[i]!.length])]));
   for (const l of links) {

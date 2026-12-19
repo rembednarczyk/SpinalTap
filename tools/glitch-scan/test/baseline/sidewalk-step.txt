@@ -257,13 +257,11 @@ podwale-1-0 994,-146
 podwale-1-0 1025,-79
 podwale-1-0 1026,-69
 podwale-1-1 1031,-38
-podwale-1-1 1033,-23
 podwale-1-1 1013,-17
-podwale-1-1 1040,25
+podwale-1-1 1041,30
 podwale-1-1 1042,36
 podwale-1-1 1045,67
-podwale-1-1 1049,96
-podwale-1-1 1049,97
+podwale-1-1 1049,99
 podwale-1-1 1030,100
 podwale-1-1 1050,101
 podwale-1-1 1030,103
