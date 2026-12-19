@@ -2,6 +2,17 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-272 Miedziane zwieńczenia wież (`building:colour=green`) rysowane miętowym tynkiem
+- Status: naprawione (19.12, nieaktualny: rozwiązany przez T-353 (#1030) i przepis nowy-ratusz; sprawdzone na main 9db7e5a2); wcześniej: w naprawie (glitch-fixer, fix/g272-miedz-wiez); wcześniej: zgłoszone (2.11, kurator, przegląd PR #237; T-143)
+- Ważność: S4 (rozpoznawalny punkt orientacyjny, widoczny z daleka, ale mały element) · Zasięg: 3 części: Wieża Trynitarska w618268118 (50–55 m) i w617763432 (55–60 m), wieża Ratusza w619138854 · Koszt: mały
+- Gdzie: Stare Miasto (591,3; −147,3), Krakowskie (415,0; −79,3)
+- Dowód: od #237 `mappedWall` (`packages/engine/src/renderer/mapcity/facade-style.ts`) zamienia nasycony kolor z mapy na pastel i bierze najbliższy tynk: `green` → #a9c2a8, z jasnymi tynkowymi gzymsami (`lighten`). W OSM te części mają też `roof:colour=green` i nie mają `building:material`; w rzeczywistości to blacha miedziana z patyną (wiedza ogólna, zdjęcia niepotwierdzone: Commons 429)
+- Przyczyna: reguła „kolor nasycony = pastelowy tynk” nie rozróżnia pokrycia metalowego na zwieńczeniu wieży
+- Poprawka: ściana części z zielonym `building:colour` i zielonym `roof:colour` (albo części wieży ponad dachem korpusu) w kolorze miedzi z patyną z `ROOFS_COPPER`, z gzymsami ciemniejszymi (jak cegła), nie z tynkowych; reszta `building:colour` bez zmian. Przegląd `topography-curator`
+- Pakiet właściciela: packages/engine (renderer/mapcity); ewentualnie tools/osm-import, gdyby materiał `metal`/`copper` miał przyjść z danych
+- Test przyjęcia: test engine: część z `colour` zielonym i dachem zielonym ma ścianę z palety miedzi; kontrola skanu `green-wall-plastered` 3 → 0
+- 19.12 fixer: na main nie występuje. Trynitarska: części building:part=no od T-353 (#1030), wieżę rysuje przepis landmarks/wieza-trynitarska.ts z SWATCH.patina; Ratusz w619138854: przepis nowy-ratusz, dolna kondygnacja piaskowa, upper patina (landmark-plan.ts:164), hełm miedziany. Robocza kontrola green-wall-plastered: 0 trafień (diff $S/g272-kontrola-skanu.patch, nie wdrożony). Słabość skanu: brick-plastered czyta frame.style.plaster, nie widzi stref upper zabytków.
+
 ### G-1656 ADR-0130 E2: po taranie auto graczki zostaje w styku z radiowozem, zapis i wczytanie się rozjeżdżają
 - Ważność: S3 · Zasięg: sim/pojazdy, zapis
 - Opis: police-ram 'saved and loaded just after the crew reported the ramming' pada na gałęzi ADR-0130 E2 (fe31ce06, aff5e0ed): odbicie względem radiowozu zostawia auto przy jego zderzaku, dalej w styku; ruch nie jest zapisywany (ADR-0050), więc po wczytaniu radiowozu nie ma i krok 1 daje inną prędkość (vel.z 7,73 vs 8,47). Na main auto odjeżdżało od radiowozu.

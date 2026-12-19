@@ -388,3 +388,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 ### #1881: CALL_REACH i porażki sim (użytkownik, 19.12)
 - police-over-tiles CALL_REACH (G-1662): droga powrotna radiowozu z wezwania liczy się tylko po kaflach w pierścieniu CALL_REACH, jak dojazd; test i pamięć bez zmian.
 - Porażki policji i ruchu ujawnione przez Chopinę (G-1662..1666) naprawiane w samym #1881: agent Lublina ruch i test pościgu, drugi agent CALL_REACH i police-chase seed 2.
+
+### Uogólniona kontrola rekwizytów fasady (użytkownik, 19.12)
+- Po G-191 (`sign-in-cornice`, #1889) jedna kontrola skanu „rekwizyt fasady w bryle fasady”: wszystkie płaskie rzeczy na ścianie (szyldy, neony, banery, klimatyzatory, latarnie ścienne, kamery) wobec wszystkich wystających elementów fasady (gzymsy, wieńce, balkony, wykusze, futryny drzwi), siatka 5 cm jak w sign-in-cornice, osobny rodzaj klucza na parę. Nowe klucze do rejestru, baza tylko spada.
