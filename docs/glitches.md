@@ -5029,6 +5029,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Kurator G-1614 19.12: to samo co T-429 (na gałęzi fix/g1597-melgiewska 84123767): trasa nr 88 na wschód 108 m Mełgiewską w172992308/w849891711 bez przewodu, było już na main. Poprawka: pas trolejbusu na wschód od włączenia Andersa (s 108). Propozycja kontroli skanu: pas trolejbusu >30 m nad drogą OSM bez trolley_wire.
 - Łatka gotowa (scratchpad g1630-wip.patch), niezacommitowana: pogarsza test G-1597 (ziarno 3, 16,5 s > 15 s). Czeka na G-1640.
 - Wprowadzone na fix/g1640-andersa d1fa14e9 (łatka) po G-1640: G-1597 8 ziaren najdłuższy 4,5 s, suma 103,0 poj·s (było 6,9/123,2); trolejbusów 14. Czeka na weryfikatora.
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI (przebieg zgodny z trolley_wire w OSM: Andersa 233288741 > 384643917 > węzeł 302585044 > Mełgiewska; 14 trolejbusów, tras 7 → 6). Uwaga: przy tablicach G-1630 nowy najazd w ziarnie 8 = G-1645.
 
 ### G-1631 Trasa trolejbusu Krakowskie Przedmieście 0-0.3:bt kończy się na skrzyżowaniu z 3 Maja, nadwozie wchodzi w pas 3 Maja
 - Ważność: S3 · Zasięg: Krakowskie Przedmieście / 3 Maja (-108; -59), gałąź chopina-fix po scaleniu main
@@ -5084,6 +5085,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Naprawione na fix/g1640-andersa 6dd81f31 (lookAhead pomija pojazd innego pasa, który stoi i ustępuje bryle patrzącego; test traffic-leader.test.ts, dowód pada/przechodzi); hash bez zmian; mutacja v===0 przeżywa (testy nie odróżniają warunku). Czeka na weryfikatora.
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI (dowód pada/przechodzi, hash 10/10, bez ścieżki do zderzenia; strażnik standsForBody bez testu = G-1644).
 
 ### G-1641 Probostwo: ukośny pas chodnika 0,5 m przez jezdnię
 - Ważność: S3 · Zasięg: Probostwo, czechowka-1-2 (ok. 360,688)
@@ -5102,6 +5104,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikator G-1636 (vehicle-shots, Chrome): od G-1627 prawie cały kadr kierowcy na wprost zasłania ciemna płaszczyzna od deski do góry; zrzut przed G-1636 cały czarny, zrzut G-1624-po był czysty. Wygląda na brak przedniej szyby na wysokości oczu (jak G-1636 z boku). Sonda okna sprawdza tylko bok (az 10–170°). Zrzuty: scratchpad v-g1636-shots/.
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicle)
+
+### G-1646 Strażnik bodiesMeet w standsForBody bez testu: mutacja „każdy stojący pojazd innego pasa” przeżywa testy ruchu
+- Ważność: S4 · Zasięg: packages/sim traffic-system.ts:283 (G-1458, G-1597, G-1640)
+- Opis: Weryfikator G-1640: zastąpienie standsForBody przez o.vehicle.v === 0 przeżywa 26 plików testów ruchu i hash; reguła onItsWay łapie stojący pojazd na drodze patrzącego, więc żaden test nie odróżnia warunku. Potrzebny test, w którym stojący pojazd innego pasa nie ustępuje patrzącemu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1647 Najazd dwóch aut trasy Grafa > rondo > Mełgiewska przy (2378; 322) po tablicach G-1630
+- Ważność: S3 · Zasięg: łuk Andersa / Mełgiewska, nabrzeze (2378; 322)
+- Opis: Weryfikator G-1640/G-1630 (sonda drive, ziarno 8, t 54,4 s): auto najeżdża przy 0,93 m/s na stojące auto tej samej trasy. Na bazie 6eea4c13 nie ma; identyczne z samym G-1630 (bez G-1640), więc skutek zmiany tablic. Dane: scratchpad v-g1640-sonda-s8.txt.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1648 Zderzenie na łuku Andersa (2369; 318) w ziarnie 4 na bazie #1880
+- Ważność: S3 · Zasięg: łuk Andersa przed Mełgiewską, nabrzeze (2369; 318)
+- Opis: Weryfikator G-1640 (sonda drive 60 s, ziarna 1–8): zderzenie brył w ziarnie 4 jest już na 6eea4c13 (#1880), także z G-1640. Dane: scratchpad v-g1640-sonda-base.txt.
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
