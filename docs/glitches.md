@@ -4969,10 +4969,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1614 Trolejbus włącza się w trasę 89 kończącą się w środku mapy
 - Ważność: S4 · Zasięg: Mełgiewska, trasa 89 (po scaleniu #1843)
 - Opis: Trasa 89, w którą włącza się trolejbus, kończy się w środku mapy bez kontynuacji. Nie badane. Znalezione przy G-1597.
-- Status: w PR (gałąź fix/g1597-melgiewska 97d3c330, weryfikacja); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
+- Status: w naprawie (PRZYJĘTE, kurator PRZYJĘTE Z UWAGAMI; gałąź fix/g1597-melgiewska 84123767; PR przy <8); wcześniej: w PR (gałąź fix/g1597-melgiewska 97d3c330, weryfikacja); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 - Weryfikacja 19.12: PRZYJĘTE Z UWAGAMI. U1 (ucięty pas liczy own z pełnej długości, trolejbusy 14→15, 4 pojazdy co 131 m) i U2 (opis commita) do poprawki w tej gałęzi (g1614b-gates).
 - U1 i U2 poprawione 042874af (trolejbusy 14 jak przed, G-1597 359→123 poj·s); czeka na kuratora topografii i PR.
+- Kurator topografii 19.12: PRZYJĘTE Z UWAGAMI (T-429 = G-1630). scan:diff 7948 → 7948, orto 0 m²; poza Nabrzeżem tylko numeracja tras. Po scaleniu main przeliczyć tablice tras.
 
 ### G-1615 Tysiąclecia (585,368): długie postoje aut także na main
 - Ważność: S3 · Zasięg: al. Tysiąclecia ok. (585,368)
@@ -5052,6 +5053,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikacja G-1614: trasa Mełgiewska 0-0.0:t na wschód zaczyna się na krawędzi mapy na odcinku Mełgiewskiej bez trolley_wire w OSM (849891711, ok. 108 m przed Andersa), a jej własny trolejbus tam startuje. Lustro końcówki, którą G-1614 ucięło na zachodzie.
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
+- Kurator G-1614 19.12: to samo co T-429 (na gałęzi fix/g1597-melgiewska 84123767): trasa nr 88 na wschód 108 m Mełgiewską w172992308/w849891711 bez przewodu, było już na main. Poprawka: pas trolejbusu na wschód od włączenia Andersa (s 108). Propozycja kontroli skanu: pas trolejbusu >30 m nad drogą OSM bez trolley_wire.
 
 ### G-1631 Trasa trolejbusu Krakowskie Przedmieście 0-0.3:bt kończy się na skrzyżowaniu z 3 Maja, nadwozie wchodzi w pas 3 Maja
 - Ważność: S3 · Zasięg: Krakowskie Przedmieście / 3 Maja (-108; -59), gałąź chopina-fix po scaleniu main
