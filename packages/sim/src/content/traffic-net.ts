@@ -299,8 +299,9 @@ const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
     const offsets = (c.oneway ? c.lanes >= 2 : true) && half >= 2.6 ? [1.6, -1.6] : [parkingShift(c.points, roadHalfWidth(c, 1, NARROW_Q), roadHalfWidth(c, -1, NARROW_Q))];
     offsets.forEach((off, n) => out.push(routeOf(`${id}:${n}`, c.name, "cars", offsetLine(c.points, off), road.speed, cars(len))));
     const line = lineAlong(c, all, len);
-    // A roundabout's no trolleybus of its own: the lines' come round it, and its few metres would crowd the route it joins (`compose`).
-    const own = TROLLEY_RINGS.has(c.name) ? 0 : Math.max(1, Math.round(len / TROLLEY_SPACING));
+    // A whole street's line has a trolleybus at least. One along part of it (a roundabout, the way off a stub) by its own
+    // length only, none on a few metres: they would crowd the route it joins, which weighs each lane's density (`compose`).
+    const own = line === c.points ? Math.max(1, Math.round(len / TROLLEY_SPACING)) : Math.round(polylineLength(line ?? []) / TROLLEY_SPACING);
     if (line) out.push(routeOf(`${id}:t`, c.name, "trolley", offsetLine(line, offsets[0]!), TROLLEY_SPEED, own));
     return out;
   }

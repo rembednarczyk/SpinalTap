@@ -206,4 +206,15 @@ describe("turns at junctions (ADR-0055)", () => {
     expect(deepInMap(e.x, e.z), `${r.id} ends at (${e.x.toFixed(1)}; ${e.z.toFixed(1)})`).toBe(false);
     expect(r.id.split(">").at(-1)!.startsWith(`${street}#`), r.id).toBe(true);
   });
+
+  // A trolleybus lane along part of its carriageway (round the roundabout, Mełgiewska's 68 m into Aleja Andersa) has its
+  // own trolleybuses by its own length, none on so short a stretch: one counted off the whole street's 190 m crowded the
+  // route it joins (`compose` weighs each lane's density), 4 trolleybuses on its 526 m. Nabrzeże's lines carry the 6
+  // its lanes had before they ran on round Rondo Cybulskiego (G-1614).
+  it("the trolleybus lanes cut short have none of their own, and Nabrzeże's lines as many trolleybuses as before (G-1614)", () => {
+    const own = (id: string) => TRAFFIC_LANES.find((r) => r.id === id)!.vehicles;
+    expect(["Mełgiewska#nabrzeze-0-1.3:t", "Rondo Porucznika Henryka Cybulskiego#nabrzeze-0-0.3:t", "Rondo Porucznika Henryka Cybulskiego#nabrzeze-1-0.6:t"].map(own)).toEqual([0, 0, 0]);
+    const lines = trafficRoutes().filter((r) => r.use === "trolley" && r.id.includes("#nabrzeze-"));
+    expect(lines.reduce((n, r) => n + r.vehicles, 0), lines.map((r) => `${r.id}: ${r.vehicles}`).join("; ")).toBe(6);
+  });
 });
