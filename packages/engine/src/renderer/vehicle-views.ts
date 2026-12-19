@@ -2,7 +2,10 @@ import type { EntityId, Transform } from "@seki/core";
 import type { CarAt } from "./alchemia/parking-traffic";
 import { CarSmoke } from "./car-smoke";
 import { CloseUpFiles, type FetchBytes } from "./vehicle-closeup-files";
-import { Fleet, type FleetDeps, type FleetStats, type VehicleDescriptor } from "./vehicle-fleet";
+import { Fleet, type FleetDeps, type FleetStats, VEHICLE_LOD, type VehicleDescriptor } from "./vehicle-fleet";
+import type { PointLightDef } from "../npr/lighting";
+import { HEADLIGHT_CARS } from "./vehicle-headlight-plan";
+import { VehicleHeadlights } from "./vehicle-headlights";
 
 export { VEHICLE_LOD, type FleetStats, type VehicleDescriptor } from "./vehicle-fleet";
 
@@ -13,6 +16,12 @@ export interface VehicleViewsDeps extends Omit<FleetDeps, "closeUps"> {
    * files are worn.
    */
   readonly closeUps?: { readonly url: (name: string) => string; readonly fetch?: FetchBytes } | null;
+  /** Whether a roof is over a point (a gate's passage, a room under the floors): the cars' twilight sensors see its dark (ADR-0134). */
+  readonly roofOver?: (x: number, y: number, z: number) => boolean;
+  /** Sets or clears a point light of the shader's slots (ADR-0047): the one ahead of the chased or nearest lit car. */
+  readonly light?: (key: string, l: PointLightDef | null) => void;
+  /** The scene's fog density now: the beams fade into it. */
+  readonly fog?: () => number;
 }
 
 /**
@@ -31,6 +40,8 @@ export class VehicleViews {
   private readonly smoke: CarSmoke;
   /** The looks' close-up files, loaded when needed, shared by both fleets (4.12). */
   readonly closeUpFiles: CloseUpFiles | null;
+  /** The driving cars' headlights at night (ADR-0134 stage 1): parked cars' are off. */
+  readonly headlights: VehicleHeadlights;
 
   constructor(private readonly deps: VehicleViewsDeps) {
     const at = deps.closeUps;
@@ -40,6 +51,12 @@ export class VehicleViews {
     this.driving = new Fleet(fleet, "vehicles", "driving");
     this.parked = new Fleet(fleet, "parked", "high");
     this.smoke = new CarSmoke(deps.scene);
+    this.headlights = new VehicleHeadlights(deps.scene, HEADLIGHT_CARS[deps.quality], deps.roofOver ?? null, deps.light ?? null);
+  }
+
+  /** Day 0 .. 1 (ADR-0017): the cars' twilight sensors (ADR-0134). */
+  setDaylight(day: number): void {
+    this.headlights.setDaylight(day);
   }
 
   /** True while a damaged car smokes (tests, stats). */
@@ -101,14 +118,26 @@ export class VehicleViews {
     this.parked.clear();
   }
 
-  /** Call once per frame (`dt` s on) before rendering; nothing is drawn before the kit has loaded. */
-  update(dt = 0): void {
+  /**
+   * Call once per frame (`dt` s on) before rendering; nothing is drawn before the kit has loaded. `settle` (the reference
+   * frame): the headlights switch at once, without their start.
+   */
+  update(dt = 0, settle = false): void {
     const kit = this.deps.kit();
     if (!kit) return;
     const eye = this.deps.eye();
     this.driving.update(kit, eye, dt);
     this.parked.update(kit, eye, dt);
     this.smoke.update(dt, this.driving.damaged(eye));
+    const y = this.deps.scene.activeCamera?.globalPosition.y ?? 0;
+    this.headlights.update(this.driving.lamps(), {
+      eye: { x: eye.x, y, z: eye.z },
+      dt: settle ? null : dt,
+      max: HEADLIGHT_CARS[this.deps.quality],
+      reach: VEHICLE_LOD[this.deps.quality].near,
+      fog: this.deps.fog?.() ?? 0.02,
+      chased: this.deps.chase?.() ?? null,
+    });
   }
 
   private releaseSkins(names: Iterable<string>): void {

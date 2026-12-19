@@ -267,7 +267,8 @@ export class BabylonRenderer implements RenderPort {
       groundAt: (x, z) => this.map.current?.heightAt(x, z) ?? null,
     });
     // Her car, chased by the camera, keeps its close-up (`streetVehicles`: the camera's target at the wheel).
-    this.vehicles = streetVehicles({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps) }, this);
+    // Their headlights (ADR-0134): the dark of a roof over a car, one point light of the slots, the fog they fade into.
+    this.vehicles = streetVehicles({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), roofOver: (x, y, z) => this.roofOver(x, y, z), light: (key, l) => (l ? this.materials.addLight(key, l) : this.materials.removeLight(key)), fog: () => this.materials.currentRig.fogDensity }, this);
     this.drones = new DroneViews({
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,
@@ -383,6 +384,7 @@ export class BabylonRenderer implements RenderPort {
     if (effect.kind === "time-of-day") {
       this.map.setDaylight(effect.daylight);
       this.cityKit.setDaylight(effect.daylight);
+      this.vehicles.setDaylight(effect.daylight);
       this.wet?.invalidate();
     }
   }
@@ -474,7 +476,7 @@ export class BabylonRenderer implements RenderPort {
     this.metro.update(dt);
     this.characters.update(figures, this.stage.options.reference);
     this.crowd.update(figures, this.stage.options.reference);
-    this.vehicles.update(figures);
+    this.vehicles.update(figures, this.stage.options.reference);
     // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as
     // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
     this.drones.update(dt, this.stage.options.reference || this.loading.stepped, build.slice);

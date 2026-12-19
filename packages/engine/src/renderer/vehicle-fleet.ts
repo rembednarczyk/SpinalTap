@@ -1,4 +1,4 @@
-import type { EntityId, Transform, ViewDescriptor } from "@seki/core";
+import { type EntityId, type Transform, VEHICLE_SIZE, type ViewDescriptor } from "@seki/core";
 import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, Vector3, VertexBuffer } from "../babylon";
 import type { RenderQuality } from "../npr/quality";
 import type { CityKit } from "./city-kit";
@@ -10,6 +10,7 @@ import { foldVertices, placeTemplate } from "./vehicle-closeups";
 import { CloseUpPools, type LookMember } from "./vehicle-closeup-pools";
 import type { CloseUpFiles } from "./vehicle-closeup-files";
 import { FleetLooks, LOOK_MARGIN, chooseLook } from "./vehicle-fleet-looks";
+import type { CarLamps } from "./vehicle-headlights";
 
 export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
@@ -200,6 +201,11 @@ export class Fleet {
   /** Where each one is and its heading. */
   *cars(): IterableIterator<CarAt> {
     for (const m of this.members.values()) yield { x: m.transform.position.x, z: m.transform.position.z, yaw: m.transform.yaw };
+  }
+
+  /** Each vehicle drawn last frame with its headlights and its body's width (ADR-0134). */
+  *lamps(): IterableIterator<CarLamps> {
+    for (const [id, m] of this.members) if (m.pair && m.shown !== "none") yield { id, transform: m.transform, lamps: m.pair.lamps, width: VEHICLE_SIZE[m.view.model].width };
   }
 
   /** The damaged vehicles' transforms, nearest to `eye` first (their smoke). */
