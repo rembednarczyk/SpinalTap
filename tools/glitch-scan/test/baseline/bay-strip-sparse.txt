@@ -7,6 +7,7 @@ chopina-0-0 -442,-155
 chopina-0-0 -369,-149
 chopina-0-1 -397,-17
 chopina-1-0 -305,-200
+chopina-1-1 -346,62
 chopina-1-1 -260,73
 chopina-1-1 -255,131
 czechowka-0-2 189,647

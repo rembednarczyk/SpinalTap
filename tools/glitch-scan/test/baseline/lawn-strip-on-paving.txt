@@ -33,6 +33,7 @@ niecala-1-1 -10,550
 niecala-1-1 0,550
 niecala-1-1 10,550
 niecala-1-1 20,550
+niecala-1-2 50,760
 podwale-1-0 980,-200
 podwale-1-0 980,-190
 podwale-1-0 980,-180

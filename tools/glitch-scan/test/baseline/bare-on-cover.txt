@@ -17,7 +17,6 @@ chopina-0-0 -500,-170
 chopina-0-0 -370,-170
 chopina-0-0 -500,-160
 chopina-0-0 -370,-160
-chopina-0-0 -360,-160
 chopina-0-0 -500,-150
 chopina-0-0 -470,-150
 chopina-0-0 -360,-150
@@ -187,8 +186,6 @@ krakowskie-0-1 -90,130
 krakowskie-0-1 -60,130
 krakowskie-0-1 -80,150
 krakowskie-0-1 -70,150
-krakowskie-0-1 -60,150
-krakowskie-0-1 -50,150
 krakowskie-1-0 210,-270
 krakowskie-1-0 220,-270
 krakowskie-1-0 160,-260
@@ -393,7 +390,6 @@ niecala-0-2 -200,610
 niecala-0-2 -190,610
 niecala-0-2 -200,630
 niecala-0-2 -200,640
-niecala-1-0 -50,160
 niecala-1-0 -10,160
 niecala-1-0 10,160
 niecala-1-0 80,160

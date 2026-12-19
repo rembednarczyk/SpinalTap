@@ -17,8 +17,8 @@ chopina-0-1 -420,-5
 chopina-0-1 -442,-2
 chopina-0-1 -351,0
 chopina-0-1 -478,4
-chopina-0-1 -351,65
-chopina-0-1 -366,71
+chopina-0-1 -352,64
+chopina-0-1 -368,73
 chopina-0-1 -370,75
 chopina-0-1 -382,85
 chopina-0-1 -387,89
@@ -36,15 +36,15 @@ chopina-1-0 -344,-36
 chopina-1-0 -346,-28
 chopina-1-0 -346,-27
 chopina-1-0 -347,-24
-chopina-1-1 -207,57
+chopina-1-1 -213,57
 chopina-1-1 -219,58
-chopina-1-1 -213,58
-chopina-1-1 -236,59
-chopina-1-1 -248,60 *2
-chopina-1-1 -241,60
-chopina-1-1 -272,62
-chopina-1-1 -302,63
-chopina-1-1 -256,70 *2
+chopina-1-1 -241,59
+chopina-1-1 -251,60
+chopina-1-1 -249,60
+chopina-1-1 -273,61
+chopina-1-1 -264,61
+chopina-1-1 -302,62
+chopina-1-1 -256,68 *2
 chopina-1-1 -255,90
 chopina-1-1 -253,115
 chopina-1-1 -252,125
@@ -56,6 +56,7 @@ czechowka-0-1 153,502
 czechowka-0-1 105,511
 czechowka-0-1 116,544
 czechowka-0-1 110,545
+czechowka-0-1 109,546
 czechowka-0-2 114,601
 czechowka-0-2 216,670
 czechowka-0-2 223,676
@@ -78,13 +79,12 @@ czechowka-1-0 320,295
 czechowka-1-0 490,321
 czechowka-1-0 497,339
 czechowka-1-1 433,534
-czechowka-1-2 364,652
+czechowka-1-2 364,651
 czechowka-1-2 343,690
 czechowka-1-2 344,705
 czechowka-1-2 519,705 *2
-czechowka-1-2 511,712
+czechowka-1-2 511,713
 czechowka-1-2 507,716
-czechowka-1-2 502,720
 czechowka-1-2 413,764
 czechowka-1-2 380,776
 krakowskie-0-0 -97,-268
@@ -111,14 +111,10 @@ krakowskie-0-0 -108,-42
 krakowskie-0-1 -111,-18
 krakowskie-0-1 -111,-10
 krakowskie-0-1 -111,0
-krakowskie-0-1 -158,53
-krakowskie-0-1 -191,56
-krakowskie-0-1 -198,57 *2
 krakowskie-0-1 -145,52
 krakowskie-0-1 -161,53
 krakowskie-0-1 -198,56 *2
 krakowskie-0-1 -190,56
-krakowskie-0-1 -103,86
 krakowskie-0-1 -61,113
 krakowskie-0-1 -8,113
 krakowskie-0-1 -7,113
@@ -127,6 +123,7 @@ krakowskie-0-1 19,113
 krakowskie-0-1 -18,114
 krakowskie-0-1 -91,115
 krakowskie-0-1 -89,115
+krakowskie-0-1 -118,143
 krakowskie-0-1 -121,144
 krakowskie-0-1 -153,148
 krakowskie-1-0 104,-233
@@ -224,7 +221,7 @@ nabrzeze-0-0 2474,169
 nabrzeze-0-0 2448,204
 nabrzeze-0-0 2495,204
 nabrzeze-0-1 2349,285
-nabrzeze-0-1 2355,285
+nabrzeze-0-1 2354,285
 nabrzeze-0-1 2331,314
 nabrzeze-0-1 2348,318
 nabrzeze-0-1 2354,318
@@ -305,7 +302,6 @@ podwale-0-0 796,-75
 podwale-0-1 779,-38
 podwale-0-1 778,-35
 podwale-0-1 772,-24
-podwale-1-0 994,-150
 podwale-1-0 1015,-147
 podwale-1-0 994,-146
 podwale-1-0 1025,-79
@@ -315,11 +311,12 @@ podwale-1-1 1013,-17
 podwale-1-1 1041,30
 podwale-1-1 1042,36
 podwale-1-1 1045,67
+podwale-1-1 1030,99
 podwale-1-1 1049,99
 podwale-1-1 1030,100
 podwale-1-1 1050,101
 podwale-1-1 1030,103
-podwale-1-1 1030,104
+podwale-1-1 1031,105
 podwale-1-1 1060,152
 podwale-1-1 1038,159
 podzamcze-0-0 685,165
@@ -338,6 +335,7 @@ podzamcze-0-0 602,364
 podzamcze-0-1 632,373
 podzamcze-0-1 636,373
 podzamcze-0-1 615,376
+podzamcze-0-1 608,377
 podzamcze-0-1 596,395 *2
 podzamcze-0-1 524,397
 podzamcze-0-1 597,398
@@ -356,9 +354,10 @@ podzamcze-0-1 656,555
 podzamcze-0-1 695,562
 podzamcze-0-1 683,566
 podzamcze-0-1 676,569
-podzamcze-0-2 649,583
+podzamcze-0-2 649,584
 podzamcze-0-2 645,586
 podzamcze-0-2 672,595
+podzamcze-0-2 623,601
 podzamcze-0-2 576,647
 podzamcze-0-2 589,651
 podzamcze-0-2 533,691
@@ -367,12 +366,12 @@ podzamcze-0-2 523,701
 podzamcze-0-2 619,732
 podzamcze-1-0 747,167 *2
 podzamcze-1-0 734,179 *2
-podzamcze-1-0 738,299 *2
+podzamcze-1-0 738,298
+podzamcze-1-0 739,308
+podzamcze-1-0 739,311
 podzamcze-1-0 741,325
-podzamcze-1-0 741,327
 podzamcze-1-0 848,343
 podzamcze-1-0 728,346
-podzamcze-1-0 730,359
 podzamcze-1-1 917,371
 podzamcze-1-1 919,409
 podzamcze-1-1 919,449
@@ -424,8 +423,7 @@ podzamcze-1-2 735,759
 podzamcze-2-0 1062,161
 podzamcze-2-0 1040,167
 podzamcze-2-0 1063,169
-podzamcze-2-0 1003,298
-podzamcze-2-0 997,300
+podzamcze-2-0 996,300
 podzamcze-2-0 947,312
 podzamcze-2-0 1039,330 *2
 podzamcze-2-0 1069,354
@@ -433,9 +431,7 @@ podzamcze-2-1 925,463
 podzamcze-2-1 926,466
 podzamcze-2-1 1098,544
 podzamcze-2-1 1096,552
-podzamcze-2-1 1094,563
-podzamcze-2-1 1082,564
-podzamcze-2-1 1082,570
+podzamcze-2-1 1084,568
 podzamcze-2-2 995,591
 podzamcze-2-2 977,597
 podzamcze-2-2 950,606

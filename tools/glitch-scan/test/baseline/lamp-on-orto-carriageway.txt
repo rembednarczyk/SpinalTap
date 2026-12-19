@@ -2,6 +2,7 @@
 chopina-0-0 -388,-262
 chopina-0-0 -419,-237
 chopina-0-0 -437,-236
+chopina-0-0 -399,-147
 chopina-0-0 -434,-83
 chopina-0-0 -389,-81
 chopina-0-0 -453,-55
@@ -9,6 +10,7 @@ chopina-0-1 -369,59
 chopina-1-0 -334,-77
 chopina-1-0 -303,-75
 chopina-1-1 -348,31
+chopina-1-1 -309,66
 krakowskie-0-0 -187,-243
 krakowskie-0-0 -8,-192
 krakowskie-0-0 5,-86

@@ -11,13 +11,13 @@ chopina-0-0 -390,-230
 chopina-0-0 -380,-230
 chopina-0-0 -380,-220
 chopina-0-0 -380,-210
-chopina-0-0 -450,-200
 chopina-0-0 -380,-200
 chopina-0-0 -370,-200
 chopina-0-0 -450,-190
 chopina-0-0 -380,-190
 chopina-0-0 -370,-190
 chopina-0-0 -430,-180
+chopina-0-0 -460,-170
 chopina-0-0 -370,-170
 chopina-0-0 -370,-160
 chopina-0-0 -370,-150
@@ -295,12 +295,14 @@ czechowka-0-2 160,580
 czechowka-0-2 200,580
 czechowka-0-2 210,580
 czechowka-0-2 110,590
+czechowka-0-2 120,590
 czechowka-0-2 160,590
 czechowka-0-2 170,590
 czechowka-0-2 180,590
 czechowka-0-2 200,590
 czechowka-0-2 270,590
 czechowka-0-2 100,600
+czechowka-0-2 120,600
 czechowka-0-2 130,600
 czechowka-0-2 280,600
 czechowka-0-2 130,610
@@ -324,7 +326,8 @@ czechowka-0-2 170,660
 czechowka-0-2 230,660
 czechowka-0-2 230,670
 czechowka-0-2 240,670
-czechowka-0-2 270,730
+czechowka-0-2 240,690
+czechowka-0-2 250,700
 czechowka-0-2 280,730
 czechowka-0-2 280,740
 czechowka-0-2 290,750
@@ -421,8 +424,11 @@ czechowka-1-1 510,400
 czechowka-1-1 370,410
 czechowka-1-1 380,410
 czechowka-1-1 510,410
+czechowka-1-1 380,420
+czechowka-1-1 390,420
 czechowka-1-1 470,420
 czechowka-1-1 360,430
+czechowka-1-1 370,430
 czechowka-1-1 450,430
 czechowka-1-1 310,440
 czechowka-1-1 330,440
@@ -486,7 +492,6 @@ czechowka-1-2 320,720
 czechowka-1-2 390,720
 czechowka-1-2 400,720
 czechowka-1-2 330,730
-czechowka-1-2 350,730
 czechowka-1-2 360,730
 czechowka-1-2 380,730
 czechowka-1-2 340,740
@@ -496,7 +501,6 @@ czechowka-1-2 440,740
 czechowka-1-2 410,750
 czechowka-1-2 420,750
 czechowka-1-2 430,750
-czechowka-1-2 390,760
 czechowka-1-2 400,760
 krakowskie-0-0 -200,-270
 krakowskie-0-0 -200,-250
@@ -541,7 +545,6 @@ krakowskie-0-1 -60,140
 krakowskie-0-1 -50,140
 krakowskie-0-1 -90,150
 krakowskie-0-1 -80,150
-krakowskie-0-1 -60,150
 krakowskie-0-1 -30,150
 krakowskie-1-0 220,-270
 krakowskie-1-0 230,-270
@@ -699,6 +702,7 @@ krakowskie-2-1 360,90
 krakowskie-2-1 370,90
 krakowskie-2-1 390,90
 krakowskie-2-1 340,100
+krakowskie-2-1 310,110
 krakowskie-2-1 270,120
 krakowskie-2-1 400,130
 krakowskie-2-1 370,140
@@ -744,7 +748,6 @@ nabrzeze-0-1 2430,270
 nabrzeze-0-1 2440,270
 nabrzeze-0-1 2490,270
 nabrzeze-0-1 2350,280
-nabrzeze-0-1 2370,280
 nabrzeze-0-1 2400,280
 nabrzeze-0-1 2430,280
 nabrzeze-0-1 2440,280
@@ -932,14 +935,12 @@ nabrzeze-1-1 2660,290
 nabrzeze-1-1 2670,310
 nabrzeze-1-1 2620,320
 nabrzeze-1-1 2630,320
-nabrzeze-1-1 2500,330
 nabrzeze-1-1 2640,330
 nabrzeze-1-1 2600,340
 nabrzeze-1-1 2610,340
 nabrzeze-1-1 2510,350
 nabrzeze-1-1 2520,350
 nabrzeze-1-1 2520,360
-nabrzeze-1-1 2530,360
 nabrzeze-1-1 2550,360
 nabrzeze-1-1 2630,370
 nabrzeze-1-1 2690,370
@@ -1441,6 +1442,7 @@ podwale-1-1 1080,-10
 podwale-1-1 1090,-10
 podwale-1-1 990,0
 podwale-1-1 1000,0
+podwale-1-1 1040,0
 podwale-1-1 1090,0
 podwale-1-1 1100,0
 podwale-1-1 1110,0
@@ -1514,11 +1516,11 @@ podzamcze-0-0 660,210
 podzamcze-0-0 670,210
 podzamcze-0-0 700,210
 podzamcze-0-0 630,230
-podzamcze-0-0 640,250
 podzamcze-0-0 630,280
 podzamcze-0-0 670,280
 podzamcze-0-0 680,280
 podzamcze-0-0 560,290
+podzamcze-0-0 660,290
 podzamcze-0-0 670,300
 podzamcze-0-0 530,320
 podzamcze-0-0 530,330
@@ -1614,6 +1616,7 @@ podzamcze-0-2 590,650
 podzamcze-0-2 610,650
 podzamcze-0-2 540,670
 podzamcze-0-2 600,670
+podzamcze-0-2 520,680
 podzamcze-0-2 620,710
 podzamcze-0-2 710,720
 podzamcze-1-0 730,160
@@ -1666,7 +1669,6 @@ podzamcze-1-0 900,300
 podzamcze-1-0 780,310
 podzamcze-1-0 790,310
 podzamcze-1-0 800,310
-podzamcze-1-0 890,310
 podzamcze-1-0 910,310
 podzamcze-1-0 720,320
 podzamcze-1-0 850,320
@@ -1750,6 +1752,7 @@ podzamcze-1-2 800,740
 podzamcze-1-2 910,740
 podzamcze-1-2 820,750
 podzamcze-1-2 830,750
+podzamcze-1-2 860,750
 podzamcze-1-2 880,750
 podzamcze-1-2 910,750
 podzamcze-1-2 820,760
@@ -1855,6 +1858,7 @@ podzamcze-2-1 1050,410
 podzamcze-2-1 1020,420
 podzamcze-2-1 1030,420
 podzamcze-2-1 960,430
+podzamcze-2-1 990,430
 podzamcze-2-1 1040,430
 podzamcze-2-1 1070,430
 podzamcze-2-1 970,440
@@ -1888,12 +1892,14 @@ podzamcze-2-1 930,530
 podzamcze-2-1 960,530
 podzamcze-2-1 1070,530
 podzamcze-2-1 1110,530
+podzamcze-2-1 1070,540
 podzamcze-2-1 1100,540
 podzamcze-2-1 1110,540
 podzamcze-2-1 950,550
 podzamcze-2-1 980,550
 podzamcze-2-1 1100,550
 podzamcze-2-1 940,560
+podzamcze-2-1 1070,560
 podzamcze-2-1 1100,560
 podzamcze-2-2 1100,580
 podzamcze-2-2 950,590

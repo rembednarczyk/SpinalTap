@@ -33,7 +33,7 @@ nabrzeze-1-0 2667,113
 nabrzeze-1-0 2645,258
 nabrzeze-1-1 2605,290
 niecala-0-0 -65,225
-niecala-0-0 -94,248
+niecala-0-0 -93,248
 niecala-0-0 -101,331
 niecala-1-0 93,300
 niecala-1-1 84,506
