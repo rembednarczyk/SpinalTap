@@ -1,2 +1,3 @@
 # vehicle-closeup-window: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+? closeup cyber-hover:veh-cyber-hi
 ? closeup delivery:veh-koziol-hi
