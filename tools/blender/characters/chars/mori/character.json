@@ -1,0 +1,9 @@
+{
+ "id": "mori",
+ "about": "Mori, ripperdoc of Seki (ADR-0132 pkt 12). Bare body of the cast's ganger.vrm at the manifest's scale 1.06; the fit's corrections per part in parts.",
+ "template": "vroid-m",
+ "scale": 1.06,
+ "style": "cyberpunk",
+ "seed": "mori",
+ "parts": {}
+}

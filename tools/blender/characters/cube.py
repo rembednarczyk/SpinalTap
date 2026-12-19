@@ -26,7 +26,9 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import attrib  # noqa: E402
 import metrics  # noqa: E402
+import partsobj  # noqa: E402
 import pngio  # noqa: E402
 import svgviews  # noqa: E402
 from metrics import ORDER  # noqa: E402
@@ -126,11 +128,14 @@ def render(scene, cam, tmp):
     return np.rint(px.reshape(h, w, 4)[::-1] * 255).astype(np.uint8)
 
 
-def import_model(scene, path, scale, shift, tmp, tag):
-    """Objects of a glTF/VRM file or of a Python file's `build()` under one empty, turned to face -y, scaled about
-    the floor's origin and moved by `shift` (metres in the axes above)."""
+def import_model(scene, path, scale, shift, tmp, tag, style=None):
+    """Objects of a glTF/VRM file, of a Python file's `build()` or of a character card (`.json`, its parts in
+    `style`) under one empty, turned to face -y, scaled about the floor's origin and moved by `shift` (metres in the
+    axes above)."""
     before = set(bpy.data.objects)
-    if path.endswith('.py'):
+    if path.endswith('.json'):
+        partsobj.build_card(path, style, scene.collection)
+    elif path.endswith('.py'):
         runpy.run_path(path)['build']()
     else:
         link = os.path.join(tmp, tag + '.glb')  # the importer wants .glb, a VRM is one
@@ -160,6 +165,8 @@ def import_model(scene, path, scale, shift, tmp, tag):
         o.data.calc_loop_triangles()
     info = {'name': os.path.basename(path), 'scale': scale, 'shift_m': list(shift), 'turned': turned,
             'meshes': len(meshes), 'triangles': sum(len(o.data.loop_triangles) for o in meshes)}
+    if path.endswith('.json'):
+        info['style'] = style
     return [root] + new, info
 
 
@@ -170,6 +177,26 @@ def masks_of(scene, cams, tmp):
     out = {v: render(scene, cams[v], tmp) for v in ORDER}
     scene.view_layers[0].material_override = None
     return out
+
+
+def part_views(scene, cams, tmp, objs):
+    """The model's parts in each view, one colour a part (`attrib.code`): the mask and the part in front of each
+    pixel in one render. Returns the RGBA renders and [(name, group)] in the colours' order."""
+    parts = [o for o in objs if o.type == 'MESH' and 'part' in o]
+    if len(parts) > 256:
+        sys.exit(f'{len(parts)} części, kod koloru mieści 256')
+    names = []
+    for i, o in enumerate(parts):
+        srgb = [c / 255.0 for c in attrib.code(i)]
+        lin = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in srgb]
+        o.material_slots[0].link = 'OBJECT'
+        o.material_slots[0].material = flat('part_%03d' % i, lin)
+        side = '' if o['side'] == 'C' else '_' + o['side']
+        names.append((o['part'] + side, attrib.group_of(o['part'], o['role'])))
+    out = {v: render(scene, cams[v], tmp) for v in ORDER}
+    for o in parts:
+        o.material_slots[0].link = 'DATA'
+    return out, names
 
 
 def svg_views(scene, path, tmp):
@@ -255,9 +282,10 @@ def main():
         for o in objs:
             bpy.data.objects.remove(o, do_unlink=True)
     times['ref_s'] = time.perf_counter() - t0
-    _, model_info = import_model(scene, cfg['model'], cfg['scale'], cfg['shift'], tmp, 'model')
+    model_objs, model_info = import_model(scene, cfg['model'], cfg['scale'], cfg['shift'], tmp, 'model', cfg.get('style'))
     t = time.perf_counter()
-    gots = masks_of(scene, cams, tmp)
+    named = cfg['model'].endswith('.json')
+    gots, names = part_views(scene, cams, tmp, model_objs) if named else (masks_of(scene, cams, tmp), None)
     times['model_6_views_s'] = time.perf_counter() - t
     ref_m = {v: refs[v][:, :, 3] >= 128 for v in ORDER}
     got_m = {v: gots[v][:, :, 3] >= 128 for v in ORDER}
@@ -268,9 +296,15 @@ def main():
     times['png_s'] = time.perf_counter() - t
     t = time.perf_counter()
     px_mm = 1000.0 * S / res
-    report = {'adr': 'ADR-0132 E1', 'res': res, 'px_mm': px_mm, 'cube_m': S, 'centre_z_m': CZ,
+    report = {'adr': 'ADR-0132 E1-E2', 'res': res, 'px_mm': px_mm, 'cube_m': S, 'centre_z_m': CZ,
               'floor_row_mm': round(1000 * (CZ + S / 2), 2), 'sheet_order': list(ORDER),
               'ref': ref_info, 'model': model_info, **metrics.compare(ref_m, got_m, px_mm)}
+    if names is not None:
+        per = {v: attrib.view(ref_m[v], gots[v], names, px_mm) for v in ORDER}
+        report['groups'] = {v: per[v]['groups'] for v in ORDER}
+        report['hints'] = attrib.hints(per)
+        report['parts'] = {v: per[v]['parts'] for v in ORDER}
+        report['unassigned_px'] = {v: per[v]['unassigned_px'] for v in ORDER}
     with open(os.path.join(out, 'report.json'), 'w', encoding='utf-8') as fh:
         json.dump(report, fh, indent=1, ensure_ascii=False)
         fh.write('\n')
