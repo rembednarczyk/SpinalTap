@@ -340,3 +340,7 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 
 ### G-1630 po G-1640, #1880 bez G-1630 (tryb nocny, 19.12)
 - Łatka G-1630 wywraca test G-1597 (postój 16,5 s przy progu 15). Wybór rekomendowany: PR #1880 (G-1597, G-1614, kontrola lane-dead-end) idzie bez G-1630; postój badamy jako G-1640, potem G-1630 z łatki. Testu nie luzujemy.
+
+### ADR-0132 etapy elementów K1–K7 (19.12, użytkownik)
+- Pytanie użytkownika: generator ma osobnym krokiem robić włosy i fryzury; co jeszcze wydzielić. Propozycja orkiestratora przyjęta („Tak, dopisz etapy do ADR i przekaż agentowi E2”): K1 włosy i fryzury, K2 dłonie, K3 ubranie warstwami (z okularami i fartuchem Moriego), K4 twarz i mimika, K5 akcesoria i implanty, K6 buty i stopy, K7 wersje dla tła.
+- Każdy element ma własne wejście z `views.svg`, własny wynik z przypisania błędu do części (E2), test i rozdział umiejętności. W E2 włosy, dłonie i ubranie są bryłami zastępczymi do progu 90%. K1–K3 przed E7, K7 przed E8. Treść etapów w ADR-0132 (commit na gałęzi E2).
