@@ -33,8 +33,7 @@ import { type BollardRef, stringBollards, walkLegs } from "./props-rows.ts";
 import { Site, ownerOf } from "./props-site.ts";
 import { PropSolidIndex, clearSpot } from "./props-solid.ts";
 import { BASKET, BASKET_LAMPS, nearTraffic, placeStreetGroup } from "./props-streets.ts";
-import { measureTree, treeVariant } from "./tree-heights.ts";
-import { treeSpeciesOf } from "./tree-species.ts";
+import { type TreeSizing, furnitureTreeVariant } from "./tree-heights.ts";
 
 /** One group of the plan, as far as placement reads it. */
 export interface PlanItem {
@@ -69,6 +68,8 @@ export interface PlanItem {
 
 export interface PropsPlan {
   readonly items: readonly PlanItem[];
+  /** GUGiK's trees that size the trees where OSM gives no height, off the lamps' lanterns (`furnitureTreeVariant`): the last placement's only (`props-crowns.ts`). */
+  readonly sizedBy?: TreeSizing;
 }
 
 /** A placed piece before it is split into chunks: `key` seeds its variant. */
@@ -617,7 +618,7 @@ export const placeProps = (
     const hash = fnv(x.key) & 0xffff;
     // A bollard's variant is its chain (none until its row is strung), not a hash; a tree's holds its species from OSM (G-423) and measured height (G-422).
     const seed = x.shape === undefined ? hash : withShape(hash, x.prop, x.shape);
-    const variant = x.prop === "bollard" ? 0 : x.prop === "tree" ? treeVariant(site, x.p, seed, treeSpeciesOf(tags.get(x.key)), measureTree(site, x.p, tags.get(x.key))?.height ?? null) : seed;
+    const variant = x.prop === "bollard" ? 0 : x.prop === "tree" ? furnitureTreeVariant(site, x.p, seed, tags.get(x.key), plan.sizedBy) : seed;
     // Earlier groups win: a bin beside a bench steps aside from a tree's trunk, on the same ground.
     const surface = site.surfaceAt(x.p);
     // A lantern stepped aside from a solid keeps off the boards too.

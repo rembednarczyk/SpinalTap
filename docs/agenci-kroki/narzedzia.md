@@ -8,7 +8,7 @@ Zanim otworzysz źródło narzędzia: `pnpm narzedzia` (lista z opisem w jednej 
 sekcja ADR-u: `pnpm adr <numer> <etap|nagłówek>`. Nowy skrypt w `package.json` dostaje `--help` w tym formacie
 (pierwsza linia: co robi; `Użycie:` albo `Składnia:`, `Wejście:`, `Wyjście:`, `Kody:`; 5–15 niepustych linii) albo powód w `tools/narzedzia/src/lista.ts`.
 
-Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:waterways`, `gugik:stops`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
+Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:drzewa`, `gugik:waterways`, `gugik:stops`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
 
 ## Lista
 

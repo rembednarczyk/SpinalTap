@@ -1085,7 +1085,7 @@ Decyzje z 7 dni do 18.12 (103):
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 - 18.12 · Sprzeczności w zasadach agentów (18.12)
 
-## Topografia (409: ID · miejsce · status)
+## Topografia (411: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1487,6 +1487,7 @@ Decyzje z 7 dni do 18.12 (103):
 - T-402 · Niecała, jezdnia 3 Maja przy zebrze w300663418: rów (−97,5…−88,5; 236–256) i ni… · poprawione
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
 - T-404 · Nabrzeże, nabrzeze-1-1 (kafel 10_1): rów w995914397 (`waterway=stream`), (2591;… · celowe
+- T-405 · Krakowskie (−86,8; 124) krakowskie-0-1, (24,8; 62,6) krakowskie-1-1; Czechówka… · do poprawy w PR #1824
 - T-406 · Czechówka, Dolina Czechówki: czechowka-0-1, czechowka-1-1, czechowka-1-0 (kafle… · do poprawy
 - T-407 · Podwale, Aleja Unii Lubelskiej w227651579, jezdnia wschodnia przed skrzyżowanie… · poprawione
 - T-408 · Podwale, Aleja Unii Lubelskiej w216204918 na południe od Podwala (965–993; −349… · do poprawy
@@ -1496,3 +1497,4 @@ Decyzje z 7 dni do 18.12 (103):
 - T-412 · Czechówka, Szewska w177535720 przy chodniku w1054482092 (x 375–421, z 218–264),… · do poprawy, G-1351
 - T-422 · Całe miasto: włazy, szafki techniczne i kosze z kwiatami z reguł planu (`street… · celowe
 - T-423 · Podzamcze i Stare Miasto, ulica Podwale: rzędy latarni pastorałowych z reguły o… · poprawione
+- T-419 · Krakowskie i Podzamcze, trzy drzewa reguły wysokości GUGiK (PR #1824, G-267): (… · celowe
