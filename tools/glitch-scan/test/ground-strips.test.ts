@@ -76,6 +76,15 @@ describe("ground-strip-gap", () => {
     expect(groundStripGap([stripRaster(chunk([rect(-5, 0, 5, 4)]))])).toEqual([]);
     expect(groundStripGap([stripRaster(chunk([rect(-5, 0, 0, 4), rect(0.75, 0, 5, 4)], true))])).toEqual([]);
   });
+
+  it("finds in a chunk after another what it finds in the chunk alone: the cells picked are laid anew for each (G-1689)", () => {
+    const gapped = stripRaster(chunk([rect(-5, 0, 0, 4), rect(0.75, 0, 5, 4)]));
+    const whole = stripRaster(chunk([rect(-5, 0, 5, 4)]));
+    const small = stripRaster(chunk([rect(-2, 0, 2, 2)], undefined, { minX: -4, maxX: 4, minZ: -4, maxZ: 4 }));
+    expect(groundStripGap([gapped, whole])).toEqual(groundStripGap([gapped]));
+    expect(groundStripGap([gapped, small])).toEqual(groundStripGap([gapped]));
+    expect(groundStripOverlap([stripRaster(chunk([rect(0, 0, 4, 2), rect(3, 0, 6, 2)])), whole])).toHaveLength(2);
+  });
 });
 
 describe("the strips' samples anchored in the world (G-756)", () => {
