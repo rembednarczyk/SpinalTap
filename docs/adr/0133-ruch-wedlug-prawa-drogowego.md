@@ -1,6 +1,6 @@
 # ADR-0133: Ruch uliczny według polskiego prawa drogowego
 
-Status: Proponowany (19.12; polecenie użytkownika 19.12: „Reguły odstępów samochodów oraz ruch drogowy powinien polegać na polskim prawie drogowym - zdobądź materiały prawa ruchu w Polsce, rozpisz ADR i dopisujemy do zadań”). Dotyczy ADR-0050 (ruch uliczny bez fizyki, miasto bez sygnalizacji), ADR-0055 (łuki pasów na skrzyżowaniach), ADR-0116 (radiowóz Tessenu, syrena i ustępowanie, etapy 5c i 6), ADR-0130 (wrak na pasie), ADR-0002 (kolejność systemów), ADR-0031 (limity plików), ADR-0046 (limity czasu testów). Wyciąg przepisów i tabela zgodności: `docs/prawo-drogowe.md`. Stan kodu: `origin/main` fd796cba.
+Status: Przyjęty (19.12; użytkownik przyjął rekomendacje wszystkich dziewięciu pytań: „Wszystkie punkty zgoda z rekomendacją”; polecenie użytkownika 19.12: „Reguły odstępów samochodów oraz ruch drogowy powinien polegać na polskim prawie drogowym - zdobądź materiały prawa ruchu w Polsce, rozpisz ADR i dopisujemy do zadań”). Dotyczy ADR-0050 (ruch uliczny bez fizyki, miasto bez sygnalizacji), ADR-0055 (łuki pasów na skrzyżowaniach), ADR-0116 (radiowóz Tessenu, syrena i ustępowanie, etapy 5c i 6), ADR-0130 (wrak na pasie), ADR-0002 (kolejność systemów), ADR-0031 (limity plików), ADR-0046 (limity czasu testów). Wyciąg przepisów i tabela zgodności: `docs/prawo-drogowe.md`. Stan kodu: `origin/main` fd796cba.
 
 ## Wzorzec
 - **Model podążania Gippsa** (P. G. Gipps, „A behavioural car-following model for computer simulation”, Transportation Research B 15, 1981): prędkość bezpieczna z czasu reakcji τ i hamowania własnego i poprzednika. Kod już go przywołuje (`traffic-player-cars.ts:15–20`), ale bez τ i z poprzednikiem stającym w miejscu. Pokrewny **Intelligent Driver Model** (Treiber, Hennecke, Helbing 2000) z odstępem s* = s0 + v·T; bierzemy z niego tylko parametry s0 i T, bo regulator przyspieszenia ruchu zostaje (`drive`, `traffic-system.ts:639`).
@@ -77,6 +77,8 @@ Różnice od wzorców: ruch jest kinematyczny po liniach pasów (ADR-0050), bez 
 - **Dzisiejsze strażniki** (`standsForBody`, G-1640 na gałęzi, `heldOnEnd`) mogą być zbędne albo sprzeczne z pkt 4; P3 usuwa je tylko z testem, który je zastępuje.
 
 ## Pytania do użytkownika
+Odpowiedź użytkownika 19.12: wszystkie punkty według rekomendacji.
+
 1. **Profile przestrzegania przepisów: osobne dla cywilów, Tessenu i gangów?** Rekomendacja: tak, trzy profile z pkt 5 (jak decyzja G-1531 przy strzelaniu: Tessen wytrenowany, gangi chaotyczne). Alternatywa: jeden profil zgodny z prawem dla wszystkich.
 2. **Czy kierowcy cywilni bywają agresywni?** Rekomendacja: tak, ok. 10% cywilów z krótszym T (0,6 s) i prędkością do 1,15 × limitu, ale zawsze ustępują pieszym na przejściu i pojazdom z syreną. Alternatywa: wszyscy cywile wzorowi (spokojniejsza ulica, mniej życia).
 3. **Jaki czas reakcji T?** Rekomendacja: cywil 1,0 s (przy 50 km/h odstęp ok. 16 m), trolejbus 1,5 s, Tessen 0,8 s, gang 0,5 s. Alternatywy: 1,8 s z art. 19 ust. 3a albo „reguła 2 s” dla cywilów (dłuższe kolejki, ryzyko postojów G-1597).
