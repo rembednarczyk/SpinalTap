@@ -5013,6 +5013,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine (test)
 - Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Usunięcie klucza słuszne, ale sonda z kind jest słabsza: nie łapie szyby zamienionej na lakier, odwróconej (G-1104) ani body przed szybą. Do zrobienia: w tools/glitch-scan/test/vehicle-pieces.ts:231 puszczać obie sondy (stare promienie sedana i nowe z kind); na HEAD obie dają []. Dane: scratchpad v-g1635-sonda.txt.
 - 19.12 bed41e0e/faf594a3 na gałęzi ADR-0131: skan woła closeUpWindow (obie sondy), test na veh-cyber-hi (odwrócone, zamalowane, podszycie za okiem), mutacje 2/2. Zostaje: część body przed szybą nie łapana; test nie przechodzi przez całe closeUpChecks.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
 
 ### G-1636 Hovercar cyber bez szyby bocznej na wysokości oka kierowcy
 - Ważność: S4 · Zasięg: veh-cyber-hi, kabina (ADR-0131 etap 3)
@@ -5020,6 +5021,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (gałąź ADR-0131 b0b1f406, 3dca50f9; weryfikacja razem z G-1635); wcześniej: w naprawie (gałąź ADR-0131, glitch-fixer 19.12; g1636-gates); wcześniej: potwierdzone (decyzja użytkownika 19.12: dodać okno boczne na wysokości oczu kierowcy; gałąź ADR-0131 po G-1635); wcześniej: zgłoszone
 - Pakiet właściciela: tools (city_vehicle)
 - Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Oko kierowcy (y 1,62) w środku szyby 1,393–1,832; sha256 zgodne w dwóch wypiekach; budżet 90,1%; dowód pada bez zmiany. Uwagi: okno tylko w zbliżeniu (dalekie veh-cyber.glb = G-1639), changelog obiecuje „z ulicy” za dużo; opis commita 20+19 trójkątów, jest 14+15; 3dca50f9 przeformatował cały plik testu.
+- weryfikator: PRZYJĘTE (2c7be482)
 
 ### G-1637 Spec vehicle-shots nie wczytuje zbliżenia veh-cyber-hi
 - Ważność: S4 · Zasięg: e2e vehicle-shots
@@ -5040,6 +5042,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: tools (city_vehicle)
 - Naprawione 911f1941: veh-cyber.glb szkli boki i przód owiewki jak zbliżenie (196 568 → 199 928 B); dowód. Czeka na weryfikatora.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
 
 ### G-1640 Postój 16,5 s trolejbusu i auta na przejeździe Andersa przez Mełgiewską po G-1630
 - Ważność: S4 · Zasięg: Andersa x Mełgiewska (nabrzeze, x ok. 2368)
@@ -5067,6 +5070,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools (city_vehicle)
 - Naprawione 82184464: przód kopuły owiewki szkłem (WINDSCREEN); sonda patrzy też na wprost (21 promieni, przez karoserię 18 → 0); dowód i mutacje 3/3. Czeka na weryfikatora.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
 
 ### G-1646 Strażnik bodiesMeet w standsForBody bez testu: mutacja „każdy stojący pojazd innego pasa” przeżywa testy ruchu
 - Ważność: S4 · Zasięg: packages/sim traffic-system.ts:283 (G-1458, G-1597, G-1640)
@@ -5115,6 +5119,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikacja #1880: sonda samego kierowcy, starty (0,-40)→N i (-40,0)→E, 60 s: oba stoją poniżej 0,5 m/s ponad 48 s (klincz był już przed #1880); nowa reguła besideRoom przełącza odstęp 5 m na progu MOVING = 1 m/s (382 przejścia progu w 60 s, przedtem 26). Wyjście tylko STUCK_AFTER poza wzrokiem gracza. Brak pierwszeństwa między radiowozami (np. niższe id jak yieldAtCrossing); do zrobienia razem z ADR-0133 P4.
 - Status: potwierdzone
 - Pakiet właściciela: sim
+
+### G-1653 Wywołanie closeUpWindow w closeUpChecks bez testu
+- Ważność: S4 · Zasięg: tools/glitch-scan
+- Opis: Weryfikacja G-1635: zamiana wywołania w tools/glitch-scan/test/vehicle-pieces.ts:240 z powrotem na windowHits(t, seat, kind) przechodzi wszystkie testy glitch-scan; funkcja pilnowana, miejsce wywołania nie. Potrzebny test przez vehicleFaults/closeUpChecks.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1654 Sonda okna nie łapie lakieru przed szybą
+- Ważność: S4 · Zasięg: engine (test)
+- Opis: Weryfikacja G-1635: w packages/engine/test/vehicle-probes.ts windowHits promień zatrzymuje się na lakierze przed szybą i nie daje znaleziska; stara sonda sedana sprawdza to tylko na 3 promieniach.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1655 Hovercar cywilny na Low (veh-cyber-lite) bez okna bocznego i szyby przedniej
+- Ważność: S4 · Zasięg: tools/city_vehicle, Low
+- Opis: Weryfikacja G-1639: decyzja „okno widoczne z ulicy na każdym aucie” nie obejmuje jakości Low; w -lite okno nadal jest lakierem (bez skoku przy przełączaniu, Low nie ma zbliżeń).
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
