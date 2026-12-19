@@ -191,6 +191,39 @@ const outlines = (paths: Paths64, depth = 0): number[][] => {
 };
 
 /**
+ * How far a cut part's corner is moved onto a corner of a piece laid over it (m): Clipper rounds a cut
+ * to the millimetre, and the part's edge from it, 54 m long and slanting, lapped over the carriageway
+ * it was cut on by 0.054 m² (Podzamcze by 750-805; 355-362, ground-partition).
+ */
+const SNAP = 0.002;
+
+/** `parts` (flat outlines) with each corner within `SNAP` of a corner of `near` moved onto it, a part that would cross itself left as it is. */
+const snapped = (parts: number[][], near: readonly { readonly path: Path64 }[]): number[][] => {
+  const cell = (v: number) => Math.floor(v / SNAP);
+  const grid = new Map<string, Pt[]>();
+  for (const o of near)
+    for (const q of o.path) {
+      const p = { x: q.x / SCALE, z: q.y / SCALE };
+      const k = `${cell(p.x)},${cell(p.z)}`;
+      (grid.get(k) ?? grid.set(k, []).get(k)!).push(p);
+    }
+  return parts.map((flat) => {
+    const out = [...flat];
+    for (let k = 0; k + 1 < out.length; k += 2) {
+      const [x, z] = [out[k]!, out[k + 1]!];
+      let best: Pt | null = null;
+      for (let i = -1; i <= 1; i++)
+        for (let j = -1; j <= 1; j++)
+          for (const p of grid.get(`${cell(x) + i},${cell(z) + j}`) ?? [])
+            if (Math.hypot(p.x - x, p.z - z) <= SNAP && (!best || Math.hypot(p.x - x, p.z - z) < Math.hypot(best.x - x, best.z - z))) best = p;
+      if (best) [out[k], out[k + 1]] = [best.x, best.z];
+    }
+    // Not where it makes the outline cross itself (a corner moved past its neighbour's edge).
+    return selfIntersects(ringOf(out)) ? flat : out;
+  });
+};
+
+/**
  * The chunk's ground (`chunkGround`, with the cover's fills) as disjoint pieces: each piece less
  * the pieces ranked over it (`before`) as they are laid, cut and with their crumbs dropped, so it
  * keeps what of it they dropped; in the order and with the properties it came in. One a piece over
@@ -215,7 +248,7 @@ export const partitionGround = (ground: readonly GroundOut[], rank: Rank = "draw
         continue;
       }
     }
-    const parts = outlines(near.length > 0 && r.area - areaOf(left) >= SPECK ? left : [r.path]);
+    const parts = snapped(outlines(near.length > 0 && r.area - areaOf(left) >= SPECK ? left : [r.path]), near);
     cut.set(r.i, parts);
     for (const o of parts) lay(ringBounds(ringOf(o)), toPath(ringOf(o)));
   }
