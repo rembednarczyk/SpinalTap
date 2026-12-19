@@ -391,3 +391,7 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 
 ### Uogólniona kontrola rekwizytów fasady (użytkownik, 19.12)
 - Po G-191 (`sign-in-cornice`, #1889) jedna kontrola skanu „rekwizyt fasady w bryle fasady”: wszystkie płaskie rzeczy na ścianie (szyldy, neony, banery, klimatyzatory, latarnie ścienne, kamery) wobec wszystkich wystających elementów fasady (gzymsy, wieńce, balkony, wykusze, futryny drzwi), siatka 5 cm jak w sign-in-cornice, osobny rodzaj klucza na parę. Nowe klucze do rejestru, baza tylko spada.
+
+## Światła aut (19.12)
+- Pytanie: czy reflektory ze światłem na otoczeniu, stop i cofanie dołożyć do PR G-250, czy osobno.
+- Odpowiedź użytkownika: „ADR + etapy, dorzuć jeszcze kierunkowskazy”. G-250 wchodzi małym PR-em (rola `headlight`), światła idą ADR-0134 w czterech etapach: czujnik zmierzchu i reflektory jak w PodRcr, stop i cofanie, kierunkowskazy z trasy (art. 22 ust. 5 PoRD), auto graczki.
