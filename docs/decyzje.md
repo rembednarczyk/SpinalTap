@@ -420,3 +420,6 @@ Dane 19.12: 129 przebiegów CI, kolejka do runnera mediana 0 min (p90 0), czas m
 1. Poprawki po NIE PRZYJĘTE wypychane do PR-a dopiero po PRZYJĘTE weryfikatora na worktree autora (lokalne bramki i sondy); pierwsza wersja PR-a idzie do CI od razu, push po przyjęciu uruchamia CI przed scaleniem.
 2. Main do PR-a tylko wtedy, gdy wymaga tego scalenie (merge-pr kod 4, konflikt); bez rozsyłania main z wyprzedzeniem po każdym scaleniu (zmienia decyzję 18.12 o rozsyłce do 3 PR-ów).
 3. Limit otwartych PR-ów 5 zamiast 8.
+
+## Strażniki wtop (19.12)
+Po wtopach 19.12 (łańcuch G-1501…G-1509 i G-1609 gotowe na gałęziach bez PR-a, kopie skryptów ze scratchpada zamiast repo, główny checkout na starym commicie, jednostronny test G-1517, 5 rund łatek reflektorów) użytkownik przyjął trzy strażniki: (1) `pnpm round` wypisuje porzuconą pracę (gałęzie bez PR-a starsze niż 2 h, glitche „w naprawie” bez numeru PR); (2) hook PreToolUse w `.claude/settings.json` repo blokuje wywołania kopii skryptów ze scratchpada i ostrzega, gdy checkout jest za origin/main; (3) każda lekcja wskazuje strażnika, a weryfikator sprawdza progi testów w obie strony; po 2. rundzie NIE PRZYJĘTE tej samej klasy wady orkiestrator pyta użytkownika o zmianę podejścia.
