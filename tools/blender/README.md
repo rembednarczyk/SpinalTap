@@ -29,3 +29,7 @@ Wejście i wyjście to tablice numpy (`.npz`), więc ten sam Python co reszta na
 ## Drony miejskie (ADR-0058 etap 7, decyzja użytkownika 17.12)
 
 `tools/city_drone_rotors.py` daje płatowiec drona przez ten sam `decimate.py` (część po części, budżet według pola, normalne do 35°) i wycina wirniki wentylatorów (łopaty i piasta) jako ostatnie wierzchołki modelu z osią w `extras.rotors`; silnik je obraca (`drone-rotors.ts`). Przebudowa: `python3 -I tools/city_kit.py --drones DIR --out packages/app/public/city`; dwa przebiegi dają te same bajty.
+
+## Postacie z sześciu widoków (ADR-0132)
+
+`characters/`: sześcian widoków (sześć kamer ortograficznych w sześcianie 2,0 m), referencje z `views.svg` albo z modelu, maski modelu, IoU w procentach i odległość konturów w milimetrach na widok, arkusz nakładek i `scene.blend` z obrazami na ścianach. Opis i konwencje w `characters/README.md`, prowadzenie w umiejętności `generator-postaci`. Te same wejścia dają te same bajty raportu, masek i arkusza.
