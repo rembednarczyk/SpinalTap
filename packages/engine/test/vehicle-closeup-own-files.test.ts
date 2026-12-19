@@ -62,7 +62,7 @@ const wornClose = async (props: CityProps, look: string, model: VehicleModel, pa
   const seed = [...Array(400).keys()].find((i) => pickVariant(model, i, has)?.key === look)!;
   const closeUps = { url: (name: string) => `vehicles/${name}.glb`, fetch: (url: string) => Promise.resolve(bytesOf(url)) };
   const views = new VehicleViews({ scene, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high", closeUps });
-  views.spawn(1, { kind: "vehicle", model, tint: seed, parked }, at(0, 5));
+  views.spawn(1, { kind: "vehicle", model, tint: seed, ...(parked ? { parked: true as const } : {}) }, at(0, 5));
   views.update();
   await views.closeUpFiles!.settled();
   views.update();
