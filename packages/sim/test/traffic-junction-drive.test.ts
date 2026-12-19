@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drive } from "./traffic-drive";
+import { drive, standing } from "./traffic-drive";
 
 /**
  * The traffic driving through the junctions the lanes now turn at (ADR-0055), against the city
@@ -50,6 +50,20 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
     const collisions = Array.from({ length: 12 }, (_, k) => drive(k + 1, -105, 90).collisions);
     expect(collisions).toEqual(Array.from({ length: 12 }, () => 0));
   }, 240_000);
+
+  // Aleja Andersa runs into Mełgiewska's eastbound lanes at 30 degrees, and they do not split there: no lane started by
+  // Andersa's ends, so the first car of each of its lanes stood on the end in view for good, the rest of the lane queued
+  // behind it and the queue held up Mełgiewska's westbound lanes it crosses 45 m back (G-1597). Measured before the fix
+  // over seeds 1, 3 and 5, the vehicles of Andersa's lanes and of Mełgiewska's westbound one through the crossing:
+  // 346-427 vehicle-seconds stood (median 423) and 43-52 s the longest (median 47); after it 13-92 and 4-27 (medians 17
+  // and 7). Seed 5's are Mełgiewska's own queue back from where its lanes leave the map (x = 2300), not Andersa's.
+  it("by Mełgiewska and Aleja Andersa, three seeds: Andersa's lanes merge into Mełgiewska's, none of them stands on its end (G-1597)", () => {
+    const of = (id: string) => id.includes("Aleja Władysława Andersa#nabrzeze-0-1.0:") || id.endsWith(">Mełgiewska#nabrzeze-0-1.3:0");
+    const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[1]!;
+    const runs = [1, 3, 5].map((seed) => standing(seed, 2401, 282, of));
+    expect(median(runs.map((r) => r.longest))).toBeLessThanOrEqual(15);
+    expect(median(runs.map((r) => r.stood))).toBeLessThanOrEqual(50);
+  }, 120_000);
 
   // Cicha's 90-degree bend and Kołłątaja's at Zesłańców Sybiru: a vehicle's body turns at once with
   // its lane there and swings across the lane coming the other way, by centimetres short of the
