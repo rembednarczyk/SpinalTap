@@ -1085,7 +1085,7 @@ Decyzje z 7 dni do 18.12 (103):
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 - 18.12 · Sprzeczności w zasadach agentów (18.12)
 
-## Topografia (416: ID · miejsce · status)
+## Topografia (417: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1502,4 +1502,5 @@ Decyzje z 7 dni do 18.12 (103):
 - T-418 · Chopina: schody w1306444444 (−222,9; −20,1) → (−231,6; −20,6) na szwie wierszy… · do poprawy
 - T-424 · Nabrzeże i Podzamcze, styki dwóch dróg tej samej ulicy z `runOnEnds` (G-1546),… · do poprawy
 - T-428 · Chopina 6, dziedziniec przy zachodniej elewacji: wysepka ulic x −380..−350, z −… · poprawione
+- T-413 · Czechówka, Podzamcze, Podwale: 13 słupków grupy planu `stops.bus-stop` (kafle 0… · celowe
 - T-419 · Krakowskie i Podzamcze, trzy drzewa reguły wysokości GUGiK (PR #1824, G-267): (… · celowe

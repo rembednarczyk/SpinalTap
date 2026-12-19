@@ -39,6 +39,8 @@ export class MapCitySlot {
   private readonly views = new Map<EntityId, { readonly view: MapView; readonly at: Vec3 }>();
   /** The views a clear let go of, built still till the next frame (`park`). */
   private parked = new Map<EntityId, { readonly view: MapView; readonly at: Vec3 }>();
+  /** A clear kept the city as built: the camera that next follows the game has it forget the rest (`cameraFree`). */
+  private stale = false;
 
   constructor(private readonly deps: MapCitySlotDeps) {}
 
@@ -77,6 +79,7 @@ export class MapCitySlot {
    * before ever came near, and the frames of the game after it grew slower (some 4 to 7 million vertices more, #1853).
    */
   park(): void {
+    this.stale = this.city !== null;
     this.city?.furniture.current?.forgetNear();
     for (const id of this.ids()) {
       const was = this.views.get(id);
@@ -97,6 +100,17 @@ export class MapCitySlot {
     }
     this.despawn(id);
     return false;
+  }
+
+  /**
+   * The camera follows the game, no fixed one (the title's) over it (G-1599): after a clear (`park`) the city forgets
+   * the detail the earlier camera had it build and this one does not want (`MapCity.forgetDetail`), as a city built from
+   * scratch round it would not have it: the title's near meshes of the cells and blocks behind it, its detail tiles.
+   */
+  cameraFree(): void {
+    if (!this.stale || !this.city) return;
+    this.stale = false;
+    this.city.forgetDetail = true;
   }
 
   /** The views a clear let go of that did not come back go now (`park`). */

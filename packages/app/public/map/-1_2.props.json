@@ -2,6 +2,9 @@
 "attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
 "props":{
 "niecala-0-2":{
+"bus-stop":[
+-183.2,-14.72,681.6,-0.65,53457
+],
 "door":[
 -190.4,-18.09,621.64,1.546,12870
 ],
@@ -180,6 +183,9 @@
 -62.5,-3.91,784.5,1.58,61440,
 -149.5,-10.52,723.5,1.41,61441,
 -70.5,-3.64,788.5,2.25,61442
+],
+"waste-bin":[
+-182,-14.61,682.5,-0.65,3510
 ]
 }
 }}

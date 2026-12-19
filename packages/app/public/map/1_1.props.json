@@ -2,6 +2,9 @@
 "attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
 "props":{
 "czechowka-1-0":{
+"bus-stop":[
+476.2,-19.33,289.3,1.88,18514
+],
 "door":[
 323.93,-18.24,302.8,-2.4111,11328,
 342.71,-17.94,276.59,0.5207,56,
@@ -65,6 +68,8 @@
 504.48,-20.28,366.89,-1.2822,1310
 ],
 "figure":[
+476.21,-19.16,288.51,2.23,57354,
+476.7,-19.2,289.88,1.58,53251,
 341.91,-18.03,277.56,-0.08,26628,
 435.48,-15.49,211.22,-1.55,53260
 ],
@@ -128,6 +133,9 @@
 491.5,-19.68,289.7,-1.33,62850,
 484,-19.72,326.7,0.57,61580,
 487.4,-19.86,336.6,-0.05,61440
+],
+"waste-bin":[
+475.7,-19.3,287.9,1.88,22729
 ]
 },
 "czechowka-1-1":{
