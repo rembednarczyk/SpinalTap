@@ -378,7 +378,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 15.11 przegląd S4: Świętoduska w1514058888/89/90 (G-813) to ten sam spadek ponad LEVEL_DROP co w1514058885; dopisane do EMPTY_STRIPS_KNOWN (6bab190, gałąź ccr-ec2c4269-ilh8k8-s4-batch-1).
 
 ### G-191 Gzymsy wystają poza obrys OSM i przycinają płaskie płyty znaków
-- Status: w naprawie (fix/g191-gzyms-szyld 779de828, e99730ea; klucze sign-in-cornice → G-1668, G-1669, G-1670; weryfikacja); wcześniej: w naprawie (glitch-fixer, fix/g191-gzyms-szyld); wcześniej: zgłoszone (1.11, autor G-160)
+- Status: w PR (#1889, PRZYJĘTE Z UWAGAMI); wcześniej: w naprawie (fix/g191-gzyms-szyld 779de828, e99730ea; klucze sign-in-cornice → G-1668, G-1669, G-1670; weryfikacja); wcześniej: w naprawie (glitch-fixer, fix/g191-gzyms-szyld); wcześniej: zgłoszone (1.11, autor G-160)
 - Ważność: S4 · Zasięg: gzymsy w mapcity sięgają poza obrys budynku z OSM; płaska płyta (neon, szyld) na ich wysokości wchodzi w gzyms (tak był ucięty róg SAKE przed runda 2 G-160); kontrole oparte na `inBuilding` i obrysie tego nie widzą, a przy lokalach (`ROOM_SITES`, wycięta kondygnacja) dają fałszywe trafienia
 - Poprawka: kontrola skanu „płyta znaku w bryle gzymsu” (geometria gzymsu z planu fasady); kontrole na obrysie uwzględniają fronty lokali
 - Pakiet właściciela: tools/glitch-scan, packages/engine (mapcity)
@@ -5061,6 +5061,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: sign-in-cornice krakowskie-1-0 172,-99; sign-in-cornice krakowskie-1-0 59,-202; sign-in-cornice krakowskie-1-0 54,-241; sign-in-cornice krakowskie-2-0 405,-130; sign-in-cornice krakowskie-0-1 -193,-4; sign-in-cornice krakowskie-1-1 205,143; sign-in-cornice krakowskie-1-1 196,157; sign-in-cornice podzamcze-0-0 644,261; sign-in-cornice podzamcze-0-0 586,258; sign-in-cornice podzamcze-1-0 851,367; sign-in-cornice podzamcze-2-0 1094,186; sign-in-cornice podzamcze-2-0 1120,165; sign-in-cornice podzamcze-1-1 815,471; sign-in-cornice podzamcze-1-1 818,376; sign-in-cornice czechowka-0-0 295,207; sign-in-cornice czechowka-0-0 210,162; sign-in-cornice czechowka-1-1 318,370; sign-in-cornice czechowka-1-0 493,190; sign-in-cornice czechowka-0-1 173,576; sign-in-cornice czechowka-0-2 164,743; sign-in-cornice czechowka-0-2 175,752; sign-in-cornice niecala-0-0 -85,242; sign-in-cornice niecala-1-2 80,697; sign-in-cornice niecala-1-2 63,705
+- 19.12 weryfikator G-191: tablice rodzaju 0 z planBuildingSigns na budynkach na zboczu (w181310063, w69915948, w181333434, w227202952) wchodzą górą w gzyms kordonowy; prawdopodobnie wspólna przyczyna: wysokość tablicy liczona od ulicy, gzymsu od base. Jedna poprawka może zamknąć kilkanaście kluczy (także z G-1670).
 
 ### G-1670 Płaskie znaki mapy w gzymsie sąsiedniego budynku (11 miejsc)
 - Ważność: S4 · Zasięg: banery i tablice z OSM wchodzące w pas gzymsu sąsiada
