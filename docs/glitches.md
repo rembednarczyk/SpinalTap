@@ -5057,7 +5057,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 
-
 ### G-1635 Sonda windowHits ma stałe kierunki okna sedana i daje fałszywe trafienie na cyber
 - Ważność: S4 · Zasięg: test vehicle-closeup-window, veh-cyber-hi
 - Opis: Weryfikacja G-1627: 3 promienie sondy (az. 59/45/35,5°, el. 7,3/8,0/3,3° z oka x -0,449 y 1,62 z -0,306) trafiają w lakier ramy x ±0,68 y 1,65; za nim nie ma szyby. Przed G-1627 sonda widziała ulicę tylko przez dziurę w skorupie. Sonda powinna sprawdzać tylko promienie, które bez kabiny przechodzą przez szybę. Klucz 758b849f w bazie (cały cyber wyciszony) do zastąpienia tą poprawką.
