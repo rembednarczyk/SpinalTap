@@ -44,6 +44,18 @@ export const seatCabins = (): Cabin[] => {
   });
 };
 
+/** The template with only its triangles over the box [x0, x1] x [z0, z1] (its indices cut): the faces near a figure, read fast. */
+export const cropped = (t: VehicleTemplate, x0: number, x1: number, z0: number, z1: number): VehicleTemplate => {
+  const [P, I] = [t.positions, t.indices];
+  const kept: number[] = [];
+  for (let i = 0; i < I.length; i += 3) {
+    const xs = [I[i]!, I[i + 1]!, I[i + 2]!].map((v) => P[v * 3]!);
+    const zs = [I[i]!, I[i + 1]!, I[i + 2]!].map((v) => P[v * 3 + 2]!);
+    if (Math.max(...xs) >= x0 && Math.min(...xs) <= x1 && Math.max(...zs) >= z0 && Math.min(...zs) <= z1) kept.push(I[i]!, I[i + 1]!, I[i + 2]!);
+  }
+  return { ...t, indices: Uint32Array.from(kept) };
+};
+
 /** A template's faces over (x, z): their height and whether they face up, lowest first. */
 export const facesAt = (t: VehicleTemplate, x: number, z: number): { readonly y: number; readonly up: boolean }[] => {
   const [P, N, I] = [t.positions, t.normals, t.indices];

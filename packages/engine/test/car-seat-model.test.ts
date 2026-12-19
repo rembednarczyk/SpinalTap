@@ -15,7 +15,7 @@ import type { CharacterModelManifest } from "../src/renderer/model-library";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { readModelFile, serveModels } from "./game-models";
-import { depthIn, facesAt, floorUnder, seatCabins } from "./seat-cabins";
+import { cropped, depthIn, facesAt, floorUnder, seatCabins } from "./seat-cabins";
 
 /*
  * Seated at a car on the game's models (ADR-0097). A dressed model hangs on the rig's body with its
@@ -412,8 +412,11 @@ describe("a dressed model at a car's wheel (ADR-0097)", () => {
       const knees = ["L", "R"].map((s) => at(bone(scene, id, `${s}_LowerLeg`)));
       const legs = body.filter((v) => knees.some((k) => Vector3.Distance(v, k) < 0.15));
       for (const { name, template, seat, rise } of cabins) {
-        const deepest = (vs: Vector3[]) => Math.max(0, ...vs.map((v) => depthIn(template, v.x - SEAT.x + seat.x, v.y + rise, v.z - SEAT.z + seat.z)));
-        const [inFloor, inDash] = [deepest(feet), deepest(legs)];
+        // The cabin's faces round her legs, from her knees to her toes.
+        const near = cropped(template, seat.x - 0.4, seat.x + 0.4, seat.z + 0.1, seat.z + 1.3);
+        const deepest = (vs: Vector3[], reach: number) => Math.max(0, ...vs.map((v) => depthIn(near, v.x - SEAT.x + seat.x, v.y + rise, v.z - SEAT.z + seat.z, reach)));
+        // A knee in the dashboard is under its top, its underside 0.3 m under it at most.
+        const [inFloor, inDash] = [deepest(feet, 0.12), deepest(legs, 0.4)];
         if (inFloor > 0 || inDash > 0) found.push(`e${id} ${name}: feet ${inFloor.toFixed(3)}, knees ${inDash.toFixed(3)} deep`);
       }
     }
