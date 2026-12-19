@@ -5,7 +5,7 @@ import { SIM_DT } from "../src/step-rate";
 import type { Entity } from "../src/world/components";
 import { planOf } from "../src/world/police-patrol";
 import { halfSize } from "../src/world/traffic";
-import { WEAK_FROM, enginePower } from "../src/world/vehicle/damage";
+import { enginePower } from "../src/world/vehicle/damage";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 import { FLOOR, FLOOR_START, floorAt } from "./fixtures/determinism-floor";
@@ -139,8 +139,8 @@ describe("a vehicle of the traffic hit, on the street (ADR-0130 stage 3)", () =>
     const [whole, hit] = [morning(), morning()];
     const [a, b] = [cruising(whole), cruising(hit)];
     const pace = planOf(hit.seed, b.vehicle).speed;
-    // Up to `WEAK_FROM` its engine is whole: it drives as the one never hit, to the last bit.
-    b.vehicle.damage = WEAK_FROM;
+    // Up to 0.4 (`WEAK_FROM`, ADR-0130 §3) its engine is whole: it drives as the one never hit, to the last bit.
+    b.vehicle.damage = 0.4;
     steps([whole, hit], 60);
     expect([b.vehicle.s, b.vehicle.v]).toEqual([a.vehicle.s, a.vehicle.v]);
     // Past it, its pace by its engine's power: at 0.7 some two thirds, never more than its hurry's (1.3) share.
