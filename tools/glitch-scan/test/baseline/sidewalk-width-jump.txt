@@ -3,6 +3,7 @@ chopina-0-0 -444,-241
 chopina-0-0 -452,-210
 chopina-0-0 -376,-186
 chopina-0-0 -453,-179
+chopina-0-0 -362,-175
 chopina-0-0 -454,-156
 chopina-0-0 -360,-123
 chopina-0-0 -358,-117
