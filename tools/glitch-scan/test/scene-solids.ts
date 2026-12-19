@@ -1,5 +1,5 @@
 import { ARKADY_PROP } from "../../../packages/sim/src/content/alchemia/arkady";
-import { inBuilding } from "../../../packages/sim/src/content/lublin/places";
+import { inBuilding } from "./drawn-walls";
 import { WORLD_CHUNKS } from "../../../packages/sim/src/content/world-map";
 import { DECK_HEADROOM } from "../../../packages/sim/src/world/deck";
 import { type Prism, makePrism, overPrism, prismsAt } from "../../../packages/sim/src/world/prism";

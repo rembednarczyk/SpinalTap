@@ -3,7 +3,7 @@ import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
 import { groundY } from "../../../packages/sim/src/content/lublin/terrain";
 import { BRIDGE_DECKS, bridgeDeckAt } from "../../../packages/sim/src/content/lublin/decks";
 import { ARKADY_PAVEMENT, arkadyLocal, arkadyPoint } from "../../../packages/sim/src/content/alchemia/arkady";
-import { inBuilding } from "../../../packages/sim/src/content/lublin/places";
+import { inBuilding } from "./drawn-walls";
 import { floorOver } from "./scene-solids";
 import { inChunks, walkBlocked } from "./walk-blocked";
 import { cityWalkWorld } from "./walk-world";
