@@ -2676,6 +2676,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 decyzja użytkownika: tło tytułu tylko komórki w kadrze (START_REACH), docs/decyzje.md.
 - 18.12 cz. 1 PRZYJĘTE → PR #1853. Uwagi weryfikatora: revive wraca przed props.settleGround() (dziś nieszkodliwe); zysk zależy od kolejności clear → synchronizacja scenerii przed następną klatką i przepada po cichu, gdy klatka wpadnie między nie (żaden e2e nie pilnuje czasu poza 90 s).
 - 18.12: cz. 2 PRZYJĘTE po poprawce zasięgu max(700 m, maxZ) (2e314bf7); PR po #1853.
+- Poprawka #1853 19.12 (51009142, f18219fb, HEAD a184911c): park() przy clear zwalnia upieczony detal mebli (forgetNear); wierzchołki po jump 22,9 → 15,5 mln jak na main; fpp-hands przekraczał limit. Weryfikator PRZYJĘTE; e2e CI w toku.
 
 ### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
@@ -5010,6 +5011,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1619 keptOnHunt zwraca true dla jednostki policji w stanie return
 - Ważność: S4 · Zasięg: sim/systems/ai, pościg policji
 - Opis: Funkcja keptOnHunt daje true także dla radiowozu wracającego (return), więc może utrzymywać go w obławie. Skutki niezbadane. Znalezione przy G-1588.
+- Status: zgłoszone
+- Pakiet właściciela: sim (systems/ai)
+
+### G-1620 Radiowóz jadący do wezwania zjeżdża na chodnik i trawę na skrzyżowaniu Grafy (2514, 221)
+- Ważność: S4 · Zasięg: dojazd policji do wezwań, Grafy (2514, 221), ziarno 9
+- Opis: Sonda weryfikatora G-1588 (wezwanie Grafy s=260, graczka s=275, ruch high, tłum medium, 70 s): na main środek radiowozu 41 kroków (0,7 s) poza jezdnią, 145 kroków ponad 3 m od linii. Ziarna 3 i 5 bez zjazdów; brak uderzeń. Dane: scratchpad v-g1588/traj-base3.txt.
 - Status: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
 
