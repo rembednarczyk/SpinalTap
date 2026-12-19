@@ -353,7 +353,7 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   // Alchemia's T1 (G-1492): the bowls, cups and bottles on Fumiko's counter, off the stools' model (those on the paving).
   { key: "rd-t1-counter", clutter: 6 },
   // Plac Zamkowy (G-1503): a stall's blanket of goods with the butts and the cup round it, off the festoon's model (that on the stall's solid).
-  { key: "rd-pz-blanket", clutter: 9, laid: { x: 1.07, z: 0.7, dz: -0.1 } },
+  { key: "rd-pz-blanket", clutter: 9, laid: { x: 0.8, z: 0.5 } },
   // The car wash (G-1509): a floor rail of the gantry, each on the paving where it runs, off the gantry's model.
   { key: "rd-cw-rail", clutter: 0, laid: { x: 2.65, z: 0.12 } },
 ];

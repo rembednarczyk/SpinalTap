@@ -98,6 +98,12 @@ const INDOORS: ReadonlySet<string> = new Set([
   ...["shop-dressing", "shelter-dressing", "p1-dressing", "pavilion-roof"],
   ...["metro-shinsekai-A", "metro-kanal-A", "metro-targ-A", "metro-doki-A"],
 ]);
+/**
+ * Out of doors but off this rule: Plac Zamkowy's blanket of goods (G-1503, G-1507), its cloth laid on the paving and held
+ * by its own test (`plac-zamkowy-blanket`), the butts and the cup round the cloth off its footprint 1-5 mm under the
+ * paving where the square bends; a footprint over them hangs the cloth's middle 8.3 cm on stall 752.4,281.1 (a finding of G-1517's).
+ */
+const OFF_RULE: ReadonlySet<string> = new Set(["plac-zamkowy/rd-pz-blanket"]);
 /** How far under the ground a model's foot stands in a room dug under it (m): a cellar's step, not a dip of the street. */
 const UNDERGROUND = 0.3;
 
@@ -223,7 +229,7 @@ describe("the scenes' models on the paving (G-1490, G-1492, G-1501)", () => {
     const models = ROOM_DETAILS.filter((r) => !OFFICE.has(r.name)).flatMap((r) =>
       r.items.filter((i) => i.prop === "room-detail" && !onFloor(i.x, i.z)).map((i) => ({ scene: r.name, name: `${r.name}/${keyOf(i)}`, i })),
     );
-    const out = models.filter(({ name, i }) => !HUNG.has(name) && !indoors(i));
+    const out = models.filter(({ name, i }) => !HUNG.has(name) && !OFF_RULE.has(name) && !indoors(i));
     const vertices = modelVertices(new Set(out.map(({ i }) => keyOf(i))));
     const sunk = out.flatMap(({ name, i }) => {
       const { depth, at } = sunkOffSolid(i, vertices.get(keyOf(i))!);
