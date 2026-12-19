@@ -4437,26 +4437,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools
 - 18.12 weryfikator G-1503 r2: koce przy 756,6; 291,0 (narożniki 5,6-6,6 cm nad brukiem), 752,4; 281,1 (środek 7,6 cm), 762,8; 239,3 (do 4,6 cm) wiszą nad stopniem; test pilnuje tylko środka. Zrzut nieudany (limit czasu przy obciążeniu); punkty kamery w scratchpad v-g1503b-spots2.json, e2e/glitch-shots.spec.ts z SHOT_HOUR=13.
 
-### G-1512 Tablica szerokości dróg z ortofoto nieprzeliczana od #976
-- Ważność: S4 · Zasięg: import dróg, 7 dróg w dostępnych komórkach
-- Opis: Przeliczenie orto:widths dodałoby w komórkach z pamięci podręcznej 7 dróg (w1004768547, w1410899654, w1411192100, w154656415, w216204918, w227651579, w438384687). Pełne pnpm orto:widths nie działa offline: brak 13 komórek (krakowskie 6, stare-miasto 4, czechowka 3). Znalezisko poboczne G-1505.
-- Status: w PR; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools
-- 18.12 lublin-rozrost: tablica z pełnego zasięgu (249 dróg, 16 wstrzymanych), kafle bez zmian, gates zielone; gałąź fix/g1512-orto-szerokosci 436d5b24. w227651579: ortofoto 16 m vs BDOT10k 10,4 m (wygrywa BDOT, decyzja 26.11) do decyzji kuratora; w216204918 wstrzymana (G-1513).
-- 18.12: po Niecałej (#1843) i Podwalu dane dają 265 dróg; tools/orto/test/widths.test.ts lokalnie pada (CI pomija bez obrazu w pamięci). Przeliczyć tablicę ponownie po scaleniu #1843 i #1844.
-
 ### G-1513 Szew na rampie przesunięcia jezdni w216204918 po poszerzeniu z ortofoto
 - Ważność: S4 · Zasięg: podwale-1-0
 - Opis: Pomiar ortofoto w216204918 (9,75 -> 10,1 m) przesuwa jezdnię o 1,4 m; po przeliczeniu kafla 4_-1 skan daje 5 nowych kluczy: ground-strip-gap 990,-212 i 991,-205, sidewalk-gap 983,-214, ground-strip-overlap i kerb-gap-bare na przejściu 999,-148. Droga wstrzymana w HELD (tools/orto/src/widths-city.ts) do poprawki szwu; potem zwolnić. Znalezisko G-1512.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
-
-### G-1514 Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofoto
-- Ważność: S4 · Zasięg: Podwale, 53 m jezdni wschodniej
-- Opis: Spór BDOT10k z ortofoto ponad 1 m (log osm:build). Wyjątek KERBS_CHECKED (decyzja 27.11, jak T-365): szerokość ok. 15 m i offset z przekrojów (ortofoto -7,75…+8,25). Poprawka zmienia kafle, potrzebny scan:diff. T-407. Ryzyko: ortofoto 2025-04, aleja przebudowywana w 2026 (OSM opening_date=2026-06-01). Kandydat na kontrolę skanu: spór BDOT10k/ortofoto >1 m bez KERBS_CHECKED ani wiersza T (12 sporów w logu). Przegląd kuratora G-1512.
-- Status: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: tools/osm-import
-- 18.12 lublin-rozrost: KERBS_CHECKED 16 m offset -0,25 (sonda przekrojów), gałąź fix/g1514-unii-lubelskiej na #1844; scan:diff -18/+9 w podwale-1-1. Uwaga: opening_date=2026-06-01 jest na jezdni zachodniej (w216204918, w1410899654), nie na w227651579; w227651579 bez lanes/oneway, placement=left_of:4.
 
 ### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
 - Ważność: S4 · Zasięg: kilka scen
@@ -5045,7 +5030,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1626 police-over-tiles: hook beforeAll przekracza 10 s na wolnych runnerach CI (AMD EPYC 7763)
 - Ważność: S3 · Zasięg: CI, packages/sim/test/police-over-tiles.test.ts, shard 4
 - Opis: Hook budujący graf z tras ruchu trwa lokalnie 1,6-2,6 s, ale na runnerach AMD EPYC 7763 (mediana plików 1,6× wolniej) przekroczył 10 s w #1870, #1872, #1844 (2×); main na tym CPU: shard 4 1143 s, plik 38 s, na Xeonie 678 s. Cały plik z zimną pamięcią miasta ok. 57 s lokalnie. Narusza zasadę testu ≤ 75% limitu na części runnerów. Naprawa: przyspieszyć hook (wspólna pamięć grafu, mniejszy zasięg), bez podnoszenia limitu.
-- Status: w naprawie (gotowe na gałęzi fix/g1626-police-over-tiles-hook 4f27105e: hook 1,8-2,0 → 0,4 s, graf identyczny; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1626-gates); wcześniej: zgłoszone
+- Status: w PR (#1876, weryfikator PRZYJĘTE 19.12); wcześniej: w naprawie (gotowe na gałęzi fix/g1626-police-over-tiles-hook 4f27105e: hook 1,8-2,0 → 0,4 s, graf identyczny; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1626-gates); wcześniej: zgłoszone
 - Pakiet właściciela: sim (testy) / QA
 
 ### G-1627 Hovercar cyber: z oka kierowcy poziomo widać na zewnątrz przez lakierowaną ramę owiewki
