@@ -4956,7 +4956,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1610 Zdrowa Seki na postoju celuje kilka stopni obok celu
 - Ważność: S4 · Zasięg: postać gracza i NPC, celowanie na postoju
 - Opis: Kołysanie idle przechyla tułów po wycelowaniu rąk: odchyłka lufy od celu 10 m 3,6° (pistolet) i 4,1° (karabin) u zdrowej. Na main, przed G-1594. Znalezione w rundzie 4 G-1594 (scratchpad g1594r4).
-- Status: zgłoszone
+- Status: w naprawie (glitch-fixer 19.12, nowy worktree; g1610-gates); wcześniej: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
 ### G-1611 Chodnik spoza wysepek leży na zieleni z nakładki ortofoto w ok. 270 miejscach
