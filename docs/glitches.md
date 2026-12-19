@@ -4905,10 +4905,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
 - Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.
-- Status: w naprawie (gotowe na gałęzi fix/g1595-seki-ready 09b1c398; czeka na weryfikatora i PR); wcześniej: w naprawie (glitch-fixer 19.12); wcześniej: potwierdzone
+- Status: w naprawie (PRZYJĘTE, fix/g1595-seki-ready 09b1c398; czeka na PR przy <8); wcześniej: w naprawie (gotowe na gałęzi fix/g1595-seki-ready 09b1c398; czeka na weryfikatora i PR); wcześniej: w naprawie (glitch-fixer 19.12); wcześniej: potwierdzone
 - Pakiet właściciela: app / e2e
 - Agent #1854 18.12: waitForGame (limit 60 s) pada lokalnie na main i wielu gałęziach, tytuł gotowy po 68-92 s przy obciążeniu (load do 45).
 - Naprawa 19.12: Babylon 9.32 po onReadyTimeoutDuration (domyślnie 2 min) czyści onReadyObservable, więc callback __seki.ready ginie. whenSceneReady (stage.ts) ustawia onReadyTimeoutDuration = 0. Test NullEngine pada bez poprawki; mutacje 2/2; bramki zielone; Chrome: bez poprawki ready=false przy gotowej scenie po 237 s, z poprawką ready w 146 s. Poboczne: waitForGame 60 s pada pod obciążeniem (wolny rozruch, G-1121); budżet glitch-shots 60 s + 40 s/miejsce ciasny przy load 20.
+- Weryfikator 19.12: PRZYJĘTE. Test na udawanym zegarze (59 ms), dowód z właściwego powodu (wariant bez onReadyTimeoutDuration=0 pada), scene.pure.js:2171 potwierdzone; błąd tekstury nie blokuje gotowości. Zastrzeżenie: shader, który nigdy się nie skompiluje, oznacza sprawdzanie co 100 ms przez całą grę (stan już zepsuty). waitForGame 60 s dalej za krótki pod obciążeniem (G-1121).
 
 ### G-1596 Podgląd Lublina: napisy komórek w kadrze znikają po ruchu kamery do czasu przebudowy
 - Ważność: S4 · Zasięg: narzędzie lublin-preview (i słabiej gra, #1349)
