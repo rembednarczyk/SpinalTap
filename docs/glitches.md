@@ -5101,6 +5101,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 
+### G-1680 Meble ścienne mapy w pasie gzymsu (kamera, tabliczki numerów)
+- Ważność: S4 · Zasięg: 3 miejsca: cctv w pasie budynku w55897069 (Krakowskie), tabliczki numerów w gzymsie w66324548 i w1097554230 (Podzamcze)
+- Opis: Wynik nowej kontroli prop-in-cornice (G-1672 etap 1, 19.12). Kamerę skan liczy na modelu proceduralnym, gra rysuje ją z pliku, więc trafienie cctv może odbiegać od obrazu. Przyjęte do bazy według zasady „Przyjmij, nowe do rejestru”.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import), packages/engine (props)
+- Klucze skanu: prop-in-cornice krakowskie-0-1 -123,59; prop-in-cornice podzamcze-0-0 623,201; prop-in-cornice podzamcze-1-2 873,723
+
+### G-1681 Tablica z nazwą budynku w ościeżu drzwi (Podzamcze 852,373)
+- Ważność: S4 · Zasięg: tablica w458298770 w futrynie drzwi 853.4,372.3
+- Opis: Wynik nowej kontroli prop-in-door-frame (G-1672 etap 1, 19.12). Przyjęte do bazy według zasady „Przyjmij, nowe do rejestru”.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import), packages/engine (props)
+- Klucze skanu: prop-in-door-frame podzamcze-1-1 852,373
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
