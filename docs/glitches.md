@@ -3575,6 +3575,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: docs/adr (Architekt)
 - Test przyjęcia: ADR-0067 podaje 47 wież i 88 mostów
 - 19.12: #1881 (megabloki Chopiny) zmienia bliski rząd na 50 wież i 97 kładek; poprawić liczby w ADR-0067 po scaleniu #1881.
+- 19.12 kurator #1881: policzone w skyline-layout-data.ts na chopina-fix 2ce6b5c2: near 50 wież i 97 kładek (main 47 i 88), docks 14 i 28 bez zmian, ring 88 megabloków (main 82, ADR-0067 podaje 77). Kładek z ruchem 125 (97 + 28; ADR-0067 podaje 116). Najbliższa wieża near 264 m od chunka (ADR: ok. 270 m), zachodnie wieże (x −778..−865) poza prostokątem Chopina o 278 m i więcej. Poprawić w ADR-0067 wszystkie trzy liczby po scaleniu #1881.
 
 ### G-1362 Panorama: podHash w shaderze rośnie przy długiej grze (precyzja)
 - Ważność: S4 · Zasięg: rzadki · Koszt: mały
@@ -5025,6 +5026,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Agent Lublina 19.12: landuse=commercial w1306444439 wypełniany, ale keepKerbs cofa wypełnienia w pasie 5 m od kawałka road (parking w1150789881), za którym leży goły asfalt, którego reguła nie kładzie; w pudełku 20×20 m wypełnienia 460 → 99 komórek. Możliwa poprawka: parkingi nie są zarodkami krawężnika (zmiana reguły w całym mieście).
 - Status: potwierdzone
 - Pakiet właściciela: tools/osm-import
+- 19.12 kurator #1881 (T-430): w obrysie w1306444439 po stronie Chopina 1446 m² gołego terenu, na ortofoto 2025-04 asfalt 987 m², kostka 212 m²; parking w1150789881 wypełniony w całości. Ten sam obszar w krakowskie-0-1 (x > −200) wypełniony placem, więc nawierzchnia urywa się na szwie x −200. Zasięg większy niż pudełko 20 × 20 m ze zgłoszenia.
 
 ### G-1668 Neony gry KLINIKA i KARAOKE przecięte gzymsem fasady
 - Ważność: S3 · Zasięg: 2 neony gry: klinika (gzyms kordonowy w67499277 na froncie lokalu, 3,21–3,35 m), KARAOKE (gzyms w66309787, 4,49–4,59 m)
@@ -5090,6 +5092,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (osm-import), packages/sim (content/lublin)
 - Klucze skanu: kerb-jag krakowskie-0-1 -100,120; landuse-bare chopina-1-0 -300,-220; landuse-bare krakowskie-2-0 290,-100; bare-on-cover chopina-1-0 -300,-220; bare-on-cover chopina-0-0 -370,-210; bare-on-cover krakowskie-0-1 -100,120; sidewalk-gap krakowskie-2-0 285,-89; sidewalk-gap krakowskie-2-1 313,108; sidewalk-gap podzamcze-1-2 862,733; sidewalk-gap niecala-0-2 -85,735; sidewalk-step krakowskie-1-0 121,-238; sidewalk-width-jump krakowskie-1-0 80,-266; sidewalk-width-jump krakowskie-2-1 314,107; sidewalk-width-jump czechowka-0-1 273,467; kerb-gap-bare krakowskie-1-0 80,-270; kerb-gap-bare krakowskie-0-1 -90,110; kerb-gap-bare niecala-0-0 -100,160; kerb-gap-bare podzamcze-0-1 590,460; kerb-gap-bare podzamcze-1-1 800,480; kerb-gap-bare nabrzeze-0-1 2340,420; kerb-gap-bare czechowka-0-2 270,760; kerb-gap-bare czechowka-1-2 490,710; kerb-gap-bare niecala-0-0 -100,280; kerb-gap-bare niecala-1-1 50,510; kerb-gap-bare chopina-1-0 -300,-220; kerb-gap-bare chopina-1-0 -300,-210; kerb-gap-bare chopina-1-0 -240,-60; ground-strip-gap krakowskie-2-0 290,-100; ground-strip-gap krakowskie-2-1 330,100; ground-strip-gap podzamcze-2-0 1050,260; ground-strip-gap nabrzeze-0-1 2350,420; ground-strip-gap czechowka-0-2 270,740; ground-strip-gap podwale-1-1 1010,150; ground-strip-gap chopina-0-0 -370,-210; ground-strip-gap chopina-1-0 -230,-60; ground-strip-gap chopina-0-1 -500,100; ground-strip-gap chopina-0-1 -430,100
 - 19.12 weryfikator #1881: klucze w chopina-0-0 i chopina-1-0 układają się z kluczami starszymi w kolumny x=-370 i x=-300, prawdopodobnie szew chunka; do sprawdzenia, czy to jedna przyczyna zamiast 37 miejsc. Trzy skupiska wyglądają na przesunięcie; zrzutów brak.
+- 19.12 kurator #1881: kolumny x=−370 i x=−300 to nie szew chunka (szew chopina-0-0/1-0 leży na x −350, a park i ulice przechodzą przez niego i przez x −200 bez przerwy). Kolumna x −300..−290 to zachodni brzeg parku Plac Lecha Kaczyńskiego (OSM w67884913, x −313..−151) przy gołych podwórzach kwartału Karłowicza i Krakowskiego Przedmieścia; kolumna x −370..−360 to wschodnia pierzeja Chopina (podwórza między chodnikiem a budynkami). Klucze idą wzdłuż granic użytków z surowego importu (T-414), a nowe klucze rundy e w chopina-0-0 i 1-0 leżą w wewnętrznych narożach tych samych podwórzy, więc to przesunięcie miejsc, nie jedna nowa przyczyna. Krakowskie-0-1 (−100,120): wschodni chodnik ulicy x ok. −105, jedno miejsce. Rzuty z kafli: scratchpad kuratora topo-1881/img.
 
 ### G-1677 Trawnik na bezlistnej nawierzchni na Nabrzeżu (2503,76)
 - Ważność: S4 · Zasięg: nabrzeze-1-0, jedno miejsce
