@@ -2,6 +2,46 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1687 Tabliczki numeru w cokole budynków na stoku (21 miejsc): pas cokołu rośnie z bazą budynku
+- Ważność: S4 · Zasięg: 21 kluczy prop-in-cornice: Stare Miasto 7, Podzamcze 6, Czechówka 5, Niecała 2, Krakowskie 1
+- Opis: Skan G-1672 etap 2 (cokół jako bryła, plinthBand jak w rendererze). Na stoku baza budynku leży 2–3 m nad stopą, a cokół sięga do bazy + 0,55 m, więc obejmuje tabliczkę house-plate wiszącą ok. 2,2 m nad ulicą (np. w66293199: stopa -3,30, baza -1,10, tabliczka -0,84..-0,60). Jedna przyczyna: wysokość tabliczki liczona od ulicy, a cokół od bazy (albo odwrotnie). Wyglądu w przeglądarce nie sprawdzono.
+- Status: naprawione (19.12, 1900 scalony); wcześniej: w PR #1900 (fałszywe trafienie skanu: tabliczka liczona modelem bliskim zamiast bakeDecal; gra poprawna); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine (renderer, facade), tools/osm-import
+- Klucze skanu: prop-in-cornice czechowka-0-0 299,232; prop-in-cornice czechowka-0-2 209,680; prop-in-cornice czechowka-0-2 248,734; prop-in-cornice czechowka-1-0 410,228; prop-in-cornice czechowka-1-1 456,507; prop-in-cornice krakowskie-1-0 45,-198; prop-in-cornice niecala-0-0 -190,336; prop-in-cornice niecala-1-0 93,353; prop-in-cornice podzamcze-0-1 527,489; prop-in-cornice podzamcze-0-2 692,622; prop-in-cornice podzamcze-1-2 855,623; prop-in-cornice podzamcze-1-2 790,732; prop-in-cornice podzamcze-1-2 828,735; prop-in-cornice podzamcze-1-2 843,739; prop-in-cornice stare-miasto-0-1 538,66; prop-in-cornice stare-miasto-1-1 669,77; prop-in-cornice stare-miasto-1-1 660,93; prop-in-cornice stare-miasto-1-1 662,96; prop-in-cornice stare-miasto-1-1 666,101; prop-in-cornice stare-miasto-1-1 680,118; prop-in-cornice stare-miasto-1-1 623,138
+- Na chopina-fix pełny skan znajduje prop-in-cornice chopina-1-0 -317,-223 (tabliczka domu w cokole w67884891). Sprawdzić po scaleniu #1900 (wysokość wg wariantu); jeśli zostanie, osobny glitch.
+
+### G-1689 Skan kerb-gap-bare przekracza limit 20 s na wolnym shardzie CI (20,4–20,6 s)
+- Ważność: S3 · Zasięg: CI Unit tests (1): #1870 i #1898 czerwone 19.12; na main 12,5 s; frontage-bare 15,6–16,0 s blisko limitu
+- Opis: glitch-scan.test.ts: 'finds no new place of kerb-gap-bare' padł na timeout 20 s w dwóch PR-ach (20381 ms i 20575 ms), na shardzie, na którym frontage-bare trwa 15,6–16 s. Na main ten sam test 12,5 s. Test powyżej 75% limitu na wolnym runnerze łamie regułę limitów; przyspieszyć kontrolę (indeks przestrzenny, wspólne liczenie z frontage-bare) bez podnoszenia limitu. Sprawdzić, czy wzrost z 12,5 s nie pochodzi z ostatnich zmian kafli.
+- Status: naprawione (19.12, 1901 scalony); wcześniej: w PR #1901; wcześniej: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+
+### G-1573 Brak kontroli skanu lod1-over-nmpt dla wysokości z LoD1
+- Ważność: S4 · Zasięg: skan glitchy, przyszłe importy
+- Opis: Po G-1560 wysokość domyślna bierze LoD1 bez progu, a height-vs-lod1 porównuje z LoD1; kurator proponuje kontrolę: budynek lod1, wierzch − rozpiętość NMT pod obrysem − NMPT p50 > 4 m, baza 1 (r5601275/1 VIVO, T-395).
+- Status: naprawione (19.12, 1870 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1572 Probostwo 19 o kondygnację wyżej niż sąsiedzi
+- Ważność: S4 · Zasięg: jeden budynek (Krakowskie, 431,9; 609,7)
+- Opis: Po G-1560 w227679344 bierze LoD1 18,7 m (6 kondygnacji) przy NMPT p50 17,0 m, a sąsiednie Probostwo 21 i 23 mają po 5; najpewniej 5 kondygnacji, nie sprawdzone w terenie (kurator, T-421).
+- Status: naprawione (19.12, 1870 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1571 scan:tiles z częściowym zbiorem kafli pada w kontrolach contract-* na brakującym chunku
+- Ważność: S4 · Zasięg: narzędzie skanu
+- Opis: pnpm scan:tiles dla kafli -1_-1 -1_0 0_1 1_-1 1_2 3_2 pada w 3 rodzajach contract-* z błędem 'the ground's plan: no chunk podwale-1-1 among the chunks given', bo plan gruntu potrzebuje chunka spoza podanych kafli; w pełnym zakresie przechodzi. Nie sprawdzono, czy tak samo na main. Znalezione przy G-1560.
+- Status: naprawione (19.12, 1870 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
+- Ważność: S3 · Zasięg: Podzamcze, (976; 778), jeden budynek
+- Opis: Kontrola height-under-nmpt (G-1548, PR #1865): LoD1 20,1 m, NMPT p50 30,0 m, 91% oczek obrysu na 28–40 m (płaski dach), NMT płaski. Prawdopodobnie zły dobór obrysu LoD1. Przegląd kuratora 18.12.
+- Status: naprawione (19.12, 1870 scalony); wcześniej: w PR #1870; wcześniej: w naprawie (18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 poprawka 223d98bc+b39baca5 (worktree agent-aa4e0998df78a671b): próg LOD1_MAX_CHANGE tylko dla wysokości z building:levels; Czwartek 20 30,0 m (NMPT 30,0), 10 budynków w 6 kaflach bliżej NMPT. Bramki 7/7, dowód OK. Kurator w toku.
+- 18.12 kurator ZGODNE Z UWAGAMI (k1560-raport): 10 budynków potwierdza NMPT, Probostwo 19 +1,7 m (G-1572); props.json deterministycznie; T-421 (T-407 zajęty); kontrola lod1-over-nmpt jako G-1573.
+
 ### G-1619 keptOnHunt zwraca true dla jednostki policji w stanie return
 - Ważność: S4 · Zasięg: sim/systems/ai, pościg policji
 - Opis: Funkcja keptOnHunt daje true także dla radiowozu wracającego (return), więc może utrzymywać go w obławie. Skutki niezbadane. Znalezione przy G-1588.

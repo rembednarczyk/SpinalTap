@@ -4463,14 +4463,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - 18.12 naprawione na gałęzi chopina-fix (e0a610c3): chunkBarriers przycina otwory (furtki, szlabany) do prostokątów dzielnic, słupek poza mapą na brzeg; zmieniła się tylko furtka n4396149267 (−500,4 → −500,0). Dowód pada/przechodzi. Wejdzie z PR Chopiny.
 
-### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
-- Ważność: S3 · Zasięg: Podzamcze, (976; 778), jeden budynek
-- Opis: Kontrola height-under-nmpt (G-1548, PR #1865): LoD1 20,1 m, NMPT p50 30,0 m, 91% oczek obrysu na 28–40 m (płaski dach), NMT płaski. Prawdopodobnie zły dobór obrysu LoD1. Przegląd kuratora 18.12.
-- Status: w PR #1870; wcześniej: w naprawie (18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 poprawka 223d98bc+b39baca5 (worktree agent-aa4e0998df78a671b): próg LOD1_MAX_CHANGE tylko dla wysokości z building:levels; Czwartek 20 30,0 m (NMPT 30,0), 10 budynków w 6 kaflach bliżej NMPT. Bramki 7/7, dowód OK. Kurator w toku.
-- 18.12 kurator ZGODNE Z UWAGAMI (k1560-raport): 10 budynków potwierdza NMPT, Probostwo 19 +1,7 m (G-1572); props.json deterministycznie; T-421 (T-407 zajęty); kontrola lod1-over-nmpt jako G-1573.
-
 ### G-1561 Bloki z wysokością default o ok. 10 m za niskie: Prusa 6, Probostwo 19a
 - Ważność: S3 · Zasięg: Czechówka: Prusa 6 w1255384613 (272; 683), Probostwo 19a w444375206 (490; 608)
 - Opis: Kontrola height-under-nmpt (G-1548): gra 15,6 i 7,0 m, NMPT p50 26,2 i 17,6 m, plateau na 96–100% obrysu (dach, nie drzewa). Przegląd kuratora 18.12.
@@ -4514,24 +4506,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: odłożone (nie odtwarza się, błędna diagnoza, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: tools
 - 18.12 nie odtwarza się: fromStreetLane → projectOn przycina segmentParam do [0,1], więc odległość już liczona do odcinka (sonda: [[0,0],[10,0]], (12,0) → 2). Szafka z G-1551 (890; 629,7) stała w środku odcinka powrotnego pasa Słowikowskiego, 1,21 m od osi pasa przy progu 1,34 m, obudowa 0,1–0,3 m w jezdni: prawdziwe trafienie, zniknęło w a90246df. Błędna diagnoza zgłoszenia.
-
-### G-1571 scan:tiles z częściowym zbiorem kafli pada w kontrolach contract-* na brakującym chunku
-- Ważność: S4 · Zasięg: narzędzie skanu
-- Opis: pnpm scan:tiles dla kafli -1_-1 -1_0 0_1 1_-1 1_2 3_2 pada w 3 rodzajach contract-* z błędem 'the ground's plan: no chunk podwale-1-1 among the chunks given', bo plan gruntu potrzebuje chunka spoza podanych kafli; w pełnym zakresie przechodzi. Nie sprawdzono, czy tak samo na main. Znalezione przy G-1560.
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: tools
-
-### G-1572 Probostwo 19 o kondygnację wyżej niż sąsiedzi
-- Ważność: S4 · Zasięg: jeden budynek (Krakowskie, 431,9; 609,7)
-- Opis: Po G-1560 w227679344 bierze LoD1 18,7 m (6 kondygnacji) przy NMPT p50 17,0 m, a sąsiednie Probostwo 21 i 23 mają po 5; najpewniej 5 kondygnacji, nie sprawdzone w terenie (kurator, T-421).
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: tools
-
-### G-1573 Brak kontroli skanu lod1-over-nmpt dla wysokości z LoD1
-- Ważność: S4 · Zasięg: skan glitchy, przyszłe importy
-- Opis: Po G-1560 wysokość domyślna bierze LoD1 bez progu, a height-vs-lod1 porównuje z LoD1; kurator proponuje kontrolę: budynek lod1, wierzch − rozpiętość NMT pod obrysem − NMPT p50 > 4 m, baza 1 (r5601275/1 VIVO, T-395).
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: tools
 
 ### G-1574 detection-pace.test.ts (kucanie) 1,7 s w jobie Unit test time wobec 0,4 s na main
 - Ważność: S4 · Zasięg: czas testów CI
@@ -5070,10 +5044,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Wynik nowej kontroli prop-in-cornice (G-1672 etap 1, 19.12). Kamerę skan liczy na modelu proceduralnym, gra rysuje ją z pliku, więc trafienie cctv może odbiegać od obrazu. Przyjęte do bazy według zasady „Przyjmij, nowe do rejestru”.
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import), packages/engine (props)
-- Klucze skanu: prop-in-cornice krakowskie-0-1 -123,59; prop-in-cornice podzamcze-0-0 623,201; prop-in-cornice podzamcze-1-2 873,723
+- Klucze skanu: prop-in-cornice krakowskie-0-1 -123,59; prop-in-cornice podzamcze-1-2 873,723
 - 19.12 weryfikator: klucz krakowskie-0-1 -123,59 (cctv) liczony na modelu proceduralnym, może być artefaktem skanu; potwierdzić w etapie 2 G-1672
 - G-1672 etap 2 (fc544424): kolizja potwierdzona na modelu z street-props.glb: maszt kamery (-122.9, 59.0) w gzymsie kordonowym w55897069, y 2,44..2,59 (924 próbki). Skan piecze teraz model z pliku.
 - PR #1900 (G-1687): klucz podzamcze-0-0 623,201 znika (tabliczka liczona jak w grze). Zostaje podzamcze-1-2 873,723: tabliczka na prawdziwej wysokości w gzymsie w1097554230, do sprawdzenia.
+- Klucz podzamcze-0-0 623,201 zniknął po #1900 (wysokość tabliczki wg wariantu, fałszywy alarm skanu).
 
 ### G-1681 Tablica z nazwą budynku w ościeżu drzwi (Podzamcze 852,373)
 - Ważność: S4 · Zasięg: tablica w458298770 w futrynie drzwi 853.4,372.3
@@ -5118,26 +5093,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (osm-import)
 - Klucze skanu: osm-colour-unreadable czechowka-0-2 193,722
 
-### G-1687 Tabliczki numeru w cokole budynków na stoku (21 miejsc): pas cokołu rośnie z bazą budynku
-- Ważność: S4 · Zasięg: 21 kluczy prop-in-cornice: Stare Miasto 7, Podzamcze 6, Czechówka 5, Niecała 2, Krakowskie 1
-- Opis: Skan G-1672 etap 2 (cokół jako bryła, plinthBand jak w rendererze). Na stoku baza budynku leży 2–3 m nad stopą, a cokół sięga do bazy + 0,55 m, więc obejmuje tabliczkę house-plate wiszącą ok. 2,2 m nad ulicą (np. w66293199: stopa -3,30, baza -1,10, tabliczka -0,84..-0,60). Jedna przyczyna: wysokość tabliczki liczona od ulicy, a cokół od bazy (albo odwrotnie). Wyglądu w przeglądarce nie sprawdzono.
-- Status: w PR #1900 (fałszywe trafienie skanu: tabliczka liczona modelem bliskim zamiast bakeDecal; gra poprawna); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine (renderer, facade), tools/osm-import
-- Klucze skanu: prop-in-cornice czechowka-0-0 299,232; prop-in-cornice czechowka-0-2 209,680; prop-in-cornice czechowka-0-2 248,734; prop-in-cornice czechowka-1-0 410,228; prop-in-cornice czechowka-1-1 456,507; prop-in-cornice krakowskie-1-0 45,-198; prop-in-cornice niecala-0-0 -190,336; prop-in-cornice niecala-1-0 93,353; prop-in-cornice podzamcze-0-1 527,489; prop-in-cornice podzamcze-0-2 692,622; prop-in-cornice podzamcze-1-2 855,623; prop-in-cornice podzamcze-1-2 790,732; prop-in-cornice podzamcze-1-2 828,735; prop-in-cornice podzamcze-1-2 843,739; prop-in-cornice stare-miasto-0-1 538,66; prop-in-cornice stare-miasto-1-1 669,77; prop-in-cornice stare-miasto-1-1 660,93; prop-in-cornice stare-miasto-1-1 662,96; prop-in-cornice stare-miasto-1-1 666,101; prop-in-cornice stare-miasto-1-1 680,118; prop-in-cornice stare-miasto-1-1 623,138
-- Na chopina-fix pełny skan znajduje prop-in-cornice chopina-1-0 -317,-223 (tabliczka domu w cokole w67884891). Sprawdzić po scaleniu #1900 (wysokość wg wariantu); jeśli zostanie, osobny glitch.
-
 ### G-1688 Neon SAKE dolną krawędzią w cokole w66286362 (Stare Miasto)
 - Ważność: S4 · Zasięg: 1 klucz: prop-in-cornice stare-miasto-0-0 559,-85, 8 próbek
 - Opis: Skan G-1672 etap 2: dolna krawędź płaskiego neonu SAKE wchodzi w pas cokołu budynku w66286362.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (renderer)
 - Klucze skanu: prop-in-cornice stare-miasto-0-0 559,-85
-
-### G-1689 Skan kerb-gap-bare przekracza limit 20 s na wolnym shardzie CI (20,4–20,6 s)
-- Ważność: S3 · Zasięg: CI Unit tests (1): #1870 i #1898 czerwone 19.12; na main 12,5 s; frontage-bare 15,6–16,0 s blisko limitu
-- Opis: glitch-scan.test.ts: 'finds no new place of kerb-gap-bare' padł na timeout 20 s w dwóch PR-ach (20381 ms i 20575 ms), na shardzie, na którym frontage-bare trwa 15,6–16 s. Na main ten sam test 12,5 s. Test powyżej 75% limitu na wolnym runnerze łamie regułę limitów; przyspieszyć kontrolę (indeks przestrzenny, wspólne liczenie z frontage-bare) bez podnoszenia limitu. Sprawdzić, czy wzrost z 12,5 s nie pochodzi z ostatnich zmian kafli.
-- Status: w PR #1901; wcześniej: zgłoszone
-- Pakiet właściciela: tools/glitch-scan
 
 ### G-1690 Radiowóz stojący 4 m przed wlotem Grafa w Turystyczną: drugi mija go o 0,95 m (police-chase seed 2)
 - Ważność: S2 · Zasięg: policja na mapie z Chopiną
