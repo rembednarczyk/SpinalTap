@@ -2,6 +2,9 @@
 "attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
 "props":{
 "czechowka-0-2":{
+"bus-stop":[
+270.7,-10.58,764.6,2.1,4057
+],
 "clutter":[
 234.3,-20.39,629.5,1.69,39873,
 233.9,-20.38,628.8,1.86,39476,
@@ -90,6 +93,9 @@
 ],
 "street-cabinet":[
 261.8,-11.25,729.5,-1.09,15564
+],
+"waste-bin":[
+269.9,-10.6,763.3,2.1,24198
 ]
 },
 "niecala-1-2":{
