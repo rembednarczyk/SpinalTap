@@ -102,6 +102,36 @@ Skrypt w scratchpadzie sesji (`proto.py`, Blender 4.0.2 bez okna, `--factory-sta
 - **Szybkie sprawdzenia po odpowiedziach (19.12):** import `ganger.vrm` (obecny Mori) do Blendera 4.0.2 trwa 0,3 s, 67 kości `J_Bip_*`, poza T, wzrost 1,757 m, rozpiętość 1,56 m: render Moriego do kalibracji E1 nie wymaga konwersji. Import SVG jako krzywe działa bez okna: obiekty dostają nazwy z `id`, materiały kolor wypełnienia (skala 90 DPI, narzędzie przelicza ją na milimetry ramki).
 
 
+## Z budowy E1 (19.12)
+Narzędzie: `tools/blender/characters/` (`views.py` uruchamia `cube.py` w Blenderze bez okna przez `setarch -R`; `metrics.py`, `svgviews.py`, `pngio.py`, `calibrate.py`; opis w `README.md` katalogu), umiejętność `.claude/skills/generator-postaci/SKILL.md` z krokami 2 i 4. Rozstrzygnięcia tam, gdzie ADR był niejasny (wybrane najprostsze):
+- **Osie i strony:** w Blenderze przód postaci w −y, jej lewa strona w +x. VRM po imporcie glTF patrzy w +y, narzędzie obraca go o 180° (rozpoznaje po `J_Bip_L_ToeBase` przed `J_Bip_L_Foot`). Widok `left` patrzy z lewej strony postaci.
+- **Kontur:** wewnętrzny brzeg maski (piksel z sąsiadem z 4 poza maską), średnia odległość każdego piksela brzegu do najbliższego piksela drugiego brzegu w obie strony (dokładnie, bez transformaty odległości: Blender nie ma scipy), raport podaje oba kierunki, średnią i maksimum.
+- **Maska modelu:** jeden materiał na wszystkich obiektach (nadpisanie warstwy widoku), więc przezroczyste karty włosów i rzęsy liczą się jak pełne; kość wyświetlania z importu glTF (ikosfera w scenie) jest usuwana.
+- **SVG:** każda grupa trafia do osobnego pliku i osobnego importu, kształty w kolejności dokumentu (kolekcja importu, bo `bpy.data.objects` sortuje po nazwie; bez tego kwadrat skóry znikał pod prostokątem stroju, test tego pilnuje) i po 0,1 mm wyżej każdy. Kolor wypełnienia wraca w PNG z błędem najwyżej 1 na kanał (sRGB → liniowy → sRGB).
+- **Próbkowanie:** maska bierze piksel po jego środku. Podłoga (1950 mm) wypada w wierszu 998,4 przy 1024 px, więc dół stóp w raporcie to 1949,2 mm; prostokąt 500 × 1000 mm z SVG daje przy 256 px dokładnie 64 × 128 pikseli.
+- **Pliki:** PNG zapisuje własny koder (Blender wpisuje datę i czas renderu), zlib 6: poziom 9 kosztował 15 s z 20 s przebiegu 1024 px, poziom 6 daje 0,9 s. Raport nie zawiera ścieżek, tylko nazwy plików. Czasy w osobnym `times.json`.
+- **Testy:** `tools/blender/test/characters.test.ts`, bo projekt vitest czyta `tools/<x>/test/`; pliki testowe (`figure.py`, `rect.svg`, `test_metrics.py`) w `tools/blender/characters/test/`. CI nie ma Blendera ani numpy, więc tam testy są pomijane; pilnują narzędzia na maszynie, która buduje postacie. Cztery testy po 0,4–1,9 s (limit 20 s).
+
+**Kalibracja** (`calibrate.py`, 1024 px, referencja: obecny Mori, `ganger.vrm` w skali manifestu 1,06, sama bryła bez okularów i fartucha; IoU / kontur):
+
+| Model względem Moriego | przód | tył | lewy | prawy | góra | dół | wszystkie |
+|---|---|---|---|---|---|---|---|
+| Mori sam ze sobą | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | tak |
+| Mori przesunięty 1 cm w bok | 90,28% / 6,12 mm | 90,28% / 6,12 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 93,7% / 2,45 mm | 93,69% / 2,45 mm | tak |
+| Mori przesunięty 1 cm w głąb | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 89,43% / 8,28 mm | 89,43% / 8,28 mm | 81,62% / 7,41 mm | 81,62% / 7,41 mm | nie |
+| Mori w skali 1,03 zamiast 1,06 | 77,02% / 14,17 mm | 77,03% / 14,17 mm | 90,77% / 6,75 mm | 90,77% / 6,74 mm | 91,35% / 3,64 mm | 91,35% / 3,64 mm | nie |
+| Mori w skali 1,00 | 65,56% / 26,66 mm | 65,56% / 26,66 mm | 84,0% / 12,38 mm | 84,0% / 12,38 mm | 84,42% / 8,14 mm | 84,42% / 8,14 mm | nie |
+| Kaito (skala 1,03) | 65,31% / 34,17 mm | 65,31% / 34,17 mm | 82,39% / 14,65 mm | 82,39% / 14,65 mm | 87,02% / 5,86 mm | 87,02% / 5,86 mm | nie |
+| Kaito (skala 1,00) | 74,43% / 21,15 mm | 74,43% / 21,15 mm | 87,56% / 9,56 mm | 87,56% / 9,56 mm | 81,91% / 9,29 mm | 81,9% / 9,29 mm | nie |
+| Kurosawa (skala 1,05) | 78,69% / 16,38 mm | 78,68% / 16,38 mm | 82,74% / 14,08 mm | 82,74% / 14,08 mm | 69,73% / 17,62 mm | 69,73% / 17,62 mm | nie |
+| Kurosawa (skala 1,00) | 62,09% / 27,99 mm | 62,09% / 27,99 mm | 77,55% / 19,24 mm | 77,55% / 19,24 mm | 69,5% / 18,8 mm | 69,5% / 18,8 mm | nie |
+
+- **Ten sam model daje 100 % i 0 mm** w każdym widoku; inny mężczyzna obsady najwyżej 87,56 % w jednym widoku (Kaito w skali 1,00, widoki boczne) i 87,02 % (Kaito w skali gry 1,03, góra), a w najsłabszym widoku 65–70 %. **Próg 90 % leży powyżej IoU między różnymi postaciami**, korekta progu konturu nie jest potrzebna. Kontur ≤ 10 mm zostaje drugim warunkiem: sam przepuściłby Kaito w widoku góra (5,86 mm) i boku (9,56 mm), więc rozstrzyga IoU, a kontur łapie odstające cienkie części, które mało ważą w IoU. Jedyny widok powyżej progu wśród zmierzonych par: Kaito i Mori oba w skali pliku 1,00, góra 90,02 % / 4,17 mm (pozostałe widoki tej pary 60,24–77,87 %); przyjęcie wymaga wszystkich sześciu widoków.
+- **Trzy niezależne sylwetki:** przód i tył, lewy i prawy, góra i dół to te same maski w lustrze (różnice do 0,01 pp z próbkowania). Sześć widoków ma znaczenie dla koloru (E6) i dla człowieka w Blenderze; dopasowanie kształtu prowadzą trzy pary.
+- **Czułość:** 1 cm przesunięcia całego Moriego w głąb zbija widoki boczne do 89,43 %, a w bok przód do 90,28 %; skala 3 % mniejsza daje 77 % z przodu. Cienkie części (palce, pasma włosów, ramiona w T) ważą najwięcej. Pętla E2 musi więc trafiać z dokładnością poniżej 1 cm, co jest ryzykiem tego etapu; przypisanie pikseli do części (render indeksu obiektu) zostaje w E2.
+- **Czasy:** przebieg 1024 px 5,7–6,1 s (referencja z importem VRM 1,9–2,2 s, sześć masek modelu 2,0 s, PNG 0,9 s, porównanie 0,7–0,8 s, `scene.blend` 0,02 s); bryła testowa przy 256 px 1,35 s; cała tabela 63 s.
+- **Determinizm:** trzy przebiegi Kurosawy (2 i 4 wątki, różne katalogi wyjścia) dały ten sam sha256 wszystkich plików poza `scene.blend` i `times.json`; test sprawdza to samo dla bryły testowej.
+
 ## Etapy (osobne PR-y)
 | Etap | Zakres | Pakiet właściciela | Testy bez przeglądarki | Kryterium przyjęcia |
 |---|---|---|---|---|
