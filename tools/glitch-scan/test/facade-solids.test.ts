@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { type StreetPropItem, doorLayout, doorVariant } from "../../../packages/core/src";
 import { type P2, cleanRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
 import { bake, toWorld } from "../../../packages/engine/src/renderer/mapcity/prop-batch";
+import { PLINTH_BAND } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { DOOR_FRAME, doorSurround } from "../../../packages/engine/src/renderer/mapcity/prop-door";
 import { bakeStreetModel } from "../../../packages/engine/src/renderer/mapcity/street-models";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
-import { type SolidBox, balconySolids, doorFrameSolids, doorwayFrameSolids, inSolid, meshPoints, piecesInSolids, platesInSolids, trimSolids, wallFurniturePieces } from "./facade-solids";
+import { type SolidBox, balconySolids, doorFrameSolids, doorwayFrameSolids, inSolid, meshPoints, piecesInSolids, platesInSolids, plinthShells, trimSolids, wallFurniturePieces } from "./facade-solids";
 import { scanProps } from "./patrol-mesh";
 import { type Plate, TOUCH, cityTrim } from "./sign-cornice";
 
@@ -185,6 +186,29 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       expect(hits.map((h) => h.building)).toEqual(["w55897069"]);
       expect(hits[0]!.low).toBeGreaterThan(2.4);
       expect(hits[0]!.high).toBeLessThan(2.6);
+    });
+
+    it("reads a plinth band where `planNearBuilding` draws it: from under the foot to over the base, none across the game's doorways", () => {
+      const c = cityTrim();
+      const named = (n: string) => c.frames.findIndex((_, i) => c.name(i) === n);
+      const at = named("w66293199");
+      const [shell] = plinthShells([c.frames[at]!], () => "w66293199");
+      const b = c.frames[at]!.b;
+      expect(shell!.bands).toEqual([{ out: PLINTH_BAND.out, bottom: b.foot - PLINTH_BAND.below, top: b.base + PLINTH_BAND.above }]);
+      const withDoor = c.frames.findIndex((f) => doorwayFrameSolids([f], c.name).length > 0);
+      expect(plinthShells([c.frames[withDoor]!], c.name)).toEqual([]);
+    });
+
+    it("finds the house number at (538.3, 66.4) in w66293199's plinth band, 2.2 m over the street where the slope lifts the band", () => {
+      const c = cityTrim();
+      const at = c.frames.findIndex((_, i) => c.name(i) === "w66293199");
+      const plate = Object.values(WORLD_STREET_PROPS)
+        .flat()
+        .filter((p) => p.prop === "house-plate" && Math.hypot(p.x - 538.3, p.z - 66.4) < 0.5);
+      const shells = plinthShells([c.frames[at]!], () => "w66293199");
+      const hits = piecesInSolids(wallFurniturePieces(plate), trimSolids(shells, "plinth"), shells.map((s) => s.ring));
+      expect(hits.map((h) => `${h.building} ${h.part}`)).toEqual(["w66293199 plinth"]);
+      expect(hits[0]!.low).toBeGreaterThan(plate[0]!.y + 2);
     });
 
     it("reads Nowy Ratusz's balcony over its portico", () => {

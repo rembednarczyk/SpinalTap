@@ -1,7 +1,7 @@
 import { type StreetPropItem, doorLayout } from "../../../packages/core/src";
 import type { CityProps } from "../../../packages/engine/src/renderer/city-props";
 import { doorwayFrameBoxes } from "../../../packages/engine/src/renderer/mapcity/doorway-frame";
-import type { FacadeFrame } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
+import { type FacadeFrame, PLINTH_BAND, plinthBand } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { isLandmarkFrame } from "../../../packages/engine/src/renderer/mapcity/landmarks";
 import type { LandmarkFrame } from "../../../packages/engine/src/renderer/mapcity/landmarks/landmark-frame";
 import { planLandmarkSigns } from "../../../packages/engine/src/renderer/mapcity/landmarks/landmark-signs";
@@ -83,14 +83,21 @@ export interface Solid {
 export const boxSolid = (b: SolidBox): Solid => ({ building: b.building, part: b.part, bounds: footprint(b), inside: (x, y, z) => inSolid(b, x, y, z) });
 
 /** The trim bands round the outlines (`trimBands`) as solids: between the outline and the band's face, past a touch (as `platesInTrim`). */
-export const trimSolids = (shells: readonly TrimShell[]): Solid[] =>
+export const trimSolids = (shells: readonly TrimShell[], part = "trim"): Solid[] =>
   shells.flatMap((s) =>
     s.bands.flatMap((band) => {
       const ring = offsetRing(s.ring, band.out - TOUCH.out);
       if (ring === null) return [];
-      return [{ building: s.building, part: "trim", bounds: boundsOf(ring), inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) }];
+      return [{ building: s.building, part, bounds: boundsOf(ring), inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) }];
     }),
   );
+
+/** The plinth bands `planNearBuilding` draws round the buildings' feet (`plinthBand`; none round a landmark, a canopy, a lifted building or one with the game's doorways). */
+export const plinthShells = (frames: readonly FacadeFrame[], name: (i: number) => string): TrimShell[] =>
+  frames.flatMap((f, i) => {
+    const band = isLandmarkFrame(f) || f.b.canopy ? null : plinthBand(f.b);
+    return band ? [{ building: name(i), ring: f.b.ring, bands: [{ out: PLINTH_BAND.out, ...band }] }] : [];
+  });
 
 /** A prop as the scan samples it: its name, its middle and its faces' points every `STEP`. */
 export interface Piece {
@@ -221,5 +228,12 @@ export const propsInBalconies = (): Finding[] => {
   return findings([...facadePlates(), ...wallFurniture()], balconySolids(c.frames, c.name).map(boxSolid));
 };
 
-/** The wall furniture in a trim band (`prop-in-cornice`; the signs' are `sign-in-cornice`'s). */
-export const propsInCornice = (): Finding[] => findings(wallFurniture(), trimSolids(cityTrim().shells));
+/**
+ * The wall furniture in a trim band or a plinth band, a flat sign in a plinth band (`prop-in-cornice`;
+ * a sign in a trim band is `sign-in-cornice`'s).
+ */
+export const propsInCornice = (): Finding[] => {
+  const c = cityTrim();
+  const plinths = trimSolids(plinthShells(c.frames, c.name), "plinth");
+  return [...findings(wallFurniture(), [...trimSolids(c.shells), ...plinths]), ...findings(facadePlates(), plinths)];
+};
