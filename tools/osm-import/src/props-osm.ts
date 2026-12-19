@@ -65,7 +65,8 @@ export const litWaysOf = (osm: OsmData, keep: (tags: Tags | undefined) => boolea
       return pts.every((n) => n !== undefined) ? [{ id: w.id, tags: w.tags!, pts: pts.map((n) => geoToWorld(n!.lat, n!.lon)) }] : [];
     });
 
-const loadDistricts = (root: string): OsmData => mergeOsm(DISTRICTS.map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
+/** The districts' extracts merged (`mergeOsm`). */
+export const loadDistricts = (root = REPO): OsmData => mergeOsm(DISTRICTS.map((d) => parseExtract(readFileSync(join(root, "data/osm", `${d.slug}.json`), "utf8"))));
 
 /** The structures of the districts' extracts no tree of the crowns stands in (`structures.ts`, G-815), the finished sites' land none (G-872). */
 export const loadStructures = (root = REPO): Structure[] => structuresOf(withBuiltSites(loadDistricts(root), loadMapLod1(root)));

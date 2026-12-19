@@ -15,7 +15,7 @@ const cell = (key: string, minX: number, names: string[], dirty = true): Cell =>
   ({ key, bounds: { minX, maxX: minX + 128, minZ: 0, maxZ: 128 }, buildings: new Set([1]), grounds: new Set(), dirty, signsDirty: false, names, asked: [...names], signs: { dispose: () => {} } }) as unknown as Cell;
 
 /** A queue over a builder that gives rows back as the real one does and counts what it builds. */
-const queue = (allowed: ReadonlySet<string>) => {
+const queue = (allowed: ReadonlySet<string>, cells = new Map<string, Cell>()) => {
   const given: string[] = [];
   const built: string[] = [];
   const builder = {
@@ -29,7 +29,7 @@ const queue = (allowed: ReadonlySet<string>) => {
     signs: (c: Cell) => built.push(`${c.key} signs`),
   } as unknown as CellBuilder;
   const names = { allows: (n: string) => allowed.has(n) } as unknown as NameRows;
-  const q = new CellQueue({ cells: new Map(), builder, names, now: () => 0 });
+  const q = new CellQueue({ cells, builder, names, now: () => 0 });
   return { q, given, built };
 };
 
@@ -54,5 +54,16 @@ describe("the cells left for the game behind the loading screen (ADR-0115 B1)", 
     expect(q.within([["far", far]] as DueCell[], { x: 0, z: 0 }, 700)).toBe(false);
     expect(given).toEqual([]);
     expect(far.signs).not.toBeNull();
+  });
+
+  it("come nearest first in a slice behind a fixed camera that moves, the cells beyond its reach still waiting (G-1538)", () => {
+    const due = [cell("b", 300, []), cell("a", 100, []), cell("c", 500, []), cell("far", 1000, [])].map((c) => [c.key, c]) as DueCell[];
+    const { q, built } = queue(new Set(), new Map(due));
+    expect(q.within(due, { x: 0, z: 0 }, 700, 0)).toBe(true);
+    expect(built).toEqual(["a"]);
+    expect([q.pending, q.later]).toEqual([3, 1]);
+    q.within(due.filter(([, c]) => c.dirty), { x: 0, z: 0 }, 700, 0);
+    expect(built).toEqual(["a", "b"]);
+    expect([q.pending, q.later]).toEqual([2, 1]);
   });
 });
