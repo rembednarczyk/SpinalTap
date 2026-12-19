@@ -8,7 +8,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
-import { BEAM_LENGTH, BEAM_PITCH, HEADLIGHT_CARS, POOL_AHEAD, VERTS_PER_CAR, headlightBuffers, writeHeadlights } from "../src/renderer/vehicle-headlight-plan";
+import { BEAM_LENGTH, BEAM_PITCH, BEAM_RADIUS, HEADLIGHT_CARS, POOL_AHEAD, POOL_LENGTH, VERTS_PER_CAR, headlightBuffers, writeHeadlights } from "../src/renderer/vehicle-headlight-plan";
 import { HEADLIGHT_LIGHT_KEY } from "../src/renderer/vehicle-headlights";
 import { streetVehicles } from "../src/renderer/vehicle-views";
 
@@ -72,13 +72,21 @@ describe("the cars' headlights", () => {
     expect(l!.intensity).toBeGreaterThan(1);
   });
 
-  it("starts with a flash in time and goes out at dawn", () => {
+  it("comes in lit at night (a save loaded: no street flashing at once), flashes at dusk and goes out at dawn", () => {
     const { views, lights } = street(2);
     views.setDaylight(0.1);
     views.update(1 / 60);
     expect(views.headlights.drawn).toBe(2);
+    expect(lights.get(HEADLIGHT_LIGHT_KEY)?.intensity).toBeCloseTo(1.3);
     views.setDaylight(1);
-    for (let i = 0; i < 30; i++) views.update(1 / 60);
+    for (let i = 0; i < 4 * 60; i++) views.update(1 / 60);
+    expect(views.headlights.drawn).toBe(0);
+    // Dusk over cars already in view: each one's start, the flash (0.8 of the light) first.
+    views.setDaylight(0.1);
+    views.update(1 / 60);
+    expect(lights.get(HEADLIGHT_LIGHT_KEY)?.intensity).toBeCloseTo(0.8 * 1.3);
+    views.setDaylight(1);
+    for (let i = 0; i < 4 * 60; i++) views.update(1 / 60);
     expect(views.headlights.drawn).toBe(0);
     expect(lights.size).toBe(0);
   });
@@ -110,13 +118,28 @@ describe("the cars' headlights", () => {
     expect(gx).toBeCloseTo(12);
     expect(gy).toBeCloseTo(0.6);
     expect(Math.abs(gz! - 20)).toBeCloseTo(0.6);
-    const [ex, ey] = mean(5 * 12, 12);
+    const [ex] = mean(5 * 12, 12);
     expect(ex! - gx!).toBeCloseTo(BEAM_LENGTH * Math.cos(BEAM_PITCH));
-    expect(ey! - gy!).toBeCloseTo(-BEAM_LENGTH * Math.sin(BEAM_PITCH));
+    // Its top line runs down by the pitch; its underside lies on the road, never under it (G-1683).
+    const top = (ring: number) => p(ring * 12 + 3)[1]!;
+    expect(top(5) - top(0)).toBeCloseTo(-BEAM_LENGTH * Math.sin(BEAM_PITCH) + BEAM_RADIUS * (1 - 0.08) * Math.cos(BEAM_PITCH));
+    for (let v = 0; v < 2 * 72; v++) {
+      expect(p(v)[1]).toBeGreaterThanOrEqual(0.02 - 1e-6);
+      expect(out.uvs2[v * 2 + 1]).toBeGreaterThanOrEqual(0.02 - 1e-6);
+    }
     // The pool's middle ahead of the lamps, on the road.
     const [px, py] = mean(2 * 72, 4);
     expect(px).toBeCloseTo(12 + POOL_AHEAD);
     expect(py).toBeLessThan(0.1);
+    // Up a 10% grade read off the ground: the pool's far edge 1.2 m over its near one, the beam aimed up it, still over it.
+    writeHeadlights([car], { x: 0, y: 2, z: 0 }, out, 2, (x) => (x - 10) * 0.1);
+    const corner = (i: number) => p(2 * 72 + i);
+    expect(corner(2)[1]! - corner(1)[1]!).toBeCloseTo(POOL_LENGTH * 0.1);
+    expect(corner(1)[1]).toBeCloseTo((corner(1)[0]! - 10) * 0.1 + 0.04);
+    for (let v = 0; v < 72; v++) expect(p(v)[1]! - (p(v)[0]! - 10) * 0.1).toBeGreaterThanOrEqual(0.02 - 1e-6);
+    // On a bridge (the terrain far below): level.
+    writeHeadlights([car], { x: 0, y: 2, z: 0 }, out, 2, () => -20);
+    expect(corner(2)[1]).toBeCloseTo(0.04);
     // One car the next frame: the second folds to a point.
     expect(writeHeadlights([car], { x: 0, y: 2, z: 0 }, out, 2)).toBe(1);
     expect(out.positions.subarray(VERTS_PER_CAR * 3).every((v) => v === 0)).toBe(true);
