@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import type { StreetPropItem } from "@seki/core";
+import { interiorAt } from "../src/content/interior-areas";
+import { ROOM_DETAILS } from "../src/content/room-detail-scenery";
+import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { edgeDistance, type Prism } from "../src/world/prism";
+import { type Part, partsOf, touching } from "./scene-model-parts";
+import { type ModelMesh, keyOf, modelMeshes, placer, prismsOf, solidsNear } from "./scene-models";
+import { PART_DEBT } from "./scene-models-parts-debt";
+
+/*
+ * G-1517 (the verifier's round 3, the user's decision of 19.12): every part of a scene's model out of doors stands on
+ * something. Its foot (its vertices within `FOOT` of its lowest in the file) at most `HANG` over what is under it where
+ * the renderer places it (the paving drawn there, draped and laid as `placer` does, or a solid's top), or the part
+ * touches a solid (a wall, a counter, a ceiling: within `REACH` of its prism's faces, not lost inside it), or it touches
+ * a part of the same model that stands (within `REACH`, or through it). Plac Zamkowy's price sign by every blanket hung
+ * 3.5-9.9 cm over the paving, its foot 3.6 cm over the cloth's plane and 9.5 cm past its edge, and `scene-models-paving`
+ * saw no part whose foot is not the model's.
+ */
+
+/** How high a part's foot may stand over what is under it (m): as a laid model's foot's (`scene-models-paving`). */
+const HANG = 0.03;
+/** How far one part may stand off another, or off a solid, and still rest on it (m), and the file's rounding over it. */
+const REACH = 0.01 + 0.0005;
+/** A part's foot: its vertices this little over its lowest in the file (m). */
+const FOOT = 0.005;
+/** How far under the ground a model stands in a room dug under it (m), as in `scene-models-paving`. */
+const UNDERGROUND = 0.3;
+
+/**
+ * The parts whose foot may hang higher than `HANG`, by model and part (its box's middle in the model's frame, cm), how
+ * high (m), each with its reason.
+ */
+const HANG_OFF: ReadonlyMap<string, number> = new Map([
+  // Plac Zamkowy's blanket's cloth bridges a paving's edge on the sloping square, a corner 6.7 cm over it (G-1507): a
+  // cloth lies over a kerb, it does not fold into it (`scene-models-paving`, `plac-zamkowy-blanket`).
+  ["rd-pz-blanket@0,1,0", 0.07],
+]);
+
+type Box = Part["box"];
+const onWallZ0 = (b: Box) => b[2] <= REACH;
+/**
+ * The models hung on a wall the simulation has no solid for (`HUNG` of `scene-models-paving`): the wall in the model's
+ * frame, as its Blender script puts it. A part within `REACH` of it hangs on it.
+ */
+const MOUNTS: ReadonlyMap<string, (b: Box) => boolean> = new Map([
+  // The annex's wall at z 0: the transformer's brackets and the cables' clips.
+  ["rd-bk-neon-box", onWallZ0],
+  // The metro pavilion's wall at z 0: the lamp's back and its conduit.
+  ["rd-pz-metro-lamp", onWallZ0],
+  // The gallery's front at z 0: the awning's frame, the menu board, the lantern's hook.
+  ["rd-t1-hatch", onWallZ0],
+]);
+
+/** Tessen's office in W-3's tower, and W-3's ground floor rooms over the yard: on floors of their own, as in `scene-models-paving`. */
+const OFF_PAVING: ReadonlySet<string> = new Set(["tessen-office", "tessen-office-dressing"]);
+
+const cm = (m: number) => Math.round(m * 100);
+const nameOf = (key: string, { box: b }: Part) => `${key}@${cm((b[0] + b[3]) / 2)},${cm((b[1] + b[4]) / 2)},${cm((b[2] + b[5]) / 2)}`;
+
+interface Model {
+  readonly mesh: ModelMesh;
+  readonly parts: readonly Part[];
+  readonly names: readonly string[];
+  readonly touch: readonly number[][];
+}
+
+const modelOf = (key: string, mesh: ModelMesh): Model => {
+  const parts = partsOf(mesh);
+  const names = parts.map((p) => nameOf(key, p));
+  const seen = new Map<string, number>();
+  return {
+    mesh,
+    parts,
+    // Two parts of one middle (a box and its lid) apart by their order.
+    names: names.map((n) => (seen.set(n, (seen.get(n) ?? 0) + 1).get(n)! > 1 ? `${n}#${seen.get(n)}` : n)),
+    touch: touching(mesh, parts, REACH),
+  };
+};
+
+/** The signed distance of a point off a prism (m): negative inside. */
+const offPrism = (q: Prism, x: number, y: number, z: number): number => Math.max(edgeDistance(q, x, z), q.bottom - y, y - q.top);
+
+/** For each part of the model placed as `i`: how high its foot hangs over what is under it, and whether it stands. */
+const standing = (i: StreetPropItem, { mesh, parts, names, touch }: Model) => {
+  const mount = MOUNTS.get(keyOf(i));
+  const place = placer(i);
+  const p = mesh.positions;
+  const reach = Math.max(...parts.map((q) => Math.hypot(Math.max(-q.box[0], q.box[3]), Math.max(-q.box[2], q.box[5])))) + 0.5;
+  const prisms = solidsNear(i.x, i.z)
+    .flatMap(prismsOf)
+    .filter((q) => edgeDistance(q, i.x, i.z) < reach);
+  const hangs = parts.map((part) => {
+    let hang = -Infinity;
+    const off = prisms.map(() => [Infinity, -Infinity] as [number, number]);
+    for (const v of part.vertices) {
+      const { x, y, z } = place(p[3 * v]!, p[3 * v + 1]!, p[3 * v + 2]!);
+      prisms.forEach((q, k) => {
+        const d = offPrism(q, x, y, z);
+        off[k] = [Math.min(off[k]![0], d), Math.max(off[k]![1], d)];
+      });
+      if (p[3 * v + 1]! > part.box[1] + FOOT) continue;
+      const tops = prisms.filter((q) => edgeDistance(q, x, z) <= REACH && q.top <= y + REACH).map((q) => q.top);
+      hang = Math.max(hang, y - Math.max(surfaceY(x, z), ...tops));
+    }
+    // Touching a solid: within `REACH` of its faces, not lost inside it.
+    return { hang, onSolid: off.some(([a, b]) => a <= REACH && b >= -REACH), gap: Math.min(...off.map(([a]) => a)) };
+  });
+  const stands = hangs.map(({ hang, onSolid }, k) => onSolid || hang <= (HANG_OFF.get(names[k]!) ?? HANG) || mount?.(parts[k]!.box) === true);
+  for (let queue = stands.flatMap((s, k) => (s ? [k] : [])); queue.length > 0; ) {
+    const next = touch[queue.pop()!]!.filter((k) => !stands[k]);
+    next.forEach((k) => (stands[k] = true));
+    queue.push(...next);
+  }
+  return hangs.map(({ hang, gap }, k) => ({ name: names[k]!, hang, gap, stands: stands[k]! }));
+};
+
+/** The scenes' models out of doors on the paving: off rooms and floors of their own, as in `scene-models-paving`. */
+const outdoors = () =>
+  ROOM_DETAILS.filter((r) => !OFF_PAVING.has(r.name)).flatMap((r) =>
+    r.items
+      .filter((i) => i.prop === "room-detail" && i.y >= groundY(i.x, i.z) - UNDERGROUND && interiorAt({ x: i.x, y: i.y + 0.05, z: i.z }) === null)
+      .map((i) => ({ scene: r.name, i })),
+  );
+
+describe("every part of the scenes' models out of doors standing on something (G-1517)", () => {
+  it("stands every part on the paving, on a solid or on a part of its model that stands, but the listed ones", () => {
+    const placed = outdoors();
+    const meshes = modelMeshes(new Set(placed.map(({ i }) => keyOf(i))));
+    const models = new Map([...meshes].map(([key, mesh]) => [key, modelOf(key, mesh)]));
+    const [worst, feet] = [new Map<string, { hang: number; gap: number; at: string }>(), new Map<string, number>()];
+    for (const { scene, i } of placed) {
+      for (const { name, hang, gap, stands } of standing(i, models.get(keyOf(i))!)) {
+        feet.set(name, Math.max(feet.get(name) ?? -Infinity, hang));
+        const id = `${scene}/${name}`;
+        if (stands || hang <= (worst.get(id)?.hang ?? -Infinity)) continue;
+        worst.set(id, { hang, gap, at: `${i.x.toFixed(1)},${i.z.toFixed(1)}` });
+      }
+    }
+    const hung = [...worst]
+      .filter(([id, { hang }]) => hang > (PART_DEBT.get(id) ?? -Infinity))
+      .map(([id, { hang, gap, at }]) => `${id} at ${at}: its foot ${(hang * 100).toFixed(1)} cm over what is under it, ${(gap * 100).toFixed(0)} cm off a solid`);
+    // A listed part that stands now, or no longer hangs past `HANG` anywhere, comes off its list.
+    const stale = [...[...PART_DEBT.keys()].filter((id) => !worst.has(id)), ...[...HANG_OFF.keys()].filter((n) => !((feet.get(n) ?? -Infinity) > HANG))];
+    expect({ hung, stale }).toEqual({ hung: [], stale: [] });
+    expect(placed.length).toBeGreaterThan(350);
+    expect([...models.values()].reduce((n, m) => n + m.parts.length, 0)).toBeGreaterThan(2500);
+  });
+});

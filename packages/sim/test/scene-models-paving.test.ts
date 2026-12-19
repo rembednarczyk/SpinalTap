@@ -1,15 +1,12 @@
-import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES, SURFACE_LIFT, type StreetPropItem } from "@seki/core";
-import type { StaticProp } from "../src/content/builders";
 import { INTERIORS, interiorAt } from "../src/content/interior-areas";
 import { ROOM_DETAILS } from "../src/content/room-detail-scenery";
-import { WORLD_CHUNKS, distanceToRect } from "../src/content/world-map";
-import { turnLocal } from "../src/content/lublin/furniture";
 import { groundY, laidPlane, surfaceY } from "../src/content/lublin/terrain";
 import { onDrawnPaving } from "../src/content/laid-detail";
 import { W3_Y } from "../src/content/tessen-w3/site";
-import { edgeDistance, makePrism, prismsAt } from "../src/world/prism";
+import { edgeDistance } from "../src/world/prism";
+import { keyOf, modelMeshes, placer, prismsOf, solidsNear } from "./scene-models";
 
 /*
  * G-1490, G-1492: a scene's room-detail model only drawn (no solid of the simulation where it stands) lies on the drawn
@@ -118,61 +115,16 @@ const HANG_OFF: ReadonlyMap<string, number> = new Map([
 /** How far under the ground a model's foot stands in a room dug under it (m): a cellar's step, not a dip of the street. */
 const UNDERGROUND = 0.3;
 
-const keyOf = (i: StreetPropItem): string => ROOM_DETAIL_SHAPES[i.variant]!.key;
-
-interface Glb {
-  readonly nodes: readonly { readonly name: string; readonly mesh?: number }[];
-  readonly meshes: readonly { readonly primitives: readonly { readonly attributes: { readonly POSITION: number } }[] }[];
-  readonly accessors: readonly { readonly bufferView: number; readonly byteOffset?: number; readonly count: number }[];
-  readonly bufferViews: readonly { readonly byteOffset?: number; readonly byteStride?: number }[];
-}
-
-/**
- * The vertices of the room-detail files' models of `keys` in a scene's frame (x across, y up, z out of the front, as
- * `tools/blender/shapes.py` builds them: its glTF's x mirrored), read off the files the renderer draws.
- */
-const modelVertices = (keys: ReadonlySet<string>): Map<string, Float32Array> => {
-  const city = new URL("../../app/public/city/", import.meta.url);
-  const out = new Map<string, Float32Array>();
-  for (const file of readdirSync(city).filter((f) => /^room-detail-.*\.glb$/.test(f))) {
-    const bytes = readFileSync(new URL(file, city));
-    const length = bytes.readUInt32LE(12);
-    const glb = JSON.parse(bytes.toString("utf8", 20, 20 + length)) as Glb;
-    for (const node of glb.nodes) {
-      if (node.mesh === undefined || !keys.has(node.name)) continue;
-      const a = glb.accessors[glb.meshes[node.mesh]!.primitives[0]!.attributes.POSITION]!;
-      const view = glb.bufferViews[a.bufferView]!;
-      const [start, stride] = [28 + length + (view.byteOffset ?? 0) + (a.byteOffset ?? 0), view.byteStride ?? 12];
-      const v = new Float32Array(a.count * 3);
-      for (let k = 0; k < a.count; k++) {
-        v[3 * k] = -bytes.readFloatLE(start + k * stride);
-        v[3 * k + 1] = bytes.readFloatLE(start + k * stride + 4);
-        v[3 * k + 2] = bytes.readFloatLE(start + k * stride + 8);
-      }
-      out.set(node.name, v);
-    }
-  }
-  return out;
-};
-
-/** A solid's prisms: its own, a building's outline, or a block's box. */
-const prismsOf = (p: StaticProp) => {
-  const defs = p.prisms ?? (p.view.kind === "building" ? [{ points: p.view.outline, bottom: 0, top: p.view.height }] : null);
-  if (defs) return prismsAt(defs, p.center);
-  if (p.view.kind !== "block") return [];
-  const [hx, hy, hz] = [p.view.size.x / 2, p.view.size.y / 2, p.view.size.z / 2];
-  const { x, y, z } = p.center;
-  return [makePrism([{ x: x - hx, z: z - hz }, { x: x + hx, z: z - hz }, { x: x + hx, z: z + hz }, { x: x - hx, z: z + hz }], y - hy, y + hy)];
-};
+/** The vertices of the models of `keys` in a scene's frame. */
+const modelVertices = (keys: ReadonlySet<string>): Map<string, Float32Array> =>
+  new Map([...modelMeshes(keys)].map(([key, m]) => [key, m.positions]));
 
 /**
  * Whether one prism of a solid stands under the model's foot from the ground: the foot within `margin` of its footprint,
  * its bottom at the foot or below, its top over it. An awning or a vault over the foot is no solid under it.
  */
 const overSolid = (x: number, z: number, y: number, margin: number): boolean =>
-  WORLD_CHUNKS.filter((c) => distanceToRect(x, z, c.bounds) <= 32)
-    .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
-    .some((p) => p.solid && prismsOf(p).some((q) => edgeDistance(q, x, z) <= margin && q.bottom <= y + 0.05 && q.top >= y + 0.1));
+  solidsNear(x, z).some((p) => prismsOf(p).some((q) => edgeDistance(q, x, z) <= margin && q.bottom <= y + 0.05 && q.top >= y + 0.1));
 
 /**
  * How deep the model's geometry stands in the drawn paving at most where no solid stands (m), and where: its vertices as
@@ -180,19 +132,13 @@ const overSolid = (x: number, z: number, y: number, margin: number): boolean =>
  * A vertex in a solid's prism (to a centimetre off its footprint: a wall's face, a block's edge) is the solid's.
  */
 const sunkOffSolid = (i: StreetPropItem, v: Float32Array): { depth: number; at: string; hang: number; hangAt: string } => {
-  const { laid, draped } = ROOM_DETAIL_SHAPES[i.variant]!;
-  const { gx, gz } = (laid && laidPlane(i.x, i.y, i.z, i.yaw, laid)) || { gx: 0, gz: 0 };
-  const drape = draped === true && onDrawnPaving(i.x, i.y, i.z);
-  const solids = WORLD_CHUNKS.filter((c) => distanceToRect(i.x, i.z, c.bounds) <= 32)
-    .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
-    .filter((p) => p.solid)
+  const place = placer(i);
+  const solids = solidsNear(i.x, i.z)
     .flatMap(prismsOf)
     .filter((q) => edgeDistance(q, i.x, i.z) < 8);
   const worst = { depth: -Infinity, at: "", hang: -Infinity, hangAt: "" };
   for (let k = 0; k < v.length; k += 3) {
-    const d = turnLocal(i.yaw, v[k]!, v[k + 2]!);
-    const [x, z] = [i.x + d.x, i.z + d.z];
-    const y = drape ? surfaceY(x, z) + v[k + 1]! : i.y + v[k + 1]! + gx * d.x + gz * d.z;
+    const { x, y, z } = place(v[k]!, v[k + 1]!, v[k + 2]!);
     if (solids.some((q) => edgeDistance(q, x, z) <= 0.01 && q.bottom <= y + 0.05 && q.top >= y)) continue;
     const [depth, at] = [surfaceY(x, z) - y, `${v[k]!.toFixed(2)},${v[k + 1]!.toFixed(2)},${v[k + 2]!.toFixed(2)}`];
     if (depth > worst.depth) Object.assign(worst, { depth, at });
