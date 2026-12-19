@@ -5103,6 +5103,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-1651 Testy blisko 75% limitu czasu: traffic crossings by the market (seed 4, 10) i tiles-leave-session B3c8a
+- Ważność: S3 · Zasięg: QA, sim/traffic, app
+- Opis: Bramka Unit test time w #1870 (PR bez zmian w sim) dwa razy czerwona: traffic.test.ts 'takes turns at crossings by the market' seed 4 i 10: 15,0–15,3 s w tempie main (75–77% z 20 s); packages/app/test/tiles-leave-session.test.ts B3c8a 15,2 s (76%). Czas na granicy na samym main, więc pada losowo każdemu PR-owi. Według ADR-0083 profil, nie wyższy limit.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
