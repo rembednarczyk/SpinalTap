@@ -8,6 +8,7 @@
 #  3. czerwony PR (check-runy head z `check_runs`, common.sh) i czerwony main (joby ostatniego zakończonego przebiegu):
 #     każdy padnięty job z run_id, próbą i tym, czy da się go ponowić (przebieg zakończony i run_attempt 1), a dla
 #     zakończonego joba do 3 tytułów padniętych testów z logu (vitest „FAIL”/„×”, playwright „✘”, bez ANSI);
+#  5. porzucone (abandoned.sh): gałęzie z pracą bez PR-a poza main i glitche „w naprawie” bez PR-a (--registry);
 #  4. zielone i scalalne PR-y od najstarszego; liczba otwartych wobec limitu (ORKIESTRACJA_LIMIT_PR, 5: decyzja
 #     użytkownika 19.12, wcześniej 8).
 # Niczego nie uruchamia ani nie ponawia. gh api tylko REST, z timeout 60 i per_page=100. Z ci-wait.sh dzieli
@@ -21,14 +22,15 @@ LIMIT=20
 pomoc() {
   cat <<'EOF'
 pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI na main, padnięte joby i testy).
-Składnia: pnpm round [--out <plik>]
+Składnia: pnpm round [--out <plik>] [--registry <worktree rejestru>]
 Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
           main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
 Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
           ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
           czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
           z logu, PR-y w toku, zielone i scalalne PR-y od najstarszego. --out <plik>: pełny wynik z blokiem
-          pnpm status. Niczego nie uruchamia ani nie ponawia.
+          pnpm status. Na końcu „porzucone” (do 5 linii): gałęzie z pracą poza main bez PR-a starsze niż 2 h
+          i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a. Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 EOF
 }
@@ -38,10 +40,11 @@ zly() {
   exit 2
 }
 
-out=""
+out="" registry=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -h | --help) pomoc; exit 0 ;;
+    --registry) [ -d "${2:-}" ] || zly "--registry wymaga katalogu"; registry=$2; shift ;;
     --out) [ -n "${2:-}" ] || zly "--out wymaga pliku"; out=$2; shift ;;
     *) zly "nieznany argument $1" ;;
   esac
@@ -51,7 +54,7 @@ done
 repo=$(repo_of .) || exit 2
 api() { timeout 60 gh api "$@" </dev/null; }
 
-left=("pnpm status" "CI na main" "czerwone PR-y i main" "PR-y do scalenia")
+left=("pnpm status" "CI na main" "czerwone PR-y i main" "PR-y do scalenia" "porzucone")
 zrobione() { left=("${left[@]:1}"); }
 stop() {
   echo "round: $*" >&2
@@ -191,15 +194,37 @@ if [ "${#ready[@]}" = 0 ]; then foot+=("round: do scalenia: brak zielonych i sca
 else foot+=("round: do scalenia od najstarszego: $(printf '%s, ' "${ready[@]}" | sed 's/, $//')")
 fi
 
-full=$(printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}")
+# 5. Porzucona praca (strażnik 19.12): gałęzie bez PR-a poza main, glitche „w naprawie” bez PR-a.
+aopts=()
+[ -z "$registry" ] || aopts+=(--registry "$registry")
+rc=0
+ab=$(bash "$DIR/abandoned.sh" "${aopts[@]}") || rc=$?
+[ "$rc" = 0 ] || stop "wykrywacz porzuconej pracy skończył kodem $rc"
+zrobione
+abl=() abshort=() abfull=()
+[ -z "$ab" ] || mapfile -t abl <<<"$ab"
+noreg=""
+[ -n "$registry" ] || noreg=", rejestr nie sprawdzony (--registry)"
+if [ "${#abl[@]}" = 0 ]; then
+  abshort=("round: porzucone: brak$noreg")
+  abfull=("${abshort[@]}")
+else
+  abshort=("round: porzucone (${#abl[@]})$noreg:")
+  abfull=("${abshort[@]}")
+  for l in "${abl[@]}"; do abfull+=("  $l"); done
+  for l in "${abl[@]:0:5}"; do abshort+=("  $l"); done
+  [ "${#abl[@]}" -le 5 ] || abshort+=("  … i jeszcze $((${#abl[@]} - 5)) (pełna lista w --out)")
+fi
+
+full=$(printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}" "${abfull[@]}")
 if [ -n "$out" ]; then
   printf '%s\n\n%s\n' "$full" "$status" >"$out"
 fi
-room=$((LIMIT - ${#head_lines[@]} - ${#foot[@]}))
+room=$((LIMIT - ${#head_lines[@]} - ${#foot[@]} - ${#abshort[@]}))
 if [ "${#red[@]}" -gt "$room" ]; then
   where="--out <plik>"
   [ -z "$out" ] || where=$out
   red=("${red[@]:0:$((room - 1))}" "  … i jeszcze $((${#red[@]} - room + 1)) linii (pełny wynik: $where)")
 fi
-printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}"
+printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}" "${abshort[@]}"
 [ -z "$out" ] || echo "round: pełny wynik z tabelą pnpm status w $out" >&2

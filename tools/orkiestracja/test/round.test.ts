@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { atrapa, calls, git, HERE, run, write, type Run } from "./pomoc.ts";
-import { cleanup, tempDir } from "./repo.ts";
+import { cleanup, fixture as repoFixture, mainCommit, tempDir } from "./repo.ts";
 
 /**
  * `round.sh` (change of 19.12) with `gh` replaced by the stub: main red on its last completed run while a newer
@@ -104,6 +104,7 @@ describe("round.sh", () => {
       "  ext (failure): check-run 303 bez joba Actions",
       "round: w toku: #9 (w toku 1/1)",
       "round: do scalenia od najstarszego: #7, #8 (behind)",
+      "round: porzucone: brak, rejestr nie sprawdzony (--registry)",
     ]);
     const full = readFileSync(out, "utf8");
     expect(full).toContain("### PR-y otwarte (4)");
@@ -124,19 +125,64 @@ describe("round.sh", () => {
     const lines = r.stdout.trimEnd().split("\n");
     expect(lines).toHaveLength(20);
     expect(lines[1]).toBe("round: PR-y otwarte 4/3: zielone 2, CZERWONE 1, w toku/inne 1; limit, nowy PR dopiero przy < 3");
-    expect(lines[17]).toMatch(new RegExp(`^ {2}… i jeszcze \\d+ linii \\(pełny wynik: ${out}\\)$`));
-    expect(lines[19]).toBe("round: do scalenia od najstarszego: #7, #8 (behind)");
+    expect(lines[16]).toMatch(new RegExp(`^ {2}… i jeszcze \\d+ linii \\(pełny wynik: ${out}\\)$`));
+    expect(lines[18]).toBe("round: do scalenia od najstarszego: #7, #8 (behind)");
     expect(readFileSync(out, "utf8")).toContain("  j24 (failure): check-run 524 bez joba Actions");
     writeFileSync(join(fx.stub, "runs.fail"), "");
     const bad = round(fx);
     expect(bad.status).toBe(6);
     expect(bad.stdout).toBe("");
-    expect(bad.stderr).toContain("round: zostało: CI na main czerwone PR-y i main PR-y do scalenia");
+    expect(bad.stderr).toContain("round: zostało: CI na main czerwone PR-y i main PR-y do scalenia porzucone");
   });
 
   it("answers --help before any work", () => {
     const h = run("bash", [ROUND, "--help"], HERE);
     expect(h.status).toBe(0);
     expect(h.stdout).toMatch(/Składnia: pnpm round /);
+  });
+
+  it("finds abandoned work: old branches outside main without a PR, and glitches being fixed without a PR (19.12)", () => {
+    const fx = repoFixture();
+    const now = Math.floor(Date.now() / 1000);
+    /** A branch from origin/main with one commit `hours` old. */
+    const branch = (name: string, file: string, hours: number): void => {
+      git(fx.work, "checkout", "-q", "-b", name, "origin/main");
+      write(join(fx.work, file), `${name}\n`);
+      git(fx.work, "add", "-A");
+      const date = `@${now - hours * 3600 - 60} +0000`;
+      const r = run("git", ["commit", "-q", "-m", name], fx.work, { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
+      expect(r.status, r.stderr).toBe(0);
+    };
+    branch("feat/lancuch", "lancuch.txt", 48); // G-1501…G-1509: the chain left on a branch without a PR for a day
+    branch("fix/g1609", "g1609.txt", 3); // G-1609 ready on a branch without a PR
+    branch("fix/scalona", "scalona.txt", 30); // squash-merged: its content is in main
+    branch("fix/zamknieta", "zamknieta.txt", 30); // its PR merged (closed list)
+    branch("feat/otwarta", "otwarta.txt", 30); // open PR
+    branch("feat/stara", "stara.txt", 24 * 20); // older than 14 days: counted only
+    git(fx.work, "checkout", "-q", "--detach", "origin/main");
+    mainCommit(fx, "scalona.txt", "fix/scalona\n");
+    git(fx.work, "fetch", "-q", "origin");
+    writeFileSync(join(fx.stub, "open.json"), JSON.stringify([{ number: 1900, title: "fix: G-1611", body: "", head: { ref: "feat/otwarta", sha: "a" } }]));
+    writeFileSync(join(fx.stub, "closed.json"), JSON.stringify([{ head: { ref: "fix/zamknieta" }, merged_at: "2026-12-18T10:00:00Z" }]));
+    const reg = join(fx.root, "rej");
+    write(
+      join(reg, "docs/glitches.md"),
+      [
+        "### G-1501 Łańcuch\n- Status: w naprawie (łańcuch G-1501…G-1509 na gałęzi feat/lancuch)\n",
+        "### G-1609 Gotowe\n- Status: zgłoszone; gotowe na gałęzi fix/g1609\n",
+        "### G-1610 W PR\n- Status: w naprawie, w PR #1890\n",
+        "### G-1611 W tytule PR\n- Status: w naprawie\n",
+        "### G-1612 Otwarte\n- Status: zgłoszone\n",
+      ].join("\n"),
+    );
+    const r = run("bash", [join(HERE, "..", "abandoned.sh"), "--registry", reg], fx.work, fx.env);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.trimEnd().split("\n")).toEqual([
+      "gałąź feat/lancuch: 1 commit(ów) poza main, ostatni 48 h temu, bez PR-a",
+      "gałąź fix/g1609: 1 commit(ów) poza main, ostatni 3 h temu, bez PR-a",
+      "gałęzie: 1 z pracą poza main starszych niż 14 dni (pominięte; ORKIESTRACJA_PORZUCONE_DNI)",
+      "G-1501: w naprawie (łańcuch G-1501…G-1509 na gałęzi feat/lancuch)",
+      "G-1609: zgłoszone; gotowe na gałęzi fix/g1609",
+    ]);
   });
 });
