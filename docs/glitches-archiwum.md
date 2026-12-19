@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1675 Skan: kolor narysowany niezgodny z kolorem i materiałem z OSM (uogólnienie green-wall-plastered i brick-plastered)
+- Ważność: S4 · Zasięg: Wszystkie budynki i części z building:colour (38), roof:colour (23), building:material (6), roof:material (11) w data/osm; dziś kontrole tylko dla cegły w tynku (G-244) i zielonej miedzi w tynku (G-272, #1892), obie czytają wyłącznie frame.style.plaster
+- Opis: Decyzja użytkownika 19.12 (uogólnić strażnika). Jedna kontrola osm-colour-drawn: kolor podany w OSM (ściany, dach) porównany z kolorem, który gra rysuje na ścianach, strefach upper, dachu i hełmach z przepisów zabytków, odległością ΔE w CIELAB (próg do ustalenia z rozkładu, start 25); materiał daje rodzinę kolorów (brick czerwono-brązowa, roof_tiles czerwona lub brązowa, metal szara albo zielona patyna, stone); wartości nieczytelne (np. roof:colour=ciemny) jako osobny rodzaj. brick-plastered i green-wall-plastered zostają jako przypadki szczególne w teście. Kolejka: feature-builder po G-1672.
+- Status: naprawione (19.12, 1895 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools (glitch-scan)
+- cafe68ad: osm-colour-drawn i osm-colour-unreadable (CIEDE2000, progi 25 i 12); brick-plastered i green-wall-plastered jako przypadki szczególne. Klucze w G-1685 i G-1686. Poboczne: 49 elementów ma tagi, rysowanych 28 (z 18 sklepów #DBC6AF na Podwalu gra ma 3); docs/topografia.md wymienia stare nazwy kontroli.
+
 ### G-1614 Trolejbus włącza się w trasę 89 kończącą się w środku mapy
 - Ważność: S4 · Zasięg: Mełgiewska, trasa 89 (po scaleniu #1843)
 - Opis: Trasa 89, w którą włącza się trolejbus, kończy się w środku mapy bez kontynuacji. Nie badane. Znalezione przy G-1597.

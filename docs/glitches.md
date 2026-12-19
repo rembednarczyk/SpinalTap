@@ -5033,7 +5033,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1672 Skan widzi tylko znaki w gzymsach; inne rekwizyty fasady w bryłach balkonów, wykuszy, wieńców i futryn bez kontroli
 - Ważność: S4 · Zasięg: tools/glitch-scan, wszystkie budynki mapcity
 - Opis: Po G-191 (sign-in-cornice, #1889) użytkownik 19.12 zlecił uogólnienie: kontrola „rekwizyt fasady w bryle fasady”, wszystkie płaskie rzeczy na ścianie (szyldy, neony, banery, klimatyzatory, latarnie ścienne, kamery) wobec wszystkich wystających elementów (gzymsy, wieńce, balkony, wykusze, futryny drzwi), siatka 5 cm, rodzaj klucza na parę.
-- Status: w PR; wcześniej: w naprawie
+- Status: częściowo (etap 1 #1893, etap 2 #1896 scalone; etap 3: rekwizyty city-props.glb, wysięgniki, bryły zabytków, okap, podbitka); wcześniej: w PR; wcześniej: w naprawie
 - Pakiet właściciela: tools/glitch-scan
 - 19.12: #1889 scalony (71cb9085), PR G-1672 może iść po bramkach
 - 19.12: etap 1 gotowy (feat/g1672-rekwizyt-fasady, scalony main 76f675cd); nowe rodzaje prop-in-door-frame, prop-in-balcony, prop-in-cornice; 4 klucze → G-1680, G-1681, przyjęcie do bazy zlecone; etap 2 w g1672-raport.md
@@ -5053,13 +5053,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko poboczne G-250 (19.12): zbędne bajty w pliku pobieranym przez grę; usunąć osobnym zadaniem albo przywrócić do losowania.
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicles), packages/app
-
-### G-1675 Skan: kolor narysowany niezgodny z kolorem i materiałem z OSM (uogólnienie green-wall-plastered i brick-plastered)
-- Ważność: S4 · Zasięg: Wszystkie budynki i części z building:colour (38), roof:colour (23), building:material (6), roof:material (11) w data/osm; dziś kontrole tylko dla cegły w tynku (G-244) i zielonej miedzi w tynku (G-272, #1892), obie czytają wyłącznie frame.style.plaster
-- Opis: Decyzja użytkownika 19.12 (uogólnić strażnika). Jedna kontrola osm-colour-drawn: kolor podany w OSM (ściany, dach) porównany z kolorem, który gra rysuje na ścianach, strefach upper, dachu i hełmach z przepisów zabytków, odległością ΔE w CIELAB (próg do ustalenia z rozkładu, start 25); materiał daje rodzinę kolorów (brick czerwono-brązowa, roof_tiles czerwona lub brązowa, metal szara albo zielona patyna, stone); wartości nieczytelne (np. roof:colour=ciemny) jako osobny rodzaj. brick-plastered i green-wall-plastered zostają jako przypadki szczególne w teście. Kolejka: feature-builder po G-1672.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: tools (glitch-scan)
-- cafe68ad: osm-colour-drawn i osm-colour-unreadable (CIEDE2000, progi 25 i 12); brick-plastered i green-wall-plastered jako przypadki szczególne. Klucze w G-1685 i G-1686. Poboczne: 49 elementów ma tagi, rysowanych 28 (z 18 sklepów #DBC6AF na Podwalu gra ma 3); docs/topografia.md wymienia stare nazwy kontroli.
 
 ### G-1676 Przesunięte szczeliny krawężnika, chodnika i pasa gruntu po podziale dotykających się pierścieni (#1881)
 - Ważność: S4 · Zasięg: 37 miejsc w 8 rodzajach skanu (kerb-gap-bare, ground-strip-gap, sidewalk-gap, sidewalk-width-jump, bare-on-cover, landuse-bare, kerb-jag, sidewalk-step) na Krakowskim, Podzamczu, Niecałej, Czechówce, Nabrzeżu, Podwalu i Chopinie; w tych samych rodzajach ubyło 49 miejsc
