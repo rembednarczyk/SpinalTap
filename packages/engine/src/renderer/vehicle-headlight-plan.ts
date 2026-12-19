@@ -1,4 +1,4 @@
-import type { Transform } from "@seki/core";
+import { type Transform, vehicleSpec } from "@seki/core";
 import type { PointLightDef } from "../npr/lighting";
 import type { RenderQuality } from "../npr/quality";
 import { rampPitch } from "./alchemia/parking-traffic";
@@ -9,8 +9,9 @@ import type { HeadLamp } from "./vehicle-lamps";
  * per lamp a soft cone of additive light from the glass along the car's axis, a little down, fading along it and growing
  * over its first metres (seen from the seat a cone's cut right at the glass would look like a disc); per car a pool of
  * light on the road ahead, brightest near the car and fading out at its far edge; per lamp a glare on its glass when it
- * looks at the camera (an oncoming car). All rigid with the car, in its frame (decision of 19.12): no road is read, so
- * nothing jumps. Sizes are a car's (a 18 m beam, a 6 × 5 m pool), the beam's and the pool's width scaled to its width. Only the nearest few cars
+ * looks at the camera (an oncoming car). All rigid with the car (decision of 19.12): no road is read, so nothing jumps.
+ * The beams in its body's frame, diving with it on its springs as a braking car's do; the pool on the plane of its wheels
+ * (its body's tilt less its springs' share), so that on a flat road it lies on it however the body dips and rolls. Sizes are a car's (a 18 m beam, a 6 × 5 m pool), the beam's and the pool's width scaled to its width. Only the nearest few cars
  * get them, all in one mesh; one point light of the shader's slots (ADR-0047) goes ahead of the car nearest the camera.
  * Pure: vertices into buffers, no Babylon.
  */
@@ -21,7 +22,7 @@ export const BEAM_RADIUS = 2.2;
 export const BEAM_PITCH = 0.05;
 /**
  * The pool on the road from the bumper on: its length and width (m). Short (decision of 19.12): rigid with the car, its
- * far edge leaves a road that bends by about a grade's change times its length (8%: some 0.4 m at 6 m), and fades out.
+ * far edge leaves a road that bends by about a grade's change times its length (8%: some 0.48 m at 6 m), and fades out.
  */
 export const POOL_LENGTH = 6;
 export const POOL_WIDTH = 5;
@@ -65,12 +66,24 @@ const LIGHT_HEIGHT = 1.1;
 const LIGHT_RANGE = 9;
 const LIGHT_INTENSITY = 1.3;
 
-/** A car whose beam is on: where it is, its lamps in its frame, its body's width and its beam's level (0..1). */
+/** Where a car's wheels are (`VehicleSpec`'s): between its axles, between an axle's wheels (m), the front axle's share of the first ahead of its middle. */
+export interface Axles {
+  readonly wheelbase: number;
+  readonly track: number;
+  readonly frontShare: number;
+}
+const SEDAN_AXLES: Axles = vehicleSpec("sedan");
+
+/**
+ * A car whose beam is on: where it is, its lamps in its frame, its body's width and its beam's level (0..1); a car with
+ * springs (its transform's `wheels`) its axles too (else the sedan's).
+ */
 export interface LitCar {
   readonly transform: Transform;
   readonly lamps: readonly HeadLamp[];
   readonly width: number;
   readonly level: number;
+  readonly axles?: Axles;
 }
 
 /** A beam's cone: sides round it, its rings along it (0 at the glass .. 1 at its end) and its radius at the glass over the end's. */
@@ -143,6 +156,31 @@ type Vec = [number, number, number];
 const BEAM_FLOOR = 0.02;
 const POOL_LIFT = 0.04;
 
+/** The plane of a car's wheels in its body's frame: over a point (x, z) of it at height `h + gx·x + gz·z`. */
+interface WheelPlane {
+  readonly h: number;
+  readonly gx: number;
+  readonly gz: number;
+}
+const BODY_FLOOR: WheelPlane = { h: 0, gx: 0, gz: 0 };
+const planeY = (w: WheelPlane, x: number, z: number): number => w.h + w.gx * x + w.gz * z;
+
+/**
+ * Where a car's wheels touch the road, in its body's frame: each spring's travel (`wheels[].lift`) puts its wheel that
+ * much up into the body, so a braking car's nose dives over a road its front wheels rise to in its frame (front less
+ * rear over the wheelbase), a car in a bend rolls over one its outer wheels rise to (right less left over the track).
+ * The plane through them, at the middle between the axles their mean. A car without (the street's traffic, ADR-0097
+ * §3) on its body's floor.
+ */
+const wheelPlane = (t: Transform, axles: Axles = SEDAN_AXLES): WheelPlane => {
+  const [fl, fr, rl, rr] = (t.wheels ?? []).map((w) => w.lift);
+  if (fl === undefined || fr === undefined || rl === undefined || rr === undefined) return BODY_FLOOR;
+  const gz = (fl + fr - rl - rr) / 2 / axles.wheelbase;
+  const gx = (fr + rr - fl - rl) / 2 / axles.track;
+  // The rear axle this far behind the body's middle (`mountOf`).
+  return { h: (rl + rr) / 2 + gz * axles.wheelbase * (1 - axles.frontShare), gx, gz };
+};
+
 /**
  * A car's frame as its body is drawn (`placeTemplate`): over to its right about its own z (`roll`), its nose up about its
  * own x (a car with physics by its tilt, on Alchemia's ramp by the ramp's grade), then its heading about y. Takes a point
@@ -173,12 +211,13 @@ const put = (out: HeadlightBuffers, v: number, p: Vec, n: Vec, k: number, u: num
 };
 
 /**
- * A beam's cone in the car's frame (`world`), from lamp `at` along the car's axis a little down (BEAM_PITCH), its rings
- * of radius growing to `r` over `len`. Its underside is laid on the plane of the car's wheels a little over it, and each
- * vertex keeps its height over that plane (`uv2.y`), by which the shader fades the beam out towards it: the pool lights
- * the road, the beam the air over it. Rigid with the car (decision of 19.12): no road is read, nothing jumps.
+ * A beam's cone in the car's body's frame (`world`), from lamp `at` along the car's axis a little down (BEAM_PITCH), its
+ * rings of radius growing to `r` over `len`: it dives with the body on its springs. Its underside is laid on the plane
+ * of the car's wheels (`wheels`) a little over it, never under it, and each vertex keeps its height over that plane
+ * (`uv2.y`), by which the shader fades the beam out towards it: the pool lights the road, the beam the air over it.
+ * Rigid with the car (decision of 19.12): no road is read, nothing jumps.
  */
-const putCone = (out: HeadlightBuffers, v0: number, at: Vec, world: (v: Vec, point?: boolean) => Vec, len: number, r: number, k: number): void => {
+const putCone = (out: HeadlightBuffers, v0: number, at: Vec, world: (v: Vec, point?: boolean) => Vec, wheels: WheelPlane, len: number, r: number, k: number): void => {
   const [cb, sb] = [Math.cos(BEAM_PITCH), Math.sin(BEAM_PITCH)];
   const slope = 1 - CONE_TIP;
   // The normal of the cone (radius r·(TIP + slope·z) over length len): out across it, back along it.
@@ -191,8 +230,9 @@ const putCone = (out: HeadlightBuffers, v0: number, at: Vec, world: (v: Vec, poi
       // Across it: right (x) and up (fwd × right: 0, cos, sin); along it: ahead and down (0, −sin, cos).
       const across: Vec = [Math.cos(a), Math.sin(a) * cb, Math.sin(a) * sb];
       const p: Vec = [at[0] + across[0] * rad, at[1] - sb * z * len + across[1] * rad, at[2] + cb * z * len + across[2] * rad];
-      const over = p[1];
-      if (over < BEAM_FLOOR) p[1] = BEAM_FLOOR;
+      const floor = planeY(wheels, p[0], p[2]);
+      const over = p[1] - floor;
+      if (over < BEAM_FLOOR) p[1] = floor + BEAM_FLOOR;
       put(out, v++, world(p), world([across[0], across[1] + sb * back, across[2] - cb * back], false), k, z, 0, BEAM, Math.max(over, BEAM_FLOOR));
     }
   }
@@ -215,7 +255,7 @@ const putQuad = (out: HeadlightBuffers, v: number, at: Vec, x: Vec, z: Vec, k: n
 
 /**
  * Writes the beams, pools and glares of `cars` (each with its lamps and level) seen from `eye` into `out`, two lamps a
- * car, all rigid in its frame (`frameOf`); the places of `cars.length` up to `drawn` (the cars drawn before) fold to a
+ * car, all rigid with it (`frameOf`, the beams in its body's frame, the pool on its wheels' plane); the places of `cars.length` up to `drawn` (the cars drawn before) fold to a
  * point. Returns how many cars.
  */
 export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: number; z: number }, out: HeadlightBuffers, drawn = 0): number => {
@@ -225,6 +265,7 @@ export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: nu
     const car = cars[i];
     if (!car) break;
     const world = frameOf(car.transform);
+    const wheels = wheelPlane(car.transform, car.axles);
     const k = scaleOf(car.width);
     const ahead = world([0, 0, 1], false);
     const base = i * VERTS_PER_CAR;
@@ -233,7 +274,7 @@ export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: nu
     for (const [j, lamp] of lamps.entries()) {
       const at: Vec = lamp ? [lamp.x, lamp.y, lamp.z] : [0, 0, 0];
       front = Math.max(front, at[2]);
-      putCone(out, base + j * CONE_VERTS, at, world, BEAM_LENGTH * k, BEAM_RADIUS * k, BEAM_STRENGTH * car.level);
+      putCone(out, base + j * CONE_VERTS, at, world, wheels, BEAM_LENGTH * k, BEAM_RADIUS * k, BEAM_STRENGTH * car.level);
       // The glare grows as the lamp looks at the eye (PodRcr: facing³), and fades close up, where the beam is seen.
       const w = world(at);
       const to: Vec = [eye.x - w[0], eye.y - w[1], eye.z - w[2]];
@@ -242,9 +283,10 @@ export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: nu
       const glow = car.level * facing ** 3 * Math.min(1, dist / 6);
       putQuad(out, base + 2 * CONE_VERTS + 4 + j * 4, world([at[0], at[1], at[2] + 0.15]), [0, 0, 0], [0, 0, 0], GLARE_STRENGTH * glow, GLARE, GLARE_SIZE);
     }
-    // The pool from the bumper on, POOL_LENGTH long (not scaled: a long car's no longer), over the wheels' plane.
-    const pool = world([0, POOL_LIFT, front + POOL_LENGTH / 2]);
-    putQuad(out, base + 2 * CONE_VERTS, pool, world([POOL_WIDTH * k, 0, 0], false), world([0, 0, POOL_LENGTH], false), POOL_STRENGTH * car.level, POOL);
+    // The pool from the bumper on, POOL_LENGTH long (not scaled: a long car's no longer), on the wheels' plane a little over it.
+    const [mid, width] = [front + POOL_LENGTH / 2, POOL_WIDTH * k];
+    const pool = world([0, planeY(wheels, 0, mid) + POOL_LIFT, mid]);
+    putQuad(out, base + 2 * CONE_VERTS, pool, world([width, wheels.gx * width, 0], false), world([0, wheels.gz * POOL_LENGTH, POOL_LENGTH], false), POOL_STRENGTH * car.level, POOL);
   }
   // The cars drawn before and not now: folded to the origin, no area, nothing drawn.
   const from = n * VERTS_PER_CAR;
@@ -254,15 +296,16 @@ export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: nu
   return n;
 };
 
-/** The point light ahead of a lit car (one of the shader's slots, ADR-0047): warm, low over the road, as bright as its beam. */
+/**
+ * The point light ahead of a lit car (one of the shader's slots, ADR-0047): warm, low over the road, as bright as its
+ * beam; over the plane of its wheels in its frame, as its pool (up a ramp it stays over the road, not in it).
+ */
 export const headlightLight = (car: LitCar): PointLightDef => {
-  const t = car.transform;
-  const s = Math.sin(t.yaw);
-  const c = Math.cos(t.yaw);
   const front = car.lamps.reduce((m, l) => Math.max(m, l.z), 0);
   const ahead = front + LIGHT_AHEAD * scaleOf(car.width);
+  const [x, y, z] = frameOf(car.transform)([0, planeY(wheelPlane(car.transform, car.axles), 0, ahead) + LIGHT_HEIGHT, ahead]);
   return {
-    position: { x: t.position.x + s * ahead, y: t.position.y + LIGHT_HEIGHT, z: t.position.z + c * ahead },
+    position: { x, y, z },
     color: "#fff2d6",
     range: LIGHT_RANGE,
     intensity: LIGHT_INTENSITY * car.level,

@@ -1,4 +1,4 @@
-import { type EntityId, type Transform, VEHICLE_SIZE, type ViewDescriptor } from "@seki/core";
+import { type EntityId, type Transform, VEHICLE_SIZE, type ViewDescriptor, vehicleSpec } from "@seki/core";
 import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, Vector3, VertexBuffer } from "../babylon";
 import type { RenderQuality } from "../npr/quality";
 import type { CityKit } from "./city-kit";
@@ -205,7 +205,11 @@ export class Fleet {
 
   /** Each vehicle drawn last frame with its headlights and its body's width (ADR-0134). */
   *lamps(): IterableIterator<CarLamps> {
-    for (const [id, m] of this.members) if (m.pair && m.shown !== "none") yield { id, transform: m.transform, lamps: m.pair.lamps, width: VEHICLE_SIZE[m.view.model].width };
+    for (const [id, m] of this.members) {
+      if (!m.pair || m.shown === "none") continue;
+      // A car on springs (her cars, ADR-0097 §3) its axles too: its headlights' pool lies on its wheels' plane.
+      yield { id, transform: m.transform, lamps: m.pair.lamps, width: VEHICLE_SIZE[m.view.model].width, ...(m.transform.wheels ? { axles: vehicleSpec(m.view.model) } : {}) };
+    }
   }
 
   /** The damaged vehicles' transforms, nearest to `eye` first (their smoke). */

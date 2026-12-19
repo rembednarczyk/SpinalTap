@@ -2,7 +2,7 @@ import type { EntityId, Transform } from "@seki/core";
 import { Constants, type Mesh, MeshClass, type Scene, ShaderMaterial, VertexBuffer, VertexData } from "../babylon";
 import type { PointLightDef } from "../npr/lighting";
 import { type HeadlightState, darknessAt, headlightsOff, stepHeadlights, thresholdShift } from "./headlight-sensor";
-import { BEAM, BEAM_LENGTH, GLARE, type HeadlightBuffers, type LitCar, POOL, POOL_FAR, POOL_IN, POOL_SIDE, headlightBuffers, headlightLight, nearestCars, writeHeadlights } from "./vehicle-headlight-plan";
+import { BEAM, BEAM_LENGTH, GLARE, type Axles, type HeadlightBuffers, type LitCar, POOL, POOL_FAR, POOL_IN, POOL_SIDE, headlightBuffers, headlightLight, nearestCars, writeHeadlights } from "./vehicle-headlight-plan";
 import type { HeadLamp } from "./vehicle-lamps";
 
 const VERTEX = /* glsl */ `
@@ -84,6 +84,7 @@ export interface CarLamps {
   readonly transform: Transform;
   readonly lamps: readonly HeadLamp[];
   readonly width: number;
+  readonly axles?: Axles;
 }
 
 /** What the headlights need each frame from the renderer. */
@@ -197,7 +198,7 @@ export class VehicleHeadlights {
       const covered = near && this.roofOver !== null && this.roofOver(p.x, p.y + 1.6, p.z);
       stepHeadlights(s, darknessAt(this.daylight, covered), s.shift, first ? null : f.dt);
       if (s.level <= 0.005 || !near) continue;
-      lit.push({ id: car.id, transform: car.transform, lamps: car.lamps, width: car.width, level: s.level });
+      lit.push({ id: car.id, transform: car.transform, lamps: car.lamps, width: car.width, level: s.level, axles: car.axles });
     }
     for (const [id, s] of this.states) if (!s.seen) this.states.delete(id);
     const shown = nearestCars(lit, f.eye, f.max, f.reach);
