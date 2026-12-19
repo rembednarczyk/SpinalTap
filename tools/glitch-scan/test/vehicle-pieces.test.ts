@@ -92,22 +92,32 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     }
     expect(windowHits(flipped, seat, kind)).toEqual([]);
     expect(closeUpWindow(flipped, seat, kind).length).toBeGreaterThan(0);
-    // Painted over (the body's) and lined, the lining turned to her: the flank before G-1636.
-    const n = t.vertexCount;
-    const lining = side.flatMap((i) => [0, 2, 1].map((c) => I[i * 3 + c]!));
-    const lined: VehicleTemplate = {
-      ...t,
-      positions: Float32Array.from([...P, ...lining.flatMap((v) => [0, 1, 2].map((a) => P[v * 3 + a]!))]),
-      normals: Float32Array.from([...t.normals, ...lining.flatMap((v) => [0, 1, 2].map((a) => -t.normals[v * 3 + a]!))]),
-      uvs: Float32Array.from([...t.uvs, ...lining.flatMap((v) => [t.uvs[v * 2]!, t.uvs[v * 2 + 1]!])]),
-      colors: Float32Array.from([...t.colors, ...lining.flatMap((v) => [0, 1, 2, 3].map((a) => t.colors[v * 4 + a]!))]),
-      indices: Uint32Array.from([...I, ...lining.map((_, k) => n + k)]),
-      vertexCount: n + lining.length,
+    // A lining turned to her over panes (`over`, each a copy of its pane 2 cm in, its corners' normals the other way),
+    // after the close-up's triangles: the inside's.
+    const lined = (over: readonly number[]): VehicleTemplate => {
+      const [n, lining] = [t.vertexCount, over.flatMap((i) => [0, 2, 1].map((c) => I[i * 3 + c]!))];
+      const copy = (a: Float32Array, k: number, at: (v: number, d: number) => number) => Float32Array.from([...a, ...lining.flatMap((v) => Array.from({ length: k }, (_, d) => at(v, d)))]);
+      const N = (v: number, d: number) => t.normals[v * 3 + d]! / Math.hypot(t.normals[v * 3]!, t.normals[v * 3 + 1]!, t.normals[v * 3 + 2]!);
+      return {
+        positions: copy(P, 3, (v, d) => P[v * 3 + d]! - 0.02 * N(v, d)),
+        normals: copy(t.normals, 3, (v, d) => -N(v, d)),
+        uvs: copy(t.uvs, 2, (v, d) => t.uvs[v * 2 + d]!),
+        colors: copy(t.colors, 4, (v, d) => t.colors[v * 4 + d]!),
+        indices: Uint32Array.from([...I, ...lining.map((_, k) => n + k)]),
+        vertexCount: n + lining.length,
+      };
     };
+    const inside = (i: number): GlassKind => (i >= I.length / 3 ? "inside" : kind(i));
+    // Painted over (the body's) and lined: the flank before G-1636. A sedan's window meets the lining, the panes' probe
+    // no pane.
     const painted = new Set(side);
-    const linedKind = (i: number): GlassKind => (i >= I.length / 3 ? "inside" : painted.has(i) ? "body" : kind(i));
-    expect(windowHits(lined, seat, linedKind)).toEqual([]);
-    expect(closeUpWindow(lined, seat, linedKind).length).toBeGreaterThan(0);
+    const paintedKind = (i: number): GlassKind => (painted.has(i) ? "body" : inside(i));
+    expect(windowHits(lined(side), seat, paintedKind)).toEqual([]);
+    expect(closeUpWindow(lined(side), seat, paintedKind).length).toBeGreaterThan(0);
+    // Her panes behind her eye lined: off a sedan's window (its rays go forward), on the panes' probe's.
+    const behind = side.filter((i) => [0, 1, 2].reduce((z, c) => z + P[I[i * 3 + c]! * 3 + 2]!, 0) / 3 < seat.z);
+    expect(windowHits(lined(behind), seat)).toEqual([]);
+    expect(closeUpWindow(lined(behind), seat, inside).length).toBeGreaterThan(0);
   });
 
   it("measures a hover's lowest point from its hover, not from the road (ADR-0116)", () => {
