@@ -1085,7 +1085,7 @@ Decyzje z 7 dni do 18.12 (103):
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 - 18.12 · Sprzeczności w zasadach agentów (18.12)
 
-## Topografia (407: ID · miejsce · status)
+## Topografia (416: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1487,6 +1487,7 @@ Decyzje z 7 dni do 18.12 (103):
 - T-402 · Niecała, jezdnia 3 Maja przy zebrze w300663418: rów (−97,5…−88,5; 236–256) i ni… · poprawione
 - T-403 · Krakowskie, Plac Litewski: stragan tragarza (92,0; −52,5), front na południe ku… · celowe
 - T-404 · Nabrzeże, nabrzeze-1-1 (kafel 10_1): rów w995914397 (`waterway=stream`), (2591;… · celowe
+- T-405 · Krakowskie (−86,8; 124) krakowskie-0-1, (24,8; 62,6) krakowskie-1-1; Czechówka… · do poprawy w PR #1824
 - T-406 · Czechówka, Dolina Czechówki: czechowka-0-1, czechowka-1-1, czechowka-1-0 (kafle… · do poprawy
 - T-407 · Podwale, Aleja Unii Lubelskiej w227651579, jezdnia wschodnia przed skrzyżowanie… · poprawione
 - T-408 · Podwale, Aleja Unii Lubelskiej w216204918 na południe od Podwala (965–993; −349… · do poprawy
@@ -1494,3 +1495,11 @@ Decyzje z 7 dni do 18.12 (103):
 - T-410 · Krakowskie, Radziwiłłowska w914787972 (krakowskie-0-1, x −87…−45, z 110,5–121,5… · do poprawy, G-1524
 - T-411 · Czechówka i Podzamcze: Probostwo w85577844 (351–543; 676–480) i w1086233345 (34… · celowe
 - T-412 · Czechówka, Szewska w177535720 przy chodniku w1054482092 (x 375–421, z 218–264),… · do poprawy, G-1351
+- T-414 · Chopina, cała dzielnica `chopina` (x −500..−200, z −270..160, 4 chunki, 0,129 k… · do poprawy przy kuracji dzielnicy
+- T-415 · Chopina: Karłowicza 4 w67884909 (−298; −155); Wieniawska 9 i 11 w1252631685, w1… · do poprawy
+- T-416 · Krakowskie, szew x −200: Żołnierzy Niepodległej w107667221 w krakowskie-0-1 (x… · poprawione
+- T-417 · Chopina, Karskiego: kładki w1110269444, w1110269448, w1110269451, w1110269454 (… · do poprawy
+- T-418 · Chopina: schody w1306444444 (−222,9; −20,1) → (−231,6; −20,6) na szwie wierszy… · do poprawy
+- T-424 · Nabrzeże i Podzamcze, styki dwóch dróg tej samej ulicy z `runOnEnds` (G-1546),… · do poprawy
+- T-428 · Chopina 6, dziedziniec przy zachodniej elewacji: wysepka ulic x −380..−350, z −… · poprawione
+- T-419 · Krakowskie i Podzamcze, trzy drzewa reguły wysokości GUGiK (PR #1824, G-267): (… · celowe
