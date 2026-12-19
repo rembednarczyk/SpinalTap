@@ -13,7 +13,8 @@ import { PART_DEBT } from "./scene-models-parts-debt";
  * something. Its foot (its vertices within `FOOT` of its lowest in the file) at most `HANG` over what is under it where
  * the renderer places it (the paving drawn there, draped and laid as `placer` does, or a solid's top), or the part
  * touches a solid (a wall, a counter, a ceiling: within `REACH` of its prism's faces, not lost inside it), or it touches
- * a part of the same model that stands (within `REACH`, or through it). Plac Zamkowy's price sign by every blanket hung
+ * a part of the same model that stands (within `REACH`, or through it): resting on it, not lower than it, or hanging
+ * under it where that part is held off the paving (`standing`). Plac Zamkowy's price sign by every blanket hung
  * 3.5-9.9 cm over the paving, its foot 3.6 cm over the cloth's plane and 9.5 cm past its edge, and `scene-models-paving`
  * saw no part whose foot is not the model's.
  */
@@ -22,6 +23,8 @@ import { PART_DEBT } from "./scene-models-parts-debt";
 const HANG = 0.03;
 /** How far one part may stand off another, or off a solid, and still rest on it (m), and the file's rounding over it. */
 const REACH = 0.01 + 0.0005;
+/** How much lower than a part another may start and still rest on it (m): the file's rounding. */
+const LEVEL = 0.001;
 /** A part's foot: its vertices this little over its lowest in the file (m). */
 const FOOT = 0.005;
 /** How far under the ground a model stands in a room dug under it (m), as in `scene-models-paving`. */
@@ -81,6 +84,18 @@ const modelOf = (key: string, mesh: ModelMesh): Model => {
 /** The signed distance of a point off a prism (m): negative inside. */
 const offPrism = (q: Prism, x: number, y: number, z: number): number => Math.max(edgeDistance(q, x, z), q.bottom - y, y - q.top);
 
+/** The parts `start` reaches through the parts they touch, a step from one to another where `step` lets it. */
+const spread = (start: boolean[], touch: readonly number[][], step: (from: number, to: number) => boolean): boolean[] => {
+  const out = [...start];
+  for (let queue = out.flatMap((s, k) => (s ? [k] : [])); queue.length > 0; ) {
+    const from = queue.pop()!;
+    const next = touch[from]!.filter((k) => !out[k] && step(from, k));
+    next.forEach((k) => (out[k] = true));
+    queue.push(...next);
+  }
+  return out;
+};
+
 /** For each part of the model placed as `i`: how high its foot hangs over what is under it, and whether it stands. */
 const standing = (i: StreetPropItem, { mesh, parts, names, touch }: Model) => {
   const mount = MOUNTS.get(keyOf(i));
@@ -106,12 +121,21 @@ const standing = (i: StreetPropItem, { mesh, parts, names, touch }: Model) => {
     // Touching a solid: within `REACH` of its faces, not lost inside it.
     return { hang, onSolid: off.some(([a, b]) => a <= REACH && b >= -REACH), gap: Math.min(...off.map(([a]) => a)) };
   });
-  const stands = hangs.map(({ hang, onSolid }, k) => onSolid || hang <= (HANG_OFF.get(names[k]!) ?? HANG) || mount?.(parts[k]!.box) === true);
-  for (let queue = stands.flatMap((s, k) => (s ? [k] : [])); queue.length > 0; ) {
-    const next = touch[queue.pop()!]!.filter((k) => !stands[k]);
-    next.forEach((k) => (stands[k] = true));
-    queue.push(...next);
-  }
+  // Held by a solid or a mount: whatever touches it hangs on it.
+  const held = spread(
+    hangs.map(({ onSolid }, k) => onSolid || mount?.(parts[k]!.box) === true),
+    touch,
+    () => true,
+  );
+  // Off the paving: what touches a part that stands and is not lower rests on it, and what hangs under a part off the
+  // paving (a table's cloth under its top, a bulb under its arm) hangs on it. Nothing hangs under a part on the paving: a
+  // cloth bridging a kerb is not held up by the goods lying on it.
+  const onPaving = hangs.map(({ hang }, k) => hang <= (HANG_OFF.get(names[k]!) ?? HANG));
+  const stands = spread(
+    onPaving.map((on, k) => on || held[k]!),
+    touch,
+    (from, to) => held[from]! || !onPaving[from]! || parts[to]!.box[1] >= parts[from]!.box[1] - LEVEL,
+  );
   return hangs.map(({ hang, gap }, k) => ({ name: names[k]!, hang, gap, stands: stands[k]! }));
 };
 
