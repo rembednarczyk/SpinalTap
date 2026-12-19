@@ -30,7 +30,7 @@ const setup = async () => {
   const cells = () => [...(city() as unknown as { cells: Map<string, Cell> }).cells.values()];
   const meshes = () => cells().flatMap((c) => [c.ground, c.far, c.signs, c.water].filter((m): m is Mesh => m !== null));
   // The street furniture's blocks with their detailed meshes, as the camera at the start bakes them.
-  const blocks = () => [...(city() as unknown as { furniture: { current: { blocks: Map<string, PropBlock> } | null } }).furniture.current!.blocks.values()];
+  const blocks = () => [...(city().furniture.current as unknown as { blocks: Map<string, PropBlock> }).blocks.values()];
   const nears = () => blocks().flatMap((b) => (b.near ? [b.near] : []));
   return { renderer, sync, city, cells, meshes, nears };
 };

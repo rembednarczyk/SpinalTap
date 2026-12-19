@@ -77,7 +77,7 @@ export class MapCitySlot {
    * before ever came near, and the frames of the game after it grew slower (some 4 to 7 million vertices more, #1853).
    */
   park(): void {
-    this.city?.forgetFurnitureDetail();
+    this.city?.furniture.current?.forgetNear();
     for (const id of this.ids()) {
       const was = this.views.get(id);
       if (was) this.parked.set(id, was);
