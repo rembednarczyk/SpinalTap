@@ -5111,8 +5111,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1651 Testy blisko 75% limitu czasu: traffic crossings by the market (seed 4, 10) i tiles-leave-session B3c8a
 - Ważność: S3 · Zasięg: QA, sim/traffic, app
 - Opis: Bramka Unit test time w #1870 (PR bez zmian w sim) dwa razy czerwona: traffic.test.ts 'takes turns at crossings by the market' seed 4 i 10: 15,0–15,3 s w tempie main (75–77% z 20 s); packages/app/test/tiles-leave-session.test.ts B3c8a 15,2 s (76%). Czas na granicy na samym main, więc pada losowo każdemu PR-owi. Według ADR-0083 profil, nie wyższy limit.
-- Status: potwierdzone
+- Status: w naprawie (fix/g1651-czas-testow f46bd4e5, 09b73267; weryfikacja); wcześniej: potwierdzone
 - Pakiet właściciela: sim
+- 19.12 fixer: traffic seed 4/10 −29%, sonda B3c8a −21% CPU i scenery:false −17%; jedno expect na listę par, pointOn bez atan2, sonda bez tłumu i ruchu, ink kompilowany raz; ślady aut i stateHash bit w bit z main, złoty hash bez zmian, gates 7/7.
 
 ### G-1652 Dwa radiowozy na wezwaniu klinczują się przy jednoczesnym dojeździe do skrzyżowania, po #1880 szarpią wokół 1 m/s
 - Ważność: S4 · Zasięg: sim/policja
@@ -5144,6 +5145,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie
 - Pakiet właściciela: sim
 - 223e2b95: rozdzielenie brył (jedno uderzenie, rosnący odstęp), mutacje 6/6; police-ram pada w kroku 49 (przejęcie żywego radiowozu vs embody) → decyzja nocna: przejęcie jak embody
+
+### G-1657 Test „takes turns at crossings” (seed 4, 10) przechodzi bez yieldAtCrossing i giveWayToBody
+- Ważność: S3 · Zasięg: testy ruchu, packages/sim/test/traffic.test.ts
+- Opis: Fixer G-1651 19.12: po wyłączeniu yieldAtCrossing i giveWayToBody test crossings by the market dla seed 4 i 10 nadal przechodzi, więc reguły ustępowania na skrzyżowaniu nie mają testu, który je chroni.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-1658 tiles-leave-session: testy it.each kompilują historię ink od nowa w każdym przypadku
+- Ważność: S4 · Zasięg: packages/app/test tiles-leave-session
+- Opis: Fixer G-1651 19.12: po vi.resetModules każdy przypadek it.each kompiluje historię ink; technika z sondy B3c8a (vi.doMock narracji na czas importu) skróci czas pliku.
+- Status: potwierdzone
+- Pakiet właściciela: packages/app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
