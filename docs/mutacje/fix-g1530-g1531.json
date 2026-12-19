@@ -1,0 +1,30 @@
+{
+  "opis": "G-1530 okno po stronie graczki i bryła własnego auta; G-1531 dyscyplina ognia Tessenu",
+  "testy": ["packages/sim/test/police-window.test.ts", "packages/sim/test/fire-discipline.test.ts"],
+  "mutacje": [
+    { "nazwa": "okno zawsze prawe", "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "rz < 0 ? -1 : 1;", "zamiana": "rz < 0 ? 1 : 1;" },
+    { "nazwa": "okno 1,0 m (w bryle)", "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "out: bodySpec(MODEL).half.x + 0.3,", "zamiana": "out: 1.0," },
+    { "nazwa": "bez strażnika bryły własnego auta", "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": " && !throughOwnBody(car, from, chest) &&", "zamiana": " &&" },
+    { "nazwa": "okno bez dyscypliny ognia", "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": " && !holdsFire(ctx.world, { id: car.id, faction: \"tessen\" }, player.id, from, chest);", "zamiana": ";" },
+    { "nazwa": "strażnik pieszo bez dyscypliny", "plik": "packages/sim/src/systems/ai/ganger-fight.ts",
+      "tekst": "    if (holdsFire(ctx.world, self, target.id, origin, chest)) return State.SUCCEEDED;\n", "zamiana": "" },
+    { "nazwa": "snajper bez dyscypliny", "plik": "packages/sim/src/systems/ai/sniper-ai-system.ts",
+      "tekst": "  if (holdsFire(ctx.world, self, player.id, origin, chestOf(player))) return;\n", "zamiana": "" },
+    { "nazwa": "gangi też wstrzymują", "plik": "packages/sim/src/systems/ai/fire-discipline.ts",
+      "tekst": "  if (shooter.faction !== \"tessen\") return false;\n", "zamiana": "" },
+    { "nazwa": "pas linii 0", "plik": "packages/sim/src/systems/ai/fire-discipline.ts",
+      "tekst": "const LANE = 0.3;", "zamiana": "const LANE = 0;" },
+    { "nazwa": "graczka jak cywil", "plik": "packages/sim/src/systems/ai/fire-discipline.ts",
+      "tekst": "if (e.player || e.downed ||", "zamiana": "if (e.downed ||" },
+    { "nazwa": "leżący liczą się", "plik": "packages/sim/src/systems/ai/fire-discipline.ts",
+      "tekst": "if (e.player || e.downed ||", "zamiana": "if (e.player ||" },
+    { "nazwa": "swoi się nie liczą", "plik": "packages/sim/src/systems/ai/fire-discipline.ts",
+      "tekst": "return e.faction === \"tessen\" || !e.combatant;", "zamiana": "return !e.combatant;" },
+    { "nazwa": "uzbrojeni obcy jak cywile", "plik": "packages/sim/src/systems/ai/fire-discipline.ts",
+      "tekst": "return e.faction === \"tessen\" || !e.combatant;", "zamiana": "return true;" }
+  ]
+}
