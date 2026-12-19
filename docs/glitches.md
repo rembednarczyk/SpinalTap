@@ -4638,7 +4638,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1558 Środek siedziska Kozła GT w kolorze wykładziny zamiast skóry
 - Ważność: S4 · Zasięg: veh-koziol-hi, widok przez otwarte drzwi
 - Opis: Zrzut taxi przez otwarte drzwi (weryfikacja ADR-0131 E1c, scratchpad v-e1c3-shots/zoom-drzwi.png): środek siedziska szary jak wykładzina, brązowe tylko boczki. Może odwrócona albo odrzucona ściana góry (m.strip(..., _v(0,-1,0)) w _seat w tools/city_vehicle_cabin.py), może cień; sprawdzić inne kabiny z cabin().
-- Status: w naprawie (gałąź ADR-0131 58c930be; weryfikacja po wolnym slocie); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone (18.12)
+- Status: w naprawie (PRZYJĘTE, gałąź ADR-0131 58c930be; PR przy <8); wcześniej: w naprawie (gałąź ADR-0131 58c930be; weryfikacja po wolnym slocie); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 
 ### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
@@ -5032,7 +5032,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1627 Hovercar cyber: z oka kierowcy poziomo widać na zewnątrz przez lakierowaną ramę owiewki
 - Ważność: S4 · Zasięg: veh-cyber-hi, widok z fotela, kąty 0..±20°
 - Opis: Po G-1624: przy patrzeniu poziomo z oka (kąty -10..20°) ok. 18 promieni wychodzi przez ramę owiewki i tył za z=-1,0 m. Rama nieprzezroczysta, szyby etapu 3 ADR-0131 jej nie zakryją; openRays nie sprawdza tych kątów. Liczba 18 od autora, niesprawdzona przez weryfikatora.
-- Status: w naprawie (gałąź ADR-0131 4621a1ff; weryfikacja po wolnym slocie); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone
+- Status: w naprawie (PRZYJĘTE Z UWAGAMI, gałąź ADR-0131 4621a1ff; klucz okna 758b849f do zastąpienia poprawką sondy G-1634); wcześniej: w naprawie (gałąź ADR-0131 4621a1ff; weryfikacja po wolnym slocie); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools (modele aut)
 
 ### G-1628 Trolejbusy Tysiąclecia (57) i Unii Lubelskiej (112) kończą trasę w środku mapy
@@ -5070,6 +5070,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Scalenie main do chopina-fix (0b2dc53e): ok. 72 klucze chodników poza Chopiną (sidewalk-gap 16, sidewalk-width-jump 13, sidewalk-step 13 i inne) z połączenia przedłużeń osi G-1546/T-424 z gałęzi z szerokościami G-1350 i #1844 z main. Klucze przyjęte do bazy z tym wpisem (baza w scaleniu: +159/-175). Lista: scratchpad chopina-main-scan-nowe.txt.
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
+
+### G-1635 Sonda windowHits ma stałe kierunki okna sedana i daje fałszywe trafienie na cyber
+- Ważność: S4 · Zasięg: test vehicle-closeup-window, veh-cyber-hi
+- Opis: Weryfikacja G-1627: 3 promienie sondy (az. 59/45/35,5°, el. 7,3/8,0/3,3° z oka x -0,449 y 1,62 z -0,306) trafiają w lakier ramy x ±0,68 y 1,65; za nim nie ma szyby. Przed G-1627 sonda widziała ulicę tylko przez dziurę w skorupie. Sonda powinna sprawdzać tylko promienie, które bez kabiny przechodzą przez szybę. Klucz 758b849f w bazie (cały cyber wyciszony) do zastąpienia tą poprawką.
+- Status: potwierdzone
+- Pakiet właściciela: engine (test)
+
+### G-1636 Hovercar cyber bez szyby bocznej na wysokości oka kierowcy
+- Ważność: S4 · Zasięg: veh-cyber-hi, kabina (ADR-0131 etap 3)
+- Opis: Weryfikacja G-1627: z fotela kierowcy wokół jest tylko ciemne wyłożenie, ulica widoczna pasami przy elewacji 25-40° i nisko z tyłu; kula 13 140 promieni: 2909 przez szyby. Decyzja o bryle (czy cyber ma mieć okno boczne na wysokości oka).
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicle)
+
+### G-1637 Spec vehicle-shots nie wczytuje zbliżenia veh-cyber-hi
+- Ważność: S4 · Zasięg: e2e vehicle-shots
+- Opis: G-1624 i G-1627 nie mają zrzutów cyber z bliska: spec pokazuje tylko wersję bliską z dystansu. Znalezione przez autora i weryfikatora G-1627.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
