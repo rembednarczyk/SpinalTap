@@ -38,6 +38,7 @@ def main(argv=None):
     p.add_argument('--ref-scale', type=float, default=1.0)
     p.add_argument('--shift', type=vec, default=[0.0, 0.0, 0.0])
     p.add_argument('--ref-shift', type=vec, default=[0.0, 0.0, 0.0])
+    p.add_argument('--style', default=None, help='style of a character card model (.json): cyberpunk, wampiry')
     p.add_argument('--threads', type=int, default=2)
     p.add_argument('--no-blend', action='store_true', help='skip scene.blend')
     p.add_argument('--blender', default='blender')
@@ -46,7 +47,7 @@ def main(argv=None):
     os.makedirs(out, exist_ok=True)
     cfg = {'ref': os.path.abspath(a.ref), 'model': os.path.abspath(a.model), 'out': out, 'res': a.res,
            'scale': a.scale, 'ref_scale': a.ref_scale, 'shift': a.shift, 'ref_shift': a.ref_shift,
-           'threads': a.threads, 'blend': not a.no_blend}
+           'threads': a.threads, 'blend': not a.no_blend, 'style': a.style}
     work = tempfile.mkdtemp(prefix='views-')
     try:
         path = os.path.join(work, 'config.json')
