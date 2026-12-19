@@ -9,7 +9,7 @@ import { CellBuilder } from "./cell-builder";
 import { CellQueue } from "./cell-queue";
 import { SiteTexts, siteBoardSpots } from "./construction/site-signs";
 import { FaraHoloState, faraHoloSpot } from "./fara-holo-signs";
-import { type MapLod, streamCells } from "./cell-stream";
+import { type MapLod, forgetNear, streamCells } from "./cell-stream";
 import { landmarkAt } from "./landmarks";
 import { type CellLod, MapCells, cellMeshes } from "./map-cells";
 import { closeOff } from "./interior-mode";
@@ -89,10 +89,17 @@ export class MapCity {
   /** The fara's hologram's state and the version of it the cells were built with. */
   private readonly faraHolo: FaraHoloState;
   private faraSeen = 0;
+  /** Whether a fixed camera moved and the cells it came to reach still come in slices (G-1538). */
+  private readonly fixed = new FixedEye();
   /** The furniture views' boxes: the facades by them build again when they go, as when they came (ADR-0058). */
   private readonly furnitureBoxes = new Map<EntityId, Box2>();
   /** The cells due to build again, all at once or nearest first in a frame's slice (ADR-0115 commit 5). */
   private readonly queue: CellQueue;
+  /**
+   * The next update forgets the detail another camera had built (G-1599): the near meshes and the detail its camera
+   * does not want, as the city built from scratch round it would have none (`forgetNear`, `StreetProps.forgetDetail`).
+   */
+  forgetDetail = false;
 
   constructor(private readonly deps: MapCityDeps) {
     this.look = new MapLook(deps);
@@ -234,8 +241,9 @@ export class MapCity {
    * the cells nearest it first, till the slice is spent but at least one, and the rest in the next
    * frames (ADR-0115 commit 5); without, every cell (a reset, a game stepped by hand, the reference
    * frame, tests). With a `reach` (m, the loading screen, ADR-0115 B1), every cell within it of
-   * `from` and none beyond: those wait for the slices of the game's frames. The picture once the
-   * queue is through is the same.
+   * `from` and none beyond: those wait for the slices of the game's frames. With both, once `from`
+   * moves (a fixed camera that moves, G-1538), those within it nearest first in the slice till they
+   * are built. The picture once the queue is through is the same.
    */
   flush(slice = Infinity, from: P2 | null = null, reach = Infinity): boolean {
     let changed = this.furniture.current?.flush() ?? false;
@@ -258,15 +266,25 @@ export class MapCity {
       this.namesStale = false;
       if (this.names.refresh()) this.names.mark(this.cells.values());
     }
+    const moved = this.fixed.moved(slice, from, reach);
     const due = [...this.cells].filter(([, cell]) => cell.dirty || cell.signsDirty);
     if (due.length === 0) {
       this.queue.all(due);
       return changed;
     }
-    // Behind the loading screen a frame with only the cells beyond the reach due builds nothing.
-    if (from && Number.isFinite(reach)) return this.queue.within(due, from, reach) || changed;
     // Before the first update no names are chosen yet and there is no player to start from: everything at once.
-    if (Number.isFinite(slice) && from && this.names.focused) this.queue.nearest(due, from, slice);
+    const sliced = Number.isFinite(slice) && from !== null && this.names.focused;
+    // Behind the loading screen a frame with only the cells beyond the reach due builds nothing.
+    if (from && Number.isFinite(reach)) {
+      // A fixed camera slices only once it moves (G-1538): one that stands builds its cells at once, as a slice takes
+      // the signs of those waiting whose names the camera no longer chooses. The frame after the move slices too: its
+      // update marks the cells the camera came to reach after this flush.
+      const moving = sliced && this.fixed.sliding;
+      const built = this.queue.within(due, from, reach, moving ? slice : Infinity);
+      this.fixed.sliding = moving && (moved || this.queue.pending > this.queue.later);
+      return built || changed;
+    }
+    if (sliced) this.queue.nearest(due, from, slice);
     else this.queue.all(due);
     return true;
   }
@@ -281,6 +299,11 @@ export class MapCity {
   update(dt: number, eye: Vec3, frozen: boolean, keep: Box2 | null = null, focus: Vec3 = eye, names: Vec3 = focus): void {
     this.look.update(dt, frozen);
     if (this.names.focus(names.x, names.z)) this.names.mark(this.cells.values());
+    if (this.forgetDetail) {
+      this.forgetDetail = false;
+      forgetNear(this.cells.values(), eye, this.lod);
+      this.furniture.current?.forgetDetail(eye);
+    }
     this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []));
     this.furniture.current?.update(eye);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
@@ -341,5 +364,21 @@ export class MapCity {
   /** Every mesh the map city has built (debug and tests). */
   get meshes(): Mesh[] {
     return mapCityMeshes(this.cells, this.entries, this.furniture.current);
+  }
+}
+
+/** Where a fixed camera was at the last flush, and whether the cells it came to reach still come in slices (G-1538). */
+class FixedEye {
+  private at: P2 | null = null;
+  sliding = false;
+
+  /** Whether a fixed camera (a reach and a slice) moved since the last flush; a move starts its slices, anything else ends them. */
+  moved(slice: number, from: P2 | null, reach: number): boolean {
+    const at = from !== null && Number.isFinite(reach) && Number.isFinite(slice) ? { x: from.x, z: from.z } : null;
+    const moved = at !== null && this.at !== null && (at.x !== this.at.x || at.z !== this.at.z);
+    this.at = at;
+    if (moved) this.sliding = true;
+    else if (!at) this.sliding = false;
+    return moved;
   }
 }
