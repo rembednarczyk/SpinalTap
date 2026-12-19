@@ -30,6 +30,13 @@ import type { MapSignMaterial } from "./map-signs";
 import type { MapWaterMaterial } from "./map-water";
 import { MAP_SIGN_KIND } from "./sign-plan";
 import { WaterField } from "./water-field";
+import { type Box2, boundsOf } from "./polygon";
+
+/** Where a cell's water lies, x and z (`Cell.waterBox`); null without water. */
+export const waterBox = (water: MeshSink): Box2 | null => {
+  const p = water.positions;
+  return water.empty ? null : boundsOf(Array.from({ length: p.length / 3 }, (_, i) => ({ x: p[3 * i]!, z: p[3 * i + 2]! })));
+};
 
 /**
  * The ground dug out under the metro's pavilions (ADR-0071 stage 2), Alchemia's food hall
@@ -167,6 +174,7 @@ export class CellBuilder {
     }
     cutGround(ground, shafts());
     cell.ground = ground.empty ? null : this.mesh(`map-ground-${cell.key}`, ground, "mapGround");
+    cell.waterBox = waterBox(water);
     if (!water.empty) {
       const m = sinkToMesh(this.deps.scene, `map-water-${cell.key}`, water, false);
       m.material = this.deps.water.material;
