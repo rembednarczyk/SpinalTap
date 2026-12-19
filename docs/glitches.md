@@ -5135,6 +5135,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (police)
 
+### G-1683 Snop reflektora ucięty jezdnią daje twardy klin światła
+- Ważność: S3 · Zasięg: Każde auto ze snopem nocą (ADR-0134 etap 1, #1894): od ok. 3 m przed lampą dolna połowa stożka jest pod asfaltem, test głębokości tnie go ostrą linią do 18·k m (do ok. 25 m); to samo na ścianach i karoserii
+- Opis: Weryfikator #1894 (19.12), NIE PRZYJĘTE. vehicle-headlight-plan.ts:15-17, 197, vehicle-headlights.ts:53-59: facing gasi tylko brzegi widziane z boku. Zrzuty sondy: scratchpad/v-a134e1-shots (base-nobeam, top-all). Test przyjęcia: zrzut z góry bez ostrych krawędzi, nowa migawka noc-reflektory.
+- Status: w naprawie
+- Pakiet właściciela: packages/engine (renderer)
+
+### G-1684 Plama reflektora płaska na wysokości auta
+- Ważność: S4 · Zasięg: vehicle-headlight-plan.ts:197: plama na t.position.y + 0.04; na wzniesieniu chowa się pod jezdnią z ostrym cięciem, na spadku wisi nad nią, ucina się na wyższym krawężniku
+- Opis: Weryfikator #1894 (19.12), wniosek z geometrii, bez sondy. Druga uwaga S4: po wczytaniu zapisu nocą wszystkie auta mrugają naraz; dach daje ciemność 0 albo 1, więc pod krótką bramą światła mrugną i zgasną (histereza nie działa).
+- Status: w naprawie
+- Pakiet właściciela: packages/engine (renderer)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
