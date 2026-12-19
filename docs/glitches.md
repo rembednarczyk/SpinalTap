@@ -4701,7 +4701,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1609 scan:tiles na wybranych kaflach wywraca kontrakty bez Podwala
 - Ważność: S4 · Zasięg: narzędzie glitch-scan, skan części kafli
 - Opis: scan:tiles -2_-1 -1_0 wywraca 3 rodzaje contract-* błędem no chunk podwale-1-1 among the chunks given: CORE_DISTRICTS w tools/glitch-scan/src/scan-tiles.ts nie ma dzielnicy podwale. Z kaflami Podwala (3_-1, 4_-1, 3_0, 4_0) przechodzą, bez nowych kluczy. Znalezione przez chopina-fix r5.
-- Status: w naprawie (gotowe na gałęzi worktree-agent-a29fb7b2445738cdb 4e28b874; czeka na PR przy <8); wcześniej: zgłoszone
+- Status: w PR #1902; wcześniej: w naprawie (gotowe na gałęzi worktree-agent-a29fb7b2445738cdb 4e28b874; czeka na PR przy <8); wcześniej: zgłoszone
 - Pakiet właściciela: tools
 - Naprawa 19.12: contract-* tworzą Simulation nad WORLD_CHUNKS, a plan gruntu wskazuje chunk każdego pomostu (podwale-1-1 w 4_0, czechowka-0-1 w 0_1); PLANNED_CHUNKS z GROUND_PLAN_TABLE, loadTiles zawsze wczytuje ich kafle. Pełny skan 7025 → 7025 kluczy. Dowód, mutacje 4/4, bramki 7/7. Bez weryfikatora (narzędzie).
 
