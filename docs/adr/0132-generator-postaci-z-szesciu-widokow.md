@@ -144,6 +144,19 @@ Narzędzie: `tools/blender/characters/` (`views.py` uruchamia `cube.py` w Blende
 | E7 | Mori w grze: `cast.mori` na `gen-mori-cyberpunk.glb`, wpis w `models/README.md` i „Autorach”, bramka stylu | Architekt (manifest, kontrakt), Rendering / NPR | `credits.test.ts`; test manifestu: `cast.mori` na plik generatora i na `ganger.vrm` daje postać, brak pliku daje model zapasowy `ripperdoc`; budżet `models.spec` bez podnoszenia | akceptacja użytkownika zrzutu z kliniki i z dialogu; cofnięcie jedną linią manifestu sprawdzone |
 | E8 | Kolejne postacie nazwane i pula tła z wariantami `look` w obu presetach; manifest wskazuje jeden plik na postać (styl tylko w generatorze, odpowiedź 8) | Infra / Build, Architekt | jak E2–E7 na każdą postać | po jednej postaci nazwanej na PR z bramką stylu |
 
+## Etapy elementów modelu (decyzja użytkownika 19.12)
+Każdy element ma osobny krok: własne wejście z `views.svg` (grupa elementu), własny wynik z przypisania błędu do części (E2), własny test i osobny rozdział umiejętności `generator-postaci`. W E2 włosy, dłonie i ubranie są prostymi bryłami zastępczymi, które wystarczają do progu 90% całej postaci. Etapy K idą po E2, a przed E7 (Mori w grze potrzebuje K1–K3); K7 idzie przed E8.
+
+| Etap | Zakres | Pakiet właściciela | Testy bez przeglądarki | Kryterium przyjęcia |
+|---|---|---|---|---|
+| K1 | Włosy i fryzury: pasma jako osobne bryły, łańcuchy `VRMC_springBone` na pasmo, kolizje z głową i barkami, katalog fryzur w obu presetach (`cyberpunk`, `wampiry`) | Infra / Build, przegląd Rendering / NPR | każda fryzura z katalogu się buduje; te same bajty z dwóch przebiegów; sonda: pasma poza bryłą głowy w klatkach klipów chodu i biegu | wynik części „włosy” ≥ 90% w 6 widokach; zrzut fryzury Moriego w obu stylach |
+| K2 | Dłonie: palce z 15 kośćmi na dłoń, poza T, chwyty z gry (pięść, broń biała, pistolet) | Infra / Build | sonda chwytu: dłoń obejmuje uchwyt broni bez przenikania w klatkach klipów Mixamo walki | wynik części „dłonie” ≥ 90% w widokach, które je widzą |
+| K3 | Ubranie warstwami: ciało pod spodem, odzież jako skorupa z odstępem, poły i fartuchy z kośćmi sprężynowymi; okulary i fartuch Moriego z generatora zamiast z silnika | Infra / Build, przegląd Rendering / NPR | sonda: ciało nie przebija odzieży w klatkach klipów chodu, biegu i walki; te same bajty z dwóch przebiegów | wynik części „ubranie” ≥ 90%; ruch poł obejrzany w migawce NPR (razem z E5, jeśli to możliwe) |
+| K4 | Twarz i głowa: proporcje, oczy, usta, kształty mimiki (`blink`, `aa` i kolejne); osobny kadr twarzy w większej rozdzielczości | Infra / Build, Rendering / NPR (wyrażenia) | `readVrmExpressions` daje wszystkie kształty; kadr twarzy deterministyczny | wynik kadru twarzy ≥ 90%; zrzut twarzy w dialogu |
+| K5 | Akcesoria i implanty: elementy sztywne przypięte do jednej kości, własna paleta, wymienne między postaciami | Infra / Build | każde akcesorium z katalogu ma kość i rolę; przepięcie na inną postać bez zmiany bajtów akcesorium | wynik części ≥ 90% tam, gdzie akcesorium jest w widoku |
+| K6 | Buty i stopy: grubość podeszwy, kontakt z podłożem | Infra / Build | sonda: stopa na podłodze (±1 cm) w klatkach kontaktu klipów chodu i biegu | wynik części „buty” ≥ 90% |
+| K7 | Wersje dla tła: mniej trójkątów, tekstura 512 px, liczone z gotowej postaci | Infra / Build | te same bajty z dwóch przebiegów; budżet trójkątów i bajtów na postać tła | budżet `models.spec` bez podnoszenia; zrzut tłumu w jednej scenie |
+
 ## Decyzje orkiestratora i rekomendowane (19.12)
 1. Narzędzie w `tools/blender/characters/` i umiejętność `generator-postaci` (pkt 1).
 2. Obraz referencyjny na przeciwległej wewnętrznej ścianie sześcianu, z odrzucaniem tylnych ścian; sześcian 2,0 m, 1024 px na widok (pkt 2).
