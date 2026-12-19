@@ -80,7 +80,9 @@ describe("the map caught up (G-872)", () => {
   });
 
   it("gives the cover the finished land only", () => {
-    expect(finishedSites(inputs.osm, inputs.lod1)).toHaveLength(1);
+    // Karmelicka 7's land w1261814241 and, with Niecała (18.12), Apartamenty Północna w227203018 round its two
+    // blocks w998705085 and w1248893204 standing in LoD1 2024.
+    expect(finishedSites(inputs.osm, inputs.lod1)).toHaveLength(2);
     expect(finishedSites(inputs.osm, undefined)).toEqual([]);
   });
 });

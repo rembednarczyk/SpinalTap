@@ -2,7 +2,7 @@ import type { Vec3, ViewDescriptor } from "@seki/core";
 import { type ActorDef, type StaticProp, crate, v } from "./builders";
 import type { RoofStash } from "./alchemia/market";
 import { KANAL_PATROL_ACTORS } from "./kanal-patrols";
-import { GATE_STASH, HIDEO_DOORWAY } from "./brama-detail";
+import { GATE_STASH, HIDEO_DOORWAY, stashCartonY } from "./brama-detail";
 import type { PrismDef } from "../world/prism";
 import { turnLocal } from "./lublin/furniture";
 import { againstWall, spotNear } from "./lublin/places";
@@ -183,10 +183,10 @@ export const KANAL_CONTRACT_SITE_SPAWNS: Readonly<Record<"kanal_bridge", readonl
   kanal_bridge: [spotNear(659.5, 74.5), spotNear(656.5, 71.5), spotNear(662, 77.5), spotNear(657.5, 76)],
 };
 
-/** A bag left behind the dumpster under Brama Krakowska, on the deptak's side (ADR-0026), in the wedge behind it (its card). */
+/** A bag left behind the dumpster under Brama Krakowska, on the deptak's side (ADR-0026), in the wedge behind it on the carton (its card). */
 export const KANAL_ALLEY_STASH: RoofStash = {
   key: "stash:kanal-alley",
-  at: ground(GATE_STASH.x, GATE_STASH.z),
+  at: lazyHeight(GATE_STASH.x, GATE_STASH.z, stashCartonY),
   lines: [
     { kind: "eddies", qty: 60 },
     { kind: "stack", item: "bandage", qty: 1 },

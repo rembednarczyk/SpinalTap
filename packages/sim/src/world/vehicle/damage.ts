@@ -1,3 +1,4 @@
+import { wreckEnergy } from "@seki/core";
 import type { CarState } from "./state";
 
 /*
@@ -8,16 +9,23 @@ import type { CarState } from "./state";
  * wreck's engine is dead.
  */
 
-/** The energy (J) that wrecks a whole car: about three crashes into a wall at 50 km/h for a 1.35 t car (130 kJ each). */
+/**
+ * The energy (J) that wrecks a whole 1.35 t car: about three crashes into a wall at 50 km/h (130 kJ each). Each
+ * body's own is its crash parameters' `wreckEnergy` (ADR-0130 §2), 400 kJ for the sedan; this one stays the
+ * scale of a pedestrian's blow (ADR-0130 §8, "Piesi: bez zmian").
+ */
 export const DAMAGE_ENERGY = 400_000;
 /** Past this the engine weakens, down to `WEAKEST` of its torque just short of a wreck. */
 export const WEAK_FROM = 0.4;
 export const WEAKEST = 0.35;
 
-/** Damage the hit with `energy` (J) does to `car`; true when it wrecked it now. */
-export const takeHit = (car: CarState, energy: number): boolean => {
+/**
+ * Damage the hit with `energy` (J) does to `car`, the energy over `toWreck`, by default its body's `wreckEnergy`
+ * (ADR-0130 stage 1): a wall's ½ m v² of its crash mass is then (v / wreckSpeed)². True when it wrecked it now.
+ */
+export const takeHit = (car: CarState, energy: number, toWreck = wreckEnergy(car.model)): boolean => {
   const before = car.damage;
-  car.damage = Math.min(1, before + Math.max(0, energy) / DAMAGE_ENERGY);
+  car.damage = Math.min(1, before + Math.max(0, energy) / toWreck);
   return before < 1 && car.damage >= 1;
 };
 

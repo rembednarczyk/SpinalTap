@@ -50,6 +50,12 @@ export const LANTERN_DROP = 1.3;
 export const GATE_DUMPSTER = { x: 463.65, z: -97.55, w: 1.2, h: 1.3, d: 2.2 } as const;
 /** Tetsu's stash in the wedge between the dumpster's back, the annex's front and its buttress. */
 export const GATE_STASH = { x: 464.7, z: -98.3 } as const;
+/** What lies behind the dumpster (`rd-bk-behind`): its model's foot at the dumpster's back, the stash on its carton. */
+const GATE_BEHIND = { x: GATE_DUMPSTER.x + GATE_DUMPSTER.w / 2, z: GATE_DUMPSTER.z } as const;
+/** The flattened carton's thickness in `rd-bk-behind` (`brama_krakowska.py`: y 0 to 0.012). */
+const CARTON = 0.012;
+/** The top of the carton the stash's bag lies on: the model lies on the drawn paving (G-1490), so the bag on it (G-1494). */
+export const stashCartonY = (): number => surfaceY(GATE_BEHIND.x, GATE_BEHIND.z) + CARTON;
 
 /**
  * The dumpster's solid, a body fits in (ADR-0065), drawn by its model (`rd-bk-dumpster`, `scenery`). In the rooms' pool of
@@ -125,7 +131,7 @@ export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   ...VAULT_LANTERNS.map((l) => lantern(l.t, l.side)),
   // The dumpster drawn where its solid stands (front west), what lies behind it round the stash.
   model("rd-bk-dumpster", GATE_DUMPSTER.x, GATE_DUMPSTER.z, -Math.PI / 2),
-  laid("rd-bk-behind", GATE_DUMPSTER.x + GATE_DUMPSTER.w / 2, GATE_DUMPSTER.z, -Math.PI / 2),
+  laid("rd-bk-behind", GATE_BEHIND.x, GATE_BEHIND.z, -Math.PI / 2),
   model("rd-bk-neon-box", NEON_BOX.x, NEON_BOX.z, NEON_BOX.yaw),
   // The booth's side by the tenement, the litter in front of it where people eat standing.
   laid("rd-bk-booth", booth.x, booth.z, BOOTH.yaw),

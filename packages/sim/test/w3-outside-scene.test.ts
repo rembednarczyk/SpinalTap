@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES } from "@seki/core";
 import { W3_PUBLIC_PROPS } from "../src/content/tessen-w3/public";
-import { GENZO_BRAZIER, GENZO_SPOT, KAIUN_WALL, LADDER_BOARD, LOCKER_14_FRONT, W3_LOCKER_14, interiorAt, PIPE_LANDING, TOWER_SMOKERS, W3_OFFICE_DOOR, W3_OUTSIDE_DETAIL, W3_PIPE_LADDER, W3_PLATFORM, W3_TOWER, W3_Y, WORLD_SCENERY } from "../src";
+import { GENZO_BRAZIER, GENZO_SPOT, KAIUN_WALL, LADDER_BOARD, LOCKER_14_FRONT, W3_LOCKER_14, interiorAt, PIPE_LANDING, TOWER_SMOKERS, W3_OFFICE_DOOR, W3_OUTSIDE_DETAIL, W3_PIPE_LADDER, W3_PLATFORM, W3_TOWER, W3_Y, WORLD_SCENERY, groundY, surfaceY } from "../src";
 
 /*
  * W-3's outside after its scenes' cards (ADR-0102 point 5): drawings only, each where its card puts it, the brazier
@@ -24,7 +24,9 @@ describe("W-3's outside scene (ADR-0102 point 5)", () => {
 
   it("puts the smokers by the pass office's door, out of its way, and the fitters' things on the landing", () => {
     const smokers = at("rd-w3-tower-door");
-    expect(smokers.y).toBe(W3_Y);
+    // On the grass drawn over W-3's level ground (G-1492).
+    expect(groundY(smokers.x, smokers.z)).toBe(W3_Y);
+    expect(smokers.y).toBeCloseTo(surfaceY(smokers.x, smokers.z), 5);
     expect(flat(smokers, TOWER_SMOKERS)).toBeLessThan(1e-9);
     expect(smokers.x).toBeGreaterThan(W3_TOWER.maxX);
     expect(Math.abs(smokers.z - W3_OFFICE_DOOR.at.z)).toBeGreaterThan(W3_OFFICE_DOOR.width / 2 + 0.5);

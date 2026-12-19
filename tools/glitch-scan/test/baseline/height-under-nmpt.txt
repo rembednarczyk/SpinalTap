@@ -10,6 +10,9 @@ czechowka-1-2 490,608
 krakowskie-0-0 -27,-257
 krakowskie-0-1 -160,72
 krakowskie-0-1 -132,73
+niecala-0-0 -155,222
+niecala-0-1 -131,376
+niecala-0-2 -152,653
 podzamcze-2-1 993,429
 podzamcze-2-2 976,778
 stare-miasto-0-0 599,-231
