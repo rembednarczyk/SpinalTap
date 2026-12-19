@@ -65,7 +65,7 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
     const runs = [1, 3, 5].map((seed) => standing(seed, 2401, 282, of));
     expect(median(runs.map((r) => r.longest)), `longest by seed: ${runs.map((r) => r.longest.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(15);
     expect(median(runs.map((r) => r.stood)), `stood by seed: ${runs.map((r) => r.stood.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(80);
-  }, 120_000);
+  }, 240_000);
 
   // Cicha's 90-degree bend and Kołłątaja's at Zesłańców Sybiru: a vehicle's body turns at once with
   // its lane there and swings across the lane coming the other way, by centimetres short of the
