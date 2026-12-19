@@ -4817,6 +4817,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Runda 4 chopina-fix 18.12: Mełgiewska ziarno 3 stanie ok. 214 na każdej wersji, także przed G-1578.
 - Naprawa 19.12 (fix/g1597-melgiewska 844dde38): trzy przyczyny — koniec pasów Andersa bez kontynuacji (ontoLanes w traffic-merges.ts), wzajemne czekanie przy włączaniu (ustępujący przed bryłą nie zatrzymuje), drive() z opóźnieniem > RESYNC traktowane jak przed rozkładem. Postoje mediana 445 → 38 poj·s, najdłuższy 47 → 4 s. Test 32 s / 240 s; zmiana testu składu sieci tras do oceny. Weryfikator zlecony.
 - Weryfikator 19.12 PRZYJĘTE: dowód 14/14 (bez zmiany padają G-1597 i G-1458); sonda RESYNC 3 ziarna × 5 punktów: 3 Maja, Peowiaków/Kołłątaja, Krakowskie, Tysiąclecia identyczne co do bitu, Mełgiewska suma 150/38/124 → 40/36/105, zderzenia 0; złoty hash bez zmian. Uwaga: test składu sieci tras dla 3 tras z ontoLanes sprawdza tylko początek punktów — do zacieśnienia przy okazji.
+- weryfikator #1880: 87616c6e PRZYJĘTE, ce2469f5 PRZYJĘTE Z UWAGAMI (klincz G-1652), 753cf5cb PRZYJĘTE
 
 ### G-1598 e2e fpp-hands desktop przy limicie czasu już na main
 - Ważność: S4 · Zasięg: e2e (CI), spec fpp-hands desktop
@@ -5106,6 +5107,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1651 Testy blisko 75% limitu czasu: traffic crossings by the market (seed 4, 10) i tiles-leave-session B3c8a
 - Ważność: S3 · Zasięg: QA, sim/traffic, app
 - Opis: Bramka Unit test time w #1870 (PR bez zmian w sim) dwa razy czerwona: traffic.test.ts 'takes turns at crossings by the market' seed 4 i 10: 15,0–15,3 s w tempie main (75–77% z 20 s); packages/app/test/tiles-leave-session.test.ts B3c8a 15,2 s (76%). Czas na granicy na samym main, więc pada losowo każdemu PR-owi. Według ADR-0083 profil, nie wyższy limit.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1652 Dwa radiowozy na wezwaniu klinczują się przy jednoczesnym dojeździe do skrzyżowania, po #1880 szarpią wokół 1 m/s
+- Ważność: S4 · Zasięg: sim/policja
+- Opis: Weryfikacja #1880: sonda samego kierowcy, starty (0,-40)→N i (-40,0)→E, 60 s: oba stoją poniżej 0,5 m/s ponad 48 s (klincz był już przed #1880); nowa reguła besideRoom przełącza odstęp 5 m na progu MOVING = 1 m/s (382 przejścia progu w 60 s, przedtem 26). Wyjście tylko STUCK_AFTER poza wzrokiem gracza. Brak pierwszeństwa między radiowozami (np. niższe id jak yieldAtCrossing); do zrobienia razem z ADR-0133 P4.
 - Status: potwierdzone
 - Pakiet właściciela: sim
 
