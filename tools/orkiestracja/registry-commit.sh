@@ -23,7 +23,8 @@ Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkies
 Użycie: pnpm registry-commit [--dry-run] [--stopka <plik>] [--stan <plik>] "<opis>"
 Wejście: worktree gałęzi rejestru (bieżący katalog) ze zmianami rej.py w docs/; stopka atrybucji
   z --stopka albo ORKIESTRACJA_STOPKA.
-Wyjście: docs/rejestry-indeks.md z HEAD, commit „docs(rejestr): <opis>” ze stopką, push z ponowieniem;
+Wyjście: docs/rejestry-indeks.md z HEAD, commit „docs(rejestr): <opis>” ze stopką, push z ponowieniem
+  (odrzucony: raz git pull --no-rebase ze stopką, konflikt cofnięty);
   jedna linia „<sha> G-<n>” z następnym wolnym numerem glitcha. --stan <plik> podmienia w pliku
   „Następny wolny G-NNNN”. --dry-run robi kroki lokalne, push tylko wypisuje.
 Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
@@ -76,8 +77,9 @@ if ! git diff --cached --quiet; then
 fi
 sha=$(git rev-parse HEAD)
 
-# 3. Push z ponowieniem przy błędzie sieci.
-pushed=0
+# 3. Push z ponowieniem przy błędzie sieci; odrzucony (ktoś pushował gałąź rejestru): raz git pull --no-rebase
+# (fetch i scalenie ze stopką) i ponowienie; konflikt cofa scalenie, kod 5.
+pushed=0 pulled=0
 [ "$DRY_RUN" = 0 ] || { zdalnie git push -q -u origin "HEAD:$branch"; pushed=1; }
 for n in 0 1 2 3 4; do
   [ "$pushed" = 0 ] || break
@@ -87,9 +89,20 @@ for n in 0 1 2 3 4; do
     break
   fi
   printf '%s\n' "$out" >&2
-  if grep -qiE 'rejected|non-fast-forward|protected branch|permission' <<<"$out"; then
+  if grep -qiE 'protected branch|permission' <<<"$out" || { grep -qiE 'rejected|non-fast-forward' <<<"$out" && [ "$pulled" = 1 ]; }; then
     echo "registry-commit: push odrzucony (nie błąd sieci), bez ponowień; commit $commit $sha zostaje lokalnie" >&2
     exit 5
+  fi
+  if grep -qiE 'rejected|non-fast-forward' <<<"$out"; then
+    # Someone else pushed the registry branch: git pull --no-rebase (fetch + merge with the footer), once.
+    pulled=1
+    echo "registry-commit: push odrzucony, git pull --no-rebase origin $branch i ponowienie" >&2
+    if ! { git fetch -q origin "$branch" && git merge -q --no-edit -m "chore: scalenie origin/$branch do $branch" -m "$stopka" FETCH_HEAD; } >/dev/null 2>&1; then
+      git merge --abort 2>/dev/null || true
+      echo "registry-commit: git pull --no-rebase origin $branch z konfliktem, scalenie cofnięte; commit $sha zostaje lokalnie" >&2
+      exit 5
+    fi
+    sha=$(git rev-parse HEAD)
   fi
 done
 [ "$pushed" = 1 ] || { echo "registry-commit: push nieudany po 4 ponowieniach; commit $sha zostaje lokalnie" >&2; exit 5; }

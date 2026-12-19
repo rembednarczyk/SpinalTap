@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CONTENT_REACH } from "../../../packages/sim/src/content/lublin/content-reach.generated";
+import { GROUND_PLAN_TABLE } from "../../../packages/sim/src/content/lublin/ground-plan.generated";
 import { readIndex } from "../../osm-import/src/tile-files.ts";
 import { CORE_DISTRICTS, type TileIndex, districtOf, idList, keyTile, chunkTiles, loadTiles, resolveTiles, ringOf, scanScope } from "../src/scan-tiles.ts";
 
@@ -41,13 +42,26 @@ describe("the scan of some tiles (ADR-0114 E4)", () => {
     expect(() => loadTiles(["7_7"], INDEX, REACH, CORE)).toThrow(/no tile 7_7/);
   });
 
-  it("loads the curated map for every tile, and the raw Czechówka valley's tiles only with a target they are read by (ADR-0114 E5)", () => {
+  it("loads the curated map for every tile, and the raw Czechówka valley's tiles but its deck's only with a target they are read by (ADR-0114 E5, G-1609)", () => {
     const index = readIndex();
     const curated = index.tiles.filter((t) => t.chunks.some((c) => CORE_DISTRICTS.includes(districtOf(c.id)))).map((t) => t.id);
     expect(index.tiles.filter((t) => !curated.includes(t.id)).flatMap((t) => t.chunks.map((c) => districtOf(c.id)))).toEqual(expect.arrayContaining(["czechowka"]));
     for (const t of index.tiles) expect(loadTiles([t.id], index, CONTENT_REACH)).toEqual(expect.arrayContaining(curated));
-    // The quay reads no tile of the valley.
-    expect(loadTiles(["10_1"], index, CONTENT_REACH)).toEqual(curated);
+    // The quay's content reads no tile of the valley; the simulation's ground plan reads the tile of the valley's deck (G-1609).
+    const tileOf = chunkTiles(index);
+    const planned = new Set(GROUND_PLAN_TABLE.decks.map(([id]) => tileOf.get(id)));
+    expect(loadTiles(["10_1"], index, CONTENT_REACH)).toEqual(index.tiles.map((t) => t.id).filter((id) => curated.includes(id) || planned.has(id)));
+    expect(loadTiles(["10_1"], index, CONTENT_REACH)).not.toEqual(expect.arrayContaining(["1_1", "0_2", "1_2"]));
+  });
+
+  it("loads the tile of every chunk the simulation's ground plan names, whatever the targets (G-1609)", () => {
+    // A world set up over the loaded chunks throws on a deck whose chunk is not among them (`ground-plan.ts`).
+    const index = readIndex();
+    const tileOf = chunkTiles(index);
+    const planned = [...new Set(GROUND_PLAN_TABLE.decks.map(([id]) => tileOf.get(id)))];
+    expect(planned).not.toContain(undefined);
+    for (const t of index.tiles) expect(loadTiles([t.id], index, CONTENT_REACH)).toEqual(expect.arrayContaining(planned));
+    expect(loadTiles(["9_9"], INDEX, REACH, CORE, ["wies-1-0"])).toEqual(["0_0", "1_0", "6_5", "9_9"]);
   });
 
   it("holds the targets' keys to the base and keeps the rest of it, the keys with no tile too", () => {

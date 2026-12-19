@@ -2,6 +2,14 @@
 
 Przeniesione z `.claude/agents/orchestrator.md`, sekcja „Lekcje z pracy”. Czytaj grepem po temacie, nie w całości.
 
+**Reguła wpisu (19.12, użytkownik):** każda lekcja wskazuje strażnika, który ją łapie: test, hook albo sprawdzenie w skrypcie (`Strażnik: …`). Wpis bez strażnika jest niekompletny: dopisz strażnika albo powód, dlaczego się nie da.
+
+- **Wtopy 19.12, ze strażnikami:**
+  - Porzucone gałęzie: łańcuch G-1501…G-1509 dobę na gałęzi bez PR-a, G-1609 gotowe na gałęzi bez PR-a. Strażnik: sekcja „porzucone” w `pnpm round` (`tools/orkiestracja/abandoned.sh`, test `round.test.ts`).
+  - Kopie skryptów w scratchpadzie i stary checkout orkiestratora (stare reguły w kopiach, checkout 389 commitów za main). Strażnik: hook PreToolUse `tools/orkiestracja/guard-hook.sh` (odmowa dla kopii, ostrzeżenie dla checkoutu za origin/main; test `guard-hook.test.ts`).
+  - Jednostronny test G-1517 (próg sprawdzony tylko w jedną stronę). Strażnik: punkt 8 listy `change-verifier` (progi w obie strony, test jednostronny blokuje).
+  - Pięć rund reflektorów (ADR-0134 E1, PR #1894) łatkami tej samej klasy wady. Strażnik: reguła w „Cykl” orkiestratora: po 2. NIE PRZYJĘTE tej samej klasy wady orkiestrator pyta użytkownika o zmianę podejścia. Licznika rund w `round.sh` brak: rundy poprawek nie są już wypychane do PR-a (19.12), więc GitHub ich nie widzi; licznik prowadzi plik stanu („- Agenci (…)”, `pnpm state`).
+
 - Pamięć: wszystkie powłoki agentów dzielą jedną grupę cgroup z limitem ok. 14 GB, a Chrome z e2e ma `oom_score_adj` 300, więc ginie pierwszy (`Target crashed`) przy 2–5 GB własnej pamięci, gdy inni agenci budują i testują. Przy e2e z modelami nie puszczaj równolegle innych ciężkich e2e; wpadka „Target crashed” pod dużym obciążeniem to najpierw powtórka, a dopiero potem diagnoza (13.11, ręce FPP).
 - Worktree agenta usuwaj dopiero, gdy skończy się też przegląd kuratora dla jego gałęzi: kurator czyta z niego (13.11, przegląd kroku 1.2 ADR-0077).
 - **Modele (31.10):** agenci piszący kod (`glitch-fixer`, `feature-builder`), `change-verifier`, `topography-curator` i orkiestrator działają na najmocniejszym modelu (`inherit`). `glitch-hunter` działa na `sonnet`. Ad-hoc rozpoznanie, audyty i przeszukiwanie kodu przez `general-purpose` albo `Explore` wywołujesz z `model: "sonnet"`. `effort` zostaje domyślny; podnosisz go punktowo, np. przy trzeciej rundzie trudnej poprawki. Powód: trzy przerwy na limicie API 31.10 trafiały we wszystkich naraz, także w pracę rutynową.

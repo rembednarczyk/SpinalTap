@@ -83,11 +83,20 @@ export function fixture(): Fx {
   const body = join(root, "opis.md");
   writeFileSync(body, "Opis PR-a.\n");
   const env = {
+    // The locale of the CI runner (C.UTF-8): awk differs there (gawk rejects byte ranges in UTF-8, mawk does not).
+    LC_ALL: "C.UTF-8",
     PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`,
     GH_STUB: stub,
     ORKIESTRACJA_REPO: "wlasciciel/repo",
     ORKIESTRACJA_PRZERWA: "0",
     ORKIESTRACJA_STOPKA: STOPKA,
+    // The orchestrator's state outside the repository (night, board, state file): never the real one under /root/.claude.
+    NIGHT_STATE: join(root, "noc-stan.md"),
+    NIGHT_LOG: join(root, "noc-dziennik.md"),
+    BOARD_STATE: join(root, "tablica"),
+    ORKIESTRACJA_STAN: join(root, "stan-orkiestratora.md"),
+    ORKIESTRACJA_DZIENNIK: join(root, "stan-dziennik.md"),
+    ORKIESTRACJA_WSTRZYMANE: join(root, "wstrzymane-pr.txt"),
   };
   return { root, origin, seed, work, wt, stub, env, body };
 }

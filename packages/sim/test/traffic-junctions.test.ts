@@ -213,8 +213,20 @@ describe("turns at junctions (ADR-0055)", () => {
   // its lanes had before they ran on round Rondo Cybulskiego (G-1614).
   it("the trolleybus lanes cut short have none of their own, and Nabrzeże's lines as many trolleybuses as before (G-1614)", () => {
     const own = (id: string) => TRAFFIC_LANES.find((r) => r.id === id)!.vehicles;
-    expect(["Mełgiewska#nabrzeze-0-1.3:t", "Rondo Porucznika Henryka Cybulskiego#nabrzeze-0-0.3:t", "Rondo Porucznika Henryka Cybulskiego#nabrzeze-1-0.6:t"].map(own)).toEqual([0, 0, 0]);
+    expect(["Mełgiewska#nabrzeze-0-0.0:t", "Mełgiewska#nabrzeze-0-1.3:t", "Rondo Porucznika Henryka Cybulskiego#nabrzeze-0-0.3:t", "Rondo Porucznika Henryka Cybulskiego#nabrzeze-1-0.6:t"].map(own)).toEqual([0, 0, 0, 0]);
     const lines = trafficRoutes().filter((r) => r.use === "trolley" && r.id.includes("#nabrzeze-"));
     expect(lines.reduce((n, r) => n + r.vehicles, 0), lines.map((r) => `${r.id}: ${r.vehicles}`).join("; ")).toBe(6);
+  });
+
+  // The eastbound trolleybus lane began at the map's edge, 108 m along Mełgiewska west of Aleja Andersa, where OSM hangs no
+  // wire (w172992308, w849891711), and its own trolleybus came in there (G-1630, T-429). It begins where Andersa's line
+  // comes onto Mełgiewska: the line comes in down Andersa alone.
+  it("the eastbound trolleybus line comes onto Mełgiewska from Aleja Andersa, none along Mełgiewska west of it (G-1630)", () => {
+    const lane = TRAFFIC_LANES.find((r) => r.id === "Mełgiewska#nabrzeze-0-0.0:t")!;
+    const andersa = end(TRAFFIC_LANES.find((r) => r.id === "Aleja Władysława Andersa#nabrzeze-0-1.0:t")!);
+    const start = pointAt(lane.points, 0);
+    expect(Math.hypot(start.x - andersa.x, start.z - andersa.z), `starts at (${start.x.toFixed(1)}; ${start.z.toFixed(1)})`).toBeLessThan(3);
+    const line = trafficRoutes().find((r) => r.id.split(">").includes(lane.id))!;
+    expect(line.id.split(">")[0]!.startsWith("Aleja Władysława Andersa#"), line.id).toBe(true);
   });
 });
