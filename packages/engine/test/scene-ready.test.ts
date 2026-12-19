@@ -6,7 +6,7 @@ import { whenSceneReady } from "../src/renderer/stage";
 afterEach(() => vi.useRealTimers());
 
 describe("whenSceneReady (G-1595)", () => {
-  it("calls back once the scene is ready, even when its loading outlasts Babylon's two minutes", () => {
+  it("calls back once the scene is ready, even when its loading takes ten minutes, past Babylon's two", () => {
     vi.useFakeTimers();
     const scene = new Scene(new NullEngine());
     // A file still loading keeps the scene from being ready, as Lublin's props did behind the title.
@@ -14,7 +14,7 @@ describe("whenSceneReady (G-1595)", () => {
     scene.addPendingData(file);
     const ready = vi.fn();
     whenSceneReady(scene, ready);
-    vi.advanceTimersByTime(150_000);
+    vi.advanceTimersByTime(600_000);
     expect(ready).not.toHaveBeenCalled();
     scene.removePendingData(file);
     vi.advanceTimersByTime(200);
