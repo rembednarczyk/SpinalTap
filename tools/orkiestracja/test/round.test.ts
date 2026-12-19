@@ -1,0 +1,141 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { atrapa, calls, git, HERE, run, write, type Run } from "./pomoc.ts";
+import { cleanup, tempDir } from "./repo.ts";
+
+/**
+ * `round.sh` (change of 19.12) with `gh` replaced by the stub: main red on its last completed run while a newer
+ * one runs, a red PR whose failed jobs give their test titles from the logs (vitest and playwright, timestamps
+ * and ANSI stripped), green PRs oldest first, a PR still running; the output cut to 20 lines with the whole
+ * of it in --out; a failed API read stops with the steps left. Only GETs: the script never reruns anything.
+ */
+
+const ROUND = join(HERE, "..", "round.sh");
+const [A, B, C, D] = ["a", "b", "c", "d"].map((x) => x.repeat(40));
+
+afterEach(cleanup);
+
+interface Fx {
+  root: string;
+  work: string;
+  stub: string;
+  env: Record<string, string>;
+}
+
+/** A bare repository without origin (`pnpm status` only warns that it cannot fetch) and the `gh` stub. */
+function fixture(): Fx {
+  const root = tempDir("orkiestracja-round-");
+  const work = join(root, "work");
+  const stub = join(root, "stub");
+  git(root, "init", "-q", work);
+  atrapa(stub);
+  const env = { PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`, GH_STUB: stub, ORKIESTRACJA_REPO: "wlasciciel/repo", ORKIESTRACJA_SCRATCHPAD: "" };
+  return { root, work, stub, env };
+}
+
+const json = (fx: Fx, name: string, body: unknown): void => writeFileSync(join(fx.stub, name), JSON.stringify(body));
+const pull = (number: number, sha: string, title: string, day: number) => ({ number, title, head: { sha, ref: `feat/${number}` }, created_at: `2026-12-${day}T10:00:00Z` });
+const runsOf = (...r: Array<[string, string, string | null, number]>) => ({ check_runs: r.map(([name, status, conclusion, id]) => ({ name, status, conclusion, id })) });
+const round = (fx: Fx, args: string[] = []): Run => run("bash", [ROUND, ...args], fx.work, fx.env);
+
+/** Main red (run 88, second attempt) under a running run 90; PR #5 red, #7 and #8 green, #9 running. */
+function github(fx: Fx): void {
+  json(fx, "open.json", [pull(8, D, "Zielony nowszy", 12), pull(5, B, "Czerwony", 11), pull(7, A, "Zielony starszy", 10), pull(9, C, "W toku", 13)]);
+  for (const [n, state] of [[5, "unstable"], [7, "clean"], [8, "behind"], [9, "unstable"]] as const) json(fx, `pr-${n}.json`, { mergeable: true, mergeable_state: state });
+  json(fx, `checks-${A}.json`, runsOf(["unit", "completed", "success", 1]));
+  json(fx, `checks-${D}.json`, runsOf(["unit", "completed", "success", 2], ["e2e", "completed", "skipped", 3]));
+  json(fx, `checks-${C}.json`, runsOf(["unit", "in_progress", null, 4]));
+  json(fx, `checks-${B}.json`, runsOf(["lint", "completed", "success", 300], ["Unit tests (1)", "completed", "failure", 301], ["E2E", "completed", "failure", 302], ["ext", "completed", "failure", 303]));
+  json(fx, "job-301.json", { run_id: 77, run_attempt: 1, status: "completed" });
+  json(fx, "job-302.json", { run_id: 77, run_attempt: 1, status: "completed" });
+  json(fx, "run-77.json", { status: "completed", run_attempt: 1 });
+  const ts = (l: string): string => `2026-12-19T10:00:00.1234567Z ${l}`;
+  write(
+    join(fx.stub, "logs-301.txt"),
+    [
+      "Run pnpm test",
+      "     \x1b[31m×\x1b[39m finds no new place of kerb-gap-bare 20575ms",
+      " \x1b[31mFAIL\x1b[39m   shared  tools/glitch-scan/test/a.test.ts > the scan > finds no new place of kerb-gap-bare",
+      "     × second one 12ms",
+      " FAIL   shared  tools/b.test.ts > third",
+      " FAIL   shared  tools/c.test.ts > fourth",
+      "AssertionError: expected 1 to be 2",
+    ].map(ts).join("\n"),
+  );
+  write(
+    join(fx.stub, "logs-302.txt"),
+    [
+      "  ✘  14 [chromium] › e2e/npr-perf.spec.ts:271:3 › night › matches the snapshot (1.5m)",
+      "  ✘  15 [chromium] › e2e/npr-perf.spec.ts:271:3 › night › matches the snapshot (retry #1) (1.5m)",
+    ].map(ts).join("\n"),
+  );
+  json(fx, "runs.json", {
+    workflow_runs: [
+      { id: 90, status: "in_progress", conclusion: null, head_sha: "9".repeat(40), run_attempt: 1, display_title: "feat: nowe\n\nopis" },
+      { id: 88, status: "completed", conclusion: "failure", head_sha: "8".repeat(40), run_attempt: 2, display_title: "fix: stare" },
+    ],
+  });
+  json(fx, "runjobs-88.json", { jobs: [{ name: "Build", status: "completed", conclusion: "success", id: 402 }, { name: "Unit tests (2)", status: "completed", conclusion: "failure", id: 401 }] });
+  json(fx, "job-401.json", { run_id: 88, run_attempt: 2, status: "completed" });
+  json(fx, "run-88.json", { status: "completed", run_attempt: 2 });
+}
+
+describe("round.sh", () => {
+  it("shows main's CI, the red PR's and main's failed jobs with test titles, and the mergeable PRs oldest first", () => {
+    const fx = fixture();
+    github(fx);
+    const out = join(fx.root, "runda.md");
+    const r = round(fx, ["--out", out]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.trimEnd().split("\n")).toEqual([
+      `round: main ci.yml „feat: nowe”: in_progress brak sha 99999999; ostatni zakończony: failure sha 88888888`,
+      "round: PR-y otwarte 4: zielone 2, CZERWONE 1, w toku/inne 1",
+      "round: CZERWONY main sha 88888888 run 88 próba 2 (failure):",
+      "  Unit tests (2) (failure) job 401 run 88 próba 2 ponów: nie (próba 2)",
+      "    (log niedostępny)",
+      `round: CZERWONY #5 „Czerwony” sha bbbbbbbb (CZERWONE 3/4):`,
+      "  Unit tests (1) (failure) job 301 run 77 próba 1 ponów: tak",
+      "    tools/glitch-scan/test/a.test.ts > the scan > finds no new place of kerb-gap-bare",
+      "    second one",
+      "    tools/b.test.ts > third",
+      "  E2E (failure) job 302 run 77 próba 1 ponów: tak",
+      "    e2e/npr-perf.spec.ts:271:3 › night › matches the snapshot",
+      "  ext (failure): check-run 303 bez joba Actions",
+      "round: w toku: #9 (w toku 1/1)",
+      "round: do scalenia od najstarszego: #7, #8 (behind)",
+    ]);
+    const full = readFileSync(out, "utf8");
+    expect(full).toContain("### PR-y otwarte (4)");
+    expect(full).toContain("| #5 | feat/5 | bbbbbbbb | CZERWONE 3/4 | tak (unstable) |");
+    const c = calls(fx);
+    expect(c.every((x) => x.m === "GET")).toBe(true);
+    expect(c.filter((x) => x.ep.includes("/runs/77") && !x.ep.includes("jobs"))).toHaveLength(1);
+    expect(c.find((x) => x.ep.includes("workflows/ci.yml/runs"))?.ep).toBe("repos/wlasciciel/repo/actions/workflows/ci.yml/runs?branch=main&per_page=100");
+  });
+
+  it("keeps stdout to 20 lines with the whole result in --out, and stops on a failed read with the steps left", () => {
+    const fx = fixture();
+    github(fx);
+    json(fx, `checks-${B}.json`, runsOf(...Array.from({ length: 25 }, (_, i): [string, string, string, number] => [`j${i}`, "completed", "failure", 500 + i])));
+    const out = join(fx.root, "runda.md");
+    const r = round(fx, ["--out", out]);
+    expect(r.status, r.stderr).toBe(0);
+    const lines = r.stdout.trimEnd().split("\n");
+    expect(lines).toHaveLength(20);
+    expect(lines[17]).toMatch(new RegExp(`^ {2}… i jeszcze \\d+ linii \\(pełny wynik: ${out}\\)$`));
+    expect(lines[19]).toBe("round: do scalenia od najstarszego: #7, #8 (behind)");
+    expect(readFileSync(out, "utf8")).toContain("  j24 (failure): check-run 524 bez joba Actions");
+    writeFileSync(join(fx.stub, "runs.fail"), "");
+    const bad = round(fx);
+    expect(bad.status).toBe(6);
+    expect(bad.stdout).toBe("");
+    expect(bad.stderr).toContain("round: zostało: CI na main czerwone PR-y i main PR-y do scalenia");
+  });
+
+  it("answers --help before any work", () => {
+    const h = run("bash", [ROUND, "--help"], HERE);
+    expect(h.status).toBe(0);
+    expect(h.stdout).toMatch(/Składnia: pnpm round /);
+  });
+});

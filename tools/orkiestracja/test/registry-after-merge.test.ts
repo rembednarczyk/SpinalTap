@@ -1,4 +1,4 @@
-import { chmodSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { calls, git, HERE, run, write, type Run } from "./pomoc.ts";
@@ -8,7 +8,9 @@ import { cleanup, type Fx, green, pushed, STOPKA } from "./repo.ts";
  * `registry-commit.sh` and `after-merge.sh` (ADR-0122 P23, P24) on the throwaway repositories of `repo.ts`: a
  * registry worktree on its own branch beside the agent's, `gh` replaced by the stub. The index restored from
  * HEAD, the next free glitch number from both registers, a push failing once and rejected; after a merge the
- * glitches archived, and the open PRs of the map listed (or refreshed) only when the merged PR touched packages/.
+ * glitches archived, and the open PRs of the map listed (or refreshed) only when the merged PR touched packages/;
+ * the glitches taken from the PR's title and first section, the merged PR gone from every map, the night log and
+ * the board's write plan, each step skipped with a note when its script is missing.
  */
 
 const REGISTRY = join(HERE, "..", "registry-commit.sh");
@@ -212,5 +214,110 @@ describe("after-merge.sh", () => {
       expect(h.stdout).toMatch(/Użycie: pnpm (after-merge|registry-commit) /);
     }
     expect(calls(fx)).toEqual([]);
+  });
+});
+
+/** Fake `night.sh` (mode on while $NIGHT_STATE holds the marker, `--log` appends) and `refresh-board.py plan`. */
+const NIGHT = `#!/usr/bin/env bash
+set -euo pipefail
+on() { grep -qF '<!-- TRYB-NOCNY -->' "$NIGHT_STATE"; }
+case "$1" in
+  --status) if on; then echo "night: włączony"; echo "## TRYB NOCNY"; else echo "night: wyłączony"; fi ;;
+  --log) on || exit 1; echo "- $2" >>"$NIGHT_LOG" ;;
+esac
+`;
+const BOARD = `import json, os
+st = os.environ['BOARD_STATE']
+os.makedirs(os.path.join(st, 'out'), exist_ok=True)
+json.dump({'changed': {}}, open(os.path.join(st, 'plan.json'), 'w'))
+print('2 zapisów w 1 batch(ach); po każdym udanym: confirm')
+print('--- batch 1')
+print(json.dumps([{'op': 'set', 'doc_id': 'g07'}, {'op': 'set', 'doc_id': 'meta'}]))
+`;
+
+describe("after-merge.sh: glitches from the PR, several maps, night log, board", () => {
+  /** PR #42 naming G-1460 and G-99 in the title, G-1459 in its first section and G-1458 only below it. */
+  const titled = (fx: Rx): void => {
+    write(join(fx.reg, "docs/glitches.md"), "### G-1458 c\n### G-1459 a\n### G-1460 b\n");
+    const pr = JSON.parse(readFileSync(join(fx.stub, "pr.json"), "utf8")) as object;
+    writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ ...pr, title: "fix: coś (G-1460, G-99)", body: "Zamyka G-1459 i G-1460.\n\n## Dowód\nG-1458" }));
+  };
+
+  it("archives the PR's glitches found in the registry, drops the PR from every map and lists both maps' PRs", () => {
+    const fx = registry();
+    titled(fx);
+    github(fx, [[42, "ten"], [50, "Pięćdziesiąt"], [51, "Pięćdziesiąt jeden"]], ["packages/sim/src/b.ts"]);
+    const [m1, m2] = [join(fx.root, "m1.txt"), join(fx.root, "m2.txt")];
+    writeFileSync(m1, "42|wt-x|o.md\n50|/abs/a|/abs/a.md\n");
+    writeFileSync(m2, "# PR|worktree|opis\n 42 | x | y\n51|/abs/b|/abs/b.md\n50|/abs/dup|/abs/dup.md\n");
+    const r = after(fx, ["--registry", fx.reg, "--map", m1, "--map", m2, "--board", "42", fx.wt]);
+    expect(r.status, r.stderr).toBe(0);
+    const regHead = git(fx.reg, "rev-parse", "HEAD");
+    expect(r.stdout.trimEnd().split("\n")).toEqual([
+      expect.stringMatching(/^merge-pr: PR #42 scalony squash.*; mapy: #42 usunięty z m1\.txt m2\.txt$/),
+      `after-merge: rejestr G-1460 G-1459 (z PR-a; nie ma w docs/glitches.md: G-99): ${regHead} G-1471`,
+      "after-merge: PR #42 dotykał packages/; main do 2 otwartych PR-ów z map (2) (komendy)",
+      "  #50: pnpm handoff /abs/a 'Pięćdziesiąt' /abs/a.md",
+      "  #51: pnpm handoff /abs/b 'Pięćdziesiąt jeden' /abs/b.md",
+      `after-merge: tablica: pominięto (brak ${realpathSync(fx.reg)}/tools/orkiestracja/refresh-board.py)`,
+    ]);
+    expect(r.stderr).toContain("after-merge: noc: pominięto (brak ");
+    expect(readFileSync(m1, "utf8")).toBe("50|/abs/a|/abs/a.md\n");
+    expect(readFileSync(m2, "utf8")).toBe("# PR|worktree|opis\n51|/abs/b|/abs/b.md\n50|/abs/dup|/abs/dup.md\n");
+    expect(readFileSync(join(fx.reg, "docs/glitches-archiwum.md"), "utf8")).toBe("G-1470 stary\nG-1460 naprawione (#42)\nG-1459 naprawione (#42)\n");
+  });
+
+  it("explicit G-NNN win over the PR's, --no-auto-g reads nothing, and a failed step names the steps left", () => {
+    const fx = registry();
+    titled(fx);
+    github(fx, [], ["docs/a.md"]);
+    const own = after(fx, ["--registry", fx.reg, "42", "G-1458"]);
+    expect(own.status, own.stderr).toBe(0);
+    expect(own.stdout.split("\n")[1]).toMatch(/^after-merge: rejestr G-1458: [0-9a-f]{40} G-1471$/);
+    expect(calls(fx).filter((c) => c.ep === "repos/wlasciciel/repo/pulls/42")).toHaveLength(1);
+    // The stub keeps PR #42 open, so the same fixture merges it again.
+    writeFileSync(join(fx.stub, "files.fail"), "");
+    const off = after(fx, ["--registry", fx.reg, "--no-auto-g", "42"]);
+    expect(off.status).toBe(6);
+    expect(off.stdout.trimEnd().split("\n")).toEqual([expect.stringMatching(/^merge-pr: PR #42 scalony/)]);
+    expect(off.stderr).toContain("after-merge: zostało: odświeżenie main\n");
+    expect(calls(fx).filter((c) => c.ep === "repos/wlasciciel/repo/pulls/42")).toHaveLength(2);
+  });
+
+  it("logs the merge in the night log and writes the board's batch; --dry-run changes no map, log or board state", () => {
+    const fx = registry();
+    titled(fx);
+    github(fx, [], ["docs/a.md"]);
+    write(join(fx.reg, "tools/orkiestracja/night.sh"), NIGHT);
+    write(join(fx.reg, "tools/orkiestracja/refresh-board.py"), BOARD);
+    const [state, log, board, outDir] = ["stan.md", "noc.md", "tablica", "wynik"].map((x) => join(fx.root, x));
+    writeFileSync(state, "# Stan\n<!-- TRYB-NOCNY -->\n");
+    writeFileSync(log, "# Dziennik nocy\n");
+    write(join(board, "sent.json"), "{}");
+    write(join(outDir, ".keep"), "");
+    const map = join(fx.root, "m.txt");
+    writeFileSync(map, "42|wt-x|o.md\n");
+    const env = { ...fx.env, NIGHT_STATE: state, NIGHT_LOG: log, BOARD_STATE: board };
+    const go = (args: string[]): Run => run("bash", [AFTER, "--registry", fx.reg, "--map", map, "--board", ...args, "42"], fx.work, env);
+    const dry = go(["--dry-run"]);
+    expect(dry.status, dry.stderr).toBe(0);
+    const d = dry.stdout.trimEnd().split("\n");
+    expect(d[0]).toMatch(/; \[dry-run\] mapy: #42 do usunięcia z m\.txt$/);
+    expect(d[1]).toMatch(/^after-merge: \[dry-run\] w .*: rej\.py g-archive G-1460 G-1459 42 \(z PR-a; nie ma w docs\/glitches\.md: G-99\), registry-commit$/);
+    expect(d[2]).toBe("after-merge: [dry-run] noc: night.sh --log 'Scalone #42 (G-1460, G-1459)'");
+    expect(d[4]).toMatch(new RegExp(`^after-merge: \\[dry-run\\] tablica: 2 zapisów w 1 batch\\(ach\\): \\S+/board-batch-1\\.json \\(kopia stanu; ${board} nietknięty\\)`));
+    expect(readFileSync(map, "utf8")).toBe("42|wt-x|o.md\n");
+    expect(readFileSync(log, "utf8")).toBe("# Dziennik nocy\n");
+    expect(readdirSync(board)).toEqual(["sent.json"]);
+    expect(readFileSync(join(fx.reg, "docs/glitches-archiwum.md"), "utf8")).toBe("G-1470 stary\n");
+    const r = go(["--out", outDir]);
+    expect(r.status, r.stderr).toBe(0);
+    const lines = r.stdout.trimEnd().split("\n");
+    expect(lines[2]).toBe("after-merge: noc: dopisano „Scalone #42 (G-1460, G-1459)”");
+    expect(lines[4]).toBe(`after-merge: tablica: 2 zapisów w 1 batch(ach): ${realpathSync(outDir)}/board-batch-1.json; po każdym udanym: refresh-board.py confirm`);
+    expect(JSON.parse(readFileSync(join(outDir, "board-batch-1.json"), "utf8"))).toEqual([{ op: "set", doc_id: "g07" }, { op: "set", doc_id: "meta" }]);
+    expect(existsSync(join(board, "plan.json"))).toBe(true);
+    expect(readFileSync(log, "utf8")).toBe("# Dziennik nocy\n- Scalone #42 (G-1460, G-1459)\n");
+    expect(readFileSync(map, "utf8")).toBe("");
   });
 });

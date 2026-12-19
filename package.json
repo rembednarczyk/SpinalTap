@@ -76,6 +76,7 @@
     "status": "bash tools/orkiestracja/status.sh",
     "registry-commit": "bash tools/orkiestracja/registry-commit.sh",
     "after-merge": "bash tools/orkiestracja/after-merge.sh",
+    "round": "bash tools/orkiestracja/round.sh",
     "car:probe": "node tools/car-probes/src/car-probe-cli.ts",
     "seki-cache": "node tools/seki-cache/src/cli.ts",
     "mutate": "node tools/dowod/src/mutate.ts",
