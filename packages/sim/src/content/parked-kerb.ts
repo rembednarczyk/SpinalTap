@@ -127,7 +127,9 @@ const stripCars = (lot: ParkingLot, park: KerbPark, c: LocalChain, side: 1 | -1,
     const drawn = bodyOf(modelAt(at.x, at.z), tint);
     const first = models.includes(drawn) ? drawn : models[hash(at.x, at.z, 3) % models.length];
     if (!first) continue;
-    const yaw = bayYaw(layout, p, side, turned);
+    // Turned to the street by the car, not where the bay's line leaves the axis: on a bend the two part
+    // by degrees 14 m out (G-1665, w861145536 by 3 Maja's bend: 6° askew of across).
+    const yawAt = (x: number, z: number): number => bayYaw(layout, c.at(c.nearest(x, z).s) ?? p, side, turned);
     const tried = [first, ...[...new Set(models)].filter((m) => bayReach(layout, m) < bayReach(layout, first)).sort((a, b) => bayReach(layout, b) - bayReach(layout, a))];
     const spotOf = (model: VehicleModel): ParkedCar | undefined => {
       const depth = bayDepth(layout, model, cut)!;
@@ -135,16 +137,16 @@ const stripCars = (lot: ParkingLot, park: KerbPark, c: LocalChain, side: 1 | -1,
         const q = across(depth + d);
         const x = Math.round((q.x + p.tx * a) * 100) / 100;
         const z = Math.round((q.z + p.tz * a) * 100) / 100;
-        return { chunk: chunkOf(x, z), x, y: 0, z, yaw, model, tint };
+        return { chunk: chunkOf(x, z), x, y: 0, z, yaw: yawAt(x, z), model, tint };
       };
       return (layout === "parallel" ? KERB_SLIDE : ACROSS_SLIDE)
         .flatMap((a) => BAY_NUDGE.map((d) => car(a, d)))
         .find(
           (k) =>
-            footprint(k.x, k.z, yaw, model, 0).every(([x, z]) => pointInPairRingEvenOdd(x, z, park.ring)) &&
-            bodyInLot(lot, k.x, k.z, yaw, model) &&
-            fits(k.x, k.z, yaw, model, undefined, { ring: park.ring, axis: c, side }) &&
-            (layout === "parallel" || endsOffLanes(k.x, k.z, yaw, model)) &&
+            footprint(k.x, k.z, k.yaw, model, 0).every(([x, z]) => pointInPairRingEvenOdd(x, z, park.ring)) &&
+            bodyInLot(lot, k.x, k.z, k.yaw, model) &&
+            fits(k.x, k.z, k.yaw, model, undefined, { ring: park.ring, axis: c, side }) &&
+            (layout === "parallel" || endsOffLanes(k.x, k.z, k.yaw, model)) &&
             !laid.clashes(k, k),
         );
     };
