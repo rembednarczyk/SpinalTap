@@ -102,4 +102,26 @@ describe("state.sh", () => {
     expect(state().status).toBe(2);
     expect(state("--help").stdout).toMatch(/Składnia: pnpm state /);
   });
+
+  it("holds a PR after NIE PRZYJĘTE with its reason, replaces a second hold, releases it; no file is an empty list", () => {
+    const d = tempDir("orkiestracja-wstrzymane-");
+    const holds = join(d, "wstrzymane.txt");
+    const state = (...a: string[]): Run => run("bash", [STATE, ...a], d, { ORKIESTRACJA_WSTRZYMANE: join(d, "nie-ten.txt") });
+    const when = String.raw`\d\d\.\d\d \d\d:\d\d UTC`;
+    expect(state("--holds-file", holds, "--release", "1903").stdout).toBe(`state: #1903 nie był wstrzymany (${holds})\n`);
+    expect(existsSync(holds)).toBe(false);
+    expect(state("--holds-file", holds, "--hold", "1903", "NIE PRZYJĘTE | niedopałki").status).toBe(0);
+    expect(readFileSync(holds, "utf8")).toMatch(/^1903\|NIE PRZYJĘTE \/ niedopałki\|/);
+    expect(state("--holds-file", holds, "--hold", "#1900", "inny").status).toBe(0);
+    expect(state("--holds-file", holds, "--hold", "1903", "NIE PRZYJĘTE: niedopałki wiszą").status).toBe(0);
+    expect(readFileSync(holds, "utf8")).toMatch(new RegExp(`^1900\\|inny\\|${when}\n1903\\|NIE PRZYJĘTE: niedopałki wiszą\\|${when}\n$`));
+    const dry = state("--holds-file", holds, "--dry-run", "--release", "1900");
+    expect(dry.stdout).toBe(`state: [dry-run] ${holds} -= #1900\n`);
+    expect(readFileSync(holds, "utf8")).toMatch(/^1900\|/);
+    expect(state("--holds-file", holds, "--release", "1900").stdout).toBe(`state: ${holds} -= #1900\n`);
+    expect(readFileSync(holds, "utf8")).toMatch(new RegExp(`^1903\\|NIE PRZYJĘTE: niedopałki wiszą\\|${when}\n$`));
+    expect(state("--hold", "1903").status).toBe(2);
+    expect(state("--hold", "x", "powód").status).toBe(2);
+    expect(existsSync(join(d, "nie-ten.txt"))).toBe(false);
+  });
 });

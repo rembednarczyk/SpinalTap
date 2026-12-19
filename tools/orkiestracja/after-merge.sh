@@ -7,6 +7,8 @@
 #     <PR> [<worktree agenta>...] [G-NNN...]
 #
 # Kroki (zmiana 19.12: auto-G, kilka map, noc, dziennik stanu, tablica, main do PR-ów tylko na żądanie):
+#  -. PR wstrzymany (`pnpm state --hold`, lista ORKIESTRACJA_WSTRZYMANE): kod 10 przed jakimkolwiek krokiem;
+#     PR wstrzymany z listy --refresh=<…> pominięty (handoff wypchnąłby niezweryfikowane poprawki autora);
 #  0. bez podanych G-NNN, z --registry i bez --no-auto-g: G-NNN z tytułu PR-a i z jego opisu do pierwszego
 #     nagłówka „## ” (jak refresh-board.py), tylko te, które mają wpis „### G-NNN” w <registry>/docs/glitches.md;
 #  1. `merge-pr.sh <PR> <worktree...>`; jego kod błędu kończy skrypt; kod 4 (main zmienił wspólne albo wrażliwe
@@ -25,8 +27,8 @@
 # night.sh, state.sh i refresh-board.py z tego katalogu (repo), nie z worktree rejestru.
 # Wynik (stdout): do 10 linii. --dry-run przekazuje --dry-run do merge-pr i state.sh; mapy, rejestr i noc tylko
 # opisuje, a tablicę liczy na kopii stanu w katalogu tymczasowym. Przy błędzie na stderr linia „zostało: <kroki>”.
-# Kody: kody merge-pr (2, 3, 4, 6), 2 zły argument, 6 API GitHuba, 7 krok rejestru, 8 któryś handoff przy --refresh,
-# 9 noc, dziennik stanu albo tablica.
+# Kody: kody merge-pr (2, 3, 4, 6, 10), 2 zły argument, 6 API GitHuba, 7 krok rejestru, 8 któryś handoff przy
+# --refresh, 9 noc, dziennik stanu albo tablica, 10 PR wstrzymany po NIE PRZYJĘTE (nic nie zrobione).
 set -euo pipefail
 
 # ADR-0122 P11: --help before any work.
@@ -43,7 +45,7 @@ Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (p
   liczba zapisów tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
   main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
-  9 noc, dziennik albo tablica.
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh=<lista> pomija wstrzymane).
 POMOC
   exit 0 ;;
 esac
@@ -117,6 +119,11 @@ stop() {
   exit "$code"
 }
 
+# A held PR (NIE PRZYJĘTE, the author's fixes not pushed yet) stops before any step, its CI green or not.
+if h=$(wstrzymanie "$pr"); then
+  stop 10 "PR #$pr wstrzymany: ${h%%|*} (od ${h#*|}); po PRZYJĘTE pnpm handoff zdejmie wstrzymanie, ręcznie: pnpm state --release $pr"
+fi
+
 main_wt=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 # Worktree and description of PR $1 from the first map that lists it (TSV), code 1 when none does.
 map_entry() {
@@ -138,16 +145,18 @@ hopts=()
 [ -z "$stopka_file" ] || hopts+=(--stopka "$stopka_file")
 # Main into PR $1 titled $2: `handoff.sh` (with --dry-run only its command); its line in $hline, its code in $hrc.
 refresh_one() {
-  local n=$1 t=$2 e w d err res
+  local n=$1 t=$2 e w d err res h
   hrc=0
+  # A held PR's worktree holds the author's fixes not yet accepted: a handoff would push them.
+  if h=$(wstrzymanie "$n"); then hline="  #$n: pominięty, wstrzymany: ${h%%|*}"; return; fi
   if ! e=$(map_entry "$n"); then hrc=2; hline="  #$n: BŁĄD: nie ma go w mapach (--map)"; return; fi
   IFS=$'\t' read -r w d <<<"$e"
   if [ "$DRY_RUN" = 1 ]; then
-    hline="  #$n: [dry-run] pnpm handoff$( [ -z "$stopka_file" ] || printf ' --stopka %s' "$(q "$stopka_file")") $(q "$w") $(q "$t") $(q "$d")"
+    hline="  #$n: [dry-run] pnpm handoff --keep-body$( [ -z "$stopka_file" ] || printf ' --stopka %s' "$(q "$stopka_file")") $(q "$w") $(q "$t") $(q "$d")"
     return
   fi
   err=$(mktemp "${TMPDIR:-/tmp}/after-merge.XXXXXX")
-  if res=$(bash "$DIR/handoff.sh" "${hopts[@]}" "$w" "$t" "$d" 2>"$err"); then hline="  #$n: $res"; else
+  if res=$(bash "$DIR/handoff.sh" --keep-body "${hopts[@]}" "$w" "$t" "$d" 2>"$err"); then hline="  #$n: $res"; else
     hrc=$?
     hline="  #$n: BŁĄD kod $hrc: $(grep . "$err" | head -n 1)"
   fi

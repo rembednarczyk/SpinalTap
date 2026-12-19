@@ -32,7 +32,8 @@ describe("guard-hook.sh", () => {
     expect(reason(hook(call(`cd /home/user/SpinalTap && bash ${SP}/scal.sh 1903 wt`)).out)).toContain("pnpm after-merge");
     expect(reason(hook(call(`bash ${SP}/oddaj.sh wt t o.md`)).out)).toContain("pnpm handoff");
     expect(reason(hook(call(`bash ${SP}/oddaj-wiele.sh "1|a|b"`)).out)).toContain("--refresh");
-    for (const c of ["pnpm handoff wt t o.md", "ls tools/orkiestracja/scal.sh", `cat ${SP}/scal.sh.przed-1912`, "git status"]) {
+    const holds = [`pnpm state --hold 1903 "NIE PRZYJĘTE: G-1517"`, "pnpm state --release 1903", `pnpm state --holds-file ${SP}/wstrzymane.txt --hold 1 x`, "pnpm handoff --keep-body wt t o.md"];
+    for (const c of ["pnpm handoff wt t o.md", "ls tools/orkiestracja/scal.sh", `cat ${SP}/scal.sh.przed-1912`, "git status", ...holds]) {
       expect(hook(call(c)), c).toEqual({ status: 0, out: null });
     }
   });

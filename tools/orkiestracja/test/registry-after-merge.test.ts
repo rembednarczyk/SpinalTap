@@ -205,9 +205,29 @@ describe("after-merge.sh", () => {
     expect(r.status).toBe(8);
     const lines = r.stdout.trimEnd().split("\n");
     expect(lines[2]).toBe("after-merge: main do 2 PR-ów z --refresh");
-    expect(lines[3]).toBe(`  #50: handoff: PR #50 sha ${git(wt2, "rev-parse", "HEAD")} gałąź feat/y (PR istniejący; scalenie main: nie trzeba; indeks: bez zmian)`);
+    expect(lines[3]).toBe(`  #50: handoff: PR #50 sha ${git(wt2, "rev-parse", "HEAD")} gałąź feat/y (PR istniejący; scalenie main: nie trzeba; indeks: bez zmian; opis: zachowany (--keep-body))`);
     expect(lines[4]).toMatch(/^ {2}#51: BŁĄD kod 2: handoff: brak worktree /);
     expect(git(fx.origin, "rev-parse", "refs/heads/feat/y")).toBe(git(wt2, "rev-parse", "HEAD"));
+  });
+
+  it("refuses a held PR with code 10 before any step, and --refresh skips a held PR instead of pushing its fixes (19.12)", () => {
+    const fx = registry();
+    github(fx, [[42, "ten"], [50, "Y"]], ["packages/sim/src/b.ts"]);
+    const holds = fx.env.ORKIESTRACJA_WSTRZYMANE;
+    writeFileSync(holds, "42|NIE PRZYJĘTE: wiszą|19.12 21:00 UTC\n");
+    const held = after(fx, ["--registry", fx.reg, "42", fx.wt, "G-1460"]);
+    expect(held.status).toBe(10);
+    expect(held.stdout).toBe("");
+    expect(held.stderr).toContain("after-merge: PR #42 wstrzymany: NIE PRZYJĘTE: wiszą (od 19.12 21:00 UTC)");
+    expect(held.stderr).toContain("after-merge: zostało: scalenie rejestr noc odświeżenie main");
+    expect(calls(fx)).toEqual([]);
+    expect(readFileSync(join(fx.reg, "docs/glitches-archiwum.md"), "utf8")).toBe("G-1470 stary\n");
+    writeFileSync(holds, "50|NIE PRZYJĘTE: inne|19.12 21:00 UTC\n");
+    const map = join(fx.root, "mapa.txt");
+    writeFileSync(map, `50|${join(fx.root, "brak")}|${fx.body}\n`);
+    const r = after(fx, ["--refresh=50", "--map", map, "42", fx.wt]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.trimEnd().split("\n").slice(-1)).toEqual(["  #50: pominięty, wstrzymany: NIE PRZYJĘTE: inne"]);
   });
 
   it("keeps the output to 10 lines however many PRs --refresh lists", () => {
