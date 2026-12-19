@@ -81,9 +81,15 @@ describe("giving way to the body of crossing traffic, the two placed by hand (G-
 
   // The crossing holds neither; their bodies meet 2.2 m ahead of the car (seed 1, 50 s after 8:00).
   // Without the rule neither gave way.
-  // Where they were: the car 279.69-280.45 m along Turystyczna's lane, the trolleybus 163.74-164.82 m along Mełgiewska's.
+  // Where they were: the car 279.69-280.45 m along Turystyczna's lane, the trolleybus 163.74-164.82 m along Mełgiewska's
+  // (before it came in from Aleja Andersa).
+  // Which of the two goes first is sensitive to where `bodiesAhead`'s 1 m steps lie on each route (G-768): the trolleybus
+  // line coming in from Aleja Andersa (G-1630) moved them by 0.5 m, the two bodies met within `HOLD` of each other from
+  // there, and the car gave way by the lower id instead (G-1458, 1.18 m/s). The first case was placed again on the new
+  // lanes (car 279.78 m, trolleybus 281.535 m): with either route's steps moved by up to 0.5 m either way the rule still
+  // decides, as the crossing read of their bodies puts the trolleybus 0.52-1.44 m farther from where they meet.
   it.each([
-    [2466.155, 245.185, 1.36, 2454.045, 245.666, 2.17],
+    [2466.128, 245.099, 1.36, 2455.16, 245.002, 2.17],
     [2466.093, 244.985, 1.7, 2454.303, 245.477, 2.5],
     [2465.929, 244.46, 2.36, 2454.968, 245.109, 3.17],
   ])("a car at (%f; %f) on Turystyczna gives way to a trolleybus's body crossing its way, which goes on", (x, z, v, bx, bz, busV) => {
