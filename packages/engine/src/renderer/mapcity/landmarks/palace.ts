@@ -6,7 +6,7 @@ import { courseAndKeystones, rustication } from "./classicist";
 import { alongWall } from "./elevation";
 import { SWATCH, archPanel, onWall, panel, shownWalls, solid } from "./kit";
 import type { LandmarkFrame } from "./landmark-frame";
-import { type PorticoOn, porticoOn, risalitOf } from "./portico";
+import { type BalconyBox, type PorticoOn, balconyBoxes, porticoOn, risalitOf } from "./portico";
 import type { PalaceFront, WindowHead } from "./recipes";
 
 /**
@@ -150,4 +150,16 @@ export const palaceFront = (sink: MeshSink, f: LandmarkFrame, pf: PalaceFront, c
     mainDoor(sink, po.w, u, groundY(at.x, at.z), trim, meta);
   }
   return course;
+};
+
+/**
+ * The boxes of the balconies over the portico `planNearLandmark` draws on a landmark's tier: a
+ * palace front's with its string course, a tier's own portico's (the glitch scan's `prop-in-balcony`).
+ */
+export const porticoBalconies = (f: LandmarkFrame): BalconyBox[] => {
+  const t = f.landmark.part.tier;
+  const po = porticoOn(f);
+  if (!po) return [];
+  const floors = [...(t.palace && palaceRows(f, t.palace).course !== null ? [balconyFloor(f, t.palace)] : []), ...(t.portico ? [t.portico.floor] : [])];
+  return floors.flatMap((y) => balconyBoxes(po, y));
 };
