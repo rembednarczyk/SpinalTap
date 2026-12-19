@@ -5076,8 +5076,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1675 Skan: kolor narysowany niezgodny z kolorem i materiałem z OSM (uogólnienie green-wall-plastered i brick-plastered)
 - Ważność: S4 · Zasięg: Wszystkie budynki i części z building:colour (38), roof:colour (23), building:material (6), roof:material (11) w data/osm; dziś kontrole tylko dla cegły w tynku (G-244) i zielonej miedzi w tynku (G-272, #1892), obie czytają wyłącznie frame.style.plaster
 - Opis: Decyzja użytkownika 19.12 (uogólnić strażnika). Jedna kontrola osm-colour-drawn: kolor podany w OSM (ściany, dach) porównany z kolorem, który gra rysuje na ścianach, strefach upper, dachu i hełmach z przepisów zabytków, odległością ΔE w CIELAB (próg do ustalenia z rozkładu, start 25); materiał daje rodzinę kolorów (brick czerwono-brązowa, roof_tiles czerwona lub brązowa, metal szara albo zielona patyna, stone); wartości nieczytelne (np. roof:colour=ciemny) jako osobny rodzaj. brick-plastered i green-wall-plastered zostają jako przypadki szczególne w teście. Kolejka: feature-builder po G-1672.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools (glitch-scan)
+- cafe68ad: osm-colour-drawn i osm-colour-unreadable (CIEDE2000, progi 25 i 12); brick-plastered i green-wall-plastered jako przypadki szczególne. Klucze w G-1685 i G-1686. Poboczne: 49 elementów ma tagi, rysowanych 28 (z 18 sklepów #DBC6AF na Podwalu gra ma 3); docs/topografia.md wymienia stare nazwy kontroli.
 
 ### G-1676 Przesunięte szczeliny krawężnika, chodnika i pasa gruntu po podziale dotykających się pierścieni (#1881)
 - Ważność: S4 · Zasięg: 37 miejsc w 8 rodzajach skanu (kerb-gap-bare, ground-strip-gap, sidewalk-gap, sidewalk-width-jump, bare-on-cover, landuse-bare, kerb-jag, sidewalk-step) na Krakowskim, Podzamczu, Niecałej, Czechówce, Nabrzeżu, Podwalu i Chopinie; w tych samych rodzajach ubyło 49 miejsc
@@ -5142,6 +5143,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie
 - Pakiet właściciela: packages/engine (renderer)
 - Poprawki b3f02eda i 43034132 w PR #1894: plama i snop wzdłuż spadku z heightAt (poza mostami), MIN_ON 3 s, auto nowe w widoku bez rozruchu. Czeka na ponowną weryfikację.
+
+### G-1685 Dach rysowany niezgodnie z roof:colour i roof:material z OSM (18 miejsc, importer pomija roof:colour)
+- Ważność: S4 · Zasięg: 17 kluczy, 18 znalezisk: Stare Miasto (Trybunał, Wieża Trynitarska, Baszta, Bazylika św. Stanisława, Archikatedra), Krakowskie, Podzamcze (Donżon), Podwale
+- Opis: Skan osm-colour-drawn (G-1675, CIEDE2000 próg 25, rodzina materiału próg 12) zgłasza wyłącznie dachy: importer bierze tylko building:colour i building:material, roof:colour nie trafia do gry. Przykłady: Archikatedra green w dachówce (53), Donżon beige w ciemnej blasze (69), Bazylika roof_tiles w patynie (40). Dodane części Archikatedry z corrections-katedra.ts nie są sprawdzane (ownTags nie widzi dodanych obszarów). Przed naprawą ustalić, czy OSM ma rację (kurator, ortofoto).
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import), packages/sim content zabytków
+- Klucze skanu: osm-colour-drawn krakowskie-2-0 415,-79; osm-colour-drawn krakowskie-2-0 416,-70; osm-colour-drawn podwale-0-0 898,-225; osm-colour-drawn podzamcze-1-0 893,215; osm-colour-drawn stare-miasto-0-0 586,-147; osm-colour-drawn stare-miasto-0-0 513,-143; osm-colour-drawn stare-miasto-0-0 473,-91; osm-colour-drawn stare-miasto-0-0 478,-89; osm-colour-drawn stare-miasto-0-0 582,-61; osm-colour-drawn stare-miasto-1-0 634,-184; osm-colour-drawn stare-miasto-1-0 631,-183; osm-colour-drawn stare-miasto-1-0 736,-61; osm-colour-drawn stare-miasto-1-0 716,-60; osm-colour-drawn stare-miasto-1-0 731,-56; osm-colour-drawn stare-miasto-1-0 735,-50; osm-colour-drawn stare-miasto-1-0 729,-46; osm-colour-drawn stare-miasto-1-0 752,-44
+
+### G-1686 Nieczytelny roof:colour=ciemny w OSM (w375214403, Czechówka)
+- Ważność: S4 · Zasięg: 1 klucz: czechowka-0-2 193,722
+- Opis: Skan osm-colour-unreadable (G-1675): wartość roof:colour nie jest nazwą CSS ani hex. Do korekty danych (korekta lokalna albo zgłoszenie do OSM) z kolorem z ortofoto.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+- Klucze skanu: osm-colour-unreadable czechowka-0-2 193,722
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
