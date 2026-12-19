@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type VehicleModel, hm } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, projectOn } from "../src/content/traffic";
-import { halfSize, lanePose, timetable, vehiclePlan } from "../src/world/traffic";
+import { halfSize, lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 
 /**
@@ -135,4 +135,65 @@ describe("a trolleybus and a van of the lane beside it on Andersa's bend (G-1640
     expect(went0, `the bus went ${went0.toFixed(1)} m`).toBeGreaterThan(10);
     expect(went1, `the van went ${went1.toFixed(1)} m`).toBeGreaterThan(5);
   }, 120_000);
+});
+
+/**
+ * Only one of the lane beside that stands giving way to its body is passed over (G-1640, G-1597): one stood there for
+ * anything else, in its way, is the vehicle ahead, and it keeps its distance behind it (G-1646). Where Aleja Andersa's
+ * lane 0 runs into the lane on to Rondo Cybulskiego, a car of that lane comes up at 10 m/s behind a car stood at the end
+ * of Andersa's (a fright holds it, so it gives way to nobody). Read as standing for its body, the one would be passed
+ * over as the vehicle ahead and only the bodies' rule would stop the other, 0.4-1.2 m off it instead of 3 m.
+ */
+describe("a car stood at the end of Andersa's lane, in the way of one of the lane it runs into (G-1646)", () => {
+  const andersa = routeOf((id) => id === "Aleja Władysława Andersa#nabrzeze-0-1.0:0");
+
+  /** How far apart two footprints are (m; negative: they overlap), along the axis that parts them most. */
+  const apart = (a: Car, b: Car): number => {
+    const boxes = [a, b].map((v) => ({ x: v.position.x, z: v.position.z, yaw: v.yaw, ...v.vehicle.half }));
+    return Math.max(
+      ...boxes.flatMap((o) => [o.yaw, o.yaw + Math.PI / 2]).map((axis) => {
+        const [ax, az] = [Math.sin(axis), Math.cos(axis)];
+        const [p, q] = boxes.map((o) => {
+          const c = o.x * ax + o.z * az;
+          const r = o.l * Math.abs(Math.sin(o.yaw) * ax + Math.cos(o.yaw) * az) + o.w * Math.abs(Math.cos(o.yaw) * ax - Math.sin(o.yaw) * az);
+          return [c - r, c + r] as const;
+        });
+        return Math.max(q![0] - p![1], p![0] - q![1]);
+      }),
+    );
+  };
+
+  it.each([0.5, 3])("stood %f m short of its lane's end: the one coming stops at least 2 m off it", (short) => {
+    const lane = TRAFFIC_ROUTES[andersa]!;
+    expect(lane?.then, "Andersa's lane 0 runs on into another").toBeDefined();
+    const seed = 3;
+    const sim = Simulation.create({ seed, crowd: "off", traffic: "high" });
+    const now = Math.floor((sim.clock.seconds % 86400) / 60);
+    sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+    sim.step();
+    teleportPlayer(sim, ground(2401, 257), 0);
+    for (let i = 0; i < 12; i++) sim.step();
+    // Two of the street's cars, each one the hour's count keeps on the lane it is put on; nobody else.
+    const into = lane.then!.route;
+    const kept = (route: number) => vehicleCount(seed, route, "high", sim.clock);
+    const stood = cars(sim).find((c) => !c.vehicle.patrol && c.vehicle.index < kept(andersa))!;
+    const coming = cars(sim).find((c) => c !== stood && !c.vehicle.patrol && c.vehicle.index < kept(into))!;
+    const others = () => cars(sim).filter((c) => c !== stood && c !== coming);
+    // Guests keep no timetable: neither jumps back onto one.
+    const place = (c: Car, route: number, s: number, v: number) => {
+      const p = lanePose(TRAFFIC_ROUTES[route]!, s);
+      Object.assign(c.vehicle, { route, s, v, aside: 0, guest: true, panic: v === 0 ? { kind: "stop", left: 1e6 } : null });
+      [c.position, c.yaw] = [{ ...c.position, x: p.x, z: p.z }, p.yaw];
+    };
+    place(stood, andersa, lane.length - short, 0);
+    place(coming, into, lane.then!.s - 35, 10);
+    let least = Infinity;
+    for (let t = 0; t < 60 * 6; t++) {
+      for (const c of others()) sim.world.remove(c);
+      sim.step();
+      least = Math.min(least, apart(stood, coming));
+    }
+    expect(coming.vehicle.v, "it stopped").toBe(0);
+    expect(least, "closest the two came (m)").toBeGreaterThan(2);
+  });
 });
