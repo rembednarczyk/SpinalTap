@@ -78,15 +78,18 @@ describe("the import's heights", () => {
 
   it.each([
     // The curator's examples (G-601): Cicha 6 about 7 m, Cicha 8 about 17.5 m, XVI LO about 6 m too low.
-    ["Cicha 6", "w55897094", -208, 135],
-    ["Cicha 8", "w55897093", -203, 150],
-    ["XVI LO, Bernardyńska 14", "w66330436", 464, -287],
-  ])("%s: from the tags' guess to LoD1", (_, id, x, z) => {
+    // Cicha 6 and 8 stood cut at the map's edge until Chopina's import brought the rest of their outlines.
+    ["Cicha 6", "w55897094", -208, 135, false],
+    ["Cicha 8", "w55897093", -203, 150, false],
+    ["XVI LO, Bernardyńska 14", "w66330436", 464, -287, true],
+  ])("%s: from the tags' guess to LoD1", (_, id, x, z, cut) => {
     const before = built(id, x, z);
     const after = built(id, x, z, inputs.lod1);
     // Cut at the map's edge (G-556): LoD1 holds the whole building, matched by the map's whole outline.
     const whole = areas.find((a) => a.id === id)!.ring;
-    expect(footprint(worldRing(after)).area).toBeLessThan(footprint(whole).area * 0.8);
+    const share = footprint(worldRing(after)).area / footprint(whole).area;
+    if (cut) expect(share).toBeLessThan(0.8);
+    else expect(share).toBeGreaterThan(0.95);
     const m = lod1Match(index, whole)!.lod1.height;
     expect(Math.abs(before.height + (before.roof ?? 0) / 2 - m)).toBeGreaterThan(3);
     expect(after.source).toBe("lod1");
