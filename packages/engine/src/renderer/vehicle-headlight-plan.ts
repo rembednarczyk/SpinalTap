@@ -52,6 +52,8 @@ export interface LitCar {
   readonly lamps: readonly HeadLamp[];
   readonly width: number;
   readonly level: number;
+  /** The road's grade ahead of it, eased (`gradeOf`, `easeGrade`); level without. */
+  readonly grade?: number;
 }
 
 /** A beam's cone: sides round it, its rings along it (0 at the glass .. 1 at its end) and its radius at the glass over the end's. */
@@ -120,8 +122,11 @@ const scaleOf = (width: number): number => Math.min(SCALE_MAX, Math.max(SCALE_MI
 
 type Vec = [number, number, number];
 
-/** The road's height at (x, z), null where it is not known (the map city's terrain, `MapCity.heightAt`). */
-export type GroundAt = (x: number, z: number) => number | null;
+/**
+ * The road's height at (x, z) for a car at height `near`, null where it is not known: the map city's terrain and its
+ * bridges' decks (`MapCity.roadHeightAt`).
+ */
+export type GroundAt = (x: number, z: number, near: number) => number | null;
 
 /** How far over the road a beam's underside is laid (m), and a pool. */
 const BEAM_FLOOR = 0.02;
@@ -131,16 +136,23 @@ const GRADE_AHEAD = 12;
 const GRADE_MATCH = 0.5;
 const GRADE_MAX = 0.3;
 
+/** How fast a car's grade follows the road's (s): a change of what it is read off (a deck's end, the map's edge) eases in. */
+export const GRADE_EASE = 0.4;
+
+/** A car's grade `dt` seconds on towards the road's `target`; null `dt` (the reference frame, a car new in view): at once. */
+export const easeGrade = (grade: number, target: number, dt: number | null): number =>
+  dt === null ? target : grade + (target - grade) * (1 - Math.exp(-Math.max(0, dt) / GRADE_EASE));
+
 /**
  * The road's grade ahead of a car (rise over run): off the ground under it and `GRADE_AHEAD` on, when the ground under it
- * is its road (on a bridge's deck the terrain lies far below: none); else its own tilt (a car with physics, nose up for
+ * is its road (`groundAt` reads a bridge's deck, not the valley under it); else its own tilt (a car with physics, nose up for
  * a negative pitch); else level.
  */
 export const gradeOf = (t: Transform, groundAt: GroundAt | null): number => {
   const s = Math.sin(t.yaw);
   const c = Math.cos(t.yaw);
-  const here = groundAt?.(t.position.x, t.position.z) ?? null;
-  const there = groundAt?.(t.position.x + s * GRADE_AHEAD, t.position.z + c * GRADE_AHEAD) ?? null;
+  const here = groundAt?.(t.position.x, t.position.z, t.position.y) ?? null;
+  const there = groundAt?.(t.position.x + s * GRADE_AHEAD, t.position.z + c * GRADE_AHEAD, t.position.y) ?? null;
   const g = here !== null && there !== null && Math.abs(here - t.position.y) <= GRADE_MATCH ? (there - here) / GRADE_AHEAD : t.tilt ? Math.tan(-t.tilt.pitch) : 0;
   return Math.max(-GRADE_MAX, Math.min(GRADE_MAX, g));
 };
@@ -206,7 +218,7 @@ const putQuad = (out: HeadlightBuffers, v: number, at: Vec, x: Vec, z: Vec, k: n
  * Writes the beams, pools and glares of `cars` (each with its lamps and level) seen from `eye` into `out`, two lamps a
  * car; the places of `cars.length` up to `drawn` (the cars drawn before) fold to a point. Returns how many cars.
  */
-export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: number; z: number }, out: HeadlightBuffers, drawn = 0, groundAt: GroundAt | null = null): number => {
+export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: number; z: number }, out: HeadlightBuffers, drawn = 0): number => {
   const room = out.positions.length / 3 / VERTS_PER_CAR;
   const n = Math.min(cars.length, room);
   for (let i = 0; i < n; i++) {
@@ -218,7 +230,7 @@ export const writeHeadlights = (cars: readonly LitCar[], eye: { x: number; y: nu
     const c = Math.cos(t.yaw);
     const right: Vec = [c, 0, -s];
     // Along the road's grade ahead (G-1684), a little down from it.
-    const grade = gradeOf(t, groundAt);
+    const grade = car.grade ?? 0;
     const road = (p: Vec): number => t.position.y + grade * ((p[0] - t.position.x) * s + (p[2] - t.position.z) * c);
     const aim = Math.atan(grade) - BEAM_PITCH;
     const fwd: Vec = [s * Math.cos(aim), Math.sin(aim), c * Math.cos(aim)];

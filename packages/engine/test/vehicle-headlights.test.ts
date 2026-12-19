@@ -8,8 +8,9 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
-import { BEAM_LENGTH, BEAM_PITCH, BEAM_RADIUS, HEADLIGHT_CARS, POOL_AHEAD, POOL_LENGTH, VERTS_PER_CAR, headlightBuffers, writeHeadlights } from "../src/renderer/vehicle-headlight-plan";
-import { HEADLIGHT_LIGHT_KEY } from "../src/renderer/vehicle-headlights";
+import { Decks, roadHeight } from "../src/renderer/mapcity/deck-plan";
+import { BEAM_LENGTH, BEAM_PITCH, BEAM_RADIUS, type GroundAt, HEADLIGHT_CARS, POOL_AHEAD, POOL_LENGTH, VERTS_PER_CAR, gradeOf, headlightBuffers, writeHeadlights } from "../src/renderer/vehicle-headlight-plan";
+import { HEADLIGHT_LIGHT_KEY, VehicleHeadlights } from "../src/renderer/vehicle-headlights";
 import { streetVehicles } from "../src/renderer/vehicle-views";
 
 /**
@@ -132,16 +133,63 @@ describe("the cars' headlights", () => {
     expect(px).toBeCloseTo(12 + POOL_AHEAD);
     expect(py).toBeLessThan(0.1);
     // Up a 10% grade read off the ground: the pool's far edge 1.2 m over its near one, the beam aimed up it, still over it.
-    writeHeadlights([car], { x: 0, y: 2, z: 0 }, out, 2, (x) => (x - 10) * 0.1);
+    writeHeadlights([{ ...car, grade: gradeOf(car.transform, (x) => (x - 10) * 0.1) }], { x: 0, y: 2, z: 0 }, out, 2);
     const corner = (i: number) => p(2 * 72 + i);
     expect(corner(2)[1]! - corner(1)[1]!).toBeCloseTo(POOL_LENGTH * 0.1);
     expect(corner(1)[1]).toBeCloseTo((corner(1)[0]! - 10) * 0.1 + 0.04);
     for (let v = 0; v < 72; v++) expect(p(v)[1]! - (p(v)[0]! - 10) * 0.1).toBeGreaterThanOrEqual(0.02 - 1e-6);
     // On a bridge (the terrain far below): level.
-    writeHeadlights([car], { x: 0, y: 2, z: 0 }, out, 2, () => -20);
-    expect(corner(2)[1]).toBeCloseTo(0.04);
+    expect(gradeOf(car.transform, () => -20)).toBe(0);
     // One car the next frame: the second folds to a point.
     expect(writeHeadlights([car], { x: 0, y: 2, z: 0 }, out, 2)).toBe(1);
     expect(out.positions.subarray(VERTS_PER_CAR * 3).every((v) => v === 0)).toBe(true);
+  });
+});
+
+/**
+ * A car driving north (+z) at 14 m/s in steps of 0.25 m, by night, past `road` (its height under the car, `surface`
+ * where its lights must stay over it): its pool's corners and beams each step, and the pool's rise along it (its grade).
+ */
+const drive = (road: (z: number) => number, groundAt: GroundAt, surface: (z: number) => number | null, from: number, to: number) => {
+  const lights = new VehicleHeadlights(new Scene(new NullEngine()), 1, null, null);
+  lights.setDaylight(0);
+  const out = lights.vertices;
+  const p = (v: number) => [out.positions[v * 3]!, out.positions[v * 3 + 1]!, out.positions[v * 3 + 2]!] as const;
+  const grades: number[] = [];
+  let under = 0;
+  for (let z = from; z <= to; z += 0.25) {
+    const transform = { position: { x: 0, y: road(z), z }, yaw: 0, pitch: 0, speed: 14 };
+    lights.update([{ id: 7, transform, lamps: [{ x: -0.6, y: 0.65, z: 2 }, { x: 0.6, y: 0.65, z: 2 }], width: 1.82 }], {
+      eye: { x: 0, y: 3, z: z - 6 }, dt: z === from ? null : 0.25 / 14, max: 1, reach: 90, fog: 0, groundAt, chased: null, indoors: false,
+    });
+    // The pool's corners (2 × 72 on) and every vertex of both beams over the surface where it is known.
+    for (let v = 0; v < 2 * 72 + 4; v++) {
+      const [, y, vz] = p(v);
+      const h = surface(vz);
+      if (h !== null && y < h + 0.02 - 1e-6) under++;
+    }
+    grades.push((p(2 * 72 + 2)[1] - p(2 * 72 + 1)[1]) / POOL_LENGTH);
+  }
+  const steps = grades.slice(1).map((g, i) => Math.abs(g - grades[i]!));
+  return { under, jump: Math.max(...steps) };
+};
+
+describe("the cars' headlights on a bridge's approach and at the map's edge (G-1684)", () => {
+  it("keeps the pool and the beams over a level deck whose terrain falls away under it, without a jump", () => {
+    // A level deck from its abutment at z 2 on; the valley under it falls 6 m over z 2..10.
+    const decks = new Decks();
+    decks.add(1, [{ x: -6, z: 2 }, { x: 6, z: 2 }, { x: 6, z: 60 }, { x: -6, z: 60 }], { a: { x: 0, y: 0, z: 2 }, b: { x: 0, y: 0, z: 60 } });
+    const terrain = (_x: number, z: number) => (z < 2 ? 0 : -6 * Math.min(1, (z - 2) / 8));
+    // The road the car drives (the simulation's: the deck where there is one) is level at 0 all the way.
+    const { under, jump } = drive(() => 0, roadHeight(decks, terrain), () => 0, -10, 8);
+    expect(under, "vertices under the deck").toBe(0);
+    expect(jump).toBeLessThan(0.01);
+  });
+
+  it("eases the grade where the map's terrain ends (null) instead of jumping to level", () => {
+    // Up a 10% grade; past z 5 the map knows no ground.
+    const slope = (z: number) => 0.1 * z;
+    const { jump } = drive(slope, (_x, z) => (z > 5 ? null : slope(z)), (z) => (z > 5 ? null : slope(z)), -20, 10);
+    expect(jump).toBeLessThan(0.01);
   });
 });

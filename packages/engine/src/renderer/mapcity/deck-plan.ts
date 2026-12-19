@@ -84,6 +84,21 @@ export class Decks {
 }
 
 /**
+ * The road a thing at height `near` drives on at (x, z): the deck there within DECK_HEADROOM over `near` (a car on a
+ * bridge, not one under it) or the terrain, whichever is nearer `near`; null where neither is known. The cars' headlights
+ * read the grade of the road ahead by it (ADR-0134): off the terrain alone the abutment's valley pulled their pools
+ * under the deck (G-1684). The simulation drives its cars on the decks alike (`roadHeightAt` in `world/drive-surface.ts`).
+ */
+export const roadHeight =
+  (decks: Decks, terrain: (x: number, z: number) => number | null) =>
+  (x: number, z: number, near: number): number | null => {
+    const deck = decks.heightAt(x, z, near);
+    const ground = terrain(x, z);
+    if (deck === null || ground === null) return deck ?? ground;
+    return Math.abs(deck - near) <= Math.abs(ground - near) ? deck : ground;
+  };
+
+/**
  * The fascia along the edges of a deck piece that look out over the valley (no other deck beyond
  * them). With the `terrain`, it is thinner over a way under the bridge.
  */

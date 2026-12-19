@@ -1,6 +1,6 @@
 import type { EntityId, GroundSurface, RoadMarkingKind, Vec3, ViewDescriptor } from "@seki/core";
 import type { AcrossAt } from "./canyon-plan";
-import { type DeckAxis, Decks, deckHeight } from "./deck-plan";
+import { type DeckAxis, Decks, deckHeight, roadHeight } from "./deck-plan";
 import type { MapBuilding } from "./facade-frame";
 import { DRAPE_GRID, type HeightAt } from "./ground-plan";
 import type { LandmarkPart } from "./landmarks";
@@ -105,6 +105,9 @@ export class MapEntries {
   heightAt(x: number, z: number): number | null {
     return this.terrains.heightAt(x, z);
   }
+
+  /** The road at (x, z) for a thing at height `near`: a bridge's deck or the terrain (`roadHeight`, ADR-0134). */
+  readonly roadHeightAt = roadHeight(this.decks, (x, z) => this.heightAt(x, z));
 
   /** The terrain under a ground entry: the chunk's, or the entry's own height outside every terrain. */
   terrainOf(g: GroundEntry): HeightAt {
