@@ -10,6 +10,7 @@ import { oneway } from "../../osm-import/src/markings.ts";
 import { type OsmData, type Tags } from "../../osm-import/src/osm.ts";
 import { roadWidth } from "../../osm-import/src/street-section.ts";
 import { type BdotWay, bdotWays } from "../../osm-import/src/streets/bdot-ways.ts";
+import { type SidewalkIndex, sidewalkIndex } from "../../osm-import/src/sidewalk-index.ts";
 import { graphDistricts } from "../../osm-import/src/streets/graph-bands.ts";
 
 /**
@@ -195,10 +196,13 @@ export const staticCarsOnLane = (cars: readonly StaticCar[], world: LaneWorld): 
 export const cityLaneWorld = (osm: OsmData): LaneWorld => {
   const features = withoutReplaced(extractFeatures(osm));
   const mapped = new Map(features.lines.map((l) => [l.id, l.tags]));
+  const lines = features.lines.map((l) => correctedLine(l));
+  // The kerbs end short of the map's sidewalks as the import's (G-1350): all of them, not the ways by a car alone.
+  let sidewalks: SidewalkIndex | undefined;
   return {
-    lines: features.lines.map((l) => correctedLine(l)),
+    lines,
     areas: [...features.areas, ...ADDED_AREAS.map((a) => ({ id: a.id, osmId: 0, tags: a.tags, ring: a.ring, holes: 0 }))],
-    bdot: (ways) => bdotWays(ways, graphDistricts(), mapped),
+    bdot: (ways) => bdotWays(ways, graphDistricts(), mapped, (sidewalks ??= sidewalkIndex(lines))),
     carFree: isCarFree,
   };
 };

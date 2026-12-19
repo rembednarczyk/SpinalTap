@@ -5,8 +5,9 @@
  */
 import { type Line } from "./features.ts";
 import { type Pt } from "./geometry.ts";
-import { roadWidth } from "./ground.ts";
-import { type KerbSample, fitLanes } from "./lane-fit.ts";
+import { MIN_FITTED, roadWidth } from "./ground.ts";
+import { type KerbSample, MIN_LANE, fitLanes } from "./lane-fit.ts";
+import { oneway } from "./markings.ts";
 import { type Tags } from "./osm.ts";
 
 /** `plain`: a point of a footway without `footway=sidewalk` (`kerb` reads it on a street's side tagged `separate`). */
@@ -34,6 +35,16 @@ const samplesAlong = (line: readonly Pt[], step: number): (Pt & { tx: number; tz
 const KERB_MARGIN = 0.5;
 /** A street side's mapped sidewalk counts as running along it over this many samples (2 m apart) and more. */
 const MIN_KERB_SAMPLES = 5;
+/** How far past a measured kerb a mapped sidewalk's axis is read (m): a sidewalk 3 m wide and its kerb, as `along-footways.ts`. */
+const MEASURED_BEYOND = 3;
+
+/** A carriageway as measured: its width and how far left of the way's line its own line lies (m), as `BdotWay`. */
+export interface Measure {
+  readonly width: number;
+  readonly offset: number;
+}
+
+const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
 /**
  * Whether a footway without `footway=sidewalk` is a street's sidewalk where that street's side
@@ -76,8 +87,7 @@ export const sidewalkIndex = (lines: readonly Line[]) => {
    * mapped sidewalks running along it (parallel, beside it) with their axis on its carriageway by
    * type; a plain footway counts on the sides `plain` says.
    */
-  const kerbSamples = (road: Line, plain: readonly [boolean, boolean]): KerbSample[] => {
-    const reach = roadWidth(road.tags) / 2;
+  const kerbSamples = (road: Line, plain: readonly [boolean, boolean], reach = roadWidth(road.tags) / 2): KerbSample[] => {
     let at = 0;
     return samplesAlong(road.line, 2).map((p, i, all) => {
       if (i > 0) at += Math.hypot(p.x - all[i - 1]!.x, p.z - all[i - 1]!.z);
@@ -115,6 +125,34 @@ export const sidewalkIndex = (lines: readonly Line[]) => {
       return medians.length > 0 ? Math.min(...medians) : null;
     },
     /**
+     * A street's measured carriageway (BDOT10k's, `bdot-ways.ts`) with a side's kerb `KERB_MARGIN`
+     * short of the sidewalk mapped along it (`kerbSamples`: `footway=sidewalk`, a plain footway on a
+     * side tagged `separate`) where that sidewalk's axis lies on the measured asphalt by `conflict` m
+     * at most (G-1350): the median across, over a third of the street at least, as the street graph
+     * reads a mapped sidewalk (`mappedWalk`). Within the sources' tolerance (ADR-0104 pkt 4) the
+     * sidewalk's place is the map's, and the asphalt over its axis buried it; deeper in, the two
+     * disagree and the measure stays, a conflict for review (as `KERBS_CHECKED`). Null where no kerb
+     * moves, or where the carriageway would end narrower than `MIN_FITTED` or its mapped `lanes`
+     * `MIN_LANE` each, as `fitLanes` keeps them.
+     */
+    measured: (road: Line, m: Measure, conflict: number): Measure | null => {
+      const edges = [m.width / 2 + m.offset, m.width / 2 - m.offset] as const;
+      const samples = kerbSamples(road, separateSides(road.tags), Math.max(...edges) + MEASURED_BEYOND);
+      const kerbs = edges.map((edge, side) => {
+        const at = samples.flatMap((p) => (Number.isFinite(p.kerb[side]) ? [p.kerb[side]!] : []));
+        if (at.length < MIN_KERB_SAMPLES || at.length * 3 < samples.length) return edge;
+        const kerb = median(at);
+        const inside = edge - (kerb + KERB_MARGIN);
+        return inside > 0 && inside <= conflict ? kerb : edge;
+      });
+      const [left, right] = [kerbs[0]!, kerbs[1]!];
+      if (left === edges[0] && right === edges[1]) return null;
+      const lanes = Math.round(Number(road.tags.lanes));
+      const least = Math.max(oneway(road.tags) ? MIN_FITTED.oneway : MIN_FITTED.twoWay, lanes > 0 ? lanes * MIN_LANE : 0);
+      if (left + right < least) return null;
+      return { width: Math.round((left + right) * 10) / 10, offset: Math.round(((left - right) / 2) * 10) / 10 };
+    },
+    /**
      * A street of mapped `lanes` (G-655) fitted side by side and stretch by stretch to its
      * sidewalks and, on a side tagged `separate`, its plain footways (`plainFootway`, `fitLanes`):
      * its carriageway's pieces, or null where none runs along it.
@@ -122,3 +160,5 @@ export const sidewalkIndex = (lines: readonly Line[]) => {
     lanes: (road: Line): Line[] | null => (Number(road.tags.lanes) > 0 ? fitLanes(road, kerbSamples(road, separateSides(road.tags)), MIN_KERB_SAMPLES) : null),
   };
 };
+
+export type SidewalkIndex = ReturnType<typeof sidewalkIndex>;
