@@ -80,7 +80,7 @@ def ease(b, s0, p, a, sev):
     return round(e, 2), ", ".join(why)
 
 
-def active_cards(questions):
+def active_cards(questions, in_pr):
     out = {}
     for gid, num, title, b in blocks("docs/glitches.md"):
         st = field(b, "Status"); s0 = st.lower()
@@ -88,18 +88,29 @@ def active_cards(questions):
             continue
         status, prog = (("pr", 85) if s0.startswith("w pr") else
                         ("doing", 40) if s0.startswith(("w naprawie", "częściowo")) else ("todo", 0))
+        # Numer PR-a: z otwartych PR-ów (tytuł), inaczej z „w PR #NNNN” w statusie.
+        pr = in_pr.get(gid)
+        if not pr and status == "pr":
+            m = re.search(r"#(\d{4})", st)
+            pr = m.group(1) if m else None
+        if pr:
+            status, prog = "pr", 85
         m = re.search(r"S[1-4]", field(b, "Ważność") or st); sev = m.group(0) if m else ""
         pak = field(b, "Pakiet właściciela")
         p, a, at = area_tags(title, pak)
-        tags = ([sev] if sev else []) + [k for k in ("później", "odłożone", "zablokowane") if s0.startswith(k)] + at
+        tags = ([f"PR #{pr}"] if pr else []) + ([sev] if sev else []) + [k for k in ("później", "odłożone", "zablokowane") if s0.startswith(k)] + at
         det = " ".join(x for x in [("Zasięg: " + field(b, "Zasięg")) if field(b, "Zasięg") else "",
                                    ("Pakiet: " + pak) if pak else ""] if x)
         e, why = ease(b, s0, p, a, sev)
-        out.setdefault(f"g{num // BUCKET:02d}", []).append({
-            "id": gid, "kind": "glitch", "title": title[:110], "summary": "Status w rejestrze: " + st[:200],
+        card = {
+            "id": gid, "kind": "glitch", "title": title[:110],
+            "summary": (f"W PR #{pr}. " if pr else "") + "Status w rejestrze: " + st[:200],
             "details": det[:700], "status": status, "tags": tags[:4], "progress": prog,
             "waitingForUser": gid in questions, "question": questions.get(gid, ""),
-            "effort": e, "effortWhy": why})
+            "effort": e, "effortWhy": why}
+        if pr:
+            card["url"] = f"https://github.com/rembednarczyk/spinaltap/pull/{pr}"
+        out.setdefault(f"g{num // BUCKET:02d}", []).append(card)
     return out
 
 
@@ -131,7 +142,7 @@ def pr_cards():
     for line in raw.splitlines():
         n, _, t = line.partition("\t")
         titles[n] = t
-    cards = []
+    cards, in_pr = [], {}
     for line in rows.splitlines():
         m = re.match(r"\|\s*#(\d{4})\s*\|\s*([^|]+?)\s*\|\s*(\w+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|", line)
         if not m:
@@ -139,6 +150,10 @@ def pr_cards():
         n, branch, sha, ci, merge = m.groups()
         title = titles.get(n, branch)
         ids = re.findall(r"G-\d+|ADR-\d+", title)
+        body = subprocess.run(["timeout", "60", "gh", "api", f"repos/rembednarczyk/spinaltap/pulls/{n}", "--jq", ".body"],
+                              capture_output=True, text=True).stdout
+        for g in dict.fromkeys(re.findall(r"G-\d+", title) + re.findall(r"G-\d+", body.split("\n## ")[0] if body else "")):
+            in_pr.setdefault(g, n)
         red = ci.upper().startswith("CZERWONE")
         green = ci.startswith("zielone")
         prog = 95 if green and "clean" in merge else 75 if red else 85
@@ -147,7 +162,7 @@ def pr_cards():
                       "details": f"{branch} @ {sha}; CI: {ci}; scalanie: {merge}", "status": "pr",
                       "tags": tags[:4], "progress": prog, "waitingForUser": False, "question": "",
                       "url": f"https://github.com/rembednarczyk/spinaltap/pull/{n}"})
-    return {"pr": cards}
+    return {"pr": cards}, in_pr
 
 
 def digest(obj):
@@ -168,7 +183,8 @@ def plan():
     qpath = os.path.join(STATE, "questions.json")
     questions = json.load(open(qpath)) if os.path.exists(qpath) else {}
     docs = {}
-    for part in (active_cards(questions), archive_cards(), pr_cards()):
+    prs, in_pr = pr_cards()
+    for part in (active_cards(questions, in_pr), archive_cards(), prs):
         for k, v in part.items():
             docs[k] = {"items": v}
     st = load_state()
