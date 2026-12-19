@@ -329,7 +329,11 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
   const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);
   for (const o of live.values()) {
     if (o === self || outOfReach(self, o, reach, slack)) continue;
+    const [held, by] = [out.allowed, out.player];
     onItsWay(self, o, mine, reach, out);
+    // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming
+    // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.
+    if (out.allowed < held && o.vehicle.route !== st.route && standsForBody(o, self, reach)) [out.allowed, out.player] = [held, by];
     const ox = Math.sin(o.yaw);
     const oz = Math.cos(o.yaw);
     const along = ox * pose.tx + oz * pose.tz;
@@ -646,6 +650,9 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   let lag = st.guest || following(st) ? 0 : tt.s - st.s;
   if (lag > lane.length / 2) lag -= lane.length;
   if (lag < -lane.length / 2) lag += lane.length;
+  // Held up past half its lane it read as that far ahead of its timetable, and stood on where it was, on a crossing too
+  // (G-1597): no car gets far ahead of it (it lands on it, or only hurries after it), so it is that far behind.
+  if (lag < -RESYNC) lag += lane.length;
   if (!st.guest && !following(st) && Math.abs(tt.s - st.s) < ON_TIME) [st.s, lag] = [tt.s, 0];
   // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - TURN_BRAKE && st.s < b) === true;

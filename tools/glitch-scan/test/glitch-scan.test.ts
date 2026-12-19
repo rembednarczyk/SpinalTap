@@ -31,6 +31,7 @@ import { entrancesWithoutDoor } from "./entrance-no-door";
 import { osmBollardLineMissing, osmFurnitureMissing } from "./osm-furniture";
 import { loadBollardLines, loadFurniture } from "../../osm-import/src/furniture.ts";
 import { groundOverSteps } from "./ground-over-steps";
+import { laneDeadEnds } from "./lane-dead-end";
 import { addedGrassOffGreen, addedPavingOnGreen } from "./added-grass";
 import { addedSolidOverWay } from "./added-solid-over-way";
 import { CONTENT_CARS, cityLaneWorld, staticCarsOnLane } from "./static-car-on-lane";
@@ -773,26 +774,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     ),
   /**
    * A car lane (trolleybuses too) that ends inside the map, more than 6 m from its edge, with no
-   * lane starting within 3 m of its end the same way: its vehicles stop there and wait while the
-   * player watches. What is left: the junctions where no other street's lane starts by the end
-   * (it runs on through the junction: a turn off the middle of a lane, after ADR-0055), the short
+   * lane starting within 3 m of its end the same way and none it runs on into right there
+   * (`lane-dead-end.ts`): its vehicles stop there and wait while the player watches. What is
+   * left: the junctions where no other street's lane starts by the end (it runs on through the
+   * junction: a turn off the middle of a lane, after ADR-0055), the short
    * laneless chains (G-022) and the one-way streets running into a pedestrian one (G-024, no car
    * street within a junction's reach).
    */
-  "lane-dead-end": () => {
-    const starts = cars.map((r) => ({ r, p: pointAt(r.points, 0) }));
-    // Alchemia's ramp routes end in the hand-over cabin, or where the city's route they go on with does;
-    // a ring (south of the deptak, T-324) goes on from its end at its own start.
-    return cars.flatMap((r) => {
-      if (r.ownWay) return [];
-      const e0 = pointAt(r.points, 0);
-      if (r.ring && Math.hypot(e0.x - r.points[r.points.length - 1]![0], e0.z - r.points[r.points.length - 1]![1]) < 1e-6) return [];
-      const e = pointAt(r.points, r.length);
-      if (!deepInMap(e.x, e.z, 6)) return [];
-      const met = starts.some(({ r: o, p }) => o !== r && o.use === r.use && Math.hypot(p.x - e.x, p.z - e.z) < 3 && p.tx * e.tx + p.tz * e.tz > 0.5);
-      return met ? [] : [{ at: near(e.x, e.z), what: r.id }];
-    });
-  },
+  "lane-dead-end": () => laneDeadEnds(cars, TRAFFIC_ROUTES, (x, z) => deepInMap(x, z, 6)).map((f) => ({ at: near(f.x, f.z), what: f.route.id })),
   /**
    * A car road too short for a lane between two roads of the same kind and way that have one: a
    * hole in the street where its cars stop at a dead end (a street split by a stray name in OSM).
