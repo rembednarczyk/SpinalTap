@@ -126,6 +126,44 @@ export const restingY = (points: readonly { readonly x: number; readonly z: numb
   return Math.max(Math.min(...ys), Math.max(...ys) - REST_SINK);
 };
 
+/** A plane over the map: its height at a point and its rise per metre along world x and z. */
+export interface SurfacePlane {
+  readonly y: number;
+  readonly gx: number;
+  readonly gz: number;
+}
+
+/** How finely the surface under a laid cloth is read (m): a paving's edge, drawn 4-9 cm over the ground, steps under it. */
+const LAID_STEP = 0.1;
+
+/**
+ * The plane a level-built cloth (a market's blanket of goods) rests on when laid on the surface drawn under it, a
+ * rectangle round (x, z) turned by `yaw` as the furniture is (`turnLocal`), `half` its half width along its x and half
+ * depth along its z (G-1507: on the sloping Plac Zamkowy a level one sank 10-50 cm at its uphill edge). Its slope is
+ * its corners'; its height the mean of theirs, lifted over the highest point of the surface under it that stands over
+ * that (a step of a paving's edge, a hump), so nothing of the cloth is sunk.
+ */
+export const restingPlane = (x: number, z: number, yaw: number, half: { readonly x: number; readonly z: number }): SurfacePlane => {
+  const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
+  const offset = (u: number, w: number) => ({ dx: u * half.x * c + w * half.z * s, dz: -u * half.x * s + w * half.z * c });
+  const at = (u: number, w: number) => {
+    const { dx, dz } = offset(u, w);
+    return surfaceY(x + dx, z + dz);
+  };
+  const [ll, rl, lr, rr] = [at(-1, -1), at(1, -1), at(-1, 1), at(1, 1)];
+  const across = (rl + rr - ll - lr) / (4 * half.x);
+  const along = (lr + rr - ll - rl) / (4 * half.z);
+  const [gx, gz] = [across * c + along * s, -across * s + along * c];
+  const [nu, nw] = [Math.max(1, Math.round((2 * half.x) / LAID_STEP)), Math.max(1, Math.round((2 * half.z) / LAID_STEP))];
+  let y = (ll + rl + lr + rr) / 4;
+  for (let i = 0; i <= nu; i++)
+    for (let j = 0; j <= nw; j++) {
+      const { dx, dz } = offset((2 * i) / nu - 1, (2 * j) / nw - 1);
+      y = Math.max(y, surfaceY(x + dx, z + dz) - gx * dx - gz * dz);
+    }
+  return { y, gx, gz };
+};
+
 const VEHICLES: ReadonlySet<BlockStyle> = new Set<BlockStyle>(["car", "van", "wreck"]);
 
 /**

@@ -15,11 +15,14 @@ from shapes import Model, hashf
 FILE = 'room-detail-zamkowy-props.glb'
 
 
+# The blanket's middle before a stall's counter (the stall's frame): the blanket's own model has its foot there.
+BLANKET_Z = 1.75
+
+
 def stall():
-    """Before and over a stall (its middle at the origin, its counter on the +z side): the festoon between its front
-    posts with its warm bulbs, sagging; a moving blanket 1.6 x 1 m before the counter with phones, earpieces, a
-    cyber eye in its case, a hand's prosthetic, cables in coils, a cardboard price sign; butts and a cup round it
-    (2.4 x 2.3 x 2.4)."""
+    """Over a stall (its middle at the origin, its counter on the +z side): the festoon between its front posts with
+    its warm bulbs, sagging (2.0 x 0.36 x 0.06). It goes with the stall's solid on the ground; what lies before the
+    counter is a model of its own (`blanket`), on the paving drawn over the ground there (G-1503)."""
     m = Model('rd-pz-stall')
     pts = []
     for k in range(11):
@@ -33,7 +36,16 @@ def stall():
         x, y, z = pts[k]
         m.tube((x, y, z), (x, y - 0.06, z), 0.003, 'dark', seg=4)
         m.lathe(x, z, [(0.0, 0.0), (0.025, 0.01), (0.03, 0.04), (0.012, 0.07), (0.0, 0.07)], 'win-warm', seg=8, y0=y - 0.13)
-    z0, z1 = 1.25, 2.25
+    return m
+
+
+def blanket():
+    """Before a stall's counter (its middle at the origin, the counter 1.75 m to -z): a moving blanket 1.6 x 1 m with
+    phones, earpieces, a cyber eye in its case, a hand's prosthetic, cables in coils, a cardboard price sign; butts and
+    a cup round it (2.1 x 0.3 x 1.4). Laid on the drawn paving at its middle, so the goods are not sunk in it."""
+    m = Model('rd-pz-blanket')
+    b = -BLANKET_Z
+    z0, z1 = 1.25 + b, 2.25 + b
     m.box(-0.8, 0.8, 0.0, 0.012, z0, z1, 'fabric-teal')
     for k in range(10):
         x = -0.7 + (k % 5) * 0.3
@@ -56,11 +68,11 @@ def stall():
     for k in range(9):
         a = hashf(k, 1.0) * math.pi
         x = -1.2 + 2.4 * hashf(k, 2.0)
-        z = 0.9 + 1.4 * hashf(k, 3.0)
+        z = 0.9 + 1.4 * hashf(k, 3.0) + b
         if -0.85 < x < 0.85 and z0 < z < z1:
             continue
         m.tube((x, 0.006, z), (x + 0.032 * math.cos(a), 0.006, z + 0.032 * math.sin(a)), 0.0045, 'win-white' if k % 3 else 'fabric-amber', seg=5)
-    m.lathe(1.0, 1.6, [(0.0, 0.0), (0.03, 0.0), (0.04, 0.1), (0.0, 0.1)], 'trim-light', seg=10, y0=0.0)
+    m.lathe(1.0, 1.6 + b, [(0.0, 0.0), (0.03, 0.0), (0.04, 0.1), (0.0, 0.1)], 'trim-light', seg=10, y0=0.0)
     return m
 
 
@@ -76,4 +88,4 @@ def metro_lamp():
     return m
 
 
-MODELS = [stall, metro_lamp]
+MODELS = [stall, metro_lamp, blanket]
