@@ -34,7 +34,7 @@ describe("the skyline's life (ADR-0067 stage 2)", () => {
   it("runs pods along every skybridge: its underside carries the metres from one tower to the other", () => {
     const bridges = layout.rows.flatMap((r) => r.bridges.map((b) => ({ a: r.towers[b.a]!, b: r.towers[b.b]! })));
     const strips = undersides();
-    expect(bridges.length).toBe(88 + 28);
+    expect(bridges.length).toBe(97 + 28);
     expect(strips.length).toBe(bridges.length);
     strips.forEach(({ along }, k) => {
       const { a, b } = bridges[k]!;
@@ -45,7 +45,7 @@ describe("the skyline's life (ADR-0067 stage 2)", () => {
 
   it("gives each bridge its own seed without throwing more dice", () => {
     const seeds = new Set(layout.rows.flatMap((r) => r.bridges.map((b) => bridgeSeed(r.towers[b.a]!, r.towers[b.b]!, b.y))));
-    expect(seeds.size).toBe(88 + 28);
+    expect(seeds.size).toBe(97 + 28);
     for (const s of seeds) expect(s >= 0 && s < 0.9).toBe(true);
     // The bridge bodies and the towers' colours are as before: only the undersides' alpha carries the metres.
     for (let i = 0; i < plan.towers.vertexCount; i++) {
@@ -57,7 +57,7 @@ describe("the skyline's life (ADR-0067 stage 2)", () => {
     const want = layout.rows.filter((r) => r.lod === "body").reduce((n, r) => n + r.towers.reduce((m, t) => m + t.ads, 0), 0);
     let cycling = 0;
     for (let i = 0; i < plan.lights.vertexCount; i++) if (plan.lights.uvs2[i * 2 + 1] === CYCLING_AD) cycling++;
-    expect(want).toBe(47 * 3 + 14 * 2);
+    expect(want).toBe(50 * 3 + 14 * 2);
     expect(cycling).toBe(want * 4);
   });
 
