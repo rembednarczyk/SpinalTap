@@ -28,10 +28,11 @@ czechowka-1-0 477,278
 czechowka-1-0 320,295
 czechowka-1-0 490,321
 czechowka-1-0 497,339
-czechowka-1-1 432,533
-czechowka-1-2 364,651
+czechowka-1-1 433,534
+czechowka-1-2 364,652
+czechowka-1-2 343,690
+czechowka-1-2 344,705
 czechowka-1-2 519,705 *2
-czechowka-1-2 345,706
 czechowka-1-2 511,712
 czechowka-1-2 507,716
 czechowka-1-2 502,720
@@ -256,13 +257,11 @@ podwale-1-0 994,-146
 podwale-1-0 1025,-79
 podwale-1-0 1026,-69
 podwale-1-1 1031,-38
-podwale-1-1 1033,-23
 podwale-1-1 1013,-17
-podwale-1-1 1040,25
+podwale-1-1 1041,30
 podwale-1-1 1042,36
 podwale-1-1 1045,67
-podwale-1-1 1049,96
-podwale-1-1 1049,97
+podwale-1-1 1049,99
 podwale-1-1 1030,100
 podwale-1-1 1050,101
 podwale-1-1 1030,103
@@ -295,7 +294,7 @@ podzamcze-0-1 542,456
 podzamcze-0-1 542,463
 podzamcze-0-1 627,478
 podzamcze-0-1 701,480
-podzamcze-0-1 532,481
+podzamcze-0-1 531,481
 podzamcze-0-1 629,485
 podzamcze-0-1 630,487
 podzamcze-0-1 632,493

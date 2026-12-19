@@ -22,7 +22,7 @@ export interface KerbSample {
 }
 
 /** The narrowest lane a fitted street keeps, metres: as the two of a two-way street (T-063), so the markings paint them all. */
-const MIN_LANE = 2.25;
+export const MIN_LANE = 2.25;
 
 /** A stretch of one side along which a sidewalk runs: its arc lengths and the median reach. */
 interface Run {
