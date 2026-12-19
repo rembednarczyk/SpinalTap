@@ -5,7 +5,7 @@
 {"route":"Lubartowska#podzamcze-0-1.8:bt>Aleja Tysiąclecia#podzamcze-0-0.5:t>Aleja Unii Lubelskiej#podzamcze-2-0.3:t","from":0,"to":74.6156700983788,"at":0,"points":[[745.4417110709244,789.8661477375243],[735.71,765.17],[733.97,760.48],[718.18,720.41]],"stops":[],"turns":[],"arcs":[]},
 {"route":"Lubartowska#podzamcze-0-0.0:0>Lubartowska#podzamcze-0-1.8:f","from":601.3271042900097,"to":676.8745741351344,"at":44,"points":[[722.03,718.91],[749.72,789.2]],"stops":[],"arcs":[]},
 {"route":"Lubartowska#podzamcze-0-0.0:1~Lubartowska#podzamcze-0-0.0:0>Lubartowska#podzamcze-0-1.8:f","from":601.6467241713499,"to":677.1941940164745,"at":91,"points":[[722.03,718.91],[749.72,789.2]],"stops":[],"arcs":[]},
-{"route":"Lubartowska#podzamcze-0-0.0:t>Lubartowska#podzamcze-0-1.8:ft","from":601.3271042900097,"to":676.8745741351344,"at":44,"points":[[722.03,718.91],[749.72,789.2]],"stops":[],"arcs":[]},
+{"route":"Lubartowska#podzamcze-0-0.0:t>Lubartowska#podzamcze-0-1.8:ft","from":601.3271042900097,"to":676.8745741351344,"at":44,"points":[[722.03,718.91],[749.72,789.2]],"stops":[655.2],"arcs":[]},
 {"route":"Szkolna#podzamcze-1-2.1:f","from":0,"to":48.67464080689696,"at":0,"points":[[874.9116182548412,789.8706766929369],[871.63,745.36],[872.1171197253084,741.3462944947729]],"stops":[]},
 {"route":"Szkolna#podzamcze-1-2.1:b","from":0,"to":54.30633536040839,"at":0,"points":[[875.96,735.78],[874.77,745.24],[878.07,789.89]],"stops":[]},
 {"route":"Szkolna#podzamcze-1-1.5:f+Szkolna#podzamcze-1-1.5:b>Czwartek#podzamcze-1-2.2:b","from":0,"to":161.4457292841945,"at":0,"points":[[883.33,737.17],[883.13,733.07],[883.53,726.91],[876.13,642.24],[873.71,633.88],[867.42,618.81],[852.42,580.5]],"stops":[],"turns":[],"arcs":[]},
