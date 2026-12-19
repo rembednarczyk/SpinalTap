@@ -20,6 +20,7 @@ import dress
 import geometry
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+MIN_RADIUS = 0.0005  # no two ring points in one place: degenerate faces crashed Cycles' Embree now and then
 LIMIT = 0.15  # a style moves a proportion by at most 15 % (ADR-0132 pkt 11)
 SIDES = {'C': ('C',), 'LR': ('L', 'R'), 'L': ('L',), 'R': ('R',)}
 
@@ -152,8 +153,10 @@ def profile_of(spec, template, joints, tj, f, fix):
     length, girth = f(spec['group'], 'length'), f(spec['group'], 'girth')
     grow = fix.get('grow_mm', 0.0) / 1000.0
     r = np.array(t['r']) / 1000.0
-    r = np.where(r > 0, np.maximum(r * girth + grow, 0.0), 0.0)
-    return Profile(o, t['d'], t['u'], np.array(t['s']) / 1000.0 * length, np.array(t['c']) / 1000.0 * girth, r)
+    keep = r.max(axis=1) > 0  # a station with no section would pinch the part to a point
+    r = np.maximum(r[keep] * girth + grow, MIN_RADIUS)
+    s, c = np.array(t['s'])[keep] / 1000.0 * length, np.array(t['c'])[keep] / 1000.0 * girth
+    return Profile(o, t['d'], t['u'], s, c, r)
 
 
 def active(parts, style, card, template):

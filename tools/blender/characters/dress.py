@@ -35,7 +35,7 @@ def band_ring(prof, s, c, r, thickness, sector, n_full):
         return [prof.point(s, c, prof.radius(r, x) + thickness, x) for x in a]
     a = arc(sector)
     outer = [prof.point(s, c, prof.radius(r, x) + thickness, x) for x in a]
-    inner = [prof.point(s, c, max(prof.radius(r, x) - 0.002, 0.0), x) for x in a[::-1]]
+    inner = [prof.point(s, c, max(prof.radius(r, x) - 0.002, 0.0005), x) for x in a[::-1]]
     return outer + inner
 
 
