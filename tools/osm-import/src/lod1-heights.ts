@@ -59,6 +59,23 @@ export const lod1Exempt = (b: Candidate, crowned = false): string | undefined =>
   return undefined;
 };
 
+/** The tag a building site of the map keeps where `built-sites.ts` finishes it: LoD1's rule still knows it for a site. */
+export const SITE_TAG = "was:building";
+
+/**
+ * Whether LoD1 2024 caught a building site of the map being built (G-1587): a site (`building=construction`,
+ * as tagged or kept in `SITE_TAG`) whose storeys of the map (`building:levels`) do not fit under LoD1's
+ * `measured` height at `MIN_STOREY` each. Its storeys stand: w1248893204 on Niecała, LoD1 7 m, stood one
+ * storey on its plinth with its top 6.5-15 m under the finished block of four storeys in the surface
+ * model. A site LoD1 shows finished takes LoD1 (Niecała 20a: 13.2 m over four storeys, the surface model's
+ * p90 within 1 m of its top).
+ */
+export const lod1CaughtSite = (tags: Readonly<Record<string, string>>, measured: number): boolean => {
+  if (tags.building !== "construction" && tags[SITE_TAG] !== "construction") return false;
+  const levels = Number(tags["building:levels"]);
+  return levels >= 1 && measured < levels * MIN_STOREY - 1e-9;
+};
+
 type Indexed = Footprint & { readonly lod1: Lod1Building };
 
 /** LoD1 buildings indexed for the footprint match. */
@@ -119,12 +136,20 @@ export const lod1Massing = (
  * building, so the match is on it, the height going to the part on the map. Such a building's foot is the
  * lowest ground of its piece, which may lie below LoD1's foot of the whole (`altitude` the map's anchor): its
  * height then counts from LoD1's foot, so the roof stays where LoD1 has it (T-395, VIVO r5601275: foot 2.7 m
- * under LoD1's 172.1 m on Podwale's side of the slope).
+ * under LoD1's 172.1 m on Podwale's side of the slope). `tags` are the map's: a building site LoD1 caught
+ * being built (`lod1CaughtSite`) keeps its storeys.
  */
-export const withLod1Height = (b: BuildingOut, index: BoxIndex<Indexed> | undefined, crowned: boolean, whole?: readonly Pt[], altitude?: number): BuildingOut => {
+export const withLod1Height = (
+  b: BuildingOut,
+  index: BoxIndex<Indexed> | undefined,
+  crowned: boolean,
+  whole?: readonly Pt[],
+  altitude?: number,
+  tags: Readonly<Record<string, string>> = {},
+): BuildingOut => {
   if (!index || (b.source !== "default" && b.source !== "levels") || lod1Exempt(b, crowned) !== undefined) return b;
   const m = lod1Match(index, whole ?? worldRing(b));
-  if (!m) return b;
+  if (!m || lod1CaughtSite(tags, m.lod1.height)) return b;
   const below = whole && altitude !== undefined ? Math.max(0, m.lod1.ground - altitude - b.y) : 0;
   return { ...b, ...lod1Massing(b, m.lod1.height + below), source: "lod1" };
 };
