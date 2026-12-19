@@ -124,7 +124,7 @@ type Vec = [number, number, number];
 
 /**
  * The road's height at (x, z) for a car at height `near`, null where it is not known: the map city's terrain and its
- * bridges' decks (`MapCity.roadHeightAt`).
+ * bridges' decks (`MapCity.heightAt` with `near`).
  */
 export type GroundAt = (x: number, z: number, near: number) => number | null;
 
