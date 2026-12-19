@@ -5070,13 +5070,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1635 Sonda windowHits ma stałe kierunki okna sedana i daje fałszywe trafienie na cyber
 - Ważność: S4 · Zasięg: test vehicle-closeup-window, veh-cyber-hi
 - Opis: Weryfikacja G-1627: 3 promienie sondy (az. 59/45/35,5°, el. 7,3/8,0/3,3° z oka x -0,449 y 1,62 z -0,306) trafiają w lakier ramy x ±0,68 y 1,65; za nim nie ma szyby. Przed G-1627 sonda widziała ulicę tylko przez dziurę w skorupie. Sonda powinna sprawdzać tylko promienie, które bez kabiny przechodzą przez szybę. Klucz 758b849f w bazie (cały cyber wyciszony) do zastąpienia tą poprawką.
-- Status: potwierdzone
+- Status: w naprawie (gałąź ADR-0131 d77fa154: sonda po faktycznych szybach, klucz cyber usunięty z bazy; weryfikacja razem z G-1636); wcześniej: potwierdzone
 - Pakiet właściciela: engine (test)
 
 ### G-1636 Hovercar cyber bez szyby bocznej na wysokości oka kierowcy
 - Ważność: S4 · Zasięg: veh-cyber-hi, kabina (ADR-0131 etap 3)
 - Opis: Weryfikacja G-1627: z fotela kierowcy wokół jest tylko ciemne wyłożenie, ulica widoczna pasami przy elewacji 25-40° i nisko z tyłu; kula 13 140 promieni: 2909 przez szyby. Decyzja o bryle (czy cyber ma mieć okno boczne na wysokości oka).
-- Status: potwierdzone (decyzja użytkownika 19.12: dodać okno boczne na wysokości oczu kierowcy; gałąź ADR-0131 po G-1635); wcześniej: zgłoszone
+- Status: w naprawie (gałąź ADR-0131, glitch-fixer 19.12; g1636-gates); wcześniej: potwierdzone (decyzja użytkownika 19.12: dodać okno boczne na wysokości oczu kierowcy; gałąź ADR-0131 po G-1635); wcześniej: zgłoszone
 - Pakiet właściciela: tools (city_vehicle)
 
 ### G-1637 Spec vehicle-shots nie wczytuje zbliżenia veh-cyber-hi
