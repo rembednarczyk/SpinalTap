@@ -303,3 +303,6 @@ Użytkownik: „Dołącz do #1875”. Gałąź fix/g1594-chod-rannej (chód i ce
 
 ### ADR-0132 generator postaci i NPC z sześciu widoków (tryb nocny, 19.12)
 Zadanie użytkownika 19.12. Decyzje rekomendowane do potwierdzenia rano: narzędzie `tools/blender/characters/` i umiejętność `generator-postaci`; obraz referencji na wewnętrznej ścianie sześcianu 2,0 m, 1024 px na widok; poza T; próg IoU ≥ 90% w każdym widoku i średnia odległość konturów ≤ 10 mm (kalibracja w E1); części bez koloru z materiałem roli; wagi ze wzoru; fizyka tylko jako sprężyste kości (`VRMC_springBone`, stały krok 1/60 s), bez ragdolla; postacie najpierw w puli tła. Geometria z jawnych list wierzchołków i ścian (`create_uvsphere` daje różną kolejność ścian między procesami). Pytania na rano w ADR-ze.
+
+### G-1627 klucz vehicle-closeup-window w bazie skanu (tryb nocny, 19.12)
+Poprawka owiewki cyber (4621a1ff) sprawia, że 3 promienie sondy okna trafiają w lakier ramy (x 0,68, y 1,65), a nie w szybę. Autor przyjął klucz do bazy (758b849f). Decyzja rekomendowana: baza skanu tylko w dół, więc klucz nie wchodzi bez rozstrzygnięcia przez weryfikatora, czy błędna jest sonda (cel promieni), czy geometria (rama zasłania szybę). Dopiero sonda błędna uzasadnia poprawkę sondy; geometria to poprawka w tej gałęzi.
