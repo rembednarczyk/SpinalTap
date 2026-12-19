@@ -1,5 +1,6 @@
 // @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
 import { readFileSync } from "node:fs";
+import type { Transform } from "@seki/core";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
@@ -8,8 +9,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
-import { Decks, roadHeight } from "../src/renderer/mapcity/deck-plan";
-import { BEAM_LENGTH, BEAM_PITCH, BEAM_RADIUS, type GroundAt, HEADLIGHT_CARS, POOL_AHEAD, POOL_LENGTH, VERTS_PER_CAR, gradeOf, headlightBuffers, writeHeadlights } from "../src/renderer/vehicle-headlight-plan";
+import { BEAM_LENGTH, BEAM_PITCH, BEAM_RADIUS, HEADLIGHT_CARS, POOL_LENGTH, VERTS_PER_CAR, headlightBuffers, poolAlpha, writeHeadlights } from "../src/renderer/vehicle-headlight-plan";
 import { HEADLIGHT_LIGHT_KEY, VehicleHeadlights } from "../src/renderer/vehicle-headlights";
 import { streetVehicles } from "../src/renderer/vehicle-views";
 
@@ -108,7 +108,7 @@ describe("the cars' headlights", () => {
     expect(lights.size).toBe(0);
   });
 
-  it("puts a beam at each lamp along the car's axis, a little down, and the pool ahead; a car gone folds", () => {
+  it("puts a beam at each lamp along the car's axis, a little down, and a short pool from the bumper; a car gone folds", () => {
     const out = headlightBuffers(2);
     const car = { transform: at(10, 20, Math.PI / 2), lamps: [{ x: -0.6, y: 0.6, z: 2 }, { x: 0.6, y: 0.6, z: 2 }], width: 1.82, level: 1 };
     expect(writeHeadlights([car, car], { x: 0, y: 2, z: 0 }, out)).toBe(2);
@@ -121,168 +121,84 @@ describe("the cars' headlights", () => {
     expect(Math.abs(gz! - 20)).toBeCloseTo(0.6);
     const [ex] = mean(5 * 12, 12);
     expect(ex! - gx!).toBeCloseTo(BEAM_LENGTH * Math.cos(BEAM_PITCH));
-    // Its top line runs down by the pitch; its underside lies on the road, never under it (G-1683).
+    // Its top line runs down by the pitch; its underside lies on the wheels' plane a little over it (G-1683).
     const top = (ring: number) => p(ring * 12 + 3)[1]!;
     expect(top(5) - top(0)).toBeCloseTo(-BEAM_LENGTH * Math.sin(BEAM_PITCH) + BEAM_RADIUS * (1 - 0.08) * Math.cos(BEAM_PITCH));
     for (let v = 0; v < 2 * 72; v++) {
       expect(p(v)[1]).toBeGreaterThanOrEqual(0.02 - 1e-6);
       expect(out.uvs2[v * 2 + 1]).toBeGreaterThanOrEqual(0.02 - 1e-6);
     }
-    // The pool's middle ahead of the lamps, on the road.
-    const [px, py] = mean(2 * 72, 4);
-    expect(px).toBeCloseTo(12 + POOL_AHEAD);
-    expect(py).toBeLessThan(0.1);
-    // Up a 10% grade read off the ground: the pool's far edge 1.2 m over its near one, the beam aimed up it, still over it.
-    writeHeadlights([{ ...car, grade: gradeOf(car.transform, (x) => (x - 10) * 0.1) }], { x: 0, y: 2, z: 0 }, out, 2);
+    // The pool from the bumper (the lamps' line, x 12) on, 6 m long (no more than 6.5), 0.04 over the wheels' plane.
     const corner = (i: number) => p(2 * 72 + i);
-    expect(corner(2)[1]! - corner(1)[1]!).toBeCloseTo(POOL_LENGTH * 0.1);
-    expect(corner(1)[1]).toBeCloseTo((corner(1)[0]! - 10) * 0.1 + 0.04);
-    for (let v = 0; v < 72; v++) expect(p(v)[1]! - (p(v)[0]! - 10) * 0.1).toBeGreaterThanOrEqual(0.02 - 1e-6);
-    // On a bridge (the terrain far below): level.
-    expect(gradeOf(car.transform, () => -20)).toBe(0);
+    expect(corner(0)[0]).toBeCloseTo(12);
+    expect(corner(3)[0]! - corner(0)[0]!).toBeCloseTo(POOL_LENGTH);
+    expect(POOL_LENGTH).toBeLessThanOrEqual(6.5);
+    for (let i = 0; i < 4; i++) expect(corner(i)[1]).toBeCloseTo(0.04);
     // One car the next frame: the second folds to a point.
     expect(writeHeadlights([car], { x: 0, y: 2, z: 0 }, out, 2)).toBe(1);
     expect(out.positions.subarray(VERTS_PER_CAR * 3).every((v) => v === 0)).toBe(true);
   });
+
+  it("fades the pool out to its far edge and its sides, brightest near the bumper", () => {
+    expect(poolAlpha(0, 0.5)).toBe(0);
+    expect(poolAlpha(0.5, -0.3)).toBe(0);
+    expect(poolAlpha(0, -0.35)).toBeGreaterThan(0.9);
+    const along = [-0.35, -0.2, 0, 0.2, 0.4, 0.5].map((w) => poolAlpha(0, w));
+    for (let i = 1; i < along.length; i++) expect(along[i]).toBeLessThan(along[i - 1]!);
+  });
 });
 
-/** A car's place and heading on its way. */
-type Pose = { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number };
+/** Every beam's and the pool's vertex of a car's light (its glares turn to the eye), from `out`. */
+const lightOf = (out: ReturnType<typeof headlightBuffers>) => Array.from({ length: 2 * 72 + 4 }, (_, v) => [out.positions[v * 3]!, out.positions[v * 3 + 1]!, out.positions[v * 3 + 2]!] as const);
 
-/**
- * A car driving `path` at 14 m/s in steps of 0.25 m, by night (`surface` where its lights must stay over it): every
- * vertex of its beams and pool under it each step, the pool's rise along it (its grade) and its corners' heights over
- * the car from one step to the next, and how far the pool rides over the surface.
- */
-const drivePath = (path: readonly Pose[], groundAt: GroundAt, surface: (x: number, z: number) => number | null, slack = -0.02) => {
-  const lights = new VehicleHeadlights(new Scene(new NullEngine()), 1, null, null);
-  lights.setDaylight(0);
-  const out = lights.vertices;
-  const p = (v: number) => [out.positions[v * 3]!, out.positions[v * 3 + 1]!, out.positions[v * 3 + 2]!] as const;
-  const grades: number[] = [];
-  let under = 0;
-  let corners: number[] = [];
-  let cornerJump = 0;
-  let float = 0;
-  path.forEach((q, step) => {
-    const transform = { position: { x: q.x, y: q.y, z: q.z }, yaw: q.yaw, pitch: 0, speed: 14 };
-    lights.update([{ id: 7, transform, lamps: [{ x: -0.6, y: 0.65, z: 2 }, { x: 0.6, y: 0.65, z: 2 }], width: 1.82 }], {
-      eye: { x: q.x - 6 * Math.sin(q.yaw), y: q.y + 3, z: q.z - 6 * Math.cos(q.yaw) }, dt: step === 0 ? null : 0.25 / 14, max: 1, reach: 90, fog: 0, groundAt, chased: null, indoors: false,
-    });
-    // The pool's corners (2 × 72 on) and every vertex of both beams over the surface where it is known.
-    for (let v = 0; v < 2 * 72 + 4; v++) {
-      const [vx, y, vz] = p(v);
-      const h = surface(vx, vz);
-      if (h !== null && y < h - slack - 1e-6) under++;
-      if (h !== null && v >= 2 * 72) float = Math.max(float, y - h);
+describe("the cars' headlights rigid with the car (decision of 19.12)", () => {
+  it("moves and turns the beams and the pool with the car, its tilt on its springs too, without changing their shape", () => {
+    const lamps = [{ x: -0.6, y: 0.65, z: 2 }, { x: 0.6, y: 0.65, z: 2 }];
+    const shape = (transform: Transform) => {
+      const out = headlightBuffers(1);
+      writeHeadlights([{ transform, lamps, width: 1.82, level: 1 }], { x: 0, y: 2, z: 0 }, out);
+      return lightOf(out);
+    };
+    const a = shape(at(0, 0));
+    const b = shape({ position: { x: 31, y: -4.5, z: -12 }, yaw: 2.2, pitch: 0, speed: 9, tilt: { pitch: -0.08, roll: 0.05 } });
+    // Every distance between two of its vertices kept: no vertex moves on its own.
+    let worst = 0;
+    for (let i = 0; i < a.length; i += 3)
+      for (let j = i + 1; j < a.length; j += 5) worst = Math.max(worst, Math.abs(Math.hypot(a[i]![0] - a[j]![0], a[i]![1] - a[j]![1], a[i]![2] - a[j]![2]) - Math.hypot(b[i]![0] - b[j]![0], b[i]![1] - b[j]![1], b[i]![2] - b[j]![2])));
+    expect(worst).toBeLessThan(1e-4);
+    // The pool's middle: 2 + 3 m ahead along the heading, nose up by 0.08 (its pitch's negative), 0.04 over the wheels.
+    const mid = (l: typeof a) => [0, 1, 2].map((k) => (l[144]![k]! + l[146]![k]!) / 2);
+    const [mx, my, mz] = mid(b);
+    expect(mx).toBeCloseTo(31 + Math.sin(2.2) * 5 * Math.cos(0.08) - 0.04 * Math.sin(0.08) * Math.sin(2.2), 1);
+    expect(mz).toBeCloseTo(-12 + Math.cos(2.2) * 5 * Math.cos(0.08), 1);
+    expect(my).toBeCloseTo(-4.5 + 5 * Math.sin(0.08) + 0.04, 2);
+  });
+
+  it("goes with the car without a jump over a bridge's end, a humpbacked deck and backing up a ramp", () => {
+    // The roads of the verifier's probes (round 5 of #1894), the car's height on them each 0.25 m: what jumps is only
+    // what the car does, as no road is read.
+    const roads: [string, (z: number) => number, number][] = [
+      ["a deck's end, the road on down 15%", (z) => (z < 60 ? 0 : -0.15 * (z - 60)), 0],
+      ["a humpbacked deck, 12%", (z) => Math.max(0, Math.min(3.6, 0.12 * z, 0.12 * (80 - z))), 0],
+      ["backing up a ramp, 8%", (z) => 0.08 * Math.max(0, Math.min(60, z)), Math.PI],
+    ];
+    for (const [name, road, yaw] of roads) {
+      const lights = new VehicleHeadlights(new Scene(new NullEngine()), 1, null, null);
+      lights.setDaylight(0);
+      let prev: (readonly [number, number, number])[] | null = null;
+      let prevY = 0;
+      let jump = 0;
+      for (let z = -10; z <= 100; z += 0.25) {
+        const transform = { position: { x: 1.75, y: road(z), z }, yaw, pitch: 0, speed: 14 };
+        lights.update([{ id: 7, transform, lamps: [{ x: -0.6, y: 0.65, z: 2 }, { x: 0.6, y: 0.65, z: 2 }], width: 1.82 }], {
+          eye: { x: 1.75, y: road(z) + 3, z: z - 6 }, dt: z === -10 ? null : 0.25 / 14, max: 1, reach: 90, fog: 0, chased: null, indoors: false,
+        });
+        const now = lightOf(lights.vertices);
+        if (prev) for (let v = 0; v < now.length; v++) jump = Math.max(jump, Math.abs(now[v]![1] - prev[v]![1] - (road(z) - prevY)));
+        prev = now;
+        prevY = road(z);
+      }
+      expect(jump, name).toBeLessThanOrEqual(0.05);
     }
-    grades.push((p(2 * 72 + 2)[1] - p(2 * 72 + 1)[1]) / POOL_LENGTH);
-    const now = [0, 1, 2, 3].map((i) => p(2 * 72 + i)[1] - q.y);
-    if (step > 0) cornerJump = Math.max(cornerJump, ...now.map((y, i) => Math.abs(y - corners[i]!)));
-    corners = now;
-  });
-  const steps = grades.slice(1).map((g, i) => Math.abs(g - grades[i]!));
-  return { under, jump: Math.max(...steps), cornerJump, float };
-};
-
-/** A car driving north (+z) on its lane at `x0` from `from` to `to` over `road` (its height under the car): `drivePath`. */
-const drive = (road: (z: number) => number, groundAt: GroundAt, surface: (x: number, z: number) => number | null, from: number, to: number, slack = -0.02, x0 = 0) => {
-  const path: Pose[] = [];
-  for (let z = from; z <= to; z += 0.25) path.push({ x: x0, y: road(z), z, yaw: 0 });
-  return drivePath(path, groundAt, surface, slack);
-};
-
-describe("the cars' headlights on a bridge's approach and at the map's edge (G-1684)", () => {
-  it("keeps the pool and the beams over a level deck whose terrain falls away under it, without a jump", () => {
-    // A level deck from its abutment at z 2 on; the valley under it falls 6 m over z 2..10.
-    const decks = new Decks();
-    decks.add(1, [{ x: -6, z: 2 }, { x: 6, z: 2 }, { x: 6, z: 60 }, { x: -6, z: 60 }], { a: { x: 0, y: 0, z: 2 }, b: { x: 0, y: 0, z: 60 } });
-    const terrain = (_x: number, z: number) => (z < 2 ? 0 : -6 * Math.min(1, (z - 2) / 8));
-    // The road the car drives (the simulation's: the deck where there is one) is level at 0 all the way.
-    const { under, jump } = drive(() => 0, roadHeight(decks, terrain), () => 0, -10, 8);
-    expect(under, "vertices under the deck").toBe(0);
-    expect(jump).toBeLessThan(0.01);
-  });
-
-  it("follows the drawn ground's bumps under the beams, not the grade's plane alone (G-1683)", () => {
-    // Waves of 0.3 m every 25 m along the road: off the 12 m grade's plane by up to some 0.4 m.
-    const ground = (z: number) => 0.3 * Math.sin(0.25 * z);
-    const { under } = drive(ground, (_x, z) => ground(z), (_x, z) => ground(z), -20, 20, 0.1);
-    expect(under, "vertices more than 0.1 m under the ground").toBe(0);
-  });
-
-  it("eases the grade where the map's terrain ends (null) instead of jumping to level", () => {
-    // Up a 10% grade; past z 5 the map knows no ground.
-    const slope = (z: number) => 0.1 * z;
-    const { jump } = drive(slope, (_x, z) => (z > 5 ? null : slope(z)), (_x, z) => (z > 5 ? null : slope(z)), -20, 10);
-    expect(jump).toBeLessThan(0.01);
-  });
-
-  it("keeps a car's lights on a lane of a narrow bridge over the deck, its valley beside it too, without a jump", () => {
-    // Road bridges in the data are 8.4-13.1 m wide: a car on a lane (x0 ±1.75) lights past the deck's edge, where the
-    // valley under and beside it falls by 10-50% from the abutment at z 2 (the verifier's probe, round 3 of #1894).
-    const worst = { under: 0, cornerJump: 0, at: "" };
-    for (const half of [3.5, 4, 5, 6])
-      for (const slope of [0.1, 0.2, 0.3, 0.5])
-        for (const x0 of [-1.75, 0, 1.75]) {
-          const decks = new Decks();
-          decks.add(1, [{ x: -half, z: 2 }, { x: half, z: 2 }, { x: half, z: 80 }, { x: -half, z: 80 }], { a: { x: 0, y: 0, z: 2 }, b: { x: 0, y: 0, z: 80 } });
-          const terrain = (_x: number, z: number) => (z < 2 ? 0 : -Math.min(8, slope * (z - 2)));
-          const deck = (x: number, z: number) => (z >= 2 && Math.abs(x) <= half ? 0 : null);
-          const r = drive(() => 0, roadHeight(decks, terrain), deck, -10, 30, -0.02, x0);
-          if (r.under > worst.under || r.cornerJump > worst.cornerJump) Object.assign(worst, { under: Math.max(worst.under, r.under), cornerJump: Math.max(worst.cornerJump, r.cornerJump), at: `half ${half}, slope ${slope}, x0 ${x0}` });
-        }
-    expect(worst.under, `vertices under the deck (${worst.at})`).toBe(0);
-    expect(worst.cornerJump, `the pool's corner from step to step (${worst.at})`).toBeLessThan(0.3);
-  });
-
-  it("keeps a car's lights over a deck curving off its heading, a steep valley under it (R 30 and 60 m)", () => {
-    // The verifier's probe (round 4 of #1894): on terrain up to the abutment at z 0, then 10 m straight and a right-hand
-    // curve on pieces of 6°; the car on a lane (±1.75 m) from 15 m before the abutment round 80% of a quarter.
-    const worst = { under: 0, cornerJump: 0, at: "" };
-    for (const R of [30, 60])
-      for (const half of [4.2, 5])
-        for (const slope of [0.3, 1, 3])
-          for (const lane of [-1.75, 1.75]) {
-            const decks = new Decks();
-            const axis = [{ x: 0, z: 0 }, { x: 0, z: 10 }];
-            for (let k = 1; k <= 30; k++) axis.push({ x: R - R * Math.cos((k * Math.PI) / 30), z: 10 + R * Math.sin((k * Math.PI) / 30) });
-            for (let k = 0; k + 1 < axis.length; k++) {
-              const [a, b] = [axis[k]!, axis[k + 1]!];
-              const [dx, dz] = [b.x - a.x, b.z - a.z];
-              const L = Math.hypot(dx, dz);
-              const [nx, nz, ex, ez] = [(dz / L) * half, (-dx / L) * half, (dx / L) * 0.3, (dz / L) * 0.3];
-              decks.add(k + 1, [{ x: a.x - nx - ex, z: a.z - nz - ez }, { x: a.x + nx - ex, z: a.z + nz - ez }, { x: b.x + nx + ex, z: b.z + nz + ez }, { x: b.x - nx + ex, z: b.z - nz + ez }], { a: { x: a.x, y: 0, z: a.z }, b: { x: b.x, y: 0, z: b.z } });
-            }
-            const terrain = (_x: number, z: number) => (z < 0 ? 0 : -Math.min(10, slope * z));
-            const path: Pose[] = [];
-            for (let z = -15; z < 10; z += 0.25) path.push({ x: lane, y: 0, z, yaw: 0 });
-            for (let d = 0; d < ((R * Math.PI) / 2) * 0.8; d += 0.25) path.push({ x: R - (R - lane) * Math.cos(d / R), y: 0, z: 10 + (R - lane) * Math.sin(d / R), yaw: d / R });
-            const r = drivePath(path, roadHeight(decks, terrain), (x, z) => decks.heightAt(x, z, 0));
-            if (r.under > worst.under || r.cornerJump > worst.cornerJump) Object.assign(worst, { under: Math.max(worst.under, r.under), cornerJump: Math.max(worst.cornerJump, r.cornerJump), at: `R ${R}, half ${half}, slope ${slope}, lane ${lane}` });
-          }
-    expect(worst.under, `vertices under the deck (${worst.at})`).toBe(0);
-    expect(worst.cornerJump, `the pool's corner from step to step (${worst.at})`).toBeLessThan(0.3);
-  });
-
-  it("keeps the lights of a car on a street beside a bridge's ramp on its street, not on the ramp over the dip between", () => {
-    // The verifier's probe (round 4 of #1894): a ramp rising 6 m over 60 m at x 0..8; the car's lane 1-5 m off it on
-    // level terrain, a dip of 0.5-2 m between (a step or a slope down to the ramp's foot).
-    const worst = { under: 0, cornerJump: 0, float: 0, at: "" };
-    for (const gap of [1, 3, 5])
-      for (const ditch of [-0.5, -1, -2])
-        for (const step of [true, false]) {
-          const decks = new Decks();
-          decks.add(1, [{ x: 0, z: 0 }, { x: 8, z: 0 }, { x: 8, z: 60 }, { x: 0, z: 60 }], { a: { x: 4, y: 0, z: 0 }, b: { x: 4, y: 6, z: 60 } });
-          const xs = -gap - 3.5;
-          const terrain = (x: number, _z: number) => (x <= xs + 2.5 ? 0 : step ? (x < 0 ? ditch : 0) : ditch * Math.min(1, (x - xs - 2.5) / (-xs - 2.5)));
-          const ground = (x: number, z: number) => (decks.heightAt(x, z, -10) === null ? terrain(x, z) : null);
-          const r = drive(() => 0, roadHeight(decks, terrain), ground, -10, 60, -0.02, xs);
-          if (r.under > worst.under || r.cornerJump > worst.cornerJump || r.float > worst.float) Object.assign(worst, { under: Math.max(worst.under, r.under), cornerJump: Math.max(worst.cornerJump, r.cornerJump), float: Math.max(worst.float, r.float), at: `gap ${gap}, dip ${ditch}${step ? " (step)" : ""}` });
-        }
-    expect(worst.under, `vertices under the ground (${worst.at})`).toBe(0);
-    expect(worst.cornerJump, `the pool's corner from step to step (${worst.at})`).toBeLessThan(0.3);
-    // On its street, not over the dip by metres: at the pool's edge over the dip's slope only.
-    expect(worst.float, `the pool over the ground (${worst.at})`).toBeLessThan(0.5);
   });
 });

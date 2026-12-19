@@ -2,7 +2,7 @@ import type { EntityId, Transform } from "@seki/core";
 import { Constants, type Mesh, MeshClass, type Scene, ShaderMaterial, VertexBuffer, VertexData } from "../babylon";
 import type { PointLightDef } from "../npr/lighting";
 import { type HeadlightState, darknessAt, headlightsOff, stepHeadlights, thresholdShift } from "./headlight-sensor";
-import { BEAM, BEAM_LENGTH, GLARE, type GroundAt, type HeadlightBuffers, type GradeTrack, type LitCar, POOL, headlightBuffers, headlightLight, nearestCars, trackGrade, writeHeadlights } from "./vehicle-headlight-plan";
+import { BEAM, BEAM_LENGTH, GLARE, type HeadlightBuffers, type LitCar, POOL, POOL_FAR, POOL_IN, POOL_SIDE, headlightBuffers, headlightLight, nearestCars, writeHeadlights } from "./vehicle-headlight-plan";
 import type { HeadLamp } from "./vehicle-lamps";
 
 const VERTEX = /* glsl */ `
@@ -59,12 +59,16 @@ void main(void) {
     float near = clamp(z / ${(7 / BEAM_LENGTH).toFixed(3)}, 0.0, 1.0);
     float facing = abs(dot(normalize(vNormal), normalize(vView)));
     a = pow(1.0 - z, 1.6) * near * near * (3.0 - 2.0 * near) * pow(facing, 1.8);
-    // Out towards the road (its height over it): where the asphalt meets the cone no line shows (G-1683).
+    // Out towards the plane of the car's wheels (its height over it): where the asphalt meets the cone no line shows (G-1683).
     a *= smoothstep(0.02, 0.5, vOver);
   } else if (vKind < ${POOL + 0.5}) {
-    // An ellipse with a soft rim, brightest nearer the car (v = -0.5).
+    // From the bumper (v = -0.5) on, brightest near it, soft at the sides, fading out to its far edge: rigid with the car,
+    // the far edge is where it leaves a road that bends (decision of 19.12), so none of it shows as a line.
     vec2 p = vUV * 2.0;
-    a = pow(max(0.0, 1.0 - length(p)), 1.6) * (1.0 - 0.25 * (p.y + 1.0));
+    // poolAlpha's.
+    float side = 1.0 - smoothstep(${POOL_SIDE.toFixed(2)}, 1.0, abs(p.x));
+    float far = 1.0 - smoothstep(${POOL_FAR.toFixed(2)}, 1.0, p.y);
+    a = side * side * far * far * smoothstep(-1.0, ${POOL_IN.toFixed(2)}, p.y);
   } else {
     float k = max(1.0 - length(vUV * 2.0), 0.0);
     a = pow(k, 2.2) * 0.8 + pow(k, 9.0) * 0.7;
@@ -91,8 +95,6 @@ export interface HeadlightFrame {
   /** How many of the nearest lit cars get beams and pools, and out to how far (m): the far level of detail has none. */
   readonly max: number;
   readonly reach: number;
-  /** The road's height under a point (the map's terrain), for the grade the beams and pools follow; null: level. */
-  readonly groundAt: GroundAt | null;
   /** The scene's fog density (the beams fade into it as the lamps' halos do). */
   readonly fog: number;
   /** The eye is under a roof: no car's point light, which would shine in through the walls (G-263). */
@@ -115,8 +117,8 @@ const LIGHT_DIM_RELAY = 0.05;
  * `vehicle-headlight-plan.ts` in three draw calls, with one point light ahead of the chased or nearest lit car.
  */
 export class VehicleHeadlights {
-  /** Each car's sensor, its threshold's shift, whether it was seen this frame and its grade by its climb (null: not read yet). */
-  private readonly states = new Map<EntityId, HeadlightState & { shift: number; seen: boolean; track: GradeTrack | null }>();
+  /** Each car's sensor, its threshold's shift and whether it was seen this frame. */
+  private readonly states = new Map<EntityId, HeadlightState & { shift: number; seen: boolean }>();
   private readonly buffers: HeadlightBuffers;
   private readonly mesh: Mesh;
   private readonly material: ShaderMaterial;
@@ -185,7 +187,7 @@ export class VehicleHeadlights {
       // their start: else a whole street lit at once would flash at once (G-1684).
       const first = !s;
       if (!s) {
-        s = { ...headlightsOff(), shift: thresholdShift(car.id), seen: false, track: null };
+        s = { ...headlightsOff(), shift: thresholdShift(car.id), seen: false };
         this.states.set(car.id, s);
       }
       s.seen = true;
@@ -194,18 +196,12 @@ export class VehicleHeadlights {
       const near = Math.hypot(p.x - f.eye.x, p.z - f.eye.z) <= f.reach;
       const covered = near && this.roofOver !== null && this.roofOver(p.x, p.y + 1.6, p.z);
       stepHeadlights(s, darknessAt(this.daylight, covered), s.shift, first ? null : f.dt);
-      if (s.level <= 0.005 || !near) {
-        // Back in reach (or lit again) its grade is read anew, not eased from where it left.
-        s.track = null;
-        continue;
-      }
-      // The grade of the road the car drives, by how it climbs, eased in time (G-1684).
-      s.track = trackGrade(s.track, car.transform, f.groundAt, f.dt);
-      lit.push({ id: car.id, transform: car.transform, lamps: car.lamps, width: car.width, level: s.level, grade: s.track.grade });
+      if (s.level <= 0.005 || !near) continue;
+      lit.push({ id: car.id, transform: car.transform, lamps: car.lamps, width: car.width, level: s.level });
     }
     for (const [id, s] of this.states) if (!s.seen) this.states.delete(id);
     const shown = nearestCars(lit, f.eye, f.max, f.reach);
-    this.show(writeHeadlights(shown, f.eye, this.buffers, this.count, f.groundAt), f.fog);
+    this.show(writeHeadlights(shown, f.eye, this.buffers, this.count), f.fog);
     this.pointLight(shown, f);
   }
 

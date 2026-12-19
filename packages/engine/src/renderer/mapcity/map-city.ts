@@ -226,9 +226,8 @@ export class MapCity {
     return this.look.signs.material;
   }
 
-  /** With `near` given: the road at (x, z) for a thing at that height, a bridge's deck included (the cars' headlights, ADR-0134). */
-  heightAt(x: number, z: number, near?: number): number | null {
-    return near === undefined ? this.entries.heightAt(x, z) : this.entries.roadHeightAt(x, z, near);
+  heightAt(x: number, z: number): number | null {
+    return this.entries.heightAt(x, z);
   }
 
   /** How far the picture lifts feet at (x, y, z) above the terrain: `surfaceLiftAt`. */
