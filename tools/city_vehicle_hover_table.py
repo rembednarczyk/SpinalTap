@@ -125,13 +125,16 @@ TEXT = {'word': 'TESSEN', 'z': (-0.47, 0.17), 'y': (1.1, 1.23), 'min_x': 0.8}
 
 # The cabin (`city_vehicle_cabin`) on the fitted body: the floor over the floor pan (0.73 m), the sills' tops under
 # the door (1.0 m), the belt under the side window (1.5 m), the windscreen's foot (0.62 m, 1.52 m), the roof's outside
-# over the cabin, a two-seater's shelf behind the seats. Her hips (`SEAT`) as the Porsche's are over its floor: 0.21 m.
+# over the cabin, a two-seater's shelf behind the seats. The seat's room as the street cars' after the user's decision
+# of 18.12 (G-1557: the driving pose's heel 17.5 cm under her hips): the floor 0.185 m under her hips (her heel 1.1 cm
+# over it), the cushion 0.145 m under them (0.135 m with its front's lift), the toe board from 0.64 m along, ahead of
+# her soles (at 0.47 m her heel stood in it). Before it the floor 0.21 m under her hips, the cushion 0.875 m.
 SEAT = (0.47, 1.01, -0.299)
 CABIN = {
-    'floor': 0.8, 'side': 0.74, 'belt': 1.5, 'sill': 1.0, 'door': (-0.6, 0.28), 'toe': 0.47, 'firewall': 0.75,
+    'floor': 0.825, 'side': 0.74, 'belt': 1.5, 'sill': 1.0, 'door': (-0.6, 0.28), 'toe': 0.64, 'firewall': 0.75,
     'rear_seat': -0.72, 'parcel': (-1.0, 1.5),
     'dash': [(0.65, 1.48), (0.47, 1.48), (0.41, 1.47), (0.4, 1.46), (0.41, 1.22), (0.57, 1.17), (0.75, 1.17)],
-    'gauges': 1.41, 'gear': 0.12, 'wheel': (1.42, 0.28, 0.19, 25), 'cushion': 0.875, 'recline': 35,
+    'gauges': 1.41, 'gear': 0.12, 'wheel': (1.42, 0.28, 0.19, 25), 'cushion': 0.865, 'recline': 35,
     'roof_z': [-1.0, -0.6, -0.2, 0.0, 0.2], 'roof_y': [1.86, 1.88, 1.87, 1.82, 1.73], 'detail': 2,
 }
 # The driver's door (gull-winged on the SLS, opened upward by the engine as every close-up's): its panel under the

@@ -4,7 +4,7 @@ import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt } from "../content/traffic";
 import { BOX_SLACK, offBox } from "../content/lane-graph";
 import { COME_IN, NEAR_UNIT, SEEN_SHARE, nearCost } from "../content/police-reach";
 import { JOIN_GAP, type LanePath, type LanePoint, laneRoute, startsToward } from "../world/police-lanes";
-import { PATROL_RADIUS, patrolId, patrolOn } from "../world/police-patrol";
+import { ON_TIME, PATROL_RADIUS, following, patrolId, patrolOn, patrolPlan } from "../world/police-patrol";
 import type { PoliceCall } from "../world/police-unit";
 import { inPlayerView } from "./crime-system";
 
@@ -35,14 +35,20 @@ const lanePoint = (at: LanePoint): Flat => pointAt(TRAFFIC_ROUTES[at.route]!.poi
 export const watched = (ctx: SimContext, player: Entity | null, p: Flat): boolean =>
   player !== null && flat(p, player.position) < PATROL_RADIUS * SEEN_SHARE && inPlayerView(ctx, player, { x: p.x, y: player.position.y, z: p.z });
 
-/** Where the patrol of beat `unit` is: on the street as the traffic drives it, else where its timetable puts it. */
-const patrolPoint = (ctx: SimContext, unit: number): { at: LanePoint; live: Entity | null } => {
+/**
+ * Where the patrol of beat `unit` is: where its timetable puts it, a loaded game's too (the traffic is not saved, ADR-0050),
+ * with its speed there (`due`); on the street off its timetable (held up, following her), where the traffic drives it (G-1656).
+ */
+const patrolPoint = (ctx: SimContext, unit: number): { at: LanePoint; live: Entity | null; due?: number } => {
   const live = ctx.world.with("vehicle").entities.find((e) => e.id === patrolId(unit)) ?? null;
-  if (live) return { at: { route: live.vehicle.route, s: live.vehicle.s }, live };
-  return { at: patrolOn(ctx.seed, unit, ctx.state.domain.clock), live: null };
+  const at = patrolOn(ctx.seed, unit, ctx.state.domain.clock);
+  const st = live?.vehicle;
+  if (!st || (st.route === at.route && !following(st) && Math.abs(st.s - at.s) < ON_TIME)) return { at, live, due: patrolPlan(ctx.seed, unit).speed };
+  return { at: { route: st.route, s: st.s }, live };
 };
 
-export type Answer = { readonly unit: number; readonly path: LanePath; readonly live: Entity | null };
+/** Who answers, along which way, the patrol on the street it was if any, and its timetable's speed if it answers from where that puts it (G-1656). */
+export type Answer = { readonly unit: number; readonly path: LanePath; readonly live: Entity | null; readonly due?: number };
 
 /**
  * The free patrol with the quickest way to `goal` (the lower beat on a tie), if `NEAR_UNIT` long at most. A way is
@@ -57,10 +63,10 @@ export const nearestPatrol = (ctx: SimContext, goal: LanePoint, free: readonly n
   const most = nearCost(LANE_GRAPH.least);
   let best: Answer | null = null;
   for (const unit of free) {
-    const { at, live } = patrolPoint(ctx, unit);
+    const { at, live, due } = patrolPoint(ctx, unit);
     if (offBox(LANE_GRAPH.box(at.route), end.x, end.z) > NEAR_UNIT + NEAR_SLACK || flat(lanePoint(at), end) > NEAR_UNIT + NEAR_SLACK) continue;
     const path = laneRoute(at, goal, 1, most);
-    if (path && path.length <= NEAR_UNIT && (!best || path.cost < best.path.cost)) best = { unit, path, live };
+    if (path && path.length <= NEAR_UNIT && (!best || path.cost < best.path.cost)) best = due === undefined ? { unit, path, live } : { unit, path, live, due };
   }
   return best;
 };
