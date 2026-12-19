@@ -347,3 +347,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 
 ### G-1635 obie sondy okna w skanie (tryb nocny, 19.12)
 - Weryfikator: sonda `windowHits` z `kind` nie łapie szyby zamienionej na lakier ani odwróconej. Wybór rekomendowany (weryfikatora): skan puszcza obie sondy, starą sedana i nową z `kind`; na HEAD obie puste, baza bez zmian. Poprawka na gałęzi ADR-0131 razem z G-1643 i G-1639.
+
+### Scalanie: blokada tylko przy wspólnych albo wrażliwych plikach (19.12, użytkownik)
+- Użytkownik: „Tak, wprowadź regułę i scal oba”. `merge-pr.sh` (kod 4) zatrzymuje zielony PR tylko, gdy main od bazy scalenia zmienił plik PR-a albo plik wrażliwy tego samego rodzaju: mapy i tablice generowane (PR je zmienia albo `tools/osm-import`), złoty hash (PR zmienia `packages/sim/src`), kontrakty `core`. Siatka: CI na main po scaleniu; czerwony main to natychmiastowy revert PR-a. PR #1882; kopia robocza skryptu w scratchpadzie od 19.12 ~11:20.
