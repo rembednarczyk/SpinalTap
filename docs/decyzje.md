@@ -357,3 +357,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 ### #1880 police-chase: reguła odstępu radiowozów zamiast zmiany testu (tryb nocny, 19.12)
 - Po G-1597 radiowóz z Andersa szybciej dociera na rondo Cybulskiego; kolejność na wjeździe jest teraz poprawna (pierwszeństwo ronda), ale odstęp radiowozów 4,57 m przy progu 5 m (ziarna 1 i 3). Wybór rekomendowany: test i próg bez zmian, nowa reguła kierowcy policji: odstęp boczny ≥ 5 m od innego radiowozu przy wjeździe i przejeździe obok. Alternatywa (zgoda na nowy układ i zmiana oczekiwań testu) wymaga decyzji użytkownika.
 - police-siren ziarno 3 naprawione w 87616c6e: radiowóz widzi pojazdy ruchu jako prostokąt z kursem (tył trolejbusu był poza kołem).
+
+### Ruch drogowy według polskiego prawa (19.12, użytkownik)
+- Polecenie użytkownika: reguły odstępów samochodów i ruch drogowy mają opierać się na polskim prawie drogowym; zebrać materiały, rozpisać ADR i dopisać do zadań. ADR-0133 (proponowany) z wyciągiem `docs/prawo-drogowe.md` w przygotowaniu; pozycja 7 w „Następne” backlogu. Reguła odstępu radiowozów z #1880 (tryb nocny) będzie sprawdzona z ADR-0133 (art. 19, 9, 53).
