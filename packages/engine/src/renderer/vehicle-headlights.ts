@@ -2,7 +2,7 @@ import type { EntityId, Transform } from "@seki/core";
 import { Constants, type Mesh, MeshClass, type Scene, ShaderMaterial, VertexBuffer, VertexData } from "../babylon";
 import type { PointLightDef } from "../npr/lighting";
 import { type HeadlightState, darknessAt, headlightsOff, stepHeadlights, thresholdShift } from "./headlight-sensor";
-import { BEAM, BEAM_LENGTH, GLARE, type GroundAt, type HeadlightBuffers, type LitCar, POOL, easeGrade, gradeOf, headlightBuffers, headlightLight, nearestCars, writeHeadlights } from "./vehicle-headlight-plan";
+import { BEAM, BEAM_LENGTH, GLARE, type GroundAt, type HeadlightBuffers, type GradeTrack, type LitCar, POOL, headlightBuffers, headlightLight, nearestCars, trackGrade, writeHeadlights } from "./vehicle-headlight-plan";
 import type { HeadLamp } from "./vehicle-lamps";
 
 const VERTEX = /* glsl */ `
@@ -115,8 +115,8 @@ const LIGHT_DIM_RELAY = 0.05;
  * `vehicle-headlight-plan.ts` in three draw calls, with one point light ahead of the chased or nearest lit car.
  */
 export class VehicleHeadlights {
-  /** Each car's sensor, its threshold's shift, whether it was seen this frame and its eased grade (null: not read yet). */
-  private readonly states = new Map<EntityId, HeadlightState & { shift: number; seen: boolean; grade: number | null }>();
+  /** Each car's sensor, its threshold's shift, whether it was seen this frame and its grade by its climb (null: not read yet). */
+  private readonly states = new Map<EntityId, HeadlightState & { shift: number; seen: boolean; track: GradeTrack | null }>();
   private readonly buffers: HeadlightBuffers;
   private readonly mesh: Mesh;
   private readonly material: ShaderMaterial;
@@ -185,7 +185,7 @@ export class VehicleHeadlights {
       // their start: else a whole street lit at once would flash at once (G-1684).
       const first = !s;
       if (!s) {
-        s = { ...headlightsOff(), shift: thresholdShift(car.id), seen: false, grade: null };
+        s = { ...headlightsOff(), shift: thresholdShift(car.id), seen: false, track: null };
         this.states.set(car.id, s);
       }
       s.seen = true;
@@ -196,12 +196,12 @@ export class VehicleHeadlights {
       stepHeadlights(s, darknessAt(this.daylight, covered), s.shift, first ? null : f.dt);
       if (s.level <= 0.005 || !near) {
         // Back in reach (or lit again) its grade is read anew, not eased from where it left.
-        s.grade = null;
+        s.track = null;
         continue;
       }
-      // The road's grade eased in time: where it is read off changes (a deck's end, the map's edge) without a jump (G-1684).
-      s.grade = easeGrade(s.grade ?? 0, gradeOf(car.transform, f.groundAt), s.grade === null ? null : f.dt);
-      lit.push({ id: car.id, transform: car.transform, lamps: car.lamps, width: car.width, level: s.level, grade: s.grade });
+      // The grade of the road the car drives, by how it climbs, eased in time (G-1684).
+      s.track = trackGrade(s.track, car.transform, f.groundAt, f.dt);
+      lit.push({ id: car.id, transform: car.transform, lamps: car.lamps, width: car.width, level: s.level, grade: s.track.grade });
     }
     for (const [id, s] of this.states) if (!s.seen) this.states.delete(id);
     const shown = nearestCars(lit, f.eye, f.max, f.reach);

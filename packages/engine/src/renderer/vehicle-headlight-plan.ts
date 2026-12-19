@@ -127,6 +127,7 @@ type Vec = [number, number, number];
  * bridges' decks (`MapCity.heightAt` with `near`).
  */
 export type GroundAt = (x: number, z: number, near: number) => number | null;
+// A `near` of -Infinity reaches no deck (DECK_HEADROOM over it): the terrain alone, as `roadHeight` reads it.
 
 /** How far over the road a beam's underside is laid (m), and a pool. */
 const BEAM_FLOOR = 0.02;
@@ -138,20 +139,34 @@ const GRADE_MAX = 0.3;
 /**
  * Where the road under a car's beams and pool is read (m): ahead of its middle and across it, a grid the vertices'
  * heights are interpolated in. The drawn ground is the terrain's drape (`DRAPE_GRID` 2.5 m), not a plane: off a plane by
- * a few decimetres it cut the beams with a sharp line again (G-1683). A sample off the row before by more than
- * ROAD_MATCH and a 20% grade is not the car's road (a valley beside a deck's end, a wall): the row before carried on,
- * eased in up to twice that.
+ * a few decimetres it cut the beams with a sharp line again (G-1683).
  */
 const ROAD_ALONG = [0, 5, 10, 15, 20, 26] as const;
 const ROAD_ACROSS = [-3.5, 0, 3.5] as const;
+/** How far a row's middle may move off the row before carried on (m, and a 20% grade's rise on top), and its sides rise over it. */
 const ROAD_MATCH = 1;
+const ROAD_CROSS = 0.35;
 
 /** 1 up to `limit`, easing to 0 at twice it. */
 const ease = (d: number, limit: number): number => Math.max(0, Math.min(1, 2 - d / limit));
 
 /**
- * The road's height under a point of a car's lights: the grade's plane (`grade`), bent to the ground read on the grid
- * (`ROAD_ALONG` × `ROAD_ACROSS`) when `groundAt` knows it, lifted as the car is over the ground under it (its carriageway).
+ * `base` raised to the ground `h` where it rises over it, eased out from `limit` to twice it (not cut: a sample near the
+ * limit does not switch between frames); a ground under it (or none) leaves it.
+ */
+const rising = (base: number, h: number | null, limit: number): number => (h === null || h <= base ? base : base + (h - base) * ease(h - base, limit));
+
+/** `base` moved to the ground `h` either way, eased out from `limit` to twice it (a wall, a gap past it: not the road). */
+const following = (base: number, h: number | null, limit: number): number => (h === null ? base : base + (h - base) * ease(Math.abs(h - base), limit));
+
+/**
+ * The road's height under a point of a car's lights (ADR-0134, G-1684, round 4 of #1894): the road the car drives, not
+ * the ground beside it. Along its heading, row by row (`ROAD_ALONG`), the plane of its grade (`grade`: how the car itself
+ * climbs) carried on from the row before and bent to the ground there: on terrain either way (a crest, a sag), from the
+ * first row on a bridge's deck (the car on it or driving onto it) only up, as the ground falling past the deck's edge
+ * (a valley beside it, the off side of a curve) is not its road: it pulled the pool under the deck. Across
+ * (`ROAD_ACROSS`) the road's section at that station: the row's middle, raised where the ground beside rises over it
+ * by a camber's ROAD_CROSS at most, so a ditch or a ramp beside the street does not tilt it.
  */
 export const roadUnder = (t: Transform, grade: number, groundAt: GroundAt | null): ((x: number, z: number) => number) => {
   const s = Math.sin(t.yaw);
@@ -162,23 +177,21 @@ export const roadUnder = (t: Transform, grade: number, groundAt: GroundAt | null
   const here = groundAt(x0, z0, y0);
   // The car over its road (a carriageway's lift), eased out past GRADE_MATCH: no jump as the ground under it changes.
   const lift = here === null ? 0 : (y0 - here) * ease(Math.abs(y0 - here), GRADE_MATCH);
-  // A sample the ground does not give (the map's edge, a valley) carries on from the row before along the plane's grade:
-  // as the edge moves past the samples, the road under the lights does not jump (G-1684).
+  const ground = (a: number, b: number, near: number): number | null => {
+    const h = groundAt(x0 + s * a + c * b, z0 + c * a - s * b, near);
+    return h === null ? null : h + lift;
+  };
+  // On a deck where the road there is not the terrain alone (`near` -Infinity reaches no deck).
+  let deck = here !== null && here !== groundAt(x0, z0, -Infinity);
   const rows: number[][] = [];
   for (const [r, a] of ROAD_ALONG.entries()) {
-    const prev = rows[r - 1];
-    const step = r > 0 ? plane(a) - plane(ROAD_ALONG[r - 1] ?? 0) : 0;
-    rows.push(
-      ROAD_ACROSS.map((b, k) => {
-        // Off the row before (the car's height first) by more than a 20% grade's rise is not its road.
-        const carried = prev ? (prev[k] ?? plane(a)) + step : y0;
-        const h = groundAt(x0 + s * a + c * b, z0 + c * a - s * b, carried);
-        if (h === null) return carried;
-        // Eased out from the limit to twice it, not cut: a sample near it does not switch between frames.
-        const before = prev ? (prev[k] ?? y0) : y0;
-        return carried + (h + lift - carried) * ease(Math.abs(h + lift - before), ROAD_MATCH + 0.2 * (a - (ROAD_ALONG[r - 1] ?? 0)));
-      }),
-    );
+    const before = ROAD_ALONG[r - 1] ?? 0;
+    const carried = (rows[r - 1]?.[1] ?? y0) + grade * (a - before);
+    const h = ground(a, 0, carried);
+    const limit = ROAD_MATCH + 0.2 * (a - before);
+    const mid = deck ? rising(carried, h, limit) : following(carried, h, limit);
+    deck ||= h !== null && h !== ground(a, 0, -Infinity);
+    rows.push(ROAD_ACROSS.map((b) => (b === 0 ? mid : rising(mid, ground(a, b, mid), ROAD_CROSS))));
   }
   const last = ROAD_ALONG.length - 1;
   const along = (i: number): number => ROAD_ALONG[i] ?? 0;
@@ -205,6 +218,36 @@ export const GRADE_EASE = 0.4;
 /** A car's grade `dt` seconds on towards the road's `target`; null `dt` (the reference frame, a car new in view): at once. */
 export const easeGrade = (grade: number, target: number, dt: number | null): number =>
   dt === null ? target : grade + (target - grade) * (1 - Math.exp(-Math.max(0, dt) / GRADE_EASE));
+
+/** How far a car must move to read its climb (m), and past how far in a frame it jumped (a teleport): read anew. */
+const GRADE_RUN = 0.5;
+const GRADE_JUMP = 10;
+
+/** A car's grade (eased), the climb it eases to, and where it was when that was read. */
+export interface GradeTrack {
+  grade: number;
+  target: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
+/**
+ * A car's grade by how it climbs, the road it drives (a bridge's deck, not the valley beside it; round 4 of #1894): its
+ * rise over its run since it last moved GRADE_RUN, eased in time. New (`track` null, the reference frame, a jump): off
+ * the ground ahead at once (`gradeOf`).
+ */
+export const trackGrade = (track: GradeTrack | null, t: Transform, groundAt: GroundAt | null, dt: number | null): GradeTrack => {
+  const p = t.position;
+  const run = track ? Math.hypot(p.x - track.x, p.z - track.z) : Infinity;
+  if (!track || dt === null || run > GRADE_JUMP) {
+    const grade = gradeOf(t, groundAt);
+    return { grade, target: grade, x: p.x, y: p.y, z: p.z };
+  }
+  if (run >= GRADE_RUN) Object.assign(track, { target: Math.max(-GRADE_MAX, Math.min(GRADE_MAX, (p.y - track.y) / run)), x: p.x, y: p.y, z: p.z });
+  track.grade = easeGrade(track.grade, track.target, dt);
+  return track;
+};
 
 /**
  * The road's grade ahead of a car (rise over run): off the ground under it and `GRADE_AHEAD` on (nearer where the ground

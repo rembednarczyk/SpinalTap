@@ -1,4 +1,4 @@
-import { segmentDistance, segmentParam } from "@seki/core";
+import { segmentParam } from "@seki/core";
 import type { EntityId, Vec3 } from "@seki/core";
 import { DECK_DEPTH, DECK_HEADROOM, deckDepth } from "@seki/sim";
 import { DRESS_FLAG, type MeshSink, hexColor } from "../mesh-sink";
@@ -81,62 +81,19 @@ export class Decks {
 
   /** That deck's height carried on past its outline (its axis), for `HeightAt.surfaceAt`; null off every bridge. */
   readonly surfaceAt = (x: number, z: number, under?: number): ((x: number, z: number) => number) | null => this.highest(x, z, under)?.surface ?? null;
-
-  /**
-   * Off every deck, within `margin` of a piece's outline: the highest such deck (within DECK_HEADROOM of `under`) carried
-   * on to (x, z) along its axis, and how far off its outline (x, z) is; null away from every bridge.
-   */
-  besideAt(x: number, z: number, under: number, margin: number): { readonly y: number; readonly off: number } | null {
-    let best: { y: number; off: number } | null = null;
-    for (const p of this.pieces.values()) {
-      const b = p.bounds;
-      if (x < b.minX - margin || x > b.maxX + margin || z < b.minZ - margin || z > b.maxZ + margin) continue;
-      const y = deckHeight(p.deck, x, z);
-      if (y - under > DECK_HEADROOM || (best !== null && y <= best.y)) continue;
-      const off = ringDistance(x, z, p.ring);
-      if (off <= margin) best = { y, off };
-    }
-    return best;
-  }
 }
-
-/** Distance from (x, z) to the edges of `ring`. */
-const ringDistance = (x: number, z: number, ring: readonly P2[]): number => {
-  let d = Infinity;
-  for (let i = 0; i < ring.length; i++) {
-    const a = ring[i] as P2;
-    const b = ring[(i + 1) % ring.length] as P2;
-    d = Math.min(d, segmentDistance(x, z, a.x, a.z, b.x, b.z));
-  }
-  return d;
-};
-
-/**
- * How far beside a deck its lights' road is the deck carried on (m), and over how much more it eases to the terrain: the
- * pool and the beams of a car on a lane of a bridge (8-13 m wide in the data) spill over its edge, where a valley under
- * the samples pulled them under the deck (G-1684).
- */
-const DECK_BESIDE = 4;
-const DECK_BESIDE_EASE = 4;
 
 /**
  * The road a thing at height `near` drives on at (x, z): the deck there within DECK_HEADROOM over `near` (a car on a
  * bridge, not one under it) or the terrain, whichever is nearer `near`; null where neither is known. The cars' headlights
  * read the grade of the road ahead by it (ADR-0134): off the terrain alone the abutment's valley pulled their pools
  * under the deck (G-1684). The simulation drives its cars on the decks alike (`roadHeightAt` in `world/drive-surface.ts`).
- * Beside a deck (DECK_BESIDE, easing to the terrain over DECK_BESIDE_EASE) the deck carried on stands for a valley lower
- * than it: the lights of a car on a lane of a narrow bridge reach past its edge, and the valley pulled them under the deck.
  */
 export const roadHeight =
   (decks: Decks, terrain: (x: number, z: number) => number | null) =>
   (x: number, z: number, near: number): number | null => {
+    const deck = decks.heightAt(x, z, near);
     const ground = terrain(x, z);
-    let deck = decks.heightAt(x, z, near);
-    if (deck === null) {
-      const beside = decks.besideAt(x, z, near, DECK_BESIDE + DECK_BESIDE_EASE);
-      // Over a valley only: a ground over the deck carried on (a hill past its end, a cutting) is the road's itself.
-      if (beside) deck = ground === null ? beside.y : Math.max(ground, beside.y + (ground - beside.y) * Math.max(0, Math.min(1, (beside.off - DECK_BESIDE) / DECK_BESIDE_EASE)));
-    }
     if (deck === null || ground === null) return deck ?? ground;
     return Math.abs(deck - near) <= Math.abs(ground - near) ? deck : ground;
   };
