@@ -1,4 +1,5 @@
 # lane-place-on-green: grid 10 m (x,z = the square's corner at its least x and z)
+czechowka-0-1 100,490
 nabrzeze-0-1 2310,310
 nabrzeze-0-1 2320,310
 nabrzeze-0-1 2310,320
@@ -13,6 +14,16 @@ nabrzeze-0-1 2360,350
 nabrzeze-0-1 2350,360
 nabrzeze-0-1 2360,360
 nabrzeze-0-1 2350,370
+niecala-1-1 70,490
+niecala-1-1 90,490
+niecala-1-1 50,500
+niecala-1-1 60,500
+niecala-1-1 70,500
+niecala-1-1 60,540
+niecala-1-1 70,540
+niecala-1-1 50,560
+niecala-1-1 60,560
+niecala-1-1 70,560
 podzamcze-0-1 520,380
 podzamcze-0-1 520,390
 podzamcze-0-1 520,400
