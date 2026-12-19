@@ -44,7 +44,7 @@ describe("the map's bus stops from BDOT10k", () => {
   const taken = inMap.filter((s) => posts.some((p) => p.x === s.at.x && p.z === s.at.z));
 
   it("hold the stops over the map, those OSM lacks among the chunks' posts", () => {
-    expect([bdot.length, inMap.length, taken.length]).toEqual([40, 33, 6]);
+    expect([bdot.length, inMap.length, taken.length]).toEqual([40, 34, 6]);
   });
 
   it("stand none of those taken on a carriageway or in a building", () => {

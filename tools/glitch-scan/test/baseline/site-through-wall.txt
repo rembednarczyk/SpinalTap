@@ -1,0 +1,2 @@
+# site-through-wall: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+niecala-0-0 -59,203

@@ -186,6 +186,15 @@ const HOLD = 2;
 export const cannotStop = (v: Vehicle, at: number): boolean => at - STEP < (v.vehicle.v * v.vehicle.v) / (2 * HARD_BRAKE);
 
 /**
+ * Held on the end of a lane that runs on into none (in her sight, `drive` in the traffic system), or about to be: it
+ * does not move off, so one waiting for it to clear a place waits for good.
+ */
+const heldOnEnd = (v: Vehicle): boolean => {
+  const lane = TRAFFIC_ROUTES[v.vehicle.route]!;
+  return !lane.ring && !lane.then && v.vehicle.s >= lane.length - STEP;
+};
+
+/**
  * Of two vehicles whose bodies meet `a` and `b` metres ahead of them, does `a` go first? One that
  * can no longer stop goes on; else the nearer one, by more than `HOLD`; else the lower id. The one
  * giving way slows down and only falls further behind, so the choice holds as both close in.
@@ -193,6 +202,11 @@ export const cannotStop = (v: Vehicle, at: number): boolean => at - STEP < (v.ve
 export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {
   const [late, lateB] = [cannotStop(a, atA), cannotStop(b, atB)];
   if (late !== lateB) return late;
+  // Of two too close to stop, not one held on its lane's end: it never clears the place (Mełgiewska × Andersa, G-1458).
+  const [held, heldB] = [heldOnEnd(a), heldOnEnd(b)];
+  if (held !== heldB) return heldB;
+  // One whose body is already where they meet, in the other's way (on a bend, the other's arc sweeps its lane), goes on and clears it (G-1458).
+  if ((atA <= 0) !== (atB <= 0)) return atA <= 0;
   if (Math.abs(atA - atB) > HOLD) return atA < atB;
   return a.id < b.id;
 };

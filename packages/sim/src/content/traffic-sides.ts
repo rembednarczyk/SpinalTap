@@ -28,6 +28,12 @@ const STEP = 0.5;
  * through the junctions (Ruska's eastbound left lane, 42 m before Lwowska).
  */
 const MIN_SIDE = 20;
+/**
+ * A left lane's end clear of a lane the other way for less than this before it comes within `CLEAR` of it (m, a car's
+ * length) runs along it all the same: carriageways meeting at a slant, whose axes the kerbs' fit moved towards each other
+ * (3 Maja by Niecała, its left lane 2.6 m off the other way's at its end and 0.8 m 18 m on).
+ */
+const SLANT = 4;
 
 /** Is a lane the left one of a carriageway's two (`Name#k:1`, or a piece of it clear of the blocks)? */
 const isLeftLane = (r: TrafficRoute): boolean => r.use === "cars" && /:1(\/\d+)?$/.test(r.id);
@@ -64,14 +70,24 @@ export const ownSideSpans = (lanes: readonly TrafficRoute[]): (readonly [number,
         return t.tx * p.tx + t.tz * p.tz < OPPOSITE_COS;
       });
     };
-    let a = 0;
-    while (a < r.length && across(a)) a = Math.min(r.length, a + STEP);
-    let b = r.length;
-    while (b > a && across(b)) b = Math.max(a, b - STEP);
+    // From an end along the stretch within `CLEAR` of the lane the other way, on past a gap shorter than `SLANT`.
+    const from = (s: number, dir: number, stop: number): number => {
+      const inside = (t: number) => (dir > 0 ? t < stop : t > stop);
+      const next = (t: number) => (dir > 0 ? Math.min(stop, t + STEP) : Math.max(stop, t - STEP));
+      const runOn = (t: number): number => {
+        let u = t;
+        while (inside(u) && across(u)) u = next(u);
+        return u;
+      };
+      let end = s;
+      for (let t = s; inside(t) && Math.abs(t - end) < SLANT; t = next(t)) if (across(t)) end = t = runOn(t);
+      return end;
+    };
+    const a = from(0, 1, r.length);
+    const b = from(r.length, -1, a);
     // Shorter runs at an end are a junction's: the lane crosses another street's there, along the joins' arcs.
-    if (a < SPLIT) a = 0;
-    if (r.length - b < SPLIT) b = r.length;
-    if (a === 0 && b === r.length) return undefined;
-    return b - a < MIN_SIDE ? null : [a, b];
+    const [start, end] = [a < SPLIT ? 0 : a, r.length - b < SPLIT ? r.length : b];
+    if (start === 0 && end === r.length) return undefined;
+    return end - start < MIN_SIDE ? null : [start, end];
   });
 };

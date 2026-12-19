@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
+import { NIECALA_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
 import { groundY } from "../../../packages/sim/src/content/lublin/terrain";
 import { SURFACE_TOPS, withSurfaceTop } from "../src/corrections-surface.ts";
 import { pointInRing } from "../src/geometry.ts";
@@ -10,8 +10,12 @@ import { type BuildingOut } from "../src/model.ts";
 
 const house: BuildingOut = { id: "w232362965", x: 0, z: 0, y: -15.6, outline: [], parts: [], height: 16.7, plinth: 7.1, levels: 3, use: "residential", look: 1, source: "default" };
 
-/** The storeys under the tops: one over a buried plinth, two from the foot by Podwale. */
-const STOREYS: Readonly<Record<string, number>> = { w66293276: 1, w232362965: 1, w364575978: 2 };
+/**
+ * The storeys under the tops: one over a buried plinth, two from the foot by Podwale; Cicha 10 and
+ * Północna 5 in Niecała, the district's guess of storeys under the surface model's blocks (G-1548).
+ */
+const STOREYS: Readonly<Record<string, number>> = { w66293276: 1, w232362965: 1, w364575978: 2, w55897072: 6, w631536656: 9 };
+const MEASURED = () => [...STARE_MIASTO_CHUNKS, ...NIECALA_CHUNKS].flatMap((c) => c.buildings);
 
 describe("tops from the surface model (G-708)", () => {
   it("names each top's reason and its entry in the topography register, and keeps LoD1 off it", () => {
@@ -36,19 +40,22 @@ describe("tops from the surface model (G-708)", () => {
   });
 
   it("stands the measured buildings of the tables at their tops", () => {
-    const buildings = STARE_MIASTO_CHUNKS.flatMap((c) => c.buildings);
-    for (const s of SURFACE_TOPS) {
-      const b = buildings.find((o) => o.id === s.id);
-      expect(b, s.id).toBeDefined();
-      expect(b!.y + b!.height + (b!.roof ?? 0) / 2, s.id).toBeCloseTo(s.top, 0);
-      expect(b!.levels, s.id).toBe(STOREYS[s.id]);
+    const buildings = MEASURED();
+    for (const [id, levels] of Object.entries(STOREYS)) {
+      const s = SURFACE_TOPS.find((o) => o.id === id);
+      const b = buildings.find((o) => o.id === id);
+      expect(s, id).toBeDefined();
+      expect(b, id).toBeDefined();
+      expect(b!.y + b!.height + (b!.roof ?? 0) / 2, id).toBeCloseTo(s!.top, 0);
+      expect(b!.levels, id).toBe(levels);
     }
+    expect(SURFACE_TOPS.map((s) => s.id).sort()).toEqual(Object.keys(STOREYS).sort());
   });
 
   it("keeps the game's ground in each outline under the top, as on the terrace by Podwale", () => {
     // The game's terrain at the terrace's west corner stands 0.2-0.4 m over its floor in NMPT, so
     // a top at NMPT's -8.7 left the ground through the roof (51 samples, the curator's pass 12.11).
-    const buildings = STARE_MIASTO_CHUNKS.flatMap((c) => c.buildings);
+    const buildings = MEASURED();
     for (const s of SURFACE_TOPS) {
       const b = buildings.find((o) => o.id === s.id)!;
       const ring = Array.from({ length: b.outline.length / 2 }, (_, i) => ({ x: b.x + b.outline[2 * i]!, z: b.z + b.outline[2 * i + 1]! }));
