@@ -1,0 +1,18 @@
+{
+ "id": "wampiry",
+ "about": "Night people (ADR-0132 pkt 4, a look only, the style lives in the generator): slimmer, longer limbs and fingers, a coat with a high collar and tails, a cape, fangs, long hair; black, burgundy, pale skin.",
+ "proportions": {
+  "torso": {"length": 1.02, "girth": 0.92},
+  "neck": {"length": 1.05, "girth": 0.92},
+  "arm": {"length": 1.06, "girth": 0.9},
+  "hand": {"length": 1.08, "girth": 0.92},
+  "finger": {"length": 1.12, "girth": 0.9},
+  "leg": {"length": 1.05, "girth": 0.92}
+ },
+ "parts": ["coat", "coat_collar", "coat_tail", "cape", "fang", "hair_long"],
+ "variants": {
+  "hair_long": [{"length_mm": 320}, {"length_mm": 420}],
+  "cape": [{"length_mm": 1000}, {"length_mm": 1100, "spread": 0.26}]
+ },
+ "palette": {"skin": "#e9e1dc", "hair": "#0d0b0e", "top": "#121014", "bottom": "#1a1418", "shoes": "#0e0c0e", "accessory": "#6b0f1a", "eye": "#8a1020", "brow": "#0d0b0e"}
+}
