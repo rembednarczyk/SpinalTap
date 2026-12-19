@@ -384,3 +384,7 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 - ADR-0124: w ustawieniach suwak tempa kwestii 0,75–1,5× i tryb bez samoczynnego przejścia.
 - G-1588: mgła pomaga w ucieczce; kolumna radiowozów zwalnia we mgle i nie strzela (dopisać do ADR-0116).
 - G-1613: auto na krawędzi mapy znika tylko poza kadrem gracza; pasy mogą chwilę stać.
+
+### #1881: CALL_REACH i porażki sim (użytkownik, 19.12)
+- police-over-tiles CALL_REACH (G-1662): droga powrotna radiowozu z wezwania liczy się tylko po kaflach w pierścieniu CALL_REACH, jak dojazd; test i pamięć bez zmian.
+- Porażki policji i ruchu ujawnione przez Chopinę (G-1662..1666) naprawiane w samym #1881: agent Lublina ruch i test pościgu, drugi agent CALL_REACH i police-chase seed 2.
