@@ -5,7 +5,8 @@
  * line's offset as the way's measured offset: the same path the orthophoto's measure takes
  * (`ORTHO_WIDTHS`, `ORTHO_OFFSETS`, `orthoPieces`), so the bands, the lanes, the markings and the
  * streets' halves all read it, and the traffic's rules stay as they are. Over the orthophoto's
- * measure and over a fit to the mapped sidewalks; both its sides are measured.
+ * measure and over a fit to the mapped sidewalks; both its sides are measured. A kerb of it over the
+ * axis of a sidewalk mapped along it, by `CONFLICT` at most, ends short of it (G-1350, `measured`).
  *
  * Pattern: conflation by source priority, the matched source's attributes written onto the map's
  * feature (as a conflation tool merges a reference dataset's attributes into OSM's).
@@ -18,19 +19,26 @@ import { type Line } from "../features.ts";
 import { STREETS } from "./along-footways.ts";
 import { graphDistricts } from "./graph-bands.ts";
 import { KERBS_CHECKED } from "./kerbs-checked.ts";
-import { bdotMatch } from "./widths.ts";
+import { CONFLICT, bdotMatch } from "./widths.ts";
+import { type SidewalkIndex, sidewalkIndex } from "../sidewalk-index.ts";
 
 /** A way's BDOT10k measure: the carriageway's width and how far left of the way's line it lies (m, to 0.1 m as the orthophoto's). */
 export interface BdotWay {
   readonly width: number;
   readonly offset: number;
+  /** Its kerbs ended short of the sidewalks mapped along it (G-1350): the street graph lays this width, not its own match. */
+  readonly fitted?: true;
 }
 
 
-/** The streets' ways in the districts on the street graph that a BDOT10k carriageway with a width runs along. */
-export const bdotWays = (lines: readonly Line[], districts = graphDistricts(), osm: ReadonlyMap<string, Line["tags"]> = new Map()): Map<string, BdotWay> => {
+/**
+ * The streets' ways in the districts on the street graph that a BDOT10k carriageway with a width
+ * runs along; `sidewalks`: the map's sidewalks their kerbs end short of, by default those of `lines`.
+ */
+export const bdotWays = (lines: readonly Line[], districts = graphDistricts(), osm: ReadonlyMap<string, Line["tags"]> = new Map(), walks?: SidewalkIndex): Map<string, BdotWay> => {
   const out = new Map<string, BdotWay>();
   if (districts.size === 0) return out;
+  const sidewalks = walks ?? sidewalkIndex(lines);
   const rects = ALL_CHUNKS.filter((c) => districts.has(c.district.slug) || districts.has(c.district.id)).map((c) => c.rect);
   const inside = (l: Line) => {
     const p = l.line[Math.floor(l.line.length / 2)]!;
@@ -50,7 +58,10 @@ export const bdotWays = (lines: readonly Line[], districts = graphDistricts(), o
       continue;
     }
     const m = bdotMatch(l.line);
-    if (m) out.set(l.id, { width: m.width, offset: Math.round(m.offset * 10) / 10 });
+    if (!m) continue;
+    const measure = { width: m.width, offset: Math.round(m.offset * 10) / 10 };
+    const fit = sidewalks.measured(l, measure, CONFLICT);
+    out.set(l.id, fit ? { ...fit, fitted: true } : measure);
   }
   return out;
 };

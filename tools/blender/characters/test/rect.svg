@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6000" height="4000" viewBox="0 0 6000 4000">
+  <!-- Test views of ADR-0132 E1: one 500 x 1000 mm rectangle a view, standing on the floor (row 1950 mm),
+       edges on whole pixels at 256 and 1024 px (7.8125 and 1.953125 mm), so a view has 64 x 128 px at 256 px.
+       The front adds a 250 x 250 mm square of another role over the rectangle: it covers, it adds no pixels. -->
+  <g id="front"><rect id="top" x="250" y="950" width="500" height="1000" fill="#c9c2b0"/><rect id="skin" x="375" y="1000" width="250" height="250" fill="#d9ad8a"/></g>
+  <g id="back" transform="translate(2000,0)"><rect id="top-2" x="250" y="950" width="500" height="1000" fill="#c9c2b0"/></g>
+  <g id="left" transform="translate(4000,0)"><rect id="top-3" x="250" y="950" width="500" height="1000" fill="#c9c2b0"/></g>
+  <g id="right" transform="translate(0,2000)"><rect id="top-4" x="250" y="950" width="500" height="1000" fill="#c9c2b0"/></g>
+  <g id="top" transform="translate(2000,2000)"><rect id="top-5" x="250" y="950" width="500" height="1000" fill="#c9c2b0"/></g>
+  <g id="bottom" transform="translate(4000, 2000)"><rect id="top-6" x="250" y="950" width="500" height="1000" fill="#c9c2b0"/></g>
+</svg>
