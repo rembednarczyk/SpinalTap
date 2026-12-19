@@ -31,7 +31,6 @@ niecala-0-2 -70,730
 niecala-1-1 50,430
 niecala-1-1 80,490
 niecala-1-1 60,510
-podwale-1-1 1030,-30
 podzamcze-0-0 620,250
 podzamcze-0-0 650,320
 podzamcze-0-1 530,380
