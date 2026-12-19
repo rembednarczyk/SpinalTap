@@ -113,6 +113,12 @@ const besideRoom = (o: Obstacle, path: LanePath, along: number, ahead: number, h
 
 /** Where a moving obstacle is read: now and where it drives in these many seconds (a car crossing the way ahead closes it before it is on it). */
 const FORESEE = [0, 0.5, 1, 1.5, 2];
+/**
+ * Another of Tessen's driving across the way or into it (`besideRoom`'s side room) is read this much further on (s): two
+ * seconds let one coming at a walking pace round the corner into a merge (slowed for its bend) stop only when the other was
+ * already on it, its nose 4 m short of the other's sweep (G-1690: Turystyczna into Grafa, the boxes 0.91 m apart).
+ */
+const FORESEE_ACROSS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4];
 
 /** The point at arc length `s` along the way (clamped), with its heading. */
 export const poseOn = (path: LanePath, s: number): { x: number; z: number; tx: number; tz: number } => {
@@ -191,13 +197,18 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
   const here = poseOn(path, along);
   let gap = Infinity;
   for (const o of obstacles) {
-    const far = reach + o.l + 4 + 2 * Math.hypot(o.vx, o.vz);
+    // Read past the room it stops short of it too (another of Tessen's, `SEPARATION`): else, slowing for one standing
+    // ahead, it loses it within that room and drives on (G-1663).
+    const ahead = reach + (o.room ?? 0);
+    const horizon = o.side === undefined ? FORESEE : FORESEE_ACROSS;
+    const far = ahead + o.l + 4 + horizon[horizon.length - 1]! * Math.hypot(o.vx, o.vz);
     if (Math.abs(o.x - car.pos.x) > far || Math.abs(o.z - car.pos.z) > far) continue;
     if ((o.x - car.pos.x) * here.tx + (o.z - car.pos.z) * here.tz < 0) continue;
     const room = besideRoom(o, path, along, far, half.x);
-    for (let d = 0; d <= reach && d - half.z - o.l < gap; d += 1) {
+    const times = room > half.x + SIDE_ROOM ? FORESEE_ACROSS : FORESEE;
+    for (let d = 0; d <= ahead && d - half.z - o.l < gap; d += 1) {
       const p = offWay(path, along + d, aside);
-      if (FORESEE.some((t) => meets(o, p, t, room))) {
+      if (times.some((t) => meets(o, p, t, room))) {
         gap = d - half.z - (o.yaw === undefined ? o.l : o.w) - (o.pass ? BODY_ROOM : 0) - (o.room ?? 0);
         break;
       }

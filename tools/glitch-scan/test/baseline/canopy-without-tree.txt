@@ -1,4 +1,8 @@
 # canopy-without-tree: grid 10 m (x,z = the square's corner at its least x and z)
+chopina-0-0 -440,-80
+chopina-0-1 -420,80
+chopina-1-1 -300,0
+chopina-1-1 -260,110
 krakowskie-0-0 -150,-250
 krakowskie-0-0 -50,-250
 krakowskie-0-0 -50,-240

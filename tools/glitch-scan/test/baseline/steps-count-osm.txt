@@ -1,4 +1,5 @@
 # steps-count-osm: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-0-0 -456,-122
 krakowskie-2-0 429,-248
 krakowskie-2-0 449,-244
 krakowskie-2-0 459,-173

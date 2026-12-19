@@ -9,6 +9,7 @@ import { mergeOsm, parseExtract } from "../../osm-import/src/osm.ts";
 import { REPO } from "../../osm-import/src/paths.ts";
 import { bareOnCover } from "./bare-on-cover";
 import { cityLanduseWorld, landuseBare } from "./landuse-bare";
+import { perKm2 } from "../../osm-import/test/map-area.ts";
 
 /**
  * ADR-0077 step 1.1: the import lays the bare ground the orthophoto shows green or light paving as
@@ -17,6 +18,8 @@ import { cityLanduseWorld, landuseBare } from "./landuse-bare";
  * green, 7 760 paving); the rule leaves some 5 930, by the kerbs, the bridges and the outlines' edges.
  */
 const MAX_LEFT = 10_000;
+/** `MAX_LEFT` per km² of the map since Chopina (the user's decision of 19.12): set on 1.55 km², 10 834 on 1.68. */
+const maxLeft = (): number => perKm2(MAX_LEFT);
 
 describe("bare ground in a town's paved places the orthophoto shows green or paving (bare-on-cover)", () => {
   it("names a bare sample on green or paving and leaves one on asphalt or off the raster", () => {
@@ -36,7 +39,7 @@ describe("bare ground in a town's paved places the orthophoto shows green or pav
     expect(found.map((f) => f.what)).toEqual(["bare 0.25,0.75 green", "bare 0.75,0.75 paving"]);
   });
 
-  it("leaves under 10 000 of them in the city", () => {
+  it("leaves under 10 000 of them per 1.55 km² of the city", () => {
     const dir = join(REPO, "data/osm");
     const osm = mergeOsm(
       readdirSync(dir)
@@ -44,6 +47,6 @@ describe("bare ground in a town's paved places the orthophoto shows green or pav
         .map((f) => parseExtract(readFileSync(join(dir, f), "utf8"))),
     );
     const covers = MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined);
-    expect(bareOnCover(landuseBare(cityLanduseWorld(osm)), covers).length).toBeLessThan(MAX_LEFT);
+    expect(bareOnCover(landuseBare(cityLanduseWorld(osm)), covers).length).toBeLessThan(maxLeft());
   });
 });

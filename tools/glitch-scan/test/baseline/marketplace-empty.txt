@@ -1,2 +1,3 @@
 # marketplace-empty: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-1-0 -302,-56
 podwale-0-0 919,-133

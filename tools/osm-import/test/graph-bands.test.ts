@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COVER } from "../../orto/src/classify.ts";
 import { type Line } from "../src/features.ts";
-import { type Pt, pointInRing, ringBounds } from "../src/geometry.ts";
+import { type Pt, pointInRing, ringBounds, touchesItself } from "../src/geometry.ts";
 import { type Band } from "../src/ground.ts";
 import { graphBands, roundable } from "../src/streets/graph-bands.ts";
 import { bdotMatch } from "../src/streets/widths.ts";
@@ -65,6 +65,19 @@ describe("a piece of the graph's ground the rounding to 0.1 m would make cross i
     for (const r of opened) expect(Math.abs(r.reduce((a, p, i) => a + p.x * r[(i + 1) % r.length]!.z - r[(i + 1) % r.length]!.x * p.z, 0)) / 2).toBeGreaterThan(3.5);
     const square = rect(0, 2, 0, 2);
     expect(roundable(square)).toEqual([square]);
+  });
+
+  it("is opened where a hole touches its edge at a corner, and a hole by its seam stays as it is (G-1605)", () => {
+    // A 4 m square less a lawn of 1 m whose corner (2; 0) is on the square's edge: one ring visiting (2; 0) twice.
+    const pinched: Pt[] = [{ x: 0, z: 0 }, { x: 2, z: 0 }, { x: 1.5, z: 1 }, { x: 2.5, z: 1 }, { x: 2, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 4 }, { x: 0, z: 4 }];
+    expect(touchesItself(pinched)).toBe(true);
+    const opened = roundable(pinched);
+    expect(opened.length).toBeGreaterThan(0);
+    expect(opened.every((r) => !touchesItself(r))).toBe(true);
+    // A hole joined by a seam (`cutHoles`): out to it and back the same way.
+    const seamed: Pt[] = [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 4 }, { x: 0, z: 4 }, { x: 0, z: 2 }, { x: 1, z: 2 }, { x: 1, z: 3 }, { x: 3, z: 3 }, { x: 3, z: 1 }, { x: 1, z: 1 }, { x: 1, z: 2 }, { x: 0, z: 2 }];
+    expect(touchesItself(seamed)).toBe(false);
+    expect(roundable(seamed)).toEqual([seamed]);
   });
 });
 

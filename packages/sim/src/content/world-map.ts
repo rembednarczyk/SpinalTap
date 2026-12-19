@@ -63,6 +63,8 @@ export const DISTRICTS = {
   podwale: { name: "Podwale" },
   // Raw after Podwale (ADR-0114): a sketch card (`docs/lokacje/dzielnica-niecala.md`), no content of its own yet.
   niecala: { name: "Niecała" },
+  // Raw (ADR-0114, after Podwale): a sketch card (`docs/lokacje/dzielnica-chopina.md`), no content of its own yet.
+  chopina: { name: "Chopina" },
 } as const;
 
 export type DistrictId = keyof typeof DISTRICTS;
