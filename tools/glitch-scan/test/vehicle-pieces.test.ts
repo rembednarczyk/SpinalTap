@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { VEHICLE_SIZE, driverSeat, vehicleSpec } from "../../../packages/core/src";
-import type { VehicleTemplate } from "../../../packages/engine/src/renderer/vehicle-models";
+import { parseCityProps } from "../../../packages/engine/src/renderer/city-props";
+import { type VehicleTemplate, closeUpTemplate } from "../../../packages/engine/src/renderer/vehicle-models";
 import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
 import { type GlassKind, windowHits } from "../../../packages/engine/test/vehicle-probes";
-import { fittedLooks, loadLooks, lookFiles, vehicleFaults } from "./vehicle-pieces";
+import { closeUpWindow, fittedLooks, kindIn, loadLooks, lookFiles, seatIn, vehicleFaults } from "./vehicle-pieces";
 
 /**
  * The glitch scan's checks of the vehicles' looks (ADR-0058 stage 4) on boxes of their own: each
@@ -68,6 +69,45 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     // The body's paint turned to her (a hovercar's frame, lined) with no pane behind it: a sedan's window meets it, hers not.
     expect(windowHits(of(quad(seat.x + sx * 0.7, 1)), seat)).toHaveLength(3);
     expect(windowHits(of(quad(seat.x + sx * 0.7, 1)), seat, () => "body")).toEqual([]);
+  });
+
+  it("finds the civilian hovercar's side panes turned to her, or painted over and lined, by both probes of her window (G-1635)", () => {
+    const name = "veh-cyber-hi";
+    const b = readFileSync(new URL(`../../../packages/app/public/city/vehicles/${name}.glb`, import.meta.url));
+    const t = closeUpTemplate(loadLooks().kit, parseCityProps(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), name, "cyber-hover", 0)!;
+    const [seat, kind] = [seatIn("cyber-hover", name), kindIn(name)!];
+    expect(closeUpWindow(t, seat, kind)).toEqual([]);
+    const [P, I] = [t.positions, t.indices];
+    // Her side's panes: glass, turned out to her side (their corners' normals' x over 0.5 of their length).
+    const side = Array.from({ length: I.length / 3 }, (_, i) => i).filter((i) => {
+      const n = [0, 1, 2].map((d) => [0, 1, 2].reduce((sum, k) => sum + t.normals[I[i * 3 + k]! * 3 + d]!, 0));
+      return kind(i) === "glass" && (Math.sign(seat.x) * n[0]!) / Math.hypot(...n) > 0.5;
+    });
+    expect(side.length).toBeGreaterThan(20);
+    // Turned to her in place (G-1104's black slab): their winding and their corners' normals the other way.
+    const flipped = { ...t, indices: Uint32Array.from(I), normals: Float32Array.from(t.normals) };
+    for (const i of side) {
+      flipped.indices.set([I[i * 3]!, I[i * 3 + 2]!, I[i * 3 + 1]!], i * 3);
+      for (let c = 0; c < 3; c++) for (let a = 0; a < 3; a++) flipped.normals[I[i * 3 + c]! * 3 + a] = -t.normals[I[i * 3 + c]! * 3 + a]!;
+    }
+    expect(windowHits(flipped, seat, kind)).toEqual([]);
+    expect(closeUpWindow(flipped, seat, kind).length).toBeGreaterThan(0);
+    // Painted over (the body's) and lined, the lining turned to her: the flank before G-1636.
+    const n = t.vertexCount;
+    const lining = side.flatMap((i) => [0, 2, 1].map((c) => I[i * 3 + c]!));
+    const lined: VehicleTemplate = {
+      ...t,
+      positions: Float32Array.from([...P, ...lining.flatMap((v) => [0, 1, 2].map((a) => P[v * 3 + a]!))]),
+      normals: Float32Array.from([...t.normals, ...lining.flatMap((v) => [0, 1, 2].map((a) => -t.normals[v * 3 + a]!))]),
+      uvs: Float32Array.from([...t.uvs, ...lining.flatMap((v) => [t.uvs[v * 2]!, t.uvs[v * 2 + 1]!])]),
+      colors: Float32Array.from([...t.colors, ...lining.flatMap((v) => [0, 1, 2, 3].map((a) => t.colors[v * 4 + a]!))]),
+      indices: Uint32Array.from([...I, ...lining.map((_, k) => n + k)]),
+      vertexCount: n + lining.length,
+    };
+    const painted = new Set(side);
+    const linedKind = (i: number): GlassKind => (i >= I.length / 3 ? "inside" : painted.has(i) ? "body" : kind(i));
+    expect(windowHits(lined, seat, linedKind)).toEqual([]);
+    expect(closeUpWindow(lined, seat, linedKind).length).toBeGreaterThan(0);
   });
 
   it("measures a hover's lowest point from its hover, not from the road (ADR-0116)", () => {

@@ -10,7 +10,7 @@ import { FACTION_COLORS, TESSEN_LIGHTS } from "../../../packages/engine/src/rend
 import { decodePng } from "../../../packages/engine/test/png-rgba";
 import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
 import { doorFaults } from "../../../packages/engine/test/vehicle-door-probes";
-import { type GlassKind, glbExtras, openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
+import { type GlassKind, type SeatAt, glbExtras, openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
 
 /**
  * The street's vehicles of ADR-0058 stage 4 as the renderer draws them, against the bodies the
@@ -180,15 +180,24 @@ const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps):
  * What a close-up's triangle is to her window's probe (G-1635), from its file's panes and inside (the palette tool's
  * hovercar); none for a file that does not say its inside (Kozioł's lists its panes only): the probe keeps a sedan's window.
  */
-const kindIn = (name: string): ((triangle: number) => GlassKind) | undefined => {
+export const kindIn = (name: string): ((triangle: number) => GlassKind) | undefined => {
   const extras = glbExtras(file(`vehicles/${name}.glb`), name);
   if (!extras.panes || !extras.inside) return undefined;
   const [panes, [first, count]] = [extras.panes as [number, number][], extras.inside as [number, number]];
   return (i) => (panes.some(([a, n]) => i >= a && i < a + n) ? "glass" : i >= first && i < first + count ? "inside" : "body");
 };
 
+/**
+ * Her window from her seat in a close-up: along a sedan's window, and with its file's panes and inside (`kind`) along
+ * every ray through them too. Each alone misses what the other finds (G-1635, verifier of 19.12): the panes' probe a pane
+ * turned to her (G-1104's black slab) and a pane painted over with its lining (the flank before G-1636: the body's paint
+ * is no pane), a sedan's window a lining laid over a pane off its three rays.
+ */
+export const closeUpWindow = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind): string[] =>
+  kind ? [...windowHits(t, seat), ...windowHits(t, seat, kind)] : windowHits(t, seat);
+
 /** Where she sits in a look's close-up: the simulation's seat, its height a hover's file's (`seat`, ADR-0116). */
-const seatIn = (model: VehicleModel, name: string): { readonly x: number; readonly y: number; readonly z: number } => {
+export const seatIn = (model: VehicleModel, name: string): { readonly x: number; readonly y: number; readonly z: number } => {
   const seat = driverSeat(bodySpec(model));
   if (!hoverSpec(model)) return seat;
   const hips = (glbExtras(file(`vehicles/${name}.glb`), name).seat as number[] | undefined)?.[1];
@@ -228,7 +237,7 @@ const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps)
       };
       if (isDrivable(model)) {
         const seat = seatIn(model, name);
-        const [room, open, window] = [seatFaults(t, seat), openRays(t, seat), windowHits(t, seat, pair?.closeUp ? kindIn(name) : undefined)];
+        const [room, open, window] = [seatFaults(t, seat), openRays(t, seat), closeUpWindow(t, seat, pair?.closeUp ? kindIn(name) : undefined)];
         if (room.length) f["vehicle-closeup-seat"] = room.join("; ");
         if (open.length) f["vehicle-closeup-cabin-open"] = `${open.length} rays out (az/el): ${open.join(" ")}`;
         if (window.length) f["vehicle-closeup-window"] = `the driver's window hidden from her seat (dy/dz or az/el): ${window.join(" ")}`;
