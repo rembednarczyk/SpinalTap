@@ -69,7 +69,10 @@ logi() {
     if ! log=$(job_log "$repo" "$id"); then
       lines="(log niedostępny)"
     else
-      lines=$(printf '%s\n' "$log" | grep -aE "$BLAD" | grep -av 'Process completed with exit code' | head -n 10 || true)
+      # Przekroczenia czasu z joba „Unit test time” skrócone do pliku, testu i czasu (`przekroczenia`, common.sh).
+      lines=$(printf '%s\n' "$log" | przekroczenia
+        printf '%s\n' "$log" | grep -aE "$BLAD" | grep -avE 'Process completed with exit code|over [0-9]+% of its [0-9.]+ s limit' || true)
+      lines=$(printf '%s\n' "$lines" | sed -n '1,10p')
       [ -n "$lines" ] || lines="(bez linii błędu; ostatnia: $(printf '%s\n' "$log" | { grep -av '^[[:space:]]*$' || true; } | tail -n 1))"
     fi
     while IFS= read -r l; do

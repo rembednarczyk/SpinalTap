@@ -10,7 +10,9 @@
 #     zakończonego joba do 3 tytułów padniętych testów z logu (vitest „FAIL”/„×”, playwright „✘”, bez ANSI);
 #  5. porzucone (abandoned.sh): gałęzie z pracą bez PR-a poza main i glitche „w naprawie” bez PR-a (--registry);
 #  4. zielone i scalalne PR-y od najstarszego; liczba otwartych wobec limitu (ORKIESTRACJA_LIMIT_PR, 5: decyzja
-#     użytkownika 19.12, wcześniej 8).
+#     użytkownika 19.12, wcześniej 8). PR z listy wstrzymanych (`pnpm state --hold` po NIE PRZYJĘTE; plik
+#     ORKIESTRACJA_WSTRZYMANE, common.sh) nie idzie do scalenia mimo zielonego CI: linia „#N wstrzymany: <powód>”;
+#     wpis PR-a, który nie jest już otwarty, dostaje podpowiedź `pnpm state --release`.
 # Niczego nie uruchamia ani nie ponawia. gh api tylko REST, z timeout 60 i per_page=100. Z ci-wait.sh dzieli
 # `check_runs`, `ci_zle` i `job_log` (common.sh): czekanie na koniec CI to nadal `pnpm ci:wait`.
 set -euo pipefail
@@ -28,8 +30,10 @@ Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRAC
 Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
           ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
           czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
-          z logu, PR-y w toku, zielone i scalalne PR-y od najstarszego. --out <plik>: pełny wynik z blokiem
-          pnpm status. Na końcu „porzucone” (do 5 linii): gałęzie z pracą poza main bez PR-a starsze niż 2 h
+          z logu (i przekroczenia czasu z joba „Unit test time”: plik > test: czas (N% z limitu)), PR-y w toku,
+          wstrzymane („#N wstrzymany: <powód>”; lista ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt,
+          pisze pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out <plik>:
+          pełny wynik z blokiem pnpm status. Na końcu „porzucone” (do 5 linii): gałęzie z pracą poza main bez PR-a starsze niż 2 h
           i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a. Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 EOF
@@ -138,7 +142,10 @@ job() {
     red+=("    (log niedostępny)")
     return 0
   fi
-  t=$(printf '%s\n' "$log" | tytuly)
+  # Padnięte testy, potem przekroczenia czasu z joba „Unit test time” (`##[error]… over N% of its 20.0 s limit`).
+  # Bez `head`: przy pipefail jego wcześniejsze wyjście (SIGPIPE pisarza) kończyłoby skrypt.
+  t=$(printf '%s\n' "$log" | tytuly; printf '%s\n' "$log" | przekroczenia)
+  t=$(printf '%s\n' "$t" | sed -n '1,3p')
   [ -n "$t" ] || t="(bez tytułu testu w logu)"
   while IFS= read -r l; do red+=("    $l"); done <<<"$t"
 }
@@ -156,10 +163,16 @@ if [ -n "$main_red" ]; then
     job "$name" "$concl" "$id"
   done <<<"$bad"
 fi
-n_pr=0 n_green=0 n_red=0 n_run=0 toku=() ready=()
+n_pr=0 n_green=0 n_red=0 n_run=0 toku=() ready=() held=() open_nums=" "
 while IFS=$'\t' read -r num sha title; do
   [ -n "$num" ] || continue
   n_pr=$((n_pr + 1))
+  open_nums+="$num "
+  hold=""
+  if h=$(wstrzymanie "$num"); then
+    hold=1
+    held+=("round: #$num wstrzymany: ${h%%|*} (od ${h#*|})")
+  fi
   ci=$(awk -F'\t' -v n="$num" '$1 == n { print $2; exit }' <<<"$rows")
   m=$(awk -F'\t' -v n="$num" '$1 == n { print $3; exit }' <<<"$rows")
   case "$ci" in
@@ -174,7 +187,7 @@ while IFS=$'\t' read -r num sha title; do
       done <<<"$bad" ;;
     zielone*)
       n_green=$((n_green + 1))
-      if [[ "$m" = tak* ]]; then
+      if [[ "$m" = tak* ]] && [ -z "$hold" ]; then
         s=${m#tak (}; s=${s%)}
         if [ "$s" = clean ]; then ready+=("#$num"); else ready+=("#$num ($s)"); fi
       fi ;;
@@ -190,6 +203,17 @@ note=""
 head_lines+=("round: PR-y otwarte $n_pr/$lim: zielone $n_green, CZERWONE $n_red, w toku/inne $n_run$note")
 foot=()
 [ "${#toku[@]}" = 0 ] || foot+=("round: w toku: $(printf '%s, ' "${toku[@]}" | sed 's/, $//')")
+foot+=("${held[@]}")
+# Holds of PRs no longer open: one line with the command that takes them off.
+stale=()
+hf=$(wstrzymane_plik)
+if [ -f "$hf" ]; then
+  while IFS='|' read -r n _ || [ -n "$n" ]; do
+    n=${n//[[:space:]#]/}
+    [[ "$n" =~ ^[0-9]+$ ]] && [[ "$open_nums" != *" $n "* ]] && stale+=("$n")
+  done <"$hf"
+fi
+[ "${#stale[@]}" = 0 ] || foot+=("round: wstrzymane, a nie otwarte: $(printf '#%s, ' "${stale[@]}" | sed 's/, $//') (pnpm state --release <PR>)")
 if [ "${#ready[@]}" = 0 ]; then foot+=("round: do scalenia: brak zielonych i scalalnych")
 else foot+=("round: do scalenia od najstarszego: $(printf '%s, ' "${ready[@]}" | sed 's/, $//')")
 fi

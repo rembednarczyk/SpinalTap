@@ -115,6 +115,20 @@ describe("ci-wait.sh", () => {
     ]);
   });
 
+  it("shortens the lines over the time limit of the job „Unit test time” to file, test and time", () => {
+    const fx = fixture();
+    checks(fx, runsOf(["Unit test time", "completed", "failure", 13]));
+    // A sample of the job's log of 19.12 (job 155950147628).
+    write(join(fx.stub, "logs-13.txt"), readFileSync(join(HERE, "dane", "unit-test-time.txt"), "utf8"));
+    const r = ci(fx, ["42"]);
+    expect(r.status).toBe(3);
+    expect(r.stdout.split("\n").slice(1)).toEqual([
+      "  Unit test time: packages/sim/test/traffic-bodies-bend.test.ts > by Mełgiewska and Aleja Andersa, seed 1: no two hold each other up (G-1578): 20.4 s (100% z 20.0 s)",
+      "  Unit test time: packages/sim/test/traffic-bodies-bend.test.ts > by Mełgiewska and Aleja Andersa, seed 5: no two hold each other up (G-1578): 19.2 s (96% z 20.0 s)",
+      "",
+    ]);
+  });
+
   it("quotes at most 30 lines, 10 from one job, and the last line of a log without an error", () => {
     const fx = fixture();
     const ids = [21, 22, 23, 24];

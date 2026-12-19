@@ -4,6 +4,9 @@
 #   tools/orkiestracja/merge-pr.sh [--dry-run] <PR> [<worktree agenta>...]
 #
 # Kroki:
+#  0. PR z listy wstrzymanych (`pnpm state --hold` po NIE PRZYJĘTE; plik ORKIESTRACJA_WSTRZYMANE albo
+#     /root/.claude/wstrzymane-pr.txt, common.sh): odmowa kodem 10 przed odczytem PR-a, także z --dry-run; poprawki
+#     autora czekają lokalnie bez pushu, a zielone CI dotyczy starego head (zmiana 19.12);
 #  1. PR z `gh api repos/<repo>/pulls/<PR>`: otwarty, do main, pełny sha head;
 #  2. check-runs head (`check_runs` z common.sh, wszystkie strony): każdy zakończony z `success` albo `skipped`,
 #     inaczej stop z listą; brak check-runs to też stop;
@@ -18,7 +21,8 @@
 #     gałęzi harnessu `worktree-<nazwa katalogu>` i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
 # Wynik (stdout, jedna linia): `merge-pr: PR #<n> scalony squash, sha <sha scalenia> (head <sha>); …`.
 # --dry-run czyta PR, CI i git naprawdę, a scalenie i sprzątanie tylko wypisuje.
-# Kody: 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba.
+# Kody: 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba,
+# 10 PR wstrzymany (zdejmuje `pnpm state --release <PR>` albo `pnpm handoff` po PRZYJĘTE).
 # Bez force-push, amend, --no-verify i stash.
 set -euo pipefail
 
@@ -31,7 +35,8 @@ Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); 
   plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
-Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba.
+Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba,
+  10 PR wstrzymany po NIE PRZYJĘTE (lista ORKIESTRACJA_WSTRZYMANE; zdejmuje pnpm state --release albo handoff).
 POMOC
   exit 0 ;;
 esac
@@ -53,6 +58,12 @@ if [ "${#args[@]}" -lt 1 ] || ! [[ "${args[0]}" =~ ^[0-9]+$ ]]; then
 fi
 pr="${args[0]}"
 wts=("${args[@]:1}")
+
+# 0. Wstrzymany PR (NIE PRZYJĘTE, poprawki bez pushu) nie idzie do scalenia mimo zielonego CI.
+if h=$(wstrzymanie "$pr"); then
+  echo "merge-pr: PR #$pr wstrzymany: ${h%%|*} (od ${h#*|}; $(wstrzymane_plik)); po PRZYJĘTE pnpm handoff zdejmie wstrzymanie, ręcznie: pnpm state --release $pr" >&2
+  exit 10
+fi
 repo=$(repo_of .) || exit 2
 
 # 1. PR.

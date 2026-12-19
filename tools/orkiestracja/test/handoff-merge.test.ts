@@ -149,13 +149,38 @@ describe("handoff.sh", () => {
     expect(again.stdout).toContain("scalenie main: nie trzeba");
   });
 
-  it("keeps an open PR of the branch instead of opening a second", () => {
+  it("keeps an open PR of the branch instead of opening a second, and gives it the new description (19.12)", () => {
     const fx = fixture();
     writeFileSync(join(fx.stub, "list.json"), JSON.stringify([{ number: 7 }]));
+    writeFileSync(fx.body, "Opis po rundzie poprawek.\n");
     const r = handoff(fx);
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).toContain("PR #7 ");
+    expect(r.stdout).toMatch(/^handoff: PR #7 .*\(PR istniejący; .*; opis: zaktualizowany\)$/m);
+    const c = calls(fx);
+    expect(c.map((x) => `${x.m} ${x.ep}`)).toEqual(["GET repos/wlasciciel/repo/pulls?head=wlasciciel:feat/x&state=open", "PATCH repos/wlasciciel/repo/pulls/7"]);
+    expect(c[1].a).toEqual(["api", "-X", "PATCH", "repos/wlasciciel/repo/pulls/7", "-F", `body=@${fx.body}`, "--jq", ".number"]);
+    expect(readFileSync(join(fx.stub, "body.txt"), "utf8")).toBe("Opis po rundzie poprawek.\n");
+    const keep = handoff(fx, ["--keep-body"]);
+    expect(keep.stdout).toContain("; opis: zachowany (--keep-body))");
+    expect(calls(fx).slice(2).map((x) => x.m)).toEqual(["GET"]);
+  });
+
+  it("takes the hold of its PR off after the push, and only names it with --dry-run (19.12)", () => {
+    const fx = fixture();
+    writeFileSync(join(fx.stub, "list.json"), JSON.stringify([{ number: 7 }]));
+    const holds = fx.env.ORKIESTRACJA_WSTRZYMANE;
+    writeFileSync(holds, "5|inny|19.12 10:00 UTC\n7|NIE PRZYJĘTE: wiszą|19.12 11:00 UTC\n");
+    const dry = handoff(fx, ["--dry-run"]);
+    expect(dry.status, dry.stderr).toBe(0);
+    expect(dry.stdout).toContain("; opis: do aktualizacji (dry-run); wstrzymanie do zdjęcia (dry-run: NIE PRZYJĘTE: wiszą))");
+    expect(dry.stderr).toContain("[dry-run] gh api -X PATCH repos/wlasciciel/repo/pulls/7");
+    expect(readFileSync(holds, "utf8")).toContain("7|NIE PRZYJĘTE");
     expect(calls(fx).map((x) => x.m)).toEqual(["GET"]);
+    const r = handoff(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("; wstrzymanie zdjęte (NIE PRZYJĘTE: wiszą))");
+    expect(readFileSync(holds, "utf8")).toBe("5|inny|19.12 10:00 UTC\n");
+    expect(git(fx.origin, "rev-parse", "refs/heads/feat/x")).toBe(git(fx.wt, "rev-parse", "HEAD"));
   });
 
   it("--dry-run merges locally but neither pushes nor opens the PR", () => {
@@ -336,6 +361,20 @@ describe("merge-pr.sh", () => {
     expect(r.status).toBe(2);
     expect(r.stderr).toContain("to nie head PR-a");
     expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
+  });
+
+  it("refuses a held PR with code 10 before reading it, also with --dry-run (19.12)", () => {
+    const fx = pushed();
+    writeFileSync(fx.env.ORKIESTRACJA_WSTRZYMANE, "42|NIE PRZYJĘTE: niedopałki wiszą|19.12 21:00 UTC\n");
+    for (const extra of [[], ["--dry-run"]]) {
+      const r = mergePr(fx, extra);
+      expect(r.status).toBe(10);
+      expect(r.stderr).toContain("merge-pr: PR #42 wstrzymany: NIE PRZYJĘTE: niedopałki wiszą (od 19.12 21:00 UTC;");
+    }
+    expect(calls(fx)).toEqual([]);
+    expect(existsSync(fx.wt)).toBe(true);
+    writeFileSync(fx.env.ORKIESTRACJA_WSTRZYMANE, "420|inny|19.12 21:00 UTC\n");
+    expect(mergePr(fx, ["--dry-run"]).status).toBe(0);
   });
 
   it("stops on a PR that is not open", () => {

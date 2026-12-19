@@ -94,6 +94,7 @@ export function fixture(): Fx {
     BOARD_STATE: join(root, "tablica"),
     ORKIESTRACJA_STAN: join(root, "stan-orkiestratora.md"),
     ORKIESTRACJA_DZIENNIK: join(root, "stan-dziennik.md"),
+    ORKIESTRACJA_WSTRZYMANE: join(root, "wstrzymane-pr.txt"),
   };
   return { root, origin, seed, work, wt, stub, env, body };
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
 #
-#   tools/orkiestracja/handoff.sh [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+#   tools/orkiestracja/handoff.sh [--dry-run] [--keep-body] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 #
 # Kroki w <worktree> (gałąź agenta):
 #  1. git fetch origin main i, gdy gałąź nie ma origin/main, `git merge origin/main` z wiadomością
@@ -12,11 +12,17 @@
 #  2. `python3 -I tools/rejestry/rej.py index`; zmieniony indeks idzie osobnym commitem ze stopką;
 #  3. `git push -u origin HEAD:<gałąź>`, do 4 ponowień (2, 4, 8, 16 s); odrzucenie (non-fast-forward) bez ponowień;
 #  4. PR przez `gh api repos/<repo>/pulls` (title, head, base=main, body z pliku); otwarty PR tej gałęzi
-#     zostaje, nowego nie zakłada.
+#     zostaje, nowego nie zakłada, a jego opis dostaje treść pliku (`PATCH …/pulls/<n>`, zmiana 19.12): plik opisu
+#     jest pisany na to oddanie (po rundzie poprawek nowy dowód), a weryfikator, after-merge (G-NNN z opisu)
+#     i tablica czytają opis z GitHuba, więc stary opis by je myliły. --keep-body zostawia opis bez zmian
+#     (after-merge --refresh: sam main do PR-a, opis z mapy może być starszy niż ten na GitHubie);
+#  5. wstrzymanie PR-a (`pnpm state --hold` po NIE PRZYJĘTE) zdjęte po udanym pushu: push poprawek idzie
+#     dopiero po PRZYJĘTE weryfikatora. Kluczem jest numer PR-a z kroku 4, nie gałąź (lista trzyma numery).
 # Wynik (stdout, jedna linia): `handoff: PR #<n> sha <pełny sha> gałąź <gałąź> (…)`.
 #
 # Stopka (dwie linie atrybucji z instrukcji sesji) nie leży w repo: `--stopka <plik>` albo zmienna
-# ORKIESTRACJA_STOPKA. --dry-run robi kroki lokalne (scalenie, indeks, commity), a push i POST tylko wypisuje.
+# ORKIESTRACJA_STOPKA. --dry-run robi kroki lokalne (scalenie, indeks, commity), a push, POST, PATCH i zdjęcie
+# wstrzymania tylko wypisuje.
 # Kody: 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba, 7 map:przelicz.
 # Bez force-push, amend, --no-verify i stash.
 set -euo pipefail
@@ -25,12 +31,13 @@ set -euo pipefail
 case " $* " in *" --help "*)
   cat <<'POMOC'
 Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
-Użycie: pnpm handoff [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Użycie: pnpm handoff [--dry-run] [--keep-body] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
 Wyjście: scalenie origin/main, gdy gałąź go nie ma (konflikt tylko w indeksie rejestrów albo mapie
   packages/app/public/map: wersja main, indeks i map:przelicz w osobnym commicie), indeks rejestrów, push, PR
-  przez gh api; jedna linia „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne,
-  push i POST tylko wypisuje.
+  przez gh api; istniejący PR dostaje opis z pliku (PATCH; --keep-body: bez zmiany opisu); wstrzymanie PR-a
+  (pnpm state --hold) zdjęte po pushu; jedna linia „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”.
+  --dry-run robi kroki lokalne, push, POST, PATCH i zdjęcie wstrzymania tylko wypisuje.
 Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba,
   7 map:przelicz.
 POMOC
@@ -39,12 +46,13 @@ esac
 NAZWA=handoff
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-DRY_RUN=0
+DRY_RUN=0 KEEP_BODY=0
 stopka="${ORKIESTRACJA_STOPKA:-}"
 args=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
+    --keep-body) KEEP_BODY=1 ;;
     --stopka) [ $# -ge 2 ] || { echo "handoff: --stopka bez pliku" >&2; exit 2; }; stopka=$(cat -- "$2"); shift ;;
     -*) echo "handoff: nieznana opcja $1" >&2; exit 2 ;;
     *) args+=("$1") ;;
@@ -52,7 +60,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 if [ "${#args[@]}" -ne 3 ]; then
-  echo "użycie: handoff.sh [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>" >&2
+  echo "użycie: handoff.sh [--dry-run] [--keep-body] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>" >&2
   exit 2
 fi
 wt="${args[0]}" title="${args[1]}" body="${args[2]}"
@@ -170,8 +178,19 @@ pr=$(gh api "repos/$repo/pulls?head=$owner:$branch&state=open" --jq '.[0].number
   echo "handoff: gh api nie odczytał PR-ów gałęzi $branch" >&2
   exit 6
 }
-how="istniejący"
-if [ -z "$pr" ]; then
+how="istniejący" opis=""
+if [ -n "$pr" ]; then
+  # The description file is written for this handoff: an open PR gets it too, unless --keep-body.
+  if [ "$KEEP_BODY" = 1 ]; then
+    opis="; opis: zachowany (--keep-body)"
+  elif zdalnie gh api -X PATCH "repos/$repo/pulls/$pr" -F "body=@$body" --jq .number >/dev/null; then
+    opis="; opis: zaktualizowany"
+    [ "$DRY_RUN" = 0 ] || opis="; opis: do aktualizacji (dry-run)"
+  else
+    echo "handoff: push zrobiony, ale gh api nie zaktualizował opisu PR-a #$pr" >&2
+    exit 6
+  fi
+else
   how="nowy"
   if [ "$DRY_RUN" = 1 ]; then
     zdalnie gh api "repos/$repo/pulls" -f "title=$title" -f "head=$branch" -f base=main -F "body=@$body" --jq .number
@@ -183,4 +202,12 @@ if [ -z "$pr" ]; then
     }
   fi
 fi
-echo "handoff: PR #$pr sha $sha gałąź $branch (PR $how; scalenie main: $merged; indeks: $index)"
+
+# 5. Push after PRZYJĘTE: the hold of this PR goes.
+held=""
+if [[ "$pr" =~ ^[0-9]+$ ]] && h=$(wstrzymanie "$pr"); then
+  zdalnie wstrzymanie_zdejmij "$pr"
+  held="; wstrzymanie zdjęte (${h%%|*})"
+  [ "$DRY_RUN" = 0 ] || held="; wstrzymanie do zdjęcia (dry-run: ${h%%|*})"
+fi
+echo "handoff: PR #$pr sha $sha gałąź $branch (PR $how; scalenie main: $merged; indeks: $index$opis$held)"
