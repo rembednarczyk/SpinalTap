@@ -4525,7 +4525,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1544 Chopina: grunt odstaje od pasma schodów w745330762 o 0,089 m
 - Ważność: S4 · Zasięg: Chopina (surowy import), schody w745330762 w chopina-1-1
 - Opis: Test flight-ramps: w (-289,3; -3,0) grunt różni się od pasma biegu o 0,089 m przy progu 0,05 (7 stopni na 4,3 m). Gałąź lublin-chopina (surowy import 18.12), test nie luzowany.
-- Status: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
+- Status: w PR #1881; wcześniej: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Diagnoza 18.12: schody do Sądu Okręgowego, podest +1,6 m w węźle siatki 2,5 m, punkt 2,08 m od pasa dostaje +0,089 m z interpolacji. Kod obiecuje teren mapy od jednej komórki (2,5 m), test wymaga 2 m. Opcje: komórka 1,25 m pod schodami z rampą (map:przelicz) albo sprawdzenie danych przez kuratora. Czeka na decyzję.
 - 18.12 decyzja użytkownika (a): komórka 1,25 m pod schodami z rampą.
@@ -4543,7 +4543,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1546 Zderzenie w ruchu na 3 Maja / Żołnierzy Niepodległej po imporcie Chopiny (powrót G-075)
 - Ważność: S3 · Zasięg: skrzyżowanie 3 Maja / Żołnierzy Niepodległej (-105, 90)
 - Opis: Test traffic-junction-drive: 1 zderzenie w 1 z 12 ziaren, przy większym ruchu z zachodu po dołożeniu Chopiny; ten sam objaw co zamknięty G-075. Gałąź lublin-chopina.
-- Status: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
+- Status: w PR #1881; wcześniej: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - Diagnoza 18.12: zderzenie nie przy 3 Maja, tylko dwa trolejbusy z naprzeciwka na Krakowskim (-246; -68): pasy 3,2 m od siebie, uskok osi 0,6 m na 6 m (przesunięcie z orto drogi w154962958 schodzi do zera na węźle wspólnym z niepomierzoną w300663416); goesFirst przy remisie oddaje pierwszeństwo po id, ustępujący staje ciałem na drodze. Ziarna 1–30: 11, 14 (-112; -59) i 29 (miejsce G-075, 3 zderzenia). Opcje: rampa bez uskoku w imporcie (map:przelicz) albo zmiana reguły pierwszeństwa (pomiar G-744, G-999, G-1081). Czeka na decyzję.
 - 18.12 decyzja użytkownika (a): rampa bez uskoku w imporcie (docs/decyzje.md).
@@ -4738,7 +4738,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1578 Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
 - Ważność: S3 · Zasięg: Chopina, Karłowicza (-296; -195)
 - Opis: Bez przesunięcia pasów zderzenie w ziarnach 12, 15, 28, 31, 32, 38; stąd porażka traffic-bodies-shifted ziarno 28 również na bazie chopina-fix e0a610c3 (znalezione przy G-1546).
-- Status: w naprawie (chopina-fix 6f1743dc PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix 6f1743dc heldAtCrossing; weryfikacja po wolnym slocie); wcześniej: w naprawie (57b6e6c9 NIE PRZYJĘTE: zakleszczenie na Mełgiewskiej; runda 4 chopina-fix); wcześniej: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
+- Status: w PR #1881; wcześniej: w naprawie (chopina-fix 6f1743dc PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix 6f1743dc heldAtCrossing; weryfikacja po wolnym slocie); wcześniej: w naprawie (57b6e6c9 NIE PRZYJĘTE: zakleszczenie na Mełgiewskiej; runda 4 chopina-fix); wcześniej: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 weryfikator: na chopina-fix traffic-bodies-shifted ziarno 28 pada (35/36), na origin/main 24/24 zielone. BLOKUJE PR Chopiny; fixer na chopina-fix po kuratorze.
 - Weryfikator 18.12 (57b6e6c9): NIE PRZYJĘTE. Zderzenia przy (-108; -150), ziarna 1-40: 11 -> 1 (ziarno 37 = G-1579); testy nie osłabione. Usunięty strażnik apart w traffic-system.ts:344 (giveWayToBody bez strażnika w gałęzi ruchu poprzecznego): goesFirst może przeczyć yieldAtCrossing drugiego auta i oba stoją. Mełgiewska/Andersa, ziarno 1, gracz (2401; 257): auta 3003266 i 3003299 czekają na 3002977 z trasy 93, ono czeka na nie; trasa 93 stoi 64-96 s; stanie 88,6 -> 217 (ze strażnikiem 91,1). Ruska/Lwowska stanie 1,8 -> 7,7. traffic-junction-drive sprawdza Mełgiewską tylko na ziarnach 3 i 7. Poprawka: przywrócić strażnika albo ustępować nadwoziu tylko temu, kogo reguła skrzyżowania i tak zatrzyma; test postoju Mełgiewska ziarno 1 drive(1, 2401, 282).stood <= ok. 120. Sondy: scratchpad v-g1578-*.
@@ -4828,7 +4828,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1591 Chopina: goła ziemia zamiast kostki przed w67884896 po przeliczeniu G-1546
 - Ważność: S3 · Zasięg: Chopina, blok między ul. Chopina a w67884896 (x -381..-350, z -246..-150)
 - Opis: Po pierwszym pełnym przeliczeniu G-1546 (611a91d7/b0ea0e31) wypełnienie chodnikiem (405 m²) zastąpiła łata trawy i placu; trawa na zieleni z ortofoto (122 m²) jest poprawna, ale zostało 103 m² gołej ziemi tam, gdzie ortofoto pokazuje kostkę lub asfalt. Klucze: 4 bare-on-cover, 5 landuse-bare, 5 ground-strip-gap, 2 kerb-gap-bare. Przyczyna nieustalona. Do poprawy przed scaleniem gałęzi Chopiny (kurator chopina-fix 18.12, scratchpad topo-chopina-fix-raport.md). Proponowana kontrola skanu bare-in-fill (baza: Chopina 103 m²).
-- Status: w naprawie (chopina-fix d106f114 PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix d106f114, ISLAND_MAX 400 -> 420; weryfikacja i kurator po wolnym slocie); wcześniej: potwierdzone
+- Status: w PR #1881; wcześniej: w naprawie (chopina-fix d106f114 PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix d106f114, ISLAND_MAX 400 -> 420; weryfikacja i kurator po wolnym slocie); wcześniej: potwierdzone
 - Pakiet właściciela: tools/osm-import
 - Runda 4 18.12, d106f114: dziedziniec Chopina 6 po G-1546 ma 413,7 m², ponad ISLAND_MAX 400 w graph-bands.ts islands(), więc trafił do reguły okrywy (asfalt jako goła ziemia). Próg 420 (w mieście między 400 a 420 m² tylko ta wysepka, następna 431 m²); chodnik 262,6 + 142,6 m² wraca, przepada 122 m² trawy z ortofoto. Uwaga: sztywny próg jest kruchy; trwalsza reguła: wysepka w całości, trawa tam, gdzie okrywa pokazuje zieleń.
 - Weryfikator r4 18.12: PRZYJĘTE. Zmienia się tylko kafel -2_-1, jeden rekwizyt, index.json; znika 14 kluczy gołej ziemi. Nowy klucz nie podany przez autora: sidewalk-gap chopina-0-0 -362,-175 (0,50 m bez chodnika w paśmie, zastępuje sidewalk-step). Baza skanu -2_-1: 24 nowe klucze (głównie G-1546) do decyzji przed PR. ISLAND_MAX 420 ma ok. 11 m² zapasu do następnej wysepki (431 m²); utrata 122 m² trawy zgodna z regułą (greenShare 0,30 < 0,5).
@@ -4907,7 +4907,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1605 Chopina 6: trawniki z ortofoto przy zachodniej ścianie leżą jako chodnik
 - Ważność: S4 · Zasięg: Chopina 6, dziedziniec (x -368..-361, z -184..-241), T-428
 - Opis: Po G-1591 (ISLAND_MAX 420) wysepka idzie w całości chodnikiem; dwa trawniki ok. 122 m² (z -184..-199 i -218..-241) wyraźne na nalocie 2025-04 (w r3 79% zieleni) giną. Poprawka trwalsza niż próg: islands() kładzie wysepkę w całości i dokłada trawę na płatach zieleni z nakładki. Proponowana kontrola skanu island-green-paved (płat zieleni >= 4 m² pod chodnikiem wysepki; baza 1 miejsce). Zgłoszenie kuratora 18.12, scratchpad topo-chopina-r4-raport.md.
-- Status: w naprawie (gotowe na chopina-fix 125891c8..9368395f; przegląd kuratora); wcześniej: zgłoszone
+- Status: w PR #1881; wcześniej: w naprawie (gotowe na chopina-fix 125891c8..9368395f; przegląd kuratora); wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 - Naprawa 19.12: streets/island-lawns.ts kładzie trawę na płatach zieleni z nakładki na wysepce chodnikowej (płat >= 4 m², szwy do 1 m, szer. >= 1 m, 3,3 m od jezdni). Chopina 6: 0 → 123,1 m²; w mieście 32 wysepki, ok. 750 m². Baza +4 klucze (landuse-bare/bare-on-cover -360,-240; sidewalk-gap -359,-176, sidewalk-width-jump -362,-175). Kontrola island-green-paved nie powstała (wymagałaby kopii logiki importera). Dowód, bramki 7/7, złoty hash bez zmian.
 - Kurator 19.12: PRZYJĘTE Z UWAGAMI (sam poprawił T-428, 1e2870b0). 41 płatów w 32 wysepkach, 769,5 m², 80-100% zieleni na ortofoto; brak kolizji z przejściami, przystankami, wejściami; Podzamcze 5,8 m² placu → trawa przy wylocie ścieżki, łączność zachowana; klucze bazy zasadne (Karłowicza: pas 2,75 m przy krawężniku). chopina-fix gotowa do PR (G-1546, G-1544, G-1578, G-1591, G-1605).
@@ -5038,7 +5038,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1631 Trasa trolejbusu Krakowskie Przedmieście 0-0.3:bt kończy się na skrzyżowaniu z 3 Maja, nadwozie wchodzi w pas 3 Maja
 - Ważność: S3 · Zasięg: Krakowskie Przedmieście / 3 Maja (-108; -59), gałąź chopina-fix po scaleniu main
 - Opis: Scalenie main do chopina-fix (0b2dc53e): trasa krakowskie-0-0.3:bt (388,7 m, tylko z Chopiną) kończy się na x -111,94 bez kontynuacji; niewidziany trolejbus jedzie do końca i znika dopiero tam, nadwozie wchodzi w pas 3 Maja. Seed 3, t 12,08 s: zderzenie z autem 3 Maja>Kołłątaja (trasa wydłużona przez Niecałą 441 → 464 m). Padają traffic-bodies-bend (Karłowicza seed 3) i traffic-junction-drive (Peowiaków seed 3, 3 Maja tuzin). Błąd był na gałęzi, ujawnił go inny rozkład pojazdów; 4 warianty logiki ruchu dają te same porażki, przyczyna w tablicach. Pokrewne G-1614 (koniec trasy trolejbusu w środku mapy). Blokuje PR Chopiny.
-- Status: w naprawie (PRZYJĘTE Z UWAGAMI 19.12; chopina-fix 9a509331 + poprawka uwag; PR przy <8); wcześniej: w naprawie (chopina-fix 74220c98, 9a509331; weryfikacja); wcześniej: potwierdzone
+- Status: w PR #1881; wcześniej: w naprawie (PRZYJĘTE Z UWAGAMI 19.12; chopina-fix 9a509331 + poprawka uwag; PR przy <8); wcześniej: w naprawie (chopina-fix 74220c98, 9a509331; weryfikacja); wcześniej: potwierdzone
 - Pakiet właściciela: tools (osm-import)
 - Weryfikacja: dowód OK, tylko pasy krakowskie-0-0.3 ft/bt zmienione, determinizm OK. Przy scaleniu z fix/g1597-melgiewska konflikt w traffic-net.ts (lineAlong vs trolleyLine w gałęzi jednokierunkowej) i w tablicach: rozwiązanie trolleyLine(offsetLine(...)) i osm:props, sprawdzone próbnie 22/22.
 - Uwagi weryfikatora poprawione na chopina-fix 8cc5e7c7 (komentarz o tagach OSM, test początków pasów co 1 m po nadwoziu); bramki zielone.
