@@ -4653,7 +4653,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1558 Środek siedziska Kozła GT w kolorze wykładziny zamiast skóry
 - Ważność: S4 · Zasięg: veh-koziol-hi, widok przez otwarte drzwi
 - Opis: Zrzut taxi przez otwarte drzwi (weryfikacja ADR-0131 E1c, scratchpad v-e1c3-shots/zoom-drzwi.png): środek siedziska szary jak wykładzina, brązowe tylko boczki. Może odwrócona albo odrzucona ściana góry (m.strip(..., _v(0,-1,0)) w _seat w tools/city_vehicle_cabin.py), może cień; sprawdzić inne kabiny z cabin().
-- Status: zgłoszone (18.12)
+- Status: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: engine
 
 ### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
@@ -5051,7 +5051,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1627 Hovercar cyber: z oka kierowcy poziomo widać na zewnątrz przez lakierowaną ramę owiewki
 - Ważność: S4 · Zasięg: veh-cyber-hi, widok z fotela, kąty 0..±20°
 - Opis: Po G-1624: przy patrzeniu poziomo z oka (kąty -10..20°) ok. 18 promieni wychodzi przez ramę owiewki i tył za z=-1,0 m. Rama nieprzezroczysta, szyby etapu 3 ADR-0131 jej nie zakryją; openRays nie sprawdza tych kątów. Liczba 18 od autora, niesprawdzona przez weryfikatora.
-- Status: zgłoszone
+- Status: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools (modele aut)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
