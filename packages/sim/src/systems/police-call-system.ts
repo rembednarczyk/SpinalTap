@@ -25,7 +25,7 @@ import { type Answer, type Flat, START_GAP, answerCall, flat, leaveBeat, nearest
 import { TRACK_GRACE } from "./ai/ganger-perception";
 import { securityKey } from "../world/reinforcements";
 import { tessenHuntCars } from "../world/tessen-squad";
-import { SEPARATION, afterHerCar, crewToHer, wayFrom } from "../world/police-pursuit";
+import { SEPARATION, SIDE_SEPARATION, afterHerCar, crewToHer, wayFrom } from "../world/police-pursuit";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -232,14 +232,16 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
   const out: Obstacle[] = [];
   for (const v of ctx.world.with("vehicle")) {
     const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
-    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l });
+    // A box by its heading too (G-1614): a trolleybus pulled over at a slant reached 6 m behind its middle, past the disc
+    // of its half width, and the car pulling in to the kerb behind it drove into its back.
+    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l, yaw: v.yaw });
   }
   for (const c of ctx.world.with("car")) {
     if (c.id === self) continue;
     const half = bodySpec(c.car.model).half;
     // A box by its heading: across the way at a merge its corner reaches past the disc (v1742).
     // Another of Tessen's it stops `SEPARATION` behind (stage 6c), any other `STOP_GAP`.
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0 });
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0, side: c.police ? SIDE_SEPARATION : undefined });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;

@@ -15,12 +15,8 @@ krakowskie-1-1 228,159
 krakowskie-2-0 335,-185
 krakowskie-2-0 353,-48
 krakowskie-2-0 349,-47
-nabrzeze-0-0 2452,247
-nabrzeze-0-1 2401,284
-nabrzeze-0-1 2395,285 *2
 nabrzeze-0-1 2361,431
 nabrzeze-1-0 2659,94
-nabrzeze-1-0 2540,259
 niecala-0-0 -93,243
 niecala-0-2 -108,738
 niecala-1-0 84,309
