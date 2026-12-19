@@ -296,10 +296,14 @@ test.describe("the cars' headlights at night, one game", () => {
       const from = s.frames!();
       while (!(s.frames!() > from && s.citySettled())) await frame();
       await frames(2);
-      return { png: s.capture!(), perf: s.perf(), cars: moving.length };
+      const png = s.capture!();
+      // The frame's cost on this machine (SwiftShader: the rasteriser runs on the CPU, so the beams' fill shows), over 20 frames.
+      const t0 = performance.now();
+      await frames(20);
+      return { png, perf: s.perf(), cars: moving.length, frameMs: Math.round(((performance.now() - t0) / 20) * 10) / 10 };
     });
     expect(shot).not.toBeNull();
-    record("noc-ruch", { ...shot!.perf, cars: shot!.cars });
+    record("noc-ruch", { ...shot!.perf, cars: shot!.cars, frameMs: shot!.frameMs });
     expect(shot!.perf.byName["vehicle-beams"] ?? 0, "the beams drawn").toBeGreaterThan(0);
     expect(Buffer.from(shot!.png.slice(shot!.png.indexOf(",") + 1), "base64")).toMatchSnapshot("noc-reflektory.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
   });
