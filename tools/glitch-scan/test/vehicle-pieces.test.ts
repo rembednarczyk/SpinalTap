@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { VEHICLE_SIZE, driverSeat, vehicleSpec } from "../../../packages/core/src";
 import type { VehicleTemplate } from "../../../packages/engine/src/renderer/vehicle-models";
 import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
-import { windowHits } from "../../../packages/engine/test/vehicle-probes";
+import { type GlassKind, windowHits } from "../../../packages/engine/test/vehicle-probes";
 import { fittedLooks, loadLooks, lookFiles, vehicleFaults } from "./vehicle-pieces";
 
 /**
@@ -44,6 +44,30 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     };
     expect(windowHits(slab(1), seat)).toHaveLength(3);
     expect(windowHits(slab(-1), seat)).toEqual([]);
+  });
+
+  it("finds a part of the cabin over the panes of a close-up that says them, not a frame with no pane behind it (G-1635)", () => {
+    const seat = driverSeat(vehicleSpec("sedan"));
+    const sx = Math.sign(seat.x);
+    // Quads at her side (x out from her hips), 0.5 to 2 m up, the door's length and more, turned to her or away.
+    const quad = (x: number, facing: number) => ({ p: [x, 0.5, -1, x, 2, -1, x, 2, 3, x, 0.5, 3], n: [0, 1, 2, 3].flatMap(() => [-sx * facing, 0, 0]) });
+    const of = (...qs: ReturnType<typeof quad>[]): VehicleTemplate => ({
+      positions: new Float32Array(qs.flatMap((q) => q.p)),
+      normals: new Float32Array(qs.flatMap((q) => q.n)),
+      uvs: new Float32Array(qs.length * 8),
+      colors: new Float32Array(qs.length * 16),
+      indices: new Uint32Array(qs.flatMap((_, k) => [0, 1, 2, 0, 2, 3].map((v) => v + k * 4))),
+      vertexCount: qs.length * 4,
+    });
+    const pane = quad(seat.x + sx * 0.7, -1);
+    const [glass, lined]: ((i: number) => GlassKind)[] = [() => "glass", (i) => (i < 2 ? "glass" : "inside")];
+    expect(windowHits(of(pane), seat, glass)).toEqual([]);
+    // A lining 15 cm off her eye: turned to her it hides the pane, turned away it is culled.
+    expect(windowHits(of(pane, quad(seat.x + sx * 0.15, 1)), seat, lined).length).toBeGreaterThan(100);
+    expect(windowHits(of(pane, quad(seat.x + sx * 0.15, -1)), seat, lined)).toEqual([]);
+    // The body's paint turned to her (a hovercar's frame, lined) with no pane behind it: a sedan's window meets it, hers not.
+    expect(windowHits(of(quad(seat.x + sx * 0.7, 1)), seat)).toHaveLength(3);
+    expect(windowHits(of(quad(seat.x + sx * 0.7, 1)), seat, () => "body")).toEqual([]);
   });
 
   it("measures a hover's lowest point from its hover, not from the road (ADR-0116)", () => {

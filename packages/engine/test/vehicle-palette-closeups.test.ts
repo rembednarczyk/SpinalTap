@@ -6,7 +6,7 @@ import { parseCityKit } from "../src/renderer/city-kit-data";
 import { parseCityProps } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
 import { facesAt } from "./seat-cabins";
-import { type GlassKind, glbExtras, openRays, seatFaults, throughGlass, wallRays } from "./vehicle-probes";
+import { type GlassKind, glbExtras, openRays, seatFaults, throughGlass, wallRays, windowHits } from "./vehicle-probes";
 
 /**
  * The close-ups of ADR-0131 stage 2 on the kit's palette: the trolleybus's (`tools/city_vehicle_trolleybus_inside.py`)
@@ -80,6 +80,26 @@ describe("the trolleybus's and the civilian hovercar's close-ups (ADR-0131 stage
   it("closes the civilian hovercar's cabin round the driver's eye looking level: only its panes open to the street", () => {
     const { template, kind } = closeUp("veh-cyber", "cyber-hover");
     expect(wallRays(template, driverSeat({ ...vehicleSpec("cyber-hover"), hips: hoverSpec("cyber-hover")!.hips }), kind)).toEqual([]);
+  });
+
+  // G-1635: a sedan's window (level with her eye, 35-59 degrees off ahead) meets the canopy's painted frame, lined from
+  // inside since G-1627 (before it the street through the frame's paint); her panes are over it, and the probe looks
+  // along every ray through them: no part of the cabin turned to her before the glass.
+  it("keeps the civilian hovercar's panes clear from the driver's seat, and finds a lining laid over them", () => {
+    const { template, kind } = closeUp("veh-cyber", "cyber-hover");
+    const seat = driverSeat({ ...vehicleSpec("cyber-hover"), hips: hoverSpec("cyber-hover")!.hips });
+    expect(windowHits(template, seat)).toEqual(["0.15/0.6", "0.2/1", "0.1/1.4"]);
+    expect(windowHits(template, seat, kind)).toEqual([]);
+    // A sheet of the cabin's 15 cm off her eye at her side, turned to her: in the way of every ray through her panes.
+    const [sx, y, n, f] = [Math.sign(seat.x), seat.y - 0.33 + 0.95, template.positions.length / 3, template.indices.length / 3];
+    const x = seat.x + sx * 0.15;
+    const lined = {
+      ...template,
+      positions: new Float32Array([...template.positions, x, y - 1, seat.z - 2, x, y + 1, seat.z - 2, x, y + 1, seat.z + 2, x, y - 1, seat.z + 2]),
+      normals: new Float32Array([...template.normals, ...[0, 1, 2, 3].flatMap(() => [-sx, 0, 0])]),
+      indices: new Uint32Array([...template.indices, n, n + 1, n + 2, n, n + 2, n + 3]),
+    };
+    expect(windowHits(lined, seat, (i) => (i >= f ? "inside" : kind(i))).length).toBeGreaterThan(20);
   });
 
   // Verifier of 19.12: the cut went past the sheet under the floor (its rails 0.81 m behind the bulkhead to 1.09 m ahead of

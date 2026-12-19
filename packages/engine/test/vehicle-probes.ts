@@ -116,19 +116,39 @@ export const openRays = (t: VehicleTemplate, seat: SeatAt, elevations: readonly 
   return open;
 };
 
+/** Her side looked over pane by pane (G-1635): azimuths from ahead of her to behind her, elevations under the belt to the canopy over her (degrees). */
+const SIDE_AZ: readonly number[] = Array.from({ length: 33 }, (_, i) => 10 + i * 5);
+const SIDE_EL: readonly number[] = Array.from({ length: 19 }, (_, i) => -20 + i * 5);
+
 /**
- * The rays from her eye out through the driver's window (her side, from its rear to its front, up/forward) that
- * meet a face turned to her: the street hidden by her own door (G-1104: the engine's copy of a door's glass, a
- * black slab). Empty when the window is clear.
+ * The rays from her eye out through the driver's window that meet a face turned to her: the street hidden by her own
+ * door (G-1104: the engine's copy of a door's glass, a black slab). With no `kind` along a sedan's window (her side,
+ * from its rear to its front, `dy/dz` up/forward); with the close-up's `kind` (its panes and its inside, G-1635) along
+ * every ray round her side (`az/el`, degrees) that, the cabin taken out, leaves through a pane, not its body's paint:
+ * a part inside turned to her before that pane (a lining over the glass) is a finding, a hovercar's frame with no
+ * pane behind it not. Empty when the window is clear.
  */
-export const windowHits = (t: VehicleTemplate, seat: SeatAt): string[] => {
+export const windowHits = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind): string[] => {
   const eye = [seat.x, rise(seat) + 0.95, seat.z] as const;
-  return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
-    .filter(([dy, dz]) => {
-      const l = Math.hypot(1, dy, dz);
-      return seesFace(t, eye, [Math.sign(seat.x) / l, dy / l, dz / l]);
-    })
-    .map(([dy, dz]) => `${dy}/${dz}`);
+  if (!kind) {
+    return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
+      .filter(([dy, dz]) => {
+        const l = Math.hypot(1, dy, dz);
+        return seesFace(t, eye, [Math.sign(seat.x) / l, dy / l, dz / l]);
+      })
+      .map(([dy, dz]) => `${dy}/${dz}`);
+  }
+  const F = faceTable(t);
+  const out: string[] = [];
+  for (const az of SIDE_AZ) {
+    for (const el of SIDE_EL) {
+      const [a, e] = [(az * Math.PI) / 180, (el * Math.PI) / 180];
+      const hits = hitsAlong(F, eye, [Math.sign(seat.x) * Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], 2.5);
+      const shell = hits.find((x) => kind(x.face) !== "inside");
+      if (shell && kind(shell.face) === "glass" && hits.some((x) => x.facing && x.dist < shell.dist - 1e-4)) out.push(`${az}/${el}`);
+    }
+  }
+  return out;
 };
 
 /** The template's faces as rays meet them: corners and edges flat, and their corners' normals summed (`seesFace`). */
