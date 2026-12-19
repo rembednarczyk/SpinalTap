@@ -8,9 +8,7 @@ chopina-0-0 -453,-207
 chopina-0-0 -381,-204
 chopina-0-0 -377,-189
 chopina-0-0 -453,-183
-chopina-0-0 -359,-176
 chopina-0-0 -453,-175
-chopina-0-0 -362,-175
 chopina-0-0 -452,-153
 chopina-0-0 -397,-152
 chopina-0-0 -429,-151
@@ -22,7 +20,6 @@ chopina-0-0 -370,-74
 chopina-0-1 -367,-14
 chopina-0-1 -403,-8
 chopina-0-1 -400,-8
-chopina-0-1 -399,-8
 chopina-0-1 -428,-4
 chopina-0-1 -471,3
 chopina-0-1 -482,5
@@ -45,7 +42,6 @@ chopina-1-0 -333,-183
 chopina-1-0 -337,-182
 chopina-1-0 -345,-180
 chopina-1-0 -346,-179
-chopina-1-0 -322,-70
 chopina-1-0 -294,-69
 chopina-1-0 -285,-68
 chopina-1-0 -209,-64
@@ -214,6 +210,7 @@ krakowskie-2-0 282,-102
 krakowskie-2-0 405,-98
 krakowskie-2-0 383,-96
 krakowskie-2-0 284,-92
+krakowskie-2-0 285,-89
 krakowskie-2-0 349,-59
 krakowskie-2-0 308,-38
 krakowskie-2-0 301,-36
@@ -226,6 +223,7 @@ krakowskie-2-1 335,101
 krakowskie-2-1 328,103
 krakowskie-2-1 323,104
 krakowskie-2-1 326,104
+krakowskie-2-1 313,108
 krakowskie-2-1 299,116
 krakowskie-2-1 285,126
 krakowskie-2-1 421,128
@@ -283,13 +281,12 @@ niecala-0-1 -171,534
 niecala-0-1 -162,534
 niecala-0-1 -177,535
 niecala-0-2 -119,728
-niecala-0-2 -84,735
+niecala-0-2 -85,735
 niecala-0-2 -54,740
 niecala-0-2 -104,778
 niecala-1-0 60,183
 niecala-1-0 65,204
 niecala-1-0 68,218
-niecala-1-0 71,231
 niecala-1-0 72,234
 niecala-1-0 72,235
 niecala-1-0 74,244
@@ -376,7 +373,6 @@ podzamcze-0-1 542,464
 podzamcze-0-1 597,468
 podzamcze-0-1 699,468
 podzamcze-0-1 594,469
-podzamcze-0-1 575,474
 podzamcze-0-1 700,474
 podzamcze-0-1 566,477
 podzamcze-0-1 701,477
@@ -434,6 +430,7 @@ podzamcze-1-2 799,725
 podzamcze-1-2 822,727
 podzamcze-1-2 853,732
 podzamcze-1-2 752,733
+podzamcze-1-2 862,733
 podzamcze-1-2 910,741
 podzamcze-1-2 874,752
 podzamcze-1-2 874,755

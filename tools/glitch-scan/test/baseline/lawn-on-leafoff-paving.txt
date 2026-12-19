@@ -31,6 +31,7 @@ nabrzeze-0-1 2310,460
 nabrzeze-0-1 2380,460
 nabrzeze-0-1 2380,470
 nabrzeze-0-1 2390,470
+nabrzeze-1-0 2500,70
 nabrzeze-1-0 2560,100
 nabrzeze-1-0 2640,180
 nabrzeze-1-0 2580,250

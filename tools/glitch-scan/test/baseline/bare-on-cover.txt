@@ -9,6 +9,7 @@ chopina-0-0 -380,-220
 chopina-0-0 -500,-210
 chopina-0-0 -470,-210
 chopina-0-0 -380,-210
+chopina-0-0 -370,-210
 chopina-0-0 -380,-200
 chopina-0-0 -370,-190
 chopina-0-0 -360,-190
@@ -73,6 +74,7 @@ chopina-1-0 -340,-230
 chopina-1-0 -310,-230
 chopina-1-0 -350,-220
 chopina-1-0 -310,-220
+chopina-1-0 -300,-220
 chopina-1-0 -340,-210
 chopina-1-0 -300,-210
 chopina-1-0 -350,-200
@@ -181,6 +183,7 @@ krakowskie-0-0 -130,-70
 krakowskie-0-0 -120,-70
 krakowskie-0-0 -190,-50
 krakowskie-0-1 -190,120
+krakowskie-0-1 -100,120
 krakowskie-0-1 -60,120
 krakowskie-0-1 -90,130
 krakowskie-0-1 -60,130
@@ -503,7 +506,6 @@ podwale-1-1 1070,90
 podwale-1-1 1080,90
 podwale-1-1 1020,140
 podwale-1-1 1000,150
-podwale-1-1 1010,150
 podwale-1-1 1020,150
 podwale-1-1 1030,150
 podzamcze-0-0 700,170

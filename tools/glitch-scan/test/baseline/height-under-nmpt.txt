@@ -29,4 +29,3 @@ stare-miasto-0-0 599,-231
 stare-miasto-0-0 473,-91
 stare-miasto-0-1 504,41
 stare-miasto-1-0 634,-184
-stare-miasto-1-1 614,96
