@@ -24,6 +24,7 @@ const FLOOR: Census = {
   // Raw (ADR-0114 E5): nobody placed until the full card.
   czechowka: { people: 0, hebi: 0, hides: 0, spots: 0 },
   podwale: { people: 0, hebi: 0, hides: 0, spots: 0 },
+  niecala: { people: 0, hebi: 0, hides: 0, spots: 0 },
   chopina: { people: 0, hebi: 0, hides: 0, spots: 0 },
 };
 

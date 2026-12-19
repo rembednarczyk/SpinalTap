@@ -29,9 +29,10 @@ import { weldTJunctions } from "./t-junctions.ts";
 import { abutmentJoints } from "./abutment-joints.ts";
 import { WidthReport, sourcedWidth } from "./widths.ts";
 import { greenShare, islandLawns } from "./island-lawns.ts";
+import { type BdotWay } from "./bdot-ways.ts";
 
 /** The districts whose streets are laid from the street graph (ADR-0104 E3 on), by slug. */
-export const STREET_GRAPH_DISTRICTS: ReadonlySet<string> = new Set<string>(["krakowskie", "podzamcze", "nabrzeze", "czechowka", "podwale", "chopina"]);
+export const STREET_GRAPH_DISTRICTS: ReadonlySet<string> = new Set<string>(["krakowskie", "podzamcze", "nabrzeze", "czechowka", "podwale", "niecala", "chopina"]);
 
 /** The districts of this build: the constant's, and the trial's from `SEKI_STREET_GRAPH`. */
 export const graphDistricts = (): ReadonlySet<string> => new Set([...STREET_GRAPH_DISTRICTS, ...(process.env.SEKI_STREET_GRAPH ?? "").split(",").filter((s) => s !== "")]);
@@ -55,6 +56,12 @@ const WALK_BY_TYPE = 2.5;
 const PLACE_HOLE_MAX = 500;
 /** The seams between places closed before their holes are read (m). */
 const PLACE_SEAM = 0.3;
+
+/** BDOT10k's width of a way ended short of its mapped sidewalks (`bdotWays`, G-1350), else none. */
+const fittedWidth = (measured: ReadonlyMap<string, BdotWay>, way: string): number | undefined => {
+  const m = measured.get(way);
+  return m?.fitted ? m.width : undefined;
+};
 
 export const kerbRadius = (highway: string): number => (highway.startsWith("primary") || highway.startsWith("secondary") ? 4 : 3);
 
@@ -305,6 +312,7 @@ export const graphBands = <B extends Band>(
   estimated: (source: string, side: 1 | -1) => boolean,
   cover: (p: Pt) => number = () => COVER.none,
   districts = graphDistricts(),
+  measured: ReadonlyMap<string, BdotWay> = new Map(),
 ): Boxed<B>[] => {
   const each = DISTRICTS.filter((d) => districts.has(d.slug) || districts.has(d.id))
     .map((d) => ALL_CHUNKS.filter((c) => c.district === d).map((c) => c.rect))
@@ -315,7 +323,7 @@ export const graphBands = <B extends Band>(
   const ways = new Set<string>();
   const replaced = new Set<Band>();
   for (const rects of each) {
-    const d = districtGraph(bands, lines, buildings, estimated, cover, rects, report);
+    const d = districtGraph(bands, lines, buildings, estimated, cover, rects, report, measured);
     laid.push(...d.laid);
     for (const w of d.ways) ways.add(w);
     for (const b of d.replaced) replaced.add(b);
@@ -352,6 +360,7 @@ const districtGraph = <B extends Band>(
   cover: (p: Pt) => number,
   rects: readonly Rect[],
   report: WidthReport,
+  measured: ReadonlyMap<string, BdotWay>,
 ): { laid: Boxed<B>[]; ways: ReadonlySet<string>; replaced: ReadonlySet<Band> } => {
   const inside = (box: Rect) => rects.some((r) => rectsOverlap(r, box));
   const region = regionOf(rects);
@@ -394,7 +403,7 @@ const districtGraph = <B extends Band>(
   // the gap is green, its asphalt out to it where the street's width is the estimate and the gap a
   // lane's (G-570, T-247: a parking lane or a bay); else the sidewalk by type.
   // The carriageway's half width each side by the order of the sources (`widths.ts`), and the report of where they come from.
-  const widthOf = new Map(pieces.map((b) => [b, sourcedWidth(b.source, tags.get(b.source)!, b.kerb!.line, b.kerb!.half, estimated, report)] as const));
+  const widthOf = new Map(pieces.map((b) => [b, sourcedWidth(b.source, tags.get(b.source)!, b.kerb!.line, b.kerb!.half, estimated, report, fittedWidth(measured, b.source))] as const));
   const sideOf = (b: Boxed<B>, side: 1 | -1): { kerb: number; verge: number; walk: number } => {
     const [axis, half] = [b.kerb!.line, widthOf.get(b)![side > 0 ? 0 : 1].half];
     const tagged = taggedWalk(tags.get(b.source)!, side);

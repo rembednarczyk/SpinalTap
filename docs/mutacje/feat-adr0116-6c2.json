@@ -1,0 +1,85 @@
+{
+  "opis": "ADR-0116 6c2: strzały z okna radiowozu (poziom 2, graczka za kierownicą, która strzelała), żeton ataku radiowozu we wspólnej puli ADR-0089",
+  "testy": [
+    "packages/sim/test/police-window.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "poziom 1 też strzela (FIRING_LEVEL 2 -> 1)",
+      "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "const FIRING_LEVEL = 2;",
+      "zamiana": "const FIRING_LEVEL = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez warunku: graczka strzelała",
+      "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": " && ctx.state.domain.flags.includes(FIRED_FLAG);",
+      "zamiana": ";",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez warunku: graczka za kierownicą",
+      "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "player !== null && ctx.session.driving !== null && tessenOn(heat)",
+      "zamiana": "player !== null && tessenOn(heat)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "radiowóz nie oddaje żetonu",
+      "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "    for (const w of held) if (!ids.has(w.id)) dropWindowToken(ctx, w.id);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strzał co 1,0 s zamiast 1,5 s",
+      "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "export const WINDOW_INTERVAL = 1.5;",
+      "zamiana": "export const WINDOW_INTERVAL = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "okno po lewej zamiast po prawej",
+      "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "  x: car.position.x + Math.cos(car.yaw) * WINDOW.out,",
+      "zamiana": "  x: car.position.x - Math.cos(car.yaw) * WINDOW.out,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "flaga tessen-fired nie spada po pościgu",
+      "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "    if (!tessenOn(heat) && flags.includes(FIRED_FLAG)) lowerFlag(ctx, FIRED_FLAG);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "radiowóz bierze żeton mimo pełnej puli",
+      "plik": "packages/sim/src/systems/ai/ganger-tokens.ts",
+      "tekst": "  if (!freeToken(ctx, id, flat(at, her), her)) return false;\n  raiseFlag",
+      "zamiana": "  raiseFlag",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pieszy nie liczy żetonów radiowozów",
+      "plik": "packages/sim/src/systems/ai/ganger-tokens.ts",
+      "tekst": "  const cars = windowTokens(ctx.state.domain.flags).filter((w) => w.id !== self);",
+      "zamiana": "  const cars = windowTokens(ctx.state.domain.flags).filter(() => false);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jej strzał w pościgu nie podnosi flagi",
+      "plik": "packages/sim/src/systems/combat-system.ts",
+      "tekst": "  if (shot.shooter.player && tessenOn(ctx.state.domain.heat)) raiseFlag(ctx, FIRED_FLAG);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zgłoszenie gunfire nie podnosi flagi",
+      "plik": "packages/sim/src/systems/crime-report.ts",
+      "tekst": "  if ((crime === \"gunfire\" || crime === \"driveBy\") && tessenOn(ctx.state.domain.heat)) raiseFlag(ctx, FIRED_FLAG);\n",
+      "zamiana": "\n",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

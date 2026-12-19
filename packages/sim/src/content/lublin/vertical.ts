@@ -38,6 +38,8 @@ const RULES: Readonly<Record<District, DistrictRule>> = {
   czechowka: { share: 0.6, min: 1, max: 4, clutter: 0.6 },
   // Raw (ADR-0114, after E5): below the Old Town's walls, Stare Miasto's next door, until its full card.
   podwale: { share: 0.4, min: 1, max: 3, clutter: 0.4 },
+  // Raw (ADR-0114, after Podwale): tenements and the hospital behind Krakowskie, its quieter next door, until its full card.
+  niecala: { share: 0.6, min: 1, max: 4, clutter: 0.6 },
   // Raw (ADR-0114, after Podwale): courts, offices and tenements west of Krakowskie, until its full card.
   chopina: { share: 0.5, min: 1, max: 4, clutter: 0.5 },
 };

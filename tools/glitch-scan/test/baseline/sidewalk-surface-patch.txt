@@ -15,13 +15,14 @@ krakowskie-0-0 -120,-58
 krakowskie-0-0 -108,-42
 krakowskie-0-1 -111,-18
 krakowskie-0-1 -111,-15
+krakowskie-0-1 -171,54
+krakowskie-0-1 -161,54
 krakowskie-0-1 -146,52
 krakowskie-0-1 -170,54
 krakowskie-0-1 -110,104
 krakowskie-0-1 -109,132
 krakowskie-0-1 -147,147
 krakowskie-0-1 -188,152
-krakowskie-0-1 -106,153
 krakowskie-1-0 139,-227
 krakowskie-1-0 149,-144
 krakowskie-1-0 148,-140
@@ -70,6 +71,7 @@ nabrzeze-0-1 2497,316
 nabrzeze-0-1 2353,318
 nabrzeze-0-1 2363,339 *2
 nabrzeze-0-1 2382,356
+nabrzeze-1-0 2637,73
 nabrzeze-1-0 2687,108
 nabrzeze-1-0 2666,121
 nabrzeze-1-0 2696,125

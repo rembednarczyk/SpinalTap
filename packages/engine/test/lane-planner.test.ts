@@ -67,9 +67,10 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     const held = new HeldScenery();
     new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG).sync(START, []);
     // All but the Nabrzeże's four chunks in the far ring, and but three of Podzamcze's in the near one (ADR-0115 commit 4);
-    // Podwale's four in both since 17.12 (ADR-0114), Chopina's four in both since 18.12.
-    expect(held.chunks("far")).toHaveLength(33);
-    expect(held.chunks("near")).toHaveLength(30);
+    // Podwale's four in both since 17.12 (ADR-0114), Niecała's six in the far ring and five in the near one since 18.12,
+    // Chopina's four in both since 18.12.
+    expect(held.chunks("far")).toHaveLength(39);
+    expect(held.chunks("near")).toHaveLength(35);
     const planner = new LanePlanner({ held });
     planner.run(Infinity);
     atStart = planner.plan;
@@ -87,8 +88,8 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     const planner = new LanePlanner({ held });
     const leg = (at: { x: number; z: number }) => {
       // A slice of a millisecond a sync: the plans start over as the chunks come in, and are done after. The chunks come in
-      // by two a sync till a sync brings none: back from the Nabrzeże 32 syncs for the start's 33 far and 30 near chunks since
-      // Chopina (ADR-0114). A fixed count fell short with each district added (30 syncs, 28 needed since Podwale; G-1547).
+      // by two a sync till a sync brings none: for the start's 39 far and 35 near chunks since
+      // Niecała and Chopina (ADR-0114). A fixed count fell short with each district added (30 syncs, 28 needed since Podwale; G-1547).
       for (let f = 0, seen = -1; seen !== held.version && f < 100; f++) {
         seen = held.version;
         sync.sync(at, []);

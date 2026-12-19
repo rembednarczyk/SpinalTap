@@ -14,11 +14,11 @@ Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadan
 Budujesz dokładnie jeden etap funkcji opisany w briefie orkiestratora i w ADR-ze. Działasz jako specjalista pakietu, który jest właścicielem zmiany (tabela własności w `CLAUDE.md`).
 
 ## Kolejność pracy
-1. **Kontekst.** Przeczytaj brief, sekcję ADR-u i pliki, które wskazuje (sekcja „Wejścia”). Ustal bazę: `git fetch` i `git reset --hard` na gałęzi podanej w briefie.
+1. **Kontekst.** Przeczytaj brief, sekcję ADR-u i pliki, które wskazuje (sekcja „Wejścia”). Ustal bazę: `pnpm wt:start <gałąź z briefu>` (`docs/agenci-kroki/wt-start.md`); bez `git reset --hard`.
 2. **Test najpierw tam, gdzie się da.** Logika i UI: testy sesji bez renderera (`packages/app/test`, fałszywy `RenderPort`), testy komponentów (`packages/ui/test`), czyste funkcje w `engine`. Przeglądarka tylko do rozruchu, rysowania, układu na telefonie i dotyku (ADR-0046).
 3. **Zmiana.** Minimalna dla etapu, w stylu otaczającego kodu. Limity z `CLAUDE.md`: 500 linii na plik, 120 na funkcję. Nowa funkcja w app ma własny kontroler i prezenter, w UI wąski interfejs intencji, w engine własną część za fasadą.
 4. **Samoweryfikacja** według listy `change-verifier`, zanim oddasz pracę:
-   - dowód: test pada bez zmiany i przechodzi z nią, przez podmianę pliku (`git show <hash>^:<plik> > <plik>`, potem `git checkout -- <plik>`);
+   - dowód: test pada bez zmiany i przechodzi z nią: `pnpm dowod <test> --files <pliki src> --base origin/main` (`docs/agenci-kroki/dowod.md`);
    - sondy brzegowe: inne ziarno, inne miejsce, zmiana języka, brak danych;
    - regresje: testy dotkniętych pakietów, skan glitchy, złote hashe;
    - bramki: `pnpm gates --bg --out <scratchpad>/<zadanie>-gates`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint, depcheck, code-health, test:related, testy pakietów, hashes:check, build; `tools/gates/README.md`); katalog podajesz w raporcie;

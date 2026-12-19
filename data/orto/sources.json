@@ -37,6 +37,7 @@
         0.05
       ],
       "sheets": [
+        "M-34-34-A-a-3-4",
         "M-34-34-A-a-4-3",
         "M-34-34-A-a-4-4",
         "M-34-34-A-c-1-2",
@@ -57,6 +58,7 @@
         0.25
       ],
       "sheets": [
+        "M-34-34-A-a-3-4",
         "M-34-34-A-a-4-3",
         "M-34-34-A-a-4-4",
         "M-34-34-A-c-1-2",
@@ -77,6 +79,7 @@
         0.05
       ],
       "sheets": [
+        "M-34-34-A-a-3-4",
         "M-34-34-A-a-4-3",
         "M-34-34-A-a-4-4",
         "M-34-34-A-c-1-2",
@@ -701,6 +704,252 @@
         "unknown": 75,
         "canopy": 77890,
         "canopyHard": 5082
+      }
+    },
+    {
+      "slug": "niecala",
+      "rect": {
+        "minX": -200,
+        "minZ": 160,
+        "maxX": 100,
+        "maxZ": 790
+      },
+      "bytes": 57466,
+      "cells": [
+        "niecala-0-0",
+        "niecala-1-0",
+        "niecala-0-1",
+        "niecala-1-1",
+        "niecala-0-2",
+        "niecala-1-2"
+      ],
+      "tiles": [
+        {
+          "cell": "niecala-0-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-0-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-0-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-0-1",
+          "flight": "2025-04",
+          "service": "StandardResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-0-1",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-0-1",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-1",
+          "flight": "2025-04",
+          "service": "StandardResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-1",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-1",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-0-2",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-0-2",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-0-2",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-2",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-2",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "niecala-1-2",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-17",
+          "sheet": {
+            "sheet": "M-34-34-A-a-3-4",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        }
+      ],
+      "samples": {
+        "none": 0,
+        "green": 231882,
+        "paving": 264862,
+        "asphalt": 132622,
+        "shadow": 6576,
+        "unknown": 1494,
+        "canopy": 110224,
+        "canopyHard": 8340
       }
     },
     {

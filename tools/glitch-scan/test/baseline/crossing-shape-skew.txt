@@ -4,7 +4,6 @@ czechowka-1-0 500,177
 czechowka-1-0 437,194
 czechowka-1-0 508,369
 czechowka-1-1 508,371
-czechowka-1-2 344,704
 krakowskie-0-0 -101,-72
-nabrzeze-1-0 2670,107
+niecala-0-0 -94,248
 podzamcze-0-1 538,416

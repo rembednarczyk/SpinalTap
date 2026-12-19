@@ -2,6 +2,7 @@
 chopina-0-0 -463,-266
 chopina-0-1 -368,7
 nabrzeze-1-1 2629,390
+niecala-0-2 -152,653
 podzamcze-0-1 688,536
 podzamcze-0-2 572,617
 stare-miasto-1-0 626,-152

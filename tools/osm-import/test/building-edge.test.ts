@@ -93,11 +93,12 @@ describe("buildings across the map's edge (G-556)", () => {
     expect(north.b.y + north.b.height).toBeCloseTo(main.b.y + main.b.height, 1);
   });
 
-  it("keeps Cicha 3 and 5 in krakowskie-0-1 and Cicha 6 and 8 in chopina-1-1, once in the city, inside the map", () => {
-    // Cicha 6 and 8 were cut at Krakowskie's west edge (x -200) until Chopina took them in whole (ADR-0114, 18.12).
-    const homes = { w55897062: "krakowskie-0-1", w55897063: "krakowskie-0-1", w55897094: "chopina-1-1", w55897093: "chopina-1-1" };
-    for (const [id, home] of Object.entries(homes)) {
-      const chunk = LUBLIN_CHUNKS.find((c) => c.id === home)!;
+  // Cicha 3 and 5 (w55897062, w55897063) lie mostly north of z 160: whole in Niecała's niecala-0-0 since
+  // that district (ADR-0114, 17.12), no longer cut at Krakowskie's north edge. Cicha 6 and 8 were cut at Krakowskie's
+  // west edge (x -200) until Chopina took them in whole (ADR-0114, 18.12).
+  it("keeps Cicha 6 and 8 in chopina-1-1 and Cicha 3 and 5 in niecala-0-0, once in the city, inside the map", () => {
+    for (const [chunkId, id] of [["chopina-1-1", "w55897094"], ["chopina-1-1", "w55897093"], ["niecala-0-0", "w55897062"], ["niecala-0-0", "w55897063"]] as const) {
+      const chunk = LUBLIN_CHUNKS.find((c) => c.id === chunkId)!;
       const b = chunk.buildings.find((x) => x.id === id);
       expect(b, id).toBeDefined();
       expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((x) => x.id === id)).toHaveLength(1);

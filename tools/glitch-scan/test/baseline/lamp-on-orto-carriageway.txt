@@ -49,6 +49,10 @@ krakowskie-2-0 274,-24
 krakowskie-2-1 249,-7
 nabrzeze-1-1 2681,297
 nabrzeze-1-1 2664,308
+niecala-0-0 -91,330
+niecala-0-0 -185,345
+niecala-1-0 79,281
+niecala-1-0 94,339
 podwale-0-0 882,-130
 podwale-0-0 780,-47
 podwale-0-1 766,-20

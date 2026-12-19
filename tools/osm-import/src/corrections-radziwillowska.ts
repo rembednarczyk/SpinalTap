@@ -388,6 +388,34 @@ const LAWN_RADZIWILLOWSKA_N = t396(
   "trawnik za chodnikiem po północnej stronie Radziwiłłowskiej, jak rysowała go mapa przed wyciągami z 17.12 (pod landuse=commercial w1590773148)",
 );
 
+/**
+ * The yard of the oncological surgery clinic (SPSK1, w523488898) south and east of its walls, at the seam of
+ * `krakowskie-0-1` and Niecała (G-1430): the disabled bay w1011367925 (`amenity=parking_space`, which the import does
+ * not draw), the strip from the car park w1283047033 to the clinic's south wall and the strip by its east wall north to
+ * the driveway w681172447. From the service way w1011367931's axis to 0.5 m inside the walls and east to the driveway
+ * w232674468's axis, round the car park on its nodes; the ways' bands are drawn over it. The orthophoto (PZGiK) shows
+ * paving there, a patch of green in the bay.
+ */
+const CLINIC_SPSK1_YARD: AddedArea = t245(
+  "podworze-klinika-spsk1",
+  SETTS,
+  [
+    { x: -61.0, z: 162.0 },
+    { x: -46.95, z: 160.65 },
+    { x: -45.8, z: 173.45 },
+    { x: -39.47, z: 173.4 },
+    { x: -41.59, z: 150.95 },
+    { x: -47.74, z: 151.5 },
+    { x: -61.6, z: 152.75 },
+    { x: -61.46, z: 155.0 },
+    { x: -54.2, z: 154.32 },
+    { x: -53.71, z: 159.51 },
+    { x: -60.98, z: 160.19 },
+  ],
+  "kostka podwórza kliniki chirurgii onkologicznej SPSK1 (w523488898) na szwie krakowskie-0-1 z Niecałą (G-1430): miejsce dla niepełnosprawnych w1011367925 (import go nie rysuje), pas od parkingu w1283047033 do południowej ściany i pas przy wschodniej ścianie do podjazdu w681172447; na ortofoto PZGiK kostka, w OSM bez obszaru",
+  [null, null, null, "w232674468", "w232674468", "w1011367931", null, "w1283047033", "w1283047033", "w1283047033", "w1283047033"],
+);
+
 /** T-245's added areas in draw order: `corrections-zn.ts`'s, then this file's. */
 export const T245_AREAS: readonly AddedArea[] = [
   ...ZN_AREAS,
@@ -399,6 +427,7 @@ export const T245_AREAS: readonly AddedArea[] = [
   COLLEGIUM_EAST,
   COLLEGIUM_SOUTH,
   COLLEGIUM_SOUTH_BED,
+  CLINIC_SPSK1_YARD,
 ];
 
 /** Krakowskie Przedmieście's added areas in draw order, the tail of `ADDED_AREAS`: T-243's, T-245's, then T-396's. */

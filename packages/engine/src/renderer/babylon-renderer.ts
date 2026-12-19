@@ -334,6 +334,7 @@ export class BabylonRenderer implements RenderPort {
   }
 
   spawn(id: EntityId, view: ViewDescriptor, t: Transform): void {
+    if (isMapView(view) && this.map.revive(id, view, t.position)) return;
     if (this.characters.has(id) || this.props.has(id) || this.crowd.has(id) || this.vehicles.has(id) || this.map.current?.has(id)) this.despawn(id);
     if (isMapView(view)) {
       this.map.spawn(id, view, t.position);
@@ -448,6 +449,7 @@ export class BabylonRenderer implements RenderPort {
    */
   frame(dt: number, figures = dt): void {
     this.fx.beginFrame(dt);
+    this.map.dropParked();
     this.cityKit.flush();
     this.props.flush();
     // The signs and the stand-ins of the chunks in the far ring, as the scenery's views come and go (ADR-0115 C2).
@@ -477,7 +479,8 @@ export class BabylonRenderer implements RenderPort {
     this.alchemia.update();
     this.alchemia.parking.update(dt, this.stage.options.reference);
     this.alchemia.p2.update();
-    this.w3.update(dt, this.stage.options.reference);
+    // W-3's line and welds on the figures' clock: a frozen game holds them as it holds the walks (G-1499).
+    this.w3.update(figures, this.stage.options.reference);
     // In the hall's rooms its own light replaces the sky's; the city outside its walls goes off in its update (ADR-0082 §3.8).
     this.smallRooms.update(this.rig.camera.position);
     const indoor = this.w3.interior ? "w3" : this.smallRooms.interior ? "room" : "alchemia";
@@ -509,7 +512,8 @@ export class BabylonRenderer implements RenderPort {
     this.fx.clear();
     this.resetting = true;
     for (const id of this.props.ids()) this.despawn(id);
-    for (const id of this.map.ids()) this.despawn(id);
+    // The map's views stay built till the next frame: the game after the clear brings most back as they were (G-1121).
+    this.map.park();
     this.activities.clear();
     this.characters.clear();
     this.crowd.clear();

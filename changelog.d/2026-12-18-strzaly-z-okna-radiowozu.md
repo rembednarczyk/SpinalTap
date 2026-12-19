@@ -1,0 +1,1 @@
+Przy drugim poziomie pościgu Tessenu pasażer radiowozu strzela z okna do graczki za kierownicą, ale tylko gdy ona strzelała w tym pościgu, i w ramach tego samego limitu strzelców co ochrona piesza (ADR-0116 6c2).

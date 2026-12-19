@@ -61,6 +61,11 @@ export const KERBS_CHECKED: ReadonlyMap<string, { readonly width: number; readon
   ["w330086796", { width: 7, offset: 0.3, reason: "Rondo Mohyły: its two lanes, the painted island apart (T-382)" }],
   // Turystyczna by Rondo Cybulskiego: three lanes −4.8…+5.5 m; BDOT10k 7.1 m laid the left lane as a sidewalk.
   ["w384719820", { width: 10.3, offset: -0.4, reason: "Turystyczna by Rondo Cybulskiego: three lanes kerb to kerb (T-383)" }],
+  // Aleja Unii Lubelskiej in Podwale, its eastern carriageway to the car park's aisle w177167032 (G-1514): PZGiK 2025-04,
+  // sections every 2 m on OSM's axis, the left kerb (the dividing strip's) from 5.7 m at the z −20 end out to 8.2 m by
+  // the aisle, the right one 8.0–8.5 m all along: 14 m widening to 16.3 m, medians clear of the ends −7.75…+8.25 m.
+  // One width for the way: the median, 15.7 m and more over its last 32 m. BDOT10k 10.4 m is three lanes; OSM gives none (left_of:4).
+  ["w227651579", { width: 16, offset: -0.25, reason: "Aleja Unii Lubelskiej in Podwale: four to five lanes kerb to kerb (T-407)" }],
   // Żołnierzy Niepodległej in Krakowskie Przedmieście (x −183…−141): the north kerb 2.65 m left of the way on the orthophoto,
   // the south 3.5 m as BDOT10k; BDOT10k's 3.5 m a side laid the north kerb 0.75–1.25 m on T-245's paving.
   ["w107667221", { width: 6.15, offset: -0.43, reason: "Żołnierzy Niepodległej in Krakowskie Przedmieście: the north kerb by the orthophoto, T-245's paving (T-416)" }],

@@ -13,6 +13,15 @@ nabrzeze-1-0 2500,70
 nabrzeze-1-0 2510,70
 nabrzeze-1-0 2520,80
 nabrzeze-1-0 2560,90
+niecala-0-1 -200,520
+niecala-0-1 -140,520
+niecala-0-1 -180,530
+niecala-0-1 -180,540
+niecala-0-2 -70,720
+niecala-1-0 30,350
+niecala-1-1 -10,510
+niecala-1-1 0,510
+niecala-1-2 10,730
 podwale-0-0 850,-240
 podwale-0-0 900,-240
 podwale-0-0 830,-220
