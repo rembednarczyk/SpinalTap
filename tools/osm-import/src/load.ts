@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { type Lod1Building, type Lod2Building, loadLod1, loadLod2, tilesOf } from "../../gugik/src/extracts.ts";
 import { type Cover, readCover } from "../../orto/src/cover.ts";
 import { ALL_CHUNKS, DISTRICTS } from "./config.ts";
+import { filledSource } from "./corrections-nmt.ts";
 import { type Dtm, type DtmHeader, type HeightSource, type Lattice, dtmFromBytes, heightSource } from "./dtm.ts";
 import { type OsmData, mergeOsm, parseExtract } from "./osm.ts";
 import { REPO } from "./paths.ts";
@@ -48,7 +49,8 @@ export const loadInputs = (root = REPO): Inputs => {
   return {
     osm,
     dtms,
-    src: heightSource(dtms, fallback),
+    // The NMT with its faults under the streets filled (`corrections-nmt.ts`, T-402).
+    src: filledSource(heightSource(dtms, fallback)),
     terrain,
     lod1: loadMapLod1(root),
     lod2: loadLod2(lod1Tiles(), join(root, "data/gugik")),

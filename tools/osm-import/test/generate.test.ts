@@ -44,8 +44,8 @@ describe("generator", () => {
         expect(c.rect.maxZ - c.rect.minZ).toBeLessThanOrEqual(250);
       }
     }
-    // 6 chunks of the Czechówka valley (ADR-0114 E5), 4 of Podwale (ADR-0114, 17.12).
-    expect(ALL_CHUNKS).toHaveLength(33);
+    // 6 chunks of the Czechówka valley (ADR-0114 E5), 4 of Podwale (ADR-0114, 17.12), 6 of Niecała (18.12).
+    expect(ALL_CHUNKS).toHaveLength(39);
   });
 
   it("builds a chunk from a small map", () => {

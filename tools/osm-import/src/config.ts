@@ -6,7 +6,7 @@ import { type Rect } from "./geometry.ts";
 
 export interface DistrictSpec {
   /** District id the game already uses (ADR-0042 keeps the ids). */
-  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale";
+  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale" | "niecala";
   /** File and chunk id prefix. */
   readonly slug: string;
   readonly name: string;
@@ -90,6 +90,18 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     rect: { minX: 760, minZ: -240, maxX: 1120, maxZ: 160 },
     cols: 2,
     rows: 2,
+    defaultLevels: [3, 4],
+  },
+  {
+    // Raw (ADR-0114, after Podwale; no edge checks until the whole city is merged): the corner west of
+    // the Czechówka's valley and north of Krakowskie, from 3 Maja, Cicha and Staszica down Niecała and
+    // Dolna 3 Maja into the valley (Aleja Solidarności); its rows on the valley's edges.
+    id: "niecala",
+    slug: "niecala",
+    name: "Niecała",
+    rect: { minX: -200, minZ: 160, maxX: 100, maxZ: 790 },
+    cols: 2,
+    rows: 3,
     defaultLevels: [3, 4],
   },
 ];
