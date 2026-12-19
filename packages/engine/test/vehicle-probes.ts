@@ -219,3 +219,78 @@ export const normalsOff = (m: { readonly positions: ArrayLike<number>; readonly 
   const sign = along > m.indices.length / 2 ? 1 : -1;
   return dots.filter((d) => Math.min(...d.map((x) => sign * x)) < 0.5).length;
 };
+
+/** Every face a ray meets within `far` (m), nearest first: its index, how far, and whether it is turned to the ray. */
+const hitsAlong = (F: Float64Array, o: readonly number[], d: readonly number[], far: number): { face: number; dist: number; facing: boolean }[] => {
+  const [ox, oy, oz, dx, dy, dz] = [o[0]!, o[1]!, o[2]!, d[0]!, d[1]!, d[2]!];
+  const out: { face: number; dist: number; facing: boolean }[] = [];
+  for (let f = 0; f < F.length; f += 12) {
+    const [e1x, e1y, e1z, e2x, e2y, e2z] = [F[f + 3]!, F[f + 4]!, F[f + 5]!, F[f + 6]!, F[f + 7]!, F[f + 8]!];
+    const [px, py, pz] = [dy * e2z - dz * e2y, dz * e2x - dx * e2z, dx * e2y - dy * e2x];
+    const det = e1x * px + e1y * py + e1z * pz;
+    if (Math.abs(det) < 1e-12) continue;
+    const [sx, sy, sz] = [ox - F[f]!, oy - F[f + 1]!, oz - F[f + 2]!];
+    const u = (sx * px + sy * py + sz * pz) / det;
+    if (u < 0 || u > 1) continue;
+    const [qx, qy, qz] = [sy * e1z - sz * e1y, sz * e1x - sx * e1z, sx * e1y - sy * e1x];
+    const w = (dx * qx + dy * qy + dz * qz) / det;
+    if (w < 0 || u + w > 1) continue;
+    const dist = (e2x * qx + e2y * qy + e2z * qz) / det;
+    if (dist > 0 && dist < far) out.push({ face: f / 12, dist, facing: F[f + 9]! * dx + F[f + 10]! * dy + F[f + 11]! * dz < 0 });
+  }
+  return out.sort((a, b) => a.dist - b.dist);
+};
+
+/** What a close-up's triangle is to the glass's probe: a pane, the body's shell, or a part inside it (the cabin). */
+export type GlassKind = "glass" | "body" | "inside";
+
+/**
+ * What the street will see through a close-up's glass once it is clear (ADR-0131, its gate for the glass of stage 3b):
+ * from 16 eyes round the car (4 m off its sides and ends, at 1.2 m and 1.7 m), a ray to the middle of each pane's
+ * triangle turned to the eye and not hidden behind the body; past the pane, as the renderer draws it (faces turned away
+ * culled), the first face turned to the ray must come before any of the body's faces turned away (its paint from
+ * inside: the street through it), or the ray must leave through another pane to the street. A part inside turned away
+ * (a door card's back) is culled and passed. A finding: `azimuth/eye height: triangle (x, y, z) to face k at (x, y, z)`,
+ * the body's face it went through, or "to no face". `kind(i)`: what triangle i is. Empty when the cabin is closed
+ * behind every pane.
+ */
+export const throughGlass = (t: VehicleTemplate, kind: (triangle: number) => GlassKind): string[] => {
+  const F = faceTable(t);
+  const P = t.positions;
+  const [lo, hi] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) [lo[k], hi[k]] = [Math.min(lo[k]!, P[i + k]!), Math.max(hi[k]!, P[i + k]!)];
+  const [cx, cz, hx, hz] = [(lo[0]! + hi[0]!) / 2, (lo[2]! + hi[2]!) / 2, (hi[0]! - lo[0]!) / 2, (hi[2]! - lo[2]!) / 2];
+  const glass = (i: number) => kind(i) === "glass";
+  const out: string[] = [];
+  for (let az = 0; az < 360; az += 45) {
+    for (const h of [1.2, 1.7]) {
+      const a = (az * Math.PI) / 180;
+      const eye = [cx + Math.sin(a) * (hx + 4), h, cz + Math.cos(a) * (hz + 4)];
+      for (let f = 0; f < F.length; f += 12) {
+        if (!glass(f / 12)) continue;
+        const mid = [0, 1, 2].map((k) => F[f + k]! + (F[f + 3 + k]! + F[f + 6 + k]!) / 3);
+        const to = mid.map((v, k) => v - eye[k]!);
+        const len = Math.hypot(to[0]!, to[1]!, to[2]!);
+        const d = to.map((v) => v / len);
+        // Turned to the eye, not edge on (within 6 degrees of grazing: a ray along a pane skims the faces behind it).
+        const n = Math.hypot(F[f + 9]!, F[f + 10]!, F[f + 11]!) || 1;
+        if ((F[f + 9]! * d[0]! + F[f + 10]! * d[1]! + F[f + 11]! * d[2]!) / n > -0.1) continue;
+        const hits = hitsAlong(F, eye, d, len + 8);
+        const at = hits.findIndex((x) => x.face === f / 12);
+        // Hidden behind the body (a pillar, the mirror): the street sees the body there, not the pane.
+        if (at < 0 || hits.slice(0, at).some((x) => x.facing && !glass(x.face) && x.dist < len - 1e-4)) continue;
+        const past = hits.slice(at + 1).filter((x) => x.dist > len + 1e-4);
+        // The first face drawn past the pane (a lining laid on the paint it lines is met at the same distance: either
+        // turned to the ray will do), the first of the body's faces culled, and the next pane.
+        const shown = past.find((x) => !glass(x.face) && x.facing);
+        const hole = past.find((x) => kind(x.face) === "body" && !x.facing && !past.some((y) => y.facing && !glass(y.face) && Math.abs(y.dist - x.dist) < 1e-3));
+        const pane = past.find((x) => glass(x.face));
+        const end = Math.min(shown?.dist ?? Infinity, hole?.dist ?? Infinity);
+        if ((shown && shown.dist <= (hole?.dist ?? Infinity)) || (pane && pane.dist < end)) continue;
+        const meet = hole && eye.map((v, k) => (v + d[k]! * hole.dist).toFixed(2)).join(", ");
+        out.push(`${az}/${h}: ${f / 12} (${mid.map((v) => v.toFixed(2)).join(", ")}) ${hole ? `to ${hole.face} at (${meet})` : "to no face"}`);
+      }
+    }
+  }
+  return out;
+};
