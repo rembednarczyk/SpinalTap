@@ -76,12 +76,12 @@ describe("the islands of the streets' ground laid whole (G-1591)", () => {
 
   // The two lawns by the facade (z −184..−199 and −218..−241): before, none of the 93.5 m² of their
   // green cells within 5 m of it was lawn, all of it the forecourt's sidewalk. Its setts and asphalt
-  // stay sidewalk (G-1591): 0.87 of them before, 0.83 after (lawns' edges), 0.05 and 0.10 under grass
-  // (Chopina's verge, and the lawns' edges).
+  // stay sidewalk (G-1591): 0.87 of them before, 0.85 after, 0.05 and 0.08 under grass (Chopina's
+  // verge, and the lawns' edges).
   it("the lawns of the forecourt of Chopina 6 lie as lawn, its setts and asphalt as sidewalk (G-1605)", () => {
     const { green, paved } = forecourt();
-    expect(share(green, "grass")).toBeGreaterThan(0.8);
-    expect(share(paved, "grass")).toBeLessThan(0.15);
-    expect(share(paved, "sidewalk")).toBeGreaterThan(0.75);
+    expect(share(green, "grass")).toBeGreaterThan(0.9);
+    expect(share(paved, "grass")).toBeLessThan(0.1);
+    expect(share(paved, "sidewalk")).toBeGreaterThan(0.8);
   });
 });

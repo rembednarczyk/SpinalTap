@@ -14,8 +14,35 @@ const ISLAND_STEP = 0.5;
 export const LAWN_MIN = 4;
 /** Half the widest seam of other cover a lawn is closed over (m): a kerb, a shade, a crown's edge. */
 const LAWN_CLOSE = 0.5;
-/** Half the narrowest lawn, and strip of paving between a lawn and the island's edge, laid (m): narrower, a hair the rounding drops, bare. */
-const LAWN_THIN = 0.25;
+/**
+ * How far a lawn's outline keeps inside the cover's green cells (m): simplified by `LAWN_SIMPLIFY`,
+ * it stays short of the centre of the paved cell past them (`lawn-strip-on-paving` samples there).
+ */
+const LAWN_INSET = 0.1;
+/**
+ * Half the narrowest lawn laid (m): a strip of the green past the island's edge, a verge's or a
+ * lawn's the cover's rule lays, is no lawn of the island, and laid beside theirs it left a slit bare.
+ */
+const LAWN_NARROW = 0.5;
+/**
+ * The paving by a lawn that goes to it (m): narrower than twice `SLIVER_HALF` (a wedge between the
+ * lawn and the facade, a neck along it), or a piece under `SLIVER_AREA` (m²) once those are gone,
+ * within `SLIVER_HALF * 2` of the lawn. The import cut such a wedge off and a chunk dropped it
+ * under 0.5 m² (`chunkGround`): Chopina 6's facade by (−363; −191) was left bare.
+ */
+const SLIVER_HALF = 0.25;
+const SLIVER_AREA = 1;
+/**
+ * How far a lawn's outline strays from its opening's arcs (m): their vertices 0.1 m apart and less,
+ * rounded to 0.1 m, crossed the outline over and the import opened it again, off the facade.
+ */
+const LAWN_ARCS = 0.05;
+/**
+ * The walk by a carriageway's kerb a lawn keeps off (m): the widest sidewalk by the tags (3 m) and
+ * the kerb's 0.3 m. An island by the kerb is the street's walk there: a lawn in it broke the walk
+ * and narrowed it (`sidewalk-gap`, `sidewalk-width-jump`, Aleja Unii Lubelskiej by 1035; 95).
+ */
+const KERB_WALK = 3.3;
 /** How far a lawn's outline strays from the cover's cells' staircase (m): half a cell. */
 const LAWN_SIMPLIFY = ISLAND_STEP / 2;
 
@@ -42,7 +69,8 @@ export const greenShare = (ring: readonly Pt[], cover: (p: Pt) => number): numbe
 
 /**
  * The lawns of a ring the orthophoto shows green: its green cells, a row's run at a time, closed over
- * seams up to `2 * LAWN_CLOSE` across, simplified off the cells' staircase and kept from `LAWN_MIN`.
+ * seams up to `2 * LAWN_CLOSE` across, kept `LAWN_INSET` inside them, simplified off the cells'
+ * staircase and kept from `LAWN_MIN`.
  * Not cut to the ring: `islandLawns` takes them within the island.
  */
 export const greenPatches = (ring: readonly Pt[], cover: (p: Pt) => number): Area => {
@@ -67,22 +95,27 @@ export const greenPatches = (ring: readonly Pt[], cover: (p: Pt) => number): Are
   });
   close();
   if (runs.length === 0) return [];
-  const closed = grown(grown(join(...runs), LAWN_CLOSE), -LAWN_CLOSE);
+  const closed = grown(grown(join(...runs), LAWN_CLOSE), -LAWN_CLOSE - LAWN_INSET);
   return join(...rings(closed).map((r) => simplifyRing(r, LAWN_SIMPLIFY)).filter((r) => r.length >= 3 && Math.abs(signedArea(r)) >= LAWN_MIN).map(areaOfRing));
 };
 
 /**
- * The lawns of a paved island (`whole`, laid from `ring`): its `greenPatches`, no lawn narrower than
- * `2 * LAWN_THIN` and none of the paving between a lawn and the island's edge either (that goes to
- * the lawn): a hair of either the rounding drops would leave the ground bare. None under `LAWN_MIN`.
+ * The lawns of a paved island (`whole`, laid from `ring`): its `greenPatches` off the walk by the
+ * kerbs of `roads` (`KERB_WALK`), none narrower than `2 * LAWN_NARROW` nor under `LAWN_MIN`, with
+ * the slivers of paving by them (`SLIVER_HALF`), simplified off their arcs (`LAWN_ARCS`).
  */
-export const islandLawns = (whole: Area, ring: readonly Pt[], cover: (p: Pt) => number): Area => {
+export const islandLawns = (whole: Area, ring: readonly Pt[], cover: (p: Pt) => number, roads: Area): Area => {
   const patches = greenPatches(ring, cover);
   if (patches.length === 0) return [];
-  const green = grown(grown(within(whole, patches), -LAWN_THIN), LAWN_THIN);
+  const kerbs = grown(within(roads, grown(whole, KERB_WALK)), KERB_WALK);
+  const opened = grown(grown(less(within(whole, patches), kerbs), -LAWN_NARROW), LAWN_NARROW);
+  // A patch the island's edge or the kerbs cut under `LAWN_MIN` stays paving.
+  const green = join(...rings(opened).filter((r) => Math.abs(signedArea(r)) >= LAWN_MIN).map(areaOfRing));
   if (green.length === 0) return [];
-  const paved = grown(grown(less(whole, green), -LAWN_THIN), LAWN_THIN);
-  const lawns = within(less(whole, paved), grown(green, 2 * LAWN_THIN));
-  // A patch the island's edge cut under `LAWN_MIN` stays paving.
-  return join(...rings(lawns).filter((r) => Math.abs(signedArea(r)) >= LAWN_MIN).map(areaOfRing));
+  const rest = less(whole, green);
+  const wide = grown(grown(rest, -SLIVER_HALF), SLIVER_HALF);
+  const small = rings(wide).filter((r) => Math.abs(signedArea(r)) < SLIVER_AREA);
+  const slivers = within(join(less(rest, wide), ...small.map(areaOfRing)), grown(green, 2 * SLIVER_HALF));
+  // Simplified again off the slivers' arcs, and cut to the island: its own edges stay as they are.
+  return within(join(...rings(join(green, slivers)).map((r) => areaOfRing(simplifyRing(r, LAWN_ARCS)))), whole);
 };

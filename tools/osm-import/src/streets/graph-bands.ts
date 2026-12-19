@@ -174,7 +174,7 @@ const ISLAND_MAX = 420;
  * Chopina 6's beds by the facade, G-1605). Left bare, the sidewalks round a corner's triangle and their gaps closed made a ring of
  * sidewalk round a bare hole (ADR-0104 E2, 185; 85).
  */
-const islands = (street: Area, beside: readonly (Band & { readonly box: Rect })[], buildings: readonly (readonly Pt[])[], cover: (p: Pt) => number): { surface: "grass" | "sidewalk" | "square"; area: Area }[] => {
+const islands = (street: Area, carriageways: Area, beside: readonly (Band & { readonly box: Rect })[], buildings: readonly (readonly Pt[])[], cover: (p: Pt) => number): { surface: "grass" | "sidewalk" | "square"; area: Area }[] => {
   // The holes of all the ground round the streets: a corner's triangle is bounded by a footway or a lawn as often as by the street.
   const near = beside.filter((b) => !b.bridge && !b.patch);
   const ground = join(street, ...near.map((b) => areaOfRing(b.ring)), ...buildings.map(areaOfRing));
@@ -183,6 +183,7 @@ const islands = (street: Area, beside: readonly (Band & { readonly box: Rect })[
   const squares = grown(join(...near.filter((b) => b.surface === "square" || b.surface === "cobble").map((b) => areaOfRing(b.ring))), 0.5);
   // A hole by a street the game closes to cars (T-324's deptak, off the graph) is its own: its setts reach the kerb of its bays as before.
   const carFree = grown(join(...near.filter((b) => b.carriageway && isCarFree(b.source)).map((b) => areaOfRing(b.ring))), 0.5);
+  const roads = join(carriageways, ...near.filter((b) => b.carriageway).map((b) => areaOfRing(b.ring)));
   return holesOf(ground).flatMap((hole) => {
     const area = areaOfRing(hole);
     if (Math.abs(signedArea(hole)) > ISLAND_MAX || within(area, touches).length === 0 || within(area, carFree).length > 0) return [];
@@ -190,7 +191,7 @@ const islands = (street: Area, beside: readonly (Band & { readonly box: Rect })[
     // Opened by `THIN`, as the gaps: a hole between many bands has seams the rounding to 0.1 m crosses over.
     const whole = grown(grown(area, -THIN), THIN);
     if (greenShare(hole, cover) > 0.5) return [{ surface: "grass" as const, area: whole }];
-    const lawns = islandLawns(whole, hole, cover);
+    const lawns = islandLawns(whole, hole, cover, roads);
     return [
       { surface: paved, area: less(whole, lawns) },
       { surface: "grass" as const, area: lawns },
@@ -477,6 +478,6 @@ const districtGraph = <B extends Band>(
   if (edges.length > 0) add({ surface: "sidewalk", ring: [], bridge: false, source: edges[0]!.way } as unknown as B, gaps, {});
   // The verges the orthophoto shows green over most of their piece laid as lawn: narrow, the bare ground rule drops them (`dropLoose`).
   for (const ring of rings(areas.verges)) if (greenShare(ring, cover) > 0.5) add({ surface: "grass", ring: [], bridge: false, source: edges[0]!.way } as unknown as B, areaOfRing(ring), {});
-  for (const island of islands(join(areas.c, areas.sidewalks, gaps, areas.verges), kept, near, cover)) add({ surface: island.surface, ring: [], bridge: false, source: edges[0]!.way } as unknown as B, island.area, {});
+  for (const island of islands(join(areas.c, areas.sidewalks, gaps, areas.verges), areas.c, kept, near, cover)) add({ surface: island.surface, ring: [], bridge: false, source: edges[0]!.way } as unknown as B, island.area, {});
   return { laid, ways, replaced };
 };
