@@ -92,6 +92,14 @@ describe("the cars' headlights", () => {
     expect(views.headlights.drawn.pools).toBe(1);
   });
 
+  it("gives no point light with the eye under a roof (the shader's lights shine through walls, G-263)", () => {
+    const { views, lights } = street(3, () => true);
+    views.setDaylight(0);
+    views.update(1 / 60, true);
+    expect(views.headlights.drawn.pools).toBe(3);
+    expect(lights.size).toBe(0);
+  });
+
   it("puts a beam at each lamp along the car's axis, a little down, and the pool ahead", () => {
     const out = headlightBuffers(1);
     const car = { transform: at(10, 20, Math.PI / 2), lamps: [{ x: -0.6, y: 0.6, z: 2 }, { x: 0.6, y: 0.6, z: 2 }], width: 1.82, level: 1 };

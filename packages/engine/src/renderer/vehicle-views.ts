@@ -132,6 +132,8 @@ export class VehicleViews {
     const y = this.deps.scene.activeCamera?.globalPosition.y ?? 0;
     this.headlights.update(this.driving.lamps(), {
       eye: { x: eye.x, y, z: eye.z },
+      // Under a roof (a room, Neon Koi's bar) no car's light: the shader's lights have no occlusion (G-263).
+      indoors: this.deps.roofOver?.(eye.x, y, eye.z) ?? false,
       dt: settle ? null : dt,
       max: HEADLIGHT_CARS[this.deps.quality],
       reach: VEHICLE_LOD[this.deps.quality].near,

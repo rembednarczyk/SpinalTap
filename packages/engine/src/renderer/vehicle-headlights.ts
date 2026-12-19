@@ -178,6 +178,8 @@ export interface HeadlightFrame {
   readonly reach: number;
   /** The scene's fog density (the beams fade into it as the lamps' halos do). */
   readonly fog: number;
+  /** The eye is under a roof: no car's point light, which would shine in through the walls (G-263). */
+  readonly indoors: boolean;
   /** The car the camera chases, if any: its beam's point light first. */
   readonly chased: { readonly x: number; readonly z: number } | null;
 }
@@ -259,14 +261,15 @@ export class VehicleHeadlights {
     this.pointLight(shown, f);
   }
 
-  /** One of the shader's point slots (ADR-0047) ahead of the chased car if lit, else the nearest lit one near the eye. */
+  /** One of the shader's point slots (ADR-0047) ahead of the chased car if lit, else the nearest lit one near the eye; none indoors. */
   private pointLight(shown: readonly LitCar[], f: HeadlightFrame): void {
     const set = this.light;
     if (!set) return;
     const at = f.chased;
     const chased = at ? shown.find((c) => Math.hypot(c.transform.position.x - at.x, c.transform.position.z - at.z) <= 1) : undefined;
     const first = shown[0];
-    const car = chased ?? (first && Math.hypot(first.transform.position.x - f.eye.x, first.transform.position.z - f.eye.z) <= LIGHT_REACH ? first : undefined);
+    const nearest = first && Math.hypot(first.transform.position.x - f.eye.x, first.transform.position.z - f.eye.z) <= LIGHT_REACH ? first : undefined;
+    const car = f.indoors ? undefined : (chased ?? nearest);
     const last = this.lamp;
     if (!car) {
       if (last) set(HEADLIGHT_LIGHT_KEY, null);

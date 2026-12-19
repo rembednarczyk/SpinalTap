@@ -252,6 +252,59 @@ test.describe("the market on Plac Litewski by day, one game", () => {
   });
 });
 
+/**
+ * ADR-0134 stage 1: the street's cars at night with their dipped beams on (after PodRcr's headlights: a soft cone from each
+ * lamp, a pool of light on the road ahead, a glare on the glass looking at the camera). Aleja Tysiąclecia on Podzamcze at
+ * 22:00, the game frozen on the simulation's clock; the camera ahead of the moving car with the most cars round it, to its
+ * side, looking back at it. The frame's draw calls and time go to the report (no budget of its own).
+ */
+test.describe("the cars' headlights at night, one game", () => {
+  let page: Page;
+  test.beforeAll(async ({ browser }, info) => {
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
+    await startTpp(page, "/?seed=3&models=off");
+  });
+  test.afterAll(async () => {
+    await page?.close();
+  });
+
+  test("the avenue's traffic at night matches the approved snapshot", async () => {
+    const shot = await page.evaluate(async () => {
+      const s = window.__seki!;
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      const frames = async (n: number) => {
+        const from = s.frames!();
+        while (s.frames!() < from + n) await frame();
+      };
+      s.simClock!(true);
+      await s.tilesAt(795, 339);
+      s.teleport(795, 339, -Math.PI / 2);
+      s.step(5);
+      const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
+      s.wait((22 * 60 - (h * 60 + m) + 1440) % 1440);
+      // The traffic comes in round the player and drives a while; each step's frame moves the sensors on.
+      for (let i = 0; i < 6; i++) {
+        s.step(30);
+        await frames(1);
+      }
+      const moving = s.cars().filter((c) => c.speed > 2);
+      const near = (c: (typeof moving)[number]) => s.cars().filter((o) => Math.hypot(o.x - c.x, o.z - c.z) < 40).length;
+      const car = moving.sort((a, b) => near(b) - near(a) || a.x - b.x)[0];
+      if (!car) return null;
+      const [fx, fz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
+      s.view({ x: car.x + fx * 16 + fz * 3, y: car.y + 3.2, z: car.z + fz * 16 - fx * 3 }, { x: car.x + fx * 4, y: car.y + 0.6, z: car.z + fz * 4 });
+      const from = s.frames!();
+      while (!(s.frames!() > from && s.citySettled())) await frame();
+      await frames(2);
+      return { png: s.capture!(), perf: s.perf(), cars: moving.length };
+    });
+    expect(shot).not.toBeNull();
+    record("noc-ruch", { ...shot!.perf, cars: shot!.cars });
+    expect(shot!.perf.byName["vehicle-beams"] ?? 0, "the beams drawn").toBeGreaterThan(0);
+    expect(Buffer.from(shot!.png.slice(shot!.png.indexOf(",") + 1), "base64")).toMatchSnapshot("noc-reflektory.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+  });
+});
+
 test("a phone (low quality, 800x370) in Tessen's W-3 hall stays within the perf budget", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 370 });
   await tppAt(page, { x: 2511, z: 418, y: -28.6, yaw: Math.PI / 2, walk: 20 }, "/?seed=3&models=off&quality=low&touch");
