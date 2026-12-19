@@ -4958,8 +4958,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1610 Zdrowa Seki na postoju celuje kilka stopni obok celu
 - Ważność: S4 · Zasięg: postać gracza i NPC, celowanie na postoju
 - Opis: Kołysanie idle przechyla tułów po wycelowaniu rąk: odchyłka lufy od celu 10 m 3,6° (pistolet) i 4,1° (karabin) u zdrowej. Na main, przed G-1594. Znalezione w rundzie 4 G-1594 (scratchpad g1594r4).
-- Status: w naprawie (glitch-fixer 19.12, nowy worktree; g1610-gates); wcześniej: zgłoszone
+- Status: w naprawie (gotowe na gałęzi fix/g1610-celowanie-idle 07dc6613; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1610-gates); wcześniej: zgłoszone
 - Pakiet właściciela: engine (renderer)
+- Naprawa 19.12: poseIdle obracał tułów o ok. 4° po wycelowaniu rąk; przy celowaniu tułów wraca do obrotu celowania. Odchyłka 10 m: Seki pistolet 3,43 → 0,83°, karabin 4,02 → 0,52°, ranna 0,6-0,8°, NPC 0,3-0,55°. Mutacje 4/4, bramki 7/7.
 
 ### G-1611 Chodnik spoza wysepek leży na zieleni z nakładki ortofoto w ok. 270 miejscach
 - Ważność: S4 · Zasięg: cała mapa, nawierzchnia chodników
@@ -5020,6 +5021,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda weryfikatora G-1588 (wezwanie Grafy s=260, graczka s=275, ruch high, tłum medium, 70 s): na main środek radiowozu 41 kroków (0,7 s) poza jezdnią, 145 kroków ponad 3 m od linii. Ziarna 3 i 5 bez zjazdów; brak uderzeń. Dane: scratchpad v-g1588/traj-base3.txt.
 - Status: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
+
+### G-1621 Celowanie liczone od prawego barku, lufa obok: ok. 1° odchyłki bez klipów
+- Ważność: S4 · Zasięg: postać gracza i NPC, celowanie (rig)
+- Opis: Po G-1610 zostaje ok. 0,5-1° odchyłki lufy od celu 10 m także bez klipów (sam rig: Seki z pistoletem 0,95°), bo kierunek celowania liczony jest od prawego barku, a lufa jest przesunięta. Znalezione przy G-1610.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
