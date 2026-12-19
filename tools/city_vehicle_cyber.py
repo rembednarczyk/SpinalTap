@@ -1,7 +1,8 @@
 """The civilian hovercar (ADR-0116 stage 7a): Karol Miklas's Cyberpunk Hovercar baked into
 packages/app/public/city/vehicles/ as the look `veh-cyber` of the body `cyber-hover`: `veh-cyber.glb` with its near,
-phone (`-lite`) and far versions on the city kit's palette, as the patrol car's (`city_vehicle_hover`). No close-up of
-its own yet: the engine keeps a look without one on its near version (`CloseUpFiles`).
+phone (`-lite`) and far versions on the city kit's palette, as the patrol car's (`city_vehicle_hover`); its close-up
+`veh-cyber-hi.glb`, the near version with a cabin (ADR-0131 stage 2), out of the file it writes
+(`city_vehicle_cyber_cabin`).
 
 The source (86 943 triangles, 126 parts, 7 materials, a black gloss body over chrome and plastics) is a three-wheeler
 concept on rings: one ring ahead under the nose, two behind on struts, all three standing on the scene's ground as
@@ -212,3 +213,6 @@ def build_cyber(folder, out_dir):
     dst = os.path.join(out_dir, f'{KEY}.glb')
     write_glb(models, png_bytes(albedo), png_bytes(palette_glow), dst, extras, SWATCHES, GRID)
     print(dst, f'{os.path.getsize(dst) // 1024} KB', 'crc', format(zlib.crc32(open(dst, 'rb').read()), '08x'))
+    # Its close-up out of the file, the near model naming it (ADR-0131 stage 2).
+    from city_vehicle_cyber_cabin import bake
+    bake(out_dir, out_dir)

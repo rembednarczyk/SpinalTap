@@ -1,0 +1,121 @@
+"""The civilian hovercar's close-up `veh-cyber-hi` (ADR-0131 stage 2): its near version (`city_vehicle_cyber`, 2.5
+thousand triangles on the palette) and a cabin built after the patrol car's (`city_vehicle_cabin`, as `CABIN` of
+`city_vehicle_hover_table`: two seats, the dashboard with its gauges, the wheel, the door cards, a bulkhead behind the
+seats), on the palette (`city_vehicle_palette_closeup`). The heroine can steal it and then looks through its glass from
+the chase camera: before it the near version had no cabin, its tub's floor and sides the body's outside.
+
+The near version (the frame: front +z, the driver's side +x, ground y = 0): the cockpit's tub from 0.6 m behind the
+middle to 1.0 m ahead of it, its floor at 0.8 m, its sides 0.95 m out up to the belt (1.25 m), the canopy over it up to
+1.9 m. The source's `gloss` (the role `glass-dark`) is its canopy and its black gloss panels over the whole body (the
+hood, the engine's deck, the flanks): its panes (`panes` in the extras, for the probe `throughGlass` and the glass of
+stage 3a) are the canopy's alone, over the belt along the cockpit (`CANOPY`).
+
+The near version comes from the source (`build_cyber`), so the close-up is made out of veh-cyber.glb as it stands,
+whose near model names it (`closeUp`): with the source away the bake keeps the file's models (their bytes read back
+exactly) and writes the same two files.
+
+Usage: `python3 -I tools/city_vehicle_cyber_cabin.py [--out packages/app/public/city/vehicles]` bakes the close-up out
+of the file (after `--cyber`); without `--out` it runs the self-test: two bakes give the same bytes as each other and
+as the files in the repo.
+"""
+import os
+import sys
+import zlib
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from city_kit_gltf import png_bytes, write_glb  # noqa: E402
+from city_kit_palette import GRID, SWATCHES, palette_images  # noqa: E402
+from city_vehicle_cabin import cabin  # noqa: E402
+from city_vehicle_palette_closeup import close_up, triangles  # noqa: E402
+
+KEY = 'veh-cyber'
+HERE = os.path.dirname(os.path.abspath(__file__))
+VEHICLES = os.path.join(HERE, '..', 'packages', 'app', 'public', 'city', 'vehicles')
+# The cabin measured on the near version (`city_vehicle_cabin`'s numbers): the floor over the tub's (0.8 m), the door
+# cards inside its sides, the dashboard under the canopy's front (1.8 m at 0.2 m ahead to 1.4 m at 1.0 m), the
+# bulkhead at the tub's rear step (0.6 m behind), the visors under the canopy. No headliner: the canopy narrows over
+# the belt (it would stand out of it), its roof the glass.
+CYBER_CABIN = {
+    'floor': 0.82, 'side': 0.85, 'belt': 1.25, 'sill': 0.95, 'door': (-0.5, 0.4), 'toe': 0.7, 'firewall': 0.95,
+    'rear_seat': -0.55, 'parcel': (-0.58, 1.3), 'bulkhead': True, 'headliner': False,
+    'dash': [(0.95, 1.36), (0.68, 1.36), (0.63, 1.35), (0.62, 1.34), (0.63, 1.14), (0.78, 1.12), (0.95, 1.12)],
+    'gauges': 1.29, 'gear': 0.12, 'wheel': (1.29, 0.42, 0.17, 25), 'cushion': 0.89, 'recline': 35,
+    'roof_z': [-0.6, 0.2, 0.6], 'roof_y': [1.85, 1.8, 1.6],
+}
+# Her hips (`driverSeat` of `CYBER_HOVER`: 0.42 of the half width to the driver's side, 0.065 of the length behind the
+# middle, `hips` 1.0 m), the file's +x her side.
+SEAT = (0.449, 1.0, -0.306)
+# The canopy's panes: the gloss over the belt along the cockpit from the bulkhead (z from, to; the lowest middle's
+# height): behind the bulkhead it is the engine's deck's.
+# The tub's own faces round the cabin (its rear corners lean in to 0.62 m over the floor) lined where they are, facing
+# in (as the Kozioł GT's greenhouse): within this box (x out from, y from, to, z from, to).
+TUB = (0.55, 0.85, 1.45, -0.6, 0.95)
+CANOPY = (-0.58, 1.05, 1.0)
+# The cabin's parts on the palette.
+CELLS = {'carpet': 'trim', 'leather': 'trim-light', 'black': 'dark', 'plate': 'metal', 'tyre': 'tyre', 'gauge': 'neon-cyan', 'headliner': 'roof'}
+
+
+def panes(P, names):
+    """The near model's canopy: its gloss over the belt along the cockpit."""
+    c = P.mean(1)
+    return (names == 'glass-dark') & (c[:, 2] > CANOPY[0]) & (c[:, 2] < CANOPY[1]) & (c[:, 1] > CANOPY[2])
+
+
+def inside(P, names):
+    """The cabin's triangles and swatches: its body's parts and both door cards (no door opens on the close-up), and
+    the tub's faces round it (of the near model's `P`, `names`) lined."""
+    (T, C, _), (D, DC, _) = cabin(CYBER_CABIN, SEAT)
+    c = P.mean(1)
+    x0, y0, y1, z0, z1 = TUB
+    tub = ~panes(P, names) & (np.abs(c[:, 0]) > x0) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+    lining = P[tub][:, ::-1]
+    return np.concatenate([T, D, lining]), np.array([CELLS[c] for c in np.concatenate([C, DC])] + ['dark'] * len(lining))
+
+
+def build(near, near_extras):
+    """`veh-cyber-hi` (model, extras) from the near model `near` as its file has it."""
+    P, names = triangles(near)
+    T, C = inside(P, names)
+    return close_up(near, near_extras, f'{KEY}-hi', T, C, panes(P, names))
+
+
+def bake(src_dir, out_dir):
+    """veh-cyber-hi.glb out of `src_dir`'s veh-cyber.glb, and veh-cyber.glb with its near model naming it, in `out_dir`."""
+    from city_vehicles import kept_models
+    models, extras, _ = kept_models(os.path.join(src_dir, f'{KEY}.glb'), {KEY})
+    models = [m for m in models if not m['key'].endswith('-hi')]
+    hi, hi_extras = build(next(m for m in models if m['key'] == KEY), extras[KEY])
+    extras[KEY]['closeUp'] = hi['key']
+    albedo, glow = palette_images()
+    for name, ms, ex in ((f'{KEY}-hi', [hi], {hi['key']: hi_extras}), (KEY, models, {m['key']: extras[m['key']] for m in models})):
+        dst = os.path.join(out_dir, f'{name}.glb')
+        write_glb(ms, png_bytes(albedo), png_bytes(glow), dst, ex, SWATCHES, GRID)
+        print(dst, f'{os.path.getsize(dst) // 1024} KB', 'crc', format(zlib.crc32(open(dst, 'rb').read()), '08x'))
+    print(f"{hi['key']:24s} tris {len(hi['ind']) // 3:5d} (inside {hi_extras['inside'][1]}), panes {sum(n for _, n in hi_extras['panes'])}")
+
+
+if __name__ == '__main__':
+    if '--out' in sys.argv:
+        out = sys.argv[sys.argv.index('--out') + 1]
+        bake(out, out)
+        sys.exit(0)
+    import tempfile
+    files = [f'{KEY}.glb', f'{KEY}-hi.glb']
+    repo = {f: open(os.path.join(VEHICLES, f), 'rb').read() for f in files}
+    with tempfile.TemporaryDirectory() as tmp:
+        runs = []
+        for run, prev in (('a', VEHICLES), ('b', os.path.join(tmp, 'a'))):
+            os.makedirs(os.path.join(tmp, run))
+            bake(prev, os.path.join(tmp, run))
+            runs.append({f: open(os.path.join(tmp, run, f), 'rb').read() for f in files})
+    assert runs[0] == runs[1], 'two bakes differ'
+    assert runs[0] == repo, 'the bake differs from the files in the repo'
+    from city_vehicles import kept_models
+    near = next(m for m in kept_models(os.path.join(VEHICLES, f'{KEY}.glb'), {KEY})[0] if m['key'] == KEY)
+    T, C = inside(*triangles(near))
+    c = T.mean(1)
+    # Nothing over her hips but her cushion (under them), up to her chest.
+    over = (np.abs(c[:, 0] - SEAT[0]) < 0.08) & (np.abs(c[:, 2] - SEAT[2]) < 0.1) & (c[:, 1] > SEAT[1] - 0.07) & (c[:, 1] < SEAT[1] + 0.52)
+    assert not over.any(), c[over]
+    print('ok', ', '.join(f'{f} {len(b)} B' for f, b in repo.items()), len(T), 'triangles inside')
