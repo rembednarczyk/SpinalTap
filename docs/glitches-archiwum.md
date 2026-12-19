@@ -2,6 +2,48 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1648 Zderzenie na łuku Andersa (2369; 318) w ziarnie 4 na bazie #1880
+- Ważność: S3 · Zasięg: łuk Andersa przed Mełgiewską, nabrzeze (2369; 318)
+- Opis: Weryfikator G-1640 (sonda drive 60 s, ziarna 1–8): zderzenie brył w ziarnie 4 jest już na 6eea4c13 (#1880), także z G-1640. Dane: scratchpad v-g1640-sonda-base.txt.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- e5ebdf84 na fix/g1640-andersa: przyczyna na zjeździe z ronda Cybulskiego (2531; 263), tooLateFor czyta bryły każdego pojazdu spoza odcinka pasa; G-1597 suma 114,5 poj·s (limit 123); czeka na weryfikatora
+- weryfikator: PRZYJĘTE (e5ebdf84; rondo Cybulskiego postoje +5%, bez nowych długich)
+
+### G-1647 Najazd dwóch aut trasy Grafa > rondo > Mełgiewska przy (2378; 322) po tablicach G-1630
+- Ważność: S3 · Zasięg: łuk Andersa / Mełgiewska, nabrzeze (2378; 322)
+- Opis: Weryfikator G-1640/G-1630 (sonda drive, ziarno 8, t 54,4 s): auto najeżdża przy 0,93 m/s na stojące auto tej samej trasy. Na bazie 6eea4c13 nie ma; identyczne z samym G-1630 (bez G-1640), więc skutek zmiany tablic. Dane: scratchpad v-g1640-sonda-s8.txt.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: potwierdzone; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 6f2ba0e4 na fix/g1640-andersa: freeFor przy RESYNC sprawdza drogę hamowania do pojazdu z przodu; dowód 0/190/187 → 0; czeka na weryfikatora
+- weryfikator: PRZYJĘTE (6f2ba0e4)
+
+### G-1646 Strażnik bodiesMeet w standsForBody bez testu: mutacja „każdy stojący pojazd innego pasa” przeżywa testy ruchu
+- Ważność: S4 · Zasięg: packages/sim traffic-system.ts:283 (G-1458, G-1597, G-1640)
+- Opis: Weryfikator G-1640: zastąpienie standsForBody przez o.vehicle.v === 0 przeżywa 26 plików testów ruchu i hash; reguła onItsWay łapie stojący pojazd na drodze patrzącego, więc żaden test nie odróżnia warunku. Potrzebny test, w którym stojący pojazd innego pasa nie ustępuje patrzącemu.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 08b7f54f test w traffic-leader.test.ts; mutacja usuwająca samo bodiesMeet przeżywa (strażnik działa tylko przy niemal stykających się bryłach)
+- weryfikator: PRZYJĘTE Z UWAGAMI (08b7f54f); reszta strażnika osobnym wpisem
+
+### G-1640 Postój 16,5 s trolejbusu i auta na przejeździe Andersa przez Mełgiewską po G-1630
+- Ważność: S4 · Zasięg: Andersa x Mełgiewska (nabrzeze, x ok. 2368)
+- Opis: Z łatką G-1630 (scratchpad g1630-wip.patch: pas trolejbusu na wschód od wlotu Andersa) test G-1597 w ziarnie 3 daje najdłuższy postój 16,5 s przy progu 15: trolejbus na Andersa i auto z pasa :1 obok stoją razem ok. 16 s na przejeździe przez Mełgiewską na zachód, oba blocked 0, bez przystanków. Prawdopodobnie wzajemne ustępowanie jak G-1458. Blokuje G-1630.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Naprawione na fix/g1640-andersa 6dd81f31 (lookAhead pomija pojazd innego pasa, który stoi i ustępuje bryle patrzącego; test traffic-leader.test.ts, dowód pada/przechodzi); hash bez zmian; mutacja v===0 przeżywa (testy nie odróżniają warunku). Czeka na weryfikatora.
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI (dowód pada/przechodzi, hash 10/10, bez ścieżki do zderzenia; strażnik standsForBody bez testu = G-1646).
+
+### G-1630 Trolejbus na wschód startuje na krawędzi mapy na odcinku Mełgiewskiej bez przewodu
+- Ważność: S4 · Zasięg: Mełgiewska na zachód od Andersa (w849891711)
+- Opis: Weryfikacja G-1614: trasa Mełgiewska 0-0.0:t na wschód zaczyna się na krawędzi mapy na odcinku Mełgiewskiej bez trolley_wire w OSM (849891711, ok. 108 m przed Andersa), a jej własny trolejbus tam startuje. Lustro końcówki, którą G-1614 ucięło na zachodzie.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+- Kurator G-1614 19.12: to samo co T-429 (na gałęzi fix/g1597-melgiewska 84123767): trasa nr 88 na wschód 108 m Mełgiewską w172992308/w849891711 bez przewodu, było już na main. Poprawka: pas trolejbusu na wschód od włączenia Andersa (s 108). Propozycja kontroli skanu: pas trolejbusu >30 m nad drogą OSM bez trolley_wire.
+- Łatka gotowa (scratchpad g1630-wip.patch), niezacommitowana: pogarsza test G-1597 (ziarno 3, 16,5 s > 15 s). Czeka na G-1640.
+- Wprowadzone na fix/g1640-andersa d1fa14e9 (łatka) po G-1640: G-1597 8 ziaren najdłuższy 4,5 s, suma 103,0 poj·s (było 6,9/123,2); trolejbusów 14. Czeka na weryfikatora.
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI (przebieg zgodny z trolley_wire w OSM: Andersa 233288741 > 384643917 > węzeł 302585044 > Mełgiewska; 14 trolejbusów, tras 7 → 6). Uwaga: przy tablicach G-1630 nowy najazd w ziarnie 8 = G-1647.
+
 ### G-1526 Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
 - Ważność: S3 · Zasięg: Bystrzyca, długie cieki przypisane do jednej komórki
 - Opis: Warunek d < lod.ground w packages/engine/src/renderer/cell-stream.ts:46 liczy odległość od granic komórki. Długi kawałek wody przypisany do dalekiej komórki, choć część leży blisko kamery, znika razem z jej gruntem. Po G-1522 jest Cell.waterBox z geometrii wody; mógłby zastąpić d także w tym warunku. Znalezione przy weryfikacji G-1522 (PR #1841).
