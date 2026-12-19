@@ -25,7 +25,7 @@ import { type Answer, type Flat, START_GAP, answerCall, flat, leaveBeat, nearest
 import { TRACK_GRACE } from "./ai/ganger-perception";
 import { securityKey } from "../world/reinforcements";
 import { tessenHuntCars } from "../world/tessen-squad";
-import { SEPARATION, afterHerCar, crewToHer, wayFrom } from "../world/police-pursuit";
+import { SEPARATION, SIDE_SEPARATION, afterHerCar, crewToHer, wayFrom } from "../world/police-pursuit";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -237,7 +237,7 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
     const half = bodySpec(c.car.model).half;
     // A box by its heading: across the way at a merge its corner reaches past the disc (v1742).
     // Another of Tessen's it stops `SEPARATION` behind (stage 6c), any other `STOP_GAP`.
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0 });
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0, side: c.police ? SIDE_SEPARATION : undefined });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;
