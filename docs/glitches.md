@@ -5111,6 +5111,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1720 Brak testu połączenia loading.stepped → MapCity.stepped → budowa detalu
+- Ważność: S4 · Zasięg: packages/engine renderer, tryb krokowy (testy e2e z freeze/step, ?reference)
+- Opis: Weryfikator #1894 (22449df0): stepped-detail.test.ts sprawdza same funkcje streamCells i StreetProps.update; usunięcie przepisania w babylon-renderer.ts:503 albo przekazania this.stepped w map-city.ts:313-314 nie wywraca testu. Połączenie z loop.paused widać tylko po czasie e2e. Przy okazji: w ?reference stepped jest true (loop.paused), więc kadr referencyjny buduje detal w jednej klatce; opis commita mówi „bez zmian”. Obraz chroni prepare/cityWaiting, potwierdzenie migawką reference-m0 w CI.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
