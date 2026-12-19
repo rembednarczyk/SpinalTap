@@ -377,12 +377,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (kerb-bays), tools/glitch-scan
 - 15.11 przegląd S4: Świętoduska w1514058888/89/90 (G-813) to ten sam spadek ponad LEVEL_DROP co w1514058885; dopisane do EMPTY_STRIPS_KNOWN (6bab190, gałąź ccr-ec2c4269-ilh8k8-s4-batch-1).
 
-### G-191 Gzymsy wystają poza obrys OSM i przycinają płaskie płyty znaków
-- Status: w PR (#1889, PRZYJĘTE Z UWAGAMI); wcześniej: w naprawie (fix/g191-gzyms-szyld 779de828, e99730ea; klucze sign-in-cornice → G-1668, G-1669, G-1670; weryfikacja); wcześniej: w naprawie (glitch-fixer, fix/g191-gzyms-szyld); wcześniej: zgłoszone (1.11, autor G-160)
-- Ważność: S4 · Zasięg: gzymsy w mapcity sięgają poza obrys budynku z OSM; płaska płyta (neon, szyld) na ich wysokości wchodzi w gzyms (tak był ucięty róg SAKE przed runda 2 G-160); kontrole oparte na `inBuilding` i obrysie tego nie widzą, a przy lokalach (`ROOM_SITES`, wycięta kondygnacja) dają fałszywe trafienia
-- Poprawka: kontrola skanu „płyta znaku w bryle gzymsu” (geometria gzymsu z planu fasady); kontrole na obrysie uwzględniają fronty lokali
-- Pakiet właściciela: tools/glitch-scan, packages/engine (mapcity)
-
 ### G-196 Ciała i powaleni posiłkowie ochrony zostają do końca sesji
 - Status: częściowo naprawione w #174 (1.11, PRZYJĘTE): powalony żywy posiłek nie znika już po końcu heatu i nie zajmuje limitu; zostaje otwarte: ciała i powaleni posiłkowie nie mają chunku, leżą do końca sesji, a `sent` rośnie w kolejnych heatach
 - Ważność: S4 · Zasięg: powalony, ale żywy posiłek ma AI; po końcu heatu, gdy jest daleko i poza wzrokiem, `runReinforcements` (`packages/sim/src/systems/crime-system.ts`) usuwa go jak żywego, więc ciało znika ze świata bez zapisu; do tego ciała posiłków nie mają chunku i zostają do końca sesji, a `sent` rośnie w kolejnych heatach (wpływ na wybór enforcerów od `n`)
@@ -4463,20 +4457,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
-### G-1551 Dodanie dzielnicy przestawia rekwizyty z reguł w całym mieście
-- Ważność: S3 · Zasięg: całe miasto: włazy, szafki, naklejki, słupki, kosze, drzwi, tabliczki
-- Opis: reach:equal po imporcie Chopiny: 83 różnice w rekwizytach stawianych regułami daleko od dzielnicy, m.in. znikają drzwi na Starym Mieście (744,6; −185,1) i dwa kosze, tabliczka ulicy w krakowskie-0-1 przeskakuje o 96 m. Tak samo przy Podzamczu 23.11. Generator reguł nie jest lokalny (zależy od globalnej kolejności/liczników). Gałąź lublin-chopina.
-- Status: w PR #1872; wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 poprawka gotowa (worktree agent-a8e126e65cf1e7c21, 17b0e9fc+ac7d14b9): faza ze skrótu kawałka ulicy, odstęp ze spacing, bez limitów na miasto; jednorazowo: włazy 191→202, kratki 610 przestawionych, szafki 34→32. Zostają zależności z samej reguły: tabliczka na początku całej ulicy (przedłużenie ulicy ją przenosi, skok 96 m w krakowskie-0-1), wygląd latarni lit per droga OSM. Weryfikator w toku.
-- 18.12 weryfikator PRZYJĘTE (lokalność 0 różnic dla 5 dzielnic, dowód pada/przechodzi, limity bez wybuchu, cięcie BARRIER_CUTS płot 40 podzamcze-0-1 przez szafkę zamierzone). Regresje wyglądu do poprawy przed PR: pary włazów 3,3–5 m na stykach kawałków, kosze z kwiatami bez rytmu co druga latarnia; fixer w toku. Zostaje: chunki stykające się z nową dzielnicą zmieniają słupki, latarnie, drzewa z grup z punktami (osobne zjawisko).
-- 18.12 runda 2 (75e6ee92..c16cf898): włazy i kosze z kwiatami co najmniej 15 m, kosz naprzemiennie po stronach rzędu, ostatni punkt w kluczu tylko na rozwidleniach; sim 360b86b1: kosz odchodzi z latarnią zdjętą przez grę. Włazy 185 (0 par <15 m), kosze 85 (0). Ponowna weryfikacja w toku.
-- 18.12 weryfikator r2 PRZYJĘTE z uwagami (v1551b-raport): U1 lokalność w obrębie grupy kandydatów poniżej 15 m (Podzamcze ok. 59 m), U2 brak przypadku 10–15 m w teście, U3 PIECE_REACH bez BASKET_REACH, U4 scalić main. Poprawki U1–U4 w toku, potem kurator i PR.
-- 18.12 U1–U4 zrobione (5e4ffbce merge main, 8884d971 PIECE_REACH, bee05b8f test 14,2 m, d8be73eb opis); bramki 7/7, mutacje 15→14 padają. Kurator w toku, potem PR.
-- 18.12 sprostowanie: szafka z a90246df (890; 629,7) stała przy krawężniku obok pasa Słowikowskiego, nie za ślepym końcem (G-1570 nie odtwarza się; reguła szafek: G-1575).
-- 18.12 kurator ZGODNE Z UWAGAMI (k1551-raport, T-422, T-423 w 9f61a19c): miejsca czyste, scan:diff 7015→7015; regresja Podwale: kosz na 17 z 19 latarni (main 9), everySecond w rzędzie jednostronnym. Poprawka w toku w tym samym PR.
-- 18.12 Podwale poprawione (080cc0ee..176b9577): rząd jednostronny co druga latarnia, Podwale 9 koszy na 19 (main 9), łącznie 78; PR #1872.
-
 ### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
 - Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
 - Opis: Sonda throughGlass (ADR-0131 etap 1, gałąź worktree-agent-a4c832409ddb0ad73): Porsche hatchback 365 i sedan 373 znalezisk (84 z 348 trójkątów szyb; przez przednią szybę promień trafia w pokrywę silnika od środka, otwór pod tylną szybą), Datsun 21 (12 z 347; słupek C 1 cm za bocznymi tylnymi szybami), radiowóz 242 (97 z 263; boki dachu i słupków od środka). Komórka black wspólna dla deski i lakieru (jako lakier: 496/489/72/271). Blokuje etap 3b ADR-0131 (szyby na wszystkich).
@@ -5074,6 +5054,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-191 (sign-in-cornice, #1889) użytkownik 19.12 zlecił uogólnienie: kontrola „rekwizyt fasady w bryle fasady”, wszystkie płaskie rzeczy na ścianie (szyldy, neony, banery, klimatyzatory, latarnie ścienne, kamery) wobec wszystkich wystających elementów (gzymsy, wieńce, balkony, wykusze, futryny drzwi), siatka 5 cm, rodzaj klucza na parę.
 - Status: w naprawie
 - Pakiet właściciela: tools/glitch-scan
+- 19.12: #1889 scalony (71cb9085), PR G-1672 może iść po bramkach
 
 ### G-1673 Kozioł GT bez tylnych świateł w żadnej wersji
 - Ważność: S4 · Zasięg: veh-koziol (bliska, -lite, -far): z tyłu tylko 3 trójkąty neon-red, bez roli taillight; Kozioł jeździ jako każde auto ulicy poza trolejbusem
