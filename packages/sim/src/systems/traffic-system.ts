@@ -310,7 +310,7 @@ const outOfReach = (self: Vehicle, o: Vehicle, reach: number, slack: number): bo
 };
 
 /** What is in a vehicle's way: anyone with a body in front of it, the vehicle ahead going its way, and crossing traffic with right of way. */
-const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, Vehicle>, pose: { x: number; z: number; tx: number; tz: number }): Ahead => {
+export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, Vehicle>, pose: { x: number; z: number; tx: number; tz: number }): Ahead => {
   const st = self.vehicle;
   const reach = reachOf(self);
   const out: Ahead = { allowed: Infinity, player: null, beside: null, near: [] };
