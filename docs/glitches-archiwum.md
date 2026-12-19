@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-250 Pojazdy z paczki CC-BY bez przednich świateł, koła `-lite` stopione, NaN w UV przy wypieku
+- Status: naprawione (19.12, 1891 scalony); wcześniej: w PR; wcześniej: w naprawie (glitch-fixer, fix/g250-swiatla-aut); wcześniej: zgłoszone (2.11, weryfikator ADR-0058 etap 4, PR #217)
+- Ważność: S4 · Zasięg: `veh-koziol` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
+- Poprawka: rola `headlight` z przodu obu modeli; `-lite` z kołami jako osobnymi prostymi bryłami; pominięcie zdegenerowanych wielokątów w `ear_clip` z testem
+- Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
+- 19.12: światła aut (reflektory z czujnikiem zmierzchu, stop, cofanie, kierunkowskazy) przeniesione do ADR-0134; G-250 zostaje przy roli headlight, kołach -lite i ear_clip
+- 19.12: PR #1891 (reflektory Kozła i sedana); części -lite i ear_clip nieaktualne (modele nielosowane od 19.11, ear_clip usunięty 4.12); weryfikator w toku
+- 19.12: weryfikator PRZYJĘTE Z UWAGAMI (#1891 3d09b630): dowód pada bez/przechodzi z, reflektory to lampy w 3 LOD, 22 inne węzły GLB bajt w bajt; uwaga: commit podaje 930 300 B, plik 930 328 B; części -lite i ear_clip nieaktualne (ear_clip nie ma w tools)
+
 ### G-191 Gzymsy wystają poza obrys OSM i przycinają płaskie płyty znaków
 - Status: naprawione (19.12, 1889 scalony); wcześniej: w PR (#1889, PRZYJĘTE Z UWAGAMI); wcześniej: w naprawie (fix/g191-gzyms-szyld 779de828, e99730ea; klucze sign-in-cornice → G-1668, G-1669, G-1670; weryfikacja); wcześniej: w naprawie (glitch-fixer, fix/g191-gzyms-szyld); wcześniej: zgłoszone (1.11, autor G-160)
 - Ważność: S4 · Zasięg: gzymsy w mapcity sięgają poza obrys budynku z OSM; płaska płyta (neon, szyld) na ich wysokości wchodzi w gzyms (tak był ucięty róg SAKE przed runda 2 G-160); kontrole oparte na `inBuilding` i obrysie tego nie widzą, a przy lokalach (`ROOM_SITES`, wycięta kondygnacja) dają fałszywe trafienia

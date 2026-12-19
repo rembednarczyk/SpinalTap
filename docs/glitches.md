@@ -532,15 +532,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer/mapcity), tools/osm-import (przeniesienie `tower:type`)
 - Test przyjęcia: kontrola skanu `tower-lit-tiers` (budynek z `tower: true` i `tower:type` defensive albo bell_tower z oświetlanymi oknami poniżej górnej kondygnacji) 2 → 0
 
-### G-250 Pojazdy z paczki CC-BY bez przednich świateł, koła `-lite` stopione, NaN w UV przy wypieku
-- Status: w PR; wcześniej: w naprawie (glitch-fixer, fix/g250-swiatla-aut); wcześniej: zgłoszone (2.11, weryfikator ADR-0058 etap 4, PR #217)
-- Ważność: S4 · Zasięg: `veh-koziol` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
-- Poprawka: rola `headlight` z przodu obu modeli; `-lite` z kołami jako osobnymi prostymi bryłami; pominięcie zdegenerowanych wielokątów w `ear_clip` z testem
-- Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
-- 19.12: światła aut (reflektory z czujnikiem zmierzchu, stop, cofanie, kierunkowskazy) przeniesione do ADR-0134; G-250 zostaje przy roli headlight, kołach -lite i ear_clip
-- 19.12: PR #1891 (reflektory Kozła i sedana); części -lite i ear_clip nieaktualne (modele nielosowane od 19.11, ear_clip usunięty 4.12); weryfikator w toku
-- 19.12: weryfikator PRZYJĘTE Z UWAGAMI (#1891 3d09b630): dowód pada bez/przechodzi z, reflektory to lampy w 3 LOD, 22 inne węzły GLB bajt w bajt; uwaga: commit podaje 930 300 B, plik 930 328 B; części -lite i ear_clip nieaktualne (ear_clip nie ma w tools)
-
 ### G-257 Obrys cerkwi św. Jozafata (nawa i wieża) w OSM ok. 0,9 m na północ od rzeczywistego
 - Status: zgłoszone (2.11, kurator przy przeglądzie #226)
 - Ważność: S4 · Zasięg: 2 budynki, nawa w69916021 (284,4; −11,9) i wieża w1382552285 (270; −9,2), Krakowskie, przy Zielonej · Koszt: mały (OSM) do średniego (przesunięcie obrysu w imporcie)
