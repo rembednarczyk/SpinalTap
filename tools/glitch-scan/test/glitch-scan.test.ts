@@ -162,11 +162,11 @@ import { startKeeping } from "../src/tile-memory.ts";
 import { readIndex } from "../../osm-import/src/tile-files.ts";
 import { CONTENT_REACH } from "../../../packages/sim/src/content/lublin/content-reach.generated";
 import { type MadeKind, cityPatrolLanes, cityWalkBlocked, readSourceOsm } from "./scan-makers";
-import { cityChurches, cityFakeTowers, cityTowers, doubleTowers, dwellingTowers, towersOffBuilding } from "./landmark-towers";
+import { cityChurches, cityFakeTowers, cityTowers, doubleTowers, dwellingTowers, ownTags, towersOffBuilding } from "./landmark-towers";
 import { cityCrownsOffSurface } from "./landmark-crowns";
 import { churchFakeTowers, dataTops, towersOffNmpt } from "./church-towers";
 import { cityOutlinesOffSurface } from "./landmark-outlines";
-import { cityBricks, cityCopperGreens, plasteredWalls } from "./wall-materials";
+import { cityColoured, colourFaults, unreadableTags } from "./osm-colour-drawn";
 import { EMPTY_STRIPS_KNOWN, bayCarsMisturned, bayCarsOutOfPark, bayStripsEmptyKnown, bayStripsSparse, crowdLanesOnParking, kerbParksOf, kerbStripsOffCarStreets } from "./kerb-bays";
 import { SMALL_ALONE_AREA, smallAlone } from "../../osm-import/src/building-alone.ts";
 import { belowGround, parseLength } from "../../osm-import/src/building-tags.ts";
@@ -2042,10 +2042,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "landmark-outline-nmpt": () => cityOutlinesOffSurface(),
   /** A tower of the map (`man_made=tower`, `tower:type`, `building=tower`) drawn as a tenement: flats' windows or shop fronts (G-232). */
   "tower-dwelling-windows": () => dwellingTowers(cityTowers(SOURCE_OSM)),
-  /** A building or a lifted part `building:material=brick` in OSM drawn in a plaster of the facades or the landmark kit (G-244). */
-  "brick-plastered": () => plasteredWalls(cityBricks(SOURCE_OSM)),
-  /** A building or a lifted part green in OSM, walls and roof, with no material: sheet copper drawn in a mint plaster (G-272). */
-  "green-wall-plastered": () => plasteredWalls(cityCopperGreens(SOURCE_OSM), "copper"),
+  /**
+   * A building or a lifted part whose walls or roof the renderer draws off its OSM colour (CIEDE2000
+   * over 25) or its material's family (G-1675), brick or green copper in a plaster among them
+   * (G-244 `brick-plastered`, G-272 `green-wall-plastered`, the cases in `wall-materials.test.ts`).
+   */
+  "osm-colour-drawn": () => colourFaults(cityColoured(SOURCE_OSM), (id) => ownTags(SOURCE_OSM, id)),
+  /** A building or a lifted part with a colour or material tag in OSM the scan cannot read (`roof:colour=ciemny`, G-1675). */
+  "osm-colour-unreadable": () => unreadableTags(cityColoured(SOURCE_OSM), (id) => ownTags(SOURCE_OSM, id)),
   /**
    * A monument or an artwork whose shape its OSM tags do not bear out (G-149), judged by the
    * tagged node nearest within 3 m: anything standing for a plaque, a stumbling stone, a mural or
