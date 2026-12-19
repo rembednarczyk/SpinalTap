@@ -353,3 +353,7 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 
 ### G-1630 dopiero bez nowego najazdu G-1647 (tryb nocny, 19.12)
 - Tablice G-1630 dają w ziarnie 8 najazd, którego nie ma na bazie (G-1647). Wybór rekomendowany: gałąź fix/g1640-andersa idzie do PR-a dopiero po naprawie G-1647 (i teście strażnika G-1646); zderzenie ma pierwszeństwo przed S4 o przewodach.
+
+### #1880 police-chase: reguła odstępu radiowozów zamiast zmiany testu (tryb nocny, 19.12)
+- Po G-1597 radiowóz z Andersa szybciej dociera na rondo Cybulskiego; kolejność na wjeździe jest teraz poprawna (pierwszeństwo ronda), ale odstęp radiowozów 4,57 m przy progu 5 m (ziarna 1 i 3). Wybór rekomendowany: test i próg bez zmian, nowa reguła kierowcy policji: odstęp boczny ≥ 5 m od innego radiowozu przy wjeździe i przejeździe obok. Alternatywa (zgoda na nowy układ i zmiana oczekiwań testu) wymaga decyzji użytkownika.
+- police-siren ziarno 3 naprawione w 87616c6e: radiowóz widzi pojazdy ruchu jako prostokąt z kursem (tył trolejbusu był poza kołem).
