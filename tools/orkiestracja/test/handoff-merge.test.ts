@@ -252,6 +252,19 @@ describe("handoff.sh", () => {
     expect(r.stdout).not.toContain("changelog");
   });
 
+  it("refuses to run from the worktree it hands off, whose copy of the tools can be old (19.12)", () => {
+    const fx = fixture();
+    for (const f of ["handoff.sh", "common.sh"]) write(join(fx.wt, "tools/orkiestracja", f), readFileSync(join(HERE, "..", f), "utf8"));
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "chore: stare narzędzia na gałęzi");
+    const before = git(fx.wt, "rev-parse", "HEAD");
+    const r = run("bash", [join(fx.wt, "tools/orkiestracja/handoff.sh"), fx.wt, "Tytuł PR-a", fx.body], fx.work, fx.env);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("skrypt pochodzi z oddawanego worktree");
+    expect(git(fx.wt, "rev-parse", "HEAD")).toBe(before);
+    expect(calls(fx)).toEqual([]);
+  });
+
   it("reads the GitHub repository from origin's URL", () => {
     const fx = fixture();
     for (const url of ["https://github.com/wl/Repo", "git@github.com:wl/Repo.git", "https://github.com/wl/Repo.git"]) {

@@ -18,6 +18,7 @@
 #     (after-merge --refresh: sam main do PR-a, opis z mapy może być starszy niż ten na GitHubie);
 #  5. wstrzymanie PR-a (`pnpm state --hold` po NIE PRZYJĘTE) zdjęte po udanym pushu: push poprawek idzie
 #     dopiero po PRZYJĘTE weryfikatora. Kluczem jest numer PR-a z kroku 4, nie gałąź (lista trzyma numery).
+#  0. odmowa (kod 2), gdy skrypt leży w oddawanym worktree: wołaj z głównego checkoutu (19.12);
 #  6. ostrzeżenie (19.12, lekcja G-1092): gałąź zmienia `packages/*/src` (poza testami) i nie dodaje pliku
 #     w `changelog.d/` → linia na stderr i dopisek „changelog: BRAK” w wyniku; push idzie dalej, bo nie każda
 #     zmiana w src jest widoczna dla gracza. --no-changelog: zmiana niewidoczna, dopisek „changelog: pominięty”.
@@ -77,6 +78,15 @@ stopka=$(printf '%s' "$stopka" | sed -e '/^[[:space:]]*$/d')
 [ -n "$stopka" ] || { echo "handoff: brak stopki (--stopka <plik> albo ORKIESTRACJA_STOPKA)" >&2; exit 2; }
 
 g() { git -C "$wt" "$@"; }
+# Skrypt z oddawanego worktree (19.12): gałąź agenta niesie swoją, często starą wersję narzędzi, a scalenie main
+# w kroku 1 podmienia ten plik w trakcie działania. #1881 i #1903 dostały przez to stary handoff (bez PATCH opisu
+# i zdjęcia wstrzymania). Wołaj z głównego checkoutu: pnpm -C <główny checkout> handoff …
+skrypt=$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && git rev-parse --show-toplevel 2>/dev/null || true)
+if [ -n "$skrypt" ] && [ "$skrypt" = "$(g rev-parse --show-toplevel)" ]; then
+  echo "handoff: skrypt pochodzi z oddawanego worktree $wt (stara wersja narzędzi, scalenie main podmieni go w trakcie);" \
+    "uruchom z głównego checkoutu: pnpm -C <główny checkout> handoff …" >&2
+  exit 2
+fi
 branch=$(g rev-parse --abbrev-ref HEAD)
 case "$branch" in HEAD | main) echo "handoff: $wt nie stoi na gałęzi roboczej (teraz: $branch)" >&2; exit 2 ;; esac
 if g rev-parse -q --verify MERGE_HEAD >/dev/null; then
