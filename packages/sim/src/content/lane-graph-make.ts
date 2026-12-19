@@ -1,5 +1,5 @@
 import type { Pt } from "./lublin/roads";
-import { type TrafficRoute, pointAt } from "./traffic-lane";
+import { type TrafficRoute, pointAt, routeLoops } from "./traffic-lane";
 import { bezier, onCarriageway, tightest } from "./traffic-junctions";
 import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "./lane-graph";
 
@@ -30,7 +30,14 @@ const STRAIGHT_COS = 0.87;
 const OPPOSITE_COS = -0.7;
 /** How far back from the meeting the arc leaves the first route and on past it joins the second (m), tried least first. */
 const CUTS = [0, 2, 4, 6, 8, 10, 12, 14];
-const CUT_PAIRS = CUTS.flatMap((x) => CUTS.map((y) => [x, y] as const)).sort((p, q) => p[0] + p[1] - q[0] - q[1] || p[0] - q[0]);
+const pairsOf = (cuts: readonly number[]): (readonly [number, number])[] => cuts.flatMap((x) => cuts.map((y) => [x, y] as const)).sort((p, q) => p[0] + p[1] - q[0] - q[1] || p[0] - q[0]);
+const CUT_PAIRS = pairsOf(CUTS);
+/**
+ * A lane that starts further than `MEET` off another, across a dual carriageway's median (a side street off its far
+ * side: Wodopojna off Al. Solidarności driven west, G-1429), is joined by an arc that leaves the near lane further back,
+ * so that it crosses the median through its gap on the carriageway: cuts up to `END_REACH`, tried when `CUTS` give none.
+ */
+const ACROSS_PAIRS = pairsOf(Array.from({ length: END_REACH / 2 + 1 }, (_, k) => 2 * k)).filter(([x, y]) => Math.max(x, y) > CUTS[CUTS.length - 1]!);
 /** The tightest bend of a link (m): the junctions' arcs'. */
 const MIN_RADIUS = 3;
 
@@ -82,8 +89,8 @@ const meetings = (a: TrafficRoute, b: TrafficRoute): { s: number; t: number; d: 
 };
 
 /** The arc from route `a` at `s` back into route `b` at `t` on: the least cut back that drives forwards, no tighter than `MIN_RADIUS`, on the carriageway. */
-const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number): { s: number; t: number; arc: Pt[] } | null => {
-  for (const [back, on] of CUT_PAIRS) {
+const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, pairs = CUT_PAIRS): { s: number; t: number; arc: Pt[] } | null => {
+  for (const [back, on] of pairs) {
     const [sa, tb] = [s - back, t + on];
     if (sa < 0 || tb > b.length) continue;
     const p = pointAt(a.points, sa);
@@ -107,7 +114,7 @@ const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number): 
     const dot = ta.tx * tb.tx + ta.tz * tb.tz;
     const ends = m.s >= a.length - SAMPLE || m.t <= SAMPLE;
     if (dot < OPPOSITE_COS || (dot > STRAIGHT_COS && !ends)) continue;
-    const arc = linkArc(a, m.s, b, m.t);
+    const arc = linkArc(a, m.s, b, m.t) ?? (m.d > MEET && m.t <= SAMPLE ? linkArc(a, m.s, b, m.t, ACROSS_PAIRS) : null);
     if (arc) out.push({ from: { route: ia, s: arc.s }, to: { route: ib, s: arc.t }, arc: arc.arc });
   }
   return out;
@@ -150,6 +157,13 @@ export const makeLaneGraph = (all: readonly TrafficRoute[]): LaneGraphData => {
     }
     const last = ids[ids.length - 1]!;
     if (r.ring) out[last]!.push({ to: ids[0]!, cost: 0, length: 0, arc: null });
+    else if (routeLoops(r)) {
+      // A turn round at a dead end, driven round and round by the traffic: its end goes on into its start, else a start with
+      // no link into it (Plac Zamkowy's, by the castle) is reached by no way, nor is a beat's point before its first link (G-1429).
+      const [a, b] = [pointAt(r.points, r.length), pointAt(r.points, 0)];
+      const gap = Math.hypot(b.x - a.x, b.z - a.z);
+      out[last]!.push({ to: ids[0]!, cost: gap / LINK_SPEED, length: gap, arc: null });
+    }
     if (r.then && along.has(r.then.route)) out[last]!.push({ to: index.get(`${r.then.route}:${r.then.s}`)!, cost: 0, length: 0, arc: null });
   }
   for (const l of links) {

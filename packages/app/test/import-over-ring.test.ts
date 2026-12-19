@@ -72,9 +72,10 @@ describe("the game's modules over the tiles round the player (ADR-0115 B3c5c3b, 
     // quay the fewest tiles in and the most chunks out, the castle's among them (the curator's W6a).
     ["the start", START, "nabrzeze-0-0", 4],
     // The 6 chunks of the Czechówka valley lie off both rings (ADR-0114 E5).
-    ["the quay", NABRZEZE, "krakowskie-2-1", 19],
+    // Niecała's 6 chunks lie off both quay rings too (ADR-0114, 17.12).
+    ["the quay", NABRZEZE, "krakowskie-2-1", 25],
     // Podwale's 4 chunks lie off the quay's east ring too (ADR-0114, 17.12).
-    ["the quay's east", QUAY, "podzamcze-1-0", 29],
+    ["the quay's east", QUAY, "podzamcze-1-0", 35],
   ])("load over the tiles round %s, reading no chunk off them", async (_, at, off, ghosts) => {
     const ring = shutRing(at);
     expect(ring.out.has(off), off).toBe(true);
@@ -207,7 +208,10 @@ describe("the game started over the tiles round its start or a save (ADR-0115 B3
     await vi.waitFor(() => expect(s.screen).toBe("playing"));
     play(s);
     expect(reads).toEqual([]);
-    // Besides those round it, the tiles of its sleepers and those the GPS route's pages asked for (B3c7).
+    // Besides those round it, the tiles of its sleepers and those the GPS route's pages asked for (B3c7), once their
+    // fetch is done: since Niecała (ADR-0114, 17.12) the pages' Krakowskie chunks read Niecała's tile -1_1 too
+    // (`CONTENT_REACH`), not in round these starts, so its page is still on its way after the 60 steps.
+    await vi.waitFor(() => expect(brought.pending()).toBe(0));
     const sleepers = snapshot ? held.registry.tilesOfChunks(savedChunks(snapshot.entities)) : [];
     const paged = held.registry.tilesOfChunks(brought.chunks);
     expect(held.registry.tilesIn()).toEqual(INDEX.tiles.map((t) => t.id).filter((id) => firstMapTiles(INDEX, at).includes(id) || sleepers.includes(id) || paged.includes(id)));

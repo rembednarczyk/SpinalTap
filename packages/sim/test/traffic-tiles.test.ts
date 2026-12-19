@@ -103,14 +103,14 @@ describe("the traffic's net read from the map tiles (ADR-0115 B3c5c)", () => {
     expect(states[0]!.part).not.toBe(states[0]!.whole);
   });
 
-  it("drives a route only with every tile it lies on: the five pieces under 5 m at the tiles' edges", () => {
+  it("drives a route only with every tile it lies on: the four pieces under 5 m at the tiles' edges", () => {
     const short: { piece: RoutePiece; tile: string }[] = [];
     for (const id of TILES) for (const piece of layerOf(id).pieces) if (piece.to - piece.from < 5) short.push({ piece, tile: id });
     // Plac Zamkowy into Kowalska (2.57 m in 2_0), Lubartowska into Królewska (2.32 m in 2_-1, 3.86 m in 1_-1); with the
     // Czechówka valley (ADR-0114 E5) the turns at two dead ends over a tile's edge: Karmelicka's 1 m past z = 160, the
-    // map's edge till then (3.06 m in 0_1), and Bolesława Prusa's (3.17 m in 0_1).
+    // map's edge till then (3.06 m in 0_1). Bolesława Prusa's turn at its dead end on x = 100 (3.17 m in 0_1) is gone
+    // since Niecała (ADR-0114, 17.12): Prusa runs on west into Dolna 3 Maja and Chmielna, one route over -1_1, 0_1, 0_2.
     expect(short.map((s) => [s.tile, s.piece.route.split(">")[0], Math.round((s.piece.to - s.piece.from) * 100) / 100]).sort()).toEqual([
-      ["0_1", "Bolesława Prusa#czechowka-0-1.2:b", 3.17],
       ["0_1", "Karmelicka#krakowskie-1-1.3:f+Karmelicka#krakowskie-1-1.3:b", 3.06],
       ["1_-1", "Lubartowska#krakowskie-2-0.0:b", 3.86],
       ["2_-1", "Lubartowska#krakowskie-2-0.0:b", 2.32],
