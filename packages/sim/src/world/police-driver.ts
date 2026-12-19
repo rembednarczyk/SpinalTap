@@ -24,6 +24,12 @@ const LATERAL = 3.5;
 const LOOK = { least: 6, per: 0.6, most: 16 } as const;
 /** The bends ahead are read every this many metres. */
 const BEND_STEP = 3;
+/**
+ * Closing in on her car (stage 6c) a bend's turn is read over this chord (m), the look-ahead its pursuit steers by at
+ * about 10 m/s (`LOOK`): the arc it drives through a corner of the lane's line, not a turn within 3 m. Read each 3 m,
+ * Grafa's corners held it to 10 m/s on average and 47 m behind her driving 12 m/s, past its crew's sight (G-1588).
+ */
+export const CHASE_CHORD = 12;
 /** The gap it stops short of what stands on its way (m), and the room it leaves beside it (m). */
 export const STOP_GAP = 2.5;
 const SIDE_ROOM = 0.4;
@@ -132,17 +138,17 @@ export const progressOn = (path: LanePath, x: number, z: number, from: number, b
   return best.s;
 };
 
-/** The fastest it may drive now and still take the bends ahead at `LATERAL` and stop at the way's end. */
-const bendSpeed = (path: LanePath, along: number, v: number): number => {
+/** The fastest it may drive now and still take the bends ahead, each read over `chord`, at `LATERAL` and stop at the way's end. */
+const bendSpeed = (path: LanePath, along: number, v: number, chord: number): number => {
   let most = Math.sqrt(2 * BRAKE * Math.max(0, path.length - along - 0.5));
   const reach = Math.min(path.length - along, 10 + (v * v) / (2 * BRAKE));
-  let prev = poseOn(path, along);
   for (let d = BEND_STEP; d <= reach; d += BEND_STEP) {
+    // The turn over the chord ending `d` ahead; near the car it reaches back past it, over the arc it is on.
+    const prev = poseOn(path, Math.max(0, along + d - chord));
     const p = poseOn(path, along + d);
     const turn = Math.abs(Math.atan2(prev.tx * p.tz - prev.tz * p.tx, prev.tx * p.tx + prev.tz * p.tz));
-    prev = p;
     if (turn < 1e-3) continue;
-    const bend = Math.sqrt((LATERAL * BEND_STEP) / turn);
+    const bend = Math.sqrt((LATERAL * chord) / turn);
     most = Math.min(most, Math.sqrt(bend * bend + 2 * BRAKE * Math.max(0, d - BEND_STEP)));
   }
   return most;
@@ -178,10 +184,10 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
 /**
  * The driver's controls this step: the wheel by pure pursuit of the point `LOOK` ahead on the way, as
  * the turn rate the steering assist holds (`hover.ts`: the stick asks for `rate·authority` at most); the
- * speed by the least of `cruise`, the bends ahead, the way's end and the gap ahead (Gipps: it stops
+ * speed by the least of `cruise`, the bends ahead (read over `chord`), the way's end and the gap ahead (Gipps: it stops
  * `STOP_GAP` short), by throttle and brake; the air brake on once it should stand.
  */
-export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0): DriveInput => {
+export const pursue = (car: CarState, path: LanePath, along: number, cruise: number, gap: number, aside = 0, chord = BEND_STEP): DriveInput => {
   const v = forwardSpeed(car);
   const speed = Math.abs(v);
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
@@ -196,7 +202,7 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   const most = Math.min(TURN.rate, TURN.grip / Math.max(3, speed)) * authority;
   // Positive steer turns left, which lowers the heading.
   const steer = Math.max(-1, Math.min(1, -rate / most));
-  let goal = Math.min(cruise, bendSpeed(path, along, speed), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
+  let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   // Facing away from its way (a sharp turn from a standstill): round slowly.
   if (Math.abs(alpha) > 1.2) goal = Math.min(goal, 3);
   const off = goal - v;
