@@ -18,6 +18,9 @@
 #     (after-merge --refresh: sam main do PR-a, opis z mapy może być starszy niż ten na GitHubie);
 #  5. wstrzymanie PR-a (`pnpm state --hold` po NIE PRZYJĘTE) zdjęte po udanym pushu: push poprawek idzie
 #     dopiero po PRZYJĘTE weryfikatora. Kluczem jest numer PR-a z kroku 4, nie gałąź (lista trzyma numery).
+#  6. ostrzeżenie (19.12, lekcja G-1092): gałąź zmienia `packages/*/src` (poza testami) i nie dodaje pliku
+#     w `changelog.d/` → linia na stderr i dopisek „changelog: BRAK” w wyniku; push idzie dalej, bo nie każda
+#     zmiana w src jest widoczna dla gracza. --no-changelog: zmiana niewidoczna, dopisek „changelog: pominięty”.
 # Wynik (stdout, jedna linia): `handoff: PR #<n> sha <pełny sha> gałąź <gałąź> (…)`.
 #
 # Stopka (dwie linie atrybucji z instrukcji sesji) nie leży w repo: `--stopka <plik>` albo zmienna
@@ -31,13 +34,15 @@ set -euo pipefail
 case " $* " in *" --help "*)
   cat <<'POMOC'
 Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
-Użycie: pnpm handoff [--dry-run] [--keep-body] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Użycie: pnpm handoff [--dry-run] [--keep-body] [--no-changelog] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
 Wyjście: scalenie origin/main, gdy gałąź go nie ma (konflikt tylko w indeksie rejestrów albo mapie
   packages/app/public/map: wersja main, indeks i map:przelicz w osobnym commicie), indeks rejestrów, push, PR
   przez gh api; istniejący PR dostaje opis z pliku (PATCH; --keep-body: bez zmiany opisu); wstrzymanie PR-a
   (pnpm state --hold) zdjęte po pushu; jedna linia „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”.
   --dry-run robi kroki lokalne, push, POST, PATCH i zdjęcie wstrzymania tylko wypisuje.
+  Zmiana w packages/*/src bez pliku w changelog.d/: ostrzeżenie na stderr i „changelog: BRAK” w wyniku
+  (--no-changelog: zmiana niewidoczna dla gracza, „changelog: pominięty”).
 Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba,
   7 map:przelicz.
 POMOC
@@ -46,13 +51,14 @@ esac
 NAZWA=handoff
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-DRY_RUN=0 KEEP_BODY=0
+DRY_RUN=0 KEEP_BODY=0 NO_CHANGELOG=0
 stopka="${ORKIESTRACJA_STOPKA:-}"
 args=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
     --keep-body) KEEP_BODY=1 ;;
+    --no-changelog) NO_CHANGELOG=1 ;;
     --stopka) [ $# -ge 2 ] || { echo "handoff: --stopka bez pliku" >&2; exit 2; }; stopka=$(cat -- "$2"); shift ;;
     -*) echo "handoff: nieznana opcja $1" >&2; exit 2 ;;
     *) args+=("$1") ;;
@@ -60,7 +66,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 if [ "${#args[@]}" -ne 3 ]; then
-  echo "użycie: handoff.sh [--dry-run] [--keep-body] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>" >&2
+  echo "użycie: handoff.sh [--dry-run] [--keep-body] [--no-changelog] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>" >&2
   exit 2
 fi
 wt="${args[0]}" title="${args[1]}" body="${args[2]}"
@@ -154,6 +160,21 @@ if [ -n "$(g status --porcelain -- docs/rejestry-indeks.md)" ]; then
 fi
 sha=$(g rev-parse HEAD)
 
+# 6. Changelog (lekcja G-1092): sprawdzane przed pushem, żeby ostrzeżenie padło przed CI.
+changelog=""
+if [ "$NO_CHANGELOG" = 1 ]; then
+  changelog="; changelog: pominięty"
+else
+  baza=$(g merge-base origin/main HEAD)
+  src=$(g diff --name-only "$baza" HEAD -- ':(glob)packages/*/src/**' | grep -vE '\.(test|spec)\.[cm]?[jt]sx?$' || true)
+  wpis=$(g diff --name-only --diff-filter=A "$baza" HEAD -- changelog.d | grep -v '/README\.md$' || true)
+  if [ -n "$src" ] && [ -z "$wpis" ]; then
+    echo "handoff: UWAGA: zmiana w packages/*/src ($(printf '%s\n' "$src" | wc -l) plik(ów)) bez wpisu w changelog.d/;" \
+      "widoczna dla gracza: pnpm changelog:nowy <opis> \"<linia>\", niewidoczna: --no-changelog" >&2
+    changelog="; changelog: BRAK"
+  fi
+fi
+
 # 3. Push z ponowieniem przy błędzie sieci.
 pushed=0
 [ "$DRY_RUN" = 0 ] || { zdalnie git -C "$wt" push -q -u origin "HEAD:$branch"; pushed=1; }
@@ -210,4 +231,4 @@ if [[ "$pr" =~ ^[0-9]+$ ]] && h=$(wstrzymanie "$pr"); then
   held="; wstrzymanie zdjęte (${h%%|*})"
   [ "$DRY_RUN" = 0 ] || held="; wstrzymanie do zdjęcia (dry-run: ${h%%|*})"
 fi
-echo "handoff: PR #$pr sha $sha gałąź $branch (PR $how; scalenie main: $merged; indeks: $index$opis$held)"
+echo "handoff: PR #$pr sha $sha gałąź $branch (PR $how; scalenie main: $merged; indeks: $index$opis$held$changelog)"

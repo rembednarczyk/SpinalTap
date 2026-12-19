@@ -222,6 +222,36 @@ describe("handoff.sh", () => {
     expect(rej.stderr).not.toContain("ponowienie");
   });
 
+  it("warns about a change in packages/*/src without a changelog entry, and pushes anyway (lesson G-1092)", () => {
+    const fx = fixture();
+    git(fx.wt, "rm", "-q", "changelog.d/2026-12-19-b.md");
+    git(fx.wt, "commit", "-q", "-m", "test: bez wpisu");
+    const r = handoff(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).toContain("handoff: UWAGA: zmiana w packages/*/src (1 plik(ów)) bez wpisu w changelog.d/");
+    expect(r.stdout.trim()).toMatch(/; changelog: BRAK\)$/);
+    expect(git(fx.origin, "rev-parse", "refs/heads/feat/x")).toBe(git(fx.wt, "rev-parse", "HEAD"));
+    // --no-changelog: the change is not visible to the player, said aloud in the result and without the warning.
+    const q = handoff(fx, ["--no-changelog"]);
+    expect(q.status, q.stderr).toBe(0);
+    expect(q.stderr).not.toContain("UWAGA");
+    expect(q.stdout.trim()).toMatch(/; changelog: pominięty\)$/);
+  });
+
+  it("does not warn when the branch changes only tests and tools outside packages/*/src", () => {
+    const fx = fixture();
+    git(fx.wt, "rm", "-q", "changelog.d/2026-12-19-b.md", "packages/sim/src/b.ts");
+    write(join(fx.wt, "packages/sim/test/b.test.ts"), "export {};\n");
+    write(join(fx.wt, "packages/sim/src/b.test.ts"), "export {};\n");
+    write(join(fx.wt, "tools/x.sh"), "true\n");
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "test: tylko testy");
+    const r = handoff(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("UWAGA");
+    expect(r.stdout).not.toContain("changelog");
+  });
+
   it("reads the GitHub repository from origin's URL", () => {
     const fx = fixture();
     for (const url of ["https://github.com/wl/Repo", "git@github.com:wl/Repo.git", "https://github.com/wl/Repo.git"]) {
