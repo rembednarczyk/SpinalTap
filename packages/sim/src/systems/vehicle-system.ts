@@ -383,16 +383,16 @@ export const createVehicleSystem = (): System => {
         collideBodies(ctx, e.car, e.id);
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
-        const speed = Math.max(wall, traffic.speed, e.car.hover?.hard ?? 0);
-        if (speed > TAP_SPEED) {
-          // A wall's energy at the body's mass in a crash (ADR-0130 §2), not its driving's.
-          const energy = wallEnergy(e.car.model, speed);
-          ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : null, energy, at: { ...e.position } });
-        }
+        const hard = Math.max(wall, e.car.hover?.hard ?? 0);
+        const speed = Math.max(hard, traffic.speed);
+        // A wall's energy at the body's mass in a crash (ADR-0130 §2), not its driving's; a vehicle's, the car's share
+        // of the crash at the speed between them (ADR-0130 §1).
+        const energy = traffic.other !== null && traffic.speed >= hard ? traffic.energy : wallEnergy(e.car.model, speed);
+        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : null, energy, at: { ...e.position } });
         if (speed > HIT_SPEED) {
           wake(e.car);
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.
-          if (takeHit(e.car, wallEnergy(e.car.model, speed))) ctx.bus.emit("VehicleWrecked", { vehicleId: e.id, at: { ...e.position } });
+          if (takeHit(e.car, energy)) ctx.bus.emit("VehicleWrecked", { vehicleId: e.id, at: { ...e.position } });
         }
         placeEntity(e, e.car);
         if (mine && ctx.session.carAct && toTheDoor(ctx, player, e, ctx.session.carAct)) {
