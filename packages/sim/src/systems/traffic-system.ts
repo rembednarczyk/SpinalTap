@@ -354,8 +354,10 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
     }
     // Beside it in another lane going its way: their bodies meet where one turns out across the other.
     if (o.vehicle.route !== st.route) giveWayToBody(self, o, reach, out, queuedBehind(o, self));
+    // Nor behind one of the lane beside, read ahead on its line round a bend, that stands giving way to its body (G-1640):
+    // a trolleybus kept behind a delivery van on Andersa's bend, the van stood for the bus's body, and the two stood for good.
     const fwd = leaderAt(self, o, pose, reach);
-    if (fwd === null) continue;
+    if (fwd === null || (o.vehicle.route !== st.route && standsForBody(o, self, reach))) continue;
     const gap = fwd - st.half.l - o.vehicle.half.l;
     const allowed = gap <= FOLLOW_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - FOLLOW_GAP));
     if (allowed < out.allowed) {
@@ -572,12 +574,14 @@ const crowded = (live: ReadonlyMap<EntityId, Vehicle>, route: number, s: number,
 };
 
 /**
- * Would a vehicle appearing as `v` meet the body of an oncoming one before either could stop
- * (G-744: in a sharp bend, beside one turning, where `crowded` reads lanes and not bodies)?
+ * Would a vehicle appearing as `v` meet the body of another before either could stop, where `crowded` reads lanes and
+ * not bodies? An oncoming one in a sharp bend, beside one turning (G-744); one going its way in the lane beside, where
+ * its lane turns at once across that one's way (G-1648: off Rondo Cybulskiego, 5 m on from where a car came at 11 m/s,
+ * its tail swung into a car of the lane beside crawling past).
  */
 const tooLateFor = (live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle): boolean =>
   [...live.values()].some((o) => {
-    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROWS[v.vehicle.route]?.length ?? 0) || Math.sin(o.yaw) * Math.sin(v.yaw) + Math.cos(o.yaw) * Math.cos(v.yaw) > -0.7) return false;
+    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROWS[v.vehicle.route]?.length ?? 0)) return false;
     const met = bodiesMeet(v, reachOf(v), o, reachOf(o));
     return met !== null && (cannotStop(v, met.a) || cannotStop(o, met.b));
   });
@@ -602,9 +606,16 @@ const clearOfBodies = (ctx: SimContext, at: { x: number; z: number; tx: number; 
   return true;
 };
 
-/** Is the place a vehicle would jump back onto its timetable free: no other vehicle as close as `crowded` lets one appear by? */
-const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: { x: number; z: number }): boolean =>
-  [...live.values()].every((o) => o === self || flat(o.position, at) >= o.vehicle.half.l + 9);
+/**
+ * Is the place a vehicle would jump back onto its timetable at `speed` free: no other vehicle as close as `crowded` lets one
+ * appear by, nor one going its way ahead of it within its stopping distance, as the rule of the vehicle ahead brakes it?
+ * Landing at 11 m/s 11 m behind a car stood on Mełgiewska's way off the roundabout, it drove into it (G-1647).
+ */
+const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: Pose, speed: number): boolean => {
+  const reach = self.vehicle.half.l + FOLLOW_GAP + (speed * speed) / (2 * BRAKE);
+  const ahead = (o: Vehicle) => Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz >= MERGE_COS && leaderAt(self, o, at, reach) !== null;
+  return [...live.values()].every((o) => o === self || (flat(o.position, at) >= o.vehicle.half.l + 9 && !ahead(o)));
+};
 
 /**
  * May `v` jump back onto its timetable at `back`, driving there at `speed` (spawn-point validation, as
@@ -616,7 +627,7 @@ const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: { x: n
 const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle, player: Entity | null, back: Pose, speed: number): boolean => {
   const st = v.vehicle;
   const radius = radiusOf(ctx, st);
-  if (watched(ctx, player, v.position, radius) || !freeFor(live, v, back) || !clearOfBodies(ctx, back, st.half, speed)) return false;
+  if (watched(ctx, player, v.position, radius) || !freeFor(live, v, back, speed) || !clearOfBodies(ctx, back, st.half, speed)) return false;
   const y = roadY(ctx, TRAFFIC_ROUTES[st.route]!, back.x, back.z);
   return clearOfCars(ctx, y, back, st.half, speed, BRAKE, STOP_GAP, SIDE_MARGIN) && !watched(ctx, player, { x: back.x, y, z: back.z }, radius);
 };
