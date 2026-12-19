@@ -484,8 +484,6 @@ krakowskie-0-1 -60,130
 krakowskie-0-1 -60,140
 krakowskie-0-1 -80,150
 krakowskie-0-1 -70,150
-krakowskie-0-1 -60,150
-krakowskie-0-1 -50,150
 krakowskie-0-1 10,150
 krakowskie-1-0 150,-270
 krakowskie-1-0 160,-270
@@ -834,7 +832,6 @@ niecala-0-2 -190,620
 niecala-0-2 -200,630
 niecala-0-2 -190,630
 niecala-0-2 -200,640
-niecala-1-0 -50,160
 niecala-1-0 -20,160
 niecala-1-0 -10,160
 niecala-1-0 0,160

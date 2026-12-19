@@ -25,7 +25,7 @@ import { venueAFrames } from "./props-aframes.ts";
 import { startPlates } from "./props-plates.ts";
 import { sculptureFacing } from "./props-statues.ts";
 import { onKerb } from "./props-bollard-lines.ts";
-import { type SideMode, type Station, evenStations, fnv, offRoad, offWall, openFacing, scatter, sideSpot, stations, towardsStreet, unit, yawOf } from "./props-place.ts";
+import { type Station, evenStations, fnv, lineMode, offRoad, offWall, openFacing, scatter, sideSpot, stations, towardsStreet, unit, yawOf } from "./props-place.ts";
 import { type BoardSpan, boardBehind, offBoards } from "./props-boards.ts";
 import { byStyledLamp, oldTownLook } from "./props-lamp-looks.ts";
 import { type KerbRowStats, type KerbRuleContext, kerbBollards } from "./props-kerb-bollards.ts";
@@ -83,6 +83,8 @@ export interface Placed {
   readonly from?: string;
   /** A lamp of a group with no baskets (`PlanItem.baskets`). */
   readonly bare?: true;
+  /** A lamp of a row on one side of its street only (`lineMode`): no far side's lamps take turns with it. */
+  readonly oneSide?: true;
   /** Standing on a bridge's deck, not on the ground under it (`sideSpot`). */
   readonly deck?: boolean;
 }
@@ -155,16 +157,6 @@ const AREA_GAP: Partial<Record<StreetPropKind, number>> = { "market-stall": 3.6,
 
 /** Jets a fountain basin gets (the plan counts the fountain, not its jets). */
 const JETS: Readonly<Record<string, number>> = { "fountain-multimedia": 16, fountain: 6 };
-
-/** How pieces of a line find their place, from the plan's note. */
-const lineMode = (item: PlanItem, prop: StreetPropKind): { mode: SideMode | "axis"; sides: 1 | 2 } => {
-  const note = item.note ?? "";
-  if (prop === "lamp-wall-lantern") return { mode: "facade", sides: 2 };
-  if (prop === "lamp-park" || (prop === "lamp-candelabra" && item.spacing === undefined)) return { mode: "path", sides: prop === "lamp-park" ? 1 : 2 };
-  if (prop.startsWith("lamp-") || prop === "trolley-pole") return { mode: "kerb", sides: note.includes("obu stronach") ? 2 : 1 };
-  if (prop === "cafe-garden" || prop === "a-frame-sign") return { mode: "front", sides: 2 };
-  return { mode: "axis", sides: 1 };
-};
 
 interface Slot {
   readonly st: Station;
@@ -454,7 +446,7 @@ const placeAll = (site: Site, plan: PropsPlan, skipped: Record<string, number>, 
         skipped[shape] = (skipped[shape] ?? 0) + 1;
         continue;
       }
-      const p = { ...x, ...(shape === undefined ? {} : { shape }), from: item.id, ...(item.baskets === false ? { bare: true as const } : {}) };
+      const p = { ...x, ...(shape === undefined ? {} : { shape }), from: item.id, ...(item.baskets === false ? { bare: true as const } : {}), ...((item.line || item.lines) && lineMode(item, prop).sides === 1 ? { oneSide: true as const } : {}) };
       push(p);
       if (item.line || item.lines) fromLine.add(p);
     }

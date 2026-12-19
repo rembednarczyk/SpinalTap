@@ -314,7 +314,6 @@ czechowka-1-2 320,720
 czechowka-1-2 390,720
 czechowka-1-2 400,720
 czechowka-1-2 330,730
-czechowka-1-2 350,730
 czechowka-1-2 360,730
 czechowka-1-2 380,730
 czechowka-1-2 340,740
@@ -369,7 +368,6 @@ krakowskie-0-1 -60,140
 krakowskie-0-1 -50,140
 krakowskie-0-1 -90,150
 krakowskie-0-1 -80,150
-krakowskie-0-1 -60,150
 krakowskie-0-1 -30,150
 krakowskie-1-0 220,-270
 krakowskie-1-0 230,-270
