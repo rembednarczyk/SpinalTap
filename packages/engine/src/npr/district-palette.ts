@@ -97,6 +97,17 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     highlights: { hue: 38, density: 10, saturation: 8 },
     wet: "#dcecef",
   },
+  // Niecała, raw (ADR-0114, after Podwale): Krakowskie's violet behind its back, dimmer, until its full card.
+  niecala: {
+    fog: "#171523",
+    ambient: "#3a334d",
+    rim: "#e88ac8",
+    rimWeight: 0.45,
+    saturation: -16,
+    shadows: { hue: 268, density: 36, saturation: 26 },
+    highlights: { hue: 320, density: 12, saturation: 10 },
+    wet: "#e4dff0",
+  },
 };
 
 /** Seconds a change of district takes to blend through. */

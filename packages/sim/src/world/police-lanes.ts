@@ -183,7 +183,22 @@ export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = 
   return pathOf(g, chain, via, from, to, cost.get(GOAL));
 };
 
-/** The line of a way found: along each route between its nodes, along each link's arc. */
+/**
+ * A way's piece along a route is this long at most (m): a longer straight one of the route's (Aleja Tysiąclecia's 124 m by
+ * Plac Zamkowy, Niecała's 153 m) is cut into equal parts on it, so the way's points lie no further apart (G-1447).
+ */
+const WAY_PIECE = 100;
+
+/** The points with each piece longer than `WAY_PIECE` cut into equal parts on its straight, unrounded. */
+export const denser = (pts: readonly Pt[]): Pt[] =>
+  pts.flatMap((p, i) => {
+    if (i === 0) return [p];
+    const q = pts[i - 1]!;
+    const n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / WAY_PIECE);
+    return Array.from({ length: n }, (_, k): Pt => (k === n - 1 ? p : [q[0] + ((p[0] - q[0]) * (k + 1)) / n, q[1] + ((p[1] - q[1]) * (k + 1)) / n]));
+  });
+
+/** The line of a way found: along each route between its nodes (`denser`), along each link's arc. */
 const pathOf = (g: LaneGraph, chain: readonly number[], via: ReadonlyMap<number, LaneEdge>, from: LanePoint, to: LanePoint, cost: number): LanePath => {
   const pointOf = (n: number): LanePoint => (n === START ? from : n === GOAL ? to : g.node(n));
   const points: Pt[] = [];
@@ -194,7 +209,7 @@ const pathOf = (g: LaneGraph, chain: readonly number[], via: ReadonlyMap<number,
     if (e.arc) join(points, speeds, e.arc, LINK_SPEED);
     else if (a.route === b.route && b.s >= a.s) {
       const r = TRAFFIC_ROUTES[a.route]!;
-      join(points, speeds, slice(r.points, a.s, b.s), r.speed);
+      join(points, speeds, denser(slice(r.points, a.s, b.s)), r.speed);
     }
   }
   if (points.length === 0) {

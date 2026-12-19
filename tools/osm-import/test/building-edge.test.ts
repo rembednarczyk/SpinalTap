@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { KRAKOWSKIE_CHUNKS } from "../src/tile-tables.ts";
 import { LUBLIN_CHUNKS } from "../../../packages/sim/src/content/lublin";
 import { MIN_EDGE_DEPTH, edgeDepth, edgeOutlines, piecesInRect } from "../src/building-edge.ts";
 import { ALL_CHUNKS } from "../src/config.ts";
@@ -94,9 +93,11 @@ describe("buildings across the map's edge (G-556)", () => {
     expect(north.b.y + north.b.height).toBeCloseTo(main.b.y + main.b.height, 1);
   });
 
-  it("keeps Cicha 3, 5, 6 and 8 in krakowskie-0-1, once in the city, inside the map", () => {
-    const chunk = KRAKOWSKIE_CHUNKS.find((c) => c.id === "krakowskie-0-1")!;
-    for (const id of ["w55897062", "w55897063", "w55897094", "w55897093"]) {
+  // Cicha 3 and 5 (w55897062, w55897063) lie mostly north of z 160: whole in Niecała's niecala-0-0 since
+  // that district (ADR-0114, 17.12), no longer cut at Krakowskie's north edge.
+  it("keeps Cicha 6 and 8 in krakowskie-0-1 and Cicha 3 and 5 in niecala-0-0, once in the city, inside the map", () => {
+    for (const [chunkId, id] of [["krakowskie-0-1", "w55897094"], ["krakowskie-0-1", "w55897093"], ["niecala-0-0", "w55897062"], ["niecala-0-0", "w55897063"]] as const) {
+      const chunk = LUBLIN_CHUNKS.find((c) => c.id === chunkId)!;
       const b = chunk.buildings.find((x) => x.id === id);
       expect(b, id).toBeDefined();
       expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((x) => x.id === id)).toHaveLength(1);
