@@ -282,12 +282,10 @@ test.describe("the cars' headlights at night, one game", () => {
       s.step(5);
       const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
       s.wait((22 * 60 - (h * 60 + m) + 1440) % 1440);
-      // The traffic comes in round the player and drives a while; each step's frame moves the sensors on and builds the
-      // detail of the cells round the player (two a frame, `NEAR_BUILDS_PER_FRAME`): without them the shot waited 9 frames more.
-      for (let i = 0; i < 6; i++) {
-        s.step(30);
-        await frames(1);
-      }
+      // The traffic comes in round the player and drives a while. No frame between the steps (some 2 s each under
+      // SwiftShader): a car new to the view comes in with its beam settled (G-1684), and in a game stepped by hand the
+      // city's detail round the camera builds in one frame (`MapCity.stepped`).
+      for (let i = 0; i < 6; i++) s.step(30);
       const moving = s.cars().filter((c) => c.speed > 2);
       const near = (c: (typeof moving)[number]) => s.cars().filter((o) => Math.hypot(o.x - c.x, o.z - c.z) < 40).length;
       const car = moving.sort((a, b) => near(b) - near(a) || a.x - b.x)[0];
