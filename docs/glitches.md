@@ -5086,6 +5086,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicles), packages/app
 
+### G-1675 Skan: kolor narysowany niezgodny z kolorem i materiałem z OSM (uogólnienie green-wall-plastered i brick-plastered)
+- Ważność: S4 · Zasięg: Wszystkie budynki i części z building:colour (38), roof:colour (23), building:material (6), roof:material (11) w data/osm; dziś kontrole tylko dla cegły w tynku (G-244) i zielonej miedzi w tynku (G-272, #1892), obie czytają wyłącznie frame.style.plaster
+- Opis: Decyzja użytkownika 19.12 (uogólnić strażnika). Jedna kontrola osm-colour-drawn: kolor podany w OSM (ściany, dach) porównany z kolorem, który gra rysuje na ścianach, strefach upper, dachu i hełmach z przepisów zabytków, odległością ΔE w CIELAB (próg do ustalenia z rozkładu, start 25); materiał daje rodzinę kolorów (brick czerwono-brązowa, roof_tiles czerwona lub brązowa, metal szara albo zielona patyna, stone); wartości nieczytelne (np. roof:colour=ciemny) jako osobny rodzaj. brick-plastered i green-wall-plastered zostają jako przypadki szczególne w teście. Kolejka: feature-builder po G-1672.
+- Status: zgłoszone
+- Pakiet właściciela: tools (glitch-scan)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
