@@ -29,7 +29,9 @@ const LOOK_FILES = ["veh-porsche", "veh-datsun", "veh-tessen", "veh-cyber"].map(
 /** The props without the Kozioł's close-up, and with it (as `main.tsx` loads them). */
 const lazy = LOOK_FILES.reduce(mergeCityProps, mergeCityProps(parseCityProps(bytesOf("city-props.glb")), vehicles));
 const koziolHi = parseCityProps(bytesOf("vehicles/veh-koziol-hi.glb"));
-const game = mergeCityProps(lazy, koziolHi);
+let merged: CityProps | null = null;
+/** Merged at the first ask (a close-up left in the props file too fails the test that asks, not the file's load). */
+const game = (): CityProps => (merged ??= mergeCityProps(lazy, koziolHi));
 /**
  * The close-ups out of vehicle-props.glb and those of ADR-0131 stage 2 (the trolleybus's and the civilian hovercar's,
  * each the near version and a cabin on the palette), together: the Kozioł's 693 308 B today; the trolleybus's some
@@ -78,7 +80,7 @@ describe("the close-ups of vehicle-props.glb in files of their own (ADR-0131, 18
   });
 
   it("fits the Kozioł's close-up the same on every body it wears, at hand with the props or out of its own file", () => {
-    const look = { data: game, uvs: kitUvs(game, kit) };
+    const look = { data: game(), uvs: kitUvs(game(), kit) };
     for (const model of ["sedan", "hatchback", "taxi", "van", "delivery"] as const) {
       const variant = VEHICLE_VARIANTS[model].find((v) => v.key === "veh-koziol")!;
       const paint = variant.paint ?? 2;
@@ -93,7 +95,7 @@ describe("the close-ups of vehicle-props.glb in files of their own (ADR-0131, 18
   });
 
   it.each(CASES)("wears the $look's close-up on the $model near the eye, as the game loads the files", async ({ look, model }) => {
-    const worn = await wornClose(game, look, model);
+    const worn = await wornClose(game(), look, model);
     expect(worn.looks).toEqual([look]);
     expect(worn.high).toBe(1);
     // The Kozioł's at hand: no file loaded for it.
