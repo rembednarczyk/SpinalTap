@@ -378,7 +378,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 15.11 przegląd S4: Świętoduska w1514058888/89/90 (G-813) to ten sam spadek ponad LEVEL_DROP co w1514058885; dopisane do EMPTY_STRIPS_KNOWN (6bab190, gałąź ccr-ec2c4269-ilh8k8-s4-batch-1).
 
 ### G-191 Gzymsy wystają poza obrys OSM i przycinają płaskie płyty znaków
-- Status: w naprawie (glitch-fixer, fix/g191-gzyms-szyld); wcześniej: zgłoszone (1.11, autor G-160)
+- Status: w naprawie (fix/g191-gzyms-szyld 779de828, e99730ea; klucze sign-in-cornice → G-1668, G-1669, G-1670; weryfikacja); wcześniej: w naprawie (glitch-fixer, fix/g191-gzyms-szyld); wcześniej: zgłoszone (1.11, autor G-160)
 - Ważność: S4 · Zasięg: gzymsy w mapcity sięgają poza obrys budynku z OSM; płaska płyta (neon, szyld) na ich wysokości wchodzi w gzyms (tak był ucięty róg SAKE przed runda 2 G-160); kontrole oparte na `inBuilding` i obrysie tego nie widzą, a przy lokalach (`ROOM_SITES`, wycięta kondygnacja) dają fałszywe trafienia
 - Poprawka: kontrola skanu „płyta znaku w bryle gzymsu” (geometria gzymsu z planu fasady); kontrole na obrysie uwzględniają fronty lokali
 - Pakiet właściciela: tools/glitch-scan, packages/engine (mapcity)
@@ -5076,6 +5076,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/engine (mapcity)
 - Klucze skanu: sign-in-cornice krakowskie-2-0 319,-73; sign-in-cornice stare-miasto-0-1 554,-34
+
+### G-1669 Płaskie znaki mapy w gzymsie własnego budynku (25 miejsc)
+- Ważność: S4 · Zasięg: tablice lokali, tablice, banery z OSM na 25 budynkach (różne dzielnice)
+- Opis: Kontrola sign-in-cornice (G-191, 19.12): tablica, baner albo tablica lokalu stoi na wysokości pasa gzymsu kordonowego lub wieńca swojego budynku i wchodzi w jego bryłę; reguła rozstawienia znaków nie zna wysokości pasów (trimBands). 25. miejsce poza komórkami mapy: sign-in-cornice poza 2699,59 (w151106621, blade).
+- Status: potwierdzone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: sign-in-cornice krakowskie-1-0 172,-99; sign-in-cornice krakowskie-1-0 59,-202; sign-in-cornice krakowskie-1-0 54,-241; sign-in-cornice krakowskie-2-0 405,-130; sign-in-cornice krakowskie-0-1 -193,-4; sign-in-cornice krakowskie-1-1 205,143; sign-in-cornice krakowskie-1-1 196,157; sign-in-cornice podzamcze-0-0 644,261; sign-in-cornice podzamcze-0-0 586,258; sign-in-cornice podzamcze-1-0 851,367; sign-in-cornice podzamcze-2-0 1094,186; sign-in-cornice podzamcze-2-0 1120,165; sign-in-cornice podzamcze-1-1 815,471; sign-in-cornice podzamcze-1-1 818,376; sign-in-cornice czechowka-0-0 295,207; sign-in-cornice czechowka-0-0 210,162; sign-in-cornice czechowka-1-1 318,370; sign-in-cornice czechowka-1-0 493,190; sign-in-cornice czechowka-0-1 173,576; sign-in-cornice czechowka-0-2 164,743; sign-in-cornice czechowka-0-2 175,752; sign-in-cornice niecala-0-0 -85,242; sign-in-cornice niecala-1-2 80,697; sign-in-cornice niecala-1-2 63,705
+
+### G-1670 Płaskie znaki mapy w gzymsie sąsiedniego budynku (11 miejsc)
+- Ważność: S4 · Zasięg: banery i tablice z OSM wchodzące w pas gzymsu sąsiada
+- Opis: Kontrola sign-in-cornice (G-191, 19.12): znak przypisany do jednego budynku wchodzi w gzyms sąsiedniego, który wystaje poza obrys OSM; sign-neighbours.ts nadal bierze obrysy z importu, nie z gry.
+- Status: potwierdzone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: sign-in-cornice krakowskie-0-0 -161,-140; sign-in-cornice krakowskie-1-0 225,-39; sign-in-cornice krakowskie-1-0 217,-108; sign-in-cornice krakowskie-1-0 155,-80; sign-in-cornice krakowskie-1-0 49,-264; sign-in-cornice stare-miasto-0-0 553,-231; sign-in-cornice podzamcze-1-0 721,309; sign-in-cornice podzamcze-0-0 623,271; sign-in-cornice podzamcze-0-2 669,746; sign-in-cornice podwale-0-1 855,16; sign-in-cornice niecala-0-0 -125,200
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
