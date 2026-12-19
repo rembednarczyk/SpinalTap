@@ -399,3 +399,9 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 ## Skład slotów agentów (19.12)
 - Polecenie użytkownika: „Proponuję mieć w kolejce w pracy jeden glitch, jeden ADR i pokrycie Lublina”.
 - Trzy sloty: glitch (naprawa albo kontrola skanu z rejestru), ADR (etap), Lublin (pokrycie mapy). Weryfikator i kurator zajmują slot pozycji, którą sprawdzają; kolejne pozycje danej kolejki czekają, aż jej slot się zwolni.
+
+## Odświeżanie tablicy kanban (19.12)
+- Tablicę kanban (Artifact orkiestratora, baza `packs` i `meta/board`) odświeża tylko główna sesja skryptem `tools/orkiestracja/refresh-board.py` (gałąź rejestru). Agenci jej nie piszą.
+- Momenty: po scaleniu PR-a z archiwizacją glitchy, po nowych glitchach w rejestrze, najwyżej raz na rundę pętli. Bez zmian w rejestrze i PR-ach nie ma zapisu.
+- Skrypt liczy paczki z rejestru i otwartych PR-ów, wysyła jednym zapisem zbiorczym tylko zmienione paczki (`plan`, zapis ArtifactData batch, `confirm`). Paczki glitchy dzielone stałymi przedziałami numerów (po 200), więc archiwizacja zmienia jedną paczkę aktywnych i jedną archiwum. Paczki ADR-ów (a*) prowadzone ręcznie.
+- Powód: oszczędność tokenów (jeden zapis zamiast kilku na agenta) i brak kolizji wersji paczek przy równoległych agentach.
