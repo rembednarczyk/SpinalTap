@@ -8,7 +8,8 @@ import { worldToPuwg } from "../src/project.ts";
 import { Site } from "../src/props-site.ts";
 import { loadFurniture } from "../src/furniture.ts";
 import { LUBLIN_CHUNKS } from "../../../packages/sim/src/content/lublin";
-import { TREE_RANGE, measureTree, osmTreeHeight, treeVariant, withTreeHeights } from "../src/tree-heights.ts";
+import { GugikTrees, loadGugikTrees } from "../../gugik/src/trees.ts";
+import { OFF_ROOF, TREE_RANGE, measureTree, osmTreeHeight, treeVariant, withTreeHeights } from "../src/tree-heights.ts";
 
 /** A 100 x 60 m flat chunk with a row of houses whose south wall runs along z = 38. */
 const site = new Site([
@@ -91,6 +92,27 @@ describe("tree heights by rule: OSM height, else NMPT less NMT around the node (
     expect(measureTree(site, { x: 20, z: 5 }, undefined, [CITY])?.height).toBe(TREE_RANGE.min);
     expect(measureTree(site, { x: 80, z: 20 }, undefined, [CITY])?.height).toBe(TREE_RANGE.max);
     expect(measureTree(site, { x: 80, z: 5 }, undefined, [CITY])).toBeNull();
+  });
+
+  it("takes GUGiK's 3D tree within 3 m over the surface model, OSM height over both (decision of 18.12)", () => {
+    const gugik = new GugikTrees([
+      { x: 52, z: 5, height: 14.2, crown: 3.9 },
+      { x: 5, z: 8, height: 33.6, crown: 9.2 },
+    ]);
+    expect(measureTree(site, { x: 50, z: 5 }, undefined, [CITY], OFF_ROOF, gugik)).toEqual({ height: 14.2, from: "gugik" });
+    expect(measureTree(site, { x: 50, z: 5 }, OAK, [CITY], OFF_ROOF, gugik)).toEqual({ height: 20, from: "osm" });
+    // 3.5 m off it: the surface model's crown; where the model has no data, GUGiK's tree, clamped to the range.
+    expect(measureTree(site, { x: 55.5, z: 5 }, undefined, [CITY], OFF_ROOF, gugik)?.from).toBe("nmpt");
+    expect(measureTree(site, { x: 5, z: 5 }, undefined, [CITY], OFF_ROOF, gugik)).toEqual({ height: TREE_RANGE.max, from: "gugik" });
+  });
+
+  it("takes GUGiK's tree only where the surface model reads at least 0.6 of it within 3 m (G-1487)", () => {
+    const of = (height: number) => new GugikTrees([{ x: 52, z: 5, height, crown: height * 0.27 }]);
+    // The crown of 12.4 m bears out 20.6 m (0.602) and not 20.7 m (0.599): the model's crown stays.
+    expect(measureTree(site, { x: 50, z: 5 }, undefined, [CITY], OFF_ROOF, of(20.6))).toEqual({ height: 20.6, from: "gugik" });
+    expect(measureTree(site, { x: 50, z: 5 }, undefined, [CITY], OFF_ROOF, of(20.7))).toEqual({ height: 12.4, from: "nmpt" });
+    // A seedling of 2 m bears out no tree of 10 m: the smallest tree, as without GUGiK.
+    expect(measureTree(site, { x: 20, z: 5 }, undefined, [CITY], OFF_ROOF, new GugikTrees([{ x: 21, z: 5, height: 10, crown: 2.7 }]))).toEqual({ height: TREE_RANGE.min, from: "nmpt" });
   });
 
   it("has no height where the surface model has no data", () => {
@@ -177,5 +199,31 @@ describe("trees grown to their measured height (G-422)", () => {
   it("shrinks a tree measured lower than its seed's size, down to the smallest size", () => {
     const v = treeVariant(site, { x: 50, z: 5 }, 0xf0, undefined, TREE_RANGE.min);
     expect(treeScale(v)).toBe(TREE_SCALE.min);
+  });
+});
+
+describe("GUGiK's trees the surface model does not bear out (G-1487, review of PR #1824)", () => {
+  const city = new Site(LUBLIN_CHUNKS);
+  const gugik = new GugikTrees(loadGugikTrees());
+
+  it("sizes by the surface model the trees GUGiK draws far over the crown it reads", () => {
+    // Stare Miasto (724.3; 49.9): 18.1 m by GUGiK over a crown of 9.4 m and grass on the orthophoto.
+    for (const [x, z, h] of [
+      [724.3, 49.9, 9.4],
+      [2694, 190.5, 4.8],
+      [810.5, 698.5, 4.2],
+      [1056.5, -57.5, 5.4],
+    ] as const) {
+      expect(measureTree(city, { x, z }, undefined, undefined, OFF_ROOF, gugik), `${x}, ${z}`).toEqual({ height: h, from: "nmpt" });
+    }
+  });
+
+  it("keeps GUGiK's height where the model reads 0.6 of it or more", () => {
+    // Nabrzeże (2554.5; 387.5): 8.0 m of 13.2 m is 0.606, over the share: GUGiK's tree stays.
+    expect(measureTree(city, { x: 2554.5, z: 387.5 }, undefined, undefined, OFF_ROOF, gugik)).toEqual({ height: 13.2, from: "gugik" });
+    // Stare Miasto (758.7; -203.3): 18.5 m by GUGiK over a crown of 18.2 m.
+    expect(measureTree(city, { x: 758.7, z: -203.3 }, undefined, undefined, OFF_ROOF, gugik)).toEqual({ height: 18.5, from: "gugik" });
+    // Krakowskie (67; -129.9) by a wall: its crown of 5.4 m hangs over the eaves, off the roofs 1.6 m; the share reads the eaves too.
+    expect(measureTree(city, { x: 67, z: -129.9 }, undefined, undefined, OFF_ROOF, gugik)).toEqual({ height: 4.9, from: "gugik" });
   });
 });

@@ -61,7 +61,7 @@ export const TABLES = {
       "tools/osm-import/src/traffic-bake.ts",
     ],
     // The districts' tables come in as the tiles' chunks (ADR-0114 E1a).
-    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", "docs/world/lublin-props.todo.json", MAP_TILES],
+    data: ["data/osm", "data/terrain", "data/orto", "data/gugik", "docs/world/lublin-props.todo.json", "tools/osm-import/src/tree-crowns.json", MAP_TILES],
   },
 } satisfies Record<string, TableInputs>;
 
