@@ -1,5 +1,7 @@
 import { type FacadeFrame, type Wall, frameWallMeta, hiddenWall, metaStorey } from "./facade-frame";
 import { WINDOW_STYLE } from "./facade-style";
+import { hasShopSigns, signStream } from "./blade-housings";
+import { shopSignPlan } from "./sign-plan";
 import { type VenueBoard, venueBoards } from "./venue-plan";
 
 /**
@@ -8,7 +10,7 @@ import { type VenueBoard, venueBoards } from "./venue-plan";
  * layout in metres, for the ground floor, so a door goes either between the panes (a pier) or over
  * one whole pane (a tall door with a fanlight where a window was, a shop's door with its side
  * lights over a shop window), never half over a pane. The boards of the venues (`venueBoards`)
- * keep the doors under them. Pure functions of the frame.
+ * and the atlas's shop boards (`shopSignPlan`) keep the doors under them. Pure functions of the frame.
  */
 
 /** A pane of the ground floor on a wall: metres along it from `a`, metres above the ground floor. */
@@ -111,6 +113,17 @@ const clearStretches = (glass: readonly GlassRect[], length: number, top: number
 export const boardsOn = (f: FacadeFrame, w: Wall, boards: readonly VenueBoard[] = venueBoards(f)): { u0: number; u1: number; bottom: number }[] =>
   boards.filter((b) => b.wall === w).map((b) => ({ u0: b.u - b.width / 2, u1: b.u + b.width / 2, bottom: b.y - b.height / 2 - f.b.base }));
 
+/**
+ * The atlas's shop boards on a wall as `planBuildingSigns` hangs them (`shopSignPlan` from the signs' stream), centred
+ * 0.45 m under the ground floor's top: a tall door over a shop window reached 0.2 m into one (G-1691, Chopina, w55896992).
+ */
+export const shopBoardsOn = (f: FacadeFrame, w: Wall): { u0: number; u1: number; bottom: number }[] =>
+  hasShopSigns(f) && f.style.shopfront
+    ? shopSignPlan(f, signStream(f))
+        .boards.filter((b) => b.wall === w)
+        .map((b) => ({ u0: b.u - b.width / 2, u1: b.u + b.width / 2, bottom: f.ground - 0.45 - b.height / 2 }))
+    : [];
+
 /** The top a door from u0 to u1 may reach under the boards (Infinity with none over it). */
 const underBoards = (boards: readonly { u0: number; u1: number; bottom: number }[], u0: number, u1: number): number =>
   Math.min(Infinity, ...boards.filter((b) => b.u0 < u1 + BOARD_ROOM && b.u1 > u0 - BOARD_ROOM).map((b) => b.bottom - BOARD_ROOM));
@@ -126,7 +139,7 @@ export const doorSlots = (f: FacadeFrame, w: Wall, boards: readonly VenueBoard[]
   if ((f.b.doorways ?? []).length > 0 || (f.b.passages ?? []).length > 0) return [];
   const glass = groundGlass(f, w);
   if (glass.length === 0 && f.style.window !== WINDOW_STYLE.none) return [];
-  const spans = boardsOn(f, w, boards);
+  const spans = [...boardsOn(f, w, boards), ...shopBoardsOn(f, w)];
   // Under the first floor's panes (the shader's ground floor, `facadeDecode`).
   const first = metaStorey(frameWallMeta(f, w)[0]) * 1.25 - GLASS_GAP;
   const out: DoorSlot[] = [];

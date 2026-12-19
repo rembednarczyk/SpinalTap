@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type TerrainGrid, terrainHeightAt } from "@seki/core";
 import { MAP_CHUNKS, TRASA_PODZIEMNA, TRASA_PODZIEMNA_PROPS, groundY } from "../src";
 import { surfaceLiftAt } from "../src/content/lublin/roads";
-import { STEP_RISE, flightGrid, shapeGrid } from "../src/content/lublin/shape";
+import { STEPS_CELL, STEP_RISE, flightGrid, shapeGrid } from "../src/content/lublin/shape";
 import { FLIGHT_RAMPS, PADS, RAMPS } from "../src/content/lublin/sites";
 import { topAt } from "../src/world/collision";
 
@@ -114,7 +114,7 @@ describe.each([
   [1, 0.5],
 ])("the ground under Trasa Podziemna's stairs on a grid of %s m shifted %s m (G-252)", (cell, shift) => {
   // Shaped as `SHAPED_TERRAIN` shapes the import's grid.
-  const shaped = shapeGrid(flightGrid(shapeGrid(resampled(cell, shift), PADS, RAMPS), FLIGHT_RAMPS), [], FLIGHT_RAMPS);
+  const shaped = shapeGrid(flightGrid(shapeGrid(resampled(cell, shift), PADS, RAMPS), FLIGHT_RAMPS, STEPS_CELL), [], FLIGHT_RAMPS);
   const ground: HeightAt = (x, z) => terrainHeightAt(shaped, x, z);
 
   it("keeps the ground a metre or more under the stairs' collision ramp", () => {

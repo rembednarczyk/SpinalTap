@@ -21,10 +21,10 @@ const SPEED = 8;
 /** The decision's side room (m), as the call system gives it another of Tessen's (`SIDE_SEPARATION`). */
 const SIDE = 5;
 
-/** Its car `along` m up the way, driving north at `SPEED`. */
-const ours = (along: number) => {
+/** Its car `along` m up the way, driving north at `speed`. */
+const ours = (along: number, speed = SPEED) => {
   const car = newCar("tessen-hover", 0, 0, along, 0);
-  car.vel = v3(0, 0, SPEED);
+  car.vel = v3(0, 0, speed);
   return car;
 };
 
@@ -53,12 +53,12 @@ const boxGap = (a: Box, b: Box): number => {
  * Another of Tessen's driving at `SPEED` into the way from its right at `angle` off it, onto it `cross` m up: where ours comes
  * to rest for it, and the least gap between the two bodies as that one drives on its line past it.
  */
-const merge = (angle: number, cross: number): { stop: number; least: number } => {
+const merge = (angle: number, cross: number, lead = 1.5, v = SPEED, speed = SPEED): { stop: number; least: number } => {
   const yaw = -angle;
-  const o = tessen(-Math.sin(yaw) * SPEED * 1.5, cross - Math.cos(yaw) * SPEED * 1.5, yaw, SPEED);
-  const stop = gapAhead(ours(0), WAY, 0, [o]) - STOP_GAP;
+  const o = tessen(-Math.sin(yaw) * v * lead, cross - Math.cos(yaw) * v * lead, yaw, v);
+  const stop = gapAhead(ours(0, speed), WAY, 0, [o]) - STOP_GAP;
   let least = Infinity;
-  for (let t = 0; t <= 4; t += 0.05) least = Math.min(least, boxGap({ x: 0, z: stop, yaw: 0 }, { x: o.x + o.vx * t, z: o.z + o.vz * t, yaw }));
+  for (let t = 0; t <= lead + 4; t += 0.05) least = Math.min(least, boxGap({ x: 0, z: stop, yaw: 0 }, { x: o.x + o.vx * t, z: o.z + o.vz * t, yaw }));
   return { stop, least };
 };
 
@@ -70,6 +70,19 @@ describe("a car of Tessen's on a call keeps 5 m beside another (G-1597, PR #1880
     for (const angle of [35, 40, 45, 60, 90]) {
       const { stop, least } = merge((angle * Math.PI) / 180, 16);
       expect(stop, `${angle}°`).toBeLessThan(16);
+      expect(least, `${angle}°`).toBeGreaterThan(SIDE);
+    }
+  });
+
+  it("another 3.5 s off the merge at 11 m/s, it slowed to 4 m/s for its bend: it reads that one now and stops 5 m off its sweep (G-1690)", () => {
+    // Police-chase seed 2 (Turystyczna into Grafa): read only 2 s on, the one creeping round the corner saw the other when
+    // that one was already on the merge, and stood with its nose 4 m short of the other's sweep (the boxes 0.91 m apart).
+    // Coming from ahead of its middle, as there (from behind it is not on its way ahead, `gapAhead`).
+    for (const angle of [65, 75, 90]) {
+      const { stop, least } = merge((angle * Math.PI) / 180, 20, 3.5, 11, 4);
+      // It can stop there from 4 m/s (`BRAKE` 4 m/s²: 2 m), short of the merge.
+      expect(stop, `${angle}°`).toBeGreaterThan(2);
+      expect(stop, `${angle}°`).toBeLessThan(20);
       expect(least, `${angle}°`).toBeGreaterThan(SIDE);
     }
   });

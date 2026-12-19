@@ -493,12 +493,18 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     expect(unitRoutes(rows, beats, 0, 0, 0, () => false).has(6)).toBe(true);
   });
 
-  it("holds the dearest way to each beat from anywhere on the graph under the way back's cut (k1608 W2)", () => {
+  it("holds the dearest way to each beat from anywhere its unit comes to under the way back's cut (k1608 W2)", () => {
     // Backwards from each point of a beat a way may end at (each node of it, reached from the nodes before; its end): the
-    // dearest way there from any lane's point, an edge short of a node at most, on today's graph.
+    // dearest way there from any lane's point its unit may answer a call at (`unitRoutes` holds its beat there: the user's
+    // decision of 19.12, the city grown past the cut from end to end with Chopina), an edge short of a node at most.
     const least = cityLanes.laneGraph().least;
+    const beats = patrolBeats();
+    const comes = G.nodes.map((p) => {
+      const at = pointAt(TRAFFIC_ROUTES[p.route]!.points, p.s);
+      return unitRoutes(RING.rows, beats, at.x, at.z, 0, () => false);
+    });
     let dearest = 0;
-    for (const b of patrolBeats()) {
+    for (const b of beats) {
       const own = G.nodes.flatMap((p, n) => (p.route === b.route ? [n] : []));
       const r = TRAFFIC_ROUTES[b.route]!;
       for (const s of [...own.map((n) => G.nodes[n]!.s), r.length]) {
@@ -514,7 +520,7 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
             todo.add(e.to);
           }
         }
-        G.out.forEach((es) => es.forEach((e) => Number.isFinite(dist[e.to]!) && (dearest = Math.max(dearest, e.cost + dist[e.to]!))));
+        G.out.forEach((es, n) => comes[n]!.has(b.route) && es.forEach((e) => Number.isFinite(dist[e.to]!) && (dearest = Math.max(dearest, e.cost + dist[e.to]!))));
       }
     }
     // 249 s on the map of 11.12 (994 m at the slowest speed), under `WAY_BACK` with a fifth to spare; 295 s with Niecała

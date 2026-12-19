@@ -13,6 +13,7 @@ import { STREAM_BANDS, partitionGround } from "../src/ground-partition.ts";
 import { type GroundOut } from "../src/model.ts";
 import { mergeOsm, parseExtract } from "../src/osm.ts";
 import { REPO } from "../src/paths.ts";
+import { perKm2 } from "./map-area.ts";
 
 /** ADR-0078 step 3 (ADR-0080 PR 6): the chunk's ground as a partition of the plane, ranked by what the picture draws on top. */
 
@@ -186,7 +187,8 @@ describe("the ground as a partition of the plane (ADR-0078 step 3)", () => {
           if (a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ) lapped += m2(intersect(paths[i]!, paths[j]!, FillRule.NonZero));
         }
     }
-    expect(lapped).toBeLessThan(1);
+    // 1 m² on the map before Chopina, per km² since (the user's decision of 19.12).
+    expect(lapped).toBeLessThan(perKm2(1));
     // None: the one the map laid crossing itself uncut (Stare Miasto's square at 758.4, -101.3) is opened as a cut part is.
     expect(crossed).toBe(0);
   });

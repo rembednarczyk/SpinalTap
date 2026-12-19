@@ -63,6 +63,12 @@ export const speedsOf = (rows: readonly ReachRow[]): { readonly top: number; rea
 export const nearCost = (least: number): number => (NEAR_UNIT + CUT_SLACK) / least;
 
 /**
+ * Half the span of a near patrol's A*'s ellipse round a call's goal (m; its foci at most `NEAR_UNIT` apart, cut at
+ * `nearCost`): no node it expands lies further off the goal, so a call's ring holds every route within it (k1581 D1).
+ */
+export const callSpan = (least: number, top: number): number => (nearCost(least) * top + NEAR_UNIT + CUT_SLACK) / 2;
+
+/**
  * A unit drives back to its beat this far at most (m, at the slowest speed): its way back (`wayBack`) is cut at that
  * cost (`backCost`, k1608 W2), so a lane by it with no way to its beat reads no further than the ellipse round the two
  * whose span that cost drives at the fastest speed, never the whole graph it reaches. Past it there is no way back, and
@@ -145,7 +151,7 @@ export const searchRoutes = (rows: readonly ReachRow[], x: number, z: number, ah
   const reach = CALL_REACH + ahead;
   const lanes = rows.flatMap((r, i) => (drivable(r) ? [i] : []));
   const goal = 2 * reach + Math.min(...lanes.map((i) => farCorner(rows[i]!.box, x, z)));
-  const search = (nearCost(least) * top + NEAR_UNIT + CUT_SLACK) / 2;
+  const search = callSpan(least, top);
   const out = new Set<number>();
   for (const i of lanes) if (within(i, goal + search)) for (const k of [i, ...(rows[i]!.links ?? [])]) out.add(k);
   rows.forEach((r, j) => {

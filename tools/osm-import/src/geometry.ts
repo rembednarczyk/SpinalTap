@@ -42,6 +42,48 @@ export const splitTouching = (ring: readonly Pt[]): Pt[][] => {
   return ring.length >= 3 ? [[...ring]] : [];
 };
 
+/**
+ * A ring on an integer grid (Clipper's paths) with a corner of its own put into each edge it lies
+ * on: Clipper may leave a lobe touching the ring in the middle of an edge, which `splitTouching`
+ * finds only as a corner visited twice (G-764, Chopina 1-0). Exact on integers.
+ */
+export const pinTouches = <P extends { readonly x: number; readonly y: number }>(ring: readonly P[]): P[] => {
+  const out: P[] = [];
+  for (let i = 0; i < ring.length; i++) {
+    const [a, b] = [ring[i]!, ring[(i + 1) % ring.length]!];
+    out.push(a);
+    const on = ring.filter(
+      (p) =>
+        (p.x - a.x) * (b.y - a.y) === (p.y - a.y) * (b.x - a.x) &&
+        (p.x - a.x) * (b.x - p.x) + (p.y - a.y) * (b.y - p.y) > 0,
+    );
+    const t = (p: P): number => (p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y);
+    out.push(...on.sort((p, q) => t(p) - t(q)));
+  }
+  return out;
+};
+
+/**
+ * Whether a ring visits a corner twice other than along a hole's seam (`cutHoles` runs out to the
+ * hole and back the same way, so a neighbour of the corner's first visit is one of its second): a
+ * hole or a lobe touching the ring at a point, which ear clipping lays over (G-421; an island's
+ * lawn touching its edge, G-1605).
+ */
+export const touchesItself = (ring: readonly Pt[]): boolean => {
+  const n = ring.length;
+  const key = (i: number): string => {
+    const p = ring[((i % n) + n) % n]!;
+    return `${p.x},${p.z}`;
+  };
+  const first = new Map<string, number>();
+  for (let j = 0; j < n; j++) {
+    const i = first.get(key(j));
+    if (i === undefined) first.set(key(j), j);
+    else if (key(i + 1) !== key(j - 1) && key(i - 1) !== key(j + 1)) return true;
+  }
+  return false;
+};
+
 /** Drops the closing point of a closed way and consecutive duplicates. */
 export const openRing = (pts: readonly Pt[], eps = 1e-6): Pt[] => {
   const out: Pt[] = [];
