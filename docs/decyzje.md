@@ -360,3 +360,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 
 ### Ruch drogowy według polskiego prawa (19.12, użytkownik)
 - Polecenie użytkownika: reguły odstępów samochodów i ruch drogowy mają opierać się na polskim prawie drogowym; zebrać materiały, rozpisać ADR i dopisać do zadań. ADR-0133 (proponowany) z wyciągiem `docs/prawo-drogowe.md` w przygotowaniu; pozycja 7 w „Następne” backlogu. Reguła odstępu radiowozów z #1880 (tryb nocny) będzie sprawdzona z ADR-0133 (art. 19, 9, 53).
+
+### Hovercar cyber: przednia szyba ciemna także z ulicy (tryb nocny, 19.12)
+- Przy G-1643/G-1639 przód owiewki w wersji bliskiej `veh-cyber.glb` stał się szkłem (jak w zbliżeniu), więc z ulicy widać ciemną szybę przednią. Wybór rekomendowany: zostaje (spójność wersji bliskiej i zbliżenia, auto ma szybę przednią). Wersja telefonu `-lite` bez zmian (duże trójkąty, telefon bez zbliżeń).

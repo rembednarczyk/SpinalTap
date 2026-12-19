@@ -2664,21 +2664,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: engine, app
 - Test przyjęcia: test sesji z fałszywym RenderPort: zapis z bronią w kaburze, wczytanie, widok dostaje stan kabury
 
-### G-1121 beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
-- Ważność: S4 (test, nie gra); priorytet niski, bo powtórka przechodzi, ale czerwony shard kosztuje cykl · Zasięg: e2e startujące nową grę w beforeAll: smoke.spec.ts:148 (#1393, run na 03301a2d, powtórka 217 ms), npr-perf.spec.ts:95 (runy 47520950476 i 47490235675)
-- Opis: Weryfikacja r2 #1393: start strony i nowa gra w beforeAll czasem nie mieszczą się w 90 s na runnerze CI, przed jakimkolwiek krokiem testu; w powtórce ten sam test przechodzi. Ten sam wzór w innych PR-ach, niezwiązany z ich zmianą. Do ustalenia: co trwa długo przy rozruchu nowej gry na wolnym runnerze (ślad Playwright, długie zadania), bez podnoszenia limitu (ADR-0046). Pokrewne: G-132.
-- Status: częściowo (PR #1853, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (weryfikator #1393, 5.12)
-- Pakiet właściciela: e2e (QA), możliwa przyczyna w app (rozruch nowej gry)
-- Test przyjęcia: ślad rozruchu nowej gry z wolnego runnera z rozbiciem na fazy; po poprawce kilka przebiegów shardu bez przekroczenia, limit bez zmian
-- 9.12: odtworzone lokalnie poza CI. Grupa „the city in TPP” w npr-perf przekracza 90 s w `beforeAll` na main ffc4e2fe przy obciążeniu maszyny 1,4 (raport B3c3, #1494), a także u autorów #1480 przy obciążeniu 6–10. W CI te same grupy przechodzą (#1480, #1494). Wolny rozruch nie wymaga więc przeciążonej maszyny, więc do śladu rozruchu wystarczy przebieg lokalny.
-- 18.12 #1829 (run 50251448873, job 154988221021): smoke.spec.ts:108 IndexedDB padł 2/2 na waitForFunction screen=playing (90 s), quicksave flaky w tym samym shardzie. Naprawa zlecona 18.12.
-- 18.12 pomiar (fix/g1121-rozruch): ładowanie Start→playing 22,7 → 13,1 s po a26d1694 (clear nie przebudowuje miasta). Zostaje faza tytułu ok. 20 s: pierwsza klatka to jedno zadanie 16–19 s (MapCity.flush buduje wszystkie komórki naraz, queue.all przed pierwszym update). Smoke beforeAll pada lokalnie także na main przy load ok. 3 na kliknięciu Start. Dalsza poprawka (budowa tła tytułu plastrami albo w START_REACH) do decyzji wyglądu.
-- 18.12 decyzja użytkownika: tło tytułu tylko komórki w kadrze (START_REACH), docs/decyzje.md.
-- 18.12 cz. 1 PRZYJĘTE → PR #1853. Uwagi weryfikatora: revive wraca przed props.settleGround() (dziś nieszkodliwe); zysk zależy od kolejności clear → synchronizacja scenerii przed następną klatką i przepada po cichu, gdy klatka wpadnie między nie (żaden e2e nie pilnuje czasu poza 90 s).
-- 18.12: cz. 2 PRZYJĘTE po poprawce zasięgu max(700 m, maxZ) (2e314bf7); PR po #1853.
-- Poprawka #1853 19.12 (51009142, f18219fb, HEAD a184911c): park() przy clear zwalnia upieczony detal mebli (forgetNear); wierzchołki po jump 22,9 → 15,5 mln jak na main; fpp-hands przekraczał limit. Weryfikator PRZYJĘTE; e2e CI w toku.
-- #1853 (rozruch) scalony 19.12 93a2898d; archiwum po #1854 (tytuł, z G-1538 i G-1599).
-
 ### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
 - Opis: Test barier wyznacza murek-nosiciel latarni własnym warunkiem zamiast lampHostWall, więc nie wyłącza FARA_RUIN_IDS. Dla fundamentów Fary test jest łagodniejszy niż kod: reguła obejmująca zabytek nie zostałaby wykryta tym testem (łapie ją lamp-on-monument-wall w skanie). Znalezisko weryfikatora #1408.
@@ -4375,14 +4360,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12: r1 NIE PRZYJĘTE: płaski koc na surfaceY środka; 8 z 21 koców ponad 4 cm pod brukiem na spadku, stragan 6 (753,1; 189,0, spadek 36 cm/m) 55,7 cm (przed 48,0), stragan 18 12,5 cm; test sprawdza tylko środek. r2 razem z G-1507 w toku.
 - 18.12: r2 PRZYJĘTE (b97f43a3: koc nachylony do bruku, pole laid w core, ścinanie w rendererze). PR razem z G-1501 i G-1507 po scaleniu #1837 (gałąź worktree-agent-a65e7d12be838c587).
 
-### G-1504 Słupki przystanków planu poza chodnikiem: Nabrzeże na trawie, Brama Krakowska 04 na gołej ziemi
-- Ważność: S4 · Zasięg: przystanki Lublina
-- Opis: 18 słupków planu stoi na węzłach OSM, nie przy krawędzi jezdni; dwa nie na chodniku: Nabrzeże (2676; 388,7) na trawie i Brama Krakowska 04 na gołej ziemi. Reguła withStopSigns (BDOT etap 2) dotyczy tylko przystanków bez słupka. Znalezisko poboczne BDOT etap 2.
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: tools
-- 18.12 kurator (słupki BDOT, ZGODNE): 17 z 18 starszych słupków planu stoi 2,2-8,8 m od jezdni; Turystyczna - Leclerc 02 (2676; 388,7) na zieleni, Brama Krakowska 04 (513,2; -208,1) bez nawierzchni, przy Brama Krakowska 01 (454,1; 16,2) brak jezdni w 12 m. Proponowana kontrola skanu bus-stop-off-kerb (bus-stop poza nawierzchnią pieszą albo dalej niż 1,5 m od jezdni), baza 17, nowe 13 dają 0. Poprawka po scaleniu reguły withStopSigns (BDOT etap 2).
-- 18.12 a1e36042: kerbSpot pomija komórki dalej niż 0,81 m od zarysów jezdni; test 6,4 s → 0,16 s z pokryciem, wynik bez zmian; wypchnięte do #1859 (9d9b1b9d).
-
 ### G-1505 Al. Unii Lubelskiej przy Targu pod Zamkiem węższa i przesunięta względem ortofoto
 - Ważność: S4 · Zasięg: Podwale, kafel 4_-1
 - Opis: Jezdnia w grze ma 10,5 m, na ortofoto ok. 13 m, i jest przesunięta; słupek Targ Pod Zamkiem 02 stoi przez to ok. 1,2 m na prawdziwej jezdni (krawędź jezdni gry ok. 1,5 m na zachód od krawężnika z ortofoto). Do dopisania przy T-397 (surowy import Podwala). Kurator, BDOT etap 2.
@@ -4500,15 +4477,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-1121 cz. 2 pole reference jest publiczne bez readonly, a Vector3 zmienny: z zewnątrz da się je nadpisać z pominięciem setReferenceView. Do tego warunek „stała kamera = tło tytułu” w cityBuild jest heurystyką bez nazwy w kontrakcie: nowe wywołanie setReferenceView (np. przerywnik) włączy ograniczenie budowy miasta po cichu. Zasięg liczony z maxZ łagodzi skutek. Znalezione przy weryfikacji G-1121 cz. 2.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: engine
-
-### G-1538 Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
-- Ważność: S4 · Zasięg: narzędzie deweloperskie lublin-preview
-- Opis: Po G-1121 cz. 2 stała kamera podglądu idzie ścieżką cell-queue.within, która ignoruje slice. Po przesunięciu kamery orbitalnej (klawisze, api.view) wszystkie komórki wchodzące w promień 1500 m budują się w jednej klatce; na main były cięte po kawałku. Gracza nie dotyczy; nie mierzone. Znalezione przy weryfikacji G-1121 cz. 2.
-- Status: w PR #1854 (PRZYJĘTE r2, wcielone 8332e0fa); wcześniej: w naprawie (runda 2 95cc3969, 3e712ed3, 8332e0fa; weryfikacja po wolnym slocie; potem do #1854); wcześniej: w naprawie (fix/g1538-podglad-slice na fix/g1121-tytul; weryfikacja; do wcielenia w #1854); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: engine
-- Weryfikator 18.12: NIE PRZYJĘTE. map-city.ts:267 dzieli na plastry także przebudowę po pierwszym wyborze nazw tablic na nieruchomym tytule; CellQueue.nearest (cell-queue.ts:68, letGoOfNames) zdejmuje wtedy siatki napisów komórkom w kolejce: kamera EYE (146; 2,2; -49), zegar 1 komórka/klatkę, klatki 2-8 bez napisów 3 komórek (326-374 m), baza 0. Poprawka: plastry tylko po ruchu kamery stałej, przebudowa samych signsDirty w zasięgu całością; test, że na nieruchomym tytule żadna komórka nie traci signs (renderer-title-city tego nie sprawdza). Sondy: scratchpad v-g1538-probe2-*.txt.
-- Runda 2 18.12: plastry tylko po ruchu stałej kamery (FixedEye pamięta poprzednią pozycję), stojąca kamera buduje całością. Nieruchomy tytuł: komórki bez napisów w klatkach 1-12 z 3,3,3,3,2,1,1,0.. na 0. Skok 300 m: 8+4 komórki w dwóch klatkach (bez zmian wobec 9fdaf4e5). G-1596 bez zmian. Dowód, mutacje 6/6, bramki 7/7 (scratchpad g1538r2-*).
-- Weryfikator r2 18.12: PRZYJĘTE. Dowód pada/przechodzi, nieruchomy tytuł 0 zdjętych napisów w 10 klatkach, skok 300 m tnie jak main przed G-1121 cz. 2, gra/metro/ładowanie bez FixedEye. Uwaga: JSDoc FixedEye.moved nieścisły (kończy plastry tylko przy at = null). Wcielone fast-forward do fix/g1121-tytul, #1854 709c0211.
 
 ### G-1541 Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - Ważność: S4 · Zasięg: Kanał, kanal-patrols.ts:98, tablica ACTOR_SPOT_SHIFT
@@ -4857,15 +4825,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e (QA)
 - Weryfikator G-1599 18.12: rozrzut fpp desktop na runnerach CI 3,5-7,4 min dla podobnych zmian w jednej rundzie; limit 7,25 min słabo odróżnia regresję od szumu.
 
-### G-1599 Wskrzeszone komórki z tytułu trzymają szczegółowe siatki spoza pierścienia gry
-- Ważność: S3 · Zasięg: gałęzie z MapCitySlot.park/revive (#1854 fix/g1121-tytul, fix/g1121-rozruch)
-- Opis: Po revive zostaje 9 siatek zbudowanych za tytułem, 7 wyłączonych (props--1:-1, props--1:0, props-2:-1, props-2:0 po 1,3-2,1 mln wierzchołków, map-near--1:*); aktywne props-1:-1 i props-1:0 mają 4% i 7% więcej indeksów niż na main. Przy tym fpp-hands desktop zwalnia ok. 1,6 raza (34-38 s na zrzut wobec 24 s na main), telefon nie. Hipoteza: stare uniqueId zmieniają kolejność rysowania albo pamięć. Zgłoszenie agenta #1854 18.12, scratchpad g1121t-dump-{pr,main}.json.
-- Status: w PR (#1854, PRZYJĘTE; czeka na czas fpp-hands w CI); wcześniej: w PR (#1854, 63dfbe71..2a8cd9e2; pomiar czasu w CI, weryfikacja po wolnym slocie); wcześniej: w naprawie (fixer na fix/g1121-tytul, #1854); wcześniej: potwierdzone
-- Pakiet właściciela: engine (renderer)
-- Fixer 18.12: przyczyna histereza detalu (siatki bliskie do 2x lod.near, upieczony blok propsów nigdy nie zwalniany, zapas 15 m i 10 m, kafle drzew 10 m) przeniesiona przez park/revive. Po clear w pierwszej klatce bez kamery stałej: forgetNear i StreetProps.forgetDetail. Scena przy pierwszym zrzucie fpp-hands: siatki 862 -> 855, trójkąty 11 009 015 -> 10 886 491, lista identyczna z main. Test renderer-title-revive (5,5 s i 3,4 s przy obciążeniu, limit 20 s). Mutacje 7/7. Niewykluczone: starsze uniqueId siatek z tytułu (kolejność rysowania). Kandydat: po wczytaniu zapisu w grze czyszczenie też rusza (drobny koszt przebudowy).
-- Weryfikator 18.12: PRZYJĘTE. Dowód 66/64 i 67/63 siatek na 7a3ec2b9; mutacje 7/7. Szybki start zostaje: clear i pierwsza klatka 7-17 ms (main 1514-1869 ms). Po szybkim ruchu włączonych siatek tyle co na main, bez dziur. Do merge: odczytać czas fpp-hands desktop na 4eb37f12 z CI.
-- 18.12 CI na 4eb37f12 zielone 13/13 (fpp-hands desktop w limicie).
-
 ### G-1600 Ranna Seki cofając się prawie nie kuleje
 - Ważność: S4 · Zasięg: postać gracza, ruch wstecz przy ranach
 - Opis: Klipy runBackHurt (stosunek uniesienia kostek 0,89-0,96) i walkBackHurt (0,87 przy 1,2 m/s) są niemal symetryczne; przy biegu wstecz i hurt 0,29-0,4 mieszanka daje 0,77. Zgłoszenie weryfikatora G-1594 18.12.
@@ -5052,6 +5011,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (obie sondy w skanie); wcześniej: w naprawie (gałąź ADR-0131 d77fa154: sonda po faktycznych szybach, klucz cyber usunięty z bazy; weryfikacja razem z G-1636); wcześniej: potwierdzone
 - Pakiet właściciela: engine (test)
 - Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Usunięcie klucza słuszne, ale sonda z kind jest słabsza: nie łapie szyby zamienionej na lakier, odwróconej (G-1104) ani body przed szybą. Do zrobienia: w tools/glitch-scan/test/vehicle-pieces.ts:231 puszczać obie sondy (stare promienie sedana i nowe z kind); na HEAD obie dają []. Dane: scratchpad v-g1635-sonda.txt.
+- 19.12 bed41e0e/faf594a3 na gałęzi ADR-0131: skan woła closeUpWindow (obie sondy), test na veh-cyber-hi (odwrócone, zamalowane, podszycie za okiem), mutacje 2/2. Zostaje: część body przed szybą nie łapana; test nie przechodzi przez całe closeUpChecks.
 
 ### G-1636 Hovercar cyber bez szyby bocznej na wysokości oka kierowcy
 - Ważność: S4 · Zasięg: veh-cyber-hi, kabina (ADR-0131 etap 3)
@@ -5076,8 +5036,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1639 Wersja daleka veh-cyber.glb bez okna bocznego: bok owiewki zmienia się z lakieru na szybę przy przełączeniu na zbliżenie
 - Ważność: S4 · Zasięg: veh-cyber.glb / veh-cyber-hi.glb
 - Opis: Po G-1636 (b0b1f406) zbliżenie cyber ma szybę boczną na wysokości oczu (1,39-1,84 m), a wersja daleka ma tam lakier. Decyzja w trybie nocnym (rekomendowana): dodać okno także w veh-cyber.glb, spójnie z decyzją użytkownika o oknie.
-- Status: potwierdzone
+- Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: tools (city_vehicle)
+- Naprawione 911f1941: veh-cyber.glb szkli boki i przód owiewki jak zbliżenie (196 568 → 199 928 B); dowód. Czeka na weryfikatora.
 
 ### G-1640 Postój 16,5 s trolejbusu i auta na przejeździe Andersa przez Mełgiewską po G-1630
 - Ważność: S4 · Zasięg: Andersa x Mełgiewska (nabrzeze, x ok. 2368)
@@ -5102,8 +5063,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1643 Zbliżenie cyber: widok kierowcy na wprost zasłonięty ciemną płaszczyzną od deski w górę
 - Ważność: S3 · Zasięg: veh-cyber-hi, widok kierowcy
 - Opis: Weryfikator G-1636 (vehicle-shots, Chrome): od G-1627 prawie cały kadr kierowcy na wprost zasłania ciemna płaszczyzna od deski do góry; zrzut przed G-1636 cały czarny, zrzut G-1624-po był czysty. Wygląda na brak przedniej szyby na wysokości oczu (jak G-1636 z boku). Sonda okna sprawdza tylko bok (az 10–170°). Zrzuty: scratchpad v-g1636-shots/.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools (city_vehicle)
+- Naprawione 82184464: przód kopuły owiewki szkłem (WINDSCREEN); sonda patrzy też na wprost (21 promieni, przez karoserię 18 → 0); dowód i mutacje 3/3. Czeka na weryfikatora.
 
 ### G-1646 Strażnik bodiesMeet w standsForBody bez testu: mutacja „każdy stojący pojazd innego pasa” przeżywa testy ruchu
 - Ważność: S4 · Zasięg: packages/sim traffic-system.ts:283 (G-1458, G-1597, G-1640)
