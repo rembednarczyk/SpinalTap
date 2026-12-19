@@ -9,7 +9,8 @@ import { MAP_LOD, MapCity, type MapView } from "../src/renderer/mapcity/map-city
 import { MapCells } from "../src/renderer/mapcity/map-cells";
 import { MapEntries } from "../src/renderer/mapcity/map-entries";
 import { waterReach } from "../src/renderer/mapcity/map-water";
-import { distanceToBox } from "../src/renderer/mapcity/polygon";
+import { cellBounds, cellKey } from "../src/renderer/mapcity/map-index";
+import { boundsOf, centroid, distanceToBox } from "../src/renderer/mapcity/polygon";
 
 /**
  * A cell's water is drawn only as far as it shows through the fog (G-1522): past `waterReach` its every pixel is the
@@ -70,5 +71,28 @@ describe("the map city's water in the fog (G-1522)", () => {
     expect(fogged.water.isEnabled()).toBe(false);
     streamCells(cells.all.values(), eye, MAP_LOD.high, () => {}, waterReach(0));
     expect(fogged.water.isEnabled()).toBe(true);
+  });
+  it("files no water so far out of its cell that it would go out with that cell's ground while it still shows through the fog (G-1526)", () => {
+    // A water piece is filed in the cell of its centroid (`MapCity.spawn`) and goes out with that cell's ground at
+    // `lod.ground` from the cell, so a piece reaching `out` metres past its cell goes out `out` metres nearer the eye.
+    // The import cuts every ground piece to its chunk (`clipRingToRect`), so on 19.12 the most is 74 m (Czechówka)
+    // and on low quality by day, the clearest fog outdoors, what still shows of the water there is 5.2 % of its colour
+    // over the terrain's under it. A longer river filed whole in one cell would show it going out: keep it under 6 %.
+    const SHOWS = 0.06;
+    const lod = MAP_LOD.low.ground;
+    let worst = { out: 0, at: "" };
+    for (const c of LUBLIN_CHUNKS)
+      for (const g of c.ground) {
+        if (g.surface !== "water" && g.surface !== "basin") continue;
+        const ring = (groundView(g) as MapView & { outline: { x: number; z: number }[] }).outline;
+        if (ring.length < 3) continue;
+        const cen = centroid(ring);
+        const cell = cellBounds(cellKey(cen.x, cen.z));
+        const b = boundsOf(ring);
+        const out = Math.max(cell.minX - b.minX, b.maxX - cell.maxX, cell.minZ - b.minZ, b.maxZ - cell.maxZ, 0);
+        if (out > worst.out) worst = { out, at: `${c.id} ${cellKey(cen.x, cen.z)}` };
+      }
+    const shows = Math.exp(-(((lod - worst.out) * DAY_RIG.fogDensity) ** 2));
+    expect(shows, `${worst.at}: ${worst.out.toFixed(0)} m out of its cell, goes out ${(lod - worst.out).toFixed(0)} m off`).toBeLessThan(SHOWS);
   });
 });
