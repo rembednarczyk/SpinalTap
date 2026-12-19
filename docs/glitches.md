@@ -4971,8 +4971,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1612 Skan glitchy nie wczytuje veh-cyber.glb
 - Ważność: S4 · Zasięg: narzędzie glitch-scan, kontrole brył aut (hovercar cywilny)
 - Opis: Kontrole brył i zbliżeń aut w skanie nie ładują veh-cyber.glb, więc hovercar cywilny (i od ADR-0131 E2 jego zbliżenie veh-cyber-hi) nie jest sprawdzany. Znalezione przy ADR-0131 etap 2 (19.12).
-- Status: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb; g1612-gates); wcześniej: zgłoszone
+- Status: w naprawie (gotowe na gałęzi feat/adr0131-vehicle-closeups-glb 7dbfdb4f, bramki 7/7; razem z ADR-0131 czeka na PR); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb; g1612-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools
+- Przyczyna: vehicle-pieces.ts miał listy brył i plików na sztywno (bez cyber-hover i veh-cyber); teraz z VEHICLE_VARIANTS. Skan w cyber: zawis wersji telefonowej 0,41 m przy 0,35 obsłużony w kontroli (hover do +8 cm); vehicle-off-body i vehicle-closeup-cabin-open dla cyber przyjęte do bazy z rejestrem G-1622, G-1623.
 
 ### G-1613 Mełgiewska na zachód: pasy kończą się na krawędzi mapy, auta stoją w widoku
 - Ważność: S3 · Zasięg: Mełgiewska, krawędź mapy x = 2300, trasy 90-92
@@ -5025,6 +5026,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1621 Celowanie liczone od prawego barku, lufa obok: ok. 1° odchyłki bez klipów
 - Ważność: S4 · Zasięg: postać gracza i NPC, celowanie (rig)
 - Opis: Po G-1610 zostaje ok. 0,5-1° odchyłki lufy od celu 10 m także bez klipów (sam rig: Seki z pistoletem 0,95°), bo kierunek celowania liczony jest od prawego barku, a lufa jest przesunięta. Znalezione przy G-1610.
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer)
+
+### G-1624 Zbliżenie hovercara cywilnego otwarte wokół oka kierowcy
+- Ważność: S3 · Zasięg: veh-cyber-hi, widok z fotela
+- Opis: Skan vehicle-closeup-cabin-open (po G-1612): 16 z 48 promieni z oka kierowcy wychodzi z kabiny — 12 w górę (dach 0,25 m nad okiem, ściany tylko na zewnątrz), 4 w dół i w bok przez burtę na 1,3-1,4 m. Wzorzec G-1106. Klucz w bazie skanu (closeup cyber-hover:veh-cyber-hi).
+- Status: zgłoszone
+- Pakiet właściciela: engine (renderer) / tools (modele aut)
+
+### G-1625 Wersja telefonowa hovercara rozciągnięta wszerz o 11%
+- Ważność: S4 · Zasięg: veh-cyber (ruch), renderer
+- Opis: Model 1,93 m szerokości ze środkiem przesuniętym o 3 cm; renderer rozciąga do 2,14 m, x sięga 1,10 przy granicy bryły 1,09 (vehicle-off-body w bazie skanu, traffic cyber-hover:veh-cyber). Znalezione przy G-1612.
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
