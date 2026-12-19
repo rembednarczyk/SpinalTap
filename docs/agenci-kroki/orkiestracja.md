@@ -7,7 +7,7 @@ Obsługa brała ok. 500 z 1270 wywołań głównej sesji (pomiar 19.12). Dlatego
 - runda: `pnpm round --registry <worktree rejestru> --out <scratchpad>/runda.md` (PR-y „otwarte X/5”, CI main, padnięte joby i testy, PR-y do scalenia, porzucona praca); czekanie na CI: `pnpm ci:wait`;
 - oddanie pracy agenta: `pnpm handoff`; scalenie: jedno `pnpm after-merge --registry <worktree rejestru> --map <mapa>… --stopka <plik> --journal --board <PR> <worktree agenta>` (scalenie, mapy, archiwum G, noc, dziennik stanu, tablica), nie `merge-pr` z ręcznymi krokami;
 - rejestr po `rej.py`: `pnpm registry-commit`; tryb nocny: `pnpm night`; tablica: `pnpm board`; linie „- PR-y (…)”, „- Agenci (…)” i dziennik pliku stanu: `pnpm state`.
-- **Kopie skryptów w scratchpadzie są wycofane.** Hook PreToolUse `tools/orkiestracja/guard-hook.sh` (`.claude/settings.json`) odmawia ich wywołania z nazwą polecenia `pnpm`, a przy `pnpm round|after-merge|handoff|merge-pr` w checkoucie za origin/main ostrzega (bez blokady). Dotyczy to: `orkiestracja-kopia/oddaj.sh`, `scal.sh`, `wspolne.sh`, `oddaj-wiele.sh`, ręczne `re.sub` na pliku stanu, `git add/commit/push` rejestru w pętli). Brak polecenia w repo to zadanie dla Infra, nie nowa kopia.
+- **Kopie skryptów w scratchpadzie są wycofane.** Hook PreToolUse `tools/orkiestracja/guard-hook.sh` (`.claude/settings.json`) odmawia ich wywołania z nazwą polecenia `pnpm`, a przy `pnpm round|after-merge|handoff|merge-pr` w checkoucie za origin/main ostrzega (bez blokady). Dotyczy to: `orkiestracja-kopia/oddaj.sh`, `scal.sh`, `wspolne.sh`, `oddaj-wiele.sh`, ręczne `re.sub` na pliku stanu, `git add/commit/push` rejestru w pętli. Brak polecenia w repo to zadanie dla Infra, nie nowa kopia.
 
 | stare wywołanie | polecenie |
 |---|---|
