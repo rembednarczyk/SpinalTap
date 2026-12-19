@@ -5136,19 +5136,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1689 Skan kerb-gap-bare przekracza limit 20 s na wolnym shardzie CI (20,4–20,6 s)
 - Ważność: S3 · Zasięg: CI Unit tests (1): #1870 i #1898 czerwone 19.12; na main 12,5 s; frontage-bare 15,6–16,0 s blisko limitu
 - Opis: glitch-scan.test.ts: 'finds no new place of kerb-gap-bare' padł na timeout 20 s w dwóch PR-ach (20381 ms i 20575 ms), na shardzie, na którym frontage-bare trwa 15,6–16 s. Na main ten sam test 12,5 s. Test powyżej 75% limitu na wolnym runnerze łamie regułę limitów; przyspieszyć kontrolę (indeks przestrzenny, wspólne liczenie z frontage-bare) bez podnoszenia limitu. Sprawdzić, czy wzrost z 12,5 s nie pochodzi z ostatnich zmian kafli.
-- Status: zgłoszone
+- Status: w PR #1901; wcześniej: zgłoszone
 - Pakiet właściciela: tools/glitch-scan
 
 ### G-1690 Radiowóz stojący 4 m przed wlotem Grafa w Turystyczną: drugi mija go o 0,95 m (police-chase seed 2)
 - Ważność: S2 · Zasięg: policja na mapie z Chopiną
 - Opis: Po scaleniu main do chopina-fix (#1881) test police-chase 'three cars at heat 3 (seed 2)' pada stale: worst 0,91 m przy wymaganym > 5. Radiowóz …004 czeka na Turystycznej (#95, 376 m), bo …005 przecina mu drogę (side 5), ale stoi 4 m przed miejscem, gdzie Grafa wpada w Turystyczną (380 m); …005 mija go z 9,6 m/s w odległości 0,95 m (tylko SIDE_ROOM). Przechodzi bez besideRoom (G-1597, #1880). Przyczyna: G-1597 wobec czasów dojazdu na mapie z Chopiną. Logi $S/1881m-*.
-- Status: w naprawie (#1881)
+- Status: w PR #1881; wcześniej: w naprawie (#1881)
 - Pakiet właściciela: sim
 
 ### G-1691 Rekwizyt w futrynie drzwi na kaflu Chopiny (w55896992)
 - Ważność: S3 · Zasięg: chopina-0-1
 - Opis: Pełny skan na chopina-fix po scaleniu main: nowy klucz prop-in-door-frame chopina-0-1 -406,2 (w55896992). Padał już w CI gałęzi przed scaleniem.
-- Status: w naprawie (#1881)
+- Status: w PR #1881; wcześniej: w naprawie (#1881)
 - Pakiet właściciela: osm-import
 - Klucze skanu: prop-in-door-frame chopina-0-1 -406,2
 
