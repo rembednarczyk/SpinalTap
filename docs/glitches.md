@@ -4825,8 +4825,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1588 Radiowozy nie strzelają w pościgu przy 12 m/s
 - Ważność: S3 · Zasięg: pościg policji W-3, auto graczki szybciej niż ok. 10 m/s
 - Opis: Sonda weryfikatora G-1530/G-1531 (scena Grafy, ziarno 3, 20 s): przy 6 m/s 11 strzałów z okna z 16-21 m, przy 12 m/s zero, tak samo na bazie ebcedb1e (stan sprzed zmiany). Prawdopodobnie kolumna nie nadąża albo traci graczkę z oczu (crewSight). Do sprawdzenia w etapach pościgu ADR-0116 (balans prędkości pościgu).
-- Status: w naprawie (glitch-fixer 19.12 na gałęzi policji G-1530/G-1531, worktree agent-a1b1d55d2e016d9f9); wcześniej: zgłoszone
+- Status: częściowo (gałąź policji agent-a1b1d55d2e016d9f9 0f6a614f: CHASE_CHORD, przy 12 m/s w czystym powietrzu 0 → 5 strzałów; we mgle nadal 0 — tempo i kolejność kolumny to decyzja ADR-0116; czeka na weryfikatora); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi policji G-1530/G-1531, worktree agent-a1b1d55d2e016d9f9); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
+- Przyczyna: kierowca radiowozu czytał skręt co 3 m, narożniki pasa jak ciasne zakręty (Grafy 84°: 2,7 m/s), kolumna ok. 10 m/s, 47-57 m za graczką poza wzrokiem 40 m. Poprawka: dalej niż 40 m łuki na cięciwie 12 m. Seed 3, 20 s: 13:00 12 m/s 0 → 5, 6 m/s 12 → 13; 10:00 (mgła) 6 m/s 3 → 6, 12 m/s 0 → 0 (wzrok 20-25 m, bliższy radiowóz ok. 26 m, drugi startuje 160 m). Poboczne: próg 8-14 m testu kolumny kruchy; po przestrzeleniu celu droga 300-470 m.
 
 ### G-1589 Zderzenie aut pętli przy Chopinie/Krakowskim (-343; -73), ziarno 27
 - Ważność: S4 · Zasięg: Chopina, skrzyżowanie z Krakowskim Przedmieściem
@@ -5003,6 +5004,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: chunkGround usuwa wierzchołki prawie współliniowe (eps 0,02 m) po kolei w porządku pierścienia. Jezdnia i chodnik o wspólnym wierzchołku po zaokrągleniu do 0,1 m tracą go różnie (np. Probostwo w85577844: jezdnia 0,026 m od cięciwy zostaje, chodnik 0,018 usunięty) i zostaje pasek 0,01-0,02 m. Próba usuwania od najmniejszego odchylenia: kerb-gap-bare 1058 → 910, ale +5 nowych i po kilka w ground-strip-gap, sidewalk-width-jump, lawn-strip, paving-coplanar. Znalezione przy scalaniu #1847.
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
+
+### G-1619 keptOnHunt zwraca true dla jednostki policji w stanie return
+- Ważność: S4 · Zasięg: sim/systems/ai, pościg policji
+- Opis: Funkcja keptOnHunt daje true także dla radiowozu wracającego (return), więc może utrzymywać go w obławie. Skutki niezbadane. Znalezione przy G-1588.
+- Status: zgłoszone
+- Pakiet właściciela: sim (systems/ai)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
