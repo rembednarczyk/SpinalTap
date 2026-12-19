@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hm, vehicleSpec } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { lanePose, timetable, vehiclePlan } from "../src/world/traffic";
+import { lanePose, timetable, vehicleCount, vehiclePlan } from "../src/world/traffic";
 import type { CarState } from "../src/world/vehicle/state";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
 import { carAt, teleportPlayer } from "./helpers";
@@ -42,8 +42,8 @@ const rush = (seed: number) => {
 
 const due = (sim: Simulation, v: V) => timetable(vehiclePlan(sim.seed, v.vehicle.route, v.vehicle.index), sim.clock).s;
 
-/** The vehicle the scene is built round: of a long lane, with room before and after its timetable's place. */
-const pick = (sim: Simulation): V => {
+/** The vehicle the scene is built round: of a long lane, with room before and after its timetable's place; the first `by` (its id). */
+const pick = (sim: Simulation, by: (v: V) => number = (v) => v.id): V => {
   const v = [...sim.world]
     .filter((e): e is V => e.vehicle !== undefined && !e.vehicle.patrol && !e.vehicle.guest && e.view?.kind === "vehicle" && e.view.model !== "trolleybus")
     .filter((e) => {
@@ -51,7 +51,7 @@ const pick = (sim: Simulation): V => {
       const s = due(sim, e);
       return !lane.ring && !lane.ownWay && lane.length > 4 * LAG && s > LAG + 10 && s < lane.length - 60;
     })
-    .sort((a, b) => a.id - b.id)[0];
+    .sort((a, b) => by(a) - by(b))[0];
   expect(v, "a vehicle of a long lane round the player").toBeDefined();
   return v!;
 };
@@ -197,5 +197,41 @@ describe("a vehicle jumping back onto its timetable (G-1187)", () => {
     }
     expect(median(hits), `steps in her car per seed ${hits.join(", ")}`).toBe(0);
     expect(median(came), `came onto the street per seed ${came.join(", ")}`).toBe(1);
+  });
+
+  it("does not land within its stopping distance behind a vehicle stood on its lane: it lands where it can stop behind it (G-1647)", () => {
+    const hits: number[] = [];
+    const jumps: number[] = [];
+    for (const seed of SEEDS) {
+      const sim = rush(seed);
+      const speed = (e: V) => timetable(vehiclePlan(seed, e.vehicle.route, e.vehicle.index), sim.clock).v;
+      const v = pick(sim, (e) => -speed(e));
+      // Another of the street's vehicles stood on its lane, one the hour's count keeps there, the rest held out.
+      const count = vehicleCount(seed, v.vehicle.route, "high", sim.clock);
+      const o = [...sim.world].find((e): e is V => e.vehicle !== undefined && e !== v && !e.vehicle.patrol && e.vehicle.index < count)!;
+      const others = () => [...sim.world].filter((e) => e.vehicle !== undefined && e !== v && e !== o);
+      const at = behind(sim, v);
+      v.vehicle.v = speed(v);
+      herBeside(sim, at, true);
+      // Just past 9 m and its length on from where `v` lands in a step: as near as it lands by one, at 11-12 m/s within its
+      // stopping distance. It stands for good (a guest keeps no timetable, a fright stops it).
+      const s = due(sim, v) + speed(v) / 60 + o.vehicle.half.l + 9.1;
+      const there = lanePose(TRAFFIC_ROUTES[v.vehicle.route]!, s);
+      Object.assign(o.vehicle, { route: v.vehicle.route, s, v: 0, aside: 0, guest: true, panic: { kind: "stop", left: 1e6 } });
+      [o.position, o.yaw] = [{ ...o.position, x: there.x, z: there.z }, there.yaw];
+      let [hit, jumped] = [0, 0];
+      for (let i = 0; i < 300 && sim.world.has(v); i++) {
+        for (const e of others()) sim.world.remove(e);
+        const was = v.vehicle.s;
+        sim.step();
+        if (Math.abs(v.vehicle.s - was) > JUMP) jumped++;
+        if (v.vehicle.s < s && s - v.vehicle.s < v.vehicle.half.l + o.vehicle.half.l) hit++;
+      }
+      hits.push(hit);
+      jumps.push(jumped);
+    }
+    expect(hits, "steps it stood in the one ahead per seed").toEqual(SEEDS.map(() => 0));
+    // Not held for good: once its timetable's place is past the one stood there, it lands.
+    expect(Math.min(...jumps), `jumps per seed ${jumps.join(", ")}`).toBeGreaterThan(0);
   });
 });
