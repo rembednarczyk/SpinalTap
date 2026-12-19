@@ -34,9 +34,8 @@ let merged: CityProps | null = null;
 const game = (): CityProps => (merged ??= mergeCityProps(lazy, koziolHi));
 /**
  * The close-ups out of vehicle-props.glb and those of ADR-0131 stage 2 (the trolleybus's and the civilian hovercar's,
- * each the near version and a cabin on the palette), together: the Kozioł's 693 308 B today; the trolleybus's some
- * 135 kB (its near 87 kB, up to 1000 triangles inside at 43 B each) and the hovercar's some 265 kB (its near 163 kB,
- * a cabin as the Kozioł's of some 1500 triangles at 65 B each); 1 093 kB with the room of some 135 kB over it.
+ * each the near version and an inside on the palette), together: the Kozioł's 693 308 B, the trolleybus's 132 696 B
+ * (903 triangles inside) and the hovercar's 215 772 B (933): 1 041 776 B, 84.8% (the estimate of 18.12: 1 093 kB).
  */
 const CLOSE_UPS_BYTES = 1200 * 1024;
 
@@ -47,10 +46,15 @@ const CASES: readonly { readonly look: string; readonly model: VehicleModel }[] 
   { look: "veh-koziol", model: "hatchback" },
   { look: "veh-koziol", model: "taxi" },
   { look: "veh-tessen", model: "tessen-hover" },
+  // ADR-0131 stage 2: on the palette, the near version with an inside (they never park: driving below too).
+  { look: "veh-trolleybus", model: "trolleybus" },
+  { look: "veh-cyber", model: "cyber-hover" },
 ];
+/** The close-ups of stage 2 on the palette, out of their own files. */
+const PALETTE: readonly { readonly look: string; readonly model: VehicleModel }[] = CASES.slice(-2);
 
-/** The look a parked car near the eye wears close up, once its file is in. */
-const wornClose = async (props: CityProps, look: string, model: VehicleModel) => {
+/** The look a car near the eye (parked, or driving) wears close up, once its file is in. */
+const wornClose = async (props: CityProps, look: string, model: VehicleModel, parked = true) => {
   const scene = new Scene(new NullEngine());
   const city = new CityKit(scene, new ToonMaterials(scene), null, kit, { labels: false });
   city.setProps(props);
@@ -58,7 +62,7 @@ const wornClose = async (props: CityProps, look: string, model: VehicleModel) =>
   const seed = [...Array(400).keys()].find((i) => pickVariant(model, i, has)?.key === look)!;
   const closeUps = { url: (name: string) => `vehicles/${name}.glb`, fetch: (url: string) => Promise.resolve(bytesOf(url)) };
   const views = new VehicleViews({ scene, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high", closeUps });
-  views.spawn(1, { kind: "vehicle", model, tint: seed, parked: true }, at(0, 5));
+  views.spawn(1, { kind: "vehicle", model, tint: seed, parked }, at(0, 5));
   views.update();
   await views.closeUpFiles!.settled();
   views.update();
@@ -72,9 +76,15 @@ describe("the close-ups of vehicle-props.glb in files of their own (ADR-0131, 18
     expect([...vehicles.models.keys()].filter((k) => k.endsWith("-hi"))).toEqual([]);
     expect([...(vehicles.skins?.keys() ?? [])]).toEqual([]);
     const named = [vehicles, LOOK_FILES[3]!].flatMap((f) => [...f.models.values()].flatMap((m) => (m.closeUp ? [m.closeUp] : [])));
-    expect(named).toEqual(["veh-koziol-hi"]);
+    expect(named).toEqual(["veh-koziol-hi", "veh-trolleybus-hi", "veh-cyber-hi"]);
     expect(koziolHi.models.get("veh-koziol-hi")!.skin).toBe("veh-koziol");
     expect(koziolHi.skins?.get("veh-koziol")?.glow).not.toBeNull();
+    // The trolleybus's and the hovercar's on the kit's palette: no skin of their own.
+    for (const { look } of PALETTE) {
+      const file = parseCityProps(bytesOf(`vehicles/${look}-hi.glb`));
+      expect(file.models.get(`${look}-hi`)!.skin, look).toBeUndefined();
+      expect(file.skins, look).toBeUndefined();
+    }
     const total = named.reduce((n, k) => n + bytesOf(`vehicles/${k}.glb`).byteLength, 0);
     expect(total).toBeLessThan(CLOSE_UPS_BYTES);
   });
@@ -100,6 +110,24 @@ describe("the close-ups of vehicle-props.glb in files of their own (ADR-0131, 18
     expect(worn.high).toBe(1);
     // The Kozioł's at hand: no file loaded for it.
     expect(worn.loaded).toEqual(look === "veh-koziol" ? [] : [`${look}-hi`]);
+  });
+
+  it.each(PALETTE)("wears the $look's close-up on the $model driving near the eye, as the other looks", async ({ look, model }) => {
+    const worn = await wornClose(game(), look, model, false);
+    expect(worn).toEqual({ looks: [look], high: 1, loaded: [`${look}-hi`] });
+  });
+
+  // Out of its own file, the close-up is drawn as the near version is: the trolleybus's livery on its swatches and its
+  // roof's gear and booms, the street's paint on the hovercar's.
+  it.each(PALETTE)("fits the $look's close-up out of its own file as it would out of the props", ({ look, model }) => {
+    const hi = parseCityProps(bytesOf(`vehicles/${look}-hi.glb`));
+    const props = mergeCityProps(game(), hi);
+    const variant = VEHICLE_VARIANTS[model].find((v) => v.key === look)!;
+    for (const paint of [0, 3]) {
+      const pair = vehicleTemplates(kit, model, paint, { props: { data: props, uvs: kitUvs(props, kit) }, variant })!;
+      const own = closeUpTemplate(kit, hi, `${look}-hi`, model, paint, variant.livery)!;
+      for (const k of ["positions", "normals", "uvs", "colors", "indices"] as const) expect(own[k], `${look} ${paint} ${k}`).toEqual(pair.high![k]);
+    }
   });
 
   it("wears the Kozioł's close-up out of its own file when the game has not loaded it with the props", async () => {
