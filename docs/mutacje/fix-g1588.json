@@ -1,5 +1,5 @@
 {
-  "opis": "G-1588: radiowóz dalej niż PATROL_SIGHT od graczki czyta łuki po cięciwie CHASE_CHORD; strażnik odległości i wzór",
+  "opis": "G-1588: radiowóz na pościgu za graczką w aucie, dalej niż PATROL_SIGHT od niej, czyta łuki po cięciwie CHASE_CHORD; do wezwań co 3 m",
   "testy": [
     "packages/sim/test/police-pursuit.test.ts",
     "packages/sim/test/police-chase.test.ts",
@@ -10,22 +10,29 @@
     {
       "nazwa": "cięciwa nigdy (jak przed G-1588)",
       "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "PATROL_SIGHT ? CHASE_CHORD : undefined;",
-      "zamiana": "PATROL_SIGHT ? undefined : undefined;",
+      "tekst": "tessenHunts(ctx.state.domain.heat) ? CHASE_CHORD : undefined;",
+      "zamiana": "tessenHunts(ctx.state.domain.heat) ? undefined : undefined;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "bez strażnika odległości (cięciwa także w zasięgu wzroku)",
       "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "player !== null && flat(car.pos, player.position) > PATROL_SIGHT ? CHASE_CHORD",
-      "zamiana": "player !== null ? CHASE_CHORD",
+      "tekst": "const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;",
+      "zamiana": "const far = player !== null;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "próg odległości 30 m zamiast PATROL_SIGHT",
       "plik": "packages/sim/src/systems/police-call-system.ts",
-      "tekst": "flat(car.pos, player.position) > PATROL_SIGHT ? CHASE_CHORD",
-      "zamiana": "flat(car.pos, player.position) > 30 ? CHASE_CHORD",
+      "tekst": "flat(car.pos, player.position) > PATROL_SIGHT;",
+      "zamiana": "flat(car.pos, player.position) > 30;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez warunku pościgu (cięciwa także do wezwań)",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const chord = far && ctx.session.driving !== null && tessenHunts(ctx.state.domain.heat) ? CHASE_CHORD : undefined;",
+      "zamiana": "const chord = far ? CHASE_CHORD : undefined;",
       "oczekiwanie": "pada"
     },
     {

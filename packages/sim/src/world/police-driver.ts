@@ -25,9 +25,11 @@ const LOOK = { least: 6, per: 0.6, most: 16 } as const;
 /** The bends ahead are read every this many metres. */
 const BEND_STEP = 3;
 /**
- * Closing in on her car (stage 6c) a bend's turn is read over this chord (m), the look-ahead its pursuit steers by at
- * about 10 m/s (`LOOK`): the arc it drives through a corner of the lane's line, not a turn within 3 m. Read each 3 m,
- * Grafa's corners held it to 10 m/s on average and 47 m behind her driving 12 m/s, past its crew's sight (G-1588).
+ * On Tessen's hunt after her car, farther from her than its crew sees (stage 6c), a bend's turn is read over this chord
+ * (m), the look-ahead its pursuit steers by at about 10 m/s (`LOOK`): the arc it drives through a corner of the lane's
+ * line, not a turn within 3 m. Read each 3 m, Grafa's corners held it to 10 m/s on average and 47 m behind her driving
+ * 12 m/s, past its crew's sight (G-1588). On a call it reads each `BEND_STEP`: cutting the corners there took it off
+ * the carriageway at Grafa's junctions.
  */
 export const CHASE_CHORD = 12;
 /** The gap it stops short of what stands on its way (m), and the room it leaves beside it (m). */

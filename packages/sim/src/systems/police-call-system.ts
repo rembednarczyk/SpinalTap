@@ -344,9 +344,11 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
   const gap = Math.min(gapAhead(car, u.path, u.along, near, u.aside), line - u.along + STOP_GAP);
-  // Out of its crew's range of sight of her it cuts the lane's corners as its pursuit steers, to close in on her car (G-1588);
-  // within it, it keeps to them (its place in the column behind her, stage 6c).
-  const chord = player !== null && flat(car.pos, player.position) > PATROL_SIGHT ? CHASE_CHORD : undefined;
+  // On Tessen's hunt after her at the wheel, out of its crew's range of sight, it cuts the lane's corners as its pursuit
+  // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
+  // junctions it takes on the carriageway).
+  const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
+  const chord = far && ctx.session.driving !== null && tessenHunts(ctx.state.domain.heat) ? CHASE_CHORD : undefined;
   u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
   if (line < u.path.length && line - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
