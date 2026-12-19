@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, junctionRoutes, pointAt, trafficLanes } from "../src/content/traffic";
 import { deptakMouthRoutes, ontoRings } from "../src/content/traffic-deptak";
 import { laneDrops } from "../src/content/traffic-drops";
+import { ontoLanes } from "../src/content/traffic-merges";
 import { alchemiaRampRoutes } from "../src/content/traffic-ramp";
 import { JUNCTION_REACH, joinAtJunctions, junctionJoins } from "../src/content/traffic-junctions";
 import { surfacesAt } from "../src/content/lublin/roads";
@@ -174,9 +175,13 @@ describe("turns at junctions (ADR-0055)", () => {
     const again = joinAtJunctions(TRAFFIC_LANES);
     expect(again).toEqual(JUNCTION_ROUTES);
     expect(laneDrops(deptakMouthRoutes(again, TRAFFIC_LANES))).toEqual(CITY_ROUTES);
-    // The routes driven are the city's and Alchemia's, as they are but for the links on into the deptak's ring (G-1008).
-    expect(TRAFFIC_ROUTES).toEqual(ontoRings([...CITY_ROUTES, ...alchemiaRampRoutes(CITY_ROUTES)]));
-    expect(TRAFFIC_ROUTES.slice(0, CITY_ROUTES.length).map(withoutLink)).toEqual(CITY_ROUTES);
+    // The routes driven are the city's and Alchemia's, as they are but for the links on into the deptak's ring (G-1008)
+    // and the lanes merged into another street's (G-1597): those run on from their own end along their merge's arc.
+    expect(TRAFFIC_ROUTES).toEqual(ontoLanes(ontoRings([...CITY_ROUTES, ...alchemiaRampRoutes(CITY_ROUTES)])));
+    const merged = (i: number) => TRAFFIC_ROUTES[i]!.then !== undefined && TRAFFIC_ROUTES[TRAFFIC_ROUTES[i]!.then!.route]!.ring !== true;
+    const kept = (rs: readonly TrafficRoute[]) => rs.filter((_, i) => !merged(i));
+    expect(kept(TRAFFIC_ROUTES.slice(0, CITY_ROUTES.length)).map(withoutLink)).toEqual(kept(CITY_ROUTES));
+    for (const [i, r] of CITY_ROUTES.entries()) if (merged(i)) expect(TRAFFIC_ROUTES[i]!.points.slice(0, r.points.length)).toEqual(r.points);
     expect(junctionJoins(TRAFFIC_LANES)).toEqual(junctionJoins(TRAFFIC_LANES));
   });
 });

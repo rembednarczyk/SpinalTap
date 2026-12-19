@@ -63,7 +63,8 @@ describe("the traffic through the junctions (ADR-0055, G-006)", () => {
     const of = (id: string) => id.includes("Aleja Władysława Andersa#nabrzeze-0-1.0:") || id.endsWith(">Mełgiewska#nabrzeze-0-1.3:0");
     const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[1]!;
     const runs = [1, 3, 5].map((seed) => standing(seed, 2401, 282, of));
-    expect(median(runs.map((r) => r.longest)), `longest by seed: ${runs.map((r) => r.longest.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(15);
+    // The longest of each seed, not their median: one merge where two stood for good shows in one seed (seed 1, 30 s).
+    expect(Math.max(...runs.map((r) => r.longest)), `longest by seed: ${runs.map((r) => r.longest.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(15);
     expect(median(runs.map((r) => r.stood)), `stood by seed: ${runs.map((r) => r.stood.toFixed(1)).join(", ")}`).toBeLessThanOrEqual(80);
   }, 240_000);
 
