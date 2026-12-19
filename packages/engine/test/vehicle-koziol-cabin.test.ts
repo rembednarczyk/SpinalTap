@@ -9,14 +9,14 @@ import { VEHICLE_VARIANTS } from "../src/renderer/vehicle-variants";
 import { type GlassKind, glbExtras, openRays, seatFaults, throughGlass, windowHits } from "./vehicle-probes";
 
 /**
- * The Kozioł GT's cabin (ADR-0131 stage 1, G-1104, G-1106): its close-up `veh-koziol-hi` in vehicle-props.glb with the
+ * The Kozioł GT's cabin (ADR-0131 stage 1, G-1104, G-1106): its close-up `veh-koziol-hi` (its own file since 18.12) with the
  * cabin built after the real car's plan (`tools/city_vehicle_koziol_cabin.py`), on every body that wears it, the close-up
  * stretched to each (1 to 1.41 times up). Before it 34 to 39 of 48 rays from her eye left the cabin, the van and the
  * delivery had no seat under her, the engine's copy of the door's glass stood in her window, and the street showed
  * through the cabin behind every pane.
  */
 
-const bytes = (readFileSync as (url: URL) => Uint8Array)(new URL("../../app/public/city/vehicle-props.glb", import.meta.url));
+const bytes = (readFileSync as (url: URL) => Uint8Array)(new URL("../../app/public/city/vehicles/veh-koziol-hi.glb", import.meta.url));
 const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 const kitBytes = (readFileSync as (url: URL) => Uint8Array)(new URL("../../app/public/city/city-kit.glb", import.meta.url));
 const kit = parseCityKit(kitBytes.buffer.slice(kitBytes.byteOffset, kitBytes.byteOffset + kitBytes.byteLength) as ArrayBuffer);

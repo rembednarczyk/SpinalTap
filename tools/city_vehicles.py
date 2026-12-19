@@ -18,7 +18,9 @@ Colours per triangle: Kenney's from its colormap (`city_kit.car_roles`), a textu
 mean texel (`bands`; emissive texels become the nearest neon; with `settle` smoothed over its mesh), the
 trolleybus's by its livery's bands cut into its mesh (`city_vehicle_livery`). The `paint` swatch is tinted per
 vehicle by the engine; the trolleybus's livery is tinted by swatch (`paint` white, `wall` red, `wall-dark` green).
-Node `extras`: {"size", "styles", "credit": source id for CC-BY}.
+Node `extras`: {"size", "styles", "credit": source id for CC-BY}; a near model with a close-up names its file, "closeUp".
+The close-ups (`<key>-hi`, the Kozioł GT's) go to files of their own, `vehicles/<key>-hi.glb` next to the props
+file, with their skins (ADR-0131, the user's decision of 18.12: the props file keeps its limit).
 
 Usage: python3 -I tools/city_kit.py --vehicles DIR --out DIR (DIR as filled by tools/assets/fetch.mjs).
 """
@@ -38,6 +40,7 @@ from city_vehicle_skin import fitted_normals, skin_images, skin_model
 from city_vehicle_wheels import wheels
 from city_vehicle_doors import cut_door
 from city_vehicle_koziol_cabin import with_cabin
+from city_vehicle_closeups import close_up_path, write_close_ups
 from city_vehicle_livery import far as livery_far, lite as livery_lite, near as livery_near, trolleybus as livery_trolleybus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -341,6 +344,12 @@ def build_vehicles(folder, out_dir):
             raise SystemExit(f'no source for {missing} and no {dst} to keep them from')
         print('kept from the file, their source missing:', ', '.join(missing))
         kept, kept_extras, kept_skins = kept_models(dst, set(missing))
+        # The close-ups from their own files (ADR-0131, 18.12), once moved out of the props file.
+        for key in missing:
+            if os.path.exists(close_up_path(out_dir, f'{key}-hi')):
+                hi, hi_extras, hi_skins = kept_models(close_up_path(out_dir, f'{key}-hi'), {key})
+                kept, kept_skins = kept + hi, kept_skins + hi_skins
+                kept_extras.update(hi_extras)
         out.extend(kept)
         extras.update(kept_extras)
 
@@ -418,5 +427,6 @@ def build_vehicles(folder, out_dir):
             out[i], extras[m['key']], color, glow = with_cabin(m, extras[m['key']], sk['skin:veh-koziol'], sk['skin-glow:veh-koziol'])
             images = [(n, {'skin:veh-koziol': color, 'skin-glow:veh-koziol': glow}.get(n, b)) for n, b in images]
     albedo, glow = palette_images()
-    write_glb(out, png_bytes(albedo), png_bytes(glow), dst, extras, SWATCHES, GRID, images)
+    out, images = write_close_ups(out, extras, images, out_dir, albedo, glow)
+    write_glb(out, png_bytes(albedo), png_bytes(glow), dst, {k: e for k, e in extras.items() if not k.endswith('-hi')}, SWATCHES, GRID, images)
     print(dst, f'{os.path.getsize(dst) // 1024} KB', 'crc', format(zlib.crc32(open(dst, 'rb').read()), '08x'))

@@ -48,6 +48,8 @@ const STREET = ["city/street-props.glb"] as const;
 const MARKET = ["city/market-props.glb"] as const;
 const DOORS = ["city/door-props.glb"] as const;
 const VEHICLES = ["city/vehicle-props.glb"] as const;
+/** The Kozioł GT's close-up in a file of its own (ADR-0131, 18.12). */
+const KOZIOL_HI = ["city/vehicles/veh-koziol-hi.glb"] as const;
 /** The looks with files of their own (4.12): near, phone and far, and the close-up loaded when needed. */
 const PORSCHE = ["city/vehicles/veh-porsche.glb", "city/vehicles/veh-porsche-hi.glb"] as const;
 const DATSUN = ["city/vehicles/veh-datsun.glb", "city/vehicles/veh-datsun-hi.glb"] as const;
@@ -109,7 +111,7 @@ export const CREDITS: readonly Credit[] = [
   { id: "sketchfab-psx-garage-doors", section: "street", title: "Low-Poly PSX Style Garage Doors Pack", author: "vanillao03", authorUrl: "https://sketchfab.com/vanillao03", url: "https://sketchfab.com/3d-models/low-poly-psx-style-garage-doors-pack-6cd3bb88d27e44ac96f080e533d7015a", license: "CC-BY-4.0", files: DOORS, changed: true },
   { id: "sketchfab-cyberpunk-scifi-door-3", section: "street", title: "Cyberpunk Sci-fi Door 3 - Free", author: "Jesus Fernandez Garcia", authorUrl: "https://sketchfab.com/jamyzgenius", url: "https://sketchfab.com/3d-models/cyberpunk-sci-fi-door-3-free-df980eee6f0f42aaa52d70b668001b4d", license: "CC-BY-4.0", files: DOORS, changed: true },
   // CC-BY 4.0 (ADR-0058 stage 4, E5 of the second pack): the street's cars, vehicle-props.glb.
-  { id: "sketchfab-cyberpunk-car", section: "street", title: "Cyberpunk car", author: "4d_Bob", authorUrl: "https://sketchfab.com/3d_Bob", url: "https://sketchfab.com/3d-models/cyberpunk-car-b4301ff99d214d16a7a43708a5866bf0", license: "CC-BY-4.0", files: VEHICLES, changed: true, usedAs: { name: "vehicle.koziolGt.name", desc: "vehicle.koziolGt.desc" } },
+  { id: "sketchfab-cyberpunk-car", section: "street", title: "Cyberpunk car", author: "4d_Bob", authorUrl: "https://sketchfab.com/3d_Bob", url: "https://sketchfab.com/3d-models/cyberpunk-car-b4301ff99d214d16a7a43708a5866bf0", license: "CC-BY-4.0", files: [...VEHICLES, ...KOZIOL_HI], changed: true, usedAs: { name: "vehicle.koziolGt.name", desc: "vehicle.koziolGt.desc" } },
   // Also the wreck on its roof on Plac Litewski (`rd-lit-wreck`, room-detail-krakowskie-props.glb, ADR-0102).
   { id: "sketchfab-dirty-car", section: "street", title: "Dirty car", author: "3D Error 404", authorUrl: "https://sketchfab.com/3DError404", url: "https://sketchfab.com/3d-models/dirty-car-da77a8c75ddd4d7a8391912ba35735b8", license: "CC-BY-4.0", files: [...VEHICLES, "city/room-detail-krakowskie-props.glb"], changed: true },
   // CC-BY 4.0 (ADR-0063, the user's pack of 4.12): Lublin's trolleybus in MPK Lublin's livery, vehicle-props.glb.

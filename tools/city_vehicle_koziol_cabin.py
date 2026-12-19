@@ -1,4 +1,4 @@
-"""The Kozioł GT's cabin (ADR-0131 stage 1, G-1104, G-1106): its close-up `veh-koziol-hi` in vehicle-props.glb, kept
+"""The Kozioł GT's cabin (ADR-0131 stage 1, G-1104, G-1106): its close-up `veh-koziol-hi` (in vehicles/veh-koziol-hi.glb since 18.12), kept
 from the file while its source is away (`city_vehicles.kept_models`), gets the cabin built after the real car's plan
 (`city_vehicle_cabin`, as the 930's and the 240K's) in place of the source's open one.
 
@@ -342,7 +342,7 @@ def with_cabin(m, extras, color, glow):
 if __name__ == '__main__':
     from city_vehicles import kept_models
     here = os.path.dirname(os.path.abspath(__file__))
-    models, extras, skins = kept_models(os.path.join(here, '..', 'packages', 'app', 'public', 'city', 'vehicle-props.glb'), {'veh-koziol'})
+    models, extras, skins = kept_models(os.path.join(here, '..', 'packages', 'app', 'public', 'city', 'vehicles', 'veh-koziol-hi.glb'), {'veh-koziol'})
     hi = next(k for k in models if k['key'] == 'veh-koziol-hi')
     sk = dict(skins)
     if extras['veh-koziol-hi'].get('door', {}).get('lined'):
