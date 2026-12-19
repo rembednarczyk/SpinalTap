@@ -31,6 +31,7 @@ import { entrancesWithoutDoor } from "./entrance-no-door";
 import { osmBollardLineMissing, osmFurnitureMissing } from "./osm-furniture";
 import { loadBollardLines, loadFurniture } from "../../osm-import/src/furniture.ts";
 import { groundOverSteps } from "./ground-over-steps";
+import { laneDeadEnds } from "./lane-dead-end";
 import { addedGrassOffGreen, addedPavingOnGreen } from "./added-grass";
 import { addedSolidOverWay } from "./added-solid-over-way";
 import { CONTENT_CARS, cityLaneWorld, staticCarsOnLane } from "./static-car-on-lane";
@@ -162,11 +163,11 @@ import { startKeeping } from "../src/tile-memory.ts";
 import { readIndex } from "../../osm-import/src/tile-files.ts";
 import { CONTENT_REACH } from "../../../packages/sim/src/content/lublin/content-reach.generated";
 import { type MadeKind, cityPatrolLanes, cityWalkBlocked, readSourceOsm } from "./scan-makers";
-import { cityChurches, cityFakeTowers, cityTowers, doubleTowers, dwellingTowers, towersOffBuilding } from "./landmark-towers";
+import { cityChurches, cityFakeTowers, cityTowers, doubleTowers, dwellingTowers, ownTags, towersOffBuilding } from "./landmark-towers";
 import { cityCrownsOffSurface } from "./landmark-crowns";
 import { churchFakeTowers, dataTops, towersOffNmpt } from "./church-towers";
 import { cityOutlinesOffSurface } from "./landmark-outlines";
-import { cityBricks, cityCopperGreens, plasteredWalls } from "./wall-materials";
+import { cityColoured, colourFaults, unreadableTags } from "./osm-colour-drawn";
 import { EMPTY_STRIPS_KNOWN, bayCarsMisturned, bayCarsOutOfPark, bayStripsEmptyKnown, bayStripsSparse, crowdLanesOnParking, kerbParksOf, kerbStripsOffCarStreets } from "./kerb-bays";
 import { SMALL_ALONE_AREA, smallAlone } from "../../osm-import/src/building-alone.ts";
 import { belowGround, parseLength } from "../../osm-import/src/building-tags.ts";
@@ -776,26 +777,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     ),
   /**
    * A car lane (trolleybuses too) that ends inside the map, more than 6 m from its edge, with no
-   * lane starting within 3 m of its end the same way: its vehicles stop there and wait while the
-   * player watches. What is left: the junctions where no other street's lane starts by the end
-   * (it runs on through the junction: a turn off the middle of a lane, after ADR-0055), the short
+   * lane starting within 3 m of its end the same way and none it runs on into right there
+   * (`lane-dead-end.ts`): its vehicles stop there and wait while the player watches. What is
+   * left: the junctions where no other street's lane starts by the end (it runs on through the
+   * junction: a turn off the middle of a lane, after ADR-0055), the short
    * laneless chains (G-022) and the one-way streets running into a pedestrian one (G-024, no car
    * street within a junction's reach).
    */
-  "lane-dead-end": () => {
-    const starts = cars.map((r) => ({ r, p: pointAt(r.points, 0) }));
-    // Alchemia's ramp routes end in the hand-over cabin, or where the city's route they go on with does;
-    // a ring (south of the deptak, T-324) goes on from its end at its own start.
-    return cars.flatMap((r) => {
-      if (r.ownWay) return [];
-      const e0 = pointAt(r.points, 0);
-      if (r.ring && Math.hypot(e0.x - r.points[r.points.length - 1]![0], e0.z - r.points[r.points.length - 1]![1]) < 1e-6) return [];
-      const e = pointAt(r.points, r.length);
-      if (!deepInMap(e.x, e.z, 6)) return [];
-      const met = starts.some(({ r: o, p }) => o !== r && o.use === r.use && Math.hypot(p.x - e.x, p.z - e.z) < 3 && p.tx * e.tx + p.tz * e.tz > 0.5);
-      return met ? [] : [{ at: near(e.x, e.z), what: r.id }];
-    });
-  },
+  "lane-dead-end": () => laneDeadEnds(cars, TRAFFIC_ROUTES, (x, z) => deepInMap(x, z, 6)).map((f) => ({ at: near(f.x, f.z), what: f.route.id })),
   /**
    * A car road too short for a lane between two roads of the same kind and way that have one: a
    * hole in the street where its cars stop at a dead end (a street split by a stray name in OSM).
@@ -2042,10 +2031,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "landmark-outline-nmpt": () => cityOutlinesOffSurface(),
   /** A tower of the map (`man_made=tower`, `tower:type`, `building=tower`) drawn as a tenement: flats' windows or shop fronts (G-232). */
   "tower-dwelling-windows": () => dwellingTowers(cityTowers(SOURCE_OSM)),
-  /** A building or a lifted part `building:material=brick` in OSM drawn in a plaster of the facades or the landmark kit (G-244). */
-  "brick-plastered": () => plasteredWalls(cityBricks(SOURCE_OSM)),
-  /** A building or a lifted part green in OSM, walls and roof, with no material: sheet copper drawn in a mint plaster (G-272). */
-  "green-wall-plastered": () => plasteredWalls(cityCopperGreens(SOURCE_OSM), "copper"),
+  /**
+   * A building or a lifted part whose walls or roof the renderer draws off its OSM colour (CIEDE2000
+   * over 25) or its material's family (G-1675), brick or green copper in a plaster among them
+   * (G-244 `brick-plastered`, G-272 `green-wall-plastered`, the cases in `wall-materials.test.ts`).
+   */
+  "osm-colour-drawn": () => colourFaults(cityColoured(SOURCE_OSM), (id) => ownTags(SOURCE_OSM, id)),
+  /** A building or a lifted part with a colour or material tag in OSM the scan cannot read (`roof:colour=ciemny`, G-1675). */
+  "osm-colour-unreadable": () => unreadableTags(cityColoured(SOURCE_OSM), (id) => ownTags(SOURCE_OSM, id)),
   /**
    * A monument or an artwork whose shape its OSM tags do not bear out (G-149), judged by the
    * tagged node nearest within 3 m: anything standing for a plaque, a stumbling stone, a mural or

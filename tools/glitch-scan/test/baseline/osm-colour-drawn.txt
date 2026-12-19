@@ -1,0 +1,18 @@
+# osm-colour-drawn: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+krakowskie-2-0 415,-79
+krakowskie-2-0 416,-70
+podwale-0-0 898,-225
+podzamcze-1-0 893,215
+stare-miasto-0-0 586,-147
+stare-miasto-0-0 513,-143
+stare-miasto-0-0 473,-91
+stare-miasto-0-0 478,-89 *2
+stare-miasto-0-0 582,-61
+stare-miasto-1-0 634,-184
+stare-miasto-1-0 631,-183
+stare-miasto-1-0 736,-61
+stare-miasto-1-0 716,-60
+stare-miasto-1-0 731,-56
+stare-miasto-1-0 735,-50
+stare-miasto-1-0 729,-46
+stare-miasto-1-0 752,-44
