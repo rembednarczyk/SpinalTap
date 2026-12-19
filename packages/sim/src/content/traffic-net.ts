@@ -259,8 +259,9 @@ export const chainIdsOf = (routeId: string): string[] => [...routeId.matchAll(/#
  * The stretch of a one-way carriageway a trolleybus line runs along, or null for none. A roundabout carries the lines
  * from the point where a street of the network ends on it to its end, where the next street of the line goes on (Rondo
  * Cybulskiego: Mełgiewska in at its western point, out east at its southern). A street carries them all along but for a
- * stub past the point where another street of the network starts from it, running out to the map's edge in less than
- * `MIN_TROLLEY`: the line turns off there (westbound Mełgiewska into Aleja Andersa). OSM hangs the wires the same way.
+ * stub at the map's edge shorter than `MIN_TROLLEY` past the point where another street of the network starts from it
+ * or before the point where one ends on it: the line turns off or comes on there (westbound Mełgiewska into Aleja
+ * Andersa, G-1614; eastbound from Andersa, G-1630). OSM hangs the wires the same way: none on Mełgiewska west of Andersa.
  */
 const lineAlong = (c: RoadChain, all: readonly RoadChain[], len: number): readonly Pt[] | null => {
   const pts = c.points;
@@ -271,12 +272,21 @@ const lineAlong = (c: RoadChain, all: readonly RoadChain[], len: number): readon
     return k < 0 ? null : pts.slice(k);
   }
   if (!TROLLEY_STREETS.has(c.name) || len < MIN_TROLLEY) return null;
-  const [x, z] = pts[pts.length - 1]!;
-  if (deepInMap(x, z)) return pts;
-  for (let k = pts.length - 2; k > 0 && polylineLength(pts.slice(k)) < MIN_TROLLEY; k--) {
-    if (lines.some((q) => meets(pts[k]!, q.points[0]!))) return pts.slice(0, k + 1);
+  const atEdge = (p: Pt) => !deepInMap(p[0], p[1]);
+  let [from, to] = [0, pts.length - 1];
+  for (let k = 1; atEdge(pts[0]!) && k < to && polylineLength(pts.slice(0, k + 1)) < MIN_TROLLEY; k++) {
+    if (lines.some((q) => meets(pts[k]!, q.points[q.points.length - 1]!))) {
+      from = k;
+      break;
+    }
   }
-  return pts;
+  for (let k = pts.length - 2; atEdge(pts[pts.length - 1]!) && k > from && polylineLength(pts.slice(k)) < MIN_TROLLEY; k--) {
+    if (lines.some((q) => meets(pts[k]!, q.points[0]!))) {
+      to = k;
+      break;
+    }
+  }
+  return from === 0 && to === pts.length - 1 ? pts : pts.slice(from, to + 1);
 };
 
 /** The lanes of one street: one or two per carriageway, both ways on a two-way street. */
