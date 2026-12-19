@@ -86,7 +86,7 @@ describe("text the player reads through props, constants and toasts (G-247)", ()
       'const IDS = ["map", "journal"];',
       "const a = <nav>{IDS.map((id) => <Tab key={id} className={id} label={t(`tab.${id}`)} />)}</nav>;",
       'const b = <nav>{IDS.map((id, i) => <b key={id}>{i}</b>)}</nav>;',
-      'const c = IDS.forEach((id) => <b>{id.length}</b>);',
+      'const c = IDS.forEach((id) => <b>{id}{id.length}</b>);',
     ];
     expect(lines(code)).toEqual([]);
   });
