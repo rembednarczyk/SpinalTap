@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { World } from "miniplex";
 import type { VehicleModel } from "@seki/core";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { type RouteUse, projectOn } from "../src/content/traffic-lane";
 import { lookAhead } from "../src/systems/traffic-system";
 import { halfSize, lanePose } from "../src/world/traffic";
 import type { Entity } from "../src/world/components";
@@ -36,12 +37,24 @@ describe("bodies of a street's two lanes at a sharp bend, at right angles (G-157
 describe("giving way to the body of crossing traffic, the two placed by hand (G-1578)", () => {
   type V = Parameters<typeof lookAhead>[1];
   const ctx = { world: new World<Entity>() } as unknown as SimContext;
-  const routeOf = (id: string): number => TRAFFIC_ROUTES.findIndex((r) => r.id === id);
-  const turystyczna = routeOf("Turystyczna#nabrzeze-0-1.18:1>Rondo Porucznika Henryka Cybulskiego#nabrzeze-0-0.3:1>Mełgiewska#nabrzeze-1-0.8:1");
-  const fromMelgiewska = routeOf("Mełgiewska#nabrzeze-0-0.0:t>Rondo Porucznika Henryka Cybulskiego#nabrzeze-0-0.3:t>Mełgiewska#nabrzeze-1-0.8:t");
-  const toAndersa = routeOf("Mełgiewska#nabrzeze-1-0.10:t>Rondo Porucznika Henryka Cybulskiego#nabrzeze-1-0.6:t>Mełgiewska#nabrzeze-0-1.3:t>Aleja Władysława Andersa#nabrzeze-0-1.1:t");
+  // The lanes are found by their streets and where they run, not by their ids: a lane joined on at either end (G-1630:
+  // the trolleybus from Mełgiewska now comes in from Aleja Andersa) takes another id and lengths along it.
+  const streetsOf = (id: string): string => id.split(">").map((part) => part.split("#")[0]).join(" > ");
+  const lanesOf = (use: RouteUse, streets: string): number[] =>
+    TRAFFIC_ROUTES.flatMap((r, i) => (r.use === use && streetsOf(r.id).endsWith(streets) ? [i] : []));
+  /** The lane of `use` through `streets` passing (x; z), its line no farther than 0.1 m from it, and how far along it (x; z) lies. */
+  const placeOn = (use: RouteUse, streets: string, x: number, z: number): { route: number; s: number } => {
+    const near = lanesOf(use, streets)
+      .map((route) => ({ route, ...projectOn(TRAFFIC_ROUTES[route]!.points, x, z) }))
+      .filter((p) => p.d < 0.1);
+    return near.length === 1 ? { route: near[0]!.route, s: near[0]!.s } : { route: -1, s: 0 };
+  };
+  const RONDO = "Rondo Porucznika Henryka Cybulskiego";
+  const turystyczna = (x: number, z: number) => placeOn("cars", `Turystyczna > ${RONDO} > Mełgiewska`, x, z);
+  const fromMelgiewska = (x: number, z: number) => placeOn("trolley", `Mełgiewska > ${RONDO} > Mełgiewska`, x, z);
+  const toAndersa = placeOn("trolley", `Mełgiewska > ${RONDO} > Mełgiewska > Aleja Władysława Andersa`, 2492.854, 289.991);
   // The trolleybus has the lower id, as on the road: of two whose bodies meet about as far ahead, the lower id goes first.
-  const at = (id: number, route: number, s: number, v: number, model: VehicleModel): V => {
+  const at = (id: number, { route, s }: { route: number; s: number }, v: number, model: VehicleModel): V => {
     const p = lanePose(TRAFFIC_ROUTES[route]!, s);
     return {
       id,
@@ -62,17 +75,19 @@ describe("giving way to the body of crossing traffic, the two placed by hand (G-
   };
 
   it("finds the lanes by Rondo Cybulskiego", () => {
-    expect([turystyczna, fromMelgiewska, toAndersa].every((r) => r >= 0)).toBe(true);
+    const lanes = [turystyczna(2466.155, 245.185), turystyczna(2488.196, 298.879), fromMelgiewska(2454.045, 245.666), toAndersa];
+    expect(lanes.every((l) => l.route >= 0)).toBe(true);
   });
 
   // The crossing holds neither; their bodies meet 2.2 m ahead of the car (seed 1, 50 s after 8:00).
   // Without the rule neither gave way.
+  // Where they were: the car 279.69-280.45 m along Turystyczna's lane, the trolleybus 163.74-164.82 m along Mełgiewska's.
   it.each([
-    [279.69, 1.36, 163.74, 2.17],
-    [279.9, 1.7, 164.06, 2.5],
-    [280.45, 2.36, 164.82, 3.17],
-  ])("a car at %f m of Turystyczna gives way to a trolleybus's body crossing its way, which goes on", (s, v, bus, busV) => {
-    const [car, trolleybus] = allowed(at(2, turystyczna, s, v, "hatchback"), at(1, fromMelgiewska, bus, busV, "trolleybus"));
+    [2466.155, 245.185, 1.36, 2454.045, 245.666, 2.17],
+    [2466.093, 244.985, 1.7, 2454.303, 245.477, 2.5],
+    [2465.929, 244.46, 2.36, 2454.968, 245.109, 3.17],
+  ])("a car at (%f; %f) on Turystyczna gives way to a trolleybus's body crossing its way, which goes on", (x, z, v, bx, bz, busV) => {
+    const [car, trolleybus] = allowed(at(2, turystyczna(x, z), v, "hatchback"), at(1, fromMelgiewska(bx, bz), busV, "trolleybus"));
     // Stopping short of where they meet, not standing while the body is still metres off.
     expect(car).toBeGreaterThan(2);
     expect(car).toBeLessThan(4.5);
@@ -81,12 +96,13 @@ describe("giving way to the body of crossing traffic, the two placed by hand (G-
 
   // The crossing holds a trolleybus turning for Aleja Andersa for the car (seed 4, 35 s after 8:00); their bodies meet as
   // well. Giving way to it, the car stood as it did, both for good (G-1578: Mełgiewska, a lane held for a minute).
+  // The car 221.5-222 m along Turystyczna's lane, the trolleybus 267.87 m along its own.
   it.each([
-    [221.5, 0],
-    [222, 0],
-    [221.75, 2.02],
-  ])("a car at %f m of Turystyczna, %f m/s, does not give way to a trolleybus the crossing holds for it", (s, v) => {
-    const [car, trolleybus] = allowed(at(2, turystyczna, s, v, "sedan"), at(1, toAndersa, 267.87, 0, "trolleybus"));
+    [2488.196, 298.879, 0],
+    [2487.939, 298.451, 0],
+    [2488.067, 298.665, 2.02],
+  ])("a car at (%f; %f) on Turystyczna, %f m/s, does not give way to a trolleybus the crossing holds for it", (x, z, v) => {
+    const [car, trolleybus] = allowed(at(2, turystyczna(x, z), v, "sedan"), at(1, toAndersa, 0, "trolleybus"));
     expect(trolleybus).toBe(0);
     expect(car).toBe(Infinity);
   });
