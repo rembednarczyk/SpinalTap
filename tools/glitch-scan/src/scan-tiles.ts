@@ -1,3 +1,5 @@
+import { GROUND_PLAN_TABLE } from "../../../packages/sim/src/content/lublin/ground-plan.generated.ts";
+
 /**
  * The scan of some tiles (ADR-0114 E4, part 1): the scan loads the city's tables of a few tiles
  * (`SEKI_MAP_TILES`, `tools/osm-import/src/tiles-install.ts`) and holds the keys of the tiles it
@@ -6,9 +8,11 @@
  *
  * What a scan of tiles loads (`loadTiles`): the targets, the tiles their content reads
  * (`CONTENT_REACH`, ADR-0115 B3c6d1d), the 8 tiles around each (a kind on a target's edge sees its
- * neighbour as the whole scan does) and every tile of the curated districts (`CORE_DISTRICTS`):
+ * neighbour as the whole scan does), every tile of the curated districts (`CORE_DISTRICTS`):
  * their content finds its chunks by place when its modules load (metro pavilions, Alchemia's
- * terraces, the contracts' places), and throws without them. A raw district's import adds no such
+ * terraces, the contracts' places), and throws without them, and the tile of every chunk the
+ * simulation's ground plan names (`PLANNED_CHUNKS`): a world set up over the loaded chunks finds
+ * each deck's chunk among them, and throws without it (G-1609). A raw district's import adds no such
  * module, so its tiles are not core, and a scan of them costs the core and them, whatever the map's area.
  *
  * A key belongs to the tile of its chunk (`chunkTiles`). Keys with no chunk (`poza`, `? …`) belong to
@@ -27,6 +31,13 @@ export const MAP_TILES_ENV = "SEKI_MAP_TILES";
 
 /** The districts of the curated map: their modules read their chunks when they load (always loaded). */
 export const CORE_DISTRICTS: readonly string[] = ["krakowskie", "stare-miasto", "podzamcze", "nabrzeze"];
+
+/**
+ * The chunks of the decks in the simulation's ground plan (`ground-plan.ts`, baked by `pnpm map:bake`):
+ * any `Simulation` over the loaded chunks reads them (always loaded). Read from the plan, not named by
+ * district, so a raw district's import with a bridge or a flight loads its deck's tile alone.
+ */
+export const PLANNED_CHUNKS: readonly string[] = [...new Set(GROUND_PLAN_TABLE.decks.map(([id]) => id))];
 
 /** The map's index as the scan of tiles reads it (`MapTileIndex`). */
 export interface TileIndex {
@@ -72,13 +83,20 @@ export const resolveTiles = (args: readonly string[], index: TileIndex): string[
 };
 
 /** The tiles the scan of `targets` loads, in the index's order (see the head of this file). */
-export const loadTiles = (targets: readonly string[], index: TileIndex, reach: Readonly<Record<string, readonly string[]>>, core: readonly string[] = CORE_DISTRICTS): string[] => {
+export const loadTiles = (
+  targets: readonly string[],
+  index: TileIndex,
+  reach: Readonly<Record<string, readonly string[]>>,
+  core: readonly string[] = CORE_DISTRICTS,
+  planned: readonly string[] = PLANNED_CHUNKS,
+): string[] => {
   const known = new Set(index.tiles.map((t) => t.id));
   const unknown = targets.filter((t) => !known.has(t));
   if (unknown.length > 0) throw new Error(`scan of tiles: no tile ${unknown.join(", ")} in map/index.json`);
   const wanted = new Set(targets.flatMap((t) => [t, ...(reach[t] ?? []), ...ringOf(t)]));
   const isCore = new Set(core);
-  return index.tiles.filter((t) => wanted.has(t.id) || t.chunks.some((c) => isCore.has(districtOf(c.id)))).map((t) => t.id);
+  const isPlanned = new Set(planned);
+  return index.tiles.filter((t) => wanted.has(t.id) || t.chunks.some((c) => isCore.has(districtOf(c.id)) || isPlanned.has(c.id))).map((t) => t.id);
 };
 
 /** What the scan holds to its base: the whole city, or the keys of its targets. */
@@ -96,11 +114,11 @@ const WHOLE: ScanScope = { within: (keys) => new Map(keys), baseAfter: (_base, w
 /**
  * The scope of a scan over the targets, given the tiles its process loaded (none: the whole city).
  * Throws when it loaded too few for the targets (their reach and ring, `loadTiles` without the core):
- * their keys would not be the whole scan's. A curated tile left out throws by itself, in its module or kind.
+ * their keys would not be the whole scan's. A curated or planned tile left out throws by itself, in its module or kind.
  */
 export const scanScope = (targets: readonly string[], loaded: readonly string[], index: TileIndex, reach: Readonly<Record<string, readonly string[]>>): ScanScope => {
   if (targets.length === 0) return WHOLE;
-  const missing = loaded.length === 0 ? [] : loadTiles(targets, index, reach, []).filter((t) => !loaded.includes(t));
+  const missing = loaded.length === 0 ? [] : loadTiles(targets, index, reach, [], []).filter((t) => !loaded.includes(t));
   if (missing.length > 0) throw new Error(`scan of tiles ${targets.join(",")}: tiles ${missing.join(",")} not loaded (${MAP_TILES_ENV}; pnpm scan:tiles sets it)`);
   const tileOf = chunkTiles(index);
   const ours = new Set(targets);

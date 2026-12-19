@@ -13,7 +13,8 @@
 #     generowane (PR je zmienia albo tools/osm-import), złoty hash (PR zmienia packages/sim/src), kontrakty core
 #     (decyzje użytkownika 12.12 i 19.12; czerwony main po scaleniu: od razu revert PR-a);
 #  4. `gh api -X PUT …/pulls/<PR>/merge -f merge_method=squash -f sha=<pełny sha>`;
-#  5. podane worktree agentów: `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
+#  5. podane worktree agentów, tylko te tego PR-a (gałąź PR-a albo czysty HEAD zawarty w head PR-a; inne pominięte
+#     z uwagą na stderr): `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
 #     gałęzi harnessu `worktree-<nazwa katalogu>` i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
 # Wynik (stdout, jedna linia): `merge-pr: PR #<n> scalony squash, sha <sha scalenia> (head <sha>); …`.
 # --dry-run czyta PR, CI i git naprawdę, a scalenie i sprzątanie tylko wypisuje.
@@ -142,6 +143,15 @@ for w in "${wts[@]}"; do
     continue
   fi
   b=$(git -C "$w" symbolic-ref --short -q HEAD || true)
+  # Blokada (13.12, z kopii scal.sh): usuwa tylko worktree tego PR-a: gałąź PR-a albo HEAD zawarty w scalonym
+  # head i bez niezacommitowanych zmian. Inaczej to praca innego agenta.
+  if [ "$b" != "$ref" ]; then
+    whead=$(git -C "$w" rev-parse HEAD)
+    if ! git merge-base --is-ancestor "$whead" "$sha" 2>/dev/null || [ -n "$(git -C "$w" status --porcelain 2>/dev/null)" ]; then
+      warn+=("pomijam $w (gałąź ${b:-odłączona}: nie należy do PR-a #$pr albo ma zmiany)")
+      continue
+    fi
+  fi
   [ -z "$b" ] || [[ " ${branches[*]} " == *" $b "* ]] || branches+=("$b")
   # The harness names the worktree `agent-<id>` and leaves a branch `worktree-agent-<id>` beside the
   # agent's own branch; it goes with the worktree.

@@ -123,10 +123,16 @@ export const scanInputs = (index: TileIndex, root = REPO, code: readonly string[
  * The fingerprint of each tile of the index: the whole part and the parts of the tiles its scan
  * loads (`loadTiles`).
  */
-export const tileFingerprints = (index: TileIndex, reach: Readonly<Record<string, readonly string[]>>, inputs: ScanInputs, core?: readonly string[]): Map<string, string> =>
+export const tileFingerprints = (
+  index: TileIndex,
+  reach: Readonly<Record<string, readonly string[]>>,
+  inputs: ScanInputs,
+  core?: readonly string[],
+  planned?: readonly string[],
+): Map<string, string> =>
   new Map(
     index.tiles.map((t) => {
-      const loaded = loadTiles([t.id], index, reach, core);
+      const loaded = loadTiles([t.id], index, reach, core, planned);
       const parts = [`whole ${inputs.whole}`, ...loaded.map((id) => `t ${id} ${inputs.tiles.get(id) ?? ""}`)];
       return [t.id, digest(parts)] as const;
     }),

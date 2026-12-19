@@ -1,4 +1,4 @@
-# Wspólne kawałki `handoff.sh` i `merge-pr.sh` (ADR-0122 P5). Wczytywany przez `source`, nie uruchamiany.
+# Wspólne kawałki skryptów orkiestratora (`handoff.sh`, `merge-pr.sh`, `ci-wait.sh`, `round.sh`; ADR-0122 P5). Wczytywany przez `source`, nie uruchamiany.
 # Tylko `gh api` REST: GraphQL i `gh pr` w tej sesji nie działają.
 
 # Właściciel i nazwa repo GitHuba: `ORKIESTRACJA_REPO` (test, inne repo) albo adres `origin` katalogu $1.
@@ -55,4 +55,11 @@ check_runs() {
 # Linie z `check_runs` (stdin), które nie są zakończone jednym z wyników $@ (np. `success skipped`).
 ci_zle() {
   awk -F'\t' -v ok=" $* " '!($2 == "completed" && index(ok, " " $3 " ") > 0)'
+}
+
+# Log joba Actions $2 w repo $1 (`ci:wait`, `round`) bez znaczników czasu i kodów ANSI; kod 1, gdy gh api go nie odda.
+job_log() {
+  local log
+  log=$(timeout 60 gh api "repos/$1/actions/jobs/$2/logs" </dev/null 2>/dev/null) || return 1
+  printf '%s\n' "$log" | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //; s/\x1b\[[0-9;]*m//g'
 }

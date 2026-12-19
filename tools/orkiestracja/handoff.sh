@@ -6,8 +6,9 @@
 # Kroki w <worktree> (gałąź agenta):
 #  1. git fetch origin main i, gdy gałąź nie ma origin/main, `git merge origin/main` z wiadomością
 #     „chore: scalenie main do <gałąź>” i stopką; konflikt: scalenie zostaje otwarte (MERGE_MSG ma już
-#     stopkę), lista plików, kod 3; konflikt tylko w wygenerowanym docs/rejestry-indeks.md skrypt rozwiązuje
-#     sam (wersja main, `rej.py index`, commit scalenia z MERGE_MSG) i idzie dalej;
+#     stopkę), lista plików, kod 3; konflikt tylko w plikach generowanych (docs/rejestry-indeks.md,
+#     packages/app/public/map/*) skrypt rozwiązuje sam: wersja main, `rej.py index`, commit scalenia z MERGE_MSG,
+#     przy mapie `seki-heavy pnpm map:przelicz` (ORKIESTRACJA_PRZELICZ zmienia polecenie) i osobny commit ze stopką;
 #  2. `python3 -I tools/rejestry/rej.py index`; zmieniony indeks idzie osobnym commitem ze stopką;
 #  3. `git push -u origin HEAD:<gałąź>`, do 4 ponowień (2, 4, 8, 16 s); odrzucenie (non-fast-forward) bez ponowień;
 #  4. PR przez `gh api repos/<repo>/pulls` (title, head, base=main, body z pliku); otwarty PR tej gałęzi
@@ -16,7 +17,7 @@
 #
 # Stopka (dwie linie atrybucji z instrukcji sesji) nie leży w repo: `--stopka <plik>` albo zmienna
 # ORKIESTRACJA_STOPKA. --dry-run robi kroki lokalne (scalenie, indeks, commity), a push i POST tylko wypisuje.
-# Kody: 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
+# Kody: 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba, 7 map:przelicz.
 # Bez force-push, amend, --no-verify i stash.
 set -euo pipefail
 
@@ -26,9 +27,12 @@ case " $* " in *" --help "*)
 Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
 Użycie: pnpm handoff [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
-Wyjście: scalenie origin/main, gdy gałąź go nie ma, indeks rejestrów, push, PR przez gh api; jedna linia
-  „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne, push i POST tylko wypisuje.
-Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
+Wyjście: scalenie origin/main, gdy gałąź go nie ma (konflikt tylko w indeksie rejestrów albo mapie
+  packages/app/public/map: wersja main, indeks i map:przelicz w osobnym commicie), indeks rejestrów, push, PR
+  przez gh api; jedna linia „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne,
+  push i POST tylko wypisuje.
+Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba,
+  7 map:przelicz.
 POMOC
   exit 0 ;;
 esac
@@ -84,21 +88,46 @@ if ! g merge-base --is-ancestor origin/main HEAD; then
     # Wiadomość bez listy „# Conflicts”, którą `git commit --no-edit` zostawiłby w treści.
     mm=$(cd "$wt" && realpath -m "$(git rev-parse --git-path MERGE_MSG)")
     printf 'chore: scalenie main do %s\n\n%s\n' "$branch" "$stopka" >"$mm"
-    if [ "$conflicts" != docs/rejestry-indeks.md ]; then
+    # Generated files only (user 19.12): the map under packages/app/public/map/ and the register index.
+    other=$(printf '%s\n' "$conflicts" | grep -vE '^(packages/app/public/map/|docs/rejestry-indeks\.md$)' || true)
+    if [ -n "$other" ]; then
       echo "handoff: konflikt przy scaleniu origin/main do $branch, scalenie zostaje otwarte w $wt:" >&2
       printf '%s\n' "$conflicts" | sed 's/^/  /' >&2
       echo "  rozwiąż, git add, git commit --no-edit (wiadomość ze stopką jest w MERGE_MSG), potem ponów handoff" >&2
       exit 3
     fi
-    # Only the generated register index: main's version, regenerated from the merged registers.
-    g checkout -q --theirs -- docs/rejestry-indeks.md
-    if ! (cd "$wt" && python3 -I tools/rejestry/rej.py index >/dev/null); then
-      echo "handoff: rej.py index padł przy konflikcie indeksu; scalenie zostaje otwarte w $wt" >&2
-      exit 4
+    # Main's version of each, then the index regenerated from the merged registers.
+    while IFS= read -r f; do g checkout -q --theirs -- "$f"; g add -- "$f"; done <<<"$conflicts"
+    what=()
+    if grep -qx docs/rejestry-indeks.md <<<"$conflicts"; then
+      if ! (cd "$wt" && python3 -I tools/rejestry/rej.py index >/dev/null); then
+        echo "handoff: rej.py index padł przy konflikcie indeksu; scalenie zostaje otwarte w $wt" >&2
+        exit 4
+      fi
+      g add -- docs/rejestry-indeks.md
+      what+=("indeksu przeliczony")
     fi
-    g add -- docs/rejestry-indeks.md
-    g commit -q --no-edit
-    merged="tak (konflikt indeksu przeliczony)"
+    g commit -q --no-edit --cleanup=strip
+    # Map files from main beside the branch's own changes: the map is recomputed and committed apart.
+    if grep -q '^packages/app/public/map/' <<<"$conflicts"; then
+      heavy=${SEKI_HEAVY:-/home/user/bin/seki-heavy}
+      [ -x "$heavy" ] || heavy="bash tools/heavy.sh"
+      przelicz=${ORKIESTRACJA_PRZELICZ:-$heavy pnpm map:przelicz}
+      echo "handoff: konflikt w mapie, wersja main; przeliczam: $przelicz" >&2
+      if ! (cd "$wt" && $przelicz >&2); then
+        echo "handoff: map:przelicz padł w $wt (scalenie main zrobione, mapa nieprzeliczona)" >&2
+        exit 7
+      fi
+      g add -u
+      g add -A -- packages/app/public/map
+      if ! g diff --cached --quiet; then
+        g commit -q -m "chore(map): przeliczenie mapy po scaleniu main" -m "$stopka"
+        what+=("mapy z main, przeliczona")
+      else
+        what+=("mapy z main, przeliczenie bez zmian")
+      fi
+    fi
+    merged="tak (konflikt $(printf '%s, ' "${what[@]}" | sed 's/, $//'))"
   else
     merged="tak"
   fi
