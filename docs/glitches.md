@@ -5105,6 +5105,126 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-1700 Części modeli sceny car-wash wiszą w powietrzu (dług G-1517, 38 poz.)
+- Ważność: S3 · Zasięg: scena car-wash, 38 części, zawis do 535.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1701 Części modeli sceny pavilion-roof wiszą w powietrzu (dług G-1517, 14 poz.)
+- Ważność: S3 · Zasięg: scena pavilion-roof, 14 części, zawis do 521.5 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1702 Części modeli sceny grodzka wiszą w powietrzu (dług G-1517, 9 poz.)
+- Ważność: S3 · Zasięg: scena grodzka, 9 części, zawis do 460.5 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1703 Części modeli sceny koi-back wiszą w powietrzu (dług G-1517, 16 poz.)
+- Ważność: S3 · Zasięg: scena koi-back, 16 części, zawis do 268.2 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1704 Części modeli sceny hebi-bulbs wiszą w powietrzu (dług G-1517, 2 poz.)
+- Ważność: S3 · Zasięg: scena hebi-bulbs, 2 części, zawis do 247.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1705 Części modeli sceny po-farze wiszą w powietrzu (dług G-1517, 11 poz.)
+- Ważność: S3 · Zasięg: scena po-farze, 11 części, zawis do 247.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1706 Części modeli sceny brama wiszą w powietrzu (dług G-1517, 18 poz.)
+- Ważność: S3 · Zasięg: scena brama, 18 części, zawis do 225.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1707 Części modeli sceny rynek wiszą w powietrzu (dług G-1517, 21 poz.)
+- Ważność: S3 · Zasięg: scena rynek, 21 części, zawis do 184.2 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1708 Części modeli sceny t1 wiszą w powietrzu (dług G-1517, 3 poz.)
+- Ważność: S3 · Zasięg: scena t1, 3 części, zawis do 170.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1709 Części modeli sceny plac-litewski wiszą w powietrzu (dług G-1517, 54 poz.)
+- Ważność: S3 · Zasięg: scena plac-litewski, 54 części, zawis do 160.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1710 Części modeli sceny capsule wiszą w powietrzu (dług G-1517, 2 poz.)
+- Ważność: S3 · Zasięg: scena capsule, 2 części, zawis do 158.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1711 Części modeli sceny katedralny wiszą w powietrzu (dług G-1517, 10 poz.)
+- Ważność: S3 · Zasięg: scena katedralny, 10 części, zawis do 138.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1712 Części modeli sceny clinic wiszą w powietrzu (dług G-1517, 6 poz.)
+- Ważność: S3 · Zasięg: scena clinic, 6 części, zawis do 105.5 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1713 Części modeli sceny koi wiszą w powietrzu (dług G-1517, 1 poz.)
+- Ważność: S3 · Zasięg: scena koi, 1 części, zawis do 90.2 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1714 Części modeli sceny dworzec wiszą w powietrzu (dług G-1517, 1 poz.)
+- Ważność: S3 · Zasięg: scena dworzec, 1 części, zawis do 80.3 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1715 Części modeli sceny deptak wiszą w powietrzu (dług G-1517, 3 poz.)
+- Ważność: S3 · Zasięg: scena deptak, 3 części, zawis do 78.9 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1716 Części modeli sceny targ-market wiszą w powietrzu (dług G-1517, 2 poz.)
+- Ważność: S3 · Zasięg: scena targ-market, 2 części, zawis do 71.0 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1717 Części modeli sceny w3-outside wiszą w powietrzu (dług G-1517, 8 poz.)
+- Ważność: S3 · Zasięg: scena w3-outside, 8 części, zawis do 58.8 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1718 Części modeli sceny t2 wiszą w powietrzu (dług G-1517, 1 poz.)
+- Ważność: S4 · Zasięg: scena t2, 1 części, zawis do 4.9 cm
+- Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: . Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1719 Test części liczy zawis nad strukturą rysowaną bez bryły (fałszywe pozycje długu G-1517)
+- Ważność: S4 · Zasięg: scene-models-parts.test.ts; ok. 31 pozycji (rd-cw-gantry, rd-cw-tubes na suwnicy i daszku myjni)
+- Opis: Test szuka podparcia w bryłach kolizyjnych i bruku; części stojące na rysowanych strukturach bez bryły (suwnica i daszek myjni) wychodzą jako zawis. Klasa narzędzia: test powinien widzieć podparcie od rysowanej geometrii innej części modelu albo struktura powinna dostać bryłę. Oznaczenie bez_bryly_nad w TSV jest przybliżeniem po modelu, nie pomiarem.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
