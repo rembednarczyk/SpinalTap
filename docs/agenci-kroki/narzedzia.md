@@ -50,7 +50,8 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm ci:wait`: pnpm ci:wait: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
 - `pnpm status`: pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
 - `pnpm registry-commit`: Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkiestratora.
-- `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum jego glitchy w gałęzi rejestru i lista PR-ów do odświeżenia main (ADR-0122 P24).
+- `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum jego glitchy, dziennik nocy, mapy, odświeżenie main i tablica (ADR-0122 P24).
+- `pnpm round`: pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI na main, padnięte joby i testy).
 - `pnpm car:probe`: Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
 - `pnpm seki-cache`: pnpm seki-cache: pokazuje pamięć wyników ciężkich narzędzi (car:probe, reach:equal i lublin:pomiary, hashes:check) i ją czyści.
 - `pnpm mutate`: Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
@@ -534,14 +535,32 @@ Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
 ## pnpm after-merge
 
 ```text
-Po weryfikacji: scalenie PR-a, archiwum jego glitchy w gałęzi rejestru i lista PR-ów do odświeżenia main (ADR-0122 P24).
-Użycie: pnpm after-merge [--dry-run] [--refresh] [--registry <worktree>] [--map <plik>] [--stopka <plik>]
-  [--stan <plik>] <PR> [<worktree agenta>...] [G-NNN...]
-Wejście: jak merge-pr; G-NNN wymaga --registry (worktree gałęzi rejestru) i stopki (--stopka albo
-  ORKIESTRACJA_STOPKA); --map: linie „PR|worktree|plik-opisu.md” otwartych PR-ów orkiestratora.
-Wyjście: do 10 linii: wynik merge-pr, linia rejestru („<sha> G-<n>”), a gdy scalony PR dotykał packages/,
-  otwarte PR-y z mapy z gotową komendą „pnpm handoff …” (z --refresh: handoff wykonany, jego linia).
-Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh.
+Po weryfikacji: scalenie PR-a, archiwum jego glitchy, dziennik nocy, mapy, odświeżenie main i tablica (ADR-0122 P24).
+Użycie: pnpm after-merge [--dry-run] [--refresh] [--registry <worktree>] [--map <plik>]... [--stopka <plik>]
+  [--stan <plik>] [--no-auto-g] [--board] [--out <katalog>] <PR> [<worktree agenta>...] [G-NNN...]
+Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z tytułu i opisu PR-a do pierwszego „## ”, obecne
+  w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo ORKIESTRACJA_STOPKA);
+  --map (można kilka): linie „PR|worktree|plik-opisu.md” otwartych PR-ów, scalony PR znika z każdej mapy.
+Wyjście: do 10 linii: wynik merge-pr, linia rejestru („<sha> G-<n>”), wpis nocy (night.sh, gdy tryb włączony),
+  przy packages/ PR-y z map z komendą „pnpm handoff …” (z --refresh: wykonany), z --board liczba zapisów
+  tablicy i plik batcha JSON (--out albo katalog stanu tablicy). --dry-run niczego poza merge-pr --dry-run
+  nie zmienia (tablica na kopii stanu). Przy błędzie na stderr „zostało: <kroki>”.
+Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
+  9 noc albo tablica.
+```
+
+## pnpm round
+
+```text
+pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI na main, padnięte joby i testy).
+Składnia: pnpm round [--out <plik>]
+Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
+          main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
+Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), liczby PR-ów, przy czerwonym main i każdym
+          czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
+          z logu, PR-y w toku, zielone i scalalne PR-y od najstarszego. --out <plik>: pełny wynik z blokiem
+          pnpm status. Niczego nie uruchamia ani nie ponawia.
+Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 ```
 
 ## pnpm car:probe

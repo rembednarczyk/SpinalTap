@@ -2,6 +2,21 @@
 
 Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). ADR-0122 P5, P6, P9, P10, P23 i P24 (nazwy angielskie od zmiany 17.12). Skrypty: `tools/orkiestracja/`, opis kroków w ich nagłówkach i w `--help`.
 
+## Reguła rundy i scalenia (19.12)
+Obsługa brała ok. 500 z 1270 wywołań głównej sesji (pomiar 19.12). Dlatego:
+- runda zaczyna się od `pnpm round --out <scratchpad>/runda.md` (jedno wywołanie zamiast status, CI main i logów);
+- oddanie pracy agenta to `pnpm handoff`, scalenie to `pnpm after-merge --registry <worktree rejestru> --map <mapa>… --stopka <plik> --board <PR> <worktree agenta>`, nie `merge-pr` z ręcznymi krokami (archiwum G, mapy, dziennik nocy, tablica);
+- skrypty wołasz z checkoutu (`pnpm …`); kopie skryptów w scratchpadzie są wycofane.
+
+## Przegląd rundy: `pnpm round`
+```
+pnpm round [--out <plik>]
+```
+- Tylko odczyt: niczego nie uruchamia ani nie ponawia. Stdout do 20 linii, `--out` dostaje całość z blokiem `pnpm status`.
+- Linie: CI na main (ostatni przebieg `ci.yml`, a gdy jest w toku, także ostatni zakończony), liczby PR-ów, dla czerwonego main i każdego czerwonego PR-a padnięte joby (`job <id> run <id> próba <n> ponów: tak|nie`) z do 3 tytułami padniętych testów z logu, PR-y w toku, zielone i scalalne od najstarszego.
+- `ponów: tak` znaczy: przebieg zakończony i pierwsza próba. Ponowienie (rerun) to decyzja orkiestratora, nie skryptu.
+- Kod 6: błąd `gh api`, na stderr `zostało: <kroki>`.
+
 ## Po raporcie agenta: `pnpm handoff`
 ```
 ORKIESTRACJA_STOPKA="$(printf 'Co-Authored-By: …\nClaude-Session: …')" pnpm handoff [--dry-run] <worktree> "<tytuł PR>" <plik-opisu>
@@ -13,7 +28,7 @@ ORKIESTRACJA_STOPKA="$(printf 'Co-Authored-By: …\nClaude-Session: …')" pnpm 
 - `--dry-run` scala i commituje lokalnie, a push i założenie PR-a tylko wypisuje.
 - Konflikt tylko w `docs/rejestry-indeks.md` skrypt rozwiązuje sam: wersja main, `rej.py index`, commit scalenia ze stopką. Wynik mówi wtedy `scalenie main: tak (konflikt indeksu przeliczony)`.
 
-## Po weryfikacji: `pnpm merge-pr`
+## Po weryfikacji: `pnpm merge-pr` (wołany przez `after-merge`)
 ```
 pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
 ```
@@ -51,11 +66,15 @@ cd <worktree gałęzi rejestru> && pnpm registry-commit [--dry-run] [--stopka <p
 
 ## Po weryfikacji, wszystko naraz: `pnpm after-merge`
 ```
-pnpm after-merge [--refresh] [--registry <worktree rejestru>] [--map <plik mapy>] [--stopka <plik>] <PR> <worktree agenta> [G-NNN...]
+pnpm after-merge [--dry-run] [--refresh] [--registry <worktree rejestru>] [--map <plik mapy>]... [--stopka <plik>]
+  [--no-auto-g] [--board] [--out <katalog>] <PR> <worktree agenta> [G-NNN...]
 ```
-- Woła `merge-pr` (jego kody błędu kończą skrypt), potem w worktree rejestru `rej.py g-archive G-NNN <PR>` dla każdego podanego G i `registry-commit`. Kod 7: krok rejestru padł po scaleniu.
-- Gdy scalony PR dotykał `packages/`, wypisuje otwarte PR-y z mapy (linie `PR|worktree|plik-opisu.md`: worktree względem `.claude/worktrees` głównego checkoutu, opis względem katalogu mapy) z gotową komendą `pnpm handoff`. Z `--refresh` sam robi `handoff` dla każdego i pokazuje jego linię; nieudany daje kod 8. PR bez `packages/` kończy się linią „main do innych PR-ów niepotrzebny”.
-- Wynik do 10 linii. `--dry-run` przekazuje `--dry-run` do `merge-pr`, a rejestr i odświeżanie tylko opisuje.
+- Woła `merge-pr` (jego kody błędu kończą skrypt). Potem scalony PR znika z każdej mapy (`--map` można podać kilka razy), a w worktree rejestru idzie `rej.py g-archive G-NNN <PR>` dla każdego G i `registry-commit`. Kod 7: krok rejestru padł po scaleniu.
+- Bez podanych G-NNN, z `--registry`: G z tytułu PR-a i pierwszej sekcji opisu (do pierwszego „## ”), tylko te z wpisem w `docs/glitches.md` rejestru. Pozostałe linia rejestru wymienia jako pominięte. Podane G mają pierwszeństwo, `--no-auto-g` wyłącza odczyt.
+- Z `--registry`, gdy jest `tools/orkiestracja/night.sh` i tryb nocny włączony: `night.sh --log "Scalone #<PR> (G-…)"`. Brak skryptu albo trybu to linia „pominięto” na stderr.
+- Gdy scalony PR dotykał `packages/`, wypisuje otwarte PR-y ze wszystkich map (linie `PR|worktree|plik-opisu.md`: worktree względem `.claude/worktrees` głównego checkoutu, opis względem katalogu mapy) z gotową komendą `pnpm handoff`. Z `--refresh` sam robi `handoff` dla każdego i pokazuje jego linię; nieudany daje kod 8. PR bez `packages/` kończy się linią „main do innych PR-ów niepotrzebny”.
+- `--board` na końcu: `refresh-board.py plan` w worktree rejestru. Jedna linia z liczbą zapisów i plikami `board-batch-<i>.json` (w `--out` albo w katalogu stanu tablicy) do ArtifactData `batch`, po udanym `refresh-board.py confirm`. Kod 9: noc albo tablica.
+- Przy pierwszym błędzie stop, a na stderr `zostało: <kroki>`. Wynik do 10 linii. `--dry-run` przekazuje `--dry-run` do `merge-pr`, mapy, rejestr i noc tylko opisuje, a tablicę liczy na kopii stanu w katalogu tymczasowym.
 
 ## Dziennik kontekstu (hook `SubagentStop`)
 Po każdym agencie hook dopisuje jedną linię do `~/.claude/kontekst-dziennik.md`: agent, typ, czytane na starcie wobec budżetu, tury, tokeny, linia `Kontekst: …`, opis. Zamiast `pnpm kontekst <agentId>` czytasz ostatnią linię (`tail -n 1`). Linię inną niż `Kontekst: w normie` przepisujesz jak dotąd (`docs/agenci-kroki/kontekst.md`). Linia z `błąd sondy` oznacza, że trzeba puścić `pnpm kontekst` ręcznie.
