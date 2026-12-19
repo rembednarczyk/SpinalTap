@@ -1,10 +1,10 @@
 import type { ContractSiteId, Vec3 } from "@seki/core";
-import { M0_TARGET_KEY, M0_TARGET_TAG, roomDetailShape } from "@seki/core";
+import { M0_TARGET_KEY, M0_TARGET_TAG } from "@seki/core";
 import { KANAL_CONTRACT_SITE_SPAWNS } from "./district-kanal";
 import { type RoofStash, TARG_CONTRACT_SITE_FACING, TARG_CONTRACT_SITE_SPAWNS } from "./alchemia/market";
 import { CAR_WASH_PROPS } from "./district-car-wash";
 import { KOI_BACK_PROPS, KOI_KITCHEN_VENT } from "./koi-back";
-import { BAY_DRAIN, CAR_WASH_DETAIL, COURIER_SPOT } from "./car-wash-detail";
+import { BAY_DRAIN, COURIER_SPOT } from "./car-wash-detail";
 import { BOOTH_STEAM } from "./brama-detail";
 import { W3_CONTRACT_SITE_SPAWNS } from "./tessen-w3";
 import {
@@ -23,7 +23,7 @@ import {
 } from "./builders";
 import { BARMAN_SPAWN, CLINIC_WAKE_SPOT, CLINIC_WAKE_YAW, FIXER_BAR_SPAWN, KOI_BACK_ROOM_PROPS, KOI_REGULAR_SPAWNS, MORI_SPAWN, S7_INTERIORS } from "./interiors";
 import { CAR_WASH_PLACE } from "./lublin/sites";
-import { ground, groundY, onPaving } from "./lublin/terrain";
+import { ground, groundY, onPaving, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyHeight } from "./lazy";
 
 /**
@@ -122,13 +122,10 @@ export const DISTRICT_M0_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...wreckNight(),
 ]);
 
-/**
- * The bay's drain on its wet floor (`rd-cw-bay`), which lies on the drawn paving over the ground (G-1490, G-1494), laid on
- * it over the bay's footprint (G-1517): the steam from the floor's drain at its foot.
- */
+/** The bay's drain on its wet floor (`rd-cw-bay`), which lies on the drawn paving over the ground (G-1490, G-1494, G-1517). */
 const bayDrain = (): Vec3 => {
   const [x, z] = [CAR_WASH_PLACE.x + BAY_DRAIN.x, CAR_WASH_PLACE.z + BAY_DRAIN.z];
-  return lazyHeight(x, z, () => CAR_WASH_DETAIL.find((i) => i.prop === "room-detail" && i.variant === roomDetailShape("rd-cw-bay"))!.y);
+  return lazyHeight(x, z, () => surfaceY(x, z));
 };
 
 /**

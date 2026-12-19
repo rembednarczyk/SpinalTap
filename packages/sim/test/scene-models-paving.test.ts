@@ -7,6 +7,7 @@ import { ROOM_DETAILS } from "../src/content/room-detail-scenery";
 import { WORLD_CHUNKS, distanceToRect } from "../src/content/world-map";
 import { turnLocal } from "../src/content/lublin/furniture";
 import { groundY, laidPlane, surfaceY } from "../src/content/lublin/terrain";
+import { onDrawnPaving } from "../src/content/laid-detail";
 import { W3_Y } from "../src/content/tessen-w3/site";
 import { edgeDistance, makePrism, prismsAt } from "../src/world/prism";
 
@@ -84,6 +85,14 @@ const SINK = 0.02;
 
 /** How deep any model of a scene out of doors may stand in the drawn paving (m): a millimetre, the file's rounding and the float's. */
 const ON_PAVING = 0.001;
+/** A model's foot in its file: its vertices this low over its origin stand on what it stands on (m). */
+const FOOT = 0.005;
+/**
+ * How high a laid model's foot may hang over the drawn paving under it (m): a plane over a bent pad or past a kerb's step
+ * lifts it off there (G-1517, the verifier's round 1: the car wash's bay floor 12 cm over its pad, the Brama's booth 17
+ * cm over the carriageway past its kerb).
+ */
+const HANG = 0.03;
 
 /**
  * G-1517: the scenes whose models stand indoors, in a room of `INTERIORS` or under the ground (deeper than `UNDERGROUND`
@@ -99,11 +108,18 @@ const INDOORS: ReadonlySet<string> = new Set([
   ...["metro-shinsekai-A", "metro-kanal-A", "metro-targ-A", "metro-doki-A"],
 ]);
 /**
- * Out of doors but off this rule: Plac Zamkowy's blanket of goods (G-1503, G-1507), its cloth laid on the paving and held
- * by its own test (`plac-zamkowy-blanket`), the butts and the cup round the cloth off its footprint 1-5 mm under the
- * paving where the square bends; a footprint over them hangs the cloth's middle 8.3 cm on stall 752.4,281.1 (a finding of G-1517's).
+ * Out of doors, held to a looser depth (m): Plac Zamkowy's blanket of goods (G-1503, G-1507), its cloth laid on the paving
+ * and held by its own test (`plac-zamkowy-blanket`), the butts and the cup round the cloth off its footprint 1-5 mm under
+ * the paving where the square bends; a footprint over them hangs the cloth's middle 8.3 cm on stall 752.4,281.1 (a
+ * finding of G-1517's).
  */
-const OFF_RULE: ReadonlySet<string> = new Set(["plac-zamkowy/rd-pz-blanket"]);
+const OFF_RULE: ReadonlyMap<string, number> = new Map([["plac-zamkowy/rd-pz-blanket", 0.006]]);
+/** The laid models whose foot may hang higher over the paving than `HANG`, and how high (m), each with its reason. */
+const HANG_OFF: ReadonlyMap<string, number> = new Map([
+  // The blanket's cloth bridges a paving's edge 8 cm high on three stalls of the sloping square (G-1507, its middle held
+  // to 8 cm by `plac-zamkowy-blanket`), the butts round it the same: a cloth lies over a kerb, it does not fold into it.
+  ["plac-zamkowy/rd-pz-blanket", 0.09],
+]);
 /** How far under the ground a model's foot stands in a room dug under it (m): a cellar's step, not a dip of the street. */
 const UNDERGROUND = 0.3;
 
@@ -168,21 +184,24 @@ const overSolid = (x: number, z: number, y: number, margin: number): boolean =>
  * the renderer places them (`roomDetailXform`: turned by its yaw, sheared along `laidPlane` where its shape is `laid` and it rests on that plane).
  * A vertex in a solid's prism (to a centimetre off its footprint: a wall's face, a block's edge) is the solid's.
  */
-const sunkOffSolid = (i: StreetPropItem, v: Float32Array): { depth: number; at: string } => {
-  const laid = ROOM_DETAIL_SHAPES[i.variant]!.laid;
+const sunkOffSolid = (i: StreetPropItem, v: Float32Array): { depth: number; at: string; hang: number; hangAt: string } => {
+  const { laid, draped } = ROOM_DETAIL_SHAPES[i.variant]!;
   const { gx, gz } = (laid && laidPlane(i.x, i.y, i.z, i.yaw, laid)) || { gx: 0, gz: 0 };
+  const drape = draped === true && onDrawnPaving(i.x, i.y, i.z);
   const solids = WORLD_CHUNKS.filter((c) => distanceToRect(i.x, i.z, c.bounds) <= 32)
     .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
     .filter((p) => p.solid)
     .flatMap(prismsOf)
     .filter((q) => edgeDistance(q, i.x, i.z) < 8);
-  let worst = { depth: -Infinity, at: "" };
+  const worst = { depth: -Infinity, at: "", hang: -Infinity, hangAt: "" };
   for (let k = 0; k < v.length; k += 3) {
     const d = turnLocal(i.yaw, v[k]!, v[k + 2]!);
-    const [x, y, z] = [i.x + d.x, i.y + v[k + 1]! + gx * d.x + gz * d.z, i.z + d.z];
+    const [x, z] = [i.x + d.x, i.z + d.z];
+    const y = drape ? surfaceY(x, z) + v[k + 1]! : i.y + v[k + 1]! + gx * d.x + gz * d.z;
     if (solids.some((q) => edgeDistance(q, x, z) <= 0.01 && q.bottom <= y + 0.05 && q.top >= y)) continue;
-    const depth = surfaceY(x, z) - y;
-    if (depth > worst.depth) worst = { depth, at: `${v[k]!.toFixed(2)},${v[k + 1]!.toFixed(2)},${v[k + 2]!.toFixed(2)}` };
+    const [depth, at] = [surfaceY(x, z) - y, `${v[k]!.toFixed(2)},${v[k + 1]!.toFixed(2)},${v[k + 2]!.toFixed(2)}`];
+    if (depth > worst.depth) Object.assign(worst, { depth, at });
+    if (v[k + 1]! <= FOOT && -depth > worst.hang) Object.assign(worst, { hang: -depth, hangAt: at });
   }
   return worst;
 };
@@ -229,14 +248,19 @@ describe("the scenes' models on the paving (G-1490, G-1492, G-1501)", () => {
     const models = ROOM_DETAILS.filter((r) => !OFFICE.has(r.name)).flatMap((r) =>
       r.items.filter((i) => i.prop === "room-detail" && !onFloor(i.x, i.z)).map((i) => ({ scene: r.name, name: `${r.name}/${keyOf(i)}`, i })),
     );
-    const out = models.filter(({ name, i }) => !HUNG.has(name) && !OFF_RULE.has(name) && !indoors(i));
+    const out = models.filter(({ name, i }) => !HUNG.has(name) && !indoors(i));
     const vertices = modelVertices(new Set(out.map(({ i }) => keyOf(i))));
-    const sunk = out.flatMap(({ name, i }) => {
-      const { depth, at } = sunkOffSolid(i, vertices.get(keyOf(i))!);
-      return depth > ON_PAVING ? [`${name} at ${i.x.toFixed(2)},${i.z.toFixed(2)}: ${(depth * 100).toFixed(1)} cm under the paving at ${at}`] : [];
-    });
+    const placed = out.map(({ name, i }) => ({ name, i, ...sunkOffSolid(i, vertices.get(keyOf(i))!) }));
+    const where = (name: string, i: StreetPropItem) => `${name} at ${i.x.toFixed(2)},${i.z.toFixed(2)}`;
+    const sunk = placed.filter((m) => m.depth > (OFF_RULE.get(m.name) ?? ON_PAVING)).map((m) => `${where(m.name, m.i)}: ${(m.depth * 100).toFixed(1)} cm under the paving at ${m.at}`);
+    const onIt = (i: StreetPropItem): boolean => {
+      const { laid, draped } = ROOM_DETAIL_SHAPES[i.variant]!;
+      return laid ? laidPlane(i.x, i.y, i.z, i.yaw, laid) !== null : draped === true && onDrawnPaving(i.x, i.y, i.z);
+    };
+    const laid = placed.filter(({ i }) => onIt(i));
+    const hung = laid.filter((m) => m.hang > (HANG_OFF.get(m.name) ?? HANG)).map((m) => `${where(m.name, m.i)}: its foot ${(m.hang * 100).toFixed(1)} cm over the paving at ${m.hangAt}`);
     const inside = [...new Set(models.filter(({ i }) => indoors(i)).map(({ scene }) => scene))];
-    expect({ sunk, outdoors: inside.filter((s) => !INDOORS.has(s)) }).toEqual({ sunk: [], outdoors: [] });
+    expect({ sunk, hung, outdoors: inside.filter((s) => !INDOORS.has(s)) }).toEqual({ sunk: [], hung: [], outdoors: [] });
     expect(out.length).toBeGreaterThan(300);
   });
 

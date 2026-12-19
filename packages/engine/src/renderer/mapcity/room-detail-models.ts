@@ -1,5 +1,5 @@
 import { ROOM_DETAIL_SHAPES, type RoomDetailShape } from "@seki/core";
-import { laidPlane } from "@seki/sim";
+import { laidPlane, onDrawnPaving, surfaceY } from "@seki/sim";
 import type { RenderQuality } from "../../npr/quality";
 import { type CityProps, type PropXform, addPropToSink } from "../city-props";
 import type { MeshSink } from "../mesh-sink";
@@ -32,5 +32,14 @@ export const bakeRoomDetail = (sink: MeshSink, props: CityProps | null, p: World
   const shape = ROOM_DETAIL_SHAPES[p.shape];
   if (!shape || (quality === "low" && shape.fine)) return;
   const model = props ? props.models.get(quality === "low" && shape.lod ? shape.lod : shape.key) : undefined;
-  if (model) addPropToSink(sink, props!, model, roomDetailXform(p, shape));
+  if (!model) return;
+  const base = sink.vertexCount;
+  addPropToSink(sink, props!, model, roomDetailXform(p, shape));
+  if (shape.draped && onDrawnPaving(p.x, p.y, p.z)) drape(sink, base, p.y);
+};
+
+/** A draped floor's vertices from `base` on (`draped`, G-1517): each on the surface drawn under it, by its height over the foot at `foot`. */
+const drape = (sink: MeshSink, base: number, foot: number): void => {
+  const at = sink.positions;
+  for (let k = 3 * base; k < at.length; k += 3) at[k + 1] = at[k + 1]! - foot + surfaceY(at[k]!, at[k + 2]!);
 };

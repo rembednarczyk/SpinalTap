@@ -188,13 +188,18 @@ def bay_floor():
     bay where the hot water steams, foam slumped off the car round its wheels, a puddle with an oil sheen, tyre tracks
     darker with wet (§15: water where it has a source) (7 x 0.01 x 5.4)."""
     m = Model('rd-cw-bay')
-    m.box(-0.2, 0.2, 0.0, 0.004, -2.6, 2.6, 'metal')
-    m.box(-0.16, 0.16, 0.004, 0.005, -2.55, 2.55, 'dark')
+    # The grate's frame and slot in 0.2 m lengths, the tracks below in 0.4 m ones: the floor is draped over the pad
+    # vertex by vertex (`draped`, G-1517), which bends 10 cm across the bay, and a piece bends only at its ends.
+    for k in range(26):
+        z = -2.6 + k * 0.2
+        m.box(-0.2, 0.2, 0.0, 0.004, z, z + 0.2, 'metal')
+        m.box(-0.16, 0.16, 0.004, 0.005, max(-2.55, z), min(2.55, z + 0.2), 'dark')
     for k in range(26):
         z = -2.5 + k * 0.2
         m.box(-0.16, 0.16, 0.004, 0.01, z - 0.015, z + 0.015, 'metal')
     for s in (-1, 1):
-        m.box(-1.0, 6.2, 0.0, 0.002, s * 0.75 - 0.12, s * 0.75 + 0.12, 'glass-dark')
+        for k in range(18):
+            m.box(-1.0 + 0.4 * k, -0.6 + 0.4 * k, 0.0, 0.002, s * 0.75 - 0.12, s * 0.75 + 0.12, 'glass-dark')
     for k in range(14):
         x = 0.8 + 5.0 * hashf(k, 1.0)
         z = (1.0 if k % 2 else -1.0) * (0.8 + 0.5 * hashf(k, 2.0))

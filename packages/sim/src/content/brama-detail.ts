@@ -122,7 +122,8 @@ const lantern = (t: number, side: 1 | -1): StreetPropItem => {
 };
 
 const scanner = inPassage(SCANNER_AT);
-const booth = atBooth(1.6, -0.2);
+// Out on the forecourt's sidewalk whole, not over the carriageway past its kerb, where it hung 16 cm (G-1517).
+const booth = atBooth(1.6, 0.75);
 /** The neon's transformer on the annex's west front north of the passage (the wall from (460.5, -90.2) to (461.6, -92.5)). */
 const NEON_BOX = { x: 460.96, z: -91.39, yaw: Math.atan2(-0.902, -0.431) } as const;
 
