@@ -282,7 +282,8 @@ test.describe("the cars' headlights at night, one game", () => {
       s.step(5);
       const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
       s.wait((22 * 60 - (h * 60 + m) + 1440) % 1440);
-      // The traffic comes in round the player and drives a while; each step's frame moves the sensors on.
+      // The traffic comes in round the player and drives a while; each step's frame moves the sensors on and builds the
+      // detail of the cells round the player (two a frame, `NEAR_BUILDS_PER_FRAME`): without them the shot waited 9 frames more.
       for (let i = 0; i < 6; i++) {
         s.step(30);
         await frames(1);
@@ -295,12 +296,12 @@ test.describe("the cars' headlights at night, one game", () => {
       s.view({ x: car.x + fx * 16 + fz * 3, y: car.y + 3.2, z: car.z + fz * 16 - fx * 3 }, { x: car.x + fx * 4, y: car.y + 0.6, z: car.z + fz * 4 });
       const from = s.frames!();
       while (!(s.frames!() > from && s.citySettled())) await frame();
-      await frames(2);
-      const png = s.capture!();
-      // The frame's cost on this machine (SwiftShader: the rasteriser runs on the CPU, so the beams' fill shows), over 20 frames.
+      // The frame's cost on this machine (SwiftShader: the rasteriser runs on the CPU, so the beams' fill shows), over the
+      // two frames before the shot: 20 more after it took some 30 s of the 90 and ran the test out of time in CI.
       const t0 = performance.now();
-      await frames(20);
-      return { png, perf: s.perf(), cars: moving.length, frameMs: Math.round(((performance.now() - t0) / 20) * 10) / 10 };
+      await frames(2);
+      const frameMs = Math.round(((performance.now() - t0) / 2) * 10) / 10;
+      return { png: s.capture!(), perf: s.perf(), cars: moving.length, frameMs };
     });
     expect(shot).not.toBeNull();
     record("noc-ruch", { ...shot!.perf, cars: shot!.cars, frameMs: shot!.frameMs });
