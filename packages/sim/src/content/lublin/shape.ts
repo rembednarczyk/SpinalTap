@@ -256,6 +256,13 @@ const TOP_UNDER_FOOT = 0.1;
  * of it 3.4 m off the flight (G-236). It divides the import's 5 and 10 m cells.
  */
 export const FLIGHT_CELL = 2.5;
+/**
+ * The cell of a grid under a flight's ramp (m). A landing 1.6 m up on a point of the 2.5 m grid by
+ * its band's edge lifted the ground 2.08 m off the band by 0.089 m (Chopina's steps w745330762 to
+ * the District Court, G-1544); on 1.25 m a point the ramp moves reaches a cell's diagonal, 1.77 m,
+ * short of the 2 m the ground beside a flight keeps. As `BREAK_CELL`; the steep ways keep 2.5 m.
+ */
+export const STEPS_CELL = 1.25;
 
 /**
  * Ramps along the flights of steps whose map `incline` the terrain contradicts (G-236): the NMT
@@ -316,12 +323,12 @@ export const refineGrid = (g: TerrainGrid, cell: number): TerrainGrid => {
   return { originX: g.originX, originZ: g.originZ, cell, cols, rows, heights };
 };
 
-/** The grid refined to `FLIGHT_CELL` when the band of one of `ramps` (flights' ramps), grown by a cell, reaches over it; else as it is. */
-export const flightGrid = (g: TerrainGrid, ramps: readonly Ramp[]): TerrainGrid => {
+/** The grid refined to `cell` (the flights' `STEPS_CELL`, the steep ways' `FLIGHT_CELL`) when the band of one of `ramps`, grown by a cell, reaches over it; else as it is. */
+export const flightGrid = (g: TerrainGrid, ramps: readonly Ramp[], cell = FLIGHT_CELL): TerrainGrid => {
   const [maxX, maxZ] = [g.originX + (g.cols - 1) * g.cell, g.originZ + (g.rows - 1) * g.cell];
   const reaches = (p: Ramp) => {
     const m = p.width / 2 + p.blend + g.cell;
     return Math.min(p.a.x, p.b.x) - m <= maxX && Math.max(p.a.x, p.b.x) + m >= g.originX && Math.min(p.a.z, p.b.z) - m <= maxZ && Math.max(p.a.z, p.b.z) + m >= g.originZ;
   };
-  return ramps.some(reaches) ? refineGrid(g, FLIGHT_CELL) : g;
+  return ramps.some(reaches) ? refineGrid(g, cell) : g;
 };

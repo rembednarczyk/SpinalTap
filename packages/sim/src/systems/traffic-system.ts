@@ -261,18 +261,35 @@ const queuedBehind = (o: Vehicle, self: Vehicle): boolean => {
  * its way in the lane beside, where one of the two turns out across the other. The one `goesFirst`
  * does not choose waits short of where they meet.
  */
-const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false, theirs = reachOf(o)): void => {
+const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false, theirs = reachOf(o), waits: () => boolean = () => false): void => {
   const met = bodiesMeet(self, reach, o, theirs);
   if (!met || goesFirst(self, met.a, o, met.b)) return;
   // One queued behind it that stops short of where their bodies meet (braking as `drive` does) waits for it to move
   // on: waiting for that one as well, both stood (G-999). One that would still drive into that place does not (G-744).
   if (queued && met.b > 0 && (o.vehicle.v * o.vehicle.v) / (3 * BRAKE) < met.b) return;
+  if (waits()) return;
   const gap = met.a - WAY_STEP;
   const allowed = gap <= 0 ? 0 : Math.sqrt(2 * BRAKE * gap);
   if (allowed < out.allowed) {
     out.allowed = allowed;
     out.player = null;
   }
+};
+
+/**
+ * Does the crossing rule hold `o` for `self`, as `lookAhead` reads it from `o`'s lane: `self` crossing
+ * its line first, their ways meeting? Then `o` waits for `self`, and `self` waiting for `o`'s body as well,
+ * both stood (G-1578: Mełgiewska and Aleja Andersa, seed 1, a whole lane held for a minute).
+ */
+const heldAtCrossing = (o: Vehicle, self: Vehicle): boolean => {
+  const pose = lanePose(TRAFFIC_ROUTES[o.vehicle.route]!, o.vehicle.s, o.vehicle.aside);
+  const [sx, sz] = [Math.sin(self.yaw), Math.cos(self.yaw)];
+  const along = sx * pose.tx + sz * pose.tz;
+  if (along >= MERGE_COS || along <= -0.7) return false;
+  const held: Ahead = { allowed: Infinity, player: null, beside: null, near: [] };
+  yieldAtCrossing(o, self, pose, sx, sz, held);
+  const gap = o.vehicle.half.w + self.vehicle.half.w + CROSS_MARGIN;
+  return held.allowed < Infinity && waysMeet(wayAhead(o, Math.max(reachOf(o) + 8, CROSS_LOOK)), wayAhead(self, CROSS_LOOK, -self.vehicle.half.l), gap);
 };
 
 /**
@@ -352,6 +369,10 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
         out.allowed = allowed;
         out.player = player;
       }
+      // Not held at the crossing, it gives way to a body: the two lanes of a street come round a sharp bend
+      // at right angles, their ways apart, each body swinging out across the corner; read only once one
+      // had turned oncoming, it was too late to stop (G-1578). Not to one the crossing holds for it.
+      if (out.allowed === allowed) giveWayToBody(self, o, reach, out, false, reachOf(o), () => heldAtCrossing(o, self));
       continue;
     }
     // Beside it in another lane going its way: their bodies meet where one turns out across the other.

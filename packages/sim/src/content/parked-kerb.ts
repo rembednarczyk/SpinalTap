@@ -78,7 +78,7 @@ export const kerbCars = (lot: ParkingLot): ParkedCar[] => {
         // inside the kerb must not end up past it (ADR-0078, the carriageway's edge as the buffer lays it).
         const spot = KERB_SLIDE.flatMap((a) => KERB_NUDGE.map((d) => at(a, d))).find((q) => {
           const k0 = car(q);
-          return !inKerbPark(q.x, q.z) && bodyInLot(lot, k0.x, k0.z, k0.yaw, model) && fits(k0.x, k0.z, k0.yaw, model, c.id) && !laid.clashes(q, k0);
+          return !inKerbPark(k0.x, k0.z) && bodyInLot(lot, k0.x, k0.z, k0.yaw, model) && fits(k0.x, k0.z, k0.yaw, model, c.id) && !laid.clashes(q, k0);
         });
         if (spot === undefined) continue;
         out.push(car(spot));

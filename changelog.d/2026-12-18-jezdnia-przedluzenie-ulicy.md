@@ -1,0 +1,1 @@
+Jezdnia mierzona przez BDOT10k albo ortofoto nie wraca na oś mapy w węźle, w którym ulica przechodzi w następną mierzoną drogę, więc trolejbusy z naprzeciwka nie zahaczają się już na Krakowskim Przedmieściu (G-1546).

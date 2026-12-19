@@ -50,8 +50,9 @@ const CUT_BEFORE: Readonly<Record<string, string>> = {
   "nabrzeze-1-1": "16 2745de5e",
   // Plac Katedralny's terrace (K5b, G-968, T-351): the chunk's grid refined to 1.25 m with the
   // breaklines under the walls by Królewska; no shaft in it, still no cut, its own triangles; the
-  // cells the lines cross cut at the walls' faces (G-971).
-  "stare-miasto-0-0": "0 af5b306b",
+  // cells the lines cross cut at the walls' faces (G-971). The cathedral's portal steps laid on the
+  // 1.25 m grid itself, not on 2.5 m refined after (G-1544): still no cut, their ramp's points.
+  "stare-miasto-0-0": "0 26334c4c",
   "krakowskie-0-0": "0 0825c6ea",
   // The same cuts; the paving's colour from the orthophoto (G-721, after the curator's review).
   square: "13 c2c46b0d",
