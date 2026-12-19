@@ -281,7 +281,7 @@ def _seat(c, seat):
     # Its front's lift scaled (`cushion_lift`, 1 but on a car whose cushion lies on its floor, the Kozioł GT's).
     rows = [(t, lift * c.get('cushion_lift', 1)) for t, lift in rows]
     front, back = edge(zf, rows[0][1]), edge(zb, rows[-1][1])
-    m.strip([edge(zf + t * (zb - zf), lift) for t, lift in rows], _v(0, -1, 0), 'leather', closed=False)
+    m.strip([edge(zf + t * (zb - zf), lift) for t, lift in rows], _v(0, 1, 0), 'leather', closed=False)
     m.strip([[_v(p[0], F, p[2]) for p in front], front], _v(0, 0, 1), 'leather', closed=False)
     for s, i in ((-1, 0), (1, -1)):
         m.quad(_v(front[i][0], F, zf), front[i], back[i], _v(back[i][0], F, zb), (s, 0, 0), 'leather')
@@ -461,6 +461,9 @@ if __name__ == '__main__':
     # Nothing over the driver's hips but her cushion (under them), up to her chest.
     over = (np.abs(c[:, 0] - 0.3675) < 0.08) & (np.abs(c[:, 2] + 0.2665) < 0.1) & (c[:, 1] > 0.26) & (c[:, 1] < 0.85)
     assert not over.any(), c[over]
+    # Her cushion's top faces up, in leather (G-1558: wound down, the renderer drew the carpet through it).
+    under = (np.abs(c[:, 0] - 0.3675) < 0.08) & (np.abs(c[:, 2] + 0.2665) < 0.1) & (c[:, 1] > 0.15) & (c[:, 1] < 0.26)
+    assert under.any() and (C[under] == 'leather').all() and (n[under, 1] > 0).all(), (C[under], n[under])
     # The close-up's (`detail` 2): more triangles, the seat's room the same, its wheel and gauges rounder.
     (T2, C2, _), _ = cabin({**EXAMPLE, 'detail': 2}, (0.3675, 0.33, -0.2665))
     c2 = T2.mean(1)

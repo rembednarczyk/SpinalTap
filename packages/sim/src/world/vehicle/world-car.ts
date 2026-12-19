@@ -1,11 +1,11 @@
-import { type CarWheelPose, type EntityId, bodySpec, vehicleSpec } from "@seki/core";
+import { CRASH_SPEC, type CarWheelPose, type EntityId, bodySpec, crashShares, vehicleSpec } from "@seki/core";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { driveHeightAt, driveHighestIn, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
 import type { GroundField } from "../ground";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, outlineOverlaps, pushCircleOut } from "../solids";
-import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
+import { type V3, add, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
 import { DRIVE_OVER, restOf, roofOf } from "./body";
 import { driveModeOf } from "./drive-mode";
 import { setDown } from "./righting";
@@ -200,13 +200,26 @@ export const collideSolids = (ctx: SimContext, car: CarState): number => {
   return -into;
 };
 
+/** A vehicle's mass in a crash (ADR-0130 §2): its body's, a sedan's if it shows none. */
+const massOf = (v: Entity): number => CRASH_SPEC[v.view?.kind === "vehicle" ? v.view.model : "sedan"].mass;
+
+/** The hardest hit of the car on the street's vehicles in a step: the closing speed (m/s), whom, and the car's share (J). */
+export interface TrafficHit {
+  readonly speed: number;
+  readonly other: EntityId | null;
+  readonly energy: number;
+}
+
 /**
  * The body against the street's vehicles (kinematic: they stop before anyone in their way, ADR-0050):
  * each of the body's circles kept out of their footprint grown by its radius, the car moved by the
- * deepest push; the speed into them lost.
+ * deepest push; the speed into them is relative to theirs (their `v` along their heading). The hit is
+ * shared by the two bodies' masses in a crash (ADR-0130 §1, stage 2): the car takes its share of the
+ * energy and its change of speed, v · mB / (mA + mB) with a wall's bounce; the vehicle drives on as it
+ * did (its share waits for stage 3).
  */
-export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): { speed: number; other: EntityId | null } => {
-  let hit = { speed: 0, other: null as EntityId | null };
+export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): TrafficHit => {
+  let hit: TrafficHit = { speed: 0, other: null, energy: 0 };
   const circles = bodyCircles(car);
   for (const v of ctx.world.with("vehicle")) {
     if (v.id === self || Math.abs(car.pos.y - v.position.y) > 3) continue;
@@ -228,10 +241,20 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
     }
     if (!best) continue;
     pushAside(car, scale(best.n, best.depth));
-    const into = dot(car.vel, best.n);
+    // The vehicle's speed along the push: below zero, away from her.
+    const theirs = st.v * dot(v3(tx, 0, tz), best.n);
+    const into = dot(car.vel, best.n) - theirs;
     if (into < 0) {
-      car.vel = sub(car.vel, scale(best.n, into * (1 + BOUNCE)));
-      if (-into > hit.speed) hit = { speed: -into, other: v.id };
+      // Her car's change of speed by the masses (the user's decision of 18.12), with a wall's bounce: an equal car
+      // head on leaves her about still, as it did against the vehicle standing (an infinite mass bounces as a wall).
+      const share = crashShares(CRASH_SPEC[car.model].mass, massOf(v), -into);
+      car.vel = add(car.vel, scale(best.n, share.dvA * (1 + BOUNCE)));
+      // The bodies part (G-1656): a vehicle standing or driving away from her takes no change of speed (kinematic,
+      // ADR-0050), so she leaves it at a wall's bounce off it at least, not following it into its back on her
+      // wheels' spin; one coming at her pushes her on as before (its share waits for stage 3).
+      const part = theirs - BOUNCE * into - dot(car.vel, best.n);
+      if (theirs <= 0 && part > 0) car.vel = add(car.vel, scale(best.n, part));
+      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a };
     }
   }
   return hit;

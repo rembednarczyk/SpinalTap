@@ -17,7 +17,7 @@ import { INDEX_FILE, emitPropsLayer, emitRouteTable, emitTrafficLayer, indexText
 import { bakeTraffic, bakedDiffers } from "./traffic-layer.ts";
 
 const built = await buildProps();
-const { text, table, sitesText, sites, byChunk, stats, crowns, decals, doors, figures, entrances, doorWalls } = built;
+const { text, table, sitesText, sites, byChunk, stats, crowns, decals, doors, figures, entrances, doorWalls, stopSigns } = built;
 // Each tile's furniture, its chunks in the index's order (ADR-0114 E1a); then the index with the layers' digests.
 const index = readIndex();
 const placed = new Set(index.tiles.flatMap((t) => t.chunks.map((c) => c.id)));
@@ -48,6 +48,7 @@ console.log("per kind:", Object.entries(stats.perKind).sort((a, b) => b[1] - a[1
 console.log("per district:", Object.entries(stats.perDistrict).map(([k, n]) => `${k} ${n}`).join(", "));
 console.log(`dropped: ${stats.outside} outside the chunks, ${stats.inBuilding} inside building outlines, ${stats.onRoad} on a road with no pavement near, ${stats.merged} too close to the same kind, ${stats.crowded} with no room beside a solid placed before`);
 console.log(`moved off the road onto the pavement or away from a wall: ${stats.offRoad}`);
+console.log(`stop signs by the kerb (BDOT10k stage 2): ${stopSigns.added.length} added${stopSigns.added.map((a) => `, ${a.stop.id} ${a.stop.name ?? ""} at ${a.at.x},${a.at.z}`).join("")}; ${stopSigns.unplaced.length} with no spot${stopSigns.unplaced.map((s) => `, ${s.id}`).join("")}`);
 console.log(`trees of the crowns (G-797): ${crowns.cells} crown cells, ${crowns.tops} tops, ${crowns.nearTree} under a tree before, ${crowns.noGround} with no ground for a trunk, ${crowns.eave} on an eave, ${crowns.byWall} by walls even their narrowest crown reaches, ${crowns.placed} placed`);
 if (stats.kerbRows) {
   const k = stats.kerbRows;
