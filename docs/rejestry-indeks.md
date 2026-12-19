@@ -1085,7 +1085,7 @@ Decyzje z 7 dni do 18.12 (103):
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 - 18.12 · Sprzeczności w zasadach agentów (18.12)
 
-## Topografia (410: ID · miejsce · status)
+## Topografia (411: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
