@@ -5,13 +5,15 @@ import { deepInMap } from "./traffic-junctions";
 import { pointAt, projectOn, slice } from "./traffic-lane";
 
 /**
- * Where a trolleybus line ends at a junction inside the map with no wire going on (G-1631): Krakowskie Przedmieście's
- * line, long enough for one since Chopina (ADR-0114), ran into the junction of 3 Maja and Kołłątaja, where OSM has no
- * wire past it (`trolley_wire=no` on all three). A trolleybus not in her sight drives to its lane's end and is gone
- * there, its front half its length past the end: 8 m short of 3 Maja's axis, the front stood in 3 Maja's lanes, and a
+ * Where the game's trolleybus network breaks off at a junction inside the map (G-1631): Krakowskie Przedmieście's line,
+ * long enough for one since Chopina (ADR-0114), ran into the junction of 3 Maja and Kołłątaja, and no street of the
+ * network (`TROLLEY_STREETS`) goes on from there, so neither does its lane. (The plan, §6, has the trolleybuses run on
+ * there on batteries, without wires: OSM tags `trolley_wire=no` on Krakowskie and 3 Maja; the network in the game has no
+ * battery stretches.) A trolleybus not in her sight drives to its lane's end and is gone there, its front half its length
+ * past the end: 8 m short of 3 Maja's axis, the front stood in 3 Maja's lanes, and a
  * car on them met it. The lane now ends, and starts, that far short of the streets it meets there: half the trolleybus
  * and the widest carriageway's half, as a stop line keeps a vehicle out of the crossing street. Where another street of
- * the network meets the end the wires go on (`TROLLEY_STREETS`), and the junctions join the lines (G-1614).
+ * the network, or a roundabout the lines go round, meets the end the network goes on, and the junctions join the lines (G-1614).
  */
 
 /** Half a trolleybus (m): its front past the lane's end, its back before the lane's start. */
@@ -23,7 +25,7 @@ const MARGIN = 0.5;
 /** The step a lane's end is cut back by (m). */
 const STEP = 0.25;
 
-/** How far from a street's end `n` a trolleybus line keeps its lane's end, or 0 where the line goes on or meets nobody. */
+/** How far from a street's end `n` a trolleybus line keeps its lane's end, or 0 where the network goes on or the street meets nobody. */
 const keepFrom = (c: RoadChain, all: readonly RoadChain[], n: Pt, onNetwork: (name: string) => boolean): number => {
   if (!deepInMap(n[0], n[1])) return 0;
   const met = all.filter((q) => q !== c && q.use === "cars" && q.name !== c.name && projectOn(q.points, n[0], n[1]).d < MEETS);
@@ -37,7 +39,7 @@ const nearestEnd = (c: RoadChain, p: Pt): Pt => {
   return Math.hypot(a[0] - p[0], a[1] - p[1]) <= Math.hypot(b[0] - p[0], b[1] - p[1]) ? a : b;
 };
 
-/** A trolleybus lane of street `c` with its ends kept clear of the streets it ends at with no wire going on. */
+/** A trolleybus lane of street `c` with its ends kept clear of the streets where the network breaks off. */
 export const trolleyLineEnds = (pts: Pt[], c: RoadChain, all: readonly RoadChain[], onNetwork: (name: string) => boolean): Pt[] => {
   const len = polylineLength(pts);
   const away = (s: number, n: Pt) => {

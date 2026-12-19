@@ -61,7 +61,7 @@ const TROLLEY_STREETS: ReadonlySet<string> = new Set([
 const TROLLEY_RINGS: ReadonlySet<string> = new Set(["Rondo Porucznika Henryka Cybulskiego"]);
 const TROLLEY_SPEED = 8.5;
 const TROLLEY_SPACING = 420;
-/** A line of the network kept clear of the streets it ends at with no wire going on (G-1631); the wires go on round `TROLLEY_RINGS`. */
+/** A line of the network kept clear of the streets where the network breaks off (G-1631); it goes on round `TROLLEY_RINGS`. */
 const trolleyLine = (pts: Pt[], c: RoadChain, all: readonly RoadChain[]): Pt[] => trolleyLineEnds(pts, c, all, (name) => TROLLEY_STREETS.has(name) || TROLLEY_RINGS.has(name));
 const DELIVERY_SPEED = 3.5;
 /** Half the widest delivery vehicle, and a hand of room. */
