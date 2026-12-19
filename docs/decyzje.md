@@ -432,3 +432,9 @@ Drugie NIE PRZYJĘTE tej samej klasy (zawis nad brukiem): wyjątek 9 cm koca Pla
 
 ## ADR-0134 etap 1: plama z kół, snop z nadwozia (19.12)
 Runda 6 NIE PRZYJĘTE: plama sztywno przy nadwoziu nurkowała z resorami auta graczki (hamowanie 100 km/h 0,26 m pod jezdnią, przyspieszanie 0,23 m nad, zakręt 0,19 m nad), przechył bez testu. Użytkownik: „Plama z kół, snop z nadwozia”. Plama w płaszczyźnie kół (tilt minus resory), na płaskiej drodze zawsze ok. 0,04 m nad jezdnią; snop nurkuje z nadwoziem, bez schodzenia pod płaszczyznę kół; bez czytania terenu.
+
+## G-1517 runda 4: ogólny test części (19.12)
+Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 3,5–9,9 cm, test widzi tylko wierzchołki stopy. Użytkownik: „Ogólny test części”. Poprawka tabliczki i test dla wszystkich scen: każda osobna część modelu na bruku podparta (≤3 cm nad brukiem albo na innej części), wyjątki jawne na poziomie części; znaleziska w innych scenach do rejestru jako dług.
+
+## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
+Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
