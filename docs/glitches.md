@@ -4361,20 +4361,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Sonda fixera 19.12 (74fc1f08): import przycina grunt do prostokąta chunka (clipRingToRect), woda wystaje z komórki najwyżej 74 m (Czechówka), znika najwcześniej 246 m na low; pod mgłą udział koloru wody do 5% (low, rig dzienny), na high/medium 0,0003. Propozycja: zamknąć albo S4 ze strażnikiem w water-fog-reach.test.ts (wystawanie < MAP_LOD.low.ground − waterReach(DAY_RIG)). Poprzedni commit acbd5a0c błędnie podaje status niepotwierdzone (odrzucony przez rej.py).
 - Użytkownik 19.12: strażnik testowy. PR #1899 (d1a59341): water-fog-reach.test.ts, udział koloru wody pod mgłą przy zgaśnięciu z gruntem komórki < 6% (dziś 5,2%, 74 m).
 
-### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
-- Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
-- Opis: Pasażer strzela zawsze z prawego okna (window-gunner.ts), a graczka w pościgu bywa zwykle po lewej: w scenariuszu Grafu 4 z 4 smug przechodziło przez własny radiowóz. Poprawka: okno po stronie graczki (windowOf ze znakiem strony). Znalezione przy weryfikacji 6c2.
-- Status: w naprawie (fix/g1530-g1531 PRZYJĘTE, PR po scaleniu #1850); wcześniej: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 decyzja użytkownika (AskUserQuestion): zacząć przed scaleniem #1850, na jego gałęzi, osobny PR po scaleniu.
-
-### G-1531 Strzały wrogów trafiają cywilów i strażników na linii ognia
-- Ważność: S3 · Zasięg: AI walki: strzelcy piesi i strzały z okna radiowozu
-- Opis: hitscan bierze każdą postać z ciałem i zdrowiem; w AI nie ma kontroli ognia bratobójczego. Sonda: postać w połowie odcinka okno–graczka dostała 27 punktów z 3 strzałów. Do decyzji: sprawdzać linię przed strzałem (clearShot bez postaci) albo przyjąć jako zamierzone. Znalezione przy weryfikacji 6c2.
-- Status: w naprawie (fix/g1530-g1531 PRZYJĘTE, PR po scaleniu #1850); wcześniej: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 decyzja użytkownika: Tessen nie strzela przez swoich i unika cywili, gangi bez kontroli (docs/decyzje.md). Naprawa po scaleniu #1850 (window-gunner).
-
 ### G-1536 Pole reference w camera-rig publiczne i zapisywalne z zewnątrz
 - Ważność: S4 · Zasięg: engine/camera: camera-rig.ts:115
 - Opis: Po G-1121 cz. 2 pole reference jest publiczne bez readonly, a Vector3 zmienny: z zewnątrz da się je nadpisać z pominięciem setReferenceView. Do tego warunek „stała kamera = tło tytułu” w cityBuild jest heurystyką bez nazwy w kontrakcie: nowe wywołanie setReferenceView (np. przerywnik) włączy ograniczenie budowy miasta po cichu. Zasięg liczony z maxZ łagodzi skutek. Znalezione przy weryfikacji G-1121 cz. 2.
@@ -4648,6 +4634,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (systems/ai)
 - Przyczyna: kierowca radiowozu czytał skręt co 3 m, narożniki pasa jak ciasne zakręty (Grafy 84°: 2,7 m/s), kolumna ok. 10 m/s, 47-57 m za graczką poza wzrokiem 40 m. Poprawka: dalej niż 40 m łuki na cięciwie 12 m. Seed 3, 20 s: 13:00 12 m/s 0 → 5, 6 m/s 12 → 13; 10:00 (mgła) 6 m/s 3 → 6, 12 m/s 0 → 0 (wzrok 20-25 m, bliższy radiowóz ok. 26 m, drugi startuje 160 m). Poboczne: próg 8-14 m testu kolumny kruchy; po przestrzeleniu celu droga 300-470 m.
 - 19.12 użytkownik: mgła pomaga uciec, kolumna zwalnia we mgle i nie strzela (decyzje.md, do ADR-0116).
+- Część z PR #1897 scalona (5d6ef593): cięciwa pościgu, 0 → 5 strzałów przy 12 m/s w czystym powietrzu; mgła zgodnie z decyzją użytkownika.
 
 ### G-1589 Zderzenie aut pętli przy Chopinie/Krakowskim (-343; -73), ziarno 27
 - Ważność: S4 · Zasięg: Chopina, skrzyżowanie z Krakowskim Przedmieściem
@@ -4780,12 +4767,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: chunkGround usuwa wierzchołki prawie współliniowe (eps 0,02 m) po kolei w porządku pierścienia. Jezdnia i chodnik o wspólnym wierzchołku po zaokrągleniu do 0,1 m tracą go różnie (np. Probostwo w85577844: jezdnia 0,026 m od cięciwy zostaje, chodnik 0,018 usunięty) i zostaje pasek 0,01-0,02 m. Próba usuwania od najmniejszego odchylenia: kerb-gap-bare 1058 → 910, ale +5 nowych i po kilka w ground-strip-gap, sidewalk-width-jump, lawn-strip, paving-coplanar. Znalezione przy scalaniu #1847.
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
-
-### G-1619 keptOnHunt zwraca true dla jednostki policji w stanie return
-- Ważność: S4 · Zasięg: sim/systems/ai, pościg policji
-- Opis: Funkcja keptOnHunt daje true także dla radiowozu wracającego (return), więc może utrzymywać go w obławie. Skutki niezbadane. Znalezione przy G-1588.
-- Status: w naprawie (gotowe na gałęzi policji fix/g1530-g1531 502ee0dd; bez skutku w grze — 24 653 wywołań, 0 dla return; poprawka kontraktu z testem, bramki 7/7; bez osobnego weryfikatora); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi policji; g1619-gates); wcześniej: zgłoszone
-- Pakiet właściciela: sim (systems/ai)
 
 ### G-1620 Radiowóz jadący do wezwania zjeżdża na chodnik i trawę na skrzyżowaniu Grafy (2514, 221)
 - Ważność: S4 · Zasięg: dojazd policji do wezwań, Grafy (2514, 221), ziarno 9
@@ -5150,6 +5131,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (renderer)
 - Klucze skanu: prop-in-cornice stare-miasto-0-0 559,-85
+
+### G-1689 Skan kerb-gap-bare przekracza limit 20 s na wolnym shardzie CI (20,4–20,6 s)
+- Ważność: S3 · Zasięg: CI Unit tests (1): #1870 i #1898 czerwone 19.12; na main 12,5 s; frontage-bare 15,6–16,0 s blisko limitu
+- Opis: glitch-scan.test.ts: 'finds no new place of kerb-gap-bare' padł na timeout 20 s w dwóch PR-ach (20381 ms i 20575 ms), na shardzie, na którym frontage-bare trwa 15,6–16 s. Na main ten sam test 12,5 s. Test powyżej 75% limitu na wolnym runnerze łamie regułę limitów; przyspieszyć kontrolę (indeks przestrzenny, wspólne liczenie z frontage-bare) bez podnoszenia limitu. Sprawdzić, czy wzrost z 12,5 s nie pochodzi z ostatnich zmian kafli.
+- Status: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

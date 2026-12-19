@@ -2,6 +2,26 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1619 keptOnHunt zwraca true dla jednostki policji w stanie return
+- Ważność: S4 · Zasięg: sim/systems/ai, pościg policji
+- Opis: Funkcja keptOnHunt daje true także dla radiowozu wracającego (return), więc może utrzymywać go w obławie. Skutki niezbadane. Znalezione przy G-1588.
+- Status: naprawione (19.12, 1897 scalony); wcześniej: w naprawie (gotowe na gałęzi policji fix/g1530-g1531 502ee0dd; bez skutku w grze — 24 653 wywołań, 0 dla return; poprawka kontraktu z testem, bramki 7/7; bez osobnego weryfikatora); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi policji; g1619-gates); wcześniej: zgłoszone
+- Pakiet właściciela: sim (systems/ai)
+
+### G-1531 Strzały wrogów trafiają cywilów i strażników na linii ognia
+- Ważność: S3 · Zasięg: AI walki: strzelcy piesi i strzały z okna radiowozu
+- Opis: hitscan bierze każdą postać z ciałem i zdrowiem; w AI nie ma kontroli ognia bratobójczego. Sonda: postać w połowie odcinka okno–graczka dostała 27 punktów z 3 strzałów. Do decyzji: sprawdzać linię przed strzałem (clearShot bez postaci) albo przyjąć jako zamierzone. Znalezione przy weryfikacji 6c2.
+- Status: naprawione (19.12, 1897 scalony); wcześniej: w naprawie (fix/g1530-g1531 PRZYJĘTE, PR po scaleniu #1850); wcześniej: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 decyzja użytkownika: Tessen nie strzela przez swoich i unika cywili, gangi bez kontroli (docs/decyzje.md). Naprawa po scaleniu #1850 (window-gunner).
+
+### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
+- Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
+- Opis: Pasażer strzela zawsze z prawego okna (window-gunner.ts), a graczka w pościgu bywa zwykle po lewej: w scenariuszu Grafu 4 z 4 smug przechodziło przez własny radiowóz. Poprawka: okno po stronie graczki (windowOf ze znakiem strony). Znalezione przy weryfikacji 6c2.
+- Status: naprawione (19.12, 1897 scalony); wcześniej: w naprawie (fix/g1530-g1531 PRZYJĘTE, PR po scaleniu #1850); wcześniej: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 decyzja użytkownika (AskUserQuestion): zacząć przed scaleniem #1850, na jego gałęzi, osobny PR po scaleniu.
+
 ### G-1675 Skan: kolor narysowany niezgodny z kolorem i materiałem z OSM (uogólnienie green-wall-plastered i brick-plastered)
 - Ważność: S4 · Zasięg: Wszystkie budynki i części z building:colour (38), roof:colour (23), building:material (6), roof:material (11) w data/osm; dziś kontrole tylko dla cegły w tynku (G-244) i zielonej miedzi w tynku (G-272, #1892), obie czytają wyłącznie frame.style.plaster
 - Opis: Decyzja użytkownika 19.12 (uogólnić strażnika). Jedna kontrola osm-colour-drawn: kolor podany w OSM (ściany, dach) porównany z kolorem, który gra rysuje na ścianach, strefach upper, dachu i hełmach z przepisów zabytków, odległością ΔE w CIELAB (próg do ustalenia z rozkładu, start 25); materiał daje rodzinę kolorów (brick czerwono-brązowa, roof_tiles czerwona lub brązowa, metal szara albo zielona patyna, stone); wartości nieczytelne (np. roof:colour=ciemny) jako osobny rodzaj. brick-plastered i green-wall-plastered zostają jako przypadki szczególne w teście. Kolejka: feature-builder po G-1672.
