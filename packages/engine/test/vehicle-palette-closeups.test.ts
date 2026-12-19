@@ -82,13 +82,14 @@ describe("the trolleybus's and the civilian hovercar's close-ups (ADR-0131 stage
     expect(wallRays(template, driverSeat({ ...vehicleSpec("cyber-hover"), hips: hoverSpec("cyber-hover")!.hips }), kind)).toEqual([]);
   });
 
-  // G-1635: a sedan's window (level with her eye, 35-59 degrees off ahead) meets the canopy's painted frame, lined from
-  // inside since G-1627 (before it the street through the frame's paint); her panes are over it, and the probe looks
-  // along every ray through them: no part of the cabin turned to her before the glass.
-  it("keeps the civilian hovercar's panes clear from the driver's seat, and finds a lining laid over them", () => {
+  // G-1635: the probe looks along every ray through her panes: no part of the cabin turned to her before the glass.
+  // G-1636 (the user's decision of 19.12): her side window at her eye, the canopy's flank glazed. Before it her panes
+  // were over her (24 of the probe's rays, none -10..20 degrees: a sedan's window met the flank's paint, lined), now
+  // 348, 193 of them looking level.
+  it("gives the civilian hovercar's driver a side window at her eye, clear from her seat, and finds a lining laid over it", () => {
     const { template, kind } = closeUp("veh-cyber", "cyber-hover");
     const seat = driverSeat({ ...vehicleSpec("cyber-hover"), hips: hoverSpec("cyber-hover")!.hips });
-    expect(windowHits(template, seat)).toEqual(["0.15/0.6", "0.2/1", "0.1/1.4"]);
+    expect(windowHits(template, seat)).toEqual([]);
     expect(windowHits(template, seat, kind)).toEqual([]);
     // A sheet of the cabin's 15 cm off her eye at her side, turned to her: in the way of every ray through her panes.
     const [sx, y, n, f] = [Math.sign(seat.x), seat.y - 0.33 + 0.95, template.positions.length / 3, template.indices.length / 3];
@@ -99,7 +100,9 @@ describe("the trolleybus's and the civilian hovercar's close-ups (ADR-0131 stage
       normals: new Float32Array([...template.normals, ...[0, 1, 2, 3].flatMap(() => [-sx, 0, 0])]),
       indices: new Uint32Array([...template.indices, n, n + 1, n + 2, n, n + 2, n + 3]),
     };
-    expect(windowHits(lined, seat, (i) => (i >= f ? "inside" : kind(i))).length).toBeGreaterThan(20);
+    const through = windowHits(lined, seat, (i) => (i >= f ? "inside" : kind(i)));
+    expect(through.length).toBeGreaterThan(300);
+    expect(through.filter((r) => Math.abs(Number(r.split("/")[1]) - 5) <= 15).length).toBeGreaterThan(150);
   });
 
   // Verifier of 19.12: the cut went past the sheet under the floor (its rails 0.81 m behind the bulkhead to 1.09 m ahead of

@@ -63,10 +63,19 @@ TUB = (0.55, 0.85, 1.45, -0.64, 0.95)
 # degrees) 26 of 48 rays still went out, through the canopy's painted frame between the tub's lining and the roof's
 # (1.45-1.8 m: her side over the belt is paint, its panes a few strips) and the shell behind her past 1.0 m (the engine's
 # deck, its gloss and fins to 1.9 m); so the roof's box from the tub's top and both back to 2.0 m behind the middle, and
-# ahead of the firewall to 1.5 m under the dashboard's top (looking down past it). Never the panes (`panes`): the glass
-# of stage 3.
-SHELL = (TUB, (0.0, 1.45, 2.2, -2.0, 0.95), (0.0, CYBER_CABIN['sill'], 2.2, -2.0, CYBER_CABIN['parcel'][0]), (0.0, 0.85, 1.45, 0.95, 1.5))
+# ahead of the firewall to 1.5 m under the dashboard's top (looking down past it); G-1636: through her side windows
+# (`SIDE`) the street looks across the cabin under the windscreen at the hood's gloss from inside (1.25-1.45 m up, 1.3-1.9
+# m ahead; 5 rays of `throughGlass`), so the hood's top lined on to 1.9 m. Never the panes (`panes`): the glass of stage 3.
+SHELL = (TUB, (0.0, 1.45, 2.2, -2.0, 0.95), (0.0, CYBER_CABIN['sill'], 2.2, -2.0, CYBER_CABIN['parcel'][0]), (0.0, 0.85, 1.45, 0.95, 1.5),
+         (0.0, 1.2, 1.45, 1.5, 1.9))
 CANOPY = (-0.64, 1.05, 1.0)
+# G-1636 (the user's decision of 19.12): a side window at her eye on each side, the canopy's slanted flank between the
+# belt's line and the roof's edge (1.39-1.84 m, from 0.92 m behind the middle to 0.81 m ahead), painted on the near
+# version: its faces turned out (x of their normal over `out`) and up (y between `up`), their middles between `y` and
+# along the cockpit (`z`; behind it the engine's deck's flank, the mirror's arm under it). Glass on the close-up: panes,
+# unlined, on the glass's swatch. Before it her eye (1.62 m) met the frame's lining all round, the street only in strips
+# 25-40 degrees up.
+SIDE = {'out': 0.78, 'up': (0.3, 0.62), 'y': (1.45, 1.8), 'z': (-0.95, 1.0)}
 # The near model's faces in the cockpit over the built floor (a corner 5 mm over it, the middle under the sills' 0.95 m),
 # between the tub's lined sides (|x| under 0.55 m) from the bulkhead to the firewall: the chassis' rails and the tub's
 # bottom, left out of the close-up, its floor closed underneath in their place (a dark sheet facing the road).
@@ -75,10 +84,20 @@ CHASSIS = (0.55, -0.64, 0.95)
 CELLS = {'carpet': 'trim', 'leather': 'trim-light', 'black': 'dark', 'plate': 'metal', 'tyre': 'tyre', 'gauge': 'neon-cyan', 'headliner': 'roof'}
 
 
-def panes(P, names):
-    """The near model's canopy: its gloss over the belt along the cockpit."""
+def side_windows(P, names):
+    """The near model's painted faces glazed on the close-up (`SIDE`): the canopy's flanks at her eye."""
     c = P.mean(1)
-    return (names == 'glass-dark') & (c[:, 2] > CANOPY[0]) & (c[:, 2] < CANOPY[1]) & (c[:, 1] > CANOPY[2])
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+    (lo, hi), (y0, y1), (z0, z1) = SIDE['up'], SIDE['y'], SIDE['z']
+    return (names == 'paint') & (n[:, 0] * np.sign(c[:, 0]) > SIDE['out']) & (n[:, 1] > lo) & (n[:, 1] < hi) \
+        & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+
+
+def panes(P, names):
+    """The near model's glass: the canopy's gloss over the belt along the cockpit, and its side windows."""
+    c = P.mean(1)
+    return ((names == 'glass-dark') & (c[:, 2] > CANOPY[0]) & (c[:, 2] < CANOPY[1]) & (c[:, 1] > CANOPY[2])) | side_windows(P, names)
 
 
 def chassis(P, names):
@@ -116,7 +135,7 @@ def build(near, near_extras):
     """`veh-cyber-hi` (model, extras) from the near model `near` as its file has it."""
     P, names = triangles(near)
     T, C = inside(P, names)
-    return close_up(near, near_extras, f'{KEY}-hi', T, C, panes(P, names), chassis(P, names))
+    return close_up(near, near_extras, f'{KEY}-hi', T, C, panes(P, names), chassis(P, names), side_windows(P, names))
 
 
 def bake(src_dir, out_dir):
