@@ -378,6 +378,8 @@ describe("the traffic in the simulation (ADR-0050)", () => {
   ])("takes turns at crossings %s (seed %i): two vehicles crossing each other's way never drive into each other", (_, seed, at) => {
     const sim = busySim(seed, at);
     let crossings = 0;
+    // Every pair, read at once: an `expect` a pair cost a third of the run (G-1651).
+    const met: string[] = [];
     for (let t = 0; t < 20 * 60; t++) {
       sim.step();
       if (t % 6 !== 0) continue;
@@ -389,10 +391,11 @@ describe("the traffic in the simulation (ADR-0050)", () => {
           if (Math.abs(Math.sin(a.yaw) * Math.sin(b.yaw) + Math.cos(a.yaw) * Math.cos(b.yaw)) > 0.7) continue;
           const d = Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z);
           if (d < 12) crossings += 1;
-          expect(d, `${a.id} and ${b.id} at step ${t}`).toBeGreaterThan(a.vehicle.half.w + b.vehicle.half.w);
+          if (!(d > a.vehicle.half.w + b.vehicle.half.w)) met.push(`${a.id} and ${b.id} at step ${t}: ${d}`);
         }
       }
     }
+    expect(met).toEqual([]);
     // The run does meet crossing traffic.
     expect(crossings).toBeGreaterThan(0);
   });
