@@ -9,6 +9,7 @@ import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
 import { type Pt } from "./geometry.ts";
 import type { Placed, PlanItem } from "./props-gen.ts";
 import { fnv, sideOffset, stations, unit, yawOf } from "./props-place.ts";
+import { STOP_BINS, STOP_SIGNS } from "./props-stop-signs.ts";
 import type { Site, SiteStreet } from "./props-site.ts";
 
 /** What a basket's key adds to its lamp's. */
@@ -156,11 +157,17 @@ const atKerb = (site: Site, item: PlanItem, prop: StreetPropKind): Placed[] =>
 /**
  * A bin beside every bus stop and then every bench with no bin within 30 m. No cap of the plan's
  * count: the city's first hosts by key took them all, and a district added took them from others (G-1551).
+ * The stop signs the plan lacked (`withStopSigns`) are hosts of their own group only (`STOP_BINS`, the plan's
+ * last): the plan's groups keep their bins.
  */
 const bins = (site: Site, item: PlanItem, placed: readonly Placed[], facing: (x: Placed) => number): Placed[] => {
   const have: Pt[] = placed.filter((x) => x.prop === "waste-bin").map((x) => x.p);
   const out: Placed[] = [];
-  const hosts = [...placed.filter((x) => x.prop === "bus-stop" || x.prop === "bus-shelter").sort(byKey), ...placed.filter((x) => x.prop === "bench").sort(byKey)];
+  const added = (x: Placed) => x.from?.startsWith(`${STOP_SIGNS}.`) === true;
+  const hosts =
+    item.id === STOP_BINS
+      ? placed.filter((x) => x.prop === "bus-stop" && added(x)).sort(byKey)
+      : [...placed.filter((x) => (x.prop === "bus-stop" || x.prop === "bus-shelter") && !added(x)).sort(byKey), ...placed.filter((x) => x.prop === "bench").sort(byKey)];
   for (const h of hosts) {
     if (have.some((q) => Math.hypot(q.x - h.p.x, q.z - h.p.z) < 30)) continue;
     const yaw = facing(h);

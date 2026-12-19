@@ -1085,7 +1085,7 @@ Decyzje z 7 dni do 18.12 (103):
 - 18.12 · Przezroczyste szyby samochodów (18.12, ADR-0131)
 - 18.12 · Sprzeczności w zasadach agentów (18.12)
 
-## Topografia (411: ID · miejsce · status)
+## Topografia (412: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1497,4 +1497,5 @@ Decyzje z 7 dni do 18.12 (103):
 - T-412 · Czechówka, Szewska w177535720 przy chodniku w1054482092 (x 375–421, z 218–264),… · do poprawy, G-1351
 - T-422 · Całe miasto: włazy, szafki techniczne i kosze z kwiatami z reguł planu (`street… · celowe
 - T-423 · Podzamcze i Stare Miasto, ulica Podwale: rzędy latarni pastorałowych z reguły o… · poprawione
+- T-413 · Czechówka, Podzamcze, Podwale: 13 słupków grupy planu `stops.bus-stop` (kafle 0… · celowe
 - T-419 · Krakowskie i Podzamcze, trzy drzewa reguły wysokości GUGiK (PR #1824, G-267): (… · celowe

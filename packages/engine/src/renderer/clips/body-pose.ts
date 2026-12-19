@@ -1,5 +1,5 @@
 import { HEAVY_STAGGER } from "@seki/core";
-import { Quaternion } from "../../babylon";
+import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
@@ -13,7 +13,7 @@ import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
+import { easeStraighten, layHurtMove, straightOf } from "./hurt-move";
 import { figureSeed, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
@@ -126,6 +126,7 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
   // Turning on the spot, the feet step round (`turn-clips.ts`); it follows the yaw every frame.
   const turn = turnFrame(rig, dt, w);
   if (w < 1e-3) return 0;
+  const aimed = rotationOf(rig.body).clone();
   const clip = idleClipOf(rig);
   const t = rig.time + s.offset * clip.cycle;
   let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w, freeArms(rig), true);
@@ -134,12 +135,13 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
   if (h > 1e-3) {
     const hurt = hurtIdleOf(rig);
     const f = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
-    // Aiming, the torso straightens over the gun (G-1608): the arms were aimed before this bend.
-    const k = straightOf(rig);
-    const chest = k > 0 ? Quaternion.Slerp(f.chest, bendOf(f.chest, 0), k) : f.chest;
-    x = x * (1 - h) + layPose(rig, { ...f, chest }, w * h, freeArms(rig), true);
+    x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true);
   }
-  return turn ? x + layPose(rig, turn.frame, turn.w, freeArms(rig), true) : x;
+  if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true);
+  // Aiming, the torso stays as the arms were aimed over it (`animateRig`): the idle's sway, the
+  // hurt stance and the turn on the spot carried the gun 3.5-5° off the point with it (G-1610).
+  const k = straightOf(rig);
+  return k > 0 ? x + turnAboutHips(rig, aimed, k, Vector3.Zero()) : x;
 };
 
 /** A flinch that jumped up since the last frame starts the hit reaction, as hard as the jump. */
