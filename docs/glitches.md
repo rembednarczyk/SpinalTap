@@ -967,16 +967,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: 100/100 → 100/109 po awansie trzyma blok zdrowia na ekranie (decyzja: dolać różnicę przy awansie albo ukrywać blok przy zdrowiu ≥ poprzedniego maks.); stopka Dziennika („J zamknij · I ekwipunek · Tab karta postaci”) nie wymienia K; odznaki przebrania i przekroczonej puli oraz kolumna buffów nachodzą na minimapę na komputerze: pomiar weryfikatora 7.11 na 1024×600–1920×1080 to −17 px (pula), −31/−32 px (przebranie, najdłuższa etykieta pl), −53 px (obie), identycznie na main; `e2e/hud-layout.spec.ts` mierzy tylko blok bez odznak
 - Pakiet właściciela: packages/sim (progression), packages/ui (HUD, dziennik)
 
-### G-438 Goły teren w podwórku-wcięciu domu w69672561 za Sądem na Placu Czechowicza
-- Status: zgłoszone (7.11, naprawiacz G-436)
-- Ważność: S4 · Zasięg: x 3–4, z −121, kilka punktów; tył budynku, liczone tylko przez bliskość ściany sądu
-- Pakiet właściciela: tools/osm-import
-
-### G-439 Goły teren na zachód od domu w69672561 przy Placu Czechowicza
-- Status: zgłoszone (7.11, naprawiacz G-436)
-- Ważność: S4 · Zasięg: x −5…−2, z −123…−125, ok. 23 punkty `landuse-bare`
-- Pakiet właściciela: tools/osm-import
-
 ### G-441 Iglaki z OSM rysowane jako drzewa liściaste (T-212)
 - Status: zgłoszone (7.11, kurator, przegląd G-423)
 - Ważność: S4 · Zasięg: 5 drzew i szpaler 9 drzew z `leaf_type=needleleaved`; poprawka: model iglaka w stylu NPR, kontrola skanu `tree-needleleaved-as-broadleaved` (baza 6)
@@ -1103,11 +1093,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (7.11, weryfikator #371; tylko z kodu, niezweryfikowane sondą)
 - Ważność: S4 · Zasięg: `body-lay.ts` sprawdza ściany na 0,3 m nad korzeniem przez `rayGeometry` po wszystkich bryłach, w tym terenie; na stoku ponad ok. 30% ciało może się obrócić albo przesunąć bez ściany; do sprawdzenia testem na nachylonym terenie
 - Pakiet właściciela: packages/engine (renderer)
-
-### G-484 `npr-perf` „Rynek” przekracza 90 s przy load ok. 17
-- Status: zgłoszone (7.11, weryfikator #371)
-- Ważność: S4 · Zasięg: lokalnie strona padła przy `page.evaluate` w czasie strojenia miasta, powtórka przy load 16–19 zielona; CI zielone; nie podnosić limitu, najpierw ślad (ADR-0046)
-- Pakiet właściciela: e2e (QA)
 
 ### G-486 Odłożone ciało może spaść przez niską barierkę bez oparcia
 - Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone (7.11, weryfikator #373; z kodu)
@@ -2204,13 +2189,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import (streets/graph-bands)
 - Klucze skanu: kerb-jag podzamcze-2-1 1080,450; kerb-gap-bare podzamcze-2-1 1110,440; kerb-gap-bare podzamcze-2-1 1110,450
 
-### G-1001 Wyspa grafu przy (952; 458) jako trawnik na kostce chodnika
-- Ważność: S4 · Zasięg: (950–953,8; 456,5–460), ok. 9 m², podzamcze-2-1
-- Opis: Okrągły kawałek grafu zmienił się z sidewalk na grass przy tym samym obrysie z jednym wierzchołkiem więcej (fix/e4-wyjatki-szerokosci, zmiana zdalna): reguła wysp grafu ma udział zieleni na samym progu. Na ortofoto PZGiK 2025-04 kostka w cieniu budynku, donice z krzewami od ok. 955; w OSM i rekwizytach bez drzewa. Poprawka: margines progu (np. grass od 60% zieleni) i rozstrzygnięcie remisu nawierzchnią sąsiada. Przegląd kuratora wdrożenia wyjątków po E4.
-- Status: zgłoszone
-- Pakiet właściciela: tools/osm-import (streets/graph-bands)
-- Klucze skanu: lawn-strip-on-paving podzamcze-2-1 950,450; lawn-strip-on-paving podzamcze-2-1 950,460
-
 ### G-1002 Słupki OSM 3 Maja na krawędzi jezdni po wyjątku T-380
 - Ważność: S4 · Zasięg: 3 Maja w757848901, n7077680591, n7077680592, n7077680593 (−117,0…−116,9; −3,3…1,9), krakowskie-0-1
 - Opis: Krawężnik zachodni wyjątku T-380 (−6,0 m od osi, zgodny z ortofoto) leży na x −117,1; słupki w punktach OSM stoją 0,06–0,23 m w jezdni. Na ortofoto PZGiK 2025-04 słupki są w cieniu na −6,6 m od osi, ok. 0,5 m za krawężnikiem: OSM jest przesunięty o ok. 0,5 m. Poprawka: słupek OSM w jezdni do 0,5 m od krawężnika odsunąć za krawężnik (rozstawienie, jak G-830). Przegląd kuratora wdrożenia wyjątków po E4.
@@ -2641,13 +2619,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po #1378 (weryfikacja r3, scratchpad v1378r3): (1) przednia i tylna szyba mają oliwkowo-żółte refleksy źródła i poszarpane granatowe łaty przy dolnej krawędzi (widać z góry i z tyłu); (2) granatowe kropki na przednich końcówkach białych progów przy nadkolu; (3) tło napisu TESSEN to płaska szarość bez cieniowania drzwi, z bliska jaśniejszy prostokąt pod literami; (4) kremowy pasek 2–5 tekseli na styku bieli z lakierem (antyaliasing źródła). Do tego ślepa plamka skanu vehicle-skin-remnant przy progu 70% otoczenia: nie widzi okrągłej jasnej plamy od promienia 5 tekseli (ok. 3 cm) ani pasa szerszego niż 3 teksele; metryka po wyspach łapie wszystko, ale fałszywie chromowane piasty cyber. Do zrobienia razem z etapem 3 ADR-0116 albo osobno w tools.
 - Status: zgłoszone
 - Pakiet właściciela: tools, engine
-
-### G-1115 Drony renderera liczą czas z zegara klatek, nie z zegara gry
-- Ważność: S4 · Zasięg: drony i patrole w powietrzu (engine), testy e2e z freeze i step
-- Opis: Drony liczą czas z czasu klatek (time += dt), także w grze zamrożonej przez freeze + step. W ok. 19 s testu dron przelatuje 200–270 m, więc to, czy wleci w kadr, zależy od szybkości maszyny (CI #1382: graphics-toggles back 62 vs on 60, siatka drones 0 → 1). Obejście w #1382: w grze krokowanej ręcznie drony trzymają czas jak w kadrze wzorcowym (reference || loading.stepped). Docelowo czas dronów (i innych animacji renderera liczonych z czasu klatki) z zegara gry, tak żeby pauza i spowolnienie gry działały też na nie. Do sprawdzenia: które jeszcze animacje engine biorą dt klatki zamiast czasu gry.
-- Status: częściowo naprawione w #1382 (drony stoją w grze krokowanej); zostaje czas z zegara gry; wcześniej: zgłoszone
-- Pakiet właściciela: engine
-- 5.12, #1382 (b7d0edc7) i weryfikacja r2: drony stoją, gdy `loop.paused` (kadr wzorcowy, `freeze` w e2e), gracz tej flagi nie ma. Błąd ±2 wywołań w graphics-toggles był na main w 5 z 33 pierwszych podejść E2E (1), schowany przez retry. Zostaje: czas dronów w chwili `freeze` zależy od ładowania; metro, tłum, auta, W-3 i parking Alchemii nadal liczą czas z klatki w grze krokowanej (możliwy ten sam błąd w budżetach innych scen).
 
 ### G-1118 Kabura nie wraca po wczytaniu zapisu
 - Ważność: S3 · Zasięg: wczytanie zapisu z bronią w kaburze

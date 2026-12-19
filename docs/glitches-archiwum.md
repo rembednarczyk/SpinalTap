@@ -2,6 +2,40 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1001 Wyspa grafu przy (952; 458) jako trawnik na kostce chodnika
+- Ważność: S4 · Zasięg: (950–953,8; 456,5–460), ok. 9 m², podzamcze-2-1
+- Opis: Okrągły kawałek grafu zmienił się z sidewalk na grass przy tym samym obrysie z jednym wierzchołkiem więcej (fix/e4-wyjatki-szerokosci, zmiana zdalna): reguła wysp grafu ma udział zieleni na samym progu. Na ortofoto PZGiK 2025-04 kostka w cieniu budynku, donice z krzewami od ok. 955; w OSM i rekwizytach bez drzewa. Poprawka: margines progu (np. grass od 60% zieleni) i rozstrzygnięcie remisu nawierzchnią sąsiada. Przegląd kuratora wdrożenia wyjątków po E4.
+- Status: naprawione (19.12, klucze zniknęły z bazy skanu main bez commitu z ID; audyt aktualności, użytkownik); wcześniej: zgłoszone
+- Pakiet właściciela: tools/osm-import (streets/graph-bands)
+- Klucze skanu: lawn-strip-on-paving podzamcze-2-1 950,450; lawn-strip-on-paving podzamcze-2-1 950,460
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-439 Goły teren na zachód od domu w69672561 przy Placu Czechowicza
+- Status: naprawione (19.12, klucze zniknęły z bazy skanu main bez commitu z ID; audyt aktualności, użytkownik); wcześniej: zgłoszone (7.11, naprawiacz G-436)
+- Ważność: S4 · Zasięg: x −5…−2, z −123…−125, ok. 23 punkty `landuse-bare`
+- Pakiet właściciela: tools/osm-import
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-438 Goły teren w podwórku-wcięciu domu w69672561 za Sądem na Placu Czechowicza
+- Status: naprawione (19.12, klucze zniknęły z bazy skanu main bez commitu z ID; audyt aktualności, użytkownik); wcześniej: zgłoszone (7.11, naprawiacz G-436)
+- Ważność: S4 · Zasięg: x 3–4, z −121, kilka punktów; tył budynku, liczone tylko przez bliskość ściany sądu
+- Pakiet właściciela: tools/osm-import
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-1115 Drony renderera liczą czas z zegara klatek, nie z zegara gry
+- Ważność: S4 · Zasięg: drony i patrole w powietrzu (engine), testy e2e z freeze i step
+- Opis: Drony liczą czas z czasu klatek (time += dt), także w grze zamrożonej przez freeze + step. W ok. 19 s testu dron przelatuje 200–270 m, więc to, czy wleci w kadr, zależy od szybkości maszyny (CI #1382: graphics-toggles back 62 vs on 60, siatka drones 0 → 1). Obejście w #1382: w grze krokowanej ręcznie drony trzymają czas jak w kadrze wzorcowym (reference || loading.stepped). Docelowo czas dronów (i innych animacji renderera liczonych z czasu klatki) z zegara gry, tak żeby pauza i spowolnienie gry działały też na nie. Do sprawdzenia: które jeszcze animacje engine biorą dt klatki zamiast czasu gry.
+- Status: naprawione (19.12, nieaktualny: reszta to G-254 zamknięty decyzją 18.11; audyt aktualności, użytkownik); wcześniej: częściowo naprawione w #1382 (drony stoją w grze krokowanej); zostaje czas z zegara gry; wcześniej: zgłoszone
+- Pakiet właściciela: engine
+- 5.12, #1382 (b7d0edc7) i weryfikacja r2: drony stoją, gdy `loop.paused` (kadr wzorcowy, `freeze` w e2e), gracz tej flagi nie ma. Błąd ±2 wywołań w graphics-toggles był na main w 5 z 33 pierwszych podejść E2E (1), schowany przez retry. Zostaje: czas dronów w chwili `freeze` zależy od ładowania; metro, tłum, auta, W-3 i parking Alchemii nadal liczą czas z klatki w grze krokowanej (możliwy ten sam błąd w budżetach innych scen).
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-484 `npr-perf` „Rynek” przekracza 90 s przy load ok. 17
+- Status: duplikat G-226 (19.12, audyt aktualności, użytkownik); wcześniej: zgłoszone (7.11, weryfikator #371)
+- Ważność: S4 · Zasięg: lokalnie strona padła przy `page.evaluate` w czasie strojenia miasta, powtórka przy load 16–19 zielona; CI zielone; nie podnosić limitu, najpierw ślad (ADR-0046)
+- Pakiet właściciela: e2e (QA)
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
 ### G-1370 Wczytanie zapisu z obudzonym strażnikiem alerted=true, search=0 daje alerted=false przy zachowanym lastKnown (do sprawdzenia)
 - Ważność: S3 · Zasięg: lokalny · Koszt: mały
 - Opis: Po wczytaniu zapisu ze strażnikiem alerted=true i search=0 wychodzi alerted=false przy zachowanym lastKnown. Do sprawdzenia, czy to zamierzone.
