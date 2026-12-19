@@ -46,16 +46,26 @@ const BLANKET_Z = 1.75;
 const LAID_STEEPEST = 0.3;
 
 /**
+ * How deep the paving may press into a blanket's cloth (1.2 cm thick) between its corners (m): half of it. Its plane
+ * lifted over a paving's edge it bridges hung up to 9.1 cm over the ground past the edge (G-1517).
+ */
+const CLOTH_GIVE = 0.006;
+
+/**
  * A stall's blanket of goods on the paving drawn over the ground before its counter, not on the ground with the stall's
  * solid (G-1503: the paving and the square's slope stood up to 30 cm over it there), resting on it as the plane of the
- * paving under it goes (`laid`, G-1507), none on paving too steep for one.
+ * paving under it goes (`laid`, G-1507), its corners on the paving and the paving pressed into its cloth by `CLOTH_GIVE`
+ * at most between them, none on paving too steep for one.
  */
 const blanketOf = (s: StreetPropItem): StreetPropItem[] => {
   const d = turnLocal(s.yaw, 0, BLANKET_Z);
   const [x, z] = [s.x + d.x, s.z + d.z];
   const variant = roomDetailShape("rd-pz-blanket");
-  const plane = restingPlane(x, z, s.yaw, ROOM_DETAIL_SHAPES[variant]!.laid!);
-  return Math.hypot(plane.gx, plane.gz) > LAID_STEEPEST ? [] : [{ prop: "room-detail", x, y: plane.y, z, yaw: s.yaw, variant }];
+  const half = ROOM_DETAIL_SHAPES[variant]!.laid!;
+  const plane = restingPlane(x, z, s.yaw, half);
+  const corners = [-1, 1].flatMap((u) => [-1, 1].map((w) => turnLocal(s.yaw, u * half.x, w * half.z)));
+  const y = Math.max(plane.y - CLOTH_GIVE, ...corners.map((c) => surfaceY(x + c.x, z + c.z) - plane.gx * c.x - plane.gz * c.z));
+  return Math.hypot(plane.gx, plane.gz) > LAID_STEEPEST ? [] : [{ prop: "room-detail", x, y, z, yaw: s.yaw, variant }];
 };
 
 /**

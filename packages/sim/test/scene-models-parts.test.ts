@@ -27,6 +27,8 @@ const REACH = 0.01 + 0.0005;
 const LEVEL = 0.001;
 /** A part's foot: its vertices this little over its lowest in the file (m). */
 const FOOT = 0.005;
+/** How far apart a face of a part's foot is read between its vertices (m). */
+const STEP = 0.02;
 /** How far under the ground a model stands in a room dug under it (m), as in `scene-models-paving`. */
 const UNDERGROUND = 0.3;
 
@@ -96,6 +98,31 @@ const spread = (start: boolean[], touch: readonly number[][], step: (from: numbe
   return out;
 };
 
+type V3 = readonly [number, number, number];
+
+/**
+ * The points of a part's foot as the renderer draws them: each triangle of it (its vertices within `FOOT` of the part's
+ * lowest in the file) read `STEP` apart between its placed vertices, each foot's edge of a triangle (two such vertices: a
+ * slab's lower edge) along it, its vertices. A face of the foot is flat between its vertices, the paving under it is not.
+ */
+const footPoints = (part: Part, { positions: p, indices }: ModelMesh, placed: Float64Array, visit: (x: number, y: number, z: number) => void) => {
+  const foot = (v: number) => p[3 * v + 1]! <= part.box[1] + FOOT;
+  const at = (v: number): V3 => [placed[3 * v]!, placed[3 * v + 1]!, placed[3 * v + 2]!];
+  const steps = (...ps: V3[]) => Math.max(1, Math.ceil(Math.max(...ps.flatMap((a, k) => ps.slice(k + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])))) / STEP));
+  for (const v of part.vertices) if (foot(v)) visit(...at(v));
+  for (const t of part.triangles) {
+    const on = [indices[t]!, indices[t + 1]!, indices[t + 2]!].filter(foot).map(at);
+    if (on.length < 2) continue;
+    const [a, b, c = a] = on;
+    const n = steps(...on);
+    for (let i = 0; i <= n; i++)
+      for (let j = 0; j <= (on.length === 3 ? n - i : 0); j++) {
+        const [u, w] = [i / n, j / n];
+        visit(a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * w, a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * w, a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * w);
+      }
+  }
+};
+
 /** For each part of the model placed as `i`: how high its foot hangs over what is under it, and whether it stands. */
 const standing = (i: StreetPropItem, { mesh, parts, names, touch }: Model) => {
   const mount = MOUNTS.get(keyOf(i));
@@ -105,19 +132,32 @@ const standing = (i: StreetPropItem, { mesh, parts, names, touch }: Model) => {
   const prisms = solidsNear(i.x, i.z)
     .flatMap(prismsOf)
     .filter((q) => edgeDistance(q, i.x, i.z) < reach);
+  const placed = new Float64Array(p.length);
+  for (let v = 0; v < p.length / 3; v++) {
+    const { x, y, z } = place(p[3 * v]!, p[3 * v + 1]!, p[3 * v + 2]!);
+    placed.set([x, y, z], 3 * v);
+  }
   const hangs = parts.map((part) => {
-    let hang = -Infinity;
     const off = prisms.map(() => [Infinity, -Infinity] as [number, number]);
+    const [lo, hi] = [[Infinity, Infinity], [-Infinity, -Infinity]];
     for (const v of part.vertices) {
-      const { x, y, z } = place(p[3 * v]!, p[3 * v + 1]!, p[3 * v + 2]!);
+      const [x, y, z] = [placed[3 * v]!, placed[3 * v + 1]!, placed[3 * v + 2]!];
       prisms.forEach((q, k) => {
         const d = offPrism(q, x, y, z);
         off[k] = [Math.min(off[k]![0], d), Math.max(off[k]![1], d)];
       });
-      if (p[3 * v + 1]! > part.box[1] + FOOT) continue;
-      const tops = prisms.filter((q) => edgeDistance(q, x, z) <= REACH && q.top <= y + REACH).map((q) => q.top);
-      hang = Math.max(hang, y - Math.max(surfaceY(x, z), ...tops));
+      [lo[0], lo[1], hi[0], hi[1]] = [Math.min(lo[0]!, x), Math.min(lo[1]!, z), Math.max(hi[0]!, x), Math.max(hi[1]!, z)];
     }
+    // The solids a point of the foot may stand on: within `REACH` of the part's placed box (a prism's edge distance
+    // grows no faster than the distance off it).
+    const radius = Math.hypot(hi[0]! - lo[0]!, hi[1]! - lo[1]!) / 2;
+    const under = prisms.filter((q) => edgeDistance(q, (lo[0]! + hi[0]!) / 2, (lo[1]! + hi[1]!) / 2) <= REACH + radius);
+    let hang = -Infinity;
+    footPoints(part, mesh, placed, (x, y, z) => {
+      let top = surfaceY(x, z);
+      for (const q of under) if (q.top > top && q.top <= y + REACH && edgeDistance(q, x, z) <= REACH) top = q.top;
+      hang = Math.max(hang, y - top);
+    });
     // Touching a solid: within `REACH` of its faces, not lost inside it.
     return { hang, onSolid: off.some(([a, b]) => a <= REACH && b >= -REACH), gap: Math.min(...off.map(([a]) => a)) };
   });

@@ -30,6 +30,8 @@ const SINK = 0.01;
  * elsewhere at most 4.8 cm, mostly under 1.5 cm).
  */
 const HANG = 0.08;
+/** The grid the cloth's underside is read on, its 1.6 x 1 m a centimetre apart. */
+const GRID = { u: 160, w: 100 } as const;
 /** The steepest paving a blanket is laid on (rise per metre over its corners); past it a stall goes without one. */
 const STEEPEST = 0.3;
 /** How far a butt's vertex may stand off its height over the foot in the file, over the paving under it (m): a float's rounding. */
@@ -72,16 +74,21 @@ describe("Plac Zamkowy's blankets of goods on the drawn paving (G-1503, G-1507)"
   it("leaves the paving under no part of a blanket's cloth over it, nor the cloth's middle or corners hanging", () => {
     expect(cloth.maxX - cloth.minX).toBeCloseTo(1.6, 2);
     expect(underside.length).toBeGreaterThanOrEqual(4);
+    expect(underside.every((p) => [cloth.minX, cloth.maxX].includes(p.x) && [cloth.minZ, cloth.maxZ].includes(p.z))).toBe(true);
     const off = blankets.flatMap(({ i, xf }) => {
       const under = (u: number, w: number) => {
         const p = at(xf, { x: cloth.minX + (cloth.maxX - cloth.minX) * u, y: 0, z: cloth.minZ + (cloth.maxZ - cloth.minZ) * w });
         return surfaceY(p.x, p.z) - p.y;
       };
       const corners = [under(0, 0), under(1, 0), under(0, 1), under(1, 1)];
-      let sunk = -Infinity;
-      for (let u = 0; u <= 16; u++) for (let w = 0; w <= 10; w++) sunk = Math.max(sunk, under(u / 16, w / 10));
-      // Its middle and every vertex of the cloth's underside in the file (its corners): the most of them.
-      const hang = Math.max(-under(0.5, 0.5), ...underside.map((v) => at(xf, v)).map((p) => p.y - surfaceY(p.x, p.z)));
+      // Both read on one grid, a centimetre apart: the cloth is flat, the paving's edge it bridges is a step between its
+      // vertices, and a vertex of the cloth's underside in the file is a corner of it.
+      let [sunk, hang] = [-Infinity, -Infinity];
+      for (let u = 0; u <= GRID.u; u++)
+        for (let w = 0; w <= GRID.w; w++) {
+          const d = under(u / GRID.u, w / GRID.w);
+          [sunk, hang] = [Math.max(sunk, d), Math.max(hang, -d)];
+        }
       return sunk > SINK || hang > HANG ? [`${i.x.toFixed(1)},${i.z.toFixed(1)}: paving ${cm(sunk)} cm over it at most, ${corners.map(cm).join(", ")} at its corners, the cloth ${cm(hang)} cm over it at most`] : [];
     });
     expect(off).toEqual([]);
