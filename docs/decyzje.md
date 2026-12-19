@@ -330,3 +330,6 @@ Użytkownik: „Tak, dodaj cyber okno boczne na wysokości oczu”. Hovercar cyb
 
 ### G-1639 okno boczne także w wersji dalekiej cyber (tryb nocny, 19.12)
 Po G-1636 zbliżenie ma szybę boczną, wersja daleka lakier, więc bok zmienia się przy przełączeniu. Opcja rekomendowana: dodać okno także w `veh-cyber.glb`, spójnie z decyzją użytkownika „dodaj cyber okno boczne na wysokości oczu”.
+
+### G-1597 klucze lane-dead-end przy włączeniu Andersa w Mełgiewską (tryb nocny, 19.12)
+Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek pasa Mełgiewskiej; kontrola lane-dead-end uznaje za ciąg dalszy tylko początek innego pasa, więc zgłasza 2 nowe klucze (suma 48 → 46). Opcja rekomendowana: poprawić kontrolę tak, by włączenie w głąb pasa (połączenie w tablicy tras) liczyło się jako ciąg dalszy, zamiast dopisywać klucze do bazy (baza tylko w dół).

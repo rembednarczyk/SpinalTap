@@ -4968,6 +4968,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Weryfikacja 19.12: PRZYJĘTE Z UWAGAMI. U1 (ucięty pas liczy own z pełnej długości, trolejbusy 14→15, 4 pojazdy co 131 m) i U2 (opis commita) do poprawki w tej gałęzi (g1614b-gates).
 - U1 i U2 poprawione 042874af (trolejbusy 14 jak przed, G-1597 359→123 poj·s); czeka na kuratora topografii i PR.
 - Kurator topografii 19.12: PRZYJĘTE Z UWAGAMI (T-429 = G-1630). scan:diff 7948 → 7948, orto 0 m²; poza Nabrzeżem tylko numeracja tras. Po scaleniu main przeliczyć tablice tras.
+- Po scaleniu main (b98f8cfa, 19.12): trolejbusy 14, Nabrzeże 6. Skan lane-dead-end pada (+2 klucze Andersa przy włączeniu w Mełgiewską, -4), już przed scaleniem (84123767): do poprawy kontroli przed PR (decyzja nocna).
 
 ### G-1615 Tysiąclecia (585,368): długie postoje aut także na main
 - Ważność: S3 · Zasięg: al. Tysiąclecia ok. (585,368)
