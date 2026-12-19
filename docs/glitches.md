@@ -4987,8 +4987,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1699 pnpm dowod urywa przebieg vitest w kopii tymczasowej
 - Ważność: S4 · Zasięg: tools/dowod
 - Opis: Weryfikator G-1092: pnpm dowod packages/sim/test/m4-contracts.test.ts --files packages/sim/src/systems/interaction-system.ts --base origin/main kończy się ELIFECYCLE bez przyczyny; reports/dowod/head.log urywa się na RUN, kopie.log pusty (/tmp/seki-dowod-*). Dowód zrobiony ręcznie. Do sprawdzenia: brak node_modules w kopii albo pamięć.
-- Status: zgłoszone
+- Status: odłożone (nie glitch: dowód zabity przez pkill innego agenta, 19.12); wcześniej: zgłoszone
 - Pakiet właściciela: tools
+- 19.12: przyczyna znaleziona, to nie usterka narzędzia: agent ADR-0130 E3 zrobił pkill -f tools/dowod w tym samym czasie i zabił proces nadrzędny dowodu weryfikatora G-1092 (raport agenta). Do zamknięcia jako nie-glitch; lekcja dla briefów: nie zabijać procesów po wzorcu, tylko własne PID-y.
 
 ### G-1700 Części modeli sceny car-wash wiszą w powietrzu (dług G-1517, 38 poz.)
 - Ważność: S3 · Zasięg: scena car-wash, 38 części, zawis do 535.0 cm
