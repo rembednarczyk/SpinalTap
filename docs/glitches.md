@@ -2477,12 +2477,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (systems)
 
-### G-1092 Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
-- Ważność: S4 · Zasięg: zlecenia odzyskania i infiltracji
-- Opis: takeContractCrate (packages/sim/src/systems/interaction-system.ts) czyści focusId i wysyła InteractionFocusChanged z prompt null, ale zostawia session.focusPrompt. Po zamknięciu panelu showPrompt (app/controllers/compose.ts) kładzie z powrotem napis z session.focusPrompt, czyli już nieaktualny (zauważone przy G-1083, 3.12).
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: sim (systems)
-
 ### G-1094 Wyciągany kierowca ma nogi pod ziemią przy upadku
 - Ważność: S3 · Zasięg: każde porwanie auta z kierowcą (akt pulled), t 2,0–2,6 s
 - Opis: Weryfikator PR #1315 (3.12): stopy wyciąganego kierowcy schodzą 0,23–0,59 m pod ziemię w t 2,0–2,6 s klipu Removing Driver (na main 0,49–0,81 m, więc nie regresja #1315). Biodra idą za outOfDoor i stand, a klip zakłada wyższy fotel.

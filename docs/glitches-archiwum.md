@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1092 Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
+- Ważność: S4 · Zasięg: zlecenia odzyskania i infiltracji
+- Opis: takeContractCrate (packages/sim/src/systems/interaction-system.ts) czyści focusId i wysyła InteractionFocusChanged z prompt null, ale zostawia session.focusPrompt. Po zamknięciu panelu showPrompt (app/controllers/compose.ts) kładzie z powrotem napis z session.focusPrompt, czyli już nieaktualny (zauważone przy G-1083, 3.12).
+- Status: naprawione (19.12, 1906 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim (systems)
+
 ### G-1691 Rekwizyt w futrynie drzwi na kaflu Chopiny (w55896992)
 - Ważność: S3 · Zasięg: chopina-0-1
 - Opis: Pełny skan na chopina-fix po scaleniu main: nowy klucz prop-in-door-frame chopina-0-1 -406,2 (w55896992). Padał już w CI gałęzi przed scaleniem.
