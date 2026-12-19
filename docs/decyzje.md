@@ -408,3 +408,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 
 ## ADR-0134 etap 1: wysokość plamy z drogi auta (19.12)
 Po czterech rundach łatek wysokości terenu obok pomostu (wąski most, rampa, łuk) użytkownik wybrał nowe podejście: plama i snop reflektorów biorą wysokość z drogi, którą auto faktycznie jedzie (przekrój jezdni na tej samej stacji, z pomostem), a nie z terenu w punkcie bocznym. `besideAt` usunięty. Powód: każda łatka terenu tworzyła nowy przypadek tej samej wady (G-1684).
+
+## Skrypty rundy i scalenia orkiestratora (19.12)
+Pomiar dnia 19.12: główna sesja ma średnio 267 tys. tokenów kontekstu na turę, ok. 500 z ~1270 wywołań narzędzi to obsługa (status, logi CI, scalenie, archiwum, mapy PR, dziennik nocy, tablica). Decyzja użytkownika: runda zaczyna się od `pnpm round` (jedno wywołanie: PR-y, CI main, padnięte testy, zielone do scalenia), każde scalenie przez `pnpm after-merge` z rejestrem, mapami, dziennikiem nocy i planem tablicy, oddanie przez `pnpm handoff`; kopie skryptów w scratchpadzie wycofane. Skrypty wołają istniejące narzędzia, więc sprawdzenia się nie zmieniają. PR z tą zmianą scalany priorytetowo, może chwilowo przekroczyć limit agentów i PR-ów.
