@@ -5034,6 +5034,42 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
+### G-1662 police-over-tiles CALL_REACH: droga powrotna z wezwania wychodzi poza pierścień CALL_REACH po dołączeniu Chopiny
+- Ważność: S3 · Zasięg: policja, packages/sim zasięg wezwań; blokuje #1881
+- Opis: Agent Lublina 19.12: droga powrotna z wezwania na (1024; 320) czyta trasy Chopiny (Ogrodowa, zachodni koniec Krakowskiego Przedmieścia); elipsa drogi powrotnej wychodzi poza pierścień CALL_REACH, dotąd ukrywał to brzeg mapy. Pada także bez rewirów Chopiny.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-1663 police-chase seed 2 pada na mapie z Chopiną (odstęp 4,8 m; z kodem #1880 1,0 m)
+- Ważność: S3 · Zasięg: policja, pościg; blokuje #1881
+- Opis: Agent Lublina 19.12: police-chase seed 2 pada na tablicach Chopiny; kod z fix/g1597-melgiewska daje gorzej (1,0 m zamiast 4,8). Sondowane bez przeliczenia tablic.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1664 police-pursuit czyta odstęp końców dróg dokładnie w 10. sekundzie, wynik zależy od chwili przeplanowania
+- Ważność: S4 · Zasięg: packages/sim/test police-pursuit; blokuje #1881 (17 m)
+- Opis: Agent Lublina 19.12: na mapie z Chopiną odstęp 17 m; test zależy od chwili przeplanowania, prawdopodobnie przez zmianę geometrii ulicy Grafa (G-1546/T-424), niepotwierdzone.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1665 traffic.test:215: auto na pasie w861145536 (tylko street_side) stoi w poprzek zakrzywionej 3 Maja, kąt 0,11 > 0,1
+- Ważność: S4 · Zasięg: ruch, Krakowskie/3 Maja; blokuje #1881
+- Opis: Agent Lublina 19.12: pas w861145536 bez nazwy ulicy, najbliższa ulica gry 3 Maja 14 m dalej; test mierzy kąt w najbliższym punkcie 3 Maja, którą zakrzywiła poprawka G-1546; logika z main daje to samo.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-1666 traffic-bodies-beside seed 11 pada na mapie z Chopiną
+- Ważność: S3 · Zasięg: ruch; blokuje #1881
+- Opis: Agent Lublina 19.12: nie zbadany.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
+- Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, cała mapa (ok. 1240 próbek bare-on-cover przy Sądzie)
+- Opis: Agent Lublina 19.12: landuse=commercial w1306444439 wypełniany, ale keepKerbs cofa wypełnienia w pasie 5 m od kawałka road (parking w1150789881), za którym leży goły asfalt, którego reguła nie kładzie; w pudełku 20×20 m wypełnienia 460 → 99 komórek. Możliwa poprawka: parkingi nie są zarodkami krawężnika (zmiana reguły w całym mieście).
+- Status: potwierdzone
+- Pakiet właściciela: tools/osm-import
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
