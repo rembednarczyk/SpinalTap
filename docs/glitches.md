@@ -5112,6 +5112,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer)
 - Poprawka b3f02eda w PR #1894: spód stożka 2 cm nad jezdnią, snop wygasa ku jezdni (smoothstep 0,02–0,5 m). Czeka na ponowną weryfikację.
 - Ponowna weryfikacja 11c650d5: NIE PRZYJĘTE. Na przyczółku mostu gradeOf czyta teren bez pomostów (heightAt), punkt 12 m dalej wpada w dolinę: spadek do -0,3 na płaskim, plama pod pomostem, snop przecina pomost przy vOver 0,8–1,6 m (klin wraca), skok spadku -0,3→0 w jednym kroku. Autor poprawia: wysokość z pomostami, wygładzanie spadku, test przyczółka.
+- Runda 3 (7b3932d5): NIE PRZYJĘTE. roadUnder przyjmuje boczne próbki siatki 6×3 poza obrysem wąskiego pomostu (8,4–13,1 m w danych) przy aucie na pasie; klin wraca (550–2040 wierzchołków pod pomostem), narożnik plamy skacze 1,4–4 m. Autor: boki z Decks.surfaceAt albo odrzucanie bocznych, test z sondy weryfikatora.
 
 ### G-1684 Plama reflektora płaska na wysokości auta
 - Ważność: S4 · Zasięg: vehicle-headlight-plan.ts:197: plama na t.position.y + 0.04; na wzniesieniu chowa się pod jezdnią z ostrym cięciem, na spadku wisi nad nią, ucina się na wyższym krawężniku
