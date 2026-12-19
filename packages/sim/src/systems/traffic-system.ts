@@ -595,12 +595,15 @@ const crowded = (live: ReadonlyMap<EntityId, Vehicle>, route: number, s: number,
 };
 
 /**
- * Would a vehicle appearing as `v` meet the body of an oncoming one before either could stop
- * (G-744: in a sharp bend, beside one turning, where `crowded` reads lanes and not bodies)?
+ * Would a vehicle appearing as `v` meet the body of an oncoming one, or of one beside it going its
+ * way, before either could stop (G-744: in a sharp bend, beside one turning, where `crowded` reads
+ * lanes and not bodies; G-1666: 3 Maja's two lanes by Żołnierzy Niepodległej, the right one's body
+ * swinging out over the left one's as it turns, the two appearing side by side)?
  */
 const tooLateFor = (live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle): boolean =>
   [...live.values()].some((o) => {
-    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROWS[v.vehicle.route]?.length ?? 0) || Math.sin(o.yaw) * Math.sin(v.yaw) + Math.cos(o.yaw) * Math.cos(v.yaw) > -0.7) return false;
+    const dot = Math.sin(o.yaw) * Math.sin(v.yaw) + Math.cos(o.yaw) * Math.cos(v.yaw);
+    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROWS[v.vehicle.route]?.length ?? 0) || Math.abs(dot) < 0.7) return false;
     const met = bodiesMeet(v, reachOf(v), o, reachOf(o));
     return met !== null && (cannotStop(v, met.a) || cannotStop(o, met.b));
   });
