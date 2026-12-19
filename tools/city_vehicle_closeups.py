@@ -79,10 +79,13 @@ if __name__ == '__main__':
     nodes = {n['name']: n for n in j['nodes']}
     assert not [k for k in nodes if k.endswith('-hi')], 'a close-up left in vehicle-props.glb'
     assert not [im['name'] for im in j.get('images', []) if im['name'].startswith(('skin:', 'skin-glow:'))], 'a skin left in vehicle-props.glb'
-    assert named == ['veh-koziol-hi'], named
+    assert named == ['veh-koziol-hi', 'veh-trolleybus-hi'], named
     for k in named:
         hj, _ = read_glb(close_up_path(city, k))
         assert [n['name'] for n in hj['nodes']] == [k], k
         base = k[:-len('-hi')]
-        assert sorted(im['name'] for im in hj['images'] if ':' in im['name']) == [f'skin-glow:{base}', f'skin:{base}'], k
+        # On a skin of its own, or on the palette (the trolleybus's, ADR-0131 stage 2): no skin, its inside's range.
+        skin = 'skin' in hj['nodes'][0]['extras']
+        assert sorted(im['name'] for im in hj['images'] if ':' in im['name']) == ([f'skin-glow:{base}', f'skin:{base}'] if skin else []), k
+        assert skin or 'inside' in hj['nodes'][0]['extras'], k
     print('ok', len(repo[0]), 'B vehicle-props.glb,', ', '.join(f'{f} {len(b)} B' for f, b in repo[1].items()))
