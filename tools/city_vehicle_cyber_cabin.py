@@ -90,7 +90,17 @@ def inside(P, names):
     # The floor's underside where the chassis' faces were, facing the road (wound clockwise seen from above).
     F, x, (zb, zf) = CYBER_CABIN['floor'] - 0.002, CYBER_CABIN['side'], (CYBER_CABIN['parcel'][0], CYBER_CABIN['firewall'])
     under = np.array([[[-x, F, zb], [x, F, zb], [x, F, zf]], [[-x, F, zb], [x, F, zf], [-x, F, zf]]])
-    return np.concatenate([T, D, lining, under]), np.array([CELLS[c] for c in np.concatenate([C, DC])] + ['dark'] * (len(lining) + 2))
+    # The chassis' faces past the sheet (the rails to 0.81 m behind the bulkhead and 1.09 m ahead of the firewall, the tub's
+    # bottom to 0.9 m out), their plan 1 mm under it, facing the road: no hole in the body seen from under it (verifier of
+    # 19.12: 4 of them out to 0.9 m, 25 down from 0.86-0.95 m, nothing of the body under some).
+    cut = P[chassis(P, names)]
+    past = cut[(np.abs(cut[..., 0]).max(1) > x) | (cut[..., 2].min(1) < zb) | (cut[..., 2].max(1) > zf)].copy()
+    past[..., 1] = F - 0.001
+    u, v = past[:, 1] - past[:, 0], past[:, 2] - past[:, 0]
+    up = u[:, 2] * v[:, 0] - u[:, 0] * v[:, 2]
+    past = np.where((up > 0)[:, None, None], past[:, ::-1], past)[np.abs(up) > 1e-9]
+    under = np.concatenate([under, past])
+    return np.concatenate([T, D, lining, under]), np.array([CELLS[c] for c in np.concatenate([C, DC])] + ['dark'] * (len(lining) + len(under)))
 
 
 def build(near, near_extras):
