@@ -2,6 +2,7 @@ import { EMPTY_INPUT, type SaveSnapshot, type Vec3, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, type TrafficDensity } from "../src/content/traffic";
+import { onRoad } from "../src/content/lublin/surfaces";
 import type { MicroEventRun, SimContext } from "../src/world/context";
 import { PATROL_RADIUS, patrolAt, patrolBeats, patrolId } from "../src/world/police-patrol";
 import { type PoliceStage, callPolice, onCall } from "../src/world/police-unit";
@@ -174,6 +175,27 @@ describe("Tessen's patrol cars on calls (ADR-0116 stage 5a)", () => {
     for (let i = 0; i < 10 * 60; i++) sim.step();
     expect(sim.session.police.units[0]?.stage).toBe("respond");
     expect(worst).toBeLessThan(DAMAGE);
+  });
+
+  it("on a call it takes the junctions west of Grafa on the carriageway, the lane's corners read each 3 m (G-1588, seed 9)", () => {
+    // The same call as above. Reading the bends over `CHASE_CHORD`, as after her car, it cut the corner at (2514, 221)
+    // over the pavement and the grass: 154 steps off the carriageway, there in 18 s; keeping to them, 47 steps, 13 s.
+    const sim = Simulation.fromSnapshot({ ...tenOClock(), seed: 9 }, undefined, "off", "high");
+    standAt(sim, 275, 6);
+    sim.step();
+    const p = lanePose(ROUTE, 260, 5);
+    callPolice(sim.session.police, ground(p.x, p.z, 0));
+    let [off, driven] = [0, 0];
+    for (let i = 0; i < 25 * 60; i++) {
+      sim.step();
+      if (sim.session.police.units[0]?.stage !== "respond") continue;
+      driven++;
+      const c = unitCar(sim);
+      if (c && !onRoad(c.position.x, c.position.z)) off++;
+    }
+    expect(driven).toBeGreaterThan(5 * 60);
+    expect(sim.session.police.units[0]?.stage).not.toBe("respond");
+    expect(off).toBeLessThan(80);
   });
 
   it("secures the place, gets back in, drives back to its beat and is the traffic's again", () => {
