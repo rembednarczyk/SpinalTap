@@ -2,7 +2,9 @@
 import { readFileSync } from "node:fs";
 import { CYBER_HOVER, VEHICLE_MODELS, VEHICLE_SIZE } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { parseCityProps } from "../src/renderer/city-props";
+import { parseCityKit } from "../src/renderer/city-kit-data";
+import { kitUvs, parseCityProps } from "../src/renderer/city-props";
+import { vehicleTemplates } from "../src/renderer/vehicle-models";
 import { VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
 
 /**
@@ -48,6 +50,20 @@ describe("the civilian hovercar's look (ADR-0116 stage 7a)", () => {
     }
     expect(model("veh-cyber").size.x).toBeCloseTo(size.width, 1);
     expect(model("veh-cyber").size.y + CYBER_HOVER.repulsors.hover).toBeCloseTo(size.height, 1);
+  });
+
+  // G-1625: the phone's version, 1.93 m wide and 3 cm off the middle (its rings' hoops alone, the tyres round them left
+  // out), was stretched to the body's 2.14 m by its own width: its side at 1.10 m, past the body's 1.09 m.
+  it("draws its phone version in the near one's frame, no wider than the near one", () => {
+    const kit = parseCityKit(bytesOf("city-kit.glb"));
+    const props = { data: file, uvs: kitUvs(file, kit) };
+    const variant = VEHICLE_VARIANTS["cyber-hover"][0]!;
+    const across = (lite: boolean) => {
+      const p = vehicleTemplates(kit, "cyber-hover", 0, { props, variant, lite })!.near.positions;
+      return Math.max(...p.filter((_, i) => i % 3 === 0).map(Math.abs));
+    };
+    expect(across(true)).toBeLessThanOrEqual(across(false));
+    expect(across(true)).toBeLessThanOrEqual(VEHICLE_SIZE["cyber-hover"].width / 2);
   });
 
   it("has its rings' undersides on the hover where the repulsors push, near and on the phone", () => {

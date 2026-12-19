@@ -207,7 +207,11 @@ def build_cyber(folder, out_dir):
         Q[..., 2] = (Q[..., 2] - (lo + hi) / 2) * SIZE[BODY][2] / (hi - lo)
         m = weld(key, Q, flat_normals(Q), R, swatch_uv, MAX_TRIS)
         style = f'veh-{BODY}' if key == KEY else 'veh-lite' if key.endswith('-lite') else 'veh-far'
-        extras[key] = {'size': [round(float(x), 3) for x in np.ptp(Q.reshape(-1, 3), 0)], 'styles': [style], **({'credit': credit} if credit else {})}
+        size = [round(float(x), 3) for x in np.ptp(Q.reshape(-1, 3), 0)]
+        # The phone's version in the near one's frame (the engine fits a model to its body by its size): its rings' hoops
+        # alone, the tyres round them left out, it is 1.93 m wide and 3 cm off the middle, and fitted by its own width it
+        # stood 11% wider than the near one, past the body (G-1625).
+        extras[key] = {'size': extras[KEY]['size'] if suffix == '-lite' else size, 'styles': [style], **({'credit': credit} if credit else {})}
         models.append(m)
         print(f"{key:24s} verts {len(m['pos']):5d} tris {len(m['ind']) // 3:5d} roles {','.join(sorted(set(R)))}")
     dst = os.path.join(out_dir, f'{KEY}.glb')

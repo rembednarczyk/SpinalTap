@@ -1,2 +1,0 @@
-# vehicle-off-body: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-? traffic cyber-hover:veh-cyber
