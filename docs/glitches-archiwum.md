@@ -2,6 +2,21 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1526 Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
+- Ważność: S3 · Zasięg: Bystrzyca, długie cieki przypisane do jednej komórki
+- Opis: Warunek d < lod.ground w packages/engine/src/renderer/cell-stream.ts:46 liczy odległość od granic komórki. Długi kawałek wody przypisany do dalekiej komórki, choć część leży blisko kamery, znika razem z jej gruntem. Po G-1522 jest Cell.waterBox z geometrii wody; mógłby zastąpić d także w tym warunku. Znalezione przy weryfikacji G-1522 (PR #1841).
+- Status: naprawione (19.12, 1899 scalony); wcześniej: w PR #1899 (strażnik testowy, decyzja użytkownika 19.12; poprawka niepotrzebna); wcześniej: później (19.12: nie odtwarza się na 74fc1f08, do zamknięcia albo strażnika); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- Sonda fixera 19.12 (74fc1f08): import przycina grunt do prostokąta chunka (clipRingToRect), woda wystaje z komórki najwyżej 74 m (Czechówka), znika najwcześniej 246 m na low; pod mgłą udział koloru wody do 5% (low, rig dzienny), na high/medium 0,0003. Propozycja: zamknąć albo S4 ze strażnikiem w water-fog-reach.test.ts (wystawanie < MAP_LOD.low.ground − waterReach(DAY_RIG)). Poprzedni commit acbd5a0c błędnie podaje status niepotwierdzone (odrzucony przez rej.py).
+- Użytkownik 19.12: strażnik testowy. PR #1899 (d1a59341): water-fog-reach.test.ts, udział koloru wody pod mgłą przy zgaśnięciu z gruntem komórki < 6% (dziś 5,2%, 74 m).
+
+### G-1609 scan:tiles na wybranych kaflach wywraca kontrakty bez Podwala
+- Ważność: S4 · Zasięg: narzędzie glitch-scan, skan części kafli
+- Opis: scan:tiles -2_-1 -1_0 wywraca 3 rodzaje contract-* błędem no chunk podwale-1-1 among the chunks given: CORE_DISTRICTS w tools/glitch-scan/src/scan-tiles.ts nie ma dzielnicy podwale. Z kaflami Podwala (3_-1, 4_-1, 3_0, 4_0) przechodzą, bez nowych kluczy. Znalezione przez chopina-fix r5.
+- Status: naprawione (19.12, 1902 scalony); wcześniej: w PR #1902; wcześniej: w naprawie (gotowe na gałęzi worktree-agent-a29fb7b2445738cdb 4e28b874; czeka na PR przy <8); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- Naprawa 19.12: contract-* tworzą Simulation nad WORLD_CHUNKS, a plan gruntu wskazuje chunk każdego pomostu (podwale-1-1 w 4_0, czechowka-0-1 w 0_1); PLANNED_CHUNKS z GROUND_PLAN_TABLE, loadTiles zawsze wczytuje ich kafle. Pełny skan 7025 → 7025 kluczy. Dowód, mutacje 4/4, bramki 7/7. Bez weryfikatora (narzędzie).
+
 ### G-1687 Tabliczki numeru w cokole budynków na stoku (21 miejsc): pas cokołu rośnie z bazą budynku
 - Ważność: S4 · Zasięg: 21 kluczy prop-in-cornice: Stare Miasto 7, Podzamcze 6, Czechówka 5, Niecała 2, Krakowskie 1
 - Opis: Skan G-1672 etap 2 (cokół jako bryła, plinthBand jak w rendererze). Na stoku baza budynku leży 2–3 m nad stopą, a cokół sięga do bazy + 0,55 m, więc obejmuje tabliczkę house-plate wiszącą ok. 2,2 m nad ulicą (np. w66293199: stopa -3,30, baza -1,10, tabliczka -0,84..-0,60). Jedna przyczyna: wysokość tabliczki liczona od ulicy, a cokół od bazy (albo odwrotnie). Wyglądu w przeglądarce nie sprawdzono.
