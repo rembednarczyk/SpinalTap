@@ -33,6 +33,7 @@ Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktre
    - schemat zapisu z migracją, jeśli się zmienił;
    - licencje assetów (CC0, źródło w README), jeśli doszły pliki.
 7. **Zakres.** Jedna zmiana, bez „przy okazji”, bez podniesionych limitów i wyłączonych testów.
+8. **Progi w obie strony (19.12, lekcja G-1517).** Każdy próg w teście sprawdzasz w obie strony: zatopienie i zawis, za nisko i za wysoko, za wcześnie i za późno. Test jednostronny to uwaga blokująca (NIE PRZYJĘTE), chyba że druga strona jest nieistotna, z uzasadnieniem w raporcie.
 
 Testy puszczaj z roota repo (`pnpm exec vitest run packages/<pakiet>`): w katalogu pakietu vitest nie czyta głównego `vitest.config.ts` i ma limit 5 s zamiast 20 s.
 

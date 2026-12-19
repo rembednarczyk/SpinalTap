@@ -31,7 +31,7 @@ const INPUTS: ScanInputs = {
     ["9_9", "c"],
   ]),
 };
-const prints = (inputs: Partial<ScanInputs>) => tileFingerprints(INDEX, {}, { ...INPUTS, ...inputs }, []);
+const prints = (inputs: Partial<ScanInputs>) => tileFingerprints(INDEX, {}, { ...INPUTS, ...inputs }, [], []);
 const changed = (inputs: Partial<ScanInputs>) => {
   const [a, b] = [prints({}), prints(inputs)];
   return [...a.keys()].filter((t) => a.get(t) !== b.get(t));
