@@ -114,28 +114,36 @@ describe("the hunt after her car (ADR-0116 stage 6c)", () => {
   });
 
   it("after her car: the ways end where she will be, the first ahead of her, the second PARK_GAP behind it; she stopped, they park in that column behind her, crews in (seed 3)", () => {
-    let atTen: { her: number; ends: number[] } | null = null;
+    let atTen: { her: number; ends: number[]; offs: number[] } | null = null;
     let crew = 0;
     // The ways planned anew from 4 s to 11 s: each time a way's end moves on.
     const last = new Map<number, number>();
     let plans = 0;
+    // Where she was when each unit's way was last planned (its end moved): the two replan a second apart
+    // each (`REPLAN`), not together, so at one instant the second's end may lag by her second's drive (G-1664).
+    const planned = new Map<number, number>();
+    const prev = new Map<number, number>();
     const sim = chase(20 * 60, (sim, s, i) => {
       crew = Math.max(crew, ...units(sim).map((u) => u.crew.length));
+      for (const u of units(sim)) {
+        if (!planned.has(u.id) || Math.abs(endS(u) - prev.get(u.id)!) > 1) planned.set(u.id, s);
+        prev.set(u.id, endS(u));
+      }
       for (const u of i >= 4 * 60 && i < 11 * 60 ? units(sim) : []) {
         if (Math.abs(endS(u) - (last.get(u.id) ?? endS(u))) > 1) plans += 1;
         last.set(u.id, endS(u));
       }
-      if (i === 10 * 60) atTen = { her: s, ends: ranked(sim).map(endS) };
+      if (i === 10 * 60) atTen = { her: s, ends: ranked(sim).map(endS), offs: ranked(sim).map((u) => endS(u) - planned.get(u.id)!) };
     });
-    const ten = atTen as { her: number; ends: number[] } | null;
+    const ten = atTen as { her: number; ends: number[]; offs: number[] } | null;
     expect(ten?.ends).toHaveLength(2);
     // 6 m/s foreseen 3 s ahead, `BEHIND` back: the first's way ends ahead of her (before: both at 206 m, where she was seen at the call, 54 m behind her).
     expect(ten!.ends[0]! - ten!.her).toBeGreaterThan(3);
     // Once a second while she drives 6 m/s on (`REPLAN`, its end more than `REAIM` off the new aim).
     expect(plans).toBeGreaterThanOrEqual(6);
-    // The second `PARK_GAP` behind the first, along her way.
-    expect(ten!.ends[0]! - ten!.ends[1]!).toBeGreaterThan(8);
-    expect(ten!.ends[0]! - ten!.ends[1]!).toBeLessThan(14);
+    // The second `PARK_GAP` behind the first, along her way: each end from where she was when it was planned.
+    expect(ten!.offs[0]! - ten!.offs[1]!).toBeGreaterThan(8);
+    expect(ten!.offs[0]! - ten!.offs[1]!).toBeLessThan(14);
     // She stopped at 272 m: one parked behind her within 25 m (before: 61-71 m off, at where she was seen first).
     const her = onGrafa(272);
     const parked = units(sim).filter((u) => ["arrive", "dismount", "engage"].includes(u.stage));
