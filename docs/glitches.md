@@ -5047,6 +5047,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (PRZYJĘTE Z UWAGAMI 19.12; chopina-fix 9a509331 + poprawka uwag; PR przy <8); wcześniej: w naprawie (chopina-fix 74220c98, 9a509331; weryfikacja); wcześniej: potwierdzone
 - Pakiet właściciela: tools (osm-import)
 - Weryfikacja: dowód OK, tylko pasy krakowskie-0-0.3 ft/bt zmienione, determinizm OK. Przy scaleniu z fix/g1597-melgiewska konflikt w traffic-net.ts (lineAlong vs trolleyLine w gałęzi jednokierunkowej) i w tablicach: rozwiązanie trolleyLine(offsetLine(...)) i osm:props, sprawdzone próbnie 22/22.
+- Uwagi weryfikatora poprawione na chopina-fix 8cc5e7c7 (komentarz o tagach OSM, test początków pasów co 1 m po nadwoziu); bramki zielone.
 
 ### G-1632 Chopina po scaleniu main: nowe klucze height-under-nmpt i lamp-on-orto-carriageway
 - Ważność: S4 · Zasięg: chopina-0-0, chopina-0-1, chopina-1-1 (Żołnierzy Niepodległej)
@@ -5057,7 +5058,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1633 Szczeliny i skoki chodników po złożeniu G-1546/T-424 z G-1350 i #1844
 - Ważność: S4 · Zasięg: Podzamcze (Al. Tysiąclecia, Lubartowska, Plac Zamkowy), Podwale (Al. Unii), Czechówka i Niecała (Al. Solidarności), Krakowskie (Bernardyńska, Cicha, Karmelicka)
 - Opis: Scalenie main do chopina-fix (0b2dc53e): ok. 72 klucze chodników poza Chopiną (sidewalk-gap 16, sidewalk-width-jump 13, sidewalk-step 13 i inne) z połączenia przedłużeń osi G-1546/T-424 z gałęzi z szerokościami G-1350 i #1844 z main. Klucze przyjęte do bazy z tym wpisem (baza w scaleniu: +159/-175). Lista: scratchpad chopina-main-scan-nowe.txt.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 
 ### G-1635 Sonda windowHits ma stałe kierunki okna sedana i daje fałszywe trafienie na cyber
