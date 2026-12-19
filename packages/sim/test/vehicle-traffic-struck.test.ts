@@ -1,0 +1,148 @@
+import { CRASH_SPEC, type DomainEvents, type VehicleModel, bodySpec, crashShares, hm, wreckEnergy } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { Simulation, ground } from "../src";
+import { SIM_DT } from "../src/step-rate";
+import type { Entity } from "../src/world/components";
+import { planOf } from "../src/world/police-patrol";
+import { halfSize } from "../src/world/traffic";
+import { WEAK_FROM, enginePower } from "../src/world/vehicle/damage";
+import { nextCarId } from "../src/world/vehicle/saved-cars";
+import { type CarState, newCar } from "../src/world/vehicle/state";
+import { FLOOR, FLOOR_START, floorAt } from "./fixtures/determinism-floor";
+import { teleportPlayer } from "./helpers";
+
+/*
+ * The vehicle of the traffic a car runs into takes its share of the crash (ADR-0130 stage 3): the two have a
+ * `VehicleHit` each with its share of the energy by the masses (the struck one's first, flagged), the vehicle's damage
+ * grows by its share over its body's `wreckEnergy`, and one wrecked has its `VehicleWrecked`. Driving the street, a
+ * vehicle hit past `WEAK_FROM` keeps the less of its pace (its engine's power), and a wreck stands where it stopped.
+ */
+type Car = Entity & { car: CarState };
+type Vehicle = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
+type Hit = DomainEvents["VehicleHit"];
+
+/**
+ * Her `sedan` north at 50 km/h on the determinism floor's east side, head on into a vehicle `model` of the traffic
+ * driving south at 50 km/h 3 m ahead (moved along its heading each step, as the traffic drives), with `damage` before.
+ */
+const headOn = (model: VehicleModel, damage: number) => {
+  const sim = Simulation.create({ seed: 7, chunks: FLOOR, crowd: "off", traffic: "off" });
+  teleportPlayer(sim, FLOOR_START);
+  sim.step();
+  const at = floorAt(48, -50);
+  const car = newCar("sedan", at.x, 0, at.z, 0);
+  const v = 50 / 3.6;
+  car.vel = { x: 0, y: 0, z: v };
+  const e = sim.world.add({ id: nextCarId(sim.world), position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
+  const half = halfSize(model);
+  const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + 3);
+  const vehicle = sim.world.add({
+    id: e.id + 1,
+    position: { ...there },
+    prevPosition: { ...there },
+    yaw: Math.PI,
+    prevYaw: Math.PI,
+    pitch: 0,
+    view: { kind: "vehicle", model, tint: 0 },
+    velocity: { x: 0, y: 0, z: -v },
+    vehicle: { route: 0, index: 0, guest: false, half, s: 0, v, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null, damage },
+  }) as Vehicle;
+  const hits: Hit[] = [];
+  const wrecks: number[] = [];
+  sim.bus.on("VehicleHit", (h) => hits.push(h));
+  sim.bus.on("VehicleWrecked", (w) => wrecks.push(w.vehicleId));
+  // The damage after the step of the first hit, before the vehicle pushing on hits her again.
+  let first = Number.NaN;
+  for (let i = 0; i < 40; i++) {
+    vehicle.position = { ...vehicle.position, z: vehicle.position.z - v * SIM_DT };
+    sim.step();
+    if (hits.length > 0 && Number.isNaN(first)) first = vehicle.vehicle.damage;
+  }
+  return { car: e, vehicle, hits, wrecks, first };
+};
+
+describe("the vehicle of the traffic a car runs into (ADR-0130 stage 3)", () => {
+  it("has its own hit with its share of the crash, the car's with its own, and takes its share as damage", () => {
+    const { car, vehicle, hits, first } = headOn("delivery", 0);
+    // The step of the first hit: the struck vehicle's, then the car's, each naming the other.
+    const [theirs, hers] = hits;
+    expect(theirs).toMatchObject({ vehicleId: vehicle.id, other: car.id, struck: true });
+    expect(hers).toMatchObject({ vehicleId: car.id, other: vehicle.id });
+    expect(hers!.struck).toBeUndefined();
+    // Shared by the masses: ½ mᵢ Δvᵢ² each, Δvᵢ in the other's mass, so hers over the van's is the van's mass over hers.
+    const [ma, mb] = [CRASH_SPEC.sedan.mass, CRASH_SPEC.delivery.mass];
+    expect(hers!.energy / theirs!.energy).toBeCloseTo(mb / ma, 9);
+    // Their sum the crash's ½ μ v², v the closing speed it was heard at (the van's Δv · (mA + mB) / mA).
+    const closing = Math.sqrt((2 * theirs!.energy) / mb) * ((ma + mb) / ma);
+    expect(hers!.energy + theirs!.energy).toBeCloseTo(crashShares(ma, mb, closing).energy, 6);
+    // Head on at some 100 km/h: the van's share some 2.6 % of its wreck's (ADR-0130 §1 example: 2.9 % at 50 km/h of hers alone).
+    expect(first).toBeCloseTo(theirs!.energy / wreckEnergy("delivery"), 12);
+    expect(first).toBeGreaterThan(0.05);
+    expect(first).toBeLessThan(0.2);
+  });
+
+  it("is wrecked by the share that takes it past its wreck's worth, once", () => {
+    const whole = headOn("sedan", 0);
+    expect(whole.wrecks).not.toContain(whole.vehicle.id);
+    const near = headOn("sedan", 0.9);
+    expect(near.vehicle.vehicle.damage).toBe(1);
+    expect(near.wrecks.filter((id) => id === near.vehicle.id)).toHaveLength(1);
+  });
+});
+
+/** The morning traffic of seed 30 round the deptak (`traffic-panic`'s), the player off the carriageway. */
+const morning = (): Simulation => {
+  const sim = Simulation.create({ seed: 30, crowd: "off", traffic: "high" });
+  const now = Math.floor((sim.clock.seconds % 86400) / 60);
+  sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+  sim.step();
+  teleportPlayer(sim, ground(90, -30), Math.PI / 2);
+  for (let i = 0; i < 30; i++) sim.step();
+  return sim;
+};
+
+/**
+ * A car of lane 7 some 115 m from her then, driving its timetable's pace freely for the next 5 s (whole, it never
+ * drops under 0.99 of it), so its pace is its engine's only.
+ */
+const CRUISING = 3_000_224;
+const cruising = (sim: Simulation): Vehicle => {
+  const v = [...sim.world].find((e): e is Vehicle => e.id === CRUISING && e.vehicle !== undefined);
+  expect(v, "the cruising car of lane 7").toBeDefined();
+  expect(v!.vehicle.v).toBeCloseTo(planOf(sim.seed, v!.vehicle).speed, 6);
+  return v!;
+};
+
+const steps = (sims: readonly Simulation[], n: number): void => {
+  for (let i = 0; i < n; i++) for (const s of sims) s.step();
+};
+
+describe("a vehicle of the traffic hit, on the street (ADR-0130 stage 3)", () => {
+  it("drives as whole up to WEAK_FROM, the slower past it, and a wreck stands where it stopped", () => {
+    const [whole, hit] = [morning(), morning()];
+    const [a, b] = [cruising(whole), cruising(hit)];
+    const pace = planOf(hit.seed, b.vehicle).speed;
+    // Up to `WEAK_FROM` its engine is whole: it drives as the one never hit, to the last bit.
+    b.vehicle.damage = WEAK_FROM;
+    steps([whole, hit], 60);
+    expect([b.vehicle.s, b.vehicle.v]).toEqual([a.vehicle.s, a.vehicle.v]);
+    // Past it, its pace by its engine's power: at 0.7 some two thirds, never more than its hurry's (1.3) share.
+    b.vehicle.damage = 0.7;
+    steps([whole, hit], 120);
+    expect(b.vehicle.v).toBeLessThanOrEqual(1.3 * enginePower(0.7) * pace + 1e-9);
+    expect(b.vehicle.v).toBeLessThan(a.vehicle.v - 1);
+    expect(b.vehicle.s).toBeLessThan(a.vehicle.s - 2);
+    // A wreck: stopped at once, and stands there, no horn, no fright.
+    const horns: number[] = [];
+    hit.bus.on("VehicleHorned", (h) => horns.push(h.vehicleId));
+    b.vehicle.damage = 1;
+    steps([hit], 1);
+    expect(b.vehicle.v).toBe(0);
+    const stood = { ...b.position };
+    steps([hit], 180);
+    expect(b.vehicle.v).toBe(0);
+    expect(Math.hypot(b.position.x - stood.x, b.position.z - stood.z)).toBe(0);
+    expect(b.vehicle.panic).toBeNull();
+    expect(horns).not.toContain(b.id);
+  });
+});

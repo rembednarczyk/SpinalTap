@@ -1,4 +1,4 @@
-import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, bodySpec, isDrivable, wallEnergy } from "@seki/core";
+import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, bodySpec, isDrivable, wallEnergy, wreckEnergy } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
@@ -12,8 +12,8 @@ import { stepStruckBodies } from "../world/vehicle/struck";
 import { bumpyGround, lyingNear, runOverLying } from "../world/vehicle/run-over";
 import { driveCar, wake } from "../world/vehicle/step";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
-import { takeHit } from "../world/vehicle/damage";
-import { catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, sideGap, worldGround } from "../world/vehicle/world-car";
+import { addDamage, takeHit } from "../world/vehicle/damage";
+import { type TrafficHit, catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, sideGap, worldGround } from "../world/vehicle/world-car";
 import { driveModeOf } from "../world/vehicle/drive-mode";
 import { POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT, isPoliceCar, keepPoliceCar, policeCarToTake, runLocator } from "../world/vehicle/police-car";
 import { offend } from "../world/street";
@@ -59,6 +59,18 @@ type Car = Entity & { car: CarState };
 
 /** The ground under a car now (where she walks to its door and steps out): on repulsors not its model's origin, which sinks with an idle hover. */
 const floorOf = (car: Car): number => driveModeOf(car.car).groundUnder(car.car);
+
+/**
+ * The traffic's vehicle's side of a car's crash into it (ADR-0130 §3, §5): its share of the energy as its damage past
+ * `HIT_SPEED`, and its own `VehicleHit` past `TAP_SPEED`, struck, before the car's in the step (the app plays one sound
+ * for the two shares); `VehicleWrecked` when its share wrecks it. Its driving reads the damage from the next step on.
+ */
+const struckVehicle = (ctx: SimContext, hit: TrafficHit, by: EntityId): void => {
+  const v = hit.vehicle;
+  if (!v || hit.other === null || hit.speed <= TAP_SPEED) return;
+  ctx.bus.emit("VehicleHit", { vehicleId: hit.other, other: by, energy: hit.theirs, at: { ...v.at }, struck: true });
+  if (hit.speed > HIT_SPEED && addDamage(v.st, hit.theirs, wreckEnergy(v.model))) ctx.bus.emit("VehicleWrecked", { vehicleId: hit.other, at: { ...v.at } });
+};
 
 /** The street car she can take: drivable, not a patrol of Tessen (its crew is in it, ADR-0116 question 5), within reach of its side, slow enough; the nearest. */
 export const carToTake = (ctx: SimContext, player: Entity): (Entity & { vehicle: NonNullable<Entity["vehicle"]> }) | null => {
@@ -380,6 +392,7 @@ export const createVehicleSystem = (): System => {
         const traffic = collideTraffic(ctx, e.car, e.id);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
         if (mine) rammedPolice(ctx, traffic.other, { ...e.car.pos }, closing);
+        struckVehicle(ctx, traffic, e.id);
         collideBodies(ctx, e.car, e.id);
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
