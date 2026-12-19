@@ -4923,6 +4923,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (glitch-fixer 19.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Runda 4 chopina-fix 18.12: Mełgiewska ziarno 3 stanie ok. 214 na każdej wersji, także przed G-1578.
+- Naprawa 19.12 (fix/g1597-melgiewska 844dde38): trzy przyczyny — koniec pasów Andersa bez kontynuacji (ontoLanes w traffic-merges.ts), wzajemne czekanie przy włączaniu (ustępujący przed bryłą nie zatrzymuje), drive() z opóźnieniem > RESYNC traktowane jak przed rozkładem. Postoje mediana 445 → 38 poj·s, najdłuższy 47 → 4 s. Test 32 s / 240 s; zmiana testu składu sieci tras do oceny. Weryfikator zlecony.
 
 ### G-1598 e2e fpp-hands desktop przy limicie czasu już na main
 - Ważność: S4 · Zasięg: e2e (CI), spec fpp-hands desktop
@@ -5016,6 +5017,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrole brył i zbliżeń aut w skanie nie ładują veh-cyber.glb, więc hovercar cywilny (i od ADR-0131 E2 jego zbliżenie veh-cyber-hi) nie jest sprawdzany. Znalezione przy ADR-0131 etap 2 (19.12).
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-1613 Mełgiewska na zachód: pasy kończą się na krawędzi mapy, auta stoją w widoku
+- Ważność: S3 · Zasięg: Mełgiewska, krawędź mapy x = 2300, trasy 90-92
+- Opis: Pasy Mełgiewskiej w stronę zachodu kończą się na krawędzi mapy (x = 2300); w widoku gracza stoi tam auto, kolejka ok. 100 m, trasa 91 stoi 50-87 s w 120 s. Naprawa wymaga decyzji, czy auto może zniknąć w widoku na krawędzi mapy. Znalezione przy G-1597.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1614 Trolejbus włącza się w trasę 89 kończącą się w środku mapy
+- Ważność: S4 · Zasięg: Mełgiewska, trasa 89 (po scaleniu #1843)
+- Opis: Trasa 89, w którą włącza się trolejbus, kończy się w środku mapy bez kontynuacji. Nie badane. Znalezione przy G-1597.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
