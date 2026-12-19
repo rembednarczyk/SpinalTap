@@ -9,7 +9,8 @@
 #     każdy padnięty job z run_id, próbą i tym, czy da się go ponowić (przebieg zakończony i run_attempt 1), a dla
 #     zakończonego joba do 3 tytułów padniętych testów z logu (vitest „FAIL”/„×”, playwright „✘”, bez ANSI);
 #  4. zielone i scalalne PR-y od najstarszego.
-# Niczego nie uruchamia ani nie ponawia. gh api tylko REST, z timeout 60 i per_page=100.
+# Niczego nie uruchamia ani nie ponawia. gh api tylko REST, z timeout 60 i per_page=100. Z ci-wait.sh dzieli
+# `check_runs`, `ci_zle` i `job_log` (common.sh): czekanie na koniec CI to nadal `pnpm ci:wait`.
 set -euo pipefail
 NAZWA=round
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
@@ -89,9 +90,9 @@ else
   head_lines=("$l")
 fi
 
-# Tytuły padniętych testów z logu joba (stdin), do 3; dłuższy tytuł zastępuje krótszy, który zawiera.
+# Tytuły padniętych testów z logu joba (stdin, już bez czasu i ANSI z `job_log`), do 3; dłuższy tytuł zastępuje krótszy, który zawiera.
 tytuly() {
-  sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //; s/\x1b\[[0-9;]*m//g' | awk '
+  awk '
     function add(t,   i) {
       sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t)
       if (t == "") return
@@ -128,7 +129,7 @@ job() {
   fi
   red+=("  $name ($concl) job $id run $rid próba $att ponów: $rr")
   [ "$jst" = completed ] || return 0
-  if ! log=$(api "repos/$repo/actions/jobs/$id/logs" 2>/dev/null); then
+  if ! log=$(job_log "$repo" "$id"); then
     red+=("    (log niedostępny)")
     return 0
   fi

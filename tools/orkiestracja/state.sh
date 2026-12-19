@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Plik stanu orkiestratora bez ręcznych podmian (zmiana 19.12): linie „- PR-y (…)” i „- Agenci (…)”, dziennik stanu.
+# Opis: --help. Stan leży poza repo; ścieżki jako flagi albo zmienne z domyślnymi wartościami.
+set -euo pipefail
+
+pomoc() {
+  cat <<'EOF'
+pnpm state: podmienia w pliku stanu orkiestratora linie „- PR-y (…)” i „- Agenci (…)” i dopisuje do dziennika stanu.
+Składnia: pnpm state [--file <plik>] [--journal-file <plik>] [--dry-run] [--prs "<tekst>"] [--agents "<tekst>"]
+          [--journal "<tekst>"]
+Wejście:  plik stanu (--file albo ORKIESTRACJA_STAN, /root/.claude/stan-orkiestratora.md) z liniami zaczynającymi
+          się od „- PR-y (” i „- Agenci (”; dziennik (--journal-file albo ORKIESTRACJA_DZIENNIK,
+          /root/.claude/stan-orkiestratora-dziennik.md). Co najmniej jedna z --prs, --agents, --journal.
+Wyjście:  --prs i --agents: pierwsza taka linia staje się „- PR-y (DD.MM HH:MM UTC): <tekst>” (Agenci tak samo),
+          reszta pliku bez zmian; --journal dopisuje „- DD.MM HH:MM <tekst>” na końcu dziennika. Jedna linia
+          na zmianę na stdout; --dry-run tylko ją wypisuje, plików nie rusza.
+Kody:     0 gotowe, 2 zły argument, brak pliku albo brak linii do podmiany.
+EOF
+}
+
+zly() {
+  echo "state: $1 (pnpm state --help)" >&2
+  exit 2
+}
+
+file=${ORKIESTRACJA_STAN:-/root/.claude/stan-orkiestratora.md}
+journal_file=${ORKIESTRACJA_DZIENNIK:-/root/.claude/stan-orkiestratora-dziennik.md}
+DRY_RUN=0 prs="" agents="" journal="" set_prs=0 set_agents=0 set_journal=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h | --help) pomoc; exit 0 ;;
+    --dry-run) DRY_RUN=1 ;;
+    --file) [ -n "${2:-}" ] || zly "--file wymaga pliku"; file=$2; shift ;;
+    --journal-file) [ -n "${2:-}" ] || zly "--journal-file wymaga pliku"; journal_file=$2; shift ;;
+    --prs) [ -n "${2:-}" ] || zly "--prs wymaga tekstu"; prs=$2; set_prs=1; shift ;;
+    --agents) [ -n "${2:-}" ] || zly "--agents wymaga tekstu"; agents=$2; set_agents=1; shift ;;
+    --journal) [ -n "${2:-}" ] || zly "--journal wymaga tekstu"; journal=$2; set_journal=1; shift ;;
+    *) zly "nieznany argument $1" ;;
+  esac
+  shift
+done
+[ $((set_prs + set_agents + set_journal)) -gt 0 ] || zly "podaj --prs, --agents albo --journal"
+now=$(date -u '+%d.%m %H:%M')
+pre=""
+[ "$DRY_RUN" = 0 ] || pre="[dry-run] "
+
+# Replaces the first line starting with "- $1 (" in $file by "- $1 (<now> UTC): $2"; all checks before any write.
+lines=()
+if [ "$set_prs" = 1 ] || [ "$set_agents" = 1 ]; then
+  [ -f "$file" ] || zly "brak pliku stanu $file"
+  for k in PR-y Agenci; do
+    { [ "$k" = PR-y ] && [ "$set_prs" = 1 ]; } || { [ "$k" = Agenci ] && [ "$set_agents" = 1 ]; } || continue
+    grep -q "^- $k (" "$file" || zly "w $file nie ma linii „- $k (…”"
+  done
+  tmp=$(mktemp "${TMPDIR:-/tmp}/state.XXXXXX")
+  STAN_PRS=$prs STAN_AGENTS=$agents awk -v now="$now" -v p="$set_prs" -v a="$set_agents" '
+    p == 1 && !dp && index($0, "- PR-y (") == 1 { print "- PR-y (" now " UTC): " ENVIRON["STAN_PRS"]; dp = 1; next }
+    a == 1 && !da && index($0, "- Agenci (") == 1 { print "- Agenci (" now " UTC): " ENVIRON["STAN_AGENTS"]; da = 1; next }
+    { print }' "$file" >"$tmp"
+  [ "$set_prs" = 0 ] || lines+=("state: ${pre}$file: - PR-y ($now UTC): ${prs:0:120}")
+  [ "$set_agents" = 0 ] || lines+=("state: ${pre}$file: - Agenci ($now UTC): ${agents:0:120}")
+  if [ "$DRY_RUN" = 0 ]; then cat "$tmp" >"$file"; fi
+  rm -f "$tmp"
+fi
+if [ "$set_journal" = 1 ]; then
+  [ -f "$journal_file" ] || zly "brak dziennika $journal_file"
+  if [ "$DRY_RUN" = 0 ]; then
+    [ ! -s "$journal_file" ] || [ -z "$(tail -c 1 "$journal_file")" ] || printf '\n' >>"$journal_file"
+    printf -- '- %s %s\n' "$now" "$journal" >>"$journal_file"
+  fi
+  lines+=("state: ${pre}$journal_file += - $now ${journal:0:120}")
+fi
+printf '%s\n' "${lines[@]}"
