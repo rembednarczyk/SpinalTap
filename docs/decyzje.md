@@ -351,5 +351,5 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 ### Scalanie: blokada tylko przy wspólnych albo wrażliwych plikach (19.12, użytkownik)
 - Użytkownik: „Tak, wprowadź regułę i scal oba”. `merge-pr.sh` (kod 4) zatrzymuje zielony PR tylko, gdy main od bazy scalenia zmienił plik PR-a albo plik wrażliwy tego samego rodzaju: mapy i tablice generowane (PR je zmienia albo `tools/osm-import`), złoty hash (PR zmienia `packages/sim/src`), kontrakty `core`. Siatka: CI na main po scaleniu; czerwony main to natychmiastowy revert PR-a. PR #1882; kopia robocza skryptu w scratchpadzie od 19.12 ~11:20.
 
-### G-1630 dopiero bez nowego najazdu G-1645 (tryb nocny, 19.12)
-- Tablice G-1630 dają w ziarnie 8 najazd, którego nie ma na bazie (G-1645). Wybór rekomendowany: gałąź fix/g1640-andersa idzie do PR-a dopiero po naprawie G-1645 (i teście strażnika G-1644); zderzenie ma pierwszeństwo przed S4 o przewodach.
+### G-1630 dopiero bez nowego najazdu G-1647 (tryb nocny, 19.12)
+- Tablice G-1630 dają w ziarnie 8 najazd, którego nie ma na bazie (G-1647). Wybór rekomendowany: gałąź fix/g1640-andersa idzie do PR-a dopiero po naprawie G-1647 (i teście strażnika G-1646); zderzenie ma pierwszeństwo przed S4 o przewodach.
