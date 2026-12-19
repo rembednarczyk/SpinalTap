@@ -5081,6 +5081,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1696 Ugięcie statyczne kół auta z jednej sprężyny (przód) dla wszystkich kół
+- Ważność: S4 · Zasięg: auta na resorach (sedan, hatchback, taxi, van, delivery, datsun)
+- Opis: packages/sim/src/world/vehicle/world-car.ts:285 carWheels liczy ugięcie statyczne z spring[0] dla każdego koła, a sprężyny przód/tył różnią się (np. 48 i 52 kN/m); poprawne ugięcie wymaga też rozkładu obciążenia osi (frontShare). Błąd ok. 4 mm, widoczny jako −0,009 m snopa reflektorów (ADR-0134). Zmiana w sim, kontrola złotego hasha. Źródło: weryfikator i autor ADR-0134 r7/r8, 19.12.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
