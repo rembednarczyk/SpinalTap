@@ -538,12 +538,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer/mapcity), tools/osm-import (przeniesienie `tower:type`)
 - Test przyjęcia: kontrola skanu `tower-lit-tiers` (budynek z `tower: true` i `tower:type` defensive albo bell_tower z oświetlanymi oknami poniżej górnej kondygnacji) 2 → 0
 
-### G-247 Skan i18n nie widzi tekstu w propsach, stałych i `toast`
-- Status: w PR (#1888, 8829d579, ca6ff136; dowód 5/5, mutacje 10/10, baza bez zmian); wcześniej: zgłoszone (2.11, weryfikator G-243)
-- Ważność: S4 (luka w narzędziu) · Zasięg: `tools/i18n-scan` po #214 nie liczy literałów w propsach własnych komponentów (`<Button label="move">`), stałych i obiektach przekazanych do JSX (`{L}`, `{LABELS[k]}`), `.map` po tablicy literałów, `{"x" as string}`, `?:` w `${}` szablonu, `{["Open", x]}`, `toast("Saved")`; dziś w kodzie nic takiego nie ma (przegląd weryfikatora), ale reguła tego nie pilnuje
-- Poprawka: śledzić literały płynące do propsów i do znanych funkcji tekstu (toast, notify); testy dodatnie i ujemne
-- Pakiet właściciela: tools/i18n-scan
-
 ### G-250 Pojazdy z paczki CC-BY bez przednich świateł, koła `-lite` stopione, NaN w UV przy wypieku
 - Status: zgłoszone (2.11, weryfikator ADR-0058 etap 4, PR #217)
 - Ważność: S4 · Zasięg: `veh-koziol` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
@@ -4963,13 +4957,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1651 Testy blisko 75% limitu czasu: traffic crossings by the market (seed 4, 10) i tiles-leave-session B3c8a
-- Ważność: S3 · Zasięg: QA, sim/traffic, app
-- Opis: Bramka Unit test time w #1870 (PR bez zmian w sim) dwa razy czerwona: traffic.test.ts 'takes turns at crossings by the market' seed 4 i 10: 15,0–15,3 s w tempie main (75–77% z 20 s); packages/app/test/tiles-leave-session.test.ts B3c8a 15,2 s (76%). Czas na granicy na samym main, więc pada losowo każdemu PR-owi. Według ADR-0083 profil, nie wyższy limit.
-- Status: w PR (#1886, PRZYJĘTE Z UWAGAMI: zapas czasu w CI ok. 61–63%); wcześniej: w naprawie (fix/g1651-czas-testow f46bd4e5, 09b73267; weryfikacja); wcześniej: potwierdzone
-- Pakiet właściciela: sim
-- 19.12 fixer: traffic seed 4/10 −29%, sonda B3c8a −21% CPU i scenery:false −17%; jedno expect na listę par, pointOn bez atan2, sonda bez tłumu i ruchu, ink kompilowany raz; ślady aut i stateHash bit w bit z main, złoty hash bez zmian, gates 7/7.
-
 ### G-1652 Dwa radiowozy na wezwaniu klinczują się przy jednoczesnym dojeździe do skrzyżowania, po #1880 szarpią wokół 1 m/s
 - Ważność: S4 · Zasięg: sim/policja
 - Opis: Weryfikacja #1880: sonda samego kierowcy, starty (0,-40)→N i (-40,0)→E, 60 s: oba stoją poniżej 0,5 m/s ponad 48 s (klincz był już przed #1880); nowa reguła besideRoom przełącza odstęp 5 m na progu MOVING = 1 m/s (382 przejścia progu w 60 s, przedtem 26). Wyjście tylko STUCK_AFTER poza wzrokiem gracza. Brak pierwszeństwa między radiowozami (np. niższe id jak yieldAtCrossing); do zrobienia razem z ADR-0133 P4.
@@ -4993,15 +4980,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikacja G-1639: decyzja „okno widoczne z ulicy na każdym aucie” nie obejmuje jakości Low; w -lite okno nadal jest lakierem (bez skoku przy przełączaniu, Low nie ma zbliżeń).
 - Status: zgłoszone
 - Pakiet właściciela: tools
-
-### G-1656 ADR-0130 E2: po taranie auto graczki zostaje w styku z radiowozem, zapis i wczytanie się rozjeżdżają
-- Ważność: S3 · Zasięg: sim/pojazdy, zapis
-- Opis: police-ram 'saved and loaded just after the crew reported the ramming' pada na gałęzi ADR-0130 E2 (fe31ce06, aff5e0ed): odbicie względem radiowozu zostawia auto przy jego zderzaku, dalej w styku; ruch nie jest zapisywany (ADR-0050), więc po wczytaniu radiowozu nie ma i krok 1 daje inną prędkość (vel.z 7,73 vs 8,47). Na main auto odjeżdżało od radiowozu.
-- Status: w naprawie (agent-a4dfb355cb2be156c 423d4d55: be6a5bbc, 223e2b95, d9adc45b, 423d4d55; weryfikacja); wcześniej: w naprawie
-- Pakiet właściciela: sim
-- 223e2b95: rozdzielenie brył (jedno uderzenie, rosnący odstęp), mutacje 6/6; police-ram pada w kroku 49 (przejęcie żywego radiowozu vs embody) → decyzja nocna: przejęcie jak embody
-- 19.12 fixer: radiowóz na czas odpowiada z punktu i prędkości rozkładu (Answer.due), jednostka dostaje ciało od razu; ON_TIME do police-patrol.ts; police-ram i police-takeover przechodzą, mutacje 4/4, 91 plików ruchu/policji 720 testów, gates 7/7, złoty hash bez zmian; skok przy przejęciu ≤3e-12 m w 64 przejęciach; dopisek w ADR-0116 etap 5a.
-- 19.12 weryfikator: PRZYJĘTE Z UWAGAMI (dowód odtworzony, 164 pliki 1324 testy zielone, asercja -0.75 uczciwa wg ADR-0130 pkt 8); uwagi: start z plan.speed bez dowodu równości z v radiowozu poza pomiarem autora; dopisać zakres G-1656 w ADR-0130 etap 2.
 
 ### G-1657 Test „takes turns at crossings” (seed 4, 10) przechodzi bez yieldAtCrossing i giveWayToBody
 - Ważność: S3 · Zasięg: testy ruchu, packages/sim/test/traffic.test.ts
