@@ -7,7 +7,7 @@ import { GAME_PROPS, GAME_STREET, type StreetSource, propsNear } from "./street-
 import { METRO_FOOTPRINTS } from "./metro";
 import { groundY } from "./lublin/terrain";
 import { type RouteUse, type TrafficRoute, pointAt, projectOn, slice, uTurn } from "./traffic-lane";
-import { joinAtJunctions } from "./traffic-junctions";
+import { deepInMap, joinAtJunctions } from "./traffic-junctions";
 import { alchemiaRampRoutes } from "./traffic-ramp";
 import { deptakMouthRoutes, ontoRings } from "./traffic-deptak";
 import { laneDrops } from "./traffic-drops";
@@ -53,6 +53,12 @@ const TROLLEY_STREETS: ReadonlySet<string> = new Set([
   "Aleja Władysława Andersa",
   "Krakowskie Przedmieście",
 ]);
+/**
+ * The roundabouts the lines go round from one of the network's streets to the next (plan §6): without Rondo Cybulskiego
+ * Mełgiewska's lanes ended at its mouths inside the map, and their trolleybuses stood there in the cars' lane while she
+ * watched (G-1614). Short, so not under `MIN_TROLLEY`: their lanes only carry the lines on (`lineAlong`).
+ */
+const TROLLEY_RINGS: ReadonlySet<string> = new Set(["Rondo Porucznika Henryka Cybulskiego"]);
 const TROLLEY_SPEED = 8.5;
 const TROLLEY_SPACING = 420;
 const DELIVERY_SPEED = 3.5;
@@ -246,6 +252,30 @@ const onPassageAxes = (pts: readonly Pt[]): Pt[] =>
  */
 export const chainIdsOf = (routeId: string): string[] => [...routeId.matchAll(/#([^#:]+):/g)].map((m) => m[1]!);
 
+/**
+ * The stretch of a one-way carriageway a trolleybus line runs along, or null for none. A roundabout carries the lines
+ * from the point where a street of the network ends on it to its end, where the next street of the line goes on (Rondo
+ * Cybulskiego: Mełgiewska in at its western point, out east at its southern). A street carries them all along but for a
+ * stub past the point where another street of the network starts from it, running out to the map's edge in less than
+ * `MIN_TROLLEY`: the line turns off there (westbound Mełgiewska into Aleja Andersa). OSM hangs the wires the same way.
+ */
+const lineAlong = (c: RoadChain, all: readonly RoadChain[], len: number): readonly Pt[] | null => {
+  const pts = c.points;
+  const lines = all.filter((q) => q !== c && TROLLEY_STREETS.has(q.name));
+  const meets = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05;
+  if (TROLLEY_RINGS.has(c.name)) {
+    const k = pts.findIndex((p, i) => i < pts.length - 1 && lines.some((q) => meets(p, q.points[q.points.length - 1]!)));
+    return k < 0 ? null : pts.slice(k);
+  }
+  if (!TROLLEY_STREETS.has(c.name) || len < MIN_TROLLEY) return null;
+  const [x, z] = pts[pts.length - 1]!;
+  if (deepInMap(x, z)) return pts;
+  for (let k = pts.length - 2; k > 0 && polylineLength(pts.slice(k)) < MIN_TROLLEY; k--) {
+    if (lines.some((q) => meets(pts[k]!, q.points[0]!))) return pts.slice(0, k + 1);
+  }
+  return pts;
+};
+
 /** The lanes of one street: one or two per carriageway, both ways on a two-way street. */
 const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
   const len = polylineLength(c.points);
@@ -268,7 +298,10 @@ const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
     // One lane keeps off a parking strip the carriageway's width takes in (traffic-parking.ts).
     const offsets = (c.oneway ? c.lanes >= 2 : true) && half >= 2.6 ? [1.6, -1.6] : [parkingShift(c.points, roadHalfWidth(c, 1, NARROW_Q), roadHalfWidth(c, -1, NARROW_Q))];
     offsets.forEach((off, n) => out.push(routeOf(`${id}:${n}`, c.name, "cars", offsetLine(c.points, off), road.speed, cars(len))));
-    if (trolley) out.push(routeOf(`${id}:t`, c.name, "trolley", offsetLine(c.points, offsets[0]!), TROLLEY_SPEED, Math.max(1, Math.round(len / TROLLEY_SPACING))));
+    const line = lineAlong(c, all, len);
+    // A roundabout's no trolleybus of its own: the lines' come round it, and its few metres would crowd the route it joins (`compose`).
+    const own = TROLLEY_RINGS.has(c.name) ? 0 : Math.max(1, Math.round(len / TROLLEY_SPACING));
+    if (line) out.push(routeOf(`${id}:t`, c.name, "trolley", offsetLine(line, offsets[0]!), TROLLEY_SPEED, own));
     return out;
   }
   // Each lane by its own side's width: an axis off the carriageway's middle (Kołłątaja, 0.4 m) moved both lanes in by the narrower side's.

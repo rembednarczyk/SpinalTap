@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, junctionRoutes, pointAt, trafficLanes } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, junctionRoutes, pointAt, trafficLanes, trafficRoutes } from "../src/content/traffic";
 import { deptakMouthRoutes, ontoRings } from "../src/content/traffic-deptak";
 import { laneDrops } from "../src/content/traffic-drops";
 import { ontoLanes } from "../src/content/traffic-merges";
 import { alchemiaRampRoutes } from "../src/content/traffic-ramp";
-import { JUNCTION_REACH, joinAtJunctions, junctionJoins } from "../src/content/traffic-junctions";
+import { JUNCTION_REACH, deepInMap, joinAtJunctions, junctionJoins } from "../src/content/traffic-junctions";
 import { surfacesAt } from "../src/content/lublin/roads";
 import { inBuilding } from "../src/content/lublin/places";
 import { VEHICLE_IDS_PER_ROUTE } from "../src/world/traffic";
@@ -183,5 +183,27 @@ describe("turns at junctions (ADR-0055)", () => {
     expect(kept(TRAFFIC_ROUTES.slice(0, CITY_ROUTES.length)).map(withoutLink)).toEqual(kept(CITY_ROUTES));
     for (const [i, r] of CITY_ROUTES.entries()) if (merged(i)) expect(TRAFFIC_ROUTES[i]!.points.slice(0, r.points.length)).toEqual(r.points);
     expect(junctionJoins(TRAFFIC_LANES)).toEqual(junctionJoins(TRAFFIC_LANES));
+  });
+
+  // Mełgiewska's trolleybus lanes ended at the mouths of Rondo Cybulskiego inside the map (plan §6: the wires run round
+  // it), the eastbound one 12 m short of it: the trolleybus off Aleja Andersa and Mełgiewska's own stood there in the
+  // cars' right lane as long as she watched (G-1614). Followed on through each lane merged into, the lines go round it to
+  // the map's edge where OSM hangs the wires: east along Mełgiewska, west into Aleja Andersa (on along Mełgiewska's last
+  // 125 m they stood at the edge in view with its cars, G-1613). The net as the source makes it; the tiles hold the same.
+  it.each([
+    ["Mełgiewska#nabrzeze-0-0.0:t", "Mełgiewska"],
+    ["Mełgiewska#nabrzeze-1-0.10:t", "Aleja Władysława Andersa"],
+  ])("trolleybus lane %s runs on round Rondo Cybulskiego to the map's edge along %s (G-1614)", (lane, street) => {
+    const net = trafficRoutes();
+    let r = net.find((o) => o.id.split(">").includes(lane))!;
+    const seen = new Set<TrafficRoute>();
+    while (r.then && !seen.has(r)) {
+      seen.add(r);
+      r = net[r.then.route]!;
+    }
+    const e = end(r);
+    expect(r.use).toBe("trolley");
+    expect(deepInMap(e.x, e.z), `${r.id} ends at (${e.x.toFixed(1)}; ${e.z.toFixed(1)})`).toBe(false);
+    expect(r.id.split(">").at(-1)!.startsWith(`${street}#`), r.id).toBe(true);
   });
 });
