@@ -108,9 +108,11 @@ test("shots of the vehicles' looks", async ({ page }) => {
     trolleybus: [2.55, 12],
     datsun: [1.63, 4.46],
     "tessen-hover": [2.24, 4.6],
+    "cyber-hover": [2.14, 4.7],
   };
-  // Tessen's patrol car's cabin over its pods (ADR-0116): her hips 1.01 m up at its hover, a car's 0.33 m.
-  const rises: Record<string, number> = { "tessen-hover": 0.68 };
+  // The hovercars' cabins over their pods (ADR-0116): her hips 1.01 m up in Tessen's patrol car at its hover, 1.0 m in
+  // the civilian's, a car's 0.33 m (without it the civilian's shots from the seat stood under its cockpit, 19.12).
+  const rises: Record<string, number> = { "tessen-hover": 0.68, "cyber-hover": 0.67 };
   for (const [hour, tag] of [
     [13, "dzien"],
     [23, "noc"],
