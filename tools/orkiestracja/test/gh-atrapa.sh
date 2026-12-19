@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Atrapa `gh api` dla testu tools/orkiestracja: zapisuje każde wywołanie do $GH_STUB/log (JSON w linii)
 # i odpowiada plikiem $GH_STUB/<klucz>.json przepuszczonym przez `jq -r <--jq>`, jak robi to gh.
-# Klucze: list (GET pulls?head=), open (GET pulls?state=open), create (POST pulls), pr (GET pulls/<n>),
-# checks (check-runs), merge (PUT merge), files (GET pulls/<n>/files; strona p > 1: pusta lista), logs (GET actions/jobs/<id>/logs, plik logs-<id>.txt bez --jq).
+# Klucze: list (GET pulls?head=), open (GET pulls?state=open), closed (GET pulls?state=closed; strona p > 1: pusta lista), create (POST pulls), pr (GET pulls/<n>),
+# checks (check-runs), merge (PUT merge), files (GET pulls/<n>/files, files-<n>.json przed files.json; strona p > 1: pusta lista), logs (GET actions/jobs/<id>/logs, plik logs-<id>.txt bez --jq),
+# runs (GET actions/workflows/<plik>/runs), runjobs (GET actions/runs/<id>/jobs), run (run-<id>.json), job (job-<id>.json).
 # Plik $GH_STUB/<klucz>.fail: wywołanie pada z kodem 1; <klucz>.delay: odpowiedź po tylu sekundach. Odpowiedź szczegółowa przed ogólną: pr-<n>.json,
 # dla check-runs strona 1 z checks-<sha>.json, checks.poll<k>.json (k-te odpytanie, licznik w checks.polls)
 # albo checks.json; strona p > 1 z checks.page<p>.json, bez niego pusta lista.
@@ -30,7 +31,12 @@ printf '%s\0' "${orig[@]}" | jq -Rsc --arg m "$method" --arg ep "$ep" '{m: $m, e
 case "$method $ep" in
   "GET "*/pulls\?head=*) key=list ;;
   "GET "*/pulls\?state=open*) key=open ;;
+  "GET "*/pulls\?state=closed*) key=closed ;;
   "GET "*/actions/jobs/*/logs) key=logs ;;
+  "GET "*/actions/jobs/[0-9]*) key=job ;;
+  "GET "*/actions/workflows/*/runs*) key=runs ;;
+  "GET "*/actions/runs/[0-9]*/jobs*) key=runjobs ;;
+  "GET "*/actions/runs/[0-9]*) key=run ;;
   "POST "*/pulls) key=create ;;
   "GET "*/pulls/[0-9]*/files*) key=files ;;
   "GET "*/pulls/[0-9]*) key=pr ;;
@@ -47,8 +53,14 @@ case "$key" in
     [ -e "$GH_STUB/logs-$id.txt" ] || { echo "atrapa gh: brak logu $id" >&2; exit 1; }
     cat "$GH_STUB/logs-$id.txt"
     exit 0 ;;
-  files) [[ ! "$ep" =~ [?\&]page=([2-9]|[1-9][0-9]) ]] || { echo '[]' | jq -r "$expr"; exit 0; } ;;
+  closed) [[ ! "$ep" =~ [?\&]page=([2-9]|[1-9][0-9]) ]] || { echo '[]' | jq -r "$expr"; exit 0; } ;;
+  files)
+    [[ ! "$ep" =~ [?\&]page=([2-9]|[1-9][0-9]) ]] || { echo '[]' | jq -r "$expr"; exit 0; }
+    n=${ep%/files*}; n=${n##*/}
+    [ ! -e "$GH_STUB/files-$n.json" ] || json="$GH_STUB/files-$n.json" ;;
   pr) [ ! -e "$GH_STUB/pr-${ep##*/}.json" ] || json="$GH_STUB/pr-${ep##*/}.json" ;;
+  job | run) json="$GH_STUB/$key-${ep##*/}.json" ;;
+  runjobs) id=${ep%/jobs*}; json="$GH_STUB/runjobs-${id##*/}.json" ;;
   checks)
     page=1
     [[ "$ep" =~ [?\&]page=([0-9]+) ]] && page=${BASH_REMATCH[1]}
