@@ -318,3 +318,9 @@ Na pytania z ADR-0132:
 7. „Zaczynamy od Moriego”.
 Decyzje nocne z wpisu wyżej zostają, poza tymi, które te odpowiedzi zmieniają (ragdoll, postacie nazwane, kolor).
 Druga tura (19.12): „Styl tylko w generatorze, wampiry to wygląd”. Przełącznik stylu działa wyłącznie w generatorze (gra dostaje gotowy plik), wampiry to tylko wygląd, bez frakcji i wątku fabularnego.
+
+### G-1631 koniec trasy trolejbusu przy 3 Maja (tryb nocny, 19.12)
+Opcja rekomendowana: jak G-1614, trasa trolejbusu wzdłuż przewodów trolley_wire z OSM; bez przewodów koniec przed linią zatrzymania skrzyżowania. Testy ruchu bez luzowania.
+
+### G-1627 klucz okna w bazie skanu, rozstrzygnięcie (tryb nocny, 19.12)
+Weryfikator: winna sonda (stałe kierunki okna sedana), nie geometria. Opcja rekomendowana: poprawka sondy (G-1635: tylko promienie, które bez kabiny przechodzą przez szybę) zamiast trwałego klucza 758b849f, który wycisza całą kontrolę dla cyber.
