@@ -1087,7 +1087,7 @@ Decyzje z 7 dni do 18.12 (104):
 - 18.12 · Odbicie od auta ruchu według mas (18.12, ADR-0130 etap 2)
 - 18.12 · Sprzeczności w zasadach agentów (18.12)
 
-## Topografia (411: ID · miejsce · status)
+## Topografia (413: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1497,6 +1497,8 @@ Decyzje z 7 dni do 18.12 (104):
 - T-410 · Krakowskie, Radziwiłłowska w914787972 (krakowskie-0-1, x −87…−45, z 110,5–121,5… · do poprawy, G-1524
 - T-411 · Czechówka i Podzamcze: Probostwo w85577844 (351–543; 676–480) i w1086233345 (34… · celowe
 - T-412 · Czechówka, Szewska w177535720 przy chodniku w1054482092 (x 375–421, z 218–264),… · do poprawy, G-1351
+- T-422 · Całe miasto: włazy, szafki techniczne i kosze z kwiatami z reguł planu (`street… · celowe
+- T-423 · Podzamcze i Stare Miasto, ulica Podwale: rzędy latarni pastorałowych z reguły o… · poprawione
 - T-413 · Czechówka, Podzamcze, Podwale: 13 słupków grupy planu `stops.bus-stop` (kafle 0… · celowe
 - T-419 · Krakowskie i Podzamcze, trzy drzewa reguły wysokości GUGiK (PR #1824, G-267): (… · celowe
 - T-420 · Czechówka, Dolina Czechówki przy al. Solidarności: czechowka-0-1, czechowka-1-1… · poprawione
