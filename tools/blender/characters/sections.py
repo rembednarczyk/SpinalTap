@@ -2,8 +2,8 @@
 
 A plane across the axis at the station `s` cuts the part's triangles into segments; from the middle of the segments'
 bounding box rays at `n` equal angles find the outermost crossing, which is the ring's radius at that angle (the
-star-shaped outline of the section about its centre). An angle whose ray meets nothing takes the radius of its
-neighbours, a station with no section the centre of its neighbours and the radius 0.
+star-shaped outline of the section about its centre). An angle whose ray meets nothing meets the chord between its
+neighbours' hits, a station with no section takes the centre of its neighbours and the radius 0.
 """
 import numpy as np
 
@@ -52,21 +52,37 @@ def rays(seg, centre, n):
     with np.errstate(divide='ignore', invalid='ignore'):
         t = (p[None, :, 0] * (-e[None, :, 1]) - p[None, :, 1] * (-e[None, :, 0])) / den
         w = (dirs[:, None, 0] * p[None, :, 1] - dirs[:, None, 1] * p[None, :, 0]) / den
-    ok = (np.abs(den) > 1e-12) & (t > 0) & (w >= 0) & (w <= 1)
+    ok = (np.abs(den) > 1e-12) & (t > 0) & (w >= -1e-9) & (w <= 1 + 1e-9)  # a ray through a vertex hits both edges
     t = np.where(ok, t, -np.inf).max(axis=1)
     return np.where(np.isfinite(t), t, np.nan)
 
 
-def fill_circular(r):
-    """NaN radii from their nearest neighbours around the ring, linearly; all NaN stays NaN."""
+def fill_chords(r):
+    """A missed ray (NaN) meets the chord between the nearest hits on either side of it (the polygon of the hits),
+    or gets 0 when the chord does not cross it (hits more than half a turn apart); all NaN stays NaN. Filling by the neighbours' radii instead drew
+    spikes where a section has no surface of this part (the front of the hips, under the spine)."""
     r = np.asarray(r, float)
-    good = np.nonzero(~np.isnan(r))[0]
-    if len(good) in (0, len(r)):
-        return r
     n = len(r)
-    x = np.concatenate([good - n, good, good + n])
-    y = np.tile(r[good], 3)
-    return np.interp(np.arange(n), x, y)
+    good = np.nonzero(~np.isnan(r))[0]
+    if len(good) in (0, n):
+        return r
+    a = angles(n)
+    pts = np.stack([r * np.cos(a), r * np.sin(a)], axis=1)
+    out = r.copy()
+    for j in np.nonzero(np.isnan(r))[0]:
+        k = np.searchsorted(good, j)
+        i0, i1 = good[k - 1], good[k % len(good)]
+        p0, p1 = pts[i0], pts[i1]
+        d = np.array([np.cos(a[j]), np.sin(a[j])])
+        e = p1 - p0
+        den = d[0] * (-e[1]) - d[1] * (-e[0])
+        if abs(den) < 1e-12:
+            out[j] = 0.0
+            continue
+        t = (p0[0] * (-e[1]) - p0[1] * (-e[0])) / den
+        w = (d[0] * p0[1] - d[1] * p0[0]) / den
+        out[j] = max(float(t), 0.0) if 0.0 <= w <= 1.0 else 0.0
+    return out
 
 
 def profile(tris, stations, n):
@@ -81,7 +97,7 @@ def profile(tris, stations, n):
             continue
         flat = seg.reshape(-1, 2)
         c[i] = (flat.min(axis=0) + flat.max(axis=0)) / 2
-        ri = fill_circular(rays(seg, c[i], n))
+        ri = fill_chords(rays(seg, c[i], n))
         r[i] = np.nan_to_num(ri, nan=0.0)
     good = np.nonzero(~np.isnan(c[:, 0]))[0]
     if not len(good):
