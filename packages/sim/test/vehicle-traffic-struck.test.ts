@@ -1,6 +1,6 @@
-import { CRASH_SPEC, type DomainEvents, type VehicleModel, bodySpec, crashShares, hm, wreckEnergy } from "@seki/core";
+import { CRASH_SPEC, type DomainEvents, type RenderPort, type Transform, type VehicleModel, bodySpec, crashShares, hm, wreckEnergy } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { Simulation, ground } from "../src";
+import { RenderSync, Simulation, ground } from "../src";
 import { SIM_DT } from "../src/step-rate";
 import type { Entity } from "../src/world/components";
 import { planOf } from "../src/world/police-patrol";
@@ -23,9 +23,10 @@ type Hit = DomainEvents["VehicleHit"];
 
 /**
  * Her `sedan` north at 50 km/h on the determinism floor's east side, head on into a vehicle `model` of the traffic
- * driving south at 50 km/h 3 m ahead (moved along its heading each step, as the traffic drives), with `damage` before.
+ * driving south at 50 km/h 3 m ahead (moved along its heading each step, as the traffic drives), with `damage` before;
+ * `rear`: into one driving north at 45 km/h 5 cm ahead instead.
  */
-const headOn = (model: VehicleModel, damage: number) => {
+const headOn = (model: VehicleModel, damage: number, rear = false) => {
   const sim = Simulation.create({ seed: 7, chunks: FLOOR, crowd: "off", traffic: "off" });
   teleportPlayer(sim, FLOOR_START);
   sim.step();
@@ -35,17 +36,18 @@ const headOn = (model: VehicleModel, damage: number) => {
   car.vel = { x: 0, y: 0, z: v };
   const e = sim.world.add({ id: nextCarId(sim.world), position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
   const half = halfSize(model);
-  const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + 3);
+  const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + (rear ? 0.05 : 3));
+  const [yaw, speed] = rear ? [0, 45 / 3.6] : [Math.PI, v];
   const vehicle = sim.world.add({
     id: e.id + 1,
     position: { ...there },
     prevPosition: { ...there },
-    yaw: Math.PI,
-    prevYaw: Math.PI,
+    yaw,
+    prevYaw: yaw,
     pitch: 0,
     view: { kind: "vehicle", model, tint: 0 },
-    velocity: { x: 0, y: 0, z: -v },
-    vehicle: { route: 0, index: 0, guest: false, half, s: 0, v, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null, damage },
+    velocity: { x: 0, y: 0, z: Math.cos(yaw) * speed },
+    vehicle: { route: 0, index: 0, guest: false, half, s: 0, v: speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null, damage },
   }) as Vehicle;
   const hits: Hit[] = [];
   const wrecks: number[] = [];
@@ -54,11 +56,11 @@ const headOn = (model: VehicleModel, damage: number) => {
   // The damage after the step of the first hit, before the vehicle pushing on hits her again.
   let first = Number.NaN;
   for (let i = 0; i < 40; i++) {
-    vehicle.position = { ...vehicle.position, z: vehicle.position.z - v * SIM_DT };
+    vehicle.position = { ...vehicle.position, z: vehicle.position.z + Math.cos(yaw) * speed * SIM_DT };
     sim.step();
     if (hits.length > 0 && Number.isNaN(first)) first = vehicle.vehicle.damage;
   }
-  return { car: e, vehicle, hits, wrecks, first };
+  return { sim, car: e, vehicle, hits, wrecks, first };
 };
 
 describe("the vehicle of the traffic a car runs into (ADR-0130 stage 3)", () => {
@@ -79,6 +81,21 @@ describe("the vehicle of the traffic a car runs into (ADR-0130 stage 3)", () => 
     expect(first).toBeCloseTo(theirs!.energy / wreckEnergy("delivery"), 12);
     expect(first).toBeGreaterThan(0.05);
     expect(first).toBeLessThan(0.2);
+  });
+
+  it("is heard but takes no damage under a hit's speed: at 50 km/h into one driving 45 km/h", () => {
+    const { vehicle, hits } = headOn("sedan", 0, true);
+    expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
+    expect(vehicle.vehicle.damage).toBe(0);
+  });
+
+  it("is drawn with its damage, for the smoke from under its bonnet", () => {
+    const { sim, vehicle } = headOn("delivery", 0.5);
+    const drawn = new Map<number, Transform>();
+    const port = { spawn: (id: number, _: unknown, t: Transform) => drawn.set(id, t), updateTransform: (id: number, t: Transform) => drawn.set(id, t), despawn() {}, clear() {}, setCameraMode() {}, attachCamera() {}, playEffect() {}, setAppearance() {} } as unknown as RenderPort;
+    new RenderSync(port).sync(sim.world, 1);
+    expect(vehicle.vehicle.damage).toBeGreaterThan(0.5);
+    expect(drawn.get(vehicle.id)?.damage).toBe(vehicle.vehicle.damage);
   });
 
   it("is wrecked by the share that takes it past its wreck's worth, once", () => {
@@ -132,6 +149,8 @@ describe("a vehicle of the traffic hit, on the street (ADR-0130 stage 3)", () =>
     expect(b.vehicle.v).toBeLessThanOrEqual(1.3 * enginePower(0.7) * pace + 1e-9);
     expect(b.vehicle.v).toBeLessThan(a.vehicle.v - 1);
     expect(b.vehicle.s).toBeLessThan(a.vehicle.s - 2);
+    // Slower, not stopped: a wreck only stands.
+    expect(b.vehicle.v).toBeGreaterThan(0.8 * enginePower(0.7) * pace);
     // A wreck: stopped at once, and stands there, no horn, no fright.
     const horns: number[] = [];
     hit.bus.on("VehicleHorned", (h) => horns.push(h.vehicleId));
