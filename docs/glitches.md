@@ -5093,6 +5093,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1698 Przypadki 2 i 3 testu G-1578 zależą od fazy siatki kroków nadwozia
+- Ważność: S4 · Zasięg: test traffic-bodies-bend (Turystyczna), przypadki 2 i 3
+- Opis: Sonda przesuwająca kroki bodiesAhead obu tras o −0,5..+0,5 m co 0,1 m (121 kombinacji): przypadek 2 przechodzi w 110/121, przypadek 3 w 44/121. Dziś zielone, ale kruche przy każdej zmianie geometrii trasy (rodzina G-768, por. G-1697). Przypadek 1 ustawiony z zapasem w #1881 (37da90ad).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
