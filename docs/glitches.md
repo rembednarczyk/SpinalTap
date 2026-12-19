@@ -4773,6 +4773,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (gałąź policji bcfffd4e, weryfikator PRZYJĘTE r3 19.12: czyste powietrze 0 → 5 strzałów przy 12 m/s, wezwania bez zmian; mgła 0 — decyzja o tempie kolumny ADR-0116 do użytkownika); wcześniej: częściowo (gałąź policji agent-a1b1d55d2e016d9f9 0f6a614f: CHASE_CHORD, przy 12 m/s w czystym powietrzu 0 → 5 strzałów; we mgle nadal 0 — tempo i kolejność kolumny to decyzja ADR-0116; czeka na weryfikatora); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi policji G-1530/G-1531, worktree agent-a1b1d55d2e016d9f9); wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
 - Przyczyna: kierowca radiowozu czytał skręt co 3 m, narożniki pasa jak ciasne zakręty (Grafy 84°: 2,7 m/s), kolumna ok. 10 m/s, 47-57 m za graczką poza wzrokiem 40 m. Poprawka: dalej niż 40 m łuki na cięciwie 12 m. Seed 3, 20 s: 13:00 12 m/s 0 → 5, 6 m/s 12 → 13; 10:00 (mgła) 6 m/s 3 → 6, 12 m/s 0 → 0 (wzrok 20-25 m, bliższy radiowóz ok. 26 m, drugi startuje 160 m). Poboczne: próg 8-14 m testu kolumny kruchy; po przestrzeleniu celu droga 300-470 m.
+- 19.12 użytkownik: mgła pomaga uciec, kolumna zwalnia we mgle i nie strzela (decyzje.md, do ADR-0116).
 
 ### G-1589 Zderzenie aut pętli przy Chopinie/Krakowskim (-343; -73), ziarno 27
 - Ważność: S4 · Zasięg: Chopina, skrzyżowanie z Krakowskim Przedmieściem
@@ -4897,6 +4898,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pasy Mełgiewskiej w stronę zachodu kończą się na krawędzi mapy (x = 2300); w widoku gracza stoi tam auto, kolejka ok. 100 m, trasa 91 stoi 50-87 s w 120 s. Naprawa wymaga decyzji, czy auto może zniknąć w widoku na krawędzi mapy. Znalezione przy G-1597.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- 19.12 użytkownik: znika tylko poza kadrem gracza (decyzje.md).
 
 ### G-1614 Trolejbus włącza się w trasę 89 kończącą się w środku mapy
 - Ważność: S4 · Zasięg: Mełgiewska, trasa 89 (po scaleniu #1843)

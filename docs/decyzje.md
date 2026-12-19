@@ -375,3 +375,12 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 ### Chopina: nazwy lokali i megabloki (tryb nocny, 19.12)
 - Nazwy 2077 dla 44 lokali Chopiny: bliskie rodzajowi lokalu, bez gry na markach; Ziko Dermo bierze nazwę sieci DROGERIA ZYGZAK; dwie stare nazwy zmienione przez kolizję (KASA KANGUR → SAKIEWKA KANGURA, ANGIELSKIE ŁAKOCIE → ŁAKOCIE Z WYSP). #1881, 35e84fdd.
 - Megabloki odsuwają się razem z mapą (reguła ADR-0067: 190 m od danych mapy); MAIN_BLOCK minX −200 → −500, bliski rząd 50 wież i 97 kładek. #1881, 2fe1e683.
+
+### Otwarte pytania z 19.12 (użytkownik, 19.12)
+- #1881, test rewirów policji W2 (387 s przy limicie 300,25 s, dwa rewiry Chopiny 1,5 km od Podzamcza): test liczy tylko miejsca, do których jednostka z rewiru naprawdę dojeżdża; limit bez zmian.
+- Limity skanu całego miasta (bare-on-cover 10 356 > 10 000, ground-partition 1,129 > 1): limit na km² przy obecnej gęstości. bare-on-cover przechodzi (ok. 10 950 przy 1,49 km²), ground-partition naprawiany w danych Chopiny.
+- ADR-0075: zabicie w chwycie 0,8 s, duszenie zostaje 1,2 s.
+- ADR-0086: tymczasowe ustawienia ubrań zatwierdzone (tekstury 512 px, hełm chowa włosy, kolejność kamizelka, hełm, kurtka, bez BOOTH).
+- ADR-0124: w ustawieniach suwak tempa kwestii 0,75–1,5× i tryb bez samoczynnego przejścia.
+- G-1588: mgła pomaga w ucieczce; kolumna radiowozów zwalnia we mgle i nie strzela (dopisać do ADR-0116).
+- G-1613: auto na krawędzi mapy znika tylko poza kadrem gracza; pasy mogą chwilę stać.
