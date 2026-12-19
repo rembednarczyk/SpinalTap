@@ -3,6 +3,7 @@
  * (the user's decision of 19.12: listed, to the register, not fixed in G-1517), each with how high its foot hangs at most
  * (m), the file's millimetre over it. A part hanging higher, or one not listed, fails; a listed part that stands now
  * comes off the list. Per model: how many parts, and how near the nearest solid comes to them (cm; under 0 inside it).
+ * Round 5: the foot read between its vertices too, on its faces; what hung higher there, or only there, came in so.
  */
 export const PART_DEBT: ReadonlyMap<string, number> = new Map([
   // brama/rd-bk-dumpster: 3 parts, 3 cm off a solid (do rejestru).
@@ -94,7 +95,7 @@ export const PART_DEBT: ReadonlyMap<string, number> = new Map([
   ["grodzka/rd-gr-downpipe@0,312,9", 3.103],
   ["grodzka/rd-gr-downpipe@0,412,9", 4.103],
   ["grodzka/rd-gr-downpipe@0,445,18", 4.286],
-  ["grodzka/rd-gr-downpipe@0,467,15", 4.604],
+  ["grodzka/rd-gr-downpipe@0,467,15", 4.606],
   ["grodzka/rd-gr-downpipe@0,92,9", 0.903],
   // hebi-bulbs/rd-targ-bulb-pole: 2 parts, no solid within its reach (do rejestru).
   ["hebi-bulbs/rd-targ-bulb-pole@-4,253,50", 2.471],
@@ -177,20 +178,20 @@ export const PART_DEBT: ReadonlyMap<string, number> = new Map([
   ["plac-litewski/rd-lit-skid@-66,1,192", 0.053],
   ["plac-litewski/rd-lit-skid@-67,1,157", 0.052],
   ["plac-litewski/rd-lit-skid@-69,1,122", 0.052],
-  ["plac-litewski/rd-lit-skid@-71,1,87", 0.046],
+  ["plac-litewski/rd-lit-skid@-71,1,87", 0.047],
   ["plac-litewski/rd-lit-skid@-74,1,52", 0.048],
   ["plac-litewski/rd-lit-skid@-77,1,17", 0.048],
   ["plac-litewski/rd-lit-skid@-79,1,-17", 0.047],
   ["plac-litewski/rd-lit-skid@-82,1,-52", 0.046],
   ["plac-litewski/rd-lit-skid@-85,1,-87", 0.045],
-  ["plac-litewski/rd-lit-skid@-87,1,-122", 0.053],
+  ["plac-litewski/rd-lit-skid@-87,1,-122", 0.054],
   ["plac-litewski/rd-lit-skid@-89,1,-157", 0.053],
   ["plac-litewski/rd-lit-skid@-90,1,-192", 0.053],
   ["plac-litewski/rd-lit-skid@13,1,121", 0.059],
   ["plac-litewski/rd-lit-skid@18,1,117", 0.06],
   ["plac-litewski/rd-lit-skid@19,1,172", 0.06],
   ["plac-litewski/rd-lit-skid@29,1,142", 0.063],
-  ["plac-litewski/rd-lit-skid@33,1,148", 0.063],
+  ["plac-litewski/rd-lit-skid@33,1,148", 0.064],
   ["plac-litewski/rd-lit-skid@43,1,134", 0.067],
   ["plac-litewski/rd-lit-skid@66,1,-192", 0.043],
   ["plac-litewski/rd-lit-skid@67,1,-157", 0.031],
@@ -201,7 +202,7 @@ export const PART_DEBT: ReadonlyMap<string, number> = new Map([
   ["plac-litewski/rd-lit-skid@79,1,17", 0.067],
   ["plac-litewski/rd-lit-skid@82,1,52", 0.073],
   ["plac-litewski/rd-lit-skid@85,1,87", 0.079],
-  ["plac-litewski/rd-lit-skid@87,1,122", 0.08],
+  ["plac-litewski/rd-lit-skid@87,1,122", 0.082],
   ["plac-litewski/rd-lit-skid@89,1,157", 0.08],
   ["plac-litewski/rd-lit-skid@90,1,192", 0.074],
   // plac-litewski/rd-lit-tape: 2 parts, 75 cm off a solid (do rejestru).
@@ -224,11 +225,13 @@ export const PART_DEBT: ReadonlyMap<string, number> = new Map([
   // po-farze/rd-targ-bulb-pole: 2 parts, 199 cm off a solid (do rejestru).
   ["po-farze/rd-targ-bulb-pole@-4,253,50", 2.471],
   ["po-farze/rd-targ-bulb-pole@4,253,50", 2.471],
-  // rynek/rd-ry-denki: 3 parts, 3 cm off a solid (do rejestru).
+  // rynek/rd-ry-denki: 5 parts, 3 cm off a solid (do rejestru).
+  ["rynek/rd-ry-denki@-47,55,30", 0.401],
+  ["rynek/rd-ry-denki@-48,20,30", 0.063],
   ["rynek/rd-ry-denki@59,43,11", 0.303],
   ["rynek/rd-ry-denki@60,45,10", 0.098],
   ["rynek/rd-ry-denki@60,45,8", 0.055],
-  // rynek/rd-ry-karaoke: 11 parts, 5 cm off a solid (do rejestru).
+  // rynek/rd-ry-karaoke: 12 parts, 5 cm off a solid (do rejestru).
   ["rynek/rd-ry-karaoke@-1,122,0", 1.078],
   ["rynek/rd-ry-karaoke@-13,124,0", 1.101],
   ["rynek/rd-ry-karaoke@-23,121,0", 1.075],
@@ -240,6 +243,7 @@ export const PART_DEBT: ReadonlyMap<string, number> = new Map([
   ["rynek/rd-ry-karaoke@23,55,42", 0.539],
   ["rynek/rd-ry-karaoke@23,65,42", 0.639],
   ["rynek/rd-ry-karaoke@24,124,0", 1.1],
+  ["rynek/rd-ry-karaoke@8,1,5", 0.056],
   // rynek/rd-ry-sake: 2 parts, 5 cm off a solid (do rejestru).
   ["rynek/rd-ry-sake@-20,163,40", 1.454],
   ["rynek/rd-ry-sake@-20,185,20", 1.842],

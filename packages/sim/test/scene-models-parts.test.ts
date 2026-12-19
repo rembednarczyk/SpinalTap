@@ -37,9 +37,10 @@ const UNDERGROUND = 0.3;
  * high (m), each with its reason.
  */
 const HANG_OFF: ReadonlyMap<string, number> = new Map([
-  // Plac Zamkowy's blanket's cloth bridges a paving's edge on the sloping square, a corner 6.7 cm over it (G-1507): a
-  // cloth lies over a kerb, it does not fold into it (`scene-models-paving`, `plac-zamkowy-blanket`).
-  ["rd-pz-blanket@0,1,0", 0.07],
+  // Plac Zamkowy's blanket's cloth bridges a paving's edge on the sloping square (G-1507), its underside 8.6 cm over the
+  // ground past it at most (stall 756.6,291.0), and 2 mm over that: a cloth lies over a kerb, it does not fold into it
+  // (`plac-zamkowy-blanket`, its `HANG`).
+  ["rd-pz-blanket@0,1,0", 0.0876],
 ]);
 
 type Box = Part["box"];
@@ -101,25 +102,31 @@ const spread = (start: boolean[], touch: readonly number[][], step: (from: numbe
 type V3 = readonly [number, number, number];
 
 /**
- * The points of a part's foot as the renderer draws them: each triangle of it (its vertices within `FOOT` of the part's
- * lowest in the file) read `STEP` apart between its placed vertices, each foot's edge of a triangle (two such vertices: a
- * slab's lower edge) along it, its vertices. A face of the foot is flat between its vertices, the paving under it is not.
+ * The points of a part's foot as the renderer draws them: its vertices (within `FOOT` of the part's lowest in the file),
+ * each edge between two of them (a slab's lower edge) and each triangle of three (a face of the foot) read `STEP` apart
+ * between them where they are placed. A face is flat between its vertices, the paving under it is not.
  */
 const footPoints = (part: Part, { positions: p, indices }: ModelMesh, placed: Float64Array, visit: (x: number, y: number, z: number) => void) => {
   const foot = (v: number) => p[3 * v + 1]! <= part.box[1] + FOOT;
   const at = (v: number): V3 => [placed[3 * v]!, placed[3 * v + 1]!, placed[3 * v + 2]!];
-  const steps = (...ps: V3[]) => Math.max(1, Math.ceil(Math.max(...ps.flatMap((a, k) => ps.slice(k + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])))) / STEP));
+  const steps = (a: V3, b: V3) => Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / STEP));
+  // From `a` along `b - a` by `u` and `c - a` by `w`.
+  const go = (a: V3, b: V3, c: V3, u: number, w: number) => visit(a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * w, a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * w, a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * w);
   for (const v of part.vertices) if (foot(v)) visit(...at(v));
   for (const t of part.triangles) {
     const on = [indices[t]!, indices[t + 1]!, indices[t + 2]!].filter(foot).map(at);
     if (on.length < 2) continue;
-    const [a, b, c = a] = on;
-    const n = steps(...on);
-    for (let i = 0; i <= n; i++)
-      for (let j = 0; j <= (on.length === 3 ? n - i : 0); j++) {
-        const [u, w] = [i / n, j / n];
-        visit(a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * w, a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * w, a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * w);
-      }
+    for (let e = 0; e < on.length; e++) {
+      const [a, b] = [on[e]!, on[(e + 1) % on.length]!];
+      for (let k = 1, n = steps(a, b); k < n; k++) go(a, b, a, k / n, 0);
+    }
+    if (on.length < 3) continue;
+    // Its inside on a grid along its two edges from the shortest's end, `STEP` apart along each: a sliver (a long tray's
+    // side) read along its length only.
+    const e = [0, 1, 2].reduce((m, k) => (steps(on[k]!, on[(k + 1) % 3]!) < steps(on[m]!, on[(m + 1) % 3]!) ? k : m));
+    const [a, b, c] = [on[e]!, on[(e + 1) % 3]!, on[(e + 2) % 3]!];
+    const [nb, nc] = [steps(a, b), steps(a, c)];
+    for (let i = 1; i < nb; i++) for (let j = 1; j < nc && i / nb + j / nc < 1; j++) go(a, b, c, i / nb, j / nc);
   }
 };
 
