@@ -5087,6 +5087,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1697 Rozstrzygnięcie HOLD w lookAhead zależy od fazy siatki kroków nadwozia co 1 m
+- Ważność: S4 · Zasięg: ruch uliczny, ustępowanie przy spotkaniu nadwozi (rodzina G-768)
+- Opis: bodiesAhead kładzie kroki nadwozia na siatce 1 m długości trasy. Przesunięcie początku trasy (G-1630: trasa od Andersa, +116,495 m) zmienia fazę o 0,5 m: miejsce spotkania trolejbusa 3,26 → 2,84 m, różnica odległości 2,14 → 1,73 m spada pod HOLD (2 m), wygrywa niższe id, auto ustępuje wg G-1458 (1,18 m/s) zamiast G-1578 (3,86 m/s). Wynik ruchu zależy od tego, gdzie zaczyna się trasa. Źródło: scalenie main do #1881, 19.12.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
