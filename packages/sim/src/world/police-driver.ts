@@ -161,10 +161,13 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
   const here = poseOn(path, along);
   let gap = Infinity;
   for (const o of obstacles) {
-    const far = reach + o.l + 4 + 2 * Math.hypot(o.vx, o.vz);
+    // Read past the room it stops short of it too (another of Tessen's, `SEPARATION`): else, slowing for one standing
+    // ahead, it loses it within that room and drives on (G-1663).
+    const ahead = reach + (o.room ?? 0);
+    const far = ahead + o.l + 4 + 2 * Math.hypot(o.vx, o.vz);
     if (Math.abs(o.x - car.pos.x) > far || Math.abs(o.z - car.pos.z) > far) continue;
     if ((o.x - car.pos.x) * here.tx + (o.z - car.pos.z) * here.tz < 0) continue;
-    for (let d = 0; d <= reach && d - half.z - o.l < gap; d += 1) {
+    for (let d = 0; d <= ahead && d - half.z - o.l < gap; d += 1) {
       const p = offWay(path, along + d, aside);
       if (FORESEE.some((t) => meets(o, p, t, half.x + SIDE_ROOM))) {
         gap = d - half.z - (o.yaw === undefined ? o.l : o.w) - (o.pass ? BODY_ROOM : 0) - (o.room ?? 0);
