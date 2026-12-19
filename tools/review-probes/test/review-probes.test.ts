@@ -134,7 +134,9 @@ describe("ring:edge", () => {
     const rs = renderReaders();
     expect(ringMisses(index, grid, CONTENT_REACH, rs)).toEqual([]);
     expect(firstMissingReach(index, grid, CONTENT_REACH)).toBeGreaterThan(Math.max(...rs.map((r) => r.reach)));
-    const cut = { ...CONTENT_REACH, "-1_-1": CONTENT_REACH["-1_-1"]!.filter((t) => t !== "0_-1") };
+    // Chopina's tile -2_-1 lies within each group by krakowskie-0-0 and its row holds 0_-1 too (ADR-0114).
+    const without = (tile: string) => CONTENT_REACH[tile]!.filter((t) => t !== "0_-1");
+    const cut = { ...CONTENT_REACH, "-1_-1": without("-1_-1"), "-2_-1": without("-2_-1") };
     const misses = ringMisses(index, grid, cut, rs);
     expect(misses.some((m) => m.drawn === "krakowskie-0-0" && m.read === "krakowskie-1-0" && m.tile === "0_-1")).toBe(true);
     expect(misses.every((m) => m.drawn === "krakowskie-0-0" && m.tile === "0_-1")).toBe(true);
