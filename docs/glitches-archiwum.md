@@ -13,6 +13,7 @@ Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [r
 - Test przyjęcia: test engine: część z `colour` zielonym i dachem zielonym ma ścianę z palety miedzi; kontrola skanu `green-wall-plastered` 3 → 0
 - 19.12 fixer: na main nie występuje. Trynitarska: części building:part=no od T-353 (#1030), wieżę rysuje przepis landmarks/wieza-trynitarska.ts z SWATCH.patina; Ratusz w619138854: przepis nowy-ratusz, dolna kondygnacja piaskowa, upper patina (landmark-plan.ts:164), hełm miedziany. Robocza kontrola green-wall-plastered: 0 trafień (diff $S/g272-kontrola-skanu.patch, nie wdrożony). Słabość skanu: brick-plastered czyta frame.style.plaster, nie widzi stref upper zabytków.
 
+- 19.12: strażnik skanu `green-wall-plastered` (zielona miedź w tynku) w PR #1892, baseline pusty.
 ### G-1656 ADR-0130 E2: po taranie auto graczki zostaje w styku z radiowozem, zapis i wczytanie się rozjeżdżają
 - Ważność: S3 · Zasięg: sim/pojazdy, zapis
 - Opis: police-ram 'saved and loaded just after the crew reported the ramming' pada na gałęzi ADR-0130 E2 (fe31ce06, aff5e0ed): odbicie względem radiowozu zostawia auto przy jego zderzaku, dalej w styku; ruch nie jest zapisywany (ADR-0050), więc po wczytaniu radiowozu nie ma i krok 1 daje inną prędkość (vel.z 7,73 vs 8,47). Na main auto odjeżdżało od radiowozu.
