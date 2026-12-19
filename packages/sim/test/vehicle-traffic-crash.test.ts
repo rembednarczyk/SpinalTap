@@ -128,5 +128,15 @@ describe("a car into a vehicle of the traffic (ADR-0130 stage 2)", () => {
     // Never into the vehicle driving on: the bodies no closer in the steps after the hit than the push left them.
     for (const c of [equal, van, rear]) for (const g of c.gaps) expect(g).toBeGreaterThan(c.gaps[0]! - 0.005);
   });
+
+  it("parts the bodies after the hit: running at 60 km/h into a car driving 30, she does not follow it into its back (G-1656)", () => {
+    // By the masses alone she would drive on at 60 − 1.15 · 15 km/h, faster than the car ahead, into it again each
+    // step; it drives on as it did (kinematic, ADR-0050), so she keeps at most its speed and they part.
+    const rear = crash(60, "sedan", 30, 0.05, false);
+    expect(rear.hits).toHaveLength(1);
+    expect(rear.after).toBeLessThan(30.01);
+    expect(rear.after).toBeGreaterThan(28);
+    expect(rear.gaps.at(-1)!).toBeGreaterThan(rear.gaps[0]! + 0.01);
+  });
 });
 
