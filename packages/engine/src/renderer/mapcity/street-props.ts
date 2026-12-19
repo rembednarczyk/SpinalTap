@@ -204,8 +204,11 @@ export class StreetProps {
     return changed;
   }
 
-  /** Bands of the blocks from the camera, the detailed meshes they need, the halos' look. */
-  update(eye: Vec3): void {
+  /**
+   * Bands of the blocks from the camera, the detailed meshes they need, the halos' look. `whole` (a game stepped by hand):
+   * every block due bakes in this frame, not in the frame's slice.
+   */
+  update(eye: Vec3, whole = false): void {
     const now = this.now();
     const frame = this.lastUpdate === null ? 0 : now - this.lastUpdate;
     this.lastUpdate = now;
@@ -216,7 +219,7 @@ export class StreetProps {
       block.band = blockBand(d, this.lod, block.band);
       if (!block.baked && (block.band === "near" || d < this.lod.medium + PREFETCH)) due.push({ block, d, near: block.band === "near" });
     }
-    this.bakeDue(due, frameSlice(frame));
+    this.bakeDue(due, whole ? Infinity : frameSlice(frame));
     let waiting = 0;
     const drawn: Record<string, number> = {};
     for (const block of this.blocks.values()) {
