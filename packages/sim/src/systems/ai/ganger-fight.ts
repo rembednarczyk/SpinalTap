@@ -5,6 +5,7 @@ import { chestOf, eyeOf } from "../../world/hitscan";
 import { readyToFire } from "../../world/player-weapon";
 import { NPC_CRIT, fireShot, npcSpreadOf } from "../combat-system";
 import { startSwing } from "../melee-system";
+import { holdsFire } from "./fire-discipline";
 import type { GangerBinding } from "./ganger-walk";
 
 /* How a ganger turns to and attacks whoever it fights: a gun burst or a melee swing (ADR-0019). */
@@ -25,7 +26,10 @@ export const faceTowards = ({ self, ctx, timeScale }: GangerBinding, target: Pic
   self.yaw += Math.max(-maxTurn, Math.min(maxTurn, delta));
 };
 
-/** Stands, faces the target and swings or fires once ready; `fire` false holds a gun's fire (no attack token, ADR-0089). */
+/**
+ * Stands, faces the target and swings or fires once ready; `fire` false holds a gun's fire (no attack token, ADR-0089),
+ * as Tessen's guard holds it with one of theirs or a civilian on the line (`holdsFire`, G-1531).
+ */
 export const attack = (at: GangerBinding, target: Entity, fire = true): State => {
   const { ctx, self } = at;
   if (!ctx || !self) return State.FAILED;
@@ -48,7 +52,9 @@ export const attack = (at: GangerBinding, target: Entity, fire = true): State =>
   }
   if (fire && combatant && readyToFire(combatant, combatant.loaded)) {
     const origin = eyeOf(self);
-    const dir = normalize(sub(chestOf(target), origin));
+    const chest = chestOf(target);
+    if (holdsFire(ctx.world, self, target.id, origin, chest)) return State.SUCCEEDED;
+    const dir = normalize(sub(chest, origin));
     fireShot(ctx, { shooter: self, origin, dir, spread: npcSpreadOf(ctx, self), ...NPC_CRIT }, ctx.rng);
     // Stagger the next burst so the two gangers do not fire in lockstep.
     combatant.cooldown += ctx.rng.next() * 0.5;

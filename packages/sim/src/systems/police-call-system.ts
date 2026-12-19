@@ -1,11 +1,11 @@
-import { type EntityId, type Vec3, bodySpec } from "@seki/core";
+import { type EntityId, PATROL_SIGHT, type Vec3, bodySpec } from "@seki/core";
 import { TRAFFIC_ROUTES, projectOn } from "../content/traffic";
 import { slice } from "../content/traffic-lane";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { driveHeightAt } from "../world/drive-surface";
 import { type LanePath, type LanePoint, lanePath, nearestLanePoint } from "../world/police-lanes";
-import { type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
+import { CHASE_CHORD, type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
 import { rowSpot } from "../world/police-row";
@@ -353,7 +353,12 @@ const drive = (ctx: SimContext, player: Entity | null, u: PoliceUnit, body: Car 
   const most = goRound(u, car, u.path, u.along, near, dt);
   // In the line it stops at its place: `pursue` stops `STOP_GAP` short of the gap it is given (Gipps).
   const gap = Math.min(gapAhead(car, u.path, u.along, near, u.aside), line - u.along + STOP_GAP);
-  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside);
+  // On Tessen's hunt after her at the wheel, out of its crew's range of sight, it cuts the lane's corners as its pursuit
+  // steers to close in on her car (G-1588); within it, and on a call, it keeps to them (the column of stage 6c; a call's
+  // junctions it takes on the carriageway).
+  const far = player !== null && flat(car.pos, player.position) > PATROL_SIGHT;
+  const chord = far && ctx.session.driving !== null && tessenHunts(ctx.state.domain.heat) ? CHASE_CHORD : undefined;
+  u.input = pursue(car, u.path, u.along, Math.min(most, speedOn(u.path, u.along) * paceOf(u)), gap, u.aside, chord);
   if (place < u.path.length && place - u.along <= ARRIVED.gap && Math.abs(forwardSpeed(car)) < ARRIVED.speed) return true;
   const v = forwardSpeed(car);
   // Stuck: standing short of the end of its way (a thing on it it does not get by or round: a car across it, a body where there is no room).
