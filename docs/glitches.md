@@ -5065,6 +5065,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 19.12: #1889 scalony (71cb9085), PR G-1672 może iść po bramkach
 - 19.12: etap 1 gotowy (feat/g1672-rekwizyt-fasady, scalony main 76f675cd); nowe rodzaje prop-in-door-frame, prop-in-balcony, prop-in-cornice; 4 klucze → G-1680, G-1681, przyjęcie do bazy zlecone; etap 2 w g1672-raport.md
 - 19.12: PR #1893 (69731428), weryfikator w toku
+- 19.12 weryfikator #1893 PRZYJĘTE Z UWAGAMI: geometria renderera identyczna (7 tablic MeshSink, 1135 ramek, 18 zabytków, drzwi 0..2999), G-1681 to prawdziwa kolizja. Do etapu 2: (a) mutacja offsetRing band.out - TOUCH.out → + przeżywa, brak testu poziomego marginesu pasa gzymsu w trimSolids; (b) doorwayFrameSolids pomija ramki z canopy, a renderer (cell-plan.ts:55) rysuje na nich obramowania; (c) G-1680 cctv potwierdzić na modelu z pliku.
 
 ### G-1673 Kozioł GT bez tylnych świateł w żadnej wersji
 - Ważność: S4 · Zasięg: veh-koziol (bliska, -lite, -far): z tyłu tylko 3 trójkąty neon-red, bez roli taillight; Kozioł jeździ jako każde auto ulicy poza trolejbusem
@@ -5119,6 +5120,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import), packages/engine (props)
 - Klucze skanu: prop-in-cornice krakowskie-0-1 -123,59; prop-in-cornice podzamcze-0-0 623,201; prop-in-cornice podzamcze-1-2 873,723
+- 19.12 weryfikator: klucz krakowskie-0-1 -123,59 (cctv) liczony na modelu proceduralnym, może być artefaktem skanu; potwierdzić w etapie 2 G-1672
 
 ### G-1681 Tablica z nazwą budynku w ościeżu drzwi (Podzamcze 852,373)
 - Ważność: S4 · Zasięg: tablica w458298770 w futrynie drzwi 853.4,372.3
