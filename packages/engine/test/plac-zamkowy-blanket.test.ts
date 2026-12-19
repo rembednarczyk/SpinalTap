@@ -11,7 +11,7 @@ import { bakeRoomDetail, roomDetailXform } from "../src/renderer/mapcity/room-de
 /*
  * G-1503, G-1507: before each of Plac Zamkowy's stalls a blanket of goods 1.6 x 1 m (`tools/blender/rooms/plac_zamkowy.py`)
  * lies on the drawn paving, which stands 4 to 9 cm over the ground and slopes with the square up to some 20 cm/m under
- * it. Measured on the model as the renderer places it: the paving under its cloth's corners and middle, its foot before
+ * it. Measured on the model as the renderer places it: the paving under its cloth a centimetre apart, its foot before
  * its stall's counter, its geometry off the stall's solid. The butts and the cup round it (`rd-pz-butts`, G-1517) lie on
  * the paving each where it fell, draped: in the blanket's model they hung 7.5-8.5 cm over it where its cloth bridges a
  * paving's edge.
@@ -22,19 +22,23 @@ const props = parseCityProps(glb((readFileSync as (url: URL) => Uint8Array)(new 
 
 /** The blanket's middle before its stall, along the stall's +z (m): the model's `BLANKET_Z` in `plac_zamkowy.py`. */
 const BLANKET_Z = 1.75;
-/** How deep the paving may stand over the cloth's underside anywhere under it (m): less than the cloth (1.2 cm). */
-const SINK = 0.01;
 /**
- * How high the cloth's middle and its underside's vertices may hang over the paving (m): a paving's edge under it, drawn
- * 8 cm over the ground, and no more (stall 753.0,279.5's middle bridges one 7.6 cm deep, stall 756.6,291.0's corner 6.7 cm;
- * elsewhere at most 4.8 cm, mostly under 1.5 cm).
+ * How deep the paving may stand over the cloth's underside anywhere under it (m): the cloth laid on its corners gives by
+ * 6 mm between them (`CLOTH_GIVE` of `plac-zamkowy-detail`), half of it (1.2 cm), and its plane's reading misses a
+ * millimetre (stall 759.8,204.4: 7 mm).
  */
-const HANG = 0.08;
+const SINK = 0.008;
+/**
+ * How high the cloth's underside may hang over the paving anywhere under it (m): where it bridges a paving's edge drawn
+ * 8-9 cm over the ground, 8.6 cm at most (stalls 756.6,291.0 and 762.8,239.3; 752.4,281.1 8.2 cm; elsewhere at most
+ * 2.7 cm, mostly under 1.5 cm), and 2 mm over it.
+ */
+const HANG = 0.0876;
 /** The grid the cloth's underside is read on, its 1.6 x 1 m a centimetre apart. */
 const GRID = { u: 160, w: 100 } as const;
 /** The steepest paving a blanket is laid on (rise per metre over its corners); past it a stall goes without one. */
 const STEEPEST = 0.3;
-/** How far a butt's vertex may stand off its height over the foot in the file, over the paving under it (m): a float's rounding. */
+/** How far a butt's vertex may stand off its height over the foot in the file, over the paving under it, and a cloth's corner in the paving (m): a float's rounding. */
 const OFF = 0.001;
 
 const BLANKET = ROOM_DETAIL_SHAPES.findIndex((s) => s.key === "rd-pz-blanket");
@@ -89,7 +93,8 @@ describe("Plac Zamkowy's blankets of goods on the drawn paving (G-1503, G-1507)"
           const d = under(u / GRID.u, w / GRID.w);
           [sunk, hang] = [Math.max(sunk, d), Math.max(hang, -d)];
         }
-      return sunk > SINK || hang > HANG ? [`${i.x.toFixed(1)},${i.z.toFixed(1)}: paving ${cm(sunk)} cm over it at most, ${corners.map(cm).join(", ")} at its corners, the cloth ${cm(hang)} cm over it at most`] : [];
+      // Its corners on the paving, as its vertices: the paving in it between them only.
+      return sunk > SINK || hang > HANG || Math.max(...corners) > OFF ? [`${i.x.toFixed(1)},${i.z.toFixed(1)}: paving ${cm(sunk)} cm over it at most, ${corners.map(cm).join(", ")} at its corners, the cloth ${cm(hang)} cm over it at most`] : [];
     });
     expect(off).toEqual([]);
   });

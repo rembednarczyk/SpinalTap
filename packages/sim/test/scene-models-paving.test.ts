@@ -107,8 +107,8 @@ const INDOORS: ReadonlySet<string> = new Set([
 /** The laid models whose foot may hang higher over the paving than `HANG`, and how high (m), each with its reason. */
 const HANG_OFF: ReadonlyMap<string, number> = new Map([
   // Plac Zamkowy's blanket of goods (G-1503, G-1507): its cloth bridges a paving's edge on three stalls of the sloping
-  // square, a corner 6.7 cm over it on stall 756.6,291.0 (its middle held to 8 cm by `plac-zamkowy-blanket`): a cloth
-  // lies over a kerb, it does not fold into it. The cloth's alone: the butts and the cup round it, which hung 7.5-8.5 cm
+  // square, a corner 6.1 cm over it on stall 756.6,291.0 (its underside between them held to 8.8 cm by
+  // `plac-zamkowy-blanket`): a cloth lies over a kerb, it does not fold into it. The cloth's alone: the butts and the cup round it, which hung 7.5-8.5 cm
   // in its model, lie on the paving in their own (`rd-pz-butts`, draped, G-1517).
   ["plac-zamkowy/rd-pz-blanket", 0.07],
 ]);
