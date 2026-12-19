@@ -4257,7 +4257,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1501 Modele w halach W-3 do 11 cm pod rysowaną podłogą
 - Ważność: S3 · Zasięg: hale W-3
 - Opis: Modele w halach W-3 stoją na W3_Y, a silnik rysuje podłogę na W3_Y + FLOOR_TOP (11,2 cm), więc ich dół może być schowany w podłodze. Hale są wyłączone z testu scene-models-paving. Znalezisko poboczne G-1492.
-- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Status: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12: PRZYJĘTE (c160ce0d, 4460ae89; gałąź worktree-agent-a65e7d12be838c587, baza #1837). Weryfikator: scene-models-paving liczy FLOOR_TOP sam zamiast importować W3_FLOOR_TOP (świadomie niezależne, dwie kopie liczby).
 
@@ -4270,7 +4270,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1503 Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
 - Ważność: S3 · Zasięg: Plac Zamkowy, 21 straganów
 - Opis: Model rd-pz-stall ma ladę (bryła) i koc 1,6 x 1 m z towarem 1,25-2,25 m przed nią na ziemi (y 0..0,024). Sonda: bruk 0,3-28,6 cm nad wierzchem koca, w 15 z 21 ponad 4 cm. Wpis ON_SOLID plac-zamkowy/rd-pz-stall (margines 0,31) w scene-models-paving.test.ts uznaje scenę za czystą. Weryfikator G-1492.
-- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Status: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12: r1 NIE PRZYJĘTE: płaski koc na surfaceY środka; 8 z 21 koców ponad 4 cm pod brukiem na spadku, stragan 6 (753,1; 189,0, spadek 36 cm/m) 55,7 cm (przed 48,0), stragan 18 12,5 cm; test sprawdza tylko środek. r2 razem z G-1507 w toku.
 - 18.12: r2 PRZYJĘTE (b97f43a3: koc nachylony do bruku, pole laid w core, ścinanie w rendererze). PR razem z G-1501 i G-1507 po scaleniu #1837 (gałąź worktree-agent-a65e7d12be838c587).
@@ -4285,7 +4285,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1507 Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
 - Ważność: S4 · Zasięg: Plac Zamkowy, 6 straganów
 - Opis: Po podziale rd-pz-blanket (G-1503) koc leży na surfaceY swojego środka; na pochyłym placu najgłębszy punkt 0-5 cm, przy 6 straganach 10-16 cm, stragan (753,1; 189,0) na zboczu (teren +-45 cm) do 56 cm w ziemi. Znalezisko poboczne G-1503.
-- Status: w naprawie; wcześniej: zgłoszone (18.12)
+- Status: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 G-1503 r2 (b97f43a3): koc nachylony do płaszczyzny bruku; stragan 6 (753,1; 189,0) stoi na skarpie zamkowej ok. 54 cm/m, bez koca; przesunięcie straganu zmienia rozstawienie mebli, potrzebny kurator.
 
@@ -4298,7 +4298,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1509 Modele ON_SOLID z geometrią na ziemi poza bryłą pod brukiem
 - Ważność: S3 · Zasięg: myjnia, Rynek, Dolna Panny Marii, T1
 - Opis: Klasa G-1503: wpis ON_SOLID przepuszcza model po stopie bryły, a część geometrii leży na ziemi obok pod brukiem: rd-cw-gantry 30,5 cm, rd-cw-chem 23, rd-ry-table 10,5, rd-cw-machine 10, rd-dp-bar 8, rd-t1-cart 8. Znalezisko poboczne G-1503.
-- Status: zgłoszone (18.12)
+- Status: w PR #1903; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 - 18.12 fixer: ae6b7039 + 2f1c4fbd na worktree-agent-ac2ff0213eed054a2 (baza b97f43a3), hash bez zmian, gates core/sim/engine zielone, dowód i mutacje 8/8; czeka na weryfikatora.
 - 18.12 weryfikator PRZYJĘTE. Uwaga: wierzch bramownicy y 3,943, najniższe świetlówki rd-cw-tubes 3,950: 0,7 cm prześwitu (było ok. 25 cm), wyglądają jak oparte; do decyzji obniżenie bramownicy albo uniesienie świetlówek. Zrzutu myjni brak.
@@ -4325,7 +4325,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
 - Ważność: S4 · Zasięg: kilka scen
 - Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
-- Status: zgłoszone (18.12)
+- Status: w PR #1903; wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
 ### G-1519 Chodnik na pasie dzielącym Al. Unii Lubelskiej zwęża się z 3,4 do 0,25 m po G-1514
@@ -5116,6 +5116,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1692 Dwa radiowozy Tessenów podjeżdżające symetrycznie do krzyżówki czekają na siebie nawzajem
 - Ważność: S3 · Zasięg: policja, węzły (G-1597 side room)
 - Opis: Weryfikator #1881 (sonda kinematyczna gapAhead, 135 przypadków): przy pełnej symetrii (równe odległości i prędkości) oba radiowozy stają i czekają na siebie; jest już na main (G-1597). Przy FORESEE_ACROSS 4 s (G-1690) bliższy wóz czasem ustępuje dalszemu, przejazd węzła dłuższy o 1–5 s. Potrzebna reguła pierwszeństwa (np. prawa ręka albo id). W grze niesprawdzone. Sondy: $S/v-1881p-cross*.out.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1693 Niedopałki i kubek przy kocu straganu Placu Zamkowego 1–5 mm pod brukiem (wyjątek OFF_RULE)
+- Ważność: S4 · Zasięg: Plac Zamkowy, stragan rd-pz-stall 752,4/281,1
+- Opis: PR #1903 (G-1517): koc Placu Zamkowego wyłączony z kontroli scene-models-paving (OFF_RULE), bo ślad obejmujący niedopałki i kubek łamie próg zwisu G-1507 (8,3 cm przy 8,0). Drobiazgi wokół koca leżą 1–5 mm pod brukiem. Do rozdzielenia śladu koca i drobiazgów.
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
