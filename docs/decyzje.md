@@ -364,3 +364,6 @@ Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek
 
 ### Hovercar cyber: przednia szyba ciemna także z ulicy (tryb nocny, 19.12)
 - Przy G-1643/G-1639 przód owiewki w wersji bliskiej `veh-cyber.glb` stał się szkłem (jak w zbliżeniu), więc z ulicy widać ciemną szybę przednią. Wybór rekomendowany: zostaje (spójność wersji bliskiej i zbliżenia, auto ma szybę przednią). Wersja telefonu `-lite` bez zmian (duże trójkąty, telefon bez zbliżeń).
+
+### Tablice mapy z dzielnicą Chopina (19.12, użytkownik)
+- Odpowiedź użytkownika: „Tak, przyjmuję tablice Chopiny”. Tablice z commita 3b88513c (kafle -2_-1 i -2_0, mapa 1,36 → 1,49 km², przepisane kafle wszystkich dzielnic jak przy dolinie, Podwalu i Niecałej) wchodzą do PR #1881 po zielonych testach. Porażki testów z danych dzielnicy naprawia agent Lublina bez luzowania progów.
