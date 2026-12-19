@@ -24,10 +24,16 @@ describe("the eaves from LoD1 measuredHeight", () => {
     expect(lod1Massing({ ...house, shopfront: true }, 10.4)).toEqual({ height: 10.4, levels: 3, plinth: 0 });
   });
 
-  it(`moves the eaves at most ${LOD1_MAX_CHANGE} m and keeps a storey over the plinth`, () => {
-    expect(lod1Massing(house, 30).height).toBe(23.2);
+  it(`moves the map's storeys at most ${LOD1_MAX_CHANGE} m and keeps a storey over the plinth`, () => {
+    expect(lod1Massing({ ...house, source: "levels" }, 30).height).toBe(23.2);
+    expect(lod1Massing({ ...house, source: "levels" }, 1).height).toBe(3.2);
     expect(lod1Massing(house, 1).height).toBe(3.2);
     expect(lod1Massing({ ...house, plinth: 6 }, 7)).toEqual({ height: 9.2, levels: 1, plinth: 6 });
+  });
+
+  it("takes LoD1 whole over a default height: the district's guess bears no measure to cap it by (G-1560)", () => {
+    expect(lod1Massing(house, 30)).toEqual({ height: 30, levels: 9, plinth: 0 });
+    expect(lod1Massing({ ...house, roof: 4 }, 32)).toEqual({ height: 30, levels: 9, plinth: 0 });
   });
 
   it("keeps the map's storeys that fit from the foot, the plinth cut under them (G-629)", () => {
@@ -92,6 +98,16 @@ describe("the import's heights", () => {
     else expect(share).toBeGreaterThan(0.95);
     const m = lod1Match(index, whole)!.lod1.height;
     expect(Math.abs(before.height + (before.roof ?? 0) / 2 - m)).toBeGreaterThan(3);
+    expect(after.source).toBe("lod1");
+    expect(after.height + (after.roof ?? 0) / 2).toBeCloseTo(m, 0);
+  });
+
+  it("stands Czwartek 20 at its LoD1 30 m, the surface model's flat roof, not 10 m over the default (G-1560)", () => {
+    const before = built("w73833778", 976.3, 777.6);
+    const after = built("w73833778", 976.3, 777.6, inputs.lod1);
+    const m = measured(after)!;
+    expect(m).toBe(30);
+    expect(m - before.height).toBeGreaterThan(LOD1_MAX_CHANGE);
     expect(after.source).toBe("lod1");
     expect(after.height + (after.roof ?? 0) / 2).toBeCloseTo(m, 0);
   });
