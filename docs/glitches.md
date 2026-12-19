@@ -5011,6 +5011,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
+### G-1617 Tablica ortho-widths.generated.ts nieaktualna na main (brak dróg Niecałej)
+- Ważność: S4 · Zasięg: packages/sim lub tools (orto:widths), cały Lublin
+- Opis: orto:widths --check na origin/main kończy się kodem 1: tablica szerokości z ortofoto nie zawiera dróg Niecałej (#1843). widths.test działa tylko z lokalną pamięcią orto, CI go pomija, więc main jest zielony. Poprawka: pnpm orto:widths i map:przelicz na gałęzi z main; zmieni szerokości ulic Niecałej. Znalezione przy scalaniu #1844.
+- Status: zgłoszone
+- Pakiet właściciela: tools (orto)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
