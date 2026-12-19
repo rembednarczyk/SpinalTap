@@ -94,8 +94,10 @@ wstrzymanie_zdejmij() {
 # `##[error]<plik> > <opis> > <test>: <czas> s, over N% of its <limit> s limit. Find what…` daje
 # `<plik> > <test>: <czas> s (N% z <limit> s)`, najwyżej 160 bajtów (skraca tytuł testu na granicy znaku UTF-8,
 # nie czas). Czyta wejście do końca: wcześniejsze wyjście dałoby SIGPIPE pisarzowi, a przy pipefail koniec skryptu.
+# LC_ALL=C: length/substr liczą bajty, a zakres bajtów [\200-\277] przyjmuje każdy awk; gawk w locale UTF-8
+# (runner CI) odrzuca go błędem „Invalid collation character” i kończy round/ci-wait kodem 1.
 przekroczenia() {
-  awk '
+  LC_ALL=C awk '
     n < 3 && /^##\[error\]/ && match($0, /: [0-9.]+ s, over [0-9]+% of its [0-9.]+ s limit/) {
       head = substr($0, 10, RSTART - 10); tail = substr($0, RSTART + 2, RLENGTH - 2)
       split(tail, w, " ")

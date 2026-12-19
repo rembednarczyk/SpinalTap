@@ -47,6 +47,8 @@ function fixture(): Fx {
   atrapa(stub);
   writeFileSync(join(stub, "pr.json"), JSON.stringify({ head: { sha: SHA } }));
   const env = {
+    // The locale of the CI runner (C.UTF-8): gawk there rejects byte ranges in UTF-8, mawk does not.
+    LC_ALL: "C.UTF-8",
     PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`,
     GH_STUB: stub,
     ORKIESTRACJA_REPO: "wlasciciel/repo",

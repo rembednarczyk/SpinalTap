@@ -30,7 +30,8 @@ function fixture(): Fx {
   const stub = join(root, "stub");
   git(root, "init", "-q", work);
   atrapa(stub);
-  const env = { PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`, GH_STUB: stub, ORKIESTRACJA_REPO: "wlasciciel/repo", ORKIESTRACJA_SCRATCHPAD: "", ORKIESTRACJA_WSTRZYMANE: join(root, "wstrzymane-pr.txt") };
+  // LC_ALL as on the CI runner: gawk in UTF-8 rejected the byte range of `przekroczenia` (common.sh) that mawk took.
+  const env = { LC_ALL: "C.UTF-8", PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`, GH_STUB: stub, ORKIESTRACJA_REPO: "wlasciciel/repo", ORKIESTRACJA_SCRATCHPAD: "", ORKIESTRACJA_WSTRZYMANE: join(root, "wstrzymane-pr.txt") };
   return { root, work, stub, env };
 }
 
