@@ -2,6 +2,65 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1467 Karta Niecałej: adres Collegium Medicum i odstępstwa
+- Ważność: S4 · Zasięg: karta dzielnicy Niecała
+- Opis: Collegium Medicum to Radziwiłłowska 11, nie „przy Staszica”. Punkt „Odstępstwa: do oceny kuratora” zastąpić odsyłaczem do T-401.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: docs
+
+### G-1465 Dół w jezdni 3 Maja (rów z NMT)
+- Ważność: S3 · Zasięg: Niecała, 3 Maja (−95…−90; 240–253), zebra w300663418
+- Opis: Teren do 2,3 m poniżej sąsiedniej jezdni (−6,7 wobec −4,4). NMT ma tu rów do 5 m, NMPT pokazuje poziom ulicy: błąd danych NMT. Poprawka: wyrównać do sąsiadów i dopisać wpis T. Kurator proponuje kontrolę skanu road-terrain-pit (punkt nawierzchni niższy o >1 m od obu sąsiadów w 5 m; baza 14, w tym 6 na 3 Maja).
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: dane mapy (Niecała)
+- 17.12 kurator: korekta NMT_FILLS przyjęta (UWAGI tylko do T-401). Propozycja kontroli skanu: węzeł terenu >1 m niżej od niższego z sąsiadów w 5 m przy NMPT−NMT ≥ 1 m, pokryciu asfalt/kostka i bez budynku w pobliżu.
+
+### G-1430 Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
+- Ważność: S4 · Zasięg: krakowskie-0-1, x -60..-40, z 155..160
+- Opis: 291 z 800 próbek gołego gruntu na dawnym brzegu mapy (tak samo na Podwalu e733e675); z Niecałą 232 próbki przy progu 136, 203 z nich do 5 m od budynku w523488898. Ortofoto bez wpływu; krawędź do scalenia (decyzja 4.12) albo kuracja gruntu. Agent Lublina, 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: landuse-bare-krakowskie-0-1 zielony bez zmiany progu
+
+### G-1429 Dojazd do rewiru przekracza WAY_BACK po zszyciu grafu miasta
+- Ważność: S3 · Zasięg: policja, police-over-tiles:516, ADR-0114
+- Opis: Niecała łączy Al. Solidarności z Prusa i Chmielną; Podzamcze dociera do Czechówki i zachodu Krakowskiego. Najdroższy dojazd: rewir Niecała 403 s, Szewska 361 s przy progu 300 s. Niezmiennik nie utrzyma się przy dalszym rozroście. Agent Lublina, 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: police-over-tiles:516 zielony na mapie z Niecałą bez podnoszenia progu
+- 17.12 weryfikator: NIE PRZYJĘTE, test zawężony bez poprawki w sim; wraca do autora (poprawka w sim, limit 300 s zostaje).
+- 17.12 autor: przesunięcie rewiru nie wystarczy (Krakowskie min. 326 s w głównej sieci); użytkownik wybrał skręt Al. Solidarności → Wodopojna/Świętoduska (b), hash zatwierdzony z góry.
+- 18.12 weryfikator delty Niecałej: komentarz w packages/sim/test/police-over-tiles.test.ts ok. l. 520 podaje 295 s z Niecałą, pomiar autora 273,7 s; ujednolicić przy następnej zmianie testu. PR #1843.
+
+### G-1428 Rewiry policji przeskakują na ślepe pętle sąsiedniej dzielnicy przy rozroście mapy
+- Ważność: S3 · Zasięg: policja, rewiry Krakowskiego (beatsOf), pościg w Starym Mieście
+- Opis: Po imporcie Niecałej rewiry Krakowskiego przechodzą z Kapucyńskiej i pierścienia Bajkowskiego na ślepe pętle Niecała i Cicha; police-patrol traci rewir Kapucyńskiej, police-lanes krok 153 m przy progu 120 m, tessen-hunt-trail załoga wysiada po 42 s (G-911: 20–40 s). Agent Lublina, 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: rewiry dzielnicy nie zmieniają się po imporcie sąsiedniej dzielnicy; pościg w Starym Mieście w oknie G-911
+
+### G-1447 Krok drogi A* 124,5 m na Ruskiej po zszyciu grafu
+- Ważność: S4 · Zasięg: police-lanes, Ruska, mapa z Niecałą
+- Opis: Kawałek Ruskiej bez węzła pośredniego (124,5 m przy progu kroku 120 m) był już na Podwalu e733e675 (obok Turystycznej 227 m, Mełgiewskiej 229 m), ale po zszyciu grafu przez Niecałą droga Plac Zamkowy → Bajkowskiego/Szewska przez niego biegnie. Agent Simulation (G-1428), 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: police-lanes „A* finds the quickest way” zielony przy progu 120 m
+- OSM w1004769663 ma tu odcinek 113 m bez węzłów; poprawki importu nie umieją wstawiać węzłów. Plan: reguła importu dzieląca długie kawałki linii ulicy (17.12).
+- 17.12: podział kawałków >100 m przy imporcie cofnięty (mikrozałamania, 7 miejsc w skanie, 3 testy policji). Plan: dzielić długie kawałki w pasach ruchu w sim, na prostej, bez zmiany tablic.
+- Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
+
+### G-1458 Kolizje aut na zakręcie Chmielna × Dolna 3 Maja
+- Ważność: S3 · Zasięg: ruch uliczny, Niecała (ADR-0114), węzeł (−87; 299)
+- Opis: Po imporcie Niecałej trasy Prusa → Dolna 3 Maja → Chmielna i odwrotna dają kolizje: Chmielna jest wąska i dwukierunkowa z ostrym zakrętem (pasy przeciwne 2,4 m), auto czekające przed lewym skrętem stoi na łuku, skręcające w prawo w nie wjeżdża. Czerwone: traffic-bodies-beside 10, traffic-junction-drive 4. Klasa G-744. Agent Lublina, 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: traffic-bodies-beside i traffic-junction-drive zielone z Niecałą
+- Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
+- 17.12 weryfikator: NIE PRZYJĘTE, zakleszczenie na Mełgiewskiej × Andersa (2394; 280), ziarno 5; wraca do autora.
+- 18.12 zakleszczenie usunięte (1c466dd3, 7aa506a9): heldOnEnd w goesFirst, standsForBody przy przecięciu; sonda 5×240 s: stoi ≥150 s 36→18 (main 15), dystans −1,1% wobec main; ziarno 3 −2,5% bez cyklu, niewyjaśnione.
+- #1843 18.12 ~00:15: czerwone npr-perf zielona-budowa-tpp (188 > 184 wywołań; main 184 na granicy) naprawione bez zmiany budżetu: 0c1c10c7 dodatkowe odcinanie siatek mapy po pudełku względem kadru (frustum-box.ts), a002ed19 sygnatura isInFrustum. Lokalnie 176 wywołań, migawki bez zmian, bramki 7/7, npr-perf zielony. Wypchnięte 75fbdb73 (z main); weryfikator zlecony.
+- Weryfikator #1843 18.12: PRZYJĘTE (geometria frustum-box poprawna, sonda 3750 kamer × 150 tys. pudełek: 0 widocznych odciętych; cienie, odbicia i G-bufor bez zmian; 0,33 µs na wywołanie). Luka w teście: mutacje 5/8 (osie x, y, brak rogów). Runda testów zlecona autorowi. CI 75fbdb73 w toku.
+
 ### G-1566 test:related nie uznaje za asset pliku .json czytanego z dysku poza public/ i data/
 - Ważność: S4 · Zasięg: tools/test-related; np. tools/assets/sources.json czytany przez packages/app/test/credits.test.ts
 - Opis: isAsset (G-1556) obejmuje pliki w packages/*/public/ i data/ oraz rozszerzenia binarne; .json poza tymi folderami czytany readFileSync nie wiąże się z testem, więc zmiana sources.json nie wybiera credits.test.ts. Znalezione przy G-1559.
