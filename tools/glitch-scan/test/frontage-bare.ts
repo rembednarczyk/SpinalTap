@@ -84,12 +84,12 @@ export const frontageBare = (w: FrontageWorld): Finding[] => {
     // import's fills are cut on the outline before: a hairline between them is no strip.
     for (const r of near(buildings!, 0)) {
       grid.fill(r, COVERED);
-      for (const [dx, dz] of WALL_SLACK) grid.fill(r.map((p) => ({ x: p.x + dx, z: p.z + dz })), COVERED);
+      for (const [dx, dz] of WALL_SLACK) grid.fill(r, COVERED, dx, dz);
     }
     // The ground is a partition (ADR-0078 step 3): as `landuse-bare`, a piece covers 2 mm past its edge.
     for (const r of near(ground!, 0)) {
       grid.fill(r, COVERED);
-      for (const [dx, dz] of HAIRLINE) grid.fill(r.map((p) => ({ x: p.x + dx, z: p.z + dz })), COVERED);
+      for (const [dx, dz] of HAIRLINE) grid.fill(r, COVERED, dx, dz);
     }
     const bySquare = new Map<string, Pt[]>();
     for (let j = 0; j < grid.nz; j++)

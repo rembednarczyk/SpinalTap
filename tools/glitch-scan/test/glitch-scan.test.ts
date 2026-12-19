@@ -273,8 +273,10 @@ const once = <T>(f: () => T): (() => T) => {
   let v: { readonly value: T } | undefined;
   return () => (v ??= { value: f() }).value;
 };
-const LANDUSE_BARE = once(() => landuseBare(cityLanduseWorld(SOURCE_OSM)));
-const KERB_GAP_BARE = once(() => kerbGapBare(cityKerbWorld(SOURCE_OSM)));
+/** `landuse-bare`'s world, its raster laid once for the checks that leave its cells to it (G-1689). */
+const LANDUSE_WORLD = once(() => cityLanduseWorld(SOURCE_OSM));
+const LANDUSE_BARE = once(() => landuseBare(LANDUSE_WORLD()));
+const KERB_GAP_BARE = once(() => kerbGapBare(cityKerbWorld(SOURCE_OSM, LANDUSE_WORLD())));
 const GROUND_STRIP_GAP = once(() => groundStripGap(STRIP_RASTERS(), inBuilding));
 /** The deptaki the game made of car streets (`CAR_FREE_WAYS`), as the map draws them, with their carriageway's width. */
 const DEPTAKS = once(() => deptaksOf(CAR_FREE_WAYS, extractFeatures(SOURCE_OSM).lines, (l) => roadWidth(correctedLine(l).tags)));
@@ -1978,7 +1980,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
    * A building off its GUGiK LoD1 2024 height by more than 3 m (ADR-0077 step 3, `height-lod1.ts`):
    * matched at IoU 0.7 and more, not among the import's exceptions (churches, towers, the listed
    * landmarks, parts, hand corrections), historic buildings included (G-632). What stays: mapped
-   * heights LoD1 disagrees with and changes cut at 10 m.
+   * heights LoD1 disagrees with and changes from building:levels cut at 10 m.
    */
   "height-vs-lod1": () => {
     const buildings = MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)));
@@ -2653,7 +2655,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   /** A point of a 0.5 m grid on bare terrain in a shops' or market's area, by a shop's or public building's walls or at a stop (`landuse-bare.ts`, decision 5.11). */
   "landuse-bare": () => LANDUSE_BARE(),
   /** A `landuse-bare` sample the orthophoto's cover shows green or light paving: what the import lays a lawn or paving on (ADR-0077 step 1.1, `bare-on-cover.ts`). */
-  "bare-on-cover": () => bareOnCover(landuseBare(cityLanduseWorld(SOURCE_OSM)), MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
+  "bare-on-cover": () => bareOnCover(LANDUSE_BARE(), MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A 0.5 m sample of the orthophoto's green under the paving the bare ground rule laid: a lawn taken for a square (ADR-0077 step 1.2, T-285, `fill-on-green.ts`). */
   "fill-on-green": () => fillOnGreen(generatedCity().stats, MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A 0.5 m sample of the orthophoto's green under a carriageway or pavement past the map's bands by a node where a one-way street's lanes split or join: a lane laid onto a lawn (G-825, `lane-place-on-green.ts`). */
@@ -2692,22 +2694,6 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "fill-on-construction": () => fillOnConstruction(IMPORT_STRUCTURES(), LUBLIN_CHUNKS),
   /** A point of a 0.25 m grid on bare terrain in a gap of up to 3 m between a carriageway and its pavement, outside `landuse-bare`'s cells (`kerb-gap-bare.ts`, G-522). */
   "kerb-gap-bare": () => KERB_GAP_BARE(),
-  /**
-   * A 10 m square with 2 m² and more of bare terrain within 8 m of a pedestrian street's axis (inside
-   * the Old Town's walls 6 m of a residential one's) that no other kind of bare ground has: the strips
-   * between the setts and the tenements (`frontage-bare.ts`, G-855).
-   */
-  "frontage-bare": () =>
-    frontageBare(
-      cityFrontageWorld(
-        withoutReplaced(extractFeatures(SOURCE_OSM)).lines.map((l) => correctedLine(l)),
-        cityLanduseWorld(SOURCE_OSM),
-        squaresOf([...LANDUSE_BARE(), ...KERB_GAP_BARE(), ...KERB_STRIP_BARE(), ...GROUND_STRIP_GAP()]),
-        IMPORT_STRUCTURES()
-          .filter((s) => s.kind === "construction")
-          .map((s) => s.ring),
-      ),
-    ),
   /** A point of a 0.25 m grid in a pavement no paving of the map explains, a metre wide and more, by a carriageway the map gives no width: its asphalt laid as a pavement (`kerb-fill.ts`, G-570). */
   "kerb-fill-wide-estimated": () => kerbFillWideEstimated(FILL_WORLD()),
   /** A bus stop of the map within 2 m of a pavement no paving of the map explains: its bay laid as a pavement (`kerb-fill.ts`, G-570). */
@@ -2799,6 +2785,23 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "ground-strip-overlap": () => groundStripOverlap(STRIP_RASTERS()),
   /** A m² of bare gaps up to 1.25 m wide between the tables' ground pieces off the buildings (G-864), on a 0.25 m raster (ADR-0078 stage 5 brings it down, `ground-strips.ts`). */
   "ground-strip-gap": () => GROUND_STRIP_GAP(),
+  /**
+   * A 10 m square with 2 m² and more of bare terrain within 8 m of a pedestrian street's axis (inside
+   * the Old Town's walls 6 m of a residential one's) that no other kind of bare ground has: the strips
+   * between the setts and the tenements (`frontage-bare.ts`, G-855). After the four kinds whose squares
+   * it leaves to them, so that each pays for its own findings (G-1689: it paid for the ground's gaps).
+   */
+  "frontage-bare": () =>
+    frontageBare(
+      cityFrontageWorld(
+        withoutReplaced(extractFeatures(SOURCE_OSM)).lines.map((l) => correctedLine(l)),
+        LANDUSE_WORLD(),
+        squaresOf([...LANDUSE_BARE(), ...KERB_GAP_BARE(), ...KERB_STRIP_BARE(), ...GROUND_STRIP_GAP()]),
+        IMPORT_STRUCTURES()
+          .filter((s) => s.kind === "construction")
+          .map((s) => s.ring),
+      ),
+    ),
   /** A piece of the tables' ground lifted over the steps, on a flight's outline by over 0.01 m²: it breaks through the lowest tread (G-777, `ground-over-steps.ts`). */
   "ground-over-steps": () => groundOverSteps(MAP_CHUNKS),
   /** Two pieces of the drawn paving overlapping in one plane: the depth flickers between them with every move of the camera (G-320, `paving-coplanar.ts`). */

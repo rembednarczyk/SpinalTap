@@ -5,6 +5,7 @@ import { areaSurface } from "../../osm-import/src/ground.ts";
 import type { OsmData, Tags } from "../../osm-import/src/osm.ts";
 import { geoToWorld } from "../../osm-import/src/project.ts";
 import { raisedGreen } from "../../osm-import/src/raised-green.ts";
+import { SCANLINE } from "./scanline";
 
 /**
  * Bare terrain where a town has paving (`landuse-bare`, decision 5.11 on the bare strips of S4):
@@ -89,23 +90,23 @@ export class Grid {
   z(j: number): number {
     return this.z0 + (j + 0.5) * BARE_GRID;
   }
-  /** Marks the samples inside the ring (even-odd, a scanline per row). */
-  fill(ring: Ring, bit: number): void {
-    const zs = ring.map((p) => p.z);
-    const j0 = Math.max(0, Math.ceil((Math.min(...zs) - this.z0) / BARE_GRID - 0.5));
-    const j1 = Math.min(this.nz - 1, Math.floor((Math.max(...zs) - this.z0) / BARE_GRID - 0.5));
+  /** Marks the samples inside the ring moved by (dx, dz) (even-odd, a scanline per row). */
+  fill(ring: Ring, bit: number, dx = 0, dz = 0): void {
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    for (const p of ring) {
+      const z = p.z + dz;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+    const j0 = Math.max(0, Math.ceil((minZ - this.z0) / BARE_GRID - 0.5));
+    const j1 = Math.min(this.nz - 1, Math.floor((maxZ - this.z0) / BARE_GRID - 0.5));
+    const row = SCANLINE;
     for (let j = j0; j <= j1; j++) {
-      const z = this.z(j);
-      const xs: number[] = [];
-      for (let k = 0, m = ring.length - 1; k < ring.length; m = k++) {
-        const a = ring[m]!;
-        const b = ring[k]!;
-        if (a.z > z !== b.z > z) xs.push(a.x + ((z - a.z) * (b.x - a.x)) / (b.z - a.z));
-      }
-      xs.sort((p, q) => p - q);
-      for (let k = 0; k + 1 < xs.length; k += 2) {
-        const i0 = Math.max(0, Math.ceil((xs[k]! - this.x0) / BARE_GRID - 0.5));
-        const i1 = Math.min(this.nx - 1, Math.floor((xs[k + 1]! - this.x0) / BARE_GRID - 0.5));
+      row.cross(ring, this.z(j), dx, dz);
+      for (let k = 0; k + 1 < row.n; k += 2) {
+        const i0 = Math.max(0, Math.ceil((row.xs[k]! - this.x0) / BARE_GRID - 0.5));
+        const i1 = Math.min(this.nx - 1, Math.floor((row.xs[k + 1]! - this.x0) / BARE_GRID - 0.5));
         for (let i = i0; i <= i1; i++) this.cells[j * this.nx + i]! |= bit;
       }
     }
@@ -160,8 +161,15 @@ const landuseGrid = (w: LanduseWorld): Grid | undefined => {
   for (const b of w.mapped) grid.aroundIn(b.drawn, WALL_ROUNDING, b.ring, COVERED);
   // The ground is a partition of the plane (ADR-0078 step 3): two pieces cut along each other share an
   // edge to the millimetre, and a hairline between them is no bare terrain. Each piece covers 2 mm past its edge.
-  for (const r of w.ground) for (const [dx, dz] of HAIRLINE) grid.fill(r.map((p) => ({ x: p.x + dx, z: p.z + dz })), COVERED);
+  for (const r of w.ground) for (const [dx, dz] of HAIRLINE) grid.fill(r, COVERED, dx, dz);
   return grid;
+};
+
+/** The raster of each world, laid once: `landuse-bare` and the checks that leave its cells to it share it. */
+const grids = new WeakMap<LanduseWorld, Grid | undefined>();
+const landuseGridOnce = (w: LanduseWorld): Grid | undefined => {
+  if (!grids.has(w)) grids.set(w, landuseGrid(w));
+  return grids.get(w);
 };
 
 /**
@@ -169,7 +177,7 @@ const landuseGrid = (w: LanduseWorld): Grid | undefined => {
  * ground leaves such a cell to `landuse-bare`, so the coverage report does not count it twice.
  */
 export const landuseBareAt = (w: LanduseWorld): ((x: number, z: number) => boolean) => {
-  const grid = landuseGrid(w);
+  const grid = landuseGridOnce(w);
   if (!grid) return () => false;
   return (x, z) => {
     const [i, j] = [Math.floor((x - grid.x0) / BARE_GRID), Math.floor((z - grid.z0) / BARE_GRID)];
@@ -179,7 +187,7 @@ export const landuseBareAt = (w: LanduseWorld): ((x: number, z: number) => boole
 
 /** The bare samples of a world: one finding per point, at its metre. */
 export const landuseBare = (w: LanduseWorld): Finding[] => {
-  const grid = landuseGrid(w);
+  const grid = landuseGridOnce(w);
   if (!grid) return [];
   const onChunk = (x: number, z: number) => w.chunks.some((c) => x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ);
   const out: Finding[] = [];
