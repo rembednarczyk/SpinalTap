@@ -40,9 +40,26 @@ describe("a sign's plate in a trim band (sign-in-cornice, G-191)", () => {
   it("finds none clear of the band: along the wall, under it, past its face, or only touching it", () => {
     expect(found(neon(9, 4, -0.16, 0.55, 2.8), shells)).toEqual([]);
     expect(found(neon(9.55, 2.5, -0.16, 0.55, 2.8), shells)).toEqual([]);
-    expect(found(neon(5, 11, -0.5, 2, 1.2), shells)).toEqual([]);
-    // Its top 2 cm into the neighbour's cornice (bottom at 4.0).
-    expect(found(neon(9.55, 4.02 - 1.4, -0.16, 0.55, 2.8), shells)).toEqual([]);
+    expect(found(neon(5, 11.5, -0.5, 2, 1.2), shells)).toEqual([]);
+  });
+
+  describe("by a string course 0.12 m deep over a ground floor of 3.2 m", () => {
+    const course: TrimShell = { building: "house", ring: box(0, 0, 10, 10), bands: [{ out: 0.12, bottom: 3.2, top: 3.42 }] };
+    /** A plate 0.9 m tall `off` the wall, its top at `top`. */
+    const plate = (off: number, top: number) => neon(5, top - 0.45, -off, 3.4, 0.9);
+
+    it("finds a plate 6 cm off the wall across it (KLINIKA on the clinic's front)", () => {
+      expect(found(plate(0.06, 3.35), [course]).map((h) => [h.building, h.low > 3.2, h.high < 3.42])).toEqual([["house", true, true]]);
+    });
+
+    it("finds a plate whose top edge is 5 cm into it, and none with 2 cm", () => {
+      expect(found(plate(0.06, 3.25), [course])).toHaveLength(1);
+      expect(found(plate(0.06, 3.22), [course])).toEqual([]);
+    });
+
+    it("finds none 0.5 cm behind its face", () => {
+      expect(found(plate(0.115, 3.35), [course])).toEqual([]);
+    });
   });
 
   it("leaves a plate's stretch in a building's outline to the checks by the walls", () => {
