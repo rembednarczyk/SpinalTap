@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { parseCityProps } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
+import { facesAt } from "./seat-cabins";
 import { type GlassKind, glbExtras, seatFaults, throughGlass } from "./vehicle-probes";
 
 /**
@@ -30,6 +31,8 @@ const LOOKS: readonly { readonly look: string; readonly model: VehicleModel; rea
  * rails and its tub's bottom, `CHASSIS` of the tool). Her hips stood 0.1 m over the rails (verifier of 19.12, G-1557).
  */
 const CUT: Readonly<Record<string, number>> = { "veh-trolleybus": 0, "veh-cyber": 45 };
+/** The hovercar's built floor's top (`CYBER_CABIN` of the tool), in its file. */
+const FLOOR = 0.81;
 
 const closeUp = (look: string, model: VehicleModel) => {
   const bytes = bytesOf(`vehicles/${look}-hi.glb`);
@@ -63,6 +66,26 @@ describe("the trolleybus's and the civilian hovercar's close-ups (ADR-0131 stage
   // rails (0.9 m) and the tub's bottom (to 0.93 m under her hips) stood through her and her cushion (0.89 m).
   it("seats the driver in the civilian hovercar: the floor under her, the cushion under her hips, nothing through her up to her chest, the roof over her head", () => {
     expect(seatFaults(closeUp("veh-cyber", "cyber-hover").template, driverSeat({ ...vehicleSpec("cyber-hover"), hips: hoverSpec("cyber-hover")!.hips }))).toEqual([]);
+  });
+
+  // Verifier of 19.12: the cut went past the sheet under the floor (its rails 0.81 m behind the bulkhead to 1.09 m ahead of
+  // the firewall, the tub's bottom to 0.9 m out), with nothing of the body under some of its faces facing the road.
+  it("closes the civilian hovercar from under where its chassis was cut: a face facing the road under every cut face", () => {
+    const [near, hi] = [parseCityProps(bytesOf("vehicles/veh-cyber.glb")).models.get("veh-cyber")!, parseCityProps(bytesOf("vehicles/veh-cyber-hi.glb")).models.get("veh-cyber-hi")!];
+    const corners = (m: typeof near, i: number) => [0, 1, 2].map((k) => [0, 1, 2].map((a) => m.positions[m.indices[i + k]! * 3 + a]!));
+    const first = closeUp("veh-cyber", "cyber-hover").first;
+    const kept = new Set(Array.from({ length: first }, (_, t) => corners(hi, t * 3).join()));
+    const cut = Array.from({ length: near.indices.length / 3 }, (_, t) => corners(near, t * 3)).filter((c) => !kept.has(c.join()));
+    expect(cut.length).toBe(CUT["veh-cyber"]);
+    const open: string[] = [];
+    for (const [a, b, c] of cut) {
+      for (const [s, r] of [[0.2, 0.2], [0.6, 0.2], [0.2, 0.6], [0.05, 0.05], [0.9, 0.05], [0.05, 0.9]] as const) {
+        const [x, y, z] = [0, 1, 2].map((k) => a![k]! * (1 - s - r) + b![k]! * s + c![k]! * r) as [number, number, number];
+        // Seen from under it: a face facing down under the point or under the built floor's top (its sheet 2 mm under it).
+        if (!facesAt(hi, x, z).some((f) => !f.up && f.y < Math.max(y, FLOOR))) open.push(`${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)}`);
+      }
+    }
+    expect(open).toEqual([]);
   });
 
   // ADR-0131's gate for its clear glass (stage 3b): no hole in the inside behind a pane.

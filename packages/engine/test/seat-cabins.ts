@@ -60,7 +60,7 @@ export const cropped = (t: VehicleTemplate, x0: number, x1: number, z0: number, 
  * A template's faces over (x, z): their height and whether they face up, lowest first; at one height the face facing down
  * first (a slab's underside under its top: the Kozioł's floor and its underside both at 0.13 m), whatever the files' order.
  */
-export const facesAt = (t: VehicleTemplate, x: number, z: number): { readonly y: number; readonly up: boolean }[] => {
+export const facesAt = (t: Pick<VehicleTemplate, "positions" | "normals" | "indices">, x: number, z: number): { readonly y: number; readonly up: boolean }[] => {
   const [P, N, I] = [t.positions, t.normals, t.indices];
   const out: { y: number; up: boolean }[] = [];
   for (let i = 0; i < I.length; i += 3) {
