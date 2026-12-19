@@ -414,3 +414,9 @@ Pomiar dnia 19.12: główna sesja ma średnio 267 tys. tokenów kontekstu na tur
 
 ## ADR-0134 etap 1: plama sztywno do auta (19.12, zmienia wpis „wysokość plamy z drogi auta”)
 Pytanie użytkownika: „czy nie mogą być one po prostu przypisane do samochodów indywidualnie?”. Wybór: plama i snop sztywno w układzie auta, bez odczytu terenu i pomostów, plama krótsza (~6 m) z miękkim brzegiem; prawdziwe światło tylko w slotach ADR-0047 (auto graczki, najbliższe kamerze). Powód: pięć rund dopasowania do drogi, każda tworzyła nowy przypadek brzegowy (koniec mostu, grzbiet, cofanie). Sztywna plama odstaje przy zmianie spadku (ok. 0,4 m przy 8% na 6 m), ale bez skoków; to znane ograniczenie etapu 1.
+
+## Płynność PR-ów zamiast limitu 3 (19.12)
+Dane 19.12: 129 przebiegów CI, kolejka do runnera mediana 0 min (p90 0), czas mediana 24 min, p90 45; najwięcej przebiegów miały PR-y z wieloma rundami poprawek (#1894: 5 rund) i wielokrotnym scalaniem main (#1881: 7 przebiegów, 5 czerwonych; #1870: 8). Użytkownik odrzucił limit 3 (gotowa praca czekałaby dłużej i rozjeżdżała się z main) i przyjął:
+1. Poprawki po NIE PRZYJĘTE wypychane do PR-a dopiero po PRZYJĘTE weryfikatora na worktree autora (lokalne bramki i sondy); pierwsza wersja PR-a idzie do CI od razu, push po przyjęciu uruchamia CI przed scaleniem.
+2. Main do PR-a tylko wtedy, gdy wymaga tego scalenie (merge-pr kod 4, konflikt); bez rozsyłania main z wyprzedzeniem po każdym scaleniu (zmienia decyzję 18.12 o rozsyłce do 3 PR-ów).
+3. Limit otwartych PR-ów 5 zamiast 8.
