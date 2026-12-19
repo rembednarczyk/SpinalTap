@@ -121,7 +121,7 @@ const bodiesAhead = (v: Vehicle, to: number): Sweep => {
     out.push({ at: ahead, x: x + (fx * (on - back)) / 2, z: z + (fz * (on - back)) / 2, fx, fz, more: (back + on) / 2 });
   add(0, v.position.x, v.position.z, Math.sin(v.yaw), Math.cos(v.yaw), 0, (ats[0] ?? 0) / 2);
   ats.forEach((a, i) => {
-    // `lanePose` without its yaw, which no body reads (an arc tangent a body, G-1651).
+    // `lanePose` without the yaw no body reads: an arc tangent saved on every body (G-1651).
     const p = pointOn(lane.points, st.s + a);
     add(a, p.x + p.tz * st.aside, p.z - p.tx * st.aside, p.tx, p.tz, (a - (ats[i - 1] ?? 0)) / 2, ((ats[i + 1] ?? a) - a) / 2);
   });
