@@ -543,15 +543,15 @@ Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
 
 ```text
 Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
-Użycie: pnpm after-merge [--dry-run] [--refresh] [--refresh-limit N] [--registry <worktree>] [--map <plik>]...
+Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
   [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>] <PR> [<worktree>...] [G-NNN...]
 Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z tytułu i opisu PR-a do pierwszego „## ”, obecne
   w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo ORKIESTRACJA_STOPKA);
-  --map (można kilka): linie „PR|worktree|plik-opisu.md” w kolejności scalania, scalony PR znika z każdej.
+  --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
 Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
-  linia dziennika (pnpm state), przy packages/ pierwsze --refresh-limit (3; 0 = wszystkie) PR-y z map z komendą
-  „pnpm handoff …” (z --refresh: wykonany), z --board liczba zapisów tablicy i plik batcha JSON (pnpm board).
-  --dry-run nic poza merge-pr --dry-run nie zmienia. Przy błędzie na stderr „zostało: <kroki>”.
+  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach (bez rozsyłki main), z --board
+  liczba zapisów tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
+  main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
   9 noc, dziennik albo tablica.
 ```
@@ -563,7 +563,8 @@ pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI n
 Składnia: pnpm round [--out <plik>]
 Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
           main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
-Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), liczby PR-ów, przy czerwonym main i każdym
+Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
+          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
           czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
           z logu, PR-y w toku, zielone i scalalne PR-y od najstarszego. --out <plik>: pełny wynik z blokiem
           pnpm status. Niczego nie uruchamia ani nie ponawia.

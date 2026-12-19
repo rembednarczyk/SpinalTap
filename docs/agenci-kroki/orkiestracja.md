@@ -4,8 +4,8 @@ Sekcja kroku zasad agentów (rdzeń: `docs/agenci-zasady.md`). ADR-0122 P5, P6, 
 
 ## Reguła rundy i scalenia (19.12)
 Obsługa brała ok. 500 z 1270 wywołań głównej sesji (pomiar 19.12). Dlatego orkiestrator woła tylko polecenia `pnpm …` z repo:
-- runda: `pnpm round --out <scratchpad>/runda.md` (PR-y, CI main, padnięte joby i testy, PR-y do scalenia); czekanie na CI: `pnpm ci:wait`;
-- oddanie pracy agenta: `pnpm handoff`; scalenie: jedno `pnpm after-merge --registry <worktree rejestru> --map <mapa>… --stopka <plik> --journal --board <PR> <worktree agenta>` (scalenie, mapy, archiwum G, noc, dziennik stanu, main do 3 PR-ów, tablica), nie `merge-pr` z ręcznymi krokami;
+- runda: `pnpm round --out <scratchpad>/runda.md` (PR-y „otwarte X/5”, CI main, padnięte joby i testy, PR-y do scalenia); czekanie na CI: `pnpm ci:wait`;
+- oddanie pracy agenta: `pnpm handoff`; scalenie: jedno `pnpm after-merge --registry <worktree rejestru> --map <mapa>… --stopka <plik> --journal --board <PR> <worktree agenta>` (scalenie, mapy, archiwum G, noc, dziennik stanu, tablica), nie `merge-pr` z ręcznymi krokami;
 - rejestr po `rej.py`: `pnpm registry-commit`; tryb nocny: `pnpm night`; tablica: `pnpm board`; linie „- PR-y (…)”, „- Agenci (…)” i dziennik pliku stanu: `pnpm state`.
 - **Kopie skryptów w scratchpadzie są wycofane** (`orkiestracja-kopia/oddaj.sh`, `scal.sh`, `wspolne.sh`, `oddaj-wiele.sh`, ręczne `re.sub` na pliku stanu, `git add/commit/push` rejestru w pętli). Brak polecenia w repo to zadanie dla Infra, nie nowa kopia.
 
@@ -13,12 +13,17 @@ Obsługa brała ok. 500 z 1270 wywołań głównej sesji (pomiar 19.12). Dlatego
 |---|---|
 | `oddaj.sh`, `wspolne.sh` | `pnpm handoff` |
 | `scal.sh` | `pnpm after-merge` (woła `merge-pr`) |
-| `oddaj-wiele.sh` | `pnpm after-merge` (`--refresh`, `--refresh-limit 3`) |
+| `oddaj-wiele.sh` (rozsyłka main) | brak rozsyłki; `pnpm after-merge --refresh` przy kodzie 4 albo `--refresh=<PR,PR…>` |
 | ręczne rozwiązanie konfliktu mapy przy scaleniu main | `pnpm handoff` (sam) |
 | `bash tools/orkiestracja/night.sh` z gałęzi rejestru | `pnpm night` |
 | `python3 -I tools/orkiestracja/refresh-board.py` z gałęzi rejestru | `pnpm board --registry <worktree rejestru>` |
 | `re.sub` na `stan-orkiestratora.md` | `pnpm state --prs/--agents/--journal` |
 | `git add/commit/push` po `rej.py` | `pnpm registry-commit` |
+
+## Płynność PR-ów (decyzja użytkownika 19.12, zastępuje rozsyłkę i limit 8 z 18.12)
+- **Najwyżej 5 otwartych PR-ów.** Nowy PR dopiero przy < 5; gotowa praca czeka na gałęzi. `pnpm round` pokazuje „otwarte X/5”.
+- **Main do PR-a tylko wtedy, gdy scalenie tego wymaga:** `merge-pr` kod 4 (wspólne albo wrażliwe pliki) albo konflikt. Bez rozsyłania main po każdym scaleniu; `after-merge` wymienia tylko PR-y o wspólnych plikach jako informację.
+- **Rundy poprawek bez pushu.** Pierwsza wersja PR-a idzie do CI od razu po oddaniu (weryfikator czyta e2e z CI). Po NIE PRZYJĘTE poprawki autora zostają na jego worktree, dopóki weryfikator nie da PRZYJĘTE; weryfikator bierze lokalne bramki autora i lokalne sondy. Dopiero po PRZYJĘTE `pnpm handoff` (push), CI jeszcze raz, potem `after-merge` (wyjątek opisany też w `bramki.md`).
 
 ## Przegląd rundy: `pnpm round`
 ```
@@ -78,13 +83,14 @@ cd <worktree gałęzi rejestru> && pnpm registry-commit [--dry-run] [--stopka <p
 
 ## Po weryfikacji, wszystko naraz: `pnpm after-merge`
 ```
-pnpm after-merge [--dry-run] [--refresh] [--refresh-limit 3] [--registry <worktree rejestru>] [--map <plik mapy>]...
+pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree rejestru>] [--map <plik mapy>]...
   [--stopka <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>] <PR> <worktree agenta> [G-NNN...]
 ```
 - Woła `merge-pr` (jego kody błędu kończą skrypt). Potem scalony PR znika z każdej mapy (`--map` można podać kilka razy), a w worktree rejestru idzie `rej.py g-archive G-NNN <PR>` dla każdego G i `registry-commit`. Kod 7: krok rejestru padł po scaleniu.
 - Bez podanych G-NNN, z `--registry`: G z tytułu PR-a i pierwszej sekcji opisu (do pierwszego „## ”), tylko te z wpisem w `docs/glitches.md` rejestru. Pozostałe linia rejestru wymienia jako pominięte. Podane G mają pierwszeństwo, `--no-auto-g` wyłącza odczyt.
 - Gdy tryb nocny włączony: `pnpm night --log "Scalone #<PR> (G-…)"`, inaczej linia „pominięto” na stderr. Z `--journal` ta sama linia idzie przez `pnpm state --journal` do dziennika stanu.
-- Gdy scalony PR dotykał `packages/`, wypisuje otwarte PR-y z map (linie `PR|worktree|plik-opisu.md` w kolejności scalania: worktree względem `.claude/worktrees` głównego checkoutu, opis względem katalogu mapy) z gotową komendą `pnpm handoff`, tylko pierwsze `--refresh-limit` (3, reguła użytkownika 18.12; 0 = wszystkie), resztę wymienia z numerami. Z `--refresh` sam robi `handoff` dla każdego i pokazuje jego linię; nieudany daje kod 8. PR bez `packages/` kończy się linią „main do innych PR-ów niepotrzebny”.
+- Main do innych PR-ów nie idzie (bez rozsyłki, 19.12). Najwyżej jedna linia wymienia otwarte PR-y, które dzielą pliki ze scalonym („#50 (2)”: liczba wspólnych plików); dostaną main przy swoim scaleniu, gdy `merge-pr` da kod 4.
+- `--refresh`: gdy `merge-pr` zwróci kod 4, skrypt robi `handoff` tego PR-a (worktree i opis z map: linie `PR|worktree|plik-opisu.md`, worktree względem `.claude/worktrees` głównego checkoutu, opis względem katalogu mapy) i kończy kodem 4 bez scalenia; po zielonym CI wołasz `after-merge` jeszcze raz. `--refresh=<PR,PR…>`: po scaleniu `handoff` tylko PR-ów z listy (ręcznie, np. przy konflikcie). Nieudany `handoff` daje kod 8.
 - `--board` na końcu: `pnpm board --registry <worktree rejestru> plan`. Jedna linia z liczbą zapisów i plikami `board-batch-<i>.json` (w `--out` albo w katalogu stanu tablicy) do ArtifactData `batch`, po udanym `pnpm board confirm`. Kod 9: noc, dziennik albo tablica.
 - Przy pierwszym błędzie stop, a na stderr `zostało: <kroki>`. Wynik do 10 linii. `--dry-run` przekazuje `--dry-run` do `merge-pr` i `state`, mapy, rejestr i noc tylko opisuje, a tablicę liczy na kopii stanu w katalogu tymczasowym.
 
