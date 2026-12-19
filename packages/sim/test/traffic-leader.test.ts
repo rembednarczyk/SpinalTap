@@ -91,3 +91,48 @@ describe("a vehicle and the one following it (G-999)", () => {
     expect(went0).toBeGreaterThan(RUSKA.past);
   }, 120_000);
 });
+
+/**
+ * Nor for one of the lane beside that it reads ahead round a bend (G-1640). On Aleja Andersa's bend before Mełgiewska a
+ * trolleybus came up behind a delivery van in the lane beside, 3.2 m off; the van stood for the bus's body, already where
+ * the two met (it swings out round the bend), and the bus kept behind the van, which its straight line ahead crossed:
+ * both stood to the end of the minute, 16.5 s, in seed 3 of traffic-junction-drive with the trolleybus line coming onto
+ * Mełgiewska from Andersa (G-1630). Here the two are put where they stood, at rest, alone, the player watching.
+ */
+describe("a trolleybus and a van of the lane beside it on Andersa's bend (G-1640)", () => {
+  const VAN = { x: 2371.1, z: 315.7 };
+  const BUS = { x: 2366.7, z: 319.7 };
+  const van = routeOf((id) => id === "Aleja Władysława Andersa#nabrzeze-0-1.0:1");
+  const bus = TRAFFIC_ROUTES.findIndex((r) => r.use === "trolley" && r.id.startsWith("Aleja Władysława Andersa#nabrzeze-0-1.0:t"));
+
+  it("the bus drives past the van, and the van on after it", () => {
+    expect([van, bus].every((r) => r >= 0)).toBe(true);
+    const seed = 3;
+    const sim = Simulation.create({ seed, crowd: "high" });
+    const now = Math.floor((sim.clock.seconds % 86400) / 60);
+    sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+    sim.step();
+    teleportPlayer(sim, ground(2401, 257), 0);
+    let pair: [Car, Car] | null = null;
+    let waited = 0;
+    for (; waited < 60 * 60 && !pair; waited++) {
+      sim.step();
+      const back = behindItsTimetable(sim, seed, bus, BUS, 5, 30);
+      const ahead = behindItsTimetable(sim, seed, van, VAN, 5, 30);
+      if (back && ahead) pair = [back, ahead];
+    }
+    expect(pair, `none found in ${waited / 60} s`).not.toBeNull();
+    const [back, ahead] = pair!;
+    put(back, BUS, "trolleybus");
+    put(ahead, VAN, "delivery");
+    for (const c of cars(sim)) if (c !== back && c !== ahead && Math.hypot(c.position.x - 2369, c.position.z - 318) < CLEAR) sim.world.remove(c);
+    const [s0, s1] = [back.vehicle.s, ahead.vehicle.s];
+    let [went0, went1] = [0, 0];
+    for (let t = 0; t < 60 * 6; t++) {
+      sim.step();
+      [went0, went1] = [Math.max(went0, back.vehicle.s - s0), Math.max(went1, ahead.vehicle.s - s1)];
+    }
+    expect(went0, `the bus went ${went0.toFixed(1)} m`).toBeGreaterThan(10);
+    expect(went1, `the van went ${went1.toFixed(1)} m`).toBeGreaterThan(5);
+  }, 120_000);
+});

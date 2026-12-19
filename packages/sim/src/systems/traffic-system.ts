@@ -360,8 +360,10 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
     }
     // Beside it in another lane going its way: their bodies meet where one turns out across the other.
     if (o.vehicle.route !== st.route) giveWayToBody(self, o, reach, out, queuedBehind(o, self));
+    // Nor behind one of the lane beside, read ahead on its line round a bend, that stands giving way to its body (G-1640):
+    // a trolleybus kept behind a delivery van on Andersa's bend, the van stood for the bus's body, and the two stood for good.
     const fwd = leaderAt(self, o, pose, reach);
-    if (fwd === null) continue;
+    if (fwd === null || (o.vehicle.route !== st.route && standsForBody(o, self, reach))) continue;
     const gap = fwd - st.half.l - o.vehicle.half.l;
     const allowed = gap <= FOLLOW_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - FOLLOW_GAP));
     if (allowed < out.allowed) {
