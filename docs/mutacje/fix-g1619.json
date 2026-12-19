@@ -1,0 +1,27 @@
+{
+  "opis": "G-1619: keptOnHunt daje false dla radiowozu w stanie return, dołączonego czy nie; return nie zajmuje miejsca w kolumnie",
+  "testy": ["packages/sim/test/police-kept-on-hunt.test.ts", "packages/sim/test/police-chase.test.ts"],
+  "mutacje": [
+    {
+      "nazwa": "bez strażnika return (jak przed G-1619)",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "  if (u.stage === \"return\") return false;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strażnik return tylko dla niedołączonych (po joined)",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "  if (u.stage === \"return\") return false;\n  if (joined.includes(u.id)) return true;",
+      "zamiana": "  if (joined.includes(u.id)) return true;\n  if (u.stage === \"return\") return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "return zajmuje miejsce w kolumnie (bez filtra out)",
+      "plik": "packages/sim/src/world/police-chase.ts",
+      "tekst": "d.units.filter((o) => o.stage !== \"return\" && !joined.includes(o.id))",
+      "zamiana": "d.units.filter((o) => !joined.includes(o.id))",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

@@ -48,13 +48,17 @@ const STREET = ["city/street-props.glb"] as const;
 const MARKET = ["city/market-props.glb"] as const;
 const DOORS = ["city/door-props.glb"] as const;
 const VEHICLES = ["city/vehicle-props.glb"] as const;
+/** The Kozioł GT's close-up in a file of its own (ADR-0131, 18.12). */
+const KOZIOL_HI = ["city/vehicles/veh-koziol-hi.glb"] as const;
+/** The trolleybus's close-up with a simple interior, in a file of its own (ADR-0131 stage 2, 19.12). */
+const TROLLEYBUS_HI = ["city/vehicles/veh-trolleybus-hi.glb"] as const;
 /** The looks with files of their own (4.12): near, phone and far, and the close-up loaded when needed. */
 const PORSCHE = ["city/vehicles/veh-porsche.glb", "city/vehicles/veh-porsche-hi.glb"] as const;
 const DATSUN = ["city/vehicles/veh-datsun.glb", "city/vehicles/veh-datsun-hi.glb"] as const;
 /** Tessen's patrol car on repulsors (ADR-0116 stage 2). */
 const TESSEN = ["city/vehicles/veh-tessen.glb", "city/vehicles/veh-tessen-hi.glb"] as const;
-/** The civilian hovercar (ADR-0116 stage 7a). */
-const CYBER = ["city/vehicles/veh-cyber.glb"] as const;
+/** The civilian hovercar (ADR-0116 stage 7a) and its close-up with a cabin (ADR-0131 stage 2, 19.12). */
+const CYBER = ["city/vehicles/veh-cyber.glb", "city/vehicles/veh-cyber-hi.glb"] as const;
 const DRONES = ["city/drone-props.glb"] as const;
 const CROWD = ["city/crowd-props.glb"] as const;
 const ROOMS = ["city/room-props.glb"] as const;
@@ -109,11 +113,11 @@ export const CREDITS: readonly Credit[] = [
   { id: "sketchfab-psx-garage-doors", section: "street", title: "Low-Poly PSX Style Garage Doors Pack", author: "vanillao03", authorUrl: "https://sketchfab.com/vanillao03", url: "https://sketchfab.com/3d-models/low-poly-psx-style-garage-doors-pack-6cd3bb88d27e44ac96f080e533d7015a", license: "CC-BY-4.0", files: DOORS, changed: true },
   { id: "sketchfab-cyberpunk-scifi-door-3", section: "street", title: "Cyberpunk Sci-fi Door 3 - Free", author: "Jesus Fernandez Garcia", authorUrl: "https://sketchfab.com/jamyzgenius", url: "https://sketchfab.com/3d-models/cyberpunk-sci-fi-door-3-free-df980eee6f0f42aaa52d70b668001b4d", license: "CC-BY-4.0", files: DOORS, changed: true },
   // CC-BY 4.0 (ADR-0058 stage 4, E5 of the second pack): the street's cars, vehicle-props.glb.
-  { id: "sketchfab-cyberpunk-car", section: "street", title: "Cyberpunk car", author: "4d_Bob", authorUrl: "https://sketchfab.com/3d_Bob", url: "https://sketchfab.com/3d-models/cyberpunk-car-b4301ff99d214d16a7a43708a5866bf0", license: "CC-BY-4.0", files: VEHICLES, changed: true, usedAs: { name: "vehicle.koziolGt.name", desc: "vehicle.koziolGt.desc" } },
+  { id: "sketchfab-cyberpunk-car", section: "street", title: "Cyberpunk car", author: "4d_Bob", authorUrl: "https://sketchfab.com/3d_Bob", url: "https://sketchfab.com/3d-models/cyberpunk-car-b4301ff99d214d16a7a43708a5866bf0", license: "CC-BY-4.0", files: [...VEHICLES, ...KOZIOL_HI], changed: true, usedAs: { name: "vehicle.koziolGt.name", desc: "vehicle.koziolGt.desc" } },
   // Also the wreck on its roof on Plac Litewski (`rd-lit-wreck`, room-detail-krakowskie-props.glb, ADR-0102).
   { id: "sketchfab-dirty-car", section: "street", title: "Dirty car", author: "3D Error 404", authorUrl: "https://sketchfab.com/3DError404", url: "https://sketchfab.com/3d-models/dirty-car-da77a8c75ddd4d7a8391912ba35735b8", license: "CC-BY-4.0", files: [...VEHICLES, "city/room-detail-krakowskie-props.glb"], changed: true },
   // CC-BY 4.0 (ADR-0063, the user's pack of 4.12): Lublin's trolleybus in MPK Lublin's livery, vehicle-props.glb.
-  { id: "sketchfab-city-bus-5236", section: "street", title: "City Bus - rigged | РоАЗ-5236", author: "Yo.Ri", authorUrl: "https://sketchfab.com/grox777", url: "https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95", license: "CC-BY-4.0", files: VEHICLES, changed: true },
+  { id: "sketchfab-city-bus-5236", section: "street", title: "City Bus - rigged | РоАЗ-5236", author: "Yo.Ri", authorUrl: "https://sketchfab.com/grox777", url: "https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95", license: "CC-BY-4.0", files: [...VEHICLES, ...TROLLEYBUS_HI], changed: true },
   // CC-BY 4.0 (the user's Drive pack of 4.12, "option 3"): the Porsche 911 930 Turbo on the sedans and hatchbacks, a file of its own with its close-up.
   { id: "sketchfab-porsche-911-930-turbo", section: "street", title: "FREE 1975 Porsche 911 (930) Turbo", author: "Lionsharp Studios", authorUrl: "https://sketchfab.com/lionsharp", url: "https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e", license: "CC-BY-4.0", files: PORSCHE, changed: true },
   // CC BY-SA 4.0 (the user's Drive pack of 4.12, ADR-0063 "change of 4.12"): the Datsun 240K GT on a body of its own (`datsun`,

@@ -1,10 +1,12 @@
 # crossing-short-of-asphalt: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+czechowka-0-0 101,298
 czechowka-1-0 359,276
 czechowka-1-1 508,371
 krakowskie-0-0 -101,-269
 krakowskie-2-1 385,-20
 nabrzeze-1-0 2667,113
 nabrzeze-1-0 2500,207
+niecala-1-1 98,562
 podzamcze-0-0 572,160
 podzamcze-0-0 520,195
 podzamcze-2-0 990,289

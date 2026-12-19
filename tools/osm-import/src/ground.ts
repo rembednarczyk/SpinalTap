@@ -6,10 +6,10 @@
 import { type GroundSurface } from "../../../packages/core/src/world/city-geo.ts";
 import { parseLength } from "./building-tags.ts";
 import { type Area, type Line } from "./features.ts";
-import { type Pt, type Rect, bufferLine, ccw, clipRingToRect, lineLength, offsetLine, pointAlong, pointInRing, r1, removeCollinear, signedArea, simplifyLine, simplifyRing, sliceLine, stripAlong } from "./geometry.ts";
+import { type Pt, type Rect, bufferLine, ccw, clipLineToRect, clipRingToRect, lineLength, offsetLine, pointAlong, pointInRing, r1, removeCollinear, signedArea, simplifyLine, simplifyRing, sliceLine, stripAlong } from "./geometry.ts";
 import { type WidenRun, widenPieces } from "./kerb-widen.ts";
 import { type RoundEnd, bufferBand, stripBand } from "./line-buffer.ts";
-import { KERB_STONES } from "./ground-partition.ts";
+import { KERB_STONES, STREAM_BANDS } from "./ground-partition.ts";
 import { type GroundOut } from "./model.ts";
 import { type Tags } from "./osm.ts";
 import { cutHoles, holeFits, holesApart, notchOut } from "./ring-holes.ts";
@@ -124,6 +124,8 @@ export interface Band {
   readonly slit?: true;
   /** A kerb stone a widened carriageway's asphalt reaches under (`kerbFills`, G-803): its pieces rank over the asphalt (`KERB_STONES`). */
   readonly kerbStone?: true;
+  /** A stream's, a canal's or a ditch's band along its line on the surface (G-1506): its pieces rank over the lawns (`STREAM_BANDS`). */
+  readonly stream?: true;
   /** A carriageway laid from the street graph (ADR-0104): its kerb is the sidewalk's, `kerbFills` neither widens it nor lays strips by it. */
   readonly graph?: true;
 }
@@ -136,6 +138,17 @@ export const coveredByWater = (line: readonly Pt[], water: readonly (readonly Pt
   if (water.length === 0 || line.length === 0) return false;
   const inside = line.filter((p) => water.some((ring) => pointInRing(p, ring))).length;
   return inside / line.length >= 0.6;
+};
+
+/**
+ * A stream's band whose line crosses a set piece's rectangle (`FILL_CLEARED`: W-3's ditch under its
+ * hall and square, T-002) keeps the water's own rank, the lawn over it as before G-1506: the set
+ * piece buries it, and the band over the wood would lay the ditch through its zone.
+ */
+export const buriedStream = (b: Band, line: readonly Pt[], sets: readonly Rect[]): Band => {
+  if (!b.stream || !sets.some((r) => clipLineToRect(line, r).length > 0)) return b;
+  const { stream: _, ...rest } = b;
+  return rest;
 };
 
 /**
@@ -222,18 +235,18 @@ const pieceBands = (l: Line, mappedSidewalkNear: boolean, water: readonly (reado
   // A bridge's deck ends square at its abutment.
   const ends = bridge ? [] : [...(joinedEnds.start ? [l.line[0]!] : []), ...(joinedEnds.end ? [l.line[l.line.length - 1]!] : [])];
   const out: Band[] = [];
-  const add = (surface: GroundSurface, ring: Pt[], extra: Pick<Band, "carriageway" | "kerb" | "along" | "run" | "holed" | "roundEnds"> = {}) => {
+  const add = (surface: GroundSurface, ring: Pt[], extra: Pick<Band, "carriageway" | "kerb" | "along" | "run" | "holed" | "roundEnds" | "stream"> = {}) => {
     if (ring.length >= 3) out.push({ surface, ring, bridge, ...(deck ? { deck } : {}), source: l.id, ...extra });
   };
   // A buffer's rings are simplified already (`holed`, `line-buffer.ts`); a deck's are laid as before (`laidStrip`).
-  const buffered = (surface: GroundSurface, rings: readonly Pt[][], extra: Pick<Band, "carriageway" | "kerb" | "along" | "roundEnds"> = {}) => {
+  const buffered = (surface: GroundSurface, rings: readonly Pt[][], extra: Pick<Band, "carriageway" | "kerb" | "along" | "roundEnds" | "stream"> = {}) => {
     for (const ring of rings) add(surface, ring, { ...extra, ...(bridge ? {} : { holed: true as const }) });
   };
   const strip = (from: number, width: number) => laidStrip(bridge, l.line, from, width);
   // A band that keeps its ring (steps, a zebra) ends square: as wide as it is, it bounds the round ends of the others there.
   const squareEnds = (half: number): Pick<Band, "roundEnds"> => (ends.length > 0 ? { roundEnds: ends.map((at) => ({ at, half, square: true as const })) } : {});
   // A band along the way's axis, its ends at other ways to be round.
-  const axial = (surface: GroundSurface, width: number, extra: Pick<Band, "carriageway" | "kerb"> = {}) =>
+  const axial = (surface: GroundSurface, width: number, extra: Pick<Band, "carriageway" | "kerb" | "stream"> = {}) =>
     buffered(surface, bridge ? [bufferLine(l.line, width)] : bufferBand(l.line, width), { ...extra, ...(ends.length > 0 ? { roundEnds: ends.map((at) => ({ at, half: width / 2 })) } : {}) });
   const hw = t.highway;
   if (hw && t.area !== "yes") {
@@ -262,7 +275,7 @@ const pieceBands = (l: Line, mappedSidewalkNear: boolean, water: readonly (reado
   }
   if (t.railway === "rail" || t.railway === "tram" || t.railway === "light_rail") axial("rail", 3);
   if (t.waterway === "river" && !t.tunnel && !coveredByWater(l.line, water)) axial("water", parseLength(t.width) ?? 15);
-  if ((t.waterway === "stream" || t.waterway === "canal" || t.waterway === "ditch") && !underground(t)) axial("water", parseLength(t.width) ?? 3);
+  if ((t.waterway === "stream" || t.waterway === "canal" || t.waterway === "ditch") && !underground(t)) axial("water", parseLength(t.width) ?? 3, { stream: true });
   return out;
 };
 
@@ -470,6 +483,7 @@ export const chunkGround = (bands: readonly Band[], rect: Rect): GroundOut[] => 
       const zebra = cut ? { zebra: round(ccw(b.ring)).flatMap((q) => [q.x, q.z]) } : {};
       const g: GroundOut = { surface: b.surface, outline: ring.flatMap((q) => [q.x, q.z]), ...(b.bridge ? { bridge: true as const } : {}), ...deck, ...zebra };
       if (b.kerbStone) KERB_STONES.add(g);
+      if (b.stream) STREAM_BANDS.add(g);
       if (b.carriageway || b.kerbStone || b.surface === "crossing") roads.add(g);
       out.push({ g, order: ORDER[b.surface], source: b.source, k });
     }

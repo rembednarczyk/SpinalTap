@@ -334,6 +334,7 @@ export class BabylonRenderer implements RenderPort {
   }
 
   spawn(id: EntityId, view: ViewDescriptor, t: Transform): void {
+    if (isMapView(view) && this.map.revive(id, view, t.position)) return;
     if (this.characters.has(id) || this.props.has(id) || this.crowd.has(id) || this.vehicles.has(id) || this.map.current?.has(id)) this.despawn(id);
     if (isMapView(view)) {
       this.map.spawn(id, view, t.position);
@@ -448,6 +449,7 @@ export class BabylonRenderer implements RenderPort {
    */
   frame(dt: number, figures = dt): void {
     this.fx.beginFrame(dt);
+    this.map.dropParked();
     this.cityKit.flush();
     this.props.flush();
     // The signs and the stand-ins of the chunks in the far ring, as the scenery's views come and go (ADR-0115 C2).
@@ -463,8 +465,11 @@ export class BabylonRenderer implements RenderPort {
     }
     const city = this.map.current;
     // The cells come in a slice of the frame nearest the player first (ADR-0115 commit 5); behind the
-    // loading screen those round the start at once (B1); in a game stepped by hand and in the reference frame all at once.
-    const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000);
+    // loading screen those round the start at once (B1), behind the title those round its fixed camera (a fixed one
+    // outside a metro ride, to its far plane: the Lublin preview's draws to 1500 m, G-1121); in a game stepped by hand
+    // and in the reference frame all at once.
+    const backdrop = this.metro.view ? null : (this.rig.reference?.position ?? null);
+    const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000, backdrop, this.rig.camera.maxZ);
     if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
     this.metro.update(dt);
     this.characters.update(figures, this.stage.options.reference);
@@ -492,6 +497,7 @@ export class BabylonRenderer implements RenderPort {
     // Shadow and light slots follow what the camera looks at (the player, the metro car or the fixed
     // reference view): the shadow shrinks to what it shows, the slots go to the lights most important there.
     const { light: focus, place } = frameFocus(target, this.metro.view, this.rig.camera.position);
+    if (!this.rig.reference) this.map.cameraFree();
     city?.update(dt, this.rig.camera.position, this.stage.options.reference, this.w3.interior ? W3_KEEP : null, focus, place);
     if (city) this.props.updateGlow(this.rig.camera.position, this.map.sight);
     this.props.updateInteriors(this.rig.camera.position);
@@ -510,7 +516,8 @@ export class BabylonRenderer implements RenderPort {
     this.fx.clear();
     this.resetting = true;
     for (const id of this.props.ids()) this.despawn(id);
-    for (const id of this.map.ids()) this.despawn(id);
+    // The map's views stay built till the next frame: the game after the clear brings most back as they were (G-1121).
+    this.map.park();
     this.activities.clear();
     this.characters.clear();
     this.crowd.clear();

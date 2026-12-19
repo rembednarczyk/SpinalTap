@@ -11,7 +11,7 @@ import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
 import { VEHICLE_IDS_PER_ROUTE, type VehiclePlan, halfSize, lanePose, timetable, vehicleCount, vehicleId, vehiclePlan } from "../world/traffic";
-import { PATROL_RADIUS, following, freshWatch, patrolBeats, patrolId, patrolPlan, planOf } from "../world/police-patrol";
+import { ON_TIME, PATROL_RADIUS, following, freshWatch, patrolBeats, patrolId, patrolPlan, planOf } from "../world/police-patrol";
 import { onCall } from "../world/police-unit";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
@@ -56,12 +56,6 @@ const ASIDE_RATE = 1.2;
 const BACK_RATE = 0.6;
 /** A vehicle this far off its timetable jumps back onto it, out of sight (m). */
 const RESYNC = 40;
-/**
- * A vehicle this close to its timetable (m) is put on it to the bit: the rest is the rounding of its steps, which a loaded
- * game has not got (the traffic is not saved, ADR-0050, a load puts it where its timetable does). A patrol joining the
- * hunt from there took it into the save's unit and the game went on otherwise (G-1436).
- */
-const ON_TIME = 1e-6;
 /** Within this share of the radius nobody comes or goes in plain view of the player. */
 const SEEN_SHARE = 0.6;
 /** Across another lane's vehicle, a vehicle appears this far past its side at the least (m): on a parallel lane, not on its line. */
@@ -261,8 +255,8 @@ const queuedBehind = (o: Vehicle, self: Vehicle): boolean => {
  * its way in the lane beside, where one of the two turns out across the other. The one `goesFirst`
  * does not choose waits short of where they meet.
  */
-const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false): void => {
-  const met = bodiesMeet(self, reach, o, reachOf(o));
+const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false, theirs = reachOf(o)): void => {
+  const met = bodiesMeet(self, reach, o, theirs);
   if (!met || goesFirst(self, met.a, o, met.b)) return;
   // One queued behind it that stops short of where their bodies meet (braking as `drive` does) waits for it to move
   // on: waiting for that one as well, both stood (G-999). One that would still drive into that place does not (G-744).
@@ -273,6 +267,16 @@ const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, que
     out.allowed = allowed;
     out.player = null;
   }
+};
+
+/**
+ * Does `o` stand giving way to the body of `self` crossing its way, as `giveWayToBody` reads it from the crossing
+ * (G-1458), the way of `self` clear of it where it stands? Not one still braking: it may not stop short of it.
+ */
+const standsForBody = (o: Vehicle, self: Vehicle, reach: number): boolean => {
+  if (o.vehicle.v > 0 || bodiesMeet(self, reach, o, 0)) return false;
+  const met = bodiesMeet(o, reachOf(o), self, CROSS_LOOK);
+  return met !== null && !goesFirst(o, met.a, self, met.b);
 };
 
 /**
@@ -319,7 +323,11 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
   const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);
   for (const o of live.values()) {
     if (o === self || outOfReach(self, o, reach, slack)) continue;
+    const [held, by] = [out.allowed, out.player];
     onItsWay(self, o, mine, reach, out);
+    // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming
+    // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.
+    if (out.allowed < held && o.vehicle.route !== st.route && standsForBody(o, self, reach)) [out.allowed, out.player] = [held, by];
     const ox = Math.sin(o.yaw);
     const oz = Math.cos(o.yaw);
     const along = ox * pose.tx + oz * pose.tz;
@@ -330,11 +338,15 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
         giveWayToBody(self, o, reach, out);
         continue;
       }
+      // Crossing round a bend, the other's body may sweep across its lane before their lines meet (G-1458): their bodies
+      // read as far ahead of the other as the crossing rule looks, not its stopping distance alone.
+      giveWayToBody(self, o, reach, out, false, CROSS_LOOK);
       const allowed = out.allowed;
       const player = out.player;
       yieldAtCrossing(self, o, pose, ox, oz, out);
-      // Only where their ways meet: read as straight lines they can cross where the ways do not.
-      if (out.allowed < allowed && !waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN)) {
+      // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one standing on
+      // its line short of its body, giving way to it (G-1458): waiting for each other, the two stood for good.
+      if (out.allowed < allowed && (!waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) || standsForBody(o, self, reach))) {
         out.allowed = allowed;
         out.player = player;
       }
@@ -632,6 +644,9 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   let lag = st.guest || following(st) ? 0 : tt.s - st.s;
   if (lag > lane.length / 2) lag -= lane.length;
   if (lag < -lane.length / 2) lag += lane.length;
+  // Held up past half its lane it read as that far ahead of its timetable, and stood on where it was, on a crossing too
+  // (G-1597): no car gets far ahead of it (it lands on it, or only hurries after it), so it is that far behind.
+  if (lag < -RESYNC) lag += lane.length;
   if (!st.guest && !following(st) && Math.abs(tt.s - st.s) < ON_TIME) [st.s, lag] = [tt.s, 0];
   // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - TURN_BRAKE && st.s < b) === true;

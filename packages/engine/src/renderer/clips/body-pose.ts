@@ -1,5 +1,5 @@
 import { HEAVY_STAGGER } from "@seki/core";
-import { Quaternion } from "../../babylon";
+import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
@@ -13,6 +13,7 @@ import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
+import { easeStraighten, layHurtMove, straightOf } from "./hurt-move";
 import { figureSeed, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
@@ -34,9 +35,17 @@ export { type BodyFrame, sampleBody } from "./body-sample";
 const STANDING = 0.3;
 /** How fast the idle eases in and out, per second. */
 const IDLE_EASE = 3;
+/**
+ * Seconds the fight clips take to go over from standing to the move and back (G-1593): the speed
+ * on the ground changes in a frame, and the stance's tilt and legs went with it, some 30° of the
+ * torso and 60° of the thighs from one frame to the next.
+ */
+const FIGHT_STILL_EASE = 0.2;
 
 interface BodyState {
   idle: number;
+  /** How far it is under way and free for the hurt torso on the move (`hurt-move.ts`), eased as the idle. */
+  move: number;
   /** Where in its idle loop the figure stands, 0..1 of it (`figureSeed`). */
   readonly offset: number;
   flinch: number;
@@ -48,13 +57,15 @@ interface BodyState {
   heavy: boolean;
   /** The hips' sideways shift laid on last frame: nothing else sets the body's x each frame (a car's clip does; `restBodyShift`). */
   shift: number;
+  /** How far the fight clips have the figure standing (1) or on the move (0), eased (`FIGHT_STILL_EASE`). */
+  fightStill: number;
 }
 const states = new WeakMap<CharacterRig, BodyState>();
 /** A figure first seen standing stands in the idle from the start (the reference still, G-030, is posed the same however long it took). */
-const stateOf = (rig: CharacterRig, idle: number): BodyState => {
+const stateOf = (rig: CharacterRig, idle: number, move: number, fightStill: number): BodyState => {
   let s = states.get(rig);
   if (!s) {
-    s = { idle, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, heavy: false, shift: 0 };
+    s = { idle, move, offset: figureSeed(rig), flinch: rig.flinch, hit: null, hitAmount: 0, punched: false, heavy: false, shift: 0, fightStill };
     states.set(rig, s);
   }
   return s;
@@ -80,6 +91,18 @@ const stillTarget = (rig: CharacterRig, speed: number): number => {
   return still * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
 };
 const idleTarget = (rig: CharacterRig, speed: number, crouch: number): number => stillTarget(rig, speed) * (1 - Math.min(1, Math.max(0, crouch)));
+/** How far the figure is under way and free as the idle stands (`stillTarget`), not crouched: the hurt torso goes with it. */
+const moveTarget = (rig: CharacterRig, speed: number, crouch: number): number => {
+  if (rig.dying !== null || (rig.doing ?? []).some((a) => a !== "idle")) return 0;
+  const under = Math.min(1, speed / STANDING);
+  return under * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout) * (1 - Math.min(1, Math.max(0, crouch)));
+};
+
+/** Under way and hurt, the torso and the head bend as in the injured walk and a hand holds the wound (`hurt-move.ts`, G-1594). */
+const poseHurtMove = (rig: CharacterRig, s: BodyState, target: number, speed: number, dt: number): number => {
+  s.move += (target - s.move) * Math.min(1, dt * IDLE_EASE);
+  return layHurtMove(rig, s.move, speed, freeArms(rig));
+};
 
 /** The idle each figure stands in, its own of two (Adventure's “idle (2)” bent Seki's bust through the ballistic vest, G-870). */
 const IDLES = [BODY_CLIPS.idle, BODY_CLIPS.idleShift] as const;
@@ -103,6 +126,7 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
   // Turning on the spot, the feet step round (`turn-clips.ts`); it follows the yaw every frame.
   const turn = turnFrame(rig, dt, w);
   if (w < 1e-3) return 0;
+  const aimed = rotationOf(rig.body).clone();
   const clip = idleClipOf(rig);
   const t = rig.time + s.offset * clip.cycle;
   let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w, freeArms(rig), true);
@@ -110,9 +134,14 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
   const h = rig.hurt ?? 0;
   if (h > 1e-3) {
     const hurt = hurtIdleOf(rig);
-    x = x * (1 - h) + layPose(rig, sampleBody(hurt, rig.time + s.offset * hurt.cycle, true), w * h, freeArms(rig), true);
+    const f = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
+    x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true);
   }
-  return turn ? x + layPose(rig, turn.frame, turn.w, freeArms(rig), true) : x;
+  if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true);
+  // Aiming, the torso stays as the arms were aimed over it (`animateRig`): the idle's sway, the
+  // hurt stance and the turn on the spot carried the gun 3.5-5° off the point with it (G-1610).
+  const k = straightOf(rig);
+  return k > 0 ? x + turnAboutHips(rig, aimed, k, Vector3.Zero()) : x;
 };
 
 /** A flinch that jumped up since the last frame starts the hit reaction, as hard as the jump. */
@@ -238,7 +267,11 @@ export const restBodyShift = (rig: CharacterRig): void => {
 /** Lays the body clips over the rig after `animateRig` and the leg clips: the idle standing, the hit reaction on a flinch, a shot's kick, the ladder. */
 export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, crouch: number): void => {
   const target = idleTarget(rig, speed, crouch);
-  const s = stateOf(rig, target);
+  const still = Math.max(0, 1 - speed / STANDING);
+  const moving = moveTarget(rig, speed, crouch);
+  const s = stateOf(rig, target, moving, still);
+  const by = dt / FIGHT_STILL_EASE;
+  s.fightStill += Math.max(-by, Math.min(by, still - s.fightStill));
   // The procedural rig bends the elbows about x only and turns a free hand by no angles: the clips' of the last frame go.
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   // Nor does it tilt the head sideways (an activity does, after this).
@@ -248,11 +281,13 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const alive = rig.dying === null;
   if (!alive) {
     s.idle = 0;
+    s.move = 0;
     s.hit = null;
   }
   const out = ladderOutFrame(rig, dt);
+  easeStraighten(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig), dt) + poseMelee(rig, Math.max(0, 1 - speed / STANDING), crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (out?.w ?? 0));

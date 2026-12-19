@@ -13,6 +13,7 @@ import { coveredFrom } from "../../world/disguise";
 import { detourStep, steerPoint, straightWalk } from "./steering";
 import { NPC_CRIT, fireShot, npcSpreadOf } from "../combat-system";
 import { difficultyOf } from "../../world/difficulty";
+import { holdsFire } from "./fire-discipline";
 
 /** Seconds the laser is on before the shot: the telegraph (ADR-0024). */
 export const SNIPER_AIM_TIME = 1.4;
@@ -158,6 +159,8 @@ const shoot = (ctx: SimContext, self: Sniper, player: Entity, inLine: boolean, d
   s.timer = Math.max(0, s.timer - dt);
   if (s.timer > 0 || !self.combatant || !readyToFire(self.combatant, self.combatant.loaded)) return;
   const origin = eyeOf(self);
+  // Tessen's: one of theirs or a civilian on the line, the laser stays on her until it is clear (G-1531).
+  if (holdsFire(ctx.world, self, player.id, origin, chestOf(player))) return;
   fireShot(ctx, { shooter: self, origin, dir: normalize(sub(chestOf(player), origin)), spread: npcSpreadOf(ctx, self), ...NPC_CRIT }, ctx.rng);
   ctx.bus.emit("SniperAimed", { entityId: self.id, targetId: player.id, duration: 0 });
   s.phase = "rest";

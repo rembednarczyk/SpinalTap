@@ -1,6 +1,6 @@
 import { hm } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
-import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { teleportPlayer } from "./helpers";
 
 /** A minute of the traffic by a junction or a bend, as the traffic tests drive it (ADR-0055, G-006, G-744). */
@@ -36,6 +36,16 @@ const overlap = (a: V, b: V): boolean => {
   return true;
 };
 
+/** The city at 8:00 with the player at `player` looking north, the morning rush on the streets round her. */
+const rushAt = (seed: number, player: { readonly x: number; readonly z: number }): Simulation => {
+  const sim = Simulation.create({ seed, crowd: "high" });
+  const now = Math.floor((sim.clock.seconds % 86400) / 60);
+  sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+  sim.step();
+  teleportPlayer(sim, ground(player.x, player.z), 0);
+  return sim;
+};
+
 /**
  * One minute of the morning rush with the player 25 m south of a junction looking at it (or at
  * `player`): the times two vehicles came to overlap, the times two of one route did, and the
@@ -45,11 +55,7 @@ const overlap = (a: V, b: V): boolean => {
  * (`beforeAll`) that builds the city round the junction before its first test (ADR-0083, 6.12).
  */
 export const drive = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }, seconds = 60) => {
-  const sim = Simulation.create({ seed, crowd: "high" });
-  const now = Math.floor((sim.clock.seconds % 86400) / 60);
-  sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
-  sim.step();
-  teleportPlayer(sim, ground(player.x, player.z), 0);
+  const sim = rushAt(seed, player);
   const pairs = new Set<string>();
   let collisions = 0;
   let stacked = 0;
@@ -80,4 +86,29 @@ export const drive = (seed: number, x: number, z: number, player: { readonly x: 
     }
   }
   return { collisions, stacked, stood: stood / 60, longest: Math.max(0, ...each.values()) / 60 };
+};
+
+/**
+ * The morning rush by a junction as `drive` drives it, the player 25 m south of it: the vehicle-seconds stood within 60 m
+ * of it by the vehicles seen on a route whose id `of` picks, on whatever route they drive on from there and on a lane's
+ * last 40 m too (a lane ending in view is where they stood, G-1597), and the most one of them stood there at a stretch (s).
+ */
+export const standing = (seed: number, x: number, z: number, of: (route: string) => boolean, seconds = 60) => {
+  const sim = rushAt(seed, { x, z: z - 25 });
+  const picked = new Set<V["id"]>();
+  const run = new Map<V["id"], number>();
+  let stood = 0;
+  let longest = 0;
+  for (let t = 0; t < seconds * 60; t++) {
+    sim.step();
+    for (const v of vehicles(sim)) {
+      if (of(TRAFFIC_ROWS[v.vehicle.route]!.id)) picked.add(v.id);
+      const still = picked.has(v.id) && Math.abs(v.vehicle.v) < 0.1 && Math.hypot(v.position.x - x, v.position.z - z) <= 60;
+      const n = still ? (run.get(v.id) ?? 0) + 1 : 0;
+      run.set(v.id, n);
+      stood += still ? 1 : 0;
+      longest = Math.max(longest, n);
+    }
+  }
+  return { stood: stood / 60, longest: longest / 60 };
 };

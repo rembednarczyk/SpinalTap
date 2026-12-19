@@ -1,4 +1,4 @@
-import { type DomainState, type HeatState, NO_HEAT, type SaveSnapshot, type Vec3, hm } from "@seki/core";
+import { type DomainState, type HeatState, NO_HEAT, PATROL_SIGHT, type SaveSnapshot, type Vec3, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, projectOn } from "../src/content/traffic";
@@ -7,6 +7,7 @@ import { BEHIND, LEAD_MOST, aimAt, aimLane, leadTime } from "../src/world/police
 import type { PoliceUnit } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { poseOn } from "../src/world/police-driver";
+import { FIRED_FLAG } from "../src/world/police-chase";
 import { carAt, teleportPlayer } from "./helpers";
 import { placeEntity } from "../src/world/vehicle/world-car";
 import type { CarState } from "../src/world/vehicle/state";
@@ -20,13 +21,17 @@ import type { CarState } from "../src/world/vehicle/state";
 
 const GRAFA = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!.route]!;
 
-let morning: SaveSnapshot | null = null;
-const tenOClock = (): SaveSnapshot => {
-  if (morning) return morning;
+const days = new Map<number, SaveSnapshot>();
+/** Seed 3 at `hour` o'clock: 10, its morning fog thinning; 13, clear air. */
+const tenOClock = (hour = 10): SaveSnapshot => {
+  const known = days.get(hour);
+  if (known) return known;
   const base = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
-  base.enqueue({ type: "wait", minutes: (hm(10) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  base.enqueue({ type: "wait", minutes: (hm(hour) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
   base.step();
-  return (morning = base.snapshot(null, "test", ""));
+  const save = base.snapshot(null, "test", "");
+  days.set(hour, save);
+  return save;
 };
 const load = (save: SaveSnapshot): Simulation => Simulation.fromSnapshot(JSON.parse(JSON.stringify(save)) as SaveSnapshot, undefined, "off", "off");
 const onGrafa = (s: number, aside = 0): Vec3 => {
@@ -165,6 +170,26 @@ describe("the hunt after her car (ADR-0116 stage 6c)", () => {
     // Stuck `STUCK_AFTER` (6 s) unseen: off the street, on along its way with no body (before: it stood behind the sedan to the end, stuck at most 0.98 s).
     expect(placed).not.toBeNull();
     expect(lost).toBe(true);
+  });
+
+  it("she drives Grafa at 12 m/s in clear air, she fired: a car of the hunt comes within its crew's sight and fires from its window in 20 s (G-1588)", () => {
+    const sim = load({ ...tenOClock(13), seed: 3 });
+    teleportPlayer(sim, onGrafa(150, 7), lanePose(GRAFA, 150, 7).yaw);
+    sim.step();
+    const e = atTheWheel(sim, 150);
+    holder(sim).domain = { ...holder(sim).domain, flags: [...holder(sim).domain.flags, FIRED_FLAG] };
+    let shots = 0;
+    sim.bus.on("ShotFired", (s) => units(sim).some((u) => u.id === s.shooterId) && (shots += 1));
+    let nearest = Infinity;
+    for (let i = 0; i < 20 * 60; i++) {
+      driveOn(sim, e, 150 + i * STEP * 12, 12, 2);
+      sim.step();
+      const her = sim.player()!.position;
+      for (const c of sim.world.with("car", "police").entities) nearest = Math.min(nearest, flat(c.position, her));
+    }
+    // Before: the bends read each 3 m held the cars to 10 m/s on average, 47 m behind her at best, past their crews' 40 m.
+    expect(nearest).toBeLessThan(PATROL_SIGHT);
+    expect(shots).toBeGreaterThan(0);
   });
 
   it("saved after her car, the loaded hunt goes on as the one played on", () => {

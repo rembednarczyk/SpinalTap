@@ -1,6 +1,6 @@
 import { TRAFFIC_ROUTES, routesLeftCheck } from "../content/traffic";
 import type { Entity, VehicleState } from "../world/components";
-import { lanePose } from "../world/traffic";
+import { pointOn } from "../content/traffic-lane";
 import { mayMeet } from "./traffic-body-stretches";
 
 /**
@@ -121,8 +121,9 @@ const bodiesAhead = (v: Vehicle, to: number): Sweep => {
     out.push({ at: ahead, x: x + (fx * (on - back)) / 2, z: z + (fz * (on - back)) / 2, fx, fz, more: (back + on) / 2 });
   add(0, v.position.x, v.position.z, Math.sin(v.yaw), Math.cos(v.yaw), 0, (ats[0] ?? 0) / 2);
   ats.forEach((a, i) => {
-    const p = lanePose(lane, st.s + a, st.aside);
-    add(a, p.x, p.z, p.tx, p.tz, (a - (ats[i - 1] ?? 0)) / 2, ((ats[i + 1] ?? a) - a) / 2);
+    // `lanePose` without the yaw no body reads: an arc tangent saved on every body (G-1651).
+    const p = pointOn(lane.points, st.s + a);
+    add(a, p.x + p.tz * st.aside, p.z - p.tx * st.aside, p.tx, p.tz, (a - (ats[i - 1] ?? 0)) / 2, ((ats[i + 1] ?? a) - a) / 2);
   });
   const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
   for (const b of out) {
@@ -168,9 +169,11 @@ export const bodiesMeet = (a: Vehicle, reachA: number, b: Vehicle, reachB: numbe
   const B = bodiesAhead(b, reachB);
   if (A.box.maxX + apart < B.box.minX || B.box.maxX + apart < A.box.minX || A.box.maxZ + apart < B.box.minZ || B.box.maxZ + apart < A.box.minZ) return null;
   let [atA, atB] = [Infinity, Infinity];
+  // Both sweeps run on along their ways (`at` grows): past where the bodies met, the rest of `B` changes nothing (G-1651).
   for (const p of A.bodies)
     for (const q of B.bodies) {
-      if ((p.at >= atA && q.at >= atB) || Math.abs(p.x - q.x) > apart || Math.abs(p.z - q.z) > apart || !overlap(p, ha, q, hb)) continue;
+      if (p.at >= atA && q.at >= atB) break;
+      if (Math.abs(p.x - q.x) > apart || Math.abs(p.z - q.z) > apart || !overlap(p, ha, q, hb)) continue;
       atA = Math.min(atA, p.at);
       atB = Math.min(atB, q.at);
     }
@@ -186,6 +189,15 @@ const HOLD = 2;
 export const cannotStop = (v: Vehicle, at: number): boolean => at - STEP < (v.vehicle.v * v.vehicle.v) / (2 * HARD_BRAKE);
 
 /**
+ * Held on the end of a lane that runs on into none (in her sight, `drive` in the traffic system), or about to be: it
+ * does not move off, so one waiting for it to clear a place waits for good.
+ */
+const heldOnEnd = (v: Vehicle): boolean => {
+  const lane = TRAFFIC_ROUTES[v.vehicle.route]!;
+  return !lane.ring && !lane.then && v.vehicle.s >= lane.length - STEP;
+};
+
+/**
  * Of two vehicles whose bodies meet `a` and `b` metres ahead of them, does `a` go first? One that
  * can no longer stop goes on; else the nearer one, by more than `HOLD`; else the lower id. The one
  * giving way slows down and only falls further behind, so the choice holds as both close in.
@@ -193,6 +205,11 @@ export const cannotStop = (v: Vehicle, at: number): boolean => at - STEP < (v.ve
 export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {
   const [late, lateB] = [cannotStop(a, atA), cannotStop(b, atB)];
   if (late !== lateB) return late;
+  // Of two too close to stop, not one held on its lane's end: it never clears the place (Mełgiewska × Andersa, G-1458).
+  const [held, heldB] = [heldOnEnd(a), heldOnEnd(b)];
+  if (held !== heldB) return heldB;
+  // One whose body is already where they meet, in the other's way (on a bend, the other's arc sweeps its lane), goes on and clears it (G-1458).
+  if ((atA <= 0) !== (atB <= 0)) return atA <= 0;
   if (Math.abs(atA - atB) > HOLD) return atA < atB;
   return a.id < b.id;
 };

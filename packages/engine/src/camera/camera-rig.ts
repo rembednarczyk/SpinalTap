@@ -111,7 +111,8 @@ export class CameraRig {
   /** Seki's model arms in first person (`FppHands`), posed after the viewmodel; null keeps the procedural forearm. */
   arms: ViewArms | null = null;
   private look: WeaponLook | null = null;
-  private reference: { position: Vector3; target: Vector3 } | null = null;
+  /** The fixed camera (`setReferenceView`), null while it follows the character; the renderer builds the city round it (G-1121). */
+  reference: { readonly position: Vector3; readonly target: Vector3 } | null = null;
   private occluder: CameraOccluder | null = null;
   /**
    * Both of the player's hands are taken (a body on the shoulder, G-459): the weapon drops out of

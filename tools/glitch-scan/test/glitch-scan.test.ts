@@ -25,12 +25,13 @@ import { patrolChecks } from "./patrol-pieces";
 import { deckPaint, mapGround } from "./deck-paint";
 import { drawnPieces, pavingOverlapSteps } from "./paving-overlap";
 import { grassUnderPavingFindings } from "./grass-under-paving";
-import { cityWaterWorld, waterUnderGrass } from "./water-under-grass";
+import { cityStreamWorld, cityWaterWorld, streamHidden, waterUnderGrass } from "./water-under-grass";
 import { groundRingSelfCross, groundStripGap, groundStripOverlap, stripRaster } from "./ground-strips";
 import { entrancesWithoutDoor } from "./entrance-no-door";
 import { osmBollardLineMissing, osmFurnitureMissing } from "./osm-furniture";
 import { loadBollardLines, loadFurniture } from "../../osm-import/src/furniture.ts";
 import { groundOverSteps } from "./ground-over-steps";
+import { laneDeadEnds } from "./lane-dead-end";
 import { addedGrassOffGreen, addedPavingOnGreen } from "./added-grass";
 import { addedSolidOverWay } from "./added-solid-over-way";
 import { CONTENT_CARS, cityLaneWorld, staticCarsOnLane } from "./static-car-on-lane";
@@ -63,6 +64,10 @@ import { levelExitsInGame, undergroundLevelExits } from "./level-exit-checks";
 import { cutOnRoadInGame } from "./cut-on-road";
 import { contractApproaches, contractSpawnsInSight } from "./contract-world";
 import { signsInNeighbours } from "./sign-neighbours";
+import { signsInCornice } from "./sign-cornice";
+import { propsInBalconies, propsInCornice, propsInDoorFrames } from "./facade-solids";
+import { DRAWN_WALLS, inBuilding, nearestWall } from "./drawn-walls";
+import { neonsOffWall } from "./neon-off-wall";
 import { lowCables } from "./cable-spans";
 import { type CoverageRegister, hitsPerCell, registerProblems } from "../src/map-coverage.ts";
 import { type FoundKey, type KindDiff, accepted, describeKey, diffKind, fails, formatDiff, keysOf, pruned } from "../src/scan-keys.ts";
@@ -158,11 +163,11 @@ import { startKeeping } from "../src/tile-memory.ts";
 import { readIndex } from "../../osm-import/src/tile-files.ts";
 import { CONTENT_REACH } from "../../../packages/sim/src/content/lublin/content-reach.generated";
 import { type MadeKind, cityPatrolLanes, cityWalkBlocked, readSourceOsm } from "./scan-makers";
-import { cityChurches, cityFakeTowers, cityTowers, doubleTowers, dwellingTowers, towersOffBuilding } from "./landmark-towers";
+import { cityChurches, cityFakeTowers, cityTowers, doubleTowers, dwellingTowers, ownTags, towersOffBuilding } from "./landmark-towers";
 import { cityCrownsOffSurface } from "./landmark-crowns";
 import { churchFakeTowers, dataTops, towersOffNmpt } from "./church-towers";
 import { cityOutlinesOffSurface } from "./landmark-outlines";
-import { cityBricks, plasteredWalls } from "./wall-materials";
+import { cityColoured, colourFaults, unreadableTags } from "./osm-colour-drawn";
 import { EMPTY_STRIPS_KNOWN, bayCarsMisturned, bayCarsOutOfPark, bayStripsEmptyKnown, bayStripsSparse, crowdLanesOnParking, kerbParksOf, kerbStripsOffCarStreets } from "./kerb-bays";
 import { SMALL_ALONE_AREA, smallAlone } from "../../osm-import/src/building-alone.ts";
 import { belowGround, parseLength } from "../../osm-import/src/building-tags.ts";
@@ -197,12 +202,11 @@ import { furnitureNear } from "../../../packages/sim/src/content/furniture-index
 import { BOLLARD, alongSegment, anchors, chainSegments, chainThrough, distanceToPiece, furniturePrisms, furnitureRadius, solidRadius, turnLocal } from "../../../packages/sim/src/content/lublin/furniture";
 import { CANOPY_POST, LUBLIN_CHUNKS, LUBLIN_STREET_PROPS, buildingView, canopyPosts, isLandmark } from "../../../packages/sim/src/content/lublin";
 import { LUBLIN_CONSTRUCTION_SITES } from "../../../packages/sim/src/content/lublin/construction";
-import { inBuilding, nearestWall } from "../../../packages/sim/src/content/lublin/places";
 import { crossesWalk, walkBox } from "../../osm-import/src/props-rows.ts";
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
 import { ROAD_CHAINS, type RoadChain, chainsOf, polylineLength, surfaceLiftAt, surfacesAt, trafficPiecesOf } from "../../../packages/sim/src/content/lublin/roads";
 import { clearedBuilding } from "../../../packages/sim/src/content/cleared-buildings";
-import { CLEARED, CLEARED_BUILDINGS, FLIGHT_RAMPS, GATE_PASSAGES, MAP_CHUNKS, PADS, PASSAGES, ROOM_SITES, ROOM_STOREY, rawHeight } from "../../../packages/sim/src/content/lublin/sites";
+import { CLEARED, CLEARED_BUILDINGS, FLIGHT_RAMPS, GATE_PASSAGES, MAP_CHUNKS, PADS, PASSAGES, ROOM_SITES, rawHeight } from "../../../packages/sim/src/content/lublin/sites";
 import { W3_BARRIERS, W3_UNSEEN_WALLS } from "../../../packages/sim/src/content/tessen-w3";
 import { W3_BASIN, W3_BASIN_MOUTH } from "../../../packages/sim/src/content/tessen-w3/site";
 import { type SolidBox, isWater, padsInWater, padsNotLevel, pathsCutByCleared, propsInWater, unseenWallsOnDeck } from "./w3-checks";
@@ -269,8 +273,10 @@ const once = <T>(f: () => T): (() => T) => {
   let v: { readonly value: T } | undefined;
   return () => (v ??= { value: f() }).value;
 };
-const LANDUSE_BARE = once(() => landuseBare(cityLanduseWorld(SOURCE_OSM)));
-const KERB_GAP_BARE = once(() => kerbGapBare(cityKerbWorld(SOURCE_OSM)));
+/** `landuse-bare`'s world, its raster laid once for the checks that leave its cells to it (G-1689). */
+const LANDUSE_WORLD = once(() => cityLanduseWorld(SOURCE_OSM));
+const LANDUSE_BARE = once(() => landuseBare(LANDUSE_WORLD()));
+const KERB_GAP_BARE = once(() => kerbGapBare(cityKerbWorld(SOURCE_OSM, LANDUSE_WORLD())));
 const GROUND_STRIP_GAP = once(() => groundStripGap(STRIP_RASTERS(), inBuilding));
 /** The deptaki the game made of car streets (`CAR_FREE_WAYS`), as the map draws them, with their carriageway's width. */
 const DEPTAKS = once(() => deptaksOf(CAR_FREE_WAYS, extractFeatures(SOURCE_OSM).lines, (l) => roadWidth(correctedLine(l).tags)));
@@ -773,26 +779,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     ),
   /**
    * A car lane (trolleybuses too) that ends inside the map, more than 6 m from its edge, with no
-   * lane starting within 3 m of its end the same way: its vehicles stop there and wait while the
-   * player watches. What is left: the junctions where no other street's lane starts by the end
-   * (it runs on through the junction: a turn off the middle of a lane, after ADR-0055), the short
+   * lane starting within 3 m of its end the same way and none it runs on into right there
+   * (`lane-dead-end.ts`): its vehicles stop there and wait while the player watches. What is
+   * left: the junctions where no other street's lane starts by the end (it runs on through the
+   * junction: a turn off the middle of a lane, after ADR-0055), the short
    * laneless chains (G-022) and the one-way streets running into a pedestrian one (G-024, no car
    * street within a junction's reach).
    */
-  "lane-dead-end": () => {
-    const starts = cars.map((r) => ({ r, p: pointAt(r.points, 0) }));
-    // Alchemia's ramp routes end in the hand-over cabin, or where the city's route they go on with does;
-    // a ring (south of the deptak, T-324) goes on from its end at its own start.
-    return cars.flatMap((r) => {
-      if (r.ownWay) return [];
-      const e0 = pointAt(r.points, 0);
-      if (r.ring && Math.hypot(e0.x - r.points[r.points.length - 1]![0], e0.z - r.points[r.points.length - 1]![1]) < 1e-6) return [];
-      const e = pointAt(r.points, r.length);
-      if (!deepInMap(e.x, e.z, 6)) return [];
-      const met = starts.some(({ r: o, p }) => o !== r && o.use === r.use && Math.hypot(p.x - e.x, p.z - e.z) < 3 && p.tx * e.tx + p.tz * e.tz > 0.5);
-      return met ? [] : [{ at: near(e.x, e.z), what: r.id }];
-    });
-  },
+  "lane-dead-end": () => laneDeadEnds(cars, TRAFFIC_ROUTES, (x, z) => deepInMap(x, z, 6)).map((f) => ({ at: near(f.x, f.z), what: f.route.id })),
   /**
    * A car road too short for a lane between two roads of the same kind and way that have one: a
    * hole in the street where its cars stop at a dead end (a street split by a stray name in OSM).
@@ -1333,27 +1327,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
       const gap = bottom - standingGround(p.center.x, p.center.z, bottom);
       return (gap > 0.15 && gap < 1) || gap < -0.3 ? [{ at: near(p.center.x, p.center.z), what: `${p.view.skin?.style ?? p.view.material} ${gap.toFixed(2)} m` }] : [];
     }),
-  /**
-   * A game neon set against a wall (its centre within 0.2 m of one) whose plate, square to an
-   * axis, leaves the slanting wall (G-160): an end of its long side over 0.4 m out in the air
-   * (measured to that end's nearest wall), or over 15% of its width in a building, sampled along
-   * the plate's middle, where the renderer draws the sign (the wall cuts the letters there).
-   * Not a sign on a room's cut storey: there the room's front, square to an axis, stands for the
-   * building's wall (`ROOM_STOREY`).
-   */
-  "neon-off-wall": () =>
-    GAME_PROPS.flatMap(({ center: c, view }) => {
-      if (view.kind !== "neon" || nearestWall(c.x, c.z).d > 0.2) return [];
-      if (ROOM_SITES.some((r) => c.x >= r.rect.minX && c.x <= r.rect.maxX && Math.abs(c.z - r.front) < 1 && c.y < r.floor + ROOM_STOREY)) return [];
-      const along = view.size.x >= view.size.z;
-      const width = along ? view.size.x : view.size.z;
-      const at = (t: number) => (along ? { x: c.x + t * width, z: c.z } : { x: c.x, z: c.z + t * width });
-      const air = [-0.5, 0.5].map(at).filter((e) => !inBuilding(e.x, e.z) && nearestWall(e.x, e.z).d > 0.4);
-      const samples = Array.from({ length: 40 }, (_, i) => at((i + 0.5) / 40 - 0.5));
-      const inside = samples.filter((q) => inBuilding(q.x, q.z)).length / samples.length;
-      if (air.length === 0 && inside <= 0.15) return [];
-      return [{ at: near(c.x, c.z), what: `${view.label ?? "neon"} ${(inside * 100).toFixed(0)}% in, ${air.length} end(s) off` }];
-    }),
+  /** A game neon against a wall whose plate leaves the slanting wall (G-160), by the walls as drawn (`neon-off-wall.ts`, G-191). */
+  "neon-off-wall": () => neonsOffWall(GAME_PROPS, DRAWN_WALLS),
   /**
    * A vehicle (a parked car, a set piece's car, van or wreck) whose bottom lies more than 0.1 m
    * under the surface drawn beneath it (G-130): the renderer drapes each surface its own lift over
@@ -2005,7 +1980,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
    * A building off its GUGiK LoD1 2024 height by more than 3 m (ADR-0077 step 3, `height-lod1.ts`):
    * matched at IoU 0.7 and more, not among the import's exceptions (churches, towers, the listed
    * landmarks, parts, hand corrections), historic buildings included (G-632). What stays: mapped
-   * heights LoD1 disagrees with and changes cut at 10 m.
+   * heights LoD1 disagrees with and changes from building:levels cut at 10 m.
    */
   "height-vs-lod1": () => {
     const buildings = MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)));
@@ -2058,8 +2033,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "landmark-outline-nmpt": () => cityOutlinesOffSurface(),
   /** A tower of the map (`man_made=tower`, `tower:type`, `building=tower`) drawn as a tenement: flats' windows or shop fronts (G-232). */
   "tower-dwelling-windows": () => dwellingTowers(cityTowers(SOURCE_OSM)),
-  /** A building or a lifted part `building:material=brick` in OSM drawn in a plaster of the facades or the landmark kit (G-244). */
-  "brick-plastered": () => plasteredWalls(cityBricks(SOURCE_OSM)),
+  /**
+   * A building or a lifted part whose walls or roof the renderer draws off its OSM colour (CIEDE2000
+   * over 25) or its material's family (G-1675), brick or green copper in a plaster among them
+   * (G-244 `brick-plastered`, G-272 `green-wall-plastered`, the cases in `wall-materials.test.ts`).
+   */
+  "osm-colour-drawn": () => colourFaults(cityColoured(SOURCE_OSM), (id) => ownTags(SOURCE_OSM, id)),
+  /** A building or a lifted part with a colour or material tag in OSM the scan cannot read (`roof:colour=ciemny`, G-1675). */
+  "osm-colour-unreadable": () => unreadableTags(cityColoured(SOURCE_OSM), (id) => ownTags(SOURCE_OSM, id)),
   /**
    * A monument or an artwork whose shape its OSM tags do not bear out (G-149), judged by the
    * tagged node nearest within 3 m: anything standing for a plaque, a stumbling stone, a mural or
@@ -2632,6 +2613,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "holo-or-blade-in-neighbour": () => signsIn([MAP_SIGN_KIND.holo, MAP_SIGN_KIND.blade]),
   /** A neon tube under the cornice (ADR-0044) running on into the building next door (G-170). */
   "tube-in-neighbour": () => signsIn([MAP_SIGN_KIND.tube]),
+  /** A game neon's or the map's flat sign's plate cut by a string course or cornice sticking out of a wall past the outline (`sign-cornice.ts`, G-191). */
+  "sign-in-cornice": () => signsInCornice(),
+  /** The map's wall furniture (lanterns, cameras, plates, baskets) cut by a trim band past the outline (`facade-solids.ts`, G-1672). */
+  "prop-in-cornice": () => propsInCornice(),
+  /** A flat sign or the wall furniture in a door's or a game doorway's surround (`facade-solids.ts`, G-1672). */
+  "prop-in-door-frame": () => propsInDoorFrames(),
+  /** A flat sign or the wall furniture in a portico's balcony (`facade-solids.ts`, G-1672). */
+  "prop-in-balcony": () => propsInBalconies(),
   /** A span's cable or lantern over the street (ADR-0051) under 2.5 m over the paving drawn under it, or in it (G-268). */
   "cable-low": () => lowCables().low.map((l) => ({ at: near(l.x, l.z), what: `${l.building}: ${l.clearance.toFixed(2)} m over the paving` })),
   /** The metro line on the map (ADR-0071) under a protected area or a historic building or church, sampled every 5 m (G-314, G-315). */
@@ -2666,7 +2655,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   /** A point of a 0.5 m grid on bare terrain in a shops' or market's area, by a shop's or public building's walls or at a stop (`landuse-bare.ts`, decision 5.11). */
   "landuse-bare": () => LANDUSE_BARE(),
   /** A `landuse-bare` sample the orthophoto's cover shows green or light paving: what the import lays a lawn or paving on (ADR-0077 step 1.1, `bare-on-cover.ts`). */
-  "bare-on-cover": () => bareOnCover(landuseBare(cityLanduseWorld(SOURCE_OSM)), MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
+  "bare-on-cover": () => bareOnCover(LANDUSE_BARE(), MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A 0.5 m sample of the orthophoto's green under the paving the bare ground rule laid: a lawn taken for a square (ADR-0077 step 1.2, T-285, `fill-on-green.ts`). */
   "fill-on-green": () => fillOnGreen(generatedCity().stats, MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A 0.5 m sample of the orthophoto's green under a carriageway or pavement past the map's bands by a node where a one-way street's lanes split or join: a lane laid onto a lawn (G-825, `lane-place-on-green.ts`). */
@@ -2705,22 +2694,6 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "fill-on-construction": () => fillOnConstruction(IMPORT_STRUCTURES(), LUBLIN_CHUNKS),
   /** A point of a 0.25 m grid on bare terrain in a gap of up to 3 m between a carriageway and its pavement, outside `landuse-bare`'s cells (`kerb-gap-bare.ts`, G-522). */
   "kerb-gap-bare": () => KERB_GAP_BARE(),
-  /**
-   * A 10 m square with 2 m² and more of bare terrain within 8 m of a pedestrian street's axis (inside
-   * the Old Town's walls 6 m of a residential one's) that no other kind of bare ground has: the strips
-   * between the setts and the tenements (`frontage-bare.ts`, G-855).
-   */
-  "frontage-bare": () =>
-    frontageBare(
-      cityFrontageWorld(
-        withoutReplaced(extractFeatures(SOURCE_OSM)).lines.map((l) => correctedLine(l)),
-        cityLanduseWorld(SOURCE_OSM),
-        squaresOf([...LANDUSE_BARE(), ...KERB_GAP_BARE(), ...KERB_STRIP_BARE(), ...GROUND_STRIP_GAP()]),
-        IMPORT_STRUCTURES()
-          .filter((s) => s.kind === "construction")
-          .map((s) => s.ring),
-      ),
-    ),
   /** A point of a 0.25 m grid in a pavement no paving of the map explains, a metre wide and more, by a carriageway the map gives no width: its asphalt laid as a pavement (`kerb-fill.ts`, G-570). */
   "kerb-fill-wide-estimated": () => kerbFillWideEstimated(FILL_WORLD()),
   /** A bus stop of the map within 2 m of a pavement no paving of the map explains: its bay laid as a pavement (`kerb-fill.ts`, G-570). */
@@ -2812,12 +2785,31 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "ground-strip-overlap": () => groundStripOverlap(STRIP_RASTERS()),
   /** A m² of bare gaps up to 1.25 m wide between the tables' ground pieces off the buildings (G-864), on a 0.25 m raster (ADR-0078 stage 5 brings it down, `ground-strips.ts`). */
   "ground-strip-gap": () => GROUND_STRIP_GAP(),
+  /**
+   * A 10 m square with 2 m² and more of bare terrain within 8 m of a pedestrian street's axis (inside
+   * the Old Town's walls 6 m of a residential one's) that no other kind of bare ground has: the strips
+   * between the setts and the tenements (`frontage-bare.ts`, G-855). After the four kinds whose squares
+   * it leaves to them, so that each pays for its own findings (G-1689: it paid for the ground's gaps).
+   */
+  "frontage-bare": () =>
+    frontageBare(
+      cityFrontageWorld(
+        withoutReplaced(extractFeatures(SOURCE_OSM)).lines.map((l) => correctedLine(l)),
+        LANDUSE_WORLD(),
+        squaresOf([...LANDUSE_BARE(), ...KERB_GAP_BARE(), ...KERB_STRIP_BARE(), ...GROUND_STRIP_GAP()]),
+        IMPORT_STRUCTURES()
+          .filter((s) => s.kind === "construction")
+          .map((s) => s.ring),
+      ),
+    ),
   /** A piece of the tables' ground lifted over the steps, on a flight's outline by over 0.01 m²: it breaks through the lowest tread (G-777, `ground-over-steps.ts`). */
   "ground-over-steps": () => groundOverSteps(MAP_CHUNKS),
   /** Two pieces of the drawn paving overlapping in one plane: the depth flickers between them with every move of the camera (G-320, `paving-coplanar.ts`). */
   "paving-coplanar": () => pavingCoplanar(mapGround(WORLD_SCENERY)),
   /** A point of a 0.5 m grid (0.25 m²) of the map data's water the import lays as grass: the Bystrzyca by Nabrzeże (T-295, `water-under-grass.ts`). */
   "water-under-grass": () => waterUnderGrass(cityWaterWorld(SOURCE_OSM)),
+  /** A metre of a stream's line on the surface the import lays as grass, its band cut out under a lawn or a marsh: the Czechówka (G-1506, `water-under-grass.ts`). */
+  "stream-hidden": () => streamHidden(cityStreamWorld(SOURCE_OSM)),
   /** A drawn lawn with over 20 m² of it under a square's or a cobbled area's paving, which lies over it: Plac Litewski's lawns (G-421, `grass-under-paving.ts`). */
   "grass-under-paving": () => grassUnderPavingFindings(WORLD_SCENERY),
   /** A lawn or a bed the curator added to the map with under half of it green on the orthophoto cover (G-627, `added-grass.ts`). */

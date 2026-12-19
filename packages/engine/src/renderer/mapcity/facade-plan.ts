@@ -1,11 +1,10 @@
 import { prng } from "../city-kit-data";
 import { DRESS_FLAG, type MeshSink, type Rgba, hexColor } from "../mesh-sink";
-import { type FacadeFrame, PLINTH_BAND, type Palette, type Wall, type WorldDoorway, frameWallMeta, hiddenWall, plinthBand, frameRoofMeta, trimMeta } from "./facade-frame";
+import { type FacadeFrame, PLINTH_BAND, type Palette, type Wall, type WorldDoorway, frameWallMeta, hiddenWall, plinthBand, frameRoofMeta, trimBands, trimMeta } from "./facade-frame";
 import { planBrackets } from "./bracket-plan";
 import { planCanopy } from "./canopy-plan";
 import { DOWN, band, slab, wallQuad } from "./facade-parts";
 import { planPassages } from "./passage-plan";
-import { WINDOW_STYLE } from "./facade-style";
 import { type P2, offsetRing, triangulate } from "./polygon";
 import { polygon } from "./sink-ops";
 import { addDome, addHipRoof, addTowers } from "./roof-plan";
@@ -138,12 +137,7 @@ export const planNearBuilding = (sink: MeshSink, f: FacadeFrame): void => {
     const plinth = plinthBand(b);
     if (plinth) band(sink, ring, PLINTH_BAND.out, plinth.bottom, plinth.top, p.plinth, trim, b.base);
   }
-  if (s.stringCourse && !b.lifted && f.ground + 0.6 < f.eave - b.base) band(sink, ring, 0.12, b.base + f.ground, b.base + f.ground + 0.22, p.trim, trim, b.base);
-  if (s.cornice) {
-    band(sink, ring, 0.18, f.eave - 0.55, f.eave - 0.3, p.trim, trim, b.base);
-    band(sink, ring, 0.42, f.eave - 0.3, f.eave, p.trim, trim, b.base);
-  }
-  if (s.window === WINDOW_STYLE.block) band(sink, ring, 0.08, f.top - 0.1, f.top + 0.15, p.trim, trim, b.base);
+  for (const t of trimBands(f)) band(sink, ring, t.out, t.bottom, t.top, p.trim, trim, b.base);
   roofOf(sink, f, p);
   if (s.tower) addTowers(sink, f, p, true);
   planPassages(sink, f);
