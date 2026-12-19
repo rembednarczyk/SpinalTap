@@ -228,7 +228,9 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
   const out: Obstacle[] = [];
   for (const v of ctx.world.with("vehicle")) {
     const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
-    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l });
+    // A box by its heading too (G-1614): a trolleybus pulled over at a slant reached 6 m behind its middle, past the disc
+    // of its half width, and the car pulling in to the kerb behind it drove into its back.
+    out.push({ x: v.position.x, z: v.position.z, vx: tx * v.vehicle.v, vz: tz * v.vehicle.v, w: v.vehicle.half.w, l: v.vehicle.half.l, yaw: v.yaw });
   }
   for (const c of ctx.world.with("car")) {
     if (c.id === self) continue;
