@@ -360,10 +360,13 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-targ-bulb-pole", clutter: 0, draped: true },
   // Alchemia's T1 (G-1492): the bowls, cups and bottles on Fumiko's counter, off the stools' model (those on the paving).
   { key: "rd-t1-counter", clutter: 6 },
-  // Plac Zamkowy (G-1503): a stall's blanket of goods with the butts and the cup round it, off the festoon's model (that on the stall's solid).
+  // Plac Zamkowy (G-1503): a stall's blanket of goods, off the festoon's model (that on the stall's solid); the butts round it are `rd-pz-butts`.
   { key: "rd-pz-blanket", clutter: 9, laid: { x: 0.8, z: 0.5 } },
   // The car wash (G-1509): a floor rail of the gantry, each on the paving where it runs, off the gantry's model.
   { key: "rd-cw-rail", clutter: 0, laid: { x: 2.65, z: 0.12 } },
+  // Plac Zamkowy (G-1517): the butts and the cup round a stall's blanket, off the blanket's model (its cloth bridges a
+  // paving's edge, they lie on the paving each where it fell).
+  { key: "rd-pz-butts", fine: true, clutter: 8, draped: true },
 ];
 
 /** A shape's index by its key (throws on a key that is not in the table: a typo in a room's list). */

@@ -5,13 +5,16 @@ import { PLAC_ZAMKOWY_DETAIL, PLAC_ZAMKOWY_STALLS, surfaceY } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { distanceToPiece, turnLocal } from "../../sim/src/content/lublin/furniture";
 import { type PropXform, parseCityProps, transformProp } from "../src/renderer/city-props";
-import { roomDetailXform } from "../src/renderer/mapcity/room-detail-models";
+import { MeshSink } from "../src/renderer/mesh-sink";
+import { bakeRoomDetail, roomDetailXform } from "../src/renderer/mapcity/room-detail-models";
 
 /*
  * G-1503, G-1507: before each of Plac Zamkowy's stalls a blanket of goods 1.6 x 1 m (`tools/blender/rooms/plac_zamkowy.py`)
  * lies on the drawn paving, which stands 4 to 9 cm over the ground and slopes with the square up to some 20 cm/m under
  * it. Measured on the model as the renderer places it: the paving under its cloth's corners and middle, its foot before
- * its stall's counter, its geometry off the stall's solid.
+ * its stall's counter, its geometry off the stall's solid. The butts and the cup round it (`rd-pz-butts`, G-1517) lie on
+ * the paving each where it fell, draped: in the blanket's model they hung 7.5-8.5 cm over it where its cloth bridges a
+ * paving's edge.
  */
 
 const glb = (b: Uint8Array) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
@@ -28,6 +31,8 @@ const SINK = 0.01;
 const HANG = 0.08;
 /** The steepest paving a blanket is laid on (rise per metre over its corners); past it a stall goes without one. */
 const STEEPEST = 0.3;
+/** How far a butt's vertex may stand off its height over the foot in the file, over the paving under it (m): a float's rounding. */
+const OFF = 0.001;
 
 const BLANKET = ROOM_DETAIL_SHAPES.findIndex((s) => s.key === "rd-pz-blanket");
 const model = props.models.get("rd-pz-blanket")!;
@@ -35,7 +40,7 @@ const at = (xf: PropXform, p: { x: number; y: number; z: number }) => {
   const [a, b, c] = xf.axes;
   return { x: xf.origin.x + a.x * p.x + b.x * p.y + c.x * p.z, y: xf.origin.y + a.y * p.x + b.y * p.y + c.y * p.z, z: xf.origin.z + a.z * p.x + b.z * p.y + c.z * p.z };
 };
-/** The cloth's underside in the model's frame: the bottom of its widest box (the butts round it lie off it, past 0.85 m). */
+/** The cloth's underside in the model's frame: the bottom of its widest box. */
 const cloth = (() => {
   const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
   for (let v = 0; v < model.positions.length; v += 3) {
@@ -54,6 +59,8 @@ const blankets = PLAC_ZAMKOWY_DETAIL.filter((i) => i.prop === "room-detail" && i
   xf: roomDetailXform({ prop: i.prop, x: i.x, y: i.y, z: i.z, yaw: i.yaw, shape: i.variant, scale: 1 }, ROOM_DETAIL_SHAPES[BLANKET]!),
 }));
 const cm = (m: number) => (m * 100).toFixed(1);
+const BUTTS = ROOM_DETAIL_SHAPES.findIndex((s) => s.key === "rd-pz-butts");
+const butts = PLAC_ZAMKOWY_DETAIL.filter((i) => i.prop === "room-detail" && i.variant === BUTTS);
 
 describe("Plac Zamkowy's blankets of goods on the drawn paving (G-1503, G-1507)", () => {
   it("leaves the paving under no part of a blanket's cloth over it, nor the cloth's middle hanging", () => {
@@ -88,6 +95,29 @@ describe("Plac Zamkowy's blankets of goods on the drawn paving (G-1503, G-1507)"
       return closest <= 0.05 ? [`stall ${s.x.toFixed(1)},${s.z.toFixed(1)}: its blanket ${cm(closest)} cm off a stall's solid`] : [];
     });
     expect(blankets.length).toBeGreaterThanOrEqual(PLAC_ZAMKOWY_STALLS.length - 1);
+    expect(wrong).toEqual([]);
+  });
+
+  it("lays the butts and the cup round every blanket on the paving, each by its own height over it, off the stalls (G-1517)", () => {
+    const file = props.models.get("rd-pz-butts")!.positions;
+    const wrong = blankets.flatMap(({ i: b }) => {
+      const mine = butts.filter((i) => Math.hypot(i.x - b.x, i.z - b.z) < 0.01 && Math.abs(i.yaw - b.yaw) < 1e-6);
+      if (mine.length !== 1) return [`blanket ${b.x.toFixed(1)},${b.z.toFixed(1)}: ${mine.length} models of butts round it`];
+      const i = mine[0]!;
+      const sink = new MeshSink();
+      bakeRoomDetail(sink, props, { prop: i.prop, x: i.x, y: i.y, z: i.z, yaw: i.yaw, shape: i.variant, scale: 1 }, "high");
+      const p = sink.positions;
+      if (sink.vertexCount !== file.length / 3) return [`blanket ${b.x.toFixed(1)},${b.z.toFixed(1)}: ${sink.vertexCount} vertices of butts baked`];
+      let [off, closest] = [0, Infinity];
+      const near = PLAC_ZAMKOWY_STALLS.filter((t) => Math.hypot(t.x - i.x, t.z - i.z) < 6);
+      for (let k = 0; k < sink.vertexCount; k++) {
+        const over = p[3 * k + 1]! - surfaceY(p[3 * k]!, p[3 * k + 2]!);
+        off = Math.max(off, Math.abs(over - file[3 * k + 1]!));
+        for (const t of near) closest = Math.min(closest, distanceToPiece(t, p[3 * k]!, p[3 * k + 2]!));
+      }
+      return off > OFF || closest <= 0.05 ? [`blanket ${b.x.toFixed(1)},${b.z.toFixed(1)}: a butt ${cm(off)} cm off its height over the paving, ${cm(closest)} cm off a stall's solid`] : [];
+    });
+    expect(butts.length).toBe(blankets.length);
     expect(wrong).toEqual([]);
   });
 });

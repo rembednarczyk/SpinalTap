@@ -41,8 +41,9 @@ def stall():
 
 def blanket():
     """Before a stall's counter (its middle at the origin, the counter 1.75 m to -z): a moving blanket 1.6 x 1 m with
-    phones, earpieces, a cyber eye in its case, a hand's prosthetic, cables in coils, a cardboard price sign; butts and
-    a cup round it (2.1 x 0.3 x 1.4). Laid on the drawn paving at its middle, so the goods are not sunk in it."""
+    phones, earpieces, a cyber eye in its case, a hand's prosthetic, cables in coils, a cardboard price sign (1.6 x 0.3
+    x 1.2). Laid on the drawn paving at its middle, so the goods are not sunk in it; the butts and the cup round it are
+    a model of their own (`butts`)."""
     m = Model('rd-pz-blanket')
     b = -BLANKET_Z
     z0, z1 = 1.25 + b, 2.25 + b
@@ -65,6 +66,16 @@ def blanket():
         m.tube((0.0 + 0.1 * math.cos(a0), 0.02, z0 + 0.8 + 0.1 * math.sin(a0)), (0.1 * math.cos(a1), 0.02, z0 + 0.8 + 0.1 * math.sin(a1)), 0.008, 'cable', seg=4)
     m.obox((0.0, 0.18, z1 + 0.05), (1, 0, 0), (0, 0.95, -0.3), (0.2, 0.15, 0.004), 'sign-back')
     m.obox((0.0, 0.19, z1 + 0.055), (1, 0, 0), (0, 0.95, -0.3), (0.15, 0.08, 0.001), 'win-white')
+    return m
+
+
+def butts():
+    """Round a stall's blanket (its middle at the origin, as `blanket`'s): the butts dropped off its cloth and a cup
+    (2.1 x 0.1 x 1.4). Draped on the drawn paving, each lying on it where it fell: laid with the cloth's plane they hung
+    7.5-8.5 cm over the paving where the cloth bridges a paving's edge (G-1517)."""
+    m = Model('rd-pz-butts')
+    b = -BLANKET_Z
+    z0, z1 = 1.25 + b, 2.25 + b
     for k in range(9):
         a = hashf(k, 1.0) * math.pi
         x = -1.2 + 2.4 * hashf(k, 2.0)
@@ -88,4 +99,4 @@ def metro_lamp():
     return m
 
 
-MODELS = [stall, metro_lamp, blanket]
+MODELS = [stall, metro_lamp, blanket, butts]

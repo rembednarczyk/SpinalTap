@@ -3,7 +3,7 @@ import { type StaticProp, v } from "./builders";
 import { PAVILION as PAVILION_SIZE } from "./metro-pavilion";
 import { METRO_ENTRANCE_SITES } from "./metro";
 import { turnLocal } from "./lublin/furniture";
-import { groundY, restingPlane } from "./lublin/terrain";
+import { groundY, restingPlane, surfaceY } from "./lublin/terrain";
 import { streetPropsNear } from "./street-props";
 import { lazy, lazyArray, lazyFields } from "./lazy";
 
@@ -58,12 +58,22 @@ const blanketOf = (s: StreetPropItem): StreetPropItem[] => {
   return Math.hypot(plane.gx, plane.gz) > LAID_STEEPEST ? [] : [{ prop: "room-detail", x, y: plane.y, z, yaw: s.yaw, variant }];
 };
 
-export const PLAC_ZAMKOWY_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
-  ...PLAC_ZAMKOWY_STALLS.map((s): StreetPropItem => ({ prop: "room-detail", x: s.x, y: s.y, z: s.z, yaw: s.yaw, variant: roomDetailShape("rd-pz-stall") })),
-  { prop: "room-detail", x: PLAC_ZAMKOWY_METRO.at.x, y: groundY(PLAC_ZAMKOWY_METRO.at.x, PLAC_ZAMKOWY_METRO.at.z), z: PLAC_ZAMKOWY_METRO.at.z, yaw: PLAC_ZAMKOWY_METRO.yaw, variant: roomDetailShape("rd-pz-metro-lamp") },
-  // After the lamp, so the scene's pieces before keep their places.
-  ...PLAC_ZAMKOWY_STALLS.flatMap(blanketOf),
-]);
+/**
+ * The butts and the cup round a blanket (`rd-pz-butts`, `draped`), at its foot on the paving drawn there: laid with the
+ * cloth's plane they hung up to 8.5 cm over the paving where the cloth bridges a paving's edge (G-1517).
+ */
+const buttsOf = (b: StreetPropItem): StreetPropItem => ({ ...b, y: surfaceY(b.x, b.z), variant: roomDetailShape("rd-pz-butts") });
+
+export const PLAC_ZAMKOWY_DETAIL: readonly StreetPropItem[] = lazyArray(() => {
+  const blankets = PLAC_ZAMKOWY_STALLS.flatMap(blanketOf);
+  return [
+    ...PLAC_ZAMKOWY_STALLS.map((s): StreetPropItem => ({ prop: "room-detail", x: s.x, y: s.y, z: s.z, yaw: s.yaw, variant: roomDetailShape("rd-pz-stall") })),
+    { prop: "room-detail", x: PLAC_ZAMKOWY_METRO.at.x, y: groundY(PLAC_ZAMKOWY_METRO.at.x, PLAC_ZAMKOWY_METRO.at.z), z: PLAC_ZAMKOWY_METRO.at.z, yaw: PLAC_ZAMKOWY_METRO.yaw, variant: roomDetailShape("rd-pz-metro-lamp") },
+    // After the lamp, and the butts after the blankets, so the scene's pieces before keep their places.
+    ...blankets,
+    ...blankets.map(buttsOf),
+  ];
+});
 
 /** The pavilion's roof slab over its walls (`metro-pavilion.ts`): the sign stands on it. */
 const ROOF_SLAB = 0.2;

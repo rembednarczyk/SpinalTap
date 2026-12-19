@@ -20,8 +20,8 @@ const props = parseCityProps(glb((readFileSync as (url: URL) => Uint8Array)(new 
 const BAY = ROOM_DETAIL_SHAPES.findIndex((s) => s.key === "rd-cw-bay");
 const bay = CAR_WASH_DETAIL.find((i) => i.prop === "room-detail" && i.variant === BAY)!;
 
-/** How high the floor's tallest piece stands over its foot in the file (the grate's slats, the foam), and a millimetre (m). */
-const TOP = 0.11;
+/** How far a draped vertex may stand off its height over the foot in the file, over the paving under it (m): a float's rounding. */
+const OFF = 0.001;
 /** How far a triangle's edge may bridge a dip of the paving under its middle (m): the 3 cm of a laid model's foot. */
 const SPAN = 0.03;
 
@@ -30,9 +30,13 @@ describe("the car wash bay's floor draped over its pad (G-1517)", () => {
     const sink = new MeshSink();
     bakeRoomDetail(sink, props, { prop: bay.prop, x: bay.x, y: bay.y, z: bay.z, yaw: bay.yaw, shape: bay.variant, scale: 1 }, "high");
     const p = sink.positions;
+    // The model's vertices in its file's order (`addPropToSink`): each over the paving by its own height over the foot.
+    const file = props.models.get("rd-cw-bay")!.positions;
     const over = (k: number) => p[3 * k + 1]! - surfaceY(p[3 * k]!, p[3 * k + 2]!);
     const off: string[] = [];
-    for (let k = 0; k < sink.vertexCount; k++) if (over(k) < -0.001 || over(k) > TOP) off.push(`vertex ${k}: ${(over(k) * 100).toFixed(1)} cm`);
+    for (let k = 0; k < sink.vertexCount; k++)
+      if (Math.abs(over(k) - file[3 * k + 1]!) > OFF) off.push(`vertex ${k}: ${(over(k) * 100).toFixed(1)} cm over the paving, ${(file[3 * k + 1]! * 100).toFixed(1)} cm in the file`);
+    expect(sink.vertexCount).toBe(file.length / 3);
     let span = 0;
     for (let t = 0; t < sink.indices.length; t += 3)
       for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) {
