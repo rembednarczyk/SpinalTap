@@ -232,7 +232,7 @@ describe("the trolleybus's and the civilian hovercar's close-ups (ADR-0131 stage
   });
 
   // G-1643: ahead of her the canopy's dome was paint on the near version, lined on the close-up after G-1627 (the shell's
-  // box from 1.45 m): a dark sheet over the dashboard, 21 of the probe's 21 rays ahead through the body. Now glass.
+  // box from 1.45 m): a dark sheet over the dashboard, 18 of the probe's 21 rays ahead through the body. Now glass.
   it("gives the civilian hovercar's driver a windscreen over the dashboard, and finds it painted over", () => {
     const { template, kind } = closeUp("veh-cyber", "cyber-hover");
     const seat = driverSeat({

@@ -29,22 +29,32 @@ def runs(mask):
     return [[int(a), int(b - a)] for a, b in zip(edges[::2], edges[1::2])]
 
 
-def close_up(near, near_extras, key, inside, roles, panes, drop=None, glaze=None):
+def glaze(model, mask):
+    """`model` (a dict as `city_vehicles.kept_models` reads it) with its triangles `mask` marks on the dark glass's
+    swatch, their corners copied after its own, so the paint round them keeps its own (the hovercar's side windows,
+    G-1636, and windscreen, G-1643). The model as it is with none."""
+    mask = np.asarray(mask, bool)
+    if not mask.any():
+        return model
+    pos, nor, uv, ind = model['pos'], model['nor'], model['uv'], model['ind'].reshape(-1, 3).copy()
+    corners = ind[mask].reshape(-1)
+    ind[mask] = (len(pos) + np.arange(len(corners))).reshape(-1, 3)
+    glass = np.array(swatch_uv(NAMES.index('glass-dark')), uv.dtype)
+    return {**model, 'pos': np.concatenate([pos, pos[corners]]), 'nor': np.concatenate([nor, nor[corners]]),
+            'uv': np.concatenate([uv, np.tile(glass, (len(corners), 1))]), 'ind': ind.reshape(-1).astype(model['ind'].dtype)}
+
+
+def close_up(near, near_extras, key, inside, roles, panes, drop=None, glazed=None):
     """The close-up `key` (`<look>-hi`): the near model `near` (a dict as `city_vehicles.kept_models` reads it) but its
     triangles `drop` marks (the hovercar's chassis in its cockpit), then the inside's triangles `inside` [T, 3, 3]
     (wound to face where they show) on the swatches `roles`; `panes` marks the near model's triangles that are glass,
-    `glaze` those of them painted on the near version, here on the dark glass's swatch (their corners copied, so
-    the paint round them keeps its own: the hovercar's side windows, G-1636). Returns (model, extras)."""
+    `glazed` those of them painted on the near version, here glass (`glaze`). Returns (model, extras)."""
     kept = np.ones(len(near['ind']) // 3, bool) if drop is None else ~np.asarray(drop, bool)
     n = int(kept.sum())
     if len(inside) == 0:
         raise SystemExit(f'{key}: no inside')
-    pos, nor, uv, ind = near['pos'], near['nor'], near['uv'], near['ind'].reshape(-1, 3).copy()
-    if glaze is not None and np.any(glaze):
-        corners = ind[np.asarray(glaze, bool)].reshape(-1)
-        ind[np.asarray(glaze, bool)] = (len(pos) + np.arange(len(corners))).reshape(-1, 3)
-        glass = np.array(swatch_uv(NAMES.index('glass-dark')), uv.dtype)
-        pos, nor, uv = np.concatenate([pos, pos[corners]]), np.concatenate([nor, nor[corners]]), np.concatenate([uv, np.tile(glass, (len(corners), 1))])
+    g = near if glazed is None else glaze(near, glazed)
+    pos, nor, uv, ind = g['pos'], g['nor'], g['uv'], g['ind'].reshape(-1, 3)
     m = weld(key, inside, flat_normals(inside), list(roles), swatch_uv, len(inside))
     model = {'key': key, 'pos': np.concatenate([pos, m['pos']]).astype(np.float32),
              'nor': np.concatenate([nor, m['nor']]), 'uv': np.concatenate([uv, m['uv']]),

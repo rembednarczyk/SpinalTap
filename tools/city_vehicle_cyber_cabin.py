@@ -12,8 +12,8 @@ stage 3a) are the canopy's, over the belt along the cockpit (`CANOPY`), and its 
 eye (`SIDE`) and the windscreen over the dashboard (`WINDSCREEN`).
 
 The near version comes from the source (`build_cyber`), so the close-up is made out of veh-cyber.glb as it stands,
-whose near model names it (`closeUp`): with the source away the bake keeps the file's models (their bytes read back
-exactly) and writes the same two files.
+whose near model names it (`closeUp`) and has its windows glass (`glazed`, G-1639): with the source away the bake keeps
+the file's models (their bytes read back exactly) and writes the same two files.
 
 Usage: `python3 -I tools/city_vehicle_cyber_cabin.py [--out packages/app/public/city/vehicles]` bakes the close-up out
 of the file (after `--cyber`); without `--out` it runs the self-test: two bakes give the same bytes as each other and
@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_kit_gltf import png_bytes, write_glb  # noqa: E402
 from city_kit_palette import GRID, SWATCHES, palette_images  # noqa: E402
 from city_vehicle_cabin import cabin  # noqa: E402
-from city_vehicle_palette_closeup import close_up, triangles  # noqa: E402
+from city_vehicle_palette_closeup import close_up, glaze, triangles  # noqa: E402
 
 KEY = 'veh-cyber'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,35 +90,30 @@ CHASSIS = (0.55, -0.64, 0.95)
 CELLS = {'carpet': 'trim', 'leather': 'trim-light', 'black': 'dark', 'plate': 'metal', 'tyre': 'tyre', 'gauge': 'neon-cyan', 'headliner': 'roof'}
 
 
-def side_windows(P, names):
-    """The near model's painted faces glazed on the close-up (`SIDE`): the canopy's flanks at her eye."""
+def windows(P):
+    """The canopy's faces (of `P`) at her eye (`SIDE`) and ahead of her (`WINDSCREEN`), whatever their swatch."""
     c = P.mean(1)
     n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
     n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
     (lo, hi), (y0, y1), (z0, z1) = SIDE['up'], SIDE['y'], SIDE['z']
-    return (names == 'paint') & (n[:, 0] * np.sign(c[:, 0]) > SIDE['out']) & (n[:, 1] > lo) & (n[:, 1] < hi) \
+    side = (n[:, 0] * np.sign(c[:, 0]) > SIDE['out']) & (n[:, 1] > lo) & (n[:, 1] < hi) \
         & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
-
-
-def windscreen(P, names):
-    """The near model's painted faces glazed on the close-up ahead of her (`WINDSCREEN`)."""
-    c = P.mean(1)
-    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
-    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
     (y0, y1), (z0, z1) = WINDSCREEN['y'], WINDSCREEN['z']
-    return (names == 'paint') & (n[:, 2] > WINDSCREEN['ahead']) & (np.abs(c[:, 0]) < WINDSCREEN['x']) \
+    ahead = (n[:, 2] > WINDSCREEN['ahead']) & (np.abs(c[:, 0]) < WINDSCREEN['x']) \
         & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+    return side | ahead
 
 
 def glazed(P, names):
-    """The near model's painted faces that are glass on the close-up: its side windows and its windscreen."""
-    return side_windows(P, names) | windscreen(P, names)
+    """The near model's windows still painted (the source's): glass in both files the bake writes (`glaze`)."""
+    return (names == 'paint') & windows(P)
 
 
 def panes(P, names):
     """The near model's glass: the canopy's gloss over the belt along the cockpit, its side windows and windscreen."""
     c = P.mean(1)
-    return ((names == 'glass-dark') & (c[:, 2] > CANOPY[0]) & (c[:, 2] < CANOPY[1]) & (c[:, 1] > CANOPY[2])) | glazed(P, names)
+    canopy = (c[:, 2] > CANOPY[0]) & (c[:, 2] < CANOPY[1]) & (c[:, 1] > CANOPY[2])
+    return ((names == 'glass-dark') & (canopy | windows(P))) | glazed(P, names)
 
 
 def chassis(P, names):
@@ -163,7 +158,9 @@ def bake(src_dir, out_dir):
     """veh-cyber-hi.glb out of `src_dir`'s veh-cyber.glb, and veh-cyber.glb with its near model naming it, in `out_dir`."""
     from city_vehicles import kept_models
     models, extras, _ = kept_models(os.path.join(src_dir, f'{KEY}.glb'), {KEY})
-    models = [m for m in models if not m['key'].endswith('-hi')]
+    # G-1639 (the user's decision of 19.12): the near version's windows glass as the close-up's, so the street sees them
+    # on every car, not on the nearest few alone; once glazed, a bake out of the file finds none painted.
+    models = [glaze(m, glazed(*triangles(m))) if m['key'] == KEY else m for m in models if not m['key'].endswith('-hi')]
     hi, hi_extras = build(next(m for m in models if m['key'] == KEY), extras[KEY])
     extras[KEY]['closeUp'] = hi['key']
     albedo, glow = palette_images()
