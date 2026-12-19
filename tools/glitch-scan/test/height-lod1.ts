@@ -12,7 +12,7 @@
 import { type Lod1Building, loadLod1, tilesOf } from "../../gugik/src/extracts.ts";
 import { centroid, pointInRing, ringBounds } from "../../osm-import/src/geometry.ts";
 import { isListedLandmark } from "../../osm-import/src/landmark-ids.ts";
-import { lod1Exempt, lod1Index, lod1Match, worldRing } from "../../osm-import/src/lod1-heights.ts";
+import { lod1CaughtSite, lod1Exempt, lod1Index, lod1Match, worldRing } from "../../osm-import/src/lod1-heights.ts";
 
 /** A difference worth a look, metres (the GUGiK report's `BIG_DIFF`). */
 export const LOD1_DIFF = 3;
@@ -40,15 +40,15 @@ export const lod1Under = (buildings: readonly Building[]): Lod1Building[] => {
 
 type Finding = { readonly at: string; readonly what: string };
 
-/** Each building `keep` takes (`crowned`: lifted parts stand on it) whose middle of the roof is over `LOD1_DIFF` off LoD1. */
-const offLod1 = (buildings: readonly Building[], lod1: readonly Lod1Building[], keep: (b: Building, crowned: boolean) => boolean): Finding[] => {
+/** Each building `keep` takes (`crowned`: lifted parts stand on it) whose middle of the roof is over `LOD1_DIFF` off LoD1, but where LoD1 does not stand (`caught`, its measured height). */
+const offLod1 = (buildings: readonly Building[], lod1: readonly Lod1Building[], keep: (b: Building, crowned: boolean) => boolean, caught: (b: Building, measured: number) => boolean = () => false): Finding[] => {
   const index = lod1Index(lod1);
   const parts = buildings.filter((b) => b.soffit !== undefined).map((p) => centroid(worldRing(p)));
   return buildings.flatMap((b) => {
     const ring = worldRing(b);
     if (!keep(b, parts.some((p) => pointInRing(p, ring)))) return [];
     const m = lod1Match(index, ring);
-    if (!m) return [];
+    if (!m || caught(b, m.lod1.height)) return [];
     const at = `${b.x.toFixed(0)},${b.z.toFixed(0)}`;
     // Eaves and ridge measured in LoD2 (G-639): LoD1's prism may stand anywhere between them.
     if (b.source === "lod2") {
@@ -65,10 +65,16 @@ const offLod1 = (buildings: readonly Building[], lod1: readonly Lod1Building[], 
 /**
  * Each building off its LoD1 height by more than `LOD1_DIFF`, among those the import's rule may
  * take. `isPart`: an orphan `building:part` standing as a building; a building is crowned by the
- * lifted parts (`soffit`) whose centroid it holds.
+ * lifted parts (`soffit`) whose centroid it holds. `tagsOf`: the map's tags, by which a building
+ * site LoD1 caught being built keeps its storeys (`lod1CaughtSite`, G-1587).
  */
-export const heightsOffLod1 = (buildings: readonly Building[], lod1: readonly Lod1Building[], isPart: (id: string) => boolean): Finding[] =>
-  offLod1(buildings, lod1, (b, crowned) => lod1Exempt(b, crowned || isPart(b.id)) === undefined);
+export const heightsOffLod1 = (buildings: readonly Building[], lod1: readonly Lod1Building[], isPart: (id: string) => boolean, tagsOf: (id: string) => Readonly<Record<string, string>> = () => ({})): Finding[] =>
+  offLod1(
+    buildings,
+    lod1,
+    (b, crowned) => lod1Exempt(b, crowned || isPart(b.id)) === undefined,
+    (b, measured) => lod1CaughtSite(tagsOf(b.id), measured),
+  );
 
 /**
  * Each landmark of the list (`landmark-ids.ts`, its own outline, not a part lifted onto it) off its
