@@ -64,8 +64,10 @@ def blanket():
     for k in range(10):
         a0, a1 = 2 * math.pi * k / 10, 2 * math.pi * (k + 1) / 10
         m.tube((0.0 + 0.1 * math.cos(a0), 0.02, z0 + 0.8 + 0.1 * math.sin(a0)), (0.1 * math.cos(a1), 0.02, z0 + 0.8 + 0.1 * math.sin(a1)), 0.008, 'cable', seg=4)
-    m.obox((0.0, 0.18, z1 + 0.05), (1, 0, 0), (0, 0.95, -0.3), (0.2, 0.15, 0.004), 'sign-back')
-    m.obox((0.0, 0.19, z1 + 0.055), (1, 0, 0), (0, 0.95, -0.3), (0.15, 0.08, 0.001), 'win-white')
+    # The price sign leant back on the cloth at its front edge, its foot on the cloth's top: from 0.6 m it hung 3.6 cm
+    # over the cloth's plane and 9.5 cm past its edge (G-1517).
+    m.obox((0.0, 0.156, z1 - 0.06), (1, 0, 0), (0, 0.95, -0.3), (0.2, 0.15, 0.004), 'sign-back')
+    m.obox((0.0, 0.166, z1 - 0.055), (1, 0, 0), (0, 0.95, -0.3), (0.15, 0.08, 0.001), 'win-white')
     return m
 
 
