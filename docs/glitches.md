@@ -2585,15 +2585,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/city_vehicle_livery.py, Rendering / NPR
 
-### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
-- Ważność: S3 · Zasięg: każde przejęte auto sportowe, widok z fotela
-- Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-koziol potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
-- Status: zgłoszone; czeka na źródło veh-koziol (Kozioł GT; klucz do 9.12 veh-cyber, #1491)
-- Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
-- Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-koziol-hi
-- 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-koziol-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
-- 18.12: ADR-0131 E1 w PR #1864 (kabina Kozła GT, sonda throughGlass); reszta aut w etapach 2–3.
-
 ### G-1105 Końce zderzaków Porsche 930 kanciaste i jaśniejsze z boku
 - Ważność: S4 · Zasięg: Porsche 930 w ruchu i zaparkowane, widok z boku z bliska
 - Opis: Z boku końce przedniego i tylnego zderzaka (mieszki) są kanciaste i jaśniejsze niż reszta nadwozia (zrzut porsche-bok-dzien z e2e/vehicle-shots.spec.ts). Od przodu zderzak jest czysty. Najpewniej skutek upraszczania po częściach przy budżecie zbliżenia 2956/3000 trójkątów (PR #1347).
@@ -2607,6 +2598,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 - Test przyjęcia: skan vehicle-closeup-cabin-open i vehicle-closeup-seat bez kluczy veh-koziol-hi
 - 18.12: ADR-0131 E1 w PR #1864 (kabina Kozła GT, sonda throughGlass); reszta aut w etapach 2–3.
+- 19.12 audyt: przejmuje klucz delivery:veh-koziol-hi po zamknięciu G-1104.
 
 ### G-1107 Czarna łata osłony przed tylnym kołem Porsche w zbliżeniu
 - Ważność: S4 · Zasięg: veh-porsche-hi, widok z boku z bliska
@@ -3687,13 +3679,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/core (items/loot.ts)
 - Test przyjęcia: test: dwie śmierci tego samego członka dają dwie torby i różny łup
 
-### G-1370 Wczytanie zapisu z obudzonym strażnikiem alerted=true, search=0 daje alerted=false przy zachowanym lastKnown (do sprawdzenia)
-- Ważność: S3 · Zasięg: lokalny · Koszt: mały
-- Opis: Po wczytaniu zapisu ze strażnikiem alerted=true i search=0 wychodzi alerted=false przy zachowanym lastKnown. Do sprawdzenia, czy to zamierzone.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (ai), packages/persistence
-- Test przyjęcia: test: round-trip zapisu strażnika alerted=true, search=0
-
 ### G-1371 Datsun: szewron na zbliżeniu
 - Ważność: S4 · Zasięg: lokalny · Koszt: mały
 - Opis: Szewron widoczny na zbliżeniu Datsuna. Zrzut: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-dt-speck.png.
@@ -3771,14 +3756,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: QA (e2e)
 - Test przyjęcia: zrzut stare-miasto-1-1 kończy się w limicie przy obciążeniu jak w CI
-
-### G-1382 VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
-- Ważność: S2 · Zasięg: każdy budynek ze środkiem poza mapą leżący w dwóch dzielnicach
-- Opis: Po imporcie Podwala VIVO (r5601275) jest cięte brzegiem prostokąta Podwala: znika 1732 m² w Podzamczu (z 160–240), stopa spada z −23,7 do −26,4, dach 2,7 m za nisko (T-395). Poprawka: cięcie po sumie prostokątów dzielnic, stopa z LoD1/EGiB (building-edge.ts, buildings.ts). Proponowana kontrola skanu building-cut-loss (próg 20 m²). Kurator, przegląd Podwala 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Infra / Build (tools/osm-import)
-- Test przyjęcia: building-cut-loss 0 na gałęzi Podwala; VIVO w całości z dachem na wysokości sprzed importu
-- Klucze skanu: tree-in-structure podzamcze-2-0 1093,165; tree-in-structure podzamcze-2-0 1102,204
 
 ### G-1383 Schody Podwala w1021530105: teren wbrew incline i NMT
 - Ważność: S4 · Zasięg: lokalny
@@ -4100,13 +4077,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: szerokość Podwala na Starym Mieście jak przed importem; chodnik w179264852 poza jezdnią
-
-### G-1437 Strażnik dodany w scenie testowej nie trafia do zapisu
-- Ważność: S4 · Zasięg: sim/test takedown-scenes.patrol
-- Opis: Strażnik dodany przez takedown-scenes.patrol nie jest zapisywany, więc testy zapisu z tą sceną nie mogą porównać pełnego skrótu. Autor 8d1, 17.12.
-- Status: duplikat G-1407; wcześniej: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: scena z dodanym strażnikiem przechodzi zapis i wczytanie z tym samym skrótem
 
 ### G-1438 TerritoryWarned bez odbiorcy w app
 - Ważność: S4 · Zasięg: core/events TerritoryWarned, app presenters
@@ -5059,6 +5029,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - 223e2b95: rozdzielenie brył (jedno uderzenie, rosnący odstęp), mutacje 6/6; police-ram pada w kroku 49 (przejęcie żywego radiowozu vs embody) → decyzja nocna: przejęcie jak embody
 - 19.12 fixer: radiowóz na czas odpowiada z punktu i prędkości rozkładu (Answer.due), jednostka dostaje ciało od razu; ON_TIME do police-patrol.ts; police-ram i police-takeover przechodzą, mutacje 4/4, 91 plików ruchu/policji 720 testów, gates 7/7, złoty hash bez zmian; skok przy przejęciu ≤3e-12 m w 64 przejęciach; dopisek w ADR-0116 etap 5a.
+- 19.12 weryfikator: PRZYJĘTE Z UWAGAMI (dowód odtworzony, 164 pliki 1324 testy zielone, asercja -0.75 uczciwa wg ADR-0130 pkt 8); uwagi: start z plan.speed bez dowodu równości z v radiowozu poza pomiarem autora; dopisać zakres G-1656 w ADR-0130 etap 2.
 
 ### G-1657 Test „takes turns at crossings” (seed 4, 10) przechodzi bez yieldAtCrossing i giveWayToBody
 - Ważność: S3 · Zasięg: testy ruchu, packages/sim/test/traffic.test.ts
@@ -5075,6 +5046,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1659 Wczytana gra bez radiowozu: jednostka na wezwaniu nie dostaje ciała od razu, gdy start jest w kadrze graczki
 - Ważność: S3 · Zasięg: policja, zapis i wczytanie (ADR-0050, ADR-0116)
 - Opis: Fixer G-1656 19.12: po poprawce jednostka dostaje ciało od razu tylko z radiowozem na ulicy albo poza wzrokiem graczki; gdy wczytana gra nie ma radiowozu, a punkt startu jest w kadrze, gra oryginalna i wczytana mogą się nadal rozjechać. Brak testu tego przypadku.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- 19.12 weryfikator ADR-0130 E2: realne ryzyko także w scenach taranu (po wczytaniu brak radiowozu, graczka tuż za punktem startu); nie sprawdzone sondą.
+
+### G-1660 world-car: przy aucie stojącym lub odjeżdżającym wzór według mas nigdy nie decyduje, komentarz mówi inaczej
+- Ważność: S4 · Zasięg: ADR-0130 etap 2, packages/sim world-car.ts:254-256
+- Opis: Weryfikator 19.12: dla theirs<=0 prędkość względna według mas to closing·((1+B)·mB/(mA+mB)−1) ≤ B·closing, więc podłoga jak od ściany wygrywa zawsze; fraza „według mas, gdy to więcej” w komentarzu i commicie nie zachodzi. Zachowanie zgodne z ADR-0130 pkt 8 (zaparkowane: odbicie jak od ściany), do poprawki komentarz i opis etapu 2.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-1661 vehicle-system: twarde lądowanie w styku z autem ruchu przypisuje uderzenie autu, choć niesie energię ściany
+- Ważność: S4 · Zasięg: packages/sim vehicle-system.ts:390-391, zdarzenie uderzenia
+- Opis: Weryfikator ADR-0130 E2 19.12: energia wybiera ruch przy traffic.speed >= hard, a pole other przy traffic.speed >= wall; hovercar lądujący twardo przy aucie ruchu dostaje zdarzenie z other=auto i energią ściany (dźwięk, obrażenia auta).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 

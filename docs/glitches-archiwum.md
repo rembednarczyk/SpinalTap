@@ -2,6 +2,41 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1370 Wczytanie zapisu z obudzonym strażnikiem alerted=true, search=0 daje alerted=false przy zachowanym lastKnown (do sprawdzenia)
+- Ważność: S3 · Zasięg: lokalny · Koszt: mały
+- Opis: Po wczytaniu zapisu ze strażnikiem alerted=true i search=0 wychodzi alerted=false przy zachowanym lastKnown. Do sprawdzenia, czy to zamierzone.
+- Status: duplikat G-1375 (19.12, audyt aktualności); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (ai), packages/persistence
+- Test przyjęcia: test: round-trip zapisu strażnika alerted=true, search=0
+- 19.12 audyt aktualności: ten sam objaw co G-1375 (strażnik po wczytaniu alerted=false), G-1375 potwierdzony 17.12.
+
+### G-1437 Strażnik dodany w scenie testowej nie trafia do zapisu
+- Ważność: S4 · Zasięg: sim/test takedown-scenes.patrol
+- Opis: Strażnik dodany przez takedown-scenes.patrol nie jest zapisywany, więc testy zapisu z tą sceną nie mogą porównać pełnego skrótu. Autor 8d1, 17.12.
+- Status: duplikat G-1407 (19.12, audyt aktualności); wcześniej: duplikat G-1407; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: scena z dodanym strażnikiem przechodzi zapis i wczytanie z tym samym skrótem
+- 19.12 audyt aktualności: duplikat G-1407.
+
+### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
+- Ważność: S3 · Zasięg: każde przejęte auto sportowe, widok z fotela
+- Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-koziol potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
+- Status: naprawione (19.12, 1864 scalony); wcześniej: zgłoszone; czeka na źródło veh-koziol (Kozioł GT; klucz do 9.12 veh-cyber, #1491)
+- Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
+- Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-koziol-hi
+- 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-koziol-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
+- 18.12: ADR-0131 E1 w PR #1864 (kabina Kozła GT, sonda throughGlass); reszta aut w etapach 2–3.
+- 19.12 audyt aktualności: poprawka w #1864 (door.lined Kozła GT), test vehicle-koziol-cabin „lines its own door” na main; klucz delivery:veh-koziol-hi ma inną przyczynę, przeniesiony do G-1106.
+
+### G-1382 VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
+- Ważność: S2 · Zasięg: każdy budynek ze środkiem poza mapą leżący w dwóch dzielnicach
+- Opis: Po imporcie Podwala VIVO (r5601275) jest cięte brzegiem prostokąta Podwala: znika 1732 m² w Podzamczu (z 160–240), stopa spada z −23,7 do −26,4, dach 2,7 m za nisko (T-395). Poprawka: cięcie po sumie prostokątów dzielnic, stopa z LoD1/EGiB (building-edge.ts, buildings.ts). Proponowana kontrola skanu building-cut-loss (próg 20 m²). Kurator, przegląd Podwala 17.12.
+- Status: naprawione (19.12, 1809 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import)
+- Test przyjęcia: building-cut-loss 0 na gałęzi Podwala; VIVO w całości z dachem na wysokości sprzed importu
+- Klucze skanu: tree-in-structure podzamcze-2-0 1093,165; tree-in-structure podzamcze-2-0 1102,204
+- 19.12 audyt aktualności: poprawka w #1809 (1d2cc011); klucze tree-in-structure zniknęły z bazy main.
+
 ### G-1643 Zbliżenie cyber: widok kierowcy na wprost zasłonięty ciemną płaszczyzną od deski w górę
 - Ważność: S3 · Zasięg: veh-cyber-hi, widok kierowcy
 - Opis: Weryfikator G-1636 (vehicle-shots, Chrome): od G-1627 prawie cały kadr kierowcy na wprost zasłania ciemna płaszczyzna od deski do góry; zrzut przed G-1636 cały czarny, zrzut G-1624-po był czysty. Wygląda na brak przedniej szyby na wysokości oczu (jak G-1636 z boku). Sonda okna sprawdza tylko bok (az 10–170°). Zrzuty: scratchpad v-g1636-shots/.
