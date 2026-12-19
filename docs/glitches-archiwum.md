@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
+- Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
+- Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.
+- Status: naprawione (19.12, 1877 scalony); wcześniej: w PR (#1877); wcześniej: w naprawie (PRZYJĘTE, fix/g1595-seki-ready 09b1c398; czeka na PR przy <8); wcześniej: w naprawie (gotowe na gałęzi fix/g1595-seki-ready 09b1c398; czeka na weryfikatora i PR); wcześniej: w naprawie (glitch-fixer 19.12); wcześniej: potwierdzone
+- Pakiet właściciela: app / e2e
+- Agent #1854 18.12: waitForGame (limit 60 s) pada lokalnie na main i wielu gałęziach, tytuł gotowy po 68-92 s przy obciążeniu (load do 45).
+- Naprawa 19.12: Babylon 9.32 po onReadyTimeoutDuration (domyślnie 2 min) czyści onReadyObservable, więc callback __seki.ready ginie. whenSceneReady (stage.ts) ustawia onReadyTimeoutDuration = 0. Test NullEngine pada bez poprawki; mutacje 2/2; bramki zielone; Chrome: bez poprawki ready=false przy gotowej scenie po 237 s, z poprawką ready w 146 s. Poboczne: waitForGame 60 s pada pod obciążeniem (wolny rozruch, G-1121); budżet glitch-shots 60 s + 40 s/miejsce ciasny przy load 20.
+- Weryfikator 19.12: PRZYJĘTE. Test na udawanym zegarze (59 ms), dowód z właściwego powodu (wariant bez onReadyTimeoutDuration=0 pada), scene.pure.js:2171 potwierdzone; błąd tekstury nie blokuje gotowości. Zastrzeżenie: shader, który nigdy się nie skompiluje, oznacza sprawdzanie co 100 ms przez całą grę (stan już zepsuty). waitForGame 60 s dalej za krótki pod obciążeniem (G-1121).
+
 ### G-1487 Drzewa z wysokością GUGiK wyższe niż korona w NMPT (14, w tym 5 z #1824)
 - Ważność: S3 · Zasięg: tools/osm-import measureTree, drzewa 3D GUGiK etap 1
 - Opis: Kurator #1824 (18.12): 11 drzew zmieniło wysokość o ≥3 m; w 5 NMPT nie widzi wysokiej korony, np. (724,3; 49,9) 9,4→18,1 m, ortofoto trawa. Poprawka: strażnik (GUGiK tylko gdy max NMPT−NMT w 3 m ≥ 0,6 jego wysokości) w PR #1824; kontrola skanu tree-gugik-over-nmpt (drzewo > NMPT o >3 m i >1,5×) osobno, baza 14 → 0 ze strażnikiem.
