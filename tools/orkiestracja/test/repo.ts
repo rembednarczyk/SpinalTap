@@ -88,6 +88,12 @@ export function fixture(): Fx {
     ORKIESTRACJA_REPO: "wlasciciel/repo",
     ORKIESTRACJA_PRZERWA: "0",
     ORKIESTRACJA_STOPKA: STOPKA,
+    // The orchestrator's state outside the repository (night, board, state file): never the real one under /root/.claude.
+    NIGHT_STATE: join(root, "noc-stan.md"),
+    NIGHT_LOG: join(root, "noc-dziennik.md"),
+    BOARD_STATE: join(root, "tablica"),
+    ORKIESTRACJA_STAN: join(root, "stan-orkiestratora.md"),
+    ORKIESTRACJA_DZIENNIK: join(root, "stan-dziennik.md"),
   };
   return { root, origin, seed, work, wt, stub, env, body };
 }
