@@ -4420,6 +4420,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 weryfikator PRZYJĘTE (v1546-raport): 51 dróg/56 końców, wszystkie orthoPieces, koniec bitowo wspólny, skręt do 6,7°; ziaren z kolizją w przeglądzie shifted 1–40 tyle samo (9), Krakowskie x -242 czyste.
 - 18.12 kurator ZGODNE Z UWAGAMI (k1546-raport, T-424 w 2889cce0): Krakowskie x -242 oś prosta (0,94 → 0,34 m od BDOT), średni błąd 51 końców 0,58 → 0,48 m; REGRESJA T-424: runOnEnds obejmuje 3 drogi dopasowane do chodników, uskok osi Grafa 0,95 m, Podzamcze 0,5 m, Grafa 0,22 m. Poprawka (tylko orthoPieces) i G-1578 w toku na chopina-fix; proponowana kontrola skanu street-end-jog.
 - Sprostowanie kuratora 18.12: przegląd G-1546 podał scan:diff 0/0 błędnie; pełne przeliczenie 611a91d7/b0ea0e31 wnosi nowe klucze (G-1591, G-1592, reszta to przesunięcia do 12 m).
+- Skutek uboczny runOnEnds (611a91d7) w #1881: krawężnik Prusa odsunięty o ok. 0,4 m, znak Prusa 02 (n1088932038) wypadał poza SPOT_REACH 6 m. d102522c: SPOT_REACH 6,5 m, znak wraca 0,5 m od pozycji z main; test props-stop-signs 35/17 (dwa przystanki Chopiny: Krakowskie Przedmieście 02 i 04).
 
 ### G-1547 Plan pasów po metrze do Nabrzeża i z powrotem różni się od startowego po imporcie Chopiny
 - Ważność: S4 · Zasięg: engine: lane-planner
