@@ -54,7 +54,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm round`: pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI na main, padnięte joby i testy).
 - `pnpm night`: pnpm night: tryb nocny orkiestratora (19.12): blok zasad nocy w pliku stanu i dziennik nocy do podsumowania.
 - `pnpm board`: pnpm board: tablica kanban orkiestratora liczona z rejestru (Artifact, ArtifactData batch), reguła 19.12.
-- `pnpm state`: pnpm state: podmienia w pliku stanu orkiestratora linie „- PR-y (…)” i „- Agenci (…)” i dopisuje do dziennika stanu.
+- `pnpm state`: pnpm state: podmienia w pliku stanu orkiestratora linie „- PR-y (…)” i „- Agenci (…)”, dopisuje do dziennika stanu
 - `pnpm car:probe`: Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
 - `pnpm seki-cache`: pnpm seki-cache: pokazuje pamięć wyników ciężkich narzędzi (car:probe, reach:equal i lublin:pomiary, hashes:check) i ją czyści.
 - `pnpm mutate`: Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
@@ -471,12 +471,13 @@ Kody: 0 gotowe, 2 brak transkryptu albo zły argument, 3 transkrypt bez tur z us
 
 ```text
 Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
-Użycie: pnpm handoff [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Użycie: pnpm handoff [--dry-run] [--keep-body] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
 Wyjście: scalenie origin/main, gdy gałąź go nie ma (konflikt tylko w indeksie rejestrów albo mapie
   packages/app/public/map: wersja main, indeks i map:przelicz w osobnym commicie), indeks rejestrów, push, PR
-  przez gh api; jedna linia „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne,
-  push i POST tylko wypisuje.
+  przez gh api; istniejący PR dostaje opis z pliku (PATCH; --keep-body: bez zmiany opisu); wstrzymanie PR-a
+  (pnpm state --hold) zdjęte po pushu; jedna linia „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”.
+  --dry-run robi kroki lokalne, push, POST, PATCH i zdjęcie wstrzymania tylko wypisuje.
 Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba,
   7 map:przelicz.
 ```
@@ -490,7 +491,8 @@ Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); 
   plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
-Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba.
+Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba,
+  10 PR wstrzymany po NIE PRZYJĘTE (lista ORKIESTRACJA_WSTRZYMANE; zdejmuje pnpm state --release albo handoff).
 ```
 
 ## pnpm ci:wait
@@ -553,7 +555,7 @@ Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (p
   liczba zapisów tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
   main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
-  9 noc, dziennik albo tablica.
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh=<lista> pomija wstrzymane).
 ```
 
 ## pnpm round
@@ -566,9 +568,11 @@ Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRAC
 Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
           ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
           czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
-          z logu, PR-y w toku, zielone i scalalne PR-y od najstarszego. --out <plik>: pełny wynik z blokiem
-          pnpm status. Na końcu „porzucone” (do 5 linii): gałęzie z pracą poza main bez PR-a starsze niż 2 h
-          i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a. Niczego nie uruchamia ani nie ponawia.
+          z logu (i przekroczenia czasu z joba „Unit test time”: plik > test: czas (N% z limitu)), PR-y w toku,
+          wstrzymane („#N wstrzymany: <powód>”; lista ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt,
+          pisze pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out <plik>:
+          pełny wynik z blokiem pnpm status. Na końcu „porzucone” (do 5 linii): gałęzie z pracą poza main
+          bez PR-a starsze niż 2 h i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a. Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 ```
 
@@ -602,15 +606,20 @@ Kody:     0 gotowe, 2 zły argument.
 ## pnpm state
 
 ```text
-pnpm state: podmienia w pliku stanu orkiestratora linie „- PR-y (…)” i „- Agenci (…)” i dopisuje do dziennika stanu.
-Składnia: pnpm state [--file <plik>] [--journal-file <plik>] [--dry-run] [--prs "<tekst>"] [--agents "<tekst>"]
-          [--journal "<tekst>"]
+pnpm state: podmienia w pliku stanu orkiestratora linie „- PR-y (…)” i „- Agenci (…)”, dopisuje do dziennika stanu
+i prowadzi listę wstrzymanych PR-ów (--hold/--release).
+Składnia: pnpm state [--file <plik>] [--journal-file <plik>] [--holds-file <plik>] [--dry-run] [--prs "<tekst>"]
+          [--agents "<tekst>"] [--journal "<tekst>"] [--hold <PR> "<powód>"] [--release <PR>]
 Wejście:  plik stanu (--file albo ORKIESTRACJA_STAN, /root/.claude/stan-orkiestratora.md) z liniami zaczynającymi
           się od „- PR-y (” i „- Agenci (”; dziennik (--journal-file albo ORKIESTRACJA_DZIENNIK,
-          /root/.claude/stan-orkiestratora-dziennik.md). Co najmniej jedna z --prs, --agents, --journal.
+          /root/.claude/stan-orkiestratora-dziennik.md); lista wstrzymanych PR-ów (--holds-file albo
+          ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt; linie „PR|powód|data”, brak pliku to pusta
+          lista). Co najmniej jedna z --prs, --agents, --journal, --hold, --release.
 Wyjście:  --prs i --agents: pierwsza taka linia staje się „- PR-y (DD.MM HH:MM UTC): <tekst>” (Agenci tak samo),
           reszta pliku bez zmian; --journal dopisuje „- DD.MM HH:MM <tekst>” na końcu dziennika. Jedna linia
-          na zmianę na stdout; --dry-run tylko ją wypisuje, plików nie rusza.
+          na zmianę na stdout; --dry-run tylko ją wypisuje, plików nie rusza. --hold (po NIE PRZYJĘTE) wpisuje
+          albo podmienia „<PR>|<powód>|DD.MM HH:MM UTC”: round go nie poda do scalenia, merge-pr i after-merge
+          odmówią (kod 10); --release go zdejmuje (handoff robi to sam po pushu), brak wpisu to tylko uwaga.
 Kody:     0 gotowe, 2 zły argument, brak pliku albo brak linii do podmiany.
 ```
 

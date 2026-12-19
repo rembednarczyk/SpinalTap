@@ -30,7 +30,8 @@ function fixture(): Fx {
   const stub = join(root, "stub");
   git(root, "init", "-q", work);
   atrapa(stub);
-  const env = { PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`, GH_STUB: stub, ORKIESTRACJA_REPO: "wlasciciel/repo", ORKIESTRACJA_SCRATCHPAD: "" };
+  // LC_ALL as on the CI runner: gawk in UTF-8 rejected the byte range of `przekroczenia` (common.sh) that mawk took.
+  const env = { LC_ALL: "C.UTF-8", PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`, GH_STUB: stub, ORKIESTRACJA_REPO: "wlasciciel/repo", ORKIESTRACJA_SCRATCHPAD: "", ORKIESTRACJA_WSTRZYMANE: join(root, "wstrzymane-pr.txt") };
   return { root, work, stub, env };
 }
 
@@ -133,6 +134,43 @@ describe("round.sh", () => {
     expect(bad.status).toBe(6);
     expect(bad.stdout).toBe("");
     expect(bad.stderr).toContain("round: zostało: CI na main czerwone PR-y i main PR-y do scalenia porzucone");
+  });
+
+  it("keeps a held PR out of the merge list with its reason, and names holds of PRs no longer open (19.12)", () => {
+    const fx = fixture();
+    github(fx);
+    writeFileSync(fx.env.ORKIESTRACJA_WSTRZYMANE, "7|NIE PRZYJĘTE: niedopałki wiszą|19.12 21:00 UTC\n# uwaga\n1800|stary|18.12 10:00 UTC");
+    const r = round(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.trimEnd().split("\n").slice(-5)).toEqual([
+      "round: w toku: #9 (w toku 1/1)",
+      "round: #7 wstrzymany: NIE PRZYJĘTE: niedopałki wiszą (od 19.12 21:00 UTC)",
+      "round: wstrzymane, a nie otwarte: #1800 (pnpm state --release <PR>)",
+      "round: do scalenia od najstarszego: #8 (behind)",
+      "round: porzucone: brak, rejestr nie sprawdzony (--registry)",
+    ]);
+  });
+
+  it("gives file, test and time over the limit from the failed lines of the job „Unit test time”, at most 3", () => {
+    const fx = fixture();
+    github(fx);
+    json(fx, `checks-${B}.json`, runsOf(["Unit test time", "completed", "failure", 304]));
+    json(fx, "job-304.json", { run_id: 77, run_attempt: 1, status: "completed" });
+    // A sample of the job's log of 19.12 (job 155950147628), and two more lines over the limit after it.
+    const sample = readFileSync(join(HERE, "dane", "unit-test-time.txt"), "utf8").trimEnd().split("\n");
+    const over = (t: string): string => `2026-12-19T21:24:11.0000000Z ##[error]tools/x.test.ts > opis > ${t}: 25.0 s, over 125% of its 20.0 s limit. Find what made it slower.`;
+    write(join(fx.stub, "logs-304.txt"), [...sample.slice(0, -1), over("trzeci"), over("czwarty"), ...sample.slice(-1)].join("\n"));
+    const r = round(fx);
+    expect(r.status, r.stderr).toBe(0);
+    const lines = r.stdout.split("\n");
+    const at = lines.indexOf("  Unit test time (failure) job 304 run 77 próba 1 ponów: tak");
+    expect(at, r.stdout).toBeGreaterThan(0);
+    expect(lines.slice(at + 1, at + 5)).toEqual([
+      "    packages/sim/test/traffic-bodies-bend.test.ts > by Mełgiewska and Aleja Andersa, seed 1: no two hold each other up (G-1578): 20.4 s (100% z 20.0 s)",
+      "    packages/sim/test/traffic-bodies-bend.test.ts > by Mełgiewska and Aleja Andersa, seed 5: no two hold each other up (G-1578): 19.2 s (96% z 20.0 s)",
+      "    tools/x.test.ts > trzeci: 25.0 s (125% z 20.0 s)",
+      "round: w toku: #9 (w toku 1/1)",
+    ]);
   });
 
   it("answers --help before any work", () => {
