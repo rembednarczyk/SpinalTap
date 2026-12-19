@@ -17,4 +17,5 @@ export const PODZAMCZE_CHUNKS: readonly LublinChunkData[] = of("targ");
 export const NABRZEZE_CHUNKS: readonly LublinChunkData[] = of("doki");
 export const CZECHOWKA_CHUNKS: readonly LublinChunkData[] = of("czechowka");
 export const PODWALE_CHUNKS: readonly LublinChunkData[] = of("podwale");
+export const NIECALA_CHUNKS: readonly LublinChunkData[] = of("niecala");
 export const LUBLIN_PROP_TABLE = CITY_TABLES.props;
