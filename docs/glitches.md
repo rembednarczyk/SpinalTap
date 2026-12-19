@@ -539,11 +539,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: kontrola skanu `tower-lit-tiers` (budynek z `tower: true` i `tower:type` defensive albo bell_tower z oświetlanymi oknami poniżej górnej kondygnacji) 2 → 0
 
 ### G-250 Pojazdy z paczki CC-BY bez przednich świateł, koła `-lite` stopione, NaN w UV przy wypieku
-- Status: w naprawie (glitch-fixer, fix/g250-swiatla-aut); wcześniej: zgłoszone (2.11, weryfikator ADR-0058 etap 4, PR #217)
+- Status: w PR; wcześniej: w naprawie (glitch-fixer, fix/g250-swiatla-aut); wcześniej: zgłoszone (2.11, weryfikator ADR-0058 etap 4, PR #217)
 - Ważność: S4 · Zasięg: `veh-koziol` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
 - Poprawka: rola `headlight` z przodu obu modeli; `-lite` z kołami jako osobnymi prostymi bryłami; pominięcie zdegenerowanych wielokątów w `ear_clip` z testem
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 - 19.12: światła aut (reflektory z czujnikiem zmierzchu, stop, cofanie, kierunkowskazy) przeniesione do ADR-0134; G-250 zostaje przy roli headlight, kołach -lite i ear_clip
+- 19.12: PR #1891 (reflektory Kozła i sedana); części -lite i ear_clip nieaktualne (modele nielosowane od 19.11, ear_clip usunięty 4.12); weryfikator w toku
 
 ### G-257 Obrys cerkwi św. Jozafata (nawa i wieża) w OSM ok. 0,9 m na północ od rzeczywistego
 - Status: zgłoszone (2.11, kurator przy przeglądzie #226)
@@ -5072,6 +5073,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po G-191 (sign-in-cornice, #1889) użytkownik 19.12 zlecił uogólnienie: kontrola „rekwizyt fasady w bryle fasady”, wszystkie płaskie rzeczy na ścianie (szyldy, neony, banery, klimatyzatory, latarnie ścienne, kamery) wobec wszystkich wystających elementów (gzymsy, wieńce, balkony, wykusze, futryny drzwi), siatka 5 cm, rodzaj klucza na parę.
 - Status: w naprawie
 - Pakiet właściciela: tools/glitch-scan
+
+### G-1673 Kozioł GT bez tylnych świateł w żadnej wersji
+- Ważność: S4 · Zasięg: veh-koziol (bliska, -lite, -far): z tyłu tylko 3 trójkąty neon-red, bez roli taillight; Kozioł jeździ jako każde auto ulicy poza trolejbusem
+- Opis: Znalezisko poboczne G-250 (19.12). Do etapu 2 ADR-0134 (stop, pozycyjne, cofanie).
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
+
+### G-1674 Nieużywane modele aut w vehicle-props.glb
+- Ważność: S4 · Zasięg: veh-dirty, veh-suv, veh-pickup, veh-garbage w packages/app/public/city/vehicle-props.glb, VEHICLE_VARIANTS ich nie losuje od 19.11
+- Opis: Znalezisko poboczne G-250 (19.12): zbędne bajty w pliku pobieranym przez grę; usunąć osobnym zadaniem albo przywrócić do losowania.
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicles), packages/app
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
