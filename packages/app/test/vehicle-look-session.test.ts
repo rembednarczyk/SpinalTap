@@ -140,9 +140,10 @@ describe.each(LOOKS)("a $name's look through her taking it (4.12)", (look) => {
 
   it("keeps a street car's look when she takes it from the traffic and leaves it", () => {
     const { session, render } = start("high");
-    // Rush hour on Aleja Tysiąclecia (as the carjacking's own test): a car of the look driving there.
+    // Rush hour on Aleja Tysiąclecia at 8:03 (as the carjacking's own test): a car of the look driving there.
+    // At 8:00 the one picked turned off at a junction before her since the stops of Niecała's import (#1859).
     const now = Math.floor((session.sim.clock.seconds % 86400) / 60);
-    session.sim.enqueue({ type: "wait", minutes: (8 * 60 - now + 1440) % 1440 });
+    session.sim.enqueue({ type: "wait", minutes: (8 * 60 + 3 - now + 1440) % 1440 });
     step(session);
     const avenue = ground(820, 352);
     teleport(session, avenue.x, avenue.z);

@@ -233,6 +233,25 @@ export class StreetProps {
     this.drawn = drawn;
   }
 
+  /**
+   * The blocks as the camera at `eye` would have baked them from scratch (G-1599, `MapCity.forgetDetail`): the detailed
+   * meshes of those it would not bake go, those kept draw their tiles coarse till the next update reads the camera, and
+   * no block is near or far by the margin of one that was.
+   */
+  forgetDetail(eye: Vec3): void {
+    for (const block of this.blocks.values()) {
+      block.band = "off";
+      block.lod?.show({ x: Infinity, z: Infinity });
+      if (distance(eye, block.bounds) < this.lod.medium + PREFETCH) continue;
+      block.near?.dispose(false, false);
+      block.near = null;
+      block.baked = false;
+      block.job = null;
+      block.layout = null;
+      block.lod = null;
+    }
+  }
+
   /** The interior mode (ADR-0082 §3.8): the blocks clear of `keep` off till the next update. */
   closeOff(keep: Box2): void {
     closeOff([...this.blocks.values()].map((b) => ({ bounds: b.bounds, meshes: [b.near, b.far] })), keep);

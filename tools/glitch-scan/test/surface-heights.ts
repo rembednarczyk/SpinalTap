@@ -4,12 +4,13 @@
  * 0.5 m (12.11). Medians of the whole outline, yards and neighbours' eaves included, so the check
  * is apart from the import's correction, which takes the roof cells alone. The 55 buildings' middles
  * of the roof lie at +0.22 m (median) of it; Rybna 13 and two by Zaułek Panasa stood 8.7-11.4 m over.
+ * Rybna 13 from the later EVRF scan (`data/gugik/nmpt`, the curator's pass of 18.12, G-1565).
  */
 
 export const BUILDING_SURFACE: Readonly<Record<string, number>> = {
   w61102109: -6.2,
   w66293264: 7.9,
-  w66293276: 0.1, // Rybna 13: low roofs and a yard
+  w66293276: 11.9, // Rybna 13: one roof in the later EVRF scan, NMT + EVRF extract − 195.8 (G-1565); the KRON86 one had low roofs and a yard at 0.1
   w66293292: 3.7,
   w66293296: 7.1,
   w66293302: 8.8,
