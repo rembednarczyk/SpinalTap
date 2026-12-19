@@ -25,7 +25,7 @@ import { type Answer, type Flat, START_GAP, answerCall, flat, leaveBeat, nearest
 import { TRACK_GRACE } from "./ai/ganger-perception";
 import { securityKey } from "../world/reinforcements";
 import { tessenHuntCars } from "../world/tessen-squad";
-import { SEPARATION, afterHerCar, crewToHer, wayFrom } from "../world/police-pursuit";
+import { SEPARATION, afterHerCar, backReach, crewToHer, wayFrom } from "../world/police-pursuit";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -259,12 +259,13 @@ const release = (ctx: SimContext, u: PoliceUnit): void => {
  * that runs its way and has one (the lane nearest the kerb may be another route's, with no way to its
  * beat, PR #1477); null with none. Its beat, the lanes beside it and the search's reach are in the call's ring
  * (`TrafficRing.calls`, ADR-0115 B3c6d2, k1581 D4): over part of the tiles it reads the city's or names what is not loaded.
- * The search is cut by cost (`backCost`, k1608 W2): a lane with no way to the beat reads the ellipse round the two, no
- * further, and every way back on the map costs less, so it answers as uncut.
+ * The search is cut by cost (`backCost`, k1608 W2) and held within `backReach` of where it stands, in the call's ring
+ * (G-1662): a lane with no way to the beat reads no further, and every way back from a call lies within both, so it
+ * answers as uncut.
  */
 export const wayBack = (u: Pick<PoliceUnit, "unit" | "path">, here: Flat): LanePath | null => {
   const route = patrolBeats()[u.unit]!.route;
-  return wayFrom(u, here, { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s });
+  return wayFrom(u, here, { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s }, u.path.length, backReach());
 };
 
 /**
