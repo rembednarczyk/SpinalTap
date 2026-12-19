@@ -4682,16 +4682,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
-### G-1597 Mełgiewska/Andersa: trasy 102-104 stoją ponad 100 s przy końcu pasa, korek rozlewa się na trasę 93
-- Ważność: S3 · Zasięg: Mełgiewska/Andersa (2389; 293)
-- Opis: Już na origin/main (baza chopina-fix 5455c6df): trasy 102, 103 i 104 stoją przy końcu pasa ponad 100 s w każdej wersji; w ziarnach 1 i 5 korek blokuje trasę 93. Ziarno 5 ze strażnikiem apart (03cdd21d): stanie 404 wobec 48 na bazie, mechanizm niezbadany. Zgłoszenie weryfikatora G-1578 18.12, sondy scratchpad v-g1578-melg-*.
-- Status: w naprawie (gotowe na gałęzi fix/g1597-melgiewska 844dde38, weryfikator PRZYJĘTE 19.12; czeka na PR przy < 8 otwartych); wcześniej: w naprawie (glitch-fixer 19.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Runda 4 chopina-fix 18.12: Mełgiewska ziarno 3 stanie ok. 214 na każdej wersji, także przed G-1578.
-- Naprawa 19.12 (fix/g1597-melgiewska 844dde38): trzy przyczyny — koniec pasów Andersa bez kontynuacji (ontoLanes w traffic-merges.ts), wzajemne czekanie przy włączaniu (ustępujący przed bryłą nie zatrzymuje), drive() z opóźnieniem > RESYNC traktowane jak przed rozkładem. Postoje mediana 445 → 38 poj·s, najdłuższy 47 → 4 s. Test 32 s / 240 s; zmiana testu składu sieci tras do oceny. Weryfikator zlecony.
-- Weryfikator 19.12 PRZYJĘTE: dowód 14/14 (bez zmiany padają G-1597 i G-1458); sonda RESYNC 3 ziarna × 5 punktów: 3 Maja, Peowiaków/Kołłątaja, Krakowskie, Tysiąclecia identyczne co do bitu, Mełgiewska suma 150/38/124 → 40/36/105, zderzenia 0; złoty hash bez zmian. Uwaga: test składu sieci tras dla 3 tras z ontoLanes sprawdza tylko początek punktów — do zacieśnienia przy okazji.
-- weryfikator #1880: 87616c6e PRZYJĘTE, ce2469f5 PRZYJĘTE Z UWAGAMI (klincz G-1652), 753cf5cb PRZYJĘTE
-
 ### G-1598 e2e fpp-hands desktop przy limicie czasu już na main
 - Ważność: S4 · Zasięg: e2e (CI), spec fpp-hands desktop
 - Opis: Na main 5,9-7,0 min przy limicie 7,25 min (ok. 24 s na zrzut, kolejka GPU SwiftShadera). Każde zwolnienie sceny przy 1280x720 wywraca spec. Zgłoszenie agenta #1854 18.12, dane scratchpad g1121t-ci-*.txt.
@@ -4764,16 +4754,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - 19.12 użytkownik: znika tylko poza kadrem gracza (decyzje.md).
-
-### G-1614 Trolejbus włącza się w trasę 89 kończącą się w środku mapy
-- Ważność: S4 · Zasięg: Mełgiewska, trasa 89 (po scaleniu #1843)
-- Opis: Trasa 89, w którą włącza się trolejbus, kończy się w środku mapy bez kontynuacji. Nie badane. Znalezione przy G-1597.
-- Status: w naprawie (PRZYJĘTE, kurator PRZYJĘTE Z UWAGAMI; gałąź fix/g1597-melgiewska 84123767; PR przy <8); wcześniej: w PR (gałąź fix/g1597-melgiewska 97d3c330, weryfikacja); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
-- Pakiet właściciela: tools (osm-import)
-- Weryfikacja 19.12: PRZYJĘTE Z UWAGAMI. U1 (ucięty pas liczy own z pełnej długości, trolejbusy 14→15, 4 pojazdy co 131 m) i U2 (opis commita) do poprawki w tej gałęzi (g1614b-gates).
-- U1 i U2 poprawione 042874af (trolejbusy 14 jak przed, G-1597 359→123 poj·s); czeka na kuratora topografii i PR.
-- Kurator topografii 19.12: PRZYJĘTE Z UWAGAMI (T-429 = G-1630). scan:diff 7948 → 7948, orto 0 m²; poza Nabrzeżem tylko numeracja tras. Po scaleniu main przeliczyć tablice tras.
-- Po scaleniu main (b98f8cfa, 19.12): trolejbusy 14, Nabrzeże 6. Skan lane-dead-end pada (+2 klucze Andersa przy włączeniu w Mełgiewską, -4), już przed scaleniem (84123767): do poprawy kontroli przed PR (decyzja nocna).
 
 ### G-1615 Tysiąclecia (585,368): długie postoje aut także na main
 - Ważność: S3 · Zasięg: al. Tysiąclecia ok. (585,368)
