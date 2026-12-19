@@ -4850,7 +4850,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
 - Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.
-- Status: w naprawie (PRZYJĘTE, fix/g1595-seki-ready 09b1c398; czeka na PR przy <8); wcześniej: w naprawie (gotowe na gałęzi fix/g1595-seki-ready 09b1c398; czeka na weryfikatora i PR); wcześniej: w naprawie (glitch-fixer 19.12); wcześniej: potwierdzone
+- Status: w PR (#1877); wcześniej: w naprawie (PRZYJĘTE, fix/g1595-seki-ready 09b1c398; czeka na PR przy <8); wcześniej: w naprawie (gotowe na gałęzi fix/g1595-seki-ready 09b1c398; czeka na weryfikatora i PR); wcześniej: w naprawie (glitch-fixer 19.12); wcześniej: potwierdzone
 - Pakiet właściciela: app / e2e
 - Agent #1854 18.12: waitForGame (limit 60 s) pada lokalnie na main i wielu gałęziach, tytuł gotowy po 68-92 s przy obciążeniu (load do 45).
 - Naprawa 19.12: Babylon 9.32 po onReadyTimeoutDuration (domyślnie 2 min) czyści onReadyObservable, więc callback __seki.ready ginie. whenSceneReady (stage.ts) ustawia onReadyTimeoutDuration = 0. Test NullEngine pada bez poprawki; mutacje 2/2; bramki zielone; Chrome: bez poprawki ready=false przy gotowej scenie po 237 s, z poprawką ready w 146 s. Poboczne: waitForGame 60 s pada pod obciążeniem (wolny rozruch, G-1121); budżet glitch-shots 60 s + 40 s/miejsce ciasny przy load 20.
@@ -4972,6 +4972,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR (gałąź fix/g1597-melgiewska 97d3c330, weryfikacja); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 - Weryfikacja 19.12: PRZYJĘTE Z UWAGAMI. U1 (ucięty pas liczy own z pełnej długości, trolejbusy 14→15, 4 pojazdy co 131 m) i U2 (opis commita) do poprawki w tej gałęzi (g1614b-gates).
+- U1 i U2 poprawione 042874af (trolejbusy 14 jak przed, G-1597 359→123 poj·s); czeka na kuratora topografii i PR.
 
 ### G-1615 Tysiąclecia (585,368): długie postoje aut także na main
 - Ważność: S3 · Zasięg: al. Tysiąclecia ok. (585,368)
