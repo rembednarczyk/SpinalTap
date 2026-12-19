@@ -76,11 +76,13 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       expect(inSolid(slab, 5, 5.93, -1.2 + 0.005)).toBe(false);
     });
 
-    it("holds what `MeshSink.box` draws turned by 30 degrees, a touch in from its corners, and nothing a touch out", () => {
+    it("holds what `MeshSink.box` draws turned by 30 degrees, a touch in from its corners and faces, and nothing a touch out", () => {
       const turned: SolidBox = { ...slab, rotY: Math.PI / 6 };
       const sink = drawn([turned]);
-      for (let i = 0; i < sink.vertexCount; i++) {
-        const v = [0, 1, 2].map((k) => sink.positions[i * 3 + k]!);
+      const vertex = (i: number) => [0, 1, 2].map((k) => sink.positions[i * 3 + k]!);
+      // The corners, and the middles of the faces (four corners a quad).
+      const points = [...Array.from({ length: sink.vertexCount }, (_, i) => vertex(i)), ...Array.from({ length: sink.vertexCount / 4 }, (_, q) => [0, 1, 2].map((k) => [0, 1, 2, 3].reduce((a, j) => a + vertex(q * 4 + j)[k]!, 0) / 4))];
+      for (const v of points) {
         const at = (t: number) => [turned.c.x + (v[0]! - turned.c.x) * t, turned.c.y + (v[1]! - turned.c.y) * t, turned.c.z + (v[2]! - turned.c.z) * t] as const;
         expect(inSolid(turned, ...at(0.5))).toBe(true);
         expect(inSolid(turned, ...at(1.02))).toBe(false);
