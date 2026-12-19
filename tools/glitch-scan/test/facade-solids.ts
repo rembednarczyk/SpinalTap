@@ -1,4 +1,5 @@
 import { type StreetPropItem, doorLayout } from "../../../packages/core/src";
+import type { CityProps } from "../../../packages/engine/src/renderer/city-props";
 import { doorwayFrameBoxes } from "../../../packages/engine/src/renderer/mapcity/doorway-frame";
 import type { FacadeFrame } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { isLandmarkFrame } from "../../../packages/engine/src/renderer/mapcity/landmarks";
@@ -10,9 +11,11 @@ import { type Box2, type P2, boundsOf, offsetRing, pointInRing } from "../../../
 import { bake, placePoint, toWorld } from "../../../packages/engine/src/renderer/mapcity/prop-batch";
 import { nearModel } from "../../../packages/engine/src/renderer/mapcity/prop-models";
 import { doorSurroundBlocks } from "../../../packages/engine/src/renderer/mapcity/prop-door";
+import { bakeStreetModel } from "../../../packages/engine/src/renderer/mapcity/street-models";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { GAME_PROPS, WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
 import type { Finding } from "../src/map-coverage";
+import { scanProps } from "./patrol-mesh";
 import { type Plate, STEP, TOUCH, type TrimShell, cityTrim, flatPlates, mapSignPlates, neonPlate, samples } from "./sign-cornice";
 
 /**
@@ -142,14 +145,18 @@ export const platesInSolids = (plates: readonly Plate[], boxes: readonly SolidBo
 /** The furniture of the map hung on walls (ADR-0058): wall lanterns, cameras, street and house plates, hanging baskets. */
 export const WALL_FURNITURE: ReadonlySet<string> = new Set(["lamp-wall-lantern", "cctv", "street-plate", "house-plate", "hanging-basket"]);
 
-/** The wall furniture's pieces, each as its near procedural model baked at its place (as the prop blocks bake it, the high quality). */
-export const wallFurniturePieces = (items: readonly StreetPropItem[]): Piece[] =>
+/**
+ * The wall furniture's pieces, each baked at its place as the prop blocks bake it on the high
+ * quality: a kind's model of the props files where it has one (`bakeStreetModel`: the cameras on
+ * their masts, G-1680), its near procedural model without the files or a model.
+ */
+export const wallFurniturePieces = (items: readonly StreetPropItem[], props: CityProps | null = null): Piece[] =>
   toWorld(
     items.filter((i) => WALL_FURNITURE.has(i.prop)),
     { x: 0, y: 0, z: 0 },
   ).map((p) => {
     const sink = new MeshSink();
-    bake(sink, nearModel(p.prop, p.shape, "high"), p);
+    if (!(props && bakeStreetModel(sink, props, p))) bake(sink, nearModel(p.prop, p.shape, "high"), p);
     const points = meshPoints(sink);
     const mid = [0, 1, 2].map((k) => points.reduce((a, q) => a + q[k]!, 0) / Math.max(1, points.length)) as [number, number, number];
     return { what: `${p.prop} ${p.x.toFixed(1)},${p.z.toFixed(1)}`, mid, points };
@@ -166,9 +173,9 @@ export const doorFrameSolids = (doors: readonly StreetPropItem[]): SolidBox[] =>
     ),
   );
 
-/** The surrounds of the game's doorways (G-270) round the openings of the frames. */
+/** The surrounds of the game's doorways (G-270) round the openings of the frames, a canopy's too (`planNearFrames` draws them on every building but a landmark). */
 export const doorwayFrameSolids = (frames: readonly FacadeFrame[], name: (i: number) => string): SolidBox[] =>
-  frames.flatMap((f, i) => (isLandmarkFrame(f) || f.b.canopy ? [] : doorwayFrameBoxes(f).map((b) => ({ ...b, building: name(i), part: `doorway ${b.part}` }))));
+  frames.flatMap((f, i) => (isLandmarkFrame(f) ? [] : doorwayFrameBoxes(f).map((b) => ({ ...b, building: name(i), part: `doorway ${b.part}` }))));
 
 /** The balconies over the landmarks' porticoes (ADR-0062: Nowy Ratusz, the Archikatedra's terrace). */
 export const balconySolids = (frames: readonly FacadeFrame[], name: (i: number) => string): SolidBox[] =>
@@ -192,7 +199,7 @@ export const facadePlates = (): Piece[] => {
 };
 
 let furniture: Piece[] | undefined;
-const wallFurniture = (): Piece[] => (furniture ??= wallFurniturePieces(Object.values(WORLD_STREET_PROPS).flat()));
+const wallFurniture = (): Piece[] => (furniture ??= wallFurniturePieces(Object.values(WORLD_STREET_PROPS).flat(), scanProps()));
 
 const near = (x: number, z: number) => `${x.toFixed(0)},${z.toFixed(0)}`;
 
