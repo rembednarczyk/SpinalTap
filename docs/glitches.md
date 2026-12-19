@@ -5108,19 +5108,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1646 Strażnik bodiesMeet w standsForBody bez testu: mutacja „każdy stojący pojazd innego pasa” przeżywa testy ruchu
 - Ważność: S4 · Zasięg: packages/sim traffic-system.ts:283 (G-1458, G-1597, G-1640)
 - Opis: Weryfikator G-1640: zastąpienie standsForBody przez o.vehicle.v === 0 przeżywa 26 plików testów ruchu i hash; reguła onItsWay łapie stojący pojazd na drodze patrzącego, więc żaden test nie odróżnia warunku. Potrzebny test, w którym stojący pojazd innego pasa nie ustępuje patrzącemu.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1647 Najazd dwóch aut trasy Grafa > rondo > Mełgiewska przy (2378; 322) po tablicach G-1630
 - Ważność: S3 · Zasięg: łuk Andersa / Mełgiewska, nabrzeze (2378; 322)
 - Opis: Weryfikator G-1640/G-1630 (sonda drive, ziarno 8, t 54,4 s): auto najeżdża przy 0,93 m/s na stojące auto tej samej trasy. Na bazie 6eea4c13 nie ma; identyczne z samym G-1630 (bez G-1640), więc skutek zmiany tablic. Dane: scratchpad v-g1640-sonda-s8.txt.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1648 Zderzenie na łuku Andersa (2369; 318) w ziarnie 4 na bazie #1880
 - Ważność: S3 · Zasięg: łuk Andersa przed Mełgiewską, nabrzeze (2369; 318)
 - Opis: Weryfikator G-1640 (sonda drive 60 s, ziarna 1–8): zderzenie brył w ziarnie 4 jest już na 6eea4c13 (#1880), także z G-1640. Dane: scratchpad v-g1640-sonda-base.txt.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
