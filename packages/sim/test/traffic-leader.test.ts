@@ -110,7 +110,9 @@ describe("a trolleybus and a van of the lane beside it on Andersa's bend (G-1640
     const seed = 3;
     const sim = Simulation.create({ seed, crowd: "high" });
     const now = Math.floor((sim.clock.seconds % 86400) / 60);
-    sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+    // At 8:26 the wait sets the bus (index 0) on its timetable right where it stood, and it and the van (index 2) come
+    // by in under 3 s: from 8:00 the same two took 29 s of the street's driving to get there (a game minute is a real second).
+    sim.enqueue({ type: "wait", minutes: (hm(8) + 26 - now + 1440) % 1440 });
     sim.step();
     teleportPlayer(sim, ground(2401, 257), 0);
     let pair: [Car, Car] | null = null;
