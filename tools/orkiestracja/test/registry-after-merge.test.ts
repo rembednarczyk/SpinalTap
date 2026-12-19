@@ -2,7 +2,7 @@ import { chmodSync, existsSync, readdirSync, readFileSync, realpathSync, writeFi
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { calls, git, HERE, run, write, type Run } from "./pomoc.ts";
-import { cleanup, type Fx, green, pushed, STOPKA } from "./repo.ts";
+import { cleanup, type Fx, green, mainCommit, pushed, STOPKA } from "./repo.ts";
 
 /**
  * `registry-commit.sh` and `after-merge.sh` (ADR-0122 P23, P24) on the throwaway repositories of `repo.ts`: a
@@ -133,9 +133,11 @@ const github = (fx: Rx, open: Array<[number, string]>, files: string[]): void =>
 };
 
 describe("after-merge.sh", () => {
-  it("merges, archives the PR's glitches in the registry and lists the map's open PRs with a handoff command", () => {
+  it("merges, archives the PR's glitches in the registry and names the open PRs sharing its files, sending them no main", () => {
     const fx = registry();
-    github(fx, [[42, "ten"], [50, "Etap 2: „dół”"], [51, "Inny"]], ["docs/a.md", "packages/sim/src/b.ts"]);
+    github(fx, [[42, "ten"], [50, "Etap 2: „dół”"], [51, "Inny"], [52, "Obok"]], ["docs/a.md", "packages/sim/src/b.ts"]);
+    writeFileSync(join(fx.stub, "files-51.json"), JSON.stringify([{ filename: "docs/a.md" }, { filename: "x" }]));
+    writeFileSync(join(fx.stub, "files-52.json"), JSON.stringify([{ filename: "y" }]));
     const map = join(fx.root, "mapa.txt");
     writeFileSync(map, "# PR|worktree|opis\n50|agent-a|opis-50.md\n51 | /abs/wt | /abs/opis.md\n42|wt-x|o.md\n60|agent-c|c.md\n");
     const f = join(fx.root, "stopka.txt");
@@ -146,11 +148,9 @@ describe("after-merge.sh", () => {
     const regHead = git(fx.reg, "rev-parse", "HEAD");
     const work = realpathSync(fx.work);
     expect(lines).toEqual([
-      expect.stringMatching(/^merge-pr: PR #42 scalony squash/),
+      expect.stringMatching(/^merge-pr: PR #42 scalony squash.*; mapy: #42 usunięty z mapa\.txt$/),
       `after-merge: rejestr G-1460 G-1459: ${regHead} G-1471`,
-      "after-merge: PR #42 dotykał packages/; main do 2 otwartych PR-ów z mapy (komendy)",
-      `  #50: pnpm handoff --stopka ${f} ${work}/.claude/worktrees/agent-a 'Etap 2: „dół”' ${fx.root}/opis-50.md`,
-      `  #51: pnpm handoff --stopka ${f} /abs/wt Inny /abs/opis.md`,
+      "after-merge: wspólne pliki ze scalonym #42: #50 (2), #51 (1); main dostaną przy swoim scaleniu (kod 4)",
     ]);
     expect(readFileSync(join(fx.reg, "docs/glitches-archiwum.md"), "utf8")).toBe("G-1470 stary\nG-1460 naprawione (#42)\nG-1459 naprawione (#42)\n");
     expect(git(fx.reg, "log", "-1", "--format=%s")).toBe("docs(rejestr): archiwum G-1460 G-1459 po #42");
@@ -159,12 +159,17 @@ describe("after-merge.sh", () => {
       "PUT repos/wlasciciel/repo/pulls/42/merge",
       "GET repos/wlasciciel/repo/pulls/42/files?per_page=100&page=1",
       "GET repos/wlasciciel/repo/pulls?state=open&per_page=100",
+      "GET repos/wlasciciel/repo/pulls/50/files?per_page=100&page=1",
+      "GET repos/wlasciciel/repo/pulls/51/files?per_page=100&page=1",
+      "GET repos/wlasciciel/repo/pulls/52/files?per_page=100&page=1",
     ]);
+    expect(work).toBe(realpathSync(fx.work));
   });
 
-  it("needs no refresh after a PR without packages/; refuses G-NNN without a registry before merging", () => {
+  it("prints no line of shared files when no open PR shares one; refuses G-NNN without a registry before merging", () => {
     const fx = registry();
     github(fx, [[50, "x"]], ["docs/a.md", "tools/x.sh"]);
+    writeFileSync(join(fx.stub, "files-50.json"), JSON.stringify([{ filename: "docs/b.md" }]));
     const bad = after(fx, ["42", "G-1460"]);
     expect(bad.status).toBe(2);
     expect(bad.stderr).toContain("bez --registry");
@@ -173,8 +178,8 @@ describe("after-merge.sh", () => {
     writeFileSync(map, "50|agent-a|o.md\n");
     const r = after(fx, ["--map", map, "42"]);
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout.trimEnd().split("\n")[1]).toBe("after-merge: PR #42 nie dotykał packages/, main do innych PR-ów niepotrzebny");
-    expect(calls(fx).some((x) => x.ep.includes("state=open"))).toBe(false);
+    expect(r.stdout.trimEnd().split("\n")).toEqual([expect.stringMatching(/^merge-pr: PR #42 scalony squash/)]);
+    expect(calls(fx).some((x) => x.m === "POST")).toBe(false);
   });
 
   it("stops with merge-pr's code when CI is red, touching neither the registry nor other PRs", () => {
@@ -185,7 +190,7 @@ describe("after-merge.sh", () => {
     expect(readFileSync(join(fx.reg, "docs/glitches-archiwum.md"), "utf8")).toBe("G-1470 stary\n");
   });
 
-  it("--refresh hands each open PR of the map off, and reports one that fails with code 8", () => {
+  it("--refresh=<list> hands each listed PR off, and reports one that fails with code 8", () => {
     const fx = registry();
     const wt2 = join(fx.root, "wt-y");
     git(fx.work, "worktree", "add", "-q", "-b", "feat/y", wt2, "origin/main");
@@ -196,27 +201,28 @@ describe("after-merge.sh", () => {
     writeFileSync(join(fx.stub, "list.json"), JSON.stringify([{ number: 50 }]));
     const map = join(fx.root, "mapa.txt");
     writeFileSync(map, `50|${wt2}|${fx.body}\n51|${join(fx.root, "brak")}|${fx.body}`);
-    const r = after(fx, ["--refresh", "--map", map, "42", fx.wt]);
+    const r = after(fx, ["--refresh=50,51", "--map", map, "42", fx.wt]);
     expect(r.status).toBe(8);
     const lines = r.stdout.trimEnd().split("\n");
-    expect(lines[1]).toBe("after-merge: PR #42 dotykał packages/; main do 2 otwartych PR-ów z mapy (odświeżam)");
-    expect(lines[2]).toBe(`  #50: handoff: PR #50 sha ${git(wt2, "rev-parse", "HEAD")} gałąź feat/y (PR istniejący; scalenie main: nie trzeba; indeks: bez zmian)`);
-    expect(lines[3]).toMatch(/^ {2}#51: BŁĄD kod 2: handoff: brak worktree /);
+    expect(lines[2]).toBe("after-merge: main do 2 PR-ów z --refresh");
+    expect(lines[3]).toBe(`  #50: handoff: PR #50 sha ${git(wt2, "rev-parse", "HEAD")} gałąź feat/y (PR istniejący; scalenie main: nie trzeba; indeks: bez zmian)`);
+    expect(lines[4]).toMatch(/^ {2}#51: BŁĄD kod 2: handoff: brak worktree /);
     expect(git(fx.origin, "rev-parse", "refs/heads/feat/y")).toBe(git(wt2, "rev-parse", "HEAD"));
   });
 
-  it("keeps the output to 10 lines however many PRs the map holds", () => {
+  it("keeps the output to 10 lines however many PRs --refresh lists", () => {
     const fx = registry();
     const open: Array<[number, string]> = Array.from({ length: 12 }, (_, i) => [100 + i, `PR ${i}`]);
     github(fx, open, ["packages/app/src/x.ts"]);
     const map = join(fx.root, "mapa.txt");
     writeFileSync(map, open.map(([n]) => `${n}|agent-${n}|o-${n}.md`).join("\n"));
-    const r = after(fx, ["--refresh-limit", "0", "--map", map, "42"]);
+    const r = after(fx, ["--dry-run", `--refresh=${open.map(([n]) => n).join(",")}`, "--map", map, "42"]);
     expect(r.status, r.stderr).toBe(0);
     const lines = r.stdout.trimEnd().split("\n");
     expect(lines).toHaveLength(10);
-    expect(lines[2]).toMatch(/^ {2}#100: pnpm handoff /);
-    expect(lines[9]).toBe(`  … i jeszcze 5 (pełna lista: ${map})`);
+    expect(lines[2]).toBe("after-merge: main do 12 PR-ów z --refresh ([dry-run] komendy)");
+    expect(lines[3]).toMatch(/^ {2}#100: \[dry-run\] pnpm handoff /);
+    expect(lines[9]).toBe("  … i jeszcze 6");
   });
 
   it("answers --help without touching anything", () => {
@@ -238,7 +244,7 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ ...pr, title: "fix: coś (G-1460, G-99)", body: "Zamyka G-1459 i G-1460.\n\n## Dowód\nG-1458" }));
   };
 
-  it("archives the PR's glitches found in the registry, drops the PR from every map and lists both maps' PRs", () => {
+  it("archives the PR's glitches found in the registry and drops the PR from every map", () => {
     const fx = registry();
     titled(fx);
     github(fx, [[42, "ten"], [50, "Pięćdziesiąt"], [51, "Pięćdziesiąt jeden"], [52, "c"], [53, "d"]], ["packages/sim/src/b.ts"]);
@@ -251,10 +257,7 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     expect(r.stdout.trimEnd().split("\n")).toEqual([
       expect.stringMatching(/^merge-pr: PR #42 scalony squash.*; mapy: #42 usunięty z m1\.txt m2\.txt$/),
       `after-merge: rejestr G-1460 G-1459 (z PR-a; nie ma w docs/glitches.md: G-99): ${regHead} G-1471`,
-      "after-merge: PR #42 dotykał packages/; main do 3 otwartych PR-ów z map (2) (komendy; limit 3, bez main: #53)",
-      "  #50: pnpm handoff /abs/a 'Pięćdziesiąt' /abs/a.md",
-      "  #51: pnpm handoff /abs/b 'Pięćdziesiąt jeden' /abs/b.md",
-      "  #52: pnpm handoff /abs/c c /abs/c.md",
+      "after-merge: wspólne pliki ze scalonym #42: #50 (1), #51 (1), #52 (1), #53 (1); main dostaną przy swoim scaleniu (kod 4)",
       expect.stringMatching(new RegExp(`^after-merge: tablica: \\d+ zapisów w 1 batch\\(ach\\): ${fx.root}/tablica/board-batch-1\\.json; po każdym udanym: pnpm board confirm$`)),
     ]);
     expect(r.stderr).toContain("after-merge: noc: pominięto (tryb nocny wyłączony)");
@@ -301,7 +304,8 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     expect(d[1]).toMatch(/^after-merge: \[dry-run\] w .*: rej\.py g-archive G-1460 G-1459 42 \(z PR-a; nie ma w docs\/glitches\.md: G-99\), registry-commit$/);
     expect(d[2]).toBe("after-merge: [dry-run] noc: pnpm night --log 'Scalone #42 (G-1460, G-1459)'");
     expect(d[3]).toMatch(/^after-merge: state: \[dry-run\] .*stan-dziennik\.md \+= - \d\d\.\d\d \d\d:\d\d Scalone #42 \(G-1460, G-1459\)$/);
-    expect(d[5]).toMatch(new RegExp(`^after-merge: \\[dry-run\\] tablica: \\d+ zapisów w 1 batch\\(ach\\): \\S+/board-batch-1\\.json \\(kopia stanu; ${e.BOARD_STATE} nietknięty\\)`));
+    expect(d).toHaveLength(5);
+    expect(d[4]).toMatch(new RegExp(`^after-merge: \\[dry-run\\] tablica: \\d+ zapisów w 1 batch\\(ach\\): \\S+/board-batch-1\\.json \\(kopia stanu; ${e.BOARD_STATE} nietknięty\\)`));
     expect(readFileSync(map, "utf8")).toBe("42|wt-x|o.md\n");
     expect(readFileSync(e.NIGHT_LOG, "utf8")).toBe("# Dziennik nocy\n");
     expect(readFileSync(e.ORKIESTRACJA_DZIENNIK, "utf8")).toBe("# Dziennik\n");
@@ -311,12 +315,33 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     expect(r.status, r.stderr).toBe(0);
     const lines = r.stdout.trimEnd().split("\n");
     expect(lines[2]).toBe("after-merge: noc: dopisano „Scalone #42 (G-1460, G-1459)”");
-    expect(lines[5]).toMatch(new RegExp(`^after-merge: tablica: \\d+ zapisów w 1 batch\\(ach\\): ${realpathSync(outDir)}/board-batch-1\\.json; po każdym udanym: pnpm board confirm$`));
+    expect(lines[4]).toMatch(new RegExp(`^after-merge: tablica: \\d+ zapisów w 1 batch\\(ach\\): ${realpathSync(outDir)}/board-batch-1\\.json; po każdym udanym: pnpm board confirm$`));
     const batch = JSON.parse(readFileSync(join(outDir, "board-batch-1.json"), "utf8")) as Array<{ doc_id: string }>;
     expect(batch.map((w) => w.doc_id)).toContain("g07");
     expect(existsSync(join(e.BOARD_STATE, "plan.json"))).toBe(true);
     expect(readFileSync(e.NIGHT_LOG, "utf8")).toMatch(/^# Dziennik nocy\n- .* UTC Scalone #42 \(G-1460, G-1459\)\n$/);
     expect(readFileSync(e.ORKIESTRACJA_DZIENNIK, "utf8")).toMatch(/^# Dziennik\n- \d\d\.\d\d \d\d:\d\d Scalone #42 \(G-1460, G-1459\)\n$/);
     expect(readFileSync(map, "utf8")).toBe("");
+  });
+
+  it("--refresh on merge-pr's code 4 hands main into the PR itself and stops with 4, merging nothing", () => {
+    const fx = registry();
+    github(fx, [[42, "Etap"]], ["packages/sim/src/b.ts"]);
+    writeFileSync(join(fx.stub, "list.json"), JSON.stringify([{ number: 42 }]));
+    mainCommit(fx, "packages/sim/test/determinism.test.ts", "zmiana\n");
+    const map = join(fx.root, "m.txt");
+    writeFileSync(map, `42|${fx.wt}|${fx.body}\n`);
+    const plain = after(fx, ["--map", map, "42"]);
+    expect(plain.status).toBe(4);
+    expect(plain.stdout).toBe("");
+    const r = after(fx, ["--refresh", "--map", map, "42"]);
+    expect(r.status, r.stderr).toBe(4);
+    const lines = r.stdout.trimEnd().split("\n");
+    expect(lines[0]).toBe("after-merge: merge-pr kod 4, main do #42 (--refresh); po zielonym CI ponów after-merge");
+    expect(lines[1]).toMatch(/^ {2}#42: handoff: PR #42 sha [0-9a-f]{40} gałąź feat\/x \(PR istniejący; scalenie main: tak; /);
+    expect(r.stderr).toContain("PR #42 nie scalony: dostał main, czeka na CI");
+    expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
+    expect(git(fx.origin, "rev-parse", "refs/heads/feat/x")).toBe(git(fx.wt, "rev-parse", "HEAD"));
+    expect(readFileSync(map, "utf8")).toBe(`42|${fx.wt}|${fx.body}\n`);
   });
 });

@@ -2,24 +2,24 @@
 # Wszystko po zielonym CI i werdykcie weryfikatora jednym poleceniem (ADR-0122, zmiana 17.12, P24), dla orkiestratora.
 # Działa w repo bieżącego katalogu (checkout orkiestratora).
 #
-#   tools/orkiestracja/after-merge.sh [--dry-run] [--refresh] [--refresh-limit N] [--registry <worktree rejestru>]
+#   tools/orkiestracja/after-merge.sh [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree rejestru>]
 #     [--map <plik>]... [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>]
 #     <PR> [<worktree agenta>...] [G-NNN...]
 #
-# Kroki (zmiana 19.12: auto-G, kilka map, noc, dziennik stanu, tablica, limit rozsyłki):
+# Kroki (zmiana 19.12: auto-G, kilka map, noc, dziennik stanu, tablica, main do PR-ów tylko na żądanie):
 #  0. bez podanych G-NNN, z --registry i bez --no-auto-g: G-NNN z tytułu PR-a i z jego opisu do pierwszego
 #     nagłówka „## ” (jak refresh-board.py), tylko te, które mają wpis „### G-NNN” w <registry>/docs/glitches.md;
-#  1. `merge-pr.sh <PR> <worktree...>`; jego kod błędu kończy skrypt;
+#  1. `merge-pr.sh <PR> <worktree...>`; jego kod błędu kończy skrypt; kod 4 (main zmienił wspólne albo wrażliwe
+#     pliki) z --refresh: `handoff.sh` tego PR-a (worktree i opis z mapy) i kod 4, PR czeka na nowe CI;
 #  2. każda mapa (--map, kilka razy) traci linię `<PR>|…` scalonego PR-a;
 #  3. G-NNN: w worktree rejestru `rej.py g-archive G-NNN <PR>` dla każdego, potem `registry-commit.sh`
 #     („docs(rejestr): archiwum G-… po #<PR>”, --stan przekazany dalej);
 #  4. `night.sh --log "Scalone #<PR> (G-…)"`, gdy `night.sh --status` mówi „night: włączony” (inaczej linia
 #     „pominięto” na stderr); z --journal ta sama linia przez `state.sh --journal` do dziennika stanu;
-#  5. pliki scalonego PR-a (`gh api …/pulls/<PR>/files`, strony po 100): gdy któryś leży w packages/, otwarte
-#     PR-y z map (linie `PR|worktree|plik-opisu.md`, kolejność map = kolejność scalania; worktree względem
-#     <główny worktree>/.claude/worktrees, opis względem katalogu mapy) dostają main, tylko pierwsze
-#     --refresh-limit (3, reguła użytkownika 18.12; 0 = wszystkie): bez --refresh lista gotowych komend
-#     `pnpm handoff`, z --refresh `handoff.sh` dla każdego i jego linia wyniku;
+#  5. bez rozsyłki main (decyzja użytkownika 19.12): najwyżej jedna linia z otwartymi PR-ami, które dzielą pliki
+#     ze scalonym (`gh api …/pulls/<n>/files` każdego, strony po 100), jako informacja; --refresh=<PR,PR…>:
+#     `handoff.sh` każdego z listy (worktree i opis z map: linie `PR|worktree|plik-opisu.md`, worktree względem
+#     <główny worktree>/.claude/worktrees, opis względem katalogu mapy), z --dry-run tylko komendy;
 #  6. --board: `refresh-board.py --registry <registry> plan`; batche zapisów idą do plików board-batch-<i>.json
 #     w --out albo w katalogu stanu tablicy (BOARD_STATE, /root/.claude/tablica).
 # night.sh, state.sh i refresh-board.py z tego katalogu (repo), nie z worktree rejestru.
@@ -33,15 +33,15 @@ set -euo pipefail
 case " $* " in *" --help "*)
   cat <<'POMOC'
 Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
-Użycie: pnpm after-merge [--dry-run] [--refresh] [--refresh-limit N] [--registry <worktree>] [--map <plik>]...
+Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
   [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>] <PR> [<worktree>...] [G-NNN...]
 Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z tytułu i opisu PR-a do pierwszego „## ”, obecne
   w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo ORKIESTRACJA_STOPKA);
-  --map (można kilka): linie „PR|worktree|plik-opisu.md” w kolejności scalania, scalony PR znika z każdej.
+  --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
 Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
-  linia dziennika (pnpm state), przy packages/ pierwsze --refresh-limit (3; 0 = wszystkie) PR-y z map z komendą
-  „pnpm handoff …” (z --refresh: wykonany), z --board liczba zapisów tablicy i plik batcha JSON (pnpm board).
-  --dry-run nic poza merge-pr --dry-run nie zmienia. Przy błędzie na stderr „zostało: <kroki>”.
+  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach (bez rozsyłki main), z --board
+  liczba zapisów tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
+  main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
   9 noc, dziennik albo tablica.
 POMOC
@@ -61,16 +61,19 @@ q() {
   if [[ "$1" =~ ^[A-Za-z0-9_./:@%+=,-]+$ ]]; then printf '%s' "$1"; else printf "'%s'" "${1//\'/\'\\\'\'}"; fi
 }
 
-DRY_RUN=0 REFRESH=0 LIMIT_REFRESH=3 AUTO_G=1 BOARD=0 JOURNAL=0 registry="" stopka_file="" stan="" pr="" outdir=""
+DRY_RUN=0 REFRESH=0 refresh_prs=() AUTO_G=1 BOARD=0 JOURNAL=0 registry="" stopka_file="" stan="" pr="" outdir=""
 maps=() wts=() gs=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
     --refresh) REFRESH=1 ;;
+    --refresh=*)
+      REFRESH=1
+      IFS=, read -r -a refresh_prs <<<"${1#--refresh=}"
+      for n in "${refresh_prs[@]}"; do [[ "$n" =~ ^[0-9]+$ ]] || zly "--refresh=<PR,PR…> wymaga numerów, nie $n"; done ;;
     --no-auto-g) AUTO_G=0 ;;
     --board) BOARD=1 ;;
     --journal) JOURNAL=1 ;;
-    --refresh-limit) [[ "${2:-}" =~ ^[0-9]+$ ]] || zly "--refresh-limit wymaga liczby"; LIMIT_REFRESH=$2; shift ;;
     --registry) [ -d "${2:-}" ] || zly "--registry wymaga katalogu"; registry=$(cd "$2" && pwd); shift ;;
     --map) [ -f "${2:-}" ] || zly "--map wymaga pliku"; maps+=("$(abs "$2")"); shift ;;
     --stopka) [ -f "${2:-}" ] || zly "--stopka wymaga pliku"; stopka_file=$(abs "$2"); shift ;;
@@ -114,6 +117,43 @@ stop() {
   exit "$code"
 }
 
+main_wt=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+# Worktree and description of PR $1 from the first map that lists it (TSV), code 1 when none does.
+map_entry() {
+  local map n w d
+  for map in "${maps[@]}"; do
+    while IFS='|' read -r n w d || [ -n "$n" ]; do
+      n=${n//[[:space:]]/}
+      [ "$n" = "$1" ] || continue
+      w=$(trim "$w") d=$(trim "$d")
+      [[ "$w" = /* ]] || w="$main_wt/.claude/worktrees/$w"
+      [[ "$d" = /* ]] || d="$(dirname -- "$map")/$d"
+      printf '%s\t%s\n' "$w" "$d"
+      return 0
+    done <"$map"
+  done
+  return 1
+}
+hopts=()
+[ -z "$stopka_file" ] || hopts+=(--stopka "$stopka_file")
+# Main into PR $1 titled $2: `handoff.sh` (with --dry-run only its command); its line in $hline, its code in $hrc.
+refresh_one() {
+  local n=$1 t=$2 e w d err res
+  hrc=0
+  if ! e=$(map_entry "$n"); then hrc=2; hline="  #$n: BŁĄD: nie ma go w mapach (--map)"; return; fi
+  IFS=$'\t' read -r w d <<<"$e"
+  if [ "$DRY_RUN" = 1 ]; then
+    hline="  #$n: [dry-run] pnpm handoff$( [ -z "$stopka_file" ] || printf ' --stopka %s' "$(q "$stopka_file")") $(q "$w") $(q "$t") $(q "$d")"
+    return
+  fi
+  err=$(mktemp "${TMPDIR:-/tmp}/after-merge.XXXXXX")
+  if res=$(bash "$DIR/handoff.sh" "${hopts[@]}" "$w" "$t" "$d" 2>"$err"); then hline="  #$n: $res"; else
+    hrc=$?
+    hline="  #$n: BŁĄD kod $hrc: $(grep . "$err" | head -n 1)"
+  fi
+  rm -f "$err"
+}
+
 # 0. G-NNN z tytułu i pierwszej sekcji opisu PR-a.
 auto="" skipped=()
 if [ "${#gs[@]}" = 0 ] && [ -n "$registry" ] && [ "$AUTO_G" = 1 ]; then
@@ -135,6 +175,14 @@ mopts=()
 [ "$DRY_RUN" = 0 ] || mopts+=(--dry-run)
 rc=0
 line=$(bash "$DIR/merge-pr.sh" "${mopts[@]}" "$pr" "${wts[@]}") || rc=$?
+if [ "$rc" = 4 ] && [ "$REFRESH" = 1 ]; then
+  # Main changed shared or sensitive files: main into this PR only now, when its merge needs it (19.12).
+  title=$(timeout 60 gh api "repos/$repo/pulls/$pr" --jq .title) || stop 6 "gh api nie odczytał tytułu PR-a #$pr"
+  refresh_one "$pr" "$title"
+  out+=("after-merge: merge-pr kod 4, main do #$pr (--refresh); po zielonym CI ponów after-merge" "$hline")
+  [ "$hrc" = 0 ] || stop 8 "handoff #$pr padł"
+  stop 4 "PR #$pr nie scalony: dostał main, czeka na CI"
+fi
 [ "$rc" = 0 ] || stop "$rc" "merge-pr skończył kodem $rc"
 zrobione scalenie
 
@@ -200,78 +248,47 @@ if [ "$JOURNAL" = 1 ]; then
 fi
 zrobione dziennik
 
-# 5. Czy scalony PR dotykał packages/.
-pkgs=0 page=1
-while :; do
-  files=$(timeout 60 gh api "repos/$repo/pulls/$pr/files?per_page=100&page=$page" --jq '.[].filename') ||
-    stop 6 "gh api nie odczytał plików PR-a #$pr"
-  ! grep -q '^packages/' <<<"$files" || pkgs=1
-  [ "$(grep -c . <<<"$files" || true)" -ge 100 ] || break
-  page=$((page + 1))
-done
-
-# Otwarte PR-y z map do odświeżenia main.
-todo=() seen=" "
-if [ "$pkgs" = 0 ]; then
-  out+=("after-merge: PR #$pr nie dotykał packages/, main do innych PR-ów niepotrzebny")
-elif [ "${#maps[@]}" = 0 ]; then
-  out+=("after-merge: PR #$pr dotykał packages/; bez --map nie wypiszę PR-ów do odświeżenia")
-else
-  open=$(timeout 60 gh api "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | [(.number | tostring), .title] | @tsv') ||
-    stop 6 "gh api nie odczytał otwartych PR-ów"
-  main_wt=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-  for map in "${maps[@]}"; do
-    mapdir=$(dirname -- "$map")
-    while IFS='|' read -r n w d || [ -n "$n" ]; do
-      n=${n//[[:space:]]/} w=$(trim "$w") d=$(trim "$d")
-      [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != "$pr" ] && [[ "$seen" != *" $n "* ]] || continue
-      t=$(awk -F'\t' -v n="$n" '$1 == n { print "+" $2; exit }' <<<"$open")
-      [ -n "$t" ] || continue
-      seen+="$n "
-      [[ "$w" = /* ]] || w="$main_wt/.claude/worktrees/$w"
-      [[ "$d" = /* ]] || d="$mapdir/$d"
-      todo+=("$n"$'\t'"$w"$'\t'"$d"$'\t'"${t#+}")
-    done <"$map"
+# 5. Main do innych PR-ów tylko na żądanie (decyzja użytkownika 19.12, bez rozsyłki po scaleniu); informacja:
+# otwarte PR-y, które dzielą pliki ze scalonym (main dostaną przy swoim scaleniu, gdy merge-pr da kod 4).
+pr_files() {
+  local page=1 f
+  while :; do
+    f=$(timeout 60 gh api "repos/$repo/pulls/$1/files?per_page=100&page=$page" --jq '.[].filename' </dev/null) || return 1
+    [ -z "$f" ] || printf '%s\n' "$f"
+    [ "$(grep -c . <<<"$f" || true)" -ge 100 ] || return 0
+    page=$((page + 1))
   done
-  over=()
-  if [ "$LIMIT_REFRESH" -gt 0 ] && [ "${#todo[@]}" -gt "$LIMIT_REFRESH" ]; then
-    for x in "${todo[@]:$LIMIT_REFRESH}"; do over+=("#${x%%$'\t'*}"); done
-    todo=("${todo[@]:0:$LIMIT_REFRESH}")
-  fi
-  how="komendy"
-  [ "$REFRESH" = 0 ] || how="odświeżam"
-  [ "$DRY_RUN" = 0 ] || [ "$REFRESH" = 0 ] || how="[dry-run] bez odświeżania"
-  src="z mapy"
-  [ "${#maps[@]}" = 1 ] || src="z map (${#maps[@]})"
-  [ "${#over[@]}" = 0 ] || how+="; limit $LIMIT_REFRESH, bez main: ${over[*]}"
-  out+=("after-merge: PR #$pr dotykał packages/; main do ${#todo[@]} otwartych PR-ów $src ($how)")
-fi
+}
+files=$(pr_files "$pr") || stop 6 "gh api nie odczytał plików PR-a #$pr"
+open=$(timeout 60 gh api "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | [(.number | tostring), .title] | @tsv') ||
+  stop 6 "gh api nie odczytał otwartych PR-ów"
+shared=()
+while IFS=$'\t' read -r n t; do
+  [ -n "$n" ] && [ "$n" != "$pr" ] || continue
+  of=$(pr_files "$n") || stop 6 "gh api nie odczytał plików PR-a #$n"
+  k=$(comm -12 <(sort -u <<<"$files") <(sort -u <<<"$of") | grep -c . || true)
+  [ "$k" = 0 ] || shared+=("#$n ($k)")
+done <<<"$open"
+[ "${#shared[@]}" = 0 ] || out+=("after-merge: wspólne pliki ze scalonym #$pr: $(printf '%s, ' "${shared[@]}" | sed 's/, $//'); main dostaną przy swoim scaleniu (kod 4)")
 
-hopts=()
-[ -z "$stopka_file" ] || hopts+=(--stopka "$stopka_file")
 failed=0 lines=()
-for x in "${todo[@]}"; do
-  IFS=$'\t' read -r n w d t <<<"$x"
-  if [ "$REFRESH" = 1 ] && [ "$DRY_RUN" = 0 ]; then
-    err=$(mktemp "${TMPDIR:-/tmp}/after-merge.XXXXXX")
-    rc=0
-    res=$(bash "$DIR/handoff.sh" "${hopts[@]}" "$w" "$t" "$d" 2>"$err") || rc=$?
-    if [ "$rc" = 0 ]; then lines+=("  #$n: $res"); else
-      failed=1
-      lines+=("  #$n: BŁĄD kod $rc: $(grep . "$err" | head -n 1)")
-    fi
-    rm -f "$err"
-  else
-    lines+=("  #$n: pnpm handoff$( [ -z "$stopka_file" ] || printf ' --stopka %s' "$(q "$stopka_file")") $(q "$w") $(q "$t") $(q "$d")")
-  fi
-done
+if [ "${#refresh_prs[@]}" -gt 0 ]; then
+  out+=("after-merge: main do ${#refresh_prs[@]} PR-ów z --refresh$( [ "$DRY_RUN" = 0 ] || printf ' ([dry-run] komendy)')")
+  for n in "${refresh_prs[@]}"; do
+    t=$(awk -F'\t' -v n="$n" '$1 == n { print "+" $2; exit }' <<<"$open")
+    if [ -z "$t" ]; then failed=1; lines+=("  #$n: BŁĄD: PR nie jest otwarty"); continue; fi
+    refresh_one "$n" "${t#+}"
+    [ "$hrc" = 0 ] || failed=1
+    lines+=("$hline")
+  done
+fi
 zrobione "odświeżenie main"
 
 # The handoff lines that fit beside $out and $1 more lines.
 fit() {
   local room=$((LIMIT - ${#out[@]} - $1))
   if [ "${#lines[@]}" -gt "$room" ]; then
-    out+=("${lines[@]:0:$((room - 1))}" "  … i jeszcze $((${#lines[@]} - room + 1)) (pełna lista: ${maps[*]})")
+    out+=("${lines[@]:0:$((room - 1))}" "  … i jeszcze $((${#lines[@]} - room + 1))")
   else
     out+=("${lines[@]}")
   fi

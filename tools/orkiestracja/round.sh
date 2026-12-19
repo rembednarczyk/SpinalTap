@@ -8,7 +8,8 @@
 #  3. czerwony PR (check-runy head z `check_runs`, common.sh) i czerwony main (joby ostatniego zakończonego przebiegu):
 #     każdy padnięty job z run_id, próbą i tym, czy da się go ponowić (przebieg zakończony i run_attempt 1), a dla
 #     zakończonego joba do 3 tytułów padniętych testów z logu (vitest „FAIL”/„×”, playwright „✘”, bez ANSI);
-#  4. zielone i scalalne PR-y od najstarszego.
+#  4. zielone i scalalne PR-y od najstarszego; liczba otwartych wobec limitu (ORKIESTRACJA_LIMIT_PR, 5: decyzja
+#     użytkownika 19.12, wcześniej 8).
 # Niczego nie uruchamia ani nie ponawia. gh api tylko REST, z timeout 60 i per_page=100. Z ci-wait.sh dzieli
 # `check_runs`, `ci_zle` i `job_log` (common.sh): czekanie na koniec CI to nadal `pnpm ci:wait`.
 set -euo pipefail
@@ -23,7 +24,8 @@ pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI n
 Składnia: pnpm round [--out <plik>]
 Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
           main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
-Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), liczby PR-ów, przy czerwonym main i każdym
+Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
+          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
           czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
           z logu, PR-y w toku, zielone i scalalne PR-y od najstarszego. --out <plik>: pełny wynik z blokiem
           pnpm status. Niczego nie uruchamia ani nie ponawia.
@@ -179,7 +181,10 @@ done <<<"$prs"
 zrobione
 zrobione
 
-head_lines+=("round: PR-y otwarte $n_pr: zielone $n_green, CZERWONE $n_red, w toku/inne $n_run")
+lim=${ORKIESTRACJA_LIMIT_PR:-5}
+note=""
+[ "$n_pr" -lt "$lim" ] || note="; limit, nowy PR dopiero przy < $lim"
+head_lines+=("round: PR-y otwarte $n_pr/$lim: zielone $n_green, CZERWONE $n_red, w toku/inne $n_run$note")
 foot=()
 [ "${#toku[@]}" = 0 ] || foot+=("round: w toku: $(printf '%s, ' "${toku[@]}" | sed 's/, $//')")
 if [ "${#ready[@]}" = 0 ]; then foot+=("round: do scalenia: brak zielonych i scalalnych")

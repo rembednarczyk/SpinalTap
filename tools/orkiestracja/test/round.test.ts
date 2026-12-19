@@ -90,7 +90,7 @@ describe("round.sh", () => {
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout.trimEnd().split("\n")).toEqual([
       `round: main ci.yml „feat: nowe”: in_progress brak sha 99999999; ostatni zakończony: failure sha 88888888`,
-      "round: PR-y otwarte 4: zielone 2, CZERWONE 1, w toku/inne 1",
+      "round: PR-y otwarte 4/5: zielone 2, CZERWONE 1, w toku/inne 1",
       "round: CZERWONY main sha 88888888 run 88 próba 2 (failure):",
       "  Unit tests (2) (failure) job 401 run 88 próba 2 ponów: nie (próba 2)",
       "    (log niedostępny)",
@@ -119,10 +119,11 @@ describe("round.sh", () => {
     github(fx);
     json(fx, `checks-${B}.json`, runsOf(...Array.from({ length: 25 }, (_, i): [string, string, string, number] => [`j${i}`, "completed", "failure", 500 + i])));
     const out = join(fx.root, "runda.md");
-    const r = round(fx, ["--out", out]);
+    const r = run("bash", [ROUND, "--out", out], fx.work, { ...fx.env, ORKIESTRACJA_LIMIT_PR: "3" });
     expect(r.status, r.stderr).toBe(0);
     const lines = r.stdout.trimEnd().split("\n");
     expect(lines).toHaveLength(20);
+    expect(lines[1]).toBe("round: PR-y otwarte 4/3: zielone 2, CZERWONE 1, w toku/inne 1; limit, nowy PR dopiero przy < 3");
     expect(lines[17]).toMatch(new RegExp(`^ {2}… i jeszcze \\d+ linii \\(pełny wynik: ${out}\\)$`));
     expect(lines[19]).toBe("round: do scalenia od najstarszego: #7, #8 (behind)");
     expect(readFileSync(out, "utf8")).toContain("  j24 (failure): check-run 524 bez joba Actions");
