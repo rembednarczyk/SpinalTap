@@ -154,6 +154,8 @@ describe("retrieval (Hana's crate from the Hebi stash)", () => {
     grab(sim);
     expect(started).toHaveLength(0);
     expect(crateOf(sim, c)).toBeUndefined();
+    // G-1092: no stale "take" prompt left in the session for the HUD to restore.
+    expect(sim.session.focusPrompt).toBeNull();
     expect(sim.domain.flags).toContain(takenFlag(contractItemKey(c.id)));
     expect(sim.domain.contracts.active?.status).toBe("cleared");
     // Killing the guards is optional and does not matter any more.

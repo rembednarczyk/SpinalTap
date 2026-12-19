@@ -57,6 +57,8 @@ const takeContractCrate = (ctx: SimContext, crate: Entity): void => {
   raiseFlag(ctx, takenFlag(crate.key));
   ctx.world.remove(crate);
   ctx.session.focusId = null;
+  // G-1092: the stale prompt would come back after a panel closes (app reads `session.focusPrompt`).
+  ctx.session.focusPrompt = null;
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   clearContract(ctx);
 };
