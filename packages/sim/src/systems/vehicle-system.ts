@@ -102,6 +102,8 @@ export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: 
   ctx.world.remove(v);
   ctx.streamer.streamedOut.add(v.id);
   const e = addCar(ctx, view.model, view.tint, v.position, v.yaw);
+  // Its damage goes with it (ADR-0130 §3, as a parked car's at a break-in, §4): a wreck's engine stays dead.
+  e.car.damage = v.vehicle.damage;
   // Its driver sits on at the wheel till she is at the door, then is pulled out and thrown onto the road
   // (ADR-0097, clips of 21.11), then she gets in.
   const driver = DRIVER_ID_BASE + (e.id - PLAYER_CAR_ID_BASE);
