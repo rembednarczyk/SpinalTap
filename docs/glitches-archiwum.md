@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1633 Szczeliny i skoki chodników po złożeniu G-1546/T-424 z G-1350 i #1844
+- Ważność: S4 · Zasięg: Podzamcze (Al. Tysiąclecia, Lubartowska, Plac Zamkowy), Podwale (Al. Unii), Czechówka i Niecała (Al. Solidarności), Krakowskie (Bernardyńska, Cicha, Karmelicka)
+- Opis: Scalenie main do chopina-fix (0b2dc53e): ok. 72 klucze chodników poza Chopiną (sidewalk-gap 16, sidewalk-width-jump 13, sidewalk-step 13 i inne) z połączenia przedłużeń osi G-1546/T-424 z gałęzi z szerokościami G-1350 i #1844 z main. Klucze przyjęte do bazy z tym wpisem (baza w scaleniu: +159/-175). Lista: scratchpad chopina-main-scan-nowe.txt.
+- Status: odrzucone: nie glitch (19.12, skany wariantów na chopina-fix 8cc5e7c7): klucze to przesunięcia istniejących znalezisk o 0,25–0,5 m (21 z przedłużeń osi G-1546/T-424; po ich wyłączeniu 26 innych w tych samych miejscach) i 11 trawników z ortofoto G-1605 (zamierzone). Liczba kluczy 4 rodzajów chodników bez Chopiny: main 1461, HEAD 1456. Przyczyna z opisu („złożenie z main”) nieprawdziwa: 28 z 32 kluczy bez pary było w skanie gałęzi przed scaleniem. Dane: scratchpad g1633-*; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+
 ### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
 - Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
 - Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.

@@ -5049,6 +5049,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (osm-import)
 - Weryfikacja: dowód OK, tylko pasy krakowskie-0-0.3 ft/bt zmienione, determinizm OK. Przy scaleniu z fix/g1597-melgiewska konflikt w traffic-net.ts (lineAlong vs trolleyLine w gałęzi jednokierunkowej) i w tablicach: rozwiązanie trolleyLine(offsetLine(...)) i osm:props, sprawdzone próbnie 22/22.
 - Uwagi weryfikatora poprawione na chopina-fix 8cc5e7c7 (komentarz o tagach OSM, test początków pasów co 1 m po nadwoziu); bramki zielone.
+- Przy G-1633: na liście scalenia klucz lane-dead-end niecala-0-0 (-94,230) przy 3 Maja; do sprawdzenia, czy to ten sam przesunięty klucz co 9a509331.
 
 ### G-1632 Chopina po scaleniu main: nowe klucze height-under-nmpt i lamp-on-orto-carriageway
 - Ważność: S4 · Zasięg: chopina-0-0, chopina-0-1, chopina-1-1 (Żołnierzy Niepodległej)
@@ -5056,11 +5057,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 
-### G-1633 Szczeliny i skoki chodników po złożeniu G-1546/T-424 z G-1350 i #1844
-- Ważność: S4 · Zasięg: Podzamcze (Al. Tysiąclecia, Lubartowska, Plac Zamkowy), Podwale (Al. Unii), Czechówka i Niecała (Al. Solidarności), Krakowskie (Bernardyńska, Cicha, Karmelicka)
-- Opis: Scalenie main do chopina-fix (0b2dc53e): ok. 72 klucze chodników poza Chopiną (sidewalk-gap 16, sidewalk-width-jump 13, sidewalk-step 13 i inne) z połączenia przedłużeń osi G-1546/T-424 z gałęzi z szerokościami G-1350 i #1844 z main. Klucze przyjęte do bazy z tym wpisem (baza w scaleniu: +159/-175). Lista: scratchpad chopina-main-scan-nowe.txt.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: tools (osm-import)
 
 ### G-1635 Sonda windowHits ma stałe kierunki okna sedana i daje fałszywe trafienie na cyber
 - Ważność: S4 · Zasięg: test vehicle-closeup-window, veh-cyber-hi
@@ -5098,6 +5094,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z łatką G-1630 (scratchpad g1630-wip.patch: pas trolejbusu na wschód od wlotu Andersa) test G-1597 w ziarnie 3 daje najdłuższy postój 16,5 s przy progu 15: trolejbus na Andersa i auto z pasa :1 obok stoją razem ok. 16 s na przejeździe przez Mełgiewską na zachód, oba blocked 0, bez przystanków. Prawdopodobnie wzajemne ustępowanie jak G-1458. Blokuje G-1630.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1641 Probostwo: ukośny pas chodnika 0,5 m przez jezdnię
+- Ważność: S3 · Zasięg: Probostwo, czechowka-1-2 (ok. 360,688)
+- Opis: Znalezione przy G-1633 (sonda nawierzchni na chopina-fix 8cc5e7c7): ukośny pas chodnika szerokości 0,5 m przecina jezdnię Probostwa; jest z przedłużeniami osi G-1546 i bez nich. Dane: scratchpad g1633-probe/.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+
+### G-1642 Mełgiewska południowa strona bez chodnika, jezdnia wprost do trawy
+- Ważność: S4 · Zasięg: Mełgiewska, nabrzeze-0-1 (x 2344–2368)
+- Opis: Znalezione przy G-1633: południowa strona Mełgiewskiej nie ma chodnika, jezdnia dochodzi do trawy; z przedłużeniami osi i bez; w HEAD chopina-fix gołe komórki przy krawędzi jezdni. Do sprawdzenia z OSM (sidewalk=*) i ortofoto.
+- Status: zgłoszone
+- Pakiet właściciela: tools (osm-import)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
