@@ -1,5 +1,6 @@
-import { type StreetPropItem, doorLayout } from "../../../packages/core/src";
+import { DECAL_KINDS, type StreetPropItem, doorLayout } from "../../../packages/core/src";
 import type { CityProps } from "../../../packages/engine/src/renderer/city-props";
+import { bakeDecal } from "../../../packages/engine/src/renderer/mapcity/decal-models";
 import { doorwayFrameBoxes } from "../../../packages/engine/src/renderer/mapcity/doorway-frame";
 import { type FacadeFrame, PLINTH_BAND, plinthBand } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
 import { isLandmarkFrame } from "../../../packages/engine/src/renderer/mapcity/landmarks";
@@ -154,8 +155,10 @@ export const WALL_FURNITURE: ReadonlySet<string> = new Set(["lamp-wall-lantern",
 
 /**
  * The wall furniture's pieces, each baked at its place as the prop blocks bake it on the high
- * quality: a kind's model of the props files where it has one (`bakeStreetModel`: the cameras on
- * their masts, G-1680), its near procedural model without the files or a model.
+ * quality: a decal by its own layout (`bakeDecal`: a house plate at its lift, which on a slope
+ * clears the plinth band, G-1687), a kind's model of the props files where it has one
+ * (`bakeStreetModel`: the cameras on their masts, G-1680), its near procedural model without the
+ * files or a model.
  */
 export const wallFurniturePieces = (items: readonly StreetPropItem[], props: CityProps | null = null): Piece[] =>
   toWorld(
@@ -163,7 +166,8 @@ export const wallFurniturePieces = (items: readonly StreetPropItem[], props: Cit
     { x: 0, y: 0, z: 0 },
   ).map((p) => {
     const sink = new MeshSink();
-    if (!(props && bakeStreetModel(sink, props, p))) bake(sink, nearModel(p.prop, p.shape, "high"), p);
+    if (DECAL_KINDS.has(p.prop)) bakeDecal(sink, p);
+    else if (!(props && bakeStreetModel(sink, props, p))) bake(sink, nearModel(p.prop, p.shape, "high"), p);
     const points = meshPoints(sink);
     const mid = [0, 1, 2].map((k) => points.reduce((a, q) => a + q[k]!, 0) / Math.max(1, points.length)) as [number, number, number];
     return { what: `${p.prop} ${p.x.toFixed(1)},${p.z.toFixed(1)}`, mid, points };
