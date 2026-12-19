@@ -5099,6 +5099,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1699 pnpm dowod urywa przebieg vitest w kopii tymczasowej
+- Ważność: S4 · Zasięg: tools/dowod
+- Opis: Weryfikator G-1092: pnpm dowod packages/sim/test/m4-contracts.test.ts --files packages/sim/src/systems/interaction-system.ts --base origin/main kończy się ELIFECYCLE bez przyczyny; reports/dowod/head.log urywa się na RUN, kopie.log pusty (/tmp/seki-dowod-*). Dowód zrobiony ręcznie. Do sprawdzenia: brak node_modules w kopii albo pamięć.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
