@@ -50,4 +50,22 @@ describe("bare terrain between a carriageway and its pavement (kerb-gap-bare)", 
     const two = [{ minX: -50, maxX: 10, minZ: -50, maxZ: 50 }, { minX: 10, maxX: 50, minZ: -50, maxZ: 50 }];
     expect(kerbGapBare({ ...STREET, paving: [pavement(1)], chunks: two })).toHaveLength(kerbGapBare({ ...STREET, paving: [pavement(1)] }).length);
   });
+
+  it("finds in a chunk after another what it finds in the chunk alone: one raster laid anew for each (G-1689)", () => {
+    const big = { minX: -50, maxX: 50, minZ: -50, maxZ: 50 };
+    const after = (chunk: { minX: number; maxX: number; minZ: number; maxZ: number }) => {
+      const alone = kerbGapBare({ ...STREET, paving: [pavement(1)], chunks: [chunk] });
+      expect(alone.length).toBeGreaterThan(0);
+      expect(kerbGapBare({ ...STREET, paving: [pavement(1)], chunks: [big, chunk] })).toEqual([...kerbGapBare({ ...STREET, paving: [pavement(1)], chunks: [big] }), ...alone]);
+    };
+    // A smaller raster after a larger one, and one laid over other cells of the same size.
+    after({ minX: 0, maxX: 10, minZ: 0, maxZ: 10 });
+    after({ minX: -45, maxX: 55, minZ: -48, maxZ: 52 });
+    // Where the chunk before found a gap, this one finds none: its road and pavement lie elsewhere.
+    const elsewhere = { ...STREET, roads: [square(100, 0, 120, 6)], paving: [square(100, 7, 120, 10)], chunks: [{ minX: 90, maxX: 130, minZ: -10, maxZ: 20 }] };
+    expect(kerbGapBare({ ...elsewhere, roads: [ROAD, ...elsewhere.roads], paving: [pavement(1), ...elsewhere.paving], chunks: [big, ...elsewhere.chunks] })).toEqual([
+      ...kerbGapBare({ ...STREET, paving: [pavement(1)], chunks: [big] }),
+      ...kerbGapBare(elsewhere),
+    ]);
+  });
 });
