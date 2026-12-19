@@ -580,12 +580,14 @@ const crowded = (live: ReadonlyMap<EntityId, Vehicle>, route: number, s: number,
 };
 
 /**
- * Would a vehicle appearing as `v` meet the body of an oncoming one before either could stop
- * (G-744: in a sharp bend, beside one turning, where `crowded` reads lanes and not bodies)?
+ * Would a vehicle appearing as `v` meet the body of another before either could stop, where `crowded` reads lanes and
+ * not bodies? An oncoming one in a sharp bend, beside one turning (G-744); one going its way in the lane beside, where
+ * its lane turns at once across that one's way (G-1648: off Rondo Cybulskiego, 5 m on from where a car came at 11 m/s,
+ * its tail swung into a car of the lane beside crawling past).
  */
 const tooLateFor = (live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle): boolean =>
   [...live.values()].some((o) => {
-    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROWS[v.vehicle.route]?.length ?? 0) || Math.sin(o.yaw) * Math.sin(v.yaw) + Math.cos(o.yaw) * Math.cos(v.yaw) > -0.7) return false;
+    if (sameStretch(o, v.vehicle.route, v.vehicle.s, TRAFFIC_ROWS[v.vehicle.route]?.length ?? 0)) return false;
     const met = bodiesMeet(v, reachOf(v), o, reachOf(o));
     return met !== null && (cannotStop(v, met.a) || cannotStop(o, met.b));
   });
