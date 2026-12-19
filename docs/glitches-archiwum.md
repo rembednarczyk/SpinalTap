@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1626 police-over-tiles: hook beforeAll przekracza 10 s na wolnych runnerach CI (AMD EPYC 7763)
+- Ważność: S3 · Zasięg: CI, packages/sim/test/police-over-tiles.test.ts, shard 4
+- Opis: Hook budujący graf z tras ruchu trwa lokalnie 1,6-2,6 s, ale na runnerach AMD EPYC 7763 (mediana plików 1,6× wolniej) przekroczył 10 s w #1870, #1872, #1844 (2×); main na tym CPU: shard 4 1143 s, plik 38 s, na Xeonie 678 s. Cały plik z zimną pamięcią miasta ok. 57 s lokalnie. Narusza zasadę testu ≤ 75% limitu na części runnerów. Naprawa: przyspieszyć hook (wspólna pamięć grafu, mniejszy zasięg), bez podnoszenia limitu.
+- Status: naprawione (19.12, 1876 scalony); wcześniej: w PR (#1876, weryfikator PRZYJĘTE 19.12); wcześniej: w naprawie (gotowe na gałęzi fix/g1626-police-over-tiles-hook 4f27105e: hook 1,8-2,0 → 0,4 s, graf identyczny; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1626-gates); wcześniej: zgłoszone
+- Pakiet właściciela: sim (testy) / QA
+
 ### G-1514 Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofoto
 - Ważność: S4 · Zasięg: Podwale, 53 m jezdni wschodniej
 - Opis: Spór BDOT10k z ortofoto ponad 1 m (log osm:build). Wyjątek KERBS_CHECKED (decyzja 27.11, jak T-365): szerokość ok. 15 m i offset z przekrojów (ortofoto -7,75…+8,25). Poprawka zmienia kafle, potrzebny scan:diff. T-407. Ryzyko: ortofoto 2025-04, aleja przebudowywana w 2026 (OSM opening_date=2026-06-01). Kandydat na kontrolę skanu: spór BDOT10k/ortofoto >1 m bez KERBS_CHECKED ani wiersza T (12 sporów w logu). Przegląd kuratora G-1512.

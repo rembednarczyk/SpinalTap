@@ -5028,12 +5028,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 3b457594: szerokość 2,14 → 1,955 m; weryfikator w toku); wcześniej: zgłoszone
 - Pakiet właściciela: engine (renderer)
 
-### G-1626 police-over-tiles: hook beforeAll przekracza 10 s na wolnych runnerach CI (AMD EPYC 7763)
-- Ważność: S3 · Zasięg: CI, packages/sim/test/police-over-tiles.test.ts, shard 4
-- Opis: Hook budujący graf z tras ruchu trwa lokalnie 1,6-2,6 s, ale na runnerach AMD EPYC 7763 (mediana plików 1,6× wolniej) przekroczył 10 s w #1870, #1872, #1844 (2×); main na tym CPU: shard 4 1143 s, plik 38 s, na Xeonie 678 s. Cały plik z zimną pamięcią miasta ok. 57 s lokalnie. Narusza zasadę testu ≤ 75% limitu na części runnerów. Naprawa: przyspieszyć hook (wspólna pamięć grafu, mniejszy zasięg), bez podnoszenia limitu.
-- Status: w PR (#1876, weryfikator PRZYJĘTE 19.12); wcześniej: w naprawie (gotowe na gałęzi fix/g1626-police-over-tiles-hook 4f27105e: hook 1,8-2,0 → 0,4 s, graf identyczny; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1626-gates); wcześniej: zgłoszone
-- Pakiet właściciela: sim (testy) / QA
-
 ### G-1627 Hovercar cyber: z oka kierowcy poziomo widać na zewnątrz przez lakierowaną ramę owiewki
 - Ważność: S4 · Zasięg: veh-cyber-hi, widok z fotela, kąty 0..±20°
 - Opis: Po G-1624: przy patrzeniu poziomo z oka (kąty -10..20°) ok. 18 promieni wychodzi przez ramę owiewki i tył za z=-1,0 m. Rama nieprzezroczysta, szyby etapu 3 ADR-0131 jej nie zakryją; openRays nie sprawdza tych kątów. Liczba 18 od autora, niesprawdzona przez weryfikatora.
