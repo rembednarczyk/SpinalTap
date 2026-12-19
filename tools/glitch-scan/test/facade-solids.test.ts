@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type StreetPropItem, doorVariant } from "../../../packages/core/src";
+import { type StreetPropItem, doorLayout, doorVariant } from "../../../packages/core/src";
 import { type P2, cleanRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
-import { DOOR_FRAME } from "../../../packages/engine/src/renderer/mapcity/prop-door";
-import { type SolidBox, balconySolids, doorFrameSolids, doorwayFrameSolids, inSolid, piecesInSolids, platesInSolids, trimSolids, wallFurniturePieces } from "./facade-solids";
+import { bake, toWorld } from "../../../packages/engine/src/renderer/mapcity/prop-batch";
+import { DOOR_FRAME, doorSurround } from "../../../packages/engine/src/renderer/mapcity/prop-door";
+import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
+import { type SolidBox, balconySolids, doorFrameSolids, doorwayFrameSolids, inSolid, meshPoints, piecesInSolids, platesInSolids, trimSolids, wallFurniturePieces } from "./facade-solids";
 import type { Plate } from "./sign-cornice";
 import { cityTrim } from "./sign-cornice";
 
@@ -15,6 +17,14 @@ const plate = (x0: number, x1: number, y0: number, y1: number, off: number): Pla
 const door: StreetPropItem = { prop: "door", x: 5, y: 0, z: 0, yaw: Math.atan2(0, -1), variant: doorVariant({ model: "steel", width: 1.2, height: 2.4 }) };
 const doorSolids = (): SolidBox[] => doorFrameSolids([door]);
 const found = (p: Plate, solids: readonly SolidBox[]) => platesInSolids([p], solids, [house]);
+/** A sink's vertices to the millimetre, as a set. */
+const corners = (sink: MeshSink): Set<string> => new Set(Array.from({ length: sink.vertexCount }, (_, i) => [0, 1, 2].map((k) => sink.positions[i * 3 + k]!.toFixed(3).replace(/^-0\.000$/, "0.000")).join(" ")));
+/** The boxes drawn as `MeshSink.box` draws them. */
+const drawn = (solids: readonly SolidBox[]): MeshSink => {
+  const sink = new MeshSink();
+  for (const s of solids) sink.box(s.c, s.w, s.h, s.d, [1, 1, 1, 1], { rotY: s.rotY, bottom: false });
+  return sink;
+};
 
 describe("a facade's prop in a solid sticking out of the facade (G-1672)", () => {
   describe("a door's surround (prop-in-door-frame)", () => {
@@ -24,6 +34,15 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       expect(lintel.c.z).toBeCloseTo(-DOOR_FRAME.depth / 2);
       expect(lintel.c.y).toBeCloseTo(2.4 - DOOR_FRAME.lintel / 2);
       expect([lintel.w, lintel.h, lintel.d].map((v) => +v.toFixed(3))).toEqual([1.2, DOOR_FRAME.lintel, DOOR_FRAME.depth]);
+    });
+
+    it("lays its boxes on what the prop blocks bake, for a door turned any way", () => {
+      const turned: StreetPropItem = { ...door, x: 3, z: -2, yaw: 0.5 };
+      const model = new MeshSink();
+      doorSurround(model, doorLayout(turned.variant));
+      const baked = new MeshSink();
+      bake(baked, model, toWorld([turned], { x: 0, y: 0, z: 0 })[0]!);
+      expect(corners(drawn(doorFrameSolids([turned])))).toEqual(corners(baked));
     });
 
     it("finds a board 0.16 m off the wall whose bottom edge reaches 10 cm down into the lintel", () => {
@@ -57,6 +76,17 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       expect(inSolid(slab, 5, 5.93, -1.2 + 0.005)).toBe(false);
     });
 
+    it("holds what `MeshSink.box` draws turned by 30 degrees, a touch in from its corners, and nothing a touch out", () => {
+      const turned: SolidBox = { ...slab, rotY: Math.PI / 6 };
+      const sink = drawn([turned]);
+      for (let i = 0; i < sink.vertexCount; i++) {
+        const v = [0, 1, 2].map((k) => sink.positions[i * 3 + k]!);
+        const at = (t: number) => [turned.c.x + (v[0]! - turned.c.x) * t, turned.c.y + (v[1]! - turned.c.y) * t, turned.c.z + (v[2]! - turned.c.z) * t] as const;
+        expect(inSolid(turned, ...at(0.5))).toBe(true);
+        expect(inSolid(turned, ...at(1.02))).toBe(false);
+      }
+    });
+
     it("turns with the wall: a wall facing +x", () => {
       const turned: SolidBox = { ...slab, c: { x: 10.6, y: 5.93, z: 5 }, rotY: Math.atan2(-1, 0) };
       expect(inSolid(turned, 11.1, 5.93, 6.4)).toBe(true);
@@ -85,6 +115,13 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
     /** A string course 0.12 m deep from `from` to `from` + 0.22. */
     const course = (from: number) => trimSolids([{ building: "house", ring: house, bands: [{ out: 0.12, bottom: from, top: from + 0.22 }] }]);
     const cut = (from: number) => piecesInSolids(pieces, course(from), [house]);
+
+    it("samples a mesh's triangles inside every 5 cm, not only at their corners", () => {
+      const sink = new MeshSink();
+      sink.quad([{ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 1, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }], { x: 0, y: 0, z: -1 }, [1, 1, 1, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], [0, 0]);
+      const points = meshPoints(sink);
+      for (const [x, y] of [[0.5, 0.5], [0.33, 0.71], [0.92, 0.08]] as const) expect(Math.min(...points.map((p) => Math.hypot(p[0] - x, p[1] - y)))).toBeLessThan(0.05);
+    });
 
     it("bakes the plate where the prop blocks bake it, on the wall's face", () => {
       expect(pieces).toHaveLength(1);
