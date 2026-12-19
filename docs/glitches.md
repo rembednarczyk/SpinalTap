@@ -5058,10 +5058,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1672 Skan widzi tylko znaki w gzymsach; inne rekwizyty fasady w bryłach balkonów, wykuszy, wieńców i futryn bez kontroli
 - Ważność: S4 · Zasięg: tools/glitch-scan, wszystkie budynki mapcity
 - Opis: Po G-191 (sign-in-cornice, #1889) użytkownik 19.12 zlecił uogólnienie: kontrola „rekwizyt fasady w bryle fasady”, wszystkie płaskie rzeczy na ścianie (szyldy, neony, banery, klimatyzatory, latarnie ścienne, kamery) wobec wszystkich wystających elementów (gzymsy, wieńce, balkony, wykusze, futryny drzwi), siatka 5 cm, rodzaj klucza na parę.
-- Status: w naprawie
+- Status: w PR; wcześniej: w naprawie
 - Pakiet właściciela: tools/glitch-scan
 - 19.12: #1889 scalony (71cb9085), PR G-1672 może iść po bramkach
 - 19.12: etap 1 gotowy (feat/g1672-rekwizyt-fasady, scalony main 76f675cd); nowe rodzaje prop-in-door-frame, prop-in-balcony, prop-in-cornice; 4 klucze → G-1680, G-1681, przyjęcie do bazy zlecone; etap 2 w g1672-raport.md
+- 19.12: PR #1893 (69731428), weryfikator w toku
 
 ### G-1673 Kozioł GT bez tylnych świateł w żadnej wersji
 - Ważność: S4 · Zasięg: veh-koziol (bliska, -lite, -far): z tyłu tylko 3 trójkąty neon-red, bez roli taillight; Kozioł jeździ jako każde auto ulicy poza trolejbusem
