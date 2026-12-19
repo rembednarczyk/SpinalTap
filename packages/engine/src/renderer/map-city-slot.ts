@@ -74,10 +74,13 @@ export class MapCitySlot {
    * after it brings most of them back at once, the same views of the same scenery, and each of those keeps its cells
    * instead of building them anew (the ground of the start's cells, some 7 s of the loading screen's first frame
    * under SwiftShader, after the title had built them). Those that do not come back go with the frame (`dropParked`).
-   * Their chunks are let go of at once, as on a clear before: only the views that come back are held again.
+   * Their chunks are let go of at once, as on a clear before: only the views that come back are held again. The street
+   * furniture's detail goes at once too, as the clear let it go before: kept, it held every block the title and the game
+   * before ever came near, and the frames of the game after it grew slower (some 4 to 7 million vertices more, #1853).
    */
   park(): void {
     this.stale = this.city !== null;
+    this.city?.furniture.current?.forgetNear();
     for (const id of this.ids()) {
       const was = this.views.get(id);
       if (was) this.parked.set(id, was);

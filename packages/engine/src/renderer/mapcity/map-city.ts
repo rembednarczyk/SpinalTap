@@ -75,7 +75,8 @@ export class MapCity {
   private namesStale = false;
   private readonly look: MapLook;
   private readonly builder: CellBuilder;
-  private readonly furniture: MapFurniture;
+  /** The street furniture (ADR-0047); the slot lets go of its detail on a clear (`MapCitySlot.park`, G-1121). */
+  readonly furniture: MapFurniture;
   /** The scenes' lights in their models' fittings, near their places (ADR-0102 point 5). */
   private readonly lamps: SceneLamps;
   private readonly lod: MapLod;

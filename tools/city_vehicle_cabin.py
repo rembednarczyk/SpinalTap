@@ -135,11 +135,15 @@ def _shell(m, c):
             m.quad(_v(s * q, F, c['door'][0]), _v(s * (side + 0.06), F, c['door'][0]), _v(s * (side + 0.06), belt, c['door'][0]), _v(s * q, belt, c['door'][0]), (0, 0, 1), 'leather')
     m.quad(_v(-0.065, tun_h, zr), _v(0.065, tun_h, zr), _v(0.065, tun_h, zt + 0.05), _v(-0.065, tun_h, zt + 0.05), (0, 1, 0), 'carpet')
     m.quad(_v(-side, F + 0.28, zf), _v(side, F + 0.28, zf), _v(side, c['dash'][-1][1], zf), _v(-side, c['dash'][-1][1], zf), (0, 0, -1), 'black')
+    bz, by = c['parcel']
+    if c.get('bulkhead'):
+        # A two-seater's (the Kozioł GT's, ADR-0131 stage 1): the bulkhead behind the seats up to the rear window's
+        # foot, dark, closing the engine's or the cargo's room behind (the van's and the delivery's), no rear seats.
+        m.quad(_v(-side, F, bz), _v(side, F, bz), _v(side, by, bz), _v(-side, by, bz), (0, 0, 1), 'black')
+    xs = [] if c.get('bulkhead') else [-side + 0.04, -0.33, -0.06, 0.06, 0.33, side - 0.04]
     # The rear seats: the riser, the cushions (two hollows), the backs laid back to the parcel shelf under the window.
-    xs = [-side + 0.04, -0.33, -0.06, 0.06, 0.33, side - 0.04]
     dip = lambda x: -0.025 if abs(abs(x) - 0.33) < 0.01 else 0.0
     cy, zb = F + 0.17, zr - 0.3
-    bz, by = c['parcel']
     for a, b in zip(xs[:-1], xs[1:]):
         m.quad(_v(a, F, zr), _v(b, F, zr), _v(b, cy + dip(b), zr), _v(a, cy + dip(a), zr), (0, 0, 1), 'leather')
         m.quad(_v(a, cy + dip(a), zr), _v(b, cy + dip(b), zr), _v(b, cy + dip(b), zb), _v(a, cy + dip(a), zb), (0, 1, 0), 'leather', ((0, 0), (1, 0), (1, 1), (0, 1)))
@@ -274,6 +278,8 @@ def _seat(c, seat):
     us, hs = ROUND_SEAT['cushion'] if fine else ((-0.25, -0.21, -0.15, 0.15, 0.21, 0.25), (-0.03, 0.05, 0.0, 0.0, 0.05, -0.03))
     edge = lambda z, lift: [_v(x + u, top + h + lift, z) for u, h in zip(us, hs)]
     rows = ROUND_SEAT['rows'] if fine else ((0, 0.03), (0.5, 0.012), (1, 0.0))
+    # Its front's lift scaled (`cushion_lift`, 1 but on a car whose cushion lies on its floor, the Kozioł GT's).
+    rows = [(t, lift * c.get('cushion_lift', 1)) for t, lift in rows]
     front, back = edge(zf, rows[0][1]), edge(zb, rows[-1][1])
     m.strip([edge(zf + t * (zb - zf), lift) for t, lift in rows], _v(0, -1, 0), 'leather', closed=False)
     m.strip([[_v(p[0], F, p[2]) for p in front], front], _v(0, 0, 1), 'leather', closed=False)
