@@ -5144,9 +5144,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1656 ADR-0130 E2: po taranie auto graczki zostaje w styku z radiowozem, zapis i wczytanie się rozjeżdżają
 - Ważność: S3 · Zasięg: sim/pojazdy, zapis
 - Opis: police-ram 'saved and loaded just after the crew reported the ramming' pada na gałęzi ADR-0130 E2 (fe31ce06, aff5e0ed): odbicie względem radiowozu zostawia auto przy jego zderzaku, dalej w styku; ruch nie jest zapisywany (ADR-0050), więc po wczytaniu radiowozu nie ma i krok 1 daje inną prędkość (vel.z 7,73 vs 8,47). Na main auto odjeżdżało od radiowozu.
-- Status: w naprawie
+- Status: w naprawie (agent-a4dfb355cb2be156c 423d4d55: be6a5bbc, 223e2b95, d9adc45b, 423d4d55; weryfikacja); wcześniej: w naprawie
 - Pakiet właściciela: sim
 - 223e2b95: rozdzielenie brył (jedno uderzenie, rosnący odstęp), mutacje 6/6; police-ram pada w kroku 49 (przejęcie żywego radiowozu vs embody) → decyzja nocna: przejęcie jak embody
+- 19.12 fixer: radiowóz na czas odpowiada z punktu i prędkości rozkładu (Answer.due), jednostka dostaje ciało od razu; ON_TIME do police-patrol.ts; police-ram i police-takeover przechodzą, mutacje 4/4, 91 plików ruchu/policji 720 testów, gates 7/7, złoty hash bez zmian; skok przy przejęciu ≤3e-12 m w 64 przejęciach; dopisek w ADR-0116 etap 5a.
 
 ### G-1657 Test „takes turns at crossings” (seed 4, 10) przechodzi bez yieldAtCrossing i giveWayToBody
 - Ważność: S3 · Zasięg: testy ruchu, packages/sim/test/traffic.test.ts
@@ -5159,6 +5160,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Fixer G-1651 19.12: po vi.resetModules każdy przypadek it.each kompiluje historię ink; technika z sondy B3c8a (vi.doMock narracji na czas importu) skróci czas pliku.
 - Status: potwierdzone
 - Pakiet właściciela: packages/app
+
+### G-1659 Wczytana gra bez radiowozu: jednostka na wezwaniu nie dostaje ciała od razu, gdy start jest w kadrze graczki
+- Ważność: S3 · Zasięg: policja, zapis i wczytanie (ADR-0050, ADR-0116)
+- Opis: Fixer G-1656 19.12: po poprawce jednostka dostaje ciało od razu tylko z radiowozem na ulicy albo poza wzrokiem graczki; gdy wczytana gra nie ma radiowozu, a punkt startu jest w kadrze, gra oryginalna i wczytana mogą się nadal rozjechać. Brak testu tego przypadku.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
