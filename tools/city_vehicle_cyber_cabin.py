@@ -57,6 +57,11 @@ SEAT = (0.449, 1.0, -0.306)
 # The tub's own faces round the cabin (its rear corners lean in to 0.62 m over the floor) lined where they are, facing
 # in (as the Kozioł GT's greenhouse): within this box (x out from, y from, to, z from, to).
 TUB = (0.55, 0.85, 1.45, -0.64, 0.95)
+# And the shell over her and behind her lined too (G-1624: 12 of the probe's rays from her eye went up through the roof's
+# outward faces 0.25 m over her eye, 3 back over the bulkhead's top through the engine's deck and the tub's rear wall):
+# the roof over the cockpit from 1.8 m up, and behind the bulkhead from the sills up. Not her side over the belt: its
+# panes' frames lined would stand in her window.
+SHELL = (TUB, (0.0, 1.8, 2.2, -1.0, 0.95), (0.0, CYBER_CABIN['sill'], 2.2, -1.0, CYBER_CABIN['parcel'][0]))
 CANOPY = (-0.64, 1.05, 1.0)
 # The near model's faces in the cockpit over the built floor (a corner 5 mm over it, the middle under the sills' 0.95 m),
 # between the tub's lined sides (|x| under 0.55 m) from the bulkhead to the firewall: the chassis' rails and the tub's
@@ -84,8 +89,8 @@ def inside(P, names):
     the tub's faces round it (of the near model's `P`, `names`) lined."""
     (T, C, _), (D, DC, _) = cabin(CYBER_CABIN, SEAT)
     c = P.mean(1)
-    x0, y0, y1, z0, z1 = TUB
-    tub = ~panes(P, names) & (np.abs(c[:, 0]) > x0) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+    tub = ~panes(P, names) & np.any([(np.abs(c[:, 0]) > x0) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+                                     for x0, y0, y1, z0, z1 in SHELL], 0)
     lining = P[tub][:, ::-1]
     # The floor's underside where the chassis' faces were, facing the road (wound clockwise seen from above).
     F, x, (zb, zf) = CYBER_CABIN['floor'] - 0.002, CYBER_CABIN['side'], (CYBER_CABIN['parcel'][0], CYBER_CABIN['firewall'])

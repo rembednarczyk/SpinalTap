@@ -6,7 +6,7 @@ import { parseCityKit } from "../src/renderer/city-kit-data";
 import { parseCityProps } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
 import { facesAt } from "./seat-cabins";
-import { type GlassKind, glbExtras, seatFaults, throughGlass } from "./vehicle-probes";
+import { type GlassKind, glbExtras, openRays, seatFaults, throughGlass } from "./vehicle-probes";
 
 /**
  * The close-ups of ADR-0131 stage 2 on the kit's palette: the trolleybus's (`tools/city_vehicle_trolleybus_inside.py`)
@@ -66,6 +66,12 @@ describe("the trolleybus's and the civilian hovercar's close-ups (ADR-0131 stage
   // rails (0.9 m) and the tub's bottom (to 0.93 m under her hips) stood through her and her cushion (0.89 m).
   it("seats the driver in the civilian hovercar: the floor under her, the cushion under her hips, nothing through her up to her chest, the roof over her head", () => {
     expect(seatFaults(closeUp("veh-cyber", "cyber-hover").template, driverSeat({ ...vehicleSpec("cyber-hover"), hips: hoverSpec("cyber-hover")!.hips }))).toEqual([]);
+  });
+
+  // G-1624: 16 of the probe's 48 rays from her eye went out of the cabin, 12 up through the canopy (0.25 m over her eye,
+  // its faces turned out alone) and 4 down and out through the tub's side at 1.3-1.4 m.
+  it("closes the civilian hovercar's cabin round the driver's eye: a face turned to her on every ray", () => {
+    expect(openRays(closeUp("veh-cyber", "cyber-hover").template, driverSeat({ ...vehicleSpec("cyber-hover"), hips: hoverSpec("cyber-hover")!.hips }))).toEqual([]);
   });
 
   // Verifier of 19.12: the cut went past the sheet under the floor (its rails 0.81 m behind the bulkhead to 1.09 m ahead of

@@ -1,3 +1,2 @@
 # vehicle-closeup-cabin-open: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-? closeup cyber-hover:veh-cyber-hi
 ? closeup hatchback:veh-koziol-hi
