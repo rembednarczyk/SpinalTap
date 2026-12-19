@@ -365,8 +365,8 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   // The car wash (G-1509): a floor rail of the gantry, each on the paving where it runs, off the gantry's model.
   { key: "rd-cw-rail", clutter: 0, laid: { x: 2.65, z: 0.12 } },
   // Plac Zamkowy (G-1517): the butts and the cup round a stall's blanket, off the blanket's model (its cloth bridges a
-  // paving's edge, they lie on the paving each where it fell).
-  { key: "rd-pz-butts", fine: true, clutter: 8, draped: true },
+  // paving's edge, they lie on the paving each where it fell). Not `fine`: in the blanket's model the phones drew them.
+  { key: "rd-pz-butts", clutter: 8, draped: true },
 ];
 
 /** A shape's index by its key (throws on a key that is not in the table: a typo in a room's list). */

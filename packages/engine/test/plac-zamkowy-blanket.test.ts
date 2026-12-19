@@ -25,8 +25,9 @@ const BLANKET_Z = 1.75;
 /** How deep the paving may stand over the cloth's underside anywhere under it (m): less than the cloth (1.2 cm). */
 const SINK = 0.01;
 /**
- * How high the cloth's middle may hang over the paving (m): a paving's edge under it, drawn 8 cm over the ground, and no
- * more (stall 753.0,279.5 bridges one 7.6 cm deep; elsewhere at most 4.6 cm, mostly under 1.5 cm).
+ * How high the cloth's middle and its underside's vertices may hang over the paving (m): a paving's edge under it, drawn
+ * 8 cm over the ground, and no more (stall 753.0,279.5's middle bridges one 7.6 cm deep, stall 756.6,291.0's corner 6.7 cm;
+ * elsewhere at most 4.8 cm, mostly under 1.5 cm).
  */
 const HANG = 0.08;
 /** The steepest paving a blanket is laid on (rise per metre over its corners); past it a stall goes without one. */
@@ -54,6 +55,11 @@ const cloth = (() => {
   return box;
 })();
 
+/** The vertices of the cloth's underside in the model's frame. */
+const underside = Array.from({ length: model.positions.length / 3 }, (_, v) => ({ x: model.positions[3 * v]!, y: model.positions[3 * v + 1]!, z: model.positions[3 * v + 2]! })).filter(
+  (p) => Math.abs(p.y) <= 1e-4 && Math.abs(p.x) <= 0.85,
+);
+
 const blankets = PLAC_ZAMKOWY_DETAIL.filter((i) => i.prop === "room-detail" && i.variant === BLANKET).map((i) => ({
   i,
   xf: roomDetailXform({ prop: i.prop, x: i.x, y: i.y, z: i.z, yaw: i.yaw, shape: i.variant, scale: 1 }, ROOM_DETAIL_SHAPES[BLANKET]!),
@@ -63,8 +69,9 @@ const BUTTS = ROOM_DETAIL_SHAPES.findIndex((s) => s.key === "rd-pz-butts");
 const butts = PLAC_ZAMKOWY_DETAIL.filter((i) => i.prop === "room-detail" && i.variant === BUTTS);
 
 describe("Plac Zamkowy's blankets of goods on the drawn paving (G-1503, G-1507)", () => {
-  it("leaves the paving under no part of a blanket's cloth over it, nor the cloth's middle hanging", () => {
+  it("leaves the paving under no part of a blanket's cloth over it, nor the cloth's middle or corners hanging", () => {
     expect(cloth.maxX - cloth.minX).toBeCloseTo(1.6, 2);
+    expect(underside.length).toBeGreaterThanOrEqual(4);
     const off = blankets.flatMap(({ i, xf }) => {
       const under = (u: number, w: number) => {
         const p = at(xf, { x: cloth.minX + (cloth.maxX - cloth.minX) * u, y: 0, z: cloth.minZ + (cloth.maxZ - cloth.minZ) * w });
@@ -73,8 +80,9 @@ describe("Plac Zamkowy's blankets of goods on the drawn paving (G-1503, G-1507)"
       const corners = [under(0, 0), under(1, 0), under(0, 1), under(1, 1)];
       let sunk = -Infinity;
       for (let u = 0; u <= 16; u++) for (let w = 0; w <= 10; w++) sunk = Math.max(sunk, under(u / 16, w / 10));
-      const hang = -under(0.5, 0.5);
-      return sunk > SINK || hang > HANG ? [`${i.x.toFixed(1)},${i.z.toFixed(1)}: paving ${cm(sunk)} cm over it at most, ${corners.map(cm).join(", ")} at its corners, its middle ${cm(hang)} cm over it`] : [];
+      // Its middle and every vertex of the cloth's underside in the file (its corners): the most of them.
+      const hang = Math.max(-under(0.5, 0.5), ...underside.map((v) => at(xf, v)).map((p) => p.y - surfaceY(p.x, p.z)));
+      return sunk > SINK || hang > HANG ? [`${i.x.toFixed(1)},${i.z.toFixed(1)}: paving ${cm(sunk)} cm over it at most, ${corners.map(cm).join(", ")} at its corners, the cloth ${cm(hang)} cm over it at most`] : [];
     });
     expect(off).toEqual([]);
   });
