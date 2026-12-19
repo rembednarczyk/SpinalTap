@@ -61,6 +61,9 @@ export interface TrafficRoute {
   readonly models?: readonly (readonly [VehicleModel, number])[];
 }
 
+/** A lane whose end lies this close to its start is driven round and round (a turn round at a dead end, a ring) (m). */
+export const LOOP_GAP = 15;
+
 /**
  * What the table of routes holds of a route (ADR-0115 B3c6b2): every field but its geometry (points, stops, turns, arcs),
  * and its points' box `[minX, minZ, maxX, maxZ]` (out to the centimetre in the table, so it holds them). Plain data held
@@ -256,4 +259,10 @@ export const stitch = (id: string, pieces: readonly RoutePiece[], vehicles: numb
     ...(arcs.length > 0 ? { arcs: arcs.sort(byStart) } : {}),
     ...(ring ? { ring: true as const } : {}),
   };
+};
+
+/** Does a lane come back to where it starts: a ring, or a turn round at a dead end back to the street's mouth? */
+export const routeLoops = (r: TrafficRoute): boolean => {
+  const [a, b] = [pointAt(r.points, 0), pointAt(r.points, r.length)];
+  return r.ring === true || Math.hypot(a.x - b.x, a.z - b.z) < LOOP_GAP;
 };

@@ -253,11 +253,13 @@ export const addFigures = (byChunk: Map<string, StreetPropItem[]>, site: Site, c
             const q = turnLocal(yaw, f.x, f.z);
             return ctx.surfaceY({ x: r2(p.x) + q.x, z: r2(p.z) + q.z });
           });
-          if (Math.max(...soles) - Math.min(...soles) > SOLE_STEP) {
+          // Judged at the height it is stored at too (0.01 m): rounded down, a figure over a step of 0.05 m hung a sole 0.051 m (ul. Ruska's stop, BDOT10k stage 2).
+          const y = r2(Math.max(...soles));
+          if (Math.max(...soles) - Math.min(...soles) > SOLE_STEP || soles.some((h) => Math.abs(y - h) > SOLE_STEP)) {
             turn("soles step");
             continue;
           }
-          item = { prop: "figure", x: r2(p.x), y: r2(Math.max(...soles)), z: r2(p.z), yaw, variant: figureVariant(layout) };
+          item = { prop: "figure", x: r2(p.x), y, z: r2(p.z), yaw, variant: figureVariant(layout) };
         }
         const circles = worldCircles(item, layout);
         const why = ctx.blockOf && !blocks.has(ctx.blockOf(item)) ? "block" : clear.why(circles, host, spot.seat !== null);

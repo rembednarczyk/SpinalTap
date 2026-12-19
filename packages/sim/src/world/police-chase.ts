@@ -49,6 +49,15 @@ export const joinedUnits = (flags: readonly string[]): number[] =>
   flags.flatMap((f) => (f.startsWith(JOINED_PREFIX) ? [Number(f.slice(JOINED_PREFIX.length))] : []));
 
 /**
+ * She fired while Tessen hunted her, or her shot brought the hunt on (stage 6c2): a flag of the domain, up till the hunt
+ * is over (heat 0, or another's), so a save keeps it. From the hunt's level 2 its cars fire from their windows then only.
+ */
+export const FIRED_FLAG = "tessen-fired";
+
+/** Is it Tessen's hunt, whatever it knows of where she is? */
+export const tessenOn = (heat: HeatState): boolean => heat.level > 0 && heat.faction === "tessen";
+
+/**
  * A patrol on its beat setting off to stop her for reckless driving (stage 8c2), or a patrol (a car's crew or a guard)
  * checking her after a weapon warning she heeded (`check`, stage 8d1): a flag of the domain, `<id>@<tick>` the unit's (the
  * guard's) and the step it set off at, `#check` for a check, so a load keeps it and its time, as the joined ones; down once

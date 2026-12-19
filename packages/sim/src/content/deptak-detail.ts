@@ -3,7 +3,7 @@ import type { StaticProp } from "./builders";
 import { KOI_DOOR } from "./interiors";
 import { furnitureProps, turnLocal } from "./lublin/furniture";
 import { againstWall } from "./lublin/places";
-import { groundY } from "./lublin/terrain";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyFields } from "./lazy";
 
 /*
@@ -27,7 +27,8 @@ export const KOI_COUNTER = front(KOI_DOOR.at.x + 2.4, KOI_DOOR.at.z + 0.5);
 export const KOI_LANTERN = front(KOI_DOOR.at.x, KOI_DOOR.at.z + 0.5);
 /** Nobu's place on the bench before PACHINKO (`enc_s7_pachinko`) and the bench's middle behind it, facing the deptak. */
 export const NOBU_SEAT = { x: 306, z: -77 } as const;
-const PACHINKO_FRONT = front(306, -77);
+/** PACHINKO's front, 5.4 m behind Nobu's seat: the bench faces away from it (G-1539; how that looks, G-1540). */
+const PACHINKO_FRONT = front(306.68, -71.59);
 /** A bench's seat is 0.67 m in front of its middle (`seats.ts`). By the map's wall, so found on its first read (ADR-0115 B3b3b2c). */
 export const NOBU_BENCH: { readonly x: number; readonly z: number; readonly yaw: number } = lazyFields(["x", "z", "yaw"], () => ({
   x: NOBU_SEAT.x - Math.sin(PACHINKO_FRONT.yaw) * 0.67,
@@ -46,6 +47,8 @@ const model = (key: string, w: { readonly at: { readonly x: number; readonly z: 
   yaw: w.yaw,
   variant: roomDetailShape(key),
 });
+/** A model only drawn at a front's foot, no solid under it, on the drawn paving over the ground, where it sat (G-1492). */
+const laid = (key: string, w: { readonly at: { readonly x: number; readonly z: number }; readonly yaw: number }): StreetPropItem => ({ ...model(key, w), y: surfaceY(w.at.x, w.at.z) });
 
 /** The lantern over Koi's door (hung 1 m lower than on a house's front, over the door) and Nobu's bench. */
 export const DEPTAK_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [
@@ -69,8 +72,8 @@ export const DEPTAK_SOLIDS: readonly StaticProp[] = lazyArray(() => [counterSoli
 /** The deptak's models (`tools/blender/rooms/deptak.py`) and furniture, in the order of the card. */
 export const DEPTAK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   model("rd-dp-bar", KOI_COUNTER),
-  model("rd-dp-koi-door", front(KOI_DOOR.at.x - 2.4, KOI_DOOR.at.z + 0.5)),
-  model("rd-dp-ramen", RAMEN_FRONT),
-  model("rd-dp-ume", UME_GATE),
+  laid("rd-dp-koi-door", front(KOI_DOOR.at.x - 2.4, KOI_DOOR.at.z + 0.5)),
+  laid("rd-dp-ramen", RAMEN_FRONT),
+  laid("rd-dp-ume", UME_GATE),
   ...DEPTAK_FURNITURE,
 ]);

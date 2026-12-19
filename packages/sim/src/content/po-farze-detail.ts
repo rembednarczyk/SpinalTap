@@ -2,7 +2,7 @@ import { type StreetPropItem, roomDetailShape } from "@seki/core";
 import { type SceneLampGroup, lampGroup } from "./scene-lamp";
 import { lazyArray } from "./lazy";
 import { turnLocal } from "./lublin/furniture";
-import { groundY } from "./lublin/terrain";
+import { groundY, surfaceY } from "./lublin/terrain";
 
 /*
  * Plac po Farze after its card (`docs/lokacje/plac-po-farze.md`, ADR-0102 point 5). Pattern: environmental
@@ -26,17 +26,20 @@ export const FARA_BENCHES: readonly StreetPropItem[] = lazyArray(() => [at("benc
  */
 export const FARA_STEPS_BULB = { x: 694.6, z: 47.4, yaw: Math.PI / 2 } as const;
 
+/** A model only drawn, no solid under it: on the drawn paving over the ground, where its foot sat (G-1492). */
+const laid = (key: string, f: { readonly x: number; readonly z: number; readonly yaw: number }): StreetPropItem => ({ prop: "room-detail", x: f.x, y: surfaceY(f.x, f.z), z: f.z, yaw: f.yaw, variant: roomDetailShape(key) });
+
 /** The square's furniture and detail (the church's hologram over its foundations is light in the map's signs: `fara-holo.ts`). */
 export const PO_FARZE_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
-  { ...at("room-detail", FARA_TELESCOPE.x, FARA_TELESCOPE.z, FARA_TELESCOPE.yaw, 0), variant: roomDetailShape("rd-fara-telescope") },
+  laid("rd-fara-telescope", FARA_TELESCOPE),
   ...FARA_BENCHES,
-  { ...at("room-detail", FARA_STEPS_BULB.x, FARA_STEPS_BULB.z, FARA_STEPS_BULB.yaw, 0), variant: roomDetailShape("rd-targ-bulb-pole") },
+  laid("rd-targ-bulb-pole", FARA_STEPS_BULB),
 ]);
 
-/** A light in its fitting's frame, from the fitting's foot `f` turned by its yaw. */
+/** A light in its fitting's frame, from the fitting's foot `f` (on the paving, as its model) turned by its yaw. */
 const inFitting = (f: { readonly x: number; readonly z: number; readonly yaw: number }, y: number, z: number) => {
   const d = turnLocal(f.yaw, 0, z);
-  return { x: f.x + d.x, y: groundY(f.x, f.z) + y, z: f.z + d.z };
+  return { x: f.x + d.x, y: surfaceY(f.x, f.z) + y, z: f.z + d.z };
 };
 
 /**

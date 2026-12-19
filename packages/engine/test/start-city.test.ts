@@ -212,10 +212,13 @@ describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
     w.scene.dispose();
   });
 
-  it("builds whole in a game stepped by hand, round the start behind the loading screen, in a slice in play", () => {
+  it("builds whole in a game stepped by hand, round the start behind the loading screen, round the title's camera, in a slice in play", () => {
     const place = { x: 1, z: 2 };
+    const eye = { x: 146, z: -49 };
     expect(cityBuild(true, START, place, 16)).toEqual({ slice: Infinity, from: place, reach: Infinity });
     expect(cityBuild(false, START, place, 16)).toEqual({ slice: Infinity, from: START, reach: SCENERY_NEAR_RADIUS });
+    expect(cityBuild(false, START, place, 16, eye)).toEqual({ slice: Infinity, from: START, reach: SCENERY_NEAR_RADIUS });
+    expect(cityBuild(false, null, place, 16, eye)).toEqual({ slice: 8, from: eye, reach: SCENERY_NEAR_RADIUS });
     expect(cityBuild(false, null, place, 16)).toEqual({ slice: 8, from: place, reach: Infinity });
   });
 });

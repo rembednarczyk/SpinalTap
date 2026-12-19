@@ -81,6 +81,11 @@ describe("a wall on the map's edge (G-556)", () => {
     // Three fewer net since Podwale (ADR-0114, 17.12): Stare Miasto's east edge (x 760) and Podzamcze's south (z 160, x 760..1120)
     // are seams; Podwale's own south (z -240) and east (x 1120) edges are the map's. One more since VIVO's piece in
     // Podzamcze, r5601275/1, is drawn beside r5601275 in Podwale (T-395), both cut at x 1120.
-    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(32);
+    // Two fewer net since Niecała (ADR-0114, 17.12): Krakowskie's north edge (z 160, x -200..100) is a seam now
+    // (five cut houses fewer); Niecała's own west (x -200) and north (z 790) edges are the map's: w55897072,
+    // w180736904 and w631536656.
+    for (const id of ["w55897072", "w180736904"]) expect(edgeWalls(id).every(([a, c]) => a!.x === -200 && c!.x === -200)).toBe(true);
+    expect(edgeWalls("w631536656").map(([a, c]) => [a!.z, c!.z])).toEqual([[790, 790]]);
+    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(30);
   });
 });

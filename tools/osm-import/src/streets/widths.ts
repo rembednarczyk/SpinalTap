@@ -116,6 +116,7 @@ export const streetWidth = (tags: Tags, half: number, ortho: boolean, estimated:
  * are the import's own (`kerb.half`, `estimatedSide`); in the districts on the street graph the
  * import has already taken BDOT10k's width and line (`bdot-ways.ts`), so the axis is BDOT10k's and
  * its match here names the source. The orthophoto's measure is set beside it for the report.
+ * `fitted`: BDOT10k's width as `bdotWays` ended it short of the mapped sidewalks (G-1350), its axis already moved.
  */
 export const sourcedWidth = (
   way: string,
@@ -124,10 +125,11 @@ export const sourcedWidth = (
   half: number,
   estimated: (source: string, side: 1 | -1) => boolean,
   report: WidthReport,
+  fitted?: number,
 ): [SideWidth, SideWidth] => {
   const ortho = orthoWidth(way);
   // A way checked on the ground (T-360) over BDOT10k's class width.
-  const bdot = KERBS_CHECKED.get(way)?.width ?? bdotWidth(axis);
+  const bdot = KERBS_CHECKED.get(way)?.width ?? fitted ?? bdotWidth(axis);
   const sides = streetWidth(tags, half, ortho !== null, (side) => estimated(way, side), bdot);
   report.add(way, tags.name ?? "", axis, sides, bdot, ortho);
   return sides;

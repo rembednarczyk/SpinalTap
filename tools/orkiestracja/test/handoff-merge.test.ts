@@ -7,7 +7,7 @@ import { cleanup, fixture, type Fx, green, identity, mainCommit, pushed, STOPKA,
 /**
  * `handoff.sh` and `merge-pr.sh` (ADR-0122 P5) on a throwaway repository: a bare origin, the orchestrator's clone
  * and an agent's worktree, with `gh` replaced by a stub in PATH that logs each call and answers from files.
- * Each guard has a case on both sides: CI green and not, main moved in sim and only in docs, push failing
+ * Each guard has a case on both sides: CI green and not, main moved in the PR's files and in others, push failing
  * once and rejected, merge clean and in conflict.
  */
 
@@ -237,13 +237,59 @@ describe("merge-pr.sh", () => {
     expect(calls(fx).some((x) => x.m === "PUT")).toBe(true);
   });
 
-  it("stops when main moved in sim, engine or app since the branch's merge base", () => {
+  /** The agent's PR (fixture: adds packages/sim/src/b.ts) with one more file of its own, pushed and green. */
+  const pushedWith = (file: string, text: string): Fx & { head: string } => {
+    const fx = fixture();
+    write(join(fx.wt, file), text);
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "feat: plik");
+    git(fx.wt, "push", "-q", "-u", "origin", "HEAD:feat/x");
+    const head = git(fx.wt, "rev-parse", "HEAD");
+    writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ state: "open", merged: false, head: { sha: head, ref: "feat/x" }, base: { ref: "main" } }));
+    writeFileSync(join(fx.stub, "checks.json"), JSON.stringify(green));
+    return { ...fx, head };
+  };
+
+  it("merges a green PR of sim when main moved only other files in sim since its merge base (19.12)", () => {
     const fx = pushed();
+    mainCommit(fx, "packages/sim/src/a.ts", "export const a = 3;\n");
+    mainCommit(fx, "packages/app/public/map/index.json", "{}\n");
+    const r = mergePr(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("main ruszył");
+    expect(calls(fx).some((x) => x.m === "PUT")).toBe(true);
+  });
+
+  it("stops when main changed a file the PR also changes", () => {
+    const fx = pushed();
+    mainCommit(fx, "packages/sim/src/b.ts", "export const b = 5;\n");
     mainCommit(fx, "packages/sim/src/a.ts", "export const a = 3;\n");
     const r = mergePr(fx);
     expect(r.status).toBe(4);
-    expect(r.stderr).toContain("main ruszył w sim/engine/app");
-    expect(r.stderr).toContain("  packages/sim/src/a.ts");
+    expect(r.stderr).toContain("main ruszył we wspólnych albo wrażliwych plikach");
+    expect(r.stderr).toContain("  packages/sim/src/b.ts");
+    expect(r.stderr).not.toContain("packages/sim/src/a.ts");
+    expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
+  });
+
+  it.each([
+    ["the golden hash, the PR changing sim", "packages/sim/test/determinism.test.ts"],
+    ["a core contract", "packages/core/src/events/zdarzenie.ts"],
+  ])("stops when main changed %s", (_name, file) => {
+    const fx = pushed();
+    mainCommit(fx, file, "zmiana\n");
+    const r = mergePr(fx);
+    expect(r.status).toBe(4);
+    expect(r.stderr).toContain(`  ${file}`);
+    expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
+  });
+
+  it("stops on main's new map files only when the PR changes map files too", () => {
+    const fx = pushedWith("packages/app/public/map/0_0.props.json", "[1]\n");
+    mainCommit(fx, "packages/app/public/map/index.json", "{}\n");
+    const r = mergePr(fx);
+    expect(r.status).toBe(4);
+    expect(r.stderr).toContain("  packages/app/public/map/index.json");
     expect(calls(fx).some((x) => x.m === "PUT")).toBe(false);
   });
 

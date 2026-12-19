@@ -30,6 +30,7 @@ import { type HeightSource } from "./dtm.ts";
 import { type Area, type Line, extractFeatures, relationInners } from "./features.ts";
 import { CROWD_DISTRICTS, partitionGround, walkAreas } from "./ground-partition.ts";
 import { cutsAtKerb, deptakCuts, deptakLanes, squareDeptakEnds } from "./deptak-ends.ts";
+import { withBdotWaterways } from "./bdot-waterways.ts";
 import { type Band, areaBand, chunkGround, crossingBand, crossingWay, cutSidewalk, fitToKerb, groundJoints, isCarriageway, lineBands, markedCrossing, openPavings } from "./ground.ts";
 import { geoToWorld } from "./project.ts";
 import { type Marking, chunkMarkings, cutLine, oneway, roadMarkings, stopLines } from "./markings.ts";
@@ -358,7 +359,8 @@ const generateMap = (
   const areas = [...features.areas.map((a) => corrected(a)), ...addedAreas(added)];
   // BDOT10k's carriageways measure the streets of the districts on the street graph (ADR-0104 pkt 4), over the orthophoto's.
   const onGraph = builtGraphDistricts(chunks);
-  const { lines: mapLines, offsets, sides, bdot } = withBdot(features.lines.map((l) => correctedLine(l)), features.lines, onGraph);
+  // A small watercourse OSM drew off its channel takes BDOT10k's course (`bdot-waterways.ts`).
+  const { lines: mapLines, offsets, sides, bdot } = withBdot(withBdotWaterways(features.lines.map((l) => correctedLine(l))), features.lines, onGraph);
   // A street of default width ends where the sidewalks mapped along it begin (T-046).
   const sidewalks = sidewalkIndex(mapLines);
   const lines = mapLines.map((l) => (l.tags.highway ? { ...l, tags: fitToKerb(l.tags, sidewalks.kerb(l), oneway(l.tags)) } : l));
@@ -435,7 +437,7 @@ const generateMap = (
   }
   const estimated = estimatedSide(new Set(mapLines.filter((l, k) => parseLength(l.tags.width ?? l.tags["width:carriageway"]) !== null || lines[k]!.tags !== l.tags).map((l) => l.id)), sides);
   const coverOf = coverReader(covers);
-  bands.splice(0, bands.length, ...graphBands(bands, lines, buildings.map((a) => a.ring), estimated, coverOf, onGraph));
+  bands.splice(0, bands.length, ...graphBands(bands, lines, buildings.map((a) => a.ring), estimated, coverOf, onGraph, bdot));
   // A lawn mapped above the ground lies on the roof of a structure under it, off the buildings and carriageways (G-647).
   const raised = new Set(areas.filter((a) => raisedGreen(a.tags)).map((a) => a.id));
   const decks = areas.filter((a) => a.tags.building !== undefined && a.tags.building !== "no" && belowGround(a.tags)).map((a) => a.ring);

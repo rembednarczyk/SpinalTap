@@ -23,24 +23,28 @@ export const importsOf = (text: string): string[] => {
 
 const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
 
-/** The repo path an import of `from` resolves to among `files`, or null (a package outside the repo). */
-export const resolveImport = (from: string, spec: string, files: ReadonlySet<string>): string | null => {
+/**
+ * The repo path an import of `from` resolves to among the sources `files`, or else, named with its own
+ * extension, among the other tracked files `onDisk` (G-1559: `./names.json`, `./look.css`,
+ * `../changelog.mjs`), or null (a package outside the repo).
+ */
+export const resolveImport = (from: string, spec: string, files: ReadonlySet<string>, onDisk: ReadonlySet<string> = new Set()): string | null => {
   const base = spec.startsWith("@seki/") ? `packages/${spec.slice("@seki/".length)}/src/index` : spec.startsWith(".") ? posix.join(posix.dirname(from), spec) : null;
   if (base === null) return null;
   for (const ext of EXTENSIONS) {
     const p = (base + ext).replace(/\.js$/, ".ts");
     if (files.has(p)) return p;
   }
-  return null;
+  return onDisk.has(base) ? base : null;
 };
 
-/** For each file, the files that import it. */
-export const importers = (sources: ReadonlyMap<string, string>): Map<string, Set<string>> => {
+/** For each file, the files that import it; `onDisk` are the tracked files that are not sources. */
+export const importers = (sources: ReadonlyMap<string, string>, onDisk: ReadonlySet<string> = new Set()): Map<string, Set<string>> => {
   const files = new Set(sources.keys());
   const rev = new Map<string, Set<string>>();
   for (const [file, text] of sources) {
     for (const spec of importsOf(text)) {
-      const to = resolveImport(file, spec, files);
+      const to = resolveImport(file, spec, files, onDisk);
       if (!to || to === file) continue;
       let set = rev.get(to);
       if (!set) rev.set(to, (set = new Set()));
@@ -147,3 +151,62 @@ export const standInsOf = (file: string): string[] => {
       : "packages/sim/src/content/lublin/tables.ts";
   return [sim, "tools/osm-import/src/tile-tables.ts"];
 };
+
+/** Where assets of any kind lie and the extensions of assets wherever they lie: a test opens one by its name alone. */
+const ASSET_HOME = /^(?:packages\/[^/]+\/public\/|data\/)|\.(?:glb|gltf|bin|png|jpe?g|webp|ktx2|hdr|ogg|mp3|wav|ink)$/;
+
+/**
+ * An asset (G-1556): a file the tests read from the disk, not a source. It imports nothing and nothing
+ * imports it, so the walk cannot reach the tests that open it; `assetReaders` finds them by its name.
+ * Any file but a `.ts` or `.tsx` is one, a data file of a tool or a register too (G-1566:
+ * `tools/assets/sources.json`, `docs/glitches.md`). A map tile is not one: it stands for the modules
+ * that read it (`standInsOf`), as before.
+ */
+export const isAsset = (file: string): boolean => !/\.tsx?$/.test(file) && standInsOf(file)[0] === file;
+
+const PATH_CHAR = /[\w.@/-]/;
+const QUOTE = new Set(['"', "'", "`"]);
+/** A line of a comment: what it names in backticks is a note for the reader, not a read (G-1566). */
+const COMMENT_LINE = /^\s*(?:\/\/|\/?\*)/;
+
+/**
+ * Whether `text` names `asset` in a string: its file name closing the string, after a path that is a
+ * tail of the asset's folder (`"../../app/public/city/city-props.glb"`, `` `${root}/tools/x/a.json` ``).
+ * The name alone (`"city-props.glb"`, `` `${dir}/car.glb` ``) counts only when `bare`. A name built at
+ * run time is not seen, nor one in a comment.
+ */
+export const namesAsset = (text: string, asset: string, bare = true): boolean => {
+  const name = posix.basename(asset);
+  const folder = `/${posix.dirname(asset)}/`;
+  for (let at = text.indexOf(name); at >= 0; at = text.indexOf(name, at + 1)) {
+    if (!QUOTE.has(text[at + name.length] ?? "") || COMMENT_LINE.test(text.slice(text.lastIndexOf("\n", at) + 1, at))) continue;
+    let from = at;
+    while (from > 0 && PATH_CHAR.test(text[from - 1] ?? "")) from--;
+    const before = text[from - 1] ?? "";
+    const path = text.slice(from, at).replace(/^\/|^(?:\.\.?\/)+/, "");
+    if ((before === "}" || QUOTE.has(before)) && (path === "" ? bare : folder.endsWith(`/${path}`))) return true;
+  }
+  return false;
+};
+
+/** The package or tool a file lies in (`tools/assets/`), or null. */
+const homeOf = (file: string): string | null => /^(?:packages|tools)\/[^/]+\//.exec(file)?.[0] ?? null;
+
+/**
+ * Whether `reader` may name `asset` by its name alone: an asset of a public folder, of `data/` or of a
+ * binary kind, a file of the root (the root's package.json joined to its path), or a file of the
+ * reader's own package or tool. Elsewhere a bare name like sources.json or README.md is mostly another
+ * file (G-1566).
+ */
+const bareFor = (reader: string, asset: string): boolean => {
+  const home = homeOf(asset);
+  return ASSET_HOME.test(asset) || !asset.includes("/") || (home !== null && reader.startsWith(home));
+};
+
+/**
+ * The files that read the changed `assets` (G-1556): the tests and the tools that name one, and the
+ * test helpers that do (the walk goes on from them). The packages' runtime sources name assets as
+ * URLs for the browser, which no test fetches, so they stand for nothing.
+ */
+export const assetReaders = (sources: ReadonlyMap<string, string>, assets: readonly string[]): string[] =>
+  assets.length === 0 ? [] : [...sources].filter(([f, text]) => !/^packages\/[^/]+\/src\//.test(f) && assets.some((a) => namesAsset(text, a, bareFor(f, a)))).map(([f]) => f);

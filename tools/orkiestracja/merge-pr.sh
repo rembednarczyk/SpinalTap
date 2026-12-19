@@ -8,14 +8,16 @@
 #  2. check-runs head (`check_runs` z common.sh, wszystkie strony): każdy zakończony z `success` albo `skipped`,
 #     inaczej stop z listą; brak check-runs to też stop;
 #  3. git fetch origin main <gałąź PR-a>: origin/<gałąź> musi być head PR-a; jeśli PR sam zmienia
-#     packages/{sim,engine,app}: czy main ruszył tam od bazy scalenia (merge-base main i head): tak, to stop
-#     z listą plików (PR samych docs i narzędzi scala się bez tego, decyzja użytkownika 12.12);
+#     packages/{sim,engine,app,core}: stop z listą plików, gdy main od bazy scalenia (merge-base main i head)
+#     zmienił plik, który zmienia też PR, albo plik wrażliwy tego samego rodzaju co praca PR-a: mapy i tablice
+#     generowane (PR je zmienia albo tools/osm-import), złoty hash (PR zmienia packages/sim/src), kontrakty core
+#     (decyzje użytkownika 12.12 i 19.12; czerwony main po scaleniu: od razu revert PR-a);
 #  4. `gh api -X PUT …/pulls/<PR>/merge -f merge_method=squash -f sha=<pełny sha>`;
 #  5. podane worktree agentów: `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
 #     gałęzi harnessu `worktree-<nazwa katalogu>` i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
 # Wynik (stdout, jedna linia): `merge-pr: PR #<n> scalony squash, sha <sha scalenia> (head <sha>); …`.
 # --dry-run czyta PR, CI i git naprawdę, a scalenie i sprzątanie tylko wypisuje.
-# Kody: 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
+# Kody: 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba.
 # Bez force-push, amend, --no-verify i stash.
 set -euo pipefail
 
@@ -24,11 +26,11 @@ case " $* " in *" --help "*)
   cat <<'POMOC'
 Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
 Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
-Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main nie ruszył
-  w packages/{sim,engine,app} od bazy, gdy PR je zmienia.
+Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main od bazy nie zmienił
+  plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
-Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
+Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba.
 POMOC
   exit 0 ;;
 esac
@@ -87,14 +89,28 @@ if [ "$fetched" != "$sha" ]; then
   exit 2
 fi
 mbase=$(git merge-base origin/main "$sha")
-# Only a PR that itself changes sim, engine or app has to be tested against main's newer code there (decision
-# of the user 12.12); a PR of docs or tools merges without the fresh main.
-own=$(git diff --name-only "$mbase" "$sha" -- packages/sim packages/engine packages/app)
+# A PR of docs or tools merges without the fresh main (user 12.12).
+# 19.12 (user): stop only when main changed a file the PR also changes, or a file whose meaning crosses files
+# and the PR works on the same kind: generated map files and tables (PR changes them or tools/osm-import),
+# the golden hash (PR changes packages/sim/src), core contracts (any PR in packages); otherwise a green PR
+# merges as it is, and main's CI after the merge is the net (red main: revert the PR at once).
+own=$(git diff --name-only "$mbase" "$sha" -- packages/sim packages/engine packages/app packages/core)
 moved=""
-[ -z "$own" ] || moved=$(git diff --name-only "$mbase" origin/main -- packages/sim packages/engine packages/app)
+if [ -n "$own" ]; then
+  allmoved=$(git diff --name-only "$mbase" origin/main -- packages/sim packages/engine packages/app packages/core)
+  mine=$(git diff --name-only "$mbase" "$sha")
+  common=$(comm -12 <(printf '%s\n' "$allmoved" | sort -u) <(printf '%s\n' "$mine" | sort -u))
+  pick() { printf '%s\n' "$1" | grep -E "$2" || true; }
+  map='^packages/app/public/map/|\.generated\.ts$'
+  hash='^packages/sim/test/(determinism[^/]*\.test\.ts|fixtures/determinism-floor\.ts)$'
+  sensitive=$(pick "$allmoved" '^packages/core/src/(ports|events|commands)/')
+  [ -z "$(pick "$mine" "$map|^tools/osm-import/")" ] || sensitive+=$'\n'$(pick "$allmoved" "$map")
+  [ -z "$(pick "$mine" '^packages/sim/src/')" ] || sensitive+=$'\n'$(pick "$allmoved" "$hash")
+  moved=$(printf '%s\n%s\n' "$common" "$sensitive" | sed '/^$/d' | sort -u)
+fi
 if [ -n "$moved" ]; then
   n=$(printf '%s\n' "$moved" | wc -l)
-  echo "merge-pr: main ruszył w sim/engine/app od scalenia ($(git rev-parse --short "$mbase")..$(git rev-parse --short origin/main), $n plików):" >&2
+  echo "merge-pr: main ruszył we wspólnych albo wrażliwych plikach od scalenia ($(git rev-parse --short "$mbase")..$(git rev-parse --short origin/main), $n plików):" >&2
   printf '%s\n' "$moved" | head -n 10 | sed 's/^/  /' >&2
   echo "  scal main do gałęzi (handoff.sh) i poczekaj na CI nowego head" >&2
   exit 4

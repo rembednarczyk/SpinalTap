@@ -287,12 +287,17 @@ const INTO = RING.rows.map((_, j) => [j, ...RING.rows.flatMap((r, i) => (r.links
 const HALF = bodySpec("tessen-hover").half.x;
 const CALL_AT = (x: number, z: number) => ({ at: { x, y: 0, z }, kind: "secure" as const, seconds: 60 });
 const end = (p: LanePath) => ({ x: p.points[p.points.length - 1]![0], z: p.points[p.points.length - 1]![1] });
-/** Main's way back (`wayBack` at 271b1d5a): from the lanes by where the unit stands that run its way, uncut. */
+/**
+ * Main's way back (`wayBack` at 271b1d5a): from the lanes by where the unit stands that run its way, uncut; the lane its
+ * goal lies ahead on first, as `wayFrom` orders them since G-1429 (variant D, user's decision 18.12).
+ */
 const mainWayBack = (lanes: Lanes, unit: number, path: LanePath, here: { x: number; z: number }): LanePath | null => {
   const route = patrolBeats()[unit]!.route;
   const to = { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s };
   const facing = poseOn(path, path.length);
-  for (const from of lanes.lanePointsNear(here.x, here.z, 6)) {
+  const near = lanes.lanePointsNear(here.x, here.z, 6);
+  const ahead = (o: { route: number; s: number }): boolean => o.route === to.route && o.s <= to.s;
+  for (const from of [...near.filter(ahead), ...near.filter((o) => !ahead(o))]) {
     const r = TRAFFIC_ROUTES[from.route]!;
     const [a, b] = [pointAt(r.points, from.s), pointAt(r.points, Math.min(r.length, from.s + 1))];
     if ((b.x - a.x) * facing.tx + (b.z - a.z) * facing.tz <= 0) continue;
@@ -512,7 +517,8 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
         G.out.forEach((es) => es.forEach((e) => Number.isFinite(dist[e.to]!) && (dearest = Math.max(dearest, e.cost + dist[e.to]!))));
       }
     }
-    // 249 s on the map of 11.12 (994 m at the slowest speed), under `WAY_BACK` with a fifth to spare.
+    // 249 s on the map of 11.12 (994 m at the slowest speed), under `WAY_BACK` with a fifth to spare; 295 s with Niecała
+    // (G-1429: from Podzamcze to Szewska, Al. Solidarności driven west turning into Wodopojna across the median).
     expect(dearest).toBeLessThanOrEqual(backCost(least));
     expect(dearest * least).toBeGreaterThan(WAY_BACK / 2);
   });
