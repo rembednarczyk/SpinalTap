@@ -18,6 +18,7 @@ import { planBeacons } from "./beacon-signs";
 import { planGround } from "./cell-ground";
 import { planFarSolids, planFrameSigns, planNearFrames } from "./cell-plan";
 import { facadeFrame } from "./facade-frame";
+import { cullByBox } from "./frustum-box";
 import { type ObstacleQuery, type PropSlot, bakeSlots } from "./facade-props";
 import { type SiteTextMap, planSiteSigns } from "./construction/site-signs";
 import { cutGround } from "./ground-cut";
@@ -205,6 +206,6 @@ export class CellBuilder {
   private mesh(name: string, sink: MeshSink, preset: "facade" | "mapGround" | "mapTerrain"): Mesh {
     const m = sinkToMesh(this.deps.scene, name, sink, true);
     m.material = this.deps.materials.get(preset);
-    return m;
+    return cullByBox(m);
   }
 }

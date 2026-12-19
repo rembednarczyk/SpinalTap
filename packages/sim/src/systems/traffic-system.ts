@@ -261,8 +261,8 @@ const queuedBehind = (o: Vehicle, self: Vehicle): boolean => {
  * its way in the lane beside, where one of the two turns out across the other. The one `goesFirst`
  * does not choose waits short of where they meet.
  */
-const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false): void => {
-  const met = bodiesMeet(self, reach, o, reachOf(o));
+const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, queued = false, theirs = reachOf(o)): void => {
+  const met = bodiesMeet(self, reach, o, theirs);
   if (!met || goesFirst(self, met.a, o, met.b)) return;
   // One queued behind it that stops short of where their bodies meet (braking as `drive` does) waits for it to move
   // on: waiting for that one as well, both stood (G-999). One that would still drive into that place does not (G-744).
@@ -273,6 +273,16 @@ const giveWayToBody = (self: Vehicle, o: Vehicle, reach: number, out: Ahead, que
     out.allowed = allowed;
     out.player = null;
   }
+};
+
+/**
+ * Does `o` stand giving way to the body of `self` crossing its way, as `giveWayToBody` reads it from the crossing
+ * (G-1458), the way of `self` clear of it where it stands? Not one still braking: it may not stop short of it.
+ */
+const standsForBody = (o: Vehicle, self: Vehicle, reach: number): boolean => {
+  if (o.vehicle.v > 0 || bodiesMeet(self, reach, o, 0)) return false;
+  const met = bodiesMeet(o, reachOf(o), self, CROSS_LOOK);
+  return met !== null && !goesFirst(o, met.a, self, met.b);
 };
 
 /**
@@ -330,11 +340,15 @@ const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, V
         giveWayToBody(self, o, reach, out);
         continue;
       }
+      // Crossing round a bend, the other's body may sweep across its lane before their lines meet (G-1458): their bodies
+      // read as far ahead of the other as the crossing rule looks, not its stopping distance alone.
+      giveWayToBody(self, o, reach, out, false, CROSS_LOOK);
       const allowed = out.allowed;
       const player = out.player;
       yieldAtCrossing(self, o, pose, ox, oz, out);
-      // Only where their ways meet: read as straight lines they can cross where the ways do not.
-      if (out.allowed < allowed && !waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN)) {
+      // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one standing on
+      // its line short of its body, giving way to it (G-1458): waiting for each other, the two stood for good.
+      if (out.allowed < allowed && (!waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) || standsForBody(o, self, reach))) {
         out.allowed = allowed;
         out.player = player;
       }

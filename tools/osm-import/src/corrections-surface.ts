@@ -1,5 +1,5 @@
 /**
- * Buildings whose top the surface model puts far under what the import would build (G-708,
+ * Buildings whose top the surface model puts far from what the import would build (G-708,
  * T-269): NMPT GUGiK 0.5 m (WCS `DSM_PL-KRON86-NH`, the curator's pass of `stare-miasto-1-1`,
  * 12.11; its heights less 196.15 m are world y, by eight points of the carriageway) gives `top`,
  * the world y of the median of the roof cells (over 2 m above the foot) in the game's outline.
@@ -56,6 +56,25 @@ export const SURFACE_TOPS: readonly SurfaceTop[] = [
     top: -7.2,
     reason: "budynek przy Zaułku Panasa: wierzch y −7,2 z NMPT wobec y 1,4 z building:levels=3",
     ref: "T-269",
+  },
+  // Niecała (G-1548 check `height-under-nmpt`): no height in the map and LoD1 2024 holds each in a
+  // larger outline (IoU under `LOD1_MIN_IOU`), so the district's guess of four storeys stood. The top is
+  // the median of the game's terrain plus NMPT less NMT (`data/gugik/nmpt`) over the roof cells (over
+  // 2 m above the ground) in the game's outline, 18.12; LoD1's top over its ground less 195.8 m agrees.
+  {
+    // Cicha 10: 282 m² inside LoD1 26780F21-BEA9 (929 m², 20.3 m, top y 18.4); NMPT y 18.3..18.6 (p25..p75).
+    id: "w55897072",
+    top: 18.4,
+    reason: "Cicha 10: wierzch y 18,4 z NMPT (p25 18,3, p75 18,6) i LoD1 20,3 m wobec y 11,6 z domyślnych 4 kondygnacji",
+    ref: "T-401",
+  },
+  {
+    // Północna 5: 645 m² inside LoD1 946cfaef (1191 m², 31.3 m, top y 26.5); NMPT y 27.4..28.4 (p25..p75),
+    // what stands on the flat roof in the upper quarter.
+    id: "w631536656",
+    top: 27.6,
+    reason: "Północna 5: wierzch y 27,6 z NMPT (p25 27,4, p75 28,4) i LoD1 31,3 m wobec y 11,8 z domyślnych 4 kondygnacji",
+    ref: "T-401",
   },
 ];
 
