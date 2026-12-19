@@ -2480,7 +2480,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1092 Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
 - Ważność: S4 · Zasięg: zlecenia odzyskania i infiltracji
 - Opis: takeContractCrate (packages/sim/src/systems/interaction-system.ts) czyści focusId i wysyła InteractionFocusChanged z prompt null, ale zostawia session.focusPrompt. Po zamknięciu panelu showPrompt (app/controllers/compose.ts) kładzie z powrotem napis z session.focusPrompt, czyli już nieaktualny (zauważone przy G-1083, 3.12).
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim (systems)
 
 ### G-1094 Wyciągany kierowca ma nogi pod ziemią przy upadku
