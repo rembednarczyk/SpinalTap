@@ -11,6 +11,7 @@ import { joinAtJunctions } from "./traffic-junctions";
 import { alchemiaRampRoutes } from "./traffic-ramp";
 import { deptakMouthRoutes, ontoRings } from "./traffic-deptak";
 import { laneDrops } from "./traffic-drops";
+import { ontoLanes } from "./traffic-merges";
 import { ownSideSpans } from "./traffic-sides";
 import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reach";
 import { parkingShift } from "./traffic-parking";
@@ -475,10 +476,10 @@ export const junctionRoutes = lazy((): readonly TrafficRoute[] => joinAtJunction
 export const cityRoutes = lazy((): readonly TrafficRoute[] => laneDrops(deptakMouthRoutes(junctionRoutes(), trafficLanes())));
 
 /**
- * The routes the vehicles drive: the city's, then the two in and out of Alchemia's P-1 off Bajkowskiego (ADR-0074 §4,
- * G-491); the ones ending where the deptak's ring starts linked on into it (G-1008).
+ * The routes the vehicles drive: the city's, then Alchemia's P-1 in and out (ADR-0074 §4, G-491); the ones ending where the
+ * deptak's ring starts linked into it (G-1008), and on another street's lane going their way merged into it (G-1597).
  */
-export const trafficRoutes = lazy((): readonly TrafficRoute[] => ontoRings([...cityRoutes(), ...alchemiaRampRoutes(cityRoutes())]));
+export const trafficRoutes = lazy((): readonly TrafficRoute[] => ontoLanes(ontoRings([...cityRoutes(), ...alchemiaRampRoutes(cityRoutes())])));
 
 /** How busy the roads are by the hour (0..1 of full traffic): the rush hours, a quiet night. */
 export const TRAFFIC_BY_HOUR: readonly number[] = [
