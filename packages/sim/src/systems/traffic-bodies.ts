@@ -1,6 +1,6 @@
 import { TRAFFIC_ROUTES, routesLeftCheck } from "../content/traffic";
 import type { Entity, VehicleState } from "../world/components";
-import { lanePose } from "../world/traffic";
+import { pointOn } from "../content/traffic-lane";
 import { mayMeet } from "./traffic-body-stretches";
 
 /**
@@ -121,8 +121,9 @@ const bodiesAhead = (v: Vehicle, to: number): Sweep => {
     out.push({ at: ahead, x: x + (fx * (on - back)) / 2, z: z + (fz * (on - back)) / 2, fx, fz, more: (back + on) / 2 });
   add(0, v.position.x, v.position.z, Math.sin(v.yaw), Math.cos(v.yaw), 0, (ats[0] ?? 0) / 2);
   ats.forEach((a, i) => {
-    const p = lanePose(lane, st.s + a, st.aside);
-    add(a, p.x, p.z, p.tx, p.tz, (a - (ats[i - 1] ?? 0)) / 2, ((ats[i + 1] ?? a) - a) / 2);
+    // `lanePose` without the yaw no body reads: an arc tangent saved on every body (G-1651).
+    const p = pointOn(lane.points, st.s + a);
+    add(a, p.x + p.tz * st.aside, p.z - p.tx * st.aside, p.tx, p.tz, (a - (ats[i - 1] ?? 0)) / 2, ((ats[i + 1] ?? a) - a) / 2);
   });
   const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
   for (const b of out) {
@@ -168,9 +169,11 @@ export const bodiesMeet = (a: Vehicle, reachA: number, b: Vehicle, reachB: numbe
   const B = bodiesAhead(b, reachB);
   if (A.box.maxX + apart < B.box.minX || B.box.maxX + apart < A.box.minX || A.box.maxZ + apart < B.box.minZ || B.box.maxZ + apart < A.box.minZ) return null;
   let [atA, atB] = [Infinity, Infinity];
+  // Both sweeps run on along their ways (`at` grows): past where the bodies met, the rest of `B` changes nothing (G-1651).
   for (const p of A.bodies)
     for (const q of B.bodies) {
-      if ((p.at >= atA && q.at >= atB) || Math.abs(p.x - q.x) > apart || Math.abs(p.z - q.z) > apart || !overlap(p, ha, q, hb)) continue;
+      if (p.at >= atA && q.at >= atB) break;
+      if (Math.abs(p.x - q.x) > apart || Math.abs(p.z - q.z) > apart || !overlap(p, ha, q, hb)) continue;
       atA = Math.min(atA, p.at);
       atB = Math.min(atB, q.at);
     }
