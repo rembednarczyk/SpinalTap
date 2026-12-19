@@ -47,6 +47,65 @@ describe.skipIf(!numpy)("the view cube's measures (Python, no Blender)", () => {
     const run = spawnSync("python3", ["-I", join(DIR, "test", "test_metrics.py")], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
   });
+
+  it("builds every part of parts.json closed, with its bone and role, in both styles (E2)", () => {
+    const run = spawnSync("python3", ["-I", join(DIR, "test", "test_parts.py")], { encoding: "utf8" });
+    expect(run.status, run.stderr).toBe(0);
+  });
+});
+
+interface GltfNode { name: string; extras?: { part: string; bone: string; role: string; style: string } }
+interface Gltf {
+  nodes: GltfNode[];
+  materials: { name: string; pbrMetallicRoughness: { baseColorFactor: number[]; baseColorTexture?: unknown } }[];
+  images?: unknown[];
+}
+
+/** One build of Mori's parts in a style (`build.py`, about 2 s). */
+function build(out: string, style: string): void {
+  const run = spawnSync("python3", ["-I", join(DIR, "build.py"), "--card", join(DIR, "chars", "mori", "character.json"),
+    "--style", style, "--out", join(work, out)], { encoding: "utf8" });
+  expect(run.status, run.stderr).toBe(0);
+}
+
+/** The JSON chunk of a GLB file. */
+function gltf(file: string): Gltf {
+  const glb = readFileSync(file);
+  return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString("utf8")) as Gltf;
+}
+
+describe.skipIf(!blender)("the parts of a character in Blender (ADR-0132 E2)", () => {
+  it.each(["cyberpunk", "wampiry"])("builds Mori in the style %s: parts named by bones, roles, no colour, the same bytes twice", (style) => {
+    build(`${style}-a`, style);
+    build(`${style}-b`, style);
+    for (const f of ["parts.glb", "build.json"]) {
+      expect(readFileSync(join(work, `${style}-b`, f)).equals(readFileSync(join(work, `${style}-a`, f))), f).toBe(true);
+    }
+    const doc = gltf(join(work, `${style}-a`, "parts.glb"));
+    const listed = JSON.parse(readFileSync(join(work, `${style}-a`, "build.json"), "utf8")) as { parts: { part: string; style: string }[] };
+    expect(doc.nodes).toHaveLength(listed.parts.length);
+    expect(new Set(listed.parts.filter((p) => p.style === style).map((p) => p.part)).size).toBeGreaterThan(4);
+    for (const n of doc.nodes) {
+      expect(n.extras?.bone, n.name).toMatch(/^J_(Bip|Adj|Sec)_/);
+      expect(n.name === n.extras?.bone || n.name.startsWith(`${n.extras?.bone}.`), n.name).toBe(true);
+      expect(["skin", "hair", "top", "bottom", "shoes", "accessory", "eye", "brow"]).toContain(n.extras?.role);
+    }
+    expect(doc.images).toBeUndefined();
+    for (const m of doc.materials) {
+      expect(m.pbrMetallicRoughness.baseColorFactor, m.name).toEqual([0.5, 0.5, 0.5, 1]);
+      expect(m.pbrMetallicRoughness.baseColorTexture, m.name).toBeUndefined();
+    }
+  });
+
+  it("fits Mori from parts to the cast's ganger.vrm at the game's scale: IoU >= 90 % and contour <= 10 mm in six views", () => {
+    const models = fileURLToPath(new URL("../../../packages/app/public/models/", import.meta.url));
+    const run = spawnSync("python3", ["-I", join(DIR, "views.py"), "--ref", join(models, "ganger.vrm"), "--ref-scale", "1.06",
+      "--model", join(DIR, "chars", "mori", "character.json"), "--out", join(work, "mori"), "--res", "256", "--no-blend"], { encoding: "utf8" });
+    expect(run.status, run.stderr).toBe(0);
+    const r = JSON.parse(readFileSync(join(work, "mori", "report.json"), "utf8")) as Report & { groups: Record<string, Record<string, View>> };
+    expect(r.pass).toBe(true);
+    for (const v of VIEWS) expect(Object.keys(r.groups[v]!), v).toContain("dłonie");
+  });
 });
 
 describe.skipIf(!blender)("the view cube in Blender (ADR-0132 E1)", () => {
