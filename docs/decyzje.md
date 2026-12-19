@@ -300,3 +300,6 @@ Użytkownik: „Dołącz do #1875”. Gałąź fix/g1594-chod-rannej (chód i ce
 ### G-1610 tułów przy celowaniu (tryb nocny, 19.12)
 - Pytanie: poprawka celowania na postoju unieruchamia tułów przy celowaniu (przechył 3° → 0°), u rannej znika też boczne pochylenie (5,1° → 0°) na czas celowania; poza celowaniem bez zmian.
 - Wybór (rekomendowany, tryb nocny): przyjąć — celność ważniejsza na czas celowania; do potwierdzenia przez użytkownika rano, ewentualnie część pochylenia rannej w biodrach.
+
+### ADR-0132 generator postaci i NPC z sześciu widoków (tryb nocny, 19.12)
+Zadanie użytkownika 19.12. Decyzje rekomendowane do potwierdzenia rano: narzędzie `tools/blender/characters/` i umiejętność `generator-postaci`; obraz referencji na wewnętrznej ścianie sześcianu 2,0 m, 1024 px na widok; poza T; próg IoU ≥ 90% w każdym widoku i średnia odległość konturów ≤ 10 mm (kalibracja w E1); części bez koloru z materiałem roli; wagi ze wzoru; fizyka tylko jako sprężyste kości (`VRMC_springBone`, stały krok 1/60 s), bez ragdolla; postacie najpierw w puli tła. Geometria z jawnych list wierzchołków i ścian (`create_uvsphere` daje różną kolejność ścian między procesami). Pytania na rano w ADR-ze.
