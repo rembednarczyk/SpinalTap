@@ -545,6 +545,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 - 19.12: światła aut (reflektory z czujnikiem zmierzchu, stop, cofanie, kierunkowskazy) przeniesione do ADR-0134; G-250 zostaje przy roli headlight, kołach -lite i ear_clip
 - 19.12: PR #1891 (reflektory Kozła i sedana); części -lite i ear_clip nieaktualne (modele nielosowane od 19.11, ear_clip usunięty 4.12); weryfikator w toku
+- 19.12: weryfikator PRZYJĘTE Z UWAGAMI (#1891 3d09b630): dowód pada bez/przechodzi z, reflektory to lampy w 3 LOD, 22 inne węzły GLB bajt w bajt; uwaga: commit podaje 930 300 B, plik 930 328 B; części -lite i ear_clip nieaktualne (ear_clip nie ma w tools)
 
 ### G-257 Obrys cerkwi św. Jozafata (nawa i wieża) w OSM ok. 0,9 m na północ od rzeczywistego
 - Status: zgłoszone (2.11, kurator przy przeglądzie #226)
@@ -5079,6 +5080,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko poboczne G-250 (19.12). Do etapu 2 ADR-0134 (stop, pozycyjne, cofanie).
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
+- 19.12 weryfikator G-250: veh-koziol-hi ma reflektory tylko w teksturze emisji, bez roli headlight; etap 1 ADR-0134 musi wziąć pozycje lamp zbliżenia z innego źródła
 
 ### G-1674 Nieużywane modele aut w vehicle-props.glb
 - Ważność: S4 · Zasięg: veh-dirty, veh-suv, veh-pickup, veh-garbage w packages/app/public/city/vehicle-props.glb, VEHICLE_VARIANTS ich nie losuje od 19.11
@@ -5105,6 +5107,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (osm-import)
 - Klucze skanu: lawn-on-leafoff-paving nabrzeze-1-0 2500,70
+
+### G-1678 city_vehicles.py: y0 z gałęzi glass nadpisuje dolną granicę pudła headlamps
+- Ważność: S4 · Zasięg: tools/city_vehicles.py:183 (tidy), dziś martwe: Kozioł ma settle, sedan nie ma glass
+- Opis: Znalezisko weryfikatora G-250 (19.12): model z glass, bez settle i z headlamps dostałby pudło reflektorów przesunięte od pierwszego trójkąta szyby.
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicles)
+
+### G-1679 car-sedan-lite: reflektory z tyłu albo w środku auta
+- Ważność: S4 · Zasięg: car-sedan-lite: 8 trójkątów headlight, żaden przy z>0 (stan sprzed G-250)
+- Opis: Znalezisko weryfikatora G-250 (19.12), before.txt autora. Do sprawdzenia przy etapie 1 ADR-0134 (reflektory biorą pozycję z roli headlight).
+- Status: zgłoszone
+- Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
