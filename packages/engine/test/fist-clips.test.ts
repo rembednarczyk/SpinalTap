@@ -8,6 +8,7 @@ import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { GUARD_AT, impactOf, strikeClipOf, strikeTime } from "../src/renderer/clips/fist-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { rotationOf } from "../src/renderer/clips/pose-lay";
 import { PIVOT_LEFT, PIVOT_RIGHT, pivotFrame } from "../src/renderer/clips/pivot-clips";
 import { swingEnd } from "../src/renderer/melee-timing";
 
@@ -43,6 +44,15 @@ const at = (r: CharacterRig, n: CharacterRig["wristR"]): Vector3 => {
 };
 const fistsAhead = (r: CharacterRig): number => Math.max(at(r, r.wristL).z, at(r, r.wristR).z);
 const fistsHigh = (r: CharacterRig): number => Math.min(at(r, r.wristL).y, at(r, r.wristR).y);
+/** The torso's tilt in the figure's frame (rad): `lean` forward, `side` to the right. */
+const torsoTilt = (r: CharacterRig): { readonly lean: number; readonly side: number } => {
+  r.root.computeWorldMatrix(true);
+  const up = Vector3.TransformNormal(Vector3.Up(), r.body.computeWorldMatrix(true)).normalize();
+  return { lean: Math.atan2(up.z, up.y), side: Math.atan2(up.x, up.y) };
+};
+/** A thigh's turn in the root's frame. */
+const thighTurn = (r: CharacterRig, thigh: CharacterRig["legL"]): Quaternion => rotationOf(r.body).multiply(rotationOf(thigh));
+const angleBetween = (a: Quaternion, b: Quaternion): number => 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(a, b))));
 
 describe("bare fists from the clips (ADR-0125)", () => {
   it("stands in the fight stance: the fists come up in front of the chest", () => {
@@ -104,10 +114,37 @@ describe("bare fists from the clips (ADR-0125)", () => {
       poseLegsFromClips(plain, { x: 0, z: 0 }, 2, DT, 0);
       poseBodyFromClips(plain, 2, DT, 0);
     }
-    // The walk's legs, give or take the lean the stance leaves on the next frame's leg clips.
+    // The walk's legs, give or take the lean the stance leaves on the next frame's leg clips: the thighs
+    // in the root's frame (the stance turns the body they hang from, G-1593), the knees on the thighs.
     const off = (a: CharacterRig["legL"], b: CharacterRig["legL"]) => Math.max(...a.rotation.asArray().map((v, i) => Math.abs(v - b.rotation.asArray()[i]!)));
-    expect(off(fists.legL, plain.legL)).toBeLessThan(0.05);
+    expect(angleBetween(thighTurn(fists, fists.legL), thighTurn(plain, plain.legL))).toBeLessThan(0.05);
     expect(off(fists.kneeR, plain.kneeR)).toBeLessThan(0.05);
+  });
+
+  it("running with the fists up, the guard too, the torso leans as the run's and the legs run straight (G-1593)", () => {
+    const plain = buildHeroine(scene, materials, "run-plain");
+    for (let i = 0; i < 40; i++) frame(plain);
+    const fists = fighter("run", true);
+    const guard = fighter("run-guard", true);
+    const worst = { lean: 0, side: 0, legs: 0 };
+    for (let i = 0; i < 60; i++) {
+      frame(plain, 7);
+      frame(fists, 7);
+      frame(guard, 7, 1);
+      if (i < 20) continue;
+      for (const r of [fists, guard]) {
+        const [a, b] = [torsoTilt(r), torsoTilt(plain)];
+        worst.lean = Math.max(worst.lean, Math.abs(a.lean - b.lean));
+        worst.side = Math.max(worst.side, Math.abs(a.side - b.side));
+        worst.legs = Math.max(worst.legs, angleBetween(thighTurn(r, r.legL), thighTurn(plain, plain.legL)), angleBetween(thighTurn(r, r.legR), thighTurn(plain, plain.legR)));
+      }
+    }
+    // Before: the stance's tilt over the run's lean, about 22–36° to the side and 18–24° forward (the run's 14°).
+    expect(worst.side).toBeLessThan(0.03);
+    expect(worst.lean).toBeLessThan(0.03);
+    expect(worst.legs).toBeLessThan(0.05);
+    // The fists stay up before the face, over the plain run's swinging hands.
+    expect(fistsHigh(guard)).toBeGreaterThan(fistsHigh(plain) + 0.1);
   });
 
   it("off the fight clips (in the air) a swing of the fists does not twist the torso as a baton's does", () => {
