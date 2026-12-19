@@ -5049,7 +5049,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola sign-in-cornice (G-191, 19.12): znak przypisany do jednego budynku wchodzi w gzyms sąsiedniego, który wystaje poza obrys OSM; sign-neighbours.ts nadal bierze obrysy z importu, nie z gry.
 - Status: potwierdzone
 - Pakiet właściciela: tools/osm-import
-- Klucze skanu: sign-in-cornice krakowskie-0-0 -161,-140; sign-in-cornice krakowskie-1-0 225,-39; sign-in-cornice krakowskie-1-0 217,-108; sign-in-cornice krakowskie-1-0 155,-80; sign-in-cornice krakowskie-1-0 49,-264; sign-in-cornice stare-miasto-0-0 553,-231; sign-in-cornice podzamcze-1-0 721,309; sign-in-cornice podzamcze-0-0 623,271; sign-in-cornice podzamcze-0-2 669,746; sign-in-cornice podwale-0-1 855,16; sign-in-cornice niecala-0-0 -125,200
+- Klucze skanu: sign-in-cornice krakowskie-0-0 -161,-140; sign-in-cornice krakowskie-1-0 225,-39; sign-in-cornice krakowskie-1-0 217,-108; sign-in-cornice krakowskie-1-0 155,-80; sign-in-cornice krakowskie-1-0 49,-264; sign-in-cornice stare-miasto-0-0 553,-231; sign-in-cornice podzamcze-1-0 721,309; sign-in-cornice podzamcze-0-0 623,271; sign-in-cornice podzamcze-0-2 669,746; sign-in-cornice podwale-0-1 855,16; sign-in-cornice niecala-0-0 -125,200; sign-in-cornice czechowka-1-2 446,620
+- Klucz czechowka-1-2 446,620 (w227679344 w gzymsie w444375211) wyszedł w PR #1870 (G-1560) po scaleniu main; baza przyjęta w tym PR.
 
 ### G-1671 Pieszy przed autem: zasięg odczytu przeszkody nie obejmuje BODY_ROOM 2,5 m
 - Ważność: S4 · Zasięg: packages/sim police-driver/gapAhead dla pieszych
