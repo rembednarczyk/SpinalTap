@@ -5015,13 +5015,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1662 police-over-tiles CALL_REACH: droga powrotna z wezwania wychodzi poza pierścień CALL_REACH po dołączeniu Chopiny
 - Ważność: S3 · Zasięg: policja, packages/sim zasięg wezwań; blokuje #1881
 - Opis: Agent Lublina 19.12: droga powrotna z wezwania na (1024; 320) czyta trasy Chopiny (Ogrodowa, zachodni koniec Krakowskiego Przedmieścia); elipsa drogi powrotnej wychodzi poza pierścień CALL_REACH, dotąd ukrywał to brzeg mapy. Pada także bez rewirów Chopiny.
-- Status: potwierdzone
+- Status: w naprawie (#1881: fix/g1662-call-reach 487615ed scalone do chopina-fix 15665f20); wcześniej: potwierdzone
 - Pakiet właściciela: packages/sim
 
 ### G-1663 police-chase seed 2 pada na mapie z Chopiną (odstęp 4,8 m; z kodem #1880 1,0 m)
 - Ważność: S3 · Zasięg: policja, pościg; blokuje #1881
 - Opis: Agent Lublina 19.12: police-chase seed 2 pada na tablicach Chopiny; kod z fix/g1597-melgiewska daje gorzej (1,0 m zamiast 4,8). Sondowane bez przeliczenia tablic.
-- Status: zgłoszone
+- Status: w naprawie (#1881: 82132baa scalone do chopina-fix 15665f20); wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-1664 police-pursuit czyta odstęp końców dróg dokładnie w 10. sekundzie, wynik zależy od chwili przeplanowania
@@ -5069,6 +5069,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: sign-in-cornice krakowskie-0-0 -161,-140; sign-in-cornice krakowskie-1-0 225,-39; sign-in-cornice krakowskie-1-0 217,-108; sign-in-cornice krakowskie-1-0 155,-80; sign-in-cornice krakowskie-1-0 49,-264; sign-in-cornice stare-miasto-0-0 553,-231; sign-in-cornice podzamcze-1-0 721,309; sign-in-cornice podzamcze-0-0 623,271; sign-in-cornice podzamcze-0-2 669,746; sign-in-cornice podwale-0-1 855,16; sign-in-cornice niecala-0-0 -125,200
+
+### G-1671 Pieszy przed autem: zasięg odczytu przeszkody nie obejmuje BODY_ROOM 2,5 m
+- Ważność: S4 · Zasięg: packages/sim police-driver/gapAhead dla pieszych
+- Opis: Fixer G-1663 19.12: ten sam za krótki zasięg co przy radiowozach Tessena: gapAhead czyta przeszkody do połowy auta + 6 m + drogi hamowania, bez odstępu BODY_ROOM 2,5 m od pieszego; hamujące auto może zgubić stojącego pieszego tuż przed sobą.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
