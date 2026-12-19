@@ -2,7 +2,7 @@ import { barrierLayout, pointInRingEvenOdd, segmentDistance, terrainHeightAt } f
 import { ALCHEMIA_PADS, ALCHEMIA_RAMPS } from "../../../packages/sim/src/content/alchemia/terraces";
 import { distanceToBarrier } from "../../../packages/sim/src/content/lublin/barriers";
 import { GROUND_DECKS } from "../../../packages/sim/src/content/lublin/decks";
-import { inBuilding } from "../../../packages/sim/src/content/lublin/places";
+import { inBuilding } from "./drawn-walls";
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
 import { SHAPED_TERRAIN, groundY } from "../../../packages/sim/src/content/lublin/terrain";
 import { WORLD_BARRIERS } from "../../../packages/sim/src/content/world-barriers";

@@ -254,6 +254,28 @@ export const PLINTH_BAND = { out: 0.06, below: 0.2, above: 0.55 } as const;
 export const plinthBand = (b: MapBuilding): { readonly bottom: number; readonly top: number } | null =>
   b.lifted || b.doorways?.length ? null : { bottom: b.foot - PLINTH_BAND.below, top: b.base + PLINTH_BAND.above };
 
+/** A band round the whole outline sticking `out` metres off the walls from `bottom` to `top` (world y). */
+export interface TrimBand {
+  readonly out: number;
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/**
+ * The trim bands over the plinth (`planNearBuilding`), in the order drawn: the string course over the
+ * ground floor, the main cornice's two steps under the eave and the cap of a block's flat roof. Shared
+ * with the glitch scan, so what hangs on a wall keeps out of them (G-191).
+ */
+export const trimBands = (f: FacadeFrame): readonly TrimBand[] => {
+  const s = f.style;
+  const b = f.b;
+  const out: TrimBand[] = [];
+  if (s.stringCourse && !b.lifted && f.ground + 0.6 < f.eave - b.base) out.push({ out: 0.12, bottom: b.base + f.ground, top: b.base + f.ground + 0.22 });
+  if (s.cornice) out.push({ out: 0.18, bottom: f.eave - 0.55, top: f.eave - 0.3 }, { out: 0.42, bottom: f.eave - 0.3, top: f.eave });
+  if (s.window === WINDOW_STYLE.block) out.push({ out: 0.08, bottom: f.top - 0.1, top: f.top + 0.15 });
+  return out;
+};
+
 /** Colours of a building's parts, with the dressing flag in alpha. */
 export interface Palette {
   readonly wall: Rgba;
