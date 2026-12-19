@@ -317,3 +317,4 @@ Na pytania z ADR-0132:
 6. Fizyka z ragdollem: „Tak”.
 7. „Zaczynamy od Moriego”.
 Decyzje nocne z wpisu wyżej zostają, poza tymi, które te odpowiedzi zmieniają (ragdoll, postacie nazwane, kolor).
+Druga tura (19.12): „Styl tylko w generatorze, wampiry to wygląd”. Przełącznik stylu działa wyłącznie w generatorze (gra dostaje gotowy plik), wampiry to tylko wygląd, bez frakcji i wątku fabularnego.
