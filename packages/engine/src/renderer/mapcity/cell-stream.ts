@@ -17,9 +17,12 @@ const distance = (cell: Cell, eye: Vec3): number => Math.hypot(distanceToBox(eye
 
 /**
  * Levels of detail of the cells from the camera (ADR-0044): near meshes built a few per frame
- * and dropped far behind, the rest shown by distance. Returns the near cells still waiting.
+ * and dropped far behind, the rest shown by distance. A cell's water also only as far as it shows
+ * through the fog (`waterReach`, `MapWaterMaterial.reach`): further its every pixel is the fog's
+ * colour, as the terrain's under it, and it would cost a draw call for nothing (G-1522: the brooks
+ * of Czechówka 380 m off the building site at Zielona 5A). Returns the near cells still waiting.
  */
-export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, buildNear: (cell: Cell) => void): number => {
+export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, buildNear: (cell: Cell) => void, waterReach = Infinity): number => {
   let builds = 0;
   let waiting = 0;
   for (const cell of cells) {
@@ -42,7 +45,7 @@ export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, build
     cell.far?.setEnabled(cell.lod === "far");
     cell.signs?.setEnabled(d < lod.signs);
     cell.ground?.setEnabled(d < lod.ground);
-    cell.water?.setEnabled(d < lod.ground);
+    cell.water?.setEnabled(d < lod.ground && (cell.waterBox === null || distanceToBox(eye.x, eye.z, cell.waterBox) < waterReach));
   }
   return waiting;
 };

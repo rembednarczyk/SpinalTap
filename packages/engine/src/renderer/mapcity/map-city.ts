@@ -304,7 +304,7 @@ export class MapCity {
       forgetNear(this.cells.values(), eye, this.lod);
       this.furniture.current?.forgetDetail(eye);
     }
-    this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []));
+    this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []), this.look.water.reach);
     this.furniture.current?.update(eye);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
     this.look.updateSkyline(dt, eye, frozen);
