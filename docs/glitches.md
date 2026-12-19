@@ -2677,6 +2677,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 cz. 1 PRZYJĘTE → PR #1853. Uwagi weryfikatora: revive wraca przed props.settleGround() (dziś nieszkodliwe); zysk zależy od kolejności clear → synchronizacja scenerii przed następną klatką i przepada po cichu, gdy klatka wpadnie między nie (żaden e2e nie pilnuje czasu poza 90 s).
 - 18.12: cz. 2 PRZYJĘTE po poprawce zasięgu max(700 m, maxZ) (2e314bf7); PR po #1853.
 - Poprawka #1853 19.12 (51009142, f18219fb, HEAD a184911c): park() przy clear zwalnia upieczony detal mebli (forgetNear); wierzchołki po jump 22,9 → 15,5 mln jak na main; fpp-hands przekraczał limit. Weryfikator PRZYJĘTE; e2e CI w toku.
+- #1853 (rozruch) scalony 19.12 93a2898d; archiwum po #1854 (tytuł, z G-1538 i G-1599).
 
 ### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
