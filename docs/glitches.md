@@ -5223,7 +5223,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1750 Ściana i zaparkowane auto dotknięte w jednym kroku: całe uderzenie liczone jako zaparkowane
 - Ważność: S4 · Zasięg: sim, zderzenia auta z bryłami przy zaparkowanych (klin przy ścianie parkingu)
 - Opis: Weryfikator ADR-0130 E5: crashIntoParked (parked-crash.ts:24-43) przypisuje całe uderzenie z collideSolids zaparkowanemu, gdy okrąg nadwozia jest w 5 cm od jego obrysu, także gdy auto uderzyło jednocześnie w ścianę. Auto bierze wtedy ok. 1/4 uszkodzeń ściany (równe masy), zaparkowane dostaje fałszywy udział. Poprawka: zapamiętać vel przed collideSolids, prędkość uderzenia w zaparkowane = min(wall, prędkość zbliżania wzdłuż normalnej jego obrysu), reszta jak ściana. Po scaleniu ADR-0130 E5.
-- Status: zgłoszone
+- Status: w PR (#1931, 20.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1751 Radiowozy i auta bez graczki uszkadzają zaparkowane auta
@@ -5422,7 +5422,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1786 Patrol wjeżdżający w stojące auto graczki daje jej policeAssault
 - Ważność: S3 · Zasięg: lokalny
 - Opis: rammedPolice (police-ram.ts) liczy prędkość względną razem z prędkością patrolu, więc patrol 40 km/h w stojące auto graczki (jej prędkość 0) daje policeAssault, wbrew komentarzowi „a patrol driving into her is none”. Potwierdzone testem autora ADR-0130 E6; poprawka: jej własna prędkość wzdłuż normalnej (TrafficHit.own) powyżej RAM_SPEED, jak w crash-deeds.
-- Status: potwierdzone (20.12)
+- Status: w naprawie (20.12, PRZYJĘTE na worktree agent-acc795549118a8e8a 56e7c7b4; PR przy < 5 otwartych, po #1932); wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1787 Patrol rozbity na wrak samymi słabymi uderzeniami nie daje −5 u Tessen
@@ -5435,6 +5435,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: lokalny
 - Opis: ADR-0130 E6: wrak znika poza wzrokiem, patrol wraca z rozkładu z tym samym id i cały; jego ponowne rozbicie daje drugie −5. Odwrotnie przy wandalizmie: cywilne auto z tym samym id nie daje drugiego czynu (ryzyko w ADR-0130). Zgłosił autor E6.
 - Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1789 rammedPolice liczy zderzenie po linii środków aut, nie po normalnej styku
+- Ważność: S4 · Zasięg: pościg, każde taranowanie patrolu
+- Opis: Weryfikacja G-1786 (sonda 46 scen, $S/v-g1786-out*.txt): (1) wjazd 30 km/h w bok tylnej połowy patrolu jadącego 40 km/h nie daje policeAssault (zbliżanie po linii środków 0,95–4,2 m/s, po normalnej 8,3 m/s), tak samo 50 na 60 km/h; (2) otarcie bokiem o stojący patrol (10°, 30 km/h, 1,45 m/s w bok) daje policeAssault i obławę poziomu 2. Było na main. Naprawa: rammedPolice bierze TrafficHit.own i speed (crashIsHers z ADR-0130 E6, PR #1932) po scaleniu #1932. Dolna strona progu zbliżania w police-ram.test.ts pokryta tylko przy 0,5×RAM_SPEED (mutacja ×0,6 przeżywa): przy naprawie test z obu stron.
+- Status: potwierdzone (20.12)
 - Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
