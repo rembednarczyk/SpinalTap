@@ -90,9 +90,13 @@ describe("car into car (ADR-0116 stage 6e, step 0)", () => {
     const [a, b] = [car("sedan", 0, 0, 0, 0, -5), car("sedan", 0, 2 * half - 0.05, Math.PI, 0, 5)];
     expect(pair(a, b).size).toBe(0);
     expect([a.vel.z, b.vel.z]).toEqual([-5, 5]);
-    const [c, d] = [car("sedan", 0, 0, 0, 0, 10), car("sedan", 0, 2 * half - 0.05, Math.PI, 0, -10)];
-    d.pos = v3(d.pos.x, d.pos.y + 2 * bodySpec("sedan").half.y + 0.01, d.pos.z);
-    expect(pair(c, d).size).toBe(0);
-    expect(c.vel.z).toBe(10);
+    const over = (dy: number): number => {
+      const [c, d] = [car("sedan", 0, 0, 0, 0, 10), car("sedan", 0, 2 * half - 0.05, Math.PI, 0, -10)];
+      d.pos = v3(d.pos.x, d.pos.y + dy, d.pos.z);
+      return pair(c, d).size;
+    };
+    // Their boxes' heights apart (2 · 0.6 m): over each other; a centimetre less, they meet.
+    const h = 2 * bodySpec("sedan").half.y;
+    expect([over(h - 0.01), over(h + 0.01)]).toEqual([2, 0]);
   });
 });
