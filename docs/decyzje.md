@@ -531,3 +531,6 @@ Polecenie użytkownika: „Nowa nazwa naszego systemu quickhacka: Golem v.XIV, z
 
 ## ADR-0133 P2a: pełzanie 2 m/s przy dojeżdżaniu do postoju (20.12, tryb nocny)
 Sam model Gippsa dojeżdża do odstępu postoju coraz wolniej i auto nigdy nie staje (padało 10 testów ruchu i policji). Przyjęta rekomendacja autora etapu: reguła gry `CRAWL` 2 m/s, poniżej niej auto dojeżdża do odstępu postoju stałą prędkością i staje. Bez przepisu w PoRD; do potwierdzenia przez użytkownika.
+
+## ADR-0125 4b1: ruchy pięści bez zmiany kontraktów (20.12, tryb nocny)
+Przyjęte rekomendacje autora etapu: `InputFrame` i `NpcReaction` bez zmian (ciężki cios z przytrzymania ciosu 0,3 s, kopnięcie z ciosu przy ≥ 4,5 m/s albo w powietrzu, unik z gardy pięściami i drążka w bok); combo z kolejnych wciśnięć; unik nie chroni przed kulami; kopnięcie i ciężki cios jako indeks 2 `MeleeSwing` (renderer gra sierpowy do 4b2). Prowokacja „taunt” i klipy NPC w 4b2. Do potwierdzenia przez użytkownika.
