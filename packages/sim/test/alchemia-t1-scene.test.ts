@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ROOM_DETAIL_SHAPES } from "@seki/core";
 import { ALCHEMIA_MARKET_PROPS, FOODHALL, HANA_SPOT, T1_CART, T1_DETAIL, T1_EXTRACT, T1_FURNITURE, T1_HATCH, T1_SMOKERS, WORLD_SCENERY, beforeHatch, opening } from "../src";
 import { ACTIVITY_SPOTS } from "../src/content/activity-spots";
-import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { groundY } from "../src/content/lublin/terrain";
+import { pavingFoot } from "../src/content/laid-detail";
 
 /*
  * T1 after its card (`docs/lokacje/alchemia-t1.md`, ADR-0102 point 5): Hana's cart drawn where its solid stands, Fumiko's
@@ -59,10 +60,10 @@ describe("Alchemia's T1 scene (ADR-0102 point 5)", () => {
     expect(butts.map((b) => b.x)).toEqual([...T1_SMOKERS]);
     for (const b of butts) expect(ACTIVITY_SPOTS.some((s) => Math.abs(s.at.x - b.x) < 0.05 && Math.abs(s.at.z - b.z) < 1)).toBe(true);
     for (const i of T1_DETAIL) {
-      // The stools and the butts only drawn, on the drawn paving over the ground (G-1492); the cart, the hatch, the
-      // extract and the furniture from the ground, with their solids or on the wall.
-      const drawn = i.prop === "room-detail" && ["rd-t1-stools", "rd-t1-butts"].includes(keyOf(i.variant));
-      expect(i.y, `${i.prop} ${i.x},${i.z}`).toBeCloseTo((drawn ? surfaceY : groundY)(i.x, i.z), 5);
+      // The stools and the butts only drawn, on the drawn paving over the ground (G-1492), the cart over its solid, which
+      // nothing stands on, too (G-1509); the hatch, the extract and the furniture from the ground, with their solids or on the wall.
+      const drawn = i.prop === "room-detail" && ["rd-t1-stools", "rd-t1-butts", "rd-t1-cart"].includes(keyOf(i.variant));
+      expect(i.y, `${i.prop} ${i.x},${i.z}`).toBeCloseTo(drawn ? pavingFoot(i) : groundY(i.x, i.z), 5);
       expect(Math.abs(groundY(i.x, i.z) - FOODHALL.floor), `${i.prop} ${i.x},${i.z}`).toBeLessThan(0.05);
     }
   });

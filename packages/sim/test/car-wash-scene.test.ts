@@ -5,7 +5,7 @@ import { BAY_DRAIN, CAR_WASH_DETAIL, YARD_GAP } from "../src/content/car-wash-de
 import { CAR_WASH_PROPS } from "../src/content/district-car-wash";
 import { CAR_WASH_PLACE, PADS } from "../src/content/lublin/sites";
 import { CLUTTER_SOLIDS } from "../src/content/lublin/furniture";
-import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { groundY, restingPlane, surfaceY } from "../src/content/lublin/terrain";
 
 /*
  * The scene of MYJNIA 24H after its card (`docs/lokacje/myjnia-podworko.md`, ADR-0102 point 5): the people of M0 and
@@ -50,7 +50,7 @@ describe("the car wash yard (ADR-0102 point 5)", () => {
     expect(z).toBeLessThan(gap.to - 0.35);
   });
 
-  it("stands the wash's models on the ground, the gantry on its legs' solids, the tubes under the canopy", () => {
+  it("stands the wash's models on the ground or the paving, the gantry over its legs' solids, the tubes under the canopy", () => {
     const keyOf = (variant: number): string => ROOM_DETAIL_SHAPES[variant]!.key;
     for (const item of CAR_WASH_DETAIL) {
       if (item.prop === "room-detail" && keyOf(item.variant) === "rd-cw-tubes") {
@@ -58,8 +58,15 @@ describe("the car wash yard (ADR-0102 point 5)", () => {
         expect(item.y).toBeCloseTo(canopy.center.y - 0.18, 2);
         continue;
       }
-      // The litter and the models only drawn lie on the drawn paving over the ground (G-1479, G-1490).
-      const drawn = item.prop === "clutter" ? !CLUTTER_SOLIDS[item.variant] : item.prop === "room-detail" && ["rd-cw-bay", "rd-cw-courier"].includes(keyOf(item.variant));
+      // The gantry, its rails and the chemistry on the paving along its slope, over the bay's rising south edge (G-1509).
+      const laid = item.prop === "room-detail" ? ROOM_DETAIL_SHAPES[item.variant]!.laid : undefined;
+      if (laid) {
+        expect(item.y, keyOf(item.variant)).toBeCloseTo(restingPlane(item.x, item.z, item.yaw, laid).y, 5);
+        continue;
+      }
+      // The litter and the models only drawn lie on the drawn paving over the ground (G-1479, G-1490), the machine
+      // room's wall over the pump's solid too (G-1509).
+      const drawn = item.prop === "clutter" ? !CLUTTER_SOLIDS[item.variant] : item.prop === "room-detail" && ["rd-cw-bay", "rd-cw-courier", "rd-cw-machine"].includes(keyOf(item.variant));
       const floor = drawn ? surfaceY : groundY;
       expect(Math.abs(item.y - floor(item.x, item.z)), `${item.prop} ${item.variant} at ${item.x},${item.z}`).toBeLessThan(0.005);
     }
@@ -68,6 +75,10 @@ describe("the car wash yard (ADR-0102 point 5)", () => {
     const gantry = CAR_WASH_DETAIL.find((i) => i.prop === "room-detail" && keyOf(i.variant) === "rd-cw-gantry")!;
     expect(gantry.x).toBeCloseTo((legs[0]!.center.x + legs[1]!.center.x) / 2, 5);
     expect(gantry.z).toBeCloseTo((legs[0]!.center.z + legs[1]!.center.z) / 2, 5);
+    // Its rails under its legs' bogies, their middle 1.35 m back along the bay (`RAIL_X` of `car_wash.py`, G-1509).
+    const rails = CAR_WASH_DETAIL.filter((i) => i.prop === "room-detail" && keyOf(i.variant) === "rd-cw-rail");
+    expect(rails.map((r) => r.z).sort((a, b) => a - b)).toEqual(legs.map((l) => l.center.z).sort((a, b) => a - b));
+    for (const r of rails) expect(r.x).toBeCloseTo(gantry.x - 1.35, 5);
   });
 
   it("lets the steam rise from the bay's drain under the canopy, on its floor", () => {

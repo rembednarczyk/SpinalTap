@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { EMPTY_LOG, LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
-import { GATES, IN_CI, buildOutOf, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
+import { BESIDE, GATES, IN_CI, buildOutOf, commandOf, gateEnv, gateEnvOf, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
 import { DETAIL_MAX, detailBlocks, exitOf, summaryLines, waitStep, type GateState, type RunState } from "../src/report.ts";
 
 /**
@@ -87,11 +87,22 @@ describe("the plan of the gates", () => {
   it("runs the gates from the cheapest, the heavy ones through the lock, the reports in the output directory", () => {
     expect(GATES).toEqual(["typecheck", "lint", "depcheck", "code-health", "test:related", "test:rerun", "hashes:check", "build"]);
     const ctx = { out: "/o", pkgs: ["sim", "app"], heavy: ["/lock"] };
-    expect(commandOf("typecheck", ctx)).toEqual(["pnpm", "typecheck"]);
+    // typecheck and lint: the checks of `pnpm typecheck` and `pnpm lint` with tsc's and ESLint's memory (`checkers.ts`).
+    expect(commandOf("typecheck", ctx)).toEqual(["node", "tools/gates/src/checker-cli.ts", "typecheck"]);
+    expect(commandOf("lint", ctx)).toEqual(["node", "tools/gates/src/checker-cli.ts", "lint"]);
+    expect(commandOf("depcheck", ctx)).toEqual(["pnpm", "depcheck"]);
+    // hashes:check takes a slot of the lock itself, only to run its tests: from its memory without the wait.
+    expect(commandOf("hashes:check", ctx)).toEqual(["node", "tools/hashes/src/check.ts", "--out", "/o/hashes.json"]);
     expect(commandOf("test:rerun", ctx)).toEqual(["/lock", "node", "tools/test-rerun/src/rerun.ts", "sim", "app", "--log-dir", "/o/test-rerun"]);
     expect(commandOf("build", ctx)).toEqual(["/lock", "pnpm", "build", "--outDir", "/o/dist", "--emptyOutDir"]);
     expect(commandOf("code-health", ctx)).toContain("--outputFile.json=/o/code-health.json");
     expect(commandOf("test:related", ctx)[0]).toBe("node");
+  });
+
+  it("starts only the build beside the others: hashes:check keeps its turn after the tests (lesson 17.11)", () => {
+    expect(BESIDE).toEqual(["build"]);
+    expect(GATES.indexOf("hashes:check")).toBeGreaterThan(GATES.indexOf("test:rerun"));
+    expect(GATES.indexOf("hashes:check")).toBeGreaterThan(GATES.indexOf("test:related"));
   });
 
   it("builds into its output directory, not into packages/app/dist that a parallel e2e serves (G-1535)", () => {
@@ -109,6 +120,12 @@ describe("the plan of the gates", () => {
     const env = gateEnv({ PATH: "/bin", npm_config_reporter: "silent", npm_config_loglevel: "silent", NPM_CONFIG_LOGLEVEL: "silent" });
     expect(env).toEqual({ PATH: "/bin", VITEST_MAX_WORKERS: "2", NO_COLOR: "1", FORCE_COLOR: "0" });
     expect(gateEnv({ VITEST_MAX_WORKERS: "1" }).VITEST_MAX_WORKERS).toBe("1");
+  });
+
+  it("runs code-health without warming the city its tests do not read, unless the caller set it", () => {
+    expect(gateEnvOf("code-health", { PATH: "/bin" }).SEKI_CITY_CACHE).toBe("off");
+    expect(gateEnvOf("code-health", { SEKI_CITY_CACHE: "stats" }).SEKI_CITY_CACHE).toBe("stats");
+    expect(gateEnvOf("test:related", { PATH: "/bin" })).toEqual(gateEnv({ PATH: "/bin" }));
   });
 
   it("finds the packages of a change, with tests, in their first order", () => {

@@ -58,7 +58,7 @@ def litter():
         x, z = r * math.cos(t), r * math.sin(t)
         m.tube((x, 0.006, z), (x + 0.032 * math.cos(a), 0.006, z + 0.032 * math.sin(a)), 0.0045, 'win-white' if k % 3 else 'fabric-amber', seg=5)
     m.cyl(0.6, -0.4, 0.033, 0.0, 0.12, 'neon-cyan', seg=12)
-    m.tube((-0.5, 0.025, 0.6), (-0.4, 0.025, 0.66), 0.03, 'neon-pink', seg=10)
+    m.tube((-0.5, 0.03, 0.6), (-0.4, 0.03, 0.66), 0.03, 'neon-pink', seg=10)
     m.box(0.2, 0.26, 0.0, 0.006, 0.8, 0.9, 'glass-blue')
     m.lathe(-0.9, -0.3, [(0.0, 0.0), (0.014, 0.0), (0.016, 0.06), (0.03, 0.1), (0.0, 0.1)], 'glass-dark', seg=8, y0=0.0)
     return m

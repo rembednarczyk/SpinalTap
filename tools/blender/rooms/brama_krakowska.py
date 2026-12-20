@@ -170,8 +170,10 @@ def booth_side():
     m.lathe(-0.3, -0.2, [(0.0, 0.0), (0.15, 0.0), (0.155, 0.05), (0.155, 0.5), (0.12, 0.58), (0.045, 0.62), (0.0, 0.62)], 'neon-red', seg=14)
     m.lathe(-0.3, -0.2, [(0.06, 0.0), (0.06, 0.08), (0.0, 0.08)], 'metal', seg=10, y0=0.62)
     m.box(-0.34, -0.22, 0.7, 0.76, -0.24, -0.16, 'metal')
-    m.tube((-0.22, 0.73, -0.2), (0.05, 0.9, -0.3), 0.012, 'dark', seg=6)
-    m.tube((0.05, 0.9, -0.3), (0.1, 1.05, -0.42), 0.012, 'dark', seg=6)
+    # The hose into the side of the booth's counter (1.05 m off its middle; `brama-detail.ts` stands this model 1.6 m off
+    # it and 0.75 m out in front, on paving 12.5 cm over the booth's foot): its end at x -0.56, z -0.55, 0.9 m over the foot.
+    m.tube((-0.34, 0.73, -0.2), (-0.45, 0.8, -0.38), 0.012, 'dark', seg=6)
+    m.tube((-0.45, 0.8, -0.38), (-0.56, 0.78, -0.55), 0.012, 'dark', seg=6)
     m.tube((-0.3, 0.45, -0.37), (-0.3, 0.8, -0.45), 0.006, 'metal', seg=4)
     # The crate of baguettes.
     m.box(0.05, 0.6, 0.0, 0.3, -0.05, 0.35, 'fabric-amber', bevel=0.01)
@@ -203,8 +205,9 @@ def doorway():
     # The blanket in folds over the mat's east half.
     for k in range(5):
         x = 0.0 + k * 0.17
-        h = 0.06 + 0.06 * hashf(k, 2.0)
-        m.tube((x, h, 0.15), (x + 0.05, h * 0.8, 0.78), 0.07 + 0.02 * hashf(k, 3.0), 'plant', seg=10)
+        h, r = 0.06 + 0.06 * hashf(k, 2.0), 0.07 + 0.02 * hashf(k, 3.0)
+        # On the paving, not 2 cm in it (G-1517): no fold's middle lower than its radius.
+        m.tube((x, max(h, r), 0.15), (x + 0.05, max(h * 0.8, r), 0.78), r, 'plant', seg=10)
     m.box(-0.05, 0.9, 0.012, 0.05, 0.12, 0.82, 'plant', bevel=0.02)
     m.tube((-0.85, 0.1, 0.2), (-0.85, 0.1, 0.7), 0.1, 'trim', seg=10)
     m.lathe(-0.55, 0.88, [(0.04, 0.0), (0.045, 0.09), (0.0, 0.09)], 'paint', seg=12)

@@ -10,7 +10,11 @@ export type GateName = (typeof GATES)[number];
 
 export interface Gate {
   readonly name: GateName;
-  /** Taken through the machine's heavy-task lock (`seki-heavy`, two slots a machine). */
+  /**
+   * Taken through the machine's heavy-task lock (`seki-heavy`, two slots a machine). `hashes:check`
+   * takes a slot itself and only to run its tests: a tree it checked before comes from its memory
+   * without the wait (measurement 19.12: 139 s of 153 waited for a slot).
+   */
   readonly heavy: boolean;
   readonly reader: Reader;
 }
@@ -22,9 +26,18 @@ export const GATE: Readonly<Record<GateName, Gate>> = {
   "code-health": { name: "code-health", heavy: false, reader: "vitest" },
   "test:related": { name: "test:related", heavy: false, reader: "vitest" },
   "test:rerun": { name: "test:rerun", heavy: true, reader: "rerun" },
-  "hashes:check": { name: "hashes:check", heavy: true, reader: "hashes" },
+  "hashes:check": { name: "hashes:check", heavy: false, reader: "hashes" },
   build: { name: "build", heavy: true, reader: "build" },
 };
+
+/**
+ * Gates that run beside the others from the start of a run, not in their turn: `build` reads no
+ * test file and writes outside the tree (`buildOutOf`) or into `packages/app/dist`, which no other
+ * gate reads (ESLint, tsc, dependency-cruiser and Vitest leave `dist` out), so its wait for a slot
+ * of the lock and its run go while the light gates check. `hashes:check` stays in its turn after
+ * the tests: its copies of the golden tests lie in the tree while it runs (lesson 17.11).
+ */
+export const BESIDE: readonly GateName[] = ["build"];
 
 /** A gate's file name: `test:related` → `test-related`. */
 export const slug = (g: GateName): string => g.replace(":", "-");
@@ -53,8 +66,10 @@ export const commandOf = (
   switch (g) {
     case "typecheck":
     case "lint":
+      // The checks of `pnpm typecheck` and `pnpm lint` with the memory of tsc and ESLint (`checkers.ts`).
+      return ["node", "tools/gates/src/checker-cli.ts", g];
     case "depcheck":
-      // Not `pnpm -s`: under it `pnpm -r` keeps the packages' own output (tsc's errors) to itself (`gateEnv`).
+      // Not `pnpm -s`: under it `pnpm -r` keeps the packages' own output to itself (`gateEnv`).
       return ["pnpm", g];
     case "code-health":
       return ["pnpm", "exec", "vitest", "run", "tools/code-health", ...json("code-health.json")];
@@ -63,7 +78,8 @@ export const commandOf = (
     case "test:rerun":
       return [...lock, "node", "tools/test-rerun/src/rerun.ts", ...ctx.pkgs, "--log-dir", `${ctx.out}/test-rerun`];
     case "hashes:check":
-      return [...lock, "node", "tools/hashes/src/check.ts", "--out", `${ctx.out}/hashes.json`];
+      // No lock here: check.ts takes a slot for its test run only (`GATE`).
+      return ["node", "tools/hashes/src/check.ts", "--out", `${ctx.out}/hashes.json`];
     case "build": {
       // The same `vite build` as CI's, only the output elsewhere; `--emptyOutDir` because it is outside the app's root.
       const dir = buildOutOf(ctx.out, ctx.keepDist ?? false);
@@ -80,6 +96,18 @@ export const commandOf = (
 export const gateEnv = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
   const out: NodeJS.ProcessEnv = { ...env, VITEST_MAX_WORKERS: env.VITEST_MAX_WORKERS ?? "2", NO_COLOR: "1", FORCE_COLOR: "0" };
   for (const k of Object.keys(out)) if (/^npm_config_(loglevel|reporter)$/i.test(k)) delete out[k];
+  return out;
+};
+
+/**
+ * The environment of one gate: `gateEnv`, and for `code-health` without the warming of the whole
+ * city in the shared project's `globalSetup` (`tools/city-cache/src/warm-city.ts`), which none of its
+ * tests reads: in a new work tree it was 40 of the gate's 43-44 s (measurement 19.12; warm 3 s).
+ * `SEKI_CITY_CACHE=off` is a speed-up switch only, the same results without it.
+ */
+export const gateEnvOf = (g: GateName, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
+  const out = gateEnv(env);
+  if (g === "code-health" && env.SEKI_CITY_CACHE === undefined) out.SEKI_CITY_CACHE = "off";
   return out;
 };
 

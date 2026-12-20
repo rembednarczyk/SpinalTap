@@ -3,7 +3,8 @@ import { ROOM_DETAIL_SHAPES } from "@seki/core";
 import { DISTRICT_M0_PROPS, PLAC_LITEWSKI_DETAIL, ROOM_DETAIL_SCENERY, WRECK_BODY, WRECK_FOOT, inBuilding } from "../src";
 import { WORLD_STREET_PROPS } from "../src/content/street-props";
 import { CAR_WASH_DETAIL } from "../src/content/car-wash-detail";
-import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { groundY } from "../src/content/lublin/terrain";
+import { pavingFoot } from "../src/content/laid-detail";
 
 /**
  * Plac Litewski's scene after its card (`docs/lokacje/plac-litewski.md`, ADR-0102): the wreck on its roof drawn by its
@@ -46,7 +47,7 @@ describe("Plac Litewski's scene (ADR-0102)", () => {
       // The stall's furniture stands on the ground like every street prop; all that is only drawn, on the paving.
       const furniture = p.prop === "market-stall" || p.prop === "market-goods";
       if (furniture) expect(p.y).toBeCloseTo(groundY(p.x, p.z), 2);
-      else if (shape(p) !== "rd-lit-wreck") expect(p.y).toBeCloseTo(surfaceY(p.x, p.z), p.prop === "room-detail" ? 5 : 2);
+      else if (shape(p) !== "rd-lit-wreck") expect(p.y).toBeCloseTo(pavingFoot(p), p.prop === "room-detail" ? 5 : 2);
     }
   });
 

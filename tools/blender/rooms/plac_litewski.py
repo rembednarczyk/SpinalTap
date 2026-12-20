@@ -180,7 +180,7 @@ def wreck():
     # The belts the rescuers cut: from the B pillar's top and from the buckle, hanging to the roof (now the floor).
     for top, length, sway in (((-0.78, 1.04, -0.4), 0.55, 0.06), ((-0.14, 0.46, -0.26), 0.42, -0.04), ((-0.66, 0.36, -0.42), 0.3, 0.03)):
         a = place(top)
-        mid = (a[0] + sway, a[1] - length * 0.5, a[2] + 0.03)
+        mid = (a[0] + sway, max(0.03, a[1] - length * 0.5), a[2] + 0.03)
         end = (a[0] + sway * 1.6, max(0.03, a[1] - length), a[2] + 0.05)
         for p, q in ((a, mid), (mid, end)):
             centre = tuple((p[i] + q[i]) / 2 for i in range(3))
@@ -279,14 +279,16 @@ def drone():
     m = Model('rd-lit-drone')
     tilt = math.radians(28)
     ax, ay = (1.0, 0.0, 0.0), (0.0, math.cos(tilt), math.sin(tilt))
-    m.obox((0.0, 0.13, 0.0), ax, ay, (0.22, 0.07, 0.3), 'dark', bevel=0.02)
-    m.obox((0.0, 0.2, 0.03), ax, ay, (0.16, 0.025, 0.22), 'trim-light', bevel=0.01)
-    m.lathe(0.0, 0.29, [(0.07, 0.0), (0.065, 0.03), (0.035, 0.07), (0.0, 0.08)], 'glass-blue', seg=10, y0=0.02)
-    m.box(0.12, 0.16, 0.2, 0.23, 0.18, 0.22, 'neon-red')
+    # The body on its lowest edge on the paving, not 6 cm in it (G-1517): it and all still on it that much up.
+    up = 0.065
+    m.obox((0.0, 0.13 + up, 0.0), ax, ay, (0.22, 0.07, 0.3), 'dark', bevel=0.02)
+    m.obox((0.0, 0.2 + up, 0.03), ax, ay, (0.16, 0.025, 0.22), 'trim-light', bevel=0.01)
+    m.lathe(0.0, 0.29, [(0.07, 0.0), (0.065, 0.03), (0.035, 0.07), (0.0, 0.08)], 'glass-blue', seg=10, y0=0.02 + up)
+    m.box(0.12, 0.16, 0.2 + up, 0.23 + up, 0.18, 0.22, 'neon-red')
     # Two arms still on, their motors and bent blades.
     for sx, sz in ((1, 1), (-1, -1)):
-        tip = (sx * 0.5, 0.08 + 0.12 * (sz > 0), sz * 0.45)
-        m.tube((sx * 0.15, 0.14, sz * 0.18), tip, 0.025, 'trim', seg=6)
+        tip = (sx * 0.5, 0.08 + up + 0.12 * (sz > 0), sz * 0.45)
+        m.tube((sx * 0.15, 0.14 + up, sz * 0.18), tip, 0.025, 'trim', seg=6)
         m.cyl(tip[0], tip[2], 0.045, tip[1] - 0.03, tip[1] + 0.04, 'metal', seg=10)
         for b in range(2):
             a = math.radians(30 + 180 * b + 25 * sx)
