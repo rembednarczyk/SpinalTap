@@ -137,6 +137,27 @@ describe("the tests near a change in this checkout (test:related)", () => {
       expect(selectRelated(dir, ["packages/a/src/util.ts"]).chosen).toEqual(["packages/a/test/uses-js.test.ts"]);
     });
   });
+
+  // G-1733: the list of `git ls-files` names the files of the index, so a tracked file removed from
+  // the working tree (by the change under `pnpm dowod`) failed the whole choice with ENOENT.
+  it("leaves out a tracked file that is gone from the working tree, as a removed one", () => {
+    const files: Record<string, string> = {
+      "packages/a/src/util.ts": "",
+      "packages/a/src/gone.ts": `import "./util";`,
+      "packages/a/src/gone.json": "{}",
+      "packages/a/src/names.ts": `import names from "./gone.json" with { type: "json" };`,
+      "packages/a/test/util.test.ts": `import "../src/util";`,
+      "packages/a/test/gone.test.ts": `import "../src/gone";`,
+      "packages/a/test/names.test.ts": `import "../src/names";`,
+    };
+    withCheckout(files, (dir) => {
+      for (const f of ["packages/a/src/gone.ts", "packages/a/src/gone.json", "packages/a/test/gone.test.ts"]) rmSync(join(dir, f));
+      expect(selectRelated(dir, ["packages/a/src/util.ts"]).chosen).toEqual(["packages/a/test/util.test.ts"]);
+      const json = selectRelated(dir, ["packages/a/src/gone.json"]);
+      expect(json.code).toEqual([]);
+      expect(json.chosen).toEqual([]);
+    });
+  });
 });
 
 describe("the tests of a domain event (test:related, G-1721)", () => {

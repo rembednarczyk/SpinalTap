@@ -66,7 +66,10 @@ export interface Selection {
 }
 
 export const selectRelated = (root: string, changed: readonly string[], o: SelectOptions = SELECT_DEFAULTS): Selection => {
-  const files = execFileSync("git", ["ls-files", "packages", "tools"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 }).split("\n");
+  // The index names a tracked file the change removed from the working tree too (G-1733): it is gone.
+  const files = execFileSync("git", ["ls-files", "packages", "tools"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 })
+    .split("\n")
+    .filter((f) => f !== "" && existsSync(join(root, f)));
   const sources = new Map<string, string>();
   for (const f of files) {
     if (!/\.tsx?$/.test(f) || f.includes("node_modules")) continue;
