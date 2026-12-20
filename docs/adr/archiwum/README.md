@@ -74,16 +74,22 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0090](0090-nogi-z-klipow-mixamo.md) | Nogi z klipów Mixamo (chód, bieg i kucanie we wszystkie strony) | 17.11 | #706, #707, #709 … #1777 (21 PR-ów) |
 | [0092](0092-warstwy-detalu-tekstur.md) | Warstwy detalu z tekstur Poly Haven na powierzchniach miasta | 19.11 | #759, #760, #762 … #830 (6 PR-ów) |
 | [0095](0095-watek-glowny-akt-3.md) | Wątek główny, akt III „Źródło”: Zamek, Kaplica Trójcy, trzy zakończenia, epilog | 20.11 | #831, #832 |
+| [0096](0096-modele-ccby-generator.md) | Nieużyte modele CC-BY w mieście z deterministycznym generatorem | 20.11 | #835, #836, #839 … #1692 (28 PR-ów) |
+| [0097](0097-prowadzenie-aut.md) | Prowadzenie aut: fizyka w stylu sim-racingu w deterministycznej symulacji | 20.11 | #837, #844, #845 … #1887 (36 PR-ów) |
 | [0100](0100-minimapa-kondygnacje-poi.md) | Minimapa z kondygnacjami, sprzedawcami i lokalami | 23.11 | #949, #951 |
 | [0103](0103-linie-nieciaglosci-terenu.md) | Linie nieciągłości w siatce terenu | 26.11 | #1048, #1050, #1051 |
 | [0105](0105-pasy-ruchu-z-osm.md) | Liczba pasów ulicy jednokierunkowej z OSM, nie z szerokości | 26.11 | #1080, #1081, #1096, #1692 |
+| [0108](0108-zadania-poboczne.md) | Zadania poboczne (etap 0: wspólna technika) | 28.11 | #1106, #1113, #1118 … #1692 (10 PR-ów) |
 | [0109](0109-shardy-wedlug-czasow.md) | Shardy testów jednostkowych według czasów plików | 28.11 | #1109, #1234, #1577, #1588 |
 | [0112](0112-pogoda.md) | Pogoda: krzywe pogody z zegara gry, klimat Lublina z deszczem ok. 25–30% czasu | 29.11 | #1180, #1190, #1191 … #1797 (15 PR-ów) |
 | [0113](0113-ucieczka-po-mapie-bezpieczenstwa.md) | Ucieczka przechodniów po mapie bezpieczeństwa zamiast stosu sond | 2.12 | #1264, #1265, #1268 … #1293 (10 PR-ów) |
+| [0115](0115-sceneria-i-id-per-kafel.md) | Sceneria, teren i identyfikatory per kafel (ADR-0114 E1c i E2) | 4.12 | #1341, #1342, #1343 … #1949 (89 PR-ów) |
 | [0117](0117-generator-scen-metra.md) | Generator scen w metrze: scenki jako storylety wybierane regułami do faktów przejazdu | 5.12 | #1411, #1416 |
 | [0118](0118-potracenia-pieszych.md) | Potrącenia pieszych: klasa toru, rzut, ryzyko śmierci z ziarna i ragdoll po torze z symulacji | 5.12 | #1427, #1437, #1461 |
 | [0119](0119-smierc-postaci-i-ciala.md) | Śmierć postaci i ciała: zwłoki w symulacji po każdej śmierci, pula z wypieraniem najstarszych, łup na ciele, pojemniki, wyjątki i odrodzenie | 6.12 | #1458, #1460, #1461 … #1815 (19 PR-ów) |
+| [0120](0120-kontakt-nadwozia-z-gruntem.md) | Kontakt nadwozia auta z gruntem: maksimum pola w prostokącie, para źle uwarunkowana, limit korekcji i miękki kontakt | 12.12 | #1648, #1649, #1652 … #1754 (18 PR-ów) |
 | [0126](0126-przewrotka-unik.md) | Przewrotka jako unik (kucnięcie w biegu) | 17.12 | #1775, #1777 |
 | [0127](0127-drabina-wyjscie-gora-zeskok.md) | Drabina, wyjście górą i zeskok z klipów Mixamo | 17.12 | #1779, #1784, #1790 |
 | [0128](0128-skrzynie-i-czynnosci-targu.md) | Noszenie skrzyń i czynności targu z klipów Mixamo | 17.12 | #1807, #1821 |
+| [0129](0129-oslona-w-obrazie.md) | Osłona (wejście, krok wzdłuż, wyjście) z klipów Mixamo | 17.12 | #1806, #1817, #1823 … #1840 (7 PR-ów) |
 | [0130](0130-zderzenie-uszkadza-oba-auta.md) | Zderzenie uszkadza oba auta: tabela mas, podział energii, wraki ruchu i zaparkowanych, czyny | 18.12 | #1861, #1887, #1909 … #1944 (11 PR-ów) |

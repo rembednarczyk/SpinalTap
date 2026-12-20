@@ -284,3 +284,7 @@ Odpowiedź użytkownika 12.12: „Punkty 1-8 zgodnie z rekomendacją”. Przyję
 6. **Kontakt spekulacyjny.** (a) tylko sonda porównawcza, do kodu idzie miękki kontakt; (b) do kodu ten, który wypadnie lepiej. Rekomendacja: (a), zgodnie z decyzją 12.12. (b) tylko po powrocie z liczbami, gdy miękki nie spełni testu.
 7. **Budżet kosztu.** (a) mediana czasu `driveCar` na jezdni najwyżej 10% ponad main, na polu bloczków do 2x (raport); (b) bez progu, sam raport. Rekomendacja: (a).
 8. **Sonda `field`.** (a) rozszerzenie rodziny o miarę `floorUnder` i 64 przesunięcia jako osobny commit w `tools/car-probes` w E1 (albo w #1648 przed scaleniem); (b) sondy własne w każdym etapie. Rekomendacja: (a). Ten sam brak wraca w E1, E2 i E3.
+
+## Zamknięcie 20.12
+
+Etapy E1 (G-1254), E2 (G-1256 z testem k12) i E4 (G-1235, miękki kontakt) są w main (#1648 … #1754). E3 (G-1225, normalna koła na krawężniku) odłożony decyzją 13.12 („Fizyka auta: ogólne zasady zamiast przypadków brzegowych”, `docs/decyzje.md`): G-1225 ma status „odłożone”, a zasad zachowania auta pilnuje jeden test z losowym kierowcą. Archiwum według przeglądu otwartych ADR-ów 20.12.
