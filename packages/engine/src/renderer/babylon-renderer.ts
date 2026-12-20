@@ -537,14 +537,10 @@ export class BabylonRenderer implements RenderPort {
 
   /** What the character does where it stands (ADR-0040); null returns it to walking and idling. On a seat of the scene it brings no stool. */
   setActivity(id: EntityId, activity: ActivityId | null, options?: ActivityOptions): void {
-    if (this.characters.has(id)) this.activities.set(id, activity, options ?? this.sceneSeat(id, activity));
-    else this.crowd.setActivity(id, activity);
-  }
-
-  /** A seat of the scene the engine draws itself under one sitting down: the loungers before Centrum Kultury (ADR-0111 stage 3a). */
-  private sceneSeat(id: EntityId, activity: ActivityId | null): ActivityOptions | undefined {
-    const at = activity !== null && isSeated(activity) ? this.characters.transformOf(id)?.position : undefined;
-    return at && this.ckStage.seatAt(at.x, at.z) ? { seat: "scene" } : undefined;
+    if (!this.characters.has(id)) return this.crowd.setActivity(id, activity);
+    // A seat the engine draws itself: the loungers before Centrum Kultury (ADR-0111 stage 3a), no stool on them.
+    const at = !options && activity !== null && isSeated(activity) ? this.characters.transformOf(id)?.position : undefined;
+    this.activities.set(id, activity, at && this.ckStage.seatAt(at.x, at.z) ? { seat: "scene" } : options);
   }
 
   /** What a character wears and carries (ADR-0015): weapons in hand, holster and on the back, garment add-ons. */
