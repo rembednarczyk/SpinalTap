@@ -139,7 +139,10 @@ function hebiBulb(g: (typeof TERRITORY_GROUPS)[number]): HebiBulb {
   return { territory: g.territory, kind: "pole", at: { x: p.x, z: p.z }, yaw: p.a + Math.PI };
 }
 
-/** A bulb's foot: on its wall's foot, or its pole's bucket on the drawn paving over the ground, where it sat (G-1492). */
+/**
+ * A bulb's foot: on its wall's foot, or its pole's bucket on the drawn paving over the ground, where it sat (G-1492), the
+ * bucket and its cable each on the surface under it (`draped`, G-1517).
+ */
 const bulbFoot = (b: HebiBulb): number => (b.kind === "wall" ? groundY(b.at.x, b.at.z) : surfaceY(b.at.x, b.at.z));
 
 export const HEBI_BULB_DETAIL: readonly StreetPropItem[] = lazyArray(() =>

@@ -11,7 +11,7 @@ import { W3_HALL_DETAIL } from "./tessen-w3/hall-detail";
 import { W3_PALLETS } from "./tessen-w3/hall-inside";
 import { AIRLOCK_N_DOOR, AIRLOCK_S_DOOR, AISLE, ARM_BASE, ARMS_X, BELT_L1, BELT_L2, BELT_X, CHAMBER_GATE_W, DOOR_W, HALL_DOORS, STAIR_N_DOOR, TRACK_LADDER } from "./tessen-w3/layout";
 import { W3_ASSEMBLY } from "./tessen-w3/site";
-import { W3_Y } from "./tessen-w3/site";
+import { W3_FLOOR_TOP, W3_Y } from "./tessen-w3/site";
 import { lazy, lazyArray } from "./lazy";
 
 /*
@@ -208,7 +208,8 @@ const CHAMBER_GATE: readonly [number, number] = [CHAMBER_GATE_W.minZ, CHAMBER_GA
 export const W3_HALL_LAYOUT: RoomLayout = {
   id: "w3-hall",
   kind: "assembly-hall",
-  floor: W3_Y,
+  // On the factory floor the engine draws over the yard, not sunk in it (G-1501).
+  floor: W3_Y + W3_FLOOR_TOP,
   bounds: HALL_IN,
   surfaces: [],
   walls: rectWalls(HALL_IN, { w: WEST_DOORS, n: NORTH_DOORS, e: [CHAMBER_GATE] }),
