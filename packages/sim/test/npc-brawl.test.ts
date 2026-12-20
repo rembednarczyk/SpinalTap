@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WEAPON_CATALOG, type Vec3 } from "@seki/core";
-import { MELEE_REST, SIM_DT, Simulation, gangerEntity, startSwing, type Entity } from "../src";
+import { MELEE_REST, SIM_DT, type Simulation, gangerEntity, startSwing, type Entity } from "../src";
 import { MELEE_REST_JITTER } from "../src/systems/ai/ganger-fight";
 import { FIST_REACH } from "../src/world/bare-fists";
 import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
