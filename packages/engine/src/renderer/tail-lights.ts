@@ -83,13 +83,13 @@ export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) ? 1
 
 /** The driving cars' rear lamps (ADR-0134 stage 2): each car's last transform (`see`), stepped once a frame. */
 export class TailLights {
-  private readonly cars = new Map<EntityId, { readonly s: TailState; at: Transform }>();
+  private readonly cars = new Map<EntityId, { readonly s: TailState; at: Transform; pace: number }>();
 
   /** A driving car's transform now: a new one starts with nothing known. */
   see(id: EntityId, t: Transform): void {
     const car = this.cars.get(id);
     if (car) car.at = t;
-    else this.cars.set(id, { s: tailsAt(t.position.x, t.position.z), at: t });
+    else this.cars.set(id, { s: tailsAt(t.position.x, t.position.z), at: t, pace: 1 });
   }
 
   forget(id: EntityId): void {
@@ -102,11 +102,16 @@ export class TailLights {
 
   /**
    * Steps every car `dt` s on to its last transform; null in the reference frame (`stepTails`). On a street car's own speed
-   * (G-1773): its braking is the driver's, not the world's slowing. Its change still reads over the frame's real seconds, so
-   * slowed to 0.6 a car must brake past 1/0.6 of BRAKE_DECEL in its own time to light them (the traffic brakes at up to 9 m/s²).
+   * (G-1773): its braking is the driver's, not the world's slowing. And over its own time (G-1790): `speed` is its move over
+   * the step's real time, `ownSpeed` the same move over its own, so their ratio is the pace of its clock (the scanner's 0.6,
+   * the overdrive's 0.3, the hurry's 1.3), and BRAKE_DECEL is its braking in its own time at any of them. Kept while it stands.
    */
   step(dt: number | null): void {
-    for (const c of this.cars.values()) stepTails(c.s, c.at.position.x, c.at.position.z, c.at.yaw, c.at.ownSpeed ?? c.at.speed, dt);
+    for (const c of this.cars.values()) {
+      const own = c.at.ownSpeed;
+      if (own !== undefined && own > 0) c.pace = c.at.speed / own;
+      stepTails(c.s, c.at.position.x, c.at.position.z, c.at.yaw, own ?? c.at.speed, dt === null ? null : dt * c.pace);
+    }
   }
 
   /** A car's rear lamps with its dipped beam at `beam` (0..1); as built for a car it does not know. */
