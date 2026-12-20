@@ -1,1 +1,1 @@
-Jezdnia ulicy Antoniego Pączka na Niecałej ma szerokość zmierzoną na ortofotomapie, 7,4 m zamiast szacunku 6,5 m (G-1785).
+Jezdnia ulicy Antoniego Pączka na Niecałej przesunięta o 0,5 m do krawężnika przy kwietniku, według ortofotomapy (G-1785).

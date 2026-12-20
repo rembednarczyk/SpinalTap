@@ -64,10 +64,10 @@ export const HELD: readonly (readonly [id: string, reason: string])[] = [
   ["w225998472", "Mełgiewska: measured as estimated (9.7 m against 9.75), but the 2.5 cm move puts a lamp of the lit rule on the map's east edge at y 0 (2700, 93.5)"],
   ["w40052496", "Królewska east: a parking strip by the measured kerb puts parked cars in the chunks round the start, which the street furniture's streaming test reads as furniture"],
   ["w216204918", "Al. Unii Lubelskiej south of Podwale: measured 10.1 m (6.45 left, 3.65 right of its axis), the 1.4 m move's ramp leaves ground strip gaps at 990,-212 and 991,-205, a sidewalk gap at 983,-214 and a road overlap with a kerb gap at the crossing 999,-148 (G-1513)"],
-  ["w176562951", "Ogrodowa: measured 5 m against 3.25 (3.35 right of its axis), the 1.7 m wider right side leaves kerb gaps at -255,75..115, sidewalk gaps at -253,112..120 and lamps on the carriageway at -246,135..152 (G-1785)"],
-  ["w40049900", "Al. Solidarności north carriageway: measured 10.4 m against 9.75 (5.55 right of its axis), its south edge leaves ground strip and kerb gaps and sidewalk gaps at -200..-120, 530..540 by the Niecała grid's areas (G-1785)"],
-  ["w351479482", "Al. Solidarności north carriageway east of w40049900: measured 13 m as estimated, but 0.85 m off its axis, which leaves sidewalk width jumps at -85,528 and -67,527 (G-1785)"],
-  ["w507406952", "Al. Solidarności at Bolesława Prusa: BDOT10k's width wins on the map (bdot-ways.ts), but lane-place-on-green moves its band by the measure's 0.5 m (ORTHO_OFFSETS) and finds the lawn at 50..60, 540..550 (G-1785)"],
+  ["w176562951", "Ogrodowa: measured 5 m against 3.25 (3.35 right of its axis), the 1.7 m wider right side leaves kerb gaps at -255,75..115, sidewalk gaps at -253,112..120 and lamps on the carriageway at -246,135..152 (G-1792, T-439)"],
+  ["w40049900", "Al. Solidarności north carriageway: measured 10.4 m against 9.75 (5.55 right of its axis), its south edge leaves ground strip and kerb gaps and sidewalk gaps at -200..-120, 530..540 by the Niecała grid's areas (G-1792, T-440)"],
+  ["w351479482", "Al. Solidarności north carriageway east of w40049900: BDOT10k's 10.7 m wins on the map, the photograph shows about 13.5 m (the southern arrowed lane lies off the game's carriageway); the measure's 0.85 m axis shift leaves sidewalk width jumps at -85,528 and -67,527 (G-1793, T-441)"],
+  ["w507406952", "Al. Solidarności at Bolesława Prusa: BDOT10k's width wins on the map (bdot-ways.ts), but lane-place-on-green moves its band by the measure's 0.5 m (ORTHO_OFFSETS) and finds the lawn at 50..60, 540..550 (G-1794)"],
 ];
 
 /** Widths measured by hand on the photograph (T-247), kept in the table over the measure: way, width (m), why. */
