@@ -5610,6 +5610,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
+### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
+- Ważność: S4 · Zasięg: ruch, lądowanie i pojawianie się aut
+- Opis: Weryfikacja ADR-0133 P2a (v-0133-p2a): mayLand i pojawianie się obok (traffic-system.ts:622, :641) liczą odstęp bez v·T, więc nowe auto staje w odstępie krótszym niż wymaga Gipps i ostro hamuje. Najazdu nie widziano. Do P2b.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1850 lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
+- Ważność: S4 · Zasięg: ruch, auto przed graczką na pasie
+- Opis: Weryfikacja ADR-0133 P2a: zasięg far = reach + v·T dłużej ustawia beside przy graczce przed autem, więc auto później wraca na środek pasa. Do P2b.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
