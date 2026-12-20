@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1723 e2e touch-layout „settings in the pause menu scroll” czasem nie doczekuje HUD-u w 20 s
+- Ważność: S4 · Zasięg: e2e/touch-layout.spec.ts:325 (telefon 844×390), CI
+- Opis: Main cfc62c9e (#1906, zmiana tylko w sim focusPrompt) czerwony w E2E (5): expect(getByTestId('hud')).toBeVisible() z limitem 20 s pada w obu próbach (1,2 i 1,0 min); następny main 0f0a7435 z tą samą zmianą zielony. Start gry na telefonie w CI czasem dłuższy niż 20 s oczekiwania na HUD. Do ustalenia: co trwa przy starcie (ładowanie kafli, SwiftShader), nie podnosić limitu bez przyczyny.
+- Status: naprawione (20.12, 1915 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
 ### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
 - Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, cała mapa (ok. 1240 próbek bare-on-cover przy Sądzie)
 - Opis: Agent Lublina 19.12: landuse=commercial w1306444439 wypełniany, ale keepKerbs cofa wypełnienia w pasie 5 m od kawałka road (parking w1150789881), za którym leży goły asfalt, którego reguła nie kładzie; w pudełku 20×20 m wypełnienia 460 → 99 komórek. Możliwa poprawka: parkingi nie są zarodkami krawężnika (zmiana reguły w całym mieście).
