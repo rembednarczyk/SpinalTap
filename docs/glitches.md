@@ -5272,6 +5272,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1747 Klinika na starcie rysuje całe miasto, także w pauzie
+- Ważność: S3 · Zasięg: packages/engine renderer, wnętrza (pobudka w klinice 321,3; −65), menu pauzy; słabsze urządzenia i e2e
+- Opis: Agent G-1723: na miejscu pobudki w klinice renderer rysuje ok. 10,9 mln aktywnych trójkątów w 179 wywołaniach (skyline, map-far, teren widoczne z wnętrza); w SwiftShaderze 0,6–0,8 s na klatkę. FixedStepLoop.render jest wołane także w pauzie, więc menu pauzy też płaci pełny render. Do wyboru: odcinanie świata zewnętrznego we wnętrzach albo pomijanie renderu 3D, gdy menu pauzy zasłania ekran (albo oba).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
