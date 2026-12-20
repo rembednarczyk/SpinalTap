@@ -71,8 +71,12 @@ test("shots of the hunters' places", async ({ page }) => {
   }
   for (const [name, x, z, yaw, pitch, y] of spots) {
     await teleport(page, x, z, yaw, pitch, y);
-    if (parkedDamage !== null) expect(await page.evaluate((d) => window.__seki!.damageParked(d), parkedDamage), `${name}: no parked car near`).not.toBeNull();
     await step(page, 5);
+    // The parked cars' solids are in once the steps streamed their chunk in.
+    if (parkedDamage !== null) {
+      expect(await page.evaluate((d) => window.__seki!.damageParked(d), parkedDamage), `${name}: no parked car near`).not.toBeNull();
+      await step(page, 1);
+    }
     // `citySettled()` and the camera are the renderer's last frame, which may still be the
     // previous view (G-013): wait for a frame drawn after the step, with the city round it built.
     const drawn = await page.evaluate(() => window.__seki!.frames!());
