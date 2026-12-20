@@ -1,7 +1,7 @@
 import type { ContractSiteId, Vec3 } from "@seki/core";
 import { M0_TARGET_KEY, M0_TARGET_TAG } from "@seki/core";
 import { KANAL_CONTRACT_SITE_SPAWNS } from "./district-kanal";
-import { type RoofStash, TARG_CONTRACT_SITE_FACING, TARG_CONTRACT_SITE_SPAWNS } from "./alchemia/market";
+import { type RoofStash, TARG_CONTRACT_SITE_FACING, TARG_CONTRACT_SITE_LOOKS, TARG_CONTRACT_SITE_SPAWNS } from "./alchemia/market";
 import { CAR_WASH_PROPS } from "./district-car-wash";
 import { KOI_BACK_PROPS, KOI_KITCHEN_VENT } from "./koi-back";
 import { BAY_DRAIN, COURIER_SPOT } from "./car-wash-detail";
@@ -185,13 +185,17 @@ export const CONTRACT_SITE_FACING: Readonly<Partial<Record<ContractSiteId, Vec3>
   south_gate: on(WRECK, 0, -20),
 };
 
+/** The point each guard of a crew looks at, by its spawn point, where they look each their own way (`TARG_CONTRACT_SITE_LOOKS`). */
+export const CONTRACT_SITE_LOOKS: Readonly<Partial<Record<ContractSiteId, readonly Vec3[]>>> = TARG_CONTRACT_SITE_LOOKS;
+
 /**
- * Yaw of a contract ganger spawned at `position` on `site`: towards the site's facing point, or,
+ * Yaw of a contract ganger spawned at `position` on `site`: towards its own look point, else the site's facing point, or,
  * for a site without one, towards the middle of its spawn points (the crew faces each other).
  */
 export const contractSpawnYaw = (site: ContractSiteId, position: Vec3): number => {
   const points = CONTRACT_SITE_SPAWNS[site];
-  const centre = CONTRACT_SITE_FACING[site] ?? {
+  const own = CONTRACT_SITE_LOOKS[site]?.[points.findIndex((p) => p.x === position.x && p.z === position.z)];
+  const centre = own ?? CONTRACT_SITE_FACING[site] ?? {
     x: points.reduce((sum, p) => sum + p.x, 0) / Math.max(1, points.length),
     y: 0,
     z: points.reduce((sum, p) => sum + p.z, 0) / Math.max(1, points.length),

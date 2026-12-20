@@ -58,6 +58,18 @@ describe("Hebi's stash in the shelter (ADR-0074 stage 5d2)", () => {
     takeIt(sim, c);
   });
 
+  it("lets her crouch by the crate 4 s, out of the crew's cones, and take it without the alarm (ADR-0110 §4)", () => {
+    const { sim, c } = retrieval();
+    teleportPlayer(sim, { x: SHELTER.maxX - 0.8, y: SHELTER.floor, z: HATCH_Z }, -Math.PI / 2);
+    crouch(sim, 30);
+    creep(sim, { x: 428, z: 96.1 });
+    creep(sim, { x: CRATE.x + 0.9, z: CRATE.z });
+    // Before, the crew looked west over the stash's corner: the alarm after 1.5 s by the crate (G-1014).
+    crouch(sim, 240);
+    expect(sim.domain.flags).not.toContain(contractAlarmFlag(c.id));
+    takeIt(sim, c);
+  });
+
   it("is taken without the alarm through the gate from P-2, its code overheard from the lookout by the hatch", () => {
     const { sim, c } = retrieval();
     const look = [...sim.world].find((e) => e.key === "hebi-lookout")!;
