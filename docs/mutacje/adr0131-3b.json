@@ -1,0 +1,17 @@
+{
+  "opis": "ADR-0131 etap 3b: przyciemnienie jadących aut 0,85 i początek zaniku szyb (60% zasięgu zbliżeń), progi ×0,5 i ×3; strażnik auta gracza; podsiatki po setIndices",
+  "testy": ["packages/engine/test/vehicle-glass.test.ts"],
+  "mutacje": [
+    { "nazwa": "DRIVING_TINT x0,5", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "export const DRIVING_TINT = 0.85;", "zamiana": "export const DRIVING_TINT = 0.425;", "oczekiwanie": "pada" },
+    { "nazwa": "DRIVING_TINT x3", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "export const DRIVING_TINT = 0.85;", "zamiana": "export const DRIVING_TINT = 2.55;", "oczekiwanie": "pada" },
+    { "nazwa": "GLASS_FADE_FROM x0,5", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "export const GLASS_FADE_FROM = 0.6;", "zamiana": "export const GLASS_FADE_FROM = 0.3;", "oczekiwanie": "pada" },
+    { "nazwa": "GLASS_FADE_FROM x3", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "export const GLASS_FADE_FROM = 0.6;", "zamiana": "export const GLASS_FADE_FROM = 1.8;", "oczekiwanie": "pada" },
+    { "nazwa": "zanik do konca zasiegu x0,5", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "[GLASS_FADE_FROM * reach, reach]", "zamiana": "[GLASS_FADE_FROM * reach, reach * 0.5]", "oczekiwanie": "pada" },
+    { "nazwa": "zanik do konca zasiegu x3", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "[GLASS_FADE_FROM * reach, reach]", "zamiana": "[GLASS_FADE_FROM * reach, reach * 3]", "oczekiwanie": "pada" },
+    { "nazwa": "MIRROR x0,5", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "const MIRROR = 0.8;", "zamiana": "const MIRROR = 0.4;", "oczekiwanie": "pada" },
+    { "nazwa": "auto gracza tez 0,85", "plik": "packages/engine/src/renderer/vehicle-fleet.ts", "tekst": "this.moving && m !== this.chased ? DRIVING_TINT : null", "zamiana": "this.moving ? DRIVING_TINT : null", "oczekiwanie": "pada" },
+    { "nazwa": "zaparkowane tez 0,85", "plik": "packages/engine/src/renderer/vehicle-fleet.ts", "tekst": "this.moving && m !== this.chased ? DRIVING_TINT : null", "zamiana": "m !== this.chased ? DRIVING_TINT : null", "oczekiwanie": "pada" },
+    { "nazwa": "bez odbudowy podsiatek", "plik": "packages/engine/src/renderer/vehicle-closeups.ts", "tekst": "      mesh.subMeshes = [];", "zamiana": "      if (mesh.subMeshes.length === 0) mesh.subMeshes = []; else return;", "oczekiwanie": "pada" },
+    { "nazwa": "szklo na Low", "plik": "packages/engine/src/renderer/vehicle-views.ts", "tekst": "lod.high + lod.driving > 0 ? new VehicleGlass", "zamiana": "lod.high + lod.driving >= 0 ? new VehicleGlass", "oczekiwanie": "pada" }
+  ]
+}
