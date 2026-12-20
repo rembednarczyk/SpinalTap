@@ -30,6 +30,8 @@ export const CONTROL_LABELS: readonly (readonly [Action, string])[] = [
   ["toggleCamera", "FPP / TPP view"],
   ["swapShoulder", "Swap shoulder (TPP)"],
   ["horn", "Horn (car)"],
+  ["signalLeft", "Left indicator (car)"],
+  ["signalRight", "Right indicator (car)"],
   ["wait", "Wait"],
 ];
 
