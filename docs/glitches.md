@@ -5077,14 +5077,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1724 Dojazdy service=driveway na podwórzach cofają kostkę w pasie 5 m jak jezdnia
-- Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, podwórza w całym mieście; np. w1150789882, w1150789880, w1376120097 przy Sądzie Okręgowym
-- Opis: Agent G-1667: po wyłączeniu parkingów-placów z zarodków krawężnika dojazd service=driveway dalej jest jezdnią, więc kostka i trawniki podwórza ustępują w pasie 5 m, choć krawężnika ulicy tam nie ma. Razem z asfaltem bez reguły z ortofoto zostawia szew nawierzchni dziedzińca Sądu na x −200 (T-430; po wschodniej stronie ręczna poprawka corrections-zn.ts, G-627).
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: tools
-- 20.12: poprawka na gałęzi fix/g1724-dojazdy (e66312df, f8856d93, ed16b3b0, od gałęzi G-1667); 225 nowych kluczy przyjętych w trybie nocnym, zarejestrowane jako G-1734..G-1742.
-- 20.12 przegląd kuratora PRZYJĘTE (ed16b3b0): +13 900 komórek (ok. 3475 m²), kostka 94,5% na paving, trawa 96,6% na green/canopy; ubytek 64 komórki (16 m², w tym trawa przy w232674460, osobny glitch); zmienione meble generowane: kratka przy Królewskiej usunięta, słupek (475,4; −166,9) rozpadł się na dwa, warianty graffiti i drzwi w 1_-1 i 2_2.
-
 ### G-1725 Szczeliny chodnika po regule parkingów G-1667
 - Ważność: S4 · Zasięg: lokalny: 3 komórek, 3 próbek skanu w chunkach krakowskie-1-0, niecala-1-2, podzamcze-0-2
 - Opis: Nowe klucze skanu rodzaju sidewalk-gap po poprawce G-1667 (parking-plac nie jest zarodkiem krawężnika; goły teren spadł o ok. 513 m², nowe szczeliny ok. 24 m² łącznie). Przyjęte do bazy skanu decyzją użytkownika 20.12 (docs/decyzje.md, G-1667), do naprawy osobno.

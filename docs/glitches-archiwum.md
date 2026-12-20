@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1724 Dojazdy service=driveway na podwórzach cofają kostkę w pasie 5 m jak jezdnia
+- Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, podwórza w całym mieście; np. w1150789882, w1150789880, w1376120097 przy Sądzie Okręgowym
+- Opis: Agent G-1667: po wyłączeniu parkingów-placów z zarodków krawężnika dojazd service=driveway dalej jest jezdnią, więc kostka i trawniki podwórza ustępują w pasie 5 m, choć krawężnika ulicy tam nie ma. Razem z asfaltem bez reguły z ortofoto zostawia szew nawierzchni dziedzińca Sądu na x −200 (T-430; po wschodniej stronie ręczna poprawka corrections-zn.ts, G-627).
+- Status: naprawione (20.12, 1920 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 20.12: poprawka na gałęzi fix/g1724-dojazdy (e66312df, f8856d93, ed16b3b0, od gałęzi G-1667); 225 nowych kluczy przyjętych w trybie nocnym, zarejestrowane jako G-1734..G-1742.
+- 20.12 przegląd kuratora PRZYJĘTE (ed16b3b0): +13 900 komórek (ok. 3475 m²), kostka 94,5% na paving, trawa 96,6% na green/canopy; ubytek 64 komórki (16 m², w tym trawa przy w232674460, osobny glitch); zmienione meble generowane: kratka przy Królewskiej usunięta, słupek (475,4; −166,9) rozpadł się na dwa, warianty graffiti i drzwi w 1_-1 i 2_2.
+
 ### G-1749 tools/e2e.sh używa podglądu vite ze starym dist bez ostrzeżenia
 - Ważność: S4 · Zasięg: tools/e2e.sh, playwright reuseExistingServer, lokalne e2e
 - Opis: Agent #1894: na porcie 4403 wisiał podgląd vite z dist sprzed kilku godzin; Playwright z reuseExistingServer go użył, więc lokalna migawka pochodziła ze starego kodu i różniła się od CI o 23%. e2e.sh nie buduje i nie porównuje czasu dist z HEAD. Do zrobienia: ostrzeżenie albo odmowa przy dist starszym niż HEAD/zmiany w src, albo budowa przed biegiem.
