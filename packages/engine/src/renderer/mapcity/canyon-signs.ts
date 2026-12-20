@@ -58,8 +58,12 @@ const twoFaced = (sink: MeshSink, c: Vec, side: { x: number; z: number }, w: num
   quadUv(sink, corners(-off), { x: -n.x, y: 0, z: -n.z }, color, UV, uv2);
 };
 
-/** How far a billboard's ad stands proud of its dark frame (m): in front of it, not in it (G-1824), and clear of its depth. */
-export const AD_PROUD = 0.02;
+/**
+ * How far a billboard's ad stands proud of its dark frame (m): in front of it, not in it (G-1824).
+ * The depth buffer (24 bits, near plane 0.04 m) steps about 1.5 cm at 100 m and 6 cm at 200 m, so
+ * 2 cm shimmered from across a square; the map's flat signs stand 0.1–0.8 m off their walls.
+ */
+export const AD_PROUD = 0.08;
 
 /** A billboard's two faces and, unless lite, its beam of light down to the street. */
 const billboard = (sink: MeshSink, s: Span, lite: boolean): void => {

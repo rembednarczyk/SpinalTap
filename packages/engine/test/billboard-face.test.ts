@@ -44,10 +44,14 @@ describe("a billboard's ad in front of its frame (G-1824)", () => {
     expect(Math.min(...near)).toBeCloseTo(-0.08, 6);
   });
 
-  it("hangs one face 2 cm (AD_PROUD) in front of the frame on either side, none in it", () => {
+  it("hangs one face on either side 6 to 12 cm (AD_PROUD) in front of the frame: clear of its depth far off, not floating off it", () => {
     expect(ad).toHaveLength(8);
-    expect(ad.filter((x) => Math.abs(x) <= 0.08)).toEqual([]);
-    expect([...new Set(ad.map((x) => +x.toFixed(6)))].sort((p, q) => p - q)).toEqual([-0.1, 0.1]);
+    const planes = [...new Set(ad.map((x) => +x.toFixed(6)))].sort((p, q) => p - q);
+    expect(planes).toHaveLength(2);
+    expect(planes[0]).toBeCloseTo(-planes[1]!, 6);
+    const proud = planes[1]! - 0.08;
+    expect(proud).toBeGreaterThanOrEqual(0.06);
+    expect(proud).toBeLessThanOrEqual(0.12);
   });
 
   it("turns each face out its own way, readable from the street on both sides", () => {
