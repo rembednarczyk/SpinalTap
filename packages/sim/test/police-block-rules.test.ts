@@ -136,8 +136,8 @@ describe("the road block's rules (ADR-0116 stage 6g)", () => {
   });
 
   it("the traffic stops before the car across its lane, and drives by one along the kerb (its rule for the cars with physics)", () => {
-    const across = { position: { x: 0, y: 0, z: 30 }, yaw: Math.PI / 2, car: { model: "tessen-hover" } };
-    const along = { position: { x: 2.6, y: 0, z: 30 }, yaw: 0, car: { model: "tessen-hover" } };
+    const across = { position: { x: 0, y: 0, z: 30 }, yaw: Math.PI / 2, car: { model: "tessen-hover", vel: { x: 0, y: 0, z: 0 } } };
+    const along = { position: { x: 2.6, y: 0, z: 30 }, yaw: 0, car: { model: "tessen-hover", vel: { x: 0, y: 0, z: 0 } } };
     const ctx = (c: object) => ({ world: { with: () => [c] } }) as unknown as SimContext;
     const pose = { x: 0, z: 0, tx: 0, tz: 1 };
     const half = { l: 2.3, w: 0.9 };
