@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AudioCue, type DomainEvents, EventBus, type EntityId, type RenderPort } from "@seki/core";
+import { type AudioCue, type DomainEvents, EventBus, type EntityId, type RenderPort, type Vec3 } from "@seki/core";
 import { createUiStore } from "@seki/ui";
 import { bindEventPresenter } from "../src/event-presenter";
 import { BUMP_ENERGY, CRASH_ENERGY, HEAVY_ENERGY } from "../src/presenters/car-audio";
@@ -27,12 +27,13 @@ const TRAFFIC = 5_000_123;
 const PARKED = 40_123;
 const AT = { x: 0, y: 0, z: 0 };
 
-const setup = (driving: EntityId | null = HERS) => {
+const setup = (driving: EntityId | null = HERS, her: Vec3 = AT) => {
   const bus = new EventBus<DomainEvents>();
   const cues: AudioCue[] = [];
   bindEventPresenter(bus, render, { play: (c) => cues.push(c), stopAll() {} }, createUiStore(), {
     playerId: () => PLAYER,
     drivingId: () => driving,
+    playerAt: () => her,
     onDialogue() {},
     onLoot() {},
     onPlayerDied() {},
@@ -80,5 +81,62 @@ describe("a crash of two vehicles heard (ADR-0130 stage 3)", () => {
     const afoot = setup(null);
     afoot.bus.emit("VehicleWrecked", { vehicleId: HERS, at: AT });
     expect(afoot.cues).toEqual([]);
+  });
+});
+
+/** Two patrol cars of Tessen with physics (stage 6e): their ids are lower than her cars'. */
+const UNIT_A = 900_001;
+const UNIT_B = 900_002;
+const east = (m: number): Vec3 => ({ x: m, y: 0, z: 0 });
+
+describe("another's crash heard only within her earshot (G-1827)", () => {
+  it("does not hear two patrol cars crash 200 m from her, nor one into a wall there", () => {
+    const { bus, cues } = setup();
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: UNIT_B, energy: CRASH_ENERGY, at: east(200) });
+    bus.emit("VehicleHit", { vehicleId: UNIT_B, other: UNIT_A, energy: CRASH_ENERGY, at: east(201) });
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: null, energy: HEAVY_ENERGY, at: east(200) });
+    expect(cues).toEqual([]);
+    // On foot too.
+    const afoot = setup(null);
+    afoot.bus.emit("VehicleHit", { vehicleId: UNIT_A, other: UNIT_B, energy: CRASH_ENERGY, at: east(200) });
+    expect(afoot.cues).toEqual([]);
+  });
+
+  it("always hears her car's crash and a patrol car's into hers, however far the reported point", () => {
+    const { bus, cues } = setup(HERS, east(-500));
+    bus.emit("VehicleHit", { vehicleId: HERS, other: null, energy: CRASH_ENERGY, at: east(200) });
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: HERS, energy: BUMP_ENERGY, at: east(200) });
+    expect(cues).toEqual(["car-crash", "car-bump"]);
+  });
+
+  it("hears another's crash 29.9 m from her, not 30.1 m (the engine's emitters fall silent at 30 m)", () => {
+    const { bus, cues } = setup();
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: null, energy: CRASH_ENERGY, at: east(30.1) });
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: null, energy: CRASH_ENERGY, at: { x: 0, y: 0, z: -30.1 } });
+    expect(cues).toEqual([]);
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: null, energy: CRASH_ENERGY, at: east(29.9) });
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: null, energy: BUMP_ENERGY, at: { x: 0, y: 0, z: -29.9 } });
+    expect(cues).toEqual(["car-crash", "car-bump"]);
+    // From where she stands, not from the city's origin.
+    const away = setup(null, east(1000));
+    away.bus.emit("VehicleHit", { vehicleId: UNIT_A, other: null, energy: CRASH_ENERGY, at: east(1029.9) });
+    away.bus.emit("VehicleHit", { vehicleId: UNIT_A, other: null, energy: CRASH_ENERGY, at: east(29.9) });
+    expect(away.cues).toEqual(["car-crash"]);
+  });
+
+  it("hears a patrol car's crash into a vehicle of the traffic near her as one, by the two shares", () => {
+    const { bus, cues } = setup(null);
+    const half = (CRASH_ENERGY + 1) / 2;
+    bus.emit("VehicleHit", { vehicleId: TRAFFIC, other: UNIT_A, energy: half, at: east(10), struck: true });
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: TRAFFIC, energy: half, at: east(11) });
+    expect(cues).toEqual(["car-crash"]);
+  });
+
+  it("forgets the struck share of a crash not heard: the striker's next hit near her is by its own energy", () => {
+    const { bus, cues } = setup();
+    bus.emit("VehicleHit", { vehicleId: TRAFFIC, other: UNIT_A, energy: CRASH_ENERGY, at: east(200), struck: true });
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: TRAFFIC, energy: CRASH_ENERGY, at: east(200) });
+    bus.emit("VehicleHit", { vehicleId: UNIT_A, other: null, energy: BUMP_ENERGY, at: east(5) });
+    expect(cues).toEqual(["car-bump"]);
   });
 });
