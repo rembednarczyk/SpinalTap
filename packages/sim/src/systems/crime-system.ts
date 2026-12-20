@@ -24,6 +24,7 @@ import type { Offence, SimContext, StreetDisturbance, System } from "../world/co
 import { reinforcementEntity, securityKey } from "../world/reinforcements";
 import { crewKeys } from "../world/police-crew";
 import { chaseGoal } from "../world/police-chase";
+import { keepsCrew } from "../world/police-block";
 import { crewWitness, unitSees } from "./police-sight";
 import { droneSees } from "./scout-drone-system";
 import { civilianWitness } from "./civilian-witness";
@@ -293,8 +294,10 @@ const runReinforcements = (ctx: SimContext, player: Entity | null, dt: number): 
     if (left.every((e) => !e.ai || e.downed)) watch.sent = Math.max(0, ...left.map((e) => e.security.n));
     return;
   }
-  // The searchers keep combing the area around the last known position.
+  // The searchers keep combing the area around the last known position; a crew its car keeps by it (a block's, one called back in) does not (G-1837).
+  const kept = new Set(ctx.session.police.units.filter((u) => keepsCrew(ctx.state.domain.flags, u)).flatMap((u) => u.crew));
   for (const e of live) {
+    if (kept.has(securityKey(e.security))) continue;
     const p = searchPoint(heat, e.security.n);
     if (p && e.ai && !e.ai.alerted && !e.ai.lastKnown) giveLead(e, p);
   }
