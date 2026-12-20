@@ -5511,6 +5511,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
+### G-1804 Goła ziemia między trawnikami przy chodniku Pączka po przesunięciu jezdni (niecala-1-2, -25,75 760,25)
+- Ważność: S4 · Zasięg: jedno miejsce na Niecałej, zachodni chodnik ulicy Pączka
+- Opis: Skan fill-removed-on-green na #1935 (G-1785): +1 klucz niecala-1-2 -30..-20,760..770 „bare on green between lawns -25.75,760.25”. Jezdnia przesunięta o 0,5 m na wschód, chodnik zachodni za nią, a trawnik za chodnikiem pocięty na trzy trójkąty (0_2.map.json) zamiast jednego kawałka do -26,12. Ta sama klasa co G-1798 (dropLoose, pasy zieleni); klucz przyjęty do bazy w #1935 (tryb nocny, wariant zalecany jak przy G-1667), znika przy naprawie G-1798 albo osobno.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: osm-import
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

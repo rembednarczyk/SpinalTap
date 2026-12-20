@@ -439,6 +439,17 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
 
+## Oszczędność tokenów po nocy 19/20.12 (20.12)
+- Pytanie użytkownika: „Czy coś do optymalizacji tokenów po tej nocy??”, propozycja 4 punktów, odpowiedź **„Tak wykonaj”**.
+- Raport agenta do orkiestratora najwyżej 1,5 tys. znaków (było 2,5 tys., ADR-0121); szczegóły w pliku w scratchpadzie.
+- Drobna poprawka po NIE PRZYJĘTE albo po konflikcie idzie do nowego agenta z wąskim briefem w worktree autora; wznowienie autora tylko wyjątkowo.
+- `pnpm mutate --auto-progi`: mutacje ×0,5 i ×3 każdej stałej w zmianie i stałej, której wejście zmiana podmienia; autor puszcza je przed oddaniem.
+- `pnpm round` pokazuje na ekranie tylko świeże porzucone gałęzie (< 24 h) i glitche, resztę liczbą.
+- Praktyka orkiestratora: notatka wykonania etapu ADR-u w osobnej sekcji „Wykonanie”; przed zleceniem `git merge-tree` z otwartymi PR-ami (pole `kolizje` w briefie), etap na tych samych funkcjach dopiero po scaleniu.
+
+## G-1785: nowe miejsce fill-removed-on-green po przesunięciu jezdni Pączka (20.12, tryb nocny)
+- Skan na #1935 znalazł +1 miejsce gołej ziemi między trawnikami (niecala-1-2) z przesunięcia jezdni o 0,5 m. Wariant zalecany jak przy G-1667: klucz przyjęty do bazy w #1935, wpis G-1804 w rejestrze (klasa G-1798). Alternatywa (poprawka cięcia trawnika w tym PR-ze) odrzucona: G-1798 naprawia ten mechanizm równolegle.
+
 ## G-1752: droga powrotu patrolu po imporcie Narutowicza, auta w strefach zamieszkania (20.12)
 - Pytanie: po imporcie południa Krakowskiego 4 rewiry przekraczają limit drogi powrotu patrolu (Mościckiego 389 s, Kapucyńska 386 s przy 300 s); południe ma jeden wjazd, a sieć urywa się na x=460. Warianty: auta w strefach zamieszkania i na Królewskiej, rozszerzenie mapy na wschód, wyższy limit drogi powrotu, inna miara w teście.
 - Decyzja użytkownika: **auta w strefach zamieszkania (wariant zalecany)**. Radiowozy i ruch jeżdżą po ulicach `living_street` (np. Kozia) i po Królewskiej, jak dopuszcza prawo o ruchu drogowym (strefa zamieszkania, do 20 km/h). Limity testów zostają (17.12). Jeśli to nie sprowadzi wszystkich 4 rewirów pod limit, następny krok to rozszerzenie mapy na wschód (x>460), nie podniesienie limitu.
