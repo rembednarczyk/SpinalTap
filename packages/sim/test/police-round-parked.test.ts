@@ -9,6 +9,7 @@ import { type GoingRound, type Obstacle, ROUND_MAX, goRound, poseOn } from "../s
 import { type LanePath, lanePath } from "../src/world/police-lanes";
 import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { SEPARATION } from "../src/world/police-pursuit";
+import { rowPlace } from "../src/world/police-row";
 import { PARKED_INPUT } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { newCar } from "../src/world/vehicle/state";
@@ -72,7 +73,7 @@ type Car = Entity & { car: NonNullable<Entity["car"]> };
  * body from the first step. When A's tail is past B's nose (s, -1 never), the longest A stood, its furthest aside, the
  * furthest B was moved (m), and whether A's outer side ever left the carriageway.
  */
-const drive = (s0: number, at: number | null, watch = true) => {
+const drive = (s0: number, at: number | null, watch = true, own = false) => {
   const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
   const path = way(s0);
   const her = lanePose(GRAFA, s0 + 110, 7);
@@ -80,12 +81,12 @@ const drive = (s0: number, at: number | null, watch = true) => {
   teleportPlayer(sim, spot, her.yaw);
   const a = unitOf(A!, callAt(s0 + path.length + 20), "respond", 0, path);
   sim.session.police.units.push(a);
-  if (at !== null) sim.session.police.units.push(unitOf(B!, callAt(s0 + at + 10), "engage", at, path));
+  if (at !== null) sim.session.police.units.push(unitOf(B!, own ? a.call : callAt(s0 + at + 10), "engage", at, path));
   sim.step();
   if (watch) teleportPlayer(sim, spot, her.yaw + Math.PI);
   const car = (id: number): Car | undefined => sim.world.with("car").entities.find((e) => e.id === id) as Car | undefined;
   const b0 = car(patrolId(B!))?.position;
-  const out = { passed: -1, stood: 0, aside: 0, moved: 0, offRoad: false };
+  const out = { passed: -1, stood: 0, aside: 0, moved: 0, offRoad: false, along: 0 };
   let stand = 0;
   for (let i = 0; i < 30 * 60 && a.stage === "respond"; i++) {
     sim.step();
@@ -101,6 +102,7 @@ const drive = (s0: number, at: number | null, watch = true) => {
     if (b0 && bNow) out.moved = Math.max(out.moved, Math.hypot(bNow.x - b0.x, bNow.z - b0.z));
     if (out.passed < 0 && at !== null && a.along > at + 2 * HALF_L) out.passed = i / 60;
   }
+  out.along = a.along;
   return out;
 };
 
@@ -120,6 +122,15 @@ describe("a unit on a call goes round another parked on its way, in her sight (G
     expect(held.offRoad).toBe(false);
     expect(held.moved).toBeLessThan(0.05);
     expect(drive(190, 80, false).passed).toBe(held.passed);
+  });
+
+  it("one of its own call parked in its row's places it does not go round: it parks at its place behind it, as before", () => {
+    const place = rowPlace(WIDE, 0, [poseOn(WIDE, 160)], []);
+    const held = drive(190, 160, true, true);
+    expect(held.aside).toBe(0);
+    // 0.3 m short of its place, as before the change; stopping short of a parked car as of a body (`BODY_ROOM`), 2.7 m.
+    expect(held.along).toBeLessThanOrEqual(place);
+    expect(held.along).toBeGreaterThan(place - 2);
   });
 
   it("on Grafa's 6.9 m at 146–166 m neither side has room: it waits behind it, in its lane", () => {
