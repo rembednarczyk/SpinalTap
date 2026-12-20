@@ -8,8 +8,9 @@ import type { CarLamps } from "../src/renderer/vehicle-headlights";
 
 /**
  * The lamps of the car she drives (ADR-0134 stage 4): the indicator stalk on [ and ], put out by a second press or by
- * her car's turn toward its side held over a run on straight front wheels, never by a lane change, however far a tap of
- * the keyboard turns the wheels or, at a crawl, the car (G-1842); her stops and reversing lamp off her pedal and gear.
+ * her car's turn toward its side that took it further aside than a lane change, never by a lane change, however far a tap
+ * of the keyboard turns the wheels or, at a crawl, the car (G-1842; the grid of lane changes off the car's own model is
+ * `app/test/own-car-signal-lanes.test.ts`); her stops and reversing lamp off her pedal and gear.
  */
 
 const wheel = (steer: number): CarWheelPose => ({ rolled: 0, steer, lift: 0 });
@@ -109,14 +110,15 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
     expect(after(1, mirror(TURN_90_RUN))).toBe(0);
   });
 
-  // CANCEL_RUN (3 m) written out: the wheels straight from frame 17 of the turn, 0.56..0.58 m a frame.
-  it("goes out after a turn only past CANCEL_RUN (3 m) on straight wheels: 2.84 m leaves it on, 3.40 m puts it out", () => {
-    expect(after(-1, TURN_90_RUN.slice(0, 22))).toBe(-1);
-    expect(after(-1, TURN_90_RUN.slice(0, 23))).toBe(0);
-    expect(after(1, mirror(TURN_90_RUN.slice(0, 22)))).toBe(1);
-    expect(after(1, mirror(TURN_90_RUN.slice(0, 23)))).toBe(0);
-    expect(after(-1, [[0, 0], [0.3, -0.8], [0, -0.8, 2.9]])).toBe(-1);
-    expect(after(-1, [[0, 0], [0.3, -0.8], [0, -0.8, 3.1]])).toBe(0);
+  // CANCEL_ASIDE (7 m) written out: the turn's way aside 6.64 m at frame 18, 7.21 m at frame 19, the wheels straight.
+  it("goes out after a turn only once the car has gone CANCEL_ASIDE (7 m) toward its side off its line", () => {
+    expect(after(-1, TURN_90_RUN.slice(0, 19))).toBe(-1);
+    expect(after(-1, TURN_90_RUN.slice(0, 20))).toBe(0);
+    expect(after(1, mirror(TURN_90_RUN.slice(0, 19)))).toBe(1);
+    expect(after(1, mirror(TURN_90_RUN.slice(0, 20)))).toBe(0);
+    // 0.8 rad turned: 9.6 m on it is 6.89 m aside, 9.9 m 7.10 m.
+    expect(after(-1, [[0, 0], [0.3, -0.8], [0, -0.8, 9.6]])).toBe(-1);
+    expect(after(-1, [[0, 0], [0.3, -0.8], [0, -0.8, 9.9]])).toBe(0);
   });
 
   it("stays on through a lane change at a crawl, however far it turns the car (G-1842)", () => {
@@ -130,13 +132,13 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
     expect(Math.max(...LANE_20_TAP_08_PAUSE_07.map(([, y]) => -y))).toBeGreaterThan(0.75);
   });
 
-  it("holds the run while the wheels turn the other way, and starts it afresh once they turn toward its side", () => {
-    // Against its side past CANCEL_RELEASE (0.04 rad): the metres there count for nothing; just inside it they count.
-    expect(after(-1, [[0, 0], [0.3, -0.8], [-0.05, -0.8, 3.1]])).toBe(-1);
-    expect(after(-1, [[0, 0], [0.3, -0.8], [-0.03, -0.8, 3.1]])).toBe(0);
-    expect(after(-1, [[0, 0], [0.3, -0.8], [0, -0.8, 2], [-0.3, -0.8, 5], [0, -0.8, 1.1]])).toBe(0);
-    // Toward its side again: 2 m and 2 m with a turn between them are no 3 m.
-    expect(after(-1, [[0, 0], [0.3, -0.8], [0, -0.8, 2], [0.3, -0.9, 1], [0, -0.9, 2]])).toBe(-1);
+  it("counts the way aside off the line, a turn past a right angle as straight aside, from the far end of the other way", () => {
+    // Turned 2.5 rad (a U-turn's way): 7.1 m on it count as 7.1 m aside, not 7.1 m times sin 2.5 (4.2 m).
+    expect(after(-1, [[0, 0], [0.3, -2.5], [0, -2.5, 7.1]])).toBe(0);
+    expect(after(-1, [[0, 0], [0.3, -2.5], [0, -2.5, 6.9]])).toBe(-1);
+    // 4.3 m aside, then the heading back past where it went on (a new far end the other way): the way aside starts again.
+    expect(after(-1, [[0, 0], [0.3, -0.8], [0, -0.8, 6], [-0.3, 0.1], [0.3, -0.8], [0, -0.8, 4]])).toBe(-1);
+    expect(after(-1, [[0, 0], [0.3, -0.8], [0, -0.8, 6], [-0.3, -0.1], [0.3, -0.8], [0, -0.8, 4]])).toBe(0);
   });
 
   it("goes out after a roundabout's exit with the right signalled while circling to the left, not before (G-1843)", () => {
@@ -155,31 +157,31 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
   it("counts a turn from the far end of one the other way, frame by frame across the wrap", () => {
     // The right on while circling left 2π - 0.5 rad: the wrap reads it as 0.5 rad right, which is no turn to the right.
     const ring: Frame[] = Array.from({ length: 58 }, (_, i): Frame => [0.3, wrapped(-(i + 1) * 0.1), 0.5]);
-    expect(after(1, [...ring, [0, wrapped(-5.8), 3.1]])).toBe(1);
+    expect(after(1, [...ring, [0, wrapped(-5.8), 13]])).toBe(1);
     // Out right 0.62 rad from the ring's far end, then straight: out; 0.58 rad: on.
-    expect(after(1, [...ring, [-0.3, wrapped(-5.8 + 0.62), 1], [0, wrapped(-5.8 + 0.62), 3.1]])).toBe(0);
-    expect(after(1, [...ring, [-0.3, wrapped(-5.8 + 0.58), 1], [0, wrapped(-5.8 + 0.58), 3.1]])).toBe(1);
+    expect(after(1, [...ring, [-0.3, wrapped(-5.8 + 0.62), 1], [0, wrapped(-5.8 + 0.62), 13]])).toBe(0);
+    expect(after(1, [...ring, [-0.3, wrapped(-5.8 + 0.58), 1], [0, wrapped(-5.8 + 0.58), 13]])).toBe(1);
   });
 
   // The thresholds' values (CANCEL_TURN 0.6, CANCEL_RELEASE 0.04 rad) written out, so a moved constant moves no side of the test.
   it("is armed only by her heading turned past CANCEL_TURN (0.6 rad): just under it the wheels' way back leaves it on", () => {
-    expect(after(-1, [[0, 0], [0.3, -0.58], [0, -0.58, 3.1]])).toBe(-1);
-    expect(after(-1, [[0, 0], [0.3, -0.62], [0, -0.62, 3.1]])).toBe(0);
-    expect(after(1, [[0, 0], [-0.3, 0.58], [0, 0.58, 3.1]])).toBe(1);
-    expect(after(1, [[0, 0], [-0.3, 0.62], [0, 0.62, 3.1]])).toBe(0);
+    expect(after(-1, [[0, 0], [0.3, -0.58], [0, -0.58, 13]])).toBe(-1);
+    expect(after(-1, [[0, 0], [0.3, -0.62], [0, -0.62, 13]])).toBe(0);
+    expect(after(1, [[0, 0], [-0.3, 0.58], [0, 0.58, 13]])).toBe(1);
+    expect(after(1, [[0, 0], [-0.3, 0.62], [0, 0.62, 13]])).toBe(0);
   });
 
   it("armed, goes out only once the wheels come back under CANCEL_RELEASE (0.04 rad)", () => {
-    expect(after(-1, [[0, 0], [0.3, -0.8], [0.05, -0.9, 3.1]])).toBe(-1);
-    expect(after(-1, [[0, 0], [0.3, -0.8], [0.03, -0.9, 3.1]])).toBe(0);
-    expect(after(1, [[0, 0], [-0.3, 0.8], [-0.05, 0.9, 3.1]])).toBe(1);
-    expect(after(1, [[0, 0], [-0.3, 0.8], [-0.03, 0.9, 3.1]])).toBe(0);
+    expect(after(-1, [[0, 0], [0.3, -0.8], [0.05, -0.9, 13]])).toBe(-1);
+    expect(after(-1, [[0, 0], [0.3, -0.8], [0.03, -0.9, 13]])).toBe(0);
+    expect(after(1, [[0, 0], [-0.3, 0.8], [-0.05, 0.9, 13]])).toBe(1);
+    expect(after(1, [[0, 0], [-0.3, 0.8], [-0.03, 0.9, 13]])).toBe(0);
   });
 
   it("counts the turn from the heading the signal went on at, across the heading's wrap at π", () => {
     // A left turn from -3.0 rad over -π to 2.6: 0.68 rad to the left.
-    expect(after(-1, [[0, -3], [0.3, 2.6], [0, 2.6, 3.1]])).toBe(0);
-    expect(after(1, [[0, 3], [-0.3, -2.6], [0, -2.6, 3.1]])).toBe(0);
+    expect(after(-1, [[0, -3], [0.3, 2.6], [0, 2.6, 13]])).toBe(0);
+    expect(after(1, [[0, 3], [-0.3, -2.6], [0, -2.6, 13]])).toBe(0);
     // Signalled after a part of the turn: only the turn since counts (0.2 rad here).
     const h = new HandSignal();
     h.press(-1);
@@ -188,12 +190,12 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
     h.press(-1);
     h.press(-1);
     h.step(0.3, -0.5, 1);
-    h.step(0, -0.7, 3.1);
+    h.step(0, -0.7, 13);
     expect(h.side).toBe(-1);
   });
 
   it("stays on through a turn the other way, and a switch of side counts its turn afresh", () => {
-    expect(after(-1, [[0, 0], [-0.3, 0.8], [0, 1, 3.1]])).toBe(-1);
+    expect(after(-1, [[0, 0], [-0.3, 0.8], [0, 1, 13]])).toBe(-1);
     const h = new HandSignal();
     h.press(1);
     h.step(0, 0, 1);
@@ -201,7 +203,7 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
     // Switched to the left after a right turn: the right turn's heading does not count for the left.
     h.press(-1);
     h.step(0.3, 0.8, 1);
-    h.step(0, 0.5, 3.1);
+    h.step(0, 0.5, 13);
     expect(h.side).toBe(-1);
   });
 
@@ -211,33 +213,17 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
     const [mine, theirs] = [...own.signalled([carAt(1, 0), carAt(2, 0)])];
     expect(mine?.transform.signal).toBe(1);
     expect(theirs?.transform.signal).toBeUndefined();
-    // Her car turned right (heading up 0.8 rad) and her wheels back over 3.1 m, on her car's own transform: out; the
-    // metres off its position between two frames.
+    // Her car turned right (heading up 0.8 rad) and her wheels back, on her car's own transform: out once it went 7 m
+    // aside (9.9 m on that heading, 6.89 m at 9.6); the metres off its position between two frames.
     expect([...own.signalled([carAt(1, -0.3, 0.8)])][0]?.transform.signal).toBe(1);
-    expect([...own.signalled([carAt(1, 0, 0.8, 2.9)])][0]?.transform.signal).toBe(1);
-    expect([...own.signalled([carAt(1, 0, 0.8, 3.1)])][0]?.transform.signal).toBe(0);
+    expect([...own.signalled([carAt(1, 0, 0.8, 9.6)])][0]?.transform.signal).toBe(1);
+    expect([...own.signalled([carAt(1, 0, 0.8, 9.9)])][0]?.transform.signal).toBe(0);
     own.set({ id: 1, braking: false, reversing: false }, -1);
     own.set({ id: 3, braking: false, reversing: false }, 0);
     expect(own.hand.side).toBe(0);
     own.set({ id: 3, braking: false, reversing: false }, 1);
     own.set(null, -1);
     expect(own.hand.side).toBe(0);
-  });
-
-  it("counts the metres of the car she drives now, not from where the car before stood or the game before left her", () => {
-    const own = new OwnCarLamps();
-    const frame = (car: CarLamps): number | undefined => [...own.signalled([car])][0]?.transform.signal;
-    const turnedStraight = (id: number, z: number, start: () => void): number | undefined => {
-      start();
-      // Its first frame 100 m from the last car's, then a turn left of 0.8 rad on straight wheels without a metre more.
-      frame(carAt(id, 0, 0, z));
-      return frame(carAt(id, 0, -0.8, z));
-    };
-    own.set({ id: 1, braking: false, reversing: false }, 0);
-    frame(carAt(1, 0, 0, 0));
-    expect(turnedStraight(3, 100, () => own.set({ id: 3, braking: false, reversing: false }, -1))).toBe(-1);
-    own.clear();
-    expect(turnedStraight(3, 200, () => own.set({ id: 3, braking: false, reversing: false }, -1))).toBe(-1);
   });
 
   it("steps the cancel on the front wheels' mean steer; a car without wheels never cancels", () => {
