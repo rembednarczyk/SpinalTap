@@ -1,5 +1,6 @@
 import type { GroundSurface } from "../../../packages/core/src";
 import { SQUARE } from "../src/scan-keys.ts";
+import { sortFirst } from "./scanline";
 
 /**
  * The ground of the generated tables (`*.generated.ts`) as ADR-0078 measures it, stage 1: what the
@@ -90,7 +91,14 @@ export interface StripRaster {
   readonly count: Uint8Array;
 }
 
-/** Scanline fill of every ground piece of the chunk off the bridges (the prototype's `rasterize`). */
+/** The crossings of a row with a piece's outline, kept from row to row and piece to piece. */
+let crossings = new Float64Array(64);
+
+/**
+ * Scanline fill of every ground piece of the chunk off the bridges (the prototype's `rasterize`). It
+ * reads the flat outlines as they are and keeps its crossings from row to row: points and an array a
+ * row made the heap of the whole scan collect again and again (G-1689).
+ */
 export const stripRaster = (chunk: GroundChunk): StripRaster => {
   const b = chunk.bounds;
   const w = Math.round((b.maxX - b.minX) / STRIP_CELL);
@@ -98,22 +106,31 @@ export const stripRaster = (chunk: GroundChunk): StripRaster => {
   const count = new Uint8Array(w * h);
   for (const g of chunk.ground) {
     if (g.bridge || g.outline.length < 6) continue;
-    const ring = pointsOf(g.outline);
-    let [z0, z1] = [Infinity, -Infinity];
-    for (const p of ring) [z0, z1] = [Math.min(z0, p.z), Math.max(z1, p.z)];
+    const o = g.outline;
+    const n = o.length >> 1;
+    if (crossings.length < n) crossings = new Float64Array(2 * n);
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    for (let i = 0; i < n; i++) {
+      z0 = Math.min(z0, o[2 * i + 1]!);
+      z1 = Math.max(z1, o[2 * i + 1]!);
+    }
     const r0 = Math.max(0, Math.floor((z0 - b.minZ) / STRIP_CELL));
     const r1 = Math.min(h - 1, Math.ceil((z1 - b.minZ) / STRIP_CELL));
     for (let row = r0; row <= r1; row++) {
       const z = b.minZ + (row + 0.5) * STRIP_CELL;
-      const xs: number[] = [];
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [p, q] = [ring[i]!, ring[j]!];
-        if (p.z > z !== q.z > z) xs.push(p.x + ((z - p.z) * (q.x - p.x)) / (q.z - p.z));
+      let m = 0;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const px = o[2 * i]!;
+        const pz = o[2 * i + 1]!;
+        const qx = o[2 * j]!;
+        const qz = o[2 * j + 1]!;
+        if (pz > z !== qz > z) crossings[m++] = px + ((z - pz) * (qx - px)) / (qz - pz);
       }
-      xs.sort((p, q) => p - q);
-      for (let k = 0; k + 1 < xs.length; k += 2) {
-        const c0 = Math.max(0, Math.ceil((xs[k]! - b.minX) / STRIP_CELL - 0.5));
-        const c1 = Math.min(w - 1, Math.ceil((xs[k + 1]! - b.minX) / STRIP_CELL - 0.5) - 1);
+      sortFirst(crossings, m);
+      for (let k = 0; k + 1 < m; k += 2) {
+        const c0 = Math.max(0, Math.ceil((crossings[k]! - b.minX) / STRIP_CELL - 0.5));
+        const c1 = Math.min(w - 1, Math.ceil((crossings[k + 1]! - b.minX) / STRIP_CELL - 0.5) - 1);
         for (let c = c0; c <= c1; c++) if (count[row * w + c]! < 255) count[row * w + c]!++;
       }
     }
@@ -121,18 +138,39 @@ export const stripRaster = (chunk: GroundChunk): StripRaster => {
   return { bounds: b, w, h, count };
 };
 
-/** A cell of the raster that overlaps: two pieces or more over it. */
-const overlapCell = ({ w, count }: StripRaster) => (c: number, r: number): boolean => count[r * w + c]! > 1;
+/**
+ * The cells a check picks of a raster, nonzero: one buffer, laid again for each raster in turn, and
+ * the city's 31 million cells passed over in a few loops rather than asked one by one through
+ * closures (G-1689: `frontage-bare`, the first to need the gaps, paid a second and a half for them).
+ */
+let picked = new Uint8Array(0);
+const pickedOf = (n: number): Uint8Array => {
+  if (picked.length < n) picked = new Uint8Array(n);
+  else picked.fill(0, 0, n);
+  return picked;
+};
 
-/** A bare cell with ground within `GAP_REACH` cells on both sides, along x or along z (the prototype's `gapCells`). */
-const gapCell = ({ w, h, count }: StripRaster) => {
+/** The cells of the raster that overlap: two pieces or more over them. */
+const overlapCells = ({ w, h, count }: StripRaster): Uint8Array => {
+  const out = pickedOf(w * h);
+  for (let i = 0; i < w * h; i++) if (count[i]! > 1) out[i] = 1;
+  return out;
+};
+
+/** The bare cells with ground within `GAP_REACH` cells on both sides, along x or along z (the prototype's `gapCells`), where `keep` holds. */
+const gapCells = ({ w, h, count }: StripRaster, keep: (c: number, r: number) => boolean): Uint8Array => {
+  const out = pickedOf(w * h);
   const covered = (c: number, r: number) => c >= 0 && r >= 0 && c < w && r < h && count[r * w + c]! > 0;
   const near = (c: number, r: number, dc: number, dr: number) => {
     for (let k = 1; k <= GAP_REACH; k++) if (covered(c + dc * k, r + dr * k)) return true;
     return false;
   };
-  return (c: number, r: number): boolean =>
-    count[r * w + c] === 0 && ((near(c, r, -1, 0) && near(c, r, 1, 0)) || (near(c, r, 0, -1) && near(c, r, 0, 1)));
+  for (let r = 0; r < h; r++)
+    for (let c = 0; c < w; c++) {
+      if (count[r * w + c] !== 0) continue;
+      if (((near(c, r, -1, 0) && near(c, r, 1, 0)) || (near(c, r, 0, -1) && near(c, r, 0, 1))) && keep(c, r)) out[r * w + c] = 1;
+    }
+  return out;
 };
 
 /**
@@ -142,13 +180,13 @@ const gapCell = ({ w, h, count }: StripRaster) => {
  * piece moved in one chunk then moved the findings of every cell after it, in that chunk and the
  * next ones, and squares far from it gained or lost their key.
  */
-const perSquareMetre = (rasters: readonly StripRaster[], pick: (r: StripRaster) => (c: number, r: number) => boolean, what: string): Finding[] => {
+const perSquareMetre = (rasters: readonly StripRaster[], pick: (r: StripRaster) => Uint8Array, what: string): Finding[] => {
   const out: Finding[] = [];
   // A square of the keys, `scan-keys.ts`'s: the place rounded to the metre, then its square. A
   // chunk's last half metre rounds into the next chunk's square, counted apart in each chunk.
   const square = (v: number) => Math.floor(Number(v.toFixed(0)) / SQUARE);
   for (const raster of rasters) {
-    const counts = pick(raster);
+    const cells = pick(raster);
     const { minX, minZ } = raster.bounds;
     const [x0, z0] = [square(minX + STRIP_CELL / 2), square(minZ + STRIP_CELL / 2)];
     // Each column's square from the chunk's first, each row's first counter.
@@ -159,7 +197,7 @@ const perSquareMetre = (rasters: readonly StripRaster[], pick: (r: StripRaster) 
     for (let r = 0; r < raster.h; r++) {
       const row = rows[r]!;
       for (let c = 0; c < raster.w; c++) {
-        if (!counts(c, r) || counted[row + col[c]!]!++ % CELLS_PER_M2 !== CELLS_PER_M2 / 2 - 1) continue;
+        if (!cells[r * raster.w + c] || counted[row + col[c]!]!++ % CELLS_PER_M2 !== CELLS_PER_M2 / 2 - 1) continue;
         const x = minX + (c + 0.5) * STRIP_CELL;
         const z = minZ + (r + 0.5) * STRIP_CELL;
         out.push({ at: `${x.toFixed(0)},${z.toFixed(0)}`, what: `${what} ${x.toFixed(2)},${z.toFixed(2)}` });
@@ -170,16 +208,15 @@ const perSquareMetre = (rasters: readonly StripRaster[], pick: (r: StripRaster) 
 };
 
 /** `ground-strip-overlap`: m² of the city's ground under two pieces or more. */
-export const groundStripOverlap = (rasters: readonly StripRaster[]): Finding[] => perSquareMetre(rasters, overlapCell, "overlap");
+export const groundStripOverlap = (rasters: readonly StripRaster[]): Finding[] => perSquareMetre(rasters, overlapCells, "overlap");
 
 /** `ground-strip-gap`: m² of bare gaps up to 1.25 m wide between the city's ground pieces, off the buildings (`inBuilding`). */
 export const groundStripGap = (rasters: readonly StripRaster[], inBuilding: (x: number, z: number) => boolean = () => false): Finding[] =>
   perSquareMetre(
     rasters,
     (raster) => {
-      const gap = gapCell(raster);
       const { minX, minZ } = raster.bounds;
-      return (c, r) => gap(c, r) && !inBuilding(minX + (c + 0.5) * STRIP_CELL, minZ + (r + 0.5) * STRIP_CELL);
+      return gapCells(raster, (c, r) => !inBuilding(minX + (c + 0.5) * STRIP_CELL, minZ + (r + 0.5) * STRIP_CELL));
     },
     "gap",
   );

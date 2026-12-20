@@ -333,14 +333,23 @@ export const worldBarriers = (data: OsmData, lines: readonly Line[], areas: read
   return out.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
 };
 
-/** The barriers of a chunk: clipped to its rectangle, simplified to 0.1 m, rounded to 0.1 m. */
-export const chunkBarriers = (barriers: readonly WorldBarrier[], rect: Rect): BarrierOut[] => {
+/**
+ * An opening's span within the map (`map`, the districts' rectangles): a post past the map's edge moves in to it,
+ * as its fence is clipped there and no ground lies beyond (G-1555, the gate n4396149267 on Chopina's west edge).
+ */
+const onMap = (line: readonly Pt[], mid: Pt, map: readonly Rect[]): Pt[] => {
+  const home = map.find((r) => inRect(mid, r));
+  return line.map((p) => (!home || map.some((r) => inRect(p, r)) ? p : (clipLineToRect([mid, p], home)[0]?.at(-1) ?? p)));
+};
+
+/** The barriers of a chunk: clipped to its rectangle, simplified to 0.1 m, rounded to 0.1 m; an opening whole, within the map. */
+export const chunkBarriers = (barriers: readonly WorldBarrier[], rect: Rect, map: readonly Rect[]): BarrierOut[] => {
   const out: BarrierOut[] = [];
   for (const b of barriers) {
     // An opening belongs to the chunk of its centre, whole.
     if (b.kind === "gate" || b.kind === "lift-gate") {
       const mid = pointAlong(b.line, lineLength(b.line) / 2);
-      if (inRect(mid, rect)) out.push({ ...b, line: b.line.flatMap((p) => [r1(p.x), r1(p.z)]) });
+      if (inRect(mid, rect)) out.push({ ...b, line: onMap(b.line, mid, map).flatMap((p) => [r1(p.x), r1(p.z)]) });
       continue;
     }
     for (const piece of clipLineToRect(b.line, rect)) {

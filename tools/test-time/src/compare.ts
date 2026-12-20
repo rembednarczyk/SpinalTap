@@ -1,8 +1,8 @@
 import { appendFileSync } from "node:fs";
 import { runs, shards } from "./artifacts.ts";
 import { EXCEPTIONS } from "./exceptions.ts";
-import { blocking, errors, gateSummary, gateTests } from "./gate.ts";
-import { compareTimes, mergeTests, mergeTimes, summary, warnings } from "./times.ts";
+import { blocking, errors, gateSummary } from "./gate.ts";
+import { compareTimes, gateRuns, mergeTimes, summary, warnings } from "./times.ts";
 
 /**
  * CI step after the unit shards (ADR-0046, ADR-0083):
@@ -23,14 +23,9 @@ if (head.length === 0) {
 } else {
   const main = runs(baseDir);
   const base = main[0] ? mergeTimes(main[0]) : undefined;
-  const c = compareTimes(base, mergeTimes(head));
+  const c = compareTimes(base, mergeTimes(head), head);
   // Runs of main from before ADR-0083 have no tests' times: the limits alone, until they do.
-  const gate = gateTests(
-    mergeTests(head),
-    main.map(mergeTests).filter((t) => Object.keys(t).length > 0),
-    EXCEPTIONS,
-    head.map((f) => mergeTests([f])),
-  );
+  const gate = gateRuns(head, main, EXCEPTIONS);
   const text = `${summary(c, base ? (reference || baseDir) : undefined)}\n${gateSummary(gate)}`;
   console.log(text);
   for (const w of warnings(c)) console.log(w);

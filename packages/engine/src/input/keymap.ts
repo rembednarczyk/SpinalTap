@@ -2,6 +2,7 @@ import type {
   DriveInput,
   InputFrame,
   QuickhackSlotInput,
+  TurnSignal,
   WeaponCycleInput,
   WeaponSlotInput,
 } from "@seki/core";
@@ -31,6 +32,8 @@ export type Action =
   | "dash"
   | "swapShoulder"
   | "horn"
+  | "signalLeft"
+  | "signalRight"
   | "wait";
 
 /**
@@ -72,6 +75,9 @@ export const DEFAULT_KEYMAP: KeyMap = {
   swapShoulder: ["KeyG"],
   // The car's horn (ADR-0097), held: B is free and a beep.
   horn: ["KeyB"],
+  // Her car's indicators (ADR-0134 stage 4), a press each: [ and ] as in driving simulators; not in the input frame.
+  signalLeft: ["BracketLeft"],
+  signalRight: ["BracketRight"],
   // The wait window (let the hours pass); read by the UI, not by the input frame. L is free.
   wait: ["KeyL"],
 };
@@ -129,6 +135,10 @@ const cyclePressed = (
   map: KeyMap,
 ): WeaponCycleInput =>
   any(pressed, map.nextWeapon) ? 1 : any(pressed, map.prevWeapon) ? -1 : 0;
+
+/** The indicator stalk pressed this poll (ADR-0134 stage 4): -1 left, 1 right, 0 none; both at once cancel out. */
+export const signalPressed = (pressed: ReadonlySet<string>, map: KeyMap): TurnSignal =>
+  ((any(pressed, map.signalRight) ? 1 : 0) - (any(pressed, map.signalLeft) ? 1 : 0)) as TurnSignal;
 
 /** Keyboard + mouse state → InputFrame. Pure, so it is unit-tested without a browser. */
 export const mapKeyboardMouse = (

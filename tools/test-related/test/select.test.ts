@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { selectRelated } from "../src/select.ts";
+import { SELECT_DEFAULTS, selectRelated } from "../src/select.ts";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 
@@ -73,6 +73,45 @@ describe("the tests near a change in this checkout (test:related)", () => {
     });
   });
 
+  // G-1566: only the files in a public folder or `data/` and the binary ones were assets, so a change
+  // to tools/assets/sources.json ran no test, though credits.test.ts reads it from the disk.
+  it("runs the tests that read a changed data file outside public/ and data/, by its path in their text", () => {
+    expect(selectRelated(root, ["tools/assets/sources.json"]).chosen).toEqual(expect.arrayContaining(["packages/app/test/credits.test.ts"]));
+    const files: Record<string, string> = {
+      "tools/assets/sources.json": "{}",
+      "tools/assets/seed.json": "{}",
+      "seed.json": "{}",
+      "docs/register.md": "",
+      "packages/a/src/mod.ts": "",
+      "packages/a/test/credits.test.ts": `readFileSync(join(import.meta.dirname, "../../../tools/assets/sources.json"));`,
+      "packages/a/test/own-sources.test.ts": `readFileSync(join(DIR, "sources.json"));`,
+      "packages/a/test/mod.test.ts": `import "../src/mod";`,
+      "packages/a/test/reads-mod.test.ts": `readFileSync("../src/mod.ts");`,
+      "tools/assets/test/sources.test.ts": `readFileSync(join(HERE, "..", "sources.json"));`,
+      "tools/x/test/note.test.ts": "// Like `tools/assets/sources.json`.\n/**\n * See `tools/assets/sources.json`.\n */",
+      "tools/x/test/seed.test.ts": `readFileSync(join(ROOT, "seed.json"));`,
+      "tools/x/test/register.test.ts": `readFileSync(join(ROOT, "docs/register.md"));`,
+    };
+    withCheckout(files, (dir) => {
+      const sources = selectRelated(dir, ["tools/assets/sources.json"]);
+      expect(sources.assets).toEqual(["tools/assets/sources.json"]);
+      // Named with its folder anywhere, or by its name alone in its own tool; a bare name elsewhere is
+      // another file, and a name in a comment is a note, not a read.
+      expect(sources.chosen).toEqual(["packages/a/test/credits.test.ts", "tools/assets/test/sources.test.ts"]);
+      // A file at the root is read by its name alone; a tool's own file of that name is not the root's.
+      expect(selectRelated(dir, ["seed.json"]).chosen).toEqual(["tools/x/test/seed.test.ts"]);
+      expect(selectRelated(dir, ["tools/assets/seed.json"]).chosen).toEqual([]);
+      expect(selectRelated(dir, ["docs/register.md"]).chosen).toEqual(["tools/x/test/register.test.ts"]);
+      // A reader of a changed file ranks as an importer, behind a changed test, so under the limit it
+      // does not push the change's own test out.
+      expect(selectRelated(dir, ["packages/a/test/mod.test.ts", "tools/assets/sources.json"], { depth: 3, hub: 20, max: 1 }).chosen).toEqual(["packages/a/test/mod.test.ts"]);
+      // A source still goes through the import graph alone: a test that reads its text is not near it.
+      const mod = selectRelated(dir, ["packages/a/src/mod.ts"]);
+      expect(mod.assets).toEqual([]);
+      expect(mod.chosen).toEqual(["packages/a/test/mod.test.ts"]);
+    });
+  });
+
   // G-1559: the import was resolved to a source only (`.ts`, `.tsx`), so a module importing a file
   // by its own extension (`./names.json`, `./look.css`, `../changelog.mjs`) left that file out of the
   // graph, and a change to it alone ran no test of the module.
@@ -96,6 +135,100 @@ describe("the tests near a change in this checkout (test:related)", () => {
       expect(selectRelated(dir, ["packages/a/src/look.css"]).chosen).toEqual(["packages/a/test/panel.test.ts"]);
       // A `.js` import still means the `.ts` source beside it.
       expect(selectRelated(dir, ["packages/a/src/util.ts"]).chosen).toEqual(["packages/a/test/uses-js.test.ts"]);
+    });
+  });
+
+  // G-1733: the list of `git ls-files` names the files of the index, so a tracked file removed from
+  // the working tree (by the change under `pnpm dowod`) failed the whole choice with ENOENT.
+  it("leaves out a tracked file that is gone from the working tree, as a removed one", () => {
+    const files: Record<string, string> = {
+      "packages/a/src/util.ts": "",
+      "packages/a/src/gone.ts": `import "./util";`,
+      "packages/a/src/gone.json": "{}",
+      "packages/a/src/names.ts": `import names from "./gone.json" with { type: "json" };`,
+      "packages/a/test/util.test.ts": `import "../src/util";`,
+      "packages/a/test/gone.test.ts": `import "../src/gone";`,
+      "packages/a/test/names.test.ts": `import "../src/names";`,
+    };
+    withCheckout(files, (dir) => {
+      for (const f of ["packages/a/src/gone.ts", "packages/a/src/gone.json", "packages/a/test/gone.test.ts"]) rmSync(join(dir, f));
+      expect(selectRelated(dir, ["packages/a/src/util.ts"]).chosen).toEqual(["packages/a/test/util.test.ts"]);
+      const json = selectRelated(dir, ["packages/a/src/gone.json"]);
+      expect(json.code).toEqual([]);
+      expect(json.chosen).toEqual([]);
+    });
+  });
+});
+
+describe("the tests of a domain event (test:related, G-1721)", () => {
+  // G-1721: police-ram, police-siren and vehicle-wall-crash drive the whole simulation through its index,
+  // a hub the walk stops at, and watch for VehicleHit: a change to vehicle-system.ts, which emits it, and
+  // to its entry in DomainEvents ran none of them.
+  it("runs the tests that watch for an event a changed source emits", () => {
+    const { chosen } = selectRelated(root, ["packages/sim/src/systems/vehicle-system.ts"]);
+    expect(chosen).toEqual(expect.arrayContaining(["packages/sim/test/police-ram.test.ts", "packages/sim/test/police-siren.test.ts", "packages/sim/test/vehicle-wall-crash.test.ts"]));
+  });
+
+  // G-1744: traffic-wrecks.ts (ADR-0130 E4) emits nothing, its system traffic-system.ts emits VehicleHorned;
+  // vehicle-traffic-struck drives both through the index and listens for the horn of a wreck.
+  it("runs the tests of the events a changed helper's importer emits, the helper of a system", () => {
+    for (const file of ["packages/sim/src/systems/traffic-system.ts", "packages/sim/src/systems/traffic-siren.ts", "packages/sim/src/systems/traffic-aside.ts"]) {
+      const { chosen } = selectRelated(root, [file]);
+      expect(chosen, file).toEqual(expect.arrayContaining(["packages/sim/test/traffic.test.ts", "packages/sim/test/vehicle-traffic-struck.test.ts"]));
+      expect(chosen.length, file).toBeLessThanOrEqual(SELECT_DEFAULTS.max);
+    }
+  });
+
+  const EVENTS = "packages/core/src/events/domain-events.ts";
+  const definitions = (hit: string, kind: string): string =>
+    `export interface DomainEvents {\n  /** A car hit something. */\n  Hit: { energy: ${hit} };\n  Broken: {\n    reason: Kind;\n  };\n  Shot: { at: number };\n}\n\nexport type Kind = ${kind};\n`;
+  const files: Record<string, string> = {
+    [EVENTS]: definitions("number", `"damage"`),
+    "packages/core/src/index.ts": `export * from "./events/domain-events";`,
+    "packages/sim/src/hits.ts": `ctx.bus.emit("Hit", { energy });\nctx.bus.emit("Shot", { at });\nbus.emit("click");`,
+    "packages/sim/src/index.ts": `export * from "./hits";`,
+    "packages/sim/test/hits.test.ts": `import "../src/hits";`,
+    "packages/sim/test/watches-hit.test.ts": `import "../src";\nrecord(sim, "Hit");`,
+    "packages/sim/test/helpers.ts": `export const broken = (sim) => record(sim, "Broken");`,
+    "packages/sim/test/via-helper.test.ts": `import "./helpers";`,
+    "packages/sim/test/watches-shot.test.ts": `import "../src";\nrecord(sim, 'Shot');`,
+    "packages/sim/test/shot-2.test.ts": `on("Shot");`,
+    "packages/sim/test/shot-3.test.ts": `on("Shot");`,
+    "packages/ui/test/click.test.ts": `button.on("click");`,
+    "packages/sim/test/note.test.ts": `// Not a read of "Hit": a note.\nimport "../src";`,
+    "packages/app/src/presenter.ts": `bus.on("Hit", (e) => show(e.energy));`,
+    "packages/app/test/presenter.test.ts": `import "../src/presenter";`,
+  };
+
+  it("runs them for a changed event of DomainEvents or a type its payload names, against the base", () => {
+    withCheckout(files, (dir) => {
+      const git = (...a: string[]): string => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...a], { cwd: dir, encoding: "utf8" });
+      git("commit", "-qm", "base");
+      // The index is a hub (three importers), as the simulation's is: the walk stops at it.
+      const at = { depth: 3, hub: 2, max: 40, base: "HEAD" };
+      // The file alone, unchanged against the base, touches no event.
+      expect(selectRelated(dir, [EVENTS], at).chosen).toEqual([]);
+      writeFileSync(join(dir, EVENTS), definitions("number; other: number", `"damage"`));
+      expect(selectRelated(dir, [EVENTS], at).chosen).toEqual(["packages/sim/test/watches-hit.test.ts", "packages/app/test/presenter.test.ts"]);
+      // A changed doc comment changes no event; a changed type changes the events that name it.
+      writeFileSync(join(dir, EVENTS), definitions("number", `"damage" | "gone"`).replace("A car hit", "A car ran into"));
+      expect(selectRelated(dir, [EVENTS], at).chosen).toEqual(["packages/sim/test/via-helper.test.ts"]);
+      // An emitter stands for the events it emits, not for a name outside DomainEvents ("click"), nor
+      // for one more tests watch than a hub's importers ("Shot"); the tests behind the bus come last.
+      const emitter = selectRelated(dir, ["packages/sim/src/hits.ts"], at);
+      expect(emitter.chosen).toEqual(["packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts", "packages/app/test/presenter.test.ts"]);
+      expect(emitter.hubs).toContain("Shot (event)");
+      // A module the emitter alone imports stands for its events, after the walk's tests; one more sources share does not.
+      const rule = "packages/sim/src/rules.ts";
+      const rules = [rule];
+      writeFileSync(join(dir, rule), "export const rule = 1;\n");
+      writeFileSync(join(dir, "packages/sim/test/rules.test.ts"), `import "../src/rules";`);
+      writeFileSync(join(dir, "packages/sim/src/hits.ts"), `import "./rules";\n${files["packages/sim/src/hits.ts"]}`);
+      git("add", ".");
+      expect(selectRelated(dir, rules, at).chosen).toEqual(["packages/sim/test/rules.test.ts", "packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts"]);
+      writeFileSync(join(dir, "packages/app/src/rules-view.ts"), `import "../../sim/src/rules";`);
+      git("add", ".");
+      expect(selectRelated(dir, rules, at).chosen).not.toContain("packages/sim/test/watches-hit.test.ts");
     });
   });
 });

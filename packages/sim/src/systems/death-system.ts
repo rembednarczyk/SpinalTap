@@ -1,4 +1,4 @@
-import { type CorpseDeath, ENEMY_TYPES, type KillContext, LOOT_TABLES, type LootGrade, type LootLine, SECOND_HEART_COOLDOWN, contractKind, downFlag, hasFlag, killXp, killedFlag, rollLootFor, secondHeartShare, takeHandWeapon } from "@seki/core";
+import { type CorpseDeath, ENEMY_TYPES, type KillContext, LOOT_TABLES, type LootGrade, type LootLine, SECOND_HEART_COOLDOWN, contractKind, downFlag, hasFlag, isInstanceDefId, killXp, killedFlag, rollLootFor, secondHeartShare, takeHandWeapon } from "@seki/core";
 import { deriveRandom } from "../rng/derive-random";
 import type { Entity } from "../world/components";
 import type { System } from "../world/context";
@@ -47,8 +47,9 @@ export const dropEnemyLoot = (ctx: Ctx, e: Entity, hers: boolean, at = e.positio
   if (rolled.pity !== undefined && rolled.pity !== progression.unlucky) ctx.state.domain = { ...ctx.state.domain, progression: { ...progression, unlucky: rolled.pity } };
   // At its death the weapon in its hand falls beside it, out of the bag (ADR-0119 E3); a knocked-out
   // one's bag keeps every piece rolled (G-918: knocking out is worth as much as killing).
+  // The fists are never an item (ADR-0125 4a): a thug's bare hands leave nothing beside the body.
   const weapon = e.combatant?.weapon;
-  if (!death || !weapon) {
+  if (!death || !weapon || !isInstanceDefId(weapon)) {
     dropLoot(ctx, key, at, rolled.lines, undefined, body);
     return null;
   }

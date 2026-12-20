@@ -171,11 +171,12 @@ const offPlane = (g: StreetPropItem, ctx: DecalContext): number => {
 /** The stations of the grates: along the drained streets on both sides, and before and after each zebra. */
 const grateStations = (site: Site, bands: ReturnType<typeof crossingBands>): { p: Pt; n: Pt }[] => {
   const out: { p: Pt; n: Pt }[] = [];
-  site.streets.forEach((st, i) => {
-    if (!DRAINED.has(st.kind)) return;
-    const first = 4 + ((fnv(`${st.name}:${i}`) % 1000) / 1000) * (GRATE_STEP - 8);
+  for (const st of site.streets) {
+    if (!DRAINED.has(st.kind)) continue;
+    // The phase by the street's piece itself, not by its place in the city's list, which a district added shifts (G-1551).
+    const first = 4 + ((fnv(`${st.name}:${st.line[0]!.x}:${st.line[0]!.z}`) % 1000) / 1000) * (GRATE_STEP - 8);
     for (const s of stations(st.line, GRATE_STEP, first)) for (const side of [1, -1]) out.push({ p: s.p, n: { x: -s.dir.z * side, z: s.dir.x * side } });
-  });
+  }
   for (const b of bands) {
     // Across the walking direction `u`, the band's side plus the gap; to both kerbs along `u`.
     const perp = { x: -b.u.z, z: b.u.x };

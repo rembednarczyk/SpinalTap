@@ -61,6 +61,10 @@ export const DISTRICTS = {
   czechowka: { name: "Dolina Czechówki" },
   // Raw after the pilot (ADR-0114): a sketch card (`docs/lokacje/dzielnica-podwale.md`), no content of its own yet.
   podwale: { name: "Podwale" },
+  // Raw after Podwale (ADR-0114): a sketch card (`docs/lokacje/dzielnica-niecala.md`), no content of its own yet.
+  niecala: { name: "Niecała" },
+  // Raw (ADR-0114, after Podwale): a sketch card (`docs/lokacje/dzielnica-chopina.md`), no content of its own yet.
+  chopina: { name: "Chopina" },
 } as const;
 
 export type DistrictId = keyof typeof DISTRICTS;

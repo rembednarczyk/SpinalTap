@@ -279,7 +279,7 @@ export interface LublinCanopyData {
 
 export interface LublinChunkData {
   readonly id: string;
-  readonly district: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale";
+  readonly district: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale" | "niecala" | "chopina";
   /** The chunk's rectangle. Buildings belong to the chunk holding their centroid and may reach past it. */
   readonly bounds: { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
   /** Terrain over exactly `bounds`; the cell is finer where the ground is steep. */

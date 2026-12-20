@@ -1,6 +1,8 @@
 import { MAP_CHUNKS } from "../../../packages/sim/src/content/lublin/sites";
+import { FILL_CLEARED } from "../../osm-import/src/bare-cover.ts";
 import { extractFeatures } from "../../osm-import/src/features.ts";
-import { areaSurface } from "../../osm-import/src/ground.ts";
+import { clipLineToRect } from "../../osm-import/src/geometry.ts";
+import { areaSurface, underground } from "../../osm-import/src/ground.ts";
 import type { OsmData } from "../../osm-import/src/osm.ts";
 import { flatRing } from "./landuse-bare";
 
@@ -72,5 +74,45 @@ export const waterUnderGrass = (w: WaterWorld): Finding[] => {
 export const cityWaterWorld = (osm: OsmData): WaterWorld => ({
   water: extractFeatures(osm).areas.filter((a) => areaSurface(a.tags) === "water").map((a) => a.ring),
   grass: MAP_CHUNKS.flatMap((c) => c.ground.filter((g) => g.surface === "grass" && !g.bridge).map((g) => flatRing(g.outline))),
+  chunks: MAP_CHUNKS.map((c) => c.bounds),
+});
+
+export interface StreamWorld {
+  /** The map data's streams, canals and ditches on the surface, off the bridges. */
+  readonly streams: readonly { readonly id: number; readonly line: readonly Pt[] }[];
+  /** The import's grass pieces (off the bridges). */
+  readonly grass: readonly Ring[];
+  readonly chunks: readonly Box[];
+}
+
+/**
+ * `stream-hidden` (G-1506): a point of a stream's line, every metre, on a chunk, that the import's
+ * ground lays as grass, the stream's band cut out under a lawn or a marsh: the Czechówka under the
+ * lawns of its valley (some 400 m) and the brook under the marsh by Podwale before G-1506.
+ */
+export const streamHidden = (w: StreamWorld): Finding[] => {
+  const grass = w.grass.map((ring) => ({ ring, box: boxOf(ring) }));
+  const out: Finding[] = [];
+  for (const s of w.streams)
+    for (let i = 0; i + 1 < s.line.length; i++) {
+      const [a, b] = [s.line[i]!, s.line[i + 1]!];
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z)));
+      for (let k = 0; k < n; k++) {
+        // The middle of each metre: a line's end lies on its band's end, where a culvert takes it on (w50733064).
+        const p = { x: a.x + ((b.x - a.x) * (k + 0.5)) / n, z: a.z + ((b.z - a.z) * (k + 0.5)) / n };
+        if (!w.chunks.some((c) => inBox(p, c)) || !grass.some((g) => inBox(p, g.box) && inRing(p, g.ring))) continue;
+        out.push({ at: `${p.x.toFixed(0)},${p.z.toFixed(0)}`, what: `stream w${s.id} under grass ${p.x.toFixed(2)},${p.z.toFixed(2)}` });
+      }
+    }
+  return out;
+};
+
+/** The city's streams on the surface and the chunks' grass; a stream a set piece buries (`FILL_CLEARED`: W-3's ditch, T-002) left out. */
+export const cityStreamWorld = (osm: OsmData): StreamWorld => ({
+  streams: extractFeatures(osm)
+    .lines.filter((l) => ["stream", "canal", "ditch"].includes(l.tags.waterway ?? "") && !underground(l.tags) && (l.tags.bridge ?? "no") === "no")
+    .filter((l) => !FILL_CLEARED.some((r) => clipLineToRect(l.line, r).length > 0))
+    .map((l) => ({ id: l.osmId, line: l.line })),
+  grass: cityWaterWorld(osm).grass,
   chunks: MAP_CHUNKS.map((c) => c.bounds),
 });

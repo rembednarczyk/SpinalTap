@@ -1,0 +1,1 @@
+Radiowóz jadący na wezwanie omija zaparkowany radiowóz innego wezwania na swoim pasie, z lewej, gdy jezdnia ma miejsce i z przeciwka nikt nie jedzie, zamiast stać za nim, dopóki graczka patrzy (G-1799).

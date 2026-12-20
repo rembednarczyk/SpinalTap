@@ -1,11 +1,11 @@
 import type { TrafficDensity } from "../content/traffic";
-import { type PoliceDispatch, freshDispatch } from "./police-unit";
+import { type PoliceDispatch, type PoliceUnit, freshDispatch } from "./police-unit";
 import type { BoardCrime } from "./street-crime-types";
 import type { CameraMode, CrimeKind, DifficultyProfile, DisturbanceKind, DrivingAssist, DomainEvents, DomainState, EntityId, EventBus, HeatLevel, InputFrame, MicroEventKind, Vec3 } from "@seki/core";
 import type { World } from "miniplex";
 import type { CarActState } from "./vehicle/car-act";
 import type { SeededRandom } from "../rng/seeded-random";
-import type { Entity, HideKind } from "./components";
+import type { Entity, HideKind, VehicleState } from "./components";
 import type { WorldStreamer } from "./streaming";
 
 /** Transient per-session flags that are not part of the domain model. */
@@ -165,7 +165,10 @@ export interface Offence {
   readonly crime: CrimeKind;
   readonly at: Vec3;
   readonly incident: number;
-  /** Someone knocked out by it (ADR-0065): once reported, its body brings no second call. */
+  /**
+   * Someone knocked out by it (ADR-0065): once reported, its unconscious body brings no second call;
+   * its corpse is its murder's (G-447).
+   */
   readonly body?: EntityId;
   /** Whom it was done to (an assault, a murder): one deed costs the street once (ADR-0070). */
   readonly victim?: EntityId;
@@ -199,13 +202,29 @@ export interface StreetLog {
   charged: Map<EntityId, number>;
   /**
    * Tessen's patrol cars she shot with their crew in them (ADR-0116 stage 6): the assault costs once a
-   * car. Not saved, as `charged`: after a load another hit on the same car is a fresh assault.
+   * car. Not saved, as `charged`: after a load another hit on the same car is a fresh assault. By id, each as it
+   * is on the street now (G-1809): a patrol's state on its beat, a unit's on a call; one off the street and back
+   * with the same id is another car (`keepShotCars`).
    */
-  shotCars: Set<EntityId>;
-  /** Tessen's patrol cars she rammed (ADR-0116 stage 8c2): one report a car, not one a step while she pushes it. Not saved, as `shotCars`. */
-  rammedCars: Set<EntityId>;
+  shotCars: Map<EntityId, VehicleState | PoliceUnit>;
+  /**
+   * Tessen's patrol cars she rammed (ADR-0116 stage 8c2): one report a car, not one a step while she pushes it, each
+   * as it drives now (its state, G-1809, as `smashedOnRoad`). Not saved, as `shotCars`.
+   */
+  rammedCars: WeakSet<VehicleState>;
   /** Parked cars and cameras she smashed (ADR-0116 stage 8d2): one report each, not one a blow or a shot. Not saved, as `shotCars`. */
   smashed: Set<EntityId>;
+  /**
+   * The street's vehicles she smashed at the wheel (ADR-0130 stage 6), each as it drives now (its state, G-1788): one
+   * gone out of sight comes back whole with the same id from its timetable, another car, and smashed again is a deed
+   * again. Not saved, as `smashed`.
+   */
+  smashedOnRoad: WeakSet<VehicleState>;
+  /**
+   * The damage of the parked cars she crashed into (ADR-0130 §4, 0..1), by their place on the map (`parkedPlace`): a
+   * chunk streamed out and back keeps it. Not saved (the user's decision 4 of 18.12): a load forgets it.
+   */
+  parkedDamage: Map<string, number>;
 }
 
 export interface SessionWatch {
@@ -234,7 +253,7 @@ export const freshSession = (): SessionState => ({
   focusId: null,
   focusPrompt: null,
   lastThreat: null,
-  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set(), smashed: new Set() },
+  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Map(), rammedCars: new WeakSet(), smashed: new Set(), smashedOnRoad: new WeakSet(), parkedDamage: new Map() },
   watch: { district: null, playerHp: null, focus: null, ram: null, reinforce: 0, sent: 0, uploadId: null },
   passenger: null,
   street2: { encounter: null, npcs: {}, micro: null, district: null },

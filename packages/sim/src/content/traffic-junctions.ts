@@ -29,7 +29,7 @@ const OPPOSITE_COS = -0.7;
 /** How far back both lanes may give way to the arc (m), tried shortest first. */
 const SETBACKS = [0, 1.5, 3, 4.5, 6, 8, 10, 12];
 /** Most an arc may swing one way and back (rad): an S across a junction misleads the vehicles crossing it about where it goes. */
-const MAX_SWERVE = 0.35;
+export const MAX_SWERVE = 0.35;
 /** The tightest bend an arc may take (m). */
 const MIN_RADIUS = 3;
 /** Most an arc's points lie apart (m). */
@@ -96,7 +96,7 @@ export const tightest = (pts: readonly Pt[]): number => {
 };
 
 /** How far a polyline swings against its overall turn (rad): its turning both ways, less its net turn. */
-const swerve = (pts: readonly Pt[]): number => {
+export const swerve = (pts: readonly Pt[]): number => {
   let net = 0;
   let all = 0;
   for (let i = 1; i + 1 < pts.length; i++) {

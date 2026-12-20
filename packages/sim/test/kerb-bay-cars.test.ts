@@ -186,7 +186,7 @@ describe("the streets the cars by the kerb and on Plac Zamkowy keep to, from the
             const car = (q: P): ParkedCar => ({ chunk: chunkOf(q.x, q.z), x: Math.round(q.x * 100) / 100, y: 0, z: Math.round(q.z * 100) / 100, yaw: Math.round(yaw * 1000) / 1000, model, tint: hash(p.x, p.z, 2) });
             const spot = KERB_SLIDE.flatMap((a) => KERB_NUDGE.map((d) => ({ x: p.x + p.tx * a + p.tz * d, z: p.z + p.tz * a - p.tx * d }))).find((q) => {
               const k = car(q);
-              return !inKerbPark(q.x, q.z) && bodyInLot(lot, k.x, k.z, k.yaw, model) && fits(k.x, k.z, k.yaw, model, c.id) && !laid.clashes(q, k);
+              return !inKerbPark(k.x, k.z) && bodyInLot(lot, k.x, k.z, k.yaw, model) && fits(k.x, k.z, k.yaw, model, c.id) && !laid.clashes(q, k);
             });
             if (spot === undefined) continue;
             out.push(car(spot));

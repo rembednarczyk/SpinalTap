@@ -19,6 +19,8 @@ Budujesz dokładnie jeden etap funkcji opisany w briefie orkiestratora i w ADR-z
 3. **Zmiana.** Minimalna dla etapu, w stylu otaczającego kodu. Limity z `CLAUDE.md`: 500 linii na plik, 120 na funkcję. Nowa funkcja w app ma własny kontroler i prezenter, w UI wąski interfejs intencji, w engine własną część za fasadą.
 4. **Samoweryfikacja** według listy `change-verifier`, zanim oddasz pracę:
    - dowód: test pada bez zmiany i przechodzi z nią: `pnpm dowod <test> --files <pliki src> --base origin/main` (`docs/agenci-kroki/dowod.md`);
+   - progi zmiany (20.12): autor przed oddaniem puszcza `pnpm mutate --auto-progi --base origin/main` (albo `pnpm mutate <plik.json> --auto-progi` z własnym plikiem mutacji) i każdą linię „próg … bez testu z jednej strony” zamyka testem, a weryfikator czyta ten wynik z raportu i puszcza narzędzie sam tylko przy wątpliwości;
+   - progi w obie strony (20.12, lekcja G-1517 po czterech NIE PRZYJĘTE jednej nocy): każdy próg, okno, limit i `min`/`max` zmiany ma test tuż poniżej i tuż powyżej oraz w pliku mutacji dwie mutacje, w dół i w górę (np. ×0,5 i ×3), obie mają paść; przypadek, w którym inna wielkość jest zerem (np. ruch równoległy), niczego nie pilnuje;
    - sondy brzegowe: inne ziarno, inne miejsce, zmiana języka, brak danych;
    - regresje: testy dotkniętych pakietów, skan glitchy, złote hashe;
    - bramki: `pnpm gates --bg --out <scratchpad>/<zadanie>-gates`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint, depcheck, code-health, test:related, testy pakietów, hashes:check, build; `tools/gates/README.md`); katalog podajesz w raporcie;
@@ -36,7 +38,7 @@ Budujesz dokładnie jeden etap funkcji opisany w briefie orkiestratora i w ADR-z
 - Nie pushujesz i nie otwierasz PR. Integruje orkiestrator.
 - Scratchpad jest wspólny dla agentów sesji. Pliki w nim nazywaj z prefiksem zadania i nie usuwaj cudzych.
 
-## Raport (najwyżej 2,5 tys. znaków; szczegóły do pliku `<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 1,5 tys. znaków; szczegóły do pliku `<zadanie>-raport.md` w scratchpadzie)
 Etap, lista commitów z hashami, gałąź i ścieżka worktree, wynik samoweryfikacji (dowód, sondy, bramki, e2e z load), pomiary przed i po, ryzyka, znaleziska poboczne.
 
 ## Dziennik zmian i e2e (decyzja użytkownika 1.11)

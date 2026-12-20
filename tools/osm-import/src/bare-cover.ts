@@ -37,12 +37,12 @@ import { kerbStrips, lawnStrips, snapLawns } from "./bare-strips.ts";
 import { contours } from "./contour.ts";
 import { crossesItself } from "./bare-ring.ts";
 import { type Area, type Line } from "./features.ts";
-import { areaSurface } from "./ground.ts";
+import { CAR_LOTS, areaSurface } from "./ground.ts";
 import { type OsmData } from "./osm.ts";
 import { raisedGreen } from "./raised-green.ts";
 import { geoToWorld } from "./project.ts";
 import { structureKind } from "./structures.ts";
-import { type Pt, type Rect, ccw, rectsOverlap, removeCollinear, ringBounds, signedArea, simplifyRing, splitTouching } from "./geometry.ts";
+import { type Pt, type Rect, ccw, pinTouches, rectsOverlap, removeCollinear, ringBounds, signedArea, simplifyRing, splitTouching } from "./geometry.ts";
 import { type GroundOut } from "./model.ts";
 
 // Module-local copies of what the cell loops read: Vitest's module runner reads an imported binding
@@ -91,6 +91,8 @@ export const FILL = {
   lawnStrip: 5,
   /** The widest gap between a walk and a lawn of the map the lawn is snapped across (m, `lawnStrips`). */
   lawnSnap: 1,
+  /** The widest gap between two lawns whose green is laid (m, G-1798, `snapLawns`): the widest `fill-removed-on-green` counts. */
+  lawnGap: 3,
   /**
    * Which of its regions are laid (`zoneStrips`): nine tenths in the strip; paving under the loose
    * regions' least area (a larger one is a strip by a walk the rule leaves on purpose) and a metre
@@ -301,11 +303,11 @@ const pathOf = (r: readonly Pt[]): Path64 => {
 const cutByPieces = (fills: readonly (readonly Pt[])[], pieces: readonly (readonly Pt[])[], over: readonly (readonly Pt[])[] = []): Pt[][] => {
   const cut = pieces.length + over.length > 0 ? difference(fills.map(toPath), [...pieces.map(pathOf), ...over.map(toPath)], FillRule.NonZero) : fills.map(toPath);
   // A sliver the cut leaves crossing itself is dropped: it would draw no ground the scan agrees with.
-  // A ring touching itself is cut into its lobes (`splitTouching`); a hole's lobe, turning the other
+  // A ring touching itself, at a corner or an edge (`pinTouches`), is cut into its lobes (`splitTouching`); a hole's lobe, turning the other
   // way, goes, as the holes do.
   return cut
     .filter((p) => isPositive(p))
-    .flatMap((p) => splitTouching(p.map((q) => ({ x: q.x / CLIP_SCALE, z: q.y / CLIP_SCALE }))))
+    .flatMap((p) => splitTouching(pinTouches(p).map((q) => ({ x: q.x / CLIP_SCALE, z: q.y / CLIP_SCALE }))))
     .filter((r) => signedArea(r) > 0)
     .map((r) => ccw(removeCollinear(r, 0.005)))
     .filter((r) => !crossesItself(r));
@@ -434,7 +436,7 @@ const layFills = (rect: Rect, cover: Cover, ground: readonly GroundOut[], walls:
   zoneFronts(cells, town.fronts ?? [], off, FILL.zoneMargin, FILL.looseArea);
   readCover(cells, cover, FILL.around);
   joinSpecks(cells, FILL.speck);
-  if (snapOnly) snapLawns(cells, cover, ground, FILL.lawnSnap);
+  if (snapOnly) snapLawns(cells, cover, ground, FILL.lawnSnap, FILL.lawnGap);
   else if (base) {
     const lawns = scratch.u8("fronts.lawns", cells.label.length);
     for (const g of base) if (g.surface === "grass") cells.mark(ringOf(g.outline), lawns);
@@ -449,7 +451,7 @@ const layFills = (rect: Rect, cover: Cover, ground: readonly GroundOut[], walls:
     lawnStrips(cells, cover, ground, FILL.lawnStrip, FILL.lawnRegions);
   }
   if (!snapOnly) dropLoose(cells, FILL.looseWidth, FILL.looseArea);
-  if (!base && !snapOnly) keepKerbs(cells, FILL.kerbBand);
+  if (!base && !snapOnly) keepKerbs(cells, FILL.kerbBand, new Set(ground.flatMap((g, i) => (CAR_LOTS.has(g) ? [i + 1] : []))));
   const n = Math.round(FILL.tile / STEP);
   const out: GroundOut[] = [];
   const has = new Uint8Array(Math.ceil(cells.nx / n) * Math.ceil(cells.nz / n));

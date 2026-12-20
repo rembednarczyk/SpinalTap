@@ -501,8 +501,9 @@ describe("the terrain's table after a bridge's outline moves (ADR-0115 B3c6d1e, 
   });
 
   // 16 since ADR-0114 E5: Dolina Czechówki adds three decks (the user's decision of 16.12 on its tables). 17 with Podwale:
-  // the 1 m sliver of a footway bridge at its north edge (1070..1083; 159..160).
-  it("holds every bridge's piece", () => expect(OUTLINES.length).toBe(17));
+  // the 1 m sliver of a footway bridge at its north edge (1070..1083; 159..160). 21 with Chopina: four footway
+  // bridges of 2-3 m (OSM w1110269444, w1110269448, w1110269451, w1110269454) in chopina-0-1, x -498..-428, z 112..120.
+  it("holds every bridge's piece", () => expect(OUTLINES.length).toBe(21));
 
   it.each(OUTLINES.map((o, i) => [i, o.split(",").slice(0, 2).join(", ")] as const))("is baked in one pass with piece %i at %s moved", async (i) => {
     const moved = (outline: readonly number[]) => [outline[0]! + 0.05, ...outline.slice(1)];

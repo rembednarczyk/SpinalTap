@@ -588,6 +588,26 @@
       ],
       "hipsFrom": "last",
       "inPlace": true
+    },
+    "walkHurtBody": {
+      "file": "Male Injured Pack/injured walk.fbx",
+      "mode": "pose",
+      "fps": 30
+    },
+    "walkBackHurtBody": {
+      "file": "Male Injured Pack/injured walk backwards.fbx",
+      "mode": "pose",
+      "fps": 30
+    },
+    "runHurtBody": {
+      "file": "Male Injured Pack/injured run.fbx",
+      "mode": "pose",
+      "fps": 30
+    },
+    "runBackHurtBody": {
+      "file": "Male Injured Pack/injured run backwards.fbx",
+      "mode": "pose",
+      "fps": 30
     }
   }
 }

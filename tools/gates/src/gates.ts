@@ -20,8 +20,9 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, write
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
+import { memoryDir, publishDir, seedDir } from "./memory.ts";
 import { failureLines } from "./parse.ts";
-import { GATE, GATES, buildOutOf, commandOf, gateEnv, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
+import { BESIDE, GATE, GATES, buildOutOf, commandOf, gateEnvOf, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
 import { exitOf, summaryLines, waitStep, type GateState, type RunState } from "./report.ts";
 
 // ADR-0122 P11: --help before any work.
@@ -39,6 +40,8 @@ if (process.argv.includes("--help")) {
 }
 
 const STATE = "gates.json";
+/** The cache of the whole city of the tests (`tools/osm-import/test/city.ts`). */
+const CITY_CACHE = "node_modules/.cache/seki-city";
 const HEAVY_BIN = "/home/user/bin/seki-heavy";
 
 const git = (root: string, ...args: string[]): string[] => {
@@ -118,19 +121,18 @@ const initialState = (o: Options, out: string, pkgs: readonly string[]): RunStat
   }),
 });
 
-/** Runs one gate into its log and fills its state. */
-const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): void => {
+/** The command of a gate and its log opened with the command's line on top. */
+const openGate = (g: GateState, s: RunState, root: string, keepDist: boolean): { cmd: string; args: string[]; fd: number } => {
   const heavy = existsSync(HEAVY_BIN) ? [HEAVY_BIN] : ["bash", join(root, "tools/heavy.sh")];
   const [cmd, ...args] = commandOf(g.name, { out: s.out, pkgs: s.pkgs, heavy, keepDist });
-  const env = gateEnv(process.env);
   const fd = openSync(g.log, "w");
-  try {
-    writeFileSync(fd, `$ ${[cmd, ...args].join(" ")}\n`);
-    const r = spawnSync(cmd!, args, { cwd: root, env, stdio: ["ignore", fd, fd] });
-    g.code = r.status ?? 1;
-  } finally {
-    closeSync(fd);
-  }
+  writeFileSync(fd, `$ ${[cmd, ...args].join(" ")}\n`);
+  return { cmd: cmd!, args, fd };
+};
+
+/** The state of a gate that ended with `code`: time, status, the build's output removed, failure lines. */
+const closeGate = (g: GateState, s: RunState, root: string, keepDist: boolean, code: number): void => {
+  g.code = code;
   g.seconds = Math.round((Date.now() - g.startedAt!) / 1000);
   g.status = g.code === 0 ? "ok" : "fail";
   const built = g.name === "build" ? buildOutOf(s.out, keepDist) : null;
@@ -145,21 +147,44 @@ const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): vo
   }
 };
 
-/** All the gates, one after another; the summary printed, the exit code set. */
-const runAll = (o: Options, root: string): void => {
+/**
+ * Runs one gate into its log; the promise ends with it, its state filled and written. Not
+ * `spawnSync`: a gate started beside (`BESIDE`) ends while another runs, and its time and state
+ * are taken when it ends, not when the event loop is free again at the end of the run.
+ */
+const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): Promise<void> => {
+  g.status = "running";
+  g.startedAt = Date.now();
+  writeState(s);
+  const { cmd, args, fd } = openGate(g, s, root, keepDist);
+  return new Promise((done) => {
+    const end = (code: number): void => {
+      closeGate(g, s, root, keepDist, code);
+      writeState(s);
+      done();
+    };
+    const child = spawn(cmd, args, { cwd: root, env: gateEnvOf(g.name, process.env), stdio: ["ignore", fd, fd] });
+    closeSync(fd);
+    child.on("error", () => end(127));
+    child.on("close", (code) => end(code ?? 1));
+  });
+};
+
+/** All the gates: those of `BESIDE` from the start, the rest one after another; the summary printed, the exit code set. */
+const runAll = async (o: Options, root: string): Promise<void> => {
   const { out, pkgs } = setup(o, root);
   mkdirSync(out, { recursive: true });
   clearOut(out);
   const s = initialState(o, out, pkgs);
   writeState(s);
-  for (const g of s.gates) {
-    if (g.status !== "pending") continue;
-    g.status = "running";
-    g.startedAt = Date.now();
-    writeState(s);
-    runGate(g, s, root, o.keepDist);
-    writeState(s);
-  }
+  // The whole city of the tests from another work tree, under the key of its inputs (`memory.ts`).
+  const memory = memoryDir();
+  const city = join(root, CITY_CACHE);
+  if (memory) seedDir(join(memory, "seki-city"), city);
+  const beside = s.gates.filter((g) => g.status === "pending" && BESIDE.includes(g.name)).map((g) => runGate(g, s, root, o.keepDist));
+  for (const g of s.gates) if (g.status === "pending") await runGate(g, s, root, o.keepDist);
+  await Promise.all(beside);
+  if (memory) publishDir(city, join(memory, "seki-city"));
   s.done = true;
   s.finishedAt = Date.now();
   writeState(s);
@@ -223,7 +248,7 @@ const main = async (): Promise<void> => {
   const root = rootOf();
   if (o.wait) await waitFor(resolve(root, o.wait), o.timeout);
   else if (o.bg) runApart(o, argv, root);
-  else runAll(o, root);
+  else await runAll(o, root);
 };
 
 await main();

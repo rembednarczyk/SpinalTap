@@ -6,11 +6,11 @@ import { KANAL_ACTORS } from "../src/content/district-kanal";
 import { ENCOUNTERS } from "../src/content/encounters";
 import { RYNEK_FRONTS } from "../src/content/rynek-detail";
 import { turnLocal } from "../src/content/lublin/furniture";
-import { groundY } from "../src/content/lublin/terrain";
 import type { Entity } from "../src/world/components";
 import { propEntity } from "../src/world/factory";
 import { rayGeometry } from "../src/world/hitscan";
 import { type SolidEntity, collidersOf, overCollider } from "../src/world/solids";
+import { pavingFoot } from "../src/content/laid-detail";
 
 /*
  * The Rynek after its card (`docs/lokacje/rynek.md`, ADR-0102 point 5): Tetsu's table drawn where its solid stands, the
@@ -67,7 +67,8 @@ describe("the Rynek's scene (ADR-0102 point 5)", () => {
       expect(inBuilding(m.x, m.z), key).toBe(false);
       expect(nearestWall(m.x, m.z).d, key).toBeLessThan(0.2);
       expect(flat(m, front), key).toBeLessThan(1);
-      expect(m.y, key).toBeCloseTo(groundY(m.x, m.z), 5);
+      // Only drawn: on the drawn paving over the ground (G-1492), laid on it over its footprint (G-1517).
+      expect(m.y, key).toBeCloseTo(pavingFoot(m), 5);
     }
   });
 

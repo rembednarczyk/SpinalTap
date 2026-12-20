@@ -1,0 +1,110 @@
+{
+  "opis": "ADR-0130 etap 6: uderzenie autem graczki w cywilne auto ruchu i zaparkowane to vandalism raz na auto przy świadkach, gdy jej prędkość i prędkość zbliżania przekraczają RAM_SPEED; wrak patrolu -5 u Tessen raz",
+  "testy": [
+    "packages/sim/test/crash-deeds.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "czyn bez własnej prędkości graczki",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "own > RAM_SPEED && closing > RAM_SPEED",
+      "zamiana": "closing > RAM_SPEED",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czyn bez prędkości zbliżania",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "own > RAM_SPEED && closing > RAM_SPEED",
+      "zamiana": "own > RAM_SPEED",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg niższy o 1 m/s",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "own > RAM_SPEED && closing > RAM_SPEED",
+      "zamiana": "own > RAM_SPEED - 1 && closing > RAM_SPEED - 1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg wyższy o 1 m/s",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "own > RAM_SPEED && closing > RAM_SPEED",
+      "zamiana": "own > RAM_SPEED + 1 && closing > RAM_SPEED + 1",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez strażnika raz na auto",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "  if (smashed.has(id)) return;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez zgłoszenia czynu",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "  offend(ctx, \"vandalism\", at, undefined, undefined, { atWheel: true });\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "patrol też jako wandalizm",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "  if (!v.st.patrol) smashedAtWheel(ctx, hit.other, v.at);\n  else if (wrecked)",
+      "zamiana": "  smashedAtWheel(ctx, hit.other, v.at);\n  if (v.st.patrol && wrecked)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "koszt patrolu bez wraku",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "  else if (wrecked) applyReputationCause",
+      "zamiana": "  else applyReputationCause",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zaparkowane bez progu",
+      "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "  if (crashIsHers(speed, speed)) smashedAtWheel",
+      "zamiana": "  if (speed > 0) smashedAtWheel",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "własna prędkość jako zbliżanie",
+      "plik": "packages/sim/src/world/vehicle/world-car.ts",
+      "tekst": "own: -into - theirs,",
+      "zamiana": "own: -into,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czyn także bez graczki za kierownicą",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "        if (mine) trafficCrashDeed(ctx, traffic, wreckedIt);",
+      "zamiana": "        trafficCrashDeed(ctx, traffic, wreckedIt);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wrak patrolu -4",
+      "plik": "packages/core/src/reputation/reputation.ts",
+      "tekst": "export const POLICE_CAR_WRECKED_COST = -5;",
+      "zamiana": "export const POLICE_CAR_WRECKED_COST = -4;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-deeds.test.ts",
+        "packages/core/test/economy-reputation.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czyn przy zaparkowanym także bez graczki za kierownicą",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "        if (mine && parked) parkedCrashDeed(",
+      "zamiana": "        if (parked) parkedCrashDeed(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg czynu w klinie z prędkości straconej w bryłach (wall)",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "parkedCrashDeed(ctx, parked, parked.speed);",
+      "zamiana": "parkedCrashDeed(ctx, parked, wall);",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

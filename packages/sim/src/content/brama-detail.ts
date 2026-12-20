@@ -4,6 +4,7 @@ import { GATE_PASSAGES } from "./lublin/gate-passages";
 import { CLUTTER_SOLIDS } from "./lublin/furniture";
 import { ground, groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * The scene of Brama Krakowska after its card (`docs/lokacje/brama-krakowska.md`, ADR-0102 point 5): what the gate, its
@@ -50,6 +51,12 @@ export const LANTERN_DROP = 1.3;
 export const GATE_DUMPSTER = { x: 463.65, z: -97.55, w: 1.2, h: 1.3, d: 2.2 } as const;
 /** Tetsu's stash in the wedge between the dumpster's back, the annex's front and its buttress. */
 export const GATE_STASH = { x: 464.7, z: -98.3 } as const;
+/** What lies behind the dumpster (`rd-bk-behind`): its model's foot at the dumpster's back, the stash on its carton. */
+const GATE_BEHIND = { x: GATE_DUMPSTER.x + GATE_DUMPSTER.w / 2, z: GATE_DUMPSTER.z } as const;
+/** The flattened carton's thickness in `rd-bk-behind` (`brama_krakowska.py`: y 0 to 0.012). */
+const CARTON = 0.012;
+/** The top of the carton the stash's bag lies on: the model lies on the drawn paving (G-1490), so the bag on it (G-1494). */
+export const stashCartonY = (): number => surfaceY(GATE_BEHIND.x, GATE_BEHIND.z) + CARTON;
 
 /**
  * The dumpster's solid, a body fits in (ADR-0065), drawn by its model (`rd-bk-dumpster`, `scenery`). In the rooms' pool of
@@ -115,17 +122,18 @@ const lantern = (t: number, side: 1 | -1): StreetPropItem => {
 };
 
 const scanner = inPassage(SCANNER_AT);
-const booth = atBooth(1.6, -0.2);
+// Out on the forecourt's sidewalk whole, not over the carriageway past its kerb, where it hung 16 cm (G-1517).
+const booth = atBooth(1.6, 0.75);
 /** The neon's transformer on the annex's west front north of the passage (the wall from (460.5, -90.2) to (461.6, -92.5)). */
 const NEON_BOX = { x: 460.96, z: -91.39, yaw: Math.atan2(-0.902, -0.431) } as const;
 
-export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   // The vault: the scanner in its middle, the lanterns either side of it.
   model("rd-bk-scanner", scanner.x, scanner.z, PASSAGE_YAW),
   ...VAULT_LANTERNS.map((l) => lantern(l.t, l.side)),
   // The dumpster drawn where its solid stands (front west), what lies behind it round the stash.
   model("rd-bk-dumpster", GATE_DUMPSTER.x, GATE_DUMPSTER.z, -Math.PI / 2),
-  laid("rd-bk-behind", GATE_DUMPSTER.x + GATE_DUMPSTER.w / 2, GATE_DUMPSTER.z, -Math.PI / 2),
+  laid("rd-bk-behind", GATE_BEHIND.x, GATE_BEHIND.z, -Math.PI / 2),
   model("rd-bk-neon-box", NEON_BOX.x, NEON_BOX.z, NEON_BOX.yaw),
   // The booth's side by the tenement, the litter in front of it where people eat standing.
   laid("rd-bk-booth", booth.x, booth.z, BOOTH.yaw),
@@ -142,4 +150,4 @@ export const BRAMA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   laid("rd-bk-doorway", HIDEO_DOORWAY.x, HIDEO_DOORWAY.z, Math.atan2(HIDEO_DOORWAY.nx, HIDEO_DOORWAY.nz)),
   // Its bars across the gutter, along the house's front (the wall from w232362893 runs (0.845, 0.535)).
   laid("rd-bk-grate", SABU_GRATE.x, SABU_GRATE.z, -Math.atan2(0.535, 0.845)),
-]);
+]));

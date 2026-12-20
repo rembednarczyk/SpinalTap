@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { EMPTY_INPUT, type MapTilePort } from "@seki/core";
-import { STORY_SOURCE } from "@seki/narrative";
+import * as narrative from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { stateHash } from "@seki/sim";
@@ -23,7 +23,7 @@ import { CITY_BUILD_MS, FakeRender } from "./story-helpers";
 const CITY = lublinTables();
 const TRAFFIC = trafficSource();
 const SEEDS = [41, 7, 2026];
-const deps = (seed: number) => ({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: STORY_SOURCE, seed: () => seed, now: () => new Date(2026, 9, 27, 21, 0), crowd: "high" as const, traffic: "high" as const });
+const deps = (seed: number) => ({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: narrative.STORY_SOURCE, seed: () => seed, now: () => new Date(2026, 9, 27, 21, 0), crowd: "high" as const, traffic: "high" as const });
 /** The legs of the trip: where the player stands, and the steps she plays there. */
 const LEGS = [START, QUAY, START] as const;
 const STEPS = 30;
@@ -143,13 +143,20 @@ describe("the game letting go of the tiles it left (ADR-0115 B3c8a)", () => {
   const TILES = new Set(firstMapTiles(INDEX, START).filter((id) => !firstMapTiles(INDEX, QUAY).includes(id)));
   const CHUNKS = new Set(INDEX.tiles.filter((t) => TILES.has(t.id)).flatMap((t) => t.chunks.map((c) => c.id)));
 
-  /** A game over the tiles round the start from `port`, at the legs, the solids of the tile after each. */
+  /**
+   * A game over the tiles round the start from `port`, at the legs, the solids of the tile after each. The solids alone
+   * are read, so the game runs without what makes none (G-1651: the same solids, in less time): no crowd nor traffic,
+   * no scenery handed to the render port, and the narrative this file loaded, which reads no tile, so its story is
+   * compiled once (`loadInk`) and not again in each game's fresh modules.
+   */
   const play = async (port: MapTilePort, release: boolean, at: readonly Leg[]): Promise<ReturnType<typeof solidsIn>[]> => {
     const held = await openMapTiles(port, START);
     const stream = new MapTileStream(held, port, { release });
     vi.resetModules();
+    vi.doMock("@seki/narrative", () => narrative);
     const { GameSession: Over } = await import("../src/game-session");
-    const s = new Over({ ...deps(SEEDS[0]!), tiles: stream });
+    vi.doUnmock("@seki/narrative");
+    const s = new Over({ ...deps(SEEDS[0]!), crowd: "off", traffic: "off", scenery: false, tiles: stream });
     s.newGame();
     await vi.waitFor(() => expect(s.screen).toBe("playing"));
     const out: ReturnType<typeof solidsIn>[] = [];

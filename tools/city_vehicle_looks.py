@@ -29,6 +29,7 @@ import city_vehicle_accents as accents
 from city_ccby import flat_normals, weld
 from city_vehicle_accent_cells import skin_cells
 from city_kit_gltf import png_bytes, scene_triangles, write_glb
+from city_vehicle_glass import with_glass
 from city_kit_palette import GRID, SWATCHES, palette_images, swatch_uv
 from city_qem import qem_simplify, qem_simplify_attributes
 from city_street_e2 import is_ccby
@@ -458,14 +459,17 @@ def build_look(folder, out_dir, key, body, src, opts):
     centre, scale = _fit_xform(np.concatenate([P, wheel_meshes(rebuilt, opts)[0]]), body, opts.get('height'))
     fitted = (P - centre) * scale
     keep = _cabin_drop(fitted, names, opts) & ~lamp_pieces(fitted, opts.get('lamps'))
+    # The close-up's own (`hi`'s `cabin_drop`, the Datsun's floor pan): the near versions keep those pieces.
+    hi_keep = keep & _cabin_drop(fitted, names, opts['hi'])
     names = _split(fitted, names, opts)
     credit = src[0] if is_ccby(src[0]) else None
     hi_names, hi_UV = _small_lamps(P, N, uv, names, UV, behind, opts)
-    (HP, HN, HUV, HM), (WP, WN, WUV, _), hi_opts = _baked(P, N, hi_UV, hi_names, keep, rebuilt, body, {**opts, **opts['hi']}, HI_SEGMENTS)
+    (HP, HN, HUV, HM), (WP, WN, WUV, _), hi_opts = _baked(P, N, hi_UV, hi_names, hi_keep, rebuilt, body, {**opts, **opts['hi']}, HI_SEGMENTS)
     if opts.get('accents'):
         HP, HN, HUV, HM = accents.close_up(HP, HN, HUV, HM, hi_opts)
-    hi, hi_extras = _close_up(key, HP, HN, HUV, HM, (WP, WN, WUV), hi_opts, credit)
-    color, glow = _skin(*occluded(j, blob, fitted[keep], uv[keep], names[keep], lambda: (wheel_meshes(rebuilt, opts, HI_SEGMENTS)[0] - centre) * scale, opts), opts, rim, SKIN_SCALE)
+    # Its panes together and their tint (ADR-0131 stage 3a).
+    hi, hi_extras = with_glass(*_close_up(key, HP, HN, HUV, HM, (WP, WN, WUV), hi_opts, credit))
+    color, glow = _skin(*occluded(j, blob, fitted[hi_keep], uv[hi_keep], names[hi_keep], lambda: (wheel_meshes(rebuilt, opts, HI_SEGMENTS)[0] - centre) * scale, opts), opts, rim, SKIN_SCALE)
     albedo, palette_glow = palette_images()
     dst = os.path.join(out_dir, f'{key}-hi.glb')
     write_glb([hi], png_bytes(albedo), png_bytes(palette_glow), dst, {hi['key']: hi_extras}, SWATCHES, GRID, [(f'skin:{key}', color), (f'skin-glow:{key}', glow)])

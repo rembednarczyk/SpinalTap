@@ -12,6 +12,15 @@
 
 export type Expected = "pada" | "przechodzi";
 
+/** The side an automatic threshold mutation (`--auto-progi`, `auto.ts`) moves its constant to. */
+export type Side = "×0,5" | "×3";
+
+/** A mutation made by `--auto-progi`: the constant and the side it moves. */
+export interface AutoMark {
+  readonly constant: string;
+  readonly side: Side;
+}
+
 export interface Mutation {
   readonly name: string;
   readonly file: string;
@@ -20,11 +29,15 @@ export interface Mutation {
   /** Empty: the tests related to `file` (`tools/test-related`), chosen in the copy of the commit. */
   readonly tests: readonly string[];
   readonly expected: Expected;
+  /** Set on a mutation `--auto-progi` made (not read from the file). */
+  readonly auto?: AutoMark;
 }
 
 export interface Spec {
   readonly description: string;
   readonly mutations: readonly Mutation[];
+  /** The file's own `testy`, when it has them (the tests of the automatic mutations). */
+  readonly tests?: readonly string[];
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -70,7 +83,7 @@ export const parseSpec = (json: unknown): { spec: Spec } | { errors: string[] } 
   const names = mutations.map((m) => m.name);
   for (const n of new Set(names)) if (names.filter((x) => x === n).length > 1) errors.push(`nazwa "${n}" powtórzona`);
   if (errors.length > 0) return { errors };
-  return { spec: { description: typeof json.opis === "string" ? json.opis : "", mutations } };
+  return { spec: { description: typeof json.opis === "string" ? json.opis : "", mutations, ...(shared ? { tests: shared } : {}) } };
 };
 
 /** How many times `text` occurs in `source` (without overlaps). */

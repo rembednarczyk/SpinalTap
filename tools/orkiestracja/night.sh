@@ -1,20 +1,42 @@
 #!/usr/bin/env bash
-# Tryb nocny orkiestratora (polecenie użytkownika 19.12).
+# Tryb nocny orkiestratora (polecenie użytkownika 19.12); przeniesiony z gałęzi rejestru (rejestr-1374) do main.
 #
-#   bash tools/orkiestracja/night.sh --night [--agents N]   włącza tryb
-#   bash tools/orkiestracja/night.sh --log "tekst"          dopisuje zdarzenie do dziennika nocy
-#   bash tools/orkiestracja/night.sh --status               pokazuje, czy tryb działa
-#   bash tools/orkiestracja/night.sh --off                  wyłącza tryb i wypisuje dziennik nocy do podsumowania
+#   pnpm night --night [--agents N]   włącza tryb
+#   pnpm night --log "tekst"          dopisuje zdarzenie do dziennika nocy
+#   pnpm night --status               pokazuje, czy tryb działa
+#   pnpm night --off                  wyłącza tryb i wypisuje dziennik nocy do podsumowania
 #
 # Działa przez plik stanu orkiestratora, który hook SessionStart wstrzykuje po /clear
 # i kompakcji: --night wstawia na jego początek blok z zasadami nocy, --off go zdejmuje.
 # Dziennik nocy trzyma decyzje podjęte bez pytania i wszystko, co trafi do podsumowania.
-#
-# Ścieżki można zmienić zmiennymi: NIGHT_STATE (plik stanu), NIGHT_LOG (dziennik nocy).
+# Stan poza repo: --state <plik> albo NIGHT_STATE (/root/.claude/stan-orkiestratora.md),
+# --journal <plik> albo NIGHT_LOG (/root/.claude/noc-dziennik.md).
 set -euo pipefail
+
+pomoc() {
+  cat <<'EOF'
+pnpm night: tryb nocny orkiestratora (19.12): blok zasad nocy w pliku stanu i dziennik nocy do podsumowania.
+Składnia: pnpm night [--state <plik>] [--journal <plik>] --night [--agents N] | --log "<tekst>" | --status | --off
+Wejście:  plik stanu orkiestratora (--state albo NIGHT_STATE, /root/.claude/stan-orkiestratora.md) i dziennik
+          nocy (--journal albo NIGHT_LOG, /root/.claude/noc-dziennik.md); oba poza repo.
+Wyjście:  --night wstawia blok <!-- TRYB-NOCNY --> po pierwszej linii stanu (z linią o tablicy kanban; pnpm
+          after-merge przy włączonym trybie sam bierze --board) i zaczyna dziennik; --log dopisuje
+          „- <czas UTC> <tekst>”; --status: „night: włączony” albo „night: wyłączony”; --off zdejmuje blok,
+          wypisuje dziennik i przenosi go do <dziennik>-<data>.md.
+Kody:     0 gotowe, 1 --log przy wyłączonym trybie, 2 zły argument albo brak pliku stanu.
+EOF
+}
 
 STATE="${NIGHT_STATE:-/root/.claude/stan-orkiestratora.md}"
 LOG="${NIGHT_LOG:-/root/.claude/noc-dziennik.md}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h | --help) pomoc; exit 0 ;;
+    --state) [ -n "${2:-}" ] || { echo "night: --state wymaga pliku" >&2; exit 2; }; STATE=$2; shift 2 ;;
+    --journal) [ -n "${2:-}" ] || { echo "night: --journal wymaga pliku" >&2; exit 2; }; LOG=$2; shift 2 ;;
+    *) break ;;
+  esac
+done
 BEGIN='<!-- TRYB-NOCNY -->'
 END='<!-- /TRYB-NOCNY -->'
 
@@ -43,7 +65,8 @@ night_on() {
     echo "- Pytania: bez AskUserQuestion. Wybierz opcję rekomendowaną, zapisz ją w docs/decyzje.md z dopiskiem „tryb nocny” i w dzienniku nocy (--log)."
     echo "- Informacja zwrotna do użytkownika ograniczona: najwyżej jedna-dwie linie na rundę, bez tabel."
     echo "- Złoty hash i budżety tylko według zgód sprzed nocy; reszta zasad bez zmian."
-    echo "- Każde ważne zdarzenie (scalenie, werdykt, decyzja, nowy glitch) dopisz: bash tools/orkiestracja/night.sh --log \"…\"."
+    echo "- Tablica kanban: after-merge zawsze z --board; po nowych glitchach pnpm board plan/confirm, najwyżej raz na rundę."
+    echo "- Każde ważne zdarzenie (scalenie, werdykt, decyzja, nowy glitch) dopisz: pnpm night --log \"…\" (scalenie dopisuje pnpm after-merge)."
     echo "- Po zdjęciu trybu (--off) napisz użytkownikowi podsumowanie z dziennika nocy $LOG."
     echo "$END"
     tail -n +2 "$STATE"
@@ -78,5 +101,5 @@ case "${1:-}" in
     echo "- $(now) ${2:?night: --log wymaga tekstu}" >>"$LOG" ;;
   --status)
     if active; then echo "night: włączony"; grep -m1 '^## TRYB NOCNY' "$STATE"; wc -l <"$LOG" | sed 's/^/night: linii w dzienniku: /'; else echo "night: wyłączony"; fi ;;
-  *) sed -n '2,8p' "$0"; exit 2 ;;
+  *) echo "night: nieznany argument ${1:-(brak)} (pnpm night --help)" >&2; exit 2 ;;
 esac

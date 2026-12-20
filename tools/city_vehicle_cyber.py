@@ -1,7 +1,8 @@
 """The civilian hovercar (ADR-0116 stage 7a): Karol Miklas's Cyberpunk Hovercar baked into
 packages/app/public/city/vehicles/ as the look `veh-cyber` of the body `cyber-hover`: `veh-cyber.glb` with its near,
-phone (`-lite`) and far versions on the city kit's palette, as the patrol car's (`city_vehicle_hover`). No close-up of
-its own yet: the engine keeps a look without one on its near version (`CloseUpFiles`).
+phone (`-lite`) and far versions on the city kit's palette, as the patrol car's (`city_vehicle_hover`); its close-up
+`veh-cyber-hi.glb`, the near version with a cabin (ADR-0131 stage 2), out of the file it writes
+(`city_vehicle_cyber_cabin`).
 
 The source (86 943 triangles, 126 parts, 7 materials, a black gloss body over chrome and plastics) is a three-wheeler
 concept on rings: one ring ahead under the nose, two behind on struts, all three standing on the scene's ground as
@@ -206,9 +207,16 @@ def build_cyber(folder, out_dir):
         Q[..., 2] = (Q[..., 2] - (lo + hi) / 2) * SIZE[BODY][2] / (hi - lo)
         m = weld(key, Q, flat_normals(Q), R, swatch_uv, MAX_TRIS)
         style = f'veh-{BODY}' if key == KEY else 'veh-lite' if key.endswith('-lite') else 'veh-far'
-        extras[key] = {'size': [round(float(x), 3) for x in np.ptp(Q.reshape(-1, 3), 0)], 'styles': [style], **({'credit': credit} if credit else {})}
+        size = [round(float(x), 3) for x in np.ptp(Q.reshape(-1, 3), 0)]
+        # The phone's version in the near one's frame (the engine fits a model to its body by its size): its rings' hoops
+        # alone, the tyres round them left out, it is 1.93 m wide and 3 cm off the middle, and fitted by its own width it
+        # stood 11% wider than the near one, past the body (G-1625).
+        extras[key] = {'size': extras[KEY]['size'] if suffix == '-lite' else size, 'styles': [style], **({'credit': credit} if credit else {})}
         models.append(m)
         print(f"{key:24s} verts {len(m['pos']):5d} tris {len(m['ind']) // 3:5d} roles {','.join(sorted(set(R)))}")
     dst = os.path.join(out_dir, f'{KEY}.glb')
     write_glb(models, png_bytes(albedo), png_bytes(palette_glow), dst, extras, SWATCHES, GRID)
     print(dst, f'{os.path.getsize(dst) // 1024} KB', 'crc', format(zlib.crc32(open(dst, 'rb').read()), '08x'))
+    # Its close-up out of the file, the near model naming it (ADR-0131 stage 2).
+    from city_vehicle_cyber_cabin import bake
+    bake(out_dir, out_dir)

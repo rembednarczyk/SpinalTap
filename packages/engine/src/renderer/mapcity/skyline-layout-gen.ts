@@ -27,8 +27,8 @@ interface Box {
   readonly maxZ: number;
 }
 
-/** The game's main block of chunks and the Nabrzeże (bounds of `LUBLIN_CHUNKS`). */
-export const MAIN_BLOCK: Box = { minX: -200, maxX: 1120, minZ: -270, maxZ: 790 };
+/** The game's main block of chunks (Chopina at its west, ADR-0114) and the Nabrzeże (bounds of `LUBLIN_CHUNKS`). */
+export const MAIN_BLOCK: Box = { minX: -500, maxX: 1120, minZ: -270, maxZ: 790 };
 export const DOCKS_BLOCK: Box = { minX: 2300, maxX: 2700, minZ: 60, maxZ: 480 };
 
 /** Metres between a tower's foot and any chunk, beyond the reach of its body. */

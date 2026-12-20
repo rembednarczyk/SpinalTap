@@ -1,9 +1,10 @@
 import { type BagCell, type ItemRef, type Locale, RARITIES, type Rarity, itemIcon } from "@seki/core";
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useRef } from "react";
 import { compareText } from "../i18n/number";
 import { type Translate, type TranslateText, textTranslator } from "../i18n/t";
 import { useT, useText } from "../i18n/use-t";
 import { ItemIcon } from "../icons/item-icon";
+import { type Direction, moveFocus } from "../menus/use-screen-nav";
 import { SELECT_INK, rarityFrame } from "../icons/rarity-ink";
 import { CATEGORY_ORDER, FILTERS, type GridFilter, categoryOf, itemName, matchesFilter, rarityLabel, shortName } from "./item-text";
 import { useWideCells } from "./use-wide-cells";
@@ -91,9 +92,24 @@ export const iconCellStyle = (rarity: Rarity, selected: boolean): CSSProperties 
  * One cell. A tap or click selects; a second one soon after on the same cell, a right click or
  * Enter does the default action; a held touch opens the details. No dragging. A `bare` cell (a
  * phone) shows only the icon, the stack count and the tier; its name is in the label and, after a
- * tap, in the details (ADR-0073 stage 2).
+ * tap, in the details (ADR-0073 stage 2). The focus selects too, so the pad's arrows that bring it
+ * into the grid bring the details with it (ADR-0107 stage 3); `first` is where they bring it.
  */
-export const ItemCell = ({ cell, index, selected, bare = false, handlers }: { cell: BagCell; index: number; selected: boolean; bare?: boolean; handlers: CellHandlers }) => {
+export const ItemCell = ({
+  cell,
+  index,
+  selected,
+  bare = false,
+  first = false,
+  handlers,
+}: {
+  cell: BagCell;
+  index: number;
+  selected: boolean;
+  bare?: boolean;
+  first?: boolean;
+  handlers: CellHandlers;
+}) => {
   const t = useT();
   const tx = useText();
   const press = useRef<{ timer: ReturnType<typeof setTimeout> | null; type: string; long: boolean }>({ timer: null, type: "mouse", long: false });
@@ -113,6 +129,10 @@ export const ItemCell = ({ cell, index, selected, bare = false, handlers }: { ce
       data-def={defOf(cell)}
       aria-pressed={selected}
       aria-label={label(t, tx, cell)}
+      data-pad-first={first || undefined}
+      onFocus={() => {
+        if (!selected) handlers.onSelect(ref, index);
+      }}
       onPointerDown={(e: PointerEvent) => {
         stop();
         press.current = { type: e.pointerType, long: false, timer: null };
@@ -152,9 +172,24 @@ export const ItemCell = ({ cell, index, selected, bare = false, handlers }: { ce
   );
 };
 
+/** Where an arrow from cell `at` of `count` goes in the grid, or null when it leaves the grid there. */
+export const gridStep = (at: number, count: number, dir: Direction): number | null => {
+  const col = at % GRID_COLUMNS;
+  const lastRow = Math.floor((count - 1) / GRID_COLUMNS);
+  if (dir === "left") return col === 0 ? null : at - 1;
+  if (dir === "right") return col === GRID_COLUMNS - 1 || at === count - 1 ? null : at + 1;
+  if (dir === "up") return at < GRID_COLUMNS ? null : at - GRID_COLUMNS;
+  return Math.floor(at / GRID_COLUMNS) === lastRow ? null : Math.min(count - 1, at + GRID_COLUMNS);
+};
+
+const ARROWS: Readonly<Record<string, Direction>> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+
 /**
- * The bag as a 6-column grid with empty cells up to the capacity. Arrow keys move the
- * selection, Enter does the default action.
+ * The bag as a 6-column grid with empty cells up to the capacity. Arrow keys move the selection
+ * and the focus, Enter does the default action. An arrow that would leave the grid moves the focus
+ * on over the panel (the slots, the filters, the actions) as the pad's arrows do there. The pad's
+ * keys come to the window, not to the grid (ADR-0107): the grid hears them there while it has the
+ * focus, and marks itself `data-own-keys` so the panel's navigation leaves them to it.
  */
 export const ItemGrid = ({
   cells,
@@ -171,27 +206,49 @@ export const ItemGrid = ({
 }) => {
   const t = useT();
   const bare = !useWideCells();
+  const grid = useRef<HTMLDivElement>(null);
   const empty = Math.max(0, capacity - cells.length);
   const onKey = (e: KeyboardEvent) => {
-    if (cells.length === 0) return;
-    const at = selectedIndex ?? -1;
-    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -GRID_COLUMNS, ArrowDown: GRID_COLUMNS };
-    const d = step[e.key];
-    if (d !== undefined) {
+    const el = grid.current;
+    if (cells.length === 0 || !el) return;
+    const buttons = [...el.querySelectorAll<HTMLElement>('[data-testid="item-cell"]')];
+    const focused = buttons.findIndex((b) => b === document.activeElement);
+    const at = selectedIndex ?? focused;
+    const dir = ARROWS[e.key];
+    if (dir) {
       e.preventDefault();
-      const next = Math.max(0, Math.min(cells.length - 1, at < 0 ? 0 : at + d));
+      const next = at < 0 ? 0 : gridStep(at, cells.length, dir);
+      if (next === null) {
+        const panel = el.closest<HTMLElement>("[data-pad-nav]");
+        if (panel) moveFocus(panel, buttons[focused] ?? buttons[at] ?? null, dir);
+        return;
+      }
       handlers.onSelect(refOf(cells[next]!), next);
+      buttons[next]?.focus();
     } else if (e.key === "Enter" && at >= 0 && cells[at]) {
       e.preventDefault();
       handlers.onDefault(refOf(cells[at]));
     }
   };
+  // The pad's keys, sent to the window: heard here while a cell has the focus.
+  const latest = useRef(onKey);
+  latest.current = onKey;
+  useEffect(() => {
+    const onWindowKey = (e: KeyboardEvent) => {
+      const el = grid.current;
+      if (e.defaultPrevented || !el || (e.target instanceof Node && el.contains(e.target)) || !el.contains(document.activeElement)) return;
+      latest.current(e);
+    };
+    window.addEventListener("keydown", onWindowKey);
+    return () => window.removeEventListener("keydown", onWindowKey);
+  }, []);
+  const first = selectedIndex ?? 0;
   return (
-    <div className="inv__grid" data-testid="item-grid" role="group" aria-label={t("inventory.section.bag")} onKeyDown={onKey}>
+    <div className="inv__grid" ref={grid} data-testid="item-grid" data-own-keys role="group" aria-label={t("inventory.section.bag")} onKeyDown={(e) => onKey(e.nativeEvent)}>
       {cells.map((c, i) => {
         const key = refKey(refOf(c));
         const selected = selectedKey === key && (c.kind === "item" || selectedIndex === null || selectedIndex === i);
-        return <ItemCell key={c.kind === "item" ? c.item.uid : `${c.id}#${i}`} cell={c} index={i} selected={selected} bare={bare} handlers={handlers} />;
+        return <ItemCell key={c.kind === "item" ? c.item.uid : `${c.id}#${i}`} cell={c} index={i} selected={selected} bare={bare} first={i === first} handlers={handlers} />;
       })}
       {Array.from({ length: empty }, (_, i) => (
         <div key={`empty${i}`} className="inv__cell inv__cell--empty" aria-hidden="true" />

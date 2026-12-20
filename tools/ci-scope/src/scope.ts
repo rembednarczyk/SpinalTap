@@ -72,6 +72,8 @@ export const NO_UNIT: readonly RegExp[] = [
 /** Files that tests read from disk (models, sources of assets, their generators): the tests of these packages run. */
 export const READ_BY: readonly { readonly files: RegExp; readonly tests: readonly string[] }[] = [
   { files: /^(packages\/app\/public\/|tools\/assets\/|tools\/[^/]+\.py$)/, tests: ["packages/app/", "packages/engine/"] },
+  // The bakes' Python self-tests (G-1832) run the tools, read their files and call meshoptimizer past the import graph.
+  { files: /^(tools\/[^/]+\.py$|tools\/garments\/[^/]+\.py$|tools\/mesh-tools\/src\/|packages\/app\/public\/city\/)/, tests: ["tools/mesh-tools/"] },
 ];
 
 /**

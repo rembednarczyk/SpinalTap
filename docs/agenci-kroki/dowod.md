@@ -4,6 +4,7 @@ Sekcja kroku zasad agentów (ADR-0122 P3, P4, `tools/dowod`). Czytasz ją, gdy p
 
 ## Kiedy co
 - **`pnpm dowod`**: autor przed oddaniem i weryfikator, gdy wątpi w dowód autora. Czy test zmiany pada z plikami z bazy?
+- **`pnpm mutate --auto-progi --base origin/main`**: autor przed oddaniem, zawsze, gdy zmiana dotyka stałych liczbowych albo ich użyć. Weryfikator czyta wynik z raportu.
 - **`pnpm mutate`**: każda nowa stała progowa, granica albo strażnik warunku (przesunięcie w stronę, która przepuszcza więcej; usunięty strażnik) i mutacje, które weryfikator chce sprawdzić. Plik mutacji idzie do PR-a (`docs/mutacje/<gałąź>.json`) albo do scratchpadu, a tabela do raportu.
 - Oba liczą commit (`--ref`, domyślnie `HEAD`) na świeżych kopiach w osobnych `git worktree` poza drzewem, każdą z własnym `node_modules` (ok. 2 s) i kopią pamięci miasta. Twoje drzewo nie jest zapisywane, ale niezatwierdzone zmiany nie trafiają do kopii (narzędzie je wypisze), więc najpierw commit. Cały bieg zajmuje jedno miejsce zamka `seki-heavy` (`--no-lock` go pomija). Kopie znikają po końcu, błędzie i Ctrl-C. Po `kill -9` zostają w `git worktree list` (`seki-dowod-*`).
 
@@ -36,3 +37,13 @@ Najpierw idzie bieg bazowy wszystkich testów pliku bez mutacji. Test, który ju
 - Przykład z prawdziwą mutacją ADR-0120 E2 i mutacjami miary samego narzędzia: `docs/mutacje/adr0122-e3.json`.
 
 Wynik to tabela `| # | mutacja | plik | wynik | oczekiwano | zgodne | s |` i pod nią pierwsze czerwone testy każdego wiersza. Kod wyjścia 0 znaczy, że wszystkie wiersze są zgodne, 1 że któryś nie jest. Kod 2 i linia `PRZERWANE: …` oznaczają, że bieg bazowy albo pierwsza mutacja nie dały wyniku testów (brak raportu Vitesta, żaden test, żaden plik testu się nie załadował); reszta mutacji nie rusza, bo powtórzyłaby ten sam błąd. Popraw wtedy ścieżki testów, konfigurację albo zamianę pierwszej mutacji (ADR-0122 P21). Do raportu wklejasz tabelę i linię `wynik: n/m zgodne`. JSON, logi i raporty Vitesta każdego biegu są w `--out` (domyślnie `reports/mutate`). Wynik `pada (ładowanie)` oznacza, że mutacja zepsuła składnię albo import, a nie zachowanie, więc dobierz inną.
+
+## `pnpm mutate [<plik.json>] --auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20]`
+Progi zmiany z obu stron bez pisania mutacji (decyzja 20.12; `tools/dowod/src/auto.ts`). Narzędzie bierze pliki `.ts` z `git diff <base>...<ref>` (bez testów, katalogów `test/` i `e2e/` oraz `*.d.ts`) i szuka w nich stałych `const NAZWA = liczba` (wielkie litery, `_`, `1_000`, ujemne, ułamki; stałe wewnątrz obiektów pomija). Kandydatem jest stała:
+- dodana albo zmieniona w diffie;
+- niezmieniona, ale użyta w zmienionej linii swojego pliku albo innego zmienionego pliku, który ją importuje (próg, któremu zmiana podmienia wejście, G-1773). Linie `import … from` się nie liczą.
+
+Każdy kandydat daje dwie mutacje z oczekiwaniem `pada`: `NAZWA ×0,5` i `NAZWA ×3`. Liczba całkowita zostaje całkowita (połowa modułu zaokrąglona w górę, ze znakiem: 3 → 2, -3 → -2), ×0,5 z ±1 daje 0, a 0 przechodzi w -1 i 1. Mutacje dochodzą po mutacjach pliku. Stała, którą plik już mutuje (ten sam `plik`, `tekst` z jej deklaracją), jest pomijana i wypisana jako „już w pliku mutacji”. Testy: `--testy`, inaczej `testy` pliku, inaczej testy powiązane z plikiem stałej i z każdym plikiem, który importuje ją po nazwie, wprost albo przez moduł, który ją reeksportuje (G-1814: spacer od samej definicji staje na węźle albo na głębokości przed testami pliku, który progu używa). Ponad `--max` (domyślnie 20) kandydatów rusza pierwsze 20 w kolejności diffu, reszta jest wypisana jako pominięta.
+
+- `--lista` tylko wypisuje kandydatów z wartościami i powodem oraz testy, które ich mutacje uruchomią (z użyciami po nazwie), w kilka sekund, bez zamka i kopii. Testy powiązane wybiera z drzewa roboczego, więc przy `--ref` innym niż `HEAD` wypisuje uwagę. Listę można wkleić do briefu.
+- W tabeli wiersze automatyczne mają znacznik `(auto)`. Mutacja automatyczna, która przechodzi, daje kod 1 i linię `próg NAZWA (plik) bez testu z jednej strony: ×3` (albo `z obu stron`). Zamykasz ją testem tuż poniżej i tuż powyżej progu. Gdy mutacja jest naprawdę równoważna (stała nie jest progiem), wpisz ją do własnego pliku z `"oczekiwanie": "przechodzi"`, a `--auto-progi` jej nie powtórzy.

@@ -1,4 +1,4 @@
-import { type Vec3, type WeaponId, npcWeapon } from "@seki/core";
+import { type Vec3, type WeaponId, bodySpec, npcWeapon } from "@seki/core";
 import type { Entity } from "../../world/components";
 import type { SimContext, System } from "../../world/context";
 import { lowerFlag } from "../../world/domain-ops";
@@ -6,8 +6,11 @@ import { chestOf, clearShot } from "../../world/hitscan";
 import { FIRED_FLAG, joinedUnits, keptOnHunt, tessenOn } from "../../world/police-chase";
 import type { PoliceUnit } from "../../world/police-unit";
 import { deriveRandom } from "../../rng/derive-random";
+import { rayAabb } from "../../world/collision";
+import { restOf } from "../../world/vehicle/body";
 import { NPC_CRIT, fireShot, npcSpreadOf } from "../combat-system";
 import { crewSight } from "../police-sight";
+import { holdsFire } from "./fire-discipline";
 import { dropWindowToken, takeWindowToken, windowTokens } from "./ganger-tokens";
 
 /*
@@ -19,6 +22,8 @@ import { dropWindowToken, takeWindowToken, windowTokens } from "./ganger-tokens"
  * share, held as a flag of the domain (`takeWindowToken`), and only once she fired (`FIRED_FLAG`), she at the wheel,
  * Tessen at level 2 or more. Differences: one shot each `WINDOW_INTERVAL` at the car's own phase of the clock, its
  * randomness a stream of its own (`deriveRandom`), so a save loads into the same shots with nothing more saved.
+ * It leans out of the window on her side, a hand out of its body (G-1530), and holds its fire while its own body, one of
+ * Tessen's or a civilian stands on the line (G-1531, `holdsFire`).
  */
 
 /** The passenger's gun: the NPCs' pistol, one-handed out of the window (ADR-0097 §3). */
@@ -27,19 +32,42 @@ export const WINDOW_WEAPON: WeaponId = "unity9";
 export const WINDOW_INTERVAL = 1.5;
 /** Its aim cone is this much wider than a guard's on foot: it fires from a car on the move. */
 export const WINDOW_SPREAD = 1.5;
-/** The passenger's window, from the car's feet: out to its right side and up to a seated shoulder (m; the crew's eyes at 1.6 m). */
-const WINDOW = { out: 1.0, up: 1.3 } as const;
+/** The patrol cars' body (ADR-0116): every unit of the hunt drives one. */
+const MODEL = "tessen-hover";
+/**
+ * The window the shot leaves by, from the car's middle and feet: a gun hand out past its side (half width 1.12 m), as
+ * the drive-by's (ADR-0097), up to a seated shoulder (m; the crew's eyes at 1.6 m, its box 0.6-1.88 m over the ground).
+ */
+const WINDOW = { out: bodySpec(MODEL).half.x + 0.3, up: 1.3 } as const;
 /** The level of Tessen's hunt its cars fire from (§5: level 2). */
 const FIRING_LEVEL = 2;
 
 type CarBody = Entity & { police: PoliceUnit };
 
-/** Where the passenger's shot leaves the car: its right window (the car's forward is (sin yaw, cos yaw)). */
-export const windowOf = (car: Pick<Entity, "position" | "yaw">): Vec3 => ({
-  x: car.position.x + Math.cos(car.yaw) * WINDOW.out,
-  y: car.position.y + WINDOW.up,
-  z: car.position.z - Math.sin(car.yaw) * WINDOW.out,
-});
+/**
+ * Where the passenger's shot at `toward` leaves the car: the window on its side, the right one when it is straight ahead
+ * (the car's forward is (sin yaw, cos yaw), its right (cos yaw, -sin yaw)). Before G-1530 always the right one: her
+ * on its left, the shot went through its own body.
+ */
+export const windowOf = (car: Pick<Entity, "position" | "yaw">, toward: Vec3): Vec3 => {
+  const [rx, rz] = [Math.cos(car.yaw), -Math.sin(car.yaw)];
+  const side = (toward.x - car.position.x) * rx + (toward.z - car.position.z) * rz < 0 ? -1 : 1;
+  return { x: car.position.x + rx * WINDOW.out * side, y: car.position.y + WINDOW.up, z: car.position.z + rz * WINDOW.out * side };
+};
+
+/** Does the line from `from` to `to` cross the car's own body (its box on the repulsors, untilted)? Her straight before or behind it, within its width. */
+export const throughOwnBody = (car: Pick<Entity, "position" | "yaw">, from: Vec3, to: Vec3): boolean => {
+  const half = bodySpec(MODEL).half;
+  const [c, s] = [Math.cos(car.yaw), Math.sin(car.yaw)];
+  const local = (p: Vec3): Vec3 => {
+    const [dx, dz] = [p.x - car.position.x, p.z - car.position.z];
+    return { x: dx * c - dz * s, y: p.y - car.position.y - restOf(MODEL), z: dx * s + dz * c };
+  };
+  const [a, b] = [local(from), local(to)];
+  const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) || 1;
+  const dir = { x: (b.x - a.x) / len, y: (b.y - a.y) / len, z: (b.z - a.z) / len };
+  return rayAabb(a, dir, { min: { x: -half.x, y: -half.y, z: -half.z }, max: half }, len) !== null;
+};
 
 /** A gunner with no body in the window: the car's id, the gun loaded, still, nothing fired yet. */
 const windowGunner = (car: Entity, at: Vec3): Entity => {
@@ -58,7 +86,7 @@ const windowGunner = (car: Entity, at: Vec3): Entity => {
 
 /**
  * The hunt's cars whose passenger may fire at her now: a body, the whole crew in, one of the hunt's, and she in its crew's
- * sight (40 m, the gun's reach as the NPCs fire it) and the window's line.
+ * sight (40 m, the gun's reach as the NPCs fire it) and the window's line, past its own body and nobody Tessen spares on it.
  */
 const gunners = (ctx: SimContext, player: Entity): CarBody[] => {
   const d = ctx.session.police;
@@ -68,14 +96,21 @@ const gunners = (ctx: SimContext, player: Entity): CarBody[] => {
   return (ctx.world.with("car", "police").entities as CarBody[])
     .filter((e) => units.has(e.id))
     .sort((a, b) => a.id - b.id)
-    .filter((e) => crewSight(ctx, e, player) !== null && clearShot(ctx.world, windowOf(e), chestOf(player)));
+    .filter((e) => crewSight(ctx, e, player) !== null && openLine(ctx, e, player));
+};
+
+/** The window's line to her chest: no solid on it, nor its own body, nor one Tessen would not fire through. */
+export const openLine = (ctx: SimContext, car: Pick<Entity, "id" | "position" | "yaw">, player: Entity): boolean => {
+  const chest = chestOf(player);
+  const from = windowOf(car, chest);
+  return clearShot(ctx.world, from, chest) && !throughOwnBody(car, from, chest) && !holdsFire(ctx.world, { id: car.id, faction: "tessen" }, player.id, from, chest);
 };
 
 /** One shot of the passenger of `car` at her chest, its randomness the car's and the step's own. */
 const fireFromWindow = (ctx: SimContext, car: Entity, player: Entity): void => {
-  const from = windowOf(car);
-  const gunner = windowGunner(car, from);
   const to = chestOf(player);
+  const from = windowOf(car, to);
+  const gunner = windowGunner(car, from);
   const len = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) || 1;
   const dir = { x: (to.x - from.x) / len, y: (to.y - from.y) / len, z: (to.z - from.z) / len };
   fireShot(ctx, { shooter: gunner, origin: from, dir, spread: npcSpreadOf(ctx, gunner) * WINDOW_SPREAD, ...NPC_CRIT }, deriveRandom(ctx.seed, `window:${car.id}:${ctx.tick}`));

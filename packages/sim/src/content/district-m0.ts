@@ -1,7 +1,7 @@
 import type { ContractSiteId, Vec3 } from "@seki/core";
 import { M0_TARGET_KEY, M0_TARGET_TAG } from "@seki/core";
 import { KANAL_CONTRACT_SITE_SPAWNS } from "./district-kanal";
-import { type RoofStash, TARG_CONTRACT_SITE_FACING, TARG_CONTRACT_SITE_SPAWNS } from "./alchemia/market";
+import { type RoofStash, TARG_CONTRACT_SITE_FACING, TARG_CONTRACT_SITE_LOOKS, TARG_CONTRACT_SITE_SPAWNS } from "./alchemia/market";
 import { CAR_WASH_PROPS } from "./district-car-wash";
 import { KOI_BACK_PROPS, KOI_KITCHEN_VENT } from "./koi-back";
 import { BAY_DRAIN, COURIER_SPOT } from "./car-wash-detail";
@@ -23,7 +23,7 @@ import {
 } from "./builders";
 import { BARMAN_SPAWN, CLINIC_WAKE_SPOT, CLINIC_WAKE_YAW, FIXER_BAR_SPAWN, KOI_BACK_ROOM_PROPS, KOI_REGULAR_SPAWNS, MORI_SPAWN, S7_INTERIORS } from "./interiors";
 import { CAR_WASH_PLACE } from "./lublin/sites";
-import { ground, groundY, onPaving } from "./lublin/terrain";
+import { ground, groundY, onPaving, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyHeight } from "./lazy";
 
 /**
@@ -122,6 +122,12 @@ export const DISTRICT_M0_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...wreckNight(),
 ]);
 
+/** The bay's drain on its wet floor (`rd-cw-bay`), which lies on the drawn paving over the ground (G-1490, G-1494, G-1517). */
+const bayDrain = (): Vec3 => {
+  const [x, z] = [CAR_WASH_PLACE.x + BAY_DRAIN.x, CAR_WASH_PLACE.z + BAY_DRAIN.z];
+  return lazyHeight(x, z, () => surfaceY(x, z));
+};
+
 /**
  * Where steam rises (the renderer's particles and the ambience's hiss): a manhole on the deptak
  * in front of the clinic, the kitchen's extract behind Neon Koi, the wreck's split radiator on Plac Litewski hissing in the rain
@@ -129,7 +135,7 @@ export const DISTRICT_M0_PROPS: readonly StaticProp[] = lazyArray(() => [
  * neon (`car-wash-detail.ts`; it hung 2 m over the slope north of the yard before, with nothing
  * there to come from, `docs/zasady-lokacji.md` §4).
  */
-export const STEAM_VENTS: readonly Vec3[] = [ground(312, -83, 0.05), on(CAR_WASH_PLACE, BAY_DRAIN.x, BAY_DRAIN.z), KOI_KITCHEN_VENT, ground(152.6, -49.1, 0.35), BOOTH_STEAM];
+export const STEAM_VENTS: readonly Vec3[] = [ground(312, -83, 0.05), bayDrain(), KOI_KITCHEN_VENT, ground(152.6, -49.1, 0.35), BOOTH_STEAM];
 
 /** A new game: Seki comes round on the treatment chair in Mori's clinic (ADR-0038). */
 export const PLAYER_SPAWN: ActorSpawn = { key: "player", position: CLINIC_WAKE_SPOT, yaw: CLINIC_WAKE_YAW };
@@ -179,13 +185,17 @@ export const CONTRACT_SITE_FACING: Readonly<Partial<Record<ContractSiteId, Vec3>
   south_gate: on(WRECK, 0, -20),
 };
 
+/** The point each guard of a crew looks at, by its spawn point, where they look each their own way (`TARG_CONTRACT_SITE_LOOKS`). */
+export const CONTRACT_SITE_LOOKS: Readonly<Partial<Record<ContractSiteId, readonly Vec3[]>>> = TARG_CONTRACT_SITE_LOOKS;
+
 /**
- * Yaw of a contract ganger spawned at `position` on `site`: towards the site's facing point, or,
+ * Yaw of a contract ganger spawned at `position` on `site`: towards its own look point, else the site's facing point, or,
  * for a site without one, towards the middle of its spawn points (the crew faces each other).
  */
 export const contractSpawnYaw = (site: ContractSiteId, position: Vec3): number => {
   const points = CONTRACT_SITE_SPAWNS[site];
-  const centre = CONTRACT_SITE_FACING[site] ?? {
+  const own = CONTRACT_SITE_LOOKS[site]?.[points.findIndex((p) => p.x === position.x && p.z === position.z)];
+  const centre = own ?? CONTRACT_SITE_FACING[site] ?? {
     x: points.reduce((sum, p) => sum + p.x, 0) / Math.max(1, points.length),
     y: 0,
     z: points.reduce((sum, p) => sum + p.z, 0) / Math.max(1, points.length),

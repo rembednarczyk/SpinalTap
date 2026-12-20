@@ -1,6 +1,6 @@
 import { TRAFFIC_ROUTES, routesLeftCheck } from "../content/traffic";
 import type { Entity, VehicleState } from "../world/components";
-import { lanePose } from "../world/traffic";
+import { pointOn } from "../content/traffic-lane";
 import { mayMeet } from "./traffic-body-stretches";
 
 /**
@@ -71,19 +71,25 @@ const firstPast = (at: readonly number[], s: number): number => {
 
 /** A vehicle's bodies ahead, the box round their centres, and what they were read for. */
 interface Sweep {
+  readonly route: number;
   readonly s: number;
   readonly aside: number;
   readonly to: number;
   readonly x: number;
   readonly z: number;
+  readonly yaw: number;
   readonly bodies: readonly Body[];
   readonly box: { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number };
   /** The `era` it was read in. */
   readonly era: number;
 }
 
-/** Each vehicle's sweep, read again only once it has moved: every vehicle near it reads it in a step. */
-const sweeps = new WeakMap<Vehicle, Sweep>();
+/**
+ * Each vehicle's sweeps, one for each reach it was read to where it stands, read again only once it has moved or turned:
+ * every vehicle near it reads it in a step, to its stopping reach, to `CROSS_LOOK` or to none. Of the sweeps read again
+ * with one kept for the last reach alone, three of five were the same place to another reach (G-1771: the siren at Grafa).
+ */
+const sweeps = new WeakMap<Vehicle, Sweep[]>();
 /**
  * Grows once routes went back to ghosts (ADR-0115 B3c8d, v1682): a sweep of an earlier era is read again, since its
  * route may have come back with other pieces. A weak map lists no vehicle, so every sweep goes, not those of the routes
@@ -91,6 +97,10 @@ const sweeps = new WeakMap<Vehicle, Sweep>();
  */
 let era = 0;
 const sweepsCheck = routesLeftCheck(() => void era++);
+
+/** Was the sweep read where the vehicle stands now, in this era? */
+const readHere = (k: Sweep, v: Vehicle): boolean =>
+  k.era === era && k.route === v.vehicle.route && k.s === v.vehicle.s && k.aside === v.vehicle.aside && k.x === v.position.x && k.z === v.position.z && k.yaw === v.yaw;
 
 /**
  * A vehicle's bodies along its route, `at` metres ahead of it: where it is, at every `STEP` of its
@@ -104,8 +114,9 @@ const sweepsCheck = routesLeftCheck(() => void era++);
 const bodiesAhead = (v: Vehicle, to: number): Sweep => {
   const st = v.vehicle;
   sweepsCheck();
-  const known = sweeps.get(v);
-  if (known && known.era === era && known.s === st.s && known.aside === st.aside && known.to === to && known.x === v.position.x && known.z === v.position.z) return known;
+  const read = sweeps.get(v);
+  const known = read?.find((k) => k.to === to);
+  if (known && readHere(known, v)) return known;
   const lane = TRAFFIC_ROUTES[st.route]!;
   const end = Math.min(st.s + to, lane.length);
   const ats: number[] = [];
@@ -121,8 +132,9 @@ const bodiesAhead = (v: Vehicle, to: number): Sweep => {
     out.push({ at: ahead, x: x + (fx * (on - back)) / 2, z: z + (fz * (on - back)) / 2, fx, fz, more: (back + on) / 2 });
   add(0, v.position.x, v.position.z, Math.sin(v.yaw), Math.cos(v.yaw), 0, (ats[0] ?? 0) / 2);
   ats.forEach((a, i) => {
-    const p = lanePose(lane, st.s + a, st.aside);
-    add(a, p.x, p.z, p.tx, p.tz, (a - (ats[i - 1] ?? 0)) / 2, ((ats[i + 1] ?? a) - a) / 2);
+    // `lanePose` without the yaw no body reads: an arc tangent saved on every body (G-1651).
+    const p = pointOn(lane.points, st.s + a);
+    add(a, p.x + p.tz * st.aside, p.z - p.tx * st.aside, p.tx, p.tz, (a - (ats[i - 1] ?? 0)) / 2, ((ats[i + 1] ?? a) - a) / 2);
   });
   const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
   for (const b of out) {
@@ -131,8 +143,8 @@ const bodiesAhead = (v: Vehicle, to: number): Sweep => {
     box.minZ = Math.min(box.minZ, b.z);
     box.maxZ = Math.max(box.maxZ, b.z);
   }
-  const sweep = { s: st.s, aside: st.aside, to, x: v.position.x, z: v.position.z, bodies: out, box, era };
-  sweeps.set(v, sweep);
+  const sweep = { route: st.route, s: st.s, aside: st.aside, to, x: v.position.x, z: v.position.z, yaw: v.yaw, bodies: out, box, era };
+  sweeps.set(v, [...(read ?? []).filter((k) => readHere(k, v)), sweep]);
   return sweep;
 };
 
@@ -168,12 +180,18 @@ export const bodiesMeet = (a: Vehicle, reachA: number, b: Vehicle, reachB: numbe
   const B = bodiesAhead(b, reachB);
   if (A.box.maxX + apart < B.box.minX || B.box.maxX + apart < A.box.minX || A.box.maxZ + apart < B.box.minZ || B.box.maxZ + apart < A.box.minZ) return null;
   let [atA, atB] = [Infinity, Infinity];
-  for (const p of A.bodies)
+  // Both sweeps run on along their ways (`at` grows): past where the bodies met, the rest of `B` changes nothing (G-1651).
+  // A body of `A` off `B`'s box by more than `apart`, a metre to spare, overlaps none of `B`'s: its loop is skipped (G-1771).
+  const [x0, x1, z0, z1] = [B.box.minX - apart - 1, B.box.maxX + apart + 1, B.box.minZ - apart - 1, B.box.maxZ + apart + 1];
+  for (const p of A.bodies) {
+    if (p.x < x0 || p.x > x1 || p.z < z0 || p.z > z1) continue;
     for (const q of B.bodies) {
-      if ((p.at >= atA && q.at >= atB) || Math.abs(p.x - q.x) > apart || Math.abs(p.z - q.z) > apart || !overlap(p, ha, q, hb)) continue;
+      if (p.at >= atA && q.at >= atB) break;
+      if (Math.abs(p.x - q.x) > apart || Math.abs(p.z - q.z) > apart || !overlap(p, ha, q, hb)) continue;
       atA = Math.min(atA, p.at);
       atB = Math.min(atB, q.at);
     }
+  }
   return atA === Infinity ? null : { a: atA, b: atB };
 };
 
@@ -186,6 +204,15 @@ const HOLD = 2;
 export const cannotStop = (v: Vehicle, at: number): boolean => at - STEP < (v.vehicle.v * v.vehicle.v) / (2 * HARD_BRAKE);
 
 /**
+ * Held on the end of a lane that runs on into none (in her sight, `drive` in the traffic system), or about to be: it
+ * does not move off, so one waiting for it to clear a place waits for good.
+ */
+const heldOnEnd = (v: Vehicle): boolean => {
+  const lane = TRAFFIC_ROUTES[v.vehicle.route]!;
+  return !lane.ring && !lane.then && v.vehicle.s >= lane.length - STEP;
+};
+
+/**
  * Of two vehicles whose bodies meet `a` and `b` metres ahead of them, does `a` go first? One that
  * can no longer stop goes on; else the nearer one, by more than `HOLD`; else the lower id. The one
  * giving way slows down and only falls further behind, so the choice holds as both close in.
@@ -193,6 +220,11 @@ export const cannotStop = (v: Vehicle, at: number): boolean => at - STEP < (v.ve
 export const goesFirst = (a: Vehicle, atA: number, b: Vehicle, atB: number): boolean => {
   const [late, lateB] = [cannotStop(a, atA), cannotStop(b, atB)];
   if (late !== lateB) return late;
+  // Of two too close to stop, not one held on its lane's end: it never clears the place (Mełgiewska × Andersa, G-1458).
+  const [held, heldB] = [heldOnEnd(a), heldOnEnd(b)];
+  if (held !== heldB) return heldB;
+  // One whose body is already where they meet, in the other's way (on a bend, the other's arc sweeps its lane), goes on and clears it (G-1458).
+  if ((atA <= 0) !== (atB <= 0)) return atA <= 0;
   if (Math.abs(atA - atB) > HOLD) return atA < atB;
   return a.id < b.id;
 };

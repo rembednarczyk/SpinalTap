@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, junctionRoutes, pointAt, trafficLanes } from "../src/content/traffic";
+import { TRAFFIC_ROUTES, TURN_SPEED, type TrafficRoute, cityRoutes, junctionRoutes, pointAt, trafficLanes, trafficRoutes } from "../src/content/traffic";
 import { deptakMouthRoutes, ontoRings } from "../src/content/traffic-deptak";
 import { laneDrops } from "../src/content/traffic-drops";
+import { ontoLanes } from "../src/content/traffic-merges";
 import { alchemiaRampRoutes } from "../src/content/traffic-ramp";
-import { JUNCTION_REACH, joinAtJunctions, junctionJoins } from "../src/content/traffic-junctions";
+import { JUNCTION_REACH, deepInMap, joinAtJunctions, junctionJoins } from "../src/content/traffic-junctions";
 import { surfacesAt } from "../src/content/lublin/roads";
 import { inBuilding } from "../src/content/lublin/places";
 import { VEHICLE_IDS_PER_ROUTE } from "../src/world/traffic";
@@ -174,9 +175,58 @@ describe("turns at junctions (ADR-0055)", () => {
     const again = joinAtJunctions(TRAFFIC_LANES);
     expect(again).toEqual(JUNCTION_ROUTES);
     expect(laneDrops(deptakMouthRoutes(again, TRAFFIC_LANES))).toEqual(CITY_ROUTES);
-    // The routes driven are the city's and Alchemia's, as they are but for the links on into the deptak's ring (G-1008).
-    expect(TRAFFIC_ROUTES).toEqual(ontoRings([...CITY_ROUTES, ...alchemiaRampRoutes(CITY_ROUTES)]));
-    expect(TRAFFIC_ROUTES.slice(0, CITY_ROUTES.length).map(withoutLink)).toEqual(CITY_ROUTES);
+    // The routes driven are the city's and Alchemia's, as they are but for the links on into the deptak's ring (G-1008)
+    // and the lanes merged into another street's (G-1597): those run on from their own end along their merge's arc.
+    expect(TRAFFIC_ROUTES).toEqual(ontoLanes(ontoRings([...CITY_ROUTES, ...alchemiaRampRoutes(CITY_ROUTES)])));
+    const merged = (i: number) => TRAFFIC_ROUTES[i]!.then !== undefined && TRAFFIC_ROUTES[TRAFFIC_ROUTES[i]!.then!.route]!.ring !== true;
+    const kept = (rs: readonly TrafficRoute[]) => rs.filter((_, i) => !merged(i));
+    expect(kept(TRAFFIC_ROUTES.slice(0, CITY_ROUTES.length)).map(withoutLink)).toEqual(kept(CITY_ROUTES));
+    for (const [i, r] of CITY_ROUTES.entries()) if (merged(i)) expect(TRAFFIC_ROUTES[i]!.points.slice(0, r.points.length)).toEqual(r.points);
     expect(junctionJoins(TRAFFIC_LANES)).toEqual(junctionJoins(TRAFFIC_LANES));
+  });
+
+  // Mełgiewska's trolleybus lanes ended at the mouths of Rondo Cybulskiego inside the map (plan §6: the wires run round
+  // it), the eastbound one 12 m short of it: the trolleybus off Aleja Andersa and Mełgiewska's own stood there in the
+  // cars' right lane as long as she watched (G-1614). Followed on through each lane merged into, the lines go round it to
+  // the map's edge where OSM hangs the wires: east along Mełgiewska, west into Aleja Andersa (on along Mełgiewska's last
+  // 125 m they stood at the edge in view with its cars, G-1613). The net as the source makes it; the tiles hold the same.
+  it.each([
+    ["Mełgiewska#nabrzeze-0-0.0:t", "Mełgiewska"],
+    ["Mełgiewska#nabrzeze-1-0.10:t", "Aleja Władysława Andersa"],
+  ])("trolleybus lane %s runs on round Rondo Cybulskiego to the map's edge along %s (G-1614)", (lane, street) => {
+    const net = trafficRoutes();
+    let r = net.find((o) => o.id.split(">").includes(lane))!;
+    const seen = new Set<TrafficRoute>();
+    while (r.then && !seen.has(r)) {
+      seen.add(r);
+      r = net[r.then.route]!;
+    }
+    const e = end(r);
+    expect(r.use).toBe("trolley");
+    expect(deepInMap(e.x, e.z), `${r.id} ends at (${e.x.toFixed(1)}; ${e.z.toFixed(1)})`).toBe(false);
+    expect(r.id.split(">").at(-1)!.startsWith(`${street}#`), r.id).toBe(true);
+  });
+
+  // A trolleybus lane along part of its carriageway (round the roundabout, Mełgiewska's 68 m into Aleja Andersa) has its
+  // own trolleybuses by its own length, none on so short a stretch: one counted off the whole street's 190 m crowded the
+  // route it joins (`compose` weighs each lane's density), 4 trolleybuses on its 526 m. Nabrzeże's lines carry the 6
+  // its lanes had before they ran on round Rondo Cybulskiego (G-1614).
+  it("the trolleybus lanes cut short have none of their own, and Nabrzeże's lines as many trolleybuses as before (G-1614)", () => {
+    const own = (id: string) => TRAFFIC_LANES.find((r) => r.id === id)!.vehicles;
+    expect(["Mełgiewska#nabrzeze-0-0.0:t", "Mełgiewska#nabrzeze-0-1.3:t", "Rondo Porucznika Henryka Cybulskiego#nabrzeze-0-0.3:t", "Rondo Porucznika Henryka Cybulskiego#nabrzeze-1-0.6:t"].map(own)).toEqual([0, 0, 0, 0]);
+    const lines = trafficRoutes().filter((r) => r.use === "trolley" && r.id.includes("#nabrzeze-"));
+    expect(lines.reduce((n, r) => n + r.vehicles, 0), lines.map((r) => `${r.id}: ${r.vehicles}`).join("; ")).toBe(6);
+  });
+
+  // The eastbound trolleybus lane began at the map's edge, 108 m along Mełgiewska west of Aleja Andersa, where OSM hangs no
+  // wire (w172992308, w849891711), and its own trolleybus came in there (G-1630, T-429). It begins where Andersa's line
+  // comes onto Mełgiewska: the line comes in down Andersa alone.
+  it("the eastbound trolleybus line comes onto Mełgiewska from Aleja Andersa, none along Mełgiewska west of it (G-1630)", () => {
+    const lane = TRAFFIC_LANES.find((r) => r.id === "Mełgiewska#nabrzeze-0-0.0:t")!;
+    const andersa = end(TRAFFIC_LANES.find((r) => r.id === "Aleja Władysława Andersa#nabrzeze-0-1.0:t")!);
+    const start = pointAt(lane.points, 0);
+    expect(Math.hypot(start.x - andersa.x, start.z - andersa.z), `starts at (${start.x.toFixed(1)}; ${start.z.toFixed(1)})`).toBeLessThan(3);
+    const line = trafficRoutes().find((r) => r.id.split(">").includes(lane.id))!;
+    expect(line.id.split(">")[0]!.startsWith("Aleja Władysława Andersa#"), line.id).toBe(true);
   });
 });

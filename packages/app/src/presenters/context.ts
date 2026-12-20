@@ -1,10 +1,14 @@
-import type { AudioPort, DomainEvents, EntityId, EventBus, MetroStationId, RenderPort } from "@seki/core";
+import type { AudioPort, DomainEvents, EntityId, EventBus, MetroStationId, RenderPort, Vec3 } from "@seki/core";
 import { type Toast, type UiStore, dismissToast, expireToast, pushToast } from "@seki/ui";
 
 export const TOAST_MS = 4500;
 
 export interface PresenterHooks {
   playerId(): EntityId | null;
+  /** The car she drives now (ADR-0130 §5: a wreck's engine heard dying is hers only); none without. */
+  drivingId?(): EntityId | null;
+  /** Where she is now: another's crash is heard only near her (G-1827); every crash heard without. */
+  playerAt?(): Vec3 | null;
   /** Seconds of play so far (the sim's steps): reaction toasts keep a quiet gap in it; none without. */
   playSeconds?(): number;
   /** A conversation opened; a shopkeeper's too, whose shop is one of its lines (ADR-0101, 13.12). */

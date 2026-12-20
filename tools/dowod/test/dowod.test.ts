@@ -38,7 +38,7 @@ const TIMEOUT = report([file("t/a.test.ts", "failed", [["a > slow", "failed", "E
 describe("the mutation file", () => {
   it("reads a mutation with the file's tests and the defaults", () => {
     const r = parseSpec({ opis: "d", testy: ["t/a.test.ts"], mutacje: [{ plik: "src/a.ts", tekst: "x", zamiana: "y" }] });
-    expect(r).toEqual({ spec: { description: "d", mutations: [{ name: "#1", file: "src/a.ts", text: "x", replacement: "y", tests: ["t/a.test.ts"], expected: "pada" }] } });
+    expect(r).toEqual({ spec: { description: "d", mutations: [{ name: "#1", file: "src/a.ts", text: "x", replacement: "y", tests: ["t/a.test.ts"], expected: "pada" }], tests: ["t/a.test.ts"] } });
   });
 
   it("lists every error at once", () => {
@@ -325,7 +325,7 @@ describe("the options", () => {
     expect(parseDowodArgs(["t/a.test.ts", "t/b.test.ts", "--files", "a.ts", "b.ts,c.ts", "--base", "main~1"])).toEqual({
       tests: ["t/a.test.ts", "t/b.test.ts"], files: ["a.ts", "b.ts", "c.ts"], base: "main~1", out: null, ref: "HEAD", timeoutS: TIMEOUT_DEFAULT_S, noLock: false,
     });
-    expect(parseMutateArgs(["m.json", "--only=a,b", "--no-baseline", "--out", "o", "--timeout", "60"])).toEqual({ spec: "m.json", only: ["a", "b"], baseline: false, out: "o", ref: "HEAD", timeoutS: 60, noLock: false });
+    expect(parseMutateArgs(["m.json", "--only=a,b", "--no-baseline", "--out", "o", "--timeout", "60"])).toEqual({ spec: "m.json", only: ["a", "b"], baseline: false, out: "o", ref: "HEAD", timeoutS: 60, noLock: false, auto: null });
   });
 
   it("refuses a wrong call", () => {

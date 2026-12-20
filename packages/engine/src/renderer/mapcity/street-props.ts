@@ -129,18 +129,30 @@ export class StreetProps {
   /** The props file has loaded (ADR-0063): the detailed blocks and the halos are made again with its poles and dogs. */
   setProps(props: CityProps): void {
     this.poles.setProps(props);
+    this.forgetNear();
     for (const b of this.blocks.values()) {
-      b.near?.dispose(false, false);
-      b.near = null;
-      b.baked = false;
-      b.job = null;
-      b.lod = null;
       // The far poles too, enabled again by the next update's band.
       b.far?.dispose(false, false);
       b.far = null;
       buildFar(this.bake, b);
     }
     this.halos.build(this.blocks, this.poles);
+  }
+
+  /**
+   * The blocks' detailed meshes go, baked again for those the camera comes near; the pieces and the far meshes stay.
+   * A block keeps its detail once baked till it changes or leaves, and a clear (new game, load) that keeps the
+   * furniture (G-1121) would keep the detail of every block the title and the game before ever came near.
+   */
+  forgetNear(): void {
+    for (const b of this.blocks.values()) {
+      b.near?.dispose(false, false);
+      b.near = null;
+      b.baked = false;
+      b.job = null;
+      b.layout = null;
+      b.lod = null;
+    }
   }
 
   /** Furniture standing up within `r` of (x, z), for the awnings of the facades (ADR-0058). */
@@ -192,8 +204,11 @@ export class StreetProps {
     return changed;
   }
 
-  /** Bands of the blocks from the camera, the detailed meshes they need, the halos' look. */
-  update(eye: Vec3): void {
+  /**
+   * Bands of the blocks from the camera, the detailed meshes they need, the halos' look. `whole` (a game stepped by hand):
+   * every block due bakes in this frame, not in the frame's slice.
+   */
+  update(eye: Vec3, whole = false): void {
     const now = this.now();
     const frame = this.lastUpdate === null ? 0 : now - this.lastUpdate;
     this.lastUpdate = now;
@@ -204,7 +219,7 @@ export class StreetProps {
       block.band = blockBand(d, this.lod, block.band);
       if (!block.baked && (block.band === "near" || d < this.lod.medium + PREFETCH)) due.push({ block, d, near: block.band === "near" });
     }
-    this.bakeDue(due, frameSlice(frame));
+    this.bakeDue(due, whole ? Infinity : frameSlice(frame));
     let waiting = 0;
     const drawn: Record<string, number> = {};
     for (const block of this.blocks.values()) {
@@ -219,6 +234,25 @@ export class StreetProps {
     this.halos.show(eye);
     this.waitingBlocks = waiting;
     this.drawn = drawn;
+  }
+
+  /**
+   * The blocks as the camera at `eye` would have baked them from scratch (G-1599, `MapCity.forgetDetail`): the detailed
+   * meshes of those it would not bake go, those kept draw their tiles coarse till the next update reads the camera, and
+   * no block is near or far by the margin of one that was.
+   */
+  forgetDetail(eye: Vec3): void {
+    for (const block of this.blocks.values()) {
+      block.band = "off";
+      block.lod?.show({ x: Infinity, z: Infinity });
+      if (distance(eye, block.bounds) < this.lod.medium + PREFETCH) continue;
+      block.near?.dispose(false, false);
+      block.near = null;
+      block.baked = false;
+      block.job = null;
+      block.layout = null;
+      block.lod = null;
+    }
   }
 
   /** The interior mode (ADR-0082 §3.8): the blocks clear of `keep` off till the next update. */

@@ -1,0 +1,18 @@
+{
+  "opis": "G-1786: taranowanie patrolu wymaga jej własnej prędkości w stronę patrolu i prędkości zbliżania powyżej RAM_SPEED (4 m/s)",
+  "testy": ["packages/sim/test/police-ram-floor.test.ts", "packages/sim/test/police-ram.test.ts"],
+  "mutacje": [
+    { "nazwa": "bez warunku własnej prędkości", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "if (own <= RAM_SPEED || own -", "zamiana": "if (own -", "oczekiwanie": "pada" },
+    { "nazwa": "RAM_SPEED w dół x0,5", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "export const RAM_SPEED = 4;", "zamiana": "export const RAM_SPEED = 2;", "oczekiwanie": "pada" },
+    { "nazwa": "RAM_SPEED w górę x3", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "export const RAM_SPEED = 4;", "zamiana": "export const RAM_SPEED = 12;", "oczekiwanie": "pada" },
+    { "nazwa": "próg własnej prędkości w dół x0,5", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "if (own <= RAM_SPEED ||", "zamiana": "if (own <= RAM_SPEED * 0.5 ||", "oczekiwanie": "pada" },
+    { "nazwa": "próg własnej prędkości w górę x3", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "if (own <= RAM_SPEED ||", "zamiana": "if (own <= RAM_SPEED * 3 ||", "oczekiwanie": "pada" },
+    { "nazwa": "bez warunku prędkości zbliżania", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": " || own - (px * dx + pz * dz) / d <= RAM_SPEED) return;", "zamiana": ") return;", "oczekiwanie": "pada" }
+  ]
+}

@@ -161,11 +161,24 @@ describe("barriers of the map (ADR-0077 point 4)", () => {
     const out = worldBarriers({ nodes: new Map(), ways: new Map(), relations: new Map() }, [], [yard], cutsNone);
     expect(out).toHaveLength(1);
     expect(out[0]!.line).toHaveLength(5);
-    const west = chunkBarriers(out, { minX: -5, minZ: -5, maxX: 5, maxZ: 15 });
+    const west = chunkBarriers(out, { minX: -5, minZ: -5, maxX: 5, maxZ: 15 }, [{ minX: -5, minZ: -5, maxX: 15, maxZ: 15 }]);
     expect(west.map((b) => b.line)).toEqual([
       [0, 0, 5, 0],
       [5, 10, 0, 10, 0, 0],
     ]);
     expect(west.every((b) => b.kind === "hedge" && b.height === 1.2)).toBe(true);
+  });
+
+  it("cut an opening at the map's edge, not at a chunk's or a district's inside it (G-1555)", () => {
+    const { data, lines } = mapOf([{ ...fence, pts: [[0, 0], [10, 0], [20, 0]], nodeTags: { 1: { barrier: "gate", width: "3" } } }]);
+    const out = worldBarriers(data, lines, [], cutsNone);
+    const chunk = { minX: -5, minZ: -5, maxX: 10.5, maxZ: 5 };
+    const gateIn = (map: { minX: number; minZ: number; maxX: number; maxZ: number }[]) => chunkBarriers(out, chunk, map).find((b) => b.kind === "gate")!.line;
+    // The map ends 1 m past the gate's centre (Chopina's west edge, n4396149267): its far post stands on the edge.
+    expect(gateIn([chunk])).toEqual([8.5, 0, 10.5, 0]);
+    // Another district beyond: the opening whole in the chunk of its centre, as before.
+    expect(gateIn([chunk, { minX: 10.5, minZ: -5, maxX: 30, maxZ: 5 }])).toEqual([8.5, 0, 11.5, 0]);
+    // The fence ends on the map's edge too.
+    expect(chunkBarriers(out, chunk, [chunk]).filter((b) => b.kind === "fence").every((b) => b.line.every((v, i) => i % 2 === 1 || v <= 10.5))).toBe(true);
   });
 });

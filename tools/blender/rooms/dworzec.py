@@ -22,7 +22,7 @@ def kiku():
     m = Model('rd-dw-kiku')
     for x in (-0.35, 0.35):
         for z in (-0.25, 0.25):
-            m.tube((x, 0.0, z), (x * 0.9, TOP - 0.02, z * 0.9), 0.012, 'metal', seg=6)
+            m.leg((x, 0.0, z), (x * 0.9, TOP - 0.02, z * 0.9), 0.012, 'metal', seg=6)
     m.box(-0.42, 0.42, TOP - 0.02, TOP, -0.32, 0.32, 'fabric-magenta', bevel=0.005)
     for s in (-1, 1):
         m.box(-0.42, 0.42, 0.12, TOP - 0.01, s * 0.32 - 0.004, s * 0.32 + 0.004, 'fabric-magenta')
@@ -45,7 +45,7 @@ def kiku():
     m.box(-0.17, -0.13, TOP + 0.015, TOP + 0.017, 0.25, 0.27, 'neon-green')
     for z, role in ((-0.75, 'dark'), (0.75, 'fabric-teal')):
         for x in (-0.15, 0.15):
-            m.tube((x, 0.0, z - 0.12), (-x, 0.45, z + 0.12), 0.01, 'metal', seg=5)
+            m.leg((x, 0.0, z - 0.12), (-x, 0.45, z + 0.12), 0.01, 'metal', seg=5)
         m.box(-0.18, 0.18, 0.45, 0.48, z - 0.15, z + 0.15, role)
     return m
 

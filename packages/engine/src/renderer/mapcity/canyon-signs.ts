@@ -1,6 +1,6 @@
 import { prng } from "../city-kit-data";
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
-import { type Span, spanBillboard } from "./canyon-plan";
+import { BILLBOARD_DEPTH, type Span, spanBillboard } from "./canyon-plan";
 import { type FacadeFrame, type Wall } from "./facade-frame";
 import { hushed, hushedOnWall } from "./remembrance-clear";
 import { MAP_SIGN_KIND } from "./sign-plan";
@@ -43,22 +43,35 @@ const UV_MIRROR: readonly [Uv, Uv, Uv, Uv] = [
   [1, 1],
 ];
 
-/** An upright quad centred at c, spanning `w` along `side` and `h` up, both faces readable. */
-const twoFaced = (sink: MeshSink, c: Vec, side: { x: number; z: number }, w: number, h: number, color: Rgba, uv2: Uv): void => {
-  const p = (s: number, t: number): Vec => ({ x: c.x + side.x * s * (w / 2), y: c.y + t * (h / 2), z: c.z + side.z * s * (w / 2) });
-  const corners = [p(-1, -1), p(1, -1), p(1, 1), p(-1, 1)] as const;
+/**
+ * An upright quad centred at c, spanning `w` along `side` and `h` up, both faces readable; each
+ * face `off` metres out its own way (in front of a frame that thick in between).
+ */
+const twoFaced = (sink: MeshSink, c: Vec, side: { x: number; z: number }, w: number, h: number, color: Rgba, uv2: Uv, off = 0): void => {
   const n = { x: -side.z, y: 0, z: side.x };
+  const corners = (k: number) => {
+    const p = (s: number, t: number): Vec => ({ x: c.x + side.x * s * (w / 2) + n.x * k, y: c.y + t * (h / 2), z: c.z + side.z * s * (w / 2) + n.z * k });
+    return [p(-1, -1), p(1, -1), p(1, 1), p(-1, 1)] as const;
+  };
   // Seen from the side `n` points to, `side` runs to the left: that face reads its UVs mirrored.
-  quadUv(sink, corners, n, color, UV_MIRROR, uv2);
-  quadUv(sink, corners, { x: -n.x, y: 0, z: -n.z }, color, UV, uv2);
+  quadUv(sink, corners(off), n, color, UV_MIRROR, uv2);
+  quadUv(sink, corners(-off), { x: -n.x, y: 0, z: -n.z }, color, UV, uv2);
 };
+
+/**
+ * How far a billboard's ad stands proud of its dark frame (m): in front of it, not in it (G-1824).
+ * The depth buffer (24 bits, near plane 0.04 m) steps about 1.5 cm at 100 m and 6 cm at 200 m, so
+ * 2 cm shimmered from across a square; the map's flat signs stand 0.1–0.8 m off their walls.
+ */
+export const AD_PROUD = 0.08;
 
 /** A billboard's two faces and, unless lite, its beam of light down to the street. */
 const billboard = (sink: MeshSink, s: Span, lite: boolean): void => {
   const bb = spanBillboard(s);
   if (!bb) return;
   const side = { x: -bb.n.z, z: bb.n.x };
-  twoFaced(sink, bb.c, side, bb.w, bb.h, tint(bb.color, 1), [bb.cell, MAP_SIGN_KIND.ad]);
+  // The frame (`billboardFrame`) is a box through the same middle: a face there was inside it, black (G-1824).
+  twoFaced(sink, bb.c, side, bb.w, bb.h, tint(bb.color, 1), [bb.cell, MAP_SIGN_KIND.ad], BILLBOARD_DEPTH / 2 + AD_PROUD);
   if (lite) return;
   // The beam: a trapezoid under the board, widening to the street, brightest at the board.
   const top = bb.c.y - bb.h / 2;

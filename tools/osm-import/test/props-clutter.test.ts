@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CLUTTER, CLUTTER_SHAPES } from "../../../packages/core/src/world/clutter.ts";
-import { CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, LUBLIN_PROP_TABLE, NABRZEZE_CHUNKS, PODWALE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
+import { CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, LUBLIN_PROP_TABLE, NABRZEZE_CHUNKS, NIECALA_CHUNKS, PODWALE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS, CHOPINA_CHUNKS } from "../src/tile-tables.ts";
 import { backMix } from "../src/props-clutter.ts";
 import { nearStreet } from "../src/props-streets.ts";
 import { Site } from "../src/props-site.ts";
@@ -11,7 +11,7 @@ import { Site } from "../src/props-site.ts";
  * are set into the banks' walls; the mix behind a venue follows its name's hash alone.
  */
 
-const CHUNKS = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS, ...CZECHOWKA_CHUNKS, ...PODWALE_CHUNKS];
+const CHUNKS = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS, ...CZECHOWKA_CHUNKS, ...PODWALE_CHUNKS, ...NIECALA_CHUNKS, ...CHOPINA_CHUNKS];
 const site = new Site(CHUNKS);
 const N = CLUTTER_SHAPES.length;
 

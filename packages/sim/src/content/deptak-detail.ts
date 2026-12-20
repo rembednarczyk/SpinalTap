@@ -3,8 +3,9 @@ import type { StaticProp } from "./builders";
 import { KOI_DOOR } from "./interiors";
 import { furnitureProps, turnLocal } from "./lublin/furniture";
 import { againstWall } from "./lublin/places";
-import { groundY } from "./lublin/terrain";
+import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyFields } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * The deptak of Krakowskie Przedmieście in M0 after its card (`docs/lokacje/deptak-krakowskie.md`, ADR-0102 point 5).
@@ -47,6 +48,8 @@ const model = (key: string, w: { readonly at: { readonly x: number; readonly z: 
   yaw: w.yaw,
   variant: roomDetailShape(key),
 });
+/** A model only drawn at a front's foot, no solid under it, on the drawn paving over the ground, where it sat (G-1492). */
+const laid = (key: string, w: { readonly at: { readonly x: number; readonly z: number }; readonly yaw: number }): StreetPropItem => ({ ...model(key, w), y: surfaceY(w.at.x, w.at.z) });
 
 /** The lantern over Koi's door (hung 1 m lower than on a house's front, over the door) and Nobu's bench. */
 export const DEPTAK_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [
@@ -68,10 +71,11 @@ const counterSolid = (): StaticProp => ({
 export const DEPTAK_SOLIDS: readonly StaticProp[] = lazyArray(() => [counterSolid(), ...furnitureProps(DEPTAK_FURNITURE)]);
 
 /** The deptak's models (`tools/blender/rooms/deptak.py`) and furniture, in the order of the card. */
-export const DEPTAK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
-  model("rd-dp-bar", KOI_COUNTER),
-  model("rd-dp-koi-door", front(KOI_DOOR.at.x - 2.4, KOI_DOOR.at.z + 0.5)),
-  model("rd-dp-ramen", RAMEN_FRONT),
-  model("rd-dp-ume", UME_GATE),
+export const DEPTAK_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
+  // Over its solid, which nothing stands on: the stools and the foot rail on the paving, as the drinker at it (G-1509).
+  laid("rd-dp-bar", KOI_COUNTER),
+  laid("rd-dp-koi-door", front(KOI_DOOR.at.x - 2.4, KOI_DOOR.at.z + 0.5)),
+  laid("rd-dp-ramen", RAMEN_FRONT),
+  laid("rd-dp-ume", UME_GATE),
   ...DEPTAK_FURNITURE,
-]);
+]));

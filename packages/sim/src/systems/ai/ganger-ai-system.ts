@@ -16,7 +16,8 @@ import { GANGER_TREE } from "./ganger-tree";
 import { routePose } from "./route";
 import { GANGER_SPEED, GangerWalk } from "./ganger-walk";
 import { advanceChasePlans } from "./chase-plan";
-import { attack, faceTowards } from "./ganger-fight";
+import { MELEE_REACH_Y, attack, faceTowards } from "./ganger-fight";
+import { punchesBareHanded } from "../../world/bare-fists";
 import { burstShot, sidestep } from "./ganger-tactic";
 import { spreadOut, takeToken } from "./ganger-tokens";
 import { easeCover, fightFromCover, holdsCover, offBalance, seekCover } from "./ganger-cover";
@@ -44,8 +45,6 @@ export { MELEE_REST } from "./ganger-fight";
 export const BARK_RANGE = 25;
 export const BARK_GAP = 6;
 
-/** A melee fighter reaches no higher or lower than this (a brawler under the footbridge cannot hit it). */
-const MELEE_REACH_Y = 1.2;
 /** A guard on watch sweeps this far either side of its post's facing, once per `WATCH_PERIOD` seconds. */
 export const WATCH_SWEEP = 0.7;
 const WATCH_PERIOD = 8;
@@ -148,7 +147,9 @@ class GangerAgent {
     const gunner = !!self && !!this.ctx && keepOff !== undefined && !self.combatant?.stats?.melee;
     const fires = !gunner || takeToken(this.ctx!, self!, seen.player.position);
     const state = attack(this, seen.player, fires);
-    if (gunner && self && this.ctx && keepOff !== undefined) {
+    // A blow of its fists under way, its gun empty (ADR-0125 stage 4a): it stands through it.
+    const punching = !!self && punchesBareHanded(self) && self.melee?.phase !== "idle";
+    if (gunner && self && this.ctx && keepOff !== undefined && !punching) {
       if ((self.combatant?.loaded ?? 0) < loaded) burstShot(this.ctx, self);
       const reloading = (self.combatant?.reloading ?? 0) > 0;
       if (reloading && !this.wasReloading) this.bark("reload");

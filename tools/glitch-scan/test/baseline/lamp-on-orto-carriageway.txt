@@ -1,4 +1,16 @@
 # lamp-on-orto-carriageway: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-0-0 -388,-262
+chopina-0-0 -419,-237
+chopina-0-0 -437,-236
+chopina-0-0 -399,-147
+chopina-0-0 -434,-83
+chopina-0-0 -389,-81
+chopina-0-0 -453,-55
+chopina-0-1 -369,59
+chopina-1-0 -334,-77
+chopina-1-0 -303,-75
+chopina-1-1 -348,31
+chopina-1-1 -309,66
 krakowskie-0-0 -187,-243
 krakowskie-0-0 -8,-192
 krakowskie-0-0 5,-86
@@ -39,6 +51,10 @@ krakowskie-2-0 274,-24
 krakowskie-2-1 249,-7
 nabrzeze-1-1 2681,297
 nabrzeze-1-1 2664,308
+niecala-0-0 -91,330
+niecala-0-0 -185,345
+niecala-1-0 79,281
+niecala-1-0 94,339
 podwale-0-0 882,-130
 podwale-0-0 780,-47
 podwale-0-1 766,-20

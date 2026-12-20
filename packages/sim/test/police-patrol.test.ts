@@ -228,37 +228,52 @@ describe("Tessen's patrol cars on their beats (ADR-0116 stage 4)", () => {
     expect(p.vehicle.panic).toBeNull();
   });
 
-  it("the traffic keeps its gap behind a patrol keeping behind her, and nobody takes a patrol car (median of three seeds)", () => {
-    // Seeds whose patrol comes onto the street within a few seconds (with 7 a car of the lane beside keeps it off for 16 s).
-    const gaps = [3, 5, 9].map((seed) => {
-      const sim = game(-30, seed);
-      const p = before(sim, TURYSTYCZNA, 30);
-      let least = Infinity;
-      let queued = 0;
-      // Six seconds of its keeping behind her: the car behind it comes up and queues within three.
-      for (let i = 0, kept = 0; i < 900 && kept < 360; i++) {
-        sim.step();
-        if (!(p.vehicle.patrol!.follow > 0)) continue;
-        kept++;
-        for (const v of vehicles(sim)) {
-          if (v === p || v.vehicle.route !== p.vehicle.route || v.vehicle.s > p.vehicle.s || p.vehicle.s - v.vehicle.s > 40) continue;
-          least = Math.min(least, p.vehicle.s - v.vehicle.s - p.vehicle.half.l - v.vehicle.half.l);
-          if (v.vehicle.v < 0.1) queued++;
-        }
-        // Standing, its crew in it: she by its side takes no car of it.
-        if (p.vehicle.v > 0.1) continue;
-        const [tx, tz] = [Math.sin(p.yaw), Math.cos(p.yaw)];
-        const side = { ...p.position, x: p.position.x + tz * (p.vehicle.half.w + 0.5), z: p.position.z - tx * (p.vehicle.half.w + 0.5) };
-        expect(carToTake({ world: sim.world } as SimContext, { ...sim.player()!, position: side })).not.toBe(p);
+  /** Seeds whose Turystyczna patrol comes onto the street within a few seconds (with 7 a car of the lane beside keeps it off for 16 s). */
+  const SEEDS = [3, 5, 9];
+
+  /**
+   * Six seconds of the patrol keeping behind her in `seed`'s game: the least gap of the traffic behind it on its lane
+   * and the steps a car of it stood queued (the car behind it comes up and queues within three). Standing, its crew in
+   * it: she by its side takes no car of it.
+   */
+  const keptBehind = (seed: number): { least: number; queued: number } => {
+    const sim = game(-30, seed);
+    const p = before(sim, TURYSTYCZNA, 30);
+    let least = Infinity;
+    let queued = 0;
+    for (let i = 0, kept = 0; i < 900 && kept < 360; i++) {
+      sim.step();
+      if (!(p.vehicle.patrol!.follow > 0)) continue;
+      kept++;
+      for (const v of vehicles(sim)) {
+        if (v === p || v.vehicle.route !== p.vehicle.route || v.vehicle.s > p.vehicle.s || p.vehicle.s - v.vehicle.s > 40) continue;
+        least = Math.min(least, p.vehicle.s - v.vehicle.s - p.vehicle.half.l - v.vehicle.half.l);
+        if (v.vehicle.v < 0.1) queued++;
       }
-      expect(queued, `seed ${seed}`).toBeGreaterThan(0);
-      return least;
-    });
-    expect(median(gaps)).toBeGreaterThanOrEqual(1.5);
+      if (p.vehicle.v > 0.1) continue;
+      const [tx, tz] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+      const side = { ...p.position, x: p.position.x + tz * (p.vehicle.half.w + 0.5), z: p.position.z - tx * (p.vehicle.half.w + 0.5) };
+      expect(carToTake({ world: sim.world } as SimContext, { ...sim.player()!, position: side })).not.toBe(p);
+    }
+    return { least, queued };
+  };
+  // One test a seed and the median after them (G-1845): the three seeds in one test took 14.7-15.8 s on CI's AMD EPYC
+  // 7763 runners (20.12), up to 75% of the 20 s limit, before stage 6f as after it: 1650 steps of the full traffic. Each
+  // seed's run is kept for the median; a test run alone (`-t`) runs the seeds it lacks itself.
+  const runs = new Map<number, { least: number; queued: number }>();
+  const runOf = (seed: number): { least: number; queued: number } => {
+    let r = runs.get(seed);
+    if (!r) runs.set(seed, (r = keptBehind(seed)));
+    return r;
+  };
+
+  it.each(SEEDS)("the traffic queues behind a patrol keeping behind her, and nobody takes a patrol car (seed %i)", (seed) => {
+    expect(runOf(seed).queued).toBeGreaterThan(0);
   });
 
-  /** Seeds whose Turystyczna patrol comes onto the street within a few seconds (the test of the gap above). */
-  const SEEDS = [3, 5, 9];
+  it("the traffic keeps its gap behind a patrol keeping behind her (median of seeds 3, 5, 9)", () => {
+    expect(median(SEEDS.map(runOf).map((r) => r.least))).toBeGreaterThanOrEqual(1.5);
+  });
 
   it("drives its beat with the traffic off: it comes onto the street and on along its lane (G-1147, median of three seeds)", () => {
     // The density of the traffic is a setting of the graphics; Tessen's patrols are the game's (decision of 6.12).

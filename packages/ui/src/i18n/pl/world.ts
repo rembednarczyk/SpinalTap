@@ -209,6 +209,7 @@ export const plWorld = {
   "scan.enemy.hebi_lookout": "Czujka Hebi",
   "scan.enemy.hebi_enforcer": "Egzekutor Hebi",
   "scan.enemy.hebi_brawler": "Zabijaka Hebi",
+  "scan.enemy.hebi_thug": "Osiłek Hebi",
   "scan.enemy.kagami_cleaner": "Czyściciel Kagami",
   "scan.enemy.tessen_guard": "Strażnik Tessen",
   "scan.enemy.tessen_sniper": "Snajper Tessen",

@@ -8,7 +8,7 @@ Zanim otworzysz źródło narzędzia: `pnpm narzedzia` (lista z opisem w jednej 
 sekcja ADR-u: `pnpm adr <numer> <etap|nagłówek>`. Nowy skrypt w `package.json` dostaje `--help` w tym formacie
 (pierwsza linia: co robi; `Użycie:` albo `Składnia:`, `Wejście:`, `Wyjście:`, `Kody:`; 5–15 niepustych linii) albo powód w `tools/narzedzia/src/lista.ts`.
 
-Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:waterways`, `gugik:stops`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
+Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typecheck`, `lint`, `depcheck`, `test`, `test:coverage`, `test:e2e`, `ci`, `artifact`, `osm:fetch`, `osm:build`, `osm:preview`, `osm:props`, `osm:hydrants`, `osm:entrances`, `osm:trees`, `gugik:fetch`, `gugik:extract`, `gugik:roads`, `gugik:drzewa`, `gugik:waterways`, `gugik:stops`, `gugik:report`, `gugik:nmpt`, `rooms:write`, `map:bake:terrain`, `map:bake`, `scan:update`.
 
 ## Lista
 
@@ -50,7 +50,11 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm ci:wait`: pnpm ci:wait: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
 - `pnpm status`: pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
 - `pnpm registry-commit`: Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkiestratora.
-- `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum jego glitchy w gałęzi rejestru i lista PR-ów do odświeżenia main (ADR-0122 P24).
+- `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
+- `pnpm round`: pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI na main, padnięte joby i testy).
+- `pnpm night`: pnpm night: tryb nocny orkiestratora (19.12): blok zasad nocy w pliku stanu i dziennik nocy do podsumowania.
+- `pnpm board`: pnpm board: tablica kanban orkiestratora liczona z rejestru (Artifact, ArtifactData batch), reguła 19.12.
+- `pnpm state`: pnpm state: podmienia w pliku stanu orkiestratora linie „- PR-y (…)” i „- Agenci (…)”, dopisuje do dziennika stanu
 - `pnpm car:probe`: Sondy fizyki auta (rodziny przypadków) na bieżącym drzewie i refie, z werdyktem REGRESJA (ADR-0122 P2).
 - `pnpm seki-cache`: pnpm seki-cache: pokazuje pamięć wyników ciężkich narzędzi (car:probe, reach:equal i lublin:pomiary, hashes:check) i ją czyści.
 - `pnpm mutate`: Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
@@ -80,7 +84,7 @@ Wejście: pliki speców (bez nich błąd; pełny zestaw to --all, zwykle robota 
 Wyjście: bez --out wyjście Playwrighta; z --out tabela podsumowania na stdout, werdykt w ostatniej linii.
 
 Kody: kod Playwrighta (0 zielone, 1 padnięte testy); 2 zły argument; 3 E2E_PORT zajęty przez cudzy serwer;
-  z --bg 0, gdy bieg ruszył (wynik w e2e.json, pole exitCode).
+  4 packages/app/dist starszy niż kod albo brak go (najpierw pnpm build); z --bg 0, gdy bieg ruszył (wynik w e2e.json).
 ```
 
 ## pnpm tables:check
@@ -226,8 +230,14 @@ Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40
 Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
   (także plików importowanych z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem
   hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
-  cudzysłowie) osiągalne także przez huby, a dla zmienionego assetu (public/, data/, .glb, .ogg...) pliki,
-  które go nazywają (testy, narzędzia, pomocnicy testów; G-1556), najbliższe najpierw, do --max i wszystkie złote.
+  cudzysłowie) osiągalne także przez huby, a dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
+  rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (testy, narzędzia, pomocnicy testów;
+  sama nazwa tylko w public/, data/, przy .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566),
+  a dla zdarzenia domeny, które zmieniony plik emituje albo którego wpis w DomainEvents różni się od
+  bazy, testy podające jego nazwę w napisie i testy jego słuchaczy, krok za importerami (G-1721; zdarzenie
+  nazwane w ponad --hub testach pominięte jak hub), a dla modułu, który importuje jedno źródło (pomocnik
+  systemu), testy podające nazwy zdarzeń tego źródła, za testami importów (G-1744), najbliższe najpierw,
+  do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
@@ -429,10 +439,12 @@ Użycie: python3 -I tools/rejestry/rej.py <polecenie> … (pnpm rej:index = pole
   show ID [--pola status,klucze]   sam wpis G-NNN (rejestr i archiwum), T-NNN albo B-N, z numerami linii
   g-new, g-keys, g-status, g-note, g-archive, g-sieve, t-new, t-append, b-append, replace, normalize:
                                    zapisy rejestru, składnia w nagłówku rej.py
+  g-dup [--dni 3]                  numery G i T z różnymi tytułami w gałęziach origin/* z 3 dni (G-1822)
+Numer g-new i t-new: najwyższy z bieżących plików i gałęzi origin/* + 1, tak świeży jak ostatni git fetch.
 Wejście: docs/glitches.md, docs/glitches-archiwum.md, docs/topografia.md, docs/backlog.md, docs/decyzje.md
   w bieżącym katalogu (uruchamiaj z katalogu repozytorium).
 Wyjście: jedna linia wyniku zapisu; show: „ID plik:od-do”, potem „linia: treść”.
-Kody: 0 gotowe, 1 brak wpisu (show) albo błąd zapisu, 2 zły argument.
+Kody: 0 gotowe, 1 brak wpisu (show), zdublowany numer (g-dup) albo błąd zapisu, 2 zły argument.
 ```
 
 ## pnpm gates
@@ -465,11 +477,17 @@ Kody: 0 gotowe, 2 brak transkryptu albo zły argument, 3 transkrypt bez tur z us
 
 ```text
 Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
-Użycie: pnpm handoff [--dry-run] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Użycie: pnpm handoff [--dry-run] [--keep-body] [--no-changelog] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
-Wyjście: scalenie origin/main, gdy gałąź go nie ma, indeks rejestrów, push, PR przez gh api; jedna linia
-  „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”. --dry-run robi kroki lokalne, push i POST tylko wypisuje.
-Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba.
+Wyjście: scalenie origin/main, gdy gałąź go nie ma (konflikt tylko w indeksie rejestrów albo mapie
+  packages/app/public/map: wersja main, indeks i map:przelicz w osobnym commicie), indeks rejestrów, push, PR
+  przez gh api; istniejący PR dostaje opis z pliku (PATCH; --keep-body: bez zmiany opisu); wstrzymanie PR-a
+  (pnpm state --hold) zdjęte po pushu; jedna linia „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”.
+  --dry-run robi kroki lokalne, push, POST, PATCH i zdjęcie wstrzymania tylko wypisuje.
+  Zmiana w packages/*/src bez pliku w changelog.d/: ostrzeżenie na stderr i „changelog: BRAK” w wyniku
+  (--no-changelog: zmiana niewidoczna dla gracza, „changelog: pominięty”).
+Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba,
+  7 map:przelicz.
 ```
 
 ## pnpm merge-pr
@@ -477,11 +495,12 @@ Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestr
 ```text
 Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
 Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
-Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main nie ruszył
-  w packages/{sim,engine,app} od bazy, gdy PR je zmienia.
+Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main od bazy nie zmienił
+  plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
   i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
-Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main ruszył w sim/engine/app, 6 API GitHuba.
+Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba,
+  10 PR wstrzymany po NIE PRZYJĘTE (lista ORKIESTRACJA_WSTRZYMANE; zdejmuje pnpm state --release albo handoff).
 ```
 
 ## pnpm ci:wait
@@ -523,7 +542,8 @@ Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkies
 Użycie: pnpm registry-commit [--dry-run] [--stopka <plik>] [--stan <plik>] "<opis>"
 Wejście: worktree gałęzi rejestru (bieżący katalog) ze zmianami rej.py w docs/; stopka atrybucji
   z --stopka albo ORKIESTRACJA_STOPKA.
-Wyjście: docs/rejestry-indeks.md z HEAD, commit „docs(rejestr): <opis>” ze stopką, push z ponowieniem;
+Wyjście: docs/rejestry-indeks.md z HEAD, commit „docs(rejestr): <opis>” ze stopką, push z ponowieniem
+  (odrzucony: raz git pull --no-rebase ze stopką, konflikt cofnięty);
   jedna linia „<sha> G-<n>” z następnym wolnym numerem glitcha. --stan <plik> podmienia w pliku
   „Następny wolny G-NNNN”. --dry-run robi kroki lokalne, push tylko wypisuje.
 Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
@@ -532,14 +552,88 @@ Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
 ## pnpm after-merge
 
 ```text
-Po weryfikacji: scalenie PR-a, archiwum jego glitchy w gałęzi rejestru i lista PR-ów do odświeżenia main (ADR-0122 P24).
-Użycie: pnpm after-merge [--dry-run] [--refresh] [--registry <worktree>] [--map <plik>] [--stopka <plik>]
-  [--stan <plik>] <PR> [<worktree agenta>...] [G-NNN...]
-Wejście: jak merge-pr; G-NNN wymaga --registry (worktree gałęzi rejestru) i stopki (--stopka albo
-  ORKIESTRACJA_STOPKA); --map: linie „PR|worktree|plik-opisu.md” otwartych PR-ów orkiestratora.
-Wyjście: do 10 linii: wynik merge-pr, linia rejestru („<sha> G-<n>”), a gdy scalony PR dotykał packages/,
-  otwarte PR-y z mapy z gotową komendą „pnpm handoff …” (z --refresh: handoff wykonany, jego linia).
-Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh.
+Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
+Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
+  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
+  <PR> [<worktree>...] [G-NNN...]
+Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
+  „Naprawia:”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
+  ORKIESTRACJA_STOPKA); --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
+Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
+  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach, z --board (w trybie nocnym
+  sam, chyba że --no-board) zapisy tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr,
+  --refresh=<lista>: main do PR-ów z listy (pnpm handoff). --dry-run zmienia tylko to, co merge-pr --dry-run.
+Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija wstrzymane), 11 zaległy
+  status: po krokach rejestr ma wpisy „w PR #<PR>”/„w PR (#<PR>” scalonego PR-a (G na stderr; „częściowo …”
+  dozwolone). Błąd: na stderr „zostało: <kroki>”.
+```
+
+## pnpm round
+
+```text
+pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI na main, padnięte joby i testy).
+Składnia: pnpm round [--out <plik>] [--registry <worktree rejestru>]
+Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
+          main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
+Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (decyzja 19.12,
+          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym czerwonym PR-ze padnięte joby (job,
+          run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów z logu (i przekroczenia czasu z joba
+          „Unit test time”), PR-y w toku, wstrzymane („#N wstrzymany: <powód>”; ORKIESTRACJA_WSTRZYMANE, pisze
+          pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out: pełny wynik z blokiem
+          pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze niż 2 h (na stdout tylko
+          < 24 h, ORKIESTRACJA_SWIEZE_H) i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a, potem
+          „zaległe »w PR«”: wpisy „w PR #N”/„w PR (#N”, których PR nie jest otwarty; każda sekcja do 5 linii,
+          reszta liczbą, pełna lista w --out. Niczego nie uruchamia ani nie ponawia.
+Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
+```
+
+## pnpm night
+
+```text
+pnpm night: tryb nocny orkiestratora (19.12): blok zasad nocy w pliku stanu i dziennik nocy do podsumowania.
+Składnia: pnpm night [--state <plik>] [--journal <plik>] --night [--agents N] | --log "<tekst>" | --status | --off
+Wejście:  plik stanu orkiestratora (--state albo NIGHT_STATE, /root/.claude/stan-orkiestratora.md) i dziennik
+          nocy (--journal albo NIGHT_LOG, /root/.claude/noc-dziennik.md); oba poza repo.
+Wyjście:  --night wstawia blok <!-- TRYB-NOCNY --> po pierwszej linii stanu (z linią o tablicy kanban; pnpm
+          after-merge przy włączonym trybie sam bierze --board) i zaczyna dziennik; --log dopisuje
+          „- <czas UTC> <tekst>”; --status: „night: włączony” albo „night: wyłączony”; --off zdejmuje blok,
+          wypisuje dziennik i przenosi go do <dziennik>-<data>.md.
+Kody:     0 gotowe, 1 --log przy wyłączonym trybie, 2 zły argument albo brak pliku stanu.
+```
+
+## pnpm board
+
+```text
+pnpm board: tablica kanban orkiestratora liczona z rejestru (Artifact, ArtifactData batch), reguła 19.12.
+Składnia: pnpm board [--registry <worktree rejestru>] [--state <katalog>] plan | confirm | version DOC=N...
+Wejście:  docs/glitches.md i docs/glitches-archiwum.md z --registry (domyślnie bieżący katalog), otwarte PR-y
+          (pnpm status i gh api, repo z ORKIESTRACJA_REPO albo origin), stan wysłanych paczek w --state
+          (albo BOARD_STATE, /root/.claude/tablica: sent.json, questions.json), poza repo.
+Wyjście:  plan: pliki paczek w <stan>/out, <stan>/plan.json i na stdout „N zapisów w B batch(ach)” z batchami
+          JSON albo „tablica aktualna, nic do zapisu”; confirm po udanym batchu zapisuje wersje i hashe
+          w sent.json; version DOC=N poprawia wersję po odrzuceniu.
+Kody:     0 gotowe, 2 zły argument.
+```
+
+## pnpm state
+
+```text
+pnpm state: podmienia w pliku stanu orkiestratora linie „- PR-y (…)” i „- Agenci (…)”, dopisuje do dziennika stanu
+i prowadzi listę wstrzymanych PR-ów (--hold/--release).
+Składnia: pnpm state [--file <plik>] [--journal-file <plik>] [--holds-file <plik>] [--dry-run] [--prs "<tekst>"]
+          [--agents "<tekst>"] [--journal "<tekst>"] [--hold <PR> "<powód>"] [--release <PR>]
+Wejście:  plik stanu (--file albo ORKIESTRACJA_STAN, /root/.claude/stan-orkiestratora.md) z liniami zaczynającymi
+          się od „- PR-y (” i „- Agenci (”; dziennik (--journal-file albo ORKIESTRACJA_DZIENNIK,
+          /root/.claude/stan-orkiestratora-dziennik.md); lista wstrzymanych PR-ów (--holds-file albo
+          ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt; linie „PR|powód|data”, brak pliku to pusta
+          lista). Co najmniej jedna z --prs, --agents, --journal, --hold, --release.
+Wyjście:  --prs i --agents: pierwsza taka linia staje się „- PR-y (DD.MM HH:MM UTC): <tekst>” (Agenci tak samo),
+          reszta pliku bez zmian; --journal dopisuje „- DD.MM HH:MM <tekst>” na końcu dziennika. Jedna linia
+          na zmianę na stdout; --dry-run tylko ją wypisuje, plików nie rusza. --hold (po NIE PRZYJĘTE) wpisuje
+          albo podmienia „<PR>|<powód>|DD.MM HH:MM UTC”: round go nie poda do scalenia, merge-pr i after-merge
+          odmówią (kod 10); --release go zdejmuje (handoff robi to sam po pushu), brak wpisu to tylko uwaga.
+Kody:     0 gotowe, 2 zły argument, brak pliku albo brak linii do podmiany.
 ```
 
 ## pnpm car:probe
@@ -573,12 +667,17 @@ Kody:     0 gotowe, 2 zły argument.
 ```text
 Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
 Użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]
+  pnpm mutate [<plik-mutacji.json>] --auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20] […]
+  --auto-progi: dokłada stałe liczbowe NAZWA = liczba z plików .ts diffu --base...--ref (bez testów), zmienione
+  albo użyte w zmienionej linii, każdą ×0,5 i ×3 z oczekiwaniem pada (bez tych z pliku); testy: --testy, testy pliku
+  albo powiązane z plikiem stałej i z plikami, które ją importują po nazwie; --lista tylko je wypisuje z testami.
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
   (docs/agenci-kroki/dowod.md); mutacja bez testy bierze testy powiązane z plikiem (tools/test-related);
   liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.
 Wyjście: najpierw przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania;
   mutate.json, mutate.txt i logi w --out (domyślnie reports/mutate). Checkout wołającego nietknięty.
-Kody: 0 każdy wiersz zgodny, 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza mutacja
+  Automatyczna mutacja, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”.
+Kody: 0 każdy wiersz zgodny (także brak kandydatów i --lista), 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza mutacja
   bez wyniku testów (przerwanie z powodem).
 ```
 
@@ -690,7 +789,8 @@ Składa brief agenta ze stałych sekcji (zasady, bramki, oddanie, „nie kończ�
 Składnia: python3 -I tools/brief/brief.py <rola> <pola.json> [--out <plik>]
 Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N tys.”; pola.json (UTF-8):
   wymagane: tytul, zadanie (prefiks plików w scratchpadzie), scratchpad (pełna ścieżka), cel (tekst albo lista);
-  autor i weryfikator: galaz; opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
+  autor i weryfikator: galaz; autor: kolizje (wynik `git merge-tree` gałęzi bazowej z każdym otwartym PR-em,
+  który dotyka tych samych plików, albo „brak”; lekcja 20.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
   pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
   Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
 Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).

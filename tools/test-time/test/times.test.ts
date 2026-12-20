@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareTimes, isSlower, mergeTimes, summary, warnings, type Times } from "../src/times.ts";
+import { compareTimes, filePace, isSlower, mergeTimes, summary, warnings, type Times, type TimesFile } from "../src/times.ts";
 
 /** Time gate of the unit tests (ADR-0046): fixed times in, warnings out, no clock. */
 
@@ -61,5 +61,54 @@ describe("unit test time gate (ADR-0046)", () => {
 
   it("merges the shards into one set", () => {
     expect(mergeTimes([{ files: { "a.test.ts": t(1) } }, { files: { "b.test.ts": t(2) } }])).toEqual({ "a.test.ts": t(1), "b.test.ts": t(2) });
+  });
+
+  // G-1782: #1923, a change of engine alone, ran two shards on AMD EPYC 7763s, about 1.72 times as
+  // slow as main's runners, and 156 files of sim and tools were "slower than main" by +50..+124%.
+  describe("each shard against main at the pace of its runner (G-1782)", () => {
+    const names = Array.from({ length: 20 }, (_, i) => `s${String(i).padStart(2, "0")}.test.ts`);
+    const base: Times = { ...Object.fromEntries(names.map((f) => [f, t(4000)])), "slow.test.ts": t(4000), "mid.test.ts": t(2000), "small.test.ts": t(500) };
+    /** A shard of the 20 files on a runner `pace` times as slow as main's, with `extra` files as they ran there. */
+    const shard = (pace: number, extra: Times, cpu?: string): TimesFile => ({
+      files: { ...Object.fromEntries(names.map((f) => [f, t(4000 * pace)])), ...extra },
+      ...(cpu ? { cpu } : {}),
+    });
+    const run = (...shards: TimesFile[]) => compareTimes(base, mergeTimes(shards), shards);
+
+    it("warns of no file of a shard whose whole runner is slower", () => {
+      const c = run(shard(1.72, {}, "AMD EPYC 7763 64-Core Processor"));
+      expect(c.slower).toEqual([]);
+      expect(c.shards).toEqual([{ cpu: "AMD EPYC 7763 64-Core Processor", pace: 1.72 }]);
+      expect(summary(c, "main run 42")).toContain("1: 1.72 (AMD EPYC 7763 64-Core Processor)");
+    });
+
+    it("warns of one file over 50% and 2 s slower than main at its shard's pace, not of one just under", () => {
+      // main 4.0 s at pace 1.72: 6.88 s; the limit is 1.5 times that, 10.32 s.
+      const over = run(shard(1.72, { "slow.test.ts": t(10_400) }));
+      expect(over.slower.map((x) => [x.file, x.pace])).toEqual([["slow.test.ts", 1.72]]);
+      expect(warnings(over)[0]).toContain("4.0 s on main -> 10.4 s (+160%, +51% at its shard's pace 1.72;");
+      expect(run(shard(1.72, { "slow.test.ts": t(10_200) })).slower).toEqual([]);
+      // main 2.0 s at pace 1.72: 3.44 s; 5.2 s is +51% of it, but only 1.76 s more.
+      expect(run(shard(1.72, { "mid.test.ts": t(5200) })).slower).toEqual([]);
+      expect(run(shard(1.72, { "mid.test.ts": t(5500) })).slower.map((x) => x.file)).toEqual(["mid.test.ts"]);
+      // At main's own pace the limits are those of main's times.
+      expect(run(shard(1, { "slow.test.ts": t(6100) })).slower.map((x) => x.file)).toEqual(["slow.test.ts"]);
+      expect(run(shard(1, { "slow.test.ts": t(5900) })).slower).toEqual([]);
+    });
+
+    it("scales each file by its own shard: a slow runner beside a normal one hides nothing on the normal one", () => {
+      const c = run(shard(1.72, {}), { files: { ...Object.fromEntries(names.map((f) => [`n-${f}`, t(4000)])), "slow.test.ts": t(6100) } });
+      expect(c.shards.map((p) => p.pace)).toEqual([1.72, 1]);
+      expect(c.slower.map((x) => x.file)).toEqual(["slow.test.ts"]);
+    });
+
+    it("keeps main's pace on a faster runner and on a shard of too few files to measure it", () => {
+      expect(filePace(base, shard(0.6, {}).files)).toBe(1);
+      const few: Times = Object.fromEntries(names.slice(0, 9).map((f) => [f, t(8000)]));
+      expect(filePace(base, few)).toBe(1);
+      // Files under 1 s on main do not count towards the pace: their time is the noise of a runner.
+      expect(filePace(base, { ...few, "small.test.ts": t(1000) })).toBe(1);
+      expect(filePace(base, { ...few, [names[9]!]: t(8000) })).toBe(2);
+    });
   });
 });

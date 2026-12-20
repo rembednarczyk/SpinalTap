@@ -92,6 +92,13 @@ const reckon = (): { get: (n: number) => number; set: (n: number, v: number) => 
   return { get: (n) => m.get(n) ?? Infinity, set: (n, v) => void m.set(n, v), keys: () => [...m.keys()] };
 };
 
+/** A disc a search is held within: its centre and radius (m). */
+export interface Round {
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+}
+
 /** Two points of a way this near are one (m): `join` keeps the first. */
 export const JOIN_GAP = 1e-3;
 
@@ -143,14 +150,20 @@ const edgesOf = (g: LaneGraph, n: number, from: LanePoint, to: LanePoint): reado
  * fastest speed, `EDGE_SLACK`), so the nodes leave the list by f, the goal's being the way's cost: a way costing `most`
  * at most is found as uncut, having read what uncut reads first; a dearer one is no way. Never cut by length: a slower,
  * shorter way past a cut by length would answer where the quickest is too long (k1581 D2).
+ *
+ * Held within `round` (G-1662): only a node within `round.r` of its point is expanded, so the search reads the routes
+ * through that disc and those they turn into (`links`) and no further; a way leaving it is no way.
  */
-export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = Infinity): LanePath | null => {
+export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = Infinity, round: Round | null = null): LanePath | null => {
   const g = LANE_GRAPH;
   const end = pointAt(TRAFFIC_ROUTES[to.route]!.points, to.s);
+  const placeOf = (n: number): { x: number; z: number } => {
+    const p = n === START ? from : g.node(n);
+    return pointAt(TRAFFIC_ROUTES[p.route]!.points, p.s);
+  };
   const h = (n: number): number => {
     if (n === GOAL) return 0;
-    const p = g.node(n);
-    const q = pointAt(TRAFFIC_ROUTES[p.route]!.points, p.s);
+    const q = placeOf(n);
     return (heuristic * Math.hypot(q.x - end.x, q.z - end.z)) / g.top;
   };
   const [cost, f] = [reckon(), reckon()];
@@ -167,6 +180,8 @@ export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = 
     if (f.get(n) > most) return null;
     closed.add(n);
     if (n === GOAL) break;
+    const q = round && placeOf(n);
+    if (round && q && Math.hypot(q.x - round.x, q.z - round.z) > round.r) continue;
     for (const e of edgesOf(g, n, from, to)) {
       const c = cost.get(n) + e.cost;
       if (c >= cost.get(e.to)) continue;
@@ -183,7 +198,22 @@ export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = 
   return pathOf(g, chain, via, from, to, cost.get(GOAL));
 };
 
-/** The line of a way found: along each route between its nodes, along each link's arc. */
+/**
+ * A way's piece along a route is this long at most (m): a longer straight one of the route's (Aleja Tysiąclecia's 124 m by
+ * Plac Zamkowy, Niecała's 153 m) is cut into equal parts on it, so the way's points lie no further apart (G-1447).
+ */
+const WAY_PIECE = 100;
+
+/** The points with each piece longer than `WAY_PIECE` cut into equal parts on its straight, unrounded. */
+export const denser = (pts: readonly Pt[]): Pt[] =>
+  pts.flatMap((p, i) => {
+    if (i === 0) return [p];
+    const q = pts[i - 1]!;
+    const n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / WAY_PIECE);
+    return Array.from({ length: n }, (_, k): Pt => (k === n - 1 ? p : [q[0] + ((p[0] - q[0]) * (k + 1)) / n, q[1] + ((p[1] - q[1]) * (k + 1)) / n]));
+  });
+
+/** The line of a way found: along each route between its nodes (`denser`), along each link's arc. */
 const pathOf = (g: LaneGraph, chain: readonly number[], via: ReadonlyMap<number, LaneEdge>, from: LanePoint, to: LanePoint, cost: number): LanePath => {
   const pointOf = (n: number): LanePoint => (n === START ? from : n === GOAL ? to : g.node(n));
   const points: Pt[] = [];
@@ -194,7 +224,7 @@ const pathOf = (g: LaneGraph, chain: readonly number[], via: ReadonlyMap<number,
     if (e.arc) join(points, speeds, e.arc, LINK_SPEED);
     else if (a.route === b.route && b.s >= a.s) {
       const r = TRAFFIC_ROUTES[a.route]!;
-      join(points, speeds, slice(r.points, a.s, b.s), r.speed);
+      join(points, speeds, denser(slice(r.points, a.s, b.s)), r.speed);
     }
   }
   if (points.length === 0) {

@@ -179,6 +179,11 @@ jobs:
   # tests alike), and from 13:00 every full run of main had one to three shards cancelled at 20 min
   # (#1234's three on 7763s: 386, 311 and 232 of some 387 files each done); a shard of three took
   # 12-16 min on the fast runners, about 19-22 on the slow. Four take about 10-12 and 14-16.
+  # Five since 20.12 (G-1764): on the 7763s every file ran about 1.72 times as long as on the 9V45s
+  # and 1.30 as on the 9V74s; three full runs of main in a row had shard 2 cancelled at 20 min, its
+  # last file (traffic-junction-drive, 482 s on a 7763, no test over 45% of its limit) done 10 s
+  # before the cancel, and shard 1 of 3bb4a8d7 on a 7763 took 19.3 min. Five give each shard about
+  # 1560 s of file time on a 7763.
   unit:
     # No matrix value in the name, as with the e2e shards.
     name: Unit tests
@@ -189,7 +194,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -198,6 +203,14 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The bakes' Python self-tests (G-1832): a Python of their own with numpy and Pillow pinned, apart
+      # from the runner's python3, whose lack of numpy keeps the Blender tests of tools/blender skipped.
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: "3.13"
+          update-environment: false
+      - run: ${{ steps.python.outputs.python-path }} -m pip install -q -r tools/mesh-tools/python-requirements.txt
       # 20.11: two shards of #804 and #806 ran every file 1.6 times slower than main's median, from
       # the first minute to the last and as slow with one file running as with three, so the
       # runner's cores, not the order of the files or the workers (main's shards: 0.65-1.25). The
@@ -214,6 +227,7 @@ jobs:
       - name: Unit tests (every test with coverage, or on a pull request the ones related to its files)
         env:
           VITEST_COVERAGE_SHARD: "1"
+          SEKI_PYTHON: ${{ steps.python.outputs.python-path }}
           TEST_TIME_OUTPUT: reports/unit-times/unit-times-${{ matrix.shard }}.json
           UNIT: ${{ needs.changes.outputs.unit }}
           UNIT_FILES: ${{ needs.changes.outputs.unit_files }}
@@ -260,6 +274,15 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The close-ups' self-test (G-1832): about 5 s, over half a new unit test's limit, so a step here
+      # (tools/mesh-tools/test/python-selftests.test.ts runs the others), with the unit job's Python.
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: "3.13"
+          update-environment: false
+      - run: ${{ steps.python.outputs.python-path }} -m pip install -q -r tools/mesh-tools/python-requirements.txt
+      - run: ${{ steps.python.outputs.python-path }} -I tools/city_vehicle_closeups.py > /dev/null
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm depcheck

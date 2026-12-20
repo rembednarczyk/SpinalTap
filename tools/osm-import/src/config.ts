@@ -6,7 +6,7 @@ import { type Rect } from "./geometry.ts";
 
 export interface DistrictSpec {
   /** District id the game already uses (ADR-0042 keeps the ids). */
-  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale";
+  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale" | "niecala" | "chopina";
   /** File and chunk id prefix. */
   readonly slug: string;
   readonly name: string;
@@ -90,6 +90,32 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     rect: { minX: 760, minZ: -240, maxX: 1120, maxZ: 160 },
     cols: 2,
     rows: 2,
+    defaultLevels: [3, 4],
+  },
+  {
+    // Raw (ADR-0114, after Podwale; no edge checks until the whole city is merged): the corner west of
+    // the Czechówka's valley and north of Krakowskie, from 3 Maja, Cicha and Staszica down Niecała and
+    // Dolna 3 Maja into the valley (Aleja Solidarności); its rows on the valley's edges.
+    id: "niecala",
+    slug: "niecala",
+    name: "Niecała",
+    rect: { minX: -200, minZ: 160, maxX: 100, maxZ: 790 },
+    cols: 2,
+    rows: 3,
+    defaultLevels: [3, 4],
+  },
+  {
+    // Raw (ADR-0114, the next one from the centre: 200 m west of Plac Litewski; no edge checks until
+    // the whole city is merged): west of Krakowskie, from Krakowskie Przedmieście's west end (the
+    // courts, the Lutheran church) over Chopina and Ogrodowa down to Okopowa, Lipowa and the Lutheran
+    // cemetery; its rows on Krakowskie's edges (z -20).
+    id: "chopina",
+    slug: "chopina",
+    name: "Chopina",
+    rect: { minX: -500, minZ: -270, maxX: -200, maxZ: 160 },
+    cols: 2,
+    rows: 2,
+    zEdges: [-270, -20, 160],
     defaultLevels: [3, 4],
   },
 ];

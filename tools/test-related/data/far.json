@@ -19,5 +19,8 @@
   "packages/engine/src/renderer/atmosphere.ts": [
     "packages/engine/test/sky-cloud.test.ts",
     "packages/engine/test/lamp-streaks.test.ts"
+  ],
+  "tools/osm-import/src/tile-tables.ts": [
+    "tools/orto/test/sections.test.ts"
   ]
 }

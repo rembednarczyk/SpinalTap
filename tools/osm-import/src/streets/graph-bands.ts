@@ -18,7 +18,7 @@ import { parseLength } from "../building-tags.ts";
 import { type Band } from "../ground.ts";
 import { ALL_CHUNKS, DISTRICTS } from "../config.ts";
 import { type Line } from "../features.ts";
-import { type Pt, type Rect, lineLength, offsetLine, pointInRing, r1, rectsOverlap, ringBounds, selfIntersects, signedArea } from "../geometry.ts";
+import { type Pt, type Rect, lineLength, offsetLine, pointInRing, r1, rectsOverlap, ringBounds, selfIntersects, signedArea, touchesItself } from "../geometry.ts";
 import { type Tags } from "../osm.ts";
 import { COVER } from "../../../orto/src/classify.ts";
 import { isCarFree } from "../corrections-car-free.ts";
@@ -28,9 +28,11 @@ import { type StreetEdge, streetAreas } from "./street-ground.ts";
 import { weldTJunctions } from "./t-junctions.ts";
 import { abutmentJoints } from "./abutment-joints.ts";
 import { WidthReport, sourcedWidth } from "./widths.ts";
+import { greenShare, islandLawns } from "./island-lawns.ts";
+import { type BdotWay } from "./bdot-ways.ts";
 
 /** The districts whose streets are laid from the street graph (ADR-0104 E3 on), by slug. */
-export const STREET_GRAPH_DISTRICTS: ReadonlySet<string> = new Set<string>(["krakowskie", "podzamcze", "nabrzeze", "czechowka", "podwale"]);
+export const STREET_GRAPH_DISTRICTS: ReadonlySet<string> = new Set<string>(["krakowskie", "podzamcze", "nabrzeze", "czechowka", "podwale", "niecala", "chopina"]);
 
 /** The districts of this build: the constant's, and the trial's from `SEKI_STREET_GRAPH`. */
 export const graphDistricts = (): ReadonlySet<string> => new Set([...STREET_GRAPH_DISTRICTS, ...(process.env.SEKI_STREET_GRAPH ?? "").split(",").filter((s) => s !== "")]);
@@ -54,6 +56,12 @@ const WALK_BY_TYPE = 2.5;
 const PLACE_HOLE_MAX = 500;
 /** The seams between places closed before their holes are read (m). */
 const PLACE_SEAM = 0.3;
+
+/** BDOT10k's width of a way ended short of its mapped sidewalks (`bdotWays`, G-1350), else none. */
+const fittedWidth = (measured: ReadonlyMap<string, BdotWay>, way: string): number | undefined => {
+  const m = measured.get(way);
+  return m?.fitted ? m.width : undefined;
+};
 
 export const kerbRadius = (highway: string): number => (highway.startsWith("primary") || highway.startsWith("secondary") ? 4 : 3);
 
@@ -159,32 +167,21 @@ const taggedWalk = (t: Tags, side: 1 | -1): number | null => {
 
 type Boxed<B> = B & { box: Rect };
 
-/** The largest bare island within the streets' ground laid whole (m²): a traffic island, a corner's triangle between three streets. */
-const ISLAND_MAX = 400;
-/** The step of the orthophoto's samples over an island or a verge (m): the cover's cell. */
-const ISLAND_STEP = 0.5;
-
-/** The share of a ring's samples (`ISLAND_STEP` apart: the orthophoto cover's own cells) the orthophoto shows green. */
-const greenShare = (ring: readonly Pt[], cover: (p: Pt) => number): number => {
-  const box = ringBounds(ring);
-  const step = ISLAND_STEP;
-  let [green, all] = [0, 0];
-  for (let x = box.minX + step / 2; x < box.maxX; x += step)
-    for (let z = box.minZ + step / 2; z < box.maxZ; z += step)
-      if (pointInRing({ x, z }, ring)) {
-        all++;
-        if (cover({ x, z }) === COVER.green) green++;
-      }
-  return all === 0 ? 0 : green / all;
-};
-
+/**
+ * The largest bare island within the streets' ground laid whole (m²): a traffic island, a corner's triangle
+ * between three streets, a forecourt between a facade and the sidewalk. Chopina 6's (w67884896) grew from
+ * under 400 to 414 m² with G-1546's carriageway and was left to the cover's rule, bare on its setts and
+ * asphalt (G-1591); the next islands of the city lie over 430 m².
+ */
+const ISLAND_MAX = 420;
 /**
  * The islands the ground closes round by a street, up to `ISLAND_MAX`: laid whole, as lawn where
  * the orthophoto shows green over most of them, else as a square's paving by a mapped square or
- * pedestrian area, else as sidewalk. Left bare, the sidewalks round a corner's triangle and their gaps closed made a ring of
+ * pedestrian area, else as sidewalk with lawn on the orthophoto's green patches in it (`islandLawns`:
+ * Chopina 6's beds by the facade, G-1605). Left bare, the sidewalks round a corner's triangle and their gaps closed made a ring of
  * sidewalk round a bare hole (ADR-0104 E2, 185; 85).
  */
-const islands = (street: Area, beside: readonly (Band & { readonly box: Rect })[], buildings: readonly (readonly Pt[])[], cover: (p: Pt) => number): { surface: "grass" | "sidewalk" | "square"; area: Area }[] => {
+const islands = (street: Area, carriageways: Area, beside: readonly (Band & { readonly box: Rect })[], buildings: readonly (readonly Pt[])[], cover: (p: Pt) => number): { surface: "grass" | "sidewalk" | "square"; area: Area }[] => {
   // The holes of all the ground round the streets: a corner's triangle is bounded by a footway or a lawn as often as by the street.
   const near = beside.filter((b) => !b.bridge && !b.patch);
   const ground = join(street, ...near.map((b) => areaOfRing(b.ring)), ...buildings.map(areaOfRing));
@@ -193,12 +190,19 @@ const islands = (street: Area, beside: readonly (Band & { readonly box: Rect })[
   const squares = grown(join(...near.filter((b) => b.surface === "square" || b.surface === "cobble").map((b) => areaOfRing(b.ring))), 0.5);
   // A hole by a street the game closes to cars (T-324's deptak, off the graph) is its own: its setts reach the kerb of its bays as before.
   const carFree = grown(join(...near.filter((b) => b.carriageway && isCarFree(b.source)).map((b) => areaOfRing(b.ring))), 0.5);
+  const roads = join(carriageways, ...near.filter((b) => b.carriageway).map((b) => areaOfRing(b.ring)));
   return holesOf(ground).flatMap((hole) => {
     const area = areaOfRing(hole);
     if (Math.abs(signedArea(hole)) > ISLAND_MAX || within(area, touches).length === 0 || within(area, carFree).length > 0) return [];
     const paved = within(area, squares).length > 0 ? ("square" as const) : ("sidewalk" as const);
     // Opened by `THIN`, as the gaps: a hole between many bands has seams the rounding to 0.1 m crosses over.
-    return [{ surface: greenShare(hole, cover) > 0.5 ? ("grass" as const) : paved, area: grown(grown(area, -THIN), THIN) }];
+    const whole = grown(grown(area, -THIN), THIN);
+    if (greenShare(hole, cover) > 0.5) return [{ surface: "grass" as const, area: whole }];
+    const lawns = islandLawns(whole, hole, cover, roads);
+    return [
+      { surface: paved, area: less(whole, lawns) },
+      { surface: "grass" as const, area: lawns },
+    ];
   });
 };
 
@@ -216,11 +220,11 @@ const PLACES: ReadonlySet<string> = new Set(["square", "cobble", "road"]);
 const THIN = 0.1;
 /**
  * A piece as the rounding to 0.1 m leaves it whole: one whose neck the rounding closes crosses
- * itself (`ground-ring-self-cross`), so it is opened by `THIN` (eroded, then dilated) and its necks
- * narrower than twice that are dropped; a piece that rounds well stays as it is.
+ * itself (`ground-ring-self-cross`) or touches itself (`touchesItself`), so it is opened by `THIN` (eroded,
+ * then dilated) and its necks narrower than twice that are dropped; a piece that rounds well stays as it is.
  */
 export const roundable = (ring: readonly Pt[]): Pt[][] =>
-  selfIntersects(ring.map((p) => ({ x: r1(p.x), z: r1(p.z) }))) ? rings(grown(grown(areaOfRing(ring), -THIN), THIN)) : [[...ring]];
+  ((r) => selfIntersects(r) || touchesItself(r))(ring.map((p) => ({ x: r1(p.x), z: r1(p.z) }))) ? rings(grown(grown(areaOfRing(ring), -THIN), THIN)) : [[...ring]];
 /** Half the widest niche of a facade a street's sidewalk reaches into (m, `graphBands`): a doorway's. */
 const NICHE = 0.3;
 /** How far out from the kerb the gaps are closed (m): a wide sidewalk and the gap past it. */
@@ -308,6 +312,7 @@ export const graphBands = <B extends Band>(
   estimated: (source: string, side: 1 | -1) => boolean,
   cover: (p: Pt) => number = () => COVER.none,
   districts = graphDistricts(),
+  measured: ReadonlyMap<string, BdotWay> = new Map(),
 ): Boxed<B>[] => {
   const each = DISTRICTS.filter((d) => districts.has(d.slug) || districts.has(d.id))
     .map((d) => ALL_CHUNKS.filter((c) => c.district === d).map((c) => c.rect))
@@ -318,7 +323,7 @@ export const graphBands = <B extends Band>(
   const ways = new Set<string>();
   const replaced = new Set<Band>();
   for (const rects of each) {
-    const d = districtGraph(bands, lines, buildings, estimated, cover, rects, report);
+    const d = districtGraph(bands, lines, buildings, estimated, cover, rects, report, measured);
     laid.push(...d.laid);
     for (const w of d.ways) ways.add(w);
     for (const b of d.replaced) replaced.add(b);
@@ -355,6 +360,7 @@ const districtGraph = <B extends Band>(
   cover: (p: Pt) => number,
   rects: readonly Rect[],
   report: WidthReport,
+  measured: ReadonlyMap<string, BdotWay>,
 ): { laid: Boxed<B>[]; ways: ReadonlySet<string>; replaced: ReadonlySet<Band> } => {
   const inside = (box: Rect) => rects.some((r) => rectsOverlap(r, box));
   const region = regionOf(rects);
@@ -397,7 +403,7 @@ const districtGraph = <B extends Band>(
   // the gap is green, its asphalt out to it where the street's width is the estimate and the gap a
   // lane's (G-570, T-247: a parking lane or a bay); else the sidewalk by type.
   // The carriageway's half width each side by the order of the sources (`widths.ts`), and the report of where they come from.
-  const widthOf = new Map(pieces.map((b) => [b, sourcedWidth(b.source, tags.get(b.source)!, b.kerb!.line, b.kerb!.half, estimated, report)] as const));
+  const widthOf = new Map(pieces.map((b) => [b, sourcedWidth(b.source, tags.get(b.source)!, b.kerb!.line, b.kerb!.half, estimated, report, fittedWidth(measured, b.source))] as const));
   const sideOf = (b: Boxed<B>, side: 1 | -1): { kerb: number; verge: number; walk: number } => {
     const [axis, half] = [b.kerb!.line, widthOf.get(b)![side > 0 ? 0 : 1].half];
     const tagged = taggedWalk(tags.get(b.source)!, side);
@@ -481,6 +487,6 @@ const districtGraph = <B extends Band>(
   if (edges.length > 0) add({ surface: "sidewalk", ring: [], bridge: false, source: edges[0]!.way } as unknown as B, gaps, {});
   // The verges the orthophoto shows green over most of their piece laid as lawn: narrow, the bare ground rule drops them (`dropLoose`).
   for (const ring of rings(areas.verges)) if (greenShare(ring, cover) > 0.5) add({ surface: "grass", ring: [], bridge: false, source: edges[0]!.way } as unknown as B, areaOfRing(ring), {});
-  for (const island of islands(join(areas.c, areas.sidewalks, gaps, areas.verges), kept, near, cover)) add({ surface: island.surface, ring: [], bridge: false, source: edges[0]!.way } as unknown as B, island.area, {});
+  for (const island of islands(join(areas.c, areas.sidewalks, gaps, areas.verges), areas.c, kept, near, cover)) add({ surface: island.surface, ring: [], bridge: false, source: edges[0]!.way } as unknown as B, island.area, {});
   return { laid, ways, replaced };
 };

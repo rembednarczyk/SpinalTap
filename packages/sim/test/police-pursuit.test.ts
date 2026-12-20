@@ -1,4 +1,4 @@
-import { type DomainState, type HeatState, NO_HEAT, type SaveSnapshot, type Vec3, hm } from "@seki/core";
+import { type DomainState, type HeatState, NO_HEAT, PATROL_SIGHT, type SaveSnapshot, type Vec3, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, projectOn } from "../src/content/traffic";
@@ -7,6 +7,7 @@ import { BEHIND, LEAD_MOST, aimAt, aimLane, leadTime } from "../src/world/police
 import type { PoliceUnit } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { poseOn } from "../src/world/police-driver";
+import { FIRED_FLAG } from "../src/world/police-chase";
 import { carAt, teleportPlayer } from "./helpers";
 import { placeEntity } from "../src/world/vehicle/world-car";
 import type { CarState } from "../src/world/vehicle/state";
@@ -20,13 +21,17 @@ import type { CarState } from "../src/world/vehicle/state";
 
 const GRAFA = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!.route]!;
 
-let morning: SaveSnapshot | null = null;
-const tenOClock = (): SaveSnapshot => {
-  if (morning) return morning;
+const days = new Map<number, SaveSnapshot>();
+/** Seed 3 at `hour` o'clock: 10, its morning fog thinning; 13, clear air. */
+const tenOClock = (hour = 10): SaveSnapshot => {
+  const known = days.get(hour);
+  if (known) return known;
   const base = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
-  base.enqueue({ type: "wait", minutes: (hm(10) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  base.enqueue({ type: "wait", minutes: (hm(hour) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
   base.step();
-  return (morning = base.snapshot(null, "test", ""));
+  const save = base.snapshot(null, "test", "");
+  days.set(hour, save);
+  return save;
 };
 const load = (save: SaveSnapshot): Simulation => Simulation.fromSnapshot(JSON.parse(JSON.stringify(save)) as SaveSnapshot, undefined, "off", "off");
 const onGrafa = (s: number, aside = 0): Vec3 => {
@@ -114,28 +119,36 @@ describe("the hunt after her car (ADR-0116 stage 6c)", () => {
   });
 
   it("after her car: the ways end where she will be, the first ahead of her, the second PARK_GAP behind it; she stopped, they park in that column behind her, crews in (seed 3)", () => {
-    let atTen: { her: number; ends: number[] } | null = null;
+    let atTen: { her: number; ends: number[]; offs: number[] } | null = null;
     let crew = 0;
     // The ways planned anew from 4 s to 11 s: each time a way's end moves on.
     const last = new Map<number, number>();
     let plans = 0;
+    // Where she was when each unit's way was last planned (its end moved): the two replan a second apart
+    // each (`REPLAN`), not together, so at one instant the second's end may lag by her second's drive (G-1664).
+    const planned = new Map<number, number>();
+    const prev = new Map<number, number>();
     const sim = chase(20 * 60, (sim, s, i) => {
       crew = Math.max(crew, ...units(sim).map((u) => u.crew.length));
+      for (const u of units(sim)) {
+        if (!planned.has(u.id) || Math.abs(endS(u) - prev.get(u.id)!) > 1) planned.set(u.id, s);
+        prev.set(u.id, endS(u));
+      }
       for (const u of i >= 4 * 60 && i < 11 * 60 ? units(sim) : []) {
         if (Math.abs(endS(u) - (last.get(u.id) ?? endS(u))) > 1) plans += 1;
         last.set(u.id, endS(u));
       }
-      if (i === 10 * 60) atTen = { her: s, ends: ranked(sim).map(endS) };
+      if (i === 10 * 60) atTen = { her: s, ends: ranked(sim).map(endS), offs: ranked(sim).map((u) => endS(u) - planned.get(u.id)!) };
     });
-    const ten = atTen as { her: number; ends: number[] } | null;
+    const ten = atTen as { her: number; ends: number[]; offs: number[] } | null;
     expect(ten?.ends).toHaveLength(2);
     // 6 m/s foreseen 3 s ahead, `BEHIND` back: the first's way ends ahead of her (before: both at 206 m, where she was seen at the call, 54 m behind her).
     expect(ten!.ends[0]! - ten!.her).toBeGreaterThan(3);
     // Once a second while she drives 6 m/s on (`REPLAN`, its end more than `REAIM` off the new aim).
     expect(plans).toBeGreaterThanOrEqual(6);
-    // The second `PARK_GAP` behind the first, along her way.
-    expect(ten!.ends[0]! - ten!.ends[1]!).toBeGreaterThan(8);
-    expect(ten!.ends[0]! - ten!.ends[1]!).toBeLessThan(14);
+    // The second `PARK_GAP` behind the first, along her way: each end from where she was when it was planned.
+    expect(ten!.offs[0]! - ten!.offs[1]!).toBeGreaterThan(8);
+    expect(ten!.offs[0]! - ten!.offs[1]!).toBeLessThan(14);
     // She stopped at 272 m: one parked behind her within 25 m (before: 61-71 m off, at where she was seen first).
     const her = onGrafa(272);
     const parked = units(sim).filter((u) => ["arrive", "dismount", "engage"].includes(u.stage));
@@ -165,6 +178,26 @@ describe("the hunt after her car (ADR-0116 stage 6c)", () => {
     // Stuck `STUCK_AFTER` (6 s) unseen: off the street, on along its way with no body (before: it stood behind the sedan to the end, stuck at most 0.98 s).
     expect(placed).not.toBeNull();
     expect(lost).toBe(true);
+  });
+
+  it("she drives Grafa at 12 m/s in clear air, she fired: a car of the hunt comes within its crew's sight and fires from its window in 20 s (G-1588)", () => {
+    const sim = load({ ...tenOClock(13), seed: 3 });
+    teleportPlayer(sim, onGrafa(150, 7), lanePose(GRAFA, 150, 7).yaw);
+    sim.step();
+    const e = atTheWheel(sim, 150);
+    holder(sim).domain = { ...holder(sim).domain, flags: [...holder(sim).domain.flags, FIRED_FLAG] };
+    let shots = 0;
+    sim.bus.on("ShotFired", (s) => units(sim).some((u) => u.id === s.shooterId) && (shots += 1));
+    let nearest = Infinity;
+    for (let i = 0; i < 20 * 60; i++) {
+      driveOn(sim, e, 150 + i * STEP * 12, 12, 2);
+      sim.step();
+      const her = sim.player()!.position;
+      for (const c of sim.world.with("car", "police").entities) nearest = Math.min(nearest, flat(c.position, her));
+    }
+    // Before: the bends read each 3 m held the cars to 10 m/s on average, 47 m behind her at best, past their crews' 40 m.
+    expect(nearest).toBeLessThan(PATROL_SIGHT);
+    expect(shots).toBeGreaterThan(0);
   });
 
   it("saved after her car, the loaded hunt goes on as the one played on", () => {

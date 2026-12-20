@@ -1,0 +1,165 @@
+{
+  "opis": "ADR-0130 etap 7: dym zaparkowanych aut. Progi dymu (SMOKE_FROM), zasięg zaparkowanych (VEHICLE_LOD.near), liczba miejsc (MAX_CARS), próg uszkodzenia w parku i przy pojawieniu w scenie, wysyłka zmiany i droga z pętli sesji.",
+  "mutacje": [
+    {
+      "nazwa": "SMOKE_FROM x0,5",
+      "plik": "packages/engine/src/renderer/car-smoke.ts",
+      "tekst": "export const SMOKE_FROM = 0.5;",
+      "zamiana": "export const SMOKE_FROM = 0.25;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "SMOKE_FROM x3",
+      "plik": "packages/engine/src/renderer/car-smoke.ts",
+      "tekst": "export const SMOKE_FROM = 0.5;",
+      "zamiana": "export const SMOKE_FROM = 1.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zasięg zaparkowanych x0,5",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "tekst": "VEHICLE_LOD[quality].near;",
+      "zamiana": "VEHICLE_LOD[quality].near * 0.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zasięg zaparkowanych x3",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "tekst": "VEHICLE_LOD[quality].near;",
+      "zamiana": "VEHICLE_LOD[quality].near * 3;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MAX_CARS x0,5",
+      "plik": "packages/engine/src/renderer/car-smoke.ts",
+      "tekst": "export const MAX_CARS = 4;",
+      "zamiana": "export const MAX_CARS = 2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MAX_CARS x3",
+      "plik": "packages/engine/src/renderer/car-smoke.ts",
+      "tekst": "export const MAX_CARS = 4;",
+      "zamiana": "export const MAX_CARS = 12;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "begin bez zerowania zasięgu (auta ruchu z zasięgiem zaparkowanych)",
+      "plik": "packages/engine/src/renderer/car-smoke.ts",
+      "tekst": "    this.reach = Infinity;\n  }",
+      "zamiana": "  }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zasięg włącznie z granicą odwrócony (dym poza zasięgiem)",
+      "plik": "packages/engine/src/renderer/car-smoke.ts",
+      "tekst": "if (d > this.reach) return;",
+      "zamiana": "if (d > this.reach + 2) return;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uszkodzone w parku: próg w dół (całe też)",
+      "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+      "tekst": "  if ((t.damage ?? 0) > 0) hurt.set(id, t);",
+      "zamiana": "  if ((t.damage ?? 0) > -1) hurt.set(id, t);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uszkodzone w parku: próg w górę (0,3 pominięte)",
+      "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+      "tekst": "  if ((t.damage ?? 0) > 0) hurt.set(id, t);",
+      "zamiana": "  if ((t.damage ?? 0) > 0.5) hurt.set(id, t);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruch zaparkowanego ignorowany (stan bazy)",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "tekst": "if (!this.driving.move(id, t)) return this.parked.move(id, t);",
+      "zamiana": "if (!this.driving.move(id, t)) return false;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/parked-smoke.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uszkodzenie przy pojawieniu: próg w dół (całe z damage 0)",
+      "plik": "packages/sim/src/presentation/scenery-sync.ts",
+      "tekst": "...(damage > 0 ? { damage } : {})",
+      "zamiana": "...(damage > -1 ? { damage } : {})",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/parked-damage-sync.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uszkodzenie przy pojawieniu: próg w górę (0,8 pominięte)",
+      "plik": "packages/sim/src/presentation/scenery-sync.ts",
+      "tekst": "...(damage > 0 ? { damage } : {})",
+      "zamiana": "...(damage > 0.9 ? { damage } : {})",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/parked-damage-sync.test.ts"
+      ]
+    },
+    {
+      "nazwa": "to samo uszkodzenie wysyłane co klatkę",
+      "plik": "packages/sim/src/presentation/scenery-sync.ts",
+      "tekst": "if (!shown || damage === (shown.transform.damage ?? 0)) return;",
+      "zamiana": "if (!shown) return;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/parked-damage-sync.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez wysyłki zmiany (tylko przy pojawieniu)",
+      "plik": "packages/sim/src/presentation/scenery-sync.ts",
+      "tekst": "    this.port.updateTransform(shown.id, shown.transform);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/parked-damage-sync.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pętla sesji bez mapy uszkodzeń",
+      "plik": "packages/app/src/session-loop.ts",
+      "tekst": "simulation.session.passenger, simulation.session.street.parkedDamage);",
+      "zamiana": "simulation.session.passenger);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/app/test/parked-smoke-session.test.ts"
+      ]
+    }
+  ]
+}

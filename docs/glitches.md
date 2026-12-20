@@ -3911,13 +3911,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: decyzja: priorytet taranowania przed zatrzymaniem przy czołowym wjeździe
 
-### G-1419 collideTraffic liczy uderzenie tylko z prędkości auta graczki
-- Ważność: S4 · Zasięg: kolizje aut, VehicleHit, takeHit
-- Opis: Przy ścianie collideTraffic, VehicleHit i takeHit liczą siłę uderzenia bez ruchu auta ruchu ulicznego (brak prędkości względnej). Autor ADR-0116 8c2, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: zderzenie czołowe z jadącym autem silniejsze niż z autem stojącym
-
 ### G-1420 Migawki npr-perf z niezapauzowaną grą zależą od RAF
 - Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, sceny bez freeze
 - Opis: Scena migawki bez pauzy gry daje inny kadr przy każdym przebiegu (4% różnicy przy progu 2%), bo symulacja idzie dalej między klatkami RAF. Weryfikator ADR-0128 e2, 17.12.
@@ -4211,7 +4204,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-1496 Korony drzew szersze niż w GUGiK (promień 1,47 zasięgu w medianie)
 - Ważność: S4 · Zasięg: tools/osm-import korony drzew, ok. 570 drzew z bliźniakiem GUGiK
-- Opis: Kurator #1824 (18.12): promień narysowanej korony to w medianie 1,47 zasięgu korony bliźniaka GUGiK (1015 drzew z bliźniakiem); latarnie poza prawdziwą koroną wpadają w narysowaną (T-404). Następczy G-267: szerokość korony z GUGiK zamiast 0,27 × wysokość. Proponowana kontrola skanu crown-wider-than-gugik (promień > 1,3 zasięgu bliźniaka w 3 m), baza 570.
+- Opis: Kurator #1824 (18.12): promień narysowanej korony to w medianie 1,47 zasięgu korony bliźniaka GUGiK (1015 drzew z bliźniakiem); latarnie poza prawdziwą koroną wpadają w narysowaną (T-419, przed scaleniem T-404). Następczy G-267: szerokość korony z GUGiK zamiast 0,27 × wysokość. Proponowana kontrola skanu crown-wider-than-gugik (promień > 1,3 zasięgu bliźniaka w 3 m), baza 570.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools
 
@@ -4309,6 +4302,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
+### G-1817 Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy trasie tłumu
+- Ważność: S4 · Zasięg: trasy tłumu przy graczu z reputacją cywilów ≤ −50; ok. 7 osób po 3 min
+- Opis: Pozostałość ADR-0070 (do decyzji od 5.11): przechodzień w martwej strefie ucieczki (7–9 m) stoi i patrzy na gracza, a jego trasa prowadzi przez promień, więc zostaje w miejscu, dopóki gracz nie odejdzie; nie obchodzi go. Decyzja użytkownika 20.12: zgłoszenie S4, poprawka osobno, ADR-0070 do archiwum.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim (systems/ai/civilian-ai-system.ts, crowd-walk.ts)
+- Test przyjęcia: test sesji sim: gracz przy −60 stoi 3 min przy trasie tłumu; żaden przechodzień z trasy nie stoi w 7–9 m dłużej niż kilka sekund, obchodzi gracza poza 9 m; Ume i stali mieszkańcy bez zmian (flee-dead-zone)
 ### G-1545 Auta w skośnym pasie w55897048 stoją pod złym kątem po imporcie Chopiny
 - Ważność: S4 · Zasięg: Krakowskie Przedmieście, pas skośny przy x -170
 - Opis: Test kerb-bay-cars: datsun (-169,52; -66,1) kąt ok. 0/120 zamiast 60. Pewnie streetBy wybiera inną ulicę po przejściu Krakowskiego przez szew z Chopiną albo zmienił się rozstaw aut. Gałąź lublin-chopina.

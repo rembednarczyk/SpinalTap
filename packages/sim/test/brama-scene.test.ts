@@ -5,7 +5,8 @@ import { BOOTH_STEAM, BRAMA_DETAIL, BRAMA_SOLIDS, GATE_DUMPSTER, GATE_STASH, HID
 import { ENCOUNTERS } from "../src/content/encounters";
 import { LOOT_REACH } from "../src/systems/loot-system";
 import { CLUTTER_SOLIDS } from "../src/content/lublin/furniture";
-import { groundY, surfaceY } from "../src/content/lublin/terrain";
+import { groundY } from "../src/content/lublin/terrain";
+import { pavingFoot } from "../src/content/laid-detail";
 
 /*
  * The scene of Brama Krakowska after its card (`docs/lokacje/brama-krakowska.md`, ADR-0102 point 5): the dumpster Tetsu
@@ -43,7 +44,9 @@ describe("Brama Krakowska's scene (ADR-0102 point 5)", () => {
   it("puts Tetsu's stash behind the dumpster, out of sight from the plaza and within reach from its south end", () => {
     expect(KANAL_ALLEY_STASH.at.x).toBeCloseTo(GATE_STASH.x, 5);
     expect(KANAL_ALLEY_STASH.at.z).toBeCloseTo(GATE_STASH.z, 5);
-    expect(KANAL_ALLEY_STASH.at.y).toBeCloseTo(groundY(GATE_STASH.x, GATE_STASH.z), 3);
+    // On the flattened carton of what lies behind the dumpster (`brama_krakowska.py`: 1.2 cm thick), as the model
+    // lies on the drawn paving (G-1494): not under it.
+    expect(KANAL_ALLEY_STASH.at.y).toBeCloseTo(modelAt("rd-bk-behind").y + 0.012, 3);
     expect(inBuilding(GATE_STASH.x, GATE_STASH.z)).toBe(false);
     expect(inBox(GATE_STASH)).toBe(false);
     // Between the dumpster's back (east) and the annex's front.
@@ -98,8 +101,7 @@ describe("Brama Krakowska's scene (ADR-0102 point 5)", () => {
       if (i.prop === "lamp-wall-lantern") continue;
       // The litter and the models only drawn lie on the drawn paving over the ground (G-1479, G-1490).
       const drawn = i.prop === "clutter" ? !CLUTTER_SOLIDS[i.variant] : i.prop === "room-detail" && ["rd-bk-behind", "rd-bk-booth", "rd-bk-doorway", "rd-bk-grate"].includes(keyOf(i.variant));
-      const floor = drawn ? surfaceY : groundY;
-      expect(Math.abs(i.y - floor(i.x, i.z)), `${i.prop} ${i.variant} at ${i.x},${i.z}`).toBeLessThan(0.005);
+      expect(Math.abs(i.y - (drawn ? pavingFoot(i) : groundY(i.x, i.z))), `${i.prop} ${i.variant} at ${i.x},${i.z}`).toBeLessThan(0.005);
       expect(inBuilding(i.x, i.z), `${i.prop} ${i.variant} at ${i.x},${i.z}`).toBe(i.prop === "room-detail" && keyOf(i.variant) === "rd-bk-scanner");
     }
     expect(STEAM_VENTS).toContainEqual(BOOTH_STEAM);

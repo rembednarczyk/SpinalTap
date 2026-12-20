@@ -18,7 +18,9 @@ import { ToonMaterials } from "../npr/toon-material";
 import { Atmosphere } from "./atmosphere";
 import { syncWake } from "./clips/wake-clip";
 import type { CoverPreview } from "./clips/cover-preview";
+import { isSeated } from "./activity-poses";
 import { CharacterActivities } from "./character-activities";
+import { CkStageView } from "./ck-stage/ck-stage-view";
 import { type CharacterDescriptor, CharacterViews, isFallenWeapon } from "./character-views";
 import { CityKitLoader } from "./city-kit-loader";
 import { CrowdViews } from "./crowd-views";
@@ -153,7 +155,7 @@ export class BabylonRenderer implements RenderPort {
   /** The residents of the city, drawn in bulk (ADR-0041). */
   private readonly crowd: CrowdViews;
   /** The street's traffic and parked cars on the city kit (ADR-0050). */
-  private readonly vehicles: VehicleViews;
+  readonly vehicles: VehicleViews;
   /** The drones over the street canyons, one shared mesh (ADR-0058 stage 7). */
   private readonly drones: DroneViews;
   /** The capsule room on Jezuicka, one mesh near it (ADR-0063 stage 3). */
@@ -164,6 +166,17 @@ export class BabylonRenderer implements RenderPort {
   private readonly smallRooms = new RoomsInterior({ addLight: (k, l) => this.materials.addLight(k, l), removeLight: (k) => this.materials.removeLight(k) });
   /** Tessen's W-3 hall from the inside: its baked rooms, the moving line, its lamps and the interior mode (ADR-0082 stage 2b). */
   private readonly w3: W3View;
+  /**
+   * The square before Centrum Kultury (ADR-0111 stage 3a): its loungers, the projector and its film, the stage's light; the app
+   * feeds what is on. Who sat down before the loungers came out (made as the eye comes near, out while the film is on)
+   * drops its stool then.
+   */
+  readonly ckStage = new CkStageView(() => this.stage.scene, () => this.materials, () =>
+    this.activities.seatOnScene((id) => {
+      const p = this.characters.transformOf(id)?.position;
+      return p !== undefined && this.ckStage.seatAt(p.x, p.z);
+    }),
+  );
   private readonly fx: ScreenFx;
   private readonly cityKit: CityKitLoader;
   /** The metro car between districts (ADR-0036). */
@@ -267,7 +280,8 @@ export class BabylonRenderer implements RenderPort {
       groundAt: (x, z) => this.map.current?.heightAt(x, z) ?? null,
     });
     // Her car, chased by the camera, keeps its close-up (`streetVehicles`: the camera's target at the wheel).
-    this.vehicles = streetVehicles({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps) }, this);
+    // Their headlights (ADR-0134): the dark of a roof over a car, one point light of the slots, the fog they fade into.
+    this.vehicles = streetVehicles({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), roofOver: (x, y, z) => this.roofOver(x, y, z), light: (key, l) => (l ? this.materials.addLight(key, l) : this.materials.removeLight(key)), fog: () => this.materials.currentRig.fogDensity }, this);
     this.drones = new DroneViews({
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,
@@ -334,6 +348,7 @@ export class BabylonRenderer implements RenderPort {
   }
 
   spawn(id: EntityId, view: ViewDescriptor, t: Transform): void {
+    if (isMapView(view) && this.map.revive(id, view, t.position)) return;
     if (this.characters.has(id) || this.props.has(id) || this.crowd.has(id) || this.vehicles.has(id) || this.map.current?.has(id)) this.despawn(id);
     if (isMapView(view)) {
       this.map.spawn(id, view, t.position);
@@ -382,6 +397,8 @@ export class BabylonRenderer implements RenderPort {
     if (effect.kind === "time-of-day") {
       this.map.setDaylight(effect.daylight);
       this.cityKit.setDaylight(effect.daylight);
+      this.vehicles.setDaylight(effect.daylight);
+      this.ckStage.setDaylight(effect.daylight);
       this.wet?.invalidate();
     }
   }
@@ -448,6 +465,7 @@ export class BabylonRenderer implements RenderPort {
    */
   frame(dt: number, figures = dt): void {
     this.fx.beginFrame(dt);
+    this.map.dropParked();
     this.cityKit.flush();
     this.props.flush();
     // The signs and the stand-ins of the chunks in the far ring, as the scenery's views come and go (ADR-0115 C2).
@@ -463,13 +481,16 @@ export class BabylonRenderer implements RenderPort {
     }
     const city = this.map.current;
     // The cells come in a slice of the frame nearest the player first (ADR-0115 commit 5); behind the
-    // loading screen those round the start at once (B1); in a game stepped by hand and in the reference frame all at once.
-    const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000);
+    // loading screen those round the start at once (B1), behind the title those round its fixed camera (a fixed one
+    // outside a metro ride, to its far plane: the Lublin preview's draws to 1500 m, G-1121); in a game stepped by hand
+    // and in the reference frame all at once.
+    const backdrop = this.metro.view ? null : (this.rig.reference?.position ?? null);
+    const build = this.loading.cityBuild(this.stage.options.reference, frameFocus(this.cameraTargetTransform, this.metro.view, this.rig.camera.position).place, dt * 1000, backdrop, this.rig.camera.maxZ);
     if (city?.flush(build.slice, build.from, build.reach)) this.wet?.invalidate();
     this.metro.update(dt);
     this.characters.update(figures, this.stage.options.reference);
     this.crowd.update(figures, this.stage.options.reference);
-    this.vehicles.update(figures);
+    this.vehicles.update(figures, this.stage.options.reference, this.loading.stepped);
     // The drones fly on the frames' clock; in a game stepped by hand (tests that `freeze` and `step`) they hold their time as
     // in the reference still, so the steps decide what is in view, not the seconds a frame takes under SwiftShader (ADR-0046).
     this.drones.update(dt, this.stage.options.reference || this.loading.stepped, build.slice);
@@ -482,7 +503,9 @@ export class BabylonRenderer implements RenderPort {
     // In the hall's rooms its own light replaces the sky's; the city outside its walls goes off in its update (ADR-0082 §3.8).
     this.smallRooms.update(this.rig.camera.position);
     const indoor = this.w3.interior ? "w3" : this.smallRooms.interior ? "room" : "alchemia";
-    this.fx.indoorFade.set(this.w3.interior || this.alchemia.rooms.interior || this.smallRooms.interior, indoor);
+    const closed = this.w3.interior || this.alchemia.rooms.interior || this.smallRooms.interior;
+    this.fx.indoorFade.set(closed, indoor);
+    this.ckStage.frame(this.rig.camera.position, figures, this.map.current !== null && !closed);
     if (this.map.current) (this.platforms ??= this.platformViews()).update();
     const target = this.cameraTargetTransform;
     const id = this.cameraTarget;
@@ -492,6 +515,8 @@ export class BabylonRenderer implements RenderPort {
     // Shadow and light slots follow what the camera looks at (the player, the metro car or the fixed
     // reference view): the shadow shrinks to what it shows, the slots go to the lights most important there.
     const { light: focus, place } = frameFocus(target, this.metro.view, this.rig.camera.position);
+    if (!this.rig.reference) this.map.cameraFree();
+    if (city) city.stepped = this.loading.stepped;
     city?.update(dt, this.rig.camera.position, this.stage.options.reference, this.w3.interior ? W3_KEEP : null, focus, place);
     if (city) this.props.updateGlow(this.rig.camera.position, this.map.sight);
     this.props.updateInteriors(this.rig.camera.position);
@@ -510,7 +535,8 @@ export class BabylonRenderer implements RenderPort {
     this.fx.clear();
     this.resetting = true;
     for (const id of this.props.ids()) this.despawn(id);
-    for (const id of this.map.ids()) this.despawn(id);
+    // The map's views stay built till the next frame: the game after the clear brings most back as they were (G-1121).
+    this.map.park();
     this.activities.clear();
     this.characters.clear();
     this.crowd.clear();
@@ -520,8 +546,10 @@ export class BabylonRenderer implements RenderPort {
 
   /** What the character does where it stands (ADR-0040); null returns it to walking and idling. On a seat of the scene it brings no stool. */
   setActivity(id: EntityId, activity: ActivityId | null, options?: ActivityOptions): void {
-    if (this.characters.has(id)) this.activities.set(id, activity, options);
-    else this.crowd.setActivity(id, activity);
+    if (!this.characters.has(id)) return this.crowd.setActivity(id, activity);
+    // A seat the engine draws itself: the loungers before Centrum Kultury (ADR-0111 stage 3a), no stool on them.
+    const at = !options && activity !== null && isSeated(activity) ? this.characters.transformOf(id)?.position : undefined;
+    this.activities.set(id, activity, at && this.ckStage.seatAt(at.x, at.z) ? { seat: "scene" } : options);
   }
 
   /** What a character wears and carries (ADR-0015): weapons in hand, holster and on the back, garment add-ons. */

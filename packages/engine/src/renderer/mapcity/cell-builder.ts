@@ -18,6 +18,7 @@ import { planBeacons } from "./beacon-signs";
 import { planGround } from "./cell-ground";
 import { planFarSolids, planFrameSigns, planNearFrames } from "./cell-plan";
 import { facadeFrame } from "./facade-frame";
+import { cullByBox } from "./frustum-box";
 import { type ObstacleQuery, type PropSlot, bakeSlots } from "./facade-props";
 import { type SiteTextMap, planSiteSigns } from "./construction/site-signs";
 import { cutGround } from "./ground-cut";
@@ -29,6 +30,13 @@ import type { MapSignMaterial } from "./map-signs";
 import type { MapWaterMaterial } from "./map-water";
 import { MAP_SIGN_KIND } from "./sign-plan";
 import { WaterField } from "./water-field";
+import { type Box2, boundsOf } from "./polygon";
+
+/** Where a cell's water lies, x and z (`Cell.waterBox`); null without water. */
+export const waterBox = (water: MeshSink): Box2 | null => {
+  const p = water.positions;
+  return water.empty ? null : boundsOf(Array.from({ length: p.length / 3 }, (_, i) => ({ x: p[3 * i]!, z: p[3 * i + 2]! })));
+};
 
 /**
  * The ground dug out under the metro's pavilions (ADR-0071 stage 2), Alchemia's food hall
@@ -166,6 +174,7 @@ export class CellBuilder {
     }
     cutGround(ground, shafts());
     cell.ground = ground.empty ? null : this.mesh(`map-ground-${cell.key}`, ground, "mapGround");
+    cell.waterBox = waterBox(water);
     if (!water.empty) {
       const m = sinkToMesh(this.deps.scene, `map-water-${cell.key}`, water, false);
       m.material = this.deps.water.material;
@@ -197,6 +206,6 @@ export class CellBuilder {
   private mesh(name: string, sink: MeshSink, preset: "facade" | "mapGround" | "mapTerrain"): Mesh {
     const m = sinkToMesh(this.deps.scene, name, sink, true);
     m.material = this.deps.materials.get(preset);
-    return m;
+    return cullByBox(m);
   }
 }

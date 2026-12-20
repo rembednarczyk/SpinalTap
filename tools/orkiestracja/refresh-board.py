@@ -2,15 +2,11 @@
 """Tablica kanban orkiestratora (Artifact, baza `packs` i `meta/board`) liczona z rejestru.
 
 Reguła (decyzje.md, 19.12): tablicę odświeża tylko główna sesja tym skryptem, po scaleniu PR-a
-z archiwizacją glitchy, po nowych glitchach w rejestrze i najwyżej raz na rundę pętli.
-Agenci jej nie piszą. Skrypt liczy paczki z docs/glitches.md, docs/glitches-archiwum.md
+z archiwizacją glitchy (pnpm after-merge --board), po nowych glitchach w rejestrze i najwyżej raz
+na rundę pętli. Agenci jej nie piszą. Skrypt liczy paczki z docs/glitches.md, docs/glitches-archiwum.md
 i otwartych PR-ów, porównuje z tym, co ostatnio wysłano, i wypisuje zapis zbiorczy
 (narzędzie ArtifactData, action "batch") tylko dla paczek, które się zmieniły.
-
-Użycie (w worktree rejestru):
-  python3 -I tools/orkiestracja/refresh-board.py plan      # liczy paczki, pisze plan i wypisuje batch-e
-  python3 -I tools/orkiestracja/refresh-board.py confirm   # po udanym batchu: zapisuje wersje i hashe
-  python3 -I tools/orkiestracja/refresh-board.py version DOC=N [DOC=N ...]  # popraw wersję po odrzuceniu
+Przeniesiony z gałęzi rejestru (rejestr-1374) do main 19.12; opis: --help.
 
 Paczki: gNN = aktywne glitche o numerach NN*200..NN*200+199, zNN = archiwum w tych samych
 przedziałach, pr = otwarte PR-y. Stały podział po numerze sprawia, że archiwizacja zmienia
@@ -18,7 +14,19 @@ jedną paczkę g i jedną z, a nie przesuwa wszystkich. Paczki a* (ADR-y) prowad
 """
 import hashlib, json, os, re, subprocess, sys, time
 
+HELP = """pnpm board: tablica kanban orkiestratora liczona z rejestru (Artifact, ArtifactData batch), reguła 19.12.
+Składnia: pnpm board [--registry <worktree rejestru>] [--state <katalog>] plan | confirm | version DOC=N...
+Wejście:  docs/glitches.md i docs/glitches-archiwum.md z --registry (domyślnie bieżący katalog), otwarte PR-y
+          (pnpm status i gh api, repo z ORKIESTRACJA_REPO albo origin), stan wysłanych paczek w --state
+          (albo BOARD_STATE, /root/.claude/tablica: sent.json, questions.json), poza repo.
+Wyjście:  plan: pliki paczek w <stan>/out, <stan>/plan.json i na stdout „N zapisów w B batch(ach)” z batchami
+          JSON albo „tablica aktualna, nic do zapisu”; confirm po udanym batchu zapisuje wersje i hashe
+          w sent.json; version DOC=N poprawia wersję po odrzuceniu.
+Kody:     0 gotowe, 2 zły argument."""
+
 STATE = os.environ.get("BOARD_STATE", "/root/.claude/tablica")
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = ""
 BUCKET = 200
 BATCH_BYTES = 900_000
 AREA = {"packages/sim": "symulacja", "packages/engine": "grafika", "tools/osm-import": "mapa",
@@ -109,7 +117,7 @@ def active_cards(questions, in_pr):
             "waitingForUser": gid in questions, "question": questions.get(gid, ""),
             "effort": e, "effortWhy": why}
         if pr:
-            card["url"] = f"https://github.com/rembednarczyk/spinaltap/pull/{pr}"
+            card["url"] = f"https://github.com/{repo()}/pull/{pr}"
         out.setdefault(f"g{num // BUCKET:02d}", []).append(card)
     return out
 
@@ -133,11 +141,25 @@ def archive_cards():
     return out
 
 
+def repo():
+    """Owner/name of the GitHub repository: ORKIESTRACJA_REPO or the origin of the registry worktree."""
+    global REPO
+    if not REPO:
+        REPO = os.environ.get("ORKIESTRACJA_REPO", "")
+    if not REPO:
+        url = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
+        m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(\.git)?$", url)
+        if not m:
+            sys.exit(f"board: nie rozpoznaję repo GitHuba z origin ({url}); podaj ORKIESTRACJA_REPO=właściciel/repo")
+        REPO = f"{m.group(1)}/{m.group(2)}"
+    return REPO
+
+
 def pr_cards():
-    rows = subprocess.run(["bash", "tools/orkiestracja/status.sh"], capture_output=True, text=True,
+    rows = subprocess.run(["bash", os.path.join(HERE, "status.sh")], capture_output=True, text=True,
                           timeout=180).stdout
     titles = {}
-    raw = subprocess.run(["timeout", "60", "gh", "api", "repos/rembednarczyk/spinaltap/pulls?state=open&per_page=100",
+    raw = subprocess.run(["timeout", "60", "gh", "api", f"repos/{repo()}/pulls?state=open&per_page=100",
                           "--jq", '.[] | "\\(.number)\\t\\(.title)"'], capture_output=True, text=True).stdout
     for line in raw.splitlines():
         n, _, t = line.partition("\t")
@@ -150,7 +172,7 @@ def pr_cards():
         n, branch, sha, ci, merge = m.groups()
         title = titles.get(n, branch)
         ids = re.findall(r"G-\d+|ADR-\d+", title)
-        body = subprocess.run(["timeout", "60", "gh", "api", f"repos/rembednarczyk/spinaltap/pulls/{n}", "--jq", ".body"],
+        body = subprocess.run(["timeout", "60", "gh", "api", f"repos/{repo()}/pulls/{n}", "--jq", ".body"],
                               capture_output=True, text=True).stdout
         for g in dict.fromkeys(re.findall(r"G-\d+", title) + re.findall(r"G-\d+", body.split("\n## ")[0] if body else "")):
             in_pr.setdefault(g, n)
@@ -161,7 +183,7 @@ def pr_cards():
         cards.append({"id": f"PR-{n}", "kind": "pr", "title": title[:110], "summary": f"Otwarty pull request #{n}",
                       "details": f"{branch} @ {sha}; CI: {ci}; scalanie: {merge}", "status": "pr",
                       "tags": tags[:4], "progress": prog, "waitingForUser": False, "question": "",
-                      "url": f"https://github.com/rembednarczyk/spinaltap/pull/{n}"})
+                      "url": f"https://github.com/{repo()}/pull/{n}"})
     return {"pr": cards}, in_pr
 
 
@@ -256,6 +278,35 @@ def set_versions(args):
     print("wersje:", ", ".join(args))
 
 
+def main(argv):
+    global STATE
+    args = list(argv)
+    while args and args[0].startswith("-"):
+        a = args.pop(0)
+        if a in ("-h", "--help"):
+            print(HELP)
+            return 0
+        if a in ("--registry", "--state") and args:
+            v = args.pop(0)
+            if a == "--registry":
+                os.chdir(v)
+            else:
+                STATE = os.path.abspath(v)
+            continue
+        print(f"board: nieznana opcja {a} (pnpm board --help)", file=sys.stderr)
+        return 2
+    cmd = args[0] if args else "plan"
+    if cmd == "plan":
+        plan()
+    elif cmd == "confirm":
+        confirm()
+    elif cmd == "version" and args[1:] and all("=" in a for a in args[1:]):
+        set_versions(args[1:])
+    else:
+        print(f"board: nieznane polecenie {' '.join(args)} (pnpm board --help)", file=sys.stderr)
+        return 2
+    return 0
+
+
 if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "plan"
-    {"plan": plan, "confirm": confirm}.get(cmd, lambda: set_versions(sys.argv[2:]))()
+    sys.exit(main(sys.argv[1:]))

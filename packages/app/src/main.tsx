@@ -1,6 +1,6 @@
 import "./fonts";
 import { degToRad, weatherIdOf } from "@seki/core";
-import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, captureFrame } from "@seki/engine";
+import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, captureFrame, whenSceneReady } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
@@ -12,6 +12,7 @@ import { browserClock } from "./browser-clock";
 import { type DebugApi, createDebugApi } from "./debug-api";
 import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
+import { feedOwnCarLamps } from "./presenters/car-lamps";
 import { hoversHeard } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
@@ -23,6 +24,7 @@ import { feedTouchFire } from "./touch-fire";
 import { connectWorldRays } from "./world-rays";
 import { feedAimAssist } from "./aim-assist-feed";
 import { feedDrivingAssist } from "./driving-assist-feed";
+import { feedCkStage } from "./presenters/ck-stage-feed";
 import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
@@ -88,7 +90,8 @@ const coverPreview = params.get("cover");
 const renderer = new BabylonRenderer(stage, {
   cityKit: cityOn ? new URL("city/city-kit.glb", document.baseURI).href : null,
   // Facade props (ADR-0058), the CC-BY street furniture (ADR-0063), the vehicles (ADR-0058 stage 4), the drones (stage 7), the still crowd (stage 8), and the capsule room (ADR-0063 stage 3), after the kit; ?city=off leaves them out too.
-  cityProps: cityOn ? ["city/city-props.glb", "city/street-props.glb", "city/market-props.glb", "city/door-props.glb", "city/vehicle-props.glb", "city/vehicles/veh-porsche.glb", "city/vehicles/veh-datsun.glb", "city/vehicles/veh-tessen.glb", "city/vehicles/veh-cyber.glb", "city/drone-props.glb", "city/crowd-props.glb", "city/room-props.glb", "city/extra-props.glb", "city/room-detail-props.glb", "city/room-detail-doki-props.glb", "city/room-detail-stare-props.glb", "city/room-detail-w3-props.glb", "city/room-detail-metro-props.glb", "city/room-detail-alchemia-props.glb", "city/room-detail-galeria-props.glb", "city/room-detail-kits-props.glb", "city/room-detail-myjnia-props.glb", "city/room-detail-sceny-props.glb", "city/room-detail-krakowskie-props.glb", "city/room-detail-brama-props.glb", "city/room-detail-t1-props.glb", "city/room-detail-t2-props.glb", "city/room-detail-rynek-props.glb", "city/room-detail-grodzka-props.glb", "city/room-detail-deptak-props.glb", "city/room-detail-w3-out-props.glb", "city/room-detail-trasa-props.glb", "city/room-detail-klinika-props.glb", "city/room-detail-zamkowy-props.glb", "city/room-detail-dworzec-props.glb", "city/room-detail-fara-props.glb", "city/room-detail-katedralny-props.glb", "city/room-detail-targ-props.glb", "city/loot-props.glb"].map((f) => new URL(f, document.baseURI).href) : null,
+  // The Kozioł GT's close-up, out of vehicle-props.glb into a file of its own (ADR-0131, 18.12), comes with them, in parallel: at hand as before (the first car is a Kozioł).
+  cityProps: cityOn ? ["city/city-props.glb", "city/street-props.glb", "city/market-props.glb", "city/door-props.glb", "city/vehicle-props.glb", "city/vehicles/veh-koziol-hi.glb", "city/vehicles/veh-porsche.glb", "city/vehicles/veh-datsun.glb", "city/vehicles/veh-tessen.glb", "city/vehicles/veh-cyber.glb", "city/drone-props.glb", "city/crowd-props.glb", "city/room-props.glb", "city/extra-props.glb", "city/room-detail-props.glb", "city/room-detail-doki-props.glb", "city/room-detail-stare-props.glb", "city/room-detail-w3-props.glb", "city/room-detail-metro-props.glb", "city/room-detail-alchemia-props.glb", "city/room-detail-galeria-props.glb", "city/room-detail-kits-props.glb", "city/room-detail-myjnia-props.glb", "city/room-detail-sceny-props.glb", "city/room-detail-krakowskie-props.glb", "city/room-detail-brama-props.glb", "city/room-detail-t1-props.glb", "city/room-detail-t2-props.glb", "city/room-detail-rynek-props.glb", "city/room-detail-grodzka-props.glb", "city/room-detail-deptak-props.glb", "city/room-detail-w3-out-props.glb", "city/room-detail-trasa-props.glb", "city/room-detail-klinika-props.glb", "city/room-detail-zamkowy-props.glb", "city/room-detail-dworzec-props.glb", "city/room-detail-fara-props.glb", "city/room-detail-katedralny-props.glb", "city/room-detail-targ-props.glb", "city/loot-props.glb"].map((f) => new URL(f, document.baseURI).href) : null,
   // The looks' close-ups in files of their own, loaded when a car of that look comes near (4.12).
   vehicleCloseUps: cityOn ? new URL("city/vehicles/", document.baseURI).href : null,
   farCity: false,
@@ -247,6 +250,8 @@ const loop = new FixedStepLoop(browserClock, {
     // Each device's sensitivity is the adapter's (ADR-0072); the zoom and ADS slowdown stay here.
     // The assist's pull goes on after them, so it turns the view by the angle it means.
     session.step(input.aimAssist.apply(viewLook(frame, s, renderer.rig.lookScale), SIM_DT));
+    // The car she drives: its stops and reversing lamp off her pedal and gear, its indicators off the stalk (ADR-0134 stage 4).
+    feedOwnCarLamps(renderer.vehicles.own, session.sim, input.stalk.take());
   },
   render: (alpha) => {
     if (session.preparing !== loadingPainted) {
@@ -265,6 +270,8 @@ const loop = new FixedStepLoop(browserClock, {
     renderer.effects.setScanning(ui.getState().scanning);
     const dt = stage.engine.getDeltaTime() / 1000;
     const tick = session.sim.tick;
+    // What is on before Centrum Kultury (ADR-0111 stage 3a): the film's beam and picture, the stage's light.
+    feedCkStage(renderer.ckStage, session.sim);
     renderer.frame(dt, simClockTick === null ? dt : Math.max(0, tick - simClockTick) * SIM_DT);
     if (simClockTick !== null) simClockTick = tick;
     const player = renderer.cameraTargetTransform;
@@ -375,6 +382,11 @@ debug.simClock = (on) => {
   if (!reference) renderer.grading.pipeline.grain.animated = !on;
 };
 debug.viewAim = () => drawnViewAim;
+debug.ownLamps = () => {
+  const id = session.sim.session.driving;
+  const rear = id === null ? null : renderer.vehicles.own.rear(id, 0);
+  return rear && { side: renderer.vehicles.own.hand.side, tail: rear.tail, reversing: rear.backwards, drawn: renderer.vehicles.indicators.drawn };
+};
 debug.probeRenders = () => renderer.stats.wetProbeRenders;
 window.__seki = debug;
 
@@ -422,6 +434,7 @@ stage.engine.runRenderLoop(() => {
   stage.engine.stopRenderLoop();
   debug.still = true;
 });
-stage.scene.executeWhenReady(() => {
+// The title's Lublin loaded and compiled; on a slow machine that may take minutes (G-1595).
+whenSceneReady(stage.scene, () => {
   debug.ready = true;
 });

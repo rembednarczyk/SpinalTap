@@ -1,7 +1,8 @@
-import { type StreetPropItem, roomDetailShape } from "@seki/core";
+import { ROOM_DETAIL_SHAPES, type StreetPropItem, roomDetailShape } from "@seki/core";
 import { againstWall } from "./lublin/places";
-import { groundY } from "./lublin/terrain";
+import { groundY, restingPlane, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyFields } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * The Rynek of the Old Town after its card (`docs/lokacje/rynek.md`, ADR-0102 point 5): what the market square needs
@@ -35,10 +36,18 @@ export const RYNEK_VENDING = againstWall(591.52, -11.36, 0.42);
 export const GRODZKA_LANTERN = againstWall(579.86, -24.77, 0.05);
 
 const model = (key: string, x: number, z: number, yaw: number): StreetPropItem => ({ prop: "room-detail", x, y: groundY(x, z), z, yaw, variant: roomDetailShape(key) });
-/** A model at a front's foot, facing out of it. */
+/**
+ * Tetsu's table over its solid, which nothing stands on: its trestles on the paving drawn over the ground along its slope
+ * (`laid` of its shape), where on the ground they stood 6-10 cm in it, off the solid's box (G-1509).
+ */
+const table = (): StreetPropItem => {
+  const item = model("rd-ry-table", TETSU_TABLE.x, TETSU_TABLE.z, TETSU_TABLE.yaw);
+  return { ...item, y: restingPlane(item.x, item.z, item.yaw, ROOM_DETAIL_SHAPES[item.variant]!.laid!).y };
+};
+/** A model at a front's foot, facing out of it: only drawn, on the drawn paving, which stands over the ground where the street lifts it (G-1492). */
 const atFront = (key: string, p: { readonly x: number; readonly z: number }): StreetPropItem => {
   const w = againstWall(p.x, p.z, 0.05);
-  return model(key, w.at.x, w.at.z, w.yaw);
+  return { ...model(key, w.at.x, w.at.z, w.yaw), y: surfaceY(w.at.x, w.at.z) };
 };
 
 /** The machine and the lantern, the game's furniture with their solids. */
@@ -48,10 +57,10 @@ export const RYNEK_FURNITURE: readonly StreetPropItem[] = lazyArray(() => [
 ]);
 
 /** The square's models (`tools/blender/rooms/rynek.py`) and its furniture, in the order of the card. */
-export const RYNEK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
-  model("rd-ry-table", TETSU_TABLE.x, TETSU_TABLE.z, TETSU_TABLE.yaw),
+export const RYNEK_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
+  table(),
   atFront("rd-ry-denki", RYNEK_FRONTS.denki),
   atFront("rd-ry-sake", RYNEK_FRONTS.sake),
   atFront("rd-ry-karaoke", RYNEK_FRONTS.karaoke),
   ...RYNEK_FURNITURE,
-]);
+]));

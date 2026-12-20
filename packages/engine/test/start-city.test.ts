@@ -162,19 +162,35 @@ describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
     for (const c of atCityEnd) expect(w.inReach(c, START)).toBe(false);
   });
 
-  it("ends the city stage with the cells round the start as a flush of everything builds them, their ground and water too", async () => {
+  /**
+   * The cells round the start, west and east of it, each half its own test (G-1816: one reference of every cell of the
+   * rings went past 75% of the 20 s limit on CI). Each half's reference is a world of the same scenery with only that
+   * half's cells left in it, all built at once, as a flush of everything builds them (`cityBuild` of a game stepped by
+   * hand): a cell's build reads the scenery round it (its neighbours' buildings, the ground and water), not the other
+   * cells, so the cells beyond the reach and those of the other half, which nothing here reads, are not built. The two
+   * halves together match the reference of every cell, cell by cell (measured on 20.12).
+   */
+  const west = (c: Cell) => (c.bounds.minX + c.bounds.maxX) / 2 < START.x;
+  it.each([
+    ["west", west],
+    ["east", (c: Cell) => !west(c)],
+  ] as const)("ends the city stage with the cells round the start, %s of it, as a flush of everything builds them, their ground and water too", async (_, side) => {
     const { w } = await startWithGround();
+    const round = (c: Cell) => w.inReach(c, START);
+    const half = (c: Cell) => round(c) && side(c);
     const whole = world(groundAndWater);
+    whole.sync.sync(START, []);
+    for (const [key, c] of whole.cells) if (!half(c)) whole.cells.delete(key);
     for (let f = 0; f < 3; f++) whole.frame(START, true);
     expect(whole.due()).toHaveLength(0);
-    const round = (c: Cell) => w.inReach(c, START);
-    const shown = w.picture(round);
-    expect(shown.size).toBeGreaterThan(20);
+    expect(w.picture(round).size).toBeGreaterThan(20);
     // What is compared holds ground in cells by the reach's edge, next to cells left for the game, and water.
     const kept = [...w.cells.values()].filter(round);
     expect(kept.filter((c) => c.ground !== null && distanceToBox(START.x, START.z, c.bounds) > START_REACH - 150).length).toBeGreaterThan(5);
     expect(kept.filter((c) => c.water !== null).length).toBeGreaterThan(0);
-    expect(shown).toEqual(whole.picture(round));
+    const shown = w.picture(half);
+    expect(shown.size).toBeGreaterThan(10);
+    expect(shown).toEqual(whole.picture(half));
     whole.scene.dispose();
   });
 
@@ -212,10 +228,13 @@ describe("the start's city behind the loading screen (ADR-0115 B1)", () => {
     w.scene.dispose();
   });
 
-  it("builds whole in a game stepped by hand, round the start behind the loading screen, in a slice in play", () => {
+  it("builds whole in a game stepped by hand, round the start behind the loading screen, round the title's camera, in a slice in play", () => {
     const place = { x: 1, z: 2 };
+    const eye = { x: 146, z: -49 };
     expect(cityBuild(true, START, place, 16)).toEqual({ slice: Infinity, from: place, reach: Infinity });
     expect(cityBuild(false, START, place, 16)).toEqual({ slice: Infinity, from: START, reach: SCENERY_NEAR_RADIUS });
+    expect(cityBuild(false, START, place, 16, eye)).toEqual({ slice: Infinity, from: START, reach: SCENERY_NEAR_RADIUS });
+    expect(cityBuild(false, null, place, 16, eye)).toEqual({ slice: 8, from: eye, reach: SCENERY_NEAR_RADIUS });
     expect(cityBuild(false, null, place, 16)).toEqual({ slice: 8, from: place, reach: Infinity });
   });
 });

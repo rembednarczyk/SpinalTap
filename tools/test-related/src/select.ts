@@ -7,15 +7,52 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
 import { assetReaders, farTests, goldenTests, importers, isAsset, isGolden, isTest, relatedTests, standInsOf } from "./graph.ts";
 
 export interface SelectOptions {
   readonly depth: number;
   readonly hub: number;
   readonly max: number;
+  /** The branch the change is against: a changed `DomainEvents` entry is one that differs from its merge base. */
+  readonly base?: string;
 }
 
 export const SELECT_DEFAULTS: SelectOptions = { depth: 3, hub: 20, max: 40 };
+
+/** `file` at the merge base of `base` and HEAD: null when it is not there, undefined when there is no base. */
+const atBase = (root: string, base: string, file: string): string | null | undefined => {
+  const git = (...a: string[]): string => execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+  let sha: string;
+  try {
+    sha = git("merge-base", base, "HEAD").trim();
+  } catch {
+    return undefined;
+  }
+  try {
+    return git("show", `${sha}:${file}`);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The events a change touches (G-1721): those the changed sources emit, and those whose definition
+ * in `DomainEvents` differs from the base (none when the base is unknown); `byOwners`, those the
+ * `owners` of a changed module emit and the change does not (G-1744).
+ */
+const eventsOf = (root: string, sources: ReadonlyMap<string, string>, code: readonly string[], base: string, owners: readonly string[]): { own: string[]; byOwners: string[] } => {
+  const definitions = sources.get(EVENTS_FILE);
+  if (definitions === undefined) return { own: [], byOwners: [] };
+  const known = new Set(changedEvents(null, definitions));
+  const emitted = (files: readonly string[]): string[] => files.filter((f) => f !== EVENTS_FILE).flatMap((f) => emittedEvents(sources.get(f) ?? "", known));
+  const events = new Set(emitted(code));
+  if (code.includes(EVENTS_FILE)) {
+    const before = atBase(root, base, EVENTS_FILE);
+    if (before !== undefined) for (const e of changedEvents(before, definitions)) events.add(e);
+  }
+  return { own: [...events].sort(), byOwners: [...new Set(emitted(owners))].filter((e) => !events.has(e)).sort() };
+};
 
 export interface Selection {
   /** The changed files that are sources of the checkout (a map tile as the modules that read it; an asset is not one). */
@@ -31,7 +68,10 @@ export interface Selection {
 }
 
 export const selectRelated = (root: string, changed: readonly string[], o: SelectOptions = SELECT_DEFAULTS): Selection => {
-  const files = execFileSync("git", ["ls-files", "packages", "tools"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 }).split("\n");
+  // The index names a tracked file the change removed from the working tree too (G-1733): it is gone.
+  const files = execFileSync("git", ["ls-files", "packages", "tools"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 })
+    .split("\n")
+    .filter((f) => f !== "" && existsSync(join(root, f)));
   const sources = new Map<string, string>();
   for (const f of files) {
     if (!/\.tsx?$/.test(f) || f.includes("node_modules")) continue;
@@ -43,9 +83,32 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const code = [...new Set(changed.flatMap(standInsOf))].filter((f) => sources.has(f) || rev.has(f));
   // A changed asset stands for the files that name it (G-1556); a change to the code alone has none.
   const assets = [...new Set(changed.filter(isAsset))];
-  const start = [...new Set([...code, ...assetReaders(sources, assets)])];
+  const readers = assetReaders(sources, assets);
+  const start = [...new Set([...code, ...readers])];
   if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [] };
   const near = relatedTests(rev, start, o.depth, o.hub);
+  // A test that reads a changed file is as near as one that imports it, not a changed test itself: the
+  // readers of a register or a config do not push the code's own tests past the limit (G-1566).
+  for (const t of readers) if (near.tests.get(t) === 0 && !code.includes(t)) near.tests.set(t, 1);
+  // A changed event stands for the tests that watch for it and the sources that listen to it (G-1721),
+  // a step behind the direct importers: the bus lies between. A listener or a helper that is a hub stands for none.
+  // A module one source alone imports is a part of it, split off at the limit of lines (traffic-wrecks.ts
+  // of traffic-system.ts, G-1744): it emits nothing itself, what it changes shows in the events of that
+  // source. A module more sources share is a library, whose events stand for none (+0.2 tests a change,
+  // not +1.1 as for any importer's events).
+  const isHub = (f: string): boolean => (rev.get(f)?.size ?? 0) > o.hub;
+  const usersOf = (f: string): string[] => [...(rev.get(f) ?? [])].filter((u) => !isTest(u));
+  const owners = [...new Set(code.map(usersOf).filter((u) => u.length === 1).flat())].filter((f) => !isHub(f) && !start.includes(f));
+  const events = eventsOf(root, sources, code, o.base ?? "origin/main", owners);
+  // The owner's events rank after the walk's tests of the same rank (3): they are a guess.
+  const viaBus = [events.own, events.byOwners].map((named, step) => {
+    const bus = eventDependents(sources, named, o.hub);
+    const heard = [...bus.readers, ...bus.listeners].filter((f) => !start.includes(f) && (isTest(f) || !isHub(f)));
+    const walk = relatedTests(rev, heard, Math.max(0, o.depth - 2 - step), o.hub);
+    for (const [t, d] of walk.tests) if (!start.includes(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? Infinity, d + 2 + 1.5 * step));
+    return [...walk.hubs, ...bus.crowded.map((e) => `${e} (event)`)];
+  });
+  const hubs = [...new Set([...near.hubs, ...viaBus.flat()])].sort();
   // A commit before the list (a copy of an old one for `pnpm mutate`) has no far dependents.
   const farPath = join(root, "tools/test-related/data/far.json");
   const far = existsSync(farPath) ? (JSON.parse(readFileSync(farPath, "utf8")) as Record<string, unknown>) : {};
@@ -56,5 +119,5 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const tests = [...near.tests].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([t]) => t).filter(isTest);
   // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533).
   let rest = 0;
-  return { code, assets, tests, chosen: tests.filter((t) => golden.has(t) || rest++ < o.max), hubs: near.hubs };
+  return { code, assets, tests, chosen: tests.filter((t) => golden.has(t) || rest++ < o.max), hubs };
 };

@@ -6,6 +6,8 @@ import { type WheelPart, wheelParts } from "./vehicle-wheels";
 import { type DoorPart, doorPart } from "./vehicle-door";
 import type { TemplateBeacon } from "./vehicle-hover-fx";
 import { solidDoor } from "./vehicle-door-shell";
+import { type HeadLamp, defaultHeadlamps, headlampsOf } from "./vehicle-lamps";
+import { tailVertices } from "./tail-lamps";
 
 /**
  * The street's vehicles (ADR-0050) as geometry on the city kit's texture (ADR-0022), in the
@@ -34,6 +36,20 @@ export interface VehicleTemplate {
   readonly doorRight?: DoorPart;
   /** Its light bar's lamps the engine flashes in turn (a hover's, `KitModel.beacon`, ADR-0116). */
   readonly beacon?: TemplateBeacon;
+  /** Its reversing lamps (`KitModel.reverse`, ADR-0134 stage 2): [first vertex, vertex count], folded away unless it goes backwards. */
+  readonly reverse?: readonly [number, number];
+  /** Its vertices on the `taillight` swatch (ADR-0134 stage 2): their vertex alpha is how bright they glow (`tailVertices`). */
+  readonly tail?: Uint32Array;
+  /** A close-up's panes (`KitModel.glass`, ADR-0131 stage 3a), as the glass of stage 3b will draw them. */
+  readonly glass?: GlassPart;
+}
+
+/** A close-up's panes: its triangles of glass together, and how dark each vertex of them is. */
+export interface GlassPart {
+  /** [first index, index count] of the template's indices: the model's own, first in it. */
+  readonly range: readonly [number, number];
+  /** Each of the template's vertices' tint (0.25 ahead of the B-pillar, 0.65 behind it), 0 off the panes (the parts added after the model's). */
+  readonly tint: Float32Array;
 }
 
 /** The kit's model behind each car (a look's own body the kit's car nearest it, till the look's file is in). */
@@ -65,8 +81,11 @@ const rest = (sink: GeometrySink, skin?: string): Omit<VehicleTemplate, "positio
   ...(skin ? { skin } : {}),
 });
 
+/** A template with its `taillight` vertices found (on the palette: a skin's lamps are in its texture). */
+const lit = (t: VehicleTemplate, data: CityKitData): VehicleTemplate => (t.skin ? t : { ...t, tail: tailVertices(t.uvs, data) });
+
 /** A template from the sink; a close-up's wheels (vertex ranges) become its parts (`vehicle-wheels.ts`). */
-const toTemplate = (sink: GeometrySink, skin?: string, wheels?: readonly (readonly [number, number])[], door?: readonly [number, number], beacon?: TemplateBeacon, doorRight?: readonly [number, number]): VehicleTemplate => {
+const toTemplate = (sink: GeometrySink, skin?: string, wheels?: readonly (readonly [number, number])[], door?: readonly [number, number], parts?: Pick<KitModel, "beacon" | "reverse" | "glass" | "tint">, doorRight?: readonly [number, number]): VehicleTemplate => {
   const positions = Float32Array.from(sink.positions);
   return {
     positions,
@@ -74,8 +93,17 @@ const toTemplate = (sink: GeometrySink, skin?: string, wheels?: readonly (readon
     ...(wheels ? { wheels: wheelParts(positions, wheels) } : {}),
     ...(door ? { door: doorPart(positions, door) } : {}),
     ...(doorRight ? { doorRight: doorPart(positions, doorRight) } : {}),
-    ...(beacon ? { beacon } : {}),
+    ...(parts?.beacon ? { beacon: parts.beacon } : {}),
+    ...(parts?.reverse ? { reverse: parts.reverse } : {}),
+    ...(parts?.glass && parts.tint ? { glass: glassPart(parts.glass, parts.tint, sink.vertexCount) } : {}),
   };
+};
+
+/** The model's panes in a template of `vertices` (the model's first, its tint padded with zeros for the rest). */
+const glassPart = (range: readonly [number, number], tint: Float32Array, vertices: number): GlassPart => {
+  const all = new Float32Array(vertices);
+  all.set(tint.subarray(0, vertices));
+  return { range, tint: all };
 };
 
 const X: Vec3 = { x: 1, y: 0, z: 0 };
@@ -116,6 +144,12 @@ export interface VehicleLook {
   readonly lite?: boolean;
 }
 
+/** How a model of the props is stretched to a body: its footprint, and never above its height. */
+const fitOf = (m: KitModel, model: VehicleModel): { sx: number; sy: number; sz: number } => {
+  const size = VEHICLE_SIZE[model];
+  return { sx: size.width / m.size.x, sy: Math.min(Math.max(1, size.length / m.size.z), size.height / m.size.y), sz: size.length / m.size.z };
+};
+
 /**
  * A model of the props stretched to the body's footprint and never above its height (the
  * trolleybus's booms aside), on the kit's UVs; each vertex coloured by its swatch (`color`), which
@@ -123,10 +157,9 @@ export interface VehicleLook {
  * delivery's) it grows in height with its length, up to the body's.
  */
 const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, color: (swatch: string) => string, extra?: (sink: GeometrySink) => void): VehicleTemplate => {
-  const size = VEHICLE_SIZE[model];
   const sink = new GeometrySink();
   // Front +z in the file is -z once parsed (like the kit's cars): turned round.
-  sink.addModel(m, { key: m.key, x: 0, y: 0, z: 0, turn: Math.PI, sx: size.width / m.size.x, sy: Math.min(Math.max(1, size.length / m.size.z), size.height / m.size.y), sz: size.length / m.size.z, tint: "#ffffff" });
+  sink.addModel(m, { key: m.key, x: 0, y: 0, z: 0, turn: Math.PI, ...fitOf(m, model), tint: "#ffffff" });
   if (m.skin) {
     // Its own texture (the close-up, 21.11): its UVs as they are, the paint on every vertex (the skin's alpha says where it shows).
     const [r, g, b] = hexRgb(color("paint"));
@@ -139,7 +172,7 @@ const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, col
     // The other seat's door (ADR-0116 stage 5b2) is the model's last range, unlined: made solid as the driver's was.
     const doorRight = m.doorRight && solidDoor(sink, m.doorRight);
     extra?.(sink);
-    return toTemplate(sink, m.skin, m.wheels, door, m.beacon, doorRight);
+    return toTemplate(sink, m.skin, m.wheels, door, m, doorRight);
   }
   for (let v = 0; v * 2 < m.uvs.length; v++) {
     const s = swatchAt(props.data, m.uvs[v * 2] ?? 0, m.uvs[v * 2 + 1] ?? 0);
@@ -150,7 +183,7 @@ const propsVehicle = (props: VehicleProps, m: KitModel, model: VehicleModel, col
     sink.colors.splice(v * 4, 3, r, g, b);
   }
   extra?.(sink);
-  return toTemplate(sink, undefined, undefined, undefined, m.beacon);
+  return toTemplate(sink, undefined, undefined, undefined, m);
 };
 
 /** A car of the kit stretched to its real size, its paint in the vertex colour. */
@@ -234,7 +267,18 @@ export interface VehicleTemplates {
   readonly high?: VehicleTemplate;
   /** Its close-up's own file (`KitModel.closeUp`), loaded when needed (4.12). */
   readonly closeUp?: string;
+  /** Its headlights in its own frame (ADR-0134): off its near model's `headlight` triangles, else at the front corners. */
+  readonly lamps: readonly HeadLamp[];
 }
+
+/** Each swatch's colour on a body in a paint (an index into PAINTS): its look's livery, the trolleybus's, else the paint. */
+const tints = (model: VehicleModel, paint: number, livery?: VehicleVariant["livery"]) => {
+  const color = PAINTS[paint] ?? PAINTS[0];
+  return (swatch: string): string => livery?.[swatch] ?? (model === "trolleybus" ? (TROLLEY_LIVERY[swatch] ?? color) : color);
+};
+
+/** The trolleybus's roof gear and booms, added to its near version and its close-up. */
+const gearOf = (data: CityKitData, model: VehicleModel) => (model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data, GEAR_FIT.model) : undefined);
 
 /**
  * The near and far geometry of a model in a paint (index into PAINTS), in the look given; null for
@@ -251,9 +295,8 @@ export const vehicleTemplates = (
   const props = look.props ?? null;
   const key = look.variant?.key;
   const fromProps = (k: string): KitModel | undefined => (props && key !== undefined ? props.data.models.get(k) : undefined);
-  const livery = look.variant?.livery;
-  const tintOf = (swatch: string): string => livery?.[swatch] ?? (model === "trolleybus" ? (TROLLEY_LIVERY[swatch] ?? color) : color);
-  const gear = model === "trolleybus" ? (sink: GeometrySink) => trolleyGear(sink, data, GEAR_FIT.model) : undefined;
+  const tintOf = tints(model, paint, look.variant?.livery);
+  const gear = gearOf(data, model);
   const nearModel = (look.lite ? fromProps(`${key}-lite`) : undefined) ?? fromProps(key ?? "");
   const near = props && nearModel ? propsVehicle(props, nearModel, model, tintOf, gear) : model === "trolleybus" ? trolleybus(data) : kitCar(data, model, color);
   const farModel = fromProps(`${key}-far`);
@@ -263,17 +306,22 @@ export const vehicleTemplates = (
   const high = props && highModel ? propsVehicle(props, highModel, model, tintOf, gear) : undefined;
   // Or in a file of its own, loaded when needed (4.12): its name off the near model.
   const closeUp = high || look.lite ? undefined : fromProps(key ?? "")?.closeUp;
-  return near ? { near, far, ...(high ? { high } : {}), ...(closeUp ? { closeUp } : {}) } : null;
+  // The lamps off the near model (not its phone version's, G-1679, nor its close-up's skin, G-1673), the same at every distance.
+  const lampModel = fromProps(key ?? "");
+  const fit = lampModel && fitOf(lampModel, model);
+  const lamps = (props && lampModel && fit ? headlampsOf(props.data, lampModel, fit.sx, fit.sy, fit.sz) : null) ?? defaultHeadlamps(model);
+  return near ? { near: lit(near, data), far: lit(far, data), lamps, ...(high ? { high: lit(high, data) } : {}), ...(closeUp ? { closeUp } : {}) } : null;
 };
 
 /**
  * The close-up of a look from its own file (`city/vehicles/<look>-hi.glb`, loaded when needed, 4.12),
  * fitted to the body in a paint (an index into PAINTS, or its look's `livery.paint`: Tessen's navy), as
- * `vehicleTemplates` fits one of the props; null when the file lacks it.
+ * `vehicleTemplates` fits one of the props: on the palette (the trolleybus's and the civilian hovercar's,
+ * ADR-0131 stage 2) each swatch tinted as its near version, the trolleybus's gear on its roof; null when
+ * the file lacks it.
  */
 export const closeUpTemplate = (data: CityKitData, file: CityProps, name: string, model: VehicleModel, paint: number, livery?: VehicleVariant["livery"]): VehicleTemplate | null => {
   const m = file.models.get(name);
   if (!m) return null;
-  const color = livery?.paint ?? PAINTS[paint] ?? PAINTS[0];
-  return propsVehicle({ data: file, uvs: kitUvs(file, data) }, m, model, () => color);
+  return lit(propsVehicle({ data: file, uvs: kitUvs(file, data) }, m, model, tints(model, paint, livery), gearOf(data, model)), data);
 };
