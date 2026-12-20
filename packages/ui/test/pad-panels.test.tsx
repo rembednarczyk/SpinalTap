@@ -38,17 +38,23 @@ const focusedValue = () => Number((document.activeElement as HTMLInputElement).v
 afterEach(cleanup);
 
 const SCRAP: TradeItemVm = { key: "scrap", ref: { stack: "scrap" }, defId: "scrap", name: "Złom elektroniczny", category: "junk", rarity: null, qty: 3, condition: null, inUse: false };
+const PARTS: TradeItemVm = { ...SCRAP, key: "weapon_parts", ref: { stack: "weapon_parts" }, defId: "weapon_parts", name: "Części broni", qty: 1 };
 
 describe("the pad at a shop counter", () => {
   it("walks to the Sell tab, steps the quantity between 1 and the stack, sells it with A and leaves with B", () => {
-    const { i } = mount({ shopOpen: true, shopId: "oyaji", eddies: 1000, trade: { items: [SCRAP], capacity: 24, freeCells: 20, weaponParts: 0 } });
+    const { i } = mount({ shopOpen: true, shopId: "oyaji", eddies: 1000, trade: { items: [SCRAP, PARTS], capacity: 24, freeCells: 20, weaponParts: 1 } });
     press("ArrowDown");
     expect(document.activeElement).toBe(screen.getByTestId("shop-tab-buy"));
     press("ArrowRight");
     expect(document.activeElement).toBe(screen.getByTestId("shop-tab-sell"));
     press("Enter");
     expect(screen.getByTestId("shop-tab-sell").getAttribute("aria-selected")).toBe("true");
-    walkTo("ArrowDown", (el) => el?.getAttribute("data-testid") === "shop-qty");
+    // A quantity only where more than one can go.
+    const [scrap, parts] = screen.getAllByTestId("shop-sell-line");
+    expect(within(parts!).queryByTestId("shop-qty")).toBeNull();
+    walkTo("ArrowDown", (el) => el === within(scrap!).getByTestId("shop-qty"));
+    const slider = document.activeElement as HTMLInputElement;
+    expect([slider.min, slider.max]).toEqual(["1", "3"]);
     press("ArrowLeft");
     expect(focusedValue()).toBe(1);
     press("ArrowRight");
@@ -84,6 +90,12 @@ describe("the pad at a shop counter", () => {
     press("Enter");
     expect(i.buyItem).toHaveBeenCalledTimes(4);
     expect(i.buyItem).toHaveBeenCalledWith("ramen");
+    // The money spent: the quantity drops to what is left to pay for, and to none at one piece.
+    act(() => patchUi(live, { eddies: 2 * price }));
+    expect(within(offer).getByTestId("shop-qty-value").textContent).toBe("2");
+    act(() => patchUi(live, { eddies: price }));
+    expect(within(offer).queryByTestId("shop-qty")).toBeNull();
+    expect(within(offer).getByRole("button").textContent).toMatch(/^Buy · /);
   });
 });
 

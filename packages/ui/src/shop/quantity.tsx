@@ -10,10 +10,13 @@ export const stackRoomOf = (have: number, stack: number, freeCells: number): num
 /** How many one press can buy: as many as the money pays for, and no more than `room` takes. */
 export const buyLimit = (price: number, eddies: number, room: number): number => Math.max(0, Math.min(room, Math.floor(eddies / Math.max(1, price))));
 
-/** The quantity chosen, kept between 1 and `max` when the limit drops under it (money spent, bag filled). */
+/**
+ * The quantity chosen, from 1 (the slider's floor), cut to `max` when the limit drops under it
+ * (money spent, bag filled).
+ */
 export const useQuantity = (max: number): readonly [number, (n: number) => void] => {
   const [qty, setQty] = useState(1);
-  return [Math.max(1, Math.min(qty, max)), setQty];
+  return [Math.min(qty, max), setQty];
 };
 
 /**
