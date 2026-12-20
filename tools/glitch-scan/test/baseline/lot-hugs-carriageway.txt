@@ -1,0 +1,17 @@
+# lot-hugs-carriageway: grid 10 m (x,z = the square's corner at its least x and z)
+chopina-0-0 -460,-160
+czechowka-1-2 350,720
+krakowskie-0-0 -80,-180
+krakowskie-0-0 10,-100
+krakowskie-0-1 0,110
+krakowskie-1-0 140,-130
+podzamcze-0-1 660,460
+podzamcze-0-1 620,550
+podzamcze-0-2 600,630
+podzamcze-0-2 550,670
+podzamcze-1-1 730,440
+podzamcze-1-1 800,470
+podzamcze-2-0 1030,220
+podzamcze-2-2 970,750
+stare-miasto-0-1 470,60
+stare-miasto-0-1 460,80
