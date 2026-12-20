@@ -14,11 +14,11 @@ import { mayMeet } from "./traffic-body-stretches";
 
 type Vehicle = Entity & { vehicle: VehicleState };
 
-/** Room the bodies leave each other (m). */
+/** Room the bodies leave each other (m): rule of the game, the bodies' own touch (art. 19 ust. 2 pkt 3 PoRD keeps the gap). */
 const BODY_GAP = 0.1;
-/** Steps along a route a body is read at (m). */
+/** Steps along a route a body is read at (m): reckoning. */
 const STEP = 1;
-/** A body is read this far past a bend too (m). */
+/** A body is read this far past a bend too (m): reckoning. */
 const PAST_BEND = 0.01;
 
 /**
@@ -195,9 +195,12 @@ export const bodiesMeet = (a: Vehicle, reachA: number, b: Vehicle, reachB: numbe
   return atA === Infinity ? null : { a: atA, b: atB };
 };
 
-/** Hardest a vehicle brakes (m/s²): as `drive` lets it. */
+/** Hardest a vehicle brakes (m/s²): as `drive` lets it (rule of the game, art. 19 ust. 2 pkt 2 PoRD gives no number). */
 const HARD_BRAKE = 9;
-/** Within this of each other from where their bodies meet (m), the lower id goes first: a tie, held while both close in. */
+/**
+ * Within this of each other from where their bodies meet (m), the lower id goes first: a tie, held while both close in.
+ * Rule of the game (ADR-0133 point 4.7: the code leaves a tie open, the game must be deterministic).
+ */
 const HOLD = 2;
 
 /** Too close to where it meets another, at its speed, to stop short of it however hard it brakes. */
