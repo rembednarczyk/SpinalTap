@@ -2,8 +2,8 @@ import type { EntityId, Transform } from "@seki/core";
 import { REAR_AS_BUILT, type RearLamps } from "./tail-lamps";
 
 /**
- * The street cars' rear lamps (ADR-0134 stage 2), read off their motion as the renderer gets it, with nothing new in
- * the contract (the simulation's speed of `Transform.speed`, its way along the car's axis out of two transforms in a row): the stop lamps light while
+ * The street cars' rear lamps (ADR-0134 stage 2), read off their motion as the renderer gets it (the simulation's speed,
+ * `Transform.ownSpeed` where it gives one, else `Transform.speed`; its way along the car's axis out of two transforms in a row): the stop lamps light while
  * the speed along the car's axis drops faster than BRAKE_DECEL, and stay lit while the car stands after it (a car in
  * a queue holds its brake), out once it pulls away; the reversing lamp while it goes backwards. At night the rear
  * position lamps glow at POSITION_LEVEL, the stops at full: two levels of the one `taillight` role. By day (the
@@ -44,10 +44,9 @@ export const tailsAt = (x: number, z: number): TailState => ({ x, z, back: false
 /**
  * Moves a car's rear lamps `dt` s on to its place `x, z`, heading `yaw` (front `(sin yaw, cos yaw)`, the frame of
  * `placeTemplate`) and the simulation's speed `speed` (m/s, `Transform.speed`: its step's, so a frame whose steps the
- * loop cut short reads no braking); which way it goes from its move along its axis (kept while it stands). The street's
- * traffic gives its apparent speed there (its move a step over the step's fixed dt, the move made at the world's time
- * scale): the scanner's slowing (0.6) reads as braking, its stops lit some 0.7 s, and again when it has caught up (1.3
- * back to 1), G-1773; a speed of game time needs the contract's word (a fix of its own). A null `dt` (the reference frame, a world stepped by hand) forgets the speed: no stop
+ * loop cut short reads no braking); which way it goes from its move along its axis (kept while it stands). A speed seen at
+ * the world's time scale reads its change as braking (the scanner's 0.6, the traffic's clock back from its hurry 1.3 to 1:
+ * stops lit some 0.7 s, G-1773), so `TailLights` steps a street car on its own speed. A null `dt` (the reference frame, a world stepped by hand) forgets the speed: no stop
  * and no reversing lamp, so a still is the same however long its frames took. Returns the state.
  */
 export const stepTails = (s: TailState, x: number, z: number, yaw: number, speed: number, dt: number | null): TailState => {
@@ -101,9 +100,13 @@ export class TailLights {
     this.cars.clear();
   }
 
-  /** Steps every car `dt` s on to its last transform; null in the reference frame (`stepTails`). */
+  /**
+   * Steps every car `dt` s on to its last transform; null in the reference frame (`stepTails`). On a street car's own speed
+   * (G-1773): its braking is the driver's, not the world's slowing. Its change still reads over the frame's real seconds, so
+   * slowed to 0.6 a car must brake past 1/0.6 of BRAKE_DECEL in its own time to light them (the traffic brakes at up to 9 m/s²).
+   */
   step(dt: number | null): void {
-    for (const c of this.cars.values()) stepTails(c.s, c.at.position.x, c.at.position.z, c.at.yaw, c.at.speed, dt);
+    for (const c of this.cars.values()) stepTails(c.s, c.at.position.x, c.at.position.z, c.at.yaw, c.at.ownSpeed ?? c.at.speed, dt);
   }
 
   /** A car's rear lamps with its dipped beam at `beam` (0..1); as built for a car it does not know. */

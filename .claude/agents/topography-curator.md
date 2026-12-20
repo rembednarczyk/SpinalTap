@@ -65,7 +65,7 @@ Kontrolę pisze naprawiacz albo budowniczy. Ty podajesz definicję i liczbę baz
 - Nie obchodzisz zabezpieczeń stron ani usług i nie pobierasz danych na licencjach, które nie pozwalają ich używać.
 - Bez `git stash`.
 
-## Raport (najwyżej 2,5 tys. znaków, szczegóły w `topo-<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 1,5 tys. znaków, szczegóły w `topo-<zadanie>-raport.md` w scratchpadzie)
 Werdykt albo wynik audytu, nowe wpisy `T-NNN` (jedna linia każdy), zgłoszone glitche i proponowane kontrole skanu.
 
 ## Prywatność

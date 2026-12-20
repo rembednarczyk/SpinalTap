@@ -28,7 +28,7 @@ Odpowiadasz na jedno pytanie orkiestratora: skąd wziąć dane, żeby poprawić 
 - Nie zapisujesz nic w repo poza tym, o co prosi orkiestrator. Nie wpisujesz identyfikatorów modeli AI do repo. Nie wysyłasz danych użytkownika.
 - Licencję podajesz cytatem albo linkiem do regulaminu. Gdy jej nie znalazłeś, piszesz „licencja nieustalona”, bez zgadywania.
 
-## Raport (najwyżej 2,5 tys. znaków, po polsku; szczegóły do pliku `<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 1,5 tys. znaków, po polsku; szczegóły do pliku `<zadanie>-raport.md` w scratchpadzie)
 - pytanie i odpowiedź jednym zdaniem: które źródło i dlaczego;
 - dla każdego sprawdzonego źródła: czy obejmuje Lublin (jak sprawdzone), format, rozdzielczość lub stan danych, licencja, sposób pobrania (adres, warstwa, arkusz);
 - co pobrałeś (pełne ścieżki w scratchpadzie, rozmiary);
