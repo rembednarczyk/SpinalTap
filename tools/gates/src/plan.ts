@@ -30,6 +30,15 @@ export const GATE: Readonly<Record<GateName, Gate>> = {
   build: { name: "build", heavy: true, reader: "build" },
 };
 
+/**
+ * Gates that run beside the others from the start of a run, not in their turn: `build` reads no
+ * test file and writes outside the tree (`buildOutOf`) or into `packages/app/dist`, which no other
+ * gate reads (ESLint, tsc, dependency-cruiser and Vitest leave `dist` out), so its wait for a slot
+ * of the lock and its run go while the light gates check. `hashes:check` stays in its turn after
+ * the tests: its copies of the golden tests lie in the tree while it runs (lesson 17.11).
+ */
+export const BESIDE: readonly GateName[] = ["build"];
+
 /** A gate's file name: `test:related` → `test-related`. */
 export const slug = (g: GateName): string => g.replace(":", "-");
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { EMPTY_LOG, LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
-import { GATES, IN_CI, buildOutOf, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
+import { BESIDE, GATES, IN_CI, buildOutOf, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
 import { DETAIL_MAX, detailBlocks, exitOf, summaryLines, waitStep, type GateState, type RunState } from "../src/report.ts";
 
 /**
@@ -97,6 +97,12 @@ describe("the plan of the gates", () => {
     expect(commandOf("build", ctx)).toEqual(["/lock", "pnpm", "build", "--outDir", "/o/dist", "--emptyOutDir"]);
     expect(commandOf("code-health", ctx)).toContain("--outputFile.json=/o/code-health.json");
     expect(commandOf("test:related", ctx)[0]).toBe("node");
+  });
+
+  it("starts only the build beside the others: hashes:check keeps its turn after the tests (lesson 17.11)", () => {
+    expect(BESIDE).toEqual(["build"]);
+    expect(GATES.indexOf("hashes:check")).toBeGreaterThan(GATES.indexOf("test:rerun"));
+    expect(GATES.indexOf("hashes:check")).toBeGreaterThan(GATES.indexOf("test:related"));
   });
 
   it("builds into its output directory, not into packages/app/dist that a parallel e2e serves (G-1535)", () => {
