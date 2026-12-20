@@ -142,6 +142,28 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     rows: 1,
     defaultLevels: [3, 4],
   },
+  {
+    // Raw (ADR-0114, G-1752 step b, G-1807: the patrols' way out of Bernardyńska; no edge checks until the whole city
+    // is merged): south of Bernardyńska, Wyszyńskiego and Misjonarska down Zamojska to its bend at z -900 and east
+    // to Al. Unii Lubelskiej. The columns split at x 770, so the school w106936576 sticks out under 40 m.
+    id: "narutowicza",
+    slug: "zamojska",
+    name: "Zamojska",
+    rect: { minX: 540, minZ: -940, maxX: 1000, maxZ: -470 },
+    cols: 2,
+    rows: 2,
+    defaultLevels: [3, 4],
+  },
+  {
+    // Raw (as Zamojska): Al. Unii Lubelskiej north from Zamojska's cells to Podwale's south edge (z -240).
+    id: "narutowicza",
+    slug: "unii",
+    name: "Aleja Unii Lubelskiej",
+    rect: { minX: 870, minZ: -470, maxX: 1020, maxZ: -240 },
+    cols: 1,
+    rows: 1,
+    defaultLevels: [3, 4],
+  },
 ];
 
 export interface ChunkSpec {

@@ -1,0 +1,52 @@
+{
+  "district": "unii",
+  "x0": 870,
+  "z1": -240,
+  "step": 0.5,
+  "width": 300,
+  "height": 460,
+  "classes": [
+    "none",
+    "green",
+    "paving",
+    "asphalt",
+    "shadow",
+    "unknown",
+    "canopy",
+    "canopyHard"
+  ],
+  "source": "Ortofotomapa PZGiK (GUGiK, geoportal.gov.pl), WMS ORTO HighResolution / StandardResolution, EPSG:2180",
+  "tiles": [
+    {
+      "cell": "unii-0-0",
+      "flight": "2025-04",
+      "service": "HighResolution",
+      "fetched": "2026-12-20"
+    },
+    {
+      "cell": "unii-0-0",
+      "flight": "2024-06",
+      "service": "StandardResolutionTime",
+      "fetched": "2026-12-20"
+    },
+    {
+      "cell": "unii-0-0",
+      "flight": "2023-09",
+      "service": "StandardResolutionTime",
+      "fetched": "2026-12-20"
+    }
+  ],
+  "thresholds": {
+    "smooth": 1,
+    "shadowL": 50,
+    "greenExg": 0.026,
+    "leafOffExg": 0.026,
+    "crownHardS": 0.12,
+    "leafOffHue": 150,
+    "settsL": 150,
+    "settsS": 0.15,
+    "summerShadeL": 75,
+    "hardS": 0.4,
+    "pavingL": 115
+  }
+}

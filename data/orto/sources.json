@@ -1837,6 +1837,239 @@
         "canopy": 31185,
         "canopyHard": 8653
       }
+    },
+    {
+      "slug": "unii",
+      "rect": {
+        "minX": 870,
+        "minZ": -470,
+        "maxX": 1020,
+        "maxZ": -240
+      },
+      "bytes": 8323,
+      "cells": [
+        "unii-0-0"
+      ],
+      "tiles": [
+        {
+          "cell": "unii-0-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "unii-0-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "unii-0-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        }
+      ],
+      "samples": {
+        "none": 0,
+        "green": 49917,
+        "paving": 60896,
+        "asphalt": 5572,
+        "shadow": 0,
+        "unknown": 3,
+        "canopy": 20899,
+        "canopyHard": 713
+      }
+    },
+    {
+      "slug": "zamojska",
+      "rect": {
+        "minX": 540,
+        "minZ": -940,
+        "maxX": 1000,
+        "maxZ": -470
+      },
+      "bytes": 74213,
+      "cells": [
+        "zamojska-0-0",
+        "zamojska-1-0",
+        "zamojska-0-1",
+        "zamojska-1-1"
+      ],
+      "tiles": [
+        {
+          "cell": "zamojska-0-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-0-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-0-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-1-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-1-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-1-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-0-1",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-0-1",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-0-1",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-1-1",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-1-1",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "zamojska-1-1",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        }
+      ],
+      "samples": {
+        "none": 0,
+        "green": 227101,
+        "paving": 350154,
+        "asphalt": 156864,
+        "shadow": 935,
+        "unknown": 1813,
+        "canopy": 101760,
+        "canopyHard": 26173
+      }
     }
   ]
 }
