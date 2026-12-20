@@ -245,13 +245,7 @@ zrobione rejestr
 # „częściowo …” z numerem PR-a jest dozwolony. Ostrzeżenie zaraz, kod 11 po pozostałych krokach.
 stale_g=()
 if [ -n "$registry" ] && [ -f "$registry/docs/glitches.md" ]; then
-  mapfile -t stale_g < <(awk -v pr="$pr" -v done=" ${gs[*]} " '
-    /^### G-[0-9]+/ { id = $2; next }
-    /^- Status:/ && id != "" {
-      s = $0; sub(/^- Status:[[:space:]]*/, "", s)
-      if (match(s, /^w PR \(?#[0-9]+/)) { n = substr(s, 1, RLENGTH); sub(/^w PR \(?#/, "", n); if (n == pr && !index(done, " " id " ")) print id }
-      id = ""
-    }' "$registry/docs/glitches.md")
+  mapfile -t stale_g < <(w_pr "$registry/docs/glitches.md" | awk -F'\t' -v pr="$pr" -v done=" ${gs[*]} " '$2 == pr && !index(done, " " $1 " ") { print $1 }')
 fi
 [ "${#stale_g[@]}" = 0 ] || echo "after-merge: ZALEGŁY STATUS po scaleniu #$pr: ${stale_g[*]} nadal „w PR #$pr” w docs/glitches.md; naprawione: rej.py g-archive <G> $pr i pnpm registry-commit, częściowo: status „częściowo …”" >&2
 
