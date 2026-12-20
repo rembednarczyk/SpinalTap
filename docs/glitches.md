@@ -5227,6 +5227,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - 20.12 fixer: brak błędu importu; 4 rewiry ponad limit: 13 Mościckiego 389,4 s (z Al. Unii Lubelskiej przez korytarz 3 Maja), 1 Kapucyńska 385,9 s (na main 63,8 s jako ślepa wyspa G-1471, teraz połączony), 0 Bajkowskiego 350,2 s (main 281,1), 6 Szewska 314,2 s (main 246,2). Południe ma jeden wjazd (korytarz 3 Maja/Kołłątaja/Zesłańców), na wschód sieć urywa się na x=460 (Bernardyńska, Kozia living_street). Warianty: V1 skręty Okopowa×Zesłańców (13 → ok. 379 s, nie wystarcza), V3 zawracanie na x=460 (0 i 6 pod limit, 1 i 13 nie), V4 auta na living_street/Królewskiej, V5 siatka x>460, V6 WAY_BACK ≥1558 m (ok. 1870 m z zapasem), V7 inna miara. Czeka na decyzję użytkownika (limity zostają, decyzja 17.12).
 - 20.12 V4 na gałęzi fix/g1752-living-street (worktree agent-a70799a29386d3903, 0e102d27..748aa963, wstrzymana): rewiry import/import+V4: 13 Mościckiego 389,4/363,0; 1 Kapucyńska 385,9/385,6; 0 Bajkowskiego 350,2/413,4; 6 Szewska 314,2/294,7 (limit 300,25). Na samym main V4 łamie police-over-tiles 2/16 (rewir Bajkowskiego 281,1→374,2 s przez ślepą Wróblewskiego). Uwagi z gałęzi: Zamkowa 3,1 m przy płocie w73811517 (pas przecina płot); props-lit-spot.ts kopiuje regułę pasa Starego Miasta z sim; test dearest way sprawdza tylko węzły grafu. Raport $S/g1752-raport.md.
+- 20.12: krok 2 (wschód, 2 komórki x 460..760, gałąź lublin-wschod d6e1c020) bez drugiego wyjazdu; rewir na Wyszyńskiego 478,9 s, police-over-tiles 2/16. Wybór nocny: strefy zamieszkania + Wyszyńskiego razem z komórkami (decyzje.md). Dług skanu nowych komórek (+292 kluczy) do rejestru przy PR-ze importu.
 
 ### G-1753 Narutowicza: luki i goły teren w nawierzchni po surowym imporcie
 - Ważność: S4 · Zasięg: dzielnica narutowicza (x −200..460, z −520..−270)
@@ -5534,6 +5535,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko G-1798: przeliczenie generatorem z origin/main daje 2 klucze fill-removed-on-green (niecala-0-2 -180,630 i -190,630), których nie ma w zatwierdzonej bazie: tablice mapy i generator się rozjechały. Sprawdzić map:przelicz na czystym main i która zmiana (G-1743, #1929?) to wprowadziła.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: osm-import
+
+### G-1807 Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- Ważność: S3 · Zasięg: Bernardyńska (komórki bernardynska-0-0, -1-0, gałąź lublin-wschod)
+- Opis: Po imporcie wschodu od x=460 łańcuch dróg (road-chains) skleja dwie jezdnie jednokierunkowe Bernardyńskiej w jedną trasę, która zawraca. Ruch i patrole jadą pod prąd albo w pętli. Znalazł agent rozrostu Lublina (raport 20.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1808 traffic-junctions i traffic-route-memories padają na gałęzi importu południa Krakowskiego
+- Ważność: S3 · Zasięg: gałąź lublin-poludnie-krakowskiego (i lublin-wschod)
+- Opis: Testy traffic-junctions i traffic-route-memories (po 2 przypadki) padają już na gałęzi bazowej importu południa Krakowskiego, przed komórkami wschodu. Do rozstrzygnięcia przed PR-em importu: przyczyna w danych mapy czy w sim.
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
