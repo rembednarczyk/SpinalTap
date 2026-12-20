@@ -4,7 +4,8 @@
  * with times (`reference.ts`). The slowdown fails in the pull request that brings it, with room left, before any test
  * runs into its limit in the next, innocent one (`props.test` on 15.11). Exceptions only by the
  * explicit list (`exceptions.ts`), each with its reason. The limits hold at main's pace: a slow
- * runner's times are divided by its shard's pace, at most 1.5 (2.12, `LIMIT_PACE_MAX`). Pure
+ * runner's times are divided by its shard's pace, at most 1.5 (2.12, `LIMIT_PACE_MAX`), against
+ * main's times at its median runner (G-1847, `cpuSpeeds`). Pure
  * functions, no clock: the times come in.
  */
 
@@ -84,12 +85,74 @@ export const LIMIT_PACE_MIN_TESTS = 30;
 
 type Medians = ReadonlyMap<string, { readonly ms: number; readonly runs: number }>;
 
-/** The pace of a run (≥ 1, `runPace`) and how many tests it comes from. */
-const paceOf = (head: TestTimes, medians: Medians): { readonly pace: number; readonly tests: number } => {
-  const ratios = Object.entries(head).flatMap(([id, t]) => {
+/** One shard of a run of main as `reporter.ts` wrote it: its tests and its runner's CPU model (none before G-1782). */
+export interface ShardTimes {
+  readonly tests?: TestTimes;
+  readonly cpu?: string;
+}
+
+/** A run of main: its shards, or its tests merged (one shard of an unknown CPU). */
+export type BaseRun = TestTimes | readonly ShardTimes[];
+
+const shardsOf = (run: BaseRun): readonly ShardTimes[] => (Array.isArray(run) ? (run as readonly ShardTimes[]) : [{ tests: run as TestTimes }]);
+
+/**
+ * Rounds of `cpuSpeeds`: each takes the medians at the speeds of the round before, so the first
+ * one, from speeds of 1, still has the shards' bias. On main's 20 runs of 20.12 no round after the
+ * eighth moved a speed by 0.01 (G-1847), under 1% of a test's time at main's pace; more rounds
+ * change nothing the gate sees.
+ */
+export const SPEED_ROUNDS = 10;
+
+/**
+ * Main's runners by CPU model, each as fast as how many times main's median runner (G-1847). The
+ * split sends each test file to the same shard run after run (ADR-0109), so the median of main's
+ * runs for a test is the median of the runners its shard drew: shard 5 ran on an EPYC 7763 in 3 of
+ * main's 5 runs before 9593b37b, its tests' medians were 7763 times, and on a 7763 that shard's
+ * pace came out 1.04 against 1.24 for the 7763 against the median runner (police-patrol at 15.7 s:
+ * 75.5% of 20 s, red; at 1.10 one run before, 72%, green). The CPU models tie the shards together,
+ * each model runs in several: a model's speed is the geometric mean of its shards' paces (each the
+ * median of its tests' times over their medians, as `paceOf`), the medians are taken over the times
+ * divided by their models' speeds, round after round, and the median shard of main's runs is 1. A
+ * median of the shards' paces stays where it starts when one shard drew the model in most runs:
+ * there the medians are that model's own times and the pace 1. A run without CPUs (merged, or from
+ * before G-1782) is one model, whose speed is 1: the plain medians.
+ */
+export const cpuSpeeds = (base: readonly BaseRun[], rounds = SPEED_ROUNDS): Map<string, number> => {
+  const runs = base.map(shardsOf);
+  const speeds = new Map<string, number>();
+  for (let round = 0; round < rounds; round++) {
+    const medians = scaledMedians(runs, speeds);
+    const paces = new Map<string, number[]>();
+    for (const sh of runs.flat()) {
+      const ratios = paceRatios(sh.tests ?? {}, medians);
+      if (ratios.length > 0) paces.set(sh.cpu ?? "", [...(paces.get(sh.cpu ?? "") ?? []), median(ratios)]);
+    }
+    for (const [cpu, xs] of paces) speeds.set(cpu, Math.exp(xs.reduce((sum, x) => sum + Math.log(x), 0) / xs.length));
+    if (speeds.size === 0) break;
+    const anchor = median(runs.flat().map((sh) => speeds.get(sh.cpu ?? "") ?? 1));
+    for (const [cpu, v] of speeds) speeds.set(cpu, v / anchor);
+  }
+  return speeds;
+};
+
+/** The median of every test over the runs, each time divided by its runner's speed (`cpuSpeeds`). */
+const scaledMedians = (runs: readonly (readonly ShardTimes[])[], speeds: ReadonlyMap<string, number>): Medians =>
+  medianTimes(runs.map((run) => Object.fromEntries(run.flatMap((sh) => Object.entries(sh.tests ?? {}).map(([id, t]) => [id, { ...t, ms: t.ms / (speeds.get(sh.cpu ?? "") ?? 1) }])))));
+
+/** The medians of main's runs at main's median runner (`cpuSpeeds`), with the number of runs of each test. */
+export const mainMedians = (base: readonly BaseRun[]): Medians => scaledMedians(base.map(shardsOf), cpuSpeeds(base));
+
+/** Time over main's median of each test main ran in `MIN_GROWTH_RUNS` runs or more, at `PACE_MIN_MS` or more. */
+const paceRatios = (tests: TestTimes, medians: Medians): number[] =>
+  Object.entries(tests).flatMap(([id, t]) => {
     const m = medians.get(id);
     return m && m.runs >= MIN_GROWTH_RUNS && m.ms >= PACE_MIN_MS ? [t.ms / m.ms] : [];
   });
+
+/** The pace of a run (≥ 1, `runPace`) and how many tests it comes from. */
+const paceOf = (head: TestTimes, medians: Medians): { readonly pace: number; readonly tests: number } => {
+  const ratios = paceRatios(head, medians);
   return { pace: ratios.length >= 10 ? Math.max(1, median(ratios)) : 1, tests: ratios.length };
 };
 
@@ -133,6 +196,8 @@ export interface Gate {
   readonly paces: readonly number[];
   /** What each shard's times were divided by before the limits (`limitScale`), in the same order. */
   readonly scales: readonly number[];
+  /** Main's runners by CPU model against its median one (`cpuSpeeds`); empty without CPUs. */
+  readonly speeds: ReadonlyMap<string, number>;
 }
 
 export const median = (xs: readonly number[]): number => {
@@ -153,12 +218,14 @@ export const exceptionFor = (exceptions: readonly Exception[], test: string, kin
 
 /**
  * The tests of the pull request (`head`) against their limits and the runs of main (`base`, newest
- * first; none: the limits alone). With the head's `shards`, each test's growth is scaled by the pace
+ * first, each by its shards with their CPUs or merged; none: the limits alone), taken at main's
+ * median runner (`mainMedians`). With the head's `shards`, each test's growth is scaled by the pace
  * of the shard that ran it, and its time over its limit by that pace up to `LIMIT_PACE_MAX`; without
  * them, by the pace of the whole head.
  */
-export const gateTests = (head: TestTimes, base: readonly TestTimes[], exceptions: readonly Exception[], shards: readonly TestTimes[] = []): Gate => {
-  const medians = medianTimes(base);
+export const gateTests = (head: TestTimes, base: readonly BaseRun[], exceptions: readonly Exception[], shards: readonly TestTimes[] = []): Gate => {
+  const speeds = cpuSpeeds(base);
+  const medians = scaledMedians(base.map(shardsOf), speeds);
   const measured = shards.length > 0 ? shards.map((sh) => paceOf(sh, medians)) : [paceOf(head, medians)];
   const paces = measured.map((p) => p.pace);
   const scales = measured.map(limitScale);
@@ -183,7 +250,7 @@ export const gateTests = (head: TestTimes, base: readonly TestTimes[], exception
     if (e) excused.push({ ...b, reason: e.reason });
     else breaches.push(b);
   }
-  return { breaches, excused, compared: Object.keys(head).filter((id) => medians.has(id)).length, runs: base.length, pace: Math.max(...paces), paces, scales };
+  return { breaches, excused, compared: Object.keys(head).filter((id) => medians.has(id)).length, runs: base.length, pace: Math.max(...paces), paces, scales, speeds };
 };
 
 const s = (ms: number): string => (ms / 1000).toFixed(1);
@@ -218,6 +285,8 @@ export const gateSummary = (g: Gate): string => {
     `A new test fails over ${LIMIT_SHARE * 100}% of its limit, any test over ${HARD_SHARE * 100}%, at main's pace: its time over its shard's pace, at most ${LIMIT_PACE_MAX} (limit scales ${g.scales.map((p) => p.toFixed(2)).join(", ")}); a test over ${GROWTH * 100}% and ${s(GROWTH_FLOOR_MS)} s slower than the median of main scaled by the pace of the shard that ran it is reported, not failed (paces ${g.paces.map((p) => p.toFixed(2)).join(", ")}; ${g.runs} run${g.runs === 1 ? "" : "s"} of main with test times, ${g.compared} tests compared).`,
     "",
   );
+  const cpus = [...g.speeds].filter(([cpu]) => cpu !== "");
+  if (cpus.length > 0) lines.push(`Main's times at its median runner (G-1847), its runners against it: ${cpus.map(([cpu, v]) => `${cpu} ${v.toFixed(2)}`).join(", ")}.`, "");
   const row = (b: Breach, reason = "") => `| ${b.test} | ${b.kind} | ${what(b)} |${reason ? ` ${reason} |` : ""}`;
   if (g.breaches.length > 0) lines.push(`### Over the limits (${g.breaches.length})`, "", `Failing the run: ${blocking(g).length} (limits); growths are warnings.`, "", "| Test | Gate | Time |", "|---|---|---|", ...g.breaches.map((b) => row(b)), "");
   else lines.push("No test over the limits.", "");

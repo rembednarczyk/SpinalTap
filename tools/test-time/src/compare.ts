@@ -27,7 +27,7 @@ if (head.length === 0) {
   // Runs of main from before ADR-0083 have no tests' times: the limits alone, until they do.
   const gate = gateTests(
     mergeTests(head),
-    main.map(mergeTests).filter((t) => Object.keys(t).length > 0),
+    main.filter((run) => Object.keys(mergeTests(run)).length > 0),
     EXCEPTIONS,
     head.map((f) => mergeTests([f])),
   );
