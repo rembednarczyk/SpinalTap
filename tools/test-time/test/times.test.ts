@@ -67,7 +67,7 @@ describe("unit test time gate (ADR-0046)", () => {
   // slow as main's runners, and 156 files of sim and tools were "slower than main" by +50..+124%.
   describe("each shard against main at the pace of its runner (G-1782)", () => {
     const names = Array.from({ length: 20 }, (_, i) => `s${String(i).padStart(2, "0")}.test.ts`);
-    const base: Times = { ...Object.fromEntries(names.map((f) => [f, t(4000)])), "slow.test.ts": t(4000), "small.test.ts": t(500) };
+    const base: Times = { ...Object.fromEntries(names.map((f) => [f, t(4000)])), "slow.test.ts": t(4000), "mid.test.ts": t(2000), "small.test.ts": t(500) };
     /** A shard of the 20 files on a runner `pace` times as slow as main's, with `extra` files as they ran there. */
     const shard = (pace: number, extra: Times, cpu?: string): TimesFile => ({
       files: { ...Object.fromEntries(names.map((f) => [f, t(4000 * pace)])), ...extra },
@@ -88,6 +88,9 @@ describe("unit test time gate (ADR-0046)", () => {
       expect(over.slower.map((x) => [x.file, x.pace])).toEqual([["slow.test.ts", 1.72]]);
       expect(warnings(over)[0]).toContain("4.0 s on main -> 10.4 s (+160%, +51% at its shard's pace 1.72;");
       expect(run(shard(1.72, { "slow.test.ts": t(10_200) })).slower).toEqual([]);
+      // main 2.0 s at pace 1.72: 3.44 s; 5.2 s is +51% of it, but only 1.76 s more.
+      expect(run(shard(1.72, { "mid.test.ts": t(5200) })).slower).toEqual([]);
+      expect(run(shard(1.72, { "mid.test.ts": t(5500) })).slower.map((x) => x.file)).toEqual(["mid.test.ts"]);
       // At main's own pace the limits are those of main's times.
       expect(run(shard(1, { "slow.test.ts": t(6100) })).slower.map((x) => x.file)).toEqual(["slow.test.ts"]);
       expect(run(shard(1, { "slow.test.ts": t(5900) })).slower).toEqual([]);
