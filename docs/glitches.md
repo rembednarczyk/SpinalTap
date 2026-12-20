@@ -5401,13 +5401,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1787 Patrol rozbity na wrak samymi słabymi uderzeniami nie daje −5 u Tessen
 - Ważność: S4 · Zasięg: lokalny
 - Opis: ADR-0130 E6: police-car-wrecked liczy się tylko z uderzenia powyżej RAM_SPEED, które robi wrak; seria uderzeń poniżej 4 m/s rozbija patrol bez kary. Zgłosił autor E6.
-- Status: w naprawie (20.12, fix/g1787-g1788-czyny-zderzen d86164d8, do weryfikacji); wcześniej: zgłoszone (20.12)
+- Status: w PR (#1941, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, fix/g1787-g1788-czyny-zderzen d86164d8, do weryfikacji); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1788 Patrol z tym samym id po zniknięciu wraku daje drugie −5 przy ponownym rozbiciu
 - Ważność: S4 · Zasięg: lokalny
 - Opis: ADR-0130 E6: wrak znika poza wzrokiem, patrol wraca z rozkładu z tym samym id i cały; jego ponowne rozbicie daje drugie −5. Odwrotnie przy wandalizmie: cywilne auto z tym samym id nie daje drugiego czynu (ryzyko w ADR-0130). Zgłosił autor E6.
-- Status: w naprawie (20.12, razem z G-1787; wandalizm aut ruchu liczony na pojawienie się auta, nie po id); wcześniej: zgłoszone (20.12)
+- Status: w PR (#1941, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, razem z G-1787; wandalizm aut ruchu liczony na pojawienie się auta, nie po id); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1789 rammedPolice liczy zderzenie po linii środków aut, nie po normalnej styku
@@ -5539,6 +5539,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1809 rammedCars i shotCars liczą się po id: patrol wracający z rozkładu nie daje drugiego policeAssault
 - Ważność: S4 · Zasięg: pościg, patrol po powrocie z rozkładu
 - Opis: Ten sam rodzaj błędu co G-1788: zbiory rammedCars i shotCars trzymają id auta, a patrol wraca z rozkładu z tym samym id i cały. Taranowanie albo ostrzał takiego patrolu nie daje drugiego policeAssault. Znalazł autor poprawki G-1787/G-1788 (20.12). ADR-0130 „Ryzyka” opisuje stary klucz po id (Architekt).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- 20.12: ADR-0130 linie 62 i 109 dalej opisują klucz po id dla aut ruchu; po #1941 do poprawy przez Architekta.
+
+### G-1810 Cywilne auto rozbite na wrak serią uderzeń poniżej RAM_SPEED nie daje wandalizmu
+- Ważność: S4 · Zasięg: wandalizm aut ruchu
+- Opis: Odpowiednik G-1787 dla aut cywilnych: wandalizm auta ruchu liczy się tylko z uderzenia powyżej RAM_SPEED (4 m/s), a auto dostaje uszkodzenia od HIT_SPEED (2,5 m/s). Seria słabszych uderzeń rozbija auto bez czynu. Do oceny, czy to zamierzone. Znalazł weryfikator G-1787 (20.12).
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
