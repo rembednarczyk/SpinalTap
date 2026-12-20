@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { World } from "miniplex";
-import { hm } from "@seki/core";
-import type { VehicleModel } from "@seki/core";
+import { type VehicleModel, hm } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { projectOn } from "../src/content/traffic-lane";
@@ -14,7 +13,7 @@ import { teleportPlayer } from "./helpers";
  * Turns at a crossing, each rule on its own (G-1657). In the morning traffic by the market the crossing rule
  * (`yieldAtCrossing`) and the rule of the bodies (`giveWayToBody`) back each other up: with either one off no two
  * vehicles meet there, so that run guards neither. Here Aleja Solidarności's lane crosses Bolesława Prusa's at
- * right angles, both straight for 30 m before the crossing, and the two rules are asked as `lookAhead` asks them,
+ * right angles, both straight for 18 m or more before the crossing, and the two rules are asked as `lookAhead` asks them,
  * the two vehicles alone on the road: where each rule alone decides who gives way. A car on Prusa's lane is `self`.
  */
 
