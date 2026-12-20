@@ -74,10 +74,27 @@ export const samples = (p: Plate): [number, number, number][] => {
   return out;
 };
 
+/**
+ * Whether (x, z) is in a stretch a band leaves out (`TrimBand.gaps`, G-1668): over its outline's
+ * edge between the band's face (`face`, the outline `band.out` off) and the wall, within the stretch.
+ */
+export const inBandGap = (band: TrimBand, face: readonly P2[] | null, x: number, z: number): boolean =>
+  face !== null &&
+  (band.gaps ?? []).some((g) => {
+    const a = face[g.edge]!;
+    const b = face[(g.edge + 1) % face.length]!;
+    const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const tx = (b.x - a.x) / len;
+    const tz = (b.z - a.z) / len;
+    const u = (x - a.x) * tx + (z - a.z) * tz;
+    const d = (x - a.x) * tz - (z - a.z) * tx;
+    return u >= g.from && u <= g.to && d <= 0 && d >= -band.out;
+  });
+
 /** Each plate with a sample in a band's solid, out of every outline. */
 export const platesInTrim = (plates: readonly Plate[], shells: readonly TrimShell[]): PlateInTrim[] => {
   const index = new BinIndex();
-  const outer = shells.map((s) => s.bands.map((band) => ({ band, ring: offsetRing(s.ring, band.out - TOUCH.out) })));
+  const outer = shells.map((s) => s.bands.map((band) => ({ band, ring: offsetRing(s.ring, band.out - TOUCH.out), face: band.gaps ? offsetRing(s.ring, band.out) : null })));
   shells.forEach((s, i) => index.add(i, boundsOf(outer[i]!.flatMap((o) => o.ring ?? s.ring).concat(s.ring))));
   const out: PlateInTrim[] = [];
   for (const p of plates) {
@@ -88,7 +105,7 @@ export const platesInTrim = (plates: readonly Plate[], shells: readonly TrimShel
     for (const [x, y, z] of samples(p)) {
       const near = [...index.at(x, z)];
       if (near.some((i) => pointInRing({ x, z }, shells[i]!.ring))) continue;
-      const cut = near.find((i) => outer[i]!.some(({ band, ring }) => ring !== null && y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring)));
+      const cut = near.find((i) => outer[i]!.some(({ band, ring, face }) => ring !== null && y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) && !inBandGap(band, face, x, z)));
       if (cut === undefined) continue;
       building ??= shells[cut]!.building;
       points++;
