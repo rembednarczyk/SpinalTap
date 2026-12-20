@@ -165,7 +165,7 @@ describe("her car wrecking a patrol car of Tessen's (ADR-0130 stage 6)", () => {
     expect(past.tessenLost()).toBe(5);
   });
 
-  it("a patrol car driving into her standing car and wrecked by it is no deed of hers: no cost with Tessen, no vandalism", () => {
+  it("a patrol car driving into her standing car and wrecked by it: no cost with Tessen, no vandalism", () => {
     const { vehicle, reports, tessenLost } = crash({ her: 0, theirs: -40, patrol: true, damage: 0.97, watched: false });
     expect(vehicle.vehicle.damage).toBe(1);
     expect(vandalism(reports)).toEqual([]);
@@ -175,9 +175,10 @@ describe("her car wrecking a patrol car of Tessen's (ADR-0130 stage 6)", () => {
 
 /**
  * Her sedan side on into the street's parked sedan by Plac Litewski (`sedanBeside`, as `parked-crash`) at `kmh`, from
- * 5 cm off its free side (a car sliding sideways loses some 5 m/s a second on its tyres), after 1 s; with `watched`, a guard of Tessen 10 m off its front, facing it.
+ * 5 cm off its free side (a car sliding sideways loses some 5 m/s a second on its tyres), after 1 s; `unmanned`: rolling
+ * with nobody at its wheel (she is out of it); with `watched`, a guard of Tessen 10 m off its front, facing it.
  */
-const intoParked = (kmh: number, watched: boolean) => {
+const intoParked = (kmh: number, watched: boolean, unmanned = false) => {
   const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
   const { index } = sedanBeside();
   const p = PARKED_CARS[index]!;
@@ -190,7 +191,7 @@ const intoParked = (kmh: number, watched: boolean) => {
   const car = carAt(sim, "sedan", start.x, start.z, p.yaw);
   car.vel = { x: (-lx * kmh) / 3.6, y: 0, z: (-lz * kmh) / 3.6 };
   const e = sim.world.add({ id: nextCarId(sim.world), position: { ...start }, prevPosition: { ...start }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
-  sim.session.driving = e.id;
+  if (!unmanned) sim.session.driving = e.id;
   if (watched) {
     const post = { x: p.x + Math.sin(p.yaw) * 10, y: p.y + 0.05, z: p.z + Math.cos(p.yaw) * 10 };
     guardAt(sim, GUARD, post, p.yaw + Math.PI);
@@ -218,6 +219,12 @@ describe("her car into a parked car of the street (ADR-0130 stage 6)", () => {
     for (let i = 0; i < 30; i++) sim.step();
     expect(sim.session.street.parkedDamage.get(parked.parkedCar!.place)!).toBeGreaterThan(damage);
     expect(vandalism(reports)).toHaveLength(1);
+  });
+
+  it("her car rolling with nobody at its wheel into it before a guard of Tessen: no deed of hers", () => {
+    const { reports, hit } = intoParked(20, true, true);
+    expect(hit()).toBe(true);
+    expect(vandalism(reports)).toEqual([]);
   });
 
   it("the same crash with nobody about brings nothing", () => {

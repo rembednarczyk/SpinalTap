@@ -91,6 +91,13 @@
         "packages/sim/test/crash-deeds.test.ts",
         "packages/core/test/economy-reputation.test.ts"
       ]
+    },
+    {
+      "nazwa": "czyn przy zaparkowanym także bez graczki za kierownicą",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "        if (mine && parked) parkedCrashDeed(ctx, parked, wall);",
+      "zamiana": "        if (parked) parkedCrashDeed(ctx, parked, wall);",
+      "oczekiwanie": "pada"
     }
   ]
 }
