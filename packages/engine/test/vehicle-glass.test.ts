@@ -1,9 +1,11 @@
 // @ts-expect-error The engine is typed for the browser; the test reads the files off disk.
 import { readFileSync } from "node:fs";
+import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Transform } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { Constants, type Mesh, MultiMaterial, Scene, type ShaderMaterial } from "../src/babylon";
+import { Constants, GlowLayer, type Mesh, MultiMaterial, Scene, type ShaderMaterial } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
@@ -32,13 +34,14 @@ const porsche = [...Array(200).keys()].filter((i) => pickVariant("sedan", i, has
 const at = (x: number, z: number): Transform => ({ position: { x, y: 0, z }, yaw: 0, pitch: 0, speed: 0 });
 const R = Math.fround;
 
-/** Two Porsches 5 m off the camera, driving or parked, at a quality; her at the wheel of the first when `chased`. */
-const street = async (quality: "high" | "medium" | "low", parked: boolean, chased: boolean) => {
+/** Two Porsches 5 m off the camera, driving or parked, at a quality; her at the wheel of the first when `chased`; with a glow layer when `glowing`. */
+const street = async (quality: "high" | "medium" | "low", parked: boolean, chased: boolean, glowing = false) => {
   const scene = new Scene(new NullEngine());
+  const glow = glowing ? new GlowLayer("glow", scene) : null;
   const city = new CityKit(scene, new ToonMaterials(scene), null, kit, { labels: false });
   city.setProps(props);
   const target = chased ? { ...at(0, 5), seat: "driver" as const } : null;
-  const views = streetVehicles({ scene, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality, closeUps: { url: (n) => `vehicles/${n}.glb`, fetch: (u) => Promise.resolve(bytesOf(u)) } }, { cameraTargetTransform: target });
+  const views = streetVehicles({ scene, kit: () => city, glow, eye: () => ({ x: 0, z: 0 }), quality, closeUps: { url: (n) => `vehicles/${n}.glb`, fetch: (u) => Promise.resolve(bytesOf(u)) } }, { cameraTargetTransform: target });
   const flag = parked ? { parked: true as const } : {};
   views.spawn(1, { kind: "vehicle", model: "sedan", tint: porsche[0]!, ...flag }, at(0, 5));
   views.spawn(2, { kind: "vehicle", model: "sedan", tint: porsche[1]!, ...flag }, at(4, 3));
@@ -46,7 +49,7 @@ const street = async (quality: "high" | "medium" | "low", parked: boolean, chase
   await views.closeUpFiles?.settled();
   for (let i = 0; i < 3; i++) views.update(1 / 60);
   const mesh = scene.getMeshByName(`${parked ? "parked" : "vehicles"}-hi-veh-porsche`) as Mesh | null;
-  return { scene, views, mesh };
+  return { scene, views, mesh, glow };
 };
 
 /** The first two places' sets of tints in the pool's glass tint buffer, of its `places`. */
@@ -104,6 +107,19 @@ describe("the close-ups' clear glass (ADR-0131 stage 3b)", () => {
     expect(glassAlpha(0.25, 1)).toBeCloseTo(0.25, 6);
     expect(glassAlpha(0.25, 0)).toBeCloseTo(0.85, 6);
     expect(glassAlpha(0.65, 1, 1)).toBe(1);
+  });
+
+  // 20.12: the glow layer drew every sub-mesh of the pools it holds, the panes too (in its neutral colour), one draw a
+  // pool more than ADR-0131 counted (`npr-perf`: up to 8 calls more where it counted 2).
+  it("keeps the panes out of the glow layer: it draws a pool's body, not its glass", async () => {
+    const { scene, mesh, glow } = await street("high", true, false, true);
+    const drawn: string[] = [];
+    glow!.onBeforeRenderMeshToEffect.add((m) => drawn.push(m.name));
+    scene.activeCamera = new FreeCamera("eye", new Vector3(0, 1.5, -2), scene);
+    scene.activeCamera.setTarget(new Vector3(0, 1, 5));
+    scene.render();
+    expect(mesh!.subMeshes.length).toBe(2);
+    expect(drawn.filter((n) => n === mesh!.name).length).toBe(1);
   });
 
   it("turns the panes opaque from 60% of the close-ups' reach to its end: 27 to 45 m at High, 21 to 35 at Medium", () => {

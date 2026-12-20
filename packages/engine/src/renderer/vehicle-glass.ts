@@ -1,4 +1,4 @@
-import { Constants, type Scene, ShaderMaterial, Vector2, Vector3 } from "../babylon";
+import { type AbstractMesh, Constants, type GlowLayer, type Material, type Scene, ShaderMaterial, Vector2, Vector3 } from "../babylon";
 import type { LightingRig } from "../npr/lighting";
 import { hex } from "../npr/toon-material-factory";
 
@@ -100,6 +100,30 @@ void main(void) {
   gl_FragColor = vec4(col * a, a);
 }
 `;
+
+/** Babylon's glow layer draws through a thin layer of its own, which asks this of each sub-mesh before drawing it. */
+type ThinGlow = { _canRenderMesh(mesh: AbstractMesh, material: Material): boolean };
+/** The materials each glow layer leaves out. */
+const outOfGlow = new WeakMap<GlowLayer, WeakSet<Material>>();
+
+/**
+ * Keeps the sub-meshes on `material` out of `glow` (§3 of ADR-0131: the glass has nothing to glow). The glow layer draws
+ * every sub-mesh of a mesh it includes, so a pool's panes went to it too, in its neutral colour: one draw more a pool
+ * with panes in view (`npr-perf` of 20.12: up to 8 calls more where ADR-0131 counted 2). Babylon has no list of
+ * sub-meshes to leave out: its thin layer's `_canRenderMesh` (true for any material) answers no for these.
+ */
+export const keepOutOfGlow = (glow: GlowLayer, material: Material): void => {
+  let left = outOfGlow.get(glow);
+  if (!left) {
+    const out = new WeakSet<Material>();
+    const thin = (glow as unknown as { _thinEffectLayer: ThinGlow })._thinEffectLayer;
+    const can = thin._canRenderMesh.bind(thin);
+    thin._canRenderMesh = (mesh, m) => !out.has(m) && can(mesh, m);
+    outOfGlow.set(glow, out);
+    left = out;
+  }
+  left.add(material);
+};
 
 /** The glass of the close-ups of a scene: its material, its light the rig of the time of day. */
 export class VehicleGlass {

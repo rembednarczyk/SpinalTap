@@ -1,6 +1,6 @@
 import type { Transform } from "@seki/core";
 import { type GlowLayer, type Mesh, MeshClass, MultiMaterial, type Plane, type Scene, type ShaderMaterial, SubMesh, type Vector3, VertexBuffer } from "../babylon";
-import { GLASS_TINT_KIND } from "./vehicle-glass";
+import { GLASS_TINT_KIND, keepOutOfGlow } from "./vehicle-glass";
 import { rampPitch } from "./alchemia/parking-traffic";
 import type { BeaconLamp } from "./vehicle-hover-fx";
 import type { VehicleTemplate } from "./vehicle-models";
@@ -289,6 +289,8 @@ export class CloseUpPool<M extends PoolMember> {
   private multiOf(material: ShaderMaterial, glass: ShaderMaterial): MultiMaterial {
     const multi = this.multi ?? new MultiMaterial(`${this.name}-multi`, this.scene);
     multi.subMaterials = [material, glass];
+    // The panes nothing to glow: out of the glow layer the pool's body is in.
+    if (this.glow) keepOutOfGlow(this.glow, glass);
     this.multi = multi;
     return multi;
   }
