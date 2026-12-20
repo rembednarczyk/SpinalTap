@@ -169,6 +169,7 @@ krakowskie-1-0 197,-192
 krakowskie-1-0 155,-184
 krakowskie-1-0 155,-182
 krakowskie-1-0 217,-182
+krakowskie-1-0 221,-181
 krakowskie-1-0 154,-178
 krakowskie-1-0 26,-110
 krakowskie-1-0 140,-73
@@ -325,6 +326,7 @@ niecala-1-2 31,752
 niecala-1-2 40,753
 niecala-1-2 58,755
 niecala-1-2 62,755
+niecala-1-2 72,756
 niecala-1-2 76,757
 niecala-1-2 82,757
 niecala-1-2 99,760
@@ -393,6 +395,7 @@ podzamcze-0-2 688,638
 podzamcze-0-2 574,649
 podzamcze-0-2 694,651
 podzamcze-0-2 562,662
+podzamcze-0-2 596,666
 podzamcze-0-2 599,671
 podzamcze-0-2 548,675
 podzamcze-0-2 601,675

@@ -22,6 +22,7 @@ chopina-0-0 -390,-230
 chopina-0-0 -380,-230
 chopina-0-0 -360,-230
 chopina-0-0 -380,-220
+chopina-0-0 -500,-210
 chopina-0-0 -490,-210
 chopina-0-0 -480,-210
 chopina-0-0 -380,-210
@@ -77,6 +78,7 @@ chopina-0-1 -380,80
 chopina-0-1 -370,80
 chopina-0-1 -390,90
 chopina-0-1 -370,90
+chopina-0-1 -360,90
 chopina-0-1 -420,100
 chopina-0-1 -450,110
 chopina-0-1 -360,120
@@ -145,10 +147,14 @@ chopina-1-0 -270,-60
 chopina-1-0 -240,-60
 chopina-1-0 -220,-60
 chopina-1-0 -210,-50
+chopina-1-0 -230,-40
+chopina-1-0 -230,-30
 chopina-1-1 -250,-20
 chopina-1-1 -230,-20
 chopina-1-1 -340,-10
 chopina-1-1 -250,-10
+chopina-1-1 -230,-10
+chopina-1-1 -210,-10
 chopina-1-1 -250,10
 chopina-1-1 -250,30
 chopina-1-1 -350,50
@@ -472,6 +478,8 @@ krakowskie-1-0 220,-210
 krakowskie-1-0 190,-200
 krakowskie-1-0 210,-200
 krakowskie-1-0 220,-200
+krakowskie-1-0 230,-200
+krakowskie-1-0 220,-190
 krakowskie-1-0 230,-190
 krakowskie-1-0 110,-170
 krakowskie-1-0 120,-170
@@ -559,6 +567,7 @@ krakowskie-2-1 380,40
 krakowskie-2-1 390,40
 krakowskie-2-1 380,50
 krakowskie-2-1 390,50
+krakowskie-2-1 260,60
 krakowskie-2-1 360,60
 krakowskie-2-1 380,60
 krakowskie-2-1 250,70
@@ -633,13 +642,18 @@ nabrzeze-0-1 2380,450
 nabrzeze-0-1 2300,460
 nabrzeze-0-1 2310,460
 nabrzeze-0-1 2400,460
+nabrzeze-0-1 2300,470
 nabrzeze-0-1 2400,470
 nabrzeze-1-0 2560,60
+nabrzeze-1-0 2510,70
 nabrzeze-1-0 2510,80
+nabrzeze-1-0 2510,90
+nabrzeze-1-0 2520,90
 nabrzeze-1-0 2550,100
 nabrzeze-1-0 2650,130
 nabrzeze-1-0 2520,150
 nabrzeze-1-0 2660,150
+nabrzeze-1-0 2520,160
 nabrzeze-1-0 2550,170
 nabrzeze-1-0 2680,170
 nabrzeze-1-0 2670,180
@@ -688,6 +702,8 @@ niecala-0-0 -170,230
 niecala-0-0 -90,230
 niecala-0-0 -90,270
 niecala-0-0 -100,280
+niecala-0-0 -70,280
+niecala-0-0 -60,280
 niecala-0-0 -60,290
 niecala-0-0 -90,300
 niecala-0-0 -70,300
@@ -716,6 +732,7 @@ niecala-0-0 -200,360
 niecala-0-0 -70,360
 niecala-0-1 -130,390
 niecala-0-1 -190,530
+niecala-0-2 -200,600
 niecala-0-2 -190,600
 niecala-0-2 -80,720
 niecala-0-2 -130,730
@@ -729,8 +746,12 @@ niecala-1-0 -40,160
 niecala-1-0 -20,160
 niecala-1-0 0,160
 niecala-1-0 -30,170
+niecala-1-0 10,170
 niecala-1-0 50,180
+niecala-1-0 90,190
+niecala-1-0 -40,200
 niecala-1-0 70,200
+niecala-1-0 -20,210
 niecala-1-0 60,210
 niecala-1-0 -50,220
 niecala-1-0 70,230
@@ -752,9 +773,11 @@ niecala-1-1 30,390
 niecala-1-1 70,410
 niecala-1-1 60,420
 niecala-1-1 70,420
+niecala-1-1 80,420
 niecala-1-1 70,430
 niecala-1-1 80,430
 niecala-1-1 60,440
+niecala-1-1 90,450
 niecala-1-1 80,490
 niecala-1-1 90,500
 niecala-1-1 50,510
@@ -766,6 +789,8 @@ niecala-1-1 20,560
 niecala-1-2 10,640
 niecala-1-2 -20,650
 niecala-1-2 0,650
+niecala-1-2 60,740
+niecala-1-2 70,740
 niecala-1-2 50,760
 niecala-1-2 60,760
 niecala-1-2 70,760
@@ -911,6 +936,7 @@ podzamcze-0-1 640,540
 podzamcze-0-1 680,540
 podzamcze-0-1 700,540
 podzamcze-0-1 590,550
+podzamcze-0-1 600,550
 podzamcze-0-1 680,550
 podzamcze-0-1 630,560
 podzamcze-0-1 640,560
@@ -1012,6 +1038,9 @@ podzamcze-1-2 800,690
 podzamcze-1-2 720,700
 podzamcze-1-2 730,700
 podzamcze-1-2 740,700
+podzamcze-1-2 780,700
+podzamcze-1-2 800,700
+podzamcze-1-2 810,700
 podzamcze-1-2 880,700
 podzamcze-1-2 740,710
 podzamcze-1-2 780,710
@@ -1029,6 +1058,7 @@ podzamcze-1-2 910,730
 podzamcze-1-2 730,740
 podzamcze-1-2 740,740
 podzamcze-1-2 770,740
+podzamcze-1-2 790,740
 podzamcze-1-2 800,740
 podzamcze-1-2 720,750
 podzamcze-1-2 720,760
@@ -1038,8 +1068,10 @@ podzamcze-1-2 870,760
 podzamcze-1-2 720,770
 podzamcze-1-2 740,770
 podzamcze-1-2 750,770
+podzamcze-1-2 830,770
 podzamcze-1-2 850,770
 podzamcze-1-2 870,770
+podzamcze-1-2 820,780
 podzamcze-1-2 850,780
 podzamcze-2-0 950,190
 podzamcze-2-0 1080,250
