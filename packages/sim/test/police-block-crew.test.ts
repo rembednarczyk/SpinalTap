@@ -120,5 +120,11 @@ describe("the road block's crew (ADR-0116 stage 6g, G-1837)", () => {
     }
     expect(far).toBeLessThanOrEqual(ROUND);
     expect(farthest(s)).toBeLessThanOrEqual(AT_POST);
+    // One fighting keeps where it last had her: its fight's, not a search's.
+    const g = crewOf(s)[0]!;
+    g.ai!.alerted = true;
+    g.ai!.lastKnown = { x: her.x, y: her.y, z: her.z };
+    s.step();
+    expect(g.ai!.lastKnown).not.toBeNull();
   });
 });
