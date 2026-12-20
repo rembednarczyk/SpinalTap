@@ -5547,7 +5547,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1837 Załoga blokady schodzi ok. 18 m z jezdni i nie wraca przy remount
 - Ważność: S3 · Zasięg: pościg Tessen, blokada (ADR-0116 6g)
 - Opis: Autor 6g (20.12): przy blokadzie poziomu 3 załoga po wysiadaniu odchodzi ok. 18 m w bok (AI strażnika); przy remount nie wraca, więc radiowóz czeka CREW_WAIT 30 s. Obszar AI/NPC.
-- Status: zgłoszone (20.12)
+- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim/src/systems/ai
 
 ### G-1838 Radiowóz po PIT-cie stoi w fazie wait na pasie przeciwnym, auto z naprzeciwka w niego wjeżdża
