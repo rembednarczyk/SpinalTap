@@ -3553,15 +3553,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e (glitch-shots)
 - Test przyjęcia: glitch-shots kończy zrzut na SwiftShader w podniesionym limicie
 
-### G-1361 ADR-0067: liczby etapu 1 nieaktualne (47 wież i 88 mostów, nie 41 i 80)
-- Ważność: S4 · Zasięg: dokumentacja · Koszt: mały
-- Opis: W ADR-0067 liczby etapu 1 są nieaktualne: jest 47 wież i 88 mostów, a ADR podaje 41 i 80.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: docs/adr (Architekt)
-- Test przyjęcia: ADR-0067 podaje 47 wież i 88 mostów
-- 19.12: #1881 (megabloki Chopiny) zmienia bliski rząd na 50 wież i 97 kładek; poprawić liczby w ADR-0067 po scaleniu #1881.
-- 19.12 kurator #1881: policzone w skyline-layout-data.ts na chopina-fix 2ce6b5c2: near 50 wież i 97 kładek (main 47 i 88), docks 14 i 28 bez zmian, ring 88 megabloków (main 82, ADR-0067 podaje 77). Kładek z ruchem 125 (97 + 28; ADR-0067 podaje 116). Najbliższa wieża near 264 m od chunka (ADR: ok. 270 m), zachodnie wieże (x −778..−865) poza prostokątem Chopina o 278 m i więcej. Poprawić w ADR-0067 wszystkie trzy liczby po scaleniu #1881.
-
 ### G-1362 Panorama: podHash w shaderze rośnie przy długiej grze (precyzja)
 - Ważność: S4 · Zasięg: rzadki · Koszt: mały
 - Opis: Panorama: podHash w shaderze rośnie wraz z czasem długiej gry, więc maleje precyzja float i ruch kładek oraz reklam może się rwać.

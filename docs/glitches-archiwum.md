@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1361 ADR-0067: liczby etapu 1 nieaktualne (47 wież i 88 mostów, nie 41 i 80)
+- Ważność: S4 · Zasięg: dokumentacja · Koszt: mały
+- Opis: W ADR-0067 liczby etapu 1 są nieaktualne: jest 47 wież i 88 mostów, a ADR podaje 41 i 80.
+- Status: naprawione (20.12, 1908 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: docs/adr (Architekt)
+- Test przyjęcia: ADR-0067 podaje 47 wież i 88 mostów
+- 19.12: #1881 (megabloki Chopiny) zmienia bliski rząd na 50 wież i 97 kładek; poprawić liczby w ADR-0067 po scaleniu #1881.
+- 19.12 kurator #1881: policzone w skyline-layout-data.ts na chopina-fix 2ce6b5c2: near 50 wież i 97 kładek (main 47 i 88), docks 14 i 28 bez zmian, ring 88 megabloków (main 82, ADR-0067 podaje 77). Kładek z ruchem 125 (97 + 28; ADR-0067 podaje 116). Najbliższa wieża near 264 m od chunka (ADR: ok. 270 m), zachodnie wieże (x −778..−865) poza prostokątem Chopina o 278 m i więcej. Poprawić w ADR-0067 wszystkie trzy liczby po scaleniu #1881.
+
 ### G-1092 Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
 - Ważność: S4 · Zasięg: zlecenia odzyskania i infiltracji
 - Opis: takeContractCrate (packages/sim/src/systems/interaction-system.ts) czyści focusId i wysyła InteractionFocusChanged z prompt null, ale zostawia session.focusPrompt. Po zamknięciu panelu showPrompt (app/controllers/compose.ts) kładzie z powrotem napis z session.focusPrompt, czyli już nieaktualny (zauważone przy G-1083, 3.12).
