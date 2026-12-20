@@ -117,7 +117,7 @@ export interface StreetOut {
   readonly lanes?: number;
   /** A passage under a building closed to motor vehicles: no lane, not even for deliveries (G-002). */
   readonly noVehicles?: true;
-  /** A street the game closes to cars (a deptak of 2077, `CAR_FREE_WAYS`): deliveries only. */
+  /** A street the game closes to cars (a deptak of 2077, `CAR_FREE_WAYS`) or a living street the map does (Kozia, G-1752): deliveries only. */
   readonly carFree?: true;
 }
 

@@ -110,7 +110,7 @@ export interface LublinStreetData {
   readonly lanes?: number;
   /** A passage under a building closed to motor vehicles in OSM: no lane, not even for deliveries (G-002). */
   readonly noVehicles?: true;
-  /** A street the game closes to cars (a deptak of 2077, T-324): deliveries only, as a pedestrian street. */
+  /** A street the game closes to cars (a deptak of 2077, T-324) or a living street the map does (Kozia, G-1752): deliveries only, as a pedestrian street. */
   readonly carFree?: true;
   /** Where along its street's chain it lies, for a street that carries traffic (`chainRefs`, ADR-0115 B3c5a). */
   readonly chain?: LublinChainRef;

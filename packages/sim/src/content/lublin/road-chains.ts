@@ -42,18 +42,29 @@ export interface RoadChain {
   readonly lanes: number;
 }
 
-/** Roads for cars, by OSM `highway`. */
-const CAR_KINDS: ReadonlySet<string> = new Set(["primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified"]);
+/**
+ * Roads for cars, by OSM `highway`. A living street (`living_street`, strefa zamieszkania, art. 2 pkt 16 PoRD) is one:
+ * cars and patrols drive it at walking pace, the walkers on its whole width going first (art. 11 ust. 4, art. 20 ust. 2;
+ * the user's decision of 20.12, G-1752). One the map closes to motor vehicles comes `carFree` from the import (Kozia).
+ */
+const CAR_KINDS: ReadonlySet<string> = new Set(["primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified", "living_street"]);
 /** Pedestrian streets a delivery van may use in the morning. */
-const DELIVERY_KINDS: ReadonlySet<string> = new Set(["pedestrian", "living_street"]);
+const DELIVERY_KINDS: ReadonlySet<string> = new Set(["pedestrian"]);
+/** The Old Town's streets that carry deliveries only: its side streets and living streets. */
+const OLD_TOWN_KINDS: ReadonlySet<string> = new Set(["residential", "unclassified", "living_street"]);
+/**
+ * The Old Town's through streets: Królewska carries the trolleybus wire and its traffic past the cathedral (OSM
+ * `trolley_wire=yes`, 40 km/h), not a lane of the Old Town's (the user's decision of 20.12, G-1752).
+ */
+const OLD_TOWN_THROUGH: ReadonlySet<string> = new Set(["Królewska"]);
 /** Major roads are drawn one way per carriageway; their pieces are never turned round when joined. */
 const DIRECTED_KINDS: ReadonlySet<string> = new Set(["primary", "primary_link", "secondary", "secondary_link"]);
 
-/** The Old Town (`kanal`): no cars on its streets, only deliveries (ADR-0050). */
-const useOf = (kind: string, district: LublinChunkData["district"]): StreetUse | null => {
+/** The Old Town (`kanal`): no cars on its streets, only deliveries (ADR-0050), but on its through streets. */
+const useOf = (kind: string, name: string, district: LublinChunkData["district"]): StreetUse | null => {
   if (DELIVERY_KINDS.has(kind)) return district === "kanal" || district === "shinsekai-7" ? "deliveries" : null;
   if (!CAR_KINDS.has(kind)) return null;
-  return district === "kanal" && (kind === "residential" || kind === "unclassified") ? "deliveries" : "cars";
+  return district === "kanal" && OLD_TOWN_KINDS.has(kind) && !OLD_TOWN_THROUGH.has(name) ? "deliveries" : "cars";
 };
 
 /** Length of a polyline. */
@@ -91,7 +102,7 @@ export type KeyedPiece = { key: string; name: string; kind: string; use: StreetU
 export const piecesOf = (c: LublinChunkData): KeyedPiece[] =>
   c.streets.flatMap((st, street) => {
     // A deptak the game made of a car street (T-324) carries only deliveries, as a pedestrian street does.
-    const use = st.noVehicles ? null : st.carFree ? "deliveries" : useOf(st.kind, c.district);
+    const use = st.noVehicles ? null : st.carFree ? "deliveries" : useOf(st.kind, st.name, c.district);
     if (!use) return [];
     const pts: Pt[] = [];
     const half: Reach[] = [];

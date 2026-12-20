@@ -40,6 +40,8 @@ const ROAD_KINDS: Readonly<Record<string, { speed: number; spacing: number }>> =
   tertiary_link: { speed: 9, spacing: 90 },
   residential: { speed: 8, spacing: 120 },
   unclassified: { speed: 8, spacing: 120 },
+  // A living street: at most 20 km/h (5.56 m/s, art. 20 ust. 2 PoRD), few cars, the walkers going first (G-1752).
+  living_street: { speed: 5.5, spacing: 160 },
 };
 
 /** The trolleybus network of the plan (`docs/world/lublin-street-plan.md` §6): the streets the lines run along. */
