@@ -280,8 +280,10 @@ test.describe("the cars' headlights at night, one game", () => {
       await s.tilesAt(795, 339);
       s.teleport(795, 339, -Math.PI / 2);
       s.step(5);
-      const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
-      s.wait((22 * 60 - (h * 60 + m) + 1440) % 1440);
+      // 22:00:00 to the second, the world rebuilt as a load would: the steps the game ran in real time before the freeze
+      // (their number depends on the machine) left the clock some seconds past the minute, which the wait command (whole
+      // minutes) kept, and the timetables' traffic stood elsewhere in CI than here (#1894: 0.23 of the frame).
+      s.jump({ clock: { seconds: 22 * 3600 } });
       // The traffic comes in round the player and drives a while. No frame between the steps (some 2 s each under
       // SwiftShader): a car new to the view comes in with its beam settled (G-1684), and in a game stepped by hand the
       // city's detail round the camera builds in one frame (`MapCity.stepped`).
@@ -320,3 +322,4 @@ test("a phone (low quality, 800x370) on the deptak stays within the perf budget"
   await tppAt(page, { x: 270, z: -81, yaw: Math.PI / 2, walk: 60 }, "/?seed=3&models=off&quality=low&touch");
   within("phone-low", await sampleNow(page));
 });
+
