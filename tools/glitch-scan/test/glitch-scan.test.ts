@@ -77,6 +77,7 @@ import { lanePieces, segmentPieces } from "./world-samples";
 import { metroBlocked, metroExitBare, metroInBuilding, metroNearHeritage, metroShaftOpen, metroShaftRay } from "./metro-entrances";
 import { lanternsByPassages } from "./passage-lanterns";
 import { bareOnCover } from "./bare-on-cover";
+import { fillRemovedOnGreen } from "./fill-removed-on-green";
 import { lampOnOrtoCarriageway } from "./lamp-on-orto-carriageway";
 import { lotsHuggingCarriageway } from "./lot-hugs-carriageway";
 import { beaconOffTip, sceneLampInSolid } from "./scene-lamps";
@@ -2659,6 +2660,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "landuse-bare": () => LANDUSE_BARE(),
   /** A `landuse-bare` sample the orthophoto's cover shows green or light paving: what the import lays a lawn or paving on (ADR-0077 step 1.1, `bare-on-cover.ts`). */
   "bare-on-cover": () => bareOnCover(LANDUSE_BARE(), MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
+  /** A 0.5 m sample of bare terrain on the cover's green in a gap up to 3 m across between two lawns of the map: a lawn the bare ground rule cut (curator's review of G-1724, G-1743, `fill-removed-on-green.ts`). */
+  "fill-removed-on-green": () => fillRemovedOnGreen(MAP_CHUNKS, MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A 0.5 m sample of the orthophoto's green under the paving the bare ground rule laid: a lawn taken for a square (ADR-0077 step 1.2, T-285, `fill-on-green.ts`). */
   "fill-on-green": () => fillOnGreen(generatedCity().stats, MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A 0.5 m sample of the orthophoto's green under a carriageway or pavement past the map's bands by a node where a one-way street's lanes split or join: a lane laid onto a lawn (G-825, `lane-place-on-green.ts`). */
