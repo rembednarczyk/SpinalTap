@@ -5484,7 +5484,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
 - Ważność: S4 · Zasięg: lokalny
 - Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
-- Status: zgłoszone (20.12)
+- Status: w naprawie; gotowe na gałęzi worktree-agent-a55582c21f93e1375, do weryfikacji (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1800 Obława rozpoznawana po seconds === CHASE_SECONDS zamiast jawnego rodzaju wezwania
