@@ -235,7 +235,9 @@ Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --na
   sama nazwa tylko w public/, data/, przy .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566),
   a dla zdarzenia domeny, które zmieniony plik emituje albo którego wpis w DomainEvents różni się od
   bazy, testy podające jego nazwę w napisie i testy jego słuchaczy, krok za importerami (G-1721; zdarzenie
-  nazwane w ponad --hub testach pominięte jak hub), najbliższe najpierw, do --max i wszystkie złote.
+  nazwane w ponad --hub testach pominięte jak hub), a dla modułu, który importuje jedno źródło (pomocnik
+  systemu), testy podające nazwy zdarzeń tego źródła, za testami importów (G-1744), najbliższe najpierw,
+  do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```

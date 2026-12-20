@@ -23,6 +23,8 @@ const render: RenderPort = {
 const PLAYER = 1;
 const HERS = 2_000_001;
 const TRAFFIC = 5_000_123;
+/** A parked car of the street: a solid of the scenery streamed in with its chunk. */
+const PARKED = 40_123;
 const AT = { x: 0, y: 0, z: 0 };
 
 const setup = (driving: EntityId | null = HERS) => {
@@ -52,6 +54,19 @@ describe("a crash of two vehicles heard (ADR-0130 stage 3)", () => {
     bus.emit("VehicleHit", { vehicleId: HERS, other: null, energy: HEAVY_ENERGY, at: AT });
     bus.emit("VehicleHit", { vehicleId: HERS, other: null, energy: BUMP_ENERGY, at: AT });
     expect(cues).toEqual(["car-crash", "car-crash-heavy", "car-bump"]);
+  });
+
+  it("plays one crash for her car into a parked car, by the two shares' sum (ADR-0130 stage 5)", () => {
+    const { bus, cues } = setup();
+    // A sedan side on into a parked sedan at 40 km/h: ½ μ v² ≈ 41.7 kJ, half each, each share below a crash's.
+    const share = (0.5 * 675 * (40 / 3.6) ** 2) / 2;
+    expect(share).toBeLessThan(CRASH_ENERGY);
+    bus.emit("VehicleHit", { vehicleId: PARKED, other: HERS, energy: share, at: AT, struck: true });
+    bus.emit("VehicleHit", { vehicleId: HERS, other: PARKED, energy: share, at: AT });
+    expect(cues).toEqual(["car-crash"]);
+    // The parked car wrecked by it is heard in its crash, not dying.
+    bus.emit("VehicleWrecked", { vehicleId: PARKED, at: AT });
+    expect(cues).toEqual(["car-crash"]);
   });
 
   it("hears only the car she drives die: not a vehicle of the traffic she wrecked, nor a car of hers left standing", () => {
