@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Contract, type Vec3, contractAlarmFlag, contractItemKey, takenFlag } from "@seki/core";
+import { type Contract, type Vec3, contractAlarmFlag, contractItemKey, contractTag, takenFlag } from "@seki/core";
 import { ALCHEMIA_CHUNK, CONTRACT_ITEM_SPOTS, HANA_SPOT, P1, P2, SHELTER, SHELTER_HATCH, Simulation, gangerEntity, ground } from "../src";
 import { input, metKaito, teleportPlayer } from "./helpers";
 
@@ -58,15 +58,17 @@ describe("Hebi's stash in the shelter (ADR-0074 stage 5d2)", () => {
     takeIt(sim, c);
   });
 
-  it("lets her crouch by the crate 4 s, out of the crew's cones, and take it without the alarm (ADR-0110 §4)", () => {
+  it("lets her crouch by the crate 5 s, out of the crew's cones, and take it without the alarm (ADR-0110 §4)", () => {
     const { sim, c } = retrieval();
     teleportPlayer(sim, { x: SHELTER.maxX - 0.8, y: SHELTER.floor, z: HATCH_Z }, -Math.PI / 2);
     crouch(sim, 30);
     creep(sim, { x: 428, z: 96.1 });
     creep(sim, { x: CRATE.x + 0.9, z: CRATE.z });
-    // Before, the crew looked west over the stash's corner: the alarm after 1.5 s by the crate (G-1014).
-    crouch(sim, 240);
-    expect(sim.domain.flags).not.toContain(contractAlarmFlag(c.id));
+    // Before, the crew looked west over the stash's corner: the one by it alerted after 3.5 s by the crate, the rest with him (G-1014).
+    crouch(sim, 300);
+    const crew = [...sim.world].filter((e) => e.tag === contractTag(c.id) && e.ai);
+    expect(crew).toHaveLength(4);
+    for (const g of crew) expect({ alerted: g.ai!.alerted, suspicion: g.ai!.suspicion ?? 0 }).toEqual({ alerted: false, suspicion: 0 });
     takeIt(sim, c);
   });
 
