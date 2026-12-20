@@ -219,8 +219,9 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
       expect(emitter.chosen).toEqual(["packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts", "packages/app/test/presenter.test.ts"]);
       expect(emitter.hubs).toContain("Shot (event)");
       // A module the emitter alone imports stands for its events, after the walk's tests; one more sources share does not.
-      const rules = ["packages/sim/src/rules.ts"];
-      writeFileSync(join(dir, rules[0]), "export const rule = 1;\n");
+      const rule = "packages/sim/src/rules.ts";
+      const rules = [rule];
+      writeFileSync(join(dir, rule), "export const rule = 1;\n");
       writeFileSync(join(dir, "packages/sim/test/rules.test.ts"), `import "../src/rules";`);
       writeFileSync(join(dir, "packages/sim/src/hits.ts"), `import "./rules";\n${files["packages/sim/src/hits.ts"]}`);
       git("add", ".");
