@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1835 ModOverlay przechwytuje B, gdy nakładka nic nie rysuje
+- Ważność: S4 · Zasięg: ekran postaci, mody
+- Opis: Weryfikacja ADR-0107 E3 (20.12): useBackKey w ModOverlay działa także wtedy, gdy nakładka zwraca null, więc może zjadać B przeznaczone dla ekranu.
+- Status: naprawione (20.12, 1973 scalony); wcześniej: w PR #1973 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: ui
+
+### G-1834 Po zamknięciu arkusza fokus spada na body, A nic nie robi do pierwszej strzałki
+- Ważność: S4 · Zasięg: ekwipunek, sklep (arkusze)
+- Opis: Weryfikacja ADR-0107 E3 (20.12): po zamknięciu arkusza B fokus wraca na body zamiast na element, który arkusz otworzył; pad A nie działa, dopóki strzałka nie przeniesie fokusu.
+- Status: naprawione (20.12, 1973 scalony); wcześniej: w PR #1973 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: ui
+
 ### G-1848 Brak testu drogi cichej do skrytki Hebi przy blokadzie (okna omiatania stożkiem)
 - Ważność: S4 · Zasięg: zlecenie skrytki Hebi
 - Opis: Weryfikacja ADR-0110 2c (v-0110-2c.md): przy blokadzie strażnicy omiatają stożkiem, a droga ma tylko okna do wyczekania; test sprawdza wariant bez blokady. Po 5 s przy skrzyni wszyscy czterej strażnicy są zaalarmowani (flaga jeszcze nie spadła), z cechą paranoid strażnik 0 widzi graczkę. Nie regresja (na main 0/26), ale istnienie okien nie jest zmierzone.
