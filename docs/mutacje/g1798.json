@@ -1,0 +1,50 @@
+{
+ "opis": "G-1798: zieleń szczeliny do 3 m między trawnikami (lawnGaps w snapLawns, tools/osm-import/src/bare-strips.ts); każda mutacja ma paść w teście bare-cover",
+ "testy": [
+  "tools/osm-import/test/bare-cover.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "1a FILL.lawnGap x0,5 (1,5 m): szczelina 3 m zostaje goła",
+   "plik": "tools/osm-import/src/bare-cover.ts",
+   "tekst": "  lawnGap: 3,",
+   "zamiana": "  lawnGap: 1.5,"
+  },
+  {
+   "nazwa": "1b FILL.lawnGap x3 (9 m): szczelina 3,5 m kładziona",
+   "plik": "tools/osm-import/src/bare-cover.ts",
+   "tekst": "  lawnGap: 3,",
+   "zamiana": "  lawnGap: 9,"
+  },
+  {
+   "nazwa": "1c granica: szczelina krótsza niż lawnGap zamiast co najwyżej",
+   "plik": "tools/osm-import/src/bare-strips.ts",
+   "tekst": "e - s <= most",
+   "zamiana": "e - s < most"
+  },
+  {
+   "nazwa": "2 strażnik: trawnik na jednym końcu wystarcza (ściana, chodnik)",
+   "plik": "tools/osm-import/src/bare-strips.ts",
+   "tekst": "lawn[first + (s - 1) * by] && lawn[first + e * by]",
+   "zamiana": "(lawn[first + (s - 1) * by] || lawn[first + e * by])"
+  },
+  {
+   "nazwa": "3 strażnik: bruk i asfalt szczeliny kładzione jako trawnik",
+   "plik": "tools/osm-import/src/bare-strips.ts",
+   "tekst": "label[k] !== LABEL.grass && was[k] === LABEL.grass ? 1 : 0",
+   "zamiana": "label[k] !== LABEL.grass ? 1 : 0"
+  },
+  {
+   "nazwa": "4 domknięcie: położona komórka nie jest trawnikiem dla szczelin za nią",
+   "plik": "tools/osm-import/src/bare-strips.ts",
+   "tekst": "        more = true;\n",
+   "zamiana": "\n"
+  },
+  {
+   "nazwa": "5 bez lawnGaps w snapLawns",
+   "plik": "tools/osm-import/src/bare-strips.ts",
+   "tekst": "  lawnGaps(cells, lawn, was, gap);\n",
+   "zamiana": "\n"
+  }
+ ]
+}
