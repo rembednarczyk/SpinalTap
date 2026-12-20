@@ -299,6 +299,28 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     expect(readFileSync(join(fx.reg, "docs/glitches-archiwum.md"), "utf8")).toBe("G-1470 stary\nG-1460 naprawione (#42)\nG-1459 naprawione (#42)\n");
   });
 
+  it("warns and ends with code 11 when entries „w PR #<PR>” outlive the merge; „częściowo” and other PRs stay quiet (20.12, #1903)", () => {
+    const fx = registry();
+    github(fx, [], ["docs/a.md"]);
+    const reg = (...extra: string[]): void =>
+      write(join(fx.reg, "docs/glitches.md"), [
+        "### G-1517 a\n- Status: w PR #42 (20.12)",
+        "### G-1505 c\n- Status: częściowo (scalony #42); wcześniej: w PR (#42)",
+        "### G-1507 d\n- Status: w PR #420",
+        "### G-1509 e\n- Status: w naprawie; wcześniej: w PR #42",
+        ...extra,
+      ].join("\n") + "\n");
+    reg("### G-1501 b\n- Status: w PR #42", "### G-1503 f\n- Status: w PR (#42, 20.12, PRZYJĘTE)");
+    const bad = after(fx, ["--registry", fx.reg, "42", fx.wt, "G-1517"]);
+    expect(bad.status, bad.stderr).toBe(11);
+    expect(bad.stdout.split("\n")[1]).toMatch(/^after-merge: rejestr G-1517: [0-9a-f]{40} G-1518$/);
+    expect(bad.stderr).toContain("after-merge: ZALEGŁY STATUS po scaleniu #42: G-1501 G-1503 nadal „w PR #42” w docs/glitches.md");
+    reg();
+    const good = after(fx, ["--registry", fx.reg, "42", "G-1517"]);
+    expect(good.status, good.stderr).toBe(0);
+    expect(good.stderr).not.toContain("ZALEGŁY");
+  });
+
   it("explicit G-NNN win over the PR's, --no-auto-g reads nothing, and a failed step names the steps left", () => {
     const fx = registry();
     titled(fx);

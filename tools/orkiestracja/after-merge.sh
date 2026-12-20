@@ -29,7 +29,9 @@
 # Wynik (stdout): do 10 linii. --dry-run przekazuje --dry-run do merge-pr i state.sh; mapy, rejestr i noc tylko
 # opisuje, a tablicę liczy na kopii stanu w katalogu tymczasowym. Przy błędzie na stderr linia „zostało: <kroki>”.
 # Kody: kody merge-pr (2, 3, 4, 6, 10), 2 zły argument, 6 API GitHuba, 7 krok rejestru, 8 któryś handoff przy
-# --refresh, 9 noc, dziennik stanu albo tablica, 10 PR wstrzymany po NIE PRZYJĘTE (nic nie zrobione).
+# --refresh, 9 noc, dziennik stanu albo tablica, 10 PR wstrzymany po NIE PRZYJĘTE (nic nie zrobione), 11 po
+# wszystkich krokach w docs/glitches.md rejestru zostały wpisy ze statusem „w PR #<PR>” albo „w PR (#<PR>”
+# scalonego PR-a (lista G na stderr; „częściowo …” z numerem PR-a dozwolone).
 set -euo pipefail
 
 # ADR-0122 P11: --help before any work.
@@ -47,7 +49,9 @@ Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (p
   liczba zapisów tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
   main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
-  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh=<lista> pomija wstrzymane).
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh=<lista> pomija wstrzymane),
+  11 zaległy status: po wszystkich krokach w docs/glitches.md rejestru zostały wpisy „w PR #<PR>” albo
+  „w PR (#<PR>” scalonego PR-a (lista G na stderr; „częściowo …” dozwolone).
 POMOC
   exit 0 ;;
 esac
@@ -236,6 +240,20 @@ elif [ -n "$auto" ]; then
   out+=("after-merge: rejestr: bez archiwum, PR #$pr nie ma G-NNN z docs/glitches.md w nawiasie tytułu ani w linii „Naprawia:”$auto")
 fi
 zrobione rejestr
+# Strażnik zaległego statusu (20.12: #1903 zamykał pięć G, lista miała jedno, cztery wpisy wisiały 11 h): wpisy
+# rejestru, których status zaczyna się od „w PR #<PR>” albo „w PR (#<PR>”, a nie poszły do archiwum. Status
+# „częściowo …” z numerem PR-a jest dozwolony. Ostrzeżenie zaraz, kod 11 po pozostałych krokach.
+stale_g=()
+if [ -n "$registry" ] && [ -f "$registry/docs/glitches.md" ]; then
+  mapfile -t stale_g < <(awk -v pr="$pr" -v done=" ${gs[*]} " '
+    /^### G-[0-9]+/ { id = $2; next }
+    /^- Status:/ && id != "" {
+      s = $0; sub(/^- Status:[[:space:]]*/, "", s)
+      if (match(s, /^w PR \(?#[0-9]+/)) { n = substr(s, 1, RLENGTH); sub(/^w PR \(?#/, "", n); if (n == pr && !index(done, " " id " ")) print id }
+      id = ""
+    }' "$registry/docs/glitches.md")
+fi
+[ "${#stale_g[@]}" = 0 ] || echo "after-merge: ZALEGŁY STATUS po scaleniu #$pr: ${stale_g[*]} nadal „w PR #$pr” w docs/glitches.md; naprawione: rej.py g-archive <G> $pr i pnpm registry-commit, częściowo: status „częściowo …”" >&2
 
 # 4. Dziennik nocy i dziennik stanu.
 msg="Scalone #$pr"
@@ -344,3 +362,4 @@ zrobione tablica
 
 if [ -n "$bline" ]; then fit 1; out+=("$bline"); else fit 0; fi
 printf '%s\n' "${out[@]}"
+[ "${#stale_g[@]}" = 0 ] || exit 11
