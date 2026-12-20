@@ -36,7 +36,7 @@ Decyzje użytkownika z pytań: zakres „Program dnia” (stała scena i program
 Stan po etapie 2: sim gra program (`stageShow`, `stageStop`), czynności mają pozy zastępcze w `activity-poses.ts` (`perform_music`, `perform_circus`, `paint`, `dance`, `watch`), datek i bilet działają; engine nie pokazuje placu poza postaciami. Etap 3 jest duży (detal z Blendera, klipy dźwięku), więc dzieli się na 3a i 3b.
 
 **3a (ten PR), bez nowych modeli, klipów i kontraktów.** Aplikacja co klatkę podaje widokowi akty programu (`feedCkStage`: `stageShow(seed, zegar)`, jak telemetria auta), widok `renderer/ck-stage` rysuje:
-- leżaki na czterech miejscach widowni kina (`STAGE_SPOTS` `ck-cinema-*`, z leżakiem gracza `CINEMA_SEAT`); widzowie kina siedzą na nich (`stageStop` daje `sit` zamiast `watch` w programie `cinema`), a kto siada przy leżaku (do 0,5 m), siada bez własnego stołka (także bohaterka z biletem: `sit` z `cinema-seat.ts`);
+- leżaki na czterech miejscach widowni kina (`STAGE_SPOTS` `ck-cinema-*`, z leżakiem gracza `CINEMA_SEAT`); widzowie kina siedzą na nich (`stageStop` daje `sit` zamiast `watch` w programie `cinema`), a kto siada przy leżaku (do 0,5 m), siada bez własnego stołka (także bohaterka z biletem: `sit` z `cinema-seat.ts`); kto usiadł, zanim siatki placu powstały (chunk ładuje się z ok. 257 m, siatki od 200 m, także po wczytaniu gry), dostaje siedzisko sceny przy ich budowie;
 - projektor na wózku przed kinooperatorem (`ck-projectionist`);
 - snop światła i obraz na fasadzie północnej (`SCREEN`) z lampą odbitego światła tylko w czasie seansu (`acts` zawiera `cinema`, 19–24 w dni kina);
 - ciepłe białe światło sceny przy jej aktach (`rehearsal`, `buskers`, `circus`, `holo`) po zmroku (`daylight` < 0,5 z `time-of-day`).
@@ -47,6 +47,7 @@ Lampy przez materiały toon tylko w zasięgu oka (60 m), siatki od 200 m; żadna
 - detal z Blendera (`tools/blender/rooms/centrum_kultury.py`): podest sceny z ramą reflektorów, rusztowanie z muralem w toku, linka sztukmistrza między słupami (po południu), futerał grajka, plakaty i holo-afisze, ślady nocą; leżaki i projektor zastąpione modelami;
 - holo-wystawa wieczorem (obraz nad placem, do G-079 nie nad wirydarzem);
 - animacje zamiast póz zastępczych, widok FPP bohaterki na leżaku i drobiazgi z weryfikacji 2b2 (rozglądanie i wstawanie w rozmowie, `sit` po śmierci, przycisk „Wstań”).
+- obraz filmu na fasadzie (uwaga z weryfikacji 3a): pada na pas podświetlonych witryn, więc addytywny obraz robi się prawie biały i czyta się jak jasne okno, a nie film; do rozwiązania w 3b (inne miejsce albo wysokość obrazu, mieszanie, które nie sumuje się z witryną).
 
 ## Skutki
 
