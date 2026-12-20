@@ -25,9 +25,10 @@ export const ModOverlay = ({
 }) => {
   const t = useT();
   const tx = useText();
-  useBackKey(onClose);
   const weapon = findItem(inventory, weaponUid);
-  if (!weapon || !isWeaponId(weapon.def)) return null;
+  const drawn = weapon !== undefined && isWeaponId(weapon.def);
+  useBackKey(onClose, drawn);
+  if (!drawn) return null;
   const slots = WEAPON_CATALOG[weapon.def].modSlots as readonly ModSlot[];
   const loose = inventory.items.filter((i) => isModId(i.def) && !isPlaced(inventory, equipment, i.uid));
   const roomy = freeCells(inventory, equipment) > 0;
