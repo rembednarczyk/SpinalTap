@@ -5,7 +5,7 @@ Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [r
 ### G-1786 Patrol wjeżdżający w stojące auto graczki daje jej policeAssault
 - Ważność: S3 · Zasięg: lokalny
 - Opis: rammedPolice (police-ram.ts) liczy prędkość względną razem z prędkością patrolu, więc patrol 40 km/h w stojące auto graczki (jej prędkość 0) daje policeAssault, wbrew komentarzowi „a patrol driving into her is none”. Potwierdzone testem autora ADR-0130 E6; poprawka: jej własna prędkość wzdłuż normalnej (TrafficHit.own) powyżej RAM_SPEED, jak w crash-deeds.
-- Status: naprawione (20.12, 1932 scalony); wcześniej: w PR (#1933, 20.12); wcześniej: w naprawie (20.12, PRZYJĘTE na worktree agent-acc795549118a8e8a 56e7c7b4; PR przy < 5 otwartych, po #1932); wcześniej: potwierdzone (20.12)
+- Status: naprawione (20.12, #1933 scalony); wcześniej: w PR (#1933, 20.12); wcześniej: w naprawie (20.12, PRZYJĘTE na worktree agent-acc795549118a8e8a 56e7c7b4; PR przy < 5 otwartych, po #1932); wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1750 Ściana i zaparkowane auto dotknięte w jednym kroku: całe uderzenie liczone jako zaparkowane
