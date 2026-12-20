@@ -89,20 +89,27 @@ const behindWreck = (seed: number, prefix: string, s0: number, side: number, sec
 const SEEDS = [1, 2, 3] as const;
 
 describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
-  it("on a street of two lanes going its way: stops, sounds the horn, and past PASS_AFTER goes round it in the lane beside", () => {
-    const runs = SEEDS.map((seed) => behindWreck(seed, AL_SOLIDARNOSCI, 400, 6, 25, 9));
-    for (const r of runs) {
-      expect(r.follower, "a vehicle came up behind the wreck").not.toBeNull();
-      expect(r.into, "none drove or appeared into the wreck").toBe(0);
-      expect(r.stop).toBeGreaterThanOrEqual(0);
-      // Its horn once held past `HORN_AFTER` (1 s), before it steps aside.
-      expect(r.horns.length).toBeGreaterThanOrEqual(1);
-      expect(r.horns[0]!).toBeLessThan(r.aside);
-      // Round it to its left into the lane beside: its body and the wreck's (each some 1.8 m) and the 0.5 m between.
-      expect(r.pass, "past the wreck").toBeGreaterThan(r.aside);
-      expect(r.most).toBeGreaterThan(2);
-      expect(r.most).toBeLessThan(2.8);
-    }
+  // Each seed its own test (a third of the time each under the coverage's 20 s), the median over the three once all are
+  // in, as on the narrow street below (`twoLanes`, run once a seed: on its own the median test runs the three itself).
+  const twoLaneRuns = new Map<number, ReturnType<typeof behindWreck>>();
+  const twoLanes = (seed: number) => twoLaneRuns.get(seed) ?? twoLaneRuns.set(seed, behindWreck(seed, AL_SOLIDARNOSCI, 400, 6, 25, 9)).get(seed)!;
+
+  it.each(SEEDS)("on a street of two lanes going its way (seed %i): stops, sounds the horn, and goes round it in the lane beside", (seed) => {
+    const r = twoLanes(seed);
+    expect(r.follower, "a vehicle came up behind the wreck").not.toBeNull();
+    expect(r.into, "none drove or appeared into the wreck").toBe(0);
+    expect(r.stop).toBeGreaterThanOrEqual(0);
+    // Its horn once held past `HORN_AFTER` (1 s), before it steps aside.
+    expect(r.horns.length).toBeGreaterThanOrEqual(1);
+    expect(r.horns[0]!).toBeLessThan(r.aside);
+    // Round it to its left into the lane beside: its body and the wreck's (each some 1.8 m) and the 0.5 m between.
+    expect(r.pass, "past the wreck").toBeGreaterThan(r.aside);
+    expect(r.most).toBeGreaterThan(2);
+    expect(r.most).toBeLessThan(2.8);
+  });
+
+  it("on a street of two lanes, median of three seeds: past PASS_AFTER it steps aside, and is past the wreck soon after", () => {
+    const runs = SEEDS.map(twoLanes);
     // Median of three seeds: steps aside after `PASS_AFTER` (2.5 s held, the hold from just before it stood), not later
     // than a gap in the lane beside takes; past the wreck within a dozen seconds of the stop.
     const aside = median(runs.map((r) => (r.aside - r.stop) * SIM_DT));
