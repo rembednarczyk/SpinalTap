@@ -2,6 +2,7 @@ import { type ActivityId, type BreachDaemonId, type DomainEvents, type DomainSta
 import type { PerfSample, PreviewState } from "@seki/engine";
 import { type Entity, type FixedStepLoop, TRAFFIC_ROUTES, clinicPoint, koiPoint, w3 } from "@seki/sim";
 import type { UiStore } from "@seki/ui";
+import { seatInNearestCar } from "./debug-car";
 import type { GameSession } from "./game-session";
 
 /** Test hook exposed as window.__seki. Used by Playwright smoke, snapshot and perf checks. */
@@ -63,6 +64,13 @@ export interface DebugApi {
   cars(): { x: number; y: number; z: number; yaw: number; speed: number; lane: string; index: number }[];
   /** The characters doing something (ADR-0040, a carry of ADR-0128 too), where they are and how fast they go: the e2e finds a carrier by it. */
   doing(): { id: number; activity: ActivityId; x: number; y: number; z: number; speed: number }[];
+  /** Seats her at the wheel of the parked sedan nearest to her by the break-in (ADR-0134 stage 4 e2e): false without one. */
+  seatInNearestCar(): boolean;
+  /**
+   * The lamps of the car she drives as the renderer drew them last frame (ADR-0134 stage 4): her stalk's side (-1 left,
+   * 0 none, 1 right), her rear lamps' level (1 the stops) and reversing lamp, the cars' indicators drawn; null on foot.
+   */
+  ownLamps?: () => { side: number; tail: number; reversing: boolean; drawn: number } | null;
   /** Sets the damage (0..1) of the car she drives (ADR-0097 §5; the smoke's screenshots); false on foot. */
   damageCar(damage: number): boolean;
   /** Sets the damage (0..1) of the parked car nearest to her (ADR-0130 stage 7; its smoke's screenshots): its place, null with none. */
@@ -200,6 +208,7 @@ export const createDebugApi = (
     return true;
   },
   damageParked: (damage) => damageParked(session, damage),
+  seatInNearestCar: () => seatInNearestCar(session),
   setPaused(paused) {
     loop.paused = paused;
   },
