@@ -370,35 +370,49 @@ describe("the traffic in the simulation (ADR-0050)", () => {
     expect(Math.abs(v.vehicle.aside) > 1 || v.vehicle.s > startS + 40 || !sim.world.has(v)).toBe(true);
   });
 
-  // By the market on seeds 3–8 and 10 (G-1059: on 5, 6 and 10 one appeared on route 69, on 7 on route 77,
-  // where the route crosses its own way, onto one of it driving there).
-  it.each([
-    ...[3, 4, 5, 6, 7, 8, 10].map((seed) => ["by the market", seed, TYSIACLECIA] as const),
-    ["east of the market, by Rondo Dmowskiego", 3, ground(860, 334)] as const,
-  ])("takes turns at crossings %s (seed %i): two vehicles crossing each other's way never drive into each other", (_, seed, at) => {
-    const sim = busySim(seed, at);
-    let crossings = 0;
-    // Every pair, read at once: an `expect` a pair cost a third of the run (G-1651).
-    const met: string[] = [];
-    for (let t = 0; t < 20 * 60; t++) {
-      sim.step();
-      if (t % 6 !== 0) continue;
-      const vs = vehicles(sim);
+  /**
+   * 20 s of traffic round `at` (seed `seed`), in two tests of 10 s each (G-1816: the whole run went past 75% of the
+   * 20 s limit on slow CI runners): the second goes on with the first's simulation, kept in memory, or plays the
+   * first 10 s itself when it runs alone. Its steps and its checks are the run's as one test.
+   */
+  const crossRuns = new Map<string, { sim: Simulation; t: number; crossings: number; met: string[] }>();
+  const crossTo = (seed: number, at: ReturnType<typeof ground>, end: number) => {
+    const key = `${seed} ${at.x} ${at.z}`;
+    const r = crossRuns.get(key) ?? crossRuns.set(key, { sim: busySim(seed, at), t: 0, crossings: 0, met: [] }).get(key)!;
+    for (; r.t < end; r.t++) {
+      r.sim.step();
+      if (r.t % 6 !== 0) continue;
+      const vs = vehicles(r.sim);
       for (let i = 0; i < vs.length; i++) {
         for (let j = i + 1; j < vs.length; j++) {
           const a = vs[i]!;
           const b = vs[j]!;
           if (Math.abs(Math.sin(a.yaw) * Math.sin(b.yaw) + Math.cos(a.yaw) * Math.cos(b.yaw)) > 0.7) continue;
           const d = Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z);
-          if (d < 12) crossings += 1;
-          if (!(d > a.vehicle.half.w + b.vehicle.half.w)) met.push(`${a.id} and ${b.id} at step ${t}: ${d}`);
+          if (d < 12) r.crossings += 1;
+          // Every pair, read at once: an `expect` a pair cost a third of the run (G-1651).
+          if (!(d > a.vehicle.half.w + b.vehicle.half.w)) r.met.push(`${a.id} and ${b.id} at step ${r.t}: ${d}`);
         }
       }
     }
-    expect(met).toEqual([]);
-    // The run does meet crossing traffic.
-    expect(crossings).toBeGreaterThan(0);
-  });
+    if (end >= 20 * 60) crossRuns.delete(key);
+    return r;
+  };
+
+  // By the market on seeds 3–8 and 10 (G-1059: on 5, 6 and 10 one appeared on route 69, on 7 on route 77,
+  // where the route crosses its own way, onto one of it driving there).
+  it.each([
+    ...[3, 4, 5, 6, 7, 8, 10].map((seed) => ["by the market", seed, TYSIACLECIA] as const),
+    ["east of the market, by Rondo Dmowskiego", 3, ground(860, 334)] as const,
+  ].flatMap(([where, seed, at]) => [[where, seed, "its first 10 s", at, 10] as const, [where, seed, "the next 10 s", at, 20] as const]))(
+    "takes turns at crossings %s (seed %i, %s): two vehicles crossing each other's way never drive into each other",
+    (_, seed, __, at, seconds) => {
+      const r = crossTo(seed, at, seconds * 60);
+      expect(r.met).toEqual([]);
+      // The run does meet crossing traffic.
+      if (seconds === 20) expect(r.crossings).toBeGreaterThan(0);
+    },
+  );
 
   it("pushes the player out of its body: no going through a car", () => {
     const sim = busySim();
@@ -427,7 +441,7 @@ describe("the traffic in the simulation (ADR-0050)", () => {
     expect(scared.some((v) => v.vehicle.panic!.kind === "flee")).toBe(true);
   });
 
-  it("drives Aleja Tysiąclecia through where the market stood (ADR-0063) and turns round slowly by Mełgiewska", () => {
+  it("drives Aleja Tysiąclecia through where the market stood (ADR-0063) and turns round by Mełgiewska", () => {
     const market = { minX: 758, maxX: 815, minZ: 325, maxZ: 366 };
     const inMarket = (p: { x: number; z: number }) => p.x > market.minX && p.x < market.maxX && p.z > market.minZ && p.z < market.maxZ;
     const cars = TRAFFIC_ROUTES.filter((x) => x.use === "cars" && drives(x, "Aleja Tysiąclecia"));
@@ -438,34 +452,50 @@ describe("the traffic in the simulation (ADR-0050)", () => {
     // The car lanes that turn round by Mełgiewska, each on a route joined at the junctions.
     const turning = TRAFFIC_ROUTES.filter((r) => r.use === "cars" && nearTurn(r) !== undefined);
     expect(turning.length).toBeGreaterThanOrEqual(4);
+  });
+
+  /**
+   * 25 s of traffic by the turns round by Mełgiewska: the cars seen driving up to a turn, the fastest of them in it and
+   * those through it. 25 s: ten cars drive the turn (23 in 50 s), so the speed is checked on as many as before at half
+   * the cost; the 50 s went over the 20 s limit on a loaded CI runner. In two tests of 12.5 s (G-1816: the 25 s went
+   * past 75% of the limit on slow CI runners): the second goes on with the first's simulation, kept in memory, or
+   * plays the first half itself when it runs alone. Its steps and its checks are the run's as one test.
+   */
+  let turnRun: { sim: Simulation; t: number; through: Set<number>; fastest: number; coming: Set<number> } | null = null;
+  // Each route's turn worked out once, not for every car on every step.
+  const turns = new Map<number, readonly [number, number] | undefined>();
+  const turnOf = (route: number) => (turns.has(route) ? turns.get(route) : turns.set(route, nearTurn(TRAFFIC_ROUTES[route]!)).get(route));
+  const turnTo = (end: number) => {
     // Without the crowd: nobody walks into the turns round there (with it high, the same eleven cars
     // drive through on the same steps, none faster, 28.11), and a passer-by could only slow a car,
     // never take it through faster. Its 30-odd walkers and the cars' looks at their bodies were
     // about a fifth of the test's time (profile, 28.11).
-    const sim = busySim(3, TURNS_AT, 8, "off");
-    const through = new Set<number>();
-    let fastest = 0;
-    // Only the ones seen driving up to the turn: one can appear in it, out of sight, at its timetable's speed.
-    const coming = new Set<number>();
-    // Each route's turn worked out once, not for every car on every step.
-    const turns = new Map<number, readonly [number, number] | undefined>();
-    const turnOf = (route: number) => (turns.has(route) ? turns.get(route) : turns.set(route, nearTurn(TRAFFIC_ROUTES[route]!)).get(route));
-    // 25 s of traffic: ten cars drive the turn (23 in 50 s), so the speed is checked on as many
-    // as before at half the cost; the 50 s went over the 20 s limit on a loaded CI runner.
-    for (let t = 0; t < 25 * 60; t++) {
-      sim.step();
-      for (const v of sim.world) {
+    // Only the ones seen driving up to the turn (`coming`): one can appear in it, out of sight, at its timetable's speed.
+    const r = (turnRun ??= { sim: busySim(3, TURNS_AT, 8, "off"), t: 0, through: new Set(), fastest: 0, coming: new Set() });
+    for (; r.t < end; r.t++) {
+      r.sim.step();
+      for (const v of r.sim.world) {
         if (!v.vehicle) continue;
         const turn = turnOf(v.vehicle.route);
         if (!turn) continue;
-        if (v.vehicle.s < turn[0] - 15) coming.add(v.id);
-        if (!coming.has(v.id) || v.vehicle.s < turn[0] + 2 || v.vehicle.s > turn[1]) continue;
-        fastest = Math.max(fastest, v.vehicle.v);
-        if (v.vehicle.s > turn[1] - 1) through.add(v.id);
+        if (v.vehicle.s < turn[0] - 15) r.coming.add(v.id);
+        if (!r.coming.has(v.id) || v.vehicle.s < turn[0] + 2 || v.vehicle.s > turn[1]) continue;
+        r.fastest = Math.max(r.fastest, v.vehicle.v);
+        if (v.vehicle.s > turn[1] - 1) r.through.add(v.id);
       }
     }
-    expect(through.size).toBeGreaterThanOrEqual(5);
-    expect(fastest).toBeLessThanOrEqual(TURN_SPEED + 0.01);
+    if (end >= 25 * 60) turnRun = null;
+    return r;
+  };
+
+  it("turns round slowly by Mełgiewska, its first 12.5 s of traffic: none in a turn faster than TURN_SPEED", () => {
+    expect(turnTo(750).fastest).toBeLessThanOrEqual(TURN_SPEED + 0.01);
+  });
+
+  it("turns round slowly by Mełgiewska, 25 s of traffic: five or more through a turn, none faster than TURN_SPEED", () => {
+    const r = turnTo(25 * 60);
+    expect(r.through.size).toBeGreaterThanOrEqual(5);
+    expect(r.fastest).toBeLessThanOrEqual(TURN_SPEED + 0.01);
   });
 
   it("put back on its timetable out of sight inside a turn round, a vehicle drives it slowly (G-028)", () => {
