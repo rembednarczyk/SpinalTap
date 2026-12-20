@@ -9,8 +9,9 @@
 # Kroki (zmiana 19.12: auto-G, kilka map, noc, dziennik stanu, tablica, main do PR-ów tylko na żądanie):
 #  -. PR wstrzymany (`pnpm state --hold`, lista ORKIESTRACJA_WSTRZYMANE): kod 10 przed jakimkolwiek krokiem;
 #     PR wstrzymany z listy --refresh=<…> pominięty (handoff wypchnąłby niezweryfikowane poprawki autora);
-#  0. bez podanych G-NNN, z --registry i bez --no-auto-g: G-NNN z tytułu PR-a i z jego opisu do pierwszego
-#     nagłówka „## ” (jak refresh-board.py), tylko te, które mają wpis „### G-NNN” w <registry>/docs/glitches.md;
+#  0. bez podanych G-NNN, z --registry i bez --no-auto-g: G-NNN z nawiasu na końcu tytułu PR-a („(G-1799)”,
+#     „(G-1787, G-1788)”) i z linii opisu zaczynających się od „Naprawia:” (20.12; G wspomniane gdzie indziej
+#     nie idą do archiwum), tylko te, które mają wpis „### G-NNN” w <registry>/docs/glitches.md;
 #  1. `merge-pr.sh <PR> <worktree...>`; jego kod błędu kończy skrypt; kod 4 (main zmienił wspólne albo wrażliwe
 #     pliki) z --refresh: `handoff.sh` tego PR-a (worktree i opis z mapy) i kod 4, PR czeka na nowe CI;
 #  2. każda mapa (--map, kilka razy) traci linię `<PR>|…` scalonego PR-a;
@@ -37,8 +38,9 @@ case " $* " in *" --help "*)
 Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
 Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
   [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>] <PR> [<worktree>...] [G-NNN...]
-Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z tytułu i opisu PR-a do pierwszego „## ”, obecne
-  w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo ORKIESTRACJA_STOPKA);
+Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
+  „Naprawia: G-…”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
+  ORKIESTRACJA_STOPKA);
   --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
 Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
   linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach (bez rozsyłki main), z --board
@@ -163,11 +165,13 @@ refresh_one() {
   rm -f "$err"
 }
 
-# 0. G-NNN z tytułu i pierwszej sekcji opisu PR-a.
+# 0. G-NNN z nawiasu na końcu tytułu PR-a i z linii „Naprawia:” jego opisu (20.12: G tylko wspomniane w treści,
+# np. „po #1932”, nie idą do archiwum; #1932 zarchiwizował tak G-1786).
 auto="" skipped=()
 if [ "${#gs[@]}" = 0 ] && [ -n "$registry" ] && [ "$AUTO_G" = 1 ]; then
-  text=$(timeout 60 gh api "repos/$repo/pulls/$pr" --jq '.title + "\n" + ((.body // "") | split("\n## ")[0])') ||
+  pj=$(timeout 60 gh api "repos/$repo/pulls/$pr" --jq '.title + "\n" + (.body // "")') ||
     stop 6 "gh api nie odczytał tytułu i opisu PR-a #$pr"
+  text=$(sed -nE '1s/.*\(([^()]*)\)[[:space:]]*$/\1/p' <<<"$pj"; sed -n '2,$p' <<<"$pj" | grep -E '^[[:space:]]*Naprawia:' || true)
   for g in $(grep -oE 'G-[0-9]+' <<<"$text" | awk '!seen[$0]++' || true); do
     if grep -qE "^### $g( |$)" "$registry/docs/glitches.md" 2>/dev/null; then gs+=("$g"); else skipped+=("$g"); fi
   done
@@ -229,7 +233,7 @@ if [ "${#gs[@]}" -gt 0 ]; then
     out+=("after-merge: rejestr ${gs[*]}$auto: $rline")
   fi
 elif [ -n "$auto" ]; then
-  out+=("after-merge: rejestr: bez archiwum, PR #$pr nie wymienia G-NNN z docs/glitches.md$auto")
+  out+=("after-merge: rejestr: bez archiwum, PR #$pr nie ma G-NNN z docs/glitches.md w nawiasie tytułu ani w linii „Naprawia:”$auto")
 fi
 zrobione rejestr
 

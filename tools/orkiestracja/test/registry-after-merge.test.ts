@@ -257,12 +257,25 @@ describe("after-merge.sh", () => {
 });
 
 describe("after-merge.sh: glitches from the PR, several maps, night log, board", () => {
-  /** PR #42 naming G-1460 and G-99 in the title, G-1459 in its first section and G-1458 only below it. */
-  const titled = (fx: Rx): void => {
+  /** PR #42: G-1460 and G-99 in the title's last parenthesis, G-1459 on a „Naprawia:” line, G-1458 only mentioned. */
+  const titled = (fx: Rx, title = "fix: coś (G-1460, G-99)", body = "Po #1932 i G-1458.\r\n  Naprawia: G-1459, G-1460\r\n\n## Dowód\nG-1458"): void => {
     write(join(fx.reg, "docs/glitches.md"), "### G-1458 c\n### G-1459 a\n### G-1460 b\n");
     const pr = JSON.parse(readFileSync(join(fx.stub, "pr.json"), "utf8")) as object;
-    writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ ...pr, title: "fix: coś (G-1460, G-99)", body: "Zamyka G-1459 i G-1460.\n\n## Dowód\nG-1458" }));
+    writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ ...pr, title, body }));
   };
+
+  it("takes G only from the title's last parenthesis and „Naprawia:” lines, not from G merely mentioned (20.12, #1932)", () => {
+    const fx = registry();
+    titled(fx, "fix: po G-1458 coś (G-1460) ", "Naprawia: G-1459\nPo #1932 G-1458 zostaje.\nNie naprawia: G-1458");
+    github(fx, [], ["docs/a.md"]);
+    const r = after(fx, ["--registry", fx.reg, "42"]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.split("\n")[1]).toMatch(/^after-merge: rejestr G-1460 G-1459 \(z PR-a\): [0-9a-f]{40} G-1471$/);
+    titled(fx, "fix: G-1458 bez nawiasu", "Po #1932: G-1458.\n\n## Naprawia\nG-1458");
+    const none = after(fx, ["--registry", fx.reg, "--dry-run", "42"]);
+    expect(none.status, none.stderr).toBe(0);
+    expect(none.stdout.split("\n")[1]).toBe("after-merge: rejestr: bez archiwum, PR #42 nie ma G-NNN z docs/glitches.md w nawiasie tytułu ani w linii „Naprawia:” (z PR-a)");
+  });
 
   it("archives the PR's glitches found in the registry and drops the PR from every map", () => {
     const fx = registry();
