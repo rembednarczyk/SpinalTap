@@ -5486,6 +5486,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
 - Status: w naprawie; gotowe na gałęzi worktree-agent-a55582c21f93e1375, do weryfikacji (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
+- 20.12: weryfikacja r1 NIE PRZYJĘTE (v-g1799-raport.md): passedBy aut bez limitu reach trzyma objazd do dalekiej jednostki; PASS_AFTER i okno z tyłu wayRoundFree bez testu z obu stron. Poprawka w toku.
 
 ### G-1800 Obława rozpoznawana po seconds === CHASE_SECONDS zamiast jawnego rodzaju wezwania
 - Ważność: S4 · Zasięg: policja, wczytany zapis
