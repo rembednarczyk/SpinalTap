@@ -17,7 +17,7 @@ import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { GAME_PROPS, WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
 import type { Finding } from "../src/map-coverage";
 import { scanProps } from "./patrol-mesh";
-import { type Plate, STEP, TOUCH, type TrimShell, cityTrim, flatPlates, mapSignPlates, neonPlate } from "./sign-cornice";
+import { type Plate, STEP, TOUCH, type TrimShell, cityTrim, flatPlates, inBandGap, mapSignPlates, neonPlate } from "./sign-cornice";
 
 /**
  * A facade's prop in a solid sticking out of the facade (G-1672, the user's decision of 19.12): the
@@ -89,7 +89,8 @@ export const trimSolids = (shells: readonly TrimShell[], part = "trim"): Solid[]
     s.bands.flatMap((band) => {
       const ring = offsetRing(s.ring, band.out - TOUCH.out);
       if (ring === null) return [];
-      return [{ building: s.building, part, bounds: boundsOf(ring), inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) }];
+      const face = band.gaps ? offsetRing(s.ring, band.out) : null;
+      return [{ building: s.building, part, bounds: boundsOf(ring), inside: (x: number, y: number, z: number) => y > band.bottom + TOUCH.y && y < band.top - TOUCH.y && pointInRing({ x, z }, ring) && !inBandGap(band, face, x, z) }];
     }),
   );
 

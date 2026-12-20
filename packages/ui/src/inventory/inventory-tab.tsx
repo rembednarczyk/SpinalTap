@@ -145,7 +145,8 @@ const InventorySheets = ({ inventory, equipment, sel, intents }: PanelProps & { 
 /**
  * Inventory tab of the character screen (plan §7): preview and worn pieces on the left, the
  * bag in the middle, details with the comparison and the actions on the right. Every action
- * goes through an intent and applies at once; the clock stands meanwhile.
+ * goes through an intent and applies at once; the clock stands meanwhile. The pad's arrows walk
+ * it (`data-pad-nav`, ADR-0107 stage 3): the grid's cells, the slots, the filters and the actions.
  */
 export const InventoryTab = () => {
   const intents = useCharacterIntents();
@@ -156,7 +157,7 @@ export const InventoryTab = () => {
   const sel = useInventorySelection(intents, inventory, equipment, ctx);
   const props = { inventory, equipment, sel };
   return (
-    <div className={`inv${sel.ref && sel.detailOpen ? " inv--detail" : ""}`} data-testid="inventory-tab">
+    <div className={`inv${sel.ref && sel.detailOpen ? " inv--detail" : ""}`} data-testid="inventory-tab" data-pad-nav>
       <PaperDoll {...props} stats={stats} />
       <BagPanel {...props} />
       <DetailPanel {...props} />

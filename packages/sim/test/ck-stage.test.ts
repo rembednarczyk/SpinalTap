@@ -128,7 +128,30 @@ describe("the programme of the stage before Centrum Kultury (ADR-0111)", () => {
       expect(Math.hypot(p.position.x - role.spot.at.x, p.position.z - role.spot.at.z), `${role.spot.id}`).toBeLessThan(0.6);
       expect(p.activity, role.spot.id).toBe(role.activity);
     }
-    expect(people.some((p) => p.activity === "watch")).toBe(true);
+    // The cinema's audience sits in its loungers (stage 3a), the stage's watches standing.
+    const audience = stageShow(sim.seed, sim.clock)!.acts.includes("cinema") ? "sit" : "watch";
+    expect(people.some((p) => p.activity === audience)).toBe(true);
+  });
+
+  // ADR-0111 stage 3a: the cinema's audience sits in the loungers the renderer draws at its places; the stage's stands.
+  it("sits the cinema's audience in its loungers and keeps the stage's standing", () => {
+    let cinema = 0;
+    let holo = 0;
+    for (let day = 1; day <= 30; day++) {
+      const clock = clockAt(day, 21);
+      const show = stageShow(3, clock)!;
+      const film = show.acts.includes("cinema");
+      if (film) cinema++;
+      else holo++;
+      const role = stageStop(3, STAGE_CHUNK, show.artists.length, clock)!;
+      expect(role.spot.id.startsWith(film ? "ck-cinema-" : "ck-watch-")).toBe(true);
+      expect(role.activity).toBe(film ? "sit" : "watch");
+    }
+    expect(cinema).toBeGreaterThan(0);
+    expect(holo).toBeGreaterThan(0);
+    // The afternoon's audience watches standing.
+    const afternoon = clockAt(4, 15);
+    expect(stageStop(5, STAGE_CHUNK, stageShow(5, afternoon)!.artists.length, afternoon)!.activity).toBe("watch");
   });
 
   // ADR-0111 §4, stage 2b: a few eddies into a busker's case, once an act, for the residents' nod.
