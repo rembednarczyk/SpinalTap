@@ -1,4 +1,16 @@
 # sidewalk-gap: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-0-0 587,-453
+bernardynska-0-0 522,-370
+bernardynska-0-0 478,-350
+bernardynska-0-0 544,-340
+bernardynska-0-0 549,-332
+bernardynska-1-0 751,-407
+bernardynska-1-0 675,-405
+bernardynska-1-0 681,-398
+bernardynska-1-0 626,-396
+bernardynska-1-0 625,-380
+bernardynska-1-0 687,-380
+bernardynska-1-0 621,-315
 chopina-0-0 -438,-241
 chopina-0-0 -434,-240 *2
 chopina-0-0 -471,-236
@@ -297,7 +309,7 @@ narutowicza-1-0 27,-461
 narutowicza-1-0 24,-459
 narutowicza-1-0 32,-303
 narutowicza-2-0 300,-335
-narutowicza-2-0 453,-314
+narutowicza-2-0 453,-314 *2
 narutowicza-2-0 326,-312
 narutowicza-2-0 451,-311
 narutowicza-2-0 327,-305

@@ -1,4 +1,27 @@
 # canopy-without-tree: grid 10 m (x,z = the square's corner at its least x and z)
+bernardynska-0-0 570,-420
+bernardynska-0-0 590,-380
+bernardynska-0-0 500,-370
+bernardynska-0-0 510,-370
+bernardynska-0-0 560,-360
+bernardynska-0-0 560,-310
+bernardynska-0-0 560,-300
+bernardynska-0-0 550,-260
+bernardynska-0-0 560,-260
+bernardynska-0-0 570,-260
+bernardynska-0-0 550,-250
+bernardynska-0-0 560,-250
+bernardynska-0-0 570,-250
+bernardynska-1-0 610,-460
+bernardynska-1-0 670,-460
+bernardynska-1-0 680,-460
+bernardynska-1-0 690,-460
+bernardynska-1-0 680,-450
+bernardynska-1-0 690,-450
+bernardynska-1-0 650,-440
+bernardynska-1-0 660,-440
+bernardynska-1-0 660,-370
+bernardynska-1-0 660,-340
 chopina-0-0 -440,-80
 chopina-0-1 -420,80
 chopina-1-1 -300,0

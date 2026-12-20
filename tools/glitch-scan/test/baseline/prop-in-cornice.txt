@@ -1,4 +1,6 @@
 # prop-in-cornice: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-0-0 560,-466
+bernardynska-1-0 610,-326
 krakowskie-0-1 -123,59
 narutowicza-1-0 221,-464
 podzamcze-1-2 873,723

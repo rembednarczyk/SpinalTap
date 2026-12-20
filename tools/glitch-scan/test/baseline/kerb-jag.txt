@@ -1,4 +1,7 @@
 # kerb-jag: grid 10 m (x,z = the square's corner at its least x and z)
+bernardynska-1-0 630,-470
+bernardynska-1-0 680,-370
+bernardynska-1-0 690,-370
 chopina-0-1 -360,-20
 chopina-0-1 -410,100
 chopina-0-1 -400,100

@@ -4,6 +4,7 @@ stare-miasto-0-0 460,-170
 stare-miasto-1-0 620,-240
 stare-miasto-1-0 630,-240
 stare-miasto-1-0 640,-240
+stare-miasto-1-0 650,-240
 stare-miasto-1-0 670,-240
 stare-miasto-1-0 680,-240
 stare-miasto-1-0 620,-230

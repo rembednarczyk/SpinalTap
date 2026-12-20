@@ -1,4 +1,6 @@
 # steps-riser-norm: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-1-0 612,-318 *2
+bernardynska-1-0 610,-317
 chopina-0-0 -454,-126
 czechowka-1-0 513,172
 czechowka-1-0 449,241 *2

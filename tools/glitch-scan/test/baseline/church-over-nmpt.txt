@@ -1,4 +1,5 @@
 # church-over-nmpt: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-1-0 691,-467
 chopina-1-1 -321,28
 czechowka-0-0 201,225
 narutowicza-2-0 417,-346

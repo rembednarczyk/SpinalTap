@@ -1,4 +1,23 @@
 # lawn-on-leafoff-paving: grid 10 m (x,z = the square's corner at its least x and z)
+bernardynska-0-0 540,-420
+bernardynska-0-0 550,-420
+bernardynska-0-0 500,-320
+bernardynska-0-0 600,-320
+bernardynska-0-0 500,-310
+bernardynska-0-0 580,-300
+bernardynska-1-0 670,-450
+bernardynska-1-0 700,-450
+bernardynska-1-0 670,-440
+bernardynska-1-0 690,-440
+bernardynska-1-0 680,-420
+bernardynska-1-0 690,-420
+bernardynska-1-0 700,-420
+bernardynska-1-0 710,-420
+bernardynska-1-0 680,-410
+bernardynska-1-0 690,-410
+bernardynska-1-0 680,-290
+bernardynska-1-0 730,-270
+bernardynska-1-0 740,-270
 chopina-1-0 -270,-50
 chopina-1-1 -310,0
 chopina-1-1 -290,10
@@ -177,6 +196,7 @@ poza 1120,-100
 stare-miasto-0-0 500,-190
 stare-miasto-0-0 510,-190
 stare-miasto-0-0 500,-130
+stare-miasto-1-0 620,-240
 stare-miasto-1-0 660,-240
 stare-miasto-1-0 670,-240
 stare-miasto-1-0 640,-230

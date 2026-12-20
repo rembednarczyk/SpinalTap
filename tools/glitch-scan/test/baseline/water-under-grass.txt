@@ -1,4 +1,6 @@
 # water-under-grass: grid 10 m (x,z = the square's corner at its least x and z)
+bernardynska-1-0 650,-310
+bernardynska-1-0 650,-300
 czechowka-1-0 400,350
 czechowka-1-0 410,350
 czechowka-1-0 420,350

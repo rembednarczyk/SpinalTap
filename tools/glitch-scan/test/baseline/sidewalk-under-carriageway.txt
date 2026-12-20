@@ -1,4 +1,9 @@
 # sidewalk-under-carriageway: grid 10 m (x,z = the square's corner at its least x and z)
+bernardynska-1-0 680,-360
+bernardynska-1-0 670,-350
+bernardynska-1-0 680,-350
+bernardynska-1-0 670,-340
+bernardynska-1-0 670,-330
 chopina-0-0 -420,-240
 chopina-0-0 -410,-240
 chopina-0-0 -400,-240

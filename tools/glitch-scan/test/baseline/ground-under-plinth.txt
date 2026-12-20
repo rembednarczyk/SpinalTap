@@ -1,4 +1,5 @@
 # ground-under-plinth: grid 10 m (x,z = the square's corner at its least x and z)
+bernardynska-0-0 550,-320
 chopina-0-0 -360,-230
 chopina-0-0 -360,-220
 chopina-0-0 -360,-210

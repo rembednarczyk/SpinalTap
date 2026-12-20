@@ -141,6 +141,8 @@ stare-miasto-0-1 494,76
 stare-miasto-0-1 583,80
 stare-miasto-0-1 550,94
 stare-miasto-0-1 596,101
+stare-miasto-1-0 648,-240
+stare-miasto-1-0 676,-239
 stare-miasto-1-0 616,-137
 stare-miasto-1-0 631,-135
 stare-miasto-1-0 646,-133

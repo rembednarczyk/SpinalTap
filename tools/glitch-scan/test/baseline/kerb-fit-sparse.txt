@@ -1,2 +1,3 @@
 # kerb-fit-sparse: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-1-0 687,-382
 podzamcze-2-2 1082,650

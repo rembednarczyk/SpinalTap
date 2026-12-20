@@ -1,4 +1,6 @@
 # lane-dead-end: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-0-0 509,-383
+bernardynska-1-0 684,-362
 chopina-0-0 -398,-245
 chopina-0-0 -452,-234
 chopina-0-0 -366,-172

@@ -1,4 +1,14 @@
 # sidewalk-step: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-0-0 588,-453
+bernardynska-0-0 533,-430
+bernardynska-0-0 532,-427
+bernardynska-0-0 579,-290
+bernardynska-1-0 618,-465
+bernardynska-1-0 628,-439
+bernardynska-1-0 637,-427
+bernardynska-1-0 625,-390
+bernardynska-1-0 701,-365
+bernardynska-1-0 621,-313
 chopina-0-0 -376,-186
 chopina-0-0 -437,-151
 chopina-0-0 -361,-128
@@ -273,6 +283,8 @@ narutowicza-1-0 187,-439
 narutowicza-2-0 241,-401
 narutowicza-2-0 298,-337
 narutowicza-2-0 301,-335
+narutowicza-2-0 458,-321
+narutowicza-2-0 454,-316
 narutowicza-2-0 454,-315
 narutowicza-2-0 452,-312
 narutowicza-2-0 327,-307
@@ -472,6 +484,7 @@ podzamcze-2-2 1080,762
 podzamcze-2-2 1081,768
 podzamcze-2-2 998,782
 podzamcze-2-2 999,788
+stare-miasto-0-0 606,-214
 stare-miasto-0-0 588,-210
 stare-miasto-0-0 553,-209
 stare-miasto-0-0 566,-209

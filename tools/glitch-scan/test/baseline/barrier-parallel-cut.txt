@@ -1,4 +1,5 @@
 # barrier-parallel-cut: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-1-0 757,-430
 krakowskie-0-0 -70,-185
 krakowskie-2-0 387,-27
 narutowicza-2-0 280,-354

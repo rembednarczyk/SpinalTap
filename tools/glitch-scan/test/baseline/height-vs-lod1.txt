@@ -1,4 +1,5 @@
 # height-vs-lod1: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-1-0 690,-393
 chopina-0-0 -463,-266
 narutowicza-0-0 -136,-405
 narutowicza-1-0 232,-432

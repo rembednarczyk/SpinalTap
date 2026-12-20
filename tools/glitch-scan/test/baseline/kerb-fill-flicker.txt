@@ -1,4 +1,5 @@
 # kerb-fill-flicker: grid 10 m (x,z = the square's corner at its least x and z)
+bernardynska-1-0 720,-270
 chopina-0-0 -390,-240
 chopina-1-0 -330,-160
 chopina-1-0 -330,-150

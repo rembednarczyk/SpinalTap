@@ -1,4 +1,11 @@
 # sidewalk-width-jump: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+bernardynska-0-0 548,-435
+bernardynska-0-0 512,-398
+bernardynska-0-0 515,-378
+bernardynska-0-0 462,-326
+bernardynska-1-0 637,-427
+bernardynska-1-0 752,-409
+bernardynska-1-0 625,-392
 chopina-0-0 -444,-241
 chopina-0-0 -452,-221
 chopina-0-0 -452,-211
