@@ -537,3 +537,6 @@ Przyjęte rekomendacje autora etapu: `InputFrame` i `NpcReaction` bez zmian (ci�
 
 ## ADR-0131 3b: Porsche odchudzone w wypieku przed scaleniem 3b (20.12, tryb nocny)
 Płyty za szybami Porsche dają 12249 trójkątów, ponad limit 12000, więc 3b oddaje Datsuna i radiowóz, a Porsche zostaje z dziurami 499/499. Wybrany wariant (rekomendacja orkiestratora): odchudzić Porsche o ok. 300 trójkątów w wypieku (części niewidoczne z zewnątrz i z fotela), płyty z tego samego wypieku; bez drugiej ścieżki płyt w silniku. Pogodzone z decyzją „zero znalezisk przed scaleniem 3b” (weryfikator 3b, 20.12): odchudzenie Porsche i jego płyty robione w tej samej gałęzi 3b przed PR-em, więc 3b scala się dopiero z zerem znalezisk na wszystkich trzech wyglądach; osobnego etapu 3c nie ma.
+
+## ADR-0110 3a: załoga przy wraku south_gate 11–15 m od niego (20.12, tryb nocny)
+Na placu Litewskim jedyną osłoną frontu jest wrak wysokości 1,35 m (zasłania głowę w przysiadzie, nie oczy na stojąco), więc front za nim wymaga ≥ 15 m do załogi (ADR-0110 pkt 4). Przyjęta rekomendacja autora etapu: załoga stoi 11–15 m od wraku na skraju placu, twarzami na plac; cicha droga deptakiem za ich plecami. Do potwierdzenia przez użytkownika.
