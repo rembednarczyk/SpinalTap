@@ -1,4 +1,4 @@
-import { CRASH_SPEC, EMPTY_INPUT, VEHICLE_SIZE, type Vec3, type VehicleModel, wreckEnergy } from "@seki/core";
+import { CRASH_SPEC, type DomainEvents, EMPTY_INPUT, VEHICLE_SIZE, type Vec3, type VehicleModel, wreckEnergy } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation } from "../src";
 import { PARKED_CARS } from "../src/content/parked-cars";
@@ -25,9 +25,24 @@ const besideParked = (): { sim: Simulation; index: number; place: string; stand:
   return { sim, index, place: parkedPlace(PARKED_CARS[index]!), stand };
 };
 
-/** A `model` side on into the parked sedan's free side at `kmh`, nobody at its wheel, after 1 s. */
-const intoParked = (model: VehicleModel, kmh: number): { sim: Simulation; place: string; stand: Vec3; car: Car } => {
+type Hit = DomainEvents["VehicleHit"];
+
+/**
+ * A `model` side on into the parked sedan's free side at `kmh`, nobody at its wheel, after 1 s; the parked one with
+ * `damage` already in the session's count. The crash's events in order, and the parked car's entity.
+ */
+const intoParked = (
+  model: VehicleModel,
+  kmh: number,
+  damage = 0,
+): { sim: Simulation; place: string; stand: Vec3; car: Car; parked: Entity; hits: Hit[]; wrecked: DomainEvents["VehicleWrecked"][] } => {
   const { sim, index, place, stand } = besideParked();
+  if (damage > 0) sim.session.street.parkedDamage.set(place, damage);
+  const parked = sim.world.with("parkedCar").entities.find((e) => e.parkedCar.place === place)!;
+  const hits: Hit[] = [];
+  const wrecked: DomainEvents["VehicleWrecked"][] = [];
+  sim.bus.on("VehicleHit", (h) => hits.push(h));
+  sim.bus.on("VehicleWrecked", (w) => wrecked.push(w));
   const p = PARKED_CARS[index]!;
   // Her out of the way, the car the parked one's width and its own and 2 m off its left (heading (sin, cos) turned to (-cos, sin)).
   teleportPlayer(sim, { x: p.x + Math.sin(p.yaw) * 12, y: p.y + 0.05, z: p.z + Math.cos(p.yaw) * 12 }, 0);
@@ -38,7 +53,7 @@ const intoParked = (model: VehicleModel, kmh: number): { sim: Simulation; place:
   const at = { ...car.pos };
   const e = sim.world.add({ id: nextCarId(sim.world), position: { ...at }, prevPosition: { ...at }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model, tint: 0 }, car }) as Car;
   for (let i = 0; i < 60; i++) sim.step();
-  return { sim, place, stand, car: e };
+  return { sim, place, stand, car: e, parked, hits, wrecked };
 };
 
 /** She breaks into the parked sedan from where she stands by it: the car she is at the wheel of. */
@@ -52,7 +67,8 @@ const breakIn = (sim: Simulation, stand: Vec3): Car => {
 
 describe("a car into a parked car (ADR-0130 stage 5)", () => {
   it("shares the crash's energy by the two bodies' masses in a crash", () => {
-    const { sim, place, car } = intoParked("delivery", 40);
+    const crash = intoParked("delivery", 40);
+    const { sim, place, car, hits } = crash;
     const parked = sim.session.street.parkedDamage.get(place) ?? 0;
     expect(car.car.damage).toBeGreaterThan(0);
     // Each hit's shares stand as the masses the other way round (b = a · mA / mB), whatever the hits: the parked sedan
@@ -62,8 +78,30 @@ describe("a car into a parked car (ADR-0130 stage 5)", () => {
     // The heavier van much less hurt than by a wall at 40 km/h ((40 / 87.6)² ≈ 0.21; its share ((40 · 1.35 / 4.55) / 87.6)² ≈ 0.018).
     expect(car.car.damage).toBeLessThan(0.05);
     expect(parked).toBeGreaterThan(0.05);
+    // Each hit has its two events, the struck parked car's first (ADR-0130 §5): one sound by their sum, the crash's
+    // ½ μ v², at the closing speed the van's share gives back (ΔvA = v · mB / (mA + mB), its share ½ mA ΔvA²).
+    const [mA, mB] = [CRASH_SPEC.delivery.mass, CRASH_SPEC.sedan.mass];
+    const struck = hits.filter((h) => h.struck);
+    expect(struck.length).toBeGreaterThan(0);
+    for (const h of struck) {
+      expect(h.vehicleId).toBe(crash.parked.id);
+      expect(h.other).toBe(car.id);
+      const mineHit = hits[hits.indexOf(h) + 1]!;
+      expect(mineHit).toMatchObject({ vehicleId: car.id, other: crash.parked.id });
+      expect(mineHit.struck).toBeUndefined();
+      const v = (Math.sqrt((2 * mineHit.energy) / mA) * (mA + mB)) / mB;
+      expect(h.energy + mineHit.energy).toBeCloseTo((0.5 * mA * mB * v * v) / (mA + mB), 3);
+      expect(h.energy).toBeCloseTo((mineHit.energy * mA) / mB, 3);
+    }
+    expect(crash.wrecked).toEqual([]);
     // The van bounced off it as off a wall (the parked car does not move): back from it, not through it.
     expect(sim.world.with("parkedCar").entities.some((e) => e.parkedCar.place === place)).toBe(true);
+  });
+
+  it("is wrecked once by the crash that takes its count past a wreck's worth", () => {
+    const { sim, place, parked, wrecked } = intoParked("delivery", 40, 0.99);
+    expect(sim.session.street.parkedDamage.get(place)).toBe(1);
+    expect(wrecked.filter((w) => w.vehicleId === parked.id)).toHaveLength(1);
   });
 
   it("hands its damage over to the car she breaks it into, and a wreck's engine does not start", () => {

@@ -394,7 +394,7 @@ export const createVehicleSystem = (): System => {
         catchFallen(ctx, e.car);
         const wall = collideSolids(ctx, e.car);
         // A hit into a parked car is shared by the two bodies' masses (ADR-0130 §4): the car's share, null for a wall.
-        const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, wall) : null;
+        const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, wall) : null;
         const closing = { ...e.car.vel };
         const traffic = collideTraffic(ctx, e.car, e.id);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
@@ -407,8 +407,8 @@ export const createVehicleSystem = (): System => {
         const speed = Math.max(hard, traffic.speed);
         // A wall's energy at the body's mass in a crash (ADR-0130 §2), not its driving's; a vehicle's, the car's share
         // of the crash at the speed between them (ADR-0130 §1).
-        const energy = traffic.other !== null && traffic.speed >= hard ? traffic.energy : parked !== null && wall >= hard ? parked : wallEnergy(e.car.model, speed);
-        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : null, energy, at: { ...e.position } });
+        const energy = traffic.other !== null && traffic.speed >= hard ? traffic.energy : parked !== null && wall >= hard ? parked.energy : wallEnergy(e.car.model, speed);
+        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : (parked?.other ?? null), energy, at: { ...e.position } });
         if (speed > HIT_SPEED) {
           wake(e.car);
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.

@@ -1,4 +1,4 @@
-import { CRASH_SPEC, VEHICLE_SIZE, crashShares, wreckEnergy } from "@seki/core";
+import { CRASH_SPEC, type EntityId, VEHICLE_SIZE, crashShares, wreckEnergy } from "@seki/core";
 import type { SimContext } from "../context";
 import { inCreationOrder } from "../ordering";
 import type { ParkedEntity } from "./break-in";
@@ -13,7 +13,7 @@ import { bodyCircles } from "./world-car";
  * ½ m v², the parked one the rest as damage. Its damage is kept in the session by its place on the map
  * (`street.parkedDamage`), so a chunk streamed out and back in keeps it, and a load forgets it (the user's decision 4
  * of 18.12, "Tylko w sesji": no change to the save). Broken into, the car takes it along (`takeParkedDamage`).
- * No smoke yet (stage 7, the scenery has no damage to draw) and no deed (stage 6).
+ * Its events are a struck vehicle's (§5). No smoke yet (stage 7, the scenery has no damage to draw) and no deed (stage 6).
  */
 
 /** A circle of the body this far off a parked car's footprint still touches it (m): `collideSolids` stops it at the face. */
@@ -42,20 +42,24 @@ const parkedTouched = (ctx: SimContext, car: CarState): ParkedEntity | null => {
 };
 
 /**
- * The car's crash at `speed` (m/s, past the hit's threshold) into the solids, if it is into a parked car: the parked
- * one's share of the energy added to its damage in the session, and the car's share (J) returned for its own damage;
- * null when what it hit is no parked car (a wall's whole energy then).
+ * The car `by`'s crash at `speed` (m/s, past the hit's threshold) into the solids, if it is into a parked car: the
+ * parked one's share of the energy added to its damage in the session, its `VehicleHit`, struck, before the car's
+ * (ADR-0130 §5: the app plays one sound for the two shares) and its `VehicleWrecked` once its count reaches a wreck's;
+ * the car's share (J) and the parked car's entity returned for the car's own hit. Null when what it hit is no parked
+ * car (a wall's whole energy then).
  */
-export const crashIntoParked = (ctx: SimContext, car: CarState, speed: number): number | null => {
+export const crashIntoParked = (ctx: SimContext, car: CarState, by: EntityId, speed: number): { energy: number; other: EntityId } | null => {
   const parked = parkedTouched(ctx, car);
   if (!parked) return null;
   const model = parked.parkedCar.model;
   const share = crashShares(CRASH_SPEC[car.model].mass, CRASH_SPEC[model].mass, speed);
   const damage = ctx.session.street.parkedDamage;
   const body = { damage: damage.get(parked.parkedCar.place) ?? 0 };
-  addDamage(body, share.b, wreckEnergy(model));
+  const wreck = addDamage(body, share.b, wreckEnergy(model));
   damage.set(parked.parkedCar.place, body.damage);
-  return share.a;
+  ctx.bus.emit("VehicleHit", { vehicleId: parked.id, other: by, energy: share.b, at: { ...parked.position }, struck: true });
+  if (wreck) ctx.bus.emit("VehicleWrecked", { vehicleId: parked.id, at: { ...parked.position } });
+  return { energy: share.a, other: parked.id };
 };
 
 /** The damage of the parked car at `place` (`parkedPlace`), handed over to the car she broke it into (and gone from the session's count). */
