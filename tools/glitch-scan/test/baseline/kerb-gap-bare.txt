@@ -474,7 +474,6 @@ krakowskie-1-0 150,-230
 krakowskie-1-0 20,-220
 krakowskie-1-0 50,-220
 krakowskie-1-0 200,-210
-krakowskie-1-0 220,-210
 krakowskie-1-0 190,-200
 krakowskie-1-0 210,-200
 krakowskie-1-0 220,-200
@@ -529,7 +528,6 @@ krakowskie-2-0 400,-250
 krakowskie-2-0 390,-240
 krakowskie-2-0 390,-230
 krakowskie-2-0 320,-210
-krakowskie-2-0 270,-200
 krakowskie-2-0 270,-190
 krakowskie-2-0 280,-190
 krakowskie-2-0 290,-190
@@ -742,7 +740,6 @@ niecala-0-2 -60,730
 niecala-0-2 -130,770
 niecala-0-2 -140,780
 niecala-0-2 -120,780
-niecala-1-0 -40,160
 niecala-1-0 -20,160
 niecala-1-0 0,160
 niecala-1-0 -30,170
@@ -868,11 +865,9 @@ podwale-1-1 1030,80
 podwale-1-1 1050,80
 podwale-1-1 1060,80
 podwale-1-1 1070,80
-podwale-1-1 1080,80
 podwale-1-1 1020,90
 podwale-1-1 1040,90
 podwale-1-1 1060,90
-podwale-1-1 1070,90
 podwale-1-1 1050,100
 podwale-1-1 1060,100
 podwale-1-1 1030,110
@@ -943,7 +938,6 @@ podzamcze-0-1 640,560
 podzamcze-0-1 620,570
 podzamcze-0-2 670,580
 podzamcze-0-2 690,580
-podzamcze-0-2 700,580
 podzamcze-0-2 680,590
 podzamcze-0-2 600,600
 podzamcze-0-2 620,600

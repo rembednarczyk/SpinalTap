@@ -328,7 +328,6 @@ niecala-1-2 58,755
 niecala-1-2 62,755
 niecala-1-2 72,756
 niecala-1-2 76,757
-niecala-1-2 82,757
 niecala-1-2 99,760
 podwale-0-0 798,-119
 podwale-0-1 773,-25
@@ -477,7 +476,6 @@ stare-miasto-0-0 486,-183
 stare-miasto-0-0 483,-180
 stare-miasto-0-0 482,-179
 stare-miasto-0-0 478,-175
-stare-miasto-0-0 476,-173
 stare-miasto-0-0 469,-166
 stare-miasto-0-0 465,-162
 stare-miasto-0-0 545,-122
