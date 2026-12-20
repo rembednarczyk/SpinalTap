@@ -192,6 +192,17 @@ describe("which side it goes round a parked car on, and when it waits (G-1799)",
     expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, reach + 1, -3.5, 10, true)])).toBe(-1);
   });
 
+  it("once stepped aside it goes on round B, though one comes the other way meanwhile: it does not swerve back beside B", () => {
+    const p = poseOn(WIDE, AT);
+    const car = newCar("tessen-hover", p.x, 0, p.z, Math.atan2(p.tx, p.tz));
+    const st: GoingRound = { aside: 0, blocked: 0 };
+    for (let i = 0; i < 180; i++) goRound(st, car, WIDE, AT, [b(0)], 1 / 60);
+    const stepped = st.aside;
+    for (let i = 0; i < 60; i++) goRound(st, car, WIDE, AT, [b(0), other(WIDE, AT, 40, -3.5, 10, true)], 1 / 60);
+    expect(stepped).toBeLessThan(0);
+    expect(st.aside).toBeLessThan(stepped - 1);
+  });
+
   it("one standing beside the way round: within `SIDE_ROOM` of A's side there it waits", () => {
     // The left way round 3.14 m left; one standing 1.12 + 1.12 + 0.4 m further left of it is at its edge.
     const edge = -3.14 - (2 * HALF_W + 0.4);
