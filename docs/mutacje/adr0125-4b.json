@@ -226,6 +226,36 @@
       "testy": [
         "packages/persistence/test/melee-moves-save.test.ts"
       ]
+    },
+    {
+      "nazwa": "kopnięcie z prędkości 4.5 zamiast sprintu",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "(f.fall !== undefined || !!f.posture?.sprinting);",
+      "zamiana": "(f.fall !== undefined || Math.hypot(f.velocity?.x ?? 0, f.velocity?.z ?? 0) >= 4.5);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/melee-moves.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kopnięcie bez sprintu",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "(f.fall !== undefined || !!f.posture?.sprinting);",
+      "zamiana": "(f.fall !== undefined);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/melee-moves.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kopnięcie bez powietrza",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "(f.fall !== undefined || !!f.posture?.sprinting);",
+      "zamiana": "(!!f.posture?.sprinting);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/melee-moves.test.ts"
+      ]
     }
   ]
 }

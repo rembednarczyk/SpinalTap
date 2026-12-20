@@ -44,8 +44,6 @@ const STRIKE_DROP = 0.35;
 const NPC_STRIKE_HEIGHT = 0.7;
 /** Seconds the attack button is held from its press for the heavy blow (ADR-0125 4b1): through a jab, which leads into it. */
 export const HEAVY_HOLD = 0.3;
-/** A blow started this fast on the ground (m/s) is a kick (ADR-0125 4b1): the sprint (6), not the run (3.5). */
-export const KICK_MIN_SPEED = 4.5;
 
 /** Reach of `strike` with `weapon` (m): a kick's own, else the weapon's. */
 export const strikeRange = (weapon: WeaponStats, strike: MeleeStrike): number => strike.range ?? weapon.range;
@@ -204,12 +202,12 @@ const npcGuard = (ctx: SimContext, f: Fighter, profile: MeleeProfile): void => {
   m.parry = 0;
 };
 
-/** A blow she starts now is a kick (ADR-0125 4b1): in the air, or on the ground at a sprint. */
-export const kicks = (f: Entity, profile: MeleeProfile): boolean => {
-  if (!profile.kick) return false;
-  const v = f.velocity;
-  return f.fall !== undefined || (!!v && Math.hypot(v.x, v.z) >= KICK_MIN_SPEED);
-};
+/**
+ * A blow she starts now is a kick (ADR-0125 4b1): in the air, or on the ground at a sprint (the
+ * posture's flag, not her speed: the run's pace grows with implants and memories, and a blow's
+ * shove adds to it).
+ */
+export const kicks = (f: Entity, profile: MeleeProfile): boolean => !!profile.kick && (f.fall !== undefined || !!f.posture?.sprinting);
 
 /**
  * The player's attack button: a swing from idle, the next one of the combo while it lasts. With a

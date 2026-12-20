@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { WEAPON_CATALOG, enemyScale, type Vec3 } from "@seki/core";
-import { SIM_DT, type Simulation, gangerEntity, idleMelee, playerStatsOf, type Entity } from "../src";
+import { type CharacterState, WEAPON_CATALOG, enemyScale, type Vec3 } from "@seki/core";
+import { SIM_DT, Simulation, gangerEntity, idleMelee, playerStatsOf, type Entity } from "../src";
 import { NPC_FISTS, meleeWeaponOf } from "../src/world/bare-fists";
 import { kicks } from "../src/systems/melee-system";
 import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
@@ -17,12 +17,18 @@ const FISTS = WEAPON_CATALOG.fists.melee;
 const HEAVY = { damage: 2.4, windup: 0.45, recovery: 0.7 };
 const KICK = { damage: 2, windup: 0.3, recovery: 0.65, range: 1.9 };
 
+type Body = Partial<Pick<CharacterState, "cyberware" | "memories">>;
+/** The legs and both memories of running: the fastest run there is, 1.2 m/s over the base (ladder-edge's FAST). */
+const FAST: Body = { cyberware: { optics: "hitomi_optics_mk1", skeleton: "kitsune_tendons" }, memories: ["street_runner", "crash_night"] };
+
 type Swing = { entityId: number; strike: number; windup: number; recovery: number };
 type Hit = { sourceId: number; targetId: number; amount: number; critical: boolean };
 
 /** The street with nobody armed on it, her fists up, facing +Z, tough enough for a long fight. */
-const fistsUp = (seed = 5): Simulation => {
-  const sim = streetSim({ seed });
+const fistsUp = (seed = 5, body?: Body): Simulation => {
+  const base = streetSim({ seed });
+  const snap = base.snapshot(null, "t", "");
+  const sim = body ? Simulation.fromSnapshot({ ...snap, domain: { ...snap.domain, character: { ...snap.domain.character, ...body } } }) : base;
   for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
   sim.step(input({ weaponSlot: 3 }));
   run(sim, ticks(0.8));
@@ -80,23 +86,41 @@ describe("the heavy blow of a held button (ADR-0125 4b1)", () => {
 });
 
 describe("the kick (ADR-0125 4b1)", () => {
-  it("a blow at 4.5 m/s or more, or in the air, is a kick; a little slower, a jab; never with a baton", () => {
-    const at = (speed: number, fall?: number): Entity => ({ id: 1, position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: speed }, ...(fall !== undefined ? { fall } : {}) }) as Entity;
-    expect(kicks(at(4.4), FISTS)).toBe(false);
-    expect(kicks(at(4.6), FISTS)).toBe(true);
-    expect(kicks(at(0, 0), FISTS)).toBe(true);
-    expect(kicks(at(9), WEAPON_CATALOG.baton.melee)).toBe(false);
+  it("a blow on the sprint or in the air is a kick, at any pace without the sprint a jab; never with a baton", () => {
+    const at = (speed: number, sprinting: boolean, fall?: number): Entity =>
+      ({ id: 1, position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: speed }, posture: { sprinting }, ...(fall !== undefined ? { fall } : {}) }) as unknown as Entity;
+    expect(kicks(at(9, false), FISTS)).toBe(false);
+    expect(kicks(at(1, true), FISTS)).toBe(true);
+    expect(kicks(at(0, false, 0), FISTS)).toBe(true);
+    expect(kicks(at(9, true), WEAPON_CATALOG.baton.melee)).toBe(false);
   });
 
-  it("on the sprint her blow is a kick, at the run a jab", () => {
-    const moveOf = (sprint: boolean): string | undefined => {
-      const sim = fistsUp();
+  it("on the sprint her blow is a kick, at the run a jab, the fastest run too", () => {
+    const moveOf = (sprint: boolean, body?: Body): string | undefined => {
+      const sim = fistsUp(5, body);
       run(sim, ticks(1), input({ moveZ: 1, sprint }));
+      const v = sim.player()!.velocity!;
+      if (body && !sprint) expect(Math.hypot(v.x, v.z)).toBeGreaterThan(4.6);
       sim.step(input({ moveZ: 1, sprint, fire: true }));
       return sim.player()!.melee!.move;
     };
     expect(moveOf(true)).toBe("kick");
     expect(moveOf(false)).toBeUndefined();
+    expect(moveOf(false, FAST)).toBeUndefined();
+    expect(moveOf(true, FAST)).toBe("kick");
+  });
+
+  it("a blow right after a shove at the run is a jab: the shove is no sprint", () => {
+    const sim = fistsUp();
+    const p = sim.player()!;
+    run(sim, ticks(1), input({ moveZ: 1 }));
+    p.melee!.knock = { x: 0, z: 2.6, time: 0.15 };
+    sim.step(input({ moveZ: 1 }));
+    expect(Math.hypot(p.velocity!.x, p.velocity!.z)).toBeGreaterThan(5);
+    p.melee!.knock = { x: 0, z: 2.6, time: 0.15 };
+    sim.step(input({ moveZ: 1, fire: true }));
+    expect(p.melee!.phase).toBe("windup");
+    expect(p.melee!.move).toBeUndefined();
   });
 
   it(`from a jump it reaches ${KICK.range} m and hits harder than a jab, a body just past it untouched`, () => {
