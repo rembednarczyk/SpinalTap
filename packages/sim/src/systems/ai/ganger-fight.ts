@@ -1,6 +1,7 @@
 import { State } from "mistreevous";
-import { angleTo, normalize, strikeAt, sub } from "@seki/core";
+import { type MeleeProfile, angleTo, normalize, strikeAt, sub } from "@seki/core";
 import type { Entity } from "../../world/components";
+import { FIST_REACH, NPC_FISTS, punchesBareHanded } from "../../world/bare-fists";
 import { chestOf, eyeOf } from "../../world/hitscan";
 import { readyToFire } from "../../world/player-weapon";
 import { NPC_CRIT, fireShot, npcSpreadOf } from "../combat-system";
@@ -14,6 +15,8 @@ import type { GangerBinding } from "./ganger-walk";
 export const MELEE_REST = 0.45;
 const MELEE_REST_JITTER = 0.4;
 const TURN_RATE = 6;
+/** A melee fighter reaches no higher or lower than this (a brawler under the footbridge cannot hit it). */
+export const MELEE_REACH_Y = 1.2;
 
 /** Turns the ganger towards the target (or a point), no faster than its turn rate. */
 export const faceTowards = ({ self, ctx, timeScale }: GangerBinding, target: Pick<Entity, "position">): void => {
@@ -26,6 +29,50 @@ export const faceTowards = ({ self, ctx, timeScale }: GangerBinding, target: Pic
   self.yaw += Math.max(-maxTurn, Math.min(maxTurn, delta));
 };
 
+/** Starts the NPC's next swing of `profile` (the first two of the combo in turn) and rests after it. */
+const swing = (at: GangerBinding, profile: MeleeProfile): void => {
+  const { ctx, self } = at;
+  const m = self?.melee;
+  const c = self?.combatant;
+  if (!ctx || !self || !m || !c) return;
+  // Alternate the first two swings of the combo, so the blows read differently.
+  const strike = (m.strike + 1) % Math.min(2, profile.combo.length);
+  startSwing(ctx, self.id, m, profile, strike, profile.npcWindup);
+  c.cooldown = profile.npcWindup + strikeAt(profile, strike).recovery + MELEE_REST + ctx.rng.next() * MELEE_REST_JITTER;
+};
+
+/** Faces `target` well inside the arc of `profile` (the swing's telegraph starts only then). */
+const facesTarget = (self: Entity, target: Entity, profile: MeleeProfile): boolean =>
+  Math.abs(angleTo({ x: self.position.x, z: self.position.z, yaw: self.yaw }, target.position.x, target.position.z)) <= profile.arc * 0.5;
+
+/** Is the player within the fists' reach of `self`, on its level? */
+const withinFists = (self: Entity, target: Entity): boolean =>
+  Math.hypot(target.position.x - self.position.x, target.position.z - self.position.z) <= FIST_REACH && Math.abs(target.position.y - self.position.y) <= MELEE_REACH_Y;
+
+/**
+ * A gunner whose magazine ran dry punches the player within its fists' reach (ADR-0125 stage 4a),
+ * with the same blow as hers (`melee-system`): the punch cuts the reload short, which starts again
+ * once the blow is over. True while it brawls: a blow under way, or her in reach.
+ */
+export const punchBareHanded = (at: GangerBinding, target: Entity): boolean => {
+  const { self } = at;
+  const c = self?.combatant;
+  const m = self?.melee;
+  const fists = NPC_FISTS.melee;
+  if (!self || !c || !m || !fists || !target.player || !punchesBareHanded(self)) return false;
+  const busy = m.phase !== "idle";
+  if (!busy && !withinFists(self, target)) return false;
+  // It stands through the blow, facing her.
+  self.velocity = { x: 0, y: 0, z: 0 };
+  faceTowards(at, target);
+  c.engaged = true;
+  if (!busy && m.stagger === 0 && c.cooldown <= 0 && !c.holstered && c.drawing <= 0 && facesTarget(self, target, fists)) {
+    c.reloading = 0;
+    swing(at, fists);
+  }
+  return true;
+};
+
 /**
  * Stands, faces the target and swings or fires once ready; `fire` false holds a gun's fire (no attack token, ADR-0089),
  * as Tessen's guard holds it with one of theirs or a civilian on the line (`holdsFire`, G-1531).
@@ -33,6 +80,8 @@ export const faceTowards = ({ self, ctx, timeScale }: GangerBinding, target: Pic
 export const attack = (at: GangerBinding, target: Entity, fire = true): State => {
   const { ctx, self } = at;
   if (!ctx || !self) return State.FAILED;
+  // Its gun empty and her within its fists' reach: a punch instead (ADR-0125 stage 4a).
+  if (punchBareHanded(at, target)) return State.SUCCEEDED;
   self.velocity = { x: 0, y: 0, z: 0 };
   faceTowards(at, target);
   const combatant = self.combatant;
@@ -41,13 +90,7 @@ export const attack = (at: GangerBinding, target: Entity, fire = true): State =>
   if (melee && combatant && self.melee) {
     // Swing once it faces the target well inside the arc; the windup telegraphs the blow.
     const m = self.melee;
-    const facing = Math.abs(angleTo({ x: self.position.x, z: self.position.z, yaw: self.yaw }, target.position.x, target.position.z));
-    if (m.phase === "idle" && m.stagger === 0 && facing <= melee.arc * 0.5 && readyToFire(combatant, combatant.loaded)) {
-      // Alternate the first two swings of the combo, so the blows read differently.
-      const strike = (m.strike + 1) % Math.min(2, melee.combo.length);
-      startSwing(ctx, self.id, m, melee, strike, melee.npcWindup);
-      combatant.cooldown = melee.npcWindup + strikeAt(melee, strike).recovery + MELEE_REST + ctx.rng.next() * MELEE_REST_JITTER;
-    }
+    if (m.phase === "idle" && m.stagger === 0 && facesTarget(self, target, melee) && readyToFire(combatant, combatant.loaded)) swing(at, melee);
     return State.SUCCEEDED;
   }
   if (fire && combatant && readyToFire(combatant, combatant.loaded)) {
