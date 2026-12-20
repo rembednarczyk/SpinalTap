@@ -92,22 +92,28 @@ const pair = (speed: number, watch = true) => {
 const gapOf = (f: V, lead: V): number => lead.vehicle.s - f.vehicle.s - f.vehicle.half.l - lead.vehicle.half.l;
 
 describe("the gap behind the vehicle ahead from the speed (ADR-0133 P2a, art. 19 ust. 2 pkt 3 PoRD)", () => {
-  // Put at that gap: from the wall alone it closed in to 4.3 m at 5 m/s and 10.5 m at 10, and dropped back to 17.4 m at 13.5.
+  // Put at the gap it keeps: from the wall alone (√(2b(g − s0)), no T) it closed in by 2.9 m at 5 m/s and 1.7 m at 10, and
+  // dropped back by 1.7 m at 13.5.
   it.each([5, 10, 13.5])("behind one driving %f m/s it keeps s0 + v·T for 10 s", (speed) => {
     const { f, lead, step } = pair(speed);
-    let s = f.vehicle.s + f.vehicle.half.l + lead.vehicle.half.l + S0 + speed * T;
+    const kept = S0 + speed * T + f.vehicle.half.w + lead.vehicle.half.w + WAY_MARGIN;
+    let s = f.vehicle.s + f.vehicle.half.l + lead.vehicle.half.l + kept;
     put(lead, s, speed);
     let least = Infinity;
+    const late: number[] = [];
     for (let i = 0; i < 10 / SIM_DT; i++) {
       step();
       s += speed * SIM_DT;
       put(lead, s, speed);
       least = Math.min(least, gapOf(f, lead));
+      if (i >= 8 / SIM_DT) late.push(gapOf(f, lead));
     }
-    // At least the gap at which its safe speed is the leader's, −bT + √((bT)² + 2b(g − s0) + v²) = v, less half a metre; at
-    // most that and the room `onItsWay` reads the leader's body by along its way (both widths and 0.25 m), and half a metre.
+    // Never under the gap at which its safe speed is the leader's, −bT + √((bT)² + 2b(g − s0) + v²) = v, less half a metre;
+    // over its last 2 s within half a metre of that and the room `onItsWay` reads the leader's body by along its way (both
+    // widths and 0.25 m: there it keeps s0 behind the place their bodies would meet).
     expect(least).toBeGreaterThan(S0 + speed * T - 0.5);
-    expect(gapOf(f, lead)).toBeLessThan(S0 + speed * T + f.vehicle.half.w + lead.vehicle.half.w + WAY_MARGIN + 0.5);
+    expect(Math.min(...late)).toBeGreaterThan(kept - 0.5);
+    expect(Math.max(...late)).toBeLessThan(kept + 0.5);
     expect(f.vehicle.v).toBeCloseTo(speed, 0);
   });
 
@@ -152,8 +158,8 @@ describe("the gap behind the vehicle ahead from the speed (ADR-0133 P2a, art. 19
     // Half a metre off it, at a crawl: 2 m/s (Gipps alone gave 0.48 and closed up for good, its braking way alone 2.45).
     expect(at05).toBeGreaterThan(CRAWL - 0.3);
     expect(at05).toBeLessThan(CRAWL + 0.2);
-    expect(rest).toBeGreaterThan(STOP_GAP - 0.3);
-    expect(rest).toBeLessThan(STOP_GAP + 0.3);
+    expect(rest).toBeGreaterThan(STOP_GAP - 0.15);
+    expect(rest).toBeLessThan(STOP_GAP + 0.15);
   });
 
   it("hurrying after its timetable it drives no faster than 50 km/h (art. 20 ust. 1 PoRD)", () => {
