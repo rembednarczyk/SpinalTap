@@ -2,7 +2,7 @@ import { type Contract, type ContractSiteId, type Vec3, contractKind } from "@se
 import { CONTRACT_SITE_SPAWNS, KRAKOWSKIE_SITE_POINTS } from "./district-m0";
 import { COURIER_SPOT, YARD_GAP } from "./car-wash-detail";
 import { w3 } from "./tessen-w3/site";
-import { CONTRACT_ITEM_SPOTS, STALL_KEEPERS, inShelter } from "./alchemia/market";
+import { CONTRACT_ITEM_SPOTS, STALL_KEEPERS, TARG_CONTRACT_SITE_SPAWNS, inShelter } from "./alchemia/market";
 import { W3_ITEM_SPOTS, W3_TERMINAL_SPOTS } from "./tessen-w3/posts";
 import { P2 } from "./alchemia/p2";
 import { koiPoint } from "./interiors";
@@ -63,17 +63,20 @@ export const SITE_PLANS: Readonly<Partial<Record<ContractSiteId, SitePlan>>> = {
   // hatch. The ambush (ADR-0110 §3) by both ways back, out of sight of Hana's cart and over 25 m off it: on T2 south of
   // the hatch, looking west to the foot of the stairs up to T1 (she gets past it crouched along the shaft's north
   // side, 9 m and more off it), and in P-2's cutting by its mouth onto T2 (the setup's third further down it). Before,
-  // one of it stood in P-2's corridor 9.4 m from Hana and two on T2 in her sight (G-1014).
+  // one of it stood in P-2's corridor 9.4 m from Hana and two on T2 in her sight (G-1014). The lockdown's lookout on T2
+  // south-west of the hatch, out of her sight (stage 2c): it stood north-east of it, in her sight 34.5 m off.
   hebi_stash: {
     guards: [inShelter(422.4, 89.2), inShelter(423.8, 90.4)],
-    lookout: ground(444.6, 96.2),
+    lookout: ground(442.0, 90.5),
     ambush: [ground(443.5, 87.2), { x: 417.6, y: P2.floor, z: 95.5 }, { x: 418.2, y: P2.floor, z: 91.0 }],
   },
   // The raids turn up out of her sight once she is by Oyaji (ADR-0110 §2), far enough off to be some
   // 17 s from him and her (`TARG_CONTRACT_SITE_SPAWNS`). Before, they turned up by the cores on P2
   // 6.5 and 9.5 s after the job was taken, 5 s from him, while she was still on her way (G-1014).
-  raid_north: { lookout: ground(431.5, 123), onWay: RAID_WAY },
-  raid_east: { lookout: ground(445, 74), onWay: RAID_WAY },
+  // A lockdown's lookout comes with the wave, by its points and out of Hana's sight (stage 2c): before, it stood
+  // in the street in her sight, north of T2 (431.5; 123) 57 m off and on Lubartowska (445; 74) 18.8 m off.
+  raid_north: { lookout: { ...TARG_CONTRACT_SITE_SPAWNS.raid_north[0]!, x: 404, z: 24 }, onWay: RAID_WAY },
+  raid_east: { lookout: ground(438.6, 2), onWay: RAID_WAY },
   // W-3 (ADR-0082): the pass office in the tower, the quay by the pier, the riverside path.
   tessen_office: { guards: [w3(2490, 0, 439), w3(2493, 0, 438.2)], lookout: w3(2492, 0, 432) },
   quay_terminal: { lookout: w3(2488, 0, 426), ambush: [w3(2497, 0, 424), w3(2493, 0, 420), w3(2498, 0, 433)] },

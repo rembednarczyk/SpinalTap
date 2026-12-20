@@ -27,8 +27,9 @@ describe("rule 1: a crew out of sight of the giver and away from them (contract-
   const crew = (x: number, z: number, y = 0): CrewPoint => ({ site: "s", role: "crew 0", at: p(x, z, y) });
   const find = (c: CrewPoint, sees: Sees) => spawnsInSight([c], () => giver, (k, g) => seenFromGiver(k, g, sees));
 
-  it("finds a crew 9.4 m off on the same level behind a wall, and none 26 m off behind it", () => {
+  it("finds a crew 9.4 and 24 m off on the same level behind a wall, and none 26 m off behind it", () => {
     expect(find(crew(9.4, 0), wall(5, -50, 50))).toEqual([{ at: "9.4,0.0", what: "s crew 0: 9.4 m from hana across, 0.0 m up" }]);
+    expect(find(crew(24, 0), wall(5, -50, 50))).toHaveLength(1);
     expect(find(crew(26, 0), wall(5, -50, 50))).toEqual([]);
   });
 
@@ -114,5 +115,12 @@ describe("rule 4: a quiet way and a front (contract-no-quiet-way, contract-no-lo
     expect(front).not.toBeNull();
     expect(front!.z).toBeLessThan(12);
     expect(approach(f, field, wallZ(12, 1.7)).front).toBeNull();
+  });
+
+  it("finds no front behind a low wall 13-14 m off: too near the crew", () => {
+    // A strip x 28..32 from z 16 on: behind the low wall at z 17.5 only its cells 13-14.2 m off the crew.
+    const near = grid(61, 61, (x, z) => x >= 28 && x <= 32 && z >= 16);
+    expect(approach(fight([near.cell(30, 33)]), near, wallZ(17.5, 1.3)).front).toBeNull();
+    expect(approach(fight([near.cell(30, 33)]), near, wallZ(17.5, 1.3), 1).front).toBeNull();
   });
 });
