@@ -82,7 +82,8 @@ export const report = (
 /**
  * What a report costs the street (ADR-0070): one per incident (ADR-0029). Each reported assault
  * costs its own; the murder of a victim whose assaults were reported costs only the rest of a
- * murder (at most down to nothing), and its victim's account is then settled.
+ * murder (at most down to nothing), and its victim's account is then settled: the calls still
+ * phoning in its assaults are dropped, as when its corpse is found (G-455).
  */
 const chargeStreet = (ctx: SimContext, crime: CrimeKind, victim: EntityId | undefined): void => {
   const charged = ctx.session.street.charged;
@@ -90,8 +91,10 @@ const chargeStreet = (ctx: SimContext, crime: CrimeKind, victim: EntityId | unde
   const civilians = ctx.state.domain.reputation.civilians;
   applyReputationCause(ctx, { type: "crime-reported", crime, charged: before });
   if (victim === undefined) return;
-  if (crime === "murder") charged.delete(victim);
-  else charged.set(victim, before + ctx.state.domain.reputation.civilians - civilians);
+  if (crime === "murder") {
+    charged.delete(victim);
+    dropVictimCalls(ctx, victim);
+  } else charged.set(victim, before + ctx.state.domain.reputation.civilians - civilians);
 };
 
 /** The security of `faction` within `REPORT_LEAD_RADIUS` of `at` goes to look there. */
@@ -112,6 +115,14 @@ export const bodyReported = (ctx: SimContext, crime: CrimeKind, body: EntityId |
 /** The body was reported by whoever found it (ADR-0065): the calls about its takedown are not needed. */
 export const dropBodyCalls = (ctx: SimContext, body: EntityId): void => {
   for (const c of ctx.world.with("civilian")) if (c.civilian.crowd?.call?.body === body) c.civilian.crowd.call = null;
+};
+
+/** Cancels the calls about deeds done to `victim`, its murder reported (G-455). */
+const dropVictimCalls = (ctx: SimContext, victim: EntityId): void => {
+  for (const c of ctx.world.with("civilian")) {
+    const mind = c.civilian.crowd;
+    if (mind?.call && (mind.call.victim === victim || mind.call.body === victim)) mind.call = null;
+  }
 };
 
 /** Cancels the other calls about an incident that has just been reported. */

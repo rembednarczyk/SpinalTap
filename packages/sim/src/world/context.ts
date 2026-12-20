@@ -165,7 +165,10 @@ export interface Offence {
   readonly crime: CrimeKind;
   readonly at: Vec3;
   readonly incident: number;
-  /** Someone knocked out by it (ADR-0065): once reported, its body brings no second call. */
+  /**
+   * Someone knocked out by it (ADR-0065): once reported, its unconscious body brings no second call;
+   * its corpse is its murder's (G-447).
+   */
   readonly body?: EntityId;
   /** Whom it was done to (an assault, a murder): one deed costs the street once (ADR-0070). */
   readonly victim?: EntityId;
