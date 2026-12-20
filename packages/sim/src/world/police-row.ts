@@ -2,7 +2,8 @@ import { TRAFFIC_ROUTES, pointAt } from "../content/traffic";
 import { MAX_UNITS } from "../content/police-reach";
 import { type LanePath, lanePointsNear } from "./police-lanes";
 import { poseOn, progressOn } from "./police-driver";
-import { PARK_GAP } from "./police-chase";
+import { CHASE_SECONDS, PARK_GAP } from "./police-chase";
+import type { PoliceCall } from "./components/police";
 
 /*
  * Where a car of a hunt's row parks (ADR-0116 stage 6b, v1742c): off the crossings and the corners. A place a row
@@ -49,6 +50,14 @@ export const rowSpot = (path: LanePath, at: number): number => {
   memo.set(key, spot);
   return spot;
 };
+
+/**
+ * Do the units on calls `a` and `b` line up in one row (G-1778): calls to one place, or both after her (`CHASE_SECONDS`:
+ * the hunt's, a pursuit's, a stop's), whose places follow her and part by centimetres to tens of metres among its cars.
+ * One on another call parked by its way does not move its place: it parks at its own call, going round it on the way.
+ */
+export const oneCall = (a: PoliceCall, b: PoliceCall): boolean =>
+  (a.seconds === CHASE_SECONDS && b.seconds === CHASE_SECONDS) || (a.at.x === b.at.x && a.at.z === b.at.z);
 
 /** A car parked this near its way's line (m) is on its way: the kerb's 2.4 m (`pullOver`) and the 2.8 m round a body (`goRound`: the crew at its doors). */
 export const LINE_SIDE = 5.5;
