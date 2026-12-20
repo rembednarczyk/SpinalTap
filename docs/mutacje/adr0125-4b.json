@@ -168,7 +168,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "MELEE_REST ×0,5 (npc-brawl)",
+      "nazwa": "MELEE_REST x0.5 npc-brawl",
       "plik": "packages/sim/src/systems/ai/ganger-fight.ts",
       "tekst": "export const MELEE_REST = 0.45;",
       "zamiana": "export const MELEE_REST = 0.225;",
@@ -178,7 +178,7 @@
       ]
     },
     {
-      "nazwa": "MELEE_REST ×3 (npc-brawl)",
+      "nazwa": "MELEE_REST x3 npc-brawl",
       "plik": "packages/sim/src/systems/ai/ganger-fight.ts",
       "tekst": "export const MELEE_REST = 0.45;",
       "zamiana": "export const MELEE_REST = 1.35;",
@@ -188,7 +188,7 @@
       ]
     },
     {
-      "nazwa": "MELEE_REST_JITTER ×0,5 (npc-brawl)",
+      "nazwa": "MELEE_REST_JITTER x0.5 npc-brawl",
       "plik": "packages/sim/src/systems/ai/ganger-fight.ts",
       "tekst": "const MELEE_REST_JITTER = 0.4;",
       "zamiana": "const MELEE_REST_JITTER = 0.2;",
@@ -198,7 +198,7 @@
       ]
     },
     {
-      "nazwa": "MELEE_REST_JITTER ×3 (npc-brawl)",
+      "nazwa": "MELEE_REST_JITTER x3 npc-brawl",
       "plik": "packages/sim/src/systems/ai/ganger-fight.ts",
       "tekst": "const MELEE_REST_JITTER = 0.4;",
       "zamiana": "const MELEE_REST_JITTER = 1.2;",
@@ -208,7 +208,7 @@
       ]
     },
     {
-      "nazwa": "SAVE_SCHEMA_VERSION ×0,5 (zapis)",
+      "nazwa": "SAVE_SCHEMA_VERSION x0.5 zapis",
       "plik": "packages/core/src/save/save-snapshot.ts",
       "tekst": "export const SAVE_SCHEMA_VERSION = 69;",
       "zamiana": "export const SAVE_SCHEMA_VERSION = 35;",
@@ -218,7 +218,7 @@
       ]
     },
     {
-      "nazwa": "SAVE_SCHEMA_VERSION ×3 (wersja, nie próg)",
+      "nazwa": "SAVE_SCHEMA_VERSION x3 wersja nie próg",
       "plik": "packages/core/src/save/save-snapshot.ts",
       "tekst": "export const SAVE_SCHEMA_VERSION = 69;",
       "zamiana": "export const SAVE_SCHEMA_VERSION = 207;",
