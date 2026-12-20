@@ -180,9 +180,9 @@ describe("a carriageway of estimated width reaches the paving (G-570)", () => {
 
 describe("a carriageway measured on the orthophoto on one side (ADR-0080 PR 10)", () => {
   it("widens the side left at the estimate to the paving, as one of estimated width, and lays the measured side's gap as a sidewalk (G-811)", () => {
-    // w107667221 of the generated table: measured on its left only, 2.65 m of asphalt left of the axis
-    // and 3.25 m right of it, the estimate's half of two lanes; its carriageway 5.9 m wide, 0.3 m right of the axis.
-    const ortho: Way = { ...street, id: 107667221 };
+    // w1387937725 of the generated table (w107667221 before the table's recount, G-1785): measured on its left only,
+    // 2.45 m of asphalt left of the axis and 3.25 m right of it, the estimate's half of two lanes; its carriageway 5.7 m wide.
+    const ortho: Way = { ...street, id: 1387937725 };
     const ways = [ortho, footway(-6), footway(6)];
     for (const x of [30, 50, 70]) for (const z of [-3.4, -4, -4.3]) expect(surfacesAt(ways, x, z), `${x},${z}`).toEqual(["road"]);
     for (const x of [30, 50, 70]) for (const z of [2.8, 4, 4.6]) expect(surfacesAt(ways, x, z), `${x},${z}`).toEqual(["sidewalk"]);
