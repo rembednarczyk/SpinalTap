@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MIN_GROWTH_RUNS, PACE_MIN_MS, SPEED_ROUNDS, blocking, cpuSpeeds, gateSummary, gateTests, mainMedians, medianTimes, type ShardTimes, type TestTimes } from "../src/gate.ts";
+import { SPEED_ROUNDS, blocking, cpuSpeeds, gateSummary, gateTests, mainMedians, medianTimes, type ShardTimes, type TestTimes } from "../src/gate.ts";
 import { gateRuns, type TimesFile } from "../src/times.ts";
 
 /**
@@ -112,7 +112,7 @@ describe("main's times at its median runner (G-1847)", () => {
   });
 
   describe("a model's speed from the tests that set a shard's pace: of 1 s or more on main, in 3 runs or more", () => {
-    // One shard a run, S in the first: the tests of PACE_MIN_MS in 3 runs are 1.5 times slower on S; those just
+    // One shard a run, S in the first: the tests of 1 s in 3 runs are 1.5 times slower on S; those just
     // under 1 s, and those in 2 runs only, are not, and outnumber them.
     const LONG = Array.from({ length: 12 }, (_, i) => `x.test.ts > long ${i}`);
     const SHORT = Array.from({ length: 20 }, (_, i) => `x.test.ts > short ${i}`);
@@ -120,9 +120,9 @@ describe("main's times at its median runner (G-1847)", () => {
     const run = (i: number): ShardTimes[] => {
       const slow = i === 0;
       const tests: Record<string, { ms: number; limitMs: number }> = {};
-      if (i < MIN_GROWTH_RUNS) for (const id of LONG) tests[id] = t(slow ? PACE_MIN_MS * 1.5 : PACE_MIN_MS);
-      if (i < MIN_GROWTH_RUNS) for (const id of SHORT) tests[id] = t(PACE_MIN_MS - 1);
-      if (i < MIN_GROWTH_RUNS - 1) for (const id of RARE) tests[id] = t(PACE_MIN_MS);
+      if (i < 3) for (const id of LONG) tests[id] = t(slow ? 1500 : 1000);
+      if (i < 3) for (const id of SHORT) tests[id] = t(999);
+      if (i < 2) for (const id of RARE) tests[id] = t(1000);
       return [{ cpu: slow ? "S" : "F", tests }];
     };
     const base = [0, 1, 2, 3, 4].map(run);
