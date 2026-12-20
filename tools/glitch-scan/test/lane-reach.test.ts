@@ -57,5 +57,10 @@ describe("a point within reach of polylines (G-1831)", () => {
     expect(near(16.1, 1)).toBe(true);
     expect(near(5, 5)).toBe(false);
     expect(withinReach([[[5, 5]]], 2.5)(5, 5)).toBe(false);
+    // A segment 2 m past a border of the 16 m cells, the point 2 m before it: in the point's cell all the same, on each side.
+    expect(withinReach([[[17.5, 5], [17.5, 12]]], 2.5)(15.5, 8)).toBe(true);
+    expect(withinReach([[[14.5, 5], [14.5, 12]]], 2.5)(16.5, 8)).toBe(true);
+    expect(withinReach([[[5, 17.5], [12, 17.5]]], 2.5)(8, 15.5)).toBe(true);
+    expect(withinReach([[[5, 14.5], [12, 14.5]]], 2.5)(8, 16.5)).toBe(true);
   });
 });
