@@ -5469,7 +5469,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1798 Wąskie pasy i kieszenie zieleni między trawnikami odrzucane przez dropLoose
 - Ważność: S4 · Zasięg: szeroki (podzamcze 34, podwale 22, Niecała 22)
 - Opis: Grupa z triage G-1784, 114 kluczy (C1 kieszenie i pasy 105, C2 przy chodniku lub schodach 6, C3 przy ścianie 3). dropLoose (bare-cover.ts:451, FILL.looseWidth 6, looseArea 20) odrzuca region zieleni węższy niż 6 m albo mniejszy niż 20 m², choć to szczelina ≤3 m między trawnikami mapy, a ortofoto pokazuje trawę; lawnStrips (bare-strips.ts:105) łata tylko pasy przy chodniku i jezdni. Przykłady: krakowskie-0-0 -150,-160; podzamcze-1-1 870,530; podwale-0-1 830,40. Naprawa: lawnStrips o przypadek trawnik–trawnik ≤3 m z zielenią po obu stronach (zdejmie też część A2). Plany: $S/g1784-grp-pocket.png, g1784-grp-walk.png.
-- Status: częściowo (20.12): lawnGaps w snapLawns kładzie trawnik w szczelinach do 3 m, z 114 kluczy grupy C zeszły 3 (fill-removed-on-green 293→285, ground-strip-gap 2212→2209); gałąź worktree-agent-a9bd6b9860072271a do przeglądu kuratora; wcześniej: w naprawie; wcześniej: potwierdzone (20.12)
+- Status: w PR (#1940, 20.12, częściowo: 3 ze 114 kluczy); wcześniej: częściowo (20.12): lawnGaps w snapLawns kładzie trawnik w szczelinach do 3 m, z 114 kluczy grupy C zeszły 3 (fill-removed-on-green 293→285, ground-strip-gap 2212→2209); gałąź worktree-agent-a9bd6b9860072271a do przeglądu kuratora; wcześniej: w naprawie; wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: tools/osm-import
 - 20.12: reszta grupy C to kieszenie zieleni przy gołym asfalcie lub bruku; ich zamknięcie daje węższe gołe pasy (ground-strip-gap) albo plamki (fill-gap): potrzebna decyzja, co z takim pasem. Klin niecala-0-2 -130,730 to grupa B (keepKerbs, nie dropLoose). Przykłady krakowskie-0-0 -150,-160, podzamcze-1-1 870,530, podwale-0-1 830,40 stykają się z asfaltem, brukiem albo ścianą. Raport $S/g1798-raport.md.
 - 20.12: kurator PRZYJĘTE (topo-g1798-raport.md, 9 miejsc ok. 14,7 m² zgodnych z ortofoto); czeka na PR.
@@ -5477,7 +5477,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
 - Ważność: S4 · Zasięg: lokalny
 - Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
-- Status: w naprawie; PRZYJĘTE r2 (20.12) na 3af2e856, czeka na PR; wcześniej: w naprawie; wcześniej: w naprawie; gotowe na gałęzi worktree-agent-a55582c21f93e1375, do weryfikacji (20.12); wcześniej: zgłoszone (20.12)
+- Status: w PR (#1939, 20.12); wcześniej: w naprawie; PRZYJĘTE r2 (20.12) na 3af2e856, czeka na PR; wcześniej: w naprawie; wcześniej: w naprawie; gotowe na gałęzi worktree-agent-a55582c21f93e1375, do weryfikacji (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 - 20.12: weryfikacja r1 NIE PRZYJĘTE (v-g1799-raport.md): passedBy aut bez limitu reach trzyma objazd do dalekiej jednostki; PASS_AFTER i okno z tyłu wayRoundFree bez testu z obu stron. Poprawka w toku.
 - 20.12: poprawka r2 277bc0c9..3af2e856 (sonda B na 160 m: 22,50 s aside 0 jak main; mutacje 30/30; bramki 7/7), do weryfikacji r2.
