@@ -9,7 +9,6 @@ czechowka-1-1 318,370
 czechowka-1-2 446,620
 krakowskie-0-0 -161,-140
 krakowskie-0-1 -193,-4
-krakowskie-1-0 49,-264
 krakowskie-1-0 54,-241
 krakowskie-1-0 59,-202
 krakowskie-1-0 217,-108

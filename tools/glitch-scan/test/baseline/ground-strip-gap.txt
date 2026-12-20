@@ -549,7 +549,6 @@ krakowskie-0-1 -50,140
 krakowskie-0-1 -90,150
 krakowskie-0-1 -80,150
 krakowskie-0-1 -30,150
-krakowskie-1-0 220,-270
 krakowskie-1-0 230,-270
 krakowskie-1-0 210,-260
 krakowskie-1-0 220,-260
@@ -560,7 +559,6 @@ krakowskie-1-0 130,-240
 krakowskie-1-0 200,-240
 krakowskie-1-0 210,-240
 krakowskie-1-0 220,-240
-krakowskie-1-0 140,-230
 krakowskie-1-0 160,-230
 krakowskie-1-0 210,-230
 krakowskie-1-0 220,-230

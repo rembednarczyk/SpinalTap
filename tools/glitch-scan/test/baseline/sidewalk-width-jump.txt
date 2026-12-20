@@ -101,8 +101,6 @@ czechowka-1-2 383,775
 czechowka-1-2 355,786
 krakowskie-0-0 -97,-268
 krakowskie-0-0 -81,-209
-krakowskie-0-0 -82,-201
-krakowskie-0-0 -85,-196
 krakowskie-0-0 -90,-186
 krakowskie-0-0 -56,-175
 krakowskie-0-0 -108,-150
@@ -124,11 +122,7 @@ krakowskie-0-1 -15,114
 krakowskie-0-1 -89,115
 krakowskie-0-1 -118,143
 krakowskie-0-1 -188,155
-krakowskie-1-0 80,-266
-krakowskie-1-0 106,-236
-krakowskie-1-0 174,-205
 krakowskie-1-0 158,-197
-krakowskie-1-0 229,-177
 krakowskie-1-0 139,-60
 krakowskie-1-0 28,-59
 krakowskie-1-0 152,-47
@@ -156,10 +150,8 @@ krakowskie-2-0 317,-173
 krakowskie-2-0 365,-172
 krakowskie-2-0 306,-170
 krakowskie-2-0 289,-165
-krakowskie-2-0 281,-163
 krakowskie-2-0 330,-157
 krakowskie-2-0 331,-153
-krakowskie-2-0 271,-151 *2
 krakowskie-2-0 448,-133
 krakowskie-2-0 280,-111
 krakowskie-2-0 365,-105
