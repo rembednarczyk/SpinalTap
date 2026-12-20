@@ -35,6 +35,8 @@ describe("the pavement's zones (ADR-0094 stage 5)", () => {
     expect(zone(1.6, 6.4, "a-frame-sign")).toBe("walk");
     expect(zone(3.2, 4.8)).toBe("walk");
     expect(zone(3.4, 4.6)).toBe("open");
+    // Off the paving (a lawn behind a narrow pavement): no walking way there.
+    expect(zoneOf({ ...pave(3.2, 4.8), onWalk: false }, "bench")).toBe("open");
   });
 
   it("keeps the kerb's band to 1.5 m, and 0.5 m on a pavement too narrow for both", () => {
