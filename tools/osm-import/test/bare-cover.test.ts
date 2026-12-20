@@ -6,6 +6,7 @@ import { THRESHOLDS } from "../../orto/src/thresholds.ts";
 import { FILL, FILL_CLEARED, type TownPlaces, coverFills, townPlaces, withFills } from "../src/bare-cover.ts";
 import { frontages } from "../src/bare-fronts.ts";
 import { type Pt, type Rect, pointInRing, signedArea } from "../src/geometry.ts";
+import { areaBand, chunkGround } from "../src/ground.ts";
 import { type GroundOut } from "../src/model.ts";
 
 /** A 20 m square's cover: green west of x = 10, paving east of it, `at` overriding a sample. */
@@ -98,6 +99,21 @@ describe("bare ground laid from the orthophoto's cover (ADR-0077 step 1.1)", () 
     for (const x of [12.25, 13.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual([]);
     expect(surfaceAt(fills, { x: 18.25, z: 10.25 })).toEqual(["square"]);
     expect(surfaceAt(fills, { x: 7.75, z: 10.25 })).toEqual(["grass"]);
+  });
+
+  it("does not give way to a car park laid out as a lot: a yard's asphalt runs on round it with no kerb; a bay along a kerb still does (G-1667)", () => {
+    /** A car park east of the green, as the import lays it: its band's piece in the chunk. */
+    const park = (tags: Record<string, string>): GroundOut[] => chunkGround([areaBand({ id: "w1", osmId: 1, tags: { amenity: "parking", ...tags }, ring: box(8, 0, 12, 20), holes: 0 })!], RECT);
+    const asphalt = cover((x) => (x > 12 && x < 13 ? COVER.asphalt : undefined));
+    // `parking=surface` is the default: a car park without the tag is a lot too.
+    for (const ground of [park({ parking: "surface", access: "private" }), park({})]) {
+      const fills = coverFills(RECT, asphalt, ground, [], TOWN);
+      for (const x of [13.25, 14.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual(["square"]);
+      expect(surfaceAt(fills, { x: 12.25, z: 10.25 })).toEqual([]);
+    }
+    const fills = coverFills(RECT, asphalt, park({ parking: "street_side" }), [], TOWN);
+    for (const x of [13.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual([]);
+    expect(surfaceAt(fills, { x: 18.25, z: 10.25 })).toEqual(["square"]);
   });
 
   it("lays a strip between a carriageway and the next piece past it however narrow (step 1.2)", () => {

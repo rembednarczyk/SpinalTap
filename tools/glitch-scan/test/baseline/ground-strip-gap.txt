@@ -91,7 +91,6 @@ chopina-1-0 -310,-230
 chopina-1-0 -330,-200
 chopina-1-0 -320,-200
 chopina-1-0 -310,-200
-chopina-1-0 -340,-150
 chopina-1-0 -340,-140
 chopina-1-0 -330,-140
 chopina-1-0 -320,-140
@@ -132,7 +131,6 @@ chopina-1-0 -300,-30
 chopina-1-0 -280,-30
 chopina-1-0 -220,-30
 chopina-1-1 -300,-20
-chopina-1-1 -240,-20
 chopina-1-1 -230,-20
 chopina-1-1 -210,-20
 chopina-1-1 -350,-10
@@ -698,7 +696,6 @@ krakowskie-2-1 390,60
 krakowskie-2-1 400,60
 krakowskie-2-1 380,70
 krakowskie-2-1 400,70
-krakowskie-2-1 300,80
 krakowskie-2-1 340,90
 krakowskie-2-1 350,90
 krakowskie-2-1 360,90
@@ -835,7 +832,6 @@ nabrzeze-1-0 2570,70
 nabrzeze-1-0 2640,70
 nabrzeze-1-0 2630,80
 nabrzeze-1-0 2510,90
-nabrzeze-1-0 2520,90
 nabrzeze-1-0 2660,90
 nabrzeze-1-0 2690,90
 nabrzeze-1-0 2510,100
@@ -873,7 +869,6 @@ nabrzeze-1-0 2680,160
 nabrzeze-1-0 2550,170
 nabrzeze-1-0 2630,170
 nabrzeze-1-0 2680,170
-nabrzeze-1-0 2540,180
 nabrzeze-1-0 2640,180
 nabrzeze-1-0 2650,180
 nabrzeze-1-0 2610,190
@@ -1125,7 +1120,6 @@ niecala-1-1 10,410
 niecala-1-1 70,410
 niecala-1-1 60,420
 niecala-1-1 70,420
-niecala-1-1 70,430
 niecala-1-1 70,440
 niecala-1-1 10,490
 niecala-1-1 20,490
@@ -1233,7 +1227,6 @@ podwale-0-0 900,-210
 podwale-0-0 810,-200
 podwale-0-0 830,-200
 podwale-0-0 860,-200
-podwale-0-0 910,-200
 podwale-0-0 810,-190
 podwale-0-0 820,-190
 podwale-0-0 830,-190
@@ -1576,7 +1569,6 @@ podzamcze-0-1 630,520
 podzamcze-0-1 700,520
 podzamcze-0-1 560,540
 podzamcze-0-1 570,540
-podzamcze-0-1 590,540
 podzamcze-0-1 620,540
 podzamcze-0-1 540,550
 podzamcze-0-1 560,550
@@ -1609,7 +1601,6 @@ podzamcze-0-2 580,620
 podzamcze-0-2 600,630
 podzamcze-0-2 610,630
 podzamcze-0-2 580,650
-podzamcze-0-2 590,650
 podzamcze-0-2 610,650
 podzamcze-0-2 540,670
 podzamcze-0-2 600,670
@@ -1699,7 +1690,6 @@ podzamcze-1-1 810,470
 podzamcze-1-1 840,470
 podzamcze-1-1 810,480
 podzamcze-1-1 790,490
-podzamcze-1-1 800,490
 podzamcze-1-1 820,490
 podzamcze-1-1 730,510
 podzamcze-1-1 850,520
@@ -1734,7 +1724,6 @@ podzamcze-1-2 890,680
 podzamcze-1-2 900,680
 podzamcze-1-2 910,680
 podzamcze-1-2 770,690
-podzamcze-1-2 810,690
 podzamcze-1-2 730,700
 podzamcze-1-2 800,700
 podzamcze-1-2 810,700
