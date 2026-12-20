@@ -1,7 +1,7 @@
 import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
 import type { Mesh, Scene, TransformNode } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
-import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshBlend, isCarry, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
+import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
 import { ActivityProps, PROP_DRAW_DISTANCE, isLoad } from "./activity-props";
 import { applyActivityPose } from "./activity-rig";
 import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
@@ -78,6 +78,19 @@ export class CharacterActivities {
       this.dropProps(d);
     }
     setBlendTarget(d.blend, activity);
+  }
+
+  /**
+   * Those already sitting where `seat` finds a seat of the scene drop their stool: a seat drawn after they sat down
+   * (the loungers before Centrum Kultury are made only as the eye comes near, ADR-0111 stage 3a).
+   */
+  seatOnScene(seat: (id: EntityId) => boolean): void {
+    for (const [id, d] of this.doing) {
+      const a = d.blend.target;
+      if (d.seated || a === null || !isSeated(a) || !seat(id)) continue;
+      d.seated = true;
+      this.dropProps(d);
+    }
   }
 
   /** What the character is doing now (debug and tests). */

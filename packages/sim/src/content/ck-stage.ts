@@ -152,8 +152,8 @@ export const cinemaShowKey = (seed: number, clock: GameClock): string | null => 
 
 /**
  * Where passer-by `index` of `chunk` is in the stage's programme at the clock's time: an artist of
- * the act on, or in its audience; null off the square, with no act on or with no place left (it
- * keeps its routine then).
+ * the act on, or in its audience (the cinema's sitting in its loungers, ADR-0111 stage 3a, the stage's standing);
+ * null off the square, with no act on or with no place left (it keeps its routine then).
  */
 export const stageStop = (seed: number, chunk: string, index: number, clock: GameClock): StageRole | null => {
   if (chunk !== STAGE_CHUNK) return null;
@@ -162,5 +162,5 @@ export const stageStop = (seed: number, chunk: string, index: number, clock: Gam
   const artistRole = show.artists[index];
   if (artistRole) return artistRole;
   const seat = show.audience[index - show.artists.length];
-  return seat ? { spot: seat, activity: "watch" } : null;
+  return seat ? { spot: seat, activity: show.acts.includes("cinema") ? "sit" : "watch" } : null;
 };
