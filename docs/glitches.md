@@ -5420,6 +5420,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone (20.12)
 - Pakiet właściciela: tools
 
+### G-1783 Test car-seat-model drive przy samym limicie czasu na main
+- Ważność: S3 · Zasięg: szeroki
+- Opis: packages/engine/test/car-seat-model.test.ts, test drive: mediana na main 14,1 s, na AMD EPYC 7763 19,1 s, w PR #1923 na 8370C 20,2 s przy limicie 20 s (ponad 75% limitu już na main). Bramka limitów zatrzymuje PR-y bez związku z silnikiem (#1923). Do przyspieszenia, bez podnoszenia limitu. Znalazł naprawiacz G-1782.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
