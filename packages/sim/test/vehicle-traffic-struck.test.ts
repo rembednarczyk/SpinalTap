@@ -24,9 +24,9 @@ type Hit = DomainEvents["VehicleHit"];
 /**
  * Her `sedan` north at 50 km/h on the determinism floor's east side, head on into a vehicle `model` of the traffic
  * driving south at 50 km/h 3 m ahead (moved along its heading each step, as the traffic drives), with `damage` before;
- * `rear`: into one driving north at `rear` km/h 5 cm ahead instead.
+ * `rear`: into one driving north at `rear` km/h `gap` m ahead instead (below zero: their bodies already touching).
  */
-const headOn = (model: VehicleModel, damage: number, rear: number | null = null) => {
+const headOn = (model: VehicleModel, damage: number, rear: number | null = null, gap = 0.05) => {
   const sim = Simulation.create({ seed: 7, chunks: FLOOR, crowd: "off", traffic: "off" });
   teleportPlayer(sim, FLOOR_START);
   sim.step();
@@ -36,7 +36,7 @@ const headOn = (model: VehicleModel, damage: number, rear: number | null = null)
   car.vel = { x: 0, y: 0, z: v };
   const e = sim.world.add({ id: nextCarId(sim.world), position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
   const half = halfSize(model);
-  const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + (rear !== null ? 0.05 : 3));
+  const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + (rear !== null ? gap : 3));
   const [yaw, speed] = rear !== null ? [0, rear / 3.6] : [Math.PI, v];
   const vehicle = sim.world.add({
     id: e.id + 1,
@@ -55,12 +55,15 @@ const headOn = (model: VehicleModel, damage: number, rear: number | null = null)
   sim.bus.on("VehicleWrecked", (w) => wrecks.push(w.vehicleId));
   // The damage after the step of the first hit, before the vehicle pushing on hits her again.
   let first = Number.NaN;
+  // The distance between the two bodies' centres before the first step and after it.
+  const gaps = [vehicle.position.z - e.car.pos.z];
   for (let i = 0; i < 40; i++) {
     vehicle.position = { ...vehicle.position, z: vehicle.position.z + Math.cos(yaw) * speed * SIM_DT };
     sim.step();
     if (hits.length > 0 && Number.isNaN(first)) first = vehicle.vehicle.damage;
+    if (i === 0) gaps.push(vehicle.position.z - e.car.pos.z);
   }
-  return { sim, car: e, vehicle, hits, wrecks, first };
+  return { sim, car: e, vehicle, hits, wrecks, first, gaps };
 };
 
 describe("the vehicle of the traffic a car runs into (ADR-0130 stage 3)", () => {
@@ -97,8 +100,11 @@ describe("the vehicle of the traffic a car runs into (ADR-0130 stage 3)", () => 
   });
 
   it("is not heard under a tap's speed: no hit of its own (the app would keep its share for a hit that never comes)", () => {
-    // 50 km/h into one driving 48: 0.56 m/s between them, under `TAP_SPEED` 0.8, and none of hers either.
-    const { vehicle, hits } = headOn("sedan", 0, 48);
+    // Her car coasting at 50 km/h touching one driving 48 (the bodies 2 cm into each other): her coast leaves her some
+    // 49.5 km/h in the step, 0.4 m/s between them, under `TAP_SPEED` 0.8; none of hers either. The car is pushed out.
+    const { vehicle, hits, gaps } = headOn("sedan", 0, 48, -0.02);
+    // They touched: pushed apart in the first step, though she was the faster.
+    expect(gaps[1]!).toBeGreaterThan(gaps[0]!);
     expect(hits.filter((h) => h.vehicleId === vehicle.id)).toEqual([]);
     expect(hits.filter((h) => h.other === vehicle.id)).toEqual([]);
     expect(vehicle.vehicle.damage).toBe(0);
