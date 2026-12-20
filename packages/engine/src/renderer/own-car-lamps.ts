@@ -9,20 +9,30 @@ import type { CarLamps } from "./vehicle-headlights";
  * motion as the street's (`tail-lights.ts`): a car standing on its brake at the lights holds its stops, one rolling back
  * in first lights no reversing lamp, and the motor's braking off the throttle lights no stop. Her indicators are a stalk
  * the keys move (`SignalStalk`), kept here, in the picture only: no field of the contract, nothing in the simulation or
- * the save. Like a steering column's cam, her car's heading turned toward the signalled side past `CANCEL_TURN` since
- * the signal went on arms it, and her front wheels' way back under `CANCEL_RELEASE` puts it out; a lane change leaves
- * it on. The heading, not the wheels: a tap of the keyboard's steer at 40 km/h turns the wheels 0.14..0.22 rad, as far as
- * a turn at speed does, while it turns the car no more than a lane change. Pure arithmetic.
+ * the save. Like a steering column's cam, it goes out after a turn toward its side: her car's heading turned that way past
+ * `CANCEL_TURN` and held so while she drives `CANCEL_RUN` on straight front wheels. The heading, not the wheels: a tap of
+ * the keyboard's steer at 40 km/h turns the wheels 0.14..0.22 rad, as far as a turn at speed does, while it turns the car
+ * no more than a lane change. The run, not the wheels' way back alone: at 10..20 km/h a lane change turns the heading
+ * 39..58°, as far as a turn's first half, and only its way back tells it from a turn (G-1842). The turn counted from the
+ * heading's far end the other way, frame by frame: the right signalled while circling a roundabout to the left goes out
+ * after the exit, not never, nor at once past 326° of the ring (G-1843). Pure arithmetic.
  */
 
 /**
- * rad: her car's heading turned this far toward the signalled side since the signal went on arms the self-cancel (about
- * 34°). A lane change off the keyboard in the car's own model (`driveCar`, assist full) turns it 10..24° at 40..80 km/h
- * (a tap of 0.4..0.6 s each way, 3.5..4.5 m across), a turn at a crossing 90°.
+ * rad: her car's heading turned this far toward the signalled side, from its far end the other way since the signal went
+ * on, arms the self-cancel (about 34°). A lane change off the keyboard in the car's own model (`driveCar`, assist full)
+ * turns it 10..24° at 40..80 km/h (a tap of 0.4..0.6 s each way, 3.5..4.5 m across), a turn at a crossing 90°.
  */
 export const CANCEL_TURN = 0.6;
-/** rad: armed, the indicator goes out once her front wheels come back under this toward its side (about 2°). */
+/** rad: her front wheels within this of straight drive the run that puts it out; past it toward its side they reset the run. */
 export const CANCEL_RELEASE = 0.04;
+/**
+ * m: the run on straight wheels with the heading turned past `CANCEL_TURN` that puts it out. A lane change off the keyboard
+ * at 10..50 km/h (3..5 m across, 0.3..0.7 s between its two taps) turns the wheels back before it runs this far, and its
+ * heading comes back under `CANCEL_TURN` while they do (at 2 m two of 29 put it out); past a turn at a crossing at 30..10
+ * km/h the indicator goes out 0.5..1.25 s after she lets go of the key.
+ */
+export const CANCEL_RUN = 3;
 
 /** An angle (rad) brought into -π..π. */
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -34,36 +44,47 @@ export interface OwnCar {
   readonly reversing: boolean;
 }
 
-/** The indicator stalk: which side flashes, the car's heading when it went on, and whether a turn has armed the cancel. */
+/** The indicator stalk: which side flashes, her car's turn since it went on, and the run on straight wheels since. */
 export class HandSignal {
   side: TurnSignal = 0;
-  private armed = false;
-  private from: number | null = null;
+  /** rad: the heading's turn toward the signalled side since it went on (the other way negative), summed frame by frame. */
+  private turned = 0;
+  /** rad: the least `turned` since it went on: the far end of a turn the other way, as circling a roundabout. */
+  private least = 0;
+  private yaw: number | null = null;
+  /** m: driven since her front wheels last turned toward its side, on straight wheels (held, not reset, against it). */
+  private run = 0;
 
   /** A press of a side: the same side again puts it out, the other side switches to it. */
   press(side: TurnSignal): void {
     if (side === 0) return;
-    this.side = this.side === side ? 0 : side;
-    this.armed = false;
-    this.from = null;
+    const next = this.side === side ? 0 : side;
+    this.clear();
+    this.side = next;
   }
 
   /**
-   * Her front wheels' steer now (rad, positive left, as `CarWheelPose.steer`) and her car's heading (`Transform.yaw`,
-   * falling as she turns left): the heading's turn since the signal went on arms the cancel, the wheels' way back cancels.
+   * Her front wheels' steer now (rad, positive left, as `CarWheelPose.steer`), her car's heading (`Transform.yaw`, falling
+   * as she turns left) and the metres driven since the last step: out once the heading has turned toward its side past
+   * `CANCEL_TURN` from its far end the other way and held there over `CANCEL_RUN` on straight wheels.
    */
-  step(steer: number, yaw: number): void {
+  step(steer: number, yaw: number, moved: number): void {
     if (this.side === 0) return;
-    this.from ??= yaw;
-    if (this.side * wrap(yaw - this.from) > CANCEL_TURN) this.armed = true;
+    if (this.yaw !== null) this.turned += this.side * wrap(yaw - this.yaw);
+    this.yaw = yaw;
+    this.least = Math.min(this.least, this.turned);
     const toward = this.side === -1 ? steer : -steer;
-    if (this.armed && toward < CANCEL_RELEASE) this.clear();
+    if (toward >= CANCEL_RELEASE) this.run = 0;
+    else if (toward > -CANCEL_RELEASE) this.run += moved;
+    if (this.turned - this.least > CANCEL_TURN && this.run > CANCEL_RUN) this.clear();
   }
 
   clear(): void {
     this.side = 0;
-    this.armed = false;
-    this.from = null;
+    this.turned = 0;
+    this.least = 0;
+    this.yaw = null;
+    this.run = 0;
   }
 }
 
@@ -83,10 +104,15 @@ export const ownRear = (car: OwnCar, beam: number): RearLamps => ({
 export class OwnCarLamps {
   private car: OwnCar | null = null;
   readonly hand = new HandSignal();
+  /** Her car's ground position at the last frame: the metres driven between two frames for the cancel's run. */
+  private at: { readonly x: number; readonly z: number } | null = null;
 
   /** The car she drives now (null on foot) and the stalk's press since the last frame; another car starts with it off. */
   set(car: OwnCar | null, press: TurnSignal): void {
-    if (car?.id !== this.car?.id) this.hand.clear();
+    if (car?.id !== this.car?.id) {
+      this.hand.clear();
+      this.at = null;
+    }
     this.car = car;
     if (car) this.hand.press(press);
   }
@@ -95,6 +121,7 @@ export class OwnCarLamps {
   clear(): void {
     this.car = null;
     this.hand.clear();
+    this.at = null;
   }
 
   /** Her car's rear lamps with its dipped beam at `beam`; null for any other car. */
@@ -102,7 +129,7 @@ export class OwnCarLamps {
     return this.car?.id === id ? ownRear(this.car, beam) : null;
   }
 
-  /** The cars' lamps with her car's indicator off the stalk, its cancel stepped on her front wheels' steer. */
+  /** The cars' lamps with her car's indicator off the stalk, its cancel stepped on her front wheels' steer and her car's way. */
   *signalled(cars: Iterable<CarLamps>): IterableIterator<CarLamps> {
     for (const car of cars) {
       if (car.id !== this.car?.id) {
@@ -110,7 +137,10 @@ export class OwnCarLamps {
         continue;
       }
       const steer = frontSteer(car.transform);
-      if (steer !== null) this.hand.step(steer, car.transform.yaw);
+      const { x, z } = car.transform.position;
+      const moved = this.at ? Math.hypot(x - this.at.x, z - this.at.z) : 0;
+      this.at = { x, z };
+      if (steer !== null) this.hand.step(steer, car.transform.yaw, moved);
       yield { ...car, transform: { ...car.transform, signal: this.hand.side } };
     }
   }
