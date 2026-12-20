@@ -727,8 +727,6 @@ podzamcze-2-2 970,710
 podzamcze-2-2 960,720
 podzamcze-2-2 1010,720
 podzamcze-2-2 1020,720
-poza 460,-280
-poza 460,-270
 poza 1120,50
 poza 1120,60
 poza -220,160

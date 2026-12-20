@@ -228,7 +228,6 @@ narutowicza-0-0 -99,-273
 narutowicza-1-0 29,-463
 narutowicza-1-0 24,-458
 narutowicza-2-0 315,-332
-narutowicza-2-0 456,-318
 narutowicza-2-0 452,-312
 narutowicza-2-0 441,-297
 narutowicza-2-0 427,-276

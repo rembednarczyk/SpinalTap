@@ -276,13 +276,11 @@ narutowicza-2-0 301,-335
 narutowicza-2-0 454,-315
 narutowicza-2-0 452,-312
 narutowicza-2-0 327,-307
-narutowicza-2-0 447,-306
 narutowicza-2-0 442,-297
-narutowicza-2-0 438,-293
 narutowicza-2-0 436,-289
 narutowicza-2-0 434,-287
 narutowicza-2-0 429,-279
-narutowicza-2-0 427,-276 *2
+narutowicza-2-0 427,-276
 narutowicza-2-0 330,-275
 niecala-0-0 -182,199
 niecala-0-0 -89,321
@@ -474,7 +472,6 @@ podzamcze-2-2 1080,762
 podzamcze-2-2 1081,768
 podzamcze-2-2 998,782
 podzamcze-2-2 999,788
-stare-miasto-0-0 605,-214
 stare-miasto-0-0 588,-210
 stare-miasto-0-0 553,-209
 stare-miasto-0-0 566,-209
