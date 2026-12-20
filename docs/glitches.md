@@ -5523,7 +5523,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1827 Zderzenia radiowozów daleko od graczki grają dźwięk uderzenia
 - Ważność: S3 · Zasięg: dźwięk
 - Opis: Listener VehicleHit w packages/app/src/presenters/world.ts nie filtruje zdarzeń bez jej auta; zderzenie dwóch radiowozów poza zasięgiem słychać jak jej uderzenie. Znalezisko weryfikatora PIT (20.12).
-- Status: zgłoszone
+- Status: w PR #1959; wcześniej: zgłoszone
 - Pakiet właściciela: app
 
 ### G-1828 Fazy PIT liczone bez worldTimeScale
