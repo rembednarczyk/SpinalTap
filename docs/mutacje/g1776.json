@@ -12,8 +12,8 @@
       "tekst": "inRow(c.x, c.z, ROW_REACH, c.yaw)", "zamiana": "inRow(c.x, c.z, 3 * ROW_REACH, c.yaw)", "oczekiwanie": "pada" },
     { "nazwa": "okno jednostek za autem 33 m (jak przed poprawką)", "plik": "packages/sim/src/world/police-row.ts",
       "tekst": "const LED_REACH = 2 * ROW_REACH;", "zamiana": "const LED_REACH = ROW_REACH;", "oczekiwanie": "pada" },
-    { "nazwa": "okno jednostek za autem x6 (396 m)", "plik": "packages/sim/src/world/police-row.ts",
-      "tekst": "const LED_REACH = 2 * ROW_REACH;", "zamiana": "const LED_REACH = 12 * ROW_REACH;", "oczekiwanie": "pada" },
+    { "nazwa": "okno jednostek za autem 198 m (UNITS_REACH x6 weryfikatora)", "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "const LED_REACH = 2 * ROW_REACH;", "zamiana": "const LED_REACH = 6 * ROW_REACH;", "oczekiwanie": "pada" },
     { "nazwa": "okno 66 m bez auta ruchu", "plik": "packages/sim/src/world/police-row.ts",
       "tekst": "const reach = at === Infinity ? ROW_REACH : LED_REACH;", "zamiana": "const reach = LED_REACH;", "oczekiwanie": "pada" }
   ]
