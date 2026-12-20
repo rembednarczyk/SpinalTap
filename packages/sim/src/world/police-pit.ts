@@ -3,6 +3,7 @@ import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import type { PoliceUnit } from "./police-unit";
 import { joinedUnits, keptOnHunt, tessenHunts } from "./police-chase";
+import { blockRank } from "./police-block";
 import { lowerFlag, raiseFlag } from "./domain-ops";
 import { attitude } from "./vehicle/frame";
 import { driveModeOf } from "./vehicle/drive-mode";
@@ -139,7 +140,9 @@ export const pitHunt = (ctx: SimContext, u: PoliceUnit): boolean => {
   const heat = ctx.state.domain.heat;
   if (!tessenHunts(heat) || heat.searching || heat.level < 3 || ctx.session.carAct) return false;
   if (u.stage !== "respond" || u.crew.length > 0 || u.acts.length > 0) return false;
-  return keptOnHunt(ctx.session.police, u, heat, joinedUnits(ctx.state.domain.flags));
+  // The unit of the road block (stage 6g) is never the PIT's: two of the hunt with PITs, one blocking (§5, level 3).
+  const joined = joinedUnits(ctx.state.domain.flags);
+  return keptOnHunt(ctx.session.police, u, heat, joined) && !blockRank(ctx.session.police, u, heat, joined);
 };
 
 /** May unit `u` with its body start a PIT on her car now (the hunt's level, its crew, her speed, its place, the road)? */

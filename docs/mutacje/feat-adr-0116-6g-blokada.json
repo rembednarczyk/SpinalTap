@@ -1,0 +1,205 @@
+{
+  "opis": "ADR-0116 etap 6g: progi i strażniki blokady (poziom 3, ranga 2, okno 120-250 m, osłona 1 m, prostopadłość 0,1 rad, kierownica 4/rad, postój 1 s po obrocie, jej prędkość od 1 m/s, syrena w porównaniu czasów, minięcie, zdążenie, kadr, miejsce w poprzek, wykluczenie z PIT-u, wysiadanie i trzymanie miejsca), każdy próg x0,5 i x3",
+  "testy": [
+    "packages/sim/test/police-block-rules.test.ts",
+    "packages/sim/test/police-block.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "BLOCK_LEVEL x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "export const BLOCK_LEVEL = 3;",
+      "zamiana": "export const BLOCK_LEVEL = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BLOCK_LEVEL x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "export const BLOCK_LEVEL = 3;",
+      "zamiana": "export const BLOCK_LEVEL = 9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BLOCK_RANK x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "export const BLOCK_RANK = 2;",
+      "zamiana": "export const BLOCK_RANK = 1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BLOCK_RANK x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "export const BLOCK_RANK = 2;",
+      "zamiana": "export const BLOCK_RANK = 6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BLOCK_AHEAD.least x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "least: 120, most: 250",
+      "zamiana": "least: 60, most: 250",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BLOCK_AHEAD.least x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "least: 120, most: 250",
+      "zamiana": "least: 360, most: 250",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BLOCK_AHEAD.most x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "least: 120, most: 250",
+      "zamiana": "least: 120, most: 125",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BLOCK_AHEAD.most x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "least: 120, most: 250",
+      "zamiana": "least: 120, most: 750",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "COVER_GAP x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "export const COVER_GAP = 1;",
+      "zamiana": "export const COVER_GAP = 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "COVER_GAP x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "export const COVER_GAP = 1;",
+      "zamiana": "export const COVER_GAP = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SQUARE x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "export const SQUARE = 0.1;",
+      "zamiana": "export const SQUARE = 0.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SQUARE x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "export const SQUARE = 0.1;",
+      "zamiana": "export const SQUARE = 0.3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_GAIN x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "const TURN_GAIN = 4;",
+      "zamiana": "const TURN_GAIN = 2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_GAIN x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "const TURN_GAIN = 4;",
+      "zamiana": "const TURN_GAIN = 12;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ARRIVE_AFTER x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "const ARRIVE_AFTER = 1;",
+      "zamiana": "const ARRIVE_AFTER = 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ARRIVE_AFTER x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "const ARRIVE_AFTER = 1;",
+      "zamiana": "const ARRIVE_AFTER = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOVING x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "const MOVING = 1;",
+      "zamiana": "const MOVING = 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "MOVING x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "const MOVING = 1;",
+      "zamiana": "const MOVING = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SIREN_SPEED w beforeHer x0.5",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "cost / SIREN_SPEED < metres",
+      "zamiana": "cost / (SIREN_SPEED * 0.5) < metres",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SIREN_SPEED w beforeHer x3",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "cost / SIREN_SPEED < metres",
+      "zamiana": "cost / (SIREN_SPEED * 3) < metres",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez strażnika: minęła blokadę",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "(her && on && beforeHer(costLeft(u), mine.s - on.s, her.speed))",
+      "zamiana": "(her && on && beforeHer(costLeft(u), Math.abs(mine.s - on.s), her.speed))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez strażnika: zdąży przed nią w drodze",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "(her && on && beforeHer(costLeft(u), mine.s - on.s, her.speed))",
+      "zamiana": "(her && on)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez strażnika: zdąży przed nią przy wyborze",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "if (way && beforeHer(way.cost, s - her.lane.s, her.speed)) return { at, way };",
+      "zamiana": "if (way) return { at, way };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez strażnika: kadr",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "if (seen(p) || !room(p)) continue;",
+      "zamiana": "if (!room(p)) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez strażnika: miejsce w poprzek",
+      "plik": "packages/sim/src/world/police-block.ts",
+      "tekst": "if (seen(p) || !room(p)) continue;",
+      "zamiana": "if (seen(p)) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez wykluczenia z PIT-u",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "return keptOnHunt(ctx.session.police, u, heat, joined) && !blockRank(ctx.session.police, u, heat, joined);",
+      "zamiana": "return keptOnHunt(ctx.session.police, u, heat, joined);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez wysiadania przy blokadzie",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "|| blocking(ctx.state.domain.flags, u.id);",
+      "zamiana": "|| false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez trzymania miejsca przy blokadzie",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "seenAway(u, heat) && !blocking(ctx.state.domain.flags, u.id)",
+      "zamiana": "seenAway(u, heat)",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
