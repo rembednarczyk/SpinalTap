@@ -159,6 +159,7 @@ niecala-1-2 -10,700
 niecala-1-2 -10,710
 niecala-1-2 -20,730
 niecala-1-2 -30,750
+niecala-1-2 -30,760
 niecala-1-2 -10,760
 niecala-1-2 -20,780
 podwale-0-0 760,-230

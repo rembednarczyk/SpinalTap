@@ -23,12 +23,66 @@ const BONNET = { y: 0.85, z: 1.35 } as const;
 export const smokeOf = (damage: number): number => Math.min(1, Math.max(0, (damage - SMOKE_FROM) / (1 - SMOKE_FROM)));
 
 /**
- * The puffs of the smoking `cars` at `time` (s): their matrices (16 floats each, Babylon's row-vector
+ * The cars that smoke this frame (ADR-0130 stage 7): the `MAX_CARS` nearest to the eye of those offered whose
+ * damage smokes (`smokeOf`), each within the reach it was offered with. Its slots are kept from frame to frame,
+ * so a frame's picking makes nothing: the driving cars are offered at any distance (ADR-0097 §5), the parked ones
+ * only near (a car of the street seen near, `VehicleViews`).
+ */
+export class SmokingCars {
+  private readonly slots: Transform[] = [];
+  private readonly far = new Float64Array(MAX_CARS);
+  private n = 0;
+  private x = 0;
+  private z = 0;
+  /** The reach (m) of the cars offered next. */
+  reach = Infinity;
+
+  /** How many smoke now: the first of `cars`. */
+  get count(): number {
+    return this.n;
+  }
+
+  /** The smoking cars, the nearest first; past `count` the slots of an earlier frame. */
+  get cars(): readonly Transform[] {
+    return this.slots;
+  }
+
+  /** A new frame's picking round the eye at (`x`, `z`), with no reach yet. */
+  begin(x: number, z: number): void {
+    this.n = 0;
+    this.x = x;
+    this.z = z;
+    this.reach = Infinity;
+  }
+
+  /** A car: it takes a slot if it smokes, is within reach and is nearer than the farthest of a full set (a callback of `Map.forEach`). */
+  readonly offer = (t: Transform): void => {
+    if (smokeOf(t.damage ?? 0) <= 0) return;
+    const d = Math.hypot(t.position.x - this.x, t.position.z - this.z);
+    if (d > this.reach) return;
+    let i = this.n;
+    if (i === MAX_CARS) {
+      if (d >= this.far[i - 1]!) return;
+      i--;
+    } else this.n++;
+    // In by its distance, the farther ones a slot on.
+    for (; i > 0 && this.far[i - 1]! > d; i--) {
+      this.slots[i] = this.slots[i - 1]!;
+      this.far[i] = this.far[i - 1]!;
+    }
+    this.slots[i] = t;
+    this.far[i] = d;
+  };
+}
+
+/**
+ * The puffs of the first `count` smoking `cars` at `time` (s): their matrices (16 floats each, Babylon's row-vector
  * layout, uniform scale) and colours (4 floats, grey and alpha); returns how many.
  */
-export const writePuffs = (cars: readonly Transform[], time: number, matrices: Float32Array, colors: Float32Array): number => {
+export const writePuffs = (cars: readonly Transform[], time: number, matrices: Float32Array, colors: Float32Array, count = cars.length): number => {
   let n = 0;
-  for (const car of cars) {
+  for (let j = 0; j < count; j++) {
+    const car = cars[j]!;
     const k = smokeOf(car.damage ?? 0);
     if (k <= 0) continue;
     const [s, c] = [Math.sin(car.yaw), Math.cos(car.yaw)];
@@ -90,10 +144,10 @@ export class CarSmoke {
     return this.mesh.isEnabled();
   }
 
-  /** One frame `dt` seconds on: the puffs of the smoking cars among `cars` (the nearest `MAX_CARS` of them). */
-  update(dt: number, cars: readonly Transform[]): void {
+  /** One frame `dt` seconds on: the puffs of the first `count` of `cars` (the smoking ones, nearest first: `SmokingCars`). */
+  update(dt: number, cars: readonly Transform[], smoking = cars.length): void {
     this.time += Math.max(0, dt);
-    const count = writePuffs(cars.filter((t) => smokeOf(t.damage ?? 0) > 0).slice(0, MAX_CARS), this.time, this.matrices, this.colors);
+    const count = writePuffs(cars, this.time, this.matrices, this.colors, Math.min(smoking, MAX_CARS));
     if (count === 0) {
       if (this.mesh.isEnabled()) this.mesh.setEnabled(false);
       return;

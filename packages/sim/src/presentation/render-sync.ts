@@ -108,11 +108,12 @@ export class RenderSync {
    * `takedown`: the grab under way (ADR-0075); the player and its target get its phase in `grab`.
    * Only the picture reads it: nothing here feeds back into the simulation. `rider`: the player off
    * the street on a metro ride, already on the destination's platform (ADR-0034): the scenery's
-   * rings go there while the ride lasts, so the arrival finds them in (#1349).
+   * rings go there while the ride lasts, so the arrival finds them in (#1349). `parkedDamage`: the session's
+   * damage of the parked cars by place (`street.parkedDamage`, ADR-0130 §4), drawn as their smoke (stage 7).
    */
-  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null): void {
+  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null, parkedDamage?: ReadonlyMap<string, number>): void {
     const player = world.with("player").first?.position ?? null;
-    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags);
+    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags, parkedDamage);
     const seen = new Set<EntityId>();
     const phase = takedown ? grabPhaseOf(takedown) : null;
     for (const e of world.with("view")) {

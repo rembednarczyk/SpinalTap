@@ -54,17 +54,20 @@ const crash = ({ her, theirs, watched = true, patrol = false, damage = 0, steps 
   const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + 0.05);
   const [yaw, speed] = theirs < 0 ? [Math.PI, -theirs / 3.6] : [0, theirs / 3.6];
   const watch = patrol ? { unit: 0, seen: 0, sees: false, follow: 0, rest: 0, cap: Infinity } : null;
-  const vehicle = sim.world.add({
-    id: e.id + 1,
-    position: { ...there },
-    prevPosition: { ...there },
-    yaw,
-    prevYaw: yaw,
-    pitch: 0,
-    view: { kind: "vehicle", model, tint: 0 },
-    velocity: { x: 0, y: 0, z: Math.cos(yaw) * speed },
-    vehicle: { route: 0, index: 0, guest: false, half, s: 0, v: speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: watch, damage },
-  }) as Vehicle;
+  // The vehicle as the traffic brings it in (`admit`): a fresh state each time, the same id from its timetable.
+  const appear = (from: number): Vehicle =>
+    sim.world.add({
+      id: e.id + 1,
+      position: { ...there },
+      prevPosition: { ...there },
+      yaw,
+      prevYaw: yaw,
+      pitch: 0,
+      view: { kind: "vehicle", model, tint: 0 },
+      velocity: { x: 0, y: 0, z: Math.cos(yaw) * speed },
+      vehicle: { route: 0, index: 0, guest: false, half, s: 0, v: speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: watch && { ...watch }, damage: from },
+    }) as Vehicle;
+  let vehicle = appear(damage);
   if (watched) guardAt(sim, GUARD, floorAt(58, -50 + 2), -Math.PI / 2);
   const reports = record(sim, "CrimeReported");
   const hits = record(sim, "VehicleHit");
@@ -76,7 +79,17 @@ const crash = ({ her, theirs, watched = true, patrol = false, damage = 0, steps 
     }
   };
   go(steps);
-  return { sim, car: e, vehicle, reports, hits, go, tessenLost: () => tessen - sim.domain.reputation.tessen };
+  /** Gone out of sight and back whole (`comeAndGo`), her car where it started, at `her` km/h again; the vehicle then. */
+  const comeBack = (): Vehicle => {
+    sim.world.remove(vehicle);
+    vehicle = appear(damage);
+    e.car.pos = { ...e.car.pos, x: at.x, z: at.z };
+    e.car.vel = { x: 0, y: 0, z: her / 3.6 };
+    e.car.asleep = false;
+    go(steps);
+    return vehicle;
+  };
+  return { sim, car: e, vehicle, reports, hits, go, comeBack, tessenLost: () => tessen - sim.domain.reputation.tessen };
 };
 
 const vandalism = (r: readonly DomainEvents["CrimeReported"][]): DomainEvents["CrimeReported"][] => r.filter((c) => c.crime === "vandalism");
@@ -87,7 +100,7 @@ describe("her car into a car with a driver of the street (ADR-0130 stage 6)", ()
     expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
     expect(vandalism(reports)).toEqual([expect.objectContaining({ crime: "vandalism", channel: "patrol", witnessId: GUARD })]);
     expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
-    expect(sim.session.street.smashed.has(vehicle.id)).toBe(true);
+    expect(sim.session.street.smashedOnRoad.has(vehicle.vehicle)).toBe(true);
   });
 
   it("the same crash with nobody about brings nothing", () => {
@@ -137,6 +150,14 @@ describe("her car into a car with a driver of the street (ADR-0130 stage 6)", ()
     go(40);
     expect(vandalism(reports)).toHaveLength(1);
   });
+
+  it("the same car gone out of sight and back whole from its timetable, smashed again: a second deed (G-1788)", () => {
+    const { reports, comeBack } = crash({ her: 20, theirs: 0 });
+    expect(vandalism(reports)).toHaveLength(1);
+    // The same id (`vehicleId(route, index)`), another car on the street: the deed is a smashed car's, not an id's.
+    expect(comeBack().vehicle.damage).toBeGreaterThan(0);
+    expect(vandalism(reports)).toHaveLength(2);
+  });
 });
 
 describe("her car wrecking a patrol car of Tessen's (ADR-0130 stage 6)", () => {
@@ -170,6 +191,29 @@ describe("her car wrecking a patrol car of Tessen's (ADR-0130 stage 6)", () => {
     expect(vehicle.vehicle.damage).toBe(1);
     expect(vandalism(reports)).toEqual([]);
     expect(tessenLost()).toBe(0);
+  });
+
+  it("wrecked by a crash of hers under `RAM_SPEED` (a series of bumps): it costs Tessen 5 all the same (G-1787)", () => {
+    const { reports, vehicle, tessenLost } = crash({ her: 3.5 * 3.6, theirs: 0, patrol: true, damage: 0.999, watched: false });
+    expect(reports).toEqual([]);
+    expect(vehicle.vehicle.damage).toBe(1);
+    expect(tessenLost()).toBe(5);
+  });
+
+  it("the wreck is hers past a hit's speed of her own (`HIT_SPEED` 2.5 m/s), from both sides, into one coming at her at 10 km/h", () => {
+    const short = crash({ her: 2.2 * 3.6, theirs: -10, patrol: true, damage: 0.999, watched: false });
+    expect(short.vehicle.vehicle.damage).toBe(1);
+    expect(short.tessenLost()).toBe(0);
+    const past = crash({ her: 2.8 * 3.6, theirs: -10, patrol: true, damage: 0.999, watched: false });
+    expect(past.vehicle.vehicle.damage).toBe(1);
+    expect(past.tessenLost()).toBe(5);
+  });
+
+  it("back whole from its timetable with the same id and wrecked by her again: another 5 (G-1788)", () => {
+    const { comeBack, tessenLost } = crash({ her: 30, theirs: 0, patrol: true, damage: 0.99, watched: false });
+    expect(tessenLost()).toBe(5);
+    expect(comeBack().vehicle.damage).toBe(1);
+    expect(tessenLost()).toBe(10);
   });
 });
 
