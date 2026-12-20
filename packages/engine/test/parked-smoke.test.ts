@@ -89,6 +89,20 @@ describe("a damaged parked car's smoke (ADR-0130 stage 7)", () => {
     expect(smoke(views)).toEqual([]);
   });
 
+  it("offers the smoke's picking the damaged cars only, each frame without looking at the whole ones", () => {
+    const views = setup();
+    views.spawn(1, PARKED, at(4));
+    views.spawn(2, PARKED, at(6, 0));
+    views.spawn(3, PARKED, at(8, 0.3));
+    views.spawn(4, PARKED, at(10, 0.2));
+    // A whole one again, as a car taken and given back would be.
+    views.move(4, at(10, 0));
+    const parked = (views as unknown as { parked: { offerDamaged(offer: (t: Transform) => void): void } }).parked;
+    const offered: number[] = [];
+    parked.offerDamaged((t) => offered.push(t.position.x));
+    expect(offered).toEqual([8]);
+  });
+
   it("shares the smoking places with the driving cars, the nearest first: one more than they hold stays clear", () => {
     const views = setup();
     for (let i = 0; i < MAX_CARS; i++) views.spawn(10 + i, PARKED, at(5 + 10 * i, 1));
