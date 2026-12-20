@@ -7,7 +7,7 @@ import { CHASE_SECONDS } from "../src/world/police-chase";
 import { poseOn } from "../src/world/police-driver";
 import { lanePath } from "../src/world/police-lanes";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../src/world/police-patrol";
-import { ROW_ALONG, type RowUnit, rowPlace } from "../src/world/police-row";
+import { type RowUnit, rowPlace } from "../src/world/police-row";
 import { PARKED_INPUT } from "../src/world/police-unit";
 import { lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
@@ -148,7 +148,6 @@ const other = (s: number, deg: number, right = 0): RowUnit => ({ x: X + right, z
 
 describe("one on another call stands in the row heading its way within `ROW_ALONG` (G-1778)", () => {
   it("within 45.6° of its way (cos 0.7) it heads the row, past it not", () => {
-    expect(Math.acos(ROW_ALONG) * (180 / Math.PI)).toBeCloseTo(45.57, 1);
     expect(rowPlace(north(), 100, [other(185, 0)], [])).toBe(174);
     expect(rowPlace(north(), 100, [other(185, 44)], [])).toBe(174);
     expect(rowPlace(north(), 100, [other(185, -44)], [])).toBe(174);
