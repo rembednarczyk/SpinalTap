@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Contract, type Vec3, contractAlarmFlag, contractItemKey, takenFlag } from "@seki/core";
+import { type Contract, type Vec3, contractAlarmFlag, contractItemKey, contractTag, takenFlag } from "@seki/core";
 import { ALCHEMIA_CHUNK, CONTRACT_ITEM_SPOTS, HANA_SPOT, P1, P2, SHELTER, SHELTER_HATCH, Simulation, gangerEntity, ground } from "../src";
 import { input, metKaito, teleportPlayer } from "./helpers";
 
@@ -55,6 +55,23 @@ describe("Hebi's stash in the shelter (ADR-0074 stage 5d2)", () => {
     creep(sim, { x: SHELTER.maxX - 0.8, z: HATCH_Z });
     expect(sim.player()!.position.y).toBeCloseTo(SHELTER.floor, 1);
     creep(sim, { x: 428, z: 96.1 });
+    takeIt(sim, c);
+  });
+
+  it("lets her crouch by the crate 5 s, out of the crew's cones, and take it without the alarm (ADR-0110 §4)", () => {
+    // Seed 4's job has no variation: a lockdown's guards sweep their cones (`decorateTarget`), its way has windows to wait for.
+    const { sim, c } = retrieval();
+    expect(c.variation).toBeUndefined();
+    teleportPlayer(sim, ground(SHELTER_HATCH.maxX + 1.5, HATCH_Z), -Math.PI / 2);
+    crouch(sim, 30);
+    creep(sim, { x: SHELTER.maxX - 0.8, z: HATCH_Z });
+    creep(sim, { x: 428, z: 96.1 });
+    creep(sim, { x: CRATE.x + 0.9, z: CRATE.z });
+    // Before, the crew looked west over the stash's corner: the one by it alerted after 3.5 s by the crate, the rest with him (G-1014).
+    crouch(sim, 300);
+    const crew = [...sim.world].filter((e) => e.tag === contractTag(c.id) && e.ai);
+    expect(crew).toHaveLength(4);
+    for (const g of crew) expect({ alerted: g.ai!.alerted, suspicion: g.ai!.suspicion ?? 0 }).toEqual({ alerted: false, suspicion: 0 });
     takeIt(sim, c);
   });
 
