@@ -5190,12 +5190,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: sidewalk-width-jump stare-miasto-0-0 474,-172
 
-### G-1743 Ubytek trawy przy dojeździe w232674460 po G-1724
-- Ważność: S4 · Zasięg: niecala-1-0 (22..30; 345..358), ok. 10 m²
-- Opis: Kurator przy przeglądzie G-1724: 39 komórek trawy na zieleni z ortofoto (pas przy ogrodzeniu obok dojazdu w232674460) przechodzi w goły teren; skan tego nie łapie (bare-on-cover +0). Propozycja kontroli skanu fill-removed-on-green (komórki wypełnienia na klasie green, które między bazą a przeliczeniem stają się gołym terenem; baza 39 próbek).
-- Status: zgłoszone
-- Pakiet właściciela: tools/osm-import
-
 ### G-1745 wreckInWay liczy położenie wraku po prostej, na łuku myli pasy
 - Ważność: S4 · Zasięg: sim traffic-wrecks.ts (ADR-0130 E4), łuki ulic
 - Opis: Weryfikator ADR-0130 E4: na łuku wrak z sąsiedniego pasa może chwilowo przyhamować auto, a wrak z własnego pasa przez chwilę nie wyznacza allowed. Niesprawdzone sondą.
@@ -5400,12 +5394,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: ADR-0134 E3: SIGNAL_TURN 0,5 rad; dwa łuki w danych Lublina mają 0,49 rad i nie dają sygnału. Sprawdzić, czy to skręty w przecznicę (wtedy sygnał powinien być). Znalazł weryfikator E3.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
-
-### G-1783 Test car-seat-model drive przy samym limicie czasu na main
-- Ważność: S3 · Zasięg: szeroki
-- Opis: packages/engine/test/car-seat-model.test.ts, test drive: mediana na main 14,1 s, na AMD EPYC 7763 19,1 s, w PR #1923 na 8370C 20,2 s przy limicie 20 s (ponad 75% limitu już na main). Bramka limitów zatrzymuje PR-y bez związku z silnikiem (#1923). Do przyspieszenia, bez podnoszenia limitu. Znalazł naprawiacz G-1782.
-- Status: potwierdzone (20.12)
-- Pakiet właściciela: engine
 
 ### G-1784 Kontrola fill-removed-on-green: 293 klucze długu (trawniki przecięte gołym paskiem)
 - Ważność: S4 · Zasięg: szeroki
