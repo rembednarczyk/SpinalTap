@@ -62,7 +62,9 @@ const FLOOR = 0.81;
 const closeUp = (look: string, model: VehicleModel) => {
   const bytes = bytesOf(`vehicles/${look}-hi.glb`);
   const extras = glbExtras(bytes, `${look}-hi`);
-  const panes = (extras.panes ?? []) as [number, number][];
+  // Its panes together since ADR-0131 stage 3a ({first, count} of its indices), as [first triangle, count].
+  const glass = (extras.glass ?? { first: 0, count: 0 }) as { first: number; count: number };
+  const panes: [number, number][] = glass.count > 0 ? [[glass.first / 3, glass.count / 3]] : [];
   const [first, count] = (extras.inside ?? [0, 0]) as [number, number];
   /** Its panes, its inside (the tool's), the rest the body's (the near version's, the trolleybus's gear after them). */
   const kind = (i: number): GlassKind =>
@@ -97,13 +99,11 @@ describe("the trolleybus's and the civilian hovercar's close-ups (ADR-0131 stage
       const nearModel = parseCityProps(bytesOf(near)).models.get(look)!;
       expect(nearModel.closeUp).toBe(`${look}-hi`);
       // The near version's triangles first (but the hovercar's chassis in its cockpit, `CUT`), the inside's after them;
-      // its panes among the near version's.
+      // its panes among the near version's, last of them (ADR-0131 stage 3a).
       expect(first).toBe(nearModel.indices.length / 3 - CUT[look]!);
       expect(count).toBeGreaterThan(500);
       expect(panes.length).toBeGreaterThan(0);
-      expect(Math.max(...panes.map(([a, n]) => a + n))).toBeLessThanOrEqual(
-        first,
-      );
+      expect(Math.max(...panes.map(([a, n]) => a + n))).toBe(first);
     },
   );
 

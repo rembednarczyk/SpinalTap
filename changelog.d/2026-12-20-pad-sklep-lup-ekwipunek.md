@@ -1,0 +1,1 @@
+Pad obsługuje ekwipunek, sklep, łup i kiosk metra: krzyżak przechodzi po pozycjach, A potwierdza, B wraca, a lewo i prawo zmieniają ilość przy kupnie, sprzedaży i wyrzucaniu części stosu (ADR-0107 E3).

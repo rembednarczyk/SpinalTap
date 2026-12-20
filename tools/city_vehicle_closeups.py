@@ -17,6 +17,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_kit_gltf import png_bytes, read_glb, write_glb  # noqa: E402
 from city_kit_palette import GRID, SWATCHES  # noqa: E402
+from city_vehicle_glass import with_glass  # noqa: E402
 
 
 def close_up_path(out_dir, key):
@@ -33,6 +34,8 @@ def write_close_ups(out, extras, images, out_dir, albedo, glow):
             continue
         base = m['key'][:-len('-hi')]
         moved.append(base)
+        # Its panes together and their tint (ADR-0131 stage 3a).
+        m, extras[m['key']] = with_glass(m, extras[m['key']])
         extras[base]['closeUp'] = m['key']
         dst = close_up_path(out_dir, m['key'])
         os.makedirs(os.path.dirname(dst), exist_ok=True)

@@ -148,6 +148,13 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       expect(band.inside(5, 1.11, -(0.12 + 0.02))).toBe(false);
     });
 
+    it("leaves out the stretch a band breaks round a plate, not 2 cm or 5 cm past either end (G-1668)", () => {
+      // x 3..5 on the street wall: u 3.12..5.12 along the band face's edge, which starts at x = -0.12.
+      const [band] = trimSolids([{ building: "house", ring: house, bands: [{ out: 0.12, bottom: 1, top: 1.22, gaps: [{ edge: 0, from: 3.12, to: 5.12 }] }] }]);
+      expect([3.02, 4, 4.98].map((x) => band!.inside(x, 1.11, -0.06))).toEqual([false, false, false]);
+      expect([2.95, 2.98, 5.02, 5.05].map((x) => band!.inside(x, 1.11, -0.06))).toEqual([true, true, true, true]);
+    });
+
     it("bakes a camera as the game draws it on the high quality, its model of the props files on its mast (G-1680)", () => {
       const camera: StreetPropItem = { prop: "cctv", x: 5, y: 0, z: -0.3, yaw: 0, variant: 0 };
       const top = (p: ReturnType<typeof wallFurniturePieces>) => Math.max(...p[0]!.points.map((q) => q[1]));

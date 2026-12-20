@@ -32,7 +32,8 @@ const narrowed = (terms: ShopTerms, shopId: ShopId): boolean => {
 /**
  * A shop counter (plan §6): doktor Mori's clinic or Oyaji's stall, with tabs to buy, sell and,
  * per shop, fit implants or mend clothes. Prices follow the owner's opinion of Seki and are
- * quoted with the same core functions the simulation charges with.
+ * quoted with the same core functions the simulation charges with. The pad's arrows walk the
+ * counter's buttons and quantity sliders (`data-pad-nav`, ADR-0107 stage 3), A presses, B leaves.
  */
 export const ShopPanel = () => {
   const open = useUi((s) => s.shopOpen);
@@ -63,7 +64,7 @@ const ShopCounter = ({ shopId }: { readonly shopId: ShopId }) => {
   const terms = shopTerms(rep);
   const note = termsNote(t, terms, shopId);
   return (
-    <div className={`shop shop--${shopId}`} data-testid="shop" role="dialog" aria-label={t(`shop.${shopId}.label`)}>
+    <div className={`shop shop--${shopId}`} data-testid="shop" role="dialog" aria-label={t(`shop.${shopId}.label`)} data-pad-nav>
       <header className="shop__head">
         <div>
           <div className="shop__eyebrow">{t(`shop.${shopId}.eyebrow`)}</div>

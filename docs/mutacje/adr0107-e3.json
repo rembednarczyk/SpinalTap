@@ -1,0 +1,26 @@
+{
+  "opis": "ADR-0107 etap 3: granice pada w panelach (krawędź siatki, pole ilości od 1 do granicy, granica pieniędzy i miejsca)",
+  "testy": ["packages/ui/test/pad-panels.test.tsx", "packages/ui/test/shop-quantity.test.ts"],
+  "mutacje": [
+    { "nazwa": "GRID_COLUMNS x0,5", "plik": "packages/ui/src/inventory/item-grid.tsx", "tekst": "export const GRID_COLUMNS = 6;", "zamiana": "export const GRID_COLUMNS = 3;" },
+    { "nazwa": "GRID_COLUMNS x3", "plik": "packages/ui/src/inventory/item-grid.tsx", "tekst": "export const GRID_COLUMNS = 6;", "zamiana": "export const GRID_COLUMNS = 18;" },
+    { "nazwa": "pole ilości od 2 sztuk x0,5", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "if (max < 2) return null;", "zamiana": "if (max < 1) return null;" },
+    { "nazwa": "pole ilości od 2 sztuk x3", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "if (max < 2) return null;", "zamiana": "if (max < 6) return null;" },
+    { "nazwa": "suwak sklepu min x0,5", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "<input type=\"range\" min={1}", "zamiana": "<input type=\"range\" min={0.5}" },
+    { "nazwa": "suwak sklepu min x3", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "<input type=\"range\" min={1}", "zamiana": "<input type=\"range\" min={3}" },
+    { "nazwa": "suwak sklepu max x0,5", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "max={max} step={1}", "zamiana": "max={Math.floor(max / 2)} step={1}" },
+    { "nazwa": "suwak sklepu max x3", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "max={max} step={1}", "zamiana": "max={max * 3} step={1}" },
+    { "nazwa": "przycięcie ilości do granicy x0,5", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "return [Math.min(qty, max), setQty];", "zamiana": "return [Math.min(qty, Math.floor(max / 2)), setQty];" },
+    { "nazwa": "przycięcie ilości do granicy x3", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "return [Math.min(qty, max), setQty];", "zamiana": "return [Math.min(qty, max * 3), setQty];" },
+    { "nazwa": "granica pieniędzy x0,5", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "Math.floor(eddies / Math.max(1, price))", "zamiana": "Math.floor(eddies / 2 / Math.max(1, price))" },
+    { "nazwa": "granica pieniędzy x3", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "Math.floor(eddies / Math.max(1, price))", "zamiana": "Math.floor((eddies * 3) / Math.max(1, price))" },
+    { "nazwa": "miejsce na stos x0,5", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "+ freeCells * stack;", "zamiana": "+ Math.floor((freeCells * stack) / 2);" },
+    { "nazwa": "miejsce na stos x3", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "+ freeCells * stack;", "zamiana": "+ freeCells * stack * 3;" },
+    { "nazwa": "arkusz upuszczania min x3", "plik": "packages/ui/src/inventory/actions.tsx", "tekst": "<input type=\"range\" min={1} max={total}", "zamiana": "<input type=\"range\" min={3} max={total}" },
+    { "nazwa": "arkusz upuszczania max x0,5", "plik": "packages/ui/src/inventory/actions.tsx", "tekst": "<input type=\"range\" min={1} max={total}", "zamiana": "<input type=\"range\" min={1} max={Math.floor(total / 2)}" },
+    { "nazwa": "pudełko amunicji x0,5", "plik": "packages/ui/src/shop/trade-tabs.tsx", "tekst": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / entry.qty", "zamiana": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / (entry.qty * 0.5)" },
+    { "nazwa": "pudełko amunicji x3", "plik": "packages/ui/src/shop/trade-tabs.tsx", "tekst": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / entry.qty", "zamiana": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / (entry.qty * 3)" },
+    { "nazwa": "limit sakiewki pominięty", "plik": "packages/ui/src/shop/trade-tabs.tsx", "tekst": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / entry.qty", "zamiana": "(AMMO_CATALOG[entry.item].limit * 1e6) / entry.qty" },
+    { "nazwa": "amunicja bez miejsca dostępna", "plik": "packages/ui/src/shop/trade-tabs.tsx", "tekst": "room = fits > 0;", "zamiana": "room = true;" }
+  ]
+}
