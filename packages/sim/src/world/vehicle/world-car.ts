@@ -74,7 +74,7 @@ export const sideGap = (car: CarState, at: { readonly x: number; readonly z: num
 };
 
 /** Circles along the body (its half width each) standing in for its box against the solids. */
-const bodyCircles = (car: CarState): { at: V3; r: number }[] => {
+export const bodyCircles = (car: CarState): { at: V3; r: number }[] => {
   const s = bodySpec(car.model);
   const r = s.half.x;
   const n = Math.max(2, Math.ceil((s.half.z * 2) / (r * 1.6)));
