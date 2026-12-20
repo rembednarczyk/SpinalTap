@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { TrimBand } from "../../../packages/engine/src/renderer/mapcity/facade-frame";
-import { type P2, cleanRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
 import type { StaticProp } from "../../../packages/sim/src/content/builders";
 import { againstWall } from "../../../packages/sim/src/content/lublin/places";
 import { GAME_PROPS } from "../../../packages/sim/src/content/street-props";
-import { type TrimShell, cityTrim, neonPlate, platesInTrim } from "./sign-cornice";
+import { planNearBuilding } from "../../../packages/engine/src/renderer/mapcity/facade-plan";
+import { type P2, cleanRing, pointInRing } from "../../../packages/engine/src/renderer/mapcity/polygon";
+import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
+import { TOUCH, type TrimShell, cityTrim, neonPlate, platesInTrim } from "./sign-cornice";
 
 const box = (x0: number, z0: number, x1: number, z1: number): P2[] => cleanRing([{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]);
 /** A main cornice under an eave at `eave`, as `trimBands` has it. */
@@ -60,6 +62,21 @@ describe("a sign's plate in a trim band (sign-in-cornice, G-191)", () => {
     it("finds none 0.5 cm behind its face", () => {
       expect(found(plate(0.115, 3.35), [course])).toEqual([]);
     });
+
+    describe("broken round a plate (TrimBand.gaps, G-1668)", () => {
+      // The street wall's edge on the band's face runs from x = -0.12, so x 3..5 is u 3.12..5.12 along it.
+      const broken: TrimShell = { ...course, bands: [{ ...course.bands[0]!, gaps: [{ edge: 0, from: 3.12, to: 5.12 }] }] };
+      /** A plate 1 mm wide across the band, 6 cm off the wall, at x. */
+      const strip = (x: number) => platesInTrim([{ what: "strip", a: [x, 3.1, -0.06], b: [x + 0.001, 3.1, -0.06], d: [x, 3.5, -0.06] }], [broken]);
+
+      it("finds none in the gap, up to 2 cm short of its ends", () => {
+        expect([3.02, 4, 4.98].flatMap(strip)).toEqual([]);
+      });
+
+      it("finds a plate 2 cm and 5 cm past either end of the gap", () => {
+        expect([2.95, 2.98, 5.02, 5.05].map((x) => strip(x).map((h) => h.building))).toEqual([["house"], ["house"], ["house"], ["house"]]);
+      });
+    });
   });
 
   it("leaves a plate's stretch in a building's outline to the checks by the walls", () => {
@@ -96,6 +113,55 @@ describe("a sign's plate in a trim band (sign-in-cornice, G-191)", () => {
       expect(platesInTrim(koi.map((p) => neonPlate(p)!), cityTrim().shells)).toEqual([]);
       const front = cityTrim().shells.find((s) => s.building === "w66330644")!;
       expect(front.ring.filter((p) => Math.abs(p.z + 94) < 0.6).map((p) => p.z)).toEqual([-94, -94]);
+    });
+
+    describe("KLINIKA and KARAOKE, the string course breaking round them (G-1668)", () => {
+      const game = (label: string) => GAME_PROPS.filter((p) => p.view.kind === "neon" && p.view.label === label);
+      const cases = [
+        { label: "KLINIKA", building: "w67499277" },
+        { label: "KARAOKE", building: "w66309787" },
+      ];
+
+      it.each(cases)("finds none on $label's plate", ({ label }) => {
+        const neons = game(label);
+        expect(neons).toHaveLength(1);
+        expect(platesInTrim(neons.map((p) => neonPlate(p)!), cityTrim().shells)).toEqual([]);
+      });
+
+      /** The points where the sink's triangles cross the plate's plane, every centimetre, inside its rectangle and out of `ring`. */
+      const crossings = (sink: MeshSink, plate: ReturnType<typeof neonPlate> & object, ring: readonly P2[]): number[][] => {
+        // Both plates face south (-z), so their plane is z = const and runs along x.
+        const v = (i: number) => [sink.positions[i * 3]!, sink.positions[i * 3 + 1]!, sink.positions[i * 3 + 2]!];
+        const out: number[][] = [];
+        for (let t = 0; t + 2 < sink.indices.length; t += 3) {
+          const tri = [0, 1, 2].map((k) => v(sink.indices[t + k]!));
+          const side = tri.map((q) => q[2]! - plate.a[2]);
+          const ends: number[][] = [];
+          for (let k = 0; k < 3; k++) {
+            const [p, q] = [tri[k]!, tri[(k + 1) % 3]!];
+            const [sp, sq] = [side[k]!, side[(k + 1) % 3]!];
+            if ((sp < 0 && sq > 0) || (sp > 0 && sq < 0)) ends.push(p.map((c, j) => c + ((q[j]! - c) * sp) / (sp - sq)));
+          }
+          if (ends.length < 2) continue;
+          const [e0, e1] = [ends[0]!, ends[1]!];
+          const n = Math.max(1, Math.ceil(Math.hypot(e1[0]! - e0[0]!, e1[1]! - e0[1]!) / 0.01));
+          for (let k = 0; k <= n; k++) {
+            const [x, y, z] = e0.map((c, j) => c + ((e1[j]! - c) * k) / n) as [number, number, number];
+            if (x > plate.a[0] + 0.02 && x < plate.b[0] - 0.02 && y > plate.a[1] + TOUCH.y && y < plate.d[1] - TOUCH.y && !pointInRing({ x, z }, ring)) out.push([x, y, z]);
+          }
+        }
+        return out;
+      };
+
+      it.each(cases)("draws nothing of $building across $label's plate", ({ label, building }) => {
+        const c = cityTrim();
+        const i = c.shells.findIndex((s) => s.building === building);
+        const sink = new MeshSink();
+        planNearBuilding(sink, c.frames[i]!);
+        const neon = game(label)[0]!;
+        expect(neon.view.kind === "neon" && neon.view.facing).toBe("z-");
+        expect(crossings(sink, neonPlate(neon)!, c.shells[i]!.ring)).toEqual([]);
+      });
     });
   });
 });

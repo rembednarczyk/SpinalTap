@@ -6,12 +6,14 @@ import { useEffect } from "react";
  * navigation, W3C CSS Spatial Navigation Level 1 draft). Enter sent by the pad (ADR-0107: a
  * synthetic, untrusted key, which the browser gives no default action) clicks the focused one.
  * A screen that reads the arrows itself (the wait window, the end screen) is marked
- * `data-own-keys` and left alone.
+ * `data-own-keys` and left alone. With no screen up, a panel marked `data-pad-nav` (the shop, the
+ * loot, the inventory tab and its sheets, ADR-0107 stage 3) takes the arrows the same way; the
+ * last one in the document wins, so a sheet over its tab takes them first.
  */
 
 const FOCUSABLE = 'button:not([disabled]), [role="tab"], select, input:not([type="hidden"]):not([disabled]), a[href]';
 
-type Direction = "up" | "down" | "left" | "right";
+export type Direction = "up" | "down" | "left" | "right";
 const DIRECTIONS: Readonly<Record<string, Direction>> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 
 interface Box {
@@ -47,11 +49,44 @@ export const nearestInDirection = (from: Box, candidates: readonly Box[], dir: D
   return best;
 };
 
-/** The screen on top that takes the arrows, or null when a panel with keys of its own is up. */
-const activeScreen = (): HTMLElement | null => {
+/**
+ * The screen on top that takes the arrows, else the panel on top marked `data-pad-nav`; null when
+ * a screen with keys of its own is up, or nothing takes them.
+ */
+const activeRegion = (): HTMLElement | null => {
   const screens = document.querySelectorAll<HTMLElement>(".screen");
   const top = screens[screens.length - 1];
-  return top && !top.closest("[data-own-keys]") ? top : null;
+  if (top) return top.closest("[data-own-keys]") ? null : top;
+  const panels = document.querySelectorAll<HTMLElement>("[data-pad-nav]");
+  return panels[panels.length - 1] ?? null;
+};
+
+/** The region's buttons and fields the arrows go over. */
+const focusables = (region: HTMLElement): HTMLElement[] => [...region.querySelectorAll<HTMLElement>(FOCUSABLE)];
+
+/**
+ * Moves the focus from `focused` to the region's nearest focusable in direction `dir`; with
+ * nothing focused in it, to the one marked `data-pad-first` or the first. A part of the region
+ * that walks its own items (the inventory grid) hands the move here at its edge.
+ */
+export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir: Direction): void => {
+  const items = focusables(region);
+  if (items.length === 0) return;
+  if (!focused || !region.contains(focused) || focused === region) {
+    (region.querySelector<HTMLElement>("[data-pad-first]") ?? items[0])?.focus();
+    return;
+  }
+  const from = centre(focused);
+  const others = items.filter((el) => el !== focused && !focused.contains(el));
+  const boxes = others.map(centre);
+  // A page laid out without boxes (every centre the same): the next or previous in order.
+  if (boxes.every((b) => b.x === from.x && b.y === from.y)) {
+    const step = dir === "down" || dir === "right" ? 1 : -1;
+    const at = items.indexOf(focused);
+    (at < 0 ? undefined : items[at + step])?.focus();
+    return;
+  }
+  others[nearestInDirection(from, boxes, dir)]?.focus();
 };
 
 /**
@@ -74,10 +109,13 @@ export const useScreenNav = (): void => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
-      const screen = activeScreen();
-      if (!screen) return;
+      const region = activeRegion();
+      if (!region) return;
       const focused = document.activeElement;
-      const inside = focused instanceof HTMLElement && screen.contains(focused) && focused !== screen;
+      const inside = focused instanceof HTMLElement && region.contains(focused) && focused !== region;
+      // A part with keys of its own (the inventory grid) has the focus: the keys are its.
+      const own = inside ? focused.closest("[data-own-keys]") : null;
+      if (own && region.contains(own)) return;
       if (e.code === "Enter" && !e.isTrusted && inside) {
         e.preventDefault();
         focused.click();
@@ -92,23 +130,9 @@ export const useScreenNav = (): void => {
         }
         return;
       }
-      const items = [...screen.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      if (items.length === 0) return;
+      if (focusables(region).length === 0) return;
       e.preventDefault();
-      if (!inside) {
-        items[0]?.focus();
-        return;
-      }
-      const from = centre(focused);
-      const others = items.filter((el) => el !== focused);
-      const boxes = others.map(centre);
-      // A page laid out without boxes (every centre the same): the next or previous in order.
-      if (boxes.every((b) => b.x === from.x && b.y === from.y)) {
-        const step = dir === "down" || dir === "right" ? 1 : -1;
-        items[items.indexOf(focused) + step]?.focus();
-        return;
-      }
-      others[nearestInDirection(from, boxes, dir)]?.focus();
+      moveFocus(region, inside ? focused : null, dir);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

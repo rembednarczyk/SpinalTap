@@ -19,7 +19,6 @@ krakowskie-1-0 225,-39
 krakowskie-1-1 205,143
 krakowskie-1-1 196,157
 krakowskie-2-0 405,-130
-krakowskie-2-0 319,-73
 niecala-0-0 -125,200
 niecala-0-0 -85,242
 niecala-1-2 80,697
@@ -37,4 +36,3 @@ podzamcze-2-0 1120,165
 podzamcze-2-0 1094,186
 poza 2699,59
 stare-miasto-0-0 553,-231
-stare-miasto-0-1 554,-34
