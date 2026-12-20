@@ -77,6 +77,18 @@
    "bytes": 3284942,
    "sha256": "4001bf04448a8f6316c72556771377b8b4794b87f7fc73dbf292ba3d0cd2e9a8"
   },
+  "nmt-748752-381242-749169-381612.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748752,749169)&SUBSET=y(381242,381612)",
+   "fetched": "2026-12-20",
+   "bytes": 3024026,
+   "sha256": "40da4ad6975c83502d0239bb67c2026b8917d361da5e2cf206c5484ecb00f817"
+  },
+  "nmt-748752-381262-749168-381612.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748752,749168)&SUBSET=y(381262,381612)",
+   "fetched": "2026-12-20",
+   "bytes": 2853679,
+   "sha256": "d9a2050f486f79106d91f60f4156941f54731082d1788532c7afb83ceaf43c21"
+  },
   "nmt-748842-381874-748898-382374.asc": {
    "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748842,748898)&SUBSET=y(381874,382374)",
    "fetched": "2026-12-16",
@@ -202,6 +214,18 @@
    "fetched": "2026-12-20",
    "bytes": 2570758,
    "sha256": "b0ccbbf87203d62fe0620f3a3b1967456e4d6b50a66d834dde2f735f966841ee"
+  },
+  "osm-22.56566_51.24362_22.57110_51.24658.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56566,51.24362,22.57110,51.24658",
+   "fetched": "2026-12-20",
+   "bytes": 2492323,
+   "sha256": "50dea49b5cfc608d2d3429db95621b59a35b1ed6c083f99d95fd876fe2f72cb5"
+  },
+  "osm-22.56566_51.24380_22.57110_51.24658.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56566,51.24380,22.57110,51.24658",
+   "fetched": "2026-12-20",
+   "bytes": 2464352,
+   "sha256": "0e5ccdd724a4b34bbfbdf9f56d0671bed68ce14140fd1785240bc4dec395110f"
   },
   "osm-22.56651_51.24946_22.57138_51.25265.osm": {
    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56651,51.24946,22.57138,51.25265",
