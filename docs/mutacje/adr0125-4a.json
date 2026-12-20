@@ -13,6 +13,7 @@
     { "nazwa": "MELEE_REST_JITTER x0,5", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "const MELEE_REST_JITTER = 0.4;", "zamiana": "const MELEE_REST_JITTER = 0.2;" },
     { "nazwa": "MELEE_REST_JITTER x3", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "const MELEE_REST_JITTER = 0.4;", "zamiana": "const MELEE_REST_JITTER = 1.2;" },
     { "nazwa": "przeładowanie w trakcie ciosu", "plik": "packages/sim/src/systems/weapon-system.ts", "tekst": " && (e.melee?.phase ?? \"idle\") === \"idle\") startReload", "zamiana": ") startReload" },
-    { "nazwa": "garda NPC z oknem parowania", "plik": "packages/sim/src/systems/melee-system.ts", "tekst": "  m.parry = 0;\n};", "zamiana": "  m.parry = m.guard ? 0.15 : 0;\n};" }
+    { "nazwa": "garda NPC z oknem parowania", "plik": "packages/sim/src/systems/melee-system.ts", "tekst": "  m.parry = 0;\n};", "zamiana": "  m.parry = m.guard ? 0.15 : 0;\n};" },
+    { "nazwa": "pięści wypadają przy ciele", "plik": "packages/sim/src/systems/death-system.ts", "tekst": "if (!death || !weapon || !isInstanceDefId(weapon)) {", "zamiana": "if (!death || !weapon) {" }
   ]
 }

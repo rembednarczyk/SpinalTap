@@ -223,4 +223,15 @@ describe("NPCs in a fist fight (ADR-0125 stage 4a)", () => {
     expect(swings.filter((s) => s.entityId !== p.id)).toEqual([]);
     expect(["cowering", "fleeing"]).toContain(c.civilian!.crowd?.state);
   });
+  it("a dead thug's fists are no item: nothing falls beside its body, a gunner's pistol does (verification of 4a)", () => {
+    for (const [type, falls] of [["hebi_thug", false], ["hebi_ganger", true]] as const) {
+      const sim = fistsUp();
+      const e = npc(sim, type, 3);
+      e.health = { ...e.health!, current: 0 };
+      e.lastHitBy = sim.player()!.id;
+      sim.step();
+      expect(sim.domain.loot.containers.some((c) => c.key === "weapon:brawl"), type).toBe(falls);
+      expect(sim.domain.loot.containers.some((c) => c.lines.some((l) => l.kind === "item" && l.item === "fists")), type).toBe(false);
+    }
+  });
 });
