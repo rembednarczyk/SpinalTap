@@ -4,7 +4,8 @@ import { RenderSync, Simulation, ground } from "../src";
 import { SIM_DT } from "../src/step-rate";
 import type { Entity } from "../src/world/components";
 import { planOf } from "../src/world/police-patrol";
-import { halfSize } from "../src/world/traffic";
+import { TRAFFIC_ROWS } from "../src/content/traffic";
+import { halfSize, vehicleId } from "../src/world/traffic";
 import { enginePower } from "../src/world/vehicle/damage";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
 import { type CarState, newCar } from "../src/world/vehicle/state";
@@ -140,13 +141,17 @@ const morning = (): Simulation => {
 };
 
 /**
- * A car of lane 7 some 115 m from her then, driving its timetable's pace freely for the next 5 s (whole, it never
- * drops under 0.99 of it), so its pace is its engine's only.
+ * The first car of Kapucyńska's loop some 115 m from her then, driving its timetable's 7.74 m/s freely for the next
+ * 5 s (whole, it never drops under 0.99 of it), so its pace is its engine's only. Named by its lane's row, not by
+ * its id: a vehicle's id is its lane's index (`vehicleId`), which lanes added before it shift (#1881's trolleybus
+ * ends on Krakowskie Przedmieście moved it from lane 7 to 9, and lane 7 became the deptak's delivery at 3.16 m/s).
  */
-const CRUISING = 3_000_224;
+const LOOP = "Kapucyńska#krakowskie-1-0.4:b>";
 const cruising = (sim: Simulation): Vehicle => {
-  const v = [...sim.world].find((e): e is Vehicle => e.id === CRUISING && e.vehicle !== undefined);
-  expect(v, "the cruising car of lane 7").toBeDefined();
+  const route = TRAFFIC_ROWS.findIndex((r) => r.id.startsWith(LOOP));
+  expect(route, "Kapucyńska's loop").toBeGreaterThanOrEqual(0);
+  const v = [...sim.world].find((e): e is Vehicle => e.id === vehicleId(route, 0) && e.vehicle !== undefined);
+  expect(v, "the cruising car of Kapucyńska's loop").toBeDefined();
   expect(v!.vehicle.v).toBeCloseTo(planOf(sim.seed, v!.vehicle).speed, 6);
   return v!;
 };
@@ -160,6 +165,9 @@ describe("a vehicle of the traffic hit, on the street (ADR-0130 stage 3)", () =>
     const [whole, hit] = [morning(), morning()];
     const [a, b] = [cruising(whole), cruising(hit)];
     const pace = planOf(hit.seed, b.vehicle).speed;
+    // A street's pace: the 1 m/s it falls behind the whole one at 0.7 below is some 13 % of it (a deptak's walk, under 3.5
+    // m/s, loses less than 1 m/s to its engine at all).
+    expect(pace, "a street's pace").toBeGreaterThan(7);
     // Up to 0.4 (`WEAK_FROM`, ADR-0130 §3) its engine is whole: it drives as the one never hit, to the last bit.
     b.vehicle.damage = 0.4;
     steps([whole, hit], 60);
