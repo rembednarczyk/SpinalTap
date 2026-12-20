@@ -75,19 +75,19 @@ export interface Occupant {
 /**
  * The strip the unit draws up over on `side`: from its tail (`from`, m along her, at most her tail) to her front bumper,
  * from `PIT_SIDE.least` off her side to `PIT_SIDE.most` and the unit's width off it. In her frame: least and most along
- * her and across her.
+ * her and across her (to her right).
  */
-export const stripOf = (her: CarState, unit: CarState, side: PitSide, from: number): { back: number; front: number; inner: number; outer: number } => {
+export const stripOf = (her: CarState, unit: CarState, side: PitSide, from: number): { back: number; front: number; least: number; most: number } => {
   const [hh, hu] = [bodySpec(her.model).half, bodySpec(unit.model).half];
   const [a, b] = [side * (hh.x + PIT_SIDE.least), side * (hh.x + PIT_SIDE.most + 2 * hu.x)];
-  return { back: Math.min(from, -hh.z), front: hh.z, inner: Math.min(a, b), outer: Math.max(a, b) };
+  return { back: Math.min(from, -hh.z), front: hh.z, least: Math.min(a, b), most: Math.max(a, b) };
 };
 
 /** Is any of `occupants` on the strip (`stripOf`)? */
 export const stripTaken = (her: CarState, strip: ReturnType<typeof stripOf>, occupants: Iterable<Occupant>): boolean => {
   for (const o of occupants) {
     const p = inHerFrame(her, o);
-    if (p.along + o.l >= strip.back && p.along - o.l <= strip.front && p.lat + o.w >= strip.inner && p.lat - o.w <= strip.outer) return true;
+    if (p.along + o.l >= strip.back && p.along - o.l <= strip.front && p.lat + o.w >= strip.least && p.lat - o.w <= strip.most) return true;
   }
   return false;
 };
@@ -133,7 +133,7 @@ export const pitSide = (ctx: SimContext, her: Car, unit: Car): PitSide | null =>
     if (!lane) return { side, lane, free: false };
     const s = stripOf(her.car, unit.car, side, tail);
     if (stripTaken(her.car, s, occupants)) return { side, lane, free: false };
-    const corners = [onHer(her.car, s.back, s.inner), onHer(her.car, s.front, s.inner), onHer(her.car, s.front, s.outer), onHer(her.car, s.back, s.outer)];
+    const corners = [onHer(her.car, s.back, s.least), onHer(her.car, s.front, s.least), onHer(her.car, s.front, s.most), onHer(her.car, s.back, s.most)];
     return { side, lane, free: !worldGround(ctx).solidIn!(corners, driveModeOf(unit.car).groundUnder(unit.car), roofOf(unit.car.model)) };
   });
   return pickSide(read);
@@ -159,13 +159,20 @@ export const approachInput = (her: CarState, unit: CarState, side: PitSide): Dri
   return speedTo(v, her.vel.x * f.x + her.vel.z * f.z + closing(along - now.along), steer);
 };
 
-/** May unit `u` draw up to her corner: the PIT's hunt, the first unit of it by id, her speed a PIT's, it near her her way? */
+/** Is the car within `APPROACH_REACH` of her car, middle to middle? */
+const inReach = (her: CarState, car: CarState): boolean => Math.hypot(car.pos.x - her.pos.x, car.pos.z - her.pos.z) <= APPROACH_REACH;
+
+/**
+ * May unit `u` draw up to her corner: the PIT's hunt, her speed a PIT's, it within reach of her her way, and the first
+ * by id of the hunt's units within reach (the one with the right to the PIT; the others keep to the column)?
+ */
 const mayApproach = (ctx: SimContext, u: PoliceUnit, body: Car, her: Car): boolean => {
-  if (!pitHunt(ctx, u) || !pitSpeed(her.car)) return false;
-  if (ctx.session.police.units.some((o) => o.id < u.id && pitHunt(ctx, o))) return false;
-  if (Math.hypot(body.car.pos.x - her.car.pos.x, body.car.pos.z - her.car.pos.z) > APPROACH_REACH) return false;
+  if (!pitHunt(ctx, u) || !pitSpeed(her.car) || !inReach(her.car, body.car)) return false;
   const [a, b] = [axesOf(body.car).f, axesOf(her.car).f];
-  return a.x * b.x + a.z * b.z > 0;
+  if (a.x * b.x + a.z * b.z <= 0) return false;
+  const cars = ctx.world.with("car").entities as Car[];
+  const near = (o: PoliceUnit): boolean => cars.some((c) => c.id === o.id && inReach(her.car, c.car));
+  return !ctx.session.police.units.some((o) => o.id < u.id && pitHunt(ctx, o) && near(o));
 };
 
 /**
