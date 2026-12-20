@@ -1,6 +1,6 @@
 # Mapa kodu toru Lublina (ADR-0114, ADR-0115)
 
-Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` 8d6d9cab (B3c8d2, #1727) z krokiem B3c8d3 (stały spec pamięci w przeglądarce, strona GPS porzucona, metro przy przyjeździe).
+Gdzie co leży w łańcuchu „mapa w kaflach”: pakiet, plik, kluczowa funkcja i jedna linia opisu. Mapa podaje tylko wskaźniki. Źródłem prawdy zostają kod i ADR-y: `docs/adr/0114-skalowanie-mapy-na-caly-lublin.md` (etapy E0–E5) i `docs/adr/archiwum/0115-sceneria-i-id-per-kafel.md` (punkty 1–10, plan B3c i sekcje „Wykonanie”). Stan według `origin/main` 8d6d9cab (B3c8d2, #1727) z krokiem B3c8d3 (stały spec pamięci w przeglądarce, strona GPS porzucona, metro przy przyjeździe).
 
 Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) obok dziennika decyzji (ADR). Różnice: mapa obejmuje jeden tor (Lublin w kaflach), a nie całe repozytorium, i ma sekcję stanu łańcucha kroków. Jak u Kladova nazywa pliki i funkcje bez linków do linii, bo linie się przesuwają, a nazwy znajduje grep.
 

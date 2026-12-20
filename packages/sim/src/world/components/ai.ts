@@ -255,7 +255,10 @@ export interface WitnessCall {
   readonly at: Vec3;
   /** The incident it saw; several witnesses of one incident make one report. */
   readonly incident: number;
-  /** Someone knocked out in it (ADR-0065), marked reported when the call goes through. */
+  /**
+   * Someone knocked out in it (ADR-0065): still unconscious, it is marked reported when the call goes
+   * through; a corpse only by its murder's report (G-447).
+   */
   readonly body?: EntityId;
   /** Whom it was done to (ADR-0070, `Offence.victim`). */
   readonly victim?: EntityId;

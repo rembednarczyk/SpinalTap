@@ -37,7 +37,10 @@ describe("the walking grid's areas labelled by the map's import (ADR-0115 B3c7b)
     const all = wholeGrid();
     const g = pagedWalkGrid();
     for (let r = 0; r < g.h; r += PAGE) for (let c = 0; c < g.w; c += PAGE) g.need(c, r);
-    expect(g.cost).toEqual(all.cost);
+    // Every cell's cost, read in one pass: `toEqual` on the grid's million cells was nearly half the test's time (G-1816).
+    expect(g.cost.length).toBe(all.cost.length);
+    const differs = g.cost.findIndex((c, i) => c !== all.cost[i]);
+    expect(differs, `cell ${differs}: ${g.cost[differs]} painted by page, ${all.cost[differs]} whole`).toBe(-1);
     const imported = g.areas!.label;
     // Floods over the grid painted whole, as over one painted by page: each from the first cell of an area of the import's.
     const flood: WalkGrid = { ...all, need: () => "ready" };
