@@ -4704,12 +4704,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1657 Test „takes turns at crossings” (seed 4, 10) przechodzi bez yieldAtCrossing i giveWayToBody
-- Ważność: S3 · Zasięg: testy ruchu, packages/sim/test/traffic.test.ts
-- Opis: Fixer G-1651 19.12: po wyłączeniu yieldAtCrossing i giveWayToBody test crossings by the market dla seed 4 i 10 nadal przechodzi, więc reguły ustępowania na skrzyżowaniu nie mają testu, który je chroni.
-- Status: w PR #1958; wcześniej: w PR; wcześniej: potwierdzone
-- Pakiet właściciela: packages/sim
-
 ### G-1658 tiles-leave-session: testy it.each kompilują historię ink od nowa w każdym przypadku
 - Ważność: S4 · Zasięg: packages/app/test tiles-leave-session
 - Opis: Fixer G-1651 19.12: po vi.resetModules każdy przypadek it.each kompiluje historię ink; technika z sondy B3c8a (vi.doMock narracji na czas importu) skróci czas pliku.

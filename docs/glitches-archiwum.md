@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1657 Test „takes turns at crossings” (seed 4, 10) przechodzi bez yieldAtCrossing i giveWayToBody
+- Ważność: S3 · Zasięg: testy ruchu, packages/sim/test/traffic.test.ts
+- Opis: Fixer G-1651 19.12: po wyłączeniu yieldAtCrossing i giveWayToBody test crossings by the market dla seed 4 i 10 nadal przechodzi, więc reguły ustępowania na skrzyżowaniu nie mają testu, który je chroni.
+- Status: naprawione (20.12, 1958 scalony); wcześniej: w PR #1958; wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-1824 Czarna plansza nad ulicą przy Kapucyńskiej: ekran albo reklama bez obrazu
 - Ważność: S3 · Zasięg: duża plansza na linkach nad ulicą przy Lody na Bosaka, widoczna z daleka w dzień
 - Opis: Zgłoszenie użytkownika 20.12 ze zrzutem z telefonu (dzień 2, 16:00, okolice Kapucyńskiej, minimapa: Kapucyńska): wielka plansza zawieszona nad ulicą jest jednolicie czarna z kilkoma białymi kreskami zamiast obrazu. Hipoteza użytkownika: źle wypalona plansza neonów albo atlasu ekranów (ADR-0051 reklamy, ADR-0058 etap 5 szyldy i ekrany z atlasu). Zrzut: scratchpad orkiestratora zgloszenia/czarna-plansza-kapucynska.jpg.
