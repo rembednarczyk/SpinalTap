@@ -64,7 +64,7 @@
     {
       "nazwa": "strażnicy skrytki znów patrzą na zachód",
       "plik": "packages/sim/src/content/alchemia/market.ts",
-      "tekst": "hebi_stash: [inShelter(429.2, 86.2), inShelter(433.6, 88.0), inShelter(435.0, 92.0), inShelter(433.6, 86.6)],",
+      "tekst": "hebi_stash: [inShelter(433.0, 85.4), inShelter(433.6, 88.0), inShelter(435.0, 92.0), inShelter(433.6, 86.6)],",
       "zamiana": "hebi_stash: [inShelter(410, 90), inShelter(410, 90), inShelter(410, 90), inShelter(410, 90)],",
       "oczekiwanie": "pada",
       "testy": [
@@ -86,8 +86,8 @@
     {
       "nazwa": "czwarty strażnik znów przy skrytce",
       "plik": "packages/sim/src/content/alchemia/market.ts",
-      "tekst": "hebi_stash: [inShelter(424.5, 88.5), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(428.0, 88.0)],",
-      "zamiana": "hebi_stash: [inShelter(424.5, 88.5), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(426.2, 95.2)],",
+      "tekst": "hebi_stash: [inShelter(423.6, 89.0), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(428.0, 88.0)],",
+      "zamiana": "hebi_stash: [inShelter(423.6, 89.0), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(426.2, 95.2)],",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/alchemia-stash.test.ts",
