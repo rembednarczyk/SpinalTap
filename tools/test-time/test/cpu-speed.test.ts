@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MIN_GROWTH_RUNS, PACE_MIN_MS, SPEED_ROUNDS, blocking, cpuSpeeds, gateSummary, gateTests, mainMedians, medianTimes, type ShardTimes, type TestTimes } from "../src/gate.ts";
+import { gateRuns, type TimesFile } from "../src/times.ts";
 
 /**
  * Main's medians at its median runner (G-1847): each test file runs in the same shard run after
@@ -49,6 +50,15 @@ describe("main's times at its median runner (G-1847)", () => {
     expect(blocking(after).map((b) => b.test)).toContain(POLICE);
     expect(blocking(before).map((b) => b.test)).not.toContain(POLICE);
     expect(after.speeds.size).toBe(1);
+  });
+
+  it("gates the reporter's files with main's runs by their shards and CPUs (compare.ts)", () => {
+    const files: TimesFile[][] = runs.map((run) => run.map((s) => ({ files: {}, tests: s.tests ?? {}, cpu: s.cpu! })));
+    const g = gateRuns(files[0]!, files.slice(1, 6), []);
+    expect(g.scales).toEqual(gateOf(0, "shards").scales);
+    expect(blocking(g).map((b) => b.test)).not.toContain(POLICE);
+    // A run of main from before ADR-0083 (no tests' times) is left out.
+    expect(gateRuns(files[0]!, [...files.slice(1, 6), [{ files: {}, cpu: EPYC_7763 }]], []).runs).toBe(5);
   });
 
   it("measures main's runners of 20.12 by CPU model, the median shard at 1", () => {
