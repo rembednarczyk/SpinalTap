@@ -5607,7 +5607,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1848 Brak testu drogi cichej do skrytki Hebi przy blokadzie (okna omiatania stożkiem)
 - Ważność: S4 · Zasięg: zlecenie skrytki Hebi
 - Opis: Weryfikacja ADR-0110 2c (v-0110-2c.md): przy blokadzie strażnicy omiatają stożkiem, a droga ma tylko okna do wyczekania; test sprawdza wariant bez blokady. Po 5 s przy skrzyni wszyscy czterej strażnicy są zaalarmowani (flaga jeszcze nie spadła), z cechą paranoid strażnik 0 widzi graczkę. Nie regresja (na main 0/26), ale istnienie okien nie jest zmierzone.
-- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
 ### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
@@ -5619,6 +5619,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1850 lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
 - Ważność: S4 · Zasięg: ruch, auto przed graczką na pasie
 - Opis: Weryfikacja ADR-0133 P2a: zasięg far = reach + v·T dłużej ustawia beside przy graczce przed autem, więc auto później wraca na środek pasa. Do P2b.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1851 Skrytka Hebi przy blokadzie i celu z cechą paranoid nie ma okna drogi cichej
+- Ważność: S4 · Zasięg: zlecenie skrytki Hebi, blokada, cecha paranoid
+- Opis: G-1848 (g1848-raport): 4 z 20 seedów bez okna to cel paranoid (strażnik g0 omiata co 3 s, wzrok ×1,25); w 2 z nich g0 alarmuje przy skrzyni. Do decyzji: czy ADR-0110 §4 (droga cicha z oknami do wyczekania) obejmuje wariant paranoid.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
