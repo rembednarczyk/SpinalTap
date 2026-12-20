@@ -127,6 +127,8 @@ export class RenderSync {
         yaw: e.velocity ? lerpAngle(e.prevYaw, e.yaw, alpha) : e.yaw,
         pitch: e.pitch,
         speed: e.velocity ? Math.hypot(e.velocity.x, e.velocity.z) : 0,
+        // A street car's speed in its own time (G-1773): its `velocity` is the move it is seen to make, slowed or hurried.
+        ...(e.vehicle ? { ownSpeed: e.vehicle.v } : {}),
         ...(e.posture ? { crouch: e.posture.prevAmount + (e.posture.amount - e.posture.prevAmount) * alpha } : {}),
         // A bystander cowering from a shot (ADR-0029) is drawn down on its haunches (ADR-0041).
         ...(e.civilian?.crowd?.state === "cowering" ? { crouch: 1 } : {}),

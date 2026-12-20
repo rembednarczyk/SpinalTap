@@ -102,6 +102,10 @@ describe("reputation", () => {
     expect(reputationEffects({ type: "clinic-purchase", kind: "cyberware" })).toEqual([{ faction: "clinic", delta: 4 }]);
     expect(reputationEffects({ type: "clinic-purchase", kind: "item" })).toEqual([{ faction: "clinic", delta: 1 }]);
   });
+
+  it("a patrol car of Tessen's wrecked costs Tessen as much as one taken, and nobody else (ADR-0130 §6)", () => {
+    expect(reputationEffects({ type: "police-car-wrecked" })).toEqual([{ faction: "tessen", delta: -5 }]);
+  });
 });
 
 describe("shop terms", () => {

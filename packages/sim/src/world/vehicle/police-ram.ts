@@ -13,8 +13,9 @@ import { offend } from "../street";
 export const RAM_SPEED = 4;
 
 /**
- * Her car (at `at`, with velocity `vel`) hit `other`: an assault on the police if `other` is a patrol car and they closed
- * faster than `RAM_SPEED` (her velocity less the patrol's, along the line between them: a patrol driving into her is none).
+ * Her car (at `at`, with velocity `vel`) hit `other`: an assault on the police if `other` is a patrol car, she drove into
+ * it faster than `RAM_SPEED` and they closed faster than it too, along the line between them (G-1786: a patrol driving
+ * into her standing car is none, a nudge into the back of one driving away is none).
  */
 export const rammedPolice = (ctx: SimContext, other: EntityId | null, at: Vec3, vel: Vec3): void => {
   if (other === null) return;
@@ -24,7 +25,9 @@ export const rammedPolice = (ctx: SimContext, other: EntityId | null, at: Vec3, 
   const d = Math.hypot(dx, dz);
   const [px, pz] = [Math.sin(patrol.yaw) * patrol.vehicle.v, Math.cos(patrol.yaw) * patrol.vehicle.v];
   const rammed = ctx.session.street.rammedCars;
-  if (d < 1e-6 || rammed.has(other) || ((vel.x - px) * dx + (vel.z - pz) * dz) / d <= RAM_SPEED) return;
+  if (d < 1e-6 || rammed.has(other)) return;
+  const own = (vel.x * dx + vel.z * dz) / d;
+  if (own <= RAM_SPEED || own - (px * dx + pz * dz) / d <= RAM_SPEED) return;
   // One report a car (as a shot through it, `shotCars`): pushed on, it is the same ramming.
   rammed.add(other);
   offend(ctx, "policeAssault", at, undefined, undefined, { atWheel: true, crew: other });
