@@ -143,7 +143,6 @@ describe("the two values", () => {
 describe("the cut at --max", () => {
   const xs = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
   it("runs every candidate up to the default 20 and cuts the 21st", () => {
-    expect(AUTO_MAX_DEFAULT).toBe(20);
     expect(limited(xs(20), AUTO_MAX_DEFAULT).skipped).toEqual([]);
     expect(limited(xs(21), AUTO_MAX_DEFAULT)).toEqual({ run: xs(20), skipped: [20] });
     expect(parseMutateArgs(["--auto-progi"]).auto?.max).toBe(20);
