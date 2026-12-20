@@ -5499,6 +5499,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
+### G-1802 Radiowóz na wezwaniu nie objeżdża wraku ruchu ani auta bez kierowcy na pasie
+- Ważność: S3 · Zasięg: radiowóz na wezwaniu, wrak albo porzucone auto na jego pasie
+- Opis: Znalezisko G-1799 (agent a55582c2): goRound w world/police-driver.ts objeżdża tylko przeszkody pass, a obstacles() w police-call-system.ts daje pass ciałom i (po G-1799) zaparkowanym jednostkom; wrak ruchu i sedan bez kierowcy dają postój 81,8 s na Grafa, potem przejazd duchem bez wzroku graczki. Objazd wraku jest tylko w traffic-wrecks.ts dla ruchu. Uwaga: test G-1164 z autem w poprzek pasa zakłada dziś, że radiowóz utknie. Raport $S/g1799-raport.md. Po scaleniu G-1799.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1803 Radiowóz na Grafa uderza w auta ruchu (ok. 2 zderzenia na przejazd, do 3,7 kJ)
+- Ważność: S3 · Zasięg: radiowóz na wezwaniu przez Grafa z ruchem ulicznym
+- Opis: Znalezisko G-1799: sonda bez zaparkowanego radiowozu, ziarno 4: 2 zderzenia radiowozu z autami ruchu na przejazd; ziarno 1 z B: 3,7 kJ przy aucie zjeżdżającym przed syreną. Do tego ziarno 4 z B: po objeździe radiowóz i auto wyjeżdżające z Turystycznej czekają na siebie 64 s (klasa G-1690). Raport $S/g1799-raport.md.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
