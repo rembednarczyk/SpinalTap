@@ -135,6 +135,7 @@ czechowka-1-2 452,749
 czechowka-1-2 385,752
 krakowskie-0-0 -97,-268
 krakowskie-0-0 -80,-217
+krakowskie-0-0 -80,-213
 krakowskie-0-0 -82,-202
 krakowskie-0-0 -82,-201
 krakowskie-0-0 -84,-197 *2
@@ -164,6 +165,7 @@ krakowskie-0-1 -84,115
 krakowskie-0-1 -186,152
 krakowskie-1-0 34,-202
 krakowskie-1-0 181,-201
+krakowskie-1-0 28,-200
 krakowskie-1-0 194,-194
 krakowskie-1-0 197,-192
 krakowskie-1-0 155,-184
@@ -194,6 +196,7 @@ krakowskie-2-0 404,-241
 krakowskie-2-0 396,-229
 krakowskie-2-0 389,-221
 krakowskie-2-0 330,-218
+krakowskie-2-0 386,-217
 krakowskie-2-0 333,-188 *2
 krakowskie-2-0 371,-187
 krakowskie-2-0 369,-182
@@ -365,6 +368,7 @@ podzamcze-0-1 538,391
 podzamcze-0-1 596,395
 podzamcze-0-1 539,425
 podzamcze-0-1 539,428
+podzamcze-0-1 539,430
 podzamcze-0-1 540,432
 podzamcze-0-1 664,456
 podzamcze-0-1 542,460
@@ -385,10 +389,12 @@ podzamcze-0-1 649,535
 podzamcze-0-1 654,549
 podzamcze-0-1 694,562
 podzamcze-0-1 689,564
+podzamcze-0-1 686,565
 podzamcze-0-2 644,587
 podzamcze-0-2 672,596
 podzamcze-0-2 620,603
 podzamcze-0-2 678,611
+podzamcze-0-2 612,612
 podzamcze-0-2 686,633
 podzamcze-0-2 688,638
 podzamcze-0-2 574,649
@@ -469,6 +475,7 @@ stare-miasto-0-0 558,-209
 stare-miasto-0-0 571,-209
 stare-miasto-0-0 584,-209
 stare-miasto-0-0 587,-209
+stare-miasto-0-0 533,-206
 stare-miasto-0-0 505,-194
 stare-miasto-0-0 497,-190
 stare-miasto-0-0 495,-189
@@ -476,6 +483,7 @@ stare-miasto-0-0 486,-183
 stare-miasto-0-0 483,-180
 stare-miasto-0-0 482,-179
 stare-miasto-0-0 478,-175
+stare-miasto-0-0 475,-173
 stare-miasto-0-0 469,-166
 stare-miasto-0-0 465,-162
 stare-miasto-0-0 545,-122
