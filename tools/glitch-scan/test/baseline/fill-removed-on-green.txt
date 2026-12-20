@@ -125,8 +125,6 @@ niecala-1-0 -10,240
 niecala-1-0 -50,260
 niecala-1-0 0,260
 niecala-1-0 -40,290
-niecala-1-0 20,340
-niecala-1-0 20,350
 niecala-1-0 -20,360
 niecala-1-1 -20,410
 niecala-1-1 -40,490
@@ -169,8 +167,6 @@ podwale-0-0 870,-180
 podwale-0-0 850,-170
 podwale-0-0 850,-150
 podwale-0-0 860,-150
-podwale-0-0 910,-110
-podwale-0-0 920,-110
 podwale-0-0 860,-100
 podwale-0-0 860,-90
 podwale-0-0 790,-60
