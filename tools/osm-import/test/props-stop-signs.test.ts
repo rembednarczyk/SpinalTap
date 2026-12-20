@@ -22,8 +22,9 @@ describe("stop signs by the kerb (BDOT10k stage 2)", () => {
   const near = (a: Pt, b: Pt, r: number) => Math.hypot(a.x - b.x, a.z - b.z) < r;
 
   it("give every stop of the map exactly one sign within reach", () => {
-    // 33 before Chopina, whose Krakowskie Przedmieście 02 and 04 (chopina-0-0) are the 34th and 35th.
-    expect(stops.length).toBe(35);
+    // 33 before Chopina, whose Krakowskie Przedmieście 02 and 04 (chopina-0-0) are the 34th and 35th; Narutowicza's
+    // Zesłańców Sybiru 02, Mościckiego 02 and Okopowa 03 (narutowicza-0-0, ADR-0114, 20.12) the 36th to 38th.
+    expect(stops.length).toBe(38);
     const wrong = stops.flatMap((s) => {
       const n = signs.filter((g) => near(g, s.at, SIGN_REACH)).length;
       return n === 1 ? [] : [`${s.id} ${s.name}: ${n}`];
@@ -34,8 +35,9 @@ describe("stop signs by the kerb (BDOT10k stage 2)", () => {
   it("stand the added signs on the pavement by the kerb, out of the zebras' mouths and the walls", () => {
     // The plan's signs stand on their OSM nodes; the others are the rule's.
     const added = signs.filter((g) => !stops.some((s) => s.id.startsWith("n") && near(g, s.at, 0.2)));
-    // Krakowskie Przedmieście 02 and 04 of Chopina with the 15 before (Prusa 02 of czechowka-0-2 among them).
-    expect(added.length).toBe(17);
+    // Krakowskie Przedmieście 02 and 04 of Chopina with the 15 before (Prusa 02 of czechowka-0-2 among them), and
+    // Narutowicza's three (20.12).
+    expect(added.length).toBe(20);
     expect(added.filter((g) => !signSpot(site, bands, g))).toEqual([]);
     expect(signs.filter((g) => site.surfaceAt(g) === "road" || site.surfaceAt(g) === "building" || bands.some((b) => inCrossingBand(b, g)))).toEqual([]);
   });

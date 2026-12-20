@@ -10,8 +10,9 @@ const ROOFS = MAP_CHUNKS.flatMap((c) => (c.canopies ?? []).map((r) => ({ chunk: 
 describe("the map's roofs on posts in the game (G-063)", () => {
   it("are the last solids of their chunks' streets, so the ids before them stay", () => {
     // 12 with Chopina's roof on posts in chopina-0-1 (ADR-0114, 18.12); 2 of them in Niecała (niecala-0-2:
-    // w1227128450, w1227128451; ADR-0114, 18.12).
-    expect(ROOFS.length).toBe(14);
+    // w1227128450, w1227128451; ADR-0114, 18.12); 15 with Narutowicza's
+    // w293369597 in narutowicza-0-0 (ADR-0114, 20.12).
+    expect(ROOFS.length).toBe(15);
     for (const { chunk, r } of ROOFS) {
       // The scenes' signs appended after them (Plac Zamkowy's neon) move no id of theirs.
       const street = (WORLD_CHUNKS.find((c) => c.id === chunk)!.street ?? []).filter((p) => !PLAC_ZAMKOWY_SIGNS.includes(p));

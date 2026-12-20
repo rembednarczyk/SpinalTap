@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { terrainHeightAt } from "../../../packages/core/src/world/city-geo.ts";
-import { CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, NIECALA_CHUNKS, PODWALE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS, CHOPINA_CHUNKS } from "../src/tile-tables.ts";
+import { CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, NABRZEZE_CHUNKS, NIECALA_CHUNKS, PODWALE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS, CHOPINA_CHUNKS, NARUTOWICZA_CHUNKS } from "../src/tile-tables.ts";
 import { GATE_PASSAGES } from "../../../packages/sim/src/content/lublin/gate-passages.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import { type PropsPlan, generateProps } from "../src/props-gen.ts";
@@ -13,7 +13,7 @@ import { loadPropsPlan } from "../src/props-osm.ts";
 import { TRAFFIC_ROUTES, projectOn } from "../../../packages/sim/src/content/traffic.ts";
 import { LUBLIN_STREET_PROPS } from "../../../packages/sim/src/content/lublin/index.ts";
 
-const CHUNKS = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS, ...CZECHOWKA_CHUNKS, ...PODWALE_CHUNKS, ...NIECALA_CHUNKS, ...CHOPINA_CHUNKS];
+const CHUNKS = [...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS, ...CZECHOWKA_CHUNKS, ...PODWALE_CHUNKS, ...NIECALA_CHUNKS, ...CHOPINA_CHUNKS, ...NARUTOWICZA_CHUNKS];
 /** The plan as `pnpm osm:props` places it: with the OSM extract's furniture it lacks (G-099). */
 const PLAN = loadPropsPlan();
 

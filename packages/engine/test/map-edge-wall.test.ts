@@ -90,6 +90,9 @@ describe("a wall on the map's edge (G-556)", () => {
     // w180736904 and w631536656.
     for (const id of ["w55897072", "w180736904"]) expect(edgeWalls(id).every(([a, c]) => a!.x === -200 && c!.x === -200)).toBe(true);
     expect(edgeWalls("w631536656").map(([a, c]) => [a!.z, c!.z])).toEqual([[790, 790]]);
-    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(31);
+    // Six more net since Narutowicza (ADR-0114, 20.12): Krakowskie's south edge (z -270, x -200..460) is a seam
+    // (four cut buildings fewer); Narutowicza's own west (x -200), south (z -520) and east (x 460) edges are the map's (ten).
+    expect(edgeWalls("w66330436").map(([a, c]) => [a!.x, c!.x])).toEqual([[460, 460]]);
+    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(37);
   });
 });

@@ -140,8 +140,10 @@ describe("edges of the map data (ADR-0044 aprons)", () => {
       const v = view(id);
       return v.kind === "terrain" ? v.open : undefined;
     };
-    // The middle of Krakowskie's bottom row: chunks west, east and north of it, the data's edge south.
-    expect(sides("krakowskie-1-0")).toEqual({ south: true, north: false, west: false, east: false });
+    // The middle of Narutowicza's row (south of Krakowskie since 20.12, ADR-0114): chunks west, east and north
+    // of it, the data's edge south. Krakowskie's bottom row has a chunk south of it now.
+    expect(sides("narutowicza-1-0")).toEqual({ south: true, north: false, west: false, east: false });
+    expect(sides("krakowskie-1-0")).toEqual({ south: false, north: false, west: false, east: false });
     // The Nabrzeże stands alone 1.2 km east: its outer sides are all open.
     expect(sides("nabrzeze-1-1")).toMatchObject({ north: true, east: true });
     const open = LUBLIN_CHUNKS.filter((c) => {
