@@ -1,6 +1,7 @@
-import { type EntityId, MELEE_KNOCKDOWN, type MeleeProfile, applyDamage, knockbackScale, meleeReach, nextStrike, parryStunScale, resolveAttack, strikeAt, strikeZone } from "@seki/core";
+import { type EntityId, MELEE_KNOCKDOWN, type MeleeProfile, type WeaponStats, applyDamage, knockbackScale, meleeReach, nextStrike, parryStunScale, resolveAttack, strikeAt, strikeZone } from "@seki/core";
 import type { Entity, MeleeState } from "../world/components";
 import type { SimContext, System } from "../world/context";
+import { meleeWeaponOf } from "../world/bare-fists";
 import { bodyHeightOf } from "../world/hitboxes";
 import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { KNOCKBACK_SPEED, KNOCKBACK_TIME } from "../world/knockback";
@@ -84,9 +85,7 @@ const strikeHeight = (f: Entity, target: Entity, distance: number): number => {
  * its guard faces the blow. A parry stuns the attacker and ends the swing. Gangers never hit
  * each other. Returns true when the swing was parried.
  */
-const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
-  const weapon = f.combatant.stats;
-  if (!weapon) return false;
+const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleeProfile): boolean => {
   const strike = strikeAt(profile, f.melee.strike);
   const crit = f.player ? playerStatsOf(ctx.state.domain) : NPC_CRIT;
   // Might hits harder (ADR-0059): weapon damage and the implants' bonus alike.
@@ -157,6 +156,21 @@ const land = (ctx: SimContext, f: Fighter, profile: MeleeProfile): boolean => {
   return parried;
 };
 
+/**
+ * A fist fighter's guard (ADR-0125 stage 4a): up while it stands between its blows and the player
+ * winds up one that reaches it (her weapon's range and arc, as `land`); down for its own swing or
+ * when staggered. An NPC only blocks: no parry window, so her quick jabs are not parried each time.
+ */
+const npcGuard = (ctx: SimContext, f: Fighter, profile: MeleeProfile): void => {
+  const m = f.melee;
+  const p = ctx.world.with("player", "melee", "combatant").first;
+  const reach = p?.combatant.stats?.melee && f.body ? p.combatant.stats.range : 0;
+  const aimed =
+    !!p && p.melee.phase === "windup" && !!meleeReach({ x: p.position.x, z: p.position.z, yaw: p.yaw }, f.position.x, f.position.z, f.body?.radius ?? 0, reach, p.combatant.stats?.melee?.arc ?? 0);
+  m.guard = aimed && m.phase === "idle" && m.stagger === 0 && profile.block.melee < 1;
+  m.parry = 0;
+};
+
 /** The player's attack button: a swing from idle, the next one of the combo while it lasts. */
 const handlePlayer = (ctx: SimContext, f: Fighter, profile: MeleeProfile): void => {
   const m = f.melee;
@@ -188,16 +202,18 @@ export const meleeSystem: System = {
       m.parry = Math.max(0, m.parry - dt);
       m.parryCooldown = Math.max(0, m.parryCooldown - dt);
       m.knock.time = Math.max(0, m.knock.time - dt);
-      const profile = f.combatant.stats?.melee;
+      // Its own melee weapon, or the fists of an NPC whose gun ran dry (ADR-0125 stage 4a).
+      const weapon = meleeWeaponOf(f);
+      const profile = weapon?.melee;
       // Switching to a gun, holstering, a conversation, death, both hands on a ladder or a takedown end any swing.
-      if (!profile || f.combatant.holstered || (f.health?.current ?? 1) <= 0 || (f.player && frozen) || f.climb || f.mantle || incapacitated(ctx, f)) {
+      if (!weapon || !profile || f.combatant.holstered || (f.health?.current ?? 1) <= 0 || (f.player && frozen) || f.climb || f.mantle || incapacitated(ctx, f)) {
         toIdle(f);
         m.combo = 0;
         continue;
       }
       if (m.phase === "windup") {
         m.timer -= dt;
-        if (m.timer <= TIME_EPSILON && !land(ctx, f, profile)) {
+        if (m.timer <= TIME_EPSILON && !land(ctx, f, weapon, profile)) {
           m.phase = "recovery";
           m.timer = strikeAt(profile, m.strike).recovery;
         }
@@ -215,6 +231,7 @@ export const meleeSystem: System = {
         m.combo = Math.max(0, m.combo - dt);
       }
       if (f.player) handlePlayer(ctx, f, profile);
+      else if (weapon.id === "fists") npcGuard(ctx, f, profile);
     }
   },
 };

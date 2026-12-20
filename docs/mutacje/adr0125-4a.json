@@ -1,0 +1,19 @@
+{
+  "opis": "ADR-0125 etap 4a: bijatyka NPC bez broni (zasięg pięści gangera z pustym magazynkiem, wysokość, garda NPC na zamach graczki, odpoczynek między ciosami)",
+  "testy": ["packages/sim/test/npc-brawl.test.ts"],
+  "mutacje": [
+    { "nazwa": "FIST_REACH x0,5", "plik": "packages/sim/src/world/bare-fists.ts", "tekst": "export const FIST_REACH = NPC_FISTS.range * 0.8;", "zamiana": "export const FIST_REACH = NPC_FISTS.range * 0.4;" },
+    { "nazwa": "FIST_REACH x3", "plik": "packages/sim/src/world/bare-fists.ts", "tekst": "export const FIST_REACH = NPC_FISTS.range * 0.8;", "zamiana": "export const FIST_REACH = NPC_FISTS.range * 2.4;" },
+    { "nazwa": "MELEE_REACH_Y x0,5", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "export const MELEE_REACH_Y = 1.2;", "zamiana": "export const MELEE_REACH_Y = 0.6;" },
+    { "nazwa": "MELEE_REACH_Y x3", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "export const MELEE_REACH_Y = 1.2;", "zamiana": "export const MELEE_REACH_Y = 3.6;" },
+    { "nazwa": "zasięg gardy NPC x0,5", "plik": "packages/sim/src/systems/melee-system.ts", "tekst": "p.combatant.stats.range : 0;", "zamiana": "p.combatant.stats.range * 0.5 : 0;" },
+    { "nazwa": "zasięg gardy NPC x3", "plik": "packages/sim/src/systems/melee-system.ts", "tekst": "p.combatant.stats.range : 0;", "zamiana": "p.combatant.stats.range * 3 : 0;" },
+    { "nazwa": "MELEE_REST x0,5", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "export const MELEE_REST = 0.45;", "zamiana": "export const MELEE_REST = 0.225;" },
+    { "nazwa": "MELEE_REST x3", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "export const MELEE_REST = 0.45;", "zamiana": "export const MELEE_REST = 1.35;" },
+    { "nazwa": "MELEE_REST_JITTER x0,5", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "const MELEE_REST_JITTER = 0.4;", "zamiana": "const MELEE_REST_JITTER = 0.2;" },
+    { "nazwa": "MELEE_REST_JITTER x3", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "const MELEE_REST_JITTER = 0.4;", "zamiana": "const MELEE_REST_JITTER = 1.2;" },
+    { "nazwa": "przeładowanie w trakcie ciosu", "plik": "packages/sim/src/systems/weapon-system.ts", "tekst": " && (e.melee?.phase ?? \"idle\") === \"idle\") startReload", "zamiana": ") startReload" },
+    { "nazwa": "garda NPC z oknem parowania", "plik": "packages/sim/src/systems/melee-system.ts", "tekst": "  m.parry = 0;\n};", "zamiana": "  m.parry = m.guard ? 0.15 : 0;\n};" },
+    { "nazwa": "pięści wypadają przy ciele", "plik": "packages/sim/src/systems/death-system.ts", "tekst": "if (!death || !weapon || !isInstanceDefId(weapon)) {", "zamiana": "if (!death || !weapon) {" }
+  ]
+}
