@@ -30,3 +30,12 @@ Audyt łowcy (sondy w symulacji, G-1014):
 
 - Rozgrywka zleceń Hany się zmienia: rajd daje czas na przygotowanie, zasadzka przestaje gonić od progu. Złoty hash podłogi testowej (mały świat bez zleceń) raczej bez zmian; testy rajdów i zasadzek w `packages/sim/test` do przepisania na nowe warunki.
 - Nowe testy treści zleceń kosztują czas CI: pomiar podejść liczony raz na miejsce, w projekcie `shared`.
+
+## Stan etapów (20.12)
+
+Pomiar na `origin/main` 71f37600 (skan `contract-*`, `tools/glitch-scan/test/contract-world.ts`).
+- **Etap 1 zrobiony** (#1166): skan `contract-spawn-in-sight`, `contract-no-quiet-way`, `contract-no-loud-front` z bazą znanych naruszeń.
+- **Etap 2a zrobiony** (#1171): zasadzka niezaalarmowana na drodze powrotu, punkty `hebi_stash` poza wzrokiem Hany.
+- **Etap 2b zrobiony** (#1186, #1236): rajd na Oyajiego po dojściu gracza w strefę 15 m albo po 45 s, poza jego wzrokiem. Otwarte: G-1038 (czy 15 s obowiązuje też po limicie, decyzja użytkownika).
+- **Etap 2c (skrytka Hebi i czujki zleceń Hany) w toku 20.12:** `hebi_stash` bez drogi cichej (0 z 26 komórek celu poza stożkami: cała załoga patrzy na zachód, na skrzynię) i bez frontu; czujki (`lockdown`) `hebi_stash` (444,6; 96,2), `raid_north` (431,5; 123) i `raid_east` (445; 74) widać od Hany.
+- **Etap 3 niezaczęty:** `koi_back` (6 punktów 19,4–24,6 m od Kaito, bez frontu), `south_gate` (bez frontu), `tessen_office` (4 punkty widoczne od Genzō, bez drogi cichej i frontu), `quay_terminal` (9 punktów widocznych od Genzō). Partie: (a) miejsca Kaito `koi_back` i `south_gate`, (b) W-3 `tessen_office` i `quay_terminal`.
