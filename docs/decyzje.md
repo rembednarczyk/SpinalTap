@@ -439,6 +439,9 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
 
+## G-1772: kontrola skanu lot-hugs-carriageway, 16 kluczy przyjętych (20.12, tryb nocny)
+- Nowa kontrola z propozycji kuratora (przegląd G-1667) znajduje 16 zatok postojowych otagowanych jak parking-plac. Decyzja orkiestratora według precedensu G-1667 („Przyjmij, nowe do rejestru (Zalecane)”): klucze w bazie jako dług G-1772; dwa obrysy przy ulicach service (w174600668, w227679484) do oceny kuratora. Użytkownik może cofnąć przed scaleniem.
+
 ## G-1764: piąty shard testów jednostkowych w CI (20.12, tryb nocny)
 - Sytuacja: trzy pełne biegi main z rzędu z shardem 2 anulowanym limitem 20 min. Przyczyna (fixer, pomiar czasów 330–370 plików): runner AMD EPYC 7763 liczy każdy plik ok. 1,72 raza wolniej niż 9V45 i 1,30 raza wolniej niż 9V74; traffic-junction-drive skończył się 10 s przed anulowaniem, żaden test ponad 45% swojego limitu, bez zawieszenia i bez spowolnienia od #1909.
 - Decyzja orkiestratora w trybie nocnym, według precedensu 30.11 (trzy → cztery shardy z tej samej przyczyny): piąty shard (`shard: [1..5]` w ci.yml), limity bez zmian. Odrzucone: podział pliku testu (skraca tylko ogon shardu 2), najdłuższe pliki najpierw (ADR-0109 odrzucił).
