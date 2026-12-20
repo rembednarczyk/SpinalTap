@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TrafficRoute } from "../src/content/traffic";
 import { polylineLength } from "../src/content/lublin/roads";
-import { bendSide, routeSignal, signalReach, trafficSignal } from "../src/systems/traffic-signal";
+import { type NextBend, bendSide, nextBend, routeSignal, signalReach, trafficSignal } from "../src/systems/traffic-signal";
 import type { VehiclePlan } from "../src/world/traffic";
 
 /**
@@ -109,5 +109,45 @@ describe("the signal of a car this step (ADR-0134 stage 3)", () => {
     expect(trafficSignal({ ...at, lane: LEFT, pullOver: 0.1 })).toBe(-1);
     expect(trafficSignal({ ...at, lane: LEFT, pullOver: 0.3 })).toBe(1);
     expect(trafficSignal({ ...at, wreck: true })).toBe(0);
+  });
+});
+
+describe("the next bend kept on the car (ADR-0134 stage 3)", () => {
+  const two = lane([[0, 0], [0, 100], [0, 120], [60, 120]], { arcs: [[95, 105], [115, 125]] });
+  it("is found once on the stretch before a bend and read after, found again past its end, backwards and on another lane", () => {
+    const first = nextBend(two, 10, null);
+    expect([first.from, first.to, first.bend?.a]).toEqual([-Infinity, 105, 95]);
+    // Read, not found again, over its stretch up to the bend's end.
+    for (const s of [0, 50, 94.9, 104.99]) expect(nextBend(two, s, first), `${s}`).toBe(first);
+    const second = nextBend(two, 105, first);
+    expect([second.from, second.to, second.bend?.a]).toEqual([105, 125, 115]);
+    const past = nextBend(two, 125, second);
+    expect([past.from, past.to, past.bend]).toEqual([125, Infinity, null]);
+    expect(nextBend(two, 1000, past)).toBe(past);
+    // Back on the lane's start (a ring, a resync): the first bend again.
+    expect(nextBend(two, 3, past).bend).toBe(first.bend);
+    // The same lane brought again by a tile is a new object: found on it.
+    const again = { ...two };
+    expect(nextBend(again, 50, first).lane).toBe(again);
+  });
+
+  it("holds over a bend inside a longer one only where the longer one is still ahead", () => {
+    // A turn round inside a junction's arc: the arc 90-130 first, the turn 100-110, then the arc 140-150.
+    const nested = lane([[0, 0], [0, 200]], { arcs: [[90, 130], [140, 150]], turns: [[100, 110]] });
+    const last = nextBend(nested, 131, null);
+    expect([last.from, last.to, last.bend?.a]).toEqual([130, 150, 140]);
+    // 120 m is short of the arc's end (130 m), not only of the turn's (110 m): the arc again.
+    expect(nextBend(nested, 120, last).bend?.a).toBe(90);
+  });
+
+  it("gives every step of a drive over the lane, forwards and back, the signal found afresh", () => {
+    for (const [lanes, v] of [[two, 5], [RIGHT, 14], [LEFT, 4]] as const) {
+      let kept: NextBend | null = null;
+      const steps = [...Array.from({ length: 300 }, (_, i) => i * 0.5), ...Array.from({ length: 300 }, (_, i) => 150 - i * 0.5)];
+      for (const s of steps) {
+        kept = nextBend(lanes, s, kept);
+        expect(trafficSignal({ lane: lanes, plan: PLAN, s, v, pullOver: null, clock: { seconds: 0 }, wreck: false, timetabled: true, next: kept }), `${s}`).toBe(routeSignal(lanes, s, v));
+      }
+    }
   });
 });

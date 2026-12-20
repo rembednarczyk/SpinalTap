@@ -75,17 +75,40 @@ export const bendsOf = (lane: TrafficRoute): readonly Bend[] => {
 export const signalReach = (v: number): number => Math.max(SIGNAL_AHEAD, SIGNAL_TIME * Math.max(0, v));
 
 /**
+ * A car's next bend, found as it comes onto the stretch before it and only read every step after (`nextBend`): the
+ * lane it was found on (a lane a tile brings again is a new object, found again), the arc lengths `[from, to)` it holds
+ * for (from the farthest end of the bends before it to its own end) and the bend, null past the lane's last one.
+ */
+export interface NextBend {
+  readonly lane: TrafficRoute;
+  readonly from: number;
+  readonly to: number;
+  readonly bend: Bend | null;
+}
+
+/**
+ * The first bend of `lane` in order of start not yet left at arc length `s` (its end past `s`): `known` when it holds
+ * there, else found again (another lane, the stretch left forwards, or backwards on a ring's start or a resync).
+ */
+export const nextBend = (lane: TrafficRoute, s: number, known: NextBend | null): NextBend => {
+  if (known !== null && known.lane === lane && s >= known.from && s < known.to) return known;
+  let from = -Infinity;
+  for (const bend of bendsOf(lane)) {
+    if (bend.b > s) return { lane, from, to: bend.b, bend };
+    from = Math.max(from, bend.b);
+  }
+  return { lane, from, to: Infinity, bend: null };
+};
+
+/** The indicators `next` gives at arc length `s` at `v` m/s: its bend's side once within `signalReach`, none before. */
+export const bendSignal = (next: NextBend, s: number, v: number): TurnSignal =>
+  next.bend !== null && next.bend.a - s <= signalReach(v) ? next.bend.side : 0;
+
+/**
  * The indicators for a car at arc length `s` of `lane` at `v` m/s: those of the bend it is in, or of the next one when
  * it is within `signalReach`; none past its last bend or before a straight one.
  */
-export const routeSignal = (lane: TrafficRoute, s: number, v: number): TurnSignal => {
-  const reach = signalReach(v);
-  for (const bend of bendsOf(lane)) {
-    if (bend.b <= s) continue;
-    return bend.a - s <= reach ? bend.side : 0;
-  }
-  return 0;
-};
+export const routeSignal = (lane: TrafficRoute, s: number, v: number): TurnSignal => bendSignal(nextBend(lane, s, null), s, v);
 
 /**
  * Whether a trolleybus of `plan` at arc length `s` of `lane` pulls away from a stop (art. 17): at most `PULL_AWAY_OUT`
@@ -113,6 +136,8 @@ export interface SignalInput {
   readonly wreck: boolean;
   /** On its own timetable (not a guest on another's lane, not a patrol): only then does it dwell at a stop. */
   readonly timetabled: boolean;
+  /** Its next bend as `nextBend` keeps it on the car (found here when absent). */
+  readonly next?: NextBend;
 }
 
 /** The car's signal: pulled over for a siren the right, pulling away from a stop the left, else its way's next bend. */
@@ -120,5 +145,5 @@ export const trafficSignal = (i: SignalInput): TurnSignal => {
   if (i.wreck) return 0;
   if (i.pullOver !== null && i.pullOver > PULL_OVER_SIGNAL) return 1;
   if (i.timetabled && i.lane.stops.length > 0 && pullsAway(i.lane, i.plan, i.s, i.clock)) return -1;
-  return routeSignal(i.lane, i.s, i.v);
+  return bendSignal(i.next ?? nextBend(i.lane, i.s, null), i.s, i.v);
 };

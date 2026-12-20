@@ -8,7 +8,7 @@ import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import { giveWayToSirens } from "./traffic-siren";
 import { roundWithin } from "./traffic-aside";
-import { trafficSignal } from "./traffic-signal";
+import { nextBend, trafficSignal } from "./traffic-signal";
 import { type Ahead, type WreckRules, isWreck, wreckBefore, wreckInWay } from "./traffic-wrecks";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -113,7 +113,7 @@ const vehicleEntity = (ctx: SimContext, plan: VehiclePlan, id: EntityId, s: numb
     pitch: 0,
     view: { kind: "vehicle", model: plan.model, tint: plan.tint },
     velocity: { x: pose.tx * plan.speed, y: 0, z: pose.tz * plan.speed },
-    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null, damage: 0 },
+    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null, damage: 0, signal: 0, bend: null },
   };
 };
 
@@ -759,8 +759,10 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   v.velocity = { x: (next.x - v.position.x) / ctx.dt, y: 0, z: (next.z - v.position.z) / ctx.dt };
   v.position = { x: next.x, y, z: next.z };
   v.yaw = next.yaw;
-  // Its indicators for the picture (ADR-0134 stage 3): read off where it is now, the drive does not read them.
-  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: !st.guest && !st.patrol });
+  // Its indicators for the picture (ADR-0134 stage 3): read off where it is now, the drive does not read them. Its next
+  // bend is found once as it comes onto the stretch before it, then only read (a search every step cost the traffic).
+  st.bend = nextBend(on, st.s, st.bend ?? null);
+  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: !st.guest && !st.patrol, next: st.bend });
   if (player) pushOut(player, v, ctx.session.driving !== null);
   for (const b of ahead.near) pushOut(b, v);
 };
