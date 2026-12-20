@@ -1,0 +1,20 @@
+{
+  "opis": "G-1776: progi rzędu radiowozów za autem ruchu (rowPlace) z obu stron: auta ruchu (stoi, kierunek, okno 33 m) i jednostki (66 m tylko za autem ruchu, bez niego 33 m)",
+  "testy": ["packages/sim/test/police-row.test.ts", "packages/sim/test/police-siren.test.ts"],
+  "mutacje": [
+    { "nazwa": "v>4 (jadące w rzędzie)", "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "const a = c.v > 0 ? null", "zamiana": "const a = c.v > 4 ? null", "oczekiwanie": "pada" },
+    { "nazwa": "ROW_ALONG 2 (żadne)", "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "export const ROW_ALONG = 0.7;", "zamiana": "export const ROW_ALONG = 2;", "oczekiwanie": "pada" },
+    { "nazwa": "ROW_ALONG -2 (dowolny kierunek)", "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "export const ROW_ALONG = 0.7;", "zamiana": "export const ROW_ALONG = -2;", "oczekiwanie": "pada" },
+    { "nazwa": "okno aut ruchu x3", "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "inRow(c.x, c.z, ROW_REACH, c.yaw)", "zamiana": "inRow(c.x, c.z, 3 * ROW_REACH, c.yaw)", "oczekiwanie": "pada" },
+    { "nazwa": "okno jednostek za autem 33 m (jak przed poprawką)", "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "const LED_REACH = 2 * ROW_REACH;", "zamiana": "const LED_REACH = ROW_REACH;", "oczekiwanie": "pada" },
+    { "nazwa": "okno jednostek za autem 198 m (UNITS_REACH x6 weryfikatora)", "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "const LED_REACH = 2 * ROW_REACH;", "zamiana": "const LED_REACH = 6 * ROW_REACH;", "oczekiwanie": "pada" },
+    { "nazwa": "okno 66 m bez auta ruchu", "plik": "packages/sim/src/world/police-row.ts",
+      "tekst": "const reach = at === Infinity ? ROW_REACH : LED_REACH;", "zamiana": "const reach = LED_REACH;", "oczekiwanie": "pada" }
+  ]
+}
