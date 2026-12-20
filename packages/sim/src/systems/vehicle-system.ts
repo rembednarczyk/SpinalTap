@@ -395,11 +395,12 @@ export const createVehicleSystem = (): System => {
         // A patrol car on a call is driven by its driver's controls (ADR-0116 stage 5a); one left standing by nobody.
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), ctx.dt);
         catchFallen(ctx, e.car);
+        const before = { ...e.car.vel };
         const wall = collideSolids(ctx, e.car);
-        // A hit into a parked car is shared by the two bodies' masses (ADR-0130 §4): the car's share, null for a wall.
-        const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, wall) : null;
-        // Hers, it is vandalism before witnesses (ADR-0130 §6).
-        if (mine && parked) parkedCrashDeed(ctx, parked, wall);
+        // A hit into a parked car is shared by the two bodies' masses (ADR-0130 §4): the car's energy, null for a wall.
+        const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, { wall, before, past: HIT_SPEED }) : null;
+        // Hers at the speed she hit it with, it is vandalism before witnesses (ADR-0130 §6; wedged, G-1750).
+        if (mine && parked) parkedCrashDeed(ctx, parked, parked.speed);
         const closing = { ...e.car.vel };
         const traffic = collideTraffic(ctx, e.car, e.id);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
