@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WEAPON_CATALOG, type Vec3 } from "@seki/core";
-import { MELEE_REST, SIM_DT, type Simulation, gangerEntity, startSwing, type Entity } from "../src";
-import { MELEE_REST_JITTER } from "../src/systems/ai/ganger-fight";
+import { SIM_DT, type Simulation, gangerEntity, startSwing, type Entity } from "../src";
 import { FIST_REACH } from "../src/world/bare-fists";
 import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
 import { stallholder } from "./takedown-scenes";
@@ -15,6 +14,9 @@ import { stallholder } from "./takedown-scenes";
 const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT - 1e-9);
 const FISTS = WEAPON_CATALOG.fists.melee;
 const NPC = 4000;
+/** A brawler's rest after a blow (s), plus up to `REST_JITTER`: the numbers of ADR-0019, written out so a change to them shows. */
+const REST = 0.45;
+const REST_JITTER = 0.4;
 
 type Hit = { sourceId: number; targetId: number; amount: number };
 type Blocked = { attackerId: number; defenderId: number; parried: boolean };
@@ -157,7 +159,7 @@ describe("NPCs in a fist fight (ADR-0125 stage 4a)", () => {
     expect(swings.filter((s) => s.entityId === NPC)).toHaveLength(count);
   });
 
-  it("a gunner gone dry rests between its punches as a brawler between swings (MELEE_REST and up to MELEE_REST_JITTER)", () => {
+  it("a gunner gone dry rests between its punches as a brawler between swings (0.45 s and up to 0.4 s more)", () => {
     const sim = fistsUp();
     const g = dryGunner(sim, 1.1);
     const starts: { tick: number; strike: number }[] = [];
@@ -174,12 +176,12 @@ describe("NPCs in a fist fight (ADR-0125 stage 4a)", () => {
     expect(starts.length).toBe(6);
     const rests = starts.slice(1).map((s, i) => (s.tick - starts[i]!.tick) * SIM_DT - FISTS.npcWindup - FISTS.combo[starts[i]!.strike]!.recovery);
     for (const r of rests) {
-      expect(r).toBeGreaterThanOrEqual(MELEE_REST - 2 * SIM_DT);
-      expect(r).toBeLessThanOrEqual(MELEE_REST + MELEE_REST_JITTER + 2 * SIM_DT);
+      expect(r).toBeGreaterThanOrEqual(REST - 2 * SIM_DT);
+      expect(r).toBeLessThanOrEqual(REST + REST_JITTER + 2 * SIM_DT);
     }
-    // The jitter spreads the rests: the shortest well under half of it, the longest past it.
-    expect(Math.min(...rests) - MELEE_REST).toBeLessThan(MELEE_REST_JITTER / 2);
-    expect(Math.max(...rests) - MELEE_REST).toBeGreaterThan(MELEE_REST_JITTER / 3);
+    // The jitter spreads the rests: the shortest under half of it, the longest past half of it.
+    expect(Math.min(...rests) - REST).toBeLessThan(REST_JITTER / 2);
+    expect(Math.max(...rests) - REST).toBeGreaterThan(REST_JITTER / 2 + 2 * SIM_DT);
   });
 
   it("a blow she steps out of before it lands, or one with a wall between, hits nothing", () => {
