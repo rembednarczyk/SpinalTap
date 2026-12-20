@@ -313,6 +313,48 @@
         "packages/sim/test/traffic-signal.test.ts",
         "packages/sim/test/traffic-signal-drive.test.ts"
       ]
+    },
+    {
+      "nazwa": "STEP 1 -> 0.5 (krok próbkowania obrotu, nie próg: gęstsze próbki, ten sam obrót)",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "const STEP = 1;",
+      "zamiana": "const STEP = 0.5;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "STEP 1 -> 3 (krok próbkowania obrotu, nie próg: nawrót pasa ma ok. 8 m, próbki co 3 m dają ten sam obrót)",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "const STEP = 1;",
+      "zamiana": "const STEP = 3;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "INDICATOR_SIZE 0.55 -> 0.275 (wielkość poświaty, wygląd, nie próg)",
+      "plik": "packages/engine/src/renderer/vehicle-indicators.ts",
+      "tekst": "export const INDICATOR_SIZE = 0.55;",
+      "zamiana": "export const INDICATOR_SIZE = 0.275;",
+      "testy": [
+        "packages/engine/test/turn-signal-lamps.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "INDICATOR_SIZE 0.55 -> 1.65 (wielkość poświaty, wygląd, nie próg)",
+      "plik": "packages/engine/src/renderer/vehicle-indicators.ts",
+      "tekst": "export const INDICATOR_SIZE = 0.55;",
+      "zamiana": "export const INDICATOR_SIZE = 1.65;",
+      "testy": [
+        "packages/engine/test/turn-signal-lamps.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
     }
   ]
 }
