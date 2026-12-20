@@ -5438,6 +5438,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: tools/orto
 
+### G-1786 Patrol wjeżdżający w stojące auto graczki daje jej policeAssault
+- Ważność: S3 · Zasięg: lokalny
+- Opis: rammedPolice (police-ram.ts) liczy prędkość względną razem z prędkością patrolu, więc patrol 40 km/h w stojące auto graczki (jej prędkość 0) daje policeAssault, wbrew komentarzowi „a patrol driving into her is none”. Potwierdzone testem autora ADR-0130 E6; poprawka: jej własna prędkość wzdłuż normalnej (TrafficHit.own) powyżej RAM_SPEED, jak w crash-deeds.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: sim
+
+### G-1787 Patrol rozbity na wrak samymi słabymi uderzeniami nie daje −5 u Tessen
+- Ważność: S4 · Zasięg: lokalny
+- Opis: ADR-0130 E6: police-car-wrecked liczy się tylko z uderzenia powyżej RAM_SPEED, które robi wrak; seria uderzeń poniżej 4 m/s rozbija patrol bez kary. Zgłosił autor E6.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1788 Patrol z tym samym id po zniknięciu wraku daje drugie −5 przy ponownym rozbiciu
+- Ważność: S4 · Zasięg: lokalny
+- Opis: ADR-0130 E6: wrak znika poza wzrokiem, patrol wraca z rozkładu z tym samym id i cały; jego ponowne rozbicie daje drugie −5. Odwrotnie przy wandalizmie: cywilne auto z tym samym id nie daje drugiego czynu (ryzyko w ADR-0130). Zgłosił autor E6.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
