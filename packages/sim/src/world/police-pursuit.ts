@@ -59,7 +59,7 @@ export const aimAt = (her: Flat, vel: Flat, from: Flat, speed: number, rank: num
 };
 
 /** Does the lane at `q` run along `heading`? */
-const runs = (q: LanePoint, heading: Flat): boolean => {
+export const runs = (q: LanePoint, heading: Flat): boolean => {
   const r = TRAFFIC_ROUTES[q.route]!;
   const [a, b] = [pointAt(r.points, q.s), pointAt(r.points, Math.min(r.length, q.s + 1))];
   return (b.x - a.x) * heading.x + (b.z - a.z) * heading.z > 0;

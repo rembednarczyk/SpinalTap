@@ -124,9 +124,9 @@ describe("tail lights read off the motion", () => {
 
   it("G-1773: a street car braking in its own time lights them, slowed or not, and one without an own speed reads its speed", () => {
     new StreetCar(14).run(1, 0).run(0.4, -1.5).run(3, -1.5, 1, on);
-    // Slowed to 0.6 its braking reads over the real seconds: 1.8 m/s² of its own time is 1.08 a real second, 1.5 is 0.9.
+    // Slowed to 0.6 its braking reads over its own time (G-1790): 1.5 m/s² of it lights them as unslowed (0.9 a real second).
     new StreetCar(14).run(1, 0).run(0.5, 0, 0.6).run(1.5, -1.8, 0.6).run(1, -1.8, 0.6, on);
-    new StreetCar(14).run(1, 0).run(0.5, 0, 0.6).run(4, -1.5, 0.6, out);
+    new StreetCar(14).run(1, 0).run(0.5, 0, 0.6).run(0.7, -1.5, 0.6).run(3, -1.5, 0.6, on);
     // The traffic's hard braking (BRAKE 6) to a stand, slowed: lit, and held standing.
     new StreetCar(10).run(1, 0).run(0.5, 0, 0.6).run(0.4, -6, 0.6).run(5, -6, 0.6, on);
     // No `ownSpeed` (not the street's traffic): its `speed`, cruising and braking.
@@ -143,6 +143,78 @@ describe("tail lights read off the motion", () => {
     // Braked down to 0.2 m/s and creeping on at it: standing, so lit on every frame, slowed (seen at 0.12) or not.
     new StreetCar(6).run(1, 0, 0.6).run(4, -3, 0.6, undefined, 0.2).run(4, 0, 0.6, on, 0.2);
     new StreetCar(6).run(1, 0).run(3, -3, 1, undefined, 0.2).run(4, 0, 1, on, 0.2);
+  });
+
+  /*
+   * G-1790: a street car's braking reads over its own time, its clock's pace the scanner's 0.6, the overdrive's 0.3, the
+   * hurry's 1.3 or 1. Each of the thresholds on its speed's change and SMOOTH from both sides, in its own seconds (`own`).
+   */
+  const PACES = [0.6, 0.3, 1.3, 1] as const;
+  /** `seconds` of its own time at `accel` m/s² of it, its clock at `pace`. */
+  const own = (car: StreetCar, seconds: number, accel: number, pace: number, each?: (lit: boolean) => void, floor = 0): StreetCar =>
+    car.run(seconds / pace, accel, pace, each, floor);
+
+  it("G-1790: BRAKE_DECEL (1 m/s²) in its own time at every pace: braking at 1.2 lights the stops, at 0.8 it does not", () => {
+    for (const pace of PACES) {
+      own(own(own(new StreetCar(14), 1, 0, pace), 1, -1.2, pace), 2, -1.2, pace, on);
+      own(own(new StreetCar(14), 1, 0, pace), 4, -0.8, pace, out);
+    }
+  });
+
+  it("G-1790: BRAKE_RELEASE (0.5 m/s²) in its own time at every pace: lit, easing off to 0.6 keeps them, to 0.4 puts them out", () => {
+    for (const pace of PACES) {
+      const braked = (): StreetCar => own(own(new StreetCar(14), 1, 0, pace), 1, -3, pace, undefined);
+      expect(braked().lit).toBe(true);
+      own(braked(), 3, -0.6, pace, on);
+      own(own(braked(), 1, -0.4, pace), 2, -0.4, pace, out);
+    }
+  });
+
+  it("G-1790: PULL_AWAY (0.2 m/s²) in its own time at every pace: standing lit, pulling away at 0.3 puts them out before 0.3 m/s, at 0.15 not", () => {
+    for (const pace of PACES) {
+      // Braked to a stand and standing (its own speed 0: the pace it was seen at kept), then 0.7 s on: 0.21 m/s, not past STANDING.
+      const stood = (): StreetCar => own(own(own(new StreetCar(6), 1, 0, pace), 3, -3, pace), 1, 0, pace, on);
+      expect(own(stood(), 0.7, 0.3, pace).lit).toBe(false);
+      own(stood(), 1.5, 0.15, pace, on);
+    }
+  });
+
+  it("G-1790: SMOOTH (0.12 s) in its own time at every pace: braking at 3 m/s² lights the stops after 0.1 s of it and by 0.3 s", () => {
+    for (const pace of PACES) {
+      const car = own(new StreetCar(14), 1, 0, pace);
+      let frames = 0;
+      while (!car.lit && frames < 600) {
+        own(car, FRAME * pace, -3, pace);
+        frames++;
+      }
+      expect(frames * FRAME * pace).toBeGreaterThan(0.1);
+      expect(frames * FRAME * pace).toBeLessThan(0.3);
+    }
+  });
+
+  it("G-1790: reads the pace off the street's driving cars, not off one moving by more than its own speed, nor for a car of no street's clock", () => {
+    // Slowed to 0.6: two cars cruising at 12 m/s of their own time, a third braking at 1.5 of it, 40 m on in one step at 2 s;
+    // and a car of no street's clock (no `ownSpeed`: hers) easing off at 0.8 m/s² of real time, its own.
+    const lights = new TailLights();
+    const cars = [
+      { id: 1, v: 12, at: 0, accel: 0, pace: 0.6 },
+      { id: 2, v: 12, at: 50, accel: 0, pace: 0.6 },
+      { id: 3, v: 14, at: 100, accel: -1.5, pace: 0.6 },
+      { id: 4, v: 14, at: 150, accel: -0.8, pace: 1 },
+    ];
+    for (let i = 0; i < Math.round(3 / FRAME); i++) {
+      for (const c of cars) {
+        c.v += c.accel * FRAME * c.pace;
+        const was = c.at;
+        c.at += c.v * FRAME * c.pace + (c.id === 3 && i === Math.round(2 / FRAME) ? 40 : 0);
+        const position = { x: Math.sin(YAW) * c.at, y: 0, z: Math.cos(YAW) * c.at };
+        lights.see(c.id, { position, yaw: YAW, pitch: 0, speed: (c.at - was) / FRAME, ...(c.id === 4 ? {} : { ownSpeed: c.v }) });
+      }
+      lights.step(FRAME);
+      if (i > Math.round(1 / FRAME)) on(lights.rear(3, 0).tail === 1);
+      out(lights.rear(1, 0).tail === 1);
+      out(lights.rear(4, 0).tail === 1);
+    }
   });
 
   it("G-1773: a speed seen at the world's time scale lights the stops briefly as the scanner slows the world, and again once it has caught up", () => {

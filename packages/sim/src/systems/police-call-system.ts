@@ -27,6 +27,7 @@ import { securityKey } from "../world/reinforcements";
 import { tessenHuntCars } from "../world/tessen-squad";
 import { SEPARATION, SIDE_SEPARATION, afterHerCar, backReach, crewToHer, wayFrom } from "../world/police-pursuit";
 import { forgetPit, stepPit } from "../world/police-pit";
+import { stepApproach } from "../world/police-pit-approach";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -425,8 +426,8 @@ export const policeCallSystem: System = {
     const dt = ctx.dt * worldTimeScale(ctx);
     for (const u of [...d.units].sort((a, b) => a.id - b.id)) {
       stepUnit(ctx, player, u, dt);
-      // Level 3 after her car: its bumper into her rear corner (stage 6e).
-      stepPit(ctx, u);
+      // Level 3 after her car: its bumper into her rear corner (stage 6e), drawn up to it first (stage 6f).
+      if (stepPit(ctx, u) === "free") stepApproach(ctx, u);
     }
   },
 };
