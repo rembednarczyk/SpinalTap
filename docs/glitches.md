@@ -3061,13 +3061,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 459,25 a4 100 wrap i 444,25 a4 70 forward (sonda r2 G-1223): spadek najwyżej 0,5 m na próbkę toru, bez odcinka toru w bryle
 
-### G-1261 Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego: scalanie bierze raport blob z pierwszej próby
-- Ważność: S3 · Zasięg: .github/workflows/ci.yml, zadanie checks (download-artifact pattern blob-*), run 48955701828 #1646
-- Opis: Unit tests (4) padło na czasie w próbie 1 (vehicle-high-centred 20,5/21,2 s), ponowienie nieudanych zadań przeszło (10,4/9,8 s, 337 plików zielonych), a zadanie Typecheck, lint, architecture, unit tests po ponowieniu znów pokazało 2 porażki z tego samego pliku (Per blob 961 s, jak w próbie 1). Jedyne dozwolone ponowienie nie może więc zazielenić PR-u; potrzebny nowy commit.
-- Status: w PR #1976 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone
-- Pakiet właściciela: infra
-- Test przyjęcia: ponowienie nieudanej części w CI daje zadanie zbiorcze zgodne z wynikiem ponowionej części (np. nazwa artefaktu z run_attempt albo overwrite)
-
 ### G-1264 Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - Ważność: S4 · Zasięg: 247 odciętych obszarów siatki marszu, 26 o powierzchni co najmniej 400 m²
 - Opis: Kurator k1657 (12.12): poza dwoma głównymi obszarami (zachód x −200..1122 i Nabrzeże x 2300..2700) siatka marszu ma odcięte obszary, np. pas zachodniego Nabrzeża x 2300..2384, z 60..262 (10 300 m²), podwórza (727; −8) 2896 m² i (291; −233) 2004 m². GPS nie wyznaczy do nich trasy pieszo. Do audytu bram i dróg. Propozycja kontroli skanu walk-pocket: obszar co najmniej 400 m² poza dwoma głównymi, klucz komórka środka, baza 24. Lista: scratchpad topo-k1657-comps.out (poza repo).
