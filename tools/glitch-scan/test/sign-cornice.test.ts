@@ -62,6 +62,24 @@ describe("a sign's plate in a trim band (sign-in-cornice, G-191)", () => {
     it("finds none 0.5 cm behind its face", () => {
       expect(found(plate(0.115, 3.35), [course])).toEqual([]);
     });
+
+    describe("broken round a plate (TrimBand.gaps, G-1668)", () => {
+      // The street wall's edge on the band's face runs from x = -0.12, so x 3..5 is u 3.12..5.12 along it.
+      const broken: TrimShell = { ...course, bands: [{ ...course.bands[0]!, gaps: [{ edge: 0, from: 3.12, to: 5.12 }] }] };
+      /** A plate 20 cm wide across the band, 6 cm off the wall, from x0. */
+      const strip = (x0: number) => found(neon(x0 + 0.1, 3.3, -0.06, 0.2, 0.4), [broken]);
+
+      it("finds none in the gap, up to its ends", () => {
+        expect(strip(3.02)).toEqual([]);
+        expect(strip(4)).toEqual([]);
+        expect(strip(4.78)).toEqual([]);
+      });
+
+      it("finds a plate 5 cm past either end of the gap", () => {
+        expect(strip(5.05).map((h) => h.building)).toEqual(["house"]);
+        expect(strip(2.75).map((h) => h.building)).toEqual(["house"]);
+      });
+    });
   });
 
   it("leaves a plate's stretch in a building's outline to the checks by the walls", () => {
