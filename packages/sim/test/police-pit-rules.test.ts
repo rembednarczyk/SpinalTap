@@ -1,6 +1,6 @@
 import { bodySpec, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { PIT_CLEAR, PIT_EVERY, PIT_STEER, atHerCorner, bumperBy, pitFlag, pitInput, pitLane, pitOf, pitPhase, pitSpeed, rearAxleOf, walkerAhead } from "../src/world/police-pit";
+import { PIT_EVERY, PIT_STEER, atHerCorner, bumperBy, pitFlag, pitInput, pitLane, pitOf, pitPhase, pitSpeed, rearAxleOf, walkerAhead } from "../src/world/police-pit";
 import { v3 } from "../src/world/vehicle/frame";
 import { newCar, type CarState } from "../src/world/vehicle/state";
 
@@ -53,14 +53,14 @@ describe("the PIT's rules (ADR-0116 stage 6e)", () => {
   it("the road before her: 30 m past her front bumper, as wide as she is long; nobody on foot on it", () => {
     const front = HER.z;
     const on = (s: number, w = 0): boolean => walkerAhead(her(), [{ x: w, z: s }]);
-    expect([front + PIT_CLEAR - 0.1, front + PIT_CLEAR + 0.1].map((s) => on(s))).toEqual([true, false]);
+    expect([front + 29.9, front + 30.1].map((s) => on(s))).toEqual([true, false]);
     expect([HER.z - 0.05, HER.z + 0.05].map((w) => on(10, w))).toEqual([true, false]);
     expect([HER.z - 0.05, HER.z + 0.05].map((w) => on(10, -w))).toEqual([true, false]);
     // Beside her too (her turned body sweeps it), not behind her.
     expect([-front + 0.1, -front - 0.1].map((s) => on(s, 1.5))).toEqual([true, false]);
     // The walls' outline: the same road.
     const lane = pitLane(her());
-    expect(Math.max(...lane.map((p) => p.z))).toBeCloseTo(front + PIT_CLEAR, 9);
+    expect(Math.max(...lane.map((p) => p.z))).toBeCloseTo(front + 30, 9);
     expect(Math.min(...lane.map((p) => p.z))).toBeCloseTo(-front, 9);
     expect(Math.max(...lane.map((p) => p.x))).toBeCloseTo(HER.z, 9);
   });

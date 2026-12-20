@@ -2,7 +2,7 @@ import { type DomainEvents, bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { ground } from "../src";
 import { BODY } from "../src/world/factory";
-import { PIT_CLEAR, PIT_PREFIX, pitFlag } from "../src/world/police-pit";
+import { PIT_PREFIX, pitFlag } from "../src/world/police-pit";
 import { HER_S, pitScene } from "./police-pit-scene";
 import { collect } from "./helpers";
 
@@ -89,8 +89,8 @@ describe("Tessen's PIT (ADR-0116 stage 6e)", () => {
       s.step();
       return pits(s.sim.domain.flags);
     };
-    expect(pitWith(PIT_CLEAR - 0.2)).toEqual([]);
-    expect(pitWith(PIT_CLEAR + 0.2)).toHaveLength(1);
+    expect(pitWith(30 - 0.2)).toEqual([]);
+    expect(pitWith(30 + 0.2)).toHaveLength(1);
   });
 
   it("once in 20 s: a PIT 19.9 s ago keeps it off; 20.1 s ago, it starts another", () => {

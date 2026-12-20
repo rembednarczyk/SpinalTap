@@ -1,6 +1,6 @@
 import { CRASH_SPEC, bodySpec, crashShares } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { type PairCar, PAIR_BOUNCE, PAIR_FRICTION, collideCars } from "../src/world/vehicle/car-pair";
+import { type PairCar, collideCars } from "../src/world/vehicle/car-pair";
 import { newCar, type CarState } from "../src/world/vehicle/state";
 import { v3 } from "../src/world/vehicle/frame";
 
@@ -31,7 +31,8 @@ describe("car into car (ADR-0116 stage 6e, step 0)", () => {
     const hits = pair(a, b);
     const after = momentum([a, b]);
     expect(after.z).toBeCloseTo(before.z, 6);
-    expect(b.vel.z - a.vel.z).toBeCloseTo(PAIR_BOUNCE * 20, 6);
+    // Restitution 0.35 (PodRcr's).
+    expect(b.vel.z - a.vel.z).toBeCloseTo(0.35 * 20, 6);
     // Moved apart, half each.
     expect(b.pos.z - a.pos.z).toBeCloseTo(2 * half, 6);
     // Each takes half of the crash's energy at 20 m/s.
@@ -79,10 +80,11 @@ describe("car into car (ADR-0116 stage 6e, step 0)", () => {
     };
     const fast = slide(10);
     expect(fast.across).toBeLessThan(0);
-    expect(fast.past / fast.across).toBeCloseTo(PAIR_FRICTION, 6);
+    // Coulomb's 0.3 (PodRcr's).
+    expect(fast.past / fast.across).toBeCloseTo(0.3, 6);
     // Barely sliding, it stops the slide of the point of contact, under the limit.
     const slow = slide(0.05);
-    expect(Math.abs(slow.past / slow.across)).toBeLessThan(PAIR_FRICTION);
+    expect(Math.abs(slow.past / slow.across)).toBeLessThan(0.3);
   });
 
   it("parting, or one over the other, they take no impulse", () => {
