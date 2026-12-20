@@ -40,7 +40,7 @@ const putHer = (s: BlockScene, at: number, route = s.route): void => {
 /** Steps until the block stands (the unit past `respond` at it, its crew out), `most` s at most: when it was set, how far before her, and when it stood. */
 const untilStands = (s: BlockScene, most = 20) => {
   const u = blockerOf(s);
-  let [set, ahead, sight, stood, before, posts] = [-1, 0, 0, -1, 0, false];
+  let [set, ahead, sight, stood, before, posts, square, out] = [-1, 0, 0, -1, 0, false, -1, -1];
   for (let i = 0; i < most * 60 && stood < 0; i++) {
     s.step();
     const b = blockOf(s.sim.domain.flags, u.id);
@@ -48,6 +48,9 @@ const untilStands = (s: BlockScene, most = 20) => {
       const p = laneAt(b);
       [set, ahead, sight] = [i / 60, b.s - herS(s), Math.hypot(p.x - s.her.car.pos.x, p.z - s.her.car.pos.z)];
     }
+    const body = s.body(u);
+    if (b && body && u.stage === "arrive" && square < 0 && Math.abs(offAcross(body.yaw, laneAt(b))) <= SQUARE) square = i / 60;
+    if (b && u.stage === "dismount" && out < 0) out = i / 60;
     // Its crew's posts as they get out: behind the car from her (farther along her lane than the car's middle).
     if (b && u.stage === "dismount" && u.crew.length === 2 && !posts) {
       const p = laneAt(b);
@@ -58,7 +61,7 @@ const untilStands = (s: BlockScene, most = 20) => {
     }
     if (b && u.stage === "engage" && u.crew.length === 2) [stood, before] = [i / 60, b.s - herS(s)];
   }
-  return { set, ahead, sight, stood, before, posts };
+  return { set, ahead, sight, stood, before, posts, wait: out - square };
 };
 
 describe("Tessen's road block (ADR-0116 stage 6g)", () => {
@@ -130,6 +133,17 @@ describe("Tessen's road block (ADR-0116 stage 6g)", () => {
     expect(s.blocks()).toEqual([]);
     const now = u.path.points[u.path.points.length - 1]!;
     expect(Math.hypot(now[0] - end[0], now[1] - end[1])).toBeGreaterThan(50);
+  });
+
+  it("she gets there before it: the block is given up and it takes the hunt's way after her car", () => {
+    const s = blockScene(BLOCK_STRAIGHTS[0]!);
+    for (let i = 0; i < 90; i++) s.step();
+    const u = blockerOf(s);
+    const b = blockOf(s.sim.domain.flags, u.id)!;
+    expect(u.stage).toBe("respond");
+    putHer(s, b.s - 5);
+    for (let i = 0; i < 61; i++) s.step();
+    expect(s.blocks()).toEqual([]);
   });
 
   it("a save on its way to the block and at it loads into the same block", () => {

@@ -180,7 +180,7 @@ export const stepBlock = (ctx: SimContext, u: PoliceUnit, here: Flat, seen: (p: 
   if (mine) {
     // Her lane the block's, short of it.
     const on = her?.lanes.find((q) => q.route === mine.route && q.s < mine.s);
-    if (replan && !(her && on && (u.stage !== "respond" || beforeHer(costLeft(u), mine.s - on.s, her.speed)))) {
+    if (replan && !(her && on && beforeHer(costLeft(u), mine.s - on.s, her.speed))) {
       lowerFlag(ctx, mine.flag);
       return null;
     }
