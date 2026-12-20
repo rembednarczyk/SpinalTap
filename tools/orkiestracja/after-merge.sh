@@ -43,24 +43,21 @@ set -euo pipefail
 # ADR-0122 P11: --help before any work.
 case " $* " in *" --help "*)
   cat <<'POMOC'
-Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
+Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main, tablica, main-check (P24).
 Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
   [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
   [--no-main-check] <PR> [<worktree>...] [G-NNN...]
 Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
   „Naprawia:”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
   ORKIESTRACJA_STOPKA); --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
-Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
-  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach, z --board (w trybie nocnym
-  sam, chyba że --no-board) zapisy tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr,
-  --refresh=<lista>: main do PR-ów z listy (pnpm handoff). Na końcu linia pnpm main-check <sha scalenia>
-  (testy powiązane plików pakietów na main w osobnym worktree; --no-main-check wyłącza, --dry-run: komenda).
-  --dry-run zmienia tylko to, co merge-pr --dry-run.
+Wyjście: do 10 linii: merge-pr, rejestr („<sha> G-<n>”), noc (gdy włączona), z --journal dziennik (pnpm state),
+  otwarte PR-y o wspólnych plikach, z --board (w nocy sam, chyba że --no-board) batch tablicy, na końcu pnpm
+  main-check <sha scalenia> (--no-main-check wyłącza). --refresh: main do PR-a przy kodzie 4 merge-pr,
+  --refresh=<lista>: main do PR-ów z listy (pnpm handoff). --dry-run zmienia tylko to, co merge-pr --dry-run.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
-  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija wstrzymane), 11 zaległy
-  status: po krokach rejestr ma wpisy „w PR #<PR>”/„w PR (#<PR>” scalonego PR-a (G na stderr; „częściowo …”
-  dozwolone), 12 main czerwony po scaleniu (main-check; przed kodem 11), 13 main-check bez wyniku (czas,
-  przygotowanie). Błąd: na stderr „zostało: <kroki>”.
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija), 11 zaległy status
+  „w PR #<PR>”/„w PR (#<PR>” w rejestrze (G na stderr), 12 main czerwony po scaleniu (przed 11), 13 main-check
+  bez wyniku (czas, przygotowanie). Błąd: na stderr „zostało: <kroki>”.
 POMOC
   exit 0 ;;
 esac
