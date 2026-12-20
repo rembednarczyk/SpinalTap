@@ -5523,7 +5523,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1830 Leżaki kina stoją cały dzień na płycie sceny obok grajka i sztukmistrza
 - Ważność: S3 · Zasięg: plac przed Centrum Kultury
 - Opis: Widok renderer/ck-stage (ADR-0111 3a, gałąź feat/adr-0111-e3-plac) stawia cztery leżaki na stałe; poza seansem kina stoją na płycie sceny 1,4–2 m od grajka i sztukmistrza. Znalezisko weryfikatora ADR-0111 3a (20.12, zrzuty w scratchpadzie v-plac-zrzuty/).
-- Status: zgłoszone
+- Status: w PR (20.12); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1832 Samotesty narzędzi wypieku aut w Pythonie nie biegną w CI
@@ -5609,6 +5609,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Bramka Unit test time czerwona na main po #1960 (9593b37b: 15,1 s w tempie maina, 75% limitu 20 s) i na #1961 (15,6 s, 78%). Przed 6f test nie trafiał do raportu (poniżej progu). Lokalnie pojedynczy test 4,2–4,3 s przed i po 6f, więc przyrost widać tylko na CI. Do zrobienia: profil (ADR-0083), koszt podjazdu PIT 6f (laneBeside, stripTaken, otherWayBeside co krok) w scenie patrolu, bez podnoszenia limitu i bez wyjątku bez powodu.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
+
+### G-1846 Projektor kina na wózku stoi cały dzień ok. 1,5 m od grajka przed Centrum Kultury
+- Ważność: S4 · Zasięg: plac przed Centrum Kultury, dzień
+- Opis: Poboczne G-1830 (g1830-raport, zrzut po/dzien-tyl.png): projektor na wózku zostaje w siatce sceny przez cały dzień i stoi ok. 1,5 m od grajka z boku. Ta sama przyczyna co leżaki (siatka kina widoczna poza seansem), osobny element.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
