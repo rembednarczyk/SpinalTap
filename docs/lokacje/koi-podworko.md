@@ -55,7 +55,7 @@ Gracz idzie z Neon Koi deptakiem na zachód, przy x ≈ 285 skręca na południe
 
 ### Postacie i miejsca
 - Załoga zlecenia w południowej połowie podwórza przy (303; −126), (297; −128,5), (305; −131), (299; −133), twarzami na południe ku (300; −145), czyli od baru w głąb podwórza i ku wyjściom. Każda postać zlecenia stoi dalej niż 25 m od Kaito przy ladzie (ADR-0110 etap 3a, 20.12: wcześniej sześć stało 19,4–24,6 m od niego). Ochroniarze wariantu (304,2; −126,8), (302; −124,8), sobowtór (296; −121), czujka blokady (287; −120) przy pojemniku na szkło, nad zachodnią częścią podwórza, zasadzka (286; −107) u wylotu przerwy, (295; −127), (304; −134). Każdy punkt co najmniej 0,7 m od brył sceny (test `koi-back.test.ts`).
-- Pijak (wariant `drinker`): idzie z (303; −120) przez (296; −112), (283; −108), przerwą na deptak (282; −88) i wzdłuż fasad do lady przy drzwiach Koi (316,5; −92,6), potem wraca. Trasa omija skuter i drugi kontener.
+- Pijak (wariant `drinker`): idzie z (303; −126) przez (296; −112), (283; −108), przerwą na deptak (282; −88) i wzdłuż fasad do lady przy drzwiach Koi (316,5; −92,6), potem wraca. Trasa omija skuter i drugi kontener.
 - Skrytka za kontenerem (305; −112,8): 30 €$, opatrunek, 3 złomu. Kładzie się, gdy Seki odejdzie od kliniki ponad 40 m. Leży w kręgu lampy nad drzwiami.
 - Poza zleceniem podwórze jest puste (ślady: kubek i niedopałki kucharza, worki przy kontenerze, tag Hebi).
 

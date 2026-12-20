@@ -56,7 +56,7 @@ Frakcja: ulica, korporacja (plac miejski Lublina 2077).
 ## Scenariusz
 
 ### Pierwszy kadr
-Najczęściej gracz przychodzi deptakiem z Neon Koi na zachód (droga pijaka `east_lot` i `south_gate` w `contract-plans.ts` idzie odwrotnie: (300; −86,5) → (240; −66) → (146; −53) → (139; −54) dla `south_gate`). Przy x ≈ 140 deptak się kończy: na wprost, przy wylocie Kapucyńskiej, wrak pod zimną lampą (160; −48), za nim otwarty plac z fontanną i pomnikami, 30 m dalej po prawej furgonetka na skraju placu, a jeszcze dalej na prawo ciepła lampa Shiro. Wzrok ma iść na wrak: jedyny obiekt w kadrze, który nie pasuje do placu.
+Najczęściej gracz przychodzi deptakiem z Neon Koi na zachód (droga pijaka `east_lot` i `south_gate` w `contract-plans.ts` idzie odwrotnie: (300; −86,5) → (240; −66) → (150; −53) dla `east_lot`, a dla `south_gate` → (146; −53) → (139; −54)). Przy x ≈ 140 deptak się kończy: na wprost, przy wylocie Kapucyńskiej, wrak pod zimną lampą (160; −48), za nim otwarty plac z fontanną i pomnikami, 30 m dalej po prawej furgonetka na skraju placu, a jeszcze dalej na prawo ciepła lampa Shiro. Wzrok ma iść na wrak: jedyny obiekt w kadrze, który nie pasuje do placu.
 
 ### Postacie i miejsca
 - Załoga `south_gate` (2–4 Hebi) na skraju placu na zachód od wraku, gdzie kończy się deptak: (139; −54), (135; −52,5), (136,5; −48), (140; −47,5), twarzami na zachód, ku placowi (100; −50), plecami do wraku i deptaka (ADR-0110 etap 3a, 20.12: wcześniej stała tuż na południe od wraku i nie miała frontu). Ochroniarze wariantu (140,5; −55,4), (138,2; −52,8), sobowtór (133; −51,5), czujka blokady (147; −49) między załogą a wrakiem, zasadzka na wyjściu (150; −44), (145; −46), (155; −45).
