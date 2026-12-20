@@ -525,3 +525,6 @@ Sonda `throughGlass` znalazła dziury za szybami trzech wyglądów (Porsche 373,
 
 ## ADR-0110 2c: front głośny skrytki Hebi przez biegi schodów (20.12, tryb nocny)
 Pokój skrytki ma 14,6 m, więc front z osłoną i widokiem na ekipę z co najmniej 15 m (ADR-0110 pkt 4) nie mieści się na jednym piętrze. Przyjęta rekomendacja autora etapu: frontem głośnym są biegi schodów do schronu (pomiar przez piętra), bez przebudowy pokoju. Powiązany G-1038.
+
+## Nazwa systemu quickhacków: Golem v.XIV (20.12, tryb nocny)
+Polecenie użytkownika: „Nowa nazwa naszego systemu quickhacka: Golem v.XIV, zmień również w kodzie np. na golem_14”. Przyjęty wariant (rekomendacja orkiestratora, bez pytania, tryb nocny): w tekście dla gracza system nazywa się „Golem v.XIV” (nagłówek listy w skanerze, opisy), a pojedynczy quickhack to „Golem” w odmianie („Użyj Golema”, „Efekty Golema trwają…”, EN „Use a Golem”). W kodzie `quickhack` → `golem14`/`Golem14`/`GOLEM_14`, klucze i18n i wartości zapisywane `golem_14` (np. `golem_14.ping`, rodzaj stylu `golem_14`); zapisane wartości przez migrację z testem i wyższy `SAVE_SCHEMA_VERSION`. Złoty hash bez zmian; jeśli się zmieni, agent zgłasza przyczynę. Nazwy pojedynczych hacków (Ping, Restart optyki…) bez zmian. Do poprawy, jeśli użytkownik chce inaczej odmieniać „Golem”.
