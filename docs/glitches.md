@@ -5114,7 +5114,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1721 test:related nie wybiera police-ram, police-siren i vehicle-wall-crash przy zmianie vehicle-system i domain-events
 - Ważność: S4 · Zasięg: tools/gates test:related, sim
 - Opis: Weryfikator ADR-0130 E3: zmiana w packages/sim/src/systems/vehicle-system.ts i core domain-events.ts; test:related wybrał 45 plików bez tych trzech, które słuchają VehicleHit (police-ram filtruje other === patrolId). Puszczone ręcznie: zielone. Zapytać, jak test:related liczy zależności (import grafu vs zdarzenia przez bus).
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools
 
 ### G-1722 collideTraffic zwraca jedno uderzenie na krok: drugi pojazd w tym samym kroku bez uszkodzeń
@@ -5132,7 +5132,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1724 Dojazdy service=driveway na podwórzach cofają kostkę w pasie 5 m jak jezdnia
 - Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, podwórza w całym mieście; np. w1150789882, w1150789880, w1376120097 przy Sądzie Okręgowym
 - Opis: Agent G-1667: po wyłączeniu parkingów-placów z zarodków krawężnika dojazd service=driveway dalej jest jezdnią, więc kostka i trawniki podwórza ustępują w pasie 5 m, choć krawężnika ulicy tam nie ma. Razem z asfaltem bez reguły z ortofoto zostawia szew nawierzchni dziedzińca Sądu na x −200 (T-430; po wschodniej stronie ręczna poprawka corrections-zn.ts, G-627).
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools
 
 ### G-1725 Szczeliny chodnika po regule parkingów G-1667
