@@ -5,67 +5,87 @@ import { POSITION_LEVEL, type TailState, reversing, stepTails, stopLit, tailLeve
 const YAW = 0.7;
 const FRAME = 1 / 60;
 
-/** A car at `at` m along its heading with `speed` m/s, driven `seconds` on with `accel` m/s² (its speed kept ≥ `floor`). */
+interface Run {
+  /** Its speed kept ≥ this. */
+  readonly floor?: number;
+  /** The transform (place and speed) written only every `every`-th frame: a sim slower than the frames. */
+  readonly every?: number;
+  /** Seconds a frame. */
+  readonly frame?: number;
+  /** The world's time scale (the scanner's 0.6): game seconds a frame's second. */
+  readonly scale?: number;
+  /** Called after each frame (the state checked on every one). */
+  readonly each?: (s: TailState) => void;
+}
+
+/** A car at `at` m along its heading with `speed` m/s (game time), driven on frame by frame. */
 class Drive {
   readonly s: TailState = tailsAt(0, 0);
   at = 0;
   constructor(public speed: number) {}
 
-  /** `seconds` on at `accel`, a frame of `frame` s each, the transform written only every `every`-th frame (a slower sim). */
-  run(seconds: number, accel: number, { floor = -Infinity, every = 1, frame = FRAME } = {}): this {
+  /** `seconds` of frames on at `accel` m/s² of game time. */
+  run(seconds: number, accel: number, { floor = -Infinity, every = 1, frame = FRAME, scale = 1, each }: Run = {}): this {
     const frames = Math.round(seconds / frame);
-    let x = Math.sin(YAW) * this.at;
-    let z = Math.cos(YAW) * this.at;
+    let [x, z, v] = [Math.sin(YAW) * this.at, Math.cos(YAW) * this.at, this.speed];
     for (let i = 1; i <= frames; i++) {
-      this.speed = Math.max(floor, this.speed + accel * frame);
-      this.at += this.speed * frame;
-      if (i % every === 0) [x, z] = [Math.sin(YAW) * this.at, Math.cos(YAW) * this.at];
-      stepTails(this.s, x, z, YAW, frame);
+      const game = frame * scale;
+      this.speed = Math.max(floor, this.speed + accel * game);
+      this.at += this.speed * game;
+      if (i % every === 0) [x, z, v] = [Math.sin(YAW) * this.at, Math.cos(YAW) * this.at, this.speed];
+      stepTails(this.s, x, z, YAW, Math.abs(v), frame);
+      each?.(this.s);
     }
     return this;
   }
 }
 
+const neverLit = (s: TailState): void => expect(stopLit(s)).toBe(false);
+
 describe("tail lights read off the motion", () => {
-  it("keeps the stops out at a steady speed and while easing off gently, also with a sim slower than the frames", () => {
-    const cruise = new Drive(12).run(3, 0);
-    expect(stopLit(cruise.s)).toBe(false);
+  it("keeps the stops out on every frame at a steady speed, also slow (1 m/s) and with a sim slower than the frames", () => {
+    const cruise = new Drive(12).run(0.1, 0).run(3, 0, { each: neverLit });
     expect(reversing(cruise.s)).toBe(false);
-    // Rolling down 0.4 m/s² (under 1 m/s²): no stop.
-    expect(stopLit(cruise.run(3, -0.4).s)).toBe(false);
-    // The transform new only every third frame (a 20 Hz sim under 60 frames a second): still no stop at a steady speed.
-    const stepped = new Drive(12).run(3, 0, { every: 3 });
-    expect(stopLit(stepped.s)).toBe(false);
+    new Drive(12).run(0.1, 0).run(3, 0, { every: 3, each: neverLit });
+    // A car creeping on at 1 m/s (in a queue moving up) is not standing.
+    new Drive(1).run(0.1, 0).run(3, 0, { each: neverLit });
+    new Drive(1).run(0.1, 0).run(3, 0, { every: 3, each: neverLit });
   });
 
-  it("lights the stops while braking harder than 1 m/s², at once and on every frame of it", () => {
-    const d = new Drive(14).run(2, 0);
-    d.run(0.25, -3);
-    expect(stopLit(d.s)).toBe(true);
-    for (let i = 0; i < 60; i++) {
-      d.run(FRAME, -3);
-      expect(stopLit(d.s)).toBe(true);
-    }
+  it("keeps them out on every frame easing off under 1 m/s² (0.8), also with a sim slower than the frames", () => {
+    new Drive(14).run(1, 0).run(4, -0.8, { each: neverLit });
+    new Drive(14).run(1, 0).run(4, -0.8, { every: 3, each: neverLit });
+    new Drive(14).run(1, 0).run(4, -0.8, { frame: 1 / 12, each: neverLit });
   });
 
-  it("holds them while it stands after braking (a queue) and puts them out as it pulls away", () => {
+  it("lights the stops while braking harder than 1 m/s² (1.5), within 0.4 s and on every frame after", () => {
+    const lit = (s: TailState): void => expect(stopLit(s)).toBe(true);
+    new Drive(14).run(1, 0).run(0.4, -1.5).run(3, -1.5, { each: lit });
+    new Drive(14).run(1, 0).run(0.4, -1.5).run(3, -1.5, { every: 3, each: lit });
+  });
+
+  it("reads no braking when the world slows (the scanner) nor when the loop cuts a long frame's steps short", () => {
+    // 12 m/s of game time; the world at 0.6 of real time: the car covers less a frame, its speed is the same.
+    const d = new Drive(12).run(1, 0);
+    d.run(1, 0, { scale: 0.6, each: neverLit }).run(1, 0, { each: neverLit });
+    // A frame of 0.25 s whose steps the loop cut to 5 (1/12 s of game time), then frames at 12 a second.
+    new Drive(12).run(1, 0).run(0.25, 0, { frame: 0.25, scale: 1 / 3, each: neverLit }).run(2, 0, { frame: 1 / 12, each: neverLit });
+  });
+
+  it("holds them while it stands after braking (a queue) and puts them out within 0.2 s of pulling away at 1 m/s²", () => {
     const d = new Drive(10).run(1, 0).run(4, -3, { floor: 0 });
     expect(d.speed).toBe(0);
-    // Standing still 10 s: the transform no longer changes.
     d.run(10, 0, { floor: 0 });
     expect(stopLit(d.s)).toBe(true);
-    // Pulling away at 2 m/s²: out within half a second, and out while it speeds up.
-    d.run(0.5, 2);
+    d.run(0.2, 1);
     expect(stopLit(d.s)).toBe(false);
-    d.run(2, 2);
-    expect(stopLit(d.s)).toBe(false);
+    d.run(3, 1, { each: neverLit });
   });
 
-  it("holds them for a car first seen standing (it came in a queue), and knows nothing before its first motion", () => {
+  it("holds them for a car first seen standing (it came in a queue)", () => {
     const d = new Drive(0);
-    stepTails(d.s, 0, 0, YAW, FRAME);
     expect(stopLit(d.s)).toBe(false);
-    d.run(1, 0);
+    d.run(0.5, 0);
     expect(stopLit(d.s)).toBe(true);
   });
 
@@ -98,7 +118,7 @@ describe("tail lights read off the motion", () => {
   it("forgets the speed in the reference frame: a still shows no stop nor reversing lamp however long its frames took", () => {
     const d = new Drive(10).run(1, 0).run(0.5, -3);
     expect(stopLit(d.s)).toBe(true);
-    stepTails(d.s, 1, 1, YAW, null);
+    stepTails(d.s, 1, 1, YAW, 0, null);
     expect(stopLit(d.s)).toBe(false);
     expect(reversing(d.s)).toBe(false);
     expect(tailLevel(d.s, 1)).toBeCloseTo(POSITION_LEVEL);

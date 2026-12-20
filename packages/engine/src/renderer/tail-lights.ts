@@ -2,8 +2,8 @@ import type { EntityId, Transform } from "@seki/core";
 import { REAR_AS_BUILT, type RearLamps } from "./tail-lamps";
 
 /**
- * The street cars' rear lamps (ADR-0134 stage 2), read off their motion as the renderer draws it (an inverse dead
- * reckoning: the speed out of two transforms in a row), with nothing new in the contract: the stop lamps light while
+ * The street cars' rear lamps (ADR-0134 stage 2), read off their motion as the renderer gets it, with nothing new in
+ * the contract (the simulation's speed of `Transform.speed`, its way along the car's axis out of two transforms in a row): the stop lamps light while
  * the speed along the car's axis drops faster than BRAKE_DECEL, and stay lit while the car stands after it (a car in
  * a queue holds its brake), out once it pulls away; the reversing lamp while it goes backwards. At night the rear
  * position lamps glow at POSITION_LEVEL, the stops at full: two levels of the one `taillight` role. By day (the
@@ -21,52 +21,52 @@ export const STANDING = 0.3;
 export const PULL_AWAY = 0.2;
 /** m/s backwards (along its axis) for the reversing lamp: above the jitter of a car at rest. */
 export const REVERSING = 0.1;
-/** s: a transform unchanged this long is a standing car (a frame without a sim step is no stop). */
-export const SAMPLE_GAP = 0.25;
+/** m: a move along its axis shorter than this between two frames tells nothing of which way it goes. */
+const STILL = 1e-4;
 /** s: the time constant of the smoothed speed and of its change. */
 export const SMOOTH = 0.12;
 /** The rear position lamps' share of full at night (the stops are full). */
 export const POSITION_LEVEL = 0.35;
 
-/** A car's rear lamps: where it was, the seconds since, its smoothed speed along its axis (null till known), its change. */
+/** A car's rear lamps: where it was, which way it goes, its smoothed speed along its axis (null till known), its change. */
 export interface TailState {
   x: number;
   z: number;
-  pending: number;
+  back: boolean;
   speed: number | null;
   accel: number;
   braking: boolean;
 }
 
 /** A car first seen at `x, z`: nothing known of its speed, its stops out. */
-export const tailsAt = (x: number, z: number): TailState => ({ x, z, pending: 0, speed: null, accel: 0, braking: false });
+export const tailsAt = (x: number, z: number): TailState => ({ x, z, back: false, speed: null, accel: 0, braking: false });
 
 /**
- * Moves a car's rear lamps `dt` s on to its place `x, z` and heading `yaw` (front `(sin yaw, cos yaw)`, the frame
- * of `placeTemplate`). A null `dt` (the reference frame, a world stood still by hand) forgets the speed: no stop and
- * no reversing lamp, so a still is the same however long its frames took. Returns the state.
+ * Moves a car's rear lamps `dt` s on to its place `x, z`, heading `yaw` (front `(sin yaw, cos yaw)`, the frame of
+ * `placeTemplate`) and the simulation's speed `speed` (m/s, `Transform.speed`: its step's, so a slowed world, the
+ * scanner's, or a frame whose steps the loop cut short reads no braking); which way it goes from its move along its
+ * axis (kept while it stands). A null `dt` (the reference frame, a world stepped by hand) forgets the speed: no stop
+ * and no reversing lamp, so a still is the same however long its frames took. Returns the state.
  */
-export const stepTails = (s: TailState, x: number, z: number, yaw: number, dt: number | null): TailState => {
+export const stepTails = (s: TailState, x: number, z: number, yaw: number, speed: number, dt: number | null): TailState => {
   if (dt === null) {
     Object.assign(s, tailsAt(x, z));
     return s;
   }
-  s.pending += Math.max(0, dt);
-  if (x === s.x && z === s.z && s.pending < SAMPLE_GAP) return s;
-  const span = s.pending;
-  if (span <= 0) return s;
-  const v = ((x - s.x) * Math.sin(yaw) + (z - s.z) * Math.cos(yaw)) / span;
+  const along = (x - s.x) * Math.sin(yaw) + (z - s.z) * Math.cos(yaw);
+  if (Math.abs(along) > STILL) s.back = along < 0;
   s.x = x;
   s.z = z;
-  s.pending = 0;
+  const v = s.back ? -Math.abs(speed) : Math.abs(speed);
   if (s.speed === null) {
     s.speed = v;
     return s;
   }
-  const k = 1 - Math.exp(-span / SMOOTH);
+  if (dt <= 0) return s;
+  const k = 1 - Math.exp(-dt / SMOOTH);
   const before = Math.abs(s.speed);
   s.speed += (v - s.speed) * k;
-  s.accel += ((Math.abs(s.speed) - before) / span - s.accel) * k;
+  s.accel += ((Math.abs(s.speed) - before) / dt - s.accel) * k;
   s.braking = s.braking ? s.accel < -BRAKE_RELEASE : s.accel < -BRAKE_DECEL;
   return s;
 };
@@ -101,7 +101,7 @@ export class TailLights {
 
   /** Steps every car `dt` s on to its last transform; null in the reference frame (`stepTails`). */
   step(dt: number | null): void {
-    for (const c of this.cars.values()) stepTails(c.s, c.at.position.x, c.at.position.z, c.at.yaw, dt);
+    for (const c of this.cars.values()) stepTails(c.s, c.at.position.x, c.at.position.z, c.at.yaw, c.at.speed, dt);
   }
 
   /** A car's rear lamps with its dipped beam at `beam` (0..1); as built for a car it does not know. */

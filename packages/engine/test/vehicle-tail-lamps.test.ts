@@ -12,7 +12,13 @@ import { tailVertices } from "../src/renderer/tail-lamps";
 import { POSITION_LEVEL } from "../src/renderer/tail-lights";
 import { placeTemplate } from "../src/renderer/vehicle-closeups";
 import { type VehicleTemplate, vehicleTemplates } from "../src/renderer/vehicle-models";
+import type { ShaderMaterial } from "../src/babylon";
 import { streetVehicles } from "../src/renderer/vehicle-views";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+import { CloseUpPools, type LookMember } from "../src/renderer/vehicle-closeup-pools";
+import { closeUpTemplate } from "../src/renderer/vehicle-models";
 
 /**
  * The street cars' rear lamps as drawn (ADR-0134 stage 2): the `taillight` glass's vertex alpha is its glow, out by day,
@@ -25,7 +31,7 @@ const bytesOf = (name: string): ArrayBuffer => {
 };
 const kit = parseCityKit(bytesOf("city-kit.glb"));
 const props = mergeCityProps(parseCityProps(bytesOf("vehicle-props.glb")), parseCityProps(bytesOf("vehicles/veh-porsche.glb")));
-const along = (s: number): Transform => ({ position: { x: 0, y: 0, z: s }, yaw: 0, pitch: 0, speed: 0 }) as Transform;
+const along = (s: number, speed = 0): Transform => ({ position: { x: 0, y: 0, z: s }, yaw: 0, pitch: 0, speed: Math.abs(speed) }) as Transform;
 const FRAME = 1 / 60;
 
 /** One driving car (and a parked one beside it) at `daylight`, driven by `speedAt(t)` m/s for `seconds`. */
@@ -41,7 +47,7 @@ const drive = (daylight: number, seconds: number, speedAt: (t: number) => number
   let s = 0;
   for (let t = 0; t < seconds; t += FRAME) {
     s += speedAt(t) * FRAME;
-    views.move(1, along(s));
+    views.move(1, along(s, speedAt(t)));
     views.update(FRAME, false, stepped);
   }
   return scene;
@@ -117,5 +123,40 @@ describe("the cars' rear lamps as drawn", () => {
     expect(spread()).toBe(0);
     placeTemplate(t, out, new Float32Array(24), 0, along(5), null, true);
     expect(spread()).toBeGreaterThan(0.2);
+  });
+
+  it("dims the glass of the nearest car's close-up (the hovercar's, on the palette) and lights its reversing lamps backwards", () => {
+    const scene = new Scene(new NullEngine());
+    const high = closeUpTemplate(kit, parseCityProps(bytesOf("vehicles/veh-cyber-hi.glb")), "veh-cyber-hi", "cyber-hover", 0);
+    expect(high?.tail?.length).toBeGreaterThan(0);
+    if (!high?.tail || !high.reverse) throw new Error("the hovercar's close-up has no rear lamps");
+    const pools = new CloseUpPools<LookMember>(scene, "t", null, () => true);
+    pools.places = 1;
+    const m: LookMember = { transform: along(5), slot: -1, pool: null };
+    expect(pools.take(m, "veh-cyber", high, () => new StandardMaterial("m", scene) as unknown as ShaderMaterial)).toBe(true);
+    const mesh = scene.getMeshByName("t-hi-veh-cyber");
+    const show = (tail: number, backwards: boolean) => {
+      pools.place(m, high, along(5), null, { tail, backwards });
+      pools.upload(new Vector3(-10, -10, -10), new Vector3(10, 10, 10));
+      const colors = mesh?.getVerticesData(VertexBuffer.ColorKind) ?? [];
+      const p = mesh?.getVerticesData(VertexBuffer.PositionKind) ?? [];
+      const [first, count] = high.reverse ?? [0, 0];
+      const last = first + count - 1;
+      return {
+        alphas: [...(high.tail ?? [])].map((v) => colors[v * 4 + 3]),
+        spread: Math.hypot(...[0, 1, 2].map((k) => (p[first * 3 + k] ?? 0) - (p[last * 3 + k] ?? 0))),
+      };
+    };
+    const night = show(POSITION_LEVEL, false);
+    expect(new Set(night.alphas)).toEqual(new Set([Math.fround(POSITION_LEVEL)]));
+    expect(night.spread).toBe(0);
+    const back = show(1, true);
+    expect(new Set(back.alphas)).toEqual(new Set([1]));
+    expect(back.spread).toBeGreaterThan(0.05);
+  });
+
+  it("lets the kit's shader glow a self-lit texel by its vertex alpha (the rear lamps' level)", () => {
+    expect(TOON_FRAGMENT).toMatch(/glowLevel = vColor\.a;/);
+    expect(TOON_FRAGMENT).toMatch(/color = mix\(color, glowColor \* selfLit, selfLitMask \* glowLevel\);/);
   });
 });
