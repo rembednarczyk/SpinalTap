@@ -1,4 +1,5 @@
 # entrance-no-door: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-1-1 -241,35
 czechowka-1-2 512,652
 czechowka-1-2 500,665
 krakowskie-0-1 -143,32

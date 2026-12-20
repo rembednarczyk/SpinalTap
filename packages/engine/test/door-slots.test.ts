@@ -3,6 +3,8 @@ import { type FacadeFrame, type MapBuilding, type Wall, facadeFrame, frameWallMe
 import { WINDOW_STYLE } from "../src/renderer/mapcity/facade-style";
 import { doorSlots, groundGlass } from "../src/renderer/mapcity/door-slots";
 import { type VenueBoard, venueBoards } from "../src/renderer/mapcity/venue-plan";
+import { hasShopSigns, signStream } from "../src/renderer/mapcity/blade-housings";
+import { shopSignPlan } from "../src/renderer/mapcity/sign-plan";
 import { type P2, cleanRing } from "../src/renderer/mapcity/polygon";
 import { shaderGlass } from "./facade-glass-mask";
 
@@ -98,6 +100,25 @@ describe("door slots on the facades (ADR-0058 stage 9)", () => {
     // The board's bottom at 2.1 m: under the shop windows' tops, so no cover, and the piers go too (under 2.1 m).
     expect(under.filter((s) => s.cover)).toEqual([]);
     for (const s of under) expect(s.max).toBeLessThanOrEqual(2.1 - 0.005 + 1e-9);
+  });
+
+  it("keeps under the atlas's shop board as drawn: no slot under one reaches into it (G-1691)", () => {
+    // Chopina, w55896992: a tall door over a shop window, its surround's top at 2.96 m, the board's bottom at 2.76 m.
+    // The shop windows under a board whose tops it hangs below: a door over one would reach into it.
+    let taller = 0;
+    for (let look = 1; look <= 40; look++) {
+      const f = facadeFrame(building({ use: "commercial", shopfront: true, look, ring: rect(20, 14) }), () => null);
+      if (!hasShopSigns(f)) continue;
+      for (const b of shopSignPlan(f, signStream(f)).boards) {
+        const bottom = f.ground - 0.45 - b.height / 2;
+        const across = (u0: number, u1: number) => u1 > b.u - b.width / 2 && u0 < b.u + b.width / 2;
+        taller += groundGlass(f, b.wall).filter((g) => across(g.u0, g.u1) && g.y1 > bottom).length;
+        for (const s of doorSlots(f, b.wall).filter((x) => across(x.u - x.width / 2, x.u + x.width / 2))) {
+          expect(s.max, `look ${look}, slot at ${s.u.toFixed(2)}`).toBeLessThanOrEqual(bottom - 0.005 + 1e-9);
+        }
+      }
+    }
+    expect(taller).toBeGreaterThan(0);
   });
 
   it("none on a party wall, a wall with the game's doorway or a church's", () => {

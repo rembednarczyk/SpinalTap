@@ -3,7 +3,7 @@ import type { StaticProp } from "../builders";
 import { lazyArray, lazyHeight, lazyMap } from "../lazy";
 import { breakGrid } from "./breaklines";
 import { chunkTerrain } from "./chunk-terrain";
-import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, flightGrid, refineGrid, shapeGrid } from "./shape";
+import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, STEPS_CELL, flightGrid, refineGrid, shapeGrid } from "./shape";
 import { bridgeDeckAt, deckGroundAt } from "./decks";
 import { DIG_PADS, MAP_CHUNKS, PADS } from "./sites";
 import { MAP_REACH } from "./map-chunks";
@@ -40,7 +40,7 @@ export const siteGrid = (g: TerrainGrid, pads: readonly Pad[] = DIG_PADS): Terra
  * `sites.ts` applied, by chunk id. The simulation walks on these and the renderer draws them.
  * The pads and the steps' ramps are shaped on the import's grid (G-236 round 3; Trasa
  * Podziemna's dig is in metres and holds on any grid of up to 5 m, G-252); only then is a grid
- * under a flight's ramp refined, which keeps that surface as it is, and the flights' ramps laid on
+ * under a flight's ramp refined (to `STEPS_CELL`), which keeps that surface as it is, and the flights' ramps laid on
  * the finer points. Then the stretches of the ways walked on foot still too steep on that terrain
  * are laid at an even grade along them, on the finer grid too (G-755). Last the seams are
  * stitched (G-748): each grid's points by a coarser neighbour take its surface, so the chunks'
@@ -55,7 +55,7 @@ export const laidGrid = (c: { readonly terrain: TerrainGrid; readonly bounds: Gr
  * ADR-0115 B3b; the chunk's own take those of the items near it, the same at every point).
  */
 export const laidWith = (c: { readonly terrain: TerrainGrid }, ramps: readonly Ramp[], flights: readonly Ramp[]): TerrainGrid =>
-  breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, ramps)), flights), DIG_PADS, flights));
+  breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, ramps)), flights, STEPS_CELL), DIG_PADS, flights));
 
 /** A steep way laid at the heights baked with it (ADR-0115 B3c6d1e), or null where the terrain lets a walker up it. */
 const bakedWay = (w: SteepWay): WayRamp | null => {

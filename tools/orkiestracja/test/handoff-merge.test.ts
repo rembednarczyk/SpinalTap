@@ -222,6 +222,49 @@ describe("handoff.sh", () => {
     expect(rej.stderr).not.toContain("ponowienie");
   });
 
+  it("warns about a change in packages/*/src without a changelog entry, and pushes anyway (lesson G-1092)", () => {
+    const fx = fixture();
+    git(fx.wt, "rm", "-q", "changelog.d/2026-12-19-b.md");
+    git(fx.wt, "commit", "-q", "-m", "test: bez wpisu");
+    const r = handoff(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).toContain("handoff: UWAGA: zmiana w packages/*/src (1 plik(ów)) bez wpisu w changelog.d/");
+    expect(r.stdout.trim()).toMatch(/; changelog: BRAK\)$/);
+    expect(git(fx.origin, "rev-parse", "refs/heads/feat/x")).toBe(git(fx.wt, "rev-parse", "HEAD"));
+    // --no-changelog: the change is not visible to the player, said aloud in the result and without the warning.
+    const q = handoff(fx, ["--no-changelog"]);
+    expect(q.status, q.stderr).toBe(0);
+    expect(q.stderr).not.toContain("UWAGA");
+    expect(q.stdout.trim()).toMatch(/; changelog: pominięty\)$/);
+  });
+
+  it("does not warn when the branch changes only tests and tools outside packages/*/src", () => {
+    const fx = fixture();
+    git(fx.wt, "rm", "-q", "changelog.d/2026-12-19-b.md", "packages/sim/src/b.ts");
+    write(join(fx.wt, "packages/sim/test/b.test.ts"), "export {};\n");
+    write(join(fx.wt, "packages/sim/src/b.test.ts"), "export {};\n");
+    write(join(fx.wt, "tools/x.sh"), "true\n");
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "test: tylko testy");
+    const r = handoff(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("UWAGA");
+    expect(r.stdout).not.toContain("changelog");
+  });
+
+  it("refuses to run from the worktree it hands off, whose copy of the tools can be old (19.12)", () => {
+    const fx = fixture();
+    for (const f of ["handoff.sh", "common.sh"]) write(join(fx.wt, "tools/orkiestracja", f), readFileSync(join(HERE, "..", f), "utf8"));
+    git(fx.wt, "add", "-A");
+    git(fx.wt, "commit", "-q", "-m", "chore: stare narzędzia na gałęzi");
+    const before = git(fx.wt, "rev-parse", "HEAD");
+    const r = run("bash", [join(fx.wt, "tools/orkiestracja/handoff.sh"), fx.wt, "Tytuł PR-a", fx.body], fx.work, fx.env);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("skrypt pochodzi z oddawanego worktree");
+    expect(git(fx.wt, "rev-parse", "HEAD")).toBe(before);
+    expect(calls(fx)).toEqual([]);
+  });
+
   it("reads the GitHub repository from origin's URL", () => {
     const fx = fixture();
     for (const url of ["https://github.com/wl/Repo", "git@github.com:wl/Repo.git", "https://github.com/wl/Repo.git"]) {

@@ -73,6 +73,7 @@ export const LOCATIONS: readonly LocationDef[] = [
   place("dzielnica-czechowka", "Dolina Czechówki", "district", { districts: ["czechowka"] }),
   place("dzielnica-podwale", "Podwale", "district", { districts: ["podwale"] }),
   place("dzielnica-niecala", "Niecała", "district", { districts: ["niecala"], construction: ["w1283047037", "w181333407"] }),
+  place("dzielnica-chopina", "Chopina", "district", { districts: ["chopina"] }),
   // Squares and streets.
   place("plac-lokietka", "Plac Łokietka i Nowy Ratusz", "place", { metro: ["kanal-A"] }),
   place("plac-po-farze", "Plac po Farze", "place"),

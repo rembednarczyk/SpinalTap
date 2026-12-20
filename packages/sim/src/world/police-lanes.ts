@@ -92,6 +92,13 @@ const reckon = (): { get: (n: number) => number; set: (n: number, v: number) => 
   return { get: (n) => m.get(n) ?? Infinity, set: (n, v) => void m.set(n, v), keys: () => [...m.keys()] };
 };
 
+/** A disc a search is held within: its centre and radius (m). */
+export interface Round {
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+}
+
 /** Two points of a way this near are one (m): `join` keeps the first. */
 export const JOIN_GAP = 1e-3;
 
@@ -143,14 +150,20 @@ const edgesOf = (g: LaneGraph, n: number, from: LanePoint, to: LanePoint): reado
  * fastest speed, `EDGE_SLACK`), so the nodes leave the list by f, the goal's being the way's cost: a way costing `most`
  * at most is found as uncut, having read what uncut reads first; a dearer one is no way. Never cut by length: a slower,
  * shorter way past a cut by length would answer where the quickest is too long (k1581 D2).
+ *
+ * Held within `round` (G-1662): only a node within `round.r` of its point is expanded, so the search reads the routes
+ * through that disc and those they turn into (`links`) and no further; a way leaving it is no way.
  */
-export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = Infinity): LanePath | null => {
+export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = Infinity, round: Round | null = null): LanePath | null => {
   const g = LANE_GRAPH;
   const end = pointAt(TRAFFIC_ROUTES[to.route]!.points, to.s);
+  const placeOf = (n: number): { x: number; z: number } => {
+    const p = n === START ? from : g.node(n);
+    return pointAt(TRAFFIC_ROUTES[p.route]!.points, p.s);
+  };
   const h = (n: number): number => {
     if (n === GOAL) return 0;
-    const p = g.node(n);
-    const q = pointAt(TRAFFIC_ROUTES[p.route]!.points, p.s);
+    const q = placeOf(n);
     return (heuristic * Math.hypot(q.x - end.x, q.z - end.z)) / g.top;
   };
   const [cost, f] = [reckon(), reckon()];
@@ -167,6 +180,8 @@ export const laneRoute = (from: LanePoint, to: LanePoint, heuristic = 1, most = 
     if (f.get(n) > most) return null;
     closed.add(n);
     if (n === GOAL) break;
+    const q = round && placeOf(n);
+    if (round && q && Math.hypot(q.x - round.x, q.z - round.z) > round.r) continue;
     for (const e of edgesOf(g, n, from, to)) {
       const c = cost.get(n) + e.cost;
       if (c >= cost.get(e.to)) continue;
