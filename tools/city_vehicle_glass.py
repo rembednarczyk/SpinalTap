@@ -37,6 +37,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_kit_gltf import accessor, read_glb, write_glb  # noqa: E402
+from city_vehicle_glass_plates import PLATED, holes_of, strip, with_plates  # noqa: E402
 
 FRONT, REAR = 0.25, 0.65
 # Per look: its B-pillar (`b`), and how its panes are found (`panes`: the bake's runs; `cell`: the skin's texels
@@ -65,6 +66,11 @@ def panes_of(look, m, extras):
     """Which of the close-up's triangles are its panes (a mask over its triangles)."""
     I = m['ind'].reshape(-1, 3)
     spec = LOOKS[look]
+    # The plates (`city_vehicle_glass_plates`, last) take a texel of the glass: never panes.
+    if 'plates' in extras:
+        cut = extras['plates']['first'] // 3
+        mask = panes_of(look, {**m, 'ind': m['ind'][:cut * 3]}, {k: v for k, v in extras.items() if k != 'plates'})
+        return np.concatenate([mask, np.zeros(len(I) - cut, bool)])
     # The bake's runs, once together its `glass`; the others' panes found anew from their skin each pass.
     if spec.get('panes') and 'glass' in extras:
         g = extras['glass']
@@ -102,7 +108,9 @@ def tint_of(look, m, glass):
 
 def with_glass(m, extras):
     """The close-up `m` (a dict as `city_vehicles.kept_models` reads it) with its panes together and their tint, and its
-    extras with `glass` (and no `panes`): (model, extras)."""
+    extras with `glass` (and no `panes`), and the plates behind its panes (`city_vehicle_glass_plates`, made anew):
+    (model, extras)."""
+    m, extras = strip(m, extras)
     look = m['key'][:-len('-hi')]
     I = m['ind'].reshape(-1, 3)
     glass = panes_of(look, m, extras)
@@ -114,7 +122,7 @@ def with_glass(m, extras):
     first = int((~glass[:end]).sum())
     ex = {k: v for k, v in extras.items() if k not in ('panes', 'glass')}
     ex['glass'] = {'first': first * 3, 'count': int(glass.sum()) * 3}
-    return {**m, 'ind': I[order].reshape(-1).astype(m['ind'].dtype), 'tint': tint_of(look, m, glass)}, ex
+    return with_plates({**m, 'ind': I[order].reshape(-1).astype(m['ind'].dtype), 'tint': tint_of(look, m, glass)}, ex)
 
 
 def _file(path):
@@ -165,7 +173,28 @@ def check(path):
     assert (t[I[glass & front]] == np.float32(FRONT)).all() and (t[I[glass & ~front]] == np.float32(REAR)).all(), look
     assert set(np.flatnonzero(t)) == set(I[glass].reshape(-1).tolist()), look
     _drawn_as_glass(look, m, glass, dict(rest[4]))
+    _plated(look, m, extras)
     return int((glass & front).sum()), int((glass & ~front).sum()), int((t > 0).sum())
+
+
+def _plated(look, m, extras):
+    """The plates (`city_vehicle_glass_plates`): last; on the looks `PLATED` no hole left behind a pane on any body
+    that wears it, and each door's box (its hinge and side, `doorPart` of the engine) as it was without them; on
+    the others none."""
+    if look not in PLATED:
+        assert 'plates' not in extras, look
+        return
+    p = extras['plates']
+    assert p['first'] + p['count'] == len(m['ind']) and p['count'] > 0, look
+    assert not holes_of(m, extras, look), look
+    bare, bare_ex = strip(m, extras)
+
+    def box(model, ex, k):
+        P = model['pos'][ex[k]['first']:ex[k]['first'] + ex[k]['count']]
+        return P[:, 1].min(), P[:, 1].max(), P[:, 2].max(), np.sign(P[:, 0].sum())
+    for k in ('door', 'doorRight'):
+        if k in extras:
+            assert np.allclose(box(m, extras, k), box(bare, bare_ex, k)), (look, k)
 
 
 def _drawn_as_glass(look, m, glass, images):
