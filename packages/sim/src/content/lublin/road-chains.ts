@@ -86,17 +86,21 @@ const near = (a: Pt, b: Pt): boolean => Math.hypot(a[0] - b[0], a[1] - b[1]) < J
 /** Cosine of the sharpest turn where two pieces join (100°): sharper is the other carriageway turning back. */
 const MAX_TURN_COS = -0.17;
 
+/**
+ * Does heading `v` turn back from heading `u` along the other carriageway of a dual road (sharper than 100°)? A street's
+ * pieces join, and its lanes drive on into its own next lane at a junction, only where it does not (G-1807).
+ */
+export const turnsBack = (ux: number, uz: number, vx: number, vz: number): boolean => {
+  const l = Math.hypot(ux, uz) * Math.hypot(vx, vz);
+  return l >= 1e-9 && (ux * vx + uz * vz) / l <= MAX_TURN_COS;
+};
+
 /** Does `b` carry on from the end of `a` (not turn back along the other carriageway of a dual road)? */
 const carriesOn = (a: readonly Pt[], b: readonly Pt[]): boolean => {
   const p = a[a.length - 2]!;
   const q = a[a.length - 1]!;
   const r = b[1]!;
-  const ux = q[0] - p[0];
-  const uz = q[1] - p[1];
-  const vx = r[0] - q[0];
-  const vz = r[1] - q[1];
-  const l = Math.hypot(ux, uz) * Math.hypot(vx, vz);
-  return l < 1e-9 || (ux * vx + uz * vz) / l > MAX_TURN_COS;
+  return !turnsBack(q[0] - p[0], q[1] - p[1], r[0] - q[0], r[1] - q[1]);
 };
 
 /** A piece of a street: its points, its carriageway's reach at each, and which street of its chunk it is (`street`). */

@@ -1,6 +1,7 @@
 import { segmentDistance } from "@seki/core";
 import { type Pt, onRoad, polylineLength } from "./lublin/roads";
 import { inBuilding } from "./lublin/places";
+import { turnsBack } from "./lublin/road-chains";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { ROUTE_VEHICLES_MAX, TURN_SPEED, type TrafficRoute, pointAt, slice } from "./traffic-lane";
 import { livingLane } from "./traffic-living";
@@ -65,6 +66,14 @@ export const wayOf = (a: Heading, b: Heading): Way | null => {
   if (dot > STRAIGHT_COS) return "straight";
   return a.tx * b.tz - a.tz * b.tx < 0 ? "right" : "left";
 };
+
+/**
+ * The way lane `a`'s end (heading `e`) drives into lane `b`'s start (heading `s`), or none. Into its own street's lane
+ * it only goes on as the street's chain would (`turnsBack`): sharper is the other carriageway of a one-way pair
+ * turning back where the two meet, a U-turn and not a junction (G-1807).
+ */
+export const wayInto = (a: Pick<TrafficRoute, "street">, e: Heading, b: Pick<TrafficRoute, "street">, s: Heading): Way | null =>
+  b.street === a.street && turnsBack(e.tx, e.tz, s.tx, s.tz) ? null : wayOf(e, s);
 
 /** A cubic Bézier from `a` heading `ea` to `b` heading `eb`, tangent to both, its handles as for a circle's arc; points every `STEP` or less. */
 export const bezier = (a: Pt, ea: Heading, b: Pt, eb: Heading): Pt[] => {
@@ -158,7 +167,7 @@ export const junctionJoins = (routes: readonly TrafficRoute[]): Join[] => {
       if (!openStart[to] || b.use !== a.use) return;
       const s = starts[to]!;
       const d = Math.hypot(s.x - e.x, s.z - e.z);
-      const way = wayOf(e, s);
+      const way = wayInto(a, e, b, s);
       if (d < (b.street === a.street ? STREET_GOES_ON : JUNCTION_REACH) && way) pairs.push({ from, to, way, d });
     });
   });
