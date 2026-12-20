@@ -528,3 +528,6 @@ Pokój skrytki ma 14,6 m, więc front z osłoną i widokiem na ekipę z co najmn
 
 ## Nazwa systemu quickhacków: Golem v.XIV (20.12, tryb nocny)
 Polecenie użytkownika: „Nowa nazwa naszego systemu quickhacka: Golem v.XIV, zmień również w kodzie np. na golem_14”. Przyjęty wariant (rekomendacja orkiestratora, bez pytania, tryb nocny): w tekście dla gracza system nazywa się „Golem v.XIV” (nagłówek listy w skanerze, opisy), a pojedynczy quickhack to „Golem” w odmianie („Użyj Golema”, „Efekty Golema trwają…”, EN „Use a Golem”). W kodzie `quickhack` → `golem14`/`Golem14`/`GOLEM_14`, klucze i18n i wartości zapisywane `golem_14` (np. `golem_14.ping`, rodzaj stylu `golem_14`); zapisane wartości przez migrację z testem i wyższy `SAVE_SCHEMA_VERSION`. Złoty hash bez zmian; jeśli się zmieni, agent zgłasza przyczynę. Nazwy pojedynczych hacków (Ping, Restart optyki…) bez zmian. Do poprawy, jeśli użytkownik chce inaczej odmieniać „Golem”.
+
+## ADR-0133 P2a: pełzanie 2 m/s przy dojeżdżaniu do postoju (20.12, tryb nocny)
+Sam model Gippsa dojeżdża do odstępu postoju coraz wolniej i auto nigdy nie staje (padało 10 testów ruchu i policji). Przyjęta rekomendacja autora etapu: reguła gry `CRAWL` 2 m/s, poniżej niej auto dojeżdża do odstępu postoju stałą prędkością i staje. Bez przepisu w PoRD; do potwierdzenia przez użytkownika.

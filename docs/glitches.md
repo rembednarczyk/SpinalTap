@@ -5523,7 +5523,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1832 Samotesty narzędzi wypieku aut w Pythonie nie biegną w CI
 - Ważność: S3 · Zasięg: tools/city_vehicle_*.py, samotesty
 - Opis: Samotesty narzędzi wypieku (city_vehicle_glass i pozostałe) biegną tylko ręcznie; warunek ADR-0131 3a „cały zakres szkła i nic poza nim” i podział po słupku B pilnuje tylko ręczny bieg. Znalezisko weryfikatora ADR-0131 3a (20.12). Luka całego systemu narzędzi.
-- Status: w naprawie (20.12, gotowe, czeka na PR); wcześniej: zgłoszone
+- Status: w PR #1968; wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: zgłoszone
 - Pakiet właściciela: tools
 
 ### G-1833 Cztery trójkąty nosa radiowozu w zakresie szkła
@@ -5589,7 +5589,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1844 Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi statystykami
 - Ważność: S4 · Zasięg: gangerzy z pustym magazynkiem, poziomy elitarne
 - Opis: Weryfikacja ADR-0125 4a (v-0125-4a.md): NPC_FISTS nie przechodzi przez enemy-grade, więc elitarny ganger z pustym magazynkiem bije pięściami o bazowych statystykach (obrażenia, tempo), choć jego broń palna ma statystyki poziomu.
-- Status: zgłoszone (20.12)
+- Status: w naprawie (20.12, ADR-0125 4b); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
 ### G-1846 Projektor kina na wózku stoi cały dzień ok. 1,5 m od grajka przed Centrum Kultury
