@@ -1,6 +1,69 @@
 {
   "nazwa": "zamojska",
-  "chunki": ["zamojska-0-0", "zamojska-1-0", "zamojska-0-1", "zamojska-1-1", "unii-0-0"],
+  "chunki": [
+    "zamojska-0-0",
+    "zamojska-1-0",
+    "zamojska-0-1",
+    "zamojska-1-1",
+    "unii-0-0"
+  ],
   "baza": "9e8df4bb",
-  "decyzje": {}
+  "decyzje": {
+    "nmt": {
+      "status": "przyjete",
+      "odnosnik": "ADR-0114 „Wykonanie E5”",
+      "uwagi": "surowy import bez edycji NMT (0 komórek bez danych)"
+    },
+    "brzeg": {
+      "status": "zrobione",
+      "odnosnik": "31bd24e6, map-edge-wall.test.ts",
+      "uwagi": "szew z Bernardyńską na z -450, seminarium w107044035 całe w zamojska-0-1 (36,8 m poza chunkiem)"
+    },
+    "skan-siatka": {
+      "status": "przyjete",
+      "odnosnik": "8ec30c92 (GLITCH_BASELINE=accept), raport lzam",
+      "uwagi": "1903 miejsca długu surowego importu jak przy Bernardyńskiej"
+    },
+    "skan-poza": {
+      "status": "przyjete",
+      "odnosnik": "decyzja użytkownika 4.12 (krawędzie do scalenia całości)",
+      "uwagi": "23 miejsca na szwach; 2 lane-dead-end Al. Tysiąclecia (podzamcze-2-0) to skutek ROUTE_VEHICLES_MAX, propozycja G w raporcie lzam"
+    },
+    "grunt-ruch": {
+      "status": "przyjete",
+      "odnosnik": "G-1752, G-1807; raport lzam",
+      "uwagi": "police-over-tiles 2/16 pada przed i po (426,4 s); traffic-junctions, tile-registry-parked, tile-registry-scenes i lane-planner (metro) do zgłoszenia"
+    },
+    "sondy": {
+      "status": "przyjete",
+      "odnosnik": "surowy import (ADR-0114)",
+      "uwagi": "bez nowej sondy"
+    },
+    "kurator": {
+      "status": "przyjete",
+      "odnosnik": "przegląd topography-curator zlecany przez orkiestratora po raporcie lzam"
+    },
+    "karty": {
+      "status": "przyjete",
+      "odnosnik": "raport lzam (szkic karty)",
+      "uwagi": "komórki gry dzielnicy narutowicza"
+    },
+    "zrzuty": {
+      "status": "przyjete",
+      "odnosnik": "surowy import (decyzja 4.12)",
+      "uwagi": "zrzuty przy kuracji"
+    },
+    "npr-perf": {
+      "status": "przyjete",
+      "odnosnik": "CI (Definition of Done, decyzja 12.12)"
+    },
+    "bramki": {
+      "status": "przyjete",
+      "odnosnik": "pnpm gates, katalog lzam-gates w raporcie"
+    },
+    "dokumentacja": {
+      "status": "zrobione",
+      "odnosnik": "lublin-kod.md, mapa-pokrycie.json; wpisy rejestru jako polecenia dla orkiestratora"
+    }
+  }
 }
