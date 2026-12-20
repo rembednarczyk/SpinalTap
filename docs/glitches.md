@@ -5228,6 +5228,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 20.12 fixer: brak błędu importu; 4 rewiry ponad limit: 13 Mościckiego 389,4 s (z Al. Unii Lubelskiej przez korytarz 3 Maja), 1 Kapucyńska 385,9 s (na main 63,8 s jako ślepa wyspa G-1471, teraz połączony), 0 Bajkowskiego 350,2 s (main 281,1), 6 Szewska 314,2 s (main 246,2). Południe ma jeden wjazd (korytarz 3 Maja/Kołłątaja/Zesłańców), na wschód sieć urywa się na x=460 (Bernardyńska, Kozia living_street). Warianty: V1 skręty Okopowa×Zesłańców (13 → ok. 379 s, nie wystarcza), V3 zawracanie na x=460 (0 i 6 pod limit, 1 i 13 nie), V4 auta na living_street/Królewskiej, V5 siatka x>460, V6 WAY_BACK ≥1558 m (ok. 1870 m z zapasem), V7 inna miara. Czeka na decyzję użytkownika (limity zostają, decyzja 17.12).
 - 20.12 V4 na gałęzi fix/g1752-living-street (worktree agent-a70799a29386d3903, 0e102d27..748aa963, wstrzymana): rewiry import/import+V4: 13 Mościckiego 389,4/363,0; 1 Kapucyńska 385,9/385,6; 0 Bajkowskiego 350,2/413,4; 6 Szewska 314,2/294,7 (limit 300,25). Na samym main V4 łamie police-over-tiles 2/16 (rewir Bajkowskiego 281,1→374,2 s przez ślepą Wróblewskiego). Uwagi z gałęzi: Zamkowa 3,1 m przy płocie w73811517 (pas przecina płot); props-lit-spot.ts kopiuje regułę pasa Starego Miasta z sim; test dearest way sprawdza tylko węzły grafu. Raport $S/g1752-raport.md.
 - 20.12: krok 2 (wschód, 2 komórki x 460..760, gałąź lublin-wschod d6e1c020) bez drugiego wyjazdu; rewir na Wyszyńskiego 478,9 s, police-over-tiles 2/16. Wybór nocny: strefy zamieszkania + Wyszyńskiego razem z komórkami (decyzje.md). Dług skanu nowych komórek (+292 kluczy) do rejestru przy PR-ze importu.
+- 20.12: krok 2a (strefy zamieszkania + Wyszyńskiego, lublin-wschod 736576e8) bez skutku: Bajkowskiego 413,8→nie rewir, Kapucyńska 385,6, Szewska 295,0, Kościuszki 345,7, Żmigród 434,5; police-over-tiles 2/16. Węzeł Królewska × Podwale ślepy (G-1812). Dalej krok (b): G-1807, potem komórki do Zamojskiej. Do przeglądu przed PR-em: usunięty test pojazdu w pierścieniu (pierścień zniknął) i nowe liczby w sections.test i living-streets.
 
 ### G-1753 Narutowicza: luki i goły teren w nawierzchni po surowym imporcie
 - Ważność: S4 · Zasięg: dzielnica narutowicza (x −200..460, z −520..−270)
@@ -5546,6 +5547,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1810 Cywilne auto rozbite na wrak serią uderzeń poniżej RAM_SPEED nie daje wandalizmu
 - Ważność: S4 · Zasięg: wandalizm aut ruchu
 - Opis: Odpowiednik G-1787 dla aut cywilnych: wandalizm auta ruchu liczy się tylko z uderzenia powyżej RAM_SPEED (4 m/s), a auto dostaje uszkodzenia od HIT_SPEED (2,5 m/s). Seria słabszych uderzeń rozbija auto bez czynu. Do oceny, czy to zamierzone. Znalazł weryfikator G-1787 (20.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1811 G-024 wraca po strefach zamieszkania: Staszica przy końcu Świętoduskiej
+- Ważność: S3 · Zasięg: gałąź lublin-wschod (scalenie fix/g1752-living-street)
+- Opis: Po scaleniu wariantu stref zamieszkania pada trzeci przypadek traffic-junctions (G-024: Staszica przy końcu Świętoduskiej). Przed scaleniem padały 2 (G-1808). Do naprawy przed PR-em importu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1812 Łańcuch Królewskiej urywa się na szwie x=460 między Starym Miastem a resztą miasta
+- Ważność: S3 · Zasięg: Królewska, szew x 460
+- Opis: chain-seam-end: łańcuch drogi Królewskiej kończy się na szwie siatki x=460, więc węzeł Królewska × Podwale jest w grze ślepym zaułkiem (trasa Podwala w podwale-0-0 bez powiązań, links null). Znalazł agent rozrostu Lublina (G-1752 krok 2, 20.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1813 Trasa trolejbusu na Wyszyńskiego kończy się 7 m przed węzłem
+- Ważność: S4 · Zasięg: Wyszyńskiego (617,-227)
+- Opis: lane-dead-end: po dopuszczeniu aut na Wyszyńskiego trasa trolejbusu kończy się w (617,-227), 7 m przed węzłem Królewska × Podwale. Gałąź lublin-wschod 0d9bc301.
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
