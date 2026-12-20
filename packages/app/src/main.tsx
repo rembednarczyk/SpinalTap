@@ -379,6 +379,11 @@ debug.simClock = (on) => {
   if (!reference) renderer.grading.pipeline.grain.animated = !on;
 };
 debug.viewAim = () => drawnViewAim;
+debug.ownLamps = () => {
+  const id = session.sim.session.driving;
+  const rear = id === null ? null : renderer.vehicles.own.rear(id, 0);
+  return rear && { side: renderer.vehicles.own.hand.side, tail: rear.tail, reversing: rear.backwards, drawn: renderer.vehicles.indicators.drawn };
+};
 debug.probeRenders = () => renderer.stats.wetProbeRenders;
 window.__seki = debug;
 
