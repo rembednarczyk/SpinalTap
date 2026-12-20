@@ -1,5 +1,5 @@
-import { CRASH_SPEC, type CarWheelPose, type EntityId, bodySpec, crashShares, vehicleSpec } from "@seki/core";
-import type { Entity } from "../components";
+import { CRASH_SPEC, type CarWheelPose, type EntityId, type Vec3, type VehicleModel, bodySpec, crashShares, vehicleSpec } from "@seki/core";
+import type { Entity, VehicleState } from "../components";
 import type { SimContext } from "../context";
 import { driveHeightAt, driveHighestIn, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
 import type { GroundField } from "../ground";
@@ -200,14 +200,19 @@ export const collideSolids = (ctx: SimContext, car: CarState): number => {
   return -into;
 };
 
-/** A vehicle's mass in a crash (ADR-0130 §2): its body's, a sedan's if it shows none. */
-const massOf = (v: Entity): number => CRASH_SPEC[v.view?.kind === "vehicle" ? v.view.model : "sedan"].mass;
+/** A vehicle's body in a crash (ADR-0130 §2): its own, a sedan's if it shows none. */
+const bodyOf = (v: Entity): VehicleModel => (v.view?.kind === "vehicle" ? v.view.model : "sedan");
 
-/** The hardest hit of the car on the street's vehicles in a step: the closing speed (m/s), whom, and the car's share (J). */
+/**
+ * The hardest hit of the car on the street's vehicles in a step: the closing speed (m/s), whom, the car's share (J), and
+ * the vehicle's own share and state (ADR-0130 §3: it takes its damage in the step's crash, its driving the next step).
+ */
 export interface TrafficHit {
   readonly speed: number;
   readonly other: EntityId | null;
   readonly energy: number;
+  readonly theirs: number;
+  readonly vehicle: { readonly st: VehicleState; readonly model: VehicleModel; readonly at: Vec3 } | null;
 }
 
 /**
@@ -215,11 +220,11 @@ export interface TrafficHit {
  * each of the body's circles kept out of their footprint grown by its radius, the car moved by the
  * deepest push; the speed into them is relative to theirs (their `v` along their heading). The hit is
  * shared by the two bodies' masses in a crash (ADR-0130 §1, stage 2): the car takes its share of the
- * energy and its change of speed, v · mB / (mA + mB) with a wall's bounce; the vehicle drives on as it
- * did (its share waits for stage 3).
+ * energy and its change of speed, v · mB / (mA + mB) with a wall's bounce; the vehicle keeps its speed
+ * (kinematic) and takes its share as damage (stage 3, `struckVehicle`).
  */
 export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): TrafficHit => {
-  let hit: TrafficHit = { speed: 0, other: null, energy: 0 };
+  let hit: TrafficHit = { speed: 0, other: null, energy: 0, theirs: 0, vehicle: null };
   const circles = bodyCircles(car);
   for (const v of ctx.world.with("vehicle")) {
     if (v.id === self || Math.abs(car.pos.y - v.position.y) > 3) continue;
@@ -247,14 +252,14 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
     if (into < 0) {
       // Her car's change of speed by the masses (the user's decision of 18.12), with a wall's bounce: an equal car
       // head on leaves her about still, as it did against the vehicle standing (an infinite mass bounces as a wall).
-      const share = crashShares(CRASH_SPEC[car.model].mass, massOf(v), -into);
+      const share = crashShares(CRASH_SPEC[car.model].mass, CRASH_SPEC[bodyOf(v)].mass, -into);
       car.vel = add(car.vel, scale(best.n, share.dvA * (1 + BOUNCE)));
       // The bodies part (G-1656): a vehicle standing or driving away from her takes no change of speed (kinematic,
       // ADR-0050), so she leaves it at a wall's bounce off it at least, not following it into its back on her
       // wheels' spin; one coming at her pushes her on as before (its share waits for stage 3).
       const part = theirs - BOUNCE * into - dot(car.vel, best.n);
       if (theirs <= 0 && part > 0) car.vel = add(car.vel, scale(best.n, part));
-      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a };
+      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a, theirs: share.b, vehicle: { st, model: bodyOf(v), at: v.position } };
     }
   }
   return hit;

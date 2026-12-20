@@ -59,7 +59,7 @@ const run = (kmh: number, model: VehicleModel, theirs: number, gap: number, head
     pitch: 0,
     view: { kind: "vehicle", model, tint: 0 },
     velocity: { x: 0, y: 0, z: head ? -v : v },
-    vehicle: { route: 0, index: 0, guest: false, half, s: 0, v, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null },
+    vehicle: { route: 0, index: 0, guest: false, half, s: 0, v, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null, damage: 0 },
   }) as Vehicle;
   const hits: number[] = [];
   sim.bus.on("VehicleHit", (h) => {
