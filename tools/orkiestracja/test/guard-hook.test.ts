@@ -8,7 +8,8 @@ import { cleanup, identity, tempDir } from "./repo.ts";
  * `guard-hook.sh`, the PreToolUse hook for Bash of `.claude/settings.json` (guard of 19.12), fed synthetic hook
  * JSON on stdin: a copy of a script from the scratchpad is denied with the `pnpm` command to use instead, an
  * orchestrator command in a checkout behind origin/main gets a warning, anything else passes; broken input passes
- * (fail open), and without round.sh beside it (before the PR with the commands is merged) nothing is denied.
+ * (fail open), and without round.sh beside it (before the PR with the commands is merged) only pkill and killall
+ * are denied.
  */
 
 const HOOK = join(HERE, "..", "guard-hook.sh");
@@ -38,6 +39,20 @@ describe("guard-hook.sh", () => {
     }
   });
 
+  it("denies pkill and killall as a command anywhere, also without round.sh, and lets kill <PID> and mentions pass", () => {
+    const d = tempDir("orkiestracja-hook-");
+    const lone = join(d, "guard-hook.sh");
+    copyFileSync(HOOK, lone);
+    const denied = ["pkill -f tools/dowod", "killall node", "sleep 1; pkill vitest", "true && sudo killall -9 tsc", "a\npkill x", "(pkill x)", "x | pkill -f y"];
+    for (const c of denied) {
+      expect(reason(hook(call(c)).out), c).toContain("kill <PID>");
+      expect(reason(hook(call(c), lone).out), c).toContain("G-1699");
+    }
+    for (const c of ["kill 1234", "grep pkill docs/x.md", `git commit -m "fix: bez pkill"`, "ls /usr/bin/killall-extra", "echo mypkill x"]) {
+      expect(hook(call(c)), c).toEqual({ status: 0, out: null });
+    }
+  });
+
   it("warns, without blocking, when an orchestrator command runs in a checkout behind origin/main", () => {
     const d = tempDir("orkiestracja-hook-");
     git(d, "init", "-q", "-b", "main", "repo");
@@ -59,7 +74,7 @@ describe("guard-hook.sh", () => {
     expect(hook(call("pnpm round", repo)).out).toBeNull();
   });
 
-  it("fails open on broken input, and denies nothing without round.sh beside it", () => {
+  it("fails open on broken input, and denies no scratchpad copy without round.sh beside it", () => {
     for (const input of ["nie json", "{}", JSON.stringify({ tool_input: {} }), call("pnpm round", "/nie/ma")]) {
       expect(hook(input), input).toEqual({ status: 0, out: null });
     }
