@@ -63,16 +63,21 @@ const PORT = Number(process.env.E2E_PORT ?? 4173);
  * group takes 700-800 s of tests each: 786, 795, 799, 801 and 722, with 20-45 s of setup and 60 s of job overhead,
  * about 14 min on a median runner and 19 on a 1.4 times slower one (the limit is 25). Setup was 13-46 s, one retry
  * costs 100-200 s.
+ *
+ * On 20.12 group 1 ran out of the 25 min three PRs in a row (#1954, #1957, #1960; 20-21 of 21 tests green, the job cut
+ * at 25.2-25.3 min): npr-perf grew to 16 tests (night traffic, the market, W-3), about 17 min there, touch 5.3, the
+ * phone tests of ui-scale 3.9. The other groups of those runs: 2 took 12.6-18.4 min, 3 9.5-10.5, 4 17.4-19.4, 5 10.9-13.9.
+ * touch goes to group 3 and ui-scale's phone tests to group 5 (the rest): about 16, 13-18, 15-16, 17-19 and 15-18 min (G-1840).
  */
 /**
  * Five groups since 17.12 (ADR-0046, last paragraph of the history above). Groups 1-4 are listed; the fifth takes
- * everything they do not list (touch-layout's phone tests today), so a new spec always runs and lands in the
+ * everything they do not list (touch-layout's and ui-scale's phone tests today), so a new spec always runs and lands in the
  * lightest group. `grep` matches the file name and the titles, so one regex names a file and, where the file is
  * split, its desktop or phone tests. Check a change with `E2E_GROUP=n pnpm exec playwright test --list`.
  */
-const GROUP_1 = /(npr-perf|touch)\.spec\.ts|ui-scale\.spec\.ts.*phone/;
+const GROUP_1 = /npr-perf\.spec\.ts/;
 const GROUP_2 = /(dialogue-fit|hud-layout|smoke|models)\.spec\.ts|ui-scale\.spec\.ts(?!.*phone)/;
-const GROUP_3 = /(gpu-queue|graphics-toggles)\.spec\.ts|touch-layout\.spec\.ts.*desktop|fpp-hands\.spec\.ts.*phone/;
+const GROUP_3 = /(gpu-queue|graphics-toggles|touch)\.spec\.ts|touch-layout\.spec\.ts.*desktop|fpp-hands\.spec\.ts.*phone/;
 const GROUP_4 = /(tiles-memory|smoke-play|wait-window)\.spec\.ts|fpp-hands\.spec\.ts(?!.*phone)/;
 const LISTED = [GROUP_1, GROUP_2, GROUP_3, GROUP_4];
 const group = process.env.E2E_GROUP;
