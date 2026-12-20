@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1764 Main: Unit tests (2) przekracza 20 min, traffic-junction-drive 255 s → 379 s po #1909 i nie kończy się
+- Ważność: S2 · Zasięg: CI main (pełne testy z pokryciem, shard 2), packages/sim/test/traffic-junction-drive.test.ts
+- Opis: Main czerwony od b7852153: Unit tests (2) anulowany limitem 20 min w trzech biegach (b7852153, a80fcff3 próby 1 i 2); jedyny plik, który nie kończy się w anulowanym biegu, to traffic-junction-drive.test.ts. Czas pliku na main: 3bb4a8d7 254,6 s, 9227b387 (#1909 ADR-0130 E3, licznik uszkodzeń aut ruchu) 379,4 s (shard 2 wtedy 15,8 min, zielony). Od #1913 i #1914 pakiety bez zmian, więc albo spowolnienie E3 plus rozrzut runnera, albo zawieszenie. Do ustalenia przyczyna i naprawa bez podnoszenia limitów.
+- Status: naprawione (20.12, 1921 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 20.12 przyczyna: wolny runner AMD EPYC 7763 (1,72× wolniej niż 9V45), nie zawieszenie ani #1909; poprawka: piąty shard (gałąź ci/piaty-shard), decyzja nocna w decyzje.md
+
 ### G-1723 e2e touch-layout „settings in the pause menu scroll” czasem nie doczekuje HUD-u w 20 s
 - Ważność: S4 · Zasięg: e2e/touch-layout.spec.ts:325 (telefon 844×390), CI
 - Opis: Main cfc62c9e (#1906, zmiana tylko w sim focusPrompt) czerwony w E2E (5): expect(getByTestId('hud')).toBeVisible() z limitem 20 s pada w obu próbach (1,2 i 1,0 min); następny main 0f0a7435 z tą samą zmianą zielony. Start gry na telefonie w CI czasem dłuższy niż 20 s oczekiwania na HUD. Do ustalenia: co trwa przy starcie (ładowanie kafli, SwiftShader), nie podnosić limitu bez przyczyny.
