@@ -7,15 +7,50 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
 import { assetReaders, farTests, goldenTests, importers, isAsset, isGolden, isTest, relatedTests, standInsOf } from "./graph.ts";
 
 export interface SelectOptions {
   readonly depth: number;
   readonly hub: number;
   readonly max: number;
+  /** The branch the change is against: a changed `DomainEvents` entry is one that differs from its merge base. */
+  readonly base?: string;
 }
 
 export const SELECT_DEFAULTS: SelectOptions = { depth: 3, hub: 20, max: 40 };
+
+/** `file` at the merge base of `base` and HEAD: null when it is not there, undefined when there is no base. */
+const atBase = (root: string, base: string, file: string): string | null | undefined => {
+  const git = (...a: string[]): string => execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+  let sha: string;
+  try {
+    sha = git("merge-base", base, "HEAD").trim();
+  } catch {
+    return undefined;
+  }
+  try {
+    return git("show", `${sha}:${file}`);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The events a change touches (G-1721): those the changed sources emit, and those whose definition
+ * in `DomainEvents` differs from the base (none when the base is unknown).
+ */
+const eventsOf = (root: string, sources: ReadonlyMap<string, string>, code: readonly string[], base: string): string[] => {
+  const definitions = sources.get(EVENTS_FILE);
+  if (definitions === undefined) return [];
+  const known = new Set(changedEvents(null, definitions));
+  const events = new Set(code.filter((f) => f !== EVENTS_FILE).flatMap((f) => emittedEvents(sources.get(f) ?? "", known)));
+  if (code.includes(EVENTS_FILE)) {
+    const before = atBase(root, base, EVENTS_FILE);
+    if (before !== undefined) for (const e of changedEvents(before, definitions)) events.add(e);
+  }
+  return [...events].sort();
+};
 
 export interface Selection {
   /** The changed files that are sources of the checkout (a map tile as the modules that read it; an asset is not one). */
@@ -50,6 +85,13 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   // A test that reads a changed file is as near as one that imports it, not a changed test itself: the
   // readers of a register or a config do not push the code's own tests past the limit (G-1566).
   for (const t of readers) if (near.tests.get(t) === 0 && !code.includes(t)) near.tests.set(t, 1);
+  // A changed event stands for the tests that watch for it and the sources that listen to it (G-1721),
+  // a step behind the direct importers: the bus lies between. A listener or a helper that is a hub stands for none.
+  const bus = eventDependents(sources, eventsOf(root, sources, code, o.base ?? "origin/main"), o.hub);
+  const heard = [...bus.readers, ...bus.listeners].filter((f) => !start.includes(f) && (isTest(f) || (rev.get(f)?.size ?? 0) <= o.hub));
+  const viaBus = relatedTests(rev, heard, Math.max(0, o.depth - 2), o.hub);
+  for (const [t, d] of viaBus.tests) if (!start.includes(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? Infinity, d + 2));
+  const hubs = [...new Set([...near.hubs, ...viaBus.hubs, ...bus.crowded.map((e) => `${e} (event)`)])].sort();
   // A commit before the list (a copy of an old one for `pnpm mutate`) has no far dependents.
   const farPath = join(root, "tools/test-related/data/far.json");
   const far = existsSync(farPath) ? (JSON.parse(readFileSync(farPath, "utf8")) as Record<string, unknown>) : {};
@@ -60,5 +102,5 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const tests = [...near.tests].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([t]) => t).filter(isTest);
   // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533).
   let rest = 0;
-  return { code, assets, tests, chosen: tests.filter((t) => golden.has(t) || rest++ < o.max), hubs: near.hubs };
+  return { code, assets, tests, chosen: tests.filter((t) => golden.has(t) || rest++ < o.max), hubs };
 };

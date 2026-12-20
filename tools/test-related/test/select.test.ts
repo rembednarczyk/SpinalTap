@@ -138,3 +138,54 @@ describe("the tests near a change in this checkout (test:related)", () => {
     });
   });
 });
+
+describe("the tests of a domain event (test:related, G-1721)", () => {
+  // G-1721: police-ram, police-siren and vehicle-wall-crash drive the whole simulation through its index,
+  // a hub the walk stops at, and watch for VehicleHit: a change to vehicle-system.ts, which emits it, and
+  // to its entry in DomainEvents ran none of them.
+  it("runs the tests that watch for an event a changed source emits", () => {
+    const { chosen } = selectRelated(root, ["packages/sim/src/systems/vehicle-system.ts"]);
+    expect(chosen).toEqual(expect.arrayContaining(["packages/sim/test/police-ram.test.ts", "packages/sim/test/police-siren.test.ts", "packages/sim/test/vehicle-wall-crash.test.ts"]));
+  });
+
+  const EVENTS = "packages/core/src/events/domain-events.ts";
+  const definitions = (hit: string, kind: string): string =>
+    `export interface DomainEvents {\n  /** A car hit something. */\n  Hit: { energy: ${hit} };\n  Broken: {\n    reason: Kind;\n  };\n  Shot: { at: number };\n}\n\nexport type Kind = ${kind};\n`;
+  const files: Record<string, string> = {
+    [EVENTS]: definitions("number", `"damage"`),
+    "packages/core/src/index.ts": `export * from "./events/domain-events";`,
+    "packages/sim/src/hits.ts": `ctx.bus.emit("Hit", { energy });\nctx.bus.emit("Shot", { at });\nbus.emit("click");`,
+    "packages/sim/src/index.ts": `export * from "./hits";`,
+    "packages/sim/test/hits.test.ts": `import "../src/hits";`,
+    "packages/sim/test/watches-hit.test.ts": `import "../src";\nrecord(sim, "Hit");`,
+    "packages/sim/test/helpers.ts": `export const broken = (sim) => record(sim, "Broken");`,
+    "packages/sim/test/via-helper.test.ts": `import "./helpers";`,
+    "packages/sim/test/watches-shot.test.ts": `import "../src";\nrecord(sim, 'Shot');`,
+    "packages/sim/test/shot-2.test.ts": `on("Shot");`,
+    "packages/sim/test/shot-3.test.ts": `on("Shot");`,
+    "packages/sim/test/note.test.ts": `// Not a read of "Hit": a note.\nimport "../src";`,
+    "packages/app/src/presenter.ts": `bus.on("Hit", (e) => show(e.energy));`,
+    "packages/app/test/presenter.test.ts": `import "../src/presenter";`,
+  };
+
+  it("runs them for a changed event of DomainEvents or a type its payload names, against the base", () => {
+    withCheckout(files, (dir) => {
+      const git = (...a: string[]): string => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...a], { cwd: dir, encoding: "utf8" });
+      git("commit", "-qm", "base");
+      // The index is a hub (three importers), as the simulation's is: the walk stops at it.
+      const at = { depth: 3, hub: 2, max: 40, base: "HEAD" };
+      // The file alone, unchanged against the base, touches no event.
+      expect(selectRelated(dir, [EVENTS], at).chosen).toEqual([]);
+      writeFileSync(join(dir, EVENTS), definitions("number; other: number", `"damage"`));
+      expect(selectRelated(dir, [EVENTS], at).chosen).toEqual(["packages/sim/test/watches-hit.test.ts", "packages/app/test/presenter.test.ts"]);
+      // A changed doc comment changes no event; a changed type changes the events that name it.
+      writeFileSync(join(dir, EVENTS), definitions("number", `"damage" | "gone"`).replace("A car hit", "A car ran into"));
+      expect(selectRelated(dir, [EVENTS], at).chosen).toEqual(["packages/sim/test/via-helper.test.ts"]);
+      // An emitter stands for the events it emits, not for a name outside DomainEvents ("click"), nor
+      // for one more tests watch than a hub's importers ("Shot"); the tests behind the bus come last.
+      const emitter = selectRelated(dir, ["packages/sim/src/hits.ts"], at);
+      expect(emitter.chosen).toEqual(["packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts", "packages/app/test/presenter.test.ts"]);
+      expect(emitter.hubs).toContain("Shot (event)");
+    });
+  });
+});
