@@ -1,0 +1,27 @@
+{
+  "opis": "ADR-0134 etap 2: stop, pozycyjne i cofanie; czerwień bez zmiany pokazana mutacjami usuwającymi zachowanie",
+  "testy": ["packages/engine/test/tail-lights.test.ts", "packages/engine/test/vehicle-tail-lamps.test.ts"],
+  "mutacje": [
+    { "nazwa": "stop nigdy (bez hamowania i postoju)", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const stopLit = (s: TailState): boolean => s.speed !== null && (s.braking || (Math.abs(s.speed) < STANDING && s.accel <= PULL_AWAY));",
+      "zamiana": "export const stopLit = (s: TailState): boolean => s.speed === null && s.braking;" },
+    { "nazwa": "BRAKE_DECEL 1 -> 4", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const BRAKE_DECEL = 1;", "zamiana": "export const BRAKE_DECEL = 4;" },
+    { "nazwa": "postój bez stopu", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const STANDING = 0.3;", "zamiana": "export const STANDING = 0;" },
+    { "nazwa": "cofanie nigdy", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const reversing = (s: TailState): boolean => s.speed !== null && s.speed < -REVERSING;",
+      "zamiana": "export const reversing = (s: TailState): boolean => s.speed !== null && s.speed < -1e9;" },
+    { "nazwa": "pozycyjne pełne jak przed zmianą", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) ? 1 : POSITION_LEVEL * Math.max(0, Math.min(1, beam)));",
+      "zamiana": "export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) || beam >= 0 ? 1 : 0);" },
+    { "nazwa": "flota nie pisze poziomu szkła", "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+      "tekst": "        if (m.shown !== \"high\") this.lightTail(m, pair, lamps.tail);\n", "zamiana": "" },
+    { "nazwa": "lampy cofania nie składane", "plik": "packages/engine/src/renderer/vehicle-closeups.ts",
+      "tekst": "  if (!backwards && t.reverse) foldRange(positions, offset, t.reverse);\n", "zamiana": "" },
+    { "nazwa": "widoki nie krokują świateł", "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "tekst": "    this.tails.step(settle ? null : dt);\n", "zamiana": "" },
+    { "nazwa": "parser bez reverse", "plik": "packages/engine/src/renderer/city-kit-data.ts",
+      "tekst": "      ...reverseOf(ex.reverse),\n", "zamiana": "" }
+  ]
+}
