@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1699 pnpm dowod urywa przebieg vitest w kopii tymczasowej
+- Ważność: S4 · Zasięg: tools/dowod
+- Opis: Weryfikator G-1092: pnpm dowod packages/sim/test/m4-contracts.test.ts --files packages/sim/src/systems/interaction-system.ts --base origin/main kończy się ELIFECYCLE bez przyczyny; reports/dowod/head.log urywa się na RUN, kopie.log pusty (/tmp/seki-dowod-*). Dowód zrobiony ręcznie. Do sprawdzenia: brak node_modules w kopii albo pamięć.
+- Status: naprawione (20.12, 1911 scalony); wcześniej: odłożone (nie glitch: dowód zabity przez pkill innego agenta, 19.12); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 19.12: przyczyna znaleziona, to nie usterka narzędzia: agent ADR-0130 E3 zrobił pkill -f tools/dowod w tym samym czasie i zabił proces nadrzędny dowodu weryfikatora G-1092 (raport agenta). Do zamknięcia jako nie-glitch; lekcja dla briefów: nie zabijać procesów po wzorcu, tylko własne PID-y.
+
 ### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
 - Ważność: S4 · Zasięg: kilka scen
 - Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.

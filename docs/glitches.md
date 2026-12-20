@@ -4971,13 +4971,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1699 pnpm dowod urywa przebieg vitest w kopii tymczasowej
-- Ważność: S4 · Zasięg: tools/dowod
-- Opis: Weryfikator G-1092: pnpm dowod packages/sim/test/m4-contracts.test.ts --files packages/sim/src/systems/interaction-system.ts --base origin/main kończy się ELIFECYCLE bez przyczyny; reports/dowod/head.log urywa się na RUN, kopie.log pusty (/tmp/seki-dowod-*). Dowód zrobiony ręcznie. Do sprawdzenia: brak node_modules w kopii albo pamięć.
-- Status: odłożone (nie glitch: dowód zabity przez pkill innego agenta, 19.12); wcześniej: zgłoszone
-- Pakiet właściciela: tools
-- 19.12: przyczyna znaleziona, to nie usterka narzędzia: agent ADR-0130 E3 zrobił pkill -f tools/dowod w tym samym czasie i zabił proces nadrzędny dowodu weryfikatora G-1092 (raport agenta). Do zamknięcia jako nie-glitch; lekcja dla briefów: nie zabijać procesów po wzorcu, tylko własne PID-y.
-
 ### G-1700 Części modeli sceny car-wash wiszą w powietrzu (dług G-1517, 38 poz.)
 - Ważność: S3 · Zasięg: scena car-wash, 38 części, zawis do 535.0 cm
 - Opis: Dług ogólnego testu części scene-models-parts.test.ts (#1903, G-1517 r5): stopa części (wierzchołki, krawędzie, ściany co 2 cm) wyżej niż podłoże pod nią. Modele: rd-cw-machine ×1 do 535.0 cm (@260,543,18, 413.0,-34.0); rd-cw-tubes ×5 do 413.8 cm (@0,-2,160, 406.6,-38.5, bez bryły nad); rd-cw-gantry ×26 do 293.7 cm (@79,284,-150, 407.5,-38.5, bez bryły nad); rd-cw-pay ×1 do 50.0 cm (@-17,66,8, 401.8,-36.4); rd-cw-chem ×4 do 34.1 cm (@0,76,32, 410.0,-42.0); rd-cw-courier ×1 do 21.2 cm (@-35,30,-6, 396.3,-30.3). Część pozycji może być fałszywa (część na rysowanej strukturze bez bryły, por. zgłoszenie klasy). Po poprawce wpis znika z listy długu w teście.
