@@ -6,3 +6,5 @@ czechowka-1-0 508,369
 czechowka-1-1 508,371
 krakowskie-0-0 -101,-72
 podzamcze-0-1 538,416
+zamojska-0-0 764,-938
+zamojska-0-1 624,-552

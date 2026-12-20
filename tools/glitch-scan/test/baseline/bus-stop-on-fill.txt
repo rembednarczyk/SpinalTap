@@ -3,3 +3,4 @@ chopina-0-0 -478,-90
 chopina-0-0 -406,-85
 narutowicza-0-0 -13,-349
 podzamcze-0-2 702,692
+zamojska-0-1 642,-694

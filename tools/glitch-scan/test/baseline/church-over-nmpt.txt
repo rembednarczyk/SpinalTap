@@ -3,3 +3,5 @@ chopina-1-1 -321,28
 czechowka-0-0 201,225
 narutowicza-2-0 417,-346
 podzamcze-0-2 545,788
+zamojska-0-1 543,-498
+zamojska-0-1 691,-467

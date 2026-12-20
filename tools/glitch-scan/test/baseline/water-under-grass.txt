@@ -64,3 +64,12 @@ narutowicza-2-0 380,-430
 poza 460,-520
 poza 460,-510
 poza 460,-500
+zamojska-1-0 940,-930
+zamojska-1-0 960,-930
+zamojska-1-0 960,-920
+zamojska-1-0 960,-910
+zamojska-1-0 970,-910
+zamojska-1-0 970,-900
+zamojska-1-0 980,-900
+zamojska-1-0 980,-890
+zamojska-1-0 990,-890

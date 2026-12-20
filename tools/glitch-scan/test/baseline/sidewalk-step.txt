@@ -4,6 +4,7 @@ bernardynska-0-0 532,-427
 bernardynska-0-0 476,-347
 bernardynska-0-0 542,-342
 bernardynska-0-0 579,-290
+bernardynska-1-0 628,-441
 bernardynska-1-0 625,-389
 bernardynska-1-0 701,-365
 bernardynska-1-0 668,-323
@@ -496,6 +497,7 @@ podzamcze-2-2 1080,762
 podzamcze-2-2 1081,768
 podzamcze-2-2 998,782
 podzamcze-2-2 999,788
+stare-miasto-0-0 605,-213
 stare-miasto-0-0 588,-210
 stare-miasto-0-0 553,-209
 stare-miasto-0-0 566,-209
@@ -534,3 +536,87 @@ stare-miasto-1-1 746,145
 stare-miasto-1-1 633,148 *2
 stare-miasto-1-1 655,156
 stare-miasto-1-1 735,159 *2
+unii-0-0 964,-358
+unii-0-0 965,-354
+unii-0-0 969,-323
+unii-0-0 977,-264
+zamojska-0-0 630,-938
+zamojska-0-0 574,-930
+zamojska-0-0 628,-930
+zamojska-0-0 581,-928
+zamojska-0-0 627,-926
+zamojska-0-0 590,-925
+zamojska-0-0 627,-924
+zamojska-0-0 600,-922
+zamojska-0-0 616,-918
+zamojska-0-0 668,-902
+zamojska-0-0 721,-887 *2
+zamojska-0-0 729,-870
+zamojska-0-0 725,-862
+zamojska-0-0 724,-861
+zamojska-0-0 719,-851
+zamojska-0-0 555,-847
+zamojska-0-0 718,-847
+zamojska-0-0 592,-846
+zamojska-0-0 607,-846
+zamojska-0-0 614,-844
+zamojska-0-0 620,-842
+zamojska-0-0 622,-841
+zamojska-0-0 626,-840
+zamojska-0-0 630,-839
+zamojska-0-0 636,-838
+zamojska-0-0 651,-833
+zamojska-0-0 659,-831
+zamojska-0-0 674,-827
+zamojska-0-0 695,-799
+zamojska-0-0 689,-787
+zamojska-0-0 685,-779 *2
+zamojska-0-0 682,-771
+zamojska-0-0 756,-704
+zamojska-0-0 652,-696
+zamojska-0-1 645,-668
+zamojska-0-1 733,-667
+zamojska-0-1 717,-642
+zamojska-0-1 712,-634
+zamojska-0-1 633,-519
+zamojska-0-1 631,-497 *2
+zamojska-0-1 758,-496
+zamojska-0-1 630,-481
+zamojska-0-1 761,-476
+zamojska-0-1 762,-467
+zamojska-0-1 762,-465
+zamojska-0-1 763,-461
+zamojska-0-1 588,-453
+zamojska-1-0 866,-895
+zamojska-1-0 874,-895 *2
+zamojska-1-0 791,-881
+zamojska-1-0 825,-866 *2
+zamojska-1-0 830,-863
+zamojska-1-0 834,-862
+zamojska-1-0 839,-859
+zamojska-1-0 843,-857
+zamojska-1-0 854,-851
+zamojska-1-0 856,-850
+zamojska-1-0 799,-767
+zamojska-1-0 805,-764
+zamojska-1-0 913,-745
+zamojska-1-0 852,-741
+zamojska-1-0 914,-738
+zamojska-1-1 983,-685
+zamojska-1-1 981,-681
+zamojska-1-1 980,-679
+zamojska-1-1 946,-649
+zamojska-1-1 978,-648
+zamojska-1-1 927,-647
+zamojska-1-1 946,-644
+zamojska-1-1 928,-642
+zamojska-1-1 966,-630
+zamojska-1-1 930,-629
+zamojska-1-1 969,-622
+zamojska-1-1 934,-600
+zamojska-1-1 934,-595
+zamojska-1-1 934,-594
+zamojska-1-1 956,-571
+zamojska-1-1 937,-565
+zamojska-1-1 945,-500
+zamojska-1-1 946,-491

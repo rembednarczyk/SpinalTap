@@ -9,3 +9,5 @@ podzamcze-1-2 860,603
 podzamcze-2-0 984,285
 podzamcze-2-0 982,286
 podzamcze-2-0 954,287
+zamojska-0-0 670,-738
+zamojska-0-1 634,-477

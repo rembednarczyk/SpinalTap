@@ -62,3 +62,11 @@ podzamcze-2-2 999,789
 stare-miasto-0-1 570,157
 stare-miasto-1-0 621,-217
 stare-miasto-1-1 625,151
+zamojska-0-1 649,-598
+zamojska-0-1 689,-596
+zamojska-0-1 624,-564
+zamojska-0-1 626,-563
+zamojska-0-1 629,-554
+zamojska-0-1 624,-552
+zamojska-1-0 787,-773
+zamojska-1-0 790,-766

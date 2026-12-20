@@ -1,0 +1,2 @@
+# street-seam-gap: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+zamojska-1-1 977,-624 *2

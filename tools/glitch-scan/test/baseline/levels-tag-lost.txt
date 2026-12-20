@@ -7,3 +7,12 @@ niecala-0-2 -152,653
 podzamcze-0-1 688,536
 podzamcze-0-2 572,617
 stare-miasto-1-0 626,-152
+zamojska-0-0 678,-932
+zamojska-0-0 594,-896
+zamojska-0-0 655,-871
+zamojska-0-0 541,-826
+zamojska-0-0 628,-803
+zamojska-0-0 751,-751
+zamojska-0-0 753,-743
+zamojska-0-1 606,-690
+zamojska-1-0 770,-756

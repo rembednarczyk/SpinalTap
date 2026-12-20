@@ -68,3 +68,15 @@ stare-miasto-1-1 650,-40
 stare-miasto-1-1 610,30
 stare-miasto-1-1 620,30
 stare-miasto-1-1 670,100
+unii-0-0 950,-270
+zamojska-0-0 700,-920
+zamojska-0-0 610,-870
+zamojska-0-1 550,-580
+zamojska-1-0 890,-820
+zamojska-1-0 840,-810
+zamojska-1-0 810,-780
+zamojska-1-1 890,-610
+zamojska-1-1 970,-600
+zamojska-1-1 850,-590
+zamojska-1-1 860,-590
+zamojska-1-1 870,-590

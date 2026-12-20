@@ -10,3 +10,5 @@ niecala-1-1 98,562
 podzamcze-0-0 572,160
 podzamcze-0-0 520,195
 podzamcze-2-0 990,289
+zamojska-0-1 626,-563
+zamojska-0-1 629,-554

@@ -52,6 +52,24 @@ podzamcze-1-2 734,738
 podzamcze-1-2 872,741
 podzamcze-2-0 1098,266 *2
 podzamcze-2-0 1095,267
+podzamcze-2-0 1041,284
+podzamcze-2-0 1042,287
 podzamcze-2-0 994,293
 podzamcze-2-1 930,472
 stare-miasto-1-0 617,-227
+zamojska-0-0 750,-899
+zamojska-0-0 730,-886
+zamojska-0-0 707,-810
+zamojska-0-1 692,-597
+zamojska-0-1 645,-595
+zamojska-0-1 634,-586
+zamojska-0-1 629,-571
+zamojska-0-1 627,-568
+zamojska-0-1 624,-466
+zamojska-1-0 882,-900
+zamojska-1-0 897,-864
+zamojska-1-0 896,-852
+zamojska-1-0 920,-826 *2
+zamojska-1-0 787,-766
+zamojska-1-1 950,-625
+zamojska-1-1 979,-623

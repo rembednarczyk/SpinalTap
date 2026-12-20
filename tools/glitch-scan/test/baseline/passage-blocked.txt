@@ -1,0 +1,2 @@
+# passage-blocked: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+zamojska-0-0 673,-782

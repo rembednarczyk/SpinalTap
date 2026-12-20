@@ -138,3 +138,16 @@ stare-miasto-1-1 740,130
 stare-miasto-1-1 740,140
 stare-miasto-1-1 750,140
 stare-miasto-1-1 750,150
+zamojska-0-1 650,-600
+zamojska-0-1 660,-600
+zamojska-0-1 660,-590
+zamojska-0-1 670,-590
+zamojska-0-1 680,-590
+zamojska-0-1 730,-570
+zamojska-0-1 730,-560
+zamojska-0-1 740,-560
+zamojska-0-1 740,-550
+zamojska-0-1 740,-540
+zamojska-0-1 750,-540
+zamojska-0-1 750,-530
+zamojska-0-1 660,-460

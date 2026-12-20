@@ -176,3 +176,5 @@ stare-miasto-1-1 703,127
 stare-miasto-1-1 661,131
 stare-miasto-1-1 647,132
 stare-miasto-1-1 725,154
+zamojska-0-1 625,-608
+zamojska-1-0 847,-912

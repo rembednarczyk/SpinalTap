@@ -281,8 +281,11 @@ niecala-1-2 46,753
 niecala-1-2 57,755
 niecala-1-2 89,758
 podwale-0-0 795,-125
+podwale-1-0 1003,-233
 podwale-1-0 1014,-155
 podwale-1-0 994,-148
+podwale-1-0 1016,-135
+podwale-1-0 1029,-49
 podwale-1-1 1033,-24
 podwale-1-1 1038,5
 podwale-1-1 1046,75
@@ -411,3 +414,47 @@ stare-miasto-1-0 634,-133
 stare-miasto-1-0 681,-118
 stare-miasto-1-1 741,138
 stare-miasto-1-1 742,139
+unii-0-0 977,-263
+zamojska-0-0 558,-935
+zamojska-0-0 579,-928
+zamojska-0-0 616,-918
+zamojska-0-0 637,-911
+zamojska-0-0 665,-903
+zamojska-0-0 721,-887
+zamojska-0-0 542,-847
+zamojska-0-0 561,-847
+zamojska-0-0 603,-846
+zamojska-0-0 615,-843
+zamojska-0-0 630,-839
+zamojska-0-0 637,-837
+zamojska-0-0 653,-833
+zamojska-0-0 661,-831
+zamojska-0-0 708,-827 *2
+zamojska-0-0 682,-771
+zamojska-0-1 645,-668
+zamojska-0-1 708,-626
+zamojska-0-1 700,-585
+zamojska-0-1 631,-497
+zamojska-0-1 630,-480 *2
+zamojska-1-0 830,-863
+zamojska-1-0 908,-783
+zamojska-1-0 772,-780
+zamojska-1-0 799,-767 *2
+zamojska-1-0 852,-741
+zamojska-1-0 856,-739
+zamojska-1-0 859,-738
+zamojska-1-0 876,-730
+zamojska-1-0 915,-730
+zamojska-1-0 918,-713
+zamojska-1-0 987,-696
+zamojska-1-1 978,-654
+zamojska-1-1 946,-647
+zamojska-1-1 946,-646
+zamojska-1-1 928,-644 *2
+zamojska-1-1 930,-629
+zamojska-1-1 931,-623
+zamojska-1-1 934,-600
+zamojska-1-1 934,-597
+zamojska-1-1 953,-590
+zamojska-1-1 935,-587
+zamojska-1-1 951,-452
