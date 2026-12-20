@@ -9,7 +9,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chainRefs } from "../../../packages/sim/src/content/lublin/road-chains.ts";
 import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
-import { DISTRICTS } from "./config.ts";
+import { DISTRICTS, chunksOf } from "./config.ts";
 import { generate } from "./generate.ts";
 import { loadInputs } from "./load.ts";
 import { reportLine } from "./street-section.ts";
@@ -35,8 +35,12 @@ import {
 
 const inputs = loadInputs();
 const { chunks, stats, venues, widths } = generate(inputs.osm, inputs.src, undefined, undefined, inputs.lod1, inputs.lod2, inputs.covers);
-// The city's order (ADR-0014 reserves entity ids in it): district by district, each in the generator's order.
-const ordered = DISTRICTS.flatMap((d) => chunks.filter((c) => c.district === d.id)) as unknown as LublinChunkData[];
+// The city's order (ADR-0014 reserves entity ids in it): district by district, each in the generator's order; a
+// district's chunks by its own grid, since two of them may share the game's id (raw cells grown onto a district).
+const ordered = DISTRICTS.flatMap((d) => {
+  const own = new Set(chunksOf(d).map((s) => s.id));
+  return chunks.filter((c) => own.has(c.id));
+}) as unknown as LublinChunkData[];
 // Each piece of a street with traffic says where along its whole street's chain it lies (linear referencing,
 // ISO 19148; ADR-0115 B3c5a): the chains joined over the whole city, as the game joins them (`road-chains.ts`).
 const refs = chainRefs(ordered);

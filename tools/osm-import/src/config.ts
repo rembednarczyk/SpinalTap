@@ -130,6 +130,18 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     rows: 1,
     defaultLevels: [3, 4],
   },
+  {
+    // Raw (ADR-0114, G-1752: Narutowicza's second way out; no edge checks until the whole city is merged): east of
+    // Narutowicza, south of Stare Miasto, from its south edge (z -240) down Bernardyńska, Miedziana, Wyszyńskiego to
+    // Misjonarska; its columns on Stare Miasto's edges. Narutowicza's cells in the game (its id) until a card of its own.
+    id: "narutowicza",
+    slug: "bernardynska",
+    name: "Bernardyńska",
+    rect: { minX: 460, minZ: -520, maxX: 760, maxZ: -240 },
+    cols: 2,
+    rows: 1,
+    defaultLevels: [3, 4],
+  },
 ];
 
 export interface ChunkSpec {

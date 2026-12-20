@@ -117,6 +117,104 @@
   },
   "covers": [
     {
+      "slug": "bernardynska",
+      "rect": {
+        "minX": 460,
+        "minZ": -520,
+        "maxX": 760,
+        "maxZ": -240
+      },
+      "bytes": 31562,
+      "cells": [
+        "bernardynska-0-0",
+        "bernardynska-1-0"
+      ],
+      "tiles": [
+        {
+          "cell": "bernardynska-0-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "bernardynska-0-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "bernardynska-0-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "bernardynska-1-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "bernardynska-1-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "bernardynska-1-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        }
+      ],
+      "samples": {
+        "none": 0,
+        "green": 67347,
+        "paving": 117190,
+        "asphalt": 83518,
+        "shadow": 395,
+        "unknown": 516,
+        "canopy": 57450,
+        "canopyHard": 9584
+      }
+    },
+    {
       "slug": "chopina",
       "rect": {
         "minX": -500,
