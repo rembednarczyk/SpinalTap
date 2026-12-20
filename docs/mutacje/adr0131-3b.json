@@ -9,6 +9,7 @@
     { "nazwa": "zanik do konca zasiegu x0,5", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "[GLASS_FADE_FROM * reach, reach]", "zamiana": "[GLASS_FADE_FROM * reach, reach * 0.5]", "oczekiwanie": "pada" },
     { "nazwa": "zanik do konca zasiegu x3", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "[GLASS_FADE_FROM * reach, reach]", "zamiana": "[GLASS_FADE_FROM * reach, reach * 3]", "oczekiwanie": "pada" },
     { "nazwa": "MIRROR x0,5", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "const MIRROR = 0.8;", "zamiana": "const MIRROR = 0.4;", "oczekiwanie": "pada" },
+    { "nazwa": "MIRROR x3", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "const MIRROR = 0.8;", "zamiana": "const MIRROR = 2.4;", "oczekiwanie": "pada" },
     { "nazwa": "auto gracza tez 0,85", "plik": "packages/engine/src/renderer/vehicle-fleet.ts", "tekst": "this.moving && m !== this.chased ? DRIVING_TINT : null", "zamiana": "this.moving ? DRIVING_TINT : null", "oczekiwanie": "pada" },
     { "nazwa": "zaparkowane tez 0,85", "plik": "packages/engine/src/renderer/vehicle-fleet.ts", "tekst": "this.moving && m !== this.chased ? DRIVING_TINT : null", "zamiana": "m !== this.chased ? DRIVING_TINT : null", "oczekiwanie": "pada" },
     { "nazwa": "bez odbudowy podsiatek", "plik": "packages/engine/src/renderer/vehicle-closeups.ts", "tekst": "      mesh.subMeshes = [];", "zamiana": "      if (mesh.subMeshes.length === 0) mesh.subMeshes = []; else return;", "oczekiwanie": "pada" },
