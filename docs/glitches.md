@@ -5523,7 +5523,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1830 Leżaki kina stoją cały dzień na płycie sceny obok grajka i sztukmistrza
 - Ważność: S3 · Zasięg: plac przed Centrum Kultury
 - Opis: Widok renderer/ck-stage (ADR-0111 3a, gałąź feat/adr-0111-e3-plac) stawia cztery leżaki na stałe; poza seansem kina stoją na płycie sceny 1,4–2 m od grajka i sztukmistrza. Znalezisko weryfikatora ADR-0111 3a (20.12, zrzuty w scratchpadzie v-plac-zrzuty/).
-- Status: w PR (20.12); wcześniej: zgłoszone
+- Status: w PR #1965; wcześniej: w PR (20.12); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
 ### G-1832 Samotesty narzędzi wypieku aut w Pythonie nie biegną w CI
