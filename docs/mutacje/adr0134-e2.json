@@ -1,27 +1,123 @@
 {
-  "opis": "ADR-0134 etap 2: stop, pozycyjne i cofanie; czerwień bez zmiany pokazana mutacjami usuwającymi zachowanie",
-  "testy": ["packages/engine/test/tail-lights.test.ts", "packages/engine/test/vehicle-tail-lamps.test.ts"],
+  "opis": "ADR-0134 etap 2: stop, pozycyjne i cofanie; czerwień bez zmiany mutacjami usuwającymi zachowanie i progami przesuniętymi w obie strony",
+  "testy": [
+    "packages/engine/test/tail-lights.test.ts",
+    "packages/engine/test/vehicle-tail-lamps.test.ts"
+  ],
   "mutacje": [
-    { "nazwa": "stop nigdy (bez hamowania i postoju)", "plik": "packages/engine/src/renderer/tail-lights.ts",
+    {
+      "nazwa": "stop nigdy (bez hamowania i postoju)",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
       "tekst": "export const stopLit = (s: TailState): boolean => s.speed !== null && (s.braking || (Math.abs(s.speed) < STANDING && s.accel <= PULL_AWAY));",
-      "zamiana": "export const stopLit = (s: TailState): boolean => s.speed === null && s.braking;" },
-    { "nazwa": "BRAKE_DECEL 1 -> 4", "plik": "packages/engine/src/renderer/tail-lights.ts",
-      "tekst": "export const BRAKE_DECEL = 1;", "zamiana": "export const BRAKE_DECEL = 4;" },
-    { "nazwa": "postój bez stopu", "plik": "packages/engine/src/renderer/tail-lights.ts",
-      "tekst": "export const STANDING = 0.3;", "zamiana": "export const STANDING = 0;" },
-    { "nazwa": "cofanie nigdy", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "zamiana": "export const stopLit = (s: TailState): boolean => s.speed === null && s.braking;"
+    },
+    {
+      "nazwa": "BRAKE_DECEL 1 -> 4",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const BRAKE_DECEL = 1;",
+      "zamiana": "export const BRAKE_DECEL = 4;"
+    },
+    {
+      "nazwa": "postój bez stopu",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const STANDING = 0.3;",
+      "zamiana": "export const STANDING = 0;"
+    },
+    {
+      "nazwa": "cofanie nigdy",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
       "tekst": "export const reversing = (s: TailState): boolean => s.speed !== null && s.speed < -REVERSING;",
-      "zamiana": "export const reversing = (s: TailState): boolean => s.speed !== null && s.speed < -1e9;" },
-    { "nazwa": "pozycyjne pełne jak przed zmianą", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "zamiana": "export const reversing = (s: TailState): boolean => s.speed !== null && s.speed < -1e9;"
+    },
+    {
+      "nazwa": "pozycyjne pełne jak przed zmianą",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
       "tekst": "export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) ? 1 : POSITION_LEVEL * Math.max(0, Math.min(1, beam)));",
-      "zamiana": "export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) || beam >= 0 ? 1 : 0);" },
-    { "nazwa": "flota nie pisze poziomu szkła", "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-      "tekst": "        if (m.shown !== \"high\") this.lightTail(m, pair, lamps.tail);\n", "zamiana": "" },
-    { "nazwa": "lampy cofania nie składane", "plik": "packages/engine/src/renderer/vehicle-closeups.ts",
-      "tekst": "  if (!backwards && t.reverse) foldRange(positions, offset, t.reverse);\n", "zamiana": "" },
-    { "nazwa": "widoki nie krokują świateł", "plik": "packages/engine/src/renderer/vehicle-views.ts",
-      "tekst": "    this.tails.step(settle ? null : dt);\n", "zamiana": "" },
-    { "nazwa": "parser bez reverse", "plik": "packages/engine/src/renderer/city-kit-data.ts",
-      "tekst": "      ...reverseOf(ex.reverse),\n", "zamiana": "" }
+      "zamiana": "export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) || beam >= 0 ? 1 : 0);"
+    },
+    {
+      "nazwa": "flota nie pisze poziomu szkła",
+      "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+      "tekst": "        if (m.shown !== \"high\") this.lightTail(m, pair, lamps.tail);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "lampy cofania nie składane",
+      "plik": "packages/engine/src/renderer/vehicle-closeups.ts",
+      "tekst": "  if (!backwards && t.reverse) foldRange(positions, offset, t.reverse);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "widoki nie krokują świateł",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "tekst": "    this.tails.step(settle || stepped ? null : dt);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "parser bez reverse",
+      "plik": "packages/engine/src/renderer/city-kit-data.ts",
+      "tekst": "      ...reverseOf(ex.reverse),\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "BRAKE_DECEL 1 -> 0,6",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const BRAKE_DECEL = 1;",
+      "zamiana": "export const BRAKE_DECEL = 0.6;"
+    },
+    {
+      "nazwa": "BRAKE_DECEL 1 -> 0,3",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const BRAKE_DECEL = 1;",
+      "zamiana": "export const BRAKE_DECEL = 0.3;"
+    },
+    {
+      "nazwa": "STANDING 0,3 -> 1,5",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const STANDING = 0.3;",
+      "zamiana": "export const STANDING = 1.5;"
+    },
+    {
+      "nazwa": "STANDING 0,3 -> 3",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const STANDING = 0.3;",
+      "zamiana": "export const STANDING = 3;"
+    },
+    {
+      "nazwa": "PULL_AWAY 0,2 -> 5",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const PULL_AWAY = 0.2;",
+      "zamiana": "export const PULL_AWAY = 5;"
+    },
+    {
+      "nazwa": "BRAKE_RELEASE 0,5 -> 1,4 (gaśnie w trakcie hamowania)",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "export const BRAKE_RELEASE = 0.5;",
+      "zamiana": "export const BRAKE_RELEASE = 1.4;"
+    },
+    {
+      "nazwa": "prędkość z przesunięcia zamiast z symulacji",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "tekst": "  const v = s.back ? -Math.abs(speed) : Math.abs(speed);\n",
+      "zamiana": "  const v = along / Math.max(dt ?? 0, 1e-6);\n"
+    },
+    {
+      "nazwa": "shader bez poziomu z alfy",
+      "plik": "packages/engine/src/npr/toon-shader.ts",
+      "tekst": "  glowLevel = vColor.a;\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "pula zbliżeń bez poziomu szkła",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-pools.ts",
+      "tekst": "    p.pool.lightTail(m.slot, high, lamps.tail);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "pula zbliżeń bez cofania",
+      "plik": "packages/engine/src/renderer/vehicle-closeup-pools.ts",
+      "tekst": "    p.pool.place(m.slot, high, tr, dark, lamps.backwards);\n",
+      "zamiana": "    p.pool.place(m.slot, high, tr, dark, false);\n"
+    }
   ]
 }
