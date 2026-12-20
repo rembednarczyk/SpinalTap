@@ -54,3 +54,4 @@ podzamcze-2-0 1098,266 *2
 podzamcze-2-0 1095,267
 podzamcze-2-0 994,293
 podzamcze-2-1 930,472
+stare-miasto-1-0 617,-227

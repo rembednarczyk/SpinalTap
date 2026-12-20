@@ -7,7 +7,9 @@ bernardynska-0-0 549,-332
 bernardynska-1-0 751,-407
 bernardynska-1-0 675,-405
 bernardynska-1-0 681,-398
+bernardynska-1-0 625,-383
 bernardynska-1-0 687,-380
+bernardynska-1-0 625,-379
 chopina-0-0 -438,-241
 chopina-0-0 -434,-240 *2
 chopina-0-0 -471,-236
@@ -546,6 +548,7 @@ stare-miasto-0-1 552,66
 stare-miasto-0-1 476,97
 stare-miasto-0-1 489,129
 stare-miasto-0-1 496,147
+stare-miasto-1-0 617,-233
 stare-miasto-1-0 669,-205
 stare-miasto-1-0 683,-202
 stare-miasto-1-0 659,-130
