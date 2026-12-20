@@ -6,7 +6,7 @@ import { type Rect } from "./geometry.ts";
 
 export interface DistrictSpec {
   /** District id the game already uses (ADR-0042 keeps the ids). */
-  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale" | "niecala" | "chopina";
+  readonly id: "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale" | "niecala" | "chopina" | "narutowicza";
   /** File and chunk id prefix. */
   readonly slug: string;
   readonly name: string;
@@ -116,6 +116,18 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     cols: 2,
     rows: 2,
     zEdges: [-270, -20, 160],
+    defaultLevels: [3, 4],
+  },
+  {
+    // Raw (ADR-0114, after Chopina; no edge checks until the whole city is merged): south of Krakowskie,
+    // from its south edge (z -270: Pałac Tarłów, the Ursulines, Centrum Kultury's south front) down
+    // Narutowicza, Zesłańców Sybiru, Dolna Panny Marii and Bernardyńska; its columns on Krakowskie's edges.
+    id: "narutowicza",
+    slug: "narutowicza",
+    name: "Narutowicza",
+    rect: { minX: -200, minZ: -520, maxX: 460, maxZ: -270 },
+    cols: 3,
+    rows: 1,
     defaultLevels: [3, 4],
   },
 ];

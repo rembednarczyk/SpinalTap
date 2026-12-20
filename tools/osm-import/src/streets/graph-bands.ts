@@ -32,7 +32,7 @@ import { greenShare, islandLawns } from "./island-lawns.ts";
 import { type BdotWay } from "./bdot-ways.ts";
 
 /** The districts whose streets are laid from the street graph (ADR-0104 E3 on), by slug. */
-export const STREET_GRAPH_DISTRICTS: ReadonlySet<string> = new Set<string>(["krakowskie", "podzamcze", "nabrzeze", "czechowka", "podwale", "niecala", "chopina"]);
+export const STREET_GRAPH_DISTRICTS: ReadonlySet<string> = new Set<string>(["krakowskie", "podzamcze", "nabrzeze", "czechowka", "podwale", "niecala", "chopina", "narutowicza"]);
 
 /** The districts of this build: the constant's, and the trial's from `SEKI_STREET_GRAPH`. */
 export const graphDistricts = (): ReadonlySet<string> => new Set([...STREET_GRAPH_DISTRICTS, ...(process.env.SEKI_STREET_GRAPH ?? "").split(",").filter((s) => s !== "")]);

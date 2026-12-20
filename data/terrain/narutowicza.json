@@ -1,0 +1,12 @@
+{
+  "source": "GUGiK NMT 1 m (geoportal.gov.pl, WCS DTM_PL-KRON86-NH)",
+  "crs": "EPSG:2180",
+  "vertical": "PL-KRON86-NH",
+  "e0": 748094,
+  "n0": 381567,
+  "cols": 777,
+  "rows": 387,
+  "step": 1,
+  "offset": 100,
+  "scale": 0.1
+}
