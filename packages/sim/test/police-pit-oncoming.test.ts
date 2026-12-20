@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { oncomingRun } from "./police-pit-oncoming-scene";
+import { STRAIGHTS, approachScene } from "./police-pit-approach-scene";
+import { oncomingRun, sedanOnLeft } from "./police-pit-oncoming-scene";
 
 /*
  * The draw up onto the other way's lane with a car oncoming on it (ADR-0116 stage 6f): the unit reads the lane ahead
@@ -7,6 +8,7 @@ import { oncomingRun } from "./police-pit-oncoming-scene";
  * one lane each way, the unit 12 m behind her; without the oncoming car its PIT begins after 3.7 s (stage 6f's measure).
  * Near: it keeps to its column until the car is past. Just inside the 4 s (200 m: in reach of it 3.6 s on, before the
  * PIT): out beside her, then back behind her as it comes, no touch. Just past (230 m): its PIT at 3.7 s, no touch.
+ * Her way's lane (Al. Tysiąclecia's on her left) is read as before stage 6f's fix, to her front bumper only.
  */
 
 /** Its PIT's start without the oncoming car (s), and its spread here. */
@@ -38,5 +40,13 @@ describe("the draw up with a car oncoming on the other way's lane (ADR-0116 stag
     const r = oncomingRun(230, { seconds: 8 });
     expect(r.pit).toBeCloseTo(PIT_AT, 0);
     expect(r.hit).toBe(-1);
+  });
+
+  it("her way's lane is read to her front bumper only: a car standing 30 m on on it leaves the unit's wheel over to it", () => {
+    const s = approachScene(STRAIGHTS[0]!);
+    sedanOnLeft(s, STRAIGHTS[0]!, 30, "same");
+    s.step();
+    // Positive steer turns left.
+    expect(s.units[0]!.input.steer).toBeGreaterThan(0.2);
   });
 });

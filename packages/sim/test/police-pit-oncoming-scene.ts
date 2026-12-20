@@ -5,7 +5,7 @@ import { runs } from "../src/world/police-pursuit";
 import { lanePose } from "../src/world/traffic";
 import { attitude } from "../src/world/vehicle/frame";
 import { placeEntity } from "../src/world/vehicle/world-car";
-import { type Car, type Straight, approachScene } from "./police-pit-approach-scene";
+import { type ApproachScene, type Car, type Straight, approachScene } from "./police-pit-approach-scene";
 import { carAt } from "./helpers";
 
 /*
@@ -43,20 +43,25 @@ export interface OncomingRun {
   readonly passing: number;
 }
 
-export const oncomingRun = (ahead: number, { speed = 13, oncoming = 13, seconds = 12 } = {}): OncomingRun => {
-  const route = TRAFFIC_ROUTES.find((r) => r.id === LUBARTOWSKA.route)!;
-  const s = approachScene(LUBARTOWSKA, { speed });
-  const p = lanePose(route, LUBARTOWSKA.s + ahead, 0);
+/** A standing sedan on the lane 3.2 m to her left (within 2.5 m), `ahead` m on along her lane from her start, its way hers ("same") or the other. */
+export const sedanOnLeft = (s: ApproachScene, straight: Straight, ahead: number, way: "same" | "other"): Car => {
+  const route = TRAFFIC_ROUTES.find((r) => r.id === straight.route)!;
+  const p = lanePose(route, straight.s + ahead, 0);
   const f = { x: Math.sin(p.yaw), z: Math.cos(p.yaw) };
-  // The other way's lane 3.2 m to her left of her lane's point `ahead` m on.
   const probe = { x: p.x - Math.cos(p.yaw) * 3.2, z: p.z + Math.sin(p.yaw) * 3.2 };
-  const q = lanePointsNear(probe.x, probe.z, 2.5).filter((l) => !runs(l, f)).sort((a, b) => a.d - b.d)[0];
-  if (!q) throw new Error(`no lane the other way ${ahead} m on`);
+  const q = lanePointsNear(probe.x, probe.z, 2.5).filter((l) => runs(l, f) === (way === "same")).sort((a, b) => a.d - b.d)[0];
+  if (!q) throw new Error(`no lane ${way} on ${straight.name} ${ahead} m on`);
   const lp = lanePose(TRAFFIC_ROUTES[q.route]!, q.s, 0);
   const car = carAt(s.sim, "sedan", lp.x, lp.z, lp.yaw);
   const at = { x: lp.x, y: 0, z: lp.z };
   const o = s.sim.world.add({ id: 9_990_002, position: at, prevPosition: { ...at }, yaw: lp.yaw, prevYaw: lp.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
   placeEntity(o, car);
+  return o;
+};
+
+export const oncomingRun = (ahead: number, { speed = 13, oncoming = 13, seconds = 12 } = {}): OncomingRun => {
+  const s = approachScene(LUBARTOWSKA, { speed });
+  const o = sedanOnLeft(s, LUBARTOWSKA, ahead, "other");
   const unit = s.body(s.units[0]!)!;
   let [hit, pit, out, passed, passing] = [-1, -1, 0, -1, Number.NaN];
   for (let i = 0; i < seconds * 60; i++) {
