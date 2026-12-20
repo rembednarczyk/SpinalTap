@@ -5,7 +5,7 @@
  * that shard's pace (`filePace`, G-1782). Pure functions, no clock: the times come in. The gate of
  * single tests, which fails the run (ADR-0083), is `gate.ts`.
  */
-import { median, PACE_MIN_MS, type TestTimes } from "./gate.ts";
+import { type Exception, type Gate, gateTests, median, PACE_MIN_MS, type TestTimes } from "./gate.ts";
 
 /** Time of one test file, ms: the whole (import and tests) and the import part of it. */
 export interface FileTime {
@@ -102,6 +102,19 @@ export const mergeTimes = (shards: readonly TimesFile[]): Times => Object.assign
 
 /** The tests' times of the shards in one set; empty for a run from before ADR-0083. */
 export const mergeTests = (shards: readonly TimesFile[]): TestTimes => Object.assign({}, ...shards.map((s) => s.tests ?? {})) as TestTimes;
+
+/**
+ * The gate of single tests over the shards as the reporter wrote them (`compare.ts`): each shard of
+ * the pull request at its own pace, against the runs of main by their shards with their CPUs
+ * (G-1847); runs from before ADR-0083, without tests' times, left out.
+ */
+export const gateRuns = (head: readonly TimesFile[], main: readonly (readonly TimesFile[])[], exceptions: readonly Exception[]): Gate =>
+  gateTests(
+    mergeTests(head),
+    main.filter((run) => Object.keys(mergeTests(run)).length > 0),
+    exceptions,
+    head.map((f) => mergeTests([f])),
+  );
 
 const sum = (t: Times): number => Object.values(t).reduce((s, f) => s + f.ms, 0);
 
