@@ -1,7 +1,6 @@
 # fill-removed-on-green: grid 10 m (x,z = the square's corner at its least x and z)
 chopina-1-0 -320,-260
 chopina-1-0 -310,-260
-chopina-1-1 -280,120
 krakowskie-0-0 -160,-210
 krakowskie-0-0 -170,-160
 krakowskie-0-0 -160,-160
@@ -53,8 +52,6 @@ nabrzeze-1-0 2500,70
 nabrzeze-1-0 2510,70
 nabrzeze-1-0 2660,90
 nabrzeze-1-0 2670,100
-nabrzeze-1-0 2550,110
-nabrzeze-1-0 2560,110
 nabrzeze-1-0 2550,120
 nabrzeze-1-0 2670,140
 nabrzeze-1-0 2550,150
@@ -66,7 +63,6 @@ nabrzeze-1-0 2660,190
 nabrzeze-1-0 2580,240
 nabrzeze-1-0 2550,250
 nabrzeze-1-0 2570,250
-nabrzeze-1-0 2680,260
 nabrzeze-1-0 2690,260
 nabrzeze-1-1 2540,270
 nabrzeze-1-1 2580,270
@@ -84,7 +80,6 @@ nabrzeze-1-1 2540,360
 nabrzeze-1-1 2590,370
 nabrzeze-1-1 2630,400
 niecala-0-0 -170,230
-niecala-0-0 -60,260
 niecala-0-0 -80,280
 niecala-0-0 -70,280
 niecala-0-0 -70,290
@@ -206,7 +201,6 @@ podzamcze-0-1 550,400
 podzamcze-0-1 560,400
 podzamcze-0-1 530,450
 podzamcze-0-1 550,480
-podzamcze-0-2 540,660
 podzamcze-1-0 750,200
 podzamcze-1-0 750,210
 podzamcze-1-0 770,230
@@ -237,8 +231,6 @@ podzamcze-1-1 910,560
 podzamcze-1-2 770,580
 podzamcze-1-2 780,580
 podzamcze-1-2 810,580
-podzamcze-1-2 840,580
-podzamcze-1-2 850,580
 podzamcze-1-2 890,580
 podzamcze-1-2 740,590
 podzamcze-1-2 740,640
