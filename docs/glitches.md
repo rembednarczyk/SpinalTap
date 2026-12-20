@@ -5535,8 +5535,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1837 Załoga blokady schodzi ok. 18 m z jezdni i nie wraca przy remount
 - Ważność: S3 · Zasięg: pościg Tessen, blokada (ADR-0116 6g)
 - Opis: Autor 6g (20.12): przy blokadzie poziomu 3 załoga po wysiadaniu odchodzi ok. 18 m w bok (AI strażnika); przy remount nie wraca, więc radiowóz czeka CREW_WAIT 30 s. Obszar AI/NPC.
-- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: potwierdzone: poprawka PRZYJĘTA przez weryfikatora (20.12, HEAD 1829b198, dowód 13/13, mutacje 6/6), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim/src/systems/ai
+- Zastrzeżenie weryfikatora: po GIVE_UP przy remount w zwykłym wezwaniu 5b załoga wraca od razu do drzwi zamiast szukać jeszcze 6 s; zgodne z celem, bez pomiaru.
 
 ### G-1838 Radiowóz po PIT-cie stoi w fazie wait na pasie przeciwnym, auto z naprzeciwka w niego wjeżdża
 - Ważność: S3 · Zasięg: pościg Tessen, PIT (ADR-0116 6e/6f)
@@ -5609,6 +5610,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przy podniesieniu SAVE_SCHEMA_VERSION (ADR-0125 4b1, v69) test:related nie uruchomił packages/sim/test/tile-ids-save.test.ts, który wymaga bieżącej wersji w fiksturach saves-before-tile-ids; błąd wyszedł dopiero w CI #1974. Ta sama klasa co G-1312, G-1346. Znalezisko autora 4b1 (20.12).
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: tools
+- Ta sama klasa: ADR-0110 3a (#1977) psuje packages/app/test/m1-loop.test.ts, a test:related autora i weryfikatora go nie wybrał; wyszło w CI (20.12).
+
+### G-1855 Ziarna 1, 3 i 7 dają ten sam przebieg sceny blokady
+- Ważność: S4 · Zasięg: testy sim, police-block-crew
+- Opis: W blockScene (packages/sim/test/police-block-crew.test.ts) ziarna 1, 3 i 7 dają bit w bit ten sam przebieg, więc mediana z ziaren niczego nie uśrednia. Znalezisko weryfikatora G-1837 (20.12).
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1856 Auto graczki potrąca załogę blokady na Solidarności i Biernackiego
+- Ważność: S3 · Zasięg: obława, blokada drogowa
+- Opis: W scenie blokady na Solidarności i Biernackiego auto graczki przy przejeździe potrąca załogę radiowozu (fender, thrown). Tak samo na bazie origin/main, niezależne od G-1837. Sonda weryfikatora: scratchpad v-g1837-struck-base.txt (20.12).
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
