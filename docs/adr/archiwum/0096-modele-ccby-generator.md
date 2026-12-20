@@ -81,3 +81,7 @@ Każdy etap: `pnpm osm:props`, `scan:diff`, przegląd topografii, `npr-perf` (wy
 - Robot jako manekin w witrynie kliniki Moriego: klinika (ADR-0038/0045) nie ma witryny, jej front to ściana ze szklanymi drzwiami, a fasada mapy zasłania pokój poza wycięciem drzwi. Robot stałby niewidoczny i tylko obciążał grę (decyzja użytkownika 21.11: rekwizyt kosztujący trójkąty tam, gdzie go widać). Wraca, gdy klinika dostanie wycięcie witryny w fasadzie (rodzaj wycięcia jak drzwi z ADR-0045).
 - Mieszkanie i sypialnia (Cyberpunk Apartment, Neon Bedroom) jako wnętrza ADR-0061 wchodzą z zadaniem, które ich użyje; dziś żadne zadanie fabuły ich nie potrzebuje.
 - Pozostałe źródła ADR-0096 są w grze (etapy 1–6).
+
+## Zamknięcie 20.12
+
+Etapy 1–6 są w main (#835 … #982, ostatnia poprawka #1692). Etap 7 odłożony z powodem 21.11 (sekcja wyżej): robot w witrynie kliniki wraca, gdy klinika dostanie wycięcie witryny w fasadzie, a wnętrza mieszkania i sypialni wejdą z zadaniem, które ich użyje. Oba punkty nie mają dziś pracy do zrobienia, więc ADR idzie do archiwum (przegląd otwartych ADR-ów 20.12, `docs/decyzje.md` „Kolejka ADR-ów od najbliższych końca”).

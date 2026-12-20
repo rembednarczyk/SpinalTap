@@ -161,7 +161,7 @@ const wallBy = (ctx: SimContext, x: number, z: number, floor: number, height: nu
  * G-1210), its parking anchor goes along: left in the wall, it drew the car back in at every step (set
  * down through a murek, 0.9 m in and out each step for good). A braked car's anchor stays, as before.
  */
-const pushAside = (car: CarState, d: V3): void => {
+export const pushAside = (car: CarState, d: V3): void => {
   car.pos = v3(car.pos.x + d.x, car.pos.y, car.pos.z + d.z);
   if (car.hold && setDown(car)) car.hold = v3(car.hold.x + d.x, car.hold.y, car.hold.z + d.z);
 };

@@ -2,6 +2,10 @@
 
 Zamknięte pozycje [backlogu](backlog.md) (zrobione, w main albo zastąpione nowszą kolejnością) i migawki stanu dla dawnych sesji. Plik czyta się tylko w razie potrzeby, np. przy pytaniu, skąd wzięła się decyzja albo kiedy coś weszło do main. Nowe wpisy dopisujemy na górze.
 
+## Przeniesione 20.12
+
+- **[6.12, prośba użytkownika, zamknięte 20.12] Zderzenie uszkadza oba auta.** „Uderzenie w inny samochód powinno uszkodzić również i jego.” Dziś obrażenia (`takeHit`, ADR-0097 §5) bierze tylko auto, które w pętli `vehicle-system.ts` wykryło uderzenie: auto z ruchu (encja `vehicle`, `collideTraffic`) nie ma licznika uszkodzeń, a zaparkowane auto po uderzeniu (`collideBodies`) też nic nie traci. Do zrobienia: energię zderzenia dzielić między oba auta (np. według mas i prędkości względnej, jak impuls w zderzeniu niesprężystym), auto z ruchu z licznikiem uszkodzeń (dym, utrata mocy, wrak zatrzymuje się na pasie), zaparkowane jak każde auto gracza; zdarzenie `VehicleHit` dla obu stron. Zmiana symulacji: złoty hash, osobny PR, change-verifier. Zgrać z potrąceniami (ADR-0118, `packages/sim/src/world/vehicle`), które idą teraz w tym samym obszarze. Szkic ADR-0130 (18.12, `docs/adr/archiwum/0130-zderzenie-uszkadza-oba-auta.md`, 4 pytania do użytkownika). Zamknięte 20.12: ADR-0130 wdrożony (etapy 1–7, #1861 … #1936), test przyjęcia i G-1543 w #1944, ADR w archiwum.
+
 ## Przeniesione 3.12
 
 - **[1.12, zamknięte 3.12] AI ucieczki na mapie bezpieczeństwa (ADR-0113).** Etap 1 (mapa za flagą z pomiarem scen ucieczki), etap 2 (bieg wzdłuż ściany, wariant C) i przełączenie domyślne w main; ADR-0113 przyjęty. Flaga `fleeDescent` zostaje jako wyłącznik (stare reguły po usunięciu łatek są słabsze). Pozycja z backlogu brzmiała: Etap 1 za flagą z pomiarem wszystkich scen ucieczki; G-1070 to ostatnia łatka starych reguł.

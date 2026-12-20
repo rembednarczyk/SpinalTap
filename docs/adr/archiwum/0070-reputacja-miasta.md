@@ -1,6 +1,6 @@
 # ADR-0070: Reputacja w mieście: progi reakcji, kara u sprzedawców, gangerzy i bilans zleceń
 
-Status: zaakceptowana przez użytkownika 5.11 w całości; otwarte pytania (ogłuszenie, odmowy rozmowy, klinika, limit +25) rozstrzyga orkiestrator w duchu szkicu. Wynika z uwag z testowego przebiegu 4.11, backlog „Reputacja i reakcje mieszkańców”.
+Status: wdrożona (20.12, wszystkie etapy w main, w archiwum); zaakceptowana przez użytkownika 5.11 w całości; otwarte pytania (ogłuszenie, odmowy rozmowy, klinika, limit +25) rozstrzyga orkiestrator w duchu szkicu. Wynika z uwag z testowego przebiegu 4.11, backlog „Reputacja i reakcje mieszkańców”.
 
 ## Kontekst
 Użytkownik zgłosił po przebiegu 4.11 trzy rzeczy: przy złej reputacji uciekają wszyscy, także sprzedawcy, co psuje immersję; likwidowanie gangerów powinno podnosić reputację w Lublinie; zlecenia dla Kaito obniżają reputację u mieszkańców i nie ma czym tego zrównoważyć. Lawinę powiadomień naprawił G-281 (#248). Został efekt uboczny: przechodzień drga na granicy ucieczki.
@@ -136,3 +136,9 @@ Decyzja użytkownika z 5.11: przy złej reputacji sprzedawca (stragan, sklep, kl
 ## Uzupełnienie 6.11 (decyzja użytkownika)
 
 Stymulant Shizuka (`steady_stim`) to stymulant bojowy, nie podstawa: wroga klinika go nie sprzedaje (pole katalogu `combatStim`), nieufna sprzedaje drożej. Podstawy u wrogiej kliniki to apteczki i bandaże; jedzenie u Fumiko, także syntetyczna kawa, zostaje.
+
+## Zamknięcie 20.12 (decyzja użytkownika)
+
+Etapy 1–5 są w main (#267, #274, #278, #283), uzupełnienia 5.11 i 6.11 w #299 i #311. Ostatni otwarty glitch zasady jednego czynu, G-455 (przechodzień, który widział nokaut, dzwonił dalej po zabójstwie zgłoszonym przez patrol: −3 zamiast −2), naprawiony w #1944: zgłoszone zabójstwo odwołuje telefony o czynach na tej ofierze, jak znalezienie zwłok (G-447).
+
+Punkt „do decyzji” z 5.11 (gracz wrogi ulicy przy trasie tłumu zostawia pierścień nieruchomych przechodniów w 7–9 m) użytkownik rozstrzygnął 20.12: to glitch S4 (G-1817), naprawiany osobno w `sim`; nie blokuje zamknięcia ADR-u. Datek przed Centrum Kultury odnawiany po wczytaniu (G-1067) należy do ADR-0111.

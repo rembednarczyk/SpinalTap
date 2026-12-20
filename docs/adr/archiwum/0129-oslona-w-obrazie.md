@@ -53,3 +53,7 @@ Odpowiedzi użytkownika (17.12): 1. A, osłona tylko dla NPC. 2. Etap 2 czeka na
    - B: gracz wchodzi automatycznie, gdy kuca przy niskiej przeszkodzie (bez nowego klawisza), wersja zapisu 65.
    - C: osobny klawisz „osłona”, wersja 65, zmiana sterowania w UI i `InputFrame`.
 2. Kiedy etap 2 po ADR-0089 C: czekać na pomiary wariantu B (rekomendacja, jak w ADR-0089), czy zrobić osłonę NPC równolegle tylko w W-3?
+
+## Zamknięcie 20.12
+
+Etapy 1 (kontrakt `cover`, klipy, renderer) i 2 (osłona w sim, strzelec W-3 chowa się i wychyla) są w main (#1806 … #1840). Etap 3 (osłona gracza) odpada: odpowiedź użytkownika z 17.12 na pytanie 1 to „A, osłona tylko dla NPC”, więc nie ma zapisu v65 ani osłony gracza. Archiwum według przeglądu otwartych ADR-ów 20.12.

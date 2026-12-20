@@ -1,0 +1,12 @@
+{
+  "opis": "G-1827: cudze zderzenie słychać tylko w zasięgu graczki (CRASH_HEARD 30 m), jej auto zawsze, udział uderzonego zapominany także bez dźwięku",
+  "testy": ["packages/app/test/vehicle-crash-audio.test.ts"],
+  "mutacje": [
+    { "nazwa": "CRASH_HEARD x0,5", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "export const CRASH_HEARD = 30;", "zamiana": "export const CRASH_HEARD = 15;" },
+    { "nazwa": "CRASH_HEARD x3", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "export const CRASH_HEARD = 30;", "zamiana": "export const CRASH_HEARD = 90;" },
+    { "nazwa": "zasięg bez osi z", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "e.at.z - her.z) <= CRASH_HEARD", "zamiana": "0) <= CRASH_HEARD" },
+    { "nazwa": "jej auto bez wyjątku", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "(e.vehicleId === mine || e.other === mine)", "zamiana": "false" },
+    { "nazwa": "radiowóz w jej auto nie jej", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "(e.vehicleId === mine || e.other === mine)", "zamiana": "e.vehicleId === mine" },
+    { "nazwa": "udział uderzonego zostaje po cichym zderzeniu", "plik": "packages/app/src/presenters/world.ts", "tekst": "      struck.delete(e.vehicleId);\n      if (crashHeard", "zamiana": "      if (crashHeard" }
+  ]
+}

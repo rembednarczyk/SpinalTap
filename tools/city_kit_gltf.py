@@ -62,11 +62,21 @@ def read_model(path):
     return read_gltf(path) if path.lower().endswith('.gltf') else read_glb(path)
 
 
-def accessor(j, blob, i):
-    a = j['accessors'][i]
-    v = j['bufferViews'][a['bufferView']]
+def accessor(j, blob, i, a=None):
+    a = a or j['accessors'][i]
     n = NC[a['type']]
     dt = np.dtype(CT[a['componentType']])
+    if 'bufferView' not in a:
+        # A sparse accessor over zeros (a close-up's glass tint, `_TINT`, ADR-0131 stage 3a).
+        out = np.zeros((a['count'], n), np.float64)
+        sp = a.get('sparse')
+        if sp:
+            at = accessor(j, blob, None, {'bufferView': sp['indices']['bufferView'], 'byteOffset': sp['indices'].get('byteOffset', 0),
+                                          'componentType': sp['indices']['componentType'], 'count': sp['count'], 'type': 'SCALAR'})
+            out[at[:, 0].astype(int)] = accessor(j, blob, None, {**{k: a[k] for k in ('componentType', 'type', 'normalized') if k in a},
+                                                                 'bufferView': sp['values']['bufferView'], 'byteOffset': sp['values'].get('byteOffset', 0), 'count': sp['count']})
+        return out
+    v = j['bufferViews'][a['bufferView']]
     start = v.get('byteOffset', 0) + a.get('byteOffset', 0)
     stride = v.get('byteStride', 0) or n * dt.itemsize
     raw = np.frombuffer(blob, dtype=np.uint8, count=stride * (a['count'] - 1) + n * dt.itemsize, offset=start)
@@ -222,8 +232,15 @@ def write_glb(models, albedo_png, glow_png, dst, extras, swatches, grid, images=
         accessors.append({'bufferView': v, 'componentType': 5123 if wide else 5121, 'normalized': True, 'count': len(pos), 'type': 'VEC2'})
         accessors.append({'bufferView': add_view(ind.tobytes(), 34963), 'componentType': 5123 if ind.dtype == np.uint16 else 5125,
                           'count': len(ind), 'type': 'SCALAR'})
-        meshes.append({'name': m['key'], 'primitives': [{'attributes': {'POSITION': a0, 'NORMAL': a0 + 1, 'TEXCOORD_0': a0 + 2},
-                                                         'indices': a0 + 3, 'material': 0}]})
+        attributes = {'POSITION': a0, 'NORMAL': a0 + 1, 'TEXCOORD_0': a0 + 2}
+        if m.get('tint') is not None:
+            # A close-up's glass tint per vertex (ADR-0131 stage 3a), 0 off its panes: sparse, its panes' vertices alone.
+            at = np.flatnonzero(m['tint']).astype(np.uint16 if len(pos) < 65536 else np.uint32)
+            attributes['_TINT'] = len(accessors)
+            accessors.append({'componentType': 5126, 'count': len(pos), 'type': 'SCALAR', 'sparse': {
+                'count': len(at), 'indices': {'bufferView': add_view(at.tobytes()), 'componentType': 5123 if at.dtype == np.uint16 else 5125},
+                'values': {'bufferView': add_view(np.asarray(m['tint'], np.float32)[at].tobytes())}}})
+        meshes.append({'name': m['key'], 'primitives': [{'attributes': attributes, 'indices': a0 + 3, 'material': 0}]})
         nodes.append({'name': m['key'], 'mesh': len(meshes) - 1, 'extras': extras[m['key']]})
     img_albedo = add_view(albedo_png)
     img_glow = add_view(glow_png)
