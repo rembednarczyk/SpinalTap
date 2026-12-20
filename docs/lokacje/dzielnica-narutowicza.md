@@ -26,6 +26,7 @@ Jedno zdanie: ogrody klasztorne i mury szkół za deptakiem, Narutowicza schodz�
 ## Topografia
 - Prawdziwe miejsce: południowa część Śródmieścia między Krakowskim Przedmieściem a Okopową, z terenem z NMT, NMPT i ortofotomapą.
 - Zgodne: siatka ulic, budynki z OSM, ogrody i parkingi.
+- Plac budowy w179262642 (`landuse=construction`, 180 m², przy (143; −298) w `narutowicza-1-0`, przy Urszulankach): generator ADR-0087 z zestawem `yard` (`LUBLIN_CONSTRUCTION_SITES`), w rejestrze lokacji przy tej karcie do czasu własnej karty budowy.
 - Odstępstwa: do oceny kuratora po imporcie (punkty miasta, szew z Krakowskim na z −270 z Pałacem Tarłów i Urszulankami z T-057, brzeg mapy na z −520 i x 460).
 
 ## Inwentarz docelowy
