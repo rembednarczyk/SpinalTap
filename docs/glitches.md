@@ -3064,7 +3064,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1261 Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego: scalanie bierze raport blob z pierwszej próby
 - Ważność: S3 · Zasięg: .github/workflows/ci.yml, zadanie checks (download-artifact pattern blob-*), run 48955701828 #1646
 - Opis: Unit tests (4) padło na czasie w próbie 1 (vehicle-high-centred 20,5/21,2 s), ponowienie nieudanych zadań przeszło (10,4/9,8 s, 337 plików zielonych), a zadanie Typecheck, lint, architecture, unit tests po ponowieniu znów pokazało 2 porażki z tego samego pliku (Per blob 961 s, jak w próbie 1). Jedyne dozwolone ponowienie nie może więc zazielenić PR-u; potrzebny nowy commit.
-- Status: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone
+- Status: w PR #1976 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone
 - Pakiet właściciela: infra
 - Test przyjęcia: ponowienie nieudanej części w CI daje zadanie zbiorcze zgodne z wynikiem ponowionej części (np. nazwa artefaktu z run_attempt albo overwrite)
 
