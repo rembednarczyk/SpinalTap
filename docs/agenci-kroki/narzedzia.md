@@ -662,12 +662,16 @@ Kody:     0 gotowe, 2 zły argument.
 ```text
 Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
 Użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]
+  pnpm mutate [<plik-mutacji.json>] --auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20] […]
+  --auto-progi: dokłada stałe liczbowe NAZWA = liczba z plików .ts diffu --base...--ref (bez testów), zmienione
+  albo użyte w zmienionej linii, każdą ×0,5 i ×3 z oczekiwaniem pada (bez tych z pliku); --lista tylko je wypisuje.
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
   (docs/agenci-kroki/dowod.md); mutacja bez testy bierze testy powiązane z plikiem (tools/test-related);
   liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.
 Wyjście: najpierw przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania;
   mutate.json, mutate.txt i logi w --out (domyślnie reports/mutate). Checkout wołającego nietknięty.
-Kody: 0 każdy wiersz zgodny, 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza mutacja
+  Automatyczna mutacja, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”.
+Kody: 0 każdy wiersz zgodny (także brak kandydatów i --lista), 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza mutacja
   bez wyniku testów (przerwanie z powodem).
 ```
 
