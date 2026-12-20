@@ -5408,7 +5408,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1790 Próg stopu aut ruchu liczony w sekundach klatki, nie w czasie auta
 - Ważność: S4 · Zasięg: auta ruchu przy skanerze, overdrive i doganianiu rozkładu
 - Opis: tail-lights.ts liczy opóźnienie hamowania (BRAKE_DECEL 1 m/s²) na sekundach klatki. Przy spowolnieniu 0,6 stop zapala dopiero hamowanie ponad ok. 1,67 m/s² czasu auta, przy overdrive 0,3 ponad ok. 3,3 m/s² (żaden z 12 epizodów w sondzie nie ginie, stop świeci krócej: 398 i 281 klatek wobec 560). Przy doganianiu 1,3 stop zapala się już od 0,77 m/s² i trzyma do 0,38 m/s²: 930 dodatkowych klatek przy łagodnym odpuszczaniu (mediana 0,59 m/s²). Naprawa: dzielić zmianę ownSpeed przez dt czasu auta (skala świata × HURRY). Znalazł weryfikator G-1773 (sonda 40 s, $S/v-g1773-*.log).
-- Status: w naprawie (20.12, worktree-agent-adee5b8877a1ca5d8 894fac0d, do weryfikacji); wcześniej: potwierdzone (20.12)
+- Status: w PR (#1942, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, worktree-agent-adee5b8877a1ca5d8 894fac0d, do weryfikacji); wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: engine
 
 ### G-1791 Tabela szerokości z ortofoto nie ma w CI strażnika przeliczenia po dodaniu dzielnicy
