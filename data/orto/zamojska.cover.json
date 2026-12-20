@@ -1,10 +1,10 @@
 {
   "district": "zamojska",
   "x0": 540,
-  "z1": -470,
+  "z1": -450,
   "step": 0.5,
   "width": 920,
-  "height": 940,
+  "height": 980,
   "classes": [
     "none",
     "green",

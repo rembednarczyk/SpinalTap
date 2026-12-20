@@ -137,7 +137,7 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     id: "narutowicza",
     slug: "bernardynska",
     name: "Bernardyńska",
-    rect: { minX: 460, minZ: -470, maxX: 760, maxZ: -240 },
+    rect: { minX: 460, minZ: -450, maxX: 760, maxZ: -240 },
     cols: 2,
     rows: 1,
     defaultLevels: [3, 4],
@@ -145,11 +145,12 @@ export const DISTRICTS: readonly DistrictSpec[] = [
   {
     // Raw (ADR-0114, G-1752 step b, G-1807: the patrols' way out of Bernardyńska; no edge checks until the whole city
     // is merged): south of Bernardyńska, Wyszyńskiego and Misjonarska down Zamojska to its bend at z -900 and east
-    // to Al. Unii Lubelskiej. The columns split at x 770, so the school w106936576 sticks out under 40 m.
+    // to Al. Unii Lubelskiej. The columns split at x 770, so the school w106936576 sticks out under 40 m; the seam with
+    // Bernardyńska at z -450, so the seminary w107044035 (centred at z -470) sticks out of zamojska-0-1 under 40 m.
     id: "narutowicza",
     slug: "zamojska",
     name: "Zamojska",
-    rect: { minX: 540, minZ: -940, maxX: 1000, maxZ: -470 },
+    rect: { minX: 540, minZ: -940, maxX: 1000, maxZ: -450 },
     cols: 2,
     rows: 2,
     defaultLevels: [3, 4],
@@ -159,7 +160,7 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     id: "narutowicza",
     slug: "unii",
     name: "Aleja Unii Lubelskiej",
-    rect: { minX: 870, minZ: -470, maxX: 1020, maxZ: -240 },
+    rect: { minX: 870, minZ: -450, maxX: 1020, maxZ: -240 },
     cols: 1,
     rows: 1,
     defaultLevels: [3, 4],

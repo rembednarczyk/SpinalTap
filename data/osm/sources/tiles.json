@@ -89,6 +89,18 @@
    "bytes": 2853679,
    "sha256": "d9a2050f486f79106d91f60f4156941f54731082d1788532c7afb83ceaf43c21"
   },
+  "nmt-748842-380796-749342-381296.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748842,749342)&SUBSET=y(380796,381296)",
+   "fetched": "2026-12-20",
+   "bytes": 4900345,
+   "sha256": "ee78c5ea8f5c862ec9d8e07bec797f51b2563869d929681cadd6d0c4ae5fdbce"
+  },
+  "nmt-748842-381296-749342-381414.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748842,749342)&SUBSET=y(381296,381414)",
+   "fetched": "2026-12-20",
+   "bytes": 1157669,
+   "sha256": "64401625737ac05e524d04654bd0a1d0b13597c66a2398d5c700ec21ca7e98f5"
+  },
   "nmt-748842-381874-748898-382374.asc": {
    "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(748842,748898)&SUBSET=y(381874,382374)",
    "fetched": "2026-12-16",
@@ -142,6 +154,24 @@
    "fetched": "2026-12-20",
    "bytes": 1795506,
    "sha256": "5eb79ba88c8493057397b8953d0dcc89227a91bc4e8b658f2190b49182183963"
+  },
+  "nmt-749161-381302-749427-381625.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(749161,749427)&SUBSET=y(381302,381625)",
+   "fetched": "2026-12-20",
+   "bytes": 1684585,
+   "sha256": "173e1f845065c811411f52548cd2a779557ea48cab697f19c83c75755fa06d42"
+  },
+  "nmt-749342-380796-749431-381296.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(749342,749431)&SUBSET=y(380796,381296)",
+   "fetched": "2026-12-20",
+   "bytes": 873754,
+   "sha256": "c67c430de67414ec55d2b4223a4ff56aba1df902956bc91b0bcd3d5095a0e548"
+  },
+  "nmt-749342-381296-749431-381414.asc": {
+   "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(749342,749431)&SUBSET=y(381296,381414)",
+   "fetched": "2026-12-20",
+   "bytes": 206360,
+   "sha256": "461dd21ca78b819189c4a85a32cec1a6f3d96f1600bc3cb8859ffe3d841ad28f"
   },
   "nmt-749343-380796-749431-381296.asc": {
    "url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=DTM_PL-KRON86-NH&FORMAT=image/x-aaigrid&SUBSET=x(749343,749431)&SUBSET=y(380796,381296)",
@@ -275,11 +305,23 @@
    "bytes": 1865333,
    "sha256": "a75874cdcd1e0199faf4eec4571b4f37d6a111ec35200f3a540d3283ce614ed1"
   },
+  "osm-22.56680_51.23957_22.57067_51.24213.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56680,51.23957,22.57067,51.24213",
+   "fetched": "2026-12-20",
+   "bytes": 1894225,
+   "sha256": "cd453c22f3377fedd004ab3b3de4e503de52ffd7b09a1003c05c35b296862782"
+  },
   "osm-22.56680_51.24204_22.57067_51.24451.osm": {
    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56680,51.24204,22.57067,51.24451",
    "fetched": "2026-12-20",
    "bytes": 2093366,
    "sha256": "1fb81595f7c998bcca16ad4de59399d2a8083bb45508b8eb043d29f64f56f998"
+  },
+  "osm-22.56680_51.24213_22.57067_51.24469.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56680,51.24213,22.57067,51.24469",
+   "fetched": "2026-12-20",
+   "bytes": 2106237,
+   "sha256": "bdbd7a8f03bc40b5ee16a5b3fcc03b903e9ec0eacdadc664111701209f4070a8"
   },
   "osm-22.56995_51.24586_22.57625_51.25018.osm": {
    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.56995,51.24586,22.57625,51.25018",
@@ -293,11 +335,23 @@
    "bytes": 2315728,
    "sha256": "f9df13220d03870d0ea4da66bb6aa6e2b0242fb2e9132618c64dab8cc97b7cf4"
   },
+  "osm-22.57067_51.23957_22.57453_51.24213.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.57067,51.23957,22.57453,51.24213",
+   "fetched": "2026-12-20",
+   "bytes": 2319049,
+   "sha256": "84a73f7ae4f88bf307bf4f0cc1260dedae67718e69ee85e7a4547942db8b84cd"
+  },
   "osm-22.57067_51.24204_22.57453_51.24451.osm": {
    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.57067,51.24204,22.57453,51.24451",
    "fetched": "2026-12-20",
    "bytes": 699196,
    "sha256": "1320fd640c90e8be4516a5dfa330c3c42e1a3de326c746f98ddf3ebefa0cbb2d"
+  },
+  "osm-22.57067_51.24213_22.57453_51.24469.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.57067,51.24213,22.57453,51.24469",
+   "fetched": "2026-12-20",
+   "bytes": 698372,
+   "sha256": "57ba7c6ac702d5b3d5d7b9c38d2376e93b5e1bb14f7ee1e9ce3f2be8d60acac4"
   },
   "osm-22.57138_51.24946_22.57625_51.25265.osm": {
    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.57138,51.24946,22.57625,51.25265",
@@ -316,6 +370,12 @@
    "fetched": "2026-12-20",
    "bytes": 645197,
    "sha256": "b1470b9b10b1abb49acbcad500f3b2f736caf19464887479ee97cac685b21081"
+  },
+  "osm-22.57153_51.24398_22.57482_51.24658.osm": {
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=22.57153,51.24398,22.57482,51.24658",
+   "fetched": "2026-12-20",
+   "bytes": 630419,
+   "sha256": "864099b1b9ae3b6085225b5815cbfee16811297b00a28023bd10ba44efde0ead"
   }
  }
 }

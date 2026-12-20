@@ -120,11 +120,11 @@
       "slug": "bernardynska",
       "rect": {
         "minX": 460,
-        "minZ": -470,
+        "minZ": -450,
         "maxX": 760,
         "maxZ": -240
       },
-      "bytes": 26036,
+      "bytes": 23913,
       "cells": [
         "bernardynska-0-0",
         "bernardynska-1-0"
@@ -205,13 +205,13 @@
       ],
       "samples": {
         "none": 0,
-        "green": 50389,
-        "paving": 98785,
-        "asphalt": 69841,
-        "shadow": 270,
-        "unknown": 469,
-        "canopy": 47978,
-        "canopyHard": 8268
+        "green": 43106,
+        "paving": 93087,
+        "asphalt": 63821,
+        "shadow": 250,
+        "unknown": 252,
+        "canopy": 43757,
+        "canopyHard": 7727
       }
     },
     {
@@ -1842,11 +1842,11 @@
       "slug": "unii",
       "rect": {
         "minX": 870,
-        "minZ": -470,
+        "minZ": -450,
         "maxX": 1020,
         "maxZ": -240
       },
-      "bytes": 8323,
+      "bytes": 7628,
       "cells": [
         "unii-0-0"
       ],
@@ -1890,13 +1890,13 @@
       ],
       "samples": {
         "none": 0,
-        "green": 49917,
-        "paving": 60896,
-        "asphalt": 5572,
+        "green": 44897,
+        "paving": 55954,
+        "asphalt": 4664,
         "shadow": 0,
         "unknown": 3,
-        "canopy": 20899,
-        "canopyHard": 713
+        "canopy": 19786,
+        "canopyHard": 696
       }
     },
     {
@@ -1905,9 +1905,9 @@
         "minX": 540,
         "minZ": -940,
         "maxX": 1000,
-        "maxZ": -470
+        "maxZ": -450
       },
-      "bytes": 74213,
+      "bytes": 76959,
       "cells": [
         "zamojska-0-0",
         "zamojska-1-0",
@@ -2062,13 +2062,13 @@
       ],
       "samples": {
         "none": 0,
-        "green": 227101,
-        "paving": 350154,
-        "asphalt": 156864,
-        "shadow": 935,
-        "unknown": 1813,
-        "canopy": 101760,
-        "canopyHard": 26173
+        "green": 239636,
+        "paving": 360543,
+        "asphalt": 165092,
+        "shadow": 933,
+        "unknown": 2033,
+        "canopy": 106687,
+        "canopyHard": 26676
       }
     }
   ]
