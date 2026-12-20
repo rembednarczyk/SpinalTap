@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (30):
+Glitche w naprawie i w PR (31):
 - G-455 · S4 · w PR #1944 · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
 - G-1350 · S2 · w PR · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
 - G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
@@ -36,6 +36,7 @@ Glitche w naprawie i w PR (30):
 - G-1537 · S4 · w PR · sim · Nominalne punkty frontów Rynku daleko od ściany, do której przykleja się element
 - G-1539 · S4 · w PR · sim · againstWall poza Rynkiem: nominalne punkty mogą leżeć daleko od ściany, do któr…
 - G-1542 · S4 · w PR · sim · spotNear przesuwa punkty bez kontroli odległości od nominału
+- G-1543 · S4 · w PR · sim · Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1382 · S2 · zgłoszone · Infra / Build (tools/osm-import) · VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
@@ -154,7 +155,7 @@ Decyzje z 7 dni do 18.12 (104):
 - 12.12 · Sposób pracy i trzecia runda narzędzi, ADR-0122 P14–P19 (12.12)
 - 12.12 · Sloty `seki-heavy` bez poszerzania, pełny `sim` tylko w CI (12.12)
 
-## Glitche (697: ID · ważność · status · pakiet · tytuł)
+## Glitche (696: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -755,7 +756,6 @@ Decyzje z 7 dni do 18.12 (104):
 - G-1416 · S4 · zgłoszone · Simulation / ECS (sim) · traffic.test „goes round” sprawdza tylko |aside| > 1
 - G-1417 · S4 · zgłoszone · Simulation / ECS (sim) · Radiowozu na wezwaniu nie da się staranować
 - G-1418 · S4 · zgłoszone · Simulation / ECS (sim) · Wjazd czołowy w radiowóz na jego pasie uruchamia zatrzymanie przed kontaktem
-- G-1419 · S4 · zgłoszone · Simulation / ECS (sim) · collideTraffic liczy uderzenie tylko z prędkości auta graczki
 - G-1420 · S4 · zgłoszone · QA (e2e) · Migawki npr-perf z niezapauzowaną grą zależą od RAF
 - G-1422 · S4 · zgłoszone · Infra / Build (tools) · Daleki skan kluczy idzie przez sieć ulic całego miasta
 - G-1423 · S4 · zgłoszone · Infra / Build (tools) · Ortofoto wysokiej rozdzielczości puste dla niecala-0-1 i niecala-1-1
@@ -850,7 +850,7 @@ Decyzje z 7 dni do 18.12 (104):
 - G-1540 · S4 · zgłoszone · sim · Ławka Nobu na Deptaku obrócona według ściany oddalonej o 5,4 m
 - G-1541 · S4 · zgłoszone · sim · Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - G-1542 · S4 · w PR · sim · spotNear przesuwa punkty bez kontroli odległości od nominału
-- G-1543 · S4 · zgłoszone · sim · Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
+- G-1543 · S4 · w PR · sim · Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
 - G-1544 · S4 · zgłoszone · packages/sim (systems/ai/civilian-ai-sy… · Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy tr…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 

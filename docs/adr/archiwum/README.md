@@ -86,3 +86,4 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0126](0126-przewrotka-unik.md) | Przewrotka jako unik (kucnięcie w biegu) | 17.12 | #1775, #1777 |
 | [0127](0127-drabina-wyjscie-gora-zeskok.md) | Drabina, wyjście górą i zeskok z klipów Mixamo | 17.12 | #1779, #1784, #1790 |
 | [0128](0128-skrzynie-i-czynnosci-targu.md) | Noszenie skrzyń i czynności targu z klipów Mixamo | 17.12 | #1807, #1821 |
+| [0130](0130-zderzenie-uszkadza-oba-auta.md) | Zderzenie uszkadza oba auta: tabela mas, podział energii, wraki ruchu i zaparkowanych, czyny | 18.12 | #1861, #1887, #1909 … #1944 (11 PR-ów) |
