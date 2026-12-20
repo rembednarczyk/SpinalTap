@@ -1,5 +1,5 @@
 import { ROAD_CHAINS } from "./lublin/roads";
-import type { TrafficRoute } from "./traffic-lane";
+import { LIVING_SPEED, type TrafficRoute } from "./traffic-lane";
 import { lazy } from "./lazy";
 
 /**
@@ -8,12 +8,7 @@ import { lazy } from "./lazy";
  * of a body in its way on every lane (`lookAhead`), and here the crowd's lanes run down the street (`crowd.ts`).
  */
 
-/**
- * A living street's cruising speed (m/s): 15 km/h, so a car hurrying after its timetable (`HURRY`, 1.3 times) stays
- * under the zone's 20 km/h (5.56 m/s, art. 20 ust. 2 PoRD); not under a turn's `LINK_SPEED` (4 m/s), the slowest
- * speed of the patrols' ways, whose cuts every police budget reads (`speedsOf`).
- */
-export const LIVING_SPEED = 4.2;
+export { LIVING_SPEED };
 
 /** The chains of the living streets, by id. */
 const LIVING_CHAINS = lazy((): ReadonlySet<string> => new Set(ROAD_CHAINS.flatMap((c) => (c.kind === "living_street" && c.use === "cars" ? [c.id] : []))));

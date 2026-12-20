@@ -1,6 +1,6 @@
 import { CITY_DISTRICT_IDS, type CityDistrictId, MAP_TILE_SIZE } from "@seki/core";
 import { BOX_SLACK, LINK_SPEED, drivable, offBox } from "./lane-graph";
-import { type RouteUse, TRAFFIC_RANGE } from "./traffic-lane";
+import { LIVING_SPEED, type RouteUse, TRAFFIC_RANGE } from "./traffic-lane";
 
 /*
  * How far Tessen's searches on a call read (ADR-0116 §4, ADR-0115 B3c6d2), from the table of routes alone: the beats,
@@ -94,6 +94,7 @@ export interface BeatRow {
   readonly ownWay?: unknown;
   readonly then?: unknown;
   readonly length: number;
+  readonly speed: number;
   readonly street: string;
 }
 
@@ -102,8 +103,11 @@ export const PATROLS_PER_DISTRICT = 2;
 /** No beat on a stub of a street (m). */
 const MIN_BEAT = 150;
 
-/** Could a patrol keep this lane: cars' (no Rynek, no deptak: theirs are the delivery vans'), the city's own, long enough? */
-const beatable = (r: BeatRow): boolean => r.use === "cars" && !r.ownWay && !r.then && r.length >= MIN_BEAT;
+/**
+ * Could a patrol keep this lane: cars' (no Rynek, no deptak: theirs are the delivery vans'), the city's own, long enough,
+ * not a living street's, driven at its walking pace (G-1752: Zamkowa's loop up to the castle took Plac Zamkowy's beat)?
+ */
+const beatable = (r: BeatRow): boolean => r.use === "cars" && !r.ownWay && !r.then && r.length >= MIN_BEAT && r.speed > LIVING_SPEED;
 
 /**
  * The beats (ADR-0116 §4): two in each district, on the lanes that come back to where they start first, then the

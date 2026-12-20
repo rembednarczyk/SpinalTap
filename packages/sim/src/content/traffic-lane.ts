@@ -22,6 +22,13 @@ export const TRAFFIC_RANGE: Readonly<Record<TrafficDensity, { readonly radius: n
 /** Speed through a turn: round before a block, or into another street at a junction (m/s). */
 export const TURN_SPEED = 4;
 
+/**
+ * A living street's cruising speed (m/s, `traffic-living.ts`, G-1752): 15 km/h, so a car hurrying after its timetable
+ * (`HURRY`, 1.3 times) stays under the zone's 20 km/h (5.56 m/s, art. 20 ust. 2 PoRD); not under a turn's `LINK_SPEED`
+ * (4 m/s), the slowest speed of the patrols' ways, whose cuts every police budget reads (`speedsOf`).
+ */
+export const LIVING_SPEED = 4.2;
+
 /** Most vehicles a route holds: its ids (`VEHICLE_IDS_PER_ROUTE`, `world/traffic.ts`); a chain of joins stops short of more. */
 export const ROUTE_VEHICLES_MAX = 32;
 
