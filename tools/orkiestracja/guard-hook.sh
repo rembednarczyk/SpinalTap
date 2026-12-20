@@ -4,7 +4,9 @@
 #    ze ścieżką scratchpadu) → odmowa (permissionDecision deny) z poleceniem `pnpm …`, którego użyć; tylko gdy obok
 #    leży round.sh (po scaleniu PR-a z poleceniami w repo, wcześniej przepuszcza);
 #  - komenda zaczyna się od `pnpm round|after-merge|handoff|merge-pr`, a checkout z pola `cwd` jest za lokalnym
-#    refem origin/main (bez fetch) → systemMessage z ostrzeżeniem, bez blokady.
+#    refem origin/main (bez fetch) → systemMessage z ostrzeżeniem, bez blokady;
+#  - `pkill` albo `killall` jako polecenie (na początku, po ; & | ( ` albo nowej linii, też z sudo) → odmowa
+#    zawsze, bez warunku round.sh (20.12, incydent G-1699: pkill -f jednego agenta zabił dowód innego).
 # Wejście: JSON hooka na stdin (`tool_input.command`, `cwd`). Fail open: każdy błąd (brak jq, zły JSON, brak git)
 # kończy się kodem 0 bez wyjścia, czyli przepuszczeniem. Szybki: jq i najwyżej jedno `git rev-list`.
 set -u
@@ -18,6 +20,11 @@ deny() {
   jq -cn --arg r "$1" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
   exit 0
 }
+
+kill_re=$'(^|[;&|(`\n])[[:space:]]*(sudo[[:space:]]+)?(pkill|killall)([[:space:]]|$)'
+if [[ "$cmd" =~ $kill_re ]]; then
+  deny "Zabijanie procesów po wzorcu (pkill, killall) jest zablokowane (20.12, incydent G-1699: pkill -f jednego agenta zabił dowód innego; maszynę dzieli kilku agentów). Zatrzymuj tylko własne, zapisane PID-y: kill <PID>."
+fi
 
 if [ -f "$here/round.sh" ]; then
   case "$cmd" in

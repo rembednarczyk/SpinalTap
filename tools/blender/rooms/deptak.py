@@ -93,10 +93,10 @@ def ume():
     """The gate Babcia Ume sleeps in from eleven (the wall at z 0): her birch broom leaning on the wall, the zinc
     bucket, a folded blanket on a flattened carton, her cup and a plastic bag of her things (1.3 x 1.4 x 0.8)."""
     m = Model('rd-dp-ume')
-    m.tube((-0.5, 0.0, 0.25), (-0.42, 1.35, 0.03), 0.014, 'door', seg=8)
+    m.leg((-0.5, 0.0, 0.25), (-0.42, 1.35, 0.03), 0.014, 'door', seg=8)
     for k in range(14):
         a = 2 * math.pi * k / 14
-        m.tube((-0.5, 0.25, 0.25), (-0.5 + 0.09 * math.cos(a), 0.0, 0.25 + 0.05 * math.sin(a) + 0.04), 0.006, 'fabric-amber', seg=4)
+        m.leg((-0.5 + 0.09 * math.cos(a), 0.0, 0.25 + 0.05 * math.sin(a) + 0.04), (-0.5, 0.25, 0.25), 0.006, 'fabric-amber', seg=4)
     m.tube((-0.52, 0.18, 0.25), (-0.48, 0.18, 0.25), 0.05, 'metal', seg=10)
     m.lathe(-0.2, 0.3, [(0.0, 0.0), (0.12, 0.0), (0.15, 0.28), (0.14, 0.3), (0.0, 0.29)], 'metal', seg=14, y0=0.0)
     m.tube((-0.34, 0.3, 0.3), (-0.2, 0.42, 0.3), 0.004, 'metal', seg=4)

@@ -107,7 +107,7 @@ def sake():
         m.lathe(-0.45 + 0.1 * math.cos(a), 0.35 + 0.1 * math.sin(a), [(0.0, 0.0), (0.025, 0.0), (0.03, 0.035), (0.0, 0.035)], 'trim-light', seg=8, y0=0.606)
     m.tube((0.05, 0.25, 0.55), (0.65, 0.25, 0.55), 0.25, 'fabric-amber', seg=16)
     for x in (0.12, 0.35, 0.58):
-        m.tube((x, 0.25, 0.55), (x + 0.025, 0.25, 0.55), 0.255, 'dark', seg=16)
+        m.tube((x, 0.255, 0.55), (x + 0.025, 0.255, 0.55), 0.255, 'dark', seg=16)
     m.box(0.15, 0.6, 0.0, 0.25, 0.05, 0.3, 'rust', bevel=0.01)
     for k in range(6):
         x = 0.2 + (k % 3) * 0.15
@@ -139,7 +139,7 @@ def karaoke():
         x = -0.6 + 1.1 * hashf(k, 7.0)
         z = 0.03 + 0.5 * hashf(k, 8.0) ** 2
         m.tube((x, 0.006, z), (x + 0.032 * math.cos(a), 0.006, z + 0.032 * math.sin(a)), 0.0045, 'win-white' if k % 3 else 'fabric-amber', seg=5)
-    m.tube((-0.3, 0.025, 0.4), (-0.2, 0.025, 0.46), 0.03, 'neon-red', seg=10)
+    m.tube((-0.3, 0.03, 0.4), (-0.2, 0.03, 0.46), 0.03, 'neon-red', seg=10)
     return m
 
 
