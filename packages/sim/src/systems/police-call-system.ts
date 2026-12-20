@@ -28,7 +28,7 @@ import { tessenHuntCars } from "../world/tessen-squad";
 import { SEPARATION, SIDE_SEPARATION, afterHerCar, backReach, crewToHer, wayFrom } from "../world/police-pursuit";
 import { forgetPit, stepPit } from "../world/police-pit";
 import { stepApproach } from "../world/police-pit-approach";
-import { blocking, forgetBlock, stepBlock } from "../world/police-block";
+import { blocking, forgetBlock, stepBlock, turnAcross } from "../world/police-block";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -387,7 +387,7 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   if (body && player && sirenOn(u) && wailsAt(ctx.tick, u.id) && flat(body.position, player.position) <= SIREN_HEARD)
     ctx.bus.emit("PoliceSiren", { vehicleId: u.id, at: { ...body.position } });
   // To a road block on her way ahead at level 3 (stage 6g), else after her car (stage 6c): a new way to where she will be, from where it is.
-  const block = stepBlock(ctx, u, here, body, (p) => watched(ctx, player, p));
+  const block = stepBlock(ctx, u, here, (p) => watched(ctx, player, p));
   if (block === "set" || (block === null && afterHerCar(ctx, player, u, here, body ? Math.abs(forwardSpeed(body.car)) : speedOn(u.path, u.along) * paceOf(u)))) return;
   if (driving) {
     if (drive(ctx, player, u, body, dt)) next(ctx, player, u, body ? body.car.pos : poseOn(u.path, u.along));
@@ -433,6 +433,8 @@ export const policeCallSystem: System = {
       stepUnit(ctx, player, u, dt);
       // Level 3 after her car: its bumper into her rear corner (stage 6e), drawn up to it first (stage 6f).
       if (stepPit(ctx, u) === "free") stepApproach(ctx, u);
+      // At its road block (stage 6g): its car turned across her lane.
+      turnAcross(ctx, u);
     }
   },
 };
