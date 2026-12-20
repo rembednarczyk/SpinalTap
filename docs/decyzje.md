@@ -439,6 +439,9 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
 
+## ADR-0134 etap 2, drugie NIE PRZYJĘTE: wariant (a), test i opis na prawdziwych danych, przyczyna jako G-1773 (20.12, tryb nocny)
+Weryfikator odrzucił rundę 2: ruch uliczny podaje w `Transform.speed` prędkość pozorną po spowolnieniu, więc stop świeci ok. 0,7 s przy wejściu w skaner i na końcu doganiania rozkładu, a test podawał prędkość, której gra nie wytwarza. To drugie odrzucenie tej samej klasy (stop zapalany przez spowolniony świat). Do wyboru: (a) test i opis zgodne z prawdziwymi danymi, przyczyna jako glitch; (b) zmiana semantyki prędkości w kontrakcie w tym etapie. Rekomendacja i wybór (tryb nocny): (a), bo (b) to zmiana kontraktu z ADR-em w cudzym obszarze, a etapy mają być krótkie. Przyczyna: G-1773 (S3), naprawa przez Architekta. Przy okazji: G-1774 (furgonetka miejsca zbrodni ze stałym stopem), G-1775 (niestabilne migawki).
+
 ## G-1772: kontrola skanu lot-hugs-carriageway, 16 kluczy przyjętych (20.12, tryb nocny)
 - Nowa kontrola z propozycji kuratora (przegląd G-1667) znajduje 16 zatok postojowych otagowanych jak parking-plac. Decyzja orkiestratora według precedensu G-1667 („Przyjmij, nowe do rejestru (Zalecane)”): klucze w bazie jako dług G-1772; dwa obrysy przy ulicach service (w174600668, w227679484) do oceny kuratora. Użytkownik może cofnąć przed scaleniem.
 

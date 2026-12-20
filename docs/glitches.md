@@ -5381,6 +5381,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: lot-hugs-carriageway chopina-0-0 -460,-160; lot-hugs-carriageway czechowka-1-2 350,720; lot-hugs-carriageway krakowskie-0-0 -80,-180; lot-hugs-carriageway krakowskie-0-0 10,-100; lot-hugs-carriageway krakowskie-0-1 0,110; lot-hugs-carriageway krakowskie-1-0 140,-130; lot-hugs-carriageway podzamcze-0-1 660,460; lot-hugs-carriageway podzamcze-0-1 620,550; lot-hugs-carriageway podzamcze-0-2 600,630; lot-hugs-carriageway podzamcze-0-2 550,670; lot-hugs-carriageway podzamcze-1-1 730,440; lot-hugs-carriageway podzamcze-1-1 800,470; lot-hugs-carriageway podzamcze-2-0 1030,220; lot-hugs-carriageway podzamcze-2-2 970,750; lot-hugs-carriageway stare-miasto-0-1 470,60; lot-hugs-carriageway stare-miasto-0-1 460,80
 
+### G-1773 Stop świeci we wszystkich autach ruchu przy wejściu w skaner i na końcu doganiania rozkładu
+- Ważność: S3 · Zasięg: szeroki
+- Opis: Transform.speed aut ruchu to prędkość pozorna po spowolnieniu (traffic-system.ts:757-758, velocity liczone z dt*scale przez ctx.dt). Wejście w skaner albo spowolnienie umiejętnością daje skok prędkości do 0,6, koniec doganiania (HURRY 1,3) skok 1,3→1; lampy stopu (ADR-0134 E2, tail-lights.ts) świecą wtedy ok. 0,7 s. Naprawa w kontrakcie (prędkość własna obok pozornej), sprawa Architekta. Znalazł weryfikator ADR-0134 E2 r2.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: sim
+
+### G-1774 Furgonetka miejsca zbrodni ma stały pełny stop w dzień i w nocy
+- Ważność: S4 · Zasięg: lokalny
+- Opis: crime-scenes.ts:85: widok vehicle bez parked i bez velocity; reguła ADR-0134 E2 „widziany stojący trzyma stop” zapala jej stop na stałe. Powinna być zaparkowana (parked) albo bez stopu. Znalazł weryfikator ADR-0134 E2 r2.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1775 Migawki reference-m0 i market-shopper-bag zmieniają się bez zmiany w kadrze
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Przy odświeżaniu migawki noc-reflektory (ADR-0134 E2) zmieniły się też reference-m0 i market-shopper-bag, w których nie ma aut; autor przywrócił je do wersji z main. Możliwa niestabilność migawek. Do sprawdzenia: dwa przebiegi na tym samym commicie.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: e2e
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
