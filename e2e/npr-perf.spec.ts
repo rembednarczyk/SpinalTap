@@ -205,8 +205,13 @@ test.describe("the market on Plac Litewski by day, one game", () => {
       await s.tilesAt(128, -30);
       s.teleport(128, -30, Math.PI);
       s.step(5);
-      const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
-      s.wait((10 * 60 + 21 - (h * 60 + m) + 1440) % 1440);
+      // From 21:00:00 to the second, the world rebuilt as a load would: the steps the game ran in real time before the
+      // freeze (their number depends on the machine) left the clock some seconds past the minute, which the wait command
+      // (whole minutes) kept, and the shot hung on the machine (G-1732). A step brings the night's passers-by in, then the
+      // wait: a jump straight to 10:21, or a wait in the jump's first step, puts the shopper at her leg's end, standing.
+      s.jump({ clock: { seconds: 21 * 3600 } });
+      s.step(1);
+      s.wait(13 * 60 + 21);
       let shopper: ReturnType<typeof s.doing>[number] | undefined;
       for (let i = 0; i < 20 && !shopper; i++) {
         s.step(i === 0 ? 1 : 15);
