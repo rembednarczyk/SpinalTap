@@ -5260,6 +5260,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-1745 wreckInWay liczy położenie wraku po prostej, na łuku myli pasy
+- Ważność: S4 · Zasięg: sim traffic-wrecks.ts (ADR-0130 E4), łuki ulic
+- Opis: Weryfikator ADR-0130 E4: na łuku wrak z sąsiedniego pasa może chwilowo przyhamować auto, a wrak z własnego pasa przez chwilę nie wyznacza allowed. Niesprawdzone sondą.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1746 Wrak na skrzyżowaniu blokuje ruch poprzeczny do zniknięcia
+- Ważność: S4 · Zasięg: sim ruch, skrzyżowania (ADR-0130 E4)
+- Opis: Weryfikator ADR-0130 E4: wrak na skrzyżowaniu idzie regułą „bliższy jedzie pierwszy”, więc auta z kierunku poprzecznego mogą stać, dopóki wrak nie zniknie poza wzrokiem graczki.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
