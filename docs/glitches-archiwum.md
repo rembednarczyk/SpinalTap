@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1814 pnpm mutate --auto-progi dobiera za mało testów powiązanych (RAM_SPEED bez crash-deeds i police-ram-floor)
+- Ważność: S3 · Zasięg: tools/dowod, każda poprawka z progami
+- Opis: Przy G-1809 --auto-progi przepuścił mutacje RAM_SPEED ×0,5 i ×3, bo dobór testów powiązanych nie wziął crash-deeds.test.ts ani police-ram-floor.test.ts, które próg sprawdzają. Z ręcznym plikiem mutacji obie wersje padają. Fałszywa zieleń automatu progów: autor może uznać próg za niesprawdzony z jednej strony albo za sprawdzony, gdy nie jest.
+- Status: naprawione (20.12, 1945 scalony); wcześniej: w PR (#1945, 20.12, narzędzia, bez weryfikatora); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-1509 Modele ON_SOLID z geometrią na ziemi poza bryłą pod brukiem
 - Ważność: S3 · Zasięg: myjnia, Rynek, Dolna Panny Marii, T1
 - Opis: Klasa G-1503: wpis ON_SOLID przepuszcza model po stopie bryły, a część geometrii leży na ziemi obok pod brukiem: rd-cw-gantry 30,5 cm, rd-cw-chem 23, rd-ry-table 10,5, rd-cw-machine 10, rd-dp-bar 8, rd-t1-cart 8. Znalezisko poboczne G-1503.

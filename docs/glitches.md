@@ -5514,12 +5514,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1814 pnpm mutate --auto-progi dobiera za mało testów powiązanych (RAM_SPEED bez crash-deeds i police-ram-floor)
-- Ważność: S3 · Zasięg: tools/dowod, każda poprawka z progami
-- Opis: Przy G-1809 --auto-progi przepuścił mutacje RAM_SPEED ×0,5 i ×3, bo dobór testów powiązanych nie wziął crash-deeds.test.ts ani police-ram-floor.test.ts, które próg sprawdzają. Z ręcznym plikiem mutacji obie wersje padają. Fałszywa zieleń automatu progów: autor może uznać próg za niesprawdzony z jednej strony albo za sprawdzony, gdy nie jest.
-- Status: w PR (#1945, 20.12, narzędzia, bez weryfikatora); wcześniej: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1815 Patrol trafiony, potem leaveBeat: drugi strzał nie daje policeAssault
 - Ważność: S4 · Zasięg: ostrzał patrolu, który schodzi z rewiru
 - Opis: leaveBeat (packages/sim/src/systems/police-answer.ts:106) zdejmuje trafiony patrol poza jej wzrokiem i w tym samym kroku wprowadza go jako jednostkę w innym miejscu. keepShotCars (po G-1809) traktuje to jako to samo auto, więc drugi strzał nie daje czynu; komentarz w kodzie mówi „where it drove”. Tak samo na main. Do decyzji, czy to to samo pojawienie się auta. Znalazł weryfikator G-1809 (20.12).
