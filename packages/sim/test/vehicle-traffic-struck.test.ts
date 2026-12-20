@@ -24,9 +24,9 @@ type Hit = DomainEvents["VehicleHit"];
 /**
  * Her `sedan` north at 50 km/h on the determinism floor's east side, head on into a vehicle `model` of the traffic
  * driving south at 50 km/h 3 m ahead (moved along its heading each step, as the traffic drives), with `damage` before;
- * `rear`: into one driving north at 45 km/h 5 cm ahead instead.
+ * `rear`: into one driving north at `rear` km/h 5 cm ahead instead.
  */
-const headOn = (model: VehicleModel, damage: number, rear = false) => {
+const headOn = (model: VehicleModel, damage: number, rear: number | null = null) => {
   const sim = Simulation.create({ seed: 7, chunks: FLOOR, crowd: "off", traffic: "off" });
   teleportPlayer(sim, FLOOR_START);
   sim.step();
@@ -36,8 +36,8 @@ const headOn = (model: VehicleModel, damage: number, rear = false) => {
   car.vel = { x: 0, y: 0, z: v };
   const e = sim.world.add({ id: nextCarId(sim.world), position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
   const half = halfSize(model);
-  const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + (rear ? 0.05 : 3));
-  const [yaw, speed] = rear ? [0, 45 / 3.6] : [Math.PI, v];
+  const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + (rear !== null ? 0.05 : 3));
+  const [yaw, speed] = rear !== null ? [0, rear / 3.6] : [Math.PI, v];
   const vehicle = sim.world.add({
     id: e.id + 1,
     position: { ...there },
@@ -83,9 +83,24 @@ describe("the vehicle of the traffic a car runs into (ADR-0130 stage 3)", () => 
     expect(first).toBeLessThan(0.2);
   });
 
-  it("is heard but takes no damage under a hit's speed: at 50 km/h into one driving 45 km/h", () => {
-    const { vehicle, hits } = headOn("sedan", 0, true);
-    expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
+  it("is heard but takes no damage under a hit's speed, and is damaged just past it", () => {
+    // 50 km/h into one driving 45: 1.4 m/s between them, over `TAP_SPEED` 0.8, under `HIT_SPEED` 2.5.
+    const under = headOn("sedan", 0, 45);
+    expect(under.hits.some((h) => h.vehicleId === under.vehicle.id && h.struck)).toBe(true);
+    expect(under.vehicle.vehicle.damage).toBe(0);
+    // 50 km/h into one driving 39: some 3.05 m/s, just over `HIT_SPEED`.
+    const over = headOn("sedan", 0, 39);
+    const struck = over.hits.find((h) => h.vehicleId === over.vehicle.id && h.struck);
+    expect(struck).toBeDefined();
+    expect(over.vehicle.vehicle.damage).toBeGreaterThan(0);
+    expect(over.vehicle.vehicle.damage).toBeLessThan(0.01);
+  });
+
+  it("is not heard under a tap's speed: no hit of its own (the app would keep its share for a hit that never comes)", () => {
+    // 50 km/h into one driving 48: 0.56 m/s between them, under `TAP_SPEED` 0.8, and none of hers either.
+    const { vehicle, hits } = headOn("sedan", 0, 48);
+    expect(hits.filter((h) => h.vehicleId === vehicle.id)).toEqual([]);
+    expect(hits.filter((h) => h.other === vehicle.id)).toEqual([]);
     expect(vehicle.vehicle.damage).toBe(0);
   });
 
