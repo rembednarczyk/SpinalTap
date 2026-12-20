@@ -1,20 +1,36 @@
 {
   "opis": "G-1841 (bieg po wsiadaniu), G-1842 (kierunkowskaz przy zmianie pasa w wolnej jeździe), G-1843 (kierunkowskaz na rondzie): każdy strażnik i próg poprawki pada w testach",
-  "testy": ["packages/engine/test/own-car-lamps.test.ts", "packages/engine/test/vehicle-own-lamps.test.ts"],
+  "testy": [
+    "packages/engine/test/own-car-lamps.test.ts",
+    "packages/engine/test/vehicle-own-lamps.test.ts"
+  ],
   "mutacje": [
     {
       "nazwa": "G-1841 automat wybiera wsteczny także przy zaciągniętym ręcznym",
       "plik": "packages/sim/src/world/vehicle/drivetrain.ts",
       "tekst": " && !c.handbrake && ",
       "zamiana": " && ",
-      "testy": ["packages/sim/test/vehicle-gear-on-entry.test.ts"]
+      "testy": [
+        "packages/sim/test/vehicle-gear-on-entry.test.ts"
+      ]
     },
     {
       "nazwa": "G-1841 koniec klipu wsiadania nie zwalnia pedałów",
       "plik": "packages/sim/src/systems/vehicle-system.ts",
       "tekst": "    car.car.controls = { ...car.car.controls, throttle: 0, brake: 0 };\n",
       "zamiana": "",
-      "testy": ["packages/sim/test/vehicle-gear-on-entry.test.ts"]
+      "testy": [
+        "packages/sim/test/vehicle-gear-on-entry.test.ts"
+      ]
+    },
+    {
+      "nazwa": "G-1841 auto zostawione na wstecznym zostaje na nim po wsiadaniu",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "    if (car.car.gear < 0) car.car.gear = 1;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/vehicle-gear-on-entry.test.ts"
+      ]
     },
     {
       "nazwa": "CANCEL_RUN ×0,5 (1,5 m)",

@@ -308,8 +308,10 @@ const getOut = (ctx: SimContext, player: Entity, car: Car): void => {
 const endAct = (ctx: SimContext, player: Entity, car: Car, act: CarActState): void => {
   if (act.kind === "enter") {
     ctx.session.carAct = null;
-    // The clip's foot on the brake (`HELD`) is not hers: eased off under her keys, it asked the box for reverse (G-1841).
+    // The clip's foot on the brake (`HELD`) is not hers: eased off under her keys, it asked the box for reverse; and a car
+    // she left in reverse she finds in first, as a driver leaves one in park (G-1841).
     car.car.controls = { ...car.car.controls, throttle: 0, brake: 0 };
+    if (car.car.gear < 0) car.car.gear = 1;
     satDown(ctx, car);
     return;
   }
