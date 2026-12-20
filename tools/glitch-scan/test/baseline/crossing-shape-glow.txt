@@ -4,6 +4,7 @@ czechowka-0-1 267,558
 czechowka-0-1 258,563
 czechowka-0-2 288,789
 czechowka-1-0 462,185
+krakowskie-0-0 -101,-269
 krakowskie-2-0 431,-24
 krakowskie-2-0 385,-22
 nabrzeze-1-0 2667,113
