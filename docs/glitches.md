@@ -5344,7 +5344,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1773 Stop świeci we wszystkich autach ruchu przy wejściu w skaner i na końcu doganiania rozkładu
 - Ważność: S3 · Zasięg: szeroki
 - Opis: Transform.speed aut ruchu to prędkość pozorna po spowolnieniu (traffic-system.ts:757-758, velocity liczone z dt*scale przez ctx.dt). Wejście w skaner albo spowolnienie umiejętnością daje skok prędkości do 0,6, koniec doganiania (HURRY 1,3) skok 1,3→1; lampy stopu (ADR-0134 E2, tail-lights.ts) świecą wtedy ok. 0,7 s. Naprawa w kontrakcie (prędkość własna obok pozornej), sprawa Architekta. Znalazł weryfikator ADR-0134 E2 r2.
-- Status: w naprawie (20.12, PRZYJĘTE r2 na fix/g1773-stop-predkosc-wlasna 78340683; PR przy < 5, po G-1786); wcześniej: w naprawie (20.12, r1 NIE PRZYJĘTE: brak testów progu STANDING z obu stron; autor dopisuje); wcześniej: w naprawie (20.12, a4e66759 na worktree agent-a8be6026870af8f30, weryfikacja); wcześniej: potwierdzone (20.12)
+- Status: w PR (#1934, 20.12); wcześniej: w naprawie (20.12, PRZYJĘTE r2 na fix/g1773-stop-predkosc-wlasna 78340683; PR przy < 5, po G-1786); wcześniej: w naprawie (20.12, r1 NIE PRZYJĘTE: brak testów progu STANDING z obu stron; autor dopisuje); wcześniej: w naprawie (20.12, a4e66759 na worktree agent-a8be6026870af8f30, weryfikacja); wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1774 Furgonetka miejsca zbrodni ma stały pełny stop w dzień i w nocy
@@ -5398,13 +5398,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
 - Ważność: S4 · Zasięg: lokalny
 - Opis: tools/orto/test/widths.test.ts „measures the city the same twice” pada lokalnie przy ortofoto w cache: tabela szerokości różni się od zatwierdzonej (249 a 310 dróg). W CI pomijany (skipIf(!cachedImage())), więc rozjazd jest niewidoczny. Bez związku z G-1743. Znalazł naprawiacz G-1743.
-- Status: w naprawie (20.12, kurator PRZYJĘTE Z UWAGAMI: changelog i powody HELD z ID glitchy; PR przy < 5); wcześniej: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
+- Status: w PR (#1935, 20.12); wcześniej: w naprawie (20.12, kurator PRZYJĘTE Z UWAGAMI: changelog i powody HELD z ID glitchy; PR przy < 5); wcześniej: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: tools/orto
 
 ### G-1786 Patrol wjeżdżający w stojące auto graczki daje jej policeAssault
 - Ważność: S3 · Zasięg: lokalny
 - Opis: rammedPolice (police-ram.ts) liczy prędkość względną razem z prędkością patrolu, więc patrol 40 km/h w stojące auto graczki (jej prędkość 0) daje policeAssault, wbrew komentarzowi „a patrol driving into her is none”. Potwierdzone testem autora ADR-0130 E6; poprawka: jej własna prędkość wzdłuż normalnej (TrafficHit.own) powyżej RAM_SPEED, jak w crash-deeds.
-- Status: w naprawie (20.12, PRZYJĘTE na worktree agent-acc795549118a8e8a 56e7c7b4; PR przy < 5 otwartych, po #1932); wcześniej: potwierdzone (20.12)
+- Status: w PR (#1933, 20.12); wcześniej: w naprawie (20.12, PRZYJĘTE na worktree agent-acc795549118a8e8a 56e7c7b4; PR przy < 5 otwartych, po #1932); wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1787 Patrol rozbity na wrak samymi słabymi uderzeniami nie daje −5 u Tessen
