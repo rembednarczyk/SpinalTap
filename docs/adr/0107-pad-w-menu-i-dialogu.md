@@ -28,6 +28,24 @@ Różnica wobec wzorców: zamiast natywnej nawigacji kierunkowej przeglądarki (
 3. Ekwipunek, sklep, łup i kiosk metra: sprawdzenie, że strzałki z pada przechodzą przez ich własną obsługę, i pola akcji (np. ilość) na krzyżaku.
 4. Podpowiedzi przycisków pada w HUD i menu (ikony A/B zamiast klawiszy), gdy ostatnio użyto pada.
 
+### Etap 3 (plan, 20.12)
+
+Przegląd czterech paneli: adapter wysyła klawisze pada jako `keydown` na oknie (pkt 2), a nawigacja kierunkowa (pkt 3) działa tylko na `.screen`. Luki:
+
+1. **Ekwipunek** (karta ekranu postaci). (a) Siatka czyta strzałki i Enter w `onKeyDown` własnego elementu, więc zdarzenie wysłane na okno do niej nie dociera: strzałki i A z pada nic nie robią, a bez fokusu w siatce nie ma od czego zacząć. (b) Przyciski akcji (Upuść, Modyfikacje, Zdejmij), sloty, filtry i sortowanie są poza zasięgiem pada. (c) Arkusz ilości (upuszczenie części stosu) ma suwak bez fokusu, lewo i prawo z pada go nie przesuwają, a B zamyka cały ekran postaci zamiast arkusza (tak samo arkusz potwierdzenia i modyfikacji).
+2. **Sklep**: tylko Escape i E. Strzałki nie przenoszą fokusu, A niczego nie klika. Pola ilości brak: kupno po jednej sztuce, sprzedaż jednej albo całego stosu.
+3. **Łup**: jak sklep, strzałki i A nic nie robią (B i E działają).
+4. **Kiosk metra**: strzałki wybierają cel własną obsługą (przechodzą), B działa, ale A nic nie robi, więc biletu nie da się kupić padem.
+
+Plan:
+- `useScreenNav` obejmuje też panele z `data-pad-nav`, gdy żaden `.screen` nie jest na wierzchu; ostatni w dokumencie wygrywa, więc arkusz w karcie bierze klawisze przed kartą. Pierwsza strzałka bez fokusu idzie na `data-pad-first` albo na pierwszy przycisk. Fokus w elemencie `data-own-keys` wewnątrz panelu zostawia klawisze jemu.
+- Sklep, łup, karta ekwipunku i jej arkusze dostają `data-pad-nav`.
+- Siatka ekwipunku słucha okna, gdy ma fokus: strzałka przenosi fokus i wybór na sąsiednią komórkę, na krawędzi oddaje ruch nawigacji kierunkowej (do slotów, filtrów, akcji), A robi akcję domyślną. Komórka z fokusem jest wybrana.
+- Arkusze: suwak ilości dostaje fokus od razu, B zamyka arkusz, nie ekran.
+- Sklep: suwak ilości (od 1 do granicy, lewo i prawo z pada o 1) przy sprzedaży stosu (granica: liczba w stosie) i przy kupnie stosu i amunicji (granica: mniejsza z liczby sztuk, na które starcza pieniędzy, i miejsca w torbie dla stosu). Kupno n sztuk to n intencji `buyItem` (komenda `buy-item` bez zmian, symulacja sprawdza każdą sztukę).
+- Kiosk: A przy wybranym celu przenosi fokus na przycisk biletu, drugie A go kupuje; jedno naciśnięcie dalej nie kupuje biletu (ADR-0071).
+- Łup i kiosk bez pola ilości: linia łupu idzie w całości (`takeLoot` nie ma ilości), bilet jest jeden.
+
 ## Skutki
 
 - Klawiatura też zyskuje: strzałki przenoszą fokus po menu, a Enter na przycisku działa jak dotąd (zdarzenie z klawiatury ma domyślną akcję, więc hook go nie klika drugi raz).
