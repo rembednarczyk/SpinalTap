@@ -12,7 +12,9 @@ const TESTS = [
   "tools/glitch-scan/test/cut-on-road.test.ts",
   "tools/i18n-scan/test/i18n-scan.test.ts",
   "tools/osm-import/test/table-inputs.test.ts",
+  "tools/mesh-tools/test/python-selftests.test.ts",
 ];
+const PY = "tools/mesh-tools/test/python-selftests.test.ts";
 const SCANS = ["tools/code-health/test/god-objects.test.ts", "tools/i18n-scan/test/i18n-scan.test.ts"];
 
 describe("CI scope of a pull request (ADR-0046)", () => {
@@ -100,9 +102,16 @@ describe("CI scope of a pull request (ADR-0046)", () => {
     expect(scope(["tools/glitch-scan/test/baseline/cut-on-road.txt"], TESTS).unitFiles).toEqual([...SCANS, "tools/glitch-scan/test/cut-on-road.test.ts", "tools/glitch-scan/test/glitch-scan.test.ts"].sort());
     const model = scope(["packages/app/public/city/city-kit.glb"], TESTS);
     expect(model).toMatchObject({ e2e: true, unit: "related" });
-    expect(model.unitFiles).toEqual(["packages/app/test/model-manifest.test.ts", "packages/engine/test/city-kit.test.ts", ...SCANS]);
+    expect(model.unitFiles).toEqual(["packages/app/test/model-manifest.test.ts", "packages/engine/test/city-kit.test.ts", ...SCANS, PY].sort());
     expect(scope(["tools/assets/sources.json"], TESTS)).toMatchObject({ e2e: true, unitFiles: ["packages/app/test/model-manifest.test.ts", "packages/engine/test/city-kit.test.ts", ...SCANS] });
-    expect(scope(["tools/city_kit.py"], TESTS)).toMatchObject({ e2e: false, unitFiles: ["packages/app/test/model-manifest.test.ts", "packages/engine/test/city-kit.test.ts"] });
+    expect(scope(["tools/city_kit.py"], TESTS)).toMatchObject({ e2e: false, unitFiles: ["packages/app/test/model-manifest.test.ts", "packages/engine/test/city-kit.test.ts", PY] });
+  });
+
+  it("a bake's Python tool, a garment's script or meshoptimizer's wrapper runs the tools' self-tests (G-1832)", () => {
+    expect(scope(["tools/city_vehicle_glass.py"], TESTS).unitFiles).toContain(PY);
+    expect(scope(["tools/garments/garment_extract.py"], TESTS).unitFiles).toContain(PY);
+    expect(scope(["tools/mesh-tools/src/simplify.ts"], TESTS).unitFiles).toContain(PY);
+    expect(scope(["packages/app/public/audio/shot.ogg"], TESTS).unitFiles).not.toContain(PY);
   });
 
   it("a file of no known area runs everything", () => {

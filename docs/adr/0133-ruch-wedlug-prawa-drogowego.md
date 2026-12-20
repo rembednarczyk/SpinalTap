@@ -62,6 +62,11 @@ Różnice od wzorców: ruch jest kinematyczny po liniach pasów (ADR-0050), bez 
 - **P6. Zatrzymanie i postój** (Simulation / ECS: `content/parked-street-rules.ts`, `police-call-system.ts`, `police-row.ts`). Zakaz za przejściem na drodze dwukierunkowej dwupasowej (art. 49 ust. 1 pkt 2), 10 m od krawędzi skrzyżowania zamiast od osi (pkt 1), radiowóz na wezwaniu i dostawy według art. 49 ust. 1 i art. 53 ust. 2. Testy: `parked-fit` z nowymi przypadkami, liczba zaparkowanych na mapie spada o nie więcej niż 10% (pomiar przed i po w PR). Kryterium: skan glitchy bez nowych aut na zebrach i przy narożnikach.
 - **P7. Tramwaje i trolejbusy** (Simulation / ECS: `world/traffic.ts`, nowy plik ruchu). Trolejbus odjeżdżający z przystanku: auto za nim i obok zwalnia i wpuszcza (art. 18 ust. 1). Przepisy o pojazdach szynowych (art. 25 ust. 2, art. 16 ust. 6) tylko po decyzji o tramwajach w Lublinie 2077. Test: trolejbus po postoju na przystanku rusza przed autem z sąsiedniego pasa. Kryterium: G-1640 nie wraca.
 
+## Stan etapów (20.12)
+- **P1:** zrobiony (#1884, f6cad0d3).
+- **P2:** w toku, podzielony na partie. **P2a** (ten PR): odstęp Gippsa z T = 1,0 s profilu `civil` za pojazdem przed sobą, przed ciałem, wrakiem i autem graczki (nowy `systems/traffic-headway.ts`), nadrabianie rozkładu najwyżej do 50 km/h (art. 20 ust. 1), odsyłacze do przepisów przy zmienionych stałych; test `traffic-headway`. **P2b** (następny przebieg): omijanie z odstępem 1 m (`PASS_ROOM`, także wraki), sondy G-1647 i G-1648 w ziarnach 1–8, `pnpm bench:ab origin/main`, T trolejbusu 1,5 s i 10% agresywnych cywilów (pytania 2 i 3; losowanie z `deriveRandom`), odsyłacze w pozostałych stałych `traffic-*.ts`, strefa zamieszkania 20 km/h, jeśli mapa ma `living_street`.
+- **P3–P7:** niezaczęte (brak commitów z ADR-0133 na `origin/main` poza P1).
+
 ## Test przyjęcia
 - Testy etapów w `packages/sim/test`, każdy pada bez swojej zmiany (`pnpm dowod`). Testy wielu ziaren liczą medianę trzech ziaren (`docs/agenci-kroki/bramki.md`).
 - Po P3 sonda `drive` na pięciu punktach z weryfikacji G-1597 (3 Maja, Peowiaków/Kołłątaja, Krakowskie, Tysiąclecia, Mełgiewska), ziarna 1–8: zero zderzeń brył, suma postojów nie większa niż po G-1597.
