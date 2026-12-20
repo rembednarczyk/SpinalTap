@@ -14,7 +14,7 @@ import { streetVehicles } from "../src/renderer/vehicle-views";
 /**
  * The car she drives as drawn (ADR-0134 stage 4): its stops off her brake, not off its motion (a street car standing
  * holds its stops, hers on no brake does not; hers braking at a steady speed lights them), its indicators off her stalk,
- * out once her front wheels have turned toward their side and come back.
+ * out once her car has turned toward their side and her front wheels have come back, and on a load.
  */
 
 const bytesOf = (name: string): ArrayBuffer => {
@@ -24,8 +24,8 @@ const bytesOf = (name: string): ArrayBuffer => {
 const kit = parseCityKit(bytesOf("city-kit.glb"));
 const props = mergeCityProps(parseCityProps(bytesOf("vehicle-props.glb")), parseCityProps(bytesOf("vehicles/veh-porsche.glb")));
 const wheel = (steer: number): CarWheelPose => ({ rolled: 0, steer, lift: 0 });
-const at = (z: number, speed: number, steer = 0): Transform =>
-  ({ position: { x: 0, y: 0, z }, yaw: 0, pitch: 0, speed, wheels: [wheel(steer), wheel(steer), wheel(0), wheel(0)] }) as Transform;
+const at = (z: number, speed: number, steer = 0, yaw = 0): Transform =>
+  ({ position: { x: 0, y: 0, z }, yaw, pitch: 0, speed, wheels: [wheel(steer), wheel(steer), wheel(0), wheel(0)] }) as Transform;
 const FRAME = 1 / 60;
 
 /** Her car (1) and a street car (2) beside it, by day; 60 m off, so the near version's glass carries the stops. */
@@ -73,15 +73,29 @@ describe("the lamps of the car she drives, drawn (ADR-0134 stage 4)", () => {
     }
   });
 
+  it("puts her indicator out on a load, though the game loaded seats her in a car of the same id", () => {
+    const { views } = street();
+    views.own.set({ id: 1, braking: false, reversing: false }, -1);
+    views.update(FRAME);
+    expect(views.indicators.drawn).toBe(1);
+    // A load: every view cleared (`RenderPort.clear`), her car back under the same entity id, no press since.
+    views.clear();
+    views.spawn(1, { kind: "vehicle", model: "sedan", tint: 0 }, at(0, 0));
+    views.own.set({ id: 1, braking: false, reversing: false }, 0);
+    views.update(FRAME);
+    expect(views.own.hand.side).toBe(0);
+    expect(views.indicators.drawn).toBe(0);
+  });
+
   it("flashes her indicator off the stalk and puts it out after her wheels turned and came back", () => {
     const { views } = street();
     views.own.set({ id: 1, braking: false, reversing: false }, -1);
     views.update(FRAME);
     expect(views.indicators.drawn).toBe(1);
-    // A turn to the left and back: out.
-    views.move(1, at(0, 5, 0.3));
+    // A turn to the left (her heading falls past 0.6 rad) and the wheels back: out.
+    views.move(1, at(0, 5, 0.3, -0.8));
     views.update(FRAME);
-    views.move(1, at(0, 5, 0));
+    views.move(1, at(0, 5, 0, -1.57));
     views.update(FRAME);
     expect(views.indicators.drawn).toBe(0);
     expect(views.own.hand.side).toBe(0);

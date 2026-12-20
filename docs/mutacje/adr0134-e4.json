@@ -1,24 +1,24 @@
 {
-  "opis": "ADR-0134 etap 4: światła auta graczki, progi gaszenia kierunkowskazu i pedału hamulca z obu stron, strażniki",
+  "opis": "ADR-0134 etap 4: światła auta graczki, progi gaszenia kierunkowskazu (kurs auta, powrót kół) i pedału hamulca z obu stron, strażniki, wczytanie gry",
   "mutacje": [
     {
-      "nazwa": "CANCEL_ARM x0,5",
+      "nazwa": "CANCEL_TURN x0,5",
       "plik": "packages/engine/src/renderer/own-car-lamps.ts",
       "testy": [
         "packages/engine/test/own-car-lamps.test.ts"
       ],
-      "tekst": "export const CANCEL_ARM = 0.12;",
-      "zamiana": "export const CANCEL_ARM = 0.06;",
+      "tekst": "export const CANCEL_TURN = 0.6;",
+      "zamiana": "export const CANCEL_TURN = 0.3;",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "CANCEL_ARM x3",
+      "nazwa": "CANCEL_TURN x3",
       "plik": "packages/engine/src/renderer/own-car-lamps.ts",
       "testy": [
         "packages/engine/test/own-car-lamps.test.ts"
       ],
-      "tekst": "export const CANCEL_ARM = 0.12;",
-      "zamiana": "export const CANCEL_ARM = 0.36;",
+      "tekst": "export const CANCEL_TURN = 0.6;",
+      "zamiana": "export const CANCEL_TURN = 1.8;",
       "oczekiwanie": "pada"
     },
     {
@@ -67,8 +67,8 @@
       "testy": [
         "packages/engine/test/own-car-lamps.test.ts"
       ],
-      "tekst": "else if (this.armed && toward < CANCEL_RELEASE) this.clear();",
-      "zamiana": "else if (toward < CANCEL_RELEASE) this.clear();",
+      "tekst": "if (this.armed && toward < CANCEL_RELEASE) this.clear();",
+      "zamiana": "if (toward < CANCEL_RELEASE) this.clear();",
       "oczekiwanie": "pada"
     },
     {
@@ -82,12 +82,62 @@
       "oczekiwanie": "pada"
     },
     {
+      "nazwa": "strona kursu odwrócona",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "if (this.side * wrap(yaw - this.from) > CANCEL_TURN)",
+      "zamiana": "if (-this.side * wrap(yaw - this.from) > CANCEL_TURN)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kurs bez zawinięcia przez π",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "if (this.side * wrap(yaw - this.from) > CANCEL_TURN)",
+      "zamiana": "if (this.side * (yaw - this.from) > CANCEL_TURN)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kurs odniesienia co klatkę",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "this.from ??= yaw;",
+      "zamiana": "this.from = yaw;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "naciśnięcie bez nowego kursu odniesienia",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "    this.armed = false;\n    this.from = null;\n  }\n\n  /**",
+      "zamiana": "    this.armed = false;\n  }\n\n  /**",
+      "oczekiwanie": "pada"
+    },
+    {
       "nazwa": "inne auto bez gaszenia",
       "plik": "packages/engine/src/renderer/own-car-lamps.ts",
       "testy": [
         "packages/engine/test/own-car-lamps.test.ts"
       ],
       "tekst": "if (car?.id !== this.car?.id) this.hand.clear();",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wczytanie bez gaszenia",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "testy": [
+        "packages/engine/test/vehicle-own-lamps.test.ts"
+      ],
+      "tekst": "    this.own.clear();\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },

@@ -141,6 +141,7 @@ export class VehicleViews {
     this.driving.clear();
     this.parked.clear();
     this.tails.clear();
+    this.own.clear();
   }
 
   /**

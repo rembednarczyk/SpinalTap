@@ -9,14 +9,23 @@ import type { CarLamps } from "./vehicle-headlights";
  * motion as the street's (`tail-lights.ts`): a car standing on its brake at the lights holds its stops, one rolling back
  * in first lights no reversing lamp, and the motor's braking off the throttle lights no stop. Her indicators are a stalk
  * the keys move (`SignalStalk`), kept here, in the picture only: no field of the contract, nothing in the simulation or
- * the save. Like a steering column's cam, a turn of her front wheels toward the signalled side past `CANCEL_ARM` arms
- * it, and their way back under `CANCEL_RELEASE` puts it out; a lane change's small steer leaves it on. Pure arithmetic.
+ * the save. Like a steering column's cam, her car's heading turned toward the signalled side past `CANCEL_TURN` since
+ * the signal went on arms it, and her front wheels' way back under `CANCEL_RELEASE` puts it out; a lane change leaves
+ * it on. The heading, not the wheels: a tap of the keyboard's steer at 40 km/h turns the wheels 0.14..0.22 rad, as far as
+ * a turn at speed does, while it turns the car no more than a lane change. Pure arithmetic.
  */
 
-/** rad: her front wheels steered this far toward the signalled side arm the self-cancel (about 7°: a turn, not a lane change). */
-export const CANCEL_ARM = 0.12;
+/**
+ * rad: her car's heading turned this far toward the signalled side since the signal went on arms the self-cancel (about
+ * 34°). A lane change off the keyboard in the car's own model (`driveCar`, assist full) turns it 10..24° at 40..80 km/h
+ * (a tap of 0.4..0.6 s each way, 3.5..4.5 m across), a turn at a crossing 90°.
+ */
+export const CANCEL_TURN = 0.6;
 /** rad: armed, the indicator goes out once her front wheels come back under this toward its side (about 2°). */
 export const CANCEL_RELEASE = 0.04;
+
+/** An angle (rad) brought into -π..π. */
+const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** The car she drives as the app reads it each frame: its entity, her foot on the brake, the reverse gear in. */
 export interface OwnCar {
@@ -25,29 +34,36 @@ export interface OwnCar {
   readonly reversing: boolean;
 }
 
-/** The indicator stalk: which side flashes, and whether a turn toward it has armed the cancel. */
+/** The indicator stalk: which side flashes, the car's heading when it went on, and whether a turn has armed the cancel. */
 export class HandSignal {
   side: TurnSignal = 0;
   private armed = false;
+  private from: number | null = null;
 
   /** A press of a side: the same side again puts it out, the other side switches to it. */
   press(side: TurnSignal): void {
     if (side === 0) return;
     this.side = this.side === side ? 0 : side;
     this.armed = false;
+    this.from = null;
   }
 
-  /** Her front wheels' steer now (rad, positive left, as `CarWheelPose.steer`): arms the cancel, or cancels. */
-  step(steer: number): void {
+  /**
+   * Her front wheels' steer now (rad, positive left, as `CarWheelPose.steer`) and her car's heading (`Transform.yaw`,
+   * falling as she turns left): the heading's turn since the signal went on arms the cancel, the wheels' way back cancels.
+   */
+  step(steer: number, yaw: number): void {
     if (this.side === 0) return;
+    this.from ??= yaw;
+    if (this.side * wrap(yaw - this.from) > CANCEL_TURN) this.armed = true;
     const toward = this.side === -1 ? steer : -steer;
-    if (toward > CANCEL_ARM) this.armed = true;
-    else if (this.armed && toward < CANCEL_RELEASE) this.clear();
+    if (this.armed && toward < CANCEL_RELEASE) this.clear();
   }
 
   clear(): void {
     this.side = 0;
     this.armed = false;
+    this.from = null;
   }
 }
 
@@ -75,6 +91,12 @@ export class OwnCarLamps {
     if (car) this.hand.press(press);
   }
 
+  /** A new game or a load (`RenderPort.clear`): no car, the stalk off, though the game after it seats her in a car of the same id. */
+  clear(): void {
+    this.car = null;
+    this.hand.clear();
+  }
+
   /** Her car's rear lamps with its dipped beam at `beam`; null for any other car. */
   rear(id: EntityId, beam: number): RearLamps | null {
     return this.car?.id === id ? ownRear(this.car, beam) : null;
@@ -88,7 +110,7 @@ export class OwnCarLamps {
         continue;
       }
       const steer = frontSteer(car.transform);
-      if (steer !== null) this.hand.step(steer);
+      if (steer !== null) this.hand.step(steer, car.transform.yaw);
       yield { ...car, transform: { ...car.transform, signal: this.hand.side } };
     }
   }
