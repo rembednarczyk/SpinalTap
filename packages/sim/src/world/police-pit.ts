@@ -64,7 +64,8 @@ export const rearAxleOf = (model: VehicleModel): number => {
   return -spec.wheelbase * (1 - spec.frontShare);
 };
 
-const axesOf = (car: CarState): { f: Flat; r: Flat } => {
+/** Her car's axes on the ground: forward and to its right. */
+export const axesOf = (car: CarState): { f: Flat; r: Flat } => {
   const yaw = attitude(car.q).yaw;
   return { f: { x: Math.sin(yaw), z: Math.cos(yaw) }, r: { x: Math.cos(yaw), z: -Math.sin(yaw) } };
 };
@@ -133,36 +134,47 @@ export const pitInput = (unit: CarState, her: CarState): DriveInput => {
   return { throttle: PIT_THROTTLE, brake: 0, steer: lat < 0 ? 1 : -1, handbrake: false };
 };
 
-/** May unit `u` with its body start a PIT on her car now (the hunt's level, its crew, her speed, its place, the road)? */
-const pitReady = (ctx: SimContext, u: PoliceUnit, body: Car, her: Car): boolean => {
+/** Tessen hunting her at the wheel at level 3 in contact, and unit `u` one of the hunt's on its way, its crew in. */
+export const pitHunt = (ctx: SimContext, u: PoliceUnit): boolean => {
   const heat = ctx.state.domain.heat;
   if (!tessenHunts(heat) || heat.searching || heat.level < 3 || ctx.session.carAct) return false;
   if (u.stage !== "respond" || u.crew.length > 0 || u.acts.length > 0) return false;
-  if (!keptOnHunt(ctx.session.police, u, heat, joinedUnits(ctx.state.domain.flags))) return false;
-  return pitSpeed(her.car) && atHerCorner(her.car, body.car) && clearAhead(ctx, her.car);
+  return keptOnHunt(ctx.session.police, u, heat, joinedUnits(ctx.state.domain.flags));
+};
+
+/** May unit `u` with its body start a PIT on her car now (the hunt's level, its crew, her speed, its place, the road)? */
+const pitReady = (ctx: SimContext, u: PoliceUnit, body: Car, her: Car): boolean =>
+  pitHunt(ctx, u) && pitSpeed(her.car) && atHerCorner(her.car, body.car) && clearAhead(ctx, her.car);
+
+/** Unit `u`'s body and her car at its wheel, or null. */
+export const pitCars = (ctx: SimContext, u: PoliceUnit): { body: Car; her: Car } | null => {
+  const cars = ctx.world.with("car").entities as Car[];
+  const body = cars.find((e) => e.id === u.id);
+  const her = ctx.session.driving === null ? undefined : cars.find((e) => e.id === ctx.session.driving);
+  return body && her ? { body, her } : null;
 };
 
 /**
  * One step of unit `u`'s PIT, after its driver's own controls of the step (`stepUnit`): in its turn into her car the
- * wheel is the PIT's; past it, it drives on after her; its 20 s out, its flag goes, and it may start another.
+ * wheel is the PIT's; past it, it drives on after her; its 20 s out, its flag goes, and it may start another. The
+ * phase it is in after the step: "free" with no PIT begun (its driver may draw up to her corner, stage 6f).
  */
-export const stepPit = (ctx: SimContext, u: PoliceUnit): void => {
+export const stepPit = (ctx: SimContext, u: PoliceUnit): ReturnType<typeof pitPhase> => {
   const flags = ctx.state.domain.flags;
   const pit = pitOf(flags, u.id);
   const phase = pitPhase(pit ? (ctx.tick - pit.since) * ctx.dt : null);
   if (pit && phase === "free") lowerFlag(ctx, pit.flag);
   delete u.assist;
-  if (phase === "wait") return;
-  const cars = ctx.world.with("car").entities as Car[];
-  const body = cars.find((e) => e.id === u.id);
-  const her = ctx.session.driving === null ? undefined : cars.find((e) => e.id === ctx.session.driving);
-  if (!body || !her) return;
+  if (phase === "wait") return phase;
+  const cars = pitCars(ctx, u);
+  if (!cars) return phase;
   if (phase === "free") {
-    if (!pitReady(ctx, u, body, her)) return;
+    if (!pitReady(ctx, u, cars.body, cars.her)) return phase;
     raiseFlag(ctx, pitFlag(u.id, ctx.tick));
   }
-  u.input = pitInput(body.car, her.car);
+  u.input = pitInput(cars.body.car, cars.her.car);
   u.assist = PIT_ASSIST;
+  return "steer";
 };
 
 /** A unit off the street: its PIT's flag goes with it. */
