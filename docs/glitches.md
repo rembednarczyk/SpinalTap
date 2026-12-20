@@ -5368,7 +5368,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1778 Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
 - Ważność: S4 · Zasięg: lokalny
 - Opis: rowPlace/lineUp (police-row.ts, police-call-system.ts): lista units to radiowozy w arrive, dismount, engage, remount z dowolnego wezwania. Radiowóz innego wezwania zaparkowany w oknie rzędu do LINE_SIDE od linii drogi przesuwa miejsce postoju; w pasie 4,5–5,5 m od linii łapie się też radiowóz z poprzecznej ulicy. Dotyczy main (okno 33 m). Znalazł weryfikator G-1776 r2.
-- Status: zgłoszone (20.12)
+- Status: w naprawie (20.12, PRZYJĘTE na fix/g1778-rzad-wezwania 40912aa2; PR przy < 5); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1779 Tylny kierunkowskaz Kozła GT na wysokości reflektora, niżej niż tylne światła
@@ -5484,6 +5484,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
 - Ważność: S4 · Zasięg: lokalny
 - Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1800 Obława rozpoznawana po seconds === CHASE_SECONDS zamiast jawnego rodzaju wezwania
+- Ważność: S4 · Zasięg: policja, wczytany zapis
+- Opis: oneCall (G-1778, police-row.ts) uznaje dwa wezwania za jedną obławę, gdy oba mają seconds === CHASE_SECONDS (10). Gdy wezwanie przestępstwa dostanie 10 s albo CHASE_SECONDS się zmieni, rozpoznanie się rozjedzie, także dla wezwań wczytanych ze starego zapisu. Naprawa: jawne pole rodzaju w PoliceCall (zmiana zapisu: SAVE_SCHEMA_VERSION i migracja). Weryfikator G-1778.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1801 Radiowóz innego wezwania skręcony o ponad 45° na pasie wypada z rzędu
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Po G-1778 radiowóz innego wezwania liczy się w rzędzie tylko w kierunku drogi (ROW_ALONG, cos 0,7). Zaparkowany na pasie A, ale skręcony o 60°, 90° albo 180° (po staranowaniu, pod prąd) daje rowPlace Infinity: A dojeżdża i staje przed nim zamiast za nim (na main parkował za). Sonda weryfikatora bez ciał; rzadkie. Też: jadący radiowóz innego wezwania skierowany w stronę A przesuwa miejsce A (było na main).
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
