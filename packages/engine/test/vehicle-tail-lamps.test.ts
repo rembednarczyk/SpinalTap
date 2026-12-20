@@ -89,6 +89,22 @@ describe("the cars' rear lamps as drawn", () => {
     expect(only(tailAlphas(drive(1, 11.5, (t) => (t < 10 ? braking(t) : 2 * (t - 10))), "vehicles"))).toBe(0);
   });
 
+  it("reads the baked reversing lamps: the last vertices of the looks' near versions and the hovercar's close-up, at the back", () => {
+    const cyber = parseCityProps(bytesOf("vehicles/veh-cyber.glb"));
+    const cyberHi = parseCityProps(bytesOf("vehicles/veh-cyber-hi.glb"));
+    const files = [...["veh-dirty", "veh-suv", "veh-pickup", "veh-garbage"].map((k) => [props, k] as const), [cyber, "veh-cyber"] as const, [cyberHi, "veh-cyber-hi"] as const];
+    for (const [file, key] of files) {
+      const m = file.models.get(key);
+      const [first, count] = m?.reverse ?? [0, 0];
+      expect(count, key).toBe(8);
+      if (!key.endsWith("-hi")) expect(first + count, key).toBe((m?.positions.length ?? 0) / 3);
+      // At its back (parsed, a model's front is -z: the engine turns it round).
+      for (let v = first; v < first + count; v++) expect(m?.positions[v * 3 + 2], key).toBeGreaterThan((m?.size.z ?? 0) * 0.4);
+    }
+    // Not on the phone's versions (each at its budget).
+    expect(props.models.get("veh-suv-lite")?.reverse).toBeUndefined();
+  });
+
   it("folds the reversing lamps away unless the car goes backwards", () => {
     // A box with its last four vertices a reversing lamp.
     const positions = Float32Array.from([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, -2, 0.2, 0, -2, 0.2, 0.2, -2, 0, 0.2, -2]);
