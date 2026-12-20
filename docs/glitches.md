@@ -4776,16 +4776,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
-### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
-- Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, cała mapa (ok. 1240 próbek bare-on-cover przy Sądzie)
-- Opis: Agent Lublina 19.12: landuse=commercial w1306444439 wypełniany, ale keepKerbs cofa wypełnienia w pasie 5 m od kawałka road (parking w1150789881), za którym leży goły asfalt, którego reguła nie kładzie; w pudełku 20×20 m wypełnienia 460 → 99 komórek. Możliwa poprawka: parkingi nie są zarodkami krawężnika (zmiana reguły w całym mieście).
-- Status: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: tools/osm-import
-- 19.12 kurator #1881 (T-430): w obrysie w1306444439 po stronie Chopina 1446 m² gołego terenu, na ortofoto 2025-04 asfalt 987 m², kostka 212 m²; parking w1150789881 wypełniony w całości. Ten sam obszar w krakowskie-0-1 (x > −200) wypełniony placem, więc nawierzchnia urywa się na szwie x −200. Zasięg większy niż pudełko 20 × 20 m ze zgłoszenia.
-- 20.12: reguła parking-plac bez zarodka krawężnika (41a20602); dziedziniec na zachód od x −200: bare-on-cover 1367 → 714, pas 5 m przy parkingu 416 → 116; szew zostaje (asfalt, dojazdy driveway). Decyzja użytkownika: nowe klucze skanu przyjęte, do rejestru.
-- 20.12: poprawka na gałęzi worktree-agent-aaf1a61e5d1f2c0b5 (41a20602, 83ed67ce); 101 nowych kluczy skanu przyjętych i zarejestrowanych jako G-1725..G-1731.
-- 20.12 przegląd kuratora PRZYJĘTE (83ed67ce): zmieniają się tylko powierzchnie square i grass, krawężniki i jezdnie bez zmian; dodane komórki zgodne z ortofoto (kostka 99,1%, trawa 98,4%). Propozycja kuratora: kontrola skanu lot-hugs-carriageway (obrys amenity=parking surface z ≥25% obwodu w 1,5 m od jezdni, czyli zatoka otagowana jak plac; baza 20 obrysów, np. w1261814243, w522499471, w227698440). PR po zwolnieniu limitu 5 otwartych.
-
 ### G-1668 Neony gry KLINIKA i KARAOKE przecięte gzymsem fasady
 - Ważność: S3 · Zasięg: 2 neony gry: klinika (gzyms kordonowy w67499277 na froncie lokalu, 3,21–3,35 m), KARAOKE (gzyms w66309787, 4,49–4,59 m)
 - Opis: Kontrola sign-in-cornice (G-191, 19.12): płyta neonu wchodzi w bryłę pasa gzymsu, który mapcity rysuje do 0,42 m poza obrysem; widać ucięty róg napisu jak SAKE przed G-160.

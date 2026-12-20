@@ -2,6 +2,16 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
+- Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, cała mapa (ok. 1240 próbek bare-on-cover przy Sądzie)
+- Opis: Agent Lublina 19.12: landuse=commercial w1306444439 wypełniany, ale keepKerbs cofa wypełnienia w pasie 5 m od kawałka road (parking w1150789881), za którym leży goły asfalt, którego reguła nie kładzie; w pudełku 20×20 m wypełnienia 460 → 99 komórek. Możliwa poprawka: parkingi nie są zarodkami krawężnika (zmiana reguły w całym mieście).
+- Status: naprawione (20.12, 1912 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: tools/osm-import
+- 19.12 kurator #1881 (T-430): w obrysie w1306444439 po stronie Chopina 1446 m² gołego terenu, na ortofoto 2025-04 asfalt 987 m², kostka 212 m²; parking w1150789881 wypełniony w całości. Ten sam obszar w krakowskie-0-1 (x > −200) wypełniony placem, więc nawierzchnia urywa się na szwie x −200. Zasięg większy niż pudełko 20 × 20 m ze zgłoszenia.
+- 20.12: reguła parking-plac bez zarodka krawężnika (41a20602); dziedziniec na zachód od x −200: bare-on-cover 1367 → 714, pas 5 m przy parkingu 416 → 116; szew zostaje (asfalt, dojazdy driveway). Decyzja użytkownika: nowe klucze skanu przyjęte, do rejestru.
+- 20.12: poprawka na gałęzi worktree-agent-aaf1a61e5d1f2c0b5 (41a20602, 83ed67ce); 101 nowych kluczy skanu przyjętych i zarejestrowanych jako G-1725..G-1731.
+- 20.12 przegląd kuratora PRZYJĘTE (83ed67ce): zmieniają się tylko powierzchnie square i grass, krawężniki i jezdnie bez zmian; dodane komórki zgodne z ortofoto (kostka 99,1%, trawa 98,4%). Propozycja kuratora: kontrola skanu lot-hugs-carriageway (obrys amenity=parking surface z ≥25% obwodu w 1,5 m od jezdni, czyli zatoka otagowana jak plac; baza 20 obrysów, np. w1261814243, w522499471, w227698440). PR po zwolnieniu limitu 5 otwartych.
+
 ### G-1684 Plama reflektora płaska na wysokości auta
 - Ważność: S4 · Zasięg: vehicle-headlight-plan.ts:197: plama na t.position.y + 0.04; na wzniesieniu chowa się pod jezdnią z ostrym cięciem, na spadku wisi nad nią, ucina się na wyższym krawężniku
 - Opis: Weryfikator #1894 (19.12), wniosek z geometrii, bez sondy. Druga uwaga S4: po wczytaniu zapisu nocą wszystkie auta mrugają naraz; dach daje ciemność 0 albo 1, więc pod krótką bramą światła mrugną i zgasną (histereza nie działa).
