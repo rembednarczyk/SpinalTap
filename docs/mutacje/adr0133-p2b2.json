@@ -1,0 +1,154 @@
+{
+  "opis": "ADR-0133 P2b2: profile kierowców (T trolejbusu 1,5 s, agresywni 0,6 s i 1,15 × limitu), strefa zamieszkania 20 km/h, objazd graczki tylko po jezdni i bez ruchu (G-1857)",
+  "testy": [
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts",
+    "packages/sim/test/traffic-pass-room.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "T trolejbusu 1,5 ×0,5",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "name: \"trolley\", reaction: 1.5,",
+      "zamiana": "name: \"trolley\", reaction: 0.75,"
+    },
+    {
+      "nazwa": "T trolejbusu 1,5 ×3",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "name: \"trolley\", reaction: 1.5,",
+      "zamiana": "name: \"trolley\", reaction: 4.5,"
+    },
+    {
+      "nazwa": "T agresywnego 0,6 ×0,5",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "name: \"bold\", reaction: 0.6,",
+      "zamiana": "name: \"bold\", reaction: 0.3,"
+    },
+    {
+      "nazwa": "T agresywnego 0,6 ×3",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "name: \"bold\", reaction: 0.6,",
+      "zamiana": "name: \"bold\", reaction: 1.8,"
+    },
+    {
+      "nazwa": "ponad limit 1,15 ×0,5",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "reaction: 0.6, overLimit: 1.15 }",
+      "zamiana": "reaction: 0.6, overLimit: 0.575 }"
+    },
+    {
+      "nazwa": "ponad limit 1,15 ×3",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "reaction: 0.6, overLimit: 1.15 }",
+      "zamiana": "reaction: 0.6, overLimit: 3.45 }"
+    },
+    {
+      "nazwa": "trolejbus jak cywil",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "  if (use === \"trolley\") return TROLLEY;",
+      "zamiana": "  if (use === \"trolley\") return CIVIL;"
+    },
+    {
+      "nazwa": "patrol z losowania",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "  if (patrol) return CIVIL;",
+      "zamiana": "  if (patrol) return TROLLEY;"
+    },
+    {
+      "nazwa": "dostawy jak trolejbus",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "  if (use !== \"cars\") return CIVIL;",
+      "zamiana": "  if (use !== \"cars\") return TROLLEY;"
+    },
+    {
+      "nazwa": "LIVING_LIMIT ×0,5",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "export const LIVING_LIMIT = 20 / 3.6;",
+      "zamiana": "export const LIVING_LIMIT = 10 / 3.6;"
+    },
+    {
+      "nazwa": "LIVING_LIMIT ×3",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "export const LIVING_LIMIT = 20 / 3.6;",
+      "zamiana": "export const LIVING_LIMIT = 60 / 3.6;"
+    },
+    {
+      "nazwa": "limit dostaw = miasto",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "(use === \"deliveries\" ? LIVING_LIMIT : CITY_LIMIT)",
+      "zamiana": "(use === \"deliveries\" ? CITY_LIMIT : CITY_LIMIT)"
+    },
+    {
+      "nazwa": "hurryCap bez overLimit",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "laneLimit(use) * driver.overLimit);",
+      "zamiana": "laneLimit(use));"
+    },
+    {
+      "nazwa": "hurryCap bez hurry",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "Math.min(pace * hurry, laneLimit",
+      "zamiana": "Math.min(pace * 1, laneLimit"
+    },
+    {
+      "nazwa": "lookAhead T cywila (bez profilu)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "  const t = reactionOf(st);\n  const far = reach + st.v * t;",
+      "zamiana": "  const t = 1;\n  const far = reach + st.v * t;"
+    },
+    {
+      "nazwa": "want bez hurryCap (CITY 50)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "hurryCap(plan.speed, HURRY, lane.use, st.driver ?? CIVIL)",
+      "zamiana": "Math.min(plan.speed * HURRY, 50 / 3.6)"
+    },
+    {
+      "nazwa": "vehicleEntity bez kierowcy",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "signal: 0, bend: null, driver },",
+      "zamiana": "signal: 0, bend: null },"
+    },
+    {
+      "nazwa": "G-1857 bez jezdni",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "  const t = onCarriageway(self, pose, end, wide - st.aside) ? wide : narrow;",
+      "zamiana": "  const t = wide;"
+    },
+    {
+      "nazwa": "G-1857 bez ruchu",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "&& othersClear(self, null, pose, end, t - st.aside, live, rules) ? t : 0;",
+      "zamiana": "? t : 0;"
+    },
+    {
+      "nazwa": "G-1857 bez sprawdzenia (przed)",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "  if (Math.abs(st.aside) > COMMITTED) return t;\n  return (t === wide",
+      "zamiana": "  if (Math.abs(st.aside) >= 0) return wide;\n  return (t === wide"
+    },
+    {
+      "nazwa": "PASS_LEAST ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const PASS_LEAST = 0.5;",
+      "zamiana": "const PASS_LEAST = 0.25;"
+    },
+    {
+      "nazwa": "PASS_LEAST ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const PASS_LEAST = 0.5;",
+      "zamiana": "const PASS_LEAST = 1.5;"
+    },
+    {
+      "nazwa": "KERB ×0,5",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const KERB = 0.2;",
+      "zamiana": "const KERB = 0.1;"
+    },
+    {
+      "nazwa": "KERB ×3",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const KERB = 0.2;",
+      "zamiana": "const KERB = 0.6;"
+    }
+  ]
+}

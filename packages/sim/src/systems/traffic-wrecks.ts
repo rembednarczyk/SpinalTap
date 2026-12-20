@@ -1,6 +1,8 @@
 import type { EntityId } from "@seki/core";
 import { onRoad } from "../content/lublin/roads";
 import type { Entity, VehicleState } from "../world/components";
+import { reactionOf } from "../world/driver-profile";
+import { roundWithin } from "./traffic-aside";
 import { safeSpeed } from "./traffic-headway";
 
 /*
@@ -8,7 +10,8 @@ import { safeSpeed } from "./traffic-headway";
  * round it, it goes"). A wreck holds the vehicle behind it as the player standing in its lane does: it sounds the horn
  * and, past the time it waits before going round, steps aside round it where the carriageway has room and nobody comes
  * along the way it takes (passing a standing vehicle, art. 23 ust. 1 pkt 2 PoRD, on its left first: `docs/prawo-drogowe.md`);
- * else it waits. Out of `traffic-system.ts` for its 500 lines (ADR-0031), with what a vehicle reads ahead of it.
+ * else it waits. The player standing in its lane it goes round by the same check (G-1857, `roundPlayer`). Out of
+ * `traffic-system.ts` for its 500 lines (ADR-0031), with what a vehicle reads ahead of it.
  */
 
 type Vehicle = Entity & { vehicle: VehicleState };
@@ -40,6 +43,14 @@ export interface WreckRules {
   readonly passAfter: number;
 }
 
+/** The traffic's numbers going round the player (`roundPlayer`): a wreck's, her body's half width, the furthest aside and the least room (m). */
+export interface PlayerRules extends WreckRules {
+  readonly body: number;
+  readonly most: number;
+  /** The least room it leaves her where `room` does not fit on the carriageway (m). */
+  readonly least: number;
+}
+
 /** A vehicle of the traffic past its wreck's worth of damage (ADR-0130 §3). */
 export const isWreck = (st: Pick<VehicleState, "damage">): boolean => st.damage >= 1;
 
@@ -65,18 +76,26 @@ const placeOf = (o: Entity, pose: Pose): { fwd: number; lat: number } => {
   return { fwd: dx * pose.tx + dz * pose.tz, lat: dx * pose.tz - dz * pose.tx };
 };
 
-/**
- * Is the way round a wreck `fwd` ahead of `self` at `c` to the right of `pose` free: on the carriageway along its whole
- * length (its outer side short of the kerb), and clear of every other vehicle in it? One going its way behind it as far as
- * it takes to stop for it, one oncoming as far as it drives while `self` goes round, any other where the way round runs.
- */
-const wayRoundFree = (self: Vehicle, wreck: Vehicle, pose: Pose, fwd: number, c: number, live: ReadonlyMap<EntityId, Vehicle>, rules: WreckRules): boolean => {
+/** Where the way round what stands `fwd` ahead of `self` (`long` its half length) ends: `self` that far ahead, its tail past it (m). */
+const endOf = (self: Vehicle, at: { fwd: number; long: number }, rules: WreckRules): number => at.fwd + at.long + self.vehicle.half.l + rules.follow;
+
+/** Is the way round to `end`, `c` to the right of `pose`, on the carriageway along its whole length (its outer side short of the kerb)? */
+const onCarriageway = (self: Vehicle, pose: Pose, end: number, c: number): boolean => {
   const st = self.vehicle;
-  const end = fwd + wreck.vehicle.half.l + st.half.l + rules.follow;
   const edge = c + Math.sign(c) * (st.half.w + KERB);
   for (let f = -st.half.l; f <= end; f += ROAD_STEP) if (!onRoad(pose.x + pose.tx * f + pose.tz * edge, pose.z + pose.tz * f - pose.tx * edge)) return false;
+  return true;
+};
+
+/**
+ * Is the way round to `end`, `c` to the right of `pose`, clear of every other vehicle but `skip` (the wreck)? One going
+ * its way behind it as far as it takes to stop for it, one oncoming as far as it drives while `self` goes round, any
+ * other where the way round runs.
+ */
+const othersClear = (self: Vehicle, skip: Vehicle | null, pose: Pose, end: number, c: number, live: ReadonlyMap<EntityId, Vehicle>, rules: WreckRules): boolean => {
+  const st = self.vehicle;
   for (const q of live.values()) {
-    if (q === self || q === wreck) continue;
+    if (q === self || q === skip) continue;
     const at = placeOf(q, pose);
     const h = q.vehicle.half;
     if (Math.abs(at.lat - c) >= st.half.w + h.w + rules.margin) continue;
@@ -99,8 +118,29 @@ const roundTarget = (self: Vehicle, wreck: Vehicle, pose: Pose, at: { fwd: numbe
   const [left, right] = [st.aside + at.lat - clear, st.aside + at.lat + clear];
   if (st.aside < -COMMITTED) return left;
   if (st.aside > COMMITTED) return right;
-  for (const t of [left, right]) if (Math.abs(t) <= ROUND_MAX && wayRoundFree(self, wreck, pose, at.fwd, t - st.aside, live, rules)) return t;
+  const end = endOf(self, { fwd: at.fwd, long: wreck.vehicle.half.l }, rules);
+  for (const t of [left, right]) if (Math.abs(t) <= ROUND_MAX && onCarriageway(self, pose, end, t - st.aside) && othersClear(self, wreck, pose, end, t - st.aside, live, rules)) return t;
   return 0;
+};
+
+/**
+ * How far aside `self` drives going round the player `her`, standing in its lane or beside its way `by` m to its right of
+ * `pose` (G-1857): on the side of her it is on, no further than `rules.most`. Down Alchemia's ramp and on P-1 (`room`,
+ * `ownWayRoom`) as far as its walls let it, on either side, leaving her `rules.room`. On the street on the carriageway
+ * only, its outer side short of the kerb (art. 23 ust. 1 pkt 2 PoRD, as round a wreck): leaving her `rules.room` (1 m,
+ * art. 24 ust. 2 PoRD by analogy) where that fits, else `rules.least`; once stepped that side, on without asking again;
+ * before that only if nobody comes along the way round, as round a wreck. Else 0, and it waits in its lane.
+ */
+export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, live: ReadonlyMap<EntityId, Vehicle>, rules: PlayerRules, room: readonly [number, number] | null): number => {
+  const st = self.vehicle;
+  const most = (t: number) => Math.max(-rules.most, Math.min(rules.most, t));
+  const away = (gap: number) => most(st.aside + by - Math.sign(by || 1) * (st.half.w + rules.body + gap));
+  if (room) return most(roundWithin(room, away(rules.room), st.aside + by + Math.sign(by || 1) * (st.half.w + rules.body + rules.room), rules.most));
+  const end = endOf(self, { fwd: placeOf(her, pose).fwd, long: rules.body }, rules);
+  const [wide, narrow] = [away(rules.room), away(rules.least)];
+  const t = onCarriageway(self, pose, end, wide - st.aside) ? wide : narrow;
+  if (Math.abs(st.aside) > COMMITTED) return t;
+  return (t === wide || onCarriageway(self, pose, end, t - st.aside)) && othersClear(self, null, pose, end, t - st.aside, live, rules) ? t : 0;
 };
 
 /**
@@ -119,7 +159,7 @@ export const wreckInWay = (self: Vehicle, o: Vehicle, pose: Pose, reach: number,
   if (at.fwd > 0 && Math.abs(at.lat) <= st.half.w + w.w + rules.margin) {
     const gap = at.fwd - st.half.l - w.l;
     // A wreck stands: kept behind as anything standing, its stopping way and its reaction's way (ADR-0133 point 3).
-    const allowed = safeSpeed(gap, 0, rules.follow, rules.brake);
+    const allowed = safeSpeed(gap, 0, rules.follow, rules.brake, reactionOf(st));
     if (allowed < out.allowed) [out.allowed, out.player] = [allowed, at.lat];
   }
   out.beside ??= at.lat;
