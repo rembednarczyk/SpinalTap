@@ -1,8 +1,9 @@
 import { type EntityId, POLICE_SHOT_RADIUS, VEHICLE_SIZE, type Vec3, policeShot } from "@seki/core";
-import type { Entity } from "../world/components";
+import type { Entity, VehicleState } from "../world/components";
 import type { SimContext } from "../world/context";
 import { rayAabb } from "../world/collision";
 import { poseOn } from "../world/police-driver";
+import type { PoliceUnit } from "../world/police-unit";
 import { report, setHeat } from "./crime-system";
 import { patrolsOf } from "./police-patrol-system";
 import { pullUp } from "./police-call-system";
@@ -17,7 +18,8 @@ import { pullUp } from "./police-call-system";
  * box before what stopped it. The cars: the patrols on their beats (the traffic's), the units on calls with
  * their body and without it (LOD, the hearing radius only: a car with no body is not drawn, there is nothing
  * to hit). Not the empty car in the car park by W-3 (§6): nobody in it, no unit. A hit on a car with its
- * crew in it is an assault besides, reported by the crew (once a car a game: `street.shotCars`), while Tessen hunts.
+ * crew in it is an assault besides, reported by the crew (once a car: `street.shotCars`), while Tessen hunts. A car
+ * off the street and back with the same id (its call done, back on its beat from its timetable) is another car (G-1809).
  */
 
 /** A patrol car of Tessen's where a shot meets it: its feet, its heading, whether its crew sits in it, and whether it has a body to hit. */
@@ -62,6 +64,27 @@ export const shotThrough = (c: PoliceCarPose, from: Vec3, to: Vec3): boolean => 
   return rayAabb({ x: o.x, y: from.y - c.at.y, z: o.z }, { x: d.x, y: dy / length, z: d.z }, box, length) !== null;
 };
 
+/** The patrol car `id` as it is on the street now (G-1809): its state on its beat, its unit on a call; null off the street. */
+const onStreet = (ctx: SimContext, id: EntityId): VehicleState | PoliceUnit | null =>
+  patrolsOf(ctx.world).find((v) => v.id === id)?.vehicle ?? ctx.session.police.units.find((u) => u.id === id) ?? null;
+
+const isUnit = (c: VehicleState | PoliceUnit): c is PoliceUnit => "call" in c;
+
+/**
+ * Forgets the patrol cars she shot that left the street (G-1809), each step before her trigger (`combatSystem`): one back
+ * with the same id, from its timetable or a call, is another car. A patrol on its beat that took a call where it drove
+ * (`pullUp`, `joinHunt`, a check) is the same car, its unit's now: no patrol of the id on its beat, its unit on the street.
+ */
+export const keepShotCars = (ctx: SimContext): void => {
+  const shot = ctx.session.street.shotCars;
+  for (const [id, was] of shot) {
+    const now = onStreet(ctx, id);
+    if (now === was) continue;
+    if (now !== null && isUnit(now) && !isUnit(was)) shot.set(id, now);
+    else shot.delete(id);
+  }
+};
+
 /** Which car heard the shot fired at `from` and heard `heard` m round (null for none), and which crewed car its lines crossed. */
 export const shotAtPolice = (cars: readonly PoliceCarPose[], from: Vec3, ends: readonly Vec3[], heard: number): { heard: PoliceCarPose | null; hit: PoliceCarPose | null } => {
   const hits = cars.filter((c) => ends.some((to) => shotThrough(c, from, to)));
@@ -82,6 +105,8 @@ export const policeHearShot = (ctx: SimContext, shooter: Entity, from: Vec3, end
   if (cars.length === 0) return null;
   const { heard, hit } = shotAtPolice(cars, from, ends, Math.min(POLICE_SHOT_RADIUS, alertRadius));
   if (!heard) return null;
+  // The car hit as it was shot, on its beat or a call: pulled up after it, it is the same car (`keepShotCars`).
+  const car = hit && onStreet(ctx, hit.id);
   setHeat(ctx, policeShot(ctx.state.domain.heat, shooter.position));
   // A patrol on its beat that heard it pulls up and its crew starts the action: no man on foot comes from nowhere (the user's decision of 13.12).
   const patrol = ctx.state.domain.heat.faction === "tessen" ? patrolsOf(ctx.world).find((v) => v.id === heard.id) : undefined;
@@ -89,8 +114,8 @@ export const policeHearShot = (ctx: SimContext, shooter: Entity, from: Vec3, end
   // The crew's report goes to Tessen's hunt only: another security's (one hunt at a time, ADR-0029) it would raise.
   if (driveBy) return hit?.id ?? null;
   const shot = ctx.session.street.shotCars;
-  if (!hit || shot.has(hit.id) || ctx.state.domain.heat.faction !== "tessen") return null;
-  shot.add(hit.id);
+  if (!hit || !car || shot.has(hit.id) || ctx.state.domain.heat.faction !== "tessen") return null;
+  shot.set(hit.id, car);
   report(ctx, "assault", "patrol", hit.id, shooter.id, shooter.position);
   return null;
 };

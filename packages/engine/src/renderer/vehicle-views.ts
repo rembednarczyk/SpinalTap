@@ -1,6 +1,7 @@
 import type { EntityId, Transform } from "@seki/core";
 import type { CarAt } from "./alchemia/parking-traffic";
-import { CarSmoke } from "./car-smoke";
+import { CarSmoke, SmokingCars } from "./car-smoke";
+import { VehicleIndicators } from "./vehicle-indicators";
 import { CloseUpFiles, type FetchBytes } from "./vehicle-closeup-files";
 import { Fleet, type FleetDeps, type FleetStats, VEHICLE_LOD, type VehicleDescriptor } from "./vehicle-fleet";
 import type { PointLightDef } from "../npr/lighting";
@@ -39,6 +40,10 @@ export class VehicleViews {
   private readonly parked: Fleet;
   /** Smoke from the damaged cars' bonnets (ADR-0097 §5). */
   private readonly smoke: CarSmoke;
+  /** The driving cars' indicators, flashed off the simulation's signal (ADR-0134 stage 3). */
+  readonly indicators: VehicleIndicators;
+  /** The cars that smoke this frame, the driving ones' and the parked ones' near (ADR-0130 stage 7). */
+  private readonly smokers = new SmokingCars();
   /** The looks' close-up files, loaded when needed, shared by both fleets (4.12). */
   readonly closeUpFiles: CloseUpFiles | null;
   /** The driving cars' headlights at night (ADR-0134 stage 1): parked cars' are off. */
@@ -54,6 +59,7 @@ export class VehicleViews {
     this.driving = new Fleet(fleet, "vehicles", "driving");
     this.parked = new Fleet(fleet, "parked", "high");
     this.smoke = new CarSmoke(deps.scene);
+    this.indicators = new VehicleIndicators(deps.scene);
     this.headlights = new VehicleHeadlights(deps.scene, HEADLIGHT_CARS[deps.quality], deps.roofOver ?? null, deps.light ?? null);
   }
 
@@ -65,6 +71,11 @@ export class VehicleViews {
   /** True while a damaged car smokes (tests, stats). */
   get smoking(): boolean {
     return this.smoke.drawn;
+  }
+
+  /** The cars smoking last frame, the nearest first (tests). */
+  get smokingCars(): readonly Transform[] {
+    return this.smokers.cars.slice(0, this.smokers.count);
   }
 
   has(id: EntityId): boolean {
@@ -102,9 +113,12 @@ export class VehicleViews {
     if (!view.parked) this.tails.see(id, t);
   }
 
-  /** False for an unknown id. */
+  /**
+   * False for an unknown id. A parked car's transform comes again only with its damage (ADR-0130 stage 7, a crash
+   * into it): its smoke; it stays drawn where it was spawned.
+   */
   move(id: EntityId, t: Transform): boolean {
-    if (!this.driving.move(id, t)) return false;
+    if (!this.driving.move(id, t)) return this.parked.move(id, t);
     this.tails.see(id, t);
     return true;
   }
@@ -139,7 +153,8 @@ export class VehicleViews {
     this.tails.step(settle || stepped ? null : dt);
     this.driving.update(kit, eye, dt, (id) => this.tails.rear(id, this.headlights.levelOf(id)));
     this.parked.update(kit, eye, dt);
-    this.smoke.update(dt, this.driving.damaged(eye));
+    this.pickSmoke(eye);
+    this.smoke.update(dt, this.smokers.cars, this.smokers.count);
     const y = this.deps.scene.activeCamera?.globalPosition.y ?? 0;
     this.headlights.update(this.driving.lamps(), {
       eye: { x: eye.x, y, z: eye.z },
@@ -151,6 +166,19 @@ export class VehicleViews {
       fog: this.deps.fog?.() ?? 0.02,
       chased: this.deps.chase?.() ?? null,
     });
+    // The indicators flash on the frames' seconds; dark in the reference frame (`TurnSignals.step`).
+    this.indicators.update(this.driving.lamps(), eye, settle ? null : dt, this.deps.fog?.() ?? 0.02);
+  }
+
+  /**
+   * The smoking cars (ADR-0130 stage 7): the driving ones at any distance, as they always smoked (ADR-0097 §5), the
+   * parked ones within the near models' reach, where a car of the street is drawn whole; the nearest `MAX_CARS` smoke.
+   */
+  private pickSmoke(eye: { readonly x: number; readonly z: number }): void {
+    this.smokers.begin(eye.x, eye.z);
+    this.driving.offerDamaged(this.smokers.offer);
+    this.smokers.reach = parkedSmokeReach(this.deps.quality);
+    this.parked.offerDamaged(this.smokers.offer);
   }
 
   private releaseSkins(names: Iterable<string>): void {
@@ -158,6 +186,9 @@ export class VehicleViews {
     for (const name of names) kit?.releaseSkin(name);
   }
 }
+
+/** How near (m) a damaged parked car smokes at a quality (ADR-0130 stage 7): as far as its near model is drawn. */
+const parkedSmokeReach = (quality: VehicleViewsDeps["quality"]): number => VEHICLE_LOD[quality].near;
 
 /** What the street's vehicles see of the camera: the transform of the figure it follows (`BabylonRenderer`). */
 export interface ChaseCamera {
