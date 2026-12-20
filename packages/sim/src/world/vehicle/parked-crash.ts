@@ -13,7 +13,8 @@ import { bodyCircles } from "./world-car";
  * ½ m v², the parked one the rest as damage. Its damage is kept in the session by its place on the map
  * (`street.parkedDamage`), so a chunk streamed out and back in keeps it, and a load forgets it (the user's decision 4
  * of 18.12, "Tylko w sesji": no change to the save). Broken into, the car takes it along (`takeParkedDamage`).
- * Its events are a struck vehicle's (§5). No smoke yet (stage 7, the scenery has no damage to draw) and no deed (stage 6).
+ * Its events are a struck vehicle's (§5). No smoke yet (stage 7, the scenery has no damage to draw); her crash into it is
+ * a deed of hers (stage 6, `parkedCrashDeed`).
  */
 
 /** A circle of the body this far off a parked car's footprint still touches it (m): `collideSolids` stops it at the face. */
@@ -57,8 +58,8 @@ const parkedTouched = (ctx: SimContext, car: CarState): { e: ParkedEntity; out: 
  * The car `by`'s crash into the solids, `wall` (m/s) taken off its velocity `before` them, if it is into a parked car
  * past `hit` (m/s, the hit's threshold): the parked one's share of the energy added to its damage in the session, its
  * `VehicleHit`, struck, before the car's (ADR-0130 §5: the app plays one sound for the two shares) and its
- * `VehicleWrecked` once its count reaches a wreck's; the car's energy (J) and the parked car's entity returned for the
- * car's own hit. Null when what it hit is no parked car (a wall's whole energy then). Wedged by a wall and a parked
+ * `VehicleWrecked` once its count reaches a wreck's; the car's energy (J), the parked car's entity, where it
+ * stands and the speed it was hit at returned for the car's own hit and her deed. Null when what it hit is no parked car (a wall's whole energy then). Wedged by a wall and a parked
  * car in one step (G-1750), the parked one is hit at no more than the car's closing speed on it, the rest of the
  * speed lost into the solids a wall's: the car's share of the one and a wall's whole energy of the other.
  */
@@ -67,7 +68,7 @@ export const crashIntoParked = (
   car: CarState,
   by: EntityId,
   hit: { readonly wall: number; readonly before: Vec3; readonly past: number },
-): { energy: number; other: EntityId } | null => {
+): { energy: number; other: EntityId; at: Vec3; speed: number } | null => {
   const touched = parkedTouched(ctx, car);
   if (!touched) return null;
   const closing = -(hit.before.x * touched.out.x + hit.before.z * touched.out.z);
@@ -84,7 +85,7 @@ export const crashIntoParked = (
   if (wreck) ctx.bus.emit("VehicleWrecked", { vehicleId: parked.id, at: { ...parked.position } });
   // ½ m v² is the speeds' squares': what the parked car does not take of the lost speed's square went into a wall.
   const rest = speed < hit.wall ? wallEnergy(car.model, Math.sqrt(hit.wall * hit.wall - speed * speed)) : 0;
-  return { energy: share.a + rest, other: parked.id };
+  return { energy: share.a + rest, other: parked.id, at: { ...parked.position }, speed };
 };
 
 /** The damage of the parked car at `place` (`parkedPlace`), handed over to the car she broke it into (and gone from the session's count). */

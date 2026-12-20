@@ -28,6 +28,7 @@ import { crashIntoParked, takeParkedDamage } from "../world/vehicle/parked-crash
 import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, leftCar, parkedCarToBreak, satDown } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
 import { rammedPolice } from "../world/vehicle/police-ram";
+import { parkedCrashDeed, trafficCrashDeed } from "../world/vehicle/crash-deeds";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
 
 export { PLAYER_CAR_ID_BASE };
@@ -64,13 +65,15 @@ const floorOf = (car: Car): number => driveModeOf(car.car).groundUnder(car.car);
 /**
  * The traffic's vehicle's side of a car's crash into it (ADR-0130 §3, §5): its share of the energy as its damage past
  * `HIT_SPEED`, and its own `VehicleHit` past `TAP_SPEED`, struck, before the car's in the step (the app plays one sound
- * for the two shares); `VehicleWrecked` when its share wrecks it. Its driving reads the damage from the next step on.
+ * for the two shares); `VehicleWrecked` when its share wrecks it (true then). Its driving reads the damage from the next step on.
  */
-const struckVehicle = (ctx: SimContext, hit: TrafficHit, by: EntityId): void => {
+const struckVehicle = (ctx: SimContext, hit: TrafficHit, by: EntityId): boolean => {
   const v = hit.vehicle;
-  if (!v || hit.other === null || hit.speed <= TAP_SPEED) return;
+  if (!v || hit.other === null || hit.speed <= TAP_SPEED) return false;
   ctx.bus.emit("VehicleHit", { vehicleId: hit.other, other: by, energy: hit.theirs, at: { ...v.at }, struck: true });
-  if (hit.speed > HIT_SPEED && addDamage(v.st, hit.theirs, wreckEnergy(v.model))) ctx.bus.emit("VehicleWrecked", { vehicleId: hit.other, at: { ...v.at } });
+  const wrecked = hit.speed > HIT_SPEED && addDamage(v.st, hit.theirs, wreckEnergy(v.model));
+  if (wrecked) ctx.bus.emit("VehicleWrecked", { vehicleId: hit.other, at: { ...v.at } });
+  return wrecked;
 };
 
 /** The street car she can take: drivable, not a patrol of Tessen (its crew is in it, ADR-0116 question 5), within reach of its side, slow enough; the nearest. */
@@ -396,11 +399,15 @@ export const createVehicleSystem = (): System => {
         const wall = collideSolids(ctx, e.car);
         // A hit into a parked car is shared by the two bodies' masses (ADR-0130 §4): the car's energy, null for a wall.
         const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, { wall, before, past: HIT_SPEED }) : null;
+        // Hers at the speed she hit it with, it is vandalism before witnesses (ADR-0130 §6; wedged, G-1750).
+        if (mine && parked) parkedCrashDeed(ctx, parked, parked.speed);
         const closing = { ...e.car.vel };
         const traffic = collideTraffic(ctx, e.car, e.id);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
         if (mine) rammedPolice(ctx, traffic.other, { ...e.car.pos }, closing);
-        struckVehicle(ctx, traffic, e.id);
+        const wreckedIt = struckVehicle(ctx, traffic, e.id);
+        // Hers into a car with a driver: vandalism before witnesses; a patrol car of Tessen's wrecked costs Tessen (ADR-0130 §6).
+        if (mine) trafficCrashDeed(ctx, traffic, wreckedIt);
         collideBodies(ctx, e.car, e.id);
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).

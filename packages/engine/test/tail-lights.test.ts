@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { POSITION_LEVEL, type TailState, reversing, stepTails, stopLit, tailLevel, tailsAt } from "../src/renderer/tail-lights";
+import type { Transform } from "@seki/core";
+import { POSITION_LEVEL, TailLights, type TailState, reversing, stepTails, stopLit, tailLevel, tailsAt } from "../src/renderer/tail-lights";
 
 /** A car on a heading off the axes, as the renderer sees it frame by frame (ADR-0134 stage 2). */
 const YAW = 0.7;
@@ -47,6 +48,42 @@ class Drive {
 
 const neverLit = (s: TailState): void => expect(stopLit(s)).toBe(false);
 
+/**
+ * A street car as `TailLights` gets it from the simulation (G-1773): its place frame by frame, `Transform.speed` its move
+ * over the real seconds (its own speed times the traffic's clock's pace `scale`: the scanner's 0.6, the hurry's 1.3) and,
+ * unless `own` is off, `Transform.ownSpeed` its speed in its own time.
+ */
+class StreetCar {
+  readonly lights = new TailLights();
+  at = 0;
+  constructor(
+    public speed: number,
+    private readonly own = true,
+  ) {}
+
+  /** Whether its stops are lit (by day: the `taillight` glass full only with them). */
+  get lit(): boolean {
+    return this.lights.rear(1, 0).tail === 1;
+  }
+
+  /** `seconds` of frames on at `accel` m/s² of its own time (its speed kept ≥ `floor`), its clock at `scale`; `each` after every frame. */
+  run(seconds: number, accel: number, scale = 1, each?: (lit: boolean) => void, floor = 0): this {
+    for (let i = 0; i < Math.round(seconds / FRAME); i++) {
+      this.speed = Math.max(floor, this.speed + accel * FRAME * scale);
+      this.at += this.speed * FRAME * scale;
+      const position = { x: Math.sin(YAW) * this.at, y: 0, z: Math.cos(YAW) * this.at };
+      const t: Transform = { position, yaw: YAW, pitch: 0, speed: this.speed * scale, ...(this.own ? { ownSpeed: this.speed } : {}) };
+      this.lights.see(1, t);
+      this.lights.step(FRAME);
+      each?.(this.lit);
+    }
+    return this;
+  }
+}
+
+const out = (lit: boolean): void => expect(lit).toBe(false);
+const on = (lit: boolean): void => expect(lit).toBe(true);
+
 describe("tail lights read off the motion", () => {
   it("keeps the stops out on every frame at a steady speed, also slow (1 m/s) and with a sim slower than the frames", () => {
     const cruise = new Drive(12).run(0.1, 0).run(3, 0, { each: neverLit });
@@ -77,7 +114,38 @@ describe("tail lights read off the motion", () => {
     new Drive(12).run(1, 0).run(0.25, 0, { frame: 0.25, scale: 1 / 3, each: neverLit }).run(2, 0, { frame: 1 / 12, each: neverLit });
   });
 
-  it("G-1773 (as it is now): the traffic's apparent speed lights the stops briefly as the scanner slows the world, and again once it has caught up", () => {
+  it("G-1773: a street car on its own speed keeps them out as the scanner slows the world, while it catches up and once it has", () => {
+    // 12 m/s of its own time all through: SCAN_TIME_SCALE 0.6, the traffic's clock catching up (HURRY 1.3), back to 1.
+    const car = new StreetCar(12).run(1, 0, 1, out);
+    car.run(2, 0, 0.6, out).run(2, 0, 1.3, out).run(2, 0, 1, out).run(1, 0, 0.6, out).run(1, 0, 1, out);
+    // The overdrive's 0.3 and straight from the scan into the hurry.
+    new StreetCar(12).run(1, 0).run(2, 0, 0.3, out).run(2, 0, 1.3, out).run(2, 0, 1, out);
+  });
+
+  it("G-1773: a street car braking in its own time lights them, slowed or not, and one without an own speed reads its speed", () => {
+    new StreetCar(14).run(1, 0).run(0.4, -1.5).run(3, -1.5, 1, on);
+    // Slowed to 0.6 its braking reads over the real seconds: 1.8 m/s² of its own time is 1.08 a real second, 1.5 is 0.9.
+    new StreetCar(14).run(1, 0).run(0.5, 0, 0.6).run(1.5, -1.8, 0.6).run(1, -1.8, 0.6, on);
+    new StreetCar(14).run(1, 0).run(0.5, 0, 0.6).run(4, -1.5, 0.6, out);
+    // The traffic's hard braking (BRAKE 6) to a stand, slowed: lit, and held standing.
+    new StreetCar(10).run(1, 0).run(0.5, 0, 0.6).run(0.4, -6, 0.6).run(5, -6, 0.6, on);
+    // No `ownSpeed` (not the street's traffic): its `speed`, cruising and braking.
+    new StreetCar(12, false).run(1, 0).run(3, 0, 1, out).run(0.4, -1.5).run(3, -1.5, 1, on);
+  });
+
+  it("G-1773: STANDING (0.3 m/s) on its own speed: creeping at 0.4 under the scanner (seen at 0.24) is not standing, 0.2 after braking is", () => {
+    // Creeping on at 0.4 m/s of its own time from the first frame, slowed to 0.6: its stops stay out.
+    new StreetCar(0.4).run(0.5, 0, 0.6).run(4, 0, 0.6, out);
+    // Braked down to 0.4 (lit), then creeping on at it: out once the braking eases (BRAKE_RELEASE), and out after.
+    const slow = new StreetCar(6).run(1, 0, 0.6).run(4, -3, 0.6, undefined, 0.4);
+    expect(slow.speed).toBe(0.4);
+    slow.run(1, 0, 0.6, undefined, 0.4).run(4, 0, 0.6, out, 0.4);
+    // Braked down to 0.2 m/s and creeping on at it: standing, so lit on every frame, slowed (seen at 0.12) or not.
+    new StreetCar(6).run(1, 0, 0.6).run(4, -3, 0.6, undefined, 0.2).run(4, 0, 0.6, on, 0.2);
+    new StreetCar(6).run(1, 0).run(3, -3, 1, undefined, 0.2).run(4, 0, 1, on, 0.2);
+  });
+
+  it("G-1773: a speed seen at the world's time scale lights the stops briefly as the scanner slows the world, and again once it has caught up", () => {
     /** Seconds the stops are lit over a run, and whether they are at its end. */
     const litFor = (d: Drive, seconds: number, scale: number): { readonly lit: number; readonly end: boolean } => {
       let lit = 0;

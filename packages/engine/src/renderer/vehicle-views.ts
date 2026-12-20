@@ -1,7 +1,6 @@
 import type { EntityId, Transform } from "@seki/core";
 import type { CarAt } from "./alchemia/parking-traffic";
 import { CarSmoke } from "./car-smoke";
-import { VehicleIndicators } from "./vehicle-indicators";
 import { CloseUpFiles, type FetchBytes } from "./vehicle-closeup-files";
 import { Fleet, type FleetDeps, type FleetStats, VEHICLE_LOD, type VehicleDescriptor } from "./vehicle-fleet";
 import type { PointLightDef } from "../npr/lighting";
@@ -40,8 +39,6 @@ export class VehicleViews {
   private readonly parked: Fleet;
   /** Smoke from the damaged cars' bonnets (ADR-0097 §5). */
   private readonly smoke: CarSmoke;
-  /** The driving cars' indicators, flashed off the simulation's signal (ADR-0134 stage 3). */
-  readonly indicators: VehicleIndicators;
   /** The looks' close-up files, loaded when needed, shared by both fleets (4.12). */
   readonly closeUpFiles: CloseUpFiles | null;
   /** The driving cars' headlights at night (ADR-0134 stage 1): parked cars' are off. */
@@ -57,7 +54,6 @@ export class VehicleViews {
     this.driving = new Fleet(fleet, "vehicles", "driving");
     this.parked = new Fleet(fleet, "parked", "high");
     this.smoke = new CarSmoke(deps.scene);
-    this.indicators = new VehicleIndicators(deps.scene);
     this.headlights = new VehicleHeadlights(deps.scene, HEADLIGHT_CARS[deps.quality], deps.roofOver ?? null, deps.light ?? null);
   }
 
@@ -155,8 +151,6 @@ export class VehicleViews {
       fog: this.deps.fog?.() ?? 0.02,
       chased: this.deps.chase?.() ?? null,
     });
-    // The indicators flash on the frames' seconds; dark in the reference frame (`TurnSignals.step`).
-    this.indicators.update(this.driving.lamps(), eye, settle ? null : dt, this.deps.fog?.() ?? 0.02);
   }
 
   private releaseSkins(names: Iterable<string>): void {
