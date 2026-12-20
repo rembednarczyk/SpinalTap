@@ -35,6 +35,19 @@ describe("which way a bend turns the car (ADR-0134 stage 3)", () => {
     expect(bendSide(STRAIGHT, 95, 105)).toBe(0);
   });
 
+  it("a bend of 0.6 rad turns (the threshold 0.5), one of 0.95 as Lublin's shallowest junction arcs, one of 0.4 goes straight on", () => {
+    // North, then turned right by `a` at the junction (heading `(sin a, cos a)`), or left by it.
+    const bent = (a: number) => lane([[0, 0], [0, 100], [60 * Math.sin(a), 100 + 60 * Math.cos(a)]], { arcs: ARC });
+    for (const [a, side] of [
+      [0.6, 1],
+      [0.95, 1],
+      [0.4, 0],
+      [-0.6, -1],
+      [-0.4, 0],
+    ] as const)
+      expect(bendSide(bent(a), 95, 105), `${a} rad`).toBe(side);
+  });
+
   it("a turn round at a dead end keeps its way: left, as the traffic on the right turns round", () => {
     const back = lane([[0, 0], [0, 100], [-4, 100], [-4, 0]], { turns: [[98, 106]] });
     expect(bendSide(back, 98, 106)).toBe(-1);
@@ -92,6 +105,9 @@ describe("the signal of a car this step (ADR-0134 stage 3)", () => {
     expect(trafficSignal({ ...at, lane: LEFT, pullOver: 1.5 })).toBe(1);
     // Kept in its lane for the siren (nowhere to pull over): its way's.
     expect(trafficSignal({ ...at, lane: LEFT, pullOver: 0 })).toBe(-1);
+    // The threshold 0.2 m from either side: 0.1 m over its way's signal, 0.3 m the right.
+    expect(trafficSignal({ ...at, lane: LEFT, pullOver: 0.1 })).toBe(-1);
+    expect(trafficSignal({ ...at, lane: LEFT, pullOver: 0.3 })).toBe(1);
     expect(trafficSignal({ ...at, wreck: true })).toBe(0);
   });
 });

@@ -123,4 +123,15 @@ describe("the street's indicators drawn (ADR-0134 stage 3)", () => {
     views.update(0);
     expect(views.indicators.drawn).toBe(1);
   });
+
+  it("draws the nearest 32 cars' indicators however many signal", () => {
+    const scene = new Scene(new NullEngine());
+    const city = new CityKit(scene, new ToonMaterials(scene), null, parseCityKit(bytesOf("city-kit.glb")), { labels: false });
+    city.setProps(parseCityProps(bytesOf("vehicle-props.glb")));
+    const views = streetVehicles({ scene, kit: () => city, glow: null, eye: () => ({ x: 0, z: 0 }), quality: "high" }, { cameraTargetTransform: null });
+    for (let i = 0; i < 40; i++) views.spawn(i + 1, { kind: "vehicle", model: "sedan", tint: i }, at(-9 + (i % 4) * 6, 5 + Math.floor(i / 4) * 6, 1));
+    views.update(1 / 60);
+    expect(views.indicators.signals.signalling).toBe(40);
+    expect(views.indicators.drawn).toBe(32);
+  });
 });

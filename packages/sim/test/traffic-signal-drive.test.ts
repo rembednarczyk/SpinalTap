@@ -87,6 +87,10 @@ describe("the street cars' turn signals in the morning rush (ADR-0134 stage 3)",
     // 3 s before it leaves (`PULL_AWAY_SIGNAL`) and 8 m past the stop (`PULL_AWAY_OUT`); past them its way's again.
     expect(at(left + 7 / plan.speed)).toBe(-1);
     expect(at(left + 9 / plan.speed)).not.toBe(-1);
+    // Held up a metre short of the stop as its timetable leaves it (more than `AT_STOP`, 0.5 m, off it): not at the stop.
+    const short = trafficSignal({ lane, plan, s: stop - 1, v: 0, pullOver: null, clock: { seconds: (left - 1) * 60 }, wreck: false, timetabled: true });
+    expect(trafficSignal({ lane, plan, s: stop - 0.4, v: 0, pullOver: null, clock: { seconds: (left - 1) * 60 }, wreck: false, timetabled: true })).toBe(-1);
+    expect(short).not.toBe(-1);
     // Off its timetable (a guest, a patrol): no dwell, no pull away.
     expect(trafficSignal({ lane, plan, s: stop, v: 0, pullOver: null, clock: { seconds: (left - 1) * 60 }, wreck: false, timetabled: false })).not.toBe(-1);
   });

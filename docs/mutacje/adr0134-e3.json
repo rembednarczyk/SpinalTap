@@ -1,5 +1,5 @@
 {
-  "opis": "ADR-0134 etap 3: kierunkowskazy aut ruchu z trasy (sim) i mruganie 1,5 Hz (engine); progi 30 m, 3 s i 3 s postoju przesunięte w obie strony, strażniki usunięte",
+  "opis": "ADR-0134 etap 3: kierunkowskazy aut ruchu z trasy (sim) i mruganie 1,5 Hz (engine); progi 30 m, 3 s i 3 s postoju przesunięte w obie strony, strażniki usunięte; progi SIGNAL_TURN, PULL_OVER_SIGNAL, AT_STOP i limit INDICATOR_CARS z obu stron (runda 2)",
   "mutacje": [
     {
       "nazwa": "SIGNAL_AHEAD 30 -> 31",
@@ -191,6 +191,85 @@
       "plik": "packages/engine/src/renderer/vehicle-views.ts",
       "tekst": "    this.indicators.update(this.driving.lamps(), eye, settle ? null : dt, this.deps.fog?.() ?? 0.02);\n",
       "zamiana": "",
+      "testy": [
+        "packages/engine/test/turn-signal-lamps.test.ts"
+      ]
+    },
+    {
+      "nazwa": "SIGNAL_TURN 0.5 -> 0.7",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "export const SIGNAL_TURN = 0.5;",
+      "zamiana": "export const SIGNAL_TURN = 0.7;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "SIGNAL_TURN 0.5 -> 1.2",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "export const SIGNAL_TURN = 0.5;",
+      "zamiana": "export const SIGNAL_TURN = 1.2;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "SIGNAL_TURN 0.5 -> 0.3",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "export const SIGNAL_TURN = 0.5;",
+      "zamiana": "export const SIGNAL_TURN = 0.3;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PULL_OVER_SIGNAL 0.2 -> 0",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "export const PULL_OVER_SIGNAL = 0.2;",
+      "zamiana": "export const PULL_OVER_SIGNAL = 0;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PULL_OVER_SIGNAL 0.2 -> 1",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "export const PULL_OVER_SIGNAL = 0.2;",
+      "zamiana": "export const PULL_OVER_SIGNAL = 1;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "AT_STOP 0.5 -> 3",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "const AT_STOP = 0.5;",
+      "zamiana": "const AT_STOP = 3;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "AT_STOP 0.5 -> 0.1",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "const AT_STOP = 0.5;",
+      "zamiana": "const AT_STOP = 0.1;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "INDICATOR_CARS 32 -> 8",
+      "plik": "packages/engine/src/renderer/vehicle-indicators.ts",
+      "tekst": "export const INDICATOR_CARS = 32;",
+      "zamiana": "export const INDICATOR_CARS = 8;",
       "testy": [
         "packages/engine/test/turn-signal-lamps.test.ts"
       ]
