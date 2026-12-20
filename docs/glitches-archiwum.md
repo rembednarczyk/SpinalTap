@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
+- Ważność: S4 · Zasięg: kilka scen
+- Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 19.12 weryfikator #1903 NIE PRZYJĘTE: podłoga myjni rd-cw-bay wisi 6–12 cm nad wklęsłym brukiem (restingPlane podnosi płaszczyznę do najwyższego punktu), test nie ogranicza zawisu; budka Bramy róg 17,2 cm nad jezdnią. Runda 2 u autora (drapowanie podłogi, próg zawisu 3 cm).
+
 ### G-1361 ADR-0067: liczby etapu 1 nieaktualne (47 wież i 88 mostów, nie 41 i 80)
 - Ważność: S4 · Zasięg: dokumentacja · Koszt: mały
 - Opis: W ADR-0067 liczby etapu 1 są nieaktualne: jest 47 wież i 88 mostów, a ADR podaje 41 i 80.
