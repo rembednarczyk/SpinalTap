@@ -5259,6 +5259,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po surowym imporcie narutowicza-0..2-0 (ed741e2f) packages/sim/test/police-over-tiles.test.ts (dearest way … under the way back's cut) daje 389 s przy limicie 300,25 s: nowa sieć ulic wydłuża drogę powrotu patrolu. Do naprawy przed scaleniem importu.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- 20.12 fixer: brak błędu importu; 4 rewiry ponad limit: 13 Mościckiego 389,4 s (z Al. Unii Lubelskiej przez korytarz 3 Maja), 1 Kapucyńska 385,9 s (na main 63,8 s jako ślepa wyspa G-1471, teraz połączony), 0 Bajkowskiego 350,2 s (main 281,1), 6 Szewska 314,2 s (main 246,2). Południe ma jeden wjazd (korytarz 3 Maja/Kołłątaja/Zesłańców), na wschód sieć urywa się na x=460 (Bernardyńska, Kozia living_street). Warianty: V1 skręty Okopowa×Zesłańców (13 → ok. 379 s, nie wystarcza), V3 zawracanie na x=460 (0 i 6 pod limit, 1 i 13 nie), V4 auta na living_street/Królewskiej, V5 siatka x>460, V6 WAY_BACK ≥1558 m (ok. 1870 m z zapasem), V7 inna miara. Czeka na decyzję użytkownika (limity zostają, decyzja 17.12).
 
 ### G-1753 Narutowicza: luki i goły teren w nawierzchni po surowym imporcie
 - Ważność: S4 · Zasięg: dzielnica narutowicza (x −200..460, z −520..−270)
@@ -5343,6 +5344,25 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Main czerwony od b7852153: Unit tests (2) anulowany limitem 20 min w trzech biegach (b7852153, a80fcff3 próby 1 i 2); jedyny plik, który nie kończy się w anulowanym biegu, to traffic-junction-drive.test.ts. Czas pliku na main: 3bb4a8d7 254,6 s, 9227b387 (#1909 ADR-0130 E3, licznik uszkodzeń aut ruchu) 379,4 s (shard 2 wtedy 15,8 min, zielony). Od #1913 i #1914 pakiety bez zmian, więc albo spowolnienie E3 plus rozrzut runnera, albo zawieszenie. Do ustalenia przyczyna i naprawa bez podnoszenia limitów.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- 20.12 przyczyna: wolny runner AMD EPYC 7763 (1,72× wolniej niż 9V45), nie zawieszenie ani #1909; poprawka: piąty shard (gałąź ci/piaty-shard), decyzja nocna w decyzje.md
+
+### G-1765 Węzeł Okopowa × Zesłańców Sybiru: brak skrętów r25→r125 i r127→r6 w grafie pasów
+- Ważność: S3 · Zasięg: sim (lane-graph-make.ts, meetings), dzielnica narutowicza (−124; −371)
+- Opis: Fixer G-1752: meetings w lane-graph-make.ts usuwa duplikaty przed filtrem kierunku; na węźle Okopowa × Zesłańców (−124,−371) przecięcie pasów z cos −0,79 wypiera właściwe spotkanie, więc brak skrętów dopuszczonych przez OSM: 3 Maja na południe w prawo w Okopową (r25→r125) i Okopowa w lewo w Zesłańców (r127→r6). Próba filtra przed usuwaniem duplikatów dodaje w mieście 109 węzłów (793→902), ryzyko zmiany złotego hasha. Po scaleniu importu Narutowicza.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1766 Rewir 12 Górna (r126): pętla odcięta od sieci ulic po imporcie Narutowicza
+- Ważność: S3 · Zasięg: sim (rewiry policji), dzielnica narutowicza
+- Opis: Fixer G-1752: w OSM Górna kończy się 27 m przed Narutowicza; rewir 12 ma dojazd tylko z własnej pętli (45,5 s), ślepa wyspa jak G-1471 i G-1428: jednostka nie wróci na rewir z miasta.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1767 r25 (3 Maja) ma link końca w koniec r127 na brzegu (21; −520)
+- Ważność: S4 · Zasięg: sim/import, brzeg z −520 dzielnicy narutowicza
+- Opis: Fixer G-1752: nieszkodliwy, ale bez sensu link końca pasa w koniec innego pasa na brzegu mapy.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

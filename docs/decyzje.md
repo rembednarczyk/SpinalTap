@@ -439,6 +439,11 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
 
+## G-1764: piąty shard testów jednostkowych w CI (20.12, tryb nocny)
+- Sytuacja: trzy pełne biegi main z rzędu z shardem 2 anulowanym limitem 20 min. Przyczyna (fixer, pomiar czasów 330–370 plików): runner AMD EPYC 7763 liczy każdy plik ok. 1,72 raza wolniej niż 9V45 i 1,30 raza wolniej niż 9V74; traffic-junction-drive skończył się 10 s przed anulowaniem, żaden test ponad 45% swojego limitu, bez zawieszenia i bez spowolnienia od #1909.
+- Decyzja orkiestratora w trybie nocnym, według precedensu 30.11 (trzy → cztery shardy z tej samej przyczyny): piąty shard (`shard: [1..5]` w ci.yml), limity bez zmian. Odrzucone: podział pliku testu (skraca tylko ogon shardu 2), najdłuższe pliki najpierw (ADR-0109 odrzucił).
+- Użytkownik może cofnąć.
+
 ## Import Narutowicza (południe Krakowskiego): 729 nowych kluczy skanu przyjętych do bazy jako glitche G-1753..G-1763 (20.12, tryb nocny)
 - Sytuacja: surowy import dzielnicy narutowicza (gałąź lublin-poludnie-krakowskiego, 149 budynków, x −200..460, z −520..−270) daje 729 nowych kluczy skanu w 38 rodzajach; kurator: PRZYJĘTE Z UWAGAMI, ta sama gęstość długu generatora co w Chopinie i Niecałej, plus błędy importu (woda, wysokości, drzewa na jezdni).
 - Decyzja orkiestratora w trybie nocnym, według precedensu (G-1667 „Przyjmij, nowe do rejestru (Zalecane)”, import Chopiny): klucze wchodzą do bazy skanu w PR-ze importu, każdy przypisany do glitcha: G-1753 nawierzchnia (485), G-1754 chodniki (97), G-1758 korony (42), G-1755 woda (15), G-1756 wysokości (12), G-1757 jezdnia (5), G-1759 latarnie (8), G-1760 parkingi (6), G-1761 fasady (8), G-1762 przejścia (7), G-1763 szew z Krakowskim (39 + 5 za brzegiem). 25 kluczy Krakowskiego przenoszone w bazie jako zmiana nazwy (te same usterki przesunięte o 1–10 m). Wiersze T-431..T-438; T-057 do zamknięcia po scaleniu.
