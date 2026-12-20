@@ -1,5 +1,5 @@
 {
-  "opis": "ADR-0134 etap 3: kierunkowskazy aut ruchu z trasy (sim) i mruganie 1,5 Hz (engine); progi 30 m, 3 s i 3 s postoju przesunięte w obie strony, strażniki usunięte; progi SIGNAL_TURN, PULL_OVER_SIGNAL, AT_STOP i limit INDICATOR_CARS z obu stron (runda 2)",
+  "opis": "ADR-0134 etap 3: kierunkowskazy aut ruchu z trasy (sim) i mruganie 1,5 Hz (engine); progi 30 m, 3 s i 3 s postoju przesunięte w obie strony, strażniki usunięte; progi SIGNAL_TURN, PULL_OVER_SIGNAL, AT_STOP i limit INDICATOR_CARS z obu stron (runda 2); runda 3 (ponowienie po cofnięciu #1938): następny łuk zapamiętany na odcinek, mutacje zakresu pamięci",
   "mutacje": [
     {
       "nazwa": "SIGNAL_AHEAD 30 -> 31",
@@ -64,8 +64,8 @@
     {
       "nazwa": "nie gaśnie po łuku (5 m dłużej)",
       "plik": "packages/sim/src/systems/traffic-signal.ts",
-      "tekst": "    if (bend.b <= s) continue;",
-      "zamiana": "    if (bend.b + 5 <= s) continue;",
+      "tekst": "    if (bend.b > s) return { lane, from, to: bend.b, bend };",
+      "zamiana": "    if (bend.b + 5 > s) return { lane, from, to: bend.b, bend };",
       "testy": [
         "packages/sim/test/traffic-signal.test.ts",
         "packages/sim/test/traffic-signal-drive.test.ts"
@@ -272,6 +272,46 @@
       "zamiana": "export const INDICATOR_CARS = 8;",
       "testy": [
         "packages/engine/test/turn-signal-lamps.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zapamiętany łuk trzymany za jego końcem",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "  if (known !== null && known.lane === lane && s >= known.from && s < known.to) return known;",
+      "zamiana": "  if (known !== null && known.lane === lane && s >= known.from) return known;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zapamiętany łuk trzymany po cofnięciu s",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "  if (known !== null && known.lane === lane && s >= known.from && s < known.to) return known;",
+      "zamiana": "  if (known !== null && known.lane === lane && s < known.to) return known;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zapamiętany łuk trzymany na innym pasie",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "  if (known !== null && known.lane === lane && s >= known.from && s < known.to) return known;",
+      "zamiana": "  if (known !== null && s >= known.from && s < known.to) return known;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
+      ]
+    },
+    {
+      "nazwa": "początek odcinka z ostatniego łuku, nie z najdalszego końca",
+      "plik": "packages/sim/src/systems/traffic-signal.ts",
+      "tekst": "    from = Math.max(from, bend.b);",
+      "zamiana": "    from = bend.b;",
+      "testy": [
+        "packages/sim/test/traffic-signal.test.ts",
+        "packages/sim/test/traffic-signal-drive.test.ts"
       ]
     }
   ]

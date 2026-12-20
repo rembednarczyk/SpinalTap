@@ -29,6 +29,9 @@ Status: Przyjęty do etapów (19.12; polecenie użytkownika: „W G-250 od razu 
 | 3 | kierunkowskazy z trasy | core (kontrakt), sim, engine | test sim (sygnał przed skrętem, gaśnie po), determinizm bez zmiany hasha |
 | 4 | auto graczki | engine/input, engine/renderer, i18n | test wejścia, e2e jednego spec |
 
+## Wykonanie
+Etap 3 ponowiony (20.12) po cofnięciu #1926 w #1938 (traffic-wreck ponad 20 s pod pokryciem na CI): następny łuk kierunkowskazu `nextBend` liczy raz przy wjeździe auta na odcinek przed łukiem i trzyma w `VehicleState.bend` (pas, zakres `[from, to)`, łuk), kroki tylko go czytają; auto rodzi się z `signal: 0` i `bend: null`, więc stany aut mają jeden kształt. Profil traffic-wreck pod pokryciem: sygnał to ok. 0,4% czasu procesora przed zmianą i ok. 0,3% po niej, czyli skok #1926 na CI był głównie zmiennością runnerów (14 przebiegów main 20.12 bez etapu: najwolniejszy przypadek traffic-wreck 9,6–17,0 s, 4 z 14 ponad 75% limitu). Dlatego ten przypadek (trzy ziarna w jednym teście) jest rozbity na test na ziarno i test mediany, z tymi samymi krokami i asercjami, jak wąska ulica w tym samym pliku. Złoty hash determinizmu bez zmian.
+
 ## Konsekwencje
 - Więcej rysowania nocą: snop i plama na auto. Etap 1 mierzy klatkę na scenie z największą liczbą aut i ogranicza snopy do najbliższych, jeśli koszt przekroczy budżet NPR.
 - Etapy 1 i 2 nie ruszają sim ani zapisu. Etap 3 dodaje pole widoku, nie zapisuje go (liczone z trasy).
