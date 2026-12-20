@@ -512,3 +512,10 @@ Weryfikator odrzucił rundę 2: ruch uliczny podaje w `Transform.speed` prędko�
 ## G-1667: parking-plac nie jest zarodkiem krawężnika, nowe klucze skanu przyjęte (20.12)
 - Pytanie: reguła dla całego miasta (parking `parking=surface` albo bez tagu nie cofa kostki i trawników w pasie 5 m) daje +6689 komórek wypełnienia w 25 chunkach i ok. 513 m² mniej gołego terenu, hashe mapy bez zmian, ale 103 nowe klucze skanu w 7 rodzajach (ok. 24 m² szczelin; najwięcej ground-strip-gap +54, kerb-gap-bare +32). Szew dziedzińca Sądu na x −200 zostaje (asfalt bez reguły z ortofoto, dojazdy `service=driveway`).
 - Decyzja użytkownika: „Przyjmij, nowe do rejestru (Zalecane)”: klucze przez `GLITCH_BASELINE=accept` z uzasadnieniem w commicie, nowe miejsca jako glitche po rodzaju, przegląd kuratora przed PR-em; szew i asfalt osobnym zadaniem.
+
+## ADR-0125 etap 4a: zakres bijatyki NPC (20.12, tryb nocny)
+Rekomendacje autora etapu przyjęte bez pytania (tryb nocny), zgodne z ADR-0125 i decyzjami z 16.12:
+- cywil po uderzeniu nie oddaje, panikuje jak dotąd (bijatyka tylko gangerów i osiłków Hebi);
+- NPC tylko blokuje gardą, nie paruje (okno parowania zostaje graczce);
+- prowokacja (taunt) wymaga zmiany kontraktu `NpcReaction` i idzie do etapu 4b razem z kopnięciami, unikiem i ciężkim ciosem;
+- nowy typ `hebi_thug` jest w katalogu, rozstawienie w świecie osobnym krokiem (karta lokacji lub zlecenie).
