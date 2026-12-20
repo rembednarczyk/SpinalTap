@@ -177,14 +177,16 @@ const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps):
 };
 
 /**
- * What a close-up's triangle is to her window's probe (G-1635), from its file's panes and inside (the palette tool's
- * hovercar); none for a file that does not say its inside (Kozioł's lists its panes only): the probe keeps a sedan's window.
+ * What a close-up's triangle is to her window's probe (G-1635), from its file's glass range (`glass`, ADR-0131 3a) and
+ * inside (the palette tool's hovercar); none for a file that does not say its inside (Kozioł's says its glass only): the
+ * probe keeps a sedan's window.
  */
 export const kindIn = (name: string): ((triangle: number) => GlassKind) | undefined => {
   const extras = glbExtras(file(`vehicles/${name}.glb`), name);
-  if (!extras.panes || !extras.inside) return undefined;
-  const [panes, [first, count]] = [extras.panes as [number, number][], extras.inside as [number, number]];
-  return (i) => (panes.some(([a, n]) => i >= a && i < a + n) ? "glass" : i >= first && i < first + count ? "inside" : "body");
+  if (!extras.glass || !extras.inside) return undefined;
+  const [{ first: g, count: gn }, [first, count]] = [extras.glass as { first: number; count: number }, extras.inside as [number, number]];
+  // `glass` counts indices (the renderer's range), `inside` triangles.
+  return (i) => (i * 3 >= g && i * 3 < g + gn ? "glass" : i >= first && i < first + count ? "inside" : "body");
 };
 
 /**

@@ -40,6 +40,16 @@ export interface VehicleTemplate {
   readonly reverse?: readonly [number, number];
   /** Its vertices on the `taillight` swatch (ADR-0134 stage 2): their vertex alpha is how bright they glow (`tailVertices`). */
   readonly tail?: Uint32Array;
+  /** A close-up's panes (`KitModel.glass`, ADR-0131 stage 3a), as the glass of stage 3b will draw them. */
+  readonly glass?: GlassPart;
+}
+
+/** A close-up's panes: its triangles of glass together, and how dark each vertex of them is. */
+export interface GlassPart {
+  /** [first index, index count] of the template's indices: the model's own, first in it. */
+  readonly range: readonly [number, number];
+  /** Each of the template's vertices' tint (0.25 ahead of the B-pillar, 0.65 behind it), 0 off the panes (the parts added after the model's). */
+  readonly tint: Float32Array;
 }
 
 /** The kit's model behind each car (a look's own body the kit's car nearest it, till the look's file is in). */
@@ -75,7 +85,7 @@ const rest = (sink: GeometrySink, skin?: string): Omit<VehicleTemplate, "positio
 const lit = (t: VehicleTemplate, data: CityKitData): VehicleTemplate => (t.skin ? t : { ...t, tail: tailVertices(t.uvs, data) });
 
 /** A template from the sink; a close-up's wheels (vertex ranges) become its parts (`vehicle-wheels.ts`). */
-const toTemplate = (sink: GeometrySink, skin?: string, wheels?: readonly (readonly [number, number])[], door?: readonly [number, number], lamps?: Pick<KitModel, "beacon" | "reverse">, doorRight?: readonly [number, number]): VehicleTemplate => {
+const toTemplate = (sink: GeometrySink, skin?: string, wheels?: readonly (readonly [number, number])[], door?: readonly [number, number], parts?: Pick<KitModel, "beacon" | "reverse" | "glass" | "tint">, doorRight?: readonly [number, number]): VehicleTemplate => {
   const positions = Float32Array.from(sink.positions);
   return {
     positions,
@@ -83,9 +93,17 @@ const toTemplate = (sink: GeometrySink, skin?: string, wheels?: readonly (readon
     ...(wheels ? { wheels: wheelParts(positions, wheels) } : {}),
     ...(door ? { door: doorPart(positions, door) } : {}),
     ...(doorRight ? { doorRight: doorPart(positions, doorRight) } : {}),
-    ...(lamps?.beacon ? { beacon: lamps.beacon } : {}),
-    ...(lamps?.reverse ? { reverse: lamps.reverse } : {}),
+    ...(parts?.beacon ? { beacon: parts.beacon } : {}),
+    ...(parts?.reverse ? { reverse: parts.reverse } : {}),
+    ...(parts?.glass && parts.tint ? { glass: glassPart(parts.glass, parts.tint, sink.vertexCount) } : {}),
   };
+};
+
+/** The model's panes in a template of `vertices` (the model's first, its tint padded with zeros for the rest). */
+const glassPart = (range: readonly [number, number], tint: Float32Array, vertices: number): GlassPart => {
+  const all = new Float32Array(vertices);
+  all.set(tint.subarray(0, vertices));
+  return { range, tint: all };
 };
 
 const X: Vec3 = { x: 1, y: 0, z: 0 };

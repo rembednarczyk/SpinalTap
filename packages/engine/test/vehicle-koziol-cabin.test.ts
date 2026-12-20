@@ -6,7 +6,7 @@ import { parseCityKit } from "../src/renderer/city-kit-data";
 import { parseCityProps } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
 import { VEHICLE_VARIANTS } from "../src/renderer/vehicle-variants";
-import { type GlassKind, glbExtras, openRays, seatFaults, throughGlass, windowHits } from "./vehicle-probes";
+import { type GlassKind, openRays, seatFaults, throughGlass, windowHits } from "./vehicle-probes";
 
 /**
  * The Kozioł GT's cabin (ADR-0131 stage 1, G-1104, G-1106): its close-up `veh-koziol-hi` (its own file since 18.12) with the
@@ -27,8 +27,8 @@ const BODIES = VEHICLE_MODELS.filter((m) => VEHICLE_VARIANTS[m].some((v) => v.ke
 const template = (body: VehicleModel) => closeUpTemplate(kit, props, KEY, body, 0)!;
 const seatIn = (body: VehicleModel) => driverSeat(vehicleSpec(body));
 
-/** Its panes (the bake's runs of triangles), and the cabin's parts: on the skin's strip of their cells under the source's 1024 texels. */
-const panes = (glbExtras(buffer, KEY).panes ?? []) as [number, number][];
+/** Its panes (the bake's, together since ADR-0131 stage 3a: [first triangle, count]), and the cabin's parts: on the skin's strip of their cells under the source's 1024 texels. */
+const panes: [number, number][] = hi.glass ? [[hi.glass[0] / 3, hi.glass[1] / 3]] : [];
 const uvs = template("hatchback");
 const kind = (i: number): GlassKind => {
   if (panes.some(([a, n]) => i >= a && i < a + n)) return "glass";
