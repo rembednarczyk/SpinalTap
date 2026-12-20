@@ -39,11 +39,11 @@ from city_kit_gltf import accessor, read_glb, write_glb  # noqa: E402
 
 FRONT, REAR = 0.25, 0.65
 # Per look: its B-pillar (`b`), and how its panes are found (`panes`: the bake's runs; `cell`: the skin's texels
-# (x, y, w, h of 1024) over `foot` m; `regions`: the Merc's source skin).
+# (x, y, w, h of 1024) over `foot` m, if given (the 930's: its fog lamps' lenses under it); `regions`: the Merc's source skin).
 LOOKS = {
     'veh-koziol': {'b': -0.72, 'panes': True},
     'veh-porsche': {'b': -0.527, 'cell': (0, 768, 256, 256), 'foot': 0.6},
-    'veh-datsun': {'b': -0.475, 'cell': (320, 256, 64, 64), 'foot': 0.6},
+    'veh-datsun': {'b': -0.475, 'cell': (320, 256, 64, 64)},
     'veh-tessen': {'b': -0.95, 'regions': True},
     'veh-cyber': {'b': -0.5, 'panes': True},
     'veh-trolleybus': {'b': 4.62, 'panes': True},
@@ -70,7 +70,7 @@ def panes_of(look, m, extras):
     u = m['uv'][I].mean(1) * 1024
     if spec.get('cell'):
         x, y, w, h = spec['cell']
-        return (u[:, 0] >= x) & (u[:, 0] < x + w) & (u[:, 1] >= y) & (u[:, 1] < y + h) & (m['pos'][I][:, :, 1].mean(1) > spec['foot'])
+        return (u[:, 0] >= x) & (u[:, 0] < x + w) & (u[:, 1] >= y) & (u[:, 1] < y + h) & (m['pos'][I][:, :, 1].mean(1) > spec.get('foot', -np.inf))
     from city_vehicle_hover_table import REGIONS
     part = np.full(len(I), '', object)
     for name, (u0, v0, u1, v1) in REGIONS[::-1]:
@@ -193,6 +193,14 @@ if __name__ == '__main__':
         for f in files:
             rewrite(os.path.join(VEHICLES, f), os.path.join(out, f))
         sys.exit(0)
+    # A pane across the B-pillar (a vertex on triangles both sides of it) is refused: its tint could not be one.
+    across = {'key': 'veh-koziol-hi', 'pos': np.array([[0, 1, -1], [0, 1, 0], [0, 2, -0.6], [0, 2, -0.9]], np.float32),
+              'ind': np.array([0, 1, 2, 0, 2, 3], np.uint32)}
+    try:
+        tint_of('veh-koziol', across, np.ones(2, bool))
+        raise AssertionError('a pane across the B-pillar let through')
+    except SystemExit:
+        pass
     with tempfile.TemporaryDirectory() as tmp:
         for f in files:
             src = os.path.join(VEHICLES, f)
