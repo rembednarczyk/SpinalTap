@@ -667,7 +667,8 @@ Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich tes
 Użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]
   pnpm mutate [<plik-mutacji.json>] --auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20] […]
   --auto-progi: dokłada stałe liczbowe NAZWA = liczba z plików .ts diffu --base...--ref (bez testów), zmienione
-  albo użyte w zmienionej linii, każdą ×0,5 i ×3 z oczekiwaniem pada (bez tych z pliku); --lista tylko je wypisuje.
+  albo użyte w zmienionej linii, każdą ×0,5 i ×3 z oczekiwaniem pada (bez tych z pliku); testy: --testy, testy pliku
+  albo powiązane z plikiem stałej i z plikami, które ją importują po nazwie; --lista tylko je wypisuje z testami.
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
   (docs/agenci-kroki/dowod.md); mutacja bez testy bierze testy powiązane z plikiem (tools/test-related);
   liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.

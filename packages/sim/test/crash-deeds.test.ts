@@ -158,6 +158,23 @@ describe("her car into a car with a driver of the street (ADR-0130 stage 6)", ()
     expect(comeBack().vehicle.damage).toBeGreaterThan(0);
     expect(vandalism(reports)).toHaveLength(2);
   });
+
+  it("wrecked by a crash of hers under `RAM_SPEED` (a series of bumps): vandalism all the same, once (G-1810)", () => {
+    const { reports, vehicle, go } = crash({ her: 3.5 * 3.6, theirs: 0, damage: 0.999 });
+    expect(vehicle.vehicle.damage).toBe(1);
+    expect(vandalism(reports)).toHaveLength(1);
+    go(40);
+    expect(vandalism(reports)).toHaveLength(1);
+  });
+
+  it("the wreck is hers past a hit's speed of her own (`HIT_SPEED` 2.5 m/s), from both sides, into one coming at her at 10 km/h (G-1810)", () => {
+    const short = crash({ her: 2.2 * 3.6, theirs: -10, damage: 0.999 });
+    expect(short.vehicle.vehicle.damage).toBe(1);
+    expect(short.reports).toEqual([]);
+    const past = crash({ her: 2.8 * 3.6, theirs: -10, damage: 0.999 });
+    expect(past.vehicle.vehicle.damage).toBe(1);
+    expect(vandalism(past.reports)).toHaveLength(1);
+  });
 });
 
 describe("her car wrecking a patrol car of Tessen's (ADR-0130 stage 6)", () => {
@@ -214,6 +231,19 @@ describe("her car wrecking a patrol car of Tessen's (ADR-0130 stage 6)", () => {
     expect(tessenLost()).toBe(5);
     expect(comeBack().vehicle.damage).toBe(1);
     expect(tessenLost()).toBe(10);
+  });
+
+  it("rammed, driven into again, then back whole from its timetable with the same id and rammed: a second policeAssault, not a third (G-1809)", () => {
+    const { car, vehicle, reports, go, comeBack } = crash({ her: 30, theirs: 0, patrol: true, watched: false });
+    const assaults = (): number => reports.filter((c) => c.crime === "policeAssault").length;
+    expect(assaults()).toBe(1);
+    car.car.pos = { ...car.car.pos, z: vehicle.position.z - bodySpec("sedan").half.z - vehicle.vehicle.half.l - 0.05 };
+    car.car.vel = { x: 0, y: 0, z: 30 / 3.6 };
+    car.car.asleep = false;
+    go(40);
+    expect(assaults()).toBe(1);
+    comeBack();
+    expect(assaults()).toBe(2);
   });
 });
 
