@@ -5365,12 +5365,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Triage 20.12 (glitch-hunter, 293 klucze, 1485 próbek, main 344d8722): wszystkie grupy to błąd mapy, bez fałszywych trafień: G-1796 rysy (137), G-1797 kliny krawężnika (42), G-1798 pasy i kieszenie (114). Najwięcej kluczy niecala-1-2 (22) i nabrzeze-1-0 (20). Dane: $S/g1784-dom.json, g1784-feat3.json.
 
-### G-1789 rammedPolice liczy zderzenie po linii środków aut, nie po normalnej styku
-- Ważność: S4 · Zasięg: pościg, każde taranowanie patrolu
-- Opis: Weryfikacja G-1786 (sonda 46 scen, $S/v-g1786-out*.txt): (1) wjazd 30 km/h w bok tylnej połowy patrolu jadącego 40 km/h nie daje policeAssault (zbliżanie po linii środków 0,95–4,2 m/s, po normalnej 8,3 m/s), tak samo 50 na 60 km/h; (2) otarcie bokiem o stojący patrol (10°, 30 km/h, 1,45 m/s w bok) daje policeAssault i obławę poziomu 2. Było na main. Naprawa: rammedPolice bierze TrafficHit.own i speed (crashIsHers z ADR-0130 E6, PR #1932) po scaleniu #1932. Dolna strona progu zbliżania w police-ram.test.ts pokryta tylko przy 0,5×RAM_SPEED (mutacja ×0,6 przeżywa): przy naprawie test z obu stron.
-- Status: w PR #1948 (20.12, weryfikator PRZYJĘTE); wcześniej: w PR (20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, gałąź fix/g1789-g1815-patrol, weryfikacja w toku); wcześniej: potwierdzone (20.12)
-- Pakiet właściciela: sim
-
 ### G-1790 Próg stopu aut ruchu liczony w sekundach klatki, nie w czasie auta
 - Ważność: S4 · Zasięg: auta ruchu przy skanerze, overdrive i doganianiu rozkładu
 - Opis: tail-lights.ts liczy opóźnienie hamowania (BRAKE_DECEL 1 m/s²) na sekundach klatki. Przy spowolnieniu 0,6 stop zapala dopiero hamowanie ponad ok. 1,67 m/s² czasu auta, przy overdrive 0,3 ponad ok. 3,3 m/s² (żaden z 12 epizodów w sondzie nie ginie, stop świeci krócej: 398 i 281 klatek wobec 560). Przy doganianiu 1,3 stop zapala się już od 0,77 m/s² i trzyma do 0,38 m/s²: 930 dodatkowych klatek przy łagodnym odpuszczaniu (mediana 0,59 m/s²). Naprawa: dzielić zmianę ownSpeed przez dt czasu auta (skala świata × HURRY). Znalazł weryfikator G-1773 (sonda 40 s, $S/v-g1773-*.log).
@@ -5499,12 +5493,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: Wyszyńskiego (617,-227)
 - Opis: lane-dead-end: po dopuszczeniu aut na Wyszyńskiego trasa trolejbusu kończy się w (617,-227), 7 m przed węzłem Królewska × Podwale. Gałąź lublin-wschod 0d9bc301.
 - Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1815 Patrol trafiony, potem leaveBeat: drugi strzał nie daje czynu assault
-- Ważność: S4 · Zasięg: ostrzał patrolu, który schodzi z rewiru
-- Opis: leaveBeat (packages/sim/src/systems/police-answer.ts:106) zdejmuje trafiony patrol poza jej wzrokiem i w tym samym kroku wprowadza go jako jednostkę w innym miejscu. keepShotCars (po G-1809) traktuje to jako to samo auto, więc drugi strzał nie daje czynu; komentarz w kodzie mówi „where it drove”. Tak samo na main. Do decyzji, czy to to samo pojawienie się auta. Znalazł weryfikator G-1809 (20.12).
-- Status: w PR #1948 (20.12, weryfikator PRZYJĘTE); wcześniej: w PR (20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, test przypina decyzję, gałąź fix/g1789-g1815-patrol, weryfikacja w toku); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1816 Testy ruchu ponad 75% limitu czasu już na main (traffic.test.ts, traffic-bodies-shifted, traffic-wreck dwa pasy)
