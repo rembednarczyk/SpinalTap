@@ -1,0 +1,98 @@
+{
+  "opis": "ADR-0110 etap 2c: skrytka Hebi z drogą cichą i czujki zleceń Hany poza jej wzrokiem. Progi reguł 1 i 4 (25 m, 15 m frontu) z obu stron, strefa rajdu 15 m z obu stron, punkty patrzenia strażników skrytki i ich użycie.",
+  "mutacje": [
+    {
+      "nazwa": "GIVER_REACH x0,5",
+      "plik": "tools/glitch-scan/test/contract-sites.ts",
+      "tekst": "export const GIVER_REACH = 25;",
+      "zamiana": "export const GIVER_REACH = 12.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/glitch-scan/test/contract-sites.test.ts"
+      ]
+    },
+    {
+      "nazwa": "GIVER_REACH x3",
+      "plik": "tools/glitch-scan/test/contract-sites.ts",
+      "tekst": "export const GIVER_REACH = 25;",
+      "zamiana": "export const GIVER_REACH = 75;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/glitch-scan/test/contract-sites.test.ts"
+      ]
+    },
+    {
+      "nazwa": "FRONT_NEAR x0,5",
+      "plik": "tools/glitch-scan/test/contract-sites.ts",
+      "tekst": "export const FRONT_NEAR = 15;",
+      "zamiana": "export const FRONT_NEAR = 7.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/glitch-scan/test/contract-sites.test.ts"
+      ]
+    },
+    {
+      "nazwa": "FRONT_NEAR x3",
+      "plik": "tools/glitch-scan/test/contract-sites.ts",
+      "tekst": "export const FRONT_NEAR = 15;",
+      "zamiana": "export const FRONT_NEAR = 45;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/glitch-scan/test/contract-sites.test.ts"
+      ]
+    },
+    {
+      "nazwa": "strefa rajdu 15 m x0,5",
+      "plik": "packages/sim/src/content/contract-plans.ts",
+      "tekst": "radius: 15, limit: 45",
+      "zamiana": "radius: 7.5, limit: 45",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/contract-raid.test.ts"
+      ]
+    },
+    {
+      "nazwa": "strefa rajdu 15 m x3",
+      "plik": "packages/sim/src/content/contract-plans.ts",
+      "tekst": "radius: 15, limit: 45",
+      "zamiana": "radius: 45, limit: 45",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/contract-raid.test.ts"
+      ]
+    },
+    {
+      "nazwa": "strażnicy skrytki znów patrzą na zachód",
+      "plik": "packages/sim/src/content/alchemia/market.ts",
+      "tekst": "hebi_stash: [inShelter(429.2, 86.2), inShelter(433.6, 88.0), inShelter(435.0, 92.0), inShelter(433.6, 86.6)],",
+      "zamiana": "hebi_stash: [inShelter(410, 90), inShelter(410, 90), inShelter(410, 90), inShelter(410, 90)],",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/alchemia-stash.test.ts",
+        "packages/sim/test/contract-yaw.test.ts"
+      ]
+    },
+    {
+      "nazwa": "punkty patrzenia nieużyte",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "const own = CONTRACT_SITE_LOOKS[site]?.[",
+      "zamiana": "const own = undefined && CONTRACT_SITE_LOOKS[site]?.[",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/alchemia-stash.test.ts",
+        "packages/sim/test/contract-yaw.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czwarty strażnik znów przy skrytce",
+      "plik": "packages/sim/src/content/alchemia/market.ts",
+      "tekst": "hebi_stash: [inShelter(424.5, 88.5), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(428.0, 88.0)],",
+      "zamiana": "hebi_stash: [inShelter(424.5, 88.5), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(426.2, 95.2)],",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/alchemia-stash.test.ts",
+        "packages/sim/test/contract-yaw.test.ts"
+      ]
+    }
+  ]
+}
