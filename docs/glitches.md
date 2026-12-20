@@ -5356,7 +5356,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1773 Stop świeci we wszystkich autach ruchu przy wejściu w skaner i na końcu doganiania rozkładu
 - Ważność: S3 · Zasięg: szeroki
 - Opis: Transform.speed aut ruchu to prędkość pozorna po spowolnieniu (traffic-system.ts:757-758, velocity liczone z dt*scale przez ctx.dt). Wejście w skaner albo spowolnienie umiejętnością daje skok prędkości do 0,6, koniec doganiania (HURRY 1,3) skok 1,3→1; lampy stopu (ADR-0134 E2, tail-lights.ts) świecą wtedy ok. 0,7 s. Naprawa w kontrakcie (prędkość własna obok pozornej), sprawa Architekta. Znalazł weryfikator ADR-0134 E2 r2.
-- Status: w naprawie (20.12, r1 NIE PRZYJĘTE: brak testów progu STANDING z obu stron; autor dopisuje); wcześniej: w naprawie (20.12, a4e66759 na worktree agent-a8be6026870af8f30, weryfikacja); wcześniej: potwierdzone (20.12)
+- Status: w naprawie (20.12, PRZYJĘTE r2 na fix/g1773-stop-predkosc-wlasna 78340683; PR przy < 5, po G-1786); wcześniej: w naprawie (20.12, r1 NIE PRZYJĘTE: brak testów progu STANDING z obu stron; autor dopisuje); wcześniej: w naprawie (20.12, a4e66759 na worktree agent-a8be6026870af8f30, weryfikacja); wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1774 Furgonetka miejsca zbrodni ma stały pełny stop w dzień i w nocy
