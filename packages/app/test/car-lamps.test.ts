@@ -2,7 +2,7 @@ import type { TurnSignal } from "@seki/core";
 import type { OwnCar } from "@seki/engine";
 import type { Simulation } from "@seki/sim";
 import { describe, expect, it } from "vitest";
-import { BRAKE_LIT, feedOwnCarLamps, ownCarOf } from "../src/presenters/car-lamps";
+import { feedOwnCarLamps, ownCarOf } from "../src/presenters/car-lamps";
 
 /** A simulation as her car's lamps read it: the car she drives, its pedals as the car feels them, its gear. */
 const fakeSim = () => {
@@ -18,12 +18,13 @@ describe("the lamps of the car she drives, off her pedal and gear (ADR-0134 stag
     expect(ownCarOf(sim)).toBeNull();
   });
 
-  it("lights the stops past BRAKE_LIT of the brake pedal, not under it", () => {
+  // The threshold (BRAKE_LIT) written out, so a moved constant moves no side of the test.
+  it("lights the stops past 0.05 of the brake pedal, not under it", () => {
     const { sim, session, car } = fakeSim();
     session.driving = 7;
-    car.controls.brake = BRAKE_LIT - 0.01;
+    car.controls.brake = 0.04;
     expect(ownCarOf(sim)).toEqual({ id: 7, braking: false, reversing: false });
-    car.controls.brake = BRAKE_LIT + 0.01;
+    car.controls.brake = 0.06;
     expect(ownCarOf(sim)).toEqual({ id: 7, braking: true, reversing: false });
     // The handbrake is no stop lamp; the throttle in a forward gear neither.
     car.controls = { throttle: 1, brake: 0, steer: 0, handbrake: true };
@@ -36,9 +37,9 @@ describe("the lamps of the car she drives, off her pedal and gear (ADR-0134 stag
     car.gear = -1;
     car.controls.brake = 1;
     expect(ownCarOf(sim)).toEqual({ id: 7, braking: false, reversing: true });
-    car.controls.throttle = BRAKE_LIT + 0.01;
+    car.controls.throttle = 0.06;
     expect(ownCarOf(sim)?.braking).toBe(true);
-    car.controls.throttle = BRAKE_LIT - 0.01;
+    car.controls.throttle = 0.04;
     expect(ownCarOf(sim)?.braking).toBe(false);
     car.gear = 0;
     expect(ownCarOf(sim)?.reversing).toBe(false);

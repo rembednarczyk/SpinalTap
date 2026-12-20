@@ -2,7 +2,7 @@ import type { CarWheelPose, Transform } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_KEYMAP, signalPressed } from "../src/input/keymap";
 import { SignalStalk } from "../src/input/signal-stalk";
-import { CANCEL_ARM, CANCEL_RELEASE, HandSignal, OwnCarLamps, frontSteer, ownRear } from "../src/renderer/own-car-lamps";
+import { HandSignal, OwnCarLamps, frontSteer, ownRear } from "../src/renderer/own-car-lamps";
 import { POSITION_LEVEL } from "../src/renderer/tail-lights";
 import type { CarLamps } from "../src/renderer/vehicle-headlights";
 
@@ -61,18 +61,19 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
     expect(after(1, [-0.05, -0.3, -0.1, 0])).toBe(0);
   });
 
-  it("is armed only by a turn past CANCEL_ARM: just under it the wheels' way back leaves it on", () => {
-    expect(after(-1, [CANCEL_ARM - 0.01, 0])).toBe(-1);
-    expect(after(-1, [CANCEL_ARM + 0.01, 0])).toBe(0);
-    expect(after(1, [-(CANCEL_ARM - 0.01), 0])).toBe(1);
-    expect(after(1, [-(CANCEL_ARM + 0.01), 0])).toBe(0);
+  // The thresholds' values (CANCEL_ARM 0.12, CANCEL_RELEASE 0.04 rad) written out, so a moved constant moves no side of the test.
+  it("is armed only by a turn past CANCEL_ARM (0.12 rad): just under it the wheels' way back leaves it on", () => {
+    expect(after(-1, [0.11, 0])).toBe(-1);
+    expect(after(-1, [0.13, 0])).toBe(0);
+    expect(after(1, [-0.11, 0])).toBe(1);
+    expect(after(1, [-0.13, 0])).toBe(0);
   });
 
-  it("armed, goes out only once the wheels come back under CANCEL_RELEASE", () => {
-    expect(after(-1, [0.3, CANCEL_RELEASE + 0.01])).toBe(-1);
-    expect(after(-1, [0.3, CANCEL_RELEASE - 0.01])).toBe(0);
-    expect(after(1, [-0.3, -(CANCEL_RELEASE + 0.01)])).toBe(1);
-    expect(after(1, [-0.3, -(CANCEL_RELEASE - 0.01)])).toBe(0);
+  it("armed, goes out only once the wheels come back under CANCEL_RELEASE (0.04 rad)", () => {
+    expect(after(-1, [0.3, 0.05])).toBe(-1);
+    expect(after(-1, [0.3, 0.03])).toBe(0);
+    expect(after(1, [-0.3, -0.05])).toBe(1);
+    expect(after(1, [-0.3, -0.03])).toBe(0);
   });
 
   it("stays on through a turn the other way (a lane change's swerve back) and a press re-arms nothing", () => {
