@@ -25,26 +25,28 @@ type Half = { readonly l: number; readonly w: number };
 
 /**
  * A car with its siren on this far behind a vehicle, or nearer (m, its middle to the vehicle's), makes it pull over;
- * it keeps over till the car is past it by this much more than their half lengths (m).
+ * it keeps over till the car is past it by this much more than their half lengths (m). Art. 9 ust. 1 PoRD ("niezwłoczne
+ * usunięcie się z jego drogi"), the distances rules of the game.
  */
 const BEHIND = 40;
 const PAST = 1;
-/** It is in the vehicle's lane, within this much of its middle line across it (m), heading its way (the cosine between them at least). */
+/** It is in the vehicle's lane, within this much of its middle line across it (m), heading its way (the cosine between them at least); reckoning. */
 const ACROSS = 1.6;
 const ALONG = 0.7;
-/** The car on the call needs this much room beside the vehicle's side (m): its own driver's `SIDE_ROOM` and a margin. */
+/** The car on the call needs this much room beside the vehicle's side (m): its own driver's `SIDE_ROOM` and a margin (rule of the game). */
 const ROOM = 0.6;
-/** Pulled over far enough to let it by, the vehicle crawls at this pace (m/s). */
+/** Pulled over far enough to let it by, the vehicle crawls at this pace (m/s): art. 9 ust. 1 PoRD lets it stop, rule of the game. */
 const CRAWL = 2;
-/** How far it pulls over is tried in steps of this much (m), its right side read at its front, middle and back. */
+/** How far it pulls over is tried in steps of this much (m), its right side read at its front, middle and back: reckoning. */
 const STEP = 0.2;
 
+// Art. 9 ust. 1 PoRD: a vehicle stops for a car on a call crossing its way; the distances below are rules of the game.
 /** A car on a call's way ahead is read this far (m) in steps of this much (m) for a crossing; a vehicle's own up to `CROSS_LOOK`, from this near the car (m). */
 const SIREN_LOOK = 40;
 const LOOK_STEP = 2;
 const CROSS_LOOK = 25;
 const CROSS_NEAR = 70;
-/** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's. */
+/** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-system.ts`). */
 const CROSS_MARGIN = 0.5;
 const STOP_GAP = 1.2;
 const BRAKE = 6;

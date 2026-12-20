@@ -43,16 +43,19 @@ export interface WreckRules {
 /** A vehicle of the traffic past its wreck's worth of damage (ADR-0130 §3). */
 export const isWreck = (st: Pick<VehicleState, "damage">): boolean => st.damage >= 1;
 
-/** Heading within this (its cosine) of the wreck's, it is behind it, not crossing its way (`MERGE_COS`). */
+/** Heading within this (its cosine) of the wreck's, it is behind it, not crossing its way (`MERGE_COS`): reckoning. */
 const SAME_WAY = 0.7;
-/** Once this far aside towards one side (m), it goes round on that side without asking again. */
+/** Once this far aside towards one side (m), it goes round on that side without asking again (art. 22 ust. 1 PoRD, rule of the game for the number). */
 const COMMITTED = 0.3;
-/** The furthest aside it goes round a wreck (m): into the next lane, a lane being 2.75–3.5 m wide. */
+/** The furthest aside it goes round a wreck (m): into the next lane, a lane being 2.75–3.5 m wide (art. 23 ust. 1 pkt 2 PoRD, rule of the game). */
 const ROUND_MAX = 3.5;
-/** Steps along the way round at which the carriageway is asked for (m), and the room its outer side keeps from the kerb. */
+/** Steps along the way round at which the carriageway is asked for (m), and the room its outer side keeps from the kerb: reckoning, rule of the game. */
 const ROAD_STEP = 1.5;
 const KERB = 0.2;
-/** Seconds of an oncoming vehicle's drive the way round keeps clear of: stepping aside, starting off and past the wreck. */
+/**
+ * Seconds of an oncoming vehicle's drive the way round keeps clear of: stepping aside, starting off and past the wreck
+ * (art. 23 ust. 1 pkt 2 PoRD: going round, no oncoming one put at risk; rule of the game for the number).
+ */
 const ONCOMING_SECONDS = 6;
 
 /** `o`'s place ahead of `pose` along it and across it, to its right (m). */

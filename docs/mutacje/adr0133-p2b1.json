@@ -1,0 +1,60 @@
+{
+  "opis": "ADR-0133 P2b1: odstęp Gippsa przy pojawieniu i lądowaniu (G-1849), beside w zasięgu (G-1850), PASS_ROOM 1 m",
+  "testy": [
+    "packages/sim/test/traffic-landing-gap.test.ts",
+    "packages/sim/test/traffic-pass-room.test.ts",
+    "packages/sim/test/traffic-wreck.test.ts",
+    "packages/sim/test/traffic-headway.test.ts",
+    "packages/sim/test/traffic-resync-landing.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "stopWay v·T ×0,5",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "=> v * reaction + (v * v) / (2 * brake);",
+      "zamiana": "=> v * reaction * 0.5 + (v * v) / (2 * brake);"
+    },
+    {
+      "nazwa": "stopWay v·T ×3",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "=> v * reaction + (v * v) / (2 * brake);",
+      "zamiana": "=> v * reaction * 3 + (v * v) / (2 * brake);"
+    },
+    {
+      "nazwa": "freeFor bez v·T (G-1849 przed)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "  const reach = self.vehicle.half.l + FOLLOW_GAP + stopWay(speed, BRAKE);",
+      "zamiana": "  const reach = self.vehicle.half.l + FOLLOW_GAP + (speed * speed) / (2 * BRAKE);"
+    },
+    {
+      "nazwa": "clearOfBodies bez v·T (G-1849 przed)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "  const ahead = half.l + STOP_GAP + stopWay(v, BRAKE);",
+      "zamiana": "  const ahead = half.l + STOP_GAP + (v * v) / (2 * BRAKE);"
+    },
+    {
+      "nazwa": "clearOfCars bez v·T (G-1849 przed)",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "  const ahead = half.l + gap0 + stopWay(v, brake);",
+      "zamiana": "  const ahead = half.l + gap0 + (v * v) / (2 * brake);"
+    },
+    {
+      "nazwa": "beside do far (G-1850 przed)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "    if (b.player && fwd <= reach && ",
+      "zamiana": "    if (b.player && fwd <= far && "
+    },
+    {
+      "nazwa": "beside do reach ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "    if (b.player && fwd <= reach && ",
+      "zamiana": "    if (b.player && fwd <= reach * 0.5 && "
+    },
+    {
+      "nazwa": "beside do reach ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "    if (b.player && fwd <= reach && ",
+      "zamiana": "    if (b.player && fwd <= reach * 3 && "
+    }
+  ]
+}
