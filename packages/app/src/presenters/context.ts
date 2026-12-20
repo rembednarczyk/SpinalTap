@@ -5,6 +5,8 @@ export const TOAST_MS = 4500;
 
 export interface PresenterHooks {
   playerId(): EntityId | null;
+  /** The car she drives now (ADR-0130 §5: a wreck's engine heard dying is hers only); none without. */
+  drivingId?(): EntityId | null;
   /** Seconds of play so far (the sim's steps): reaction toasts keep a quiet gap in it; none without. */
   playSeconds?(): number;
   /** A conversation opened; a shopkeeper's too, whose shop is one of its lines (ADR-0101, 13.12). */

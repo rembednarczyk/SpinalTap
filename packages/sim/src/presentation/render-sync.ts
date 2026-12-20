@@ -157,6 +157,8 @@ export class RenderSync {
         ...(e.carPose ? { car: betweenSteps(e, e.carPose, alpha) } : {}),
         // Thrown by a car (ADR-0118): the planned throw for the ragdoll, the clip above meanwhile.
         ...(e.struck?.run ? { struck: struckPose(e.struck.run) } : {}),
+        // A vehicle of the traffic hit (ADR-0130 §3): its damage for the smoke from under its bonnet, as a car's.
+        ...(e.vehicle && e.vehicle.damage > 0 ? { damage: e.vehicle.damage } : {}),
         ...(e.car ? { tilt: carTilt(e.car), wheels: carWheels(e.car), ...(e.car.damage > 0 ? { damage: e.car.damage } : {}), ...(e.car.door > 0 ? { door: e.car.door } : {}), ...(e.car.doorR > 0 ? { doorRight: e.car.doorR } : {}) } : {}),
       };
       const view = this.standIns.pick(e, player);
