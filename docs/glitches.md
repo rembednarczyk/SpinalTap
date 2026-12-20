@@ -5578,13 +5578,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
 - Ważność: S4 · Zasięg: ruch, lądowanie i pojawianie się aut
 - Opis: Weryfikacja ADR-0133 P2a (v-0133-p2a): mayLand i pojawianie się obok (traffic-system.ts:622, :641) liczą odstęp bez v·T, więc nowe auto staje w odstępie krótszym niż wymaga Gipps i ostro hamuje. Najazdu nie widziano. Do P2b.
-- Status: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
+- Status: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
 ### G-1850 lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
 - Ważność: S4 · Zasięg: ruch, auto przed graczką na pasie
 - Opis: Weryfikacja ADR-0133 P2a: zasięg far = reach + v·T dłużej ustawia beside przy graczce przed autem, więc auto później wraca na środek pasa. Do P2b.
-- Status: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
+- Status: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
 ### G-1851 Skrytka Hebi przy blokadzie i celu z cechą paranoid nie ma okna drogi cichej
@@ -5621,6 +5621,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1856 Auto graczki potrąca załogę blokady na Solidarności i Biernackiego
 - Ważność: S3 · Zasięg: obława, blokada drogowa
 - Opis: W scenie blokady na Solidarności i Biernackiego auto graczki przy przejeździe potrąca załogę radiowozu (fender, thrown). Tak samo na bazie origin/main, niezależne od G-1837. Sonda weryfikatora: scratchpad v-g1837-struck-base.txt (20.12).
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1857 Objazd auta graczki po PASS_AFTER nie sprawdza jezdni ani ruchu z przeciwka
+- Ważność: S3 · Zasięg: ruch uliczny, auta graczki zaparkowane na pasie
+- Opis: traffic-system.ts:742–747: objazd auta graczki poza rampami nie sprawdza onRoad ani ruchu z przeciwka (objazd wraku sprawdza oba). Od ADR-0133 P2b1 (PASS_ROOM 1 m) bok auta wychodzi poza jezdnię częściej: z lewej 7,9% punktów pasów zamiast 5,8%, z prawej 44% zamiast 37% (sonda statyczna weryfikatora, 4086 punktów). Do P2b2.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
