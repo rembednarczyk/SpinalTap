@@ -8,7 +8,7 @@ export const GROUND_PLAN_TABLE: {
   readonly decks: readonly (readonly [string, number, number, number, number, 0 | 1])[];
 } = {
   hasTerrain: true,
-  maxHeight: 2.6,
+  maxHeight: 3.7,
   rayStep: 0.625,
   decks: [
     ["stare-miasto-1-1", 728.2832000422261, 731.851336207179, 152.13399630505563, 157.37765638343427, 0],
@@ -34,5 +34,9 @@ export const GROUND_PLAN_TABLE: {
     ["czechowka-0-1", 269.5, 278.3, 431.7, 448.1, 0],
     ["czechowka-0-1", 268.4, 276, 432.6, 449.1, 0],
     ["podwale-1-1", 1070.1, 1083.2, 159, 160, 0],
+    ["chopina-0-1", -430.3, -427.6, 111.6, 114.4, 0],
+    ["chopina-0-1", -459.7, -457, 114.5, 116.9, 0],
+    ["chopina-0-1", -497.5, -494.9, 118.2, 120.1, 0],
+    ["chopina-0-1", -480.6, -478.1, 116.8, 118.7, 0],
   ],
 };

@@ -9,9 +9,9 @@ import { type GameClock, SECONDS_PER_DAY, SECONDS_PER_HOUR } from "../time/game-
  */
 
 /** The districts of the city (ADR-0042), as the simulation's content names them. */
-export type CityDistrictId = "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale" | "niecala";
+export type CityDistrictId = "shinsekai-7" | "kanal" | "targ" | "doki" | "czechowka" | "podwale" | "niecala" | "chopina";
 
-export const CITY_DISTRICT_IDS: readonly CityDistrictId[] = ["shinsekai-7", "kanal", "targ", "doki", "czechowka", "podwale", "niecala"];
+export const CITY_DISTRICT_IDS: readonly CityDistrictId[] = ["shinsekai-7", "kanal", "targ", "doki", "czechowka", "podwale", "niecala", "chopina"];
 
 /** The territories of ADR-0091 §1; the content places their people (stage 3 and 4). */
 export const TERRITORIES = {

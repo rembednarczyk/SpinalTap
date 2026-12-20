@@ -15,6 +15,7 @@ import { ontoLanes } from "./traffic-merges";
 import { ownSideSpans } from "./traffic-sides";
 import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reach";
 import { parkingShift } from "./traffic-parking";
+import { trolleyLineEnds } from "./traffic-trolley-ends";
 import { lazy } from "./lazy";
 
 export { type RouteUse, type TrafficDensity, type TrafficRoute, type TrafficRow, TRAFFIC_RANGE, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
@@ -61,6 +62,8 @@ const TROLLEY_STREETS: ReadonlySet<string> = new Set([
 const TROLLEY_RINGS: ReadonlySet<string> = new Set(["Rondo Porucznika Henryka Cybulskiego"]);
 const TROLLEY_SPEED = 8.5;
 const TROLLEY_SPACING = 420;
+/** A line of the network kept clear of the streets where the network breaks off (G-1631); it goes on round `TROLLEY_RINGS`. */
+const trolleyLine = (pts: Pt[], c: RoadChain, all: readonly RoadChain[]): Pt[] => trolleyLineEnds(pts, c, all, (name) => TROLLEY_STREETS.has(name) || TROLLEY_RINGS.has(name));
 const DELIVERY_SPEED = 3.5;
 /** Half the widest delivery vehicle, and a hand of room. */
 const VAN_HALF = Math.max(VEHICLE_SIZE.van.width, VEHICLE_SIZE.delivery.width) / 2 + 0.1;
@@ -312,7 +315,9 @@ const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
     // A whole street's line has a trolleybus at least. One along part of it (a roundabout, the way off a stub) by its own
     // length only, none on a few metres: they would crowd the route it joins, which weighs each lane's density (`compose`).
     const own = line === c.points ? Math.max(1, Math.round(len / TROLLEY_SPACING)) : Math.round(polylineLength(line ?? []) / TROLLEY_SPACING);
-    if (line) out.push(routeOf(`${id}:t`, c.name, "trolley", offsetLine(line, offsets[0]!), TROLLEY_SPEED, own));
+    // A street's line keeps its ends off the streets where the network breaks off (G-1631); a roundabout's runs between two of the network's.
+    const lane = line && (TROLLEY_RINGS.has(c.name) ? offsetLine(line, offsets[0]!) : trolleyLine(offsetLine(line, offsets[0]!), c, all));
+    if (lane) out.push(routeOf(`${id}:t`, c.name, "trolley", lane, TROLLEY_SPEED, own));
     return out;
   }
   // Each lane by its own side's width: an axis off the carriageway's middle (Kołłątaja, 0.4 m) moved both lanes in by the narrower side's.
@@ -323,7 +328,7 @@ const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
   ];
   for (const [w, pts] of ways) {
     out.push(routeOf(`${id}:${w}`, c.name, "cars", pts, road.speed, cars(len)));
-    if (trolley) out.push(routeOf(`${id}:${w}t`, c.name, "trolley", pts, TROLLEY_SPEED, Math.max(1, Math.round(len / TROLLEY_SPACING))));
+    if (trolley) out.push(routeOf(`${id}:${w}t`, c.name, "trolley", trolleyLine(pts, c, all), TROLLEY_SPEED, Math.max(1, Math.round(len / TROLLEY_SPACING))));
   }
   return out;
 };

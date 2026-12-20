@@ -471,13 +471,15 @@ Kody: 0 gotowe, 2 brak transkryptu albo zły argument, 3 transkrypt bez tur z us
 
 ```text
 Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
-Użycie: pnpm handoff [--dry-run] [--keep-body] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
+Użycie: pnpm handoff [--dry-run] [--keep-body] [--no-changelog] [--stopka <plik>] <worktree> <tytuł> <plik-opisu>
 Wejście: worktree gałęzi agenta; stopka atrybucji z --stopka albo ORKIESTRACJA_STOPKA.
 Wyjście: scalenie origin/main, gdy gałąź go nie ma (konflikt tylko w indeksie rejestrów albo mapie
   packages/app/public/map: wersja main, indeks i map:przelicz w osobnym commicie), indeks rejestrów, push, PR
   przez gh api; istniejący PR dostaje opis z pliku (PATCH; --keep-body: bez zmiany opisu); wstrzymanie PR-a
   (pnpm state --hold) zdjęte po pushu; jedna linia „handoff: PR #<n> sha <sha> gałąź <gałąź> (…)”.
   --dry-run robi kroki lokalne, push, POST, PATCH i zdjęcie wstrzymania tylko wypisuje.
+  Zmiana w packages/*/src bez pliku w changelog.d/: ostrzeżenie na stderr i „changelog: BRAK” w wyniku
+  (--no-changelog: zmiana niewidoczna dla gracza, „changelog: pominięty”).
 Kody: 0 gotowe, 2 zły argument albo stan, 3 konflikt scalenia, 4 indeks rejestrów, 5 push, 6 API GitHuba,
   7 map:przelicz.
 ```

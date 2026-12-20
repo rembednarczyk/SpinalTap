@@ -75,6 +75,8 @@ export function fixture(): Fx {
   identity(work);
   git(work, "worktree", "add", "-q", "-b", "feat/x", wt, "origin/main");
   write(join(wt, "packages/sim/src/b.ts"), "export const b = 2;\n");
+  // The change in src brings its changelog entry (handoff warns without one, lesson G-1092).
+  write(join(wt, "changelog.d/2026-12-19-b.md"), "Wartość b w symulacji (G-1).\n");
   git(wt, "add", "-A");
   git(wt, "commit", "-q", "-m", "feat: b");
   atrapa(stub);

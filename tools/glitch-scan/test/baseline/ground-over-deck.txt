@@ -1,4 +1,10 @@
 # ground-over-deck: grid 10 m (x,z = the square's corner at its least x and z)
+chopina-0-1 -500,110
+chopina-0-1 -490,110
+chopina-0-1 -480,110
+chopina-0-1 -460,110
+chopina-0-1 -440,110
+chopina-0-1 -430,110
 czechowka-0-1 270,430
 czechowka-0-1 270,440
 czechowka-0-1 270,450

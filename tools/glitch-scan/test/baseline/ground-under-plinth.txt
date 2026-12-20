@@ -1,4 +1,7 @@
 # ground-under-plinth: grid 10 m (x,z = the square's corner at its least x and z)
+chopina-0-0 -360,-230
+chopina-0-0 -360,-220
+chopina-0-0 -360,-210
 czechowka-1-0 330,160
 czechowka-1-0 340,160
 krakowskie-1-0 170,-150

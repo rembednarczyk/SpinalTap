@@ -28,7 +28,8 @@ const SQUARES = [
   // A park named on its part on the map (the curator's review of T-388): its middle off the map before Podwale, on it since
   // (ADR-0114, 17.12), the label moved from (995; 199) south of the castle hill.
   { name: "Błonia pod Zamkiem", x: 916, z: 112 },
-  { name: "Plac Lecha Kaczyńskiego", x: -180, z: -197 },
+  // Whole on the map since Chopina (ADR-0114, 18.12): its name in the middle of the park across x -200, not of its east piece.
+  { name: "Plac Lecha Kaczyńskiego", x: -235, z: -190 },
   { name: "Skwer Dzieci z Pahiatua", x: -175, z: -157 },
 ] as const;
 

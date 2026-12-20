@@ -58,7 +58,7 @@ describe("a wall on the map's edge (G-556)", () => {
     expect(facadeFrame(cutHouse, () => null).walls.every((w) => !w.blind && w.bay > 0)).toBe(true);
   });
 
-  it("finds the cut walls of Lublin on its edge: Pałac Ordynacki's south (z -240), Cicha 8's west (x -200), and no wall of a whole building", () => {
+  it("finds the cut walls of Lublin on its edge: Pałac Ordynacki's south (z -240), w66325031's west (x -500), and no wall of a whole building", () => {
     const t = new TerrainEntries();
     LUBLIN_CHUNKS.forEach((c, i) => t.set(i + 1, { grid: c.terrain, open: undefined, bounds: c.bounds, mesh: null }));
     const edgeWalls = (id: string) => {
@@ -67,7 +67,9 @@ describe("a wall on the map's edge (G-556)", () => {
       return ring.flatMap((a, k) => (t.onMapEdge(a, ring[(k + 1) % ring.length]!) ? [[a, ring[(k + 1) % ring.length]!]] : []));
     };
     expect(edgeWalls("w66335239").map(([a, c]) => [a!.z, c!.z])).toEqual([[-240, -240]]);
-    expect(edgeWalls("w55897093").map(([a, c]) => [a!.x, c!.x])).toEqual([[-200, -200]]);
+    // Cicha 8 (w55897093) was cut at x -200 until Chopina (ADR-0114, 18.12) took it in whole; the map's west edge is x -500.
+    expect(edgeWalls("w66325031").map(([a, c]) => [a!.x, c!.x])).toEqual([[-500, -500]]);
+    expect(edgeWalls("w55897093")).toEqual([]);
     // The Brigittines' church, whole in Krakowskie: no wall on the edge.
     expect(edgeWalls("w66264082")).toEqual([]);
     // Only the 38 buildings the importer cut there (G-556) have one. The 38th is the part of VIVO's
@@ -80,12 +82,14 @@ describe("a wall on the map's edge (G-556)", () => {
     // Stare Miasto's (x 460..520) and Podzamcze's west edge (x 520, z 160..790) are seams now, not the map's edge.
     // Three fewer net since Podwale (ADR-0114, 17.12): Stare Miasto's east edge (x 760) and Podzamcze's south (z 160, x 760..1120)
     // are seams; Podwale's own south (z -240) and east (x 1120) edges are the map's. One more since VIVO's piece in
-    // Podzamcze, r5601275/1, is drawn beside r5601275 in Podwale (T-395), both cut at x 1120.
+    // Podzamcze, r5601275/1, is drawn beside r5601275 in Podwale (T-395), both cut at x 1120. One more net since
+    // Chopina (ADR-0114, 18.12): Krakowskie's west edge (x -200) is a seam; Chopina's west (x -500), south (z -270)
+    // and north (z 160, west of x -200) edges are the map's.
     // Two fewer net since Niecała (ADR-0114, 17.12): Krakowskie's north edge (z 160, x -200..100) is a seam now
     // (five cut houses fewer); Niecała's own west (x -200) and north (z 790) edges are the map's: w55897072,
     // w180736904 and w631536656.
     for (const id of ["w55897072", "w180736904"]) expect(edgeWalls(id).every(([a, c]) => a!.x === -200 && c!.x === -200)).toBe(true);
     expect(edgeWalls("w631536656").map(([a, c]) => [a!.z, c!.z])).toEqual([[790, 790]]);
-    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(30);
+    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(31);
   });
 });
