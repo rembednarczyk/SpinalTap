@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1750 Ściana i zaparkowane auto dotknięte w jednym kroku: całe uderzenie liczone jako zaparkowane
+- Ważność: S4 · Zasięg: sim, zderzenia auta z bryłami przy zaparkowanych (klin przy ścianie parkingu)
+- Opis: Weryfikator ADR-0130 E5: crashIntoParked (parked-crash.ts:24-43) przypisuje całe uderzenie z collideSolids zaparkowanemu, gdy okrąg nadwozia jest w 5 cm od jego obrysu, także gdy auto uderzyło jednocześnie w ścianę. Auto bierze wtedy ok. 1/4 uszkodzeń ściany (równe masy), zaparkowane dostaje fałszywy udział. Poprawka: zapamiętać vel przed collideSolids, prędkość uderzenia w zaparkowane = min(wall, prędkość zbliżania wzdłuż normalnej jego obrysu), reszta jak ściana. Po scaleniu ADR-0130 E5.
+- Status: naprawione (20.12, 1931 scalony); wcześniej: w PR (#1931, 20.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-1783 Test car-seat-model drive przy samym limicie czasu na main
 - Ważność: S3 · Zasięg: szeroki
 - Opis: packages/engine/test/car-seat-model.test.ts, test drive: mediana na main 14,1 s, na AMD EPYC 7763 19,1 s, w PR #1923 na 8370C 20,2 s przy limicie 20 s (ponad 75% limitu już na main). Bramka limitów zatrzymuje PR-y bez związku z silnikiem (#1923). Do przyspieszenia, bez podnoszenia limitu. Znalazł naprawiacz G-1782.

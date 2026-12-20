@@ -5214,12 +5214,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-1750 Ściana i zaparkowane auto dotknięte w jednym kroku: całe uderzenie liczone jako zaparkowane
-- Ważność: S4 · Zasięg: sim, zderzenia auta z bryłami przy zaparkowanych (klin przy ścianie parkingu)
-- Opis: Weryfikator ADR-0130 E5: crashIntoParked (parked-crash.ts:24-43) przypisuje całe uderzenie z collideSolids zaparkowanemu, gdy okrąg nadwozia jest w 5 cm od jego obrysu, także gdy auto uderzyło jednocześnie w ścianę. Auto bierze wtedy ok. 1/4 uszkodzeń ściany (równe masy), zaparkowane dostaje fałszywy udział. Poprawka: zapamiętać vel przed collideSolids, prędkość uderzenia w zaparkowane = min(wall, prędkość zbliżania wzdłuż normalnej jego obrysu), reszta jak ściana. Po scaleniu ADR-0130 E5.
-- Status: w PR (#1931, 20.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1751 Radiowozy i auta bez graczki uszkadzają zaparkowane auta
 - Ważność: S4 · Zasięg: sim, vehicle-system (ADR-0130 E5, decyzja przy etapie 6)
 - Opis: Weryfikator ADR-0130 E5: skan zaparkowanych w vehicle-system.ts:397 działa dla każdego auta z fizyką (radiowóz, auto bez graczki), a komentarz w context.ts:209 mówi o uderzeniu graczki. Rozstrzygnąć przy etapie 6 (czyny): czy uszkodzenie od radiowozu ma być, i czy jest czynem; potem poprawić komentarz albo zawęzić.
