@@ -193,6 +193,7 @@ describe("round.sh", () => {
     };
     branch("feat/lancuch", "lancuch.txt", 48); // G-1501…G-1509: the chain left on a branch without a PR for a day
     branch("fix/g1609", "g1609.txt", 3); // G-1609 ready on a branch without a PR
+    branch("fix/wczoraj", "wczoraj.txt", 20); // under the 24 h of round's fresh list, over half of it (both sides)
     branch("fix/scalona", "scalona.txt", 30); // squash-merged: its content is in main
     branch("fix/zamknieta", "zamknieta.txt", 30); // its PR merged (closed list)
     branch("feat/otwarta", "otwarta.txt", 30); // open PR
@@ -217,10 +218,30 @@ describe("round.sh", () => {
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout.trimEnd().split("\n")).toEqual([
       "gałąź feat/lancuch: 1 commit(ów) poza main, ostatni 48 h temu, bez PR-a",
+      "gałąź fix/wczoraj: 1 commit(ów) poza main, ostatni 20 h temu, bez PR-a",
       "gałąź fix/g1609: 1 commit(ów) poza main, ostatni 3 h temu, bez PR-a",
       "gałęzie: 1 z pracą poza main starszych niż 14 dni (pominięte; ORKIESTRACJA_PORZUCONE_DNI)",
       "G-1501: w naprawie (łańcuch G-1501…G-1509 na gałęzi feat/lancuch)",
       "G-1609: zgłoszone; gotowe na gałęzi fix/g1609",
     ]);
+    // round: on stdout only the fresh branch (< 24 h) and the glitches, the rest counted; the whole list in --out (20.12).
+    writeFileSync(join(fx.stub, "pr-1900.json"), JSON.stringify({ mergeable: true, mergeable_state: "clean" }));
+    writeFileSync(join(fx.stub, "checks.json"), JSON.stringify(runsOf(["unit", "completed", "success", 1])));
+    writeFileSync(join(fx.stub, "runs.json"), JSON.stringify({ workflow_runs: [] }));
+    const out = join(fx.root, "runda.md");
+    const env = { ...fx.env, LC_ALL: "C.UTF-8", ORKIESTRACJA_SCRATCHPAD: "", ORKIESTRACJA_WSTRZYMANE: join(fx.root, "wstrzymane-pr.txt") };
+    const rr = run("bash", [ROUND, "--registry", reg, "--out", out], fx.work, env);
+    expect(rr.status, rr.stderr).toBe(0);
+    expect(rr.stdout.trimEnd().split("\n").slice(-6)).toEqual([
+      "round: porzucone (6):",
+      "  gałąź fix/wczoraj: 1 commit(ów) poza main, ostatni 20 h temu, bez PR-a",
+      "  gałąź fix/g1609: 1 commit(ów) poza main, ostatni 3 h temu, bez PR-a",
+      "  G-1501: w naprawie (łańcuch G-1501…G-1509 na gałęzi feat/lancuch)",
+      "  G-1609: zgłoszone; gotowe na gałęzi fix/g1609",
+      "  … i jeszcze 2 starszych lub zbiorczych (pełna lista w --out)",
+    ]);
+    const full = readFileSync(out, "utf8");
+    expect(full).toContain("  gałąź feat/lancuch: 1 commit(ów) poza main, ostatni 48 h temu, bez PR-a");
+    expect(full).toContain("  gałęzie: 1 z pracą poza main starszych niż 14 dni (pominięte; ORKIESTRACJA_PORZUCONE_DNI)");
   });
 });

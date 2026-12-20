@@ -112,7 +112,7 @@ export const runMutations = async (spec: Spec, ports: Ports, o: MutateOptions): 
   for (const [i, m] of spec.mutations.entries()) {
     const t0 = Date.now();
     const { outcome, tests } = await runMutation(ports, `m${String(i + 1).padStart(2, "0")}`, m);
-    const row: MutationRow = { name: m.name, file: m.file, expected: m.expected, outcome, baselineFails: baselineFailsOf(baseline, tests), seconds: seconds(t0), tests };
+    const row: MutationRow = { name: m.name, file: m.file, expected: m.expected, outcome, baselineFails: baselineFailsOf(baseline, tests), seconds: seconds(t0), tests, ...(m.auto ? { auto: m.auto } : {}) };
     rows.push(row);
     o.onRow?.(row, i);
     if (i === 0 && noTestResult(outcome)) return { baseline, rows, stopped: `pierwsza mutacja bez wyniku testów: ${why(outcome)}` };

@@ -53,7 +53,8 @@ Każda tura kosztuje tyle, ile cały dotychczasowy kontekst.
 - Nie pushujesz i nie tworzysz PR-a: push, PR i merge robi orkiestrator po przeglądzie raportu.
 
 ## Raport
-- Odpowiedź do orkiestratora: po polsku, **najwyżej 2,5 tys. znaków** (ADR-0121), w tej kolejności: wynik jednym zdaniem; zmiana (2–4 punkty); liczby przed/po (skan, hashe, czasy, budżety); sha i gałąź; ścieżki zrzutów; ryzyka i znaleziska poboczne (po jednym zdaniu); polecenia `rej.py` dla orkiestratora.
+- Odpowiedź do orkiestratora: po polsku, **najwyżej 1,5 tys. znaków** (ADR-0121; 2,5 tys. do 20.12, skrócone po nocy, w której raporty i wznowienia były największym kosztem orkiestratora), w tej kolejności: wynik jednym zdaniem; zmiana (2–4 punkty); liczby przed/po (skan, hashe, czasy, budżety); sha i gałąź; ścieżki zrzutów; ryzyka i znaleziska poboczne (po jednym zdaniu); polecenia `rej.py` dla orkiestratora.
+- Każda pozycja to jedna linia; opisy przebiegu, tabele pomiarów i uzasadnienia odrzuconych wariantów idą tylko do pliku. Werdykt weryfikatora i kuratora: werdykt, uwagi blokujące z dowodem w jednym zdaniu, reszta po linii.
 - Szczegóły (listy kluczy, profile, logi, tabele) zapisz do pliku `<zadanie>-raport.md` w scratchpadzie i podaj pełną ścieżkę. Następny agent zaczyna od pliku, nie od rozmowy.
 - Bez tabel w treści, gdy wystarczy lista.
 - Dotknięty cudzy obszar (tabela własności w `CLAUDE.md`) opisz w raporcie. Testów cudzych obszarów nie osłabiaj.
