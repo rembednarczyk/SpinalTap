@@ -3,7 +3,7 @@
  * cover rasters (`data/orto`, ADR-0077): the carriageways' widths measured on the orthophoto
  * (ADR-0080 PR 10), source `ortho` of the street's section. Do not edit; pin a width by hand in
  * `PINNED` (tools/orto/src/widths-city.ts).
- * ways 310: few-stations 113 ways 5.74 km, no-consensus 85 ways 10.05 km, off-estimate 1 ways 0.10 km, ok 50 ways 6.85 km, one-side 61 ways 6.10 km; table 111 rows (1 pinned, 60 measured on one side, 16 held), axis off the middle by over 0.5 m: 45
+ * ways 306: few-stations 113 ways 5.74 km, no-consensus 85 ways 10.05 km, off-estimate 1 ways 0.10 km, ok 48 ways 6.40 km, one-side 59 ways 5.77 km; table 107 rows (1 pinned, 58 measured on one side, 20 held), axis off the middle by over 0.5 m: 43
  */
 /** Way, width (m), the carriageway's reach left and right of its axis (m), the sides measured, ref of a width pinned by hand (`WidthRow`). */
 export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: number, right: number, sides: string, ref: string])[] = [
@@ -21,7 +21,6 @@ export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: 
   ["w173486239",6.9,3.65,3.25,"l",""],
   ["w174002725",6.5,3.25,3.25,"l",""],
   ["w174002742",11,4.85,6.15,"lr",""],
-  ["w176562951",5,1.625,3.35,"r",""],
   ["w178279250",6.6,3.35,3.25,"l",""],
   ["w179654711",9.1,4.25,4.875,"l",""],
   ["w184191188",12.4,7.55,4.875,"l",""],
@@ -73,7 +72,6 @@ export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: 
   ["w330086795",13.5,6.5,6.95,"r",""],
   ["w330086796",6.7,3.55,3.15,"lr",""],
   ["w347398147",10,4.85,5.15,"lr",""],
-  ["w351479482",13,7.35,5.65,"lr",""],
   ["w364239030",11,6.75,4.25,"lr",""],
   ["w384643917",7.8,3.85,3.95,"lr",""],
   ["w384719799",10.4,5.55,4.875,"l",""],
@@ -84,7 +82,6 @@ export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: 
   ["w40049644",6.3,3.05,3.25,"l",""],
   ["w40049750",10.8,5.95,4.875,"l",""],
   ["w40049806",10.1,4.55,5.55,"lr",""],
-  ["w40049900",10.4,4.85,5.55,"lr",""],
   ["w40050780",10.2,4.875,5.35,"r",""],
   ["w40050836",4.5,2.85,1.625,"l",""],
   ["w40050943",6.3,3.75,2.55,"lr",""],
@@ -101,7 +98,6 @@ export const ORTHO_WIDTHS: readonly (readonly [id: string, width: number, left: 
   ["w40052079",5.5,2.25,3.25,"l",""],
   ["w40052294",7,3.25,3.75,"r",""],
   ["w470936350",7.6,3.05,4.55,"lr",""],
-  ["w507406952",12.1,5.55,6.5,"l",""],
   ["w552236799",5.8,2.65,3.15,"lr",""],
   ["w570453823",6.9,3.65,3.25,"l",""],
   ["w60608816",10,3.45,6.55,"lr",""],

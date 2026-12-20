@@ -1312,7 +1312,6 @@ niecala-1-2 60,760
 niecala-1-2 70,760
 niecala-1-2 80,760
 niecala-1-2 90,760
-niecala-1-2 -30,770
 niecala-1-2 -20,770
 niecala-1-2 -20,780
 niecala-1-2 -10,780
