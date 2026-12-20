@@ -97,6 +97,20 @@ describe("the pad at a shop counter", () => {
     expect(within(offer).queryByTestId("shop-qty")).toBeNull();
     expect(within(offer).getByRole("button").textContent).toMatch(/^Buy · /);
   });
+
+  it("buys ammo up to the boxes the pouch still takes, not what the money pays for", () => {
+    // .44: a box of 6, the pouch holds 48 (AMMO_CATALOG); 36 in it take two boxes, 42 one, 43 none.
+    const { store: live } = mount({ shopOpen: true, shopId: "oyaji", eddies: 1_000_000, ammo: { "44": 36 }, trade: { items: [], capacity: 24, freeCells: 20, weaponParts: 0 } });
+    const offer = screen.getByTestId("stock-44");
+    walkTo("ArrowDown", (el) => el === within(offer).getByTestId("shop-qty"));
+    for (let n = 0; n < 5; n++) press("ArrowRight");
+    expect(focusedValue()).toBe(2);
+    act(() => patchUi(live, { ammo: { "44": 37 } }));
+    expect(within(offer).queryByTestId("shop-qty")).toBeNull();
+    expect((within(offer).getByRole("button") as HTMLButtonElement).disabled).toBe(false);
+    act(() => patchUi(live, { ammo: { "44": 43 } }));
+    expect((within(offer).getByRole("button") as HTMLButtonElement).disabled).toBe(true);
+  });
 });
 
 const LOOT = {

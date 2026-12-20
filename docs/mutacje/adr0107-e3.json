@@ -17,6 +17,10 @@
     { "nazwa": "miejsce na stos x0,5", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "+ freeCells * stack;", "zamiana": "+ Math.floor((freeCells * stack) / 2);" },
     { "nazwa": "miejsce na stos x3", "plik": "packages/ui/src/shop/quantity.tsx", "tekst": "+ freeCells * stack;", "zamiana": "+ freeCells * stack * 3;" },
     { "nazwa": "arkusz upuszczania min x3", "plik": "packages/ui/src/inventory/actions.tsx", "tekst": "<input type=\"range\" min={1} max={total}", "zamiana": "<input type=\"range\" min={3} max={total}" },
-    { "nazwa": "arkusz upuszczania max x0,5", "plik": "packages/ui/src/inventory/actions.tsx", "tekst": "<input type=\"range\" min={1} max={total}", "zamiana": "<input type=\"range\" min={1} max={Math.floor(total / 2)}" }
+    { "nazwa": "arkusz upuszczania max x0,5", "plik": "packages/ui/src/inventory/actions.tsx", "tekst": "<input type=\"range\" min={1} max={total}", "zamiana": "<input type=\"range\" min={1} max={Math.floor(total / 2)}" },
+    { "nazwa": "pudełko amunicji x0,5", "plik": "packages/ui/src/shop/trade-tabs.tsx", "tekst": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / entry.qty", "zamiana": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / (entry.qty * 0.5)" },
+    { "nazwa": "pudełko amunicji x3", "plik": "packages/ui/src/shop/trade-tabs.tsx", "tekst": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / entry.qty", "zamiana": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / (entry.qty * 3)" },
+    { "nazwa": "limit sakiewki pominięty", "plik": "packages/ui/src/shop/trade-tabs.tsx", "tekst": "(AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / entry.qty", "zamiana": "(AMMO_CATALOG[entry.item].limit * 1e6) / entry.qty" },
+    { "nazwa": "amunicja bez miejsca dostępna", "plik": "packages/ui/src/shop/trade-tabs.tsx", "tekst": "room = fits > 0;", "zamiana": "room = true;" }
   ]
 }

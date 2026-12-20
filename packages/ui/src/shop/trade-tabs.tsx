@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  AMMO_CATALOG,
   CYBERWARE_CATALOG,
   type CyberwareId,
   type CyberwareSlot,
@@ -163,6 +164,7 @@ const StockOffer = ({ entry, terms }: { readonly entry: StockEntry; readonly ter
   const locale = useLocale();
   const eddies = useUi((s) => s.eddies);
   const medkits = useUi((s) => s.medkits);
+  const ammo = useUi((s) => s.ammo);
   const medkitRoom = useUi((s) => s.medkitRoom);
   const trade = useUi((s) => s.trade);
   const level = useUi((s) => s.level);
@@ -173,7 +175,7 @@ const StockOffer = ({ entry, terms }: { readonly entry: StockEntry; readonly ter
   let slot: string;
   let rarity: Rarity = "common";
   let room = trade.freeCells > 0;
-  // How many one press can buy (ADR-0107 stage 3): a piece one at a time, a stack what fits, ammo what the money pays for.
+  // How many one press can buy (ADR-0107 stage 3): a piece one at a time, a stack what fits, ammo the boxes the pouch takes.
   let fits = 1;
   if (entry.kind === "stack") {
     const have = entry.item === "medkit" ? medkits : (trade.items.find((i) => i.key === entry.item)?.qty ?? 0);
@@ -182,8 +184,9 @@ const StockOffer = ({ entry, terms }: { readonly entry: StockEntry; readonly ter
     fits = entry.item === "medkit" ? medkitRoom : stackRoomOf(have, STACKABLE_CATALOG[entry.item].stack, trade.freeCells);
   } else if (entry.kind === "ammo") {
     slot = t("shop.ammo");
-    room = true;
-    fits = Infinity;
+    // Whole boxes up to the pouch's limit: the counter refuses a box that does not fit (`buyStock`).
+    fits = Math.max(0, Math.floor((AMMO_CATALOG[entry.item].limit - (ammo[entry.item] ?? 0)) / entry.qty));
+    room = fits > 0;
   } else {
     // The tier the standing brings out and the player's level (ADR-0059).
     const grade = stockGrade(entry, terms.tier, level);
