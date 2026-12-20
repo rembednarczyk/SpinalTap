@@ -40,10 +40,8 @@ const CRAWL = 2;
 /** How far it pulls over is tried in steps of this much (m), its right side read at its front, middle and back: reckoning. */
 const STEP = 0.2;
 
-/**
- * A car on a call's way ahead is read this far (m) in steps of this much (m) for a crossing; a vehicle's own up to `CROSS_LOOK`,
- * from this near the car (m). Art. 9 ust. 1 PoRD (it stops for one crossing its way), the distances rules of the game.
- */
+// Art. 9 ust. 1 PoRD: a vehicle stops for a car on a call crossing its way; the distances below are rules of the game.
+/** A car on a call's way ahead is read this far (m) in steps of this much (m) for a crossing; a vehicle's own up to `CROSS_LOOK`, from this near the car (m). */
 const SIREN_LOOK = 40;
 const LOOK_STEP = 2;
 const CROSS_LOOK = 25;

@@ -118,6 +118,18 @@ describe("going round the player and back to its lane's middle (ADR-0133 P2b, ar
     else expect(f.vehicle.aside).toBeLessThan(1 - BACK_RATE * SIM_DT * 0.5);
   });
 
+  // Beside its way is within its width, her body, the room it passes her by and its margin (`lookAhead`): 0.1 m inside, 0.1 m out.
+  it.each([
+    ["0.1 m inside the room it passes her by: it keeps off its middle", -0.1, true],
+    ["0.1 m outside it: it comes back to its middle", 0.1, false],
+  ] as const)("with her well within its reach and %s", (_, by, held) => {
+    const { sim, f, step } = alone(13.5, 1);
+    herAhead(sim, f, reachOf(f, 13.5) - 3, 1 + f.vehicle.half.w + BODY + PASS_ROOM + SIDE_MARGIN + by);
+    step();
+    if (held) expect(f.vehicle.aside).toBe(1);
+    else expect(f.vehicle.aside).toBeLessThan(1 - BACK_RATE * SIM_DT * 0.5);
+  });
+
   it("with her beside its way its reaction's way past its reach it is back on its middle in 2 s (over 4 s with her read that far)", () => {
     const { sim, f, step } = alone(13.5, 1);
     herAhead(sim, f, reachOf(f, 13.5) + 13.5 * T - 0.5, offset(f));
