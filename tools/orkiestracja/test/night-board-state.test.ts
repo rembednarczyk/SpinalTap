@@ -31,6 +31,8 @@ describe("night.sh", () => {
     const text = readFileSync(state, "utf8").split("\n");
     expect(text.slice(0, 3)).toEqual(["# Stan", "<!-- TRYB-NOCNY -->", expect.stringMatching(/^## TRYB NOCNY \(od /)]);
     expect(text).toContain("- Najwyżej 2 agentów z ciężkimi przebiegami naraz (jeden stale na Lublinie).");
+    // 20.12: the night of 19/20.12 left the board 6.5 h unchanged, the block said nothing about it.
+    expect(text).toContain("- Tablica kanban: after-merge zawsze z --board; po nowych glitchach pnpm board plan/confirm, najwyżej raz na rundę.");
     expect(night("--status").stdout).toMatch(/^night: włączony\n/);
     expect(night("--log", "Scalone #42").status).toBe(0);
     const off = run("bash", [NIGHT, "--state", state, "--journal", log, "--off"], d);

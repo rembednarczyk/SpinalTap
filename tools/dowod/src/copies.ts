@@ -10,9 +10,9 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { must, run } from "../../shots/src/checkout.ts";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
-import { selectRelated } from "../../test-related/src/select.ts";
 import { outcomeOf } from "./outcome.ts";
 import type { Copy, Ports } from "./runs.ts";
+import { relatedOf } from "./users.ts";
 
 export const git = (cwd: string, ...args: string[]): string => {
   const r = spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -130,9 +130,9 @@ export const worktreePorts = (o: CopyOptions): Ports & { closeAll(): void } => {
       const note = r.timedOut ? `przerwany po ${o.timeoutS} s (limit --timeout)` : "";
       return outcomeOf(r.timedOut ? null : readReport(report), (p) => relative(copy.dir, p), note);
     },
-    relatedTests(copy, files) {
+    relatedTests(copy, files, constants = []) {
       // The copy's own sources: the graph of the commit, not of the caller's work tree.
-      return [...selectRelated(copy.dir, files).chosen];
+      return relatedOf(copy.dir, files, constants).tests;
     },
     restore(copy, files) {
       if (!o.base) throw new Error("restore: brak bazy");

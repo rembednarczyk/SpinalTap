@@ -119,7 +119,16 @@ export interface Transform {
    * Absent: wheels fixed (the street's traffic).
    */
   readonly wheels?: readonly CarWheelPose[];
+  /**
+   * A street car's turn signal (ADR-0134 stage 3): which of its indicators flashes. The simulation reads it off the car's
+   * way (its next arc at a junction, a pull away from a stop, a pull over for a siren); never saved, it does not change
+   * the drive. Only the picture reads it. Absent: none.
+   */
+  readonly signal?: TurnSignal;
 }
+
+/** A turn signal (ADR-0134 stage 3): -1 the left indicators, 0 none, 1 the right. */
+export type TurnSignal = -1 | 0 | 1;
 
 /** One wheel of a car as drawn (ADR-0097 §3). */
 export interface CarWheelPose {

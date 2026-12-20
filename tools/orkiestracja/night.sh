@@ -19,7 +19,8 @@ pnpm night: tryb nocny orkiestratora (19.12): blok zasad nocy w pliku stanu i dz
 Składnia: pnpm night [--state <plik>] [--journal <plik>] --night [--agents N] | --log "<tekst>" | --status | --off
 Wejście:  plik stanu orkiestratora (--state albo NIGHT_STATE, /root/.claude/stan-orkiestratora.md) i dziennik
           nocy (--journal albo NIGHT_LOG, /root/.claude/noc-dziennik.md); oba poza repo.
-Wyjście:  --night wstawia blok <!-- TRYB-NOCNY --> po pierwszej linii stanu i zaczyna dziennik; --log dopisuje
+Wyjście:  --night wstawia blok <!-- TRYB-NOCNY --> po pierwszej linii stanu (z linią o tablicy kanban; pnpm
+          after-merge przy włączonym trybie sam bierze --board) i zaczyna dziennik; --log dopisuje
           „- <czas UTC> <tekst>”; --status: „night: włączony” albo „night: wyłączony”; --off zdejmuje blok,
           wypisuje dziennik i przenosi go do <dziennik>-<data>.md.
 Kody:     0 gotowe, 1 --log przy wyłączonym trybie, 2 zły argument albo brak pliku stanu.
@@ -64,6 +65,7 @@ night_on() {
     echo "- Pytania: bez AskUserQuestion. Wybierz opcję rekomendowaną, zapisz ją w docs/decyzje.md z dopiskiem „tryb nocny” i w dzienniku nocy (--log)."
     echo "- Informacja zwrotna do użytkownika ograniczona: najwyżej jedna-dwie linie na rundę, bez tabel."
     echo "- Złoty hash i budżety tylko według zgód sprzed nocy; reszta zasad bez zmian."
+    echo "- Tablica kanban: after-merge zawsze z --board; po nowych glitchach pnpm board plan/confirm, najwyżej raz na rundę."
     echo "- Każde ważne zdarzenie (scalenie, werdykt, decyzja, nowy glitch) dopisz: pnpm night --log \"…\" (scalenie dopisuje pnpm after-merge)."
     echo "- Po zdjęciu trybu (--off) napisz użytkownikowi podsumowanie z dziennika nocy $LOG."
     echo "$END"

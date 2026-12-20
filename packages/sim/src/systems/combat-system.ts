@@ -40,7 +40,7 @@ import { dancesBullet, deflectShot, deflects } from "../world/deflect";
 import { playerHeld } from "../world/takedown";
 import { difficultyOf } from "../world/difficulty";
 import { driveByOrigin, firesFromCar } from "../world/vehicle/drive-by";
-import { policeHearShot } from "./police-shots";
+import { keepShotCars, policeHearShot } from "./police-shots";
 import { shootDrones } from "./scout-drone-system";
 import { shootParked } from "./vandalism";
 import { raiseFlag } from "../world/domain-ops";
@@ -325,6 +325,8 @@ export const guardAgainst = (target: Entity, from: Vec3, kind: "melee" | "projec
 export const combatSystem: System = {
   name: "combat",
   run(ctx) {
+    // After the traffic and Tessen's calls of the step: a patrol car shot that left the street is forgotten (G-1809).
+    keepShotCars(ctx);
     if (playerHeld(ctx) || !ctx.input.fire) return;
     for (const p of ctx.world.with("player", "combatant")) {
       // Melee weapons swing in the melee system; nobody fires while staggered or on a ladder.
