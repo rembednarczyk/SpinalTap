@@ -535,5 +535,5 @@ Sam model Gippsa dojeżdża do odstępu postoju coraz wolniej i auto nigdy nie s
 ## ADR-0125 4b1: ruchy pięści bez zmiany kontraktów (20.12, tryb nocny)
 Przyjęte rekomendacje autora etapu: `InputFrame` i `NpcReaction` bez zmian (ciężki cios z przytrzymania ciosu 0,3 s, kopnięcie z ciosu przy ≥ 4,5 m/s albo w powietrzu, unik z gardy pięściami i drążka w bok); combo z kolejnych wciśnięć; unik nie chroni przed kulami; kopnięcie i ciężki cios jako indeks 2 `MeleeSwing` (renderer gra sierpowy do 4b2). Prowokacja „taunt” i klipy NPC w 4b2. Do potwierdzenia przez użytkownika.
 
-## ADR-0131 3b: Porsche bez płyt, odchudzenie modelu w 3c (20.12, tryb nocny)
+## ADR-0131 3b: Porsche odchudzone w wypieku przed scaleniem 3b (20.12, tryb nocny)
 Płyty za szybami Porsche dają 12249 trójkątów, ponad limit 12000, więc 3b oddaje Datsuna i radiowóz, a Porsche zostaje z dziurami 499/499. Wybrany wariant (rekomendacja orkiestratora): odchudzić Porsche o ok. 300 trójkątów w wypieku (części niewidoczne z zewnątrz i z fotela), płyty z tego samego wypieku; bez drugiej ścieżki płyt w silniku. Pogodzone z decyzją „zero znalezisk przed scaleniem 3b” (weryfikator 3b, 20.12): odchudzenie Porsche i jego płyty robione w tej samej gałęzi 3b przed PR-em, więc 3b scala się dopiero z zerem znalezisk na wszystkich trzech wyglądach; osobnego etapu 3c nie ma.
