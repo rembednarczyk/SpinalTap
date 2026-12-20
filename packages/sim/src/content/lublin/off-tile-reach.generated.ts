@@ -2,5 +2,5 @@
 // The tiles the content of each chunk off the tiles reads (ADR-0115 B3c8d3b, `LublinTables.keptSince`): what was made of it is kept till one leaves.
 export const OFF_TILE_REACH: Readonly<Record<string, readonly string[]>> = {
   "nabrzeze-w3": ["9_0", "10_0", "9_1", "10_1"],
-  "stare-miasto-trasa-podziemna": ["1_-1", "1_0", "2_-1", "2_0", "1_-2"],
+  "stare-miasto-trasa-podziemna": ["1_-1", "1_0", "2_-1", "2_0", "1_-2", "2_-2"],
 };

@@ -1,20 +1,20 @@
 {"format":1,"tile":"0_-2","layer":"traffic",
 "attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
 "pieces":[
-{"route":"Prezydenta Gabriela Narutowicza#krakowskie-1-0.2:f>Plac Wolności#krakowskie-2-0.1:b>Bernardyńska#krakowskie-2-0.6:f","from":283.38323102509736,"to":352.6138911418596,"at":17,"points":[[21.09,-313.5],[42.48,-296.71],[76.06,-271.42]],"stops":[],"arcs":[]},
-{"route":"Bernardyńska#krakowskie-2-0.6:b>Plac Wolności#krakowskie-2-0.1:f>Prezydenta Gabriela Narutowicza#krakowskie-1-0.2:b","from":486.9544197864878,"to":556.2571460111078,"at":41,"points":[[73.94,-268.58],[40.32,-293.89],[18.91,-310.7]],"stops":[],"arcs":[]},
+{"route":"Prezydenta Gabriela Narutowicza#krakowskie-1-0.2:f>Plac Wolności#krakowskie-2-0.1:b>Bernardyńska#krakowskie-2-0.6:f>Bernardyńska#bernardynska-0-0.6:0","from":283.38323102509736,"to":352.6138911418596,"at":17,"points":[[21.09,-313.5],[42.48,-296.71],[76.06,-271.42]],"stops":[],"arcs":[]},
 {"route":"Dolna Panny Marii#krakowskie-2-0.16:b>Siostry Bożeny Szerwentke#narutowicza-1-0.0:b+Siostry Bożeny Szerwentke#narutowicza-1-0.0:f>Dolna Panny Marii#krakowskie-2-0.16:f","from":262.6358825534905,"to":391.62580523665287,"at":34,"points":[[239.23,-400.98],[230.92,-407.21],[189.62,-435.11],[187.7684850336798,-436.60522975198097],[187.46958049471726,-436.96362799557926],[187.33047455559927,-437.40918679582893],[187.37234483455808,-437.87407386439264],[187.58881696117723,-438.2875143592933],[187.9469350165037,-438.58656571302976],[188.39217877296227,-438.7257000679028],[188.8567639047768,-438.68373547963915],[189.2699615371033,-438.467060676392],[190.98,-437.09],[232.28,-409.19],[240.77,-402.82]],"stops":[],"turns":[[325.24250721018313,328.9754886594127]],"arcs":[]},
 {"route":"Ignacego Mościckiego#narutowicza-0-0.1:f>Okopowa#narutowicza-0-0.5:0>Okopowa#narutowicza-0-0.12:f","from":0,"to":5.603570290448778,"at":0,"points":[[24.84,-518.86],[21.64,-514.26]],"stops":[],"turns":[],"arcs":[]},
 {"route":"Górna#narutowicza-0-0.2:f+Górna#narutowicza-0-0.2:b","from":0,"to":89.06747417857807,"at":0,"points":[[81.16,-519.1],[76.4,-511.93],[59.95,-490.77],[49.45,-479.25],[34.88,-465.79],[21.07,-453.88]],"stops":[],"turns":[]},
-{"route":"Górna#narutowicza-0-0.2:f+Górna#narutowicza-0-0.2:b","from":270.1082565609911,"to":357.11207281168754,"at":17,"points":[[18.93,-456.32],[32.72,-468.21],[47.15,-481.55],[57.45,-492.83],[73.8,-513.87],[77.77896950289548,-519.898481811499]],"stops":[],"turns":[]}
+{"route":"Górna#narutowicza-0-0.2:f+Górna#narutowicza-0-0.2:b","from":270.1082565609911,"to":357.11207281168754,"at":17,"points":[[18.93,-456.32],[32.72,-468.21],[47.15,-481.55],[57.45,-492.83],[73.8,-513.87],[77.77896950289548,-519.898481811499]],"stops":[],"turns":[]},
+{"route":"Bernardyńska#bernardynska-0-0.6:1>Bernardyńska#bernardynska-0-0.9:0>Bernardyńska#krakowskie-2-0.6:b>Plac Wolności#krakowskie-2-0.1:f>Prezydenta Gabriela Narutowicza#krakowskie-1-0.2:b","from":844.3796581059605,"to":913.6823843305806,"at":103,"points":[[73.94,-268.58],[40.32,-293.89],[18.91,-310.7]],"stops":[],"turns":[],"arcs":[]}
 ],
 "nodes":[
-[772,125,0,24.84,-518.86],
-[779,126,0,81.16,-519.1],
-[780,126,357.11207281168754,77.78,-519.9]
+[765,124,0,24.84,-518.86],
+[772,125,0,81.16,-519.1],
+[773,125,357.11207281168754,77.78,-519.9]
 ],
 "edges":[
-[772,773,18.004866180048662,148,null],
-[779,780,44.63900910146094,357.11207281168754,null],
-[780,779,0.8685095143997231,3.4740380575988925,null]
+[765,766,18.004866180048662,148,null],
+[772,773,44.63900910146094,357.11207281168754,null],
+[773,772,0.8685095143997231,3.4740380575988925,null]
 ]}
