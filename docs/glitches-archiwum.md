@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
+- Ważność: S4 · Zasięg: lokalny
+- Opis: tools/orto/test/widths.test.ts „measures the city the same twice” pada lokalnie przy ortofoto w cache: tabela szerokości różni się od zatwierdzonej (249 a 310 dróg). W CI pomijany (skipIf(!cachedImage())), więc rozjazd jest niewidoczny. Bez związku z G-1743. Znalazł naprawiacz G-1743.
+- Status: naprawione (20.12, 1935 scalony); wcześniej: w PR (#1935, 20.12); wcześniej: w naprawie (20.12, kurator PRZYJĘTE Z UWAGAMI: changelog i powody HELD z ID glitchy; PR przy < 5); wcześniej: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: tools/orto
+
 ### G-1788 Patrol z tym samym id po zniknięciu wraku daje drugie −5 przy ponownym rozbiciu
 - Ważność: S4 · Zasięg: lokalny
 - Opis: ADR-0130 E6: wrak znika poza wzrokiem, patrol wraca z rozkładu z tym samym id i cały; jego ponowne rozbicie daje drugie −5. Odwrotnie przy wandalizmie: cywilne auto z tym samym id nie daje drugiego czynu (ryzyko w ADR-0130). Zgłosił autor E6.

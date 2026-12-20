@@ -5394,12 +5394,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Triage 20.12 (glitch-hunter, 293 klucze, 1485 próbek, main 344d8722): wszystkie grupy to błąd mapy, bez fałszywych trafień: G-1796 rysy (137), G-1797 kliny krawężnika (42), G-1798 pasy i kieszenie (114). Najwięcej kluczy niecala-1-2 (22) i nabrzeze-1-0 (20). Dane: $S/g1784-dom.json, g1784-feat3.json.
 
-### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
-- Ważność: S4 · Zasięg: lokalny
-- Opis: tools/orto/test/widths.test.ts „measures the city the same twice” pada lokalnie przy ortofoto w cache: tabela szerokości różni się od zatwierdzonej (249 a 310 dróg). W CI pomijany (skipIf(!cachedImage())), więc rozjazd jest niewidoczny. Bez związku z G-1743. Znalazł naprawiacz G-1743.
-- Status: w PR (#1935, 20.12); wcześniej: w naprawie (20.12, kurator PRZYJĘTE Z UWAGAMI: changelog i powody HELD z ID glitchy; PR przy < 5); wcześniej: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: tools/orto
-
 ### G-1789 rammedPolice liczy zderzenie po linii środków aut, nie po normalnej styku
 - Ważność: S4 · Zasięg: pościg, każde taranowanie patrolu
 - Opis: Weryfikacja G-1786 (sonda 46 scen, $S/v-g1786-out*.txt): (1) wjazd 30 km/h w bok tylnej połowy patrolu jadącego 40 km/h nie daje policeAssault (zbliżanie po linii środków 0,95–4,2 m/s, po normalnej 8,3 m/s), tak samo 50 na 60 km/h; (2) otarcie bokiem o stojący patrol (10°, 30 km/h, 1,45 m/s w bok) daje policeAssault i obławę poziomu 2. Było na main. Naprawa: rammedPolice bierze TrafficHit.own i speed (crashIsHers z ADR-0130 E6, PR #1932) po scaleniu #1932. Dolna strona progu zbliżania w police-ram.test.ts pokryta tylko przy 0,5×RAM_SPEED (mutacja ×0,6 przeżywa): przy naprawie test z obu stron.
