@@ -1,0 +1,115 @@
+{
+  "opis": "ADR-0134 etap 4: światła auta graczki, progi gaszenia kierunkowskazu i pedału hamulca z obu stron, strażniki",
+  "mutacje": [
+    {
+      "nazwa": "CANCEL_ARM x0,5",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "export const CANCEL_ARM = 0.12;",
+      "zamiana": "export const CANCEL_ARM = 0.06;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CANCEL_ARM x3",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "export const CANCEL_ARM = 0.12;",
+      "zamiana": "export const CANCEL_ARM = 0.36;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CANCEL_RELEASE x0,5",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "export const CANCEL_RELEASE = 0.04;",
+      "zamiana": "export const CANCEL_RELEASE = 0.02;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CANCEL_RELEASE x3",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "export const CANCEL_RELEASE = 0.04;",
+      "zamiana": "export const CANCEL_RELEASE = 0.12;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BRAKE_LIT x0,5",
+      "plik": "packages/app/src/presenters/car-lamps.ts",
+      "testy": [
+        "packages/app/test/car-lamps.test.ts"
+      ],
+      "tekst": "export const BRAKE_LIT = 0.05;",
+      "zamiana": "export const BRAKE_LIT = 0.025;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BRAKE_LIT x3",
+      "plik": "packages/app/src/presenters/car-lamps.ts",
+      "testy": [
+        "packages/app/test/car-lamps.test.ts"
+      ],
+      "tekst": "export const BRAKE_LIT = 0.05;",
+      "zamiana": "export const BRAKE_LIT = 0.15;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gaszenie bez uzbrojenia",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "else if (this.armed && toward < CANCEL_RELEASE) this.clear();",
+      "zamiana": "else if (toward < CANCEL_RELEASE) this.clear();",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strona skrętu odwrócona",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "const toward = this.side === -1 ? steer : -steer;",
+      "zamiana": "const toward = this.side === -1 ? -steer : steer;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "inne auto bez gaszenia",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "testy": [
+        "packages/engine/test/own-car-lamps.test.ts"
+      ],
+      "tekst": "if (car?.id !== this.car?.id) this.hand.clear();",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pedały w biegu wstecznym bez zamiany",
+      "plik": "packages/app/src/presenters/car-lamps.ts",
+      "testy": [
+        "packages/app/test/car-lamps.test.ts"
+      ],
+      "tekst": "const pedal = reversing ? car.controls.throttle : car.controls.brake;",
+      "zamiana": "const pedal = car.controls.brake;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stop graczki z ruchu",
+      "plik": "packages/engine/src/renderer/vehicle-views.ts",
+      "testy": [
+        "packages/engine/test/vehicle-own-lamps.test.ts"
+      ],
+      "tekst": "return this.own.rear(id, beam) ?? this.tails.rear(id, beam);",
+      "zamiana": "return this.tails.rear(id, beam);",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
