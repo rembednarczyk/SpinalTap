@@ -7,6 +7,7 @@ import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import { giveWayToSirens } from "./traffic-siren";
+import { roundWithin } from "./traffic-aside";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
@@ -655,18 +656,6 @@ const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehic
   return clearOfCars(ctx, y, back, st.half, speed, BRAKE, STOP_GAP, SIDE_MARGIN) && !watched(ctx, player, { x: back.x, y, z: back.z }, radius);
 };
 
-/**
- * Where a vehicle going round the player steps within `room`: the side away from them if it fits,
- * else the other side if that does, else as far as the room lets it on the side away (it does not
- * clear them, so it waits and sounds the horn).
- */
-const roundWithin = (room: readonly [number, number], away: number, other: number): number => {
-  const fits = (t: number) => t >= room[0] && t <= room[1] && Math.abs(t) <= MAX_ASIDE;
-  if (fits(away)) return away;
-  if (fits(other)) return other;
-  return Math.max(room[0], Math.min(room[1], away));
-};
-
 /** One step of one vehicle: its timetable, what is in its way, a shot, the player; then on along the lane. */
 const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player: Entity | null, shots: readonly Vec3[], time: TrafficTime): void => {
   const st = v.vehicle;
@@ -734,7 +723,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
     // Round the player on the side away from them, as far as it takes.
     const clear = st.half.w + BODY + PASS_ROOM;
     target = st.aside + (by >= 0 ? by - clear : by + clear);
-    if (room) target = roundWithin(room, target, st.aside + (by >= 0 ? by + clear : by - clear));
+    if (room) target = roundWithin(room, target, st.aside + (by >= 0 ? by + clear : by - clear), MAX_ASIDE);
     target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, target));
   } else if (pull) target = pull.aside;
   const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
