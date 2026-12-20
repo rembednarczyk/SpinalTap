@@ -5426,6 +5426,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone (20.12)
 - Pakiet właściciela: engine
 
+### G-1784 Kontrola fill-removed-on-green: 293 klucze długu (trawniki przecięte gołym paskiem)
+- Ważność: S4 · Zasięg: szeroki
+- Opis: Nowa kontrola skanu z G-1743 (goła próbka na zieleni z ortofoto w szczelinie do 3 m między dwoma trawnikami mapy) przyjęta na main z 297 kluczami (1544 próbki), po poprawce G-1743 zostaje 293; najwięcej w stare-miasto-1-1. Przyczyny inne niż brzeg strefy miejsca: pas krawężnika, inne cięcia reguły. Do triage po grupach jak G-1753..G-1763.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
+- Ważność: S4 · Zasięg: lokalny
+- Opis: tools/orto/test/widths.test.ts „measures the city the same twice” pada lokalnie przy ortofoto w cache: tabela szerokości różni się od zatwierdzonej (249 a 310 dróg). W CI pomijany (skipIf(!cachedImage())), więc rozjazd jest niewidoczny. Bez związku z G-1743. Znalazł naprawiacz G-1743.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: tools/orto
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

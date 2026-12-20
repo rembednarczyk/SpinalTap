@@ -439,6 +439,9 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
 
+## G-1743: kontrola skanu fill-removed-on-green, 297 kluczy przyjętych jako dług (20.12, tryb nocny)
+Nowa kontrola (goła próbka na zieleni z ortofoto w szczelinie do 3 m między trawnikami mapy) na mapie z main daje 297 kluczy; poprawka G-1743 zdejmuje 4, zostaje 293. Rekomendacja i wybór (tryb nocny, jak G-1772 lot-hugs-carriageway): przyjąć do bazy jako dług, nowe klucze jako glitch G-1784 do triage po grupach. Baza skanu dalej tylko spada.
+
 ## G-1776, drugie NIE PRZYJĘTE (progi z jednej strony): okno rzędu 66 m tylko za autem ruchu (20.12, tryb nocny)
 Runda 2 poprawki G-1776 dodała okno jednostek 66 m bez testu na stronę „za szeroko” (mutacja ×6 przechodziła), a okno działało też bez auta ruchu, więc wykraczało poza glitch. To drugie odrzucenie tej klasy (próg sprawdzony z jednej strony). Rekomendacja i wybór (tryb nocny): okno 66 m tylko, gdy rząd prowadzi auto ruchu, bez niego 33 m jak na main; testy na obie wersje progu i plik mutacji w repo. Przy okazji: G-1778 (rząd liczy radiowozy z każdego wezwania).
 
