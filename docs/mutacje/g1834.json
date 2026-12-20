@@ -1,0 +1,13 @@
+{
+  "opis": "G-1834 i G-1835: arkusz oddaje fokus otwierającemu (albo pierwszemu przyciskowi panelu, nigdy body), a nakładka modyfikacji bez treści nie bierze B",
+  "testy": ["packages/ui/test/sheet-focus.test.tsx", "packages/ui/test/pad-panels.test.tsx"],
+  "mutacje": [
+    { "nazwa": "bez oddania fokusu", "plik": "packages/ui/src/menus/use-back-key.ts", "tekst": "      returnFocus(opener);", "zamiana": "" },
+    { "nazwa": "bez zapasu: pierwszy przycisk panelu", "plik": "packages/ui/src/menus/use-back-key.ts", "tekst": "  else focusPanelStart();", "zamiana": "" },
+    { "nazwa": "body jako otwierający", "plik": "packages/ui/src/menus/use-back-key.ts", "tekst": " && opener !== document.body && ", "zamiana": " && " },
+    { "nazwa": "fokus gracza nadpisany", "plik": "packages/ui/src/menus/use-back-key.ts", "tekst": "  if (at && at !== document.body && at.isConnected) return;", "zamiana": "" },
+    { "nazwa": "otwierający czytany po autoFocus", "plik": "packages/ui/src/menus/use-back-key.ts", "tekst": "useState(() => document.activeElement)", "zamiana": "useState<Element | null>(() => null)" },
+    { "nazwa": "B także bez treści (hook)", "plik": "packages/ui/src/menus/use-back-key.ts", "tekst": "    if (!drawn) return;", "zamiana": "" },
+    { "nazwa": "B także bez treści (nakładka)", "plik": "packages/ui/src/inventory/mod-overlay.tsx", "tekst": "useBackKey(onClose, drawn);", "zamiana": "useBackKey(onClose);" }
+  ]
+}
