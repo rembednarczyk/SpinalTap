@@ -23,10 +23,10 @@
    "zamiana": "    assert [f['axle'][0] > 0 for f in found] == [True, False, True, False], found"
   },
   {
-   "nazwa": "ubrania: bufor indeksów oznaczony jako bufor wierzchołków",
+   "nazwa": "ubrania: rąbek tnie 5 cm niżej, niż każe przepis",
    "plik": "tools/garments/garment_extract.py",
-   "tekst": "            view['target'] = 34963",
-   "zamiana": "            view['target'] = 34962"
+   "tekst": "            p[1] = float(y)",
+   "zamiana": "            p[1] = float(y) - 0.05"
   },
   {
    "nazwa": "CI: krok samotestu zbliżeń usunięty z ci.yml",
