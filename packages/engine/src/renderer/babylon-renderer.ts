@@ -153,7 +153,7 @@ export class BabylonRenderer implements RenderPort {
   /** The residents of the city, drawn in bulk (ADR-0041). */
   private readonly crowd: CrowdViews;
   /** The street's traffic and parked cars on the city kit (ADR-0050). */
-  private readonly vehicles: VehicleViews;
+  readonly vehicles: VehicleViews;
   /** The drones over the street canyons, one shared mesh (ADR-0058 stage 7). */
   private readonly drones: DroneViews;
   /** The capsule room on Jezuicka, one mesh near it (ADR-0063 stage 3). */

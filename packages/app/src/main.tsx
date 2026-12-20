@@ -12,6 +12,7 @@ import { browserClock } from "./browser-clock";
 import { type DebugApi, createDebugApi } from "./debug-api";
 import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
+import { feedOwnCarLamps } from "./presenters/car-lamps";
 import { hoversHeard } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
@@ -248,6 +249,8 @@ const loop = new FixedStepLoop(browserClock, {
     // Each device's sensitivity is the adapter's (ADR-0072); the zoom and ADS slowdown stay here.
     // The assist's pull goes on after them, so it turns the view by the angle it means.
     session.step(input.aimAssist.apply(viewLook(frame, s, renderer.rig.lookScale), SIM_DT));
+    // The car she drives: its stops and reversing lamp off her pedal and gear, its indicators off the stalk (ADR-0134 stage 4).
+    feedOwnCarLamps(renderer.vehicles.own, session.sim, input.stalk.take());
   },
   render: (alpha) => {
     if (session.preparing !== loadingPainted) {
