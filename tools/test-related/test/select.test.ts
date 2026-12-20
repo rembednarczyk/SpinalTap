@@ -218,12 +218,16 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
       const emitter = selectRelated(dir, ["packages/sim/src/hits.ts"], at);
       expect(emitter.chosen).toEqual(["packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts", "packages/app/test/presenter.test.ts"]);
       expect(emitter.hubs).toContain("Shot (event)");
-      // A helper the emitter imports stands for the emitter's events, a step behind: rank 3, after its own tests.
-      writeFileSync(join(dir, "packages/sim/src/rules.ts"), "export const rule = 1;\n");
+      // A module the emitter alone imports stands for its events, after the walk's tests; one more sources share does not.
+      const rules = ["packages/sim/src/rules.ts"];
+      writeFileSync(join(dir, rules[0]), "export const rule = 1;\n");
       writeFileSync(join(dir, "packages/sim/test/rules.test.ts"), `import "../src/rules";`);
       writeFileSync(join(dir, "packages/sim/src/hits.ts"), `import "./rules";\n${files["packages/sim/src/hits.ts"]}`);
       git("add", ".");
-      expect(selectRelated(dir, ["packages/sim/src/rules.ts"], at).chosen).toEqual(["packages/sim/test/rules.test.ts", "packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts"]);
+      expect(selectRelated(dir, rules, at).chosen).toEqual(["packages/sim/test/rules.test.ts", "packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts"]);
+      writeFileSync(join(dir, "packages/app/src/rules-view.ts"), `import "../../sim/src/rules";`);
+      git("add", ".");
+      expect(selectRelated(dir, rules, at).chosen).not.toContain("packages/sim/test/watches-hit.test.ts");
     });
   });
 });
