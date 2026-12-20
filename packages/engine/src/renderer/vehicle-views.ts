@@ -128,14 +128,15 @@ export class VehicleViews {
 
   /**
    * Call once per frame (`dt` s on) before rendering; nothing is drawn before the kit has loaded. `settle` (the reference
-   * frame): the headlights switch at once, without their start.
+   * frame): the headlights switch at once, without their start. `stepped` (a game stepped by hand, ADR-0046): the cars
+   * move by the steps, not the frames' seconds, so the rear lamps read no speed (no stop, no reversing lamp), as `settle`.
    */
-  update(dt = 0, settle = false): void {
+  update(dt = 0, settle = false, stepped = false): void {
     const kit = this.deps.kit();
     if (!kit) return;
     const eye = this.deps.eye();
     // The rear lamps off the motion, the position lamps after last frame's dipped beam (its level is stepped below).
-    this.tails.step(settle ? null : dt);
+    this.tails.step(settle || stepped ? null : dt);
     this.driving.update(kit, eye, dt, (id) => this.tails.rear(id, this.headlights.levelOf(id)));
     this.parked.update(kit, eye, dt);
     this.smoke.update(dt, this.driving.damaged(eye));

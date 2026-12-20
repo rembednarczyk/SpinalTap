@@ -29,7 +29,7 @@ const along = (s: number): Transform => ({ position: { x: 0, y: 0, z: s }, yaw: 
 const FRAME = 1 / 60;
 
 /** One driving car (and a parked one beside it) at `daylight`, driven by `speedAt(t)` m/s for `seconds`. */
-const drive = (daylight: number, seconds: number, speedAt: (t: number) => number) => {
+const drive = (daylight: number, seconds: number, speedAt: (t: number) => number, stepped = false) => {
   const scene = new Scene(new NullEngine());
   const city = new CityKit(scene, new ToonMaterials(scene), null, kit, { labels: false });
   city.setProps(props);
@@ -42,7 +42,7 @@ const drive = (daylight: number, seconds: number, speedAt: (t: number) => number
   for (let t = 0; t < seconds; t += FRAME) {
     s += speedAt(t) * FRAME;
     views.move(1, along(s));
-    views.update(FRAME);
+    views.update(FRAME, false, stepped);
   }
   return scene;
 };
@@ -85,6 +85,8 @@ describe("the cars' rear lamps as drawn", () => {
     expect(only(tailAlphas(drive(0, 2.6, braking), "vehicles"))).toBe(1);
     // Stood still from 6 s on: held at 10 s.
     expect(only(tailAlphas(drive(1, 10, braking), "vehicles"))).toBe(1);
+    // In a game stepped by hand no speed is read: braking shows the position lamps alone (out by day).
+    expect(only(tailAlphas(drive(1, 2.6, braking, true), "vehicles"))).toBe(0);
     // Pulling away at 2 m/s² from 10 s: out by day.
     expect(only(tailAlphas(drive(1, 11.5, (t) => (t < 10 ? braking(t) : 2 * (t - 10))), "vehicles"))).toBe(0);
   });
