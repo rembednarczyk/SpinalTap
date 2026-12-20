@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1782 Bramka czasu testów jednostkowych porównuje czasy bez względu na model CPU runnera
+- Ważność: S3 · Zasięg: szeroki
+- Opis: PR #1923 (zmiana tylko engine): Unit test time padł, bo shardy trafiły na AMD EPYC 7763 (ok. 1,72× wolniej niż 9V45): suma +19%, kilkadziesiąt plików sim i tools +50..+124% wobec main 09e3a1e na szybszych runnerach. Ponowienie samego joba czasu czyta te same artefakty, więc nic nie zmienia. Poprawka: przeliczenie czasów przez współczynnik CPU z logu shardu (Unit shard N: … CPU, model) albo porównanie tylko z referencją na tym samym modelu.
+- Status: naprawione (20.12, 1927 scalony); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: tools
+
 ### G-1776 Radiowóz na sygnale stoi 5–6 s za autem, które zjechało mu w prawo na miejscu parkowania
 - Ważność: S3 · Zasięg: lokalny
 - Opis: Seed 3 testu police-siren: pod koniec drogi do wezwania auto 3002784 zjeżdża w prawo (aside 2,8) i staje z v=0 na Grafa s≈196 m, dokładnie tam, gdzie radiowóz parkuje; radiowóz czeka za nim ok. 6 s. Respond kończy się 0,6 s przed końcem okna 26 s. Naprawa skraca seed 3 o ok. 25% (G-1771). Znalazł naprawiacz G-1771.

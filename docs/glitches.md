@@ -5401,12 +5401,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
-### G-1782 Bramka czasu testów jednostkowych porównuje czasy bez względu na model CPU runnera
-- Ważność: S3 · Zasięg: szeroki
-- Opis: PR #1923 (zmiana tylko engine): Unit test time padł, bo shardy trafiły na AMD EPYC 7763 (ok. 1,72× wolniej niż 9V45): suma +19%, kilkadziesiąt plików sim i tools +50..+124% wobec main 09e3a1e na szybszych runnerach. Ponowienie samego joba czasu czyta te same artefakty, więc nic nie zmienia. Poprawka: przeliczenie czasów przez współczynnik CPU z logu shardu (Unit shard N: … CPU, model) albo porównanie tylko z referencją na tym samym modelu.
-- Status: potwierdzone (20.12)
-- Pakiet właściciela: tools
-
 ### G-1783 Test car-seat-model drive przy samym limicie czasu na main
 - Ważność: S3 · Zasięg: szeroki
 - Opis: packages/engine/test/car-seat-model.test.ts, test drive: mediana na main 14,1 s, na AMD EPYC 7763 19,1 s, w PR #1923 na 8370C 20,2 s przy limicie 20 s (ponad 75% limitu już na main). Bramka limitów zatrzymuje PR-y bez związku z silnikiem (#1923). Do przyspieszenia, bez podnoszenia limitu. Znalazł naprawiacz G-1782.
