@@ -5469,6 +5469,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Grupa z triage G-1784, 137 kluczy fill-removed-on-green (A1 ≤0,3 m: 92, A2 0,3–0,6 m: 45). cutByPieces (bare-cover.ts ok. 301) i uproszczenie FILL.simplify 0,1 m zostawiają szczelinę 0,05–0,6 m między kawałkami trawy (schodki na ukośnych brzegach). Przykłady: krakowskie-0-0 -160,-210; krakowskie-2-1 330,110; stare-miasto-1-1 710,40. Naprawa: dociąganie brzegów jak snapLawns (FILL.lawnSnap 1 m) także dla pary trawnik–trawnik, przeliczenie ground-plan. Plany 2D: $S/g1784-grp-A2.png, g1784-mont-*.png.
 - Status: potwierdzone (20.12)
 - Pakiet właściciela: tools/osm-import
+- 20.12 (z G-1798): kawałki szerokości jednej komórki na granicy kafli 36 m wypadają przez FILL.minArea i zostawiają szczeliny A1.
 
 ### G-1797 Gołe kliny na końcach trawników w paśmie krawężnika
 - Ważność: S4 · Zasięg: średni (Niecała 17, nabrzeże 7)
@@ -5479,8 +5480,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1798 Wąskie pasy i kieszenie zieleni między trawnikami odrzucane przez dropLoose
 - Ważność: S4 · Zasięg: szeroki (podzamcze 34, podwale 22, Niecała 22)
 - Opis: Grupa z triage G-1784, 114 kluczy (C1 kieszenie i pasy 105, C2 przy chodniku lub schodach 6, C3 przy ścianie 3). dropLoose (bare-cover.ts:451, FILL.looseWidth 6, looseArea 20) odrzuca region zieleni węższy niż 6 m albo mniejszy niż 20 m², choć to szczelina ≤3 m między trawnikami mapy, a ortofoto pokazuje trawę; lawnStrips (bare-strips.ts:105) łata tylko pasy przy chodniku i jezdni. Przykłady: krakowskie-0-0 -150,-160; podzamcze-1-1 870,530; podwale-0-1 830,40. Naprawa: lawnStrips o przypadek trawnik–trawnik ≤3 m z zielenią po obu stronach (zdejmie też część A2). Plany: $S/g1784-grp-pocket.png, g1784-grp-walk.png.
-- Status: potwierdzone (20.12)
+- Status: częściowo (20.12): lawnGaps w snapLawns kładzie trawnik w szczelinach do 3 m, z 114 kluczy grupy C zeszły 3 (fill-removed-on-green 293→285, ground-strip-gap 2212→2209); gałąź worktree-agent-a9bd6b9860072271a do przeglądu kuratora; wcześniej: w naprawie; wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: tools/osm-import
+- 20.12: reszta grupy C to kieszenie zieleni przy gołym asfalcie lub bruku; ich zamknięcie daje węższe gołe pasy (ground-strip-gap) albo plamki (fill-gap): potrzebna decyzja, co z takim pasem. Klin niecala-0-2 -130,730 to grupa B (keepKerbs, nie dropLoose). Przykłady krakowskie-0-0 -150,-160, podzamcze-1-1 870,530, podwale-0-1 830,40 stykają się z asfaltem, brukiem albo ścianą. Raport $S/g1798-raport.md.
 
 ### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
 - Ważność: S4 · Zasięg: lokalny
@@ -5525,6 +5527,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko poprawki G-1799 (g1799b-raport.md): gapAhead w packages/sim/src/world/police-driver.ts dla auta odejmuje o.w zamiast o.l, więc stojący radiowóz jest zatrzymany przez auto w odległości do ok. 14,75 m. Kod sprzed G-1799.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
+
+### G-1806 Generator mapy na main daje 2 klucze fill-removed-on-green spoza bazy (niecala-0-2 -180,630 i -190,630)
+- Ważność: S3 · Zasięg: mapa Niecałej, zgodność tablic z generatorem
+- Opis: Znalezisko G-1798: przeliczenie generatorem z origin/main daje 2 klucze fill-removed-on-green (niecala-0-2 -180,630 i -190,630), których nie ma w zatwierdzonej bazie: tablice mapy i generator się rozjechały. Sprawdzić map:przelicz na czystym main i która zmiana (G-1743, #1929?) to wprowadziła.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: osm-import
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
