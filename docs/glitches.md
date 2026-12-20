@@ -5402,6 +5402,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: engine
 
+### G-1780 Kierunkowskaz bez wyprzedzenia przy wjeździe gościa na pierścień i przy zawinięciu pierścienia
+- Ważność: S4 · Zasięg: szeroki
+- Opis: ADR-0134 E3: routeSignal nie patrzy za koniec pasa, więc gość na pasie then wjeżdżający na pierścień (Bajkowskiego ×2, alchemia-p1:out) zapala sygnał dopiero na łuku w s=0; tak samo przy zawinięciu pierścienia i w 3 miejscach, gdzie łuk na wprost krótszy niż 30 m zasłania skręt za nim. Sygnał spóźniony, nie mylny. Znalazł weryfikator E3.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1781 Dwa łuki trasy ruchu o skręcie 0,49 rad tuż pod progiem kierunkowskazu
+- Ważność: S4 · Zasięg: lokalny
+- Opis: ADR-0134 E3: SIGNAL_TURN 0,5 rad; dwa łuki w danych Lublina mają 0,49 rad i nie dają sygnału. Sprawdzić, czy to skręty w przecznicę (wtedy sygnał powinien być). Znalazł weryfikator E3.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
