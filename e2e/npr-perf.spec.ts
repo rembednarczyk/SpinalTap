@@ -255,9 +255,13 @@ test.describe("the market on Plac Litewski by day, one game", () => {
 /**
  * ADR-0134 stage 1: the street's cars at night with their dipped beams on (after PodRcr's headlights: a soft cone from each
  * lamp, a pool of light on the road ahead, a glare on the glass looking at the camera). Aleja Tysiąclecia on Podzamcze at
- * 22:00, the game frozen on the simulation's clock; the camera ahead of the moving car with the most cars round it, to its
- * side, looking back at it. The frame's draw calls and time go to the report (no budget of its own).
+ * 22:00:03, the game frozen on the simulation's clock: one car named by its lane and index (`NIGHT_CAR`), which the
+ * timetable puts 11 m from the player, and the camera 16 m ahead of it, to its side, looking back at it. Nothing in the
+ * frame comes of how the traffic drove before (#1894: the car with the most cars round it after three minutes of driving
+ * was a different car whenever the traffic changed). The frame's draw calls and time go to the report (no budget of its own).
  */
+const NIGHT_CAR = { lane: "Aleja Tysiąclecia#podzamcze-0-0.5:0>Aleja Unii Lubelskiej#podzamcze-2-0.3:0", index: 7, x: 806.15, z: 333.81 };
+
 test.describe("the cars' headlights at night, one game", () => {
   let page: Page;
   test.beforeAll(async ({ browser }, info) => {
@@ -269,44 +273,43 @@ test.describe("the cars' headlights at night, one game", () => {
   });
 
   test("the avenue's traffic at night matches the approved snapshot", async () => {
-    const shot = await page.evaluate(async () => {
+    const shot = await page.evaluate(async (named) => {
       const s = window.__seki!;
       const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
-      const frames = async (n: number) => {
-        const from = s.frames!();
-        while (s.frames!() < from + n) await frame();
-      };
       s.simClock!(true);
       await s.tilesAt(795, 339);
       s.teleport(795, 339, -Math.PI / 2);
       s.step(5);
-      // 22:00:00 to the second, the world rebuilt as a load would: the steps the game ran in real time before the freeze
-      // (their number depends on the machine) left the clock some seconds past the minute, which the wait command (whole
-      // minutes) kept, and the timetables' traffic stood elsewhere in CI than here (#1894: 0.23 of the frame).
-      s.jump({ clock: { seconds: 22 * 3600 } });
-      // The traffic comes in round the player and drives a while. No frame between the steps (some 2 s each under
-      // SwiftShader): a car new to the view comes in with its beam settled (G-1684), and in a game stepped by hand the
-      // city's detail round the camera builds in one frame (`MapCity.stepped`).
-      for (let i = 0; i < 6; i++) s.step(30);
-      const moving = s.cars().filter((c) => c.speed > 2);
-      const near = (c: (typeof moving)[number]) => s.cars().filter((o) => Math.hypot(o.x - c.x, o.z - c.z) < 40).length;
-      const car = moving.sort((a, b) => near(b) - near(a) || a.x - b.x)[0];
-      if (!car) return null;
+      // 22:00 on the second: the game ran some steps in real time before the freeze (as many as the machine managed, a
+      // second of game time each), and the wait command moves the clock by whole minutes. Stepped to the next minute first,
+      // the wait lands on 22:00:00, and it puts every car of the timetables back where its timetable says (`RESYNC`).
+      const minute = s.state().clock;
+      for (let i = 0; i <= 60 && s.state().clock === minute; i++) s.step(1);
+      const [h, m] = s.state().clock.split(":").map(Number) as [number, number];
+      s.wait((22 * 60 - (h * 60 + m) + 1440) % 1440);
+      s.step(3);
+      const car = s.cars().find((c) => c.lane === named.lane && c.index === named.index);
+      if (!car) return { error: `no car ${named.index} of ${named.lane} at ${s.state().clock}` };
+      if (Math.hypot(car.x - named.x, car.z - named.z) > 1) return { error: `the car at (${car.x}, ${car.z}), not (${named.x}, ${named.z}): its timetable changed, name another` };
       const [fx, fz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
       s.view({ x: car.x + fx * 16 + fz * 3, y: car.y + 3.2, z: car.z + fz * 16 - fx * 3 }, { x: car.x + fx * 4, y: car.y + 0.6, z: car.z + fz * 4 });
+      // No frame between the steps (some 2 s each under SwiftShader): in a game stepped by hand the city's detail round the
+      // camera builds in one frame (`MapCity.stepped`), and a car new to the view comes in with its beam settled (G-1684).
+      // The frame's cost on this machine (SwiftShader: the rasteriser runs on the CPU, so the beams' fill shows) is the last
+      // one's, the frame the shot reads: no frame more, as each took 6-13 s in CI (#1894), where the test has 90 s.
       const from = s.frames!();
-      while (!(s.frames!() > from && s.citySettled())) await frame();
-      // The frame's cost on this machine (SwiftShader: the rasteriser runs on the CPU, so the beams' fill shows), over the
-      // two frames before the shot: 20 more after it took some 30 s of the 90 and ran the test out of time in CI.
-      const t0 = performance.now();
-      await frames(2);
-      const frameMs = Math.round(((performance.now() - t0) / 2) * 10) / 10;
-      return { png: s.capture!(), perf: s.perf(), cars: moving.length, frameMs };
-    });
-    expect(shot).not.toBeNull();
-    record("noc-ruch", { ...shot!.perf, cars: shot!.cars, frameMs: shot!.frameMs });
-    expect(shot!.perf.byName["vehicle-beams"] ?? 0, "the beams drawn").toBeGreaterThan(0);
-    expect(Buffer.from(shot!.png.slice(shot!.png.indexOf(",") + 1), "base64")).toMatchSnapshot("noc-reflektory.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+      let [t0, frameMs] = [performance.now(), 0];
+      while (!(s.frames!() > from && s.citySettled())) {
+        const at = s.frames!();
+        while (s.frames!() === at) await frame();
+        [frameMs, t0] = [Math.round((performance.now() - t0) * 10) / 10, performance.now()];
+      }
+      return { png: s.capture!(), perf: s.perf(), cars: s.cars().length, frames: s.frames!() - from, frameMs };
+    }, NIGHT_CAR);
+    if ("error" in shot) throw new Error(shot.error);
+    record("noc-ruch", { ...shot.perf, cars: shot.cars, frames: shot.frames, frameMs: shot.frameMs });
+    expect(shot.perf.byName["vehicle-beams"] ?? 0, "the beams drawn").toBeGreaterThan(0);
+    expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("noc-reflektory.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
   });
 });
 
@@ -322,4 +325,6 @@ test("a phone (low quality, 800x370) on the deptak stays within the perf budget"
   await tppAt(page, { x: 270, z: -81, yaw: Math.PI / 2, walk: 60 }, "/?seed=3&models=off&quality=low&touch");
   within("phone-low", await sampleNow(page));
 });
+
+
 
