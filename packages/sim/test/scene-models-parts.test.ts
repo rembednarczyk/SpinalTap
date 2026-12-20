@@ -5,7 +5,7 @@ import { ROOM_DETAILS } from "../src/content/room-detail-scenery";
 import { groundY, surfaceY } from "../src/content/lublin/terrain";
 import { edgeDistance, type Prism } from "../src/world/prism";
 import { type Part, partsOf, touching } from "./scene-model-parts";
-import { type ModelMesh, keyOf, modelMeshes, placer, prismsOf, solidsNear } from "./scene-models";
+import { type ModelMesh, keyOf, modelMeshes, placer, solidPrismsNear } from "./scene-models";
 import { PART_DEBT } from "./scene-models-parts-debt";
 
 /*
@@ -113,13 +113,18 @@ const footPoints = (part: Part, { positions: p, indices }: ModelMesh, placed: Fl
   // From `a` along `b - a` by `u` and `c - a` by `w`.
   const go = (a: V3, b: V3, c: V3, u: number, w: number) => visit(a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * w, a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * w, a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * w);
   for (const v of part.vertices) if (foot(v)) visit(...at(v));
+  // An edge two triangles share is read once, from its lower vertex.
+  const read = new Set<number>();
   for (const t of part.triangles) {
-    const on = [indices[t]!, indices[t + 1]!, indices[t + 2]!].filter(foot).map(at);
-    if (on.length < 2) continue;
-    for (let e = 0; e < on.length; e++) {
-      const [a, b] = [on[e]!, on[(e + 1) % on.length]!];
+    const ids = [indices[t]!, indices[t + 1]!, indices[t + 2]!].filter(foot);
+    if (ids.length < 2) continue;
+    for (let e = 0; e < ids.length; e++) {
+      const [u, w] = [Math.min(ids[e]!, ids[(e + 1) % ids.length]!), Math.max(ids[e]!, ids[(e + 1) % ids.length]!)];
+      if (read.has(u * 1e7 + w) || (read.add(u * 1e7 + w), false)) continue;
+      const [a, b] = [at(u), at(w)];
       for (let k = 1, n = steps(a, b); k < n; k++) go(a, b, a, k / n, 0);
     }
+    const on = ids.map(at);
     if (on.length < 3) continue;
     // Its inside on a grid along its two edges from the shortest's end, `STEP` apart along each: a sliver (a long tray's
     // side) read along its length only.
@@ -136,9 +141,7 @@ const standing = (i: StreetPropItem, { mesh, parts, names, touch }: Model) => {
   const place = placer(i);
   const p = mesh.positions;
   const reach = Math.max(...parts.map((q) => Math.hypot(Math.max(-q.box[0], q.box[3]), Math.max(-q.box[2], q.box[5])))) + 0.5;
-  const prisms = solidsNear(i.x, i.z)
-    .flatMap(prismsOf)
-    .filter((q) => edgeDistance(q, i.x, i.z) < reach);
+  const prisms = solidPrismsNear(i.x, i.z).filter((q) => edgeDistance(q, i.x, i.z) < reach);
   const placed = new Float64Array(p.length);
   for (let v = 0; v < p.length / 3; v++) {
     const { x, y, z } = place(p[3 * v]!, p[3 * v + 1]!, p[3 * v + 2]!);

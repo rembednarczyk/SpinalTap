@@ -5,7 +5,7 @@ import { onDrawnPaving } from "../src/content/laid-detail";
 import { turnLocal } from "../src/content/lublin/furniture";
 import { laidPlane, surfaceY } from "../src/content/lublin/terrain";
 import { WORLD_CHUNKS, distanceToRect } from "../src/content/world-map";
-import { makePrism, prismsAt } from "../src/world/prism";
+import { type Prism, makePrism, prismsAt } from "../src/world/prism";
 
 /** The scenes' room-detail models read off the files the renderer draws (`scene-models-paving`, `scene-models-parts`). */
 
@@ -73,6 +73,17 @@ export const solidsNear = (x: number, z: number): StaticProp[] =>
   WORLD_CHUNKS.filter((c) => distanceToRect(x, z, c.bounds) <= 32)
     .flatMap((c) => [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])])
     .filter((p) => p.solid);
+
+/** Each chunk's solids' prisms, made once for the tests that read them round every model (`solidPrismsNear`). */
+const CHUNK_PRISMS = new Map<(typeof WORLD_CHUNKS)[number], Prism[]>();
+
+/** The prisms of the solids near (x, z): `solidsNear`'s, in its order, each chunk's made once and kept. */
+export const solidPrismsNear = (x: number, z: number): Prism[] =>
+  WORLD_CHUNKS.filter((c) => distanceToRect(x, z, c.bounds) <= 32).flatMap((c) => {
+    let prisms = CHUNK_PRISMS.get(c);
+    if (!prisms) CHUNK_PRISMS.set(c, (prisms = [...c.props, ...(c.street ?? []), ...(c.rooms ?? [])].filter((p) => p.solid).flatMap(prismsOf)));
+    return prisms;
+  });
 
 /**
  * A model's vertex where the renderer places it (`roomDetailXform`, `bakeRoomDetail`): turned by its yaw, sheared along

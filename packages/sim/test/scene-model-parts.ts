@@ -140,13 +140,36 @@ const boxOf = (...ps: V3[]): Box => [
   Math.max(...ps.map((q) => q[2])),
 ];
 
+/** Each part's edges and triangles with their boxes, made once: `touching` reads them for every pair of parts. */
+const EDGES = new WeakMap<Part, readonly { e: V3; f: V3; box: Box }[]>();
+const TRIANGLES = new WeakMap<Part, readonly { x: V3; y: V3; z: V3; box: Box }[]>();
+const pointAt = ({ positions: p }: ModelMesh, v: number): V3 => [p[3 * v]!, p[3 * v + 1]!, p[3 * v + 2]!];
+
 /** A part's edges near a box, each with its own box. */
-const edgesNear = ({ positions: p, indices }: ModelMesh, part: Part, box: Box, reach: number) => {
-  const at = (v: number): V3 => [p[3 * v]!, p[3 * v + 1]!, p[3 * v + 2]!];
-  return part.triangles
-    .flatMap((t) => [0, 1, 2].map((e) => [at(indices[t + e]!), at(indices[t + ((e + 1) % 3)]!)] as const))
-    .map(([e, f]) => ({ e, f, box: boxOf(e, f) }))
-    .filter((s) => boxesMeet(s.box, box, reach));
+const edgesNear = (mesh: ModelMesh, part: Part, box: Box, reach: number) => {
+  let all = EDGES.get(part);
+  if (!all) {
+    const at = (v: number) => pointAt(mesh, v);
+    all = part.triangles
+      .flatMap((t) => [0, 1, 2].map((e) => [at(mesh.indices[t + e]!), at(mesh.indices[t + ((e + 1) % 3)]!)] as const))
+      .map(([e, f]) => ({ e, f, box: boxOf(e, f) }));
+    EDGES.set(part, all);
+  }
+  return all.filter((s) => boxesMeet(s.box, box, reach));
+};
+
+/** A part's triangles, each with its box. */
+const trianglesOf = (mesh: ModelMesh, part: Part) => {
+  let all = TRIANGLES.get(part);
+  if (!all) {
+    const at = (v: number) => pointAt(mesh, v);
+    all = part.triangles.map((t) => {
+      const [x, y, z] = [at(mesh.indices[t]!), at(mesh.indices[t + 1]!), at(mesh.indices[t + 2]!)];
+      return { x, y, z, box: boxOf(x, y, z) };
+    });
+    TRIANGLES.set(part, all);
+  }
+  return all;
 };
 
 /**
@@ -154,15 +177,11 @@ const edgesNear = ({ positions: p, indices }: ModelMesh, part: Part, box: Box, r
  * one of `b`'s (two boxes crossed face to face) or through a triangle of `b` (a post through a slab).
  */
 const reaches = (mesh: ModelMesh, a: Part, b: Part, reach: number): boolean => {
-  const { positions: p, indices } = mesh;
-  const at = (v: number): V3 => [p[3 * v]!, p[3 * v + 1]!, p[3 * v + 2]!];
-  const near = a.vertices.map(at).filter((q) => boxesMeet([...q, ...q], b.box, reach));
+  const near = a.vertices.map((v) => pointAt(mesh, v)).filter((q) => boxesMeet([...q, ...q], b.box, reach));
   const edges = edgesNear(mesh, a, b.box, reach);
   const theirs = edgesNear(mesh, b, a.box, reach);
   if (theirs.some(({ e, f, box }) => edges.some((s) => boxesMeet(s.box, box, reach) && segmentDistance2(e, f, s.e, s.f) <= reach * reach))) return true;
-  return b.triangles.some((t) => {
-    const [x, y, z] = [at(indices[t]!), at(indices[t + 1]!), at(indices[t + 2]!)];
-    const box = boxOf(x, y, z);
+  return trianglesOf(mesh, b).some(({ x, y, z, box }) => {
     if (near.some((q) => boxesMeet([...q, ...q], box, reach) && triangleDistance2(q, x, y, z) <= reach * reach)) return true;
     return edges.some((s) => boxesMeet(s.box, box, 0) && crosses(s.e, s.f, x, y, z));
   });
