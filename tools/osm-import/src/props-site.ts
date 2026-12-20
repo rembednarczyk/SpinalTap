@@ -249,14 +249,17 @@ export class Site {
     return this.bins.some(p.x, p.z, p.x, p.z, (s) => s.steps === true && pointInRing(p, s.ring));
   }
 
-  /** Unit vector from the nearest building wall within `reach` metres out to p (a wall lantern's arm), or null. */
-  awayFromWall(p: Pt, reach = 2): Pt | null {
-    let best: Pt | null = null;
+  /**
+   * Unit vector from the nearest building wall within `reach` metres out to p (a wall lantern's arm), or null; `d` is
+   * how far that wall is. With `surface` "road", from the nearest edge of the road ground (the kerb, ADR-0094 stage 5).
+   */
+  awayFromWall(p: Pt, reach = 2, surface: "building" | "road" = "building"): (Pt & { readonly d: number }) | null {
+    let best: (Pt & { readonly d: number }) | null = null;
     let bestD = reach;
     // Cell by cell, each building once (`some`: the order the nearest of equals is picked in); a
     // building whose box misses the square of `reach` round p has no wall within it.
     this.bins.some(p.x - reach, p.z - reach, p.x + reach, p.z + reach, (s) => {
-      if (s.surface !== "building") return false;
+      if (s.surface !== surface) return false;
       s.ring.forEach((a, k) => {
         const b = s.ring[(k + 1) % s.ring.length]!;
         const dx = b.x - a.x;
@@ -266,7 +269,7 @@ export class Site {
         const d = Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t);
         if (d < bestD && d > 1e-6) {
           bestD = d;
-          best = { x: (p.x - a.x - dx * t) / d, z: (p.z - a.z - dz * t) / d };
+          best = { x: (p.x - a.x - dx * t) / d, z: (p.z - a.z - dz * t) / d, d };
         }
       });
       return false;
