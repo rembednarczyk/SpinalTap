@@ -1,5 +1,6 @@
 import type { Transform } from "@seki/core";
-import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, type Vector3, VertexBuffer } from "../babylon";
+import { type GlowLayer, type Mesh, MeshClass, MultiMaterial, type Plane, type Scene, type ShaderMaterial, SubMesh, type Vector3, VertexBuffer } from "../babylon";
+import { GLASS_TINT_KIND } from "./vehicle-glass";
 import { rampPitch } from "./alchemia/parking-traffic";
 import type { BeaconLamp } from "./vehicle-hover-fx";
 import type { VehicleTemplate } from "./vehicle-models";
@@ -84,16 +85,23 @@ export interface PoolMember {
  * close-up can wear its own texture (`VehicleTemplate.skin`, user's notes of 21.11): one more draw
  * call while a close-up is shown, none otherwise. Each place is laid out once for the close-up's
  * topology; a vehicle takes a place, is written into it every frame it moves, and gives it back
- * folded.
+ * folded. A close-up with panes (`VehicleTemplate.glass`, ADR-0131 stage 3b) has them drawn in a sub-mesh of their
+ * own on the scene's glass (`vehicle-glass.ts`): the pool's indices every place's body first, then every place's
+ * panes, two sub-meshes over the same vertices (one more draw call, after the opaque pass), the panes' tint per place.
  */
 export class CloseUpPool<M extends PoolMember> {
   private mesh: Mesh | null = null;
   private positions = new Float32Array(0);
   private normals = new Float32Array(0);
   private colors = new Float32Array(0);
+  /** Each vertex's glass tint (`GLASS_TINT_KIND`), with panes; and the tint each place was last written with (null: its file's). */
+  private tints: Float32Array | null = null;
+  private readonly tinted: (number | null | undefined)[] = [];
+  private multi: MultiMaterial | null = null;
   private owners: (M | null)[] = [];
   private verts = 0;
   private painted = false;
+  private retinted = false;
   private wrote = false;
 
   constructor(
@@ -119,8 +127,11 @@ export class CloseUpPool<M extends PoolMember> {
     return this.owners.entries();
   }
 
-  /** Lays the pool out for `places` close-ups of `high` on `material`; none with no close-up. Every place is given back. */
-  layout(high: VehicleTemplate | null, places: number, material: ShaderMaterial): void {
+  /**
+   * Lays the pool out for `places` close-ups of `high` on `material`, their panes on `glass` (a sub-mesh of their own)
+   * when it has some and a glass is given; none with no close-up. Every place is given back.
+   */
+  layout(high: VehicleTemplate | null, places: number, material: ShaderMaterial, glass: ShaderMaterial | null = null): void {
     for (const m of this.owners) if (m) m.slot = -1;
     const count = high ? places : 0;
     this.owners = Array.from({ length: count }, () => null);
@@ -134,21 +145,38 @@ export class CloseUpPool<M extends PoolMember> {
     this.normals = new Float32Array(total * 3);
     this.colors = new Float32Array(total * 4);
     const uvs = new Float32Array(total * 2);
+    const panes = glass ? high.glass : undefined;
+    const [first, inPanes] = panes?.range ?? [0, 0];
+    const body = count * (high.indices.length - inPanes);
     const indices = new Uint32Array(count * high.indices.length);
     let k = 0;
+    let g = body;
     for (let slot = 0; slot < count; slot++) {
       const at = slot * this.verts;
       uvs.set(high.uvs, at * 2);
       this.colors.set(high.colors, at * 4);
-      for (const i of high.indices) indices[k++] = i + at;
+      high.indices.forEach((i, j) => {
+        if (j >= first && j < first + inPanes) indices[g++] = i + at;
+        else indices[k++] = i + at;
+      });
     }
     const mesh = this.mesh ?? this.createMesh();
-    mesh.material = material;
+    this.tints = panes ? new Float32Array(total) : null;
+    this.tinted.length = 0;
+    mesh.material = glass && panes ? this.multiOf(material, glass) : material;
     mesh.setVerticesData(VertexBuffer.PositionKind, this.positions, true, 3);
     mesh.setVerticesData(VertexBuffer.NormalKind, this.normals, true, 3);
     mesh.setVerticesData(VertexBuffer.UVKind, uvs, false, 2);
     mesh.setVerticesData(VertexBuffer.ColorKind, this.colors, true, 4);
+    if (this.tints) mesh.setVerticesData(GLASS_TINT_KIND, this.tints, true, 1);
+    else if (mesh.isVerticesDataPresent(GLASS_TINT_KIND)) mesh.removeVerticesData(GLASS_TINT_KIND);
     mesh.setIndices(indices, total);
+    // `setIndices` leaves the mesh one sub-mesh over all its indices: the panes' made again after each.
+    if (this.tints) {
+      mesh.subMeshes = [];
+      new SubMesh(0, 0, total, 0, body, mesh);
+      new SubMesh(1, 0, total, body, indices.length - body, mesh);
+    }
     mesh.setEnabled(false);
   }
 
@@ -158,6 +186,7 @@ export class CloseUpPool<M extends PoolMember> {
     if (slot < 0 || high.vertexCount !== this.verts) return false;
     this.owners[slot] = m;
     m.slot = slot;
+    this.tinted[slot] = undefined;
     this.colors.set(high.colors, slot * this.verts * 4);
     this.painted = true;
     return true;
@@ -173,10 +202,28 @@ export class CloseUpPool<M extends PoolMember> {
     this.wrote = true;
   }
 
-  /** Writes the close-up `high` of the holder of `slot` where its transform puts it. */
-  place(slot: number, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null, backwards = false): void {
+  /**
+   * Writes the close-up `high` of the holder of `slot` where its transform puts it, its panes' tint `tint` (null: its
+   * file's, 0.25 ahead of the B-pillar and 0.65 behind it; a driving car other than hers all at `DRIVING_TINT`).
+   */
+  place(slot: number, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null, backwards = false, tint: number | null = null): void {
     placeTemplate(high, this.positions, this.normals, slot * this.verts, tr, dark, backwards);
     this.wrote = true;
+    const tints = this.tints;
+    const own = high.glass?.tint;
+    if (!tints || !own || this.tinted[slot] === tint) return;
+    this.tinted[slot] = tint;
+    const at = slot * this.verts;
+    for (let i = 0; i < this.verts; i++) {
+      const t = own[i] ?? 0;
+      tints[at + i] = t > 0 ? (tint ?? t) : 0;
+    }
+    this.retinted = true;
+  }
+
+  /** The glass tint of each vertex of the pool (tests): null with no panes drawn. */
+  get glassTints(): Float32Array | null {
+    return this.tints;
   }
 
   /** The rear lamps' glass of the close-up `high` of `slot` at `level` (ADR-0134 stage 2): its colours sent with the next upload when it changed. */
@@ -198,9 +245,11 @@ export class CloseUpPool<M extends PoolMember> {
     mesh.updateVerticesData(VertexBuffer.PositionKind, this.positions, false, false);
     mesh.updateVerticesData(VertexBuffer.NormalKind, this.normals, false, false);
     if (this.painted) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
+    if (this.retinted && this.tints) mesh.updateVerticesData(GLASS_TINT_KIND, this.tints, false, false);
     mesh.buildBoundingInfo(min, max);
     this.wrote = false;
     this.painted = false;
+    this.retinted = false;
   }
 
   /** True while the pool's mesh is drawn (stats). */
@@ -226,8 +275,19 @@ export class CloseUpPool<M extends PoolMember> {
     this.positions = new Float32Array(0);
     this.normals = new Float32Array(0);
     this.colors = new Float32Array(0);
+    this.tints = null;
     this.mesh?.dispose(false, false);
     this.mesh = null;
+    this.multi?.dispose(false, false, false);
+    this.multi = null;
+  }
+
+  /** The pool's two materials, its body's and the glass, as one (its sub-meshes' 0 and 1), kept while the pool is. */
+  private multiOf(material: ShaderMaterial, glass: ShaderMaterial): MultiMaterial {
+    const multi = this.multi ?? new MultiMaterial(`${this.name}-multi`, this.scene);
+    multi.subMaterials = [material, glass];
+    this.multi = multi;
+    return multi;
   }
 
   private createMesh(): Mesh {
