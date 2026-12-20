@@ -57,11 +57,12 @@ export const ROW_ALONG = 0.7;
 /** The row's places: the last `PARK_GAP · MAX_UNITS` of its way, where a car of the traffic standing heads the row (G-1776). */
 export const ROW_REACH = PARK_GAP * MAX_UNITS;
 /**
- * The places of the row's cars: from the car of the traffic heading it as far back again (G-1776). The first parked
+ * The places of the row's cars headed by a car of the traffic: from it as far back again (G-1776). The first parked
  * `PARK_GAP` behind a car standing `ROW_REACH` short of the end stands further back than the end's `ROW_REACH`, and the next,
- * not seeing it there, made for the same place, stood 6 m behind it short of its own and was stuck.
+ * not seeing it there, made for the same place, stood 6 m behind it short of its own and was stuck. With none heading it,
+ * the end's `ROW_REACH`: a unit parked further back stands at a place of its own.
  */
-const UNITS_REACH = 2 * ROW_REACH;
+const LED_REACH = 2 * ROW_REACH;
 
 /** A car of the traffic where it stands, which way it heads and how fast it drives (m/s). */
 export interface RowCar {
@@ -89,12 +90,13 @@ export const rowPlace = (path: LanePath, along: number, units: readonly { x: num
     if (yaw !== undefined && Math.sin(yaw) * on.tx + Math.cos(yaw) * on.tz < ROW_ALONG) return null;
     return a > along && path.length - a <= reach && Math.hypot(on.x - x, on.z - z) <= LINE_SIDE ? a : null;
   };
-  for (const p of units) {
-    const a = inRow(p.x, p.z, UNITS_REACH);
-    if (a !== null) at = Math.min(at, a - PARK_GAP);
-  }
   for (const c of cars) {
     const a = c.v > 0 ? null : inRow(c.x, c.z, ROW_REACH, c.yaw);
+    if (a !== null) at = Math.min(at, a - PARK_GAP);
+  }
+  const reach = at === Infinity ? ROW_REACH : LED_REACH;
+  for (const p of units) {
+    const a = inRow(p.x, p.z, reach);
     if (a !== null) at = Math.min(at, a - PARK_GAP);
   }
   // Off the crossings and the corners: there the traffic stood before it for good (v1742c).

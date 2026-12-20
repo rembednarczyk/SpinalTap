@@ -71,12 +71,21 @@ describe("a car of the traffic standing in the row's places heads it as one park
     expect(rowPlace(north(), 100, [], [car(160)])).toBe(Infinity);
   });
 
-  it("the row behind it, a unit each PARK_GAP further back, with the car there or gone: none made for a place taken", () => {
+  it("the row behind it, a unit each PARK_GAP further back: none made for a place taken", () => {
     // The first parks 41 m short of the end, past the end's 33 m: the next saw no one there and made for the same place.
     const first = rowPlace(north(), 100, [], [car(170)]);
     const second = rowPlace(north(), 100, [unit(first)], [car(170)]);
     const third = rowPlace(north(), 100, [unit(first), unit(second)], [car(170)]);
     expect([first, second, third]).toEqual([159, 148, 137]);
-    expect(rowPlace(north(), 100, [unit(first)], [])).toBe(148);
+  });
+
+  it("headed by a car of the traffic, the units within 66 m of the end are in the row; with none, within 33 m", () => {
+    // Headed by the car 30 m short: one 66 m short of the end is in the row, one 68 m short is not.
+    expect(rowPlace(north(), 100, [unit(134)], [car(170)])).toBe(123);
+    expect(rowPlace(north(), 100, [unit(132)], [car(170)])).toBe(159);
+    // With none: one 32 m short of the end is, one 50 m and one 80 m short are not.
+    expect(rowPlace(north(), 100, [unit(168)], [])).toBe(157);
+    expect(rowPlace(north(), 100, [unit(150)], [])).toBe(Infinity);
+    expect(rowPlace(north(), 100, [unit(120)], [])).toBe(Infinity);
   });
 });
