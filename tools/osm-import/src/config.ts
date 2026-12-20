@@ -137,7 +137,7 @@ export const DISTRICTS: readonly DistrictSpec[] = [
     id: "narutowicza",
     slug: "bernardynska",
     name: "Bernardyńska",
-    rect: { minX: 460, minZ: -520, maxX: 760, maxZ: -240 },
+    rect: { minX: 460, minZ: -600, maxX: 760, maxZ: -240 },
     cols: 2,
     rows: 1,
     defaultLevels: [3, 4],

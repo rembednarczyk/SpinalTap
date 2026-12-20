@@ -120,11 +120,11 @@
       "slug": "bernardynska",
       "rect": {
         "minX": 460,
-        "minZ": -520,
+        "minZ": -600,
         "maxX": 760,
         "maxZ": -240
       },
-      "bytes": 31562,
+      "bytes": 40745,
       "cells": [
         "bernardynska-0-0",
         "bernardynska-1-0"
@@ -205,13 +205,13 @@
       ],
       "samples": {
         "none": 0,
-        "green": 67347,
-        "paving": 117190,
-        "asphalt": 83518,
-        "shadow": 395,
-        "unknown": 516,
-        "canopy": 57450,
-        "canopyHard": 9584
+        "green": 94026,
+        "paving": 154226,
+        "asphalt": 97956,
+        "shadow": 487,
+        "unknown": 608,
+        "canopy": 72347,
+        "canopyHard": 12350
       }
     },
     {
