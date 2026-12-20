@@ -206,6 +206,11 @@ export interface StreetLog {
   rammedCars: Set<EntityId>;
   /** Parked cars and cameras she smashed (ADR-0116 stage 8d2): one report each, not one a blow or a shot. Not saved, as `shotCars`. */
   smashed: Set<EntityId>;
+  /**
+   * The damage of the parked cars she crashed into (ADR-0130 §4, 0..1), by their place on the map (`parkedPlace`): a
+   * chunk streamed out and back keeps it. Not saved (the user's decision 4 of 18.12): a load forgets it.
+   */
+  parkedDamage: Map<string, number>;
 }
 
 export interface SessionWatch {
@@ -234,7 +239,7 @@ export const freshSession = (): SessionState => ({
   focusId: null,
   focusPrompt: null,
   lastThreat: null,
-  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set(), smashed: new Set() },
+  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set(), smashed: new Set(), parkedDamage: new Map() },
   watch: { district: null, playerHp: null, focus: null, ram: null, reinforce: 0, sent: 0, uploadId: null },
   passenger: null,
   street2: { encounter: null, npcs: {}, micro: null, district: null },
