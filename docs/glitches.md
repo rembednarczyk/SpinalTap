@@ -5396,6 +5396,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
+### G-1779 Tylny kierunkowskaz Kozła GT na wysokości reflektora, niżej niż tylne światła
+- Ważność: S4 · Zasięg: lokalny
+- Opis: ADR-0134 E3: tylna lampa kierunkowskazu stoi w narożniku tyłu na wysokości reflektora z headlampsOf; na Koźle GT tylne światła (rola taillight) są wyżej. Poprawka: wysokość z środków roli taillight albo rola indicator w wypieku po scaleniu #1923. Zgłosił autor etapu 3.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
