@@ -54,9 +54,16 @@ const DELIVERY_KINDS: ReadonlySet<string> = new Set(["pedestrian"]);
 const OLD_TOWN_KINDS: ReadonlySet<string> = new Set(["residential", "unclassified", "living_street"]);
 /**
  * The Old Town's through streets: Królewska carries the trolleybus wire and its traffic past the cathedral (OSM
- * `trolley_wire=yes`, 40 km/h), not a lane of the Old Town's (the user's decision of 20.12, G-1752).
+ * `trolley_wire=yes`, 40 km/h), not a lane of the Old Town's (the user's decision of 20.12, G-1752). Wyszyńskiego's
+ * 20 m in the Old Town (w154962964) carry its cars to the node of Królewska and Podwale: the one way out of the streets
+ * south of it for a patrol (G-1752, step 2, 20.12).
  */
-const OLD_TOWN_THROUGH: ReadonlySet<string> = new Set(["Królewska"]);
+const OLD_TOWN_THROUGH: ReadonlySet<string> = new Set(["Królewska", "Prymasa Stefana Wyszyńskiego"]);
+/**
+ * Through streets whose piece in the Old Town is shorter than a lane (`MIN_ROUTE`): keyed with the city's pieces of
+ * their street, so it joins the street's chain past the Old Town's edge (Wyszyńskiego's 20 m to the node, G-1752).
+ */
+const OLD_TOWN_SPURS: ReadonlySet<string> = new Set(["Prymasa Stefana Wyszyńskiego"]);
 /** Major roads are drawn one way per carriageway; their pieces are never turned round when joined. */
 const DIRECTED_KINDS: ReadonlySet<string> = new Set(["primary", "primary_link", "secondary", "secondary_link"]);
 
@@ -117,7 +124,8 @@ export const piecesOf = (c: LublinChunkData): KeyedPiece[] =>
     // One-way pieces join only each other, end to start, never turned round.
     // A living street's pieces join only each other: a chain drives at its first piece's kind (G-1752).
     const zone = st.kind === "living_street" ? "|living" : "";
-    return [{ key: `${st.name}|${use}|${c.district === "kanal" ? "kanal" : "city"}|${oneway ? "oneway" : "both"}${zone}`, name: st.name, kind: st.kind, use, directed, oneway, pts, half, lanes: st.lanes ?? 1, street }];
+    const town = c.district === "kanal" && !(use === "cars" && OLD_TOWN_SPURS.has(st.name)) ? "kanal" : "city";
+    return [{ key: `${st.name}|${use}|${town}|${oneway ? "oneway" : "both"}${zone}`, name: st.name, kind: st.kind, use, directed, oneway, pts, half, lanes: st.lanes ?? 1, street }];
   });
 
 /** Where a piece lies on its joined line: the indices of the line's points standing for its first and last (first > last: turned round). */
@@ -201,6 +209,8 @@ export const groupsOf = (chunks: readonly (readonly [LublinChunkData, number])[]
       if (g) {
         g.pieces.push(piece);
         g.chunks.push(c);
+        // An Old Town spur's chain is its street's past the Old Town's edge: of the district there (`OLD_TOWN_SPURS`).
+        if (g.district === "kanal" && c.district !== "kanal" && p.key.includes("|city|")) groups.set(p.key, { ...g, district: c.district });
       } else groups.set(p.key, { name: p.name, kind: p.kind, use: p.use, district: c.district, oneway: p.oneway, at: [ci, pi], pieces: [piece], chunks: [c] });
     });
   }

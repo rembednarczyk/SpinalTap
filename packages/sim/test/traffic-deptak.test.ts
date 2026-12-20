@@ -24,6 +24,8 @@ const DEPTAK = [
 ] as const;
 const bajkowskiego = (r: (typeof CITY_ROUTES)[number]) => r.id.split(">")[0]!.includes("Bajkowskiego#") && r.use === "cars";
 const end = (r: (typeof CITY_ROUTES)[number]) => pointAt(r.points, r.length);
+/** The node of Królewska, Podwale and Wyszyńskiego (w154962964's north end). */
+const NODE = { x: 612.9, z: -220.1 } as const;
 
 const SOURCE = trafficSource();
 afterEach(() => {
@@ -41,14 +43,14 @@ describe("the cars at the deptak's south mouth (T-324)", () => {
       }
   });
 
-  it("turn Bajkowskiego's both lanes south, the left one onto the right one first, and end where the ring south of them starts", () => {
-    const ring = CITY_ROUTES.filter((r) => r.ring);
-    expect(ring).toHaveLength(1);
-    const start = pointAt(ring[0]!.points, 0);
-    expect(Math.hypot(end(ring[0]!).x - start.x, end(ring[0]!).z - start.z)).toBeLessThan(1e-6);
+  it("turn Bajkowskiego's both lanes south, the left one onto the right one first, and on along Królewska down Wyszyńskiego (G-1752)", () => {
+    expect(CITY_ROUTES.filter((r) => r.ring)).toEqual([]);
     const [right, left] = CITY_ROUTES.filter(bajkowskiego).sort((a, b) => pointAt(a.points, 0).z - pointAt(b.points, 0).z);
+    expect(Math.hypot(end(right!).x - end(left!).x, end(right!).z - end(left!).z)).toBeLessThan(1e-6);
     for (const r of [right!, left!]) {
-      expect(Math.hypot(end(r).x - start.x, end(r).z - start.z), r.id).toBeLessThan(1e-6);
+      // Through the node of Królewska and Podwale, on south down Wyszyńskiego past the Old Town's edge (z -240).
+      expect(projectOn(r.points, NODE.x, NODE.z).d, r.id).toBeLessThan(4);
+      expect(end(r).z, r.id).toBeLessThan(-240);
       // South down Lubartowska w40050981 past z -40, never north of the junction.
       const by = projectOn(r.points, 440.5, -40);
       expect(by.d).toBeLessThan(2);
@@ -68,116 +70,94 @@ describe("the cars at the deptak's south mouth (T-324)", () => {
   });
 
   it("turn Lubartowska's lane northwards round by Bajkowskiego onto its lane southwards, on the road", () => {
-    const ring = CITY_ROUTES.find((r) => r.ring)!;
-    const near = ring.turns!.filter(([a, b]) => Math.hypot(pointAt(ring.points, (a + b) / 2).x - DEPTAK_MOUTH.x, pointAt(ring.points, (a + b) / 2).z - DEPTAK_MOUTH.z) < 15);
+    const byMouth = (r: (typeof CITY_ROUTES)[number]) =>
+      (r.turns ?? []).filter(([a, b]) => Math.hypot(pointAt(r.points, (a + b) / 2).x - DEPTAK_MOUTH.x, pointAt(r.points, (a + b) / 2).z - DEPTAK_MOUTH.z) < 15);
+    // Turned round there: from north to south.
+    const round = (r: (typeof CITY_ROUTES)[number]) => byMouth(r).filter(([a, b]) => pointAt(r.points, a).tz > 0.9 && pointAt(r.points, b).tz < -0.9);
+    const turned = CITY_ROUTES.filter((r) => r.use === "cars" && round(r).length > 0);
+    expect(turned).toHaveLength(1);
+    const north = turned[0]!;
+    // From Wyszyńskiego north along Królewska, round, and back south down Wyszyńskiego (G-1752).
+    expect(north.id.startsWith("Prymasa Stefana Wyszyńskiego#")).toBe(true);
+    expect(end(north).z).toBeLessThan(-240);
+    const near = north.turns!.filter(([a, b]) => Math.hypot(pointAt(north.points, (a + b) / 2).x - DEPTAK_MOUTH.x, pointAt(north.points, (a + b) / 2).z - DEPTAK_MOUTH.z) < 15);
     expect(near).toHaveLength(1);
     const [a, b] = near[0]!;
-    expect(pointAt(ring.points, a).tz).toBeGreaterThan(0.9);
-    expect(pointAt(ring.points, b).tz).toBeLessThan(-0.9);
-    for (let s = a; s <= b; s += 0.25) expect(onRoad(pointAt(ring.points, s).x, pointAt(ring.points, s).z)).toBe(true);
+    expect(pointAt(north.points, a).tz).toBeGreaterThan(0.9);
+    expect(pointAt(north.points, b).tz).toBeLessThan(-0.9);
+    for (let s = a; s <= b; s += 0.25) expect(onRoad(pointAt(north.points, s).x, pointAt(north.points, s).z)).toBe(true);
   });
 
-  it("keep the city's other routes in their places, the ring last, the same every time", () => {
+  it("keep the city's other routes in their places, none added, the same every time", () => {
     // The city's routes are these with the lane drops (G-989) in place.
     const mouth = deptakMouthRoutes(JUNCTION_ROUTES, TRAFFIC_LANES);
     expect(laneDrops(mouth)).toEqual(CITY_ROUTES);
-    expect(mouth).toHaveLength(JUNCTION_ROUTES.length + 1);
-    expect(mouth[mouth.length - 1]!.ring).toBe(true);
+    expect(mouth).toHaveLength(JUNCTION_ROUTES.length);
     const changed = JUNCTION_ROUTES.flatMap((r, i) => (mouth[i] === r ? [] : [r.id]));
-    expect(changed).toHaveLength(2);
-    expect(changed.every((id) => id.split(">")[0]!.includes("Bajkowskiego#"))).toBe(true);
+    expect(changed).toHaveLength(3);
+    // Bajkowskiego's two lanes and Lubartowska's lane north, ended by the junction.
+    expect(changed.filter((id) => id.split(">")[0]!.includes("Bajkowskiego#"))).toHaveLength(2);
+    expect(changed.filter((id) => /Lubartowska#[^>]*:f$/.test(id))).toHaveLength(1);
   });
 
-  it("drives a ring vehicle on from its end to its start in view, not held there", () => {
-    const route = TRAFFIC_ROUTES.findIndex((r) => r.ring);
-    const ring = TRAFFIC_ROUTES[route]!;
-    const sim = Simulation.create({ seed: 3, crowd: "high" });
-    const now = Math.floor((sim.clock.seconds % 86400) / 60);
-    sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
-    sim.step();
-    // Seki 8 m off the seam, looking at it: a vehicle held at a lane's end in view stands there.
-    const seam = pointAt(ring.points, 0);
-    // Off the carriageway to the seam's left, 8 m on at least: a player standing on it is a body in
-    // the ring's way, and the ring's vehicles slow for it (8 m flat fell on the asphalt, 3.4 m off
-    // the ring's lane once BDOT10k set the carriageway, ADR-0104).
-    let off = 8;
-    while (onRoad(seam.x - seam.tz * off, seam.z + seam.tx * off)) off += 0.5;
-    const eye = { x: seam.x - seam.tz * off, z: seam.z + seam.tx * off };
-    teleportPlayer(sim, ground(eye.x, eye.z), Math.atan2(seam.x - eye.x, seam.z - eye.z));
-    const last = new Map<number, { s: number; x: number; z: number }>();
-    const rounds: string[] = [];
-    for (let t = 0; t < 60 * 45 && rounds.length === 0; t++) {
-      sim.step();
-      for (const v of sim.world) {
-        if (v.vehicle?.route !== route) continue;
-        const before = last.get(v.id);
-        // Over the seam from one step to the next, a step's drive on, not a jump.
-        if (before && before.s > ring.length - 15 && v.vehicle.s < 15) rounds.push(`${Math.hypot(v.position.x - before.x, v.position.z - before.z).toFixed(2)}`);
-        last.set(v.id, { s: v.vehicle.s, x: v.position.x, z: v.position.z });
-      }
-      for (const id of [...last.keys()]) if (![...sim.world].some((v) => v.id === id)) last.delete(id);
-    }
-    expect(rounds).toHaveLength(1);
-    expect(Number(rounds[0])).toBeLessThan(0.5);
-  });
-
-  it("drives a vehicle of Bajkowskiego on round the ring from its lane's end in view, not standing in the ring's way (G-1008)", () => {
-    const ringRoute = TRAFFIC_ROUTES.findIndex((r) => r.ring);
-    const feeders = TRAFFIC_ROUTES.flatMap((r, i) => (r.then?.route === ringRoute ? [i] : []));
-    // Bajkowskiego's two lanes and the way out of Alchemia's P-1.
-    expect(feeders.map((i) => TRAFFIC_ROUTES[i]!.id).filter((id) => id.includes("Bajkowskiego") || id === "alchemia-p1:out")).toHaveLength(3);
-    for (const i of feeders) expect(TRAFFIC_ROUTES[i]!.then!.s).toBe(0);
+  it("drives a vehicle on from its lane's end in view into the route it merges into, not standing in its way (G-1008)", () => {
+    // Since the ring south of the deptak is gone (G-1752, step 2): Andersa's lane merging into Mełgiewska's (`traffic-merges.ts`).
+    const into = mergedInto();
+    const feeders = TRAFFIC_ROUTES.flatMap((r, i) => (r.then?.route === into ? [i] : []));
+    expect(feeders.map((i) => TRAFFIC_ROUTES[i]!.street)).toEqual(["Aleja Władysława Andersa"]);
     const { sim, arrived, at } = toTheSeam(Simulation, ground);
     for (let t = 0; t < 60 * 4; t++) sim.step();
     const v = [...sim.world].find((e) => e.id === arrived)!;
-    // On round the ring as a guest, well past its start: not held on its lane's end.
-    expect(v.vehicle!.route, `arrived at step ${at}`).toBe(ringRoute);
+    // On along the route it merges into as a guest, well past the merge: not held on its lane's end.
+    expect(v.vehicle!.route, `arrived at step ${at}`).toBe(into);
     expect(v.vehicle!.guest).toBe(true);
-    expect(v.vehicle!.s).toBeGreaterThan(8);
+    expect(v.vehicle!.s).toBeGreaterThan(TRAFFIC_ROUTES[feeders[0]!]!.then!.s + 8);
   });
 
   it("never takes a vehicle reaching its lane's end in view off the street, even when the route it runs on into is not whole (ADR-0115 B3c6d2, k1583 D6)", async () => {
-    // The city's net, but the ring south of the deptak not whole (its tiles out, over part of the map's).
+    // The city's net, but the route merged into not whole (its tiles out, over part of the map's).
     const full = trafficNet();
-    const ringRoute = TRAFFIC_ROUTES.findIndex((r) => r.ring);
-    const whole = (i: number) => i !== ringRoute && full.whole(i);
+    const into = mergedInto();
+    const whole = (i: number) => i !== into && full.whole(i);
     setTrafficSource({ net: { routes: full.routes, rows: full.rows, whole, districts: full.districts, loops: full.loops, graph: full.graph, tilesNear: (x, z, r) => full.tilesNear(x, z, r) } });
     vi.resetModules();
     const over = (await import("../src")) as typeof Sim;
     const { sim, arrived, at } = toTheSeam(over.Simulation, over.ground);
     for (let t = 0; t < 60 * 4; t++) sim.step();
-    // On round the ring as a guest, as over the whole city: the traffic's ring holds the route it runs on into whole
+    // On along the route merged into as a guest, as over the whole city: the traffic's ring holds the route it runs on into whole
     // `LOAD_AHEAD` before her (B3c6d2), and one not whole is read as such, a ghost's error naming it in the game, never
     // a vehicle gone in her view at a junction where the street goes on (G-1008).
     const v = [...sim.world].find((e) => e.id === arrived);
-    expect(v?.vehicle?.route, `arrived at step ${at}`).toBe(ringRoute);
+    expect(v?.vehicle?.route, `arrived at step ${at}`).toBe(into);
     expect(v!.vehicle!.guest).toBe(true);
   });
 });
 
+/** The route Andersa's lane merges into, run on into from its lane's end (`TrafficRoute.then`). */
+const mergedInto = (): number => TRAFFIC_ROUTES.find((r) => r.then && r.street === "Aleja Władysława Andersa")!.then!.route;
+
 /**
- * Seed 4 at eight, Seki off the carriageway 8 m left of the ring's seam south of the deptak, looking at it, in the module
- * graph of `Sim`: steps until a vehicle of a lane running on into the ring reaches its lane's end there (within the first
- * second), its id and the step.
+ * Seed 4 at eight, Seki off the carriageway 8 m left of where a lane runs on into the route it merges into, looking at it,
+ * in the module graph of `Sim`: steps until a vehicle of that lane reaches its end there (step 696 of the first fifteen seconds),
+ * its id and the step.
  */
 const toTheSeam = (Sim: typeof Simulation, groundAt: typeof ground): { sim: Simulation; arrived: number; at: number } => {
-  const ringRoute = TRAFFIC_ROUTES.findIndex((r) => r.ring);
-  const feeders = TRAFFIC_ROUTES.flatMap((r, i) => (r.then?.route === ringRoute ? [i] : []));
+  const into = mergedInto();
+  const feeders = TRAFFIC_ROUTES.flatMap((r, i) => (r.then?.route === into ? [i] : []));
   const sim = Sim.create({ seed: 4, crowd: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
   sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
   sim.step();
-  const seam = pointAt(TRAFFIC_ROUTES[ringRoute]!.points, 0);
+  const seam = pointAt(TRAFFIC_ROUTES[into]!.points, TRAFFIC_ROUTES[feeders[0]!]!.then!.s);
   // Off the carriageway to the seam's left, 8 m on at least: a player standing on it is a body in
-  // the ring's way, and the ring's vehicles slow for it (8 m flat fell on the asphalt, 3.4 m off
-  // the ring's lane once BDOT10k set the carriageway, ADR-0104).
+  // the route's way, and its vehicles slow for it.
   let off = 8;
   while (onRoad(seam.x - seam.tz * off, seam.z + seam.tx * off)) off += 0.5;
   const eye = { x: seam.x - seam.tz * off, z: seam.z + seam.tx * off };
   teleportPlayer(sim, groundAt(eye.x, eye.z), Math.atan2(seam.x - eye.x, seam.z - eye.z));
   let arrived: number | null = null;
   let at = 0;
-  for (let t = 0; t < 60 * 10 && arrived === null; t++) {
+  for (let t = 0; t < 60 * 15 && arrived === null; t++) {
     sim.step();
     for (const v of sim.world) {
       if (v.vehicle && feeders.includes(v.vehicle.route) && v.vehicle.s > TRAFFIC_ROUTES[v.vehicle.route]!.length - 0.5) [arrived, at] = [v.id, t];

@@ -30,9 +30,10 @@ describe("the cars in and out of Alchemia's P-1 (ADR-0074 §4)", () => {
   it("drive two routes after the city's, the same every time", () => {
     expect(TRAFFIC_ROUTES).toHaveLength(CITY_ROUTES.length + 2);
     expect([IN!.id, OUT!.id]).toEqual(["alchemia-p1:in", "alchemia-p1:out"]);
-    // The way out ends where the deptak's ring starts and runs on into it (G-1008); otherwise the routes as made.
-    expect(OUT!.then).toEqual({ route: TRAFFIC_ROUTES.findIndex((r) => r.ring), s: 0 });
-    expect(alchemiaRampRoutes(CITY_ROUTES)).toEqual([IN, { ...OUT!, then: undefined }]);
+    // The way out ends where the city's route along Bajkowskiego's left lane does, down Wyszyńskiego (G-1752, step 2;
+    // before it at the start of the deptak's ring, run on into it): the routes as made.
+    expect(OUT!.then).toBeUndefined();
+    expect(alchemiaRampRoutes(CITY_ROUTES)).toEqual([IN, OUT]);
     expect(ofStreet(bajkowskiegoLeft.id).street).toBe("Wacława Bajkowskiego");
   });
 
@@ -73,10 +74,11 @@ describe("the cars in and out of Alchemia's P-1 (ADR-0074 §4)", () => {
     expect(by.d).toBeLessThan(2);
     expect(pointAt(r.points, by.s).tz).toBeLessThan(-0.9);
     for (const [x, z] of r.points) expect(x < DEPTAK_MOUTH.x - 8 || z < DEPTAK_MOUTH.z + 1, `${x},${z}`).toBe(true);
-    // To where the city's route ends: where Królewska turns round, the start of the ring south of the deptak.
-    const ring = CITY_ROUTES.find((c) => c.ring)!;
+    // To where the city's route ends: down Wyszyńskiego past the Old Town's edge (G-1752, step 2).
     const end = pointAt(r.points, r.length);
-    for (const q of [pointAt(cityLeft.points, cityLeft.length), pointAt(ring.points, 0)]) expect(Math.hypot(end.x - q.x, end.z - q.z)).toBeLessThan(1e-6);
+    const q = pointAt(cityLeft.points, cityLeft.length);
+    expect(Math.hypot(end.x - q.x, end.z - q.z)).toBeLessThan(1e-6);
+    expect(end.z).toBeLessThan(-240);
   });
 
   it("keeps to the street's lanes, the ramp's lanes 1.6 m off its carriageway's axis, and its turns on the driveway", () => {

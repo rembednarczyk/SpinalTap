@@ -7,8 +7,8 @@ import { TURN_SPEED, type TrafficRoute, pointAt, projectOn, slice, stitch, uTurn
  * east, `turn:lanes=left|right`) turns only right, south into Lubartowska w40050981 and on to
  * Królewska: its right lane turns, its left lane changes onto the right one before the junction.
  * Lubartowska's lane northwards (w40050981) turns round by Bajkowskiego onto its lane southwards,
- * and Królewska's lanes turn round at its end (the Old Town's setts) as before: the two make a ring,
- * driven round and round, which Bajkowskiego's lanes run into where Królewska turns round. Without
+ * and all of them go on along Królewska to the node of Podwale and south down Wyszyńskiego (G-1752,
+ * step 2; before it Królewska's lanes turned round there and with Lubartowska's made a ring). Without
  * this the junction joins only one of Bajkowskiego's lanes into the one lane south, and the other
  * one and Lubartowska's lane north end at the junction (`lane-dead-end`). Built on the city's
  * routes as joined at the junctions; pure data of the map, built once.
@@ -38,49 +38,55 @@ const bajkowskiegoLanes = (routes: readonly TrafficRoute[]): [number, number] =>
   return [a!.i, b!.i];
 };
 
+/** The city's route along Lubartowska's lane northwards, ended by the junction (no way on into the deptak). */
+const lubartowskaNorth = (routes: readonly TrafficRoute[]): number =>
+  routes.findIndex((r) => {
+    if (r.use !== "cars" || r.ring || r.points.length < 2) return false;
+    const end = pointAt(r.points, r.length);
+    return end.tz > 0.9 && Math.hypot(end.x - DEPTAK_MOUTH.x, end.z - DEPTAK_MOUTH.z) < END_REACH;
+  });
+
 /**
- * The routes with Bajkowskiego's two and the ring south of the deptak in place of the city's:
- * the right lane's route where the right lane's was, the left lane's where the left lane's was,
- * the ring last, so every other route keeps its place (and its vehicles their ids).
+ * The routes with Bajkowskiego's two and Lubartowska's lane north in place of the city's: the right lane's route where
+ * the right lane's was, the left lane's where the left lane's was, Lubartowska's north turned round where it was, so every
+ * route keeps its place (and its vehicles their ids). Since Wyszyńskiego carries cars to the node of Królewska and Podwale
+ * (G-1752, step 2) Królewska's lanes go on there, south down Wyszyńskiego, instead of turning round at Królewska's end:
+ * the ring south of the deptak is gone, Lubartowska's lane north turning round onto the left lane's way south instead.
  */
 export const deptakMouthRoutes = (routes: readonly TrafficRoute[], lanes: readonly TrafficRoute[]): TrafficRoute[] => {
   const [ri, li] = bajkowskiegoLanes(routes);
+  const ni = lubartowskaNorth(routes);
   const right = routes[ri]!;
   const left = routes[li]!;
-  // The left lane's route: its turn south, Królewska, the turn round there and Lubartowska north, ended short of the junction.
-  const end = pointAt(left.points, left.length);
-  const back = left.turns?.find(([a, b]) => {
-    const [p, q] = [pointAt(left.points, a), pointAt(left.points, b)];
-    return p.tx * q.tx + p.tz * q.tz < -0.7;
-  });
+  const north = routes[ni];
   const own = lanes.find((l) => l.id === right.id);
-  if (!back || !own || !left.arcs?.[0] || end.tz < 0.9 || Math.hypot(end.x - DEPTAK_MOUTH.x, end.z - DEPTAK_MOUTH.z) > END_REACH) throw new Error("No way south from Bajkowskiego by the deptak");
-  // Lubartowska north turns round onto its lane south, beside it on the left lane's route before Królewska.
-  const south = projectOn(slice(left.points, 0, back[0]), end.x, end.z);
+  if (!north || ni === ri || ni === li || !own || !left.arcs?.[0]) throw new Error("No way south from Bajkowskiego by the deptak");
+  // Lubartowska north turns round onto its lane south, beside it on the left lane's route past its turn south.
+  const turnAt = left.arcs[0][1];
+  const end = pointAt(north.points, north.length);
+  const south = projectOn(slice(left.points, turnAt, left.length), end.x, end.z);
   const r = south.d / 2;
-  const into = pointAt(left.points, left.length - r);
-  const onto = pointAt(left.points, south.s + r);
-  const ring = stitch(
-    `${left.id.slice(left.id.indexOf(">") + 1)}+ring`,
+  const into = pointAt(north.points, north.length - r);
+  const onto = pointAt(left.points, turnAt + south.s + r);
+  const northRoute = stitch(
+    `${north.id}+${left.id.slice(left.id.indexOf(">") + 1)}`,
     [
-      { of: left, from: back[0], to: left.length - r },
+      { of: north, from: 0, to: north.length - r },
       { points: [[into.x, into.z], ...uTurn([into.x, into.z], [onto.x, onto.z], into.tx, into.tz), [onto.x, onto.z]], speed: TURN_SPEED, turn: true },
-      { of: left, from: south.s + r, to: back[0] },
+      { of: left, from: turnAt + south.s + r, to: left.length },
     ],
     1,
-    true,
   );
-  // The right lane turns south into Lubartowska as the left lane's route does, and on to where Królewska turns round.
-  const turnAt = left.arcs[0][1];
-  const lane = { points: slice(left.points, turnAt, back[0]), length: back[0] - turnAt };
+  // The right lane turns south into Lubartowska as the left lane's route does, and on as it goes.
+  const lane = { points: slice(left.points, turnAt, left.length), length: left.length - turnAt };
   const arc = arcBetween(own, lane);
   if (!arc) throw new Error("No turn south off Bajkowskiego's right lane");
   const rightRoute = stitch(
-    `${right.id}>${left.id.split(">")[1]}`,
+    `${right.id}>${left.id.split(">").slice(1).join(">")}`,
     [
       { of: own, from: 0, to: own.length - arc.cutEnd },
       { points: arc.arc, speed: TURN_SPEED, turn: true },
-      { of: left, from: turnAt + arc.cutStart, to: back[0] },
+      { of: left, from: turnAt + arc.cutStart, to: left.length },
     ],
     1,
   );
@@ -101,10 +107,8 @@ export const deptakMouthRoutes = (routes: readonly TrafficRoute[], lanes: readon
     ],
     1,
   );
-  // The city keeps its traffic: the right lane's vehicles on its route, the left lane's between its route and the ring by their lengths.
-  const onRing = Math.max(1, Math.min(left.vehicles - 1, Math.round((left.vehicles * ring.length) / (ring.length + leftRoute.length))));
   const as = (x: TrafficRoute, vehicles: number): TrafficRoute => ({ ...x, vehicles: Math.max(1, vehicles) });
-  return [...routes.map((x, i) => (i === ri ? as(rightRoute, right.vehicles) : i === li ? as(leftRoute, left.vehicles - onRing) : x)), as(ring, onRing)];
+  return routes.map((x, i) => (i === ri ? as(rightRoute, right.vehicles) : i === li ? as(leftRoute, left.vehicles) : i === ni ? as(northRoute, north.vehicles) : x));
 };
 
 /** A route's end this near a ring's start, heading its way, runs on into it (m). */

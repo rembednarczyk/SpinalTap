@@ -7,11 +7,8 @@ bernardynska-0-0 542,-342
 bernardynska-0-0 579,-290
 bernardynska-1-0 618,-465
 bernardynska-1-0 628,-439
-bernardynska-1-0 637,-427
-bernardynska-1-0 625,-390
 bernardynska-1-0 701,-365
 bernardynska-1-0 668,-323
-bernardynska-1-0 621,-313
 chopina-0-0 -376,-186
 chopina-0-0 -437,-151
 chopina-0-0 -361,-128

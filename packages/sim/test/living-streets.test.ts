@@ -6,6 +6,7 @@ import { LIVING_SPEED, livingLane } from "../src/content/traffic-living";
 import { LINK_SPEED, drivable } from "../src/content/lane-graph";
 import { type BeatRow, beatsOf } from "../src/content/police-reach";
 import { laneGraph } from "../src/world/police-lanes";
+import { ROAD_CHAINS } from "../src/content/lublin/roads";
 
 /*
  * Cars and patrols on the living streets (strefa zamieszkania) and on Królewska, by the user's decision of 20.12 (G-1752):
@@ -30,6 +31,33 @@ describe("the living streets' traffic (G-1752)", () => {
       "Królewska:cars",
       "Grodzka:deliveries",
     ]);
+  });
+
+  it("drives Wyszyńskiego's cars in the Old Town, to the node of Królewska and Podwale; Podwale keeps its vans (G-1752, step 2)", () => {
+    expect(uses(chunk("kanal", { name: "Prymasa Stefana Wyszyńskiego", kind: "residential" }, { name: "Podwale", kind: "residential" }))).toEqual([
+      "Prymasa Stefana Wyszyńskiego:cars",
+      "Podwale:deliveries",
+    ]);
+    // On the map: a car (and a patrol) drives from Wyszyńskiego onto Królewska and from Królewska onto Wyszyńskiego, on
+    // one route through the node or from one route's end into another's.
+    const W = "Prymasa Stefana Wyszyńskiego";
+    const lanes = (r: (typeof TRAFFIC_ROUTES)[number]) => r.id.split(/[>~+]/).map((lane) => lane.split("#")[0]!);
+    const cars = TRAFFIC_ROUTES.flatMap((r, i) => (r.use === "cars" ? [i] : []));
+    const drives = (from: string, to: string) =>
+      cars.some((i) => {
+        const ls = lanes(TRAFFIC_ROUTES[i]!);
+        if (ls.some((l, k) => l === from && ls[k + 1] === to)) return true;
+        return ls.at(-1) === from && (TRAFFIC_ROWS[i]!.links ?? []).some((j) => lanes(TRAFFIC_ROUTES[j]!)[0] === to);
+      });
+    expect(drives(W, "Królewska")).toBe(true);
+    expect(drives("Królewska", W)).toBe(true);
+    const g = laneGraph();
+    const wysz = cars.filter((i) => lanes(TRAFFIC_ROUTES[i]!).includes(W));
+    expect(wysz.some((i) => g.routes.includes(i))).toBe(true);
+    // Its 20 m in the Old Town join its street's chain past the Old Town's edge, of Bernardyńska's district (narutowicza).
+    const chains = ROAD_CHAINS.filter((c) => c.name === W && c.use === "cars");
+    expect(chains.length).toBeGreaterThan(0);
+    for (const c of chains) expect(c.district, c.id).toBe("narutowicza");
   });
 
   it("joins a living street's pieces only with each other: a chain drives at its first piece's kind", () => {
