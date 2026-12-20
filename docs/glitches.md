@@ -5574,12 +5574,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
-### G-1840 Partia E2E (1) na granicy limitu 25 min zadania
-- Ważność: S3 · Zasięg: CI, każdy PR
-- Opis: Partia 1 E2E (npr-perf 16 testów + touch + ui-scale) trwa ok. 24 min na wolniejszym runnerze i jest anulowana przy sprzątaniu mimo 21/21 zielonych (#1954, #1957 20.12). Pozostałe partie kończą się wcześniej. Do zrobienia: przenieść część specyfikacji (touch, ui-scale) do lżejszych partii albo ważyć podział czasem, bez podnoszenia limitu.
-- Status: w PR #1962; wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: .github, e2e
-
 ### G-1841 Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
 - Ważność: S4 · Zasięg: auto graczki po włamaniu
 - Opis: ADR-0134 E4 (e4b-raport): po seatInNearestCar ownLamps.reversing jest true, zanim graczka naciśnie klawisz, więc świeci światło cofania na postoju. Przyczyna w sim niesprawdzona (bieg R przy wsiadaniu).
