@@ -5278,6 +5278,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-1748 Plama reflektorów auta za kamerą ma twardą, pociętą krawędź
+- Ważność: S4 · Zasięg: packages/engine renderer (ADR-0134 E1), noc, auta blisko kamery
+- Opis: Migawka noc-reflektory z #1894 (r3): punktowe światło auta najbliższego kamerze (6 m przed nim, zasięg 9 m), które stoi za kamerą, kładzie na jezdni twardo obrysowany krąg i podłużny owal; cieniowanie toon tnie je na pasma, a źródła nie widać w kadrze. Do oceny: miękki brzeg plamy (zanik zasięgu przed progiem toon) albo pomijanie plamy auta poza kadrem.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-1749 tools/e2e.sh używa podglądu vite ze starym dist bez ostrzeżenia
+- Ważność: S4 · Zasięg: tools/e2e.sh, playwright reuseExistingServer, lokalne e2e
+- Opis: Agent #1894: na porcie 4403 wisiał podgląd vite z dist sprzed kilku godzin; Playwright z reuseExistingServer go użył, więc lokalna migawka pochodziła ze starego kodu i różniła się od CI o 23%. e2e.sh nie buduje i nie porównuje czasu dist z HEAD. Do zrobienia: ostrzeżenie albo odmowa przy dist starszym niż HEAD/zmiany w src, albo budowa przed biegiem.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
