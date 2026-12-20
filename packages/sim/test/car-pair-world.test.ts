@@ -61,12 +61,15 @@ describe("car into car in the world (ADR-0116 stage 6e, step 0)", () => {
 
   it("a touch heard past 0.8 m/s (`TAP_SPEED`), a hit taken past 2.5 m/s (`HIT_SPEED`), as into a wall", () => {
     // 2 cm into it: the crash at the step's start, at the speed she was given.
-    const first = (v: number): { heard: boolean; damage: number } => {
+    const first = (v: number): { heard: boolean; struck: boolean; damage: number } => {
       const s = scene(v, -0.02);
       s.sim.step();
-      return { heard: s.hits.some((h) => h.vehicleId === s.hers.id && h.other === s.left.id), damage: s.hers.car.damage + s.left.car.damage };
+      const heard = s.hits.some((h) => h.vehicleId === s.hers.id && h.other === s.left.id);
+      return { heard, struck: s.hits.some((h) => h.vehicleId === s.left.id && h.struck === true), damage: s.hers.car.damage + s.left.car.damage };
     };
     expect([0.75, 0.85].map((v) => first(v).heard)).toEqual([false, true]);
+    // The car she left struck past the same 0.8 m/s (ADR-0130 §5).
+    expect([0.75, 0.85].map((v) => first(v).struck)).toEqual([false, true]);
     expect([2.45, 2.55].map((v) => first(v).damage > 0)).toEqual([false, true]);
   });
 
