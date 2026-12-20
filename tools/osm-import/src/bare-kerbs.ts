@@ -200,14 +200,16 @@ const giveWay = (w: Walks, byFar: number[][], start: number, n: number): void =>
  * `kerb-gap-bare` and `kerb-strip-bare` count (the strips the cover shows paved or green are laid,
  * ADR-0077 step 1.2, `bare-strips.ts`; the asphalt stays). For each carriageway piece the free cells round it are taken by their distance from it
  * (a step every way; a pavement or a wall ends the walk): one with a nearer neighbour bare, or
- * behind bare, is behind bare too, and a fill there turns bare. A fill on the kerb stays.
+ * behind bare, is behind bare too, and a fill there turns bare. A fill on the kerb stays. The
+ * pieces `lots` (by number) are car parks laid out as lots, no carriageway: a yard's asphalt runs
+ * on round one with no kerb, so a fill does not give way to it (G-1667).
  */
-export const keepKerbs = (cells: Cells, band: number): void => {
+export const keepKerbs = (cells: Cells, band: number, lots: ReadonlySet<number> = new Set()): void => {
   const reach = Math.ceil(band / STEP);
   const w = new Walks(cells, nearFill(cells, reach));
   const seeds = kerbSeeds(w, cells.road);
   const byFar: number[][] = Array.from({ length: 2 * reach * reach + 1 }, () => []);
-  for (const [, from] of [...seeds].sort((a, b) => a[0] - b[0])) {
+  for (const [, from] of [...seeds].filter(([id]) => !lots.has(id)).sort((a, b) => a[0] - b[0])) {
     const { n, fills } = walk(w, from, reach);
     if (fills > 0) giveWay(w, byFar, from.length, n);
     for (let q = 0; q < n; q++) {

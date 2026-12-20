@@ -4,8 +4,8 @@ import { RenderSync, Simulation, ground } from "../src";
 import { SIM_DT } from "../src/step-rate";
 import type { Entity } from "../src/world/components";
 import { planOf } from "../src/world/police-patrol";
-import { TRAFFIC_ROWS } from "../src/content/traffic";
-import { halfSize, vehicleId } from "../src/world/traffic";
+import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
+import { halfSize, lanePose, vehicleId } from "../src/world/traffic";
 import { enginePower } from "../src/world/vehicle/damage";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
 import { type CarState, newCar } from "../src/world/vehicle/state";
@@ -183,11 +183,15 @@ describe("a vehicle of the traffic hit, on the street (ADR-0130 stage 3)", () =>
     // A wreck: stopped at once, and stands there, no horn, no fright.
     const horns: number[] = [];
     hit.bus.on("VehicleHorned", (h) => horns.push(h.vehicleId));
+    // In her sight, 6 m off its right side, looking at it: out of it a wreck goes (ADR-0130 stage 4, `traffic-wreck`).
+    const by = lanePose(TRAFFIC_ROUTES[b.vehicle.route]!, b.vehicle.s + 3, 6);
+    teleportPlayer(hit, ground(by.x, by.z), Math.atan2(b.position.x - by.x, b.position.z - by.z));
     b.vehicle.damage = 1;
     steps([hit], 1);
     expect(b.vehicle.v).toBe(0);
     const stood = { ...b.position };
     steps([hit], 180);
+    expect(hit.world.has(b)).toBe(true);
     expect(b.vehicle.v).toBe(0);
     expect(Math.hypot(b.position.x - stood.x, b.position.z - stood.z)).toBe(0);
     expect(b.vehicle.panic).toBeNull();
