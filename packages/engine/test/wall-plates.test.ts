@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type FacadeFrame, type MapBuilding, trimBands } from "../src/renderer/mapcity/facade-frame";
 import { band } from "../src/renderer/mapcity/facade-parts";
 import { type P2, cleanRing, offsetRing } from "../src/renderer/mapcity/polygon";
-import { PLATE_CLEAR, REACH, type WallPlate, bandGaps, neonPlatesNear, neonWallPlate } from "../src/renderer/mapcity/wall-plates";
+import { PLATE_CLEAR, type WallPlate, bandGaps, neonPlatesNear, neonWallPlate } from "../src/renderer/mapcity/wall-plates";
 import { MeshSink } from "../src/renderer/mesh-sink";
 
 /**
@@ -37,19 +37,19 @@ describe("the trim bands round the game's neons (G-1668)", () => {
     expect([blade.a.x, blade.b.x, blade.a.z, blade.b.z]).toEqual([5, 5, 0.725, 1.275]);
   });
 
-  it("reads the neons by an outline: one in the cornice 0.41 m off its wall, none REACH off its bounds", () => {
+  it("reads the neons by an outline: one in the cornice 0.41 m off its wall, none 0.6 m (REACH) off its bounds", () => {
     const neonAt = (z: number) => ({ center: { x: 5, y: 11, z }, view: { kind: "neon" as const, size: { x: 2, y: 0.5, z: 0.1 }, color: "#fff", facing: "z-" as const } });
     const lamp = { center: { x: 5, y: 3, z: -0.1 }, view: { kind: "lamp" as const, color: "#fff" } };
     expect(neonPlatesNear(RING, [neonAt(-0.41), lamp]).map((p) => p.a.z)).toEqual([-0.41]);
-    expect(neonPlatesNear(RING, [neonAt(-REACH + 0.01), neonAt(-REACH - 0.01), neonAt(10 + REACH - 0.01), neonAt(10 + REACH + 0.01)]).map((p) => +p.a.z.toFixed(2))).toEqual([-REACH + 0.01, 10 + REACH - 0.01].map((z) => +z.toFixed(2)));
+    expect(neonPlatesNear(RING, [neonAt(-0.6 + 0.01), neonAt(-0.6 - 0.01), neonAt(10 + 0.6 - 0.01), neonAt(10 + 0.6 + 0.01)]).map((p) => +p.a.z.toFixed(2))).toEqual([-0.6 + 0.01, 10 + 0.6 - 0.01].map((z) => +z.toFixed(2)));
   });
 
-  it("leaves out the stretch behind a plate 6 cm off the wall, PLATE_CLEAR past both its ends (KLINIKA under the string course)", () => {
+  it("leaves out the stretch behind a plate 6 cm off the wall, 3 cm (PLATE_CLEAR) past both its ends (KLINIKA under the string course)", () => {
     const [g, ...rest] = gaps(plate(2, 5.4, 0.06));
     expect(rest).toEqual([]);
     expect(g!.edge).toBe(street);
-    expect(g!.from).toBeCloseTo(along(2) - PLATE_CLEAR, 9);
-    expect(g!.to).toBeCloseTo(along(5.4) + PLATE_CLEAR, 9);
+    expect(g!.from).toBeCloseTo(along(2) - 0.03, 9);
+    expect(g!.to).toBeCloseTo(along(5.4) + 0.03, 9);
   });
 
   it("leaves out a stretch only for a plate between the band's face and the wall", () => {
@@ -69,15 +69,15 @@ describe("the trim bands round the game's neons (G-1668)", () => {
   it("leaves out only the stretch of a slanting plate inside the band (KARAOKE on a skew wall)", () => {
     // From the wall at x = 4 out to 0.24 m off it at x = 6: in the band up to x = 5.
     const [g] = gaps({ a: { x: 4, z: 0 }, b: { x: 6, z: -0.24 }, bottom: 3, top: 4 });
-    expect(g!.from).toBeCloseTo(along(4) - PLATE_CLEAR, 9);
-    expect(g!.to).toBeCloseTo(along(5) + PLATE_CLEAR, 9);
+    expect(g!.from).toBeCloseTo(along(4) - 0.03, 9);
+    expect(g!.to).toBeCloseTo(along(5) + 0.03, 9);
   });
 
   it("merges the stretches of overlapping plates and keeps them within the edge", () => {
     const g = bandGaps(RING, OUTER, OUT, BOTTOM, TOP, [plate(2, 3, 0.06), plate(3.02, 4, 0.06), plate(-1, 0.5, 0.06)]).filter((x) => x.edge === street);
     expect(g.map((x) => [x.edge, +x.from.toFixed(3), +x.to.toFixed(3)])).toEqual([
-      [street, 0, +(along(0.5) + PLATE_CLEAR).toFixed(3)],
-      [street, +(along(2) - PLATE_CLEAR).toFixed(3), +(along(4) + PLATE_CLEAR).toFixed(3)],
+      [street, 0, +(along(0.5) + 0.03).toFixed(3)],
+      [street, +(along(2) - 0.03).toFixed(3), +(along(4) + 0.03).toFixed(3)],
     ]);
   });
 
@@ -107,7 +107,7 @@ describe("the trim bands round the game's neons (G-1668)", () => {
     // The ends across the street edge face along it, out of the pieces, from the wall to the band's face.
     const ends: number[] = [];
     for (let v = 0; v < sink.vertexCount; v++) if (Math.abs(sink.normals[v * 3]!) > 0.99 && sink.positions[v * 3 + 2]! < 0.001 && sink.positions[v * 3]! > 1 && sink.positions[v * 3]! < 9) ends.push(+sink.positions[v * 3]!.toFixed(3), +sink.positions[v * 3 + 2]!.toFixed(3));
-    expect(new Set(ends.filter((_, i) => i % 2 === 0))).toEqual(new Set([+(2 - PLATE_CLEAR).toFixed(3), +(5.4 + PLATE_CLEAR).toFixed(3)]));
+    expect(new Set(ends.filter((_, i) => i % 2 === 0))).toEqual(new Set([+(2 - 0.03).toFixed(3), +(5.4 + 0.03).toFixed(3)]));
     expect(Math.min(...ends.filter((_, i) => i % 2 === 1))).toBeCloseTo(-OUT, 3);
   });
 
