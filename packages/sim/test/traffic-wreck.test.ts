@@ -4,7 +4,7 @@ import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { onRoad } from "../src/content/lublin/roads";
 import { SIM_DT } from "../src/step-rate";
-import { wreckBefore } from "../src/systems/traffic-wrecks";
+import { type Ahead, wreckBefore, wreckInWay } from "../src/systems/traffic-wrecks";
 import { halfSize, lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 
@@ -179,5 +179,50 @@ describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
     expect(wreckBefore(new Map([[1, at(300)]]), at(290, 0, v), pose(290), rules)).toBe(false);
     const beside = lanePose(lane, 290, -3.2);
     expect(wreckBefore(live, at(290, -3.2, v), beside, rules)).toBe(false);
+  });
+
+  it("goes round only where the way round is free: none coming up behind it in the lane beside, none oncoming for 6 s", () => {
+    const route = TRAFFIC_ROWS.findIndex((r) => r.id.startsWith(AL_SOLIDARNOSCI));
+    const pose = lanePose(TRAFFIC_ROUTES[route]!, 400);
+    const half = halfSize("sedan");
+    // A sedan `fwd` ahead of the pose and `lat` to its right, going its way (or oncoming) at `v`.
+    const car = (id: number, fwd: number, lat: number, v = 0, damage = 0, yaw = pose.yaw): V =>
+      ({ id, position: { x: pose.x + pose.tx * fwd + pose.tz * lat, y: 0, z: pose.z + pose.tz * fwd - pose.tx * lat }, yaw, vehicle: { route, index: 0, guest: false, half, s: 400 + fwd, v, aside: 0, blocked: 3, horn: 0, panic: null, patrol: null, damage } }) as unknown as V;
+    const self = car(1, 0, 0);
+    // The wreck 2.2 m (the gap it stops at) ahead of its nose.
+    const wreck = car(2, 2 * half.l + 2.2, 0, 0, 1);
+    const rules = { brake: 6, follow: 2.2, margin: 0.35, room: 0.5, passAfter: 2.5 };
+    // Its right kept by one standing beside it there (Aleja Solidarności has room on its right as well).
+    const right = car(4, 0, 3.2);
+    const round = (...others: V[]): number | null => {
+      const out: Ahead = { allowed: Infinity, player: null, beside: null, near: [], round: null };
+      const live = new Map([self, wreck, ...others].map((v) => [v.id, v]));
+      // Read from where it drives, `aside` off its lane's line (as `lanePose`).
+      const a = self.vehicle.aside;
+      const at = { ...pose, x: pose.x + pose.tz * a, z: pose.z - pose.tx * a };
+      expect(wreckInWay(self, wreck, at, 20, live, rules, out)).toBe(true);
+      // Held where it stands (under the 0.5 m/s that holds it up, `blocked`).
+      expect(out.allowed).toBeLessThan(0.01);
+      return out.round;
+    };
+    // Free: to its left by both bodies' halves and 0.5 m, the left first though its right is free too.
+    const left = -(2 * half.w + 0.5);
+    expect(round()).toBeCloseTo(left, 9);
+    // One in the lane beside (3.2 m to its left) at 10 m/s stops in 8.3 m: within it, its two halves and the gap it waits.
+    const behind = 2 * half.l + 2.2 + 100 / 12;
+    expect(round(right, car(3, -behind + 0.5, -3.2, 10))).toBe(0);
+    expect(round(right, car(3, -behind - 0.5, -3.2, 10))).toBeCloseTo(left, 9);
+    // One there beside it, or standing past the wreck in the way round.
+    expect(round(right, car(3, 0, -3.2))).toBe(0);
+    expect(round(right, car(3, 12, -3.2))).toBe(0);
+    // Oncoming on the way round at 10 m/s: 6 s of its drive past the way round's end (the wreck's tail, its length and the gap).
+    const end = 2 * half.l + 2.2 + half.l + half.l + 2.2 + half.l + 60;
+    expect(round(right, car(3, end - 0.5, left, 10, 0, pose.yaw + Math.PI))).toBe(0);
+    expect(round(right, car(3, end + 0.5, left, 10, 0, pose.yaw + Math.PI))).toBeCloseTo(left, 9);
+    // Its left taken, round on its right where that is free.
+    expect(round(car(3, 0, -3.2))).toBeCloseTo(-left, 9);
+    // Already stepping to its left, it goes on round there without asking.
+    self.vehicle.aside = -0.5;
+    expect(round(right, car(3, 0, -3.2))).toBeCloseTo(left, 9);
   });
 });
