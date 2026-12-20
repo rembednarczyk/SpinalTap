@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1810 Cywilne auto rozbite na wrak serią uderzeń poniżej RAM_SPEED nie daje wandalizmu
+- Ważność: S4 · Zasięg: wandalizm aut ruchu
+- Opis: Odpowiednik G-1787 dla aut cywilnych: wandalizm auta ruchu liczy się tylko z uderzenia powyżej RAM_SPEED (4 m/s), a auto dostaje uszkodzenia od HIT_SPEED (2,5 m/s). Seria słabszych uderzeń rozbija auto bez czynu. Do oceny, czy to zamierzone. Znalazł weryfikator G-1787 (20.12).
+- Status: naprawione (20.12, 1943 scalony); wcześniej: w PR (#1943, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, razem z G-1809); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1809 rammedCars i shotCars liczą się po id: patrol wracający z rozkładu nie daje drugiego policeAssault
+- Ważność: S4 · Zasięg: pościg, patrol po powrocie z rozkładu
+- Opis: Ten sam rodzaj błędu co G-1788: zbiory rammedCars i shotCars trzymają id auta, a patrol wraca z rozkładu z tym samym id i cały. Taranowanie albo ostrzał takiego patrolu nie daje drugiego policeAssault. Znalazł autor poprawki G-1787/G-1788 (20.12). ADR-0130 „Ryzyka” opisuje stary klucz po id (Architekt).
+- Status: naprawione (20.12, 1943 scalony); wcześniej: w PR (#1943, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, worktree-agent-a5fe2e781805e7c7a 9cc68060, do weryfikacji); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 20.12: ADR-0130 linie 62 i 109 dalej opisują klucz po id dla aut ruchu; po #1941 do poprawy przez Architekta.
+- 20.12: do Architekta po scaleniu: ADR-0130 linie 18, 62, 81, 109 i ADR-0116 linie 626, 968 opisują klucz po id; reguła teraz: raz na pojawienie się auta.
+
 ### G-1814 pnpm mutate --auto-progi dobiera za mało testów powiązanych (RAM_SPEED bez crash-deeds i police-ram-floor)
 - Ważność: S3 · Zasięg: tools/dowod, każda poprawka z progami
 - Opis: Przy G-1809 --auto-progi przepuścił mutacje RAM_SPEED ×0,5 i ×3, bo dobór testów powiązanych nie wziął crash-deeds.test.ts ani police-ram-floor.test.ts, które próg sprawdzają. Z ręcznym plikiem mutacji obie wersje padają. Fałszywa zieleń automatu progów: autor może uznać próg za niesprawdzony z jednej strony albo za sprawdzony, gdy nie jest.

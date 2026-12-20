@@ -5482,20 +5482,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1809 rammedCars i shotCars liczą się po id: patrol wracający z rozkładu nie daje drugiego policeAssault
-- Ważność: S4 · Zasięg: pościg, patrol po powrocie z rozkładu
-- Opis: Ten sam rodzaj błędu co G-1788: zbiory rammedCars i shotCars trzymają id auta, a patrol wraca z rozkładu z tym samym id i cały. Taranowanie albo ostrzał takiego patrolu nie daje drugiego policeAssault. Znalazł autor poprawki G-1787/G-1788 (20.12). ADR-0130 „Ryzyka” opisuje stary klucz po id (Architekt).
-- Status: w PR (#1943, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, worktree-agent-a5fe2e781805e7c7a 9cc68060, do weryfikacji); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- 20.12: ADR-0130 linie 62 i 109 dalej opisują klucz po id dla aut ruchu; po #1941 do poprawy przez Architekta.
-- 20.12: do Architekta po scaleniu: ADR-0130 linie 18, 62, 81, 109 i ADR-0116 linie 626, 968 opisują klucz po id; reguła teraz: raz na pojawienie się auta.
-
-### G-1810 Cywilne auto rozbite na wrak serią uderzeń poniżej RAM_SPEED nie daje wandalizmu
-- Ważność: S4 · Zasięg: wandalizm aut ruchu
-- Opis: Odpowiednik G-1787 dla aut cywilnych: wandalizm auta ruchu liczy się tylko z uderzenia powyżej RAM_SPEED (4 m/s), a auto dostaje uszkodzenia od HIT_SPEED (2,5 m/s). Seria słabszych uderzeń rozbija auto bez czynu. Do oceny, czy to zamierzone. Znalazł weryfikator G-1787 (20.12).
-- Status: w PR (#1943, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, razem z G-1809); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1811 G-024 wraca po strefach zamieszkania: Staszica przy końcu Świętoduskiej
 - Ważność: S3 · Zasięg: gałąź lublin-wschod (scalenie fix/g1752-living-street)
 - Opis: Po scaleniu wariantu stref zamieszkania pada trzeci przypadek traffic-junctions (G-024: Staszica przy końcu Świętoduskiej). Przed scaleniem padały 2 (G-1808). Do naprawy przed PR-em importu.
