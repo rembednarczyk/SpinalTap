@@ -13,7 +13,7 @@ import type { GangerBinding } from "./ganger-walk";
 
 /** Pause after a melee swing's recovery before the next one, plus up to `MELEE_REST_JITTER`. */
 export const MELEE_REST = 0.45;
-const MELEE_REST_JITTER = 0.4;
+export const MELEE_REST_JITTER = 0.4;
 const TURN_RATE = 6;
 /** A melee fighter reaches no higher or lower than this (a brawler under the footbridge cannot hit it). */
 export const MELEE_REACH_Y = 1.2;

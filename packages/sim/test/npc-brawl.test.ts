@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { WEAPON_CATALOG, type Vec3 } from "@seki/core";
-import { SIM_DT, Simulation, gangerEntity, startSwing, type Entity } from "../src";
+import { MELEE_REST, SIM_DT, Simulation, gangerEntity, startSwing, type Entity } from "../src";
+import { MELEE_REST_JITTER } from "../src/systems/ai/ganger-fight";
 import { FIST_REACH } from "../src/world/bare-fists";
 import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
 import { stallholder } from "./takedown-scenes";
@@ -140,6 +141,45 @@ describe("NPCs in a fist fight (ADR-0125 stage 4a)", () => {
     run(sim, ticks(0.5));
     expect(swings).toEqual([]);
     expect(g.combatant!.reloading).toBeGreaterThan(0);
+  });
+
+  // MELEE_REACH_Y is 1.2 m: her 1.1 m above its feet is on its level, 1.3 m above is not.
+  it.each([
+    [1.1, 1],
+    [1.3, 0],
+  ])("a gunner gone dry punches her %s m above its feet: %s swings", (dy, count) => {
+    const sim = fistsUp();
+    dryGunner(sim, 1.1);
+    const p = sim.player()!;
+    teleportPlayer(sim, { ...p.position, y: p.position.y + dy }, 0);
+    const swings = collect<Swing>(sim, "MeleeSwing");
+    sim.step();
+    expect(swings.filter((s) => s.entityId === NPC)).toHaveLength(count);
+  });
+
+  it("a gunner gone dry rests between its punches as a brawler between swings (MELEE_REST and up to MELEE_REST_JITTER)", () => {
+    const sim = fistsUp();
+    const g = dryGunner(sim, 1.1);
+    const starts: { tick: number; strike: number }[] = [];
+    let tick = 0;
+    sim.bus.on("MeleeSwing", (s) => {
+      if (s.entityId === NPC) starts.push({ tick, strike: s.strike });
+    });
+    // She stays 1.1 m in front of it, wherever it steps back to, and does not hit back; its gun stays empty.
+    for (; tick < ticks(8) && starts.length < 6; tick++) {
+      teleportPlayer(sim, { ...g.position, x: g.position.x + Math.sin(g.yaw) * 1.1, z: g.position.z + Math.cos(g.yaw) * 1.1 }, g.yaw + Math.PI);
+      g.combatant!.loaded = 0;
+      sim.step();
+    }
+    expect(starts.length).toBe(6);
+    const rests = starts.slice(1).map((s, i) => (s.tick - starts[i]!.tick) * SIM_DT - FISTS.npcWindup - FISTS.combo[starts[i]!.strike]!.recovery);
+    for (const r of rests) {
+      expect(r).toBeGreaterThanOrEqual(MELEE_REST - 2 * SIM_DT);
+      expect(r).toBeLessThanOrEqual(MELEE_REST + MELEE_REST_JITTER + 2 * SIM_DT);
+    }
+    // The jitter spreads the rests: the shortest well under half of it, the longest past it.
+    expect(Math.min(...rests) - MELEE_REST).toBeLessThan(MELEE_REST_JITTER / 2);
+    expect(Math.max(...rests) - MELEE_REST).toBeGreaterThan(MELEE_REST_JITTER / 3);
   });
 
   it("a blow she steps out of before it lands, or one with a wall between, hits nothing", () => {
