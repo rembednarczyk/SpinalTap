@@ -159,8 +159,8 @@ describe("the entities' ids per map tile (ADR-0115 point 3, commit 7)", () => {
     }
     // 4 tiles more with the Czechówka valley (ADR-0114 E5), 4 more with Podwale (ADR-0114, 17.12),
     // 2 more with Niecała (ADR-0114, 18.12: -1_1 and -1_2; its other chunks share Czechówka's 0_1 and 0_2), 2 with Chopina (18.12),
-    // 3 with Narutowicza (20.12: -1_-2, 0_-2, 1_-2).
-    expect(used.size).toBe(31);
+    // 3 with Narutowicza (20.12: -1_-2, 0_-2, 1_-2), 1 with Bernardyńska (20.12: 2_-2; its other chunk shares the Old Town's 2_-1).
+    expect(used.size).toBe(32);
     for (const [tile, n] of used) expect(n, `tile ${tile}`).toBeLessThanOrEqual(TILE_CONTENT_SPAN / 2);
     for (const [tile, n] of chunks) expect(n * TILE_CROWD_PER_CHUNK, `tile ${tile}`).toBeLessThanOrEqual((TILE_ENTITY_SPAN - TILE_CONTENT_SPAN) / 2);
     // A chunk's block holds the densest crowd and every passer-by.
