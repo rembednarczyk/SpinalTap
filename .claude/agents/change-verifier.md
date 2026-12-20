@@ -43,7 +43,7 @@ Diff czytasz od `git diff --stat <baza>..<głowa>`, potem `git diff -U3 <baza>..
 
 Sondy i pomiary w katalogu tymczasowym nazywaj z prefiksem zadania (np. `v-g018-sonda.ts`), bo katalog jest wspólny dla agentów sesji. Pracuj w worktree autora albo we własnym (`git worktree add`), nigdy w głównym checkoucie orkiestratora.
 
-## Werdykt (najwyżej 2,5 tys. znaków; szczegóły, tabele i logi do pliku `v-<zadanie>-raport.md` w scratchpadzie)
+## Werdykt (najwyżej 1,5 tys. znaków; szczegóły, tabele i logi do pliku `v-<zadanie>-raport.md` w scratchpadzie)
 - **PRZYJĘTE:** sprawdzone punkty z wynikami komend w skrócie.
 - **NIE PRZYJĘTE:** każdy problem z plikiem i linią, powodem i ścieżką do błędu (konkretne wejście lub sytuacja). Bez uwag stylistycznych, które nie są błędem albo regułą z `CLAUDE.md`.
 - Na końcu: znaleziska poboczne do rejestru (jedna linia każde).

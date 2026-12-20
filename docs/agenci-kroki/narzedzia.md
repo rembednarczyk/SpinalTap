@@ -577,8 +577,10 @@ Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwar
           z logu (i przekroczenia czasu z joba „Unit test time”: plik > test: czas (N% z limitu)), PR-y w toku,
           wstrzymane („#N wstrzymany: <powód>”; lista ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt,
           pisze pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out <plik>:
-          pełny wynik z blokiem pnpm status. Na końcu „porzucone” (do 5 linii): gałęzie z pracą poza main
-          bez PR-a starsze niż 2 h i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a. Niczego nie uruchamia ani nie ponawia.
+          pełny wynik z blokiem pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze
+          niż 2 h i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a; na stdout tylko gałęzie
+          z ostatnim commitem < 24 h (ORKIESTRACJA_SWIEZE_H) i glitche, do 5 linii, reszta liczbą (lista w --out).
+          Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 ```
 
@@ -777,7 +779,8 @@ Składa brief agenta ze stałych sekcji (zasady, bramki, oddanie, „nie kończ�
 Składnia: python3 -I tools/brief/brief.py <rola> <pola.json> [--out <plik>]
 Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N tys.”; pola.json (UTF-8):
   wymagane: tytul, zadanie (prefiks plików w scratchpadzie), scratchpad (pełna ścieżka), cel (tekst albo lista);
-  autor i weryfikator: galaz; opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
+  autor i weryfikator: galaz; autor: kolizje (wynik `git merge-tree` gałęzi bazowej z każdym otwartym PR-em,
+  który dotyka tych samych plików, albo „brak”; lekcja 20.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
   pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
   Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
 Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).

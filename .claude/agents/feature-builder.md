@@ -37,7 +37,7 @@ Budujesz dokładnie jeden etap funkcji opisany w briefie orkiestratora i w ADR-z
 - Nie pushujesz i nie otwierasz PR. Integruje orkiestrator.
 - Scratchpad jest wspólny dla agentów sesji. Pliki w nim nazywaj z prefiksem zadania i nie usuwaj cudzych.
 
-## Raport (najwyżej 2,5 tys. znaków; szczegóły do pliku `<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 1,5 tys. znaków; szczegóły do pliku `<zadanie>-raport.md` w scratchpadzie)
 Etap, lista commitów z hashami, gałąź i ścieżka worktree, wynik samoweryfikacji (dowód, sondy, bramki, e2e z load), pomiary przed i po, ryzyka, znaleziska poboczne.
 
 ## Dziennik zmian i e2e (decyzja użytkownika 1.11)

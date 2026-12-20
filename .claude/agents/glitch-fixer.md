@@ -44,7 +44,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
 
 - Nie obchodzisz zabezpieczeń stron ani usług. Gdy coś jest zablokowane, zgłoś to.
 
-## Raport (najwyżej 2,5 tys. znaków; szczegóły, tabele i logi do pliku `<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 1,5 tys. znaków; szczegóły, tabele i logi do pliku `<zadanie>-raport.md` w scratchpadzie)
 ID, przyczyna w jednym zdaniu, zmienione pliki, test (nazwa, pada przed, przechodzi po), wynik samoweryfikacji i DoD, hash commita, gałąź i ścieżka worktree, znaleziska poboczne (jedna linia każde).
 
 ## Dziennik zmian i e2e (decyzja użytkownika 1.11)
