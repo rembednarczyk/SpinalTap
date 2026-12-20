@@ -707,6 +707,141 @@
       }
     },
     {
+      "slug": "narutowicza",
+      "rect": {
+        "minX": -200,
+        "minZ": -520,
+        "maxX": 460,
+        "maxZ": -270
+      },
+      "bytes": 56728,
+      "cells": [
+        "narutowicza-0-0",
+        "narutowicza-1-0",
+        "narutowicza-2-0"
+      ],
+      "tiles": [
+        {
+          "cell": "narutowicza-0-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-1-2",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "narutowicza-0-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-1-2",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "narutowicza-0-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-1-2",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "narutowicza-1-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-1-2",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "narutowicza-1-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-1-2",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "narutowicza-1-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-1-2",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "narutowicza-2-0",
+          "flight": "2025-04",
+          "service": "HighResolution",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2025-04-12",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "narutowicza-2-0",
+          "flight": "2024-06",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2024-06-21",
+            "pixel": 0.25,
+            "colour": "RGB"
+          }
+        },
+        {
+          "cell": "narutowicza-2-0",
+          "flight": "2023-09",
+          "service": "StandardResolutionTime",
+          "fetched": "2026-12-20",
+          "sheet": {
+            "sheet": "M-34-34-A-c-2-1",
+            "date": "2023-09-11",
+            "pixel": 0.05,
+            "colour": "RGB"
+          }
+        }
+      ],
+      "samples": {
+        "none": 0,
+        "green": 173378,
+        "paving": 228904,
+        "asphalt": 152050,
+        "shadow": 147,
+        "unknown": 4737,
+        "canopy": 91989,
+        "canopyHard": 8795
+      }
+    },
+    {
       "slug": "niecala",
       "rect": {
         "minX": -200,
