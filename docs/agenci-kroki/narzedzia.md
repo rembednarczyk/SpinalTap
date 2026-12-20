@@ -233,7 +233,9 @@ Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --na
   cudzysłowie) osiągalne także przez huby, a dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
   rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (testy, narzędzia, pomocnicy testów;
   sama nazwa tylko w public/, data/, przy .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566),
-  najbliższe najpierw, do --max i wszystkie złote.
+  a dla zdarzenia domeny, które zmieniony plik emituje albo którego wpis w DomainEvents różni się od
+  bazy, testy podające jego nazwę w napisie i testy jego słuchaczy, krok za importerami (G-1721; zdarzenie
+  nazwane w ponad --hub testach pominięte jak hub), najbliższe najpierw, do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
