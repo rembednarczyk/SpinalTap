@@ -75,12 +75,13 @@ describe("determinism of cars with physics on the road (G-1826)", () => {
   it("a whole PIT on Grafa, the two bodies' crash in it, ends the same twice and at the recorded hash", () => {
     const a = pitRun();
     // The run goes through both: the bodies' crash each way, and one PIT from its turn to its flag's lowering 20 s on.
-    expect(a.pairHits).toBeGreaterThan(0);
-    expect(a.theirHits).toBeGreaterThan(0);
-    expect(a.steer).toBe(STEER_STEPS);
-    expect(a.flags.size).toBe(1);
-    expect(a.lastUp).toBe(STEPS - 2);
-    expect(a.upAtEnd).toBe(false);
+    // Soft, so a run that misses one still shows whether the hash moved with it (`docs/mutacje/g1826.json`).
+    expect.soft(a.pairHits).toBeGreaterThan(0);
+    expect.soft(a.theirHits).toBeGreaterThan(0);
+    expect.soft(a.steer).toBe(STEER_STEPS);
+    expect.soft(a.flags.size).toBe(1);
+    expect.soft(a.lastUp).toBe(STEPS - 2);
+    expect.soft(a.upAtEnd).toBe(false);
     const b = pitRun();
     expect(b.hash).toBe(a.hash);
     expect(a.hash).toMatchInlineSnapshot(`"09749519"`);
