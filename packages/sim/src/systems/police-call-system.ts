@@ -67,14 +67,14 @@ const PARKED: readonly PoliceStage[] = ["arrive", "dismount", "engage", "remount
  * there with less of its way to go (the lower id on a tie), whose place behind it is known before it stops, so the next
  * brakes for it in time (v1742c: it came on 4 m past its place, onto the crossing); on its way to a call, behind a car of
  * the traffic standing in the row's places (G-1776). The cars to one place park in a row in the order they come, the first
- * at the place, each next behind the last: none has to get by one parked. Only the units of its own call (`oneCall`,
- * G-1778): one of another parked by its way does not move its place. `driving` false: behind the parked ones only.
+ * at the place, each next behind the last: none has to get by one parked. One on another call (`oneCall`) only heading
+ * its way, as a car of the traffic (G-1778). `driving` false: behind the parked ones only.
  */
 const lineUp = (ctx: SimContext, u: PoliceUnit, driving = true): number => {
   const toGo = (o: PoliceUnit): number => o.path.length - o.along;
   const units = ctx.session.police.units
-    .filter((o) => o !== u && oneCall(o.call, u.call) && (PARKED.includes(o.stage) || (driving && o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id)))))
-    .map((o) => spotOf(ctx, o));
+    .filter((o) => o !== u && (PARKED.includes(o.stage) || (driving && o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id)))))
+    .map((o) => ({ ...spotOf(ctx, o), yaw: oneCall(o.call, u.call) ? undefined : parkedOf(ctx, o).yaw }));
   const cars = u.stage === "respond" ? ctx.world.with("vehicle").entities.map((v) => ({ x: v.position.x, z: v.position.z, yaw: v.yaw, v: v.vehicle.v })) : [];
   return rowPlace(u.path, u.along, units, cars);
 };

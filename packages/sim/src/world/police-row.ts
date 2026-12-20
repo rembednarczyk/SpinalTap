@@ -54,14 +54,13 @@ export const rowSpot = (path: LanePath, at: number): number => {
 /**
  * Do the units on calls `a` and `b` line up in one row (G-1778): calls to one place, or both after her (`CHASE_SECONDS`:
  * the hunt's, a pursuit's, a stop's), whose places follow her and part by centimetres to tens of metres among its cars.
- * One on another call parked by its way does not move its place: it parks at its own call, going round it on the way.
  */
 export const oneCall = (a: PoliceCall, b: PoliceCall): boolean =>
   (a.seconds === CHASE_SECONDS && b.seconds === CHASE_SECONDS) || (a.at.x === b.at.x && a.at.z === b.at.z);
 
 /** A car parked this near its way's line (m) is on its way: the kerb's 2.4 m (`pullOver`) and the 2.8 m round a body (`goRound`: the crew at its doors). */
 export const LINE_SIDE = 5.5;
-/** A car of the traffic heading within this of its way (the cosine between them at least) stands in its row: not across it, nor the other way in the lane beside. */
+/** A car of the traffic, or a unit on another call, heading within this of its way (the cosine between them at least) stands in its row: not across it, nor the other way in the lane beside. */
 export const ROW_ALONG = 0.7;
 /** The row's places: the last `PARK_GAP · MAX_UNITS` of its way, where a car of the traffic standing heads the row (G-1776). */
 export const ROW_REACH = PARK_GAP * MAX_UNITS;
@@ -73,6 +72,18 @@ export const ROW_REACH = PARK_GAP * MAX_UNITS;
  */
 const LED_REACH = 2 * ROW_REACH;
 
+/**
+ * A unit in the row's places: where it stands and, on another call than the car lining up (`oneCall`), which way it
+ * heads. One on its own call stands in the row whichever way (from a street across, behind the first ones); one on
+ * another only heading its way, as a car of the traffic (G-1778): across it, or the other way, it moved the place up to
+ * `ROW_REACH + PARK_GAP` back from the call; one heading its way the cars do not get by (stuck behind it in her sight).
+ */
+export interface RowUnit {
+  readonly x: number;
+  readonly z: number;
+  readonly yaw?: number;
+}
+
 /** A car of the traffic where it stands, which way it heads and how fast it drives (m/s). */
 export interface RowCar {
   readonly x: number;
@@ -83,12 +94,13 @@ export interface RowCar {
 
 /**
  * Where along `path` a car `along` it lines up (stage 6b, v1742 round 2; G-1776): `PARK_GAP` short of the nearest of
- * `units` (the row's cars parked or ahead of it) and of `cars` of the traffic standing in the row's places heading its way,
- * each across its way by `LINE_SIDE` at most and ahead of it, then back off the crossings and the corners (`rowSpot`);
+ * `units` (the row's cars parked or ahead of it, those on another call heading its way) and of `cars` of the traffic
+ * standing in the row's places heading its way, each across its way by `LINE_SIDE` at most and ahead of it, then back
+ * off the crossings and the corners (`rowSpot`);
  * Infinity with none. A car of the traffic standing there, pulled over for it or held by the junction ahead, heads the
  * row as one parked: the units park behind it, as a crew parks behind a car stopped by the kerb.
  */
-export const rowPlace = (path: LanePath, along: number, units: readonly { x: number; z: number }[], cars: readonly RowCar[]): number => {
+export const rowPlace = (path: LanePath, along: number, units: readonly RowUnit[], cars: readonly RowCar[]): number => {
   let at = Infinity;
   const end = poseOn(path, path.length);
   // Where along the way (x, z) stands, if within `reach` of its end, ahead of the car and by its line; heading its way with `yaw`.
@@ -105,7 +117,7 @@ export const rowPlace = (path: LanePath, along: number, units: readonly { x: num
   }
   const reach = at === Infinity ? ROW_REACH : LED_REACH;
   for (const p of units) {
-    const a = inRow(p.x, p.z, reach);
+    const a = inRow(p.x, p.z, reach, p.yaw);
     if (a !== null) at = Math.min(at, a - PARK_GAP);
   }
   // Off the crossings and the corners: there the traffic stood before it for good (v1742c).
