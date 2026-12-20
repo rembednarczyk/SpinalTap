@@ -5473,7 +5473,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1807 Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - Ważność: S3 · Zasięg: Bernardyńska (komórki bernardynska-0-0, -1-0, gałąź lublin-wschod)
 - Opis: Po imporcie wschodu od x=460 łańcuch dróg (road-chains) skleja dwie jezdnie jednokierunkowe Bernardyńskiej w jedną trasę, która zawraca. Ruch i patrole jadą pod prąd albo w pętli. Znalazł agent rozrostu Lublina (raport 20.12).
-- Status: zgłoszone
+- Status: w naprawie (20.12, lublin-wschod 93b04afe: pas nie wjeżdża w pas tej samej ulicy ponad progiem łańcucha 100°; graf patroli linksBetween jeszcze zawraca, etap 2 G-1752); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1808 traffic-junctions i traffic-route-memories padają na gałęzi importu południa Krakowskiego
