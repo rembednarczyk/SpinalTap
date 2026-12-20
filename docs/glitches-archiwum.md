@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1847 Bramka czasu testów nie wyrównuje wolnego runnera EPYC 7763: testy powyżej ok. 50% limitu migają
+- Ważność: S3 · Zasięg: CI, Unit test time
+- Opis: G-1845 (g1845-raport): ten sam test trwał 15,8 s przed 6f i 15,7 s po nim na EPYC 7763; przy tempie shardu 1,10 dało 72% (zielono), przy 1,04 dało 75,5% (czerwono). EPYC 7763 jest ok. 1,6 raza wolniejszy od innych runnerów, a tempo shardu tego nie wyrównuje. Kandydat: police-patrol „its crew sees her … (G-1147)” ok. 7 s na CI.
+- Status: naprawione (20.12, 1969 scalony); wcześniej: w PR #1969; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: tools/test-time
+
 ### G-1830 Leżaki kina stoją cały dzień na płycie sceny obok grajka i sztukmistrza
 - Ważność: S3 · Zasięg: plac przed Centrum Kultury
 - Opis: Widok renderer/ck-stage (ADR-0111 3a, gałąź feat/adr-0111-e3-plac) stawia cztery leżaki na stałe; poza seansem kina stoją na płycie sceny 1,4–2 m od grajka i sztukmistrza. Znalezisko weryfikatora ADR-0111 3a (20.12, zrzuty w scratchpadzie v-plac-zrzuty/).
