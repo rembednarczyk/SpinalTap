@@ -246,7 +246,10 @@ export class CloseUpPool<M extends PoolMember> {
     mesh.updateVerticesData(VertexBuffer.NormalKind, this.normals, false, false);
     if (this.painted) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
     if (this.retinted && this.tints) mesh.updateVerticesData(GLASS_TINT_KIND, this.tints, false, false);
-    mesh.buildBoundingInfo(min, max);
+    const bounds = mesh.buildBoundingInfo(min, max);
+    // The body's and the panes' sub-meshes are culled by bounds of their own (not the mesh's, as one sub-mesh over all
+    // its indices is): the fleet's too, or they keep those of the vertices folded at the origin when laid out.
+    if (mesh.subMeshes.length > 1) for (const s of mesh.subMeshes) s.setBoundingInfo(bounds);
     this.wrote = false;
     this.painted = false;
     this.retinted = false;

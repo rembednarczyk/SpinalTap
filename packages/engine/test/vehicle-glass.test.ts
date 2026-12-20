@@ -72,6 +72,8 @@ describe("the close-ups' clear glass (ADR-0131 stage 3b)", () => {
     expect(multi).toBeInstanceOf(MultiMaterial);
     expect(multi.subMaterials[1]).toBe(views.glass!.material);
     expect(multi.subMaterials[0]).not.toBe(views.glass!.material);
+    // Each culled within the fleet's bounds (the cars 3 to 5 m ahead), not those of the vertices folded at the origin when laid out.
+    for (const s of [body!, glass!]) expect(s.getBoundingInfo().boundingBox.maximumWorld.z).toBeGreaterThan(5);
   });
 
   it("makes the sub-meshes again each time the pool is laid out (Babylon's `setIndices` leaves one)", () => {
