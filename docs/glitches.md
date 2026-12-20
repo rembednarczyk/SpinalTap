@@ -4735,13 +4735,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
-### G-1668 Neony gry KLINIKA i KARAOKE przecięte gzymsem fasady
-- Ważność: S3 · Zasięg: 2 neony gry: klinika (gzyms kordonowy w67499277 na froncie lokalu, 3,21–3,35 m), KARAOKE (gzyms w66309787, 4,49–4,59 m)
-- Opis: Kontrola sign-in-cornice (G-191, 19.12): płyta neonu wchodzi w bryłę pasa gzymsu, który mapcity rysuje do 0,42 m poza obrysem; widać ucięty róg napisu jak SAKE przed G-160.
-- Status: w PR #1956; wcześniej: potwierdzone
-- Pakiet właściciela: packages/engine (mapcity)
-- Klucze skanu: sign-in-cornice krakowskie-2-0 319,-73; sign-in-cornice stare-miasto-0-1 554,-34
-
 ### G-1669 Płaskie znaki mapy w gzymsie własnego budynku (25 miejsc)
 - Ważność: S4 · Zasięg: tablice lokali, tablice, banery z OSM na 25 budynkach (różne dzielnice)
 - Opis: Kontrola sign-in-cornice (G-191, 19.12): tablica, baner albo tablica lokalu stoi na wysokości pasa gzymsu kordonowego lub wieńca swojego budynku i wchodzi w jego bryłę; reguła rozstawienia znaków nie zna wysokości pasów (trimBands). 25. miejsce poza komórkami mapy: sign-in-cornice poza 2699,59 (w151106621, blade).
@@ -5513,12 +5506,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po włamaniu do zaparkowanego sedana stan auta ma reversing = true przed jakimkolwiek klawiszem, więc lampa cofania z ADR-0134 E4 świeci na postoju. Znalezione przy specu e2e own-car-lamps (gałąź feat/adr-0134-e4-auto-graczki, 20.12); przyczyny w sim nie sprawdzano. Kierunek: auto przejęte startuje na biegu do jazdy w przód albo na luzie.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
-
-### G-1824 Czarna plansza nad ulicą przy Kapucyńskiej: ekran albo reklama bez obrazu
-- Ważność: S3 · Zasięg: duża plansza na linkach nad ulicą przy Lody na Bosaka, widoczna z daleka w dzień
-- Opis: Zgłoszenie użytkownika 20.12 ze zrzutem z telefonu (dzień 2, 16:00, okolice Kapucyńskiej, minimapa: Kapucyńska): wielka plansza zawieszona nad ulicą jest jednolicie czarna z kilkoma białymi kreskami zamiast obrazu. Hipoteza użytkownika: źle wypalona plansza neonów albo atlasu ekranów (ADR-0051 reklamy, ADR-0058 etap 5 szyldy i ekrany z atlasu). Zrzut: scratchpad orkiestratora zgloszenia/czarna-plansza-kapucynska.jpg.
-- Status: w PR #1956; wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine (mapcity)
 
 ### G-1825 Kierunkowskaz auta graczki: zmiana pasa poniżej 20 km/h gasi sygnał, prawy po rondzie w lewo nie gaśnie
 - Ważność: S4 · Zasięg: auto graczki, jazda z klawiatury bardzo wolno i krążenie po rondzie z przeciwnym sygnałem

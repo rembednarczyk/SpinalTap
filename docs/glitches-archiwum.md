@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1824 Czarna plansza nad ulicą przy Kapucyńskiej: ekran albo reklama bez obrazu
+- Ważność: S3 · Zasięg: duża plansza na linkach nad ulicą przy Lody na Bosaka, widoczna z daleka w dzień
+- Opis: Zgłoszenie użytkownika 20.12 ze zrzutem z telefonu (dzień 2, 16:00, okolice Kapucyńskiej, minimapa: Kapucyńska): wielka plansza zawieszona nad ulicą jest jednolicie czarna z kilkoma białymi kreskami zamiast obrazu. Hipoteza użytkownika: źle wypalona plansza neonów albo atlasu ekranów (ADR-0051 reklamy, ADR-0058 etap 5 szyldy i ekrany z atlasu). Zrzut: scratchpad orkiestratora zgloszenia/czarna-plansza-kapucynska.jpg.
+- Status: naprawione (20.12, 1956 scalony); wcześniej: w PR #1956; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine (mapcity)
+
+### G-1668 Neony gry KLINIKA i KARAOKE przecięte gzymsem fasady
+- Ważność: S3 · Zasięg: 2 neony gry: klinika (gzyms kordonowy w67499277 na froncie lokalu, 3,21–3,35 m), KARAOKE (gzyms w66309787, 4,49–4,59 m)
+- Opis: Kontrola sign-in-cornice (G-191, 19.12): płyta neonu wchodzi w bryłę pasa gzymsu, który mapcity rysuje do 0,42 m poza obrysem; widać ucięty róg napisu jak SAKE przed G-160.
+- Status: naprawione (20.12, 1956 scalony); wcześniej: w PR #1956; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine (mapcity)
+- Klucze skanu: sign-in-cornice krakowskie-2-0 319,-73; sign-in-cornice stare-miasto-0-1 554,-34
+
 ### G-1822 rej.py g-new liczy numer tylko z rejestru bieżącej gałęzi, nie z gałęzi otwartych PR-ów
 - Ważność: S3 · Zasięg: każdy nowy glitch, gdy inna sesja albo PR dopisuje wpisy
 - Opis: next_number bierze najwyższy G z docs/glitches.md i archiwum w bieżącym katalogu. 20.12 dało to dwa zdublowane numery: G-1544 w #1944 (inna sesja) i G-1817 w rejestrze orkiestratora, nadany chwilę po tym, jak #1944 dostał G-1817 (poprawione na G-1821). Kierunek: przy g-new i t-new uwzględnić też najwyższy numer z gałęzi origin/* (git grep po ### G-NNN), test z gałęzią z wyższym numerem; strażnik w after-merge albo round: ten sam numer w dwóch gałęziach.
