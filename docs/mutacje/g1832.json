@@ -17,7 +17,7 @@
    "zamiana": "FRONT, REAR = 0.25, 0.6"
   },
   {
-   "nazwa": "koła: promień pierścienia w samoteście kół zamieniony z szerokością",
+   "nazwa": "koła: warunek strony osi w samoteście kół odwrócony (samotest pada)",
    "plik": "tools/city_vehicle_wheels.py",
    "tekst": "    assert [f['axle'][0] < 0 for f in found] == [True, False, True, False], found",
    "zamiana": "    assert [f['axle'][0] > 0 for f in found] == [True, False, True, False], found"
