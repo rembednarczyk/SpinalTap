@@ -5544,6 +5544,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (20.12, gałąź fix/g1822-numer-z-galezi gotowa, PR gdy zwolni się miejsce); wcześniej: zgłoszone
 - Pakiet właściciela: tools/rejestry
 
+### G-1823 Auto po włamaniu stoi na biegu wstecznym, na postoju świeci lampa cofania
+- Ważność: S4 · Zasięg: każde auto przejęte włamaniem, do pierwszego wciśnięcia gazu
+- Opis: Po włamaniu do zaparkowanego sedana stan auta ma reversing = true przed jakimkolwiek klawiszem, więc lampa cofania z ADR-0134 E4 świeci na postoju. Znalezione przy specu e2e own-car-lamps (gałąź feat/adr-0134-e4-auto-graczki, 20.12); przyczyny w sim nie sprawdzano. Kierunek: auto przejęte startuje na biegu do jazdy w przód albo na luzie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
