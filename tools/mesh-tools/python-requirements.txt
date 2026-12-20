@@ -1,0 +1,4 @@
+# The Python of the bakes' self-tests in CI (G-1832, tools/mesh-tools/test/python-selftests.test.ts): the
+# versions under which the self-tests give the files in packages/app/public byte for byte (20.12).
+numpy==2.5.3
+pillow==13.0.0
