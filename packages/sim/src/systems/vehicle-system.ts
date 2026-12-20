@@ -390,7 +390,7 @@ export const createVehicleSystem = (): System => {
       for (const e of cars) {
         const mine = e.id === ctx.session.driving;
         // Her assists while she drives it; a car left standing keeps all of them.
-        e.car.assist = mine ? ctx.session.drivingAssist : "full";
+        e.car.assist = mine ? ctx.session.drivingAssist : (e.police?.assist ?? "full");
         runLocator(e.car, ctx.dt);
         // The lying on the road are bumps under its wheels (ADR-0118).
         const lying = lyingNear(ctx, e.car);

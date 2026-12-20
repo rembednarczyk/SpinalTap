@@ -1,4 +1,4 @@
-import type { DriveInput, EntityId, PoliceStageName, Vec3 } from "@seki/core";
+import type { DriveInput, DrivingAssist, EntityId, PoliceStageName, Vec3 } from "@seki/core";
 import type { CarActState } from "../vehicle/car-act";
 
 /*
@@ -50,6 +50,8 @@ export interface PoliceUnit {
   blocked: number;
   /** Its driver's controls this step (the car's physics reads them, `vehicle-system`). */
   input: DriveInput;
+  /** Its driver's assists this step, absent all of them (`full`): none in a PIT's turn (stage 6e, `police-pit.ts`). Not saved: the PIT's flag gives it. */
+  assist?: DrivingAssist;
   /** The keys of its crew out of the car (`security:<n>@<since>`, G-202), the heat's reinforcements while out. */
   crew: string[];
   /** Its crew at the car's doors, getting out or in (stage 5b2, v60). */
