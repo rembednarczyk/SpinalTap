@@ -137,7 +137,7 @@ export const planNearBuilding = (sink: MeshSink, f: FacadeFrame): void => {
     const plinth = plinthBand(b);
     if (plinth) band(sink, ring, PLINTH_BAND.out, plinth.bottom, plinth.top, p.plinth, trim, b.base);
   }
-  for (const t of trimBands(f)) band(sink, ring, t.out, t.bottom, t.top, p.trim, trim, b.base);
+  for (const t of trimBands(f)) band(sink, ring, t.out, t.bottom, t.top, p.trim, trim, b.base, t.gaps);
   roofOf(sink, f, p);
   if (s.tower) addTowers(sink, f, p, true);
   planPassages(sink, f);

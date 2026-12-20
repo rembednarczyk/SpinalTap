@@ -27,6 +27,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_kit_gltf import png_bytes, write_glb  # noqa: E402
 from city_kit_palette import GRID, SWATCHES, palette_images, swatch_uv  # noqa: E402
+from city_vehicle_glass import with_glass  # noqa: E402
 from city_vehicle_cabin import cabin  # noqa: E402
 from city_vehicle_palette_closeup import close_up, glaze, triangles  # noqa: E402
 from city_vehicle_reverse import with_reverse, without_reverse  # noqa: E402
@@ -170,7 +171,8 @@ def bake(src_dir, out_dir):
         if m['key'] == KEY:
             models[i], lamps = with_reverse(m, *triangles(m), swatch_uv, len(m['ind']) // 3 + 100)
             extras[m['key']] = {**extras[m['key']], **lamps}
-    hi, hi_extras = build(next(m for m in models if m['key'] == KEY), extras[KEY])
+    # Its panes together and their tint (ADR-0131 stage 3a).
+    hi, hi_extras = with_glass(*build(next(m for m in models if m['key'] == KEY), extras[KEY]))
     extras[KEY]['closeUp'] = hi['key']
     # The lamps' range last in the extras, as a first bake writes them (a bake out of the file reads `closeUp` before it).
     for e in extras.values():
@@ -181,7 +183,7 @@ def bake(src_dir, out_dir):
         dst = os.path.join(out_dir, f'{name}.glb')
         write_glb(ms, png_bytes(albedo), png_bytes(glow), dst, ex, SWATCHES, GRID)
         print(dst, f'{os.path.getsize(dst) // 1024} KB', 'crc', format(zlib.crc32(open(dst, 'rb').read()), '08x'))
-    print(f"{hi['key']:24s} tris {len(hi['ind']) // 3:5d} (inside {hi_extras['inside'][1]}), panes {sum(n for _, n in hi_extras['panes'])}")
+    print(f"{hi['key']:24s} tris {len(hi['ind']) // 3:5d} (inside {hi_extras['inside'][1]}), glass {hi_extras['glass']['count'] // 3}")
 
 
 if __name__ == '__main__':

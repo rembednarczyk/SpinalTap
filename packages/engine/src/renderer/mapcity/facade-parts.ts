@@ -1,6 +1,7 @@
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
 import { type P2, offsetRing, triangulate } from "./polygon";
 import { type Uv, polygon, quadUv } from "./sink-ops";
+import type { BandGap } from "./wall-plates";
 
 /** Building parts of the map city (ADR-0044): wall quads, bands around an outline, roof slabs. */
 
@@ -32,9 +33,10 @@ export const wallQuad = (sink: MeshSink, a: P2, b: P2, n: { x: number; z: number
 
 /**
  * A band around the outline sticking out `out` metres between y0 and y1 (cornice, string
- * course, plinth): outer faces, top and underside.
+ * course, plinth): outer faces, top and underside; where it breaks (`gaps`, G-1668) each piece
+ * ends in a face across it.
  */
-export const band = (sink: MeshSink, ring: readonly P2[], out: number, y0: number, y1: number, color: Rgba, meta: Uv, base: number): void => {
+export const band = (sink: MeshSink, ring: readonly P2[], out: number, y0: number, y1: number, color: Rgba, meta: Uv, base: number, gaps: readonly BandGap[] = []): void => {
   const outer = offsetRing(ring, out);
   if (!outer) return;
   const n = ring.length;
@@ -42,31 +44,56 @@ export const band = (sink: MeshSink, ring: readonly P2[], out: number, y0: numbe
     const a = outer[i] as P2;
     const b = outer[(i + 1) % n] as P2;
     const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-    wallQuad(sink, a, b, { x: (b.z - a.z) / len, z: -(b.x - a.x) / len }, y0, y1, base, color, meta);
-    const ia = ring[i] as P2;
-    const ib = ring[(i + 1) % n] as P2;
-    const flat = (y: number, nn: Vec) =>
-      quadUv(
-        sink,
-        [
-          { x: ia.x, y, z: ia.z },
-          { x: ib.x, y, z: ib.z },
-          { x: b.x, y, z: b.z },
-          { x: a.x, y, z: a.z },
-        ],
-        nn,
-        color,
-        [
-          [0, y - base],
-          [len, y - base],
-          [len, y - base],
-          [0, y - base],
-        ],
-        meta,
-      );
-    flat(y1, UP);
-    flat(y0, DOWN);
+    const nx = (b.z - a.z) / len;
+    const nz = -(b.x - a.x) / len;
+    const at = (u: number): P2 => ({ x: a.x + ((b.x - a.x) * u) / len, z: a.z + ((b.z - a.z) * u) / len });
+    // A piece's inner corners: the outline's at the edge's ends, back on the wall by `out` where it breaks.
+    const wall = (u: number, end: P2): P2 => (u === 0 || u === len ? end : { x: at(u).x - nx * out, z: at(u).z - nz * out });
+    for (const [u0, u1] of pieces(len, gaps.filter((g) => g.edge === i))) {
+      const pa = u0 === 0 ? a : at(u0);
+      const pb = u1 === len ? b : at(u1);
+      const ia = wall(u0, ring[i] as P2);
+      const ib = wall(u1, ring[(i + 1) % n] as P2);
+      wallQuad(sink, pa, pb, { x: nx, z: nz }, y0, y1, base, color, meta);
+      const flat = (y: number, nn: Vec) =>
+        quadUv(
+          sink,
+          [
+            { x: ia.x, y, z: ia.z },
+            { x: ib.x, y, z: ib.z },
+            { x: pb.x, y, z: pb.z },
+            { x: pa.x, y, z: pa.z },
+          ],
+          nn,
+          color,
+          [
+            [u0, y - base],
+            [u1, y - base],
+            [u1, y - base],
+            [u0, y - base],
+          ],
+          meta,
+        );
+      flat(y1, UP);
+      flat(y0, DOWN);
+      const tx = (b.x - a.x) / len;
+      const tz = (b.z - a.z) / len;
+      if (u0 > 0) wallQuad(sink, pa, ia, { x: -tx, z: -tz }, y0, y1, base, color, meta);
+      if (u1 < len) wallQuad(sink, ib, pb, { x: tx, z: tz }, y0, y1, base, color, meta);
+    }
   }
+};
+
+/** The stretches of 0..len between the gaps (sorted, apart). */
+const pieces = (len: number, gaps: readonly BandGap[]): [number, number][] => {
+  const out: [number, number][] = [];
+  let u = 0;
+  for (const g of gaps) {
+    if (g.from > u) out.push([u, g.from]);
+    u = Math.max(u, g.to);
+  }
+  if (u < len) out.push([u, len]);
+  return out;
 };
 
 /** A flat roof slab over `ring` at y. */

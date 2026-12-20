@@ -4,7 +4,8 @@ import type { BellTower } from "./landmarks/bell-towers";
 import type { MappedCanopy } from "./landmarks/match";
 import { ROOF_DETAIL, WALL_DETAIL } from "../../npr/detail-layers";
 import { type FacadeStyle, ROOF_STYLE, SHOPFRONT_BIT, WINDOW_STYLE, type WallMaterial, facadeStyle } from "./facade-style";
-import { type Box2, type Obb, type P2, orientedBox, signedArea } from "./polygon";
+import { type Box2, type Obb, type P2, offsetRing, orientedBox, signedArea } from "./polygon";
+import { type BandGap, type WallPlate, bandGaps } from "./wall-plates";
 import type { Rgba } from "../mesh-sink";
 import type { Uv } from "./sink-ops";
 
@@ -63,6 +64,8 @@ export interface MapBuilding {
   readonly venues?: readonly MapVenue[];
   /** The places of remembrance within reach of its signs (ADR-0074 §6, G-943): its signs keep off them (`remembrance-clear.ts`). */
   readonly remembrance?: readonly RemembrancePlace[];
+  /** The game's neons on or by its walls (G-1668): its trim bands break round them (`bandGaps`). */
+  readonly plates?: readonly WallPlate[];
 }
 
 /** A venue of the map on a building, its point in world metres (ADR-0064 stage 4). */
@@ -259,6 +262,8 @@ export interface TrimBand {
   readonly out: number;
   readonly bottom: number;
   readonly top: number;
+  /** Where it breaks round the game's neons (G-1668). */
+  readonly gaps?: readonly BandGap[];
 }
 
 /**
@@ -273,7 +278,13 @@ export const trimBands = (f: FacadeFrame): readonly TrimBand[] => {
   if (s.stringCourse && !b.lifted && f.ground + 0.6 < f.eave - b.base) out.push({ out: 0.12, bottom: b.base + f.ground, top: b.base + f.ground + 0.22 });
   if (s.cornice) out.push({ out: 0.18, bottom: f.eave - 0.55, top: f.eave - 0.3 }, { out: 0.42, bottom: f.eave - 0.3, top: f.eave });
   if (s.window === WINDOW_STYLE.block) out.push({ out: 0.08, bottom: f.top - 0.1, top: f.top + 0.15 });
-  return out;
+  const plates = b.plates;
+  if (!plates?.length) return out;
+  return out.map((t) => {
+    const outer = offsetRing(b.ring, t.out);
+    const gaps = outer ? bandGaps(b.ring, outer, t.out, t.bottom, t.top, plates) : [];
+    return gaps.length ? { ...t, gaps } : t;
+  });
 };
 
 /** Colours of a building's parts, with the dressing flag in alpha. */

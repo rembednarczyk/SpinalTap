@@ -676,6 +676,10 @@ kbd {
 .shop__line-name { flex: 1 1 160px; font-size: 16px; }
 .shop__line-meta { flex: 1 1 140px; font-size: 13px; color: var(--ink-dim); }
 .shop__line .shop__buy { min-height: 40px; }
+/* How many to buy or sell (ADR-0107 stage 3): a slider the pad's left and right step. */
+.shop__qty { display: flex; align-items: center; gap: 8px; flex: 1 1 120px; min-height: 40px; }
+.shop__qty input { flex: 1; min-width: 60px; accent-color: var(--magenta); pointer-events: auto; }
+.shop__qty-value { font-family: var(--font-mono); font-size: 16px; min-width: 2em; text-align: right; }
 
 /* Character sheet */
 .sheet {
