@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest";
+import { WEAPON_CATALOG, type Vec3 } from "@seki/core";
+import { SIM_DT, Simulation, gangerEntity, startSwing, type Entity } from "../src";
+import { FIST_REACH } from "../src/world/bare-fists";
+import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
+import { stallholder } from "./takedown-scenes";
+
+/*
+ * NPCs in a fist fight (ADR-0125 stage 4a): the Hebi thug fights with bare fists, and a gunner
+ * whose magazine ran dry punches her within its fists' reach. Their blows and guards are hers
+ * (one path in `melee-system`): the same reach, the same guard off a blow, no blow through a wall.
+ */
+
+const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT - 1e-9);
+const FISTS = WEAPON_CATALOG.fists.melee;
+const NPC = 4000;
+
+type Hit = { sourceId: number; targetId: number; amount: number };
+type Blocked = { attackerId: number; defenderId: number; parried: boolean };
+type Swing = { entityId: number; strike: number; windup: number };
+
+/** The street with nobody armed on it, her fists up, facing +Z, tough enough for a long fight. */
+const fistsUp = (seed = 5): Simulation => {
+  const sim = streetSim({ seed });
+  for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
+  sim.step(input({ weaponSlot: 3 }));
+  run(sim, ticks(0.8));
+  const p = sim.player()!;
+  teleportPlayer(sim, p.position, 0);
+  p.health = { current: 10_000, max: 10_000 };
+  return sim;
+};
+
+const ahead = (sim: Simulation, dz: number): Vec3 => {
+  const p = sim.player()!.position;
+  return { x: p.x, y: p.y, z: p.z + dz };
+};
+
+/** An NPC of `type` `dz` ahead of her, facing her (yaw π) or with its back to her (0). */
+const npc = (sim: Simulation, type: "hebi_thug" | "hebi_ganger", dz: number, alerted = true, yaw = Math.PI): Entity => {
+  const e = gangerEntity(NPC, { key: "brawl", position: ahead(sim, dz), yaw }, null, 10_000, sim.player()!.chunk ?? "", undefined, type);
+  e.ai!.alerted = alerted;
+  return sim.world.add(e);
+};
+
+/** A gunner `dz` ahead of her, alerted, its magazine empty. */
+const dryGunner = (sim: Simulation, dz: number): Entity => {
+  const g = npc(sim, "hebi_ganger", dz);
+  g.combatant!.loaded = 0;
+  return g;
+};
+
+const flat = (a: Entity, b: Entity): number => Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z);
+
+describe("NPCs in a fist fight (ADR-0125 stage 4a)", () => {
+  it("a Hebi thug closes in and punches her from within its fists' reach, as her own jab", () => {
+    const sim = fistsUp();
+    const thug = npc(sim, "hebi_thug", 4);
+    expect(thug.combatant!.stats?.melee).toEqual(FISTS);
+    const p = sim.player()!;
+    const swings: { swing: Swing; distance: number }[] = [];
+    sim.bus.on("MeleeSwing", (s) => {
+      if (s.entityId === NPC) swings.push({ swing: s as Swing, distance: flat(thug, p) });
+    });
+    const hits = collect<Hit>(sim, "DamageDealt");
+    run(sim, ticks(4));
+    expect(swings.length).toBeGreaterThan(0);
+    expect(swings[0]!.swing.windup).toBe(FISTS.npcWindup);
+    // It starts its blow from 80% of the fists' reach (1.2 m), like a gunner gone dry.
+    expect(swings[0]!.distance).toBeLessThanOrEqual(FIST_REACH + 0.1);
+    expect(hits.filter((h) => h.sourceId === NPC && h.targetId === p.id).length).toBeGreaterThan(0);
+  });
+
+  it("her guard blocks its blow, and its guard blocks hers: the same guard, both ways", () => {
+    const sim = fistsUp();
+    const p = sim.player()!;
+    npc(sim, "hebi_thug", 3);
+    const blocked = collect<Blocked>(sim, "AttackBlocked");
+    // Her guard up well before its first blow: past the parry window, a plain block.
+    run(sim, ticks(3), input({ aim: true }));
+    expect(blocked.find((b) => b.attackerId === NPC)).toEqual(expect.objectContaining({ defenderId: p.id, parried: false }));
+
+    const calm = fistsUp();
+    const thug = npc(calm, "hebi_thug", 1.2, false);
+    const mine = collect<Blocked>(calm, "AttackBlocked");
+    calm.step(input({ fire: true }));
+    // Her jab on its way: it guards, and drops no parry on her.
+    expect(thug.melee!.guard).toBe(true);
+    expect(thug.melee!.parry).toBe(0);
+    run(calm, ticks(FISTS.combo[0]!.windup) + 2);
+    expect(mine).toEqual([expect.objectContaining({ attackerId: calm.player()!.id, defenderId: NPC, parried: false })]);
+  });
+
+  it("its guard does not face a jab from behind: the blow lands in full", () => {
+    const sim = fistsUp();
+    npc(sim, "hebi_thug", 1.2, false, 0);
+    const blocked = collect<Blocked>(sim, "AttackBlocked");
+    const hits = collect<Hit>(sim, "DamageDealt");
+    sim.step(input({ fire: true }));
+    run(sim, ticks(FISTS.combo[0]!.windup) + 2);
+    expect(blocked).toEqual([]);
+    expect(hits.filter((h) => h.targetId === NPC)).toHaveLength(1);
+  });
+
+  // Her fists reach 1.5 m past its body's edge (0.38 m): from 1.85 m her jab reaches it, from 1.95 m not.
+  it.each([
+    [1.85, true],
+    [1.95, false],
+  ])("it raises its guard against her jab from %s m: %s", (dz, guards) => {
+    const sim = fistsUp();
+    const thug = npc(sim, "hebi_thug", dz, false);
+    sim.step(input({ fire: true }));
+    expect(sim.player()!.melee!.phase).toBe("windup");
+    expect(thug.melee!.guard).toBe(guards);
+  });
+
+  // FIST_REACH is 1.2 m: a dry gunner 1.1 m from her punches, one 1.3 m away does not.
+  it("a gunner gone dry punches her within its fists' reach: the reload stops and starts again after the blow", () => {
+    const sim = fistsUp();
+    const p = sim.player()!;
+    const g = dryGunner(sim, 1.1);
+    const swings = collect<Swing>(sim, "MeleeSwing");
+    const hits = collect<Hit>(sim, "DamageDealt");
+    const reloads = collect<{ entityId: number }>(sim, "ReloadStarted");
+    sim.step();
+    expect(swings).toEqual([expect.objectContaining({ entityId: NPC, windup: FISTS.npcWindup })]);
+    expect(g.combatant!.reloading).toBe(0);
+    run(sim, ticks(FISTS.npcWindup));
+    expect(hits.filter((h) => h.sourceId === NPC && h.targetId === p.id)).toHaveLength(1);
+    // No reload through the blow; once it is over the gun is loaded again.
+    expect(reloads.filter((r) => r.entityId === NPC)).toEqual([]);
+    run(sim, ticks(FISTS.combo[swings[0]!.strike]!.recovery) + 2);
+    expect(reloads.filter((r) => r.entityId === NPC).length).toBeGreaterThan(0);
+  });
+
+  it("a gunner gone dry 1.3 m from her (past its fists' reach) reloads and does not punch", () => {
+    const sim = fistsUp();
+    const g = dryGunner(sim, 1.3);
+    const swings = collect<Swing>(sim, "MeleeSwing");
+    run(sim, ticks(0.5));
+    expect(swings).toEqual([]);
+    expect(g.combatant!.reloading).toBeGreaterThan(0);
+  });
+
+  it("a blow she steps out of before it lands, or one with a wall between, hits nothing", () => {
+    for (const block of [false, true]) {
+      const sim = fistsUp();
+      const p = sim.player()!;
+      const thug = npc(sim, "hebi_thug", 1.1);
+      const strikes = collect<{ entityId: number; hits: number }>(sim, "MeleeStrike");
+      const hits = collect<Hit>(sim, "DamageDealt");
+      startSwing(sim as never, thug.id, thug.melee!, FISTS, 0, FISTS.npcWindup);
+      if (block) {
+        const c = ahead(sim, 0.55);
+        sim.world.add({
+          id: 4900,
+          position: { ...c, y: c.y + 2 },
+          prevPosition: { ...c, y: c.y + 2 },
+          yaw: 0,
+          prevYaw: 0,
+          pitch: 0,
+          view: { kind: "block", size: { x: 4, y: 4, z: 0.1 }, material: "metal" },
+          solid: { min: { x: c.x - 2, y: c.y, z: c.z - 0.05 }, max: { x: c.x + 2, y: c.y + 4, z: c.z + 0.05 } },
+        });
+      } else teleportPlayer(sim, ahead(sim, -1.5), 0);
+      run(sim, ticks(FISTS.npcWindup) + 2);
+      expect(strikes.filter((s) => s.entityId === NPC)).toEqual([expect.objectContaining({ hits: 0 })]);
+      expect(hits.filter((h) => h.targetId === p.id)).toEqual([]);
+    }
+  });
+
+  it("a civilian she punches does not hit back: it panics (cowers, then runs)", () => {
+    const sim = fistsUp();
+    const p = sim.player()!;
+    const c = stallholder(sim, 4100, ahead(sim, 1.1));
+    c.yaw = c.prevYaw = Math.PI;
+    const swings = collect<Swing>(sim, "MeleeSwing");
+    sim.step(input({ fire: true }));
+    run(sim, ticks(1));
+    expect(c.health!.current).toBeLessThan(c.health!.max);
+    expect(swings.filter((s) => s.entityId !== p.id)).toEqual([]);
+    expect(["cowering", "fleeing"]).toContain(c.civilian!.crowd?.state);
+  });
+});
