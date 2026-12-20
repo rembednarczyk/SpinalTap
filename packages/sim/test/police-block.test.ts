@@ -83,14 +83,10 @@ describe("Tessen's road block (ADR-0116 stage 6g)", () => {
         expect(median(runs.map((o) => o.sight)), st.name).toBeGreaterThan(PATROL_RADIUS * SEEN_SHARE);
         expect(median(runs.map((o) => o.stood)), st.name).toBeGreaterThan(0);
         expect(median(runs.map((o) => o.before)), st.name).toBeGreaterThan(0);
-        expect(
-          runs.every((o) => o.posts),
-          st.name,
-        ).toBe(true);
-        expect(
-          runs.every((o) => o.off <= SQUARE),
-          st.name,
-        ).toBe(true);
+        expect(runs.every((o) => o.posts && o.off <= SQUARE), st.name).toBe(true);
+        // Its crew gets out a second after it is square.
+        expect(median(runs.map((o) => o.wait)), st.name).toBeGreaterThan(0.9);
+        expect(median(runs.map((o) => o.wait)), st.name).toBeLessThan(1.1);
       }
     },
   );

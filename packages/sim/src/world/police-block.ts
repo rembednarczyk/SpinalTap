@@ -143,16 +143,17 @@ const blockHunt = (ctx: SimContext, u: PoliceUnit): boolean => {
  * The unit's way to a block: the first junction ahead of her (`junctionsAhead`) out of her sight (`seen`), with room across
  * the lane, whose way from where the unit is (A*, `wayFrom`) gets it there before her. Null with none.
  */
-const wayToBlock = (
+export const wayToBlock = (
   u: PoliceUnit,
   here: Flat,
   her: { lane: LaneAt; speed: number },
   seen: (p: Flat) => boolean,
+  room = roomAcross,
 ): { at: LaneAt; way: PoliceUnit["path"] } | null => {
   for (const s of junctionsAhead(her.lane.route, her.lane.s)) {
     const at = { route: her.lane.route, s };
     const p = laneAt(at);
-    if (seen(p) || !roomAcross(p)) continue;
+    if (seen(p) || !room(p)) continue;
     const way = wayFrom(u, here, at, u.stage === "respond" ? u.along : u.path.length);
     if (way && beforeHer(way.cost, s - her.lane.s, her.speed)) return { at, way };
   }
@@ -178,8 +179,8 @@ export const stepBlock = (ctx: SimContext, u: PoliceUnit, here: Flat, seen: (p: 
   const replan = ctx.tick % Math.max(1, Math.round(REPLAN / ctx.dt)) === 0;
   const her = replan && blockHunt(ctx, u) ? herLanes(ctx) : null;
   if (mine) {
-    // Her lane the block's, short of it.
-    const on = her?.lanes.find((q) => q.route === mine.route && q.s < mine.s);
+    // Her lane the block's, and it there before her (past it, she is there before it: `beforeHer` reads a negative way).
+    const on = her?.lanes.find((q) => q.route === mine.route);
     if (replan && !(her && on && beforeHer(costLeft(u), mine.s - on.s, her.speed))) {
       lowerFlag(ctx, mine.flag);
       return null;

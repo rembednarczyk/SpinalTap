@@ -14,11 +14,13 @@ import {
   junctionsAhead,
   offAcross,
   roomAcross,
+  laneAt,
+  wayToBlock,
 } from "../src/world/police-block";
 import { roomBeforePlayerCars } from "../src/systems/traffic-player-cars";
 import type { SimContext } from "../src/world/context";
 import { approachScene } from "./police-pit-approach-scene";
-import { BLOCK_STRAIGHTS } from "./police-block-scene";
+import { BLOCK_STRAIGHTS, blockScene } from "./police-block-scene";
 
 /*
  * The road block's rules (ADR-0116 stage 6g), each threshold from both sides: the unit (rank and level), the junctions'
@@ -103,6 +105,27 @@ describe("the road block's rules (ADR-0116 stage 6g)", () => {
     expect(acrossSteer(square + 0.2, p)).toBeCloseTo(0.8, 6);
     // Along the lane: a quarter turn off, the wheel full over.
     expect(Math.abs(acrossSteer(0.3, p)!)).toBe(1);
+  });
+
+  it("the way to a block: the first junction out of her sight with room across, none with every one seen or none with room", () => {
+    const s = blockScene(BLOCK_STRAIGHTS[0]!);
+    const u = s.units[2]!;
+    const here = s.body(u)!.car.pos;
+    const her = { lane: { route: s.route, s: BLOCK_STRAIGHTS[0]!.s }, speed: 13 };
+    const first = wayToBlock(u, here, her, () => false);
+    expect(first?.at.s).toBe(476);
+    // 476 seen: the next one; every one seen, or none with room: none.
+    expect(wayToBlock(u, here, her, (p) => Math.hypot(p.x - laneAt(first!.at).x, p.z - laneAt(first!.at).z) < 0.1)?.at.s).toBe(478);
+    expect(wayToBlock(u, here, her, () => true)).toBeNull();
+    expect(
+      wayToBlock(
+        u,
+        here,
+        her,
+        () => false,
+        () => false,
+      ),
+    ).toBeNull();
   });
 
   it("the flag: the unit's, its route and place, one decimal", () => {

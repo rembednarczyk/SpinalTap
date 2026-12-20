@@ -148,8 +148,8 @@
     {
       "nazwa": "bez strażnika: minęła blokadę",
       "plik": "packages/sim/src/world/police-block.ts",
-      "tekst": "q.route === mine.route && q.s < mine.s",
-      "zamiana": "q.route === mine.route",
+      "tekst": "(her && on && beforeHer(costLeft(u), mine.s - on.s, her.speed))",
+      "zamiana": "(her && on && beforeHer(costLeft(u), Math.abs(mine.s - on.s), her.speed))",
       "oczekiwanie": "pada"
     },
     {
@@ -169,14 +169,14 @@
     {
       "nazwa": "bez strażnika: kadr",
       "plik": "packages/sim/src/world/police-block.ts",
-      "tekst": "if (seen(p) || !roomAcross(p)) continue;",
-      "zamiana": "if (!roomAcross(p)) continue;",
+      "tekst": "if (seen(p) || !room(p)) continue;",
+      "zamiana": "if (!room(p)) continue;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "bez strażnika: miejsce w poprzek",
       "plik": "packages/sim/src/world/police-block.ts",
-      "tekst": "if (seen(p) || !roomAcross(p)) continue;",
+      "tekst": "if (seen(p) || !room(p)) continue;",
       "zamiana": "if (seen(p)) continue;",
       "oczekiwanie": "pada"
     },
