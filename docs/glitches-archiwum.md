@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1830 Leżaki kina stoją cały dzień na płycie sceny obok grajka i sztukmistrza
+- Ważność: S3 · Zasięg: plac przed Centrum Kultury
+- Opis: Widok renderer/ck-stage (ADR-0111 3a, gałąź feat/adr-0111-e3-plac) stawia cztery leżaki na stałe; poza seansem kina stoją na płycie sceny 1,4–2 m od grajka i sztukmistrza. Znalezisko weryfikatora ADR-0111 3a (20.12, zrzuty w scratchpadzie v-plac-zrzuty/).
+- Status: naprawione (20.12, 1965 scalony); wcześniej: w PR #1965; wcześniej: w PR (20.12); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-1845 Test police-patrol „keeps its gap behind a patrol” ponad 75% limitu czasu po etapie 6f
 - Ważność: S2 · Zasięg: CI, każdy PR i main
 - Opis: Bramka Unit test time czerwona na main po #1960 (9593b37b: 15,1 s w tempie maina, 75% limitu 20 s) i na #1961 (15,6 s, 78%). Przed 6f test nie trafiał do raportu (poniżej progu). Lokalnie pojedynczy test 4,2–4,3 s przed i po 6f, więc przyrost widać tylko na CI. Do zrobienia: profil (ADR-0083), koszt podjazdu PIT 6f (laneBeside, stripTaken, otherWayBeside co krok) w scenie patrolu, bez podnoszenia limitu i bez wyjątku bez powodu.
