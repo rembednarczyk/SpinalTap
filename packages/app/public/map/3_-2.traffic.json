@@ -1,0 +1,12 @@
+{"format":1,"tile":"3_-2","layer":"traffic",
+"attribution":"Map data © OpenStreetMap contributors, ODbL 1.0 (a derived database under the ODbL). Terrain: Główny Urząd Geodezji i Kartografii (geoportal.gov.pl), NMT; building heights: GUGiK LoD1 2024, roofs: GUGiK LoD2 2017, CC BY 4.0. See data/osm/ATTRIBUTION.md.",
+"pieces":[
+{"route":"Lubartowska#podzamcze-0-1.8:bt>Aleja Tysiąclecia#podzamcze-0-0.5:t>Aleja Unii Lubelskiej#podzamcze-2-0.3:t","from":1453.1813028473707,"to":1665.2765575244712,"at":115,"points":[[978.52,-239.78],[973.31,-276.2],[965.61,-341.8],[963.94,-348.94],[962.22,-356.47],[949.32,-449.78]],"stops":[1485.3],"turns":[],"arcs":[]},
+{"route":"Aleja Unii Lubelskiej#podzamcze-2-0.3:0>Aleja Unii Lubelskiej#zamojska-1-0.4:f","from":528.0754995716871,"to":740.1707542487878,"at":18,"points":[[978.52,-239.78],[973.31,-276.2],[965.61,-341.8],[963.94,-348.94],[962.22,-356.47],[949.32,-449.78]],"stops":[],"arcs":[]},
+{"route":"Aleja Unii Lubelskiej#podzamcze-2-0.3:1~Aleja Unii Lubelskiej#podzamcze-2-0.3:0>Aleja Unii Lubelskiej#zamojska-1-0.4:f","from":528.3952521358408,"to":740.4911828611927,"at":18,"points":[[981.68,-240.22],[976.49,-276.6],[968.79,-342.2],[967.06,-349.66],[965.38,-356.93],[952.48,-450.22]],"stops":[],"arcs":[]},
+{"route":"Aleja Unii Lubelskiej#podwale-1-0.2:1>Aleja Unii Lubelskiej#podzamcze-2-0.8:1","from":166.91147680485284,"to":379.00062784925774,"at":10,"points":[[970.52,-449.78],[983.82,-354.18],[984.24,-352.54],[984.52,-351.18],[1000.12,-239.78]],"stops":[],"arcs":[]},
+{"route":"Aleja Unii Lubelskiej#podwale-1-0.2:t>Aleja Unii Lubelskiej#podzamcze-2-0.8:t","from":157.19027513534644,"to":369.2809938574146,"at":9,"points":[[973.68,-450.22],[986.98,-354.62],[987.36,-353.26],[987.68,-351.62],[1003.28,-240.22]],"stops":[],"arcs":[]},
+{"route":"Aleja Unii Lubelskiej#zamojska-1-0.14:b>Aleja Unii Lubelskiej#podwale-1-0.2:0>Aleja Unii Lubelskiej#podzamcze-2-0.8:0","from":380.2387743339374,"to":592.3294930560055,"at":21,"points":[[973.68,-450.22],[986.98,-354.62],[987.36,-353.26],[987.68,-351.62],[1003.28,-240.22]],"stops":[],"arcs":[]}
+],
+"nodes":[],
+"edges":[]}

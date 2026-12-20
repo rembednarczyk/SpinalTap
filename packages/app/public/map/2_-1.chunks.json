@@ -898,7 +898,7 @@
 "streets":[
 {"name":"Dominikańska","kind":"pedestrian","line":[678.5,-56.4,676.4,-89.8,682.8,-126.1],"chain":{"id":"stare-miasto-1-0.0","rank":61,"at":0,"s0":0,"length":70.32582262493966,"half":[0,0],"left":0}},
 {"name":"Podwale","kind":"residential","line":[612.9,-220.1,630.1,-212.3,676.6,-203.5,708.8,-194.5,735.3,-184.8],"half":[2.2,2.3,2.3,1.8,2.15,2.3,2,2.3,1.7,2.4],"chain":{"id":"stare-miasto-1-0.1","rank":62,"at":0,"s0":0,"length":127.86494793084682,"half":[2.3,2.15],"left":2.15}},
-{"name":"Prymasa Stefana Wyszyńskiego","kind":"residential","line":[612.9,-220.1,616.6,-232.7],"half":[3.4,4.6,3.3,3.2],"chain":{"id":"stare-miasto-1-0.2","rank":63,"at":0,"s0":0,"length":250.79626241992912,"half":[4.5,4.45],"left":4.45,"next":[617.2,-240],"kerb":[0,238.3793599525476]}},
+{"name":"Prymasa Stefana Wyszyńskiego","kind":"residential","line":[612.9,-220.1,616.6,-232.7],"half":[3.4,4.6,3.3,3.2],"chain":{"id":"stare-miasto-1-0.2","rank":63,"at":0,"s0":0,"length":378.4272504109887,"half":[4.5,4.55],"left":4.55,"next":[617.2,-240],"kerb":[0,365.93047644170525]}},
 {"name":"Jezuicka","kind":"pedestrian","line":[682.8,-126.1,610,-136.8],"oneway":true,"chain":{"id":"stare-miasto-0-0.5","rank":54,"at":0,"s0":0,"length":206.3974219980625,"half":[0,0],"left":0,"next":[586.5,-138]}},
 {"name":"Królewska","kind":"residential","line":[612.9,-220.1,610,-216.6],"half":[5.8,3.25,3.15,3.25],"chain":{"id":"stare-miasto-0-0.0","rank":47,"at":0,"s0":0,"length":174.55957866680393,"half":[3.25,3.3],"left":3.25,"next":[602.1,-211.4],"kerb":[0,170.99707060800588]}},
 {"name":"Misjonarska","kind":"footway","line":[629.5,-240,627.5,-225.5]},
@@ -906,7 +906,7 @@
 {"name":"Archidiakońska","kind":"pedestrian","line":[686.2,-40,687.4,-57.3],"oneway":true,"chain":{"id":"stare-miasto-1-0.7","rank":65,"at":2,"s0":108.81597260899748,"length":126.15754116550355,"half":[0,0],"left":0,"prev":[683.3,8.6]}},
 {"name":"Trasa Podziemna","kind":"footway","line":[610,-50,614.4,-48.7,664.2,-54.9,664.2,-40]},
 {"name":"Podwale","kind":"residential","line":[735.3,-184.8,737.1,-184,745.2,-179.5,754.6,-173.6,760,-169.6],"half":[2.55,2.45,2.55,2.45,2.55,2.45,2.45,2.5,2.5,2.5],"oneway":true,"chain":{"id":"stare-miasto-1-0.9","rank":66,"at":0,"s0":0,"length":29.054155785748332,"half":[2.45,2.55],"left":2.55}},
-{"name":"Prymasa Stefana Wyszyńskiego","kind":"residential","line":[616.6,-232.7,617.2,-240],"half":[4.45,4.45,4.5,4.5],"chain":{"id":"stare-miasto-1-0.2","rank":63,"at":1,"s0":13.13202193114222,"length":250.79626241992912,"half":[4.5,4.45],"left":4.45,"prev":[612.9,-220.1],"next":[622.5,-336.8],"kerb":[12.812045113876232,230.36958467480102]}},
+{"name":"Prymasa Stefana Wyszyńskiego","kind":"residential","line":[616.6,-232.7,617.2,-240],"half":[4.45,4.45,4.5,4.5],"chain":{"id":"stare-miasto-1-0.2","rank":63,"at":1,"s0":13.13202193114222,"length":378.4272504109887,"half":[4.5,4.55],"left":4.55,"prev":[612.9,-220.1],"next":[628.5,-450],"kerb":[12.812045113876232,357.91073829136644]}},
 {"name":"Rynek","kind":"pedestrian","line":[610,-49.7,617.9,-48.7],"chain":{"id":"stare-miasto-0-0.17","rank":50,"at":1,"s0":1.499999999999983,"length":9.463039620647342,"half":[0,0],"left":0,"prev":[609.1,-50.9]}},
 {"name":"Złota","kind":"pedestrian","line":[617.9,-48.7,687.4,-57.3],"chain":{"id":"stare-miasto-1-0.6","rank":64,"at":0,"s0":0,"length":77.79472851924636,"half":[0,0],"left":0,"next":[695.1,-58.3]}}
 ],
