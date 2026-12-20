@@ -168,7 +168,8 @@ export class BabylonRenderer implements RenderPort {
   private readonly w3: W3View;
   /**
    * The square before Centrum Kultury (ADR-0111 stage 3a): its loungers, the projector and its film, the stage's light; the app
-   * feeds what is on. Who sat down before the loungers were made (only as the eye comes near) drops its stool then.
+   * feeds what is on. Who sat down before the loungers came out (made as the eye comes near, out while the film is on)
+   * drops its stool then.
    */
   readonly ckStage = new CkStageView(() => this.stage.scene, () => this.materials, () =>
     this.activities.seatOnScene((id) => {

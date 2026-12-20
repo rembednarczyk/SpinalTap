@@ -1,0 +1,79 @@
+{
+ "opis": "G-1830: leżaki kina przed Centrum Kultury tylko w czasie seansu (19-24 w dni kina), a w nim z dala od stojących postaci programu (CLEAR 1,5 m w teście)",
+ "testy": [
+  "packages/engine/test/ck-stage-loungers.test.ts",
+  "packages/engine/test/ck-stage.test.ts",
+  "packages/engine/test/ck-stage-seat-facade.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "1 leżaki zawsze w mieście (stan sprzed poprawki)",
+   "plik": "packages/engine/src/renderer/ck-stage/ck-stage-view.ts",
+   "tekst": "    this.loungers?.setEnabled(film);\n",
+   "zamiana": "    this.loungers?.setEnabled(city);\n"
+  },
+  {
+   "nazwa": "2 siedzisko sceny bez seansu",
+   "plik": "packages/engine/src/renderer/ck-stage/ck-stage-view.ts",
+   "tekst": "this.loungers !== null && this.state.look.film && onLounger(x, z)",
+   "zamiana": "this.loungers !== null && onLounger(x, z)"
+  },
+  {
+   "nazwa": "3 bez zdjęcia stołka przy wyjściu leżaków",
+   "plik": "packages/engine/src/renderer/ck-stage/ck-stage-view.ts",
+   "tekst": "    if (film && !this.out) this.onLoungersOut();\n",
+   "zamiana": "\n"
+  },
+  {
+   "nazwa": "4a koniec popołudnia 19 x0,5 (10)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "afternoon: [12, 19]",
+   "zamiana": "afternoon: [12, 10]"
+  },
+  {
+   "nazwa": "4b koniec popołudnia 19 x3 (57)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "afternoon: [12, 19]",
+   "zamiana": "afternoon: [12, 57]"
+  },
+  {
+   "nazwa": "5a początek wieczoru 19 x0,5 (10): równoważna, rano i popołudnie sprawdzane wcześniej",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "evening: [19, 24]",
+   "zamiana": "evening: [10, 24]",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "5b początek wieczoru 19 x3 (57)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "evening: [19, 24]",
+   "zamiana": "evening: [57, 24]"
+  },
+  {
+   "nazwa": "5c koniec wieczoru 24 x0,5 (12)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "evening: [19, 24]",
+   "zamiana": "evening: [19, 12]"
+  },
+  {
+   "nazwa": "6a odstęp kinooperatora od leżaka x0,45 (1,40 m, jak w zgłoszeniu): poniżej CLEAR",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "artist(\"ck-projectionist\", -143.6, -181, \"idle\", facing(-143.6, -181, SCREEN.x, SCREEN.z))",
+   "zamiana": "artist(\"ck-projectionist\", -141.95, -181.44, \"idle\", facing(-141.95, -181.44, SCREEN.x, SCREEN.z))"
+  },
+  {
+   "nazwa": "6b odstęp kinooperatora od leżaka x0,5 (1,55 m): tuż ponad CLEAR",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "artist(\"ck-projectionist\", -143.6, -181, \"idle\", facing(-143.6, -181, SCREEN.x, SCREEN.z))",
+   "zamiana": "artist(\"ck-projectionist\", -142.1, -181.4, \"idle\", facing(-142.1, -181.4, SCREEN.x, SCREEN.z))",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "6c odstęp kinooperatora od leżaka x3 (9,3 m)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "artist(\"ck-projectionist\", -143.6, -181, \"idle\", facing(-143.6, -181, SCREEN.x, SCREEN.z))",
+   "zamiana": "artist(\"ck-projectionist\", -149.6, -179.4, \"idle\", facing(-149.6, -179.4, SCREEN.x, SCREEN.z))",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}
