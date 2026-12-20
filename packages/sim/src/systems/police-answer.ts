@@ -101,7 +101,10 @@ const comingIn = (ctx: SimContext, player: Entity | null, call: PoliceCall, goal
   return path ? leaveBeat(ctx, player, call, free, path) : null;
 };
 
-/** The patrol nearest the call leaves its beat unseen (or another goes) and comes in along `path`; null with none. */
+/**
+ * The patrol nearest the call leaves its beat unseen (or another goes) and comes in along `path`; null with none. It is the
+ * same car on the call, as one that took it where it drove: what she did to it stays done (`keepShotCars`, G-1815).
+ */
 export const leaveBeat = (ctx: SimContext, player: Entity | null, call: PoliceCall, free: readonly number[], path: LanePath): Answer | null => {
   const pick = nearestUnit(ctx, player, call, free);
   if (!pick) return null;

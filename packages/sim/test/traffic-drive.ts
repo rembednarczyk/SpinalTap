@@ -47,6 +47,49 @@ const rushAt = (seed: number, player: { readonly x: number; readonly z: number }
 };
 
 /**
+ * The morning rush as `drive` drives it, played on in pieces: `to(seconds)` steps it on to that
+ * many seconds from the start and gives what `drive` gives for the run so far. Tests split one
+ * run over several (G-1816) and keep it in memory between them.
+ */
+export const driving = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }) => {
+  const sim = rushAt(seed, player);
+  const pairs = new Set<string>();
+  let collisions = 0;
+  let stacked = 0;
+  let stood = 0;
+  let t = 0;
+  const each = new Map<V["id"], number>();
+  const to = (seconds: number) => {
+    for (; t < seconds * 60; t++) {
+      sim.step();
+      const vs = vehicles(sim);
+      const now = new Set<string>();
+      for (let i = 0; i < vs.length; i++)
+        for (let j = i + 1; j < vs.length; j++) {
+          const [a, b] = [vs[i]!, vs[j]!];
+          if (!overlap(a, b)) continue;
+          const key = `${a.id}-${b.id}`;
+          now.add(key);
+          if (pairs.has(key)) continue;
+          collisions++;
+          // Stacked: two of one route at one place along it (a long route may also cross itself at a roundabout).
+          if (a.vehicle.route === b.vehicle.route && Math.abs(a.vehicle.s - b.vehicle.s) < a.vehicle.half.l + b.vehicle.half.l + 1) stacked++;
+        }
+      pairs.clear();
+      for (const k of now) pairs.add(k);
+      for (const v of vs) {
+        if (Math.hypot(v.position.x - x, v.position.z - z) > 60 || Math.abs(v.vehicle.v) >= 0.1) continue;
+        if (v.vehicle.s >= TRAFFIC_ROUTES[v.vehicle.route]!.length - 40) continue;
+        stood++;
+        each.set(v.id, (each.get(v.id) ?? 0) + 1);
+      }
+    }
+    return { collisions, stacked, stood: stood / 60, longest: Math.max(0, ...each.values()) / 60 };
+  };
+  return { to };
+};
+
+/**
  * One minute of the morning rush with the player 25 m south of a junction looking at it (or at
  * `player`): the times two vehicles came to overlap, the times two of one route did, and the
  * vehicle-seconds stood within 60 m of it, away from the last 40 m of a lane (held at a lane's end
@@ -54,39 +97,8 @@ const rushAt = (seed: number, player: { readonly x: number; readonly z: number }
  * and the most one vehicle stood there (s). `seconds` shorter than the minute: a file's fixture
  * (`beforeAll`) that builds the city round the junction before its first test (ADR-0083, 6.12).
  */
-export const drive = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }, seconds = 60) => {
-  const sim = rushAt(seed, player);
-  const pairs = new Set<string>();
-  let collisions = 0;
-  let stacked = 0;
-  let stood = 0;
-  const each = new Map<V["id"], number>();
-  for (let t = 0; t < seconds * 60; t++) {
-    sim.step();
-    const vs = vehicles(sim);
-    const now = new Set<string>();
-    for (let i = 0; i < vs.length; i++)
-      for (let j = i + 1; j < vs.length; j++) {
-        const [a, b] = [vs[i]!, vs[j]!];
-        if (!overlap(a, b)) continue;
-        const key = `${a.id}-${b.id}`;
-        now.add(key);
-        if (pairs.has(key)) continue;
-        collisions++;
-        // Stacked: two of one route at one place along it (a long route may also cross itself at a roundabout).
-        if (a.vehicle.route === b.vehicle.route && Math.abs(a.vehicle.s - b.vehicle.s) < a.vehicle.half.l + b.vehicle.half.l + 1) stacked++;
-      }
-    pairs.clear();
-    for (const k of now) pairs.add(k);
-    for (const v of vs) {
-      if (Math.hypot(v.position.x - x, v.position.z - z) > 60 || Math.abs(v.vehicle.v) >= 0.1) continue;
-      if (v.vehicle.s >= TRAFFIC_ROUTES[v.vehicle.route]!.length - 40) continue;
-      stood++;
-      each.set(v.id, (each.get(v.id) ?? 0) + 1);
-    }
-  }
-  return { collisions, stacked, stood: stood / 60, longest: Math.max(0, ...each.values()) / 60 };
-};
+export const drive = (seed: number, x: number, z: number, player: { readonly x: number; readonly z: number } = { x, z: z - 25 }, seconds = 60) =>
+  driving(seed, x, z, player).to(seconds);
 
 /**
  * The morning rush by a junction as `drive` drives it, the player 25 m south of it: the vehicle-seconds stood within 60 m

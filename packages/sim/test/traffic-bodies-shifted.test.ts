@@ -26,7 +26,7 @@ vi.doMock("../src/content/traffic", async (importOriginal) => {
   });
   return { ...mod, TRAFFIC_ROUTES };
 });
-const { drive } = await import("./traffic-drive");
+const { driving } = await import("./traffic-drive");
 const { TRAFFIC_ROUTES } = await import("../src/content/traffic");
 const { pointAt } = await import("../src/content/traffic-lane");
 const { Simulation, ground } = await import("../src");
@@ -50,8 +50,23 @@ describe("bodies giving way at Kołłątaja's bend by Zesłańców Sybiru, the l
     expect(Math.max(...off)).toBeLessThan(0.05);
   });
 
+  /**
+   * A seed's minute of the morning rush by the bend, in two tests of 30 s (G-1816: the minute went past 75% of the 20 s
+   * limit on slow CI runners): the second goes on with the first's run, kept in memory, or plays the first 30 s itself
+   * when it runs alone. Its steps and its count of the vehicles meeting are the minute's as one test.
+   */
+  const runs = new Map<number, ReturnType<typeof driving>>();
+  const minute = (seed: number, seconds: number) => {
+    const run = runs.get(seed) ?? runs.set(seed, driving(seed, -108, -150)).get(seed)!;
+    if (seconds >= 60) runs.delete(seed);
+    return run.to(seconds);
+  };
+
   // The seeds that met there, and a few that met with the lanes moved further (7, 26) or never (1).
-  it.each([10, 13, 20, 28, 1, 7, 26])("with every lane moved 0.1 m to its left, seed %i: no two vehicles meet", (seed) => {
-    expect(drive(seed, -108, -150).collisions).toBe(0);
-  });
+  it.each([10, 13, 20, 28, 1, 7, 26].flatMap((seed) => [[seed, "its first 30 s", 30] as const, [seed, "the whole minute", 60] as const]))(
+    "with every lane moved 0.1 m to its left, seed %i, %s: no two vehicles meet",
+    (seed, _, seconds) => {
+      expect(minute(seed, seconds).collisions).toBe(0);
+    },
+  );
 });
