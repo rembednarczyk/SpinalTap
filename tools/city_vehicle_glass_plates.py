@@ -1,5 +1,5 @@
 """Dark plates behind the close-ups' clear panes where the street would see through the body (ADR-0131 point 5,
-"a hole the stage does not mend": the orchestrator's decision of 20.12 for the 930, the 240K and the Merc; the 930 left open, see `PLATED`).
+"a hole the stage does not mend": the orchestrator's decision of 20.12 for the 930, the 240K and the Merc).
 
 The probe is the engine's `throughGlass` (`packages/engine/test/vehicle-probes.ts`), on the close-up as each body wears
 it (`PLATED[...]['bodies']`: stretched as `fitOf` stretches it, mirrored as the engine reads glTF, in float32, so that
@@ -11,17 +11,20 @@ shells), so a face met from behind is a hole: the street through the glass, the 
 plates: the 930 499 rays on the sedan's body, 499 on the hatchback's, the 240K 74, the Merc 360 (with the faces met
 from behind passed over, the rays that meet no face at all: 249, 243, 4 and 175).
 
-The plates: the holes grouped by the face they meet (its normal within `COS` of the group's, `NEAR` m of one of its
-holes, the same part: the body, the door or the other door, so that a door's plate swings with it); each group one
-flat plate turned to the panes, `BEFORE` m before the nearest of its holes and behind every one of its panes: round the
-points where its rays cross the plate's plane, their hull grown by `PAD` m, cut to the inside of its panes and the faces
-met (no plate stands out through the glass or the body), and to `CORNERS` corners. A ray through nothing (a crack
-between two faces) has its plate before the face a ray a hair to its side meets. Its vertices take the look's pane's
-dark texel (`PLATED[...]['texel']`, its own glass, the nearest to the kit's `glass-dark` #121a24), their normals turned
-to the panes. Rounds until the probe finds nothing on any body. The plates' triangles go last in the index buffer
-(`extras.plates`, {first, count} in indices, after the panes); their vertices before the parts' (the wheels, the
-doors, the pods), a door's last in its door's range (its box, so its hinge, as it was). A second pass strips them
-first, so it gives the same bytes.
+The plates, two kinds, all dark. A face met from behind gets its lining (`_lining`): the face mirrored in its own
+plane, its winding and normals turned, its corners `GROW` m out (a door's within the door's box): the panel solid,
+nothing floating in the cabin (the first plates, standing before groups of such holes, stood as black wedges and
+shards before her seat). A ray through nothing (a crack between two faces) gets a flat plate: such holes grouped by
+the face a ray a hair to their side meets (its normal within `COS` of the group's, `NEAR` m of one of its holes, the
+same part: the body, the door or the other door, so that a door's plate swings with it); each group one plate turned
+to the panes, `BEFORE` m before the nearest of its holes and behind every one of its panes, round the points where
+its rays cross its plane, cut to the inside of its panes and faces and to `CORNERS` corners (`city_vehicle_glass_
+outline`); a group whose plate stands over a pane or in the driver's sight (`_in_her_way`) is split. The plates take
+the look's pane's dark texel (`PLATED[...]['texel']`, its own glass, the nearest to the kit's `glass-dark` #121a24).
+Rounds until the probe finds nothing on any body. The plates' triangles go last in the index buffer (`extras.plates`,
+{first, count} in indices, after the panes); their vertices before the parts' (the wheels, the doors, the pods), a
+door's last in its door's range (its box, so its hinge, as it was). A second pass strips them first, so it gives the
+same bytes. After them: the 930 276 triangles, the 240K 23, the Merc 158.
 """
 import copy
 import math
@@ -29,16 +32,21 @@ import math
 import numpy as np
 from city_vehicle_glass_outline import area, clip, plate
 
-# The looks with plates: each its bodies (`VEHICLE_SIZE` of core: width, length, height; the 240K on its own, the Merc
-# on Tessen's patrol car's, as `VEHICLE_VARIANTS` of the engine puts them) and its plates' texel (x, y of 1024, on its
-# skin's glass: lit as it is, alpha 255, no glow, even 12 texels round): the 240K's (12, 16, 16), the Merc's
-# windscreen's (41, 41, 41). Not the 930 (on the sedan's and the hatchback's bodies, 499 holes each, its texel
-# (206, 865)): 11 849 of its 12 000 triangles taken, its plates out of the driver's sight took 400 more.
+# The looks with plates: each its bodies (`VEHICLE_SIZE` of core: width, length, height; the 930 on the sedan's and the
+# hatchback's, the 240K on its own, the Merc on Tessen's patrol car's, as `VEHICLE_VARIANTS` of the engine puts them)
+# and its plates' texel (x, y of 1024, on its skin's glass: lit as it is, alpha 255, no glow, even 12 texels round):
+# the 930's (9, 10, 10), the 240K's (12, 16, 16), the Merc's windscreen's (41, 41, 41). The 930's body slimmed first
+# (`city_vehicle_glass_hidden`): its plates out of the driver's sight would take it over its 12 thousand triangles.
 PLATED = {
+    'veh-porsche': {'bodies': [(1.82, 4.5, 1.45), (1.75, 4.1, 1.4)], 'texel': (206, 865)},
     'veh-datsun': {'bodies': [(1.63, 4.46, 1.375)], 'texel': (339, 294)},
     'veh-tessen': {'bodies': [(2.24, 4.6, 1.88)], 'texel': (884, 584)},
 }
 COS, NEAR, DEPTH, BEFORE, ROUNDS = 0.3, 0.7, 1.0, 0.01, 30
+# A lining's corners out from its middle (m): in its face's plane, a ray met at a graze near its edge still meets it.
+GROW = 3e-3
+# Her sight to a pane: a grid of this many steps a side over it (28 points).
+SIGHT = 6
 # A plate over a pane: within this far behind it (m), and over this much of it (m²).
 BEHIND, OVER = 0.05, 2e-3
 # The extras' ranges of vertices (each a {first, count} or a list or a dict of them); `glass` and `plates` are of indices.
@@ -147,7 +155,7 @@ def _crack(T, NS, eye, d, length):
 
 def _holes(P, N, I, ex, seen):
     """The probe's holes as (part, the normal of the plate's face (the face met, outward, or the ray's), the point met,
-    the pane's point, eye, direction, the pane's outward normal, the face's)."""
+    the pane's point, eye, direction, the pane's outward normal, the face's, the face met: -1 through a crack)."""
     T = P[I].astype(np.float64)
     NS = N[I].astype(np.float64).sum(1)
     out = []
@@ -155,18 +163,19 @@ def _holes(P, N, I, ex, seen):
         if what != 'hole':
             continue
         pn = NS[f] / np.linalg.norm(NS[f])
+        met = face
         if face < 0:
             # Through nothing: the face by the crack it slips through, else the plate square to the ray 10 cm on.
             face, t = _crack(T, NS, eye, d, length) or (-1, length + 0.1)
         if face < 0:
-            out.append((None, d, eye + d * t, eye + d * length, eye, d, pn, d))
+            out.append((None, d, eye + d * t, eye + d * length, eye, d, pn, d, -1))
             continue
         a, b, c = T[face]
         n = np.cross(b - a, c - a)
         n /= np.linalg.norm(n) or 1
         if n @ NS[face] < 0:
             n = -n
-        out.append((_part_of(ex, I[face]), n, eye + d * t, eye + d * length, eye, d, pn, n))
+        out.append((_part_of(ex, I[face]), n, eye + d * t, eye + d * length, eye, d, pn, n, met))
     return out
 
 
@@ -261,7 +270,7 @@ def _insert(m, ex, plates, texel):
     body_at = min([r['first'] for r, _ in ranges] + [V])
     at_of = {None: body_at, **{k: ex[k]['first'] + ex[k]['count'] for k in ('door', 'doorRight') if k in ex}}
     # The old vertices' new places: shifted past the blocks inserted at or before them.
-    blocks = sorted(((at_of[part], i) for i, (part, _) in enumerate(plates)))
+    blocks = sorted(((at_of[p[0]], i) for i, p in enumerate(plates)))
     shift = np.zeros(V + 1, np.int64)
     for at, i in blocks:
         shift[at:] += len(plates[i][1])
@@ -272,15 +281,17 @@ def _insert(m, ex, plates, texel):
     # A door grows by its plates' vertices.
     for k in ('door', 'doorRight'):
         if k in ex:
-            ex[k]['count'] += sum(len(v) for part, v in plates if part == k)
+            ex[k]['count'] += sum(len(p[1]) for p in plates if p[0] == k)
     uv = np.array([(texel[0] + 0.5) / 1024, (texel[1] + 0.5) / 1024])
     tris, owner = [], []
     for at, i in blocks:
         verts = plates[i][1]
         # Its block: right before the vertex now at `at`'s new place, after the blocks before it at the same place.
         first = (new_of[at] if at < V else size) - sum(len(plates[j][1]) for a, j in blocks if a == at and j >= i)
-        n = sum(np.cross(verts[k] - verts[0], verts[k + 1] - verts[0]) for k in range(1, len(verts) - 1))
-        n /= np.linalg.norm(n)
+        # A lining's own normals, a plate's its face's.
+        n = plates[i][2] if len(plates[i]) > 2 else sum(np.cross(verts[k] - verts[0], verts[k + 1] - verts[0]) for k in range(1, len(verts) - 1))
+        if len(plates[i]) == 2:
+            n /= np.linalg.norm(n)
         out['pos'][first:first + len(verts)] = verts
         out['nor'][first:first + len(verts)] = n
         out['uv'][first:first + len(verts)] = uv
@@ -341,10 +352,10 @@ def holes_of(m, ex, look):
         P, N, I, kind = _worn(m, ex, _kinds(m, ex), body)
         # Back to the file's space: mirrored in x again, unstretched.
         R = np.array([-1.0, 1.0, 1.0])
-        for part, n, hit, pane, eye, d, pn, _ in _holes(P, N, I, ex, rays(P, N, I, kind)):
+        for part, n, hit, pane, eye, d, pn, _, face in _holes(P, N, I, ex, rays(P, N, I, kind)):
             n, d, pn = (R * n * s, R * d / s, R * pn * s)
             n, d, pn = (x / np.linalg.norm(x) for x in (n, d, pn))
-            holes.append((part, n, R * hit / s, R * pane / s, R * eye / s, d, pn, n))
+            holes.append((part, n, R * hit / s, R * pane / s, R * eye / s, d, pn, n, face))
     return holes
 
 
@@ -389,9 +400,10 @@ def _in_her_way(m, ex, look):
     """The plates' triangles in the driver's way (the engine's seat probes, `seatFaults` and `windowHits`, where the
     simulation seats her: 0.42 of the half width to the left, 6.5% of the length back, her hips 0.33 m up, a hovercar's
     at its `seat`): over her cushion up to her chest and her head (0.25 to 1.05 m over the floor under her, at her hips
-    and a hand round them), out through her window from her eye (0.95 m), and from her eye and the cabin's camera
-    (1 m) to every pane (its middle and two thirds of the way to each corner): the street through the glass as she
-    sees it from her seat. From her eye only a plate turned to her is in the way: the skin culls the others."""
+    and a hand round them), out through her window from her eye (0.95 m), and from her eye, the cabin's camera (1 m)
+    and its side camera (0.4 m to her right) to every pane (its middle and two thirds of the way to each corner): the
+    street through the glass as she sees it from her seat. From an eye only a plate turned to it is in the way: the
+    skin culls the others."""
     out = set()
     rise = ex['seat'][1] - 0.33 if 'seat' in ex else 0.0
     for body in PLATED[look]['bodies']:
@@ -403,23 +415,55 @@ def _in_her_way(m, ex, look):
         x, z = -0.42 * w / 2, -0.065 * length
         ways = [((x + dx, rise + 0.25, z + dz), (0.0, 1.0, 0.0), 0.8) for dx, dz in ((0, 0), (0.1, 0), (-0.1, 0), (0, 0.15), (0, -0.15), (0, 0.05), (0, -0.1))]
         ways += [((x, rise + 0.95, z), np.array([np.sign(x), dy, dz]) / math.hypot(1, dy, dz), 2.5) for dy, dz in ((0.15, 0.6), (0.2, 1.0), (0.1, 1.4))]
-        mids = T[kind == 2].mean(1)
-        points = np.concatenate([mids] + [mids + (T[kind == 2][:, k] - mids) * 2 / 3 for k in range(3)])
-        for eye in (np.array([x, rise + 0.95, z]), np.array([x, rise + 1.0, z])):
-            for q in points:
-                length_to = np.linalg.norm(q - eye)
-                ways.append((eye, (q - eye) / length_to, length_to - 1e-3))
         for k, (o, d, far) in enumerate(ways):
             fs, _, facing = _hits(P0, E1, E2, NS, np.array(o), np.array(d), far)
-            # Over her seat any plate; from her eye those turned to her (the skin culls a face from behind).
+            # Over her seat any plate; out of her window those turned to her (the skin culls a face from behind).
             out |= {int(f) for f, turned in zip(fs, facing) if kind[f] == 1 and (k < 7 or turned)}
+        # From her eyes to every pane, at `SIGHT` points of it (a grid over it, a hair in from its edges): the plates
+        # turned to her before it, all rays against all plates at once.
+        pane = T[kind == 2]
+        a, b = np.meshgrid(np.arange(SIGHT + 1), np.arange(SIGHT + 1))
+        a, b = a[a + b <= SIGHT] / SIGHT, b[a + b <= SIGHT] / SIGHT
+        bary = np.stack([1 - a - b, a, b], 1) * 0.96 + 0.04 / 3
+        points = np.einsum('pk,tkc->tpc', bary, pane).reshape(-1, 3)
+        plates = np.flatnonzero(kind == 1)
+        for eye in (np.array([x, rise + 0.95, z]), np.array([x, rise + 1.0, z]), np.array([x + 0.4, rise + 1.0, z])):
+            v = points - eye
+            far = np.linalg.norm(v, axis=1)
+            d = v / far[:, None]
+            for c in range(0, len(plates), 64):
+                f = plates[c:c + 64]
+                p = np.cross(d[:, None], E2[f][None])
+                det = (E1[f][None] * p).sum(2)
+                det = np.where(np.abs(det) < 1e-12, np.nan, det)
+                s0 = eye - P0[f]
+                u = (s0[None] * p).sum(2) / det
+                q = np.cross(s0, E1[f])
+                w = (d @ q.T) / det
+                t = (E2[f] * q).sum(1)[None] / det
+                hit = (u >= 0) & (u <= 1) & (w >= 0) & (u + w <= 1) & (t > 0) & (t < far[:, None] - 1e-3) & ((d @ NS[f].T) < 0)
+                out |= {int(x) for x in f[hit.any(0)]}
     return out
 
 
+def _lining(m, face, box=None):
+    """The face's lining (its vertices, their normals): the face mirrored in its own plane, its winding and its
+    normals turned (lit as the panel's other side), its corners `GROW` m out from its middle (a door's within its box). The engine draws one of
+    the two from any side (it culls by winding), the probe meets the lining within a millimetre of the face."""
+    idx = m['ind'][face * 3:face * 3 + 3][[0, 2, 1]]
+    tri = m['pos'][idx].astype(np.float64)
+    out = tri - tri.mean(0)
+    tri = tri + out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9) * GROW
+    # A door's within its box (`box`: its least and most corner), so that its hinge stays.
+    return (tri if box is None else np.clip(tri, *box)), -m['nor'][idx].astype(np.float64)
+
+
 def with_plates(m, ex):
-    """The close-up `m` (its panes together: `with_glass`) with a plate before each group of holes behind its panes
-    (none for the looks not `PLATED`): (model, extras). Each round plates the holes left; a group whose plate stands
-    over a pane, or in the driver's way (`_in_her_way`), is split in two (a single hole's plate stays)."""
+    """The close-up `m` (its panes together: `with_glass`) with the holes behind its panes closed (none for the looks
+    not `PLATED`): (model, extras). A face met from behind gets its lining (`_lining`: the panel solid, flush with it,
+    nothing floating in the cabin); a ray through a crack, a plate before each group of them. Each round closes the
+    holes left; a group whose plate stands over a pane, or in the driver's way (`_in_her_way`), is split in two (a
+    single hole's plate stays)."""
     m, ex = strip(m, ex)
     look = m['key'][:-len('-hi')]
     if look not in PLATED:
@@ -427,9 +471,12 @@ def with_plates(m, ex):
     I = m['ind'].reshape(-1, 3)
     g = ex['glass']
     panes = m['pos'][I[g['first'] // 3:(g['first'] + g['count']) // 3]].astype(np.float64)
-    groups = []
+    groups, linings = [], {}
+    # A door's box (its hinge, `doorPart` of the engine): its linings kept inside it.
+    boxes = {k: (m['pos'][ex[k]['first']:ex[k]['first'] + ex[k]['count']].min(0), m['pos'][ex[k]['first']:ex[k]['first'] + ex[k]['count']].max(0))
+             for k in ('door', 'doorRight') if k in ex}
     for _ in range(ROUNDS):
-        made, k = [], 0
+        made, k = [(part, *_lining(m, face, boxes.get(part))) for face, part in sorted(linings.items())], 0
         while k < len(groups):
             part, holes = groups[k]
             plane = _plane_of(holes)
@@ -442,13 +489,15 @@ def with_plates(m, ex):
             made.append((part, v))
             k += 1
         base, base_ex, owner = _insert(m, ex, made, PLATED[look]['texel']) if made else (m, ex, [])
-        first = len(m['ind']) // 3
-        split = sorted({owner[t - first] for t in _in_her_way(base, base_ex, look) if len(groups[owner[t - first]][1]) > 1}, reverse=True)
+        first, lined = len(m['ind']) // 3, len(linings)
+        in_way = {owner[t - first] - lined for t in _in_her_way(base, base_ex, look) if owner[t - first] >= lined}
+        split = sorted({k for k in in_way if len(groups[k][1]) > 1}, reverse=True)
         for k in split:
             part, hs = groups.pop(k)
             groups += [[part, half] for half in _split(hs)]
         holes = holes_of(base, base_ex, look) if not split else []
         if not holes and not split:
             return base, base_ex
-        groups += [[part, hs] for part, _, _, hs in _group(holes)]
+        linings.update({h[8]: h[0] for h in holes if h[8] >= 0})
+        groups += [[part, hs] for part, _, _, hs in _group([h for h in holes if h[8] < 0])]
     raise SystemExit(f"{m['key']}: holes behind its panes, or plates in the way, after {ROUNDS} rounds")

@@ -37,6 +37,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_kit_gltf import accessor, read_glb, write_glb  # noqa: E402
+from city_vehicle_glass_hidden import SLIM, slim  # noqa: E402
 from city_vehicle_glass_plates import PLATED, holes_of, strip, with_plates  # noqa: E402
 
 FRONT, REAR = 0.25, 0.65
@@ -122,7 +123,8 @@ def with_glass(m, extras):
     first = int((~glass[:end]).sum())
     ex = {k: v for k, v in extras.items() if k not in ('panes', 'glass')}
     ex['glass'] = {'first': first * 3, 'count': int(glass.sum()) * 3}
-    return with_plates({**m, 'ind': I[order].reshape(-1).astype(m['ind'].dtype), 'tint': tint_of(look, m, glass)}, ex)
+    # The body's triangles no one sees gone (`city_vehicle_glass_hidden`, the 930's), then the plates.
+    return with_plates(*slim({**m, 'ind': I[order].reshape(-1).astype(m['ind'].dtype), 'tint': tint_of(look, m, glass)}, ex))
 
 
 def _file(path):
@@ -184,6 +186,8 @@ def _plated(look, m, extras):
     if look not in PLATED:
         assert 'plates' not in extras, look
         return
+    # The 930's body slimmed once (`city_vehicle_glass_hidden`), the others not.
+    assert ('slim' in extras) == (look in SLIM), look
     p = extras['plates']
     assert p['first'] + p['count'] == len(m['ind']) and p['count'] > 0, look
     assert not holes_of(m, extras, look), look

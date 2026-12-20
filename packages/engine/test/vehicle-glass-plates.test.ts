@@ -12,11 +12,12 @@ import { type GlassKind, glbExtras, throughGlass } from "./vehicle-probes";
  * ADR-0131 point 5, "a hole the stage does not mend" (the orchestrator's decision of 20.12): behind the clear panes of
  * the 930, the 240K and the Merc (Tessen's patrol car) the street saw the paint from inside and the street through the
  * body (the source's cabins have no headliner, no rear bulkhead, open dashboards): the probe `throughGlass` found 499
- * rays on the 930 on the sedan's body, 499 on the hatchback's, 74 on the 240K, 360 on the Merc. The bake puts dark
- * plates before those holes, turned to the panes and out of the driver's sight (`tools/city_vehicle_glass_plates.py`,
- * `extras.plates`, last in the index buffer): no hole left on any body that wears them. The Kozioł GT's, the civilian
+ * rays on the 930 on the sedan's body, 499 on the hatchback's, 74 on the 240K, 360 on the Merc. The bake closes them
+ * dark (`tools/city_vehicle_glass_plates.py`, `extras.plates`, last in the index buffer): a face met from behind gets
+ * its lining, a ray through a crack a plate out of the driver's sight; no hole left on any body that wears them. The Kozioł GT's, the civilian
  * hovercar's and the trolleybus's cabins are closed without plates (`vehicle-koziol-cabin.test.ts`,
- * `vehicle-palette-closeups.test.ts`). The 930 is left open: its plates out of her sight would take it over its 12
+ * `vehicle-palette-closeups.test.ts`). The 930's body first loses the triangles no one sees, from the street or from
+ * a seat (`tools/city_vehicle_glass_hidden.py`, `extras.slim`): its plates out of her sight would take it over its 12
  * thousand triangles.
  */
 
@@ -26,8 +27,8 @@ const bytesOf = (name: string): ArrayBuffer => {
 };
 const kit = parseCityKit(bytesOf("city-kit.glb"));
 
-const PLATED = ["veh-datsun", "veh-tessen"];
-const UNPLATED = ["veh-porsche", "veh-koziol", "veh-cyber", "veh-trolleybus"];
+const PLATED = ["veh-porsche", "veh-datsun", "veh-tessen"];
+const UNPLATED = ["veh-koziol", "veh-cyber", "veh-trolleybus"];
 /** Every body that wears a look (the hovers' too). */
 const BODIES = Object.keys(VEHICLE_VARIANTS) as VehicleModel[];
 const CASES = PLATED.flatMap((look) => BODIES.filter((m) => VEHICLE_VARIANTS[m].some((v) => v.key === look)).map((model) => ({ look, model })));
@@ -36,8 +37,8 @@ type Range = { readonly first: number; readonly count: number };
 const extrasOf = (look: string) => glbExtras(bytesOf(`vehicles/${look}-hi.glb`), `${look}-hi`);
 
 describe("the plates behind the close-ups' clear panes (ADR-0131 point 5)", () => {
-  it("plates the 240K and the Merc; the other four looks not", () => {
-    expect(CASES.map((c) => `${c.look}/${c.model}`)).toEqual(["veh-datsun/datsun", "veh-tessen/tessen-hover"]);
+  it("plates the 930 on the sedan's and the hatchback's bodies, the 240K and the Merc; the other three looks not", () => {
+    expect(CASES.map((c) => `${c.look}/${c.model}`)).toEqual(["veh-porsche/sedan", "veh-porsche/hatchback", "veh-datsun/datsun", "veh-tessen/tessen-hover"]);
     for (const look of UNPLATED) expect(extrasOf(look).plates, look).toBeUndefined();
   });
 
