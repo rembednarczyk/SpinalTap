@@ -222,9 +222,11 @@ describe("her car into a parked car of the street (ADR-0130 stage 6)", () => {
   });
 
   it("her car rolling with nobody at its wheel into it before a guard of Tessen: no deed of hers", () => {
-    const { reports, hit } = intoParked(20, true, true);
+    const { sim, parked, reports, hit } = intoParked(20, true, true);
     expect(hit()).toBe(true);
     expect(vandalism(reports)).toEqual([]);
+    // Nor marked smashed (a later crash of hers into it is still a deed): the guard need not see her where she stands, so the report alone proves little.
+    expect(sim.session.street.smashed.has(parked.id)).toBe(false);
   });
 
   it("the same crash with nobody about brings nothing", () => {
