@@ -1,0 +1,53 @@
+{
+ "opis": "G-1847: czasy maina w tempie jego mediany runnera z prędkości modeli CPU (tools/test-time/src/gate.ts cpuSpeeds, times.ts gateRuns); każda mutacja nowej logiki tempa pada, poza większą liczbą rund po zbieżności",
+ "testy": [
+  "tools/test-time/test/cpu-speed.test.ts",
+  "tools/test-time/test/gate.test.ts",
+  "tools/test-time/test/artifacts.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "SPEED_ROUNDS ×0,5 (5 rund, prędkości jeszcze się ruszają)",
+   "plik": "tools/test-time/src/gate.ts",
+   "tekst": "export const SPEED_ROUNDS = 10;",
+   "zamiana": "export const SPEED_ROUNDS = 5;"
+  },
+  {
+   "nazwa": "SPEED_ROUNDS ×3 (30 rund): równoważna, po zbieżności kolejna runda nic nie zmienia",
+   "plik": "tools/test-time/src/gate.ts",
+   "tekst": "export const SPEED_ROUNDS = 10;",
+   "zamiana": "export const SPEED_ROUNDS = 30;",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "SPEED_ROUNDS 1 (jedna runda: mediany z biasem shardów)",
+   "plik": "tools/test-time/src/gate.ts",
+   "tekst": "export const SPEED_ROUNDS = 10;",
+   "zamiana": "export const SPEED_ROUNDS = 1;"
+  },
+  {
+   "nazwa": "prędkość modelu: mediana temp shardów zamiast średniej geometrycznej (utyka na starcie)",
+   "plik": "tools/test-time/src/gate.ts",
+   "tekst": "    for (const [cpu, xs] of paces) speeds.set(cpu, Math.exp(xs.reduce((sum, x) => sum + Math.log(x), 0) / xs.length));",
+   "zamiana": "    for (const [cpu, xs] of paces) speeds.set(cpu, median(xs));"
+  },
+  {
+   "nazwa": "bez kotwicy: mediana shardów maina nie jest 1",
+   "plik": "tools/test-time/src/gate.ts",
+   "tekst": "    for (const [cpu, v] of speeds) speeds.set(cpu, v / anchor);",
+   "zamiana": "    for (const [cpu, v] of speeds) speeds.set(cpu, v / Math.min(anchor, 1));"
+  },
+  {
+   "nazwa": "mediany bez podziału przez prędkość (dawne mediany)",
+   "plik": "tools/test-time/src/gate.ts",
+   "tekst": "ms: t.ms / (speeds.get(sh.cpu ?? \"\") ?? 1) }",
+   "zamiana": "ms: t.ms }"
+  },
+  {
+   "nazwa": "gateRuns podaje biegi maina scalone, bez shardów i CPU (jak przed G-1847)",
+   "plik": "tools/test-time/src/times.ts",
+   "tekst": "    main.filter((run) => Object.keys(mergeTests(run)).length > 0),",
+   "zamiana": "    main.map(mergeTests).filter((t) => Object.keys(t).length > 0),"
+  }
+ ]
+}
