@@ -1,0 +1,26 @@
+{
+  "opis": "G-1809, G-1810: czyn za każde pojawienie się patrolu (rammedCars po stanie, shotCars po stanie albo jednostce) i wrak auta ruchu z serii uderzeń powyżej HIT_SPEED",
+  "testy": ["packages/sim/test/crash-deeds.test.ts", "packages/sim/test/police-shots.test.ts", "packages/sim/test/police-ram-floor.test.ts"],
+  "mutacje": [
+    { "nazwa": "wrak auta ruchu z progu taranowania (stary)", "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "wrecked ? HIT_SPEED : RAM_SPEED", "zamiana": "RAM_SPEED", "oczekiwanie": "pada" },
+    { "nazwa": "każde uderzenie z progu wraku", "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "wrecked ? HIT_SPEED : RAM_SPEED", "zamiana": "HIT_SPEED", "oczekiwanie": "pada" },
+    { "nazwa": "próg wraku auta ruchu w dół x0,5", "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "wrecked ? HIT_SPEED : RAM_SPEED", "zamiana": "wrecked ? HIT_SPEED * 0.5 : RAM_SPEED", "oczekiwanie": "pada" },
+    { "nazwa": "próg wraku auta ruchu w górę x3", "plik": "packages/sim/src/world/vehicle/crash-deeds.ts",
+      "tekst": "wrecked ? HIT_SPEED : RAM_SPEED", "zamiana": "wrecked ? HIT_SPEED * 3 : RAM_SPEED", "oczekiwanie": "pada" },
+    { "nazwa": "RAM_SPEED w dół x0,5 (bez wraku auto ruchu dalej z progu taranowania)", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "export const RAM_SPEED = 4;", "zamiana": "export const RAM_SPEED = 2;", "oczekiwanie": "pada" },
+    { "nazwa": "RAM_SPEED w górę x3 (bez wraku auto ruchu dalej z progu taranowania)", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "export const RAM_SPEED = 4;", "zamiana": "export const RAM_SPEED = 12;", "oczekiwanie": "pada" },
+    { "nazwa": "bez strażnika raz na taranowany patrol", "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "if (d < 1e-6 || rammed.has(patrol.vehicle)) return;", "zamiana": "if (d < 1e-6) return;", "oczekiwanie": "pada" },
+    { "nazwa": "bez strażnika raz na trafiony patrol", "plik": "packages/sim/src/systems/police-shots.ts",
+      "tekst": "!car || shot.has(hit.id) ||", "zamiana": "!car ||", "oczekiwanie": "pada" },
+    { "nazwa": "bez przepisania patrolu na jego jednostkę", "plik": "packages/sim/src/systems/police-shots.ts",
+      "tekst": "    if (now !== null && isUnit(now) && !isUnit(was)) shot.set(id, now);\n    else shot.delete(id);", "zamiana": "    shot.delete(id);", "oczekiwanie": "pada" },
+    { "nazwa": "bez zapominania co krok", "plik": "packages/sim/src/systems/combat-system.ts",
+      "tekst": "    keepShotCars(ctx);\n", "zamiana": "", "oczekiwanie": "pada" }
+  ]
+}
