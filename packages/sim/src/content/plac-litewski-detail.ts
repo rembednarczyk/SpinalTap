@@ -3,6 +3,7 @@ import { WRECK_FOOT } from "./district-m0";
 import { marketStall } from "./plac-litewski-market";
 import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * Plac Litewski's scene after its card (`docs/lokacje/plac-litewski.md`, ADR-0102): what happened here the night Seki
@@ -60,7 +61,7 @@ const STALL_LITTER: readonly (readonly [number, number, number, number])[] = [
 ];
 
 /** On the square's paving, so placed on its first read (ADR-0115 B3b3b2c). */
-export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   // The wreck on its roof in its solid (`WRECK_BODY` of `district-m0.ts`), its driver's door open to the east.
   item("rd-lit-wreck", WRECK_FOOT.x, WRECK_FOOT.z, 0, WRECK_FOOT.y),
   item("rd-lit-bent-lamp", LAMP.x, LAMP.z),
@@ -84,4 +85,4 @@ export const PLAC_LITEWSKI_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   // The porter's stall and what lies by it (ADR-0128 stage 4), last, so every piece before it stays.
   ...PLAC_LITEWSKI_FURNITURE,
   ...STALL_LITTER.flatMap(([shape, x, z, turn]) => atStall("clutter", shape, x, z, turn, surfaceY)),
-]);
+]));

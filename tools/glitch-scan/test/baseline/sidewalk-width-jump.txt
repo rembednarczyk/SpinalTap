@@ -364,7 +364,7 @@ stare-miasto-0-0 495,-189
 stare-miasto-0-0 591,-189
 stare-miasto-0-0 490,-185
 stare-miasto-0-0 475,-173
-stare-miasto-0-0 474,-172
+stare-miasto-0-0 473,-171
 stare-miasto-0-0 481,-81
 stare-miasto-0-0 536,-59
 stare-miasto-0-0 539,-53

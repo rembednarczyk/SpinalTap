@@ -24,7 +24,6 @@ niecala-0-2 -170,670
 niecala-0-2 -160,670
 niecala-0-2 -160,680
 niecala-0-2 -150,690
-niecala-1-0 -50,300
 niecala-1-0 -20,310
 niecala-1-0 -10,310
 niecala-1-0 10,320

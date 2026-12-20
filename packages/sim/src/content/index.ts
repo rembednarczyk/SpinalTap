@@ -67,6 +67,7 @@ export { type TrafficDensity, type TrafficRoute } from "./traffic-net";
 export { PARKED_CARS } from "./parked-cars";
 export * from "./lublin/sites";
 export * from "./lublin/terrain";
+export { onDrawnPaving } from "./laid-detail";
 export { BOLLARD, type BollardChain, FOOD_STALL, bollardChains, chainDir, chainVariant, furniturePrisms } from "./lublin/furniture";
 export { againstWall, inBuilding, nearestWall, spotNear } from "./lublin/places";
 export { clearedBuilding } from "./cleared-buildings";

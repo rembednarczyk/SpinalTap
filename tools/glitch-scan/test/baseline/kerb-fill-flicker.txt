@@ -14,10 +14,7 @@ nabrzeze-1-0 2500,70
 nabrzeze-1-0 2510,70
 nabrzeze-1-0 2520,80
 nabrzeze-1-0 2560,90
-nabrzeze-1-1 2660,320
-nabrzeze-1-1 2670,320
 nabrzeze-1-1 2500,330
-nabrzeze-1-1 2690,330
 niecala-0-1 -200,520
 niecala-0-1 -140,520
 niecala-0-1 -180,530
@@ -36,7 +33,6 @@ podwale-0-0 870,-210
 podwale-0-0 850,-160
 podwale-0-0 860,-160
 podwale-0-0 900,-110
-podwale-0-0 910,-110
 podwale-0-1 920,-20
 podwale-0-1 780,40
 podwale-1-0 960,-230
@@ -44,7 +40,6 @@ podwale-1-1 1050,20
 podwale-1-1 1050,30
 podwale-1-1 1100,50
 podzamcze-0-2 690,580
-podzamcze-0-2 700,580
 podzamcze-0-2 680,590
 podzamcze-1-0 870,200
 podzamcze-1-1 890,430

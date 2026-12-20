@@ -230,6 +230,16 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     expect([...sim.world].some((e) => e.id === left.id && e.car)).toBe(true);
   });
 
+  it("takes the street car's damage with it: a car hit past its weakening stays as hit (ADR-0130 stage 3)", () => {
+    const { sim, car } = inTheWay();
+    car.vehicle.damage = 0.7;
+    for (let i = 0; i < 300 && sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) sim.step();
+    sim.step(press({ interact: true }));
+    untilActDone(sim);
+    const mine = [...sim.world].find((e) => e.id === sim.session.driving);
+    expect(mine?.car?.damage).toBe(0.7);
+  });
+
   it("opens its driver's door upward while she gets in and out, and shuts it once she sits or stands clear (scissor doors, 21.11)", () => {
     const { sim } = inTheWay();
     for (let i = 0; i < 300 && sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) sim.step();

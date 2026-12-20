@@ -34,6 +34,24 @@ export interface RoomDetailShape {
    * is an emitter of the rooms' soundscape, heard whole in its room and dull through the walls.
    */
   readonly sound?: RoomSound;
+  /**
+   * A cloth laid on the drawn surface (a market's blanket of goods, G-1507), a thing on legs, wheels or rails on it
+   * (the car wash's gantry, Tetsu's table, G-1509), or anything a scene stands out of doors on the paving where its slope
+   * or a kerb's step runs under it (litter, a booth, a wreck, a sign's foot, G-1517): half its width along x and half its
+   * depth along z round its foot, its footprint on the ground whole (m). Where it stands on that surface it follows the
+   * surface's slope under that footprint (`restingPlane` of the simulation), where a level model sinks its uphill edge in
+   * it; on a floor of its own (a car park's under the street) it stands level. A footprint off the foot (a sign at a
+   * wall's foot, all of it out in front) has its middle at `dx`, `dz` (0 when unset).
+   */
+  readonly laid?: { readonly x: number; readonly z: number; readonly dx?: number; readonly dz?: number };
+  /**
+   * Decals of a floor too big for one plane (the car wash bay's grate, tyre tracks and foam over its pad, which bends 10
+   * cm under it), or small things strewn over a kerb's step or a strip of bare ground by a wall (litter, the bottles and
+   * crates at a front's foot, a bulb's bucket and its cable), G-1517: where it stands on the drawn surface every vertex of
+   * it lies on that surface under it, lifted by its own height over the model's foot, as each thing would lie on its own;
+   * its long pieces are cut short in Blender so they bend with it.
+   */
+  readonly draped?: true;
 }
 
 /**
@@ -187,16 +205,16 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   // ADR-0099 batch 1 (docs/pomieszczenia/katalog.md, families 1-3): the shared detail the dressing generator stands by its kits.
   // All of it fine: none on the phones, where a room's detail weighs on its whole 256 m block (Tessen's office in W-3's, `npr-perf`).
   { key: "rd-c-cups", fine: true, clutter: 3 },
-  { key: "rd-c-cartons", fine: true, clutter: 0 },
+  { key: "rd-c-cartons", fine: true, clutter: 0, laid: { x: 0.36, z: 0.24 } },
   { key: "rd-c-papers", fine: true, clutter: 3 },
   { key: "rd-c-cable", fine: true, clutter: 1 },
-  { key: "rd-c-bottles", fine: true, clutter: 3 },
+  { key: "rd-c-bottles", fine: true, clutter: 3, laid: { x: 0.17, z: 0.12, dx: 0.07 } },
   { key: "rd-c-laptop", fine: true, clutter: 1 },
   { key: "rd-c-extinguisher", fine: true, clutter: 0 },
   { key: "rd-c-hydrant", fine: true, clutter: 0 },
   { key: "rd-c-fusebox", fine: true, services: true, sound: "hum" },
   { key: "rd-c-drain", fine: true, services: true },
-  { key: "rd-c-puddle", fine: true, clutter: 0 },
+  { key: "rd-c-puddle", fine: true, clutter: 0, laid: { x: 0.44, z: 0.31 } },
   // The food hall's clutter clusters (§14, 22.11): the tables' condiments and leftovers, the kitchens' tills and prep.
   { key: "rd-fh-condiments", clutter: 4 },
   { key: "rd-fh-leftovers", clutter: 3 },
@@ -221,14 +239,15 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-k-binders", fine: true, clutter: 6 },
   // MYJNIA 24H and the yard behind it (docs/lokacje/myjnia-podworko.md, ADR-0102 point 5): the gantry and its dryer's hiss,
   // the machine room's wall with its pump, the chemistry by the bay, the bay's wet floor, the payment post, the canopy's
-  // tubes and what the courier left round his feet.
-  { key: "rd-cw-gantry", clutter: 0, sound: "vent" },
+  // tubes and what the courier left round his feet. The gantry on its bogies and the chemistry on the bay's south edge,
+  // where the ground rises 20 cm across the bay, follow the paving's slope (G-1509).
+  { key: "rd-cw-gantry", clutter: 0, sound: "vent", laid: { x: 0.6, z: 3.05 } },
   { key: "rd-cw-machine", services: true, sound: "pump" },
-  { key: "rd-cw-chem", clutter: 4 },
-  { key: "rd-cw-bay", fine: true, clutter: 0 },
+  { key: "rd-cw-chem", clutter: 4, laid: { x: 1.2, z: 1.1 } },
+  { key: "rd-cw-bay", fine: true, clutter: 0, draped: true },
   { key: "rd-cw-pay", clutter: 0 },
   { key: "rd-cw-tubes", clutter: 0 },
-  { key: "rd-cw-courier", fine: true, clutter: 6 },
+  { key: "rd-cw-courier", fine: true, clutter: 6, laid: { x: 0.56, z: 0.4 } },
   // The yard behind Neon Koi (docs/lokacje/koi-podworko.md, ADR-0102 point 5): the fittings of its lamps, the kitchen's
   // extract and the downpipe on the bar's back wall, the cook's smoke by the door, the empties, the scooter, the bottle
   // bank, the camera over the bins and the Hebi's mark. The lamps, the extract and the big things are on the phones too.
@@ -236,26 +255,26 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-kb-lantern" },
   { key: "rd-kb-batten" },
   { key: "rd-kb-extract", services: true, sound: "vent" },
-  { key: "rd-kb-downpipe", services: true, sound: "drip" },
-  { key: "rd-kb-smoke", fine: true, clutter: 5 },
-  { key: "rd-kb-crates", clutter: 0 },
+  { key: "rd-kb-downpipe", services: true, sound: "drip", laid: { x: 0.05, z: 0.06, dz: 0.29 } },
+  { key: "rd-kb-smoke", fine: true, clutter: 5, laid: { x: 0.4, z: 0.21, dx: 0.07, dz: 0.06 } },
+  { key: "rd-kb-crates", clutter: 0, laid: { x: 0.83, z: 0.3, dx: 0.23 } },
   { key: "rd-kb-scooter", clutter: 0 },
-  { key: "rd-kb-glass-bin", clutter: 1 },
+  { key: "rd-kb-glass-bin", clutter: 1, laid: { x: 0.76, z: 0.78 } },
   { key: "rd-kb-camera", fine: true, clutter: 0 },
   { key: "rd-kb-tag", fine: true, clutter: 3 },
   // Plac Litewski's scene (docs/lokacje/plac-litewski.md, ADR-0102): the wreck on its roof, the bent pastoral and the
   // drone that hit it, what the night left on the paving, the van crew's litter and tarp, Shiro's poems.
   { key: "rd-lit-wreck" },
   { key: "rd-lit-bent-lamp" },
-  { key: "rd-lit-drone", clutter: 3 },
-  { key: "rd-lit-glass", fine: true, clutter: 5 },
+  { key: "rd-lit-drone", clutter: 3, laid: { x: 0.87, z: 0.59, dx: 0.09, dz: 0.1 } },
+  { key: "rd-lit-glass", fine: true, clutter: 5, laid: { x: 0.98, z: 1.25, dx: 0.62, dz: -0.08 } },
   { key: "rd-lit-spill", fine: true, clutter: 0, sound: "drip" },
-  { key: "rd-lit-skid", fine: true, clutter: 0 },
+  { key: "rd-lit-skid", fine: true, clutter: 0, laid: { x: 1, z: 2.25, dz: 0.15 } },
   { key: "rd-lit-tape", clutter: 1 },
-  { key: "rd-lit-candles", fine: true, clutter: 8 },
+  { key: "rd-lit-candles", fine: true, clutter: 8, laid: { x: 0.33, z: 0.22 } },
   { key: "rd-lit-van-camp", fine: true, clutter: 9 },
-  { key: "rd-lit-tarp", clutter: 1 },
-  { key: "rd-lit-poems", fine: true, clutter: 6 },
+  { key: "rd-lit-tarp", clutter: 1, laid: { x: 0.79, z: 0.57, dx: -0.22, dz: 0.07 } },
+  { key: "rd-lit-poems", fine: true, clutter: 6, laid: { x: 0.3, z: 0.25 } },
   // The roof of Alchemia's triangular pavilion, Ren's camp in act II (docs/lokacje/alchemia-pawilon-dach.md, ADR-0102): the bed
   // on its pallets, the crate with what he keeps on it, the mast and the pole of the tarp, the bucket the tarp drips into, the
   // kitchen's exhaust fan, the neon's transformer, the green lamp over the ladder, the Hebi snake by it and Ren's carabiner.
@@ -274,48 +293,48 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   // Bramowa, the grate old Sabu fishes through and the transformer of the gate's neon.
   { key: "rd-bk-scanner", services: true, sound: "hum" },
   { key: "rd-bk-dumpster", clutter: 1 },
-  { key: "rd-bk-behind", fine: true, clutter: 5 },
-  { key: "rd-bk-booth", clutter: 4, sound: "simmer" },
-  { key: "rd-bk-doorway", clutter: 3 },
-  { key: "rd-bk-grate", fine: true, clutter: 0 },
+  { key: "rd-bk-behind", fine: true, clutter: 5, laid: { x: 0.74, z: 0.34, dx: -0.21, dz: -0.36 } },
+  { key: "rd-bk-booth", clutter: 4, sound: "simmer", laid: { x: 0.53, z: 0.53, dx: 0.07, dz: 0.17 } },
+  { key: "rd-bk-doorway", clutter: 3, laid: { x: 0.95, z: 0.49, dz: 0.54 } },
+  { key: "rd-bk-grate", fine: true, clutter: 0, laid: { x: 0.54, z: 0.54 } },
   { key: "rd-bk-neon-box", services: true, sound: "hum" },
   // Alchemia's T1 (docs/lokacje/alchemia-t1.md, ADR-0102): Hana's handcart with the cool box open on it, the awning and
   // the kitchen's extract over Fumiko's hatch, her stools with the bowls and cups on its counter, the smokers' leavings.
   { key: "rd-t1-cart", clutter: 6, sound: "hum" },
   { key: "rd-t1-hatch", clutter: 0 },
   { key: "rd-t1-extract", services: true, sound: "vent" },
-  { key: "rd-t1-stools", clutter: 2 },
-  { key: "rd-t1-butts", fine: true, clutter: 6 },
+  { key: "rd-t1-stools", clutter: 2, laid: { x: 1.74, z: 0.34, dx: -0.08, dz: 1.19 } },
+  { key: "rd-t1-butts", fine: true, clutter: 6, laid: { x: 0.42, z: 0.23, dz: 0.27 } },
   // Alchemia's T2 under the Arkady (docs/lokacje/alchemia-t2-arkady.md, ADR-0102): the square's name cut in the memorial
   // stone with its pebbles, candles and ribbon, the settlement's outline in the paving, the lookout's and the group's
   // leavings.
   { key: "rd-t2-tribute", clutter: 4 },
   { key: "rd-t2-settlement", clutter: 0 },
   { key: "rd-t2-lookout", fine: true, clutter: 6 },
-  { key: "rd-t2-hebi", fine: true, clutter: 6 },
+  { key: "rd-t2-hebi", fine: true, clutter: 6, laid: { x: 1.3, z: 1.24, dx: -0.06, dz: 0.27 } },
   // The Rynek (docs/lokacje/rynek.md, ADR-0102): Tetsu's table of gadgets, DENKI's boxes, SAKE's barrels, KARAOKE's board.
-  { key: "rd-ry-table", clutter: 9, sound: "hum" },
-  { key: "rd-ry-denki", clutter: 6 },
-  { key: "rd-ry-sake", clutter: 8 },
-  { key: "rd-ry-karaoke", fine: true, clutter: 9 },
+  { key: "rd-ry-table", clutter: 9, sound: "hum", laid: { x: 0.6, z: 0.3 } },
+  { key: "rd-ry-denki", clutter: 6, draped: true },
+  { key: "rd-ry-sake", clutter: 8, laid: { x: 0.67, z: 0.3, dz: 0.35 } },
+  { key: "rd-ry-karaoke", fine: true, clutter: 9, draped: true },
   // Grodzka under the footbridge (docs/lokacje/grodzka-kladka.md, ADR-0102): the Hebi traders' table of chips, what they
   // leave where they stand, the bridge's downpipe dripping.
   { key: "rd-gr-chips", clutter: 9 },
-  { key: "rd-gr-litter", fine: true, clutter: 8 },
-  { key: "rd-gr-downpipe", services: true, sound: "drip" },
+  { key: "rd-gr-litter", fine: true, clutter: 8, draped: true },
+  { key: "rd-gr-downpipe", services: true, sound: "drip", laid: { x: 0.36, z: 0.31, dz: 0.59 } },
   // The deptak of Krakowskie in M0 (docs/lokacje/deptak-krakowskie.md, ADR-0102): Neon Koi's stand-up counter with its
   // stools, the crate and board by its door, RAMEN's door, the gate Babcia Ume sleeps in.
   { key: "rd-dp-bar", clutter: 6 },
   { key: "rd-dp-koi-door", clutter: 9 },
-  { key: "rd-dp-ramen", clutter: 3 },
-  { key: "rd-dp-ume", clutter: 5 },
+  { key: "rd-dp-ramen", clutter: 3, draped: true },
+  { key: "rd-dp-ume", clutter: 5, laid: { x: 0.6, z: 0.37, dz: 0.39 } },
   // W-3's outside (docs/lokacje/w3-pas-publiczny.md, w3-wieza.md, w3-rurociag-basen.md, ADR-0102): Genzō's brazier and
   // things by KAIUN, the smokers' corner by the pass office, the fitters' things on the pipe landing, the ladder's board.
   { key: "rd-w3-barrel", lod: "rd-w3-barrel-lod", clutter: 0 },
-  { key: "rd-w3-genzo", fine: true, clutter: 6 },
+  { key: "rd-w3-genzo", fine: true, clutter: 6, laid: { x: 0.83, z: 0.34, dx: 0.22, dz: 0.32 } },
   { key: "rd-w3-tower-door", fine: true, clutter: 9 },
   { key: "rd-w3-landing", fine: true, clutter: 7 },
-  { key: "rd-w3-ladder-board", fine: true, clutter: 0 },
+  { key: "rd-w3-ladder-board", fine: true, clutter: 0, laid: { x: 0.32, z: 0.02 } },
   { key: "rd-w3-locker14", fine: true, clutter: 3 },
   // Trasa Podziemna's loch (docs/pomieszczenia/trasa-podziemna.md, ADR-0102): Mei's old poster with its song list and
   // the rose and candle under it, the south corridor's leak with its puddle and bucket.
@@ -323,24 +342,31 @@ export const ROOM_DETAIL_SHAPES: readonly RoomDetailShape[] = [
   { key: "rd-trasa-drip", clutter: 1, sound: "drip" },
   // Mori's clinic (docs/pomieszczenia/clinic.md, ADR-0102): Kaito's stool by the chair with his mug and his butts.
   { key: "rd-clinic-stool", clutter: 4 },
-  // Plac Zamkowy's flea market (docs/lokacje/plac-zamkowy.md, ADR-0102): a stall's blanket of goods and its festoon,
-  // the metro pavilion's green lamp.
-  { key: "rd-pz-stall", clutter: 9 },
+  // Plac Zamkowy's flea market (docs/lokacje/plac-zamkowy.md, ADR-0102): a stall's festoon (its blanket of goods is
+  // `rd-pz-blanket`, G-1503), the metro pavilion's green lamp.
+  { key: "rd-pz-stall", clutter: 0 },
   { key: "rd-pz-metro-lamp", clutter: 0 },
   // The bus station (docs/lokacje/dworzec-autobusowy.md, ADR-0102): Kiku the fortune teller's table and stools.
-  { key: "rd-dw-kiku", clutter: 9 },
+  { key: "rd-dw-kiku", clutter: 9, laid: { x: 0.36, z: 0.76, dz: -0.12 } },
   // Plac po Farze (docs/lokacje/plac-po-farze.md, ADR-0102): the coin-op viewing telescope with its AR screen.
   { key: "rd-fara-telescope", clutter: 1 },
   // Plac Katedralny (docs/lokacje/plac-katedralny.md, ADR-0102): candles under the monument, the AR legend terminal.
   { key: "rd-kat-candles", fine: true, clutter: 9 },
-  { key: "rd-kat-terminal", clutter: 0 },
+  { key: "rd-kat-terminal", clutter: 0, laid: { x: 0.25, z: 0.2 } },
   // Podzamcze's food markets (docs/lokacje/dzielnica-targ.md, ADR-0102): the festoon of warm bulbs over each stall of the Bazaar and Ruska.
   { key: "rd-targ-festoon", clutter: 0 },
   // The bare bulb by each Hebi group on Podzamcze (docs/lokacje/dzielnica-targ.md): on a wall's bracket, or on a pole in a bucket of concrete.
   { key: "rd-targ-bulb-wall", clutter: 0 },
-  { key: "rd-targ-bulb-pole", clutter: 0 },
+  { key: "rd-targ-bulb-pole", clutter: 0, draped: true },
   // Alchemia's T1 (G-1492): the bowls, cups and bottles on Fumiko's counter, off the stools' model (those on the paving).
   { key: "rd-t1-counter", clutter: 6 },
+  // Plac Zamkowy (G-1503): a stall's blanket of goods, off the festoon's model (that on the stall's solid); the butts round it are `rd-pz-butts`.
+  { key: "rd-pz-blanket", clutter: 9, laid: { x: 0.8, z: 0.5 } },
+  // The car wash (G-1509): a floor rail of the gantry, each on the paving where it runs, off the gantry's model.
+  { key: "rd-cw-rail", clutter: 0, laid: { x: 2.65, z: 0.12 } },
+  // Plac Zamkowy (G-1517): the butts and the cup round a stall's blanket, off the blanket's model (its cloth bridges a
+  // paving's edge, they lie on the paving each where it fell). Not `fine`: in the blanket's model the phones drew them.
+  { key: "rd-pz-butts", clutter: 8, draped: true },
 ];
 
 /** A shape's index by its key (throws on a key that is not in the table: a typo in a room's list). */

@@ -83,6 +83,12 @@ export class MapCity {
   private terrainsDirty = false;
   /** Cells near the eye still waiting for their detailed buildings after the last update. */
   private waitingNear = 0;
+  /**
+   * The game is stepped by hand (`RendererLoading.stepped`, tests that `freeze` and `step`): the near cells' detail and the
+   * street furniture build whole in the next update, as the queue does in `flush`. In slices, a teleport's shot under
+   * SwiftShader (a frame some 2 s) waited 7-9 frames on them, two cells a frame (ADR-0134 stage 1's night shot).
+   */
+  stepped = false;
   /** The building sites' board texts and the version of them the cells were built with. */
   private readonly siteTexts: SiteTexts;
   private textsSeen = 0;
@@ -304,8 +310,8 @@ export class MapCity {
       forgetNear(this.cells.values(), eye, this.lod);
       this.furniture.current?.forgetDetail(eye);
     }
-    this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []), this.look.water.reach);
-    this.furniture.current?.update(eye);
+    this.waitingNear = streamCells(this.cells.values(), eye, this.lod, (cell) => this.builder.near(cell, this.furniture.facadeProps, (x, z, r) => this.furniture.current?.obstacles(x, z, r) ?? []), this.look.water.reach, this.stepped ? Infinity : undefined);
+    this.furniture.current?.update(eye, this.stepped);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
     this.look.updateSkyline(dt, eye, frozen);
     if (keep !== this.keep) {

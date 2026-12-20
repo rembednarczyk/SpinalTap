@@ -1,4 +1,4 @@
-import { FACTIONS, formatClock } from "@seki/core";
+import { type EntityId, FACTIONS, formatClock } from "@seki/core";
 import { type Translate, translate } from "@seki/ui";
 import type { Presenter } from "./context";
 import { hitCue } from "./car-audio";
@@ -33,6 +33,8 @@ export const presentWorld: Presenter = ({ bus, render, audio, ui, hooks, toast, 
     if (!onScreen && quiet) return;
     reacted.set(key, { at: onScreen ? last.at : now, id: toast("reputation", title, text) });
   };
+  // The shares of a crash its struck vehicle has had (ADR-0130 §5), by the striker's id, for the striker's one sound.
+  const struck = new Map<EntityId, number>();
   return [
     // Jumps and landings (ADR-0021): the player's own; a step off a kerb stays silent.
     bus.on("Jumped", (e) => {
@@ -70,14 +72,23 @@ export const presentWorld: Presenter = ({ bus, render, audio, ui, hooks, toast, 
     bus.on("VehicleHorn", () => audio.play("horn")),
     // A Tessen car on a call within her earshot (ADR-0116 stage 5c): one wail of the siren, W-3's recording (CC0).
     bus.on("PoliceSiren", () => audio.play("alarm-siren")),
-    // Her car hitting a wall, a post or a car (ADR-0097 §3): a bump or a crash by the energy taken out.
-    bus.on("VehicleHit", (e) => audio.play(hitCue(e.energy))),
+    // Her car hitting a wall, a post or a car (ADR-0097 §3): a bump or a crash by the energy taken out. A crash of two
+    // vehicles has a hit each (ADR-0130 §5), the struck one's first: one sound for the two shares, at the striker's.
+    bus.on("VehicleHit", (e) => {
+      if (e.struck && e.other !== null) struck.set(e.other, (struck.get(e.other) ?? 0) + e.energy);
+      if (e.struck) return;
+      audio.play(hitCue(e.energy + (struck.get(e.vehicleId) ?? 0)));
+      struck.delete(e.vehicleId);
+    }),
     // A parked car broken into (ADR-0097 §3): its window smashed.
     bus.on("VehicleEntered", (e) => {
       if (e.from === "parked") audio.play("car-glass");
     }),
-    // The hit that wrecked her car (ADR-0097 §5): its engine dies.
-    bus.on("VehicleWrecked", () => audio.play("engine-stop")),
+    // The hit that wrecked the car she drives (ADR-0097 §5): its engine dies. Another's wreck, a street's vehicle's
+    // too (ADR-0130 §5), is heard in its crash.
+    bus.on("VehicleWrecked", (e) => {
+      if (hooks.drivingId === undefined || e.vehicleId === hooks.drivingId()) audio.play("engine-stop");
+    }),
     bus.on("TimeSkipped", (e) =>
       toast("system", t("world.timeSkipped", { clock: formatClock(e.clock) }), t("world.later", { hours: Math.floor(e.minutes / 60), minutes: e.minutes % 60 })),
     ),
