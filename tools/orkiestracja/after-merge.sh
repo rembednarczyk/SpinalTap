@@ -4,7 +4,7 @@
 #
 #   tools/orkiestracja/after-merge.sh [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree rejestru>]
 #     [--map <plik>]... [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
-#     <PR> [<worktree agenta>...] [G-NNN...]
+#     [--no-main-check] <PR> [<worktree agenta>...] [G-NNN...]
 #
 # Kroki (zmiana 19.12: auto-G, kilka map, noc, dziennik stanu, tablica, main do PR-ów tylko na żądanie):
 #  -. PR wstrzymany (`pnpm state --hold`, lista ORKIESTRACJA_WSTRZYMANE): kod 10 przed jakimkolwiek krokiem;
@@ -25,14 +25,19 @@
 #     <główny worktree>/.claude/worktrees, opis względem katalogu mapy), z --dry-run tylko komendy;
 #  6. --board: `refresh-board.py --registry <registry> plan`; batche zapisów idą do plików board-batch-<i>.json
 #     w --out albo w katalogu stanu tablicy (BOARD_STATE, /root/.claude/tablica). Przy włączonym trybie nocnym
-#     (`night.sh --status`) z --registry --board idzie sam, chyba że --no-board (20.12: tablica stała w nocy 6,5 h).
+#     (`night.sh --status`) z --registry --board idzie sam, chyba że --no-board (20.12: tablica stała w nocy 6,5 h);
+#  7. main-check (20.12, #1970 i #1963 scalone po sobie dały czerwony main, wykryty po 40 min): `main-check.sh <sha>`
+#     z sha scalenia z linii merge-pr („sha <40 hex>”), testy powiązane plików pakietów w osobnym worktree;
+#     --no-main-check wyłącza, z --dry-run tylko komenda. Kod 12 (czerwone) albo 13 (czas, przygotowanie) po
+#     wszystkich krokach; ma pierwszeństwo przed kodem 11 (czerwony main pilniejszy, zaległy status jest na stderr).
 # night.sh, state.sh i refresh-board.py z tego katalogu (repo), nie z worktree rejestru.
 # Wynik (stdout): do 10 linii. --dry-run przekazuje --dry-run do merge-pr i state.sh; mapy, rejestr i noc tylko
 # opisuje, a tablicę liczy na kopii stanu w katalogu tymczasowym. Przy błędzie na stderr linia „zostało: <kroki>”.
 # Kody: kody merge-pr (2, 3, 4, 6, 10), 2 zły argument, 6 API GitHuba, 7 krok rejestru, 8 któryś handoff przy
 # --refresh, 9 noc, dziennik stanu albo tablica, 10 PR wstrzymany po NIE PRZYJĘTE (nic nie zrobione), 11 po
 # wszystkich krokach w docs/glitches.md rejestru zostały wpisy ze statusem „w PR #<PR>” albo „w PR (#<PR>”
-# scalonego PR-a (lista G na stderr; „częściowo …” z numerem PR-a dozwolone).
+# scalonego PR-a (lista G na stderr; „częściowo …” z numerem PR-a dozwolone), 12 main czerwony po scaleniu
+# (main-check), 13 main-check bez wyniku (przekroczony czas albo przygotowanie worktree).
 set -euo pipefail
 
 # ADR-0122 P11: --help before any work.
@@ -41,18 +46,21 @@ case " $* " in *" --help "*)
 Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
 Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
   [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
-  <PR> [<worktree>...] [G-NNN...]
+  [--no-main-check] <PR> [<worktree>...] [G-NNN...]
 Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
   „Naprawia:”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
   ORKIESTRACJA_STOPKA); --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
 Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
   linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach, z --board (w trybie nocnym
   sam, chyba że --no-board) zapisy tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr,
-  --refresh=<lista>: main do PR-ów z listy (pnpm handoff). --dry-run zmienia tylko to, co merge-pr --dry-run.
+  --refresh=<lista>: main do PR-ów z listy (pnpm handoff). Na końcu linia pnpm main-check <sha scalenia>
+  (testy powiązane plików pakietów na main w osobnym worktree; --no-main-check wyłącza, --dry-run: komenda).
+  --dry-run zmienia tylko to, co merge-pr --dry-run.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
   9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija wstrzymane), 11 zaległy
   status: po krokach rejestr ma wpisy „w PR #<PR>”/„w PR (#<PR>” scalonego PR-a (G na stderr; „częściowo …”
-  dozwolone). Błąd: na stderr „zostało: <kroki>”.
+  dozwolone), 12 main czerwony po scaleniu (main-check; przed kodem 11), 13 main-check bez wyniku (czas,
+  przygotowanie). Błąd: na stderr „zostało: <kroki>”.
 POMOC
   exit 0 ;;
 esac
@@ -70,7 +78,7 @@ q() {
   if [[ "$1" =~ ^[A-Za-z0-9_./:@%+=,-]+$ ]]; then printf '%s' "$1"; else printf "'%s'" "${1//\'/\'\\\'\'}"; fi
 }
 
-DRY_RUN=0 REFRESH=0 refresh_prs=() AUTO_G=1 BOARD=0 NO_BOARD=0 JOURNAL=0 registry="" stopka_file="" stan="" pr="" outdir=""
+DRY_RUN=0 REFRESH=0 refresh_prs=() AUTO_G=1 MAIN_CHECK=1 BOARD=0 NO_BOARD=0 JOURNAL=0 registry="" stopka_file="" stan="" pr="" outdir=""
 maps=() wts=() gs=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -84,6 +92,7 @@ while [ $# -gt 0 ]; do
     --board) BOARD=1 ;;
     --no-board) NO_BOARD=1 ;;
     --journal) JOURNAL=1 ;;
+    --no-main-check) MAIN_CHECK=0 ;;
     --registry) [ -d "${2:-}" ] || zly "--registry wymaga katalogu"; registry=$(cd "$2" && pwd); shift ;;
     --map) [ -f "${2:-}" ] || zly "--map wymaga pliku"; maps+=("$(abs "$2")"); shift ;;
     --stopka) [ -f "${2:-}" ] || zly "--stopka wymaga pliku"; stopka_file=$(abs "$2"); shift ;;
@@ -122,6 +131,7 @@ left+=(noc)
 [ "$JOURNAL" = 0 ] || left+=(dziennik)
 left+=("odświeżenie main")
 [ "$BOARD" = 0 ] || left+=(tablica)
+[ "$MAIN_CHECK" = 0 ] || left+=(main-check)
 zrobione() {
   local k rest=()
   for k in "${left[@]}"; do [ "$k" = "$1" ] || rest+=("$k"); done
@@ -365,6 +375,32 @@ if [ "$BOARD" = 1 ]; then
 fi
 zrobione tablica
 
-if [ -n "$bline" ]; then fit 1; out+=("$bline"); else fit 0; fi
+# 7. Testy powiązane na main po scaleniu (20.12: #1970 i #1963 zielone osobno, razem czerwony main po 40 min).
+mline="" mrc=0
+if [ "$MAIN_CHECK" = 1 ]; then
+  if [ "$DRY_RUN" = 1 ]; then
+    mline="after-merge: [dry-run] main-check: pnpm main-check <sha scalenia>"
+  elif [[ "$line" =~ sha\ ([0-9a-f]{40}) ]]; then
+    mline=$(bash "$DIR/main-check.sh" "${BASH_REMATCH[1]}") || mrc=$?
+    mline="after-merge: ${mline:-main-check: kod $mrc bez linii wyniku}"
+  else
+    mline="after-merge: main-check: brak sha scalenia w linii merge-pr" mrc=1
+  fi
+  case "$mrc" in
+    0) ;;
+    12) echo "after-merge: MAIN CZERWONY po scaleniu #$pr: napraw main przed kolejnym scaleniem" >&2 ;;
+    *) echo "after-merge: main-check bez wyniku po scaleniu #$pr (kod $mrc); ponów: pnpm main-check <sha>" >&2; mrc=13 ;;
+  esac
+fi
+zrobione main-check
+
+extra=0
+[ -z "$bline" ] || extra=$((extra + 1))
+[ -z "$mline" ] || extra=$((extra + 1))
+fit "$extra"
+[ -z "$bline" ] || out+=("$bline")
+[ -z "$mline" ] || out+=("$mline")
 printf '%s\n' "${out[@]}"
+# A red main first: the stale status already went to stderr.
+[ "$mrc" = 0 ] || exit "$mrc"
 [ "${#stale_g[@]}" = 0 ] || exit 11
