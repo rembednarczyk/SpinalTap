@@ -8,7 +8,7 @@
   ],
   "mutacje": [
     {
-      "nazwa": "PIT_SPEED.least x0,5",
+      "nazwa": "PIT_SPEED.least x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
       "zamiana": "export const PIT_SPEED = { least: 4, most: 18 } as const;",
@@ -22,7 +22,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PIT_SPEED.most x0,5",
+      "nazwa": "PIT_SPEED.most x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
       "zamiana": "export const PIT_SPEED = { least: 8, most: 9 } as const;",
@@ -36,7 +36,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PIT_SIDE.least x0,5",
+      "nazwa": "PIT_SIDE.least x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "export const PIT_SIDE = { least: 0.5, most: 1.5 } as const;",
       "zamiana": "export const PIT_SIDE = { least: 0.25, most: 1.5 } as const;",
@@ -50,7 +50,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PIT_SIDE.most x0,5",
+      "nazwa": "PIT_SIDE.most x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "export const PIT_SIDE = { least: 0.5, most: 1.5 } as const;",
       "zamiana": "export const PIT_SIDE = { least: 0.5, most: 0.75 } as const;",
@@ -64,7 +64,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PIT_AXLE x0,5",
+      "nazwa": "PIT_AXLE x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "export const PIT_AXLE = 0.5;",
       "zamiana": "export const PIT_AXLE = 0.25;",
@@ -78,7 +78,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PIT_CLEAR x0,5",
+      "nazwa": "PIT_CLEAR x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "export const PIT_CLEAR = 30;",
       "zamiana": "export const PIT_CLEAR = 15;",
@@ -92,7 +92,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PIT_STEER x0,5",
+      "nazwa": "PIT_STEER x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "export const PIT_STEER = 0.6;",
       "zamiana": "export const PIT_STEER = 0.3;",
@@ -106,7 +106,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PIT_EVERY x0,5",
+      "nazwa": "PIT_EVERY x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "export const PIT_EVERY = 20;",
       "zamiana": "export const PIT_EVERY = 10;",
@@ -120,7 +120,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "szerokość drogi PIT x0,5",
+      "nazwa": "szerokość drogi PIT x0.5",
       "plik": "packages/sim/src/world/police-pit.ts",
       "tekst": "Math.abs(dx * r.x + dz * r.z) <= half)",
       "zamiana": "Math.abs(dx * r.x + dz * r.z) <= half * 0.5)",
@@ -148,7 +148,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PAIR_BOUNCE x0,5",
+      "nazwa": "PAIR_BOUNCE x0.5",
       "plik": "packages/sim/src/world/vehicle/car-pair.ts",
       "tekst": "export const PAIR_BOUNCE = 0.35;",
       "zamiana": "export const PAIR_BOUNCE = 0.175;",
@@ -162,7 +162,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "PAIR_FRICTION x0,5",
+      "nazwa": "PAIR_FRICTION x0.5",
       "plik": "packages/sim/src/world/vehicle/car-pair.ts",
       "tekst": "export const PAIR_FRICTION = 0.3;",
       "zamiana": "export const PAIR_FRICTION = 0.15;",
@@ -176,7 +176,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "wysokość brył x0,5",
+      "nazwa": "wysokość brył x0.5",
       "plik": "packages/sim/src/world/vehicle/car-pair.ts",
       "tekst": "> ha.y + hb.y) return;",
       "zamiana": "> (ha.y + hb.y) * 0.5) return;",
@@ -190,7 +190,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "TAP_SPEED x0,5",
+      "nazwa": "TAP_SPEED x0.5",
       "plik": "packages/sim/src/systems/vehicle-system.ts",
       "tekst": "const TAP_SPEED = 0.8;",
       "zamiana": "const TAP_SPEED = 0.4;",
@@ -210,7 +210,7 @@
       ]
     },
     {
-      "nazwa": "HIT_SPEED x0,5",
+      "nazwa": "HIT_SPEED x0.5",
       "plik": "packages/sim/src/world/vehicle/damage.ts",
       "tekst": "export const HIT_SPEED = 2.5;",
       "zamiana": "export const HIT_SPEED = 1.25;",
