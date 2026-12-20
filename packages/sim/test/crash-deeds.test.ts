@@ -34,9 +34,11 @@ interface Crash {
   readonly damage?: number;
   /** Steps run (each 1/30 s). */
   readonly steps?: number;
+  /** Her car rolling with nobody at its wheel (she is out of it). */
+  readonly unmanned?: boolean;
 }
 
-const crash = ({ her, theirs, watched = true, patrol = false, damage = 0, steps = 40 }: Crash) => {
+const crash = ({ her, theirs, watched = true, patrol = false, damage = 0, steps = 40, unmanned = false }: Crash) => {
   const sim = Simulation.create({ seed: 7, chunks: FLOOR, crowd: "off", traffic: "off" });
   teleportPlayer(sim, FLOOR_START);
   sim.step();
@@ -46,7 +48,7 @@ const crash = ({ her, theirs, watched = true, patrol = false, damage = 0, steps 
   const car = newCar("sedan", at.x, 0, at.z, 0);
   car.vel = { x: 0, y: 0, z: her / 3.6 };
   const e = sim.world.add({ id: nextCarId(sim.world), position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
-  sim.session.driving = e.id;
+  if (!unmanned) sim.session.driving = e.id;
   const model = patrol ? "tessen-hover" : "sedan";
   const half = halfSize(model);
   const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + 0.05);
@@ -115,6 +117,12 @@ describe("her car into a car with a driver of the street (ADR-0130 stage 6)", ()
 
   it("into the back of one driving away 2.8 m/s slower than her is a bump: nothing", () => {
     const { vehicle, hits, reports } = crash({ her: 40, theirs: 30 });
+    expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
+    expect(reports).toEqual([]);
+  });
+
+  it("her car rolling with nobody at its wheel into one: no deed of hers", () => {
+    const { vehicle, hits, reports } = crash({ her: 20, theirs: 0, unmanned: true });
     expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
     expect(reports).toEqual([]);
   });
