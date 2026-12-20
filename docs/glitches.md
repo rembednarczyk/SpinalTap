@@ -5097,12 +5097,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1721 test:related nie wybiera police-ram, police-siren i vehicle-wall-crash przy zmianie vehicle-system i domain-events
-- Ważność: S4 · Zasięg: tools/gates test:related, sim
-- Opis: Weryfikator ADR-0130 E3: zmiana w packages/sim/src/systems/vehicle-system.ts i core domain-events.ts; test:related wybrał 45 plików bez tych trzech, które słuchają VehicleHit (police-ram filtruje other === patrolId). Puszczone ręcznie: zielone. Zapytać, jak test:related liczy zależności (import grafu vs zdarzenia przez bus).
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1722 collideTraffic zwraca jedno uderzenie na krok: drugi pojazd w tym samym kroku bez uszkodzeń
 - Ważność: S4 · Zasięg: sim vehicle-system, ruch, rzadkie (dwa auta w jednym kroku)
 - Opis: Weryfikator ADR-0130 E3: collideTraffic oddaje najmocniejsze uderzenie w kroku, więc przy jednoczesnym styku z dwoma autami ruchu drugie nie dostaje udziału energii ani zdarzenia. Do etapu z wieloma uderzeniami albo osobny glitch.
@@ -5177,12 +5171,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Agent ADR-0134 E1 (#1894): między ekranem playing a zamrożeniem gra biegnie w czasie rzeczywistym, więc zegar zostaje kilka sekund po pełnej minucie, a wait przesuwa tylko o całe minuty. Test targu przechodzi, bo tłum nie jedzie po rozkładach, ale kadr zależy od tempa maszyny. Poprawka jak w #1894: s.jump({ clock: { seconds } }) po teleporcie.
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: e2e
-
-### G-1733 selectRelated pada z ENOENT na pliku śledzonym, a usuniętym z drzewa
-- Ważność: S4 · Zasięg: tools/test-related (select.ts, lista z git ls-files)
-- Opis: Agent G-1721: selectRelated czyta całą listę z git ls-files i pada z ENOENT, gdy plik śledzony przez gita jest usunięty z drzewa roboczego (wyszło przy pnpm dowod z nowym plikiem w --files). Pliki nieobecne na dysku powinny być pomijane.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: tools
 
 ### G-1734 Szczeliny między wypełnieniami po regule dojazdów G-1724
 - Ważność: S4 · Zasięg: lokalny: 2 miejsc, 2 próbek skanu w chunkach niecala-1-0, podwale-0-0

@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1733 selectRelated pada z ENOENT na pliku śledzonym, a usuniętym z drzewa
+- Ważność: S4 · Zasięg: tools/test-related (select.ts, lista z git ls-files)
+- Opis: Agent G-1721: selectRelated czyta całą listę z git ls-files i pada z ENOENT, gdy plik śledzony przez gita jest usunięty z drzewa roboczego (wyszło przy pnpm dowod z nowym plikiem w --files). Pliki nieobecne na dysku powinny być pomijane.
+- Status: naprawione (20.12, 1913 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1721 test:related nie wybiera police-ram, police-siren i vehicle-wall-crash przy zmianie vehicle-system i domain-events
+- Ważność: S4 · Zasięg: tools/gates test:related, sim
+- Opis: Weryfikator ADR-0130 E3: zmiana w packages/sim/src/systems/vehicle-system.ts i core domain-events.ts; test:related wybrał 45 plików bez tych trzech, które słuchają VehicleHit (police-ram filtruje other === patrolId). Puszczone ręcznie: zielone. Zapytać, jak test:related liczy zależności (import grafu vs zdarzenia przez bus).
+- Status: naprawione (20.12, 1913 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-1699 pnpm dowod urywa przebieg vitest w kopii tymczasowej
 - Ważność: S4 · Zasięg: tools/dowod
 - Opis: Weryfikator G-1092: pnpm dowod packages/sim/test/m4-contracts.test.ts --files packages/sim/src/systems/interaction-system.ts --base origin/main kończy się ELIFECYCLE bez przyczyny; reports/dowod/head.log urywa się na RUN, kopie.log pusty (/tmp/seki-dowod-*). Dowód zrobiony ręcznie. Do sprawdzenia: brak node_modules w kopii albo pamięć.
