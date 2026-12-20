@@ -1,0 +1,78 @@
+/**
+ * The street cars' rear lamps (ADR-0134 stage 2), read off their motion as the renderer draws it (an inverse dead
+ * reckoning: the speed out of two transforms in a row), with nothing new in the contract: the stop lamps light while
+ * the speed along the car's axis drops faster than BRAKE_DECEL, and stay lit while the car stands after it (a car in
+ * a queue holds its brake), out once it pulls away; the reversing lamp while it goes backwards. At night the rear
+ * position lamps glow at POSITION_LEVEL, the stops at full: two levels of the one `taillight` role. By day (the
+ * dipped beam off, daytime running lamps at the front, art. 51 ust. 2 PoRD) the position lamps are out. Pure
+ * arithmetic, no Babylon.
+ */
+
+/** m/s²: the speed along the axis dropping faster than this lights the stops. */
+export const BRAKE_DECEL = 1;
+/** m/s²: lit, the stops go out once it drops slower than this (hysteresis: a car easing off does not blink). */
+export const BRAKE_RELEASE = 0.5;
+/** m/s: slower than this a car stands; one that stands holds its stops. */
+export const STANDING = 0.3;
+/** m/s²: a standing car speeding up faster than this pulls away: its stops go out. */
+export const PULL_AWAY = 0.2;
+/** m/s backwards (along its axis) for the reversing lamp: above the jitter of a car at rest. */
+export const REVERSING = 0.1;
+/** s: a transform unchanged this long is a standing car (a frame without a sim step is no stop). */
+export const SAMPLE_GAP = 0.25;
+/** s: the time constant of the smoothed speed and of its change. */
+export const SMOOTH = 0.12;
+/** The rear position lamps' share of full at night (the stops are full). */
+export const POSITION_LEVEL = 0.35;
+
+/** A car's rear lamps: where it was, the seconds since, its smoothed speed along its axis (null till known), its change. */
+export interface TailState {
+  x: number;
+  z: number;
+  pending: number;
+  speed: number | null;
+  accel: number;
+  braking: boolean;
+}
+
+/** A car first seen at `x, z`: nothing known of its speed, its stops out. */
+export const tailsAt = (x: number, z: number): TailState => ({ x, z, pending: 0, speed: null, accel: 0, braking: false });
+
+/**
+ * Moves a car's rear lamps `dt` s on to its place `x, z` and heading `yaw` (front `(sin yaw, cos yaw)`, the frame
+ * of `placeTemplate`). A null `dt` (the reference frame, a world stood still by hand) forgets the speed: no stop and
+ * no reversing lamp, so a still is the same however long its frames took. Returns the state.
+ */
+export const stepTails = (s: TailState, x: number, z: number, yaw: number, dt: number | null): TailState => {
+  if (dt === null) {
+    Object.assign(s, tailsAt(x, z));
+    return s;
+  }
+  s.pending += Math.max(0, dt);
+  if (x === s.x && z === s.z && s.pending < SAMPLE_GAP) return s;
+  const span = s.pending;
+  if (span <= 0) return s;
+  const v = ((x - s.x) * Math.sin(yaw) + (z - s.z) * Math.cos(yaw)) / span;
+  s.x = x;
+  s.z = z;
+  s.pending = 0;
+  if (s.speed === null) {
+    s.speed = v;
+    return s;
+  }
+  const k = 1 - Math.exp(-span / SMOOTH);
+  const before = Math.abs(s.speed);
+  s.speed += (v - s.speed) * k;
+  s.accel += ((Math.abs(s.speed) - before) / span - s.accel) * k;
+  s.braking = s.braking ? s.accel < -BRAKE_RELEASE : s.accel < -BRAKE_DECEL;
+  return s;
+};
+
+/** Whether the stops are lit: braking, or standing after it (not while pulling away); out while its speed is unknown. */
+export const stopLit = (s: TailState): boolean => s.speed !== null && (s.braking || (Math.abs(s.speed) < STANDING && s.accel <= PULL_AWAY));
+
+/** Whether the reversing lamp is lit: going backwards along its axis. */
+export const reversing = (s: TailState): boolean => s.speed !== null && s.speed < -REVERSING;
+
+/** How bright the `taillight` glass is, 0..1: full with the stops, else the position lamps' share of the dipped beam's `beam` level. */
+export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) ? 1 : POSITION_LEVEL * Math.max(0, Math.min(1, beam)));
