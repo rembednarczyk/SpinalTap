@@ -1,7 +1,7 @@
 import { bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
-import { type SideRead, approachInput, closing, inHerFrame, laneBeside, pickSide, placeBeside, stripOf, stripTaken } from "../src/world/police-pit-approach";
+import { type SideRead, approachInput, closing, herWay, inHerFrame, laneBeside, pickSide, placeBeside, stripOf, stripTaken } from "../src/world/police-pit-approach";
 import { rearAxleOf } from "../src/world/police-pit";
 import { v3 } from "../src/world/vehicle/frame";
 import { newCar, type CarState } from "../src/world/vehicle/state";
@@ -76,6 +76,11 @@ describe("the draw up to her rear corner's rules (ADR-0116 stage 6f)", () => {
     expect([taken(-3, -14 - 0.25), taken(-3, -14 - 0.35)]).toEqual([true, false]);
     // A car behind her in her lane, its side 0.05 m out of her line: not on the strip.
     expect(stripTaken(h, left, [{ x: -0.05, z: -8, w: HER.x, l: HER.z }])).toBe(false);
+  });
+
+  it("it heads her way: within a quarter turn of her heading", () => {
+    const deg = Math.PI / 180;
+    expect([89, 91, -89, -91].map((a) => herWay(her(0.3), unitAt(0, -12, 0.3 + a * deg)))).toEqual([true, false, true, false]);
   });
 
   it("its closing speed: 0.8 m/s a metre short of its place, 6 m/s at most either way", () => {

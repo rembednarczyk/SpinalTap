@@ -159,6 +159,12 @@ export const approachInput = (her: CarState, unit: CarState, side: PitSide): Dri
   return speedTo(v, her.vel.x * f.x + her.vel.z * f.z + closing(along - now.along), steer);
 };
 
+/** Does the unit head her way (its heading within a quarter turn of hers)? */
+export const herWay = (her: CarState, unit: CarState): boolean => {
+  const [a, b] = [axesOf(unit).f, axesOf(her).f];
+  return a.x * b.x + a.z * b.z > 0;
+};
+
 /** Is the car within `APPROACH_REACH` of her car, middle to middle? */
 const inReach = (her: CarState, car: CarState): boolean => Math.hypot(car.pos.x - her.pos.x, car.pos.z - her.pos.z) <= APPROACH_REACH;
 
@@ -167,9 +173,7 @@ const inReach = (her: CarState, car: CarState): boolean => Math.hypot(car.pos.x 
  * by id of the hunt's units within reach (the one with the right to the PIT; the others keep to the column)?
  */
 const mayApproach = (ctx: SimContext, u: PoliceUnit, body: Car, her: Car): boolean => {
-  if (!pitHunt(ctx, u) || !pitSpeed(her.car) || !inReach(her.car, body.car)) return false;
-  const [a, b] = [axesOf(body.car).f, axesOf(her.car).f];
-  if (a.x * b.x + a.z * b.z <= 0) return false;
+  if (!pitHunt(ctx, u) || !pitSpeed(her.car) || !inReach(her.car, body.car) || !herWay(her.car, body.car)) return false;
   const cars = ctx.world.with("car").entities as Car[];
   const near = (o: PoliceUnit): boolean => cars.some((c) => c.id === o.id && inReach(her.car, c.car));
   return !ctx.session.police.units.some((o) => o.id < u.id && pitHunt(ctx, o) && near(o));
