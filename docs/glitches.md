@@ -5580,6 +5580,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: .github, e2e
 
+### G-1841 Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
+- Ważność: S4 · Zasięg: auto graczki po włamaniu
+- Opis: ADR-0134 E4 (e4b-raport): po seatInNearestCar ownLamps.reversing jest true, zanim graczka naciśnie klawisz, więc świeci światło cofania na postoju. Przyczyna w sim niesprawdzona (bieg R przy wsiadaniu).
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim, packages/engine
+
+### G-1842 Kierunkowskaz auta graczki gaśnie w połowie zmiany pasa przy prędkości do 20 km/h
+- Ważność: S4 · Zasięg: auto graczki, wolna jazda
+- Opis: Weryfikacja ADR-0134 E4 (v-e4b): przy ≤20 km/h zmiana pasa klawiaturą na 3,5–4,5 m obraca kurs o 37–45°, ponad CANCEL_TURN 0,6 rad, i gasi kierunkowskaz w połowie manewru (15 km/h, tap 0,8 s: 2,9 m, 39°).
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/engine
+
+### G-1843 Prawy kierunkowskaz na zjazd z ronda nie gaśnie po zjeździe, po pełnym okrążeniu gaśnie od razu
+- Ważność: S4 · Zasięg: auto graczki na rondzie
+- Opis: Weryfikacja ADR-0134 E4 (v-e4b): prawy włączony w trakcie krążenia w lewo nie gaśnie po zjeździe (bilans kursu), a po ponad 326° krążenia z prawym zawinięcie kursu uzbraja i gasi go od razu.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
