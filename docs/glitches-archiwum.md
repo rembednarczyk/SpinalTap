@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1744 test:related nie wybiera vehicle-traffic-struck przy zmianie traffic-system.ts
+- Ważność: S4 · Zasięg: tools/test-related, sim (testy ruchu)
+- Opis: Agent ADR-0130 E4: zmiana w packages/sim/src/systems/traffic-system.ts (nowy traffic-wrecks.ts); pierwszy bieg bramek nie wybrał vehicle-traffic-struck, spadek wyszedł dopiero w ręcznym biegu testów ruchu. Sprawdzić, czy reguła zdarzeń z G-1721 (#1913) to pokrywa (VehicleWrecked/VehicleHit), a jeśli nie, dlaczego (hub index.ts, głębokość 3, limit 40).
+- Status: naprawione (20.12, 1919 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 20.12 poprawka b871c00a+30f86582 (worktree agent-aa837d67a30434203): pomocnik jednego źródła wybiera testy zdarzeń tego źródła; PR po zwolnieniu limitu. Przyczyna w E4 także: gałąź sprzed #1913. Zostaje: pomocnik dwóch źródeł (traffic-body-stretches.ts)
+
 ### G-1764 Main: Unit tests (2) przekracza 20 min, traffic-junction-drive 255 s → 379 s po #1909 i nie kończy się
 - Ważność: S2 · Zasięg: CI main (pełne testy z pokryciem, shard 2), packages/sim/test/traffic-junction-drive.test.ts
 - Opis: Main czerwony od b7852153: Unit tests (2) anulowany limitem 20 min w trzech biegach (b7852153, a80fcff3 próby 1 i 2); jedyny plik, który nie kończy się w anulowanym biegu, to traffic-junction-drive.test.ts. Czas pliku na main: 3bb4a8d7 254,6 s, 9227b387 (#1909 ADR-0130 E3, licznik uszkodzeń aut ruchu) 379,4 s (shard 2 wtedy 15,8 min, zielony). Od #1913 i #1914 pakiety bez zmian, więc albo spowolnienie E3 plus rozrzut runnera, albo zawieszenie. Do ustalenia przyczyna i naprawa bez podnoszenia limitów.

@@ -5204,13 +5204,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
-### G-1744 test:related nie wybiera vehicle-traffic-struck przy zmianie traffic-system.ts
-- Ważność: S4 · Zasięg: tools/test-related, sim (testy ruchu)
-- Opis: Agent ADR-0130 E4: zmiana w packages/sim/src/systems/traffic-system.ts (nowy traffic-wrecks.ts); pierwszy bieg bramek nie wybrał vehicle-traffic-struck, spadek wyszedł dopiero w ręcznym biegu testów ruchu. Sprawdzić, czy reguła zdarzeń z G-1721 (#1913) to pokrywa (VehicleWrecked/VehicleHit), a jeśli nie, dlaczego (hub index.ts, głębokość 3, limit 40).
-- Status: zgłoszone
-- Pakiet właściciela: tools
-- 20.12 poprawka b871c00a+30f86582 (worktree agent-aa837d67a30434203): pomocnik jednego źródła wybiera testy zdarzeń tego źródła; PR po zwolnieniu limitu. Przyczyna w E4 także: gałąź sprzed #1913. Zostaje: pomocnik dwóch źródeł (traffic-body-stretches.ts)
-
 ### G-1745 wreckInWay liczy położenie wraku po prostej, na łuku myli pasy
 - Ważność: S4 · Zasięg: sim traffic-wrecks.ts (ADR-0130 E4), łuki ulic
 - Opis: Weryfikator ADR-0130 E4: na łuku wrak z sąsiedniego pasa może chwilowo przyhamować auto, a wrak z własnego pasa przez chwilę nie wyznacza allowed. Niesprawdzone sondą.
