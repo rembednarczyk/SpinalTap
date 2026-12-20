@@ -135,8 +135,10 @@ describe("the road block's crew (ADR-0116 stage 6g, G-1837)", () => {
     expect(farthest(s)).toBeLessThanOrEqual(BY_CAR);
     putHer(s, at - 150);
     const her = s.her.car.pos;
-    // On its own level: a lead a floor off it one keeping to its floor only looks towards (G-929).
-    for (const g of crewOf(s)) giveLead(g, { x: her.x, y: g.position.y, z: her.z });
+    // A noise on her lane 20 m short of the block, on the crew's level (a lead a floor off, one keeping to its floor only looks towards, G-929).
+    const noise = lanePose(TRAFFIC_ROUTES[s.route]!, at - 20, 0);
+    for (const g of crewOf(s))
+      giveLead(g, { x: noise.x, y: g.position.y, z: noise.z });
     let far = 0;
     for (let i = 0; i < 3 * 60; i++) {
       s.step();
