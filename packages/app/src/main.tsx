@@ -23,6 +23,7 @@ import { feedTouchFire } from "./touch-fire";
 import { connectWorldRays } from "./world-rays";
 import { feedAimAssist } from "./aim-assist-feed";
 import { feedDrivingAssist } from "./driving-assist-feed";
+import { feedCkStage } from "./presenters/ck-stage-feed";
 import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
@@ -266,6 +267,8 @@ const loop = new FixedStepLoop(browserClock, {
     renderer.effects.setScanning(ui.getState().scanning);
     const dt = stage.engine.getDeltaTime() / 1000;
     const tick = session.sim.tick;
+    // What is on before Centrum Kultury (ADR-0111 stage 3a): the film's beam and picture, the stage's light.
+    feedCkStage(renderer.ckStage, session.sim);
     renderer.frame(dt, simClockTick === null ? dt : Math.max(0, tick - simClockTick) * SIM_DT);
     if (simClockTick !== null) simClockTick = tick;
     const player = renderer.cameraTargetTransform;
