@@ -79,7 +79,7 @@ Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Prze
 - Złoty hash i `SAVE_SCHEMA_VERSION` bez zmian (tylko renderer i narzędzia).
 
 ## Wpływ na wydajność
-- Wywołania rysowania: +1 na pulę zbliżeń w kadrze, czyli najwyżej +2 na klatkę (flota jadąca i zaparkowana noszą po jednym wyglądzie naraz, `chooseLook`); sześć wyglądów ze szkłem tego nie zmienia. Przyciemnienie jako atrybut wierzchołka nie dokłada wywołań. G-bufor, mapy cieni, sonda odbić i poświata bez zmian.
+- Wywołania rysowania: +1 na pulę wyglądu w kadrze (poprawka 20.12, pomiar etapu 3b; plan zakładał najwyżej +2 na klatkę). Pule są osobne dla każdego wyglądu (`CloseUpPools`), więc każdy wygląd zbliżenia w kadrze dokłada jedno wywołanie szkła. `npr-perf` noc-ruch: 191 przed 3b, 199 z 3b, 198 po wyjęciu szkła z poświaty (+7); pozostałe sceny od +0 do +2, wszystkie w budżetach. Przyciemnienie jako atrybut wierzchołka nie dokłada wywołań. G-bufor, mapy cieni, sonda odbić i poświata bez zmian.
 - Trójkąty: szyby przechodzą z podsiatki lakieru do podsiatki szkła (zero nowych); nowe są wnętrza: kabina Kozła (budżet jak kabina Porsche, mierzony w etapie 1), zbliżenia hovercara i trolejbusu (wersja bliska plus kabina, trolejbus do ok. 1000 trójkątów wnętrza). Mierzone w etapach 1 i 2 w scenach z autami.
 - Telefon `low`: zero. `medium`: jak `high`.
 - Jeśli sceny z autami nie mają zapasu w `tools/perf-budgets.json`, PR etapu 2 albo 3b pokazuje pomiar przed i po, a podniesienie budżetu jest decyzją w PR, nie po cichu.
@@ -98,6 +98,8 @@ Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Prze
 ## Konsekwencje
 - Przygotowuje dwa wpisy backlogu: „Kamera z wnętrza auta” (`docs/backlog.md:71`, szkło od środka może dostać słabe odbicie) i wybite szyby (`:217`, podsiatka szkła daje miejsce na pękniętą albo brakującą szybę).
 - Kabina zbliżenia staje się częścią wyglądu z zewnątrz: każda zmiana kabiny przechodzi sondę `throughGlass`.
+- Koszt szkła rośnie z liczbą wyglądów zbliżeń w kadrze, nie jest stały: +1 wywołanie na pulę wyglądu (noc-ruch +7 przy 191 przed 3b). Nowy wygląd auta z szybami dokłada wywołanie wszędzie, gdzie stoi w zasięgu zbliżeń; budżety scen z autami trzeba sprawdzać przy każdym nowym wyglądzie.
+- Podsiatka szkła jest poza warstwą poświaty (`keepOutOfGlow`, prywatne `_thinEffectLayer` Babylona, test poświaty łapie zmianę API).
 
 ## Decyzje użytkownika 18.12
 Wpis w `docs/decyzje.md` („Przezroczyste szyby samochodów”, 18.12; wpis dodany w gałęzi ADR-0130, żeby dwa PR-y nie zmieniały tego pliku naraz).
