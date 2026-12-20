@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1749 tools/e2e.sh używa podglądu vite ze starym dist bez ostrzeżenia
+- Ważność: S4 · Zasięg: tools/e2e.sh, playwright reuseExistingServer, lokalne e2e
+- Opis: Agent #1894: na porcie 4403 wisiał podgląd vite z dist sprzed kilku godzin; Playwright z reuseExistingServer go użył, więc lokalna migawka pochodziła ze starego kodu i różniła się od CI o 23%. e2e.sh nie buduje i nie porównuje czasu dist z HEAD. Do zrobienia: ostrzeżenie albo odmowa przy dist starszym niż HEAD/zmiany w src, albo budowa przed biegiem.
+- Status: naprawione (20.12, 1917 scalony); wcześniej: w PR #1917; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 20.12 poprawka 78263b94: e2e.sh kończy kodem 4, gdy dist starszy niż wejścia builda (tools/czekaj/src/dist.ts); uwaga: pnpm gates usuwa dist, więc e2e po bramkach wymaga pnpm build
+
 ### G-1772 Zatoki postojowe otagowane jak parking-plac rysowane jako plac przy jezdni (16 obrysów)
 - Ważność: S4 · Zasięg: tools/osm-import (parkingi surface przy jezdni), 16 obrysów w 6 dzielnicach
 - Opis: Nowa kontrola skanu lot-hugs-carriageway (propozycja kuratora z przeglądu G-1667): obrys amenity=parking surface z ≥25% obwodu w 1,5 m od jezdni (lub na niej) to zatoka otagowana jak plac; gra rysuje ją jako plac zamiast pasa postojowego. 16 obrysów, m.in. w522499471, w227698440 (na jezdni Nadstawnej), w522482244 (69%). Do oceny kuratora: w174600668 (Plac Czechowicza) i w227679484 (Ciasna) przy ulicach service z jezdnią. w1261814243 (z bazy kuratora) nie łapie się: 21%, reszta boku przy deptaku Karmelickiej bez jezdni.

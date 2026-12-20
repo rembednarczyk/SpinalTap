@@ -5228,13 +5228,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-1749 tools/e2e.sh używa podglądu vite ze starym dist bez ostrzeżenia
-- Ważność: S4 · Zasięg: tools/e2e.sh, playwright reuseExistingServer, lokalne e2e
-- Opis: Agent #1894: na porcie 4403 wisiał podgląd vite z dist sprzed kilku godzin; Playwright z reuseExistingServer go użył, więc lokalna migawka pochodziła ze starego kodu i różniła się od CI o 23%. e2e.sh nie buduje i nie porównuje czasu dist z HEAD. Do zrobienia: ostrzeżenie albo odmowa przy dist starszym niż HEAD/zmiany w src, albo budowa przed biegiem.
-- Status: w PR #1917; wcześniej: zgłoszone
-- Pakiet właściciela: tools
-- 20.12 poprawka 78263b94: e2e.sh kończy kodem 4, gdy dist starszy niż wejścia builda (tools/czekaj/src/dist.ts); uwaga: pnpm gates usuwa dist, więc e2e po bramkach wymaga pnpm build
-
 ### G-1750 Ściana i zaparkowane auto dotknięte w jednym kroku: całe uderzenie liczone jako zaparkowane
 - Ważność: S4 · Zasięg: sim, zderzenia auta z bryłami przy zaparkowanych (klin przy ścianie parkingu)
 - Opis: Weryfikator ADR-0130 E5: crashIntoParked (parked-crash.ts:24-43) przypisuje całe uderzenie z collideSolids zaparkowanemu, gdy okrąg nadwozia jest w 5 cm od jego obrysu, także gdy auto uderzyło jednocześnie w ścianę. Auto bierze wtedy ok. 1/4 uszkodzeń ściany (równe masy), zaparkowane dostaje fałszywy udział. Poprawka: zapamiętać vel przed collideSolids, prędkość uderzenia w zaparkowane = min(wall, prędkość zbliżania wzdłuż normalnej jego obrysu), reszta jak ściana. Po scaleniu ADR-0130 E5.
