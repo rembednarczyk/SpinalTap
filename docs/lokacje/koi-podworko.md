@@ -54,22 +54,22 @@ Frakcja: ulica.
 Gracz idzie z Neon Koi deptakiem na zachód, przy x ≈ 285 skręca na południe w przerwę między kamienicami. Pod murem po lewej świeci ciepła latarnia na wysięgniku. Po 15 m przerwa otwiera się w podwórze: po lewej pod murem drugi kontener, dalej tylna ściana kamienicy Koi z lampą pod daszkiem nad drzwiami zaplecza i kontenerem baru w jej świetle, przed nimi 2–4 sylwetki Hebi i skuter dostawczy, za nimi ciemność z zimną świetlówką oficyny. Szumi wyciąg kuchni, nad nim para.
 
 ### Postacie i miejsca
-- Załoga zlecenia przy (303; −120), (297; −117,5), (305; −115), (299; −122), twarzami na południe ku (300; −132), czyli od baru w głąb podwórza. Ochroniarze wariantu (304,2; −120,8), (302; −118,8), sobowtór (296; −121), czujka blokady (300; −112) pod ścianą Koi, zasadzka (300; −110), (295; −127), (304; −134). Każdy punkt co najmniej 0,7 m od brył sceny (test `koi-back.test.ts`).
+- Załoga zlecenia w południowej połowie podwórza przy (303; −126), (297; −128,5), (305; −131), (299; −133), twarzami na południe ku (300; −145), czyli od baru w głąb podwórza i ku wyjściom. Każda postać zlecenia stoi dalej niż 25 m od Kaito przy ladzie (ADR-0110 etap 3a, 20.12: wcześniej sześć stało 19,4–24,6 m od niego). Ochroniarze wariantu (304,2; −126,8), (302; −124,8), sobowtór (296; −121), czujka blokady (287; −120) przy pojemniku na szkło, nad zachodnią częścią podwórza, zasadzka (286; −107) u wylotu przerwy, (295; −127), (304; −134). Każdy punkt co najmniej 0,7 m od brył sceny (test `koi-back.test.ts`).
 - Pijak (wariant `drinker`): idzie z (303; −120) przez (296; −112), (283; −108), przerwą na deptak (282; −88) i wzdłuż fasad do lady przy drzwiach Koi (316,5; −92,6), potem wraca. Trasa omija skuter i drugi kontener.
 - Skrytka za kontenerem (305; −112,8): 30 €$, opatrunek, 3 złomu. Kładzie się, gdy Seki odejdzie od kliniki ponad 40 m. Leży w kręgu lampy nad drzwiami.
 - Poza zleceniem podwórze jest puste (ślady: kubek i niedopałki kucharza, worki przy kontenerze, tag Hebi).
 
 ### Przebieg
-1. Zlecenie u Kaito: „podwórko za barem Neon Koi”. Ironia miejsca: robota 25 m w linii prostej od lady, przy której się ją bierze, a teraz kilkanaście kroków przez zaplecze.
+1. Zlecenie u Kaito: „podwórko za barem Neon Koi”. Ironia miejsca: robota 30 m w linii prostej od lady, przy której się ją bierze, a teraz kilkanaście kroków przez zaplecze.
 2. Rozpoznanie: haki zlecenia (`hook_eliminate_1`, `hook_eliminate_2`); przy wariancie pijaka cel sam przychodzi pod bar.
 3. Likwidacja: ciało do kontenera (baru albo drugiego), torba ze skrytki za kontenerem baru.
 4. Wypłata przy ladzie Koi (`contract_payday`); barman nie pyta.
 
 ### Drogi
 - Cicha: załoga patrzy na południe, plecami do baru, więc są dwie drogi za ich plecy: przerwą z deptaka wzdłuż muru za drugim kontenerem, albo z baru przez zaplecze (drzwi obsługi przy końcu regału, korytarz, drzwi na podwórko); kontener baru i skrzynki kryją ostatnie metry.
-- Głośna: z przerwy od deptaka przez środek podwórka; osłony po drodze: drugi kontener, skuter, kontener baru, skrzynki.
+- Głośna: z przerwy od deptaka przez środek podwórka; osłony po drodze: drugi kontener, skuter, kontener baru, skrzynki. Front: za skuterem, 16 m od załogi, na stojąco widać ją nad siodełkiem, w przysiadzie skuter kryje głowę (test `contract-kaito-sites.test.ts`).
 - Ucieczka: na zachód (x 270) albo pasem na południowy zachód; wąskim przejściem na południowy wschód (x ≈ 318, z −138) ku Placowi Wolności pod świetlówką oficyny; z powrotem przerwą na deptak albo drzwiami zaplecza do baru.
-- Pułapki: zasadzka wariantu stoi przy ścianie Koi (300; −110) i przy obu wyjściach na południe, czyli na drodze z baru i na drogach ucieczki.
+- Pułapki: zasadzka wariantu stoi u wylotu przerwy na deptak (286; −107) i przy obu wyjściach na południe, czyli na drodze powrotu przerwą i na drogach ucieczki; drzwi zaplecza zostają drogą obok niej (przy ścianie Koi stała 19,8 m od Kaito).
 
 ### Pora i stan świata
 - Noc: lampa nad drzwiami, latarnia i świetlówka pokazują drzwi, wejście i wyjście; reszta podwórza w półmroku. Dzień: to samo podwórze w szarym świetle, bez ludzi.
