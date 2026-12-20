@@ -1,3 +1,4 @@
+import type { TurnSignal } from "@seki/core";
 /** A vehicle driving its lane (ADR-0050). Transient: a load puts it back on its timetable. */
 export interface VehicleState {
   /** Index of its lane in `TRAFFIC_ROUTES` (another one's once it drives on as a guest), and its own index on its first lane. */
@@ -32,6 +33,8 @@ export interface VehicleState {
    * the lane's vehicles. Always set, so every vehicle's state has one shape (the traffic's look ahead reads them all).
    */
   patrol: PatrolWatch | null;
+  /** Its turn signal this step (ADR-0134 stage 3, `traffic-signal.ts`): read off its way for the picture, never saved. Absent: none. */
+  signal?: TurnSignal;
 }
 
 /** What a patrol's crew sees of the player and does about it (ADR-0116 §5 point 2). Never saved, as the traffic. */
