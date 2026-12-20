@@ -40,7 +40,7 @@ const TURN_BRAKE = 12;
 const HURRY = 1.3;
 /** Furthest the traffic's clock falls behind the day's (real s): the longest overdrive (4 s, Capacitor 1.4) at 0.3; reckoning. */
 const BEHIND_MAX = 4;
-/** A body's radius and the margin a vehicle keeps beside it (m): rule of the game, beside one it drives past (art. 23 ust. 1 pkt 1 PoRD, no number). */
+/** A body's radius and the margin a vehicle keeps beside it (m): rule of the game, beside one it drives round (art. 23 ust. 1 pkt 2 PoRD, no number). */
 const BODY = 0.38;
 const SIDE_MARGIN = 0.35;
 /** Further than a vehicle drives and steps aside in a step, round its footprint (m): who it may push out; reckoning. */
@@ -189,7 +189,7 @@ const WAY_STEP = 1;
 const MERGE_AHEAD = 6;
 /**
  * Room left beside a body on the way ahead (m): two lanes of a narrow roundabout run 2.6 m apart, and squeeze closer at its
- * corners. Rule of the game, measured on the map (art. 19 ust. 2 pkt 3 PoRD gives no number).
+ * corners. Rule of the game, measured on the map (art. 23 ust. 1 pkt 2 PoRD gives no number).
  */
 const WAY_MARGIN = 0.25;
 
