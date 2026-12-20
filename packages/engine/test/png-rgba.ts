@@ -5,9 +5,12 @@ export interface Rgba {
   readonly data: Uint8Array;
 }
 
+// Scalars, not arrays, a byte or a texel: a skin of 2048 × 2048 has 12-16 million of them (G-1831).
 const paeth = (a: number, b: number, c: number): number => {
   const p = a + b - c;
-  const [pa, pb, pc] = [Math.abs(p - a), Math.abs(p - b), Math.abs(p - c)];
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 };
 
@@ -50,6 +53,11 @@ export const decodePng = (png: Uint8Array, inflate: (bytes: Uint8Array) => Uint8
   }
   if (bpp === 4) return { width, height, data: rows };
   const data = new Uint8Array(width * height * 4);
-  for (let i = 0; i < width * height; i++) data.set([rows[3 * i]!, rows[3 * i + 1]!, rows[3 * i + 2]!, 255], 4 * i);
+  for (let i = 0; i < width * height; i++) {
+    data[4 * i] = rows[3 * i]!;
+    data[4 * i + 1] = rows[3 * i + 1]!;
+    data[4 * i + 2] = rows[3 * i + 2]!;
+    data[4 * i + 3] = 255;
+  }
   return { width, height, data };
 };

@@ -93,6 +93,21 @@ describe("a corpse of one knocked out first (G-334)", () => {
     run(sim, ticks(12), CROUCH);
     expect(reports.map((r) => [r.crime, r.channel])).toEqual([["murder", "patrol"]]);
   });
+
+  it("finished in sight of a patrol while a bystander still phones in the knock-out: the murder covers the deed (G-455)", () => {
+    const sim = quietStreet();
+    const rep = sim.domain.reputation.civilians;
+    const guard = victim(sim);
+    stallholder(sim, 4300, offset(sim, -2, 0));
+    const reports = reportsOf(sim);
+    takeDown(sim);
+    expect(reports).toEqual([]);
+    patrol(sim, 4100, offset(sim, 7, 0), -Math.PI / 2);
+    finish(sim, guard);
+    run(sim, ticks(WITNESS_CALL_SECONDS + 1), CROUCH);
+    expect(reports.map((r) => [r.crime, r.channel])).toEqual([["murder", "patrol"]]);
+    expect(sim.domain.reputation.civilians - rep).toBe(-2);
+  });
 });
 
 describe("finishing one knocked out after a load (G-334)", () => {

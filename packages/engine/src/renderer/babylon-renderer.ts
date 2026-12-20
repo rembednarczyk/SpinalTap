@@ -18,7 +18,9 @@ import { ToonMaterials } from "../npr/toon-material";
 import { Atmosphere } from "./atmosphere";
 import { syncWake } from "./clips/wake-clip";
 import type { CoverPreview } from "./clips/cover-preview";
+import { isSeated } from "./activity-poses";
 import { CharacterActivities } from "./character-activities";
+import { CkStageView } from "./ck-stage/ck-stage-view";
 import { type CharacterDescriptor, CharacterViews, isFallenWeapon } from "./character-views";
 import { CityKitLoader } from "./city-kit-loader";
 import { CrowdViews } from "./crowd-views";
@@ -164,6 +166,16 @@ export class BabylonRenderer implements RenderPort {
   private readonly smallRooms = new RoomsInterior({ addLight: (k, l) => this.materials.addLight(k, l), removeLight: (k) => this.materials.removeLight(k) });
   /** Tessen's W-3 hall from the inside: its baked rooms, the moving line, its lamps and the interior mode (ADR-0082 stage 2b). */
   private readonly w3: W3View;
+  /**
+   * The square before Centrum Kultury (ADR-0111 stage 3a): its loungers, the projector and its film, the stage's light; the app
+   * feeds what is on. Who sat down before the loungers were made (only as the eye comes near) drops its stool then.
+   */
+  readonly ckStage = new CkStageView(() => this.stage.scene, () => this.materials, () =>
+    this.activities.seatOnScene((id) => {
+      const p = this.characters.transformOf(id)?.position;
+      return p !== undefined && this.ckStage.seatAt(p.x, p.z);
+    }),
+  );
   private readonly fx: ScreenFx;
   private readonly cityKit: CityKitLoader;
   /** The metro car between districts (ADR-0036). */
@@ -385,6 +397,7 @@ export class BabylonRenderer implements RenderPort {
       this.map.setDaylight(effect.daylight);
       this.cityKit.setDaylight(effect.daylight);
       this.vehicles.setDaylight(effect.daylight);
+      this.ckStage.setDaylight(effect.daylight);
       this.wet?.invalidate();
     }
   }
@@ -489,7 +502,9 @@ export class BabylonRenderer implements RenderPort {
     // In the hall's rooms its own light replaces the sky's; the city outside its walls goes off in its update (ADR-0082 §3.8).
     this.smallRooms.update(this.rig.camera.position);
     const indoor = this.w3.interior ? "w3" : this.smallRooms.interior ? "room" : "alchemia";
-    this.fx.indoorFade.set(this.w3.interior || this.alchemia.rooms.interior || this.smallRooms.interior, indoor);
+    const closed = this.w3.interior || this.alchemia.rooms.interior || this.smallRooms.interior;
+    this.fx.indoorFade.set(closed, indoor);
+    this.ckStage.frame(this.rig.camera.position, figures, this.map.current !== null && !closed);
     if (this.map.current) (this.platforms ??= this.platformViews()).update();
     const target = this.cameraTargetTransform;
     const id = this.cameraTarget;
@@ -530,8 +545,10 @@ export class BabylonRenderer implements RenderPort {
 
   /** What the character does where it stands (ADR-0040); null returns it to walking and idling. On a seat of the scene it brings no stool. */
   setActivity(id: EntityId, activity: ActivityId | null, options?: ActivityOptions): void {
-    if (this.characters.has(id)) this.activities.set(id, activity, options);
-    else this.crowd.setActivity(id, activity);
+    if (!this.characters.has(id)) return this.crowd.setActivity(id, activity);
+    // A seat the engine draws itself: the loungers before Centrum Kultury (ADR-0111 stage 3a), no stool on them.
+    const at = !options && activity !== null && isSeated(activity) ? this.characters.transformOf(id)?.position : undefined;
+    this.activities.set(id, activity, at && this.ckStage.seatAt(at.x, at.z) ? { seat: "scene" } : options);
   }
 
   /** What a character wears and carries (ADR-0015): weapons in hand, holster and on the back, garment add-ons. */

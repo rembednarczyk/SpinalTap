@@ -2,8 +2,8 @@
 """Rejestry glitchy, topografii i backlogu bez skryptów pisanych od nowa (backlog 13.11, punkt 1).
 
 Uruchamiaj z katalogu repozytorium: `python3 -I tools/rejestry/rej.py <polecenie> ...`.
-Numery nadaje narzędzie (najwyższy w rejestrze i archiwum + 1), więc kolizje typu G-720 / T-283 nie
-powstają. Każde polecenie zmienia tylko swój wpis i drukuje jedną linię wyniku.
+Numer nadaje narzędzie: najwyższy w rejestrze i archiwum oraz w gałęziach origin/* + 1 (G-1822, `numery.py`;
+tak świeży jak ostatni `git fetch`). Każde polecenie zmienia tylko swój wpis i drukuje jedną linię wyniku.
 
   g-new TYTUŁ --waznosc S3 --zasieg ... --opis ... --status ... --pakiet ... [--test ...] [--klucze ...]
   g-keys G-NNN KLUCZE             linia „Klucze skanu:”: „rodzaj komórka x,z; ...” (jak w bazie skanu)
@@ -11,6 +11,7 @@ powstają. Każde polecenie zmienia tylko swój wpis i drukuje jedną linię wyn
   g-status G-NNN NOWY             status: „NOWY; wcześniej: <stary>”
   g-note G-NNN TEKST              dopisek „- TEKST” na końcu wpisu
   g-archive G-NNN PR              przenosi wpis do archiwum, status „naprawione (data, PR scalony)”
+  g-dup [--dni 3]                 numery G i T z różnymi tytułami w gałęziach origin/* (kod 1, gdy są)
   t-new KOMÓRKA... (5 komórek po numerze: gdzie | w grze | w Lublinie | rodzaj | status)
   t-append T-NNN TEKST            dopisek na końcu ostatniej komórki wiersza
   b-append ZNACZNIK TEKST         dopisek na końcu pozycji backlogu zawierającej ZNACZNIK
@@ -31,6 +32,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # `-I` pomija katalog skryptu
 from show import HELP, show  # noqa: E402
+from numery import add_parser, next_number  # noqa: E402
 
 
 GLITCHES = "docs/glitches.md"
@@ -73,11 +75,6 @@ def entry(text, gid):
     if not m:
         sys.exit(f"brak wpisu {gid}")
     return m
-
-
-def next_number(prefix, *texts):
-    nums = [int(n) for t in texts for n in re.findall(r"\b" + prefix + r"-(\d{3,})\b", t)]
-    return f"{prefix}-{max(nums) + 1:03d}"
 
 
 def g_new(a):
@@ -461,6 +458,7 @@ def main():
     s.add_argument("gid")
     s.add_argument("pr")
     s.set_defaults(fn=g_archive)
+    add_parser(sub)
     s = sub.add_parser("t-new")
     s.add_argument("komorki", nargs="+")
     s.set_defaults(fn=t_new)

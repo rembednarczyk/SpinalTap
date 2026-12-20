@@ -26,6 +26,8 @@ import { TRACK_GRACE } from "./ai/ganger-perception";
 import { securityKey } from "../world/reinforcements";
 import { tessenHuntCars } from "../world/tessen-squad";
 import { SEPARATION, SIDE_SEPARATION, afterHerCar, backReach, crewToHer, wayFrom } from "../world/police-pursuit";
+import { forgetPit, stepPit } from "../world/police-pit";
+import { stepApproach } from "../world/police-pit-approach";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -250,6 +252,7 @@ const release = (ctx: SimContext, u: PoliceUnit): void => {
   const d = ctx.session.police;
   d.units = d.units.filter((o) => o !== u);
   lowerFlag(ctx, joinedFlag(u.id));
+  forgetPit(ctx, u.id);
   for (const s of stopsOf(ctx.state.domain.flags)) if (s.id === u.id) lowerFlag(ctx, s.flag);
 };
 
@@ -421,6 +424,10 @@ export const policeCallSystem: System = {
     for (const call of d.calls.splice(0)) dispatch(ctx, player, call);
     for (let i = 0; goal && heat.lastKnown && i < lacks; i++) dispatch(ctx, player, { at: { ...heat.lastKnown }, kind: "secure", seconds: CHASE_SECONDS }, goal);
     const dt = ctx.dt * worldTimeScale(ctx);
-    for (const u of [...d.units].sort((a, b) => a.id - b.id)) stepUnit(ctx, player, u, dt);
+    for (const u of [...d.units].sort((a, b) => a.id - b.id)) {
+      stepUnit(ctx, player, u, dt);
+      // Level 3 after her car: its bumper into her rear corner (stage 6e), drawn up to it first (stage 6f).
+      if (stepPit(ctx, u) === "free") stepApproach(ctx, u);
+    }
   },
 };

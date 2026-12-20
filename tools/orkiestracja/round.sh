@@ -9,6 +9,8 @@
 #     każdy padnięty job z run_id, próbą i tym, czy da się go ponowić (przebieg zakończony i run_attempt 1), a dla
 #     zakończonego joba do 3 tytułów padniętych testów z logu (vitest „FAIL”/„×”, playwright „✘”, bez ANSI);
 #  5. porzucone (abandoned.sh): gałęzie z pracą bez PR-a poza main i glitche „w naprawie” bez PR-a (--registry);
+#  6. z --registry zaległe statusy: wpisy „w PR #N” albo „w PR (#N” (`w_pr`, common.sh), których PR nie jest już
+#     otwarty, po PR-ze; stdout do 5 linii, całość w --out (strażnik 20.12, #1903);
 #  4. zielone i scalalne PR-y od najstarszego; liczba otwartych wobec limitu (ORKIESTRACJA_LIMIT_PR, 5: decyzja
 #     użytkownika 19.12, wcześniej 8). PR z listy wstrzymanych (`pnpm state --hold` po NIE PRZYJĘTE; plik
 #     ORKIESTRACJA_WSTRZYMANE, common.sh) nie idzie do scalenia mimo zielonego CI: linia „#N wstrzymany: <powód>”;
@@ -27,16 +29,15 @@ pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI n
 Składnia: pnpm round [--out <plik>] [--registry <worktree rejestru>]
 Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
           main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
-Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
-          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
-          czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
-          z logu (i przekroczenia czasu z joba „Unit test time”: plik > test: czas (N% z limitu)), PR-y w toku,
-          wstrzymane („#N wstrzymany: <powód>”; lista ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt,
-          pisze pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out <plik>:
-          pełny wynik z blokiem pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze
-          niż 2 h i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a; na stdout tylko gałęzie
-          z ostatnim commitem < 24 h (ORKIESTRACJA_SWIEZE_H) i glitche, do 5 linii, reszta liczbą (lista w --out).
-          Niczego nie uruchamia ani nie ponawia.
+Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (decyzja 19.12,
+          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym czerwonym PR-ze padnięte joby (job,
+          run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów z logu (i przekroczenia czasu z joba
+          „Unit test time”), PR-y w toku, wstrzymane („#N wstrzymany: <powód>”; ORKIESTRACJA_WSTRZYMANE, pisze
+          pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out: pełny wynik z blokiem
+          pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze niż 2 h (na stdout tylko
+          < 24 h, ORKIESTRACJA_SWIEZE_H) i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a, potem
+          „zaległe »w PR«”: wpisy „w PR #N”/„w PR (#N”, których PR nie jest otwarty; każda sekcja do 5 linii,
+          reszta liczbą, pełna lista w --out. Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 EOF
 }
@@ -252,15 +253,30 @@ else
   [ "$older" = 0 ] || abshort+=("  … i jeszcze $older starszych lub zbiorczych (pełna lista w --out)")
 fi
 
-full=$(printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}" "${abfull[@]}")
+# 6. Zaległe statusy (strażnik 20.12, #1903): wpisy rejestru „w PR #N” albo „w PR (#N”, których PR nie jest już
+# otwarty (ta sama lista otwartych PR-ów co wyżej), zgrupowane po PR-ze; na stdout do ZALEGLE_MAX linii, całość w --out.
+ZALEGLE_MAX=5
+zshort=() zfull=()
+if [ -n "$registry" ] && [ -f "$registry/docs/glitches.md" ]; then
+  zl=$(w_pr "$registry/docs/glitches.md" | awk -F'\t' -v open="$open_nums" '!index(open, " " $2 " ")' | sort -s -t$'\t' -k2,2n)
+  if [ -n "$zl" ]; then
+    mapfile -t zpr < <(awk -F'\t' '$2 != p { if (p != "") print "  #" p ": " l; p = $2; l = $1; next } { l = l ", " $1 } END { print "  #" p ": " l }' <<<"$zl")
+    zfull=("round: zaległe „w PR” przy PR-ach nie otwartych ($(grep -c . <<<"$zl") wpisów; archiwum albo „częściowo …”):" "${zpr[@]}")
+    if [ "${#zpr[@]}" -lt "$ZALEGLE_MAX" ]; then zshort=("${zfull[@]}")
+    else zshort=("${zfull[0]}" "${zpr[@]:0:$((ZALEGLE_MAX - 2))}" "  … i jeszcze $((${#zpr[@]} - ZALEGLE_MAX + 2)) PR-ów (pełna lista w --out)")
+    fi
+  fi
+fi
+
+full=$(printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}" "${abfull[@]}" "${zfull[@]}")
 if [ -n "$out" ]; then
   printf '%s\n\n%s\n' "$full" "$status" >"$out"
 fi
-room=$((LIMIT - ${#head_lines[@]} - ${#foot[@]} - ${#abshort[@]}))
+room=$((LIMIT - ${#head_lines[@]} - ${#foot[@]} - ${#abshort[@]} - ${#zshort[@]}))
 if [ "${#red[@]}" -gt "$room" ]; then
   where="--out <plik>"
   [ -z "$out" ] || where=$out
   red=("${red[@]:0:$((room - 1))}" "  … i jeszcze $((${#red[@]} - room + 1)) linii (pełny wynik: $where)")
 fi
-printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}" "${abshort[@]}"
+printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}" "${abshort[@]}" "${zshort[@]}"
 [ -z "$out" ] || echo "round: pełny wynik z tabelą pnpm status w $out" >&2

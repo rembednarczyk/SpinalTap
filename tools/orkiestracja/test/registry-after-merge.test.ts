@@ -257,12 +257,25 @@ describe("after-merge.sh", () => {
 });
 
 describe("after-merge.sh: glitches from the PR, several maps, night log, board", () => {
-  /** PR #42 naming G-1460 and G-99 in the title, G-1459 in its first section and G-1458 only below it. */
-  const titled = (fx: Rx): void => {
+  /** PR #42: G-1460 and G-99 in the title's last parenthesis, G-1459 on a „Naprawia:” line, G-1458 only mentioned. */
+  const titled = (fx: Rx, title = "fix: coś (G-1460, G-99)", body = "Po #1932 i G-1458.\r\n  Naprawia: G-1459, G-1460\r\n\n## Dowód\nG-1458"): void => {
     write(join(fx.reg, "docs/glitches.md"), "### G-1458 c\n### G-1459 a\n### G-1460 b\n");
     const pr = JSON.parse(readFileSync(join(fx.stub, "pr.json"), "utf8")) as object;
-    writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ ...pr, title: "fix: coś (G-1460, G-99)", body: "Zamyka G-1459 i G-1460.\n\n## Dowód\nG-1458" }));
+    writeFileSync(join(fx.stub, "pr.json"), JSON.stringify({ ...pr, title, body }));
   };
+
+  it("takes G only from the title's last parenthesis and „Naprawia:” lines, not from G merely mentioned (20.12, #1932)", () => {
+    const fx = registry();
+    titled(fx, "fix: po G-1458 coś (G-1460) ", "Naprawia: G-1459\nPo #1932 G-1458 zostaje.\nNie naprawia: G-1458");
+    github(fx, [], ["docs/a.md"]);
+    const r = after(fx, ["--registry", fx.reg, "42"]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout.split("\n")[1]).toMatch(/^after-merge: rejestr G-1460 G-1459 \(z PR-a\): [0-9a-f]{40} G-1471$/);
+    titled(fx, "fix: G-1458 bez nawiasu", "Po #1932: G-1458.\n\n## Naprawia\nG-1458");
+    const none = after(fx, ["--registry", fx.reg, "--dry-run", "42"]);
+    expect(none.status, none.stderr).toBe(0);
+    expect(none.stdout.split("\n")[1]).toBe("after-merge: rejestr: bez archiwum, PR #42 nie ma G-NNN z docs/glitches.md w nawiasie tytułu ani w linii „Naprawia:” (z PR-a)");
+  });
 
   it("archives the PR's glitches found in the registry and drops the PR from every map", () => {
     const fx = registry();
@@ -284,6 +297,28 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     expect(readFileSync(m1, "utf8")).toBe("50|/abs/a|/abs/a.md\n");
     expect(readFileSync(m2, "utf8")).toBe("# PR|worktree|opis\n51|/abs/b|/abs/b.md\n50|/abs/dup|/abs/dup.md\n52|/abs/c|/abs/c.md\n53|/abs/d|/abs/d.md\n");
     expect(readFileSync(join(fx.reg, "docs/glitches-archiwum.md"), "utf8")).toBe("G-1470 stary\nG-1460 naprawione (#42)\nG-1459 naprawione (#42)\n");
+  });
+
+  it("warns and ends with code 11 when entries „w PR #<PR>” outlive the merge; „częściowo” and other PRs stay quiet (20.12, #1903)", () => {
+    const fx = registry();
+    github(fx, [], ["docs/a.md"]);
+    const reg = (...extra: string[]): void =>
+      write(join(fx.reg, "docs/glitches.md"), [
+        "### G-1517 a\n- Status: w PR #42 (20.12)",
+        "### G-1505 c\n- Status: częściowo (scalony #42); wcześniej: w PR (#42)",
+        "### G-1507 d\n- Status: w PR #420",
+        "### G-1509 e\n- Status: w naprawie; wcześniej: w PR #42",
+        ...extra,
+      ].join("\n") + "\n");
+    reg("### G-1501 b\n- Status: w PR #42", "### G-1503 f\n- Status: w PR (#42, 20.12, PRZYJĘTE)");
+    const bad = after(fx, ["--registry", fx.reg, "42", fx.wt, "G-1517"]);
+    expect(bad.status, bad.stderr).toBe(11);
+    expect(bad.stdout.split("\n")[1]).toMatch(/^after-merge: rejestr G-1517: [0-9a-f]{40} G-1518$/);
+    expect(bad.stderr).toContain("after-merge: ZALEGŁY STATUS po scaleniu #42: G-1501 G-1503 nadal „w PR #42” w docs/glitches.md");
+    reg();
+    const good = after(fx, ["--registry", fx.reg, "42", "G-1517"]);
+    expect(good.status, good.stderr).toBe(0);
+    expect(good.stderr).not.toContain("ZALEGŁY");
   });
 
   it("explicit G-NNN win over the PR's, --no-auto-g reads nothing, and a failed step names the steps left", () => {
@@ -342,6 +377,32 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     expect(readFileSync(e.NIGHT_LOG, "utf8")).toMatch(/^# Dziennik nocy\n- .* UTC Scalone #42 \(G-1460, G-1459\)\n$/);
     expect(readFileSync(e.ORKIESTRACJA_DZIENNIK, "utf8")).toMatch(/^# Dziennik\n- \d\d\.\d\d \d\d:\d\d Scalone #42 \(G-1460, G-1459\)\n$/);
     expect(readFileSync(map, "utf8")).toBe("");
+  });
+
+  it("writes the board's batch by itself while the night mode is on, unless --no-board (20.12: the board stood 6.5 h)", () => {
+    const fx = registry();
+    titled(fx);
+    github(fx, [], ["docs/a.md"]);
+    const e = fx.env;
+    const go = (args: string[]): Run => run("bash", [AFTER, ...args, "42"], fx.work, e);
+    const board = /^after-merge: tablica \(tryb nocny\): \d+ zapisów w 1 batch\(ach\): /;
+    const day = go(["--registry", fx.reg, "--dry-run"]);
+    expect(day.status, day.stderr).toBe(0);
+    expect(day.stdout).not.toContain("tablica");
+    writeFileSync(e.NIGHT_STATE, "# Stan\n<!-- TRYB-NOCNY -->\n");
+    writeFileSync(e.NIGHT_LOG, "# Dziennik nocy\n");
+    const off = go(["--registry", fx.reg, "--no-board"]);
+    expect(off.status, off.stderr).toBe(0);
+    expect(off.stdout).not.toContain("tablica");
+    expect(existsSync(e.BOARD_STATE)).toBe(false);
+    const night = go(["--registry", fx.reg]);
+    expect(night.status, night.stderr).toBe(0);
+    expect(night.stdout.trimEnd().split("\n").at(-1)).toMatch(board);
+    expect(existsSync(join(e.BOARD_STATE, "board-batch-1.json"))).toBe(true);
+    const noReg = go([]);
+    expect(noReg.status, noReg.stderr).toBe(0);
+    expect(noReg.stderr).toContain("after-merge: tablica: pominięta mimo trybu nocnego (bez --registry)");
+    expect(go(["--board", "--no-board", "--registry", fx.reg]).status).toBe(2);
   });
 
   it("--refresh on merge-pr's code 4 hands main into the PR itself and stops with 4, merging nothing", () => {
