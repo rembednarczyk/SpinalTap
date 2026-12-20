@@ -5577,7 +5577,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1840 Partia E2E (1) na granicy limitu 25 min zadania
 - Ważność: S3 · Zasięg: CI, każdy PR
 - Opis: Partia 1 E2E (npr-perf 16 testów + touch + ui-scale) trwa ok. 24 min na wolniejszym runnerze i jest anulowana przy sprzątaniu mimo 21/21 zielonych (#1954, #1957 20.12). Pozostałe partie kończą się wcześniej. Do zrobienia: przenieść część specyfikacji (touch, ui-scale) do lżejszych partii albo ważyć podział czasem, bez podnoszenia limitu.
-- Status: zgłoszone (20.12)
+- Status: w PR #1962; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: .github, e2e
 
 ### G-1841 Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
@@ -5601,6 +5601,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1844 Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi statystykami
 - Ważność: S4 · Zasięg: gangerzy z pustym magazynkiem, poziomy elitarne
 - Opis: Weryfikacja ADR-0125 4a (v-0125-4a.md): NPC_FISTS nie przechodzi przez enemy-grade, więc elitarny ganger z pustym magazynkiem bije pięściami o bazowych statystykach (obrażenia, tempo), choć jego broń palna ma statystyki poziomu.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1845 Test police-patrol „keeps its gap behind a patrol” ponad 75% limitu czasu po etapie 6f
+- Ważność: S2 · Zasięg: CI, każdy PR i main
+- Opis: Bramka Unit test time czerwona na main po #1960 (9593b37b: 15,1 s w tempie maina, 75% limitu 20 s) i na #1961 (15,6 s, 78%). Przed 6f test nie trafiał do raportu (poniżej progu). Lokalnie pojedynczy test 4,2–4,3 s przed i po 6f, więc przyrost widać tylko na CI. Do zrobienia: profil (ADR-0083), koszt podjazdu PIT 6f (laneBeside, stripTaken, otherWayBeside co krok) w scenie patrolu, bez podnoszenia limitu i bez wyjątku bez powodu.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
