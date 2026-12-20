@@ -45,6 +45,7 @@ import { RespecSection } from "./respec-section";
 import type { TradeItemVm } from "../store/ui-store";
 import { useShopIntents, useUi } from "../use-ui";
 import { CapacityBar, CapacityCost, useCapacityFit } from "./capacity-bar";
+import { QuantityField, buyLimit, stackRoomOf, useQuantity } from "./quantity";
 
 const slotLabel = (t: Translate, slot: CyberwareSlot): string => t(`character.slot.${slot}`);
 const SLOTS: readonly CyberwareSlot[] = ["optics", "nervous", "skeleton", "arms"];
@@ -172,13 +173,17 @@ const StockOffer = ({ entry, terms }: { readonly entry: StockEntry; readonly ter
   let slot: string;
   let rarity: Rarity = "common";
   let room = trade.freeCells > 0;
+  // How many one press can buy (ADR-0107 stage 3): a piece one at a time, a stack what fits, ammo what the money pays for.
+  let fits = 1;
   if (entry.kind === "stack") {
     const have = entry.item === "medkit" ? medkits : (trade.items.find((i) => i.key === entry.item)?.qty ?? 0);
     slot = t("shop.stack", { count: have });
     room = entry.item === "medkit" ? medkitRoom > 0 : room || have % STACKABLE_CATALOG[entry.item].stack !== 0;
+    fits = entry.item === "medkit" ? medkitRoom : stackRoomOf(have, STACKABLE_CATALOG[entry.item].stack, trade.freeCells);
   } else if (entry.kind === "ammo") {
     slot = t("shop.ammo");
     room = true;
+    fits = Infinity;
   } else {
     // The tier the standing brings out and the player's level (ADR-0059).
     const grade = stockGrade(entry, terms.tier, level);
@@ -186,6 +191,8 @@ const StockOffer = ({ entry, terms }: { readonly entry: StockEntry; readonly ter
     const lvl = grade.level === undefined ? "" : ` · ${t("inventory.detail.level", { level: grade.level })}`;
     slot = `${categoryLabel(t, itemSummary(entry.item).category)} · ${rarityLabel(t, grade.rarity)}${lvl}`;
   }
+  const limit = entry.kind === "item" ? 1 : buyLimit(price, eddies, fits);
+  const [qty, setQty] = useQuantity(limit);
   const description = entry.kind === "stack" && entry.item === "medkit" ? `${tx(shopItemDescription(entry.item))} ${t("shop.medkitUse")}` : tx(shopItemDescription(entry.item));
   return (
     <article className={`shop__item shop__item--icon${rarityClass({ rarity })}${lockedClass(locked)}`} data-testid={`stock-${entry.item}`}>
@@ -194,8 +201,17 @@ const StockOffer = ({ entry, terms }: { readonly entry: StockEntry; readonly ter
       <h3 className="shop__name">{tx(stockName(entry))}</h3>
       <p className="shop__desc">{description}</p>
       {locked && <LockedWhy />}
-      <button type="button" className="shop__buy" disabled={locked || eddies < price || !room} onClick={() => intents.buyItem(entry.item)}>
-        {locked ? t("shop.locked") : t("shop.buy", { price: eur(locale, price) })}
+      {!locked && <QuantityField value={qty} max={limit} onChange={setQty} />}
+      <button
+        type="button"
+        className="shop__buy"
+        disabled={locked || eddies < price || !room}
+        onClick={() => {
+          // One command a piece: the simulation checks the money and the room for each (`buy-item`).
+          for (let n = 0; n < qty; n++) intents.buyItem(entry.item);
+        }}
+      >
+        {locked ? t("shop.locked") : qty > 1 ? t("shop.buyQty", { qty, price: eur(locale, price * qty) }) : t("shop.buy", { price: eur(locale, price) })}
       </button>
     </article>
   );
@@ -222,42 +238,53 @@ const BackpackOffer = ({ terms }: { readonly terms: ShopTerms }) => {
   );
 };
 
-/** What Seki carries that this trader buys, with the price per piece (and for a whole stack). */
-export const SellTab = ({ shopId, terms }: { readonly shopId: ShopId; readonly terms: ShopTerms }) => {
+/**
+ * One line of the Sell tab: the price per piece, and for a stack how many (a slider from 1 to the
+ * stack, ADR-0107 stage 3) and the whole stack at once.
+ */
+const SellLine = ({ item, terms }: { readonly item: TradeItemVm; readonly terms: ShopTerms }) => {
   const t = useT();
   const tx = useText();
   const locale = useLocale();
-  const items = useUi((s) => s.trade.items).filter((i) => shopBuys(shopId, i.defId));
   const intents = useShopIntents();
+  const unit = sellPrice({ def: item.defId, rarity: item.rarity ?? "common", ...(item.condition === null ? {} : { condition: item.condition }), ...levelOf(item) }, terms);
+  const blocked = item.inUse ? t("shop.inUse") : unit === 0 ? t("shop.worthless") : null;
+  const [qty, setQty] = useQuantity(blocked === null ? item.qty : 1);
+  return (
+    <li className={`shop__line${rarityClass(item)}`} data-testid="shop-sell-line">
+      <ItemDefIcon def={item.defId} rarity={item.rarity ?? "common"} className="shop__line-icon" />
+      <span className="shop__line-name">
+        {tx(item.name)}
+        {item.qty > 1 && ` × ${item.qty}`}
+      </span>
+      <span className="shop__line-meta">
+        {item.rarity ? rarityLabel(t, item.rarity) : categoryLabel(t, item.category)}
+        {item.level !== undefined && ` · ${t("inventory.detail.level", { level: item.level })}`}
+        {item.condition !== null && ` · ${t("shop.condition", { pct: item.condition })}`}
+      </span>
+      {blocked === null && <QuantityField value={qty} max={item.qty} onChange={setQty} />}
+      <button type="button" className="shop__buy" disabled={blocked !== null} onClick={() => intents.sellItem(item.ref, qty)}>
+        {blocked ?? (qty > 1 ? t("shop.sellQty", { qty, price: eur(locale, unit * qty) }) : t("shop.sell", { price: eur(locale, unit) }))}
+      </button>
+      {blocked === null && item.qty > 1 && (
+        <button type="button" className="shop__buy" onClick={() => intents.sellItem(item.ref, item.qty)}>
+          {t("shop.sellAll", { price: eur(locale, unit * item.qty) })}
+        </button>
+      )}
+    </li>
+  );
+};
+
+/** What Seki carries that this trader buys, with the price per piece (and for a whole stack). */
+export const SellTab = ({ shopId, terms }: { readonly shopId: ShopId; readonly terms: ShopTerms }) => {
+  const t = useT();
+  const items = useUi((s) => s.trade.items).filter((i) => shopBuys(shopId, i.defId));
   if (items.length === 0) return <p className="shop__empty">{t("shop.sell.none")}</p>;
   return (
     <ul className="shop__lines" data-testid="shop-sell">
-      {items.map((item) => {
-        const unit = sellPrice({ def: item.defId, rarity: item.rarity ?? "common", ...(item.condition === null ? {} : { condition: item.condition }), ...levelOf(item) }, terms);
-        const blocked = item.inUse ? t("shop.inUse") : unit === 0 ? t("shop.worthless") : null;
-        return (
-          <li key={item.key} className={`shop__line${rarityClass(item)}`} data-testid="shop-sell-line">
-            <ItemDefIcon def={item.defId} rarity={item.rarity ?? "common"} className="shop__line-icon" />
-            <span className="shop__line-name">
-              {tx(item.name)}
-              {item.qty > 1 && ` × ${item.qty}`}
-            </span>
-            <span className="shop__line-meta">
-              {item.rarity ? rarityLabel(t, item.rarity) : categoryLabel(t, item.category)}
-              {item.level !== undefined && ` · ${t("inventory.detail.level", { level: item.level })}`}
-              {item.condition !== null && ` · ${t("shop.condition", { pct: item.condition })}`}
-            </span>
-            <button type="button" className="shop__buy" disabled={blocked !== null} onClick={() => intents.sellItem(item.ref, 1)}>
-              {blocked ?? t("shop.sell", { price: eur(locale, unit) })}
-            </button>
-            {blocked === null && item.qty > 1 && (
-              <button type="button" className="shop__buy" onClick={() => intents.sellItem(item.ref, item.qty)}>
-                {t("shop.sellAll", { price: eur(locale, unit * item.qty) })}
-              </button>
-            )}
-          </li>
-        );
-      })}
+      {items.map((item) => (
+        <SellLine key={item.key} item={item} terms={terms} />
+      ))}
     </ul>
   );
 };
