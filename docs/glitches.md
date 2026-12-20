@@ -4892,22 +4892,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (police)
 
-### G-1683 Snop reflektora ucięty jezdnią daje twardy klin światła
-- Ważność: S3 · Zasięg: Każde auto ze snopem nocą (ADR-0134 etap 1, #1894): od ok. 3 m przed lampą dolna połowa stożka jest pod asfaltem, test głębokości tnie go ostrą linią do 18·k m (do ok. 25 m); to samo na ścianach i karoserii
-- Opis: Weryfikator #1894 (19.12), NIE PRZYJĘTE. vehicle-headlight-plan.ts:15-17, 197, vehicle-headlights.ts:53-59: facing gasi tylko brzegi widziane z boku. Zrzuty sondy: scratchpad/v-a134e1-shots (base-nobeam, top-all). Test przyjęcia: zrzut z góry bez ostrych krawędzi, nowa migawka noc-reflektory.
-- Status: w naprawie
-- Pakiet właściciela: packages/engine (renderer)
-- Poprawka b3f02eda w PR #1894: spód stożka 2 cm nad jezdnią, snop wygasa ku jezdni (smoothstep 0,02–0,5 m). Czeka na ponowną weryfikację.
-- Ponowna weryfikacja 11c650d5: NIE PRZYJĘTE. Na przyczółku mostu gradeOf czyta teren bez pomostów (heightAt), punkt 12 m dalej wpada w dolinę: spadek do -0,3 na płaskim, plama pod pomostem, snop przecina pomost przy vOver 0,8–1,6 m (klin wraca), skok spadku -0,3→0 w jednym kroku. Autor poprawia: wysokość z pomostami, wygładzanie spadku, test przyczółka.
-- Runda 3 (7b3932d5): NIE PRZYJĘTE. roadUnder przyjmuje boczne próbki siatki 6×3 poza obrysem wąskiego pomostu (8,4–13,1 m w danych) przy aucie na pasie; klin wraca (550–2040 wierzchołków pod pomostem), narożnik plamy skacze 1,4–4 m. Autor: boki z Decks.surfaceAt albo odrzucanie bocznych, test z sondy weryfikatora.
-
-### G-1684 Plama reflektora płaska na wysokości auta
-- Ważność: S4 · Zasięg: vehicle-headlight-plan.ts:197: plama na t.position.y + 0.04; na wzniesieniu chowa się pod jezdnią z ostrym cięciem, na spadku wisi nad nią, ucina się na wyższym krawężniku
-- Opis: Weryfikator #1894 (19.12), wniosek z geometrii, bez sondy. Druga uwaga S4: po wczytaniu zapisu nocą wszystkie auta mrugają naraz; dach daje ciemność 0 albo 1, więc pod krótką bramą światła mrugną i zgasną (histereza nie działa).
-- Status: w naprawie
-- Pakiet właściciela: packages/engine (renderer)
-- Poprawki b3f02eda i 43034132 w PR #1894: plama i snop wzdłuż spadku z heightAt (poza mostami), MIN_ON 3 s, auto nowe w widoku bez rozruchu. Czeka na ponowną weryfikację.
-
 ### G-1685 Dach rysowany niezgodnie z roof:colour i roof:material z OSM (18 miejsc, importer pomija roof:colour)
 - Ważność: S4 · Zasięg: 17 kluczy, 18 znalezisk: Stare Miasto (Trybunał, Wieża Trynitarska, Baszta, Bazylika św. Stanisława, Archikatedra), Krakowskie, Podzamcze (Donżon), Podwale
 - Opis: Skan osm-colour-drawn (G-1675, CIEDE2000 próg 25, rodzina materiału próg 12) zgłasza wyłącznie dachy: importer bierze tylko building:colour i building:material, roof:colour nie trafia do gry. Przykłady: Archikatedra green w dachówce (53), Donżon beige w ciemnej blasze (69), Bazylika roof_tiles w patynie (40). Dodane części Archikatedry z corrections-katedra.ts nie są sprawdzane (ownTags nie widzi dodanych obszarów). Przed naprawą ustalić, czy OSM ma rację (kurator, ortofoto).
@@ -5369,6 +5353,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: bare-on-cover krakowskie-1-0 150,-270; bare-on-cover krakowskie-1-0 190,-260; sidewalk-surface-patch krakowskie-1-0 138,-227; sidewalk-gap krakowskie-0-0 -82,-203; sidewalk-gap krakowskie-0-0 -91,-183; sidewalk-gap krakowskie-0-0 -87,-191; sidewalk-gap krakowskie-1-0 198,-192; sidewalk-gap krakowskie-1-0 193,-195; sidewalk-gap krakowskie-1-0 216,-183; sidewalk-gap krakowskie-2-0 330,-269; sidewalk-gap krakowskie-2-0 330,-265; sidewalk-gap krakowskie-2-0 330,-252; sidewalk-gap krakowskie-2-0 330,-250; sidewalk-step krakowskie-0-0 -80,-212; sidewalk-step krakowskie-0-0 -87,-192; sidewalk-step krakowskie-0-0 -91,-183; sidewalk-step krakowskie-1-0 177,-204; sidewalk-step krakowskie-1-0 197,-193; sidewalk-step krakowskie-1-0 220,-181; sidewalk-step krakowskie-1-0 228,-177; sidewalk-step krakowskie-2-0 256,-163; sidewalk-step krakowskie-2-0 272,-150; sidewalk-step krakowskie-2-0 332,-195; sidewalk-step krakowskie-2-0 330,-268; sidewalk-width-jump krakowskie-1-0 105,-235; sidewalk-width-jump krakowskie-0-0 -82,-202; sidewalk-width-jump krakowskie-0-0 -85,-195; sidewalk-width-jump krakowskie-1-0 138,-227; sidewalk-width-jump krakowskie-1-0 173,-206; sidewalk-width-jump krakowskie-1-0 229,-176; sidewalk-width-jump krakowskie-2-0 330,-252; kerb-gap-bare krakowskie-1-0 60,-270; lamp-in-crown krakowskie-2-0 422,-261; ground-strip-gap krakowskie-1-0 110,-250; ground-strip-gap krakowskie-1-0 120,-240; osm-furniture-missing narutowicza-1-0 185,-275; osm-furniture-missing narutowicza-1-0 198,-280; osm-furniture-missing narutowicza-1-0 180,-282; osm-furniture-missing narutowicza-1-0 194,-288
+
+### G-1764 Main: Unit tests (2) przekracza 20 min, traffic-junction-drive 255 s → 379 s po #1909 i nie kończy się
+- Ważność: S2 · Zasięg: CI main (pełne testy z pokryciem, shard 2), packages/sim/test/traffic-junction-drive.test.ts
+- Opis: Main czerwony od b7852153: Unit tests (2) anulowany limitem 20 min w trzech biegach (b7852153, a80fcff3 próby 1 i 2); jedyny plik, który nie kończy się w anulowanym biegu, to traffic-junction-drive.test.ts. Czas pliku na main: 3bb4a8d7 254,6 s, 9227b387 (#1909 ADR-0130 E3, licznik uszkodzeń aut ruchu) 379,4 s (shard 2 wtedy 15,8 min, zielony). Od #1913 i #1914 pakiety bez zmian, więc albo spowolnienie E3 plus rozrzut runnera, albo zawieszenie. Do ustalenia przyczyna i naprawa bez podnoszenia limitów.
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

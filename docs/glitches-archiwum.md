@@ -2,6 +2,22 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1684 Plama reflektora płaska na wysokości auta
+- Ważność: S4 · Zasięg: vehicle-headlight-plan.ts:197: plama na t.position.y + 0.04; na wzniesieniu chowa się pod jezdnią z ostrym cięciem, na spadku wisi nad nią, ucina się na wyższym krawężniku
+- Opis: Weryfikator #1894 (19.12), wniosek z geometrii, bez sondy. Druga uwaga S4: po wczytaniu zapisu nocą wszystkie auta mrugają naraz; dach daje ciemność 0 albo 1, więc pod krótką bramą światła mrugną i zgasną (histereza nie działa).
+- Status: naprawione (20.12, 1894 scalony); wcześniej: w naprawie
+- Pakiet właściciela: packages/engine (renderer)
+- Poprawki b3f02eda i 43034132 w PR #1894: plama i snop wzdłuż spadku z heightAt (poza mostami), MIN_ON 3 s, auto nowe w widoku bez rozruchu. Czeka na ponowną weryfikację.
+
+### G-1683 Snop reflektora ucięty jezdnią daje twardy klin światła
+- Ważność: S3 · Zasięg: Każde auto ze snopem nocą (ADR-0134 etap 1, #1894): od ok. 3 m przed lampą dolna połowa stożka jest pod asfaltem, test głębokości tnie go ostrą linią do 18·k m (do ok. 25 m); to samo na ścianach i karoserii
+- Opis: Weryfikator #1894 (19.12), NIE PRZYJĘTE. vehicle-headlight-plan.ts:15-17, 197, vehicle-headlights.ts:53-59: facing gasi tylko brzegi widziane z boku. Zrzuty sondy: scratchpad/v-a134e1-shots (base-nobeam, top-all). Test przyjęcia: zrzut z góry bez ostrych krawędzi, nowa migawka noc-reflektory.
+- Status: naprawione (20.12, 1894 scalony); wcześniej: w naprawie
+- Pakiet właściciela: packages/engine (renderer)
+- Poprawka b3f02eda w PR #1894: spód stożka 2 cm nad jezdnią, snop wygasa ku jezdni (smoothstep 0,02–0,5 m). Czeka na ponowną weryfikację.
+- Ponowna weryfikacja 11c650d5: NIE PRZYJĘTE. Na przyczółku mostu gradeOf czyta teren bez pomostów (heightAt), punkt 12 m dalej wpada w dolinę: spadek do -0,3 na płaskim, plama pod pomostem, snop przecina pomost przy vOver 0,8–1,6 m (klin wraca), skok spadku -0,3→0 w jednym kroku. Autor poprawia: wysokość z pomostami, wygładzanie spadku, test przyczółka.
+- Runda 3 (7b3932d5): NIE PRZYJĘTE. roadUnder przyjmuje boczne próbki siatki 6×3 poza obrysem wąskiego pomostu (8,4–13,1 m w danych) przy aucie na pasie; klin wraca (550–2040 wierzchołków pod pomostem), narożnik plamy skacze 1,4–4 m. Autor: boki z Decks.surfaceAt albo odrzucanie bocznych, test z sondy weryfikatora.
+
 ### G-1732 Test targu w npr-perf zależy od reszty sekund zegara po wait
 - Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts (test targu, wait do 10:21)
 - Opis: Agent ADR-0134 E1 (#1894): między ekranem playing a zamrożeniem gra biegnie w czasie rzeczywistym, więc zegar zostaje kilka sekund po pełnej minucie, a wait przesuwa tylko o całe minuty. Test targu przechodzi, bo tłum nie jedzie po rozkładach, ale kadr zależy od tempa maszyny. Poprawka jak w #1894: s.jump({ clock: { seconds } }) po teleporcie.
