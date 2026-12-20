@@ -5622,6 +5622,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/ui
 
+### G-1853 Radiowóz: ciemny pas nad deską widoczny z fotela
+- Ważność: S4 · Zasięg: radiowóz, widok z fotela, ADR-0131
+- Opis: Z fotela kierowcy radiowozu widać duży ciemny pas nad deską rozdzielczą; był przed etapem 3b (zrzuty vehicle-shots). Znalezisko weryfikatora ADR-0131 3b (20.12).
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
