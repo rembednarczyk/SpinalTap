@@ -5396,7 +5396,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1776 Radiowóz na sygnale stoi 5–6 s za autem, które zjechało mu w prawo na miejscu parkowania
 - Ważność: S3 · Zasięg: lokalny
 - Opis: Seed 3 testu police-siren: pod koniec drogi do wezwania auto 3002784 zjeżdża w prawo (aside 2,8) i staje z v=0 na Grafa s≈196 m, dokładnie tam, gdzie radiowóz parkuje; radiowóz czeka za nim ok. 6 s. Respond kończy się 0,6 s przed końcem okna 26 s. Naprawa skraca seed 3 o ok. 25% (G-1771). Znalazł naprawiacz G-1771.
-- Status: potwierdzone (20.12)
+- Status: w naprawie (20.12); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: sim
+
+### G-1777 Dwa auta ruchu czekają na siebie nawzajem 1–2 s na skrzyżowaniu przy Grafie
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Seed 3 testu police-siren: auta 3002786 i 3002884 (s≈212 i 227 na Grafie) stoją w impasie ok. 1–2 s, zanim któreś ruszy. Kandydat do etapu P3 ADR-0133 (pierwszeństwo). Znalazł naprawiacz G-1771/G-1776.
+- Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
