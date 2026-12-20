@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1732 Test targu w npr-perf zależy od reszty sekund zegara po wait
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts (test targu, wait do 10:21)
+- Opis: Agent ADR-0134 E1 (#1894): między ekranem playing a zamrożeniem gra biegnie w czasie rzeczywistym, więc zegar zostaje kilka sekund po pełnej minucie, a wait przesuwa tylko o całe minuty. Test targu przechodzi, bo tłum nie jedzie po rozkładach, ale kadr zależy od tempa maszyny. Poprawka jak w #1894: s.jump({ clock: { seconds } }) po teleporcie.
+- Status: naprawione (20.12, 1914 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
 ### G-1733 selectRelated pada z ENOENT na pliku śledzonym, a usuniętym z drzewa
 - Ważność: S4 · Zasięg: tools/test-related (select.ts, lista z git ls-files)
 - Opis: Agent G-1721: selectRelated czyta całą listę z git ls-files i pada z ENOENT, gdy plik śledzony przez gita jest usunięty z drzewa roboczego (wyszło przy pnpm dowod z nowym plikiem w --files). Pliki nieobecne na dysku powinny być pomijane.
