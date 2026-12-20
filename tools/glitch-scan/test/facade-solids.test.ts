@@ -8,9 +8,9 @@ import { DOOR_FRAME, doorSurround } from "../../../packages/engine/src/renderer/
 import { bakeStreetModel } from "../../../packages/engine/src/renderer/mapcity/street-models";
 import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
-import { type SolidBox, balconySolids, doorFrameSolids, doorwayFrameSolids, inSolid, meshPoints, piecesInSolids, platesInSolids, plinthShells, trimSolids, wallFurniturePieces } from "./facade-solids";
+import { type SolidBox, balconySolids, doorFrameSolids, doorwayFrameSolids, inSolid, meshPoints, piecesInSolids, plateSamples, platesInSolids, plinthShells, trimSolids, triples, wallFurniturePieces } from "./facade-solids";
 import { scanProps } from "./patrol-mesh";
-import { type Plate, TOUCH, cityTrim } from "./sign-cornice";
+import { type Plate, TOUCH, cityTrim, samples } from "./sign-cornice";
 
 const box = (x0: number, z0: number, x1: number, z1: number): P2[] => cleanRing([{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]);
 /** The house: its street wall at z = 0, facing -z. */
@@ -31,6 +31,11 @@ const drawn = (solids: readonly SolidBox[]): MeshSink => {
 };
 
 describe("a facade's prop in a solid sticking out of the facade (G-1672)", () => {
+  it("samples a plate's face at the very points of `samples`, flat (G-1831)", () => {
+    const turned: Plate = { what: "sign", a: [1.03, 2.2, -0.31], b: [2.71, 2.26, -0.17], d: [1.03, 3.05, -0.33] };
+    for (const p of [plate(4.7, 5.3, 2.3, 3.1, 0.16), plate(3.5, 6.5, 2.0, 2.0, 0.1), turned]) expect(triples(plateSamples(p))).toEqual(samples(p));
+  });
+
   describe("a door's surround (prop-in-door-frame)", () => {
     it("reads the surround where the prop blocks bake it: the lintel over the door, 0.2 m out of the wall", () => {
       const lintel = doorSolids().find((s) => s.part === "door lintel")!;
@@ -116,7 +121,7 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
     /** A house number on the street wall at x = 5, as the import lays it: its back on the wall, facing out. */
     const number: StreetPropItem = { prop: "house-plate", x: 5, y: 0, z: 0, yaw: Math.atan2(0, -1), variant: 0 };
     const pieces = wallFurniturePieces([number]);
-    const ys = pieces[0]!.points.map((p) => p[1]);
+    const ys = triples(pieces[0]!.points).map((p) => p[1]);
     const [bottom, top] = [Math.min(...ys), Math.max(...ys)];
     /** A string course 0.12 m deep from `from` to `from` + 0.22. */
     const course = (from: number) => trimSolids([{ building: "house", ring: house, bands: [{ out: 0.12, bottom: from, top: from + 0.22 }] }]);
@@ -125,14 +130,14 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
     it("samples a mesh's triangles inside every 5 cm, not only at their corners", () => {
       const sink = new MeshSink();
       sink.quad([{ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }, { x: 1, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }], { x: 0, y: 0, z: -1 }, [1, 1, 1, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], [0, 0]);
-      const points = meshPoints(sink);
+      const points = triples(meshPoints(sink));
       for (const [x, y] of [[0.5, 0.5], [0.33, 0.71], [0.92, 0.08]] as const) expect(Math.min(...points.map((p) => Math.hypot(p[0] - x, p[1] - y)))).toBeLessThan(0.05);
     });
 
     it("bakes the plate where the prop blocks bake it, on the wall's face", () => {
       expect(pieces).toHaveLength(1);
       expect(top - bottom).toBeGreaterThan(0.1);
-      expect(Math.max(...pieces[0]!.points.map((p) => -p[2]))).toBeLessThan(0.12);
+      expect(Math.max(...triples(pieces[0]!.points).map((p) => -p[2]))).toBeLessThan(0.12);
     });
 
     it("finds the plate 8 cm into a course over it, none 2 cm into it or with the course above it", () => {
@@ -157,7 +162,7 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
 
     it("bakes a camera as the game draws it on the high quality, its model of the props files on its mast (G-1680)", () => {
       const camera: StreetPropItem = { prop: "cctv", x: 5, y: 0, z: -0.3, yaw: 0, variant: 0 };
-      const top = (p: ReturnType<typeof wallFurniturePieces>) => Math.max(...p[0]!.points.map((q) => q[1]));
+      const top = (p: ReturnType<typeof wallFurniturePieces>) => Math.max(...triples(p[0]!.points).map((q) => q[1]));
       const procedural = wallFurniturePieces([camera]);
       const model = wallFurniturePieces([camera], scanProps());
       const sink = new MeshSink();
@@ -220,7 +225,7 @@ describe("a facade's prop in a solid sticking out of the facade (G-1672)", () =>
       expect(piece!.points).toEqual(meshPoints(drawn));
       const shells = plinthShells([c.frames[at]!], () => "w66293199");
       expect(piecesInSolids(wallFurniturePieces(plate), trimSolids(shells, "plinth"), shells.map((s) => s.ring))).toEqual([]);
-      expect(Math.min(...piece!.points.map((q) => q[1]))).toBeGreaterThan(shells[0]!.bands[0]!.top);
+      expect(Math.min(...triples(piece!.points).map((q) => q[1]))).toBeGreaterThan(shells[0]!.bands[0]!.top);
     });
 
     it("reads Nowy Ratusz's balcony over its portico", () => {

@@ -1,4 +1,4 @@
-import { type AudioCue, type EngineSound, type EntityId, propulsionOf, vehicleSpec } from "@seki/core";
+import { type AudioCue, type DomainEvents, type EngineSound, type EntityId, type Vec3, propulsionOf, vehicleSpec } from "@seki/core";
 import { SENSOR_RANGE, type Simulation, carKmh, carSkid, drivenCar, rearGap } from "@seki/sim";
 
 /** Where she is with the car she drives (ADR-0097). */
@@ -121,6 +121,20 @@ export const HEAVY_ENERGY = 120_000;
 /** The sound of her car hitting something, by the kinetic energy taken out of it. */
 export const hitCue = (energy: number): AudioCue =>
   energy >= HEAVY_ENERGY ? "car-crash-heavy" : energy >= CRASH_ENERGY ? "car-crash" : energy >= BUMP_ENERGY ? "car-bump" : "car-tap";
+
+/**
+ * Another's crash (two of Tessen's cars, one into a wall, ADR-0116 stage 6e) farther from her than this (m) is not
+ * heard (G-1827): its cue has no place (`AudioPort.play`), so it would sound as hers; the engine's emitters fall
+ * silent at 30 m too (`emitterMix`).
+ */
+export const CRASH_HEARD = 30;
+
+/** Is the hit heard: one of the car she drives (`mine`) always, another's within `CRASH_HEARD` of her (`her`), any without her place. */
+export const crashHeard = (e: DomainEvents["VehicleHit"], mine: EntityId | null, her: Vec3 | null): boolean => {
+  if (mine !== null && (e.vehicleId === mine || e.other === mine)) return true;
+  if (her === null) return true;
+  return Math.hypot(e.at.x - her.x, e.at.y - her.y, e.at.z - her.z) <= CRASH_HEARD;
+};
 
 /** The speed (km/h) from which the tyres' slide is heard in full. */
 export const SQUEAL_PACE = 20;

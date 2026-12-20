@@ -69,10 +69,12 @@ export const sourceRemnants = (skin: Rgba, own: readonly string[]): { readonly c
     for (let x = 0; x < w; x++) {
       const i = 4 * (y * w + x);
       if (data[i + 3] !== LIT) continue;
-      const c = [data[i]! / 255, data[i + 1]! / 255, data[i + 2]! / 255];
-      const v = Math.max(...c);
-      if (v <= BRIGHT) continue;
-      if (decals.some((d) => d.every((k, j) => Math.abs(k - c[j]!) < OWN))) continue;
+      // Scalars, not an array a texel: millions of them on a skin (G-1831).
+      const r = data[i]! / 255;
+      const g = data[i + 1]! / 255;
+      const b = data[i + 2]! / 255;
+      if (Math.max(r, g, b) <= BRIGHT) continue;
+      if (decals.some((d) => Math.abs(d[0] - r) < OWN && Math.abs(d[1] - g) < OWN && Math.abs(d[2] - b) < OWN)) continue;
       if (tintedAround(x, y) < AMID) continue;
       count++;
       at ??= [x, y];
