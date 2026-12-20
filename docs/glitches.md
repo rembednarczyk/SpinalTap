@@ -4239,26 +4239,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 18.12 weryfikator G-1498: po zmianie G-1498 okno wczytania z osłoną po wstaniu w peek wydłuża się o ogłuszenie i zamach (peek, rising 0,5 s, krok, stagger 1,5 s, krok, zapis/wczytanie: 112 różnych kroków; baza 8c9dcd21 była tu równa). Poprawka G-1500 musi objąć oba przypadki.
 - 18.12 fixer: bez zmiany zapisu nienaprawialne (peek po wstaniu i peek po ogłuszeniu są po wczytaniu nieodróżnialne). Rozwiązanie: zapis {pointId, t} przy encji, wersja zapisu 68 → 69, migracja bez danych, ok. 60 linii; usuwa formuły G-1481/G-1498/G-1497. Decyzja (wybór zalecany, tryb nocny): dołączyć do najbliższego podbicia wersji zapisu.
 
-### G-1501 Modele w halach W-3 do 11 cm pod rysowaną podłogą
-- Ważność: S3 · Zasięg: hale W-3
-- Opis: Modele w halach W-3 stoją na W3_Y, a silnik rysuje podłogę na W3_Y + FLOOR_TOP (11,2 cm), więc ich dół może być schowany w podłodze. Hale są wyłączone z testu scene-models-paving. Znalezisko poboczne G-1492.
-- Status: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12: PRZYJĘTE (c160ce0d, 4460ae89; gałąź worktree-agent-a65e7d12be838c587, baza #1837). Weryfikator: scene-models-paving liczy FLOOR_TOP sam zamiast importować W3_FLOOR_TOP (świadomie niezależne, dwie kopie liczby).
-
 ### G-1502 Krawędź posadzki rd-cw-bay poza płytą terenu T-051
 - Ważność: S4 · Zasięg: myjnia
 - Opis: Krawędź posadzki rd-cw-bay (z = -41,1) wychodzi poza płytę terenu T-051 (minZ -41, blend 3); teren rośnie tam o 12-15 cm ponad posadzkę. Propozycja: minZ płyty ok. -42 (map:przelicz, możliwa zmiana złotych hashy) albo podział posadzki w Blenderze. Znalezisko poboczne G-1494.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
-
-### G-1503 Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
-- Ważność: S3 · Zasięg: Plac Zamkowy, 21 straganów
-- Opis: Model rd-pz-stall ma ladę (bryła) i koc 1,6 x 1 m z towarem 1,25-2,25 m przed nią na ziemi (y 0..0,024). Sonda: bruk 0,3-28,6 cm nad wierzchem koca, w 15 z 21 ponad 4 cm. Wpis ON_SOLID plac-zamkowy/rd-pz-stall (margines 0,31) w scene-models-paving.test.ts uznaje scenę za czystą. Weryfikator G-1492.
-- Status: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12: r1 NIE PRZYJĘTE: płaski koc na surfaceY środka; 8 z 21 koców ponad 4 cm pod brukiem na spadku, stragan 6 (753,1; 189,0, spadek 36 cm/m) 55,7 cm (przed 48,0), stragan 18 12,5 cm; test sprawdza tylko środek. r2 razem z G-1507 w toku.
-- 18.12: r2 PRZYJĘTE (b97f43a3: koc nachylony do bruku, pole laid w core, ścinanie w rendererze). PR razem z G-1501 i G-1507 po scaleniu #1837 (gałąź worktree-agent-a65e7d12be838c587).
 
 ### G-1505 Al. Unii Lubelskiej przy Targu pod Zamkiem węższa i przesunięta względem ortofoto
 - Ważność: S4 · Zasięg: Podwale, kafel 4_-1
@@ -4267,26 +4252,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools
 - 18.12 pomiar: szerokość i oś jezdni zgodne z asfaltem na ortofoto (10,4-10,5 m wobec ok. 10 m). Różnica to betonowa zatoka autobusowa ok. 2,9 m (z -145..-88), której nie ma w OSM; w grze pas jest kostką square. Ortofoto 2025-04 sprzed przebudowy (opening_date 2026-06-01). Propozycja: ręczny obszar zatoki (jak BAY_SZKOLNA) po scaleniu BDOT etap 2 i decyzji kuratora: road czy square, i czy rysować wg zdjęcia sprzed przebudowy. Raport: scratchpad g1505-raport.md.
 
-### G-1507 Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
-- Ważność: S4 · Zasięg: Plac Zamkowy, 6 straganów
-- Opis: Po podziale rd-pz-blanket (G-1503) koc leży na surfaceY swojego środka; na pochyłym placu najgłębszy punkt 0-5 cm, przy 6 straganach 10-16 cm, stragan (753,1; 189,0) na zboczu (teren +-45 cm) do 56 cm w ziemi. Znalezisko poboczne G-1503.
-- Status: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 G-1503 r2 (b97f43a3): koc nachylony do płaszczyzny bruku; stragan 6 (753,1; 189,0) stoi na skarpie zamkowej ok. 54 cm/m, bez koca; przesunięcie straganu zmienia rozstawienie mebli, potrzebny kurator.
-
 ### G-1508 Gabinet Tessenu w wieży W-3 bez własnej podłogi
 - Ważność: S4 · Zasięg: tessen-office
 - Opis: Pod gabinetem teren od -17,6 do 0 cm; niszczarka wisi 13,6 cm nad trawą, krzesło 4 cm w niej. W teście scene-models-paving gabinet wyłączony z komentarzem. Znalezisko poboczne G-1501 (por. notatka G-1492 o ławce i krześle).
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
-
-### G-1509 Modele ON_SOLID z geometrią na ziemi poza bryłą pod brukiem
-- Ważność: S3 · Zasięg: myjnia, Rynek, Dolna Panny Marii, T1
-- Opis: Klasa G-1503: wpis ON_SOLID przepuszcza model po stopie bryły, a część geometrii leży na ziemi obok pod brukiem: rd-cw-gantry 30,5 cm, rd-cw-chem 23, rd-ry-table 10,5, rd-cw-machine 10, rd-dp-bar 8, rd-t1-cart 8. Znalezisko poboczne G-1503.
-- Status: w PR #1903; wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 fixer: ae6b7039 + 2f1c4fbd na worktree-agent-ac2ff0213eed054a2 (baza b97f43a3), hash bez zmian, gates core/sim/engine zielone, dowód i mutacje 8/8; czeka na weryfikatora.
-- 18.12 weryfikator PRZYJĘTE. Uwaga: wierzch bramownicy y 3,943, najniższe świetlówki rd-cw-tubes 3,950: 0,7 cm prześwitu (było ok. 25 cm), wyglądają jak oparte; do decyzji obniżenie bramownicy albo uniesienie świetlówek. Zrzutu myjni brak.
 
 ### G-1510 Stopy postaci w hali W-3 do 7 cm w posadzce
 - Ważność: S3 · Zasięg: hale W-3

@@ -2,6 +2,36 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1509 Modele ON_SOLID z geometrią na ziemi poza bryłą pod brukiem
+- Ważność: S3 · Zasięg: myjnia, Rynek, Dolna Panny Marii, T1
+- Opis: Klasa G-1503: wpis ON_SOLID przepuszcza model po stopie bryły, a część geometrii leży na ziemi obok pod brukiem: rd-cw-gantry 30,5 cm, rd-cw-chem 23, rd-ry-table 10,5, rd-cw-machine 10, rd-dp-bar 8, rd-t1-cart 8. Znalezisko poboczne G-1503.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 fixer: ae6b7039 + 2f1c4fbd na worktree-agent-ac2ff0213eed054a2 (baza b97f43a3), hash bez zmian, gates core/sim/engine zielone, dowód i mutacje 8/8; czeka na weryfikatora.
+- 18.12 weryfikator PRZYJĘTE. Uwaga: wierzch bramownicy y 3,943, najniższe świetlówki rd-cw-tubes 3,950: 0,7 cm prześwitu (było ok. 25 cm), wyglądają jak oparte; do decyzji obniżenie bramownicy albo uniesienie świetlówek. Zrzutu myjni brak.
+
+### G-1507 Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
+- Ważność: S4 · Zasięg: Plac Zamkowy, 6 straganów
+- Opis: Po podziale rd-pz-blanket (G-1503) koc leży na surfaceY swojego środka; na pochyłym placu najgłębszy punkt 0-5 cm, przy 6 straganach 10-16 cm, stragan (753,1; 189,0) na zboczu (teren +-45 cm) do 56 cm w ziemi. Znalezisko poboczne G-1503.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 G-1503 r2 (b97f43a3): koc nachylony do płaszczyzny bruku; stragan 6 (753,1; 189,0) stoi na skarpie zamkowej ok. 54 cm/m, bez koca; przesunięcie straganu zmienia rozstawienie mebli, potrzebny kurator.
+
+### G-1503 Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
+- Ważność: S3 · Zasięg: Plac Zamkowy, 21 straganów
+- Opis: Model rd-pz-stall ma ladę (bryła) i koc 1,6 x 1 m z towarem 1,25-2,25 m przed nią na ziemi (y 0..0,024). Sonda: bruk 0,3-28,6 cm nad wierzchem koca, w 15 z 21 ponad 4 cm. Wpis ON_SOLID plac-zamkowy/rd-pz-stall (margines 0,31) w scene-models-paving.test.ts uznaje scenę za czystą. Weryfikator G-1492.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12: r1 NIE PRZYJĘTE: płaski koc na surfaceY środka; 8 z 21 koców ponad 4 cm pod brukiem na spadku, stragan 6 (753,1; 189,0, spadek 36 cm/m) 55,7 cm (przed 48,0), stragan 18 12,5 cm; test sprawdza tylko środek. r2 razem z G-1507 w toku.
+- 18.12: r2 PRZYJĘTE (b97f43a3: koc nachylony do bruku, pole laid w core, ścinanie w rendererze). PR razem z G-1501 i G-1507 po scaleniu #1837 (gałąź worktree-agent-a65e7d12be838c587).
+
+### G-1501 Modele w halach W-3 do 11 cm pod rysowaną podłogą
+- Ważność: S3 · Zasięg: hale W-3
+- Opis: Modele w halach W-3 stoją na W3_Y, a silnik rysuje podłogę na W3_Y + FLOOR_TOP (11,2 cm), więc ich dół może być schowany w podłodze. Hale są wyłączone z testu scene-models-paving. Znalezisko poboczne G-1492.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12: PRZYJĘTE (c160ce0d, 4460ae89; gałąź worktree-agent-a65e7d12be838c587, baza #1837). Weryfikator: scene-models-paving liczy FLOOR_TOP sam zamiast importować W3_FLOOR_TOP (świadomie niezależne, dwie kopie liczby).
+
 ### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
 - Ważność: S4 · Zasięg: lokalny
 - Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
