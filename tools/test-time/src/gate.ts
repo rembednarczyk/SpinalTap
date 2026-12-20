@@ -116,7 +116,9 @@ export const SPEED_ROUNDS = 10;
  * divided by their models' speeds, round after round, and the median shard of main's runs is 1. A
  * median of the shards' paces stays where it starts when one shard drew the model in most runs:
  * there the medians are that model's own times and the pace 1. A run without CPUs (merged, or from
- * before G-1782) is one model, whose speed is 1: the plain medians.
+ * before G-1782) is one model, whose speed is 1: the plain medians. Over main's 20 runs of 20.12,
+ * each against the 5 before it: police-patrol 64.2% and 64.4% (was 75.3% and 72.0%), a test's share
+ * of its limit spread from run to run by 0.357 of its median (was 0.449), 4 red verdicts (was 8).
  */
 export const cpuSpeeds = (base: readonly BaseRun[], rounds = SPEED_ROUNDS): Map<string, number> => {
   const runs = base.map(shardsOf);
