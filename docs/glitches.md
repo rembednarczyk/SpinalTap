@@ -5529,13 +5529,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1834 Po zamknięciu arkusza fokus spada na body, A nic nie robi do pierwszej strzałki
 - Ważność: S4 · Zasięg: ekwipunek, sklep (arkusze)
 - Opis: Weryfikacja ADR-0107 E3 (20.12): po zamknięciu arkusza B fokus wraca na body zamiast na element, który arkusz otworzył; pad A nie działa, dopóki strzałka nie przeniesie fokusu.
-- Status: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w PR #1973 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: ui
 
 ### G-1835 ModOverlay przechwytuje B, gdy nakładka nic nie rysuje
 - Ważność: S4 · Zasięg: ekran postaci, mody
 - Opis: Weryfikacja ADR-0107 E3 (20.12): useBackKey w ModOverlay działa także wtedy, gdy nakładka zwraca null, więc może zjadać B przeznaczone dla ekranu.
-- Status: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w PR #1973 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: ui
 
 ### G-1836 Dwa auta na skrzyżowaniu hamują prawie do zera, gdy reguły skrzyżowania i ciał wskazują różne auta
