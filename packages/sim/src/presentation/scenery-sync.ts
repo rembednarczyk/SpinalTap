@@ -1,4 +1,4 @@
-import { type EntityId, type RenderPort, SCENERY_FAR_RADIUS, SCENERY_FAR_UNLOAD_RADIUS, SCENERY_NEAR_RADIUS, SCENERY_NEAR_UNLOAD_RADIUS } from "@seki/core";
+import { type EntityId, type RenderPort, type Transform, SCENERY_FAR_RADIUS, SCENERY_FAR_UNLOAD_RADIUS, SCENERY_NEAR_RADIUS, SCENERY_NEAR_UNLOAD_RADIUS } from "@seki/core";
 import type { Rect } from "../content/builders";
 import type { SceneryItem } from "../content/lublin/city";
 import { takenParked } from "../content/parked-taken";
@@ -41,7 +41,9 @@ interface Slot {
  * in, behind the loading screen, its views in the order of their ids: tile by tile, as the ids come
  * from the map's tiles (ADR-0115 commit 6); `map-city`'s blocks of barriers take theirs from a fixed
  * table in the city's order, not from the order they come in (#1349).
- * The parked cars she took (ADR-0097) stay out, and one taken while shown goes as `"removed"`.
+ * The parked cars she took (ADR-0097) stay out, and one taken while shown goes as `"removed"`. A parked car's damage
+ * (a crash into it, ADR-0130 §4, kept in the session by its place) goes with its spawn and, when it grows while shown,
+ * in its transform again (stage 7: its smoke, as a driving car's); a parked car is never moved otherwise.
  * Pattern: World Partition's streaming round a source (Unreal), by the chunks' bounds.
  */
 export class ScenerySync {
@@ -50,6 +52,10 @@ export class ScenerySync {
   /** The views on the port; the parked cars' among them, by their place on the map (`parkedPlace`). */
   private readonly shown = new Set<EntityId>();
   private readonly parkedShown = new Map<EntityId, string>();
+  /** The parked cars on the port by their place, with what was sent of them (their damage, ADR-0130 stage 7). */
+  private readonly parkedAt = new Map<string, { readonly id: EntityId; transform: Transform }>();
+  /** The session's damage of the parked cars by place (`street.parkedDamage`), as given to the last sync. */
+  private damage: ReadonlyMap<string, number> = new Map();
   private fresh = true;
   private flags: readonly string[] | null = null;
   private taken: ReadonlySet<string> = new Set();
@@ -60,9 +66,14 @@ export class ScenerySync {
     private readonly budget = SCENERY_ENTERS_PER_SYNC,
   ) {}
 
-  /** Brings the port's scenery to the rings round `focus` (the player; none: no change) and the flags' parked cars. */
-  sync(focus: { readonly x: number; readonly z: number } | null, flags: readonly string[] | undefined): void {
+  /**
+   * Brings the port's scenery to the rings round `focus` (the player; none: no change) and the flags' parked cars;
+   * `damage`: the session's damage of the parked cars by place (ADR-0130 §4), for their smoke.
+   */
+  sync(focus: { readonly x: number; readonly z: number } | null, flags: readonly string[] | undefined, damage?: ReadonlyMap<string, number>): void {
     this.readFlags(flags);
+    if (damage) this.damage = damage;
+    if (this.damage.size > 0) this.damage.forEach(this.sendDamage);
     if (!focus) return;
     const exits: Slot[] = [];
     const enters: Slot[] = [];
@@ -94,6 +105,8 @@ export class ScenerySync {
     this.inRing.clear();
     this.shown.clear();
     this.parkedShown.clear();
+    this.parkedAt.clear();
+    this.damage = new Map();
     this.fresh = true;
     this.flags = null;
     this.taken = new Set();
@@ -119,19 +132,39 @@ export class ScenerySync {
   private spawn(views: readonly View[]): void {
     for (const { item, id } of views) {
       if (item.parked !== undefined && this.taken.has(item.parked)) continue;
-      this.port.spawn(id, item.view, { position: item.at, yaw: item.yaw ?? 0, pitch: 0, speed: 0 });
+      const damage = item.parked === undefined ? 0 : (this.damage.get(item.parked) ?? 0);
+      const transform: Transform = { position: item.at, yaw: item.yaw ?? 0, pitch: 0, speed: 0, ...(damage > 0 ? { damage } : {}) };
+      this.port.spawn(id, item.view, transform);
       this.shown.add(id);
-      if (item.parked !== undefined) this.parkedShown.set(id, item.parked);
+      if (item.parked === undefined) continue;
+      this.parkedShown.set(id, item.parked);
+      this.parkedAt.set(item.parked, { id, transform });
     }
   }
+
+  /** A parked car's damage (a callback of `Map.forEach`): sent in its transform when it is shown and the damage changed since. */
+  private readonly sendDamage = (damage: number, place: string): void => {
+    const shown = this.parkedAt.get(place);
+    if (!shown || damage === (shown.transform.damage ?? 0)) return;
+    shown.transform = { ...shown.transform, damage };
+    this.port.updateTransform(shown.id, shown.transform);
+  };
 
   private exit(s: Slot): void {
     this.inRing.delete(s.key);
     for (const { id } of this.views(s).reverse()) {
       if (!this.shown.delete(id)) continue;
-      this.parkedShown.delete(id);
+      this.forgetParked(id);
       this.port.despawn(id, "unloaded");
     }
+  }
+
+  /** A parked car off the port. */
+  private forgetParked(id: EntityId): void {
+    const place = this.parkedShown.get(id);
+    if (place === undefined) return;
+    this.parkedShown.delete(id);
+    this.parkedAt.delete(place);
   }
 
   /** The parked cars she took since the flags were read last (ADR-0097) go, in the order of their ids. */
@@ -142,7 +175,7 @@ export class ScenerySync {
     if (this.taken.size === 0) return;
     for (const [id, parked] of [...this.parkedShown].sort((a, b) => a[0] - b[0])) {
       if (!this.taken.has(parked)) continue;
-      this.parkedShown.delete(id);
+      this.forgetParked(id);
       this.shown.delete(id);
       this.port.despawn(id, "removed");
     }
