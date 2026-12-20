@@ -130,14 +130,17 @@ export const lawnStrips = (cells: Cells, cover: Cover, ground: readonly GroundOu
  * two (147 samples of the new row of Podzamcze, the backlog's diagnosis of 24.11). A pass of its
  * own, last (`coverFills`), on the cells the other passes left bare: snapped in the first pass, a
  * lawn at the walk's edge cut the frontages' zones off their walks in the second, and their paving
- * went (the curator's review of #1087: 135 m² on the castle's slope and by Plac Wolności).
+ * went (the curator's review of #1087: 135 m² on the castle's slope and by Plac Wolności). Then the
+ * green gaps up to `gap` metres between two lawns (`lawnGaps`), on the labels the cover gave first.
  */
-export const snapLawns = (cells: Cells, cover: Cover, ground: readonly GroundOut[], snap: number): void => {
+export const snapLawns = (cells: Cells, cover: Cover, ground: readonly GroundOut[], snap: number, gap: number): void => {
   const { nx, nz, label } = cells;
   const size = nx * nz;
   const reach = Math.round(snap / STEP);
   const [walk, lawn] = [scratch.u8("snap.walk", size), scratch.u8("snap.lawn", size)];
   for (const g of ground) if (WALKS.has(g.surface) || g.surface === "grass") cells.mark(ringOf(g.outline), g.surface === "grass" ? lawn : walk);
+  const was = scratch.u8("snap.was", size, null);
+  was.set(label);
   const w: Walk = { nx, size, label, dk: Int32Array.from(DI, (di, r) => (r < 3 ? -nx : r < 5 ? 0 : nx) + di), queue: scratch.i32("snap.queue", size, null) };
   const [fromWalk, fromLawn] = [scratch.i16("snap.walkSteps", size, null), scratch.i16("snap.lawnSteps", size, null)];
   steps(w, walk, reach, fromWalk);
@@ -159,5 +162,65 @@ export const snapLawns = (cells: Cells, cover: Cover, ground: readonly GroundOut
     const besideGreen = (k % nx > 0 && green(k - 1)) || (k % nx < nx - 1 && green(k + 1)) || green(k - nx) || green(k + nx);
     label[k] = cls[k] === COVER.green ? LABEL.grass : cls[k] === COVER.paving && besideGreen ? LABEL.square : LABEL.other;
     cells.zone[k] = label[k] === LABEL.other ? 0 : 1;
+  }
+  lawnGaps(cells, lawn, was, gap);
+};
+
+/**
+ * The green of a gap up to `gap` metres across along a row or a column between two lawns (`lawn`:
+ * the chunk's `ground`, the other passes' fills too) is laid a lawn (G-1798): its free cells the
+ * cover reads green (`was`, the labels before `snapLawns`: shade and crowns resolved). A cell laid
+ * is a lawn for the gaps past it, until none is left. A strip or a pocket a metre or two across
+ * between two lawns, dropped for its width by the loose regions' rule (`dropLoose`) or given way
+ * behind a kerb (`keepKerbs`), was bare ground on the photograph's grass (`fill-removed-on-green`).
+ * Its paving and asphalt stay bare, and so does a gap wider, or by a walk, a wall or bare ground.
+ * In this pass, last, as `snapLawns`: laid in the first, a lawn between the frontages' walks and
+ * their paving cut their zones off. The lawns `snapLawns` lays end no gap: their edges by a walk
+ * step along the cells, and a gap's slivers on them come out cracks.
+ */
+const lawnGaps = (cells: Cells, lawn: Uint8Array, was: Uint8Array, gap: number): void => {
+  const { nx, nz, label } = cells;
+  const size = nx * nz;
+  const green = scratch.u8("gaps.green", size, null);
+  for (let k = 0; k < size; k++) green[k] = !lawn[k] && !taken(label[k]!) && label[k] !== LABEL.grass && was[k] === LABEL.grass ? 1 : 0;
+  const most = Math.round(gap / STEP);
+  const g: Gap = { label, lawn, green, fill: scratch.u8("gaps.fill", size) };
+  for (let more = true; more; ) {
+    for (let j = 0; j < nz; j++) gapRuns(g, j * nx, 1, nx, most);
+    for (let i = 0; i < nx; i++) gapRuns(g, i, nx, nz, most);
+    more = false;
+    for (let k = 0; k < size; k++)
+      if (g.fill[k]) {
+        [label[k], lawn[k], green[k], g.fill[k]] = [LABEL.grass, 1, 0, 0];
+        more = true;
+      }
+  }
+};
+
+/** What `gapRuns` reads: the labels, the lawns' cells, the green cells off them and the cells it lays. */
+interface Gap {
+  readonly label: Uint8Array;
+  readonly lawn: Uint8Array;
+  readonly green: Uint8Array;
+  readonly fill: Uint8Array;
+}
+
+/**
+ * Marks in `fill` the green cells of the gaps of `lawnGaps` along a line of `n` cells from `first`,
+ * `by` apart: runs of free cells off a lawn, up to `most` of them, with a lawn at both ends. A
+ * function of its own (see `steps`).
+ */
+const gapRuns = (g: Gap, first: number, by: number, n: number, most: number): void => {
+  const { label, lawn, green, fill } = g;
+  const off = (s: number) => !lawn[first + s * by] && !taken(label[first + s * by]!);
+  for (let s = 0; s < n; ) {
+    if (!off(s)) {
+      s++;
+      continue;
+    }
+    let e = s + 1;
+    while (e < n && off(e)) e++;
+    if (s > 0 && e < n && e - s <= most && lawn[first + (s - 1) * by] && lawn[first + e * by]) for (let t = s; t < e; t++) if (green[first + t * by]) fill[first + t * by] = 1;
+    s = e;
   }
 };

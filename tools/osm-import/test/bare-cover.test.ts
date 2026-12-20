@@ -178,6 +178,33 @@ describe("bare ground laid from the orthophoto's cover (ADR-0077 step 1.1)", () 
     expect(surfaceAt(paved, { x: 15.25, z: 8.25 })).not.toContain("grass");
   });
 
+  it("lays the green of a gap up to 3 m between two lawns, whatever its width, and no wider gap (G-1798)", () => {
+    // Two lawns of the map along x, green between them: a strip under the loose regions' least width.
+    const across = (gap: number, at?: (x: number, z: number) => number | undefined, walls: Pt[][] = []) =>
+      coverFills(RECT, cover(at ?? (() => COVER.green)), [piece("grass", box(0, 0, 9, 20)), piece("grass", box(9 + gap, 0, 20, 20))], walls);
+    expect(surfaceAt(across(3), { x: 10.25, z: 10.25 })).toEqual(["grass"]);
+    expect(surfaceAt(across(3), { x: 11.75, z: 10.25 })).toEqual(["grass"]);
+    expect(surfaceAt(across(3.5), { x: 10.25, z: 10.25 })).toEqual([]);
+    // Along z alike: lawns south and north, 2 m apart.
+    const north = coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 20, 9)), piece("grass", box(0, 11, 20, 20))], []);
+    expect(surfaceAt(north, { x: 10.25, z: 9.75 })).toEqual(["grass"]);
+    // Paving in the gap stays bare, its green beside it is laid.
+    const paved = across(3, (x) => (x > 10 && x < 11 ? COVER.paving : COVER.green));
+    expect([surfaceAt(paved, { x: 10.25, z: 10.25 }), surfaceAt(paved, { x: 9.25, z: 10.25 })]).toEqual([[], ["grass"]]);
+    // A lawn by a wall or a walk is no gap between two lawns.
+    expect(surfaceAt(coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 9, 20))], [box(11.5, 0, 20, 20)]), { x: 10.25, z: 10.25 })).toEqual([]);
+    expect(surfaceAt(coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 9, 20)), piece("footway", box(11.5, 0, 20, 20))], []), { x: 10.25, z: 10.25 })).toEqual([]);
+  });
+
+  it("closes the gaps a laid gap ends too: a pocket by a wall between a lawn and the green laid (G-1798)", () => {
+    // West lawn to z 12, east lawn to z 10 and a wall past it, a lawn north of both: the 3 m gap
+    // between the west and the east lawn is laid, then the pocket north of it, 2 m to the north lawn.
+    const lawns = [piece("grass", box(0, 0, 9, 12)), piece("grass", box(12, 0, 20, 10)), piece("grass", box(0, 12, 20, 20))];
+    const fills = coverFills(RECT, cover(() => COVER.green), lawns, [box(12, 10, 20, 12)]);
+    expect(surfaceAt(fills, { x: 10.25, z: 5.25 })).toEqual(["grass"]);
+    expect(surfaceAt(fills, { x: 10.25, z: 11.25 })).toEqual(["grass"]);
+  });
+
   it("lays a pedestrian street's frontage up to the walls, paved where the cover shows no lawn or paving, and not a yard behind them (G-853)", () => {
     // A pedestrian street along x at z = 10, its paving 4 m wide; tenements north of z = 15 and a
     // row south of z = 5 with a yard behind it. Asphalt-dark setts north of the paving, a lawn at

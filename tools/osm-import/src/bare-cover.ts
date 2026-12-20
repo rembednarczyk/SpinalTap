@@ -91,6 +91,8 @@ export const FILL = {
   lawnStrip: 5,
   /** The widest gap between a walk and a lawn of the map the lawn is snapped across (m, `lawnStrips`). */
   lawnSnap: 1,
+  /** The widest gap between two lawns whose green is laid (m, G-1798, `snapLawns`): the widest `fill-removed-on-green` counts. */
+  lawnGap: 3,
   /**
    * Which of its regions are laid (`zoneStrips`): nine tenths in the strip; paving under the loose
    * regions' least area (a larger one is a strip by a walk the rule leaves on purpose) and a metre
@@ -434,7 +436,7 @@ const layFills = (rect: Rect, cover: Cover, ground: readonly GroundOut[], walls:
   zoneFronts(cells, town.fronts ?? [], off, FILL.zoneMargin, FILL.looseArea);
   readCover(cells, cover, FILL.around);
   joinSpecks(cells, FILL.speck);
-  if (snapOnly) snapLawns(cells, cover, ground, FILL.lawnSnap);
+  if (snapOnly) snapLawns(cells, cover, ground, FILL.lawnSnap, FILL.lawnGap);
   else if (base) {
     const lawns = scratch.u8("fronts.lawns", cells.label.length);
     for (const g of base) if (g.surface === "grass") cells.mark(ringOf(g.outline), lawns);
