@@ -9,7 +9,7 @@ import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
 import { parseCityProps } from "../src/renderer/city-props";
 import { BLINK_HZ, TurnSignals, blinkLit, indicatorSpots, spotInWorld } from "../src/renderer/turn-signal-lamps";
-import { indicatorBuffers, writeIndicators } from "../src/renderer/vehicle-indicators";
+import { INDICATOR_AMBER, indicatorBuffers, writeIndicators } from "../src/renderer/vehicle-indicators";
 import { streetVehicles } from "../src/renderer/vehicle-views";
 
 /**
@@ -75,6 +75,17 @@ describe("where the indicators are (ADR-0134 stage 3)", () => {
     expect([lf.x, lf.z, lr.x, lr.z]).toEqual([-front.x, front.z, -rear.x, rear.z]);
   });
 
+  it("to the centimetre: 0.16 m outside the headlight, 0.04 m in from the side at least, 0.12 m in and 0.05 m up at the back, 0.03 m proud", () => {
+    // A sedan 1.82 m wide, its headlights 0.62 m off its middle: the front lamp 0.78 m out, short of the side's 0.87 m.
+    const [front, rear] = indicatorSpots(LAMPS, 1.82, 1);
+    const cm = (p: { x: number; y: number; z: number }) => [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000);
+    expect(cm(front)).toEqual([0.78, 0.65, 2.23]);
+    expect(cm(rear)).toEqual([0.79, 0.7, -2.23]);
+    // Headlights 0.8 m out on the same body: 0.96 m would be outside it, so 0.04 m in from its side.
+    const [wide] = indicatorSpots([{ x: 0.8, y: 0.65, z: 2.2 }], 1.82, 1);
+    expect(cm(wide)[0]).toBe(0.87);
+  });
+
   it("in the world: a car heading east (yaw π/2) has its right side to the south (−z)", () => {
     const [front] = indicatorSpots(LAMPS, 1.82, 1);
     const w = spotInWorld(at(10, 20, 1, Math.PI / 2), front);
@@ -89,6 +100,9 @@ describe("where the indicators are (ADR-0134 stage 3)", () => {
     // The cars at 10 and 20 m, their front lamps forward of them.
     expect(out.positions[2]).toBeCloseTo(10 + 2.23, 6);
     expect(out.positions[2 * 12 + 2]).toBeCloseTo(20 + 2.23, 6);
+    // Amber at 1.6 times its colour, the glow's strength (each of the four corners of a lamp).
+    expect([...out.colors.slice(0, 4)].map((v) => Math.round(v * 1000) / 1000)).toEqual([1.6, 0.8, 0.096, 1]);
+    expect(INDICATOR_AMBER).toEqual([1, 0.5, 0.06]);
     expect(writeIndicators(lit.slice(0, 1), { x: 0, z: 0 }, out, 2)).toBe(1);
     expect([...out.positions.slice(24)].every((v) => v === 0)).toBe(true);
     expect([...out.colors.slice(32)].every((v) => v === 0)).toBe(true);
