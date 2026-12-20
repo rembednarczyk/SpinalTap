@@ -522,3 +522,6 @@ Rekomendacje autora etapu przyjęte bez pytania (tryb nocny), zgodne z ADR-0125 
 
 ## ADR-0131 3b: dziury za szybami Porsche, Datsuna i radiowozu (20.12, tryb nocny)
 Sonda `throughGlass` znalazła dziury za szybami trzech wyglądów (Porsche 373, Datsun 21, radiowóz 329, liczone w przybliżeniu). Wybrany wariant z ADR-0131 pkt 5 („awaryjnie ciemna płyta za szybą”): bramka zostaje bez zmian (zero znalezisk przed scaleniem 3b), za szybami bez kabiny ciemne płyty wewnętrzne w kolorze `glass-dark`. Przejście mimo znalezisk odrzucone (luzowanie bramki). Tylna szyba Kozła GT (wąska ciemna szybka) zostaje jak jest. Przyrost wywołań npr-perf (+8 zamiast +2) poprawiany w tej samej gałęzi, jeśli to szkło w przebiegu poświaty.
+
+## ADR-0110 2c: front głośny skrytki Hebi przez biegi schodów (20.12, tryb nocny)
+Pokój skrytki ma 14,6 m, więc front z osłoną i widokiem na ekipę z co najmniej 15 m (ADR-0110 pkt 4) nie mieści się na jednym piętrze. Przyjęta rekomendacja autora etapu: frontem głośnym są biegi schodów do schronu (pomiar przez piętra), bez przebudowy pokoju. Powiązany G-1038.
