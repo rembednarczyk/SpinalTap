@@ -1,6 +1,6 @@
 import { type ActivityId, type BreachDaemonId, type DomainEvents, type DomainState, EMPTY_INPUT, type InputFrame, type MetroStationId, formatClock } from "@seki/core";
 import type { PerfSample, PreviewState } from "@seki/engine";
-import { type Entity, type FixedStepLoop, clinicPoint, koiPoint, w3 } from "@seki/sim";
+import { type Entity, type FixedStepLoop, TRAFFIC_ROUTES, clinicPoint, koiPoint, w3 } from "@seki/sim";
 import type { UiStore } from "@seki/ui";
 import type { GameSession } from "./game-session";
 
@@ -56,8 +56,11 @@ export interface DebugApi {
     carAct: string | null;
   };
   perf(): PerfSample;
-  /** The street's cars round the player (ADR-0050): where each is, its heading and speed (m/s). */
-  cars(): { x: number; y: number; z: number; yaw: number; speed: number }[];
+  /**
+   * The street's cars round the player (ADR-0050): where each is, its heading and speed (m/s), and the lane it drives
+   * (`TrafficRoute.id`) with its own index there: a test picks one car by name, not by where the traffic stands.
+   */
+  cars(): { x: number; y: number; z: number; yaw: number; speed: number; lane: string; index: number }[];
   /** The characters doing something (ADR-0040, a carry of ADR-0128 too), where they are and how fast they go: the e2e finds a carrier by it. */
   doing(): { id: number; activity: ActivityId; x: number; y: number; z: number; speed: number }[];
   /** Sets the damage (0..1) of the car she drives (ADR-0097 §5; the smoke's screenshots); false on foot. */
@@ -129,6 +132,10 @@ const turn = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.
 const doingOf = (e: Entity): ReturnType<DebugApi["doing"]> =>
   e.activity ? [{ id: e.id, activity: e.activity, x: e.position.x, y: e.position.y, z: e.position.z, speed: Math.hypot(e.velocity?.x ?? 0, e.velocity?.z ?? 0) }] : [];
 
+/** A car of the street's traffic, for `cars()`: none for another entity. */
+const carOf = ({ position: p, yaw, vehicle: v }: Entity): ReturnType<DebugApi["cars"]> =>
+  v ? [{ x: p.x, y: p.y, z: p.z, yaw, speed: v.v, lane: TRAFFIC_ROUTES[v.route]?.id ?? "?", index: v.index }] : [];
+
 export const createDebugApi = (
   session: GameSession,
   ui: UiStore,
@@ -171,9 +178,7 @@ export const createDebugApi = (
     };
   },
   perf,
-  cars() {
-    return [...session.sim.world].filter((e) => e.vehicle !== undefined).map((e) => ({ x: e.position.x, y: e.position.y, z: e.position.z, yaw: e.yaw, speed: e.vehicle!.v }));
-  },
+  cars: () => [...session.sim.world].flatMap(carOf),
   doing: () => [...session.sim.world].flatMap(doingOf),
   damageCar(damage) {
     const car = [...session.sim.world].find((e) => e.id === session.sim.session.driving)?.car;
