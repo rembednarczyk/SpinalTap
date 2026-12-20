@@ -20,6 +20,11 @@ export interface VehicleState {
   blocked: number;
   /** Seconds before it may sound its horn again. */
   horn: number;
+  /**
+   * Its body's damage, 0 whole .. 1 a wreck (ADR-0130 §3): a car's scale (ADR-0097 §5), its share of each crash over
+   * its body's `wreckEnergy`. Past `WEAK_FROM` it drives the slower, a wreck stands. Always set, as `patrol`.
+   */
+  damage: number;
   /** Frightened by a shot: stopping dead or speeding away, for `left` seconds. */
   panic: { readonly kind: "stop" | "flee"; left: number } | null;
   /**

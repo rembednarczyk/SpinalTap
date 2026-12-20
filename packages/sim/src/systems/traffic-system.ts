@@ -7,6 +7,7 @@ import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import { giveWayToSirens } from "./traffic-siren";
+import { roundWithin } from "./traffic-aside";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
@@ -15,6 +16,7 @@ import { ON_TIME, PATROL_RADIUS, following, freshWatch, patrolBeats, patrolId, p
 import { onCall } from "../world/police-unit";
 import { worldTimeScale } from "./ability-system";
 import { inPlayerView } from "./crime-system";
+import { enginePower } from "../world/vehicle/damage";
 
 type Vehicle = Entity & { vehicle: VehicleState; velocity: Vec3 };
 /** The traffic's own clock, the one of its timetables, this step's time on it (s), and is the world slowed. */
@@ -109,7 +111,7 @@ const vehicleEntity = (ctx: SimContext, plan: VehiclePlan, id: EntityId, s: numb
     pitch: 0,
     view: { kind: "vehicle", model: plan.model, tint: plan.tint },
     velocity: { x: pose.tx * plan.speed, y: 0, z: pose.tz * plan.speed },
-    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null },
+    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null, damage: 0 },
   };
 };
 
@@ -654,18 +656,6 @@ const mayLand = (ctx: SimContext, live: ReadonlyMap<EntityId, Vehicle>, v: Vehic
   return clearOfCars(ctx, y, back, st.half, speed, BRAKE, STOP_GAP, SIDE_MARGIN) && !watched(ctx, player, { x: back.x, y, z: back.z }, radius);
 };
 
-/**
- * Where a vehicle going round the player steps within `room`: the side away from them if it fits,
- * else the other side if that does, else as far as the room lets it on the side away (it does not
- * clear them, so it waits and sounds the horn).
- */
-const roundWithin = (room: readonly [number, number], away: number, other: number): number => {
-  const fits = (t: number) => t >= room[0] && t <= room[1] && Math.abs(t) <= MAX_ASIDE;
-  if (fits(away)) return away;
-  if (fits(other)) return other;
-  return Math.max(room[0], Math.min(room[1], away));
-};
-
 /** One step of one vehicle: its timetable, what is in its way, a shot, the player; then on along the lane. */
 const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player: Entity | null, shots: readonly Vec3[], time: TrafficTime): void => {
   const st = v.vehicle;
@@ -673,6 +663,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   const plan = planOf(ctx.seed, st);
   const dt = time.dt;
   const tt = timetable(plan, time.clock);
+  // A wreck stands where it stopped (ADR-0130 §3): no timetable, no fright, no horn, no step aside.
+  const wreck = st.damage >= 1;
   // A guest has no timetable on the lane it drives on as one (G-1008): it keeps the lane's pace; nor a patrol keeping behind the player.
   let lag = st.guest || following(st) ? 0 : tt.s - st.s;
   if (lag > lane.length / 2) lag -= lane.length;
@@ -680,11 +672,11 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   // Held up past half its lane it read as that far ahead of its timetable, and stood on where it was, on a crossing too
   // (G-1597): no car gets far ahead of it (it lands on it, or only hurries after it), so it is that far behind.
   if (lag < -RESYNC) lag += lane.length;
-  if (!st.guest && !following(st) && Math.abs(tt.s - st.s) < ON_TIME) [st.s, lag] = [tt.s, 0];
+  if (!wreck && !st.guest && !following(st) && Math.abs(tt.s - st.s) < ON_TIME) [st.s, lag] = [tt.s, 0];
   // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
   const turning = () => lane.turns?.some(([a, b]) => st.s > a - TURN_BRAKE && st.s < b) === true;
   const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
-  if (back && mayLand(ctx, live, v, player, back, Math.min(st.v, tt.v))) {
+  if (back && !wreck && mayLand(ctx, live, v, player, back, Math.min(st.v, tt.v))) {
     st.s = tt.s;
     lag = 0;
     // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.
@@ -696,7 +688,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   let want = st.guest ? plan.speed : Math.max(0, Math.min(plan.speed * HURRY, tt.v + GAIN * chase));
   if (turning()) want = Math.min(want, TURN_SPEED);
   // A patrol's crew does not take fright at a shot (its call comes in stage 5 of ADR-0116).
-  if (!st.panic && !st.patrol && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
+  if (!wreck && !st.panic && !st.patrol && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
     const kind = coin(v.id, ctx.tick) ? "stop" : "flee";
     st.panic = { kind, left: PANIC_SECONDS[kind] };
   }
@@ -707,6 +699,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   }
   // A patrol keeping behind the player drives no faster than its watch lets it (`patrolWatchSystem`).
   if (st.patrol) want = Math.min(want, st.patrol.cap);
+  // Hit past `WEAK_FROM` its engine leaves it the less of its pace, a wreck's none (ADR-0130 §3).
+  want *= enginePower(st.damage);
   const pose = lanePose(lane, st.s, st.aside);
   // Tessen's cars with their sirens on (ADR-0116 stage 5c): one coming up behind, over to the right; one crossing its way, a stop short of it.
   const pull = giveWayToSirens(ctx, lane, st.s, lanePose(lane, st.s), v.position.y, st.half, MAX_ASIDE);
@@ -717,7 +711,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   // Going round the player, it keeps going round until past them: a step aside that just clears
   // them would otherwise end the pass, and back in the lane it is held up again (a van stood so).
   else if (!(st.blocked > PASS_AFTER && ahead.beside !== null)) st.blocked = Math.max(0, st.blocked - dt);
-  if (st.blocked > HORN_AFTER && st.horn <= 0 && ahead.player !== null) {
+  if (!wreck && st.blocked > HORN_AFTER && st.horn <= 0 && ahead.player !== null) {
     st.horn = HORN_EVERY;
     ctx.bus.emit("VehicleHorned", { vehicleId: v.id, at: { ...v.position } });
   }
@@ -729,17 +723,17 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
     // Round the player on the side away from them, as far as it takes.
     const clear = st.half.w + BODY + PASS_ROOM;
     target = st.aside + (by >= 0 ? by - clear : by + clear);
-    if (room) target = roundWithin(room, target, st.aside + (by >= 0 ? by + clear : by - clear));
+    if (room) target = roundWithin(room, target, st.aside + (by >= 0 ? by + clear : by - clear), MAX_ASIDE);
     target = Math.max(-MAX_ASIDE, Math.min(MAX_ASIDE, target));
   } else if (pull) target = pull.aside;
   const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
-  if (st.blocked > PASS_AFTER || by === null) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
+  if (!wreck && (st.blocked > PASS_AFTER || by === null)) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
   // Never through a wall, even when the room narrows under it.
   const here = room && ownWayRoom(lane, st.s, st.half.w, 0);
   if (here) st.aside = Math.max(here[0], Math.min(here[1], st.aside));
   const goal = Math.min(want, ahead.allowed);
   st.v += Math.max(-BRAKE * 1.5 * dt, Math.min(ACCEL * dt, goal - st.v));
-  if (goal <= 0 && st.v < 0.05) st.v = 0;
+  if (wreck || (goal <= 0 && st.v < 0.05)) st.v = 0;
   st.s += st.v * dt;
   // A ring's end is its start: on round it (the pocket south of the deptak, T-324); a guest leaves it there unseen (G-1008).
   if (lane.ring && st.s >= lane.length) {

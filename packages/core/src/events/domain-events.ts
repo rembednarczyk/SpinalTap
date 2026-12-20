@@ -278,9 +278,13 @@ export interface DomainEvents {
   VehicleExited: { vehicleId: EntityId };
   /** The player pressed the horn of the car she drives (ADR-0097): the sound, the street's notice. */
   VehicleHorn: { vehicleId: EntityId; at: Vec3 };
-  /** The player's car hit something: `energy` the kinetic energy taken out of the crash (J), at a world point. */
-  VehicleHit: { vehicleId: EntityId; other: EntityId | null; energy: number; at: Vec3 };
-  /** The player's car taken past a wreck's worth of hits (ADR-0097 §5): its engine dies. */
+  /**
+   * A vehicle hit something (ADR-0097 §3, ADR-0130 §5): `energy` its own share of the crash's energy (J), `other` what
+   * it hit (a vehicle's id, null for a wall), at a world point. Both vehicles of a crash have one: the one struck
+   * (`struck`, a vehicle of the traffic hit by a car) first, in the same step, so one sound plays for the two shares.
+   */
+  VehicleHit: { vehicleId: EntityId; other: EntityId | null; energy: number; at: Vec3; struck?: true };
+  /** A vehicle taken past a wreck's worth of hits (ADR-0097 §5, ADR-0130 §3): a car's engine dies, the traffic's stands. */
   VehicleWrecked: { vehicleId: EntityId; at: Vec3 };
   /** A car with physics ran into someone on foot (ADR-0118): the throw's kind, the speed of the contact (m/s) and where. */
   VehicleRanOver: { vehicleId: EntityId; victim: EntityId; speed: number; kind: StrikeKind; at: Vec3 };
