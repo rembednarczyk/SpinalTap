@@ -1,0 +1,18 @@
+{
+  "opis": "G-1789 (próg RAM_SPEED na prędkości po normalnej styku, z obu stron) i G-1815 (patrol po leaveBeat to ten sam samochód)",
+  "testy": [
+    "packages/sim/test/police-ram-contact.test.ts",
+    "packages/sim/test/police-ram-floor.test.ts",
+    "packages/sim/test/police-ram.test.ts",
+    "packages/sim/test/crash-deeds.test.ts",
+    "packages/sim/test/police-shots-leave-beat.test.ts"
+  ],
+  "mutacje": [
+    { "nazwa": "RAM_SPEED x0,5", "plik": "packages/sim/src/world/vehicle/police-ram.ts", "tekst": "export const RAM_SPEED = 4;", "zamiana": "export const RAM_SPEED = 2;" },
+    { "nazwa": "RAM_SPEED x0,6", "plik": "packages/sim/src/world/vehicle/police-ram.ts", "tekst": "export const RAM_SPEED = 4;", "zamiana": "export const RAM_SPEED = 2.4;" },
+    { "nazwa": "RAM_SPEED x3", "plik": "packages/sim/src/world/vehicle/police-ram.ts", "tekst": "export const RAM_SPEED = 4;", "zamiana": "export const RAM_SPEED = 12;" },
+    { "nazwa": "taranowanie bez prędkości własnej", "plik": "packages/sim/src/world/vehicle/police-ram.ts", "tekst": "!crashIsHers(hit.own, hit.speed)", "zamiana": "!crashIsHers(hit.speed, hit.speed)" },
+    { "nazwa": "taranowanie bez prędkości zbliżania", "plik": "packages/sim/src/world/vehicle/police-ram.ts", "tekst": "!crashIsHers(hit.own, hit.speed)", "zamiana": "!crashIsHers(hit.own, hit.own)" },
+    { "nazwa": "leaveBeat to inne auto", "plik": "packages/sim/src/systems/police-shots.ts", "tekst": "if (now !== null && isUnit(now) && !isUnit(was)) shot.set(id, now);", "zamiana": "if (now !== null && isUnit(now) && !isUnit(was) && false) shot.set(id, now);" }
+  ]
+}
