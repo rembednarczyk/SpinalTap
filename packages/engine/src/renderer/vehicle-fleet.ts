@@ -122,6 +122,8 @@ const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): b
  */
 export class Fleet {
   private readonly members = new Map<EntityId, Member>();
+  /** The damaged ones' transforms (their smoke, ADR-0130 stage 7), kept as they come, move and go. */
+  private readonly hurt = new Map<EntityId, Transform>();
   private readonly templates = new Map<string, Pair | null>();
   /** The looks' close-ups out of their own files, and those files (4.12). */
   private readonly looks: FleetLooks;
@@ -187,6 +189,7 @@ export class Fleet {
 
   spawn(id: EntityId, view: VehicleDescriptor, t: Transform): void {
     this.members.set(id, { view, transform: t, pair: null, offset: 0, shown: "none", slot: -1, pool: null, tail: 1 });
+    this.feel(id, t);
     this.dirty = true;
   }
 
@@ -195,6 +198,7 @@ export class Fleet {
     const m = this.members.get(id);
     if (!m) return false;
     m.transform = t;
+    this.feel(id, t);
     return true;
   }
 
@@ -203,6 +207,7 @@ export class Fleet {
     if (!m) return;
     this.closeUps.release(m);
     this.members.delete(id);
+    this.hurt.delete(id);
     this.dirty = true;
   }
 
@@ -220,15 +225,15 @@ export class Fleet {
     }
   }
 
-  /** The damaged vehicles' transforms, nearest to `eye` first (their smoke). */
-  damaged(eye: { x: number; z: number }): Transform[] {
-    const near = (t: Transform) => Math.hypot(t.position.x - eye.x, t.position.z - eye.z);
-    return [...this.members.values()].map((m) => m.transform).filter((t) => (t.damage ?? 0) > 0).sort((a, b) => near(a) - near(b));
+  /** Offers the damaged vehicles to the smoke's picking (`SmokingCars.offer`): nothing made, the whole ones not looked at. */
+  offerDamaged(offer: (t: Transform) => void): void {
+    this.hurt.forEach(offer);
   }
 
   clear(): void {
     this.closeUps.releaseAll();
     this.members.clear();
+    this.hurt.clear();
     this.dirty = true;
   }
 
@@ -316,6 +321,12 @@ export class Fleet {
     if (this.painted) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
     this.painted = false;
     mesh.buildBoundingInfo(this.min, this.max);
+  }
+
+  /** Keeps `id` among the damaged while its transform has damage. */
+  private feel(id: EntityId, t: Transform): void {
+    if ((t.damage ?? 0) > 0) this.hurt.set(id, t);
+    else if (this.hurt.size > 0) this.hurt.delete(id);
   }
 
   /** Writes a car's rear lamps' glass `level` into the colours of its near and far geometry when it changed. */
