@@ -7,6 +7,7 @@ import { Fleet, type FleetDeps, type FleetStats, VEHICLE_LOD, type VehicleDescri
 import type { PointLightDef } from "../npr/lighting";
 import { HEADLIGHT_CARS } from "./vehicle-headlight-plan";
 import { VehicleHeadlights } from "./vehicle-headlights";
+import { TailLights } from "./tail-lights";
 
 export { VEHICLE_LOD, type FleetStats, type VehicleDescriptor } from "./vehicle-fleet";
 
@@ -45,6 +46,8 @@ export class VehicleViews {
   readonly closeUpFiles: CloseUpFiles | null;
   /** The driving cars' headlights at night (ADR-0134 stage 1): parked cars' are off. */
   readonly headlights: VehicleHeadlights;
+  /** The driving cars' stops, rear position and reversing lamps, read off their motion (ADR-0134 stage 2). */
+  readonly tails = new TailLights();
 
   constructor(private readonly deps: VehicleViewsDeps) {
     const at = deps.closeUps;
@@ -100,11 +103,14 @@ export class VehicleViews {
   spawn(id: EntityId, view: VehicleDescriptor, t: Transform): void {
     this.despawn(id);
     (view.parked ? this.parked : this.driving).spawn(id, view, t);
+    if (!view.parked) this.tails.see(id, t);
   }
 
   /** False for an unknown id. */
   move(id: EntityId, t: Transform): boolean {
-    return this.driving.move(id, t);
+    if (!this.driving.move(id, t)) return false;
+    this.tails.see(id, t);
+    return true;
   }
 
   /** The vehicles driving now, where each one is and its heading (Alchemia's P-1 lifts its shutters before them). */
@@ -115,22 +121,27 @@ export class VehicleViews {
   despawn(id: EntityId): void {
     this.driving.despawn(id);
     this.parked.despawn(id);
+    this.tails.forget(id);
   }
 
   clear(): void {
     this.driving.clear();
     this.parked.clear();
+    this.tails.clear();
   }
 
   /**
    * Call once per frame (`dt` s on) before rendering; nothing is drawn before the kit has loaded. `settle` (the reference
-   * frame): the headlights switch at once, without their start.
+   * frame): the headlights switch at once, without their start. `stepped` (a game stepped by hand, ADR-0046): the cars
+   * move by the steps, not the frames' seconds, so the rear lamps read no speed (no stop, no reversing lamp), as `settle`.
    */
-  update(dt = 0, settle = false): void {
+  update(dt = 0, settle = false, stepped = false): void {
     const kit = this.deps.kit();
     if (!kit) return;
     const eye = this.deps.eye();
-    this.driving.update(kit, eye, dt);
+    // The rear lamps off the motion, the position lamps after last frame's dipped beam (its level is stepped below).
+    this.tails.step(settle || stepped ? null : dt);
+    this.driving.update(kit, eye, dt, (id) => this.tails.rear(id, this.headlights.levelOf(id)));
     this.parked.update(kit, eye, dt);
     this.smoke.update(dt, this.driving.damaged(eye));
     const y = this.deps.scene.activeCamera?.globalPosition.y ?? 0;

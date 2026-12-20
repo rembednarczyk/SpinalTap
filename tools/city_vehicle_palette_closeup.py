@@ -60,5 +60,7 @@ def close_up(near, near_extras, key, inside, roles, panes, drop=None, glazed=Non
              'nor': np.concatenate([nor, m['nor']]), 'uv': np.concatenate([uv, m['uv']]),
              'ind': np.concatenate([ind[kept].reshape(-1), m['ind'] + len(pos)]).astype(np.uint32)}
     extras = {'size': near_extras['size'], 'styles': ['veh-hi'], 'panes': runs(np.asarray(panes, bool)[kept]), 'inside': [n, len(inside)],
-              **({'credit': near_extras['credit']} if 'credit' in near_extras else {})}
+              **({'credit': near_extras['credit']} if 'credit' in near_extras else {}),
+              # The near version's reversing lamps (ADR-0134 stage 2), its vertices first here.
+              **({'reverse': near_extras['reverse']} if 'reverse' in near_extras else {})}
     return model, extras

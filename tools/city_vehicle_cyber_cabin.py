@@ -26,9 +26,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_kit_gltf import png_bytes, write_glb  # noqa: E402
-from city_kit_palette import GRID, SWATCHES, palette_images  # noqa: E402
+from city_kit_palette import GRID, SWATCHES, palette_images, swatch_uv  # noqa: E402
 from city_vehicle_cabin import cabin  # noqa: E402
 from city_vehicle_palette_closeup import close_up, glaze, triangles  # noqa: E402
+from city_vehicle_reverse import with_reverse, without_reverse  # noqa: E402
 
 KEY = 'veh-cyber'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -158,11 +159,23 @@ def bake(src_dir, out_dir):
     """veh-cyber-hi.glb out of `src_dir`'s veh-cyber.glb, and veh-cyber.glb with its near model naming it, in `out_dir`."""
     from city_vehicles import kept_models
     models, extras, _ = kept_models(os.path.join(src_dir, f'{KEY}.glb'), {KEY})
+    # The reversing lamps (ADR-0134 stage 2) off: put back last after the glazing, so a bake out of the file adds them once.
+    for i, m in enumerate(models):
+        models[i], extras[m['key']] = without_reverse(m, extras[m['key']])
     # G-1639 (the user's decision of 19.12): the near version's windows glass as the close-up's, so the street sees them
     # on every car, not on the nearest few alone; once glazed, a bake out of the file finds none painted.
     models = [glaze(m, glazed(*triangles(m))) if m['key'] == KEY else m for m in models if not m['key'].endswith('-hi')]
+    # Its near version's reversing lamps last (not the phone's, at its budget), the close-up's among its near version's.
+    for i, m in enumerate(models):
+        if m['key'] == KEY:
+            models[i], lamps = with_reverse(m, *triangles(m), swatch_uv, len(m['ind']) // 3 + 100)
+            extras[m['key']] = {**extras[m['key']], **lamps}
     hi, hi_extras = build(next(m for m in models if m['key'] == KEY), extras[KEY])
     extras[KEY]['closeUp'] = hi['key']
+    # The lamps' range last in the extras, as a first bake writes them (a bake out of the file reads `closeUp` before it).
+    for e in extras.values():
+        if 'reverse' in e:
+            e['reverse'] = e.pop('reverse')
     albedo, glow = palette_images()
     for name, ms, ex in ((f'{KEY}-hi', [hi], {hi['key']: hi_extras}), (KEY, models, {m['key']: extras[m['key']] for m in models})):
         dst = os.path.join(out_dir, f'{name}.glb')

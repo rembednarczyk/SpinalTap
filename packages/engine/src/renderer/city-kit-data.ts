@@ -42,6 +42,8 @@ export interface KitModel {
   readonly closeUp?: string;
   /** A hover's light bar's lamps (ADR-0116): [first vertex, vertex count] of its red and its cyan half, flashed in turn. */
   readonly beacon?: { readonly red: readonly [number, number]; readonly cyan: readonly [number, number] };
+  /** A car's reversing lamps (ADR-0134 stage 2, the bake's role `reverse`): [first vertex, vertex count], lit only backwards. */
+  readonly reverse?: readonly [number, number];
   /** A drone's fans' rotors (`kit-rotors.ts`): the parts the engine spins. */
   readonly rotors?: readonly KitRotor[];
 }
@@ -162,6 +164,7 @@ export const parseCityKit = (bytes: ArrayBuffer): CityKitData => {
       ...doorOf(ex.door),
       ...doorRightOf(ex.doorRight),
       ...beaconOf(ex.beacon),
+      ...reverseOf(ex.reverse),
       ...rotorsOf(ex.rotors),
     });
   }
@@ -187,6 +190,12 @@ const doorOf = (raw: unknown): { door?: readonly [number, number]; doorLined?: b
 const doorRightOf = (raw: unknown): { doorRight?: readonly [number, number] } => {
   const d = doorOf(raw).door;
   return d ? { doorRight: d } : {};
+};
+
+/** A car's reversing lamps from its extras ({first, count}), or nothing. */
+const reverseOf = (raw: unknown): { reverse?: readonly [number, number] } => {
+  const d = doorOf(raw).door;
+  return d ? { reverse: d } : {};
 };
 
 /** A hover's light bar's lamps from its extras ({red: {first, count}, cyan: {first, count}}), or nothing. */
