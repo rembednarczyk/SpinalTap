@@ -143,7 +143,6 @@ chopina-1-0 -310,-200
 chopina-1-0 -300,-200
 chopina-1-0 -350,-190
 chopina-1-0 -310,-190
-chopina-1-0 -340,-180
 chopina-1-0 -330,-180
 chopina-1-0 -310,-180
 chopina-1-0 -290,-180
@@ -151,11 +150,9 @@ chopina-1-0 -340,-170
 chopina-1-0 -330,-170
 chopina-1-0 -320,-170
 chopina-1-0 -310,-170
-chopina-1-0 -300,-170
 chopina-1-0 -290,-170
 chopina-1-0 -340,-160
 chopina-1-0 -330,-160
-chopina-1-0 -300,-160
 chopina-1-0 -290,-160
 chopina-1-0 -340,-150
 chopina-1-0 -330,-150
@@ -220,7 +217,6 @@ chopina-1-1 -260,-20
 chopina-1-1 -250,-20
 chopina-1-1 -240,-20
 chopina-1-1 -230,-20
-chopina-1-1 -220,-20
 chopina-1-1 -210,-20
 chopina-1-1 -300,-10
 chopina-1-1 -290,-10
@@ -1237,7 +1233,6 @@ podwale-0-0 780,-200
 podwale-0-0 790,-200
 podwale-0-0 800,-200
 podwale-0-0 810,-200
-podwale-0-0 900,-200
 podwale-0-0 780,-190
 podwale-0-0 790,-190
 podwale-0-0 800,-190
@@ -1458,7 +1453,6 @@ podzamcze-1-1 820,450
 podzamcze-1-1 860,480
 podzamcze-1-1 870,480
 podzamcze-1-1 790,490
-podzamcze-1-1 800,490
 podzamcze-1-1 850,490
 podzamcze-1-1 760,500
 podzamcze-1-1 770,500
@@ -1506,7 +1500,6 @@ podzamcze-1-2 850,680
 podzamcze-1-2 860,680
 podzamcze-1-2 870,680
 podzamcze-1-2 860,690
-podzamcze-1-2 820,710
 podzamcze-1-2 830,710
 podzamcze-1-2 820,720
 podzamcze-1-2 830,720

@@ -39,6 +39,7 @@ podzamcze-1-0 720,290
 podzamcze-1-0 890,290
 podzamcze-1-0 800,310
 podzamcze-1-2 800,640
+podzamcze-1-2 810,680
 podzamcze-1-2 790,780
 podzamcze-2-0 1050,160
 podzamcze-2-0 930,190

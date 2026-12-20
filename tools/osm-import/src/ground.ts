@@ -128,6 +128,8 @@ export interface Band {
   readonly stream?: true;
   /** A carriageway laid from the street graph (ADR-0104): its kerb is the sidewalk's, `kerbFills` neither widens it nor lays strips by it. */
   readonly graph?: true;
+  /** A car park laid out as a lot (`parking=surface`, the default), not a bay along a kerb: its pieces are `CAR_LOTS`. */
+  readonly lot?: true;
 }
 
 /** Which of a line's ends meet another way. */
@@ -354,11 +356,20 @@ export const crossingBand = (source: string, at: Pt, roads: readonly Line[], asi
   return { surface: "crossing", ring: [corner(-h, -w / 2), corner(h, -w / 2), corner(h, w / 2), corner(-h, w / 2)], bridge: best.bridge, source };
 };
 
+/** A car park laid out as a lot, a yard's or a forecourt's asphalt: `parking=surface`, the default (`kerbside.ts`), not a bay along a kerb. */
+const carLot = (t: Tags): boolean => t.amenity === "parking" && (t.parking ?? "surface") === "surface";
+
 export const areaBand = (a: Area): Band | null => {
   const s = areaSurface(a.tags);
   if (!s || underground(a.tags)) return null;
-  return { surface: s, ring: a.ring, bridge: false, source: a.id };
+  return { surface: s, ring: a.ring, bridge: false, source: a.id, ...(s === "road" && carLot(a.tags) ? { lot: true as const } : {}) };
 };
+
+/**
+ * The pieces of the car parks laid out as lots (`chunkGround` marks them): no kerb of a street
+ * round them, so the bare ground rule's fills do not give way to them (`keepKerbs`, G-1667).
+ */
+export const CAR_LOTS = new WeakSet<GroundOut>();
 
 /** The pavings, and the surfaces drawn under them (`SURFACE_LIFT`) that a paving mapped round them is not to cover. */
 const PAVINGS = new Set<GroundSurface>(["square", "cobble"]);
@@ -484,6 +495,7 @@ export const chunkGround = (bands: readonly Band[], rect: Rect): GroundOut[] => 
       const g: GroundOut = { surface: b.surface, outline: ring.flatMap((q) => [q.x, q.z]), ...(b.bridge ? { bridge: true as const } : {}), ...deck, ...zebra };
       if (b.kerbStone) KERB_STONES.add(g);
       if (b.stream) STREAM_BANDS.add(g);
+      if (b.lot) CAR_LOTS.add(g);
       if (b.carriageway || b.kerbStone || b.surface === "crossing") roads.add(g);
       out.push({ g, order: ORDER[b.surface], source: b.source, k });
     }
