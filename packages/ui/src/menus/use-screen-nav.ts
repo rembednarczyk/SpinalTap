@@ -89,6 +89,12 @@ export const moveFocus = (region: HTMLElement, focused: HTMLElement | null, dir:
   others[nearestInDirection(from, boxes, dir)]?.focus();
 };
 
+/** Focuses where the first arrow would: the region on top's `data-pad-first`, else its first button. */
+export const focusPanelStart = (): void => {
+  const region = activeRegion();
+  if (region) moveFocus(region, null, "down");
+};
+
 /**
  * A slider takes left and right: the keyboard's move it by the browser's own default; the pad's,
  * which have none, step it here, through the native setter and an `input` event so React hears.

@@ -1,6 +1,7 @@
 import { EMPTY_INPUT, type InputFrame, type InputPort } from "@seki/core";
-import { type ButtonMode, type ButtonModes, DEFAULT_KEYMAP, DEFAULT_PAD_TUNING, DoubleTap, InputLatches, type KeyMap, type PadTuning, mapGamepad, mapKeyboardMouse, mergeFrames } from "./keymap";
+import { type ButtonMode, type ButtonModes, DEFAULT_KEYMAP, DEFAULT_PAD_TUNING, DoubleTap, InputLatches, type KeyMap, type PadTuning, mapGamepad, mapKeyboardMouse, mergeFrames, signalPressed } from "./keymap";
 import { PAD_LEFT_STICK, ShoulderSwitch } from "./shoulder-switch";
+import { SignalStalk } from "./signal-stalk";
 import { VirtualPad } from "./virtual-pad";
 import { AimAssist } from "./aim-assist";
 import { type MenuKey, PadMenuReader } from "./pad-menu";
@@ -35,6 +36,8 @@ export class BrowserInput implements InputPort {
   readonly virtualPad = new VirtualPad();
   /** The TPP shoulder (G-275): the settings set its side and hear about a swap. */
   readonly shoulder = new ShoulderSwitch();
+  /** Her car's indicator presses (ADR-0134 stage 4), outside the frame: the app hands them to the renderer. */
+  readonly stalk = new SignalStalk();
   /** Aim assist for touch look (ADR-0072); the app feeds it the targets and applies its pull. */
   readonly aimAssist = new AimAssist();
   private lastTouchAt = -Infinity;
@@ -228,6 +231,7 @@ export class BrowserInput implements InputPort {
     const mouse = this.lookTuning.mouse;
     const km = mapKeyboardMouse({ held: this.held, pressed: this.pressed }, { yaw: this.yaw * mouse, pitch: this.pitch * mouse }, this.keymap);
     const swapKey = this.keymap.swapShoulder.some((c) => this.pressed.has(c));
+    this.stalk.feed(signalPressed(this.pressed, this.keymap));
     this.clearDeviceBuffers();
     // The touch pad consumes its own edges and look deltas while polling. Touch and pad look
     // stay apart up to here, each at its own sensitivity: the aim assist of ADR-0072 (stage 3)
