@@ -1200,3 +1200,31 @@ Czego nie sprawdzono i co zostaje:
 - podjazd przy ruchu: pas wolny sprawdza auta ruchu tylko w pasie od radiowozu do jej przedniego zderzaka, więc auto z naprzeciwka na pasie przeciwnym wjeżdża w ten pas dopiero blisko, a radiowóz wtedy wraca do kolumny (bez pomiaru z ruchem `on`);
 - podjazd na łukach i skrzyżowaniach (test tylko na prostych), na jej aucie na repulsorach i przy telefonie (koszt `pitSide`: `lanePointsNear` dwa razy na stronę i `solidIn` na krok jednej jednostki);
 - blokada (poziom 3, druga jednostka) to następny etap.
+
+## Wykonanie (etap 6g, 20.12): blokada
+Punkt „Blokada (poziom 3)” z §5. Wzorzec: blokady drogowe GTA, ustawiane na drodze gracza przed nim, poza kadrem kamery. Kod w `sim/world/police-block.ts` (reguły i krok jednostki); `police-call-system.ts` woła `stepBlock` przed `afterHerCar` i `turnAcross` po PIT-cie, +5 linii (438); `police-pit.ts` wyklucza jednostkę blokady z PIT-u (`pitHunt`).
+
+- **Kto** (`blockRank`): pościg Tessenu poziomu 3 (`BLOCK_LEVEL`) z kontaktem, graczka za kierownicą, jednostka o randze 2 (`BLOCK_RANK`, trzecia po id) wśród jednostek poziomu w kolejności `keptOnHunt` (bez dołączonych i wracających). Ta jednostka nigdy nie robi PIT-u ani podjazdu 6f, więc na poziomie 3 dwie jednostki są w pościgu z PIT-em, a jedna w blokadzie.
+- **Gdzie** (`junctionsAhead`, `wayToBlock`): jej przewidywana trasa to jej pas (pas w jej kierunku w `CHASE_LANE`, jak `aimLane`) dalej wzdłuż jego trasy. Skrzyżowanie to węzeł grafu pasów na tej trasie, z którego wychodzi łącznik albo do którego wchodzi inna trasa, 120–250 m przed nią (`BLOCK_AHEAD`). Pierwsze, które jest poza kadrem (`watched`, to samo kryterium co pojawianie się i znikanie bryły), ma miejsce w poprzek pasa (`roomAcross`: cztery narożniki radiowozu w poprzek na jezdni i poza budynkiem, test `pullOver`) i do którego droga A* (`wayFrom`) zajmie z syreną mniej niż jej dojazd (`beforeHer`: koszt drogi / `SIREN_SPEED` < metry / jej prędkość, co najmniej 1 m/s).
+- **Stan** to flaga domeny `tessen-block:<id>@<trasa>@<s>`, czytana co `REPLAN` (1 s): znika, gdy żaden jej pas nie jest trasą blokady przed blokadą (minęła ją, zawróciła, skręciła), gdy jednostka w drodze już nie zdąży, przy poziomie niższym niż 3, szukaniu albo graczce pieszo, i przy zwolnieniu jednostki. Bez flagi jednostka w tym samym kroku wraca do kolumny 6c (`afterHerCar`). Zapis bez zmiany schematu: flaga i droga są już zapisywane.
+- **Staje w poprzek:** na końcu drogi (bez `pullOver`, na środku pasa) kierowca obraca radiowóz w miejscu (`turnAcross`: hamulec powietrzny, kierownica `TURN_GAIN` 4 na radian, do `SQUARE` 0,1 rad od prostopadłej), a postój `arrive` trwa, dopóki się obraca, i jeszcze 1 s (`ARRIVE_AFTER`). Odstępstwo od pierwszej wersji, która przestawiała auto poza kadrem: przy Biernackiego jednostka dojechała, gdy graczka była 148 m od niej, w kadrze, więc auto stało wzdłuż pasa. Hamulec 1 bez hamulca powietrznego cofał radiowóz w czasie obrotu o 15 m.
+- **Załoga:** przy blokadzie wysiada mimo graczki w aucie (`next`, `blocking`), miejsce wezwania to punkt 1 m za dalszą burtą radiowozu wzdłuż jej pasa (`coverOf`, `COVER_GAP`), więc posterunki `postOf` są za radiowozem od jej strony. Jednostka trzyma miejsce (`engage` bez `seenAway`), dopóki stoi flaga.
+- **Ruch** staje przed radiowozem w poprzek istniejącą regułą aut z fizyką (`roomBeforePlayerCars`, bryła obrócona do pasa); test: staje przed radiowozem w poprzek, mija radiowóz wzdłuż krawężnika 2,6 m obok.
+
+**Pomiar** (ziarna 1, 3 i 7, 10:00, ruch i tłum wyłączone, jej sedan 13 m/s trzymany na pasie, dwie jednostki 200 i 211 m za nią, trzecia 30 m przed skrzyżowaniem na pasie, który do niego wchodzi; ziarna dają ten sam przebieg):
+
+| ulica | blokada wybrana przed nią | odległość od niej | stoi w poprzek, załoga wysiadła, ona przed blokadą | od prostopadłej, gdy ona 30 m przed |
+|---|---|---|---|---|
+| Al. Tysiąclecia | 194 m | 191 m | 85 m | 0,04 rad |
+| Aleja Solidarności | 196 m | 196 m | 91 m | 0,04 rad |
+| Biernackiego | 190 m | 190 m | 79 m | 0,04 rad |
+
+Poziom 2: bez blokady (trzecia jednostka nie jest jednostką poziomu). Graczka zawraca w drodze jednostki: flaga znika w 1 s, a droga jednostki kończy się ponad 50 m od blokady. Graczka 5 m przed blokadą, zanim jednostka dojedzie: flaga znika. Graczka 80 m za blokadą: jednostka wraca do pościgu po 32,5 s, bo załoga nie wraca do drzwi (niżej) i czeka `CREW_WAIT`.
+
+Testy: `sim/test/police-block-rules` (ranga przy poziomie 3 i 2, dołączone i wracające; okno 119,9/120,1 i 249,9/250,1 m; miejsce w poprzek ±0,1 m i budynek ±0,05 m; osłona; `beforeHer` ±0,1 s i prędkość 0,5/1,1 m/s; obrót 0,09/0,11 rad i kierownica; flaga; ruch przed radiowozem w poprzek ±0,1 m od odstępu i obok radiowozu wzdłuż), `sim/test/police-block` (trzy ulice z tabeli, mediana trzech ziaren: 120–250 m, poza zasięgiem kadru 156 m, stoi przed jej dojazdem, posterunki załogi za radiowozem, prostopadle; załoga wysiada 1 s po obrocie; poziom 2; minięcie; zawrócenie; wyprzedzenie przez graczkę; zapis w drodze i w blokadzie; jednostka blokady pierwsza przy jej narożniku bez PIT-u). Scena w `police-block-scene.ts`. Mutacje: `docs/mutacje/feat-adr-0116-6g-blokada.json`.
+
+Czego nie sprawdzono i co zostaje:
+- **załoga schodzi z jezdni:** po wyjściu obaj idą w bok, ok. 3 m/s, 18 m od pasa (stan `suspicious` AI strażnika, nawigacja pieszych), zamiast stać za radiowozem; przy `remount` nie wracają do drzwi, więc jednostka czeka 30 s (`CREW_WAIT`) i odjeżdża bez nich. To zachowanie AI z 5b, poza zakresem tego etapu (obszar AI/NPC);
+- przewidywana trasa to tylko dalszy ciąg jej trasy pasa: skręt na skrzyżowaniu przed blokadą ją zdejmuje, ale blokada nie przewiduje skrętu;
+- obrót w miejscu trwa ok. 3 s i jest widoczny, gdy graczka jest bliżej niż 156 m; blokada przy ruchu `on` i z jednostką przysłaną z dalszego patrolu (bez pomiaru);
+- 6f i jego poprawka (pas przeciwny) są w osobnej gałęzi; blokada nie zmienia `police-pit-approach.ts`.
