@@ -66,10 +66,10 @@ class StreetCar {
     return this.lights.rear(1, 0).tail === 1;
   }
 
-  /** `seconds` of frames on at `accel` m/s² of its own time, its clock at `scale`; `each` after every frame. */
-  run(seconds: number, accel: number, scale = 1, each?: (lit: boolean) => void): this {
+  /** `seconds` of frames on at `accel` m/s² of its own time (its speed kept ≥ `floor`), its clock at `scale`; `each` after every frame. */
+  run(seconds: number, accel: number, scale = 1, each?: (lit: boolean) => void, floor = 0): this {
     for (let i = 0; i < Math.round(seconds / FRAME); i++) {
-      this.speed = Math.max(0, this.speed + accel * FRAME * scale);
+      this.speed = Math.max(floor, this.speed + accel * FRAME * scale);
       this.at += this.speed * FRAME * scale;
       const position = { x: Math.sin(YAW) * this.at, y: 0, z: Math.cos(YAW) * this.at };
       const t: Transform = { position, yaw: YAW, pitch: 0, speed: this.speed * scale, ...(this.own ? { ownSpeed: this.speed } : {}) };
@@ -131,6 +131,18 @@ describe("tail lights read off the motion", () => {
     new StreetCar(10).run(1, 0).run(0.5, 0, 0.6).run(0.4, -6, 0.6).run(5, -6, 0.6, on);
     // No `ownSpeed` (not the street's traffic): its `speed`, cruising and braking.
     new StreetCar(12, false).run(1, 0).run(3, 0, 1, out).run(0.4, -1.5).run(3, -1.5, 1, on);
+  });
+
+  it("G-1773: STANDING (0.3 m/s) on its own speed: creeping at 0.4 under the scanner (seen at 0.24) is not standing, 0.2 after braking is", () => {
+    // Creeping on at 0.4 m/s of its own time from the first frame, slowed to 0.6: its stops stay out.
+    new StreetCar(0.4).run(0.5, 0, 0.6).run(4, 0, 0.6, out);
+    // Braked down to 0.4 (lit), then creeping on at it: out once the braking eases (BRAKE_RELEASE), and out after.
+    const slow = new StreetCar(6).run(1, 0, 0.6).run(4, -3, 0.6, undefined, 0.4);
+    expect(slow.speed).toBe(0.4);
+    slow.run(1, 0, 0.6, undefined, 0.4).run(4, 0, 0.6, out, 0.4);
+    // Braked down to 0.2 m/s and creeping on at it: standing, so lit on every frame, slowed (seen at 0.12) or not.
+    new StreetCar(6).run(1, 0, 0.6).run(4, -3, 0.6, undefined, 0.2).run(4, 0, 0.6, on, 0.2);
+    new StreetCar(6).run(1, 0).run(3, -3, 1, undefined, 0.2).run(4, 0, 1, on, 0.2);
   });
 
   it("G-1773: a speed seen at the world's time scale lights the stops briefly as the scanner slows the world, and again once it has caught up", () => {
