@@ -5514,12 +5514,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Dotyczy kodu z PR #1952 (ADR-0116 6e).
 
-### G-1827 Zderzenia radiowozów daleko od graczki grają dźwięk uderzenia
-- Ważność: S3 · Zasięg: dźwięk
-- Opis: Listener VehicleHit w packages/app/src/presenters/world.ts nie filtruje zdarzeń bez jej auta; zderzenie dwóch radiowozów poza zasięgiem słychać jak jej uderzenie. Znalezisko weryfikatora PIT (20.12).
-- Status: w PR #1959; wcześniej: zgłoszone
-- Pakiet właściciela: app
-
 ### G-1828 Fazy PIT liczone bez worldTimeScale
 - Ważność: S4 · Zasięg: PIT
 - Opis: police-pit.ts liczy fazy (0,6 s skrętu, 20 s odstępu) jako tick razy dt bez worldTimeScale; w zwolnionym czasie fazy trwają inaczej niż reszta świata. Znalezisko weryfikatora PIT (20.12).

@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1827 Zderzenia radiowozów daleko od graczki grają dźwięk uderzenia
+- Ważność: S3 · Zasięg: dźwięk
+- Opis: Listener VehicleHit w packages/app/src/presenters/world.ts nie filtruje zdarzeń bez jej auta; zderzenie dwóch radiowozów poza zasięgiem słychać jak jej uderzenie. Znalezisko weryfikatora PIT (20.12).
+- Status: naprawione (20.12, 1959 scalony); wcześniej: w PR #1959; wcześniej: zgłoszone
+- Pakiet właściciela: app
+
 ### G-1657 Test „takes turns at crossings” (seed 4, 10) przechodzi bez yieldAtCrossing i giveWayToBody
 - Ważność: S3 · Zasięg: testy ruchu, packages/sim/test/traffic.test.ts
 - Opis: Fixer G-1651 19.12: po wyłączeniu yieldAtCrossing i giveWayToBody test crossings by the market dla seed 4 i 10 nadal przechodzi, więc reguły ustępowania na skrzyżowaniu nie mają testu, który je chroni.
