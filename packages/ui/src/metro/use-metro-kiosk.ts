@@ -13,8 +13,32 @@ export const stepStop = (map: MetroMapVm, dir: 1 | -1): MetroStationId | null =>
 };
 
 /**
+ * Enter at the kiosk (ADR-0107 stage 3, the pad's A): a focused button is pressed (the keyboard's
+ * Enter does that itself, the pad's has no default action); with nothing pressed yet and a
+ * destination chosen, the focus goes to the ticket, so the second press buys it and a single one
+ * never does (ADR-0071).
+ */
+const onEnter = (e: KeyboardEvent, map: MetroMapVm): void => {
+  const kiosk = document.querySelector<HTMLElement>(".metro--map");
+  const focused = document.activeElement;
+  if (focused instanceof HTMLButtonElement && kiosk?.contains(focused)) {
+    if (!e.isTrusted) {
+      e.preventDefault();
+      focused.click();
+    }
+    return;
+  }
+  const ticket = kiosk?.querySelector<HTMLButtonElement>(".metro__buy");
+  if (map.selected && ticket && !ticket.disabled) {
+    e.preventDefault();
+    ticket.focus();
+  }
+};
+
+/**
  * The kiosk's keys (ADR-0071): the arrows choose the destination (the first step), Esc and E
- * leave as before. The ticket is the button's, so a key never buys one by accident.
+ * leave as before. The ticket is the button's: Enter brings the focus to it and a second Enter
+ * presses it, so a key never buys one by accident.
  */
 export const useMetroKioskKeys = (map: MetroMapVm | null): void => {
   const intents = useMetroIntents();
@@ -23,6 +47,10 @@ export const useMetroKioskKeys = (map: MetroMapVm | null): void => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "Escape" || e.code === "KeyE") {
         intents.closeMetro();
+        return;
+      }
+      if (e.code === "Enter") {
+        onEnter(e, map);
         return;
       }
       const dir = e.code === "ArrowDown" || e.code === "ArrowRight" ? 1 : e.code === "ArrowUp" || e.code === "ArrowLeft" ? -1 : 0;
