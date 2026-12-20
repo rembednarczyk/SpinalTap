@@ -23,6 +23,22 @@ describe("chunk streets", () => {
     expect(chunkStreets([street(20, 80)], rect, halves)).toEqual([{ name: "Lubartowska", kind: "residential", line: [20, 50, 80, 50], half: [3.25, 3.1, 3.25, 3.1] }]);
     expect(chunkStreets([{ ...street(20, 80), id: "w2" }], rect, halves)[0]!.half).toBeUndefined();
   });
+
+  it("close a living street the map closes to cars to all but deliveries; one open to cars stays theirs (G-1752)", () => {
+    const living = (tags: Record<string, string>): Line => ({ ...street(20, 80), tags: { highway: "living_street", name: "Kozia", ...tags } });
+    const carFree = (tags: Record<string, string>) => chunkStreets([living(tags)], rect)[0]!.carFree === true;
+    // Kozia: `motor_vehicle=no`, `access=delivery`, as the map has it.
+    expect(carFree({ access: "delivery", motor_vehicle: "no", emergency: "yes" })).toBe(true);
+    expect(carFree({ access: "delivery" })).toBe(true);
+    expect(carFree({ vehicle: "private" })).toBe(true);
+    // Olejna (`motor_vehicle=designated`), Bernardyńska (untagged), a car let in past `access=no`, a way only for those going there.
+    expect(carFree({ motor_vehicle: "designated" })).toBe(false);
+    expect(carFree({})).toBe(false);
+    expect(carFree({ access: "no", motorcar: "yes" })).toBe(false);
+    expect(carFree({ motor_vehicle: "destination" })).toBe(false);
+    // A residential street keeps its cars whatever its tags (only a passage under a building closes one, G-002).
+    expect(chunkStreets([{ ...street(20, 80), tags: { highway: "residential", name: "Lubartowska", motor_vehicle: "no" } }], rect)[0]!.carFree).toBeUndefined();
+  });
 });
 
 describe("chunk service ways (G-140)", () => {

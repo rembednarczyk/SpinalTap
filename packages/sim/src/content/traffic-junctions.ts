@@ -3,6 +3,7 @@ import { type Pt, onRoad, polylineLength } from "./lublin/roads";
 import { inBuilding } from "./lublin/places";
 import { MAP_CHUNKS } from "./lublin/sites";
 import { ROUTE_VEHICLES_MAX, TURN_SPEED, type TrafficRoute, pointAt, slice } from "./traffic-lane";
+import { livingLane } from "./traffic-living";
 
 /**
  * Turns at junctions (ADR-0055): a lane that ends where another street's lane of the same use
@@ -145,7 +146,8 @@ export const arcBetween = (a: Pick<TrafficRoute, "points" | "length">, b: Pick<T
 export const junctionJoins = (routes: readonly TrafficRoute[]): Join[] => {
   const ends = routes.map((r) => pointAt(r.points, r.length));
   const starts = routes.map((r) => pointAt(r.points, 0));
-  const joinable = (r: TrafficRoute, p: Heading & { x: number; z: number }) => r.use !== "deliveries" && deepInMap(p.x, p.z);
+  // A living street's lane is a route of its own (G-1752).
+  const joinable = (r: TrafficRoute, p: Heading & { x: number; z: number }) => r.use !== "deliveries" && !livingLane(r) && deepInMap(p.x, p.z);
   const openEnd = routes.map((r, i) => joinable(r, ends[i]!));
   const openStart = routes.map((r, i) => joinable(r, starts[i]!));
   const pairs: { from: number; to: number; way: Way; d: number }[] = [];

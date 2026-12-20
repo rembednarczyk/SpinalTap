@@ -115,7 +115,9 @@ export const piecesOf = (c: LublinChunkData): KeyedPiece[] =>
     const oneway = st.oneway === true;
     const directed = oneway || DIRECTED_KINDS.has(st.kind) || st.name.startsWith("Rondo");
     // One-way pieces join only each other, end to start, never turned round.
-    return [{ key: `${st.name}|${use}|${c.district === "kanal" ? "kanal" : "city"}|${oneway ? "oneway" : "both"}`, name: st.name, kind: st.kind, use, directed, oneway, pts, half, lanes: st.lanes ?? 1, street }];
+    // A living street's pieces join only each other: a chain drives at its first piece's kind (G-1752).
+    const zone = st.kind === "living_street" ? "|living" : "";
+    return [{ key: `${st.name}|${use}|${c.district === "kanal" ? "kanal" : "city"}|${oneway ? "oneway" : "both"}${zone}`, name: st.name, kind: st.kind, use, directed, oneway, pts, half, lanes: st.lanes ?? 1, street }];
   });
 
 /** Where a piece lies on its joined line: the indices of the line's points standing for its first and last (first > last: turned round). */
