@@ -10,9 +10,10 @@ import { carAt, teleportPlayer } from "./helpers";
 
 /*
  * A car wedged by a wall and a parked car in one step (G-1750): the parked one is hit at no more than the car's
- * closing speed on it, the rest of the speed lost into the solids is a wall's. A car along the parked one's side
- * into the wall in front of both takes a wall's whole hit, and the parked one nothing, on either side of the 5 cm its
- * touch reaches (`TOUCH`).
+ * closing speed on it nor more than the speed lost into the solids, the rest of that speed a wall's. A car along the
+ * parked one's side into the wall in front of both takes the same hit as with no parked car by it, 2, 4 and 6 cm off
+ * its side. A car closing on the parked one 2 cm off it hits it, 6 cm off (past the 5 cm its touch reaches,
+ * `TOUCH`) does not.
  */
 type Car = Entity & { car: CarState };
 
@@ -90,6 +91,10 @@ describe("a car wedged by a wall and a parked car (G-1750)", () => {
     const into = touching({ x: 3, z: 10 }, 10.4, -R - 0.3);
     expect(into.out!.energy).toBeCloseTo(out!.energy, 6);
     expect(into.counted).toBeCloseTo(counted!, 9);
+    // Past the 5 cm its touch reaches: no crash into it, the whole a wall's.
+    const off = touching({ x: 3, z: 10 }, 10.4, 0.06);
+    expect(off.out).toBeNull();
+    expect(off.counted).toBeUndefined();
     // Closing below a hit's threshold: no crash into it, the whole a wall's.
     const brush = touching({ x: 2, z: 10 }, 10.2);
     expect(brush.out).toBeNull();
@@ -101,5 +106,11 @@ describe("a car wedged by a wall and a parked car (G-1750)", () => {
     const share = crashShares(m, m, 10);
     expect(out!.energy).toBeCloseTo(share.a, 6);
     expect(counted).toBeCloseTo(share.b / wreckEnergy("sedan"), 9);
+    // Less lost into the solids than its closing speed on it (into its back, grazing a wall by her side): hit at what
+    // was lost, no rest a wall's.
+    const graze = touching({ x: 10, z: 0 }, 6);
+    const lost = crashShares(m, m, 6);
+    expect(graze.out!.energy).toBeCloseTo(lost.a, 6);
+    expect(graze.counted).toBeCloseTo(lost.b / wreckEnergy("sedan"), 9);
   });
 });

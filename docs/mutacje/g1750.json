@@ -12,6 +12,10 @@
       "tekst": "const closing = -(hit.before.x * touched.out.x + hit.before.z * touched.out.z);", "zamiana": "const closing = hit.before.x * touched.out.x + hit.before.z * touched.out.z;", "oczekiwanie": "pada" },
     { "nazwa": "środek okręgu w obrysie bez kierunku", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
       "tekst": "const inside = along === 0 && across === 0;", "zamiana": "const inside = false;", "oczekiwanie": "pada" },
+    { "nazwa": "speed = closing (bez górnej strony min)", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const speed = Math.min(hit.wall, closing);", "zamiana": "const speed = closing;", "oczekiwanie": "pada" },
+    { "nazwa": "TOUCH 0.5", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const TOUCH = 0.05;", "zamiana": "const TOUCH = 0.5;", "oczekiwanie": "pada" },
     { "nazwa": "TOUCH 0.01", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
       "tekst": "const TOUCH = 0.05;", "zamiana": "const TOUCH = 0.01;", "oczekiwanie": "pada" }
   ]
