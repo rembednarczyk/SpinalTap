@@ -140,8 +140,8 @@ describe("her car into a car with a driver of the street (ADR-0130 stage 6)", ()
 });
 
 describe("her car wrecking a patrol car of Tessen's (ADR-0130 stage 6)", () => {
-  it("rammed: policeAssault as before, no vandalism; the crash that wrecks it costs Tessen 5, and once", () => {
-    const { car, vehicle, reports, go, tessenLost } = crash({ her: 30, theirs: 0, patrol: true, damage: 0.99, watched: false });
+  it("rammed before a guard of Tessen: policeAssault as before, no vandalism; the crash that wrecks it costs Tessen 5, and once", () => {
+    const { car, vehicle, reports, go, tessenLost } = crash({ her: 30, theirs: 0, patrol: true, damage: 0.99 });
     expect(reports.map((c) => c.crime)).toEqual(["policeAssault"]);
     expect(vehicle.vehicle.damage).toBe(1);
     expect(tessenLost()).toBe(-POLICE_CAR_WRECKED_COST);
