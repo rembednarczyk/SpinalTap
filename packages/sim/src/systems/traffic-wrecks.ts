@@ -1,6 +1,7 @@
 import type { EntityId } from "@seki/core";
 import { onRoad } from "../content/lublin/roads";
 import type { Entity, VehicleState } from "../world/components";
+import { safeSpeed } from "./traffic-headway";
 
 /*
  * The traffic behind a wreck standing on its lane (ADR-0130 §3, the user's decision 2 of 18.12: "it stands, they go
@@ -114,7 +115,8 @@ export const wreckInWay = (self: Vehicle, o: Vehicle, pose: Pose, reach: number,
   if (at.fwd <= -(st.half.l + w.l + rules.follow) || at.fwd > reach + w.l || Math.abs(at.lat) > clear + rules.margin) return false;
   if (at.fwd > 0 && Math.abs(at.lat) <= st.half.w + w.w + rules.margin) {
     const gap = at.fwd - st.half.l - w.l;
-    const allowed = gap <= rules.follow ? 0 : Math.sqrt(2 * rules.brake * (gap - rules.follow));
+    // A wreck stands: kept behind as anything standing, its stopping way and its reaction's way (ADR-0133 point 3).
+    const allowed = safeSpeed(gap, 0, rules.follow, rules.brake);
     if (allowed < out.allowed) [out.allowed, out.player] = [allowed, at.lat];
   }
   out.beside ??= at.lat;

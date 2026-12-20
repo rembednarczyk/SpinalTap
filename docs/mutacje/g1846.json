@@ -1,0 +1,103 @@
+{
+ "opis": "G-1846: projektor kina przed Centrum Kultury tylko w czasie seansu (19-24 w dni kina), a w nim inne miejsca programu co najmniej CLEAR 1,5 m od wózka",
+ "testy": [
+  "packages/engine/test/ck-stage-projector.test.ts",
+  "packages/engine/test/ck-stage.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "1 projektor zawsze w mieście (stan sprzed poprawki)",
+   "plik": "packages/engine/src/renderer/ck-stage/ck-stage-view.ts",
+   "tekst": "    this.projector.setEnabled(film);\n",
+   "zamiana": "    this.projector.setEnabled(city);\n"
+  },
+  {
+   "nazwa": "2 projektor zawsze, także poza miastem",
+   "plik": "packages/engine/src/renderer/ck-stage/ck-stage-view.ts",
+   "tekst": "    this.projector.setEnabled(film);\n",
+   "zamiana": "    this.projector.setEnabled(true);\n"
+  },
+  {
+   "nazwa": "3 projektor nigdy",
+   "plik": "packages/engine/src/renderer/ck-stage/ck-stage-view.ts",
+   "tekst": "    this.projector.setEnabled(film);\n",
+   "zamiana": "    this.projector.setEnabled(false);\n"
+  },
+  {
+   "nazwa": "4a koniec popołudnia 19 x0,5 (10)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "afternoon: [12, 19]",
+   "zamiana": "afternoon: [12, 10]"
+  },
+  {
+   "nazwa": "4b koniec popołudnia 19 x3 (57)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "afternoon: [12, 19]",
+   "zamiana": "afternoon: [12, 57]"
+  },
+  {
+   "nazwa": "5a początek wieczoru 19 x0,5 (10): równoważna, rano i popołudnie sprawdzane wcześniej",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "evening: [19, 24]",
+   "zamiana": "evening: [10, 24]",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "5b początek wieczoru 19 x3 (57)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "evening: [19, 24]",
+   "zamiana": "evening: [57, 24]"
+  },
+  {
+   "nazwa": "5c koniec wieczoru 24 x0,5 (12)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "evening: [19, 24]",
+   "zamiana": "evening: [19, 12]"
+  },
+  {
+   "nazwa": "5d koniec wieczoru 24 x3 (72): równoważna, godzina doby jest mniejsza od 24",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "evening: [19, 24]",
+   "zamiana": "evening: [19, 72]",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "6a leżak ck-cinema-1 1,40 m od wózka: poniżej CLEAR",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "[-143.1, -184.1],",
+   "zamiana": "[-143.19, -183.08],",
+   "testy": ["packages/engine/test/ck-stage-projector.test.ts"]
+  },
+  {
+   "nazwa": "6b leżak ck-cinema-1 1,55 m od wózka: tuż ponad CLEAR",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "[-143.1, -184.1],",
+   "zamiana": "[-143.17, -183.23],",
+   "testy": ["packages/engine/test/ck-stage-projector.test.ts"],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "6c leżak ck-cinema-1 x3 (7,26 m od wózka)",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "[-143.1, -184.1],",
+   "zamiana": "[-142.69, -188.92],",
+   "testy": ["packages/engine/test/ck-stage-projector.test.ts"],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "7a grajek z boku 1,45 m od wózka: zgłoszenie dalej odtworzone",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "artist(\"ck-busker-side\", -144, -183, \"perform_music\")",
+   "zamiana": "artist(\"ck-busker-side\", -143.98, -182.97, \"perform_music\")",
+   "testy": ["packages/engine/test/ck-stage-projector.test.ts"],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "7b grajek z boku 1,55 m od wózka: tuż ponad CLEAR, odtworzenie pada",
+   "plik": "packages/sim/src/content/ck-stage.ts",
+   "tekst": "artist(\"ck-busker-side\", -144, -183, \"perform_music\")",
+   "zamiana": "artist(\"ck-busker-side\", -144.03, -183.06, \"perform_music\")",
+   "testy": ["packages/engine/test/ck-stage-projector.test.ts"]
+  }
+ ]
+}
