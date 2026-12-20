@@ -388,6 +388,8 @@ export const createVehicleSystem = (): System => {
       const cars = [...ctx.world.with("car").entities].sort((a, b) => a.id - b.id) as Car[];
       // Car into car, from where they stood (ADR-0116 §3 pkt 11, stage 6e): before they drive, the walls the last word.
       const pairs = collideCars(cars);
+      // Her car as the step began: she may get out of it in its turn (`endAct`), its crash still hers.
+      const hers = ctx.session.driving;
       for (const e of cars) {
         const mine = e.id === ctx.session.driving;
         // Her assists while she drives it; a car left standing keeps all of them.
@@ -425,7 +427,7 @@ export const createVehicleSystem = (): System => {
         const other = byCar ? pair.other : traffic.speed >= wall ? traffic.other : (parked?.other ?? null);
         // Hers into another car with physics: that car struck as a vehicle of the traffic, before her hit (ADR-0130 §5).
         if (mine) struckPair(ctx, pairs, e.id, TAP_SPEED);
-        const heard = byCar && heardAsHers(pairs, e.id, ctx.session.driving);
+        const heard = byCar && heardAsHers(pairs, e.id, hers);
         if (speed > TAP_SPEED && !heard) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other, energy, at: { ...e.position } });
         if (speed > HIT_SPEED) {
           wake(e.car);

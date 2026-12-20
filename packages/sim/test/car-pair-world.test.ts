@@ -1,9 +1,10 @@
-import { type DomainEvents, type SaveSnapshot, bodySpec, hm } from "@seki/core";
+import { CRASH_SPEC, type DomainEvents, type SaveSnapshot, bodySpec, crashShares, hm } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { patrolBeats } from "../src/world/police-patrol";
 import { lanePose } from "../src/world/traffic";
+import { startAct } from "../src/world/vehicle/car-act";
 import type { CarState } from "../src/world/vehicle/state";
 import { placeEntity } from "../src/world/vehicle/world-car";
 import { carAt, collect, teleportPlayer } from "./helpers";
@@ -76,6 +77,37 @@ describe("car into car in the world (ADR-0116 stage 6e, step 0)", () => {
   it("one sound (ADR-0130 §5): the car she left struck, first, though its id is past hers", () => {
     const s = scene(10, -0.02);
     s.sim.step();
+    expect(s.hits.map((h) => [h.vehicleId, h.struck ?? false])).toEqual([
+      [s.left.id, true],
+      [s.hers.id, false],
+    ]);
+    // Each its share of the crash at 10 m/s, as a car of the traffic's (`crashShares`, `world-car.ts`): 16875 J a sedan.
+    const share = crashShares(CRASH_SPEC.sedan.mass, CRASH_SPEC.sedan.mass, 10);
+    expect(share.b).toBeCloseTo(16875, 0);
+    for (const h of s.hits) expect(h.energy).toBeCloseTo(share.b, -1);
+  });
+
+  it("three cars: one at 15 m/s into her tail as she (10 m/s) hits the standing one; each crash heard once", () => {
+    const s = scene(10, -0.02);
+    const p = lanePose(GRAFA, 200, 0);
+    // Its id before hers: its pair first, her pushed on into the standing one, that crash her hardest.
+    const back = sedanAt(s.sim, 9_990_000, 200 - 2 * bodySpec("sedan").half.z + 0.02);
+    back.car.pos = { ...back.car.pos, y: s.hers.car.pos.y };
+    back.car.vel = { x: Math.sin(p.yaw) * 15, y: 0, z: Math.cos(p.yaw) * 15 };
+    s.sim.step();
+    // The one behind hit her, but she hit the standing one harder: its own hit kept (not lost as hers), the standing one struck.
+    expect(s.hits.map((h) => [h.vehicleId, h.other, h.struck ?? false])).toEqual([
+      [back.id, s.hers.id, false],
+      [s.left.id, s.hers.id, true],
+      [s.hers.id, s.left.id, false],
+    ]);
+  });
+
+  it("she gets out in the step of the crash: the car she left struck once, not its own hit too", () => {
+    const s = scene(10, -0.02);
+    s.sim.session.carAct = { ...startAct("exit"), t: 1e6 };
+    s.sim.step();
+    expect(s.sim.session.driving).toBeNull();
     expect(s.hits.map((h) => [h.vehicleId, h.struck ?? false])).toEqual([
       [s.left.id, true],
       [s.hers.id, false],
