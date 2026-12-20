@@ -5392,8 +5392,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1784 Kontrola fill-removed-on-green: 293 klucze długu (trawniki przecięte gołym paskiem)
 - Ważność: S4 · Zasięg: szeroki
 - Opis: Nowa kontrola skanu z G-1743 (goła próbka na zieleni z ortofoto w szczelinie do 3 m między dwoma trawnikami mapy) przyjęta na main z 297 kluczami (1544 próbki), po poprawce G-1743 zostaje 293; najwięcej w stare-miasto-1-1. Przyczyny inne niż brzeg strefy miejsca: pas krawężnika, inne cięcia reguły. Do triage po grupach jak G-1753..G-1763.
-- Status: zgłoszone (20.12)
+- Status: częściowo (20.12, rozbity na G-1796, G-1797, G-1798); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: tools/osm-import
+- Triage 20.12 (glitch-hunter, 293 klucze, 1485 próbek, main 344d8722): wszystkie grupy to błąd mapy, bez fałszywych trafień: G-1796 rysy (137), G-1797 kliny krawężnika (42), G-1798 pasy i kieszenie (114). Najwięcej kluczy niecala-1-2 (22) i nabrzeze-1-0 (20). Dane: $S/g1784-dom.json, g1784-feat3.json.
 
 ### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
 - Ważność: S4 · Zasięg: lokalny
@@ -5461,6 +5462,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Szeligowskiego w174002742: BDOT10k 7 m, ortofoto ok. 10 m (lanes=3, tablica 11 m), ok. 2,5 m wschodniego asfaltu jest w grze chodnikiem (-100,5..-98 przy z 775), sprawdzone na zdjęciu. Spokojna: BDOT 10,1 m a ortofoto 6 m, niesprawdzona. Weryfikacja przekrojów i decyzja źródła. Kurator G-1785.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: tools/osm-import
+
+### G-1796 Rysy do 0,6 m gołego terenu między dwoma kawałkami trawnika
+- Ważność: S4 · Zasięg: szeroki (podzamcze, nabrzeże, Niecała)
+- Opis: Grupa z triage G-1784, 137 kluczy fill-removed-on-green (A1 ≤0,3 m: 92, A2 0,3–0,6 m: 45). cutByPieces (bare-cover.ts ok. 301) i uproszczenie FILL.simplify 0,1 m zostawiają szczelinę 0,05–0,6 m między kawałkami trawy (schodki na ukośnych brzegach). Przykłady: krakowskie-0-0 -160,-210; krakowskie-2-1 330,110; stare-miasto-1-1 710,40. Naprawa: dociąganie brzegów jak snapLawns (FILL.lawnSnap 1 m) także dla pary trawnik–trawnik, przeliczenie ground-plan. Plany 2D: $S/g1784-grp-A2.png, g1784-mont-*.png.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1797 Gołe kliny na końcach trawników w paśmie krawężnika
+- Ważność: S4 · Zasięg: średni (Niecała 17, nabrzeże 7)
+- Opis: Grupa z triage G-1784, 42 klucze. keepKerbs (bare-kerbs.ts:208, bare-cover.ts:452, FILL.kerbBand) zdejmuje wypełnienie za gołym krawężnikiem i zostawia trójkąty zieleni bez trawy przy jezdni ≤5 m. Przykłady: krakowskie-2-0 320,-240; niecala-1-2 20,650; stare-miasto-1-1 720,120. Naprawa: cięcie wzdłuż krawędzi pasma albo doklejenie klina do sąsiedniego trawnika; ryzyko kontroli kerb-strip-bare. Plan: $S/g1784-grp-B.png.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1798 Wąskie pasy i kieszenie zieleni między trawnikami odrzucane przez dropLoose
+- Ważność: S4 · Zasięg: szeroki (podzamcze 34, podwale 22, Niecała 22)
+- Opis: Grupa z triage G-1784, 114 kluczy (C1 kieszenie i pasy 105, C2 przy chodniku lub schodach 6, C3 przy ścianie 3). dropLoose (bare-cover.ts:451, FILL.looseWidth 6, looseArea 20) odrzuca region zieleni węższy niż 6 m albo mniejszy niż 20 m², choć to szczelina ≤3 m między trawnikami mapy, a ortofoto pokazuje trawę; lawnStrips (bare-strips.ts:105) łata tylko pasy przy chodniku i jezdni. Przykłady: krakowskie-0-0 -150,-160; podzamcze-1-1 870,530; podwale-0-1 830,40. Naprawa: lawnStrips o przypadek trawnik–trawnik ≤3 m z zielenią po obu stronach (zdejmie też część A2). Plany: $S/g1784-grp-pocket.png, g1784-grp-walk.png.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
