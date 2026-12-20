@@ -5,7 +5,7 @@ import type { ToonMaterials } from "../../npr/toon-material";
 import { sinkToMesh } from "../dressing";
 import { MeshSink } from "../mesh-sink";
 import { CkStageState } from "./ck-stage-lights";
-import { FILM_KIND, onLounger, planFilm, planStageProps } from "./ck-stage-plan";
+import { FILM_KIND, onLounger, planFilm, planLoungers, planProjector } from "./ck-stage-plan";
 
 const VERTEX = /* glsl */ `
 precision highp float;
@@ -49,25 +49,29 @@ void main(void) {
 export const BUILD_REACH = 200;
 
 /**
- * The square before Centrum Kultury in the picture (ADR-0111 stage 3a): its loungers and projector (one mesh of the
- * dressing's material), the film's beam and picture (one additive mesh, on only while the film is on) and the lights
- * of `CkStageState`. The app feeds what is on (`set`) from the simulation's programme each frame.
+ * The square before Centrum Kultury in the picture (ADR-0111 stage 3a): its projector and its loungers (two meshes of the
+ * dressing's material, the loungers out only while the film is on, G-1830), the film's beam and picture (one additive
+ * mesh, on only while the film is on) and the lights of `CkStageState`. The app feeds what is on (`set`) from the simulation's programme each frame.
  */
 export class CkStageView {
   private readonly state: CkStageState;
   private props: Mesh | null = null;
+  private loungers: Mesh | null = null;
+  /** Whether the loungers were out last frame. */
+  private out = false;
   private film: Mesh | null = null;
   private filmMaterial: ShaderMaterial | null = null;
   private time = 0;
 
   /**
-   * The scene and the materials asked for when first needed: the renderer makes this view before them. `built` runs once
-   * the loungers are made: who sat down near them before has its seat looked at again (no stool on a lounger).
+   * The scene and the materials asked for when first needed: the renderer makes this view before them. `onLoungersOut`
+   * runs each time the loungers come out (made with the film on, or the film starting): who sat down near them before has
+   * its seat looked at again (no stool on a lounger).
    */
   constructor(
     private readonly scene: () => Scene,
     private readonly materials: () => ToonMaterials,
-    private readonly built: () => void = () => {},
+    private readonly onLoungersOut: () => void = () => {},
   ) {
     this.state = new CkStageState({ addLight: (k, l) => materials().addLight(k, l), removeLight: (k) => materials().removeLight(k) });
   }
@@ -81,9 +85,9 @@ export class CkStageView {
     this.state.setDaylight(day);
   }
 
-  /** Whether one sitting down at (x, z) sits on a lounger of the square: it brings no stool of its own then. */
+  /** Whether one sitting down at (x, z) sits on a lounger of the square (made, the film on): it brings no stool of its own then. */
   seatAt(x: number, z: number): boolean {
-    return this.props !== null && onLounger(x, z);
+    return this.loungers !== null && this.state.look.film && onLounger(x, z);
   }
 
   /**
@@ -96,6 +100,9 @@ export class CkStageView {
     this.props.setEnabled(city);
     const film = city && this.state.look.film;
     this.film?.setEnabled(film);
+    this.loungers?.setEnabled(film);
+    if (film && !this.out) this.onLoungersOut();
+    this.out = film;
     if (film && this.filmMaterial) {
       this.time += dt;
       this.filmMaterial.setFloat("time", this.time);
@@ -105,10 +112,15 @@ export class CkStageView {
 
   private build(): void {
     const props = new MeshSink();
-    planStageProps(props);
+    planProjector(props);
     const scene = this.scene();
     this.props = sinkToMesh(scene, "ck-stage-props", props);
     this.props.material = this.materials().get("dressing");
+    const loungers = new MeshSink();
+    planLoungers(loungers);
+    this.loungers = sinkToMesh(scene, "ck-stage-loungers", loungers);
+    this.loungers.material = this.materials().get("dressing");
+    this.loungers.setEnabled(false);
     const film = new MeshSink();
     planFilm(film);
     const mesh = sinkToMesh(scene, "ck-stage-film", film, true);
@@ -126,11 +138,10 @@ export class CkStageView {
     mesh.setEnabled(false);
     this.film = mesh;
     this.filmMaterial = m;
-    this.built();
   }
 
   /** What the square shows now and the lights registered (tests, debug). */
-  get debug(): { readonly film: boolean; readonly stageLight: boolean; readonly lights: readonly string[]; readonly built: boolean } {
-    return { ...this.state.look, lights: this.state.lightsOn, built: this.props !== null };
+  get debug(): { readonly film: boolean; readonly stageLight: boolean; readonly lights: readonly string[]; readonly built: boolean; readonly loungers: boolean } {
+    return { ...this.state.look, lights: this.state.lightsOn, built: this.props !== null, loungers: this.out };
   }
 }
