@@ -44,8 +44,9 @@ describe("the users of a constant by name", () => {
       ["packages/x/src/f.ts", 'import * as a from "./a";\nexport const f = a.OTHER;\n'],
       ["packages/x/test/g.test.ts", 'import { LIMIT } from "../src";\n'],
       ["packages/y/src/h.ts", 'import { LIMIT } from "./a";\n'],
+      ["packages/x/src/i.ts", 'export function i() {\n  return 1\n}\nimport def, { LIMIT } from "./a";\n'],
     ]);
-    expect(constantUsers(sources, LIMIT)).toEqual(["packages/x/src/b.ts", "packages/x/src/d.ts", "packages/x/src/e.ts", "packages/x/test/g.test.ts"]);
+    expect(constantUsers(sources, LIMIT)).toEqual(["packages/x/src/b.ts", "packages/x/src/d.ts", "packages/x/src/e.ts", "packages/x/src/i.ts", "packages/x/test/g.test.ts"]);
   });
 
   it("runs the test of a file that uses the constant when the walk from its file stops before it (the real port)", () => {

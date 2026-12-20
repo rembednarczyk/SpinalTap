@@ -17,8 +17,9 @@ export interface Constant {
   readonly name: string;
 }
 
-// `import|export [type] <clause> from "<spec>"`, the clause over lines too.
-const STATEMENT = /^\s*(import|export)\s+(?:type\s+)?([^;]*?)\s+from\s*["']([^"']+)["']/gm;
+// `import|export [type] <clause> from "<spec>"`, the clause `*`, `* as ns`, `{ … }` (over lines too),
+// `name` or `name, { … }`: a statement without `;` before a later import is not read as one.
+const STATEMENT = /^\s*(import|export)\s+(?:type\s+)?(\*(?:\s+as\s+[\w$]+)?|\{[^}]*\}|[\w$]+(?:\s*,\s*(?:\{[^}]*\}|\*\s+as\s+[\w$]+))?)\s*from\s*["']([^"']+)["']/gm;
 
 const names = (clause: string, name: string): boolean => new RegExp(`(^|[^A-Za-z0-9_$])${name}($|[^A-Za-z0-9_$])`).test(clause);
 
