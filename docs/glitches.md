@@ -5515,7 +5515,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1809 rammedCars i shotCars liczą się po id: patrol wracający z rozkładu nie daje drugiego policeAssault
 - Ważność: S4 · Zasięg: pościg, patrol po powrocie z rozkładu
 - Opis: Ten sam rodzaj błędu co G-1788: zbiory rammedCars i shotCars trzymają id auta, a patrol wraca z rozkładu z tym samym id i cały. Taranowanie albo ostrzał takiego patrolu nie daje drugiego policeAssault. Znalazł autor poprawki G-1787/G-1788 (20.12). ADR-0130 „Ryzyka” opisuje stary klucz po id (Architekt).
-- Status: w naprawie (20.12, worktree-agent-a5fe2e781805e7c7a 9cc68060, do weryfikacji); wcześniej: zgłoszone
+- Status: w PR (#1943, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, worktree-agent-a5fe2e781805e7c7a 9cc68060, do weryfikacji); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - 20.12: ADR-0130 linie 62 i 109 dalej opisują klucz po id dla aut ruchu; po #1941 do poprawy przez Architekta.
 - 20.12: do Architekta po scaleniu: ADR-0130 linie 18, 62, 81, 109 i ADR-0116 linie 626, 968 opisują klucz po id; reguła teraz: raz na pojawienie się auta.
@@ -5523,7 +5523,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1810 Cywilne auto rozbite na wrak serią uderzeń poniżej RAM_SPEED nie daje wandalizmu
 - Ważność: S4 · Zasięg: wandalizm aut ruchu
 - Opis: Odpowiednik G-1787 dla aut cywilnych: wandalizm auta ruchu liczy się tylko z uderzenia powyżej RAM_SPEED (4 m/s), a auto dostaje uszkodzenia od HIT_SPEED (2,5 m/s). Seria słabszych uderzeń rozbija auto bez czynu. Do oceny, czy to zamierzone. Znalazł weryfikator G-1787 (20.12).
-- Status: w naprawie (20.12, razem z G-1809); wcześniej: zgłoszone
+- Status: w PR (#1943, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, razem z G-1809); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1811 G-024 wraca po strefach zamieszkania: Staszica przy końcu Świętoduskiej
@@ -5549,6 +5549,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przy G-1809 --auto-progi przepuścił mutacje RAM_SPEED ×0,5 i ×3, bo dobór testów powiązanych nie wziął crash-deeds.test.ts ani police-ram-floor.test.ts, które próg sprawdzają. Z ręcznym plikiem mutacji obie wersje padają. Fałszywa zieleń automatu progów: autor może uznać próg za niesprawdzony z jednej strony albo za sprawdzony, gdy nie jest.
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-1815 Patrol trafiony, potem leaveBeat: drugi strzał nie daje policeAssault
+- Ważność: S4 · Zasięg: ostrzał patrolu, który schodzi z rewiru
+- Opis: leaveBeat (packages/sim/src/systems/police-answer.ts:106) zdejmuje trafiony patrol poza jej wzrokiem i w tym samym kroku wprowadza go jako jednostkę w innym miejscu. keepShotCars (po G-1809) traktuje to jako to samo auto, więc drugi strzał nie daje czynu; komentarz w kodzie mówi „where it drove”. Tak samo na main. Do decyzji, czy to to samo pojawienie się auta. Znalazł weryfikator G-1809 (20.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
