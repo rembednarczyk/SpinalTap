@@ -1,6 +1,7 @@
 import type { Pt } from "./lublin/roads";
 import { type TrafficRoute, pointAt, routeLoops } from "./traffic-lane";
 import { bezier, onCarriageway, tightest } from "./traffic-junctions";
+import { turnsBack } from "./lublin/road-chains";
 import { LINK_SPEED, type LaneEdge, type LanePoint, drivable } from "./lane-graph";
 
 /*
@@ -122,15 +123,27 @@ const linkArc = (a: TrafficRoute, s: number, b: TrafficRoute, t: number, pairs =
 
 type Link = { readonly from: LanePoint; readonly to: LanePoint; readonly arc: Pt[] };
 
+type Heading = { readonly tx: number; readonly tz: number };
+
+/**
+ * Does route `a`, heading `ta`, turn into route `b`, heading `tb`, where the two meet (`ends`: at `a`'s end or `b`'s start)?
+ * Not side by side mid-route, not back the way it came (`OPPOSITE_COS`), and into its own street no sharper than its
+ * chain and the traffic's lanes go on (`turnsBack`, 100 degrees): sharper is a U-turn into the other carriageway where
+ * a one-way pair's two meet (G-1807).
+ */
+export const turnsInto = (a: Pick<TrafficRoute, "street">, ta: Heading, b: Pick<TrafficRoute, "street">, tb: Heading, ends: boolean): boolean => {
+  const dot = ta.tx * tb.tx + ta.tz * tb.tz;
+  if (dot < OPPOSITE_COS || (dot > STRAIGHT_COS && !ends)) return false;
+  return a.street !== b.street || !turnsBack(ta.tx, ta.tz, tb.tx, tb.tz);
+};
+
 /** The links from route `ia` into route `ib` where they meet: turning (not side by side, not back), or a lane's end into a start. */
 const linksBetween = (routes: readonly TrafficRoute[], ia: number, ib: number, samples: (i: number) => Samples): Link[] => {
   const [a, b] = [routes[ia]!, routes[ib]!];
   const out: Link[] = [];
   for (const m of meetings(a, b, samples(ia), samples(ib))) {
     const [ta, tb] = [pointAt(a.points, m.s), pointAt(b.points, m.t)];
-    const dot = ta.tx * tb.tx + ta.tz * tb.tz;
-    const ends = m.s >= a.length - SAMPLE || m.t <= SAMPLE;
-    if (dot < OPPOSITE_COS || (dot > STRAIGHT_COS && !ends)) continue;
+    if (!turnsInto(a, ta, b, tb, m.s >= a.length - SAMPLE || m.t <= SAMPLE)) continue;
     const arc = linkArc(a, m.s, b, m.t) ?? (m.d > MEET && m.t <= SAMPLE ? linkArc(a, m.s, b, m.t, ACROSS_PAIRS) : null);
     if (arc) out.push({ from: { route: ia, s: arc.s }, to: { route: ib, s: arc.t }, arc: arc.arc });
   }
