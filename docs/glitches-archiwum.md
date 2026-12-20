@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1831 Testy skanu glitchy i bank-between ponad 75% limitu czasu na wolnym shardzie
+- Ważność: S2 · Zasięg: CI, bramka Unit test time; blokuje PR-y niezwiązane ze skanem
+- Opis: PR #1942 (tylko engine/tail-lights) dwa razy czerwony na Unit test time (run 50641064003, próby 1 i 2): glitch-scan.test.ts walker-on-car-lane 15,9-17,6 s w tempie main (80-88% z 20 s), prop-in-cornice 76%, vehicle-closeup-off-body 75%, vehicle-skin-remnant 77%, sim bank-between.test.ts 79%. Testy nie zależą od zmiany PR-a; potrzebny profil i skrócenie (ADR-0083), nie wyższy limit ani wyjątek bez powodu.
+- Status: naprawione (20.12, 1957 scalony); wcześniej: w PR #1957; wcześniej: potwierdzone
+- Pakiet właściciela: tools
+
 ### G-1827 Zderzenia radiowozów daleko od graczki grają dźwięk uderzenia
 - Ważność: S3 · Zasięg: dźwięk
 - Opis: Listener VehicleHit w packages/app/src/presenters/world.ts nie filtruje zdarzeń bez jej auta; zderzenie dwóch radiowozów poza zasięgiem słychać jak jej uderzenie. Znalezisko weryfikatora PIT (20.12).
