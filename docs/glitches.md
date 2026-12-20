@@ -5514,7 +5514,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - 20.12: #1942 czerwony dwa razy na Unit test time przez idle-hands-model (G-1154), start-city (ADR-0115 B1) i police-chase seed 3 (15,0 s w tempie main, ponad 75%). Naprawa G-1816 obejmuje też te trzy; potem main do #1942.
 
-### G-1817 Skręt Al. Tysiąclecia w Al. Unii (1051; 281) ucięty na ROUTE_VEHICLES_MAX po imporcie Zamojskiej
+### G-1821 Skręt Al. Tysiąclecia w Al. Unii (1051; 281) ucięty na ROUTE_VEHICLES_MAX po imporcie Zamojskiej
 - Ważność: S3 · Zasięg: jedno skrzyżowanie i 2 ślepe pasy w podzamcze-2-0 na gałęzi lublin-wschod
 - Opis: Po imporcie komórek Zamojskiej (gałąź lublin-wschod @ 390aa46e) traffic-junctions pada: skręt przy (1051; 281) jest odcinany limitem ROUTE_VEHICLES_MAX; z tej samej przyczyny 2 lane-dead-end w podzamcze-2-0 trafiły do bazy skanu. Zgłoszenie agenta Lublina 20.12.
 - Status: odłożone (20.12, rozrost Lublina wstrzymany)
@@ -5534,7 +5534,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-1820 Cztery testy czerwone po imporcie Zamojskiej (lane-planner, tile-registry-parked, tile-registry-scenes, traffic-junctions)
 - Ważność: S3 · Zasięg: gałąź lublin-wschod, poza bramkami
-- Opis: lane-planner: inne pasy po przejeździe metrem; tile-registry-parked: kafel 2_-2 czyta zamojska-1-1, 3_-3 czyta bernardynska-1-0; tile-registry-scenes: 9,9 przy progu 6; traffic-junctions jak we wpisie o skręcie Al. Tysiąclecia. Do naprawy przed PR-em gałęzi lublin-wschod @ 390aa46e.
+- Opis: lane-planner: inne pasy po przejeździe metrem; tile-registry-parked: kafel 2_-2 czyta zamojska-1-1, 3_-3 czyta bernardynska-1-0; tile-registry-scenes: 9,9 przy progu 6; traffic-junctions jak G-1821. Do naprawy przed PR-em gałęzi lublin-wschod @ 390aa46e.
 - Status: odłożone (20.12, rozrost Lublina wstrzymany)
 - Pakiet właściciela: packages/sim
 
