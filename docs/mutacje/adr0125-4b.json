@@ -218,11 +218,11 @@
       ]
     },
     {
-      "nazwa": "SAVE_SCHEMA_VERSION x3 wersja nie próg",
+      "nazwa": "SAVE_SCHEMA_VERSION x3 zapis",
       "plik": "packages/core/src/save/save-snapshot.ts",
       "tekst": "export const SAVE_SCHEMA_VERSION = 69;",
       "zamiana": "export const SAVE_SCHEMA_VERSION = 207;",
-      "oczekiwanie": "przechodzi",
+      "oczekiwanie": "pada",
       "testy": [
         "packages/persistence/test/melee-moves-save.test.ts"
       ]
