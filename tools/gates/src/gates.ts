@@ -144,22 +144,15 @@ const closeGate = (g: GateState, s: RunState, root: string, keepDist: boolean, c
   }
 };
 
-/** Runs one gate into its log and fills its state. */
-const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): void => {
-  const { cmd, args, fd } = openGate(g, s, root, keepDist);
-  let code: number;
-  try {
-    code = spawnSync(cmd, args, { cwd: root, env: gateEnv(process.env), stdio: ["ignore", fd, fd] }).status ?? 1;
-  } finally {
-    closeSync(fd);
-  }
-  closeGate(g, s, root, keepDist, code);
-};
-
-/** Starts a gate beside the others (`BESIDE`); the promise ends with it, its state written. */
-const startBeside = (g: GateState, s: RunState, root: string, keepDist: boolean): Promise<void> => {
+/**
+ * Runs one gate into its log; the promise ends with it, its state filled and written. Not
+ * `spawnSync`: a gate started beside (`BESIDE`) ends while another runs, and its time and state
+ * are taken when it ends, not when the event loop is free again at the end of the run.
+ */
+const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): Promise<void> => {
   g.status = "running";
   g.startedAt = Date.now();
+  writeState(s);
   const { cmd, args, fd } = openGate(g, s, root, keepDist);
   return new Promise((done) => {
     const end = (code: number): void => {
@@ -180,16 +173,9 @@ const runAll = async (o: Options, root: string): Promise<void> => {
   mkdirSync(out, { recursive: true });
   clearOut(out);
   const s = initialState(o, out, pkgs);
-  const beside = s.gates.filter((g) => g.status === "pending" && BESIDE.includes(g.name)).map((g) => startBeside(g, s, root, o.keepDist));
   writeState(s);
-  for (const g of s.gates) {
-    if (g.status !== "pending") continue;
-    g.status = "running";
-    g.startedAt = Date.now();
-    writeState(s);
-    runGate(g, s, root, o.keepDist);
-    writeState(s);
-  }
+  const beside = s.gates.filter((g) => g.status === "pending" && BESIDE.includes(g.name)).map((g) => runGate(g, s, root, o.keepDist));
+  for (const g of s.gates) if (g.status === "pending") await runGate(g, s, root, o.keepDist);
   await Promise.all(beside);
   s.done = true;
   s.finishedAt = Date.now();
