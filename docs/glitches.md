@@ -5522,7 +5522,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1822 rej.py g-new liczy numer tylko z rejestru bieżącej gałęzi, nie z gałęzi otwartych PR-ów
 - Ważność: S3 · Zasięg: każdy nowy glitch, gdy inna sesja albo PR dopisuje wpisy
 - Opis: next_number bierze najwyższy G z docs/glitches.md i archiwum w bieżącym katalogu. 20.12 dało to dwa zdublowane numery: G-1544 w #1944 (inna sesja) i G-1817 w rejestrze orkiestratora, nadany chwilę po tym, jak #1944 dostał G-1817 (poprawione na G-1821). Kierunek: przy g-new i t-new uwzględnić też najwyższy numer z gałęzi origin/* (git grep po ### G-NNN), test z gałęzią z wyższym numerem; strażnik w after-merge albo round: ten sam numer w dwóch gałęziach.
-- Status: w naprawie (20.12, gałąź fix/g1822-numer-z-galezi gotowa, PR gdy zwolni się miejsce); wcześniej: zgłoszone
+- Status: w PR #1950; wcześniej: w naprawie (20.12, gałąź fix/g1822-numer-z-galezi gotowa, PR gdy zwolni się miejsce); wcześniej: zgłoszone
 - Pakiet właściciela: tools/rejestry
 
 ### G-1823 Auto po włamaniu stoi na biegu wstecznym, na postoju świeci lampa cofania
