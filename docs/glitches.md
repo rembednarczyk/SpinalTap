@@ -5556,6 +5556,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (mapcity)
 
+### G-1825 Kierunkowskaz auta graczki: zmiana pasa poniżej 20 km/h gasi sygnał, prawy po rondzie w lewo nie gaśnie
+- Ważność: S4 · Zasięg: auto graczki, jazda z klawiatury bardzo wolno i krążenie po rondzie z przeciwnym sygnałem
+- Opis: Weryfikacja ADR-0134 E4 (20.12, sonda driveCar z HandSignal): (a) przy ≤20 km/h zmiana pasa z klawiatury na 3,5–4,5 m obraca kurs o 37–45°, ponad CANCEL_TURN 0,6 rad, i gasi sygnał w połowie manewru; (b) prawy włączony w trakcie krążenia w lewo nie gaśnie po zjeździe z ronda, a po ponad 326° krążenia gaśnie od razu (kąt przez ±π). Kierunek: próg kursu zależny od prędkości albo uzbrojenie tylko skrętem w stronę sygnału. Przy okazji spec e2e own-car-lamps nie sprawdza, że cofanie jest wyłączone przed hamowaniem.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
