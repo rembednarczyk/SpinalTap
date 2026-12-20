@@ -138,6 +138,9 @@ Stałe decyzje użytkownika o sposobie pracy zespołu agentów i o produkcie. Cz
 - **Pasy ruchu z OSM (26.11 wieczorem):** odpowiedź użytkownika „z OSM”: liczba pasów ulicy jednokierunkowej z tagu `lanes`, bez tagu jeden pas (konwencja OSM), szerokość tylko ogranicza (ADR-0105). Powód: z równą szerokością z BDOT10k Peowiaków dostawała dwa pasy, a prawy wchodził w pas postojowy.
 - **Gra przed grafem ulic (28.11 przed południem):** pytanie użytkownika („ciągnąć ten wątek czy zmienić zadania? póki co chyba nie rozwijamy bardzo gry”) i wybór „Lista z audytu luk”: wątek główny to kolejne pozycje P1 z audytu luk (`docs/audyt-luk.md`) bez osobnego playtestu: nawigacja GPS, samouczek w misji, pad w menu i dialogu, zadania poboczne z wyborami. E4 grafu ulic (#1096 i PR z wyjątkami kuratora) kończy się w tle; Stare Miasto, E5 i E6 czekają w backlogu. Pierwsza pozycja: ADR-0106 (GPS po siatce powierzchni mapy, bo graf linii OSM jest rozbity).
 - **Zadania poboczne najpierw planem (28.11 po południu):** wybór użytkownika „Najpierw plan” (zamiast od razu hologramu fary, sprzedawców Alchemii albo Rena): dokument z pomysłami do decyzji, bez pisania ink. Plan: `docs/plany/zadania-poboczne.md` (pięć zadań, wspólny etap 0 techniki, rekomendacja: etap 0, potem „Dług Oyajiego”). Wybór użytkownika po planie: pierwsze zadanie po etapie 0 to **„Wierni hologramu”** (Plac po Farze), mimo rekomendacji Oyajiego. Decyzje do treści (28.11 wieczór): kościelna i dzieciak-haker dostają modele CC0 z zestawu gry (inny strój i kolory); start zadania pobocznego ma osobny komunikat „nowe zadanie poboczne” z nazwą zadania; postać zmienia miejsce po fladze dopiero wtedy, gdy gracz jej nie widzi (odejście albo upływ nocy), bez przejścia na oczach gracza.
+- **ADR-0131 krok 1a w jednym PR z etapem 2 (tryb nocny, 19.12):** zbliżenia aut w osobnych plikach (veh-<klucz>-hi.glb, wspólny limit 1200 KiB; weryfikator PRZYJĘTE) i etap 2 (zbliżenia hovercara i trolejbusu) idą jedną gałęzią feat/adr0131-vehicle-closeups-glb i jednym PR-em, bo krok 1a jest warunkiem etapu 2, a limit otwartych PR-ów (8) jest przekroczony. Podłogi 4 kabin z nową pozą G-1557 to osobna runda po etapie 2.
+- **G-1594 skok tułowia NPC (tryb nocny, 19.12):** przy limicie tempa 14/s (decyzja użytkownika) skok aim 0→1 u rannego NPC daje ok. 10°/klatkę zamiast oczekiwanych 5°; 5° wymagałoby opóźnienia lufy u gracza. Przyjęte 10° (gracz ważniejszy, zgodnie z wyborem użytkownika).
+- **Tryb nocny 18/19.12 (polecenie użytkownika ok. 23:35 UTC, „--night”):** 3 agentów, przy pytaniach odpowiedzi rekomendowane (zapis tutaj z dopiskiem „tryb nocny” i w dzienniku nocy), ograniczona informacja zwrotna tekstowa, po zdjęciu trybu podsumowanie dla użytkownika. Włączanie i wyłączanie: `bash tools/orkiestracja/night.sh --night | --off | --log "…" | --status` (blok zasad na początku pliku stanu wstrzykiwanego przez hook SessionStart, dziennik nocy `/root/.claude/noc-dziennik.md`).
 - **Tryb nocny 29.11 (polecenie użytkownika ok. 00:30, „hook nocny”):** agenci kończą bieżące zadania (poprawka ruchu G-999 w #1114, treść „Wiernych hologramu”), potem sesja przechodzi na jeden wątek i czyści backlog od najłatwiejszych pozycji bez przerwy; przy pytaniach wybiera rekomendowane odpowiedzi, zapisuje je tutaj i działa dalej.
 - **Treść „Wiernych hologramu” (29.11 noc, tryb nocny, decyzje rekomendowane):** przyjęte propozycje autora: imiona Setsuko (kościelna) i Nao (haker); łapówka u Hideo to koperta z tacy wiernych (ink nie pobiera eddies gracza); oddanie projektora daje Tessen +5; za dnia czuwanie siedzi w nawie; nowe klucze obsady `setsuko` i `nao` w `CAST_KEYS` (core/ports) dla strojów z modeli gry; tłum ze zniczami jako nowa grupa `faithful-1..4`. Hologram i reklama w rendererze osobno, flagi do engine przez RenderPort (zmiana kontraktu przy tamtym PR).
 - **Tablice pamięci bez strefy ADR-0074 §6 (29.11 rano):** odpowiedź użytkownika na propozycję kuratora (objąć strefą 20 m bez neonów i reklam także tablice `historic=memorial`, np. „Ochronka” przy Grodzkiej): „Nie, to zepsuty korporacyjny świat”. Strefa zostaje tylko przy kamieniu Placu Ofiar Getta i Stolpersteinach; reklama Kagami nad farą (T-386) i szyldy przy tablicach są zamierzone.
@@ -278,4 +281,267 @@ Stałe decyzje użytkownika o sposobie pracy zespołu agentów i o produkcie. Cz
 - **Zderzenie uszkadza oba auta (18.12, ADR-0130):** prośba użytkownika „Uderzenie w inny samochód powinno uszkodzić również i jego” (6.12, przypomniana 18.12). Odpowiedzi: masy: „tabela mas do zderzeń, zdefiniowanie parametrów każdego pojazdu i zapewne przyjęcie pewnych założeń co do zderzania ze światem” (tabela `CRASH_SPEC` dla każdej bryły: masa z realnego auta danego typu i prędkość wraku, z nich energia do wraku; uderzenie w ścianę uszkadza każdy model tak jak dziś; prowadzenie bez zmian; jawne założenia: budynki, meble uliczne, ruchome bryły jako masa nieskończona, krawężniki najeżdżane, zaparkowane i auta ruchu z masą tabeli); wrak auta ruchu: „Stoi, objeżdżają, znika”; czyn przy uderzeniu auta z kierowcą NPC: „Wandalizm przy świadkach” (`vandalism` raz na auto przy świadkach z etapu 8d2, patrol `policeAssault` jak dziś, wrak patrolu −5 u Tessen); uszkodzenia zaparkowanych: „Tylko w sesji” (bez zmiany zapisu, złoty hash bez zmian). ADR-0130, „Decyzje użytkownika 18.12”. Pytanie dodatkowe 18.12, trolejbus: „Da się go rozbić” (niezalecane): ok. 4 mocne uderzenia osobówką przy 50 km/h robią wrak.
 - **Przezroczyste szyby samochodów (18.12, ADR-0131):** prośba użytkownika „I dorobić Przezroczyste szyby samochodów”. Odpowiedzi: które pojazdy: „Wszystkie od razu” (wariant spoza rekomendacji: szkło we wszystkich pojazdach w pierwszym etapie szkła; kabina Kozła GT, G-1104 i G-1106, oraz wnętrza trolejbusu i cywilnego hovercara dobudowane w etapie przed nim); kierowcy: „Ciemne szyby w ruchu, potem kierowca” (jadące auta mocno przyciemnione, przezroczyste zaparkowane i auto gracza; później nieruchomy kierowca w pozie „Driving”); kontur wnętrza: „Pełny tusz”; przyciemnienie: „Tylne ok. 65%” (przednia i boczne przednie ok. 25%, tylne ok. 65%). Telefon z jakością Low nie ma zbliżeń, więc szyby zostają tam nieprzezroczyste: ograniczenie do potwierdzenia przez użytkownika. ADR-0131, „Decyzje użytkownika 18.12”. Pytanie dodatkowe 18.12, telefon Low: „Ciemne na Low” (zalecane).
 - **Odbicie od auta ruchu według mas (18.12, ADR-0130 etap 2):** etap 2 liczył odbicie auta graczki od prędkości względnej jak od ściany, a auto ruchu jest kinematyczne, więc po czołowym 50 + 50 km/h auto graczki leciało do tyłu ok. 65 km/h (przed etapem ok. 7 km/h). Na pytanie, jak to rozwiązać, użytkownik wybrał „Odbicie według mas (Zalecane)”: auto graczki zmienia prędkość wzdłuż normalnej o (1 + BOUNCE) · Δv_A z tego samego wzoru co uszkodzenia (Δv_A = v_rel · m_B / (m_A + m_B)), auto ruchu zostaje kinematyczne, rozsuwanie brył jak dziś, masa nieskończona odbija jak ściana. Odrzucono: auto ruchu staje po uderzeniu (to etap 3), oba naraz, zostawić 65 km/h.
+- **Uskok osi pasa na Krakowskim przy Chopinie (18.12, G-1546):** odpowiedź użytkownika „1a”: rampa bez uskoku w imporcie. Przesunięcie osi z orto drogi w154962958 schodzi płynnie zamiast skokiem 0,6 m na 6 m przy węźle z niepomierzoną w300663416 (map:przelicz); reguła pierwszeństwa `goesFirst` bez zmian.
+- **Teren pod schodami (18.12, G-1544):** odpowiedź użytkownika „2a”: pod pasmem schodów teren dostaje komórkę 1,25 m z rampą (map:przelicz), żeby grunt trzymał się biegu w granicy testu flight-ramps (2 m).
+- **Budżet vehicle-props.glb (18.12, ADR-0131):** plik po kabinie Kozła GT ma 98,8% limitu 1 638 400 B. Odpowiedź użytkownika „3a”: zbliżenia aut (węzły `veh-*-hi`) przechodzą do osobnego pliku z własnym limitem; limit vehicle-props.glb bez zmian. Warunek etapu 2 ADR-0131.
+- **Poza jazdy: stopy niżej (18.12, G-1557):** odpowiedź użytkownika „4 tak”: w pozie Driving z 3.12 stopy schodzą niżej (pięta ok. 15–20 cm pod biodrem jak w prawdziwym aucie), dalej car-seat-model mierzy podłogę pod stopami; wszystkie auta.
+- **Poza jazdy: kiedy niżej stopy (18.12, G-1557):** pomiar pokazał, że pięta 15–20 cm pod biodrem wchodzi 2–8 cm w podłogi Kozła GT, Datsuna, Porsche i radiowozu Tessenu. Odpowiedź użytkownika (AskUserQuestion): „Razem z kabinami”: nowa poza (goleń 16–22°, uda bez zmian) wchodzi razem z przebudową 4 kabin w etapie 2 ADR-0131 (podłoga pod stopą 0,13–0,15 m, siedzisko 0,19–0,20 m, rampa pedałów za piętą); do tego czasu poza z 3.12 bez zmian.
+- **Kolejność dokończenia policji (18.12, ADR-0116):** odpowiedź użytkownika „ok policję dorzucaj tak jak napisałeś” na propozycję: po scaleniu #1850 (6c2 strzały z okna) najpierw G-1530 (strzał przez bryłę własnego radiowozu) i G-1531 (Tessen nie strzela przez swoich i cywilów, gangi bez kontroli), potem zderzenia brył radiowozu z autem graczki razem z etapem 2 ADR-0130, dalej PIT, blokada, przeczesywanie pasów w kręgu 150 m, pościg W-3 radiowozem i balans prędkości pościgu z medianą ziaren. Każdy jako osobny etap i PR, w slotach agentów obok pokrycia Lublina.
+- **Przytkane CI i tokeny orkiestratora (18.12):** pytanie użytkownika „czy CI jest obecnie przytkane? mamy mnóstwo otwartych prów - plus kiedy sprawdzasz stan CI to palisz dużo tokenów?”. Stan 18:53 UTC: 19 otwartych PR-ów, 25 przebiegów w kolejce, żaden w toku, najstarszy job czeka od 14:28; rozsyłka main do wszystkich PR-ów z pakietami po każdym scaleniu restartuje kilkanaście przebiegów naraz, a każde zdarzenie PR budzi orkiestratora osobną turą. Wybór użytkownika: (1) po scaleniu main idzie tylko do 3 PR-ów najbliżej scalenia; (2) najwyżej 8 otwartych PR-ów, nowy PR dopiero poniżej limitu; (3) orkiestrator nie subskrybuje zdarzeń PR-ów, stan sprawdza raz na rundę jednym skryptem (linia na PR).
 - **Sprzeczności w zasadach agentów (18.12):** po audycie konfiguracji (PR #1873) polecenie użytkownika „uporządkuj sprzeczności F1-F6 według historii gita”, potem odpowiedzi: limit „4 ciężkie, Lublin stały”, poprawki „Tak, wszystkie”. Obowiązuje: najwyżej 4 agentów z ciężkimi przebiegami naraz, jeden stale na pokryciu Lublina, lekkie ponad limit (12.12 i 17.12); limity z 1.11, 16.11, 4.12, 6.12 i stały slot assetów z 1.11 wygasają. Orkiestrator nie puszcza skanu ani testów (12.12 wygrywa z zapisem z 15.11). Baza agenta przez `pnpm wt:start`, bez `git reset --hard` (13.12). Dowód „pada bez zmiany” tylko przez `pnpm dowod` (13.12, ADR-0122), bez ręcznej podmiany pliku. Lekcje z incydentów z „Zasady twarde” orkiestratora przeniesione do `docs/agenci-kroki/lekcje-orkiestratora.md`; zakazy i decyzje zostały.
+- **Limit agentów 3 (18.12, wieczór):** polecenie użytkownika „Ustawiamy nowy limit agentów: 3 - obecnie działający niech dokończy i nie bierzemy już czwartego”. Najwyżej 3 agentów z ciężkimi przebiegami naraz, jeden z nich stale na pokryciu Lublina; czterej pracujący w chwili decyzji kończą swoje zadania, nowego nie zlecamy, dopóki działa 3 lub więcej. Zastępuje limit 4 z porządkowania 18.12 (F1).
+- **Czerwone CI przed nowymi pozycjami (18.12, wieczór):** na pytanie użytkownika „Jak któreś Ci sfailowało to kiedy to podejmujesz??” i propozycję kolejności odpowiedź „Czerwone CI przed nowymi”. Wolny slot agenta idzie najpierw na naprawę czerwonego CI naszych PR-ów (od najwcześniejszego w kolejce scalania), dopiero potem na nowe pozycje z rejestru i backlogu. Slot Lublina i pilne zgłoszenia użytkownika bez zmian. Awaria infrastruktury (checkout, runner) dalej: jedno powtórzenie od razu.
+
+## G-1594 dołączona do PR #1875 (18.12)
+Użytkownik: „Dołącz do #1875”. Gałąź fix/g1594-chod-rannej (chód i celowanie rannej, z G-1608) po rundzie 5 i weryfikacji scalamy do fix/g1593-bieg-piesci. Konflikt w body-pose.ts (stateOf, wywołanie, suma warstw) rozwiązujemy mechanicznie (move + fightStill); weryfikator sprawdza wynik scalenia. Oba zgłoszenia z gry idą jednym PR-em, bez nowego miejsca w limicie 8.
+
+### #1847 luka krawężnika na Probostwie (tryb nocny, 19.12)
+- Pytanie: po scaleniu main do #1847 (G-1350) stara luka kerb-gap-bare przesunęła się o ok. 10 m (dwa klucze 450..460 → 440..450 na kaflu 1_1). Przyczyna w removeCollinear dla całego miasta, poza zakresem PR.
+- Wybór (rekomendowany, tryb nocny): zamiana kluczy w bazie skanu tylko pod warunkiem, że liczba kerb-gap-bare nie rośnie względem main i stare klucze znikają; naprawa removeCollinear jako osobny glitch G-1618.
+
+### G-1610 tułów przy celowaniu (tryb nocny, 19.12)
+- Pytanie: poprawka celowania na postoju unieruchamia tułów przy celowaniu (przechył 3° → 0°), u rannej znika też boczne pochylenie (5,1° → 0°) na czas celowania; poza celowaniem bez zmian.
+- Wybór (rekomendowany, tryb nocny): przyjąć — celność ważniejsza na czas celowania; do potwierdzenia przez użytkownika rano, ewentualnie część pochylenia rannej w biodrach.
+
+### ADR-0132 generator postaci i NPC z sześciu widoków (tryb nocny, 19.12)
+Zadanie użytkownika 19.12. Decyzje rekomendowane do potwierdzenia rano: narzędzie `tools/blender/characters/` i umiejętność `generator-postaci`; obraz referencji na wewnętrznej ścianie sześcianu 2,0 m, 1024 px na widok; poza T; próg IoU ≥ 90% w każdym widoku i średnia odległość konturów ≤ 10 mm (kalibracja w E1); części bez koloru z materiałem roli; wagi ze wzoru; fizyka tylko jako sprężyste kości (`VRMC_springBone`, stały krok 1/60 s), bez ragdolla; postacie najpierw w puli tła. Geometria z jawnych list wierzchołków i ścian (`create_uvsphere` daje różną kolejność ścian między procesami). Pytania na rano w ADR-ze.
+
+### G-1627 klucz vehicle-closeup-window w bazie skanu (tryb nocny, 19.12)
+Poprawka owiewki cyber (4621a1ff) sprawia, że 3 promienie sondy okna trafiają w lakier ramy (x 0,68, y 1,65), a nie w szybę. Autor przyjął klucz do bazy (758b849f). Decyzja rekomendowana: baza skanu tylko w dół, więc klucz nie wchodzi bez rozstrzygnięcia przez weryfikatora, czy błędna jest sonda (cel promieni), czy geometria (rama zasłania szybę). Dopiero sonda błędna uzasadnia poprawkę sondy; geometria to poprawka w tej gałęzi.
+
+### ADR-0132 odpowiedzi użytkownika (19.12)
+Na pytania z ADR-0132:
+1. Obrazy referencyjne: „Czerpiesz inspiracje z internetu, przełączniki stylu stwórz na cyberpunk i wampiry”.
+2. Poza T czy A: „Co jest dla Ciebie lepsze, żeby później dodać to do gry” (wybór orkiestratora z kodu, w ADR-ze).
+3. Próg IoU 90% w każdym widoku: „Tak”.
+4. „Tło i postacie nazwane”.
+5. Kolor: „Rzutowany z obrazów wzmacnia paletę ról”.
+6. Fizyka z ragdollem: „Tak”.
+7. „Zaczynamy od Moriego”.
+Decyzje nocne z wpisu wyżej zostają, poza tymi, które te odpowiedzi zmieniają (ragdoll, postacie nazwane, kolor).
+Druga tura (19.12): „Styl tylko w generatorze, wampiry to wygląd”. Przełącznik stylu działa wyłącznie w generatorze (gra dostaje gotowy plik), wampiry to tylko wygląd, bez frakcji i wątku fabularnego.
+
+### G-1631 koniec trasy trolejbusu przy 3 Maja (tryb nocny, 19.12)
+Opcja rekomendowana: jak G-1614, trasa trolejbusu wzdłuż przewodów trolley_wire z OSM; bez przewodów koniec przed linią zatrzymania skrzyżowania. Testy ruchu bez luzowania.
+
+### G-1627 klucz okna w bazie skanu, rozstrzygnięcie (tryb nocny, 19.12)
+Weryfikator: winna sonda (stałe kierunki okna sedana), nie geometria. Opcja rekomendowana: poprawka sondy (G-1635: tylko promienie, które bez kabiny przechodzą przez szybę) zamiast trwałego klucza 758b849f, który wycisza całą kontrolę dla cyber.
+
+### G-1636 okno boczne cyber (19.12)
+Użytkownik: „Tak, dodaj cyber okno boczne na wysokości oczu”. Hovercar cyber dostaje szybę boczną na wysokości oka kierowcy (ADR-0131, gałąź vehicle closeups), po poprawce sondy G-1635.
+
+### G-1639 okno boczne także w wersji dalekiej cyber (tryb nocny, 19.12)
+Po G-1636 zbliżenie ma szybę boczną, wersja daleka lakier, więc bok zmienia się przy przełączeniu. Opcja rekomendowana: dodać okno także w `veh-cyber.glb`, spójnie z decyzją użytkownika „dodaj cyber okno boczne na wysokości oczu”.
+
+### G-1597 klucze lane-dead-end przy włączeniu Andersa w Mełgiewską (tryb nocny, 19.12)
+Po G-1597 pasy Andersa (nabrzeze-0-1.0:0/1) kończą się włączeniem w środek pasa Mełgiewskiej; kontrola lane-dead-end uznaje za ciąg dalszy tylko początek innego pasa, więc zgłasza 2 nowe klucze (suma 48 → 46). Opcja rekomendowana: poprawić kontrolę tak, by włączenie w głąb pasa (połączenie w tablicy tras) liczyło się jako ciąg dalszy, zamiast dopisywać klucze do bazy (baza tylko w dół).
+
+### Wolny slot najpierw na stare PR-y (19.12, użytkownik)
+- Decyzja użytkownika: zwolniony slot agenta idzie najpierw na wypchnięcie starych PR-ów (konflikty, czerwone CI, ponowne scalenie main), od najstarszego w kolejce scalania. Nowe pozycje dopiero, gdy żaden stary PR nie czeka na pracę. Agent Lublina bez zmian.
+- Rozwoju nie pauzujemy: agenci na gałęziach nie ruszają main, main zmienia tylko scalenie. Wyścig z mainem ogranicza kolejność scaleń i limit 8 otwartych PR-ów.
+
+### G-1630 po G-1640, #1880 bez G-1630 (tryb nocny, 19.12)
+- Łatka G-1630 wywraca test G-1597 (postój 16,5 s przy progu 15). Wybór rekomendowany: PR #1880 (G-1597, G-1614, kontrola lane-dead-end) idzie bez G-1630; postój badamy jako G-1640, potem G-1630 z łatki. Testu nie luzujemy.
+
+### ADR-0132 etapy elementów K1–K7 (19.12, użytkownik)
+- Pytanie użytkownika: generator ma osobnym krokiem robić włosy i fryzury; co jeszcze wydzielić. Propozycja orkiestratora przyjęta („Tak, dopisz etapy do ADR i przekaż agentowi E2”): K1 włosy i fryzury, K2 dłonie, K3 ubranie warstwami (z okularami i fartuchem Moriego), K4 twarz i mimika, K5 akcesoria i implanty, K6 buty i stopy, K7 wersje dla tła.
+- Każdy element ma własne wejście z `views.svg`, własny wynik z przypisania błędu do części (E2), test i rozdział umiejętności. W E2 włosy, dłonie i ubranie są bryłami zastępczymi do progu 90%. K1–K3 przed E7, K7 przed E8. Treść etapów w ADR-0132 (commit na gałęzi E2).
+
+### G-1635 obie sondy okna w skanie (tryb nocny, 19.12)
+- Weryfikator: sonda `windowHits` z `kind` nie łapie szyby zamienionej na lakier ani odwróconej. Wybór rekomendowany (weryfikatora): skan puszcza obie sondy, starą sedana i nową z `kind`; na HEAD obie puste, baza bez zmian. Poprawka na gałęzi ADR-0131 razem z G-1643 i G-1639.
+
+### Scalanie: blokada tylko przy wspólnych albo wrażliwych plikach (19.12, użytkownik)
+- Użytkownik: „Tak, wprowadź regułę i scal oba”. `merge-pr.sh` (kod 4) zatrzymuje zielony PR tylko, gdy main od bazy scalenia zmienił plik PR-a albo plik wrażliwy tego samego rodzaju: mapy i tablice generowane (PR je zmienia albo `tools/osm-import`), złoty hash (PR zmienia `packages/sim/src`), kontrakty `core`. Siatka: CI na main po scaleniu; czerwony main to natychmiastowy revert PR-a. PR #1882; kopia robocza skryptu w scratchpadzie od 19.12 ~11:20.
+
+### G-1630 dopiero bez nowego najazdu G-1647 (tryb nocny, 19.12)
+- Tablice G-1630 dają w ziarnie 8 najazd, którego nie ma na bazie (G-1647). Wybór rekomendowany: gałąź fix/g1640-andersa idzie do PR-a dopiero po naprawie G-1647 (i teście strażnika G-1646); zderzenie ma pierwszeństwo przed S4 o przewodach.
+
+### #1880 police-chase: reguła odstępu radiowozów zamiast zmiany testu (tryb nocny, 19.12)
+- Po G-1597 radiowóz z Andersa szybciej dociera na rondo Cybulskiego; kolejność na wjeździe jest teraz poprawna (pierwszeństwo ronda), ale odstęp radiowozów 4,57 m przy progu 5 m (ziarna 1 i 3). Wybór rekomendowany: test i próg bez zmian, nowa reguła kierowcy policji: odstęp boczny ≥ 5 m od innego radiowozu przy wjeździe i przejeździe obok. Alternatywa (zgoda na nowy układ i zmiana oczekiwań testu) wymaga decyzji użytkownika.
+- police-siren ziarno 3 naprawione w 87616c6e: radiowóz widzi pojazdy ruchu jako prostokąt z kursem (tył trolejbusu był poza kołem).
+
+### Ruch drogowy według polskiego prawa (19.12, użytkownik)
+- Polecenie użytkownika: reguły odstępów samochodów i ruch drogowy mają opierać się na polskim prawie drogowym; zebrać materiały, rozpisać ADR i dopisać do zadań. ADR-0133 (proponowany) z wyciągiem `docs/prawo-drogowe.md` w przygotowaniu; pozycja 7 w „Następne” backlogu. Reguła odstępu radiowozów z #1880 (tryb nocny) będzie sprawdzona z ADR-0133 (art. 19, 9, 53).
+- Odpowiedzi na pytania ADR-0133 (użytkownik 19.12: „Wszystkie punkty zgoda z rekomendacją”), ADR przyjęty: trzy profile kierowców (cywil, Tessen, gang); ok. 10% agresywnych cywilów (T 0,6 s, do 1,15 × limitu, zawsze ustępują pieszym na przejściu i syrenie); T: cywil 1,0 s, trolejbus 1,5 s, Tessen 0,8 s, gang 0,5 s; A-7 na każdym wlocie ronda; pierwszeństwo z klasy drogi OSM, przy równych prawa ręka; sygnalizacja osobnym ADR-em po P3; klakson na graczkę zostaje jako odstępstwo, kolejne co 6 s; odstęp radiowozów z #1880 zastąpiony w P4 odstępem z prędkości z dolną granicą 5 m; wykroczenia graczki nie w tym ADR-ze (po P5 dopisek do ADR-0116 etap 8). PR #1884 (P1).
+
+### Hovercar cyber: przednia szyba ciemna także z ulicy (tryb nocny, 19.12)
+- Przy G-1643/G-1639 przód owiewki w wersji bliskiej `veh-cyber.glb` stał się szkłem (jak w zbliżeniu), więc z ulicy widać ciemną szybę przednią. Wybór rekomendowany: zostaje (spójność wersji bliskiej i zbliżenia, auto ma szybę przednią). Wersja telefonu `-lite` bez zmian (duże trójkąty, telefon bez zbliżeń).
+
+### Tablice mapy z dzielnicą Chopina (19.12, użytkownik)
+- Odpowiedź użytkownika: „Tak, przyjmuję tablice Chopiny”. Tablice z commita 3b88513c (kafle -2_-1 i -2_0, mapa 1,36 → 1,49 km², przepisane kafle wszystkich dzielnic jak przy dolinie, Podwalu i Niecałej) wchodzą do PR #1881 po zielonych testach. Porażki testów z danych dzielnicy naprawia agent Lublina bez luzowania progów.
+
+### Taran radiowozu a zapis po ADR-0130 E2 (tryb nocny, 19.12)
+- police-ram po etapie 2 pada, bo auto graczki po odbiciu względem radiowozu zostaje z nim w styku, a ruch nie jest zapisywany (ADR-0050). Opcje: zmiana sceny testu, zapis ruchu przy graczce (zmiana ADR-0050), rozdzielenie brył po zderzeniu w sim. Wybór rekomendowany: rozdzielenie brył po zderzeniu (po odbiciu bryły się nie dotykają, odbicie według mas zostaje), test police-ram bez zmian; zapis ruchu i zmiana sceny testu odrzucone, bo pierwsze to duża zmiana ADR-0050, a drugie chowa rzeczywisty styk po zderzeniu.
+- (tryb nocny, 19.12 14:10) Po rozdzieleniu brył (223e2b95) police-ram rozjeżdża się w kroku 49: w grze oryginalnej jednostka na wezwaniu przejmuje żywy radiowóz (pozycja, prędkość, gaz 1), we wczytanej radiowozu nie ma i jednostka powstaje z trasy (`embody`, gaz 0). Wybór rekomendowany: jednostka przejmująca żywy radiowóz startuje jak `embody` z trasy (stan niezależny od niezapisanego ruchu, zmiana w ADR-0116 do dopisania); odrzucone: radiowóz pojawiający się przed jadącym autem graczki (łamie G-1187, pojawienie na oczach gracza).
+
+### Chopina: nazwy lokali i megabloki (tryb nocny, 19.12)
+- Nazwy 2077 dla 44 lokali Chopiny: bliskie rodzajowi lokalu, bez gry na markach; Ziko Dermo bierze nazwę sieci DROGERIA ZYGZAK; dwie stare nazwy zmienione przez kolizję (KASA KANGUR → SAKIEWKA KANGURA, ANGIELSKIE ŁAKOCIE → ŁAKOCIE Z WYSP). #1881, 35e84fdd.
+- Megabloki odsuwają się razem z mapą (reguła ADR-0067: 190 m od danych mapy); MAIN_BLOCK minX −200 → −500, bliski rząd 50 wież i 97 kładek. #1881, 2fe1e683.
+
+### Otwarte pytania z 19.12 (użytkownik, 19.12)
+- #1881, test rewirów policji W2 (387 s przy limicie 300,25 s, dwa rewiry Chopiny 1,5 km od Podzamcza): test liczy tylko miejsca, do których jednostka z rewiru naprawdę dojeżdża; limit bez zmian.
+- Limity skanu całego miasta (bare-on-cover 10 356 > 10 000, ground-partition 1,129 > 1): limit na km² przy obecnej gęstości. bare-on-cover przechodzi (ok. 10 950 przy 1,49 km²), ground-partition naprawiany w danych Chopiny.
+- ADR-0075: zabicie w chwycie 0,8 s, duszenie zostaje 1,2 s.
+- ADR-0086: tymczasowe ustawienia ubrań zatwierdzone (tekstury 512 px, hełm chowa włosy, kolejność kamizelka, hełm, kurtka, bez BOOTH).
+- ADR-0124: w ustawieniach suwak tempa kwestii 0,75–1,5× i tryb bez samoczynnego przejścia.
+- G-1588: mgła pomaga w ucieczce; kolumna radiowozów zwalnia we mgle i nie strzela (dopisać do ADR-0116).
+- G-1613: auto na krawędzi mapy znika tylko poza kadrem gracza; pasy mogą chwilę stać.
+
+### #1881: CALL_REACH i porażki sim (użytkownik, 19.12)
+- police-over-tiles CALL_REACH (G-1662): droga powrotna radiowozu z wezwania liczy się tylko po kaflach w pierścieniu CALL_REACH, jak dojazd; test i pamięć bez zmian.
+- Porażki policji i ruchu ujawnione przez Chopinę (G-1662..1666) naprawiane w samym #1881: agent Lublina ruch i test pościgu, drugi agent CALL_REACH i police-chase seed 2.
+
+### Uogólniona kontrola rekwizytów fasady (użytkownik, 19.12)
+- Po G-191 (`sign-in-cornice`, #1889) jedna kontrola skanu „rekwizyt fasady w bryle fasady”: wszystkie płaskie rzeczy na ścianie (szyldy, neony, banery, klimatyzatory, latarnie ścienne, kamery) wobec wszystkich wystających elementów fasady (gzymsy, wieńce, balkony, wykusze, futryny drzwi), siatka 5 cm jak w sign-in-cornice, osobny rodzaj klucza na parę. Nowe klucze do rejestru, baza tylko spada.
+
+## Światła aut (19.12)
+- Pytanie: czy reflektory ze światłem na otoczeniu, stop i cofanie dołożyć do PR G-250, czy osobno.
+- Odpowiedź użytkownika: „ADR + etapy, dorzuć jeszcze kierunkowskazy”. G-250 wchodzi małym PR-em (rola `headlight`), światła idą ADR-0134 w czterech etapach: czujnik zmierzchu i reflektory jak w PodRcr, stop i cofanie, kierunkowskazy z trasy (art. 22 ust. 5 PoRD), auto graczki.
+
+## Skład slotów agentów (19.12)
+- Polecenie użytkownika: „Proponuję mieć w kolejce w pracy jeden glitch, jeden ADR i pokrycie Lublina”.
+- Trzy sloty: glitch (naprawa albo kontrola skanu z rejestru), ADR (etap), Lublin (pokrycie mapy). Weryfikator i kurator zajmują slot pozycji, którą sprawdzają; kolejne pozycje danej kolejki czekają, aż jej slot się zwolni.
+
+## Odświeżanie tablicy kanban (19.12)
+- Tablicę kanban (Artifact orkiestratora, baza `packs` i `meta/board`) odświeża tylko główna sesja skryptem `tools/orkiestracja/refresh-board.py` (gałąź rejestru). Agenci jej nie piszą.
+- Momenty: po scaleniu PR-a z archiwizacją glitchy, po nowych glitchach w rejestrze, najwyżej raz na rundę pętli. Bez zmian w rejestrze i PR-ach nie ma zapisu.
+- Skrypt liczy paczki z rejestru i otwartych PR-ów, wysyła jednym zapisem zbiorczym tylko zmienione paczki (`plan`, zapis ArtifactData batch, `confirm`). Paczki glitchy dzielone stałymi przedziałami numerów (po 200), więc archiwizacja zmienia jedną paczkę aktywnych i jedną archiwum. Paczki ADR-ów (a*) prowadzone ręcznie.
+- Powód: oszczędność tokenów (jeden zapis zamiast kilku na agenta) i brak kolizji wersji paczek przy równoległych agentach.
+
+## ADR-0134 etap 1: wysokość plamy z drogi auta (19.12)
+Po czterech rundach łatek wysokości terenu obok pomostu (wąski most, rampa, łuk) użytkownik wybrał nowe podejście: plama i snop reflektorów biorą wysokość z drogi, którą auto faktycznie jedzie (przekrój jezdni na tej samej stacji, z pomostem), a nie z terenu w punkcie bocznym. `besideAt` usunięty. Powód: każda łatka terenu tworzyła nowy przypadek tej samej wady (G-1684).
+
+## Skrypty rundy i scalenia orkiestratora (19.12)
+Pomiar dnia 19.12: główna sesja ma średnio 267 tys. tokenów kontekstu na turę, ok. 500 z ~1270 wywołań narzędzi to obsługa (status, logi CI, scalenie, archiwum, mapy PR, dziennik nocy, tablica). Decyzja użytkownika: runda zaczyna się od `pnpm round` (jedno wywołanie: PR-y, CI main, padnięte testy, zielone do scalenia), każde scalenie przez `pnpm after-merge` z rejestrem, mapami, dziennikiem nocy i planem tablicy, oddanie przez `pnpm handoff`; kopie skryptów w scratchpadzie wycofane. Skrypty wołają istniejące narzędzia, więc sprawdzenia się nie zmieniają. PR z tą zmianą scalany priorytetowo, może chwilowo przekroczyć limit agentów i PR-ów.
+
+## ADR-0134 etap 1: plama sztywno do auta (19.12, zmienia wpis „wysokość plamy z drogi auta”)
+Pytanie użytkownika: „czy nie mogą być one po prostu przypisane do samochodów indywidualnie?”. Wybór: plama i snop sztywno w układzie auta, bez odczytu terenu i pomostów, plama krótsza (~6 m) z miękkim brzegiem; prawdziwe światło tylko w slotach ADR-0047 (auto graczki, najbliższe kamerze). Powód: pięć rund dopasowania do drogi, każda tworzyła nowy przypadek brzegowy (koniec mostu, grzbiet, cofanie). Sztywna plama odstaje przy zmianie spadku (ok. 0,4 m przy 8% na 6 m), ale bez skoków; to znane ograniczenie etapu 1.
+
+## Płynność PR-ów zamiast limitu 3 (19.12)
+Dane 19.12: 129 przebiegów CI, kolejka do runnera mediana 0 min (p90 0), czas mediana 24 min, p90 45; najwięcej przebiegów miały PR-y z wieloma rundami poprawek (#1894: 5 rund) i wielokrotnym scalaniem main (#1881: 7 przebiegów, 5 czerwonych; #1870: 8). Użytkownik odrzucił limit 3 (gotowa praca czekałaby dłużej i rozjeżdżała się z main) i przyjął:
+1. Poprawki po NIE PRZYJĘTE wypychane do PR-a dopiero po PRZYJĘTE weryfikatora na worktree autora (lokalne bramki i sondy); pierwsza wersja PR-a idzie do CI od razu, push po przyjęciu uruchamia CI przed scaleniem.
+2. Main do PR-a tylko wtedy, gdy wymaga tego scalenie (merge-pr kod 4, konflikt); bez rozsyłania main z wyprzedzeniem po każdym scaleniu (zmienia decyzję 18.12 o rozsyłce do 3 PR-ów).
+3. Limit otwartych PR-ów 5 zamiast 8.
+
+## Strażniki wtop (19.12)
+Po wtopach 19.12 (łańcuch G-1501…G-1509 i G-1609 gotowe na gałęziach bez PR-a, kopie skryptów ze scratchpada zamiast repo, główny checkout na starym commicie, jednostronny test G-1517, 5 rund łatek reflektorów) użytkownik przyjął trzy strażniki: (1) `pnpm round` wypisuje porzuconą pracę (gałęzie bez PR-a starsze niż 2 h, glitche „w naprawie” bez numeru PR); (2) hook PreToolUse w `.claude/settings.json` repo blokuje wywołania kopii skryptów ze scratchpada i ostrzega, gdy checkout jest za origin/main; (3) każda lekcja wskazuje strażnika, a weryfikator sprawdza progi testów w obie strony; po 2. rundzie NIE PRZYJĘTE tej samej klasy wady orkiestrator pyta użytkownika o zmianę podejścia.
+
+## ADR-0134 etap 1: pochylenie aut osobnym etapem (19.12)
+Plama sztywno przy aucie odstaje od drogi na zmianie spadku (8%: 0,68 m, garb chowa ją częściowo pod jezdnię), bo auta ruchu nie mają pochylenia (sim go nie wysyła, nadwozie też jest poziome). Użytkownik: „Etap 1 teraz, pochylenie osobno”. Odstawanie to znane ograniczenie etapu 1; pochylenie aut ruchu z sim (kontrakt, ADR) jako następny etap, poprawi naraz nadwozie i światło.
+
+## G-1517 runda 3: niedopałki osobnym modelem (19.12)
+Drugie NIE PRZYJĘTE tej samej klasy (zawis nad brukiem): wyjątek 9 cm koca Placu Zamkowego obejmował niedopałki (7,5–8,5 cm). Użytkownik: „Niedopałki osobnym modelem”. Niedopałki i kubek jako osobny model drapowany z progiem 3 cm, wyjątek tylko dla tkaniny.
+
+## ADR-0134 etap 1: plama z kół, snop z nadwozia (19.12)
+Runda 6 NIE PRZYJĘTE: plama sztywno przy nadwoziu nurkowała z resorami auta graczki (hamowanie 100 km/h 0,26 m pod jezdnią, przyspieszanie 0,23 m nad, zakręt 0,19 m nad), przechył bez testu. Użytkownik: „Plama z kół, snop z nadwozia”. Plama w płaszczyźnie kół (tilt minus resory), na płaskiej drodze zawsze ok. 0,04 m nad jezdnią; snop nurkuje z nadwoziem, bez schodzenia pod płaszczyznę kół; bez czytania terenu.
+
+## G-1517 runda 4: ogólny test części (19.12)
+Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 3,5–9,9 cm, test widzi tylko wierzchołki stopy. Użytkownik: „Ogólny test części”. Poprawka tabliczki i test dla wszystkich scen: każda osobna część modelu na bruku podparta (≤3 cm nad brukiem albo na innej części), wyjątki jawne na poziomie części; znaleziska w innych scenach do rejestru jako dług.
+
+## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
+Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
+
+## Oszczędność tokenów po nocy 19/20.12 (20.12)
+- Pytanie użytkownika: „Czy coś do optymalizacji tokenów po tej nocy??”, propozycja 4 punktów, odpowiedź **„Tak wykonaj”**.
+- Raport agenta do orkiestratora najwyżej 1,5 tys. znaków (było 2,5 tys., ADR-0121); szczegóły w pliku w scratchpadzie.
+- Drobna poprawka po NIE PRZYJĘTE albo po konflikcie idzie do nowego agenta z wąskim briefem w worktree autora; wznowienie autora tylko wyjątkowo.
+- `pnpm mutate --auto-progi`: mutacje ×0,5 i ×3 każdej stałej w zmianie i stałej, której wejście zmiana podmienia; autor puszcza je przed oddaniem.
+- `pnpm round` pokazuje na ekranie tylko świeże porzucone gałęzie (< 24 h) i glitche, resztę liczbą.
+- Praktyka orkiestratora: notatka wykonania etapu ADR-u w osobnej sekcji „Wykonanie”; przed zleceniem `git merge-tree` z otwartymi PR-ami (pole `kolizje` w briefie), etap na tych samych funkcjach dopiero po scaleniu.
+
+## G-1785: nowe miejsce fill-removed-on-green po przesunięciu jezdni Pączka (20.12, tryb nocny)
+- Skan na #1935 znalazł +1 miejsce gołej ziemi między trawnikami (niecala-1-2) z przesunięcia jezdni o 0,5 m. Wariant zalecany jak przy G-1667: klucz przyjęty do bazy w #1935, wpis G-1804 w rejestrze (klasa G-1798). Alternatywa (poprawka cięcia trawnika w tym PR-ze) odrzucona: G-1798 naprawia ten mechanizm równolegle.
+
+## G-1810: wandalizm cywilnego auta rozbitego słabszymi uderzeniami (20.12, tryb nocny)
+Cywilne auto ruchu dostaje uszkodzenia od HIT_SPEED (2,5 m/s), a wandalizm liczył się tylko z uderzenia powyżej RAM_SPEED (4 m/s), więc seria słabszych uderzeń rozbijała auto bez czynu. Pytanie, czy to zamierzone. Rekomendacja i wybór (tryb nocny): ta sama reguła co przy patrolu w G-1787 (wrak jest jej, gdy jej prędkość i prędkość zbliżania przekraczają HIT_SPEED), bo czyny zderzeń mają liczyć się jednakowo dla patroli i aut cywilnych. Naprawa razem z G-1809.
+
+## G-1815: patrol zdjęty z rewiru przez leaveBeat to ten sam samochód (20.12, tryb nocny)
+- Pytanie z wpisu: czy patrol trafiony, zdjęty poza wzrokiem graczki przez `leaveBeat` i wprowadzony jako jednostka gdzie indziej, to to samo pojawienie się auta (G-1809).
+- Rekomendacja przyjęta w trybie nocnym: tak. Auto odjechało poza wzrok i jedzie dalej jako jednostka, z tym samym stanem i uszkodzeniami (komentarz w kodzie: „where it drove”), więc drugi strzał w ten sam samochód nie daje drugiego czynu, jak każdy kolejny strzał w jedno auto. Nowe pojawienie się to tylko auto zdjęte z ulicy i wprowadzone od nowa (respawn). Poprawka: test, który przypina to zachowanie, i komentarz `keepShotCars`, bez zmiany logiki.
+
+## Sloty: dwa na ADR-y, jeden na glitche, Lublin wstrzymany (20.12)
+- **Pytanie użytkownika 20.12:** „Jak skończą się obecne przebiegi to lecimy full power na trzech slotach same ADR przed dalszym rozwojem Lublina?”, potem „Czy jeden slot na glitche trochę upłynni pracę?”. Odpowiedź na rekomendację orkiestratora: „Tak”.
+- **Układ do odwołania** (zastępuje „jeden glitch, jeden ADR i pokrycie Lublina” oraz stały slot Lublina z 4.12 i 17.12):
+  - slot 1, renderer i auta: ADR-0134 E4 (światła auta graczki), potem kolejne etapy ADR-0131;
+  - slot 2, ruch w `sim`: etapy ADR-0133 (po scaleniu #1942); graczka i walka (ADR-0129, 0125, 0124), gdy zwolni się slot 1 albo 2;
+  - slot 3, glitche: najpierw to, co blokuje CI albo PR-y ADR-ów (teraz G-1816), potem glitche zgłoszone przez weryfikatorów etapów, potem reszta rejestru według priorytetu.
+- **Zasady:** dwa ADR-y naraz tylko w rozłącznych obszarach kodu (nie dwa w ruchu ulicznym); poprawki do własnego etapu robi agent tego ADR-u; czerwone CI przed nowym etapem; limit 5 otwartych PR-ów bez zmian, scalanie na bieżąco.
+- **Lublin:** trwający etap 2 (G-1752, komórki do Zamojskiej, gałąź `lublin-wschod`) kończy bieżący przebieg i zostaje wypchnięty na origin ze stanem w rejestrze; dalszy rozrost po odwołaniu tej decyzji.
+- **Kolejka ADR-ów od najbliższych końca (20.12, polecenie użytkownika „pokolejkuj od tych najbardziej skończonych”):** przegląd 24 otwartych ADR-ów z 20.12 (etapy w main według treści, historii commitów i backlogu). Zastępuje kolejność slotów 1 i 2 powyżej.
+  - zamknięcie bez kodu (archiwum, jeden PR dokumentacji orkiestratora): ADR-0115, 0108, 0129 (etap 3 odpada: odpowiedź 17.12 „A, osłona tylko dla NPC”), 0096 (E7 odłożony z powodem), 0120 (E3 odłożony decyzją 13.12);
+  - slot `sim`: ADR-0116 reszta E6 (PIT, blokada, przeczesywanie pasów, pościg W-3, balans; agent bierze też G-1789 i G-1815) → ADR-0125 E4 (najpierw decyzja Architekta o `InputFrame`) → ADR-0102 sceny → ADR-0110 → ADR-0101 E2 → ADR-0133;
+  - slot engine i narzędzia: ADR-0134 E4 (ostatni etap, po #1946) → ADR-0097 (kierownica, scena jazdy w npr-perf) → ADR-0099 partia 2 → ADR-0111 E3 → ADR-0094 E5 i ADR-0104 Stare Miasto (osm-import, kurator, nie naraz) → ADR-0131 3a → ADR-0107 E3 → ADR-0124 E3 → ADR-0106 E2 → ADR-0132;
+  - czekają na użytkownika: ADR-0091 E7 (strojenie po grze), ADR-0089 7b (ocena 7a w grze).
+  - ADR-0097 do archiwum w tym samym PR-ze dokumentacji (decyzja użytkownika 20.12, „Tak”): odłożone punkty (kierownica przez Gamepad API z pedałami i sprzęgłem, przechył telefonu, scena jazdy w `npr-perf`) przechodzą do backlogu jako osobne pozycje, zakolejkowane bez realizacji na razie (użytkownik 20.12: „chwilowo nie rób tych trzech pozycji, tylko zakolejkuj i bierz kolejny ADR”); ADR-0099 pominięty w slocie do czasu nowego projektu połysku (§15).
+
+## G-1824: reklama planszy nad ulicą 0,08 m przed ramą (20.12, tryb nocny)
+Poprawka G-1824 (gałąź fix/g1668-neony-gzyms) kładzie obie strony reklamy 2 cm przed ramą głęboką na 0,16 m. Weryfikator: przy `camera.minZ` 0,04 m i głębi 24-bit rozdzielczość głębi to ok. 1,5 cm przy 100 m i 6 cm przy 200 m, więc od ok. 116 m reklama i rama mogą migotać. Rekomendacja i wybór (tryb nocny): `AD_PROUD` 0,08 m (zakres zalecany 0,06–0,1; płaskie szyldy mapy stoją 0,1–0,8 m od ściany), 0,06, jeśli z bliska reklama wyraźnie odstaje od ramy.
+
+## G-1752, krok 2: wschód od x=460 nie daje wyjazdu, auta na Wyszyńskiego razem ze strefami zamieszkania (20.12, tryb nocny)
+Import 2 komórek na wschód (bernardynska-0-0, -1-0, x 460..760, z -470..-240, gałąź lublin-wschod) nie dał drugiego wyjazdu: jedyny fizyczny wyjazd z pasa to Wyszyńskiego (w154962964) na węzeł Królewska × Podwale, objęty regułą dostaw Starego Miasta (ADR-0050). Rewiry 0, 1, 6 bez zmian, najdroższy wzrósł do 478,9 s (nowy rewir na Wyszyńskiego), police-over-tiles 2/16. Warianty: (a) wariant stref zamieszkania z Królewską (gałąź fix/g1752-living-street) razem z komórkami wschodu i przejazdem aut przez Wyszyńskiego, ulicę z ruchem aut także w rzeczywistości; (b) 3–4 komórki na południe do Zamojskiej z poprawką pary jednokierunkowej Bernardyńskiej w sim. Rekomendacja i wybór (tryb nocny): (a), bo to rozwinięcie decyzji użytkownika z G-1752 (Królewska już dopuszczona) i jeden krok zamiast importu kilku komórek. Limity testów zostają. Jeśli (a) nie sprowadzi wszystkich rewirów pod 300,25 s, następny krok to (b), nie limit.
+
+## G-1752: droga powrotu patrolu po imporcie Narutowicza, auta w strefach zamieszkania (20.12)
+- Pytanie: po imporcie południa Krakowskiego 4 rewiry przekraczają limit drogi powrotu patrolu (Mościckiego 389 s, Kapucyńska 386 s przy 300 s); południe ma jeden wjazd, a sieć urywa się na x=460. Warianty: auta w strefach zamieszkania i na Królewskiej, rozszerzenie mapy na wschód, wyższy limit drogi powrotu, inna miara w teście.
+- Decyzja użytkownika: **auta w strefach zamieszkania (wariant zalecany)**. Radiowozy i ruch jeżdżą po ulicach `living_street` (np. Kozia) i po Królewskiej, jak dopuszcza prawo o ruchu drogowym (strefa zamieszkania, do 20 km/h). Limity testów zostają (17.12). Jeśli to nie sprowadzi wszystkich 4 rewirów pod limit, następny krok to rozszerzenie mapy na wschód (x>460), nie podniesienie limitu.
+
+## G-1743: kontrola skanu fill-removed-on-green, 297 kluczy przyjętych jako dług (20.12, tryb nocny)
+Nowa kontrola (goła próbka na zieleni z ortofoto w szczelinie do 3 m między trawnikami mapy) na mapie z main daje 297 kluczy; poprawka G-1743 zdejmuje 4, zostaje 293. Rekomendacja i wybór (tryb nocny, jak G-1772 lot-hugs-carriageway): przyjąć do bazy jako dług, nowe klucze jako glitch G-1784 do triage po grupach. Baza skanu dalej tylko spada.
+
+## G-1776, drugie NIE PRZYJĘTE (progi z jednej strony): okno rzędu 66 m tylko za autem ruchu (20.12, tryb nocny)
+Runda 2 poprawki G-1776 dodała okno jednostek 66 m bez testu na stronę „za szeroko” (mutacja ×6 przechodziła), a okno działało też bez auta ruchu, więc wykraczało poza glitch. To drugie odrzucenie tej klasy (próg sprawdzony z jednej strony). Rekomendacja i wybór (tryb nocny): okno 66 m tylko, gdy rząd prowadzi auto ruchu, bez niego 33 m jak na main; testy na obie wersje progu i plik mutacji w repo. Przy okazji: G-1778 (rząd liczy radiowozy z każdego wezwania).
+
+## ADR-0134 etap 2, drugie NIE PRZYJĘTE: wariant (a), test i opis na prawdziwych danych, przyczyna jako G-1773 (20.12, tryb nocny)
+Weryfikator odrzucił rundę 2: ruch uliczny podaje w `Transform.speed` prędkość pozorną po spowolnieniu, więc stop świeci ok. 0,7 s przy wejściu w skaner i na końcu doganiania rozkładu, a test podawał prędkość, której gra nie wytwarza. To drugie odrzucenie tej samej klasy (stop zapalany przez spowolniony świat). Do wyboru: (a) test i opis zgodne z prawdziwymi danymi, przyczyna jako glitch; (b) zmiana semantyki prędkości w kontrakcie w tym etapie. Rekomendacja i wybór (tryb nocny): (a), bo (b) to zmiana kontraktu z ADR-em w cudzym obszarze, a etapy mają być krótkie. Przyczyna: G-1773 (S3), naprawa przez Architekta. Przy okazji: G-1774 (furgonetka miejsca zbrodni ze stałym stopem), G-1775 (niestabilne migawki).
+
+## G-1772: kontrola skanu lot-hugs-carriageway, 16 kluczy przyjętych (20.12, tryb nocny)
+- Nowa kontrola z propozycji kuratora (przegląd G-1667) znajduje 16 zatok postojowych otagowanych jak parking-plac. Decyzja orkiestratora według precedensu G-1667 („Przyjmij, nowe do rejestru (Zalecane)”): klucze w bazie jako dług G-1772; dwa obrysy przy ulicach service (w174600668, w227679484) do oceny kuratora. Użytkownik może cofnąć przed scaleniem.
+
+## G-1764: piąty shard testów jednostkowych w CI (20.12, tryb nocny)
+- Sytuacja: trzy pełne biegi main z rzędu z shardem 2 anulowanym limitem 20 min. Przyczyna (fixer, pomiar czasów 330–370 plików): runner AMD EPYC 7763 liczy każdy plik ok. 1,72 raza wolniej niż 9V45 i 1,30 raza wolniej niż 9V74; traffic-junction-drive skończył się 10 s przed anulowaniem, żaden test ponad 45% swojego limitu, bez zawieszenia i bez spowolnienia od #1909.
+- Decyzja orkiestratora w trybie nocnym, według precedensu 30.11 (trzy → cztery shardy z tej samej przyczyny): piąty shard (`shard: [1..5]` w ci.yml), limity bez zmian. Odrzucone: podział pliku testu (skraca tylko ogon shardu 2), najdłuższe pliki najpierw (ADR-0109 odrzucił).
+- Użytkownik może cofnąć.
+
+## Import Narutowicza (południe Krakowskiego): 729 nowych kluczy skanu przyjętych do bazy jako glitche G-1753..G-1763 (20.12, tryb nocny)
+- Sytuacja: surowy import dzielnicy narutowicza (gałąź lublin-poludnie-krakowskiego, 149 budynków, x −200..460, z −520..−270) daje 729 nowych kluczy skanu w 38 rodzajach; kurator: PRZYJĘTE Z UWAGAMI, ta sama gęstość długu generatora co w Chopinie i Niecałej, plus błędy importu (woda, wysokości, drzewa na jezdni).
+- Decyzja orkiestratora w trybie nocnym, według precedensu (G-1667 „Przyjmij, nowe do rejestru (Zalecane)”, import Chopiny): klucze wchodzą do bazy skanu w PR-ze importu, każdy przypisany do glitcha: G-1753 nawierzchnia (485), G-1754 chodniki (97), G-1758 korony (42), G-1755 woda (15), G-1756 wysokości (12), G-1757 jezdnia (5), G-1759 latarnie (8), G-1760 parkingi (6), G-1761 fasady (8), G-1762 przejścia (7), G-1763 szew z Krakowskim (39 + 5 za brzegiem). 25 kluczy Krakowskiego przenoszone w bazie jako zmiana nazwy (te same usterki przesunięte o 1–10 m). Wiersze T-431..T-438; T-057 do zamknięcia po scaleniu.
+- Przed PR-em: G-1752 (police-over-tiles 389 s przy 300 s) naprawiony bez luzowania testu.
+- Użytkownik może tę decyzję cofnąć przed scaleniem.
+
+## G-1724: dojazdy i alejki parkingów nie są zarodkiem krawężnika, nowe klucze skanu przyjęte (20.12, tryb nocny)
+- Pytanie: reguła dla całego miasta (`highway=service` z `service=driveway` albo `parking_aisle` nie cofa kostki i trawników w pasie 5 m; 343 dojazdy, 187 alejek; ulice i `service` bez tagu bez zmian) daje +3463 m² wypełnienia w 27 chunkach, goły teren bare-on-cover ok. 2163 → 1239 m², landuse-bare ok. 28081 → 27008 m², hashe mapy bez zmian, ale 225 nowych kluczy skanu w 9 rodzajach (wąskie paski asfaltu przy dojeździe, 202 do 7 m od osi; kerb-gap-bare ok. +129 m²).
+- Decyzja orkiestratora w trybie nocnym, według rekomendacji i precedensu G-1667: „Przyjmij, nowe do rejestru”: klucze przez `GLITCH_BASELINE=accept` z uzasadnieniem w commicie, nowe miejsca jako glitche po rodzaju, przegląd kuratora przed PR-em, PR po scaleniu #1912 (G-1667). Użytkownik może ją cofnąć przed scaleniem.
+
+## G-1667: parking-plac nie jest zarodkiem krawężnika, nowe klucze skanu przyjęte (20.12)
+- Pytanie: reguła dla całego miasta (parking `parking=surface` albo bez tagu nie cofa kostki i trawników w pasie 5 m) daje +6689 komórek wypełnienia w 25 chunkach i ok. 513 m² mniej gołego terenu, hashe mapy bez zmian, ale 103 nowe klucze skanu w 7 rodzajach (ok. 24 m² szczelin; najwięcej ground-strip-gap +54, kerb-gap-bare +32). Szew dziedzińca Sądu na x −200 zostaje (asfalt bez reguły z ortofoto, dojazdy `service=driveway`).
+- Decyzja użytkownika: „Przyjmij, nowe do rejestru (Zalecane)”: klucze przez `GLITCH_BASELINE=accept` z uzasadnieniem w commicie, nowe miejsca jako glitche po rodzaju, przegląd kuratora przed PR-em; szew i asfalt osobnym zadaniem.
+
+## ADR-0125 etap 4a: zakres bijatyki NPC (20.12, tryb nocny)
+Rekomendacje autora etapu przyjęte bez pytania (tryb nocny), zgodne z ADR-0125 i decyzjami z 16.12:
+- cywil po uderzeniu nie oddaje, panikuje jak dotąd (bijatyka tylko gangerów i osiłków Hebi);
+- NPC tylko blokuje gardą, nie paruje (okno parowania zostaje graczce);
+- prowokacja (taunt) wymaga zmiany kontraktu `NpcReaction` i idzie do etapu 4b razem z kopnięciami, unikiem i ciężkim ciosem;
+- nowy typ `hebi_thug` jest w katalogu, rozstawienie w świecie osobnym krokiem (karta lokacji lub zlecenie).
+
+## ADR-0131 3b: dziury za szybami Porsche, Datsuna i radiowozu (20.12, tryb nocny)
+Sonda `throughGlass` znalazła dziury za szybami trzech wyglądów (Porsche 373, Datsun 21, radiowóz 329, liczone w przybliżeniu). Wybrany wariant z ADR-0131 pkt 5 („awaryjnie ciemna płyta za szybą”): bramka zostaje bez zmian (zero znalezisk przed scaleniem 3b), za szybami bez kabiny ciemne płyty wewnętrzne w kolorze `glass-dark`. Przejście mimo znalezisk odrzucone (luzowanie bramki). Tylna szyba Kozła GT (wąska ciemna szybka) zostaje jak jest. Przyrost wywołań npr-perf (+8 zamiast +2) poprawiany w tej samej gałęzi, jeśli to szkło w przebiegu poświaty.
+
+## ADR-0110 2c: front głośny skrytki Hebi przez biegi schodów (20.12, tryb nocny)
+Pokój skrytki ma 14,6 m, więc front z osłoną i widokiem na ekipę z co najmniej 15 m (ADR-0110 pkt 4) nie mieści się na jednym piętrze. Przyjęta rekomendacja autora etapu: frontem głośnym są biegi schodów do schronu (pomiar przez piętra), bez przebudowy pokoju. Powiązany G-1038.
+
+## Nazwa systemu quickhacków: Golem v.XIV (20.12, tryb nocny)
+Polecenie użytkownika: „Nowa nazwa naszego systemu quickhacka: Golem v.XIV, zmień również w kodzie np. na golem_14”. Przyjęty wariant (rekomendacja orkiestratora, bez pytania, tryb nocny): w tekście dla gracza system nazywa się „Golem v.XIV” (nagłówek listy w skanerze, opisy), a pojedynczy quickhack to „Golem” w odmianie („Użyj Golema”, „Efekty Golema trwają…”, EN „Use a Golem”). W kodzie `quickhack` → `golem14`/`Golem14`/`GOLEM_14`, klucze i18n i wartości zapisywane `golem_14` (np. `golem_14.ping`, rodzaj stylu `golem_14`); zapisane wartości przez migrację z testem i wyższy `SAVE_SCHEMA_VERSION`. Złoty hash bez zmian; jeśli się zmieni, agent zgłasza przyczynę. Nazwy pojedynczych hacków (Ping, Restart optyki…) bez zmian. Do poprawy, jeśli użytkownik chce inaczej odmieniać „Golem”.
+
+## ADR-0133 P2a: pełzanie 2 m/s przy dojeżdżaniu do postoju (20.12, tryb nocny)
+Sam model Gippsa dojeżdża do odstępu postoju coraz wolniej i auto nigdy nie staje (padało 10 testów ruchu i policji). Przyjęta rekomendacja autora etapu: reguła gry `CRAWL` 2 m/s, poniżej niej auto dojeżdża do odstępu postoju stałą prędkością i staje. Bez przepisu w PoRD; do potwierdzenia przez użytkownika.
+
+## ADR-0125 4b1: ruchy pięści bez zmiany kontraktów (20.12, tryb nocny)
+Przyjęte rekomendacje autora etapu: `InputFrame` i `NpcReaction` bez zmian (ciężki cios z przytrzymania ciosu 0,3 s, kopnięcie z ciosu w sprincie albo w powietrzu (flaga z wejścia, bez progu prędkości; poprawka po weryfikacji r1), unik z gardy pięściami i drążka w bok); combo z kolejnych wciśnięć; unik nie chroni przed kulami; kopnięcie i ciężki cios jako indeks 2 `MeleeSwing` (renderer gra sierpowy do 4b2). Prowokacja „taunt” i klipy NPC w 4b2. Do potwierdzenia przez użytkownika.
+
+## ADR-0131 3b: Porsche odchudzone w wypieku przed scaleniem 3b (20.12, tryb nocny)
+Płyty za szybami Porsche dają 12249 trójkątów, ponad limit 12000, więc 3b oddaje Datsuna i radiowóz, a Porsche zostaje z dziurami 499/499. Wybrany wariant (rekomendacja orkiestratora): odchudzić Porsche o ok. 300 trójkątów w wypieku (części niewidoczne z zewnątrz i z fotela), płyty z tego samego wypieku; bez drugiej ścieżki płyt w silniku. Pogodzone z decyzją „zero znalezisk przed scaleniem 3b” (weryfikator 3b, 20.12): odchudzenie Porsche i jego płyty robione w tej samej gałęzi 3b przed PR-em, więc 3b scala się dopiero z zerem znalezisk na wszystkich trzech wyglądach; osobnego etapu 3c nie ma.
+
+## ADR-0110 3a: załoga przy wraku south_gate 11–15 m od niego (20.12, tryb nocny)
+Na placu Litewskim jedyną osłoną frontu jest wrak wysokości 1,35 m (zasłania głowę w przysiadzie, nie oczy na stojąco), więc front za nim wymaga ≥ 15 m do załogi (ADR-0110 pkt 4). Przyjęta rekomendacja autora etapu: załoga stoi 11–15 m od wraku na skraju placu, twarzami na plac; cicha droga deptakiem za ich plecami. Do potwierdzenia przez użytkownika.
+
+## Strażnik main-check po scaleniu (20.12, użytkownik)
+Po wtopie #1970 × #1963 (dwa zielone PR-y sim scalone po sobie dały czerwony main) użytkownik: „Dodaj tego strażnika”. Po każdym scaleniu `after-merge` uruchamia `pnpm test:related` na nowym main dla plików pakietów zmienionych przez scalony PR, w osobnym worktree; czerwień kończy się kodem 12 i naprawą main przed kolejnym scaleniem.
