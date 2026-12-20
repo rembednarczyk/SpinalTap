@@ -3,6 +3,7 @@ import { type StaticProp, crate, skin, v } from "./builders";
 import { KOI_BACK_DOOR, koiPoint } from "./interiors";
 import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray, lazyHeight } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * The yard behind Neon Koi after its card (`docs/lokacje/koi-podworko.md`, ADR-0102 point 5, the user's order of 23.11):
@@ -123,7 +124,7 @@ const KEG = across(CRATES, 0.85, 0.05);
  * somebody does something: the cook's smoke by the door, the bags and cartons by the bin, the bottles by the bank; the
  * bulb of the back room's corridor and the exit sign over its door.
  */
-export const KOI_BACK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const KOI_BACK_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   detail("rd-kb-canopy", DOOR, 0, KOI_BACK_DOOR.at.y),
   detail("rd-kb-extract", EXTRACT),
   detail("rd-kb-smoke", SMOKE),
@@ -148,7 +149,7 @@ export const KOI_BACK_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   // before the back door, facing the bar (§4: green for the ways out).
   { prop: "room-detail", ...koiPoint(19.6, 2.8, -4.1), yaw: 0, variant: roomDetailShape("rd-w3b-bulb") },
   { prop: "room-detail", ...koiPoint(22.2, 2.45, -4.1), yaw: 0, variant: roomDetailShape("rd-w3h-exit") },
-]);
+]));
 
 /**
  * The yard's solids and lights, after every other prop of the district (`DISTRICT_M0_PROPS`): the bin for paper with

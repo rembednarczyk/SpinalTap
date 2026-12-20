@@ -1,4 +1,4 @@
-import type { GroundPoint, Vec3 } from "@seki/core";
+import { type GroundPoint, SURFACE_LIFT, type Vec3 } from "@seki/core";
 
 /**
  * Sector W-3, Tessen's drone assembly halls on the Bystrzyca (ADR-0082, variant A "Brama nad
@@ -18,6 +18,12 @@ import type { GroundPoint, Vec3 } from "@seki/core";
 
 /** The halls' floor: the ground of the zone, levelled (the old docks' `DOCKS_PLACE.y`). */
 export const W3_Y = -28.6;
+/**
+ * The top of the factory floor the engine draws over the yard's asphalt in the halls' ground-floor rooms, over `W3_Y`:
+ * the asphalt is drawn `SURFACE_LIFT.road` over the terrain, the floor just over it. What stands on it stands there
+ * (G-1501), not on `W3_Y` sunk in it.
+ */
+export const W3_FLOOR_TOP = SURFACE_LIFT.road + 0.012;
 /** The Bystrzyca and the basin (NMT median by the bridge and in the bend, audit P9). */
 export const W3_WATER_Y = W3_Y - 2;
 /** Floor of the basin dug off the river. */

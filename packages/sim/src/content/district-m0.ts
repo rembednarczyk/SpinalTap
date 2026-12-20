@@ -122,7 +122,7 @@ export const DISTRICT_M0_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...wreckNight(),
 ]);
 
-/** The bay's drain on its wet floor (`rd-cw-bay`), which lies on the drawn paving over the ground (G-1490, G-1494). */
+/** The bay's drain on its wet floor (`rd-cw-bay`), which lies on the drawn paving over the ground (G-1490, G-1494, G-1517). */
 const bayDrain = (): Vec3 => {
   const [x, z] = [CAR_WASH_PLACE.x + BAY_DRAIN.x, CAR_WASH_PLACE.z + BAY_DRAIN.z];
   return lazyHeight(x, z, () => surfaceY(x, z));

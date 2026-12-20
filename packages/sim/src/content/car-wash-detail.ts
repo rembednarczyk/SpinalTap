@@ -1,8 +1,9 @@
-import { CLUTTER, type StreetPropItem, roomDetailShape } from "@seki/core";
+import { CLUTTER, ROOM_DETAIL_SHAPES, type StreetPropItem, roomDetailShape } from "@seki/core";
 import { CAR_WASH_PLACE } from "./lublin/sites";
 import { CLUTTER_SOLIDS } from "./lublin/furniture";
-import { groundY, surfaceY } from "./lublin/terrain";
+import { groundY, restingPlane, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * The scene of MYJNIA 24H and the yard behind it after its card (`docs/lokacje/myjnia-podworko.md`, ADR-0102 point 5):
@@ -36,11 +37,29 @@ const model = (key: string, x: number, z: number, yaw: number, up?: number): Str
   return { prop: "room-detail", x: p.x, y: CAR_WASH_PLACE.y + up, z: p.z, yaw, variant: roomDetailShape(key) };
 };
 
-/** A model of the wash only drawn, no solid under it, on the drawn paving over the ground: a centimetre thick, it sat whole in it (G-1490). */
+/**
+ * A model of the wash only drawn, no solid under it, on the drawn paving over the ground: a centimetre thick, it sat whole
+ * in it (G-1490). The machine room's wall too, over the pump's solid nothing stands on: its door, its kick plate and the
+ * pump's plinth sat 10 cm in the paving on the ground (G-1509).
+ */
 const laid = (key: string, x: number, z: number, yaw: number): StreetPropItem => {
   const item = model(key, x, z, yaw);
   return { ...item, y: surfaceY(item.x, item.z) };
 };
+
+/**
+ * A model over a solid nothing stands on (its look, the block `scenery`) on the paving drawn under it along its slope
+ * (`laid` of its shape, `restingPlane`): the bay's south edge rises 20 cm across the bay, where the gantry's rail and
+ * bogie and the chemistry sat in it on the ground (G-1509).
+ */
+const onSlope = (key: string, x: number, z: number, yaw: number): StreetPropItem => {
+  const item = model(key, x, z, yaw);
+  return { ...item, y: restingPlane(item.x, item.z, yaw, ROOM_DETAIL_SHAPES[item.variant]!.laid!).y };
+};
+
+/** The gantry's middle where its legs' solids stand (old frame), its rails' middle along the bay off it and across it. */
+const GANTRY = { x: 12.5, z: 30.5 } as const;
+const RAIL = { x: -1.35, z: 2.9 } as const;
 
 /**
  * The odds and ends of ADR-0096 by shape (`CLUTTER_SHAPES`): a barrier with its solid on the ground as the furniture,
@@ -67,13 +86,14 @@ export const BAY_DRAIN = { x: 8.7, z: 30.5 } as const;
 export const COURIER_SPOT = { x: 1, z: 38.4 } as const;
 
 /** Computed on first use (ADR-0115 B3b3b2a): each piece stands on the terrain, which the import of the places' modules does not read. */
-export const CAR_WASH_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const CAR_WASH_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   // The wash: the gantry where its legs' solids stand, the bay's floor from its drain, the machine room's yard wall,
   // the chemistry against its west wall in the bay, the payment post at the way in, the canopy's tubes.
-  model("rd-cw-gantry", 12.5, 30.5, 0),
+  // The gantry, the machine room's wall and the chemistry over solids nothing stands on, on the paving (G-1509).
+  onSlope("rd-cw-gantry", GANTRY.x, GANTRY.z, 0),
   laid("rd-cw-bay", BAY_DRAIN.x, BAY_DRAIN.z, 0),
-  model("rd-cw-machine", 18, 35, 0),
-  model("rd-cw-chem", 15, 27, -Math.PI / 2),
+  laid("rd-cw-machine", 18, 35, 0),
+  onSlope("rd-cw-chem", 15, 27, -Math.PI / 2),
   model("rd-cw-pay", 6.8, 32.6, Math.PI),
   model("rd-cw-tubes", 11.6, 30.5, 0, 4.27),
   // What the courier left round his feet.
@@ -95,4 +115,7 @@ export const CAR_WASH_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
   odd(CLUTTER.litter[0], 4.9, 37.1, 2.6),
   // The short barrier from the long one's north end to the footway along Bajkowskiego (last, so the pieces above keep their place).
   odd(CLUTTER.railings[0][0], YARD_EAST.x, YARD_EAST.end, Math.PI / 2),
-]);
+  // The gantry's floor rails, each on the paving where it runs (G-1509; last, so the pieces above keep their place).
+  onSlope("rd-cw-rail", GANTRY.x + RAIL.x, GANTRY.z - RAIL.z, 0),
+  onSlope("rd-cw-rail", GANTRY.x + RAIL.x, GANTRY.z + RAIL.z, 0),
+]));

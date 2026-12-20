@@ -10,21 +10,31 @@ pnpm gates --wait <katalog> [--timeout <s>]
 ## Bramki, od najtańszej
 | bramka | polecenie | zamek `seki-heavy` |
 |---|---|---|
-| `typecheck` | `pnpm typecheck` | nie |
-| `lint` | `pnpm lint` | nie |
+| `typecheck` | te same pakiety i `tsc --noEmit -p .` co `pnpm typecheck`, z pamięcią tsc (`checker-cli.ts typecheck`, niżej) | nie |
+| `lint` | `eslint .` jak `pnpm lint`, z pamięcią ESLint (`checker-cli.ts lint`, niżej) | nie |
 | `depcheck` | `pnpm depcheck` | nie |
 | `code-health` | `pnpm exec vitest run tools/code-health` | nie |
 | `test:related` | `pnpm test:related` (testy zależne od zmiany wobec `origin/main`) | nie |
 | `test:rerun` | `pnpm test:rerun <pakiety>`, tylko z `--pelne` albo `--only test:rerun` (ADR-0122 P20: pełne testy pakietów idą w CI) | tak |
-| `hashes:check` | `pnpm hashes:check` | tak |
+| `hashes:check` | `pnpm hashes:check` | sam, tylko gdy uruchamia testy (drzewo spoza pamięci) |
 | `build` | `pnpm build --outDir <out>/dist --emptyOutDir`, potem usuwa ten katalog (zasady agentów). `packages/app/dist` zostaje nietknięty, bo z niego serwuje podgląd e2e puszczone obok (G-1535). `--keep-dist` buduje do `packages/app/dist` jak CI i go zostawia dla e2e autora | tak |
 
-- Bramki idą po kolei, a porażka nie przerywa biegu, więc jeden bieg daje wynik każdej bramki. `hashes:check` biegnie po testach, nigdy obok nich (lekcja 17.11 w `.claude/agents/orchestrator.md`).
+- Bramki idą po kolei, a porażka nie przerywa biegu, więc jeden bieg daje wynik każdej bramki. Wyjątek: `build` rusza od startu biegu obok pozostałych (`BESIDE` w `src/plan.ts`), bo nie czyta testów i pisze poza drzewo albo do `packages/app/dist`, którego żadna bramka nie czyta. Jego czekanie na zamek idzie w czasie typechecku. `hashes:check` biegnie po testach, nigdy obok nich, bo jego kopie złotych testów leżą w drzewie (lekcja 17.11 w `.claude/agents/orchestrator.md`).
 - Ciężkie bramki biorą miejsce zamka przez `/home/user/bin/seki-heavy` (albo `tools/heavy.sh`, gdy kopii nie ma). Lekkie idą bez zamka, żeby nie blokowały buildów innych agentów.
-- Vitest dostaje `VITEST_MAX_WORKERS=2`, chyba że zmienna jest już ustawiona.
+- Vitest dostaje `VITEST_MAX_WORKERS=2`, chyba że zmienna jest już ustawiona. `code-health` dostaje `SEKI_CITY_CACHE=off`: żaden jego test nie czyta miasta, a jego rozgrzewanie w `globalSetup` brało 40 s w nowym drzewie.
 - `--pkgs` to pakiety dla `test:rerun`. Bez tej opcji narzędzie bierze katalogi `packages/<nazwa>` i `tools/<nazwa>` z testami spośród plików zmienionych wobec `origin/main` (commity gałęzi, drzewo robocze i nowe pliki). Bez pakietów `test:rerun` jest pomijany.
 - `--only` i `--skip` przyjmują nazwy bramek z tabeli, rozdzielone przecinkami.
 - Domyślnie `test:rerun` jest pominięty: w tabeli ma `pominięte (CI), lokalnie --pelne`. `--pelne` go przywraca (np. gdy CI padło i trzeba odtworzyć pełny przebieg), `--only test:rerun` puszcza tylko jego.
+
+## Pamięć bramek (pomiar 19.12)
+Przy G-1092 bramki trwały 427 s: typecheck 131 s, lint 80 s, hashes:check 153 s (139 s czekania na zamek). Nowe drzewo liczyło wszystko od zera. Teraz:
+- **typecheck** (`src/checkers.ts`): te same pakiety co `pnpm -r typecheck` (lista z `pnpm ls -r`), każdy swoim `tsc --noEmit -p .` z `--incremental`, plik `.tsbuildinfo` w `node_modules/.cache/seki-gates/tsc`. Najwyżej 4 naraz (`GATES_TSC_JOBS`), największe najpierw. `pnpm -r --parallel` startował 39 procesów naraz i jądro zabiło dwa (OOM w cgroupie dzielonym przez agentów). tsc sprawdza każdy plik po skrócie treści i ponownie sprawdza pliki zależne od zmienionego: błąd w niezmienionym pliku sim po zmianie w core wychodzi tak samo jak bez pamięci (próba 19.12: te same 51 błędów). Pakiet ze skryptem innym niż `tsc --noEmit -p .` idzie swoim skryptem.
+- **lint**: `eslint . --cache --cache-strategy content`, plik w `node_modules/.cache/seki-gates/eslint.json`. Żadna reguła z `eslint.config.js` nie czyta innych plików (bez typów, bez `import/no-cycle`), więc wynik pliku zależy tylko od jego treści i konfiguracji; zmiana konfiguracji przelicza wszystko. Reguła międzyplikowa (np. typowana z `parserOptions.project` albo `import/*`) wymaga zdjęcia `--cache` z tej bramki.
+- **Wspólna pamięć drzew** w `/tmp/seki-gates-memory` (`src/memory.ts`): drzewo bez własnej pamięci bierze ją stąd, a oddaje ją tylko po zielonym biegu. Ścieżki ESLint przenosi na swój katalog. Obca pamięć to tylko start, bo tsc i ESLint sprawdzają każdy wpis treścią pliku (test `test/memory.test.ts`: zmiana w `a` psuje niezmienione `b` w drugim drzewie). Tak samo miasto testów (`node_modules/.cache/seki-city`, plik z kluczem wszystkich wejść w nazwie).
+- **hashes:check** bierze miejsce zamka sam i tylko wtedy, gdy uruchamia testy. Drzewo sprawdzone wcześniej wraca z pamięci bez czekania.
+- `SEKI_CACHE=off pnpm gates` sprawdza wszystko od zera, bez pamięci tsc, ESLint i hashy. Przy podejrzeniu fałszywej zieleni porównaj oba biegi.
+
+CI dalej puszcza `pnpm typecheck` i `pnpm lint` bez pamięci.
 
 ## Wynik
 Jedna linia stanu, tabela (bramka, kod wyjścia, czas), a pod nią linie padniętych bramek, łącznie najwyżej 30. Przykład:
@@ -65,7 +75,7 @@ Czekanie na bramki to jedno wywołanie `--wait`, nie kolejne tury `sleep; cat lo
 Fasada (Facade, GoF) nad poleceniami bramek, które zostają bez zmian i dalej działają osobno. Podsumowanie wzoruje się na zbiorczym raporcie `turbo run` i `nx run-many`: jedna linia na zadanie, logi w plikach, szczegóły tylko porażek. Czekanie działa jak „wait for job” w kolejkach zadań (np. `gh run watch`, `kubectl wait`): jedno blokujące wywołanie z limitem zamiast odpytywania w turach.
 
 Różnice wobec wzorca:
-- bramki biegną po kolei, nie równolegle, bo maszynę dzieli kilku agentów, a ciężkie kroki i tak czekają na zamek;
+- bramki biegną po kolei, nie równolegle, bo maszynę dzieli kilku agentów, a ciężkie kroki i tak czekają na zamek (poza buildem, który rusza obok od startu);
 - porażka nie przerywa biegu, bo agentowi potrzebny jest wynik każdej bramki w jednym przebiegu.
 
-Test: `pnpm exec vitest run tools/gates` (czytniki logów, podsumowanie z limitem linii, opcje, decyzje czekania).
+Test: `pnpm exec vitest run tools/gates` (czytniki logów, podsumowanie z limitem linii, opcje, decyzje czekania, pamięć bramek na prawdziwych tsc i ESLint w dwóch drzewach).
