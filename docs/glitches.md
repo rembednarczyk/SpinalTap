@@ -5557,6 +5557,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-1831 Testy skanu glitchy i bank-between ponad 75% limitu czasu na wolnym shardzie
+- Ważność: S2 · Zasięg: CI, bramka Unit test time; blokuje PR-y niezwiązane ze skanem
+- Opis: PR #1942 (tylko engine/tail-lights) dwa razy czerwony na Unit test time (run 50641064003, próby 1 i 2): glitch-scan.test.ts walker-on-car-lane 15,9-17,6 s w tempie main (80-88% z 20 s), prop-in-cornice 76%, vehicle-closeup-off-body 75%, vehicle-skin-remnant 77%, sim bank-between.test.ts 79%. Testy nie zależą od zmiany PR-a; potrzebny profil i skrócenie (ADR-0083), nie wyższy limit ani wyjątek bez powodu.
+- Status: potwierdzone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
