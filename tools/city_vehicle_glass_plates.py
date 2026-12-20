@@ -1,5 +1,5 @@
 """Dark plates behind the close-ups' clear panes where the street would see through the body (ADR-0131 point 5,
-"a hole the stage does not mend": the orchestrator's decision of 20.12 for the 930, the 240K and the Merc).
+"a hole the stage does not mend": the orchestrator's decision of 20.12 for the 930, the 240K and the Merc; the 930 left open, see `PLATED`).
 
 The probe is the engine's `throughGlass` (`packages/engine/test/vehicle-probes.ts`), on the close-up as each body wears
 it (`PLATED[...]['bodies']`: stretched as `fitOf` stretches it, mirrored as the engine reads glTF, in float32, so that
@@ -29,16 +29,16 @@ import math
 import numpy as np
 from city_vehicle_glass_outline import area, clip, plate
 
-# The looks with plates: each its bodies (`VEHICLE_SIZE` of core: width, length, height; the 930 on the sedan's and the
-# hatchback's, the 240K on its own, the Merc on Tessen's patrol car's, as `VEHICLE_VARIANTS` of the engine puts them)
-# and its plates' texel (x, y of 1024, on its skin's glass: lit as it is, alpha 255, no glow, even 12 texels round):
-# the 930's (9, 10, 10), the 240K's (12, 16, 16), the Merc's windscreen's (41, 41, 41).
+# The looks with plates: each its bodies (`VEHICLE_SIZE` of core: width, length, height; the 240K on its own, the Merc
+# on Tessen's patrol car's, as `VEHICLE_VARIANTS` of the engine puts them) and its plates' texel (x, y of 1024, on its
+# skin's glass: lit as it is, alpha 255, no glow, even 12 texels round): the 240K's (12, 16, 16), the Merc's
+# windscreen's (41, 41, 41). Not the 930 (on the sedan's and the hatchback's bodies, 499 holes each, its texel
+# (206, 865)): 11 849 of its 12 000 triangles taken, its plates out of the driver's sight took 400 more.
 PLATED = {
-    'veh-porsche': {'bodies': [(1.82, 4.5, 1.45), (1.75, 4.1, 1.4)], 'texel': (206, 865)},
     'veh-datsun': {'bodies': [(1.63, 4.46, 1.375)], 'texel': (339, 294)},
     'veh-tessen': {'bodies': [(2.24, 4.6, 1.88)], 'texel': (884, 584)},
 }
-COS, NEAR, DEPTH, BEFORE, ROUNDS = 0.3, 0.7, 1.0, 0.01, 12
+COS, NEAR, DEPTH, BEFORE, ROUNDS = 0.3, 0.7, 1.0, 0.01, 30
 # A plate over a pane: within this far behind it (m), and over this much of it (m²).
 BEHIND, OVER = 0.05, 2e-3
 # The extras' ranges of vertices (each a {first, count} or a list or a dict of them); `glass` and `plates` are of indices.
@@ -386,23 +386,33 @@ def _covers(v, panes):
 
 
 def _in_her_way(m, ex, look):
-    """The plates' triangles in the driver's way on a car's body (the engine's seat probes, `seatFaults` and
-    `windowHits`, where the simulation seats her: 0.42 of the half width to the left, 6.5% of the length back, her hips
-    0.33 m up): over her cushion up to her chest and her head (0.25 to 1.05 m, at her hips and a hand round them), and
-    out through her window from her eye (0.95 m). None on a hovercar (its seat high over its pods: plates stay clear)."""
+    """The plates' triangles in the driver's way (the engine's seat probes, `seatFaults` and `windowHits`, where the
+    simulation seats her: 0.42 of the half width to the left, 6.5% of the length back, her hips 0.33 m up, a hovercar's
+    at its `seat`): over her cushion up to her chest and her head (0.25 to 1.05 m over the floor under her, at her hips
+    and a hand round them), out through her window from her eye (0.95 m), and from her eye and the cabin's camera
+    (1 m) to every pane (its middle and two thirds of the way to each corner): the street through the glass as she
+    sees it from her seat. From her eye only a plate turned to her is in the way: the skin culls the others."""
     out = set()
-    for body in PLATED[look]['bodies'] if 'seat' not in ex else []:
+    rise = ex['seat'][1] - 0.33 if 'seat' in ex else 0.0
+    for body in PLATED[look]['bodies']:
         w, length, _ = body
         P, N, I, kind = _worn(m, ex, _kinds(m, ex), body)
         T = P[I].astype(np.float64)
         P0, E1, E2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
         NS = N[I].astype(np.float64).sum(1)
         x, z = -0.42 * w / 2, -0.065 * length
-        ways = [((x + dx, 0.25, z + dz), (0.0, 1.0, 0.0), 0.8) for dx, dz in ((0, 0), (0.1, 0), (-0.1, 0), (0, 0.15), (0, -0.15), (0, 0.05), (0, -0.1))]
-        ways += [((x, 0.95, z), np.array([np.sign(x), dy, dz]) / math.hypot(1, dy, dz), 2.5) for dy, dz in ((0.15, 0.6), (0.2, 1.0), (0.1, 1.4))]
-        for o, d, far in ways:
-            fs = _hits(P0, E1, E2, NS, np.array(o), np.array(d), far)[0]
-            out |= {int(f) for f in fs if kind[f] == 1}
+        ways = [((x + dx, rise + 0.25, z + dz), (0.0, 1.0, 0.0), 0.8) for dx, dz in ((0, 0), (0.1, 0), (-0.1, 0), (0, 0.15), (0, -0.15), (0, 0.05), (0, -0.1))]
+        ways += [((x, rise + 0.95, z), np.array([np.sign(x), dy, dz]) / math.hypot(1, dy, dz), 2.5) for dy, dz in ((0.15, 0.6), (0.2, 1.0), (0.1, 1.4))]
+        mids = T[kind == 2].mean(1)
+        points = np.concatenate([mids] + [mids + (T[kind == 2][:, k] - mids) * 2 / 3 for k in range(3)])
+        for eye in (np.array([x, rise + 0.95, z]), np.array([x, rise + 1.0, z])):
+            for q in points:
+                length_to = np.linalg.norm(q - eye)
+                ways.append((eye, (q - eye) / length_to, length_to - 1e-3))
+        for k, (o, d, far) in enumerate(ways):
+            fs, _, facing = _hits(P0, E1, E2, NS, np.array(o), np.array(d), far)
+            # Over her seat any plate; from her eye those turned to her (the skin culls a face from behind).
+            out |= {int(f) for f, turned in zip(fs, facing) if kind[f] == 1 and (k < 7 or turned)}
     return out
 
 
