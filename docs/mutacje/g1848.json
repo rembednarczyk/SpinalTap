@@ -1,0 +1,20 @@
+{
+  "opis": "G-1848: okna drogi cichej do skrytki Hebi przy blokadzie (omiatanie stożkiem). Test w oknie (mediana seedów 2, 3, 4: nikt jej nie dostrzega) i poza nim (seed 2: strażnik przy biegu włazu ją widzi).",
+  "testy": ["packages/sim/test/alchemia-stash-lockdown.test.ts"],
+  "mutacje": [
+    { "nazwa": "okres omiatania ×0,5 (WATCH_PERIOD 4 s)", "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "const WATCH_PERIOD = 8;", "zamiana": "const WATCH_PERIOD = 4;", "oczekiwanie": "pada" },
+    { "nazwa": "okres omiatania ×3 (WATCH_PERIOD 24 s)", "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "const WATCH_PERIOD = 8;", "zamiana": "const WATCH_PERIOD = 24;", "oczekiwanie": "pada" },
+    { "nazwa": "kąt stożka Hebi ×0,5 (0,6 rad)", "plik": "packages/core/src/items/enemies.ts",
+      "tekst": "const HEBI_SIGHT: SightProfile = { sight: 17, cone: 1.2,", "zamiana": "const HEBI_SIGHT: SightProfile = { sight: 17, cone: 0.6,", "oczekiwanie": "pada" },
+    { "nazwa": "kąt stożka Hebi ×3 (3,6 rad)", "plik": "packages/core/src/items/enemies.ts",
+      "tekst": "const HEBI_SIGHT: SightProfile = { sight: 17, cone: 1.2,", "zamiana": "const HEBI_SIGHT: SightProfile = { sight: 17, cone: 3.6,", "oczekiwanie": "pada" },
+    { "nazwa": "zakres omiatania ×0,5 (WATCH_SWEEP 0,35)", "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "export const WATCH_SWEEP = 0.7;", "zamiana": "export const WATCH_SWEEP = 0.35;", "oczekiwanie": "pada" },
+    { "nazwa": "zakres omiatania ×3 (WATCH_SWEEP 2,1)", "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "export const WATCH_SWEEP = 0.7;", "zamiana": "export const WATCH_SWEEP = 2.1;", "oczekiwanie": "pada" },
+    { "nazwa": "blokada bez omiatania (strażnicy skrytki patrzą stale)", "plik": "packages/sim/src/world/contract-plan.ts",
+      "tekst": "(v.security === \"lockdown\" ? { yaw: e.yaw, phase: i * 1.7 } : undefined)", "zamiana": "undefined", "oczekiwanie": "pada" }
+  ]
+}
