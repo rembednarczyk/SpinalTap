@@ -228,6 +228,36 @@ export const gapAhead = (car: CarState, path: LanePath, along: number, obstacles
   return gap;
 };
 
+/** The look-ahead of the pursuit at `speed` (m/s). */
+export const lookAhead = (speed: number): number => Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
+
+/** The wheel to `target` (pure pursuit, Coulter), within the turn the car has at its speed; also its angle off it (rad). */
+export const steerAt = (car: CarState, target: { readonly x: number; readonly z: number }): { steer: number; alpha: number } => {
+  const speed = Math.abs(forwardSpeed(car));
+  const yaw = attitude(car.q).yaw;
+  const want = Math.atan2(target.x - car.pos.x, target.z - car.pos.z);
+  const alpha = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
+  const dist = Math.max(1, Math.hypot(target.x - car.pos.x, target.z - car.pos.z));
+  const rate = (2 * Math.max(speed, 2) * Math.sin(alpha)) / dist;
+  const authority = TURN.still + (1 - TURN.still) * Math.min(1, speed / TURN.fullAt);
+  const most = Math.min(TURN.rate, TURN.grip / Math.max(3, speed)) * authority;
+  // Positive steer turns left, which lowers the heading.
+  return { steer: Math.max(-1, Math.min(1, -rate / most)), alpha };
+};
+
+/** Throttle and brake from its forward speed `v` to `goal` (m/s), and the wheel `steer`. */
+export const speedTo = (v: number, goal: number, steer: number): DriveInput => {
+  const off = goal - v;
+  const stand = goal < 0.3 && Math.abs(v) < 2;
+  return {
+    throttle: stand ? 0 : Math.max(0, Math.min(1, THROTTLE_GAIN * off)),
+    // Braking is reverse thrust: under a walking pace it would back the car, so the air brake holds it there.
+    brake: off < -0.5 && v > 1 ? Math.max(0, Math.min(1, -BRAKE_GAIN * off)) : 0,
+    steer,
+    handbrake: stand,
+  };
+};
+
 /**
  * The driver's controls this step: the wheel by pure pursuit of the point `LOOK` ahead on the way, as
  * the turn rate the steering assist holds (`hover.ts`: the stick asks for `rate·authority` at most); the
@@ -238,29 +268,12 @@ export const pursue = (car: CarState, path: LanePath, along: number, cruise: num
   const v = forwardSpeed(car);
   const speed = Math.abs(v);
   // Going round a body it looks nearer, to be off its way within the room it stopped short of it.
-  const look = aside !== 0 && cruise <= PASS_SPEED ? PASS_LOOK : Math.min(LOOK.most, LOOK.least + LOOK.per * speed);
-  const target = offWay(path, along + look, aside);
-  const yaw = attitude(car.q).yaw;
-  const want = Math.atan2(target.x - car.pos.x, target.z - car.pos.z);
-  const alpha = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
-  const dist = Math.max(1, Math.hypot(target.x - car.pos.x, target.z - car.pos.z));
-  const rate = (2 * Math.max(speed, 2) * Math.sin(alpha)) / dist;
-  const authority = TURN.still + (1 - TURN.still) * Math.min(1, speed / TURN.fullAt);
-  const most = Math.min(TURN.rate, TURN.grip / Math.max(3, speed)) * authority;
-  // Positive steer turns left, which lowers the heading.
-  const steer = Math.max(-1, Math.min(1, -rate / most));
+  const look = aside !== 0 && cruise <= PASS_SPEED ? PASS_LOOK : lookAhead(speed);
+  const { steer, alpha } = steerAt(car, offWay(path, along + look, aside));
   let goal = Math.min(cruise, bendSpeed(path, along, speed, chord), Math.sqrt(2 * BRAKE * Math.max(0, gap - STOP_GAP)));
   // Facing away from its way (a sharp turn from a standstill): round slowly.
   if (Math.abs(alpha) > 1.2) goal = Math.min(goal, 3);
-  const off = goal - v;
-  const stand = goal < 0.3 && speed < 2;
-  return {
-    throttle: stand ? 0 : Math.max(0, Math.min(1, THROTTLE_GAIN * off)),
-    // Braking is reverse thrust: under a walking pace it would back the car, so the air brake holds it there.
-    brake: off < -0.5 && v > 1 ? Math.max(0, Math.min(1, -BRAKE_GAIN * off)) : 0,
-    steer,
-    handbrake: stand,
-  };
+  return speedTo(v, goal, steer);
 };
 
 /** Going round a car parked on its way, as far aside as this at most (m): into the next lane, a lane being 2.75–3.5 m wide (the traffic's round a wreck, `traffic-wrecks.ts`). */
