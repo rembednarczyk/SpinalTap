@@ -470,7 +470,13 @@ void main(void) {
   // Alpha just above 0 marks storefront glass, which gets frames and shelving.
   vec3 glowColor = texel.rgb;
   if (texel.a > 0.06 && texel.a < 0.25) glowColor = shopGlass(glowColor, vWorldPos, n);
-  color = mix(color, glowColor * selfLit, selfLitMask);
+  float glowLevel = 1.0;
+#ifdef VERTEXCOLOR
+  // How bright it glows (ADR-0134 stage 2): 1 on every vertex of the kit, a car's rear lamps' glass dimmed or out
+  // (then lit by the scene as its plain colour).
+  glowLevel = vColor.a;
+#endif
+  color = mix(color, glowColor * selfLit, selfLitMask * glowLevel);
 #endif
 #ifdef FACADE
   // Windows and shop fronts (ADR-0044): dark glass keeps the street lights' highlights, lit

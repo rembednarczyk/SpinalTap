@@ -1,3 +1,6 @@
+import type { EntityId, Transform } from "@seki/core";
+import { REAR_AS_BUILT, type RearLamps } from "./tail-lamps";
+
 /**
  * The street cars' rear lamps (ADR-0134 stage 2), read off their motion as the renderer draws it (an inverse dead
  * reckoning: the speed out of two transforms in a row), with nothing new in the contract: the stop lamps light while
@@ -76,3 +79,34 @@ export const reversing = (s: TailState): boolean => s.speed !== null && s.speed 
 
 /** How bright the `taillight` glass is, 0..1: full with the stops, else the position lamps' share of the dipped beam's `beam` level. */
 export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) ? 1 : POSITION_LEVEL * Math.max(0, Math.min(1, beam)));
+
+/** The driving cars' rear lamps (ADR-0134 stage 2): each car's last transform (`see`), stepped once a frame. */
+export class TailLights {
+  private readonly cars = new Map<EntityId, { readonly s: TailState; at: Transform }>();
+
+  /** A driving car's transform now: a new one starts with nothing known. */
+  see(id: EntityId, t: Transform): void {
+    const car = this.cars.get(id);
+    if (car) car.at = t;
+    else this.cars.set(id, { s: tailsAt(t.position.x, t.position.z), at: t });
+  }
+
+  forget(id: EntityId): void {
+    this.cars.delete(id);
+  }
+
+  clear(): void {
+    this.cars.clear();
+  }
+
+  /** Steps every car `dt` s on to its last transform; null in the reference frame (`stepTails`). */
+  step(dt: number | null): void {
+    for (const c of this.cars.values()) stepTails(c.s, c.at.position.x, c.at.position.z, c.at.yaw, dt);
+  }
+
+  /** A car's rear lamps with its dipped beam at `beam` (0..1); as built for a car it does not know. */
+  rear(id: EntityId, beam: number): RearLamps {
+    const c = this.cars.get(id);
+    return c ? { tail: tailLevel(c.s, beam), backwards: reversing(c.s) } : REAR_AS_BUILT;
+  }
+}
