@@ -29,16 +29,22 @@
    "zamiana": "(lawn[first + (s - 1) * by] || lawn[first + e * by])"
   },
   {
-   "nazwa": "3 strażnik: bruk i asfalt szczeliny kładzione jako trawnik",
+   "nazwa": "3 strażnik: bruk i asfalt szczeliny liczone jak zieleń",
    "plik": "tools/osm-import/src/bare-strips.ts",
-   "tekst": "label[k] !== LABEL.grass && was[k] === LABEL.grass ? 1 : 0",
-   "zamiana": "label[k] !== LABEL.grass ? 1 : 0"
+   "tekst": "bare[k] && was[k] === LABEL.grass && coverAt(cover, p.x, p.z) !== COVER.canopyHard ? 1 : 0",
+   "zamiana": "bare[k] && coverAt(cover, p.x, p.z) !== COVER.canopyHard ? 1 : 0"
   },
   {
-   "nazwa": "4 domknięcie: położona komórka nie jest trawnikiem dla szczelin za nią",
+   "nazwa": "4 strażnik: bruk spod koron z lotu bez liści kładziony jako trawnik",
    "plik": "tools/osm-import/src/bare-strips.ts",
-   "tekst": "        more = true;\n",
-   "zamiana": "\n"
+   "tekst": " && coverAt(cover, p.x, p.z) !== COVER.canopyHard ? 1 : 0",
+   "zamiana": " ? 1 : 0"
+  },
+  {
+   "nazwa": "6 region w części: komórka poza szczeliną nie wstrzymuje regionu",
+   "plik": "tools/osm-import/src/bare-strips.ts",
+   "tekst": "whole &&= green[k] === 1 && g.inGap[k] === 1;",
+   "zamiana": "whole &&= green[k] === 1;"
   },
   {
    "nazwa": "5 bez lawnGaps w snapLawns",

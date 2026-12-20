@@ -163,55 +163,71 @@ export const snapLawns = (cells: Cells, cover: Cover, ground: readonly GroundOut
     label[k] = cls[k] === COVER.green ? LABEL.grass : cls[k] === COVER.paving && besideGreen ? LABEL.square : LABEL.other;
     cells.zone[k] = label[k] === LABEL.other ? 0 : 1;
   }
-  lawnGaps(cells, lawn, was, gap);
+  lawnGaps(cells, cover, lawn, was, gap);
 };
 
 /**
- * The green of a gap up to `gap` metres across along a row or a column between two lawns (`lawn`:
- * the chunk's `ground`, the other passes' fills too) is laid a lawn (G-1798): its free cells the
- * cover reads green (`was`, the labels before `snapLawns`: shade and crowns resolved). A cell laid
- * is a lawn for the gaps past it, until none is left. A strip or a pocket a metre or two across
- * between two lawns, dropped for its width by the loose regions' rule (`dropLoose`) or given way
- * behind a kerb (`keepKerbs`), was bare ground on the photograph's grass (`fill-removed-on-green`).
- * Its paving and asphalt stay bare, and so does a gap wider, or by a walk, a wall or bare ground.
- * In this pass, last, as `snapLawns`: laid in the first, a lawn between the frontages' walks and
- * their paving cut their zones off. The lawns `snapLawns` lays end no gap: their edges by a walk
- * step along the cells, and a gap's slivers on them come out cracks.
+ * A strip or a pocket of bare ground between two lawns (`lawn`: the chunk's `ground`, the other
+ * passes' fills too), all of it green on the cover, is laid a lawn (G-1798): a 4-connected region
+ * of the free cells the passes left bare, each in a gap up to `gap` metres across along a row or a
+ * column between two lawns, each read green (`was`, the labels before `snapLawns`: shade and crowns
+ * resolved) and none paving the leaf-off flight shows under crowns. Dropped for its width by the
+ * loose regions' rule (`dropLoose`) or given way behind a kerb (`keepKerbs`), it was bare ground on
+ * the photograph's grass between the lawns (`fill-removed-on-green`). A region laid whole or not at
+ * all: a part laid would leave the rest a narrower bare strip by the lawn (`ground-strip-gap`). In
+ * this pass, last, as `snapLawns`: laid in the first, a lawn between the frontages' walks and their
+ * paving cut their zones off. The lawns `snapLawns` lays end no gap: their edges by a walk step
+ * along the cells, and a gap's slivers on them come out cracks.
  */
-const lawnGaps = (cells: Cells, lawn: Uint8Array, was: Uint8Array, gap: number): void => {
+const lawnGaps = (cells: Cells, cover: Cover, lawn: Uint8Array, was: Uint8Array, gap: number): void => {
   const { nx, nz, label } = cells;
   const size = nx * nz;
-  const green = scratch.u8("gaps.green", size, null);
-  for (let k = 0; k < size; k++) green[k] = !lawn[k] && !taken(label[k]!) && label[k] !== LABEL.grass && was[k] === LABEL.grass ? 1 : 0;
+  const [bare, green] = [scratch.u8("gaps.bare", size, null), scratch.u8("gaps.green", size, null)];
+  for (let j = 0, k = 0; j < nz; j++)
+    for (let i = 0; i < nx; i++, k++) {
+      const p = cells.at(i, j);
+      bare[k] = !lawn[k] && !taken(label[k]!) && label[k] !== LABEL.grass ? 1 : 0;
+      green[k] = bare[k] && was[k] === LABEL.grass && coverAt(cover, p.x, p.z) !== COVER.canopyHard ? 1 : 0;
+    }
   const most = Math.round(gap / STEP);
-  const g: Gap = { label, lawn, green, fill: scratch.u8("gaps.fill", size) };
-  for (let more = true; more; ) {
-    for (let j = 0; j < nz; j++) gapRuns(g, j * nx, 1, nx, most);
-    for (let i = 0; i < nx; i++) gapRuns(g, i, nx, nz, most);
-    more = false;
-    for (let k = 0; k < size; k++)
-      if (g.fill[k]) {
-        [label[k], lawn[k], green[k], g.fill[k]] = [LABEL.grass, 1, 0, 0];
-        more = true;
-      }
+  const g: Gap = { label, lawn, inGap: scratch.u8("gaps.in", size) };
+  for (let j = 0; j < nz; j++) gapRuns(g, j * nx, 1, nx, most);
+  for (let i = 0; i < nx; i++) gapRuns(g, i, nx, nz, most);
+  const queue = scratch.i32("gaps.queue", size, null);
+  for (let s = 0; s < size; s++) {
+    if (!bare[s]) continue;
+    // The region from `s`, its cells taken off `bare` as it goes.
+    let [n, whole] = [1, true];
+    queue[0] = s;
+    bare[s] = 0;
+    for (let q = 0; q < n; q++) {
+      const k = queue[q]!;
+      whole &&= green[k] === 1 && g.inGap[k] === 1;
+      const i = k % nx;
+      for (const m of [i + 1 < nx ? k + 1 : -1, i > 0 ? k - 1 : -1, k + nx < size ? k + nx : -1, k - nx])
+        if (m >= 0 && bare[m]) {
+          bare[m] = 0;
+          queue[n++] = m;
+        }
+    }
+    if (whole) for (let q = 0; q < n; q++) label[queue[q]!] = LABEL.grass;
   }
 };
 
-/** What `gapRuns` reads: the labels, the lawns' cells, the green cells off them and the cells it lays. */
+/** What `gapRuns` reads: the labels and the lawns' cells, and the cells in a gap it marks. */
 interface Gap {
   readonly label: Uint8Array;
   readonly lawn: Uint8Array;
-  readonly green: Uint8Array;
-  readonly fill: Uint8Array;
+  readonly inGap: Uint8Array;
 }
 
 /**
- * Marks in `fill` the green cells of the gaps of `lawnGaps` along a line of `n` cells from `first`,
- * `by` apart: runs of free cells off a lawn, up to `most` of them, with a lawn at both ends. A
- * function of its own (see `steps`).
+ * Marks in `inGap` the cells of the gaps of `lawnGaps` along a line of `n` cells from `first`, `by`
+ * apart: runs of free cells off a lawn, up to `most` of them, with a lawn at both ends. A function
+ * of its own (see `steps`).
  */
 const gapRuns = (g: Gap, first: number, by: number, n: number, most: number): void => {
-  const { label, lawn, green, fill } = g;
+  const { label, lawn, inGap } = g;
   const off = (s: number) => !lawn[first + s * by] && !taken(label[first + s * by]!);
   for (let s = 0; s < n; ) {
     if (!off(s)) {
@@ -220,7 +236,7 @@ const gapRuns = (g: Gap, first: number, by: number, n: number, most: number): vo
     }
     let e = s + 1;
     while (e < n && off(e)) e++;
-    if (s > 0 && e < n && e - s <= most && lawn[first + (s - 1) * by] && lawn[first + e * by]) for (let t = s; t < e; t++) if (green[first + t * by]) fill[first + t * by] = 1;
+    if (s > 0 && e < n && e - s <= most && lawn[first + (s - 1) * by] && lawn[first + e * by]) for (let t = s; t < e; t++) inGap[first + t * by] = 1;
     s = e;
   }
 };

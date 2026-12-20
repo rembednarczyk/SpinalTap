@@ -188,21 +188,24 @@ describe("bare ground laid from the orthophoto's cover (ADR-0077 step 1.1)", () 
     // Along z alike: lawns south and north, 2 m apart.
     const north = coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 20, 9)), piece("grass", box(0, 11, 20, 20))], []);
     expect(surfaceAt(north, { x: 10.25, z: 9.75 })).toEqual(["grass"]);
-    // Paving in the gap stays bare, its green beside it is laid.
+    // Paving in the gap, or paving the leaf-off flight shows under a crown: the strip stays bare, whole.
     const paved = across(3, (x) => (x > 10 && x < 11 ? COVER.paving : COVER.green));
-    expect([surfaceAt(paved, { x: 10.25, z: 10.25 }), surfaceAt(paved, { x: 9.25, z: 10.25 })]).toEqual([[], ["grass"]]);
+    expect([surfaceAt(paved, { x: 10.25, z: 10.25 }), surfaceAt(paved, { x: 9.25, z: 10.25 })]).toEqual([[], []]);
+    const leafOff = across(3, (x, z) => (x > 10 && x < 10.5 && z > 10 && z < 10.5 ? COVER.canopyHard : COVER.green));
+    expect([surfaceAt(leafOff, { x: 10.25, z: 10.25 }), surfaceAt(leafOff, { x: 9.25, z: 5.25 })]).toEqual([[], []]);
     // A lawn by a wall or a walk is no gap between two lawns.
     expect(surfaceAt(coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 9, 20))], [box(11.5, 0, 20, 20)]), { x: 10.25, z: 10.25 })).toEqual([]);
     expect(surfaceAt(coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 9, 20)), piece("footway", box(11.5, 0, 20, 20))], []), { x: 10.25, z: 10.25 })).toEqual([]);
   });
 
-  it("closes the gaps a laid gap ends too: a pocket by a wall between a lawn and the green laid (G-1798)", () => {
-    // West lawn to z 12, east lawn to z 10 and a wall past it, a lawn north of both: the 3 m gap
-    // between the west and the east lawn is laid, then the pocket north of it, 2 m to the north lawn.
-    const lawns = [piece("grass", box(0, 0, 9, 12)), piece("grass", box(12, 0, 20, 10)), piece("grass", box(0, 12, 20, 20))];
-    const fills = coverFills(RECT, cover(() => COVER.green), lawns, [box(12, 10, 20, 12)]);
-    expect(surfaceAt(fills, { x: 10.25, z: 5.25 })).toEqual(["grass"]);
-    expect(surfaceAt(fills, { x: 10.25, z: 11.25 })).toEqual(["grass"]);
+  it("lays a gap's region whole or not at all: a part past the gap would be left a narrower strip by the lawn (G-1798)", () => {
+    // The 3 m strip between two lawns runs on north past the east lawn's end, by a wall: no gap there.
+    const lawns = [piece("grass", box(0, 0, 9, 20)), piece("grass", box(12, 0, 20, 14))];
+    const fills = coverFills(RECT, cover(() => COVER.green), lawns, [box(13, 14, 20, 20)]);
+    expect([surfaceAt(fills, { x: 10.25, z: 5.25 }), surfaceAt(fills, { x: 12.25, z: 17.25 })]).toEqual([[], []]);
+    // A wall closing the strip's end instead: the strip is all gap and laid.
+    const closed = coverFills(RECT, cover(() => COVER.green), lawns, [box(9, 14, 20, 20)]);
+    expect(surfaceAt(closed, { x: 10.25, z: 5.25 })).toEqual(["grass"]);
   });
 
   it("lays a pedestrian street's frontage up to the walls, paved where the cover shows no lawn or paving, and not a yard behind them (G-853)", () => {
