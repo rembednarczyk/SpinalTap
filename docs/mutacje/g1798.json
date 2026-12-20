@@ -49,7 +49,7 @@
   {
    "nazwa": "5 bez lawnGaps w snapLawns",
    "plik": "tools/osm-import/src/bare-strips.ts",
-   "tekst": "  lawnGaps(cells, lawn, was, gap);\n",
+   "tekst": "  lawnGaps(cells, cover, lawn, was, gap);\n",
    "zamiana": "\n"
   }
  ]
