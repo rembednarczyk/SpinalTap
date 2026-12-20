@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1776 Radiowóz na sygnale stoi 5–6 s za autem, które zjechało mu w prawo na miejscu parkowania
+- Ważność: S3 · Zasięg: lokalny
+- Opis: Seed 3 testu police-siren: pod koniec drogi do wezwania auto 3002784 zjeżdża w prawo (aside 2,8) i staje z v=0 na Grafa s≈196 m, dokładnie tam, gdzie radiowóz parkuje; radiowóz czeka za nim ok. 6 s. Respond kończy się 0,6 s przed końcem okna 26 s. Naprawa skraca seed 3 o ok. 25% (G-1771). Znalazł naprawiacz G-1771.
+- Status: naprawione (20.12, 1925 scalony); wcześniej: w naprawie (20.12); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: sim
+
+### G-1771 police-siren seed 3 przekracza 20 s na runnerze AMD EPYC 7763
+- Ważność: S3 · Zasięg: packages/sim/test/police-siren.test.ts (ADR-0116 5c), CI
+- Opis: Main 9227b387 i 1cf40392: test „the traffic ahead in its lane pulls over and lets it by … (seed 3)” pada limitem 20 s na 7763 (plik 48,8 s, shard 3); na szybszych runnerach przechodzi. Ten sam wolny runner co G-1764. Przyspieszyć test (bez podnoszenia limitu), np. krótsze okno symulacji albo wspólne przygotowanie mapy; dowód: czas lokalny i ≤75% limitu w tempie 7763 (1,72× 9V45).
+- Status: naprawione (20.12, 1925 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 20.12: naprawiacz przyspieszył plik police-siren z ok. 10,4 do 7 s (przemiatania ciał, droga radiowozu raz na krok), seed 3 o 10–20%, za mało do 75% limitu na 7763; dalej przez G-1776 w tej samej gałęzi.
+
 ### G-1724 Dojazdy service=driveway na podwórzach cofają kostkę w pasie 5 m jak jezdnia
 - Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, podwórza w całym mieście; np. w1150789882, w1150789880, w1376120097 przy Sądzie Okręgowym
 - Opis: Agent G-1667: po wyłączeniu parkingów-placów z zarodków krawężnika dojazd service=driveway dalej jest jezdnią, więc kostka i trawniki podwórza ustępują w pasie 5 m, choć krawężnika ulicy tam nie ma. Razem z asfaltem bez reguły z ortofoto zostawia szew nawierzchni dziedzińca Sądu na x −200 (T-430; po wschodniej stronie ręczna poprawka corrections-zn.ts, G-627).
