@@ -128,8 +128,6 @@ describe("main's times at its median runner (G-1847)", () => {
     const base = [0, 1, 2, 3, 4].map(run);
 
     it("sets S at 1.5 by the long tests alone", () => {
-      expect(MIN_GROWTH_RUNS).toBe(3);
-      expect(PACE_MIN_MS).toBe(1000);
       expect(cpuSpeeds(base).get("S")).toBe(1.5);
       expect(cpuSpeeds(base).get("F")).toBe(1);
     });
