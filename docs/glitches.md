@@ -5488,6 +5488,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; gotowe na gałęzi worktree-agent-a55582c21f93e1375, do weryfikacji (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 - 20.12: weryfikacja r1 NIE PRZYJĘTE (v-g1799-raport.md): passedBy aut bez limitu reach trzyma objazd do dalekiej jednostki; PASS_AFTER i okno z tyłu wayRoundFree bez testu z obu stron. Poprawka w toku.
+- 20.12: poprawka r2 277bc0c9..3af2e856 (sonda B na 160 m: 22,50 s aside 0 jak main; mutacje 30/30; bramki 7/7), do weryfikacji r2.
 
 ### G-1800 Obława rozpoznawana po seconds === CHASE_SECONDS zamiast jawnego rodzaju wezwania
 - Ważność: S4 · Zasięg: policja, wczytany zapis
@@ -5518,6 +5519,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Skan fill-removed-on-green na #1935 (G-1785): +1 klucz niecala-1-2 -30..-20,760..770 „bare on green between lawns -25.75,760.25”. Jezdnia przesunięta o 0,5 m na wschód, chodnik zachodni za nią, a trawnik za chodnikiem pocięty na trzy trójkąty (0_2.map.json) zamiast jednego kawałka do -26,12. Ta sama klasa co G-1798 (dropLoose, pasy zieleni); klucz przyjęty do bazy w #1935 (tryb nocny, wariant zalecany jak przy G-1667), znika przy naprawie G-1798 albo osobno.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: osm-import
+
+### G-1805 gapAhead odejmuje szerokość auta zamiast długości: radiowóz staje przed autem do ok. 14,75 m
+- Ważność: S4 · Zasięg: radiowóz na wezwaniu za stojącym autem
+- Opis: Znalezisko poprawki G-1799 (g1799b-raport.md): gapAhead w packages/sim/src/world/police-driver.ts dla auta odejmuje o.w zamiast o.l, więc stojący radiowóz jest zatrzymany przez auto w odległości do ok. 14,75 m. Kod sprzed G-1799.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
