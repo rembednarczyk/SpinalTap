@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SaveSnapshot } from "@seki/core";
-import { DODGE_COOLDOWN, DODGE_DISTANCE, DODGE_IFRAMES, DODGE_SIDE, DODGE_STICK, DODGE_TIME, SIM_DT, Simulation, dodgeEvades, dodging, gangerEntity, stateHash, type Entity } from "../src";
+import { SIM_DT, Simulation, dodgeEvades, dodging, gangerEntity, stateHash, type Entity } from "../src";
 import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
 
 /*
@@ -10,6 +10,13 @@ import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
  */
 
 const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT - 1e-9);
+/** The numbers of ADR-0125 4b1, written out so a change to them shows. */
+const DODGE_TIME = 0.35;
+const DODGE_DISTANCE = 1.2;
+const DODGE_IFRAMES = 0.25;
+const DODGE_COOLDOWN = 0.8;
+const DODGE_STICK = 0.5;
+const DODGE_SIDE = 0.7;
 type Hit = { sourceId: number; targetId: number };
 
 /** The street with nobody armed on it, her fists up and the guard raised, facing +Z. */

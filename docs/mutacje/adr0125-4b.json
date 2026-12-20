@@ -1,0 +1,171 @@
+{
+  "opis": "ADR-0125 4b1: ciężki cios, kopnięcie, unik, kopnięcie NPC, G-1844, zapis v69; progi zasięgu, czasu i obrażeń x0,5 i x3",
+  "testy": [
+    "packages/sim/test/melee-moves.test.ts",
+    "packages/sim/test/fist-dodge.test.ts",
+    "packages/sim/test/fists.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "heavy damage: 2.4 ×0,5",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      heavy: { damage: 2.4, windup: 0.45, recovery: 0.7, stagger: 0.8 },",
+      "zamiana": "      heavy: { damage: 1.2, windup: 0.45, recovery: 0.7, stagger: 0.8 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "heavy damage: 2.4 ×3",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      heavy: { damage: 2.4, windup: 0.45, recovery: 0.7, stagger: 0.8 },",
+      "zamiana": "      heavy: { damage: 7.2, windup: 0.45, recovery: 0.7, stagger: 0.8 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "heavy windup: 0.45 ×0,5",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      heavy: { damage: 2.4, windup: 0.45, recovery: 0.7, stagger: 0.8 },",
+      "zamiana": "      heavy: { damage: 2.4, windup: 0.225, recovery: 0.7, stagger: 0.8 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "heavy windup: 0.45 ×3",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      heavy: { damage: 2.4, windup: 0.45, recovery: 0.7, stagger: 0.8 },",
+      "zamiana": "      heavy: { damage: 2.4, windup: 1.35, recovery: 0.7, stagger: 0.8 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "heavy recovery: 0.7 ×0,5",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      heavy: { damage: 2.4, windup: 0.45, recovery: 0.7, stagger: 0.8 },",
+      "zamiana": "      heavy: { damage: 2.4, windup: 0.45, recovery: 0.35, stagger: 0.8 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "heavy recovery: 0.7 ×3",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      heavy: { damage: 2.4, windup: 0.45, recovery: 0.7, stagger: 0.8 },",
+      "zamiana": "      heavy: { damage: 2.4, windup: 0.45, recovery: 2.1, stagger: 0.8 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kick damage: 2 ×0,5",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "zamiana": "      kick: { damage: 1, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kick damage: 2 ×3",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "zamiana": "      kick: { damage: 6, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kick windup: 0.3 ×0,5",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "zamiana": "      kick: { damage: 2, windup: 0.15, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kick windup: 0.3 ×3",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "zamiana": "      kick: { damage: 2, windup: 0.9, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kick recovery: 0.65 ×0,5",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "zamiana": "      kick: { damage: 2, windup: 0.3, recovery: 0.325, stagger: 0.8, range: 1.9 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kick recovery: 0.65 ×3",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "zamiana": "      kick: { damage: 2, windup: 0.3, recovery: 1.95, stagger: 0.8, range: 1.9 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kick range: 1.9 ×0,5",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "zamiana": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 0.95 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kick range: 1.9 ×3",
+      "plik": "packages/core/src/items/catalog.ts",
+      "tekst": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },",
+      "zamiana": "      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 5.7 },",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "land bez zasięgu ciosu (zasięg broni)",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "  const range = strikeRange(weapon, strike);",
+      "zamiana": "  const range = weapon.range;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "land bez uniku",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "|| rollEvades(t) || dodgeEvades(t)) continue;",
+      "zamiana": "|| rollEvades(t)) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "trzymanie powtarza combo także przy pięściach",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "  if (!heavy && !(profile.heavy ? pressed : ctx.input.fire) && !m.queued) return;",
+      "zamiana": "  if (!heavy && !ctx.input.fire && !m.queued) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez kopnięcia graczki",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "  const move = kicks(f, profile) ? \"kick\" : undefined;",
+      "zamiana": "  const move = undefined;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "NPC bez kopnięcia gardy",
+      "plik": "packages/sim/src/systems/ai/ganger-fight.ts",
+      "tekst": "  const move = profile.kick && target.player && target.melee?.guard ? \"kick\" : undefined;",
+      "zamiana": "  const move = undefined;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1844: pięści bez poziomu",
+      "plik": "packages/sim/src/world/bare-fists.ts",
+      "tekst": "  return punchesBareHanded(e) ? fistsAt(e.enemy?.level) : null;",
+      "zamiana": "  return punchesBareHanded(e) ? NPC_FISTS : null;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapis bez uniku",
+      "plik": "packages/sim/src/world/stance-snapshot.ts",
+      "tekst": "  if (st.dodge) e.dodge = { t: st.dodge.t, dir: { ...st.dodge.dir }, cooldown: st.dodge.cooldown };\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapis bez przytrzymania",
+      "plik": "packages/sim/src/world/stance-snapshot.ts",
+      "tekst": "  ...(m.hold ? { hold: m.hold } : {}),\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "unik bez blokady skoku",
+      "plik": "packages/sim/src/systems/player-control-system.ts",
+      "tekst": "      updateJump(ctx, p, frozen || roll || dodge);",
+      "zamiana": "      updateJump(ctx, p, frozen || roll);",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

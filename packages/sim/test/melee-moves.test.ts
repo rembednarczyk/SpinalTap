@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { WEAPON_CATALOG, enemyScale, type Vec3 } from "@seki/core";
 import { SIM_DT, type Simulation, gangerEntity, idleMelee, playerStatsOf, type Entity } from "../src";
 import { NPC_FISTS, meleeWeaponOf } from "../src/world/bare-fists";
-import { HEAVY_HOLD, KICK_MIN_SPEED, kicks } from "../src/systems/melee-system";
+import { kicks } from "../src/systems/melee-system";
 import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
 
 /*
@@ -13,8 +13,9 @@ import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
 
 const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT - 1e-9);
 const FISTS = WEAPON_CATALOG.fists.melee;
-const HEAVY = FISTS.heavy;
-const KICK = FISTS.kick;
+/** The numbers of ADR-0125 4b1, written out so a change to them shows. */
+const HEAVY = { damage: 2.4, windup: 0.45, recovery: 0.7 };
+const KICK = { damage: 2, windup: 0.3, recovery: 0.65, range: 1.9 };
 
 type Swing = { entityId: number; strike: number; windup: number; recovery: number };
 type Hit = { sourceId: number; targetId: number; amount: number; critical: boolean };
@@ -55,15 +56,15 @@ describe("the heavy blow of a held button (ADR-0125 4b1)", () => {
     run(sim, ticks(0.4), input({ fire: true }));
     expect(sim.player()!.melee!.move).toBe("heavy");
     run(sim, ticks(0.6), input());
-    expect(swings.map((s) => [s.strike, s.recovery])).toEqual([
-      [0, FISTS.combo[0].recovery],
-      [2, HEAVY.recovery],
+    expect(swings.map((s) => [s.strike, s.windup, s.recovery])).toEqual([
+      [0, FISTS.combo[0].windup, FISTS.combo[0].recovery],
+      [2, HEAVY.windup, HEAVY.recovery],
     ]);
     expect(HEAVY.recovery).toBeGreaterThan(FISTS.combo[2].recovery);
     expect(amounts(hits)).toEqual([blow(sim, 1), blow(sim, HEAVY.damage)]);
   });
 
-  it(`a hold behind the guard: ${HEAVY_HOLD} s from the press brings it as the guard drops, a hold just shorter nothing`, () => {
+  it("a hold behind the guard: 0.3 s from the press brings it as the guard drops, a hold just shorter nothing", () => {
     const charged = (seconds: number): (string | undefined)[] => {
       const sim = fistsUp();
       const swings = collect<Swing>(sim, "MeleeSwing");
@@ -73,16 +74,16 @@ describe("the heavy blow of a held button (ADR-0125 4b1)", () => {
       run(sim, ticks(0.3));
       return swings.map(() => move);
     };
-    expect(charged(HEAVY_HOLD - 0.03)).toEqual([]);
-    expect(charged(HEAVY_HOLD + 0.03)).toEqual(["heavy"]);
+    expect(charged(0.27)).toEqual([]);
+    expect(charged(0.33)).toEqual(["heavy"]);
   });
 });
 
 describe("the kick (ADR-0125 4b1)", () => {
-  it(`a blow at ${KICK_MIN_SPEED} m/s or more, or in the air, is a kick; a little slower, a jab; never with a baton`, () => {
+  it("a blow at 4.5 m/s or more, or in the air, is a kick; a little slower, a jab; never with a baton", () => {
     const at = (speed: number, fall?: number): Entity => ({ id: 1, position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: speed }, ...(fall !== undefined ? { fall } : {}) }) as Entity;
-    expect(kicks(at(KICK_MIN_SPEED - 0.1), FISTS)).toBe(false);
-    expect(kicks(at(KICK_MIN_SPEED + 0.1), FISTS)).toBe(true);
+    expect(kicks(at(4.4), FISTS)).toBe(false);
+    expect(kicks(at(4.6), FISTS)).toBe(true);
     expect(kicks(at(0, 0), FISTS)).toBe(true);
     expect(kicks(at(9), WEAPON_CATALOG.baton.melee)).toBe(false);
   });
@@ -108,16 +109,16 @@ describe("the kick (ADR-0125 4b1)", () => {
       run(sim, ticks(0.1));
       sim.step(input({ fire: true }));
       run(sim, ticks(0.5));
-      return { sim, recovery: swings[0]?.recovery, hits: amounts(hits.filter((h) => h.targetId === b.id)) };
+      return { sim, recovery: swings[0] && [swings[0].windup, swings[0].recovery], hits: amounts(hits.filter((h) => h.targetId === b.id)) };
     };
     const radius = 0.38;
-    const near = kickAt(KICK.range! + radius - 0.1);
-    expect(near.recovery).toBe(KICK.recovery);
+    const near = kickAt(KICK.range + radius - 0.1);
+    expect(near.recovery).toEqual([KICK.windup, KICK.recovery]);
     // From above it may land on the head: at least the kick's damage on the body.
     expect(near.hits).toHaveLength(1);
     expect(near.hits[0]).toBeGreaterThanOrEqual(blow(near.sim, KICK.damage));
-    expect(KICK.range!).toBeGreaterThan(WEAPON_CATALOG.fists.range + 0.3);
-    expect(kickAt(KICK.range! + radius + 0.1).hits).toEqual([]);
+    expect(KICK.range).toBeGreaterThan(WEAPON_CATALOG.fists.range + 0.3);
+    expect(kickAt(KICK.range + radius + 0.1).hits).toEqual([]);
   });
 });
 
