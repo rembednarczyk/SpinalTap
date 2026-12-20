@@ -439,6 +439,10 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
 
+## G-1724: dojazdy i alejki parkingów nie są zarodkiem krawężnika, nowe klucze skanu przyjęte (20.12, tryb nocny)
+- Pytanie: reguła dla całego miasta (`highway=service` z `service=driveway` albo `parking_aisle` nie cofa kostki i trawników w pasie 5 m; 343 dojazdy, 187 alejek; ulice i `service` bez tagu bez zmian) daje +3463 m² wypełnienia w 27 chunkach, goły teren bare-on-cover ok. 2163 → 1239 m², landuse-bare ok. 28081 → 27008 m², hashe mapy bez zmian, ale 225 nowych kluczy skanu w 9 rodzajach (wąskie paski asfaltu przy dojeździe, 202 do 7 m od osi; kerb-gap-bare ok. +129 m²).
+- Decyzja orkiestratora w trybie nocnym, według rekomendacji i precedensu G-1667: „Przyjmij, nowe do rejestru”: klucze przez `GLITCH_BASELINE=accept` z uzasadnieniem w commicie, nowe miejsca jako glitche po rodzaju, przegląd kuratora przed PR-em, PR po scaleniu #1912 (G-1667). Użytkownik może ją cofnąć przed scaleniem.
+
 ## G-1667: parking-plac nie jest zarodkiem krawężnika, nowe klucze skanu przyjęte (20.12)
 - Pytanie: reguła dla całego miasta (parking `parking=surface` albo bez tagu nie cofa kostki i trawników w pasie 5 m) daje +6689 komórek wypełnienia w 25 chunkach i ok. 513 m² mniej gołego terenu, hashe mapy bez zmian, ale 103 nowe klucze skanu w 7 rodzajach (ok. 24 m² szczelin; najwięcej ground-strip-gap +54, kerb-gap-bare +32). Szew dziedzińca Sądu na x −200 zostaje (asfalt bez reguły z ortofoto, dojazdy `service=driveway`).
 - Decyzja użytkownika: „Przyjmij, nowe do rejestru (Zalecane)”: klucze przez `GLITCH_BASELINE=accept` z uzasadnieniem w commicie, nowe miejsca jako glitche po rodzaju, przegląd kuratora przed PR-em; szew i asfalt osobnym zadaniem.
