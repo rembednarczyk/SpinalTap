@@ -77,8 +77,9 @@ describe("the cars at the deptak's south mouth (T-324)", () => {
     const turned = CITY_ROUTES.filter((r) => r.use === "cars" && round(r).length > 0);
     expect(turned).toHaveLength(1);
     const north = turned[0]!;
-    // From Wyszyńskiego north along Królewska, round, and back south down Wyszyńskiego (G-1752).
-    expect(north.id.startsWith("Prymasa Stefana Wyszyńskiego#")).toBe(true);
+    // From Wyszyńskiego north along Królewska, round, and back south down Wyszyńskiego (G-1752); since Zamojska's cells
+    // (20.12) from Zamojska on, Wyszyńskiego's way on south.
+    expect(north.id.startsWith("Zamojska#zamojska-0-0.2:b>Prymasa Stefana Wyszyńskiego#")).toBe(true);
     expect(end(north).z).toBeLessThan(-240);
     const near = north.turns!.filter(([a, b]) => Math.hypot(pointAt(north.points, (a + b) / 2).x - DEPTAK_MOUTH.x, pointAt(north.points, (a + b) / 2).z - DEPTAK_MOUTH.z) < 15);
     expect(near).toHaveLength(1);
