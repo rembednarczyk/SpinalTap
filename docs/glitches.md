@@ -5562,6 +5562,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-1826 Złoty hash nie obejmuje zderzeń aut z fizyką ani PIT
+- Ważność: S3 · Zasięg: determinizm
+- Opis: determinism.test nie ma aut na podłodze, więc collideCars (car-pair.ts) i PIT (police-pit.ts) nie wpływają na złoty hash; regresja determinizmu w tych ścieżkach przejdzie niezauważona. Znalezisko weryfikatora PIT (ADR-0116 6e, 20.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1827 Zderzenia radiowozów daleko od graczki grają dźwięk uderzenia
+- Ważność: S3 · Zasięg: dźwięk
+- Opis: Listener VehicleHit w packages/app/src/presenters/world.ts nie filtruje zdarzeń bez jej auta; zderzenie dwóch radiowozów poza zasięgiem słychać jak jej uderzenie. Znalezisko weryfikatora PIT (20.12).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1828 Fazy PIT liczone bez worldTimeScale
+- Ważność: S4 · Zasięg: PIT
+- Opis: police-pit.ts liczy fazy (0,6 s skrętu, 20 s odstępu) jako tick razy dt bez worldTimeScale; w zwolnionym czasie fazy trwają inaczej niż reszta świata. Znalezisko weryfikatora PIT (20.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
