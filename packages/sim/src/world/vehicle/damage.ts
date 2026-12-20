@@ -15,6 +15,8 @@ import type { CarState } from "./state";
  * scale of a pedestrian's blow (ADR-0130 §8, "Piesi: bez zmian").
  */
 export const DAMAGE_ENERGY = 400_000;
+/** Crash speed into a wall or a car that counts as a hit (m/s): the body takes damage only past it. */
+export const HIT_SPEED = 2.5;
 /** Past this the engine weakens, down to `WEAKEST` of its torque just short of a wreck. */
 export const WEAK_FROM = 0.4;
 export const WEAKEST = 0.35;
