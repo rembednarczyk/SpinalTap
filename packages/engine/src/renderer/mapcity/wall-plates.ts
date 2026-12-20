@@ -29,8 +29,8 @@ export interface BandGap {
 /** How far past a plate's ends the band stops (m): clear of its edge, not flush with it. */
 export const PLATE_CLEAR = 0.03;
 
-/** How far off an outline a neon is read as its wall's (m): past the farthest band (0.42 m) and a plate's half-depth. */
-const REACH = 0.6;
+/** How far off an outline's bounds a neon's plate is read as its walls' (m): past the farthest band (the cornice's 0.42 m). */
+export const REACH = 0.6;
 
 type Neon = Extract<ViewDescriptor, { kind: "neon" }>;
 
@@ -45,25 +45,32 @@ export const neonWallPlate = (v: Neon, c: { readonly x: number; readonly y: numb
   return { a: { x: c.x - ux * w, z: c.z - uz * w }, b: { x: c.x + ux * w, z: c.z + uz * w }, bottom: c.y - v.size.y / 2, top: c.y + v.size.y / 2 };
 };
 
-/**
- * The game's neons within `REACH` of an outline's bounds: of the map's chunks round it alone, the game's own props
- * (`gamePropsOf`, none of a tile's content), a neon's centre in its chunk.
- */
-export const gameNeonPlates = (ring: readonly P2[]): WallPlate[] => {
+/** A prop as the game places it: its centre and its view. */
+interface PlacedProp {
+  readonly center: { readonly x: number; readonly y: number; readonly z: number };
+  readonly view: ViewDescriptor;
+}
+
+/** The plates of the neons among `props` within `REACH` of an outline's bounds. */
+export const neonPlatesNear = (ring: readonly P2[], props: Iterable<PlacedProp>): WallPlate[] => {
   const b = boundsOf(ring);
   const out: WallPlate[] = [];
-  for (const c of chunksNearBox(b, REACH)) {
-    for (const p of gamePropsOf(c.id)) {
-      if (p.view.kind !== "neon") continue;
-      const plate = neonWallPlate(p.view, p.center);
-      const xs = [plate.a.x, plate.b.x];
-      const zs = [plate.a.z, plate.b.z];
-      if (Math.max(...xs) < b.minX - REACH || Math.min(...xs) > b.maxX + REACH || Math.max(...zs) < b.minZ - REACH || Math.min(...zs) > b.maxZ + REACH) continue;
-      out.push(plate);
-    }
+  for (const p of props) {
+    if (p.view.kind !== "neon") continue;
+    const plate = neonWallPlate(p.view, p.center);
+    const [x0, x1] = [Math.min(plate.a.x, plate.b.x), Math.max(plate.a.x, plate.b.x)];
+    const [z0, z1] = [Math.min(plate.a.z, plate.b.z), Math.max(plate.a.z, plate.b.z)];
+    if (x1 < b.minX - REACH || x0 > b.maxX + REACH || z1 < b.minZ - REACH || z0 > b.maxZ + REACH) continue;
+    out.push(plate);
   }
   return out;
 };
+
+/**
+ * The game's neons by an outline (`neonPlatesNear`): of the map's chunks round it alone, the game's own props
+ * (`gamePropsOf`, none of a tile's content), a neon's centre in its chunk.
+ */
+export const gameNeonPlates = (ring: readonly P2[]): WallPlate[] => neonPlatesNear(ring, chunksNearBox(boundsOf(ring), REACH).flatMap((c) => gamePropsOf(c.id)));
 
 /**
  * The stretches a band `out` metres off `ring` between `bottom` and `top` leaves out round `plates`:

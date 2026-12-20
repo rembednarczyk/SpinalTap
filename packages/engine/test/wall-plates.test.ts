@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type FacadeFrame, type MapBuilding, trimBands } from "../src/renderer/mapcity/facade-frame";
 import { band } from "../src/renderer/mapcity/facade-parts";
 import { type P2, cleanRing, offsetRing } from "../src/renderer/mapcity/polygon";
-import { PLATE_CLEAR, type WallPlate, bandGaps, neonWallPlate } from "../src/renderer/mapcity/wall-plates";
+import { PLATE_CLEAR, REACH, type WallPlate, bandGaps, neonPlatesNear, neonWallPlate } from "../src/renderer/mapcity/wall-plates";
 import { MeshSink } from "../src/renderer/mesh-sink";
 
 /**
@@ -35,6 +35,13 @@ describe("the trim bands round the game's neons (G-1668)", () => {
     expect([klinika.a.x, klinika.b.x, klinika.a.z, klinika.bottom, klinika.top].map((v) => +v.toFixed(3))).toEqual([317.7, 321.1, -72.56, 2.45, 3.35]);
     const blade = neonWallPlate({ kind: "neon", size: { x: 0.15, y: 2, z: 0.55 }, color: "#ff2e88" }, { x: 5, y: 4, z: 1 });
     expect([blade.a.x, blade.b.x, blade.a.z, blade.b.z]).toEqual([5, 5, 0.725, 1.275]);
+  });
+
+  it("reads the neons by an outline: one in the cornice 0.41 m off its wall, none REACH off its bounds", () => {
+    const neonAt = (z: number) => ({ center: { x: 5, y: 11, z }, view: { kind: "neon" as const, size: { x: 2, y: 0.5, z: 0.1 }, color: "#fff", facing: "z-" as const } });
+    const lamp = { center: { x: 5, y: 3, z: -0.1 }, view: { kind: "lamp" as const, color: "#fff" } };
+    expect(neonPlatesNear(RING, [neonAt(-0.41), lamp]).map((p) => p.a.z)).toEqual([-0.41]);
+    expect(neonPlatesNear(RING, [neonAt(-REACH + 0.01), neonAt(-REACH - 0.01), neonAt(10 + REACH - 0.01), neonAt(10 + REACH + 0.01)]).map((p) => +p.a.z.toFixed(2))).toEqual([-REACH + 0.01, 10 + REACH - 0.01].map((z) => +z.toFixed(2)));
   });
 
   it("leaves out the stretch behind a plate 6 cm off the wall, PLATE_CLEAR past both its ends (KLINIKA under the string course)", () => {
