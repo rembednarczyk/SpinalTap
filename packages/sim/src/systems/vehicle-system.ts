@@ -12,7 +12,7 @@ import { stepStruckBodies } from "../world/vehicle/struck";
 import { bumpyGround, lyingNear, runOverLying } from "../world/vehicle/run-over";
 import { driveCar, wake } from "../world/vehicle/step";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
-import { addDamage, takeHit } from "../world/vehicle/damage";
+import { HIT_SPEED, addDamage, takeHit } from "../world/vehicle/damage";
 import { type TrafficHit, catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, sideGap, worldGround } from "../world/vehicle/world-car";
 import { driveModeOf } from "../world/vehicle/drive-mode";
 import { POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT, isPoliceCar, keepPoliceCar, policeCarToTake, runLocator } from "../world/vehicle/police-car";
@@ -50,8 +50,6 @@ export const canGetOut = (ctx: SimContext): boolean => {
   const car = drivenCar(ctx);
   return car !== null && Math.abs(forwardSpeed(car)) < EXIT_SPEED;
 };
-/** Crash speed into a wall or a car that counts as a hit (m/s). */
-const HIT_SPEED = 2.5;
 /** From this speed into a wall or a car (m/s) a touch is heard, a tap at a crawl (22.11); the body takes a hit only past `HIT_SPEED`. */
 const TAP_SPEED = 0.8;
 /** How fast the free look's turn round the car comes back behind it (1/s). */

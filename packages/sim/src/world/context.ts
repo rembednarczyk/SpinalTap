@@ -5,7 +5,7 @@ import type { CameraMode, CrimeKind, DifficultyProfile, DisturbanceKind, Driving
 import type { World } from "miniplex";
 import type { CarActState } from "./vehicle/car-act";
 import type { SeededRandom } from "../rng/seeded-random";
-import type { Entity, HideKind } from "./components";
+import type { Entity, HideKind, VehicleState } from "./components";
 import type { WorldStreamer } from "./streaming";
 
 /** Transient per-session flags that are not part of the domain model. */
@@ -207,6 +207,12 @@ export interface StreetLog {
   /** Parked cars and cameras she smashed (ADR-0116 stage 8d2): one report each, not one a blow or a shot. Not saved, as `shotCars`. */
   smashed: Set<EntityId>;
   /**
+   * The street's vehicles she smashed at the wheel (ADR-0130 stage 6), each as it drives now (its state, G-1788): one
+   * gone out of sight comes back whole with the same id from its timetable, another car, and smashed again is a deed
+   * again. Not saved, as `smashed`.
+   */
+  smashedOnRoad: WeakSet<VehicleState>;
+  /**
    * The damage of the parked cars she crashed into (ADR-0130 §4, 0..1), by their place on the map (`parkedPlace`): a
    * chunk streamed out and back keeps it. Not saved (the user's decision 4 of 18.12): a load forgets it.
    */
@@ -239,7 +245,7 @@ export const freshSession = (): SessionState => ({
   focusId: null,
   focusPrompt: null,
   lastThreat: null,
-  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set(), smashed: new Set(), parkedDamage: new Map() },
+  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set(), smashed: new Set(), smashedOnRoad: new WeakSet(), parkedDamage: new Map() },
   watch: { district: null, playerHp: null, focus: null, ram: null, reinforce: 0, sent: 0, uploadId: null },
   passenger: null,
   street2: { encounter: null, npcs: {}, micro: null, district: null },

@@ -232,7 +232,9 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
     const half = bodySpec(c.car.model).half;
     // A box by its heading: across the way at a merge its corner reaches past the disc (v1742).
     // Another of Tessen's it stops `SEPARATION` behind (stage 6c), any other `STOP_GAP`.
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0, side: c.police ? SIDE_SEPARATION : undefined });
+    // Another unit parked on its call it goes round, as the traffic goes round a wreck (G-1799): it stands there for its call's while.
+    const pass = c.police !== undefined && PARKED.includes(c.police.stage);
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0, side: c.police ? SIDE_SEPARATION : undefined, pass });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;
