@@ -68,9 +68,10 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG).sync(START, []);
     // All but the Nabrzeże's four chunks in the far ring, and but three of Podzamcze's in the near one (ADR-0115 commit 4);
     // Podwale's four in both since 17.12 (ADR-0114), Niecała's six in the far ring and five in the near one since 18.12,
-    // Chopina's four in both since 18.12, Narutowicza's three in both since 20.12, Bernardyńska's two too.
-    expect(held.chunks("far")).toHaveLength(44);
-    expect(held.chunks("near")).toHaveLength(40);
+    // Chopina's four in both since 18.12, Narutowicza's three in both since 20.12, Bernardyńska's two too,
+    // Zamojska's four and Al. Unii's one in the far ring (20.12), four of them in the near one.
+    expect(held.chunks("far")).toHaveLength(49);
+    expect(held.chunks("near")).toHaveLength(44);
     const planner = new LanePlanner({ held });
     planner.run(Infinity);
     atStart = planner.plan;

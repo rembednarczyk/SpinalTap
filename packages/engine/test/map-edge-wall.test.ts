@@ -67,9 +67,9 @@ describe("a wall on the map's edge (G-556)", () => {
       return ring.flatMap((a, k) => (t.onMapEdge(a, ring[(k + 1) % ring.length]!) ? [[a, ring[(k + 1) % ring.length]!]] : []));
     };
     // Pałac Ordynacki (w66335239), cut at z -240 until Bernardyńska (ADR-0114, 20.12) took the seam; the seminary
-    // w107044035 is cut on Bernardyńska's south edge (z -470) instead.
+    // w107044035, cut on Bernardyńska's south edge (z -470) after it, is whole in zamojska-0-1 since Zamojska (20.12).
     expect(edgeWalls("w66335239")).toEqual([]);
-    expect(edgeWalls("w107044035").map(([a, c]) => [a!.z, c!.z])).toEqual([[-470, -470]]);
+    expect(edgeWalls("w107044035")).toEqual([]);
     // Cicha 8 (w55897093) was cut at x -200 until Chopina (ADR-0114, 18.12) took it in whole; the map's west edge is x -500.
     expect(edgeWalls("w66325031").map(([a, c]) => [a!.x, c!.x])).toEqual([[-500, -500]]);
     expect(edgeWalls("w55897093")).toEqual([]);
@@ -99,6 +99,8 @@ describe("a wall on the map's edge (G-556)", () => {
     expect(edgeWalls("w66330436")).toEqual([]);
     // Seven fewer net since Bernardyńska (ADR-0114, 20.12): Stare Miasto's south edge (z -240, x 460..760) and Narutowicza's
     // east (x 460, z -470..-270) are seams; Bernardyńska's own south (z -470) and east (x 760) edges are the map's.
-    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(30);
+    // Eleven more net since Zamojska and Al. Unii (ADR-0114, 20.12): Bernardyńska's south edge is a seam; their own west
+    // (x 540), south (z -940) and east (x 1000, 1020) edges are the map's.
+    expect(LUBLIN_CHUNKS.flatMap((c) => c.buildings).filter((b) => edgeWalls(b.id).length > 0)).toHaveLength(41);
   });
 });

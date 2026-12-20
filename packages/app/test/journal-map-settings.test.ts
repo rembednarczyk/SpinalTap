@@ -96,8 +96,9 @@ describe("minimap data", () => {
   it("draws Lublin from the map: its chunks, surfaces, buildings and names (ADR-0045)", () => {
     const map = buildCityMap();
     // One piece of ground a chunk: 33 with Podwale's four (ADR-0114, 17.12), 39 with Niecała's six, 43 with Chopina's four (18.12),
-    // 46 with Narutowicza's three (20.12), 48 with Bernardyńska's two (20.12).
-    expect(map.ground).toHaveLength(48);
+    // 46 with Narutowicza's three (20.12), 48 with Bernardyńska's two (20.12),
+    // 53 with Zamojska's four and Al. Unii's one (20.12).
+    expect(map.ground).toHaveLength(53);
     // From the west end of Chopina (Krakowskie Przedmieście's west end) to the east end of Nabrzeże Bystrzycy.
     expect(map.bounds.x - map.bounds.w / 2).toBe(-500);
     expect(map.bounds.x + map.bounds.w / 2).toBe(2700);
