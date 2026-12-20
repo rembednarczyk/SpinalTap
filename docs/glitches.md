@@ -5193,13 +5193,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1752 Import południa Krakowskiego: najdroższa droga patrolu do rewiru 389 s przy limicie 300 s
 - Ważność: S3 · Zasięg: sim (police-over-tiles), dzielnica narutowicza (gałąź lublin-poludnie-krakowskiego)
 - Opis: Po surowym imporcie narutowicza-0..2-0 (ed741e2f) packages/sim/test/police-over-tiles.test.ts (dearest way … under the way back's cut) daje 389 s przy limicie 300,25 s: nowa sieć ulic wydłuża drogę powrotu patrolu. Do naprawy przed scaleniem importu.
-- Status: zablokowane (20.12): wariant V4 (auta w strefach zamieszkania) sprowadza pod limit tylko rewir 6; zgodnie z decyzją użytkownika następny krok to rozszerzenie mapy na wschód od x=460 w pasie z -520..-270; wcześniej: w naprawie; wcześniej: w naprawie (20.12, decyzja użytkownika: auta w strefach zamieszkania i na Królewskiej, wariant V4); wcześniej: zgłoszone
+- Status: odłożone (20.12, decyzja użytkownika: rozrost Lublina wstrzymany na rzecz ADR-ów); stan na gałęzi origin/lublin-wschod @ 390aa46e; wcześniej: zablokowane (20.12): wariant V4 (auta w strefach zamieszkania) sprowadza pod limit tylko rewir 6; zgodnie z decyzją użytkownika następny krok to rozszerzenie mapy na wschód od x=460 w pasie z -520..-270; wcześniej: w naprawie; wcześniej: w naprawie (20.12, decyzja użytkownika: auta w strefach zamieszkania i na Królewskiej, wariant V4); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - 20.12 fixer: brak błędu importu; 4 rewiry ponad limit: 13 Mościckiego 389,4 s (z Al. Unii Lubelskiej przez korytarz 3 Maja), 1 Kapucyńska 385,9 s (na main 63,8 s jako ślepa wyspa G-1471, teraz połączony), 0 Bajkowskiego 350,2 s (main 281,1), 6 Szewska 314,2 s (main 246,2). Południe ma jeden wjazd (korytarz 3 Maja/Kołłątaja/Zesłańców), na wschód sieć urywa się na x=460 (Bernardyńska, Kozia living_street). Warianty: V1 skręty Okopowa×Zesłańców (13 → ok. 379 s, nie wystarcza), V3 zawracanie na x=460 (0 i 6 pod limit, 1 i 13 nie), V4 auta na living_street/Królewskiej, V5 siatka x>460, V6 WAY_BACK ≥1558 m (ok. 1870 m z zapasem), V7 inna miara. Czeka na decyzję użytkownika (limity zostają, decyzja 17.12).
 - 20.12 V4 na gałęzi fix/g1752-living-street (worktree agent-a70799a29386d3903, 0e102d27..748aa963, wstrzymana): rewiry import/import+V4: 13 Mościckiego 389,4/363,0; 1 Kapucyńska 385,9/385,6; 0 Bajkowskiego 350,2/413,4; 6 Szewska 314,2/294,7 (limit 300,25). Na samym main V4 łamie police-over-tiles 2/16 (rewir Bajkowskiego 281,1→374,2 s przez ślepą Wróblewskiego). Uwagi z gałęzi: Zamkowa 3,1 m przy płocie w73811517 (pas przecina płot); props-lit-spot.ts kopiuje regułę pasa Starego Miasta z sim; test dearest way sprawdza tylko węzły grafu. Raport $S/g1752-raport.md.
 - 20.12: krok 2 (wschód, 2 komórki x 460..760, gałąź lublin-wschod d6e1c020) bez drugiego wyjazdu; rewir na Wyszyńskiego 478,9 s, police-over-tiles 2/16. Wybór nocny: strefy zamieszkania + Wyszyńskiego razem z komórkami (decyzje.md). Dług skanu nowych komórek (+292 kluczy) do rejestru przy PR-ze importu.
 - 20.12: krok 2a (strefy zamieszkania + Wyszyńskiego, lublin-wschod 736576e8) bez skutku: Bajkowskiego 413,8→nie rewir, Kapucyńska 385,6, Szewska 295,0, Kościuszki 345,7, Żmigród 434,5; police-over-tiles 2/16. Węzeł Królewska × Podwale ślepy (G-1812). Dalej krok (b): G-1807, potem komórki do Zamojskiej. Do przeglądu przed PR-em: usunięty test pojazdu w pierścieniu (pierścień zniknął) i nowe liczby w sections.test i living-streets.
 - 20.12: G-1812 nie jest przyczyną (szew nie przerywa ruchu). Gromada Królewska–Lubartowska–Bajkowskiego–Wyszyńskiego–Misjonarska bez wyjazdu: zachodni koniec Królewskiej (443;-94,5) ślepy, Lubartowska deptak (T-324), Wyszyńskiego kończy się na brzegu z=-470. Dalej krok (b) etapami: G-1807, potem komórki do Zamojskiej.
+- 20.12, krok b (komórki zamojska-0-0..1-1 i unii-0-0, szew Bernardyńskiej przesunięty na z -450, graf patroli bez zawracania e70ee983): rewiry po imporcie Kapucyńska 377,2 s, Kościuszki 391,4, Szewska 426,4, Plac Zamkowy 275,3, Stolarska 268,8 przy limicie 300,25; police-over-tiles 2/16 pada. Gromada ma wyjazd (sonda reach), ale nowe połączenia dały dalekim węzłom (Al. Unii, Kąpielowa, Al. Tysiąclecia) długie drogi powrotu. Sondy pojedynczych łączników: Al. Unii na północ 645 s, Podwale dla aut 768 s, przejazd z Kąpielowej −2 s; żaden nie wystarcza. Dalej potrzebna decyzja o limicie albo zasięgu rewiru (rewir Al. Unii ma 1,1 km). Bramki 7/7 zielone na gałęzi, złoty hash bez zmian; skan +1926 kluczy (1903 w siatce). Czerwone poza bramkami: traffic-junctions, lane-planner, tile-registry-parked, tile-registry-scenes. Przed PR: przegląd kuratora, e2e, grid:verify.
 
 ### G-1753 Narutowicza: luki i goły teren w nawierzchni po surowym imporcie
 - Ważność: S4 · Zasięg: dzielnica narutowicza (x −200..460, z −520..−270)
@@ -5512,6 +5513,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - 20.12: #1942 czerwony dwa razy na Unit test time przez idle-hands-model (G-1154), start-city (ADR-0115 B1) i police-chase seed 3 (15,0 s w tempie main, ponad 75%). Naprawa G-1816 obejmuje też te trzy; potem main do #1942.
+
+### G-1817 Skręt Al. Tysiąclecia w Al. Unii (1051; 281) ucięty na ROUTE_VEHICLES_MAX po imporcie Zamojskiej
+- Ważność: S3 · Zasięg: jedno skrzyżowanie i 2 ślepe pasy w podzamcze-2-0 na gałęzi lublin-wschod
+- Opis: Po imporcie komórek Zamojskiej (gałąź lublin-wschod @ 390aa46e) traffic-junctions pada: skręt przy (1051; 281) jest odcinany limitem ROUTE_VEHICLES_MAX; z tej samej przyczyny 2 lane-dead-end w podzamcze-2-0 trafiły do bazy skanu. Zgłoszenie agenta Lublina 20.12.
+- Status: odłożone (20.12, rozrost Lublina wstrzymany)
+- Pakiet właściciela: packages/sim
+
+### G-1818 Łącznik Al. Unii na północ (897,-858 → 922,-827) bez pasów, krótszy niż MIN_ROUTE
+- Ważność: S3 · Zasięg: jeden łącznik 40 m na gałęzi lublin-wschod
+- Opis: Odcinek 40 m jest poniżej MIN_ROUTE (45 m), więc nie dostaje pasów ruchu; sonda: z nim najgorszy rewir patrolu 645 s. Gałąź lublin-wschod @ 390aa46e, zgłoszenie agenta Lublina 20.12.
+- Status: odłożone (20.12, rozrost Lublina wstrzymany)
+- Pakiet właściciela: tools/osm-import
+
+### G-1819 Droga w94239557 z access=no trafia do ruchu
+- Ważność: S4 · Zasięg: jedna droga przy Zamojskiej
+- Opis: Import bierze w94239557 mimo access=no w OSM. Gałąź lublin-wschod @ 390aa46e, zgłoszenie agenta Lublina 20.12.
+- Status: odłożone (20.12, rozrost Lublina wstrzymany)
+- Pakiet właściciela: tools/osm-import
+
+### G-1820 Cztery testy czerwone po imporcie Zamojskiej (lane-planner, tile-registry-parked, tile-registry-scenes, traffic-junctions)
+- Ważność: S3 · Zasięg: gałąź lublin-wschod, poza bramkami
+- Opis: lane-planner: inne pasy po przejeździe metrem; tile-registry-parked: kafel 2_-2 czyta zamojska-1-1, 3_-3 czyta bernardynska-1-0; tile-registry-scenes: 9,9 przy progu 6; traffic-junctions jak we wpisie o skręcie Al. Tysiąclecia. Do naprawy przed PR-em gałęzi lublin-wschod @ 390aa46e.
+- Status: odłożone (20.12, rozrost Lublina wstrzymany)
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
