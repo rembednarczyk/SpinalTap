@@ -1,0 +1,17 @@
+{
+  "opis": "G-1773: lampy stopu aut ruchu z prędkości własnej (Transform.ownSpeed), nie pozornej",
+  "mutacje": [
+    { "nazwa": "lampy z prędkości pozornej", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": ["packages/engine/test/tail-lights.test.ts"],
+      "tekst": "c.at.ownSpeed ?? c.at.speed, dt", "zamiana": "c.at.speed, dt", "oczekiwanie": "pada" },
+    { "nazwa": "bez zapasu na speed (auto bez ownSpeed)", "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": ["packages/engine/test/tail-lights.test.ts"],
+      "tekst": "c.at.ownSpeed ?? c.at.speed, dt", "zamiana": "c.at.ownSpeed ?? 0, dt", "oczekiwanie": "pada" },
+    { "nazwa": "ownSpeed z velocity (pozorna)", "plik": "packages/sim/src/presentation/render-sync.ts",
+      "testy": ["packages/sim/test/traffic-own-speed.test.ts"],
+      "tekst": "{ ownSpeed: e.vehicle.v }", "zamiana": "{ ownSpeed: e.velocity ? Math.hypot(e.velocity.x, e.velocity.z) : 0 }", "oczekiwanie": "pada" },
+    { "nazwa": "bez ownSpeed w transformacji", "plik": "packages/sim/src/presentation/render-sync.ts",
+      "testy": ["packages/sim/test/traffic-own-speed.test.ts"],
+      "tekst": "...(e.vehicle ? { ownSpeed: e.vehicle.v } : {}),", "zamiana": "...({}),", "oczekiwanie": "pada" }
+  ]
+}
