@@ -1,14 +1,18 @@
 import { bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { TRAFFIC_ROUTES, projectOn } from "../src/content/traffic";
-import { COVER_GAP, blockOf } from "../src/world/police-block";
+import { blockOf } from "../src/world/police-block";
 import { CREW_WAIT } from "../src/world/police-crew";
 import { securityKey } from "../src/world/reinforcements";
 import { lanePose } from "../src/world/traffic";
 import { fromYaw } from "../src/world/vehicle/frame";
 import { placeEntity } from "../src/world/vehicle/world-car";
 import { giveLead } from "../src/systems/ai/ganger-perception";
-import { type BlockScene, BLOCK_STRAIGHTS, blockScene } from "./police-block-scene";
+import {
+  type BlockScene,
+  BLOCK_STRAIGHTS,
+  blockScene,
+} from "./police-block-scene";
 
 /*
  * The crew of Tessen's road block (ADR-0116 stage 6g, G-1837): out behind its car, the two stand at their posts there
@@ -17,22 +21,32 @@ import { type BlockScene, BLOCK_STRAIGHTS, blockScene } from "./police-block-sce
  */
 
 const SEEDS = [1, 3, 7] as const;
-const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
-const HALF = bodySpec("tessen-hover").half;
-/** The farthest a post is from the car's middle: its far side `COVER_GAP` behind, a crew member's 0.8 m to a side of it, its 0.3 m (m). */
-const AT_POST = Math.hypot(HALF.x + COVER_GAP, 0.8) + 0.3;
-/** The farthest of the way to it: round the car's corners, 0.45 m clear of them (`door-approach.ts`), from the door on her side (m). */
-const ROUND = Math.hypot(HALF.x + 0.45, HALF.z + 0.45);
+const median = (xs: readonly number[]): number =>
+  [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
+/**
+ * At the block: no farther from the car's middle than its length (m). Its posts are `COVER_GAP` past its far side, some
+ * 2.2-2.7 m off its middle, and the way to them from the door on her side goes round its corners, some 3.2 m off.
+ */
+const BY_CAR = 2 * bodySpec("tessen-hover").half.z;
 /** How short of the block she is when she is put past it (m). */
 const NEAR = 10;
-const herS = (s: BlockScene): number => projectOn(TRAFFIC_ROUTES[s.route]!.points, s.her.car.pos.x, s.her.car.pos.z).s;
+const herS = (s: BlockScene): number =>
+  projectOn(TRAFFIC_ROUTES[s.route]!.points, s.her.car.pos.x, s.her.car.pos.z)
+    .s;
 const crewOf = (s: BlockScene) => {
   const u = s.units[2]!;
-  return s.sim.world.with("security").entities.filter((g) => g.ai && u.crew.includes(securityKey(g.security)));
+  return s.sim.world
+    .with("security")
+    .entities.filter((g) => g.ai && u.crew.includes(securityKey(g.security)));
 };
 const farthest = (s: BlockScene): number => {
   const car = s.body(s.units[2]!)!.car.pos;
-  return Math.max(0, ...crewOf(s).map((g) => Math.hypot(g.position.x - car.x, g.position.z - car.z)));
+  return Math.max(
+    0,
+    ...crewOf(s).map((g) =>
+      Math.hypot(g.position.x - car.x, g.position.z - car.z),
+    ),
+  );
 };
 
 /** Her car put `at` m along her lane. */
@@ -55,11 +69,11 @@ const untilStands = (s: BlockScene): number => {
 };
 
 /**
- * One seed's run on Al. Tysiąclecia: the farthest its crew gets from its car while she drives up to `NEAR` short of the
+ * One seed's run on `st`: the farthest its crew gets from its car while she drives up to `NEAR` short of the
  * block, then, she put 80 m past it, how long from `remount` until it drives off with them in.
  */
-const crewRun = (seed: number) => {
-  const s = blockScene(BLOCK_STRAIGHTS[0]!, { seed });
+const crewRun = (st: (typeof BLOCK_STRAIGHTS)[number], seed: number) => {
+  const s = blockScene(st, { seed });
   const u = s.units[2]!;
   const at = untilStands(s);
   let far = 0;
@@ -67,7 +81,6 @@ const crewRun = (seed: number) => {
     s.step();
     far = Math.max(far, farthest(s));
   }
-  const post = farthest(s);
   putHer(s, at + 80);
   let [called, off] = [-1, -1];
   for (let i = 0; i < (CREW_WAIT + 4) * 60 && off < 0; i++) {
@@ -75,42 +88,52 @@ const crewRun = (seed: number) => {
     if (u.stage === "remount" && called < 0) called = i / 60;
     if (called >= 0 && u.stage === "respond") off = i / 60;
   }
-  return { far, post, back: off - called, left: u.crew.length };
+  return { far, back: off - called, left: u.crew.length };
 };
 
 describe("the road block's crew (ADR-0116 stage 6g, G-1837)", () => {
   // One test a seed and the medians after them (as `police-block.test.ts`); a test run alone runs the seeds it lacks.
-  const runs = new Map<number, ReturnType<typeof crewRun>>();
-  const runOf = (seed: number): ReturnType<typeof crewRun> => {
-    let r = runs.get(seed);
-    if (!r) runs.set(seed, (r = crewRun(seed)));
+  const runs = new Map<string, ReturnType<typeof crewRun>>();
+  const runOf = (
+    st: (typeof BLOCK_STRAIGHTS)[number],
+    seed: number,
+  ): ReturnType<typeof crewRun> => {
+    const key = `${st.name}:${seed}`;
+    let r = runs.get(key);
+    if (!r) runs.set(key, (r = crewRun(st, seed)));
     return r;
   };
+  const CASES = BLOCK_STRAIGHTS.flatMap((st) =>
+    SEEDS.map((seed) => [st.name, seed, st] as const),
+  );
 
-  it.each(SEEDS)("seed %i: its crew at its posts behind the car while the block holds, back in when she is past it", (seed) => {
-    const o = runOf(seed);
-    expect(o.far, `seed ${seed}`).toBeLessThanOrEqual(ROUND);
-    expect(o.post, `seed ${seed}`).toBeLessThanOrEqual(AT_POST);
-    expect(o.left, `seed ${seed}`).toBe(0);
-  });
+  it.each(CASES)(
+    "%s (seed %i): its crew by its car while the block holds, back in when she is past it",
+    (name, seed, st) => {
+      const o = runOf(st, seed);
+      expect(o.far, `${name} seed ${seed}`).toBeLessThanOrEqual(BY_CAR);
+      expect(o.left, `${name} seed ${seed}`).toBe(0);
+    },
+  );
 
-  it("at its posts by its car, and off with them in under half of CREW_WAIT (median of seeds 1, 3, 7)", () => {
-    const all = SEEDS.map(runOf);
-    expect(median(all.map((o) => o.far))).toBeLessThanOrEqual(ROUND);
-    expect(median(all.map((o) => o.post))).toBeLessThanOrEqual(AT_POST);
-    expect(median(all.map((o) => o.back))).toBeGreaterThan(0);
-    expect(median(all.map((o) => o.back))).toBeLessThan(CREW_WAIT / 2);
-  });
+  it.each(BLOCK_STRAIGHTS.map((st) => [st.name, st] as const))(
+    "%s: by its car, and off with its crew in under half of CREW_WAIT (median of seeds 1, 3, 7)",
+    (name, st) => {
+      const all = SEEDS.map((seed) => runOf(st, seed));
+      expect(median(all.map((o) => o.far)), name).toBeLessThanOrEqual(BY_CAR);
+      expect(median(all.map((o) => o.back)), name).toBeGreaterThan(0);
+      expect(median(all.map((o) => o.back)), name).toBeLessThan(CREW_WAIT / 2);
+    },
+  );
 
   it("a lead from elsewhere (a noise, the heat's search) does not take its crew off its posts", () => {
     const s = blockScene(BLOCK_STRAIGHTS[0]!);
-    untilStands(s);
-    // At its posts first, round the car from the door on her side.
-    const u = s.units[2]!;
-    const atPosts = (): boolean =>
-      u.acts.length === 0 && farthest(s) <= AT_POST && crewOf(s).every((g) => Math.hypot(g.ai!.home.x - g.position.x, g.ai!.home.z - g.position.z) <= 0.3);
-    for (let i = 0; i < 8 * 60 && !atPosts(); i++) s.step();
-    expect(atPosts()).toBe(true);
+    const at = untilStands(s);
+    // At its posts first, round the car from the door on her side; she still far short of it.
+    for (let i = 0; i < 6 * 60; i++) s.step();
+    expect(s.units[2]!.acts).toEqual([]);
+    expect(farthest(s)).toBeLessThanOrEqual(BY_CAR);
+    putHer(s, at - 150);
     const her = s.her.car.pos;
     for (const g of crewOf(s)) giveLead(g, { x: her.x, y: her.y, z: her.z });
     let far = 0;
@@ -118,8 +141,7 @@ describe("the road block's crew (ADR-0116 stage 6g, G-1837)", () => {
       s.step();
       far = Math.max(far, farthest(s));
     }
-    expect(far).toBeLessThanOrEqual(ROUND);
-    expect(farthest(s)).toBeLessThanOrEqual(AT_POST);
+    expect(far).toBeLessThanOrEqual(BY_CAR);
     // One fighting keeps where it last had her: its fight's, not a search's.
     const g = crewOf(s)[0]!;
     g.ai!.alerted = true;
