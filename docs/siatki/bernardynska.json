@@ -7,7 +7,7 @@
     "brzeg": { "status": "zrobione", "odnosnik": "ADR-0114 „Bernardyńska”, map-edge-wall.test.ts", "uwagi": "seminarium w107044035 cięte na z -470; Kuria, Pałac Ordynacki i Pałac Wrońskich (T-058) całe w siatce" },
     "skan-siatka": { "status": "przyjete", "odnosnik": "a3034242 (GLITCH_BASELINE=accept), propozycje G w raporcie lwsch", "uwagi": "269 miejsc długu generatora jak G-1753..G-1763, do wpisów rejestru" },
     "skan-poza": { "status": "przyjete", "odnosnik": "decyzja użytkownika 4.12 (krawędzie do scalenia całości)", "uwagi": "23 miejsca na szwach z -240, x 460 i z -270" },
-    "grunt-ruch": { "status": "przyjete", "odnosnik": "G-1752", "uwagi": "police-over-tiles ponad limitem przed i po imporcie; reszta testów ruchu w pnpm gates" },
+    "grunt-ruch": { "status": "przyjete", "odnosnik": "G-1752; raport lwsch (propozycja G)", "uwagi": "police-over-tiles ponad limitem przed i po imporcie; traffic-junctions (2) i traffic-route-memories (2) padają tak samo na gałęzi bazowej lublin-poludnie-krakowskiego przed komórkami" },
     "sondy": { "status": "przyjete", "odnosnik": "surowy import (ADR-0114)", "uwagi": "bez nowej sondy, skan nie pokazał schodów na jezdni" },
     "kurator": { "status": "przyjete", "odnosnik": "przegląd topography-curator zlecany przez orkiestratora po raporcie lwsch" },
     "karty": { "status": "zrobione", "odnosnik": "docs/lokacje/dzielnica-narutowicza.md „Komórki Bernardyńskiej”" },
