@@ -439,6 +439,12 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
 
+## Import Narutowicza (południe Krakowskiego): 729 nowych kluczy skanu przyjętych do bazy jako glitche G-1753..G-1763 (20.12, tryb nocny)
+- Sytuacja: surowy import dzielnicy narutowicza (gałąź lublin-poludnie-krakowskiego, 149 budynków, x −200..460, z −520..−270) daje 729 nowych kluczy skanu w 38 rodzajach; kurator: PRZYJĘTE Z UWAGAMI, ta sama gęstość długu generatora co w Chopinie i Niecałej, plus błędy importu (woda, wysokości, drzewa na jezdni).
+- Decyzja orkiestratora w trybie nocnym, według precedensu (G-1667 „Przyjmij, nowe do rejestru (Zalecane)”, import Chopiny): klucze wchodzą do bazy skanu w PR-ze importu, każdy przypisany do glitcha: G-1753 nawierzchnia (485), G-1754 chodniki (97), G-1758 korony (42), G-1755 woda (15), G-1756 wysokości (12), G-1757 jezdnia (5), G-1759 latarnie (8), G-1760 parkingi (6), G-1761 fasady (8), G-1762 przejścia (7), G-1763 szew z Krakowskim (39 + 5 za brzegiem). 25 kluczy Krakowskiego przenoszone w bazie jako zmiana nazwy (te same usterki przesunięte o 1–10 m). Wiersze T-431..T-438; T-057 do zamknięcia po scaleniu.
+- Przed PR-em: G-1752 (police-over-tiles 389 s przy 300 s) naprawiony bez luzowania testu.
+- Użytkownik może tę decyzję cofnąć przed scaleniem.
+
 ## G-1724: dojazdy i alejki parkingów nie są zarodkiem krawężnika, nowe klucze skanu przyjęte (20.12, tryb nocny)
 - Pytanie: reguła dla całego miasta (`highway=service` z `service=driveway` albo `parking_aisle` nie cofa kostki i trawników w pasie 5 m; 343 dojazdy, 187 alejek; ulice i `service` bez tagu bez zmian) daje +3463 m² wypełnienia w 27 chunkach, goły teren bare-on-cover ok. 2163 → 1239 m², landuse-bare ok. 28081 → 27008 m², hashe mapy bez zmian, ale 225 nowych kluczy skanu w 9 rodzajach (wąskie paski asfaltu przy dojeździe, 202 do 7 m od osi; kerb-gap-bare ok. +129 m²).
 - Decyzja orkiestratora w trybie nocnym, według rekomendacji i precedensu G-1667: „Przyjmij, nowe do rejestru”: klucze przez `GLITCH_BASELINE=accept` z uzasadnieniem w commicie, nowe miejsca jako glitche po rodzaju, przegląd kuratora przed PR-em, PR po scaleniu #1912 (G-1667). Użytkownik może ją cofnąć przed scaleniem.
