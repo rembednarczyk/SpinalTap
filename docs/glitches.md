@@ -5607,7 +5607,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1845 Test police-patrol „keeps its gap behind a patrol” ponad 75% limitu czasu po etapie 6f
 - Ważność: S2 · Zasięg: CI, każdy PR i main
 - Opis: Bramka Unit test time czerwona na main po #1960 (9593b37b: 15,1 s w tempie maina, 75% limitu 20 s) i na #1961 (15,6 s, 78%). Przed 6f test nie trafiał do raportu (poniżej progu). Lokalnie pojedynczy test 4,2–4,3 s przed i po 6f, więc przyrost widać tylko na CI. Do zrobienia: profil (ADR-0083), koszt podjazdu PIT 6f (laneBeside, stripTaken, otherWayBeside co krok) w scenie patrolu, bez podnoszenia limitu i bez wyjątku bez powodu.
-- Status: zgłoszone (20.12)
+- Status: w PR (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
 ### G-1846 Projektor kina na wózku stoi cały dzień ok. 1,5 m od grajka przed Centrum Kultury
@@ -5615,6 +5615,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Poboczne G-1830 (g1830-raport, zrzut po/dzien-tyl.png): projektor na wózku zostaje w siatce sceny przez cały dzień i stoi ok. 1,5 m od grajka z boku. Ta sama przyczyna co leżaki (siatka kina widoczna poza seansem), osobny element.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/engine
+
+### G-1847 Bramka czasu testów nie wyrównuje wolnego runnera EPYC 7763: testy powyżej ok. 50% limitu migają
+- Ważność: S3 · Zasięg: CI, Unit test time
+- Opis: G-1845 (g1845-raport): ten sam test trwał 15,8 s przed 6f i 15,7 s po nim na EPYC 7763; przy tempie shardu 1,10 dało 72% (zielono), przy 1,04 dało 75,5% (czerwono). EPYC 7763 jest ok. 1,6 raza wolniejszy od innych runnerów, a tempo shardu tego nie wyrównuje. Kandydat: police-patrol „its crew sees her … (G-1147)” ok. 7 s na CI.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: tools/test-time
+
+### G-1848 Brak testu drogi cichej do skrytki Hebi przy blokadzie (okna omiatania stożkiem)
+- Ważność: S4 · Zasięg: zlecenie skrytki Hebi
+- Opis: Weryfikacja ADR-0110 2c (v-0110-2c.md): przy blokadzie strażnicy omiatają stożkiem, a droga ma tylko okna do wyczekania; test sprawdza wariant bez blokady. Po 5 s przy skrzyni wszyscy czterej strażnicy są zaalarmowani (flaga jeszcze nie spadła), z cechą paranoid strażnik 0 widzi graczkę. Nie regresja (na main 0/26), ale istnienie okien nie jest zmierzone.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
