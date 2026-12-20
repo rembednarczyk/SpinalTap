@@ -166,8 +166,16 @@ export class BabylonRenderer implements RenderPort {
   private readonly smallRooms = new RoomsInterior({ addLight: (k, l) => this.materials.addLight(k, l), removeLight: (k) => this.materials.removeLight(k) });
   /** Tessen's W-3 hall from the inside: its baked rooms, the moving line, its lamps and the interior mode (ADR-0082 stage 2b). */
   private readonly w3: W3View;
-  /** The square before Centrum Kultury (ADR-0111 stage 3a): its loungers, the projector and its film, the stage's light; the app feeds what is on. */
-  readonly ckStage = new CkStageView(() => this.stage.scene, () => this.materials);
+  /**
+   * The square before Centrum Kultury (ADR-0111 stage 3a): its loungers, the projector and its film, the stage's light; the app
+   * feeds what is on. Who sat down before the loungers were made (only as the eye comes near) drops its stool then.
+   */
+  readonly ckStage = new CkStageView(() => this.stage.scene, () => this.materials, () =>
+    this.activities.seatOnScene((id) => {
+      const p = this.characters.transformOf(id)?.position;
+      return p !== undefined && this.ckStage.seatAt(p.x, p.z);
+    }),
+  );
   private readonly fx: ScreenFx;
   private readonly cityKit: CityKitLoader;
   /** The metro car between districts (ADR-0036). */

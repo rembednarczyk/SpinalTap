@@ -60,10 +60,14 @@ export class CkStageView {
   private filmMaterial: ShaderMaterial | null = null;
   private time = 0;
 
-  /** The scene and the materials asked for when first needed: the renderer makes this view before them. */
+  /**
+   * The scene and the materials asked for when first needed: the renderer makes this view before them. `built` runs once
+   * the loungers are made: who sat down near them before has its seat looked at again (no stool on a lounger).
+   */
   constructor(
     private readonly scene: () => Scene,
     private readonly materials: () => ToonMaterials,
+    private readonly built: () => void = () => {},
   ) {
     this.state = new CkStageState({ addLight: (k, l) => materials().addLight(k, l), removeLight: (k) => materials().removeLight(k) });
   }
@@ -122,6 +126,7 @@ export class CkStageView {
     mesh.setEnabled(false);
     this.film = mesh;
     this.filmMaterial = m;
+    this.built();
   }
 
   /** What the square shows now and the lights registered (tests, debug). */
