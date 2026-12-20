@@ -40,20 +40,19 @@ case " $* " in *" --help "*)
   cat <<'POMOC'
 Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
 Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
-  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>] <PR> [<worktree>...]
-  [G-NNN...]
+  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
+  <PR> [<worktree>...] [G-NNN...]
 Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
-  „Naprawia: G-…”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
-  ORKIESTRACJA_STOPKA);
-  --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
+  „Naprawia:”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
+  ORKIESTRACJA_STOPKA); --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
 Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
-  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach (bez rozsyłki main), z --board
-  liczba zapisów tablicy i plik batcha JSON (w trybie nocnym z --registry --board idzie sam, --no-board wyłącza). --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
-  main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
+  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach, z --board (w trybie nocnym
+  sam, chyba że --no-board) zapisy tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr,
+  --refresh=<lista>: main do PR-ów z listy (pnpm handoff). --dry-run zmienia tylko to, co merge-pr --dry-run.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
-  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh=<lista> pomija wstrzymane),
-  11 zaległy status: po wszystkich krokach w docs/glitches.md rejestru zostały wpisy „w PR #<PR>” albo
-  „w PR (#<PR>” scalonego PR-a (lista G na stderr; „częściowo …” dozwolone).
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija wstrzymane), 11 zaległy
+  status: po krokach rejestr ma wpisy „w PR #<PR>”/„w PR (#<PR>” scalonego PR-a (G na stderr; „częściowo …”
+  dozwolone). Błąd: na stderr „zostało: <kroki>”.
 POMOC
   exit 0 ;;
 esac

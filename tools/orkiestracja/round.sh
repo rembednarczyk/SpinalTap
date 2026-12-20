@@ -29,18 +29,15 @@ pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI n
 Składnia: pnpm round [--out <plik>] [--registry <worktree rejestru>]
 Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
           main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
-Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
-          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
-          czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
-          z logu (i przekroczenia czasu z joba „Unit test time”: plik > test: czas (N% z limitu)), PR-y w toku,
-          wstrzymane („#N wstrzymany: <powód>”; lista ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt,
-          pisze pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out <plik>:
-          pełny wynik z blokiem pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze
-          niż 2 h i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a; na stdout tylko gałęzie
-          z ostatnim commitem < 24 h (ORKIESTRACJA_SWIEZE_H) i glitche, do 5 linii, reszta liczbą (lista w --out).
-          Z --registry potem „zaległe »w PR«”: wpisy rejestru ze statusem „w PR #N” albo „w PR (#N”, których PR
-          nie jest już otwarty (zamknięty albo scalony), po PR-ze; na stdout do 5 linii, pełna lista w --out.
-          Niczego nie uruchamia ani nie ponawia.
+Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (decyzja 19.12,
+          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym czerwonym PR-ze padnięte joby (job,
+          run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów z logu (i przekroczenia czasu z joba
+          „Unit test time”), PR-y w toku, wstrzymane („#N wstrzymany: <powód>”; ORKIESTRACJA_WSTRZYMANE, pisze
+          pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out: pełny wynik z blokiem
+          pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze niż 2 h (na stdout tylko
+          < 24 h, ORKIESTRACJA_SWIEZE_H) i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a, potem
+          „zaległe »w PR«”: wpisy „w PR #N”/„w PR (#N”, których PR nie jest otwarty; każda sekcja do 5 linii,
+          reszta liczbą, pełna lista w --out. Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 EOF
 }
