@@ -438,3 +438,7 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
+
+## G-1667: parking-plac nie jest zarodkiem krawężnika, nowe klucze skanu przyjęte (20.12)
+- Pytanie: reguła dla całego miasta (parking `parking=surface` albo bez tagu nie cofa kostki i trawników w pasie 5 m) daje +6689 komórek wypełnienia w 25 chunkach i ok. 513 m² mniej gołego terenu, hashe mapy bez zmian, ale 103 nowe klucze skanu w 7 rodzajach (ok. 24 m² szczelin; najwięcej ground-strip-gap +54, kerb-gap-bare +32). Szew dziedzińca Sądu na x −200 zostaje (asfalt bez reguły z ortofoto, dojazdy `service=driveway`).
+- Decyzja użytkownika: „Przyjmij, nowe do rejestru (Zalecane)”: klucze przez `GLITCH_BASELINE=accept` z uzasadnieniem w commicie, nowe miejsca jako glitche po rodzaju, przegląd kuratora przed PR-em; szew i asfalt osobnym zadaniem.
