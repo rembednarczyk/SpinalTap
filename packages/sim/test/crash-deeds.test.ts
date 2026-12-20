@@ -1,0 +1,228 @@
+import { type DomainEvents, POLICE_CAR_WRECKED_COST, VEHICLE_SIZE, bodySpec } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { Simulation } from "../src";
+import { PARKED_CARS } from "../src/content/parked-cars";
+import { SIM_DT } from "../src/step-rate";
+import type { Entity } from "../src/world/components";
+import { halfSize } from "../src/world/traffic";
+import { nextCarId } from "../src/world/vehicle/saved-cars";
+import { type CarState, newCar } from "../src/world/vehicle/state";
+import { FLOOR, FLOOR_START, floorAt } from "./fixtures/determinism-floor";
+import { carAt, sedanBeside, teleportPlayer } from "./helpers";
+import { record } from "./strike-helpers";
+import { patrol as guardAt } from "./takedown-scenes";
+
+/*
+ * Her car's crash into a car with a driver of the street as a deed (ADR-0130 stage 6, the user's decision 3 of 18.12,
+ * "Wandalizm przy świadkach"): `vandalism` before witnesses, once a car, when she drove into it (her own speed into it
+ * and the speed between them past `RAM_SPEED` 4 m/s); a patrol car of Tessen's wrecked by her costs Tessen 5, once.
+ * On the determinism floor: her sedan north, a vehicle of the traffic ahead moved along its heading each step as the
+ * traffic drives it (`vehicle-traffic-struck`), a guard of Tessen 10 m east of the crash facing it when `watched`.
+ */
+type Car = Entity & { car: CarState };
+type Vehicle = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
+
+const GUARD = 9001;
+
+interface Crash {
+  /** Her speed north (km/h); the vehicle's along the same way (below zero: coming at her). */
+  readonly her: number;
+  readonly theirs: number;
+  readonly watched?: boolean;
+  /** A patrol car of Tessen's on its beat, not a civilian's; its damage before. */
+  readonly patrol?: boolean;
+  readonly damage?: number;
+  /** Steps run (each 1/30 s). */
+  readonly steps?: number;
+}
+
+const crash = ({ her, theirs, watched = true, patrol = false, damage = 0, steps = 40 }: Crash) => {
+  const sim = Simulation.create({ seed: 7, chunks: FLOOR, crowd: "off", traffic: "off" });
+  teleportPlayer(sim, FLOOR_START);
+  sim.step();
+  const at = floorAt(48, -50);
+  teleportPlayer(sim, at);
+  sim.step();
+  const car = newCar("sedan", at.x, 0, at.z, 0);
+  car.vel = { x: 0, y: 0, z: her / 3.6 };
+  const e = sim.world.add({ id: nextCarId(sim.world), position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
+  sim.session.driving = e.id;
+  const model = patrol ? "tessen-hover" : "sedan";
+  const half = halfSize(model);
+  const there = floorAt(48, -50 + bodySpec("sedan").half.z + half.l + 0.05);
+  const [yaw, speed] = theirs < 0 ? [Math.PI, -theirs / 3.6] : [0, theirs / 3.6];
+  const watch = patrol ? { unit: 0, seen: 0, sees: false, follow: 0, rest: 0, cap: Infinity } : null;
+  const vehicle = sim.world.add({
+    id: e.id + 1,
+    position: { ...there },
+    prevPosition: { ...there },
+    yaw,
+    prevYaw: yaw,
+    pitch: 0,
+    view: { kind: "vehicle", model, tint: 0 },
+    velocity: { x: 0, y: 0, z: Math.cos(yaw) * speed },
+    vehicle: { route: 0, index: 0, guest: false, half, s: 0, v: speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: watch, damage },
+  }) as Vehicle;
+  if (watched) guardAt(sim, GUARD, floorAt(58, -50 + 2), -Math.PI / 2);
+  const reports = record(sim, "CrimeReported");
+  const hits = record(sim, "VehicleHit");
+  const tessen = sim.domain.reputation.tessen;
+  const go = (n: number): void => {
+    for (let i = 0; i < n; i++) {
+      vehicle.position = { ...vehicle.position, z: vehicle.position.z + Math.cos(yaw) * vehicle.vehicle.v * SIM_DT };
+      sim.step();
+    }
+  };
+  go(steps);
+  return { sim, car: e, vehicle, reports, hits, go, tessenLost: () => tessen - sim.domain.reputation.tessen };
+};
+
+const vandalism = (r: readonly DomainEvents["CrimeReported"][]): DomainEvents["CrimeReported"][] => r.filter((c) => c.crime === "vandalism");
+
+describe("her car into a car with a driver of the street (ADR-0130 stage 6)", () => {
+  it("into one standing at 20 km/h before a guard of Tessen: vandalism, heat 1", () => {
+    const { sim, vehicle, hits, reports } = crash({ her: 20, theirs: 0 });
+    expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
+    expect(vandalism(reports)).toEqual([expect.objectContaining({ crime: "vandalism", channel: "patrol", witnessId: GUARD })]);
+    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
+    expect(sim.session.street.smashed.has(vehicle.id)).toBe(true);
+  });
+
+  it("the same crash with nobody about brings nothing", () => {
+    const { sim, vehicle, hits, reports } = crash({ her: 20, theirs: 0, watched: false });
+    expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
+    expect(reports).toEqual([]);
+    expect(sim.domain.heat.level).toBe(0);
+  });
+
+  it("the threshold from both sides: 4.5 m/s into one standing is vandalism, 3.5 m/s a bump", () => {
+    expect(vandalism(crash({ her: 4.5 * 3.6, theirs: 0 }).reports)).toHaveLength(1);
+    const bump = crash({ her: 3.5 * 3.6, theirs: 0 });
+    expect(bump.hits.some((h) => h.vehicleId === bump.vehicle.id && h.struck)).toBe(true);
+    expect(bump.reports).toEqual([]);
+  });
+
+  it("a vehicle driving into her car standing is no deed of hers, however hard", () => {
+    const { vehicle, hits, reports } = crash({ her: 0, theirs: -40 });
+    expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
+    expect(reports).toEqual([]);
+  });
+
+  it("head on, her own speed decides: 4.5 m/s of hers into one coming at 30 km/h is vandalism, 3.5 m/s none", () => {
+    expect(vandalism(crash({ her: 4.5 * 3.6, theirs: -30 }).reports)).toHaveLength(1);
+    expect(crash({ her: 3.5 * 3.6, theirs: -30 }).reports).toEqual([]);
+  });
+
+  it("into the back of one driving away 2.8 m/s slower than her is a bump: nothing", () => {
+    const { vehicle, hits, reports } = crash({ her: 40, theirs: 30 });
+    expect(hits.some((h) => h.vehicleId === vehicle.id && h.struck)).toBe(true);
+    expect(reports).toEqual([]);
+  });
+
+  it("a second crash into the same car is no second deed", () => {
+    const { car, vehicle, reports, go } = crash({ her: 20, theirs: 0 });
+    expect(vandalism(reports)).toHaveLength(1);
+    // Backed off 3 m and driven into it again at 30 km/h.
+    car.car.pos = { ...car.car.pos, z: vehicle.position.z - bodySpec("sedan").half.z - vehicle.vehicle.half.l - 0.05 };
+    car.car.vel = { x: 0, y: 0, z: 30 / 3.6 };
+    car.car.asleep = false;
+    go(40);
+    expect(vandalism(reports)).toHaveLength(1);
+  });
+});
+
+describe("her car wrecking a patrol car of Tessen's (ADR-0130 stage 6)", () => {
+  it("rammed: policeAssault as before, no vandalism; the crash that wrecks it costs Tessen 5, and once", () => {
+    const { car, vehicle, reports, go, tessenLost } = crash({ her: 30, theirs: 0, patrol: true, damage: 0.99, watched: false });
+    expect(reports.map((c) => c.crime)).toEqual(["policeAssault"]);
+    expect(vehicle.vehicle.damage).toBe(1);
+    expect(tessenLost()).toBe(-POLICE_CAR_WRECKED_COST);
+    expect(POLICE_CAR_WRECKED_COST).toBe(-5);
+    // Into the wreck again: no second cost.
+    car.car.pos = { ...car.car.pos, z: vehicle.position.z - bodySpec("sedan").half.z - vehicle.vehicle.half.l - 0.05 };
+    car.car.vel = { x: 0, y: 0, z: 30 / 3.6 };
+    car.car.asleep = false;
+    go(40);
+    expect(tessenLost()).toBe(5);
+  });
+
+  it("the threshold from both sides: the crash that leaves it short of a wreck costs nothing", () => {
+    const first = crash({ her: 30, theirs: 0, patrol: true, steps: 1 }).vehicle.vehicle.damage;
+    expect(first).toBeGreaterThan(0.01);
+    const short = crash({ her: 30, theirs: 0, patrol: true, damage: 1 - first * 1.05, steps: 1 });
+    expect(short.vehicle.vehicle.damage).toBeLessThan(1);
+    expect(short.tessenLost()).toBe(0);
+    const past = crash({ her: 30, theirs: 0, patrol: true, damage: 1 - first * 0.95, steps: 1 });
+    expect(past.vehicle.vehicle.damage).toBe(1);
+    expect(past.tessenLost()).toBe(5);
+  });
+
+  it("a patrol car driving into her standing car and wrecked by it is no deed of hers: no cost with Tessen, no vandalism", () => {
+    const { vehicle, reports, tessenLost } = crash({ her: 0, theirs: -40, patrol: true, damage: 0.97, watched: false });
+    expect(vehicle.vehicle.damage).toBe(1);
+    expect(vandalism(reports)).toEqual([]);
+    expect(tessenLost()).toBe(0);
+  });
+});
+
+/**
+ * Her sedan side on into the street's parked sedan by Plac Litewski (`sedanBeside`, as `parked-crash`) at `kmh`, from
+ * 5 cm off its free side (a car sliding sideways loses some 5 m/s a second on its tyres), after 1 s; with `watched`, a guard of Tessen 10 m off its front, facing it.
+ */
+const intoParked = (kmh: number, watched: boolean) => {
+  const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
+  const { index } = sedanBeside();
+  const p = PARKED_CARS[index]!;
+  const out = VEHICLE_SIZE.sedan.width + 0.05;
+  const [lx, lz] = [-Math.cos(p.yaw), Math.sin(p.yaw)];
+  const start = { x: p.x + lx * out, y: p.y + 0.05, z: p.z + lz * out };
+  teleportPlayer(sim, start, 0);
+  sim.step();
+  const parked = sim.world.with("parkedCar").entities.find((e) => Math.abs(e.position.x - p.x) < 0.05 && Math.abs(e.position.z - p.z) < 0.05)!;
+  const car = carAt(sim, "sedan", start.x, start.z, p.yaw);
+  car.vel = { x: (-lx * kmh) / 3.6, y: 0, z: (-lz * kmh) / 3.6 };
+  const e = sim.world.add({ id: nextCarId(sim.world), position: { ...start }, prevPosition: { ...start }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
+  sim.session.driving = e.id;
+  if (watched) {
+    const post = { x: p.x + Math.sin(p.yaw) * 10, y: p.y + 0.05, z: p.z + Math.cos(p.yaw) * 10 };
+    guardAt(sim, GUARD, post, p.yaw + Math.PI);
+  }
+  const reports = record(sim, "CrimeReported");
+  const hits = record(sim, "VehicleHit");
+  for (let i = 0; i < 30; i++) sim.step();
+  return { sim, parked, car: e, start, reports, hit: () => hits.some((h) => h.vehicleId === parked.id && h.struck) };
+};
+
+describe("her car into a parked car of the street (ADR-0130 stage 6)", () => {
+  it("at 20 km/h before a guard of Tessen: vandalism, heat 1; driven into it again, no second deed", () => {
+    const { sim, parked, car, start, reports, hit } = intoParked(20, true);
+    expect(hit()).toBe(true);
+    expect(vandalism(reports)).toEqual([expect.objectContaining({ channel: "patrol", witnessId: GUARD })]);
+    expect(sim.domain.heat).toMatchObject({ level: 1, faction: "tessen" });
+    expect(sim.session.street.smashed.has(parked.id)).toBe(true);
+    // Back where she started and into it again at 30 km/h: it takes more damage, no second report.
+    const damage = sim.session.street.parkedDamage.get(parked.parkedCar!.place)!;
+    car.car.pos = { ...car.car.pos, x: start.x, z: start.z };
+    const [dx, dz] = [parked.position.x - start.x, parked.position.z - start.z];
+    const d = Math.hypot(dx, dz);
+    car.car.vel = { x: (dx / d) * (30 / 3.6), y: 0, z: (dz / d) * (30 / 3.6) };
+    car.car.asleep = false;
+    for (let i = 0; i < 30; i++) sim.step();
+    expect(sim.session.street.parkedDamage.get(parked.parkedCar!.place)!).toBeGreaterThan(damage);
+    expect(vandalism(reports)).toHaveLength(1);
+  });
+
+  it("the same crash with nobody about brings nothing", () => {
+    const { sim, reports, hit } = intoParked(20, false);
+    expect(hit()).toBe(true);
+    expect(reports).toEqual([]);
+    expect(sim.domain.heat.level).toBe(0);
+  });
+
+  it("the threshold from both sides: 4.5 m/s into it is vandalism, 3.5 m/s a bump (the parked car damaged, no deed)", () => {
+    expect(vandalism(intoParked(4.5 * 3.6, true).reports)).toHaveLength(1);
+    const bump = intoParked(3.5 * 3.6, true);
+    expect(bump.hit()).toBe(true);
+    expect(bump.reports).toEqual([]);
+  });
+});
