@@ -30,6 +30,7 @@ import { parkedTakenFlag } from "../content/parked-taken";
 import { rammedPolice } from "../world/vehicle/police-ram";
 import { parkedCrashDeed, trafficCrashDeed } from "../world/vehicle/crash-deeds";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
+import { collideCars } from "../world/vehicle/car-pair";
 
 export { PLAYER_CAR_ID_BASE };
 /** Most cars she leaves standing in the world; an older one goes when she takes another. */
@@ -383,7 +384,10 @@ export const createVehicleSystem = (): System => {
       }
       if (!driving) feet.reset();
       const ground = worldGround(ctx);
-      for (const e of [...ctx.world.with("car").entities].sort((a, b) => a.id - b.id) as Car[]) {
+      const cars = [...ctx.world.with("car").entities].sort((a, b) => a.id - b.id) as Car[];
+      // Car into car, from where they stood (ADR-0116 §3 pkt 11, stage 6e): before they drive, the walls the last word.
+      const pairs = collideCars(cars);
+      for (const e of cars) {
         const mine = e.id === ctx.session.driving;
         // Her assists while she drives it; a car left standing keeps all of them.
         e.car.assist = mine ? ctx.session.drivingAssist : "full";
@@ -410,11 +414,15 @@ export const createVehicleSystem = (): System => {
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
         const hard = Math.max(wall, e.car.hover?.hard ?? 0);
-        const speed = Math.max(hard, traffic.speed);
+        // Another car with physics harder than the rest: its share of that crash (stage 6e).
+        const pair = pairs.get(e.id);
+        const byCar = pair !== undefined && pair.speed > Math.max(hard, traffic.speed);
+        const speed = byCar ? pair.speed : Math.max(hard, traffic.speed);
         // A wall's energy at the body's mass in a crash (ADR-0130 §2), not its driving's; a vehicle's, the car's share
         // of the crash at the speed between them (ADR-0130 §1).
-        const energy = traffic.other !== null && traffic.speed >= hard ? traffic.energy : parked !== null && wall >= hard ? parked.energy : wallEnergy(e.car.model, speed);
-        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : (parked?.other ?? null), energy, at: { ...e.position } });
+        const energy = byCar ? pair.energy : traffic.other !== null && traffic.speed >= hard ? traffic.energy : parked !== null && wall >= hard ? parked.energy : wallEnergy(e.car.model, speed);
+        const other = byCar ? pair.other : traffic.speed >= wall ? traffic.other : (parked?.other ?? null);
+        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other, energy, at: { ...e.position } });
         if (speed > HIT_SPEED) {
           wake(e.car);
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.
