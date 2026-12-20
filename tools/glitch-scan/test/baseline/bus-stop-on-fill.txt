@@ -1,2 +1,4 @@
 # bus-stop-on-fill: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-0-0 -478,-90
+chopina-0-0 -406,-85
 podzamcze-0-2 702,692

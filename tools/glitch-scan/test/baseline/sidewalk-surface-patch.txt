@@ -3,13 +3,10 @@ krakowskie-0-0 -80,-217
 krakowskie-0-0 14,-178
 krakowskie-0-0 -108,-138
 krakowskie-0-0 -103,-95
-krakowskie-0-0 -188,-63
+krakowskie-0-0 -194,-63
 krakowskie-0-0 -55,-63 *2
-krakowskie-0-0 -180,-62
 krakowskie-0-0 -31,-62 *2
-krakowskie-0-0 -170,-61
 krakowskie-0-0 -1,-61
-krakowskie-0-0 -148,-60
 krakowskie-0-0 1,-60
 krakowskie-0-0 10,-60
 krakowskie-0-0 12,-60
@@ -18,8 +15,8 @@ krakowskie-0-0 -120,-58
 krakowskie-0-0 -108,-42
 krakowskie-0-1 -111,-18
 krakowskie-0-1 -111,-15
-krakowskie-0-1 -171,54
-krakowskie-0-1 -161,54
+krakowskie-0-1 -146,52
+krakowskie-0-1 -170,54
 krakowskie-0-1 -147,147
 krakowskie-0-1 -188,152
 krakowskie-1-0 139,-227
@@ -79,13 +76,14 @@ nabrzeze-1-0 2665,143
 nabrzeze-1-0 2581,210
 nabrzeze-1-1 2502,325
 nabrzeze-1-1 2616,325
+nabrzeze-1-1 2505,330
 nabrzeze-1-1 2613,336
-nabrzeze-1-1 2530,358
+nabrzeze-1-1 2526,356
 podzamcze-0-0 681,164
 podzamcze-0-0 556,166
 podzamcze-0-0 718,361
 podzamcze-0-0 608,363
-podzamcze-0-1 647,371
+podzamcze-0-1 648,371
 podzamcze-0-1 611,376
 podzamcze-0-1 548,390
 podzamcze-0-1 524,397
@@ -97,11 +95,11 @@ podzamcze-0-1 628,481
 podzamcze-0-1 656,555
 podzamcze-1-0 747,167 *2
 podzamcze-1-0 734,179 *2
-podzamcze-1-0 738,299 *2
+podzamcze-1-0 738,298 *2
 podzamcze-1-0 853,342
 podzamcze-1-0 729,346
-podzamcze-1-0 737,357
-podzamcze-1-0 732,359
+podzamcze-1-0 740,358
+podzamcze-1-0 731,359
 podzamcze-1-1 770,439
 podzamcze-1-1 776,439
 podzamcze-1-1 759,440
@@ -123,7 +121,7 @@ podzamcze-1-2 827,728
 podzamcze-1-2 756,732
 podzamcze-1-2 742,735 *2
 podzamcze-2-0 1062,161
-podzamcze-2-0 1045,206
+podzamcze-2-0 1046,209
 podzamcze-2-0 1079,228
 podzamcze-2-0 1039,330
 podzamcze-2-0 1068,351

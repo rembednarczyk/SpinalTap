@@ -18,8 +18,12 @@ import { geoToWorld } from "./project.ts";
 
 /** How near its post a stop's sign stands (m): Plac Wolności 01 and 02 stand 17 m apart, Brama Krakowska 04 and the tourist stop 15 m. */
 export const SIGN_REACH = 7;
-/** How far from its post a new sign is looked for (m): the kerb of a stop drawn at the back of a wide pavement. */
-export const SPOT_REACH = 6;
+/**
+ * How far from its post a new sign is looked for (m): the kerb of a stop drawn at the back of a wide pavement.
+ * Prusa 02 (n1088932038, 265.6, 767.4) stands 6.2 m from its nearest spot since G-1546's carriageway moved
+ * its kerb 0.4 m off (5.8 m before): within 6 m it lost its sign.
+ */
+export const SPOT_REACH = 6.5;
 /** How far the sign stands from the carriageway (m): a post 0.5 m to 0.8 m in from the kerb. */
 export const KERB_GAP = { min: 0.5, max: 0.8 } as const;
 /** How far a sign keeps from a building's wall (m). */

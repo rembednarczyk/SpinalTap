@@ -6,7 +6,7 @@ import { loadBdotBusStops } from "../../gugik/src/extracts.ts";
 import type { Pt } from "../src/geometry.ts";
 import { loadDistricts } from "../src/props-osm.ts";
 import { Site } from "../src/props-site.ts";
-import { SIGN_REACH, mapStops, signSpot, withStopSigns } from "../src/props-stop-signs.ts";
+import { SIGN_REACH, kerbSpot, mapStops, signSpot, withStopSigns } from "../src/props-stop-signs.ts";
 import { CITY_TABLES } from "../src/tile-tables.ts";
 
 const chunks = CITY_TABLES.chunks;
@@ -22,7 +22,8 @@ describe("stop signs by the kerb (BDOT10k stage 2)", () => {
   const near = (a: Pt, b: Pt, r: number) => Math.hypot(a.x - b.x, a.z - b.z) < r;
 
   it("give every stop of the map exactly one sign within reach", () => {
-    expect(stops.length).toBe(33);
+    // 33 before Chopina, whose Krakowskie Przedmieście 02 and 04 (chopina-0-0) are the 34th and 35th.
+    expect(stops.length).toBe(35);
     const wrong = stops.flatMap((s) => {
       const n = signs.filter((g) => near(g, s.at, SIGN_REACH)).length;
       return n === 1 ? [] : [`${s.id} ${s.name}: ${n}`];
@@ -33,9 +34,17 @@ describe("stop signs by the kerb (BDOT10k stage 2)", () => {
   it("stand the added signs on the pavement by the kerb, out of the zebras' mouths and the walls", () => {
     // The plan's signs stand on their OSM nodes; the others are the rule's.
     const added = signs.filter((g) => !stops.some((s) => s.id.startsWith("n") && near(g, s.at, 0.2)));
-    expect(added.length).toBe(15);
+    // Krakowskie Przedmieście 02 and 04 of Chopina with the 15 before (Prusa 02 of czechowka-0-2 among them).
+    expect(added.length).toBe(17);
     expect(added.filter((g) => !signSpot(site, bands, g))).toEqual([]);
     expect(signs.filter((g) => site.surfaceAt(g) === "road" || site.surfaceAt(g) === "building" || bands.some((b) => inCrossingBand(b, g)))).toEqual([]);
+  });
+
+  it("find a spot by the kerb for a post drawn at the back of a wide pavement, 6.2 m in", () => {
+    // Prusa 02: its kerb moved 0.4 m off with G-1546's carriageway, out of the 6 m the rule looked within.
+    const at = kerbSpot(site, bands, { x: 265.6, z: 767.4 });
+    expect(at && Math.hypot(at.x - 265.6, at.z - 767.4)).toBeGreaterThan(6);
+    expect(at && Math.hypot(at.x - 265.6, at.z - 767.4)).toBeLessThan(SIGN_REACH);
   });
 
   it("add a sign by the kerb only for a stop with none, at the nearest spot to its post", () => {
