@@ -453,6 +453,15 @@ Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles`
 ## G-1810: wandalizm cywilnego auta rozbitego słabszymi uderzeniami (20.12, tryb nocny)
 Cywilne auto ruchu dostaje uszkodzenia od HIT_SPEED (2,5 m/s), a wandalizm liczył się tylko z uderzenia powyżej RAM_SPEED (4 m/s), więc seria słabszych uderzeń rozbijała auto bez czynu. Pytanie, czy to zamierzone. Rekomendacja i wybór (tryb nocny): ta sama reguła co przy patrolu w G-1787 (wrak jest jej, gdy jej prędkość i prędkość zbliżania przekraczają HIT_SPEED), bo czyny zderzeń mają liczyć się jednakowo dla patroli i aut cywilnych. Naprawa razem z G-1809.
 
+## Sloty: dwa na ADR-y, jeden na glitche, Lublin wstrzymany (20.12)
+- **Pytanie użytkownika 20.12:** „Jak skończą się obecne przebiegi to lecimy full power na trzech slotach same ADR przed dalszym rozwojem Lublina?”, potem „Czy jeden slot na glitche trochę upłynni pracę?”. Odpowiedź na rekomendację orkiestratora: „Tak”.
+- **Układ do odwołania** (zastępuje „jeden glitch, jeden ADR i pokrycie Lublina” oraz stały slot Lublina z 4.12 i 17.12):
+  - slot 1, renderer i auta: ADR-0134 E4 (światła auta graczki), potem kolejne etapy ADR-0131;
+  - slot 2, ruch w `sim`: etapy ADR-0133 (po scaleniu #1942); graczka i walka (ADR-0129, 0125, 0124), gdy zwolni się slot 1 albo 2;
+  - slot 3, glitche: najpierw to, co blokuje CI albo PR-y ADR-ów (teraz G-1816), potem glitche zgłoszone przez weryfikatorów etapów, potem reszta rejestru według priorytetu.
+- **Zasady:** dwa ADR-y naraz tylko w rozłącznych obszarach kodu (nie dwa w ruchu ulicznym); poprawki do własnego etapu robi agent tego ADR-u; czerwone CI przed nowym etapem; limit 5 otwartych PR-ów bez zmian, scalanie na bieżąco.
+- **Lublin:** trwający etap 2 (G-1752, komórki do Zamojskiej, gałąź `lublin-wschod`) kończy bieżący przebieg i zostaje wypchnięty na origin ze stanem w rejestrze; dalszy rozrost po odwołaniu tej decyzji.
+
 ## G-1752, krok 2: wschód od x=460 nie daje wyjazdu, auta na Wyszyńskiego razem ze strefami zamieszkania (20.12, tryb nocny)
 Import 2 komórek na wschód (bernardynska-0-0, -1-0, x 460..760, z -470..-240, gałąź lublin-wschod) nie dał drugiego wyjazdu: jedyny fizyczny wyjazd z pasa to Wyszyńskiego (w154962964) na węzeł Królewska × Podwale, objęty regułą dostaw Starego Miasta (ADR-0050). Rewiry 0, 1, 6 bez zmian, najdroższy wzrósł do 478,9 s (nowy rewir na Wyszyńskiego), police-over-tiles 2/16. Warianty: (a) wariant stref zamieszkania z Królewską (gałąź fix/g1752-living-street) razem z komórkami wschodu i przejazdem aut przez Wyszyńskiego, ulicę z ruchem aut także w rzeczywistości; (b) 3–4 komórki na południe do Zamojskiej z poprawką pary jednokierunkowej Bernardyńskiej w sim. Rekomendacja i wybór (tryb nocny): (a), bo to rozwinięcie decyzji użytkownika z G-1752 (Królewska już dopuszczona) i jeden krok zamiast importu kilku komórek. Limity testów zostają. Jeśli (a) nie sprowadzi wszystkich rewirów pod 300,25 s, następny krok to (b), nie limit.
 
