@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type EntityId, type TurnSignal, hm } from "@seki/core";
 import { RenderSync, Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
-import { PULL_AWAY_OUT, PULL_AWAY_SIGNAL, trafficSignal } from "../src/systems/traffic-signal";
+import { trafficSignal } from "../src/systems/traffic-signal";
 import { timetable, vehiclePlan } from "../src/world/traffic";
 import { realSeconds } from "../src/world/crowd";
 import { teleportPlayer } from "./helpers";
@@ -81,11 +81,12 @@ describe("the street cars' turn signals in the morning rush (ADR-0134 stage 3)",
     };
     expect(realSeconds({ seconds: 60 })).toBe(1);
     expect(at(reached + 1)).not.toBe(-1);
-    expect(at(left - PULL_AWAY_SIGNAL - 0.2)).not.toBe(-1);
-    expect(at(left - PULL_AWAY_SIGNAL + 0.2)).toBe(-1);
+    expect(at(left - 3 - 0.2)).not.toBe(-1);
+    expect(at(left - 3 + 0.2)).toBe(-1);
     expect(at(left + 0.3)).toBe(-1);
-    // Past `PULL_AWAY_OUT` on: its way's again.
-    expect(at(left + (PULL_AWAY_OUT + 1) / plan.speed)).not.toBe(-1);
+    // 3 s before it leaves (`PULL_AWAY_SIGNAL`) and 8 m past the stop (`PULL_AWAY_OUT`); past them its way's again.
+    expect(at(left + 7 / plan.speed)).toBe(-1);
+    expect(at(left + 9 / plan.speed)).not.toBe(-1);
     // Off its timetable (a guest, a patrol): no dwell, no pull away.
     expect(trafficSignal({ lane, plan, s: stop, v: 0, pullOver: null, clock: { seconds: (left - 1) * 60 }, wreck: false, timetabled: false })).not.toBe(-1);
   });

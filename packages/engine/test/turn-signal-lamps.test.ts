@@ -26,7 +26,7 @@ const car = (id: number, t: Transform) => ({ id, transform: t, lamps: LAMPS, wid
 
 describe("the flasher's phase (ADR-0134 stage 3)", () => {
   it("lit for the first half of each 1/1.5 s period from the moment it came on, dark the second", () => {
-    const period = 1 / BLINK_HZ;
+    const period = 1 / 1.5;
     expect(BLINK_HZ).toBe(1.5);
     expect(blinkLit(0)).toBe(true);
     expect(blinkLit(period * 0.49)).toBe(true);

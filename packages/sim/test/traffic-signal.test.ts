@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TrafficRoute } from "../src/content/traffic";
 import { polylineLength } from "../src/content/lublin/roads";
-import { SIGNAL_AHEAD, SIGNAL_TIME, bendSide, routeSignal, signalReach, trafficSignal } from "../src/systems/traffic-signal";
+import { bendSide, routeSignal, signalReach, trafficSignal } from "../src/systems/traffic-signal";
 import type { VehiclePlan } from "../src/world/traffic";
 
 /**
@@ -60,15 +60,15 @@ describe("the indicators before a bend and after it (ADR-0134 stage 3, art. 22 u
 
   it("slow, 30 m before the bend: on within them, out past them, whatever its 3 s are", () => {
     // 5 m/s: 3 s are 15 m, the 30 m reach farther.
-    expect(signalReach(5)).toBe(SIGNAL_AHEAD);
-    expect(routeSignal(RIGHT, 95 - SIGNAL_AHEAD + 0.05, 5)).toBe(1);
-    expect(routeSignal(RIGHT, 95 - SIGNAL_AHEAD - 0.05, 5)).toBe(0);
+    expect(signalReach(5)).toBe(30);
+    expect(routeSignal(RIGHT, 95 - 30 + 0.05, 5)).toBe(1);
+    expect(routeSignal(RIGHT, 95 - 30 - 0.05, 5)).toBe(0);
     expect(routeSignal(RIGHT, 95 - 16, 5)).toBe(1);
   });
 
   it("fast, 3 s before the bend: on within them, out past them, past its 30 m too", () => {
     // 14 m/s: 3 s are 42 m.
-    expect(signalReach(14)).toBeCloseTo(SIGNAL_TIME * 14, 9);
+    expect(signalReach(14)).toBeCloseTo(42, 9);
     expect(routeSignal(LEFT, 95 - 42 + 0.05, 14)).toBe(-1);
     expect(routeSignal(LEFT, 95 - 42 - 0.05, 14)).toBe(0);
     expect(routeSignal(LEFT, 95 - 35, 14)).toBe(-1);
