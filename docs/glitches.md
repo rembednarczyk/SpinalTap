@@ -5531,6 +5531,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar przy ponowieniu ADR-0134 E3 (20.12): na main bez etapu traffic.test.ts (Tysiąclecia 0,93 limitu; skrzyżowania 0,76–0,83) i traffic-bodies-shifted (0,81) przekraczają regułę 75%; traffic-wreck dwa pasy na CI 9,6–17,0 s przy limicie 20 s (4 z 14 przebiegów ponad 15 s). To był rzeczywisty powód czerwieni main po #1926, nie sygnał kierunkowskazów (0,3–0,4% profilu). Limitów nie podnosimy: krótsze przypadki przy tym samym dowodzie.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- 20.12: #1942 czerwony dwa razy na Unit test time przez idle-hands-model (G-1154), start-city (ADR-0115 B1) i police-chase seed 3 (15,0 s w tempie main, ponad 75%). Naprawa G-1816 obejmuje też te trzy; potem main do #1942.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
