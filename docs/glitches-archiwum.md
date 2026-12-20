@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1822 rej.py g-new liczy numer tylko z rejestru bieżącej gałęzi, nie z gałęzi otwartych PR-ów
+- Ważność: S3 · Zasięg: każdy nowy glitch, gdy inna sesja albo PR dopisuje wpisy
+- Opis: next_number bierze najwyższy G z docs/glitches.md i archiwum w bieżącym katalogu. 20.12 dało to dwa zdublowane numery: G-1544 w #1944 (inna sesja) i G-1817 w rejestrze orkiestratora, nadany chwilę po tym, jak #1944 dostał G-1817 (poprawione na G-1821). Kierunek: przy g-new i t-new uwzględnić też najwyższy numer z gałęzi origin/* (git grep po ### G-NNN), test z gałęzią z wyższym numerem; strażnik w after-merge albo round: ten sam numer w dwóch gałęziach.
+- Status: naprawione (20.12, 1950 scalony); wcześniej: w PR #1950; wcześniej: w naprawie (20.12, gałąź fix/g1822-numer-z-galezi gotowa, PR gdy zwolni się miejsce); wcześniej: zgłoszone
+- Pakiet właściciela: tools/rejestry
+
 ### G-1543 Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
 - Ważność: S4 · Zasięg: sim: strike.ts, auto gracza i ruch
 - Opis: packages/sim/src/world/vehicle/strike.ts ignoruje wynik takeHit: gdy potrącenie dobija auto do wraku, VehicleWrecked nie idzie (stan auta wrak, ale bez zdarzenia: dźwięk, HUD, wyrzucenie kierowcy). Błąd sprzed ADR-0130 E1, znaleziony przy nim. Poprawka razem z ujednoliceniem dzielnika pieszych z CRASH_SPEC (ADR-0130 §8).
