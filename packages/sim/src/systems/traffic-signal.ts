@@ -1,6 +1,9 @@
 import { type GameClock, GAME_SECONDS_PER_REAL_SECOND, type TurnSignal } from "@seki/core";
 import type { TrafficRoute } from "../content/traffic";
+import type { LaneBend as Bend, NextBend } from "../world/components";
 import { type VehiclePlan, lanePose, timetable } from "../world/traffic";
+
+export type { NextBend };
 
 /*
  * The street cars' turn signals (ADR-0134 stage 3), read off the car's way as SUMO reads its blinkers off the next edge
@@ -29,12 +32,6 @@ export const PULL_OVER_SIGNAL = 0.2;
 /** m: the step the way's turn through a bend is summed over. */
 const STEP = 1;
 
-/** A bend of a lane: its arc length range and which way it turns the car. */
-interface Bend {
-  readonly a: number;
-  readonly b: number;
-  readonly side: TurnSignal;
-}
 
 /** The angle from `from` to `to` (rad) in (−π, π]. */
 const turnOf = (from: number, to: number): number => {
@@ -73,18 +70,6 @@ export const bendsOf = (lane: TrafficRoute): readonly Bend[] => {
 
 /** How far before a bend a car at `v` m/s signals (m): `SIGNAL_AHEAD`, or `SIGNAL_TIME` at its speed when farther. */
 export const signalReach = (v: number): number => Math.max(SIGNAL_AHEAD, SIGNAL_TIME * Math.max(0, v));
-
-/**
- * A car's next bend, found as it comes onto the stretch before it and only read every step after (`nextBend`): the
- * lane it was found on (a lane a tile brings again is a new object, found again), the arc lengths `[from, to)` it holds
- * for (from the farthest end of the bends before it to its own end) and the bend, null past the lane's last one.
- */
-export interface NextBend {
-  readonly lane: TrafficRoute;
-  readonly from: number;
-  readonly to: number;
-  readonly bend: Bend | null;
-}
 
 /**
  * The first bend of `lane` in order of start not yet left at arc length `s` (its end past `s`): `known` when it holds

@@ -1,5 +1,4 @@
 import type { TurnSignal } from "@seki/core";
-import type { NextBend } from "../../systems/traffic-signal";
 /** A vehicle driving its lane (ADR-0050). Transient: a load puts it back on its timetable. */
 export interface VehicleState {
   /** Index of its lane in `TRAFFIC_ROUTES` (another one's once it drives on as a guest), and its own index on its first lane. */
@@ -41,6 +40,26 @@ export interface VehicleState {
   signal?: TurnSignal;
   /** Its next bend as last found (`nextBend`), kept from step to step; null before its first step. */
   bend?: NextBend | null;
+}
+
+/** A bend of a traffic lane (ADR-0134 stage 3, `traffic-signal.ts`): its arc length range and which way it turns the car. */
+export interface LaneBend {
+  readonly a: number;
+  readonly b: number;
+  readonly side: TurnSignal;
+}
+
+/**
+ * A car's next bend, found as it comes onto the stretch before it and only read every step after (`nextBend`): the
+ * lane it was found on (its `TrafficRoute`, kept to tell it from another: a lane a tile brings again is a new object,
+ * found again), the arc lengths `[from, to)` it holds for (from the farthest end of the bends before it to its own end)
+ * and the bend, null past the lane's last one.
+ */
+export interface NextBend {
+  readonly lane: object;
+  readonly from: number;
+  readonly to: number;
+  readonly bend: LaneBend | null;
 }
 
 /** What a patrol's crew sees of the player and does about it (ADR-0116 §5 point 2). Never saved, as the traffic. */
