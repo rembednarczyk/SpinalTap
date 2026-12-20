@@ -119,6 +119,17 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     highlights: { hue: 38, density: 20, saturation: 16 },
     wet: "#ece2d8",
   },
+  // Narutowicza, raw (ADR-0114, after Chopina): Krakowskie's warm amber, a touch cooler, until its full card.
+  narutowicza: {
+    fog: "#1b1510",
+    ambient: "#3b3233",
+    rim: "#ffb070",
+    rimWeight: 0.4,
+    saturation: -18,
+    shadows: { hue: 24, density: 32, saturation: 20 },
+    highlights: { hue: 36, density: 18, saturation: 14 },
+    wet: "#e8e0da",
+  },
 };
 
 /** Seconds a change of district takes to blend through. */

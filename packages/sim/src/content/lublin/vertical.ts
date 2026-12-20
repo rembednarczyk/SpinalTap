@@ -42,6 +42,8 @@ const RULES: Readonly<Record<District, DistrictRule>> = {
   niecala: { share: 0.6, min: 1, max: 4, clutter: 0.6 },
   // Raw (ADR-0114, after Podwale): courts, offices and tenements west of Krakowskie, until its full card.
   chopina: { share: 0.5, min: 1, max: 4, clutter: 0.5 },
+  // Raw (ADR-0114, after Chopina): palaces, the Ursulines and tenements south of Krakowskie, until its full card.
+  narutowicza: { share: 0.5, min: 1, max: 4, clutter: 0.5 },
 };
 
 /** The Rynek: the Trybunał's centre and the radius in which the Old Town keeps its skyline. */

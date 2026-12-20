@@ -58,4 +58,5 @@ export const MICRO_SPOTS: Readonly<Record<DistrictId, readonly Vec3[]>> = {
   podwale: [],
   niecala: [],
   chopina: [],
+  narutowicza: [],
 };

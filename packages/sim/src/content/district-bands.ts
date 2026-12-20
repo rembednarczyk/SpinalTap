@@ -24,6 +24,8 @@ export const DISTRICT_BANDS: Readonly<Record<BandId, LevelBand>> = {
   niecala: { min: 1, max: 20 },
   // Raw (ADR-0114, after Podwale): Krakowskie's next door, its band until the full card.
   chopina: { min: 1, max: 8 },
+  // Raw (ADR-0114, after Chopina): south of Krakowskie, its band until the full card.
+  narutowicza: { min: 1, max: 8 },
   // The hall of W-3 (ADR-0082, the user's decision of 15.11): its sabotage from level 10.
   w3: { min: 10, max: 30 },
 };

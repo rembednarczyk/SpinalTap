@@ -26,6 +26,7 @@ const FLOOR: Census = {
   podwale: { people: 0, hebi: 0, hides: 0, spots: 0 },
   niecala: { people: 0, hebi: 0, hides: 0, spots: 0 },
   chopina: { people: 0, hebi: 0, hides: 0, spots: 0 },
+  narutowicza: { people: 0, hebi: 0, hides: 0, spots: 0 },
 };
 
 /** Metres from the clinic's wake spot to the nearest Hebi on 18.11: the Bramowa patrol. */

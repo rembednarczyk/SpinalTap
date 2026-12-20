@@ -23,3 +23,4 @@ export const CZECHOWKA_CHUNKS = of("czechowka");
 export const PODWALE_CHUNKS = of("podwale");
 export const NIECALA_CHUNKS = of("niecala");
 export const CHOPINA_CHUNKS = of("chopina");
+export const NARUTOWICZA_CHUNKS = of("narutowicza");
