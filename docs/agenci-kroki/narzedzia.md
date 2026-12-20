@@ -84,7 +84,7 @@ Wejście: pliki speców (bez nich błąd; pełny zestaw to --all, zwykle robota 
 Wyjście: bez --out wyjście Playwrighta; z --out tabela podsumowania na stdout, werdykt w ostatniej linii.
 
 Kody: kod Playwrighta (0 zielone, 1 padnięte testy); 2 zły argument; 3 E2E_PORT zajęty przez cudzy serwer;
-  z --bg 0, gdy bieg ruszył (wynik w e2e.json, pole exitCode).
+  4 packages/app/dist starszy niż kod albo brak go (najpierw pnpm build); z --bg 0, gdy bieg ruszył (wynik w e2e.json).
 ```
 
 ## pnpm tables:check
