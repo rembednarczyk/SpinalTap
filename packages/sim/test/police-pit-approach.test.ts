@@ -1,7 +1,8 @@
 import { type SaveSnapshot } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation } from "../src";
-import { attitude } from "../src/world/vehicle/frame";
+import { attitude, fromYaw } from "../src/world/vehicle/frame";
+import { placeEntity } from "../src/world/vehicle/world-car";
 import { type ApproachScene, STRAIGHTS, approachScene, sceneOf } from "./police-pit-approach-scene";
 
 /*
@@ -68,6 +69,19 @@ describe("Tessen's draw up to her rear corner (ADR-0116 stage 6f)", () => {
     expect(s.pits()[0]).toContain(`${s.units[0]!.id}@`);
     expect(first).toBeGreaterThan(2);
     expect(off).toBeLessThan(1);
+  });
+
+  it("the first by id turned off her way (past a quarter turn) leaves the draw up to the second", () => {
+    const second = (turn: number): number => {
+      const s = approachScene(STRAIGHTS[0]!, { units: 2 });
+      const first = s.body(s.units[0]!)!;
+      first.car.q = fromYaw(s.yaw() + (turn * Math.PI) / 180);
+      placeEntity(first, first.car);
+      s.step();
+      return s.units[1]!.input.steer;
+    };
+    // Positive steer turns left, to her left's lane.
+    expect([second(80), second(100), second(-80), second(-100)].map((w) => w > 0.2)).toEqual([false, true, false, true]);
   });
 
   it("from 40 m from her at most, at her PIT's speeds (8–18 m/s): its wheel over to her left, or kept on its lane", () => {

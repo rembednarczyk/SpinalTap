@@ -1,7 +1,7 @@
 import { bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
-import { type SideRead, approachInput, closing, herWay, inHerFrame, laneBeside, pickSide, placeBeside, stripOf, stripTaken } from "../src/world/police-pit-approach";
+import { ONCOMING_TIME, type SideRead, approachInput, closing, herWay, inHerFrame, laneBeside, otherWayBeside, pickSide, placeBeside, stripOf, stripTaken } from "../src/world/police-pit-approach";
 import { rearAxleOf } from "../src/world/police-pit";
 import { v3 } from "../src/world/vehicle/frame";
 import { newCar, type CarState } from "../src/world/vehicle/state";
@@ -11,7 +11,8 @@ import { newCar, type CarState } from "../src/world/vehicle/state";
  * rear axle 1 m off her side, a lane beside her within 1.5 m of it, the strip it draws up over (0.5 m off her side to
  * 1.5 m and its width, from its tail to her front bumper), its closing speed 0.8 per metre and 6 m/s at most, its
  * holding back 2.5 m behind her tail until beside her (its middle within its half width of the line beside her), the
- * side picked. Pure, no world; the threshold of 40 m from her is `police-pit-approach.test.ts`'s.
+ * side picked, and with a lane the other way beside her (within the same 1.5 m) the strip read 4 s ahead at each one's
+ * speed off hers. Pure, no world; the threshold of 40 m from her is `police-pit-approach.test.ts`'s.
  */
 
 const HER = bodySpec("sedan").half;
@@ -76,6 +77,45 @@ describe("the draw up to her rear corner's rules (ADR-0116 stage 6f)", () => {
     expect([taken(-3, -14 - 0.25), taken(-3, -14 - 0.35)]).toEqual([true, false]);
     // A car behind her in her lane, its side 0.05 m out of her line: not on the strip.
     expect(stripTaken(h, left, [{ x: -0.05, z: -8, w: HER.x, l: HER.z }])).toBe(false);
+  });
+
+  it("a lane the other way beside her within 1.5 m of the unit's place, at her rear axle or her front bumper", () => {
+    const yaw = heading();
+    const u = unitAt(0, -12, yaw);
+    // The route's lane `d` m off the unit's place across her, at her front bumper only (`front`) or at both points read.
+    const lanesAt = (h: CarState, d: number, front = false) => (x: number, z: number, within: number) => {
+      const p = inHerFrame(h, { x, z });
+      const at = !front || p.along > HER.z - 0.5;
+      return at && Math.abs(p.lat - placeBeside(h, u, -1).lat - d) <= within ? [{ route: ROUTE, s: 10, d: Math.abs(d) }] : [];
+    };
+    // Her heading against the route: the lane runs the other way.
+    const back = her(yaw + Math.PI);
+    expect([1.45, 1.55, -1.45, -1.55].map((d) => otherWayBeside(back, u, -1, lanesAt(back, d)))).toEqual([true, false, true, false]);
+    expect(otherWayBeside(back, u, -1, lanesAt(back, 0, true))).toBe(true);
+    // Her heading along it: her way's lane only.
+    const along = her(yaw);
+    expect(otherWayBeside(along, u, -1, lanesAt(along, 0))).toBe(false);
+  });
+
+  it("with a lane the other way the strip reads 4 s ahead, each at its speed off hers: the oncoming at the sum of both", () => {
+    const h = her(0, 12);
+    const left = stripOf(h, unitAt(-3, -12), -1, -14);
+    // A sedan on the lane beside her `z` m along her (its middle) at `vz` m/s along her (12 m/s hers).
+    const car = (z: number, vz = 0) => ({ x: -3, z, w: HER.x, l: HER.z, vx: 0, vz });
+    const taken = (z: number, vz = 0, ahead = ONCOMING_TIME): boolean => stripTaken(h, left, [car(z, vz)], ahead);
+    // Oncoming at 12 m/s: 24 m/s for 4 s, 96 m past her front bumper and its half length.
+    const oncoming = 2 * HER.z + 96;
+    expect([taken(oncoming - 0.1, -12), taken(oncoming + 0.1, -12)]).toEqual([true, false]);
+    // Standing: her 12 m/s for 4 s, 48 m.
+    const standing = 2 * HER.z + 48;
+    expect([taken(standing - 0.1), taken(standing + 0.1)]).toEqual([true, false]);
+    // Her way at her speed: only where it is now.
+    expect([taken(2 * HER.z - 0.1, 12), taken(2 * HER.z + 0.1, 12)]).toEqual([true, false]);
+    // Catching up from behind at 20 m/s: 8 m/s for 4 s, 32 m behind the unit's tail.
+    const behind = -14 - HER.z - 32;
+    expect([taken(behind + 0.1, 20), taken(behind - 0.1, 20)]).toEqual([true, false]);
+    // Read for now only (her way's lane alone), the oncoming one 1 m past her bumper is off the strip.
+    expect(taken(2 * HER.z + 1, -12, 0)).toBe(false);
   });
 
   it("it heads her way: within a quarter turn of her heading", () => {
