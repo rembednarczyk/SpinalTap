@@ -24,7 +24,7 @@ const ROUTE = TRAFFIC_ROUTES[GRAFA.route]!;
 /** A tap of a car: below it a touch, from it a hit that damages (`HIT_SPEED` 2.5 m/s of the radiowóz's 1600 kg). */
 const DAMAGE = 0.5 * 1600 * 2.5 * 2.5;
 
-const unitCar = (sim: Simulation): Car | undefined => [...sim.world].find((e): e is Car => e.police !== undefined && e.car !== undefined);
+const unitCar = (sim: Simulation): Car | undefined => sim.world.with("police", "car").first;
 
 /** One new game at 10:00, its save made once. */
 let morning: SaveSnapshot | null = null;
@@ -81,7 +81,7 @@ const CROSSING = 2.24 / 2 + 1 + 0.5;
 
 /** The vehicles of the traffic within `r` m of `c`. */
 const near = (sim: Simulation, c: Entity, r: number): (Entity & { vehicle: NonNullable<Entity["vehicle"]> })[] =>
-  [...sim.world].filter((e): e is Entity & { vehicle: NonNullable<Entity["vehicle"]> } => e.vehicle !== undefined && Math.hypot(e.position.x - c.position.x, e.position.z - c.position.z) < r);
+  sim.world.with("vehicle").entities.filter((e) => Math.hypot(e.position.x - c.position.x, e.position.z - c.position.z) < r);
 
 /** Grafa's patrol called `ahead` m along its lane past where it drives, she 20 m past the call: its way there, `most` s at most. */
 const respond = (seed: number, ahead: number, most: number): Run => {
@@ -125,9 +125,13 @@ const respond = (seed: number, ahead: number, most: number): Run => {
   return run;
 };
 
+/** Each seed's way to the call 160 m ahead, 26 s at most, run once: the same run for every test that reads it (G-1771). */
+const ways = new Map<number, Run>();
+const wayOf = (seed: number): Run => ways.get(seed) ?? ways.set(seed, respond(seed, 160, 26)).get(seed)!;
+
 describe("the siren of Tessen's cars on calls (ADR-0116 stage 5c)", () => {
   it("wails every SIREN_PERIOD on its way to the call, and drives faster than its lanes' pace (seed 9)", () => {
-    const r = respond(9, 160, 26);
+    const r = wayOf(9);
     const beat = Math.round(SIREN_PERIOD * 60);
     // Some 13 s on the way within her earshot (150 m; it sets off 180 m from her): a wail every 2.4 s, each its beat
     // after the one before; none once it stopped by the kerb.
@@ -140,7 +144,7 @@ describe("the siren of Tessen's cars on calls (ADR-0116 stage 5c)", () => {
   });
 
   it.each([3, 9])("the traffic ahead in its lane pulls over and lets it by, the traffic across its way waits for it, with no hit (seed %i)", (seed) => {
-    const r = respond(seed, 160, 26);
+    const r = wayOf(seed);
     expect(r.aside).toBeGreaterThan(2);
     expect(r.passed).toBeGreaterThan(0);
     expect(r.cut).toBe(0);

@@ -91,6 +91,22 @@ const roomRight = (lane: TrafficRoute, s: number, half: Half, most: number): num
   return room;
 };
 
+type Way = { readonly path: PoliceUnit["path"]; readonly along: number; readonly back: number; readonly way: readonly Pose[]; readonly box: { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number } };
+
+/** Each car's way ahead as `crossingAhead` reads it, from its back on, with the box round it: once a step, not once for every vehicle near it (G-1771). */
+const sirenWays = new WeakMap<PoliceUnit, Way>();
+const sirenWay = (u: PoliceUnit, back: number): Way => {
+  const known = sirenWays.get(u);
+  if (known && known.path === u.path && known.along === u.along && known.back === back) return known;
+  const way: Pose[] = [];
+  for (let d = -back; d <= SIREN_LOOK; d += LOOK_STEP) way.push(poseOn(u.path, Math.min(u.path.length, Math.max(0, u.along + d))));
+  const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  for (const q of way) [box.minX, box.maxX, box.minZ, box.maxZ] = [Math.min(box.minX, q.x), Math.max(box.maxX, q.x), Math.min(box.minZ, q.z), Math.max(box.maxZ, q.z)];
+  const out = { path: u.path, along: u.along, back, way, box };
+  sirenWays.set(u, out);
+  return out;
+};
+
 /**
  * How far along its lane the vehicle at `s` may drive before a crossing of `cars`' ways ahead (m from its middle); Infinity
  * with none. A crossing is where its way first comes within both half widths and `CROSS_MARGIN` of a car's way, read from
@@ -102,11 +118,14 @@ const crossingAhead = (cars: readonly SirenCar[], lane: TrafficRoute, s: number,
   for (const { u, car, half: own } of cars) {
     if (Math.abs(car.position.x - at.x) > CROSS_NEAR || Math.abs(car.position.z - at.z) > CROSS_NEAR) continue;
     const reach = own.x + half.w + CROSS_MARGIN;
-    const way: ReturnType<typeof poseOn>[] = [];
-    for (let d = -own.z; d <= SIREN_LOOK; d += LOOK_STEP) way.push(poseOn(u.path, Math.min(u.path.length, Math.max(0, u.along + d))));
+    const { way, box } = sirenWay(u, own.z);
     for (let d = 0; d <= Math.min(CROSS_LOOK, most); d += 1) {
       const p = lanePose(lane, Math.min(lane.length, s + d));
-      const hit = way.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < reach);
+      // Farther from the box round the way than the reach, a metre to spare, it meets none of it; nor a point farther along
+      // one axis (the distance is never under it): the same hits, without the roots (G-1771).
+      const far = reach + 1;
+      if (p.x < box.minX - far || p.x > box.maxX + far || p.z < box.minZ - far || p.z > box.maxZ + far) continue;
+      const hit = way.find((q) => Math.abs(q.x - p.x) < reach && Math.abs(q.z - p.z) < reach && Math.hypot(q.x - p.x, q.z - p.z) < reach);
       if (!hit) continue;
       if (hit.tx * p.tx + hit.tz * p.tz > -ALONG && d > half.l + CROSS_MARGIN) most = d - half.l;
       break;
