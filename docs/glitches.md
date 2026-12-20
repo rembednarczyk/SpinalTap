@@ -5121,6 +5121,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: tools
 - 20.12: poprawka na gałęzi fix/g1724-dojazdy (e66312df, f8856d93, ed16b3b0, od gałęzi G-1667); 225 nowych kluczy przyjętych w trybie nocnym, zarejestrowane jako G-1734..G-1742.
+- 20.12 przegląd kuratora PRZYJĘTE (ed16b3b0): +13 900 komórek (ok. 3475 m²), kostka 94,5% na paving, trawa 96,6% na green/canopy; ubytek 64 komórki (16 m², w tym trawa przy w232674460, osobny glitch); zmienione meble generowane: kratka przy Królewskiej usunięta, słupek (475,4; −166,9) rozpadł się na dwa, warianty graffiti i drzwi w 1_-1 i 2_2.
 
 ### G-1725 Szczeliny chodnika po regule parkingów G-1667
 - Ważność: S4 · Zasięg: lokalny: 3 komórek, 3 próbek skanu w chunkach krakowskie-1-0, niecala-1-2, podzamcze-0-2
@@ -5210,6 +5211,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: kerb-fill-flicker podzamcze-0-2 700,580; kerb-fill-flicker nabrzeze-1-1 2690,330; kerb-fill-flicker nabrzeze-1-1 2670,320; kerb-fill-flicker nabrzeze-1-1 2660,320; kerb-fill-flicker podwale-0-0 910,-110
+- 20.12 kurator: przy targu w1561106064 migotanie bierze się z 44 komórek trawy (11 m²) na zielonych dachach straganów (klasa cover green); pod straganami w rzeczywistości utwardzenie.
 
 ### G-1738 Goły pasek asfaltu przy dojeździe po regule dojazdów G-1724
 - Ważność: S4 · Zasięg: lokalny: 83 miejsc, 83 próbek skanu w chunkach chopina-0-0, chopina-0-1, chopina-1-0, chopina-1-1, krakowskie-0-0, krakowskie-1-1, krakowskie-2-0, krakowskie-2-1, nabrzeze-1-1, niecala-0-0, niecala-0-2, niecala-1-0, niecala-1-2, podwale-0-0, podwale-1-0, podzamcze-0-1, podzamcze-0-2, podzamcze-1-2, podzamcze-2-2, stare-miasto-0-0, stare-miasto-1-0
@@ -5245,6 +5247,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: sidewalk-width-jump stare-miasto-0-0 474,-172
+
+### G-1743 Ubytek trawy przy dojeździe w232674460 po G-1724
+- Ważność: S4 · Zasięg: niecala-1-0 (22..30; 345..358), ok. 10 m²
+- Opis: Kurator przy przeglądzie G-1724: 39 komórek trawy na zieleni z ortofoto (pas przy ogrodzeniu obok dojazdu w232674460) przechodzi w goły teren; skan tego nie łapie (bare-on-cover +0). Propozycja kontroli skanu fill-removed-on-green (komórki wypełnienia na klasie green, które między bazą a przeliczeniem stają się gołym terenem; baza 39 próbek).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
