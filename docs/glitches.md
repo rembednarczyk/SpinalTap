@@ -5556,11 +5556,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: ADR-0134 E4 (e4b-raport): po seatInNearestCar ownLamps.reversing jest true, zanim graczka naciśnie klawisz, więc świeci światło cofania na postoju. Przyczyna w sim niesprawdzona (bieg R przy wsiadaniu).
 - Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim, packages/engine
+- Weryfikacja 20.12: strona sim bez zastrzeżeń; zmiana skrzyni dotyczy też radiowozów (PARKED_INPUT: hamulec 1 i ręczny): radiowóz zaparkowany zostaje na biegu zamiast wchodzić na R (wcześniej hamulec pchał go do tyłu).
 
 ### G-1842 Kierunkowskaz auta graczki gaśnie w połowie zmiany pasa przy prędkości do 20 km/h
 - Ważność: S4 · Zasięg: auto graczki, wolna jazda
 - Opis: Weryfikacja ADR-0134 E4 (v-e4b): przy ≤20 km/h zmiana pasa klawiaturą na 3,5–4,5 m obraca kurs o 37–45°, ponad CANCEL_TURN 0,6 rad, i gasi kierunkowskaz w połowie manewru (15 km/h, tap 0,8 s: 2,9 m, 39°).
-- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w naprawie: runda 2 po NIE PRZYJĘTE (20.12): CANCEL_RUN 3 m gasi zmianę pasa 22 km/h, tap 0,7 s, przerwa 0,7 s; 20 z 450 zmian pasa; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/engine
 
 ### G-1843 Prawy kierunkowskaz na zjazd z ronda nie gaśnie po zjeździe, po pełnym okrążeniu gaśnie od razu
@@ -5635,6 +5636,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Fixer G-1838/39 (20.12): kierowca sondy i oncomingRun (packages/sim/test/police-pit-oncoming-scene.ts) jedzie prosto w kierunku odcinka pasa, na którym go postawiono; na Lubartowskiej po 100 m jest 2,0–2,65 m za osią, na pasie radiowozu. Sceny pościgu z autem z naprzeciwka mierzą więc zderzenia, których w grze nie ma. Kontrola z sedanem trzymającym pas: 22 przebiegi, 0 uderzeń. Sondy: scratchpad g1838-sondy.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
+
+### G-1859 Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sygnału
+- Ważność: S4 · Zasięg: auto graczki, kierunkowskazy (ADR-0134)
+- Opis: Weryfikacja G-1841..43 (20.12): przy długim łuku w stronę sygnału z kołami poniżej 0,04 rad sygnał gaśnie po 34° łuku, jeszcze w trakcie. Tak samo przed zmianą (nie regres).
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
