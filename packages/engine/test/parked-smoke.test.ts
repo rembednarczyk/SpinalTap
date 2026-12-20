@@ -5,10 +5,10 @@ import type { Transform } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { MAX_CARS, SMOKE_FROM, smokeOf } from "../src/renderer/car-smoke";
+import { smokeOf } from "../src/renderer/car-smoke";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
-import { VehicleViews, parkedSmokeReach } from "../src/renderer/vehicle-views";
+import { VEHICLE_LOD, VehicleViews } from "../src/renderer/vehicle-views";
 
 /*
  * The smoke of a damaged parked car (ADR-0130 stage 7): a crash into a parked car sends its damage in its transform
@@ -25,6 +25,9 @@ const setup = (quality: "high" | "low" = "high") => {
   const kit = new CityKit(scene, new ToonMaterials(scene), null, data, { labels: false });
   return new VehicleViews({ scene, kit: () => kit, glow: null, eye: () => ({ x: 0, z: 0 }), quality });
 };
+/** As the driving cars (ADR-0097 §5): smoke from half the damage, four cars smoking at once. */
+const SMOKE_FROM = 0.5;
+const MAX_CARS = 4;
 const PARKED = { kind: "vehicle", model: "sedan", tint: 3, parked: true } as const;
 const DRIVING = { kind: "vehicle", model: "sedan", tint: 5 } as const;
 const at = (x: number, damage?: number): Transform => ({ position: { x, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0, ...(damage !== undefined ? { damage } : {}) });
@@ -69,7 +72,8 @@ describe("a damaged parked car's smoke (ADR-0130 stage 7)", () => {
   it("smokes within the near models' reach only: a metre in it does, a metre past it does not", () => {
     for (const quality of ["high", "low"] as const) {
       const views = setup(quality);
-      const reach = parkedSmokeReach(quality);
+      // As far as a car of the street is drawn whole: 90 m at the high quality, 45 m at the low.
+      const reach = VEHICLE_LOD[quality].near;
       views.spawn(1, PARKED, at(reach - 1, 1));
       views.spawn(2, PARKED, at(-(reach + 1), 1));
       expect(smoke(views).map((s) => s.x)).toEqual([reach - 1]);

@@ -182,7 +182,7 @@ export class VehicleViews {
 }
 
 /** How near (m) a damaged parked car smokes at a quality (ADR-0130 stage 7): as far as its near model is drawn. */
-export const parkedSmokeReach = (quality: VehicleViewsDeps["quality"]): number => VEHICLE_LOD[quality].near;
+const parkedSmokeReach = (quality: VehicleViewsDeps["quality"]): number => VEHICLE_LOD[quality].near;
 
 /** What the street's vehicles see of the camera: the transform of the figure it follows (`BabylonRenderer`). */
 export interface ChaseCamera {
