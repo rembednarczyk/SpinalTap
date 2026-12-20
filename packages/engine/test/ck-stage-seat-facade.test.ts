@@ -8,8 +8,8 @@ import { nullRenderer } from "./fixtures/null-renderer";
 
 /**
  * The audience of the cinema before Centrum Kultury sits down while the eye is still far (the chunk loads from about
- * 257 m, the loungers are made at 200 m): through the whole `BabylonRenderer`, once the loungers are made whoever sits
- * on one drops the stool it brought; one sitting just past a lounger's reach (0.5 m) keeps it (ADR-0111 stage 3a).
+ * 257 m, the loungers are made at 200 m): through the whole `BabylonRenderer`, once the loungers are made and out (while
+ * the film is on, G-1830) whoever sits on one drops the stool it brought; one sitting just past a lounger's reach (0.5 m) keeps it (ADR-0111 stage 3a).
  */
 
 const at = (x: number, z: number) => ({ position: { x, y: CINEMA_SEAT.at.y, z }, yaw: 0, pitch: 0, speed: 0 });
@@ -32,6 +32,13 @@ describe("a lounger made after the audience sat down (ADR-0111 stage 3a)", () =>
     frames(renderer, 30);
     expect(renderer.ckStage.debug.built).toBe(false);
     expect(stoolsOf(renderer)).toHaveLength(2);
+    // Made by day, the loungers are not out (G-1830): the stools stay until the film starts.
+    renderer.ckStage.set(["buskers"]);
+    renderer.ckStage.frame({ x: STAGE.x, z: STAGE.z }, 1 / 60, true);
+    frames(renderer, 30);
+    expect(renderer.ckStage.debug.built).toBe(true);
+    expect(stoolsOf(renderer)).toHaveLength(2);
+    renderer.ckStage.set(["cinema"]);
     renderer.ckStage.frame({ x: STAGE.x, z: STAGE.z }, 1 / 60, true);
     frames(renderer, 30);
     expect(stoolsOf(renderer)).toHaveLength(1);
