@@ -1,12 +1,12 @@
 import type { EntityId, Transform } from "@seki/core";
 import type { CarAt } from "./alchemia/parking-traffic";
 import { CarSmoke } from "./car-smoke";
+import { VehicleIndicators } from "./vehicle-indicators";
 import { CloseUpFiles, type FetchBytes } from "./vehicle-closeup-files";
 import { Fleet, type FleetDeps, type FleetStats, VEHICLE_LOD, type VehicleDescriptor } from "./vehicle-fleet";
 import type { PointLightDef } from "../npr/lighting";
 import { HEADLIGHT_CARS } from "./vehicle-headlight-plan";
 import { VehicleHeadlights } from "./vehicle-headlights";
-import { VehicleIndicators } from "./vehicle-indicators";
 
 export { VEHICLE_LOD, type FleetStats, type VehicleDescriptor } from "./vehicle-fleet";
 
