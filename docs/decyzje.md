@@ -439,6 +439,10 @@ Trzecie NIE PRZYJĘTE tej samej klasy (zawis): tabliczka z ceną przy kocu wisi 
 ## ADR-0134 etap 1 runda 8: domknąć testy (19.12)
 Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles` floty bez dowodu); zachowanie poprawne. Użytkownik: „Domknąć testy, bez zawężania”.
 
+## G-1752: droga powrotu patrolu po imporcie Narutowicza, auta w strefach zamieszkania (20.12)
+- Pytanie: po imporcie południa Krakowskiego 4 rewiry przekraczają limit drogi powrotu patrolu (Mościckiego 389 s, Kapucyńska 386 s przy 300 s); południe ma jeden wjazd, a sieć urywa się na x=460. Warianty: auta w strefach zamieszkania i na Królewskiej, rozszerzenie mapy na wschód, wyższy limit drogi powrotu, inna miara w teście.
+- Decyzja użytkownika: **auta w strefach zamieszkania (wariant zalecany)**. Radiowozy i ruch jeżdżą po ulicach `living_street` (np. Kozia) i po Królewskiej, jak dopuszcza prawo o ruchu drogowym (strefa zamieszkania, do 20 km/h). Limity testów zostają (17.12). Jeśli to nie sprowadzi wszystkich 4 rewirów pod limit, następny krok to rozszerzenie mapy na wschód (x>460), nie podniesienie limitu.
+
 ## G-1743: kontrola skanu fill-removed-on-green, 297 kluczy przyjętych jako dług (20.12, tryb nocny)
 Nowa kontrola (goła próbka na zieleni z ortofoto w szczelinie do 3 m między trawnikami mapy) na mapie z main daje 297 kluczy; poprawka G-1743 zdejmuje 4, zostaje 293. Rekomendacja i wybór (tryb nocny, jak G-1772 lot-hugs-carriageway): przyjąć do bazy jako dług, nowe klucze jako glitch G-1784 do triage po grupach. Baza skanu dalej tylko spada.
 

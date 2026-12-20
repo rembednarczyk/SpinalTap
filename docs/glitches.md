@@ -5223,7 +5223,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1752 Import południa Krakowskiego: najdroższa droga patrolu do rewiru 389 s przy limicie 300 s
 - Ważność: S3 · Zasięg: sim (police-over-tiles), dzielnica narutowicza (gałąź lublin-poludnie-krakowskiego)
 - Opis: Po surowym imporcie narutowicza-0..2-0 (ed741e2f) packages/sim/test/police-over-tiles.test.ts (dearest way … under the way back's cut) daje 389 s przy limicie 300,25 s: nowa sieć ulic wydłuża drogę powrotu patrolu. Do naprawy przed scaleniem importu.
-- Status: zgłoszone
+- Status: w naprawie (20.12, decyzja użytkownika: auta w strefach zamieszkania i na Królewskiej, wariant V4); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - 20.12 fixer: brak błędu importu; 4 rewiry ponad limit: 13 Mościckiego 389,4 s (z Al. Unii Lubelskiej przez korytarz 3 Maja), 1 Kapucyńska 385,9 s (na main 63,8 s jako ślepa wyspa G-1471, teraz połączony), 0 Bajkowskiego 350,2 s (main 281,1), 6 Szewska 314,2 s (main 246,2). Południe ma jeden wjazd (korytarz 3 Maja/Kołłątaja/Zesłańców), na wschód sieć urywa się na x=460 (Bernardyńska, Kozia living_street). Warianty: V1 skręty Okopowa×Zesłańców (13 → ok. 379 s, nie wystarcza), V3 zawracanie na x=460 (0 i 6 pod limit, 1 i 13 nie), V4 auta na living_street/Królewskiej, V5 siatka x>460, V6 WAY_BACK ≥1558 m (ok. 1870 m z zapasem), V7 inna miara. Czeka na decyzję użytkownika (limity zostają, decyzja 17.12).
 
