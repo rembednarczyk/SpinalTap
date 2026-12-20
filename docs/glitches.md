@@ -5520,12 +5520,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1832 Samotesty narzędzi wypieku aut w Pythonie nie biegną w CI
-- Ważność: S3 · Zasięg: tools/city_vehicle_*.py, samotesty
-- Opis: Samotesty narzędzi wypieku (city_vehicle_glass i pozostałe) biegną tylko ręcznie; warunek ADR-0131 3a „cały zakres szkła i nic poza nim” i podział po słupku B pilnuje tylko ręczny bieg. Znalezisko weryfikatora ADR-0131 3a (20.12). Luka całego systemu narzędzi.
-- Status: w PR #1968; wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1833 Cztery trójkąty nosa radiowozu w zakresie szkła
 - Ważność: S4 · Zasięg: radiowóz, zbliżenie veh-*-hi, ADR-0131
 - Opis: Radiowóz ma w zakresie glass 4 trójkąty o łącznej powierzchni 14 cm² na nosie (z 2,25 m, y 1,18 m, krawędź UV regionu tylnej szyby, city_vehicle_hover_table.REGIONS) z odcieniem 0,25; po etapie 3b staną się przezroczyste. Znalezisko weryfikatora ADR-0131 3a (20.12).

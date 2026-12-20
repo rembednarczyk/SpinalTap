@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1832 Samotesty narzędzi wypieku aut w Pythonie nie biegną w CI
+- Ważność: S3 · Zasięg: tools/city_vehicle_*.py, samotesty
+- Opis: Samotesty narzędzi wypieku (city_vehicle_glass i pozostałe) biegną tylko ręcznie; warunek ADR-0131 3a „cały zakres szkła i nic poza nim” i podział po słupku B pilnuje tylko ręczny bieg. Znalezisko weryfikatora ADR-0131 3a (20.12). Luka całego systemu narzędzi.
+- Status: naprawione (20.12, 1968 scalony); wcześniej: w PR #1968; wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-1847 Bramka czasu testów nie wyrównuje wolnego runnera EPYC 7763: testy powyżej ok. 50% limitu migają
 - Ważność: S3 · Zasięg: CI, Unit test time
 - Opis: G-1845 (g1845-raport): ten sam test trwał 15,8 s przed 6f i 15,7 s po nim na EPYC 7763; przy tempie shardu 1,10 dało 72% (zielono), przy 1,04 dało 75,5% (czerwono). EPYC 7763 jest ok. 1,6 raza wolniejszy od innych runnerów, a tempo shardu tego nie wyrównuje. Kandydat: police-patrol „its crew sees her … (G-1147)” ok. 7 s na CI.
