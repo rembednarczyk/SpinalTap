@@ -135,7 +135,8 @@ describe("the road block's crew (ADR-0116 stage 6g, G-1837)", () => {
     expect(farthest(s)).toBeLessThanOrEqual(BY_CAR);
     putHer(s, at - 150);
     const her = s.her.car.pos;
-    for (const g of crewOf(s)) giveLead(g, { x: her.x, y: her.y, z: her.z });
+    // On its own level: a lead a floor off it one keeping to its floor only looks towards (G-929).
+    for (const g of crewOf(s)) giveLead(g, { x: her.x, y: g.position.y, z: her.z });
     let far = 0;
     for (let i = 0; i < 3 * 60; i++) {
       s.step();
