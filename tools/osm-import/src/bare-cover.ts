@@ -37,7 +37,7 @@ import { kerbStrips, lawnStrips, snapLawns } from "./bare-strips.ts";
 import { contours } from "./contour.ts";
 import { crossesItself } from "./bare-ring.ts";
 import { type Area, type Line } from "./features.ts";
-import { areaSurface } from "./ground.ts";
+import { CAR_LOTS, areaSurface } from "./ground.ts";
 import { type OsmData } from "./osm.ts";
 import { raisedGreen } from "./raised-green.ts";
 import { geoToWorld } from "./project.ts";
@@ -449,7 +449,7 @@ const layFills = (rect: Rect, cover: Cover, ground: readonly GroundOut[], walls:
     lawnStrips(cells, cover, ground, FILL.lawnStrip, FILL.lawnRegions);
   }
   if (!snapOnly) dropLoose(cells, FILL.looseWidth, FILL.looseArea);
-  if (!base && !snapOnly) keepKerbs(cells, FILL.kerbBand);
+  if (!base && !snapOnly) keepKerbs(cells, FILL.kerbBand, new Set(ground.flatMap((g, i) => (CAR_LOTS.has(g) ? [i + 1] : []))));
   const n = Math.round(FILL.tile / STEP);
   const out: GroundOut[] = [];
   const has = new Uint8Array(Math.ceil(cells.nx / n) * Math.ceil(cells.nz / n));

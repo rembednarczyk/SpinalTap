@@ -1,5 +1,6 @@
 # lawn-on-leafoff-paving: grid 10 m (x,z = the square's corner at its least x and z)
 chopina-1-0 -270,-50
+chopina-1-1 -230,-20
 chopina-1-1 -310,0
 chopina-1-1 -290,10
 chopina-1-1 -310,20
@@ -32,6 +33,7 @@ nabrzeze-0-1 2380,460
 nabrzeze-0-1 2380,470
 nabrzeze-0-1 2390,470
 nabrzeze-1-0 2500,70
+nabrzeze-1-0 2510,90
 nabrzeze-1-0 2560,100
 nabrzeze-1-0 2640,180
 nabrzeze-1-0 2580,250
@@ -126,6 +128,7 @@ podzamcze-0-2 700,580
 podzamcze-0-2 710,590
 podzamcze-0-2 570,600
 podzamcze-0-2 700,600
+podzamcze-0-2 590,650
 podzamcze-1-0 890,190
 podzamcze-1-0 890,300
 podzamcze-1-0 890,350
@@ -137,6 +140,7 @@ podzamcze-1-2 850,610
 podzamcze-1-2 910,620
 podzamcze-1-2 870,670
 podzamcze-1-2 820,690
+podzamcze-1-2 810,700
 podzamcze-1-2 820,700
 podzamcze-1-2 830,700
 podzamcze-1-2 750,730
