@@ -5117,6 +5117,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-1721 test:related nie wybiera police-ram, police-siren i vehicle-wall-crash przy zmianie vehicle-system i domain-events
+- Ważność: S4 · Zasięg: tools/gates test:related, sim
+- Opis: Weryfikator ADR-0130 E3: zmiana w packages/sim/src/systems/vehicle-system.ts i core domain-events.ts; test:related wybrał 45 plików bez tych trzech, które słuchają VehicleHit (police-ram filtruje other === patrolId). Puszczone ręcznie: zielone. Zapytać, jak test:related liczy zależności (import grafu vs zdarzenia przez bus).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1722 collideTraffic zwraca jedno uderzenie na krok: drugi pojazd w tym samym kroku bez uszkodzeń
+- Ważność: S4 · Zasięg: sim vehicle-system, ruch, rzadkie (dwa auta w jednym kroku)
+- Opis: Weryfikator ADR-0130 E3: collideTraffic oddaje najmocniejsze uderzenie w kroku, więc przy jednoczesnym styku z dwoma autami ruchu drugie nie dostaje udziału energii ani zdarzenia. Do etapu z wieloma uderzeniami albo osobny glitch.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
