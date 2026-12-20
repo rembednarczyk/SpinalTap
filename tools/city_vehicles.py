@@ -18,7 +18,8 @@ Colours per triangle: Kenney's from its colormap (`city_kit.car_roles`), a textu
 mean texel (`bands`; emissive texels become the nearest neon; with `settle` smoothed over its mesh), the
 trolleybus's by its livery's bands cut into its mesh (`city_vehicle_livery`). The `paint` swatch is tinted per
 vehicle by the engine; the trolleybus's livery is tinted by swatch (`paint` white, `wall` red, `wall-dark` green).
-Node `extras`: {"size", "styles", "credit": source id for CC-BY}; a near model with a close-up names its file, "closeUp".
+Node `extras`: {"size", "styles", "credit": source id for CC-BY}; a near model with a close-up names its file, "closeUp";
+a near model with rear lamps has its reversing lamps as its last vertices, "reverse" (`city_vehicle_reverse`, ADR-0134).
 The close-ups (`<key>-hi`, the Kozioł GT's and the trolleybus's) go to files of their own, `vehicles/<key>-hi.glb`
 next to the props file, with their skins (ADR-0131, the user's decision of 18.12: the props file keeps its limit); the
 trolleybus's is its near version with a plain inside on the palette (`city_vehicle_trolleybus_inside`, stage 2).
@@ -37,6 +38,7 @@ from city_props import material_image, nearest_neon, texel_mean
 from city_street import box_tris
 from city_street_e2 import drop_specks, is_ccby
 from city_vehicle_roles import settle_roles
+from city_vehicle_reverse import REVERSE_TRIS, with_reverse
 from city_vehicle_skin import fitted_normals, skin_images, skin_model
 from city_vehicle_wheels import wheels
 from city_vehicle_doors import cut_door
@@ -375,9 +377,12 @@ def build_vehicles(folder, out_dir):
         flat = P.reshape(-1, 3)
         lo, hi = flat.min(0), flat.max(0)
         m = weld(key, P, flat_normals(P), roles, swatch_uv, max_tris)
+        # The near versions' reversing lamps (ADR-0134 stage 2); not the phone's (each at its 350 triangles), nor the
+        # trolleybus's (its close-up is built off its near version).
+        m, lamps = with_reverse(m, P, roles, swatch_uv, max_tris) if styles[0] == f'veh-{body}' and body != 'trolleybus' else (m, {})
         size = [round(float(x), 3) for x in hi - lo]
         out.append(m)
-        extras[key] = {'size': size, 'styles': styles, **({'credit': credit} if credit else {})}
+        extras[key] = {'size': size, 'styles': styles, **({'credit': credit} if credit else {}), **lamps}
         print(f"{key:24s} verts {len(m['pos']):5d} tris {len(m['ind']) // 3:5d} size {size} roles {','.join(sorted(set(roles)))}")
 
     images = list(kept_skins) if missing else []
@@ -388,7 +393,8 @@ def build_vehicles(folder, out_dir):
         P, roles = source(folder, key, src, yaw, body, opts, tex)
         credit = src[0] if is_ccby(src[0]) else None
         high = opts.get('high')
-        near = opts.get('near', NEAR_TRIS)
+        # Room in the near version for its reversing lamps (ADR-0134 stage 2), its budget kept.
+        near = opts.get('near', NEAR_TRIS) - (REVERSE_TRIS if body != 'trolleybus' and 'taillight' in roles else 0)
         if tex:
             # The close-up whole, on its own UVs and texture (`city_vehicle_skin`): no swatches, no simplification.
             # Its wheels as parts of their own at its end, each turned by the engine about its axle (ADR-0097 §3).

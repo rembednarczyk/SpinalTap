@@ -8,12 +8,12 @@ import { type LanePath, type LanePoint, lanePath, nearestLanePoint } from "../wo
 import { CHASE_CHORD, type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
-import { rowSpot } from "../world/police-row";
+import { rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
-import { CHASE_SECONDS, PARK_GAP, chaseGoal, chaseLacks, joinedFlag, joinedUnits, keptOnHunt, seenAway, type StopReason, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
+import { CHASE_SECONDS, chaseGoal, chaseLacks, joinedFlag, joinedUnits, keptOnHunt, seenAway, type StopReason, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
 import { settleStops } from "./police-stop";
 import { lowerFlag, raiseFlag } from "../world/domain-ops";
 import { v3 } from "../world/vehicle/frame";
@@ -51,8 +51,6 @@ const UNSEEN_AFTER = 1.5;
 const GHOST = 5;
 /** Parked with no way back in her sight, it looks again after this long (s). */
 const WAIT_UNSEEN = 1;
-/** A car parked this near its way's line (m) is on its way: the kerb's 2.4 m (`pullOver`) and the 2.8 m round a body (`goRound`: the crew at its doors). */
-const LINE_SIDE = 5.5;
 
 type Car = Entity & { car: CarState };
 
@@ -65,26 +63,19 @@ const spotOf = (ctx: SimContext, u: PoliceUnit): Flat => carOf(ctx, u.id)?.car.p
 const PARKED: readonly PoliceStage[] = ["arrive", "dismount", "engage", "remount"];
 
 /**
- * Where along its way a unit lines up (stage 6b, v1742 round 2): `PARK_GAP` short of the nearest unit parked on its way
- * (across it by `LINE_SIDE` at most) within the last `PARK_GAP · MAX_UNITS` of it, then back off the crossings and the
- * corners (`rowSpot`); Infinity with none. The cars to one place park in a row in the order they come, the first at the
- * place, each next behind the last: none has to get by one parked (an order fixed at the call made the first there
- * close the lane to one whose place lay past it). One still driving there with less of its way to go (the lower id on a
- * tie) is in the row ahead too: its place behind it is known before it stops, so the next brakes for it in time
- * (v1742c: it came on 4 m past its place, onto the crossing). `driving` false: behind the parked ones only.
+ * Where along its way a unit lines up (`rowPlace`): behind the units parked on it and, driving there, one still driving
+ * there with less of its way to go (the lower id on a tie), whose place behind it is known before it stops, so the next
+ * brakes for it in time (v1742c: it came on 4 m past its place, onto the crossing); on its way to a call, behind a car of
+ * the traffic standing in the row's places (G-1776). The cars to one place park in a row in the order they come, the first
+ * at the place, each next behind the last: none has to get by one parked. `driving` false: behind the parked ones only.
  */
 const lineUp = (ctx: SimContext, u: PoliceUnit, driving = true): number => {
-  let at = Infinity;
   const toGo = (o: PoliceUnit): number => o.path.length - o.along;
-  for (const o of ctx.session.police.units) {
-    if (o === u || !(PARKED.includes(o.stage) || (driving && o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;
-    const p = spotOf(ctx, o);
-    const a = progressOn(u.path, p.x, p.z, u.along, 0, u.path.length - u.along + 1);
-    const on = poseOn(u.path, a);
-    if (a > u.along && u.path.length - a <= PARK_GAP * MAX_UNITS && flat(on, p) <= LINE_SIDE) at = Math.min(at, a - PARK_GAP);
-  }
-  // Off the crossings and the corners: there the traffic stood before it for good (v1742c).
-  return at === Infinity ? at : rowSpot(u.path, at);
+  const units = ctx.session.police.units
+    .filter((o) => o !== u && (PARKED.includes(o.stage) || (driving && o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id)))))
+    .map((o) => spotOf(ctx, o));
+  const cars = u.stage === "respond" ? ctx.world.with("vehicle").entities.map((v) => ({ x: v.position.x, z: v.position.z, yaw: v.yaw, v: v.vehicle.v })) : [];
+  return rowPlace(u.path, u.along, units, cars);
 };
 
 /** The unit's car with physics at its place on its way, at `speed` along it: its body, its driver at the stick. */
