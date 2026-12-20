@@ -113,7 +113,9 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
 describe("her car's stops and reversing lamp (ADR-0134 stage 4)", () => {
   it("lights the stops on her brake, the position lamps by the dipped beam otherwise, the reversing lamp in reverse", () => {
     expect(ownRear({ id: 1, braking: true, reversing: false }, 0)).toEqual({ tail: 1, backwards: false });
-    expect(ownRear({ id: 1, braking: false, reversing: false }, 1)).toEqual({ tail: POSITION_LEVEL, backwards: false });
+    // The position lamps' share (POSITION_LEVEL) written out: 0.35 of full at night, half of it at half the beam.
+    expect(ownRear({ id: 1, braking: false, reversing: false }, 1)).toEqual({ tail: 0.35, backwards: false });
+    expect(ownRear({ id: 1, braking: false, reversing: false }, 0.5).tail).toBeCloseTo(0.175);
     expect(ownRear({ id: 1, braking: false, reversing: false }, 0)).toEqual({ tail: 0, backwards: false });
     expect(ownRear({ id: 1, braking: false, reversing: true }, 2).tail).toBe(POSITION_LEVEL);
     expect(ownRear({ id: 1, braking: false, reversing: true }, 0).backwards).toBe(true);
