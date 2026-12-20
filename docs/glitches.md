@@ -5483,6 +5483,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: częściowo (20.12): lawnGaps w snapLawns kładzie trawnik w szczelinach do 3 m, z 114 kluczy grupy C zeszły 3 (fill-removed-on-green 293→285, ground-strip-gap 2212→2209); gałąź worktree-agent-a9bd6b9860072271a do przeglądu kuratora; wcześniej: w naprawie; wcześniej: potwierdzone (20.12)
 - Pakiet właściciela: tools/osm-import
 - 20.12: reszta grupy C to kieszenie zieleni przy gołym asfalcie lub bruku; ich zamknięcie daje węższe gołe pasy (ground-strip-gap) albo plamki (fill-gap): potrzebna decyzja, co z takim pasem. Klin niecala-0-2 -130,730 to grupa B (keepKerbs, nie dropLoose). Przykłady krakowskie-0-0 -150,-160, podzamcze-1-1 870,530, podwale-0-1 830,40 stykają się z asfaltem, brukiem albo ścianą. Raport $S/g1798-raport.md.
+- 20.12: kurator PRZYJĘTE (topo-g1798-raport.md, 9 miejsc ok. 14,7 m² zgodnych z ortofoto); czeka na PR.
 
 ### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
 - Ważność: S4 · Zasięg: lokalny
