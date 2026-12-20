@@ -78,6 +78,7 @@ import { metroBlocked, metroExitBare, metroInBuilding, metroNearHeritage, metroS
 import { lanternsByPassages } from "./passage-lanterns";
 import { bareOnCover } from "./bare-on-cover";
 import { lampOnOrtoCarriageway } from "./lamp-on-orto-carriageway";
+import { lotsHuggingCarriageway } from "./lot-hugs-carriageway";
 import { beaconOffTip, sceneLampInSolid } from "./scene-lamps";
 import { SCENE_LAMP_GROUPS } from "../../../packages/sim/src/content/district-targ";
 import { KATEDRALNY_BEACON } from "../../../packages/sim/src/content/katedralny-lights";
@@ -1319,6 +1320,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     ),
   /** A crowd lane walked a metre or more inside a kerb car park, on its cars' strip (G-177). */
   "crowd-lane-on-parking": () => crowdLanesOnParking(kerbParksOf(SOURCE_OSM), CROWD_LANES),
+  /** A surface car park (`parking=surface` or none) whose outline runs a quarter of its length or more within 1.5 m of the map's carriageway: a kerb bay drawn as a lot (curator's review of G-1667, `lot-hugs-carriageway.ts`). */
+  "lot-hugs-carriageway": () => lotsHuggingCarriageway(MAP_CHUNKS.flatMap((c) => c.carParks ?? []), MAP_CHUNKS.flatMap((c) => c.streets)),
   /** A game block standing on the ground (not an awning or a deck) that floats or sinks; in a dug shaft or a room in the ground, on its floor. */
   "prop-off-ground": () =>
     GAME_PROPS.flatMap((p) => {
