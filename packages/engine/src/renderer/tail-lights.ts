@@ -43,9 +43,11 @@ export const tailsAt = (x: number, z: number): TailState => ({ x, z, back: false
 
 /**
  * Moves a car's rear lamps `dt` s on to its place `x, z`, heading `yaw` (front `(sin yaw, cos yaw)`, the frame of
- * `placeTemplate`) and the simulation's speed `speed` (m/s, `Transform.speed`: its step's, so a slowed world, the
- * scanner's, or a frame whose steps the loop cut short reads no braking); which way it goes from its move along its
- * axis (kept while it stands). A null `dt` (the reference frame, a world stepped by hand) forgets the speed: no stop
+ * `placeTemplate`) and the simulation's speed `speed` (m/s, `Transform.speed`: its step's, so a frame whose steps the
+ * loop cut short reads no braking); which way it goes from its move along its axis (kept while it stands). The street's
+ * traffic gives its apparent speed there (its move a step over the step's fixed dt, the move made at the world's time
+ * scale): the scanner's slowing (0.6) reads as braking, its stops lit some 0.7 s, and again when it has caught up (1.3
+ * back to 1), G-1773; a speed of game time needs the contract's word (a fix of its own). A null `dt` (the reference frame, a world stepped by hand) forgets the speed: no stop
  * and no reversing lamp, so a still is the same however long its frames took. Returns the state.
  */
 export const stepTails = (s: TailState, x: number, z: number, yaw: number, speed: number, dt: number | null): TailState => {
