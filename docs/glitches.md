@@ -5504,7 +5504,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1826 Złoty hash nie obejmuje zderzeń aut z fizyką ani PIT
 - Ważność: S3 · Zasięg: determinizm
 - Opis: determinism.test nie ma aut na podłodze, więc collideCars (car-pair.ts) i PIT (police-pit.ts) nie wpływają na złoty hash; regresja determinizmu w tych ścieżkach przejdzie niezauważona. Znalezisko weryfikatora PIT (ADR-0116 6e, 20.12).
-- Status: zgłoszone
+- Status: w naprawie (20.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Dotyczy kodu z PR #1952 (ADR-0116 6e).
 
