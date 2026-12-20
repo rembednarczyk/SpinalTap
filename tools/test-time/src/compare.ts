@@ -23,7 +23,7 @@ if (head.length === 0) {
 } else {
   const main = runs(baseDir);
   const base = main[0] ? mergeTimes(main[0]) : undefined;
-  const c = compareTimes(base, mergeTimes(head));
+  const c = compareTimes(base, mergeTimes(head), head);
   // Runs of main from before ADR-0083 have no tests' times: the limits alone, until they do.
   const gate = gateTests(
     mergeTests(head),

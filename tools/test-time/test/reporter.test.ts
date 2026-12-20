@@ -1,5 +1,5 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpus, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TestModule, Vitest } from "vitest/node";
@@ -49,5 +49,10 @@ describe("the times reporter (ADR-0083)", () => {
       "packages/sim/test/slow.test.ts > chase > short": { ms: 300, limitMs: 20_000 },
     });
     expect(times.files).toEqual({ "packages/sim/test/slow.test.ts": { ms: 1100, importMs: 100 } });
+  });
+
+  // G-1782: the runners' CPUs differ up to 1.72 times; the gate's summary names each shard's.
+  it("names the runner's CPU model", () => {
+    expect(run([fakeTest("chase > short", 300)]).cpu).toBe(cpus()[0]?.model.trim());
   });
 });
