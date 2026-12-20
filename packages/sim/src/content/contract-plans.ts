@@ -109,7 +109,9 @@ const DRINKER_WAYS: Readonly<Partial<Record<ContractSiteId, readonly [Vec3, ...V
   // the north of OSM's three benches at (424…426; −29.8…−31.5), 2 m off them and more (G-983: straight on to Lubartowska it
   // passed them 0.1–0.9 m off and the furniture kept off its way went), down to Plac Łokietka and west along the deptak.
   car_wash: [wash(COURIER_SPOT.x, COURIER_SPOT.z), wash(2.2, 40.2), gapAt(), ground(424, -27.8), ground(428, -27.5), ground(441, -40), ground(441, -88), ground(420, -98), ground(342, -91.5), BAR_SPOT],
-  south_gate: [gate(-11, -34), ground(240, -66), ground(300, -86.5), BAR_SPOT],
+  // By the wreck's south-west corner first, then the deptak's line it walked from there before (ADR-0110 stage 3a): straight on to
+  // (240; -66) it passed the vending machine at (180; -60) 1.1 m off, and the furniture kept off its way went.
+  south_gate: [gate(-11, -34), gate(-4, -33), ground(240, -66), ground(300, -86.5), BAR_SPOT],
 };
 
 export const drinkerWay = (site: ContractSiteId): readonly [Vec3, ...Vec3[]] | undefined => DRINKER_WAYS[site];

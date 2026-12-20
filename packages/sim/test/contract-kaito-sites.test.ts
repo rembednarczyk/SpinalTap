@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type Contract, type ContractSiteId, type Vec3, SECONDS_PER_HOUR, contractTag } from "@seki/core";
 import { CONTRACT_SITE_SPAWNS, FIXER_SPAWN, SITE_PLANS, Simulation, ground } from "../src";
 import { CROUCH_EYE_HEIGHT, EYE_HEIGHT, NPC_EYE_HEIGHT, clearSight } from "../src/world/hitscan";
-import { input, metKaito, run, teleportPlayer } from "./helpers";
+import { input, metKaito, run } from "./helpers";
 
 /**
  * Kaito's jobs behind Neon Koi and at the wreck on Plac Litewski (ADR-0110 stage 3a, G-1014): every
