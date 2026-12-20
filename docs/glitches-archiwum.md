@@ -2,6 +2,14 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
+- Status: naprawione (20.12, 1939 scalony); wcześniej: w PR (#1939, 20.12); wcześniej: w naprawie; PRZYJĘTE r2 (20.12) na 3af2e856, czeka na PR; wcześniej: w naprawie; wcześniej: w naprawie; gotowe na gałęzi worktree-agent-a55582c21f93e1375, do weryfikacji (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+- 20.12: weryfikacja r1 NIE PRZYJĘTE (v-g1799-raport.md): passedBy aut bez limitu reach trzyma objazd do dalekiej jednostki; PASS_AFTER i okno z tyłu wayRoundFree bez testu z obu stron. Poprawka w toku.
+- 20.12: poprawka r2 277bc0c9..3af2e856 (sonda B na 160 m: 22,50 s aside 0 jak main; mutacje 30/30; bramki 7/7), do weryfikacji r2.
+
 ### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
 - Ważność: S4 · Zasięg: lokalny
 - Opis: tools/orto/test/widths.test.ts „measures the city the same twice” pada lokalnie przy ortofoto w cache: tabela szerokości różni się od zatwierdzonej (249 a 310 dróg). W CI pomijany (skipIf(!cachedImage())), więc rozjazd jest niewidoczny. Bez związku z G-1743. Znalazł naprawiacz G-1743.

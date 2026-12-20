@@ -5458,14 +5458,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 20.12: reszta grupy C to kieszenie zieleni przy gołym asfalcie lub bruku; ich zamknięcie daje węższe gołe pasy (ground-strip-gap) albo plamki (fill-gap): potrzebna decyzja, co z takim pasem. Klin niecala-0-2 -130,730 to grupa B (keepKerbs, nie dropLoose). Przykłady krakowskie-0-0 -150,-160, podzamcze-1-1 870,530, podwale-0-1 830,40 stykają się z asfaltem, brukiem albo ścianą. Raport $S/g1798-raport.md.
 - 20.12: kurator PRZYJĘTE (topo-g1798-raport.md, 9 miejsc ok. 14,7 m² zgodnych z ortofoto); czeka na PR.
 
-### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
-- Ważność: S4 · Zasięg: lokalny
-- Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
-- Status: w PR (#1939, 20.12); wcześniej: w naprawie; PRZYJĘTE r2 (20.12) na 3af2e856, czeka na PR; wcześniej: w naprawie; wcześniej: w naprawie; gotowe na gałęzi worktree-agent-a55582c21f93e1375, do weryfikacji (20.12); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: sim
-- 20.12: weryfikacja r1 NIE PRZYJĘTE (v-g1799-raport.md): passedBy aut bez limitu reach trzyma objazd do dalekiej jednostki; PASS_AFTER i okno z tyłu wayRoundFree bez testu z obu stron. Poprawka w toku.
-- 20.12: poprawka r2 277bc0c9..3af2e856 (sonda B na 160 m: 22,50 s aside 0 jak main; mutacje 30/30; bramki 7/7), do weryfikacji r2.
-
 ### G-1800 Obława rozpoznawana po seconds === CHASE_SECONDS zamiast jawnego rodzaju wezwania
 - Ważność: S4 · Zasięg: policja, wczytany zapis
 - Opis: oneCall (G-1778, police-row.ts) uznaje dwa wezwania za jedną obławę, gdy oba mają seconds === CHASE_SECONDS (10). Gdy wezwanie przestępstwa dostanie 10 s albo CHASE_SECONDS się zmieni, rozpoznanie się rozjedzie, także dla wezwań wczytanych ze starego zapisu. Naprawa: jawne pole rodzaju w PoliceCall (zmiana zapisu: SAVE_SCHEMA_VERSION i migracja). Weryfikator G-1778.
