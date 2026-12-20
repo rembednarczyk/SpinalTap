@@ -9,6 +9,7 @@ chopina-1-1 -220,50
 krakowskie-1-0 230,-200
 krakowskie-1-0 230,-190
 krakowskie-2-0 250,-270
+krakowskie-2-0 260,-270
 krakowskie-2-0 330,-270
 krakowskie-2-0 340,-270
 krakowskie-2-0 330,-260
@@ -59,6 +60,7 @@ niecala-0-1 -150,520
 niecala-0-2 -170,720
 niecala-0-2 -180,730
 niecala-0-2 -70,730
+niecala-1-0 -50,260
 niecala-1-0 -20,330
 niecala-1-0 -10,330
 niecala-1-1 10,410
@@ -80,6 +82,7 @@ podwale-0-0 790,-190
 podwale-0-0 860,-110
 podwale-0-0 880,-110
 podwale-0-0 900,-110
+podwale-0-0 910,-110
 podwale-0-1 800,10
 podwale-0-1 760,40
 podwale-0-1 770,50
@@ -128,7 +131,10 @@ podzamcze-0-2 700,580
 podzamcze-0-2 710,590
 podzamcze-0-2 570,600
 podzamcze-0-2 700,600
+podzamcze-0-2 590,610
+podzamcze-0-2 560,630
 podzamcze-0-2 590,650
+podzamcze-0-2 630,730
 podzamcze-1-0 890,190
 podzamcze-1-0 890,300
 podzamcze-1-0 890,350
@@ -139,6 +145,7 @@ podzamcze-1-2 720,590
 podzamcze-1-2 850,610
 podzamcze-1-2 910,620
 podzamcze-1-2 870,670
+podzamcze-1-2 870,680
 podzamcze-1-2 820,690
 podzamcze-1-2 810,700
 podzamcze-1-2 820,700

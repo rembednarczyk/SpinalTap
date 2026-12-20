@@ -6,7 +6,7 @@ import { THRESHOLDS } from "../../orto/src/thresholds.ts";
 import { FILL, FILL_CLEARED, type TownPlaces, coverFills, townPlaces, withFills } from "../src/bare-cover.ts";
 import { frontages } from "../src/bare-fronts.ts";
 import { type Pt, type Rect, pointInRing, signedArea } from "../src/geometry.ts";
-import { areaBand, chunkGround } from "../src/ground.ts";
+import { areaBand, chunkGround, lineBands } from "../src/ground.ts";
 import { type GroundOut } from "../src/model.ts";
 
 /** A 20 m square's cover: green west of x = 10, paving east of it, `at` overriding a sample. */
@@ -112,6 +112,21 @@ describe("bare ground laid from the orthophoto's cover (ADR-0077 step 1.1)", () 
       expect(surfaceAt(fills, { x: 12.25, z: 10.25 })).toEqual([]);
     }
     const fills = coverFills(RECT, asphalt, park({ parking: "street_side" }), [], TOWN);
+    for (const x of [13.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual([]);
+    expect(surfaceAt(fills, { x: 18.25, z: 10.25 })).toEqual(["square"]);
+  });
+
+  it("does not give way to a driveway or a car park's aisle: a yard's way with no kerb of a street; a service road still does (G-1724)", () => {
+    /** A 4 m wide service way along x = 10, as the import lays it: its band's piece in the chunk. */
+    const way = (tags: Record<string, string>): GroundOut[] =>
+      chunkGround(lineBands({ id: "w1", osmId: 1, tags: { highway: "service", width: "4", ...tags }, line: [{ x: 10, z: -5 }, { x: 10, z: 25 }] }, false), RECT);
+    const asphalt = cover((x) => (x > 12 && x < 13 ? COVER.asphalt : undefined));
+    for (const service of ["driveway", "parking_aisle"]) {
+      const fills = coverFills(RECT, asphalt, way({ service }), [], TOWN);
+      for (const x of [13.25, 14.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${service} ${x}`).toEqual(["square"]);
+      expect(surfaceAt(fills, { x: 12.25, z: 10.25 })).toEqual([]);
+    }
+    const fills = coverFills(RECT, asphalt, way({}), [], TOWN);
     for (const x of [13.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual([]);
     expect(surfaceAt(fills, { x: 18.25, z: 10.25 })).toEqual(["square"]);
   });
