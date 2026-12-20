@@ -51,8 +51,10 @@ const CUT_BEFORE: Readonly<Record<string, string>> = {
   // Plac Katedralny's terrace (K5b, G-968, T-351): the chunk's grid refined to 1.25 m with the
   // breaklines under the walls by Królewska; no shaft in it, still no cut, its own triangles; the
   // cells the lines cross cut at the walls' faces (G-971). The cathedral's portal steps laid on the
-  // 1.25 m grid itself, not on 2.5 m refined after (G-1544): still no cut, their ramp's points.
-  "stare-miasto-0-0": "0 26334c4c",
+  // 1.25 m grid itself, not on 2.5 m refined after (G-1544): still no cut, their ramp's points. Five buildings on its south
+  // seam (z -240: Pałac Ordynacki w66335239, w66335142, w66335146, w66335151, w66335251) drawn in Bernardyńska since its cells
+  // (ADR-0114, 20.12): still no cut, the ground under them its own.
+  "stare-miasto-0-0": "0 b643b35d",
   "krakowskie-0-0": "0 0825c6ea",
   // The same cuts; the paving's colour from the orthophoto (G-721, after the curator's review).
   square: "13 c2c46b0d",
