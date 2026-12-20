@@ -33,8 +33,10 @@ Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwar
           z logu (i przekroczenia czasu z joba „Unit test time”: plik > test: czas (N% z limitu)), PR-y w toku,
           wstrzymane („#N wstrzymany: <powód>”; lista ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt,
           pisze pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out <plik>:
-          pełny wynik z blokiem pnpm status. Na końcu „porzucone” (do 5 linii): gałęzie z pracą poza main
-          bez PR-a starsze niż 2 h i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a. Niczego nie uruchamia ani nie ponawia.
+          pełny wynik z blokiem pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze
+          niż 2 h i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a; na stdout tylko gałęzie
+          z ostatnim commitem < 24 h (ORKIESTRACJA_SWIEZE_H) i glitche, do 5 linii, reszta liczbą (lista w --out).
+          Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 EOF
 }
@@ -235,9 +237,19 @@ if [ "${#abl[@]}" = 0 ]; then
 else
   abshort=("round: porzucone (${#abl[@]})$noreg:")
   abfull=("${abshort[@]}")
-  for l in "${abl[@]}"; do abfull+=("  $l"); done
-  for l in "${abl[@]:0:5}"; do abshort+=("  $l"); done
-  [ "${#abl[@]}" -le 5 ] || abshort+=("  … i jeszcze $((${#abl[@]} - 5)) (pełna lista w --out)")
+  # Na ekran tylko świeże gałęzie (ostatni commit < ORKIESTRACJA_SWIEZE_H, 24 h) i glitche z rejestru, do 5 linii;
+  # reszta jako liczba, pełna lista w --out (oszczędność kontekstu orkiestratora, 20.12).
+  fresh=() older=0 fh=${ORKIESTRACJA_SWIEZE_H:-24}
+  for l in "${abl[@]}"; do
+    abfull+=("  $l")
+    if [[ $l =~ ostatni\ ([0-9]+)\ h\ temu ]] && [ "${BASH_REMATCH[1]}" -ge "$fh" ]; then older=$((older + 1))
+    elif [[ $l == gałęzie:* ]]; then older=$((older + 1))
+    else fresh+=("$l")
+    fi
+  done
+  for l in "${fresh[@]:0:5}"; do abshort+=("  $l"); done
+  [ "${#fresh[@]}" -le 5 ] || older=$((older + ${#fresh[@]} - 5))
+  [ "$older" = 0 ] || abshort+=("  … i jeszcze $older starszych lub zbiorczych (pełna lista w --out)")
 fi
 
 full=$(printf '%s\n' "${head_lines[@]}" "${red[@]}" "${foot[@]}" "${abfull[@]}")
