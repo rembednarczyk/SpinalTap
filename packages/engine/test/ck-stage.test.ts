@@ -100,7 +100,7 @@ describe("the square before Centrum Kultury in the picture (ADR-0111 stage 3a)",
     }
   });
 
-  it("makes its things once the eye comes within 200 m of the square in the city, and shows the film and the loungers only while it is on", () => {
+  it("makes its things once the eye comes within 200 m of the square in the city, and shows the film, the loungers and the projector only while it is on", () => {
     const scene = new Scene(new NullEngine());
     const materials = new ToonMaterials(scene);
     const view = new CkStageView(() => scene, () => materials);
@@ -115,20 +115,23 @@ describe("the square before Centrum Kultury in the picture (ADR-0111 stage 3a)",
     expect(view.seatAt(CINEMA_SEAT.at.x, CINEMA_SEAT.at.z)).toBe(true);
     const film = scene.getMeshByName("ck-stage-film")!;
     const loungers = scene.getMeshByName("ck-stage-loungers")!;
+    const projector = scene.getMeshByName("ck-stage-projector")!;
     expect(film.isEnabled()).toBe(true);
     expect(loungers.isEnabled()).toBe(true);
+    expect(projector.isEnabled()).toBe(true);
     view.set(["holo"]);
     view.frame({ x: STAGE.x, z: STAGE.z }, 0.016, true);
     expect(film.isEnabled()).toBe(false);
     // The loungers go with the film (G-1830): no seat on them either.
     expect(loungers.isEnabled()).toBe(false);
     expect(view.seatAt(CINEMA_SEAT.at.x, CINEMA_SEAT.at.z)).toBe(false);
-    expect(scene.getMeshByName("ck-stage-props")!.isEnabled()).toBe(true);
+    // So does the projector on its cart (G-1846).
+    expect(projector.isEnabled()).toBe(false);
     view.set(["cinema"]);
     view.frame({ x: STAGE.x, z: STAGE.z }, 0.016, false);
     expect(film.isEnabled()).toBe(false);
     expect(loungers.isEnabled()).toBe(false);
-    expect(scene.getMeshByName("ck-stage-props")!.isEnabled()).toBe(false);
+    expect(projector.isEnabled()).toBe(false);
     scene.dispose();
   });
 });
