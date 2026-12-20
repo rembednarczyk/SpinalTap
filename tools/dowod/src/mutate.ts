@@ -17,12 +17,13 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MUTATE_USAGE, parseMutateArgs, type MutateArgs } from "./args.ts";
-import { autoMutations, autoPlan, planLines, thresholdLines } from "./auto.ts";
+import { autoMutations, autoPlan, planLines, thresholdLines, type AutoPlan } from "./auto.ts";
 import { directories, specProblems, withCopies, writeResult } from "./cli.ts";
 import { dirtyIn, repoRoot, shaOf, underLock } from "./copies.ts";
 import { agrees, mutationTable, resultText } from "./outcome.ts";
 import { runMutations } from "./runs.ts";
 import { parseSpec, type Spec } from "./spec.ts";
+import { relatedOf } from "./users.ts";
 
 // ADR-0122 P11: --help before any work.
 const HELP = `Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
@@ -67,16 +68,34 @@ const onlyOf = (spec: Spec, only: readonly string[]): Spec | string[] => {
   return { ...spec, mutations: spec.mutations.filter((m) => only.includes(m.name)) };
 };
 
+/**
+ * `--lista`: the tests each candidate's mutations would run, the given ones or the related ones with
+ * those of its users by name (G-1814), chosen in the caller's checkout, not in a copy of the commit.
+ */
+const testLines = (root: string, sha: string, plan: AutoPlan, given: readonly string[]): string[] => {
+  if (plan.run.length === 0) return [];
+  if (given.length > 0) return [`testy mutacji automatycznych (podane): ${given.join(", ")}`];
+  const head = shaOf(root, "HEAD") === sha ? "" : `; uwaga: z drzewa roboczego, nie z ${sha.slice(0, 8)}`;
+  return [
+    `testy powiązane kandydatów (jak w kopii commitu${head}):`,
+    ...plan.run.map((c) => {
+      const r = relatedOf(root, [c.file], [{ file: c.file, name: c.name }]);
+      const users = r.users.length > 0 ? `, użycia po nazwie: ${r.users.join(", ")}` : "";
+      return `- ${c.name}: ${r.tests.length}${users}; ${r.tests.join(", ")}`;
+    }),
+  ];
+};
+
 /** The file's mutations with the automatic ones (`--auto-progi`) after them, and what was found; null: `--lista` printed. */
 const withAuto = (a: MutateArgs, root: string, sha: string, spec: Spec): { spec: Spec; lines: string[] } | null => {
   if (!a.auto) return { spec, lines: [] };
   const plan = autoPlan(root, a.auto, sha, spec.mutations);
   const lines = planLines(plan);
+  const tests = a.auto.tests.length > 0 ? a.auto.tests : (spec.tests ?? []);
   if (a.auto.list) {
-    console.log(lines.join("\n"));
+    console.log([...lines, ...testLines(root, sha, plan, tests)].join("\n"));
     return null;
   }
-  const tests = a.auto.tests.length > 0 ? a.auto.tests : (spec.tests ?? []);
   return { spec: { ...spec, mutations: [...spec.mutations, ...autoMutations(plan.run, tests, spec.mutations.map((m) => m.name))] }, lines };
 };
 
