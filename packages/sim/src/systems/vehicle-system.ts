@@ -399,10 +399,9 @@ export const createVehicleSystem = (): System => {
         const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, { wall, before, past: HIT_SPEED }) : null;
         // Hers at the speed she hit it with, it is vandalism before witnesses (ADR-0130 §6; wedged, G-1750).
         if (mine && parked) parkedCrashDeed(ctx, parked, parked.speed);
-        const closing = { ...e.car.vel };
         const traffic = collideTraffic(ctx, e.car, e.id);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
-        if (mine) rammedPolice(ctx, traffic.other, { ...e.car.pos }, closing);
+        if (mine) rammedPolice(ctx, traffic, { ...e.car.pos });
         const wreckedIt = struckVehicle(ctx, traffic, e.id);
         // Hers into a car with a driver: vandalism before witnesses; a patrol car of Tessen's wrecked costs Tessen (ADR-0130 §6).
         if (mine) trafficCrashDeed(ctx, traffic, wreckedIt);

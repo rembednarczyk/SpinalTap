@@ -552,16 +552,19 @@ Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
 ```text
 Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
 Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
-  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>] <PR> [<worktree>...] [G-NNN...]
-Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z tytułu i opisu PR-a do pierwszego „## ”, obecne
-  w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo ORKIESTRACJA_STOPKA);
-  --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
+  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
+  <PR> [<worktree>...] [G-NNN...]
+Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
+  „Naprawia:”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
+  ORKIESTRACJA_STOPKA); --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
 Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
-  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach (bez rozsyłki main), z --board
-  liczba zapisów tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
-  main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
+  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach, z --board (w trybie nocnym
+  sam, chyba że --no-board) zapisy tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr,
+  --refresh=<lista>: main do PR-ów z listy (pnpm handoff). --dry-run zmienia tylko to, co merge-pr --dry-run.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
-  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh=<lista> pomija wstrzymane).
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija wstrzymane), 11 zaległy
+  status: po krokach rejestr ma wpisy „w PR #<PR>”/„w PR (#<PR>” scalonego PR-a (G na stderr; „częściowo …”
+  dozwolone). Błąd: na stderr „zostało: <kroki>”.
 ```
 
 ## pnpm round
@@ -571,16 +574,15 @@ pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI n
 Składnia: pnpm round [--out <plik>] [--registry <worktree rejestru>]
 Wejście:  repo bieżącego katalogu i jego repo GitHuba (origin albo ORKIESTRACJA_REPO=właściciel/repo); workflow CI
           main z ORKIESTRACJA_CI_WORKFLOW (ci.yml). Woła pnpm status (jego tabela PR-ów) i gh api REST.
-Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (limit z decyzji 19.12,
-          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym
-          czerwonym PR-ze padnięte joby (job, run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów
-          z logu (i przekroczenia czasu z joba „Unit test time”: plik > test: czas (N% z limitu)), PR-y w toku,
-          wstrzymane („#N wstrzymany: <powód>”; lista ORKIESTRACJA_WSTRZYMANE, /root/.claude/wstrzymane-pr.txt,
-          pisze pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out <plik>:
-          pełny wynik z blokiem pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze
-          niż 2 h i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a; na stdout tylko gałęzie
-          z ostatnim commitem < 24 h (ORKIESTRACJA_SWIEZE_H) i glitche, do 5 linii, reszta liczbą (lista w --out).
-          Niczego nie uruchamia ani nie ponawia.
+Wyjście:  stdout do 20 linii: CI na main (tytuł, status, wynik, sha), „otwarte X/5” (decyzja 19.12,
+          ORKIESTRACJA_LIMIT_PR) i liczby PR-ów, przy czerwonym main i każdym czerwonym PR-ze padnięte joby (job,
+          run, próba, „ponów: tak|nie”) z do 3 tytułów padniętych testów z logu (i przekroczenia czasu z joba
+          „Unit test time”), PR-y w toku, wstrzymane („#N wstrzymany: <powód>”; ORKIESTRACJA_WSTRZYMANE, pisze
+          pnpm state --hold), zielone, scalalne i niewstrzymane PR-y od najstarszego. --out: pełny wynik z blokiem
+          pnpm status. Na końcu „porzucone”: gałęzie z pracą poza main bez PR-a starsze niż 2 h (na stdout tylko
+          < 24 h, ORKIESTRACJA_SWIEZE_H) i z --registry glitche „w naprawie”/„gotowe na gałęzi” bez PR-a, potem
+          „zaległe »w PR«”: wpisy „w PR #N”/„w PR (#N”, których PR nie jest otwarty; każda sekcja do 5 linii,
+          reszta liczbą, pełna lista w --out. Niczego nie uruchamia ani nie ponawia.
 Kody:     0 gotowe (także przy czerwonym CI), 2 zły argument, 6 API GitHuba (stop, na stderr „zostało: <kroki>”).
 ```
 
@@ -591,7 +593,8 @@ pnpm night: tryb nocny orkiestratora (19.12): blok zasad nocy w pliku stanu i dz
 Składnia: pnpm night [--state <plik>] [--journal <plik>] --night [--agents N] | --log "<tekst>" | --status | --off
 Wejście:  plik stanu orkiestratora (--state albo NIGHT_STATE, /root/.claude/stan-orkiestratora.md) i dziennik
           nocy (--journal albo NIGHT_LOG, /root/.claude/noc-dziennik.md); oba poza repo.
-Wyjście:  --night wstawia blok <!-- TRYB-NOCNY --> po pierwszej linii stanu i zaczyna dziennik; --log dopisuje
+Wyjście:  --night wstawia blok <!-- TRYB-NOCNY --> po pierwszej linii stanu (z linią o tablicy kanban; pnpm
+          after-merge przy włączonym trybie sam bierze --board) i zaczyna dziennik; --log dopisuje
           „- <czas UTC> <tekst>”; --status: „night: włączony” albo „night: wyłączony”; --off zdejmuje blok,
           wypisuje dziennik i przenosi go do <dziennik>-<data>.md.
 Kody:     0 gotowe, 1 --log przy wyłączonym trybie, 2 zły argument albo brak pliku stanu.
@@ -664,7 +667,8 @@ Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich tes
 Użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]
   pnpm mutate [<plik-mutacji.json>] --auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20] […]
   --auto-progi: dokłada stałe liczbowe NAZWA = liczba z plików .ts diffu --base...--ref (bez testów), zmienione
-  albo użyte w zmienionej linii, każdą ×0,5 i ×3 z oczekiwaniem pada (bez tych z pliku); --lista tylko je wypisuje.
+  albo użyte w zmienionej linii, każdą ×0,5 i ×3 z oczekiwaniem pada (bez tych z pliku); testy: --testy, testy pliku
+  albo powiązane z plikiem stałej i z plikami, które ją importują po nazwie; --lista tylko je wypisuje z testami.
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
   (docs/agenci-kroki/dowod.md); mutacja bez testy bierze testy powiązane z plikiem (tools/test-related);
   liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.

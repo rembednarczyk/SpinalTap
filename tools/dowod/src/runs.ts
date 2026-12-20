@@ -8,7 +8,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { outcomeOf, proofOf, resultText, type MutationRow, type Outcome, type Proof } from "./outcome.ts";
-import { applyMutation, type Spec } from "./spec.ts";
+import { applyMutation, type Mutation, type Spec } from "./spec.ts";
+import type { Constant } from "./users.ts";
 
 /** A clean copy of the commit, never the caller's checkout. */
 export interface Copy {
@@ -22,8 +23,11 @@ export interface Ports {
   close(copy: Copy): void;
   /** Runs the tests in the copy; their outcome. */
   runTests(copy: Copy, tests: readonly string[], tag: string): Promise<Outcome>;
-  /** The test files near `files` in the copy, as `pnpm test:related` chooses them (a mutation without `testy`). */
-  relatedTests(copy: Copy, files: readonly string[]): string[];
+  /**
+   * The test files near `files` in the copy, as `pnpm test:related` chooses them (a mutation without
+   * `testy`), and near the files that import `constants` by name (an automatic mutation, G-1814).
+   */
+  relatedTests(copy: Copy, files: readonly string[], constants?: readonly Constant[]): string[];
   /** Puts the base's version of the files into the copy (a file the base has not: removed). */
   restore(copy: Copy, files: readonly string[]): void;
 }
@@ -53,6 +57,12 @@ export const baselineFailsOf = (baseline: Outcome | null, tests: readonly string
 /** A run with no test result: no report, a failure outside the files, no test, or no test file that loaded. */
 export const noTestResult = (o: Outcome): boolean => o.result === "błąd" || o.result === "brak-testów" || (o.result === "pada" && o.loadOnly && o.tests === 0);
 
+/** The constants of the automatic mutations among `ms`: their users' tests hold them too (G-1814). */
+const constantsOf = (ms: readonly Mutation[]): Constant[] => {
+  const keys = new Set(ms.flatMap((m) => (m.auto ? [`${m.file}\n${m.auto.constant}`] : [])));
+  return [...keys].map((k) => ({ file: k.split("\n")[0]!, name: k.split("\n")[1]! }));
+};
+
 const noTests = (note: string): Outcome => ({ ...outcomeOf(null, undefined, note), result: "brak-testów" });
 
 /**
@@ -70,7 +80,7 @@ const runMutation = async (ports: Ports, tag: string, m: Spec["mutations"][numbe
     }
     const made = applyMutation(source, m.text, m.replacement);
     if ("error" in made) return { outcome: outcomeOf(null, undefined, `${m.file}: ${made.error}`), tests: m.tests };
-    const tests = m.tests.length > 0 ? m.tests : ports.relatedTests(copy, [m.file]);
+    const tests = m.tests.length > 0 ? m.tests : ports.relatedTests(copy, [m.file], constantsOf([m]));
     if (tests.length === 0) return { outcome: noTests(`brak testów powiązanych z ${m.file} (podaj "testy")`), tests };
     writeFileSync(path, made.source);
     return { outcome: await ports.runTests(copy, tests, tag), tests };
@@ -86,8 +96,9 @@ export interface MutateOptions {
 /** The baseline: the mutations' own tests and the ones related to the files of those without, in one run. */
 const runBaseline = (spec: Spec, ports: Ports): Promise<Outcome> =>
   inCopy(ports, "baza", async (c) => {
-    const related = [...new Set(spec.mutations.filter((m) => m.tests.length === 0).map((m) => m.file))];
-    const all = [...new Set([...spec.mutations.flatMap((m) => m.tests), ...(related.length > 0 ? ports.relatedTests(c, related) : [])])];
+    const own = spec.mutations.filter((m) => m.tests.length === 0);
+    const related = [...new Set(own.map((m) => m.file))];
+    const all = [...new Set([...spec.mutations.flatMap((m) => m.tests), ...(related.length > 0 ? ports.relatedTests(c, related, constantsOf(own)) : [])])];
     return all.length > 0 ? ports.runTests(c, all, "baza") : noTests(`brak testów powiązanych z ${related.join(", ")}`);
   });
 
