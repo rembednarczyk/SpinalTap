@@ -179,6 +179,10 @@ describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
     expect(wreckBefore(new Map([[1, at(300)]]), at(290, 0, v), pose(290), rules)).toBe(false);
     const beside = lanePose(lane, 290, -3.2);
     expect(wreckBefore(live, at(290, -3.2, v), beside, rules)).toBe(false);
+    // Across its way: within both halves and the margin (2.17 m) of the wreck's line it would stand in its way, past them not.
+    const side = 2 * half.w + 0.35;
+    expect(wreckBefore(live, at(290, -(side - 0.1), v), lanePose(lane, 290, -(side - 0.1)), rules)).toBe(true);
+    expect(wreckBefore(live, at(290, -(side + 0.1), v), lanePose(lane, 290, -(side + 0.1)), rules)).toBe(false);
   });
 
   it("goes round only where the way round is free: none coming up behind it in the lane beside, none oncoming for 6 s", () => {
@@ -192,6 +196,12 @@ describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
     // The wreck 2.2 m (the gap it stops at) ahead of its nose.
     const wreck = car(2, 2 * half.l + 2.2, 0, 0, 1);
     const rules = { brake: 6, follow: 2.2, margin: 0.35, room: 0.5, passAfter: 2.5 };
+    // Turned off its way past `SAME_WAY` (the cosine 0.7), it is no wreck in its way to go round: read as any other vehicle.
+    const turned = (cos: number) =>
+      wreckInWay(self, car(5, 2 * half.l + 2.2, 0, 0, 1, pose.yaw + Math.acos(cos)), pose, 20, new Map(), rules, { allowed: Infinity, player: null, beside: null, near: [], round: null });
+    expect(turned(0.75)).toBe(true);
+    expect(turned(0.65)).toBe(false);
+    expect(turned(-1)).toBe(false);
     // Its right kept by one standing beside it there (Aleja Solidarności has room on its right as well).
     const right = car(4, 0, 3.2);
     const round = (...others: V[]): number | null => {
@@ -224,5 +234,50 @@ describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
     // Already stepping to its left, it goes on round there without asking.
     self.vehicle.aside = -0.5;
     expect(round(right, car(3, 0, -3.2))).toBeCloseTo(left, 9);
+  });
+
+  it("lets no vehicle appear short of its stopping distance behind a wreck in her sight when the street fills at once (a teleport)", () => {
+    const route = TRAFFIC_ROWS.findIndex((r) => r.id.startsWith(AL_SOLIDARNOSCI));
+    const lane = TRAFFIC_ROUTES[route]!;
+    const sim = Simulation.create({ seed: 1, crowd: "off", traffic: "high" });
+    const now = Math.floor((sim.clock.seconds % 86400) / 60);
+    sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+    sim.step();
+    // Two places 6 m off its right side, 25 m either side of the wreck, both looking at it: 50 m apart, over the 40 m
+    // past which the street fills at once, in her sight too.
+    const w0 = lanePose(lane, 400);
+    const spots = [lanePose(lane, 425, 6), lanePose(lane, 375, 6)].map((p) => ({ at: ground(p.x, p.z), yaw: Math.atan2(w0.x - p.x, w0.z - p.z) }));
+    teleportPlayer(sim, spots[0]!.at, spots[0]!.yaw);
+    let wreck: V | undefined;
+    for (let i = 0; i < 40 / SIM_DT && !wreck; i++) {
+      sim.step();
+      wreck = vehicles(sim).find((v) => v.vehicle.route === route && v.vehicle.s >= 400 && v.vehicle.s < 403);
+    }
+    const w = wreck!;
+    w.vehicle.damage = 1;
+    sim.step();
+    // Every half second (7 m of a car's timetable at its 14 m/s), the street emptied but for the wreck and filled again at
+    // once: the timetable's places sweep past the wreck, and every vehicle that comes there comes in the fill.
+    let came = 0;
+    let short = 0;
+    for (let k = 1; k <= 24; k++) {
+      for (const v of vehicles(sim)) if (v !== w) sim.world.remove(v);
+      teleportPlayer(sim, spots[k % 2]!.at, spots[k % 2]!.yaw);
+      sim.step();
+      expect(sim.world.has(w), "the wreck in her sight stands").toBe(true);
+      const pose = { x: w.position.x, z: w.position.z, tx: Math.sin(w.yaw), tz: Math.cos(w.yaw) };
+      for (const v of vehicles(sim)) {
+        if (v === w || v.vehicle.route !== route) continue;
+        came++;
+        // Behind the wreck on its lane: its nose short of the wreck's tail by less than the gap and its stopping distance.
+        const back = -((v.position.x - pose.x) * pose.tx + (v.position.z - pose.z) * pose.tz);
+        const lat = (v.position.x - pose.x) * pose.tz - (v.position.z - pose.z) * pose.tx;
+        const reach = 2.2 + (v.vehicle.v * v.vehicle.v) / 12 + v.vehicle.half.l + w.vehicle.half.l;
+        if (Math.abs(lat) < 1 && back > 0 && back < reach) short++;
+      }
+      for (let i = 0; i < 29; i++) sim.step();
+    }
+    expect(came, "vehicles of its lane came in the fills").toBeGreaterThan(24);
+    expect(short).toBe(0);
   });
 });
