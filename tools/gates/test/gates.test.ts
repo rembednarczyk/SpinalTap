@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { EMPTY_LOG, LINE_MAX, cleanLines, depcruiseFailures, eslintFailures, failureLines, hashesFailures, rerunFailures, tscFailures, vitestFailures, vitestTextFailures } from "../src/parse.ts";
-import { BESIDE, GATES, IN_CI, buildOutOf, commandOf, gateEnv, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
+import { BESIDE, GATES, IN_CI, buildOutOf, commandOf, gateEnv, gateEnvOf, packagesOf, parseArgs, skipReason, WAIT_DEFAULT_S } from "../src/plan.ts";
 import { DETAIL_MAX, detailBlocks, exitOf, summaryLines, waitStep, type GateState, type RunState } from "../src/report.ts";
 
 /**
@@ -120,6 +120,12 @@ describe("the plan of the gates", () => {
     const env = gateEnv({ PATH: "/bin", npm_config_reporter: "silent", npm_config_loglevel: "silent", NPM_CONFIG_LOGLEVEL: "silent" });
     expect(env).toEqual({ PATH: "/bin", VITEST_MAX_WORKERS: "2", NO_COLOR: "1", FORCE_COLOR: "0" });
     expect(gateEnv({ VITEST_MAX_WORKERS: "1" }).VITEST_MAX_WORKERS).toBe("1");
+  });
+
+  it("runs code-health without warming the city its tests do not read, unless the caller set it", () => {
+    expect(gateEnvOf("code-health", { PATH: "/bin" }).SEKI_CITY_CACHE).toBe("off");
+    expect(gateEnvOf("code-health", { SEKI_CITY_CACHE: "stats" }).SEKI_CITY_CACHE).toBe("stats");
+    expect(gateEnvOf("test:related", { PATH: "/bin" })).toEqual(gateEnv({ PATH: "/bin" }));
   });
 
   it("finds the packages of a change, with tests, in their first order", () => {

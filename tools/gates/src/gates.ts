@@ -21,7 +21,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { failureLines } from "./parse.ts";
-import { BESIDE, GATE, GATES, buildOutOf, commandOf, gateEnv, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
+import { BESIDE, GATE, GATES, buildOutOf, commandOf, gateEnvOf, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
 import { exitOf, summaryLines, waitStep, type GateState, type RunState } from "./report.ts";
 
 // ADR-0122 P11: --help before any work.
@@ -160,7 +160,7 @@ const runGate = (g: GateState, s: RunState, root: string, keepDist: boolean): Pr
       writeState(s);
       done();
     };
-    const child = spawn(cmd, args, { cwd: root, env: gateEnv(process.env), stdio: ["ignore", fd, fd] });
+    const child = spawn(cmd, args, { cwd: root, env: gateEnvOf(g.name, process.env), stdio: ["ignore", fd, fd] });
     closeSync(fd);
     child.on("error", () => end(127));
     child.on("close", (code) => end(code ?? 1));

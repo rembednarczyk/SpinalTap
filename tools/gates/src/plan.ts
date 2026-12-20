@@ -100,6 +100,18 @@ export const gateEnv = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
 };
 
 /**
+ * The environment of one gate: `gateEnv`, and for `code-health` without the warming of the whole
+ * city in the shared project's `globalSetup` (`tools/city-cache/src/warm-city.ts`), which none of its
+ * tests reads: in a new work tree it was 40 of the gate's 43-44 s (measurement 19.12; warm 3 s).
+ * `SEKI_CITY_CACHE=off` is a speed-up switch only, the same results without it.
+ */
+export const gateEnvOf = (g: GateName, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
+  const out = gateEnv(env);
+  if (g === "code-health" && env.SEKI_CITY_CACHE === undefined) out.SEKI_CITY_CACHE = "off";
+  return out;
+};
+
+/**
  * The packages of a change for `test:rerun`: `packages/<name>/…` and `tools/<name>/…` among the
  * changed files, in their first order; `hasTests` keeps those with tests to run.
  */
