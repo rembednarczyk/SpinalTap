@@ -5535,13 +5535,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1834 Po zamknięciu arkusza fokus spada na body, A nic nie robi do pierwszej strzałki
 - Ważność: S4 · Zasięg: ekwipunek, sklep (arkusze)
 - Opis: Weryfikacja ADR-0107 E3 (20.12): po zamknięciu arkusza B fokus wraca na body zamiast na element, który arkusz otworzył; pad A nie działa, dopóki strzałka nie przeniesie fokusu.
-- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: ui
 
 ### G-1835 ModOverlay przechwytuje B, gdy nakładka nic nie rysuje
 - Ważność: S4 · Zasięg: ekran postaci, mody
 - Opis: Weryfikacja ADR-0107 E3 (20.12): useBackKey w ModOverlay działa także wtedy, gdy nakładka zwraca null, więc może zjadać B przeznaczone dla ekranu.
-- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: ui
 
 ### G-1836 Dwa auta na skrzyżowaniu hamują prawie do zera, gdy reguły skrzyżowania i ciał wskazują różne auta
@@ -5621,6 +5621,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: G-1848 (g1848-raport): 4 z 20 seedów bez okna to cel paranoid (strażnik g0 omiata co 3 s, wzrok ×1,25); w 2 z nich g0 alarmuje przy skrzyni. Do decyzji: czy ADR-0110 §4 (droga cicha z oknami do wyczekania) obejmuje wariant paranoid.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
+
+### G-1852 Po upuszczeniu całego stosu fokus może spaść na body, gdy przycisk Upuść znika
+- Ważność: S4 · Zasięg: ekwipunek, pad
+- Opis: Poboczne G-1834 (g1834-raport): fokus wraca na Upuść po zamknięciu arkusza, ale po upuszczeniu całego stosu symulacja odświeża ekwipunek i przycisk może zniknąć; fokus znów na body, A nic nie robi. Niesprawdzone.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/ui
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
