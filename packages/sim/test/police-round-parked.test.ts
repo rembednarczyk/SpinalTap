@@ -287,7 +287,9 @@ describe("when it goes round a parked car, and back to its lane after (G-1799)",
     // Where the left way round leaves the carriageway (the reading in the test of which side, above), within 0.5 m of its line.
     const fits = (lat: number): boolean => sideOf(path, at, [parked(path, at, ahead, lat)]) < 0;
     let lat = -0.5;
-    while (!fits(lat)) lat += 0.05;
+    while (lat < 0.5 && !fits(lat)) lat += 0.05;
+    expect(lat).toBeGreaterThan(-0.45);
+    expect(lat).toBeLessThan(0.5);
     const on: GoingRound = { aside: -1, blocked: 3 };
     after(on, path, at, [parked(path, at, ahead, lat + 0.05)], 0.5);
     const off: GoingRound = { aside: -1, blocked: 3 };
