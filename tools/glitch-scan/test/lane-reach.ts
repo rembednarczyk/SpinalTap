@@ -7,13 +7,14 @@ const CELL = 16;
 const cellKey = (i: number, j: number) => i * 65536 + j;
 
 /**
- * Whether (x, z) lies nearer than `reach` to one of the polylines, as `projectOn` measures it over each
- * line: the same answer, read among the segments filed in the point's cell rather than every route's every
- * segment (G-1831: a crowd lane's points against all car routes took 16-18 s of 20 on CI). A segment is
- * filed in every cell its box `reach` out touches, so one nearer than `reach` is always among them; each is
- * measured as a line of its two points, which is how `projectOn` measures it inside its line.
+ * Whether (x, z) lies nearer than `within` (by default `reach`, at most it) to one of the polylines, as
+ * `projectOn` measures it over each line: the same answer, read among the segments filed in the point's cell
+ * rather than every route's every segment (G-1831: a crowd lane's points against all car routes took 16-18 s
+ * of 20 on CI). A segment is filed in every cell its box `reach` out touches, so one nearer than `reach` is
+ * always among them; each is measured as a line of its two points, which is how `projectOn` measures it
+ * inside its line.
  */
-export const withinReach = (lines: readonly (readonly Pt[])[], reach: number): ((x: number, z: number) => boolean) => {
+export const withinReach = (lines: readonly (readonly Pt[])[], reach: number): ((x: number, z: number, within?: number) => boolean) => {
   const cells = new Map<number, Pt[][]>();
   for (const pts of lines) {
     for (let k = 1; k < pts.length; k++) {
@@ -30,5 +31,8 @@ export const withinReach = (lines: readonly (readonly Pt[])[], reach: number): (
       }
     }
   }
-  return (x, z) => cells.get(cellKey(Math.floor(x / CELL), Math.floor(z / CELL)))?.some((seg) => projectOn(seg, x, z).d < reach) ?? false;
+  return (x, z, within = reach) => {
+    if (within > reach) throw new Error(`withinReach: ${within} m past the grid's reach of ${reach} m`);
+    return cells.get(cellKey(Math.floor(x / CELL), Math.floor(z / CELL)))?.some((seg) => projectOn(seg, x, z).d < within) ?? false;
+  };
 };

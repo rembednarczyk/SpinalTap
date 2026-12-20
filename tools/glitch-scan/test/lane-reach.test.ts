@@ -36,6 +36,21 @@ describe("a point within reach of polylines (G-1831)", () => {
     expect(points.filter(([x, z]) => brute(x, z)).length).toBeGreaterThan(200);
   });
 
+  it("answers for a nearer reach as projectOn, and refuses one past the grid's", () => {
+    const rnd = sequence(1668);
+    let inside = 0;
+    for (let k = 0; k < 5000; k++) {
+      const [x, z, within] = [-150 + rnd() * 400, -180 + rnd() * 420, rnd() * 2.5];
+      const want = lines.some((l) => projectOn(l, x, z).d < within);
+      expect(near(x, z, within), `${x}, ${z}, ${within}`).toBe(want);
+      if (want) inside++;
+    }
+    expect(inside).toBeGreaterThan(20);
+    expect(near(20, 1.5, 1.6)).toBe(true);
+    expect(near(20, 1.5, 1.4)).toBe(false);
+    expect(() => near(20, 1.5, 2.6)).toThrow();
+  });
+
   it("finds a point across a cell's border from its segment, and none of a lone point's line", () => {
     expect(near(10, -2.4)).toBe(true);
     expect(near(15.9, 1)).toBe(true);

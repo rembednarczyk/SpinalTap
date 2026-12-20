@@ -300,10 +300,6 @@ const carStreets = ROAD_CHAINS.filter((c) => c.use === "cars");
 /** The side streets cars park along (ADR-0050). */
 const kerbStreets = carStreets.filter((c) => c.kind === "residential" || c.kind === "tertiary" || c.kind === "unclassified");
 
-/** How far (x, z) lies from a route at the street's level: Alchemia's ramp routes go under T0's square down to P-1 (`streetSegments`). */
-const fromStreetLane = (r: TrafficRoute, x: number, z: number): number =>
-  r.ownWay ? Math.min(Infinity, ...streetSegments(r).map((seg) => projectOn(seg, x, z).d)) : projectOn(r.points, x, z).d;
-
 /** Samples along a lane every `step` metres. */
 const along = (r: TrafficRoute, step: number) => {
   const out: { x: number; z: number; s: number }[] = [];
@@ -865,11 +861,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     return CROWD_LANES.filter((l) => !l.id.startsWith("targ-") && !l.id.startsWith("doki-")).flatMap((l) => l.points.flatMap(([x, z]) => (onCarLane(x, z) ? [{ at: near(x, z), what: l.id }] : [])));
   },
   /** A solid piece of furniture (covers and bollards aside) a car would drive into, its body-only solids too (G-1043). */
-  "furniture-in-car-lane": () =>
-    Object.values(WORLD_STREET_PROPS)
+  "furniture-in-car-lane": () => {
+    const solid = Object.values(WORLD_STREET_PROPS)
       .flat()
-      .filter((i) => i.prop !== "manhole" && i.prop !== "bollard" && solidRadius(i) > 0)
-      .flatMap((i) => (cars.some((r) => fromStreetLane(r, i.x, i.z) < solidRadius(i) + 0.9) ? [{ at: near(i.x, i.z), what: i.prop }] : [])),
+      .filter((i) => i.prop !== "manhole" && i.prop !== "bollard" && solidRadius(i) > 0);
+    // At the street's level: Alchemia's ramp routes go under T0's square down to P-1 (`streetSegments`).
+    const lanes = withinReach(cars.flatMap((r) => (r.ownWay ? streetSegments(r) : [r.points])), solid.reduce((m, i) => Math.max(m, solidRadius(i) + 0.9), 0));
+    return solid.flatMap((i) => (lanes(i.x, i.z, solidRadius(i) + 0.9) ? [{ at: near(i.x, i.z), what: i.prop }] : []));
+  },
   /**
    * A piece people walk round (a café's garden, a board, a bench, a bin, a stall…) in the clear zone
    * before a door (ADR-0094 stage 1): an entrance of the map, a passage's mouth (the gates, Trasa
