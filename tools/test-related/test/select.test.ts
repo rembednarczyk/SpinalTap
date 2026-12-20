@@ -163,6 +163,7 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
     "packages/sim/test/watches-shot.test.ts": `import "../src";\nrecord(sim, 'Shot');`,
     "packages/sim/test/shot-2.test.ts": `on("Shot");`,
     "packages/sim/test/shot-3.test.ts": `on("Shot");`,
+    "packages/ui/test/click.test.ts": `button.on("click");`,
     "packages/sim/test/note.test.ts": `// Not a read of "Hit": a note.\nimport "../src";`,
     "packages/app/src/presenter.ts": `bus.on("Hit", (e) => show(e.energy));`,
     "packages/app/test/presenter.test.ts": `import "../src/presenter";`,
