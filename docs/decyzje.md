@@ -540,3 +540,6 @@ Płyty za szybami Porsche dają 12249 trójkątów, ponad limit 12000, więc 3b 
 
 ## ADR-0110 3a: załoga przy wraku south_gate 11–15 m od niego (20.12, tryb nocny)
 Na placu Litewskim jedyną osłoną frontu jest wrak wysokości 1,35 m (zasłania głowę w przysiadzie, nie oczy na stojąco), więc front za nim wymaga ≥ 15 m do załogi (ADR-0110 pkt 4). Przyjęta rekomendacja autora etapu: załoga stoi 11–15 m od wraku na skraju placu, twarzami na plac; cicha droga deptakiem za ich plecami. Do potwierdzenia przez użytkownika.
+
+## Strażnik main-check po scaleniu (20.12, użytkownik)
+Po wtopie #1970 × #1963 (dwa zielone PR-y sim scalone po sobie dały czerwony main) użytkownik: „Dodaj tego strażnika”. Po każdym scaleniu `after-merge` uruchamia `pnpm test:related` na nowym main dla plików pakietów zmienionych przez scalony PR, w osobnym worktree; czerwień kończy się kodem 12 i naprawą main przed kolejnym scaleniem.
