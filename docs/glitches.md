@@ -5416,7 +5416,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
 - Ważność: S4 · Zasięg: lokalny
 - Opis: tools/orto/test/widths.test.ts „measures the city the same twice” pada lokalnie przy ortofoto w cache: tabela szerokości różni się od zatwierdzonej (249 a 310 dróg). W CI pomijany (skipIf(!cachedImage())), więc rozjazd jest niewidoczny. Bez związku z G-1743. Znalazł naprawiacz G-1743.
-- Status: zgłoszone (20.12)
+- Status: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: tools/orto
 
 ### G-1786 Patrol wjeżdżający w stojące auto graczki daje jej policeAssault
@@ -5448,6 +5448,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: tail-lights.ts liczy opóźnienie hamowania (BRAKE_DECEL 1 m/s²) na sekundach klatki. Przy spowolnieniu 0,6 stop zapala dopiero hamowanie ponad ok. 1,67 m/s² czasu auta, przy overdrive 0,3 ponad ok. 3,3 m/s² (żaden z 12 epizodów w sondzie nie ginie, stop świeci krócej: 398 i 281 klatek wobec 560). Przy doganianiu 1,3 stop zapala się już od 0,77 m/s² i trzyma do 0,38 m/s²: 930 dodatkowych klatek przy łagodnym odpuszczaniu (mediana 0,59 m/s²). Naprawa: dzielić zmianę ownSpeed przez dt czasu auta (skala świata × HURRY). Znalazł weryfikator G-1773 (sonda 40 s, $S/v-g1773-*.log).
 - Status: potwierdzone (20.12)
 - Pakiet właściciela: engine
+
+### G-1791 Tabela szerokości z ortofoto nie ma w CI strażnika przeliczenia po dodaniu dzielnicy
+- Ważność: S4 · Zasięg: każdy import dzielnicy
+- Opis: Przyczyna G-1785: ORTHO_WIDTHS zmierzona przed Niecałą (#1843) i Chopiną (#1881), test widths.test.ts w CI pomijany bez ortofoto (skipIf), checklist grid-verify i umiejętność nowa-siatka nie wspominają orto. Propozycja naprawiacza G-1785: (1) generator zapisuje w nagłówku tabeli odcisk kandydatów (hash id, osi, szacunków, skrzyżowań, HELD, PINNED), test CI liczy candidateWays z data/osm bez ortofoto i porównuje; (2) punkt orto-szerokosci (pnpm orto:widths --check) w tools/grid-verify/src/checklist.ts i w kroku 3 nowa-siatka.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: tools/orto
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
