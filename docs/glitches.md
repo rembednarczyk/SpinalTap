@@ -5586,12 +5586,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12, ADR-0125 4b); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
-### G-1846 Projektor kina na wózku stoi cały dzień ok. 1,5 m od grajka przed Centrum Kultury
-- Ważność: S4 · Zasięg: plac przed Centrum Kultury, dzień
-- Opis: Poboczne G-1830 (g1830-raport, zrzut po/dzien-tyl.png): projektor na wózku zostaje w siatce sceny przez cały dzień i stoi ok. 1,5 m od grajka z boku. Ta sama przyczyna co leżaki (siatka kina widoczna poza seansem), osobny element.
-- Status: w PR #1971; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/engine
-
 ### G-1848 Brak testu drogi cichej do skrytki Hebi przy blokadzie (okna omiatania stożkiem)
 - Ważność: S4 · Zasięg: zlecenie skrytki Hebi
 - Opis: Weryfikacja ADR-0110 2c (v-0110-2c.md): przy blokadzie strażnicy omiatają stożkiem, a droga ma tylko okna do wyczekania; test sprawdza wariant bez blokady. Po 5 s przy skrzyni wszyscy czterej strażnicy są zaalarmowani (flaga jeszcze nie spadła), z cechą paranoid strażnik 0 widzi graczkę. Nie regresja (na main 0/26), ale istnienie okien nie jest zmierzone.

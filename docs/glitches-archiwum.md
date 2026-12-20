@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1846 Projektor kina na wózku stoi cały dzień ok. 1,5 m od grajka przed Centrum Kultury
+- Ważność: S4 · Zasięg: plac przed Centrum Kultury, dzień
+- Opis: Poboczne G-1830 (g1830-raport, zrzut po/dzien-tyl.png): projektor na wózku zostaje w siatce sceny przez cały dzień i stoi ok. 1,5 m od grajka z boku. Ta sama przyczyna co leżaki (siatka kina widoczna poza seansem), osobny element.
+- Status: naprawione (20.12, 1971 scalony); wcześniej: w PR #1971; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/engine
+
 ### G-1832 Samotesty narzędzi wypieku aut w Pythonie nie biegną w CI
 - Ważność: S3 · Zasięg: tools/city_vehicle_*.py, samotesty
 - Opis: Samotesty narzędzi wypieku (city_vehicle_glass i pozostałe) biegną tylko ręcznie; warunek ADR-0131 3a „cały zakres szkła i nic poza nim” i podział po słupku B pilnuje tylko ręczny bieg. Znalezisko weryfikatora ADR-0131 3a (20.12). Luka całego systemu narzędzi.
