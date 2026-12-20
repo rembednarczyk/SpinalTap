@@ -113,3 +113,16 @@ przekroczenia() {
       print file " > " test ": " t; n++
     }'
 }
+
+# Wpisy docs/glitches.md ($1), których bieżący status zaczyna się od „w PR #N” albo „w PR (#N”: linie „G-NNN<TAB>N”
+# w kolejności pliku. „częściowo …” z numerem PR-a i „w PR” tylko we „wcześniej:” się nie liczą (strażnik zaległego
+# statusu 20.12: `after-merge` dla scalonego PR-a, `round` dla PR-ów, które nie są już otwarte).
+w_pr() {
+  awk '
+    /^### G-[0-9]+/ { id = $2; next }
+    /^- Status:/ && id != "" {
+      s = $0; sub(/^- Status:[[:space:]]*/, "", s)
+      if (match(s, /^w PR \(?#[0-9]+/)) { n = substr(s, 1, RLENGTH); sub(/^w PR \(?#/, "", n); print id "\t" n }
+      id = ""
+    }' "$1"
+}

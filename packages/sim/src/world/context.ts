@@ -1,5 +1,5 @@
 import type { TrafficDensity } from "../content/traffic";
-import { type PoliceDispatch, freshDispatch } from "./police-unit";
+import { type PoliceDispatch, type PoliceUnit, freshDispatch } from "./police-unit";
 import type { BoardCrime } from "./street-crime-types";
 import type { CameraMode, CrimeKind, DifficultyProfile, DisturbanceKind, DrivingAssist, DomainEvents, DomainState, EntityId, EventBus, HeatLevel, InputFrame, MicroEventKind, Vec3 } from "@seki/core";
 import type { World } from "miniplex";
@@ -199,11 +199,16 @@ export interface StreetLog {
   charged: Map<EntityId, number>;
   /**
    * Tessen's patrol cars she shot with their crew in them (ADR-0116 stage 6): the assault costs once a
-   * car. Not saved, as `charged`: after a load another hit on the same car is a fresh assault.
+   * car. Not saved, as `charged`: after a load another hit on the same car is a fresh assault. By id, each as it
+   * is on the street now (G-1809): a patrol's state on its beat, a unit's on a call; one off the street and back
+   * with the same id is another car (`keepShotCars`).
    */
-  shotCars: Set<EntityId>;
-  /** Tessen's patrol cars she rammed (ADR-0116 stage 8c2): one report a car, not one a step while she pushes it. Not saved, as `shotCars`. */
-  rammedCars: Set<EntityId>;
+  shotCars: Map<EntityId, VehicleState | PoliceUnit>;
+  /**
+   * Tessen's patrol cars she rammed (ADR-0116 stage 8c2): one report a car, not one a step while she pushes it, each
+   * as it drives now (its state, G-1809, as `smashedOnRoad`). Not saved, as `shotCars`.
+   */
+  rammedCars: WeakSet<VehicleState>;
   /** Parked cars and cameras she smashed (ADR-0116 stage 8d2): one report each, not one a blow or a shot. Not saved, as `shotCars`. */
   smashed: Set<EntityId>;
   /**
@@ -245,7 +250,7 @@ export const freshSession = (): SessionState => ({
   focusId: null,
   focusPrompt: null,
   lastThreat: null,
-  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Set(), rammedCars: new Set(), smashed: new Set(), smashedOnRoad: new WeakSet(), parkedDamage: new Map() },
+  street: { disturbances: [], offences: [], incidents: 0, charged: new Map(), shotCars: new Map(), rammedCars: new WeakSet(), smashed: new Set(), smashedOnRoad: new WeakSet(), parkedDamage: new Map() },
   watch: { district: null, playerHp: null, focus: null, ram: null, reinforce: 0, sent: 0, uploadId: null },
   passenger: null,
   street2: { encounter: null, npcs: {}, micro: null, district: null },
