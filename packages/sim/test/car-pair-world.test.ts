@@ -1,0 +1,50 @@
+import { type DomainEvents, type SaveSnapshot, hm } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { Simulation, ground, type Entity } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { patrolBeats } from "../src/world/police-patrol";
+import { lanePose } from "../src/world/traffic";
+import type { CarState } from "../src/world/vehicle/state";
+import { placeEntity } from "../src/world/vehicle/world-car";
+import { carAt, collect, teleportPlayer } from "./helpers";
+
+/*
+ * Her car into a car she left standing on Grafa (ADR-0116 §3 pkt 11, stage 6e step 0), seed 3, traffic and crowd off:
+ * the two bodies' crash, not one through the other. Before, cars with physics met nothing of each other.
+ */
+
+type Car = Entity & { car: CarState };
+const GRAFA = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!.route]!;
+
+const sedanAt = (sim: Simulation, id: number, s: number): Car => {
+  const p = lanePose(GRAFA, s, 0);
+  const car = carAt(sim, "sedan", p.x, p.z, p.yaw);
+  const e = sim.world.add({ id, position: { x: p.x, y: 0, z: p.z }, prevPosition: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, prevYaw: p.yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
+  placeEntity(e, car);
+  return e;
+};
+
+describe("car into car in the world (ADR-0116 stage 6e, step 0)", () => {
+  it("her car at 10 m/s into one standing 8 m before it: a hit of both, the standing one pushed on, hers slowed", () => {
+    const base = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
+    base.enqueue({ type: "wait", minutes: (hm(10) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
+    base.step();
+    const sim = Simulation.fromSnapshot(base.snapshot(null, "test", "") as SaveSnapshot, undefined, "off", "off");
+    const p = lanePose(GRAFA, 200, 0);
+    teleportPlayer(sim, ground(p.x, p.z, 0.05), p.yaw);
+    sim.step();
+    const hers = sedanAt(sim, 9_990_001, 200);
+    const left = sedanAt(sim, 9_990_002, 200 + 4.5 + 8);
+    sim.session.driving = hers.id;
+    hers.car.vel = { x: Math.sin(p.yaw) * 10, y: 0, z: Math.cos(p.yaw) * 10 };
+    const hits = collect<DomainEvents["VehicleHit"]>(sim, "VehicleHit");
+    for (let i = 0; i < 90; i++) sim.step();
+    expect(hits.some((h) => h.vehicleId === hers.id && h.other === left.id)).toBe(true);
+    expect(hits.some((h) => h.vehicleId === left.id && h.other === hers.id)).toBe(true);
+    const ahead = (c: Car): number => (c.car.pos.x - p.x) * Math.sin(p.yaw) + (c.car.pos.z - p.z) * Math.cos(p.yaw);
+    // Never one in the other: her nose behind its tail.
+    expect(ahead(left) - ahead(hers)).toBeGreaterThan(4.4);
+    expect(Math.hypot(left.car.vel.x, left.car.vel.z)).toBeGreaterThan(2);
+    expect(Math.hypot(hers.car.vel.x, hers.car.vel.z)).toBeLessThan(5);
+  });
+});
