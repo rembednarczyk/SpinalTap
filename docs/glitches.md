@@ -5598,12 +5598,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
-### G-1845 Test police-patrol „keeps its gap behind a patrol” ponad 75% limitu czasu po etapie 6f
-- Ważność: S2 · Zasięg: CI, każdy PR i main
-- Opis: Bramka Unit test time czerwona na main po #1960 (9593b37b: 15,1 s w tempie maina, 75% limitu 20 s) i na #1961 (15,6 s, 78%). Przed 6f test nie trafiał do raportu (poniżej progu). Lokalnie pojedynczy test 4,2–4,3 s przed i po 6f, więc przyrost widać tylko na CI. Do zrobienia: profil (ADR-0083), koszt podjazdu PIT 6f (laneBeside, stripTaken, otherWayBeside co krok) w scenie patrolu, bez podnoszenia limitu i bez wyjątku bez powodu.
-- Status: w PR #1966; wcześniej: w PR (20.12); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
-
 ### G-1846 Projektor kina na wózku stoi cały dzień ok. 1,5 m od grajka przed Centrum Kultury
 - Ważność: S4 · Zasięg: plac przed Centrum Kultury, dzień
 - Opis: Poboczne G-1830 (g1830-raport, zrzut po/dzien-tyl.png): projektor na wózku zostaje w siatce sceny przez cały dzień i stoi ok. 1,5 m od grajka z boku. Ta sama przyczyna co leżaki (siatka kina widoczna poza seansem), osobny element.
