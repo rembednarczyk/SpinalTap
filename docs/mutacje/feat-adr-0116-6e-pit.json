@@ -1,0 +1,233 @@
+{
+  "opis": "ADR-0116 etap 6e: progi PIT (prędkość, szczelina, oś, droga 30 m i jej szerokość, skręt 0,6 s, odstęp 20 s, poziom 3) i zderzeń brył (sprężystość, tarcie, wysokość, TAP_SPEED i HIT_SPEED z nowym wejściem), każdy x0,5 i x3",
+  "testy": [
+    "packages/sim/test/police-pit-rules.test.ts",
+    "packages/sim/test/police-pit.test.ts",
+    "packages/sim/test/car-pair.test.ts",
+    "packages/sim/test/car-pair-world.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "PIT_SPEED.least x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
+      "zamiana": "export const PIT_SPEED = { least: 4, most: 18 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SPEED.least x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
+      "zamiana": "export const PIT_SPEED = { least: 24, most: 18 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SPEED.most x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
+      "zamiana": "export const PIT_SPEED = { least: 8, most: 9 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SPEED.most x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
+      "zamiana": "export const PIT_SPEED = { least: 8, most: 54 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SIDE.least x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SIDE = { least: 0.5, most: 1.5 } as const;",
+      "zamiana": "export const PIT_SIDE = { least: 0.25, most: 1.5 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SIDE.least x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SIDE = { least: 0.5, most: 1.5 } as const;",
+      "zamiana": "export const PIT_SIDE = { least: 1.5, most: 1.5 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SIDE.most x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SIDE = { least: 0.5, most: 1.5 } as const;",
+      "zamiana": "export const PIT_SIDE = { least: 0.5, most: 0.75 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SIDE.most x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SIDE = { least: 0.5, most: 1.5 } as const;",
+      "zamiana": "export const PIT_SIDE = { least: 0.5, most: 4.5 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_AXLE x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_AXLE = 0.5;",
+      "zamiana": "export const PIT_AXLE = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_AXLE x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_AXLE = 0.5;",
+      "zamiana": "export const PIT_AXLE = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_CLEAR x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_CLEAR = 30;",
+      "zamiana": "export const PIT_CLEAR = 15;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_CLEAR x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_CLEAR = 30;",
+      "zamiana": "export const PIT_CLEAR = 90;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_STEER x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_STEER = 0.6;",
+      "zamiana": "export const PIT_STEER = 0.3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_STEER x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_STEER = 0.6;",
+      "zamiana": "export const PIT_STEER = 1.8;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_EVERY x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_EVERY = 20;",
+      "zamiana": "export const PIT_EVERY = 10;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_EVERY x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_EVERY = 20;",
+      "zamiana": "export const PIT_EVERY = 60;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szerokość drogi PIT x0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "Math.abs(dx * r.x + dz * r.z) <= half)",
+      "zamiana": "Math.abs(dx * r.x + dz * r.z) <= half * 0.5)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "szerokość drogi PIT x3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "Math.abs(dx * r.x + dz * r.z) <= half)",
+      "zamiana": "Math.abs(dx * r.x + dz * r.z) <= half * 3)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "poziom PIT od 2",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "heat.level < 3 ||",
+      "zamiana": "heat.level < 2 ||",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "poziom PIT od 4",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "heat.level < 3 ||",
+      "zamiana": "heat.level < 4 ||",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PAIR_BOUNCE x0,5",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "export const PAIR_BOUNCE = 0.35;",
+      "zamiana": "export const PAIR_BOUNCE = 0.175;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PAIR_BOUNCE x3",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "export const PAIR_BOUNCE = 0.35;",
+      "zamiana": "export const PAIR_BOUNCE = 1.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PAIR_FRICTION x0,5",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "export const PAIR_FRICTION = 0.3;",
+      "zamiana": "export const PAIR_FRICTION = 0.15;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PAIR_FRICTION x3",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "export const PAIR_FRICTION = 0.3;",
+      "zamiana": "export const PAIR_FRICTION = 0.9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość brył x0,5",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "> ha.y + hb.y) return;",
+      "zamiana": "> (ha.y + hb.y) * 0.5) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość brył x3",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "> ha.y + hb.y) return;",
+      "zamiana": "> (ha.y + hb.y) * 3) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TAP_SPEED x0,5",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "const TAP_SPEED = 0.8;",
+      "zamiana": "const TAP_SPEED = 0.4;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/car-pair-world.test.ts"
+      ]
+    },
+    {
+      "nazwa": "TAP_SPEED x3",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "const TAP_SPEED = 0.8;",
+      "zamiana": "const TAP_SPEED = 2.4;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/car-pair-world.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HIT_SPEED x0,5",
+      "plik": "packages/sim/src/world/vehicle/damage.ts",
+      "tekst": "export const HIT_SPEED = 2.5;",
+      "zamiana": "export const HIT_SPEED = 1.25;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/car-pair-world.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HIT_SPEED x3",
+      "plik": "packages/sim/src/world/vehicle/damage.ts",
+      "tekst": "export const HIT_SPEED = 2.5;",
+      "zamiana": "export const HIT_SPEED = 7.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/car-pair-world.test.ts"
+      ]
+    }
+  ]
+}
