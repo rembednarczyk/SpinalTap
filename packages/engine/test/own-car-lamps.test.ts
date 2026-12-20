@@ -224,6 +224,21 @@ describe("her car's indicator stalk (ADR-0134 stage 4)", () => {
     expect(own.hand.side).toBe(0);
   });
 
+  it("counts the metres of the car she drives now, not from where the car before stood or the game before left her", () => {
+    const own = new OwnCarLamps();
+    const turnedStraight = (id: number, z: number, start: () => void): number | undefined => {
+      start();
+      // Its first frame 100 m from the last car's, then a turn left of 0.8 rad on straight wheels without a metre more.
+      [...own.signalled([carAt(id, 0, 0, z)])];
+      return [...own.signalled([carAt(id, 0, -0.8, z)])][0]?.transform.signal;
+    };
+    own.set({ id: 1, braking: false, reversing: false }, 0);
+    [...own.signalled([carAt(1, 0, 0, 0)])];
+    expect(turnedStraight(3, 100, () => own.set({ id: 3, braking: false, reversing: false }, -1))).toBe(-1);
+    own.clear();
+    expect(turnedStraight(3, 200, () => own.set({ id: 3, braking: false, reversing: false }, -1))).toBe(-1);
+  });
+
   it("steps the cancel on the front wheels' mean steer; a car without wheels never cancels", () => {
     expect(frontSteer({ ...steered(0), wheels: [wheel(0.2), wheel(0.1), wheel(0), wheel(0)] })).toBeCloseTo(0.15);
     expect(frontSteer({ ...steered(0), wheels: undefined } as Transform)).toBeNull();

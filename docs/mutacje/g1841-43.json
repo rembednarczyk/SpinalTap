@@ -1,0 +1,80 @@
+{
+  "opis": "G-1841 (bieg po wsiadaniu), G-1842 (kierunkowskaz przy zmianie pasa w wolnej jeździe), G-1843 (kierunkowskaz na rondzie): każdy strażnik i próg poprawki pada w testach",
+  "testy": ["packages/engine/test/own-car-lamps.test.ts", "packages/engine/test/vehicle-own-lamps.test.ts"],
+  "mutacje": [
+    {
+      "nazwa": "G-1841 automat wybiera wsteczny także przy zaciągniętym ręcznym",
+      "plik": "packages/sim/src/world/vehicle/drivetrain.ts",
+      "tekst": " && !c.handbrake && ",
+      "zamiana": " && ",
+      "testy": ["packages/sim/test/vehicle-gear-on-entry.test.ts"]
+    },
+    {
+      "nazwa": "G-1841 koniec klipu wsiadania nie zwalnia pedałów",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "    car.car.controls = { ...car.car.controls, throttle: 0, brake: 0 };\n",
+      "zamiana": "",
+      "testy": ["packages/sim/test/vehicle-gear-on-entry.test.ts"]
+    },
+    {
+      "nazwa": "CANCEL_RUN ×0,5 (1,5 m)",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "export const CANCEL_RUN = 3;",
+      "zamiana": "export const CANCEL_RUN = 1.5;"
+    },
+    {
+      "nazwa": "CANCEL_RUN ×3 (9 m)",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "export const CANCEL_RUN = 3;",
+      "zamiana": "export const CANCEL_RUN = 9;"
+    },
+    {
+      "nazwa": "G-1842 bez dobiegu: gaśnie przy powrocie kół, jak przed poprawką",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "this.turned - this.least > CANCEL_TURN && this.run > CANCEL_RUN",
+      "zamiana": "this.turned - this.least > CANCEL_TURN && toward < CANCEL_RELEASE"
+    },
+    {
+      "nazwa": "G-1843 skręt od kursu przy włączeniu, nie od skrajnego w drugą stronę",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "    this.least = Math.min(this.least, this.turned);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-1843 kurs bez zawinięcia klatki (różnica przez π)",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "this.side * wrap(yaw - this.yaw)",
+      "zamiana": "this.side * (yaw - this.yaw)"
+    },
+    {
+      "nazwa": "koła w drugą stronę liczą dobieg zamiast go wstrzymać",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "    else if (toward > -CANCEL_RELEASE) this.run += moved;\n",
+      "zamiana": "    else this.run += moved;\n"
+    },
+    {
+      "nazwa": "koła w drugą stronę zerują dobieg zamiast go wstrzymać",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "    else if (toward > -CANCEL_RELEASE) this.run += moved;\n",
+      "zamiana": "    else if (toward > -CANCEL_RELEASE) this.run += moved;\n    else this.run = 0;\n"
+    },
+    {
+      "nazwa": "koła ku stronie sygnału nie zerują dobiegu",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "    if (toward >= CANCEL_RELEASE) this.run = 0;\n",
+      "zamiana": "    if (toward >= CANCEL_RELEASE) this.run += 0;\n"
+    },
+    {
+      "nazwa": "metry z pozycji poprzedniego auta",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "      this.hand.clear();\n      this.at = null;\n",
+      "zamiana": "      this.hand.clear();\n"
+    },
+    {
+      "nazwa": "bez metrów z pozycji auta",
+      "plik": "packages/engine/src/renderer/own-car-lamps.ts",
+      "tekst": "const moved = this.at ? Math.hypot(x - this.at.x, z - this.at.z) : 0;",
+      "zamiana": "const moved = 0;"
+    }
+  ]
+}

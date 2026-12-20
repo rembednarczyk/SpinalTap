@@ -121,7 +121,6 @@ export class OwnCarLamps {
   clear(): void {
     this.car = null;
     this.hand.clear();
-    this.at = null;
   }
 
   /** Her car's rear lamps with its dipped beam at `beam`; null for any other car. */
