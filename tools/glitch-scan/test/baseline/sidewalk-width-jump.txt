@@ -3,7 +3,6 @@ bernardynska-0-0 548,-435
 bernardynska-0-0 512,-398
 bernardynska-0-0 515,-378
 bernardynska-0-0 462,-326
-bernardynska-1-0 629,-453
 bernardynska-1-0 752,-409
 bernardynska-1-0 626,-394
 chopina-0-0 -444,-241
@@ -282,13 +281,10 @@ niecala-1-2 46,753
 niecala-1-2 57,755
 niecala-1-2 89,758
 podwale-0-0 795,-125
-podwale-1-0 1002,-238
-podwale-1-0 1003,-234
 podwale-1-0 1014,-155
 podwale-1-0 994,-148
 podwale-1-1 1033,-24
 podwale-1-1 1038,5
-podwale-1-1 1041,26
 podwale-1-1 1046,75
 podwale-1-1 1046,76
 podwale-1-1 1028,83

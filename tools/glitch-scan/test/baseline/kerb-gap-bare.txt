@@ -1,12 +1,10 @@
 # kerb-gap-bare: grid 10 m (x,z = the square's corner at its least x and z)
-bernardynska-0-0 540,-450
 bernardynska-0-0 540,-440
 bernardynska-0-0 500,-410
 bernardynska-0-0 490,-370
 bernardynska-0-0 460,-360
 bernardynska-0-0 470,-360
 bernardynska-0-0 530,-340
-bernardynska-0-0 530,-330
 bernardynska-0-0 540,-330
 bernardynska-0-0 590,-300
 bernardynska-0-0 580,-290
@@ -27,7 +25,6 @@ bernardynska-1-0 680,-290
 bernardynska-1-0 670,-280
 bernardynska-1-0 680,-270
 bernardynska-1-0 690,-260
-bernardynska-1-0 720,-260
 chopina-0-0 -390,-260
 chopina-0-0 -380,-260
 chopina-0-0 -490,-250

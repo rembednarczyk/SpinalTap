@@ -1,6 +1,4 @@
 # landuse-bare: grid 10 m (x,z = the square's corner at its least x and z)
-bernardynska-0-0 590,-460
-bernardynska-0-0 600,-460
 bernardynska-0-0 590,-450
 bernardynska-0-0 600,-450
 bernardynska-0-0 590,-440
@@ -32,7 +30,6 @@ bernardynska-0-0 460,-280
 bernardynska-0-0 480,-280
 bernardynska-0-0 460,-270
 bernardynska-0-0 460,-260
-bernardynska-1-0 610,-460
 bernardynska-1-0 610,-450
 bernardynska-1-0 610,-440
 bernardynska-1-0 610,-430

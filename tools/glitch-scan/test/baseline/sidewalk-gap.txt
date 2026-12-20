@@ -1,5 +1,4 @@
 # sidewalk-gap: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-bernardynska-0-0 587,-453
 bernardynska-0-0 522,-370
 bernardynska-0-0 478,-350
 bernardynska-0-0 544,-340
@@ -526,7 +525,6 @@ podzamcze-2-2 1081,766
 podzamcze-2-2 1081,768
 podzamcze-2-2 998,782
 podzamcze-2-2 998,787
-stare-miasto-0-0 605,-213
 stare-miasto-0-0 558,-209
 stare-miasto-0-0 571,-209
 stare-miasto-0-0 584,-209

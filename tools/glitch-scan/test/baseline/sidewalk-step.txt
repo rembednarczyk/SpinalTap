@@ -1,12 +1,9 @@
 # sidewalk-step: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-bernardynska-0-0 588,-453
 bernardynska-0-0 533,-430
 bernardynska-0-0 532,-427
 bernardynska-0-0 476,-347
 bernardynska-0-0 542,-342
 bernardynska-0-0 579,-290
-bernardynska-1-0 618,-465
-bernardynska-1-0 628,-439
 bernardynska-1-0 625,-389
 bernardynska-1-0 701,-365
 bernardynska-1-0 668,-323
@@ -350,11 +347,7 @@ podwale-0-0 796,-75
 podwale-0-1 779,-38
 podwale-0-1 778,-35
 podwale-0-1 772,-24
-podwale-1-0 1015,-147
 podwale-1-0 994,-146
-podwale-1-0 1025,-79
-podwale-1-0 1026,-69
-podwale-1-1 1031,-38
 podwale-1-1 1013,-17
 podwale-1-1 1041,30
 podwale-1-1 1042,36
@@ -503,7 +496,6 @@ podzamcze-2-2 1080,762
 podzamcze-2-2 1081,768
 podzamcze-2-2 998,782
 podzamcze-2-2 999,788
-stare-miasto-0-0 606,-214
 stare-miasto-0-0 588,-210
 stare-miasto-0-0 553,-209
 stare-miasto-0-0 566,-209

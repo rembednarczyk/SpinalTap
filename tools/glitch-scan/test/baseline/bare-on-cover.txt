@@ -16,7 +16,6 @@ bernardynska-0-0 480,-290
 bernardynska-0-0 460,-280
 bernardynska-0-0 460,-270
 bernardynska-0-0 460,-260
-bernardynska-1-0 610,-460
 bernardynska-1-0 610,-450
 bernardynska-1-0 610,-440
 bernardynska-1-0 610,-340

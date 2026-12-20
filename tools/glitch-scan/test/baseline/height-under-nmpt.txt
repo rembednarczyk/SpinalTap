@@ -1,5 +1,4 @@
 # height-under-nmpt: grid 1 m (x,z rounded); a count after the place is how many findings hold it
-bernardynska-0-0 487,-456
 bernardynska-0-0 567,-343
 chopina-0-0 -407,-100
 chopina-0-1 -453,25

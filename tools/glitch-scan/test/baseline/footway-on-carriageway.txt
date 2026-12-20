@@ -1,5 +1,4 @@
 # footway-on-carriageway: grid 10 m (x,z = the square's corner at its least x and z)
-bernardynska-1-0 660,-460
 bernardynska-1-0 660,-450
 bernardynska-1-0 660,-440
 bernardynska-1-0 630,-430
