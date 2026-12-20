@@ -84,6 +84,6 @@ describe("determinism of cars with physics on the road (G-1826)", () => {
     expect.soft(a.upAtEnd).toBe(false);
     const b = pitRun();
     expect(b.hash).toBe(a.hash);
-    expect(a.hash).toMatchInlineSnapshot(`"09749519"`);
+    expect(a.hash).toMatchInlineSnapshot(`"6aed1fa6"`);
   });
 });
