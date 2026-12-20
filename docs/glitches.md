@@ -5416,7 +5416,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
 - Ważność: S4 · Zasięg: lokalny
 - Opis: tools/orto/test/widths.test.ts „measures the city the same twice” pada lokalnie przy ortofoto w cache: tabela szerokości różni się od zatwierdzonej (249 a 310 dróg). W CI pomijany (skipIf(!cachedImage())), więc rozjazd jest niewidoczny. Bez związku z G-1743. Znalazł naprawiacz G-1743.
-- Status: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
+- Status: w naprawie (20.12, kurator PRZYJĘTE Z UWAGAMI: changelog i powody HELD z ID glitchy; PR przy < 5); wcześniej: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: tools/orto
 
 ### G-1786 Patrol wjeżdżający w stojące auto graczki daje jej policeAssault
@@ -5454,6 +5454,31 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przyczyna G-1785: ORTHO_WIDTHS zmierzona przed Niecałą (#1843) i Chopiną (#1881), test widths.test.ts w CI pomijany bez ortofoto (skipIf), checklist grid-verify i umiejętność nowa-siatka nie wspominają orto. Propozycja naprawiacza G-1785: (1) generator zapisuje w nagłówku tabeli odcisk kandydatów (hash id, osi, szacunków, skrzyżowań, HELD, PINNED), test CI liczy candidateWays z data/osm bez ortofoto i porównuje; (2) punkt orto-szerokosci (pnpm orto:widths --check) w tools/grid-verify/src/checklist.ts i w kroku 3 nowa-siatka.
 - Status: potwierdzone (20.12)
 - Pakiet właściciela: tools/orto
+- Kurator G-1785 proponuje kontrole skanu: (1) spór BDOT10k z ortofoto ponad 1 m bez KERBS_CHECKED i bez wpisu T (stan 15 z logu osm:build plus w351479482); (2) świeżość tablicy bez ortofoto: nagłówek ORTHO_WIDTHS z dzielnicami i datą danych OSM porównany w CI z data/osm (stan 0); (3) wiersz HELD na drodze BDOT odsyła do glitcha (stan 15). Uwaga do ADR-0080/0104: 15 z 20 dróg w HELD to drogi BDOT, na których wiersz ortofoto i tak zmienia mapę.
+
+### G-1792 Ogrodowa i Al. Solidarności w40049900 wstrzymane w HELD do naprawy szwów
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Po G-1785. Ogrodowa w176562951: pomiar ortofoto 5 m zamiast 3,25 m; zwolnienie z HELD daje luki krawężnika i chodnika i 3 latarnie na jezdni (-246, 135..152). Al. Solidarności w40049900: 10,4 m zamiast 9,75 m, luki pasów gruntu, krawężnika i chodnika przy obszarach Niecałej (-200..-120). Naprawić szwy i zwolnić obie drogi z HELD (tools/orto/src/widths-city.ts). Kurator G-1785.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1793 Al. Solidarności w351479482 węższa w grze niż na ortofoto (10,7 a ok. 13,5 m)
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Na mapie wygrywa BDOT10k 10,7 m (4 pasy po 2,7 m), ortofoto pokazuje ok. 13,5 m (z 522,2..535,7 przy x -60), skrajny południowy pas ze strzałkami leży poza jezdnią gry. Wiersz w HELD ukrywa ten spór w logu konfliktów osm:build. Naprawa: KERBS_CHECKED ok. 13,5 m z przekrojów jak przy G-1514/T-407. Kurator G-1785.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1794 Kontrola lane-place-on-green czyta ORTHO_OFFSETS zamiast pasów withBdot
+- Ważność: S4 · Zasięg: drogi z BDOT10k
+- Opis: lane-place-on-green bierze pasy z correctedLine i ORTHO_OFFSETS, a mapa (generate.ts) z withBdot. Na drogach, gdzie wygrywa BDOT10k, kontrola liczy inną szerokość i położenie niż mapa: fałszywe trafienia (50..60, 540..550 przy w507406952) i możliwe przepuszczone prawdziwe. Blokuje przeliczanie tablicy orto (w507406952 w HELD tylko z tego powodu). Po naprawie zwolnić w507406952 z HELD. Kurator G-1785.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1795 Szeligowskiego i Spokojna: spór BDOT10k z ortofoto ponad 3 m
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Szeligowskiego w174002742: BDOT10k 7 m, ortofoto ok. 10 m (lanes=3, tablica 11 m), ok. 2,5 m wschodniego asfaltu jest w grze chodnikiem (-100,5..-98 przy z 775), sprawdzone na zdjęciu. Spokojna: BDOT 10,1 m a ortofoto 6 m, niesprawdzona. Weryfikacja przekrojów i decyzja źródła. Kurator G-1785.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: tools/osm-import
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
