@@ -2,7 +2,7 @@ import type { FactionId } from "../reputation/reputation";
 import type { LootTableId } from "./loot";
 import type { GarmentId, WeaponId } from "./types";
 
-export type EnemyTypeId = "hebi_ganger" | "hebi_lookout" | "hebi_enforcer" | "hebi_brawler" | "kagami_cleaner" | "tessen_guard" | "tessen_sniper";
+export type EnemyTypeId = "hebi_ganger" | "hebi_lookout" | "hebi_enforcer" | "hebi_brawler" | "hebi_thug" | "kagami_cleaner" | "tessen_guard" | "tessen_sniper";
 
 /**
  * How an enemy with the AI of a ganger sees the player (ADR-0069). It sees in a cone in front of
@@ -62,6 +62,8 @@ export const ENEMY_TYPES = {
   hebi_enforcer: { id: "hebi_enforcer", faction: "hebi", hp: 140, weapon: "raijin12", outfit: ["hebi_jacket", "moto_helmet", "cargo_pants"], loot: "hebi_enforcer", vision: TRAINED_SIGHT, rank: "elite" },
   // Melee (ADR-0019): closes in with a telescopic baton and swings with a readable windup.
   hebi_brawler: { id: "hebi_brawler", faction: "hebi", hp: 90, weapon: "baton", outfit: ["hebi_jacket", "cargo_pants"], loot: "hebi_common", vision: HEBI_SIGHT },
+  // Bare fists (ADR-0125 stage 4a): the player's own blows and guard, from a step and a half away.
+  hebi_thug: { id: "hebi_thug", faction: "hebi", hp: 90, weapon: "fists", outfit: ["hebi_jacket", "cargo_pants"], loot: "hebi_common", vision: HEBI_SIGHT },
   // Act II (ADR-0023): Kagami's recovery team on the overpass, vests and visors, no gang colours.
   kagami_cleaner: {
     id: "kagami_cleaner",

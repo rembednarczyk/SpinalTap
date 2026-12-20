@@ -8,6 +8,7 @@ const ENEMY_NAMES: Readonly<Record<EnemyTypeId, MessageKey>> = {
   hebi_lookout: "scan.enemy.hebi_lookout",
   hebi_enforcer: "scan.enemy.hebi_enforcer",
   hebi_brawler: "scan.enemy.hebi_brawler",
+  hebi_thug: "scan.enemy.hebi_thug",
   kagami_cleaner: "scan.enemy.kagami_cleaner",
   tessen_guard: "scan.enemy.tessen_guard",
   tessen_sniper: "scan.enemy.tessen_sniper",
