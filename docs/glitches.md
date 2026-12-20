@@ -5373,6 +5373,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Main 9227b387 i 1cf40392: test „the traffic ahead in its lane pulls over and lets it by … (seed 3)” pada limitem 20 s na 7763 (plik 48,8 s, shard 3); na szybszych runnerach przechodzi. Ten sam wolny runner co G-1764. Przyspieszyć test (bez podnoszenia limitu), np. krótsze okno symulacji albo wspólne przygotowanie mapy; dowód: czas lokalny i ≤75% limitu w tempie 7763 (1,72× 9V45).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- 20.12: naprawiacz przyspieszył plik police-siren z ok. 10,4 do 7 s (przemiatania ciał, droga radiowozu raz na krok), seed 3 o 10–20%, za mało do 75% limitu na 7763; dalej przez G-1776 w tej samej gałęzi.
 
 ### G-1773 Stop świeci we wszystkich autach ruchu przy wejściu w skaner i na końcu doganiania rozkładu
 - Ważność: S3 · Zasięg: szeroki
@@ -5391,6 +5392,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przy odświeżaniu migawki noc-reflektory (ADR-0134 E2) zmieniły się też reference-m0 i market-shopper-bag, w których nie ma aut; autor przywrócił je do wersji z main. Możliwa niestabilność migawek. Do sprawdzenia: dwa przebiegi na tym samym commicie.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: e2e
+
+### G-1776 Radiowóz na sygnale stoi 5–6 s za autem, które zjechało mu w prawo na miejscu parkowania
+- Ważność: S3 · Zasięg: lokalny
+- Opis: Seed 3 testu police-siren: pod koniec drogi do wezwania auto 3002784 zjeżdża w prawo (aside 2,8) i staje z v=0 na Grafa s≈196 m, dokładnie tam, gdzie radiowóz parkuje; radiowóz czeka za nim ok. 6 s. Respond kończy się 0,6 s przed końcem okna 26 s. Naprawa skraca seed 3 o ok. 25% (G-1771). Znalazł naprawiacz G-1771.
+- Status: potwierdzone (20.12)
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
