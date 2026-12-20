@@ -1,0 +1,106 @@
+{
+  "opis": "G-1799: radiowóz na wezwaniu omija zaparkowany radiowóz; progi objazdu z obu stron",
+  "testy": [
+    "packages/sim/test/police-round-parked.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "ROUND_MAX x0.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "export const ROUND_MAX = 3.5;",
+      "zamiana": "export const ROUND_MAX = 1.75;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ROUND_MAX x3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "export const ROUND_MAX = 3.5;",
+      "zamiana": "export const ROUND_MAX = 10.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "passedBy SIDE_ROOM x0.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "Math.abs(lat) - w >= half.x + SIDE_ROOM;",
+      "zamiana": "Math.abs(lat) - w >= half.x + SIDE_ROOM * 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "passedBy SIDE_ROOM x3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "Math.abs(lat) - w >= half.x + SIDE_ROOM;",
+      "zamiana": "Math.abs(lat) - w >= half.x + SIDE_ROOM * 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wayRoundFree SIDE_ROOM x0.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": ">= half.x + w + SIDE_ROOM) continue;",
+      "zamiana": ">= half.x + w + SIDE_ROOM * 0.5) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wayRoundFree SIDE_ROOM x3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": ">= half.x + w + SIDE_ROOM) continue;",
+      "zamiana": ">= half.x + w + SIDE_ROOM * 3) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "seconds PASS_SPEED x0.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const seconds = (end + half.z) / PASS_SPEED;",
+      "zamiana": "const seconds = (end + half.z) / (PASS_SPEED * 0.5);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "seconds PASS_SPEED x3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const seconds = (end + half.z) / PASS_SPEED;",
+      "zamiana": "const seconds = (end + half.z) / (PASS_SPEED * 3);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "edge half.x x0.5",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const edge = c + Math.sign(c) * half.x;",
+      "zamiana": "const edge = c + Math.sign(c) * half.x * 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "edge half.x x3",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "const edge = c + Math.sign(c) * half.x;",
+      "zamiana": "const edge = c + Math.sign(c) * half.x * 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "right first",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "for (const t of [left, right]) if",
+      "zamiana": "for (const t of [right, left]) if",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "no carriageway check",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "if (!onRoad(p.x, p.z) || inBuilding(p.x, p.z)) return false;",
+      "zamiana": "if (!onRoad(p.x, p.z) && inBuilding(p.x, p.z)) return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BODY_ROOM for cars",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "(o.pass && o.yaw === undefined ? BODY_ROOM : 0)",
+      "zamiana": "(o.pass ? BODY_ROOM : 0)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "parked unit not passed",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const pass = c.police !== undefined && PARKED.includes(c.police.stage);",
+      "zamiana": "const pass = false;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
