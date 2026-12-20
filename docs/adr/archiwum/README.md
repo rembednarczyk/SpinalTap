@@ -62,6 +62,7 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0066](0066-poziom-trudnosci.md) | Poziom trudności z presetami i wspomaganiem | 1.11 | #1772, #1780, #1792 |
 | [0067](0067-megabloki-wokol-miasta.md) | Megabloki osaczające Lublin (panorama, wariant B) | 1.11 | #592, #1692, #1795 |
 | [0069](0069-skradanie.md) | Skradanie: jeden model wzroku, kucanie i słuch dla wszystkich wrogów | 4.11 | #733, #1307 |
+| [0070](0070-reputacja-miasta.md) | Reputacja w mieście: progi reakcji, kara u sprzedawców, gangerzy i bilans zleceń | 5.11 | #261, #263, #267 … #1944 (16 PR-ów) |
 | [0071](0071-metro-stacje.md) | Metro: stacje w stylu warszawskim i mapa linii jako nakładka | 5.11 | #1019, #1184, #1255 … #1692 (5 PR-ów) |
 | [0072](0072-celowanie-telefon-i-pad.md) | Celowanie na telefonie i padzie: wspomaganie i strzał z celowaniem jednym kciukiem | 6.11 | #1792 |
 | [0074](0074-alchemia-wedlug-planu-inwestora.md) | Przebudowa Alchemii według planu inwestora | 6.11 | #758, #761, #767 … #1809 (26 PR-ów) |
@@ -85,3 +86,4 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0126](0126-przewrotka-unik.md) | Przewrotka jako unik (kucnięcie w biegu) | 17.12 | #1775, #1777 |
 | [0127](0127-drabina-wyjscie-gora-zeskok.md) | Drabina, wyjście górą i zeskok z klipów Mixamo | 17.12 | #1779, #1784, #1790 |
 | [0128](0128-skrzynie-i-czynnosci-targu.md) | Noszenie skrzyń i czynności targu z klipów Mixamo | 17.12 | #1807, #1821 |
+| [0130](0130-zderzenie-uszkadza-oba-auta.md) | Zderzenie uszkadza oba auta: tabela mas, podział energii, wraki ruchu i zaparkowanych, czyny | 18.12 | #1861, #1887, #1909 … #1944 (11 PR-ów) |

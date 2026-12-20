@@ -1019,7 +1019,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e (QA), packages/app (input)
 
 ### G-455 Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 zamiast −2
-- Status: zgłoszone (7.11, weryfikator #355; także na main)
+- Status: w PR #1944; wcześniej: w PR; wcześniej: zgłoszone (7.11, weryfikator #355; także na main)
 - Ważność: S4 · Zasięg: kanał świadka nie wywołuje `dropBodyCalls`, więc telefon o napaści dolicza −1 po zgłoszonym zabójstwie; niespójne z zasadą jednego czynu (ADR-0070); przy okazji nieścisłe komentarze `WitnessCall.body` (`components/ai.ts:174`) i `Offence.body` (`context.ts:108`)
 - Pakiet właściciela: packages/sim (crime-system)
 
@@ -4025,13 +4025,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: decyzja: priorytet taranowania przed zatrzymaniem przy czołowym wjeździe
 
-### G-1419 collideTraffic liczy uderzenie tylko z prędkości auta graczki
-- Ważność: S4 · Zasięg: kolizje aut, VehicleHit, takeHit
-- Opis: Przy ścianie collideTraffic, VehicleHit i takeHit liczą siłę uderzenia bez ruchu auta ruchu ulicznego (brak prędkości względnej). Autor ADR-0116 8c2, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: zderzenie czołowe z jadącym autem silniejsze niż z autem stojącym
-
 ### G-1420 Migawki npr-perf z niezapauzowaną grą zależą od RAF
 - Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts, sceny bez freeze
 - Opis: Scena migawki bez pauzy gry daje inny kadr przy każdym przebiegu (4% różnicy przy progu 2%), bo symulacja idzie dalej między klatkami RAF. Weryfikator ADR-0128 e2, 17.12.
@@ -4685,8 +4678,16 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1543 Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
 - Ważność: S4 · Zasięg: sim: strike.ts, auto gracza i ruch
 - Opis: packages/sim/src/world/vehicle/strike.ts ignoruje wynik takeHit: gdy potrącenie dobija auto do wraku, VehicleWrecked nie idzie (stan auta wrak, ale bez zdarzenia: dźwięk, HUD, wyrzucenie kierowcy). Błąd sprzed ADR-0130 E1, znaleziony przy nim. Poprawka razem z ujednoliceniem dzielnika pieszych z CRASH_SPEC (ADR-0130 §8).
-- Status: zgłoszone (18.12)
+- Status: w PR (#1944, 20.12); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: sim
+- Poprawka 20.12: strikeBody wysyła VehicleWrecked, gdy takeHit robi z auta wrak (test strike-wreck.test.ts pada bez niej). Dzielnik pieszych zostaje DAMAGE_ENERGY: ADR-0130 §8 zostawia ujednolicenie z CRASH_SPEC poza ADR-em.
+
+### G-1817 Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy trasie tłumu
+- Ważność: S4 · Zasięg: trasy tłumu przy graczu z reputacją cywilów ≤ −50; ok. 7 osób po 3 min
+- Opis: Pozostałość ADR-0070 (do decyzji od 5.11): przechodzień w martwej strefie ucieczki (7–9 m) stoi i patrzy na gracza, a jego trasa prowadzi przez promień, więc zostaje w miejscu, dopóki gracz nie odejdzie; nie obchodzi go. Decyzja użytkownika 20.12: zgłoszenie S4, poprawka osobno, ADR-0070 do archiwum.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim (systems/ai/civilian-ai-system.ts, crowd-walk.ts)
+- Test przyjęcia: test sesji sim: gracz przy −60 stoi 3 min przy trasie tłumu; żaden przechodzień z trasy nie stoi w 7–9 m dłużej niż kilka sekund, obchodzi gracza poza 9 m; Ume i stali mieszkańcy bez zmian (flee-dead-zone)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
