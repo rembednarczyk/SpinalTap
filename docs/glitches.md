@@ -980,11 +980,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 (test) · Zasięg: `step(30)` z drążkiem wciśniętym przez CDP nie rusza gracza, przed i po #353; możliwe, że wejście dotykowe nie idzie przez `step`
 - Pakiet właściciela: e2e (QA), packages/app (input)
 
-### G-455 Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 zamiast −2
-- Status: zgłoszone (7.11, weryfikator #355; także na main)
-- Ważność: S4 · Zasięg: kanał świadka nie wywołuje `dropBodyCalls`, więc telefon o napaści dolicza −1 po zgłoszonym zabójstwie; niespójne z zasadą jednego czynu (ADR-0070); przy okazji nieścisłe komentarze `WitnessCall.body` (`components/ai.ts:174`) i `Offence.body` (`context.ts:108`)
-- Pakiet właściciela: packages/sim (crime-system)
-
 ### G-456 Napad `raid_east` w `m4-contracts` zależy od kolejności id encji
 - Status: zgłoszone (7.11, budowniczy ADR-0074 etap 2)
 - Ważność: S4 (test) · Zasięg: przy zmianie id gangerzy stoją ok. 600 kroków przy wschodniej ścianie hali (x 436,4), test wisi na granicy 960 kroków
@@ -4311,12 +4306,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1541 Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - Ważność: S4 · Zasięg: Kanał, kanal-patrols.ts:98, tablica ACTOR_SPOT_SHIFT
 - Opis: Nominał posta leży 6,9 m od miejsca, gdzie againstWall go stawia (537,61; -64,36), 12 m od trasy patrolu. Przestawienie nominału zmniejsza wypiekany ACTOR_SPOT_SHIFT z 5,39 do 0,45 m (mniejsze zapytanie nearGame), ale wymaga map:bake; do tego czasu wyjątek maxShift 7 w G-1539. Znalezione przy naprawie G-1539.
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: sim
-
-### G-1543 Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
-- Ważność: S4 · Zasięg: sim: strike.ts, auto gracza i ruch
-- Opis: packages/sim/src/world/vehicle/strike.ts ignoruje wynik takeHit: gdy potrącenie dobija auto do wraku, VehicleWrecked nie idzie (stan auta wrak, ale bez zdarzenia: dźwięk, HUD, wyrzucenie kierowcy). Błąd sprzed ADR-0130 E1, znaleziony przy nim. Poprawka razem z ujednoliceniem dzielnika pieszych z CRASH_SPEC (ADR-0130 §8).
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 

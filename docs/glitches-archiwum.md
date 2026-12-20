@@ -2,6 +2,17 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1543 Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
+- Ważność: S4 · Zasięg: sim: strike.ts, auto gracza i ruch
+- Opis: packages/sim/src/world/vehicle/strike.ts ignoruje wynik takeHit: gdy potrącenie dobija auto do wraku, VehicleWrecked nie idzie (stan auta wrak, ale bez zdarzenia: dźwięk, HUD, wyrzucenie kierowcy). Błąd sprzed ADR-0130 E1, znaleziony przy nim. Poprawka razem z ujednoliceniem dzielnika pieszych z CRASH_SPEC (ADR-0130 §8).
+- Status: naprawione (20.12, 1944 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-455 Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 zamiast −2
+- Status: naprawione (20.12, 1944 scalony); wcześniej: zgłoszone (7.11, weryfikator #355; także na main)
+- Ważność: S4 · Zasięg: kanał świadka nie wywołuje `dropBodyCalls`, więc telefon o napaści dolicza −1 po zgłoszonym zabójstwie; niespójne z zasadą jednego czynu (ADR-0070); przy okazji nieścisłe komentarze `WitnessCall.body` (`components/ai.ts:174`) i `Offence.body` (`context.ts:108`)
+- Pakiet właściciela: packages/sim (crime-system)
+
 ### G-1816 Testy ruchu ponad 75% limitu czasu już na main (traffic.test.ts, traffic-bodies-shifted, traffic-wreck dwa pasy)
 - Ważność: S3 · Zasięg: CI, bramka Unit test time, testy ruchu sim
 - Opis: Pomiar przy ponowieniu ADR-0134 E3 (20.12): na main bez etapu traffic.test.ts (Tysiąclecia 0,93 limitu; skrzyżowania 0,76–0,83) i traffic-bodies-shifted (0,81) przekraczają regułę 75%; traffic-wreck dwa pasy na CI 9,6–17,0 s przy limicie 20 s (4 z 14 przebiegów ponad 15 s). To był rzeczywisty powód czerwieni main po #1926, nie sygnał kierunkowskazów (0,3–0,4% profilu). Limitów nie podnosimy: krótsze przypadki przy tym samym dowodzie.
