@@ -5170,6 +5170,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - Klucze skanu: ground-strip-gap krakowskie-1-0 230,-200; ground-strip-gap krakowskie-2-0 380,-30; ground-strip-gap krakowskie-2-1 340,60; ground-strip-gap krakowskie-2-1 340,70; ground-strip-gap krakowskie-2-1 340,80; ground-strip-gap krakowskie-2-1 290,110; ground-strip-gap podzamcze-0-2 600,650; ground-strip-gap podzamcze-0-2 610,660; ground-strip-gap podzamcze-0-2 600,660; ground-strip-gap podzamcze-1-2 750,710; ground-strip-gap podzamcze-1-2 780,760; ground-strip-gap podzamcze-1-2 830,770; ground-strip-gap podzamcze-1-2 830,780; ground-strip-gap podzamcze-2-2 930,770; ground-strip-gap nabrzeze-1-0 2510,70; ground-strip-gap nabrzeze-1-0 2510,140; ground-strip-gap nabrzeze-1-0 2520,160; ground-strip-gap nabrzeze-0-1 2300,460; ground-strip-gap nabrzeze-0-1 2310,460; ground-strip-gap nabrzeze-0-1 2310,470; ground-strip-gap nabrzeze-0-1 2300,470; ground-strip-gap nabrzeze-1-1 2660,300; ground-strip-gap nabrzeze-1-1 2670,300; ground-strip-gap podwale-0-0 910,-210; ground-strip-gap podwale-0-1 800,0; ground-strip-gap niecala-0-0 -60,260; ground-strip-gap niecala-0-0 -70,290; ground-strip-gap niecala-1-0 10,170; ground-strip-gap niecala-1-0 -20,210; ground-strip-gap niecala-1-0 -40,270; ground-strip-gap niecala-1-0 -40,280; ground-strip-gap niecala-1-0 -40,320; ground-strip-gap niecala-1-0 -40,330; ground-strip-gap niecala-1-1 80,420; ground-strip-gap niecala-1-1 80,430; ground-strip-gap niecala-0-2 -180,590; ground-strip-gap niecala-0-2 -180,600; ground-strip-gap niecala-0-2 -190,600; ground-strip-gap niecala-0-2 -200,610; ground-strip-gap niecala-0-2 -200,640; ground-strip-gap niecala-1-2 60,740; ground-strip-gap chopina-0-0 -500,-210; ground-strip-gap chopina-1-0 -310,-180; ground-strip-gap chopina-1-0 -340,-170; ground-strip-gap chopina-1-0 -310,-130; ground-strip-gap chopina-1-0 -210,-50; ground-strip-gap chopina-1-0 -230,-50; ground-strip-gap chopina-1-0 -230,-40; ground-strip-gap chopina-1-0 -210,-30; ground-strip-gap chopina-0-1 -360,70; ground-strip-gap chopina-0-1 -360,90; ground-strip-gap chopina-1-1 -230,-10; ground-strip-gap chopina-1-1 -310,70; ground-strip-gap chopina-1-1 -310,80
 
+### G-1732 Test targu w npr-perf zależy od reszty sekund zegara po wait
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts (test targu, wait do 10:21)
+- Opis: Agent ADR-0134 E1 (#1894): między ekranem playing a zamrożeniem gra biegnie w czasie rzeczywistym, więc zegar zostaje kilka sekund po pełnej minucie, a wait przesuwa tylko o całe minuty. Test targu przechodzi, bo tłum nie jedzie po rozkładach, ale kadr zależy od tempa maszyny. Poprawka jak w #1894: s.jump({ clock: { seconds } }) po teleporcie.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1733 selectRelated pada z ENOENT na pliku śledzonym, a usuniętym z drzewa
+- Ważność: S4 · Zasięg: tools/test-related (select.ts, lista z git ls-files)
+- Opis: Agent G-1721: selectRelated czyta całą listę z git ls-files i pada z ENOENT, gdy plik śledzony przez gita jest usunięty z drzewa roboczego (wyszło przy pnpm dowod z nowym plikiem w --files). Pliki nieobecne na dysku powinny być pomijane.
+- Status: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
