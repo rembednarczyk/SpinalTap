@@ -31,6 +31,7 @@ import { rammedPolice } from "../world/vehicle/police-ram";
 import { parkedCrashDeed, trafficCrashDeed } from "../world/vehicle/crash-deeds";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
 import { collideCars } from "../world/vehicle/car-pair";
+import { heardAsHers, struckPair } from "../world/vehicle/pair-struck";
 
 export { PLAYER_CAR_ID_BASE };
 /** Most cars she leaves standing in the world; an older one goes when she takes another. */
@@ -422,7 +423,10 @@ export const createVehicleSystem = (): System => {
         // of the crash at the speed between them (ADR-0130 §1).
         const energy = byCar ? pair.energy : traffic.other !== null && traffic.speed >= hard ? traffic.energy : parked !== null && wall >= hard ? parked.energy : wallEnergy(e.car.model, speed);
         const other = byCar ? pair.other : traffic.speed >= wall ? traffic.other : (parked?.other ?? null);
-        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other, energy, at: { ...e.position } });
+        // Hers into another car with physics: that car struck as a vehicle of the traffic, before her hit (ADR-0130 §5).
+        if (mine) struckPair(ctx, pairs, e.id, TAP_SPEED);
+        const heard = byCar && heardAsHers(pairs, e.id, ctx.session.driving);
+        if (speed > TAP_SPEED && !heard) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other, energy, at: { ...e.position } });
         if (speed > HIT_SPEED) {
           wake(e.car);
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.

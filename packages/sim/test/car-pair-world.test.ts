@@ -69,4 +69,13 @@ describe("car into car in the world (ADR-0116 stage 6e, step 0)", () => {
     expect([0.75, 0.85].map((v) => first(v).heard)).toEqual([false, true]);
     expect([2.45, 2.55].map((v) => first(v).damage > 0)).toEqual([false, true]);
   });
+
+  it("one sound (ADR-0130 §5): the car she left struck, first, though its id is past hers", () => {
+    const s = scene(10, -0.02);
+    s.sim.step();
+    expect(s.hits.map((h) => [h.vehicleId, h.struck ?? false])).toEqual([
+      [s.left.id, true],
+      [s.hers.id, false],
+    ]);
+  });
 });

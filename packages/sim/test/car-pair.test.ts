@@ -37,8 +37,9 @@ describe("car into car (ADR-0116 stage 6e, step 0)", () => {
     expect(b.pos.z - a.pos.z).toBeCloseTo(2 * half, 6);
     // Each takes half of the crash's energy at 20 m/s.
     const share = crashShares(1350, 1350, 20);
-    expect(hits.get(1)).toEqual({ speed: 20, other: 2, energy: share.a });
+    expect(hits.get(1)).toEqual({ speed: 20, other: 2, energy: share.a, theirs: share.b });
     expect(hits.get(2)?.energy).toBeCloseTo(share.b, 6);
+    expect(hits.get(2)?.theirs).toBeCloseTo(share.a, 6);
     expect(Math.abs(a.ang.y) + Math.abs(b.ang.y)).toBeLessThan(1e-9);
   });
 

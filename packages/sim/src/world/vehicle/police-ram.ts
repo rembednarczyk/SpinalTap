@@ -6,7 +6,7 @@ import { offend } from "../street";
  * Her car rams a patrol car of Tessen's (ADR-0116 stage 8c2): an assault on the police (`policeAssault`, heat 2), which
  * the rammed car's crew reports seeing her or not (`Offence.crew`). The contact is the body's against the street's
  * vehicles (`collideTraffic`): the patrols on their beats are of the traffic. The units on calls are cars with physics,
- * and cars with physics do not meet one another yet (ADR-0116 §3: one driven at a time), so they cannot be rammed.
+ * which meet her car as bodies since stage 6e (`car-pair.ts`): a crash, no ramming of them yet (only the traffic's are).
  */
 
 /** The closing speed past which her car's hit on a patrol car is ramming it (m/s, some 15 km/h): a bump while parking is none. */

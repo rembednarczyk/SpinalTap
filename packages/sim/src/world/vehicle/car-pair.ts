@@ -20,11 +20,12 @@ export const PAIR_BOUNCE = 0.35;
 /** Coulomb's friction at the contact (PodRcr's `CONTACT_FRICTION`). */
 export const PAIR_FRICTION = 0.3;
 
-/** A car's hardest hit by another in the step: the closing speed at the contact (m/s), whom, and its share of the energy (J). */
+/** A car's hardest hit by another in the step: the closing speed at the contact (m/s), whom, its share of the energy and the other's (J). */
 export interface PairHit {
   readonly speed: number;
   readonly other: EntityId;
   readonly energy: number;
+  readonly theirs: number;
 }
 
 export interface PairCar {
@@ -123,8 +124,8 @@ const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>): void => {
       wake(a.car);
       wake(b.car);
       const share = crashShares(sa.mass, sb.mass, speed);
-      keep(hits, a.id, { speed, other: b.id, energy: share.a });
-      keep(hits, b.id, { speed, other: a.id, energy: share.b });
+      keep(hits, a.id, { speed, other: b.id, energy: share.a, theirs: share.b });
+      keep(hits, b.id, { speed, other: a.id, energy: share.b, theirs: share.a });
     }
   }
 };
