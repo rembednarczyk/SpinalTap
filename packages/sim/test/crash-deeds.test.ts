@@ -1,6 +1,6 @@
 import { type DomainEvents, POLICE_CAR_WRECKED_COST, VEHICLE_SIZE, bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { Simulation } from "../src";
+import { Simulation, ground } from "../src";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { SIM_DT } from "../src/step-rate";
 import type { Entity } from "../src/world/components";
@@ -241,5 +241,54 @@ describe("her car into a parked car of the street (ADR-0130 stage 6)", () => {
     const bump = intoParked(3.5 * 3.6, true);
     expect(bump.hit()).toBe(true);
     expect(bump.reports).toEqual([]);
+  });
+});
+
+/**
+ * Her sedan wedged by a wall and a parked car (G-1750, as `parked-crash-wedge`): a sedan parked on the square heading
+ * +z with a wall across its nose, her car 2 cm off its left side with its nose 10 cm short of the wall, driven 10 m/s
+ * into the wall and `side` m/s into the parked car's side; a guard of Tessen 8 m to her left, facing her. The parked
+ * car is hit at her closing speed on it, the rest of the speed lost in the solids a wall's: the deed is that speed's.
+ */
+const wedged = (side: number) => {
+  const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
+  const spot = ground(78, -56);
+  const [X0, Y0, Z0] = [spot.x, spot.y, spot.z];
+  const [W, L] = [VEHICLE_SIZE.sedan.width, VEHICLE_SIZE.sedan.length];
+  const R = bodySpec("sedan").half.x;
+  const x = X0 - W / 2 - 0.02 - R;
+  const z = Z0 + L / 2 - 0.1 - bodySpec("sedan").half.z;
+  teleportPlayer(sim, { x, y: Y0 + 0.05, z }, 0);
+  sim.step();
+  const still = { prevPosition: { x: X0, y: Y0, z: Z0 }, yaw: 0, prevYaw: 0, pitch: 0 };
+  const box = { min: { x: X0 - W / 2, y: Y0, z: Z0 - L / 2 }, max: { x: X0 + W / 2, y: Y0 + 1.45, z: Z0 + L / 2 } };
+  const parked = sim.world.add({ ...still, id: nextCarId(sim.world), position: { x: X0, y: Y0, z: Z0 }, solid: box, parkedCar: { place: "e6-wedge", model: "sedan", tint: 0, yaw: 0 } });
+  const wall = { min: { x: X0 - 6, y: Y0 - 0.5, z: Z0 + L / 2 }, max: { x: X0 + 3, y: Y0 + 3, z: Z0 + L / 2 + 0.6 } };
+  sim.world.add({ ...still, id: nextCarId(sim.world), position: { x: X0 - 1.5, y: Y0, z: Z0 + L / 2 + 0.3 }, solid: wall });
+  const car = carAt(sim, "sedan", x, z, 0);
+  car.pos = { ...car.pos, x };
+  car.vel = { x: side, y: 0, z: 10 };
+  const e = sim.world.add({ ...still, id: nextCarId(sim.world), position: { ...car.pos }, prevPosition: { ...car.pos }, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
+  sim.session.driving = e.id;
+  guardAt(sim, GUARD, { x: x - 8, y: Y0 + 0.05, z }, Math.PI / 2);
+  const reports = record(sim, "CrimeReported");
+  const hits = record(sim, "VehicleHit");
+  for (let i = 0; i < 30; i++) sim.step();
+  const mine = hits.filter((h) => h.vehicleId === e.id);
+  return { sim, parked, reports, mine, struck: hits.filter((h) => h.vehicleId === parked.id && h.struck) };
+};
+
+describe("her car wedged by a wall and a parked car (ADR-0130 stage 6, G-1750)", () => {
+  it("the deed is the closing speed's on the parked car, not the speed lost into the wall: 3 m/s none, 4.5 m/s vandalism", () => {
+    const slow = wedged(3);
+    // The parked car is hit (3 m/s, past a hit's 2.5) in a crash of some 10 m/s lost into the solids, past `RAM_SPEED`.
+    expect(slow.struck.length).toBeGreaterThan(0);
+    expect(Math.max(...slow.mine.map((h) => h.energy))).toBeGreaterThan(0.5 * bodySpec("sedan").mass * 4 * 4);
+    expect(vandalism(slow.reports)).toEqual([]);
+    expect(slow.sim.session.street.smashed.has(slow.parked.id)).toBe(false);
+    const fast = wedged(4.5);
+    expect(fast.struck.length).toBeGreaterThan(0);
+    expect(vandalism(fast.reports)).toEqual([expect.objectContaining({ channel: "patrol", witnessId: GUARD })]);
+    expect(fast.sim.session.street.smashed.has(fast.parked.id)).toBe(true);
   });
 });

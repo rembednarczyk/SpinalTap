@@ -95,8 +95,15 @@
     {
       "nazwa": "czyn przy zaparkowanym także bez graczki za kierownicą",
       "plik": "packages/sim/src/systems/vehicle-system.ts",
-      "tekst": "        if (mine && parked) parkedCrashDeed(ctx, parked, wall);",
-      "zamiana": "        if (parked) parkedCrashDeed(ctx, parked, wall);",
+      "tekst": "        if (mine && parked) parkedCrashDeed(",
+      "zamiana": "        if (parked) parkedCrashDeed(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg czynu w klinie z prędkości straconej w bryłach (wall)",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "parkedCrashDeed(ctx, parked, parked.speed);",
+      "zamiana": "parkedCrashDeed(ctx, parked, wall);",
       "oczekiwanie": "pada"
     }
   ]
