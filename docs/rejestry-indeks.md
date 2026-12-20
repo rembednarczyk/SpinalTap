@@ -5,7 +5,8 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (29):
+Glitche w naprawie i w PR (31):
+- G-455 · S4 · w PR #1944 · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
 - G-1350 · S2 · w PR · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
 - G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
 - G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
@@ -35,6 +36,7 @@ Glitche w naprawie i w PR (29):
 - G-1537 · S4 · w PR · sim · Nominalne punkty frontów Rynku daleko od ściany, do której przykleja się element
 - G-1539 · S4 · w PR · sim · againstWall poza Rynkiem: nominalne punkty mogą leżeć daleko od ściany, do któr…
 - G-1542 · S4 · w PR · sim · spotNear przesuwa punkty bez kontroli odległości od nominału
+- G-1543 · S4 · w PR · sim · Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-1382 · S2 · zgłoszone · Infra / Build (tools/osm-import) · VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
@@ -305,7 +307,7 @@ Decyzje z 7 dni do 18.12 (104):
 - G-452 · S4 · zgłoszone · tools/osm-import (buildings) · Szczeliny 1–15 cm między przylegającymi budynkami z OSM (T-223)
 - G-453 · S4 · zgłoszone · packages/ui (HUD, skan) · Karta skanu na telefonie zasłania cel misji
 - G-454 · S4 · zgłoszone · e2e (QA), packages/app (input) · E2E: `step` przy zamrożonej symulacji nie przesuwa gracza z wciśniętym drążkiem
-- G-455 · S4 · zgłoszone · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
+- G-455 · S4 · w PR #1944 · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
 - G-456 · S4 · zgłoszone · packages/sim (AI, treść Alchemii), pack… · Napad `raid_east` w `m4-contracts` zależy od kolejności id encji
 - G-462 · S4 · zgłoszone · tools/osm-import, packages/engine (mapc… · Inne ruiny z OSM rysowane jak budynki
 - G-463 · S4 · zgłoszone · packages/sim (test) · Złote hashe nie obejmują XP zleceń, premii za brak wykrycia i wrogów powyżej po…
@@ -754,7 +756,6 @@ Decyzje z 7 dni do 18.12 (104):
 - G-1416 · S4 · zgłoszone · Simulation / ECS (sim) · traffic.test „goes round” sprawdza tylko |aside| > 1
 - G-1417 · S4 · zgłoszone · Simulation / ECS (sim) · Radiowozu na wezwaniu nie da się staranować
 - G-1418 · S4 · zgłoszone · Simulation / ECS (sim) · Wjazd czołowy w radiowóz na jego pasie uruchamia zatrzymanie przed kontaktem
-- G-1419 · S4 · zgłoszone · Simulation / ECS (sim) · collideTraffic liczy uderzenie tylko z prędkości auta graczki
 - G-1420 · S4 · zgłoszone · QA (e2e) · Migawki npr-perf z niezapauzowaną grą zależą od RAF
 - G-1422 · S4 · zgłoszone · Infra / Build (tools) · Daleki skan kluczy idzie przez sieć ulic całego miasta
 - G-1423 · S4 · zgłoszone · Infra / Build (tools) · Ortofoto wysokiej rozdzielczości puste dla niecala-0-1 i niecala-1-1
@@ -849,7 +850,8 @@ Decyzje z 7 dni do 18.12 (104):
 - G-1540 · S4 · zgłoszone · sim · Ławka Nobu na Deptaku obrócona według ściany oddalonej o 5,4 m
 - G-1541 · S4 · zgłoszone · sim · Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - G-1542 · S4 · w PR · sim · spotNear przesuwa punkty bez kontroli odległości od nominału
-- G-1543 · S4 · zgłoszone · sim · Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
+- G-1543 · S4 · w PR · sim · Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
+- G-1817 · S4 · zgłoszone · packages/sim (systems/ai/civilian-ai-sy… · Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy tr…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

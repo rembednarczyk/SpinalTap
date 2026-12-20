@@ -221,8 +221,9 @@ export const strikeBody = (ctx: SimContext, car: CarState, self: EntityId, b: En
   const loss = (PEDESTRIAN.mass * plan.taken) / spec.mass;
   car.vel = { x: car.vel.x - c.push.x * loss, y: car.vel.y, z: car.vel.z - c.push.z * loss };
   const reduced = (PEDESTRIAN.mass * spec.mass) / (PEDESTRIAN.mass + spec.mass);
-  // The blow's energy over the 400 kJ as before the crash parameters (ADR-0130 §8: the pedestrians as they were).
-  takeHit(car, 0.5 * reduced * c.speed * c.speed, DAMAGE_ENERGY);
+  // The blow's energy over the 400 kJ as before the crash parameters (ADR-0130 §8: the pedestrians as they were); a
+  // blow that wrecks the car tells it as any hit that wrecks it does (G-1543).
+  if (takeHit(car, 0.5 * reduced * c.speed * c.speed, DAMAGE_ENERGY)) ctx.bus.emit("VehicleWrecked", { vehicleId: self, at: { ...car.pos } });
   const driver = driverOf(ctx, self);
   const by = driver?.id ?? self;
   const dir = { x: c.push.x, y: 0, z: c.push.z };

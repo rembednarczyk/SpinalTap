@@ -105,3 +105,7 @@ Różnice wobec wzorców:
 - Etap 0: postać, której plan zmienia się po fladze, szła do nowego miejsca piechotą od miejsca, w którym stała (AI idzie za pozą), a ta droga nie była sprawdzana tak jak ścieżki planu. Od etapu 1 plan zmienia się tylko poza wzrokiem gracza i postać od razu staje na nowym miejscu, więc tej drogi nie ma. Rozmowa postaci po wyniku zadania (do zamiany zostaje stara) rozgałęzia się w ink przez `has_flag`.
 - Nagroda przedmiotami daje tylko przedmioty stackowalne. Broń i mody (egzemplarze z `uid`) wymagają deterministycznego nadania egzemplarza; dodamy to, gdy zadanie tego potrzebuje („Piosenka z piwnic”).
 - ink rozgałęzia rozmowę o zadaniu pobocznym przez `has_flag` (flaga startu i flagi wyników). Zmienna `quest_step` dalej opisuje tylko wątek główny.
+
+## Zamknięcie 20.12
+
+Etap 0 (wspólna technika), „Wierni hologramu” (treść i renderer) i pierwszy pistolet od Kaito są w main (#1106 … #1393, ostatnia poprawka #1692). Kolejne zadania poboczne idą z planu `docs/plany/zadania-poboczne.md` na tej technice i nie wymagają zmian w tym ADR-ze; nagroda egzemplarzami broni i modów („Skutki”) wejdzie z zadaniem, które jej potrzebuje. Archiwum według przeglądu otwartych ADR-ów 20.12.

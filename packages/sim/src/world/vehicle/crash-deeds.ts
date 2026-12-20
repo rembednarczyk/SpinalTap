@@ -3,7 +3,7 @@ import type { SimContext } from "../context";
 import { applyReputationCause } from "../domain-ops";
 import { offend } from "../street";
 import { HIT_SPEED } from "./damage";
-import { RAM_SPEED } from "./police-ram";
+import { RAM_SPEED, crashIsHers } from "./police-ram";
 import type { TrafficHit } from "./world-car";
 
 /*
@@ -18,9 +18,6 @@ import type { TrafficHit } from "./world-car";
  * (G-1787: a series of bumps wrecks it too; a car of the street's wrecked so is smashed, G-1810). The deed is a smashed car's, not its id's (G-1788): one of the street
  * gone out of sight comes back whole with the same id from its timetable, another car to smash or wreck.
  */
-
-/** Is the crash hers to answer for: her own speed into the other and the closing speed both past `past` (m/s), a ram's by default? */
-export const crashIsHers = (own: number, closing: number, past = RAM_SPEED): boolean => own > past && closing > past;
 
 /** A car at `at` smashed by her car, the first time: `vandalism`. */
 const smashedAtWheel = (ctx: SimContext, at: Vec3): void => offend(ctx, "vandalism", at, undefined, undefined, { atWheel: true });

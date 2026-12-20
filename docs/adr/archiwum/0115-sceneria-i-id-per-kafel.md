@@ -4118,3 +4118,7 @@ Bramki każdego commitu:
 - Id bytów Lublina zmieniają się raz (commit 7), a id widoków raz (commit 6). Zapis, złoty hash podłogi i treść się nie zmieniają.
 - Koszt: `RenderSync` i cztery części engine dostają stan per chunk, a do testów dochodzą testy kolejności. Zaparkowane auta wymagają jednorazowej zmiany treści (punkt 8).
 - Ryzyko: wejście chunka w trakcie gry kosztuje jego leniwe liczenie (teren, ulica, bariery). Budżet 2 wejść na synchronizację i zapas pierścieni ponad LOD (50 m w bliskim, przy 50 m/s auta to 1 s) muszą to zmieścić; pomiar przy commicie 4 na chunku `krakowskie-2-0`.
+
+## Zamknięcie 20.12
+
+Etapy E1c i E2 ADR-0114 (sceneria w dwóch pierścieniach wokół gracza, `RenderSync` per chunk, stałe sloty id z kafla, teren ze szwami, zapis bez zmiany wersji) są w main: #1341 … #1949 (89 PR-ów z numerem ADR-u, wraz z poprawkami glitchy po etapach). Dalsze skalowanie mapy prowadzi ADR-0114, a rozrost Lublina jest wstrzymany decyzją użytkownika z 20.12. Archiwum według przeglądu otwartych ADR-ów 20.12.

@@ -74,6 +74,8 @@ const isUnit = (c: VehicleState | PoliceUnit): c is PoliceUnit => "call" in c;
  * Forgets the patrol cars she shot that left the street (G-1809), each step before her trigger (`combatSystem`): one back
  * with the same id, from its timetable or a call, is another car. A patrol on its beat that took a call where it drove
  * (`pullUp`, `joinHunt`, a check) is the same car, its unit's now: no patrol of the id on its beat, its unit on the street.
+ * So is one taken off its beat out of her sight to come in on a call elsewhere (`leaveBeat`): it drove there, and a second
+ * shot into it is no second assault (G-1815, the decision of 20.12).
  */
 export const keepShotCars = (ctx: SimContext): void => {
   const shot = ctx.session.street.shotCars;
