@@ -48,6 +48,8 @@ const alongInto = (gap: number, parked: boolean): { damage: number; struck: Doma
   const hits: DomainEvents["VehicleHit"][] = [];
   sim.bus.on("VehicleHit", (h) => hits.push(h));
   const car = carAt(sim, "sedan", X0 - W / 2 - gap - R, Z0 + L / 2 - 0.25 - bodySpec("sedan").half.z, 0);
+  // Its body over the floor's tilt is set off where it was asked for: the gap to the parked car exact.
+  car.pos = { ...car.pos, x: X0 - W / 2 - gap - R };
   car.vel = { x: 0, y: 0, z: 40 / 3.6 };
   const at = { ...car.pos };
   const e = sim.world.add({ ...still, id: nextCarId(sim.world), position: { ...at }, prevPosition: { ...at }, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Car;
@@ -72,6 +74,7 @@ describe("a car wedged by a wall and a parked car (G-1750)", () => {
   const touching = (before: { x: number; z: number }, wall: number, gap = 0.02) => {
     const sim = scene(true, false);
     const car = carAt(sim, "sedan", X0 - W / 2 - gap - R, Z0, 0);
+    car.pos = { ...car.pos, x: X0 - W / 2 - gap - R };
     const out = crashIntoParked(ctxOf(sim), car, 999, { wall, before: { x: before.x, y: 0, z: before.z }, past: 2.5 });
     return { out, counted: sim.session.street.parkedDamage.get(PLACE) };
   };
