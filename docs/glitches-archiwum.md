@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1788 Patrol z tym samym id po zniknięciu wraku daje drugie −5 przy ponownym rozbiciu
+- Ważność: S4 · Zasięg: lokalny
+- Opis: ADR-0130 E6: wrak znika poza wzrokiem, patrol wraca z rozkładu z tym samym id i cały; jego ponowne rozbicie daje drugie −5. Odwrotnie przy wandalizmie: cywilne auto z tym samym id nie daje drugiego czynu (ryzyko w ADR-0130). Zgłosił autor E6.
+- Status: naprawione (20.12, 1941 scalony); wcześniej: w PR (#1941, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, razem z G-1787; wandalizm aut ruchu liczony na pojawienie się auta, nie po id); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1787 Patrol rozbity na wrak samymi słabymi uderzeniami nie daje −5 u Tessen
+- Ważność: S4 · Zasięg: lokalny
+- Opis: ADR-0130 E6: police-car-wrecked liczy się tylko z uderzenia powyżej RAM_SPEED, które robi wrak; seria uderzeń poniżej 4 m/s rozbija patrol bez kary. Zgłosił autor E6.
+- Status: naprawione (20.12, 1941 scalony); wcześniej: w PR (#1941, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, fix/g1787-g1788-czyny-zderzen d86164d8, do weryfikacji); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
 ### G-1773 Stop świeci we wszystkich autach ruchu przy wejściu w skaner i na końcu doganiania rozkładu
 - Ważność: S3 · Zasięg: szeroki
 - Opis: Transform.speed aut ruchu to prędkość pozorna po spowolnieniu (traffic-system.ts:757-758, velocity liczone z dt*scale przez ctx.dt). Wejście w skaner albo spowolnienie umiejętnością daje skok prędkości do 0,6, koniec doganiania (HURRY 1,3) skok 1,3→1; lampy stopu (ADR-0134 E2, tail-lights.ts) świecą wtedy ok. 0,7 s. Naprawa w kontrakcie (prędkość własna obok pozornej), sprawa Architekta. Znalazł weryfikator ADR-0134 E2 r2.

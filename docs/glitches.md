@@ -5399,18 +5399,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR (#1935, 20.12); wcześniej: w naprawie (20.12, kurator PRZYJĘTE Z UWAGAMI: changelog i powody HELD z ID glitchy; PR przy < 5); wcześniej: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: tools/orto
 
-### G-1787 Patrol rozbity na wrak samymi słabymi uderzeniami nie daje −5 u Tessen
-- Ważność: S4 · Zasięg: lokalny
-- Opis: ADR-0130 E6: police-car-wrecked liczy się tylko z uderzenia powyżej RAM_SPEED, które robi wrak; seria uderzeń poniżej 4 m/s rozbija patrol bez kary. Zgłosił autor E6.
-- Status: w PR (#1941, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, fix/g1787-g1788-czyny-zderzen d86164d8, do weryfikacji); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: sim
-
-### G-1788 Patrol z tym samym id po zniknięciu wraku daje drugie −5 przy ponownym rozbiciu
-- Ważność: S4 · Zasięg: lokalny
-- Opis: ADR-0130 E6: wrak znika poza wzrokiem, patrol wraca z rozkładu z tym samym id i cały; jego ponowne rozbicie daje drugie −5. Odwrotnie przy wandalizmie: cywilne auto z tym samym id nie daje drugiego czynu (ryzyko w ADR-0130). Zgłosił autor E6.
-- Status: w PR (#1941, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, razem z G-1787; wandalizm aut ruchu liczony na pojawienie się auta, nie po id); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: sim
-
 ### G-1789 rammedPolice liczy zderzenie po linii środków aut, nie po normalnej styku
 - Ważność: S4 · Zasięg: pościg, każde taranowanie patrolu
 - Opis: Weryfikacja G-1786 (sonda 46 scen, $S/v-g1786-out*.txt): (1) wjazd 30 km/h w bok tylnej połowy patrolu jadącego 40 km/h nie daje policeAssault (zbliżanie po linii środków 0,95–4,2 m/s, po normalnej 8,3 m/s), tak samo 50 na 60 km/h; (2) otarcie bokiem o stojący patrol (10°, 30 km/h, 1,45 m/s w bok) daje policeAssault i obławę poziomu 2. Było na main. Naprawa: rammedPolice bierze TrafficHit.own i speed (crashIsHers z ADR-0130 E6, PR #1932) po scaleniu #1932. Dolna strona progu zbliżania w police-ram.test.ts pokryta tylko przy 0,5×RAM_SPEED (mutacja ×0,6 przeżywa): przy naprawie test z obu stron.
