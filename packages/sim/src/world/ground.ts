@@ -222,7 +222,13 @@ export class GroundField {
   }
 
   private nearCut(x: number, z: number, margin: number): boolean {
-    for (let i = 0; i < this.cuts; i++) if (distanceTo(this.chunks.bounds[i] as Rect, x, z) <= margin) return true;
+    for (let i = 0; i < this.cuts; i++) {
+      const r = this.chunks.bounds[i] as Rect;
+      // Past the margin along an axis the distance is too (a root is no shorter than a side): the same answer
+      // without a root for each shaft at each sample of each slope (G-1831).
+      if (r.minX - x > margin || x - r.maxX > margin || r.minZ - z > margin || z - r.maxZ > margin) continue;
+      if (distanceTo(r, x, z) <= margin) return true;
+    }
     return false;
   }
 

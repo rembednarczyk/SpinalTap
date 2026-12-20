@@ -200,6 +200,15 @@ describe("a shaft cut into the ground (ADR-0071 stage 2)", () => {
     expect(dug.slopeAt(13, 21)).toBe(0);
   });
 
+  // G-1831: the shafts are skipped by their box before the distance's root; up to the slope's half span (0.25 m) off
+  // an edge, a sample of the slope still falls in the shaft, so the point is still beside it.
+  it("is no bank up to the slope's half span off each side, the span's very end too", () => {
+    for (const [x, z] of [[9.8, 21], [9.75, 21], [17.2, 21], [17.25, 21], [13, 19.8], [13, 19.75], [13, 22.6]] as const) {
+      expect(dug.steepAt(x, z), `${x}, ${z}`).toBe(false);
+      expect(dug.slopeAt(x, z)).toBeCloseTo(whole.slopeAt(x, z), 6);
+    }
+  });
+
   it("lets a ray through its hole and stops one going into the terrain round it", () => {
     expect(dug.rayHit({ x: 11, y: -3, z: 21 }, { x: 1, y: 0, z: 0 }, 5)).toBeNull();
     expect(whole.rayHit({ x: 11, y: -3, z: 21 }, { x: 1, y: 0, z: 0 }, 5)).toBe(0);

@@ -17,7 +17,7 @@ import { MeshSink } from "../../../packages/engine/src/renderer/mesh-sink";
 import { GAME_PROPS, WORLD_STREET_PROPS } from "../../../packages/sim/src/content/street-props";
 import type { Finding } from "../src/map-coverage";
 import { scanProps } from "./patrol-mesh";
-import { type Plate, STEP, TOUCH, type TrimShell, cityTrim, flatPlates, inBandGap, mapSignPlates, neonPlate, samples } from "./sign-cornice";
+import { type Plate, STEP, TOUCH, type TrimShell, cityTrim, flatPlates, inBandGap, mapSignPlates, neonPlate } from "./sign-cornice";
 
 /**
  * A facade's prop in a solid sticking out of the facade (G-1672, the user's decision of 19.12): the
@@ -101,25 +101,58 @@ export const plinthShells = (frames: readonly FacadeFrame[], name: (i: number) =
     return band ? [{ building: name(i), ring: f.b.ring, bands: [{ out: PLINTH_BAND.out, ...band }] }] : [];
   });
 
-/** A prop as the scan samples it: its name, its middle and its faces' points every `STEP`. */
+/**
+ * A prop as the scan samples it: its name, its middle and its faces' points every `STEP`, x, y, z one after another
+ * (`triples` reads them back as points). Flat, not a point an array: the facade's plates and the wall furniture have
+ * 10 million of them, held by three checks, and as arrays their garbage took half of `prop-in-cornice` (G-1831).
+ */
 export interface Piece {
   readonly what: string;
   readonly mid: readonly [number, number, number];
-  readonly points: readonly (readonly [number, number, number])[];
+  readonly points: Float64Array;
 }
 
-export const platePiece = (p: Plate): Piece => ({ what: p.what, mid: [0, 1, 2].map((k) => p.a[k]! + (p.b[k]! - p.a[k]!) / 2 + (p.d[k]! - p.a[k]!) / 2) as [number, number, number], points: samples(p) });
+/** Flat points (`Piece`) as points. */
+export const triples = (flat: Float64Array): [number, number, number][] => Array.from({ length: flat.length / 3 }, (_, i) => [flat[3 * i]!, flat[3 * i + 1]!, flat[3 * i + 2]!]);
 
-/** The points of a mesh's triangles, every `STEP` along their two sides from the first corner. */
-export const meshPoints = (sink: MeshSink): [number, number, number][] => {
-  const out: [number, number, number][] = [];
+/** The samples of a plate's face, every `STEP` along both its sides: `samples` of `sign-cornice.ts`, flat. */
+export const plateSamples = (p: Plate): Float64Array => {
+  const [u0, u1, u2] = [p.b[0] - p.a[0], p.b[1] - p.a[1], p.b[2] - p.a[2]];
+  const [v0, v1, v2] = [p.d[0] - p.a[0], p.d[1] - p.a[1], p.d[2] - p.a[2]];
+  const nu = Math.max(1, Math.ceil(Math.hypot(u0, u1, u2) / STEP));
+  const nv = Math.max(1, Math.ceil(Math.hypot(v0, v1, v2) / STEP));
+  const out = new Float64Array(3 * (nu + 1) * (nv + 1));
+  let at = 0;
+  for (let i = 0; i <= nu; i++) {
+    for (let j = 0; j <= nv; j++) {
+      out[at++] = p.a[0] + (u0 * i) / nu + (v0 * j) / nv;
+      out[at++] = p.a[1] + (u1 * i) / nu + (v1 * j) / nv;
+      out[at++] = p.a[2] + (u2 * i) / nu + (v2 * j) / nv;
+    }
+  }
+  return out;
+};
+
+export const platePiece = (p: Plate): Piece => ({ what: p.what, mid: [0, 1, 2].map((k) => p.a[k]! + (p.b[k]! - p.a[k]!) / 2 + (p.d[k]! - p.a[k]!) / 2) as [number, number, number], points: plateSamples(p) });
+
+/** The points of a mesh's triangles, every `STEP` along their two sides from the first corner, flat (`Piece`). */
+export const meshPoints = (sink: MeshSink): Float64Array => {
+  const out: number[] = [];
   const v = (i: number) => [sink.positions[i * 3]!, sink.positions[i * 3 + 1]!, sink.positions[i * 3 + 2]!] as const;
   for (let t = 0; t + 2 < sink.indices.length; t += 3) {
     const [a, b, c] = [v(sink.indices[t]!), v(sink.indices[t + 1]!), v(sink.indices[t + 2]!)];
     const n = Math.max(1, Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2])) / STEP));
-    for (let i = 0; i <= n; i++) for (let j = 0; i + j <= n; j++) out.push([0, 1, 2].map((k) => a[k]! + ((b[k]! - a[k]!) * i) / n + ((c[k]! - a[k]!) * j) / n) as [number, number, number]);
+    for (let i = 0; i <= n; i++) {
+      for (let j = 0; i + j <= n; j++) for (let k = 0; k < 3; k++) out.push(a[k]! + ((b[k]! - a[k]!) * i) / n + ((c[k]! - a[k]!) * j) / n);
+    }
   }
-  return out;
+  return Float64Array.from(out);
+};
+
+/** The first id of a bin's that passes, in their order. */
+const first = (ids: Iterable<number>, pass: (id: number) => boolean): number | undefined => {
+  for (const i of ids) if (pass(i)) return i;
+  return undefined;
 };
 
 /** Each piece with a point in a solid, out of every outline in `rings`. */
@@ -134,10 +167,11 @@ export const piecesInSolids = (pieces: readonly Piece[], solids: readonly Solid[
     let points = 0;
     let low = Infinity;
     let high = -Infinity;
-    for (const [x, y, z] of p.points) {
-      const cut = [...index.at(x, z)].find((i) => solids[i]!.inside(x, y, z));
+    for (let k = 0; k < p.points.length; k += 3) {
+      const [x, y, z] = [p.points[k]!, p.points[k + 1]!, p.points[k + 2]!];
+      const cut = first(index.at(x, z), (i) => solids[i]!.inside(x, y, z));
       if (cut === undefined) continue;
-      if ([...walls.at(x, z)].some((i) => pointInRing({ x, z }, rings[i]!))) continue;
+      if (first(walls.at(x, z), (i) => pointInRing({ x, z }, rings[i]!)) !== undefined) continue;
       hit ??= solids[cut]!;
       points++;
       low = Math.min(low, y);
@@ -170,7 +204,11 @@ export const wallFurniturePieces = (items: readonly StreetPropItem[], props: Cit
     if (DECAL_KINDS.has(p.prop)) bakeDecal(sink, p);
     else if (!(props && bakeStreetModel(sink, props, p))) bake(sink, nearModel(p.prop, p.shape, "high"), p);
     const points = meshPoints(sink);
-    const mid = [0, 1, 2].map((k) => points.reduce((a, q) => a + q[k]!, 0) / Math.max(1, points.length)) as [number, number, number];
+    const mid = [0, 1, 2].map((k) => {
+      let sum = 0;
+      for (let i = k; i < points.length; i += 3) sum += points[i]!;
+      return sum / Math.max(1, points.length / 3);
+    }) as [number, number, number];
     return { what: `${p.prop} ${p.x.toFixed(1)},${p.z.toFixed(1)}`, mid, points };
   });
 
