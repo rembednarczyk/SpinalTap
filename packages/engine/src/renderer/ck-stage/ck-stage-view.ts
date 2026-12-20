@@ -50,12 +50,12 @@ export const BUILD_REACH = 200;
 
 /**
  * The square before Centrum Kultury in the picture (ADR-0111 stage 3a): its projector and its loungers (two meshes of the
- * dressing's material, the loungers out only while the film is on, G-1830), the film's beam and picture (one additive
+ * dressing's material, both out only while the film is on, G-1830 and G-1846), the film's beam and picture (one additive
  * mesh, on only while the film is on) and the lights of `CkStageState`. The app feeds what is on (`set`) from the simulation's programme each frame.
  */
 export class CkStageView {
   private readonly state: CkStageState;
-  private props: Mesh | null = null;
+  private projector: Mesh | null = null;
   private loungers: Mesh | null = null;
   /** Whether the loungers were out last frame. */
   private out = false;
@@ -95,10 +95,10 @@ export class CkStageView {
    * false (no map city, or in a closed hall, ADR-0082 §3.8) hides them all.
    */
   frame(eye: { readonly x: number; readonly z: number }, dt: number, city: boolean): void {
-    if (!this.props && city && Math.hypot(eye.x - STAGE.x, eye.z - STAGE.z) < BUILD_REACH) this.build();
-    if (!this.props) return;
-    this.props.setEnabled(city);
+    if (!this.projector && city && Math.hypot(eye.x - STAGE.x, eye.z - STAGE.z) < BUILD_REACH) this.build();
+    if (!this.projector) return;
     const film = city && this.state.look.film;
+    this.projector.setEnabled(film);
     this.film?.setEnabled(film);
     this.loungers?.setEnabled(film);
     if (film && !this.out) this.onLoungersOut();
@@ -111,11 +111,11 @@ export class CkStageView {
   }
 
   private build(): void {
-    const props = new MeshSink();
-    planProjector(props);
+    const projector = new MeshSink();
+    planProjector(projector);
     const scene = this.scene();
-    this.props = sinkToMesh(scene, "ck-stage-props", props);
-    this.props.material = this.materials().get("dressing");
+    this.projector = sinkToMesh(scene, "ck-stage-projector", projector);
+    this.projector.material = this.materials().get("dressing");
     const loungers = new MeshSink();
     planLoungers(loungers);
     this.loungers = sinkToMesh(scene, "ck-stage-loungers", loungers);
@@ -142,6 +142,6 @@ export class CkStageView {
 
   /** What the square shows now and the lights registered (tests, debug). */
   get debug(): { readonly film: boolean; readonly stageLight: boolean; readonly lights: readonly string[]; readonly built: boolean; readonly loungers: boolean } {
-    return { ...this.state.look, lights: this.state.lightsOn, built: this.props !== null, loungers: this.out };
+    return { ...this.state.look, lights: this.state.lightsOn, built: this.projector !== null, loungers: this.out };
   }
 }
