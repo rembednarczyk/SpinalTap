@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { StreetPropKind } from "../../../packages/core/src/world/city-geo.ts";
+import type { LublinChunkData } from "../../../packages/sim/src/content/lublin/types.ts";
 import type { Pt } from "../src/geometry.ts";
-import type { PropsPlan } from "../src/props-gen.ts";
+import { type PropsPlan, generateProps } from "../src/props-gen.ts";
 import { Site } from "../src/props-site.ts";
 import { type Pavement, ZoneRule, bandsOf, intoZone, inZone, pavementAt, zoneOf } from "../src/props-zones.ts";
 import { KRAKOWSKIE_CHUNKS, LUBLIN_PROP_TABLE } from "../src/tile-tables.ts";
@@ -106,5 +107,40 @@ describe("the pavement's zones (ADR-0094 stage 5)", () => {
     expect(lamps.length).toBeGreaterThan(20);
     expect(kerbs[Math.floor(kerbs.length / 2)]).toBeLessThan(1.5);
     expect(kerbs.filter((d) => d < Infinity).length).toBeGreaterThan(lamps.length * 0.8);
+  });
+
+  it("moves the rule's benches on a 4 m pavement out of the walking way, the map's stay; two passes the same", () => {
+    // An east-west road on z 26-34, a 4 m pavement north of it to a row of houses from z = 38.
+    const chunk: LublinChunkData = {
+      id: "test-0-0",
+      district: "doki",
+      bounds: { minX: 0, maxX: 100, minZ: 0, maxZ: 60 },
+      terrain: { originX: 0, originZ: 0, cell: 50, cols: 3, rows: 2, heights: [0, 0, 0, 0, 0, 0] },
+      buildings: [{ id: "w", x: 50, z: 45, y: 0, outline: [-50, -7, 50, -7, 50, 7, -50, 7], parts: [], height: 12, plinth: 0, levels: 3, use: "residential", look: 1, source: "default" }],
+      ground: [
+        { surface: "sidewalk", outline: [0, 34, 100, 34, 100, 38, 0, 38] },
+        { surface: "road", outline: [0, 26, 100, 26, 100, 34, 0, 34] },
+      ],
+      streets: [{ name: "Tutejsza", kind: "residential", line: [0, 30, 100, 30] }],
+      markings: [],
+      pois: [],
+    };
+    const plan: PropsPlan = {
+      items: [
+        { id: "osm.bench", kind: "bench", points: [[20, 36.5], [60, 36.5]] },
+        { id: "area.bench", kind: "bench", count: 8, polygon: [2, 34.2, 98, 34.2, 98, 37.8, 2, 37.8] },
+      ],
+    };
+    const pass = () => generateProps(plan, [chunk]);
+    const out = pass();
+    expect(out).toEqual(pass());
+    const site = new Site([chunk]);
+    const benches = out.byChunk.get(chunk.id)!.filter((i) => i.prop === "bench");
+    const mapped = benches.filter((b) => b.z === 36.5 && (b.x === 20 || b.x === 60));
+    expect(mapped).toHaveLength(2);
+    const ruled = benches.filter((b) => !mapped.includes(b));
+    expect(ruled.length).toBeGreaterThan(3);
+    for (const b of ruled) expect(inZone(pavementAt(site, b), "bench"), `${b.x},${b.z}`).toBe(true);
+    expect(out.stats.zones.moved.bench).toBeGreaterThan(0);
   });
 });

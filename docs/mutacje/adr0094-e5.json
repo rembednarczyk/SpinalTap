@@ -1,0 +1,22 @@
+{
+  "opis": "ADR-0094 etap 5: strefy chodnika (props-zones.ts), reguła generatora i skan prop-outside-zone. Progi FACADE_BAND, GARDEN_BAND, GARDEN_WIDE, WALK_BAND, KERB_BAND, KERB_NEAR, KERB_SPOT i ZONE_MOVE daje --auto-progi (×0,5 i ×3).",
+  "testy": ["tools/osm-import/test/props-zones.test.ts"],
+  "mutacje": [
+    { "nazwa": "plac bez krawężnika: pas fasady nie jest pasem mebli", "plik": "tools/osm-import/src/props-zones.ts",
+      "tekst": " || (kerbless && own === \"kerb\" && zone === \"facade\")", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "punkty mapy też przesuwane", "plik": "tools/osm-import/src/props-zones.ts",
+      "tekst": "PROP_ZONE[x.prop] === undefined || this.pinned.has(x.from ?? \"\")", "zamiana": "PROP_ZONE[x.prop] === undefined", "oczekiwanie": "pada" },
+    { "nazwa": "meble pasa fasady też przesuwane", "plik": "tools/osm-import/src/props-zones.ts",
+      "tekst": "  if (PROP_ZONE[kind] !== \"kerb\") return null;\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "bez drogi z powrotem do pasa fasady", "plik": "tools/osm-import/src/props-zones.ts",
+      "tekst": "  if (w.fromFacade && !w.fromKerb) ways.push(", "zamiana": "  if (w.fromFacade && !w.fromKerb && false) ways.push(", "oczekiwanie": "pada" },
+    { "nazwa": "droga nie sortowana od najbliższej", "plik": "tools/osm-import/src/props-zones.ts",
+      "tekst": "  ways.sort((a, b) => Math.abs(a.by) - Math.abs(b.by));\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "pas ruchu tylko na chodniku", "plik": "tools/osm-import/src/props-zones.ts",
+      "tekst": "return w.onWalk && w.facade <= bands.facade + WALK_BAND", "zamiana": "return w.facade <= bands.facade + WALK_BAND", "oczekiwanie": "pada" },
+    { "nazwa": "generator bez reguły stref", "plik": "tools/osm-import/src/props-gen.ts",
+      "tekst": "    const start = zones.start(x, fits);", "zamiana": "    const start = x.p;", "oczekiwanie": "pada" },
+    { "nazwa": "krawężnik mierzony do muru", "plik": "tools/osm-import/src/props-site.ts",
+      "tekst": "      if (s.surface !== surface) return false;", "zamiana": "      if (s.surface !== \"building\") return false;", "oczekiwanie": "pada" }
+  ]
+}
