@@ -5538,6 +5538,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: odłożone (20.12, rozrost Lublina wstrzymany)
 - Pakiet właściciela: packages/sim
 
+### G-1822 rej.py g-new liczy numer tylko z rejestru bieżącej gałęzi, nie z gałęzi otwartych PR-ów
+- Ważność: S3 · Zasięg: każdy nowy glitch, gdy inna sesja albo PR dopisuje wpisy
+- Opis: next_number bierze najwyższy G z docs/glitches.md i archiwum w bieżącym katalogu. 20.12 dało to dwa zdublowane numery: G-1544 w #1944 (inna sesja) i G-1817 w rejestrze orkiestratora, nadany chwilę po tym, jak #1944 dostał G-1817 (poprawione na G-1821). Kierunek: przy g-new i t-new uwzględnić też najwyższy numer z gałęzi origin/* (git grep po ### G-NNN), test z gałęzią z wyższym numerem; strażnik w after-merge albo round: ten sam numer w dwóch gałęziach.
+- Status: zgłoszone
+- Pakiet właściciela: tools/rejestry
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
