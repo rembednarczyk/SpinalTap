@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1772 Zatoki postojowe otagowane jak parking-plac rysowane jako plac przy jezdni (16 obrysów)
+- Ważność: S4 · Zasięg: tools/osm-import (parkingi surface przy jezdni), 16 obrysów w 6 dzielnicach
+- Opis: Nowa kontrola skanu lot-hugs-carriageway (propozycja kuratora z przeglądu G-1667): obrys amenity=parking surface z ≥25% obwodu w 1,5 m od jezdni (lub na niej) to zatoka otagowana jak plac; gra rysuje ją jako plac zamiast pasa postojowego. 16 obrysów, m.in. w522499471, w227698440 (na jezdni Nadstawnej), w522482244 (69%). Do oceny kuratora: w174600668 (Plac Czechowicza) i w227679484 (Ciasna) przy ulicach service z jezdnią. w1261814243 (z bazy kuratora) nie łapie się: 21%, reszta boku przy deptaku Karmelickiej bez jezdni.
+- Status: naprawione (20.12, 1922 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: lot-hugs-carriageway chopina-0-0 -460,-160; lot-hugs-carriageway czechowka-1-2 350,720; lot-hugs-carriageway krakowskie-0-0 -80,-180; lot-hugs-carriageway krakowskie-0-0 10,-100; lot-hugs-carriageway krakowskie-0-1 0,110; lot-hugs-carriageway krakowskie-1-0 140,-130; lot-hugs-carriageway podzamcze-0-1 660,460; lot-hugs-carriageway podzamcze-0-1 620,550; lot-hugs-carriageway podzamcze-0-2 600,630; lot-hugs-carriageway podzamcze-0-2 550,670; lot-hugs-carriageway podzamcze-1-1 730,440; lot-hugs-carriageway podzamcze-1-1 800,470; lot-hugs-carriageway podzamcze-2-0 1030,220; lot-hugs-carriageway podzamcze-2-2 970,750; lot-hugs-carriageway stare-miasto-0-1 470,60; lot-hugs-carriageway stare-miasto-0-1 460,80
+
 ### G-1744 test:related nie wybiera vehicle-traffic-struck przy zmianie traffic-system.ts
 - Ważność: S4 · Zasięg: tools/test-related, sim (testy ruchu)
 - Opis: Agent ADR-0130 E4: zmiana w packages/sim/src/systems/traffic-system.ts (nowy traffic-wrecks.ts); pierwszy bieg bramek nie wybrał vehicle-traffic-struck, spadek wyszedł dopiero w ręcznym biegu testów ruchu. Sprawdzić, czy reguła zdarzeń z G-1721 (#1913) to pokrywa (VehicleWrecked/VehicleHit), a jeśli nie, dlaczego (hub index.ts, głębokość 3, limit 40).
