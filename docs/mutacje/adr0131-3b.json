@@ -1,5 +1,5 @@
 {
-  "opis": "ADR-0131 etap 3b: przyciemnienie jadących aut 0,85 i początek zaniku szyb (60% zasięgu zbliżeń), progi ×0,5 i ×3; strażnik auta gracza; podsiatki po setIndices",
+  "opis": "ADR-0131 etap 3b: przyciemnienie jadących aut 0,85 i początek zaniku szyb (60% zasięgu zbliżeń), progi ×0,5 i ×3; strażnik auta gracza; podsiatki po setIndices; szyby zbliżeń poza poświatą",
   "testy": ["packages/engine/test/vehicle-glass.test.ts"],
   "mutacje": [
     { "nazwa": "DRIVING_TINT x0,5", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "export const DRIVING_TINT = 0.85;", "zamiana": "export const DRIVING_TINT = 0.425;", "oczekiwanie": "pada" },
@@ -12,6 +12,9 @@
     { "nazwa": "auto gracza tez 0,85", "plik": "packages/engine/src/renderer/vehicle-fleet.ts", "tekst": "this.moving && m !== this.chased ? DRIVING_TINT : null", "zamiana": "this.moving ? DRIVING_TINT : null", "oczekiwanie": "pada" },
     { "nazwa": "zaparkowane tez 0,85", "plik": "packages/engine/src/renderer/vehicle-fleet.ts", "tekst": "this.moving && m !== this.chased ? DRIVING_TINT : null", "zamiana": "m !== this.chased ? DRIVING_TINT : null", "oczekiwanie": "pada" },
     { "nazwa": "bez odbudowy podsiatek", "plik": "packages/engine/src/renderer/vehicle-closeups.ts", "tekst": "      mesh.subMeshes = [];", "zamiana": "      if (mesh.subMeshes.length === 0) mesh.subMeshes = []; else return;", "oczekiwanie": "pada" },
-    { "nazwa": "szklo na Low", "plik": "packages/engine/src/renderer/vehicle-views.ts", "tekst": "lod.high + lod.driving > 0 ? new VehicleGlass", "zamiana": "lod.high + lod.driving >= 0 ? new VehicleGlass", "oczekiwanie": "pada" }
+    { "nazwa": "szklo na Low", "plik": "packages/engine/src/renderer/vehicle-views.ts", "tekst": "lod.high + lod.driving > 0 ? new VehicleGlass", "zamiana": "lod.high + lod.driving >= 0 ? new VehicleGlass", "oczekiwanie": "pada" },
+    { "nazwa": "szyby w poswiacie", "plik": "packages/engine/src/renderer/vehicle-closeups.ts", "tekst": "if (this.glow) keepOutOfGlow(this.glow, glass);", "zamiana": "if (this.glow) void glass;", "oczekiwanie": "pada" },
+    { "nazwa": "poswiata bez wykluczen", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "!out.has(m) && can(mesh, m)", "zamiana": "can(mesh, m)", "oczekiwanie": "pada" },
+    { "nazwa": "poswiata pomija cala pule", "plik": "packages/engine/src/renderer/vehicle-glass.ts", "tekst": "!out.has(m) && can(mesh, m)", "zamiana": "!out.has(m) && can(mesh, m) && !mesh", "oczekiwanie": "pada" }
   ]
 }
