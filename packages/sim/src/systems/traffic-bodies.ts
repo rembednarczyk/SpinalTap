@@ -85,9 +85,9 @@ interface Sweep {
 }
 
 /**
- * Each vehicle's sweeps, one for each reach it was read to where it stands, read again only once it has moved: every
- * vehicle near it reads it in a step, to its stopping reach, to `CROSS_LOOK` or to none. One sweep kept for the last
- * reach alone was read again three of five times with the reaches taking turns (G-1771: the siren's way at Grafa).
+ * Each vehicle's sweeps, one for each reach it was read to where it stands, read again only once it has moved or turned:
+ * every vehicle near it reads it in a step, to its stopping reach, to `CROSS_LOOK` or to none. Of the sweeps read again
+ * with one kept for the last reach alone, three of five were the same place to another reach (G-1771: the siren at Grafa).
  */
 const sweeps = new WeakMap<Vehicle, Sweep[]>();
 /**
