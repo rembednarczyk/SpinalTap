@@ -87,6 +87,7 @@ import { fillAreaMismatch } from "./fill-area";
 import { fillGap } from "./fill-gap";
 import { fillOnGreen, lawnOnLeafOffPaving } from "./fill-on-green";
 import { lanePlaceOnGreen } from "./lane-place-on-green";
+import { withinReach } from "./lane-reach";
 import { lawnStripOnPaving, mapLawns } from "./lawn-strip-on-paving";
 import { groundUnderPlinth, steepWayCut } from "./terrain-cuts";
 import { generatedCity } from "../../osm-import/test/city.ts";
@@ -859,10 +860,10 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
       }),
     ),
   /** A crowd lane's walker on a car lane (the set pieces' own lanes aside). */
-  "walker-on-car-lane": () =>
-    CROWD_LANES.filter((l) => !l.id.startsWith("targ-") && !l.id.startsWith("doki-")).flatMap((l) =>
-      l.points.flatMap(([x, z]) => (cars.some((r) => projectOn(r.points, x, z).d < 2.5) ? [{ at: near(x, z), what: l.id }] : [])),
-    ),
+  "walker-on-car-lane": () => {
+    const onCarLane = withinReach(cars.map((r) => r.points), 2.5);
+    return CROWD_LANES.filter((l) => !l.id.startsWith("targ-") && !l.id.startsWith("doki-")).flatMap((l) => l.points.flatMap(([x, z]) => (onCarLane(x, z) ? [{ at: near(x, z), what: l.id }] : [])));
+  },
   /** A solid piece of furniture (covers and bollards aside) a car would drive into, its body-only solids too (G-1043). */
   "furniture-in-car-lane": () =>
     Object.values(WORLD_STREET_PROPS)
