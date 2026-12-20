@@ -105,7 +105,7 @@ export const policeHearShot = (ctx: SimContext, shooter: Entity, from: Vec3, end
   if (cars.length === 0) return null;
   const { heard, hit } = shotAtPolice(cars, from, ends, Math.min(POLICE_SHOT_RADIUS, alertRadius));
   if (!heard) return null;
-  // The car hit as it is before it pulls up: pulled up, it is the same car (`keepShotCars`).
+  // The car hit as it was shot, on its beat or a call: pulled up after it, it is the same car (`keepShotCars`).
   const car = hit && onStreet(ctx, hit.id);
   setHeat(ctx, policeShot(ctx.state.domain.heat, shooter.position));
   // A patrol on its beat that heard it pulls up and its crew starts the action: no man on foot comes from nowhere (the user's decision of 13.12).
@@ -114,7 +114,7 @@ export const policeHearShot = (ctx: SimContext, shooter: Entity, from: Vec3, end
   // The crew's report goes to Tessen's hunt only: another security's (one hunt at a time, ADR-0029) it would raise.
   if (driveBy) return hit?.id ?? null;
   const shot = ctx.session.street.shotCars;
-  if (!hit || !car || shot.get(hit.id) === car || ctx.state.domain.heat.faction !== "tessen") return null;
+  if (!hit || !car || shot.has(hit.id) || ctx.state.domain.heat.faction !== "tessen") return null;
   shot.set(hit.id, car);
   report(ctx, "assault", "patrol", hit.id, shooter.id, shooter.position);
   return null;
