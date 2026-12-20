@@ -1,0 +1,22 @@
+{
+  "opis": "G-1782: czasy plików testów wobec main w tempie runnera shardu (mediana now/main po plikach shardu, nie mniej niż 1); regresja jednego pliku +50% i +2 s po przeliczeniu nadal ostrzega",
+  "testy": ["tools/test-time/test/times.test.ts"],
+  "mutacje": [
+    { "nazwa": "bez tempa w isSlower (próg bezwzględny)", "plik": "tools/test-time/src/times.ts",
+      "tekst": "head.ms - base.ms * pace > ABSOLUTE_LIMIT_MS", "zamiana": "head.ms - base.ms > ABSOLUTE_LIMIT_MS", "oczekiwanie": "pada" },
+    { "nazwa": "bez tempa w isSlower (próg względny)", "plik": "tools/test-time/src/times.ts",
+      "tekst": "head.ms > base.ms * pace * (1 + RELATIVE_LIMIT)", "zamiana": "head.ms > base.ms * (1 + RELATIVE_LIMIT)", "oczekiwanie": "pada" },
+    { "nazwa": "compareTimes bez shardów (tempo całości)", "plik": "tools/test-time/src/times.ts",
+      "tekst": "const sets = shards.length > 0 ? shards : [{ files: head }];", "zamiana": "const sets = [{ files: head }];", "oczekiwanie": "pada" },
+    { "nazwa": "tempo bez dolnej granicy 1", "plik": "tools/test-time/src/times.ts",
+      "tekst": "ratios.length >= PACE_MIN_FILES ? Math.max(1, median(ratios)) : 1", "zamiana": "ratios.length >= PACE_MIN_FILES ? median(ratios) : 1", "oczekiwanie": "pada" },
+    { "nazwa": "tempo z 9 plików", "plik": "tools/test-time/src/times.ts",
+      "tekst": "export const PACE_MIN_FILES = 10;", "zamiana": "export const PACE_MIN_FILES = 9;", "oczekiwanie": "pada" },
+    { "nazwa": "tempo liczy pliki pod 1 s", "plik": "tools/test-time/src/times.ts",
+      "tekst": "return b && b.ms >= PACE_MIN_MS ? [t.ms / b.ms] : [];", "zamiana": "return b ? [t.ms / b.ms] : [];", "oczekiwanie": "pada" },
+    { "nazwa": "tempo pliku zawsze 1", "plik": "tools/test-time/src/times.ts",
+      "tekst": "const pace = paceOf.get(file) ?? 1;", "zamiana": "const pace = 1;", "oczekiwanie": "pada" },
+    { "nazwa": "plik w tempie pierwszego shardu", "plik": "tools/test-time/src/times.ts",
+      "tekst": "if (!paceOf.has(f)) paceOf.set(f, paces[i]!.pace);", "zamiana": "if (!paceOf.has(f)) paceOf.set(f, paces[0]!.pace);", "oczekiwanie": "pada" }
+  ]
+}
