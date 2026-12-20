@@ -17,6 +17,8 @@ type Street = LublinChunkData["streets"][number];
 const chunk = (district: LublinChunkData["district"], ...streets: Partial<Street>[]): LublinChunkData =>
   ({ id: "c-0-0", district, streets: streets.map((s) => ({ name: "Kozia", kind: "living_street", line: [0, 0, 50, 0], ...s })) }) as unknown as LublinChunkData;
 const uses = (c: LublinChunkData) => piecesOf(c).map((p) => `${p.name}:${p.use}`);
+/** The routes a route's row links on into, as the net carries them past `TrafficRow`'s type. */
+const linksOf = (i: number): readonly number[] => (TRAFFIC_ROWS[i] as { links?: readonly number[] }).links ?? [];
 
 describe("the living streets' traffic (G-1752)", () => {
   it("drives a living street's cars outside the Old Town, Królewska's in it; the deptak, a closed one and the Old Town's side streets keep their vans", () => {
@@ -47,7 +49,7 @@ describe("the living streets' traffic (G-1752)", () => {
       cars.some((i) => {
         const ls = lanes(TRAFFIC_ROUTES[i]!);
         if (ls.some((l, k) => l === from && ls[k + 1] === to)) return true;
-        return ls.at(-1) === from && (TRAFFIC_ROWS[i]!.links ?? []).some((j) => lanes(TRAFFIC_ROUTES[j]!)[0] === to);
+        return ls.at(-1) === from && linksOf(i).some((j) => lanes(TRAFFIC_ROUTES[j]!)[0] === to);
       });
     expect(drives(W, "Królewska")).toBe(true);
     expect(drives("Królewska", W)).toBe(true);
@@ -93,8 +95,8 @@ describe("the living streets' traffic (G-1752)", () => {
         expect(drivable(TRAFFIC_ROUTES[i]!), street).toBe(true);
         expect(g.routes.includes(i), street).toBe(true);
         // Out of it into another route, and from another into it.
-        expect(TRAFFIC_ROWS[i]!.links?.some((j) => j !== i), street).toBe(true);
-        expect(TRAFFIC_ROWS.some((r, j) => j !== i && r.links?.includes(i)), street).toBe(true);
+        expect(linksOf(i).some((j) => j !== i), street).toBe(true);
+        expect(TRAFFIC_ROWS.some((_, j) => j !== i && linksOf(j).includes(i)), street).toBe(true);
       }
     }
   });
