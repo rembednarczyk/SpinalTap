@@ -94,6 +94,18 @@ describe("bare ground laid from the orthophoto's cover (ADR-0077 step 1.1)", () 
     expect(surfaceAt(coverFills(RECT, cover(at), [east], [], TOWN), { x: 15.25, z: 10.25 })).toEqual(["square"]);
   });
 
+  it("keeps a lawn running from one paved place to the next whole: its sliver between them is the lawn's, however small (G-1743)", () => {
+    // Two places 8 m apart, 2 m once grown by `FILL.zoneMargin`; a lawn across both between z 6 and 14, paving round it.
+    const town: TownPlaces = { areas: [box(0, 0, 6, 20), box(14, 0, 20, 20)], stops: [], shops: [] };
+    const across = (x: number, z: number) => (z > 6 && z < 14 ? COVER.green : COVER.paving);
+    const fills = coverFills(RECT, cover(across), [], [], town);
+    for (const x of [9.25, 10.25, 10.75]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual(["grass"]);
+    // A lawn of the one place and the other's paving: a strip by the paving, not part of a lawn; it goes.
+    const strip = coverFills(RECT, cover((x, z) => (x < 11 ? across(x, z) : COVER.paving)), [], [], town);
+    expect(surfaceAt(strip, { x: 10.25, z: 10.25 })).toEqual([]);
+    expect(surfaceAt(strip, { x: 5.25, z: 10.25 })).toEqual(["grass"]);
+  });
+
   it("gives way within 5 m of a carriageway behind bare ground on its kerb, and stays on the kerb", () => {
     const fills = coverFills(RECT, cover((x) => (x > 12 && x < 13 ? COVER.asphalt : undefined)), [road], [], TOWN);
     for (const x of [12.25, 13.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual([]);

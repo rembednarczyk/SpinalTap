@@ -174,6 +174,11 @@ export class VehicleHeadlights {
     return this.states.get(id)?.on ?? false;
   }
 
+  /** How bright a car's dipped beam is now, 0..1 (its rear position lamps follow it, ADR-0134 stage 2); 0 for one out of view. */
+  levelOf(id: EntityId): number {
+    return this.states.get(id)?.level ?? 0;
+  }
+
   /** How many cars' beams and pools were drawn last frame (tests, stats). */
   get drawn(): number {
     return this.mesh.isEnabled(false) ? this.count : 0;

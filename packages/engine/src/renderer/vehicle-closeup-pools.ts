@@ -3,6 +3,7 @@ import type { GlowLayer, Plane, Scene, ShaderMaterial, Vector3 } from "../babylo
 import type { BeaconLamp } from "./vehicle-hover-fx";
 import type { VehicleTemplate } from "./vehicle-models";
 import { CloseUpPool, type PoolMember } from "./vehicle-closeups";
+import { REAR_AS_BUILT, type RearLamps } from "./tail-lamps";
 
 /** Seconds a look's pool stays laid out with no vehicle of that look in it before it is let go. */
 export const CLOSE_UP_IDLE = 20;
@@ -103,10 +104,15 @@ export class CloseUpPools<M extends LookMember> {
     m.slot = -1;
   }
 
-  /** Writes the close-up `high` of `m` where its transform puts it, its light bar's `dark` lamp folded (a hover's). */
-  place(m: M, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null): void {
+  /**
+   * Writes the close-up `high` of `m` where its transform puts it, its light bar's `dark` lamp folded (a hover's), its
+   * rear lamps' glass at `lamps.tail` and its reversing lamps lit only `lamps.backwards` (ADR-0134 stage 2).
+   */
+  place(m: M, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null, lamps: RearLamps = REAR_AS_BUILT): void {
     const p = m.pool === null ? undefined : this.pools.get(m.pool);
-    if (p && m.slot >= 0) p.pool.place(m.slot, high, tr, dark);
+    if (!p || m.slot < 0) return;
+    p.pool.place(m.slot, high, tr, dark, lamps.backwards);
+    p.pool.lightTail(m.slot, high, lamps.tail);
   }
 
   /** The vehicles wearing a close-up now. */

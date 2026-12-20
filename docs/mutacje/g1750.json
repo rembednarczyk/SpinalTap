@@ -1,0 +1,22 @@
+{
+  "opis": "G-1750: klin ściany i zaparkowanego, zaparkowane bierze udział tylko z prędkości zbliżania do siebie, reszta jak ściana",
+  "testy": ["packages/sim/test/parked-crash-wedge.test.ts", "packages/sim/test/parked-crash.test.ts"],
+  "mutacje": [
+    { "nazwa": "całe uderzenie w zaparkowane (bez min)", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const speed = Math.min(hit.wall, closing);", "zamiana": "const speed = hit.wall;", "oczekiwanie": "pada" },
+    { "nazwa": "bez progu uderzenia dla zaparkowanego", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "if (speed <= hit.past) return null;", "zamiana": "if (speed <= 0) return null;", "oczekiwanie": "pada" },
+    { "nazwa": "bez reszty jak ściana", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const rest = speed < hit.wall ? wallEnergy(car.model, Math.sqrt(hit.wall * hit.wall - speed * speed)) : 0;", "zamiana": "const rest = 0;", "oczekiwanie": "pada" },
+    { "nazwa": "normalna odwrócona", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const closing = -(hit.before.x * touched.out.x + hit.before.z * touched.out.z);", "zamiana": "const closing = hit.before.x * touched.out.x + hit.before.z * touched.out.z;", "oczekiwanie": "pada" },
+    { "nazwa": "środek okręgu w obrysie bez kierunku", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const inside = along === 0 && across === 0;", "zamiana": "const inside = false;", "oczekiwanie": "pada" },
+    { "nazwa": "speed = closing (bez górnej strony min)", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const speed = Math.min(hit.wall, closing);", "zamiana": "const speed = closing;", "oczekiwanie": "pada" },
+    { "nazwa": "TOUCH 0.5", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const TOUCH = 0.05;", "zamiana": "const TOUCH = 0.5;", "oczekiwanie": "pada" },
+    { "nazwa": "TOUCH 0.01", "plik": "packages/sim/src/world/vehicle/parked-crash.ts",
+      "tekst": "const TOUCH = 0.05;", "zamiana": "const TOUCH = 0.01;", "oczekiwanie": "pada" }
+  ]
+}
