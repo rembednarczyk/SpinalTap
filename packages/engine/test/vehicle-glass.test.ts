@@ -115,8 +115,9 @@ describe("the close-ups' clear glass (ADR-0131 stage 3b)", () => {
     const { scene, mesh, glow } = await street("high", true, false, true);
     const drawn: string[] = [];
     glow!.onBeforeRenderMeshToEffect.add((m) => drawn.push(m.name));
-    scene.activeCamera = new FreeCamera("eye", new Vector3(0, 1.5, -2), scene);
-    scene.activeCamera.setTarget(new Vector3(0, 1, 5));
+    const eye = new FreeCamera("eye", new Vector3(0, 1.5, -2), scene);
+    eye.setTarget(new Vector3(0, 1, 5));
+    scene.activeCamera = eye;
     scene.render();
     expect(mesh!.subMeshes.length).toBe(2);
     expect(drawn.filter((n) => n === mesh!.name).length).toBe(1);
