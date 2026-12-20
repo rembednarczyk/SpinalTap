@@ -6,7 +6,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 ## Teraz
 
 Glitche w naprawie i w PR (30):
-- G-455 · S4 · w PR · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
+- G-455 · S4 · w PR #1944 · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
 - G-1350 · S2 · w PR · tools/osm-import · Import footway=sidewalk daje chodniki na jezdni
 - G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
 - G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
@@ -306,7 +306,7 @@ Decyzje z 7 dni do 18.12 (104):
 - G-452 · S4 · zgłoszone · tools/osm-import (buildings) · Szczeliny 1–15 cm między przylegającymi budynkami z OSM (T-223)
 - G-453 · S4 · zgłoszone · packages/ui (HUD, skan) · Karta skanu na telefonie zasłania cel misji
 - G-454 · S4 · zgłoszone · e2e (QA), packages/app (input) · E2E: `step` przy zamrożonej symulacji nie przesuwa gracza z wciśniętym drążkiem
-- G-455 · S4 · w PR · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
+- G-455 · S4 · w PR #1944 · packages/sim (crime-system) · Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 za…
 - G-456 · S4 · zgłoszone · packages/sim (AI, treść Alchemii), pack… · Napad `raid_east` w `m4-contracts` zależy od kolejności id encji
 - G-462 · S4 · zgłoszone · tools/osm-import, packages/engine (mapc… · Inne ruiny z OSM rysowane jak budynki
 - G-463 · S4 · zgłoszone · packages/sim (test) · Złote hashe nie obejmują XP zleceń, premii za brak wykrycia i wrogów powyżej po…

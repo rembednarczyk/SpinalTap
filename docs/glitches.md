@@ -1019,7 +1019,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e (QA), packages/app (input)
 
 ### G-455 Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 zamiast −2
-- Status: w PR; wcześniej: zgłoszone (7.11, weryfikator #355; także na main)
+- Status: w PR #1944; wcześniej: w PR; wcześniej: zgłoszone (7.11, weryfikator #355; także na main)
 - Ważność: S4 · Zasięg: kanał świadka nie wywołuje `dropBodyCalls`, więc telefon o napaści dolicza −1 po zgłoszonym zabójstwie; niespójne z zasadą jednego czynu (ADR-0070); przy okazji nieścisłe komentarze `WitnessCall.body` (`components/ai.ts:174`) i `Offence.body` (`context.ts:108`)
 - Pakiet właściciela: packages/sim (crime-system)
 
