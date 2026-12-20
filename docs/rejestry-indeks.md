@@ -851,7 +851,7 @@ Decyzje z 7 dni do 18.12 (104):
 - G-1541 · S4 · zgłoszone · sim · Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - G-1542 · S4 · w PR · sim · spotNear przesuwa punkty bez kontroli odległości od nominału
 - G-1543 · S4 · w PR · sim · Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
-- G-1544 · S4 · zgłoszone · packages/sim (systems/ai/civilian-ai-sy… · Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy tr…
+- G-1817 · S4 · zgłoszone · packages/sim (systems/ai/civilian-ai-sy… · Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy tr…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

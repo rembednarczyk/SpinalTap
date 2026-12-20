@@ -4682,7 +4682,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Poprawka 20.12: strikeBody wysyła VehicleWrecked, gdy takeHit robi z auta wrak (test strike-wreck.test.ts pada bez niej). Dzielnik pieszych zostaje DAMAGE_ENERGY: ADR-0130 §8 zostawia ujednolicenie z CRASH_SPEC poza ADR-em.
 
-### G-1544 Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy trasie tłumu
+### G-1817 Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy trasie tłumu
 - Ważność: S4 · Zasięg: trasy tłumu przy graczu z reputacją cywilów ≤ −50; ok. 7 osób po 3 min
 - Opis: Pozostałość ADR-0070 (do decyzji od 5.11): przechodzień w martwej strefie ucieczki (7–9 m) stoi i patrzy na gracza, a jego trasa prowadzi przez promień, więc zostaje w miejscu, dopóki gracz nie odejdzie; nie obchodzi go. Decyzja użytkownika 20.12: zgłoszenie S4, poprawka osobno, ADR-0070 do archiwum.
 - Status: zgłoszone (20.12)

@@ -141,4 +141,4 @@ Stymulant Shizuka (`steady_stim`) to stymulant bojowy, nie podstawa: wroga klini
 
 Etapy 1–5 są w main (#267, #274, #278, #283), uzupełnienia 5.11 i 6.11 w #299 i #311. Ostatni otwarty glitch zasady jednego czynu, G-455 (przechodzień, który widział nokaut, dzwonił dalej po zabójstwie zgłoszonym przez patrol: −3 zamiast −2), naprawiony w #1944: zgłoszone zabójstwo odwołuje telefony o czynach na tej ofierze, jak znalezienie zwłok (G-447).
 
-Punkt „do decyzji” z 5.11 (gracz wrogi ulicy przy trasie tłumu zostawia pierścień nieruchomych przechodniów w 7–9 m) użytkownik rozstrzygnął 20.12: to glitch S4 (G-1544), naprawiany osobno w `sim`; nie blokuje zamknięcia ADR-u. Datek przed Centrum Kultury odnawiany po wczytaniu (G-1067) należy do ADR-0111.
+Punkt „do decyzji” z 5.11 (gracz wrogi ulicy przy trasie tłumu zostawia pierścień nieruchomych przechodniów w 7–9 m) użytkownik rozstrzygnął 20.12: to glitch S4 (G-1817), naprawiany osobno w `sim`; nie blokuje zamknięcia ADR-u. Datek przed Centrum Kultury odnawiany po wczytaniu (G-1067) należy do ADR-0111.
