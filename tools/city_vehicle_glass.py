@@ -16,7 +16,8 @@ The panes, per look (`LOOKS`):
   foot (the 930's fog lamps' lenses, on that cell at 0.23-0.31 m, are lamps: left on the body);
 - the Merc's: its source skin's regions of `glass` (`city_vehicle_hover_table.REGIONS`, the first holding the UVs'
   middle, as the bake names its parts).
-A file whose panes are one range already (`glass`) keeps them: a second pass gives the same bytes.
+A file of the bake's runs whose panes are one range already (`glass`) keeps them; the others' are found anew from
+their skin; a second pass gives the same bytes.
 
 The B-pillar per look (`LOOKS[...]['b']`, z in the file, its front +z): a triangle whose middle is ahead of it is
 the front's. It lies in a gap between panes, so no pane is split: the 930's and the 240K's behind their doors'
@@ -39,12 +40,14 @@ from city_kit_gltf import accessor, read_glb, write_glb  # noqa: E402
 
 FRONT, REAR = 0.25, 0.65
 # Per look: its B-pillar (`b`), and how its panes are found (`panes`: the bake's runs; `cell`: the skin's texels
-# (x, y, w, h of 1024) over `foot` m, if given (the 930's: its fog lamps' lenses under it); `regions`: the Merc's source skin).
+# (x, y, w, h of 1024) over `foot` m, if given (the 930's: its fog lamps' lenses under it); `regions`: the Merc's source skin,
+# behind `nose` m (z), if given: the 4 triangles of its region `glass` on the Merc's nose, 14 cm² at z 2.25 (G-1833), are
+# no pane: left on the body).
 LOOKS = {
     'veh-koziol': {'b': -0.72, 'panes': True},
     'veh-porsche': {'b': -0.527, 'cell': (0, 768, 256, 256), 'foot': 0.6},
     'veh-datsun': {'b': -0.475, 'cell': (320, 256, 64, 64)},
-    'veh-tessen': {'b': -0.95, 'regions': True},
+    'veh-tessen': {'b': -0.95, 'regions': True, 'nose': 2.0},
     'veh-cyber': {'b': -0.5, 'panes': True},
     'veh-trolleybus': {'b': 4.62, 'panes': True},
 }
@@ -61,10 +64,11 @@ def _ranges(runs, n):
 def panes_of(look, m, extras):
     """Which of the close-up's triangles are its panes (a mask over its triangles)."""
     I = m['ind'].reshape(-1, 3)
-    if 'glass' in extras:
+    spec = LOOKS[look]
+    # The bake's runs, once together its `glass`; the others' panes found anew from their skin each pass.
+    if spec.get('panes') and 'glass' in extras:
         g = extras['glass']
         return _ranges([(g['first'] // 3, g['count'] // 3)], len(I))
-    spec = LOOKS[look]
     if spec.get('panes'):
         return _ranges(extras['panes'], len(I))
     u = m['uv'][I].mean(1) * 1024
@@ -75,7 +79,7 @@ def panes_of(look, m, extras):
     part = np.full(len(I), '', object)
     for name, (u0, v0, u1, v1) in REGIONS[::-1]:
         part[(u[:, 0] >= u0) & (u[:, 0] < u1) & (u[:, 1] >= v0) & (u[:, 1] < v1)] = name
-    return part == 'glass'
+    return (part == 'glass') & (m['pos'][I][:, :, 2].mean(1) < spec.get('nose', np.inf))
 
 
 def front_of(look, m):
