@@ -1,0 +1,211 @@
+import { type SaveSnapshot, hm } from "@seki/core";
+import { describe, expect, it } from "vitest";
+import { Simulation, ground, type Entity } from "../src";
+import { TRAFFIC_ROUTES } from "../src/content/traffic";
+import { onRoad } from "../src/content/lublin/roads";
+import { inBuilding } from "../src/content/lublin/places";
+import type { PoliceCall, PoliceStage, PoliceUnit } from "../src/world/components/police";
+import { type GoingRound, type Obstacle, ROUND_MAX, goRound, poseOn } from "../src/world/police-driver";
+import { type LanePath, lanePath } from "../src/world/police-lanes";
+import { patrolBeats, patrolId } from "../src/world/police-patrol";
+import { SEPARATION } from "../src/world/police-pursuit";
+import { PARKED_INPUT } from "../src/world/police-unit";
+import { lanePose } from "../src/world/traffic";
+import { newCar } from "../src/world/vehicle/state";
+import { teleportPlayer } from "./helpers";
+
+/*
+ * A unit on its way to a call held up by another unit parked on its way, on another call, goes round it as the traffic
+ * goes round a wreck (G-1799): held `PASS_AFTER` (2.5 s), on its left where the carriageway has room and nobody comes
+ * the other way while it goes by, else on its right, else it waits behind it. Before, it stood behind it as long as she
+ * looked (82 s of 90 on Grafa) and drove on with no body only once she looked away.
+ */
+
+const GRAFA = TRAFFIC_ROUTES[patrolBeats().find((b) => TRAFFIC_ROUTES[b.route]!.street === "Emanuela Grafa")!.route]!;
+const [A, B] = patrolBeats().map((b) => b.unit);
+/** `tessen-hover`'s half width and half length (m), and how fast it goes by what it goes round (`PASS_SPEED`, m/s). */
+const [HALF_W, HALF_L, PASS_SPEED] = [1.12, 2.3, 2];
+
+/** Grafa's lane from `s0` m along it, 170 m, `aside` m right of its line: 8.5 m of carriageway from 190 m on, 6.9 m at 146–166 m. */
+const way = (s0: number, aside = 0): LanePath => {
+  const points = Array.from({ length: 18 }, (_, k) => lanePose(GRAFA, s0 + 10 * k, aside)).map((p) => [p.x, p.z] as const);
+  return lanePath(points, points.map(() => GRAFA.speed));
+};
+const WIDE = way(190);
+
+const callAt = (s: number): PoliceCall => {
+  const p = lanePose(GRAFA, s, 7.4);
+  return { at: { x: p.x, y: 0, z: p.z }, kind: "secure", seconds: 60 };
+};
+const unitOf = (unit: number, call: PoliceCall, stage: PoliceStage, along: number, path: LanePath): PoliceUnit => ({
+  unit,
+  id: patrolId(unit),
+  call,
+  stage,
+  path,
+  along,
+  left: 600,
+  stuck: 0,
+  ghost: 0,
+  unseen: 0,
+  aside: 0,
+  blocked: 0,
+  input: PARKED_INPUT,
+  crew: [],
+  acts: [],
+});
+
+let morning: SaveSnapshot | null = null;
+const tenOClock = (): SaveSnapshot => {
+  if (morning) return morning;
+  const base = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
+  base.enqueue({ type: "wait", minutes: (hm(10) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
+  base.step();
+  return (morning = base.snapshot(null, "test", ""));
+};
+
+type Car = Entity & { car: NonNullable<Entity["car"]> };
+
+/**
+ * A on its way along Grafa from `s0` to a call 20 m past its end, B parked on another call `at` m along it (none with
+ * `at` null), 30 s at most; she stands by the lane 110 m on and watches the way (`watch`) or looks on along it. Each a
+ * body from the first step. When A's tail is past B's nose (s, -1 never), the longest A stood, its furthest aside, the
+ * furthest B was moved (m), and whether A's outer side ever left the carriageway.
+ */
+const drive = (s0: number, at: number | null, watch = true) => {
+  const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
+  const path = way(s0);
+  const her = lanePose(GRAFA, s0 + 110, 7);
+  const spot = ground(her.x, her.z, 0.05);
+  teleportPlayer(sim, spot, her.yaw);
+  const a = unitOf(A!, callAt(s0 + path.length + 20), "respond", 0, path);
+  sim.session.police.units.push(a);
+  if (at !== null) sim.session.police.units.push(unitOf(B!, callAt(s0 + at + 10), "engage", at, path));
+  sim.step();
+  if (watch) teleportPlayer(sim, spot, her.yaw + Math.PI);
+  const car = (id: number): Car | undefined => sim.world.with("car").entities.find((e) => e.id === id) as Car | undefined;
+  const b0 = car(patrolId(B!))?.position;
+  const out = { passed: -1, stood: 0, aside: 0, moved: 0, offRoad: false };
+  let stand = 0;
+  for (let i = 0; i < 30 * 60 && a.stage === "respond"; i++) {
+    sim.step();
+    const c = car(a.id);
+    expect(c, "A keeps its body").toBeDefined();
+    stand = Math.hypot(c!.car.vel.x, c!.car.vel.z) < 0.5 ? stand + 1 / 60 : 0;
+    out.stood = Math.max(out.stood, stand);
+    if (Math.abs(a.aside) > Math.abs(out.aside)) out.aside = a.aside;
+    const side = Math.sign(a.aside) * HALF_W;
+    const [tx, tz] = [Math.sin(c!.yaw), Math.cos(c!.yaw)];
+    if (a.aside !== 0 && !onRoad(c!.position.x + tz * side, c!.position.z - tx * side)) out.offRoad = true;
+    const bNow = car(patrolId(B!))?.position;
+    if (b0 && bNow) out.moved = Math.max(out.moved, Math.hypot(bNow.x - b0.x, bNow.z - b0.z));
+    if (out.passed < 0 && at !== null && a.along > at + 2 * HALF_L) out.passed = i / 60;
+  }
+  return out;
+};
+
+describe("a unit on a call goes round another parked on its way, in her sight (G-1799)", () => {
+  it("on Grafa's 8.5 m it goes by on its left 2.5 s after it stopped behind it, without touching it; out of her sight the same", () => {
+    const free = drive(190, null);
+    const held = drive(190, 80);
+    // Alone it drives the 90 m in 8 s; held up, by 22 s (it stood 82 s of 90 behind it before the change).
+    expect(free.stood).toBe(0);
+    expect(held.passed).toBeGreaterThan(0);
+    expect(held.passed).toBeLessThan(30);
+    expect(held.stood).toBeGreaterThan(2.5);
+    expect(held.stood).toBeLessThan(6);
+    // On its left, a lane over, on the carriageway; B not hit.
+    expect(held.aside).toBeLessThan(-3);
+    expect(held.aside).toBeGreaterThanOrEqual(-ROUND_MAX);
+    expect(held.offRoad).toBe(false);
+    expect(held.moved).toBeLessThan(0.05);
+    expect(drive(190, 80, false).passed).toBe(held.passed);
+  });
+
+  it("on Grafa's 6.9 m at 146–166 m neither side has room: it waits behind it, in its lane", () => {
+    const held = drive(100, 56);
+    expect(held.passed).toBe(-1);
+    expect(held.aside).toBe(0);
+    expect(held.stood).toBeGreaterThan(20);
+  });
+});
+
+/** A standing `along` m on `path`, B parked `ahead` m further, `lat` m right of its line, heading its way. */
+const parked = (path: LanePath, along: number, ahead: number, lat: number): Obstacle => {
+  const p = poseOn(path, along + ahead);
+  return { x: p.x + p.tz * lat, z: p.z - p.tx * lat, vx: 0, vz: 0, w: HALF_W, l: HALF_L, yaw: Math.atan2(p.tx, p.tz), room: SEPARATION - 2.5, pass: true };
+};
+/** Another car `fwd` m ahead of A and `lat` right of its way at A, heading its way (`back` the other way) at `v` m/s. */
+const other = (path: LanePath, along: number, fwd: number, lat: number, v = 0, back = false): Obstacle => {
+  const h = poseOn(path, along);
+  const k = back ? -1 : 1;
+  return { x: h.x + h.tx * fwd + h.tz * lat, z: h.z + h.tz * fwd - h.tx * lat, vx: k * h.tx * v, vz: k * h.tz * v, w: HALF_W, l: HALF_L, yaw: Math.atan2(k * h.tx, k * h.tz) };
+};
+
+/** Which way A standing `along` m on `path` steps aside 3 s after `obstacles` held it: -1 left, 1 right, 0 it waits. */
+const sideOf = (path: LanePath, along: number, obstacles: Obstacle[]): number => {
+  const p = poseOn(path, along);
+  const car = newCar("tessen-hover", p.x, 0, p.z, Math.atan2(p.tx, p.tz));
+  const st: GoingRound = { aside: 0, blocked: 0 };
+  for (let i = 0; i < 180; i++) goRound(st, car, path, along, obstacles, 1 / 60);
+  return Math.sign(st.aside);
+};
+
+describe("which side it goes round a parked car on, and when it waits (G-1799)", () => {
+  const AT = 68;
+  /** B 12 m ahead of A: where A stands behind it on Grafa's 8.5 m (`drive`). */
+  const b = (lat: number) => parked(WIDE, AT, 12, lat);
+
+  it("the room `gapAhead` keeps beside one standing: B within it holds A and A goes round it; past it A drives by", () => {
+    // Its side 1.12 + 0.4 (`SIDE_ROOM`) off A's: B's middle 2.64 m right of A's line.
+    expect(sideOf(WIDE, AT, [b(2.59)])).toBe(-1);
+    expect(sideOf(WIDE, AT, [b(2.69)])).toBe(0);
+  });
+
+  it("a unit parked in the lane beside, outside that room, is not what it goes round: it goes round B on the right", () => {
+    // C 3.3 m left of A's line, nearer than B, beside B's left way round: 2.18 m off A's side, past the 1.52 m.
+    expect(sideOf(WIDE, AT, [b(0), parked(WIDE, AT, 8, -3.3)])).toBe(1);
+  });
+
+  it("on its left within `ROUND_MAX` (3.5 m), then on its right", () => {
+    // 3.14 m off B's middle: its half width twice and `PASS_ROOM`.
+    expect(sideOf(WIDE, AT, [b(-0.3)])).toBe(-1);
+    expect(sideOf(WIDE, AT, [b(-0.4)])).toBe(1);
+  });
+
+  it("one coming the other way in the left lane: left only if it gets there after A has gone by at `PASS_SPEED`", () => {
+    // A's way round: from its tail to its tail past B's nose, 16.6 m on; at 10 m/s the other comes 10 · 18.9 / 2 m in that time.
+    const end = 12 + 2 * HALF_L;
+    const reach = end + HALF_L + (10 * (end + HALF_L)) / PASS_SPEED;
+    expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, reach - 1, -3.5, 10, true)])).toBe(1);
+    expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, reach + 1, -3.5, 10, true)])).toBe(-1);
+  });
+
+  it("one standing beside the way round: within `SIDE_ROOM` of A's side there it goes right", () => {
+    // The left way round 3.14 m left; one standing 1.12 + 1.12 + 0.4 m further left of it is at its edge.
+    const edge = -3.14 - (2 * HALF_W + 0.4);
+    expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, 14, edge + 0.05)])).toBe(1);
+    expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, 14, edge - 0.05)])).toBe(-1);
+  });
+
+  it("the left way round only with its outer side on the carriageway along it (Grafa at 110–130 m: 4.2 m left of the line)", () => {
+    const path = way(60);
+    const [at, ahead] = [52, 12];
+    // The test's own reading of the carriageway: the least lat of B whose left way round keeps A's outer side on it, every 0.25 m.
+    const fits = (lat: number): boolean => {
+      for (let f = -HALF_L; f <= ahead + 2 * HALF_L; f += 0.25) {
+        const p = poseOn(path, at + f);
+        const e = lat - 3.14 - HALF_W;
+        if (!onRoad(p.x + p.tz * e, p.z - p.tx * e) || inBuilding(p.x + p.tz * e, p.z - p.tx * e)) return false;
+      }
+      return true;
+    };
+    let lat = -1;
+    while (!fits(lat)) lat += 0.01;
+    expect(lat).toBeGreaterThan(-0.5);
+    expect(lat).toBeLessThan(0.5);
+    expect(sideOf(path, at, [parked(path, at, ahead, lat + 0.1)])).toBe(-1);
+    // Short of it the right has no room either (4.2 m right of the line): it waits.
+    expect(sideOf(path, at, [parked(path, at, ahead, lat - 0.1)])).toBe(0);
+  });
+});
