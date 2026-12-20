@@ -5541,14 +5541,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1838 Radiowóz po PIT-cie stoi w fazie wait na pasie przeciwnym, auto z naprzeciwka w niego wjeżdża
 - Ważność: S3 · Zasięg: pościg Tessen, PIT (ADR-0116 6e/6f)
 - Opis: Weryfikacja 6f r2 (20.12): Lubartowska, sedan bez hamowania D 150 m, 9 m/s uderza 6,7 s po PIT-cie w radiowóz stojący na pasie przeciwnym (faza wait z 6e). Sondy: scratchpad v-pit6f2-*.
-- Status: zgłoszone (20.12)
+- Status: później: nie odtwarza się jako błąd gry (20.12, fixer): uderzenie w radiowóz stojący na swoim pasie, sedan sondy zjeżdża z pasa (G-1858); do zamknięcia razem z poprawką sceny G-1858; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
 ### G-1839 Radiowóz staje przy aucie mijającym go z naprzeciwka i gubi graczkę
 - Ważność: S3 · Zasięg: pościg Tessen, poziomy 2 i 3
 - Opis: Weryfikacja 6f r2 (20.12): po minięciu auta z naprzeciwka radiowóz staje (0 m/s), potem jedzie 11,1 m/s wobec jej 12,8 m/s i ją gubi (D 150, 8 m/s; także poziom 2). Sondy: v-pit6f2-trace3/4.txt.
-- Status: zgłoszone (20.12)
+- Status: później: nie odtwarza się jako błąd gry (20.12, fixer): radiowóz staje przez gapAhead przed sedanem sondy 2,2–2,7 m od linii (próg 2,47 m), sedan zjeżdża z pasa (G-1858); do zamknięcia razem z G-1858; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
+- Poboczne fixera: 11,1 m/s, przy których radiowóz gubi graczkę jadącą 12,8 m/s, nie zależy od auta z naprzeciwka: limit 8 m/s pasa × SIREN_SPEED 1,4 (ADR-0116 §4); to decyzja projektowa, do pokazania użytkownikowi.
 
 ### G-1841 Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
 - Ważność: S4 · Zasięg: auto graczki po włamaniu
@@ -5626,6 +5627,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1857 Objazd auta graczki po PASS_AFTER nie sprawdza jezdni ani ruchu z przeciwka
 - Ważność: S3 · Zasięg: ruch uliczny, auta graczki zaparkowane na pasie
 - Opis: traffic-system.ts:742–747: objazd auta graczki poza rampami nie sprawdza onRoad ani ruchu z przeciwka (objazd wraku sprawdza oba). Od ADR-0133 P2b1 (PASS_ROOM 1 m) bok auta wychodzi poza jezdnię częściej: z lewej 7,9% punktów pasów zamiast 5,8%, z prawej 44% zamiast 37% (sonda statyczna weryfikatora, 4086 punktów). Do P2b2.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1858 Sedan z naprzeciwka w scenie oncomingRun jedzie prosto i zjeżdża na pas radiowozu
+- Ważność: S4 · Zasięg: testy sim, police-pit-oncoming-scene.ts
+- Opis: Fixer G-1838/39 (20.12): kierowca sondy i oncomingRun (packages/sim/test/police-pit-oncoming-scene.ts) jedzie prosto w kierunku odcinka pasa, na którym go postawiono; na Lubartowskiej po 100 m jest 2,0–2,65 m za osią, na pasie radiowozu. Sceny pościgu z autem z naprzeciwka mierzą więc zderzenia, których w grze nie ma. Kontrola z sedanem trzymającym pas: 22 przebiegi, 0 uderzeń. Sondy: scratchpad g1838-sondy.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
