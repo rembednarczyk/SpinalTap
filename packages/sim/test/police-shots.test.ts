@@ -186,9 +186,9 @@ describe("a shot at Tessen's patrol car or near it starts the hunt (ADR-0116 sta
     for (const e of [...sim.world].filter((o) => o.id === p.id)) sim.world.remove(e);
     const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
     holder.domain = { ...holder.domain, heat: calm };
-    const back = before(sim, 50, true);
-    // Her pistol ready again (`interval`): the steps of the traffic bringing it back may be few.
+    // Her pistol ready again (`interval`) before she stands and aims: the steps of the traffic bringing it back may be few.
     run(sim, 30);
+    const back = before(sim, 50, true);
     expect(back.vehicle).not.toBe(p.vehicle);
     const shots = collect<DomainEvents["ShotFired"]>(sim, "ShotFired");
     run(sim, 1, input({ fire: true, aim: true }));
