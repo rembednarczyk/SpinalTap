@@ -67,6 +67,12 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 
 ## Później
 
+- **[20.12, decyzja użytkownika, zakolejkowane bez realizacji] Kierownica przez Gamepad API z osobnymi pedałami i sprzęgłem.** Odłożony punkt ADR-0097 (archiwum, „Zamknięcie 20.12”): osie kierownicy 1:1, pedały gazu, hamulca i sprzęgła osobno, force feedback przez Gamepad haptics tam, gdzie przeglądarka go daje. Użytkownik 20.12: „chwilowo nie rób tych trzech pozycji, tylko zakolejkuj”.
+
+- **[20.12, decyzja użytkownika, zakolejkowane bez realizacji] Przechył telefonu jako sterowanie autem.** Odłożony punkt ADR-0097 (opcja obok kierownicy dotykowej w HUD na telefonie). Bez realizacji na razie, jak pozycja wyżej.
+
+- **[20.12, decyzja użytkownika, zakolejkowane bez realizacji] Scena jazdy w `e2e/npr-perf.spec.ts`.** Odłożony punkt ADR-0097: budżet rysowania i migawka NPR z autem w ruchu. Wstrzymane, bo shard e2e na wolnych runnerach jest już na granicy 25 minut. Bez realizacji na razie, jak pozycje wyżej.
+
 - **[13.12, z prośby użytkownika o kroki postaci] Kroki NPC z ich parametrów.** Dziś słychać tylko kroki postaci prowadzonej (`AudioListenerPose.step`, ADR-0013 dopisek 13.12). NPC (przechodnie, strażnicy, policja) nie mają kroków: potrzebne pozycyjne kroki z `footstepProfile` ich statystyk i ubioru (`outfit` wrogów), z budżetem głosów i zasięgiem słyszenia; osobny etap po odsłuchu kroków postaci.
 
 
