@@ -16,6 +16,11 @@ krakowskie-2-1 320,90
 krakowskie-2-1 350,100
 krakowskie-2-1 280,110
 nabrzeze-1-0 2620,190
+narutowicza-1-0 120,-520
+narutowicza-1-0 130,-510
+narutowicza-1-0 160,-500
+narutowicza-1-0 100,-350
+narutowicza-2-0 280,-360
 niecala-0-1 -160,570
 niecala-0-2 -140,620
 niecala-0-2 -160,630

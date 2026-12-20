@@ -5,6 +5,8 @@ krakowskie-0-1 -1,71
 krakowskie-0-1 -13,79
 krakowskie-0-1 -34,110
 krakowskie-1-1 86,-7
+krakowskie-2-0 422,-261
+narutowicza-0-0 -39,-355
 podzamcze-0-1 696,476
 podzamcze-0-1 708,491
 podzamcze-0-1 714,524

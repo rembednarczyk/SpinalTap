@@ -15,6 +15,7 @@ czechowka-1-0 488,173
 czechowka-1-0 489,183
 czechowka-1-1 440,525
 krakowskie-2-1 361,-7
+narutowicza-2-0 427,-284
 podzamcze-0-1 530,478
 podzamcze-2-1 988,470
 poza -257,161

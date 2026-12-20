@@ -51,6 +51,13 @@ krakowskie-2-0 274,-24
 krakowskie-2-1 249,-7
 nabrzeze-1-1 2681,297
 nabrzeze-1-1 2664,308
+narutowicza-0-0 -62,-436
+narutowicza-0-0 -125,-397
+narutowicza-0-0 -131,-385
+narutowicza-0-0 -66,-383
+narutowicza-0-0 -39,-355
+narutowicza-0-0 -16,-336
+narutowicza-1-0 34,-462
 niecala-0-0 -91,330
 niecala-0-0 -185,345
 niecala-1-0 79,281

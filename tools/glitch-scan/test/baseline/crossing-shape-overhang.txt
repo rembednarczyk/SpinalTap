@@ -9,6 +9,7 @@ czechowka-1-1 508,371
 krakowskie-0-0 -101,-269
 krakowskie-1-1 225,159
 nabrzeze-0-0 2497,208
+narutowicza-0-0 -98,-271
 niecala-1-1 95,509
 niecala-1-1 88,563
 podzamcze-0-0 572,160

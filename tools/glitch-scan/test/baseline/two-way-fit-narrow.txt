@@ -1,2 +1,3 @@
 # two-way-fit-narrow: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+narutowicza-1-0 187,-439
 podzamcze-2-0 990,289

@@ -59,6 +59,7 @@ nabrzeze-1-1 2630,350
 nabrzeze-1-1 2640,350
 nabrzeze-1-1 2640,360
 nabrzeze-1-1 2650,360
+narutowicza-0-0 -90,-310
 niecala-0-1 -180,380
 niecala-1-2 -20,750
 niecala-1-2 -20,760

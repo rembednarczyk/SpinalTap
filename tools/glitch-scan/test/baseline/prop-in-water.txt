@@ -2,3 +2,6 @@
 nabrzeze-0-1 2441,345
 nabrzeze-0-1 2444,375
 nabrzeze-0-1 2450,404
+narutowicza-2-0 456,-496
+narutowicza-2-0 366,-434
+narutowicza-2-0 384,-434

@@ -1,5 +1,9 @@
 # height-vs-lod1: grid 1 m (x,z rounded); a count after the place is how many findings hold it
 chopina-0-0 -463,-266
+narutowicza-0-0 -136,-405
+narutowicza-1-0 232,-432
+narutowicza-2-0 277,-328
+narutowicza-2-0 297,-320
 niecala-0-2 -152,653
 podwale-0-0 797,-159
 stare-miasto-0-1 514,126

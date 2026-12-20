@@ -1,2 +1,6 @@
 # furniture-in-car-lane: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+narutowicza-1-0 188,-438
+narutowicza-1-0 200,-432
+narutowicza-2-0 253,-390
+narutowicza-2-0 264,-376
 podzamcze-1-2 860,603

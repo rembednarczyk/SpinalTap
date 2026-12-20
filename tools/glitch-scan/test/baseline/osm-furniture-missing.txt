@@ -15,6 +15,10 @@ krakowskie-2-0 299,-88
 krakowskie-2-0 296,-87
 krakowskie-2-0 329,-77
 krakowskie-2-1 384,80
+narutowicza-1-0 194,-288
+narutowicza-1-0 180,-282
+narutowicza-1-0 198,-280
+narutowicza-1-0 185,-275
 podwale-1-1 1089,152
 podwale-1-1 1091,158
 podzamcze-0-0 719,289

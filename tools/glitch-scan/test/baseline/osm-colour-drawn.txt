@@ -1,6 +1,7 @@
 # osm-colour-drawn: grid 1 m (x,z rounded); a count after the place is how many findings hold it
 krakowskie-2-0 415,-79
 krakowskie-2-0 416,-70
+narutowicza-0-0 -88,-368
 podwale-0-0 898,-225
 podzamcze-1-0 893,215
 stare-miasto-0-0 586,-147

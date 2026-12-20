@@ -1,0 +1,2 @@
+# parked-car-in-aisle: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+narutowicza-0-0 -72,-484

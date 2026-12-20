@@ -88,15 +88,14 @@ czechowka-1-2 507,716
 czechowka-1-2 413,764
 czechowka-1-2 380,776
 krakowskie-0-0 -97,-268
-krakowskie-0-0 -97,-267
 krakowskie-0-0 -80,-219
 krakowskie-0-0 -80,-214
-krakowskie-0-0 -80,-213
+krakowskie-0-0 -80,-212
 krakowskie-0-0 19,-196
+krakowskie-0-0 -87,-192
 krakowskie-0-0 6,-192
-krakowskie-0-0 -87,-191
 krakowskie-0-0 13,-187 *2
-krakowskie-0-0 -92,-183
+krakowskie-0-0 -91,-183
 krakowskie-0-0 -53,-175
 krakowskie-0-0 -58,-174
 krakowskie-0-0 -62,-173
@@ -126,14 +125,13 @@ krakowskie-0-1 -89,115
 krakowskie-0-1 -118,143
 krakowskie-0-1 -121,144
 krakowskie-0-1 -153,148
-krakowskie-1-0 121,-238
 krakowskie-1-0 104,-233
 krakowskie-1-0 72,-214
-krakowskie-1-0 176,-204
+krakowskie-1-0 177,-204
 krakowskie-1-0 30,-200
-krakowskie-1-0 197,-192
-krakowskie-1-0 221,-181
-krakowskie-1-0 229,-177
+krakowskie-1-0 197,-193
+krakowskie-1-0 220,-181
+krakowskie-1-0 228,-177
 krakowskie-1-0 152,-170
 krakowskie-1-0 150,-150 *2
 krakowskie-1-0 21,-136 *2
@@ -158,13 +156,13 @@ krakowskie-1-1 47,134
 krakowskie-1-1 49,142
 krakowskie-1-1 52,153
 krakowskie-1-1 53,158
-krakowskie-2-0 330,-267
+krakowskie-2-0 330,-268
 krakowskie-2-0 416,-260
 krakowskie-2-0 330,-254
 krakowskie-2-0 330,-230
 krakowskie-2-0 330,-225
 krakowskie-2-0 387,-218
-krakowskie-2-0 332,-194
+krakowskie-2-0 332,-195
 krakowskie-2-0 359,-192
 krakowskie-2-0 356,-189
 krakowskie-2-0 372,-189
@@ -175,8 +173,8 @@ krakowskie-2-0 365,-171
 krakowskie-2-0 244,-169
 krakowskie-2-0 329,-165
 krakowskie-2-0 254,-164
-krakowskie-2-0 256,-164
-krakowskie-2-0 271,-151
+krakowskie-2-0 256,-163
+krakowskie-2-0 272,-150
 krakowskie-2-0 454,-146 *2
 krakowskie-2-0 453,-144
 krakowskie-2-0 450,-139
@@ -254,6 +252,38 @@ nabrzeze-1-1 2615,324
 nabrzeze-1-1 2616,325
 nabrzeze-1-1 2611,335
 nabrzeze-1-1 2613,336
+narutowicza-0-0 14,-507
+narutowicza-0-0 -17,-471
+narutowicza-0-0 19,-454
+narutowicza-0-0 -41,-449
+narutowicza-0-0 9,-446
+narutowicza-0-0 -35,-407
+narutowicza-0-0 -64,-387
+narutowicza-0-0 -62,-385
+narutowicza-0-0 -59,-383
+narutowicza-0-0 -59,-382
+narutowicza-0-0 -167,-363
+narutowicza-0-0 -117,-336
+narutowicza-0-0 -108,-303
+narutowicza-0-0 -101,-280
+narutowicza-0-0 -99,-273
+narutowicza-1-0 66,-501
+narutowicza-1-0 25,-459
+narutowicza-1-0 187,-439
+narutowicza-2-0 241,-401
+narutowicza-2-0 298,-337
+narutowicza-2-0 301,-335
+narutowicza-2-0 454,-315
+narutowicza-2-0 452,-312
+narutowicza-2-0 327,-307
+narutowicza-2-0 447,-306
+narutowicza-2-0 442,-297
+narutowicza-2-0 438,-293
+narutowicza-2-0 436,-289
+narutowicza-2-0 434,-287
+narutowicza-2-0 429,-279
+narutowicza-2-0 427,-276 *2
+narutowicza-2-0 330,-275
 niecala-0-0 -182,199
 niecala-0-0 -89,321
 niecala-0-0 -90,323
