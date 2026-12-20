@@ -2,7 +2,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { type GameClock, hm } from "@seki/core";
 import { CINEMA_SEAT, STAGE, type StageShow, stageShow } from "@seki/sim";
 import { describe, expect, it } from "vitest";
-import { Scene } from "../src/babylon";
+import { type AbstractMesh, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { loungerPlaces } from "../src/renderer/ck-stage/ck-stage-plan";
 import { CkStageView } from "../src/renderer/ck-stage/ck-stage-view";
@@ -29,6 +29,18 @@ const sideThenFilm = (): number => {
   throw new Error("no day with the side acts and the film");
 };
 
+/** Whether the mesh draws a seat at the place: a vertex within 0.5 m of it, at a sitter's hips (0.2 to 1 m up). */
+const seatDrawn = (mesh: AbstractMesh, p: { readonly x: number; readonly y: number; readonly z: number }): boolean => {
+  const v = mesh.getVerticesData("position");
+  if (!v) return false;
+  const w = mesh.computeWorldMatrix(true);
+  for (let i = 0; i < v.length; i += 3) {
+    const q = Vector3.TransformCoordinates(new Vector3(v[i]!, v[i + 1]!, v[i + 2]!), w);
+    if (Math.hypot(q.x - p.x, q.z - p.z) < 0.5 && q.y - p.y > 0.2 && q.y - p.y < 1) return true;
+  }
+  return false;
+};
+
 const square = () => {
   const scene = new Scene(new NullEngine());
   const materials = new ToonMaterials(scene);
@@ -37,9 +49,8 @@ const square = () => {
     const show = stageShow(SEED, clock);
     view.set(show?.acts ?? null);
     view.frame({ x: STAGE.x, z: STAGE.z }, 1 / 60, true);
-    const mesh = scene.getMeshByName("ck-stage-loungers")!;
-    expect(mesh.isEnabled()).toBe(view.debug.loungers);
-    return { out: mesh.isEnabled(), seat: view.seatAt(CINEMA_SEAT.at.x, CINEMA_SEAT.at.z), show };
+    const out = loungerPlaces().every((p) => scene.meshes.some((m) => m.isEnabled() && seatDrawn(m, p)));
+    return { out, seat: view.seatAt(CINEMA_SEAT.at.x, CINEMA_SEAT.at.z), show };
   };
   return { loungers, dispose: () => scene.dispose() };
 };
