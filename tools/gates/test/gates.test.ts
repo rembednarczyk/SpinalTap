@@ -87,7 +87,12 @@ describe("the plan of the gates", () => {
   it("runs the gates from the cheapest, the heavy ones through the lock, the reports in the output directory", () => {
     expect(GATES).toEqual(["typecheck", "lint", "depcheck", "code-health", "test:related", "test:rerun", "hashes:check", "build"]);
     const ctx = { out: "/o", pkgs: ["sim", "app"], heavy: ["/lock"] };
-    expect(commandOf("typecheck", ctx)).toEqual(["pnpm", "typecheck"]);
+    // typecheck and lint: the checks of `pnpm typecheck` and `pnpm lint` with tsc's and ESLint's memory (`checkers.ts`).
+    expect(commandOf("typecheck", ctx)).toEqual(["node", "tools/gates/src/checker-cli.ts", "typecheck"]);
+    expect(commandOf("lint", ctx)).toEqual(["node", "tools/gates/src/checker-cli.ts", "lint"]);
+    expect(commandOf("depcheck", ctx)).toEqual(["pnpm", "depcheck"]);
+    // hashes:check takes a slot of the lock itself, only to run its tests: from its memory without the wait.
+    expect(commandOf("hashes:check", ctx)).toEqual(["node", "tools/hashes/src/check.ts", "--out", "/o/hashes.json"]);
     expect(commandOf("test:rerun", ctx)).toEqual(["/lock", "node", "tools/test-rerun/src/rerun.ts", "sim", "app", "--log-dir", "/o/test-rerun"]);
     expect(commandOf("build", ctx)).toEqual(["/lock", "pnpm", "build", "--outDir", "/o/dist", "--emptyOutDir"]);
     expect(commandOf("code-health", ctx)).toContain("--outputFile.json=/o/code-health.json");

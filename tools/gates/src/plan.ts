@@ -10,7 +10,11 @@ export type GateName = (typeof GATES)[number];
 
 export interface Gate {
   readonly name: GateName;
-  /** Taken through the machine's heavy-task lock (`seki-heavy`, two slots a machine). */
+  /**
+   * Taken through the machine's heavy-task lock (`seki-heavy`, two slots a machine). `hashes:check`
+   * takes a slot itself and only to run its tests: a tree it checked before comes from its memory
+   * without the wait (measurement 19.12: 139 s of 153 waited for a slot).
+   */
   readonly heavy: boolean;
   readonly reader: Reader;
 }
@@ -22,7 +26,7 @@ export const GATE: Readonly<Record<GateName, Gate>> = {
   "code-health": { name: "code-health", heavy: false, reader: "vitest" },
   "test:related": { name: "test:related", heavy: false, reader: "vitest" },
   "test:rerun": { name: "test:rerun", heavy: true, reader: "rerun" },
-  "hashes:check": { name: "hashes:check", heavy: true, reader: "hashes" },
+  "hashes:check": { name: "hashes:check", heavy: false, reader: "hashes" },
   build: { name: "build", heavy: true, reader: "build" },
 };
 
@@ -53,8 +57,10 @@ export const commandOf = (
   switch (g) {
     case "typecheck":
     case "lint":
+      // The checks of `pnpm typecheck` and `pnpm lint` with the memory of tsc and ESLint (`checkers.ts`).
+      return ["node", "tools/gates/src/checker-cli.ts", g];
     case "depcheck":
-      // Not `pnpm -s`: under it `pnpm -r` keeps the packages' own output (tsc's errors) to itself (`gateEnv`).
+      // Not `pnpm -s`: under it `pnpm -r` keeps the packages' own output to itself (`gateEnv`).
       return ["pnpm", g];
     case "code-health":
       return ["pnpm", "exec", "vitest", "run", "tools/code-health", ...json("code-health.json")];
@@ -63,7 +69,8 @@ export const commandOf = (
     case "test:rerun":
       return [...lock, "node", "tools/test-rerun/src/rerun.ts", ...ctx.pkgs, "--log-dir", `${ctx.out}/test-rerun`];
     case "hashes:check":
-      return [...lock, "node", "tools/hashes/src/check.ts", "--out", `${ctx.out}/hashes.json`];
+      // No lock here: check.ts takes a slot for its test run only (`GATE`).
+      return ["node", "tools/hashes/src/check.ts", "--out", `${ctx.out}/hashes.json`];
     case "build": {
       // The same `vite build` as CI's, only the output elsewhere; `--emptyOutDir` because it is outside the app's root.
       const dir = buildOutOf(ctx.out, ctx.keepDist ?? false);
