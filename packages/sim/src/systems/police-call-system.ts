@@ -51,6 +51,8 @@ const UNSEEN_AFTER = 1.5;
 const GHOST = 5;
 /** Parked with no way back in her sight, it looks again after this long (s). */
 const WAIT_UNSEEN = 1;
+/** A car of the traffic heading within this of its way (the cosine between them at least) stands in its row, not across it or the other way. */
+const ROW_ALONG = 0.7;
 /** A car parked this near its way's line (m) is on its way: the kerb's 2.4 m (`pullOver`) and the 2.8 m round a body (`goRound`: the crew at its doors). */
 const LINE_SIDE = 5.5;
 
@@ -76,12 +78,29 @@ const PARKED: readonly PoliceStage[] = ["arrive", "dismount", "engage", "remount
 const lineUp = (ctx: SimContext, u: PoliceUnit, driving = true): number => {
   let at = Infinity;
   const toGo = (o: PoliceUnit): number => o.path.length - o.along;
-  for (const o of ctx.session.police.units) {
-    if (o === u || !(PARKED.includes(o.stage) || (driving && o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;
-    const p = spotOf(ctx, o);
+  // Where along its way `p` stands, if in the row's places ahead of it (heading its way, for a car of the traffic).
+  const inRow = (p: Flat, yaw?: number): number | null => {
     const a = progressOn(u.path, p.x, p.z, u.along, 0, u.path.length - u.along + 1);
     const on = poseOn(u.path, a);
-    if (a > u.along && u.path.length - a <= PARK_GAP * MAX_UNITS && flat(on, p) <= LINE_SIDE) at = Math.min(at, a - PARK_GAP);
+    if (yaw !== undefined && Math.sin(yaw) * on.tx + Math.cos(yaw) * on.tz < ROW_ALONG) return null;
+    return a > u.along && u.path.length - a <= PARK_GAP * MAX_UNITS && flat(on, p) <= LINE_SIDE ? a : null;
+  };
+  for (const o of ctx.session.police.units) {
+    if (o === u || !(PARKED.includes(o.stage) || (driving && o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id))))) continue;
+    const a = inRow(spotOf(ctx, o));
+    if (a !== null) at = Math.min(at, a - PARK_GAP);
+  }
+  // On its way to a call, a car of the traffic standing in the row's places is in the row as one parked (G-1776): pulled
+  // over for it, or held there by the junction ahead, it does not move off while it stands behind it, and the next of a
+  // row parks behind the last, as a crew parks behind a car stopped by the kerb.
+  if (u.stage === "respond") {
+    const end = poseOn(u.path, u.path.length);
+    const room = PARK_GAP * MAX_UNITS + LINE_SIDE;
+    for (const v of ctx.world.with("vehicle")) {
+      if (v.vehicle.v > 0 || Math.abs(v.position.x - end.x) > room || Math.abs(v.position.z - end.z) > room) continue;
+      const a = inRow(v.position, v.yaw);
+      if (a !== null) at = Math.min(at, a - PARK_GAP);
+    }
   }
   // Off the crossings and the corners: there the traffic stood before it for good (v1742c).
   return at === Infinity ? at : rowSpot(u.path, at);
