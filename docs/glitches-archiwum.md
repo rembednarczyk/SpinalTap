@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1816 Testy ruchu ponad 75% limitu czasu już na main (traffic.test.ts, traffic-bodies-shifted, traffic-wreck dwa pasy)
+- Ważność: S3 · Zasięg: CI, bramka Unit test time, testy ruchu sim
+- Opis: Pomiar przy ponowieniu ADR-0134 E3 (20.12): na main bez etapu traffic.test.ts (Tysiąclecia 0,93 limitu; skrzyżowania 0,76–0,83) i traffic-bodies-shifted (0,81) przekraczają regułę 75%; traffic-wreck dwa pasy na CI 9,6–17,0 s przy limicie 20 s (4 z 14 przebiegów ponad 15 s). To był rzeczywisty powód czerwieni main po #1926, nie sygnał kierunkowskazów (0,3–0,4% profilu). Limitów nie podnosimy: krótsze przypadki przy tym samym dowodzie.
+- Status: naprawione (20.12, 1949 scalony); wcześniej: w PR #1949 (20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, testy skrócone na gałęzi worktree-agent-a61b8566cce50cc08 z walk-areas, weryfikacja w toku); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 20.12: #1942 czerwony dwa razy na Unit test time przez idle-hands-model (G-1154), start-city (ADR-0115 B1) i police-chase seed 3 (15,0 s w tempie main, ponad 75%). Naprawa G-1816 obejmuje też te trzy; potem main do #1942.
+
 ### G-1815 Patrol trafiony, potem leaveBeat: drugi strzał nie daje czynu assault
 - Ważność: S4 · Zasięg: ostrzał patrolu, który schodzi z rewiru
 - Opis: leaveBeat (packages/sim/src/systems/police-answer.ts:106) zdejmuje trafiony patrol poza jej wzrokiem i w tym samym kroku wprowadza go jako jednostkę w innym miejscu. keepShotCars (po G-1809) traktuje to jako to samo auto, więc drugi strzał nie daje czynu; komentarz w kodzie mówi „where it drove”. Tak samo na main. Do decyzji, czy to to samo pojawienie się auta. Znalazł weryfikator G-1809 (20.12).
