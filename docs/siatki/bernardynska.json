@@ -2,5 +2,18 @@
   "nazwa": "bernardynska",
   "chunki": ["bernardynska-0-0", "bernardynska-1-0"],
   "baza": "lublin-poludnie-krakowskiego",
-  "decyzje": {}
+  "decyzje": {
+    "nmt": { "status": "przyjete", "odnosnik": "ADR-0114 „Bernardyńska”", "uwagi": "surowy import bez edycji NMT (0 komórek bez danych); porównanie z NMPT i sąsiadami przy przeglądzie kuratora" },
+    "brzeg": { "status": "zrobione", "odnosnik": "ADR-0114 „Bernardyńska”, map-edge-wall.test.ts", "uwagi": "seminarium w107044035 cięte na z -470; Kuria, Pałac Ordynacki i Pałac Wrońskich (T-058) całe w siatce" },
+    "skan-siatka": { "status": "przyjete", "odnosnik": "a3034242 (GLITCH_BASELINE=accept), propozycje G w raporcie lwsch", "uwagi": "269 miejsc długu generatora jak G-1753..G-1763, do wpisów rejestru" },
+    "skan-poza": { "status": "przyjete", "odnosnik": "decyzja użytkownika 4.12 (krawędzie do scalenia całości)", "uwagi": "23 miejsca na szwach z -240, x 460 i z -270" },
+    "grunt-ruch": { "status": "przyjete", "odnosnik": "G-1752", "uwagi": "police-over-tiles ponad limitem przed i po imporcie; reszta testów ruchu w pnpm gates" },
+    "sondy": { "status": "przyjete", "odnosnik": "surowy import (ADR-0114)", "uwagi": "bez nowej sondy, skan nie pokazał schodów na jezdni" },
+    "kurator": { "status": "przyjete", "odnosnik": "przegląd topography-curator zlecany przez orkiestratora po raporcie lwsch" },
+    "karty": { "status": "zrobione", "odnosnik": "docs/lokacje/dzielnica-narutowicza.md „Komórki Bernardyńskiej”" },
+    "zrzuty": { "status": "przyjete", "odnosnik": "surowy import (decyzja 4.12)", "uwagi": "zrzuty przy kuracji" },
+    "npr-perf": { "status": "przyjete", "odnosnik": "CI (Definition of Done, decyzja 12.12)" },
+    "bramki": { "status": "przyjete", "odnosnik": "pnpm gates, katalog lwsch-gates w raporcie" },
+    "dokumentacja": { "status": "zrobione", "odnosnik": "ADR-0114 „Bernardyńska”, backlog, mapa-pokrycie.json, lublin-kod.md; wpisy rejestru jako polecenia dla orkiestratora" }
+  }
 }
