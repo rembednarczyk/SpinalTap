@@ -93,6 +93,12 @@ export const nextStrike = (profile: MeleeProfile, last: number, comboLeft: numbe
 export const strikeAt = (profile: MeleeProfile, index: number): MeleeStrike =>
   profile.combo[((index % profile.combo.length) + profile.combo.length) % profile.combo.length] ?? profile.combo[0];
 
+/** A blow outside the combo (ADR-0125 4b1): the heavy one of a held button, or a kick. */
+export type MeleeMove = "heavy" | "kick";
+
+/** The blow under way: the profile's `move` when it has one, else the combo's strike at `index`. */
+export const strikeOf = (profile: MeleeProfile, index: number, move?: MeleeMove): MeleeStrike => (move && profile[move]) || strikeAt(profile, index);
+
 /**
  * Seconds a blow on a fighter stunned by a parry knocks him down for (ADR-0125 etap 3b): the fall,
  * a moment on the ground and the getting up, all as one long stagger (`Staggered`, cause "hit").

@@ -395,6 +395,8 @@ export interface MeleeStrike {
   readonly recovery: number;
   /** Seconds a target that took the hit unguarded is staggered. */
   readonly stagger: number;
+  /** Reach of this blow (m) instead of the weapon's: a kick reaches further than a fist (ADR-0125 4b1). */
+  readonly range?: number;
 }
 
 /** Guard with a melee weapon (the aim button). */
@@ -422,6 +424,10 @@ export interface MeleeProfile {
   /** Windup of an NPC's swing (a readable telegraph), replacing the strike's own. */
   readonly npcWindup: number;
   readonly block: BlockProfile;
+  /** The heavy blow of a held attack button (ADR-0125 4b1), outside the combo. */
+  readonly heavy?: MeleeStrike;
+  /** The kick: a blow started on the sprint or in the air, an NPC's at a raised guard (ADR-0125 4b1). */
+  readonly kick?: MeleeStrike;
 }
 
 export interface WeaponDefinition {
@@ -719,6 +725,9 @@ export const WEAPON_CATALOG = {
       comboWindow: 0.4,
       npcWindup: 0.45,
       block: { ...MELEE_BLOCK, melee: 0.4, projectile: 1, move: 0.6, parryWindow: 0.15, parryStun: 0.9 },
+      // ADR-0125 4b1: "Knee Jabs To Uppercut" from a held button, and the kick, longer in reach.
+      heavy: { damage: 2.4, windup: 0.45, recovery: 0.7, stagger: 0.8 },
+      kick: { damage: 2, windup: 0.3, recovery: 0.65, stagger: 0.8, range: 1.9 },
     },
   },
 } as const satisfies Record<WeaponId, WeaponDefinition>;
