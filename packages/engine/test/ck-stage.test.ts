@@ -2,12 +2,11 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { CINEMA_SEAT, SCREEN, STAGE } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { Scene } from "../src/babylon";
-import { LIGHT_REGISTER_REACH } from "../src/npr/light-focus";
 import type { PointLightDef } from "../src/npr/lighting";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CkStageState } from "../src/renderer/ck-stage/ck-stage-lights";
-import { FILM_LAMP_KEY, LOUNGER_REACH, PICTURE, STAGE_DARK, STAGE_LAMP_KEY, filmLamp, lensAt, loungerPlaces, onLounger, pictureCorners, stageLamp, stageLook } from "../src/renderer/ck-stage/ck-stage-plan";
-import { BUILD_REACH, CkStageView } from "../src/renderer/ck-stage/ck-stage-view";
+import { FILM_LAMP_KEY, PICTURE, STAGE_LAMP_KEY, filmLamp, lensAt, loungerPlaces, onLounger, pictureCorners, stageLamp, stageLook } from "../src/renderer/ck-stage/ck-stage-plan";
+import { CkStageView } from "../src/renderer/ck-stage/ck-stage-view";
 
 /**
  * The square before Centrum Kultury in the picture (ADR-0111 stage 3a): what it shows follows the simulation's
@@ -29,10 +28,10 @@ describe("the square before Centrum Kultury in the picture (ADR-0111 stage 3a)",
     }
   });
 
-  it("lights the stage for its acts only after dusk: on just under STAGE_DARK, off just over it", () => {
+  it("lights the stage for its acts only after dusk: on just under 0.5, off just over it", () => {
     for (const acts of [["buskers"], ["circus"], ["buskers", "circus"], ["rehearsal", "mural"], ["holo"]] as const) {
-      expect(stageLook(acts, STAGE_DARK - 0.01).stageLight, acts.join("+")).toBe(true);
-      expect(stageLook(acts, STAGE_DARK + 0.01).stageLight, acts.join("+")).toBe(false);
+      expect(stageLook(acts, 0.49).stageLight, acts.join("+")).toBe(true);
+      expect(stageLook(acts, 0.51).stageLight, acts.join("+")).toBe(false);
     }
     // The mural is on the facade and the film has its projector: no stage light for them, nor at night with nothing on.
     expect(stageLook(["mural"], 0).stageLight).toBe(false);
@@ -40,13 +39,13 @@ describe("the square before Centrum Kultury in the picture (ADR-0111 stage 3a)",
     expect(stageLook(null, 0).stageLight).toBe(false);
   });
 
-  it("puts a lounger at each of the cinema's places, the player's among them, and seats one just within its reach", () => {
+  it("puts a lounger at each of the cinema's places, the player's among them, and seats one just within its reach (0.5 m)", () => {
     const places = loungerPlaces();
     expect(places).toHaveLength(4);
     expect(places.some((p) => p.x === CINEMA_SEAT.at.x && p.z === CINEMA_SEAT.at.z)).toBe(true);
     for (const p of places) {
-      expect(onLounger(p.x + LOUNGER_REACH - 0.01, p.z)).toBe(true);
-      expect(onLounger(p.x, p.z - (LOUNGER_REACH + 0.01))).toBe(false);
+      expect(onLounger(p.x + 0.49, p.z)).toBe(true);
+      expect(onLounger(p.x, p.z - 0.51)).toBe(false);
     }
     expect(onLounger(STAGE.x, STAGE.z)).toBe(false);
   });
@@ -86,7 +85,7 @@ describe("the square before Centrum Kultury in the picture (ADR-0111 stage 3a)",
     expect(m.lights.size).toBe(0);
   });
 
-  it("registers a light just within the scenes' lights' reach of the eye, not just past it", () => {
+  it("registers a light just within the scenes' lights' reach of the eye (60 m), not just past it", () => {
     for (const [acts, lamp, key] of [
       [["cinema"], filmLamp(), FILM_LAMP_KEY],
       [["circus"], stageLamp(), STAGE_LAMP_KEY],
@@ -94,24 +93,24 @@ describe("the square before Centrum Kultury in the picture (ADR-0111 stage 3a)",
       const state = new CkStageState(fakeMaterials());
       state.set(acts);
       state.setDaylight(0);
-      state.update({ x: lamp.position.x + LIGHT_REGISTER_REACH - 0.01, z: lamp.position.z });
+      state.update({ x: lamp.position.x + 59.99, z: lamp.position.z });
       expect(state.lightsOn).toEqual([key]);
-      state.update({ x: lamp.position.x + LIGHT_REGISTER_REACH + 0.01, z: lamp.position.z });
+      state.update({ x: lamp.position.x + 60.01, z: lamp.position.z });
       expect(state.lightsOn).toEqual([]);
     }
   });
 
-  it("makes its things once the eye comes near the square in the city, and shows the film only while it is on", () => {
+  it("makes its things once the eye comes within 200 m of the square in the city, and shows the film only while it is on", () => {
     const scene = new Scene(new NullEngine());
     const materials = new ToonMaterials(scene);
     const view = new CkStageView(() => scene, () => materials);
     view.set(["cinema"]);
-    view.frame({ x: STAGE.x + BUILD_REACH + 0.01, z: STAGE.z }, 0.016, true);
+    view.frame({ x: STAGE.x + 200.01, z: STAGE.z }, 0.016, true);
     expect(view.debug.built).toBe(false);
     view.frame({ x: STAGE.x, z: STAGE.z }, 0.016, false);
     expect(view.debug.built).toBe(false);
     expect(view.seatAt(CINEMA_SEAT.at.x, CINEMA_SEAT.at.z)).toBe(false);
-    view.frame({ x: STAGE.x + BUILD_REACH - 0.01, z: STAGE.z }, 0.016, true);
+    view.frame({ x: STAGE.x + 199.99, z: STAGE.z }, 0.016, true);
     expect(view.debug.built).toBe(true);
     expect(view.seatAt(CINEMA_SEAT.at.x, CINEMA_SEAT.at.z)).toBe(true);
     const film = scene.getMeshByName("ck-stage-film")!;
