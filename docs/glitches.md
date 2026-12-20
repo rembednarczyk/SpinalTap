@@ -5112,7 +5112,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1723 e2e touch-layout „settings in the pause menu scroll” czasem nie doczekuje HUD-u w 20 s
 - Ważność: S4 · Zasięg: e2e/touch-layout.spec.ts:325 (telefon 844×390), CI
 - Opis: Main cfc62c9e (#1906, zmiana tylko w sim focusPrompt) czerwony w E2E (5): expect(getByTestId('hud')).toBeVisible() z limitem 20 s pada w obu próbach (1,2 i 1,0 min); następny main 0f0a7435 z tą samą zmianą zielony. Start gry na telefonie w CI czasem dłuższy niż 20 s oczekiwania na HUD. Do ustalenia: co trwa przy starcie (ładowanie kafli, SwiftShader), nie podnosić limitu bez przyczyny.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: e2e
 
 ### G-1724 Dojazdy service=driveway na podwórzach cofają kostkę w pasie 5 m jak jezdnia
@@ -5175,7 +5175,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1732 Test targu w npr-perf zależy od reszty sekund zegara po wait
 - Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts (test targu, wait do 10:21)
 - Opis: Agent ADR-0134 E1 (#1894): między ekranem playing a zamrożeniem gra biegnie w czasie rzeczywistym, więc zegar zostaje kilka sekund po pełnej minucie, a wait przesuwa tylko o całe minuty. Test targu przechodzi, bo tłum nie jedzie po rozkładach, ale kadr zależy od tempa maszyny. Poprawka jak w #1894: s.jump({ clock: { seconds } }) po teleporcie.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: e2e
 
 ### G-1733 selectRelated pada z ENOENT na pliku śledzonym, a usuniętym z drzewa
@@ -5253,6 +5253,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kurator przy przeglądzie G-1724: 39 komórek trawy na zieleni z ortofoto (pas przy ogrodzeniu obok dojazdu w232674460) przechodzi w goły teren; skan tego nie łapie (bare-on-cover +0). Propozycja kontroli skanu fill-removed-on-green (komórki wypełnienia na klasie green, które między bazą a przeliczeniem stają się gołym terenem; baza 39 próbek).
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
+
+### G-1744 test:related nie wybiera vehicle-traffic-struck przy zmianie traffic-system.ts
+- Ważność: S4 · Zasięg: tools/test-related, sim (testy ruchu)
+- Opis: Agent ADR-0130 E4: zmiana w packages/sim/src/systems/traffic-system.ts (nowy traffic-wrecks.ts); pierwszy bieg bramek nie wybrał vehicle-traffic-struck, spadek wyszedł dopiero w ręcznym biegu testów ruchu. Sprawdzić, czy reguła zdarzeń z G-1721 (#1913) to pokrywa (VehicleWrecked/VehicleHit), a jeśli nie, dlaczego (hub index.ts, głębokość 3, limit 40).
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
