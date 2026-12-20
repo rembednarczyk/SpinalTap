@@ -63,22 +63,15 @@
     {
       "nazwa": "edge half.x x0.5",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const edge = c + Math.sign(c) * half.x;",
-      "zamiana": "const edge = c + Math.sign(c) * half.x * 0.5;",
+      "tekst": "const edge = c - half.x;",
+      "zamiana": "const edge = c - half.x * 0.5;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "edge half.x x3",
       "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "const edge = c + Math.sign(c) * half.x;",
-      "zamiana": "const edge = c + Math.sign(c) * half.x * 3;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "right first",
-      "plik": "packages/sim/src/world/police-driver.ts",
-      "tekst": "for (const t of [left, right]) if",
-      "zamiana": "for (const t of [right, left]) if",
+      "tekst": "const edge = c - half.x;",
+      "zamiana": "const edge = c - half.x * 3;",
       "oczekiwanie": "pada"
     },
     {
@@ -100,6 +93,13 @@
       "plik": "packages/sim/src/systems/police-call-system.ts",
       "tekst": "const pass = c.police !== undefined && PARKED.includes(c.police.stage);",
       "zamiana": "const pass = false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "committed side not kept",
+      "plik": "packages/sim/src/world/police-driver.ts",
+      "tekst": "  if (aside < 0) return Math.max(-ROUND_MAX, left);\n",
+      "zamiana": "",
       "oczekiwanie": "pada"
     }
   ]

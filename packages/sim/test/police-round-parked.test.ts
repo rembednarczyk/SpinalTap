@@ -18,7 +18,7 @@ import { teleportPlayer } from "./helpers";
 /*
  * A unit on its way to a call held up by another unit parked on its way, on another call, goes round it as the traffic
  * goes round a wreck (G-1799): held `PASS_AFTER` (2.5 s), on its left where the carriageway has room and nobody comes
- * the other way while it goes by, else on its right, else it waits behind it. Before, it stood behind it as long as she
+ * the other way while it goes by, else it waits behind it (on its right the cars of the streets joining it wait to come out). Before, it stood behind it as long as she
  * looked (82 s of 90 on Grafa) and drove on with no body only once she looked away.
  */
 
@@ -173,29 +173,29 @@ describe("which side it goes round a parked car on, and when it waits (G-1799)",
     expect(sideOf(WIDE, AT, [b(2.69)])).toBe(0);
   });
 
-  it("a unit parked in the lane beside, outside that room, is not what it goes round: it goes round B on the right", () => {
-    // C 3.3 m left of A's line, nearer than B, beside B's left way round: 2.18 m off A's side, past the 1.52 m.
-    expect(sideOf(WIDE, AT, [b(0), parked(WIDE, AT, 8, -3.3)])).toBe(1);
+  it("a unit parked by the kerb, outside that room, is not what it goes round: it goes round B, on its left", () => {
+    // C 3.3 m right of A's line, nearer than B: 2.18 m off A's side, past the 1.52 m. Gone round, its way round would run into B.
+    expect(sideOf(WIDE, AT, [b(0), parked(WIDE, AT, 8, 3.3)])).toBe(-1);
   });
 
-  it("on its left within `ROUND_MAX` (3.5 m), then on its right", () => {
+  it("on its left within `ROUND_MAX` (3.5 m) off its line; past it it waits, not on its right", () => {
     // 3.14 m off B's middle: its half width twice and `PASS_ROOM`.
     expect(sideOf(WIDE, AT, [b(-0.3)])).toBe(-1);
-    expect(sideOf(WIDE, AT, [b(-0.4)])).toBe(1);
+    expect(sideOf(WIDE, AT, [b(-0.4)])).toBe(0);
   });
 
-  it("one coming the other way in the left lane: left only if it gets there after A has gone by at `PASS_SPEED`", () => {
+  it("one coming the other way in the left lane: round it only if that one gets there after A has gone by at `PASS_SPEED`", () => {
     // A's way round: from its tail to its tail past B's nose, 16.6 m on; at 10 m/s the other comes 10 · 18.9 / 2 m in that time.
     const end = 12 + 2 * HALF_L;
     const reach = end + HALF_L + (10 * (end + HALF_L)) / PASS_SPEED;
-    expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, reach - 1, -3.5, 10, true)])).toBe(1);
+    expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, reach - 1, -3.5, 10, true)])).toBe(0);
     expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, reach + 1, -3.5, 10, true)])).toBe(-1);
   });
 
-  it("one standing beside the way round: within `SIDE_ROOM` of A's side there it goes right", () => {
+  it("one standing beside the way round: within `SIDE_ROOM` of A's side there it waits", () => {
     // The left way round 3.14 m left; one standing 1.12 + 1.12 + 0.4 m further left of it is at its edge.
     const edge = -3.14 - (2 * HALF_W + 0.4);
-    expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, 14, edge + 0.05)])).toBe(1);
+    expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, 14, edge + 0.05)])).toBe(0);
     expect(sideOf(WIDE, AT, [b(0), other(WIDE, AT, 14, edge - 0.05)])).toBe(-1);
   });
 
@@ -216,7 +216,6 @@ describe("which side it goes round a parked car on, and when it waits (G-1799)",
     expect(lat).toBeGreaterThan(-0.5);
     expect(lat).toBeLessThan(0.5);
     expect(sideOf(path, at, [parked(path, at, ahead, lat + 0.1)])).toBe(-1);
-    // Short of it the right has no room either (4.2 m right of the line): it waits.
     expect(sideOf(path, at, [parked(path, at, ahead, lat - 0.1)])).toBe(0);
   });
 });

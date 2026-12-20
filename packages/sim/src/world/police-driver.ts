@@ -18,7 +18,7 @@ import { type CarState, forwardSpeed } from "./vehicle/state";
  * Differences: any body, not hers only (a crew sees what lies on the road), and its car keeps to the
  * way off to the side by its controls, so it leaves a wider room (`PASS_ROOM`) and goes by slowly.
  * Held up by a car parked on its way (another unit on its call, G-1799), it goes round it as the traffic goes round
- * a wreck (`traffic-wrecks.ts`): on its left first, then on its right, each only where the way round is free.
+ * a wreck (`traffic-wrecks.ts`), on its left only, where the way round is free; else it waits behind it.
  */
 
 /** Comfortable braking and the sideways acceleration it takes bends at (m/s²): below the car's 9 and 8.5. */
@@ -310,14 +310,14 @@ const passedBy = (car: CarState, path: LanePath, along: number, aside: number, o
 };
 
 /**
- * Is the way round `by` at `c` m to the right of the way free (G-1799, as the traffic's round a wreck): the car's outer side
- * on the carriageway from its tail to past `by`, and no other obstacle beside that way (`SIDE_ROOM`) on it now or in the
- * time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it).
+ * Is the way round `by` on its left, `c` m to the right of the way (c < 0), free (G-1799, as the traffic's round a wreck):
+ * the car's left side on the carriageway from its tail to past `by`, and no other obstacle beside that way (`SIDE_ROOM`)
+ * on it now or in the time it takes to go by at `PASS_SPEED` (one coming the other way, or one coming up behind it).
  */
 const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, c: number, obstacles: readonly Obstacle[]): boolean => {
   const half = bodySpec(car.model).half;
   const end = by.fwd + by.l + half.z;
-  const edge = c + Math.sign(c) * half.x;
+  const edge = c - half.x;
   for (let f = -half.z; f <= end; f += 1) {
     const p = offWay(path, along + f, edge);
     if (!onRoad(p.x, p.z) || inBuilding(p.x, p.z)) return false;
@@ -337,15 +337,15 @@ const wayRoundFree = (car: CarState, path: LanePath, along: number, by: Passed, 
 };
 
 /**
- * How far aside it goes round a car parked on its way (G-1799), `clear` off its middle: on the side it has stepped to;
- * else on its left (the side a car passes another on, art. 23 ust. 1 pkt 2 PoRD: `docs/prawo-drogowe.md`) if that is
- * within `ROUND_MAX` and the way round there is free, then on its right; else 0, and it waits behind it.
+ * How far aside it goes round a car parked on its way (G-1799), `clear` off its middle: on its left, the side a car goes
+ * round another on (art. 23 ust. 1 pkt 2 PoRD, `docs/prawo-drogowe.md`), within `ROUND_MAX` where the way round there is
+ * free, and once stepped to it, on till past it; else 0, and it waits behind it. Not on its right: there the cars of the
+ * streets joining its own stand waiting to come out (a probe on Grafa by Turystyczna ran into one, 8 kJ).
  */
 const roundCar = (car: CarState, path: LanePath, along: number, aside: number, by: Passed, clear: number, obstacles: readonly Obstacle[]): number => {
-  const [left, right] = [by.lat - clear, by.lat + clear];
-  if (aside !== 0) return Math.max(-ROUND_MAX, Math.min(ROUND_MAX, aside < 0 ? left : right));
-  for (const t of [left, right]) if (Math.abs(t) <= ROUND_MAX && wayRoundFree(car, path, along, by, t, obstacles)) return t;
-  return 0;
+  const left = by.lat - clear;
+  if (aside < 0) return Math.max(-ROUND_MAX, left);
+  return Math.abs(left) <= ROUND_MAX && wayRoundFree(car, path, along, by, left, obstacles) ? left : 0;
 };
 
 /**
