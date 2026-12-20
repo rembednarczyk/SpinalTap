@@ -8,7 +8,8 @@ import { TailLights, type TailState, stepTails, stopLit, tailsAt } from "../src/
  * G-1790 on the street's own traffic: the scanner (0.6), the Kairos overdrive (0.3) and the traffic's clock catching up after
  * them (HURRY 1.3) as the simulation drives them, one step a frame, the transforms as `RenderSync` gives the renderer. Each
  * car's stops are those of its own motion over its own time: its `ownSpeed`, stepped by the frame's seconds at the pace of
- * the traffic's clock. That pace is the street's, read off all its cars at once (the median of `speed` over `ownSpeed`).
+ * the traffic's clock. That pace is the street's, read off all its cars at once (the median of `speed` over `ownSpeed`), and
+ * checked against the scanner's, the overdrive's and the hurry's.
  */
 
 const OVERDRIVE = ABILITY_CATALOG.reflex_overdrive;
@@ -51,25 +52,19 @@ const drive = (sim: Simulation, frames: number, frame: (i: number) => ReturnType
   const sync = new RenderSync(p);
   const lights = new TailLights();
   const mine = new Map<EntityId, TailState>();
-  // A car put back on its timetable out of sight (tens of metres in a step) moved by no speed of its own: left out after it.
-  const landed = new Set<EntityId>();
   const tally: Tally = new Map();
   for (let i = 0; i < frames; i++) {
     sim.step(frame(i));
     sync.sync(sim.world, 1);
     const cars = [...sim.world].flatMap((e) => (e.vehicle ? [{ id: e.id, t: transforms.get(e.id)! }] : []));
     const pace = median(cars.flatMap(({ t }) => (t.ownSpeed !== undefined && t.ownSpeed > 2 ? [t.speed / t.ownSpeed] : [])));
-    for (const { id, t } of cars) {
-      lights.see(id, t);
-      if (t.ownSpeed! > 2 && Math.abs(t.speed / t.ownSpeed! / pace - 1) > 0.01) landed.add(id);
-    }
+    for (const { id, t } of cars) lights.see(id, t);
     lights.step(SIM_DT);
     const at = tally.get(Math.round(pace * 10) / 10) ?? { frames: 0, lit: 0, differ: 0 };
     tally.set(Math.round(pace * 10) / 10, at);
     for (const { id, t } of cars) {
       const s = mine.get(id) ?? tailsAt(t.position.x, t.position.z);
       mine.set(id, stepTails(s, t.position.x, t.position.z, t.yaw, t.ownSpeed!, SIM_DT * pace));
-      if (landed.has(id)) continue;
       at.frames++;
       at.lit += stopLit(s) ? 1 : 0;
       at.differ += stopLit(s) !== (lights.rear(id, 0).tail === 1) ? 1 : 0;

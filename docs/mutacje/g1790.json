@@ -1,5 +1,5 @@
 {
-  "opis": "G-1790: stop aut ruchu w czasie auta (tempo zegara z speed/ownSpeed), progi przyspieszenia i SMOOTH z obu stron",
+  "opis": "G-1790: stop aut ruchu w czasie auta (tempo zegara ruchu: mediana speed/ownSpeed aut ulicy), progi przyspieszenia i SMOOTH z obu stron",
   "mutacje": [
     {
       "nazwa": "BRAKE_DECEL x0,5",
@@ -96,8 +96,19 @@
         "packages/engine/test/tail-lights.test.ts",
         "packages/engine/test/tail-lights-traffic.test.ts"
       ],
-      "tekst": "dt === null ? null : dt * c.pace",
+      "tekst": "dt === null || !own ? dt : dt * this.pace",
       "zamiana": "dt",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto bez ownSpeed też w tempie ruchu",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "dt === null || !own ? dt : dt * this.pace",
+      "zamiana": "dt === null ? dt : dt * this.pace",
       "oczekiwanie": "pada"
     },
     {
@@ -107,8 +118,19 @@
         "packages/engine/test/tail-lights.test.ts",
         "packages/engine/test/tail-lights-traffic.test.ts"
       ],
-      "tekst": "own !== undefined && own > 0",
-      "zamiana": "own !== undefined && own >= 0",
+      "tekst": "at.ownSpeed !== undefined && at.ownSpeed > 0 ?",
+      "zamiana": "at.ownSpeed !== undefined && at.ownSpeed >= 0 ?",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tempo z ostatniego auta, nie z mediany",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "this.pace = paces.sort((a, b) => a - b)[paces.length >> 1]!",
+      "zamiana": "this.pace = paces[paces.length - 1]!",
       "oczekiwanie": "pada"
     },
     {
@@ -118,8 +140,8 @@
         "packages/engine/test/tail-lights.test.ts",
         "packages/engine/test/tail-lights-traffic.test.ts"
       ],
-      "tekst": "c.pace = c.at.speed / own",
-      "zamiana": "c.pace = own / c.at.speed",
+      "tekst": "[at.speed / at.ownSpeed]",
+      "zamiana": "[at.ownSpeed / at.speed]",
       "oczekiwanie": "pada"
     }
   ]

@@ -192,6 +192,31 @@ describe("tail lights read off the motion", () => {
     }
   });
 
+  it("G-1790: reads the pace off the street's driving cars, not off one moving by more than its own speed, nor for a car of no street's clock", () => {
+    // Slowed to 0.6: two cars cruising at 12 m/s of their own time, a third braking at 1.5 of it, 40 m on in one step at 2 s;
+    // and a car of no street's clock (no `ownSpeed`: hers) easing off at 0.8 m/s² of real time, its own.
+    const lights = new TailLights();
+    const cars = [
+      { id: 1, v: 12, at: 0, accel: 0, pace: 0.6 },
+      { id: 2, v: 12, at: 50, accel: 0, pace: 0.6 },
+      { id: 3, v: 14, at: 100, accel: -1.5, pace: 0.6 },
+      { id: 4, v: 14, at: 150, accel: -0.8, pace: 1 },
+    ];
+    for (let i = 0; i < Math.round(3 / FRAME); i++) {
+      for (const c of cars) {
+        c.v += c.accel * FRAME * c.pace;
+        const was = c.at;
+        c.at += c.v * FRAME * c.pace + (c.id === 3 && i === Math.round(2 / FRAME) ? 40 : 0);
+        const position = { x: Math.sin(YAW) * c.at, y: 0, z: Math.cos(YAW) * c.at };
+        lights.see(c.id, { position, yaw: YAW, pitch: 0, speed: (c.at - was) / FRAME, ...(c.id === 4 ? {} : { ownSpeed: c.v }) });
+      }
+      lights.step(FRAME);
+      if (i > Math.round(1 / FRAME)) on(lights.rear(3, 0).tail === 1);
+      out(lights.rear(1, 0).tail === 1);
+      out(lights.rear(4, 0).tail === 1);
+    }
+  });
+
   it("G-1773: a speed seen at the world's time scale lights the stops briefly as the scanner slows the world, and again once it has caught up", () => {
     /** Seconds the stops are lit over a run, and whether they are at its end. */
     const litFor = (d: Drive, seconds: number, scale: number): { readonly lit: number; readonly end: boolean } => {

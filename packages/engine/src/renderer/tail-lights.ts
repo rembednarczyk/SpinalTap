@@ -83,13 +83,15 @@ export const tailLevel = (s: TailState, beam: number): number => (stopLit(s) ? 1
 
 /** The driving cars' rear lamps (ADR-0134 stage 2): each car's last transform (`see`), stepped once a frame. */
 export class TailLights {
-  private readonly cars = new Map<EntityId, { readonly s: TailState; at: Transform; pace: number }>();
+  private readonly cars = new Map<EntityId, { readonly s: TailState; at: Transform }>();
+  /** The pace of the street's traffic's clock: its own seconds a real one (G-1790), kept while none of its cars drives. */
+  private pace = 1;
 
   /** A driving car's transform now: a new one starts with nothing known. */
   see(id: EntityId, t: Transform): void {
     const car = this.cars.get(id);
     if (car) car.at = t;
-    else this.cars.set(id, { s: tailsAt(t.position.x, t.position.z), at: t, pace: 1 });
+    else this.cars.set(id, { s: tailsAt(t.position.x, t.position.z), at: t });
   }
 
   forget(id: EntityId): void {
@@ -103,14 +105,17 @@ export class TailLights {
   /**
    * Steps every car `dt` s on to its last transform; null in the reference frame (`stepTails`). On a street car's own speed
    * (G-1773): its braking is the driver's, not the world's slowing. And over its own time (G-1790): `speed` is its move over
-   * the step's real time, `ownSpeed` the same move over its own, so their ratio is the pace of its clock (the scanner's 0.6,
-   * the overdrive's 0.3, the hurry's 1.3), and BRAKE_DECEL is its braking in its own time at any of them. Kept while it stands.
+   * the step's real time, `ownSpeed` the same move over its own, so their ratio is the pace of the traffic's one clock (the
+   * scanner's 0.6, the overdrive's 0.3, the hurry's 1.3), and BRAKE_DECEL is its braking in its own time at any of them. The
+   * median over the street's driving cars: one stepping aside round her, or put back on its timetable unseen (tens of metres
+   * in a step), moves by more than its own speed and would read its braking over a slower clock.
    */
   step(dt: number | null): void {
-    for (const c of this.cars.values()) {
-      const own = c.at.ownSpeed;
-      if (own !== undefined && own > 0) c.pace = c.at.speed / own;
-      stepTails(c.s, c.at.position.x, c.at.position.z, c.at.yaw, own ?? c.at.speed, dt === null ? null : dt * c.pace);
+    const paces = [...this.cars.values()].flatMap(({ at }) => (at.ownSpeed !== undefined && at.ownSpeed > 0 ? [at.speed / at.ownSpeed] : []));
+    if (paces.length > 0) this.pace = paces.sort((a, b) => a - b)[paces.length >> 1]!;
+    for (const { s, at } of this.cars.values()) {
+      const own = at.ownSpeed !== undefined;
+      stepTails(s, at.position.x, at.position.z, at.yaw, at.ownSpeed ?? at.speed, dt === null || !own ? dt : dt * this.pace);
     }
   }
 
