@@ -453,6 +453,10 @@ Runda 7 NIE PRZYJĘTE tylko za luki w testach (próg snopa jednostronny, `axles`
 ## G-1810: wandalizm cywilnego auta rozbitego słabszymi uderzeniami (20.12, tryb nocny)
 Cywilne auto ruchu dostaje uszkodzenia od HIT_SPEED (2,5 m/s), a wandalizm liczył się tylko z uderzenia powyżej RAM_SPEED (4 m/s), więc seria słabszych uderzeń rozbijała auto bez czynu. Pytanie, czy to zamierzone. Rekomendacja i wybór (tryb nocny): ta sama reguła co przy patrolu w G-1787 (wrak jest jej, gdy jej prędkość i prędkość zbliżania przekraczają HIT_SPEED), bo czyny zderzeń mają liczyć się jednakowo dla patroli i aut cywilnych. Naprawa razem z G-1809.
 
+## G-1815: patrol zdjęty z rewiru przez leaveBeat to ten sam samochód (20.12, tryb nocny)
+- Pytanie z wpisu: czy patrol trafiony, zdjęty poza wzrokiem graczki przez `leaveBeat` i wprowadzony jako jednostka gdzie indziej, to to samo pojawienie się auta (G-1809).
+- Rekomendacja przyjęta w trybie nocnym: tak. Auto odjechało poza wzrok i jedzie dalej jako jednostka, z tym samym stanem i uszkodzeniami (komentarz w kodzie: „where it drove”), więc drugi strzał w ten sam samochód nie daje drugiego czynu, jak każdy kolejny strzał w jedno auto. Nowe pojawienie się to tylko auto zdjęte z ulicy i wprowadzone od nowa (respawn). Poprawka: test, który przypina to zachowanie, i komentarz `keepShotCars`, bez zmiany logiki.
+
 ## Sloty: dwa na ADR-y, jeden na glitche, Lublin wstrzymany (20.12)
 - **Pytanie użytkownika 20.12:** „Jak skończą się obecne przebiegi to lecimy full power na trzech slotach same ADR przed dalszym rozwojem Lublina?”, potem „Czy jeden slot na glitche trochę upłynni pracę?”. Odpowiedź na rekomendację orkiestratora: „Tak”.
 - **Układ do odwołania** (zastępuje „jeden glitch, jeden ADR i pokrycie Lublina” oraz stały slot Lublina z 4.12 i 17.12):
