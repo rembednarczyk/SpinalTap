@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { selectRelated } from "../src/select.ts";
+import { SELECT_DEFAULTS, selectRelated } from "../src/select.ts";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 
@@ -169,6 +169,16 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
     expect(chosen).toEqual(expect.arrayContaining(["packages/sim/test/police-ram.test.ts", "packages/sim/test/police-siren.test.ts", "packages/sim/test/vehicle-wall-crash.test.ts"]));
   });
 
+  // G-1744: traffic-wrecks.ts (ADR-0130 E4) emits nothing, its system traffic-system.ts emits VehicleHorned;
+  // vehicle-traffic-struck drives both through the index and listens for the horn of a wreck.
+  it("runs the tests of the events a changed helper's importer emits, the helper of a system", () => {
+    for (const file of ["packages/sim/src/systems/traffic-system.ts", "packages/sim/src/systems/traffic-siren.ts", "packages/sim/src/systems/traffic-aside.ts"]) {
+      const { chosen } = selectRelated(root, [file]);
+      expect(chosen, file).toEqual(expect.arrayContaining(["packages/sim/test/traffic.test.ts", "packages/sim/test/vehicle-traffic-struck.test.ts"]));
+      expect(chosen.length, file).toBeLessThanOrEqual(SELECT_DEFAULTS.max);
+    }
+  });
+
   const EVENTS = "packages/core/src/events/domain-events.ts";
   const definitions = (hit: string, kind: string): string =>
     `export interface DomainEvents {\n  /** A car hit something. */\n  Hit: { energy: ${hit} };\n  Broken: {\n    reason: Kind;\n  };\n  Shot: { at: number };\n}\n\nexport type Kind = ${kind};\n`;
@@ -208,6 +218,12 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
       const emitter = selectRelated(dir, ["packages/sim/src/hits.ts"], at);
       expect(emitter.chosen).toEqual(["packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts", "packages/app/test/presenter.test.ts"]);
       expect(emitter.hubs).toContain("Shot (event)");
+      // A helper the emitter imports stands for the emitter's events, a step behind: rank 3, after its own tests.
+      writeFileSync(join(dir, "packages/sim/src/rules.ts"), "export const rule = 1;\n");
+      writeFileSync(join(dir, "packages/sim/test/rules.test.ts"), `import "../src/rules";`);
+      writeFileSync(join(dir, "packages/sim/src/hits.ts"), `import "./rules";\n${files["packages/sim/src/hits.ts"]}`);
+      git("add", ".");
+      expect(selectRelated(dir, ["packages/sim/src/rules.ts"], at).chosen).toEqual(["packages/sim/test/rules.test.ts", "packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts"]);
     });
   });
 });
