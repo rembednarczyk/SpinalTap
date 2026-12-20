@@ -28,6 +28,7 @@ import { tessenHuntCars } from "../world/tessen-squad";
 import { SEPARATION, SIDE_SEPARATION, afterHerCar, backReach, crewToHer, wayFrom } from "../world/police-pursuit";
 import { forgetPit, stepPit } from "../world/police-pit";
 import { stepApproach } from "../world/police-pit-approach";
+import { blocking, forgetBlock, stepBlock, turnAcross } from "../world/police-block";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -253,6 +254,7 @@ const release = (ctx: SimContext, u: PoliceUnit): void => {
   d.units = d.units.filter((o) => o !== u);
   lowerFlag(ctx, joinedFlag(u.id));
   forgetPit(ctx, u.id);
+  forgetBlock(ctx, u.id);
   for (const s of stopsOf(ctx.state.domain.flags)) if (s.id === u.id) lowerFlag(ctx, s.flag);
 };
 
@@ -326,7 +328,9 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
   // Its crew (stage 5b): out of a car with its body, on foot to the place; back to their doors after (`crewWalk`).
   const car = carOf(ctx, u.id);
   // On the hunt (stage 6b) the crew gets out to her on foot only: after her in a car, they stay in it.
-  if (u.stage === "dismount" && car && !(tessenHunts(ctx.state.domain.heat) && ctx.session.driving !== null)) {
+  // At its road block (stage 6g) they get out behind the car, as behind cover.
+  const out = !(tessenHunts(ctx.state.domain.heat) && ctx.session.driving !== null) || blocking(ctx.state.domain.flags, u.id);
+  if (u.stage === "dismount" && car && out) {
     crewOut(ctx, u, car);
     onHerTrail(ctx, player, u);
   }
@@ -382,8 +386,9 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   // Its siren on the way to the call (stage 5c): a wail now and then, where she hears it.
   if (body && player && sirenOn(u) && wailsAt(ctx.tick, u.id) && flat(body.position, player.position) <= SIREN_HEARD)
     ctx.bus.emit("PoliceSiren", { vehicleId: u.id, at: { ...body.position } });
-  // After her car (stage 6c): a new way to where she will be, from where it is.
-  if (afterHerCar(ctx, player, u, here, body ? Math.abs(forwardSpeed(body.car)) : speedOn(u.path, u.along) * paceOf(u))) return;
+  // To a road block on her way ahead at level 3 (stage 6g), else after her car (stage 6c): a new way to where she will be, from where it is.
+  const block = stepBlock(ctx, u, here, (p) => watched(ctx, player, p));
+  if (block === "set" || (block === null && afterHerCar(ctx, player, u, here, body ? Math.abs(forwardSpeed(body.car)) : speedOn(u.path, u.along) * paceOf(u)))) return;
   if (driving) {
     if (drive(ctx, player, u, body, dt)) next(ctx, player, u, body ? body.car.pos : poseOn(u.path, u.along));
     return;
@@ -394,7 +399,7 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   // The hunt's car (stage 6b2) waits for its crew while it is on her trail.
   const waits = u.stage === "engage" && crewOnTrail(ctx, u);
   if (!waits && (u.stage !== "engage" || !tessenHunts(heat) || !keptOnHunt(ctx.session.police, u, heat, joinedUnits(ctx.state.domain.flags)))) u.left -= dt;
-  else if (!waits && seenAway(u, heat)) u.left = Math.min(u.left, 0);
+  else if (!waits && seenAway(u, heat) && !blocking(ctx.state.domain.flags, u.id)) u.left = Math.min(u.left, 0);
   // Its crew's clips at the doors (stage 5b2); each gets in as it reaches its door, and it drives off with them all in, or past `CREW_WAIT` without those not back.
   const parked = parkedOf(ctx, u);
   crewToHer(ctx, player, u, body);
@@ -428,6 +433,8 @@ export const policeCallSystem: System = {
       stepUnit(ctx, player, u, dt);
       // Level 3 after her car: its bumper into her rear corner (stage 6e), drawn up to it first (stage 6f).
       if (stepPit(ctx, u) === "free") stepApproach(ctx, u);
+      // At its road block (stage 6g): its car turned across her lane.
+      turnAcross(ctx, u);
     }
   },
 };
