@@ -115,6 +115,12 @@ const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): b
   return true;
 };
 
+/** Keeps `id` among a fleet's damaged (`hurt`) while its transform has damage (their smoke, ADR-0130 stage 7). */
+const keepHurt = (hurt: Map<EntityId, Transform>, id: EntityId, t: Transform): void => {
+  if ((t.damage ?? 0) > 0) hurt.set(id, t);
+  else if (hurt.size > 0) hurt.delete(id);
+};
+
 /**
  * Vehicles sharing one mesh: each is a slot of its buffers (its near and its far geometry), the
  * buffers laid out again only when vehicles come or go. A parked car is written only when its
@@ -189,7 +195,7 @@ export class Fleet {
 
   spawn(id: EntityId, view: VehicleDescriptor, t: Transform): void {
     this.members.set(id, { view, transform: t, pair: null, offset: 0, shown: "none", slot: -1, pool: null, tail: 1 });
-    this.feel(id, t);
+    keepHurt(this.hurt, id, t);
     this.dirty = true;
   }
 
@@ -198,7 +204,7 @@ export class Fleet {
     const m = this.members.get(id);
     if (!m) return false;
     m.transform = t;
-    this.feel(id, t);
+    keepHurt(this.hurt, id, t);
     return true;
   }
 
@@ -321,12 +327,6 @@ export class Fleet {
     if (this.painted) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
     this.painted = false;
     mesh.buildBoundingInfo(this.min, this.max);
-  }
-
-  /** Keeps `id` among the damaged while its transform has damage. */
-  private feel(id: EntityId, t: Transform): void {
-    if ((t.damage ?? 0) > 0) this.hurt.set(id, t);
-    else if (this.hurt.size > 0) this.hurt.delete(id);
   }
 
   /** Writes a car's rear lamps' glass `level` into the colours of its near and far geometry when it changed. */

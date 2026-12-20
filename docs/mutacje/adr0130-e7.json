@@ -84,8 +84,8 @@
     {
       "nazwa": "uszkodzone w parku: próg w dół (całe też)",
       "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-      "tekst": "if ((t.damage ?? 0) > 0) this.hurt.set(id, t);",
-      "zamiana": "if ((t.damage ?? 0) > -1) this.hurt.set(id, t);",
+      "tekst": "  if ((t.damage ?? 0) > 0) hurt.set(id, t);",
+      "zamiana": "  if ((t.damage ?? 0) > -1) hurt.set(id, t);",
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/parked-smoke.test.ts"
@@ -94,8 +94,8 @@
     {
       "nazwa": "uszkodzone w parku: próg w górę (0,3 pominięte)",
       "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
-      "tekst": "if ((t.damage ?? 0) > 0) this.hurt.set(id, t);",
-      "zamiana": "if ((t.damage ?? 0) > 0.5) this.hurt.set(id, t);",
+      "tekst": "  if ((t.damage ?? 0) > 0) hurt.set(id, t);",
+      "zamiana": "  if ((t.damage ?? 0) > 0.5) hurt.set(id, t);",
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/parked-smoke.test.ts"
