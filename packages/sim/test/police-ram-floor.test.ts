@@ -55,7 +55,7 @@ const crash = (her: number, theirs: number) => {
   }
   const struck = hits.some((h) => h.vehicleId === vehicle.id && h.struck);
   const assault = reports.filter((c) => c.crime === "policeAssault").length;
-  return { sim, struck, assault, rammed: sim.session.street.rammedCars.has(vehicle.id) };
+  return { sim, struck, assault, rammed: sim.session.street.rammedCars.has(vehicle.vehicle) };
 };
 
 describe("her car into a patrol car of Tessen's on the floor (ADR-0116 stage 8c2, G-1786)", () => {

@@ -25,10 +25,11 @@ export const rammedPolice = (ctx: SimContext, other: EntityId | null, at: Vec3, 
   const d = Math.hypot(dx, dz);
   const [px, pz] = [Math.sin(patrol.yaw) * patrol.vehicle.v, Math.cos(patrol.yaw) * patrol.vehicle.v];
   const rammed = ctx.session.street.rammedCars;
-  if (d < 1e-6 || rammed.has(other)) return;
+  if (d < 1e-6 || rammed.has(patrol.vehicle)) return;
   const own = (vel.x * dx + vel.z * dz) / d;
   if (own <= RAM_SPEED || own - (px * dx + pz * dz) / d <= RAM_SPEED) return;
-  // One report a car (as a shot through it, `shotCars`): pushed on, it is the same ramming.
-  rammed.add(other);
+  // One report a car (as a shot through it, `shotCars`): pushed on, it is the same ramming. Back from its timetable
+  // with the same id it is another car (G-1809).
+  rammed.add(patrol.vehicle);
   offend(ctx, "policeAssault", at, undefined, undefined, { atWheel: true, crew: other });
 };
