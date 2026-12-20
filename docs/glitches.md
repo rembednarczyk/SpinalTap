@@ -5586,13 +5586,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #1974 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12, ADR-0125 4b); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
-### G-1848 Brak testu drogi cichej do skrytki Hebi przy blokadzie (okna omiatania stożkiem)
-- Ważność: S4 · Zasięg: zlecenie skrytki Hebi
-- Opis: Weryfikacja ADR-0110 2c (v-0110-2c.md): przy blokadzie strażnicy omiatają stożkiem, a droga ma tylko okna do wyczekania; test sprawdza wariant bez blokady. Po 5 s przy skrzyni wszyscy czterej strażnicy są zaalarmowani (flaga jeszcze nie spadła), z cechą paranoid strażnik 0 widzi graczkę. Nie regresja (na main 0/26), ale istnienie okien nie jest zmierzone.
-- Status: w PR #1972; wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
-- Weryfikator ADR-0110 3a (20.12): po 3a czujka blokady south_gate (147; −49) stoi na cichej drodze za plecami załogi; ten sam przypadek.
-
 ### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
 - Ważność: S4 · Zasięg: ruch, lądowanie i pojawianie się aut
 - Opis: Weryfikacja ADR-0133 P2a (v-0133-p2a): mayLand i pojawianie się obok (traffic-system.ts:622, :641) liczą odstęp bez v·T, więc nowe auto staje w odstępie krótszym niż wymaga Gipps i ostro hamuje. Najazdu nie widziano. Do P2b.
