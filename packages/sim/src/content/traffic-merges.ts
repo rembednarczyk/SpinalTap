@@ -1,6 +1,7 @@
 import { type Pt, polylineLength } from "./lublin/roads";
 import { MAX_SWERVE, bezier, deepInMap, onCarriageway, swerve, tightest, wayOf } from "./traffic-junctions";
 import { type TrafficRoute, pointAt, projectOn } from "./traffic-lane";
+import { livingLane } from "./traffic-living";
 
 /**
  * Lanes that end on another street's lanes going their way (G-1597): Aleja Andersa runs south-east into
@@ -47,12 +48,13 @@ export const ontoLanes = (routes: readonly TrafficRoute[]): TrafficRoute[] => {
   const starts = routes.map((r) => pointAt(r.points, 0));
   const pairs: { i: number; j: number; d: number; s: number }[] = [];
   routes.forEach((r, i) => {
-    if (r.use === "deliveries" || r.ring || r.then || r.points.length < 2) return;
+    // A living street's lane is a route of its own, neither merging nor merged into (G-1752).
+    if (r.use === "deliveries" || livingLane(r) || r.ring || r.then || r.points.length < 2) return;
     const e = pointAt(r.points, r.length);
     if (!deepInMap(e.x, e.z)) return;
     if (starts.some((p, j) => j !== i && routes[j]!.use === r.use && Math.hypot(p.x - e.x, p.z - e.z) < START_AT && p.tx * e.tx + p.tz * e.tz > 0.5)) return;
     routes.forEach((o, j) => {
-      if (j === i || o.use !== r.use || o.ring) return;
+      if (j === i || o.use !== r.use || o.ring || livingLane(o)) return;
       const q = projectOn(o.points, e.x, e.z);
       const p = pointAt(o.points, q.s);
       if (q.d <= MERGE_REACH && q.s > 0 && o.length - q.s >= GOES_ON && p.tx * e.tx + p.tz * e.tz >= MERGE_COS) pairs.push({ i, j, d: q.d, s: q.s });

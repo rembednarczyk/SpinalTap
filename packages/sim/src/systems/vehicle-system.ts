@@ -24,6 +24,7 @@ import { circleTouches } from "../world/solids";
 import { STEP_HEIGHT } from "./step";
 import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
+import { crashIntoParked, takeParkedDamage } from "../world/vehicle/parked-crash";
 import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, leftCar, parkedCarToBreak, satDown } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
 import { rammedPolice } from "../world/vehicle/police-ram";
@@ -137,6 +138,8 @@ export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car =
   raiseFlag(ctx, parkedTakenFlag(place));
   ctx.world.remove(p);
   const e = addCar(ctx, model, tint, p.position, yaw);
+  // Its damage from her crashes into it goes with it (ADR-0130 §4): a wreck's engine stays dead.
+  e.car.damage = takeParkedDamage(ctx, place);
   // The window smashed is a break-in; driven off, a theft (ADR-0116 stage 8d2, `droveOff`).
   brokenInto(ctx, p, e.id);
   ctx.session.carAct = startAct("enter", BREAK_IN_WAIT, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
@@ -389,7 +392,10 @@ export const createVehicleSystem = (): System => {
         // A patrol car on a call is driven by its driver's controls (ADR-0116 stage 5a); one left standing by nobody.
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), ctx.dt);
         catchFallen(ctx, e.car);
+        const before = { ...e.car.vel };
         const wall = collideSolids(ctx, e.car);
+        // A hit into a parked car is shared by the two bodies' masses (ADR-0130 §4): the car's energy, null for a wall.
+        const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, { wall, before, past: HIT_SPEED }) : null;
         const closing = { ...e.car.vel };
         const traffic = collideTraffic(ctx, e.car, e.id);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
@@ -402,8 +408,8 @@ export const createVehicleSystem = (): System => {
         const speed = Math.max(hard, traffic.speed);
         // A wall's energy at the body's mass in a crash (ADR-0130 §2), not its driving's; a vehicle's, the car's share
         // of the crash at the speed between them (ADR-0130 §1).
-        const energy = traffic.other !== null && traffic.speed >= hard ? traffic.energy : wallEnergy(e.car.model, speed);
-        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : null, energy, at: { ...e.position } });
+        const energy = traffic.other !== null && traffic.speed >= hard ? traffic.energy : parked !== null && wall >= hard ? parked.energy : wallEnergy(e.car.model, speed);
+        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : (parked?.other ?? null), energy, at: { ...e.position } });
         if (speed > HIT_SPEED) {
           wake(e.car);
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.

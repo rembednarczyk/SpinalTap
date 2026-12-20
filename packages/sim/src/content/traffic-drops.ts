@@ -1,5 +1,6 @@
 import { bezier, deepInMap, onCarriageway, tightest } from "./traffic-junctions";
 import { type TrafficRoute, pointAt, projectOn, stitch } from "./traffic-lane";
+import { livingLane } from "./traffic-living";
 
 /**
  * Lane drops (G-989): a street of two lanes one way whose one lane ends at a junction while the
@@ -85,7 +86,7 @@ const dropped = (r: TrafficRoute, o: TrafficRoute, s: number, w: number): Traffi
 export const laneDrops = (routes: readonly TrafficRoute[]): TrafficRoute[] => {
   const starts = routes.map((r) => ({ r, p: pointAt(r.points, 0) }));
   return routes.map((r) => {
-    if (r.use !== "cars" || r.ring || r.ownWay || r.points.length < 2) return r;
+    if (r.use !== "cars" || livingLane(r) || r.ring || r.ownWay || r.points.length < 2) return r;
     const e = pointAt(r.points, r.length);
     if (!deepInMap(e.x, e.z) || starts.some(({ r: o, p }) => o !== r && o.use === r.use && Math.hypot(p.x - e.x, p.z - e.z) < 3 && p.tx * e.tx + p.tz * e.tz > 0.5)) return r;
     const beside = besideAtEnd(routes, r);

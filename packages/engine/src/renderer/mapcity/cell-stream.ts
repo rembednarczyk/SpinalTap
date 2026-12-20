@@ -20,9 +20,10 @@ const distance = (cell: Cell, eye: Vec3): number => Math.hypot(distanceToBox(eye
  * and dropped far behind, the rest shown by distance. A cell's water also only as far as it shows
  * through the fog (`waterReach`, `MapWaterMaterial.reach`): further its every pixel is the fog's
  * colour, as the terrain's under it, and it would cost a draw call for nothing (G-1522: the brooks
- * of Czechówka 380 m off the building site at Zielona 5A). Returns the near cells still waiting.
+ * of Czechówka 380 m off the building site at Zielona 5A). `perFrame`: near meshes built at most (Infinity in a game
+ * stepped by hand: every one due in one frame). Returns the near cells still waiting.
  */
-export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, buildNear: (cell: Cell) => void, waterReach = Infinity): number => {
+export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, buildNear: (cell: Cell) => void, waterReach = Infinity, perFrame = NEAR_BUILDS_PER_FRAME): number => {
   let builds = 0;
   let waiting = 0;
   for (const cell of cells) {
@@ -30,7 +31,7 @@ export const streamCells = (cells: Iterable<Cell>, eye: Vec3, lod: MapLod, build
     const wantNear = d < lod.near + (cell.lod === "near" ? 15 : 0);
     // A cell waiting to build again (`MapCity.flush`) builds its detail from its new frames, not its old ones.
     if (wantNear && (cell.nearDirty || !cell.near) && cell.frames.length > 0 && !cell.dirty) {
-      if (builds < NEAR_BUILDS_PER_FRAME) {
+      if (builds < perFrame) {
         buildNear(cell);
         builds++;
       } else waiting++;

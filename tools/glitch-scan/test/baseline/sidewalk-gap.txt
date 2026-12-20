@@ -147,6 +147,7 @@ czechowka-1-2 452,749
 czechowka-1-2 385,752
 krakowskie-0-0 -97,-268
 krakowskie-0-0 -80,-217
+krakowskie-0-0 -80,-213
 krakowskie-0-0 -82,-203 *2
 krakowskie-0-0 -84,-197 *2
 krakowskie-0-0 -87,-191
@@ -174,16 +175,16 @@ krakowskie-0-1 -14,114
 krakowskie-0-1 -84,115
 krakowskie-0-1 -186,152
 krakowskie-1-0 34,-202
+krakowskie-1-0 28,-200
 krakowskie-1-0 193,-195
-krakowskie-1-0 198,-192
 krakowskie-1-0 155,-184
 krakowskie-1-0 216,-183
 krakowskie-1-0 155,-182
+krakowskie-1-0 220,-181
 krakowskie-1-0 154,-178
 krakowskie-1-0 26,-110
 krakowskie-1-0 140,-73
 krakowskie-1-0 83,-49
-krakowskie-1-1 194,4
 krakowskie-1-1 96,42
 krakowskie-1-1 181,42
 krakowskie-1-1 178,45
@@ -205,6 +206,7 @@ krakowskie-2-0 404,-241
 krakowskie-2-0 396,-229
 krakowskie-2-0 389,-221
 krakowskie-2-0 330,-218
+krakowskie-2-0 386,-217
 krakowskie-2-0 371,-187
 krakowskie-2-0 369,-182
 krakowskie-2-0 310,-171
@@ -215,8 +217,6 @@ krakowskie-2-0 452,-142
 krakowskie-2-0 402,-137
 krakowskie-2-0 444,-119
 krakowskie-2-0 280,-111
-krakowskie-2-0 281,-105 *2
-krakowskie-2-0 282,-102
 krakowskie-2-0 405,-98
 krakowskie-2-0 383,-96
 krakowskie-2-0 284,-92
@@ -302,17 +302,26 @@ narutowicza-0-0 -103,-287
 narutowicza-0-0 -102,-284
 narutowicza-0-0 -101,-280
 narutowicza-0-0 -100,-277
+narutowicza-1-0 148,-514
+narutowicza-1-0 153,-510
+narutowicza-1-0 157,-508
 narutowicza-1-0 65,-500
+narutowicza-1-0 174,-496
+narutowicza-1-0 201,-475
 narutowicza-1-0 33,-466
 narutowicza-1-0 30,-463
 narutowicza-1-0 27,-461
 narutowicza-1-0 24,-459
 narutowicza-1-0 32,-303
+narutowicza-2-0 243,-438
+narutowicza-2-0 244,-436
+narutowicza-2-0 263,-417
+narutowicza-2-0 267,-410
+narutowicza-2-0 275,-399
 narutowicza-2-0 300,-335
 narutowicza-2-0 453,-314 *2
 narutowicza-2-0 326,-312
 narutowicza-2-0 451,-311
-narutowicza-2-0 327,-305
 narutowicza-2-0 447,-305
 narutowicza-2-0 443,-299
 narutowicza-2-0 441,-297
@@ -377,9 +386,8 @@ niecala-1-2 31,752
 niecala-1-2 40,753
 niecala-1-2 58,755
 niecala-1-2 62,755
-niecala-1-2 71,756
+niecala-1-2 72,756
 niecala-1-2 76,757
-niecala-1-2 82,757
 niecala-1-2 99,760
 podwale-0-0 798,-119
 podwale-0-1 773,-25
@@ -417,6 +425,7 @@ podzamcze-0-1 538,391
 podzamcze-0-1 596,395
 podzamcze-0-1 539,425
 podzamcze-0-1 539,428
+podzamcze-0-1 539,430
 podzamcze-0-1 540,432
 podzamcze-0-1 664,456
 podzamcze-0-1 542,460
@@ -437,15 +446,18 @@ podzamcze-0-1 649,535
 podzamcze-0-1 654,549
 podzamcze-0-1 694,562
 podzamcze-0-1 689,564
+podzamcze-0-1 686,565
 podzamcze-0-2 644,587
 podzamcze-0-2 672,596
 podzamcze-0-2 620,603
 podzamcze-0-2 678,611
+podzamcze-0-2 612,612
 podzamcze-0-2 686,633
 podzamcze-0-2 688,638
 podzamcze-0-2 574,649
 podzamcze-0-2 694,651
 podzamcze-0-2 562,662
+podzamcze-0-2 596,666
 podzamcze-0-2 599,671
 podzamcze-0-2 548,675
 podzamcze-0-2 601,675
@@ -458,10 +470,11 @@ podzamcze-0-2 528,696
 podzamcze-0-2 716,709
 podzamcze-0-2 613,712
 podzamcze-0-2 620,735
+podzamcze-1-0 852,284
+podzamcze-1-0 869,289
 podzamcze-1-0 730,346
 podzamcze-1-1 764,439
 podzamcze-1-1 775,439
-podzamcze-1-1 809,489
 podzamcze-1-1 810,490
 podzamcze-1-1 772,534
 podzamcze-1-1 730,549
@@ -494,8 +507,6 @@ podzamcze-2-0 1062,164
 podzamcze-2-0 1078,225
 podzamcze-2-0 1079,230
 podzamcze-2-0 1081,234
-podzamcze-2-0 994,300
-podzamcze-2-0 988,302
 podzamcze-2-0 968,307
 podzamcze-2-0 953,310
 podzamcze-2-0 947,312
@@ -521,6 +532,7 @@ stare-miasto-0-0 558,-209
 stare-miasto-0-0 571,-209
 stare-miasto-0-0 584,-209
 stare-miasto-0-0 587,-209
+stare-miasto-0-0 533,-206
 stare-miasto-0-0 505,-194
 stare-miasto-0-0 497,-190
 stare-miasto-0-0 495,-189
@@ -528,7 +540,7 @@ stare-miasto-0-0 486,-183
 stare-miasto-0-0 483,-180
 stare-miasto-0-0 482,-179
 stare-miasto-0-0 478,-175
-stare-miasto-0-0 476,-173
+stare-miasto-0-0 475,-173
 stare-miasto-0-0 469,-166
 stare-miasto-0-0 465,-162
 stare-miasto-0-0 545,-122

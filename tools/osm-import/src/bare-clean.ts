@@ -389,20 +389,36 @@ export const zoneStrips = (cells: Cells, strip: Uint8Array, green: Uint8Array, o
   for (let k = 0; k < size; k++) if (laid[k]) zone[k] = 1;
 };
 
+/** Whether run `r` (`Components`) has a cell of its key in a town's paved place beside it (4 round). */
+const besideOwn = (cells: Cells, c: Components, r: number): boolean => {
+  const { nx, label, zone } = cells;
+  const [a, b, own] = [c.start[r]!, c.end[r]!, c.key[r]!];
+  const o = Math.floor(a / nx) * nx;
+  const size = label.length;
+  const at = (k: number) => zone[k] === 1 && label[k] === own;
+  if ((a > o && at(a - 1)) || (b < o + nx && at(b))) return true;
+  for (let k = a; k < b; k++) if ((k >= nx && at(k - nx)) || (k + nx < size && at(k + nx))) return true;
+  return false;
+};
+
 /**
  * Off a town's paved places, a region of lawn or paving narrower than `width` (m) on the average
- * or under `area` (m²) stays bare. A region's cells and edges out come from its runs
- * (`components`): a region turned bare changes no other's, whose edges meet it as another label.
+ * or under `area` (m²) stays bare. A region beside its own label in a paved place is that place's
+ * lawn or paving cut by the place's edge, larger than its part off it: only its width counts
+ * (G-1743, a lawn's sliver between two places went bare). A region's cells and edges out come from
+ * its runs (`components`): a region turned bare changes no other's, whose edges meet it as another label.
  */
 export const dropLoose = (cells: Cells, width: number, area: number): void => {
   const { label } = cells;
   const c = components(cells, true);
+  const joined = scratch.u8("regions.joined", c.runs);
+  for (let r = 0; r < c.runs; r++) if (besideOwn(cells, c, r)) joined[root(c.parent, r)] = 1;
   for (let r = 0; r < c.runs; r++) {
     const top = root(c.parent, r);
     const n = c.size[top]!;
     const edges = c.edges[top]!;
     // Area n / 4 m², outline edges / 2 m: the mean width 2 area / outline.
-    if (n / edges >= width && n * STEP * STEP >= area) continue;
+    if (n / edges >= width && (n * STEP * STEP >= area || joined[top])) continue;
     label.fill(LABEL.other, c.start[r]!, c.end[r]!);
   }
 };

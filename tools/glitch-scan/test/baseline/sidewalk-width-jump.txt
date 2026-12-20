@@ -167,13 +167,12 @@ krakowskie-2-0 289,-165
 krakowskie-2-0 330,-157
 krakowskie-2-0 331,-153
 krakowskie-2-0 448,-133
-krakowskie-2-0 280,-111
 krakowskie-2-0 365,-105
-krakowskie-2-0 281,-104
 krakowskie-2-0 365,-101
 krakowskie-2-0 388,-96
 krakowskie-2-0 341,-94 *2
-krakowskie-2-0 285,-89
+krakowskie-2-0 284,-93
+krakowskie-2-0 285,-88
 krakowskie-2-0 344,-78
 krakowskie-2-0 350,-56
 krakowskie-2-1 427,-17 *2
@@ -232,9 +231,13 @@ narutowicza-0-0 -108,-303
 narutowicza-0-0 -105,-293
 narutowicza-0-0 -105,-292
 narutowicza-0-0 -99,-273
+narutowicza-1-0 199,-477
 narutowicza-1-0 29,-463
 narutowicza-1-0 24,-458
-narutowicza-2-0 315,-332
+narutowicza-1-0 231,-448
+narutowicza-2-0 244,-436
+narutowicza-2-0 249,-432
+narutowicza-2-0 317,-329
 narutowicza-2-0 452,-312
 narutowicza-2-0 441,-297
 narutowicza-2-0 427,-276
@@ -339,6 +342,7 @@ podzamcze-0-2 533,691
 podzamcze-0-2 527,697
 podzamcze-0-2 718,714
 podzamcze-0-2 625,777
+podzamcze-1-0 863,288
 podzamcze-1-0 738,298
 podzamcze-1-0 740,319 *2
 podzamcze-1-0 741,329
@@ -365,9 +369,10 @@ podzamcze-1-2 739,735
 podzamcze-1-2 875,765
 podzamcze-2-0 1039,166
 podzamcze-2-0 1047,219
-podzamcze-2-0 989,302
-podzamcze-2-0 952,311
-podzamcze-2-0 943,313
+podzamcze-2-0 989,287
+podzamcze-2-0 991,291
+podzamcze-2-0 978,304
+podzamcze-2-0 948,312
 podzamcze-2-0 1068,351
 podzamcze-2-1 952,471
 podzamcze-2-1 941,474
@@ -392,7 +397,7 @@ stare-miasto-0-0 495,-189
 stare-miasto-0-0 591,-189
 stare-miasto-0-0 490,-185
 stare-miasto-0-0 475,-173
-stare-miasto-0-0 473,-171
+stare-miasto-0-0 474,-172
 stare-miasto-0-0 481,-81
 stare-miasto-0-0 536,-59
 stare-miasto-0-0 539,-53

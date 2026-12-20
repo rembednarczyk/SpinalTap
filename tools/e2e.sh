@@ -10,6 +10,9 @@
 #   <katalog>/e2e.txt and e2e.json, from Playwright's JSON report (`tools/czekaj/src/e2e-cli.ts`).
 #   `--bg` with it starts the run apart in a slot of `tools/heavy.sh` and returns at once; one
 #   `pnpm czekaj <katalog>/e2e.json` waits for the summary. Without `--out` nothing changes.
+# - Refuses a packages/app/dist older than the code (G-1749, `tools/czekaj/src/dist.ts`): the
+#   preview, a fresh one or one left on the port, serves whatever dist holds. CI builds dist right
+#   before `pnpm test:e2e` and does not call this script.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -30,7 +33,7 @@ Wejście: pliki speców (bez nich błąd; pełny zestaw to --all, zwykle robota 
 Wyjście: bez --out wyjście Playwrighta; z --out tabela podsumowania na stdout, werdykt w ostatniej linii.
 
 Kody: kod Playwrighta (0 zielone, 1 padnięte testy); 2 zły argument; 3 E2E_PORT zajęty przez cudzy serwer;
-  z --bg 0, gdy bieg ruszył (wynik w e2e.json, pole exitCode).
+  4 packages/app/dist starszy niż kod albo brak go (najpierw pnpm build); z --bg 0, gdy bieg ruszył (wynik w e2e.json).
 EOF
 }
 
@@ -56,6 +59,8 @@ fi
 
 if [[ $bg -eq 1 ]]; then
   [[ -n "$out" ]] || { echo "e2e: --bg needs --out <katalog>" >&2; exit 2; }
+  # At once, not after the wait for a slot; the run in the background asks again.
+  node tools/czekaj/src/dist.ts || exit 4
   rm -f "$out/e2e.json" "$out/e2e.txt" "$out/playwright.json"
   echo "e2e: w tle od $(date +%T), czeka na miejsce zamka tools/heavy.sh" > "$out/e2e.log"
   # A slot of its own: `seki-heavy pnpm e2e --bg` would free the caller's slot when it returns.
@@ -81,6 +86,8 @@ if [[ -n "$out" ]]; then
   }
   trap summary EXIT
 fi
+
+node tools/czekaj/src/dist.ts || exit 4
 
 args=("${rest[@]}")
 if [[ "${args[0]}" == "--all" ]]; then

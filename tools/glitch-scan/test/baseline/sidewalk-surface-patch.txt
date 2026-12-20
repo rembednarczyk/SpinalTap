@@ -31,14 +31,14 @@ krakowskie-1-0 24,-59
 krakowskie-1-0 36,-59 *2
 krakowskie-1-0 57,-58 *2
 krakowskie-1-0 103,-56 *2
-krakowskie-1-0 178,-52 *2
+krakowskie-1-0 180,-52 *2
 krakowskie-1-0 151,-47 *2
 krakowskie-1-0 85,-39 *2
 krakowskie-1-0 190,-22 *2
-krakowskie-1-1 194,2 *2
+krakowskie-1-1 193,-4 *2
 krakowskie-1-1 99,51 *2
 krakowskie-2-0 363,-140 *2
-krakowskie-2-0 281,-104 *2
+krakowskie-2-0 282,-99 *2
 krakowskie-2-0 404,-98 *2
 krakowskie-2-0 413,-97
 krakowskie-2-0 417,-97
@@ -47,7 +47,7 @@ krakowskie-2-0 455,-95
 krakowskie-2-0 341,-94 *2
 krakowskie-2-0 362,-93 *2
 krakowskie-2-0 337,-88 *2
-krakowskie-2-0 279,-77 *2
+krakowskie-2-0 282,-78 *2
 krakowskie-2-0 350,-56 *2
 krakowskie-2-1 444,-3 *2
 krakowskie-2-1 305,110
@@ -95,6 +95,7 @@ podzamcze-0-1 628,481
 podzamcze-0-1 656,555
 podzamcze-1-0 747,167 *2
 podzamcze-1-0 734,179 *2
+podzamcze-1-0 863,288
 podzamcze-1-0 738,298 *2
 podzamcze-1-0 853,342
 podzamcze-1-0 729,346

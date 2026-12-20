@@ -128,6 +128,11 @@ export interface Band {
   readonly stream?: true;
   /** A carriageway laid from the street graph (ADR-0104): its kerb is the sidewalk's, `kerbFills` neither widens it nor lays strips by it. */
   readonly graph?: true;
+  /**
+   * Asphalt with no street's kerb round it: a car park laid out as a lot (`parking=surface`, the
+   * default), not a bay along a kerb, or a yard's way (`yardWay`). Its pieces are `CAR_LOTS`.
+   */
+  readonly lot?: true;
 }
 
 /** Which of a line's ends meet another way. */
@@ -227,6 +232,9 @@ const simplePieces = (line: readonly Pt[]): Pt[][] => {
   return out;
 };
 
+/** A driveway or a car park's aisle: a way across a yard or a lot, with no kerb of a street along it (G-1724). */
+const yardWay = (t: Tags): boolean => t.highway === "service" && (t.service === "driveway" || t.service === "parking_aisle");
+
 const pieceBands = (l: Line, mappedSidewalkNear: boolean, water: readonly (readonly Pt[])[], atStreet: boolean, joinedEnds: JoinedEnds): Band[] => {
   const t = l.tags;
   if ((underground(t) && !atStreet) || l.line.length < 2) return [];
@@ -235,18 +243,18 @@ const pieceBands = (l: Line, mappedSidewalkNear: boolean, water: readonly (reado
   // A bridge's deck ends square at its abutment.
   const ends = bridge ? [] : [...(joinedEnds.start ? [l.line[0]!] : []), ...(joinedEnds.end ? [l.line[l.line.length - 1]!] : [])];
   const out: Band[] = [];
-  const add = (surface: GroundSurface, ring: Pt[], extra: Pick<Band, "carriageway" | "kerb" | "along" | "run" | "holed" | "roundEnds" | "stream"> = {}) => {
+  const add = (surface: GroundSurface, ring: Pt[], extra: Pick<Band, "carriageway" | "kerb" | "along" | "run" | "holed" | "roundEnds" | "stream" | "lot"> = {}) => {
     if (ring.length >= 3) out.push({ surface, ring, bridge, ...(deck ? { deck } : {}), source: l.id, ...extra });
   };
   // A buffer's rings are simplified already (`holed`, `line-buffer.ts`); a deck's are laid as before (`laidStrip`).
-  const buffered = (surface: GroundSurface, rings: readonly Pt[][], extra: Pick<Band, "carriageway" | "kerb" | "along" | "roundEnds" | "stream"> = {}) => {
+  const buffered = (surface: GroundSurface, rings: readonly Pt[][], extra: Pick<Band, "carriageway" | "kerb" | "along" | "roundEnds" | "stream" | "lot"> = {}) => {
     for (const ring of rings) add(surface, ring, { ...extra, ...(bridge ? {} : { holed: true as const }) });
   };
   const strip = (from: number, width: number) => laidStrip(bridge, l.line, from, width);
   // A band that keeps its ring (steps, a zebra) ends square: as wide as it is, it bounds the round ends of the others there.
   const squareEnds = (half: number): Pick<Band, "roundEnds"> => (ends.length > 0 ? { roundEnds: ends.map((at) => ({ at, half, square: true as const })) } : {});
   // A band along the way's axis, its ends at other ways to be round.
-  const axial = (surface: GroundSurface, width: number, extra: Pick<Band, "carriageway" | "kerb" | "stream"> = {}) =>
+  const axial = (surface: GroundSurface, width: number, extra: Pick<Band, "carriageway" | "kerb" | "stream" | "lot"> = {}) =>
     buffered(surface, bridge ? [bufferLine(l.line, width)] : bufferBand(l.line, width), { ...extra, ...(ends.length > 0 ? { roundEnds: ends.map((at) => ({ at, half: width / 2 })) } : {}) });
   const hw = t.highway;
   if (hw && t.area !== "yes") {
@@ -254,7 +262,7 @@ const pieceBands = (l: Line, mappedSidewalkNear: boolean, water: readonly (reado
     // A road by type: its carriageway and sidewalks laid off its cross section (ADR-0080).
     if (section) {
       for (const s of laidStrips(section)) {
-        if (s.kind === "carriageway") axial(cobbled(t) ? "cobble" : "road", s.width, { carriageway: true, kerb: { line: l.line, half: s.width / 2 } });
+        if (s.kind === "carriageway") axial(cobbled(t) ? "cobble" : "road", s.width, { carriageway: true, kerb: { line: l.line, half: s.width / 2 }, ...(yardWay(t) ? { lot: true as const } : {}) });
         else buffered("sidewalk", strip(s.from, s.width), { along: { line: l.line, from: s.from, width: s.width } });
       }
     } else if (hw === "pedestrian") axial(cobbled(t) ? "cobble" : "square", parseLength(t.width) ?? 8);
@@ -354,11 +362,21 @@ export const crossingBand = (source: string, at: Pt, roads: readonly Line[], asi
   return { surface: "crossing", ring: [corner(-h, -w / 2), corner(h, -w / 2), corner(h, w / 2), corner(-h, w / 2)], bridge: best.bridge, source };
 };
 
+/** A car park laid out as a lot, a yard's or a forecourt's asphalt: `parking=surface`, the default (`kerbside.ts`), not a bay along a kerb. */
+const carLot = (t: Tags): boolean => t.amenity === "parking" && (t.parking ?? "surface") === "surface";
+
 export const areaBand = (a: Area): Band | null => {
   const s = areaSurface(a.tags);
   if (!s || underground(a.tags)) return null;
-  return { surface: s, ring: a.ring, bridge: false, source: a.id };
+  return { surface: s, ring: a.ring, bridge: false, source: a.id, ...(s === "road" && carLot(a.tags) ? { lot: true as const } : {}) };
 };
+
+/**
+ * The pieces of the car parks laid out as lots and of the yards' ways (`chunkGround` marks them):
+ * no kerb of a street round them, so the bare ground rule's fills do not give way to them
+ * (`keepKerbs`, G-1667, G-1724).
+ */
+export const CAR_LOTS = new WeakSet<GroundOut>();
 
 /** The pavings, and the surfaces drawn under them (`SURFACE_LIFT`) that a paving mapped round them is not to cover. */
 const PAVINGS = new Set<GroundSurface>(["square", "cobble"]);
@@ -461,6 +479,7 @@ export const chunkGround = (bands: readonly Band[], rect: Rect): GroundOut[] => 
       for (const w of b.widen ? widenPieces(ring, b.widen, rect) : []) {
         const g: GroundOut = { surface: b.surface, outline: w.flatMap((q) => [q.x, q.z]) };
         if (b.carriageway) roads.add(g);
+        if (b.lot) CAR_LOTS.add(g);
         out.push({ g, order: ORDER[b.surface], source: b.source, k });
       }
     };
@@ -484,6 +503,7 @@ export const chunkGround = (bands: readonly Band[], rect: Rect): GroundOut[] => 
       const g: GroundOut = { surface: b.surface, outline: ring.flatMap((q) => [q.x, q.z]), ...(b.bridge ? { bridge: true as const } : {}), ...deck, ...zebra };
       if (b.kerbStone) KERB_STONES.add(g);
       if (b.stream) STREAM_BANDS.add(g);
+      if (b.lot) CAR_LOTS.add(g);
       if (b.carriageway || b.kerbStone || b.surface === "crossing") roads.add(g);
       out.push({ g, order: ORDER[b.surface], source: b.source, k });
     }

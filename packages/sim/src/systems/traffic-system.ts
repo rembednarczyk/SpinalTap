@@ -8,6 +8,7 @@ import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import { giveWayToSirens } from "./traffic-siren";
 import { roundWithin } from "./traffic-aside";
+import { type Ahead, type WreckRules, isWreck, wreckBefore, wreckInWay } from "./traffic-wrecks";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { ownFloorAt, roadHeightAt } from "../world/drive-surface";
@@ -115,16 +116,8 @@ const vehicleEntity = (ctx: SimContext, plan: VehiclePlan, id: EntityId, s: numb
   };
 };
 
-interface Ahead {
-  /** Fastest it may drive to stop in time (m/s). */
-  allowed: number;
-  /** The player is what holds it up, this far to its right (m). */
-  player: number | null;
-  /** The player is beside its way, within the room it passes them by, this far to its right (m). */
-  beside: number | null;
-  /** Bodies other than the player's this step's drive could take it into (G-953), found in the same pass. */
-  near: Entity[];
-}
+/** The traffic's numbers a wreck on its lane is read by (ADR-0130 §3, `traffic-wrecks.ts`). */
+const WRECK_RULES: WreckRules = { brake: BRAKE, follow: FOLLOW_GAP, margin: SIDE_MARGIN, room: PASS_ROOM, passAfter: PASS_AFTER };
 
 /** Margin round a crossing vehicle's body the one giving way keeps (m). */
 const CROSS_MARGIN = 0.5;
@@ -282,7 +275,7 @@ const heldAtCrossing = (o: Vehicle, self: Vehicle): boolean => {
   const [sx, sz] = [Math.sin(self.yaw), Math.cos(self.yaw)];
   const along = sx * pose.tx + sz * pose.tz;
   if (along >= MERGE_COS || along <= -0.7) return false;
-  const held: Ahead = { allowed: Infinity, player: null, beside: null, near: [] };
+  const held: Ahead = { allowed: Infinity, player: null, beside: null, near: [], round: null };
   yieldAtCrossing(o, self, pose, sx, sz, held);
   const gap = o.vehicle.half.w + self.vehicle.half.w + CROSS_MARGIN;
   return held.allowed < Infinity && waysMeet(wayAhead(o, Math.max(reachOf(o) + 8, CROSS_LOOK)), wayAhead(self, CROSS_LOOK, -self.vehicle.half.l), gap);
@@ -315,7 +308,7 @@ const outOfReach = (self: Vehicle, o: Vehicle, reach: number, slack: number): bo
 export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, Vehicle>, pose: { x: number; z: number; tx: number; tz: number }): Ahead => {
   const st = self.vehicle;
   const reach = reachOf(self);
-  const out: Ahead = { allowed: Infinity, player: null, beside: null, near: [] };
+  const out: Ahead = { allowed: Infinity, player: null, beside: null, near: [], round: null };
   const passing = st.blocked > PASS_AFTER;
   for (const b of ctx.world.with("body")) {
     const dx = b.position.x - pose.x;
@@ -342,6 +335,8 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
   const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);
   for (const o of live.values()) {
     if (o === self || outOfReach(self, o, reach, slack)) continue;
+    // A wreck in its way or beside it as it goes round, as the player standing in its lane (ADR-0130 §3).
+    if (isWreck(o.vehicle) && wreckInWay(self, o, pose, reach, live, WRECK_RULES, out)) continue;
     const [held, by] = [out.allowed, out.player];
     onItsWay(self, o, mine, reach, out);
     // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming
@@ -509,7 +504,8 @@ const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity
     const far = !focus || flat(v.position, focus) > radiusOf(ctx, v.vehicle) * 1.1;
     // A patrol keeps its beat at every hour (ADR-0116 stage 4); a lane's vehicle past the hour's count goes.
     const spare = !v.vehicle.patrol && v.vehicle.index >= vehicleCount(ctx.seed, v.vehicle.route, ctx.traffic, day);
-    if (far || (spare && !watched(ctx, player, v.position, radius))) remove(ctx, live, v);
+    // A wreck goes as one past the hour's count, out of her sight (ADR-0130 §3); its place on the timetable comes back whole.
+    if (far || ((spare || isWreck(v.vehicle)) && !watched(ctx, player, v.position, radius))) remove(ctx, live, v);
   }
   if (!player) return;
   const come = (plan: VehiclePlan, id: EntityId, patrol?: PatrolWatch): void => {
@@ -542,7 +538,7 @@ const admit = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity, ra
   if (!fresh && watched(ctx, player, { x: pose.x, y: focus.y, z: pose.z }, radius)) return;
   if (crowded(live, plan.route, s, lane)) return;
   const v = vehicleEntity(ctx, plan, id, s, patrol);
-  if (tooLateFor(live, v) || !clearOfBodies(ctx, pose, v.vehicle.half, v.vehicle.v)) return;
+  if (tooLateFor(live, v) || wreckBefore(live, v, pose, WRECK_RULES) || !clearOfBodies(ctx, pose, v.vehicle.half, v.vehicle.v)) return;
   if (!clearOfCars(ctx, v.position.y, pose, v.vehicle.half, v.vehicle.v, BRAKE, STOP_GAP, SIDE_MARGIN)) return;
   live.set(v.id, ctx.world.add(v) as Vehicle);
   ctx.streamer.streamedOut.delete(v.id);
@@ -719,7 +715,9 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   const by = ahead.player ?? ahead.beside;
   // Down Alchemia's ramp and on P-1 only as far aside as its walls leave room (null on the street).
   const room = ownWayRoom(lane, st.s, st.half.w);
-  if (st.blocked > PASS_AFTER && by !== null) {
+  // Round a wreck as far as its way round has room, else waiting in its lane (ADR-0130 §3, `traffic-wrecks.ts`).
+  if (st.blocked > PASS_AFTER && ahead.round !== null) target = ahead.round;
+  else if (st.blocked > PASS_AFTER && by !== null) {
     // Round the player on the side away from them, as far as it takes.
     const clear = st.half.w + BODY + PASS_ROOM;
     target = st.aside + (by >= 0 ? by - clear : by + clear);

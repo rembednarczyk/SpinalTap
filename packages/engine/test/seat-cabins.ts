@@ -44,16 +44,45 @@ export const seatCabins = (): Cabin[] => {
   });
 };
 
+/**
+ * A cropped template's triangles by cell of its box, each cell's in the files' order: a point in the box reads only its cell's
+ * (G-1783: the cabins' depths, every vertex of the feet and knees against every face, were most of the test's time on CI).
+ */
+interface Cells {
+  readonly x0: number;
+  readonly z0: number;
+  readonly nx: number;
+  readonly nz: number;
+  readonly cells: readonly number[][];
+}
+const CELL = 0.02;
+const cellsOf = new WeakMap<object, Cells>();
+const cellIn = (v: number, o: number, n: number): number => Math.min(n - 1, Math.max(0, Math.floor((v - o) / CELL)));
+
 /** The template with only its triangles over the box [x0, x1] x [z0, z1] (its indices cut): the faces near a figure, read fast. */
 export const cropped = (t: VehicleTemplate, x0: number, x1: number, z0: number, z1: number): VehicleTemplate => {
   const [P, I] = [t.positions, t.indices];
+  const [nx, nz] = [Math.max(1, Math.ceil((x1 - x0) / CELL)), Math.max(1, Math.ceil((z1 - z0) / CELL))];
+  const cells = Array.from({ length: nx * nz }, (): number[] => []);
   const kept: number[] = [];
   for (let i = 0; i < I.length; i += 3) {
     const xs = [I[i]!, I[i + 1]!, I[i + 2]!].map((v) => P[v * 3]!);
     const zs = [I[i]!, I[i + 1]!, I[i + 2]!].map((v) => P[v * 3 + 2]!);
-    if (Math.max(...xs) >= x0 && Math.min(...xs) <= x1 && Math.max(...zs) >= z0 && Math.min(...zs) <= z1) kept.push(I[i]!, I[i + 1]!, I[i + 2]!);
+    if (Math.max(...xs) >= x0 && Math.min(...xs) <= x1 && Math.max(...zs) >= z0 && Math.min(...zs) <= z1) {
+      for (let ix = cellIn(Math.min(...xs), x0, nx); ix <= cellIn(Math.max(...xs), x0, nx); ix++)
+        for (let iz = cellIn(Math.min(...zs), z0, nz); iz <= cellIn(Math.max(...zs), z0, nz); iz++) cells[ix * nz + iz]!.push(kept.length);
+      kept.push(I[i]!, I[i + 1]!, I[i + 2]!);
+    }
   }
-  return { ...t, indices: Uint32Array.from(kept) };
+  const out = { ...t, indices: Uint32Array.from(kept) };
+  cellsOf.set(out, { x0, z0, nx, nz, cells });
+  return out;
+};
+
+/** The first index of each triangle a point (x, z) may be over: its cell's in a cropped box, else null (all of them). */
+const trianglesNear = (t: object, x: number, z: number): readonly number[] | null => {
+  const c = cellsOf.get(t);
+  return c && x >= c.x0 && z >= c.z0 && x <= c.x0 + c.nx * CELL && z <= c.z0 + c.nz * CELL ? c.cells[cellIn(x, c.x0, c.nx) * c.nz + cellIn(z, c.z0, c.nz)]! : null;
 };
 
 /**
@@ -63,7 +92,9 @@ export const cropped = (t: VehicleTemplate, x0: number, x1: number, z0: number, 
 export const facesAt = (t: Pick<VehicleTemplate, "positions" | "normals" | "indices">, x: number, z: number): { readonly y: number; readonly up: boolean }[] => {
   const [P, N, I] = [t.positions, t.normals, t.indices];
   const out: { y: number; up: boolean }[] = [];
-  for (let i = 0; i < I.length; i += 3) {
+  const near = trianglesNear(t, x, z);
+  for (let k = 0, n = near ? near.length : I.length / 3; k < n; k++) {
+    const i = near ? near[k]! : k * 3;
     const [a, b, c] = [I[i]!, I[i + 1]!, I[i + 2]!];
     const [ax, az, bx, bz, cx, cz] = [P[a * 3]!, P[a * 3 + 2]!, P[b * 3]!, P[b * 3 + 2]!, P[c * 3]!, P[c * 3 + 2]!];
     if ((x < ax && x < bx && x < cx) || (x > ax && x > bx && x > cx) || (z < az && z < bz && z < cz) || (z > az && z > bz && z > cz)) continue;

@@ -3,4 +3,9 @@ narutowicza-1-0 188,-438
 narutowicza-1-0 200,-432
 narutowicza-2-0 253,-390
 narutowicza-2-0 264,-376
+podzamcze-1-0 849,285
+podzamcze-1-0 894,290
 podzamcze-1-2 860,603
+podzamcze-2-0 984,285
+podzamcze-2-0 982,286
+podzamcze-2-0 954,287

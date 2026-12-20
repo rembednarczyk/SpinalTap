@@ -8,7 +8,7 @@ chopina-0-1 -356,-14
 chopina-0-1 -451,-6
 chopina-0-1 -354,65
 chopina-0-1 -408,102
-czechowka-1-0 443,187 *2
+czechowka-1-0 443,187
 czechowka-1-0 426,205
 czechowka-1-2 390,766
 krakowskie-0-0 12,-189
@@ -19,12 +19,15 @@ krakowskie-0-1 -123,49
 krakowskie-0-1 -98,117
 krakowskie-0-1 -114,141
 krakowskie-1-0 159,-207
+krakowskie-1-1 195,30 *2
 krakowskie-1-1 183,86
 krakowskie-1-1 42,118
 krakowskie-1-1 228,159
+krakowskie-2-0 371,-192
 krakowskie-2-0 335,-185
-krakowskie-2-0 353,-48
-krakowskie-2-0 349,-47
+krakowskie-2-0 269,-153
+krakowskie-2-0 354,-44
+krakowskie-2-0 351,-43
 nabrzeze-0-1 2361,431
 nabrzeze-1-0 2659,94
 niecala-0-0 -94,230
@@ -49,4 +52,5 @@ podzamcze-1-2 734,738
 podzamcze-1-2 872,741
 podzamcze-2-0 1098,266 *2
 podzamcze-2-0 1095,267
+podzamcze-2-0 994,293
 podzamcze-2-1 930,472

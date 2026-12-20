@@ -52,6 +52,15 @@ const keepPiece = (piece: readonly Pt[], rect: Rect): boolean => {
 const closedToVehicles = (t: Tags): boolean =>
   (t.tunnel === "building_passage" || t.tunnel === "yes" || t.covered === "yes") && [t.motor_vehicle, t.motorcar, t.vehicle].some((v) => v === "no");
 
+/** Who may drive a way, by OSM's access tags from the most specific a car is ruled by. */
+const motorAccess = (t: Tags): string | undefined => t.motorcar ?? t.motor_vehicle ?? t.vehicle ?? t.access;
+
+/**
+ * A living street the map closes to cars but deliveries (Kozia: `motor_vehicle=no`, `access=delivery`): the game's vans
+ * serve it as a pedestrian street, the cars and the patrols keep off it (G-1752). One open to them is a street of theirs.
+ */
+const deliveriesOnly = (t: Tags): boolean => t.highway === "living_street" && ["no", "delivery", "private"].includes(motorAccess(t) ?? "");
+
 /**
  * The named streets' pieces in the chunk, simplified, with their carriageway's reach each side when
  * `halves` gives it (ADR-0080). The `exact` ways keep their line to `EXACT` m: a way moved onto its
@@ -84,7 +93,7 @@ export const chunkStreets = (lines: readonly Line[], rect: Rect, halves?: Street
         ...(one ? { oneway: true as const } : {}),
         ...(lanes >= 2 ? { lanes } : {}),
         ...(closed ? { noVehicles: true as const } : {}),
-        ...(isCarFree(l.id) ? { carFree: true as const } : {}),
+        ...(isCarFree(l.id) || deliveriesOnly(l.tags) ? { carFree: true as const } : {}),
       });
     }
   }

@@ -274,9 +274,10 @@ describe("the cell report's sections on stare-miasto-1-0", () => {
     expect(Math.abs(s.footprints.pairs.medianOffset - 0.1)).toBeLessThan(0.05);
     // The opening by 1 m trims the yards' edges: 7 yards within 10% of 2500 m².
     // 6 yards of 2183 m² since Podwale (ADR-0114, 17.12), with w66293125 on the seam x 760 drawn in podwale-0-0.
-    // 5 of 1486 m² since Bernardyńska (ADR-0114, 20.12), the Curia drawn in bernardynska-1-0.
+    // 5 of 1486 m² since Bernardyńska (ADR-0114, 20.12), the Curia drawn in bernardynska-1-0; 1255 m² since the yards'
+    // driveways stopped being kerbs (G-1724, 20.12): their paving and lawns are laid on the orthophoto's paving and green.
     expect(s.bare.classes.yard.count).toBe(5);
-    expect(Math.abs(s.bare.classes.yard.m2 - 1486)).toBeLessThan(220);
+    expect(Math.abs(s.bare.classes.yard.m2 - 1255)).toBeLessThan(220);
     // The LoD1 building under the Curia's east wing, drawn whole in bernardynska-1-0 since 20.12 (the cell reads its own chunk).
     expect(s.absent.standing.map((b) => b.id)).toEqual(["26780F21-B269-DA8A-E053-CC2BA8C01EC0"]);
   });

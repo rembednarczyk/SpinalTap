@@ -17,6 +17,7 @@ import { type Street, reachAt, roadHalfWidth, turnedRound } from "./traffic-reac
 import { parkingShift } from "./traffic-parking";
 import { trolleyLineEnds } from "./traffic-trolley-ends";
 import { lazy } from "./lazy";
+import { LIVING_SPEED } from "./traffic-living";
 
 export { type RouteUse, type TrafficDensity, type TrafficRoute, type TrafficRow, TRAFFIC_RANGE, TURN_SPEED, pointAt, projectOn } from "./traffic-lane";
 export { type Street, roadHalfWidth, turnedRound } from "./traffic-reach";
@@ -40,6 +41,8 @@ const ROAD_KINDS: Readonly<Record<string, { speed: number; spacing: number }>> =
   tertiary_link: { speed: 9, spacing: 90 },
   residential: { speed: 8, spacing: 120 },
   unclassified: { speed: 8, spacing: 120 },
+  // A living street: under its 20 km/h, few cars, the walkers going first (`traffic-living.ts`, G-1752).
+  living_street: { speed: LIVING_SPEED, spacing: 160 },
 };
 
 /** The trolleybus network of the plan (`docs/world/lublin-street-plan.md` §6): the streets the lines run along. */
@@ -300,7 +303,8 @@ const lanesOf = (c: RoadChain, all: readonly RoadChain[]): TrafficRoute[] => {
   }
   const road = ROAD_KINDS[c.kind] ?? ROAD_KINDS.residential!;
   const cars = (l: number) => Math.max(1, Math.floor(l / road.spacing));
-  const trolley = TROLLEY_STREETS.has(c.name) && len >= MIN_TROLLEY;
+  // None in the Old Town: Królewska carries its cars by the decision of 20.12 (G-1752), and a line of its own there would turn round at its end.
+  const trolley = TROLLEY_STREETS.has(c.name) && c.district !== "kanal" && len >= MIN_TROLLEY;
   const out: TrafficRoute[] = [];
   // A one-way street or one carriageway of a dual road: its lanes all go the way it is drawn.
   if (c.oneway || isCarriageway(c, all)) {

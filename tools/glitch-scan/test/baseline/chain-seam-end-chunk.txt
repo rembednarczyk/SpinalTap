@@ -1,0 +1,2 @@
+# chain-seam-end-chunk: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+stare-miasto-0-0 460,-155 *2

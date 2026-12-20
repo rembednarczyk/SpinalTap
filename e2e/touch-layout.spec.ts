@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { type Locator, type Page, expect, test } from "@playwright/test";
-import { freeze, step, teleport, newGame, waitForGame, waitForPlay } from "./helpers";
+import { freeze, step, teleport, newGame, startNewGame, waitForGame, waitForPlay } from "./helpers";
 import { targetFaults } from "./touch-targets";
 
 /**
@@ -325,8 +325,13 @@ test.describe("phone 844x390 settings", () => {
 test("phone: the settings in the pause menu scroll to their last control", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/?seed=7&models=off");
-  await waitForGame(page);
-  await newGame(page, "tap");
+  // The pause menu is the subject, not the title's taps (the title credit's test has those): the start is pressed
+  // in the page (G-1166), and the game is waited for by its state, as every start in this file, not by the HUD
+  // with the 20 s of an expect. Behind the loading screen SwiftShader compiles the start's shaders, 7 s to over
+  // 22 s on CI (G-1723: the screen still on "Shaders" when the HUD's 20 s ran out); the less the title drew before
+  // the press, the longer.
+  await startNewGame(page);
+  await waitForPlay(page);
   await expect(page.getByTestId("hud")).toBeVisible();
   await page.evaluate(() => window.__seki!.session.pause());
   await expect(page.getByTestId("pause-menu")).toBeVisible();

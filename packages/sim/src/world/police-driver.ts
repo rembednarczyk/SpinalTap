@@ -81,6 +81,10 @@ export interface Obstacle {
  */
 const meets = (o: Obstacle, p: { x: number; z: number }, t: number, room: number): boolean => {
   const [dx, dz] = [p.x - o.x - o.vx * t, p.z - o.z - o.vz * t];
+  // Farther along an axis than both half sizes and the room beside each, a metre to spare, it meets neither the disc nor
+  // the box: the same answer without the roots, read for every obstacle at every metre of the way ahead each step (G-1771).
+  const far = 2 * room + o.w + o.l + 1;
+  if (Math.abs(dx) > far || Math.abs(dz) > far) return false;
   if (Math.hypot(dx, dz) < room + o.w) return true;
   if (o.yaw === undefined) return false;
   const [s, c] = [Math.sin(o.yaw), Math.cos(o.yaw)];

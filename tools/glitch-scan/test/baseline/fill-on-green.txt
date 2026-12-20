@@ -18,11 +18,13 @@ krakowskie-2-1 320,90
 krakowskie-2-1 350,100
 krakowskie-2-1 280,110
 nabrzeze-1-0 2620,190
+narutowicza-0-0 -160,-400
 narutowicza-1-0 120,-520
 narutowicza-1-0 130,-510
 narutowicza-1-0 160,-500
 narutowicza-1-0 100,-350
 narutowicza-2-0 280,-360
+narutowicza-2-0 260,-290
 niecala-0-1 -160,570
 niecala-0-2 -140,620
 niecala-0-2 -160,630
@@ -31,6 +33,7 @@ niecala-0-2 -170,670
 niecala-0-2 -160,670
 niecala-0-2 -160,680
 niecala-0-2 -150,690
+niecala-1-0 -50,300
 niecala-1-0 -20,310
 niecala-1-0 -10,310
 niecala-1-0 10,320
@@ -46,6 +49,7 @@ podzamcze-1-0 720,290
 podzamcze-1-0 890,290
 podzamcze-1-0 800,310
 podzamcze-1-2 800,640
+podzamcze-1-2 810,680
 podzamcze-1-2 790,780
 podzamcze-2-0 1050,160
 podzamcze-2-0 930,190
