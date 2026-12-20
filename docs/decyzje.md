@@ -519,3 +519,6 @@ Rekomendacje autora etapu przyjęte bez pytania (tryb nocny), zgodne z ADR-0125 
 - NPC tylko blokuje gardą, nie paruje (okno parowania zostaje graczce);
 - prowokacja (taunt) wymaga zmiany kontraktu `NpcReaction` i idzie do etapu 4b razem z kopnięciami, unikiem i ciężkim ciosem;
 - nowy typ `hebi_thug` jest w katalogu, rozstawienie w świecie osobnym krokiem (karta lokacji lub zlecenie).
+
+## ADR-0131 3b: dziury za szybami Porsche, Datsuna i radiowozu (20.12, tryb nocny)
+Sonda `throughGlass` znalazła dziury za szybami trzech wyglądów (Porsche 373, Datsun 21, radiowóz 329, liczone w przybliżeniu). Wybrany wariant z ADR-0131 pkt 5 („awaryjnie ciemna płyta za szybą”): bramka zostaje bez zmian (zero znalezisk przed scaleniem 3b), za szybami bez kabiny ciemne płyty wewnętrzne w kolorze `glass-dark`. Przejście mimo znalezisk odrzucone (luzowanie bramki). Tylna szyba Kozła GT (wąska ciemna szybka) zostaje jak jest. Przyrost wywołań npr-perf (+8 zamiast +2) poprawiany w tej samej gałęzi, jeśli to szkło w przebiegu poświaty.
