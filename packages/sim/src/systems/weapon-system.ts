@@ -140,7 +140,8 @@ export const weaponSystem: System = {
       if (e.player && syncPlayerWeapon(ctx.state.domain, e.combatant)) ctx.bus.emit("WeaponToggled", { entityId: e.id, drawn: false });
       tick(ctx, e, e.player ? ctx.dt : enemyDt);
       if (e.player) handlePlayer(ctx, e);
-      else if (e.combatant.reloading === 0 && loadedOf(ctx, e) === 0) startReload(ctx, e);
+      // A gunner punching with its gun empty (ADR-0125 stage 4a) reloads once the blow is over.
+      else if (e.combatant.reloading === 0 && loadedOf(ctx, e) === 0 && (e.melee?.phase ?? "idle") === "idle") startReload(ctx, e);
     }
   },
 };

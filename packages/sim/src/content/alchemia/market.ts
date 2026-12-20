@@ -222,8 +222,10 @@ const onP1 = (x: number, z: number): Vec3 => ({ x, y: MALL_LEVELS.p0, z });
  */
 export const TARG_CONTRACT_SITE_SPAWNS: Readonly<Record<MarketSite, readonly Vec3[]>> = {
   hana_stall: [ground(426.5, 66), ground(426.5, 67.5), ground(426.5, 64.5), ground(425, 66)],
-  // In the shelter's room round the stash (stage 5d2): by its cover, by the hatch's flight, by the bench, by the stash.
-  hebi_stash: [inShelter(423.0, 90.6), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(426.2, 95.2)],
+  // In the shelter's room (stage 5d2): south of the stash's cover by the west bench's end, by the hatch's flight, by the east
+  // bench, and by the crate that takes a body (ADR-0110 §4: the first stood 1.7 m further north, the fourth by the stash,
+  // 4.2 m from the crate on the way along the north wall, G-1014).
+  hebi_stash: [inShelter(423.6, 89.0), inShelter(431.6, 94.2), inShelter(429.2, 86.2), inShelter(428.0, 88.0)],
   // On P-1 by the deck's aisle, 50 m from Hana under the square: in from the car park's ramp.
   raid_north: [onP1(402, 22.8), onP1(404, 21.5), onP1(400, 21.5), onP1(402, 20)],
   // On Lubartowska's pavement south of the gallery's south-east corner, 54-64 m from Hana, within the market's band (x up to 441):
@@ -234,14 +236,28 @@ export const TARG_CONTRACT_SITE_SPAWNS: Readonly<Record<MarketSite, readonly Vec
 
 /**
  * Which way each market crew looks when it turns up (audit W11): the raids at Oyaji (up over the hall),
- * the stash guards west over the square they would be attacked from, the cart crew at Hana.
+ * the cart crew at Hana. The stash's lookout and ambush look west, to the passage from the gate; its
+ * guards each look their own way (`TARG_CONTRACT_SITE_LOOKS`).
  */
 export const TARG_CONTRACT_SITE_FACING: Readonly<Record<MarketSite, Vec3>> = {
   hana_stall: HANA_SPOT,
-  // West, to the passage from the gate.
   hebi_stash: inShelter(410, 90),
   raid_north: STALL_KEEPERS.oyaji,
   raid_east: STALL_KEEPERS.oyaji,
+};
+
+/**
+ * The point each guard of a market crew looks at, by its spawn point (ADR-0110 §4, G-1014). The stash
+ * guards look into the room, away from the stash's corner, the north wall and the passage's mouth:
+ * the one south of the cover across it to its south-east corner, the one by the east bench at the
+ * east wall by the hatch's opening (she comes down it crouched), the one by the hatch's flight and
+ * the fourth at the crate that takes a body. The way down the
+ * hatch along the north wall and the way up the west wall from the gate are out of their cones
+ * crouched, the crate out of them standing. Before, all four looked west over the stash's corner:
+ * the crate 4.2 m in front of one of them (the alarm after 1.5 s by it).
+ */
+export const TARG_CONTRACT_SITE_LOOKS: Readonly<Partial<Record<MarketSite, readonly Vec3[]>>> = {
+  hebi_stash: [inShelter(433.0, 85.4), inShelter(433.6, 88.0), inShelter(435.0, 92.0), inShelter(433.6, 86.6)],
 };
 
 /** Where the crate of a retrieval job lies (centre of the box). */

@@ -25,6 +25,7 @@ import {
   weaponStyle,
 } from "@seki/core";
 import type { Entity } from "../world/components";
+import { meleeWeaponOf } from "../world/bare-fists";
 import type { SimContext, System } from "../world/context";
 import { crouchOf } from "../world/hitboxes";
 import { rollEvades } from "../world/roll";
@@ -316,7 +317,8 @@ export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, so
  * whether the guard is up and the parry window, against the angle off its facing.
  */
 export const guardAgainst = (target: Entity, from: Vec3, kind: "melee" | "projectile") => {
-  const block = target.combatant?.stats?.melee?.block ?? null;
+  // Its own melee weapon, or the fists of an NPC whose gun ran dry (ADR-0125 stage 4a).
+  const block = meleeWeaponOf(target)?.melee?.block ?? null;
   const m = target.melee;
   return guardOutcome(block, m?.guard ?? false, m?.parry ?? 0, kind, angleTo({ x: target.position.x, z: target.position.z, yaw: target.yaw }, from.x, from.z));
 };

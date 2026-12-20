@@ -30,23 +30,12 @@ const retrieval = (variation: ContractVariation): { sim: Simulation; c: Contract
   return { sim, c };
 };
 
-/**
- * The stash's own guards see nothing (their optics rebooted, every step: the guard of the rotation
- * gap comes back in its time). They see her at the crate (`contract-no-quiet-way`, the stash's part
- * of ADR-0110's stage 2) and their shots would call the ambush: here only the ambush is measured.
- */
-const blindStash = (sim: Simulation): void => {
-  const tag = contractTag(sim.domain.contracts.active?.id ?? "");
-  for (const e of sim.world) if (e.tag === tag) e.hackFx = { pinged: 0, blind: 60, crippled: 0 };
-};
-
 /** Creeps (crouched unless `stand`) to (x, z), turning to it every step, for at most `n` steps. */
 const creep = (sim: Simulation, to: { x: number; z: number }, n = 900, stand = false): void => {
   for (let i = 0; i < n; i++) {
     const p = sim.player()!;
     if (Math.hypot(to.x - p.position.x, to.z - p.position.z) < 0.3) return;
     const want = Math.atan2(to.x - p.position.x, to.z - p.position.z);
-    blindStash(sim);
     sim.step(input({ crouch: !stand, moveZ: 1, lookYaw: Math.atan2(Math.sin(want - p.yaw), Math.cos(want - p.yaw)) }));
   }
 };
