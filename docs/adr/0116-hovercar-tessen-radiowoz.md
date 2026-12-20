@@ -1175,3 +1175,28 @@ Pierwszy punkt z „Czego nie sprawdzono” 6e. Wzorzec: offset pursuit Reynolds
 5. **Przekazanie:** gdy `atHerCorner` i reszta `pitReady` są spełnione, `stepPit` zaczyna PIT jak w 6e.
 
 **Kryteria przyjęcia:** na trzech prostych ulicach Lublina (Al. Tysiąclecia w obie strony wolnego pasa, Turystyczna) z jej autem 12–15 m/s i jednostką w kolumnie za nią jednostka poziomu 3 wchodzi w okno PIT w ≤ 20 s w medianie i wykonuje PIT z obrotem ponad 60° (próg 6e); na poziomie 2 i przy drugiej jednostce nie podjeżdża; zapis i wczytanie w trakcie podjazdu dają ten sam przebieg; każdy nowy próg (`APPROACH_REACH`, promień pasa, granice pasa wolnego, ograniczenie poprawki prędkości) z testem z obu stron i dwiema mutacjami w `docs/mutacje/feat-adr-0116-6f-pit-podjazd.json`; test pada bez zmiany (`pnpm dowod`); nowy test najwyżej połowa limitu czasu.
+
+## Wykonanie (etap 6f, 20.12)
+Według planu 6f, bez odstępstw w zachowaniu. Kod w `sim/world/police-pit-approach.ts` (193 linie); `police-call-system.ts` woła `stepApproach`, gdy `stepPit` zwraca fazę `free` (PIT nie ruszył), +1 linia; `vehicle-system.ts` bez zmian (482 linie).
+
+- **Kto** (`mayApproach`): `pitHunt` (warunki z `pitReady` 6e wydzielone: poziom 3, kontakt, graczka za kierownicą, `respond`, załoga w środku, `keptOnHunt`), `pitSpeed`, środek radiowozu w `APPROACH_REACH` (40 m) od niej, kurs w ćwierć obrotu od jej kursu (`herWay`) i pierwsza po id jednostka pościgu z bryłą w tym zasięgu. Różnica wobec planu: „pierwsza po id” liczy tylko jednostki w zasięgu, bo dosłana jednostka z niższym id daleko od niej blokowałaby podjazd tej, która jest za nią.
+- **Strona** (`laneBeside`, `stripOf`, `stripTaken`, `pickSide`): pas z grafu w `LANE_ROOM` (1,5 m) od miejsca radiowozu przy jej tylnej osi i przy jej przednim zderzaku; pas wolny od jego tyłu do jej przedniego zderzaka, w poprzek od `PIT_SIDE.least` do `PIT_SIDE.most` i szerokości radiowozu od jej burty (wnętrze o 0,5 m od jej burty, więc auto za nią na jej pasie go nie zajmuje), bez aut ruchu, innych aut, pieszych i ścian w wysokości radiowozu (`solidIn`). Ranga: pas w jej kierunku 2, przeciwny 1, remis po lewej.
+- **Sterowanie** (`approachInput`): kierownica jak w `pursue` (wydzielone `steerAt`, `speedTo`, `lookAhead` w `police-driver.ts`, bez zmiany zachowania) na punkt linii obok niej `lookAhead` przed radiowozem; prędkość to jej prędkość wzdłuż jej kursu plus `closing` = 0,8/s × odległość do miejsca, najwyżej ±6 m/s (`CLOSING`). Dopóki środek radiowozu jest dalej od linii obok niej niż jego pół szerokości, miejscem wzdłuż jest `STOP_GAP` (2,5 m) za jej tylnym zderzakiem.
+- **Rezygnacja i zapis:** bez stanu, więc warunek, który odpada, oddaje w tym samym kroku wejście kolumnie 6c (`pursue`), a zapis i wczytanie dają ten sam przebieg (test: zapis po 1,5 s podjazdu, 3 s dalej te same położenia i ta sama flaga PIT). Schemat bez zmiany.
+
+**Pomiar** (ziarno 3, 10:00, ruch i tłum wyłączone, jej sedan trzymany na pasie, jednostka 12 m za nią w kolumnie):
+
+| prosta | jej prędkość | strona | okno PIT | obrót jej auta |
+|---|---|---|---|---|
+| Al. Tysiąclecia (pas w jej kierunku po lewej) | 12 m/s | lewa | 3,78 s | 139° |
+| Ruska do Al. Tysiąclecia (po prawej) | 13,5 m/s | prawa | 3,72 s | 159° |
+| Turystyczna (po lewej) | 15 m/s | lewa | 3,77 s | 151° |
+
+Bez zmiany (baza 6e) PIT-u w 20 s nie ma (mediana okna `Infinity`), a na poziomie 2 radiowóz zostaje w kolumnie ok. 30 m za nią (|bok| < 1 m przez 8 s). Sondy: ziarna 1, 7 i 42 dają te same czasy co ziarno 3 (ruch i tłum wyłączone); start 25 i 35 m za nią: okno po 5,4 i 7,1 s, obrót 59–120°; jej 17,5 m/s: 3,6–3,7 s, 151–160°; jej 8,5 m/s: 3,9–4,0 s, ale obrót 14–66°, słabszy jak w pomiarze 6e; start 5 m za nią: 3,7–4,0 s bez uderzenia w jej tył.
+
+Testy: `sim/test/police-pit-approach-rules` (miejsce obok z szczeliną 1 m po obu stronach; pas 1,45/1,55 m i kierunek; krawędzie pasa wolnego ±0,05 m w poprzek, przy jej przednim zderzaku i przy jego tyle; kierunek 89/91°; `closing` 5, 7,4/7,6 i 40 m; odstęp 2,2/2,8 m za jej tyłem; obok niej 0,9/1,1 pół szerokości; wybór strony), `sim/test/police-pit-approach` (trzy proste z tabeli: mediana okna ≤ 20 s, strony, mediana obrotu > 60°; poziom 2 bez podjazdu i bez PIT-u; dwie jednostki: druga w kolumnie, PIT pierwszej; 39,5/40,5 m i 7,9/8,1, 17,9/18,1 m/s po kierownicy w pierwszym kroku; zapis w trakcie podjazdu). Scena w `police-pit-approach-scene.ts`. Dowód (`pnpm dowod`, baza `origin/feat/adr-0116-6e-pit`): bez zmiany padają cztery z pięciu testów sceny (przyjęcie z medianą okna `Infinity`, dwie jednostki, zasięg i prędkości, zapis), przechodzi tylko poziom 2 (test negatywny); plik reguł nie ładuje się bez modułu. Mutacje (`docs/mutacje/feat-adr-0116-6f-pit-podjazd.json`, każdy próg ×0,5 i ×3, także `PIT_SPEED` i poziom 3 z nowym wejściem, strażnik prędkości i kolejność po id): 28/28 padają. `pnpm mutate --auto-progi` (baza 6e): 12/14 padały; `BEND_STEP` ×3 i `PASS_LOOK` ×0,5 z przeniesionego `pursue` przechodziły także na 20 testach powiązanych, więc dostały czysty test `sim/test/police-pursue-look` (zakręt 90° 20 m przed radiowozem: 12,28 m/s; punkt 3 m przed nim przy omijaniu ciała), po nim 4/4 padają.
+
+Czego nie sprawdzono i co zostaje:
+- podjazd przy ruchu: pas wolny sprawdza auta ruchu tylko w pasie od radiowozu do jej przedniego zderzaka, więc auto z naprzeciwka na pasie przeciwnym wjeżdża w ten pas dopiero blisko, a radiowóz wtedy wraca do kolumny (bez pomiaru z ruchem `on`);
+- podjazd na łukach i skrzyżowaniach (test tylko na prostych), na jej aucie na repulsorach i przy telefonie (koszt `pitSide`: `lanePointsNear` dwa razy na stronę i `solidIn` na krok jednej jednostki);
+- blokada (poziom 3, druga jednostka) to następny etap.

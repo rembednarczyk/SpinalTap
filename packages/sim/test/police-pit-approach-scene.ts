@@ -14,8 +14,8 @@ import { placeEntity } from "../src/world/vehicle/world-car";
 import { carAt, teleportPlayer } from "./helpers";
 
 /*
- * The draw up to her rear corner (ADR-0116 stage 6f) on Lublin's straight streets, seed 3, 10 o'clock, traffic and crowd
- * off: her at the wheel of a sedan on a lane `s` m along it, held at `speed` by a driver of the test's (`drive`), Tessen
+ * The draw up to her rear corner (ADR-0116 stage 6f) on Lublin's straight streets, 10 o'clock, traffic and crowd
+ * off (seed 3 unless set): her at the wheel of a sedan on a lane `s` m along it, held at `speed` by a driver of the test's (`drive`), Tessen
  * hunting her at `level` in contact, and units of the hunt with their bodies in the column behind her in her lane
  * (`behind` m middle to middle, the next 11 m more), at her speed (`police-pit-approach.test.ts`).
  */
@@ -37,13 +37,16 @@ export const STRAIGHTS: readonly Straight[] = [
   { name: "Turystyczna", route: "Turystyczna#nabrzeze-0-1.18:0>Rondo Porucznika Henryka Cybulskiego#nabrzeze-0-0.3:0>Mełgiewska#nabrzeze-1-0.8:0", s: 410, end: 606 },
 ];
 
-let morning: SaveSnapshot | null = null;
-const tenOClock = (): SaveSnapshot => {
-  if (morning) return morning;
-  const base = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
+const mornings = new Map<number, SaveSnapshot>();
+const tenOClock = (seed: number): SaveSnapshot => {
+  const known = mornings.get(seed);
+  if (known) return known;
+  const base = Simulation.create({ seed, crowd: "off", traffic: "off" });
   base.enqueue({ type: "wait", minutes: (hm(10) - Math.floor((base.clock.seconds % 86400) / 60) + 1440) % 1440 });
   base.step();
-  return (morning = base.snapshot(null, "test", ""));
+  const save = base.snapshot(null, "test", "");
+  mornings.set(seed, save);
+  return save;
 };
 
 const holder = (sim: Simulation): { domain: DomainState } => (sim as unknown as { holder: { domain: DomainState } }).holder;
@@ -68,6 +71,7 @@ export interface ApproachSetup {
   readonly speed?: number;
   readonly behind?: number;
   readonly units?: number;
+  readonly seed?: number;
 }
 
 /** A sim of the scene from a save (`load`), with the same steps: its own world, her and its units found in it. */
@@ -101,10 +105,10 @@ export const sceneOf = (sim: Simulation, straight: Straight, level: HeatState["l
   };
 };
 
-export const approachScene = (straight: Straight, { level = 3, speed = 13, behind = 12, units = 1 }: ApproachSetup = {}): ApproachScene => {
+export const approachScene = (straight: Straight, { level = 3, speed = 13, behind = 12, units = 1, seed = 3 }: ApproachSetup = {}): ApproachScene => {
   const route = TRAFFIC_ROUTES.find((r) => r.id === straight.route);
   if (!route) throw new Error(`no route ${straight.route}`);
-  const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
+  const sim = Simulation.fromSnapshot(tenOClock(seed), undefined, "off", "off");
   const p = lanePose(route, straight.s, 0);
   teleportPlayer(sim, ground(p.x, p.z, 0.05), p.yaw);
   sim.step();
