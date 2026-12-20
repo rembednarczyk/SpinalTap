@@ -65,29 +65,45 @@ const untilStands = (s: BlockScene, most = 20) => {
 };
 
 describe("Tessen's road block (ADR-0116 stage 6g)", () => {
+  /** One seed's level-3 run on `st`: how the block was set and stood, and how square its car is when she is `NEAR` short of it. */
+  const blockRun = (st: (typeof BLOCK_STRAIGHTS)[number], seed: number) => {
+    const s = blockScene(st, { seed });
+    const r = untilStands(s);
+    const u = blockerOf(s);
+    const b = blockOf(s.sim.domain.flags, u.id)!;
+    // Its car square across by the time she is `NEAR` short of it.
+    for (let i = 0; i < 10 * 60 && herS(s) < b.s - NEAR; i++) s.step();
+    return { ...r, off: Math.abs(offAcross(s.body(u)!.yaw, laneAt(b))) };
+  };
+  // One test a street and seed and the medians after them (as G-1845): the three seeds in one test took 14.9-16.6 s on a
+  // CI shard at pace 1.44 (20.12), over half of the 20 s limit for a new test. Each run is kept for the medians; a test
+  // run alone (`-t`) runs the seeds it lacks itself.
+  const runs = new Map<string, ReturnType<typeof blockRun>>();
+  const runOf = (st: (typeof BLOCK_STRAIGHTS)[number], seed: number): ReturnType<typeof blockRun> => {
+    const key = `${st.name}:${seed}`;
+    let r = runs.get(key);
+    if (!r) runs.set(key, (r = blockRun(st, seed)));
+    return r;
+  };
+  const CASES = BLOCK_STRAIGHTS.flatMap((st) => SEEDS.map((seed) => [st.name, seed, st] as const));
+
+  it.each(CASES)("level 3 on %s (seed %i): its crew posted behind its car, square across her lane before she gets there", (name, seed, st) => {
+    const o = runOf(st, seed);
+    expect(o.posts && o.off <= SQUARE, `${name} seed ${seed}`).toBe(true);
+  });
+
   it.each(BLOCK_STRAIGHTS.map((st) => [st.name, st] as const))(
-    "level 3 on %s: across her lane at a junction 120–250 m on, set out of her sight, standing before she gets there (median of three seeds)",
+    "level 3 on %s: across her lane at a junction 120–250 m on, set out of her sight, standing before she gets there (median of seeds 1, 3, 7)",
     (_, st) => {
-      {
-        const runs = SEEDS.map((seed) => {
-          const s = blockScene(st, { seed });
-          const r = untilStands(s);
-          const u = blockerOf(s);
-          const b = blockOf(s.sim.domain.flags, u.id)!;
-          // Its car square across by the time she is `NEAR` short of it.
-          for (let i = 0; i < 10 * 60 && herS(s) < b.s - NEAR; i++) s.step();
-          return { ...r, off: Math.abs(offAcross(s.body(u)!.yaw, laneAt(b))) };
-        });
-        expect(median(runs.map((o) => o.ahead)), st.name).toBeGreaterThanOrEqual(120);
-        expect(median(runs.map((o) => o.ahead)), st.name).toBeLessThanOrEqual(250);
-        expect(median(runs.map((o) => o.sight)), st.name).toBeGreaterThan(PATROL_RADIUS * SEEN_SHARE);
-        expect(median(runs.map((o) => o.stood)), st.name).toBeGreaterThan(0);
-        expect(median(runs.map((o) => o.before)), st.name).toBeGreaterThan(0);
-        expect(runs.every((o) => o.posts && o.off <= SQUARE), st.name).toBe(true);
-        // Its crew gets out a second after it is square.
-        expect(median(runs.map((o) => o.wait)), st.name).toBeGreaterThan(0.9);
-        expect(median(runs.map((o) => o.wait)), st.name).toBeLessThan(1.1);
-      }
+      const all = SEEDS.map((seed) => runOf(st, seed));
+      expect(median(all.map((o) => o.ahead)), st.name).toBeGreaterThanOrEqual(120);
+      expect(median(all.map((o) => o.ahead)), st.name).toBeLessThanOrEqual(250);
+      expect(median(all.map((o) => o.sight)), st.name).toBeGreaterThan(PATROL_RADIUS * SEEN_SHARE);
+      expect(median(all.map((o) => o.stood)), st.name).toBeGreaterThan(0);
+      expect(median(all.map((o) => o.before)), st.name).toBeGreaterThan(0);
+      // Its crew gets out a second after it is square.
+      expect(median(all.map((o) => o.wait)), st.name).toBeGreaterThan(0.9);
+      expect(median(all.map((o) => o.wait)), st.name).toBeLessThan(1.1);
     },
   );
 
