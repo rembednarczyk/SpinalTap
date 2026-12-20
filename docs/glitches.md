@@ -4790,6 +4790,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/osm-import
 - 19.12 kurator #1881 (T-430): w obrysie w1306444439 po stronie Chopina 1446 m² gołego terenu, na ortofoto 2025-04 asfalt 987 m², kostka 212 m²; parking w1150789881 wypełniony w całości. Ten sam obszar w krakowskie-0-1 (x > −200) wypełniony placem, więc nawierzchnia urywa się na szwie x −200. Zasięg większy niż pudełko 20 × 20 m ze zgłoszenia.
 - 20.12: reguła parking-plac bez zarodka krawężnika (41a20602); dziedziniec na zachód od x −200: bare-on-cover 1367 → 714, pas 5 m przy parkingu 416 → 116; szew zostaje (asfalt, dojazdy driveway). Decyzja użytkownika: nowe klucze skanu przyjęte, do rejestru.
+- 20.12: poprawka na gałęzi worktree-agent-aaf1a61e5d1f2c0b5 (41a20602, 83ed67ce); 101 nowych kluczy skanu przyjętych i zarejestrowanych jako G-1725..G-1731.
 
 ### G-1668 Neony gry KLINIKA i KARAOKE przecięte gzymsem fasady
 - Ważność: S3 · Zasięg: 2 neony gry: klinika (gzyms kordonowy w67499277 na froncie lokalu, 3,21–3,35 m), KARAOKE (gzyms w66309787, 4,49–4,59 m)
@@ -5132,6 +5133,55 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Agent G-1667: po wyłączeniu parkingów-placów z zarodków krawężnika dojazd service=driveway dalej jest jezdnią, więc kostka i trawniki podwórza ustępują w pasie 5 m, choć krawężnika ulicy tam nie ma. Razem z asfaltem bez reguły z ortofoto zostawia szew nawierzchni dziedzińca Sądu na x −200 (T-430; po wschodniej stronie ręczna poprawka corrections-zn.ts, G-627).
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-1725 Szczeliny chodnika po regule parkingów G-1667
+- Ważność: S4 · Zasięg: lokalny: 3 komórek, 3 próbek skanu w chunkach krakowskie-1-0, niecala-1-2, podzamcze-0-2
+- Opis: Nowe klucze skanu rodzaju sidewalk-gap po poprawce G-1667 (parking-plac nie jest zarodkiem krawężnika; goły teren spadł o ok. 513 m², nowe szczeliny ok. 24 m² łącznie). Przyjęte do bazy skanu decyzją użytkownika 20.12 (docs/decyzje.md, G-1667), do naprawy osobno.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: sidewalk-gap krakowskie-1-0 221,-181; sidewalk-gap podzamcze-0-2 596,666; sidewalk-gap niecala-1-2 72,756
+
+### G-1726 Uskoki chodnika po regule parkingów G-1667
+- Ważność: S4 · Zasięg: lokalny: 4 komórek, 4 próbek skanu w chunkach chopina-1-0, niecala-1-0, podzamcze-0-2
+- Opis: Nowe klucze skanu rodzaju sidewalk-step po poprawce G-1667 (parking-plac nie jest zarodkiem krawężnika; goły teren spadł o ok. 513 m², nowe szczeliny ok. 24 m² łącznie). Przyjęte do bazy skanu decyzją użytkownika 20.12 (docs/decyzje.md, G-1667), do naprawy osobno.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: sidewalk-step podzamcze-0-2 591,655; sidewalk-step podzamcze-0-2 596,665; sidewalk-step niecala-1-0 -37,337; sidewalk-step chopina-1-0 -308,-189
+
+### G-1727 Wypełnienie bruku na zieleni po regule parkingów G-1667
+- Ważność: S4 · Zasięg: lokalny: 1 komórek, 1 próbek skanu w chunkach podzamcze-1-2
+- Opis: Nowe klucze skanu rodzaju fill-on-green po poprawce G-1667 (parking-plac nie jest zarodkiem krawężnika; goły teren spadł o ok. 513 m², nowe szczeliny ok. 24 m² łącznie). Przyjęte do bazy skanu decyzją użytkownika 20.12 (docs/decyzje.md, G-1667), do naprawy osobno.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: fill-on-green podzamcze-1-2 810,680
+
+### G-1728 Migotanie wypełnienia przy krawężniku po regule parkingów G-1667
+- Ważność: S4 · Zasięg: lokalny: 3 komórek, 3 próbek skanu w chunkach krakowskie-1-0, niecala-1-0, niecala-1-2
+- Opis: Nowe klucze skanu rodzaju kerb-fill-flicker po poprawce G-1667 (parking-plac nie jest zarodkiem krawężnika; goły teren spadł o ok. 513 m², nowe szczeliny ok. 24 m² łącznie). Przyjęte do bazy skanu decyzją użytkownika 20.12 (docs/decyzje.md, G-1667), do naprawy osobno.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: kerb-fill-flicker krakowskie-1-0 220,-190; kerb-fill-flicker niecala-1-0 -50,260; kerb-fill-flicker niecala-1-2 70,740
+
+### G-1729 Trawnik na bruku po regule parkingów G-1667
+- Ważność: S4 · Zasięg: lokalny: 4 komórek, 20 próbek skanu w chunkach chopina-1-1, nabrzeze-1-0, podzamcze-0-2, podzamcze-1-2
+- Opis: Nowe klucze skanu rodzaju lawn-on-leafoff-paving po poprawce G-1667 (parking-plac nie jest zarodkiem krawężnika; goły teren spadł o ok. 513 m², nowe szczeliny ok. 24 m² łącznie). Przyjęte do bazy skanu decyzją użytkownika 20.12 (docs/decyzje.md, G-1667), do naprawy osobno.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: lawn-on-leafoff-paving podzamcze-0-2 590,650; lawn-on-leafoff-paving podzamcze-1-2 810,700; lawn-on-leafoff-paving nabrzeze-1-0 2510,90; lawn-on-leafoff-paving chopina-1-1 -230,-20
+
+### G-1730 Goły teren przy krawężniku po regule parkingów G-1667
+- Ważność: S4 · Zasięg: lokalny: 32 komórek, 573 próbek skanu w chunkach chopina-0-0, chopina-0-1, chopina-1-0, chopina-1-1, krakowskie-1-0, krakowskie-2-1, nabrzeze-0-1, nabrzeze-1-0, niecala-0-0, niecala-0-2, niecala-1-0, niecala-1-1, niecala-1-2, podzamcze-0-1, podzamcze-1-2
+- Opis: Nowe klucze skanu rodzaju kerb-gap-bare po poprawce G-1667 (parking-plac nie jest zarodkiem krawężnika; goły teren spadł o ok. 513 m², nowe szczeliny ok. 24 m² łącznie). Przyjęte do bazy skanu decyzją użytkownika 20.12 (docs/decyzje.md, G-1667), do naprawy osobno.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: kerb-gap-bare krakowskie-1-0 230,-200; kerb-gap-bare krakowskie-1-0 220,-190; kerb-gap-bare krakowskie-2-1 260,60; kerb-gap-bare podzamcze-0-1 600,550; kerb-gap-bare podzamcze-1-2 800,700; kerb-gap-bare podzamcze-1-2 780,700; kerb-gap-bare podzamcze-1-2 810,700; kerb-gap-bare podzamcze-1-2 790,740; kerb-gap-bare podzamcze-1-2 830,770; kerb-gap-bare podzamcze-1-2 820,780; kerb-gap-bare nabrzeze-1-0 2510,70; kerb-gap-bare nabrzeze-1-0 2510,90; kerb-gap-bare nabrzeze-1-0 2520,90; kerb-gap-bare nabrzeze-1-0 2520,160; kerb-gap-bare nabrzeze-0-1 2300,470; kerb-gap-bare niecala-0-0 -70,280; kerb-gap-bare niecala-0-0 -60,280; kerb-gap-bare niecala-1-0 10,170; kerb-gap-bare niecala-1-0 90,190; kerb-gap-bare niecala-1-0 -40,200; kerb-gap-bare niecala-1-0 -20,210; kerb-gap-bare niecala-1-1 80,420; kerb-gap-bare niecala-1-1 90,450; kerb-gap-bare niecala-0-2 -200,600; kerb-gap-bare niecala-1-2 60,740; kerb-gap-bare niecala-1-2 70,740; kerb-gap-bare chopina-0-0 -500,-210; kerb-gap-bare chopina-1-0 -230,-40; kerb-gap-bare chopina-1-0 -230,-30; kerb-gap-bare chopina-0-1 -360,90; kerb-gap-bare chopina-1-1 -210,-10; kerb-gap-bare chopina-1-1 -230,-10
+
+### G-1731 Szczeliny pasów terenu po regule parkingów G-1667
+- Ważność: S4 · Zasięg: lokalny: 54 komórek, 78 próbek skanu w chunkach chopina-0-0, chopina-0-1, chopina-1-0, chopina-1-1, krakowskie-1-0, krakowskie-2-0, krakowskie-2-1, nabrzeze-0-1, nabrzeze-1-0, nabrzeze-1-1, niecala-0-0, niecala-0-2, niecala-1-0, niecala-1-1, niecala-1-2, podwale-0-0, podwale-0-1, podzamcze-0-2, podzamcze-1-2, podzamcze-2-2
+- Opis: Nowe klucze skanu rodzaju ground-strip-gap po poprawce G-1667 (parking-plac nie jest zarodkiem krawężnika; goły teren spadł o ok. 513 m², nowe szczeliny ok. 24 m² łącznie). Przyjęte do bazy skanu decyzją użytkownika 20.12 (docs/decyzje.md, G-1667), do naprawy osobno.
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: ground-strip-gap krakowskie-1-0 230,-200; ground-strip-gap krakowskie-2-0 380,-30; ground-strip-gap krakowskie-2-1 340,60; ground-strip-gap krakowskie-2-1 340,70; ground-strip-gap krakowskie-2-1 340,80; ground-strip-gap krakowskie-2-1 290,110; ground-strip-gap podzamcze-0-2 600,650; ground-strip-gap podzamcze-0-2 610,660; ground-strip-gap podzamcze-0-2 600,660; ground-strip-gap podzamcze-1-2 750,710; ground-strip-gap podzamcze-1-2 780,760; ground-strip-gap podzamcze-1-2 830,770; ground-strip-gap podzamcze-1-2 830,780; ground-strip-gap podzamcze-2-2 930,770; ground-strip-gap nabrzeze-1-0 2510,70; ground-strip-gap nabrzeze-1-0 2510,140; ground-strip-gap nabrzeze-1-0 2520,160; ground-strip-gap nabrzeze-0-1 2300,460; ground-strip-gap nabrzeze-0-1 2310,460; ground-strip-gap nabrzeze-0-1 2310,470; ground-strip-gap nabrzeze-0-1 2300,470; ground-strip-gap nabrzeze-1-1 2660,300; ground-strip-gap nabrzeze-1-1 2670,300; ground-strip-gap podwale-0-0 910,-210; ground-strip-gap podwale-0-1 800,0; ground-strip-gap niecala-0-0 -60,260; ground-strip-gap niecala-0-0 -70,290; ground-strip-gap niecala-1-0 10,170; ground-strip-gap niecala-1-0 -20,210; ground-strip-gap niecala-1-0 -40,270; ground-strip-gap niecala-1-0 -40,280; ground-strip-gap niecala-1-0 -40,320; ground-strip-gap niecala-1-0 -40,330; ground-strip-gap niecala-1-1 80,420; ground-strip-gap niecala-1-1 80,430; ground-strip-gap niecala-0-2 -180,590; ground-strip-gap niecala-0-2 -180,600; ground-strip-gap niecala-0-2 -190,600; ground-strip-gap niecala-0-2 -200,610; ground-strip-gap niecala-0-2 -200,640; ground-strip-gap niecala-1-2 60,740; ground-strip-gap chopina-0-0 -500,-210; ground-strip-gap chopina-1-0 -310,-180; ground-strip-gap chopina-1-0 -340,-170; ground-strip-gap chopina-1-0 -310,-130; ground-strip-gap chopina-1-0 -210,-50; ground-strip-gap chopina-1-0 -230,-50; ground-strip-gap chopina-1-0 -230,-40; ground-strip-gap chopina-1-0 -210,-30; ground-strip-gap chopina-0-1 -360,70; ground-strip-gap chopina-0-1 -360,90; ground-strip-gap chopina-1-1 -230,-10; ground-strip-gap chopina-1-1 -310,70; ground-strip-gap chopina-1-1 -310,80
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
