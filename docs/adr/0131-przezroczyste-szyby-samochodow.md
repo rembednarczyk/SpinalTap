@@ -85,7 +85,7 @@ Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Prze
 - Jeśli sceny z autami nie mają zapasu w `tools/perf-budgets.json`, PR etapu 2 albo 3b pokazuje pomiar przed i po, a podniesienie budżetu jest decyzją w PR, nie po cichu.
 
 ## Ryzyka
-- **Kabiny z dziurami** stają się widoczne z ulicy, a przy „wszystkie od razu” nie ma flagi per wygląd jako siatki bezpieczeństwa: bramka z pkt 5 blokuje etap 3b do zera znalezisk; awaryjnie ciemna płyta za szybą.
+- **Kabiny z dziurami** stają się widoczne z ulicy, a przy „wszystkie od razu” nie ma flagi per wygląd jako siatki bezpieczeństwa: bramka z pkt 5 blokuje etap 3b do zera znalezisk; awaryjnie ciemna płyta za szybą. Wykonanie 20.12 (`tools/city_vehicle_glass_plates.py`): ściana trafiona od tyłu dostaje ciemne podszycie w swojej płaszczyźnie, płyta zostaje tylko dla promieni przez szczelinę, bo płyty przed grupami dziur stały w kabinie jako kliny i odłamki widoczne z fotela. Porsche najpierw traci 475 trójkątów niewidocznych z ulicy i z kabiny (`city_vehicle_glass_hidden.py`, `extras.slim`), żeby zmieścić się w 12 tys. Bilans: Porsche 11 650, Datsun 11 489, radiowóz 11 493 trójkątów.
 - **Puste auta w ruchu**: `t` = 0,85 do etapu kierowców.
 - **Bohaterka słabo widoczna z kamery pościgu** przez tylną szybę 65% (wybór użytkownika, decyzja 4): ocena na zrzutach; strojenie `t` tylnych, nie zmiana podziału.
 - **Kolejność z innymi transparentami** (szyldy i szkło pawilonów addytywne, dym z auta `car-smoke.ts`, deszcz): Babylon sortuje podsiatki po środku sfery granicznej, a pula ma jedną dużą sferę. Szyld za autem narysowany po szybie wyjdzie o kilkanaście procent jaśniejszy. Do oceny na zrzutach nocą; środek zaradczy to `alphaIndex` szkła.
