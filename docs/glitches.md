@@ -5586,6 +5586,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim/src/systems/ai
 
+### G-1838 Radiowóz po PIT-cie stoi w fazie wait na pasie przeciwnym, auto z naprzeciwka w niego wjeżdża
+- Ważność: S3 · Zasięg: pościg Tessen, PIT (ADR-0116 6e/6f)
+- Opis: Weryfikacja 6f r2 (20.12): Lubartowska, sedan bez hamowania D 150 m, 9 m/s uderza 6,7 s po PIT-cie w radiowóz stojący na pasie przeciwnym (faza wait z 6e). Sondy: scratchpad v-pit6f2-*.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1839 Radiowóz staje przy aucie mijającym go z naprzeciwka i gubi graczkę
+- Ważność: S3 · Zasięg: pościg Tessen, poziomy 2 i 3
+- Opis: Weryfikacja 6f r2 (20.12): po minięciu auta z naprzeciwka radiowóz staje (0 m/s), potem jedzie 11,1 m/s wobec jej 12,8 m/s i ją gubi (D 150, 8 m/s; także poziom 2). Sondy: v-pit6f2-trace3/4.txt.
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
