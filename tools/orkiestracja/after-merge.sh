@@ -3,7 +3,7 @@
 # Działa w repo bieżącego katalogu (checkout orkiestratora).
 #
 #   tools/orkiestracja/after-merge.sh [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree rejestru>]
-#     [--map <plik>]... [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>]
+#     [--map <plik>]... [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
 #     <PR> [<worktree agenta>...] [G-NNN...]
 #
 # Kroki (zmiana 19.12: auto-G, kilka map, noc, dziennik stanu, tablica, main do PR-ów tylko na żądanie):
@@ -24,7 +24,8 @@
 #     `handoff.sh` każdego z listy (worktree i opis z map: linie `PR|worktree|plik-opisu.md`, worktree względem
 #     <główny worktree>/.claude/worktrees, opis względem katalogu mapy), z --dry-run tylko komendy;
 #  6. --board: `refresh-board.py --registry <registry> plan`; batche zapisów idą do plików board-batch-<i>.json
-#     w --out albo w katalogu stanu tablicy (BOARD_STATE, /root/.claude/tablica).
+#     w --out albo w katalogu stanu tablicy (BOARD_STATE, /root/.claude/tablica). Przy włączonym trybie nocnym
+#     (`night.sh --status`) z --registry --board idzie sam, chyba że --no-board (20.12: tablica stała w nocy 6,5 h).
 # night.sh, state.sh i refresh-board.py z tego katalogu (repo), nie z worktree rejestru.
 # Wynik (stdout): do 10 linii. --dry-run przekazuje --dry-run do merge-pr i state.sh; mapy, rejestr i noc tylko
 # opisuje, a tablicę liczy na kopii stanu w katalogu tymczasowym. Przy błędzie na stderr linia „zostało: <kroki>”.
@@ -39,14 +40,15 @@ case " $* " in *" --help "*)
   cat <<'POMOC'
 Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
 Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
-  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>] <PR> [<worktree>...] [G-NNN...]
+  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>] <PR> [<worktree>...]
+  [G-NNN...]
 Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
   „Naprawia: G-…”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
   ORKIESTRACJA_STOPKA);
   --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
 Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
   linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach (bez rozsyłki main), z --board
-  liczba zapisów tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
+  liczba zapisów tablicy i plik batcha JSON (w trybie nocnym z --registry --board idzie sam, --no-board wyłącza). --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
   main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
   9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh=<lista> pomija wstrzymane),
@@ -69,7 +71,7 @@ q() {
   if [[ "$1" =~ ^[A-Za-z0-9_./:@%+=,-]+$ ]]; then printf '%s' "$1"; else printf "'%s'" "${1//\'/\'\\\'\'}"; fi
 }
 
-DRY_RUN=0 REFRESH=0 refresh_prs=() AUTO_G=1 BOARD=0 JOURNAL=0 registry="" stopka_file="" stan="" pr="" outdir=""
+DRY_RUN=0 REFRESH=0 refresh_prs=() AUTO_G=1 BOARD=0 NO_BOARD=0 JOURNAL=0 registry="" stopka_file="" stan="" pr="" outdir=""
 maps=() wts=() gs=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -81,6 +83,7 @@ while [ $# -gt 0 ]; do
       for n in "${refresh_prs[@]}"; do [[ "$n" =~ ^[0-9]+$ ]] || zly "--refresh=<PR,PR…> wymaga numerów, nie $n"; done ;;
     --no-auto-g) AUTO_G=0 ;;
     --board) BOARD=1 ;;
+    --no-board) NO_BOARD=1 ;;
     --journal) JOURNAL=1 ;;
     --registry) [ -d "${2:-}" ] || zly "--registry wymaga katalogu"; registry=$(cd "$2" && pwd); shift ;;
     --map) [ -f "${2:-}" ] || zly "--map wymaga pliku"; maps+=("$(abs "$2")"); shift ;;
@@ -99,6 +102,16 @@ done
 [ -n "$pr" ] || zly "brak numeru PR-a"
 [ "${#gs[@]}" = 0 ] || [ -n "$registry" ] || zly "G-NNN bez --registry <worktree rejestru>"
 [ "$BOARD" = 0 ] || [ -n "$registry" ] || zly "--board bez --registry <worktree rejestru>"
+[ "$BOARD" = 0 ] || [ "$NO_BOARD" = 0 ] || zly "--board i --no-board naraz"
+# Tryb nocny (ten sam znacznik co night.sh): tablica zawsze, chyba że --no-board (20.12: w nocy 19/20.12 stała 6,5 h).
+night_on=0 board_note=""
+st=$(bash "$DIR/night.sh" --status 2>/dev/null || true)
+[ "${st%%$'\n'*}" != "night: włączony" ] || night_on=1
+if [ "$night_on" = 1 ] && [ "$BOARD" = 0 ] && [ "$NO_BOARD" = 0 ]; then
+  if [ -n "$registry" ]; then BOARD=1 board_note=" (tryb nocny)"
+  else echo "after-merge: tablica: pominięta mimo trybu nocnego (bez --registry)" >&2
+  fi
+fi
 repo=$(repo_of .) || exit 2
 out=()
 
@@ -255,8 +268,7 @@ if [ "${#gs[@]}" -gt 0 ]; then
   gl=$(printf '%s, ' "${gs[@]}")
   msg+=" (${gl%, })"
 fi
-st=$(bash "$DIR/night.sh" --status 2>/dev/null || true)
-if [ "${st%%$'\n'*}" != "night: włączony" ]; then
+if [ "$night_on" = 0 ]; then
   echo "after-merge: noc: pominięto (tryb nocny wyłączony)" >&2
 elif [ "$DRY_RUN" = 1 ]; then
   out+=("after-merge: [dry-run] noc: pnpm night --log $(q "$msg")")
@@ -339,7 +351,7 @@ if [ "$BOARD" = 1 ]; then
   }
   first=${plan%%$'\n'*}
   if [[ "$first" = "tablica aktualna"* ]]; then
-    bline="after-merge: ${pre}tablica aktualna, nic do zapisu$note"
+    bline="after-merge: ${pre}tablica$board_note aktualna, nic do zapisu$note"
   else
     bfiles=() i=0
     while IFS= read -r l; do
@@ -349,7 +361,7 @@ if [ "$BOARD" = 1 ]; then
       esac
     done <<<"$plan"
     n=$(grep -oE '^[0-9]+' <<<"$first" || echo "?")
-    bline="after-merge: ${pre}tablica: $n zapisów w ${#bfiles[@]} batch(ach): ${bfiles[*]}$note; po każdym udanym: pnpm board confirm"
+    bline="after-merge: ${pre}tablica$board_note: $n zapisów w ${#bfiles[@]} batch(ach): ${bfiles[*]}$note; po każdym udanym: pnpm board confirm"
   fi
 fi
 zrobione tablica

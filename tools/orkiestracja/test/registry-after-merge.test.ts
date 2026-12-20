@@ -379,6 +379,32 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     expect(readFileSync(map, "utf8")).toBe("");
   });
 
+  it("writes the board's batch by itself while the night mode is on, unless --no-board (20.12: the board stood 6.5 h)", () => {
+    const fx = registry();
+    titled(fx);
+    github(fx, [], ["docs/a.md"]);
+    const e = fx.env;
+    const go = (args: string[]): Run => run("bash", [AFTER, ...args, "42"], fx.work, e);
+    const board = /^after-merge: tablica \(tryb nocny\): \d+ zapisów w 1 batch\(ach\): /;
+    const day = go(["--registry", fx.reg, "--dry-run"]);
+    expect(day.status, day.stderr).toBe(0);
+    expect(day.stdout).not.toContain("tablica");
+    writeFileSync(e.NIGHT_STATE, "# Stan\n<!-- TRYB-NOCNY -->\n");
+    writeFileSync(e.NIGHT_LOG, "# Dziennik nocy\n");
+    const off = go(["--registry", fx.reg, "--no-board"]);
+    expect(off.status, off.stderr).toBe(0);
+    expect(off.stdout).not.toContain("tablica");
+    expect(existsSync(e.BOARD_STATE)).toBe(false);
+    const night = go(["--registry", fx.reg]);
+    expect(night.status, night.stderr).toBe(0);
+    expect(night.stdout.trimEnd().split("\n").at(-1)).toMatch(board);
+    expect(existsSync(join(e.BOARD_STATE, "board-batch-1.json"))).toBe(true);
+    const noReg = go([]);
+    expect(noReg.status, noReg.stderr).toBe(0);
+    expect(noReg.stderr).toContain("after-merge: tablica: pominięta mimo trybu nocnego (bez --registry)");
+    expect(go(["--board", "--no-board", "--registry", fx.reg]).status).toBe(2);
+  });
+
   it("--refresh on merge-pr's code 4 hands main into the PR itself and stops with 4, merging nothing", () => {
     const fx = registry();
     github(fx, [[42, "Etap"]], ["packages/sim/src/b.ts"]);
