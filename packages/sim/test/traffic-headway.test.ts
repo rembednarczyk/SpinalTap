@@ -22,6 +22,7 @@ const BODY = 0.38;
 const T = 1;
 const WAY_MARGIN = 0.25;
 const LIMIT = 50 / 3.6;
+const CRAWL = 2;
 
 const SEED = 1;
 const LANE = "Aleja Solidarności#podzamcze-0-0.1:0";
@@ -129,24 +130,28 @@ describe("the gap behind the vehicle ahead from the speed (ADR-0133 P2a, art. 19
     expect(gapOf(f, lead)).toBeLessThan(S0 + f.vehicle.half.w + lead.vehicle.half.w + WAY_MARGIN + 0.5);
   });
 
-  it("before someone standing in its lane it brakes for its reaction's way too, and stands `STOP_GAP` short", () => {
+  it("before someone standing in its lane it brakes for its reaction's way too, closes up at a crawl, and stands `STOP_GAP` short", () => {
     const { sim, f, lead, step } = pair(13.5, false);
     sim.world.remove(lead);
     const at = f.vehicle.s + 70;
     const p = lanePose(TRAFFIC_ROUTES[route]!, at);
     teleportPlayer(sim, ground(p.x, p.z), p.yaw + Math.PI);
     const gap = () => at - f.vehicle.s - f.vehicle.half.l - BODY;
-    let [at10, rest] = [NaN, NaN];
+    let [at10, at05, rest] = [NaN, NaN, NaN];
     // Until it steps aside to go round her (`PASS_AFTER`): the least gap it stood at.
     for (let i = 0; i < 12 / SIM_DT && Math.abs(f.vehicle.aside) < 0.05; i++) {
       step();
       if (Number.isNaN(at10) && gap() <= 10) at10 = f.vehicle.v;
+      if (Number.isNaN(at05) && gap() <= STOP_GAP + 0.5) at05 = f.vehicle.v;
       rest = Number.isNaN(rest) ? gap() : Math.min(rest, gap());
     }
     // At 10 m: −bT + √((bT)² + 2b(10 − 1.2)) = 5.9 m/s (from the wall alone, without T, it was 10.3).
     const safe = -6 * T + Math.sqrt(36 * T * T + 12 * (10 - STOP_GAP));
     expect(at10).toBeGreaterThan(safe - 0.5);
     expect(at10).toBeLessThan(safe + 0.5);
+    // Half a metre off it, at a crawl: 2 m/s (Gipps alone gave 0.48 and closed up for good, its braking way alone 2.45).
+    expect(at05).toBeGreaterThan(CRAWL - 0.3);
+    expect(at05).toBeLessThan(CRAWL + 0.2);
     expect(rest).toBeGreaterThan(STOP_GAP - 0.3);
     expect(rest).toBeLessThan(STOP_GAP + 0.3);
   });

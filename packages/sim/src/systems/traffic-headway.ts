@@ -17,12 +17,21 @@ export const CITY_LIMIT = 50 / 3.6;
 export const CIVIL_REACTION = 1;
 
 /**
+ * Closing up the last metre at a crawl (m/s): rule of the game, no rule of the code. Near s0 Gipps's speed falls as
+ * (gap − s0) / T and never reaches the stop; at a crawl the reaction's way is a few centimetres, so the driver comes up at
+ * it as far as its braking way alone lets it, and stands at s0 (a car stood creeping 0.1 m/s short of a wreck for good).
+ */
+export const CRAWL = 2;
+
+/**
  * The most a driver may drive at `gap` m behind something going its way at `lead` m/s (0: standing) and stop `s0`
  * short of it should it brake at once, the driver braking `reaction` s later, both at `brake` m/s² (Gipps 1981):
- * v = −b·T + √((b·T)² + 2·b·(gap − s0) + lead²). At or within `s0` none.
+ * v = −b·T + √((b·T)² + 2·b·(gap − s0) + lead²); below `CRAWL` its braking way alone, √(2·b·(gap − s0)), up to `CRAWL`.
+ * At or within `s0` none.
  */
 export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {
   if (gap <= s0) return 0;
   const bt = brake * reaction;
-  return -bt + Math.sqrt(bt * bt + 2 * brake * (gap - s0) + lead * lead);
+  const gipps = -bt + Math.sqrt(bt * bt + 2 * brake * (gap - s0) + lead * lead);
+  return Math.max(gipps, Math.min(CRAWL, Math.sqrt(2 * brake * (gap - s0))));
 };
