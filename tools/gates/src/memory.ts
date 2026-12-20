@@ -9,7 +9,7 @@
  * depend on it are checked again (`tools/gates/test/memory.test.ts`). `SEKI_CACHE=off` turns the
  * memory off, the gates check everything from nothing.
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export const MEMORY_DIR_DEFAULT = "/tmp/seki-gates-memory";
@@ -61,6 +61,34 @@ export const seedEslint = (entry: string, local: string, root: string): boolean 
 /** ESLint's cache to the memory, the root its paths start with on the first line (one file, one rename). */
 export const publishEslint = (local: string, entry: string, root: string): void => {
   if (existsSync(local)) writeAtomic(entry, (tmp) => writeFileSync(tmp, `${root}\n${readFileSync(local, "utf8")}`));
+};
+
+/**
+ * The files of a directory of results named by the key of their inputs (the whole city of
+ * `tools/osm-import/test/city.ts` in `node_modules/.cache/seki-city`, 6 MB, ok. 40 s to make in a new
+ * tree): the memory's files the tree lacks are copied in. A file of another key is left alone by
+ * the tree's tests and removed when they make a new one.
+ */
+export const seedDir = (memory: string, local: string): number => {
+  if (!existsSync(memory)) return 0;
+  let n = 0;
+  for (const f of readdirSync(memory)) {
+    if (f.endsWith(".tmp") || existsSync(join(local, f))) continue;
+    writeAtomic(join(local, f), (tmp) => copyFileSync(join(memory, f), tmp));
+    n++;
+  }
+  return n;
+};
+
+/** The tree's files the memory lacks are copied out; the memory keeps the `keep` newest. */
+export const publishDir = (local: string, memory: string, keep = 6): void => {
+  if (!existsSync(local)) return;
+  for (const f of readdirSync(local)) if (!f.endsWith(".tmp") && !existsSync(join(memory, f))) writeAtomic(join(memory, f), (tmp) => copyFileSync(join(local, f), tmp));
+  const files = readdirSync(memory)
+    .filter((f) => !f.endsWith(".tmp"))
+    .map((f) => ({ f, t: statSync(join(memory, f)).mtimeMs }))
+    .sort((a, b) => b.t - a.t);
+  for (const { f } of files.slice(keep)) rmSync(join(memory, f), { force: true });
 };
 
 /** The work tree's own place of a checker's memory (`node_modules` is ignored by git, ESLint and tsc). */

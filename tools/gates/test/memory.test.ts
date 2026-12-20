@@ -1,9 +1,9 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { eslintArgs, largestFirst, prefixed, runLint, runTypecheck, TSC_SCRIPT, tscJobOf, type TscJob } from "../src/checkers.ts";
-import { entryName, localCache, memoryDir, publishEslint, publishFile, rerootText, seedEslint, seedFile } from "../src/memory.ts";
+import { entryName, localCache, memoryDir, publishDir, publishEslint, publishFile, rerootText, seedDir, seedEslint, seedFile } from "../src/memory.ts";
 import { tscFailures } from "../src/parse.ts";
 
 /**
@@ -40,6 +40,19 @@ describe("the memory", () => {
     expect(seedFile(join(dir, "mem/none"), join(dir, "tree/b"))).toBe(false);
     publishFile(join(dir, "tree/a"), join(dir, "mem/a"));
     expect(readFileSync(join(dir, "mem/a"), "utf8")).toBe("own");
+  });
+
+  it("shares results named by the key of their inputs: the missing ones in, the newest kept", () => {
+    const dir = join(scratch, "city");
+    write(join(dir, "mem/generate-k1.bin"), "k1");
+    write(join(dir, "mem/generate-k2.bin.9.tmp"), "half");
+    write(join(dir, "tree/generate-k2.bin"), "k2");
+    expect(seedDir(join(dir, "mem"), join(dir, "tree"))).toBe(1);
+    expect(readdirSync(join(dir, "tree")).sort()).toEqual(["generate-k1.bin", "generate-k2.bin"]);
+    utimesSync(join(dir, "mem/generate-k1.bin"), 1, 1);
+    publishDir(join(dir, "tree"), join(dir, "mem"), 1);
+    expect(readdirSync(join(dir, "mem")).filter((f) => !f.endsWith(".tmp"))).toEqual(["generate-k2.bin"]);
+    expect(seedDir(join(dir, "none"), join(dir, "tree"))).toBe(0);
   });
 
   it("moves ESLint's absolute paths to this tree's root, whole strings only", () => {

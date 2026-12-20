@@ -20,6 +20,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, write
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
+import { memoryDir, publishDir, seedDir } from "./memory.ts";
 import { failureLines } from "./parse.ts";
 import { BESIDE, GATE, GATES, buildOutOf, commandOf, gateEnvOf, packagesOf, parseArgs, reportOf, skipReason, slug, USAGE, type Options } from "./plan.ts";
 import { exitOf, summaryLines, waitStep, type GateState, type RunState } from "./report.ts";
@@ -39,6 +40,8 @@ if (process.argv.includes("--help")) {
 }
 
 const STATE = "gates.json";
+/** The cache of the whole city of the tests (`tools/osm-import/test/city.ts`). */
+const CITY_CACHE = "node_modules/.cache/seki-city";
 const HEAVY_BIN = "/home/user/bin/seki-heavy";
 
 const git = (root: string, ...args: string[]): string[] => {
@@ -174,9 +177,14 @@ const runAll = async (o: Options, root: string): Promise<void> => {
   clearOut(out);
   const s = initialState(o, out, pkgs);
   writeState(s);
+  // The whole city of the tests from another work tree, under the key of its inputs (`memory.ts`).
+  const memory = memoryDir();
+  const city = join(root, CITY_CACHE);
+  if (memory) seedDir(join(memory, "seki-city"), city);
   const beside = s.gates.filter((g) => g.status === "pending" && BESIDE.includes(g.name)).map((g) => runGate(g, s, root, o.keepDist));
   for (const g of s.gates) if (g.status === "pending") await runGate(g, s, root, o.keepDist);
   await Promise.all(beside);
+  if (memory) publishDir(city, join(memory, "seki-city"));
   s.done = true;
   s.finishedAt = Date.now();
   writeState(s);
