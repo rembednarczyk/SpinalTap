@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1401 holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
+- Ważność: S4 · Zasięg: wydajność, wielu nosicieli
+- Opis: CharacterActivities.holdLoad robi 3x computeWorldMatrix(true) oraz clone i invert co klatkę także dla rekwizytów poza PROP_DRAW_DISTANCE (brak warunku near). Zmierzyć przy ADR-0128 e2. Weryfikator e1, 17.12.
+- Status: naprawione (21.12, 1807 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: holdLoad pomija rekwizyty poza zasięgiem rysowania
+
+### G-1400 Daleki tłum: idący nosiciel carry_* gubi ładunek
+- Ważność: S3 · Zasięg: NPC z czynnością carry_* w dalekim tłumie
+- Opis: crowd-pose.ts:36 woła stepBlend(..., speed > MOVING) bez wyjątku dla carry, więc idący nosiciel w dalekim tłumie macha rękami bez ładunku, a torba pojawia się nagle po wejściu w bliski obraz. Do zrobienia przed ADR-0128 e2. Weryfikator e1, 17.12.
+- Status: naprawione (21.12, 1807 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: idący nosiciel w dalekim tłumie ma pozę noszenia
+
 ### G-1844 Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi statystykami
 - Ważność: S4 · Zasięg: gangerzy z pustym magazynkiem, poziomy elitarne
 - Opis: Weryfikacja ADR-0125 4a (v-0125-4a.md): NPC_FISTS nie przechodzi przez enemy-grade, więc elitarny ganger z pustym magazynkiem bije pięściami o bazowych statystykach (obrażenia, tempo), choć jego broń palna ma statystyki poziomu.

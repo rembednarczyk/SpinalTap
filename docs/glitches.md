@@ -3790,20 +3790,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
 - ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
 
-### G-1400 Daleki tłum: idący nosiciel carry_* gubi ładunek
-- Ważność: S3 · Zasięg: NPC z czynnością carry_* w dalekim tłumie
-- Opis: crowd-pose.ts:36 woła stepBlend(..., speed > MOVING) bez wyjątku dla carry, więc idący nosiciel w dalekim tłumie macha rękami bez ładunku, a torba pojawia się nagle po wejściu w bliski obraz. Do zrobienia przed ADR-0128 e2. Weryfikator e1, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine)
-- Test przyjęcia: idący nosiciel w dalekim tłumie ma pozę noszenia
-
-### G-1401 holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
-- Ważność: S4 · Zasięg: wydajność, wielu nosicieli
-- Opis: CharacterActivities.holdLoad robi 3x computeWorldMatrix(true) oraz clone i invert co klatkę także dla rekwizytów poza PROP_DRAW_DISTANCE (brak warunku near). Zmierzyć przy ADR-0128 e2. Weryfikator e1, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine)
-- Test przyjęcia: holdLoad pomija rekwizyty poza zasięgiem rysowania
-
 ### G-1402 test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - Ważność: S4 · Zasięg: bramki, test:related
 - Opis: Zmiana ActivityId w core nie wciągnęła engine/test/activities, model-figure-ume ani sim/test/routines (iterują po ACTIVITY_IDS). Weryfikator ADR-0128 e1 puścił je ręcznie, 17.12.
