@@ -6,12 +6,14 @@ import {
   type EffectDescriptor,
   type InputFrame,
   type RenderPort,
+  type Vec3,
   contractTag,
 } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore } from "@seki/ui";
 import { CONTRACT_SITE_SPAWNS, ground } from "@seki/sim";
+import { EYE_HEIGHT, clearShot } from "../../sim/src/world/hitscan";
 import { nearKaito, pickShopLine, withKaitoPistol } from "./story-helpers";
 import { GameSession } from "../src/game-session";
 
@@ -80,9 +82,21 @@ const talkToKaito = (s: GameSession) => {
 };
 
 /**
- * Brings the target to the open street by the spawn, stands 4 m in front of it (FPP) and fires
- * until it drops; returns plain torso-hit damage (no crits, no other zones). The contract site
- * depends on the RNG stream, and cover there must not decide the numbers.
+ * The four sides of a target she shoots it from, 4 m off, each with the yaw that faces it: south first
+ * (as before), then north, west and east.
+ */
+const SIDES: readonly (readonly [number, number, number])[] = [
+  [0, -4, 0],
+  [0, 4, Math.PI],
+  [-4, 0, Math.PI / 2],
+  [4, 0, -Math.PI / 2],
+];
+
+/**
+ * Stands 4 m in front of the target (FPP), on the first side with a clear shot both ways between her
+ * eyes and its chest (a side inside a wall shoots nothing: a ganger backed up against the yard's south
+ * wall behind Neon Koi, ADR-0110 stage 3a), and fires until it drops; returns plain torso-hit damage (no
+ * crits, no other zones). The contract site depends on the RNG stream, and cover there must not decide the numbers.
  */
 const shootDown = (s: GameSession, key: string): number[] => {
   const hits: number[] = [];
@@ -95,9 +109,13 @@ const shootDown = (s: GameSession, key: string): number[] => {
     if (!t?.health) break; // dead: its corpse lies on (ADR-0119)
     // Where it stands, 4 m in front of it: its chunk stays loaded (ADR-0045).
     const p = s.sim.player()!;
-    p.position = { x: t.position.x, y: t.position.y, z: t.position.z - 4 };
+    const chest = { ...t.position, y: t.position.y + 1.25 };
+    const at = (dx: number, dz: number) => ({ x: t.position.x + dx, y: t.position.y, z: t.position.z + dz });
+    const eye = (q: Vec3) => ({ ...q, y: q.y + EYE_HEIGHT });
+    const [dx, dz, yaw] = SIDES.find(([x, z]) => clearShot(s.sim.world, eye(at(x, z)), chest) && clearShot(s.sim.world, chest, eye(at(x, z)))) ?? SIDES[0]!;
+    p.position = at(dx, dz);
     p.prevPosition = p.position;
-    p.yaw = 0;
+    p.yaw = yaw;
     p.pitch = 0.1;
     s.step(frame({ fire: true }));
   }

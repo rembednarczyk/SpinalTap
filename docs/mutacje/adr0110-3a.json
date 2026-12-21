@@ -1,0 +1,117 @@
+{
+  "opis": "ADR-0110 etap 3a: miejsca Kaito koi_back i south_gate. Progi reguł 1 i 4 (25 m od zleceniodawcy, 15 m frontu) z obu stron, punkty załóg wobec tych progów (załoga za blisko Kaito, front za blisko i za daleko), punkty patrzenia załóg (CONTRACT_SITE_FACING) i punkty wariantów w zasięgu Kaito.",
+  "mutacje": [
+    {
+      "nazwa": "GIVER_REACH x0,5",
+      "plik": "tools/glitch-scan/test/contract-sites.ts",
+      "tekst": "export const GIVER_REACH = 25;",
+      "zamiana": "export const GIVER_REACH = 12.5;",
+      "oczekiwanie": "pada",
+      "testy": ["tools/glitch-scan/test/contract-sites.test.ts"]
+    },
+    {
+      "nazwa": "GIVER_REACH x3",
+      "plik": "tools/glitch-scan/test/contract-sites.ts",
+      "tekst": "export const GIVER_REACH = 25;",
+      "zamiana": "export const GIVER_REACH = 75;",
+      "oczekiwanie": "pada",
+      "testy": ["tools/glitch-scan/test/contract-sites.test.ts"]
+    },
+    {
+      "nazwa": "FRONT_NEAR x0,5",
+      "plik": "tools/glitch-scan/test/contract-sites.ts",
+      "tekst": "export const FRONT_NEAR = 15;",
+      "zamiana": "export const FRONT_NEAR = 7.5;",
+      "oczekiwanie": "pada",
+      "testy": ["tools/glitch-scan/test/contract-sites.test.ts"]
+    },
+    {
+      "nazwa": "FRONT_NEAR x3",
+      "plik": "tools/glitch-scan/test/contract-sites.ts",
+      "tekst": "export const FRONT_NEAR = 15;",
+      "zamiana": "export const FRONT_NEAR = 45;",
+      "oczekiwanie": "pada",
+      "testy": ["tools/glitch-scan/test/contract-sites.test.ts"]
+    },
+    {
+      "nazwa": "załoga koi_back znów 19,4-24,6 m od Kaito",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "koi_back: [on(KOI_BACK, 3, 6), on(KOI_BACK, -3, 3.5), on(KOI_BACK, 5, 1), on(KOI_BACK, -1, -1)],",
+      "zamiana": "koi_back: [on(KOI_BACK, 3, 12), on(KOI_BACK, -3, 14.5), on(KOI_BACK, 5, 17), on(KOI_BACK, -1, 10)],",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts"]
+    },
+    {
+      "nazwa": "załoga koi_back 2 m bliżej skutera (front 14 m, poniżej 15)",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "koi_back: [on(KOI_BACK, 3, 6), on(KOI_BACK, -3, 3.5), on(KOI_BACK, 5, 1), on(KOI_BACK, -1, -1)],",
+      "zamiana": "koi_back: [on(KOI_BACK, 3, 8), on(KOI_BACK, -3, 5.5), on(KOI_BACK, 5, 3), on(KOI_BACK, -1, 1)],",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts"]
+    },
+    {
+      "nazwa": "załoga south_gate 3 m bliżej wraku (front ok. 13 m, poniżej 15)",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "south_gate: [on(WRECK, -11, -34), on(WRECK, -15, -32.5), on(WRECK, -13.5, -28), on(WRECK, -10, -27.5)],",
+      "zamiana": "south_gate: [on(WRECK, -8, -34), on(WRECK, -12, -32.5), on(WRECK, -10.5, -28), on(WRECK, -7, -27.5)],",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts"]
+    },
+    {
+      "nazwa": "załoga south_gate 16 m dalej od wraku (front ok. 32 m, powyżej 30)",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "south_gate: [on(WRECK, -11, -34), on(WRECK, -15, -32.5), on(WRECK, -13.5, -28), on(WRECK, -10, -27.5)],",
+      "zamiana": "south_gate: [on(WRECK, -27, -34), on(WRECK, -31, -32.5), on(WRECK, -29.5, -28), on(WRECK, -26, -27.5)],",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts"]
+    },
+    {
+      "nazwa": "załoga koi_back patrzy znów na środek sceny (300; -132)",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "koi_back: on(KOI_BACK, 0, -13),",
+      "zamiana": "koi_back: on(KOI_BACK, 0, 0),",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts", "packages/sim/test/contract-yaw.test.ts"]
+    },
+    {
+      "nazwa": "załoga koi_back patrzy na bar",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "koi_back: on(KOI_BACK, 0, -13),",
+      "zamiana": "koi_back: on(KOI_BACK, 0, 30),",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts", "packages/sim/test/contract-yaw.test.ts"]
+    },
+    {
+      "nazwa": "załoga south_gate patrzy znów na północ (150; -40)",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "south_gate: on(WRECK, -50, -30),",
+      "zamiana": "south_gate: on(WRECK, 0, -20),",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts", "packages/sim/test/contract-yaw.test.ts"]
+    },
+    {
+      "nazwa": "załoga south_gate patrzy na deptak",
+      "plik": "packages/sim/src/content/district-m0.ts",
+      "tekst": "south_gate: on(WRECK, -50, -30),",
+      "zamiana": "south_gate: on(WRECK, 50, -30),",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts", "packages/sim/test/contract-yaw.test.ts"]
+    },
+    {
+      "nazwa": "czujka i zasadzka koi_back znów pod ścianą baru",
+      "plik": "packages/sim/src/content/contract-plans.ts",
+      "tekst": "lookout: back(-13, 12), ambush: [back(-14, 25),",
+      "zamiana": "lookout: back(0, 20), ambush: [back(0, 22),",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts"]
+    },
+    {
+      "nazwa": "ochroniarze koi_back znów przy starym punkcie celu",
+      "plik": "packages/sim/src/content/contract-plans.ts",
+      "tekst": "guards: [back(4.2, 5.2), back(2, 7.2)]",
+      "zamiana": "guards: [back(4.2, 11.2), back(2, 13.2)]",
+      "oczekiwanie": "pada",
+      "testy": ["packages/sim/test/contract-kaito-sites.test.ts"]
+    }
+  ]
+}
