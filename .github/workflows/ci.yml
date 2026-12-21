@@ -244,16 +244,19 @@ jobs:
       # Only a passing shard: a red shard's times are no reference (a run red elsewhere, by the time
       # gate, coverage or e2e, still is: reference.ts). On main the times are the reference for
       # the pull requests that follow, so they stay longer than the copy of a pull request.
+      # The attempt in the name of a shard's artifacts (G-1261): a re-run shard uploads them again
+      # beside the first attempt's, and download-artifact alone keeps one of a name, not the newest;
+      # the jobs that read them keep the newest attempt of each shard (tools/test-time/src/attempts.ts).
       - uses: actions/upload-artifact@v4
         with:
-          name: unit-times-${{ matrix.shard }}
+          name: unit-times-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: reports/unit-times
           retention-days: ${{ github.event_name == 'push' && 30 || 3 }}
       # The blob reports feed only the coverage of a full run (job checks).
       - uses: actions/upload-artifact@v4
         if: always() && needs.changes.outputs.unit == 'full'
         with:
-          name: blob-${{ matrix.shard }}
+          name: blob-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: .vitest/blob
           include-hidden-files: true
           retention-days: 1
@@ -286,18 +289,24 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm depcheck
+      # Every attempt of every shard, each in its own directory, and only the newest of a shard
+      # merged (G-1261): a shard that passed on its re-run no longer leaves the run red.
       - uses: actions/download-artifact@v4
         if: needs.changes.outputs.unit == 'full'
         with:
           pattern: blob-*
-          path: .vitest/blob
-          merge-multiple: true
+          path: ${{ runner.temp }}/blob
+      - if: needs.changes.outputs.unit == 'full'
+        run: |
+          node tools/test-time/src/attempts.ts "$RUNNER_TEMP/blob"
+          mkdir -p .vitest/blob
+          cp "$RUNNER_TEMP"/blob/*/* .vitest/blob/
       - if: needs.changes.outputs.unit == 'full'
         run: pnpm exec vitest run --merge-reports --coverage
       - uses: actions/upload-artifact@v4
         if: always() && needs.changes.outputs.unit == 'full'
         with:
-          name: coverage
+          name: coverage-attempt-${{ github.run_attempt }}
           path: reports/coverage
 
   # Time gate of the unit tests (ADR-0046, ADR-0083 step 2): a test over half of its time limit,
@@ -324,11 +333,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Each attempt of a shard in its own directory: compare.ts reads the newest (G-1261).
       - uses: actions/download-artifact@v4
         with:
           pattern: unit-times-*
           path: ${{ runner.temp }}/times/head
-          merge-multiple: true
       # The newest runs of main that have the times, up to five (REFERENCE_RUNS in
       # tools/test-time/src/gate.ts), each in its own directory, newest first: the gate takes the
       # median over them. Any run of main's code (a push or the nightly run) among the last 100,
@@ -450,7 +459,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: e2e-reports-${{ matrix.shard }}
+          name: e2e-reports-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: |
             reports/perf.json
             reports/playwright
