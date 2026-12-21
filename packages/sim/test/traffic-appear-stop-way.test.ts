@@ -12,8 +12,9 @@ import { teleportPlayer } from "./helpers";
  * of it: its reaction's and braking way and s0 (art. 19 ust. 2 pkt 3 PoRD, ADR-0133 P2b2), as it lands back on its
  * timetable (G-1849). The verifier's probe of P2b1 (Ruska by Lwowska, seed 5, 39.5 s): one came at 11 m/s 7 m behind a car
  * standing in its lane, braked at 9 m/s² and drove into it at 1.4 m/s; appearing it read only `crowded`'s 9 m.
- * On Aleja Solidarności's straight lane: a vehicle standing 1 m past `crowded`'s reach (its half length and 9 m) ahead of
- * where the timetable brings another of the lane in, the player beside the lane looking away from it.
+ * On Aleja Solidarności's straight lane: a vehicle standing ahead of where the timetable brings another of the lane in, 1 m
+ * past `crowded`'s reach (its half length and 9 m) and, farther, 0.6 of the way into the other's stopping way (beyond
+ * the half of it), the player beside the lane looking away from it.
  */
 
 type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
@@ -27,7 +28,12 @@ const lane = TRAFFIC_ROUTES[route]!;
 const vehicles = (sim: Simulation): V[] => [...sim.world].filter((e): e is V => e.vehicle !== undefined);
 
 describe("appearing behind a vehicle standing in its lane (ADR-0133 P2b2, art. 19 ust. 2 pkt 3 PoRD)", () => {
-  it("one whose timetable brings it in just past `crowded`'s 9 m behind it appears only as far back as it could stop", () => {
+  // How far ahead of the one coming in the car stands, centre to centre (`half` its half length, a car's as the other's).
+  it.each([
+    ["just past `crowded`'s 9 m", (half: number) => half + 9 + 1, false],
+    ["0.6 of its stopping way", (half: number, speed: number) => 2 * half + S0 + 0.6 * stopWay(speed, BRAKE), false],
+    ["1.5 × its stopping way", (half: number, speed: number) => 2 * half + S0 + 1.5 * stopWay(speed, BRAKE), true],
+  ] as const)("one whose timetable brings it in %s behind it appears only as far back as it could stop", (_, ahead, behind) => {
     const sim = Simulation.create({ seed: SEED, crowd: "off", traffic: "high" });
     const now = Math.floor((sim.clock.seconds % 86400) / 60);
     sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
@@ -43,8 +49,9 @@ describe("appearing behind a vehicle standing in its lane (ADR-0133 P2b2, art. 1
     const blocker = vehicles(sim).find((v) => !v.vehicle.patrol)!;
     expect(blocker, "a vehicle to stand in the lane").toBeDefined();
     for (const v of vehicles(sim)) if (v !== blocker) sim.world.remove(v);
-    // Just past `crowded`'s reach (its half length and 9 m) ahead of where the timetable is a step on.
-    const s = due(i) + blocker.vehicle.half.l + 9 + 1 + vehiclePlan(SEED, route, i).speed * SIM_DT;
+    // Ahead of where the timetable is a step on.
+    const speed = vehiclePlan(SEED, route, i).speed;
+    const s = due(i) + ahead(blocker.vehicle.half.l, speed) + speed * SIM_DT;
     const p = lanePose(lane, s);
     Object.assign(blocker.vehicle, { route, index: 0, s, v: 0, aside: 0, blocked: 0, panic: { kind: "stop", left: 60 }, damage: 0, guest: true });
     blocker.position = blocker.prevPosition = { x: p.x, y: blocker.position.y, z: p.z };
@@ -62,6 +69,8 @@ describe("appearing behind a vehicle standing in its lane (ADR-0133 P2b2, art. 1
     }
     // Not at all while its timetable runs on behind the car standing (before ADR-0133 P2b2 it came in at once, well within it), or only past it.
     expect(first === null || first > -0.1, `appeared ${first?.toFixed(1)} m within its stopping way`).toBe(true);
+    // Farther back than it could stop it comes in at once, behind the car standing (not its whole way's worth held back).
+    if (behind) expect(first !== null && first < 1e6, "it came in behind the car standing").toBe(true);
     expect(came, "the lane's cars came in round her").toBe(true);
     expect(sim.world.has(blocker)).toBe(true);
     expect(blocker.vehicle.v).toBe(0);

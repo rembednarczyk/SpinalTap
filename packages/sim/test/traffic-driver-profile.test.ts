@@ -131,6 +131,21 @@ describe("the drivers of the street's traffic (ADR-0133 point 5, questions 2 and
     expect(Math.max(...late)).toBeLessThan(kept + 0.5);
   });
 
+  // Under its cap it closes on its timetable at GAIN = 0.5 m/s over the pace a metre behind (`want`, the rule of the game).
+  it("a metre behind its timetable, under the cap, it drives half a metre a second over the pace", () => {
+    const { sim, f, lead, step } = pair(vehiclePlan(SEED, route, 0).speed, CIVIL);
+    sim.world.remove(lead);
+    const plan = vehiclePlan(SEED, route, f.vehicle.index);
+    const lag = () => timetable(plan, sim.clock).s - f.vehicle.s;
+    for (let i = 0; i < 30 / SIM_DT && lag() > 1.2; i++) step();
+    expect(lag()).toBeGreaterThan(0.6);
+    expect(lag()).toBeLessThan(1.2);
+    step();
+    const gain = (f.vehicle.v - plan.speed) / lag();
+    expect(gain).toBeGreaterThan(0.4);
+    expect(gain).toBeLessThan(0.6);
+  });
+
   it("hurrying after its timetable a bold driver goes up to 1.15 × 50 km/h, a civil one to 50 km/h", () => {
     const pace = vehiclePlan(SEED, route, 0).speed;
     // The lane's pace with its hurry reaches past the bold driver's cap, so the cap is what is read.

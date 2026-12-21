@@ -190,6 +190,15 @@
       "testy": [
         "packages/sim/test/traffic-appear-stop-way.test.ts"
       ]
+    },
+    {
+      "nazwa": "freeFor stopWay ×3 przy pojawieniu",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
+      "zamiana": "!freeFor(live, v, pose, v.vehicle.v * 3, false) || ",
+      "testy": [
+        "packages/sim/test/traffic-appear-stop-way.test.ts"
+      ]
     }
   ]
 }
