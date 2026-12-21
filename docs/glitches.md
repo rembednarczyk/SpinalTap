@@ -5636,7 +5636,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1864 e2e graphics-toggles na telefonie: HUD nie pokazuje się w 20 s pod obciążeniem CI
 - Ważność: S3 · Zasięg: CI e2e shard 3, każdy PR
 - Opis: e2e/graphics-toggles.spec.ts:107 (phone 844x390) pada na expect(getByTestId('hud')).toBeVisible() z limitem 20 s: 21.12 na #1981 (6604bdec, przed #1974) i #1985 (tools, po #1974), oba razy z retry; #1974 i #1983 przeszły ten sam shard. Lokalnie na main 5e700f03 przechodzi, ale trwa 2,2 min (jeden test). Do ustalenia: co wydłużyło start gry do HUD (profil, nie wyższy limit).
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: e2e (QA)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
