@@ -5596,6 +5596,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-1868 Radiowóz obławy z jednym policjantem: strzelec z okna strzela, choć w aucie jest sam kierowca
+- Ważność: S3 · Zasięg: pościg heat z radiowozem obławy W-3 z jednoosobową załogą
+- Opis: Po ADR-0116 6h (załogi 2 i 1) radiowóz obławy z 1 osobą, który wejdzie w pościg heat, dostaje window-gunner, choć w środku siedzi tylko kierowca. Zgłosił autor 6h.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1869 Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
+- Ważność: S3 · Zasięg: obława W-3, graczka w aucie
+- Opis: Gdy graczka jest za kierownicą, a heat nie ma, załoga radiowozu obławy wysiada i idzie tropem, a graczka odjeżdża. Pościg autem obławy (np. heat 1 przy wzroku, jak przy patrolu) wymaga decyzji użytkownika. Zgłosił autor ADR-0116 6h.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
