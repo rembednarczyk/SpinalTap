@@ -19,8 +19,9 @@ the face a ray a hair to their side meets (its normal within `COS` of the group'
 same part: the body, the door or the other door, so that a door's plate swings with it); each group one plate turned
 to the panes, `BEFORE` m before the nearest of its holes and behind every one of its panes, round the points where
 its rays cross its plane, cut to the inside of its panes and faces and to `CORNERS` corners (`city_vehicle_glass_
-outline`); a group whose plate stands over a pane or in the driver's sight (`_in_her_way`) is split. The plates take
-the look's pane's dark texel (`PLATED[...]['texel']`, its own glass, the nearest to the kit's `glass-dark` #121a24).
+outline`); a group whose plate stands over a pane or in the driver's sight (`_in_her_way`) is split. A plate takes
+the texels of the panel behind its crack (else the nearest panel's: a dark shard on a seat's back otherwise); the
+look's pane's dark texel (`PLATED[...]['texel']`) is left for a plate given none.
 Rounds until the probe finds nothing on any body. The plates' triangles go last in the index buffer (`extras.plates`,
 {first, count} in indices, after the panes); their vertices before the parts' (the wheels, the doors, the pods), a
 door's last in its door's range (its box, so its hinge, as it was). A second pass strips them first, so it gives the
@@ -295,7 +296,7 @@ def _insert(m, ex, plates, texel):
             n /= np.linalg.norm(n)
         out['pos'][first:first + len(verts)] = verts
         out['nor'][first:first + len(verts)] = n
-        # A lining's the face's own texels (the panel's other side), a plate's the pane's dark one.
+        # A lining's the face's own texels (the panel's other side), a plate's its panel's; else the pane's dark one.
         out['uv'][first:first + len(verts)] = plates[i][3] if len(plates[i]) > 3 else uv
         tris += [(first, first + k, first + k + 1) for k in range(1, len(verts) - 1)]
         owner += [i] * (len(verts) - 2)
@@ -475,6 +476,10 @@ def with_plates(m, ex):
     g = ex['glass']
     panes = m['pos'][I[g['first'] // 3:(g['first'] + g['count']) // 3]].astype(np.float64)
     groups, linings = [], {}
+    # The panels (not its panes) and their middles, for a crack plate's texels.
+    body = np.ones(len(I), bool)
+    body[g['first'] // 3:(g['first'] + g['count']) // 3] = False
+    mids = m['pos'][I].astype(np.float64).mean(1)
     # A door's box (its hinge, `doorPart` of the engine): its linings kept inside it.
     boxes = {k: (m['pos'][ex[k]['first']:ex[k]['first'] + ex[k]['count']].min(0), m['pos'][ex[k]['first']:ex[k]['first'] + ex[k]['count']].max(0))
              for k in ('door', 'doorRight') if k in ex}
@@ -489,9 +494,12 @@ def with_plates(m, ex):
             if v is None or (len(holes) > 1 and _covers(v, panes)):
                 groups[k:k + 1] = [[part, half] for half in _split(holes)]
                 continue
-            # Its texels the face's behind it (the crack's panel), else the pane's dark one.
+            # Its texels the face's behind it (the crack's panel), else (a ray past every face, or past a plate) the
+            # nearest panel's: no pane's dark texel in the cabin.
             behind = holes[0][9]
-            made.append((part, v, None, np.repeat(m['uv'][m['ind'][behind * 3:behind * 3 + 3]].mean(0)[None], len(v), 0)) if 0 <= behind < len(m['ind']) // 3 else (part, v))
+            if not 0 <= behind < len(body):
+                behind = int(np.argmin(np.where(body, ((mids - v.mean(0)) ** 2).sum(1), np.inf)))
+            made.append((part, v, None, np.repeat(m['uv'][I[behind]].mean(0)[None], len(v), 0)))
             k += 1
         base, base_ex, owner = _insert(m, ex, made, PLATED[look]['texel']) if made else (m, ex, [])
         first, lined = len(m['ind']) // 3, len(linings)
