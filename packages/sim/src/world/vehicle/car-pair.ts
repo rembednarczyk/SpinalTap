@@ -104,8 +104,10 @@ const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>): boolean => 
   let kicked = false;
   const [sa, sb] = [sideOf(a.car), sideOf(b.car)];
   const shareA = sb.mass / (sa.mass + sb.mass);
+  // The other's circles once a pair (G-1829, a chain's sweeps): offsets by its heading, which the pair leaves alone.
+  const theirs = bodyCircles(b.car);
   for (const ca of bodyCircles(a.car)) {
-    for (const cb of bodyCircles(b.car)) {
+    for (const cb of theirs) {
       const pa = v3(a.car.pos.x + ca.at.x, 0, a.car.pos.z + ca.at.z);
       const dx = b.car.pos.x + cb.at.x - pa.x;
       const dz = b.car.pos.z + cb.at.z - pa.z;
