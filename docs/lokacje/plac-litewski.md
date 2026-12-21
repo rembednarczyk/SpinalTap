@@ -56,10 +56,10 @@ Frakcja: ulica, korporacja (plac miejski Lublina 2077).
 ## Scenariusz
 
 ### Pierwszy kadr
-Najczęściej gracz przychodzi deptakiem z Neon Koi na zachód (droga pijaka `east_lot` i `south_gate` w `contract-plans.ts` idzie odwrotnie: (300; −86,5) → (240; −66) → (150; −53)). Przy x ≈ 140 deptak się kończy: na wprost, przy wylocie Kapucyńskiej, wrak pod zimną lampą (160; −48), za nim otwarty plac z fontanną i pomnikami, 30 m dalej po prawej furgonetka na skraju placu, a jeszcze dalej na prawo ciepła lampa Shiro. Wzrok ma iść na wrak: jedyny obiekt w kadrze, który nie pasuje do placu.
+Najczęściej gracz przychodzi deptakiem z Neon Koi na zachód (droga pijaka `east_lot` i `south_gate` w `contract-plans.ts` idzie odwrotnie: (300; −86,5) → (240; −66) → (150; −53) dla `east_lot`, a dla `south_gate` → (146; −53) → (139; −54)). Przy x ≈ 140 deptak się kończy: na wprost, przy wylocie Kapucyńskiej, wrak pod zimną lampą (160; −48), za nim otwarty plac z fontanną i pomnikami, 30 m dalej po prawej furgonetka na skraju placu, a jeszcze dalej na prawo ciepła lampa Shiro. Wzrok ma iść na wrak: jedyny obiekt w kadrze, który nie pasuje do placu.
 
 ### Postacie i miejsca
-- Załoga `south_gate` (2–4 Hebi) tuż na południe od wraku: (146; −53), (154,5; −54,5), (149; −55), (156,5; −53,5), twarzami na północ, ku placowi (150; −40). Ochroniarze wariantu (145; −54,2), (147; −54,6), sobowtór (158,5; −54,5), czujka blokady (147; −49), zasadzka na wyjściu (150; −44), (145; −46), (155; −45).
+- Załoga `south_gate` (2–4 Hebi) na skraju placu na zachód od wraku, gdzie kończy się deptak: (139; −54), (135; −52,5), (136,5; −48), (140; −47,5), twarzami na zachód, ku placowi (100; −50), plecami do wraku i deptaka (ADR-0110 etap 3a, 20.12: wcześniej stała tuż na południe od wraku i nie miała frontu). Ochroniarze wariantu (140,5; −55,4), (138,2; −52,8), sobowtór (133; −51,5), czujka blokady (147; −49) między załogą a wrakiem, zasadzka na wyjściu (150; −44), (145; −46), (155; −45).
 - Załoga `east_lot` wokół furgonetki: (110,5; −45,5), (113,5; −38,5), (116; −44), (109,5; −39), twarzami na zachód (100; −42). Ochroniarze (109; −46,2), (111,8; −46,3), sobowtór (117,5; −40), czujka (106; −42), zasadzka (105; −43), (104; −36), (105; −50).
 - Obie załogi istnieją tylko w czasie zlecenia; poza nim przy wraku i furgonetce nie ma nikogo.
 - Shiro pod latarnią (97; −23), 18:00–23:00, raz (`enc_s7_poet`): sprzedał Kagami wspomnienia o żonie.
@@ -75,7 +75,7 @@ Najczęściej gracz przychodzi deptakiem z Neon Koi na zachód (droga pijaka `ea
 
 ### Drogi
 - Cicha: obie załogi patrzą na plac, plecami do deptaka, z którego przychodzi gracz; podejście od wschodu za pastorałem i wrakiem albo alejką od Kapucyńskiej. Kostki i ławki kryją tylko w przysiadzie.
-- Głośna: z alejek placu na załogę `east_lot` jest 15–25 m otwartej posadzki; furgonetka to jedyna wysoka osłona.
+- Głośna: z alejek placu na załogę `east_lot` jest 15–25 m otwartej posadzki; furgonetka to jedyna wysoka osłona. Na załogę `south_gate` front jest za wrakiem, 16 m od niej: na stojąco widać ją nad podwoziem, w przysiadzie wrak kryje głowę (test `contract-kaito-sites.test.ts`).
 - Ucieczka: na wschód deptakiem do Koi, na zachód przez plac do metra A (74; 16,9), na południe Kapucyńską (terytorium Hebi `kapucynska-alley` przy (153,1; −132), więc ucieczka w ich stronę jest ryzykowna).
 - Pułapki: zasadzka wariantu stoi na stronie placu, czyli tam, dokąd gracz ucieka od deptaka.
 
