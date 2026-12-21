@@ -5529,6 +5529,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikacja 6f r2 (20.12): Lubartowska, sedan bez hamowania D 150 m, 9 m/s uderza 6,7 s po PIT-cie w radiowóz stojący na pasie przeciwnym (faza wait z 6e). Sondy: scratchpad v-pit6f2-*.
 - Status: później: nie odtwarza się jako błąd gry (20.12, fixer): uderzenie w radiowóz stojący na swoim pasie, sedan sondy zjeżdża z pasa (G-1858); do zamknięcia razem z poprawką sceny G-1858; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
+- Scena poprawiona w G-1858: 84 przebiegi, 0 dotknięć; zamknąć z PR G-1858
 
 ### G-1839 Radiowóz staje przy aucie mijającym go z naprzeciwka i gubi graczkę
 - Ważność: S3 · Zasięg: pościg Tessen, poziomy 2 i 3
@@ -5536,6 +5537,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później: nie odtwarza się jako błąd gry (20.12, fixer): radiowóz staje przez gapAhead przed sedanem sondy 2,2–2,7 m od linii (próg 2,47 m), sedan zjeżdża z pasa (G-1858); do zamknięcia razem z G-1858; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 - Poboczne fixera: 11,1 m/s, przy których radiowóz gubi graczkę jadącą 12,8 m/s, nie zależy od auta z naprzeciwka: limit 8 m/s pasa × SIREN_SPEED 1,4 (ADR-0116 §4); to decyzja projektowa, do pokazania użytkownikowi.
+- Fixer G-1858 (21.12): poziom 3, ona i sedan 9 m/s, 140 m: radiowóz wyjechany 3,1 m na przeciwny pas hamuje do 0 m/s po 4,75 s przy sedanie 64 m przed nim, potem wraca 2,4 m na prawo od jej linii, nie gubi jej (19 m za nią); poziom 2: min. 8,25 m/s przy niej 9 m/s, 10,6 m/s przy 13 m/s (SIREN_SPEED). Kod policji, decyzja projektowa nadal otwarta
 
 ### G-1841 Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
 - Ważność: S4 · Zasięg: auto graczki po włamaniu
@@ -5589,7 +5591,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1854 test:related nie wybiera tile-ids-save przy zmianie SAVE_SCHEMA_VERSION
 - Ważność: S3 · Zasięg: bramki lokalne, zapis
 - Opis: Przy podniesieniu SAVE_SCHEMA_VERSION (ADR-0125 4b1, v69) test:related nie uruchomił packages/sim/test/tile-ids-save.test.ts, który wymaga bieżącej wersji w fiksturach saves-before-tile-ids; błąd wyszedł dopiero w CI #1974. Ta sama klasa co G-1312, G-1346. Znalezisko autora 4b1 (20.12).
-- Status: w naprawie; wcześniej: zgłoszone (20.12)
+- Status: w PR #1985; wcześniej: w naprawie; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: tools
 - Ta sama klasa: ADR-0110 3a (#1977) psuje packages/app/test/m1-loop.test.ts, a test:related autora i weryfikatora go nie wybrał; wyszło w CI (20.12).
 - Poprawka gotowa (krawędzie po nazwie przez wejście pakietu, reguła testów zamrożonych danych), czeka na miejsce na PR; raport g1854-raport.md
@@ -5617,6 +5619,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Fixer G-1838/39 (20.12): kierowca sondy i oncomingRun (packages/sim/test/police-pit-oncoming-scene.ts) jedzie prosto w kierunku odcinka pasa, na którym go postawiono; na Lubartowskiej po 100 m jest 2,0–2,65 m za osią, na pasie radiowozu. Sceny pościgu z autem z naprzeciwka mierzą więc zderzenia, których w grze nie ma. Kontrola z sedanem trzymającym pas: 22 przebiegi, 0 uderzeń. Sondy: scratchpad g1838-sondy.
 - Status: w naprawie; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
+- Poprawka gotowa (worktree agent-a3885e2a29ffeb940, testy), czeka na miejsce PR
 
 ### G-1859 Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sygnału
 - Ważność: S4 · Zasięg: auto graczki, kierunkowskazy (ADR-0134)
