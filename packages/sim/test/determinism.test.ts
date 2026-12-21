@@ -106,7 +106,9 @@ describe("determinism on the test floor", () => {
     // windows on): the floor's gunfire, reported to Tessen, leaves the flag up to the run's end (no patrol car on the
     // floor, nothing else moves); changed by hand on the user's consent of 17.12 to the hashes of the ADRs in progress;
     // with the flag never raised the run hashes to bc23334b, the golden of before.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"602de1b2"`);
+    // v69 (ADR-0125 4b1, a heavy blow, a kick and a dodge saved; the floor's baton has none of them) changes only the
+    // version, by hand on the user's consent of 17.12 to the hashes of the ADRs in progress; at v68 the run hashes to 602de1b2.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"72cff01b"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {

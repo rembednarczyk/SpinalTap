@@ -1,4 +1,19 @@
-import { type EntityId, MELEE_KNOCKDOWN, type MeleeProfile, type WeaponStats, applyDamage, knockbackScale, meleeReach, nextStrike, parryStunScale, resolveAttack, strikeAt, strikeZone } from "@seki/core";
+import {
+  type EntityId,
+  MELEE_KNOCKDOWN,
+  type MeleeMove,
+  type MeleeProfile,
+  type MeleeStrike,
+  type WeaponStats,
+  applyDamage,
+  knockbackScale,
+  meleeReach,
+  nextStrike,
+  parryStunScale,
+  resolveAttack,
+  strikeOf,
+  strikeZone,
+} from "@seki/core";
 import type { Entity, MeleeState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { meleeWeaponOf } from "../world/bare-fists";
@@ -16,6 +31,7 @@ import { strikeParked } from "./vandalism";
 const FIGHT_NOISE = 10;
 import { NPC_CRIT, alertNearbyGangers, defenderOf, guardAgainst, landedDamage, threaten, wearPlayerClothes } from "./combat-system";
 import { rollEvades } from "../world/roll";
+import { dodgeEvades } from "../world/sidestep";
 import { playerStatsOf } from "./player-control-system";
 
 /** A phase that ends within float noise of the step counts as over (0.3 s = 18 steps). */
@@ -26,6 +42,11 @@ const MAX_STRIKE_PITCH = 1;
 const STRIKE_DROP = 0.35;
 /** Where an NPC's swing lands, as a share of the target's height: the chest. */
 const NPC_STRIKE_HEIGHT = 0.7;
+/** Seconds the attack button is held from its press for the heavy blow (ADR-0125 4b1): through a jab, which leads into it. */
+export const HEAVY_HOLD = 0.3;
+
+/** Reach of `strike` with `weapon` (m): a kick's own, else the weapon's. */
+export const strikeRange = (weapon: WeaponStats, strike: MeleeStrike): number => strike.range ?? weapon.range;
 
 type Fighter = Entity & { melee: NonNullable<Entity["melee"]>; combatant: NonNullable<Entity["combatant"]> };
 
@@ -34,20 +55,26 @@ const toIdle = (f: Fighter): void => {
   m.phase = "idle";
   m.timer = 0;
   m.queued = false;
+  delete m.move;
+  delete m.hold;
 };
 
 /**
- * Starts swing `strike` of the fighter's combo, landing after `windup` seconds (the strike's
- * own for the player, the telegraphed `npcWindup` for NPCs). Drops the guard.
+ * Starts swing `strike` of the fighter's combo, or the profile's `move` (ADR-0125 4b1), landing
+ * after `windup` seconds (the strike's own for the player, the telegraphed `npcWindup` for NPCs).
+ * Drops the guard. A move counts as the combo's last strike (the event's index until stage 4b2).
  */
-export const startSwing = (ctx: SimContext, entityId: EntityId, m: MeleeState, profile: MeleeProfile, strike: number, windup: number): void => {
+export const startSwing = (ctx: SimContext, entityId: EntityId, m: MeleeState, profile: MeleeProfile, strike: number, windup: number, move?: MeleeMove): void => {
+  const index = move ? profile.combo.length - 1 : strike;
   m.phase = "windup";
   m.timer = windup;
-  m.strike = strike;
+  m.strike = index;
+  if (move) m.move = move;
+  else delete m.move;
   m.queued = false;
   m.guard = false;
   m.parry = 0;
-  ctx.bus.emit("MeleeSwing", { entityId, strike, windup, recovery: strikeAt(profile, strike).recovery });
+  ctx.bus.emit("MeleeSwing", { entityId, strike: index, windup, recovery: strikeOf(profile, index, move).recovery });
 };
 
 /** Knocks an entity off balance: a swing on its way, a guard or a reload is cut short. */
@@ -64,6 +91,7 @@ export const stagger = (ctx: SimContext, target: Entity, duration: number, cause
   m.combo = 0;
   m.guard = false;
   m.parry = 0;
+  delete m.move;
   if (target.combatant) target.combatant.reloading = 0;
   ctx.bus.emit("Staggered", { entityId: target.id, duration, cause });
 };
@@ -86,7 +114,8 @@ const strikeHeight = (f: Entity, target: Entity, distance: number): number => {
  * each other. Returns true when the swing was parried.
  */
 const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleeProfile): boolean => {
-  const strike = strikeAt(profile, f.melee.strike);
+  const strike = strikeOf(profile, f.melee.strike, f.melee.move);
+  const range = strikeRange(weapon, strike);
   const crit = f.player ? playerStatsOf(ctx.state.domain) : NPC_CRIT;
   // Might hits harder (ADR-0059): weapon damage and the implants' bonus alike.
   const might = f.player ? 1 + playerStatsOf(ctx.state.domain).meleeDamage : 1;
@@ -95,9 +124,9 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
   let hits = 0;
   let parried = false;
   for (const t of inCreationOrder(ctx.world.with("health", "body"))) {
-    // The start of a dodge roll (ADR-0126): the blow misses her.
-    if (t === f || t.health.current <= 0 || (!f.player && t.ai) || rollEvades(t)) continue;
-    const reach = meleeReach(facing, t.position.x, t.position.z, t.body.radius, weapon.range, profile.arc);
+    // The start of a dodge roll (ADR-0126) or a sidestep (ADR-0125 4b1): the blow misses her.
+    if (t === f || t.health.current <= 0 || (!f.player && t.ai) || rollEvades(t) || dodgeEvades(t)) continue;
+    const reach = meleeReach(facing, t.position.x, t.position.z, t.body.radius, range, profile.arc);
     if (!reach) continue;
     const chest = chestOf(t);
     if (!clearShot(ctx.world, eye, chest)) continue;
@@ -149,7 +178,7 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
     if (t.player) threaten(ctx, "damage", f.id);
   }
   // Her blow on a parked car smashes it (ADR-0116 stage 8d2).
-  if (f.player && !parried) strikeParked(ctx, eye, facing, weapon.range, profile.arc);
+  if (f.player && !parried) strikeParked(ctx, eye, facing, range, profile.arc);
   ctx.bus.emit("MeleeStrike", { entityId: f.id, strike: f.melee.strike, hits });
   alertNearbyGangers(ctx, chestOf(f), weapon.alertRadius, f);
   if (hits > 0) disturb(ctx, "fight", f.position, FIGHT_NOISE, f.id);
@@ -164,23 +193,44 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
 const npcGuard = (ctx: SimContext, f: Fighter, profile: MeleeProfile): void => {
   const m = f.melee;
   const p = ctx.world.with("player", "melee", "combatant").first;
-  const reach = p?.combatant.stats?.melee && f.body ? p.combatant.stats.range : 0;
+  const own = p?.combatant.stats;
+  // Her blow's own reach: a kick's is longer than a fist's (ADR-0125 4b1).
+  const reach = p && own?.melee && f.body ? strikeRange(own, strikeOf(own.melee, p.melee.strike, p.melee.move)) : 0;
   const aimed =
     !!p && p.melee.phase === "windup" && !!meleeReach({ x: p.position.x, z: p.position.z, yaw: p.yaw }, f.position.x, f.position.z, f.body?.radius ?? 0, reach, p.combatant.stats?.melee?.arc ?? 0);
   m.guard = aimed && m.phase === "idle" && m.stagger === 0 && profile.block.melee < 1;
   m.parry = 0;
 };
 
-/** The player's attack button: a swing from idle, the next one of the combo while it lasts. */
-const handlePlayer = (ctx: SimContext, f: Fighter, profile: MeleeProfile): void => {
+/**
+ * A blow she starts now is a kick (ADR-0125 4b1): in the air, or on the ground at a sprint (the
+ * posture's flag, not her speed: the run's pace grows with implants and memories, and a blow's
+ * shove adds to it).
+ */
+export const kicks = (f: Entity, profile: MeleeProfile): boolean => !!profile.kick && (f.fall !== undefined || !!f.posture?.sprinting);
+
+/**
+ * The player's attack button: a swing from idle, the next one of the combo while it lasts. With a
+ * heavy blow in the profile (the fists, ADR-0125 4b1) a press starts a swing and the button held
+ * HEAVY_HOLD from it brings the heavy blow; without, holding it repeats the combo (ADR-0019).
+ */
+const handlePlayer = (ctx: SimContext, f: Fighter, profile: MeleeProfile, pressed: boolean): void => {
   const m = f.melee;
   const c = f.combatant;
   if (m.phase !== "idle" || m.stagger > 0 || m.guard || c.holstered || c.drawing > 0) return;
-  if (!ctx.input.fire && !m.queued) return;
-  const strike = nextStrike(profile, m.strike, m.combo);
+  const heavy = !!profile.heavy && (m.hold ?? 0) >= HEAVY_HOLD;
+  if (!heavy && !(profile.heavy ? pressed : ctx.input.fire) && !m.queued) return;
   // From a blow the fists count as a melee weapon drawn, for FIST_COMBAT_TIME after the last one (ADR-0125 p. 3a).
   c.fistFight = FIST_COMBAT_TIME;
-  startSwing(ctx, f.id, m, profile, strike, strikeAt(profile, strike).windup);
+  if (heavy && profile.heavy) {
+    // The hold starts over: held on, the next heavy blow comes once this one is over.
+    m.hold = (m.hold ?? 0) - HEAVY_HOLD;
+    startSwing(ctx, f.id, m, profile, 0, profile.heavy.windup, "heavy");
+    return;
+  }
+  const move = kicks(f, profile) ? "kick" : undefined;
+  const strike = nextStrike(profile, m.strike, m.combo);
+  startSwing(ctx, f.id, m, profile, strike, strikeOf(profile, strike, move).windup, move);
 };
 
 /**
@@ -211,26 +261,31 @@ export const meleeSystem: System = {
         m.combo = 0;
         continue;
       }
+      // A new press of the attack button, and how long it is held (the heavy blow's, ADR-0125 4b1).
+      const pressed = !!f.player && ctx.input.fire && !((m.hold ?? 0) > 0);
+      if (f.player && profile.heavy) m.hold = ctx.input.fire ? (m.hold ?? 0) + dt : 0;
+      else delete m.hold;
       if (m.phase === "windup") {
         m.timer -= dt;
         if (m.timer <= TIME_EPSILON && !land(ctx, f, weapon, profile)) {
           m.phase = "recovery";
-          m.timer = strikeAt(profile, m.strike).recovery;
+          m.timer = strikeOf(profile, m.strike, m.move).recovery;
         }
       } else if (m.phase === "recovery") {
         m.timer -= dt;
-        // Holding the button through the recovery buffers the next swing.
-        if (f.player && ctx.input.fire) m.queued = true;
+        // The button pressed (held, without a heavy blow) in the recovery buffers the next swing.
+        if (f.player && (profile.heavy ? pressed : ctx.input.fire)) m.queued = true;
         if (m.timer <= TIME_EPSILON) {
           m.phase = "idle";
           m.timer = 0;
-          // The finisher closes the combo; anything earlier leaves a window for the next swing.
-          m.combo = m.strike < profile.combo.length - 1 ? profile.comboWindow : 0;
+          // The finisher, a heavy blow and a kick close the combo; anything earlier leaves a window for the next swing.
+          m.combo = !m.move && m.strike < profile.combo.length - 1 ? profile.comboWindow : 0;
+          delete m.move;
         }
       } else {
         m.combo = Math.max(0, m.combo - dt);
       }
-      if (f.player) handlePlayer(ctx, f, profile);
+      if (f.player) handlePlayer(ctx, f, profile, pressed);
       else if (weapon.id === "fists") npcGuard(ctx, f, profile);
     }
   },

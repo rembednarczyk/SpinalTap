@@ -30,6 +30,7 @@ import { restingLevel } from "./elevator-system";
 import { roomToStand } from "./movement-system";
 import { holdSeated } from "../world/cinema-seat";
 import { ROLL_DOWN_TIME, rollVelocity, stepRoll } from "../world/roll";
+import { dodgeVelocity, stepDodge } from "../world/sidestep";
 import { difficultyOf } from "../world/difficulty";
 
 export const PITCH_LIMIT = 1.25;
@@ -291,12 +292,14 @@ export const playerControlSystem: System = {
       const frozen = playerHeld(ctx);
       // A new crouch on the run is a dodge roll (ADR-0126): down fast and low all through it.
       const roll = stepRoll(ctx, p, frozen);
+      // The jump at a raised fist guard with the stick to a side is a sidestep (ADR-0125 4b1).
+      const dodge = stepDodge(ctx, p, frozen);
       // Let go under a ceiling too low to stand (the culvert, ADR-0082), the crouch holds.
       if (p.posture) updateCrouch(p.posture, roll || input.crouch || (p.posture.amount > 0 && !roomToStand(ctx.world, p)), frozen, ctx.dt, roll ? ROLL_DOWN_TIME : CROUCH_TIME);
       const ads = adsTimeScale(ctx.state.domain.progression.attributes) * perkAdsTimeScale(ctx.state.domain.progression.perks);
       updateAimAndGuard(p, input.aim, frozen, ctx.dt, { ads, parry: difficultyOf(ctx).parryWindow });
-      // No jump out of a roll: she is on her back half of it.
-      updateJump(ctx, p, frozen || roll);
+      // No jump out of a roll (she is on her back half of it) or a dodge (the press was the dodge).
+      updateJump(ctx, p, frozen || roll || dodge);
       const landingSlow = tickLanding(p, ctx.dt);
       if (frozen) {
         p.velocity = { x: 0, y: 0, z: 0 };
@@ -306,6 +309,7 @@ export const playerControlSystem: System = {
       p.pitch = clamp(p.pitch + input.lookPitch, -PITCH_LIMIT, PITCH_LIMIT);
       // The roll keeps its way and the clip's pace: the stick does not steer it.
       if (roll && p.roll) p.velocity = rollVelocity(p.roll, ctx.dt);
+      else if (dodge && p.dodge) p.velocity = dodgeVelocity(p.dodge, ctx.dt);
       else steer(p, wantedVelocity(p, input, stats, landingSlow, gaitOf(ctx)), ctx.dt);
     }
   },
