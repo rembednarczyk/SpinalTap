@@ -1,1 +1,1 @@
-Auta objeżdżają graczkę stojącą na pasie tylko po jezdni i gdy nikt nie nadjeżdża, inaczej czekają; trolejbusy trzymają dłuższy odstęp, dostawy jeżdżą najwyżej 20 km/h (G-1857, ADR-0133 P2b2).
+Auta objeżdżają graczkę stojącą na pasie tylko po jezdni i gdy nikt nie nadjeżdża, inaczej czekają; trolejbusy trzymają dłuższy odstęp, dostawy jeżdżą najwyżej 20 km/h, a auto nie pojawia się już tak blisko stojącego, że w niego wjeżdża (G-1857, ADR-0133 P2b2).
