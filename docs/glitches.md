@@ -4474,6 +4474,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Naprawa 19.12: built-sites.ts uznawał budowę z LoD1 za gotowy budynek; teraz budowa traci LoD1, gdy kondygnacje mapy nie mieszczą się pod LoD1 (levels × 2,6 m). w1248893204 10,1 → 19,7 m (4 kondygnacje), zmienia się 1 budynek w mieście. Nowa kontrola skanu site-under-nmpt; bazy -3 klucze. Dowód, mutacje 7/7, bramki ok (test:related po powtórce).
 - Kurator: zmienia się tylko w1248893204, skan 7908 → 7905. Bryła jednym pudłem 19,7 m; NMPT ma trzy poziomy dachu (pn. 2/3 y ok. 6, pas z 643-655 ok. -1, skrzydło pd. ok. -2,6): pn. 5,6 m pod NMPT, pd. 2-3 m nad, poniżej progu 6 m. OSM bez building:part — reszta celowa w T-425.
 - 21.12: scalenie main daje konflikty w index.json (generowany), bazie skanu height-vs-lod1 i topografia.md; trzeba przebudować mapę i przeliczyć bazę skanu (ciężki przebieg), scalenie przerwane; PR po wolnym slocie ciężkim
+- 21.12 main scalony (map:przelicz, scan:update; zmienia się tylko w1248893204), PR #1990
 
 ### G-1588 Radiowozy nie strzelają w pościgu przy 12 m/s
 - Ważność: S3 · Zasięg: pościg policji W-3, auto graczki szybciej niż ok. 10 m/s
