@@ -8,7 +8,7 @@ import { type LanePath, type LanePoint, lanePath, nearestLanePoint } from "../wo
 import { CHASE_CHORD, type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
 import { pullOver } from "../world/police-kerb";
 import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
-import { rowPlace } from "../world/police-row";
+import { oneCall, rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../world/police-patrol";
@@ -28,7 +28,7 @@ import { tessenHuntCars } from "../world/tessen-squad";
 import { SEPARATION, SIDE_SEPARATION, afterHerCar, backReach, crewToHer, wayFrom } from "../world/police-pursuit";
 import { forgetPit, stepPit } from "../world/police-pit";
 import { stepApproach } from "../world/police-pit-approach";
-import { blocking, forgetBlock, stepBlock, turnAcross } from "../world/police-block";
+import { blocking, forgetBlock, keepsCrew, stepBlock, turnAcross } from "../world/police-block";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -70,13 +70,14 @@ const PARKED: readonly PoliceStage[] = ["arrive", "dismount", "engage", "remount
  * there with less of its way to go (the lower id on a tie), whose place behind it is known before it stops, so the next
  * brakes for it in time (v1742c: it came on 4 m past its place, onto the crossing); on its way to a call, behind a car of
  * the traffic standing in the row's places (G-1776). The cars to one place park in a row in the order they come, the first
- * at the place, each next behind the last: none has to get by one parked. `driving` false: behind the parked ones only.
+ * at the place, each next behind the last: none has to get by one parked. One on another call (`oneCall`) only heading
+ * its way, as a car of the traffic (G-1778). `driving` false: behind the parked ones only.
  */
 const lineUp = (ctx: SimContext, u: PoliceUnit, driving = true): number => {
   const toGo = (o: PoliceUnit): number => o.path.length - o.along;
   const units = ctx.session.police.units
     .filter((o) => o !== u && (PARKED.includes(o.stage) || (driving && o.stage === "respond" && (toGo(o) < toGo(u) || (toGo(o) === toGo(u) && o.id < u.id)))))
-    .map((o) => spotOf(ctx, o));
+    .map((o) => ({ ...spotOf(ctx, o), yaw: oneCall(o.call, u.call) ? undefined : parkedOf(ctx, o).yaw }));
   const cars = u.stage === "respond" ? ctx.world.with("vehicle").entities.map((v) => ({ x: v.position.x, z: v.position.z, yaw: v.yaw, v: v.vehicle.v })) : [];
   return rowPlace(u.path, u.along, units, cars);
 };
@@ -404,7 +405,7 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   const parked = parkedOf(ctx, u);
   crewToHer(ctx, player, u, body);
   stepCrewActs(ctx, u, body, dt);
-  crewWalk(ctx, u, body, parked);
+  crewWalk(ctx, u, body, parked, keepsCrew(ctx.state.domain.flags, u));
   const aboard = u.stage !== "remount" || crewIn(ctx, u, body, parked, u.left <= -CREW_WAIT);
   if (u.left <= 0 && aboard) next(ctx, player, u, here);
 };

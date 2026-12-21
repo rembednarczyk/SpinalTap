@@ -32,6 +32,7 @@ import { type KerbRowStats, type KerbRuleContext, kerbBollards } from "./props-k
 import { type BollardRef, stringBollards, walkLegs } from "./props-rows.ts";
 import { Site, ownerOf } from "./props-site.ts";
 import { PropSolidIndex, clearSpot } from "./props-solid.ts";
+import { type ZoneStats, ZoneRule } from "./props-zones.ts";
 import { BASKET, BASKET_LAMPS, nearTraffic, placeStreetGroup } from "./props-streets.ts";
 import { type TreeSizing, furnitureTreeVariant } from "./tree-heights.ts";
 
@@ -113,6 +114,8 @@ export interface PropsStats {
   readonly perItem: Record<string, [number, number]>;
   /** The rule's rows along the kerbs (G-820), when it ran. */
   readonly kerbRows?: KerbRowStats;
+  /** The rule's pieces moved into their zone of the pavement, and gone with none (ADR-0094 stage 5). */
+  readonly zones: ZoneStats;
 }
 
 /** The groups of the rule's posts along the kerbs (G-820): with chains, and without (a narrow or steep pavement). */
@@ -536,6 +539,7 @@ export const placeProps = (
   const kept = new Map<StreetPropKind, SpatialHash<Pt>>();
   const solids = new PropSolidIndex();
   for (const f of fixed) solids.add(f);
+  const zones = new ZoneRule(site, plan);
   const perItem: Record<string, [number, number]> = {};
   for (const item of plan.items) if (propOf(item.kind)) perItem[item.id] = [item.count ?? 0, 0];
   // The plan's bollards (not the drinking fountains drawn as one), to string into rows.
@@ -624,8 +628,11 @@ export const placeProps = (
     // A lantern stepped aside from a solid keeps off the boards too.
     const clearOfBoards = (q: Pt) => !lantern || !boardBehind(boards, q, site.heightAt(q), site.awayFromWall(q));
     const steps = stepsRule(site, x.prop, surface, x.p);
-    const fits = (q: Pt) => steps.ground(q) && site.chunkAt(q) === chunk && (room === undefined || offWall(site, q, room) === q) && clearOfBoards(q);
-    const item = clearSpot(solids, { prop: x.prop, x: r1(x.p.x), y: 0, z: r1(x.p.z), yaw: r2(facingOf(site, x)), variant }, fits, steps.move(x.p));
+    const fits = (q: Pt) => steps.ground(q) && site.chunkAt(q) === chunk && (room === undefined || offWall(site, q, room) === q) && clearOfBoards(q) && zones.fits(x, q);
+    // A rule's piece in the walking way moves across the pavement into its zone, or goes (ADR-0094 stage 5, `intoZone`).
+    const start = zones.start(x, fits);
+    if (!start) continue;
+    const item = clearSpot(solids, { prop: x.prop, x: r1(start.x), y: 0, z: r1(start.z), yaw: r2(facingOf(site, { ...x, p: start })), variant }, fits, start === x.p && steps.move(x.p));
     // A piece from an OSM node that may not wander off it (a hydrant on its water main).
     const reach = MAX_MOVE[x.prop];
     // A lamp stepped aside onto a flight of steps (G-203) goes, as one with no room; so does a shrub with none off it (G-1055).
@@ -646,7 +653,7 @@ export const placeProps = (
     const from = x.from ?? "";
     perItem[from] = [perItem[from]?.[0] ?? 0, (perItem[from]?.[1] ?? 0) + 1];
   }
-  const stats = { perKind, perDistrict, skipped, outside, inBuilding, offRoad: moved, onRoad, merged, crowded, offBoard, onBoard, perItem };
+  const stats = { perKind, perDistrict, skipped, outside, inBuilding, offRoad: moved, onRoad, merged, crowded, offBoard, onBoard, perItem, zones: zones.stats };
   let out: PropsOut | null = null;
   return { byChunk, finish: () => (out ??= finishProps(site, plan, chunks, byChunk, bollards, stats, kerbRule)) };
 };
@@ -676,6 +683,6 @@ const finishProps = (
   for (const [id, list] of table) byChunk.set(id, list.filter((i): i is StreetPropItem => i !== undefined));
   const mapped: Record<string, string> = {};
   for (const item of plan.items) if (MAPPED[item.kind]) mapped[item.kind] = MAPPED[item.kind]!.prop;
-  const { skipped, outside, inBuilding, offRoad, onRoad, merged, crowded, offBoard, onBoard } = stats;
-  return { byChunk, stats: { perKind, perDistrict, skipped, mapped, outside, inBuilding, offRoad, onRoad, merged, crowded, offBoard, onBoard, perItem, ...(rows ? { kerbRows: rows } : {}) } };
+  const { skipped, outside, inBuilding, offRoad, onRoad, merged, crowded, offBoard, onBoard, zones } = stats;
+  return { byChunk, stats: { perKind, perDistrict, skipped, mapped, outside, inBuilding, offRoad, onRoad, merged, crowded, offBoard, onBoard, perItem, zones, ...(rows ? { kerbRows: rows } : {}) } };
 };
