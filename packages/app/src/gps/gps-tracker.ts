@@ -1,6 +1,7 @@
 import type { ClockPort } from "@seki/core";
-import type { MapRouteGoal, MapRouteVm } from "@seki/ui";
-import { type GpsRoute, type RouteSteps, WAIT, routeSteps } from "./route";
+import type { MapRouteGoal, MapRouteMetroVm, MapRouteVm } from "@seki/ui";
+import { type GpsLegs, gpsRouteSteps } from "./metro-route";
+import { type RouteSteps, WAIT } from "./route";
 import type { WalkGrid } from "./walk-grid";
 import { cityWalkGrid } from "./walk-pages";
 
@@ -8,6 +9,8 @@ import { cityWalkGrid } from "./walk-pages";
  * The GPS route as the HUD shows it (ADR-0106): searched again only when the goal moves or the
  * player strays off it, as car navigation re-routes, and cut each frame to what is left from the
  * player on. Returns the previous object while nothing visible changed, so the store stays quiet.
+ * A route with a metro ride (stage 2, `metro-route.ts`) is cut and watched only on its walk to the station: the walk
+ * from the station got off at stays whole, and a player off the walk has it searched again, to another station maybe.
  *
  * With a clock the search runs in a slice of each frame (ADR-0115 B3: Time Slicing, the Update
  * Method of Nystrom's "Game Programming Patterns", as the engine's `LanePlanner` plans the drones'
@@ -72,20 +75,24 @@ const nearestSegment = (pts: readonly number[], p: Point): { seg: number; dist: 
   return best;
 };
 
-/** The route from the player on: their snapped spot, then the corners after the segment they walk. */
-const remaining = (route: GpsRoute, p: Point, to: MapRouteGoal): MapRouteVm => {
+/** The route's metro ride as the HUD shows it (ADR-0106 stage 2), made once per route so a frame's route keeps it. */
+const metroVm = (route: GpsLegs): MapRouteMetroVm | undefined => route.metro && { from: route.metro.board.name, to: route.metro.alight.name, then: route.metro.then };
+
+/** The route from the player on: their snapped spot, then the corners after the segment they walk (to the station, with a ride). */
+const remaining = (route: GpsLegs, p: Point, to: MapRouteGoal, metro: MapRouteMetroVm | undefined): MapRouteVm => {
   const { seg } = nearestSegment(route.points, p);
   const points = [snap(p.x, PLAYER_SNAP), snap(p.z, PLAYER_SNAP), ...route.points.slice(2 * (seg + 1))];
   let length = 0;
   for (let k = 2; k + 1 < points.length; k += 2) length += Math.hypot((points[k] as number) - (points[k - 2] as number), (points[k + 1] as number) - (points[k - 1] as number));
-  return { points, length: snap(length, 10), to };
+  if (!metro) return { points, length: snap(length, 10), to };
+  return { points, length: snap(length + (route.metro?.thenLength ?? 0), 10), to, metro };
 };
 
-const sameRoute = (a: MapRouteVm | null, b: MapRouteVm): boolean => a !== null && a.to === b.to && a.length === b.length && a.points.length === b.points.length && a.points.every((v, i) => v === b.points[i]);
+const sameRoute = (a: MapRouteVm | null, b: MapRouteVm): boolean => a !== null && a.to === b.to && a.metro === b.metro && a.length === b.length && a.points.length === b.points.length && a.points.every((v, i) => v === b.points[i]);
 
 /** A search under way: its steps, where it starts and the goal it leads to. */
 interface Job {
-  readonly steps: RouteSteps<GpsRoute | null>;
+  readonly steps: RouteSteps<GpsLegs | null>;
   readonly from: Point;
   readonly to: MapRouteGoal;
   /** The grid it searches: the one whose pages' holds it lets go of once it ends. */
@@ -97,7 +104,9 @@ export type GpsTracker = ((player: Point | null, goal: GpsGoal | null, work?: bo
 
 /** A tracker over `grid` (Lublin's, built on the first route, by default), its searches in slices of `clock`'s frames when given one. */
 export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: ClockPort | null = null): GpsTracker => {
-  let route: GpsRoute | null = null;
+  let route: GpsLegs | null = null;
+  /** The shown route's metro ride, the same object while the route is. */
+  let routeMetro: MapRouteMetroVm | undefined;
   let routeTo: MapRouteGoal | null = null;
   /** Where the shown route was searched from: inside a building it starts at the nearest open cell, metres off. */
   let routeFrom: Point | null = null;
@@ -116,6 +125,7 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
     drop();
     if (searched) grid().release?.();
     route = null;
+    routeMetro = undefined;
     routeTo = null;
     routeFrom = null;
     goalKey = null;
@@ -128,10 +138,10 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
     searched = true;
     searchedFrom = { x: from.x, z: from.z };
     const g = grid();
-    job = { steps: routeSteps(g, from, goal), from: searchedFrom, to: goal.to, grid: g };
+    job = { steps: gpsRouteSteps(g, from, goal), from: searchedFrom, to: goal.to, grid: g };
   };
   /** The player keeps to the route: on it, or still where it was searched from. */
-  const keepsTo = (r: GpsRoute, from: Point, p: Point) => nearestSegment(r.points, p).dist <= OFF_ROUTE || Math.hypot(p.x - from.x, p.z - from.z) <= OFF_ROUTE;
+  const keepsTo = (r: GpsLegs, from: Point, p: Point) => nearestSegment(r.points, p).dist <= OFF_ROUTE || Math.hypot(p.x - from.x, p.z - from.z) <= OFF_ROUTE;
   /** Runs the search under way for this frame's slice (to its end without a clock); the route once it ends. */
   const advance = (work: boolean) => {
     if (clock && !work) return;
@@ -144,6 +154,7 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
       const s = job.steps.next();
       if (s.done) {
         route = s.value;
+        routeMetro = route ? metroVm(route) : undefined;
         routeTo = job.to;
         routeFrom = job.from;
         // The search ended: what the pages still waiting hold is no search's under way (its own pages are painted or failed).
@@ -173,7 +184,7 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
       shown = null;
       return null;
     }
-    const next = remaining(route, player, routeTo);
+    const next = remaining(route, player, routeTo, routeMetro);
     if (!sameRoute(shown, next)) shown = next;
     return shown;
   };
