@@ -31,6 +31,13 @@ const oncoming = TRAFFIC_ROUTES[back]!;
 /** Where she stands along the lane (m): its straight stretch. */
 const AT = 200;
 
+/**
+ * Lubartowska's straight stretch (60–100 m along its lane): the carriageway's edge 2.699 m right of the lane's middle all
+ * the way (to a millimetre), so where the way round on her right reaches the kerb is read to a few centimetres.
+ */
+const LUBARTOWSKA = TRAFFIC_ROWS.findIndex((r) => r.id === "Lubartowska#podzamcze-0-0.0:0>Lubartowska#podzamcze-0-1.8:f");
+const EDGE = 2.699;
+
 const vehicles = (sim: Simulation): V[] => [...sim.world].filter((e): e is V => e.vehicle !== undefined);
 
 let made: Simulation | null = null;
@@ -52,10 +59,12 @@ const put = (v: V, r: number, s: number, speed: number): void => {
 };
 
 /** A car 40 m behind her at 8 m/s, the player `AT` m along the lane `across` m right of its middle; `keep` holds who stays. */
-const scene = (across: number) => {
+/** A car 40 m behind her at 8 m/s on lane `r`, the player `at` m along it `across` m right of its middle (or as far as the car's size puts her). */
+const scene = (across: number | ((f: V) => number), r = route, at = AT) => {
   const sim = street();
-  const her = lanePose(lane, AT, across);
-  teleportPlayer(sim, ground(her.x, her.z), her.yaw + Math.PI);
+  const on = TRAFFIC_ROUTES[r]!;
+  const near = lanePose(on, at, 9);
+  teleportPlayer(sim, ground(near.x, near.z), near.yaw + Math.PI);
   let found: V[] = [];
   for (let i = 0; i < 30 / SIM_DT && found.length < 2; i++) {
     sim.step();
@@ -63,7 +72,9 @@ const scene = (across: number) => {
   }
   const [f, other] = found;
   expect(other, "two cars of the street to drive").toBeDefined();
-  put(f!, route, AT - 40, 8);
+  put(f!, r, at - 40, 8);
+  const her = lanePose(on, at, typeof across === "number" ? across : across(f!));
+  teleportPlayer(sim, ground(her.x, her.z), her.yaw + Math.PI);
   const keep = new Set<V>([f!]);
   const step = (): void => {
     sim.step();
@@ -140,5 +151,34 @@ describe("going round the player only where the carriageway has room and nobody 
     expect(outWith).toBeLessThan(-(f.vehicle.half.l + other.vehicle.half.l));
     expect(aside).toBeLessThan(-(width + PASS_ROOM - 0.3) + 0.1);
     expect(f.vehicle.s).toBeGreaterThan(AT);
+  });
+
+  // Her left of its middle so far that round her on her right, leaving her 1 m, its outer side keeps 5 cm less than `KERB`
+  // short of the kerb: it leaves her `PASS_LEAST` instead. With the kerb's room at 0.1 m it left her 1 m; with the least room
+  // at 0.25 m it went by her at that.
+  it("where 1 m round her leaves it short of the kerb's room by 5 cm it leaves her half a metre, on the carriageway", () => {
+    const at = 80;
+    const lane80 = TRAFFIC_ROUTES[LUBARTOWSKA]!;
+    for (let s = at - 12; s <= at + 12; s += 0.5) {
+      const [inside, outside] = [lanePose(lane80, s, EDGE - 0.005), lanePose(lane80, s, EDGE + 0.005)];
+      expect(onRoad(inside.x, inside.z) && !onRoad(outside.x, outside.z), `the edge at ${s} m`).toBe(true);
+    }
+    const across = (f: V) => EDGE + 0.05 - KERB - 2 * f.vehicle.half.w - BODY - PASS_ROOM;
+    const { sim, f, step } = scene(across, LUBARTOWSKA, at);
+    const r = sim.player()!.body!.radius;
+    const room: number[] = [];
+    let off = 0;
+    for (let i = 0; i < 15 / SIM_DT; i++) {
+      step();
+      off = Math.max(off, offRoad(f));
+      const p = sim.player()!.position;
+      const [tx, tz] = [Math.sin(f.yaw), Math.cos(f.yaw)];
+      const [dx, dz] = [p.x - f.position.x, p.z - f.position.z];
+      if (Math.abs(dx * tx + dz * tz) < f.vehicle.half.l + r) room.push(Math.abs(dx * tz - dz * tx) - f.vehicle.half.w - r);
+    }
+    expect(room.length, "it went past her").toBeGreaterThan(0);
+    expect(Math.min(...room)).toBeGreaterThan(PASS_LEAST - 0.1);
+    expect(Math.max(...room)).toBeLessThan(PASS_LEAST + BODY - r + 0.1);
+    expect(off).toBe(0);
   });
 });
