@@ -43,12 +43,10 @@ export interface WreckRules {
   readonly passAfter: number;
 }
 
-/** The traffic's numbers going round the player (`roundPlayer`): a wreck's, her body's half width, the furthest aside and the least room (m). */
+/** The traffic's numbers going round the player (`roundPlayer`): a wreck's, her body's half width and the furthest aside (m). */
 export interface PlayerRules extends WreckRules {
   readonly body: number;
   readonly most: number;
-  /** The least room it leaves her where `room` does not fit on the carriageway (m). */
-  readonly least: number;
 }
 
 /** A vehicle of the traffic past its wreck's worth of damage (ADR-0130 §3). */
@@ -56,6 +54,13 @@ export const isWreck = (st: Pick<VehicleState, "damage">): boolean => st.damage 
 
 /** Heading within this (its cosine) of the wreck's, it is behind it, not crossing its way (`MERGE_COS`): reckoning. */
 const SAME_WAY = 0.7;
+/**
+ * The least room it leaves the player going round her where `PlayerRules.room` (1 m) does not fit on the carriageway (m,
+ * G-1857): art. 24 ust. 2 PoRD asks one walker only for "a safe gap"; half a metre, creeping by her (`creepBy`), rule of the
+ * game (the room before ADR-0133 P2b; waiting instead held 3 Maja's lane behind her 58 vehicle-seconds a minute, 40 before
+ * the junctions).
+ */
+const PASS_LEAST = 0.5;
 /** Once this far aside towards one side (m), it goes round on that side without asking again (art. 22 ust. 1 PoRD, rule of the game for the number). */
 const COMMITTED = 0.3;
 /** The furthest aside it goes round a wreck (m): into the next lane, a lane being 2.75–3.5 m wide (art. 23 ust. 1 pkt 2 PoRD, rule of the game). */
@@ -128,7 +133,7 @@ const roundTarget = (self: Vehicle, wreck: Vehicle, pose: Pose, at: { fwd: numbe
  * `pose` (G-1857), no further than `rules.most`. Down Alchemia's ramp and on P-1 (`room`, `ownWayRoom`) as far as its walls
  * let it, leaving her `rules.room`. On the street on the carriageway only, its outer side short of the kerb (art. 23 ust. 1
  * pkt 2 PoRD, as round a wreck), leaving her `rules.room` (1 m, art. 24 ust. 2 PoRD by analogy) where that fits, else
- * `rules.least`: on the side of her it is on, else on her other side; once stepped to a side, on along it without asking
+ * `PASS_LEAST`: on the side of her it is on, else on her other side; once stepped to a side, on along it without asking
  * again; before that only where nobody comes along the way round, as round a wreck. Else 0, and it waits in its lane.
  */
 export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, live: ReadonlyMap<EntityId, Vehicle>, rules: PlayerRules, room: readonly [number, number] | null): number => {
@@ -141,13 +146,13 @@ export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, 
   const end = endOf(self, { fwd: placeOf(her, pose).fwd, long: rules.body }, rules);
   // On a side: its 1 m where it is on the carriageway, else half a metre, else none (one the furthest aside leaves short of her too).
   const onSide = (side: number): number | null => {
-    for (const gap of [rules.room, rules.least]) {
+    for (const gap of [rules.room, PASS_LEAST]) {
       const t = most(round(side, gap));
-      if (Math.abs(t - lat) >= st.half.w + rules.body + rules.least - 1e-9 && onCarriageway(self, pose, end, t - st.aside)) return t;
+      if (Math.abs(t - lat) >= st.half.w + rules.body + PASS_LEAST - 1e-9 && onCarriageway(self, pose, end, t - st.aside)) return t;
     }
     return null;
   };
-  if (Math.abs(st.aside) > COMMITTED) return onSide(Math.sign(st.aside)) ?? most(round(Math.sign(st.aside), rules.least));
+  if (Math.abs(st.aside) > COMMITTED) return onSide(Math.sign(st.aside)) ?? most(round(Math.sign(st.aside), PASS_LEAST));
   for (const side of [away, -away]) {
     const t = onSide(side);
     if (t !== null && othersClear(self, null, pose, end, t - st.aside, live, rules)) return t;

@@ -21,6 +21,13 @@ export const CITY_LIMIT = 50 / 3.6;
  */
 export const LIVING_LIMIT = 20 / 3.6;
 
+/**
+ * The fastest a vehicle goes by the player closer than 1 m going round her (m/s, G-1857), `gap` m before it is level with her
+ * and braking at `brake` m/s² to be at 20 km/h there: art. 3 ust. 1 PoRD asks for care and art. 24 ust. 2 for a safe gap,
+ * neither with a number; a home zone's limit (art. 20 ust. 2) by analogy, a rule of the game (ADR-0133 P2b2).
+ */
+export const creepBy = (gap: number, brake: number): number => Math.sqrt(LIVING_LIMIT * LIVING_LIMIT + 2 * brake * Math.max(0, gap));
+
 /** The speed limit of a lane of `use` (m/s): a delivery lane's a home zone's, any other's the town's (art. 20 PoRD). */
 export const laneLimit = (use: RouteUse): number => (use === "deliveries" ? LIVING_LIMIT : CITY_LIMIT);
 

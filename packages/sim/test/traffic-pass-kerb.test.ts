@@ -17,13 +17,15 @@ import { teleportPlayer } from "./helpers";
 
 type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
-/** Rules of `traffic-system.ts` and `traffic-wrecks.ts` the way round is read against. */
+/** Rules of `traffic-system.ts`, `traffic-wrecks.ts` and `traffic-headway.ts` the way round is read against. */
 const PASS_ROOM = 1;
 const PASS_LEAST = 0.5;
 const BODY = 0.38;
 const KERB = 0.2;
 const MAX_ASIDE = 2.8;
 const ROUND_MAX = 3.5;
+/** A home zone's 20 km/h (m/s): how fast it goes by her closer than `PASS_ROOM` (`creepBy`, `traffic-headway.ts`). */
+const CREEP = 20 / 3.6;
 
 const SEED = 1;
 const route = TRAFFIC_ROWS.findIndex((r) => r.id === "Radziwiłłowska#krakowskie-0-1.2:f");
@@ -60,7 +62,6 @@ const put = (v: V, r: number, s: number, speed: number): void => {
   v.yaw = v.prevYaw = p.yaw;
 };
 
-/** A car 40 m behind her at 8 m/s, the player `AT` m along the lane `across` m right of its middle; `keep` holds who stays. */
 /** A car 40 m behind her at 8 m/s on lane `r`, the player `at` m along it `across` m right of its middle (or as far as the car's size puts her). */
 const scene = (across: number | ((f: V) => number), r = route, at = AT) => {
   const sim = street();
@@ -244,5 +245,46 @@ describe("going round the player only where the carriageway has room and nobody 
     expect(sim.world.has(other), "the wreck in her sight stands").toBe(true);
     expect(left).toBeGreaterThan(-ROUND_MAX);
     expect(f.vehicle.s).toBeLessThan(AT);
+  });
+  // Already going round her at 8 m/s, 6 m behind level with her, `room` m off her right side (1 m does not fit before the kerb
+  // with her as in the test above, 0.5 m does; 0.6 m further left of the lane's middle it does): its speed level with her.
+  const creeping = (room: number, further: number) => {
+    const at = 80;
+    const lane80 = TRAFFIC_ROUTES[LUBARTOWSKA]!;
+    const across = (f: V) => EDGE + 0.05 - KERB - 2 * f.vehicle.half.w - BODY - PASS_ROOM - further;
+    const { sim, f, step } = scene(across, LUBARTOWSKA, at);
+    const her = across(f);
+    const aside = her + f.vehicle.half.w + BODY + room;
+    const s = at - 2 * f.vehicle.half.l - 6;
+    put(f, LUBARTOWSKA, s, 8);
+    const p = lanePose(lane80, s, aside);
+    f.position = f.prevPosition = { x: p.x, y: f.position.y, z: p.z };
+    Object.assign(f.vehicle, { aside, blocked: 10 });
+    const level: number[] = [];
+    let least = Infinity; // the room it leaves her level with her (m)
+    for (let i = 0; i < 4 / SIM_DT; i++) {
+      step();
+      const q = sim.player()!.position;
+      const fwd = (q.x - f.position.x) * Math.sin(f.yaw) + (q.z - f.position.z) * Math.cos(f.yaw);
+      if (Math.abs(fwd) >= f.vehicle.half.l) continue;
+      level.push(f.vehicle.v);
+      least = Math.min(least, f.vehicle.aside - her - f.vehicle.half.w - BODY);
+    }
+    expect(level.length, "it came level with her").toBeGreaterThan(0);
+    return { level, least };
+  };
+
+  // G-1857 after the night's review: half a metre round her it went by at the lane's pace; under 1 m now at 20 km/h.
+  it("going round her 0.6 m off she gets, it goes by her at 20 km/h", () => {
+    const { level, least } = creeping(0.6, 0);
+    expect(least).toBeLessThan(PASS_ROOM - 0.1);
+    expect(Math.max(...level)).toBeLessThan(CREEP + 0.05);
+    expect(Math.min(...level)).toBeGreaterThan(CREEP - 0.3);
+  });
+
+  it("going round her 1.1 m off (1 m where it has room) it goes by her at its pace", () => {
+    const { level, least } = creeping(1.1, 0.6);
+    expect(least).toBeGreaterThan(PASS_ROOM - 0.02);
+    expect(Math.min(...level)).toBeGreaterThan(CREEP + 1);
   });
 });

@@ -7,7 +7,7 @@ import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import { giveWayToSirens } from "./traffic-siren";
-import { hurryCap, safeSpeed, stopWay } from "./traffic-headway";
+import { creepBy, hurryCap, safeSpeed, stopWay } from "./traffic-headway";
 import { CIVIL, driverOf, reactionOf } from "../world/driver-profile";
 import { nextBend, trafficSignal } from "./traffic-signal";
 import { type Ahead, type WreckRules, isWreck, roundPlayer, wreckBefore, wreckInWay } from "./traffic-wrecks";
@@ -66,12 +66,6 @@ const PASS_AFTER = 2.5;
  * wreck, a standing obstacle, a rule of the game by the same measure: ADR-0133 stage P2b).
  */
 const PASS_ROOM = 1;
-/**
- * The least room it leaves the player going round her where `PASS_ROOM` does not fit on the carriageway (m, G-1857): art. 24
- * ust. 2 PoRD asks one walker only for "a safe gap"; half a metre creeping by from a stop, rule of the game (the room before
- * ADR-0133 P2b; waiting instead held 3 Maja's lane behind her 58 vehicle-seconds a minute, 40 before the junctions).
- */
-const PASS_LEAST = 0.5;
 /** Furthest a vehicle steps aside to pass the player, and how fast (m, m/s): rule of the game, about a lane's width. */
 const MAX_ASIDE = 2.8;
 const ASIDE_RATE = 1.2;
@@ -140,7 +134,7 @@ const vehicleEntity = (ctx: SimContext, plan: VehiclePlan, id: EntityId, s: numb
 /** The traffic's numbers a wreck on its lane is read by (ADR-0130 §3, `traffic-wrecks.ts`). */
 const WRECK_RULES: WreckRules = { brake: BRAKE, follow: FOLLOW_GAP, margin: SIDE_MARGIN, room: PASS_ROOM, passAfter: PASS_AFTER };
 /** And going round the player on the street, no further aside than `MAX_ASIDE` (G-1857, `roundPlayer`). */
-const PLAYER_RULES = { ...WRECK_RULES, body: BODY, most: MAX_ASIDE, least: PASS_LEAST };
+const PLAYER_RULES = { ...WRECK_RULES, body: BODY, most: MAX_ASIDE };
 
 /** Margin round a crossing vehicle's body the one giving way keeps (m): rule of the game (art. 25 ust. 1 PoRD, no number). */
 const CROSS_MARGIN = 0.5;
@@ -351,6 +345,8 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     // Beside its way it is read within its reach as before ADR-0133 P2a, not its reaction's way on (G-1850): there it held a
     // vehicle off the middle of its lane for that much longer, the player still far ahead of it.
     if (b.player && fwd <= reach && Math.abs(lat) < st.half.w + BODY + PASS_ROOM + SIDE_MARGIN) out.beside = lat;
+    // Going round her closer than `PASS_ROOM` (down to `PASS_LEAST` by the kerb) it creeps by her (`creepBy`, G-1857).
+    if (passing && b.player && Math.abs(lat) < st.half.w + BODY + PASS_ROOM - 0.01) out.allowed = Math.min(out.allowed, creepBy(fwd - st.half.l - BODY, BRAKE));
     // Passing the player, the vehicle goes by close.
     if (Math.abs(lat) > st.half.w + BODY + (passing && b.player ? 0.1 : SIDE_MARGIN)) continue;
     // Standing for its stopping way and its reaction's way (art. 19 ust. 2 pkt 3, art. 26 ust. 1 PoRD; ADR-0133 point 3).

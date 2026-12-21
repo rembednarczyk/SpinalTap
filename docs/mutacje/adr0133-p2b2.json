@@ -111,7 +111,7 @@
     },
     {
       "nazwa": "PASS_LEAST ×0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
       "tekst": "const PASS_LEAST = 0.5;",
       "zamiana": "const PASS_LEAST = 0.25;",
       "testy": [
@@ -122,7 +122,7 @@
     },
     {
       "nazwa": "PASS_LEAST ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
       "tekst": "const PASS_LEAST = 0.5;",
       "zamiana": "const PASS_LEAST = 1.5;",
       "testy": [
@@ -373,6 +373,51 @@
       "zamiana": "export const BOLD_SHARE = 1;",
       "testy": [
         "packages/sim/test/traffic-driver-profile.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg pełzania ×0,5 (0,5 m)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "st.half.w + BODY + PASS_ROOM - 0.01) out.allowed",
+      "zamiana": "st.half.w + BODY + 0.5 * PASS_ROOM - 0.01) out.allowed",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg pełzania ×3 (3 m)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "st.half.w + BODY + PASS_ROOM - 0.01) out.allowed",
+      "zamiana": "st.half.w + BODY + 3 * PASS_ROOM - 0.01) out.allowed",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pełzanie wyłączone",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "    if (passing && b.player && Math.abs(lat) < st.half.w",
+      "zamiana": "    if (false && passing && b.player && Math.abs(lat) < st.half.w",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "prędkość pełzania ×0,5 (10 km/h)",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "Math.sqrt(LIVING_LIMIT * LIVING_LIMIT + ",
+      "zamiana": "Math.sqrt(0.5 * LIVING_LIMIT * 0.5 * LIVING_LIMIT + ",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "prędkość pełzania ×3 (60 km/h)",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "Math.sqrt(LIVING_LIMIT * LIVING_LIMIT + ",
+      "zamiana": "Math.sqrt(3 * LIVING_LIMIT * 3 * LIVING_LIMIT + ",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
       ]
     }
   ]
