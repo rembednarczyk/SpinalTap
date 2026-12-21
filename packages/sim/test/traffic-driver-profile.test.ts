@@ -91,6 +91,11 @@ describe("the drivers of the street's traffic (ADR-0133 point 5, questions 2 and
     }
   });
 
+  // Decision 20.12 (night mode): stage P2b2 goes without bold drivers, their 10% waits for P2b3 (ADR-0133).
+  it("no car's driver is drawn bold until stage P2b3", () => {
+    for (const row of cars.slice(0, 50)) for (let i = 0; i < 20; i++) expect(driverOf(SEED, row.id, "cars", i, false)).toBe(CIVIL);
+  });
+
   it("a vehicle of the street drives with the driver drawn for it", () => {
     const sim = street();
     beside(sim, 300);
