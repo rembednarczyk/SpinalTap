@@ -50,3 +50,12 @@ Plan:
 4. Bez zapisu (etap 3), schemat zapisu bez zmian. Wydajność: trasa w obrębie wyspy jak przed; trasa z przesiadką to dwa krótkie wyszukiwania zamiast jednego długiego.
 
 Decyzje bez użytkownika (rekomendacja): stacja wsiadania najbliższa graczowi w linii prostej, nie najkrótsza łączna droga (cztery stacje, trzy na głównej wyspie; łączny koszt wymagałby wyszukiwania do każdej). Cel w metrze (peron) nie występuje: znacznik na mapie stawia się na powierzchni, a cel we wnętrzu stacji kończy się na najbliższej wolnej komórce przy pawilonie.
+
+## Wykonanie (etap 2, 21.12)
+
+- `app/src/gps/metro-route.ts` (`gpsRouteSteps`): obszary końców z siatki; ten sam albo nieznany (0) daje `routeSteps` etapu 1 bez zmian, różne dają wejście stacji na wyspie gracza najbliższe graczowi, wejście innej stacji na wyspie celu najbliższe celowi i dwa wyszukiwania. Nieznana wyspa celu (siatka bez obszarów importu) nie zgaduje stacji.
+- `gps-tracker.ts`: trasa z przejazdem jest przycinana i pilnowana tylko na odcinku do stacji, długość w HUD to suma obu odcinków, `MapRouteVm.metro` jest tym samym obiektem przez całą trasę.
+- UI (`gps-layer.tsx`, minimapa, mapa): kółka M na obu stacjach, przerywany odcinek od stacji docelowej, „metro → Nabrzeże Bystrzycy” pod odległością na minimapie i pełny opis przesiadki w tytule (klucze `map.route.metro`, `map.route.metro.short`).
+- Z Rynku: na nabrzeże 229 m pieszo przez Bramę Krakowską (wejście B, Alchemia), do hali W-3 223 m; przed zmianą trasy nie było.
+- Pomiar zapytania (mediana z 11 po pierwszym, komputer, strony już pomalowane): klinika → Rynek 2,9 → 3,2 ms, klinika → Dworzec 9,6 → 9,8 ms, Rynek → Plac Litewski 5,7 → 5,8 ms, nabrzeże → W-3 0,2 → 0,2 ms; Rynek → W-3 0 ms (brak trasy) → 0,8 ms, klinika → nabrzeże 0 → 0,5 ms. Pierwsze zapytanie maluje strony jak każde (Rynek → W-3 624 ms w testach bez zegara; w grze w plasterkach klatki). Bez nowej budowy siatki.
+- Testy: `packages/app/test/gps-metro.test.ts`, `packages/ui/test/gps-map.test.tsx`; mutacje `docs/mutacje/0106-e2.json`.
