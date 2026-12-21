@@ -5493,13 +5493,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-1826 Złoty hash nie obejmuje zderzeń aut z fizyką ani PIT
-- Ważność: S3 · Zasięg: determinizm
-- Opis: determinism.test nie ma aut na podłodze, więc collideCars (car-pair.ts) i PIT (police-pit.ts) nie wpływają na złoty hash; regresja determinizmu w tych ścieżkach przejdzie niezauważona. Znalezisko weryfikatora PIT (ADR-0116 6e, 20.12).
-- Status: w PR #1975 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Dotyczy kodu z PR #1952 (ADR-0116 6e).
-
 ### G-1828 Fazy PIT liczone bez worldTimeScale
 - Ważność: S4 · Zasięg: PIT
 - Opis: police-pit.ts liczy fazy (0,6 s skrętu, 20 s odstępu) jako tick razy dt bez worldTimeScale; w zwolnionym czasie fazy trwają inaczej niż reszta świata. Znalezisko weryfikatora PIT (20.12).
