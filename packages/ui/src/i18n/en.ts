@@ -130,6 +130,8 @@ export const en = {
   "control.toggleCamera": "FPP / TPP view",
   "control.swapShoulder": "Swap shoulder (TPP)",
   "control.horn": "Horn (car)",
+  "control.signalLeft": "Left indicator (car)",
+  "control.signalRight": "Right indicator (car)",
   // Settings.
   "settings.heading": "Settings",
   "settings.tab.general": "General",

@@ -47,6 +47,8 @@ function fixture(): Fx {
   atrapa(stub);
   writeFileSync(join(stub, "pr.json"), JSON.stringify({ head: { sha: SHA } }));
   const env = {
+    // The locale of the CI runner (C.UTF-8): gawk there rejects byte ranges in UTF-8, mawk does not.
+    LC_ALL: "C.UTF-8",
     PATH: `${join(stub, "bin")}:${process.env.PATH ?? ""}`,
     GH_STUB: stub,
     ORKIESTRACJA_REPO: "wlasciciel/repo",
@@ -112,6 +114,20 @@ describe("ci-wait.sh", () => {
     expect(calls(fx).filter((c) => c.ep.endsWith("/logs")).map((c) => c.ep)).toEqual([
       "repos/wlasciciel/repo/actions/jobs/11/logs",
       "repos/wlasciciel/repo/actions/jobs/12/logs",
+    ]);
+  });
+
+  it("shortens the lines over the time limit of the job „Unit test time” to file, test and time", () => {
+    const fx = fixture();
+    checks(fx, runsOf(["Unit test time", "completed", "failure", 13]));
+    // A sample of the job's log of 19.12 (job 155950147628).
+    write(join(fx.stub, "logs-13.txt"), readFileSync(join(HERE, "dane", "unit-test-time.txt"), "utf8"));
+    const r = ci(fx, ["42"]);
+    expect(r.status).toBe(3);
+    expect(r.stdout.split("\n").slice(1)).toEqual([
+      "  Unit test time: packages/sim/test/traffic-bodies-bend.test.ts > by Mełgiewska and Aleja Andersa, seed 1: no two hold each other up (G-1578): 20.4 s (100% z 20.0 s)",
+      "  Unit test time: packages/sim/test/traffic-bodies-bend.test.ts > by Mełgiewska and Aleja Andersa, seed 5: no two hold each other up (G-1578): 19.2 s (96% z 20.0 s)",
+      "",
     ]);
   });
 

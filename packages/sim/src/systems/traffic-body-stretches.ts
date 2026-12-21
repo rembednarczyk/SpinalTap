@@ -11,12 +11,12 @@ import { pointOn } from "../content/traffic-lane";
  * their bodies against each other only on those stretches: at a bend, down a narrow street.
  */
 
-/** Samples along a route (m), and how far before and past a bend one is taken. */
+/** Samples along a route (m), and how far before and past a bend one is taken: reckoning, no driver's rule. */
 const SAMPLE = 0.5;
 const PAST_BEND = 0.01;
-/** Room the bodies leave each other (m), as the vehicles read them. */
+/** Room the bodies leave each other (m), as the vehicles read them (`traffic-bodies.ts`, rule of the game). */
 const GAP = 0.1;
-/** Grid cell the samples are sorted into (m). */
+/** Grid cell the samples are sorted into (m): reckoning. */
 const CELL = 8;
 
 type Sample = { readonly s: number; readonly x: number; readonly z: number; readonly fx: number; readonly fz: number };
@@ -68,13 +68,13 @@ const samples = (route: number) => {
 
 const reach = (p: Sample, h: { w: number; l: number }, ux: number, uz: number): number => h.l * Math.abs(p.fx * ux + p.fz * uz) + h.w * Math.abs(p.fz * ux - p.fx * uz);
 
+/** Do the two bodies overlap along the unit axis (ux, uz)? */
+const along = (p: Sample, hp: { w: number; l: number }, q: Sample, hq: { w: number; l: number }, ux: number, uz: number): boolean =>
+  Math.abs((q.x - p.x) * ux + (q.z - p.z) * uz) < reach(p, hp, ux, uz) + reach(q, hq, ux, uz);
+
+/** Do the two bodies overlap along every axis of both? Written out, no array of axes a pair: read for every pair of samples near each other (G-1651). */
 const meet = (p: Sample, hp: { w: number; l: number }, q: Sample, hq: { w: number; l: number }): boolean =>
-  [
-    [p.fx, p.fz],
-    [p.fz, -p.fx],
-    [q.fx, q.fz],
-    [q.fz, -q.fx],
-  ].every(([ux, uz]) => Math.abs((q.x - p.x) * ux! + (q.z - p.z) * uz!) < reach(p, hp, ux!, uz!) + reach(q, hq, ux!, uz!));
+  along(p, hp, q, hq, p.fx, p.fz) && along(p, hp, q, hq, p.fz, -p.fx) && along(p, hp, q, hq, q.fx, q.fz) && along(p, hp, q, hq, q.fz, -q.fx);
 
 /** Sorted arc lengths of route `a` at which a body of it meets one of route `b` somewhere, and of `b` likewise. */
 const stretchesOf = new Map<string, { readonly a: readonly number[]; readonly b: readonly number[] }>();

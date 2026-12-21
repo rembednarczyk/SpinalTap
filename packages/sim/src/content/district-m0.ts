@@ -1,7 +1,7 @@
 import type { ContractSiteId, Vec3 } from "@seki/core";
 import { M0_TARGET_KEY, M0_TARGET_TAG } from "@seki/core";
 import { KANAL_CONTRACT_SITE_SPAWNS } from "./district-kanal";
-import { type RoofStash, TARG_CONTRACT_SITE_FACING, TARG_CONTRACT_SITE_SPAWNS } from "./alchemia/market";
+import { type RoofStash, TARG_CONTRACT_SITE_FACING, TARG_CONTRACT_SITE_LOOKS, TARG_CONTRACT_SITE_SPAWNS } from "./alchemia/market";
 import { CAR_WASH_PROPS } from "./district-car-wash";
 import { KOI_BACK_PROPS, KOI_KITCHEN_VENT } from "./koi-back";
 import { BAY_DRAIN, COURIER_SPOT } from "./car-wash-detail";
@@ -122,7 +122,7 @@ export const DISTRICT_M0_PROPS: readonly StaticProp[] = lazyArray(() => [
   ...wreckNight(),
 ]);
 
-/** The bay's drain on its wet floor (`rd-cw-bay`), which lies on the drawn paving over the ground (G-1490, G-1494). */
+/** The bay's drain on its wet floor (`rd-cw-bay`), which lies on the drawn paving over the ground (G-1490, G-1494, G-1517). */
 const bayDrain = (): Vec3 => {
   const [x, z] = [CAR_WASH_PLACE.x + BAY_DRAIN.x, CAR_WASH_PLACE.z + BAY_DRAIN.z];
   return lazyHeight(x, z, () => surfaceY(x, z));
@@ -158,10 +158,14 @@ export const CONTRACT_SITE_SPAWNS: Readonly<Record<ContractSiteId, readonly Vec3
   ...W3_CONTRACT_SITE_SPAWNS,
   ...KANAL_CONTRACT_SITE_SPAWNS,
   east_lot: [on(EAST_LOT, 10.5, -15.5), on(EAST_LOT, 13.5, -8.5), on(EAST_LOT, 16, -14), on(EAST_LOT, 9.5, -9)],
-  koi_back: [on(KOI_BACK, 3, 12), on(KOI_BACK, -3, 14.5), on(KOI_BACK, 5, 17), on(KOI_BACK, -1, 10)],
+  // In the yard's south half, over 25 m from Kaito at the bar's counter (ADR-0110 §1): 6 m further south they stood
+  // 19.4-24.6 m off him; now the scooter by the yard's middle is the loud way's cover, 16 m off them (§4, G-1014).
+  koi_back: [on(KOI_BACK, 3, 6), on(KOI_BACK, -3, 3.5), on(KOI_BACK, 5, 1), on(KOI_BACK, -1, -1)],
   // On the yard's level ground (G-754's pad, old z up to 39): two of them stood on the footway past its edge before.
   car_wash: [courierAt(), on(CAR_WASH_PLACE, -2.5, 38.4), on(CAR_WASH_PLACE, 6.6, 38), on(CAR_WASH_PLACE, -4.6, 33)],
-  south_gate: [on(WRECK, -4, -33), on(WRECK, 4.5, -34.5), on(WRECK, -1, -35), on(WRECK, 6.5, -33.5)],
+  // On the square's edge west of the wreck, where the deptak ends (ADR-0110 §4): the wreck is the loud way's cover, 15-16 m
+  // off them, the deptak behind their backs the quiet one. They stood round the wreck before, no cover 15 m off (G-1014).
+  south_gate: [on(WRECK, -11, -34), on(WRECK, -15, -32.5), on(WRECK, -13.5, -28), on(WRECK, -10, -27.5)],
 };
 
 /** Points of the contract variations (ADR-0034) of Kaito's sites, by the same groups. */
@@ -180,18 +184,23 @@ export const KRAKOWSKIE_SITE_POINTS = {
 export const CONTRACT_SITE_FACING: Readonly<Partial<Record<ContractSiteId, Vec3>>> = {
   ...TARG_CONTRACT_SITE_FACING,
   east_lot: on(EAST_LOT, 0, -12),
-  koi_back: on(KOI_BACK, 0, 0),
+  // South, into the yard and to its ways out, their backs to the bar; west, over the square, their backs to the deptak.
+  koi_back: on(KOI_BACK, 0, -13),
   car_wash: on(CAR_WASH_PLACE, 0, 30),
-  south_gate: on(WRECK, 0, -20),
+  south_gate: on(WRECK, -50, -30),
 };
 
+/** The point each guard of a crew looks at, by its spawn point, where they look each their own way (`TARG_CONTRACT_SITE_LOOKS`). */
+export const CONTRACT_SITE_LOOKS: Readonly<Partial<Record<ContractSiteId, readonly Vec3[]>>> = TARG_CONTRACT_SITE_LOOKS;
+
 /**
- * Yaw of a contract ganger spawned at `position` on `site`: towards the site's facing point, or,
+ * Yaw of a contract ganger spawned at `position` on `site`: towards its own look point, else the site's facing point, or,
  * for a site without one, towards the middle of its spawn points (the crew faces each other).
  */
 export const contractSpawnYaw = (site: ContractSiteId, position: Vec3): number => {
   const points = CONTRACT_SITE_SPAWNS[site];
-  const centre = CONTRACT_SITE_FACING[site] ?? {
+  const own = CONTRACT_SITE_LOOKS[site]?.[points.findIndex((p) => p.x === position.x && p.z === position.z)];
+  const centre = own ?? CONTRACT_SITE_FACING[site] ?? {
     x: points.reduce((sum, p) => sum + p.x, 0) / Math.max(1, points.length),
     y: 0,
     z: points.reduce((sum, p) => sum + p.z, 0) / Math.max(1, points.length),

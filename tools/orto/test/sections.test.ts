@@ -273,8 +273,11 @@ describe("the cell report's sections on stare-miasto-1-0", () => {
     expect(Math.abs(s.footprints.pairs.medianOffset - 0.1)).toBeLessThan(0.05);
     // The opening by 1 m trims the yards' edges: 7 yards within 10% of 2500 m².
     // 6 yards of 2183 m² since Podwale (ADR-0114, 17.12), with w66293125 on the seam x 760 drawn in podwale-0-0.
+    // 1923 m² since the yards' driveways stopped being kerbs (G-1724, 20.12): their paving and lawns are laid
+    // on the orthophoto's paving and green (35 m² in the yard by the driveway w179262671, 25 m² of lawn by
+    // w231832080), and that yard's bare rest splits into a frontage of 193 m² (54% on walls) and a yard of 54 m².
     expect(s.bare.classes.yard.count).toBe(6);
-    expect(Math.abs(s.bare.classes.yard.m2 - 2183)).toBeLessThan(220);
+    expect(Math.abs(s.bare.classes.yard.m2 - 1923)).toBeLessThan(220);
     expect(s.absent.standing).toEqual([]);
   });
 

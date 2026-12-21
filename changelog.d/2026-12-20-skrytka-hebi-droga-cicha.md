@@ -1,0 +1,1 @@
+Skrytka Hebi w schronie: strażnicy patrzą w głąb pokoju, więc do skrzyni da się podejść w kucki włazem albo od bramy bez alarmu; czujki blokady przy zleceniach Hany nie stoją już na widoku od jej wózka (G-1014).

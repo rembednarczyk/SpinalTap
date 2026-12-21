@@ -1,0 +1,22 @@
+{
+  "opis": "G-1578: test reguły nadwozia ruchu poprzecznego i strażnika heldAtCrossing na dwóch pojazdach postawionych ręcznie (traffic-bodies-bend)",
+  "testy": [
+    "packages/sim/test/traffic-bodies-bend.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bez strażnika heldAtCrossing",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "      if (out.allowed === allowed) giveWayToBody(self, o, reach, out, false, reachOf(o), () => heldAtCrossing(o, self));",
+      "zamiana": "      if (out.allowed === allowed) giveWayToBody(self, o, reach, out, false, reachOf(o), () => false);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez reguły nadwozia ruchu poprzecznego",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "      if (out.allowed === allowed) giveWayToBody(self, o, reach, out, false, reachOf(o), () => heldAtCrossing(o, self));",
+      "zamiana": "      // bez reguły G-1578",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

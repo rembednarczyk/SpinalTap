@@ -63,7 +63,7 @@ def genzo():
     it, a coil of net with its floats, a folded chair, a carton of cigarettes on the box (1.6 x 2.4 x 0.8)."""
     m = Model('rd-w3-genzo')
     for k, x in enumerate((-0.6, -0.45)):
-        m.tube((x, 0.0, 0.3), (x + 0.1, 2.35, 0.03), 0.009, 'dark', seg=6)
+        m.leg((x, 0.0, 0.3), (x + 0.1, 2.35, 0.03), 0.009, 'dark', seg=6)
         m.tube((x + 0.005, 0.35, 0.27), (x + 0.02, 0.6, 0.25), 0.02, 'metal', seg=8)
     m.box(-0.2, 0.3, 0.0, 0.35, 0.05, 0.4, 'trim-light', bevel=0.02)
     m.box(-0.2, 0.3, 0.33, 0.38, 0.05, 0.4, 'fabric-teal', bevel=0.01)
@@ -78,7 +78,7 @@ def genzo():
         m.lathe(0.65 + 0.2 * math.cos(a), 0.45 + 0.16 * math.sin(a), [(0.0, 0.0), (0.04, 0.01), (0.04, 0.05), (0.0, 0.06)], 'neon-red', seg=8, y0=0.06)
     m.obox((0.85, 0.42, 0.08), (1, 0, 0), (0, 0.98, 0.2), (0.2, 0.42, 0.02), 'fabric-teal')
     for s in (-1, 1):
-        m.tube((0.85 + s * 0.18, 0.0, 0.16), (0.85 + s * 0.18, 0.85, 0.0), 0.01, 'metal', seg=5)
+        m.leg((0.85 + s * 0.18, 0.0, 0.16), (0.85 + s * 0.18, 0.85, 0.0), 0.01, 'metal', seg=5)
     return m
 
 

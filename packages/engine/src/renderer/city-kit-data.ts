@@ -42,6 +42,12 @@ export interface KitModel {
   readonly closeUp?: string;
   /** A hover's light bar's lamps (ADR-0116): [first vertex, vertex count] of its red and its cyan half, flashed in turn. */
   readonly beacon?: { readonly red: readonly [number, number]; readonly cyan: readonly [number, number] };
+  /** A car's reversing lamps (ADR-0134 stage 2, the bake's role `reverse`): [first vertex, vertex count], lit only backwards. */
+  readonly reverse?: readonly [number, number];
+  /** A close-up's panes together (ADR-0131 stage 3a, the bake's `glass`): [first index, index count] of its index buffer. */
+  readonly glass?: readonly [number, number];
+  /** Each vertex's glass tint (`_TINT`, 0.25 ahead of the B-pillar, 0.65 behind it), 0 off the panes; with `glass`. */
+  readonly tint?: Float32Array;
   /** A drone's fans' rotors (`kit-rotors.ts`): the parts the engine spins. */
   readonly rotors?: readonly KitRotor[];
 }
@@ -68,9 +74,29 @@ const num = (v: unknown, fallback = 0): number => (typeof v === "number" && Numb
 
 const COMPONENTS: Readonly<Record<string, number>> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 
-/** Reads one accessor as floats (normalized integers scaled to [-1, 1] or [0, 1]). */
+/** Reads one accessor as floats (normalized integers scaled to [-1, 1] or [0, 1]); a sparse one over zeros too. */
 const readAccessor = (json: Json, bin: DataView, index: number): Float32Array => {
   const a = obj(arr(json.accessors)[index]);
+  return a.bufferView === undefined ? readSparse(json, bin, a) : readView(json, bin, a);
+};
+
+/** A sparse accessor with no view of its own (a close-up's glass tint, `_TINT`, ADR-0131 stage 3a): zeros but its values. */
+const readSparse = (json: Json, bin: DataView, a: Json): Float32Array => {
+  const n = COMPONENTS[String(a.type)] ?? 1;
+  const out = new Float32Array(num(a.count) * n);
+  const s = obj(a.sparse);
+  const count = num(s.count);
+  if (count === 0) return out;
+  const at = readView(json, bin, { ...obj(s.indices), count, type: "SCALAR" });
+  const values = readView(json, bin, { ...obj(s.values), componentType: a.componentType, normalized: a.normalized, count, type: a.type });
+  at.forEach((v, i) => {
+    for (let c = 0; c < n; c++) out[v * n + c] = values[i * n + c] ?? 0;
+  });
+  return out;
+};
+
+/** The accessor `a`'s floats out of its view. */
+const readView = (json: Json, bin: DataView, a: Json): Float32Array => {
   const view = obj(arr(json.bufferViews)[num(a.bufferView)]);
   const n = COMPONENTS[String(a.type)] ?? 1;
   const count = num(a.count);
@@ -162,6 +188,8 @@ export const parseCityKit = (bytes: ArrayBuffer): CityKitData => {
       ...doorOf(ex.door),
       ...doorRightOf(ex.doorRight),
       ...beaconOf(ex.beacon),
+      ...reverseOf(ex.reverse),
+      ...glassOf(ex.glass, attrs._TINT === undefined ? undefined : readAccessor(json, bin, num(attrs._TINT))),
       ...rotorsOf(ex.rotors),
     });
   }
@@ -187,6 +215,18 @@ const doorOf = (raw: unknown): { door?: readonly [number, number]; doorLined?: b
 const doorRightOf = (raw: unknown): { doorRight?: readonly [number, number] } => {
   const d = doorOf(raw).door;
   return d ? { doorRight: d } : {};
+};
+
+/** A car's reversing lamps from its extras ({first, count}), or nothing. */
+const reverseOf = (raw: unknown): { reverse?: readonly [number, number] } => {
+  const d = doorOf(raw).door;
+  return d ? { reverse: d } : {};
+};
+
+/** A close-up's panes ({first, count} of its indices) and its vertices' tint, or nothing (neither without the other). */
+const glassOf = (raw: unknown, tint: Float32Array | undefined): { glass?: readonly [number, number]; tint?: Float32Array } => {
+  const g = doorOf(raw).door;
+  return g && tint ? { glass: g, tint } : {};
 };
 
 /** A hover's light bar's lamps from its extras ({red: {first, count}, cyan: {first, count}}), or nothing. */

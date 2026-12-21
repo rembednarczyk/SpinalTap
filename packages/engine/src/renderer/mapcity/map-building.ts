@@ -4,6 +4,7 @@ import { SPAN_MAX } from "./canyon-plan";
 import type { MapBuilding, WorldPassage } from "./facade-frame";
 import { type MappedCanopy, bellTowersAt, canopyAt, towerAt, wallAt } from "./landmarks/match";
 import { type P2, boundsOf, centroid, pointInRing } from "./polygon";
+import { gameNeonPlates } from "./wall-plates";
 
 /** A building view of the map city, with its clean ring in world metres. */
 export interface BuildingSource {
@@ -60,6 +61,7 @@ export const mapBuilding = (id: EntityId, e: BuildingSource, heightAt: (x: numbe
   const base = e.at.y;
   const towers = bellTowersAt(e.at.x, e.at.z, v.outline.length);
   const quiet = remembranceNear(e.ring);
+  const plates = gameNeonPlates(e.ring);
   const plinth = v.soffit !== undefined ? 0 : Math.min(Math.max(v.plinth ?? 0, 0), v.height - 2);
   const canopy = v.soffit !== undefined ? canopyAt(e.at.x, e.at.z, v.outline.length) : null;
   // A roof on posts is a thin slab (G-063); a footbridge or a lifted part keeps a storey's metre at least.
@@ -92,6 +94,7 @@ export const mapBuilding = (id: EntityId, e: BuildingSource, heightAt: (x: numbe
     ...(v.vertical?.shopfronts ? { shopfronts: true as const } : {}),
     ...(v.venues?.length ? { venues: v.venues.map((u) => ({ x: u.at.x + e.at.x, z: u.at.z + e.at.z, name: u.name, color: u.color })) } : {}),
     ...(quiet.length > 0 ? { remembrance: quiet } : {}),
+    ...(plates.length > 0 ? { plates } : {}),
     ...(v.vertical?.landmarks?.length ? { landmarks: v.vertical.landmarks.map((l) => ({ ring: l.outline.map((p) => ({ x: p.x + e.at.x, z: p.z + e.at.z })), top: l.top + e.at.y })) } : {}),
   };
 };

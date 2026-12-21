@@ -1,11 +1,11 @@
-import { type CarWheelPose, type EntityId, bodySpec, vehicleSpec } from "@seki/core";
-import type { Entity } from "../components";
+import { CRASH_SPEC, type CarWheelPose, type EntityId, type Vec3, type VehicleModel, bodySpec, crashShares, vehicleSpec } from "@seki/core";
+import type { Entity, VehicleState } from "../components";
 import type { SimContext } from "../context";
 import { driveHeightAt, driveHighestIn, lowestDriveHeightAt, overWater, ownFloorAt } from "../drive-surface";
 import type { GroundField } from "../ground";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, outlineOverlaps, pushCircleOut } from "../solids";
-import { type V3, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
+import { type V3, add, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
 import { DRIVE_OVER, restOf, roofOf } from "./body";
 import { driveModeOf } from "./drive-mode";
 import { setDown } from "./righting";
@@ -74,7 +74,7 @@ export const sideGap = (car: CarState, at: { readonly x: number; readonly z: num
 };
 
 /** Circles along the body (its half width each) standing in for its box against the solids. */
-const bodyCircles = (car: CarState): { at: V3; r: number }[] => {
+export const bodyCircles = (car: CarState): { at: V3; r: number }[] => {
   const s = bodySpec(car.model);
   const r = s.half.x;
   const n = Math.max(2, Math.ceil((s.half.z * 2) / (r * 1.6)));
@@ -161,7 +161,7 @@ const wallBy = (ctx: SimContext, x: number, z: number, floor: number, height: nu
  * G-1210), its parking anchor goes along: left in the wall, it drew the car back in at every step (set
  * down through a murek, 0.9 m in and out each step for good). A braked car's anchor stays, as before.
  */
-const pushAside = (car: CarState, d: V3): void => {
+export const pushAside = (car: CarState, d: V3): void => {
   car.pos = v3(car.pos.x + d.x, car.pos.y, car.pos.z + d.z);
   if (car.hold && setDown(car)) car.hold = v3(car.hold.x + d.x, car.hold.y, car.hold.z + d.z);
 };
@@ -200,13 +200,33 @@ export const collideSolids = (ctx: SimContext, car: CarState): number => {
   return -into;
 };
 
+/** A vehicle's body in a crash (ADR-0130 §2): its own, a sedan's if it shows none. */
+const bodyOf = (v: Entity): VehicleModel => (v.view?.kind === "vehicle" ? v.view.model : "sedan");
+
+/**
+ * The hardest hit of the car on the street's vehicles in a step: the closing speed (m/s), whom, the car's share (J), and
+ * the vehicle's own share and state (ADR-0130 §3: it takes its damage in the step's crash, its driving the next step).
+ */
+export interface TrafficHit {
+  readonly speed: number;
+  readonly other: EntityId | null;
+  readonly energy: number;
+  readonly theirs: number;
+  /** The car's own speed into the vehicle along the contact (m/s): the closing speed less the vehicle's (ADR-0130 §6, a vehicle driving into her is no deed of hers). */
+  readonly own: number;
+  readonly vehicle: { readonly st: VehicleState; readonly model: VehicleModel; readonly at: Vec3 } | null;
+}
+
 /**
  * The body against the street's vehicles (kinematic: they stop before anyone in their way, ADR-0050):
  * each of the body's circles kept out of their footprint grown by its radius, the car moved by the
- * deepest push; the speed into them lost.
+ * deepest push; the speed into them is relative to theirs (their `v` along their heading). The hit is
+ * shared by the two bodies' masses in a crash (ADR-0130 §1, stage 2): the car takes its share of the
+ * energy and its change of speed, v · mB / (mA + mB) with a wall's bounce; the vehicle keeps its speed
+ * (kinematic) and takes its share as damage (stage 3, `struckVehicle`).
  */
-export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): { speed: number; other: EntityId | null } => {
-  let hit = { speed: 0, other: null as EntityId | null };
+export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): TrafficHit => {
+  let hit: TrafficHit = { speed: 0, other: null, energy: 0, theirs: 0, own: 0, vehicle: null };
   const circles = bodyCircles(car);
   for (const v of ctx.world.with("vehicle")) {
     if (v.id === self || Math.abs(car.pos.y - v.position.y) > 3) continue;
@@ -228,10 +248,20 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
     }
     if (!best) continue;
     pushAside(car, scale(best.n, best.depth));
-    const into = dot(car.vel, best.n);
+    // The vehicle's speed along the push: below zero, away from her.
+    const theirs = st.v * dot(v3(tx, 0, tz), best.n);
+    const into = dot(car.vel, best.n) - theirs;
     if (into < 0) {
-      car.vel = sub(car.vel, scale(best.n, into * (1 + BOUNCE)));
-      if (-into > hit.speed) hit = { speed: -into, other: v.id };
+      // Her car's change of speed by the masses (the user's decision of 18.12), with a wall's bounce: an equal car
+      // head on leaves her about still, as it did against the vehicle standing (an infinite mass bounces as a wall).
+      const share = crashShares(CRASH_SPEC[car.model].mass, CRASH_SPEC[bodyOf(v)].mass, -into);
+      car.vel = add(car.vel, scale(best.n, share.dvA * (1 + BOUNCE)));
+      // The bodies part (G-1656): a vehicle standing or driving away from her takes no change of speed (kinematic,
+      // ADR-0050), so she leaves it at a wall's bounce off it at least, not following it into its back on her
+      // wheels' spin; one coming at her pushes her on as before (its share waits for stage 3).
+      const part = theirs - BOUNCE * into - dot(car.vel, best.n);
+      if (theirs <= 0 && part > 0) car.vel = add(car.vel, scale(best.n, part));
+      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a, theirs: share.b, own: -into - theirs, vehicle: { st, model: bodyOf(v), at: v.position } };
     }
   }
   return hit;

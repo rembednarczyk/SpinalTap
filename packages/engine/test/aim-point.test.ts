@@ -84,6 +84,47 @@ describe.each([["heroine"], [null]] as const)("the gun points at the aim point: 
   });
 });
 
+describe.each([["heroine"], [null]] as const)("standing aimed, the idle's sway leaves the gun on the point: %s (G-1610)", (who) => {
+  let c: Cast;
+  beforeAll(async () => {
+    c = await cast(who);
+  }, 60_000);
+
+  /** Degrees off the point 10 m ahead over the second of 2 s standing aimed, the mean and the most; with the body clips as the views lay them, or the rig alone. */
+  const offStanding = (hurt: number, clips: boolean): [number, number] => {
+    c.rig.hurt = hurt;
+    const point = new Vector3(0, 1.5, 10);
+    let [sum, most, n] = [0, 0, 0];
+    for (let i = 0; i < 60; i++) {
+      aimShot(c.rig, { x: 0, y: 1.5, z: 0 }, point);
+      updateAimTurn(c.rig);
+      animateRig(c.rig, 0, 1 / 30, 0, { aim: 1 });
+      if (clips) {
+        poseLegsFromClips(c.rig, { x: 0, z: 0 }, 0, 1 / 30, 0);
+        poseBodyFromClips(c.rig, 0, 1 / 30, 0);
+      }
+      c.models.update(1 / 30, i / 30);
+      c.loadouts.update(c.rig);
+      if (i < 30) continue;
+      const off = offTarget(c, point);
+      [sum, most, n] = [sum + off, Math.max(most, off), n + 1];
+    }
+    return [sum / n, most];
+  };
+
+  it.each(["pistol", "rifle"] as const)("%s: the idle and the hurt stance turn the gun no further off than the rig alone holds it", async (kind: Kind) => {
+    await arm(c, kind);
+    // The rig alone 0.3-1° off (the barrel beside the right shoulder the aim is reckoned from).
+    const [bare] = offStanding(0, false);
+    for (const hurt of [0, 1]) {
+      // Before: 3.4-4.3° off unhurt, 3.6-4.8° hurt, nearly all of it the idle's torso held aside.
+      const [mean, most] = offStanding(hurt, true);
+      expect(mean - bare, `hurt ${hurt}`).toBeLessThan(0.3);
+      expect(most - bare, `hurt ${hurt}, at most`).toBeLessThan(0.5);
+    }
+  }, 60_000);
+});
+
 describe("hurt, the gun still points at the aim point (G-1594, G-1608)", () => {
   let c: Cast;
   beforeAll(async () => {
@@ -123,7 +164,7 @@ describe("hurt, the gun still points at the aim point (G-1594, G-1608)", () => {
 
   it.each(["pistol", "rifle"] as const)("%s: aimed on the move and standing, the hurt torso does not lower the gun", async (kind: Kind) => {
     await arm(c, kind);
-    // Standing, the unhurt idle's sway holds it 3.6-4.1° off: hurt, no further off than that.
+    // Standing, the unhurt idle holds it 0.5-0.8° off (3.6-4.1° before G-1610): hurt, no further off than that.
     const [still] = offMoving(0, 0);
     for (const hurt of [0.57, 1]) {
       // Before: 20-23° off on the move, 30° at most; standing 12-26°.

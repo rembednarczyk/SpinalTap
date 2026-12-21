@@ -112,7 +112,8 @@ export const CharacterScreen = () => {
       } else if (TURN[e.code] !== undefined && tab !== null) {
         e.preventDefault();
         show(turnedTab(tab, TURN[e.code] as number));
-      } else if (e.code === "Escape" && tab !== null) {
+      } else if (e.code === "Escape" && tab !== null && !e.defaultPrevented) {
+        // A sheet over the tab (the quantity to drop, the mods) took Escape first: it closes, not the screen.
         e.preventDefault();
         close();
       }

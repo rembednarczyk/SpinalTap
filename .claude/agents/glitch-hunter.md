@@ -39,5 +39,5 @@ Szukasz glitchy w jednym obszarze, który wskazał orkiestrator, i zgłaszasz je
 - Nie zmieniaj kodu poza plikami `zz-*` i zrzutami w katalogu tymczasowym.
 - Katalog tymczasowy (scratchpad) jest wspólny dla wszystkich agentów sesji. Pliki w nim nazywaj z prefiksem swojego zadania, np. `g018-pomiar.ts`, a nie `probe.ts`, bo inny agent nadpisze Ci plik. Nie usuwaj cudzych plików.
 
-## Raport (najwyżej 2,5 tys. znaków; szczegóły i dowody do pliku `<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 1,5 tys. znaków; szczegóły i dowody do pliku `<zadanie>-raport.md` w scratchpadzie)
 Lista zgłoszeń w szablonie z `glitch-triage` (tytuł, gdzie, ile, dowód, proponowana ważność, przypuszczalna przyczyna i pakiet). Na końcu jedno zdanie o tym, co obejrzałeś bez wyników, żeby orkiestrator zaktualizował mapę pokrycia.

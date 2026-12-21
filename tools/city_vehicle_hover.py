@@ -25,6 +25,7 @@ import numpy as np
 from PIL import Image
 from city_ccby import flat_normals, weld
 from city_kit_gltf import png_bytes, read_model, scene_triangles, write_glb
+from city_vehicle_glass import with_glass
 from city_kit_palette import GRID, SWATCHES, palette_images, swatch_uv
 from city_vehicle_accents import leds, split
 from city_vehicle_cabin import cabin
@@ -311,7 +312,8 @@ def build_hover(folder, out_dir):
     bar = light_bar(F)
     credit = T.MERC[0] if is_ccby(T.MERC[0]) else None
     albedo, palette_glow = palette_images()
-    hi, hi_extras = _close_up(F, N, uv, part, bar, credit)
+    # Its panes together and their tint (ADR-0131 stage 3a).
+    hi, hi_extras = with_glass(*_close_up(F, N, uv, part, bar, credit))
     color, glow = skin(tex)
     color = darkened(color, F, uv, ~np.isin(part, FLAT), _ao_texels(color))
     dst = os.path.join(out_dir, f'{KEY}-hi.glb')

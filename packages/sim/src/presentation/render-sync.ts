@@ -108,11 +108,12 @@ export class RenderSync {
    * `takedown`: the grab under way (ADR-0075); the player and its target get its phase in `grab`.
    * Only the picture reads it: nothing here feeds back into the simulation. `rider`: the player off
    * the street on a metro ride, already on the destination's platform (ADR-0034): the scenery's
-   * rings go there while the ride lasts, so the arrival finds them in (#1349).
+   * rings go there while the ride lasts, so the arrival finds them in (#1349). `parkedDamage`: the session's
+   * damage of the parked cars by place (`street.parkedDamage`, ADR-0130 §4), drawn as their smoke (stage 7).
    */
-  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null): void {
+  sync(world: World<Entity>, alpha: number, streamedOut?: ReadonlySet<EntityId>, domain?: DomainState, takedown?: GrabView | null, rider?: Entity | null, parkedDamage?: ReadonlyMap<string, number>): void {
     const player = world.with("player").first?.position ?? null;
-    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags);
+    this.scenery.sync(player ?? rider?.position ?? null, domain?.flags, parkedDamage);
     const seen = new Set<EntityId>();
     const phase = takedown ? grabPhaseOf(takedown) : null;
     for (const e of world.with("view")) {
@@ -127,6 +128,8 @@ export class RenderSync {
         yaw: e.velocity ? lerpAngle(e.prevYaw, e.yaw, alpha) : e.yaw,
         pitch: e.pitch,
         speed: e.velocity ? Math.hypot(e.velocity.x, e.velocity.z) : 0,
+        // A street car's speed in its own time (G-1773): its `velocity` is the move it is seen to make, slowed or hurried.
+        ...(e.vehicle ? { ownSpeed: e.vehicle.v } : {}),
         ...(e.posture ? { crouch: e.posture.prevAmount + (e.posture.amount - e.posture.prevAmount) * alpha } : {}),
         // A bystander cowering from a shot (ADR-0029) is drawn down on its haunches (ADR-0041).
         ...(e.civilian?.crowd?.state === "cowering" ? { crouch: 1 } : {}),
@@ -157,6 +160,10 @@ export class RenderSync {
         ...(e.carPose ? { car: betweenSteps(e, e.carPose, alpha) } : {}),
         // Thrown by a car (ADR-0118): the planned throw for the ragdoll, the clip above meanwhile.
         ...(e.struck?.run ? { struck: struckPose(e.struck.run) } : {}),
+        // A vehicle of the traffic hit (ADR-0130 §3): its damage for the smoke from under its bonnet, as a car's.
+        ...(e.vehicle && e.vehicle.damage > 0 ? { damage: e.vehicle.damage } : {}),
+        // Its turn signal (ADR-0134 stage 3): the indicators the renderer flashes.
+        ...(e.vehicle?.signal ? { signal: e.vehicle.signal } : {}),
         ...(e.car ? { tilt: carTilt(e.car), wheels: carWheels(e.car), ...(e.car.damage > 0 ? { damage: e.car.damage } : {}), ...(e.car.door > 0 ? { door: e.car.door } : {}), ...(e.car.doorR > 0 ? { doorRight: e.car.doorR } : {}) } : {}),
       };
       const view = this.standIns.pick(e, player);

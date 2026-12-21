@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Czekanie na koniec CI head PR-a albo commita (ADR-0122 P9), dla orkiestratora i weryfikatora. Opis: --help.
-# Check-runy z `check_runs` (common.sh, jak merge-pr.sh); logi padniętych jobów z `gh api …/actions/jobs/<id>/logs`.
+# Check-runy z `check_runs` (common.sh, jak merge-pr.sh); logi padniętych jobów z `job_log` (common.sh, jak round.sh).
 # Zmienne testu: ORKIESTRACJA_ODSTEP (pierwszy odstęp, s; rośnie ×1,5 do czterokrotności), ORKIESTRACJA_BEZ_RUNOW (s).
 set -euo pipefail
 NAZWA=ci
@@ -66,11 +66,13 @@ logi() {
   local name status concl id log lines n=0
   while IFS=$'\t' read -r name status concl id; do
     [ "$n" -lt 30 ] || break
-    if ! log=$(gh api "repos/$repo/actions/jobs/$id/logs" </dev/null 2>/dev/null); then
+    if ! log=$(job_log "$repo" "$id"); then
       lines="(log niedostępny)"
     else
-      log=$(printf '%s\n' "$log" | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //; s/\x1b\[[0-9;]*m//g')
-      lines=$(printf '%s\n' "$log" | grep -aE "$BLAD" | grep -av 'Process completed with exit code' | head -n 10 || true)
+      # Przekroczenia czasu z joba „Unit test time” skrócone do pliku, testu i czasu (`przekroczenia`, common.sh).
+      lines=$(printf '%s\n' "$log" | przekroczenia
+        printf '%s\n' "$log" | grep -aE "$BLAD" | grep -avE 'Process completed with exit code|over [0-9]+% of its [0-9.]+ s limit' || true)
+      lines=$(printf '%s\n' "$lines" | sed -n '1,10p')
       [ -n "$lines" ] || lines="(bez linii błędu; ostatnia: $(printf '%s\n' "$log" | { grep -av '^[[:space:]]*$' || true; } | tail -n 1))"
     fi
     while IFS= read -r l; do

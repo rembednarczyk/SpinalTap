@@ -7,7 +7,7 @@
  * `LOD1_DIFF` outside them: LoD1's prism stands anywhere from the eaves to the ridge (Pałac
  * Parysów: eaves 10.7 m, ridge 18.2 m, LoD1 18.1 m). The import takes LoD1 for default and
  * `building:levels` heights, so what stays is a mapped `height` LoD1 disagrees with and a change
- * cut at `LOD1_MAX_CHANGE`.
+ * from `building:levels` cut at `LOD1_MAX_CHANGE`.
  */
 import { type Lod1Building, loadLod1, tilesOf } from "../../gugik/src/extracts.ts";
 import { centroid, pointInRing, ringBounds } from "../../osm-import/src/geometry.ts";

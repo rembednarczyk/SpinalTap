@@ -59,9 +59,12 @@ export const SAMPLED_KINDS: ReadonlySet<string> = new Set([
   "metro-exit-bare",
   "metro-shaft-ray",
   "water-under-grass",
+  "stream-hidden",
   "lit-street-dark",
   "kerb-bollard-gap",
   "canopy-without-tree",
+  "lot-hugs-carriageway",
+  "fill-removed-on-green",
 ]);
 
 /** The grid of a kind's keys (m). */

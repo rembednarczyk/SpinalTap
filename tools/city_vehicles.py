@@ -18,7 +18,11 @@ Colours per triangle: Kenney's from its colormap (`city_kit.car_roles`), a textu
 mean texel (`bands`; emissive texels become the nearest neon; with `settle` smoothed over its mesh), the
 trolleybus's by its livery's bands cut into its mesh (`city_vehicle_livery`). The `paint` swatch is tinted per
 vehicle by the engine; the trolleybus's livery is tinted by swatch (`paint` white, `wall` red, `wall-dark` green).
-Node `extras`: {"size", "styles", "credit": source id for CC-BY}.
+Node `extras`: {"size", "styles", "credit": source id for CC-BY}; a near model with a close-up names its file, "closeUp";
+a near model with rear lamps has its reversing lamps as its last vertices, "reverse" (`city_vehicle_reverse`, ADR-0134).
+The close-ups (`<key>-hi`, the Kozioł GT's and the trolleybus's) go to files of their own, `vehicles/<key>-hi.glb`
+next to the props file, with their skins (ADR-0131, the user's decision of 18.12: the props file keeps its limit); the
+trolleybus's is its near version with a plain inside on the palette (`city_vehicle_trolleybus_inside`, stage 2).
 
 Usage: python3 -I tools/city_kit.py --vehicles DIR --out DIR (DIR as filled by tools/assets/fetch.mjs).
 """
@@ -34,10 +38,13 @@ from city_props import material_image, nearest_neon, texel_mean
 from city_street import box_tris
 from city_street_e2 import drop_specks, is_ccby
 from city_vehicle_roles import settle_roles
+from city_vehicle_reverse import REVERSE_TRIS, with_reverse
 from city_vehicle_skin import fitted_normals, skin_images, skin_model
 from city_vehicle_wheels import wheels
 from city_vehicle_doors import cut_door
 from city_vehicle_koziol_cabin import with_cabin
+from city_vehicle_closeups import close_up_path, write_close_ups
+from city_vehicle_trolleybus_inside import build as trolleybus_close_up
 from city_vehicle_livery import far as livery_far, lite as livery_lite, near as livery_near, trolleybus as livery_trolleybus
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,6 +72,8 @@ DIRTY_BANDS = [(0.12, 'tyre'), (0.3, 'trim'), (0.45, 'metal'), (9, 'paint')]
 #   bands: value bands of a textured model; materials: material name -> role (or 'bands:<list>' by value)
 #   livery: the trolleybus's own roles and far version (`city_vehicle_livery`); wheels: (roles, share) as `WHEELS`
 #   lights: the role whose front half is headlight, rear half taillight
+#   headlamps: (roles, (|x| from, to), (y from, to)): its triangles of those roles facing ahead in that box within
+#     `LAMP_DEPTH` of its front (fitted, metres) are its headlights, kept whole in every version (lamps in its texture)
 #   glass: (lowest height share, highest |normal y|, z share range) where the paint above the belt is glass
 #   roof: role of the up-facing triangles of the top tenth
 #   proportional: its height scaled as its length (not stretched to the body's)
@@ -72,8 +81,12 @@ DIRTY_BANDS = [(0.12, 'tyre'), (0.3, 'trim'), (0.45, 'metal'), (9, 'paint')]
 #   skin: its close-up `-hi` whole on its own UVs and texture (`city_vehicle_skin`, user's notes of 21.11)
 VEHICLES = [
     # Every vehicle of the street but the trolleybus wears it (decision of the user of 19.11), the nearest few in its close-up `-hi`: the whole of 4d_Bob's car, 11.4 thousand triangles (the user's decision of 21.11: the car is in plain view, the full 12 thousand).
-    ('veh-koziol', 'hatchback', CYBER, 180, {'proportional': True, 'bands': CYBER_BANDS, 'glass': (0.6, 0.85, (-0.3, 0.3)), 'high': 12000, 'settle': True, 'skin': True}),
-    ('veh-dirty', 'sedan', DIRTY, 0, {'proportional': True, 'bands': DIRTY_BANDS, 'materials': {'large_car_glass_mat': 'glass-dark', 'large_car_wheels_mat': 'tyre'}}),
+    # Its headlights the two self-lit strips under the bonnet's edge (G-250: they came out neon, at night it showed none).
+    ('veh-koziol', 'hatchback', CYBER, 180, {'proportional': True, 'bands': CYBER_BANDS, 'glass': (0.6, 0.85, (-0.3, 0.3)), 'high': 12000, 'settle': True, 'skin': True,
+                                             'headlamps': (('neon-cyan',), (0.38, 0.68), (0.4, 0.48))}),
+    # Its headlights the grey glass either side of the grille (G-250: by value they were metal).
+    ('veh-dirty', 'sedan', DIRTY, 0, {'proportional': True, 'bands': DIRTY_BANDS, 'materials': {'large_car_glass_mat': 'glass-dark', 'large_car_wheels_mat': 'tyre'},
+                                      'headlamps': (('metal',), (0.4, 0.66), (0.56, 0.73))}),
     ('veh-suv', 'van', (KENNEY, 'x/Models/GLB format/suv.glb'), 0, {'kenney': True}),
     ('veh-pickup', 'van', (KENNEY, 'x/Models/GLB format/truck.glb'), 0, {'kenney': True}),
     ('veh-garbage', 'delivery', (KENNEY, 'x/Models/GLB format/garbage-truck.glb'), 0, {'kenney': True}),
@@ -87,6 +100,8 @@ NEAR_TRIS, LITE_TRIS = 2500, 350
 MAX_TRIS = 3750
 # The welded model may come out a little over its target (the lamps, neon and tyres are reduced on their own).
 MAX_OVER = 1.5
+# How deep behind its front a car's headlamps lie (m): the old saloon's dashboard behind its windscreen is metal facing ahead too.
+LAMP_DEPTH = 0.5
 
 
 def turn(P, yaw):
@@ -156,15 +171,18 @@ def fit(P, body, height=None):
 
 
 def tidy(P, roles, opts):
-    """Lights split front and back, glass above a sports car's belt, the roof's role."""
+    """Lights split front and back, the headlamps, glass above a sports car's belt, the roof's role."""
     flat = P.reshape(-1, 3)
     lo, hi = flat.min(0), flat.max(0)
     c = P.mean(1)
     n = flat_normals(P)[:, 0]
+    lamp_roles, (x0, x1), (y0, y1) = opts.get('headlamps', ((), (0, 0), (0, 0)))
     out = []
     for t, r in enumerate(roles):
         if r == opts.get('lights'):
             r = 'headlight' if c[t, 2] > 0 else 'taillight'
+        if r in lamp_roles and c[t, 2] > hi[2] - LAMP_DEPTH and n[t, 2] > 0.5 and x0 <= abs(c[t, 0]) <= x1 and y0 <= c[t, 1] <= y1:
+            r = 'headlight'
         # A settled model's panes are its parts of their own (`city_vehicle_roles`): its body's paint stays paint.
         if 'glass' in opts and r == 'paint' and not opts.get('settle'):
             y0, ny, (za, zb) = opts['glass']
@@ -277,11 +295,13 @@ GLOWS = {name for name, _, kind in SWATCHES if kind == 'glow'}
 WHEELS = (('tyre',), 6)
 
 
-def reduce(P, roles, target, wheels=WHEELS):
+def reduce(P, roles, target, wheels=WHEELS, whole=()):
     """Quadric simplification (`city_qem`, meshoptimizer) with the lamps and neon (a tenth of the budget) and the
     tyres (a sixth) on their own: small or round, they would melt into the body, and the lamps are what shows at
-    night. Vertex clustering tore the near and phone versions (holes, wedges, a wheel off; audit of 20.11)."""
-    groups = [(lambda r: r in GLOWS, target // 10), (lambda r: r in wheels[0], target // wheels[1])]
+    night. Vertex clustering tore the near and phone versions (holes, wedges, a wheel off; audit of 20.11).
+    The roles `whole` are kept as they are: a few headlight triangles among hundreds of neon ones went with the
+    glows' share on the phone (G-250)."""
+    groups = [(lambda r: r in whole, len(P)), (lambda r: r in GLOWS, target // 10), (lambda r: r in wheels[0], target // wheels[1])]
     rest = np.ones(len(P), bool)
     outP, outR = [], []
     for test, budget in groups:
@@ -296,14 +316,14 @@ def reduce(P, roles, target, wheels=WHEELS):
     return np.concatenate(outP + [Q]), outR + R
 
 
-def lods(key, P, roles, high_tris=None, near_tris=NEAR_TRIS, far=far_lod, wheels=WHEELS, lite=None, near=None):
+def lods(key, P, roles, high_tris=None, near_tris=NEAR_TRIS, far=far_lod, wheels=WHEELS, lite=None, near=None, whole=()):
     """The near, phone and far versions of a fitted model, and with `high_tris` its close-up `-hi`:
     (key, triangles, roles) each; `near` and `lite` make the near and phone's versions their own way (the
-    trolleybus's livery)."""
-    near = near(P, roles, near_tris) if near else reduce(P, roles, near_tris, wheels)
-    lite = lite(P, roles, LITE_TRIS, lambda Q, r, t: reduce(Q, r, t, wheels)) if lite else reduce(P, roles, LITE_TRIS, wheels)
+    trolleybus's livery); the roles `whole` unsimplified in each (`reduce`)."""
+    near = near(P, roles, near_tris) if near else reduce(P, roles, near_tris, wheels, whole)
+    lite = lite(P, roles, LITE_TRIS, lambda Q, r, t: reduce(Q, r, t, wheels, whole)) if lite else reduce(P, roles, LITE_TRIS, wheels, whole)
     far = far(P, roles)
-    hi = [(f'{key}-hi', *reduce(P, roles, high_tris, wheels))] if high_tris else []
+    hi = [(f'{key}-hi', *reduce(P, roles, high_tris, wheels, whole))] if high_tris else []
     return [(key, *near), (f'{key}-lite', *lite), (f'{key}-far', *far), *hi]
 
 
@@ -341,6 +361,12 @@ def build_vehicles(folder, out_dir):
             raise SystemExit(f'no source for {missing} and no {dst} to keep them from')
         print('kept from the file, their source missing:', ', '.join(missing))
         kept, kept_extras, kept_skins = kept_models(dst, set(missing))
+        # The close-ups from their own files (ADR-0131, 18.12), once moved out of the props file.
+        for key in missing:
+            if os.path.exists(close_up_path(out_dir, f'{key}-hi')):
+                hi, hi_extras, hi_skins = kept_models(close_up_path(out_dir, f'{key}-hi'), {key})
+                kept, kept_skins = kept + hi, kept_skins + hi_skins
+                kept_extras.update(hi_extras)
         out.extend(kept)
         extras.update(kept_extras)
 
@@ -351,9 +377,12 @@ def build_vehicles(folder, out_dir):
         flat = P.reshape(-1, 3)
         lo, hi = flat.min(0), flat.max(0)
         m = weld(key, P, flat_normals(P), roles, swatch_uv, max_tris)
+        # The near versions' reversing lamps (ADR-0134 stage 2); not the phone's (each at its 350 triangles), nor the
+        # trolleybus's (its close-up is built off its near version).
+        m, lamps = with_reverse(m, P, roles, swatch_uv, max_tris) if styles[0] == f'veh-{body}' and body != 'trolleybus' else (m, {})
         size = [round(float(x), 3) for x in hi - lo]
         out.append(m)
-        extras[key] = {'size': size, 'styles': styles, **({'credit': credit} if credit else {})}
+        extras[key] = {'size': size, 'styles': styles, **({'credit': credit} if credit else {}), **lamps}
         print(f"{key:24s} verts {len(m['pos']):5d} tris {len(m['ind']) // 3:5d} size {size} roles {','.join(sorted(set(roles)))}")
 
     images = list(kept_skins) if missing else []
@@ -364,7 +393,8 @@ def build_vehicles(folder, out_dir):
         P, roles = source(folder, key, src, yaw, body, opts, tex)
         credit = src[0] if is_ccby(src[0]) else None
         high = opts.get('high')
-        near = opts.get('near', NEAR_TRIS)
+        # Room in the near version for its reversing lamps (ADR-0134 stage 2), its budget kept.
+        near = opts.get('near', NEAR_TRIS) - (REVERSE_TRIS if body != 'trolleybus' and 'taillight' in roles else 0)
         if tex:
             # The close-up whole, on its own UVs and texture (`city_vehicle_skin`): no swatches, no simplification.
             # Its wheels as parts of their own at its end, each turned by the engine about its axle (ADR-0097 §3).
@@ -403,7 +433,8 @@ def build_vehicles(folder, out_dir):
 
             def lite(_P, _roles, target, _reduce, plain=plain):
                 return livery_lite(*plain, target)
-        for k, Q, r in lods(key, P, roles, high, near, far, opts.get('wheels', WHEELS), lite, own):
+        whole = ('headlight',) if 'headlamps' in opts else ()
+        for k, Q, r in lods(key, P, roles, high, near, far, opts.get('wheels', WHEELS), lite, own, whole):
             style = f'veh-{body}' if k == key else 'veh-hi' if k.endswith('-hi') else 'veh-lite' if k.endswith('-lite') else 'veh-far'
             emit(k, body, Q, r, [style], credit, int(high * MAX_OVER) if k.endswith('-hi') else max(MAX_TRIS, int(near * MAX_OVER)) if k == key else MAX_TRIS)
     for key, body in KIT_CARS:
@@ -417,6 +448,11 @@ def build_vehicles(folder, out_dir):
             sk = dict(images)
             out[i], extras[m['key']], color, glow = with_cabin(m, extras[m['key']], sk['skin:veh-koziol'], sk['skin-glow:veh-koziol'])
             images = [(n, {'skin:veh-koziol': color, 'skin-glow:veh-koziol': glow}.get(n, b)) for n, b in images]
+    # The trolleybus's close-up (ADR-0131 stage 2): its near version as it comes out and a plain inside, each bake.
+    out = [m for m in out if m['key'] != 'veh-trolleybus-hi']
+    hi, extras['veh-trolleybus-hi'] = trolleybus_close_up(next(m for m in out if m['key'] == 'veh-trolleybus'), extras['veh-trolleybus'])
+    out.append(hi)
     albedo, glow = palette_images()
-    write_glb(out, png_bytes(albedo), png_bytes(glow), dst, extras, SWATCHES, GRID, images)
+    out, images = write_close_ups(out, extras, images, out_dir, albedo, glow)
+    write_glb(out, png_bytes(albedo), png_bytes(glow), dst, {k: e for k, e in extras.items() if not k.endswith('-hi')}, SWATCHES, GRID, images)
     print(dst, f'{os.path.getsize(dst) // 1024} KB', 'crc', format(zlib.crc32(open(dst, 'rb').read()), '08x'))

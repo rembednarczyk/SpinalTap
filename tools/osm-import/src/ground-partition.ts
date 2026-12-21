@@ -11,7 +11,7 @@
  * - steps first: a flight cuts every piece it lies on, as `offSteps` does today (G-781);
  * - then the higher `SURFACE_LIFT`, what the picture draws on top: a sidewalk (0.16 m) over a zebra
  *   (0.13 m) and the asphalt (0.10 m), the asphalt over a footway mapped across it (0.09 m) or a
- *   square (0.08 m), a lawn (0.04 m) over the water;
+ *   square (0.08 m), a lawn (0.04 m) over the water, but under a stream's band (`STREAM_BANDS`, G-1506);
  * - with `carriageway`, the zebras and the asphalt before all but the steps: a sidewalk's lap over
  *   the carriageway is cut instead of the carriageway under it;
  * - of one lift a cobbled way over a plain square, as the renderer ranks them (`cell-ground.ts`);
@@ -34,7 +34,7 @@
 import { EndType, FillRule, JoinType, type Path64, type Paths64, difference, getBounds, inflatePaths, intersect, isPositive } from "clipper2-ts";
 import { SURFACE_LIFT, type GroundSurface } from "../../../packages/core/src/world/city-geo.ts";
 import { SpatialHash } from "../../../packages/core/src/math/spatial-hash.ts";
-import { type Pt, type Rect, ccw, pointInRing, removeCollinear, ringBounds, selfIntersects, signedArea } from "./geometry.ts";
+import { type Pt, type Rect, ccw, pointInRing, removeCollinear, ringBounds, selfIntersects, signedArea, touchesItself } from "./geometry.ts";
 import { type GroundOut, type WalkAreaOut } from "./model.ts";
 import { cutHoles } from "./ring-holes.ts";
 
@@ -66,6 +66,18 @@ const CARRIAGEWAY: Readonly<Partial<Record<GroundSurface, number>>> = { crossing
  */
 export const KERB_STONES = new WeakSet<GroundOut>();
 
+/**
+ * A stream's, a canal's or a ditch's band along its line (`chunkGround` marks it, G-1506): ranked
+ * over the lawns as if it lay just above them, so a brook through a park, a meadow or a marsh
+ * keeps its water instead of being cut out under the grass (the lawn's 0.04 m over the water's
+ * 0.03). Under the steps and every paving still: a road over a culvert keeps its asphalt. A river,
+ * a pond or a reservoir mapped as an area keeps the water's own rank.
+ */
+export const STREAM_BANDS = new WeakSet<GroundOut>();
+/** The lift a stream's band is ranked by: over the lawn's, under the steps'. */
+const STREAM_LIFT = (SURFACE_LIFT.grass + SURFACE_LIFT.steps) / 2;
+const liftOf = (g: GroundOut): number => (STREAM_BANDS.has(g) ? STREAM_LIFT : SURFACE_LIFT[g.surface]);
+
 const ringOf = (flat: readonly number[]): Pt[] => Array.from({ length: flat.length >> 1 }, (_, i) => ({ x: flat[2 * i]!, z: flat[2 * i + 1]! }));
 const toPath = (r: readonly Pt[]): Path64 => r.map((p) => ({ x: Math.round(p.x * SCALE), y: Math.round(p.z * SCALE) }));
 const toPts = (p: Path64): Pt[] => p.map((q) => ({ x: q.x / SCALE, z: q.y / SCALE }));
@@ -94,7 +106,7 @@ const before =
     if (stone !== 0) return stone;
     const way = rank === "carriageway" ? (CARRIAGEWAY[b.g.surface] ?? 0) - (CARRIAGEWAY[a.g.surface] ?? 0) : 0;
     if (way !== 0) return way;
-    const lift = SURFACE_LIFT[b.g.surface] - SURFACE_LIFT[a.g.surface];
+    const lift = liftOf(b.g) - liftOf(a.g);
     if (lift !== 0) return lift;
     const one = (OF_ONE_LIFT[b.g.surface] ?? 0) - (OF_ONE_LIFT[a.g.surface] ?? 0);
     if (one !== 0) return one;
@@ -122,7 +134,9 @@ const outline = (outer: Path64, holes: readonly Path64[]): Pt[] | null => {
   for (const straight of [STRAIGHT, 0]) {
     const o = removeCollinear(toPts(outer), straight);
     const r = distinct(holes.length > 0 ? cutHoles(o, holes.map((h) => removeCollinear(toPts(h), straight))) : ccw(o));
-    if (!selfIntersects(r)) return r;
+    // Nor with a hole touching the ring at a corner, off its seam (a zebra's corner on a carriageway's edge, Podzamcze
+    // by 731; 351.4): ear clipping laid the road over the zebra. Such a part is halved across its holes.
+    if (!selfIntersects(r) && (holes.length === 0 || !touchesItself(r))) return r;
   }
   return null;
 };
@@ -189,6 +203,39 @@ const outlines = (paths: Paths64, depth = 0): number[][] => {
 };
 
 /**
+ * How far a cut part's corner is moved onto a corner of a piece laid over it (m): Clipper rounds a cut
+ * to the millimetre, and the part's edge from it, 54 m long and slanting, lapped over the carriageway
+ * it was cut on by 0.054 m² (Podzamcze by 750-805; 355-362, ground-partition).
+ */
+const SNAP = 0.002;
+
+/** `parts` (flat outlines) with each corner within `SNAP` of a corner of `near` moved onto it, a part that would cross itself left as it is. */
+const snapped = (parts: number[][], near: readonly { readonly path: Path64 }[]): number[][] => {
+  const cell = (v: number) => Math.floor(v / SNAP);
+  const grid = new Map<string, Pt[]>();
+  for (const o of near)
+    for (const q of o.path) {
+      const p = { x: q.x / SCALE, z: q.y / SCALE };
+      const k = `${cell(p.x)},${cell(p.z)}`;
+      (grid.get(k) ?? grid.set(k, []).get(k)!).push(p);
+    }
+  return parts.map((flat) => {
+    const out = [...flat];
+    for (let k = 0; k + 1 < out.length; k += 2) {
+      const [x, z] = [out[k]!, out[k + 1]!];
+      let best: Pt | null = null;
+      for (let i = -1; i <= 1; i++)
+        for (let j = -1; j <= 1; j++)
+          for (const p of grid.get(`${cell(x) + i},${cell(z) + j}`) ?? [])
+            if (Math.hypot(p.x - x, p.z - z) <= SNAP && (!best || Math.hypot(p.x - x, p.z - z) < Math.hypot(best.x - x, best.z - z))) best = p;
+      if (best) [out[k], out[k + 1]] = [best.x, best.z];
+    }
+    // Not where it makes the outline cross itself (a corner moved past its neighbour's edge).
+    return selfIntersects(ringOf(out)) ? flat : out;
+  });
+};
+
+/**
  * The chunk's ground (`chunkGround`, with the cover's fills) as disjoint pieces: each piece less
  * the pieces ranked over it (`before`) as they are laid, cut and with their crumbs dropped, so it
  * keeps what of it they dropped; in the order and with the properties it came in. One a piece over
@@ -213,7 +260,7 @@ export const partitionGround = (ground: readonly GroundOut[], rank: Rank = "draw
         continue;
       }
     }
-    const parts = outlines(near.length > 0 && r.area - areaOf(left) >= SPECK ? left : [r.path]);
+    const parts = snapped(outlines(near.length > 0 && r.area - areaOf(left) >= SPECK ? left : [r.path]), near);
     cut.set(r.i, parts);
     for (const o of parts) lay(ringBounds(ringOf(o)), toPath(ringOf(o)));
   }

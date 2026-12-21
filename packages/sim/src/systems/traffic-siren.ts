@@ -25,26 +25,28 @@ type Half = { readonly l: number; readonly w: number };
 
 /**
  * A car with its siren on this far behind a vehicle, or nearer (m, its middle to the vehicle's), makes it pull over;
- * it keeps over till the car is past it by this much more than their half lengths (m).
+ * it keeps over till the car is past it by this much more than their half lengths (m). Art. 9 ust. 1 PoRD ("niezwłoczne
+ * usunięcie się z jego drogi"), the distances rules of the game.
  */
 const BEHIND = 40;
 const PAST = 1;
-/** It is in the vehicle's lane, within this much of its middle line across it (m), heading its way (the cosine between them at least). */
+/** It is in the vehicle's lane, within this much of its middle line across it (m), heading its way (the cosine between them at least); reckoning. */
 const ACROSS = 1.6;
 const ALONG = 0.7;
-/** The car on the call needs this much room beside the vehicle's side (m): its own driver's `SIDE_ROOM` and a margin. */
+/** The car on the call needs this much room beside the vehicle's side (m): its own driver's `SIDE_ROOM` and a margin (rule of the game). */
 const ROOM = 0.6;
-/** Pulled over far enough to let it by, the vehicle crawls at this pace (m/s). */
+/** Pulled over far enough to let it by, the vehicle crawls at this pace (m/s): art. 9 ust. 1 PoRD lets it stop, rule of the game. */
 const CRAWL = 2;
-/** How far it pulls over is tried in steps of this much (m), its right side read at its front, middle and back. */
+/** How far it pulls over is tried in steps of this much (m), its right side read at its front, middle and back: reckoning. */
 const STEP = 0.2;
 
+// Art. 9 ust. 1 PoRD: a vehicle stops for a car on a call crossing its way; the distances below are rules of the game.
 /** A car on a call's way ahead is read this far (m) in steps of this much (m) for a crossing; a vehicle's own up to `CROSS_LOOK`, from this near the car (m). */
 const SIREN_LOOK = 40;
 const LOOK_STEP = 2;
 const CROSS_LOOK = 25;
 const CROSS_NEAR = 70;
-/** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's. */
+/** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-system.ts`). */
 const CROSS_MARGIN = 0.5;
 const STOP_GAP = 1.2;
 const BRAKE = 6;
@@ -91,6 +93,22 @@ const roomRight = (lane: TrafficRoute, s: number, half: Half, most: number): num
   return room;
 };
 
+type Way = { readonly path: PoliceUnit["path"]; readonly along: number; readonly back: number; readonly way: readonly Pose[]; readonly box: { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number } };
+
+/** Each car's way ahead as `crossingAhead` reads it, from its back on, with the box round it: once a step, not once for every vehicle near it (G-1771). */
+const sirenWays = new WeakMap<PoliceUnit, Way>();
+const sirenWay = (u: PoliceUnit, back: number): Way => {
+  const known = sirenWays.get(u);
+  if (known && known.path === u.path && known.along === u.along && known.back === back) return known;
+  const way: Pose[] = [];
+  for (let d = -back; d <= SIREN_LOOK; d += LOOK_STEP) way.push(poseOn(u.path, Math.min(u.path.length, Math.max(0, u.along + d))));
+  const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  for (const q of way) [box.minX, box.maxX, box.minZ, box.maxZ] = [Math.min(box.minX, q.x), Math.max(box.maxX, q.x), Math.min(box.minZ, q.z), Math.max(box.maxZ, q.z)];
+  const out = { path: u.path, along: u.along, back, way, box };
+  sirenWays.set(u, out);
+  return out;
+};
+
 /**
  * How far along its lane the vehicle at `s` may drive before a crossing of `cars`' ways ahead (m from its middle); Infinity
  * with none. A crossing is where its way first comes within both half widths and `CROSS_MARGIN` of a car's way, read from
@@ -102,11 +120,14 @@ const crossingAhead = (cars: readonly SirenCar[], lane: TrafficRoute, s: number,
   for (const { u, car, half: own } of cars) {
     if (Math.abs(car.position.x - at.x) > CROSS_NEAR || Math.abs(car.position.z - at.z) > CROSS_NEAR) continue;
     const reach = own.x + half.w + CROSS_MARGIN;
-    const way: ReturnType<typeof poseOn>[] = [];
-    for (let d = -own.z; d <= SIREN_LOOK; d += LOOK_STEP) way.push(poseOn(u.path, Math.min(u.path.length, Math.max(0, u.along + d))));
+    const { way, box } = sirenWay(u, own.z);
     for (let d = 0; d <= Math.min(CROSS_LOOK, most); d += 1) {
       const p = lanePose(lane, Math.min(lane.length, s + d));
-      const hit = way.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < reach);
+      // Farther from the box round the way than the reach, a metre to spare, it meets none of it; nor a point farther along
+      // one axis (the distance is never under it): the same hits, without the roots (G-1771).
+      const far = reach + 1;
+      if (p.x < box.minX - far || p.x > box.maxX + far || p.z < box.minZ - far || p.z > box.maxZ + far) continue;
+      const hit = way.find((q) => Math.abs(q.x - p.x) < reach && Math.abs(q.z - p.z) < reach && Math.hypot(q.x - p.x, q.z - p.z) < reach);
       if (!hit) continue;
       if (hit.tx * p.tx + hit.tz * p.tz > -ALONG && d > half.l + CROSS_MARGIN) most = d - half.l;
       break;

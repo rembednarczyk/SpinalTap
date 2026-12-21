@@ -22,8 +22,8 @@ export const driven = (spec: VehicleSpec, i: number): boolean => spec.drive === 
 
 /**
  * The automatic box and the arcade's reverse (ADR-0097 §2.4): up past `up` rpm, down under
- * `down`; nearly stopped with the brake held and no throttle it takes reverse (the brake pedal
- * then drives it), and nearly stopped with throttle it takes first. A change cuts the drive for
+ * `down`; nearly stopped with the brake held, no throttle and the handbrake off it takes reverse (the
+ * brake pedal then drives it), and nearly stopped with throttle it takes first. A change cuts the drive for
  * `shiftTime`. Returns the throttle and brake as the car takes them (in reverse they swap).
  */
 export const automatic = (car: CarState, spec: VehicleSpec, dt: number): { throttle: number; brake: number; shifted: boolean } => {
@@ -38,7 +38,9 @@ export const automatic = (car: CarState, spec: VehicleSpec, dt: number): { throt
     shifted = true;
   };
   if (Math.abs(v) < 1) {
-    if (c.brake > 0.1 && c.throttle < 0.05 && car.gear > 0 && v < 0.3) change(-1);
+    // The handbrake with the brake is a car held where it stands (`HELD`, getting in or out; a patrol car parked),
+    // no driver asking to back up: reversed, it greeted her in R with its reversing lamp on (G-1841).
+    if (c.brake > 0.1 && c.throttle < 0.05 && !c.handbrake && car.gear > 0 && v < 0.3) change(-1);
     else if (c.throttle > 0.1 && car.gear < 0 && v > -0.3) change(1);
   }
   if (car.gear > 0 && car.shift <= 0) {

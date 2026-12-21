@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KRAKOWSKIE_CHUNKS, LUBLIN_PROP_TABLE, NABRZEZE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
+import { CHOPINA_CHUNKS, CZECHOWKA_CHUNKS, KRAKOWSKIE_CHUNKS, LUBLIN_PROP_TABLE, NABRZEZE_CHUNKS, NIECALA_CHUNKS, PODWALE_CHUNKS, PODZAMCZE_CHUNKS, STARE_MIASTO_CHUNKS } from "../src/tile-tables.ts";
 import { CENTRE, WALL_PLATE, streetEnds, streetStart } from "../src/props-plates.ts";
 import { Site } from "../src/props-site.ts";
 
@@ -36,7 +36,9 @@ describe("the streets' name plates at their starts (ADR-0094 stage 3)", () => {
   });
 
   it("hangs the city's plates flat on walls, their backs on a facade", () => {
-    const site = new Site([...KRAKOWSKIE_CHUNKS, ...STARE_MIASTO_CHUNKS, ...PODZAMCZE_CHUNKS, ...NABRZEZE_CHUNKS]);
+    // Every district of the map: a plate stands on its own district's walls (Chopina's since ADR-0114).
+    const districts = [KRAKOWSKIE_CHUNKS, STARE_MIASTO_CHUNKS, PODZAMCZE_CHUNKS, NABRZEZE_CHUNKS, CZECHOWKA_CHUNKS, PODWALE_CHUNKS, NIECALA_CHUNKS, CHOPINA_CHUNKS];
+    const site = new Site(districts.flat());
     const plates = Object.values(LUBLIN_PROP_TABLE).flatMap((kinds) => {
       const a = kinds["street-plate"] ?? [];
       const out: { x: number; z: number; yaw: number }[] = [];

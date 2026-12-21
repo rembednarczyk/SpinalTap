@@ -1,7 +1,7 @@
 /**
  * `pnpm hashes:check [--write [--bare]] [--out FILE] [--bez-pamieci]`: after merging main into a branch, the
  * expected values of the golden tests worked out again (the ground cut's `CUT_BEFORE`,
- * `map-ground-golden`, `determinism`). Each test file runs once as a copy beside it with every
+ * `map-ground-golden`, `determinism`, `determinism-cars`). Each test file runs once as a copy beside it with every
  * `expect` soft (`values.ts`), so one run shows every assertion that fails; the tests themselves
  * are not changed. For each failure: the numbers in it (cuts, meshes, vertices) the same or not,
  * and the new hash. `--write` puts the new hashes in the test files only where the numbers are the
@@ -10,19 +10,21 @@
  * is laid on a test floor of its own and changes only with a rule, by hand (`vitest -u`). Exit 0 when nothing fails (after the writing), 1 otherwise.
  * The rows of a code tree checked before (the checkout with its uncommitted files, `tools/seki-cache`, ADR-0122 P22)
  * come from the memory of results, marked `[baza: z pamięci <key>]` on the first line; `--bez-pamieci` runs the tests.
+ * To run the tests it takes a slot of the machine's heavy-task lock itself (`seki-heavy`, when there is one); rows from the memory need none.
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { CODE_PATHS, hitLine, rememberAsync, toolVersion, workTreeOf } from "../../seki-cache/src/cache.ts";
+import { fileURLToPath } from "node:url";
+import { CODE_PATHS, cacheGet, hitLine, rememberAsync, toolVersion, workTreeOf } from "../../seki-cache/src/cache.ts";
 import { repoRoot, withCleanup } from "../../shots/src/checkout.ts";
 import type { Failure, RunReport } from "./reporter.ts";
 import { type Comparison, compare, refusalOf, rewriteHash, softCopy } from "./values.ts";
 
 // ADR-0122 P11: --help before any work.
-const HELP = `Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
+const HELP = `Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism, determinism-cars).
 Użycie: pnpm hashes:check [--write [--bare]] [--out PLIK] [--bez-pamieci]
 Wejście: pliki złotych testów, każdy uruchomiony raz jako kopia z miękkimi expect (testy bez zmian); drzewo kodu
   sprawdzone wcześniej wraca z pamięci (tools/seki-cache, „[baza: z pamięci …]”), --bez-pamieci uruchamia testy.
@@ -34,7 +36,12 @@ if (process.argv.includes("--help")) {
   process.exit(0);
 }
 
-export const GOLDEN = ["packages/engine/test/ground-cut.test.ts", "packages/engine/test/map-ground-golden.test.ts", "packages/sim/test/determinism.test.ts"] as const;
+export const GOLDEN = [
+  "packages/engine/test/ground-cut.test.ts",
+  "packages/engine/test/map-ground-golden.test.ts",
+  "packages/sim/test/determinism.test.ts",
+  "packages/sim/test/determinism-cars.test.ts",
+] as const;
 const COPY = ".hashes-check.test.ts";
 
 const { values: opt } = parseArgs({ options: { write: { type: "boolean" }, bare: { type: "boolean" }, out: { type: "string" }, "bez-pamieci": { type: "boolean" } } });
@@ -126,10 +133,29 @@ const checkRows = async (): Promise<Row[]> => {
   );
 };
 
+const HEAVY_BIN = "/home/user/bin/seki-heavy";
+
+/**
+ * This run again in a slot of the machine's lock of heavy tasks (`seki-heavy`) when it is to run
+ * the tests and holds no slot; its exit code, or null: run here (a slot held already, or a machine
+ * without the lock, e.g. CI). A tree from the memory needs no slot, so `pnpm gates` no longer waits
+ * for one to read it (measurement 19.12: 139 s of the gate's 153 s waited for a slot).
+ */
+const underLock = (): number | null => {
+  if (process.env.SEKI_HEAVY_SLOT || !existsSync(HEAVY_BIN)) return null;
+  const r = spawnSync(HEAVY_BIN, [process.execPath, fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: "inherit" });
+  return r.status ?? 1;
+};
+
 const main = async (): Promise<number> => {
   // The same code tree checked before (a gate run again, a branch with no code of its own): its rows from the memory.
   const tree = workTreeOf(root, [...CODE_PATHS, "tools/test-time"]);
   const cache = { tool: "hashes-check", tree, version: toolVersion([join(root, "tools/hashes/src")]), args: GOLDEN, off: opt["bez-pamieci"] === true };
+  // `--write` may run the tests again after writing: always in a slot.
+  if (opt.write || cacheGet(cache, Array.isArray) === undefined) {
+    const locked = underLock();
+    if (locked !== null) return locked;
+  }
   const got = await rememberAsync(cache, checkRows, Array.isArray);
   const rows = got.value;
   if (opt.write) write(rows);

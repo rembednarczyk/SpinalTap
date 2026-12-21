@@ -5,17 +5,18 @@ import type { BeaconLamp } from "./vehicle-hover-fx";
 import type { VehicleTemplate } from "./vehicle-models";
 import { poseWheels } from "./vehicle-wheels";
 import { poseDoor } from "./vehicle-door";
+import { writeTailLevel } from "./tail-lamps";
 
 /**
  * Writes a template turned by the yaw and moved to the transform into `positions` and `normals` at
  * vertex `offset`; on Alchemia's ramp down to P-1 its nose tipped to the ramp's grade first
  * (`rampPitch`), a car with physics (ADR-0097) by its own tilt, its wheels turned on it; `dark` the light bar's
- * lamp folded into a point (a hover's, `vehicle-hover-fx.ts`).
+ * lamp folded into a point (a hover's, `vehicle-hover-fx.ts`), and its reversing lamps unless `backwards` (ADR-0134 stage 2).
  */
 /** Scratch for a template with its wheels posed (`poseWheels`), written and read within one `placeTemplate`. */
 const posed = { positions: new Float32Array(0), normals: new Float32Array(0) };
 
-export const placeTemplate = (t: VehicleTemplate, positions: Float32Array, normals: Float32Array, offset: number, tr: Transform, dark: BeaconLamp | null = null): void => {
+export const placeTemplate = (t: VehicleTemplate, positions: Float32Array, normals: Float32Array, offset: number, tr: Transform, dark: BeaconLamp | null = null, backwards = false): void => {
   const c = Math.cos(tr.yaw);
   const s = Math.sin(tr.yaw);
   // A car with physics brings its own tilt: its nose up is the negative of its pitch.
@@ -51,11 +52,14 @@ export const placeTemplate = (t: VehicleTemplate, positions: Float32Array, norma
     normals[o + 1] = ny;
     normals[o + 2] = -nx * s + nz * c;
   }
-  if (dark && t.beacon) {
-    const [first, count] = t.beacon[dark];
-    const at = (offset + first) * 3;
-    foldVertices(positions, offset + first, count, { x: positions[at] ?? 0, y: positions[at + 1] ?? 0, z: positions[at + 2] ?? 0 });
-  }
+  if (dark && t.beacon) foldRange(positions, offset, t.beacon[dark]);
+  if (!backwards && t.reverse) foldRange(positions, offset, t.reverse);
+};
+
+/** Folds a template's range `[first, count]` placed from vertex `offset` into its first vertex. */
+const foldRange = (positions: Float32Array, offset: number, [first, count]: readonly [number, number]): void => {
+  const at = (offset + first) * 3;
+  foldVertices(positions, offset + first, count, { x: positions[at] ?? 0, y: positions[at + 1] ?? 0, z: positions[at + 2] ?? 0 });
 };
 
 /** Folds `count` vertices from `offset` into a point, so their triangles draw nothing. */
@@ -170,8 +174,17 @@ export class CloseUpPool<M extends PoolMember> {
   }
 
   /** Writes the close-up `high` of the holder of `slot` where its transform puts it. */
-  place(slot: number, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null): void {
-    placeTemplate(high, this.positions, this.normals, slot * this.verts, tr, dark);
+  place(slot: number, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null, backwards = false): void {
+    placeTemplate(high, this.positions, this.normals, slot * this.verts, tr, dark, backwards);
+    this.wrote = true;
+  }
+
+  /** The rear lamps' glass of the close-up `high` of `slot` at `level` (ADR-0134 stage 2): its colours sent with the next upload when it changed. */
+  lightTail(slot: number, high: VehicleTemplate, level: number): void {
+    const tail = high.tail;
+    if (!tail || tail.length === 0 || this.colors[(slot * this.verts + (tail[0] ?? 0)) * 4 + 3] === level) return;
+    writeTailLevel(this.colors, slot * this.verts, tail, level);
+    this.painted = true;
     this.wrote = true;
   }
 

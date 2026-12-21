@@ -26,7 +26,8 @@ const bytesOf = (name: string): ArrayBuffer => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
 const kit = parseCityKit(bytesOf("city-kit.glb"));
-const vehicleProps = parseCityProps(bytesOf("vehicle-props.glb"));
+/** The props file and the Kozioł's close-up, loaded with it (ADR-0131, 18.12). */
+const vehicleProps = mergeCityProps(parseCityProps(bytesOf("vehicle-props.glb")), parseCityProps(bytesOf("vehicles/veh-koziol-hi.glb")));
 const porscheBytes = bytesOf("vehicles/veh-porsche.glb");
 const porscheHiBytes = bytesOf("vehicles/veh-porsche-hi.glb");
 const porsche = parseCityProps(porscheBytes);

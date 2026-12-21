@@ -44,7 +44,7 @@ describe("street encounters (ADR-0032)", () => {
     for (const district of Object.keys(DISTRICTS)) {
       const n = ENCOUNTERS.filter((e) => e.district === district).length;
       // A raw district (ADR-0114 E5) has none until its full card places them.
-      if ((district === "czechowka" || district === "podwale" || district === "niecala") && n === 0) continue;
+      if ((district === "czechowka" || district === "podwale" || district === "niecala" || district === "chopina") && n === 0) continue;
       expect(n, district).toBeGreaterThanOrEqual(3);
       expect(n, district).toBeLessThanOrEqual(5);
     }

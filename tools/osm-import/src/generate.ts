@@ -19,11 +19,11 @@ import { chunkSquares, namedSquares } from "./squares.ts";
 import { COVER } from "../../orto/src/classify.ts";
 import { withBuiltSites } from "./built-sites.ts";
 import { type Cover, coverAt, coverFor } from "../../orto/src/cover.ts";
-import { type CoverFill, coverFiller, pathLoops, townPlaces, withFills } from "./bare-cover.ts";
+import { type CoverFill, FILL_CLEARED, coverFiller, pathLoops, townPlaces, withFills } from "./bare-cover.ts";
 import { frontages } from "./bare-fronts.ts";
 import { type AddedArea, addedAreas, corrected, correctedLine } from "./corrections.ts";
 import { withoutReplaced } from "./corrections-alchemia.ts";
-import { ORTHO_OFFSETS, type Offsets, orthoOffsetAt, orthoPieces, orthoSides } from "./corrections-kerb.ts";
+import { ORTHO_OFFSETS, type Offsets, orthoOffsetAt, orthoPieces, orthoSides, runOnEnds } from "./corrections-kerb.ts";
 import { withBdot } from "./streets/bdot-ways.ts";
 import { ALL_CHUNKS, type ChunkSpec, DISTRICTS } from "./config.ts";
 import { type HeightSource } from "./dtm.ts";
@@ -31,7 +31,7 @@ import { type Area, type Line, extractFeatures, relationInners } from "./feature
 import { CROWD_DISTRICTS, partitionGround, walkAreas } from "./ground-partition.ts";
 import { cutsAtKerb, deptakCuts, deptakLanes, squareDeptakEnds } from "./deptak-ends.ts";
 import { withBdotWaterways } from "./bdot-waterways.ts";
-import { type Band, areaBand, chunkGround, crossingBand, crossingWay, cutSidewalk, fitToKerb, groundJoints, isCarriageway, lineBands, markedCrossing, openPavings } from "./ground.ts";
+import { type Band, areaBand, buriedStream, chunkGround, crossingBand, crossingWay, cutSidewalk, fitToKerb, groundJoints, isCarriageway, lineBands, markedCrossing, openPavings } from "./ground.ts";
 import { geoToWorld } from "./project.ts";
 import { type Marking, chunkMarkings, cutLine, oneway, roadMarkings, stopLines } from "./markings.ts";
 import { type Pt, type Rect, centroid, inRect, pointInRing, rectsOverlap, ringBounds } from "./geometry.ts";
@@ -210,7 +210,7 @@ const generateChunk = (
   const parks = chunkCarParks(kerb.carParks, spec.rect, kerb.aisles);
   const stops = chunkBusStops(kerb.busStops, spec.rect);
   const wide = chunkMultiLaneWays(lines, spec.rect);
-  const walls = chunkBarriers(barriers, spec.rect);
+  const walls = chunkBarriers(barriers, spec.rect, DISTRICTS.map((d) => d.rect));
   const chunk: ChunkOut = {
     id: spec.id,
     district: spec.district.id,
@@ -302,15 +302,17 @@ const slitsOffWidened = <B extends Band & { box: Rect }>(bands: readonly B[], wi
  */
 const carriagewayPieces = (lines: readonly Line[], sidewalks: ReturnType<typeof sidewalkIndex>, offsets: Offsets = ORTHO_OFFSETS, bdot: ReadonlyMap<string, unknown> = new Map()) => {
   const own = (l: Line) => (offsets.has(l.id) ? 0 : placementOffset(l.tags));
+  // Only between ways of BDOT10k's axis: one measured on the orthophoto only keeps its axis on its line (`streets.axis`, T-424).
+  const runOn = runOnEnds(lines, offsets, (l) => bdot.has(l.id));
   // A measured way's lanes at a node lie where its carriageway is there, off its line (Lwowska's 0.9 m by Ruska's link).
-  const places = lanePlaces(lines.filter((l) => l.tags.highway), (l, i) => (offsets.has(l.id) ? orthoOffsetAt(l, i, offsets) : placementOffset(l.tags)));
+  const places = lanePlaces(lines.filter((l) => l.tags.highway), (l, i) => (offsets.has(l.id) ? orthoOffsetAt(l, i, offsets, runOn) : placementOffset(l.tags)));
   const fittedLanes = new Map<string, readonly Line[]>();
   const aside = new Map<string, number>();
   const moved = new Set<string>();
   for (const l of lines) {
     if (!l.tags.highway) continue;
     // BDOT10k's measure over the fit of mapped lanes to the mapped sidewalks (ADR-0104 pkt 4).
-    const fitted = (bdot.has(l.id) ? null : sidewalks.lanes(l)) ?? orthoPieces(l, offsets);
+    const fitted = (bdot.has(l.id) ? null : sidewalks.lanes(l)) ?? orthoPieces(l, offsets, runOn);
     const place = places.get(l.id);
     const pieces = placedPieces(l, fitted ?? [l], fitted ? 0 : own(l), place, own(l));
     if (fitted || pieces[0] !== l) fittedLanes.set(l.id, pieces);
@@ -318,7 +320,7 @@ const carriagewayPieces = (lines: readonly Line[], sidewalks: ReturnType<typeof 
     const most = Math.max(Math.abs(offsets.get(l.id) ?? 0), Math.abs(own(l)), ...[place?.start, place?.end].map((e) => Math.abs(e?.centre ?? 0)));
     if (most > 0) aside.set(l.id, most);
   }
-  return { fittedLanes, aside, moved };
+  return { fittedLanes, aside, moved, runOn };
 };
 
 export const generate = (
@@ -364,7 +366,7 @@ const generateMap = (
   // A street of default width ends where the sidewalks mapped along it begin (T-046).
   const sidewalks = sidewalkIndex(mapLines);
   const lines = mapLines.map((l) => (l.tags.highway ? { ...l, tags: fitToKerb(l.tags, sidewalks.kerb(l), oneway(l.tags)) } : l));
-  const { fittedLanes, aside, moved } = carriagewayPieces(lines, sidewalks, offsets, bdot);
+  const { fittedLanes, aside, moved, runOn } = carriagewayPieces(lines, sidewalks, offsets, bdot);
   const carriageway = (l: Line): readonly Line[] => fittedLanes.get(l.id) ?? [l];
   const outlines = buildingAreas(areas, data);
   const partAreas = areas.filter(isPart);
@@ -410,7 +412,7 @@ const generateMap = (
   }
   // A band's end is round where its way meets another on the ground, as far as nothing else covers it: the corner square ends left bare (ADR-0078, G-658).
   const joined = groundJoints(laidLines);
-  for (const { piece, mapped, atStreet: at } of laidLines) for (const b of lineBands(piece, mapped, water, at, joined)) bands.push({ ...b, box: ringBounds(b.ring) });
+  for (const { piece, mapped, atStreet: at } of laidLines) for (const b of lineBands(piece, mapped, water, at, joined)) bands.push({ ...buriedStream(b, piece.line, FILL_CLEARED), box: ringBounds(b.ring) });
   bands.splice(0, bands.length, ...roundJoints(bands, patchBand).map((b) => ({ ...b, box: ringBounds(b.ring) })));
   // Zebras at the crossing nodes of the carriageways, in node order.
   const roads = lines.flatMap(carriageway).filter((l) => l.tags.highway !== undefined && near(l.line));
@@ -458,7 +460,7 @@ const generateMap = (
   bands.splice(0, bands.length, ...slitsOffWidened(bands, [...kerbs.widened.values()].map((w) => w.ring)));
   // The carriageways' reach each side of their axes, fitted and widened, for the traffic's lanes (ADR-0080).
   // A street BDOT10k measures runs on its carriageway's middle, so its lanes lie about it (ADR-0104 pkt 4).
-  const streets = { halves: streetHalves(bands), axis: (l: Line): Line => (bdot.has(l.id) ? (orthoPieces(l, offsets)?.[0] ?? l) : l), exact: new Set(bdot.keys()) };
+  const streets = { halves: streetHalves(bands), axis: (l: Line): Line => (bdot.has(l.id) ? (orthoPieces(l, offsets, runOn)?.[0] ?? l) : l), exact: new Set(bdot.keys()) };
   const widths = streetWidths(laidLines, (w) => isCarriageway(w.piece.tags) || w.atStreet, [...kerbs.widened].map(([b, w]) => [b, { runs: w.lanes }] as const));
   // Each zebra across its carriageway from kerb to kerb as laid, square to the axis (G-836).
   bands.splice(0, bands.length, ...laidZebras(bands, kerbs, zebraSpots(data.nodes, crossingWays, roads, lines), roads, asideOf, areas));

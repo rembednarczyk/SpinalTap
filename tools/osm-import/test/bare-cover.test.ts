@@ -6,6 +6,7 @@ import { THRESHOLDS } from "../../orto/src/thresholds.ts";
 import { FILL, FILL_CLEARED, type TownPlaces, coverFills, townPlaces, withFills } from "../src/bare-cover.ts";
 import { frontages } from "../src/bare-fronts.ts";
 import { type Pt, type Rect, pointInRing, signedArea } from "../src/geometry.ts";
+import { areaBand, chunkGround, lineBands } from "../src/ground.ts";
 import { type GroundOut } from "../src/model.ts";
 
 /** A 20 m square's cover: green west of x = 10, paving east of it, `at` overriding a sample. */
@@ -93,11 +94,53 @@ describe("bare ground laid from the orthophoto's cover (ADR-0077 step 1.1)", () 
     expect(surfaceAt(coverFills(RECT, cover(at), [east], [], TOWN), { x: 15.25, z: 10.25 })).toEqual(["square"]);
   });
 
+  it("keeps a lawn running from one paved place to the next whole: its sliver between them is the lawn's, however small (G-1743)", () => {
+    // Two places 8 m apart, 2 m once grown by `FILL.zoneMargin`; a lawn across both between z 6 and 14, paving round it.
+    const town: TownPlaces = { areas: [box(0, 0, 6, 20), box(14, 0, 20, 20)], stops: [], shops: [] };
+    const across = (x: number, z: number) => (z > 6 && z < 14 ? COVER.green : COVER.paving);
+    const fills = coverFills(RECT, cover(across), [], [], town);
+    for (const x of [9.25, 10.25, 10.75]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual(["grass"]);
+    // A lawn of the one place and the other's paving: a strip by the paving, not part of a lawn; it goes.
+    const strip = coverFills(RECT, cover((x, z) => (x < 11 ? across(x, z) : COVER.paving)), [], [], town);
+    expect(surfaceAt(strip, { x: 10.25, z: 10.25 })).toEqual([]);
+    expect(surfaceAt(strip, { x: 5.25, z: 10.25 })).toEqual(["grass"]);
+  });
+
   it("gives way within 5 m of a carriageway behind bare ground on its kerb, and stays on the kerb", () => {
     const fills = coverFills(RECT, cover((x) => (x > 12 && x < 13 ? COVER.asphalt : undefined)), [road], [], TOWN);
     for (const x of [12.25, 13.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual([]);
     expect(surfaceAt(fills, { x: 18.25, z: 10.25 })).toEqual(["square"]);
     expect(surfaceAt(fills, { x: 7.75, z: 10.25 })).toEqual(["grass"]);
+  });
+
+  it("does not give way to a car park laid out as a lot: a yard's asphalt runs on round it with no kerb; a bay along a kerb still does (G-1667)", () => {
+    /** A car park east of the green, as the import lays it: its band's piece in the chunk. */
+    const park = (tags: Record<string, string>): GroundOut[] => chunkGround([areaBand({ id: "w1", osmId: 1, tags: { amenity: "parking", ...tags }, ring: box(8, 0, 12, 20), holes: 0 })!], RECT);
+    const asphalt = cover((x) => (x > 12 && x < 13 ? COVER.asphalt : undefined));
+    // `parking=surface` is the default: a car park without the tag is a lot too.
+    for (const ground of [park({ parking: "surface", access: "private" }), park({})]) {
+      const fills = coverFills(RECT, asphalt, ground, [], TOWN);
+      for (const x of [13.25, 14.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual(["square"]);
+      expect(surfaceAt(fills, { x: 12.25, z: 10.25 })).toEqual([]);
+    }
+    const fills = coverFills(RECT, asphalt, park({ parking: "street_side" }), [], TOWN);
+    for (const x of [13.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual([]);
+    expect(surfaceAt(fills, { x: 18.25, z: 10.25 })).toEqual(["square"]);
+  });
+
+  it("does not give way to a driveway or a car park's aisle: a yard's way with no kerb of a street; a service road still does (G-1724)", () => {
+    /** A 4 m wide service way along x = 10, as the import lays it: its band's piece in the chunk. */
+    const way = (tags: Record<string, string>): GroundOut[] =>
+      chunkGround(lineBands({ id: "w1", osmId: 1, tags: { highway: "service", width: "4", ...tags }, line: [{ x: 10, z: -5 }, { x: 10, z: 25 }] }, false), RECT);
+    const asphalt = cover((x) => (x > 12 && x < 13 ? COVER.asphalt : undefined));
+    for (const service of ["driveway", "parking_aisle"]) {
+      const fills = coverFills(RECT, asphalt, way({ service }), [], TOWN);
+      for (const x of [13.25, 14.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${service} ${x}`).toEqual(["square"]);
+      expect(surfaceAt(fills, { x: 12.25, z: 10.25 })).toEqual([]);
+    }
+    const fills = coverFills(RECT, asphalt, way({}), [], TOWN);
+    for (const x of [13.25, 16.25]) expect(surfaceAt(fills, { x, z: 10.25 }), `${x}`).toEqual([]);
+    expect(surfaceAt(fills, { x: 18.25, z: 10.25 })).toEqual(["square"]);
   });
 
   it("lays a strip between a carriageway and the next piece past it however narrow (step 1.2)", () => {
@@ -133,6 +176,36 @@ describe("bare ground laid from the orthophoto's cover (ADR-0077 step 1.1)", () 
     expect(surfaceAt(green, { x: 15.25, z: 8.25 })).toEqual(["grass"]);
     const paved = coverFills(RECT, cover(() => COVER.paving), [pavement, lawn], []);
     expect(surfaceAt(paved, { x: 15.25, z: 8.25 })).not.toContain("grass");
+  });
+
+  it("lays the green of a gap up to 3 m between two lawns, whatever its width, and no wider gap (G-1798)", () => {
+    // Two lawns of the map along x, green between them: a strip under the loose regions' least width.
+    const across = (gap: number, at?: (x: number, z: number) => number | undefined, walls: Pt[][] = []) =>
+      coverFills(RECT, cover(at ?? (() => COVER.green)), [piece("grass", box(0, 0, 9, 20)), piece("grass", box(9 + gap, 0, 20, 20))], walls);
+    expect(surfaceAt(across(3), { x: 10.25, z: 10.25 })).toEqual(["grass"]);
+    expect(surfaceAt(across(3), { x: 11.75, z: 10.25 })).toEqual(["grass"]);
+    expect(surfaceAt(across(3.5), { x: 10.25, z: 10.25 })).toEqual([]);
+    // Along z alike: lawns south and north, 2 m apart.
+    const north = coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 20, 9)), piece("grass", box(0, 11, 20, 20))], []);
+    expect(surfaceAt(north, { x: 10.25, z: 9.75 })).toEqual(["grass"]);
+    // Paving in the gap, or paving the leaf-off flight shows under a crown: the strip stays bare, whole.
+    const paved = across(3, (x) => (x > 10 && x < 11 ? COVER.paving : COVER.green));
+    expect([surfaceAt(paved, { x: 10.25, z: 10.25 }), surfaceAt(paved, { x: 9.25, z: 10.25 })]).toEqual([[], []]);
+    const leafOff = across(3, (x, z) => (x > 10 && x < 10.5 && z > 10 && z < 10.5 ? COVER.canopyHard : COVER.green));
+    expect([surfaceAt(leafOff, { x: 10.25, z: 10.25 }), surfaceAt(leafOff, { x: 9.25, z: 5.25 })]).toEqual([[], []]);
+    // A lawn by a wall or a walk is no gap between two lawns.
+    expect(surfaceAt(coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 9, 20))], [box(11.5, 0, 20, 20)]), { x: 10.25, z: 10.25 })).toEqual([]);
+    expect(surfaceAt(coverFills(RECT, cover(() => COVER.green), [piece("grass", box(0, 0, 9, 20)), piece("footway", box(11.5, 0, 20, 20))], []), { x: 10.25, z: 10.25 })).toEqual([]);
+  });
+
+  it("lays a gap's region whole or not at all: a part past the gap would be left a narrower strip by the lawn (G-1798)", () => {
+    // The 3 m strip between two lawns runs on north past the east lawn's end, by a wall: no gap there.
+    const lawns = [piece("grass", box(0, 0, 9, 20)), piece("grass", box(12, 0, 20, 14))];
+    const fills = coverFills(RECT, cover(() => COVER.green), lawns, [box(13, 14, 20, 20)]);
+    expect([surfaceAt(fills, { x: 10.25, z: 5.25 }), surfaceAt(fills, { x: 12.25, z: 17.25 })]).toEqual([[], []]);
+    // A wall closing the strip's end instead: the strip is all gap and laid.
+    const closed = coverFills(RECT, cover(() => COVER.green), lawns, [box(9, 14, 20, 20)]);
+    expect(surfaceAt(closed, { x: 10.25, z: 5.25 })).toEqual(["grass"]);
   });
 
   it("lays a pedestrian street's frontage up to the walls, paved where the cover shows no lawn or paving, and not a yard behind them (G-853)", () => {

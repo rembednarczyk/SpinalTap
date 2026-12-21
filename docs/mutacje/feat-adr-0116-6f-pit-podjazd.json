@@ -1,0 +1,241 @@
+{
+  "opis": "ADR-0116 etap 6f: progi podjazdu na pozycję PIT (zasięg 40 m, promień pasa 1,5 m, granice pasa wolnego, poprawka prędkości 0,8/m i 6 m/s, odstęp za jej tyłem, obok niej, w jej stronę, prędkość 8-18 m/s i poziom 3 z nowym wejściem, pierwsza po id, tylko w jej stronę; poprawka po weryfikacji: pas przeciwny czytany 4 s naprzód), każdy x0,5 i x3",
+  "testy": [
+    "packages/sim/test/police-pit-approach-rules.test.ts",
+    "packages/sim/test/police-pit-approach.test.ts",
+    "packages/sim/test/police-pit-oncoming.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "APPROACH_REACH x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const APPROACH_REACH = 40;",
+      "zamiana": "export const APPROACH_REACH = 20;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "APPROACH_REACH x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const APPROACH_REACH = 40;",
+      "zamiana": "export const APPROACH_REACH = 120;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_ROOM x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const LANE_ROOM = 1.5;",
+      "zamiana": "export const LANE_ROOM = 0.75;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LANE_ROOM x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const LANE_ROOM = 1.5;",
+      "zamiana": "export const LANE_ROOM = 4.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CLOSING.gain x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const CLOSING = { gain: 0.8, most: 6 } as const;",
+      "zamiana": "export const CLOSING = { gain: 0.4, most: 6 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CLOSING.gain x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const CLOSING = { gain: 0.8, most: 6 } as const;",
+      "zamiana": "export const CLOSING = { gain: 2.4, most: 6 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CLOSING.most x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const CLOSING = { gain: 0.8, most: 6 } as const;",
+      "zamiana": "export const CLOSING = { gain: 0.8, most: 3 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CLOSING.most x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const CLOSING = { gain: 0.8, most: 6 } as const;",
+      "zamiana": "export const CLOSING = { gain: 0.8, most: 18 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miejsce obok: szczelina x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "(PIT_SIDE.least + PIT_SIDE.most) / 2) };",
+      "zamiana": "(0.5 * (PIT_SIDE.least + PIT_SIDE.most)) / 2) };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "miejsce obok: szczelina x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "(PIT_SIDE.least + PIT_SIDE.most) / 2) };",
+      "zamiana": "(3 * (PIT_SIDE.least + PIT_SIDE.most)) / 2) };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas wolny: PIT_SIDE.least x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "side * (hh.x + PIT_SIDE.least)",
+      "zamiana": "side * (hh.x + 0.5 * PIT_SIDE.least)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas wolny: PIT_SIDE.least x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "side * (hh.x + PIT_SIDE.least)",
+      "zamiana": "side * (hh.x + 3 * PIT_SIDE.least)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas wolny: PIT_SIDE.most x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "side * (hh.x + PIT_SIDE.most + 2 * hu.x)",
+      "zamiana": "side * (hh.x + 0.5 * PIT_SIDE.most + 2 * hu.x)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas wolny: PIT_SIDE.most x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "side * (hh.x + PIT_SIDE.most + 2 * hu.x)",
+      "zamiana": "side * (hh.x + 3 * PIT_SIDE.most + 2 * hu.x)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obok niej: hu.x x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "const beside = Math.abs(now.lat - want.lat) <= hu.x;",
+      "zamiana": "const beside = Math.abs(now.lat - want.lat) <= 0.5 * hu.x;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obok niej: hu.x x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "const beside = Math.abs(now.lat - want.lat) <= hu.x;",
+      "zamiana": "const beside = Math.abs(now.lat - want.lat) <= 3 * hu.x;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp za jej tyłem: STOP_GAP x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "-hh.z - STOP_GAP - hu.z",
+      "zamiana": "-hh.z - 0.5 * STOP_GAP - hu.z",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odstęp za jej tyłem: STOP_GAP x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "-hh.z - STOP_GAP - hu.z",
+      "zamiana": "-hh.z - 3 * STOP_GAP - hu.z",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "w jej stronę: próg 0 w dół",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "return a.x * b.x + a.z * b.z > 0;",
+      "zamiana": "return a.x * b.x + a.z * b.z > -0.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "w jej stronę: próg 0 w górę",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "return a.x * b.x + a.z * b.z > 0;",
+      "zamiana": "return a.x * b.x + a.z * b.z > 0.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podjazd bez warunku jej prędkości",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "!pitSpeed(her.car) || !onHerTail",
+      "zamiana": "!onHerTail",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pierwsza po id: odwrócona kolejność",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "o.id < u.id && pitHunt(ctx, o)",
+      "zamiana": "o.id > u.id && pitHunt(ctx, o)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "poziom 3 jako 2",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "heat.level < 3",
+      "zamiana": "heat.level < 2",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "poziom 3 jako 4",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "heat.level < 3",
+      "zamiana": "heat.level < 4",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SPEED.least x0.5 (nowe wejście: podjazd)",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
+      "zamiana": "export const PIT_SPEED = { least: 4, most: 18 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SPEED.least x3 (nowe wejście: podjazd)",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
+      "zamiana": "export const PIT_SPEED = { least: 24, most: 18 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SPEED.most x0.5 (nowe wejście: podjazd)",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
+      "zamiana": "export const PIT_SPEED = { least: 8, most: 9 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_SPEED.most x3 (nowe wejście: podjazd)",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_SPEED = { least: 8, most: 18 } as const;",
+      "zamiana": "export const PIT_SPEED = { least: 8, most: 54 } as const;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ONCOMING_TIME x0.5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const ONCOMING_TIME = 4;",
+      "zamiana": "export const ONCOMING_TIME = 2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ONCOMING_TIME x3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "export const ONCOMING_TIME = 4;",
+      "zamiana": "export const ONCOMING_TIME = 12;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas przeciwny: bez czytania naprzód",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "otherWayBeside(her.car, unit.car, side) ? ONCOMING_TIME : 0",
+      "zamiana": "0",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas przeciwny: zawsze czytany naprzód (też pasy w jej stronę)",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "otherWayBeside(her.car, unit.car, side) ? ONCOMING_TIME : 0",
+      "zamiana": "ONCOMING_TIME",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pierwsza po id: także obrócona",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "cars.some((c) => c.id === o.id && onHerTail(her.car, c.car))",
+      "zamiana": "cars.some((c) => c.id === o.id && inReach(her.car, c.car))",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

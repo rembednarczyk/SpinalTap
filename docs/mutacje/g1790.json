@@ -1,0 +1,148 @@
+{
+  "opis": "G-1790: stop aut ruchu w czasie auta (tempo zegara ruchu: mediana speed/ownSpeed aut ulicy), progi przyspieszenia i SMOOTH z obu stron",
+  "mutacje": [
+    {
+      "nazwa": "BRAKE_DECEL x0,5",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "export const BRAKE_DECEL = 1;",
+      "zamiana": "export const BRAKE_DECEL = 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BRAKE_DECEL x3",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "export const BRAKE_DECEL = 1;",
+      "zamiana": "export const BRAKE_DECEL = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BRAKE_RELEASE x0,5",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "export const BRAKE_RELEASE = 0.5;",
+      "zamiana": "export const BRAKE_RELEASE = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "BRAKE_RELEASE x3",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "export const BRAKE_RELEASE = 0.5;",
+      "zamiana": "export const BRAKE_RELEASE = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PULL_AWAY x0,5",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "export const PULL_AWAY = 0.2;",
+      "zamiana": "export const PULL_AWAY = 0.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PULL_AWAY x3",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "export const PULL_AWAY = 0.2;",
+      "zamiana": "export const PULL_AWAY = 0.6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SMOOTH x0,5",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "export const SMOOTH = 0.12;",
+      "zamiana": "export const SMOOTH = 0.06;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SMOOTH x3",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "export const SMOOTH = 0.12;",
+      "zamiana": "export const SMOOTH = 0.36;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok lamp w sekundach klatki (bez tempa)",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "dt === null || !own ? dt : dt * this.pace",
+      "zamiana": "dt",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto bez ownSpeed też w tempie ruchu",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "dt === null || !own ? dt : dt * this.pace",
+      "zamiana": "dt === null ? dt : dt * this.pace",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tempo także przy postoju (0/0)",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "at.ownSpeed !== undefined && at.ownSpeed > 0 ?",
+      "zamiana": "at.ownSpeed !== undefined && at.ownSpeed >= 0 ?",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tempo z ostatniego auta, nie z mediany",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "this.pace = paces.sort((a, b) => a - b)[paces.length >> 1]!",
+      "zamiana": "this.pace = paces[paces.length - 1]!",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tempo z prędkości pozornej odwrotnie",
+      "plik": "packages/engine/src/renderer/tail-lights.ts",
+      "testy": [
+        "packages/engine/test/tail-lights.test.ts",
+        "packages/engine/test/tail-lights-traffic.test.ts"
+      ],
+      "tekst": "[at.speed / at.ownSpeed]",
+      "zamiana": "[at.ownSpeed / at.speed]",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

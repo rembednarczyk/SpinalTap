@@ -149,6 +149,13 @@ describe("the street furniture by chunk (ADR-0115)", () => {
     for (const id of IDS) expect(WORLD_STREET_PROPS[id], id).toEqual(WHOLE.get(id));
   });
 
+  it("hangs every flower basket on a lamp the game kept, none in the air where its lamp gave way (G-1551)", () => {
+    const lamps = [...WHOLE.values()].flat().filter((i) => i.prop === "lamp-pastoral" || i.prop === "lamp-candelabra");
+    const hung = [...WHOLE.values()].flat().filter((i) => i.prop === "hanging-basket");
+    expect(hung.length).toBeGreaterThan(0);
+    expect(hung.filter((b) => !lamps.some((l) => Math.hypot(l.x - b.x, l.z - b.z) <= 0.3)).map((b) => `${b.x},${b.z}`)).toEqual([]);
+  });
+
   it("gives a reader of a place the whole city's pieces there, in their order", () => {
     const all = IDS.flatMap((id) => WHOLE.get(id)!);
     for (const box of [

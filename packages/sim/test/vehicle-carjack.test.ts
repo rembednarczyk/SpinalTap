@@ -17,13 +17,20 @@ import { teleportPlayer, armedSim } from "./helpers";
 type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
 const TYSIACLECIA = ground(820, 352);
+/** How far from the car's lane 20 m ahead any other vehicle is when it is picked (m): the road she drives it on is clear. */
+const CLEAR = 25;
 const press = (over: Partial<InputFrame>): InputFrame => ({ ...EMPTY_INPUT, ...over });
 
-/** Rush hour on Aleja Tysiąclecia with her standing 6 m ahead of a driving car, in its lane. */
+/**
+ * Rush hour on Aleja Tysiąclecia at 8:08 with her standing 6 m ahead of a driving car, in its lane. At 8:00
+ * the car she takes drove into a trolleybus standing at its stop by the market (route 11), which the stops
+ * of Niecała's import delay up the line (#1859); with main's G-1512 and G-1350 streets merged in, 8:03 had
+ * another vehicle 15 m from its lane 20 m on, and 8:08 has none within 44 m (`CLEAR` 25 m).
+ */
 const inTheWay = (): { sim: Simulation; car: Car } => {
   const sim = armedSim({ seed: 3, crowd: "off", traffic: "high" });
   const now = Math.floor((sim.clock.seconds % 86400) / 60);
-  sim.enqueue({ type: "wait", minutes: (hm(8) - now + 1440) % 1440 });
+  sim.enqueue({ type: "wait", minutes: (hm(8, 8) - now + 1440) % 1440 });
   sim.step();
   teleportPlayer(sim, TYSIACLECIA, 0);
   for (let i = 0; i < 200; i++) {
@@ -31,6 +38,9 @@ const inTheWay = (): { sim: Simulation; car: Car } => {
     const car = [...sim.world].filter((e): e is Car => e.vehicle !== undefined && e.vehicle.v > 4 && e.view?.kind === "vehicle" && e.view.model !== "trolleybus").sort((a, b) => a.id - b.id)[0];
     if (car) {
       const pose = lanePose(TRAFFIC_ROUTES[car.vehicle.route]!, car.vehicle.s + car.vehicle.half.l + 6);
+      const on = lanePose(TRAFFIC_ROUTES[car.vehicle.route]!, car.vehicle.s + 20);
+      const others = [...sim.world].filter((o) => o !== car && o.vehicle !== undefined).map((o) => Math.hypot(o.position.x - on.x, o.position.z - on.z));
+      expect(Math.min(...others), "the nearest other vehicle to its lane ahead").toBeGreaterThan(CLEAR);
       teleportPlayer(sim, { x: pose.x, y: car.position.y, z: pose.z }, car.yaw + Math.PI);
       return { sim, car };
     }
@@ -218,6 +228,16 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     // The car stays, asleep, where she left it.
     for (let i = 0; i < 120; i++) sim.step();
     expect([...sim.world].some((e) => e.id === left.id && e.car)).toBe(true);
+  });
+
+  it("takes the street car's damage with it: a car hit past its weakening stays as hit (ADR-0130 stage 3)", () => {
+    const { sim, car } = inTheWay();
+    car.vehicle.damage = 0.7;
+    for (let i = 0; i < 300 && sim.session.focusPrompt !== TAKE_CAR_PROMPT; i++) sim.step();
+    sim.step(press({ interact: true }));
+    untilActDone(sim);
+    const mine = [...sim.world].find((e) => e.id === sim.session.driving);
+    expect(mine?.car?.damage).toBe(0.7);
   });
 
   it("opens its driver's door upward while she gets in and out, and shuts it once she sits or stands clear (scissor doors, 21.11)", () => {

@@ -15,7 +15,8 @@ import { freeze, step, teleport, newGame, waitForGame, waitForPlay } from "./hel
  * dressed; without it the models are off. `SHOT_JUMP` (JSON, a part of the domain such as a running
  * contract and flags) is jumped into before the shots, for a job's look (W-3's line, ADR-0082).
  * `SHOT_WEATHER` (clear, overcast, drizzle, rain, storm, fog, smog) holds that sky (`?weather=`,
- * ADR-0112, G-1044); without it the sky is seed 7's at the clock.
+ * ADR-0112, G-1044); without it the sky is seed 7's at the clock. `SHOT_PARKED_DAMAGE` (0..1) damages
+ * the parked car nearest to each spot before its shot, as a crash into it would (ADR-0130 stage 7, its smoke).
  */
 const listed = process.env.GLITCH_SPOTS ?? "[]";
 const spots = JSON.parse(listed.endsWith(".json") ? readFileSync(listed, "utf8") : listed) as [string, number, number, number, number, number?][];
@@ -30,6 +31,9 @@ const models = process.env.SHOT_MODELS === "on";
 
 /** The sky held for the shots (`?weather=`), or the run's own. */
 const weather = process.env.SHOT_WEATHER ? `&weather=${encodeURIComponent(process.env.SHOT_WEATHER)}` : "";
+
+/** The damage of the parked car nearest to each spot (`SHOT_PARKED_DAMAGE`), or null for none. */
+const parkedDamage = process.env.SHOT_PARKED_DAMAGE === undefined ? null : Number(process.env.SHOT_PARKED_DAMAGE);
 
 /** The hour of the shots, or null for the game's starting time. */
 const hour = process.env.SHOT_HOUR === undefined ? null : Number(process.env.SHOT_HOUR);
@@ -68,6 +72,11 @@ test("shots of the hunters' places", async ({ page }) => {
   for (const [name, x, z, yaw, pitch, y] of spots) {
     await teleport(page, x, z, yaw, pitch, y);
     await step(page, 5);
+    // The parked cars' solids are in once the steps streamed their chunk in.
+    if (parkedDamage !== null) {
+      expect(await page.evaluate((d) => window.__seki!.damageParked(d), parkedDamage), `${name}: no parked car near`).not.toBeNull();
+      await step(page, 1);
+    }
     // `citySettled()` and the camera are the renderer's last frame, which may still be the
     // previous view (G-013): wait for a frame drawn after the step, with the city round it built.
     const drawn = await page.evaluate(() => window.__seki!.frames!());

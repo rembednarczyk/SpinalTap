@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
-import { VEHICLE_MODELS, VEHICLE_SIZE, type VehicleModel, bodySpec, driverSeat, hoverSpec, isDrivable } from "../../../packages/core/src";
+import { VEHICLE_SIZE, type VehicleModel, bodySpec, driverSeat, hoverSpec, isDrivable } from "../../../packages/core/src";
 import { parseCityKit } from "../../../packages/engine/src/renderer/city-kit-data";
 import { type CityProps, kitUvs, mergeCityProps, parseCityProps } from "../../../packages/engine/src/renderer/city-props";
 import { type VehicleProps, type VehicleTemplate, closeUpTemplate, paintOf, vehicleTemplates } from "../../../packages/engine/src/renderer/vehicle-models";
@@ -10,7 +10,7 @@ import { FACTION_COLORS, TESSEN_LIGHTS } from "../../../packages/engine/src/rend
 import { decodePng } from "../../../packages/engine/test/png-rgba";
 import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
 import { doorFaults } from "../../../packages/engine/test/vehicle-door-probes";
-import { glbExtras, openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
+import { type GlassKind, type SeatAt, glbExtras, openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
 
 /**
  * The street's vehicles of ADR-0058 stage 4 as the renderer draws them, against the bodies the
@@ -24,7 +24,8 @@ import { glbExtras, openRays, seatFaults, windowHits } from "../../../packages/e
  * body it fits, once: against its body as the others, and on the bodies she drives from its seat
  * (`vehicle-probes.ts`: her seat's room, the cabin closed round her, her window clear). Tessen's patrol car on
  * repulsors too (ADR-0116, `LOOKED`), though no body of the city wears it yet: its lowest the pods' undersides at
- * its hover, her seat its file's (`seat`: the simulation's is a car's until stage 3).
+ * its hover, her seat its file's (`seat`: the simulation's is a car's until stage 3). And the civilian hovercar (stage
+ * 7a), a share of the traffic's draw, with its close-up (ADR-0131 stage 2).
  */
 
 type Finding = { readonly at: string; readonly what: string };
@@ -38,8 +39,18 @@ const COVER_LENGTH = 0.97;
 const COVER_WIDTH = 0.9;
 /** How far its lowest point may stand off the road (m), a hover's off its hover. */
 const OFF_ROAD = 0.05;
-/** The bodies whose looks the scan checks: the city's and the patrol car (ADR-0116 stage 2). */
-const LOOKED: readonly VehicleModel[] = [...VEHICLE_MODELS, "tessen-hover"];
+/**
+ * How far a hover's phone version may stand off its hover (m): its rings are their lit hoops alone, the tyre round them
+ * left out, their undersides 6 cm over the near version's (the civilian hovercar, `vehicle-cyber-look.test.ts`).
+ * Nothing of it meets the road, so no gap shows.
+ */
+const OFF_HOVER_LITE = 0.08;
+/**
+ * The bodies whose looks the scan checks: every body the renderer has a look for, the city's, the patrol car (ADR-0116
+ * stage 2) and the civilian hovercar (stage 7a). Taken from the renderer's table, not listed here: the hovercar was
+ * missed by such a list (G-1612).
+ */
+export const LOOKED = Object.keys(VEHICLE_VARIANTS) as readonly VehicleModel[];
 
 const extent = (t: VehicleTemplate) => {
   const min = [Infinity, Infinity, Infinity];
@@ -67,23 +78,41 @@ export const vehicleFaults = (model: VehicleModel, lod: VehicleLod, t: VehicleTe
   if (max[2] - min[2] < length * COVER_LENGTH || max[0] - min[0] < width * COVER_WIDTH) {
     out["vehicle-short-of-body"] = `${lod} ${(max[0] - min[0]).toFixed(2)} x ${(max[2] - min[2]).toFixed(2)} for ${width} x ${length}`;
   }
-  const ground = hoverSpec(model)?.repulsors.hover ?? 0;
-  if (min[1] > ground + OFF_ROAD || min[1] < ground - 0.01) out["vehicle-floating"] = `${lod} lowest at ${min[1].toFixed(2)} m`;
+  const hover = hoverSpec(model)?.repulsors.hover;
+  const ground = hover ?? 0;
+  const off = hover !== undefined && lod === "lite" ? OFF_HOVER_LITE : OFF_ROAD;
+  if (min[1] > ground + off || min[1] < ground - 0.01) out["vehicle-floating"] = `${lod} lowest at ${min[1].toFixed(2)} m`;
   return out;
 };
 
+const cityFile = (name: string) => new URL(`../../../packages/app/public/city/${name}`, import.meta.url);
 const file = (name: string): ArrayBuffer => {
-  const b = readFileSync(new URL(`../../../packages/app/public/city/${name}`, import.meta.url));
+  const b = readFileSync(cityFile(name));
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
+
+/**
+ * The looks with files of their own (4.12, `city/vehicles/<look>.glb`), which the game loads with the props: every look
+ * of the renderer's table that has one, not a list of its own (G-1612: `veh-cyber` was left out of one).
+ */
+export const lookFiles = (): string[] => [...new Set(LOOKED.flatMap((m) => VEHICLE_VARIANTS[m].map((v) => v.key)))].filter((k) => existsSync(cityFile(`vehicles/${k}.glb`)));
+
+/** The city kit and the looks' props as the game loads them: the looks with files of their own (4.12) with the props. */
+export const loadLooks = (): { readonly kit: ReturnType<typeof parseCityKit>; readonly look: VehicleProps } => {
+  const kit = parseCityKit(file("city-kit.glb"));
+  const props = lookFiles().reduce((p, k) => mergeCityProps(p, parseCityProps(file(`vehicles/${k}.glb`))), parseCityProps(file("vehicle-props.glb")));
+  return { kit, look: { data: props, uvs: kitUvs(props, kit) } };
+};
+
+/** Every look of every body the checks take, fitted to it as the renderer fits it (its close-up's file in `pair.closeUp`). */
+export const fittedLooks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps) =>
+  LOOKED.flatMap((model) => VEHICLE_VARIANTS[model].map((variant) => ({ model, variant, pair: vehicleTemplates(kit, model, 0, { props: look, variant }) })));
 
 /** The checks of the vehicles' looks over the city's parked cars and the traffic's looks. */
 export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () => Finding[]> => {
   let memo: Map<string, Partial<Record<string, string>>> | null = null;
-  const kit = parseCityKit(file("city-kit.glb"));
-  // The looks with files of their own (4.12) come with the props, as in the game.
-  const props = ["veh-porsche", "veh-datsun", "veh-tessen"].reduce((p, k) => mergeCityProps(p, parseCityProps(file(`vehicles/${k}.glb`))), parseCityProps(file("vehicle-props.glb")));
-  const look = { data: props, uvs: kitUvs(props, kit) };
+  const { kit, look } = loadLooks();
+  const props = look.data;
   const has = (k: string) => kit.models.has(k) || props.models.has(k);
   const keyOf = (model: VehicleModel, v: VehicleVariant | null) => `${model}:${v?.key ?? "procedural"}`;
   const closeUps = closeUpChecks(kit, look);
@@ -91,13 +120,10 @@ export const vehicleChecks = (parked: readonly ParkedCar[]): Record<string, () =
   const faults = (): Map<string, Partial<Record<string, string>>> => {
     if (memo) return memo;
     memo = new Map();
-    for (const model of LOOKED) {
-      for (const variant of VEHICLE_VARIANTS[model]) {
-        const pair = vehicleTemplates(kit, model, 0, { props: look, variant });
-        const lite = vehicleTemplates(kit, model, 0, { props: look, variant, lite: true });
-        if (!pair || !lite) continue;
-        memo.set(keyOf(model, variant), { ...vehicleFaults(model, "far", pair.far), ...vehicleFaults(model, "lite", lite.near), ...vehicleFaults(model, "near", pair.near) });
-      }
+    for (const { model, variant, pair } of fittedLooks(kit, look)) {
+      const lite = vehicleTemplates(kit, model, 0, { props: look, variant, lite: true });
+      if (!pair || !lite) continue;
+      memo.set(keyOf(model, variant), { ...vehicleFaults(model, "far", pair.far), ...vehicleFaults(model, "lite", lite.near), ...vehicleFaults(model, "near", pair.near) });
     }
     return memo;
   };
@@ -139,13 +165,10 @@ const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps):
     const skin = data.models.get(key)?.skin;
     if (skin && data.skins?.has(skin) && !skins.has(skin)) skins.set(skin, data);
   };
-  for (const model of LOOKED) {
-    for (const variant of VEHICLE_VARIANTS[model]) {
-      const pair = vehicleTemplates(kit, model, 0, { props: look, variant });
-      add(look.data, variant.key);
-      if (pair?.closeUp) add(parseCityProps(file(`vehicles/${pair.closeUp}.glb`)), pair.closeUp);
-      else add(look.data, `${variant.key}-hi`);
-    }
+  for (const { variant, pair } of fittedLooks(kit, look)) {
+    add(look.data, variant.key);
+    if (pair?.closeUp) add(parseCityProps(file(`vehicles/${pair.closeUp}.glb`)), pair.closeUp);
+    else add(look.data, `${variant.key}-hi`);
   }
   return [...skins].flatMap(([skin, data]) => {
     const { count, at } = sourceRemnants(decodePng(data.skins!.get(skin)!.color, inflateSync), OWN_DECALS);
@@ -153,8 +176,30 @@ const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps):
   });
 };
 
+/**
+ * What a close-up's triangle is to her window's probe (G-1635), from its file's glass range (`glass`, ADR-0131 3a) and
+ * inside (the palette tool's hovercar); none for a file that does not say its inside (Kozioł's says its glass only): the
+ * probe keeps a sedan's window.
+ */
+export const kindIn = (name: string): ((triangle: number) => GlassKind) | undefined => {
+  const extras = glbExtras(file(`vehicles/${name}.glb`), name);
+  if (!extras.glass || !extras.inside) return undefined;
+  const [{ first: g, count: gn }, [first, count]] = [extras.glass as { first: number; count: number }, extras.inside as [number, number]];
+  // `glass` counts indices (the renderer's range), `inside` triangles.
+  return (i) => (i * 3 >= g && i * 3 < g + gn ? "glass" : i >= first && i < first + count ? "inside" : "body");
+};
+
+/**
+ * Her window from her seat in a close-up: along a sedan's window, and with its file's panes and inside (`kind`) along
+ * every ray through them too. Each alone misses what the other finds (G-1635, verifier of 19.12): the panes' probe a pane
+ * turned to her (G-1104's black slab) and a pane painted over with its lining (the flank before G-1636: the body's paint
+ * is no pane), a sedan's window a lining laid over a pane off its three rays.
+ */
+export const closeUpWindow = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind): string[] =>
+  kind ? [...windowHits(t, seat), ...windowHits(t, seat, kind)] : windowHits(t, seat);
+
 /** Where she sits in a look's close-up: the simulation's seat, its height a hover's file's (`seat`, ADR-0116). */
-const seatIn = (model: VehicleModel, name: string): { readonly x: number; readonly y: number; readonly z: number } => {
+export const seatIn = (model: VehicleModel, name: string): { readonly x: number; readonly y: number; readonly z: number } => {
   const seat = driverSeat(bodySpec(model));
   if (!hoverSpec(model)) return seat;
   const hips = (glbExtras(file(`vehicles/${name}.glb`), name).seat as number[] | undefined)?.[1];
@@ -162,6 +207,27 @@ const seatIn = (model: VehicleModel, name: string): { readonly x: number; readon
 };
 
 type CloseUpKind = "vehicle-closeup-off-body" | "vehicle-closeup-short-of-body" | "vehicle-closeup-floating" | "vehicle-closeup-seat" | "vehicle-closeup-cabin-open" | "vehicle-closeup-window" | "vehicle-closeup-door";
+/** The probes of a close-up, each run once for the kinds it finds. */
+type CloseUpStage = "box" | "seat" | "cabin-open" | "window" | "door";
+const STAGE_OF: Record<CloseUpKind, CloseUpStage> = {
+  "vehicle-closeup-off-body": "box",
+  "vehicle-closeup-short-of-body": "box",
+  "vehicle-closeup-floating": "box",
+  "vehicle-closeup-seat": "seat",
+  "vehicle-closeup-cabin-open": "cabin-open",
+  "vehicle-closeup-window": "window",
+  "vehicle-closeup-door": "door",
+};
+/** A look's close-up on a body it fits: its template, the props it comes from, whether in a file of its own, her seat if she drives it. */
+interface CloseUp {
+  readonly key: string;
+  readonly model: VehicleModel;
+  readonly name: string;
+  readonly t: VehicleTemplate;
+  readonly data: CityProps | undefined;
+  readonly file: boolean;
+  readonly seat: SeatAt | null;
+}
 
 /**
  * The checks of the looks' close-ups (4.12): each look's `-hi` on each body it fits, at hand in the props
@@ -170,7 +236,8 @@ type CloseUpKind = "vehicle-closeup-off-body" | "vehicle-closeup-short-of-body" 
  * at every parked car.
  */
 const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps): Record<CloseUpKind, () => Finding[]> => {
-  let memo: Map<string, Partial<Record<CloseUpKind, string>>> | null = null;
+  let fitted: CloseUp[] | null = null;
+  const memo = new Map<CloseUpStage, Map<string, Partial<Record<CloseUpKind, string>>>>();
   const files = new Map<string, CityProps>();
   const skins = new Map<string, ReturnType<typeof decodePng>>();
   /** A close-up's skin's texels, decoded once a skin. */
@@ -178,42 +245,57 @@ const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps)
     if (!skins.has(key)) skins.set(key, decodePng(data.skins!.get(key)!.color, inflateSync));
     return skins.get(key)!;
   };
-  const faults = (): Map<string, Partial<Record<CloseUpKind, string>>> => {
-    if (memo) return memo;
-    memo = new Map();
-    for (const model of LOOKED) {
-      for (const variant of VEHICLE_VARIANTS[model]) {
-        const pair = vehicleTemplates(kit, model, 0, { props: look, variant });
-        const name = pair?.closeUp ?? `${variant.key}-hi`;
-        if (pair?.closeUp && !files.has(name)) files.set(name, parseCityProps(file(`vehicles/${name}.glb`)));
-        const t = pair?.high ?? (pair?.closeUp ? closeUpTemplate(kit, files.get(name)!, name, model, 0, variant.livery) : null);
-        if (!t) continue;
-        const box = vehicleFaults(model, "hi", t);
-        const f: Partial<Record<CloseUpKind, string>> = {
-          ...(box["vehicle-off-body"] ? { "vehicle-closeup-off-body": box["vehicle-off-body"] } : {}),
-          ...(box["vehicle-short-of-body"] ? { "vehicle-closeup-short-of-body": box["vehicle-short-of-body"] } : {}),
-          ...(box["vehicle-floating"] ? { "vehicle-closeup-floating": box["vehicle-floating"] } : {}),
-        };
-        if (isDrivable(model)) {
-          const seat = seatIn(model, name);
-          const [room, open, window] = [seatFaults(t, seat), openRays(t, seat), windowHits(t, seat)];
-          if (room.length) f["vehicle-closeup-seat"] = room.join("; ");
-          if (open.length) f["vehicle-closeup-cabin-open"] = `${open.length} rays out (az/el): ${open.join(" ")}`;
-          if (window.length) f["vehicle-closeup-window"] = `the driver's window hidden from her seat (dy/dz): ${window.join(" ")}`;
-          const data = pair?.high ? look.data : files.get(name);
-          if (t.door && t.skin && data?.skins?.has(t.skin)) {
-            const d = doorFaults(t, skinOf(data, t.skin), seat);
-            const rays = [d.opening, d.card].flatMap((l, i) => (l.length ? [`${l.length} ${i ? "card" : "opening"} rays on paint or street, the first ${l[0]}`] : []));
-            const what = [...d.strips, ...rays, ...d.shape];
-            if (what.length) f["vehicle-closeup-door"] = what.join("; ");
-          }
-        }
-        memo.set(`${model}:${name}`, f);
-      }
+  /** Every look's close-up on every body it fits, with her seat on a body she drives. */
+  const closeUps = (): CloseUp[] => {
+    if (fitted) return fitted;
+    fitted = [];
+    for (const { model, variant, pair } of fittedLooks(kit, look)) {
+      const name = pair?.closeUp ?? `${variant.key}-hi`;
+      if (pair?.closeUp && !files.has(name)) files.set(name, parseCityProps(file(`vehicles/${name}.glb`)));
+      const t = pair?.high ?? (pair?.closeUp ? closeUpTemplate(kit, files.get(name)!, name, model, 0, variant.livery) : null);
+      if (!t) continue;
+      const data = pair?.high ? look.data : files.get(name);
+      fitted.push({ key: `${model}:${name}`, model, name, t, data, file: !!pair?.closeUp, seat: isDrivable(model) ? seatIn(model, name) : null });
     }
-    return memo;
+    return fitted;
   };
-  const check = (kind: CloseUpKind) => (): Finding[] => [...faults()].flatMap(([k, f]) => (f[kind] ? [{ at: `closeup ${k}`, what: f[kind] }] : []));
+  /** What a stage finds on a close-up, by kind. */
+  const findsOf = (stage: CloseUpStage, { model, name, t, data, file: own, seat }: CloseUp): Partial<Record<CloseUpKind, string>> => {
+    if (stage === "box") {
+      const box = vehicleFaults(model, "hi", t);
+      return {
+        ...(box["vehicle-off-body"] ? { "vehicle-closeup-off-body": box["vehicle-off-body"] } : {}),
+        ...(box["vehicle-short-of-body"] ? { "vehicle-closeup-short-of-body": box["vehicle-short-of-body"] } : {}),
+        ...(box["vehicle-floating"] ? { "vehicle-closeup-floating": box["vehicle-floating"] } : {}),
+      };
+    }
+    if (!seat) return {};
+    if (stage === "seat") {
+      const room = seatFaults(t, seat);
+      return room.length ? { "vehicle-closeup-seat": room.join("; ") } : {};
+    }
+    if (stage === "cabin-open") {
+      const open = openRays(t, seat);
+      return open.length ? { "vehicle-closeup-cabin-open": `${open.length} rays out (az/el): ${open.join(" ")}` } : {};
+    }
+    if (stage === "window") {
+      const window = closeUpWindow(t, seat, own ? kindIn(name) : undefined);
+      return window.length ? { "vehicle-closeup-window": `the driver's window hidden from her seat (dy/dz or az/el): ${window.join(" ")}` } : {};
+    }
+    if (!(t.door && t.skin && data?.skins?.has(t.skin))) return {};
+    const d = doorFaults(t, skinOf(data, t.skin), seat);
+    const rays = [d.opening, d.card].flatMap((l, i) => (l.length ? [`${l.length} ${i ? "card" : "opening"} rays on paint or street, the first ${l[0]}`] : []));
+    const what = [...d.strips, ...rays, ...d.shape];
+    return what.length ? { "vehicle-closeup-door": what.join("; ") } : {};
+  };
+  // A stage runs in the first test of its kinds, not all of them in the first close-up's (G-1831: the door's and the
+  // rays' probes made `vehicle-closeup-off-body` 15 s of 20 on CI): the same findings, a close-up's last on its key.
+  const faults = (stage: CloseUpStage): Map<string, Partial<Record<CloseUpKind, string>>> => {
+    const found = memo.get(stage) ?? new Map(closeUps().map((c) => [c.key, findsOf(stage, c)] as const));
+    memo.set(stage, found);
+    return found;
+  };
+  const check = (kind: CloseUpKind) => (): Finding[] => [...faults(STAGE_OF[kind])].flatMap(([k, f]) => (f[kind] ? [{ at: `closeup ${k}`, what: f[kind] }] : []));
   return {
     /** A close-up out of its body: past its footprint or above its roof. */
     "vehicle-closeup-off-body": check("vehicle-closeup-off-body"),

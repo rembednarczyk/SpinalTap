@@ -1,4 +1,4 @@
-import type { EntityId, Transform, ViewDescriptor } from "@seki/core";
+import { type EntityId, type Transform, VEHICLE_SIZE, type ViewDescriptor, vehicleSpec } from "@seki/core";
 import { type GlowLayer, type Mesh, MeshClass, type Plane, type Scene, type ShaderMaterial, Vector3, VertexBuffer } from "../babylon";
 import type { RenderQuality } from "../npr/quality";
 import type { CityKit } from "./city-kit";
@@ -10,6 +10,8 @@ import { foldVertices, placeTemplate } from "./vehicle-closeups";
 import { CloseUpPools, type LookMember } from "./vehicle-closeup-pools";
 import type { CloseUpFiles } from "./vehicle-closeup-files";
 import { FleetLooks, LOOK_MARGIN, chooseLook } from "./vehicle-fleet-looks";
+import type { CarLamps } from "./vehicle-headlights";
+import { REAR_AS_BUILT, type RearLamps, writeTailLevel } from "./tail-lamps";
 
 export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
@@ -56,6 +58,8 @@ interface Member extends LookMember {
   offset: number;
   /** What was drawn last frame; a parked car is written only when this changes. */
   shown: Shown;
+  /** Its rear lamps' glass level in the colours of its near and far geometry (ADR-0134 stage 2): 1 as built. */
+  tail: number;
 }
 
 /** What a fleet draws with. */
@@ -111,6 +115,12 @@ const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): b
   return true;
 };
 
+/** Keeps `id` among a fleet's damaged (`hurt`) while its transform has damage (their smoke, ADR-0130 stage 7). */
+const keepHurt = (hurt: Map<EntityId, Transform>, id: EntityId, t: Transform): void => {
+  if ((t.damage ?? 0) > 0) hurt.set(id, t);
+  else if (hurt.size > 0) hurt.delete(id);
+};
+
 /**
  * Vehicles sharing one mesh: each is a slot of its buffers (its near and its far geometry), the
  * buffers laid out again only when vehicles come or go. A parked car is written only when its
@@ -118,6 +128,8 @@ const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): b
  */
 export class Fleet {
   private readonly members = new Map<EntityId, Member>();
+  /** The damaged ones' transforms (their smoke, ADR-0130 stage 7), kept as they come, move and go. */
+  private readonly hurt = new Map<EntityId, Transform>();
   private readonly templates = new Map<string, Pair | null>();
   /** The looks' close-ups out of their own files, and those files (4.12). */
   private readonly looks: FleetLooks;
@@ -125,6 +137,11 @@ export class Fleet {
   private dirty = false;
   private positions = new Float32Array(0);
   private normals = new Float32Array(0);
+  /** The colours: their alpha on the rear lamps' glass is how bright it glows (ADR-0134 stage 2). */
+  private colors = new Float32Array(0);
+  private painted = false;
+  /** Each car's rear lamps now (`update`'s), as built without. */
+  private rear: ((id: EntityId) => RearLamps) | null = null;
   private readonly min = new Vector3();
   private readonly max = new Vector3();
   /** The close-ups of the nearest few, a pool per look, each on its look's skin (user's notes of 21.11, 4.12). */
@@ -177,7 +194,8 @@ export class Fleet {
   }
 
   spawn(id: EntityId, view: VehicleDescriptor, t: Transform): void {
-    this.members.set(id, { view, transform: t, pair: null, offset: 0, shown: "none", slot: -1, pool: null });
+    this.members.set(id, { view, transform: t, pair: null, offset: 0, shown: "none", slot: -1, pool: null, tail: 1 });
+    keepHurt(this.hurt, id, t);
     this.dirty = true;
   }
 
@@ -186,6 +204,7 @@ export class Fleet {
     const m = this.members.get(id);
     if (!m) return false;
     m.transform = t;
+    keepHurt(this.hurt, id, t);
     return true;
   }
 
@@ -194,6 +213,7 @@ export class Fleet {
     if (!m) return;
     this.closeUps.release(m);
     this.members.delete(id);
+    this.hurt.delete(id);
     this.dirty = true;
   }
 
@@ -202,20 +222,33 @@ export class Fleet {
     for (const m of this.members.values()) yield { x: m.transform.position.x, z: m.transform.position.z, yaw: m.transform.yaw };
   }
 
-  /** The damaged vehicles' transforms, nearest to `eye` first (their smoke). */
-  damaged(eye: { x: number; z: number }): Transform[] {
-    const near = (t: Transform) => Math.hypot(t.position.x - eye.x, t.position.z - eye.z);
-    return [...this.members.values()].map((m) => m.transform).filter((t) => (t.damage ?? 0) > 0).sort((a, b) => near(a) - near(b));
+  /** Each vehicle drawn last frame with its headlights and its body's width (ADR-0134). */
+  *lamps(): IterableIterator<CarLamps> {
+    for (const [id, m] of this.members) {
+      if (!m.pair || m.shown === "none") continue;
+      // A car on springs (her cars, ADR-0097 §3) its axles too: its headlights' pool lies on its wheels' plane.
+      yield { id, transform: m.transform, lamps: m.pair.lamps, width: VEHICLE_SIZE[m.view.model].width, ...(m.transform.wheels ? { axles: vehicleSpec(m.view.model) } : {}) };
+    }
+  }
+
+  /** Offers the damaged vehicles to the smoke's picking (`SmokingCars.offer`): nothing made, the whole ones not looked at. */
+  offerDamaged(offer: (t: Transform) => void): void {
+    this.hurt.forEach(offer);
   }
 
   clear(): void {
     this.closeUps.releaseAll();
     this.members.clear();
+    this.hurt.clear();
     this.dirty = true;
   }
 
-  /** Moves everyone in range and rebuilds the buffers when vehicles came or went. Call once per frame, `dt` s on. */
-  update(kit: CityKit, eye: { x: number; z: number }, dt = 0): void {
+  /**
+   * Moves everyone in range and rebuilds the buffers when vehicles came or went. Call once per frame, `dt` s on; `rear`
+   * the cars' rear lamps (ADR-0134 stage 2), as built without.
+   */
+  update(kit: CityKit, eye: { x: number; z: number }, dt = 0, rear: ((id: EntityId) => RearLamps) | null = null): void {
+    this.rear = rear;
     // The vehicles' looks come with the props files (ADR-0058 stage 4), after the kit.
     if (kit !== this.kitSeen || kit.loadedProps !== this.propsSeen) {
       this.kitSeen = kit;
@@ -277,9 +310,11 @@ export class Fleet {
       if (changed || !m.view.parked || hover) {
         wrote = true;
         const { tr, dark } = hoverFx(id, m.transform, hover, this.clock);
-        if (m.shown === "high" && high) this.closeUps.place(m, high, tr, dark);
-        else if (m.shown === "near") placeTemplate(pair.near, this.positions, this.normals, m.offset, tr, dark);
-        else if (m.shown === "far") placeTemplate(pair.far, this.positions, this.normals, m.offset + pair.near.vertexCount, tr);
+        const lamps = this.rear?.(id) ?? REAR_AS_BUILT;
+        if (m.shown === "high" && high) this.closeUps.place(m, high, tr, dark, lamps);
+        else if (m.shown === "near") placeTemplate(pair.near, this.positions, this.normals, m.offset, tr, dark, lamps.backwards);
+        else if (m.shown === "far") placeTemplate(pair.far, this.positions, this.normals, m.offset + pair.near.vertexCount, tr, null, lamps.backwards);
+        if (m.shown !== "high") this.lightTail(m, pair, lamps.tail);
       }
       this.min.set(Math.min(this.min.x, p.x - PAD), Math.min(this.min.y, p.y - 1), Math.min(this.min.z, p.z - PAD));
       this.max.set(Math.max(this.max.x, p.x + PAD), Math.max(this.max.y, p.y + 7), Math.max(this.max.z, p.z + PAD));
@@ -289,7 +324,18 @@ export class Fleet {
     if (!any || !wrote) return;
     mesh.updateVerticesData(VertexBuffer.PositionKind, this.positions, false, false);
     mesh.updateVerticesData(VertexBuffer.NormalKind, this.normals, false, false);
+    if (this.painted) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
+    this.painted = false;
     mesh.buildBoundingInfo(this.min, this.max);
+  }
+
+  /** Writes a car's rear lamps' glass `level` into the colours of its near and far geometry when it changed. */
+  private lightTail(m: Member, pair: Pair, level: number): void {
+    if (m.tail === level) return;
+    m.tail = level;
+    writeTailLevel(this.colors, m.offset, pair.near.tail, level);
+    writeTailLevel(this.colors, m.offset + pair.near.vertexCount, pair.far.tail, level);
+    this.painted = true;
   }
 
   /**
@@ -369,6 +415,7 @@ export class Fleet {
       m.pair = this.pairOf(kit, m.view);
       m.offset = total;
       m.shown = "none";
+      m.tail = 1;
       if (!m.pair) continue;
       total += m.pair.near.vertexCount + m.pair.far.vertexCount;
       triangles += m.pair.near.indices.length + m.pair.far.indices.length;
@@ -381,6 +428,7 @@ export class Fleet {
     this.normals = new Float32Array(total * 3);
     const uvs = new Float32Array(total * 2);
     const colors = new Float32Array(total * 4);
+    this.colors = colors;
     const indices = new Uint32Array(triangles);
     let k = 0;
     for (const m of this.members.values()) {

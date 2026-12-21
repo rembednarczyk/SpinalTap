@@ -1,5 +1,4 @@
-import { SURFACE_LIFT } from "@seki/core";
-import { INTERIORS, W3_INSIDE_BLOCKS, W3_LAYOUT, W3_ROW_N, W3_ROW_S, W3_Y, type W3Block, lazy } from "@seki/sim";
+import { INTERIORS, W3_FLOOR_TOP, W3_INSIDE_BLOCKS, W3_LAYOUT, W3_ROW_N, W3_ROW_S, W3_Y, type W3Block, lazy } from "@seki/sim";
 import { type CityKitData, GeometrySink } from "../city-kit-data";
 import { KitPainter, W3_PAINT } from "./w3-kit";
 import { inW3Hall } from "./w3-interior-cull";
@@ -45,11 +44,8 @@ const paintOf = (b: W3Block): { swatch: string; tint?: readonly [number, number,
 const hall = lazy(() => INTERIORS.filter((i) => i.id === "w3-hall").flatMap((i) => i.rooms));
 const basement = lazy(() => INTERIORS.filter((i) => i.id === "w3-basement").flatMap((i) => i.rooms));
 
-/**
- * The factory floor over the yard's asphalt in every ground-floor room: the asphalt is drawn
- * `SURFACE_LIFT.road` over the terrain and the feet stand on it, so the floor's top is just over that.
- */
-export const FLOOR_TOP = SURFACE_LIFT.road + 0.012;
+/** The factory floor over the yard's asphalt in every ground-floor room, its top the simulation's (the models stand on it, G-1501). */
+export const FLOOR_TOP = W3_FLOOR_TOP;
 const floors = (k: KitPainter): void => {
   for (const r of hall()) if (Math.abs(r.bottom - W3_Y) < 0.01) k.box(r.minX, r.maxX, W3_Y + 0.02, W3_Y + FLOOR_TOP, r.minZ, r.maxZ, "paint", W3_PAINT.floor);
 };

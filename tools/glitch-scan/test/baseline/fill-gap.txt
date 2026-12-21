@@ -1,4 +1,5 @@
 # fill-gap: grid 1 m (x,z rounded); a count after the place is how many findings hold it
+chopina-1-1 -288,-20
 krakowskie-1-0 110,-192
 krakowskie-2-0 340,-265
 krakowskie-2-0 397,-90
@@ -10,8 +11,10 @@ krakowskie-2-1 328,100
 nabrzeze-1-0 2646,185
 nabrzeze-1-1 2698,270
 niecala-0-2 -169,683
+niecala-1-0 -44,264
 niecala-1-0 19,339
 podwale-0-0 905,-235
+podwale-0-0 868,-173
 podwale-0-0 826,-126
 podzamcze-1-1 796,370
 podzamcze-2-0 1054,160

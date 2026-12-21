@@ -1,6 +1,6 @@
 import { type Vec3, bodySpec } from "@seki/core";
 import { LANE_GRAPH, TRAFFIC_ROUTES, pointAt } from "../content/traffic";
-import { backCost } from "../content/police-reach";
+import { backCost, callSpan } from "../content/police-reach";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import { type LanePath, type LanePoint, lanePointsNear, laneRoute } from "./police-lanes";
@@ -31,6 +31,8 @@ export const REAIM = 6;
 export const BEHIND = 9;
 /** A car of Tessen's stops this far behind another (m, §5's separation): `STOP_GAP` is for any other thing. */
 export const SEPARATION = 6;
+/** The room a car of Tessen's on a call leaves beside another driving across its way or into it (m): it waits for it this far off (G-1597, PR #1880: one went by another waiting at a merge 4.57 m off). */
+export const SIDE_SEPARATION = 5;
 /** She moving slower than this (m/s), her heading is not read: the column lies on the side the car comes from. */
 const STILL = 1;
 /** How far from where it stands the lanes it may take its new way from lie (m): its own lane, moved to the kerb by up to 2.4 m (`pullOver`), and the lanes beside it (`wayBack`'s). */
@@ -57,7 +59,7 @@ export const aimAt = (her: Flat, vel: Flat, from: Flat, speed: number, rank: num
 };
 
 /** Does the lane at `q` run along `heading`? */
-const runs = (q: LanePoint, heading: Flat): boolean => {
+export const runs = (q: LanePoint, heading: Flat): boolean => {
   const r = TRAFFIC_ROUTES[q.route]!;
   const [a, b] = [pointAt(r.points, q.s), pointAt(r.points, Math.min(r.length, q.s + 1))];
   return (b.x - a.x) * heading.x + (b.z - a.z) * heading.z > 0;
@@ -71,11 +73,20 @@ export const aimLane = (aim: Flat, heading: Flat): LanePoint | null => {
 };
 
 /**
- * The way to `to` from where the unit stands, facing its way at `at` along it: from the nearest lane beside it that
- * runs its way and has one (`wayBack`'s, cut by `backCost`); null with none. The lane `to` lies ahead on goes first: a
- * nearer lane beside it may have no way to it (Al. Unii Lubelskiej's two, G-1429), its search reading the cut's whole ellipse.
+ * How far from where a unit stands by its call's goal its way back reads (m, G-1662): the call's ring holds every route
+ * within `callSpan` of the goal, and the unit stands within `WAY_REACH` of it. Cut by cost alone, a lane with no way to
+ * its beat read the cut's whole ellipse (`backCost`), kilometres past the ring.
  */
-export const wayFrom = (u: Pick<PoliceUnit, "path">, here: Flat, to: LanePoint, at = u.path.length): LanePath | null => {
+export const backReach = (): number => callSpan(LANE_GRAPH.least, LANE_GRAPH.top) - WAY_REACH;
+
+/**
+ * The way to `to` from where the unit stands, facing its way at `at` along it: from the nearest lane beside it that
+ * runs its way and has one (`wayBack`'s, cut by `backCost`, and within `reach` of where it stands); null with none. The
+ * lane `to` lies ahead on goes first: a nearer lane beside it may have no way to it (Al. Unii Lubelskiej's two, G-1429),
+ * its search reading the cut's whole ellipse.
+ */
+export const wayFrom = (u: Pick<PoliceUnit, "path">, here: Flat, to: LanePoint, at = u.path.length, reach = Infinity): LanePath | null => {
+  const round = Number.isFinite(reach) ? { x: here.x, z: here.z, r: reach } : null;
   const facing = poseOn(u.path, at);
   const most = backCost(LANE_GRAPH.least);
   const near = lanePointsNear(here.x, here.z, WAY_REACH);
@@ -84,7 +95,7 @@ export const wayFrom = (u: Pick<PoliceUnit, "path">, here: Flat, to: LanePoint, 
     const r = TRAFFIC_ROUTES[from.route]!;
     const [a, b] = [pointAt(r.points, from.s), pointAt(r.points, Math.min(r.length, from.s + 1))];
     if ((b.x - a.x) * facing.tx + (b.z - a.z) * facing.tz <= 0) continue;
-    const way = laneRoute({ route: from.route, s: from.s }, to, 1, most);
+    const way = laneRoute({ route: from.route, s: from.s }, to, 1, most, round);
     if (way) return way;
   }
   return null;

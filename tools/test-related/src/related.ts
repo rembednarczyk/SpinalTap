@@ -7,7 +7,8 @@
  * `vitest run` with the test files within `--depth` import steps of the changed files, past no hub
  * (`graph.ts`), the far dependents of `data/far.json` and the packages' golden tests the change reaches
  * through hubs too (G-1532) and the files that name a changed file other than a source (G-1556,
- * G-1566), nearest first, at most `--max` and every golden one (G-1533). `--list` only prints them. A
+ * G-1566), then the tests that watch for a domain event the change emits or redefines and the tests
+ * of its listeners (G-1721), also for the events of the one source that imports a changed module (G-1744), nearest first, at most `--max` and every golden one (G-1533). `--list` only prints them. A
  * quick check: the full suite of the packages (`pnpm test:rerun`) and CI still run after it.
  */
 import { execFileSync, spawnSync } from "node:child_process";
@@ -22,7 +23,11 @@ Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --na
   cudzysłowie) osiągalne także przez huby, a dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
   rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (testy, narzędzia, pomocnicy testów;
   sama nazwa tylko w public/, data/, przy .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566),
-  najbliższe najpierw, do --max i wszystkie złote.
+  a dla zdarzenia domeny, które zmieniony plik emituje albo którego wpis w DomainEvents różni się od
+  bazy, testy podające jego nazwę w napisie i testy jego słuchaczy, krok za importerami (G-1721; zdarzenie
+  nazwane w ponad --hub testach pominięte jak hub), a dla modułu, który importuje jedno źródło (pomocnik
+  systemu), testy podające nazwy zdarzeń tego źródła, za testami importów (G-1744), najbliższe najpierw,
+  do --max i wszystkie złote.
 Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.`;
 if (process.argv.includes("--help")) {

@@ -3,7 +3,7 @@ import type { StaticProp } from "../builders";
 import { lazyArray, lazyHeight, lazyMap } from "../lazy";
 import { breakGrid } from "./breaklines";
 import { chunkTerrain } from "./chunk-terrain";
-import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, flightGrid, refineGrid, shapeGrid } from "./shape";
+import { FLIGHT_CELL, type GroundRect, type Pad, type Ramp, STEPS_CELL, flightGrid, refineGrid, shapeGrid } from "./shape";
 import { bridgeDeckAt, deckGroundAt } from "./decks";
 import { DIG_PADS, MAP_CHUNKS, PADS } from "./sites";
 import { MAP_REACH } from "./map-chunks";
@@ -40,7 +40,7 @@ export const siteGrid = (g: TerrainGrid, pads: readonly Pad[] = DIG_PADS): Terra
  * `sites.ts` applied, by chunk id. The simulation walks on these and the renderer draws them.
  * The pads and the steps' ramps are shaped on the import's grid (G-236 round 3; Trasa
  * Podziemna's dig is in metres and holds on any grid of up to 5 m, G-252); only then is a grid
- * under a flight's ramp refined, which keeps that surface as it is, and the flights' ramps laid on
+ * under a flight's ramp refined (to `STEPS_CELL`), which keeps that surface as it is, and the flights' ramps laid on
  * the finer points. Then the stretches of the ways walked on foot still too steep on that terrain
  * are laid at an even grade along them, on the finer grid too (G-755). Last the seams are
  * stitched (G-748): each grid's points by a coarser neighbour take its surface, so the chunks'
@@ -55,7 +55,7 @@ export const laidGrid = (c: { readonly terrain: TerrainGrid; readonly bounds: Gr
  * ADR-0115 B3b; the chunk's own take those of the items near it, the same at every point).
  */
 export const laidWith = (c: { readonly terrain: TerrainGrid }, ramps: readonly Ramp[], flights: readonly Ramp[]): TerrainGrid =>
-  breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, ramps)), flights), DIG_PADS, flights));
+  breakGrid(shapeGrid(flightGrid(siteGrid(shapeGrid(w3Grid(c.terrain), PADS, ramps)), flights, STEPS_CELL), DIG_PADS, flights));
 
 /** A steep way laid at the heights baked with it (ADR-0115 B3c6d1e), or null where the terrain lets a walker up it. */
 const bakedWay = (w: SteepWay): WayRamp | null => {
@@ -124,6 +124,89 @@ const REST_SINK = 0.05;
 export const restingY = (points: readonly { readonly x: number; readonly z: number }[]): number => {
   const ys = points.map((p) => surfaceY(p.x, p.z));
   return Math.max(Math.min(...ys), Math.max(...ys) - REST_SINK);
+};
+
+/** A plane over the map: its height at a point and its rise per metre along world x and z. */
+export interface SurfacePlane {
+  readonly y: number;
+  readonly gx: number;
+  readonly gz: number;
+}
+
+/** How finely a cell of that reading a paving's edge crosses is read again (m). */
+const LAID_FINE = 0.01;
+/** How far apart over the plane a cell's corners stand when a paving's edge crosses it (m): half the lowest kerb's lift. */
+const LAID_EDGE = 0.02;
+
+/** A laid model's footprint (`laid` of its shape): half its width and depth, and its middle off its foot (0 when unset). */
+export interface LaidFootprint {
+  readonly x: number;
+  readonly z: number;
+  readonly dx?: number;
+  readonly dz?: number;
+}
+
+/** How finely the surface under a laid cloth is read (m): a paving's edge, drawn 4-9 cm over the ground, steps under it. */
+const LAID_STEP = 0.1;
+
+/**
+ * The plane a level-built cloth (a market's blanket of goods) rests on when laid on the surface drawn under it, a
+ * rectangle round (x, z) turned by `yaw` as the furniture is (`turnLocal`), `half` its half width along its x and half
+ * depth along its z (G-1507: on the sloping Plac Zamkowy a level one sank 10-50 cm at its uphill edge). Its slope is
+ * its corners'; its height the mean of theirs, lifted over the highest point of the surface under it that stands over
+ * that (a step of a paving's edge, a hump), so nothing of the cloth is sunk. A footprint off its foot (`dx`, `dz`: a sign
+ * at a wall's foot, all of it out in front) is read where it lies, not round the foot into the wall (G-1517).
+ */
+export const restingPlane = (x: number, z: number, yaw: number, half: LaidFootprint): SurfacePlane => {
+  const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
+  const [mx, mz] = [half.dx ?? 0, half.dz ?? 0];
+  const offset = (u: number, w: number) => {
+    const [lx, lz] = [mx + u * half.x, mz + w * half.z];
+    return { dx: lx * c + lz * s, dz: -lx * s + lz * c };
+  };
+  const at = (u: number, w: number) => {
+    const { dx, dz } = offset(u, w);
+    return surfaceY(x + dx, z + dz);
+  };
+  const [ll, rl, lr, rr] = [at(-1, -1), at(1, -1), at(-1, 1), at(1, 1)];
+  const across = (rl + rr - ll - lr) / (4 * half.x);
+  const along = (lr + rr - ll - rl) / (4 * half.z);
+  const [gx, gz] = [across * c + along * s, -across * s + along * c];
+  const [nu, nw] = [Math.max(1, Math.round((2 * half.x) / LAID_STEP)), Math.max(1, Math.round((2 * half.z) / LAID_STEP))];
+  const middle = offset(0, 0);
+  let y = (ll + rl + lr + rr) / 4 - gx * middle.dx - gz * middle.dz;
+  const over = (u: number, w: number) => {
+    const { dx, dz } = offset(u, w);
+    return surfaceY(x + dx, z + dz) - gx * dx - gz * dz;
+  };
+  const rise: number[][] = [];
+  for (let i = 0; i <= nu; i++) {
+    rise.push([]);
+    for (let j = 0; j <= nw; j++) y = Math.max(y, (rise[i]![j] = over((2 * i) / nu - 1, (2 * j) / nw - 1)));
+  }
+  // A cell a paving's edge crosses (its corners a kerb's step apart) is read finely: the surface over the plane rises
+  // to the step's foot between the samples, by its slope up to a step's length (G-1517: 1-4 mm under a sign's foot).
+  const [fu, fw] = [Math.ceil((2 * half.x) / nu / LAID_FINE), Math.ceil((2 * half.z) / nw / LAID_FINE)];
+  for (let i = 0; i < nu; i++)
+    for (let j = 0; j < nw; j++) {
+      const corners = [rise[i]![j]!, rise[i + 1]![j]!, rise[i]![j + 1]!, rise[i + 1]![j + 1]!];
+      if (Math.max(...corners) - Math.min(...corners) < LAID_EDGE) continue;
+      for (let a = 0; a <= fu; a++)
+        for (let b = 0; b <= fw; b++) y = Math.max(y, over((2 * (i + a / fu)) / nu - 1, (2 * (j + b / fw)) / nw - 1));
+    }
+  return { y, gx, gz };
+};
+
+/** How far a laid model's foot may stand off the plane under it and still rest on it (m): the float's rounding, not a step. */
+const LAID_ON = 0.01;
+
+/**
+ * The plane a laid model (`laid` of its shape) follows: `restingPlane` where its foot at `y` stands on it, none where it
+ * stands on a floor of its own (a car park's under the street, a stall's board), level there (G-1517).
+ */
+export const laidPlane = (x: number, y: number, z: number, yaw: number, half: LaidFootprint): SurfacePlane | null => {
+  const plane = restingPlane(x, z, yaw, half);
+  return Math.abs(y - plane.y) <= LAID_ON ? plane : null;
 };
 
 const VEHICLES: ReadonlySet<BlockStyle> = new Set<BlockStyle>(["car", "van", "wreck"]);

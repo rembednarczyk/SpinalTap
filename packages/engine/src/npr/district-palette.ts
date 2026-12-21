@@ -108,6 +108,17 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     highlights: { hue: 320, density: 12, saturation: 10 },
     wet: "#e4dff0",
   },
+  // Chopina, raw (ADR-0114, after Podwale): Krakowskie's warm amber, dimmer, until its full card.
+  chopina: {
+    fog: "#1d150f",
+    ambient: "#3e3230",
+    rim: "#ffb766",
+    rimWeight: 0.4,
+    saturation: -16,
+    shadows: { hue: 20, density: 32, saturation: 22 },
+    highlights: { hue: 38, density: 20, saturation: 16 },
+    wet: "#ece2d8",
+  },
 };
 
 /** Seconds a change of district takes to blend through. */

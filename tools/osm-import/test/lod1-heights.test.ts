@@ -24,10 +24,16 @@ describe("the eaves from LoD1 measuredHeight", () => {
     expect(lod1Massing({ ...house, shopfront: true }, 10.4)).toEqual({ height: 10.4, levels: 3, plinth: 0 });
   });
 
-  it(`moves the eaves at most ${LOD1_MAX_CHANGE} m and keeps a storey over the plinth`, () => {
-    expect(lod1Massing(house, 30).height).toBe(23.2);
+  it(`moves the map's storeys at most ${LOD1_MAX_CHANGE} m and keeps a storey over the plinth`, () => {
+    expect(lod1Massing({ ...house, source: "levels" }, 30).height).toBe(23.2);
+    expect(lod1Massing({ ...house, source: "levels" }, 1).height).toBe(3.2);
     expect(lod1Massing(house, 1).height).toBe(3.2);
     expect(lod1Massing({ ...house, plinth: 6 }, 7)).toEqual({ height: 9.2, levels: 1, plinth: 6 });
+  });
+
+  it("takes LoD1 whole over a default height: the district's guess bears no measure to cap it by (G-1560)", () => {
+    expect(lod1Massing(house, 30)).toEqual({ height: 30, levels: 9, plinth: 0 });
+    expect(lod1Massing({ ...house, roof: 4 }, 32)).toEqual({ height: 30, levels: 9, plinth: 0 });
   });
 
   it("keeps the map's storeys that fit from the foot, the plinth cut under them (G-629)", () => {
@@ -78,17 +84,30 @@ describe("the import's heights", () => {
 
   it.each([
     // The curator's examples (G-601): Cicha 6 about 7 m, Cicha 8 about 17.5 m, XVI LO about 6 m too low.
-    ["Cicha 6", "w55897094", -208, 135],
-    ["Cicha 8", "w55897093", -203, 150],
-    ["XVI LO, Bernardyńska 14", "w66330436", 464, -287],
-  ])("%s: from the tags' guess to LoD1", (_, id, x, z) => {
+    // Cicha 6 and 8 stood cut at the map's edge until Chopina's import brought the rest of their outlines.
+    ["Cicha 6", "w55897094", -208, 135, false],
+    ["Cicha 8", "w55897093", -203, 150, false],
+    ["XVI LO, Bernardyńska 14", "w66330436", 464, -287, true],
+  ])("%s: from the tags' guess to LoD1", (_, id, x, z, cut) => {
     const before = built(id, x, z);
     const after = built(id, x, z, inputs.lod1);
     // Cut at the map's edge (G-556): LoD1 holds the whole building, matched by the map's whole outline.
     const whole = areas.find((a) => a.id === id)!.ring;
-    expect(footprint(worldRing(after)).area).toBeLessThan(footprint(whole).area * 0.8);
+    const share = footprint(worldRing(after)).area / footprint(whole).area;
+    if (cut) expect(share).toBeLessThan(0.8);
+    else expect(share).toBeGreaterThan(0.95);
     const m = lod1Match(index, whole)!.lod1.height;
     expect(Math.abs(before.height + (before.roof ?? 0) / 2 - m)).toBeGreaterThan(3);
+    expect(after.source).toBe("lod1");
+    expect(after.height + (after.roof ?? 0) / 2).toBeCloseTo(m, 0);
+  });
+
+  it("stands Czwartek 20 at its LoD1 30 m, the surface model's flat roof, not 10 m over the default (G-1560)", () => {
+    const before = built("w73833778", 976.3, 777.6);
+    const after = built("w73833778", 976.3, 777.6, inputs.lod1);
+    const m = measured(after)!;
+    expect(m).toBe(30);
+    expect(m - before.height).toBeGreaterThan(LOD1_MAX_CHANGE);
     expect(after.source).toBe("lod1");
     expect(after.height + (after.roof ?? 0) / 2).toBeCloseTo(m, 0);
   });

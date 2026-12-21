@@ -6,7 +6,7 @@
  * each rule has a case in `test/dowod.test.ts`.
  */
 import { classify, type VitestReport } from "../../test-rerun/src/classify.ts";
-import type { Expected } from "./spec.ts";
+import type { AutoMark, Expected } from "./spec.ts";
 
 /**
  * `pada`: an assertion or an error in a test, or a test file that did not load; `limit`: only
@@ -59,6 +59,8 @@ export interface MutationRow {
   readonly seconds: number;
   /** The tests the mutation ran: its own, or the ones related to its file. */
   readonly tests: readonly string[];
+  /** A mutation `--auto-progi` made: its constant and side. */
+  readonly auto?: AutoMark;
 }
 
 /** A mutation agrees when its result is the expected one and its tests passed without it. */
@@ -71,7 +73,7 @@ export const mutationTable = (rows: readonly MutationRow[]): string[] => {
   const lines = ["| # | mutacja | plik | wynik | oczekiwano | zgodne | s |", "|---|---|---|---|---|---|---|"];
   rows.forEach((r, i) => {
     const ok = agrees(r) ? "tak" : r.baselineFails.length > 0 ? "NIE (baza pada)" : "NIE";
-    lines.push(`| ${i + 1} | ${cell(r.name)} | ${cell(r.file)} | ${resultText(r.outcome)} | ${r.expected} | ${ok} | ${r.seconds} |`);
+    lines.push(`| ${i + 1} | ${cell(r.name)}${r.auto ? " (auto)" : ""} | ${cell(r.file)} | ${resultText(r.outcome)} | ${r.expected} | ${ok} | ${r.seconds} |`);
   });
   for (const [i, r] of rows.entries()) {
     const why = [...r.outcome.failed, ...(r.outcome.note ? [r.outcome.note] : []), ...r.baselineFails.map((f) => `bez mutacji pada: ${f}`)];

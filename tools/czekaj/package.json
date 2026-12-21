@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "One wait in one call (ADR-0122 P15): a process's end, a file's pattern, a file appearing or at rest, then the tail and one line; and the summary of an e2e run (P17, tools/e2e.sh --out).",
+  "description": "One wait in one call (ADR-0122 P15): a process's end, a file's pattern, a file appearing or at rest, then the tail and one line; and the summary of an e2e run (P17, tools/e2e.sh --out); whether packages/app/dist is as new as the code (G-1749).",
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
   }

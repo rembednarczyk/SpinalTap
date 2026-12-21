@@ -25,6 +25,8 @@ export interface Cell {
   signs: Mesh | null;
   ground: Mesh | null;
   water: Mesh | null;
+  /** Where its water lies (`water`'s extent, x and z): its pieces are filed by their centres and may reach out of the cell. */
+  waterBox: Box2 | null;
   lod: CellLod;
   /** The names its plaques took a row of the names atlas for (G-916), given back when it is built again or goes. */
   names: string[];
@@ -39,6 +41,7 @@ export const cellMeshes = (c: Cell): (Mesh | null)[] => [c.near, c.far, c.signs,
 export const releaseCell = (cell: Cell): void => {
   for (const m of cellMeshes(cell)) m?.dispose(false, false);
   cell.near = cell.far = cell.signs = cell.ground = cell.water = null;
+  cell.waterBox = null;
   cell.nearDirty = true;
   cell.frames = [];
   cell.spans = [];
@@ -56,7 +59,7 @@ export class MapCells {
   cellOf(key: string): Cell {
     let c = this.all.get(key);
     if (!c) {
-      c = { key, bounds: cellBounds(key), buildings: new Set(), grounds: new Set(), dirty: true, signsDirty: false, frames: [], spans: [], near: null, nearDirty: true, far: null, signs: null, ground: null, water: null, lod: "off", names: [], asked: [] };
+      c = { key, bounds: cellBounds(key), buildings: new Set(), grounds: new Set(), dirty: true, signsDirty: false, frames: [], spans: [], near: null, nearDirty: true, far: null, signs: null, ground: null, water: null, waterBox: null, lod: "off", names: [], asked: [] };
       this.all.set(key, c);
     }
     return c;

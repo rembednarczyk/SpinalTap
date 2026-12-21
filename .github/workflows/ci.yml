@@ -179,6 +179,11 @@ jobs:
   # tests alike), and from 13:00 every full run of main had one to three shards cancelled at 20 min
   # (#1234's three on 7763s: 386, 311 and 232 of some 387 files each done); a shard of three took
   # 12-16 min on the fast runners, about 19-22 on the slow. Four take about 10-12 and 14-16.
+  # Five since 20.12 (G-1764): on the 7763s every file ran about 1.72 times as long as on the 9V45s
+  # and 1.30 as on the 9V74s; three full runs of main in a row had shard 2 cancelled at 20 min, its
+  # last file (traffic-junction-drive, 482 s on a 7763, no test over 45% of its limit) done 10 s
+  # before the cancel, and shard 1 of 3bb4a8d7 on a 7763 took 19.3 min. Five give each shard about
+  # 1560 s of file time on a 7763.
   unit:
     # No matrix value in the name, as with the e2e shards.
     name: Unit tests
@@ -189,7 +194,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -198,6 +203,14 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The bakes' Python self-tests (G-1832): a Python of their own with numpy and Pillow pinned, apart
+      # from the runner's python3, whose lack of numpy keeps the Blender tests of tools/blender skipped.
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: "3.13"
+          update-environment: false
+      - run: ${{ steps.python.outputs.python-path }} -m pip install -q -r tools/mesh-tools/python-requirements.txt
       # 20.11: two shards of #804 and #806 ran every file 1.6 times slower than main's median, from
       # the first minute to the last and as slow with one file running as with three, so the
       # runner's cores, not the order of the files or the workers (main's shards: 0.65-1.25). The
@@ -214,6 +227,7 @@ jobs:
       - name: Unit tests (every test with coverage, or on a pull request the ones related to its files)
         env:
           VITEST_COVERAGE_SHARD: "1"
+          SEKI_PYTHON: ${{ steps.python.outputs.python-path }}
           TEST_TIME_OUTPUT: reports/unit-times/unit-times-${{ matrix.shard }}.json
           UNIT: ${{ needs.changes.outputs.unit }}
           UNIT_FILES: ${{ needs.changes.outputs.unit_files }}
@@ -230,16 +244,19 @@ jobs:
       # Only a passing shard: a red shard's times are no reference (a run red elsewhere, by the time
       # gate, coverage or e2e, still is: reference.ts). On main the times are the reference for
       # the pull requests that follow, so they stay longer than the copy of a pull request.
+      # The attempt in the name of a shard's artifacts (G-1261): a re-run shard uploads them again
+      # beside the first attempt's, and download-artifact alone keeps one of a name, not the newest;
+      # the jobs that read them keep the newest attempt of each shard (tools/test-time/src/attempts.ts).
       - uses: actions/upload-artifact@v4
         with:
-          name: unit-times-${{ matrix.shard }}
+          name: unit-times-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: reports/unit-times
           retention-days: ${{ github.event_name == 'push' && 30 || 3 }}
       # The blob reports feed only the coverage of a full run (job checks).
       - uses: actions/upload-artifact@v4
         if: always() && needs.changes.outputs.unit == 'full'
         with:
-          name: blob-${{ matrix.shard }}
+          name: blob-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: .vitest/blob
           include-hidden-files: true
           retention-days: 1
@@ -260,21 +277,36 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The close-ups' self-test (G-1832): about 5 s, over half a new unit test's limit, so a step here
+      # (tools/mesh-tools/test/python-selftests.test.ts runs the others), with the unit job's Python.
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: "3.13"
+          update-environment: false
+      - run: ${{ steps.python.outputs.python-path }} -m pip install -q -r tools/mesh-tools/python-requirements.txt
+      - run: ${{ steps.python.outputs.python-path }} -I tools/city_vehicle_closeups.py > /dev/null
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm depcheck
+      # Every attempt of every shard, each in its own directory, and only the newest of a shard
+      # merged (G-1261): a shard that passed on its re-run no longer leaves the run red.
       - uses: actions/download-artifact@v4
         if: needs.changes.outputs.unit == 'full'
         with:
           pattern: blob-*
-          path: .vitest/blob
-          merge-multiple: true
+          path: ${{ runner.temp }}/blob
+      - if: needs.changes.outputs.unit == 'full'
+        run: |
+          node tools/test-time/src/attempts.ts "$RUNNER_TEMP/blob"
+          mkdir -p .vitest/blob
+          cp "$RUNNER_TEMP"/blob/*/* .vitest/blob/
       - if: needs.changes.outputs.unit == 'full'
         run: pnpm exec vitest run --merge-reports --coverage
       - uses: actions/upload-artifact@v4
         if: always() && needs.changes.outputs.unit == 'full'
         with:
-          name: coverage
+          name: coverage-attempt-${{ github.run_attempt }}
           path: reports/coverage
 
   # Time gate of the unit tests (ADR-0046, ADR-0083 step 2): a test over half of its time limit,
@@ -301,11 +333,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Each attempt of a shard in its own directory: compare.ts reads the newest (G-1261).
       - uses: actions/download-artifact@v4
         with:
           pattern: unit-times-*
           path: ${{ runner.temp }}/times/head
-          merge-multiple: true
       # The newest runs of main that have the times, up to five (REFERENCE_RUNS in
       # tools/test-time/src/gate.ts), each in its own directory, newest first: the gate takes the
       # median over them. Any run of main's code (a push or the nightly run) among the last 100,
@@ -427,7 +459,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: e2e-reports-${{ matrix.shard }}
+          name: e2e-reports-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: |
             reports/perf.json
             reports/playwright

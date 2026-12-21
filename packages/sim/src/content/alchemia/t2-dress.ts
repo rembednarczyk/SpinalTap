@@ -3,6 +3,7 @@ import { groundY, surfaceY } from "../lublin/terrain";
 import { lazyArray } from "../lazy";
 import { HEBI_LOOKOUT_POST, HEBI_LOOKOUT_YAW } from "./market";
 import { MEMORIAL } from "./plaza";
+import { laidOnPaving } from "../laid-detail";
 
 /*
  * T2 under the Arkady dressed after its card (`docs/lokacje/alchemia-t2-arkady.md`, ADR-0102 point 5). Pattern:
@@ -31,9 +32,9 @@ export const T2_SETTLEMENT = { x: 437, z: 103.5 } as const;
 export const T2_HEBI_RING = { x: 449.5, z: 105.9 } as const;
 
 /** The models on T2, in the order of the card; on first use, on the terrain (ADR-0115 B3b3b2d). */
-export const T2_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const T2_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   model("rd-t2-tribute", T2_STONE.x, T2_STONE.z, Math.PI),
   laid("rd-t2-settlement", T2_SETTLEMENT.x, T2_SETTLEMENT.z),
   laid("rd-t2-lookout", HEBI_LOOKOUT_POST.x, HEBI_LOOKOUT_POST.z, HEBI_LOOKOUT_YAW),
   laid("rd-t2-hebi", T2_HEBI_RING.x, T2_HEBI_RING.z),
-]);
+]));

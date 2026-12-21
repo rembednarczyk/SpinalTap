@@ -1,0 +1,38 @@
+{
+ "opis": "G-1832: samotesty narzędzi wypieku w Pythonie (tools/mesh-tools/test/python-selftests.test.ts) padają, gdy narzędzie łamie warunek swojego samotestu, a strażnik pada, gdy krok CI samotestu zbliżeń znika",
+ "testy": [
+  "tools/mesh-tools/test/python-selftests.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "ADR-0131 podział po słupku B: słupek B Porsche przesunięty o 0,4 m w przód",
+   "plik": "tools/city_vehicle_glass.py",
+   "tekst": "'veh-porsche': {'b': -0.527,",
+   "zamiana": "'veh-porsche': {'b': -0.127,"
+  },
+  {
+   "nazwa": "ADR-0131 odcień tylnych szyb 0,6 zamiast 0,65",
+   "plik": "tools/city_vehicle_glass.py",
+   "tekst": "FRONT, REAR = 0.25, 0.65",
+   "zamiana": "FRONT, REAR = 0.25, 0.6"
+  },
+  {
+   "nazwa": "koła: warunek strony osi w samoteście kół odwrócony (samotest pada)",
+   "plik": "tools/city_vehicle_wheels.py",
+   "tekst": "    assert [f['axle'][0] < 0 for f in found] == [True, False, True, False], found",
+   "zamiana": "    assert [f['axle'][0] > 0 for f in found] == [True, False, True, False], found"
+  },
+  {
+   "nazwa": "ubrania: rąbek tnie 5 cm niżej, niż każe przepis",
+   "plik": "tools/garments/garment_extract.py",
+   "tekst": "            p[1] = float(y)",
+   "zamiana": "            p[1] = float(y) - 0.05"
+  },
+  {
+   "nazwa": "CI: krok samotestu zbliżeń usunięty z ci.yml",
+   "plik": ".github/workflows/ci.yml",
+   "tekst": "      - run: ${{ steps.python.outputs.python-path }} -I tools/city_vehicle_closeups.py > /dev/null\n",
+   "zamiana": ""
+  }
+ ]
+}

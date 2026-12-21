@@ -19,7 +19,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
 2. **Przyczyna.** Znajdź źródło: dane importu, treść, system, renderer. Popraw je u źródła, nie objawowo. Ślad z innego miejsca (np. auto przez mebel) naprawiasz tam, gdzie powstaje (generator mebli, trasy), nie w miejscu, gdzie go widać.
 3. **Test najpierw.** Napisz test w pakiecie właściciela albo dopisz kontrolę do `tools/glitch-scan/test/glitch-scan.test.ts`. Pokaż, że pada na obecnym kodzie.
 4. **Poprawka.** Zmiana minimalna, w stylu otaczającego kodu. Komentarze tylko tam, gdzie mówią „dlaczego”. Limity z `CLAUDE.md`: 500 linii na plik, 120 na funkcję.
-5. **Dowód.** Ten sam test przechodzi z poprawką i pada bez niej: `pnpm dowod <test> --files <pliki src> --base origin/main`, mutacje strażników `pnpm mutate <plik.json>` (`docs/agenci-kroki/dowod.md`). Nie używaj `git stash`: lista stashy jest wspólna dla wszystkich worktree.
+5. **Dowód.** Ten sam test przechodzi z poprawką i pada bez niej: `pnpm dowod <test> --files <pliki src> --base origin/main`, mutacje strażników `pnpm mutate <plik.json>` (`docs/agenci-kroki/dowod.md`). Nie używaj `git stash`: lista stashy jest wspólna dla wszystkich worktree. Progi w obie strony (20.12, lekcja G-1517): każdy próg, okno, limit i `min`/`max` poprawki ma test tuż poniżej i tuż powyżej oraz dwie mutacje, w dół i w górę (np. ×0,5 i ×3), obie mają paść; przypadek, w którym inna wielkość jest zerem, niczego nie pilnuje. Progi zmiany (20.12): autor przed oddaniem puszcza `pnpm mutate --auto-progi --base origin/main` (albo `pnpm mutate <plik.json> --auto-progi` z własnym plikiem mutacji) i każdą linię „próg … bez testu z jednej strony” zamyka testem, a weryfikator czyta ten wynik z raportu i puszcza narzędzie sam tylko przy wątpliwości.
 6. **DoD w zakresie zmiany:**
    - bramki przez `pnpm gates --bg --out <scratchpad>/<zadanie>-gates [--pkgs <pakiety zmiany>]`, potem `pnpm gates --wait <scratchpad>/<zadanie>-gates` (typecheck, lint, depcheck, code-health, test:related, testy pakietów, hashes:check, build; `tools/gates/README.md`); katalog podajesz w raporcie;
    - czekanie, wynik poleceń i duże pliki według rdzenia (`docs/agenci-zasady.md`, „Czekanie i wyniki poleceń”).
@@ -44,7 +44,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
 
 - Nie obchodzisz zabezpieczeń stron ani usług. Gdy coś jest zablokowane, zgłoś to.
 
-## Raport (najwyżej 2,5 tys. znaków; szczegóły, tabele i logi do pliku `<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 1,5 tys. znaków; szczegóły, tabele i logi do pliku `<zadanie>-raport.md` w scratchpadzie)
 ID, przyczyna w jednym zdaniu, zmienione pliki, test (nazwa, pada przed, przechodzi po), wynik samoweryfikacji i DoD, hash commita, gałąź i ścieżka worktree, znaleziska poboczne (jedna linia każde).
 
 ## Dziennik zmian i e2e (decyzja użytkownika 1.11)

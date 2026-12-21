@@ -15,6 +15,8 @@ import type { CarState } from "./state";
  * scale of a pedestrian's blow (ADR-0130 §8, "Piesi: bez zmian").
  */
 export const DAMAGE_ENERGY = 400_000;
+/** Crash speed into a wall or a car that counts as a hit (m/s): the body takes damage only past it. */
+export const HIT_SPEED = 2.5;
 /** Past this the engine weakens, down to `WEAKEST` of its torque just short of a wreck. */
 export const WEAK_FROM = 0.4;
 export const WEAKEST = 0.35;
@@ -23,10 +25,13 @@ export const WEAKEST = 0.35;
  * Damage the hit with `energy` (J) does to `car`, the energy over `toWreck`, by default its body's `wreckEnergy`
  * (ADR-0130 stage 1): a wall's ½ m v² of its crash mass is then (v / wreckSpeed)². True when it wrecked it now.
  */
-export const takeHit = (car: CarState, energy: number, toWreck = wreckEnergy(car.model)): boolean => {
-  const before = car.damage;
-  car.damage = Math.min(1, before + Math.max(0, energy) / toWreck);
-  return before < 1 && car.damage >= 1;
+export const takeHit = (car: CarState, energy: number, toWreck = wreckEnergy(car.model)): boolean => addDamage(car, energy, toWreck);
+
+/** Damage the hit with `energy` (J) does to a body that `toWreck` wrecks whole, a car's or a vehicle's of the traffic (ADR-0130 §3). True when it wrecked it now. */
+export const addDamage = (body: { damage: number }, energy: number, toWreck: number): boolean => {
+  const before = body.damage;
+  body.damage = Math.min(1, before + Math.max(0, energy) / toWreck);
+  return before < 1 && body.damage >= 1;
 };
 
 /** True for a wreck: its engine is dead. */

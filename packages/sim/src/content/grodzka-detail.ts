@@ -5,6 +5,7 @@ import { GATE_PASSAGES } from "./lublin/gate-passages";
 import { againstWall } from "./lublin/places";
 import { groundY, surfaceY } from "./lublin/terrain";
 import { lazyArray } from "./lazy";
+import { laidOnPaving } from "./laid-detail";
 
 /*
  * Grodzka under the covered footbridge after its card (`docs/lokacje/grodzka-kladka.md`, ADR-0102 point 5). Pattern:
@@ -78,10 +79,10 @@ const tableSolid = (): StaticProp => {
 export const GRODZKA_SOLIDS: readonly StaticProp[] = lazyArray(() => [tableSolid(), ...furnitureProps(GRODZKA_FURNITURE)]);
 
 /** The scene's models (`tools/blender/rooms/grodzka.py`), lanterns and furniture, in the order of the card. */
-export const GRODZKA_DETAIL: readonly StreetPropItem[] = lazyArray(() => [
+export const GRODZKA_DETAIL: readonly StreetPropItem[] = lazyArray(() => laidOnPaving([
   model("rd-gr-chips", CHIPS_TABLE.at.x, CHIPS_TABLE.at.z, CHIPS_TABLE.yaw),
   laid("rd-gr-litter", GRODZKA_RING.x, GRODZKA_RING.z, 0),
   laid("rd-gr-downpipe", BRIDGE_DOWNPIPE.at.x, BRIDGE_DOWNPIPE.at.z, BRIDGE_DOWNPIPE.yaw),
   ...GRODZKA_GATE_LANTERNS.map((l) => lantern(l.t, l.side)),
   ...GRODZKA_FURNITURE,
-]);
+]));

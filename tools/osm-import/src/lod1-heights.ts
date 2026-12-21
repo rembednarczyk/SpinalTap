@@ -4,8 +4,9 @@
  * off by 7.3 m and more at p90 (the GUGiK report; Cicha 6 at 16.3 m against LoD1 8.6 m, Cicha 8
  * at 12.8 m against 18.8 m, G-601). LoD1 `measuredHeight` lies between the eaves and the ridge (median
  * 1 m over the LoD2 eaves and 1 m under the ridge), so it stands for the middle of the roof: the
- * eaves go to `measuredHeight − roof / 2` with the roof the tag rules give, the change capped at
- * `LOD1_MAX_CHANGE` either way.
+ * eaves go to `measuredHeight − roof / 2` with the roof the tag rules give. The change from the map's
+ * `building:levels` is capped at `LOD1_MAX_CHANGE` either way; a default height is the district's guess
+ * and is not capped (Czwartek 20: default 10.1 m, LoD1 and NMPT 30 m, G-1560).
  *
  * Only for a building matched one to one by footprint (IoU ≥ `LOD1_MIN_IOU`) whose height was
  * `default` or `levels`. Kept as they are: a measured `height` of the map or a correction, churches
@@ -26,7 +27,7 @@ import { type BuildingOut } from "./model.ts";
 
 /** The least footprint overlap for a building to take its height from LoD1. */
 export const LOD1_MIN_IOU = 0.7;
-/** The most the eaves move either way, metres. */
+/** The most the eaves move either way from the map's `building:levels`, metres. */
 export const LOD1_MAX_CHANGE = 10;
 /**
  * The least walls over the plinth: one storey. LoD1 counts from the lowest ground (its ground is
@@ -108,8 +109,8 @@ export const storeysOf = (walls: number, shops: boolean): number => Math.max(1, 
 
 /**
  * The eaves and storeys from LoD1 `measuredHeight` (`measured`): the eaves at `measured −
- * roof / 2`, at most `LOD1_MAX_CHANGE` from where they were and at least `MIN_WALLS` over the
- * plinth. Storeys follow the walls for a default height; `building:levels` of the map keeps its
+ * roof / 2`, at least `MIN_WALLS` over the plinth and, under `building:levels`, at most
+ * `LOD1_MAX_CHANGE` from where they were. Storeys follow the walls for a default height; `building:levels` of the map keeps its
  * own where they fit from the foot at `MIN_STOREY` each (the plinth cut to make room), fewer only
  * where they do not.
  */
@@ -118,7 +119,7 @@ export const lod1Massing = (
   measured: number,
 ): { readonly height: number; readonly levels: number; readonly plinth: number } => {
   const want = measured - (b.roof ?? 0) / 2;
-  const capped = Math.min(b.height + LOD1_MAX_CHANGE, Math.max(b.height - LOD1_MAX_CHANGE, want));
+  const capped = b.source === "levels" ? Math.min(b.height + LOD1_MAX_CHANGE, Math.max(b.height - LOD1_MAX_CHANGE, want)) : want;
   const height = r1(Math.max(b.plinth + MIN_WALLS, capped));
   const walls = height - b.plinth;
   // The map's storeys fit only from the foot, or a storey over the plinth tops LoD1: they stay,

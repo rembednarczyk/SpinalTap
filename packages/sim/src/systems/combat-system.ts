@@ -25,6 +25,7 @@ import {
   weaponStyle,
 } from "@seki/core";
 import type { Entity } from "../world/components";
+import { meleeWeaponOf } from "../world/bare-fists";
 import type { SimContext, System } from "../world/context";
 import { crouchOf } from "../world/hitboxes";
 import { rollEvades } from "../world/roll";
@@ -40,7 +41,7 @@ import { dancesBullet, deflectShot, deflects } from "../world/deflect";
 import { playerHeld } from "../world/takedown";
 import { difficultyOf } from "../world/difficulty";
 import { driveByOrigin, firesFromCar } from "../world/vehicle/drive-by";
-import { policeHearShot } from "./police-shots";
+import { keepShotCars, policeHearShot } from "./police-shots";
 import { shootDrones } from "./scout-drone-system";
 import { shootParked } from "./vandalism";
 import { raiseFlag } from "../world/domain-ops";
@@ -316,7 +317,8 @@ export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, so
  * whether the guard is up and the parry window, against the angle off its facing.
  */
 export const guardAgainst = (target: Entity, from: Vec3, kind: "melee" | "projectile") => {
-  const block = target.combatant?.stats?.melee?.block ?? null;
+  // Its own melee weapon, or the fists of an NPC whose gun ran dry (ADR-0125 stage 4a).
+  const block = meleeWeaponOf(target)?.melee?.block ?? null;
   const m = target.melee;
   return guardOutcome(block, m?.guard ?? false, m?.parry ?? 0, kind, angleTo({ x: target.position.x, z: target.position.z, yaw: target.yaw }, from.x, from.z));
 };
@@ -325,6 +327,8 @@ export const guardAgainst = (target: Entity, from: Vec3, kind: "melee" | "projec
 export const combatSystem: System = {
   name: "combat",
   run(ctx) {
+    // After the traffic and Tessen's calls of the step: a patrol car shot that left the street is forgotten (G-1809).
+    keepShotCars(ctx);
     if (playerHeld(ctx) || !ctx.input.fire) return;
     for (const p of ctx.world.with("player", "combatant")) {
       // Melee weapons swing in the melee system; nobody fires while staggered or on a ladder.

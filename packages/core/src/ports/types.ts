@@ -19,6 +19,13 @@ export interface Transform {
   /** Horizontal speed in m/s, used by the presentation layer for procedural animation. */
   readonly speed: number;
   /**
+   * A street car's own speed in m/s (ADR-0134 point 3, G-1773): the speed it drives at in its own time, without
+   * the world's slowing (the scanner, the overdrive, ADR-0010) nor the hurry of the traffic's clock catching up
+   * (G-1015), which `speed` (its move over the step's real time) carries. Its rear lamps read their braking from it.
+   * Absent for everything else, where `speed` is its own.
+   */
+  readonly ownSpeed?: number;
+  /**
    * 0 standing .. 1 fully crouched, eased by the simulation (ADR-0016). Drives the crouch pose
    * and the eye height. Absent means standing.
    */
@@ -112,7 +119,16 @@ export interface Transform {
    * Absent: wheels fixed (the street's traffic).
    */
   readonly wheels?: readonly CarWheelPose[];
+  /**
+   * A street car's turn signal (ADR-0134 stage 3): which of its indicators flashes. The simulation reads it off the car's
+   * way (its next arc at a junction, a pull away from a stop, a pull over for a siren); never saved, it does not change
+   * the drive. Only the picture reads it. Absent: none.
+   */
+  readonly signal?: TurnSignal;
 }
+
+/** A turn signal (ADR-0134 stage 3): -1 the left indicators, 0 none, 1 the right. */
+export type TurnSignal = -1 | 0 | 1;
 
 /** One wheel of a car as drawn (ADR-0097 §3). */
 export interface CarWheelPose {
