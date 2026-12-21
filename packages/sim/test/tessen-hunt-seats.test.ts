@@ -48,6 +48,15 @@ describe("W-3's hunt by car in ADR-0082's numbers (ADR-0116 stage 6h)", () => {
     expect([7, 8, 9, 10].map((id) => tessenHuntCrew(flags, id))).toEqual([null, 1, null, null]);
   });
 
+  it("a car of one's flag is down once the car is the hunt's no more, as a car of two's", () => {
+    const sim = hunted(3, TESSEN_HUNT.squadMin);
+    const holder = (sim as unknown as Holder).holder;
+    const gone = [tessenHuntCarFlag(990, 1), tessenHuntCarFlag(991, 2)];
+    holder.domain = { ...holder.domain, flags: [...holder.domain.flags.filter((f) => !f.startsWith("tessen-hunt-squad:")), ...gone] };
+    run(sim, SIM_HZ);
+    expect(sim.domain.flags.filter((f) => gone.includes(f))).toEqual([]);
+  });
+
   it("a squad of two is one car of two", () => {
     const sim = hunted(3, TESSEN_HUNT.squadMin);
     expect(watch(sim, 30)).toEqual({ most: 2, crews: [2] });
