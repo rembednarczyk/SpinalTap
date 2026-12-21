@@ -1268,7 +1268,7 @@ Punkt „pościg W-3 radiowozem” z listy „Zostaje” (6b, 6c) i §5 pkt 3: o
 ## Wykonanie (etap 6h, 21.12)
 Plan wyżej bez odstępstw. Kod: `world/police-crew.ts` (`seatsFor`, `crewOut` czyta liczbę z flagi), `world/tessen-squad.ts` (flaga `tessen-hunt-car:<id>@<n>`, `tessenHuntCrew`, `tessenHuntCarFlags`), `systems/tessen-hunt-system.ts` (`sendCars` z załogami z `seatsFor`, `dropCars` zdejmuje flagę z liczbą). `police-call-system.ts` bez zmian.
 
-**Pomiar** (sonda z planu, oddział 3, 60 s, ziarna 1–3, sześć miejsc): przed 4 osoby w 17 z 18 przebiegów (w jednym druga załoga po 40 s jeszcze w radiowozie), po 3 osoby w 18 z 18, zawsze dwa radiowozy. Oddział 2 bez zmiany: jeden radiowóz, 2 osoby.
+**Pomiar** (sonda z planu, oddział 3, 60 s, ziarna 1–3, sześć miejsc): przed (40 s) 4 osoby w 17 z 18 przebiegów i 2 w jednym (Trybunał, ziarno 1), po (60 s) 3 osoby w 18 z 18, zawsze dwa radiowozy. Oddział 2 bez zmiany: jeden radiowóz, 2 osoby.
 
 **Złoty hash** `sim/test/determinism` bez zmiany (na podłodze testowej nie ma obławy). Zapis bez zmiany schematu: liczba jedzie we fladze domeny, a flaga bez liczby z zapisu sprzed zmiany to pełna załoga.
 
