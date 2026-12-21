@@ -11,7 +11,7 @@ import { carAt } from "./helpers";
 /*
  * The draw up with a car oncoming on the other way's lane (ADR-0116 stage 6f): Lubartowska's lane her way, one lane
  * each way, so the unit's free side is the other way's lane. Her at `speed`, the unit 12 m behind her, a sedan `ahead`
- * m before her on the other way's lane held at `oncoming` m/s towards her (`police-pit-oncoming.test.ts`).
+ * m before her on the other way's lane held at `oncoming` m/s towards her along its axis (`police-pit-oncoming.test.ts`).
  */
 
 export const LUBARTOWSKA: Straight = { name: "Lubartowska", route: "Lubartowska#podzamcze-0-1.8:b", s: 50, end: 400 };
@@ -66,6 +66,9 @@ const onAxis = (route: TrafficRoute, x: number, z: number, on = 0): { readonly o
   return { off: Math.hypot(x - a.x, z - a.z), x: p.x, z: p.z, yaw: p.yaw };
 };
 
+/** The angle from `a` to `b`, wrapped to (-pi, pi]. */
+const turn = (a: number, b: number): number => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
 /** A standing sedan on the lane 3.2 m to her left (within 2.5 m), `ahead` m on along her lane from her start, its way hers ("same") or the other. */
 export const sedanOnLeft = (s: ApproachScene, straight: Straight, ahead: number, way: "same" | "other"): Car => {
   const lane = laneOnLeft(straight, ahead, way);
@@ -86,10 +89,11 @@ export const oncomingRun = (ahead: number, { speed = 13, oncoming = 13, seconds 
   let [hit, pit, out, passed, passing, astray] = [-1, -1, 0, -1, Number.NaN, 0];
   for (let i = 0; i < seconds * 60; i++) {
     if (hit < 0) {
-      // Its driver: on at its speed, straight on.
-      const y = attitude(o.car.q).yaw;
-      o.car.vel = { x: Math.sin(y) * oncoming, y: o.car.vel.y, z: Math.cos(y) * oncoming };
-      o.car.ang = { x: 0, y: 0, z: 0 };
+      // Its driver: on at its speed along its lane's axis, as the traffic goes (G-1858): each step to the axis's
+      // point a step on, turned to it, where straight on from its start it drifted 2 m off onto the unit's lane.
+      const a = onAxis(lane, o.car.pos.x, o.car.pos.z, oncoming / 60);
+      o.car.vel = { x: (a.x - o.car.pos.x) * 60, y: o.car.vel.y, z: (a.z - o.car.pos.z) * 60 };
+      o.car.ang = { x: 0, y: turn(attitude(o.car.q).yaw, a.yaw) * 60, z: 0 };
       [o.car.hold, o.car.asleep] = [null, false];
     }
     s.step();
