@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1850 lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
+- Ważność: S4 · Zasięg: ruch, auto przed graczką na pasie
+- Opis: Weryfikacja ADR-0133 P2a: zasięg far = reach + v·T dłużej ustawia beside przy graczce przed autem, więc auto później wraca na środek pasa. Do P2b.
+- Status: naprawione (21.12, 1982 scalony); wcześniej: w PR #1982 (20.12, ADR-0133 P2b1); wcześniej: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
+- Ważność: S4 · Zasięg: ruch, lądowanie i pojawianie się aut
+- Opis: Weryfikacja ADR-0133 P2a (v-0133-p2a): mayLand i pojawianie się obok (traffic-system.ts:622, :641) liczą odstęp bez v·T, więc nowe auto staje w odstępie krótszym niż wymaga Gipps i ostro hamuje. Najazdu nie widziano. Do P2b.
+- Status: naprawione (21.12, 1982 scalony); wcześniej: w PR #1982 (20.12, ADR-0133 P2b1); wcześniej: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
 ### G-1401 holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
 - Ważność: S4 · Zasięg: wydajność, wielu nosicieli
 - Opis: CharacterActivities.holdLoad robi 3x computeWorldMatrix(true) oraz clone i invert co klatkę także dla rekwizytów poza PROP_DRAW_DISTANCE (brak warunku near). Zmierzyć przy ADR-0128 e2. Weryfikator e1, 17.12.

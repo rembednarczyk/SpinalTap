@@ -5548,18 +5548,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #1983 (21.12); wcześniej: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/engine
 
-### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
-- Ważność: S4 · Zasięg: ruch, lądowanie i pojawianie się aut
-- Opis: Weryfikacja ADR-0133 P2a (v-0133-p2a): mayLand i pojawianie się obok (traffic-system.ts:622, :641) liczą odstęp bez v·T, więc nowe auto staje w odstępie krótszym niż wymaga Gipps i ostro hamuje. Najazdu nie widziano. Do P2b.
-- Status: w PR #1982 (20.12, ADR-0133 P2b1); wcześniej: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
-
-### G-1850 lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
-- Ważność: S4 · Zasięg: ruch, auto przed graczką na pasie
-- Opis: Weryfikacja ADR-0133 P2a: zasięg far = reach + v·T dłużej ustawia beside przy graczce przed autem, więc auto później wraca na środek pasa. Do P2b.
-- Status: w PR #1982 (20.12, ADR-0133 P2b1); wcześniej: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
-
 ### G-1851 Skrytka Hebi przy blokadzie i celu z cechą paranoid nie ma okna drogi cichej
 - Ważność: S4 · Zasięg: zlecenie skrytki Hebi, blokada, cecha paranoid
 - Opis: G-1848 (g1848-raport): 4 z 20 seedów bez okna to cel paranoid (strażnik g0 omiata co 3 s, wzrok ×1,25); w 2 z nich g0 alarmuje przy skrzyni. Do decyzji: czy ADR-0110 §4 (droga cicha z oknami do wyczekania) obejmuje wariant paranoid.
@@ -5642,6 +5630,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Weryfikator: 60 kroków po 1/60 s to 1,0 s fizyki, nie 1,2 s
+
+### G-1864 e2e graphics-toggles na telefonie: HUD nie pokazuje się w 20 s pod obciążeniem CI
+- Ważność: S3 · Zasięg: CI e2e shard 3, każdy PR
+- Opis: e2e/graphics-toggles.spec.ts:107 (phone 844x390) pada na expect(getByTestId('hud')).toBeVisible() z limitem 20 s: 21.12 na #1981 (6604bdec, przed #1974) i #1985 (tools, po #1974), oba razy z retry; #1974 i #1983 przeszły ten sam shard. Lokalnie na main 5e700f03 przechodzi, ale trwa 2,2 min (jeden test). Do ustalenia: co wydłużyło start gry do HUD (profil, nie wyższy limit).
+- Status: zgłoszone
+- Pakiet właściciela: e2e (QA)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
