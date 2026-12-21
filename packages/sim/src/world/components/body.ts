@@ -1,4 +1,4 @@
-import type { WeaponId, WeaponSlot, WeaponStats } from "@seki/core";
+import type { MeleeMove, WeaponId, WeaponSlot, WeaponStats } from "@seki/core";
 
 export interface CharacterBody {
   readonly radius: number;
@@ -67,6 +67,10 @@ export interface MeleeState {
   parryCooldown: number;
   /** Knockback of an unguarded hit: ground velocity (m/s) for `time` more seconds. */
   knock: { x: number; z: number; time: number };
+  /** The blow under way is the heavy one or a kick, not the combo's `strike` (ADR-0125 4b1). */
+  move?: MeleeMove;
+  /** Seconds the player's attack button has been held since its press (ADR-0125 4b1). */
+  hold?: number;
 }
 
 /**
