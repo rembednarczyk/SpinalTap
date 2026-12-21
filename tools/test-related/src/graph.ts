@@ -66,9 +66,17 @@ export interface Related {
 /**
  * The test files within `depth` import steps of the changed files. A hub (imported by more than
  * `hub` files) is not walked through: its importers are most of the repo. A test that imports a
- * changed file itself is kept even when that file is a hub.
+ * changed file itself is kept even when that file is a hub. A test that takes from a file only what
+ * the file passes on (`passing`, a barrel's importers, G-1854) is half a step farther: it reaches
+ * the modules behind the barrel by their own edges.
  */
-export const relatedTests = (rev: ReadonlyMap<string, ReadonlySet<string>>, changed: readonly string[], depth = 3, hub = 20): Related => {
+export const relatedTests = (
+  rev: ReadonlyMap<string, ReadonlySet<string>>,
+  changed: readonly string[],
+  depth = 3,
+  hub = 20,
+  passing: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
+): Related => {
   const tests = new Map<string, number>();
   const hubs = new Set<string>();
   const seen = new Set<string>(changed);
@@ -85,7 +93,8 @@ export const relatedTests = (rev: ReadonlyMap<string, ReadonlySet<string>>, chan
       }
       for (const imp of by) {
         if (isTest(imp)) {
-          if (!tests.has(imp)) tests.set(imp, d);
+          const at = passing.get(f)?.has(imp) ? d + 0.5 : d;
+          if (at < (tests.get(imp) ?? Infinity)) tests.set(imp, at);
           continue;
         }
         if (seen.has(imp)) continue;
@@ -108,6 +117,27 @@ const GOLDEN = /["'`](?:-?\d+(?:\.\d+)? )?[0-9a-f]{8}["'`]/;
  * pin no state of the game.
  */
 export const isGolden = (file: string, text: string): boolean => file.startsWith("packages/") && isTest(file) && GOLDEN.test(text);
+
+const escaped = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * A package's test that reads frozen data (G-1854): a file of its own test folder that is not code
+ * (`fixtures/saves-before-tile-ids/city.json`), named in a string by its path or its folder's. The
+ * data was written by the code at one state and does not follow it, like a golden hash: a save
+ * fixture carries the schema's version, and the tests that import the version are more than the
+ * limit (61 of `SAVE_SCHEMA_VERSION`, measurement 21.12), so the walk finds it but the limit cut it.
+ */
+export const isFrozen = (file: string, text: string, tracked: readonly string[]): boolean => {
+  if (!file.startsWith("packages/") || !isTest(file)) return false;
+  const home = `${posix.dirname(file)}/`;
+  return tracked.some((d) => {
+    if (!d.startsWith(home) || /\.(?:[cm]?[jt]sx?)$/.test(d)) return false;
+    const rel = d.slice(home.length);
+    const dir = posix.dirname(rel);
+    const named = new RegExp(`["'\`](?:\\./)?(?:${escaped(rel)}["'\`]${dir === "." ? "" : `|${escaped(dir)}["'\`/]`})`);
+    return named.test(text);
+  });
+};
 
 /** The tests of `golden` that import a changed file at any depth, through hubs too. */
 export const goldenTests = (rev: ReadonlyMap<string, ReadonlySet<string>>, changed: readonly string[], golden: ReadonlySet<string>): string[] => {
