@@ -68,7 +68,10 @@ describe("the GPS route to the docks through the metro (ADR-0106 stage 2)", () =
   it("finds no way without a station on the goal's island, or with only the one boarded at", () => {
     const g = cityWalkGrid();
     expect(finish(gpsRouteSteps(g, RYNEK, QUAY, METRO_STOPS.filter((s) => s.station !== "doki")))).toBeNull();
-    expect(finish(gpsRouteSteps(g, RYNEK, QUAY, METRO_STOPS.filter((s) => s.station === "kanal")))).toBeNull();
+    // A station of the player's island with an entrance on the goal's too (none in Lublin): no ride from it to itself.
+    const kanal = METRO_STOPS.filter((s) => s.station === "kanal");
+    expect(finish(gpsRouteSteps(g, RYNEK, QUAY, [...kanal, { ...stop("kanal"), x: stop("doki").x, z: stop("doki").z }]))).toBeNull();
+    expect(finish(gpsRouteSteps(g, RYNEK, QUAY, [...kanal, stop("doki")]))?.metro?.alight.station).toBe("doki");
     // Without a station on the player's island either.
     expect(finish(gpsRouteSteps(g, RYNEK, QUAY, METRO_STOPS.filter((s) => s.station === "doki")))).toBeNull();
   });
