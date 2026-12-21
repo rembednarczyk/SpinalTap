@@ -106,11 +106,13 @@ const goalOf = (u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat
 /**
  * Each of the crew on its feet and out of its clip heads for its goal (`goalOf`): its post, or its
  * door to get back in by. The guards' walk goes round walls, not round a car: with the car's body
- * across its way it goes round the box's corners first (`nextRound`, as she does to her door).
+ * across its way it goes round the box's corners first (`nextRound`, as she does to her door). One its car `kept` by it
+ * (`keepsCrew`) and not fighting drops any lead it had: the guards' AI walks to a lead before its post (G-1837).
  */
-export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked): void => {
+export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, kept = false): void => {
   members(ctx, u).forEach((e, i) => {
     if (!standing(e) || !e.ai || u.acts.some((a) => a.key === u.crew[i])) return;
+    if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
     const goal = goalOf(u, car, parked, i);
     const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
     if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y: e.ai.home.y, z: to.z } };

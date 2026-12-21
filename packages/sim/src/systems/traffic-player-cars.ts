@@ -1,6 +1,6 @@
 import { bodySpec } from "@seki/core";
 import type { SimContext } from "../world/context";
-import { safeSpeed } from "./traffic-headway";
+import { safeSpeed, stopWay } from "./traffic-headway";
 
 type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
 type Half = { readonly l: number; readonly w: number };
@@ -39,11 +39,12 @@ export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, hal
 /**
  * Is the place where a vehicle of the traffic appears or jumps back onto its timetable (`pose`,
  * driving at `v`) clear of the cars with physics: hers, standing or driven, and Tessen's on a call
- * (G-1187, spawn-point validation)? None in its footprint with `margin` round it and the way it
- * brakes in ahead of it, nor along the car's own stopping way at its speed: it would drive into it.
+ * (G-1187, spawn-point validation)? None in its footprint with `margin` round it and the way it stands in ahead of it
+ * (its reaction's and braking way, `stopWay`, G-1849), nor along the car's own stopping way at its speed: it would drive
+ * into it.
  */
 export const clearOfCars = (ctx: SimContext, y: number, pose: Pose, half: Half, v: number, brake: number, gap0: number, margin: number): boolean => {
-  const ahead = half.l + gap0 + (v * v) / (2 * brake);
+  const ahead = half.l + gap0 + stopWay(v, brake);
   for (const c of ctx.world.with("car")) {
     if (Math.abs(c.position.y - y) > 2) continue;
     const h = bodySpec(c.car.model).half;

@@ -35,3 +35,11 @@ export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, 
   const gipps = -bt + Math.sqrt(bt * bt + 2 * brake * (gap - s0) + lead * lead);
   return Math.max(gipps, Math.min(CRAWL, Math.sqrt(2 * brake * (gap - s0))));
 };
+
+/**
+ * The way a driver at `v` m/s covers before it stands, should something stand in its way: its reaction's way and its
+ * braking way, v·T + v²/(2b) (m). One appearing or jumping back onto its timetable at `v` with nothing standing within
+ * s0 and this way ahead drives on at `v`, as `safeSpeed` behind one standing lets it (art. 19 ust. 2 pkt 3 PoRD,
+ * G-1849: read off the braking way alone, it came on within its reaction's way and braked at once).
+ */
+export const stopWay = (v: number, brake: number, reaction: number = CIVIL_REACTION): number => v * reaction + (v * v) / (2 * brake);
