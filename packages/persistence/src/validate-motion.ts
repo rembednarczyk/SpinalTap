@@ -9,6 +9,8 @@ const isVec = (v: unknown): boolean => isObject(v) && isNum(v.x) && isNum(v.y) &
 const optional = (v: unknown, ok: (v: unknown) => boolean): boolean => v === undefined || ok(v);
 
 const MELEE_PHASES: readonly unknown[] = ["idle", "windup", "recovery"];
+/** ADR-0125 4b1 (v69): a blow outside the combo. */
+const MELEE_MOVES: readonly unknown[] = ["heavy", "kick"];
 
 /** G-883: a blow in progress; the phase's time may end a hair below 0 within a step. */
 const isMelee = (v: unknown): boolean =>
@@ -22,7 +24,9 @@ const isMelee = (v: unknown): boolean =>
   isObject(v.knock) &&
   isNum(v.knock.x) &&
   isNum(v.knock.z) &&
-  isTime(v.knock.time);
+  isTime(v.knock.time) &&
+  optional(v.move, (m) => MELEE_MOVES.includes(m)) &&
+  optional(v.hold, isTime);
 
 const isPerks = (v: unknown): boolean =>
   isObject(v) &&
@@ -65,7 +69,8 @@ const isStance = (v: unknown): boolean =>
   optional(v.jump, isJump) &&
   optional(v.perks, isPerks) &&
   optional(v.ladderSettle, isLadderSettle) &&
-  optional(v.roll, isRoll);
+  optional(v.roll, isRoll) &&
+  optional(v.dodge, isRoll);
 
 /** What a fight leaves on an entity between two steps (G-883, v41): its velocity, its blow and, the player's only, her stance. */
 export const findMotionError = (e: Json): string | null => {
