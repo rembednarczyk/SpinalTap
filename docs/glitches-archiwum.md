@@ -2,6 +2,24 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1829 Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
+- Ważność: S4 · Zasięg: zderzenia aut z fizyką
+- Opis: collideCars (sim/world/vehicle/car-pair.ts) rozwiązuje pary po kolei; przy aucie graczki stojącym w łańcuchu P→ona→Q zderzenie z Q przychodzi krok później zależnie od kolejności id. Słyszalne raz, bez zgubionych zdarzeń (sonda weryfikatora PIT, 24 układy). Znalezisko weryfikatora ADR-0116 6e (20.12).
+- Status: naprawione (21.12, 1987 scalony); wcześniej: w PR #1987; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Poprawka gotowa (ta sama gałąź co G-1828), u weryfikatora
+- Weryfikacja 21.12: PRZYJĘTE z zastrzeżeniem kosztu (korek 12 aut 63 → 423 µs); r2 bez alokacji przy braku kontaktu
+- Weryfikacja r2: PRZYJĘTE z zastrzeżeniem kosztu (korek 12 aut 370–430 µs tylko w kroku zderzenia łańcuchowego)
+
+### G-1828 Fazy PIT liczone bez worldTimeScale
+- Ważność: S4 · Zasięg: PIT
+- Opis: police-pit.ts liczy fazy (0,6 s skrętu, 20 s odstępu) jako tick razy dt bez worldTimeScale; w zwolnionym czasie fazy trwają inaczej niż reszta świata. Znalezisko weryfikatora PIT (20.12).
+- Status: naprawione (21.12, 1987 scalony); wcześniej: w PR #1987; wcześniej: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Poprawka gotowa (worktree agent-a426248fb11d8ffec), u weryfikatora
+- Weryfikacja 21.12: NIE PRZYJĘTE (skręt pod skanerem 1,67 raza dłuższy, twarde uderzenie); r2: tylko faza wait w czasie świata, flagsDirty bez zapisu co krok (decyzje 21.12)
+- Weryfikacja r2: PRZYJĘTE; czeka na miejsce PR (pr-g1828-29.md)
+
 ### G-1778 Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
 - Ważność: S4 · Zasięg: lokalny
 - Opis: rowPlace/lineUp (police-row.ts, police-call-system.ts): lista units to radiowozy w arrive, dismount, engage, remount z dowolnego wezwania. Radiowóz innego wezwania zaparkowany w oknie rzędu do LINE_SIDE od linii drogi przesuwa miejsce postoju; w pasie 4,5–5,5 m od linii łapie się też radiowóz z poprzecznej ulicy. Dotyczy main (okno 33 m). Znalazł weryfikator G-1776 r2.
