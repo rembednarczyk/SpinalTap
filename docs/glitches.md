@@ -5595,9 +5595,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1854 test:related nie wybiera tile-ids-save przy zmianie SAVE_SCHEMA_VERSION
 - Ważność: S3 · Zasięg: bramki lokalne, zapis
 - Opis: Przy podniesieniu SAVE_SCHEMA_VERSION (ADR-0125 4b1, v69) test:related nie uruchomił packages/sim/test/tile-ids-save.test.ts, który wymaga bieżącej wersji w fiksturach saves-before-tile-ids; błąd wyszedł dopiero w CI #1974. Ta sama klasa co G-1312, G-1346. Znalezisko autora 4b1 (20.12).
-- Status: zgłoszone (20.12)
+- Status: w naprawie; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: tools
 - Ta sama klasa: ADR-0110 3a (#1977) psuje packages/app/test/m1-loop.test.ts, a test:related autora i weryfikatora go nie wybrał; wyszło w CI (20.12).
+- Poprawka gotowa (krawędzie po nazwie przez wejście pakietu, reguła testów zamrożonych danych), czeka na miejsce na PR; raport g1854-raport.md
 
 ### G-1855 Ziarna 1, 3 i 7 dają ten sam przebieg sceny blokady
 - Ważność: S4 · Zasięg: testy sim, police-block-crew
@@ -5620,7 +5621,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1858 Sedan z naprzeciwka w scenie oncomingRun jedzie prosto i zjeżdża na pas radiowozu
 - Ważność: S4 · Zasięg: testy sim, police-pit-oncoming-scene.ts
 - Opis: Fixer G-1838/39 (20.12): kierowca sondy i oncomingRun (packages/sim/test/police-pit-oncoming-scene.ts) jedzie prosto w kierunku odcinka pasa, na którym go postawiono; na Lubartowskiej po 100 m jest 2,0–2,65 m za osią, na pasie radiowozu. Sceny pościgu z autem z naprzeciwka mierzą więc zderzenia, których w grze nie ma. Kontrola z sedanem trzymającym pas: 22 przebiegi, 0 uderzeń. Sondy: scratchpad g1838-sondy.
-- Status: zgłoszone (20.12)
+- Status: w naprawie; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1859 Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sygnału
@@ -5640,6 +5641,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ruch ZoneRule z E5 wziął kierunek od ściany kiosku zamiast w poprzek ścieżki; kosz stoi na ciemnym podłużnym pasie ortofoto (rabata albo donica). Kurator 0094 E5 (k-0094-e5.md, wiersz T). Kontrola skanu do rozważenia: prop-move-along-way (ruch pod kątem < 45° do osi drogi lub ścieżki), baza 1.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (props, osm-import)
+- ADR-0094 E5 w PR #1984
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
