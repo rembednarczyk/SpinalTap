@@ -5485,6 +5485,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Poprawka gotowa (worktree agent-a426248fb11d8ffec), u weryfikatora
+- Weryfikacja 21.12: NIE PRZYJĘTE (skręt pod skanerem 1,67 raza dłuższy, twarde uderzenie); r2: tylko faza wait w czasie świata, flagsDirty bez zapisu co krok (decyzje 21.12)
 
 ### G-1829 Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
 - Ważność: S4 · Zasięg: zderzenia aut z fizyką
@@ -5492,6 +5493,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Poprawka gotowa (ta sama gałąź co G-1828), u weryfikatora
+- Weryfikacja 21.12: PRZYJĘTE z zastrzeżeniem kosztu (korek 12 aut 63 → 423 µs); r2 bez alokacji przy braku kontaktu
 
 ### G-1833 Cztery trójkąty nosa radiowozu w zakresie szkła
 - Ważność: S4 · Zasięg: radiowóz, zbliżenie veh-*-hi, ADR-0131
@@ -5639,6 +5641,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: driveCar w packages/sim/src/systems/vehicle-system.ts używa ctx.dt bez worldTimeScale; reszta świata zwalnia. Po poprawce G-1828 faza skrętu PIT trwa w czasie świata tyle co zwykle, więc przy skanerze (skala 0,6) to 1,2 s fizyki auta. Znalezisko fixera G-1828/29 (21.12).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- Weryfikator: 60 kroków po 1/60 s to 1,0 s fizyki, nie 1,2 s
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
