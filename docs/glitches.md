@@ -5635,6 +5635,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (21.12)
 - Pakiet właściciela: engine
 
+### G-1861 Kosz na Krakowskim (−66,4; 61) przesunięty o 3 m wzdłuż ścieżki na rabatę (ADR-0094 E5)
+- Ważność: S4 · Zasięg: jeden mebel
+- Opis: Ruch ZoneRule z E5 wziął kierunek od ściany kiosku zamiast w poprzek ścieżki; kosz stoi na ciemnym podłużnym pasie ortofoto (rabata albo donica). Kurator 0094 E5 (k-0094-e5.md, wiersz T). Kontrola skanu do rozważenia: prop-move-along-way (ruch pod kątem < 45° do osi drogi lub ścieżki), baza 1.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (props, osm-import)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

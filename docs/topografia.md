@@ -462,6 +462,8 @@ Statusy: `celowe`, `do poprawy` (z G-NNN), `poprawione (#PR)`.
 | T-440 | Niecała, Al. Solidarności w40049900 (−450…−120; 523…537) | jezdnia z importu, na x −200…−140 10,6–10,7 m | ortofoto 10,4 m (obie strony), różnica ≤0,65 m | geometria | do poprawy, niski priorytet → G-1792 |
 | T-441 | Niecała, Al. Solidarności w351479482 (−120…0; 531…524) | BDOT10k 10,7 m, 4 pasy po 2,7 m; pas „square” 533,8…535,9; latarnia ok. (−60; 532,8) | ortofoto ok. 13,5 m (z 522,2…535,7 przy x −60), strzałki pasa poza jezdnią gry; tablica 13 m | geometria | do poprawy → G-1793 |
 | T-442 | Niecała, Szeligowskiego w174002742 (−108…−98; 735…790) | BDOT10k 7 m, ok. 2,5 m asfaltu jako chodnik | ortofoto ok. 10 m, lanes=3, tablica 11 m | geometria | do poprawy po weryfikacji → G-1795 |
+| T-443 | Krakowskie Przedmieście i inne dzielnice, 74 punkty pasa ruchu pieszego | meble (korony, słupki, ławki, przystanki) w pasie ruchu pieszego, scan prop-outside-zone +74 (baza) | położenie z OSM i koron drzew jest prawdą | meble | celowe (ADR-0094 E5, kurator 21.12) |
+| T-444 | Krakowskie Przedmieście (−66,4; 61) | kosz przesunięty o 3 m wzdłuż ścieżki, kierunek od ściany kiosku | ortofoto: miejsce na ciemnym pasie rabaty lub donicy; kosz powinien stać obok | meble | do poprawy, S4 → G-1861 |
 
 Audyt 1 (31.10): Krakowskie Przedmieście i Stare Miasto. Położenie zabytków (odchyłka do 0,06 m), skala (9 odcinków co do 0,02 m), nazwy i kierunki ulic oraz teren (mediana 0,02 m, p95 0,18 m względem NMT) zgodne. Następne: Podzamcze i Nabrzeże.
 
