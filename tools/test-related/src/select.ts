@@ -8,7 +8,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
-import { assetReaders, farTests, goldenTests, importers, isAsset, isGolden, isTest, relatedTests, standInsOf } from "./graph.ts";
+import { namedImporters } from "./names.ts";
+import { assetReaders, farTests, goldenTests, importers, isAsset, isFrozen, isGolden, isTest, relatedTests, standInsOf } from "./graph.ts";
 
 export interface SelectOptions {
   readonly depth: number;
@@ -78,6 +79,9 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
     sources.set(f, readFileSync(join(root, f), "utf8"));
   }
   const rev = importers(sources, new Set(files.filter((f) => !sources.has(f))));
+  // A value imported through a barrel is an edge to the module that declares it (G-1854).
+  const { named: byName, passing } = namedImporters(sources);
+  for (const [at, by] of byName) rev.set(at, new Set([...(rev.get(at) ?? []), ...by]));
   // A changed map tile stands for the modules that read it (ADR-0114 E1a); a file a source imports
   // by its own extension (`./names.json`, G-1559) is in the graph as a source is.
   const code = [...new Set(changed.flatMap(standInsOf))].filter((f) => sources.has(f) || rev.has(f));
@@ -86,7 +90,7 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const readers = assetReaders(sources, assets);
   const start = [...new Set([...code, ...readers])];
   if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [] };
-  const near = relatedTests(rev, start, o.depth, o.hub);
+  const near = relatedTests(rev, start, o.depth, o.hub, passing);
   // A test that reads a changed file is as near as one that imports it, not a changed test itself: the
   // readers of a register or a config do not push the code's own tests past the limit (G-1566).
   for (const t of readers) if (near.tests.get(t) === 0 && !code.includes(t)) near.tests.set(t, 1);
@@ -104,7 +108,7 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const viaBus = [events.own, events.byOwners].map((named, step) => {
     const bus = eventDependents(sources, named, o.hub);
     const heard = [...bus.readers, ...bus.listeners].filter((f) => !start.includes(f) && (isTest(f) || !isHub(f)));
-    const walk = relatedTests(rev, heard, Math.max(0, o.depth - 2 - step), o.hub);
+    const walk = relatedTests(rev, heard, Math.max(0, o.depth - 2 - step), o.hub, passing);
     for (const [t, d] of walk.tests) if (!start.includes(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? Infinity, d + 2 + 1.5 * step));
     return [...walk.hubs, ...bus.crowded.map((e) => `${e} (event)`)];
   });
@@ -117,7 +121,10 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const golden = new Set(goldenTests(rev, start, new Set([...sources].filter(([f, text]) => isGolden(f, text)).map(([f]) => f))));
   for (const t of [...farTests(far, start), ...golden]) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
   const tests = [...near.tests].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([t]) => t).filter(isTest);
+  // A test of frozen data that imports a changed module itself runs past the limit as a golden one
+  // does (G-1854); farther, through other modules, it is one of the rest.
+  const frozen = new Set(tests.filter((t) => (near.tests.get(t) ?? Infinity) <= 1 && isFrozen(t, sources.get(t) ?? "", files)));
   // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533).
   let rest = 0;
-  return { code, assets, tests, chosen: tests.filter((t) => golden.has(t) || rest++ < o.max), hubs };
+  return { code, assets, tests, chosen: tests.filter((t) => golden.has(t) || frozen.has(t) || rest++ < o.max), hubs };
 };
