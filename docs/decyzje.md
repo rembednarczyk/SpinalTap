@@ -551,3 +551,6 @@ Przy udziale 10% agresywnych (BOLD) padają dwa testy na pojedynczych ziarnach: 
 
 ## G-1828: w czasie świata tylko odstęp PIT, skręt w czasie fizyki aut (21.12, tryb nocny)
 Weryfikator: fazy PIT w całości w czasie świata wydłużają skręt pod skanerem 1,67 raza, bo auta z bryłą jadą z ctx.dt (G-1863); radiowóz przekręca się (39–49° zamiast 26–30°), jej obrót rozjeżdża się ze strojeniem, przy v18 skok prędkości 12,3 m/s. Wybór zalecany: w czasie świata liczy się tylko odstęp 20 s („wait”), skręt 0,6 s zostaje w czasie fizyki aut, dopóki G-1863 nie zwolni aut z bryłą razem ze światem. Opcja odrzucona na noc: scalić G-1828 razem z G-1863 (większa zmiana fizyki aut bez zgody).
+
+## G-1864: test telefonu w graphics-toggles czeka na grę przez waitForPlay (21.12, tryb nocny)
+Test phone w e2e/graphics-toggles.spec.ts jako jedyny dawał startowi gry 20 s (domyślny timeout expect na HUD); smoke, smoke-play i touch-layout czekają przez `waitForPlay` (90 s, stan gry). Start na CI 14,1–24,7 s (mediana ok. 15,3 s), więc 20 s wypadało w ogonie; kosztu startu nie przybyło. Wybór zalecany: wyrównać do wzorca innych speków (`waitForPlay`) i skrócić start przez `city=off` (test układu opcji nie potrzebuje miasta). To ujednolicenie z istniejącym wzorcem, nie nowy wyższy limit.

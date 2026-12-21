@@ -5613,6 +5613,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: e2e/graphics-toggles.spec.ts:107 (phone 844x390) pada na expect(getByTestId('hud')).toBeVisible() z limitem 20 s: 21.12 na #1981 (6604bdec, przed #1974) i #1985 (tools, po #1974), oba razy z retry; #1974 i #1983 przeszły ten sam shard. Lokalnie na main 5e700f03 przechodzi, ale trwa 2,2 min (jeden test). Do ustalenia: co wydłużyło start gry do HUD (profil, nie wyższy limit).
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: e2e (QA)
+- Poprawka gotowa (worktree agent-a86d60a483cf1557b 350ca39a): city=off i waitForPlay jak w innych spekach (decyzje 21.12); lokalnie 1,9 → 1,1 min; czeka na PR
+
+### G-1865 E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy podgląd
+- Ważność: S4 · Zasięg: lokalne e2e agentów równolegle
+- Opis: playwright config: domyślny port 4173 z reuseExistingServer; dwa worktree z lokalnym e2e naraz mogą testować cudzy build. Fixer G-1864 mierzył na 4864. Do rozważenia port z worktree albo bez reuse poza CI.
+- Status: zgłoszone
+- Pakiet właściciela: e2e (QA), Infra
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
