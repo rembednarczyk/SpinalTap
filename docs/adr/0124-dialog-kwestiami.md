@@ -64,6 +64,11 @@ Decyzja użytkownika 19.12: suwak tempa kwestii 0,75–1,5× i tryb bez samoczyn
 - **Tryb ręczny:** przy `lineAutoAdvance = false` zegar kwestii stoi, kwestia czeka na „Dalej” (E, klik, przycisk); przewinięcie przytrzymaniem bez zmian.
 - **Bramki:** test ustawień (zakres z obu stron, krok, domyślne 1× i tak, zapis i odczyt, stary wpis), test tempa w sesji bez renderera (0,75× dłużej, 1,5× krócej, tuż przed i tuż po końcu; tryb ręczny nie przechodzi sam, „Dalej” przechodzi), mutacje `docs/mutacje/0124-e3.json`, e2e `dialogue` z `sayAll` lokalnie.
 
+### Wykonanie (etap E3, 21.12)
+- Ustawienia `linePace` (`LINE_PACE_RANGE` w `packages/ui/src/store/hud-vm.ts`, czyszczone w `sanitizeSettings`: granice i krok 0,05) i `lineAutoAdvance`; suwak „Tempo kwestii w rozmowie” (75–150%) i przełącznik „Kwestie przechodzą same” w sekcji Dostępność. `SAVE_SCHEMA_VERSION` i `SETTINGS_REV` bez zmian (ustawienia w `localStorage`, nowe pola bez zmiany domyślnych).
+- `DialogueController.tick` mnoży krok przez tempo i stoi w trybie ręcznym; efekt `talk` dostaje `current / linePace`. Mediana kwestii `pl` (69 znaków, 5,33 s) trwa 7,1 s przy 0,75× i 3,6 s przy 1,5×.
+- Testy: `packages/app/test/dialogue-pace.test.ts` (ustawienia: domyślne, stary wpis, granice z obu stron, krok, zapis i odczyt; sesja: 0,75× i 1,5× tuż przed i tuż po końcu kwestii, zmiana tempa w trakcie, tryb ręczny i powrót do samoczynnego) i test panelu w `packages/ui/test/wave1-hud.test.tsx`. Dowód (`pnpm dowod`): pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/0124-e3.json`: 14/14 padają (granice ×0,5 i ×3, krok ×0,5 i ×3, domyślne, zegar bez tempa, tryb ręczny pominięty, usta bez tempa); `--auto-progi`: 2/2.
+
 ## Konsekwencje
 - Rozmowa trwa dłużej: przy medianie ok. 5 s na kwestię krok z czterema kwestiami to ok. 20 s, jeśli gracz nie pomija.
 - Specy e2e, które klikają opcje zaraz po otwarciu rozmowy, muszą najpierw przejść przez kwestie (`sayAll`); w zamrożonej grze kwestie same nie ruszają.
