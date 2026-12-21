@@ -17,7 +17,8 @@ import { Simulation } from "../src";
  * either; v63 (ADR-0066 stage 3) gives their Normal profile its parry window 1, as the migration does;
  * v64 (ADR-0126) only the player's dodge roll, none in them; v65 (ADR-0119 E3 part 4) only the takeaway
  * bags of bodies cleared away, none in them; v68 (ADR-0089 stage 7a) only a gunner's fight from cover, none in
- * them (saved before it).
+ * them (saved before it); v69 (ADR-0125 4b1) only a heavy blow, a kick, the button's hold and a sidestep under
+ * way, none in them either.
  */
 
 const SAVES = new URL("./fixtures/saves-before-tile-ids/", import.meta.url);
