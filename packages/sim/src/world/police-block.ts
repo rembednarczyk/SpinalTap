@@ -232,6 +232,13 @@ export const turnAcross = (ctx: SimContext, u: PoliceUnit): void => {
 /** Does unit `id` stand at (or drive to) its block: its crew gets out there and it keeps its place while the block holds. */
 export const blocking = (flags: readonly string[], id: EntityId): boolean => blockOf(flags, id) !== null;
 
+/**
+ * Does `u` keep its crew by its car: at its posts behind it while the block holds, or back to its doors at `remount`? The
+ * heat's search sends no one of it anywhere then: after its lead the crew walked 18 m off the carriageway and the car
+ * waited `CREW_WAIT` for it (G-1837).
+ */
+export const keepsCrew = (flags: readonly string[], u: PoliceUnit): boolean => u.stage === "remount" || blocking(flags, u.id);
+
 /** A unit off the street: its block's flag goes with it. */
 export const forgetBlock = (ctx: SimContext, id: EntityId): void => {
   const b = blockOf(ctx.state.domain.flags, id);

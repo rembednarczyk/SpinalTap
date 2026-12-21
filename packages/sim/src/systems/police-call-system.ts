@@ -28,7 +28,7 @@ import { tessenHuntCars } from "../world/tessen-squad";
 import { SEPARATION, SIDE_SEPARATION, afterHerCar, backReach, crewToHer, wayFrom } from "../world/police-pursuit";
 import { forgetPit, stepPit } from "../world/police-pit";
 import { stepApproach } from "../world/police-pit-approach";
-import { blocking, forgetBlock, stepBlock, turnAcross } from "../world/police-block";
+import { blocking, forgetBlock, keepsCrew, stepBlock, turnAcross } from "../world/police-block";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -404,7 +404,7 @@ const stepUnit = (ctx: SimContext, player: Entity | null, u: PoliceUnit, dt: num
   const parked = parkedOf(ctx, u);
   crewToHer(ctx, player, u, body);
   stepCrewActs(ctx, u, body, dt);
-  crewWalk(ctx, u, body, parked);
+  crewWalk(ctx, u, body, parked, keepsCrew(ctx.state.domain.flags, u));
   const aboard = u.stage !== "remount" || crewIn(ctx, u, body, parked, u.left <= -CREW_WAIT);
   if (u.left <= 0 && aboard) next(ctx, player, u, here);
 };
