@@ -1,0 +1,27 @@
+{
+ "opis": "Kierowca sedana z naprzeciwka w scenie PIT trzyma oś swojego pasa (G-1858, packages/sim/test/police-pit-oncoming-scene.ts): mutacja kierowcy, która spycha go z osi, pada w testach sceny",
+ "testy": [
+  "packages/sim/test/police-pit-oncoming.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "kierowca prosto w kierunku nadwozia (sprzed G-1858)",
+   "plik": "packages/sim/test/police-pit-oncoming-scene.ts",
+   "tekst": "      o.car.vel = { x: (a.x - o.car.pos.x) * 60, y: o.car.vel.y, z: (a.z - o.car.pos.z) * 60 };\n      o.car.ang = { x: 0, y: turn(attitude(o.car.q).yaw, a.yaw) * 60, z: 0 };\n",
+   "zamiana": "      const y = attitude(o.car.q).yaw + 0 * turn(0, a.yaw);\n      o.car.vel = { x: Math.sin(y) * oncoming, y: o.car.vel.y, z: Math.cos(y) * oncoming };\n      o.car.ang = { x: 0, y: 0, z: 0 };\n"
+  },
+  {
+   "nazwa": "cel 1 m obok osi pasa",
+   "plik": "packages/sim/test/police-pit-oncoming-scene.ts",
+   "tekst": "  const [a, p] = [lanePose(route, s, 0), lanePose(route, s + on, 0)];",
+   "zamiana": "  const [a, p] = [lanePose(route, s, 0), lanePose(route, s + on, on > 0 ? 1 : 0)];"
+  },
+  {
+   "nazwa": "cel 0,4 m obok osi pasa (w granicy 0,5 m)",
+   "plik": "packages/sim/test/police-pit-oncoming-scene.ts",
+   "tekst": "  const [a, p] = [lanePose(route, s, 0), lanePose(route, s + on, 0)];",
+   "zamiana": "  const [a, p] = [lanePose(route, s, 0), lanePose(route, s + on, on > 0 ? 0.4 : 0)];",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}

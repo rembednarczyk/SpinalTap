@@ -42,6 +42,18 @@ describe("the draw up with a car oncoming on the other way's lane (ADR-0116 stag
     expect(r.hit).toBe(-1);
   });
 
+  it("the oncoming car keeps to its lane: within 0.5 m of its axis over its first 100 m (G-1858)", () => {
+    // Driven straight on from its start it went 1.0 m (230 m on) and 2.3 m (150 m on) off its axis, onto the unit's lane.
+    for (const [ahead, v, seconds] of [[230, 13, 8], [150, 9, 12]] as const) {
+      expect(oncomingRun(ahead, { speed: v, oncoming: v, seconds }).astray).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it("G-1838's draw up (her and the car at 9 m/s, 150 and 160 m on): the car keeping to its lane, no touch", () => {
+    // Driven straight on it came onto the unit's lane and touched it 10.5 s and 11.6 s on, past its PIT.
+    for (const ahead of [150, 160]) expect(oncomingRun(ahead, { speed: 9, oncoming: 9, seconds: 12 }).hit).toBe(-1);
+  });
+
   it("her way's lane is read to her front bumper only: a car standing 30 m on on it leaves the unit's wheel over to it", () => {
     const s = approachScene(STRAIGHTS[0]!);
     sedanOnLeft(s, STRAIGHTS[0]!, 30, "same");
