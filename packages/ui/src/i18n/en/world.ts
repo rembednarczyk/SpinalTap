@@ -211,6 +211,7 @@ export const enWorld = {
   "scan.enemy.hebi_lookout": "Hebi lookout",
   "scan.enemy.hebi_enforcer": "Hebi enforcer",
   "scan.enemy.hebi_brawler": "Hebi brawler",
+  "scan.enemy.hebi_thug": "Hebi thug",
   "scan.enemy.kagami_cleaner": "Kagami cleaner",
   "scan.enemy.tessen_guard": "Tessen guard",
   "scan.enemy.tessen_sniper": "Tessen sniper",

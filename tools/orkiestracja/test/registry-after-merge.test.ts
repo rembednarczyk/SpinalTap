@@ -124,7 +124,8 @@ describe("registry-commit.sh", () => {
   });
 });
 
-const after = (fx: Rx, args: string[]): Run => run("bash", [AFTER, ...args], fx.work, fx.env);
+/** Without the main-check step (its tests: `main-check.test.ts`): the lines here stay the other steps' ones. */
+const after = (fx: Rx, args: string[]): Run => run("bash", [AFTER, "--no-main-check", ...args], fx.work, fx.env);
 
 /** The stub's open PRs (#42 merged now, but GitHub lists it until the merge) and the merged PR's files. */
 const github = (fx: Rx, open: Array<[number, string]>, files: string[]): void => {
@@ -351,7 +352,7 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     write(join(outDir, ".keep"), "");
     const map = join(fx.root, "m.txt");
     writeFileSync(map, "42|wt-x|o.md\n");
-    const go = (args: string[]): Run => run("bash", [AFTER, "--registry", fx.reg, "--map", map, "--journal", "--board", ...args, "42"], fx.work, e);
+    const go = (args: string[]): Run => run("bash", [AFTER, "--no-main-check", "--registry", fx.reg, "--map", map, "--journal", "--board", ...args, "42"], fx.work, e);
     const dry = go(["--dry-run"]);
     expect(dry.status, dry.stderr).toBe(0);
     const d = dry.stdout.trimEnd().split("\n");
@@ -384,7 +385,7 @@ describe("after-merge.sh: glitches from the PR, several maps, night log, board",
     titled(fx);
     github(fx, [], ["docs/a.md"]);
     const e = fx.env;
-    const go = (args: string[]): Run => run("bash", [AFTER, ...args, "42"], fx.work, e);
+    const go = (args: string[]): Run => run("bash", [AFTER, "--no-main-check", ...args, "42"], fx.work, e);
     const board = /^after-merge: tablica \(tryb nocny\): \d+ zapisów w 1 batch\(ach\): /;
     const day = go(["--registry", fx.reg, "--dry-run"]);
     expect(day.status, day.stderr).toBe(0);

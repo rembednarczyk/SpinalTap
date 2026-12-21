@@ -106,9 +106,13 @@ test.describe("phone 844x390 graphics switches", () => {
 
   test("phone: the switches sit under the quality, inside the screen, and take a tap", async ({ page }) => {
     test.setTimeout(180_000);
-    await page.goto("/?seed=7&models=off");
+    // The options' layout needs no city kit (`city=off`): without its materials the start's shaders took half the time
+    // (G-1864). The start behind the loading screen (ADR-0057) took 14-25 s on CI after Start (smoke's annotation, 21.12),
+    // so it is waited for as in every spec that starts a game, not within the 20 s of an expect on the HUD.
+    await page.goto("/?seed=7&models=off&city=off");
     await waitForGame(page);
     await newGame(page, "tap");
+    await waitForPlay(page);
     await expect(page.getByTestId("hud")).toBeVisible();
     await openSettings(page, "tap");
     const off = effect(page, "Bloom", "Off");

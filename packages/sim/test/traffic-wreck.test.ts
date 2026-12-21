@@ -102,10 +102,11 @@ describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
     // Its horn once held past `HORN_AFTER` (1 s), before it steps aside.
     expect(r.horns.length).toBeGreaterThanOrEqual(1);
     expect(r.horns[0]!).toBeLessThan(r.aside);
-    // Round it to its left into the lane beside: its body and the wreck's (each some 1.8 m) and the 0.5 m between.
+    // Round it to its left into the lane beside: its body and the wreck's (each some 1.8 m) and the 1 m between (`PASS_ROOM`,
+    // art. 24 ust. 2 PoRD by analogy, ADR-0133 P2b; at 0.5 m it went 2.33–2.37 m aside).
     expect(r.pass, "past the wreck").toBeGreaterThan(r.aside);
-    expect(r.most).toBeGreaterThan(2);
-    expect(r.most).toBeLessThan(2.8);
+    expect(r.most).toBeGreaterThan(2.5);
+    expect(r.most).toBeLessThan(3.3);
   });
 
   it("on a street of two lanes, median of three seeds: past PASS_AFTER it steps aside, and is past the wreck soon after", () => {

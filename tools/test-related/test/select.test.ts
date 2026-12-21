@@ -232,3 +232,34 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
     });
   });
 });
+
+describe("the misses of 20.12 in this checkout (test:related, G-1854)", () => {
+  // ADR-0125 4b1 (#1974) raised SAVE_SCHEMA_VERSION; tile-ids-save reads saves carrying it, and
+  // item-level-session pins the migrations' steps; both through the packages' index, a hub.
+  const melee = [
+    "packages/core/src/combat/melee.ts",
+    "packages/core/src/items/catalog.ts",
+    "packages/core/src/save/save-snapshot.ts",
+    "packages/persistence/src/migrations.ts",
+    "packages/persistence/src/validate-motion.ts",
+    "packages/sim/src/index.ts",
+    "packages/sim/src/systems/ai/ganger-fight.ts",
+    "packages/sim/src/systems/melee-system.ts",
+    "packages/sim/src/systems/player-control-system.ts",
+    "packages/sim/src/world/bare-fists.ts",
+    "packages/sim/src/world/components/body.ts",
+    "packages/sim/src/world/components/entity.ts",
+    "packages/sim/src/world/stance-snapshot.ts",
+  ];
+
+  it("runs the save's frozen fixtures and the app's migration steps for the change of the save's schema", () => {
+    expect(selectRelated(root, melee).chosen).toEqual(expect.arrayContaining(["packages/sim/test/tile-ids-save.test.ts", "packages/app/test/item-level-session.test.ts"]));
+    expect(selectRelated(root, ["packages/core/src/save/save-snapshot.ts"]).chosen).toContain("packages/sim/test/tile-ids-save.test.ts");
+    expect(selectRelated(root, ["packages/persistence/src/migrations.ts"]).chosen).toContain("packages/app/test/item-level-session.test.ts");
+  });
+
+  // ADR-0110 3a (#1977) moved the crews of Kaito's sites; m1-loop takes CONTRACT_SITE_SPAWNS from @seki/sim.
+  it("runs the app's loop for a change to the contracts' sites", () => {
+    expect(selectRelated(root, ["packages/sim/src/content/contract-plans.ts", "packages/sim/src/content/district-m0.ts"]).chosen).toContain("packages/app/test/m1-loop.test.ts");
+  });
+});

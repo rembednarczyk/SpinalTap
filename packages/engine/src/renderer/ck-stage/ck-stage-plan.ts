@@ -3,9 +3,9 @@ import type { PointLightDef } from "../../npr/lighting";
 import { type MeshSink, type Vec, hexColor } from "../mesh-sink";
 
 /*
- * The square before Centrum Kultury in the picture (ADR-0111 stage 3a, `docs/lokacje/centrum-kultury.md`): the cinema's
- * loungers at its audience's places, the projector on its cart before the projectionist, its beam and its picture on the
- * north facade while the film is on, the stage's warm white light while an act plays on it after dark. What is on comes
+ * The square before Centrum Kultury in the picture (ADR-0111 stage 3a, `docs/lokacje/centrum-kultury.md`): while the film
+ * is on, the projector on its cart before the projectionist, the cinema's loungers at its audience's places, the beam
+ * and the picture on the north facade; the stage's warm white light while an act plays on it after dark. What is on comes
  * from the simulation's programme (`stageShow`, a pure function of the seed and the clock), fed by the app each frame;
  * the places from its spots (`STAGE_SPOTS`). Pattern: smart objects (The Sims) for the loungers, which offer their seat
  * to whoever sits down at them; the lights as the scenes' (`SceneLamps`), registered near the eye.
@@ -110,11 +110,17 @@ const projector = (sink: MeshSink): void => {
   for (const along of [-0.12, 0.12]) sink.box(local(p, CART.ahead + along, 0, CART.lens + 0.24), 0.04, 0.22, 0.22, METAL, { rotY: p.yaw });
 };
 
-/** The solid things of the square: the loungers and the projector, always there. */
-export const planStageProps = (sink: MeshSink): void => {
-  loungerPlaces().forEach((p, k) => lounger(sink, p, k));
-  projector(sink);
-};
+/**
+ * The loungers, set out only for the film (G-1830): by day their places are the stage's, the buskers and the juggler
+ * play 1.4 to 2.5 m off them, so they would stand on its slab among the artists all day.
+ */
+export const planLoungers = (sink: MeshSink): void => loungerPlaces().forEach((p, k) => lounger(sink, p, k));
+
+/**
+ * The projector on its cart, wheeled out only for the film (G-1846): by day the side busker plays 1.5 m off its cart,
+ * where the projectionist is not.
+ */
+export const planProjector = (sink: MeshSink): void => projector(sink);
 
 /** The north facade's run at the picture (OSM w67884882, (−149.6; −189.6) to (−87.0; −213.6)) and its normal out to the square. */
 const FACADE = (() => {

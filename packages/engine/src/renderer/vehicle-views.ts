@@ -9,6 +9,7 @@ import { VehicleGlass } from "./vehicle-glass";
 import { HEADLIGHT_CARS } from "./vehicle-headlight-plan";
 import { VehicleHeadlights } from "./vehicle-headlights";
 import { TailLights } from "./tail-lights";
+import { OwnCarLamps } from "./own-car-lamps";
 
 export { VEHICLE_LOD, type FleetStats, type VehicleDescriptor } from "./vehicle-fleet";
 
@@ -55,6 +56,8 @@ export class VehicleViews {
   readonly tails = new TailLights();
   /** The close-ups' glass (ADR-0131 stage 3b), every look's at once; none at Low, which has no close-ups (its panes dark, decision 18.12). */
   readonly glass: VehicleGlass | null;
+  /** The car she drives: its stops and reversing lamp off her pedal and gear, its indicators off her stalk (ADR-0134 stage 4). */
+  readonly own = new OwnCarLamps();
 
   constructor(private readonly deps: VehicleViewsDeps) {
     const at = deps.closeUps;
@@ -146,6 +149,7 @@ export class VehicleViews {
     this.driving.clear();
     this.parked.clear();
     this.tails.clear();
+    this.own.clear();
   }
 
   /**
@@ -160,7 +164,10 @@ export class VehicleViews {
     if (this.deps.rig) this.glass?.setRig(this.deps.rig());
     // The rear lamps off the motion, the position lamps after last frame's dipped beam (its level is stepped below).
     this.tails.step(settle || stepped ? null : dt);
-    this.driving.update(kit, eye, dt, (id) => this.tails.rear(id, this.headlights.levelOf(id)));
+    this.driving.update(kit, eye, dt, (id) => {
+      const beam = this.headlights.levelOf(id);
+      return this.own.rear(id, beam) ?? this.tails.rear(id, beam);
+    });
     this.parked.update(kit, eye, dt);
     this.pickSmoke(eye);
     this.smoke.update(dt, this.smokers.cars, this.smokers.count);
@@ -176,7 +183,7 @@ export class VehicleViews {
       chased: this.deps.chase?.() ?? null,
     });
     // The indicators flash on the frames' seconds; dark in the reference frame (`TurnSignals.step`).
-    this.indicators.update(this.driving.lamps(), eye, settle ? null : dt, this.deps.fog?.() ?? 0.02);
+    this.indicators.update(this.own.signalled(this.driving.lamps()), eye, settle ? null : dt, this.deps.fog?.() ?? 0.02);
   }
 
   /**

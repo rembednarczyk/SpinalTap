@@ -48,6 +48,7 @@ console.log("per kind:", Object.entries(stats.perKind).sort((a, b) => b[1] - a[1
 console.log("per district:", Object.entries(stats.perDistrict).map(([k, n]) => `${k} ${n}`).join(", "));
 console.log(`dropped: ${stats.outside} outside the chunks, ${stats.inBuilding} inside building outlines, ${stats.onRoad} on a road with no pavement near, ${stats.merged} too close to the same kind, ${stats.crowded} with no room beside a solid placed before`);
 console.log(`moved off the road onto the pavement or away from a wall: ${stats.offRoad}`);
+console.log("into their zone of the pavement (ADR-0094 stage 5): moved", Object.entries(stats.zones.moved).sort().map(([k, n]) => `${k} ${n}`).join(", "), "; gone with none:", Object.entries(stats.zones.dropped).sort().map(([k, n]) => `${k} ${n}`).join(", "));
 console.log(`stop signs by the kerb (BDOT10k stage 2): ${stopSigns.added.length} added${stopSigns.added.map((a) => `, ${a.stop.id} ${a.stop.name ?? ""} at ${a.at.x},${a.at.z}`).join("")}; ${stopSigns.unplaced.length} with no spot${stopSigns.unplaced.map((s) => `, ${s.id}`).join("")}`);
 console.log(`trees of the crowns (G-797): ${crowns.cells} crown cells, ${crowns.tops} tops, ${crowns.nearTree} under a tree before, ${crowns.noGround} with no ground for a trunk, ${crowns.eave} on an eave, ${crowns.byWall} by walls even their narrowest crown reaches, ${crowns.placed} placed`);
 if (stats.kerbRows) {

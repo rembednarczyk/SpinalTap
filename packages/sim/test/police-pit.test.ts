@@ -1,10 +1,11 @@
-import { type DomainEvents, bodySpec } from "@seki/core";
+import { type DomainEvents, SCAN_TIME_SCALE, bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { ground } from "../src";
 import { BODY } from "../src/world/factory";
-import { PIT_PREFIX, pitFlag } from "../src/world/police-pit";
+import { PIT_PREFIX, pitFlag, pitOf } from "../src/world/police-pit";
 import { HER_S, pitScene } from "./police-pit-scene";
-import { collect } from "./helpers";
+import { collect, input } from "./helpers";
+import { attitude } from "../src/world/vehicle/frame";
 
 /*
  * Tessen's PIT on Grafa (ADR-0116 stage 6e): at level 3 the unit of the hunt with its bumper by her rear corner turns
@@ -107,5 +108,59 @@ describe("Tessen's PIT (ADR-0116 stage 6e)", () => {
     const now = pits(again.sim.domain.flags);
     expect(now).toHaveLength(1);
     expect(now[0]).not.toBe(old);
+  });
+
+  // G-1828: the scanner held slows the world (`worldTimeScale`): the 20 s wait goes by its time, as the unit's other
+  // clocks (`stepUnit`); the turn by the steps, as the cars' bodies, which drive at the step's whole time.
+  it("the world slowed by the scanner: the turn lasts 36 steps, the cars as they go at the world's pace to the bit", () => {
+    expect(SCAN_TIME_SCALE).toBe(0.6);
+    const run = (scan: boolean): { turning: number; track: number[] } => {
+      const s = pitScene();
+      let turning = 0;
+      const track: number[] = [];
+      for (let i = 0; i < 40; i++) {
+        s.step(input({ scan }));
+        if (s.u.assist === "off") turning = i + 1;
+        track.push(s.yaw(), s.her.car.pos.x, s.her.car.pos.z, s.unit.car.pos.x, s.unit.car.pos.z, attitude(s.unit.car.q).yaw);
+      }
+      expect(pits(s.sim.domain.flags), `scan ${scan}`).toHaveLength(1);
+      return { turning, track };
+    };
+    const [slow, own] = [run(true), run(false)];
+    expect([slow.turning, own.turning]).toEqual([36, 36]);
+    // Through the turn and the step past it.
+    expect(slow.track.slice(0, 37 * 6)).toEqual(own.track.slice(0, 37 * 6));
+  });
+
+  it("the world's pace changing over a PIT: its flag changes with it, not every step", () => {
+    const s = pitScene();
+    const seen = new Set<string>();
+    // The steps that wrote the domain's flags (each a quest system's pass over them).
+    let [written, flags] = [0, s.sim.domain.flags];
+    // 60 steps: 20 at the world's pace (the PIT begun), 20 with the scanner held, 20 let go.
+    for (let i = 0; i < 60; i++) {
+      s.step(input({ scan: i >= 20 && i < 40 }));
+      for (const f of pits(s.sim.domain.flags)) seen.add(f);
+      if (s.sim.domain.flags !== flags) [written, flags] = [written + 1, s.sim.domain.flags];
+    }
+    expect(seen.size).toBe(3);
+    expect(written).toBe(3);
+  });
+
+  it("the world slowed by the scanner: a PIT 19.95 s of the world's time ago keeps it off; 20.05 s ago, gone", () => {
+    const s = pitScene();
+    const scan = input({ scan: true });
+    // 19.5 s of steps ago, at the world's pace: 30 steps more at it would free it.
+    const start = s.sim.tick - 1170;
+    s.flags([pitFlag(s.u.id, start)]);
+    // 45 steps at 0.6 of the pace: 27 of the world's, 19.95 s.
+    for (let i = 0; i < 45; i++) {
+      s.step(scan);
+      expect(s.u.assist, `step ${i}`).toBeUndefined();
+      expect(pitOf(s.sim.domain.flags, s.u.id)?.since, `step ${i}`).toBeLessThan(start + 45);
+    }
+    // 10 more: 20.05 s of the world's.
+    for (let i = 0; i < 10; i++) s.step(scan);
+    expect(pitOf(s.sim.domain.flags, s.u.id)?.since ?? s.sim.tick).toBeGreaterThan(start + 45);
   });
 });

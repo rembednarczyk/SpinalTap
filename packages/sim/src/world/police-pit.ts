@@ -3,12 +3,14 @@ import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import type { PoliceUnit } from "./police-unit";
 import { joinedUnits, keptOnHunt, tessenHunts } from "./police-chase";
+import { blockRank } from "./police-block";
 import { lowerFlag, raiseFlag } from "./domain-ops";
 import { attitude } from "./vehicle/frame";
 import { driveModeOf } from "./vehicle/drive-mode";
 import { roofOf } from "./vehicle/body";
 import type { CarState } from "./vehicle/state";
 import { worldGround } from "./vehicle/world-car";
+import { worldTimeScale } from "../systems/ability-system";
 
 /*
  * The PIT of Tessen's hunt (ADR-0116 §5, stage 6e): at level 3, her at the wheel at 8–18 m/s, a unit of the hunt with
@@ -41,20 +43,42 @@ export const PIT_EVERY = 20;
 const PIT_THROTTLE = 1;
 const PIT_ASSIST: DrivingAssist = "off";
 
-/** The flag of a unit's PIT, `<id>@<tick>` its start: a load keeps the turn and the wait (no change of the save). */
-export const PIT_PREFIX = "tessen-pit:";
-export const pitFlag = (id: EntityId, tick: number): string => `${PIT_PREFIX}${id}@${tick}`;
+/**
+ * The world's pace over a unit's PIT (G-1828): the world's steps it has lived at step `t` are `scale * t - offset`, at the
+ * pace `scale` (`worldTimeScale`) since it last changed. Its 20 s wait goes by them; its turn into her goes by the steps,
+ * as the cars' bodies do (`driveCar` at the step's whole time).
+ */
+export interface PitPace {
+  readonly scale: number;
+  readonly offset: number;
+}
 
-/** The unit's PIT's flag and the tick it started, or null. */
-export const pitOf = (flags: readonly string[], id: EntityId): { flag: string; since: number } | null => {
+/**
+ * The flag of a unit's PIT, `<id>@<tick>` its start, and `/<scale>/<offset>` once the world's pace has changed over it:
+ * a load keeps the turn and the wait (no change of the save), and the flag changes only with the pace.
+ */
+export const PIT_PREFIX = "tessen-pit:";
+export const pitFlag = (id: EntityId, tick: number, pace?: PitPace): string =>
+  `${PIT_PREFIX}${id}@${tick}${pace ? `/${pace.scale}/${pace.offset}` : ""}`;
+
+/** The unit's PIT's flag, the tick it started and the world's pace over it (none: the world's own), or null. */
+export const pitOf = (flags: readonly string[], id: EntityId): { flag: string; since: number; pace?: PitPace } | null => {
   const head = `${PIT_PREFIX}${id}@`;
   const flag = flags.find((f) => f.startsWith(head));
-  return flag === undefined ? null : { flag, since: Number(flag.slice(head.length)) };
+  if (flag === undefined) return null;
+  const [since, scale, offset] = flag.slice(head.length).split("/").map(Number);
+  return scale === undefined || offset === undefined ? { flag, since: since! } : { flag, since: since!, pace: { scale, offset } };
 };
 
-/** Where a unit's PIT is, `seconds` after it started: turning into her, waiting out its 20 s, or free to start one. */
-export const pitPhase = (seconds: number | null): "steer" | "wait" | "free" =>
-  seconds === null || seconds >= PIT_EVERY ? "free" : seconds < PIT_STEER ? "steer" : "wait";
+/**
+ * Where a unit's PIT is, `seconds` of steps after it started and `lived` of the world's time: turning into her, waiting
+ * out its 20 s, or free to start one.
+ */
+export const pitPhaseIn = (seconds: number, lived: number): "steer" | "wait" | "free" =>
+  lived >= PIT_EVERY ? "free" : seconds < PIT_STEER ? "steer" : "wait";
+
+/** The phase at the world's own pace, `seconds` after it started. */
+export const pitPhase = (seconds: number | null): "steer" | "wait" | "free" => (seconds === null ? "free" : pitPhaseIn(seconds, seconds));
 
 /** Her rear axle along her body from its centre (m, behind it): the rear wheels', or on repulsors the rear pods'. */
 export const rearAxleOf = (model: VehicleModel): number => {
@@ -64,7 +88,8 @@ export const rearAxleOf = (model: VehicleModel): number => {
   return -spec.wheelbase * (1 - spec.frontShare);
 };
 
-const axesOf = (car: CarState): { f: Flat; r: Flat } => {
+/** Her car's axes on the ground: forward and to its right. */
+export const axesOf = (car: CarState): { f: Flat; r: Flat } => {
   const yaw = attitude(car.q).yaw;
   return { f: { x: Math.sin(yaw), z: Math.cos(yaw) }, r: { x: Math.cos(yaw), z: -Math.sin(yaw) } };
 };
@@ -133,36 +158,62 @@ export const pitInput = (unit: CarState, her: CarState): DriveInput => {
   return { throttle: PIT_THROTTLE, brake: 0, steer: lat < 0 ? 1 : -1, handbrake: false };
 };
 
-/** May unit `u` with its body start a PIT on her car now (the hunt's level, its crew, her speed, its place, the road)? */
-const pitReady = (ctx: SimContext, u: PoliceUnit, body: Car, her: Car): boolean => {
+/** Tessen hunting her at the wheel at level 3 in contact, and unit `u` one of the hunt's on its way, its crew in. */
+export const pitHunt = (ctx: SimContext, u: PoliceUnit): boolean => {
   const heat = ctx.state.domain.heat;
   if (!tessenHunts(heat) || heat.searching || heat.level < 3 || ctx.session.carAct) return false;
   if (u.stage !== "respond" || u.crew.length > 0 || u.acts.length > 0) return false;
-  if (!keptOnHunt(ctx.session.police, u, heat, joinedUnits(ctx.state.domain.flags))) return false;
-  return pitSpeed(her.car) && atHerCorner(her.car, body.car) && clearAhead(ctx, her.car);
+  // The unit of the road block (stage 6g) is never the PIT's: two of the hunt with PITs, one blocking (§5, level 3).
+  const joined = joinedUnits(ctx.state.domain.flags);
+  return keptOnHunt(ctx.session.police, u, heat, joined) && !blockRank(ctx.session.police, u, heat, joined);
+};
+
+/** May unit `u` with its body start a PIT on her car now (the hunt's level, its crew, her speed, its place, the road)? */
+const pitReady = (ctx: SimContext, u: PoliceUnit, body: Car, her: Car): boolean =>
+  pitHunt(ctx, u) && pitSpeed(her.car) && atHerCorner(her.car, body.car) && clearAhead(ctx, her.car);
+
+/** Unit `u`'s body and her car at its wheel, or null. */
+export const pitCars = (ctx: SimContext, u: PoliceUnit): { body: Car; her: Car } | null => {
+  const cars = ctx.world.with("car").entities as Car[];
+  const body = cars.find((e) => e.id === u.id);
+  const her = ctx.session.driving === null ? undefined : cars.find((e) => e.id === ctx.session.driving);
+  return body && her ? { body, her } : null;
+};
+
+/** The unit's PIT, its flag rewritten only when the world's pace is not the one over it (`PitPace`), and the pace. */
+const pacedPit = (ctx: SimContext, id: EntityId, scale: number): { flag: string; since: number; pace: PitPace } | null => {
+  const pit = pitOf(ctx.state.domain.flags, id);
+  if (!pit) return null;
+  const pace = pit.pace ?? { scale: 1, offset: pit.since };
+  if (pace.scale === scale) return { ...pit, pace };
+  const lived = pace.scale * ctx.tick - pace.offset;
+  const next = { scale, offset: scale * ctx.tick - lived };
+  lowerFlag(ctx, pit.flag);
+  raiseFlag(ctx, pitFlag(id, pit.since, next));
+  return { flag: pitFlag(id, pit.since, next), since: pit.since, pace: next };
 };
 
 /**
  * One step of unit `u`'s PIT, after its driver's own controls of the step (`stepUnit`): in its turn into her car the
- * wheel is the PIT's; past it, it drives on after her; its 20 s out, its flag goes, and it may start another.
+ * wheel is the PIT's; past it, it drives on after her; its 20 s out, its flag goes, and it may start another. The
+ * phase it is in after the step: "free" with no PIT begun (its driver may draw up to her corner, stage 6f).
  */
-export const stepPit = (ctx: SimContext, u: PoliceUnit): void => {
-  const flags = ctx.state.domain.flags;
-  const pit = pitOf(flags, u.id);
-  const phase = pitPhase(pit ? (ctx.tick - pit.since) * ctx.dt : null);
+export const stepPit = (ctx: SimContext, u: PoliceUnit): ReturnType<typeof pitPhase> => {
+  const scale = worldTimeScale(ctx);
+  const pit = pacedPit(ctx, u.id, scale);
+  const phase = pit ? pitPhaseIn((ctx.tick - pit.since) * ctx.dt, (pit.pace.scale * ctx.tick - pit.pace.offset) * ctx.dt) : "free";
   if (pit && phase === "free") lowerFlag(ctx, pit.flag);
   delete u.assist;
-  if (phase === "wait") return;
-  const cars = ctx.world.with("car").entities as Car[];
-  const body = cars.find((e) => e.id === u.id);
-  const her = ctx.session.driving === null ? undefined : cars.find((e) => e.id === ctx.session.driving);
-  if (!body || !her) return;
+  if (phase === "wait") return phase;
+  const cars = pitCars(ctx, u);
+  if (!cars) return phase;
   if (phase === "free") {
-    if (!pitReady(ctx, u, body, her)) return;
-    raiseFlag(ctx, pitFlag(u.id, ctx.tick));
+    if (!pitReady(ctx, u, cars.body, cars.her)) return phase;
+    raiseFlag(ctx, pitFlag(u.id, ctx.tick, scale === 1 ? undefined : { scale, offset: scale * ctx.tick }));
   }
-  u.input = pitInput(body.car, her.car);
+  u.input = pitInput(cars.body.car, cars.her.car);
   u.assist = PIT_ASSIST;
+  return "steer";
 };
 
 /** A unit off the street: its PIT's flag goes with it. */

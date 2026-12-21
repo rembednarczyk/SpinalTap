@@ -1,0 +1,64 @@
+{
+  "opis": "G-1657: reguły ustępowania na skrzyżowaniu (yieldAtCrossing, giveWayToBody) i ich progi, każda osobno, w scenie Aleja Solidarności x Prusa",
+  "testy": [
+    "packages/sim/test/traffic-crossing-turns.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bez yieldAtCrossing",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "  const st = self.vehicle;\n  const det = ox * pose.tz",
+      "zamiana": "  const st = self.vehicle;\n  if (st) return;\n  const det = ox * pose.tz",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez giveWayToBody",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "  const met = bodiesMeet(self, reach, o, theirs);\n",
+      "zamiana": "  const met = reach < -1 ? bodiesMeet(self, reach, o, theirs) : null;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CROSS_LOOK x0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const CROSS_LOOK = 25;",
+      "zamiana": "const CROSS_LOOK = 12.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CROSS_LOOK x3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const CROSS_LOOK = 25;",
+      "zamiana": "const CROSS_LOOK = 75;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CROSS_MARGIN x0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const CROSS_MARGIN = 0.5;",
+      "zamiana": "const CROSS_MARGIN = 0.25;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CROSS_MARGIN x3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const CROSS_MARGIN = 0.5;",
+      "zamiana": "const CROSS_MARGIN = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "HARD_BRAKE x0,5",
+      "plik": "packages/sim/src/systems/traffic-bodies.ts",
+      "tekst": "const HARD_BRAKE = 9;",
+      "zamiana": "const HARD_BRAKE = 4.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "HARD_BRAKE x3",
+      "plik": "packages/sim/src/systems/traffic-bodies.ts",
+      "tekst": "const HARD_BRAKE = 9;",
+      "zamiana": "const HARD_BRAKE = 27;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

@@ -87,6 +87,7 @@ import { fillAreaMismatch } from "./fill-area";
 import { fillGap } from "./fill-gap";
 import { fillOnGreen, lawnOnLeafOffPaving } from "./fill-on-green";
 import { lanePlaceOnGreen } from "./lane-place-on-green";
+import { withinReach } from "./lane-reach";
 import { lawnStripOnPaving, mapLawns } from "./lawn-strip-on-paving";
 import { groundUnderPlinth, steepWayCut } from "./terrain-cuts";
 import { generatedCity } from "../../osm-import/test/city.ts";
@@ -190,6 +191,7 @@ import { OLD_TOWN_RING } from "../../osm-import/src/old-town.ts";
 import { lublinDoorWalls } from "../../osm-import/src/door-walls.ts";
 import { ENTRANCE_REACH, loadEntrances } from "../../osm-import/src/props-doors.ts";
 import { ENTRANCE_ROOM, KEEPS_OFF_ENTRANCES } from "../../osm-import/src/props-entrances.ts";
+import { PROP_ZONE, inZone, pavementAt, zoneOf } from "../../osm-import/src/props-zones.ts";
 import { SHAPES } from "../../osm-import/src/props-kinds.ts";
 import { addressOf } from "../../osm-import/src/labels.ts";
 import { geoToWorld, worldToPuwg } from "../../osm-import/src/project.ts";
@@ -298,10 +300,6 @@ const carLanes = TRAFFIC_LANES.filter((r) => r.use !== "deliveries");
 const carStreets = ROAD_CHAINS.filter((c) => c.use === "cars");
 /** The side streets cars park along (ADR-0050). */
 const kerbStreets = carStreets.filter((c) => c.kind === "residential" || c.kind === "tertiary" || c.kind === "unclassified");
-
-/** How far (x, z) lies from a route at the street's level: Alchemia's ramp routes go under T0's square down to P-1 (`streetSegments`). */
-const fromStreetLane = (r: TrafficRoute, x: number, z: number): number =>
-  r.ownWay ? Math.min(Infinity, ...streetSegments(r).map((seg) => projectOn(seg, x, z).d)) : projectOn(r.points, x, z).d;
 
 /** Samples along a lane every `step` metres. */
 const along = (r: TrafficRoute, step: number) => {
@@ -859,16 +857,19 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
       }),
     ),
   /** A crowd lane's walker on a car lane (the set pieces' own lanes aside). */
-  "walker-on-car-lane": () =>
-    CROWD_LANES.filter((l) => !l.id.startsWith("targ-") && !l.id.startsWith("doki-")).flatMap((l) =>
-      l.points.flatMap(([x, z]) => (cars.some((r) => projectOn(r.points, x, z).d < 2.5) ? [{ at: near(x, z), what: l.id }] : [])),
-    ),
+  "walker-on-car-lane": () => {
+    const onCarLane = withinReach(cars.map((r) => r.points), 2.5);
+    return CROWD_LANES.filter((l) => !l.id.startsWith("targ-") && !l.id.startsWith("doki-")).flatMap((l) => l.points.flatMap(([x, z]) => (onCarLane(x, z) ? [{ at: near(x, z), what: l.id }] : [])));
+  },
   /** A solid piece of furniture (covers and bollards aside) a car would drive into, its body-only solids too (G-1043). */
-  "furniture-in-car-lane": () =>
-    Object.values(WORLD_STREET_PROPS)
+  "furniture-in-car-lane": () => {
+    const solid = Object.values(WORLD_STREET_PROPS)
       .flat()
-      .filter((i) => i.prop !== "manhole" && i.prop !== "bollard" && solidRadius(i) > 0)
-      .flatMap((i) => (cars.some((r) => fromStreetLane(r, i.x, i.z) < solidRadius(i) + 0.9) ? [{ at: near(i.x, i.z), what: i.prop }] : [])),
+      .filter((i) => i.prop !== "manhole" && i.prop !== "bollard" && solidRadius(i) > 0);
+    // At the street's level: Alchemia's ramp routes go under T0's square down to P-1 (`streetSegments`).
+    const lanes = withinReach(cars.flatMap((r) => (r.ownWay ? streetSegments(r) : [r.points])), solid.reduce((m, i) => Math.max(m, solidRadius(i) + 0.9), 0));
+    return solid.flatMap((i) => (lanes(i.x, i.z, solidRadius(i) + 0.9) ? [{ at: near(i.x, i.z), what: i.prop }] : []));
+  },
   /**
    * A piece people walk round (a café's garden, a board, a bench, a bin, a stall…) in the clear zone
    * before a door (ADR-0094 stage 1): an entrance of the map, a passage's mouth (the gates, Trasa
@@ -903,6 +904,22 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
         const hit = [1, 2, 3, 4, 5].find((t) => inBuilding(i.x + Math.sin(i.yaw) * t, i.z + Math.cos(i.yaw) * t));
         return hit === undefined ? [] : [{ at: near(i.x, i.z), what: `${i.prop} facing a wall ${hit} m ahead` }];
       }),
+  /**
+   * A piece of the furniture out of its zone of the pavement (ADR-0094 stage 5, `PROP_ZONE` in `props-zones.ts`): one
+   * of the kerb's band in the walking way, or in a street's facade's band; one of the facade's band off it. The
+   * generator moves its rules' pieces into their zones; the map's own points (OSM's nodes, the crowns' trees) stay
+   * where the map has them, and the base holds those of the day the rule came in.
+   */
+  "prop-outside-zone": () => {
+    const site = new Site(MAP_CHUNKS);
+    return Object.values(WORLD_STREET_PROPS)
+      .flat()
+      .flatMap((i) => {
+        if (PROP_ZONE[i.prop] === undefined) return [];
+        const w = pavementAt(site, i);
+        return inZone(w, i.prop) ? [] : [{ at: near(i.x, i.z), what: `${i.prop} in the ${zoneOf(w, i.prop)} zone, ${w.facade.toFixed(1)} m from a facade, ${w.kerb.toFixed(1)} m from the kerb` }];
+      });
+  },
   /**
    * A piece of the street furniture hanging over or sunk into the game's ground by 0.15-1.5 m (G-967): the generator
    * stood it on the chunks' NMT, where the pads and ramps shape the ground the game walks on. Not the pieces with a
