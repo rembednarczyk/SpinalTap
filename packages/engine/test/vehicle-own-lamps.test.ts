@@ -92,10 +92,10 @@ describe("the lamps of the car she drives, drawn (ADR-0134 stage 4)", () => {
     views.own.set({ id: 1, braking: false, reversing: false }, -1);
     views.update(FRAME);
     expect(views.indicators.drawn).toBe(1);
-    // A turn to the left (her heading falls past 0.6 rad) and the wheels back: out.
+    // A turn to the left (her heading falls past 0.6 rad), the wheels back and 13 m aside: out.
     views.move(1, at(0, 5, 0.3, -0.8));
     views.update(FRAME);
-    views.move(1, at(0, 5, 0, -1.57));
+    views.move(1, at(13, 5, 0, -1.57));
     views.update(FRAME);
     expect(views.indicators.drawn).toBe(0);
     expect(views.own.hand.side).toBe(0);
