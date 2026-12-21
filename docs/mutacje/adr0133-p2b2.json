@@ -109,34 +109,24 @@
       "zamiana": "signal: 0, bend: null },"
     },
     {
-      "nazwa": "G-1857 bez jezdni",
-      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
-      "tekst": "  const t = onCarriageway(self, pose, end, wide - st.aside) ? wide : narrow;",
-      "zamiana": "  const t = wide;"
-    },
-    {
-      "nazwa": "G-1857 bez ruchu",
-      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
-      "tekst": "&& othersClear(self, null, pose, end, t - st.aside, live, rules) ? t : 0;",
-      "zamiana": "? t : 0;"
-    },
-    {
-      "nazwa": "G-1857 bez sprawdzenia (przed)",
-      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
-      "tekst": "  if (Math.abs(st.aside) > COMMITTED) return t;\n  return (t === wide",
-      "zamiana": "  if (Math.abs(st.aside) >= 0) return wide;\n  return (t === wide"
-    },
-    {
       "nazwa": "PASS_LEAST ×0,5",
       "plik": "packages/sim/src/systems/traffic-system.ts",
       "tekst": "const PASS_LEAST = 0.5;",
-      "zamiana": "const PASS_LEAST = 0.25;"
+      "zamiana": "const PASS_LEAST = 0.25;",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-junction-drive.test.ts"
+      ]
     },
     {
       "nazwa": "PASS_LEAST ×3",
       "plik": "packages/sim/src/systems/traffic-system.ts",
       "tekst": "const PASS_LEAST = 0.5;",
-      "zamiana": "const PASS_LEAST = 1.5;"
+      "zamiana": "const PASS_LEAST = 1.5;",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-junction-drive.test.ts"
+      ]
     },
     {
       "nazwa": "KERB ×0,5",
@@ -149,6 +139,24 @@
       "plik": "packages/sim/src/systems/traffic-wrecks.ts",
       "tekst": "const KERB = 0.2;",
       "zamiana": "const KERB = 0.6;"
+    },
+    {
+      "nazwa": "G-1857 bez jezdni",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": " && onCarriageway(self, pose, end, t - st.aside)) return t;",
+      "zamiana": ") return t;"
+    },
+    {
+      "nazwa": "G-1857 bez ruchu",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "if (t !== null && othersClear(self, null, pose, end, t - st.aside, live, rules)) return t;",
+      "zamiana": "if (t !== null) return t;"
+    },
+    {
+      "nazwa": "G-1857 tylko strona od niej",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "for (const side of [away, -away]) {",
+      "zamiana": "for (const side of [away]) {"
     }
   ]
 }

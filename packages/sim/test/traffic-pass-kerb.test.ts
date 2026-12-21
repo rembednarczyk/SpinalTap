@@ -91,23 +91,24 @@ const roadRound = (f: V, aside: number): boolean => {
 };
 
 describe("going round the player only where the carriageway has room and nobody comes (G-1857, art. 23 ust. 1 pkt 2 PoRD)", () => {
-  it("with her left of its lane's middle and the kerb close on its right it waits behind her, on the carriageway", () => {
+  it("with her left of its lane's middle and the kerb close on its right it goes round her on her left, on the carriageway", () => {
     const { f, step } = scene(-0.3);
     const width = f.vehicle.half.w + BODY;
     // Round her on her right it would drive with its outer side off the carriageway, leaving her 1 m or half a metre.
     expect(roadRound(f, -0.3 + width + PASS_ROOM)).toBe(false);
     expect(roadRound(f, -0.3 + width + PASS_LEAST)).toBe(false);
-    let [most, off] = [0, 0];
-    for (let i = 0; i < 12 / SIM_DT; i++) {
+    expect(roadRound(f, -0.3 - width - PASS_ROOM)).toBe(true);
+    let [right, left, off] = [0, 0, 0];
+    for (let i = 0; i < 15 / SIM_DT; i++) {
       step();
-      most = Math.max(most, Math.abs(f.vehicle.aside));
+      [right, left] = [Math.max(right, f.vehicle.aside), Math.min(left, f.vehicle.aside)];
       off = Math.max(off, offRoad(f));
     }
-    // Before G-1857 it went round her 2.0 m to the right, its side over the kerb.
-    expect(most).toBeLessThan(0.05);
+    // Before G-1857 it went round her 2.0 m to the right, its side over the kerb; now on her left, into the free oncoming lane.
+    expect(right).toBeLessThan(0.05);
     expect(off).toBe(0);
-    expect(f.vehicle.v).toBeLessThan(0.05);
-    expect(AT - f.vehicle.s).toBeGreaterThan(f.vehicle.half.l);
+    expect(left).toBeLessThan(-0.3 - width - PASS_ROOM + 0.1);
+    expect(f.vehicle.s).toBeGreaterThan(AT);
   });
 
   it("with her right of its middle it goes round her on its left, in the oncoming lane, once the oncoming car is by", () => {

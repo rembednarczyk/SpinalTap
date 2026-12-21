@@ -125,22 +125,34 @@ const roundTarget = (self: Vehicle, wreck: Vehicle, pose: Pose, at: { fwd: numbe
 
 /**
  * How far aside `self` drives going round the player `her`, standing in its lane or beside its way `by` m to its right of
- * `pose` (G-1857): on the side of her it is on, no further than `rules.most`. Down Alchemia's ramp and on P-1 (`room`,
- * `ownWayRoom`) as far as its walls let it, on either side, leaving her `rules.room`. On the street on the carriageway
- * only, its outer side short of the kerb (art. 23 ust. 1 pkt 2 PoRD, as round a wreck): leaving her `rules.room` (1 m,
- * art. 24 ust. 2 PoRD by analogy) where that fits, else `rules.least`; once stepped that side, on without asking again;
- * before that only if nobody comes along the way round, as round a wreck. Else 0, and it waits in its lane.
+ * `pose` (G-1857), no further than `rules.most`. Down Alchemia's ramp and on P-1 (`room`, `ownWayRoom`) as far as its walls
+ * let it, leaving her `rules.room`. On the street on the carriageway only, its outer side short of the kerb (art. 23 ust. 1
+ * pkt 2 PoRD, as round a wreck), leaving her `rules.room` (1 m, art. 24 ust. 2 PoRD by analogy) where that fits, else
+ * `rules.least`: on the side of her it is on, else on her other side; once stepped to a side, on along it without asking
+ * again; before that only where nobody comes along the way round, as round a wreck. Else 0, and it waits in its lane.
  */
 export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, live: ReadonlyMap<EntityId, Vehicle>, rules: PlayerRules, room: readonly [number, number] | null): number => {
   const st = self.vehicle;
   const most = (t: number) => Math.max(-rules.most, Math.min(rules.most, t));
-  const away = (gap: number) => most(st.aside + by - Math.sign(by || 1) * (st.half.w + rules.body + gap));
-  if (room) return most(roundWithin(room, away(rules.room), st.aside + by + Math.sign(by || 1) * (st.half.w + rules.body + rules.room), rules.most));
+  const lat = st.aside + by;
+  const away = by >= 0 ? -1 : 1;
+  const round = (side: number, gap: number) => lat + side * (st.half.w + rules.body + gap);
+  if (room) return most(roundWithin(room, most(round(away, rules.room)), round(-away, rules.room), rules.most));
   const end = endOf(self, { fwd: placeOf(her, pose).fwd, long: rules.body }, rules);
-  const [wide, narrow] = [away(rules.room), away(rules.least)];
-  const t = onCarriageway(self, pose, end, wide - st.aside) ? wide : narrow;
-  if (Math.abs(st.aside) > COMMITTED) return t;
-  return (t === wide || onCarriageway(self, pose, end, t - st.aside)) && othersClear(self, null, pose, end, t - st.aside, live, rules) ? t : 0;
+  // On a side: its 1 m where it is on the carriageway, else half a metre, else none (one the furthest aside leaves short of her too).
+  const onSide = (side: number): number | null => {
+    for (const gap of [rules.room, rules.least]) {
+      const t = most(round(side, gap));
+      if (Math.abs(t - lat) >= st.half.w + rules.body + rules.least - 1e-9 && onCarriageway(self, pose, end, t - st.aside)) return t;
+    }
+    return null;
+  };
+  if (Math.abs(st.aside) > COMMITTED) return onSide(Math.sign(st.aside)) ?? most(round(Math.sign(st.aside), rules.least));
+  for (const side of [away, -away]) {
+    const t = onSide(side);
+    if (t !== null && othersClear(self, null, pose, end, t - st.aside, live, rules)) return t;
+  }
+  return 0;
 };
 
 /**
