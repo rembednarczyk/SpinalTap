@@ -5601,6 +5601,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po ADR-0116 6h (załogi 2 i 1) radiowóz obławy z 1 osobą, który wejdzie w pościg heat, dostaje window-gunner, choć w środku siedzi tylko kierowca. Zgłosił autor 6h.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- 21.12 weryfikator 6h: warunki heat ≥ 2, auto drugie według id, graczka za kierownicą i strzelała; wprowadzone w 6h (PR #1993); waga według weryfikatora S4
 
 ### G-1869 Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
 - Ważność: S3 · Zasięg: obława W-3, graczka w aucie
