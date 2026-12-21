@@ -46,9 +46,12 @@ describe("a named import through a barrel (test:related, G-1854)", () => {
       ["packages/core/src/save/index.ts", `export * from "./save-snapshot";\nexport * from "../index";`],
       ["packages/core/src/save/save-snapshot.ts", `export const SAVE_SCHEMA_VERSION = 69;`],
       ["packages/core/src/math/index.ts", `export { add as plus } from "./vec";`],
-      ["packages/core/src/math/vec.ts", `export const add = 1;`],
+      ["packages/core/src/math/vec.ts", `export const add = 1;\nexport default 2;`],
       ["packages/sim/test/a.test.ts", `import { SAVE_SCHEMA_VERSION, plus, missing } from "@seki/core";`],
       ["packages/sim/test/b.test.ts", `import type { SaveSnapshot } from "@seki/core";\nimport * as core from "@seki/core";`],
+      // `export *` passes no default on: vec-default.ts has none, c.test keeps its edge to it.
+      ["packages/core/src/math/vec-default.ts", `export * from "./vec";`],
+      ["packages/sim/test/c.test.ts", `import two from "../../core/src/math/vec-default";`],
     ]);
     const { named, passing } = namedImporters(src);
     expect([...named]).toEqual([

@@ -1,0 +1,122 @@
+{
+  "opis": "G-1854: test:related idzie za nazwą przez beczkę pakietu (krawędź do modułu, który ją deklaruje), test, który bierze z beczki tylko to, co ona przekazuje, pół kroku dalej, i test zamrożonych danych z rangą do 1 poza limitem.",
+  "testy": [
+    "tools/test-related/test/names.test.ts",
+    "tools/test-related/test/select.test.ts",
+    "tools/test-related/test/graph.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bez krawędzi po nazwie",
+      "plik": "tools/test-related/src/select.ts",
+      "tekst": "  for (const [at, by] of byName) rev.set(at, new Set([...(rev.get(at) ?? []), ...by]));\n",
+      "zamiana": "  void byName;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pół kroku ×0 (beczka jak import)",
+      "plik": "tools/test-related/src/graph.ts",
+      "tekst": "passing.get(f)?.has(imp) ? d + 0.5 : d;",
+      "zamiana": "passing.get(f)?.has(imp) ? d + 0 : d;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pół kroku ×3",
+      "plik": "tools/test-related/src/graph.ts",
+      "tekst": "passing.get(f)?.has(imp) ? d + 0.5 : d;",
+      "zamiana": "passing.get(f)?.has(imp) ? d + 1.5 : d;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pół kroku ×0,5",
+      "plik": "tools/test-related/src/graph.ts",
+      "tekst": "passing.get(f)?.has(imp) ? d + 0.5 : d;",
+      "zamiana": "passing.get(f)?.has(imp) ? d + 0.25 : d;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zamrożony do rangi 0,5",
+      "plik": "tools/test-related/src/select.ts",
+      "tekst": "(near.tests.get(t) ?? Infinity) <= 1 && isFrozen",
+      "zamiana": "(near.tests.get(t) ?? Infinity) <= 0.5 && isFrozen",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zamrożony do rangi 1,5",
+      "plik": "tools/test-related/src/select.ts",
+      "tekst": "(near.tests.get(t) ?? Infinity) <= 1 && isFrozen",
+      "zamiana": "(near.tests.get(t) ?? Infinity) <= 1.5 && isFrozen",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zamrożony do rangi 3",
+      "plik": "tools/test-related/src/select.ts",
+      "tekst": "(near.tests.get(t) ?? Infinity) <= 1 && isFrozen",
+      "zamiana": "(near.tests.get(t) ?? Infinity) <= 3 && isFrozen",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zamrożony bez wyjątku od limitu",
+      "plik": "tools/test-related/src/select.ts",
+      "tekst": "golden.has(t) || frozen.has(t) || rest++",
+      "zamiana": "golden.has(t) || rest++",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zamrożony: kod w fiksturach jak dane",
+      "plik": "tools/test-related/src/graph.ts",
+      "tekst": "if (!d.startsWith(home) || /\\.(?:[cm]?[jt]sx?)$/.test(d)) return false;",
+      "zamiana": "if (!d.startsWith(home)) return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zamrożony: test narzędzia też",
+      "plik": "tools/test-related/src/graph.ts",
+      "tekst": "if (!file.startsWith(\"packages/\") || !isTest(file)) return false;",
+      "zamiana": "if (!isTest(file)) return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przekazane: przestrzeń nazw jak lista",
+      "plik": "tools/test-related/src/names.ts",
+      "tekst": "let all = names !== null;",
+      "zamiana": "let all = true;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przekazane: import typów jak wartości",
+      "plik": "tools/test-related/src/names.ts",
+      "tekst": "if (m[1]) return { spec: m[3]!, names: [] };",
+      "zamiana": "if (m[1]) return { spec: m[3]!, names: null };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przekazane: bez liczenia",
+      "plik": "tools/test-related/src/names.ts",
+      "tekst": "if (all) left.set(to, (left.get(to) ?? 0) - 1);",
+      "zamiana": "if (all) left.set(to, left.get(to) ?? 0);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "własna nazwa beczki jako krawędź",
+      "plik": "tools/test-related/src/names.ts",
+      "tekst": "if (at && at !== to && at !== file) add(named, at, file);",
+      "zamiana": "if (at && at !== file) add(named, at, file);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "export * z domyślnym",
+      "plik": "tools/test-related/src/names.ts",
+      "tekst": "if (name !== \"default\" && !table.has(name)) table.set(name, at);",
+      "zamiana": "if (!table.has(name)) table.set(name, at);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pamięć rozwiązań bez katalogu",
+      "plik": "tools/test-related/src/names.ts",
+      "tekst": "const key = spec.startsWith(\".\") ? `${posix.dirname(from)}/\\0${spec}` : spec;",
+      "zamiana": "const key = spec;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
