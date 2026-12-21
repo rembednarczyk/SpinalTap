@@ -1637,7 +1637,7 @@ Decyzje z 7 dni do 20.12 (76):
 - T-420 · Czechówka, Dolina Czechówki przy al. Solidarności: czechowka-0-1, czechowka-1-1… · poprawione
 - T-429 · Nabrzeże, Mełgiewska, jezdnia na wschód w172992308 i w849891711, od zachodniego… · do poprawy
 - T-421 · Podzamcze i Czechówka, Krakowskie: Czwartek 20 w73833778 (976,3; 777,6), Podzam… · poprawione
-- T-425 · Niecała, niecala-0-2, w1248893204 (−152; 653) · do poprawy
+- T-425 · Niecała, niecala-0-2, w1248893204 (−152; 653) · poprawione
 - T-426 · Chopina, x −381..−350, z −246..−150 (przed w67884896) · do poprawy
 - T-427 · różne dzielnice (końce przedłużeń ulic po G-1546) · do poprawy
 - T-430 · Chopina, dziedzińce Sądu Okręgowego (Krakowskie Przedmieście 43, w55897051 i w5… · do poprawy
