@@ -5496,14 +5496,16 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1828 Fazy PIT liczone bez worldTimeScale
 - Ważność: S4 · Zasięg: PIT
 - Opis: police-pit.ts liczy fazy (0,6 s skrętu, 20 s odstępu) jako tick razy dt bez worldTimeScale; w zwolnionym czasie fazy trwają inaczej niż reszta świata. Znalezisko weryfikatora PIT (20.12).
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
+- Poprawka gotowa (worktree agent-a426248fb11d8ffec), u weryfikatora
 
 ### G-1829 Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
 - Ważność: S4 · Zasięg: zderzenia aut z fizyką
 - Opis: collideCars (sim/world/vehicle/car-pair.ts) rozwiązuje pary po kolei; przy aucie graczki stojącym w łańcuchu P→ona→Q zderzenie z Q przychodzi krok później zależnie od kolejności id. Słyszalne raz, bez zgubionych zdarzeń (sonda weryfikatora PIT, 24 układy). Znalezisko weryfikatora ADR-0116 6e (20.12).
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
+- Poprawka gotowa (ta sama gałąź co G-1828), u weryfikatora
 
 ### G-1833 Cztery trójkąty nosa radiowozu w zakresie szkła
 - Ważność: S4 · Zasięg: radiowóz, zbliżenie veh-*-hi, ADR-0131
@@ -5645,6 +5647,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: ADR-0094 E5 (#1984) zmienił packages/app/public/map/*.props.json; baked-terrain.test.ts (tabela cięć barier barrier-cuts.generated.ts) padł dopiero w CI, bo test:related nie łączy plików danych mapy z testami 'is the table …' z pnpm map:bake. Ta sama klasa co G-1854 (zależność przez dane, nie import). Naprawa orkiestratora w gałęzi: pnpm map:bake, cf4d15f1.
 - Status: zgłoszone
 - Pakiet właściciela: tools (test-related)
+
+### G-1863 Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
+- Ważność: S3 · Zasięg: radiowozy z fizyką, zwolniony czas (skaner)
+- Opis: driveCar w packages/sim/src/systems/vehicle-system.ts używa ctx.dt bez worldTimeScale; reszta świata zwalnia. Po poprawce G-1828 faza skrętu PIT trwa w czasie świata tyle co zwykle, więc przy skanerze (skala 0,6) to 1,2 s fizyki auta. Znalezisko fixera G-1828/29 (21.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
