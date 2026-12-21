@@ -5556,12 +5556,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #1983 (21.12); wcześniej: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/engine
 
-### G-1844 Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi statystykami
-- Ważność: S4 · Zasięg: gangerzy z pustym magazynkiem, poziomy elitarne
-- Opis: Weryfikacja ADR-0125 4a (v-0125-4a.md): NPC_FISTS nie przechodzi przez enemy-grade, więc elitarny ganger z pustym magazynkiem bije pięściami o bazowych statystykach (obrażenia, tempo), choć jego broń palna ma statystyki poziomu.
-- Status: w PR #1974 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12, ADR-0125 4b); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
-
 ### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
 - Ważność: S4 · Zasięg: ruch, lądowanie i pojawianie się aut
 - Opis: Weryfikacja ADR-0133 P2a (v-0133-p2a): mayLand i pojawianie się obok (traffic-system.ts:622, :641) liczą odstęp bez v·T, więc nowe auto staje w odstępie krótszym niż wymaga Gipps i ostro hamuje. Najazdu nie widziano. Do P2b.

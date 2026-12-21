@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1844 Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi statystykami
+- Ważność: S4 · Zasięg: gangerzy z pustym magazynkiem, poziomy elitarne
+- Opis: Weryfikacja ADR-0125 4a (v-0125-4a.md): NPC_FISTS nie przechodzi przez enemy-grade, więc elitarny ganger z pustym magazynkiem bije pięściami o bazowych statystykach (obrażenia, tempo), choć jego broń palna ma statystyki poziomu.
+- Status: naprawione (21.12, 1974 scalony); wcześniej: w PR #1974 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12, ADR-0125 4b); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
 ### G-1826 Złoty hash nie obejmuje zderzeń aut z fizyką ani PIT
 - Ważność: S3 · Zasięg: determinizm
 - Opis: determinism.test nie ma aut na podłodze, więc collideCars (car-pair.ts) i PIT (police-pit.ts) nie wpływają na złoty hash; regresja determinizmu w tych ścieżkach przejdzie niezauważona. Znalezisko weryfikatora PIT (ADR-0116 6e, 20.12).
