@@ -5543,14 +5543,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: tools
 
-### G-1854 test:related nie wybiera tile-ids-save przy zmianie SAVE_SCHEMA_VERSION
-- Ważność: S3 · Zasięg: bramki lokalne, zapis
-- Opis: Przy podniesieniu SAVE_SCHEMA_VERSION (ADR-0125 4b1, v69) test:related nie uruchomił packages/sim/test/tile-ids-save.test.ts, który wymaga bieżącej wersji w fiksturach saves-before-tile-ids; błąd wyszedł dopiero w CI #1974. Ta sama klasa co G-1312, G-1346. Znalezisko autora 4b1 (20.12).
-- Status: w PR #1985; wcześniej: w naprawie; wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: tools
-- Ta sama klasa: ADR-0110 3a (#1977) psuje packages/app/test/m1-loop.test.ts, a test:related autora i weryfikatora go nie wybrał; wyszło w CI (20.12).
-- Poprawka gotowa (krawędzie po nazwie przez wejście pakietu, reguła testów zamrożonych danych), czeka na miejsce na PR; raport g1854-raport.md
-
 ### G-1855 Ziarna 1, 3 i 7 dają ten sam przebieg sceny blokady
 - Ważność: S4 · Zasięg: testy sim, police-block-crew
 - Opis: W blockScene (packages/sim/test/police-block-crew.test.ts) ziarna 1, 3 i 7 dają bit w bit ten sam przebieg, więc mediana z ziaren niczego nie uśrednia. Znalezisko weryfikatora G-1837 (20.12).
@@ -5614,6 +5606,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR #1989; wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: e2e (QA)
 - Poprawka gotowa (worktree agent-a86d60a483cf1557b 350ca39a): city=off i waitForPlay jak w innych spekach (decyzje 21.12); lokalnie 1,9 → 1,1 min; czeka na PR
+- 21.12 #1987: ten sam shard 3 też touch.spec.ts:24 (phone pad) przekroczył 180 s i job anulowany; sprawdzić po scaleniu #1989, czy touch.spec ma ten sam ogon startu
 
 ### G-1865 E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy podgląd
 - Ważność: S4 · Zasięg: lokalne e2e agentów równolegle
