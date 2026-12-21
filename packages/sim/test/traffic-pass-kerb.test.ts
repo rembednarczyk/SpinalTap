@@ -22,6 +22,8 @@ const PASS_ROOM = 1;
 const PASS_LEAST = 0.5;
 const BODY = 0.38;
 const KERB = 0.2;
+const MAX_ASIDE = 2.8;
+const ROUND_MAX = 3.5;
 
 const SEED = 1;
 const route = TRAFFIC_ROWS.findIndex((r) => r.id === "Radziwiłłowska#krakowskie-0-1.2:f");
@@ -109,12 +111,15 @@ describe("going round the player only where the carriageway has room and nobody 
     expect(roadRound(f, -0.3 + width + PASS_ROOM)).toBe(false);
     expect(roadRound(f, -0.3 + width + PASS_LEAST)).toBe(false);
     expect(roadRound(f, -0.3 - width - PASS_ROOM)).toBe(true);
-    let [right, left, off] = [0, 0, 0];
+    let [right, left, off, out] = [0, 0, 0, NaN];
     for (let i = 0; i < 15 / SIM_DT; i++) {
       step();
       [right, left] = [Math.max(right, f.vehicle.aside), Math.min(left, f.vehicle.aside)];
       off = Math.max(off, offRoad(f));
+      if (Number.isNaN(out) && f.vehicle.aside < -0.05) out = f.vehicle.blocked;
     }
+    // It stepped out once held up behind her past the time it waits (`PASS_AFTER`, 2.5 s), not sooner.
+    expect(out).toBeGreaterThan(2.4);
     // Before G-1857 it went round her 2.0 m to the right, its side over the kerb; now on her left, into the free oncoming lane.
     expect(right).toBeLessThan(0.05);
     expect(off).toBe(0);
@@ -180,5 +185,64 @@ describe("going round the player only where the carriageway has room and nobody 
     expect(Math.min(...room)).toBeGreaterThan(PASS_LEAST - 0.1);
     expect(Math.max(...room)).toBeLessThan(PASS_LEAST + BODY - r + 0.1);
     expect(off).toBe(0);
+  });
+  // Her 1 m left of its middle: 1 m round her on her left would take it 3.3 m off its lane's middle, past the most it goes
+  // aside (`MAX_ASIDE`, 2.8 m); it goes round her there, leaving her what is left over half a metre.
+  it("never more than 2.8 m off its lane's middle, leaving her less than 1 m but no less than half a metre", () => {
+    const { f, step } = scene(-1);
+    const width = f.vehicle.half.w + BODY;
+    expect(-1 - width - PASS_ROOM).toBeLessThan(-MAX_ASIDE - 0.3);
+    let [left, off] = [0, 0];
+    for (let i = 0; i < 15 / SIM_DT; i++) {
+      step();
+      left = Math.min(left, f.vehicle.aside);
+      off = Math.max(off, offRoad(f));
+    }
+    expect(left).toBeGreaterThan(-MAX_ASIDE - 0.01);
+    expect(left).toBeLessThan(-1 - width - PASS_LEAST + 0.01);
+    expect(off).toBe(0);
+    expect(f.vehicle.s).toBeGreaterThan(AT);
+  });
+  // Stepping out it has gone 0.2 m toward the kerb, less than the 0.3 m that commits it to a side (`COMMITTED`): it still
+  // takes the side with the carriageway, on her left, and does not go on round her right with its side over the kerb.
+  it("0.2 m toward the kerb as it steps out it is not yet bound to that side and goes round her on her left", () => {
+    const { f, step } = scene(-0.3);
+    for (let i = 0; i < 15 / SIM_DT && f.vehicle.blocked <= 2.4; i++) step();
+    expect(f.vehicle.blocked).toBeGreaterThan(2.4);
+    f.vehicle.aside = 0.2;
+    let [right, left, off] = [0.2, 0, 0];
+    for (let i = 0; i < 15 / SIM_DT; i++) {
+      step();
+      [right, left] = [Math.max(right, f.vehicle.aside), Math.min(left, f.vehicle.aside)];
+      off = Math.max(off, offRoad(f));
+    }
+    expect(right).toBeLessThan(0.2 + 1e-9);
+    expect(left).toBeLessThan(-0.3 - f.vehicle.half.w - BODY - PASS_ROOM + 0.1);
+    expect(off).toBe(0);
+  });
+  // A wreck 0.9 m left of its lane's middle: 1 m round it on its left is 3.7 m off the lane's middle, past the furthest it goes
+  // round a wreck (`ROUND_MAX`, 3.5 m, `traffic-wrecks.ts`), though the carriageway has room there; on its right the kerb.
+  it("round a wreck it goes no further than 3.5 m off its lane's middle: past that it waits behind it", () => {
+    const { sim, f, other, keep, step } = scene(9);
+    const clear = f.vehicle.half.w + other.vehicle.half.w + PASS_ROOM;
+    const lat = -(ROUND_MAX + 0.2) + clear;
+    put(other, route, AT, 0);
+    const p = lanePose(lane, AT, lat);
+    other.position = other.prevPosition = { x: p.x, y: other.position.y, z: p.z };
+    Object.assign(other.vehicle, { damage: 1, aside: lat });
+    keep.add(other);
+    // She watches it from the pavement 15 m on (out of her sight a wreck goes, ADR-0130 §3).
+    const her = lanePose(lane, AT + 15, 9);
+    teleportPlayer(sim, ground(her.x, her.z), her.yaw + Math.PI);
+    expect(roadRound(f, lat - clear)).toBe(true);
+    expect(roadRound(f, lat + clear)).toBe(false);
+    let left = 0;
+    for (let i = 0; i < 12 / SIM_DT; i++) {
+      step();
+      left = Math.min(left, f.vehicle.aside);
+    }
+    expect(sim.world.has(other), "the wreck in her sight stands").toBe(true);
+    expect(left).toBeGreaterThan(-ROUND_MAX);
+    expect(f.vehicle.s).toBeLessThan(AT);
   });
 });

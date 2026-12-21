@@ -199,6 +199,181 @@
       "testy": [
         "packages/sim/test/traffic-appear-stop-way.test.ts"
       ]
+    },
+    {
+      "nazwa": "GAIN ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const GAIN = 0.5;",
+      "zamiana": "const GAIN = 0.25;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts",
+        "packages/sim/test/traffic-own-speed.test.ts"
+      ]
+    },
+    {
+      "nazwa": "GAIN ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const GAIN = 0.5;",
+      "zamiana": "const GAIN = 1.5;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts",
+        "packages/sim/test/traffic-own-speed.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HURRY ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const HURRY = 1.3;",
+      "zamiana": "const HURRY = 0.65;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts",
+        "packages/sim/test/traffic-own-speed.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HURRY ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const HURRY = 1.3;",
+      "zamiana": "const HURRY = 3.9;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts",
+        "packages/sim/test/traffic-own-speed.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STOP_GAP ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const STOP_GAP = 1.2;",
+      "zamiana": "const STOP_GAP = 0.6;",
+      "testy": [
+        "packages/sim/test/traffic-appear-bodies.test.ts",
+        "packages/sim/test/traffic-player-car.test.ts",
+        "packages/sim/test/traffic-landing-gap.test.ts",
+        "packages/sim/test/traffic-appear-stop-way.test.ts",
+        "packages/sim/test/traffic-resync-landing.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STOP_GAP ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const STOP_GAP = 1.2;",
+      "zamiana": "const STOP_GAP = 3.6;",
+      "testy": [
+        "packages/sim/test/traffic-appear-bodies.test.ts",
+        "packages/sim/test/traffic-player-car.test.ts",
+        "packages/sim/test/traffic-landing-gap.test.ts",
+        "packages/sim/test/traffic-appear-stop-way.test.ts",
+        "packages/sim/test/traffic-resync-landing.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PASS_AFTER ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const PASS_AFTER = 2.5;",
+      "zamiana": "const PASS_AFTER = 1.25;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-player-car.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PASS_AFTER ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const PASS_AFTER = 2.5;",
+      "zamiana": "const PASS_AFTER = 7.5;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-player-car.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MAX_ASIDE ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const MAX_ASIDE = 2.8;",
+      "zamiana": "const MAX_ASIDE = 1.4;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MAX_ASIDE ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const MAX_ASIDE = 2.8;",
+      "zamiana": "const MAX_ASIDE = 8.4;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "COMMITTED ×0,5",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const COMMITTED = 0.3;",
+      "zamiana": "const COMMITTED = 0.15;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "COMMITTED ×3",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const COMMITTED = 0.3;",
+      "zamiana": "const COMMITTED = 0.9;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROUND_MAX ×0,5",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const ROUND_MAX = 3.5;",
+      "zamiana": "const ROUND_MAX = 1.75;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROUND_MAX ×3",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const ROUND_MAX = 3.5;",
+      "zamiana": "const ROUND_MAX = 10.5;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "BOLD_SHARE ×3 (1: każdy agresywny; ×0,5 = −1 równoważne z 0)",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "export const BOLD_SHARE = 0;",
+      "zamiana": "export const BOLD_SHARE = 1;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts"
+      ]
     }
   ]
 }
