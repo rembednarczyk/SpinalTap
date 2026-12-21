@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1837 Załoga blokady schodzi ok. 18 m z jezdni i nie wraca przy remount
+- Ważność: S3 · Zasięg: pościg Tessen, blokada (ADR-0116 6g)
+- Opis: Autor 6g (20.12): przy blokadzie poziomu 3 załoga po wysiadaniu odchodzi ok. 18 m w bok (AI strażnika); przy remount nie wraca, więc radiowóz czeka CREW_WAIT 30 s. Obszar AI/NPC.
+- Status: naprawione (21.12, 1981 scalony); wcześniej: w PR #1981 (20.12); wcześniej: potwierdzone, PRZYJĘTE; wcześniej: potwierdzone: poprawka PRZYJĘTA przez weryfikatora (20.12, HEAD 1829b198, dowód 13/13, mutacje 6/6), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim/src/systems/ai
+- Zastrzeżenie weryfikatora: po GIVE_UP przy remount w zwykłym wezwaniu 5b załoga wraca od razu do drzwi zamiast szukać jeszcze 6 s; zgodne z celem, bez pomiaru.
+
 ### G-1850 lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
 - Ważność: S4 · Zasięg: ruch, auto przed graczką na pasie
 - Opis: Weryfikacja ADR-0133 P2a: zasięg far = reach + v·T dłużej ustawia beside przy graczce przed autem, więc auto później wraca na środek pasa. Do P2b.
