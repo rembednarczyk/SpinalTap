@@ -1264,3 +1264,17 @@ Punkt „pościg W-3 radiowozem” z listy „Zostaje” (6b, 6c) i §5 pkt 3: o
 - *Drugi radiowóz się nie znalazł* (`MAX_UNITS`, brak wjazdu): (a) oddział jedzie tym, co się znalazło, jak dziś (rekomendacja: w sondzie 0 z 18 przypadków, a kod zostaje prosty); (b) oddział czeka, aż znajdą się wszystkie radiowozy (opóźnia pierwszy radiowóz i wymaga sprawdzenia wolnych jednostek przed wezwaniem); (c) reszta oddziału dojeżdża później osobną flagą (nowy stan obławy).
 - *Radiowóz nie dojedzie albo nie ma drogi do niej*: bez zmiany wobec 6b2 (do 3 celów, `GOAL_TRIES`; bez celu oddział czeka i przepada po spóźnieniu, G-934, G-937).
 - *Graczka za kierownicą*: bez zmiany wobec 6b2, załoga wysiada (§5 pkt 3: „wysiada przy wejściu”); pościg autem obławy bez heat to osobna decyzja (raport).
+
+## Wykonanie (etap 6h, 21.12)
+Plan wyżej bez odstępstw. Kod: `world/police-crew.ts` (`seatsFor`, `crewOut` czyta liczbę z flagi), `world/tessen-squad.ts` (flaga `tessen-hunt-car:<id>@<n>`, `tessenHuntCrew`, `tessenHuntCarFlags`), `systems/tessen-hunt-system.ts` (`sendCars` z załogami z `seatsFor`, `dropCars` zdejmuje flagę z liczbą). `police-call-system.ts` bez zmian.
+
+**Pomiar** (sonda z planu, oddział 3, 60 s, ziarna 1–3, sześć miejsc): przed 4 osoby w 17 z 18 przebiegów (w jednym druga załoga po 40 s jeszcze w radiowozie), po 3 osoby w 18 z 18, zawsze dwa radiowozy. Oddział 2 bez zmiany: jeden radiowóz, 2 osoby.
+
+**Złoty hash** `sim/test/determinism` bez zmiany (na podłodze testowej nie ma obławy). Zapis bez zmiany schematu: liczba jedzie we fladze domeny, a flaga bez liczby z zapisu sprzed zmiany to pełna załoga.
+
+Testy: `sim/test/tessen-hunt-seats` (`seatsFor` dla 1–5; flaga z liczbą tylko poniżej pełnej załogi, odczyt flagi ze starego zapisu; flaga radiowozu z jedną osobą spada jak pełna; oddział 2 to jeden radiowóz z 2 osobami; oddział 3 zapisany w drodze wczytuje się jako załogi 2 i 1, razem 3), `sim/test/tessen-hunt-trail` (oddział 3: najwięcej 3 osoby, załogi [2, 1], zamiast 4). Mutacje: `docs/mutacje/0116-6h.json`.
+
+Czego nie sprawdzono i co zostaje:
+- gra w przeglądarce (drugi radiowóz z jedną osobą: wysiada kierowca lewymi drzwiami, wraca nimi);
+- radiowóz z jedną osobą w pościgu heat (`police-pursuit`, PIT, okno): `crewOut` czyta tę samą flagę, więc w pościgu też wysiada jedna, a strzały z okna liczą załogę w środku bez zmiany (bez pomiaru);
+- graczka za kierownicą przy obławie bez heat: załoga wysiada i idzie pieszo, a ona odjeżdża. Pościg autem obławy (np. radiowóz obławy, który ją widzi za kierownicą, podnosi heat 1 jak patrol przy Tessen „wrogo”, §5 pkt 2) to osobna decyzja.
