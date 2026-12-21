@@ -5588,6 +5588,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Sonda underRays autora ADR-0131 3b r3: Datsun 258, radiowóz 854 promieni na wylot przez spód; stan sprzed 3b (Porsche po 3b: 0). Naprawa jak w 3b dla Porsche (oczy pod autem, podszycia).
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (vehicles), tools/city_vehicle_*
+- 21.12 weryfikator 0131 3b r3 potwierdza: przestrzały spodu Datsuna i radiowozu sprzed 3b
+
+### G-1867 Porsche: odłamek ciemnej listwy na oparciu fotela widoczny przez szybę z boku
+- Ważność: S4 · Zasięg: jedno auto (Porsche), widok wnetrze-bok
+- Opis: Po ADR-0131 3b (PR #1991) podszycie ciemnej listwy (trójkąty 3910 i 3919, własny teksel listwy) daje odłamek na oparciu, widoczny tylko z kamery testowej wnetrze-bok; z ulicy (bok, drzwi) niewidoczny, widoku z fotela w grze jeszcze nie ma. Poprawka wymaga decyzji o barwie wnętrza listwy. Zrzut: scratchpad/v-0131r3-seat.png
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
