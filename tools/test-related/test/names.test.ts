@@ -76,6 +76,17 @@ describe("a named import through a barrel (test:related, G-1854)", () => {
     expect(passing.get("packages/core/src/index.ts")).toBeUndefined();
   });
 
+  it("resolves the same relative path from two folders to two modules", () => {
+    const src = new Map<string, string>([
+      ["p/src/one/index.ts", `export * from "./x";`],
+      ["p/src/one/x.ts", `export const A = 1;`],
+      ["p/src/two/index.ts", `export * from "./x";`],
+      ["p/src/two/x.ts", `export const B = 1;`],
+      ["p/test/t.test.ts", `import { A } from "../src/one";\nimport { B } from "../src/two";`],
+    ]);
+    expect([...namedImporters(src).named.keys()].sort()).toEqual(["p/src/one/x.ts", "p/src/two/x.ts"]);
+  });
+
   it("puts a test that takes only what a barrel passes on half a step behind one that imports it", () => {
     const src = new Map<string, string>([
       ["p/src/index.ts", `export * from "./a";\nexport const own = 1;`],
