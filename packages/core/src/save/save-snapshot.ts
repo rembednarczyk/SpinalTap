@@ -6,8 +6,12 @@ import type { EnemyTypeId } from "../items/enemies";
 import type { DriveInput } from "../ports/input-port";
 import type { VehicleModel } from "../ports/types";
 import type { CorpseDeath } from "./corpse-death";
+import type { MeleeMove } from "../combat/melee";
 
 /**
+ * v69: a heavy blow or a kick under way (`MeleeSnapshot.move`), the attack button's hold
+ * (`MeleeSnapshot.hold`) and the player's sidestep dodge (`StanceSnapshot.dodge`, ADR-0125 4b1),
+ * all optional: an older save has none of them under way.
  * v67: a body woken from a knockout and getting up off its chest (`EntitySnapshot.rising`, seconds
  * left, ADR-0125 etap 3c), optional: an older save's woken are on their feet.
  * v66: bodies stowed for good (ADR-0119 E4): a body put into a hiding place leaves the world and
@@ -142,7 +146,7 @@ import type { CorpseDeath } from "./corpse-death";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 68;
+export const SAVE_SCHEMA_VERSION = 69;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -227,6 +231,10 @@ export interface MeleeSnapshot {
   readonly parryCooldown: number;
   /** The push of the last blow taken, m/s, and its seconds left. */
   readonly knock: { readonly x: number; readonly z: number; readonly time: number };
+  /** The blow under way is a heavy one or a kick, not the combo's (ADR-0125 4b1, v69). */
+  readonly move?: MeleeMove;
+  /** Seconds the player's attack button has been held (ADR-0125 4b1, v69). */
+  readonly hold?: number;
 }
 
 /**
@@ -259,6 +267,8 @@ export interface StanceSnapshot {
   readonly ladderSettle?: LadderSettleSnapshot;
   /** Her dodge roll under way or its cooldown (ADR-0126, v64): `t` seconds in, along `dir`. Absent once the cooldown is over. */
   readonly roll?: { readonly t: number; readonly dir: { readonly x: number; readonly z: number }; readonly cooldown: number };
+  /** Her sidestep dodge under way or its cooldown (ADR-0125 4b1, v69), as `roll`. */
+  readonly dodge?: { readonly t: number; readonly dir: { readonly x: number; readonly z: number }; readonly cooldown: number };
 }
 
 /**

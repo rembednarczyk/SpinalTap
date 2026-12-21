@@ -217,6 +217,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   66: (old) => ({ ...old, version: 67 }),
   // v67 -> v68 (ADR-0089 stage 7a): a gunner's fight from cover (`tactic.cover`), optional: an older save's gunners fight in the open.
   67: (old) => ({ ...old, version: 68 }),
+  // v68 -> v69 (ADR-0125 4b1): a heavy blow or a kick under way, the attack button's hold and the
+  // sidestep dodge, optional: an older save has none of them under way.
+  68: (old) => ({ ...old, version: 69 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

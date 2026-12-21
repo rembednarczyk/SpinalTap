@@ -36,6 +36,8 @@ test("her car's lamps: [ and ] flash its indicators, a second press puts them ou
   await page.mouse.click(640, 360);
   expect(await page.evaluate(() => window.__seki!.seatInNearestCar())).toBe(true);
   await expect.poll(() => lamps(page), { timeout: 60_000 }).not.toBeNull();
+  // Seated by the clip of getting in, before any key: in first, no reversing lamp (G-1841).
+  expect((await lamps(page))?.reversing).toBe(false);
 
   await page.keyboard.press("BracketLeft");
   await expect.poll(() => side(page), { timeout: 30_000 }).toBe(-1);
