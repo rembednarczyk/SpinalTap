@@ -76,6 +76,7 @@
     "status": "bash tools/orkiestracja/status.sh",
     "registry-commit": "bash tools/orkiestracja/registry-commit.sh",
     "after-merge": "bash tools/orkiestracja/after-merge.sh",
+    "main-check": "bash tools/orkiestracja/main-check.sh",
     "round": "bash tools/orkiestracja/round.sh",
     "night": "bash tools/orkiestracja/night.sh",
     "board": "python3 -I tools/orkiestracja/refresh-board.py",
