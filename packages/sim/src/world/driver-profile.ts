@@ -35,7 +35,7 @@ export const TROLLEY: DriverProfile = { name: "trolley", reaction: 1.5, overLimi
  * The share of the cars' civil drivers that are bold (question 2 of ADR-0133: about 10%). None for now (ADR-0133 P2b2):
  * drawn at 0.1 two of the traffic's tests of one seed each went red, a car waiting behind a wreck for a gap in the lane
  * beside past their 9 s and two vehicles meeting on Bolesława Prusa's bend (G-744's kind, both civil), so the draw waits
- * for them (the branch `feat/adr0133-p2b2-bold`).
+ * for them (ADR-0133 P2b3, the branch `feat/adr0133-p2b2-bold`).
  */
 export const BOLD_SHARE = 0;
 
