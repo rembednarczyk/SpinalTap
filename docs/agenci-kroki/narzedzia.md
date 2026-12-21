@@ -228,18 +228,18 @@ Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powt�
 ```text
 Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
-Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także
-  plików z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana
-  przez wejście pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko
-  przekazane nazwy pół kroku dalej od niego; G-1854); dalecy zależni z data/far.json i złote testy pakietów (hash
-  w cudzysłowie) osiągalne także przez huby; dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
-  rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (sama nazwa tylko w public/, data/, przy
-  .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik
-  emituje albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy,
-  krok za importerami (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła,
-  które importuje zmieniony moduł (G-1744); najbliższe najpierw, do --max, wszystkie złote i testy danych
-  zamrożonych (plik danych z własnego katalogu testów), które importują zmieniony moduł (G-1854).
-Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
+Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także plików z
+  rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana przez wejście
+  pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko przekazane nazwy pół
+  kroku dalej; G-1854); dalecy zależni z data/far.json i złote testy pakietów także przez huby; dla zmienionego pliku
+  innego niż .ts pliki, które podają jego ścieżkę w napisie poza komentarzem (sama nazwa tylko w public/, data/, przy
+  .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik emituje
+  albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy, krok za importerami
+  (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła, które importuje zmieniony moduł
+  (G-1744); najbliższe najpierw, do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł
+  (G-1854), i testy tablic pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, tablicy .generated.ts lub pliku
+  pomocnika w zasięgu importów testu (G-1862).
+Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
 
