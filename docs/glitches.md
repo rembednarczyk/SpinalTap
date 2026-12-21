@@ -5547,20 +5547,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1841 Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
 - Ważność: S4 · Zasięg: auto graczki po włamaniu
 - Opis: ADR-0134 E4 (e4b-raport): po seatInNearestCar ownLamps.reversing jest true, zanim graczka naciśnie klawisz, więc świeci światło cofania na postoju. Przyczyna w sim niesprawdzona (bieg R przy wsiadaniu).
-- Status: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w PR #1983 (21.12); wcześniej: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim, packages/engine
 - Weryfikacja 20.12: strona sim bez zastrzeżeń; zmiana skrzyni dotyczy też radiowozów (PARKED_INPUT: hamulec 1 i ręczny): radiowóz zaparkowany zostaje na biegu zamiast wchodzić na R (wcześniej hamulec pchał go do tyłu).
 
 ### G-1842 Kierunkowskaz auta graczki gaśnie w połowie zmiany pasa przy prędkości do 20 km/h
 - Ważność: S4 · Zasięg: auto graczki, wolna jazda
 - Opis: Weryfikacja ADR-0134 E4 (v-e4b): przy ≤20 km/h zmiana pasa klawiaturą na 3,5–4,5 m obraca kurs o 37–45°, ponad CANCEL_TURN 0,6 rad, i gasi kierunkowskaz w połowie manewru (15 km/h, tap 0,8 s: 2,9 m, 39°).
-- Status: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie: runda 2 po NIE PRZYJĘTE (20.12): CANCEL_RUN 3 m gasi zmianę pasa 22 km/h, tap 0,7 s, przerwa 0,7 s; 20 z 450 zmian pasa; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w PR #1983 (21.12); wcześniej: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie: runda 2 po NIE PRZYJĘTE (20.12): CANCEL_RUN 3 m gasi zmianę pasa 22 km/h, tap 0,7 s, przerwa 0,7 s; 20 z 450 zmian pasa; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/engine
 
 ### G-1843 Prawy kierunkowskaz na zjazd z ronda nie gaśnie po zjeździe, po pełnym okrążeniu gaśnie od razu
 - Ważność: S4 · Zasięg: auto graczki na rondzie
 - Opis: Weryfikacja ADR-0134 E4 (v-e4b): prawy włączony w trakcie krążenia w lewo nie gaśnie po zjeździe (bilans kursu), a po ponad 326° krążenia z prawym zawinięcie kursu uzbraja i gasi go od razu.
-- Status: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Status: w PR #1983 (21.12); wcześniej: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/engine
 
 ### G-1844 Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi statystykami
