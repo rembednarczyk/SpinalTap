@@ -87,6 +87,9 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const readers = assetReaders(sources, assets);
   const start = [...new Set([...code, ...readers])];
   if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [] };
+  // A changed module reaches the files that take its names through a package's index (G-1854: m1-loop,
+  // CONTRACT_SITE_SPAWNS from @seki/sim). The modules farther keep the size their imports give them:
+  // with every module's importers by name 13 of 77 sampled changes lost tests behind new hubs.
   const { named: byName, passing } = namedImporters(sources);
   for (const f of start) rev.set(f, new Set([...(rev.get(f) ?? []), ...(byName.get(f) ?? [])]));
   const near = relatedTests(rev, start, o.depth, o.hub, passing);
