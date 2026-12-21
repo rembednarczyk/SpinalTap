@@ -1,6 +1,6 @@
 import type { ClockPort } from "@seki/core";
 import type { MapRouteGoal, MapRouteMetroVm, MapRouteVm } from "@seki/ui";
-import { type GpsLegs, gpsRouteSteps } from "./metro-route";
+import { type GpsLegs, METRO_STOPS, type MetroStop, gpsRouteSteps } from "./metro-route";
 import { type RouteSteps, WAIT } from "./route";
 import type { WalkGrid } from "./walk-grid";
 import { cityWalkGrid } from "./walk-pages";
@@ -102,8 +102,11 @@ interface Job {
 /** The route for the player and goal of a frame (`work`: the frame's own call, which runs the search); `reset` forgets the route and the search under way. */
 export type GpsTracker = ((player: Point | null, goal: GpsGoal | null, work?: boolean) => MapRouteVm | null) & { readonly reset: () => void };
 
-/** A tracker over `grid` (Lublin's, built on the first route, by default), its searches in slices of `clock`'s frames when given one. */
-export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: ClockPort | null = null): GpsTracker => {
+/**
+ * A tracker over `grid` (Lublin's, built on the first route, by default), its searches in slices of `clock`'s frames when given one,
+ * its routes across the map's islands through the metro's `stops` (none: on foot only, as stage 1).
+ */
+export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: ClockPort | null = null, stops: readonly MetroStop[] = METRO_STOPS): GpsTracker => {
   let route: GpsLegs | null = null;
   /** The shown route's metro ride, the same object while the route is. */
   let routeMetro: MapRouteMetroVm | undefined;
@@ -138,7 +141,7 @@ export const createGpsTracker = (grid: () => WalkGrid = cityWalkGrid, clock: Clo
     searched = true;
     searchedFrom = { x: from.x, z: from.z };
     const g = grid();
-    job = { steps: gpsRouteSteps(g, from, goal), from: searchedFrom, to: goal.to, grid: g };
+    job = { steps: gpsRouteSteps(g, from, goal, stops), from: searchedFrom, to: goal.to, grid: g };
   };
   /** The player keeps to the route: on it, or still where it was searched from. */
   const keepsTo = (r: GpsLegs, from: Point, p: Point) => nearestSegment(r.points, p).dist <= OFF_ROUTE || Math.hypot(p.x - from.x, p.z - from.z) <= OFF_ROUTE;

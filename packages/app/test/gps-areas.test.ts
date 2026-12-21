@@ -41,7 +41,8 @@ describe("the walking grid's areas a flood labelled (ADR-0115 B3c7, G-1117)", ()
     ["never, with the import's areas", undefined, []],
   ] as const)("floods the start's side %s on a march of 40 m towards the docks, where no way leads on foot", (_, table, floods0) => {
     const { grid, needs } = counting(pagedWalkGrid(undefined, undefined, table));
-    const track = createGpsTracker(() => grid);
+    // Without the metro's stations (ADR-0106 stage 2 leads there by metro, `gps-metro.test.ts`): no way at all.
+    const track = createGpsTracker(() => grid, null, []);
     const [dx, dz] = [DOCKS.x - START.x, DOCKS.z - START.z];
     const len = Math.hypot(dx, dz);
     const floods: number[] = [];
