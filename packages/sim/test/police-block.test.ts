@@ -126,7 +126,7 @@ describe("Tessen's road block (ADR-0116 stage 6g)", () => {
       if (u.stage === "respond" && u.crew.length === 0) back = i / 60;
     }
     expect(s.blocks()).toEqual([]);
-    // Its crew back in, or past `CREW_WAIT` left behind (stage 5b's rule; at the block they wander off the carriageway, 6g's measure).
+    // Its crew back in, or past `CREW_WAIT` left behind (stage 5b's rule; at the block's posts they are back in well before it, G-1837).
     expect(back).toBeGreaterThan(0);
   });
 

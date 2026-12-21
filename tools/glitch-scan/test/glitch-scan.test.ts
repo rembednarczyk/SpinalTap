@@ -191,6 +191,7 @@ import { OLD_TOWN_RING } from "../../osm-import/src/old-town.ts";
 import { lublinDoorWalls } from "../../osm-import/src/door-walls.ts";
 import { ENTRANCE_REACH, loadEntrances } from "../../osm-import/src/props-doors.ts";
 import { ENTRANCE_ROOM, KEEPS_OFF_ENTRANCES } from "../../osm-import/src/props-entrances.ts";
+import { PROP_ZONE, inZone, pavementAt, zoneOf } from "../../osm-import/src/props-zones.ts";
 import { SHAPES } from "../../osm-import/src/props-kinds.ts";
 import { addressOf } from "../../osm-import/src/labels.ts";
 import { geoToWorld, worldToPuwg } from "../../osm-import/src/project.ts";
@@ -903,6 +904,22 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
         const hit = [1, 2, 3, 4, 5].find((t) => inBuilding(i.x + Math.sin(i.yaw) * t, i.z + Math.cos(i.yaw) * t));
         return hit === undefined ? [] : [{ at: near(i.x, i.z), what: `${i.prop} facing a wall ${hit} m ahead` }];
       }),
+  /**
+   * A piece of the furniture out of its zone of the pavement (ADR-0094 stage 5, `PROP_ZONE` in `props-zones.ts`): one
+   * of the kerb's band in the walking way, or in a street's facade's band; one of the facade's band off it. The
+   * generator moves its rules' pieces into their zones; the map's own points (OSM's nodes, the crowns' trees) stay
+   * where the map has them, and the base holds those of the day the rule came in.
+   */
+  "prop-outside-zone": () => {
+    const site = new Site(MAP_CHUNKS);
+    return Object.values(WORLD_STREET_PROPS)
+      .flat()
+      .flatMap((i) => {
+        if (PROP_ZONE[i.prop] === undefined) return [];
+        const w = pavementAt(site, i);
+        return inZone(w, i.prop) ? [] : [{ at: near(i.x, i.z), what: `${i.prop} in the ${zoneOf(w, i.prop)} zone, ${w.facade.toFixed(1)} m from a facade, ${w.kerb.toFixed(1)} m from the kerb` }];
+      });
+  },
   /**
    * A piece of the street furniture hanging over or sunk into the game's ground by 0.15-1.5 m (G-967): the generator
    * stood it on the chunks' NMT, where the pads and ramps shape the ground the game walks on. Not the pieces with a
