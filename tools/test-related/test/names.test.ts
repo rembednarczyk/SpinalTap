@@ -7,12 +7,28 @@ import { importers, isFrozen, relatedTests } from "../src/graph.ts";
 import { exportsOf, namedImporters, namedImportsOf } from "../src/names.ts";
 import { selectRelated } from "../src/select.ts";
 
-/** The walk's graph as `selectRelated` builds it: the imports and the edges behind the barrels. */
-const graphOf = (src: ReadonlyMap<string, string>): { rev: Map<string, Set<string>>; passing: Map<string, Set<string>> } => {
+/** The walk's graph as `selectRelated` builds it: the imports, and the edges behind the barrels to the changed files. */
+const graphOf = (src: ReadonlyMap<string, string>, changed: readonly string[]): { rev: Map<string, Set<string>>; passing: Map<string, Set<string>> } => {
   const rev = importers(src);
   const { named, passing } = namedImporters(src);
-  for (const [at, by] of named) rev.set(at, new Set([...(rev.get(at) ?? []), ...by]));
+  for (const f of changed) rev.set(f, new Set([...(rev.get(f) ?? []), ...(named.get(f) ?? [])]));
   return { rev, passing };
+};
+
+/** A throwaway checkout with `files` tracked, for `fn`. */
+const withCheckout = (files: Record<string, string>, fn: (dir: string) => void): void => {
+  const dir = mkdtempSync(join(tmpdir(), "test-related-names-"));
+  try {
+    for (const [f, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, f)), { recursive: true });
+      writeFileSync(join(dir, f), text);
+    }
+    execFileSync("git", ["init", "-q"], { cwd: dir });
+    execFileSync("git", ["add", "."], { cwd: dir });
+    fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 };
 
 describe("a named import through a barrel (test:related, G-1854)", () => {
@@ -70,7 +86,7 @@ describe("a named import through a barrel (test:related, G-1854)", () => {
       ["p/test/side.test.ts", `import { A } from "../src";\nimport "../src";`],
       ["p/test/ns.test.ts", `import * as all from "../src";`],
     ]);
-    const { rev, passing } = graphOf(src);
+    const { rev, passing } = graphOf(src, ["p/src/index.ts"]);
     expect([...relatedTests(rev, ["p/src/index.ts"], 3, 20, passing).tests].sort()).toEqual([
       ["p/test/ns.test.ts", 1],
       ["p/test/own.test.ts", 1],
@@ -80,7 +96,8 @@ describe("a named import through a barrel (test:related, G-1854)", () => {
     ]);
     // A change behind the barrel reaches the tests that name it at one step, as a direct import does,
     // past the index that is a hub too.
-    expect([...relatedTests(rev, ["p/src/a.ts"], 3, 4, passing).tests].sort()).toEqual([
+    const behind = graphOf(src, ["p/src/a.ts"]);
+    expect([...relatedTests(behind.rev, ["p/src/a.ts"], 3, 4, behind.passing).tests].sort()).toEqual([
       ["p/test/passed.test.ts", 1],
       ["p/test/side.test.ts", 1],
     ]);
@@ -115,7 +132,6 @@ describe("a test of frozen data (test:related, G-1854)", () => {
 
 describe("a frozen test past the limit (test:related, G-1854)", () => {
   it("runs one that imports a changed module itself, not one a step or half a step farther", () => {
-    const dir = mkdtempSync(join(tmpdir(), "test-related-frozen-"));
     const read = `read("./fixtures/save.json");`;
     const files: Record<string, string> = {
       "packages/p/src/index.ts": `export * from "./a";`,
@@ -126,21 +142,44 @@ describe("a frozen test past the limit (test:related, G-1854)", () => {
       "packages/p/test/z-far.test.ts": `import { B } from "../src/b";\n${read}`,
     };
     for (const n of [1, 2, 3]) files[`packages/p/test/a${n}.test.ts`] = `import { A } from "../src/a";\nimport { B } from "../src/b";`;
-    try {
-      for (const [f, text] of Object.entries(files)) {
-        mkdirSync(dirname(join(dir, f)), { recursive: true });
-        writeFileSync(join(dir, f), text);
-      }
-      execFileSync("git", ["init", "-q"], { cwd: dir });
-      execFileSync("git", ["add", "."], { cwd: dir });
+    withCheckout(files, (dir) => {
       const o = { depth: 3, hub: 20, max: 2 };
       const a = selectRelated(dir, ["packages/p/src/a.ts"], o);
       expect(a.tests).toHaveLength(5);
       expect(a.chosen).toEqual(["packages/p/test/a1.test.ts", "packages/p/test/a2.test.ts", "packages/p/test/z-frozen.test.ts"]);
       // Through the changed index it takes only what the index passes on: rank 1.5, one of the rest.
       expect(selectRelated(dir, ["packages/p/src/index.ts"], { ...o, max: 0 }).chosen).toEqual([]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    });
+  });
+});
+
+describe("the edges behind a barrel in the walk (test:related, G-1854)", () => {
+  // Every module's importers by name made 13 of 77 sampled modules hubs and lost their tests a step
+  // farther (scout-drone-system 24 -> 13); the walk takes them for the changed files alone.
+  it("adds the changed files' importers by name and leaves the size of a module farther as its imports make it", () => {
+    const files: Record<string, string> = {
+      "packages/p/src/index.ts": `export * from "./m";\nexport * from "./x";`,
+      "packages/p/src/x.ts": `export const X = 1;`,
+      "packages/p/src/m.ts": `import { X } from "./x";\nexport const M = X;`,
+      "packages/p/test/x-by-name.test.ts": `import { X } from "../src";`,
+      "packages/p/test/m1.test.ts": `import { M } from "../src/m";`,
+      "packages/p/test/m2.test.ts": `import { M } from "../src/m";`,
+    };
+    for (const n of [1, 2, 3]) files[`packages/p/test/n${n}.test.ts`] = `import { M } from "../src";`;
+    withCheckout(files, (dir) => {
+      // m.ts: two importers, five with the names behind the index; a hub of 3 stops it only at five.
+      expect(selectRelated(dir, ["packages/p/src/x.ts"], { depth: 3, hub: 3, max: 40 }).tests).toEqual([
+        "packages/p/test/x-by-name.test.ts",
+        "packages/p/test/m1.test.ts",
+        "packages/p/test/m2.test.ts",
+      ]);
+      expect(selectRelated(dir, ["packages/p/src/m.ts"], { depth: 3, hub: 3, max: 40 }).tests).toEqual([
+        "packages/p/test/m1.test.ts",
+        "packages/p/test/m2.test.ts",
+        "packages/p/test/n1.test.ts",
+        "packages/p/test/n2.test.ts",
+        "packages/p/test/n3.test.ts",
+      ]);
+    });
   });
 });

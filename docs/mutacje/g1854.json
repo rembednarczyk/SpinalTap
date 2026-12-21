@@ -1,5 +1,5 @@
 {
-  "opis": "G-1854: test:related idzie za nazwą przez beczkę pakietu (krawędź do modułu, który ją deklaruje), test, który bierze z beczki tylko to, co ona przekazuje, pół kroku dalej, i test zamrożonych danych z rangą do 1 poza limitem.",
+  "opis": "G-1854: test:related idzie za nazwą przez beczkę pakietu (krawędź od zmienionego modułu do plików, które biorą jego nazwę przez wejście pakietu), test, który bierze z beczki tylko to, co ona przekazuje, pół kroku dalej, i test zamrożonych danych z rangą do 1 poza limitem.",
   "testy": [
     "tools/test-related/test/names.test.ts",
     "tools/test-related/test/select.test.ts",
@@ -9,8 +9,15 @@
     {
       "nazwa": "bez krawędzi po nazwie",
       "plik": "tools/test-related/src/select.ts",
-      "tekst": "  for (const [at, by] of byName) rev.set(at, new Set([...(rev.get(at) ?? []), ...by]));\n",
+      "tekst": "  for (const f of start) rev.set(f, new Set([...(rev.get(f) ?? []), ...(byName.get(f) ?? [])]));\n",
       "zamiana": "  void byName;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krawędzie po nazwie dla każdego modułu (huby z nazw)",
+      "plik": "tools/test-related/src/select.ts",
+      "tekst": "  for (const f of start) rev.set(f, new Set([...(rev.get(f) ?? []), ...(byName.get(f) ?? [])]));\n",
+      "zamiana": "  for (const [f, by] of byName) rev.set(f, new Set([...(rev.get(f) ?? []), ...by]));\n",
       "oczekiwanie": "pada"
     },
     {

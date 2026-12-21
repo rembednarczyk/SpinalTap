@@ -79,9 +79,6 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
     sources.set(f, readFileSync(join(root, f), "utf8"));
   }
   const rev = importers(sources, new Set(files.filter((f) => !sources.has(f))));
-  // A value imported through a barrel is an edge to the module that declares it (G-1854).
-  const { named: byName, passing } = namedImporters(sources);
-  for (const [at, by] of byName) rev.set(at, new Set([...(rev.get(at) ?? []), ...by]));
   // A changed map tile stands for the modules that read it (ADR-0114 E1a); a file a source imports
   // by its own extension (`./names.json`, G-1559) is in the graph as a source is.
   const code = [...new Set(changed.flatMap(standInsOf))].filter((f) => sources.has(f) || rev.has(f));
@@ -90,6 +87,8 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const readers = assetReaders(sources, assets);
   const start = [...new Set([...code, ...readers])];
   if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [] };
+  const { named: byName, passing } = namedImporters(sources);
+  for (const f of start) rev.set(f, new Set([...(rev.get(f) ?? []), ...(byName.get(f) ?? [])]));
   const near = relatedTests(rev, start, o.depth, o.hub, passing);
   // A test that reads a changed file is as near as one that imports it, not a changed test itself: the
   // readers of a register or a config do not push the code's own tests past the limit (G-1566).
