@@ -5601,6 +5601,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: e2e (QA)
 - Poprawka gotowa (worktree agent-a86d60a483cf1557b 350ca39a): city=off i waitForPlay jak w innych spekach (decyzje 21.12); lokalnie 1,9 → 1,1 min; czeka na PR
 - 21.12 #1987: ten sam shard 3 też touch.spec.ts:24 (phone pad) przekroczył 180 s i job anulowany; sprawdzić po scaleniu #1989, czy touch.spec ma ten sam ogon startu
+- 21.12 #1988 shard 3: touch.spec.ts:24 znów 180 s (tap opcji dialogu, linia 85, 'performing tap action' bez końca); main 0a82fd54 e2e zielone; czekam na e2e main dd5a7ed3/eac698cc
 
 ### G-1865 E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy podgląd
 - Ważność: S4 · Zasięg: lokalne e2e agentów równolegle
