@@ -51,15 +51,11 @@ describe("the tests of the baked tables (test:related, G-1862)", () => {
     expect(bakeTests({})).toEqual([]);
   });
 
-  // ADR-0094 E5 (#1984) changed the furniture of eight tiles and the index; baked-terrain's table of the
-  // barriers' cuts went stale and failed only in CI.
-  it("runs the tables' tests for the change of the tiles' furniture, past the limit", () => {
-    const furniture = ["-1_0", "-2_-1", "0_-1", "0_0", "1_0", "2_0", "2_1", "3_1"].map((t) => `packages/app/public/map/${t}.props.json`);
-    const change = [...furniture, "packages/app/public/map/index.json", "tools/osm-import/src/props-zones.ts", "tools/osm-import/src/props-gen.ts"];
-    const { chosen, baked } = selectRelated(root, change);
-    expect(baked).toContain("packages/sim/test/baked-terrain.test.ts");
+  // The miss of #1984 itself is in `select.test.ts`, where the base's code loads.
+  it("lists the tables' tests it runs, all of them past the limit", () => {
+    const { chosen, baked } = selectRelated(root, ["packages/app/public/map/0_0.props.json"], { depth: 3, hub: 20, max: 0 });
+    expect(baked).toEqual(TABLE_TESTS.filter((t) => !t.includes("skyline")));
     expect(chosen).toEqual(expect.arrayContaining([...baked]));
-    expect(selectRelated(root, ["packages/app/public/map/0_0.props.json"], { depth: 3, hub: 20, max: 0 }).chosen).toContain("packages/sim/test/baked-terrain.test.ts");
   });
 
   it("runs none of them for a change outside the tables' data", () => {
