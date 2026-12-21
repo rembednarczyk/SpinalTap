@@ -1,5 +1,5 @@
 import { State } from "mistreevous";
-import { type MeleeProfile, angleTo, normalize, strikeAt, sub } from "@seki/core";
+import { type MeleeProfile, angleTo, normalize, strikeOf, sub } from "@seki/core";
 import type { Entity } from "../../world/components";
 import { FIST_REACH, NPC_FISTS, punchesBareHanded } from "../../world/bare-fists";
 import { chestOf, eyeOf } from "../../world/hitscan";
@@ -29,16 +29,20 @@ export const faceTowards = ({ self, ctx, timeScale }: GangerBinding, target: Pic
   self.yaw += Math.max(-maxTurn, Math.min(maxTurn, delta));
 };
 
-/** Starts the NPC's next swing of `profile` (the first two of the combo in turn) and rests after it. */
-const swing = (at: GangerBinding, profile: MeleeProfile): void => {
+/**
+ * Starts the NPC's next swing of `profile` (the first two of the combo in turn) and rests after it.
+ * A fist fighter kicks the player who stands in her guard (ADR-0125 4b1): the same blow as hers.
+ */
+const swing = (at: GangerBinding, profile: MeleeProfile, target: Entity): void => {
   const { ctx, self } = at;
   const m = self?.melee;
   const c = self?.combatant;
   if (!ctx || !self || !m || !c) return;
   // Alternate the first two swings of the combo, so the blows read differently.
   const strike = (m.strike + 1) % Math.min(2, profile.combo.length);
-  startSwing(ctx, self.id, m, profile, strike, profile.npcWindup);
-  c.cooldown = profile.npcWindup + strikeAt(profile, strike).recovery + MELEE_REST + ctx.rng.next() * MELEE_REST_JITTER;
+  const move = profile.kick && target.player && target.melee?.guard ? "kick" : undefined;
+  startSwing(ctx, self.id, m, profile, strike, profile.npcWindup, move);
+  c.cooldown = profile.npcWindup + strikeOf(profile, strike, move).recovery + MELEE_REST + ctx.rng.next() * MELEE_REST_JITTER;
 };
 
 /** Faces `target` well inside the arc of `profile` (the swing's telegraph starts only then). */
@@ -68,7 +72,7 @@ export const punchBareHanded = (at: GangerBinding, target: Entity): boolean => {
   c.engaged = true;
   if (!busy && m.stagger === 0 && c.cooldown <= 0 && !c.holstered && c.drawing <= 0 && facesTarget(self, target, fists)) {
     c.reloading = 0;
-    swing(at, fists);
+    swing(at, fists, target);
   }
   return true;
 };
@@ -90,7 +94,7 @@ export const attack = (at: GangerBinding, target: Entity, fire = true): State =>
   if (melee && combatant && self.melee) {
     // Swing once it faces the target well inside the arc; the windup telegraphs the blow.
     const m = self.melee;
-    if (m.phase === "idle" && m.stagger === 0 && facesTarget(self, target, melee) && readyToFire(combatant, combatant.loaded)) swing(at, melee);
+    if (m.phase === "idle" && m.stagger === 0 && facesTarget(self, target, melee) && readyToFire(combatant, combatant.loaded)) swing(at, melee, target);
     return State.SUCCEEDED;
   }
   if (fire && combatant && readyToFire(combatant, combatant.loaded)) {

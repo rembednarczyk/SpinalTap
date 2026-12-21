@@ -78,7 +78,8 @@ describe("fists on the melee slot (ADR-0125)", () => {
     const swings = collect<{ strike: number; windup: number }>(sim, "MeleeSwing");
     const hits = collect<Hit>(sim, "DamageDealt");
     const staggered = collect<{ entityId: number; duration: number }>(sim, "Staggered");
-    run(sim, ticks(1.6), input({ fire: true }));
+    // Presses 0.2 s apart (a button held through the jab brings the heavy blow, ADR-0125 4b1).
+    for (let i = 0; i < ticks(1.6); i++) sim.step(input({ fire: i % ticks(0.2) === 0 }));
     expect(swings.map((s) => s.strike).slice(0, 3)).toEqual([0, 1, 2]);
     expect(swings[2]!.windup).toBeGreaterThan(swings[0]!.windup);
     const bonus = playerStatsOf(sim.domain).damageBonus;
