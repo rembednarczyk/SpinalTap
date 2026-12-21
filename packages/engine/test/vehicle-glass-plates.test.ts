@@ -6,7 +6,7 @@ import { parseCityKit } from "../src/renderer/city-kit-data";
 import { parseCityProps } from "../src/renderer/city-props";
 import { closeUpTemplate } from "../src/renderer/vehicle-models";
 import { VEHICLE_VARIANTS } from "../src/renderer/vehicle-variants";
-import { type GlassKind, glbExtras, throughGlass } from "./vehicle-probes";
+import { type GlassKind, glbExtras, throughGlass, underRays } from "./vehicle-probes";
 
 /**
  * ADR-0131 point 5, "a hole the stage does not mend" (the orchestrator's decision of 20.12): behind the clear panes of
@@ -66,5 +66,17 @@ describe("the plates behind the close-ups' clear panes (ADR-0131 point 5)", () =
       return (i * 3 >= plates.first && i * 3 < plates.first + plates.count) || i >= n ? "inside" : "body";
     };
     expect(throughGlass(t, kind)).toEqual([]);
+  });
+
+  // 20.12, the 930 slimmed (`tools/city_vehicle_glass_hidden.py`): the triangles no one sees go, but an overturned or
+  // rolled car shows its underside (G-1158). Its floor taken from under it let the street through. Its source's own
+  // underside meets 52 rays from below at a face turned away (the arches' and the sills' insides), none through.
+  it.each(["sedan", "hatchback"] as const)("keeps the 930's underside on the %s's body: no ray from under it or low beside it through", (model) => {
+    const bytes = bytesOf("vehicles/veh-porsche-hi.glb");
+    const t = closeUpTemplate(kit, parseCityProps(bytes), "veh-porsche-hi", model, 0)!;
+    const [first, count] = t.glass!.range;
+    const found = underRays(t, (i) => (i * 3 >= first && i * 3 < first + count ? "glass" : "body"));
+    expect(found.filter((f) => f.endsWith("through"))).toEqual([]);
+    expect(found.length).toBeLessThanOrEqual(52);
   });
 });

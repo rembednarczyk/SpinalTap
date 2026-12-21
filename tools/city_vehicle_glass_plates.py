@@ -11,8 +11,8 @@ shells), so a face met from behind is a hole: the street through the glass, the 
 plates: the 930 499 rays on the sedan's body, 499 on the hatchback's, the 240K 74, the Merc 360 (with the faces met
 from behind passed over, the rays that meet no face at all: 249, 243, 4 and 175).
 
-The plates, two kinds, all dark. A face met from behind gets its lining (`_lining`): the face mirrored in its own
-plane, its winding and normals turned, its corners `GROW` m out (a door's within the door's box): the panel solid,
+The plates, two kinds. A face met from behind gets its lining (`_lining`): the face mirrored in its own plane, its
+winding and normals turned, its own texels (the panel's other side), its corners `GROW` m out (a door's within the door's box): the panel solid,
 nothing floating in the cabin (the first plates, standing before groups of such holes, stood as black wedges and
 shards before her seat). A ray through nothing (a crack between two faces) gets a flat plate: such holes grouped by
 the face a ray a hair to their side meets (its normal within `COS` of the group's, `NEAR` m of one of its holes, the
@@ -294,7 +294,8 @@ def _insert(m, ex, plates, texel):
             n /= np.linalg.norm(n)
         out['pos'][first:first + len(verts)] = verts
         out['nor'][first:first + len(verts)] = n
-        out['uv'][first:first + len(verts)] = uv
+        # A lining's the face's own texels (the panel's other side), a plate's the pane's dark one.
+        out['uv'][first:first + len(verts)] = plates[i][3] if len(plates[i]) > 3 else uv
         tris += [(first, first + k, first + k + 1) for k in range(1, len(verts) - 1)]
         owner += [i] * (len(verts) - 2)
     order = np.argsort([t[0] for t in tris], kind='stable')
@@ -447,15 +448,16 @@ def _in_her_way(m, ex, look):
 
 
 def _lining(m, face, box=None):
-    """The face's lining (its vertices, their normals): the face mirrored in its own plane, its winding and its
-    normals turned (lit as the panel's other side), its corners `GROW` m out from its middle (a door's within its box). The engine draws one of
+    """The face's lining (its vertices, their normals, their texels): the face mirrored in its own plane, its winding
+    and its normals turned, its texels its own (the panel's other side, lit and coloured as the panel: a seat's back
+    brown, not a dark shard on it), its corners `GROW` m out from its middle (a door's within its box). The engine draws one of
     the two from any side (it culls by winding), the probe meets the lining within a millimetre of the face."""
     idx = m['ind'][face * 3:face * 3 + 3][[0, 2, 1]]
     tri = m['pos'][idx].astype(np.float64)
     out = tri - tri.mean(0)
     tri = tri + out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9) * GROW
     # A door's within its box (`box`: its least and most corner), so that its hinge stays.
-    return (tri if box is None else np.clip(tri, *box)), -m['nor'][idx].astype(np.float64)
+    return (tri if box is None else np.clip(tri, *box)), -m['nor'][idx].astype(np.float64), m['uv'][idx]
 
 
 def with_plates(m, ex):

@@ -353,3 +353,38 @@ export const throughGlass = (t: VehicleTemplate, kind: (triangle: number) => Gla
   }
   return out;
 };
+
+/**
+ * The rays from under the car and low beside it (an overturned or rolled car shows its underside, G-1158; the close-up
+ * draws its tilt): from 12 eyes 1.5 m under its footprint and 8 round it 0.05 m up, 2 m off, to a grid over its
+ * footprint 0.5 m up (the cabin over the floor). A finding where the first face met past the panes is turned away
+ * with none turned to the ray within 1 cm (`hole`), or no face turned to the ray at all (`through`, the street past
+ * the car): `under|low x,z: hole|through`. Empty when the underside is whole.
+ */
+export const underRays = (t: VehicleTemplate, kind: (triangle: number) => GlassKind): string[] => {
+  const F = faceTable(t);
+  const P = t.positions;
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) [lo[k], hi[k]] = [Math.min(lo[k]!, P[i + k]!), Math.max(hi[k]!, P[i + k]!)];
+  const [cx, cz, hx, hz] = [(lo[0]! + hi[0]!) / 2, (lo[2]! + hi[2]!) / 2, (hi[0]! - lo[0]!) / 2, (hi[2]! - lo[2]!) / 2];
+  const eyes: [string, number[]][] = [];
+  for (const x of [-0.6, 0, 0.6]) for (const z of [-0.65, -0.22, 0.22, 0.65]) eyes.push(["under", [cx + x * hx, -1.5, cz + z * hz]]);
+  for (let a = 0; a < 360; a += 45) eyes.push(["low", [cx + Math.sin((a * Math.PI) / 180) * (hx + 2), 0.05, cz + Math.cos((a * Math.PI) / 180) * (hz + 2)]]);
+  const out: string[] = [];
+  for (const [name, eye] of eyes) {
+    for (let i = 0; i <= 6; i++) {
+      for (let j = 0; j <= 12; j++) {
+        const q = [cx + (i / 3 - 1) * 0.7 * hx, 0.5, cz + (j / 6 - 1) * 0.8 * hz];
+        const v = [q[0]! - eye[0]!, q[1]! - eye[1]!, q[2]! - eye[2]!];
+        const l = Math.hypot(v[0]!, v[1]!, v[2]!);
+        const hits = hitsAlong(F, eye, [v[0]! / l, v[1]! / l, v[2]! / l], l + 8).filter((h) => kind(h.face) !== "glass");
+        const first = hits[0];
+        const at = `${name} ${q[0]!.toFixed(2)},${q[2]!.toFixed(2)}`;
+        if (!hits.some((h) => h.facing)) out.push(`${at}: through`);
+        else if (first && !first.facing && !hits.some((h) => h.facing && h.dist - first.dist < 0.01)) out.push(`${at}: hole`);
+      }
+    }
+  }
+  return out;
+};
