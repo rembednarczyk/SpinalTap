@@ -3,6 +3,7 @@ import { PLAYER_SPAWN, RYNEK_FRONTS, W3_ASSEMBLY } from "@seki/sim";
 import { createGpsTracker } from "../src/gps/gps-tracker";
 import { METRO_STOPS, gpsRouteSteps } from "../src/gps/metro-route";
 import { finish, findRoute } from "../src/gps/route";
+import { BLOCKED, type PageState, WALK, type WalkGrid } from "../src/gps/walk-grid";
 import { cityWalkGrid } from "../src/gps/walk-pages";
 
 /*
@@ -76,6 +77,36 @@ describe("the GPS route to the docks through the metro (ADR-0106 stage 2)", () =
     expect(finish(gpsRouteSteps(g, RYNEK, QUAY, METRO_STOPS.filter((s) => s.station === "doki")))).toBeNull();
   });
 
+  it("boards at the nearest station of the player's own island, not at a nearer one off it", () => {
+    // Three 20 × 10 m islands in a row, split by walls, with the areas the import labels.
+    const [w, h] = [32, 5];
+    const cost = new Uint8Array(w * h).map((_, i) => (i % w === 10 || i % w === 21 ? BLOCKED : WALK));
+    const label = new Uint32Array(w * h).map((_, i) => (i % w < 10 ? 1 : i % w < 21 && i % w > 10 ? 2 : i % w > 21 ? 3 : 0));
+    const g: WalkGrid = { minX: 0, minZ: 0, w, h, cost, need: (): PageState => "ready", areas: { label, count: 3 } };
+    const stops = [
+      { station: "shinsekai" as const, name: "Plac Litewski", x: 1, z: 5 },
+      { station: "kanal" as const, name: "Brama Krakowska", x: 25, z: 5 },
+      { station: "doki" as const, name: "Nabrzeże Bystrzycy", x: 47, z: 5 },
+    ];
+    const r = finish(gpsRouteSteps(g, { x: 17, z: 5 }, { x: 61, z: 5 }, stops));
+    expect([r?.metro?.board.station, r?.metro?.alight.station]).toEqual(["shinsekai", "doki"]);
+  });
+
+  it("rides nowhere while the goal's island is unknown (a grid without the import's areas, one side labelled by a flood)", () => {
+    // Two 20 × 10 m halves split by a wall, painted by page: a search that finds no way labels the start's half alone.
+    const [w, h] = [21, 5];
+    const cost = new Uint8Array(w * h).map((_, i) => (i % w === 10 ? BLOCKED : WALK));
+    const g: WalkGrid = { minX: 0, minZ: 0, w, h, cost, need: (): PageState => "ready" };
+    const stops = [
+      { station: "kanal" as const, name: "Brama Krakowska", x: 3, z: 5 },
+      { station: "doki" as const, name: "Nabrzeże Bystrzycy", x: 39, z: 5 },
+    ];
+    const [from, to] = [{ x: 1, z: 1 }, { x: 41, z: 1 }];
+    expect(finish(gpsRouteSteps(g, from, to, stops))).toBeNull();
+    // Now the start's half has its area and the goal's none: no guess at a station there.
+    expect(finish(gpsRouteSteps(g, from, to, stops))).toBeNull();
+  });
+
   it("shows the ride on the HUD's route, and searches again from a player off the walk to the station", () => {
     let searches = 0;
     const track = createGpsTracker(() => {
@@ -99,15 +130,23 @@ describe("the GPS route to the docks through the metro (ADR-0106 stage 2)", () =
     expect(searches).toBe(1);
     expect(there?.metro).toBe(first?.metro);
     expect(there!.length).toBeLessThan(first!.length);
+    // On past the walk's end into the station: 5 m off it is still on it (`OFF_ROUTE` 6 m), 7 m off is not.
+    const [px, pz] = [first!.points[end - 2] as number, first!.points[end - 1] as number];
+    const d = Math.hypot(at.x - px, at.z - pz);
+    const past = (m: number) => ({ x: at.x + ((at.x - px) * m) / d, z: at.z + ((at.z - pz) * m) / d });
+    expect(track(past(5), goal)?.metro).toBe(first?.metro);
+    expect(searches).toBe(1);
+    track(past(7), goal);
+    expect(searches).toBe(2);
     // Off the walk, by Plac Litewski: searched again, to the station nearest to her now.
     const strayed = track(LITEWSKI, goal);
-    expect(searches).toBe(2);
+    expect(searches).toBe(3);
     expect(strayed?.metro?.from).toBe("Plac Litewski");
     expect(strayed?.metro?.to).toBe("Nabrzeże Bystrzycy");
     expect(strayed?.points.slice(0, 2)).toEqual([LITEWSKI.x, LITEWSKI.z]);
     // Off the ride (out at Nabrzeże): on foot to the goal, no ride.
     const out = track(stop("doki"), goal);
-    expect(searches).toBe(3);
+    expect(searches).toBe(4);
     expect(out?.metro).toBeUndefined();
     expect(out?.points.slice(-2)).toEqual([QUAY.x, QUAY.z]);
   });
