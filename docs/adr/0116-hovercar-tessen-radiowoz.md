@@ -1249,3 +1249,18 @@ Czego nie sprawdzono i co zostaje:
 - przewidywana trasa to tylko dalszy ciąg jej trasy pasa: skręt na skrzyżowaniu przed blokadą ją zdejmuje, ale blokada nie przewiduje skrętu;
 - obrót w miejscu trwa ok. 3 s i jest widoczny, gdy graczka jest bliżej niż 156 m; blokada przy ruchu `on` i z jednostką przysłaną z dalszego patrolu (bez pomiaru);
 - poprawka 6f (pas przeciwny) scalona do tej gałęzi; blokada nie zmienia `police-pit-approach.ts`.
+
+## Etap 6h (plan, 21.12): pościg W-3 radiowozem
+Punkt „pościg W-3 radiowozem” z listy „Zostaje” (6b, 6c) i §5 pkt 3: oddział obławy po drodze głośnej W-3 przyjeżdża radiowozem, z tymi samymi losowaniami, zwłoką 20–40 s i odległościami 45–140 m, i wysiada przy wejściu. Flagi, czasy i liczności z ADR-0082 bez zmian (§5, „Droga głośna W-3”).
+
+**Stan przed zmianą** (odczyt kodu 21.12, `sim/systems/tessen-hunt-system.ts`, `police-call-system.ts`, `world/police-crew.ts`): dojazd radiowozem zbudował etap 6b2 (14.12 i 16.12). Losowanie liczności (2–3) i zwłoki (20–40 s) jest to samo (`tessenSquadSize`, `tessenSquadDelaySeconds`, `deriveRandom` z flagi), radiowóz staje 45–140 m od graczki (`huntGoals`, `parkingOn`), załoga wysiada i idzie jej tropem, a pieszych Tessen z wejść obława już nie tworzy. Jedna różnica wobec §5: liczność. `sendCars` wysyła radiowóz na każde dwie osoby (`ceil(n / CREW_SIZE)`), a każda załoga liczy zawsze `CREW_SIZE` (2), więc oddział 3 to 4 osoby (6b2: „4 osoby zamiast 3”). Sonda 21.12 (ziarna 1–3, oddział 3, Trybunał (450, −96), (520, −60), (520, 0), Rynek (575, −38), deptak (240, −66), doki (2600, 300)): 18 z 18 przebiegów daje dwa radiowozy, a w 40 s 4 osoby w 17 z nich (w jednym druga załoga jeszcze nie wysiadła).
+
+**Zmiana** (wzorzec: dyspozytor 6b2 bez zmian; liczba załogi w samochodzie jak w GTA, gdzie radiowóz wezwania wiezie jednego albo dwóch policjantów):
+- **Liczność** (`squadSeats`): oddział `n` jedzie `ceil(n / CREW_SIZE)` radiowozami, a ostatni wiezie resztę: oddział 2 to jeden radiowóz z dwiema osobami, oddział 3 to radiowozy z dwiema i jedną osobą, razem 3 jak w ADR-0082.
+- **Zapis:** liczba miejsc jedzie w fladze radiowozu obławy: `tessen-hunt-car:<id>` to pełna załoga (także z zapisów sprzed zmiany), `tessen-hunt-car:<id>@<n>` mniejsza. Schemat zapisu bez zmiany, bo flagi domeny już są zapisywane.
+- **Wysiadanie** (`crewOut`, `world/police-crew.ts`): liczba osób z flagi radiowozu obławy, inaczej `CREW_SIZE`. `police-call-system.ts` bez zmian (nakładałby się z #1986).
+
+**Rozstrzygnięcia bez ADR-u (tryb nocny, rekomendacja wybrana):**
+- *Drugi radiowóz się nie znalazł* (`MAX_UNITS`, brak wjazdu): (a) oddział jedzie tym, co się znalazło, jak dziś (rekomendacja: w sondzie 0 z 18 przypadków, a kod zostaje prosty); (b) oddział czeka, aż znajdą się wszystkie radiowozy (opóźnia pierwszy radiowóz i wymaga sprawdzenia wolnych jednostek przed wezwaniem); (c) reszta oddziału dojeżdża później osobną flagą (nowy stan obławy).
+- *Radiowóz nie dojedzie albo nie ma drogi do niej*: bez zmiany wobec 6b2 (do 3 celów, `GOAL_TRIES`; bez celu oddział czeka i przepada po spóźnieniu, G-934, G-937).
+- *Graczka za kierownicą*: bez zmiany wobec 6b2, załoga wysiada (§5 pkt 3: „wysiada przy wejściu”); pościg autem obławy bez heat to osobna decyzja (raport).
