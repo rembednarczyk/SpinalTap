@@ -1,13 +1,13 @@
 import { memo, useMemo } from "react";
 import "../citymap/citymap.css";
-import type { MapBox, MapFloorVm, MapLabelKind, MapLinkKind, MapLinkVm, CrimeMarkerVm, MapMarkerKind, MapMarkerVm, MapRectVm, MapVm, SearchAreaVm } from "../store/ui-store";
+import type { MapBox, MapFloorVm, MapLabelKind, MapLinkKind, MapLinkVm, CrimeMarkerVm, MapMarkerKind, MapMarkerVm, MapRectVm, MapRouteMetroVm, MapVm, SearchAreaVm } from "../store/ui-store";
 import { useUi } from "../use-ui";
 import { useT } from "../i18n/use-t";
 import { isMessageKey } from "../i18n/t";
 import { CityLabels, type CityIndex, CityShapes, indexCity, windowAround } from "./city-layer";
 import { MetroEntranceIcons } from "../metro/metro-layer";
 import { CrimeIcon } from "../citymap/crime-layer";
-import { RouteLine, WaypointPin } from "./gps-layer";
+import { RouteLine, RouteMetro, WaypointPin } from "./gps-layer";
 
 /** Metres from the player to the edge of the minimap. */
 export const MINIMAP_RANGE = 32;
@@ -172,12 +172,17 @@ const Waypoint = ({ at, view }: { at: { x: number; z: number }; view: MapView })
   );
 };
 
-/** Metres left on the GPS route, under the minimap (ADR-0106). */
-const RouteLength = ({ metres }: { metres: number }) => {
+/** Metres left on the GPS route, under the minimap (ADR-0106), and the station to ride to (stage 2). */
+const RouteLength = ({ metres, metro }: { metres: number; metro: MapRouteMetroVm | undefined }) => {
   const t = useT();
   return (
     <div className="minimap__route-length" data-testid="minimap-route-length" title={t("map.route")}>
       {metres >= 1000 ? t("map.route.km", { n: (metres / 1000).toFixed(1) }) : t("map.route.m", { n: metres })}
+      {metro && (
+        <span className="minimap__route-metro" data-testid="minimap-route-metro-to" title={t("map.route.metro", { from: metro.from, to: metro.to })}>
+          {t("map.route.metro.short", { to: metro.to })}
+        </span>
+      )}
     </div>
   );
 };
@@ -239,6 +244,7 @@ export const Minimap = () => {
           {player.floor && <FloorPlan floor={player.floor} />}
           {searchArea && <SearchArea area={searchArea} k={view.k} />}
           {route && <RouteLine route={route} width={1.6 / view.k} prefix="minimap" />}
+          {route && <RouteMetro route={route} width={1.6 / view.k} prefix="minimap" />}
         </g>
         {waypoint && <Waypoint at={waypoint} view={view} />}
         {showMarkers && markers.map((m) => <Marker key={m.id} marker={m} view={view} />)}
@@ -253,7 +259,7 @@ export const Minimap = () => {
         </g>
       </svg>
       <div className="minimap__north">N</div>
-      {route && <RouteLength metres={route.length} />}
+      {route && <RouteLength metres={route.length} metro={route.metro} />}
       {player.floor && <FloorName floor={player.floor} />}
       {player.level !== undefined && (
         <div className="minimap__level" data-testid="minimap-level" title={t("map.above")}>
