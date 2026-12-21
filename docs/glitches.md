@@ -5583,6 +5583,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1870 e2e touch.spec.ts:24 czasem wisi 180 s na stuknięciu opcji dialogu (shard 3)
+- Ważność: S3 · Zasięg: CI e2e, shard 3, niedeterministyczne
+- Opis: 21.12 na #1987 i #1988 touch.spec.ts:24 przekroczył 180 s: tap opcji dialogu (linia 85) 'performing tap action' bez końca. Po jednym ponowieniu oba zielone; main eac698cc, f0535968 e2e zielone. Przyczyna nieznana (element poza ekranem, przewijanie albo zasłonięcie podczas animacji kwestii?). Uwaga: #1992 (ADR-0124 E3) zmienia tempo kwestii w dialogu.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
