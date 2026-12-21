@@ -5496,13 +5496,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1828 Fazy PIT liczone bez worldTimeScale
 - Ważność: S4 · Zasięg: PIT
 - Opis: police-pit.ts liczy fazy (0,6 s skrętu, 20 s odstępu) jako tick razy dt bez worldTimeScale; w zwolnionym czasie fazy trwają inaczej niż reszta świata. Znalezisko weryfikatora PIT (20.12).
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1829 Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
 - Ważność: S4 · Zasięg: zderzenia aut z fizyką
 - Opis: collideCars (sim/world/vehicle/car-pair.ts) rozwiązuje pary po kolei; przy aucie graczki stojącym w łańcuchu P→ona→Q zderzenie z Q przychodzi krok później zależnie od kolejności id. Słyszalne raz, bez zgubionych zdarzeń (sonda weryfikatora PIT, 24 układy). Znalezisko weryfikatora ADR-0116 6e (20.12).
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 
 ### G-1833 Cztery trójkąty nosa radiowozu w zakresie szkła
