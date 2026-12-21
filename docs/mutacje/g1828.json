@@ -1,0 +1,20 @@
+{
+  "opis": "G-1828: fazy PIT (0,6 s skrętu, 20 s odstępu) liczone czasem świata (worldTimeScale). Testy: skręt w zwolnionym czasie (skaner, 0,6) trwa 60 kroków, odstęp 19,95 s świata trzyma, 20,05 s zwalnia; przy pełnym tempie 36 kroków i 19,9/20,1 s.",
+  "testy": ["packages/sim/test/police-pit.test.ts", "packages/sim/test/police-pit-rules.test.ts"],
+  "mutacje": [
+    { "nazwa": "PIT_STEER ×0,5 (0,3 s)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_STEER = 0.6;", "zamiana": "export const PIT_STEER = 0.3;", "oczekiwanie": "pada" },
+    { "nazwa": "PIT_STEER ×3 (1,8 s)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_STEER = 0.6;", "zamiana": "export const PIT_STEER = 1.8;", "oczekiwanie": "pada" },
+    { "nazwa": "PIT_EVERY ×0,5 (10 s)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_EVERY = 20;", "zamiana": "export const PIT_EVERY = 10;", "oczekiwanie": "pada" },
+    { "nazwa": "PIT_EVERY ×3 (60 s)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_EVERY = 20;", "zamiana": "export const PIT_EVERY = 60;", "oczekiwanie": "pada" },
+    { "nazwa": "bez przesunięcia startu (fazy w krokach, stan przed poprawką)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "  const since = pit.since + 1 - scale;", "zamiana": "  const since = pit.since;", "oczekiwanie": "pada" },
+    { "nazwa": "przesunięcie startu ×2 (świat dwa razy wolniejszy)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "  const since = pit.since + 1 - scale;", "zamiana": "  const since = pit.since + 2 * (1 - scale);", "oczekiwanie": "pada" },
+    { "nazwa": "strażnik pełnego tempa odwrócony (przesunięcie nigdy)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "  if (!pit || scale >= 1) return pit;", "zamiana": "  if (!pit || scale >= 0) return pit;", "oczekiwanie": "pada" }
+  ]
+}

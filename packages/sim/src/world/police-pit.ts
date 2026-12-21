@@ -10,6 +10,7 @@ import { driveModeOf } from "./vehicle/drive-mode";
 import { roofOf } from "./vehicle/body";
 import type { CarState } from "./vehicle/state";
 import { worldGround } from "./vehicle/world-car";
+import { worldTimeScale } from "../systems/ability-system";
 
 /*
  * The PIT of Tessen's hunt (ADR-0116 §5, stage 6e): at level 3, her at the wheel at 8–18 m/s, a unit of the hunt with
@@ -42,7 +43,10 @@ export const PIT_EVERY = 20;
 const PIT_THROTTLE = 1;
 const PIT_ASSIST: DrivingAssist = "off";
 
-/** The flag of a unit's PIT, `<id>@<tick>` its start: a load keeps the turn and the wait (no change of the save). */
+/**
+ * The flag of a unit's PIT, `<id>@<tick>` its start (moved on while the world is slowed, `slowedPit`): a load keeps the
+ * turn and the wait (no change of the save).
+ */
 export const PIT_PREFIX = "tessen-pit:";
 export const pitFlag = (id: EntityId, tick: number): string => `${PIT_PREFIX}${id}@${tick}`;
 
@@ -158,13 +162,26 @@ export const pitCars = (ctx: SimContext, u: PoliceUnit): { body: Car; her: Car }
 };
 
 /**
+ * The unit's PIT with its start moved on by the step's share the world did not live (G-1828): the overdrive or the
+ * scanner held slows the world (`worldTimeScale`), and the turn and the wait go by its time, as the unit's other clocks
+ * (`stepUnit`). A start in the save's flag, not a count: a load keeps it, and a change of pace never turns it back.
+ */
+const slowedPit = (ctx: SimContext, id: EntityId, scale: number): { flag: string; since: number } | null => {
+  const pit = pitOf(ctx.state.domain.flags, id);
+  if (!pit || scale >= 1) return pit;
+  const since = pit.since + 1 - scale;
+  lowerFlag(ctx, pit.flag);
+  raiseFlag(ctx, pitFlag(id, since));
+  return { flag: pitFlag(id, since), since };
+};
+
+/**
  * One step of unit `u`'s PIT, after its driver's own controls of the step (`stepUnit`): in its turn into her car the
  * wheel is the PIT's; past it, it drives on after her; its 20 s out, its flag goes, and it may start another. The
  * phase it is in after the step: "free" with no PIT begun (its driver may draw up to her corner, stage 6f).
  */
 export const stepPit = (ctx: SimContext, u: PoliceUnit): ReturnType<typeof pitPhase> => {
-  const flags = ctx.state.domain.flags;
-  const pit = pitOf(flags, u.id);
+  const pit = slowedPit(ctx, u.id, worldTimeScale(ctx));
   const phase = pitPhase(pit ? (ctx.tick - pit.since) * ctx.dt : null);
   if (pit && phase === "free") lowerFlag(ctx, pit.flag);
   delete u.assist;

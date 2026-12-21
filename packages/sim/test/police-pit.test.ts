@@ -1,10 +1,10 @@
-import { type DomainEvents, bodySpec } from "@seki/core";
+import { type DomainEvents, SCAN_TIME_SCALE, bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { ground } from "../src";
 import { BODY } from "../src/world/factory";
-import { PIT_PREFIX, pitFlag } from "../src/world/police-pit";
+import { PIT_PREFIX, pitFlag, pitOf } from "../src/world/police-pit";
 import { HER_S, pitScene } from "./police-pit-scene";
-import { collect } from "./helpers";
+import { collect, input } from "./helpers";
 
 /*
  * Tessen's PIT on Grafa (ADR-0116 stage 6e): at level 3 the unit of the hunt with its bumper by her rear corner turns
@@ -107,5 +107,37 @@ describe("Tessen's PIT (ADR-0116 stage 6e)", () => {
     const now = pits(again.sim.domain.flags);
     expect(now).toHaveLength(1);
     expect(now[0]).not.toBe(old);
+  });
+
+  // G-1828: the scanner held slows the world (`worldTimeScale`), the unit's phases with it, as its other clocks (`stepUnit`).
+  it("the world slowed by the scanner: the turn lasts 0.6 s of the world's time, as at its pace", () => {
+    expect(SCAN_TIME_SCALE).toBe(0.6);
+    const s = pitScene();
+    const scan = input({ scan: true });
+    let turning = 0;
+    for (let i = 0; i < 150; i++) {
+      s.step(scan);
+      if (s.u.assist === "off") turning = i + 1;
+    }
+    expect(pits(s.sim.domain.flags)).toHaveLength(1);
+    // 0.6 s of the world at 0.6 of its pace: the steps at 0 .. 0.59 s of it, 60 of them (36 at its pace).
+    expect(turning).toBe(60);
+  });
+
+  it("the world slowed by the scanner: a PIT 19.95 s of the world's time ago keeps it off; 20.05 s ago, gone", () => {
+    const s = pitScene();
+    const scan = input({ scan: true });
+    // 19.5 s of steps ago, at the world's pace: 30 steps more at it would free it.
+    const start = s.sim.tick - 1170;
+    s.flags([pitFlag(s.u.id, start)]);
+    // 45 steps at 0.6 of the pace: 27 of the world's, 19.95 s.
+    for (let i = 0; i < 45; i++) {
+      s.step(scan);
+      expect(s.u.assist, `step ${i}`).toBeUndefined();
+      expect(pitOf(s.sim.domain.flags, s.u.id)?.since, `step ${i}`).toBeLessThan(start + 45);
+    }
+    // 10 more: 20.05 s of the world's.
+    for (let i = 0; i < 10; i++) s.step(scan);
+    expect(pitOf(s.sim.domain.flags, s.u.id)?.since ?? s.sim.tick).toBeGreaterThan(start + 45);
   });
 });
