@@ -1,4 +1,4 @@
-import { type DomainState, type HeatState, type SaveSnapshot, type Vec3, bodySpec, hm } from "@seki/core";
+import { type DomainState, type HeatState, type InputFrame, type SaveSnapshot, type Vec3, bodySpec, hm } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import type { PoliceUnit } from "../src/world/components/police";
@@ -43,8 +43,8 @@ export interface PitScene {
   readonly her: Car;
   readonly unit: Car;
   readonly u: PoliceUnit;
-  /** One step, Tessen kept in contact with her at `level`. */
-  readonly step: () => void;
+  /** One step, Tessen kept in contact with her at `level` (her input `input`, none by default). */
+  readonly step: (input?: InputFrame) => void;
   /** Her car's heading (rad). */
   readonly yaw: () => number;
   /** Sets the domain's flags (a PIT's of a while ago). */
@@ -97,9 +97,9 @@ export const pitScene = ({ level = 3, speed = 12, gap = 1, along = 0 }: PitSetup
     her,
     unit,
     u,
-    step: () => {
+    step: (input) => {
       keep();
-      sim.step();
+      sim.step(input);
     },
     yaw: () => attitude(her.car.q).yaw,
     flags: (flags) => {
