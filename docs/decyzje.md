@@ -554,3 +554,6 @@ Weryfikator: fazy PIT w całości w czasie świata wydłużają skręt pod skane
 
 ## G-1864: test telefonu w graphics-toggles czeka na grę przez waitForPlay (21.12, tryb nocny)
 Test phone w e2e/graphics-toggles.spec.ts jako jedyny dawał startowi gry 20 s (domyślny timeout expect na HUD); smoke, smoke-play i touch-layout czekają przez `waitForPlay` (90 s, stan gry). Start na CI 14,1–24,7 s (mediana ok. 15,3 s), więc 20 s wypadało w ogonie; kosztu startu nie przybyło. Wybór zalecany: wyrównać do wzorca innych speków (`waitForPlay`) i skrócić start przez `city=off` (test układu opcji nie potrzebuje miasta). To ujednolicenie z istniejącym wzorcem, nie nowy wyższy limit.
+
+## ADR-0133 P2b2: objazd w odstępie poniżej 1 m z ograniczoną prędkością (21.12, tryb nocny)
+Weryfikator P2b2: PASS_LEAST 0,5 m (decyzja nocna 21.12) w komentarzu przewiduje przejazd powoli, kod tego nie wymusza. Wybór zalecany: przy odstępie bocznym poniżej 1 m auto przejeżdża z ograniczoną prędkością (rząd living_street, 20 km/h, chyba że ADR-0133 albo docs prawo-drogowe.md wskazują niższą), z testem po obu stronach progu. Opcja odrzucona: zostawić pełną prędkość przy 0,5 m (niezgodne z intencją decyzji i z ostrożnością z art. 23 PoRD).
