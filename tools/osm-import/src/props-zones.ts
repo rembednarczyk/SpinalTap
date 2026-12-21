@@ -38,7 +38,11 @@ export const ZONE_MOVE = 3;
 /** The zones of a pavement, and the open ground past them. */
 export type Zone = "facade" | "walk" | "kerb" | "open";
 
-/** The zone each kind stands in; the kinds not here stand where the map or the plan puts them (on walls, in the road, on squares). */
+/**
+ * The zone each kind stands in; the kinds not here stand where the map or the plan puts them (on walls, in the road, on
+ * squares). The street's cabinets are not of the kerb's band (ADR-0094 point 1 names lamps, trees, benches, bins and
+ * posts): they stand against the walls as often, and one moved to the kerb stood in a car's lane (podzamcze-1-2).
+ */
 export const PROP_ZONE: Partial<Record<StreetPropKind, "facade" | "kerb">> = {
   "a-frame-sign": "facade",
   "cafe-garden": "facade",
@@ -56,7 +60,6 @@ export const PROP_ZONE: Partial<Record<StreetPropKind, "facade" | "kerb">> = {
   "bike-rack": "kerb",
   "bike-station": "kerb",
   "advertising-column": "kerb",
-  "street-cabinet": "kerb",
   hydrant: "kerb",
   "traffic-signal": "kerb",
   "bus-shelter": "kerb",
