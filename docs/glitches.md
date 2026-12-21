@@ -5614,6 +5614,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: e2e (QA), Infra
 
+### G-1866 Spód Datsuna i radiowozu ma dziury: promienie z dołu przechodzą na wylot
+- Ważność: S3 · Zasięg: auta Datsun i radiowóz, widok z dołu, auto na boku lub dachu
+- Opis: Sonda underRays autora ADR-0131 3b r3: Datsun 258, radiowóz 854 promieni na wylot przez spód; stan sprzed 3b (Porsche po 3b: 0). Naprawa jak w 3b dla Porsche (oczy pod autem, podszycia).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (vehicles), tools/city_vehicle_*
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
