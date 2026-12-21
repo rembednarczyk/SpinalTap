@@ -49,6 +49,10 @@ describe("contract crews face the way trouble comes from (audit W11)", () => {
       for (const w of wall) expect(off(yaw, face(p, w)) > cone || Math.hypot(w.x - p.x, w.z - p.z) > sight * crouchSight).toBe(true);
     }
     for (const p of CONTRACT_SITE_SPAWNS.east_lot) expect(off(contractSpawnYaw("east_lot", p), -Math.PI / 2)).toBeLessThan(0.5);
+    // ADR-0110 stage 3a: the yard's crew looks south into the yard, its back to the bar's back door and the gap from the deptak;
+    // the wreck's west over the square, its back to the deptak and the wreck (the ways in behind them, G-1014).
+    for (const p of CONTRACT_SITE_SPAWNS.koi_back) expect(off(contractSpawnYaw("koi_back", p), Math.PI)).toBeLessThan(0.5);
+    for (const p of CONTRACT_SITE_SPAWNS.south_gate) expect(off(contractSpawnYaw("south_gate", p), -Math.PI / 2)).toBeLessThan(0.5);
     // A site without a facing point (the docks posts carry their own) faces the middle of its points.
     const [first] = CONTRACT_SITE_SPAWNS.tessen_office;
     expect(Number.isFinite(contractSpawnYaw("tessen_office", first!))).toBe(true);

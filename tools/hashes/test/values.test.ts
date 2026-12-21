@@ -37,9 +37,10 @@ describe("hashes:check's values", () => {
   it("never writes the determinism or the ground hash, --bare or not: only by hand (decision of 16.11, ADR-0088)", () => {
     const bare = compare(`"cc9852f4"`, `"cc9852f5"`);
     const det = "packages/sim/test/determinism.test.ts";
+    const cars = "packages/sim/test/determinism-cars.test.ts";
     const map = "packages/engine/test/map-ground-golden.test.ts";
-    expect(BY_HAND).toEqual([det, map]);
-    for (const file of [det, map]) {
+    expect(BY_HAND).toEqual([det, cars, map]);
+    for (const file of [det, cars, map]) {
       expect(refusalOf(file, bare, true)).toContain("vitest -u");
       expect(refusalOf(file, bare, false)).toContain("vitest -u");
     }

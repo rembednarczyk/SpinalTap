@@ -158,10 +158,14 @@ export const CONTRACT_SITE_SPAWNS: Readonly<Record<ContractSiteId, readonly Vec3
   ...W3_CONTRACT_SITE_SPAWNS,
   ...KANAL_CONTRACT_SITE_SPAWNS,
   east_lot: [on(EAST_LOT, 10.5, -15.5), on(EAST_LOT, 13.5, -8.5), on(EAST_LOT, 16, -14), on(EAST_LOT, 9.5, -9)],
-  koi_back: [on(KOI_BACK, 3, 12), on(KOI_BACK, -3, 14.5), on(KOI_BACK, 5, 17), on(KOI_BACK, -1, 10)],
+  // In the yard's south half, over 25 m from Kaito at the bar's counter (ADR-0110 §1): 6 m further south they stood
+  // 19.4-24.6 m off him; now the scooter by the yard's middle is the loud way's cover, 16 m off them (§4, G-1014).
+  koi_back: [on(KOI_BACK, 3, 6), on(KOI_BACK, -3, 3.5), on(KOI_BACK, 5, 1), on(KOI_BACK, -1, -1)],
   // On the yard's level ground (G-754's pad, old z up to 39): two of them stood on the footway past its edge before.
   car_wash: [courierAt(), on(CAR_WASH_PLACE, -2.5, 38.4), on(CAR_WASH_PLACE, 6.6, 38), on(CAR_WASH_PLACE, -4.6, 33)],
-  south_gate: [on(WRECK, -4, -33), on(WRECK, 4.5, -34.5), on(WRECK, -1, -35), on(WRECK, 6.5, -33.5)],
+  // On the square's edge west of the wreck, where the deptak ends (ADR-0110 §4): the wreck is the loud way's cover, 15-16 m
+  // off them, the deptak behind their backs the quiet one. They stood round the wreck before, no cover 15 m off (G-1014).
+  south_gate: [on(WRECK, -11, -34), on(WRECK, -15, -32.5), on(WRECK, -13.5, -28), on(WRECK, -10, -27.5)],
 };
 
 /** Points of the contract variations (ADR-0034) of Kaito's sites, by the same groups. */
@@ -180,9 +184,10 @@ export const KRAKOWSKIE_SITE_POINTS = {
 export const CONTRACT_SITE_FACING: Readonly<Partial<Record<ContractSiteId, Vec3>>> = {
   ...TARG_CONTRACT_SITE_FACING,
   east_lot: on(EAST_LOT, 0, -12),
-  koi_back: on(KOI_BACK, 0, 0),
+  // South, into the yard and to its ways out, their backs to the bar; west, over the square, their backs to the deptak.
+  koi_back: on(KOI_BACK, 0, -13),
   car_wash: on(CAR_WASH_PLACE, 0, 30),
-  south_gate: on(WRECK, 0, -20),
+  south_gate: on(WRECK, -50, -30),
 };
 
 /** The point each guard of a crew looks at, by its spawn point, where they look each their own way (`TARG_CONTRACT_SITE_LOOKS`). */

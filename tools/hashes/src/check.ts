@@ -1,7 +1,7 @@
 /**
  * `pnpm hashes:check [--write [--bare]] [--out FILE] [--bez-pamieci]`: after merging main into a branch, the
  * expected values of the golden tests worked out again (the ground cut's `CUT_BEFORE`,
- * `map-ground-golden`, `determinism`). Each test file runs once as a copy beside it with every
+ * `map-ground-golden`, `determinism`, `determinism-cars`). Each test file runs once as a copy beside it with every
  * `expect` soft (`values.ts`), so one run shows every assertion that fails; the tests themselves
  * are not changed. For each failure: the numbers in it (cuts, meshes, vertices) the same or not,
  * and the new hash. `--write` puts the new hashes in the test files only where the numbers are the
@@ -24,7 +24,7 @@ import type { Failure, RunReport } from "./reporter.ts";
 import { type Comparison, compare, refusalOf, rewriteHash, softCopy } from "./values.ts";
 
 // ADR-0122 P11: --help before any work.
-const HELP = `Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
+const HELP = `Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism, determinism-cars).
 Użycie: pnpm hashes:check [--write [--bare]] [--out PLIK] [--bez-pamieci]
 Wejście: pliki złotych testów, każdy uruchomiony raz jako kopia z miękkimi expect (testy bez zmian); drzewo kodu
   sprawdzone wcześniej wraca z pamięci (tools/seki-cache, „[baza: z pamięci …]”), --bez-pamieci uruchamia testy.
@@ -36,7 +36,12 @@ if (process.argv.includes("--help")) {
   process.exit(0);
 }
 
-export const GOLDEN = ["packages/engine/test/ground-cut.test.ts", "packages/engine/test/map-ground-golden.test.ts", "packages/sim/test/determinism.test.ts"] as const;
+export const GOLDEN = [
+  "packages/engine/test/ground-cut.test.ts",
+  "packages/engine/test/map-ground-golden.test.ts",
+  "packages/sim/test/determinism.test.ts",
+  "packages/sim/test/determinism-cars.test.ts",
+] as const;
 const COPY = ".hashes-check.test.ts";
 
 const { values: opt } = parseArgs({ options: { write: { type: "boolean" }, bare: { type: "boolean" }, out: { type: "string" }, "bez-pamieci": { type: "boolean" } } });
