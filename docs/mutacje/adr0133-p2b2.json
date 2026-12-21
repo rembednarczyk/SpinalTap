@@ -115,7 +115,8 @@
       "zamiana": "const PASS_LEAST = 0.25;",
       "testy": [
         "packages/sim/test/traffic-pass-kerb.test.ts",
-        "packages/sim/test/traffic-junction-drive.test.ts"
+        "packages/sim/test/traffic-junction-drive.test.ts",
+        "packages/sim/test/traffic.test.ts"
       ]
     },
     {
@@ -125,20 +126,33 @@
       "zamiana": "const PASS_LEAST = 1.5;",
       "testy": [
         "packages/sim/test/traffic-pass-kerb.test.ts",
-        "packages/sim/test/traffic-junction-drive.test.ts"
+        "packages/sim/test/traffic-junction-drive.test.ts",
+        "packages/sim/test/traffic.test.ts"
       ]
     },
     {
       "nazwa": "KERB ×0,5",
       "plik": "packages/sim/src/systems/traffic-wrecks.ts",
       "tekst": "const KERB = 0.2;",
-      "zamiana": "const KERB = 0.1;"
+      "zamiana": "const KERB = 0.1;",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-junction-drive.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-wreck.test.ts"
+      ]
     },
     {
       "nazwa": "KERB ×3",
       "plik": "packages/sim/src/systems/traffic-wrecks.ts",
       "tekst": "const KERB = 0.2;",
-      "zamiana": "const KERB = 0.6;"
+      "zamiana": "const KERB = 0.6;",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-junction-drive.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-wreck.test.ts"
+      ]
     },
     {
       "nazwa": "G-1857 bez jezdni",
