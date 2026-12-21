@@ -35,24 +35,74 @@ const atSpeed = (speed: number): CarState => {
   return structuredClone(car);
 };
 
+/** A drive under way: her car, the heading's turn to the left so far, the last heading, the steps driven. */
+interface Run {
+  readonly car: CarState;
+  turn: number;
+  last: number;
+  readonly steps: Step[];
+}
+
+const started = (speed: number): Run => {
+  const car = atSpeed(speed);
+  return { car, turn: 0, last: attitude(car.q).yaw, steps: [] };
+};
+
+/** One simulation step of `run` with `p` (the throttle holding `speed` unless `p` says). */
+const stepRun = (run: Run, speed: number, p: Partial<InputFrame>): void => {
+  const car = run.car;
+  driveCar(car, { ...EMPTY_INPUT, moveZ: kmh(car) < speed ? 1 : 0, ...p } as InputFrame, FLAT, SIM_DT);
+  const yaw = attitude(car.q).yaw;
+  run.turn -= Math.atan2(Math.sin(yaw - run.last), Math.cos(yaw - run.last));
+  run.last = yaw;
+  const w = carWheels(car);
+  run.steps.push([(w[0]!.steer + w[1]!.steer) / 2, yaw, car.pos.x, car.pos.z]);
+};
+
 /** Drives `plan` at `speed` km/h (the throttle on under it, off over it, unless the plan says) for at most `max` s. */
 export const drive = (speed: number, plan: Plan, max = 30): Step[] => {
-  const car = atSpeed(speed);
-  const steps: Step[] = [];
-  let last = attitude(car.q).yaw;
-  let turn = 0;
+  const run = started(speed);
   for (let t = 0; t < max; t += SIM_DT) {
-    const p = plan(t, turn, car);
+    const p = plan(t, run.turn, run.car);
     if (p === null) break;
-    driveCar(car, { ...EMPTY_INPUT, moveZ: kmh(car) < speed ? 1 : 0, ...p } as InputFrame, FLAT, SIM_DT);
-    const yaw = attitude(car.q).yaw;
-    turn -= Math.atan2(Math.sin(yaw - last), Math.cos(yaw - last));
-    last = yaw;
-    const w = carWheels(car);
-    steps.push([(w[0]!.steer + w[1]!.steer) / 2, yaw, car.pos.x, car.pos.z]);
+    stepRun(run, speed, p);
   }
-  return steps;
+  return run.steps;
 };
+
+/** `run` on with `p` for `steps` simulation steps. */
+const hold = (run: Run, speed: number, p: Partial<InputFrame>, steps: number): void => {
+  for (let i = 0; i < steps; i++) stepRun(run, speed, p);
+};
+
+/** The steps `drive` takes before its clock (`t += SIM_DT` from 0) reaches `seconds`. */
+const stepsBefore = (seconds: number): number => {
+  let n = 0;
+  for (let t = 0; t < seconds; t += SIM_DT) n++;
+  return n;
+};
+
+/**
+ * Lane changes to the left at `speed` km/h, step for step as `drive(speed, laneChange(tap, pause, after))`, for every tap
+ * and pause (ascending): the left key and each pause driven once and shared by the longer pauses (the car's model costs
+ * some 80 µs a step). A pause that leaves the car more than `wider` m across before the right key (under it the car only
+ * goes further across) ends the longer ones.
+ */
+export const laneChanges = (speed: number, taps: readonly number[], pauses: readonly number[], wider = Infinity, after = 0.5) =>
+  taps.flatMap((tap) => {
+    const run = started(speed);
+    hold(run, speed, { moveX: -1 }, stepsBefore(tap));
+    const out: { tap: number; pause: number; steps: Step[] }[] = [];
+    for (const pause of pauses) {
+      hold(run, speed, {}, stepsBefore(tap + pause) - run.steps.length);
+      if (Math.abs(run.car.pos.x) > wider) break;
+      const fork: Run = { car: structuredClone(run.car), turn: run.turn, last: run.last, steps: [...run.steps] };
+      hold(fork, speed, { moveX: 1 }, stepsBefore(2 * tap + pause) - fork.steps.length);
+      hold(fork, speed, {}, stepsBefore(2 * tap + pause + after) - fork.steps.length);
+      out.push({ tap, pause, steps: fork.steps });
+    }
+    return out;
+  });
 
 /** The same drive mirrored: to the right for to the left. */
 export const mirrored = (steps: readonly Step[]): Step[] => steps.map(([s, y, x, z]) => [-s, -y, -x, z]);

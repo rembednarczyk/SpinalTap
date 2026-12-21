@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Step, RATES, drive, laneChange, mirrored, outAt } from "./fixtures/own-car-drive";
+import { type Step, RATES, drive, laneChange, laneChanges, mirrored, outAt } from "./fixtures/own-car-drive";
 
 /**
  * Her car's indicator against her car's own model (ADR-0134 stage 4, G-1842, G-1843): no lane change off the keyboard
@@ -13,13 +13,14 @@ const range = (from: number, to: number, by: number): number[] =>
 const TAPS = range(0.3, 0.9, 0.1);
 const PAUSES = range(0.3, 1.2, 0.1);
 
-/** Every lane change of the grid at `speeds` km/h, its name and its drive, 3..5.5 m across. */
+/**
+ * Every lane change of the grid at `speeds` km/h, its name and its drive, 3..5.5 m across. Those 6.5 m across before the
+ * right key are not driven on (the grid's 3..5.5 m ones are at most 4.5 m across there).
+ */
 const lanes = (speeds: readonly number[]): { name: string; steps: Step[] }[] =>
-  speeds.flatMap((v) =>
-    TAPS.flatMap((tap) =>
-      PAUSES.map((pause) => ({ name: `${v} km/h, tap ${tap} s, pause ${pause} s`, steps: drive(v, laneChange(tap, pause)) })),
-    ),
-  ).filter(({ steps }) => Math.abs(steps.at(-1)![2]) >= 3 && Math.abs(steps.at(-1)![2]) <= 5.5);
+  speeds
+    .flatMap((v) => laneChanges(v, TAPS, PAUSES, 6.5).map(({ tap, pause, steps }) => ({ name: `${v} km/h, tap ${tap} s, pause ${pause} s`, steps })))
+    .filter(({ steps }) => Math.abs(steps.at(-1)![2]) >= 3 && Math.abs(steps.at(-1)![2]) <= 5.5);
 
 /** The lane changes among `cases` that put it out, on either side, at any of the frame rates. */
 const putOut = (cases: readonly { name: string; steps: Step[] }[]): string[] =>
