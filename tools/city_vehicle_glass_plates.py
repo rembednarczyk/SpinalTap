@@ -155,7 +155,8 @@ def _crack(T, NS, eye, d, length):
 
 def _holes(P, N, I, ex, seen):
     """The probe's holes as (part, the normal of the plate's face (the face met, outward, or the ray's), the point met,
-    the pane's point, eye, direction, the pane's outward normal, the face's, the face met: -1 through a crack)."""
+    the pane's point, eye, direction, the pane's outward normal, the face's, the face met: -1 through a crack, the face
+    behind: the one met, or the one past the crack)."""
     T = P[I].astype(np.float64)
     NS = N[I].astype(np.float64).sum(1)
     out = []
@@ -168,14 +169,14 @@ def _holes(P, N, I, ex, seen):
             # Through nothing: the face by the crack it slips through, else the plate square to the ray 10 cm on.
             face, t = _crack(T, NS, eye, d, length) or (-1, length + 0.1)
         if face < 0:
-            out.append((None, d, eye + d * t, eye + d * length, eye, d, pn, d, -1))
+            out.append((None, d, eye + d * t, eye + d * length, eye, d, pn, d, -1, -1))
             continue
         a, b, c = T[face]
         n = np.cross(b - a, c - a)
         n /= np.linalg.norm(n) or 1
         if n @ NS[face] < 0:
             n = -n
-        out.append((_part_of(ex, I[face]), n, eye + d * t, eye + d * length, eye, d, pn, n, met))
+        out.append((_part_of(ex, I[face]), n, eye + d * t, eye + d * length, eye, d, pn, n, met, face))
     return out
 
 
@@ -289,8 +290,8 @@ def _insert(m, ex, plates, texel):
         # Its block: right before the vertex now at `at`'s new place, after the blocks before it at the same place.
         first = (new_of[at] if at < V else size) - sum(len(plates[j][1]) for a, j in blocks if a == at and j >= i)
         # A lining's own normals, a plate's its face's.
-        n = plates[i][2] if len(plates[i]) > 2 else sum(np.cross(verts[k] - verts[0], verts[k + 1] - verts[0]) for k in range(1, len(verts) - 1))
-        if len(plates[i]) == 2:
+        n = plates[i][2] if len(plates[i]) > 2 and plates[i][2] is not None else sum(np.cross(verts[k] - verts[0], verts[k + 1] - verts[0]) for k in range(1, len(verts) - 1))
+        if len(plates[i]) == 2 or plates[i][2] is None:
             n /= np.linalg.norm(n)
         out['pos'][first:first + len(verts)] = verts
         out['nor'][first:first + len(verts)] = n
@@ -353,10 +354,10 @@ def holes_of(m, ex, look):
         P, N, I, kind = _worn(m, ex, _kinds(m, ex), body)
         # Back to the file's space: mirrored in x again, unstretched.
         R = np.array([-1.0, 1.0, 1.0])
-        for part, n, hit, pane, eye, d, pn, _, face in _holes(P, N, I, ex, rays(P, N, I, kind)):
+        for part, n, hit, pane, eye, d, pn, _, face, behind in _holes(P, N, I, ex, rays(P, N, I, kind)):
             n, d, pn = (R * n * s, R * d / s, R * pn * s)
             n, d, pn = (x / np.linalg.norm(x) for x in (n, d, pn))
-            holes.append((part, n, R * hit / s, R * pane / s, R * eye / s, d, pn, n, face))
+            holes.append((part, n, R * hit / s, R * pane / s, R * eye / s, d, pn, n, face, behind))
     return holes
 
 
@@ -488,7 +489,9 @@ def with_plates(m, ex):
             if v is None or (len(holes) > 1 and _covers(v, panes)):
                 groups[k:k + 1] = [[part, half] for half in _split(holes)]
                 continue
-            made.append((part, v))
+            # Its texels the face's behind it (the crack's panel), else the pane's dark one.
+            behind = holes[0][9]
+            made.append((part, v, None, np.repeat(m['uv'][m['ind'][behind * 3:behind * 3 + 3]].mean(0)[None], len(v), 0)) if 0 <= behind < len(m['ind']) // 3 else (part, v))
             k += 1
         base, base_ex, owner = _insert(m, ex, made, PLATED[look]['texel']) if made else (m, ex, [])
         first, lined = len(m['ind']) // 3, len(linings)
