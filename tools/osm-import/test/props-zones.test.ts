@@ -39,11 +39,11 @@ describe("the pavement's zones (ADR-0094 stage 5)", () => {
     expect(zoneOf({ ...pave(3.2, 4.8), onWalk: false }, "bench")).toBe("open");
   });
 
-  it("keeps the kerb's band to 1.5 m, and 0.5 m on a pavement too narrow for both", () => {
+  it("keeps the kerb's band to 1.5 m, and 1 m on a pavement too narrow for both", () => {
     expect(zone(3.1, 1.4)).toBe("kerb");
     expect(zone(2.9, 1.6)).toBe("walk");
-    expect(zone(1.6, 0.4)).toBe("kerb");
-    expect(zone(1.4, 0.6)).toBe("walk");
+    expect(zone(1.1, 0.9)).toBe("kerb");
+    expect(zone(0.9, 1.1)).toBe("walk");
   });
 
   it("widens a garden's band to 3 m on a pavement of 5 m and more", () => {
@@ -65,23 +65,26 @@ describe("the pavement's zones (ADR-0094 stage 5)", () => {
   it("moves a piece across the pavement into its band: the kerb's, or past the walking way", () => {
     // 3 m: the kerb's band is 1.2 m, the facade's none; to 0.8 m from the kerb, nearer than past the way.
     expect(intoZone(street(3), { x: 0.5, z: 0 }, "bench")).toEqual({ x: 2.2, z: 0 });
-    // 8 m, the kerb out of reach: past the walking way, 3.8 m out from the wall, nearer than back to the facade's band.
-    expect(intoZone(street(8), { x: 3, z: 0 }, "bench")).toEqual({ x: 3.8, z: 0 });
+    // 8 m, the kerb out of reach: 0.8 m past the walking way, 4.1 m out from the wall, nearer than back to the facade's band.
+    expect(intoZone(street(8), { x: 3, z: 0 }, "bench")).toEqual({ x: 4.1, z: 0 });
     // A piece in its zone stays; one of the facade's band off it goes.
     const p = { x: 7, z: 0 };
     expect(intoZone(street(8), p, "bench")).toBe(p);
     expect(intoZone(street(8), { x: 2, z: 0 }, "a-frame-sign")).toBeNull();
     // No spot `ok` takes: it goes.
     expect(intoZone(street(8), { x: 3, z: 0 }, "bench", () => false)).toBeNull();
+    // Never into the road: on a 2.5 m pavement past the walking way is the carriageway, so no nearer the kerb than 0.8 m.
+    expect(intoZone(street(2.5), { x: 0.2, z: 0 }, "bench")).toEqual({ x: 1.7, z: 0 });
+    expect(intoZone(street(2.5), { x: 0.2, z: 0 }, "bench", (q) => q.x !== 1.7)).toBeNull();
   });
 
   it("moves a piece by 3 m at most", () => {
-    // A square: out past the walking way, or back to 1 m from the wall, whichever is nearer.
-    expect(intoZone(street(8), { x: 2.9, z: 60 }, "bench")).toEqual({ x: 3.8, z: 60 });
-    expect(intoZone(street(8), { x: 2, z: 60 }, "bench")).toEqual({ x: 1, z: 60 });
-    // A 5 m pavement's facade's band, 0.9 m out: 2.9 m to past the walking way; 0.6 m out: 3.2 m, and the kerb further.
-    expect(intoZone(street(5), { x: 0.9, z: 0 }, "bench")).toEqual({ x: 3.8, z: 0 });
-    expect(intoZone(street(5), { x: 0.6, z: 0 }, "bench")).toBeNull();
+    // A square: out past the walking way, or back to 0.7 m from the wall, whichever is nearer.
+    expect(intoZone(street(8), { x: 2.9, z: 60 }, "bench")).toEqual({ x: 4.1, z: 60 });
+    expect(intoZone(street(8), { x: 2, z: 60 }, "bench")).toEqual({ x: 0.7, z: 60 });
+    // A 5 m pavement's facade's band, 1.2 m out: 2.9 m to past the walking way; 1 m out: 3.1 m, and the kerb further.
+    expect(intoZone(street(5), { x: 1.2, z: 0 }, "bench")).toEqual({ x: 4.1, z: 0 });
+    expect(intoZone(street(5), { x: 1, z: 0 }, "bench")).toBeNull();
   });
 
   it("stands the rule's pieces in their zones, the map's where the map has them, the same in two passes", () => {
@@ -95,7 +98,7 @@ describe("the pavement's zones (ADR-0094 stage 5)", () => {
     const first = pass();
     expect(first).toEqual(pass());
     expect(first.at.filter((_, k) => k % 2 === 0)).toEqual(XS.flatMap((x) => [0, 60].map((z) => ({ x, z }))));
-    expect(first.stats).toEqual({ moved: { bench: 5 }, dropped: { bench: 1 } });
+    expect(first.stats).toEqual({ moved: { bench: 4 }, dropped: { bench: 2 } });
     expect(new ZoneRule(street(8), plan).fits({ prop: "bench", p: { x: 0, z: 0 }, from: "row" }, { x: 2, z: 0 })).toBe(false);
   });
 

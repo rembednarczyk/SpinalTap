@@ -23,10 +23,14 @@ export const GARDEN_WIDE = 5;
 export const WALK_BAND = 1.8;
 /** How far a facade and a kerb are looked for round a point (m): the widest band and the walking way past it. */
 const ZONE_REACH = GARDEN_BAND + WALK_BAND;
-/** The furniture's band by the kerb (m): out to `KERB_BAND`, at least `KERB_NEAR` wide where the pavement is narrow. */
+/**
+ * The furniture's band by the kerb (m): out to `KERB_BAND`; where the pavement is too narrow for it and the walking way,
+ * `KERB_NEAR` still (a lamp of a narrow pavement stands by its kerb, not dropped or moved onto the asphalt, whose edge
+ * the map has to about half a metre: `lamp-on-orto-carriageway`).
+ */
 export const KERB_BAND = 1.5;
-export const KERB_NEAR = 0.5;
-/** Where a piece moved into the kerb's band stands (m from the kerb), at most its band's width. */
+export const KERB_NEAR = 1;
+/** How far in from its zone's edge a moved piece stands (m): from the kerb, past the walking way, or back from it. */
 export const KERB_SPOT = 0.8;
 /** How far a piece moves across the pavement into its zone at most (m): past it, it goes. */
 export const ZONE_MOVE = 3;
@@ -119,8 +123,9 @@ const r1 = (v: number): number => Math.round(v * 10) / 10 + 0;
 /**
  * Where a piece of `kind` at p stands in its zone: p itself when it does; a piece of the kerb's band in the walking way
  * or the facade's band moves straight across the pavement, to `KERB_SPOT` from the kerb (at most the band's width) or
- * out past the walking way from the facade (with no kerb in reach also back into the facade's band), the nearest of
- * them by `ZONE_MOVE` at most, to a point in its zone that `ok` takes. Null when there is none, and for a piece of the
+ * `KERB_SPOT` past the walking way from the facade, no nearer the kerb than that (with no kerb in reach also back
+ * `KERB_SPOT` into the facade's band), the nearest of them by `ZONE_MOVE` at most, to a point in its zone
+ * that `ok` takes. Null when there is none, and for a piece of the
  * facade's band off it: the stage 2 and 3 rules set those by their venues' walls, so one off its band has no room there
  * (it goes).
  */
@@ -131,9 +136,8 @@ export const intoZone = (site: Site, p: Pt, kind: StreetPropKind, ok: (q: Pt) =>
   const bands = bandsOf(w, kind);
   const ways: { from: Pt; by: number }[] = [];
   if (w.fromKerb) ways.push({ from: w.fromKerb, by: Math.min(KERB_SPOT, bands.kerb) - w.kerb });
-  if (w.fromFacade) ways.push({ from: w.fromFacade, by: bands.facade + WALK_BAND + KERB_NEAR - w.facade });
-  // With no kerb, back into the facade's band as far in from its edge as the kerb's is wide at least.
-  if (w.fromFacade && !w.fromKerb) ways.push({ from: w.fromFacade, by: bands.facade - KERB_NEAR - w.facade });
+  if (w.fromFacade) ways.push({ from: w.fromFacade, by: Math.min(bands.facade + WALK_BAND + KERB_SPOT, w.facade + w.kerb - KERB_SPOT) - w.facade });
+  if (w.fromFacade && !w.fromKerb) ways.push({ from: w.fromFacade, by: bands.facade - KERB_SPOT - w.facade });
   ways.sort((a, b) => Math.abs(a.by) - Math.abs(b.by));
   for (const { from, by } of ways) {
     if (Math.abs(by) > ZONE_MOVE) continue;
