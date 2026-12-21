@@ -4473,6 +4473,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Wiersz topografii: T-425.
 - Naprawa 19.12: built-sites.ts uznawał budowę z LoD1 za gotowy budynek; teraz budowa traci LoD1, gdy kondygnacje mapy nie mieszczą się pod LoD1 (levels × 2,6 m). w1248893204 10,1 → 19,7 m (4 kondygnacje), zmienia się 1 budynek w mieście. Nowa kontrola skanu site-under-nmpt; bazy -3 klucze. Dowód, mutacje 7/7, bramki ok (test:related po powtórce).
 - Kurator: zmienia się tylko w1248893204, skan 7908 → 7905. Bryła jednym pudłem 19,7 m; NMPT ma trzy poziomy dachu (pn. 2/3 y ok. 6, pas z 643-655 ok. -1, skrzydło pd. ok. -2,6): pn. 5,6 m pod NMPT, pd. 2-3 m nad, poniżej progu 6 m. OSM bez building:part — reszta celowa w T-425.
+- 21.12: scalenie main daje konflikty w index.json (generowany), bazie skanu height-vs-lod1 i topografia.md; trzeba przebudować mapę i przeliczyć bazę skanu (ciężki przebieg), scalenie przerwane; PR po wolnym slocie ciężkim
 
 ### G-1588 Radiowozy nie strzelają w pościgu przy 12 m/s
 - Ważność: S3 · Zasięg: pościg policji W-3, auto graczki szybciej niż ok. 10 m/s
@@ -5571,7 +5572,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1858 Sedan z naprzeciwka w scenie oncomingRun jedzie prosto i zjeżdża na pas radiowozu
 - Ważność: S4 · Zasięg: testy sim, police-pit-oncoming-scene.ts
 - Opis: Fixer G-1838/39 (20.12): kierowca sondy i oncomingRun (packages/sim/test/police-pit-oncoming-scene.ts) jedzie prosto w kierunku odcinka pasa, na którym go postawiono; na Lubartowskiej po 100 m jest 2,0–2,65 m za osią, na pasie radiowozu. Sceny pościgu z autem z naprzeciwka mierzą więc zderzenia, których w grze nie ma. Kontrola z sedanem trzymającym pas: 22 przebiegi, 0 uderzeń. Sondy: scratchpad g1838-sondy.
-- Status: w naprawie; wcześniej: zgłoszone (20.12)
+- Status: w PR #1988; wcześniej: w naprawie; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 - Poprawka gotowa (worktree agent-a3885e2a29ffeb940, testy), czeka na miejsce PR
 
