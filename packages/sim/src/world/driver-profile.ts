@@ -41,8 +41,8 @@ export const BOLD_SHARE = 0;
 
 /**
  * The driver of vehicle `index` of the lane whose table row is `id` (`use` its use) in the game of `seed`: a trolleybus's
- * its own; a car's bold one time in ten, drawn from `traffic-driver:<id>:<index>`; a delivery van's and a patrol's civil
- * (Tessen's own profile comes with stage P4).
+ * its own; a car's drawn from `traffic-driver:<id>:<index>`, bold with the chance `BOLD_SHARE` (none till stage P2b3, about
+ * one in ten after it); a delivery van's and a patrol's civil (Tessen's own profile comes with stage P4).
  */
 export const driverOf = (seed: number, id: string, use: RouteUse, index: number, patrol: boolean): DriverProfile => {
   if (patrol) return CIVIL;
