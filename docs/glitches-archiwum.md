@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1778 Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
+- Ważność: S4 · Zasięg: lokalny
+- Opis: rowPlace/lineUp (police-row.ts, police-call-system.ts): lista units to radiowozy w arrive, dismount, engage, remount z dowolnego wezwania. Radiowóz innego wezwania zaparkowany w oknie rzędu do LINE_SIDE od linii drogi przesuwa miejsce postoju; w pasie 4,5–5,5 m od linii łapie się też radiowóz z poprzecznej ulicy. Dotyczy main (okno 33 m). Znalazł weryfikator G-1776 r2.
+- Status: naprawione (21.12, 1986 scalony); wcześniej: w PR #1986; wcześniej: w naprawie (20.12, PRZYJĘTE na fix/g1778-rzad-wezwania 40912aa2; PR przy < 5); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
 ### G-1854 test:related nie wybiera tile-ids-save przy zmianie SAVE_SCHEMA_VERSION
 - Ważność: S3 · Zasięg: bramki lokalne, zapis
 - Opis: Przy podniesieniu SAVE_SCHEMA_VERSION (ADR-0125 4b1, v69) test:related nie uruchomił packages/sim/test/tile-ids-save.test.ts, który wymaga bieżącej wersji w fiksturach saves-before-tile-ids; błąd wyszedł dopiero w CI #1974. Ta sama klasa co G-1312, G-1346. Znalezisko autora 4b1 (20.12).

@@ -5289,12 +5289,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
-### G-1778 Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
-- Ważność: S4 · Zasięg: lokalny
-- Opis: rowPlace/lineUp (police-row.ts, police-call-system.ts): lista units to radiowozy w arrive, dismount, engage, remount z dowolnego wezwania. Radiowóz innego wezwania zaparkowany w oknie rzędu do LINE_SIDE od linii drogi przesuwa miejsce postoju; w pasie 4,5–5,5 m od linii łapie się też radiowóz z poprzecznej ulicy. Dotyczy main (okno 33 m). Znalazł weryfikator G-1776 r2.
-- Status: w PR #1986; wcześniej: w naprawie (20.12, PRZYJĘTE na fix/g1778-rzad-wezwania 40912aa2; PR przy < 5); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: sim
-
 ### G-1779 Tylny kierunkowskaz Kozła GT na wysokości reflektora, niżej niż tylne światła
 - Ważność: S4 · Zasięg: lokalny
 - Opis: ADR-0134 E3: tylna lampa kierunkowskazu stoi w narożniku tyłu na wysokości reflektora z headlampsOf; na Koźle GT tylne światła (rola taillight) są wyżej. Poprawka: wysokość z środków roli taillight albo rola indicator w wypieku po scaleniu #1923. Zgłosił autor etapu 3.
