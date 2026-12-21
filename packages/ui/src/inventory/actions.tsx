@@ -20,6 +20,7 @@ import {
 import { useState } from "react";
 import type { MessageKey } from "../i18n/t";
 import { useT, useText } from "../i18n/use-t";
+import { useBackKey } from "../menus/use-back-key";
 import { itemName } from "./item-text";
 
 export type ActionId = "use" | "equip" | "unequip" | "mods" | "drop";
@@ -101,17 +102,21 @@ export const ActionBar = ({ actions, onAction }: { actions: readonly ItemAction[
   );
 };
 
-/** How many of a stack to drop. */
+/**
+ * How many of a stack to drop. The slider has the focus from the start, so the pad's left and
+ * right step it at once (ADR-0107 stage 3); B cancels.
+ */
 export const QuantityPicker = ({ stack, inventory, onConfirm, onCancel }: { stack: StackableId; inventory: InventoryState; onConfirm: (qty: number) => void; onCancel: () => void }) => {
   const t = useT();
   const tx = useText();
   const total = stackCount(inventory, stack);
   const [qty, setQty] = useState(1);
+  useBackKey(onCancel);
   return (
-    <div className="inv__sheet" role="dialog" aria-label={t("inventory.quantity.label")} data-testid="quantity-picker">
+    <div className="inv__sheet" role="dialog" aria-label={t("inventory.quantity.label")} data-testid="quantity-picker" data-pad-nav>
       <p className="inv__sheet-text">{t("inventory.quantity.text", { name: tx(STACKABLE_CATALOG[stack].name), count: total })}</p>
       <label className="inv__qty">
-        <input type="range" min={1} max={total} step={1} value={qty} aria-label={t("inventory.quantity.amount")} onChange={(e) => setQty(Number(e.currentTarget.value))} />
+        <input type="range" min={1} max={total} step={1} value={qty} autoFocus aria-label={t("inventory.quantity.amount")} onChange={(e) => setQty(Number(e.currentTarget.value))} />
         <span className="inv__qty-value">{qty}</span>
       </label>
       <div className="inv__sheet-actions">
@@ -126,12 +131,13 @@ export const QuantityPicker = ({ stack, inventory, onConfirm, onCancel }: { stac
   );
 };
 
-/** Asks before a rare or unique piece goes on the street. */
+/** Asks before a rare or unique piece goes on the street; B keeps it. */
 export const ConfirmSheet = ({ def, onConfirm, onCancel }: { def: ItemDefId; onConfirm: () => void; onCancel: () => void }) => {
   const t = useT();
   const tx = useText();
+  useBackKey(onCancel);
   return (
-    <div className="inv__sheet" role="alertdialog" aria-label={t("inventory.confirm.label")} data-testid="confirm-drop">
+    <div className="inv__sheet" role="alertdialog" aria-label={t("inventory.confirm.label")} data-testid="confirm-drop" data-pad-nav>
       <p className="inv__sheet-text">{t("inventory.confirm.text", { name: itemName(tx, def) })}</p>
       <div className="inv__sheet-actions">
         <button type="button" className="inv__action" onClick={onCancel}>

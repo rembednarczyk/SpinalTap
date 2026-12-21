@@ -2,6 +2,1170 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1835 ModOverlay przechwytuje B, gdy nakładka nic nie rysuje
+- Ważność: S4 · Zasięg: ekran postaci, mody
+- Opis: Weryfikacja ADR-0107 E3 (20.12): useBackKey w ModOverlay działa także wtedy, gdy nakładka zwraca null, więc może zjadać B przeznaczone dla ekranu.
+- Status: naprawione (20.12, 1973 scalony); wcześniej: w PR #1973 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: ui
+
+### G-1834 Po zamknięciu arkusza fokus spada na body, A nic nie robi do pierwszej strzałki
+- Ważność: S4 · Zasięg: ekwipunek, sklep (arkusze)
+- Opis: Weryfikacja ADR-0107 E3 (20.12): po zamknięciu arkusza B fokus wraca na body zamiast na element, który arkusz otworzył; pad A nie działa, dopóki strzałka nie przeniesie fokusu.
+- Status: naprawione (20.12, 1973 scalony); wcześniej: w PR #1973 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: ui
+
+### G-1848 Brak testu drogi cichej do skrytki Hebi przy blokadzie (okna omiatania stożkiem)
+- Ważność: S4 · Zasięg: zlecenie skrytki Hebi
+- Opis: Weryfikacja ADR-0110 2c (v-0110-2c.md): przy blokadzie strażnicy omiatają stożkiem, a droga ma tylko okna do wyczekania; test sprawdza wariant bez blokady. Po 5 s przy skrzyni wszyscy czterej strażnicy są zaalarmowani (flaga jeszcze nie spadła), z cechą paranoid strażnik 0 widzi graczkę. Nie regresja (na main 0/26), ale istnienie okien nie jest zmierzone.
+- Status: naprawione (20.12, 1972 scalony); wcześniej: w PR #1972; wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+- Weryfikator ADR-0110 3a (20.12): po 3a czujka blokady south_gate (147; −49) stoi na cichej drodze za plecami załogi; ten sam przypadek.
+
+### G-1846 Projektor kina na wózku stoi cały dzień ok. 1,5 m od grajka przed Centrum Kultury
+- Ważność: S4 · Zasięg: plac przed Centrum Kultury, dzień
+- Opis: Poboczne G-1830 (g1830-raport, zrzut po/dzien-tyl.png): projektor na wózku zostaje w siatce sceny przez cały dzień i stoi ok. 1,5 m od grajka z boku. Ta sama przyczyna co leżaki (siatka kina widoczna poza seansem), osobny element.
+- Status: naprawione (20.12, 1971 scalony); wcześniej: w PR #1971; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/engine
+
+### G-1832 Samotesty narzędzi wypieku aut w Pythonie nie biegną w CI
+- Ważność: S3 · Zasięg: tools/city_vehicle_*.py, samotesty
+- Opis: Samotesty narzędzi wypieku (city_vehicle_glass i pozostałe) biegną tylko ręcznie; warunek ADR-0131 3a „cały zakres szkła i nic poza nim” i podział po słupku B pilnuje tylko ręczny bieg. Znalezisko weryfikatora ADR-0131 3a (20.12). Luka całego systemu narzędzi.
+- Status: naprawione (20.12, 1968 scalony); wcześniej: w PR #1968; wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1847 Bramka czasu testów nie wyrównuje wolnego runnera EPYC 7763: testy powyżej ok. 50% limitu migają
+- Ważność: S3 · Zasięg: CI, Unit test time
+- Opis: G-1845 (g1845-raport): ten sam test trwał 15,8 s przed 6f i 15,7 s po nim na EPYC 7763; przy tempie shardu 1,10 dało 72% (zielono), przy 1,04 dało 75,5% (czerwono). EPYC 7763 jest ok. 1,6 raza wolniejszy od innych runnerów, a tempo shardu tego nie wyrównuje. Kandydat: police-patrol „its crew sees her … (G-1147)” ok. 7 s na CI.
+- Status: naprawione (20.12, 1969 scalony); wcześniej: w PR #1969; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: tools/test-time
+
+### G-1830 Leżaki kina stoją cały dzień na płycie sceny obok grajka i sztukmistrza
+- Ważność: S3 · Zasięg: plac przed Centrum Kultury
+- Opis: Widok renderer/ck-stage (ADR-0111 3a, gałąź feat/adr-0111-e3-plac) stawia cztery leżaki na stałe; poza seansem kina stoją na płycie sceny 1,4–2 m od grajka i sztukmistrza. Znalezisko weryfikatora ADR-0111 3a (20.12, zrzuty w scratchpadzie v-plac-zrzuty/).
+- Status: naprawione (20.12, 1965 scalony); wcześniej: w PR #1965; wcześniej: w PR (20.12); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1845 Test police-patrol „keeps its gap behind a patrol” ponad 75% limitu czasu po etapie 6f
+- Ważność: S2 · Zasięg: CI, każdy PR i main
+- Opis: Bramka Unit test time czerwona na main po #1960 (9593b37b: 15,1 s w tempie maina, 75% limitu 20 s) i na #1961 (15,6 s, 78%). Przed 6f test nie trafiał do raportu (poniżej progu). Lokalnie pojedynczy test 4,2–4,3 s przed i po 6f, więc przyrost widać tylko na CI. Do zrobienia: profil (ADR-0083), koszt podjazdu PIT 6f (laneBeside, stripTaken, otherWayBeside co krok) w scenie patrolu, bez podnoszenia limitu i bez wyjątku bez powodu.
+- Status: naprawione (20.12, 1966 scalony); wcześniej: w PR #1966; wcześniej: w PR (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1840 Partia E2E (1) na granicy limitu 25 min zadania
+- Ważność: S3 · Zasięg: CI, każdy PR
+- Opis: Partia 1 E2E (npr-perf 16 testów + touch + ui-scale) trwa ok. 24 min na wolniejszym runnerze i jest anulowana przy sprzątaniu mimo 21/21 zielonych (#1954, #1957 20.12). Pozostałe partie kończą się wcześniej. Do zrobienia: przenieść część specyfikacji (touch, ui-scale) do lżejszych partii albo ważyć podział czasem, bez podnoszenia limitu.
+- Status: naprawione (20.12, 1962 scalony); wcześniej: w PR #1962; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: .github, e2e
+
+### G-1419 collideTraffic liczy uderzenie tylko z prędkości auta graczki
+- Ważność: S4 · Zasięg: kolizje aut, VehicleHit, takeHit
+- Opis: Przy ścianie collideTraffic, VehicleHit i takeHit liczą siłę uderzenia bez ruchu auta ruchu ulicznego (brak prędkości względnej). Autor ADR-0116 8c2, 17.12.
+- Status: naprawione (20.12, #1887 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: zderzenie czołowe z jadącym autem silniejsze niż z autem stojącym
+- 20.12: naprawione przez ADR-0130 etap 2 (#1887): collideTraffic liczy prędkość względną; test vehicle-traffic-crash (czołowe 50 + 50 km/h jak ściana przy 50) i crash-acceptance (stojące przy 50 km/h ok. 0,074 wraku na uderzenie).
+
+### G-1790 Próg stopu aut ruchu liczony w sekundach klatki, nie w czasie auta
+- Ważność: S4 · Zasięg: auta ruchu przy skanerze, overdrive i doganianiu rozkładu
+- Opis: tail-lights.ts liczy opóźnienie hamowania (BRAKE_DECEL 1 m/s²) na sekundach klatki. Przy spowolnieniu 0,6 stop zapala dopiero hamowanie ponad ok. 1,67 m/s² czasu auta, przy overdrive 0,3 ponad ok. 3,3 m/s² (żaden z 12 epizodów w sondzie nie ginie, stop świeci krócej: 398 i 281 klatek wobec 560). Przy doganianiu 1,3 stop zapala się już od 0,77 m/s² i trzyma do 0,38 m/s²: 930 dodatkowych klatek przy łagodnym odpuszczaniu (mediana 0,59 m/s²). Naprawa: dzielić zmianę ownSpeed przez dt czasu auta (skala świata × HURRY). Znalazł weryfikator G-1773 (sonda 40 s, $S/v-g1773-*.log).
+- Status: naprawione (20.12, 1942 scalony); wcześniej: w PR (#1942, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, worktree-agent-adee5b8877a1ca5d8 894fac0d, do weryfikacji); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: engine
+
+### G-1831 Testy skanu glitchy i bank-between ponad 75% limitu czasu na wolnym shardzie
+- Ważność: S2 · Zasięg: CI, bramka Unit test time; blokuje PR-y niezwiązane ze skanem
+- Opis: PR #1942 (tylko engine/tail-lights) dwa razy czerwony na Unit test time (run 50641064003, próby 1 i 2): glitch-scan.test.ts walker-on-car-lane 15,9-17,6 s w tempie main (80-88% z 20 s), prop-in-cornice 76%, vehicle-closeup-off-body 75%, vehicle-skin-remnant 77%, sim bank-between.test.ts 79%. Testy nie zależą od zmiany PR-a; potrzebny profil i skrócenie (ADR-0083), nie wyższy limit ani wyjątek bez powodu.
+- Status: naprawione (20.12, 1957 scalony); wcześniej: w PR #1957; wcześniej: potwierdzone
+- Pakiet właściciela: tools
+
+### G-1827 Zderzenia radiowozów daleko od graczki grają dźwięk uderzenia
+- Ważność: S3 · Zasięg: dźwięk
+- Opis: Listener VehicleHit w packages/app/src/presenters/world.ts nie filtruje zdarzeń bez jej auta; zderzenie dwóch radiowozów poza zasięgiem słychać jak jej uderzenie. Znalezisko weryfikatora PIT (20.12).
+- Status: naprawione (20.12, 1959 scalony); wcześniej: w PR #1959; wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1657 Test „takes turns at crossings” (seed 4, 10) przechodzi bez yieldAtCrossing i giveWayToBody
+- Ważność: S3 · Zasięg: testy ruchu, packages/sim/test/traffic.test.ts
+- Opis: Fixer G-1651 19.12: po wyłączeniu yieldAtCrossing i giveWayToBody test crossings by the market dla seed 4 i 10 nadal przechodzi, więc reguły ustępowania na skrzyżowaniu nie mają testu, który je chroni.
+- Status: naprawione (20.12, 1958 scalony); wcześniej: w PR #1958; wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-1824 Czarna plansza nad ulicą przy Kapucyńskiej: ekran albo reklama bez obrazu
+- Ważność: S3 · Zasięg: duża plansza na linkach nad ulicą przy Lody na Bosaka, widoczna z daleka w dzień
+- Opis: Zgłoszenie użytkownika 20.12 ze zrzutem z telefonu (dzień 2, 16:00, okolice Kapucyńskiej, minimapa: Kapucyńska): wielka plansza zawieszona nad ulicą jest jednolicie czarna z kilkoma białymi kreskami zamiast obrazu. Hipoteza użytkownika: źle wypalona plansza neonów albo atlasu ekranów (ADR-0051 reklamy, ADR-0058 etap 5 szyldy i ekrany z atlasu). Zrzut: scratchpad orkiestratora zgloszenia/czarna-plansza-kapucynska.jpg.
+- Status: naprawione (20.12, 1956 scalony); wcześniej: w PR #1956; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine (mapcity)
+
+### G-1668 Neony gry KLINIKA i KARAOKE przecięte gzymsem fasady
+- Ważność: S3 · Zasięg: 2 neony gry: klinika (gzyms kordonowy w67499277 na froncie lokalu, 3,21–3,35 m), KARAOKE (gzyms w66309787, 4,49–4,59 m)
+- Opis: Kontrola sign-in-cornice (G-191, 19.12): płyta neonu wchodzi w bryłę pasa gzymsu, który mapcity rysuje do 0,42 m poza obrysem; widać ucięty róg napisu jak SAKE przed G-160.
+- Status: naprawione (20.12, 1956 scalony); wcześniej: w PR #1956; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine (mapcity)
+- Klucze skanu: sign-in-cornice krakowskie-2-0 319,-73; sign-in-cornice stare-miasto-0-1 554,-34
+
+### G-1822 rej.py g-new liczy numer tylko z rejestru bieżącej gałęzi, nie z gałęzi otwartych PR-ów
+- Ważność: S3 · Zasięg: każdy nowy glitch, gdy inna sesja albo PR dopisuje wpisy
+- Opis: next_number bierze najwyższy G z docs/glitches.md i archiwum w bieżącym katalogu. 20.12 dało to dwa zdublowane numery: G-1544 w #1944 (inna sesja) i G-1817 w rejestrze orkiestratora, nadany chwilę po tym, jak #1944 dostał G-1817 (poprawione na G-1821). Kierunek: przy g-new i t-new uwzględnić też najwyższy numer z gałęzi origin/* (git grep po ### G-NNN), test z gałęzią z wyższym numerem; strażnik w after-merge albo round: ten sam numer w dwóch gałęziach.
+- Status: naprawione (20.12, 1950 scalony); wcześniej: w PR #1950; wcześniej: w naprawie (20.12, gałąź fix/g1822-numer-z-galezi gotowa, PR gdy zwolni się miejsce); wcześniej: zgłoszone
+- Pakiet właściciela: tools/rejestry
+
+### G-1543 Potrącenie pieszego, które robi z auta wrak, nie wysyła VehicleWrecked
+- Ważność: S4 · Zasięg: sim: strike.ts, auto gracza i ruch
+- Opis: packages/sim/src/world/vehicle/strike.ts ignoruje wynik takeHit: gdy potrącenie dobija auto do wraku, VehicleWrecked nie idzie (stan auta wrak, ale bez zdarzenia: dźwięk, HUD, wyrzucenie kierowcy). Błąd sprzed ADR-0130 E1, znaleziony przy nim. Poprawka razem z ujednoliceniem dzielnika pieszych z CRASH_SPEC (ADR-0130 §8).
+- Status: naprawione (20.12, 1944 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-455 Nokaut przy przechodniu, dobicie na oczach patrolu przed końcem telefonu: −3 zamiast −2
+- Status: naprawione (20.12, 1944 scalony); wcześniej: zgłoszone (7.11, weryfikator #355; także na main)
+- Ważność: S4 · Zasięg: kanał świadka nie wywołuje `dropBodyCalls`, więc telefon o napaści dolicza −1 po zgłoszonym zabójstwie; niespójne z zasadą jednego czynu (ADR-0070); przy okazji nieścisłe komentarze `WitnessCall.body` (`components/ai.ts:174`) i `Offence.body` (`context.ts:108`)
+- Pakiet właściciela: packages/sim (crime-system)
+
+### G-1816 Testy ruchu ponad 75% limitu czasu już na main (traffic.test.ts, traffic-bodies-shifted, traffic-wreck dwa pasy)
+- Ważność: S3 · Zasięg: CI, bramka Unit test time, testy ruchu sim
+- Opis: Pomiar przy ponowieniu ADR-0134 E3 (20.12): na main bez etapu traffic.test.ts (Tysiąclecia 0,93 limitu; skrzyżowania 0,76–0,83) i traffic-bodies-shifted (0,81) przekraczają regułę 75%; traffic-wreck dwa pasy na CI 9,6–17,0 s przy limicie 20 s (4 z 14 przebiegów ponad 15 s). To był rzeczywisty powód czerwieni main po #1926, nie sygnał kierunkowskazów (0,3–0,4% profilu). Limitów nie podnosimy: krótsze przypadki przy tym samym dowodzie.
+- Status: naprawione (20.12, 1949 scalony); wcześniej: w PR #1949 (20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, testy skrócone na gałęzi worktree-agent-a61b8566cce50cc08 z walk-areas, weryfikacja w toku); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 20.12: #1942 czerwony dwa razy na Unit test time przez idle-hands-model (G-1154), start-city (ADR-0115 B1) i police-chase seed 3 (15,0 s w tempie main, ponad 75%). Naprawa G-1816 obejmuje też te trzy; potem main do #1942.
+
+### G-1815 Patrol trafiony, potem leaveBeat: drugi strzał nie daje czynu assault
+- Ważność: S4 · Zasięg: ostrzał patrolu, który schodzi z rewiru
+- Opis: leaveBeat (packages/sim/src/systems/police-answer.ts:106) zdejmuje trafiony patrol poza jej wzrokiem i w tym samym kroku wprowadza go jako jednostkę w innym miejscu. keepShotCars (po G-1809) traktuje to jako to samo auto, więc drugi strzał nie daje czynu; komentarz w kodzie mówi „where it drove”. Tak samo na main. Do decyzji, czy to to samo pojawienie się auta. Znalazł weryfikator G-1809 (20.12).
+- Status: naprawione (20.12, 1948 scalony); wcześniej: w PR #1948 (20.12, weryfikator PRZYJĘTE); wcześniej: w PR (20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, test przypina decyzję, gałąź fix/g1789-g1815-patrol, weryfikacja w toku); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1789 rammedPolice liczy zderzenie po linii środków aut, nie po normalnej styku
+- Ważność: S4 · Zasięg: pościg, każde taranowanie patrolu
+- Opis: Weryfikacja G-1786 (sonda 46 scen, $S/v-g1786-out*.txt): (1) wjazd 30 km/h w bok tylnej połowy patrolu jadącego 40 km/h nie daje policeAssault (zbliżanie po linii środków 0,95–4,2 m/s, po normalnej 8,3 m/s), tak samo 50 na 60 km/h; (2) otarcie bokiem o stojący patrol (10°, 30 km/h, 1,45 m/s w bok) daje policeAssault i obławę poziomu 2. Było na main. Naprawa: rammedPolice bierze TrafficHit.own i speed (crashIsHers z ADR-0130 E6, PR #1932) po scaleniu #1932. Dolna strona progu zbliżania w police-ram.test.ts pokryta tylko przy 0,5×RAM_SPEED (mutacja ×0,6 przeżywa): przy naprawie test z obu stron.
+- Status: naprawione (20.12, 1948 scalony); wcześniej: w PR #1948 (20.12, weryfikator PRZYJĘTE); wcześniej: w PR (20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, gałąź fix/g1789-g1815-patrol, weryfikacja w toku); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: sim
+
+### G-1810 Cywilne auto rozbite na wrak serią uderzeń poniżej RAM_SPEED nie daje wandalizmu
+- Ważność: S4 · Zasięg: wandalizm aut ruchu
+- Opis: Odpowiednik G-1787 dla aut cywilnych: wandalizm auta ruchu liczy się tylko z uderzenia powyżej RAM_SPEED (4 m/s), a auto dostaje uszkodzenia od HIT_SPEED (2,5 m/s). Seria słabszych uderzeń rozbija auto bez czynu. Do oceny, czy to zamierzone. Znalazł weryfikator G-1787 (20.12).
+- Status: naprawione (20.12, 1943 scalony); wcześniej: w PR (#1943, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, razem z G-1809); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1809 rammedCars i shotCars liczą się po id: patrol wracający z rozkładu nie daje drugiego policeAssault
+- Ważność: S4 · Zasięg: pościg, patrol po powrocie z rozkładu
+- Opis: Ten sam rodzaj błędu co G-1788: zbiory rammedCars i shotCars trzymają id auta, a patrol wraca z rozkładu z tym samym id i cały. Taranowanie albo ostrzał takiego patrolu nie daje drugiego policeAssault. Znalazł autor poprawki G-1787/G-1788 (20.12). ADR-0130 „Ryzyka” opisuje stary klucz po id (Architekt).
+- Status: naprawione (20.12, 1943 scalony); wcześniej: w PR (#1943, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, worktree-agent-a5fe2e781805e7c7a 9cc68060, do weryfikacji); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 20.12: ADR-0130 linie 62 i 109 dalej opisują klucz po id dla aut ruchu; po #1941 do poprawy przez Architekta.
+- 20.12: do Architekta po scaleniu: ADR-0130 linie 18, 62, 81, 109 i ADR-0116 linie 626, 968 opisują klucz po id; reguła teraz: raz na pojawienie się auta.
+
+### G-1814 pnpm mutate --auto-progi dobiera za mało testów powiązanych (RAM_SPEED bez crash-deeds i police-ram-floor)
+- Ważność: S3 · Zasięg: tools/dowod, każda poprawka z progami
+- Opis: Przy G-1809 --auto-progi przepuścił mutacje RAM_SPEED ×0,5 i ×3, bo dobór testów powiązanych nie wziął crash-deeds.test.ts ani police-ram-floor.test.ts, które próg sprawdzają. Z ręcznym plikiem mutacji obie wersje padają. Fałszywa zieleń automatu progów: autor może uznać próg za niesprawdzony z jednej strony albo za sprawdzony, gdy nie jest.
+- Status: naprawione (20.12, 1945 scalony); wcześniej: w PR (#1945, 20.12, narzędzia, bez weryfikatora); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1509 Modele ON_SOLID z geometrią na ziemi poza bryłą pod brukiem
+- Ważność: S3 · Zasięg: myjnia, Rynek, Dolna Panny Marii, T1
+- Opis: Klasa G-1503: wpis ON_SOLID przepuszcza model po stopie bryły, a część geometrii leży na ziemi obok pod brukiem: rd-cw-gantry 30,5 cm, rd-cw-chem 23, rd-ry-table 10,5, rd-cw-machine 10, rd-dp-bar 8, rd-t1-cart 8. Znalezisko poboczne G-1503.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 fixer: ae6b7039 + 2f1c4fbd na worktree-agent-ac2ff0213eed054a2 (baza b97f43a3), hash bez zmian, gates core/sim/engine zielone, dowód i mutacje 8/8; czeka na weryfikatora.
+- 18.12 weryfikator PRZYJĘTE. Uwaga: wierzch bramownicy y 3,943, najniższe świetlówki rd-cw-tubes 3,950: 0,7 cm prześwitu (było ok. 25 cm), wyglądają jak oparte; do decyzji obniżenie bramownicy albo uniesienie świetlówek. Zrzutu myjni brak.
+
+### G-1507 Sztywny koc straganu wchodzi w ziemię na pochyłym Placu Zamkowym
+- Ważność: S4 · Zasięg: Plac Zamkowy, 6 straganów
+- Opis: Po podziale rd-pz-blanket (G-1503) koc leży na surfaceY swojego środka; na pochyłym placu najgłębszy punkt 0-5 cm, przy 6 straganach 10-16 cm, stragan (753,1; 189,0) na zboczu (teren +-45 cm) do 56 cm w ziemi. Znalezisko poboczne G-1503.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 G-1503 r2 (b97f43a3): koc nachylony do płaszczyzny bruku; stragan 6 (753,1; 189,0) stoi na skarpie zamkowej ok. 54 cm/m, bez koca; przesunięcie straganu zmienia rozstawienie mebli, potrzebny kurator.
+
+### G-1503 Koc straganu rd-pz-stall pod brukiem, ukryty wpisem ON_SOLID
+- Ważność: S3 · Zasięg: Plac Zamkowy, 21 straganów
+- Opis: Model rd-pz-stall ma ladę (bryła) i koc 1,6 x 1 m z towarem 1,25-2,25 m przed nią na ziemi (y 0..0,024). Sonda: bruk 0,3-28,6 cm nad wierzchem koca, w 15 z 21 ponad 4 cm. Wpis ON_SOLID plac-zamkowy/rd-pz-stall (margines 0,31) w scene-models-paving.test.ts uznaje scenę za czystą. Weryfikator G-1492.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12: r1 NIE PRZYJĘTE: płaski koc na surfaceY środka; 8 z 21 koców ponad 4 cm pod brukiem na spadku, stragan 6 (753,1; 189,0, spadek 36 cm/m) 55,7 cm (przed 48,0), stragan 18 12,5 cm; test sprawdza tylko środek. r2 razem z G-1507 w toku.
+- 18.12: r2 PRZYJĘTE (b97f43a3: koc nachylony do bruku, pole laid w core, ścinanie w rendererze). PR razem z G-1501 i G-1507 po scaleniu #1837 (gałąź worktree-agent-a65e7d12be838c587).
+
+### G-1501 Modele w halach W-3 do 11 cm pod rysowaną podłogą
+- Ważność: S3 · Zasięg: hale W-3
+- Opis: Modele w halach W-3 stoją na W3_Y, a silnik rysuje podłogę na W3_Y + FLOOR_TOP (11,2 cm), więc ich dół może być schowany w podłodze. Hale są wyłączone z testu scene-models-paving. Znalezisko poboczne G-1492.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12: PRZYJĘTE (c160ce0d, 4460ae89; gałąź worktree-agent-a65e7d12be838c587, baza #1837). Weryfikator: scene-models-paving liczy FLOOR_TOP sam zamiast importować W3_FLOOR_TOP (świadomie niezależne, dwie kopie liczby).
+
+### G-1799 Radiowóz nie wymija zaparkowanego radiowozu na swoim pasie
+- Ważność: S4 · Zasięg: lokalny
+- Opis: Sonda naprawiacza G-1778: radiowóz A z wezwaniem stoi za zaparkowanym radiowozem B innego wezwania na swoim pasie ponad 80 s, dopóki graczka patrzy. Rząd (G-1778) tylko to omija przez postój za B. Do sprawdzenia: wymijanie przeszkód przez radiowóz na wezwaniu.
+- Status: naprawione (20.12, 1939 scalony); wcześniej: w PR (#1939, 20.12); wcześniej: w naprawie; PRZYJĘTE r2 (20.12) na 3af2e856, czeka na PR; wcześniej: w naprawie; wcześniej: w naprawie; gotowe na gałęzi worktree-agent-a55582c21f93e1375, do weryfikacji (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+- 20.12: weryfikacja r1 NIE PRZYJĘTE (v-g1799-raport.md): passedBy aut bez limitu reach trzyma objazd do dalekiej jednostki; PASS_AFTER i okno z tyłu wayRoundFree bez testu z obu stron. Poprawka w toku.
+- 20.12: poprawka r2 277bc0c9..3af2e856 (sonda B na 160 m: 22,50 s aside 0 jak main; mutacje 30/30; bramki 7/7), do weryfikacji r2.
+
+### G-1785 Tabela ORTHO_WIDTHS nie zgadza się z pomiarem z lokalnego ortofoto (249 a 310 dróg)
+- Ważność: S4 · Zasięg: lokalny
+- Opis: tools/orto/test/widths.test.ts „measures the city the same twice” pada lokalnie przy ortofoto w cache: tabela szerokości różni się od zatwierdzonej (249 a 310 dróg). W CI pomijany (skipIf(!cachedImage())), więc rozjazd jest niewidoczny. Bez związku z G-1743. Znalazł naprawiacz G-1743.
+- Status: naprawione (20.12, 1935 scalony); wcześniej: w PR (#1935, 20.12); wcześniej: w naprawie (20.12, kurator PRZYJĘTE Z UWAGAMI: changelog i powody HELD z ID glitchy; PR przy < 5); wcześniej: w naprawie (20.12, fix/g1785-tabela-szerokosci 7a4c36f2, u kuratora); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: tools/orto
+
+### G-1788 Patrol z tym samym id po zniknięciu wraku daje drugie −5 przy ponownym rozbiciu
+- Ważność: S4 · Zasięg: lokalny
+- Opis: ADR-0130 E6: wrak znika poza wzrokiem, patrol wraca z rozkładu z tym samym id i cały; jego ponowne rozbicie daje drugie −5. Odwrotnie przy wandalizmie: cywilne auto z tym samym id nie daje drugiego czynu (ryzyko w ADR-0130). Zgłosił autor E6.
+- Status: naprawione (20.12, 1941 scalony); wcześniej: w PR (#1941, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, razem z G-1787; wandalizm aut ruchu liczony na pojawienie się auta, nie po id); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1787 Patrol rozbity na wrak samymi słabymi uderzeniami nie daje −5 u Tessen
+- Ważność: S4 · Zasięg: lokalny
+- Opis: ADR-0130 E6: police-car-wrecked liczy się tylko z uderzenia powyżej RAM_SPEED, które robi wrak; seria uderzeń poniżej 4 m/s rozbija patrol bez kary. Zgłosił autor E6.
+- Status: naprawione (20.12, 1941 scalony); wcześniej: w PR (#1941, 20.12, weryfikator PRZYJĘTE); wcześniej: w naprawie (20.12, fix/g1787-g1788-czyny-zderzen d86164d8, do weryfikacji); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1773 Stop świeci we wszystkich autach ruchu przy wejściu w skaner i na końcu doganiania rozkładu
+- Ważność: S3 · Zasięg: szeroki
+- Opis: Transform.speed aut ruchu to prędkość pozorna po spowolnieniu (traffic-system.ts:757-758, velocity liczone z dt*scale przez ctx.dt). Wejście w skaner albo spowolnienie umiejętnością daje skok prędkości do 0,6, koniec doganiania (HURRY 1,3) skok 1,3→1; lampy stopu (ADR-0134 E2, tail-lights.ts) świecą wtedy ok. 0,7 s. Naprawa w kontrakcie (prędkość własna obok pozornej), sprawa Architekta. Znalazł weryfikator ADR-0134 E2 r2.
+- Status: naprawione (20.12, 1934 scalony); wcześniej: w PR (#1934, 20.12); wcześniej: w naprawie (20.12, PRZYJĘTE r2 na fix/g1773-stop-predkosc-wlasna 78340683; PR przy < 5, po G-1786); wcześniej: w naprawie (20.12, r1 NIE PRZYJĘTE: brak testów progu STANDING z obu stron; autor dopisuje); wcześniej: w naprawie (20.12, a4e66759 na worktree agent-a8be6026870af8f30, weryfikacja); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: sim
+
+### G-1786 Patrol wjeżdżający w stojące auto graczki daje jej policeAssault
+- Ważność: S3 · Zasięg: lokalny
+- Opis: rammedPolice (police-ram.ts) liczy prędkość względną razem z prędkością patrolu, więc patrol 40 km/h w stojące auto graczki (jej prędkość 0) daje policeAssault, wbrew komentarzowi „a patrol driving into her is none”. Potwierdzone testem autora ADR-0130 E6; poprawka: jej własna prędkość wzdłuż normalnej (TrafficHit.own) powyżej RAM_SPEED, jak w crash-deeds.
+- Status: naprawione (20.12, #1933 scalony); wcześniej: w PR (#1933, 20.12); wcześniej: w naprawie (20.12, PRZYJĘTE na worktree agent-acc795549118a8e8a 56e7c7b4; PR przy < 5 otwartych, po #1932); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: sim
+
+### G-1750 Ściana i zaparkowane auto dotknięte w jednym kroku: całe uderzenie liczone jako zaparkowane
+- Ważność: S4 · Zasięg: sim, zderzenia auta z bryłami przy zaparkowanych (klin przy ścianie parkingu)
+- Opis: Weryfikator ADR-0130 E5: crashIntoParked (parked-crash.ts:24-43) przypisuje całe uderzenie z collideSolids zaparkowanemu, gdy okrąg nadwozia jest w 5 cm od jego obrysu, także gdy auto uderzyło jednocześnie w ścianę. Auto bierze wtedy ok. 1/4 uszkodzeń ściany (równe masy), zaparkowane dostaje fałszywy udział. Poprawka: zapamiętać vel przed collideSolids, prędkość uderzenia w zaparkowane = min(wall, prędkość zbliżania wzdłuż normalnej jego obrysu), reszta jak ściana. Po scaleniu ADR-0130 E5.
+- Status: naprawione (20.12, 1931 scalony); wcześniej: w PR (#1931, 20.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1783 Test car-seat-model drive przy samym limicie czasu na main
+- Ważność: S3 · Zasięg: szeroki
+- Opis: packages/engine/test/car-seat-model.test.ts, test drive: mediana na main 14,1 s, na AMD EPYC 7763 19,1 s, w PR #1923 na 8370C 20,2 s przy limicie 20 s (ponad 75% limitu już na main). Bramka limitów zatrzymuje PR-y bez związku z silnikiem (#1923). Do przyspieszenia, bez podnoszenia limitu. Znalazł naprawiacz G-1782.
+- Status: naprawione (20.12, 1930 scalony); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: engine
+
+### G-1743 Ubytek trawy przy dojeździe w232674460 po G-1724
+- Ważność: S4 · Zasięg: niecala-1-0 (22..30; 345..358), ok. 10 m²
+- Opis: Kurator przy przeglądzie G-1724: 39 komórek trawy na zieleni z ortofoto (pas przy ogrodzeniu obok dojazdu w232674460) przechodzi w goły teren; skan tego nie łapie (bare-on-cover +0). Propozycja kontroli skanu fill-removed-on-green (komórki wypełnienia na klasie green, które między bazą a przeliczeniem stają się gołym terenem; baza 39 próbek).
+- Status: naprawione (20.12, 1929 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1782 Bramka czasu testów jednostkowych porównuje czasy bez względu na model CPU runnera
+- Ważność: S3 · Zasięg: szeroki
+- Opis: PR #1923 (zmiana tylko engine): Unit test time padł, bo shardy trafiły na AMD EPYC 7763 (ok. 1,72× wolniej niż 9V45): suma +19%, kilkadziesiąt plików sim i tools +50..+124% wobec main 09e3a1e na szybszych runnerach. Ponowienie samego joba czasu czyta te same artefakty, więc nic nie zmienia. Poprawka: przeliczenie czasów przez współczynnik CPU z logu shardu (Unit shard N: … CPU, model) albo porównanie tylko z referencją na tym samym modelu.
+- Status: naprawione (20.12, 1927 scalony); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: tools
+
+### G-1776 Radiowóz na sygnale stoi 5–6 s za autem, które zjechało mu w prawo na miejscu parkowania
+- Ważność: S3 · Zasięg: lokalny
+- Opis: Seed 3 testu police-siren: pod koniec drogi do wezwania auto 3002784 zjeżdża w prawo (aside 2,8) i staje z v=0 na Grafa s≈196 m, dokładnie tam, gdzie radiowóz parkuje; radiowóz czeka za nim ok. 6 s. Respond kończy się 0,6 s przed końcem okna 26 s. Naprawa skraca seed 3 o ok. 25% (G-1771). Znalazł naprawiacz G-1771.
+- Status: naprawione (20.12, 1925 scalony); wcześniej: w naprawie (20.12); wcześniej: potwierdzone (20.12)
+- Pakiet właściciela: sim
+
+### G-1771 police-siren seed 3 przekracza 20 s na runnerze AMD EPYC 7763
+- Ważność: S3 · Zasięg: packages/sim/test/police-siren.test.ts (ADR-0116 5c), CI
+- Opis: Main 9227b387 i 1cf40392: test „the traffic ahead in its lane pulls over and lets it by … (seed 3)” pada limitem 20 s na 7763 (plik 48,8 s, shard 3); na szybszych runnerach przechodzi. Ten sam wolny runner co G-1764. Przyspieszyć test (bez podnoszenia limitu), np. krótsze okno symulacji albo wspólne przygotowanie mapy; dowód: czas lokalny i ≤75% limitu w tempie 7763 (1,72× 9V45).
+- Status: naprawione (20.12, 1925 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 20.12: naprawiacz przyspieszył plik police-siren z ok. 10,4 do 7 s (przemiatania ciał, droga radiowozu raz na krok), seed 3 o 10–20%, za mało do 75% limitu na 7763; dalej przez G-1776 w tej samej gałęzi.
+
+### G-1724 Dojazdy service=driveway na podwórzach cofają kostkę w pasie 5 m jak jezdnia
+- Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, podwórza w całym mieście; np. w1150789882, w1150789880, w1376120097 przy Sądzie Okręgowym
+- Opis: Agent G-1667: po wyłączeniu parkingów-placów z zarodków krawężnika dojazd service=driveway dalej jest jezdnią, więc kostka i trawniki podwórza ustępują w pasie 5 m, choć krawężnika ulicy tam nie ma. Razem z asfaltem bez reguły z ortofoto zostawia szew nawierzchni dziedzińca Sądu na x −200 (T-430; po wschodniej stronie ręczna poprawka corrections-zn.ts, G-627).
+- Status: naprawione (20.12, 1920 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 20.12: poprawka na gałęzi fix/g1724-dojazdy (e66312df, f8856d93, ed16b3b0, od gałęzi G-1667); 225 nowych kluczy przyjętych w trybie nocnym, zarejestrowane jako G-1734..G-1742.
+- 20.12 przegląd kuratora PRZYJĘTE (ed16b3b0): +13 900 komórek (ok. 3475 m²), kostka 94,5% na paving, trawa 96,6% na green/canopy; ubytek 64 komórki (16 m², w tym trawa przy w232674460, osobny glitch); zmienione meble generowane: kratka przy Królewskiej usunięta, słupek (475,4; −166,9) rozpadł się na dwa, warianty graffiti i drzwi w 1_-1 i 2_2.
+
+### G-1749 tools/e2e.sh używa podglądu vite ze starym dist bez ostrzeżenia
+- Ważność: S4 · Zasięg: tools/e2e.sh, playwright reuseExistingServer, lokalne e2e
+- Opis: Agent #1894: na porcie 4403 wisiał podgląd vite z dist sprzed kilku godzin; Playwright z reuseExistingServer go użył, więc lokalna migawka pochodziła ze starego kodu i różniła się od CI o 23%. e2e.sh nie buduje i nie porównuje czasu dist z HEAD. Do zrobienia: ostrzeżenie albo odmowa przy dist starszym niż HEAD/zmiany w src, albo budowa przed biegiem.
+- Status: naprawione (20.12, 1917 scalony); wcześniej: w PR #1917; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 20.12 poprawka 78263b94: e2e.sh kończy kodem 4, gdy dist starszy niż wejścia builda (tools/czekaj/src/dist.ts); uwaga: pnpm gates usuwa dist, więc e2e po bramkach wymaga pnpm build
+
+### G-1772 Zatoki postojowe otagowane jak parking-plac rysowane jako plac przy jezdni (16 obrysów)
+- Ważność: S4 · Zasięg: tools/osm-import (parkingi surface przy jezdni), 16 obrysów w 6 dzielnicach
+- Opis: Nowa kontrola skanu lot-hugs-carriageway (propozycja kuratora z przeglądu G-1667): obrys amenity=parking surface z ≥25% obwodu w 1,5 m od jezdni (lub na niej) to zatoka otagowana jak plac; gra rysuje ją jako plac zamiast pasa postojowego. 16 obrysów, m.in. w522499471, w227698440 (na jezdni Nadstawnej), w522482244 (69%). Do oceny kuratora: w174600668 (Plac Czechowicza) i w227679484 (Ciasna) przy ulicach service z jezdnią. w1261814243 (z bazy kuratora) nie łapie się: 21%, reszta boku przy deptaku Karmelickiej bez jezdni.
+- Status: naprawione (20.12, 1922 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: lot-hugs-carriageway chopina-0-0 -460,-160; lot-hugs-carriageway czechowka-1-2 350,720; lot-hugs-carriageway krakowskie-0-0 -80,-180; lot-hugs-carriageway krakowskie-0-0 10,-100; lot-hugs-carriageway krakowskie-0-1 0,110; lot-hugs-carriageway krakowskie-1-0 140,-130; lot-hugs-carriageway podzamcze-0-1 660,460; lot-hugs-carriageway podzamcze-0-1 620,550; lot-hugs-carriageway podzamcze-0-2 600,630; lot-hugs-carriageway podzamcze-0-2 550,670; lot-hugs-carriageway podzamcze-1-1 730,440; lot-hugs-carriageway podzamcze-1-1 800,470; lot-hugs-carriageway podzamcze-2-0 1030,220; lot-hugs-carriageway podzamcze-2-2 970,750; lot-hugs-carriageway stare-miasto-0-1 470,60; lot-hugs-carriageway stare-miasto-0-1 460,80
+
+### G-1744 test:related nie wybiera vehicle-traffic-struck przy zmianie traffic-system.ts
+- Ważność: S4 · Zasięg: tools/test-related, sim (testy ruchu)
+- Opis: Agent ADR-0130 E4: zmiana w packages/sim/src/systems/traffic-system.ts (nowy traffic-wrecks.ts); pierwszy bieg bramek nie wybrał vehicle-traffic-struck, spadek wyszedł dopiero w ręcznym biegu testów ruchu. Sprawdzić, czy reguła zdarzeń z G-1721 (#1913) to pokrywa (VehicleWrecked/VehicleHit), a jeśli nie, dlaczego (hub index.ts, głębokość 3, limit 40).
+- Status: naprawione (20.12, 1919 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 20.12 poprawka b871c00a+30f86582 (worktree agent-aa837d67a30434203): pomocnik jednego źródła wybiera testy zdarzeń tego źródła; PR po zwolnieniu limitu. Przyczyna w E4 także: gałąź sprzed #1913. Zostaje: pomocnik dwóch źródeł (traffic-body-stretches.ts)
+
+### G-1764 Main: Unit tests (2) przekracza 20 min, traffic-junction-drive 255 s → 379 s po #1909 i nie kończy się
+- Ważność: S2 · Zasięg: CI main (pełne testy z pokryciem, shard 2), packages/sim/test/traffic-junction-drive.test.ts
+- Opis: Main czerwony od b7852153: Unit tests (2) anulowany limitem 20 min w trzech biegach (b7852153, a80fcff3 próby 1 i 2); jedyny plik, który nie kończy się w anulowanym biegu, to traffic-junction-drive.test.ts. Czas pliku na main: 3bb4a8d7 254,6 s, 9227b387 (#1909 ADR-0130 E3, licznik uszkodzeń aut ruchu) 379,4 s (shard 2 wtedy 15,8 min, zielony). Od #1913 i #1914 pakiety bez zmian, więc albo spowolnienie E3 plus rozrzut runnera, albo zawieszenie. Do ustalenia przyczyna i naprawa bez podnoszenia limitów.
+- Status: naprawione (20.12, 1921 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 20.12 przyczyna: wolny runner AMD EPYC 7763 (1,72× wolniej niż 9V45), nie zawieszenie ani #1909; poprawka: piąty shard (gałąź ci/piaty-shard), decyzja nocna w decyzje.md
+
+### G-1723 e2e touch-layout „settings in the pause menu scroll” czasem nie doczekuje HUD-u w 20 s
+- Ważność: S4 · Zasięg: e2e/touch-layout.spec.ts:325 (telefon 844×390), CI
+- Opis: Main cfc62c9e (#1906, zmiana tylko w sim focusPrompt) czerwony w E2E (5): expect(getByTestId('hud')).toBeVisible() z limitem 20 s pada w obu próbach (1,2 i 1,0 min); następny main 0f0a7435 z tą samą zmianą zielony. Start gry na telefonie w CI czasem dłuższy niż 20 s oczekiwania na HUD. Do ustalenia: co trwa przy starcie (ładowanie kafli, SwiftShader), nie podnosić limitu bez przyczyny.
+- Status: naprawione (20.12, 1915 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1667 keepKerbs cofa wypełnienie dziedzińca Sądu Okręgowego w pasie 5 m od prywatnego parkingu
+- Ważność: S4 · Zasięg: tools/osm-import bare-kerbs.ts, cała mapa (ok. 1240 próbek bare-on-cover przy Sądzie)
+- Opis: Agent Lublina 19.12: landuse=commercial w1306444439 wypełniany, ale keepKerbs cofa wypełnienia w pasie 5 m od kawałka road (parking w1150789881), za którym leży goły asfalt, którego reguła nie kładzie; w pudełku 20×20 m wypełnienia 460 → 99 komórek. Możliwa poprawka: parkingi nie są zarodkami krawężnika (zmiana reguły w całym mieście).
+- Status: naprawione (20.12, 1912 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: tools/osm-import
+- 19.12 kurator #1881 (T-430): w obrysie w1306444439 po stronie Chopina 1446 m² gołego terenu, na ortofoto 2025-04 asfalt 987 m², kostka 212 m²; parking w1150789881 wypełniony w całości. Ten sam obszar w krakowskie-0-1 (x > −200) wypełniony placem, więc nawierzchnia urywa się na szwie x −200. Zasięg większy niż pudełko 20 × 20 m ze zgłoszenia.
+- 20.12: reguła parking-plac bez zarodka krawężnika (41a20602); dziedziniec na zachód od x −200: bare-on-cover 1367 → 714, pas 5 m przy parkingu 416 → 116; szew zostaje (asfalt, dojazdy driveway). Decyzja użytkownika: nowe klucze skanu przyjęte, do rejestru.
+- 20.12: poprawka na gałęzi worktree-agent-aaf1a61e5d1f2c0b5 (41a20602, 83ed67ce); 101 nowych kluczy skanu przyjętych i zarejestrowanych jako G-1725..G-1731.
+- 20.12 przegląd kuratora PRZYJĘTE (83ed67ce): zmieniają się tylko powierzchnie square i grass, krawężniki i jezdnie bez zmian; dodane komórki zgodne z ortofoto (kostka 99,1%, trawa 98,4%). Propozycja kuratora: kontrola skanu lot-hugs-carriageway (obrys amenity=parking surface z ≥25% obwodu w 1,5 m od jezdni, czyli zatoka otagowana jak plac; baza 20 obrysów, np. w1261814243, w522499471, w227698440). PR po zwolnieniu limitu 5 otwartych.
+
+### G-1684 Plama reflektora płaska na wysokości auta
+- Ważność: S4 · Zasięg: vehicle-headlight-plan.ts:197: plama na t.position.y + 0.04; na wzniesieniu chowa się pod jezdnią z ostrym cięciem, na spadku wisi nad nią, ucina się na wyższym krawężniku
+- Opis: Weryfikator #1894 (19.12), wniosek z geometrii, bez sondy. Druga uwaga S4: po wczytaniu zapisu nocą wszystkie auta mrugają naraz; dach daje ciemność 0 albo 1, więc pod krótką bramą światła mrugną i zgasną (histereza nie działa).
+- Status: naprawione (20.12, 1894 scalony); wcześniej: w naprawie
+- Pakiet właściciela: packages/engine (renderer)
+- Poprawki b3f02eda i 43034132 w PR #1894: plama i snop wzdłuż spadku z heightAt (poza mostami), MIN_ON 3 s, auto nowe w widoku bez rozruchu. Czeka na ponowną weryfikację.
+
+### G-1683 Snop reflektora ucięty jezdnią daje twardy klin światła
+- Ważność: S3 · Zasięg: Każde auto ze snopem nocą (ADR-0134 etap 1, #1894): od ok. 3 m przed lampą dolna połowa stożka jest pod asfaltem, test głębokości tnie go ostrą linią do 18·k m (do ok. 25 m); to samo na ścianach i karoserii
+- Opis: Weryfikator #1894 (19.12), NIE PRZYJĘTE. vehicle-headlight-plan.ts:15-17, 197, vehicle-headlights.ts:53-59: facing gasi tylko brzegi widziane z boku. Zrzuty sondy: scratchpad/v-a134e1-shots (base-nobeam, top-all). Test przyjęcia: zrzut z góry bez ostrych krawędzi, nowa migawka noc-reflektory.
+- Status: naprawione (20.12, 1894 scalony); wcześniej: w naprawie
+- Pakiet właściciela: packages/engine (renderer)
+- Poprawka b3f02eda w PR #1894: spód stożka 2 cm nad jezdnią, snop wygasa ku jezdni (smoothstep 0,02–0,5 m). Czeka na ponowną weryfikację.
+- Ponowna weryfikacja 11c650d5: NIE PRZYJĘTE. Na przyczółku mostu gradeOf czyta teren bez pomostów (heightAt), punkt 12 m dalej wpada w dolinę: spadek do -0,3 na płaskim, plama pod pomostem, snop przecina pomost przy vOver 0,8–1,6 m (klin wraca), skok spadku -0,3→0 w jednym kroku. Autor poprawia: wysokość z pomostami, wygładzanie spadku, test przyczółka.
+- Runda 3 (7b3932d5): NIE PRZYJĘTE. roadUnder przyjmuje boczne próbki siatki 6×3 poza obrysem wąskiego pomostu (8,4–13,1 m w danych) przy aucie na pasie; klin wraca (550–2040 wierzchołków pod pomostem), narożnik plamy skacze 1,4–4 m. Autor: boki z Decks.surfaceAt albo odrzucanie bocznych, test z sondy weryfikatora.
+
+### G-1732 Test targu w npr-perf zależy od reszty sekund zegara po wait
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts (test targu, wait do 10:21)
+- Opis: Agent ADR-0134 E1 (#1894): między ekranem playing a zamrożeniem gra biegnie w czasie rzeczywistym, więc zegar zostaje kilka sekund po pełnej minucie, a wait przesuwa tylko o całe minuty. Test targu przechodzi, bo tłum nie jedzie po rozkładach, ale kadr zależy od tempa maszyny. Poprawka jak w #1894: s.jump({ clock: { seconds } }) po teleporcie.
+- Status: naprawione (20.12, 1914 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1733 selectRelated pada z ENOENT na pliku śledzonym, a usuniętym z drzewa
+- Ważność: S4 · Zasięg: tools/test-related (select.ts, lista z git ls-files)
+- Opis: Agent G-1721: selectRelated czyta całą listę z git ls-files i pada z ENOENT, gdy plik śledzony przez gita jest usunięty z drzewa roboczego (wyszło przy pnpm dowod z nowym plikiem w --files). Pliki nieobecne na dysku powinny być pomijane.
+- Status: naprawione (20.12, 1913 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1721 test:related nie wybiera police-ram, police-siren i vehicle-wall-crash przy zmianie vehicle-system i domain-events
+- Ważność: S4 · Zasięg: tools/gates test:related, sim
+- Opis: Weryfikator ADR-0130 E3: zmiana w packages/sim/src/systems/vehicle-system.ts i core domain-events.ts; test:related wybrał 45 plików bez tych trzech, które słuchają VehicleHit (police-ram filtruje other === patrolId). Puszczone ręcznie: zielone. Zapytać, jak test:related liczy zależności (import grafu vs zdarzenia przez bus).
+- Status: naprawione (20.12, 1913 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1699 pnpm dowod urywa przebieg vitest w kopii tymczasowej
+- Ważność: S4 · Zasięg: tools/dowod
+- Opis: Weryfikator G-1092: pnpm dowod packages/sim/test/m4-contracts.test.ts --files packages/sim/src/systems/interaction-system.ts --base origin/main kończy się ELIFECYCLE bez przyczyny; reports/dowod/head.log urywa się na RUN, kopie.log pusty (/tmp/seki-dowod-*). Dowód zrobiony ręcznie. Do sprawdzenia: brak node_modules w kopii albo pamięć.
+- Status: naprawione (20.12, 1911 scalony); wcześniej: odłożone (nie glitch: dowód zabity przez pkill innego agenta, 19.12); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- 19.12: przyczyna znaleziona, to nie usterka narzędzia: agent ADR-0130 E3 zrobił pkill -f tools/dowod w tym samym czasie i zabił proces nadrzędny dowodu weryfikatora G-1092 (raport agenta). Do zamknięcia jako nie-glitch; lekcja dla briefów: nie zabijać procesów po wzorcu, tylko własne PID-y.
+
+### G-1517 Modele scen wpuszczone w bruk poza G-1509 (sonda wszystkich scen)
+- Ważność: S4 · Zasięg: kilka scen
+- Opis: Sonda G-1509 (tolerancja -1 mm): rd-gr-litter 13,8 cm, rd-w3-ladder-board 8,5, rd-lit-skid 7,5, rd-bk-booth 6,6, rd-lit-wreck 6,3 pod brukiem; shop-dressing/rd-c-papers 46 i 120 cm prawdopodobnie fałszywy alarm (wnętrze). Do sprawdzenia testem z scene-models-paving (G-1509) rozszerzonym na wszystkie sceny.
+- Status: naprawione (20.12, 1903 scalony); wcześniej: w PR #1903; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 19.12 weryfikator #1903 NIE PRZYJĘTE: podłoga myjni rd-cw-bay wisi 6–12 cm nad wklęsłym brukiem (restingPlane podnosi płaszczyznę do najwyższego punktu), test nie ogranicza zawisu; budka Bramy róg 17,2 cm nad jezdnią. Runda 2 u autora (drapowanie podłogi, próg zawisu 3 cm).
+
+### G-1361 ADR-0067: liczby etapu 1 nieaktualne (47 wież i 88 mostów, nie 41 i 80)
+- Ważność: S4 · Zasięg: dokumentacja · Koszt: mały
+- Opis: W ADR-0067 liczby etapu 1 są nieaktualne: jest 47 wież i 88 mostów, a ADR podaje 41 i 80.
+- Status: naprawione (20.12, 1908 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: docs/adr (Architekt)
+- Test przyjęcia: ADR-0067 podaje 47 wież i 88 mostów
+- 19.12: #1881 (megabloki Chopiny) zmienia bliski rząd na 50 wież i 97 kładek; poprawić liczby w ADR-0067 po scaleniu #1881.
+- 19.12 kurator #1881: policzone w skyline-layout-data.ts na chopina-fix 2ce6b5c2: near 50 wież i 97 kładek (main 47 i 88), docks 14 i 28 bez zmian, ring 88 megabloków (main 82, ADR-0067 podaje 77). Kładek z ruchem 125 (97 + 28; ADR-0067 podaje 116). Najbliższa wieża near 264 m od chunka (ADR: ok. 270 m), zachodnie wieże (x −778..−865) poza prostokątem Chopina o 278 m i więcej. Poprawić w ADR-0067 wszystkie trzy liczby po scaleniu #1881.
+
+### G-1092 Po zabraniu skrzynki zlecenia może wrócić stary napis podpowiedzi
+- Ważność: S4 · Zasięg: zlecenia odzyskania i infiltracji
+- Opis: takeContractCrate (packages/sim/src/systems/interaction-system.ts) czyści focusId i wysyła InteractionFocusChanged z prompt null, ale zostawia session.focusPrompt. Po zamknięciu panelu showPrompt (app/controllers/compose.ts) kładzie z powrotem napis z session.focusPrompt, czyli już nieaktualny (zauważone przy G-1083, 3.12).
+- Status: naprawione (19.12, 1906 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim (systems)
+
+### G-1691 Rekwizyt w futrynie drzwi na kaflu Chopiny (w55896992)
+- Ważność: S3 · Zasięg: chopina-0-1
+- Opis: Pełny skan na chopina-fix po scaleniu main: nowy klucz prop-in-door-frame chopina-0-1 -406,2 (w55896992). Padał już w CI gałęzi przed scaleniem.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w PR #1881; wcześniej: w naprawie (#1881)
+- Pakiet właściciela: osm-import
+- Klucze skanu: prop-in-door-frame chopina-0-1 -406,2
+
+### G-1690 Radiowóz stojący 4 m przed wlotem Grafa w Turystyczną: drugi mija go o 0,95 m (police-chase seed 2)
+- Ważność: S2 · Zasięg: policja na mapie z Chopiną
+- Opis: Po scaleniu main do chopina-fix (#1881) test police-chase 'three cars at heat 3 (seed 2)' pada stale: worst 0,91 m przy wymaganym > 5. Radiowóz …004 czeka na Turystycznej (#95, 376 m), bo …005 przecina mu drogę (side 5), ale stoi 4 m przed miejscem, gdzie Grafa wpada w Turystyczną (380 m); …005 mija go z 9,6 m/s w odległości 0,95 m (tylko SIDE_ROOM). Przechodzi bez besideRoom (G-1597, #1880). Przyczyna: G-1597 wobec czasów dojazdu na mapie z Chopiną. Logi $S/1881m-*.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w PR #1881; wcześniej: w naprawie (#1881)
+- Pakiet właściciela: sim
+
+### G-1666 traffic-bodies-beside seed 11 pada na mapie z Chopiną
+- Ważność: S3 · Zasięg: ruch; blokuje #1881
+- Opis: Agent Lublina 19.12: nie zbadany.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w naprawie (#1881 chopina-fix b7a16966); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
+
+### G-1665 traffic.test:215: auto na pasie w861145536 (tylko street_side) stoi w poprzek zakrzywionej 3 Maja, kąt 0,11 > 0,1
+- Ważność: S4 · Zasięg: ruch, Krakowskie/3 Maja; blokuje #1881
+- Opis: Agent Lublina 19.12: pas w861145536 bez nazwy ulicy, najbliższa ulica gry 3 Maja 14 m dalej; test mierzy kąt w najbliższym punkcie 3 Maja, którą zakrzywiła poprawka G-1546; logika z main daje to samo.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w naprawie (#1881 chopina-fix 7e72e348); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
+
+### G-1664 police-pursuit czyta odstęp końców dróg dokładnie w 10. sekundzie, wynik zależy od chwili przeplanowania
+- Ważność: S4 · Zasięg: packages/sim/test police-pursuit; blokuje #1881 (17 m)
+- Opis: Agent Lublina 19.12: na mapie z Chopiną odstęp 17 m; test zależy od chwili przeplanowania, prawdopodobnie przez zmianę geometrii ulicy Grafa (G-1546/T-424), niepotwierdzone.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w naprawie (#1881 chopina-fix 7503678e); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
+
+### G-1663 police-chase seed 2 pada na mapie z Chopiną (odstęp 4,8 m; z kodem #1880 1,0 m)
+- Ważność: S3 · Zasięg: policja, pościg; blokuje #1881
+- Opis: Agent Lublina 19.12: police-chase seed 2 pada na tablicach Chopiny; kod z fix/g1597-melgiewska daje gorzej (1,0 m zamiast 4,8). Sondowane bez przeliczenia tablic.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w naprawie (#1881: 82132baa scalone do chopina-fix 15665f20); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
+
+### G-1662 police-over-tiles CALL_REACH: droga powrotna z wezwania wychodzi poza pierścień CALL_REACH po dołączeniu Chopiny
+- Ważność: S3 · Zasięg: policja, packages/sim zasięg wezwań; blokuje #1881
+- Opis: Agent Lublina 19.12: droga powrotna z wezwania na (1024; 320) czyta trasy Chopiny (Ogrodowa, zachodni koniec Krakowskiego Przedmieścia); elipsa drogi powrotnej wychodzi poza pierścień CALL_REACH, dotąd ukrywał to brzeg mapy. Pada także bez rewirów Chopiny.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w naprawie (#1881: fix/g1662-call-reach 487615ed scalone do chopina-fix 15665f20); wcześniej: potwierdzone
+- Pakiet właściciela: packages/sim
+- 19.12: weryfikator #1881 (2ce6b5c2) PRZYJĘTE Z UWAGAMI; G-1662 i G-1664 sprawdzone mutacją
+
+### G-1631 Trasa trolejbusu Krakowskie Przedmieście 0-0.3:bt kończy się na skrzyżowaniu z 3 Maja, nadwozie wchodzi w pas 3 Maja
+- Ważność: S3 · Zasięg: Krakowskie Przedmieście / 3 Maja (-108; -59), gałąź chopina-fix po scaleniu main
+- Opis: Scalenie main do chopina-fix (0b2dc53e): trasa krakowskie-0-0.3:bt (388,7 m, tylko z Chopiną) kończy się na x -111,94 bez kontynuacji; niewidziany trolejbus jedzie do końca i znika dopiero tam, nadwozie wchodzi w pas 3 Maja. Seed 3, t 12,08 s: zderzenie z autem 3 Maja>Kołłątaja (trasa wydłużona przez Niecałą 441 → 464 m). Padają traffic-bodies-bend (Karłowicza seed 3) i traffic-junction-drive (Peowiaków seed 3, 3 Maja tuzin). Błąd był na gałęzi, ujawnił go inny rozkład pojazdów; 4 warianty logiki ruchu dają te same porażki, przyczyna w tablicach. Pokrewne G-1614 (koniec trasy trolejbusu w środku mapy). Blokuje PR Chopiny.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w PR #1881; wcześniej: w naprawie (PRZYJĘTE Z UWAGAMI 19.12; chopina-fix 9a509331 + poprawka uwag; PR przy <8); wcześniej: w naprawie (chopina-fix 74220c98, 9a509331; weryfikacja); wcześniej: potwierdzone
+- Pakiet właściciela: tools (osm-import)
+- Weryfikacja: dowód OK, tylko pasy krakowskie-0-0.3 ft/bt zmienione, determinizm OK. Przy scaleniu z fix/g1597-melgiewska konflikt w traffic-net.ts (lineAlong vs trolleyLine w gałęzi jednokierunkowej) i w tablicach: rozwiązanie trolleyLine(offsetLine(...)) i osm:props, sprawdzone próbnie 22/22.
+- Uwagi weryfikatora poprawione na chopina-fix 8cc5e7c7 (komentarz o tagach OSM, test początków pasów co 1 m po nadwoziu); bramki zielone.
+- Przy G-1633: na liście scalenia klucz lane-dead-end niecala-0-0 (-94,230) przy 3 Maja; do sprawdzenia, czy to ten sam przesunięty klucz co 9a509331.
+
+### G-1605 Chopina 6: trawniki z ortofoto przy zachodniej ścianie leżą jako chodnik
+- Ważność: S4 · Zasięg: Chopina 6, dziedziniec (x -368..-361, z -184..-241), T-428
+- Opis: Po G-1591 (ISLAND_MAX 420) wysepka idzie w całości chodnikiem; dwa trawniki ok. 122 m² (z -184..-199 i -218..-241) wyraźne na nalocie 2025-04 (w r3 79% zieleni) giną. Poprawka trwalsza niż próg: islands() kładzie wysepkę w całości i dokłada trawę na płatach zieleni z nakładki. Proponowana kontrola skanu island-green-paved (płat zieleni >= 4 m² pod chodnikiem wysepki; baza 1 miejsce). Zgłoszenie kuratora 18.12, scratchpad topo-chopina-r4-raport.md.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w PR #1881; wcześniej: w naprawie (gotowe na chopina-fix 125891c8..9368395f; przegląd kuratora); wcześniej: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+- Naprawa 19.12: streets/island-lawns.ts kładzie trawę na płatach zieleni z nakładki na wysepce chodnikowej (płat >= 4 m², szwy do 1 m, szer. >= 1 m, 3,3 m od jezdni). Chopina 6: 0 → 123,1 m²; w mieście 32 wysepki, ok. 750 m². Baza +4 klucze (landuse-bare/bare-on-cover -360,-240; sidewalk-gap -359,-176, sidewalk-width-jump -362,-175). Kontrola island-green-paved nie powstała (wymagałaby kopii logiki importera). Dowód, bramki 7/7, złoty hash bez zmian.
+- Kurator 19.12: PRZYJĘTE Z UWAGAMI (sam poprawił T-428, 1e2870b0). 41 płatów w 32 wysepkach, 769,5 m², 80-100% zieleni na ortofoto; brak kolizji z przejściami, przystankami, wejściami; Podzamcze 5,8 m² placu → trawa przy wylocie ścieżki, łączność zachowana; klucze bazy zasadne (Karłowicza: pas 2,75 m przy krawężniku). chopina-fix gotowa do PR (G-1546, G-1544, G-1578, G-1591, G-1605).
+
+### G-1591 Chopina: goła ziemia zamiast kostki przed w67884896 po przeliczeniu G-1546
+- Ważność: S3 · Zasięg: Chopina, blok między ul. Chopina a w67884896 (x -381..-350, z -246..-150)
+- Opis: Po pierwszym pełnym przeliczeniu G-1546 (611a91d7/b0ea0e31) wypełnienie chodnikiem (405 m²) zastąpiła łata trawy i placu; trawa na zieleni z ortofoto (122 m²) jest poprawna, ale zostało 103 m² gołej ziemi tam, gdzie ortofoto pokazuje kostkę lub asfalt. Klucze: 4 bare-on-cover, 5 landuse-bare, 5 ground-strip-gap, 2 kerb-gap-bare. Przyczyna nieustalona. Do poprawy przed scaleniem gałęzi Chopiny (kurator chopina-fix 18.12, scratchpad topo-chopina-fix-raport.md). Proponowana kontrola skanu bare-in-fill (baza: Chopina 103 m²).
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w PR #1881; wcześniej: w naprawie (chopina-fix d106f114 PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix d106f114, ISLAND_MAX 400 -> 420; weryfikacja i kurator po wolnym slocie); wcześniej: potwierdzone
+- Pakiet właściciela: tools/osm-import
+- Runda 4 18.12, d106f114: dziedziniec Chopina 6 po G-1546 ma 413,7 m², ponad ISLAND_MAX 400 w graph-bands.ts islands(), więc trafił do reguły okrywy (asfalt jako goła ziemia). Próg 420 (w mieście między 400 a 420 m² tylko ta wysepka, następna 431 m²); chodnik 262,6 + 142,6 m² wraca, przepada 122 m² trawy z ortofoto. Uwaga: sztywny próg jest kruchy; trwalsza reguła: wysepka w całości, trawa tam, gdzie okrywa pokazuje zieleń.
+- Weryfikator r4 18.12: PRZYJĘTE. Zmienia się tylko kafel -2_-1, jeden rekwizyt, index.json; znika 14 kluczy gołej ziemi. Nowy klucz nie podany przez autora: sidewalk-gap chopina-0-0 -362,-175 (0,50 m bez chodnika w paśmie, zastępuje sidewalk-step). Baza skanu -2_-1: 24 nowe klucze (głównie G-1546) do decyzji przed PR. ISLAND_MAX 420 ma ok. 11 m² zapasu do następnej wysepki (431 m²); utrata 122 m² trawy zgodna z regułą (greenShare 0,30 < 0,5).
+- Kurator 18.12: PRZYJĘTE Z UWAGAMI; chodnik zgodny z ortofoto (kostka 55%, asfalt 27%), ale 122 m² trawy przy zachodniej ścianie znika: G-1605 / T-428.
+
+### G-1578 Dwa auta trasy Karłowicza f+b zderzają się przy zawracaniu
+- Ważność: S3 · Zasięg: Chopina, Karłowicza (-296; -195)
+- Opis: Bez przesunięcia pasów zderzenie w ziarnach 12, 15, 28, 31, 32, 38; stąd porażka traffic-bodies-shifted ziarno 28 również na bazie chopina-fix e0a610c3 (znalezione przy G-1546).
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w PR #1881; wcześniej: w naprawie (chopina-fix 6f1743dc PRZYJĘTE; PR po bazie skanu); wcześniej: w naprawie (chopina-fix 6f1743dc heldAtCrossing; weryfikacja po wolnym slocie); wcześniej: w naprawie (57b6e6c9 NIE PRZYJĘTE: zakleszczenie na Mełgiewskiej; runda 4 chopina-fix); wcześniej: w naprawie (chopina-fix 03cdd21d, 57b6e6c9; weryfikacja); wcześniej: w naprawie (18.12); wcześniej: potwierdzone (blokuje PR Chopiny, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 weryfikator: na chopina-fix traffic-bodies-shifted ziarno 28 pada (35/36), na origin/main 24/24 zielone. BLOKUJE PR Chopiny; fixer na chopina-fix po kuratorze.
+- Weryfikator 18.12 (57b6e6c9): NIE PRZYJĘTE. Zderzenia przy (-108; -150), ziarna 1-40: 11 -> 1 (ziarno 37 = G-1579); testy nie osłabione. Usunięty strażnik apart w traffic-system.ts:344 (giveWayToBody bez strażnika w gałęzi ruchu poprzecznego): goesFirst może przeczyć yieldAtCrossing drugiego auta i oba stoją. Mełgiewska/Andersa, ziarno 1, gracz (2401; 257): auta 3003266 i 3003299 czekają na 3002977 z trasy 93, ono czeka na nie; trasa 93 stoi 64-96 s; stanie 88,6 -> 217 (ze strażnikiem 91,1). Ruska/Lwowska stanie 1,8 -> 7,7. traffic-junction-drive sprawdza Mełgiewską tylko na ziarnach 3 i 7. Poprawka: przywrócić strażnika albo ustępować nadwoziu tylko temu, kogo reguła skrzyżowania i tak zatrzyma; test postoju Mełgiewska ziarno 1 drive(1, 2401, 282).stood <= ok. 120. Sondy: scratchpad v-g1578-*.
+- Runda 4 18.12, 6f1743dc: heldAtCrossing(o, self) czyta regułę skrzyżowania z pasa drugiego auta; nie ustępuje nadwoziu tego, kogo skrzyżowanie i tak zatrzymuje. Mełgiewska stanie ziarna 1-6: 88,0/49,1/214,1/13,3/50,8/5,2 (przed G-1578 88,6/48,9/214,1/15,2/47,9/4,4; 57b6e6c9 217/28,6/211,6/23,1/169,8/5,0). Ruska 1,8 jak baza. Zderzenia 1-40 przy (-108;-150): 3 (G-1589, G-1579), Karłowicza 0. Testy postoju Mełgiewska ziarna 1 i 5. Bramki 7/7 (scratchpad chopina-r4-gates), hash bez zmian.
+- Weryfikator r4 18.12: PRZYJĘTE. 10 skrzyżowań, ziarna 1-6: bez nowego zakleszczenia; Kowalska/Świętoduska/Furmańska zderzenia 18 -> 11; test postoju Mełgiewskiej z zapasem (88/51 wobec progu 120). Hash stoi.
+- Chopina r5 18.12: gałąź chopina-fix 546d5e36 (przywrócony wpis T-416), 9791a1e2 (topografia T-416 poprawione, T-428), 991c1bd0 (baza skanu kafli -2_-1 i -1_0 wg listy kuratora). Skan 0 nowych, bramki 7/7. Czeka na PR (limit 8 otwartych).
+
+### G-1544 Chopina: grunt odstaje od pasma schodów w745330762 o 0,089 m
+- Ważność: S4 · Zasięg: Chopina (surowy import), schody w745330762 w chopina-1-1
+- Opis: Test flight-ramps: w (-289,3; -3,0) grunt różni się od pasma biegu o 0,089 m przy progu 0,05 (7 stopni na 4,3 m). Gałąź lublin-chopina (surowy import 18.12), test nie luzowany.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w PR #1881; wcześniej: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Diagnoza 18.12: schody do Sądu Okręgowego, podest +1,6 m w węźle siatki 2,5 m, punkt 2,08 m od pasa dostaje +0,089 m z interpolacji. Kod obiecuje teren mapy od jednej komórki (2,5 m), test wymaga 2 m. Opcje: komórka 1,25 m pod schodami z rampą (map:przelicz) albo sprawdzenie danych przez kuratora. Czeka na decyzję.
+- 18.12 decyzja użytkownika (a): komórka 1,25 m pod schodami z rampą.
+- 18.12 b22cb911 STEPS_CELL 1,25 m (flightGrid z parametrem, laidWith); test flight-ramps padał 0,056; ground-cut stare-miasto-0-0 zmieniony 55fa529c. Weryfikator i kurator w toku.
+- 18.12 weryfikator PRZYJĘTE: ground-cut stare-miasto-0-0 dalej 0 cięć, zmiana skrótu uzasadniona; rekwizyty 1–4 cm zgodnie z terenem.
+- 18.12 kurator: stopnie na rampie, grunt obok schodów do NMT (odchyłka 0,80 → 0,11 m), zmiany terenu do 0,23 m przybliżają do NMT.
+
+### G-1546 Zderzenie w ruchu na 3 Maja / Żołnierzy Niepodległej po imporcie Chopiny (powrót G-075)
+- Ważność: S3 · Zasięg: skrzyżowanie 3 Maja / Żołnierzy Niepodległej (-105, 90)
+- Opis: Test traffic-junction-drive: 1 zderzenie w 1 z 12 ziaren, przy większym ruchu z zachodu po dołożeniu Chopiny; ten sam objaw co zamknięty G-075. Gałąź lublin-chopina.
+- Status: naprawione (19.12, 1881 scalony); wcześniej: w PR #1881; wcześniej: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Diagnoza 18.12: zderzenie nie przy 3 Maja, tylko dwa trolejbusy z naprzeciwka na Krakowskim (-246; -68): pasy 3,2 m od siebie, uskok osi 0,6 m na 6 m (przesunięcie z orto drogi w154962958 schodzi do zera na węźle wspólnym z niepomierzoną w300663416); goesFirst przy remisie oddaje pierwszeństwo po id, ustępujący staje ciałem na drodze. Ziarna 1–30: 11, 14 (-112; -59) i 29 (miejsce G-075, 3 zderzenia). Opcje: rampa bez uskoku w imporcie (map:przelicz) albo zmiana reguły pierwszeństwa (pomiar G-744, G-999, G-1081). Czeka na decyzję.
+- 18.12 decyzja użytkownika (a): rampa bez uskoku w imporcie (docs/decyzje.md).
+- 18.12 diagnoza poprawiona: w300663416 pomierzona, obie drogi -0,6 m BDOT10k, rampa 0,1 do węzła x -242 dawała V pasa (zgięcie 0,216 rad). Poprawka b0ea0e31 runOnEnds (średnie przesunięcie na styku dróg tej samej nazwy, 51 końców); test traffic-lane-run-on. Weryfikator i kurator w toku.
+- 18.12 weryfikator PRZYJĘTE (v1546-raport): 51 dróg/56 końców, wszystkie orthoPieces, koniec bitowo wspólny, skręt do 6,7°; ziaren z kolizją w przeglądzie shifted 1–40 tyle samo (9), Krakowskie x -242 czyste.
+- 18.12 kurator ZGODNE Z UWAGAMI (k1546-raport, T-424 w 2889cce0): Krakowskie x -242 oś prosta (0,94 → 0,34 m od BDOT), średni błąd 51 końców 0,58 → 0,48 m; REGRESJA T-424: runOnEnds obejmuje 3 drogi dopasowane do chodników, uskok osi Grafa 0,95 m, Podzamcze 0,5 m, Grafa 0,22 m. Poprawka (tylko orthoPieces) i G-1578 w toku na chopina-fix; proponowana kontrola skanu street-end-jog.
+- Sprostowanie kuratora 18.12: przegląd G-1546 podał scan:diff 0/0 błędnie; pełne przeliczenie 611a91d7/b0ea0e31 wnosi nowe klucze (G-1591, G-1592, reszta to przesunięcia do 12 m).
+- Skutek uboczny runOnEnds (611a91d7) w #1881: krawężnik Prusa odsunięty o ok. 0,4 m, znak Prusa 02 (n1088932038) wypadał poza SPOT_REACH 6 m. d102522c: SPOT_REACH 6,5 m, znak wraca 0,5 m od pozycji z main; test props-stop-signs 35/17 (dwa przystanki Chopiny: Krakowskie Przedmieście 02 i 04).
+
+### G-1648 Zderzenie na łuku Andersa (2369; 318) w ziarnie 4 na bazie #1880
+- Ważność: S3 · Zasięg: łuk Andersa przed Mełgiewską, nabrzeze (2369; 318)
+- Opis: Weryfikator G-1640 (sonda drive 60 s, ziarna 1–8): zderzenie brył w ziarnie 4 jest już na 6eea4c13 (#1880), także z G-1640. Dane: scratchpad v-g1640-sonda-base.txt.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- e5ebdf84 na fix/g1640-andersa: przyczyna na zjeździe z ronda Cybulskiego (2531; 263), tooLateFor czyta bryły każdego pojazdu spoza odcinka pasa; G-1597 suma 114,5 poj·s (limit 123); czeka na weryfikatora
+- weryfikator: PRZYJĘTE (e5ebdf84; rondo Cybulskiego postoje +5%, bez nowych długich)
+
+### G-1647 Najazd dwóch aut trasy Grafa > rondo > Mełgiewska przy (2378; 322) po tablicach G-1630
+- Ważność: S3 · Zasięg: łuk Andersa / Mełgiewska, nabrzeze (2378; 322)
+- Opis: Weryfikator G-1640/G-1630 (sonda drive, ziarno 8, t 54,4 s): auto najeżdża przy 0,93 m/s na stojące auto tej samej trasy. Na bazie 6eea4c13 nie ma; identyczne z samym G-1630 (bez G-1640), więc skutek zmiany tablic. Dane: scratchpad v-g1640-sonda-s8.txt.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: potwierdzone; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 6f2ba0e4 na fix/g1640-andersa: freeFor przy RESYNC sprawdza drogę hamowania do pojazdu z przodu; dowód 0/190/187 → 0; czeka na weryfikatora
+- weryfikator: PRZYJĘTE (6f2ba0e4)
+
+### G-1646 Strażnik bodiesMeet w standsForBody bez testu: mutacja „każdy stojący pojazd innego pasa” przeżywa testy ruchu
+- Ważność: S4 · Zasięg: packages/sim traffic-system.ts:283 (G-1458, G-1597, G-1640)
+- Opis: Weryfikator G-1640: zastąpienie standsForBody przez o.vehicle.v === 0 przeżywa 26 plików testów ruchu i hash; reguła onItsWay łapie stojący pojazd na drodze patrzącego, więc żaden test nie odróżnia warunku. Potrzebny test, w którym stojący pojazd innego pasa nie ustępuje patrzącemu.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 08b7f54f test w traffic-leader.test.ts; mutacja usuwająca samo bodiesMeet przeżywa (strażnik działa tylko przy niemal stykających się bryłach)
+- weryfikator: PRZYJĘTE Z UWAGAMI (08b7f54f); reszta strażnika osobnym wpisem
+
+### G-1640 Postój 16,5 s trolejbusu i auta na przejeździe Andersa przez Mełgiewską po G-1630
+- Ważność: S4 · Zasięg: Andersa x Mełgiewska (nabrzeze, x ok. 2368)
+- Opis: Z łatką G-1630 (scratchpad g1630-wip.patch: pas trolejbusu na wschód od wlotu Andersa) test G-1597 w ziarnie 3 daje najdłuższy postój 16,5 s przy progu 15: trolejbus na Andersa i auto z pasa :1 obok stoją razem ok. 16 s na przejeździe przez Mełgiewską na zachód, oba blocked 0, bez przystanków. Prawdopodobnie wzajemne ustępowanie jak G-1458. Blokuje G-1630.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Naprawione na fix/g1640-andersa 6dd81f31 (lookAhead pomija pojazd innego pasa, który stoi i ustępuje bryle patrzącego; test traffic-leader.test.ts, dowód pada/przechodzi); hash bez zmian; mutacja v===0 przeżywa (testy nie odróżniają warunku). Czeka na weryfikatora.
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI (dowód pada/przechodzi, hash 10/10, bez ścieżki do zderzenia; strażnik standsForBody bez testu = G-1646).
+
+### G-1630 Trolejbus na wschód startuje na krawędzi mapy na odcinku Mełgiewskiej bez przewodu
+- Ważność: S4 · Zasięg: Mełgiewska na zachód od Andersa (w849891711)
+- Opis: Weryfikacja G-1614: trasa Mełgiewska 0-0.0:t na wschód zaczyna się na krawędzi mapy na odcinku Mełgiewskiej bez trolley_wire w OSM (849891711, ok. 108 m przed Andersa), a jej własny trolejbus tam startuje. Lustro końcówki, którą G-1614 ucięło na zachodzie.
+- Status: naprawione (19.12, 1898 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+- Kurator G-1614 19.12: to samo co T-429 (na gałęzi fix/g1597-melgiewska 84123767): trasa nr 88 na wschód 108 m Mełgiewską w172992308/w849891711 bez przewodu, było już na main. Poprawka: pas trolejbusu na wschód od włączenia Andersa (s 108). Propozycja kontroli skanu: pas trolejbusu >30 m nad drogą OSM bez trolley_wire.
+- Łatka gotowa (scratchpad g1630-wip.patch), niezacommitowana: pogarsza test G-1597 (ziarno 3, 16,5 s > 15 s). Czeka na G-1640.
+- Wprowadzone na fix/g1640-andersa d1fa14e9 (łatka) po G-1640: G-1597 8 ziaren najdłuższy 4,5 s, suma 103,0 poj·s (było 6,9/123,2); trolejbusów 14. Czeka na weryfikatora.
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI (przebieg zgodny z trolley_wire w OSM: Andersa 233288741 > 384643917 > węzeł 302585044 > Mełgiewska; 14 trolejbusów, tras 7 → 6). Uwaga: przy tablicach G-1630 nowy najazd w ziarnie 8 = G-1647.
+
+### G-1526 Długi odcinek wody w dalekiej komórce znika razem z jej gruntem
+- Ważność: S3 · Zasięg: Bystrzyca, długie cieki przypisane do jednej komórki
+- Opis: Warunek d < lod.ground w packages/engine/src/renderer/cell-stream.ts:46 liczy odległość od granic komórki. Długi kawałek wody przypisany do dalekiej komórki, choć część leży blisko kamery, znika razem z jej gruntem. Po G-1522 jest Cell.waterBox z geometrii wody; mógłby zastąpić d także w tym warunku. Znalezione przy weryfikacji G-1522 (PR #1841).
+- Status: naprawione (19.12, 1899 scalony); wcześniej: w PR #1899 (strażnik testowy, decyzja użytkownika 19.12; poprawka niepotrzebna); wcześniej: później (19.12: nie odtwarza się na 74fc1f08, do zamknięcia albo strażnika); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- Sonda fixera 19.12 (74fc1f08): import przycina grunt do prostokąta chunka (clipRingToRect), woda wystaje z komórki najwyżej 74 m (Czechówka), znika najwcześniej 246 m na low; pod mgłą udział koloru wody do 5% (low, rig dzienny), na high/medium 0,0003. Propozycja: zamknąć albo S4 ze strażnikiem w water-fog-reach.test.ts (wystawanie < MAP_LOD.low.ground − waterReach(DAY_RIG)). Poprzedni commit acbd5a0c błędnie podaje status niepotwierdzone (odrzucony przez rej.py).
+- Użytkownik 19.12: strażnik testowy. PR #1899 (d1a59341): water-fog-reach.test.ts, udział koloru wody pod mgłą przy zgaśnięciu z gruntem komórki < 6% (dziś 5,2%, 74 m).
+
+### G-1609 scan:tiles na wybranych kaflach wywraca kontrakty bez Podwala
+- Ważność: S4 · Zasięg: narzędzie glitch-scan, skan części kafli
+- Opis: scan:tiles -2_-1 -1_0 wywraca 3 rodzaje contract-* błędem no chunk podwale-1-1 among the chunks given: CORE_DISTRICTS w tools/glitch-scan/src/scan-tiles.ts nie ma dzielnicy podwale. Z kaflami Podwala (3_-1, 4_-1, 3_0, 4_0) przechodzą, bez nowych kluczy. Znalezione przez chopina-fix r5.
+- Status: naprawione (19.12, 1902 scalony); wcześniej: w PR #1902; wcześniej: w naprawie (gotowe na gałęzi worktree-agent-a29fb7b2445738cdb 4e28b874; czeka na PR przy <8); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- Naprawa 19.12: contract-* tworzą Simulation nad WORLD_CHUNKS, a plan gruntu wskazuje chunk każdego pomostu (podwale-1-1 w 4_0, czechowka-0-1 w 0_1); PLANNED_CHUNKS z GROUND_PLAN_TABLE, loadTiles zawsze wczytuje ich kafle. Pełny skan 7025 → 7025 kluczy. Dowód, mutacje 4/4, bramki 7/7. Bez weryfikatora (narzędzie).
+
+### G-1687 Tabliczki numeru w cokole budynków na stoku (21 miejsc): pas cokołu rośnie z bazą budynku
+- Ważność: S4 · Zasięg: 21 kluczy prop-in-cornice: Stare Miasto 7, Podzamcze 6, Czechówka 5, Niecała 2, Krakowskie 1
+- Opis: Skan G-1672 etap 2 (cokół jako bryła, plinthBand jak w rendererze). Na stoku baza budynku leży 2–3 m nad stopą, a cokół sięga do bazy + 0,55 m, więc obejmuje tabliczkę house-plate wiszącą ok. 2,2 m nad ulicą (np. w66293199: stopa -3,30, baza -1,10, tabliczka -0,84..-0,60). Jedna przyczyna: wysokość tabliczki liczona od ulicy, a cokół od bazy (albo odwrotnie). Wyglądu w przeglądarce nie sprawdzono.
+- Status: naprawione (19.12, 1900 scalony); wcześniej: w PR #1900 (fałszywe trafienie skanu: tabliczka liczona modelem bliskim zamiast bakeDecal; gra poprawna); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine (renderer, facade), tools/osm-import
+- Klucze skanu: prop-in-cornice czechowka-0-0 299,232; prop-in-cornice czechowka-0-2 209,680; prop-in-cornice czechowka-0-2 248,734; prop-in-cornice czechowka-1-0 410,228; prop-in-cornice czechowka-1-1 456,507; prop-in-cornice krakowskie-1-0 45,-198; prop-in-cornice niecala-0-0 -190,336; prop-in-cornice niecala-1-0 93,353; prop-in-cornice podzamcze-0-1 527,489; prop-in-cornice podzamcze-0-2 692,622; prop-in-cornice podzamcze-1-2 855,623; prop-in-cornice podzamcze-1-2 790,732; prop-in-cornice podzamcze-1-2 828,735; prop-in-cornice podzamcze-1-2 843,739; prop-in-cornice stare-miasto-0-1 538,66; prop-in-cornice stare-miasto-1-1 669,77; prop-in-cornice stare-miasto-1-1 660,93; prop-in-cornice stare-miasto-1-1 662,96; prop-in-cornice stare-miasto-1-1 666,101; prop-in-cornice stare-miasto-1-1 680,118; prop-in-cornice stare-miasto-1-1 623,138
+- Na chopina-fix pełny skan znajduje prop-in-cornice chopina-1-0 -317,-223 (tabliczka domu w cokole w67884891). Sprawdzić po scaleniu #1900 (wysokość wg wariantu); jeśli zostanie, osobny glitch.
+
+### G-1689 Skan kerb-gap-bare przekracza limit 20 s na wolnym shardzie CI (20,4–20,6 s)
+- Ważność: S3 · Zasięg: CI Unit tests (1): #1870 i #1898 czerwone 19.12; na main 12,5 s; frontage-bare 15,6–16,0 s blisko limitu
+- Opis: glitch-scan.test.ts: 'finds no new place of kerb-gap-bare' padł na timeout 20 s w dwóch PR-ach (20381 ms i 20575 ms), na shardzie, na którym frontage-bare trwa 15,6–16 s. Na main ten sam test 12,5 s. Test powyżej 75% limitu na wolnym runnerze łamie regułę limitów; przyspieszyć kontrolę (indeks przestrzenny, wspólne liczenie z frontage-bare) bez podnoszenia limitu. Sprawdzić, czy wzrost z 12,5 s nie pochodzi z ostatnich zmian kafli.
+- Status: naprawione (19.12, 1901 scalony); wcześniej: w PR #1901; wcześniej: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+
+### G-1573 Brak kontroli skanu lod1-over-nmpt dla wysokości z LoD1
+- Ważność: S4 · Zasięg: skan glitchy, przyszłe importy
+- Opis: Po G-1560 wysokość domyślna bierze LoD1 bez progu, a height-vs-lod1 porównuje z LoD1; kurator proponuje kontrolę: budynek lod1, wierzch − rozpiętość NMT pod obrysem − NMPT p50 > 4 m, baza 1 (r5601275/1 VIVO, T-395).
+- Status: naprawione (19.12, 1870 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1572 Probostwo 19 o kondygnację wyżej niż sąsiedzi
+- Ważność: S4 · Zasięg: jeden budynek (Krakowskie, 431,9; 609,7)
+- Opis: Po G-1560 w227679344 bierze LoD1 18,7 m (6 kondygnacji) przy NMPT p50 17,0 m, a sąsiednie Probostwo 21 i 23 mają po 5; najpewniej 5 kondygnacji, nie sprawdzone w terenie (kurator, T-421).
+- Status: naprawione (19.12, 1870 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1571 scan:tiles z częściowym zbiorem kafli pada w kontrolach contract-* na brakującym chunku
+- Ważność: S4 · Zasięg: narzędzie skanu
+- Opis: pnpm scan:tiles dla kafli -1_-1 -1_0 0_1 1_-1 1_2 3_2 pada w 3 rodzajach contract-* z błędem 'the ground's plan: no chunk podwale-1-1 among the chunks given', bo plan gruntu potrzebuje chunka spoza podanych kafli; w pełnym zakresie przechodzi. Nie sprawdzono, czy tak samo na main. Znalezione przy G-1560.
+- Status: naprawione (19.12, 1870 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1560 Czwartek 20 w73833778 za niski o ok. 10 m
+- Ważność: S3 · Zasięg: Podzamcze, (976; 778), jeden budynek
+- Opis: Kontrola height-under-nmpt (G-1548, PR #1865): LoD1 20,1 m, NMPT p50 30,0 m, 91% oczek obrysu na 28–40 m (płaski dach), NMT płaski. Prawdopodobnie zły dobór obrysu LoD1. Przegląd kuratora 18.12.
+- Status: naprawione (19.12, 1870 scalony); wcześniej: w PR #1870; wcześniej: w naprawie (18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 poprawka 223d98bc+b39baca5 (worktree agent-aa4e0998df78a671b): próg LOD1_MAX_CHANGE tylko dla wysokości z building:levels; Czwartek 20 30,0 m (NMPT 30,0), 10 budynków w 6 kaflach bliżej NMPT. Bramki 7/7, dowód OK. Kurator w toku.
+- 18.12 kurator ZGODNE Z UWAGAMI (k1560-raport): 10 budynków potwierdza NMPT, Probostwo 19 +1,7 m (G-1572); props.json deterministycznie; T-421 (T-407 zajęty); kontrola lod1-over-nmpt jako G-1573.
+
+### G-1619 keptOnHunt zwraca true dla jednostki policji w stanie return
+- Ważność: S4 · Zasięg: sim/systems/ai, pościg policji
+- Opis: Funkcja keptOnHunt daje true także dla radiowozu wracającego (return), więc może utrzymywać go w obławie. Skutki niezbadane. Znalezione przy G-1588.
+- Status: naprawione (19.12, 1897 scalony); wcześniej: w naprawie (gotowe na gałęzi policji fix/g1530-g1531 502ee0dd; bez skutku w grze — 24 653 wywołań, 0 dla return; poprawka kontraktu z testem, bramki 7/7; bez osobnego weryfikatora); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi policji; g1619-gates); wcześniej: zgłoszone
+- Pakiet właściciela: sim (systems/ai)
+
+### G-1531 Strzały wrogów trafiają cywilów i strażników na linii ognia
+- Ważność: S3 · Zasięg: AI walki: strzelcy piesi i strzały z okna radiowozu
+- Opis: hitscan bierze każdą postać z ciałem i zdrowiem; w AI nie ma kontroli ognia bratobójczego. Sonda: postać w połowie odcinka okno–graczka dostała 27 punktów z 3 strzałów. Do decyzji: sprawdzać linię przed strzałem (clearShot bez postaci) albo przyjąć jako zamierzone. Znalezione przy weryfikacji 6c2.
+- Status: naprawione (19.12, 1897 scalony); wcześniej: w naprawie (fix/g1530-g1531 PRZYJĘTE, PR po scaleniu #1850); wcześniej: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: potwierdzone (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 decyzja użytkownika: Tessen nie strzela przez swoich i unika cywili, gangi bez kontroli (docs/decyzje.md). Naprawa po scaleniu #1850 (window-gunner).
+
+### G-1530 Strzał z okna radiowozu idzie przez bryłę własnego auta
+- Ważność: S3 · Zasięg: pościg Tessenu, strzały z okna (ADR-0116 6c2)
+- Opis: Pasażer strzela zawsze z prawego okna (window-gunner.ts), a graczka w pościgu bywa zwykle po lewej: w scenariuszu Grafu 4 z 4 smug przechodziło przez własny radiowóz. Poprawka: okno po stronie graczki (windowOf ze znakiem strony). Znalezione przy weryfikacji 6c2.
+- Status: naprawione (19.12, 1897 scalony); wcześniej: w naprawie (fix/g1530-g1531 PRZYJĘTE, PR po scaleniu #1850); wcześniej: w naprawie (fix/g1530-g1531 na #1850, weryfikacja); wcześniej: w naprawie (nad #1850, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 decyzja użytkownika (AskUserQuestion): zacząć przed scaleniem #1850, na jego gałęzi, osobny PR po scaleniu.
+
+### G-1675 Skan: kolor narysowany niezgodny z kolorem i materiałem z OSM (uogólnienie green-wall-plastered i brick-plastered)
+- Ważność: S4 · Zasięg: Wszystkie budynki i części z building:colour (38), roof:colour (23), building:material (6), roof:material (11) w data/osm; dziś kontrole tylko dla cegły w tynku (G-244) i zielonej miedzi w tynku (G-272, #1892), obie czytają wyłącznie frame.style.plaster
+- Opis: Decyzja użytkownika 19.12 (uogólnić strażnika). Jedna kontrola osm-colour-drawn: kolor podany w OSM (ściany, dach) porównany z kolorem, który gra rysuje na ścianach, strefach upper, dachu i hełmach z przepisów zabytków, odległością ΔE w CIELAB (próg do ustalenia z rozkładu, start 25); materiał daje rodzinę kolorów (brick czerwono-brązowa, roof_tiles czerwona lub brązowa, metal szara albo zielona patyna, stone); wartości nieczytelne (np. roof:colour=ciemny) jako osobny rodzaj. brick-plastered i green-wall-plastered zostają jako przypadki szczególne w teście. Kolejka: feature-builder po G-1672.
+- Status: naprawione (19.12, 1895 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools (glitch-scan)
+- cafe68ad: osm-colour-drawn i osm-colour-unreadable (CIEDE2000, progi 25 i 12); brick-plastered i green-wall-plastered jako przypadki szczególne. Klucze w G-1685 i G-1686. Poboczne: 49 elementów ma tagi, rysowanych 28 (z 18 sklepów #DBC6AF na Podwalu gra ma 3); docs/topografia.md wymienia stare nazwy kontroli.
+
+### G-1614 Trolejbus włącza się w trasę 89 kończącą się w środku mapy
+- Ważność: S4 · Zasięg: Mełgiewska, trasa 89 (po scaleniu #1843)
+- Opis: Trasa 89, w którą włącza się trolejbus, kończy się w środku mapy bez kontynuacji. Nie badane. Znalezione przy G-1597.
+- Status: naprawione (19.12, 1880 scalony); wcześniej: w naprawie (PRZYJĘTE, kurator PRZYJĘTE Z UWAGAMI; gałąź fix/g1597-melgiewska 84123767; PR przy <8); wcześniej: w PR (gałąź fix/g1597-melgiewska 97d3c330, weryfikacja); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi G-1597 fix/g1597-melgiewska; g1614-gates); wcześniej: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+- Weryfikacja 19.12: PRZYJĘTE Z UWAGAMI. U1 (ucięty pas liczy own z pełnej długości, trolejbusy 14→15, 4 pojazdy co 131 m) i U2 (opis commita) do poprawki w tej gałęzi (g1614b-gates).
+- U1 i U2 poprawione 042874af (trolejbusy 14 jak przed, G-1597 359→123 poj·s); czeka na kuratora topografii i PR.
+- Kurator topografii 19.12: PRZYJĘTE Z UWAGAMI (T-429 = G-1630). scan:diff 7948 → 7948, orto 0 m²; poza Nabrzeżem tylko numeracja tras. Po scaleniu main przeliczyć tablice tras.
+- Po scaleniu main (b98f8cfa, 19.12): trolejbusy 14, Nabrzeże 6. Skan lane-dead-end pada (+2 klucze Andersa przy włączeniu w Mełgiewską, -4), już przed scaleniem (84123767): do poprawy kontroli przed PR (decyzja nocna).
+
+### G-1597 Mełgiewska/Andersa: trasy 102-104 stoją ponad 100 s przy końcu pasa, korek rozlewa się na trasę 93
+- Ważność: S3 · Zasięg: Mełgiewska/Andersa (2389; 293)
+- Opis: Już na origin/main (baza chopina-fix 5455c6df): trasy 102, 103 i 104 stoją przy końcu pasa ponad 100 s w każdej wersji; w ziarnach 1 i 5 korek blokuje trasę 93. Ziarno 5 ze strażnikiem apart (03cdd21d): stanie 404 wobec 48 na bazie, mechanizm niezbadany. Zgłoszenie weryfikatora G-1578 18.12, sondy scratchpad v-g1578-melg-*.
+- Status: naprawione (19.12, 1880 scalony); wcześniej: w naprawie (gotowe na gałęzi fix/g1597-melgiewska 844dde38, weryfikator PRZYJĘTE 19.12; czeka na PR przy < 8 otwartych); wcześniej: w naprawie (glitch-fixer 19.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Runda 4 chopina-fix 18.12: Mełgiewska ziarno 3 stanie ok. 214 na każdej wersji, także przed G-1578.
+- Naprawa 19.12 (fix/g1597-melgiewska 844dde38): trzy przyczyny — koniec pasów Andersa bez kontynuacji (ontoLanes w traffic-merges.ts), wzajemne czekanie przy włączaniu (ustępujący przed bryłą nie zatrzymuje), drive() z opóźnieniem > RESYNC traktowane jak przed rozkładem. Postoje mediana 445 → 38 poj·s, najdłuższy 47 → 4 s. Test 32 s / 240 s; zmiana testu składu sieci tras do oceny. Weryfikator zlecony.
+- Weryfikator 19.12 PRZYJĘTE: dowód 14/14 (bez zmiany padają G-1597 i G-1458); sonda RESYNC 3 ziarna × 5 punktów: 3 Maja, Peowiaków/Kołłątaja, Krakowskie, Tysiąclecia identyczne co do bitu, Mełgiewska suma 150/38/124 → 40/36/105, zderzenia 0; złoty hash bez zmian. Uwaga: test składu sieci tras dla 3 tras z ontoLanes sprawdza tylko początek punktów — do zacieśnienia przy okazji.
+- weryfikator #1880: 87616c6e PRZYJĘTE, ce2469f5 PRZYJĘTE Z UWAGAMI (klincz G-1652), 753cf5cb PRZYJĘTE
+
+### G-250 Pojazdy z paczki CC-BY bez przednich świateł, koła `-lite` stopione, NaN w UV przy wypieku
+- Status: naprawione (19.12, 1891 scalony); wcześniej: w PR; wcześniej: w naprawie (glitch-fixer, fix/g250-swiatla-aut); wcześniej: zgłoszone (2.11, weryfikator ADR-0058 etap 4, PR #217)
+- Ważność: S4 · Zasięg: `veh-koziol` i `veh-dirty` nie mają roli `headlight` (nocą tylko neon i bursztyn); modele `-lite` SUV-a i śmieciarki mają po uproszczeniu stopione koła (telefon); `tools/city_vehicles.py:230` (`ear_clip`): zdegenerowany wielokąt w Bus.obj daje zerową normalną i NaN w UV (`RuntimeWarning`), wynik powtarzalny
+- Poprawka: rola `headlight` z przodu obu modeli; `-lite` z kołami jako osobnymi prostymi bryłami; pominięcie zdegenerowanych wielokątów w `ear_clip` z testem
+- Pakiet właściciela: tools (city_vehicles), packages/engine (vehicle-models)
+- 19.12: światła aut (reflektory z czujnikiem zmierzchu, stop, cofanie, kierunkowskazy) przeniesione do ADR-0134; G-250 zostaje przy roli headlight, kołach -lite i ear_clip
+- 19.12: PR #1891 (reflektory Kozła i sedana); części -lite i ear_clip nieaktualne (modele nielosowane od 19.11, ear_clip usunięty 4.12); weryfikator w toku
+- 19.12: weryfikator PRZYJĘTE Z UWAGAMI (#1891 3d09b630): dowód pada bez/przechodzi z, reflektory to lampy w 3 LOD, 22 inne węzły GLB bajt w bajt; uwaga: commit podaje 930 300 B, plik 930 328 B; części -lite i ear_clip nieaktualne (ear_clip nie ma w tools)
+
+### G-191 Gzymsy wystają poza obrys OSM i przycinają płaskie płyty znaków
+- Status: naprawione (19.12, 1889 scalony); wcześniej: w PR (#1889, PRZYJĘTE Z UWAGAMI); wcześniej: w naprawie (fix/g191-gzyms-szyld 779de828, e99730ea; klucze sign-in-cornice → G-1668, G-1669, G-1670; weryfikacja); wcześniej: w naprawie (glitch-fixer, fix/g191-gzyms-szyld); wcześniej: zgłoszone (1.11, autor G-160)
+- Ważność: S4 · Zasięg: gzymsy w mapcity sięgają poza obrys budynku z OSM; płaska płyta (neon, szyld) na ich wysokości wchodzi w gzyms (tak był ucięty róg SAKE przed runda 2 G-160); kontrole oparte na `inBuilding` i obrysie tego nie widzą, a przy lokalach (`ROOM_SITES`, wycięta kondygnacja) dają fałszywe trafienia
+- Poprawka: kontrola skanu „płyta znaku w bryle gzymsu” (geometria gzymsu z planu fasady); kontrole na obrysie uwzględniają fronty lokali
+- Pakiet właściciela: tools/glitch-scan, packages/engine (mapcity)
+
+### G-1551 Dodanie dzielnicy przestawia rekwizyty z reguł w całym mieście
+- Ważność: S3 · Zasięg: całe miasto: włazy, szafki, naklejki, słupki, kosze, drzwi, tabliczki
+- Opis: reach:equal po imporcie Chopiny: 83 różnice w rekwizytach stawianych regułami daleko od dzielnicy, m.in. znikają drzwi na Starym Mieście (744,6; −185,1) i dwa kosze, tabliczka ulicy w krakowskie-0-1 przeskakuje o 96 m. Tak samo przy Podzamczu 23.11. Generator reguł nie jest lokalny (zależy od globalnej kolejności/liczników). Gałąź lublin-chopina.
+- Status: naprawione (19.12, 1872 scalony); wcześniej: w PR #1872; wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 poprawka gotowa (worktree agent-a8e126e65cf1e7c21, 17b0e9fc+ac7d14b9): faza ze skrótu kawałka ulicy, odstęp ze spacing, bez limitów na miasto; jednorazowo: włazy 191→202, kratki 610 przestawionych, szafki 34→32. Zostają zależności z samej reguły: tabliczka na początku całej ulicy (przedłużenie ulicy ją przenosi, skok 96 m w krakowskie-0-1), wygląd latarni lit per droga OSM. Weryfikator w toku.
+- 18.12 weryfikator PRZYJĘTE (lokalność 0 różnic dla 5 dzielnic, dowód pada/przechodzi, limity bez wybuchu, cięcie BARRIER_CUTS płot 40 podzamcze-0-1 przez szafkę zamierzone). Regresje wyglądu do poprawy przed PR: pary włazów 3,3–5 m na stykach kawałków, kosze z kwiatami bez rytmu co druga latarnia; fixer w toku. Zostaje: chunki stykające się z nową dzielnicą zmieniają słupki, latarnie, drzewa z grup z punktami (osobne zjawisko).
+- 18.12 runda 2 (75e6ee92..c16cf898): włazy i kosze z kwiatami co najmniej 15 m, kosz naprzemiennie po stronach rzędu, ostatni punkt w kluczu tylko na rozwidleniach; sim 360b86b1: kosz odchodzi z latarnią zdjętą przez grę. Włazy 185 (0 par <15 m), kosze 85 (0). Ponowna weryfikacja w toku.
+- 18.12 weryfikator r2 PRZYJĘTE z uwagami (v1551b-raport): U1 lokalność w obrębie grupy kandydatów poniżej 15 m (Podzamcze ok. 59 m), U2 brak przypadku 10–15 m w teście, U3 PIECE_REACH bez BASKET_REACH, U4 scalić main. Poprawki U1–U4 w toku, potem kurator i PR.
+- 18.12 U1–U4 zrobione (5e4ffbce merge main, 8884d971 PIECE_REACH, bee05b8f test 14,2 m, d8be73eb opis); bramki 7/7, mutacje 15→14 padają. Kurator w toku, potem PR.
+- 18.12 sprostowanie: szafka z a90246df (890; 629,7) stała przy krawężniku obok pasa Słowikowskiego, nie za ślepym końcem (G-1570 nie odtwarza się; reguła szafek: G-1575).
+- 18.12 kurator ZGODNE Z UWAGAMI (k1551-raport, T-422, T-423 w 9f61a19c): miejsca czyste, scan:diff 7015→7015; regresja Podwale: kosz na 17 z 19 latarni (main 9), everySecond w rzędzie jednostronnym. Poprawka w toku w tym samym PR.
+- 18.12 Podwale poprawione (080cc0ee..176b9577): rząd jednostronny co druga latarnia, Podwale 9 koszy na 19 (main 9), łącznie 78; PR #1872.
+
+### G-272 Miedziane zwieńczenia wież (`building:colour=green`) rysowane miętowym tynkiem
+- Status: naprawione (19.12, nieaktualny: rozwiązany przez T-353 (#1030) i przepis nowy-ratusz; sprawdzone na main 9db7e5a2); wcześniej: w naprawie (glitch-fixer, fix/g272-miedz-wiez); wcześniej: zgłoszone (2.11, kurator, przegląd PR #237; T-143)
+- Ważność: S4 (rozpoznawalny punkt orientacyjny, widoczny z daleka, ale mały element) · Zasięg: 3 części: Wieża Trynitarska w618268118 (50–55 m) i w617763432 (55–60 m), wieża Ratusza w619138854 · Koszt: mały
+- Gdzie: Stare Miasto (591,3; −147,3), Krakowskie (415,0; −79,3)
+- Dowód: od #237 `mappedWall` (`packages/engine/src/renderer/mapcity/facade-style.ts`) zamienia nasycony kolor z mapy na pastel i bierze najbliższy tynk: `green` → #a9c2a8, z jasnymi tynkowymi gzymsami (`lighten`). W OSM te części mają też `roof:colour=green` i nie mają `building:material`; w rzeczywistości to blacha miedziana z patyną (wiedza ogólna, zdjęcia niepotwierdzone: Commons 429)
+- Przyczyna: reguła „kolor nasycony = pastelowy tynk” nie rozróżnia pokrycia metalowego na zwieńczeniu wieży
+- Poprawka: ściana części z zielonym `building:colour` i zielonym `roof:colour` (albo części wieży ponad dachem korpusu) w kolorze miedzi z patyną z `ROOFS_COPPER`, z gzymsami ciemniejszymi (jak cegła), nie z tynkowych; reszta `building:colour` bez zmian. Przegląd `topography-curator`
+- Pakiet właściciela: packages/engine (renderer/mapcity); ewentualnie tools/osm-import, gdyby materiał `metal`/`copper` miał przyjść z danych
+- Test przyjęcia: test engine: część z `colour` zielonym i dachem zielonym ma ścianę z palety miedzi; kontrola skanu `green-wall-plastered` 3 → 0
+- 19.12 fixer: na main nie występuje. Trynitarska: części building:part=no od T-353 (#1030), wieżę rysuje przepis landmarks/wieza-trynitarska.ts z SWATCH.patina; Ratusz w619138854: przepis nowy-ratusz, dolna kondygnacja piaskowa, upper patina (landmark-plan.ts:164), hełm miedziany. Robocza kontrola green-wall-plastered: 0 trafień (diff $S/g272-kontrola-skanu.patch, nie wdrożony). Słabość skanu: brick-plastered czyta frame.style.plaster, nie widzi stref upper zabytków.
+
+- 19.12: strażnik skanu `green-wall-plastered` (zielona miedź w tynku) w PR #1892, baseline pusty.
+### G-1656 ADR-0130 E2: po taranie auto graczki zostaje w styku z radiowozem, zapis i wczytanie się rozjeżdżają
+- Ważność: S3 · Zasięg: sim/pojazdy, zapis
+- Opis: police-ram 'saved and loaded just after the crew reported the ramming' pada na gałęzi ADR-0130 E2 (fe31ce06, aff5e0ed): odbicie względem radiowozu zostawia auto przy jego zderzaku, dalej w styku; ruch nie jest zapisywany (ADR-0050), więc po wczytaniu radiowozu nie ma i krok 1 daje inną prędkość (vel.z 7,73 vs 8,47). Na main auto odjeżdżało od radiowozu.
+- Status: naprawione (19.12, 1887 scalony); wcześniej: w naprawie (agent-a4dfb355cb2be156c 423d4d55: be6a5bbc, 223e2b95, d9adc45b, 423d4d55; weryfikacja); wcześniej: w naprawie
+- Pakiet właściciela: sim
+- 223e2b95: rozdzielenie brył (jedno uderzenie, rosnący odstęp), mutacje 6/6; police-ram pada w kroku 49 (przejęcie żywego radiowozu vs embody) → decyzja nocna: przejęcie jak embody
+- 19.12 fixer: radiowóz na czas odpowiada z punktu i prędkości rozkładu (Answer.due), jednostka dostaje ciało od razu; ON_TIME do police-patrol.ts; police-ram i police-takeover przechodzą, mutacje 4/4, 91 plików ruchu/policji 720 testów, gates 7/7, złoty hash bez zmian; skok przy przejęciu ≤3e-12 m w 64 przejęciach; dopisek w ADR-0116 etap 5a.
+- 19.12 weryfikator: PRZYJĘTE Z UWAGAMI (dowód odtworzony, 164 pliki 1324 testy zielone, asercja -0.75 uczciwa wg ADR-0130 pkt 8); uwagi: start z plan.speed bez dowodu równości z v radiowozu poza pomiarem autora; dopisać zakres G-1656 w ADR-0130 etap 2.
+
+### G-247 Skan i18n nie widzi tekstu w propsach, stałych i `toast`
+- Status: naprawione (19.12, 1888 scalony); wcześniej: w PR (#1888, 8829d579, ca6ff136; dowód 5/5, mutacje 10/10, baza bez zmian); wcześniej: zgłoszone (2.11, weryfikator G-243)
+- Ważność: S4 (luka w narzędziu) · Zasięg: `tools/i18n-scan` po #214 nie liczy literałów w propsach własnych komponentów (`<Button label="move">`), stałych i obiektach przekazanych do JSX (`{L}`, `{LABELS[k]}`), `.map` po tablicy literałów, `{"x" as string}`, `?:` w `${}` szablonu, `{["Open", x]}`, `toast("Saved")`; dziś w kodzie nic takiego nie ma (przegląd weryfikatora), ale reguła tego nie pilnuje
+- Poprawka: śledzić literały płynące do propsów i do znanych funkcji tekstu (toast, notify); testy dodatnie i ujemne
+- Pakiet właściciela: tools/i18n-scan
+
+### G-1651 Testy blisko 75% limitu czasu: traffic crossings by the market (seed 4, 10) i tiles-leave-session B3c8a
+- Ważność: S3 · Zasięg: QA, sim/traffic, app
+- Opis: Bramka Unit test time w #1870 (PR bez zmian w sim) dwa razy czerwona: traffic.test.ts 'takes turns at crossings by the market' seed 4 i 10: 15,0–15,3 s w tempie main (75–77% z 20 s); packages/app/test/tiles-leave-session.test.ts B3c8a 15,2 s (76%). Czas na granicy na samym main, więc pada losowo każdemu PR-owi. Według ADR-0083 profil, nie wyższy limit.
+- Status: naprawione (19.12, 1886 scalony); wcześniej: w PR (#1886, PRZYJĘTE Z UWAGAMI: zapas czasu w CI ok. 61–63%); wcześniej: w naprawie (fix/g1651-czas-testow f46bd4e5, 09b73267; weryfikacja); wcześniej: potwierdzone
+- Pakiet właściciela: sim
+- 19.12 fixer: traffic seed 4/10 −29%, sonda B3c8a −21% CPU i scenery:false −17%; jedno expect na listę par, pointOn bez atan2, sonda bez tłumu i ruchu, ink kompilowany raz; ślady aut i stateHash bit w bit z main, złoty hash bez zmian, gates 7/7.
+
+### G-1001 Wyspa grafu przy (952; 458) jako trawnik na kostce chodnika
+- Ważność: S4 · Zasięg: (950–953,8; 456,5–460), ok. 9 m², podzamcze-2-1
+- Opis: Okrągły kawałek grafu zmienił się z sidewalk na grass przy tym samym obrysie z jednym wierzchołkiem więcej (fix/e4-wyjatki-szerokosci, zmiana zdalna): reguła wysp grafu ma udział zieleni na samym progu. Na ortofoto PZGiK 2025-04 kostka w cieniu budynku, donice z krzewami od ok. 955; w OSM i rekwizytach bez drzewa. Poprawka: margines progu (np. grass od 60% zieleni) i rozstrzygnięcie remisu nawierzchnią sąsiada. Przegląd kuratora wdrożenia wyjątków po E4.
+- Status: naprawione (19.12, klucze zniknęły z bazy skanu main bez commitu z ID; audyt aktualności, użytkownik); wcześniej: zgłoszone
+- Pakiet właściciela: tools/osm-import (streets/graph-bands)
+- Klucze skanu: lawn-strip-on-paving podzamcze-2-1 950,450; lawn-strip-on-paving podzamcze-2-1 950,460
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-439 Goły teren na zachód od domu w69672561 przy Placu Czechowicza
+- Status: naprawione (19.12, klucze zniknęły z bazy skanu main bez commitu z ID; audyt aktualności, użytkownik); wcześniej: zgłoszone (7.11, naprawiacz G-436)
+- Ważność: S4 · Zasięg: x −5…−2, z −123…−125, ok. 23 punkty `landuse-bare`
+- Pakiet właściciela: tools/osm-import
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-438 Goły teren w podwórku-wcięciu domu w69672561 za Sądem na Placu Czechowicza
+- Status: naprawione (19.12, klucze zniknęły z bazy skanu main bez commitu z ID; audyt aktualności, użytkownik); wcześniej: zgłoszone (7.11, naprawiacz G-436)
+- Ważność: S4 · Zasięg: x 3–4, z −121, kilka punktów; tył budynku, liczone tylko przez bliskość ściany sądu
+- Pakiet właściciela: tools/osm-import
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-1115 Drony renderera liczą czas z zegara klatek, nie z zegara gry
+- Ważność: S4 · Zasięg: drony i patrole w powietrzu (engine), testy e2e z freeze i step
+- Opis: Drony liczą czas z czasu klatek (time += dt), także w grze zamrożonej przez freeze + step. W ok. 19 s testu dron przelatuje 200–270 m, więc to, czy wleci w kadr, zależy od szybkości maszyny (CI #1382: graphics-toggles back 62 vs on 60, siatka drones 0 → 1). Obejście w #1382: w grze krokowanej ręcznie drony trzymają czas jak w kadrze wzorcowym (reference || loading.stepped). Docelowo czas dronów (i innych animacji renderera liczonych z czasu klatki) z zegara gry, tak żeby pauza i spowolnienie gry działały też na nie. Do sprawdzenia: które jeszcze animacje engine biorą dt klatki zamiast czasu gry.
+- Status: naprawione (19.12, nieaktualny: reszta to G-254 zamknięty decyzją 18.11; audyt aktualności, użytkownik); wcześniej: częściowo naprawione w #1382 (drony stoją w grze krokowanej); zostaje czas z zegara gry; wcześniej: zgłoszone
+- Pakiet właściciela: engine
+- 5.12, #1382 (b7d0edc7) i weryfikacja r2: drony stoją, gdy `loop.paused` (kadr wzorcowy, `freeze` w e2e), gracz tej flagi nie ma. Błąd ±2 wywołań w graphics-toggles był na main w 5 z 33 pierwszych podejść E2E (1), schowany przez retry. Zostaje: czas dronów w chwili `freeze` zależy od ładowania; metro, tłum, auta, W-3 i parking Alchemii nadal liczą czas z klatki w grze krokowanej (możliwy ten sam błąd w budżetach innych scen).
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-484 `npr-perf` „Rynek” przekracza 90 s przy load ok. 17
+- Status: duplikat G-226 (19.12, audyt aktualności, użytkownik); wcześniej: zgłoszone (7.11, weryfikator #371)
+- Ważność: S4 · Zasięg: lokalnie strona padła przy `page.evaluate` w czasie strojenia miasta, powtórka przy load 16–19 zielona; CI zielone; nie podnosić limitu, najpierw ślad (ADR-0046)
+- Pakiet właściciela: e2e (QA)
+- 19.12 audyt aktualności, archiwum za zgodą użytkownika (szczegóły: audyt aktualności 19.12).
+
+### G-1370 Wczytanie zapisu z obudzonym strażnikiem alerted=true, search=0 daje alerted=false przy zachowanym lastKnown (do sprawdzenia)
+- Ważność: S3 · Zasięg: lokalny · Koszt: mały
+- Opis: Po wczytaniu zapisu ze strażnikiem alerted=true i search=0 wychodzi alerted=false przy zachowanym lastKnown. Do sprawdzenia, czy to zamierzone.
+- Status: duplikat G-1375 (19.12, audyt aktualności); wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim (ai), packages/persistence
+- Test przyjęcia: test: round-trip zapisu strażnika alerted=true, search=0
+- 19.12 audyt aktualności: ten sam objaw co G-1375 (strażnik po wczytaniu alerted=false), G-1375 potwierdzony 17.12.
+
+### G-1437 Strażnik dodany w scenie testowej nie trafia do zapisu
+- Ważność: S4 · Zasięg: sim/test takedown-scenes.patrol
+- Opis: Strażnik dodany przez takedown-scenes.patrol nie jest zapisywany, więc testy zapisu z tą sceną nie mogą porównać pełnego skrótu. Autor 8d1, 17.12.
+- Status: duplikat G-1407 (19.12, audyt aktualności); wcześniej: duplikat G-1407; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: scena z dodanym strażnikiem przechodzi zapis i wczytanie z tym samym skrótem
+- 19.12 audyt aktualności: duplikat G-1407.
+
+### G-1104 Czarna płyta i trójkąty w kabinie auta sportowego (veh-koziol-hi)
+- Ważność: S3 · Zasięg: każde przejęte auto sportowe, widok z fotela
+- Opis: Z fotela auta sportowego przy słupku A widać dużą czarną płytę, a w oknie drzwi czarne trójkąty (zrzut cyber-wnetrze-dzien z e2e/vehicle-shots.spec.ts). Przyczyna ustalona przy Porsche (PR #1347): solidDoor kopiuje całe drzwi 6 cm do środka razem z szybą. Porsche ma już drzwi wyłożone w pliku (door.lined) i silnik pomija dla niego solidDoor; veh-koziol potrzebuje tego samego, ale jego źródła nie ma w kontenerze.
+- Status: naprawione (19.12, 1864 scalony); wcześniej: zgłoszone; czeka na źródło veh-koziol (Kozioł GT; klucz do 9.12 veh-cyber, #1491)
+- Pakiet właściciela: engine (renderer/mapcity, pojazdy), tools (wypiek aut)
+- Test przyjęcia: packages/engine/test/vehicle-looks.test.ts: wzór testu „lines its own door” dla veh-koziol-hi
+- 4.12 (#1352): skan zbliżeń ma kontrolę vehicle-closeup-window; klucze veh-koziol-hi w bazie tools/glitch-scan/test/baseline/vehicle-closeup-window.txt. Poprawka usuwa je z bazy.
+- 18.12: ADR-0131 E1 w PR #1864 (kabina Kozła GT, sonda throughGlass); reszta aut w etapach 2–3.
+- 19.12 audyt aktualności: poprawka w #1864 (door.lined Kozła GT), test vehicle-koziol-cabin „lines its own door” na main; klucz delivery:veh-koziol-hi ma inną przyczynę, przeniesiony do G-1106.
+
+### G-1382 VIVO przycięte brzegiem Podwala traci część w Podzamczu i 2,7 m wysokości
+- Ważność: S2 · Zasięg: każdy budynek ze środkiem poza mapą leżący w dwóch dzielnicach
+- Opis: Po imporcie Podwala VIVO (r5601275) jest cięte brzegiem prostokąta Podwala: znika 1732 m² w Podzamczu (z 160–240), stopa spada z −23,7 do −26,4, dach 2,7 m za nisko (T-395). Poprawka: cięcie po sumie prostokątów dzielnic, stopa z LoD1/EGiB (building-edge.ts, buildings.ts). Proponowana kontrola skanu building-cut-loss (próg 20 m²). Kurator, przegląd Podwala 17.12.
+- Status: naprawione (19.12, 1809 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: Infra / Build (tools/osm-import)
+- Test przyjęcia: building-cut-loss 0 na gałęzi Podwala; VIVO w całości z dachem na wysokości sprzed importu
+- Klucze skanu: tree-in-structure podzamcze-2-0 1093,165; tree-in-structure podzamcze-2-0 1102,204
+- 19.12 audyt aktualności: poprawka w #1809 (1d2cc011); klucze tree-in-structure zniknęły z bazy main.
+
+### G-1643 Zbliżenie cyber: widok kierowcy na wprost zasłonięty ciemną płaszczyzną od deski w górę
+- Ważność: S3 · Zasięg: veh-cyber-hi, widok kierowcy
+- Opis: Weryfikator G-1636 (vehicle-shots, Chrome): od G-1627 prawie cały kadr kierowcy na wprost zasłania ciemna płaszczyzna od deski do góry; zrzut przed G-1636 cały czarny, zrzut G-1624-po był czysty. Wygląda na brak przedniej szyby na wysokości oczu (jak G-1636 z boku). Sonda okna sprawdza tylko bok (az 10–170°). Zrzuty: scratchpad v-g1636-shots/.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools (city_vehicle)
+- Naprawione 82184464: przód kopuły owiewki szkłem (WINDSCREEN); sonda patrzy też na wprost (21 promieni, przez karoserię 18 → 0); dowód i mutacje 3/3. Czeka na weryfikatora.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
+
+### G-1639 Wersja daleka veh-cyber.glb bez okna bocznego: bok owiewki zmienia się z lakieru na szybę przy przełączeniu na zbliżenie
+- Ważność: S4 · Zasięg: veh-cyber.glb / veh-cyber-hi.glb
+- Opis: Po G-1636 (b0b1f406) zbliżenie cyber ma szybę boczną na wysokości oczu (1,39-1,84 m), a wersja daleka ma tam lakier. Decyzja w trybie nocnym (rekomendowana): dodać okno także w veh-cyber.glb, spójnie z decyzją użytkownika o oknie.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: tools (city_vehicle)
+- Naprawione 911f1941: veh-cyber.glb szkli boki i przód owiewki jak zbliżenie (196 568 → 199 928 B); dowód. Czeka na weryfikatora.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
+
+### G-1636 Hovercar cyber bez szyby bocznej na wysokości oka kierowcy
+- Ważność: S4 · Zasięg: veh-cyber-hi, kabina (ADR-0131 etap 3)
+- Opis: Weryfikacja G-1627: z fotela kierowcy wokół jest tylko ciemne wyłożenie, ulica widoczna pasami przy elewacji 25-40° i nisko z tyłu; kula 13 140 promieni: 2909 przez szyby. Decyzja o bryle (czy cyber ma mieć okno boczne na wysokości oka).
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (gałąź ADR-0131 b0b1f406, 3dca50f9; weryfikacja razem z G-1635); wcześniej: w naprawie (gałąź ADR-0131, glitch-fixer 19.12; g1636-gates); wcześniej: potwierdzone (decyzja użytkownika 19.12: dodać okno boczne na wysokości oczu kierowcy; gałąź ADR-0131 po G-1635); wcześniej: zgłoszone
+- Pakiet właściciela: tools (city_vehicle)
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Oko kierowcy (y 1,62) w środku szyby 1,393–1,832; sha256 zgodne w dwóch wypiekach; budżet 90,1%; dowód pada bez zmiany. Uwagi: okno tylko w zbliżeniu (dalekie veh-cyber.glb = G-1639), changelog obiecuje „z ulicy” za dużo; opis commita 20+19 trójkątów, jest 14+15; 3dca50f9 przeformatował cały plik testu.
+- weryfikator: PRZYJĘTE (2c7be482)
+
+### G-1635 Sonda windowHits ma stałe kierunki okna sedana i daje fałszywe trafienie na cyber
+- Ważność: S4 · Zasięg: test vehicle-closeup-window, veh-cyber-hi
+- Opis: Weryfikacja G-1627: 3 promienie sondy (az. 59/45/35,5°, el. 7,3/8,0/3,3° z oka x -0,449 y 1,62 z -0,306) trafiają w lakier ramy x ±0,68 y 1,65; za nim nie ma szyby. Przed G-1627 sonda widziała ulicę tylko przez dziurę w skorupie. Sonda powinna sprawdzać tylko promienie, które bez kabiny przechodzą przez szybę. Klucz 758b849f w bazie (cały cyber wyciszony) do zastąpienia tą poprawką.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: częściowo (obie sondy w skanie); wcześniej: w naprawie (gałąź ADR-0131 d77fa154: sonda po faktycznych szybach, klucz cyber usunięty z bazy; weryfikacja razem z G-1636); wcześniej: potwierdzone
+- Pakiet właściciela: engine (test)
+- Weryfikator 19.12: PRZYJĘTE Z UWAGAMI. Usunięcie klucza słuszne, ale sonda z kind jest słabsza: nie łapie szyby zamienionej na lakier, odwróconej (G-1104) ani body przed szybą. Do zrobienia: w tools/glitch-scan/test/vehicle-pieces.ts:231 puszczać obie sondy (stare promienie sedana i nowe z kind); na HEAD obie dają []. Dane: scratchpad v-g1635-sonda.txt.
+- 19.12 bed41e0e/faf594a3 na gałęzi ADR-0131: skan woła closeUpWindow (obie sondy), test na veh-cyber-hi (odwrócone, zamalowane, podszycie za okiem), mutacje 2/2. Zostaje: część body przed szybą nie łapana; test nie przechodzi przez całe closeUpChecks.
+- weryfikator: PRZYJĘTE Z UWAGAMI (gałąź feat/adr0131-vehicle-closeups-glb)
+
+### G-1627 Hovercar cyber: z oka kierowcy poziomo widać na zewnątrz przez lakierowaną ramę owiewki
+- Ważność: S4 · Zasięg: veh-cyber-hi, widok z fotela, kąty 0..±20°
+- Opis: Po G-1624: przy patrzeniu poziomo z oka (kąty -10..20°) ok. 18 promieni wychodzi przez ramę owiewki i tył za z=-1,0 m. Rama nieprzezroczysta, szyby etapu 3 ADR-0131 jej nie zakryją; openRays nie sprawdza tych kątów. Liczba 18 od autora, niesprawdzona przez weryfikatora.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (PRZYJĘTE Z UWAGAMI, gałąź ADR-0131 4621a1ff; klucz okna 758b849f do zastąpienia poprawką sondy G-1634); wcześniej: w naprawie (gałąź ADR-0131 4621a1ff; weryfikacja po wolnym slocie); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone
+- Pakiet właściciela: tools (modele aut)
+
+### G-1625 Wersja telefonowa hovercara rozciągnięta wszerz o 11%
+- Ważność: S4 · Zasięg: veh-cyber (ruch), renderer
+- Opis: Model 1,93 m szerokości ze środkiem przesuniętym o 3 cm; renderer rozciąga do 2,14 m, x sięga 1,10 przy granicy bryły 1,09 (vehicle-off-body w bazie skanu, traffic cyber-hover:veh-cyber). Znalezione przy G-1612.
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 3b457594: szerokość 2,14 → 1,955 m; weryfikator w toku); wcześniej: zgłoszone
+- Pakiet właściciela: engine (renderer)
+
+### G-1624 Zbliżenie hovercara cywilnego otwarte wokół oka kierowcy
+- Ważność: S3 · Zasięg: veh-cyber-hi, widok z fotela
+- Opis: Skan vehicle-closeup-cabin-open (po G-1612): 16 z 48 promieni z oka kierowcy wychodzi z kabiny — 12 w górę (dach 0,25 m nad okiem, ściany tylko na zewnątrz), 4 w dół i w bok przez burtę na 1,3-1,4 m. Wzorzec G-1106. Klucz w bazie skanu (closeup cyber-hover:veh-cyber-hi).
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 8e59ddd8: promienie z oka 16/48 → 0; weryfikator w toku); wcześniej: zgłoszone
+- Pakiet właściciela: engine (renderer) / tools (modele aut)
+- Poboczne autora: poziomo z oka 18 promieni wychodzi przez lakierowaną ramę owiewki i tył za z=-1,0 m (sprawa szyb etapu 3 ADR-0131, openRays nie sprawdza); szczelina 4 cm podłoga/przegroda zakryta.
+
+### G-1612 Skan glitchy nie wczytuje veh-cyber.glb
+- Ważność: S4 · Zasięg: narzędzie glitch-scan, kontrole brył aut (hovercar cywilny)
+- Opis: Kontrole brył i zbliżeń aut w skanie nie ładują veh-cyber.glb, więc hovercar cywilny (i od ADR-0131 E2 jego zbliżenie veh-cyber-hi) nie jest sprawdzany. Znalezione przy ADR-0131 etap 2 (19.12).
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (gotowe na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb 3b457594, weryfikator PRZYJĘTE 19.12; czeka na PR); wcześniej: w naprawie (gotowe na gałęzi feat/adr0131-vehicle-closeups-glb 7dbfdb4f, bramki 7/7; razem z ADR-0131 czeka na PR); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131 feat/adr0131-vehicle-closeups-glb; g1612-gates); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- Przyczyna: vehicle-pieces.ts miał listy brył i plików na sztywno (bez cyber-hover i veh-cyber); teraz z VEHICLE_VARIANTS. Skan w cyber: zawis wersji telefonowej 0,41 m przy 0,35 obsłużony w kontroli (hover do +8 cm); vehicle-off-body i vehicle-closeup-cabin-open dla cyber przyjęte do bazy z rejestrem G-1622, G-1623.
+
+### G-1558 Środek siedziska Kozła GT w kolorze wykładziny zamiast skóry
+- Ważność: S4 · Zasięg: veh-koziol-hi, widok przez otwarte drzwi
+- Opis: Zrzut taxi przez otwarte drzwi (weryfikacja ADR-0131 E1c, scratchpad v-e1c3-shots/zoom-drzwi.png): środek siedziska szary jak wykładzina, brązowe tylko boczki. Może odwrócona albo odrzucona ściana góry (m.strip(..., _v(0,-1,0)) w _seat w tools/city_vehicle_cabin.py), może cień; sprawdzić inne kabiny z cabin().
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (PRZYJĘTE, gałąź ADR-0131 58c930be; PR przy <8); wcześniej: w naprawie (gałąź ADR-0131 58c930be; weryfikacja po wolnym slocie); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi ADR-0131; g1558-gates); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+
+### G-1557 Poza jazdy: stopy kierowcy 1 cm pod biodrami
+- Ważność: S3 · Zasięg: poza Driving (decyzja 3.12), car-seat-model, sonda seatFaults
+- Opis: Kostki w pozie z 3.12 na 0,318 m przy biodrach 0,33 m; w prawdziwym aucie pięta 15–20 cm pod biodrem. Przez to car-seat-model wymaga podłogi 0,2–0,2156 m, a sonda seatFaults poniżej 0,18 m: nie da się spełnić obu, część podłogowa G-1106 zostaje otwarta. Propozycja weryfikatora ADR-0131 E1: car-seat-model mierzy podłogę pod stopami i porównuje z górą siedziska; podłoga pod siedziskiem ok. 0,17 m, siedzisko ok. 0,20 m. Zmiana pozy wymaga decyzji użytkownika (poza z 3.12).
+- Status: naprawione (19.12, 1885 scalony); wcześniej: w naprawie (kabiny gotowe na gałęzi feat/adr0131-vehicle-closeups-glb 8ddf23af, weryfikator PRZYJĘTE r2 19.12; razem z ADR-0131 1a+E2 czeka na PR); wcześniej: w naprawie (19.12, ADR-0131 runda kabin na feat/adr0131-vehicle-closeups-glb); wcześniej: później (18.12, z etapem 2 ADR-0131); wcześniej: zablokowane (18.12, decyzja użytkownika A/B/C); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- 18.12 decyzja użytkownika: obniżyć stopy w pozie Driving.
+- 18.12 pomiar (scratchpad g1557/): poza w packages/engine/src/renderer/clips/car-seat-pose.ts leg(), udo 10° w górę, goleń 8°; pięta dziś 7,8 cm pod biodrem. Pięta 15–20 cm (goleń 16–22°) wchodzi 2–8 cm w podłogi Kozła, Datsuna (0,21 m), Porsche i Tessena (rampa pedałów). Warianty: A goleń 16–22° + przebudowa 4 kabin (podłoga 0,13–0,15, siedzisko 0,19–0,20, rampa za piętą), B udo 22–25° w górę, C goleń 12° (pięta 11 cm, mieści się dziś). Czeka na decyzję użytkownika. Poboczne: pośladki 2–4,6 cm w siedziskach Porsche sedan, Datsuna, Kozła #1864 sedan/taxi; stopy w podłodze Kozła van 0,5 cm i delivery 4,6 cm na main.
+- 18.12 decyzja użytkownika: pięta 15–20 cm razem z przebudową 4 kabin (Kozioł, Datsun, Porsche, Tessen) w etapie 2 ADR-0131; do tego czasu poza bez zmian.
+- Runda kabin 19.12 (feat/adr0131-vehicle-closeups-glb 9042610f): goleń -19°, podłogi Kozioł/Porsche/Datsun/Tessen/cyber obniżone (pięta 17,5 cm pod biodrem), seatFaults 0 poza Kozłem w nadwoziu delivery (baza skanu 5 → 1); wycięte blacha podłogi Datsuna i 45 trójkątów podwozia cyber. Bramki 7/7, dowód, mutacje 4/4. Weryfikator zlecony.
+
+### G-1522 Pasy cieków (G-1506) dokładają 2 wywołania rysowania przy Zielonej 5A
+- Ważność: S3 · Zasięg: e2e npr-perf, budowa Zielona 5A w TPP
+- Opis: PR #1841: npr-perf 'the building site at Zielona 5A in TPP stays within the perf budget' 186 wywołań rysowania przy budżecie 184 (main zielone). Poprawka w geometrii/materiałach pasów cieków (scalić z istniejącą siatką gruntu), bez podnoszenia budżetu.
+- Status: naprawione (19.12, 1841 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- 18.12 fixer: woda komórki poza zasięgiem mgły (waterReach 2,5/gęstość), 8984de04 w #1841; lokalnie 181→179 wywołań; oczekiwane w CI 186→184 (bez zapasu). Weryfikator w toku. Znalezisko: map-ground rysowany do 650 m przy pełnej mgle od ok. 357 m (ta sama oszczędność).
+
+### G-1506 Ciek pod trawą znika z kafli (Czechówka)
+- Ważność: S3 · Zasięg: czechowka-0-1, czechowka-1-1, czechowka-1-0, podwale-1-1
+- Opis: T-406 (kurator, cieki BDOT): partitionGround (ground-partition.ts, SURFACE_LIFT) wycina pas wody cieku spod landuse=grass (w1257512566, w1257512567) i natural=wetland (w338034666): w50733059 ma 10 m wody z ok. 404 m, w173070506 0 m z 50 m. W rzeczywistości strumień na powierzchni 3 m (BDOT 26780F24-26F6), OSM bez tunnel/covered. Kontrola: w40107880 bez trawy jest wodą na całej długości. Oczekiwane: pas cieku nad trawą (ranga wody z linii przed trawą). Proponowana kontrola skanu stream-hidden (baza 4 klucze, ok. 450 m). Stan ten sam na main 3be68373.
+- Status: naprawione (19.12, 1841 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12: kurator ZGODNE, PR #1841. Uwaga nieblokująca: buriedStream działa na całą linię cieku przecinającego FILL_CLEARED (dziś tylko rów W-3). T-404 tej gałęzi i T-406 z #1839 do uzgodnienia przy scaleniu.
+
+### G-1504 Słupki przystanków planu poza chodnikiem: Nabrzeże na trawie, Brama Krakowska 04 na gołej ziemi
+- Ważność: S4 · Zasięg: przystanki Lublina
+- Opis: 18 słupków planu stoi na węzłach OSM, nie przy krawędzi jezdni; dwa nie na chodniku: Nabrzeże (2676; 388,7) na trawie i Brama Krakowska 04 na gołej ziemi. Reguła withStopSigns (BDOT etap 2) dotyczy tylko przystanków bez słupka. Znalezisko poboczne BDOT etap 2.
+- Status: naprawione (19.12, 1859 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12 kurator (słupki BDOT, ZGODNE): 17 z 18 starszych słupków planu stoi 2,2-8,8 m od jezdni; Turystyczna - Leclerc 02 (2676; 388,7) na zieleni, Brama Krakowska 04 (513,2; -208,1) bez nawierzchni, przy Brama Krakowska 01 (454,1; 16,2) brak jezdni w 12 m. Proponowana kontrola skanu bus-stop-off-kerb (bus-stop poza nawierzchnią pieszą albo dalej niż 1,5 m od jezdni), baza 17, nowe 13 dają 0. Poprawka po scaleniu reguły withStopSigns (BDOT etap 2).
+- 18.12 a1e36042: kerbSpot pomija komórki dalej niż 0,81 m od zarysów jezdni; test 6,4 s → 0,16 s z pokryciem, wynik bez zmian; wypchnięte do #1859 (9d9b1b9d).
+
+### G-1599 Wskrzeszone komórki z tytułu trzymają szczegółowe siatki spoza pierścienia gry
+- Ważność: S3 · Zasięg: gałęzie z MapCitySlot.park/revive (#1854 fix/g1121-tytul, fix/g1121-rozruch)
+- Opis: Po revive zostaje 9 siatek zbudowanych za tytułem, 7 wyłączonych (props--1:-1, props--1:0, props-2:-1, props-2:0 po 1,3-2,1 mln wierzchołków, map-near--1:*); aktywne props-1:-1 i props-1:0 mają 4% i 7% więcej indeksów niż na main. Przy tym fpp-hands desktop zwalnia ok. 1,6 raza (34-38 s na zrzut wobec 24 s na main), telefon nie. Hipoteza: stare uniqueId zmieniają kolejność rysowania albo pamięć. Zgłoszenie agenta #1854 18.12, scratchpad g1121t-dump-{pr,main}.json.
+- Status: naprawione (19.12, 1854 scalony); wcześniej: w PR (#1854, PRZYJĘTE; czeka na czas fpp-hands w CI); wcześniej: w PR (#1854, 63dfbe71..2a8cd9e2; pomiar czasu w CI, weryfikacja po wolnym slocie); wcześniej: w naprawie (fixer na fix/g1121-tytul, #1854); wcześniej: potwierdzone
+- Pakiet właściciela: engine (renderer)
+- Fixer 18.12: przyczyna histereza detalu (siatki bliskie do 2x lod.near, upieczony blok propsów nigdy nie zwalniany, zapas 15 m i 10 m, kafle drzew 10 m) przeniesiona przez park/revive. Po clear w pierwszej klatce bez kamery stałej: forgetNear i StreetProps.forgetDetail. Scena przy pierwszym zrzucie fpp-hands: siatki 862 -> 855, trójkąty 11 009 015 -> 10 886 491, lista identyczna z main. Test renderer-title-revive (5,5 s i 3,4 s przy obciążeniu, limit 20 s). Mutacje 7/7. Niewykluczone: starsze uniqueId siatek z tytułu (kolejność rysowania). Kandydat: po wczytaniu zapisu w grze czyszczenie też rusza (drobny koszt przebudowy).
+- Weryfikator 18.12: PRZYJĘTE. Dowód 66/64 i 67/63 siatek na 7a3ec2b9; mutacje 7/7. Szybki start zostaje: clear i pierwsza klatka 7-17 ms (main 1514-1869 ms). Po szybkim ruchu włączonych siatek tyle co na main, bez dziur. Do merge: odczytać czas fpp-hands desktop na 4eb37f12 z CI.
+- 18.12 CI na 4eb37f12 zielone 13/13 (fpp-hands desktop w limicie).
+
+### G-1538 Podgląd Lublina buduje komórki po ruchu kamery w jednej klatce, bez cięcia czasu
+- Ważność: S4 · Zasięg: narzędzie deweloperskie lublin-preview
+- Opis: Po G-1121 cz. 2 stała kamera podglądu idzie ścieżką cell-queue.within, która ignoruje slice. Po przesunięciu kamery orbitalnej (klawisze, api.view) wszystkie komórki wchodzące w promień 1500 m budują się w jednej klatce; na main były cięte po kawałku. Gracza nie dotyczy; nie mierzone. Znalezione przy weryfikacji G-1121 cz. 2.
+- Status: naprawione (19.12, 1854 scalony); wcześniej: w PR #1854 (PRZYJĘTE r2, wcielone 8332e0fa); wcześniej: w naprawie (runda 2 95cc3969, 3e712ed3, 8332e0fa; weryfikacja po wolnym slocie; potem do #1854); wcześniej: w naprawie (fix/g1538-podglad-slice na fix/g1121-tytul; weryfikacja; do wcielenia w #1854); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- Weryfikator 18.12: NIE PRZYJĘTE. map-city.ts:267 dzieli na plastry także przebudowę po pierwszym wyborze nazw tablic na nieruchomym tytule; CellQueue.nearest (cell-queue.ts:68, letGoOfNames) zdejmuje wtedy siatki napisów komórkom w kolejce: kamera EYE (146; 2,2; -49), zegar 1 komórka/klatkę, klatki 2-8 bez napisów 3 komórek (326-374 m), baza 0. Poprawka: plastry tylko po ruchu kamery stałej, przebudowa samych signsDirty w zasięgu całością; test, że na nieruchomym tytule żadna komórka nie traci signs (renderer-title-city tego nie sprawdza). Sondy: scratchpad v-g1538-probe2-*.txt.
+- Runda 2 18.12: plastry tylko po ruchu stałej kamery (FixedEye pamięta poprzednią pozycję), stojąca kamera buduje całością. Nieruchomy tytuł: komórki bez napisów w klatkach 1-12 z 3,3,3,3,2,1,1,0.. na 0. Skok 300 m: 8+4 komórki w dwóch klatkach (bez zmian wobec 9fdaf4e5). G-1596 bez zmian. Dowód, mutacje 6/6, bramki 7/7 (scratchpad g1538r2-*).
+- Weryfikator r2 18.12: PRZYJĘTE. Dowód pada/przechodzi, nieruchomy tytuł 0 zdjętych napisów w 10 klatkach, skok 300 m tnie jak main przed G-1121 cz. 2, gra/metro/ładowanie bez FixedEye. Uwaga: JSDoc FixedEye.moved nieścisły (kończy plastry tylko przy at = null). Wcielone fast-forward do fix/g1121-tytul, #1854 709c0211.
+
+### G-1121 beforeAll e2e z nową grą przekracza 90 s na wolnym runnerze CI
+- Ważność: S4 (test, nie gra); priorytet niski, bo powtórka przechodzi, ale czerwony shard kosztuje cykl · Zasięg: e2e startujące nową grę w beforeAll: smoke.spec.ts:148 (#1393, run na 03301a2d, powtórka 217 ms), npr-perf.spec.ts:95 (runy 47520950476 i 47490235675)
+- Opis: Weryfikacja r2 #1393: start strony i nowa gra w beforeAll czasem nie mieszczą się w 90 s na runnerze CI, przed jakimkolwiek krokiem testu; w powtórce ten sam test przechodzi. Ten sam wzór w innych PR-ach, niezwiązany z ich zmianą. Do ustalenia: co trwa długo przy rozruchu nowej gry na wolnym runnerze (ślad Playwright, długie zadania), bez podnoszenia limitu (ADR-0046). Pokrewne: G-132.
+- Status: naprawione (19.12, 1854 scalony); wcześniej: częściowo (PR #1853, 18.12); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (weryfikator #1393, 5.12)
+- Pakiet właściciela: e2e (QA), możliwa przyczyna w app (rozruch nowej gry)
+- Test przyjęcia: ślad rozruchu nowej gry z wolnego runnera z rozbiciem na fazy; po poprawce kilka przebiegów shardu bez przekroczenia, limit bez zmian
+- 9.12: odtworzone lokalnie poza CI. Grupa „the city in TPP” w npr-perf przekracza 90 s w `beforeAll` na main ffc4e2fe przy obciążeniu maszyny 1,4 (raport B3c3, #1494), a także u autorów #1480 przy obciążeniu 6–10. W CI te same grupy przechodzą (#1480, #1494). Wolny rozruch nie wymaga więc przeciążonej maszyny, więc do śladu rozruchu wystarczy przebieg lokalny.
+- 18.12 #1829 (run 50251448873, job 154988221021): smoke.spec.ts:108 IndexedDB padł 2/2 na waitForFunction screen=playing (90 s), quicksave flaky w tym samym shardzie. Naprawa zlecona 18.12.
+- 18.12 pomiar (fix/g1121-rozruch): ładowanie Start→playing 22,7 → 13,1 s po a26d1694 (clear nie przebudowuje miasta). Zostaje faza tytułu ok. 20 s: pierwsza klatka to jedno zadanie 16–19 s (MapCity.flush buduje wszystkie komórki naraz, queue.all przed pierwszym update). Smoke beforeAll pada lokalnie także na main przy load ok. 3 na kliknięciu Start. Dalsza poprawka (budowa tła tytułu plastrami albo w START_REACH) do decyzji wyglądu.
+- 18.12 decyzja użytkownika: tło tytułu tylko komórki w kadrze (START_REACH), docs/decyzje.md.
+- 18.12 cz. 1 PRZYJĘTE → PR #1853. Uwagi weryfikatora: revive wraca przed props.settleGround() (dziś nieszkodliwe); zysk zależy od kolejności clear → synchronizacja scenerii przed następną klatką i przepada po cichu, gdy klatka wpadnie między nie (żaden e2e nie pilnuje czasu poza 90 s).
+- 18.12: cz. 2 PRZYJĘTE po poprawce zasięgu max(700 m, maxZ) (2e314bf7); PR po #1853.
+- Poprawka #1853 19.12 (51009142, f18219fb, HEAD a184911c): park() przy clear zwalnia upieczony detal mebli (forgetNear); wierzchołki po jump 22,9 → 15,5 mln jak na main; fpp-hands przekraczał limit. Weryfikator PRZYJĘTE; e2e CI w toku.
+- #1853 (rozruch) scalony 19.12 93a2898d; archiwum po #1854 (tytuł, z G-1538 i G-1599).
+
+### G-1565 Rybna 13 w66293276 o ok. 11 m za niska: SURFACE_TOPS z nieaktualnego NMPT (KRON86)
+- Ważność: S3 · Zasięg: stare-miasto-1-1 (613,5; 95,6), jeden budynek, widoczny od Podwala i Zamku
+- Opis: W grze płyta 5,1 m (stopa y −4,6, wierzch 0,5) wśród sąsiadów 12–14 m; powinno być ok. 16 m, wierzch y ok. 11,5 (LoD1 2024, NMPT EVRF p50 11,6; ortofoto 2025-04: jeden dach z lukarnami, bez podwórza). Pomiar T-269 z 12.11 brał starsze pokrycie DSM_PL-KRON86-NH. Poprawka: usunąć wpis w66293276 z tools/osm-import/src/corrections-surface.ts (budynek wraca do LoD1). Proponowana kontrola: każdy wpis SURFACE_TOPS porównany z data/gugik/nmpt, mediana wierzchu w obrysie zgodna z top do 1,5 m (baza 1). Kurator 18.12, sondy w scratchpadzie topo-rybna13/.
+- Status: naprawione (19.12, 1867 scalony); wcześniej: w PR (#1867); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1610 Zdrowa Seki na postoju celuje kilka stopni obok celu
+- Ważność: S4 · Zasięg: postać gracza i NPC, celowanie na postoju
+- Opis: Kołysanie idle przechyla tułów po wycelowaniu rąk: odchyłka lufy od celu 10 m 3,6° (pistolet) i 4,1° (karabin) u zdrowej. Na main, przed G-1594. Znalezione w rundzie 4 G-1594 (scratchpad g1594r4).
+- Status: naprawione (19.12, 1878 scalony); wcześniej: w PR (#1878); wcześniej: w naprawie (gotowe na gałęzi fix/g1610-celowanie-idle 07dc6613, weryfikator PRZYJĘTE 19.12; czeka na PR; pytanie: ranna przy celowaniu traci boczne pochylenie 5,1° → 0°); wcześniej: w naprawie (gotowe na gałęzi fix/g1610-celowanie-idle 07dc6613; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1610-gates); wcześniej: zgłoszone
+- Pakiet właściciela: engine (renderer)
+- Naprawa 19.12: poseIdle obracał tułów o ok. 4° po wycelowaniu rąk; przy celowaniu tułów wraca do obrotu celowania. Odchyłka 10 m: Seki pistolet 3,43 → 0,83°, karabin 4,02 → 0,52°, ranna 0,6-0,8°, NPC 0,3-0,55°. Mutacje 4/4, bramki 7/7.
+
+### G-1633 Szczeliny i skoki chodników po złożeniu G-1546/T-424 z G-1350 i #1844
+- Ważność: S4 · Zasięg: Podzamcze (Al. Tysiąclecia, Lubartowska, Plac Zamkowy), Podwale (Al. Unii), Czechówka i Niecała (Al. Solidarności), Krakowskie (Bernardyńska, Cicha, Karmelicka)
+- Opis: Scalenie main do chopina-fix (0b2dc53e): ok. 72 klucze chodników poza Chopiną (sidewalk-gap 16, sidewalk-width-jump 13, sidewalk-step 13 i inne) z połączenia przedłużeń osi G-1546/T-424 z gałęzi z szerokościami G-1350 i #1844 z main. Klucze przyjęte do bazy z tym wpisem (baza w scaleniu: +159/-175). Lista: scratchpad chopina-main-scan-nowe.txt.
+- Status: odrzucone: nie glitch (19.12, skany wariantów na chopina-fix 8cc5e7c7): klucze to przesunięcia istniejących znalezisk o 0,25–0,5 m (21 z przedłużeń osi G-1546/T-424; po ich wyłączeniu 26 innych w tych samych miejscach) i 11 trawników z ortofoto G-1605 (zamierzone). Liczba kluczy 4 rodzajów chodników bez Chopiny: main 1461, HEAD 1456. Przyczyna z opisu („złożenie z main”) nieprawdziwa: 28 z 32 kluczy bez pary było w skanie gałęzi przed scaleniem. Dane: scratchpad g1633-*; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools (osm-import)
+
+### G-1595 e2e: __seki.ready nie zapala się na main, waitForGame czeka do limitu
+- Ważność: S3 · Zasięg: lokalne e2e na tej maszynie (glitch-shots.spec.ts, fpp-hands); main 0fc37d0e
+- Opis: waitForGame w e2e/glitch-shots.spec.ts czeka na __seki.ready, która nie wstaje nawet po 240 s (5 przebiegów z modelami i bez, load 4-9; scratchpad g1540-e2e-przed..przed5). Gra działa: tytuł i New Game widoczne, wszystkie żądania 200, bez błędów. Ten sam limit 60 s waitForFunction blokował przebiegi fpp-hands (g1121t-e2e-*). ready zapala się w scene.executeWhenReady (packages/app/src/main.tsx:425). Obejście do zrzutów: czekanie na przycisk New Game (scratchpad g1540-tmp.spec.ts.txt). Może łączyć się z G-1121 (wolny rozruch), ale tu flaga nie wstaje wcale. Zgłoszenie autora G-1540.
+- Status: naprawione (19.12, 1877 scalony); wcześniej: w PR (#1877); wcześniej: w naprawie (PRZYJĘTE, fix/g1595-seki-ready 09b1c398; czeka na PR przy <8); wcześniej: w naprawie (gotowe na gałęzi fix/g1595-seki-ready 09b1c398; czeka na weryfikatora i PR); wcześniej: w naprawie (glitch-fixer 19.12); wcześniej: potwierdzone
+- Pakiet właściciela: app / e2e
+- Agent #1854 18.12: waitForGame (limit 60 s) pada lokalnie na main i wielu gałęziach, tytuł gotowy po 68-92 s przy obciążeniu (load do 45).
+- Naprawa 19.12: Babylon 9.32 po onReadyTimeoutDuration (domyślnie 2 min) czyści onReadyObservable, więc callback __seki.ready ginie. whenSceneReady (stage.ts) ustawia onReadyTimeoutDuration = 0. Test NullEngine pada bez poprawki; mutacje 2/2; bramki zielone; Chrome: bez poprawki ready=false przy gotowej scenie po 237 s, z poprawką ready w 146 s. Poboczne: waitForGame 60 s pada pod obciążeniem (wolny rozruch, G-1121); budżet glitch-shots 60 s + 40 s/miejsce ciasny przy load 20.
+- Weryfikator 19.12: PRZYJĘTE. Test na udawanym zegarze (59 ms), dowód z właściwego powodu (wariant bez onReadyTimeoutDuration=0 pada), scene.pure.js:2171 potwierdzone; błąd tekstury nie blokuje gotowości. Zastrzeżenie: shader, który nigdy się nie skompiluje, oznacza sprawdzanie co 100 ms przez całą grę (stan już zepsuty). waitForGame 60 s dalej za krótki pod obciążeniem (G-1121).
+
+### G-1487 Drzewa z wysokością GUGiK wyższe niż korona w NMPT (14, w tym 5 z #1824)
+- Ważność: S3 · Zasięg: tools/osm-import measureTree, drzewa 3D GUGiK etap 1
+- Opis: Kurator #1824 (18.12): 11 drzew zmieniło wysokość o ≥3 m; w 5 NMPT nie widzi wysokiej korony, np. (724,3; 49,9) 9,4→18,1 m, ortofoto trawa. Poprawka: strażnik (GUGiK tylko gdy max NMPT−NMT w 3 m ≥ 0,6 jego wysokości) w PR #1824; kontrola skanu tree-gugik-over-nmpt (drzewo > NMPT o >3 m i >1,5×) osobno, baza 14 → 0 ze strażnikiem.
+- Status: naprawione (19.12, 1824 scalony); wcześniej: w PR
+- Pakiet właściciela: tools/osm-import
+
+### G-1626 police-over-tiles: hook beforeAll przekracza 10 s na wolnych runnerach CI (AMD EPYC 7763)
+- Ważność: S3 · Zasięg: CI, packages/sim/test/police-over-tiles.test.ts, shard 4
+- Opis: Hook budujący graf z tras ruchu trwa lokalnie 1,6-2,6 s, ale na runnerach AMD EPYC 7763 (mediana plików 1,6× wolniej) przekroczył 10 s w #1870, #1872, #1844 (2×); main na tym CPU: shard 4 1143 s, plik 38 s, na Xeonie 678 s. Cały plik z zimną pamięcią miasta ok. 57 s lokalnie. Narusza zasadę testu ≤ 75% limitu na części runnerów. Naprawa: przyspieszyć hook (wspólna pamięć grafu, mniejszy zasięg), bez podnoszenia limitu.
+- Status: naprawione (19.12, 1876 scalony); wcześniej: w PR (#1876, weryfikator PRZYJĘTE 19.12); wcześniej: w naprawie (gotowe na gałęzi fix/g1626-police-over-tiles-hook 4f27105e: hook 1,8-2,0 → 0,4 s, graf identyczny; weryfikator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1626-gates); wcześniej: zgłoszone
+- Pakiet właściciela: sim (testy) / QA
+
+### G-1514 Al. Unii Lubelskiej w227651579: jezdnia BDOT10k 10,4 m zamiast 14-16 m z ortofoto
+- Ważność: S4 · Zasięg: Podwale, 53 m jezdni wschodniej
+- Opis: Spór BDOT10k z ortofoto ponad 1 m (log osm:build). Wyjątek KERBS_CHECKED (decyzja 27.11, jak T-365): szerokość ok. 15 m i offset z przekrojów (ortofoto -7,75…+8,25). Poprawka zmienia kafle, potrzebny scan:diff. T-407. Ryzyko: ortofoto 2025-04, aleja przebudowywana w 2026 (OSM opening_date=2026-06-01). Kandydat na kontrolę skanu: spór BDOT10k/ortofoto >1 m bez KERBS_CHECKED ani wiersza T (12 sporów w logu). Przegląd kuratora G-1512.
+- Status: naprawione (19.12, 1844 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+- 18.12 lublin-rozrost: KERBS_CHECKED 16 m offset -0,25 (sonda przekrojów), gałąź fix/g1514-unii-lubelskiej na #1844; scan:diff -18/+9 w podwale-1-1. Uwaga: opening_date=2026-06-01 jest na jezdni zachodniej (w216204918, w1410899654), nie na w227651579; w227651579 bez lanes/oneway, placement=left_of:4.
+
+### G-1512 Tablica szerokości dróg z ortofoto nieprzeliczana od #976
+- Ważność: S4 · Zasięg: import dróg, 7 dróg w dostępnych komórkach
+- Opis: Przeliczenie orto:widths dodałoby w komórkach z pamięci podręcznej 7 dróg (w1004768547, w1410899654, w1411192100, w154656415, w216204918, w227651579, w438384687). Pełne pnpm orto:widths nie działa offline: brak 13 komórek (krakowskie 6, stare-miasto 4, czechowka 3). Znalezisko poboczne G-1505.
+- Status: naprawione (19.12, 1844 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12 lublin-rozrost: tablica z pełnego zasięgu (249 dróg, 16 wstrzymanych), kafle bez zmian, gates zielone; gałąź fix/g1512-orto-szerokosci 436d5b24. w227651579: ortofoto 16 m vs BDOT10k 10,4 m (wygrywa BDOT, decyzja 26.11) do decyzji kuratora; w216204918 wstrzymana (G-1513).
+- 18.12: po Niecałej (#1843) i Podwalu dane dają 265 dróg; tools/orto/test/widths.test.ts lokalnie pada (CI pomija bez obrazu w pamięci). Przeliczyć tablicę ponownie po scaleniu #1843 i #1844.
+
+### G-1518 Nowe klucze chodnika i gruntu po dopasowaniu krawężnika do chodników OSM (G-1350)
+- Ważność: S4 · Zasięg: Probostwo, Łęczyńska, Radziwiłłowska, Prusa, Ruska, Sierocej
+- Opis: 25 nowych kluczy z rodzin chodnika i gruntu przy zwężonych ulicach oraz przy Prusa, Ruskiej i Sierocej (graf dzielnicy zaokrąglony na nowo), w tym kerb-jag 1,07 m w podzamcze-0-2; przyjęte do bazy decyzją użytkownika 18.12. Pary kluczy: scratchpad g1350-pairs.txt (do przeniesienia do PR).
+- Status: naprawione (19.12, 1847 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools/osm-import
+
+### G-1350 Import footway=sidewalk daje chodniki na jezdni
+- Ważność: S2 · Zasięg: szeroki
+- Opis: Import footway=sidewalk daje chodniki na jezdni (29 kluczy footway-on-carriageway na Czechówce). Źródło: znalezisko weryfikatora 17.12, PR #1771.
+- Status: naprawione (19.12, 1847 scalony); wcześniej: w PR (#1847, 18.12); wcześniej: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1527 Ślad stołu Tetsu dla tłumu nie obraca się ze stołem
+- Ważność: S4 · Zasięg: Kanał, stół Tetsu; inne obrócone stoły ze śladem z view.size
+- Opis: Ślad w scene-blocks.ts (footprintOf z view.size, tabela scene-blocks.generated.ts) jest prostokątem 1,4 x 0,7 m w osiach świata, choć stół stoi obrócony o ok. 141°. Trasy tłumu trzymają 0,9 m odstępu, więc dziś tego nie widać. Poprawka wymaga map:bake. Znalezione przy G-1516.
+- Status: naprawione (19.12, 1869 scalony); wcześniej: w PR (#1869); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- 18.12 poprawka 67dacb17 (worktree agent-a084109b8cfe2f60a): ślad z obwiedni rogów pryzmatów; stół Tetsu 1,53 × 1,42 m, w3 szyb 5×5 → 8×8 (w śladzie sali). Złoty hash bez zmian. Weryfikator w toku.
+
+### G-1608 Ranna Seki na postoju celuje za nisko
+- Ważność: S3 · Zasięg: postać gracza i NPC, celowanie przy ranach
+- Opis: poseIdle z idleHurt pochyla tułów po pointPistol (body-pose.ts:128): odchyłka lufy od celu przy hurt 0,57 13,7° średnio, hurt 1 22,8° (pistolet) i 26,2° (karabin). Jest na main. Zgłoszenie weryfikatora G-1594 18.12, scratchpad v-g1594r3/.
+- Status: naprawione (19.12, 1875 scalony); wcześniej: w naprawie (PRZYJĘTE r4 4838e7a2 na fix/g1594-chod-rannej; razem z G-1594); wcześniej: w naprawie (fix/g1594-chod-rannej 4838e7a2; weryfikacja); wcześniej: w naprawie
+- Pakiet właściciela: engine (renderer)
+
+### G-1594 Ranna Seki ma animację cierpienia, ale chodzi normalnie zamiast powłóczyć nogą
+- Ważność: S3 · Zasięg: Seki ranna, chód; regresja (wcześniej działało: #732 chód rannego z Male Injured Pack, ADR-0090; #749 ranna zwalnia)
+- Opis: Zgłoszenie użytkownika z gry 18.12: przy ranach Seki ma animację cierpienia, ale chód jest zwykły, a powinna powłóczyć nogą; według użytkownika wcześniej było poprawnie. Do ustalenia, który commit po #732/#749 zgubił chód rannego (git bisect albo log character-animation, leg-pose, render-sync).
+- Status: naprawione (19.12, 1875 scalony); wcześniej: w naprawie (scalone do #1875 7b99eeec, weryfikacja scalenia); wcześniej: w naprawie (runda 2 728913f0: tułów i ręka; runda 3 pochylenie o połowę wg decyzji użytk. 18.12); wcześniej: w naprawie (nogi c6c59768 PRZYJĘTE; runda 2 tułów i ręce); wcześniej: w naprawie (wariant A c6c59768, weryfikacja); wcześniej: w naprawie (wariant A: engine, waga rannego min(1, h/0,5), decyzja użytkownika 18.12); wcześniej: potwierdzone (regresji brak, decyzja użytkownika A/B 18.12); wcześniej: potwierdzone
+- Pakiet właściciela: engine (renderer)
+- Fixer 18.12: brak regresji. Klipy walkHurt/runHurt i legWeights bez zmian od #732; HEAD i 647eaca0 (przed #1768/#1769) dają te same pozycje stóp. Symetria uniesienia kostek L/P: 100% zdrowia 0,86; 40% 0,77; 30% 0,63; 20% 0,40; 10% 0,43. Przy lekkich ranach (50-35%) kulenia prawie nie widać, bo ranna idzie 2,45-3,5 m/s (zakres biegu), a postój rannego (injured stumble idle z #1769) widać już przy małym h. Warianty: A (engine) waga nóg rannego min(1, h/0,5); B (sim) ranna zwalnia do tempa chodu. Test hurt-gait 'walking ... moves otherwise' jest słaby (sprawdza tylko różnicę stawów). Szczegóły: scratchpad g1594-raport.md.
+- Fixer A 18.12: c6c59768, LIMP_FULL 0,5 w legWeights (leg-pose.ts); stosunek kostek h 0,29 0,77 -> 0,57, h 0,57 0,63 -> 0,36; bramki 7/7, hash bez zmian. Kandydaci: w chodzie i biegu rannej tułów i ręce nie biorą klipu rannego (body-pose.ts stosuje hurt tylko w postoju), więc ranna idzie wyprostowana; runBackHurt prawie nie kuleje (stosunek ok. 0,9).
+- Decyzja użytkownika 18.12: tułów i ręce rannej z klipu rannego także w chodzie i biegu, w tym samym PR (runda 2 po weryfikacji wariantu A, tylko engine, hash bez zmian).
+- Weryfikator 18.12 (c6c59768): PRZYJĘTE. Pełne kulenie od 32,5% zdrowia; test 0,25 -> 0,5 to nowa specyfikacja; skoki ud na klatkę naprzód 11,93° -> 11,88°, wstecz 18,81° -> 15,24°; przy hurt 0 identycznie jak main. Sondy scratchpad v-g1594-*.
+- Runda 2 18.12 (774c0066..728913f0): warstwa hurt-move.ts z klipów Male Injured (chód, bieg, wstecz), samo pochylenie w fazie kroku, lewa dłoń przy boku, ręce przy broni zostają; hurt 0,57: 37,6° średnio, do 55° w kroku. Użytkownik: zmniejszyć pochylenie o połowę. Kandydat: tools/animations --only kasuje źródła w linii Sources pliku body-clips (szuka kropki na końcu).
+- Runda 3 18.12, 35c8762c: HURT_MOVE_LEAN 0,5; hurt 0,57: 37,6/49,8° -> 18,8/24,9° (średnio/szczyt), hurt 0,29: 11,0/14,8°. Bramki 7/7, mutacje 6/6. Weryfikacja rund 2-3 zlecona.
+- Weryfikator r2-3 18.12: NIE PRZYJĘTE. Ranna celująca w ruchu trzyma broń ok. 20° poniżej celu (pistolet hurt 0,57 2,9 m/s 21,2/28,6° wobec 0,8/1,4° na c6c59768; karabin hurt 1 22,1/30,3°): pointPistol przed poseBodyFromClips, layHurtMove pochyla rig.body z rękami. Reszta bez uwag (progi 10-28° sensowne, import klipów OK, wyłączenia OK). Brak asercji głowy. Konflikt tekstowy z G-1593 (#1875) w body-pose.ts (BodyState, stateOf, linia shift), proste rozwiązanie. Runda 4 zlecona razem z G-1608 (celowanie rannej na postoju).
+- Runda 4 18.12 (4838e7a2, razem z G-1608): aimShare = drawn × wygładzone aim; w ruchu pochylenie × (1-aimShare), na postoju idleHurt bez pochylenia i skrętu przy celowaniu. Lufa w ruchu 20-21° → 0,6-1,1° (szczyt <2°), postój 13,7-26,2° → 3,5-3,9° (zdrowa 3,6-4,1°). Asercja głowy, mutacje 6/6, bramki zielone, changelog.d. body-pose.ts: tylko import i blok hurt w poseIdle (konflikt z #1875 mniejszy). Weryfikator zlecony.
+- Weryfikator r4 18.12: PRZYJĘTE (4838e7a2 z G-1608). Lufa w ruchu 0,6-1,6° (szczyt 2,7°), postój jak zdrowa, odchyłka pionowa -0,1..0,4°; bez celowania i przy hurt 0 bez zmian; pięści i wręcz aimShare 0. Skutki uboczne do rundy 5: głowa zadarta 5-12° przy celowaniu w ruchu (kompensacja z pełnego klipu), ranny NPC bez posture prostuje tułów o ok. 21° w jednej klatce (render-sync.ts:40). Konflikt z #1875: 3 miejsca w body-pose.ts, mechaniczne (były już w 35c8762c). Sonda v-g1594r4/out.txt. Runda 5 zlecona.
+- Runda 5 18.12 (ebdfe60d): głowa przy celowaniu w ruchu jak u zdrowej (7,6-12,3° → ok. 0°), wygładzenie prostowania 0,15 s (skok NPC 21° → 5,2°/klatkę na postoju). Koszt: gracz przy hurt 1 ma 1 klatkę opóźnienia lufy po strzale. Decyzja użytkownika: limit tempa 14/s zamiast stałej czasowej (gracz bez opóźnienia, NPC ok. 5°/klatkę); runda 6. Poza zakresem: głowa rannej na postoju 1,8-4,8° wyżej niż u zdrowej; karabin u zdrowej skacze 25,8°/klatkę przy skoku aim.
+- Runda 6 18.12 (16bf0f45): prostowanie z limitem tempa AIM_RISE 14/s; gracz po strzale bez opóźnienia (13,2/4,5° jak 4838e7a2), skok NPC 21° → ok. 10°/klatkę (5° wyklucza się z brakiem opóźnienia u gracza; przyjęte w trybie nocnym). Mutacje 7/7, bramki 7/7. Scalone do fix/g1593-bieg-piesci (#1875) 7b99eeec wg decyzji użytkownika; weryfikator scalenia zlecony.
+
+### G-1593 Bieg Seki w trybie walki na pięści przechyla postać pod kątem
+- Ważność: S3 · Zasięg: Seki, tryb walki wręcz (pięści), bieg; pozostałe animacje walki bez uwag
+- Opis: Zgłoszenie użytkownika z gry 18.12: w trybie walki na pięści psuje się animacja biegania, Seki przechyla się pod kątem. Reszta animacji walki bez uwag. Do ustalenia: klip biegu w postawie walki (Mixamo) albo przechył z character-animation/leg-pose nakładany na bieg w walce.
+- Status: naprawione (19.12, 1875 scalony); wcześniej: w PR (#1875); wcześniej: w naprawie (PRZYJĘTE 927503fa; PR po spadku otwartych poniżej 8); wcześniej: w naprawie (runda 2 69b0721a, 927503fa; weryfikacja po wolnym slocie); wcześniej: w naprawie (1a47f44b NIE PRZYJĘTE: skok 30° przy starcie/stopie w gardzie, ciosy w ruchu bez pochylenia; runda 2); wcześniej: w naprawie (fix/g1593-bieg-piesci 1a47f44b, weryfikacja); wcześniej: potwierdzone
+- Pakiet właściciela: engine (renderer)
+- Fixer 18.12: layFight (fist-clips.ts) kładł obrót klatki postawy na rig.body po pochyleniu biegu, nogi obracały się z ciałem. W ruchu zostaje skręt wokół kręgosłupa, uda w układzie korzenia. Kąty przy speed 7: pięści przed 18-24° w przód / 22-29° w bok, garda 1-7° / 29-36°, pałka 20-26° / 14-19°; po 13,7° / 0° jak bieg bez walki. Kandydaci: przy sprincie bez gardy pięści nie są podniesione (zamierzone?); warstwy pięści mnożą obroty klatki bez over, inaczej niż broń biała.
+- Weryfikator 18.12: bieg prosty we wszystkich trybach (0-0,4° względem zwykłego biegu), kucanie 25-33° -> 0, stanie identyczne co do bitu; zmieniony test nie osłabiony. NIE PRZYJĘTE: still = 1 - speed/0,3 przełącza się w jednej klatce (prędkość na ziemi natychmiastowa), garda: skok tułowia 29,4° start i 31,5° stop (zwykły bieg 13,7°); chestOnTheMove zdejmuje też pochylenie ciosów w ruchu (cross 22-26°/25-39° -> 0, pałka do 30°/56°, ostrze do 24°/62°). Uda przy ruszeniu z postawy walki skaczą 53-60° już na main (zwykły bieg 22°), naprawiane razem w rundzie 2. Sondy scratchpad v-g1593/.
+- Runda 2 18.12, 69b0721a: wygładzone fightStill (0,2 s) dla klatki i ud; ciosy i parowanie w ruchu kładą sam obrót ponad postawą (blowOnTheMove). Skok na klatkę 0->7->0: tułów w gardzie 31,4° -> 14,6°, uda z pięściami 64,1° -> 49,3° (zwykły bieg 13,8° i 53°); dodatek ciosu w ruchu względem stojącego 8-36° -> 0,0°. Sonda 108 scenariuszy: stanie i ruch bez ciosu identyczne z 9b8f2e84. Bramki 7/7, mutacje 5/5, hash bez zmian.
+- Weryfikator r2 18.12: PRZYJĘTE. Skok tułowia w gardzie 34,8° -> 14,8° (60 kl./s), 35,1° -> 15,6° (30 kl./s); 48 wariantów: tułów najwyżej +1,8° ponad zwykły bieg; cios w ruchu bez gardy 0,0° różnicy względem stojącego; stan wygładzania per rig (WeakMap); stanie bit w bit jak main (852 scenariusze). Zastrzeżenia: próg testu 'tułów ponad biegiem < 14°' na styk (13,5-13,7°), może paść po niezwiązanej zmianie klipu idle; cios w biegu z gardą różni się od stojącego o 21° (pięści) z założenia poprawki; naturalności ciosów w biegu nikt nie ocenił na oko. Sondy scratchpad v-g1593r2/.
+
+### G-1467 Karta Niecałej: adres Collegium Medicum i odstępstwa
+- Ważność: S4 · Zasięg: karta dzielnicy Niecała
+- Opis: Collegium Medicum to Radziwiłłowska 11, nie „przy Staszica”. Punkt „Odstępstwa: do oceny kuratora” zastąpić odsyłaczem do T-401.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: docs
+
+### G-1465 Dół w jezdni 3 Maja (rów z NMT)
+- Ważność: S3 · Zasięg: Niecała, 3 Maja (−95…−90; 240–253), zebra w300663418
+- Opis: Teren do 2,3 m poniżej sąsiedniej jezdni (−6,7 wobec −4,4). NMT ma tu rów do 5 m, NMPT pokazuje poziom ulicy: błąd danych NMT. Poprawka: wyrównać do sąsiadów i dopisać wpis T. Kurator proponuje kontrolę skanu road-terrain-pit (punkt nawierzchni niższy o >1 m od obu sąsiadów w 5 m; baza 14, w tym 6 na 3 Maja).
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: dane mapy (Niecała)
+- 17.12 kurator: korekta NMT_FILLS przyjęta (UWAGI tylko do T-401). Propozycja kontroli skanu: węzeł terenu >1 m niżej od niższego z sąsiadów w 5 m przy NMPT−NMT ≥ 1 m, pokryciu asfalt/kostka i bez budynku w pobliżu.
+
+### G-1430 Dziura w gruncie krakowskie-0-1 przy krawędzi z Niecałą
+- Ważność: S4 · Zasięg: krakowskie-0-1, x -60..-40, z 155..160
+- Opis: 291 z 800 próbek gołego gruntu na dawnym brzegu mapy (tak samo na Podwalu e733e675); z Niecałą 232 próbki przy progu 136, 203 z nich do 5 m od budynku w523488898. Ortofoto bez wpływu; krawędź do scalenia (decyzja 4.12) albo kuracja gruntu. Agent Lublina, 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: landuse-bare-krakowskie-0-1 zielony bez zmiany progu
+
+### G-1429 Dojazd do rewiru przekracza WAY_BACK po zszyciu grafu miasta
+- Ważność: S3 · Zasięg: policja, police-over-tiles:516, ADR-0114
+- Opis: Niecała łączy Al. Solidarności z Prusa i Chmielną; Podzamcze dociera do Czechówki i zachodu Krakowskiego. Najdroższy dojazd: rewir Niecała 403 s, Szewska 361 s przy progu 300 s. Niezmiennik nie utrzyma się przy dalszym rozroście. Agent Lublina, 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: police-over-tiles:516 zielony na mapie z Niecałą bez podnoszenia progu
+- 17.12 weryfikator: NIE PRZYJĘTE, test zawężony bez poprawki w sim; wraca do autora (poprawka w sim, limit 300 s zostaje).
+- 17.12 autor: przesunięcie rewiru nie wystarczy (Krakowskie min. 326 s w głównej sieci); użytkownik wybrał skręt Al. Solidarności → Wodopojna/Świętoduska (b), hash zatwierdzony z góry.
+- 18.12 weryfikator delty Niecałej: komentarz w packages/sim/test/police-over-tiles.test.ts ok. l. 520 podaje 295 s z Niecałą, pomiar autora 273,7 s; ujednolicić przy następnej zmianie testu. PR #1843.
+
+### G-1428 Rewiry policji przeskakują na ślepe pętle sąsiedniej dzielnicy przy rozroście mapy
+- Ważność: S3 · Zasięg: policja, rewiry Krakowskiego (beatsOf), pościg w Starym Mieście
+- Opis: Po imporcie Niecałej rewiry Krakowskiego przechodzą z Kapucyńskiej i pierścienia Bajkowskiego na ślepe pętle Niecała i Cicha; police-patrol traci rewir Kapucyńskiej, police-lanes krok 153 m przy progu 120 m, tessen-hunt-trail załoga wysiada po 42 s (G-911: 20–40 s). Agent Lublina, 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w PR (lublin-niecala, po Podwalu); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: rewiry dzielnicy nie zmieniają się po imporcie sąsiedniej dzielnicy; pościg w Starym Mieście w oknie G-911
+
+### G-1447 Krok drogi A* 124,5 m na Ruskiej po zszyciu grafu
+- Ważność: S4 · Zasięg: police-lanes, Ruska, mapa z Niecałą
+- Opis: Kawałek Ruskiej bez węzła pośredniego (124,5 m przy progu kroku 120 m) był już na Podwalu e733e675 (obok Turystycznej 227 m, Mełgiewskiej 229 m), ale po zszyciu grafu przez Niecałą droga Plac Zamkowy → Bajkowskiego/Szewska przez niego biegnie. Agent Simulation (G-1428), 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie
+- Pakiet właściciela: Infra / Build (tools)
+- Test przyjęcia: police-lanes „A* finds the quickest way” zielony przy progu 120 m
+- OSM w1004769663 ma tu odcinek 113 m bez węzłów; poprawki importu nie umieją wstawiać węzłów. Plan: reguła importu dzieląca długie kawałki linii ulicy (17.12).
+- 17.12: podział kawałków >100 m przy imporcie cofnięty (mikrozałamania, 7 miejsc w skanie, 3 testy policji). Plan: dzielić długie kawałki w pasach ruchu w sim, na prostej, bez zmiany tablic.
+- Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
+
+### G-1458 Kolizje aut na zakręcie Chmielna × Dolna 3 Maja
+- Ważność: S3 · Zasięg: ruch uliczny, Niecała (ADR-0114), węzeł (−87; 299)
+- Opis: Po imporcie Niecałej trasy Prusa → Dolna 3 Maja → Chmielna i odwrotna dają kolizje: Chmielna jest wąska i dwukierunkowa z ostrym zakrętem (pasy przeciwne 2,4 m), auto czekające przed lewym skrętem stoi na łuku, skręcające w prawo w nie wjeżdża. Czerwone: traffic-bodies-beside 10, traffic-junction-drive 4. Klasa G-744. Agent Lublina, 17.12.
+- Status: naprawione (19.12, 1843 scalony); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: Simulation / ECS (sim)
+- Test przyjęcia: traffic-bodies-beside i traffic-junction-drive zielone z Niecałą
+- Poprawka na lublin-niecala (G-1458 6b756c2b, G-1447 8c623dfd), weryfikacja w toku.
+- 17.12 weryfikator: NIE PRZYJĘTE, zakleszczenie na Mełgiewskiej × Andersa (2394; 280), ziarno 5; wraca do autora.
+- 18.12 zakleszczenie usunięte (1c466dd3, 7aa506a9): heldOnEnd w goesFirst, standsForBody przy przecięciu; sonda 5×240 s: stoi ≥150 s 36→18 (main 15), dystans −1,1% wobec main; ziarno 3 −2,5% bez cyklu, niewyjaśnione.
+- #1843 18.12 ~00:15: czerwone npr-perf zielona-budowa-tpp (188 > 184 wywołań; main 184 na granicy) naprawione bez zmiany budżetu: 0c1c10c7 dodatkowe odcinanie siatek mapy po pudełku względem kadru (frustum-box.ts), a002ed19 sygnatura isInFrustum. Lokalnie 176 wywołań, migawki bez zmian, bramki 7/7, npr-perf zielony. Wypchnięte 75fbdb73 (z main); weryfikator zlecony.
+- Weryfikator #1843 18.12: PRZYJĘTE (geometria frustum-box poprawna, sonda 3750 kamer × 150 tys. pudełek: 0 widocznych odciętych; cienie, odbicia i G-bufor bez zmian; 0,33 µs na wywołanie). Luka w teście: mutacje 5/8 (osie x, y, brak rogów). Runda testów zlecona autorowi. CI 75fbdb73 w toku.
+
+### G-1566 test:related nie uznaje za asset pliku .json czytanego z dysku poza public/ i data/
+- Ważność: S4 · Zasięg: tools/test-related; np. tools/assets/sources.json czytany przez packages/app/test/credits.test.ts
+- Opis: isAsset (G-1556) obejmuje pliki w packages/*/public/ i data/ oraz rozszerzenia binarne; .json poza tymi folderami czytany readFileSync nie wiąże się z testem, więc zmiana sources.json nie wybiera credits.test.ts. Znalezione przy G-1559.
+- Status: naprawione (18.12, 1871 scalony); wcześniej: w PR #1871; wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1494 Skrytka KANAL_ALLEY_STASH i para BAY_DRAIN pod podniesionym brukiem
+- Ważność: S4 · Zasięg: packages/sim district-kanal.ts:179 (skrytka), myjnia BAY_DRAIN
+- Opis: Weryfikator G-1490 (18.12): skrytka KANAL_ALLEY_STASH stoi na groundY, 9 cm pod kartonem rd-bk-behind, na którym wg modelu leży torba; para z odpływu myjni BAY_DRAIN startuje 10 cm pod posadzką, która po G-1490 leży na surfaceY.
+- Status: naprawione (18.12, 1837 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+
+### G-1492 Modele bez bryły w innych scenach stoją na groundY pod podniesionym brukiem
+- Ważność: S3 · Zasięg: ok. 25 modeli w kilku scenach (t1, t2, ryokan, garaż, dzielnica pizzy, hebi, po-far)
+- Opis: Po G-1490 (myjnia, brama) ten sam błąd w innych scenach: modele bez bryły na groundY, bruk rysowany na surfaceY 4-16 cm wyżej, część modelu schowana. Przykłady: t2 (4), t1 butts i stools, rd-ry-sake, rd-gr-litter, rd-dp-ramen, rd-pz-metro-lamp, latarnie hebi-bulbs (16 cm), teleskop po-far. Lista: raport fixera G-1490. Poprawka: wzorzec laid z brama-detail.ts i test scene-models-paving rozszerzony na wszystkie sceny.
+- Status: naprawione (18.12, 1837 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Weryfikator G-1490 (18.12): overSolid w scene-models-paving.test.ts liczy prostokąt otaczający wszystkie pryzmaty bryły, na Bramie warunek dumpster-nad-bryłą zawsze prawdziwy; rd-cw-bay (płaski 7 × 5,4 m) na krawędzi z=-2,6 nadal ok. 21% śladu pod brukiem (teren +12–15 cm). Przy poprawce G-1492 zaostrzyć overSolid do pryzmatów.
+- 18.12 fixer: rd-kb-crates, rd-kb-scooter (koi-back) i rd-lit-bent-lamp stoją na surfaceY nad własną bryłą, wbrew regule dla modeli z bryłą; do decyzji, czy reguła ich dotyczy. W tessen-office ławka i krzesło na groundY pod blokiem biura, niesprawdzone.
+- 18.12 weryfikator: NIE PRZYJĘTE. laid(rd-t1-stools) podnosi też rzeczy na ladzie okienka (bryła fumiko-p0.ts:26): wiszą 8 cm nad ladą; trzeba podzielić model. Do obejrzenia: koi-back/rd-kb-canopy na groundY-1,2 cm pod brukiem 8 cm (test bierze tylko modele do 1 cm od groundY), rd-w3-barrel (sink pod trawą +4 cm), rd-gr-downpipe (8 cm względem rynny kładki), siedzący NPC (Fumiko na stołku, czujka Hebi, Kiku) na groundY przy siedziskach 8 cm wyżej.
+- 18.12: r2 PRZYJĘTE, PR #1837. Weryfikator r2: rd-kb-crates i rd-kb-scooter (koi-back) 8 cm nad własną bryłą potwierdzone sondą (nierozstrzygnięte); rd-gr-downpipe 8 cm ponad rynnę kładki na 4,6 m, do obejrzenia na zrzucie Grodzkiej.
+
+### G-1540 Ławka Nobu na Deptaku obrócona według ściany oddalonej o 5,4 m
+- Ważność: S4 · Zasięg: Deptak, deptak-detail.ts:30 PACHINKO_FRONT (306; -77), NOBU_SEAT
+- Opis: Z wyniku againstWall dla PACHINKO_FRONT użyty jest tylko yaw; ławka Nobu stoi przy NOBU_SEAT (306; -76,3), 5,4 m od fasady, z kątem z odległej ściany. Czy wygląda źle: do oceny zrzutem. Znalezione przy pomiarze G-1539.
+- Status: odrzucone: nie glitch (18.12, sonda i zrzuty bez zmian w kodzie); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Sonda i zrzuty 18.12 (scratchpad g1540-probe.txt, g1540-shots-przed/): fasada PACHINKO jest najbliższą ścianą i dla NOBU_SEAT (5,47 m), i dla środka ławki (4,80 m), oba dają yaw -172,875°; ławka stoi przodem do deptaku, równolegle do fasady, płyt i sąsiedniej ławki. Nie glitch.
+
+### G-1539 againstWall poza Rynkiem: nominalne punkty mogą leżeć daleko od ściany, do której przykleja się element
+- Ważność: S4 · Zasięg: Kanał, Grodzka, Deptak: posty patroli, stoły, rury, przystanki, miejsca tłumu
+- Opis: Ta sama klasa co G-1528 i G-1537, poza tabelami Rynku. Do zmierzenia: kanal-patrols.ts (654; 80,5) i (543; -60), grodzka-detail.ts (CHIPS_TABLE, BRIDGE_DOWNPIPE, TESSEN_STOP), deptak-detail.ts, crowd-spots.ts, activity-spots.ts. Propozycja: ogólna kontrola w skanie (przesunięcie againstWall > ok. 1 m) zamiast punktowych testów. Znalezione przy naprawie G-1528.
+- Status: naprawione (18.12, 1858 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Pomiar 18.12 (c114d37a, bez #1856; dane scratchpad g1539-wynik.json): 36 punktów poza tabelami #1856, przesunięcie >1,0 m: 21, >1,5 m: 16, >2 m: 12, >3 m: 8. Najgorsze: crowd-spots.ts:74 (590,-42) 7,54 m; kanal-patrols.ts:98 post Rynek (543,-60) 6,93 m; deptak-detail.ts:30 PACHINKO_FRONT 5,45 m (yaw ławki Nobu); crowd-spots.ts:71 5,40; :64 4,68; activity-spots.ts:154 3,96; :132 3,75; :153 3,61; TESSEN_STOP 1,91. W normie: CHIPS_TABLE, BRIDGE_DOWNPIPE, post Grodzka, UME_GATE 1,3, ramen, Koi, kiosk Lubartowska. Propozycja: againstWall z opcjonalnym maxShift (domyślnie 1,5 m, ostrzeżenie poza wnętrzami budynków) i test przekrojowy wymuszający wszystkie lazy.
+- PR #1858 (po #1856; PRZYJĘTE). Poza testem: againstWall w engine robodogs.ts:59,63; grep callers() daje głośny fałszywy alarm na komentarzu z againstWall(.
+
+### G-1567 Test czekaj „ends after 2 s”: sonda widzi koniec procesu 0,5 s przed jego zapisem końca
+- Ważność: S4 · Zasięg: CI: tools/czekaj/test/czekaj.test.ts:122
+- Opis: Po G-1525 (#1852): w CI #1854 (job 155206109481, Unit tests (2)) polls[gone].at 1797607932081 < endedAt 1797607932620, czyli pierwsza próba z alive=false ma znacznik Date.now() o 539 ms wcześniejszy niż czas zapisany przez date w procesie. at jest brany po sondzie (kill 0 i /proc/pid/stat bez Z), więc albo zegar w workerze vitest jest przestawiony (fałszywe timery innego testu w pliku?), albo sonda myli proces (pid, exec). Kod czekaj i #1854 nietknięte. Uodpornić bez luzowania po ustaleniu przyczyny.
+- Status: naprawione (18.12, 1868 scalony); wcześniej: w PR (#1868); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- 18.12 16:00 drugi przypadek: #1824 (job 155252511629, Unit tests (2)), at 1797609192026 < endedAt 1797609192205 (179 ms). Powtarzalne na shardzie 2, blokuje scalanie PR-ów.
+- 18.12 przyczyna: uutils coreutils 0.10.0 na ubuntu-26.04, date +%3N bez zer wiodących nanosekund (0,1–0,9 s błędu w pierwszych 100 ms sekundy). Poprawka testu: /proc/uptime. Inne użycia %N w tools/, .github/ i skryptach: brak (grep 18.12).
+
+### G-1559 test:related pomija import .json w źródłach
+- Ważność: S4 · Zasięg: tools/test-related, bramki autora
+- Opis: resolveImport w tools/test-related dopisuje tylko .ts, więc import "./x.json" nie trafia do grafu: zmiana samego pliku .json importowanego przez kod nie wybiera testów tego kodu. Ta sama klasa co G-1556; znalezione przy jego naprawie.
+- Status: naprawione (18.12, 1866 scalony); wcześniej: w PR (#1866); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1556 test:related pomija testy czytające assety .glb przez readFileSync
+- Ważność: S3 · Zasięg: tools/test-related, bramki autora
+- Opis: Zmiana samego vehicle-props.glb nie uruchamia testów, które go czytają (car-seat-model, vehicle-props, vehicle-wheels i inne): ADR-0131 E1 przeszedł bramki autora, a car-seat-model.test.ts:370 padał. Wybór testów powinien wiązać pliki .glb (i inne assety czytane z dysku) z testami, które je otwierają.
+- Status: naprawione (18.12, 1866 scalony); wcześniej: w PR (#1866); wcześniej: w naprawie (18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+
+### G-1499 Maszyny hali W-3 chodzą na zegarze klatek, nie na simClock
+- Ważność: S4 · Zasięg: engine hala W-3 (taśmy, ramiona, suwnica), migawki e2e
+- Opis: Fixer G-1482 (18.12): jednostki na taśmie, ramiona, suwnica i strażnicy na alejce ruszają się przy zamrożonej grze (ok. 1,2% pikseli klatki); każda migawka W-3 potrzebuje maski. Przy okazji: dwaj strażnicy Tessenu na alejce poza falą bez tagu kontraktu (sprawdzić, czy zamierzone).
+- Status: naprawione (18.12, 1836 scalony); wcześniej: w PR #1836; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: engine
+- Fixer 18.12 (7691d3ae): W3View.update na figures; ruch w zamrożonej klatce 1,70% → 0. Maska w #1833 zostaje: faza linii zależy od sekund klatek sprzed simClock(true) (W3View.time od startu renderera); usunięcie wymaga podawania czasu symulacji do frame (Infra). Iskry spawania (ParticleSystem) dalej na zegarze Babylona. Strażnicy na alejce to W3_TECHNICIANS (ADR-0082 §3.6), zamierzone. W specu #1833 c1-w1 i c1-w2 wracają po sim.world.remove (opis „dwaj usunięci” nieprawdziwy).
+
+### G-1515 Po wczytaniu w trakcie pościgu HUD pokazuje heat 0 do następnego HeatChanged
+- Ważność: S3 · Zasięg: HUD heat, każda gra wczytana z heat > 0
+- Opis: HeatHud bierze poziom i sylwetkę tylko ze zdarzeń HeatChanged; po wczytaniu gry z heat 2 w domenie HUD ma poziom 0 (sonda: 30 kroków), a krąg szukania 6d (z domain.heat) już jest. Poprawka: HeatHud na starcie i po wczytaniu czyta domain.heat jak searchAreaVm. Znalezisko etapu 6d ADR-0116.
+- Status: naprawione (18.12, 1845 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: app
+- 18.12 przy naprawie CI #1845 (4201b607): na main pościg na żywo (heat > 0 bez szukania) dawał w oknie czekania powód „combat” zamiast „wanted”, bo inCombat liczył też hunted. Rozdzielone fightOn i hunted. Brak testu, który podnosi heat na żywo zdarzeniem i sprawdza „wanted” (dziś tylko droga przez wczytanie).
+
+### G-1491 CI pomija E2E dla zmian wysokości rysowanych elementów w packages/sim/src/content
+- Ważność: S4 · Zasięg: .github CI, filtr ścieżek E2E
+- Opis: Weryfikator #1827 (18.12): PR zmieniający wysokość rysowanych śmieci w scenach (sim/content) ma E2E pominięte przez filtr ścieżek; tak samo #1821 (stragan). Sprawdzić, czy filtr celowo pomija sim/content (ADR-0046) i czy migawka NPR nie powinna łapać takich zmian.
+- Status: naprawione (18.12, 1829 scalony); wcześniej: w PR #1829; wcześniej: zgłoszone
+- Pakiet właściciela: .github
+- Fixer 18.12: wszystkie 5 grup e2e dla zmian treści (+ok. 16% przebiegów e2e na PR). Tańszy wariant: wyjście e2e_shards z ci-scope, macierz fromJSON, tylko grupa 1 (npr-perf) dla samej treści; wymaga zmiany isFull.
+
+### G-1542 spotNear przesuwa punkty bez kontroli odległości od nominału
+- Ważność: S4 · Zasięg: sim: wywołania spotNear
+- Opis: Jak againstWall przed G-1539: spotNear odsuwa punkt z kodu do najbliższego wolnego miejsca, a żaden test nie sprawdza, o ile. Niemierzone. Propozycja: pomiar jak w G-1539 i ewentualnie ten sam test przekrojowy z limitem. Znalezione przy naprawie G-1539.
+- Status: naprawione (18.12, 1862 scalony); wcześniej: w PR (#1862, 18.12); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Pomiar 18.12 (origin/main 13bb425a): 71 wywołań z 18 miejsc; >0,5 m: 1 (devices.ts:121, (775,366)→(775,18;367,44), 1,45 m), >1,5 m: 0; hideoHome (district-kanal.ts:88) 0,10 m; reszta ≤0,002 m. Błędu w grze nie widać. Poprawka: przenieść nominał devices.ts:121 (bit w bit) i test przekrojowy jak wall-places z progiem 0,5 m (po przeniesieniu 0,15 m), bez maxShift. Dane: scratchpad g1542/out.json.
+
+### G-1533 test:related może odciąć złote testy przy zmianie samego core/src/index.ts
+- Ważność: S4 · Zasięg: bramki: test:related, zmiana packages/core/src/index.ts
+- Opis: Przy zmianie samego packages/core/src/index.ts (1163 testy zależne, limit --max 40) złote testy z rangą 1 (G-1532, #1851) mogą zostać odcięte przez --max. Do rozważenia: złote testy poza limitem --max. Znalezione przy G-1532.
+- Status: naprawione (18.12, 1857 scalony); wcześniej: w PR; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: tools
+- PR #1857: złote poza limitem --max (core/src/index.ts 0/5 → 5/5 złotych, 45 testów).
+
+### G-1537 Nominalne punkty frontów Rynku daleko od ściany, do której przykleja się element
+- Ważność: S4 · Zasięg: Kanał/Rynek: KARAOKE, GRODZKA_LANTERN, RYNEK_VENDING
+- Opis: Ta sama klasa co G-1528: againstWall przyciąga element do najbliższej ściany bez limitu odległości, więc pozycja w kodzie rozjeżdża się z faktyczną. Pomiar nearestWall z nominalnych punktów: KARAOKE (556; -36,5) 3,52 m, lampa GRODZKA_LANTERN (577; -23) 3,41 m, automat RYNEK_VENDING (590; -10) 2,46 m; SAKE 0,01 m w porządku. Nie sprawdzono, czy gracz widzi rozjazd. Propozycja: poprawić punkty na faktyczne razem z G-1528 albo ostrzeżenie w againstWall powyżej ok. 1 m. Znalezione przy G-1528.
+- Status: naprawione (18.12, 1856 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- PR #1856 (weryfikator PRZYJĘTE; pozycje bitowo bez zmian).
+
+### G-1528 Front DENKI za Tetsu nie leży na ścianie
+- Ważność: S4 · Zasięg: Kanał, stoisko Tetsu i neon DENKI (571; −29,5)
+- Opis: Komentarz w rynek-detail.ts mówi, że Tetsu stoi przed frontem DENKI za nim, ale nearestWall(571,5; −31) daje 7,46 m do najbliższej ściany. Sprawdzić, czy DENKI i jego neon leżą na ścianie z WALLS, czy ściana ze źródła map jest gdzie indziej (neon w powietrzu?). Stan sprzed G-1516. Znalezione przy weryfikacji G-1516.
+- Status: naprawione (18.12, 1856 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone; wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: sim
+- Zbadane 18.12 (c114d37a): neon DENKI przyklejony przez againstWall do ściany z WALLS (567,36; -24,96), 0,16 m od ściany, dół ok. 4,1 m nad gruntem; nie lewituje. Nominalny punkt (571; -29,5) leży 5,98 m od ściany, Tetsu 7,46 m, stół 8,74 m: stoją na placu, komentarze „in front of DENKI” w rynek-detail.ts i district-kanal.ts są nieprecyzyjne. Poprawka najtańsza: RYNEK_FRONTS.denki na (567,4; -25,0) i komentarze; przesunięcie Tetsu tylko na decyzję projektu (ruszy dialog, patrole, złoty hash). #1837 nie dotyka tego miejsca.
+- PR #1856 (weryfikator PRZYJĘTE; pozycje bitowo bez zmian).
+
 ### G-1521 Test G-1497 w w3-cover-picture za wolny dla bramki czasu nowego testu
 - Ważność: S4 · Zasięg: CI: Unit test time na wszystkich PR-ach po #1840
 - Opis: packages/sim/test/w3-cover-picture.test.ts 'loaded on its way in, it goes on in as it would have, staggered too (G-1497)': 11,8 s przy limicie 20 s (nowy test do 50%); cały plik 21,7 -> 47-67 s. Czerwone Unit test time na #1820 i #1829. Skrócić test (mniej kroków, wspólne przygotowanie świata), bez podnoszenia limitów.

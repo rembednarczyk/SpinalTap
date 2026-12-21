@@ -161,7 +161,7 @@ const wallBy = (ctx: SimContext, x: number, z: number, floor: number, height: nu
  * G-1210), its parking anchor goes along: left in the wall, it drew the car back in at every step (set
  * down through a murek, 0.9 m in and out each step for good). A braked car's anchor stays, as before.
  */
-const pushAside = (car: CarState, d: V3): void => {
+export const pushAside = (car: CarState, d: V3): void => {
   car.pos = v3(car.pos.x + d.x, car.pos.y, car.pos.z + d.z);
   if (car.hold && setDown(car)) car.hold = v3(car.hold.x + d.x, car.hold.y, car.hold.z + d.z);
 };
@@ -212,6 +212,8 @@ export interface TrafficHit {
   readonly other: EntityId | null;
   readonly energy: number;
   readonly theirs: number;
+  /** The car's own speed into the vehicle along the contact (m/s): the closing speed less the vehicle's (ADR-0130 §6, a vehicle driving into her is no deed of hers). */
+  readonly own: number;
   readonly vehicle: { readonly st: VehicleState; readonly model: VehicleModel; readonly at: Vec3 } | null;
 }
 
@@ -224,7 +226,7 @@ export interface TrafficHit {
  * (kinematic) and takes its share as damage (stage 3, `struckVehicle`).
  */
 export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): TrafficHit => {
-  let hit: TrafficHit = { speed: 0, other: null, energy: 0, theirs: 0, vehicle: null };
+  let hit: TrafficHit = { speed: 0, other: null, energy: 0, theirs: 0, own: 0, vehicle: null };
   const circles = bodyCircles(car);
   for (const v of ctx.world.with("vehicle")) {
     if (v.id === self || Math.abs(car.pos.y - v.position.y) > 3) continue;
@@ -259,7 +261,7 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
       // wheels' spin; one coming at her pushes her on as before (its share waits for stage 3).
       const part = theirs - BOUNCE * into - dot(car.vel, best.n);
       if (theirs <= 0 && part > 0) car.vel = add(car.vel, scale(best.n, part));
-      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a, theirs: share.b, vehicle: { st, model: bodyOf(v), at: v.position } };
+      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a, theirs: share.b, own: -into - theirs, vehicle: { st, model: bodyOf(v), at: v.position } };
     }
   }
   return hit;

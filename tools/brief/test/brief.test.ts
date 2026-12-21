@@ -19,6 +19,7 @@ const FIELDS = {
   uwagi: ["komentarz `leave` do poprawy"],
   narzedzia: ["`pnpm lublin:pomiary --ref origin/main`"],
   pakiety: "tools",
+  kolizje: "brak: merge-tree z #1926 i #1932 bez konfliktu, inne pliki",
 };
 const dirs: string[] = [];
 
@@ -52,7 +53,9 @@ describe("brief.py (ADR-0122 P19)", () => {
     expect(r.out).toContain("docs/agenci-zasady.md");
     expect(r.out).toContain("Limit ok. 25 plików");
     expect(r.out).toContain("ostatnim commicie `docs:`");
-    expect(r.out).toContain("2,5 tys. znaków");
+    expect(r.out).toContain("1,5 tys. znaków");
+    expect(r.out).toContain("## Kolizje z otwartymi PR-ami\n- brak: merge-tree z #1926 i #1932 bez konfliktu, inne pliki\n");
+    expect(r.out).toContain("osobnej sekcji „Wykonanie”");
     expect(r.out).toMatch(/Czekanie najwyżej 270 s w jednym wywołaniu/);
     expect(r.out).toMatch(/Czytasz deklaracje, nie pliki: `pnpm kod/);
     expect(r.out).toMatch(/Po ok\. 100 turach commitujesz/);
@@ -76,7 +79,7 @@ describe("brief.py (ADR-0122 P19)", () => {
   });
 
   it("leaves out optional sections the fields do not have", () => {
-    const r = run("glitch-fixer", { tytul: "G-1", zadanie: "g1", scratchpad: PAD, galaz: "fix/g1", cel: "Poprawka G-1." });
+    const r = run("glitch-fixer", { tytul: "G-1", zadanie: "g1", scratchpad: PAD, galaz: "fix/g1", cel: "Poprawka G-1.", kolizje: "brak" });
     expect(r.code).toBe(0);
     expect(r.out).toContain("## Cel\n- Poprawka G-1.\n");
     expect(r.out).not.toContain("## Warunki z weryfikacji");
@@ -97,6 +100,7 @@ describe("brief.py (ADR-0122 P19)", () => {
     ["a role with no start budget", "orchestrator", FIELDS, /Budżet startu/],
     ["a missing goal", "feature-builder", { ...FIELDS, cel: [] }, /brak pola cel/],
     ["a missing branch of an author", "feature-builder", { ...FIELDS, galaz: "" }, /brak pola galaz/],
+    ["an author's brief without the check against open PRs (20.12)", "glitch-fixer", { ...FIELDS, kolizje: " " }, /brak pola kolizje/],
     ["a relative scratchpad", "feature-builder", { ...FIELDS, scratchpad: "scratchpad" }, /pełna ścieżka/],
     ["bad JSON", "feature-builder", "{ cel:", /nie czytam/],
   ])("refuses %s with code 2 and the reason", (_name, role, fields, reason) => {

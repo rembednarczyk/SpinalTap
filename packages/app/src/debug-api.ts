@@ -2,6 +2,7 @@ import { type ActivityId, type BreachDaemonId, type DomainEvents, type DomainSta
 import type { PerfSample, PreviewState } from "@seki/engine";
 import { type Entity, type FixedStepLoop, TRAFFIC_ROUTES, clinicPoint, koiPoint, w3 } from "@seki/sim";
 import type { UiStore } from "@seki/ui";
+import { seatInNearestCar } from "./debug-car";
 import type { GameSession } from "./game-session";
 
 /** Test hook exposed as window.__seki. Used by Playwright smoke, snapshot and perf checks. */
@@ -63,8 +64,17 @@ export interface DebugApi {
   cars(): { x: number; y: number; z: number; yaw: number; speed: number; lane: string; index: number }[];
   /** The characters doing something (ADR-0040, a carry of ADR-0128 too), where they are and how fast they go: the e2e finds a carrier by it. */
   doing(): { id: number; activity: ActivityId; x: number; y: number; z: number; speed: number }[];
+  /** Seats her at the wheel of the parked sedan nearest to her by the break-in (ADR-0134 stage 4 e2e): false without one. */
+  seatInNearestCar(): boolean;
+  /**
+   * The lamps of the car she drives as the renderer drew them last frame (ADR-0134 stage 4): her stalk's side (-1 left,
+   * 0 none, 1 right), her rear lamps' level (1 the stops) and reversing lamp, the cars' indicators drawn; null on foot.
+   */
+  ownLamps?: () => { side: number; tail: number; reversing: boolean; drawn: number } | null;
   /** Sets the damage (0..1) of the car she drives (ADR-0097 §5; the smoke's screenshots); false on foot. */
   damageCar(damage: number): boolean;
+  /** Sets the damage (0..1) of the parked car nearest to her (ADR-0130 stage 7; its smoke's screenshots): its place, null with none. */
+  damageParked(damage: number): string | null;
   setPaused(paused: boolean): void;
   /** Brings in the map's tiles round (x, z) (ADR-0115 B3c6d3): a teleport there waits for it; at once when the whole city is in. */
   tilesAt(x: number, z: number): Promise<void>;
@@ -136,6 +146,17 @@ const doingOf = (e: Entity): ReturnType<DebugApi["doing"]> =>
 const carOf = ({ position: p, yaw, vehicle: v }: Entity): ReturnType<DebugApi["cars"]> =>
   v ? [{ x: p.x, y: p.y, z: p.z, yaw, speed: v.v, lane: TRAFFIC_ROUTES[v.route]?.id ?? "?", index: v.index }] : [];
 
+/** The parked car nearest to her given `damage` in the session, as a crash into it would (ADR-0130 §4): its place. */
+const damageParked = (session: GameSession, damage: number): string | null => {
+  const p = session.sim.player();
+  if (!p) return null;
+  const far = (e: Entity) => Math.hypot(e.position.x - p.position.x, e.position.z - p.position.z);
+  const near = [...session.sim.world.with("parkedCar")].sort((a, b) => far(a) - far(b))[0];
+  if (!near) return null;
+  session.sim.session.street.parkedDamage.set(near.parkedCar.place, Math.min(1, Math.max(0, damage)));
+  return near.parkedCar.place;
+};
+
 export const createDebugApi = (
   session: GameSession,
   ui: UiStore,
@@ -186,6 +207,8 @@ export const createDebugApi = (
     car.damage = Math.min(1, Math.max(0, damage));
     return true;
   },
+  damageParked: (damage) => damageParked(session, damage),
+  seatInNearestCar: () => seatInNearestCar(session),
   setPaused(paused) {
     loop.paused = paused;
   },

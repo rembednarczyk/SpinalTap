@@ -67,6 +67,7 @@ export const ENEMY_XP: Readonly<Record<EnemyTypeId, number>> = {
   hebi_lookout: 50,
   hebi_ganger: 60,
   hebi_brawler: 70,
+  hebi_thug: 60,
   hebi_enforcer: 120,
   kagami_cleaner: 140,
   tessen_guard: 130,

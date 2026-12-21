@@ -77,6 +77,7 @@ import { lanePieces, segmentPieces } from "./world-samples";
 import { metroBlocked, metroExitBare, metroInBuilding, metroNearHeritage, metroShaftOpen, metroShaftRay } from "./metro-entrances";
 import { lanternsByPassages } from "./passage-lanterns";
 import { bareOnCover } from "./bare-on-cover";
+import { fillRemovedOnGreen } from "./fill-removed-on-green";
 import { lampOnOrtoCarriageway } from "./lamp-on-orto-carriageway";
 import { lotsHuggingCarriageway } from "./lot-hugs-carriageway";
 import { beaconOffTip, sceneLampInSolid } from "./scene-lamps";
@@ -86,6 +87,7 @@ import { fillAreaMismatch } from "./fill-area";
 import { fillGap } from "./fill-gap";
 import { fillOnGreen, lawnOnLeafOffPaving } from "./fill-on-green";
 import { lanePlaceOnGreen } from "./lane-place-on-green";
+import { withinReach } from "./lane-reach";
 import { lawnStripOnPaving, mapLawns } from "./lawn-strip-on-paving";
 import { groundUnderPlinth, steepWayCut } from "./terrain-cuts";
 import { generatedCity } from "../../osm-import/test/city.ts";
@@ -297,10 +299,6 @@ const carLanes = TRAFFIC_LANES.filter((r) => r.use !== "deliveries");
 const carStreets = ROAD_CHAINS.filter((c) => c.use === "cars");
 /** The side streets cars park along (ADR-0050). */
 const kerbStreets = carStreets.filter((c) => c.kind === "residential" || c.kind === "tertiary" || c.kind === "unclassified");
-
-/** How far (x, z) lies from a route at the street's level: Alchemia's ramp routes go under T0's square down to P-1 (`streetSegments`). */
-const fromStreetLane = (r: TrafficRoute, x: number, z: number): number =>
-  r.ownWay ? Math.min(Infinity, ...streetSegments(r).map((seg) => projectOn(seg, x, z).d)) : projectOn(r.points, x, z).d;
 
 /** Samples along a lane every `step` metres. */
 const along = (r: TrafficRoute, step: number) => {
@@ -858,16 +856,19 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
       }),
     ),
   /** A crowd lane's walker on a car lane (the set pieces' own lanes aside). */
-  "walker-on-car-lane": () =>
-    CROWD_LANES.filter((l) => !l.id.startsWith("targ-") && !l.id.startsWith("doki-")).flatMap((l) =>
-      l.points.flatMap(([x, z]) => (cars.some((r) => projectOn(r.points, x, z).d < 2.5) ? [{ at: near(x, z), what: l.id }] : [])),
-    ),
+  "walker-on-car-lane": () => {
+    const onCarLane = withinReach(cars.map((r) => r.points), 2.5);
+    return CROWD_LANES.filter((l) => !l.id.startsWith("targ-") && !l.id.startsWith("doki-")).flatMap((l) => l.points.flatMap(([x, z]) => (onCarLane(x, z) ? [{ at: near(x, z), what: l.id }] : [])));
+  },
   /** A solid piece of furniture (covers and bollards aside) a car would drive into, its body-only solids too (G-1043). */
-  "furniture-in-car-lane": () =>
-    Object.values(WORLD_STREET_PROPS)
+  "furniture-in-car-lane": () => {
+    const solid = Object.values(WORLD_STREET_PROPS)
       .flat()
-      .filter((i) => i.prop !== "manhole" && i.prop !== "bollard" && solidRadius(i) > 0)
-      .flatMap((i) => (cars.some((r) => fromStreetLane(r, i.x, i.z) < solidRadius(i) + 0.9) ? [{ at: near(i.x, i.z), what: i.prop }] : [])),
+      .filter((i) => i.prop !== "manhole" && i.prop !== "bollard" && solidRadius(i) > 0);
+    // At the street's level: Alchemia's ramp routes go under T0's square down to P-1 (`streetSegments`).
+    const lanes = withinReach(cars.flatMap((r) => (r.ownWay ? streetSegments(r) : [r.points])), solid.reduce((m, i) => Math.max(m, solidRadius(i) + 0.9), 0));
+    return solid.flatMap((i) => (lanes(i.x, i.z, solidRadius(i) + 0.9) ? [{ at: near(i.x, i.z), what: i.prop }] : []));
+  },
   /**
    * A piece people walk round (a café's garden, a board, a bench, a bin, a stall…) in the clear zone
    * before a door (ADR-0094 stage 1): an entrance of the map, a passage's mouth (the gates, Trasa
@@ -2659,6 +2660,8 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
   "landuse-bare": () => LANDUSE_BARE(),
   /** A `landuse-bare` sample the orthophoto's cover shows green or light paving: what the import lays a lawn or paving on (ADR-0077 step 1.1, `bare-on-cover.ts`). */
   "bare-on-cover": () => bareOnCover(LANDUSE_BARE(), MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
+  /** A 0.5 m sample of bare terrain on the cover's green in a gap up to 3 m across between two lawns of the map: a lawn the bare ground rule cut (curator's review of G-1724, G-1743, `fill-removed-on-green.ts`). */
+  "fill-removed-on-green": () => fillRemovedOnGreen(MAP_CHUNKS, MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A 0.5 m sample of the orthophoto's green under the paving the bare ground rule laid: a lawn taken for a square (ADR-0077 step 1.2, T-285, `fill-on-green.ts`). */
   "fill-on-green": () => fillOnGreen(generatedCity().stats, MAP_REGIONS.map((r) => readCover(r.slug)).filter((c) => c !== undefined)),
   /** A 0.5 m sample of the orthophoto's green under a carriageway or pavement past the map's bands by a node where a one-way street's lanes split or join: a lane laid onto a lawn (G-825, `lane-place-on-green.ts`). */

@@ -26,5 +26,5 @@ Jesteś stałym agentem rozrostu mapy Lublina. Masz stały slot w limicie agent�
 - Zanim zaczniesz czytać kod toru, otwórz `docs/tory/lublin-kod.md`. Po kroku popraw ją w swoim commicie `docs:`.
 - Bez podnoszenia limitów czasu i budżetów; skan i testy, które rosną z mapą, przyspieszasz etapem E4, nie wyjątkami.
 
-## Raport (najwyżej 2,5 tys. znaków; szczegóły do pliku `<zadanie>-raport.md` w scratchpadzie)
+## Raport (najwyżej 1,5 tys. znaków; szczegóły do pliku `<zadanie>-raport.md` w scratchpadzie)
 Po polsku: co zrobione, liczby przed i po (rozmiar paczki, pamięć, czas startu, czas skanu, km² mapy), co zostało na kolejny etap, czego nie sprawdzono, gałąź i SHA.

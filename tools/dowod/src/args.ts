@@ -4,10 +4,14 @@
  * `--files a.ts,b.ts` are the same.
  */
 
-export const MUTATE_USAGE = "użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]";
+export const MUTATE_USAGE =
+  "użycie: pnpm mutate <plik-mutacji.json> [--auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20]] [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]\n" +
+  "        pnpm mutate --auto-progi [--testy <ścieżki…>] [--base origin/main] [--lista] [--max 20] […]";
 export const DOWOD_USAGE = "użycie: pnpm dowod <test…> --files <ścieżki…> [--base origin/main] [--ref HEAD] [--out <katalog>] [--timeout 900] [--no-lock]";
 
 export const TIMEOUT_DEFAULT_S = 900;
+/** `--max` of `--auto-progi`: more candidates run only the first ones in the diff's order. */
+export const AUTO_MAX_DEFAULT = 20;
 
 interface Common {
   readonly out: string | null;
@@ -17,9 +21,21 @@ interface Common {
 }
 
 export interface MutateArgs extends Common {
-  readonly spec: string;
+  /** Null: `--auto-progi` without a file of mutations. */
+  readonly spec: string | null;
   readonly only: readonly string[];
   readonly baseline: boolean;
+  /** `--auto-progi`: the change's numeric constants, ×0,5 and ×3 (`auto.ts`); null without it. */
+  readonly auto: AutoArgs | null;
+}
+
+export interface AutoArgs {
+  readonly base: string;
+  /** `--testy`: the tests of the automatic mutations (empty: the file's `testy`, else the related ones). */
+  readonly tests: readonly string[];
+  /** `--lista`: only the candidates, nothing run. */
+  readonly list: boolean;
+  readonly max: number;
 }
 
 export interface DowodArgs extends Common {
@@ -28,9 +44,9 @@ export interface DowodArgs extends Common {
   readonly base: string;
 }
 
-const LISTS = new Set(["--only", "--files"]);
-const VALUES = new Set(["--out", "--ref", "--timeout", "--base"]);
-const FLAGS = new Set(["--no-baseline", "--no-lock"]);
+const LISTS = new Set(["--only", "--files", "--testy"]);
+const VALUES = new Set(["--out", "--ref", "--timeout", "--base", "--max"]);
+const FLAGS = new Set(["--no-baseline", "--no-lock", "--auto-progi", "--lista"]);
 
 /** Positionals, list options, value options and flags; an unknown option throws. */
 const split = (argv: readonly string[]): { pos: string[]; lists: Map<string, string[]>; values: Map<string, string>; flags: Set<string> } => {
@@ -66,16 +82,30 @@ const common = (values: Map<string, string>, flags: Set<string>): Common => {
   return { out: values.get("--out") ?? null, ref: values.get("--ref") ?? "HEAD", timeoutS, noLock: flags.has("--no-lock") };
 };
 
+const autoArgs = (lists: Map<string, string[]>, values: Map<string, string>, flags: Set<string>): AutoArgs | null => {
+  if (!flags.has("--auto-progi")) {
+    const stray = ["--base", "--testy", "--lista", "--max"].filter((o) => values.has(o) || lists.has(o) || flags.has(o));
+    if (stray.length > 0) throw new Error(`${stray.join(", ")}: tylko z --auto-progi (--base bez niego to opcja pnpm dowod)`);
+    return null;
+  }
+  const max = Number(values.get("--max") ?? AUTO_MAX_DEFAULT);
+  if (!Number.isInteger(max) || max < 1) throw new Error("--max: liczba całkowita ≥ 1");
+  if (lists.has("--testy") && lists.get("--testy")!.length === 0) throw new Error("--testy: co najmniej jedna ścieżka");
+  return { base: values.get("--base") ?? "origin/main", tests: lists.get("--testy") ?? [], list: flags.has("--lista"), max };
+};
+
 export const parseMutateArgs = (argv: readonly string[]): MutateArgs => {
   const { pos, lists, values, flags } = split(argv);
-  if (values.has("--base") || lists.has("--files")) throw new Error("--base i --files są opcjami pnpm dowod");
-  if (pos.length !== 1) throw new Error("jeden plik mutacji");
-  return { ...common(values, flags), spec: pos[0]!, only: lists.get("--only") ?? [], baseline: !flags.has("--no-baseline") };
+  if (lists.has("--files")) throw new Error("--files jest opcją pnpm dowod");
+  const auto = autoArgs(lists, values, flags);
+  if (pos.length > 1 || (pos.length === 0 && !auto)) throw new Error("jeden plik mutacji (bez pliku tylko z --auto-progi)");
+  return { ...common(values, flags), spec: pos[0] ?? null, only: lists.get("--only") ?? [], baseline: !flags.has("--no-baseline"), auto };
 };
 
 export const parseDowodArgs = (argv: readonly string[]): DowodArgs => {
   const { pos, lists, values, flags } = split(argv);
-  if (lists.has("--only") || flags.has("--no-baseline")) throw new Error("--only i --no-baseline są opcjami pnpm mutate");
+  const mutateOnly = ["--only", "--no-baseline", "--auto-progi", "--testy", "--lista", "--max"].filter((o) => lists.has(o) || flags.has(o) || values.has(o));
+  if (mutateOnly.length > 0) throw new Error(`${mutateOnly.join(", ")}: opcje pnpm mutate`);
   const files = lists.get("--files") ?? [];
   if (pos.length === 0) throw new Error("co najmniej jeden test");
   if (files.length === 0) throw new Error("--files: pliki zmiany, które wracają do bazy");

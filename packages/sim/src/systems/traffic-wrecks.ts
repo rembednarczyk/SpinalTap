@@ -1,6 +1,7 @@
 import type { EntityId } from "@seki/core";
 import { onRoad } from "../content/lublin/roads";
 import type { Entity, VehicleState } from "../world/components";
+import { safeSpeed } from "./traffic-headway";
 
 /*
  * The traffic behind a wreck standing on its lane (ADR-0130 §3, the user's decision 2 of 18.12: "it stands, they go
@@ -42,16 +43,19 @@ export interface WreckRules {
 /** A vehicle of the traffic past its wreck's worth of damage (ADR-0130 §3). */
 export const isWreck = (st: Pick<VehicleState, "damage">): boolean => st.damage >= 1;
 
-/** Heading within this (its cosine) of the wreck's, it is behind it, not crossing its way (`MERGE_COS`). */
+/** Heading within this (its cosine) of the wreck's, it is behind it, not crossing its way (`MERGE_COS`): reckoning. */
 const SAME_WAY = 0.7;
-/** Once this far aside towards one side (m), it goes round on that side without asking again. */
+/** Once this far aside towards one side (m), it goes round on that side without asking again (art. 22 ust. 1 PoRD, rule of the game for the number). */
 const COMMITTED = 0.3;
-/** The furthest aside it goes round a wreck (m): into the next lane, a lane being 2.75–3.5 m wide. */
+/** The furthest aside it goes round a wreck (m): into the next lane, a lane being 2.75–3.5 m wide (art. 23 ust. 1 pkt 2 PoRD, rule of the game). */
 const ROUND_MAX = 3.5;
-/** Steps along the way round at which the carriageway is asked for (m), and the room its outer side keeps from the kerb. */
+/** Steps along the way round at which the carriageway is asked for (m), and the room its outer side keeps from the kerb: reckoning, rule of the game. */
 const ROAD_STEP = 1.5;
 const KERB = 0.2;
-/** Seconds of an oncoming vehicle's drive the way round keeps clear of: stepping aside, starting off and past the wreck. */
+/**
+ * Seconds of an oncoming vehicle's drive the way round keeps clear of: stepping aside, starting off and past the wreck
+ * (art. 23 ust. 1 pkt 2 PoRD: going round, no oncoming one put at risk; rule of the game for the number).
+ */
 const ONCOMING_SECONDS = 6;
 
 /** `o`'s place ahead of `pose` along it and across it, to its right (m). */
@@ -114,7 +118,8 @@ export const wreckInWay = (self: Vehicle, o: Vehicle, pose: Pose, reach: number,
   if (at.fwd <= -(st.half.l + w.l + rules.follow) || at.fwd > reach + w.l || Math.abs(at.lat) > clear + rules.margin) return false;
   if (at.fwd > 0 && Math.abs(at.lat) <= st.half.w + w.w + rules.margin) {
     const gap = at.fwd - st.half.l - w.l;
-    const allowed = gap <= rules.follow ? 0 : Math.sqrt(2 * rules.brake * (gap - rules.follow));
+    // A wreck stands: kept behind as anything standing, its stopping way and its reaction's way (ADR-0133 point 3).
+    const allowed = safeSpeed(gap, 0, rules.follow, rules.brake);
     if (allowed < out.allowed) [out.allowed, out.player] = [allowed, at.lat];
   }
   out.beside ??= at.lat;

@@ -321,23 +321,49 @@ describe("the hunt by Tessen's patrol cars (ADR-0116 stage 6b)", () => {
   it("three cars at heat 3 get to the place apart, and all go back to their beats after the hunt (seed 2)", () => toOnePlace(2, 3, true));
   it("three cars at heat 3 get to the place apart and leave it after the hunt (seed 3)", () => toOnePlace(3, 3, false));
 
-  /** On foot at the end of Grafa (seed `seed`, heat 3), she 57 m short of where she was seen, facing the place: the three get there in a row in the order they come, none through another. */
+  /**
+   * On foot at the end of Grafa (seed `seed`, heat 3), she 57 m short of where she was seen, facing the place: the
+   * three on their way, held at heat 3 till all are at it, at most a minute, the least gap between two of them so
+   * far. Played on to `seconds` and kept in memory (G-1816): seed 3's run is split over two tests, the second going
+   * on with the first's simulation, or playing it from the start when it runs alone; the steps are the run's.
+   */
+  const ends = new Map<number, { sim: Simulation; seen: number; steps: number; worst: number; done: boolean }>();
+  const toTheEnd = (seed: number, seconds: number) => {
+    let r = ends.get(seed);
+    if (!r) {
+      const sim = game(seed);
+      const seen = GRAFA.length - 3;
+      teleportPlayer(sim, onGrafa(seen - 57, 7), lanePose(GRAFA, seen - 57, 7).yaw);
+      ends.set(seed, (r = { sim, seen, steps: 0, worst: Infinity, done: false }));
+    }
+    const run = r;
+    const all = () => units(run.sim).length === 3 && units(run.sim).every((u) => u.stage === "engage");
+    const left = Math.min(seconds, 60) * 60 - run.steps;
+    if (!run.done && left > 0) {
+      run.steps += held(run.sim, tessen(3, onGrafa(run.seen)), left, () => {
+        run.worst = Math.min(run.worst, closest(run.sim));
+        return all();
+      });
+      run.done = all();
+    }
+    if (seconds >= 60) ends.delete(seed);
+    return run;
+  };
+
+  /** The three get there in a row in the order they come, none through another. */
   const atTheEnd = (seed: number): void => {
-    const sim = game(seed);
-    const seen = GRAFA.length - 3;
-    teleportPlayer(sim, onGrafa(seen - 57, 7), lanePose(GRAFA, seen - 57, 7).yaw);
-    let worst = Infinity;
-    const all = () => units(sim).length === 3 && units(sim).every((u) => u.stage === "engage");
-    held(sim, tessen(3, onGrafa(seen)), 60 * 60, () => {
-      worst = Math.min(worst, closest(sim));
-      return all();
-    });
+    const { sim, worst } = toTheEnd(seed, 60);
     expect(units(sim).map((u) => u.stage), `seed ${seed}`).toEqual(["engage", "engage", "engage"]);
     expect(worst, `seed ${seed}`).toBeGreaterThan(0.5);
     expect(crossings(sim), `seed ${seed}`).toEqual([]);
   };
 
   it("on foot at the end of Grafa, three cars at heat 3 park in a row in the order they come (seed 2)", () => atTheEnd(2));
+  // Seed 3 comes in about 41 s (2486 steps): its first 25 s apart (G-1816: the whole went past 75% of the limit on CI;
+  // the steps grow dearer as the cars come in, so 25 s is about half the time).
+  it("on foot at the end of Grafa, seed 3, its first 25 s: none of the three through another", () => {
+    expect(toTheEnd(3, 25).worst).toBeGreaterThan(0.5);
+  });
   it("on foot at the end of Grafa, the same with seed 3", () => atTheEnd(3));
 
   it("heat 3 dropped to 1: of the three cars at the place the one of the lowest id keeps it and goes after her, the other two go back", () => {

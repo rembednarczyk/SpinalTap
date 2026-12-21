@@ -177,14 +177,16 @@ const skinRemnants = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps):
 };
 
 /**
- * What a close-up's triangle is to her window's probe (G-1635), from its file's panes and inside (the palette tool's
- * hovercar); none for a file that does not say its inside (Kozioł's lists its panes only): the probe keeps a sedan's window.
+ * What a close-up's triangle is to her window's probe (G-1635), from its file's glass range (`glass`, ADR-0131 3a) and
+ * inside (the palette tool's hovercar); none for a file that does not say its inside (Kozioł's says its glass only): the
+ * probe keeps a sedan's window.
  */
 export const kindIn = (name: string): ((triangle: number) => GlassKind) | undefined => {
   const extras = glbExtras(file(`vehicles/${name}.glb`), name);
-  if (!extras.panes || !extras.inside) return undefined;
-  const [panes, [first, count]] = [extras.panes as [number, number][], extras.inside as [number, number]];
-  return (i) => (panes.some(([a, n]) => i >= a && i < a + n) ? "glass" : i >= first && i < first + count ? "inside" : "body");
+  if (!extras.glass || !extras.inside) return undefined;
+  const [{ first: g, count: gn }, [first, count]] = [extras.glass as { first: number; count: number }, extras.inside as [number, number]];
+  // `glass` counts indices (the renderer's range), `inside` triangles.
+  return (i) => (i * 3 >= g && i * 3 < g + gn ? "glass" : i >= first && i < first + count ? "inside" : "body");
 };
 
 /**
@@ -205,6 +207,27 @@ export const seatIn = (model: VehicleModel, name: string): { readonly x: number;
 };
 
 type CloseUpKind = "vehicle-closeup-off-body" | "vehicle-closeup-short-of-body" | "vehicle-closeup-floating" | "vehicle-closeup-seat" | "vehicle-closeup-cabin-open" | "vehicle-closeup-window" | "vehicle-closeup-door";
+/** The probes of a close-up, each run once for the kinds it finds. */
+type CloseUpStage = "box" | "seat" | "cabin-open" | "window" | "door";
+const STAGE_OF: Record<CloseUpKind, CloseUpStage> = {
+  "vehicle-closeup-off-body": "box",
+  "vehicle-closeup-short-of-body": "box",
+  "vehicle-closeup-floating": "box",
+  "vehicle-closeup-seat": "seat",
+  "vehicle-closeup-cabin-open": "cabin-open",
+  "vehicle-closeup-window": "window",
+  "vehicle-closeup-door": "door",
+};
+/** A look's close-up on a body it fits: its template, the props it comes from, whether in a file of its own, her seat if she drives it. */
+interface CloseUp {
+  readonly key: string;
+  readonly model: VehicleModel;
+  readonly name: string;
+  readonly t: VehicleTemplate;
+  readonly data: CityProps | undefined;
+  readonly file: boolean;
+  readonly seat: SeatAt | null;
+}
 
 /**
  * The checks of the looks' close-ups (4.12): each look's `-hi` on each body it fits, at hand in the props
@@ -213,7 +236,8 @@ type CloseUpKind = "vehicle-closeup-off-body" | "vehicle-closeup-short-of-body" 
  * at every parked car.
  */
 const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps): Record<CloseUpKind, () => Finding[]> => {
-  let memo: Map<string, Partial<Record<CloseUpKind, string>>> | null = null;
+  let fitted: CloseUp[] | null = null;
+  const memo = new Map<CloseUpStage, Map<string, Partial<Record<CloseUpKind, string>>>>();
   const files = new Map<string, CityProps>();
   const skins = new Map<string, ReturnType<typeof decodePng>>();
   /** A close-up's skin's texels, decoded once a skin. */
@@ -221,39 +245,57 @@ const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps)
     if (!skins.has(key)) skins.set(key, decodePng(data.skins!.get(key)!.color, inflateSync));
     return skins.get(key)!;
   };
-  const faults = (): Map<string, Partial<Record<CloseUpKind, string>>> => {
-    if (memo) return memo;
-    memo = new Map();
+  /** Every look's close-up on every body it fits, with her seat on a body she drives. */
+  const closeUps = (): CloseUp[] => {
+    if (fitted) return fitted;
+    fitted = [];
     for (const { model, variant, pair } of fittedLooks(kit, look)) {
       const name = pair?.closeUp ?? `${variant.key}-hi`;
       if (pair?.closeUp && !files.has(name)) files.set(name, parseCityProps(file(`vehicles/${name}.glb`)));
       const t = pair?.high ?? (pair?.closeUp ? closeUpTemplate(kit, files.get(name)!, name, model, 0, variant.livery) : null);
       if (!t) continue;
+      const data = pair?.high ? look.data : files.get(name);
+      fitted.push({ key: `${model}:${name}`, model, name, t, data, file: !!pair?.closeUp, seat: isDrivable(model) ? seatIn(model, name) : null });
+    }
+    return fitted;
+  };
+  /** What a stage finds on a close-up, by kind. */
+  const findsOf = (stage: CloseUpStage, { model, name, t, data, file: own, seat }: CloseUp): Partial<Record<CloseUpKind, string>> => {
+    if (stage === "box") {
       const box = vehicleFaults(model, "hi", t);
-      const f: Partial<Record<CloseUpKind, string>> = {
+      return {
         ...(box["vehicle-off-body"] ? { "vehicle-closeup-off-body": box["vehicle-off-body"] } : {}),
         ...(box["vehicle-short-of-body"] ? { "vehicle-closeup-short-of-body": box["vehicle-short-of-body"] } : {}),
         ...(box["vehicle-floating"] ? { "vehicle-closeup-floating": box["vehicle-floating"] } : {}),
       };
-      if (isDrivable(model)) {
-        const seat = seatIn(model, name);
-        const [room, open, window] = [seatFaults(t, seat), openRays(t, seat), closeUpWindow(t, seat, pair?.closeUp ? kindIn(name) : undefined)];
-        if (room.length) f["vehicle-closeup-seat"] = room.join("; ");
-        if (open.length) f["vehicle-closeup-cabin-open"] = `${open.length} rays out (az/el): ${open.join(" ")}`;
-        if (window.length) f["vehicle-closeup-window"] = `the driver's window hidden from her seat (dy/dz or az/el): ${window.join(" ")}`;
-        const data = pair?.high ? look.data : files.get(name);
-        if (t.door && t.skin && data?.skins?.has(t.skin)) {
-          const d = doorFaults(t, skinOf(data, t.skin), seat);
-          const rays = [d.opening, d.card].flatMap((l, i) => (l.length ? [`${l.length} ${i ? "card" : "opening"} rays on paint or street, the first ${l[0]}`] : []));
-          const what = [...d.strips, ...rays, ...d.shape];
-          if (what.length) f["vehicle-closeup-door"] = what.join("; ");
-        }
-      }
-      memo.set(`${model}:${name}`, f);
     }
-    return memo;
+    if (!seat) return {};
+    if (stage === "seat") {
+      const room = seatFaults(t, seat);
+      return room.length ? { "vehicle-closeup-seat": room.join("; ") } : {};
+    }
+    if (stage === "cabin-open") {
+      const open = openRays(t, seat);
+      return open.length ? { "vehicle-closeup-cabin-open": `${open.length} rays out (az/el): ${open.join(" ")}` } : {};
+    }
+    if (stage === "window") {
+      const window = closeUpWindow(t, seat, own ? kindIn(name) : undefined);
+      return window.length ? { "vehicle-closeup-window": `the driver's window hidden from her seat (dy/dz or az/el): ${window.join(" ")}` } : {};
+    }
+    if (!(t.door && t.skin && data?.skins?.has(t.skin))) return {};
+    const d = doorFaults(t, skinOf(data, t.skin), seat);
+    const rays = [d.opening, d.card].flatMap((l, i) => (l.length ? [`${l.length} ${i ? "card" : "opening"} rays on paint or street, the first ${l[0]}`] : []));
+    const what = [...d.strips, ...rays, ...d.shape];
+    return what.length ? { "vehicle-closeup-door": what.join("; ") } : {};
   };
-  const check = (kind: CloseUpKind) => (): Finding[] => [...faults()].flatMap(([k, f]) => (f[kind] ? [{ at: `closeup ${k}`, what: f[kind] }] : []));
+  // A stage runs in the first test of its kinds, not all of them in the first close-up's (G-1831: the door's and the
+  // rays' probes made `vehicle-closeup-off-body` 15 s of 20 on CI): the same findings, a close-up's last on its key.
+  const faults = (stage: CloseUpStage): Map<string, Partial<Record<CloseUpKind, string>>> => {
+    const found = memo.get(stage) ?? new Map(closeUps().map((c) => [c.key, findsOf(stage, c)] as const));
+    memo.set(stage, found);
+    return found;
+  };
+  const check = (kind: CloseUpKind) => (): Finding[] => [...faults(STAGE_OF[kind])].flatMap(([k, f]) => (f[kind] ? [{ at: `closeup ${k}`, what: f[kind] }] : []));
   return {
     /** A close-up out of its body: past its footprint or above its roof. */
     "vehicle-closeup-off-body": check("vehicle-closeup-off-body"),

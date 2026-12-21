@@ -15,7 +15,8 @@ HELP = """Składa brief agenta ze stałych sekcji (zasady, bramki, oddanie, „n
 Składnia: python3 -I tools/brief/brief.py <rola> <pola.json> [--out <plik>]
 Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N tys.”; pola.json (UTF-8):
   wymagane: tytul, zadanie (prefiks plików w scratchpadzie), scratchpad (pełna ścieżka), cel (tekst albo lista);
-  autor i weryfikator: galaz; opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
+  autor i weryfikator: galaz; autor: kolizje (wynik `git merge-tree` gałęzi bazowej z każdym otwartym PR-em,
+  który dotyka tych samych plików, albo „brak”; lekcja 20.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
   pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
   Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
 Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).
@@ -124,11 +125,12 @@ def gates(role, fields):
 def handoff(role, fields):
     pad = fields["scratchpad"].rstrip("/")
     out = [
-        f"Odpowiedź do orkiestratora najwyżej 2,5 tys. znaków (rdzeń, „Raport”), szczegóły w `{pad}/{fields['zadanie']}-raport.md`.",
+        f"Odpowiedź do orkiestratora najwyżej 1,5 tys. znaków (rdzeń, „Raport”), szczegóły w `{pad}/{fields['zadanie']}-raport.md`.",
         "Trailer commitów z rdzenia (`docs/agenci-zasady.md`, „Commit”); sesja w trailerze to sesja orkiestratora.",
     ]
     if kind(role) == "autor":
         out.append("Dokumentacja (ADR „Etapy” albo „Wykonanie”, `docs/agenci-kroki/`, mapa kodu toru, wpisy `rej.py`) w ostatnim commicie `docs:`.")
+        out.append("Notatka wykonania etapu ADR-u to jeden akapit w osobnej sekcji „Wykonanie” (etap, data, odstępstwa, znane ograniczenia), nie dopisek w punkcie „Decyzji”: dwa etapy dopisane do tego samego punktu kłócą się przy scaleniu.")
     if kind(role) == "weryfikator":
         out.append("Kodu gałęzi nie edytujesz; warunki do poprawki wypisujesz jako listę `warunek: …`, uwagi jako `uwaga: …`.")
     return out
@@ -156,6 +158,9 @@ def build(role, fields, root=ROOT):
         raise BriefError("pole scratchpad to pełna ścieżka")
     if kind(role) != "czytelnik":
         text(fields, "galaz")
+    if kind(role) == "autor":
+        # Lekcja 20.12: dwa etapy zlecone na te same funkcje co otwarty PR skończyły się konfliktem i drugą rundą.
+        text(fields, "kolizje")
     goal = items(fields.get("cel"))
     if not goal:
         raise BriefError("brak pola cel (tekst albo lista)")
@@ -164,6 +169,8 @@ def build(role, fields, root=ROOT):
     lines += section("Wejścia", items(fields.get("wejscia")))
     conditions = [f"warunek: {w}" for w in items(fields.get("warunki"))] + [f"uwaga: {u}" for u in items(fields.get("uwagi"))]
     lines += section("Warunki z weryfikacji", conditions)
+    if kind(role) == "autor":
+        lines += section("Kolizje z otwartymi PR-ami", [fields["kolizje"].strip()])
     lines += section("Sprawdź", items(fields.get("sprawdz")))
     lines += section("Narzędzia", items(fields.get("narzedzia")))
     lines += section("Zasady", rules(role, fields))

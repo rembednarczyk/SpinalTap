@@ -7,7 +7,9 @@ import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import { giveWayToSirens } from "./traffic-siren";
+import { CITY_LIMIT, CIVIL_REACTION, safeSpeed, stopWay } from "./traffic-headway";
 import { roundWithin } from "./traffic-aside";
+import { nextBend, trafficSignal } from "./traffic-signal";
 import { type Ahead, type WreckRules, isWreck, wreckBefore, wreckInWay } from "./traffic-wrecks";
 import type { Entity, PatrolWatch, VehicleState } from "../world/components";
 import type { SimContext, System } from "../world/context";
@@ -23,47 +25,58 @@ type Vehicle = Entity & { vehicle: VehicleState; velocity: Vec3 };
 /** The traffic's own clock, the one of its timetables, this step's time on it (s), and is the world slowed. */
 type TrafficTime = { readonly clock: GameClock; readonly dt: number; readonly slowed: boolean };
 
-/** Steps between looks at which vehicles come and go (a look may cast a ray per vehicle). */
+/** Steps between looks at which vehicles come and go (a look may cast a ray per vehicle): reckoning, no driver's rule. */
 const LOOK_STEPS = 10;
-/** Braking and accelerating (m/s²); how hard a vehicle closes on its timetable (1/s). */
+/**
+ * Braking and accelerating (m/s²); how hard a vehicle closes on its timetable (1/s). Rules of the game: a town car's firm
+ * braking and an easy start (art. 19 ust. 2 pkt 2 PoRD: braking that puts nobody at risk, no number), the timetable the game's.
+ */
 const BRAKE = 6;
 const ACCEL = 2.5;
 const GAIN = 0.5;
-/** A vehicle slows to `TURN_SPEED` this far before a turn round (m): enough to brake from a main road's speed. */
+/** A vehicle slows to `TURN_SPEED` this far before a turn round (m): enough to brake from a main road's speed (art. 19 ust. 1 PoRD). */
 const TURN_BRAKE = 12;
-/** Most a vehicle drives over its lane's speed to catch up with its timetable. */
+/** Most a vehicle drives over its lane's speed to catch up with its timetable, and never over `CITY_LIMIT` (art. 20 ust. 1 PoRD). */
 const HURRY = 1.3;
-/** Furthest the traffic's clock falls behind the day's (real s): the longest overdrive (4 s, Capacitor 1.4) at 0.3. */
+/** Furthest the traffic's clock falls behind the day's (real s): the longest overdrive (4 s, Capacitor 1.4) at 0.3; reckoning. */
 const BEHIND_MAX = 4;
-/** A body's radius and the margin a vehicle keeps beside it (m). */
+/** A body's radius and the margin a vehicle keeps beside it (m): rule of the game, beside one it drives round (art. 23 ust. 1 pkt 2 PoRD, no number). */
 const BODY = 0.38;
 const SIDE_MARGIN = 0.35;
-/** Further than a vehicle drives and steps aside in a step, round its footprint (m): who it may push out. */
+/** Further than a vehicle drives and steps aside in a step, round its footprint (m): who it may push out; reckoning. */
 const NEAR_MOVE = 1;
-/** Gap a vehicle leaves before someone in its way, and before the vehicle ahead (m). */
+/** Gap a vehicle leaves before someone in its way, and before the vehicle ahead, at rest (m): rule of the game, Gipps's s0
+ * (art. 19 ust. 2 pkt 3 PoRD gives no number); driving it keeps `safeSpeed`'s gap on top (ADR-0133 point 3). */
 const STOP_GAP = 1.2;
 const FOLLOW_GAP = 2.2;
-/** A shot this close frightens a vehicle (m): it stops dead or speeds off for a few seconds. */
+/** A shot this close frightens a vehicle (m): it stops dead or speeds off for a few seconds (ADR-0133 point 6, panic: rule of the game). */
 const PANIC_RADIUS = 45;
 const PANIC_SECONDS = { stop: 5, flee: 6 } as const;
 const FLEE = 1.7;
-/** The player keeping a vehicle stopped: the horn after this long and again every so often, then a way round (s). */
+/**
+ * The player keeping a vehicle stopped: the horn after this long and again every so often, then a way round (s). Rules of
+ * the game (ADR-0133 point 6: the horn against art. 29 ust. 2 pkt 2 PoRD, going round her after 2.5 s under art. 23 ust. 1 pkt 2).
+ */
 const HORN_AFTER = 1;
 const HORN_EVERY = 3.5;
 const PASS_AFTER = 2.5;
-/** Room a vehicle leaves the player's body going round them (m). */
-const PASS_ROOM = 0.5;
-/** Furthest a vehicle steps aside to pass the player, and how fast (m, m/s). */
+/**
+ * Room a vehicle leaves the player's body going round them, and a wreck's going round it (m): 1 m, as art. 24 ust. 2 PoRD
+ * asks passing a cyclist or a column of walkers (art. 23 ust. 1 pkt 2 on going round one standing gives no number; for a
+ * wreck, a standing obstacle, a rule of the game by the same measure: ADR-0133 stage P2b).
+ */
+const PASS_ROOM = 1;
+/** Furthest a vehicle steps aside to pass the player, and how fast (m, m/s): rule of the game, about a lane's width. */
 const MAX_ASIDE = 2.8;
 const ASIDE_RATE = 1.2;
 const BACK_RATE = 0.6;
-/** A vehicle this far off its timetable jumps back onto it, out of sight (m). */
+/** A vehicle this far off its timetable jumps back onto it, out of sight (m): reckoning of the timetable, no driver's rule. */
 const RESYNC = 40;
-/** Within this share of the radius nobody comes or goes in plain view of the player. */
+/** Within this share of the radius nobody comes or goes in plain view of the player: reckoning. */
 const SEEN_SHARE = 0.6;
-/** Across another lane's vehicle, a vehicle appears this far past its side at the least (m): on a parallel lane, not on its line. */
+/** Across another lane's vehicle, a vehicle appears this far past its side at the least (m): on a parallel lane, not on its line; reckoning. */
 const SPAWN_BESIDE = 1.1;
-/** How far along both ways a vehicle appearing beside another looks for them closing in (m). */
+/** How far along both ways a vehicle appearing beside another looks for them closing in (m): reckoning. */
 const APPEAR_AHEAD = 12;
 
 /**
@@ -112,20 +125,20 @@ const vehicleEntity = (ctx: SimContext, plan: VehiclePlan, id: EntityId, s: numb
     pitch: 0,
     view: { kind: "vehicle", model: plan.model, tint: plan.tint },
     velocity: { x: pose.tx * plan.speed, y: 0, z: pose.tz * plan.speed },
-    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null, damage: 0 },
+    vehicle: { route, index, guest: false, half: halfSize(plan.model), s, v: plan.speed, aside: 0, blocked: 0, horn: 0, panic: null, patrol: patrol ?? null, damage: 0, signal: 0, bend: null },
   };
 };
 
 /** The traffic's numbers a wreck on its lane is read by (ADR-0130 §3, `traffic-wrecks.ts`). */
 const WRECK_RULES: WreckRules = { brake: BRAKE, follow: FOLLOW_GAP, margin: SIDE_MARGIN, room: PASS_ROOM, passAfter: PASS_AFTER };
 
-/** Margin round a crossing vehicle's body the one giving way keeps (m). */
+/** Margin round a crossing vehicle's body the one giving way keeps (m): rule of the game (art. 25 ust. 1 PoRD, no number). */
 const CROSS_MARGIN = 0.5;
-/** Vehicles heading apart by more than this (its cosine) cross or merge: they take turns, not follow. */
+/** Vehicles heading apart by more than this (its cosine) cross or merge: they take turns (art. 25 ust. 1 and 3 PoRD), not follow. */
 const MERGE_COS = 0.7;
-/** How far ahead both look for a crossing (m): far enough to stop from a hurried drive. */
+/** How far ahead both look for a crossing (m): far enough to stop from a hurried drive (art. 25 ust. 1 PoRD, no number). */
 const CROSS_LOOK = 25;
-/** Along its own lane, the stretch within which another of the lane is read by arc length, not as another lane's (m). */
+/** Along its own lane, the stretch within which another of the lane is read by arc length, not as another lane's (m); reckoning. */
 const SAME_STRETCH = 2 * CROSS_LOOK;
 
 /**
@@ -170,11 +183,14 @@ const wayAhead = (v: Vehicle, to: number, from = 0): { x: number; z: number }[] 
  */
 const waysMeet = (a: readonly { x: number; z: number }[], b: readonly { x: number; z: number }[], gap: number): boolean => a.some((p) => b.some((q) => !apart(p, q, gap)));
 
-/** Steps along a vehicle's own route at which `onItsWay` looks for another's body (m). */
+/** Steps along a vehicle's own route at which `onItsWay` looks for another's body (m): reckoning. */
 const WAY_STEP = 1;
-/** How far ahead of another vehicle going its way `onItsWay` reads where it drives next (m). */
+/** How far ahead of another vehicle going its way `onItsWay` reads where it drives next (m): reckoning. */
 const MERGE_AHEAD = 6;
-/** Room left beside a body on the way ahead (m): two lanes of a narrow roundabout run 2.6 m apart, and squeeze closer at its corners. */
+/**
+ * Room left beside a body on the way ahead (m): two lanes of a narrow roundabout run 2.6 m apart, and squeeze closer at its
+ * corners. Rule of the game, measured on the map (art. 23 ust. 1 pkt 2 PoRD gives no number).
+ */
 const WAY_MARGIN = 0.25;
 
 /**
@@ -207,7 +223,8 @@ const onItsWay = (self: Vehicle, o: Vehicle, wayOf: () => readonly { x: number; 
   for (let k = 1; k < way.length && k * WAY_STEP <= reach + o.vehicle.half.l; k++) {
     if (at.every((p) => apart(way[k]!, p, width))) continue;
     const gap = k * WAY_STEP - st.half.l - o.vehicle.half.l * Math.abs(ox * tx + oz * tz) - o.vehicle.half.w * Math.abs(ox * tz - oz * tx);
-    const allowed = gap <= FOLLOW_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - FOLLOW_GAP));
+    // As behind the vehicle ahead, at its speed along its own heading (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
+    const allowed = safeSpeed(gap, Math.max(0, o.vehicle.v * (ox * tx + oz * tz)), FOLLOW_GAP, BRAKE);
     if (allowed < out.allowed) {
       out.allowed = allowed;
       out.player = null;
@@ -308,21 +325,25 @@ const outOfReach = (self: Vehicle, o: Vehicle, reach: number, slack: number): bo
 export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<EntityId, Vehicle>, pose: { x: number; z: number; tx: number; tz: number }): Ahead => {
   const st = self.vehicle;
   const reach = reachOf(self);
+  // What it keeps behind it reads past its reaction's way too: at rest `safeSpeed` asks for it (ADR-0133 point 3).
+  const far = reach + st.v * CIVIL_REACTION;
   const out: Ahead = { allowed: Infinity, player: null, beside: null, near: [], round: null };
   const passing = st.blocked > PASS_AFTER;
   for (const b of ctx.world.with("body")) {
     const dx = b.position.x - pose.x;
     const dz = b.position.z - pose.z;
-    if (Math.abs(dx) > reach + 3 || Math.abs(dz) > reach + 3) continue;
+    if (Math.abs(dx) > far + 3 || Math.abs(dz) > far + 3) continue;
     const fwd = dx * pose.tx + dz * pose.tz;
     const lat = dx * pose.tz - dz * pose.tx;
     if (!b.player && Math.abs(fwd) < st.half.l + b.body.radius + NEAR_MOVE && Math.abs(lat) < st.half.w + b.body.radius + NEAR_MOVE) out.near.push(b);
-    if (fwd < -st.half.l - BODY || fwd > reach) continue;
-    if (b.player && Math.abs(lat) < st.half.w + BODY + PASS_ROOM + SIDE_MARGIN) out.beside = lat;
+    if (fwd < -st.half.l - BODY || fwd > far) continue;
+    // Beside its way it is read within its reach as before ADR-0133 P2a, not its reaction's way on (G-1850): there it held a
+    // vehicle off the middle of its lane for that much longer, the player still far ahead of it.
+    if (b.player && fwd <= reach && Math.abs(lat) < st.half.w + BODY + PASS_ROOM + SIDE_MARGIN) out.beside = lat;
     // Passing the player, the vehicle goes by close.
     if (Math.abs(lat) > st.half.w + BODY + (passing && b.player ? 0.1 : SIDE_MARGIN)) continue;
-    const gap = fwd - st.half.l - BODY;
-    const allowed = gap <= STOP_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - STOP_GAP));
+    // Standing for its stopping way and its reaction's way (art. 19 ust. 2 pkt 3, art. 26 ust. 1 PoRD; ADR-0133 point 3).
+    const allowed = safeSpeed(fwd - st.half.l - BODY, 0, STOP_GAP, BRAKE);
     if (allowed < out.allowed) {
       out.allowed = allowed;
       out.player = b.player ? lat : null;
@@ -331,14 +352,14 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
   // Its way ahead, far enough for both the vehicles on it and the crossings.
   // Its way ahead, far enough for both the vehicles on it and the crossings, read once if needed.
   let way: { x: number; z: number }[] | null = null;
-  const mine = () => (way ??= wayAhead(self, Math.max(reach + 8, CROSS_LOOK)));
+  const mine = () => (way ??= wayAhead(self, Math.max(far + 8, CROSS_LOOK)));
   const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);
   for (const o of live.values()) {
-    if (o === self || outOfReach(self, o, reach, slack)) continue;
+    if (o === self || outOfReach(self, o, far, slack)) continue;
     // A wreck in its way or beside it as it goes round, as the player standing in its lane (ADR-0130 §3).
-    if (isWreck(o.vehicle) && wreckInWay(self, o, pose, reach, live, WRECK_RULES, out)) continue;
+    if (isWreck(o.vehicle) && wreckInWay(self, o, pose, far, live, WRECK_RULES, out)) continue;
     const [held, by] = [out.allowed, out.player];
-    onItsWay(self, o, mine, reach, out);
+    onItsWay(self, o, mine, far, out);
     // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming
     // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.
     if (out.allowed < held && o.vehicle.route !== st.route && standsForBody(o, self, reach)) [out.allowed, out.player] = [held, by];
@@ -374,17 +395,17 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
     if (o.vehicle.route !== st.route) giveWayToBody(self, o, reach, out, queuedBehind(o, self));
     // Nor behind one of the lane beside, read ahead on its line round a bend, that stands giving way to its body (G-1640):
     // a trolleybus kept behind a delivery van on Andersa's bend, the van stood for the bus's body, and the two stood for good.
-    const fwd = leaderAt(self, o, pose, reach);
+    const fwd = leaderAt(self, o, pose, far);
     if (fwd === null || (o.vehicle.route !== st.route && standsForBody(o, self, reach))) continue;
-    const gap = fwd - st.half.l - o.vehicle.half.l;
-    const allowed = gap <= FOLLOW_GAP ? 0 : Math.sqrt(2 * BRAKE * (gap - FOLLOW_GAP));
+    // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
+    const allowed = safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE);
     if (allowed < out.allowed) {
       out.allowed = allowed;
       out.player = null;
     }
   }
   // The player's cars with physics, left standing or driven: as the vehicle ahead.
-  const room = roomBeforePlayerCars(ctx, self.position.y, pose, st.half, reach, BRAKE, FOLLOW_GAP, SIDE_MARGIN);
+  const room = roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN);
   if (room < out.allowed) {
     out.allowed = room;
     out.player = null;
@@ -607,13 +628,13 @@ const tooLateFor = (live: ReadonlyMap<EntityId, Vehicle>, v: Vehicle): boolean =
   });
 
 /**
- * Are a vehicle's footprint at `at` and the way it brakes in ahead of it clear of bodies, the
+ * Are a vehicle's footprint at `at` and the way it stands in ahead of it (`stopWay`, G-1849) clear of bodies, the
  * player's and passers-by's (spawn-point validation)? One appearing round a body pushed it out of
  * its footprint (G-951: out of the player's sight, so nothing else held it back); one appearing
  * just behind it could not stop short of it. It comes at the next look, once they are clear.
  */
 const clearOfBodies = (ctx: SimContext, at: { x: number; z: number; tx: number; tz: number }, half: VehicleState["half"], v: number): boolean => {
-  const ahead = half.l + STOP_GAP + (v * v) / (2 * BRAKE);
+  const ahead = half.l + STOP_GAP + stopWay(v, BRAKE);
   for (const b of ctx.world.with("body")) {
     const r = b.body.radius;
     const dx = b.position.x - at.x;
@@ -628,11 +649,12 @@ const clearOfBodies = (ctx: SimContext, at: { x: number; z: number; tx: number; 
 
 /**
  * Is the place a vehicle would jump back onto its timetable at `speed` free: no other vehicle as close as `crowded` lets one
- * appear by, nor one going its way ahead of it within its stopping distance, as the rule of the vehicle ahead brakes it?
- * Landing at 11 m/s 11 m behind a car stood on Mełgiewska's way off the roundabout, it drove into it (G-1647).
+ * appear by, nor one going its way ahead of it within its reaction's and braking way (`stopWay`), as the rule of the vehicle
+ * ahead brakes it? Landing at 11 m/s 11 m behind a car stood on Mełgiewska's way off the roundabout, it drove into it
+ * (G-1647); within its reaction's way it braked hard at once (G-1849, art. 19 ust. 2 pkt 3 PoRD).
  */
 const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: Pose, speed: number): boolean => {
-  const reach = self.vehicle.half.l + FOLLOW_GAP + (speed * speed) / (2 * BRAKE);
+  const reach = self.vehicle.half.l + FOLLOW_GAP + stopWay(speed, BRAKE);
   const ahead = (o: Vehicle) => Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz >= MERGE_COS && leaderAt(self, o, at, reach) !== null;
   return [...live.values()].every((o) => o === self || (flat(o.position, at) >= o.vehicle.half.l + 9 && !ahead(o)));
 };
@@ -681,7 +703,7 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   // Slowed, a car drives its timetable's pace and never hurries after it (G-1018): a scanner held past
   // BEHIND_MAX runs the timetable on at the day's pace, and hurrying after it drove the car at 0.78, not 0.6.
   const chase = time.slowed ? Math.min(0, lag) : lag;
-  let want = st.guest ? plan.speed : Math.max(0, Math.min(plan.speed * HURRY, tt.v + GAIN * chase));
+  let want = st.guest ? plan.speed : Math.max(0, Math.min(plan.speed * HURRY, CITY_LIMIT, tt.v + GAIN * chase));
   if (turning()) want = Math.min(want, TURN_SPEED);
   // A patrol's crew does not take fright at a shot (its call comes in stage 5 of ADR-0116).
   if (!wreck && !st.panic && !st.patrol && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
@@ -758,6 +780,10 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   v.velocity = { x: (next.x - v.position.x) / ctx.dt, y: 0, z: (next.z - v.position.z) / ctx.dt };
   v.position = { x: next.x, y, z: next.z };
   v.yaw = next.yaw;
+  // Its indicators for the picture (ADR-0134 stage 3): read off where it is now, the drive does not read them. Its next
+  // bend is found once as it comes onto the stretch before it, then only read (a search every step cost the traffic).
+  st.bend = nextBend(on, st.s, st.bend ?? null);
+  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: !st.guest && !st.patrol, next: st.bend });
   if (player) pushOut(player, v, ctx.session.driving !== null);
   for (const b of ahead.near) pushOut(b, v);
 };

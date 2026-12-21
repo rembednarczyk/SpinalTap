@@ -77,6 +77,8 @@ export interface Entity {
   jump?: JumpState;
   /** The dodge roll and its cooldown (ADR-0126), the player only. */
   roll?: RollState;
+  /** The sidestep dodge at a raised fist guard and its cooldown (ADR-0125 4b1), the player only. */
+  dodge?: RollState;
   /** Dash and deflection (ADR-0033), the player only. */
   perks?: PerkState;
   climb?: Climbing;

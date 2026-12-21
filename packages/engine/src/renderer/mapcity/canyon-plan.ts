@@ -281,10 +281,13 @@ export const spanBillboard = (s: Span): Billboard | null => {
   return { c, n: s.along, w, h, cell: Math.floor(rand() * 4), color: LANTERNS[Math.floor(rand() * LANTERNS.length)] ?? "#00e5ff" };
 };
 
+/** Depth of a billboard's frame along the street (m): its faces hang in front of it (`canyon-signs.ts`, G-1824). */
+export const BILLBOARD_DEPTH = 0.16;
+
 const billboardFrame = (sink: MeshSink, s: Span, bb: Billboard): void => {
   // Thin along the street: the box's local z is the face normal.
   const yaw = Math.atan2(bb.n.x, bb.n.z);
-  sink.box(bb.c, bb.w + 0.3, bb.h + 0.3, 0.16, DARK, { rotY: yaw });
+  sink.box(bb.c, bb.w + 0.3, bb.h + 0.3, BILLBOARD_DEPTH, DARK, { rotY: yaw });
   // Hung from both walls.
   const across = { x: (s.b.x - s.a.x) / s.width, z: (s.b.z - s.a.z) / s.width };
   for (const side of [-1, 1]) {

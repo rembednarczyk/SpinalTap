@@ -293,10 +293,8 @@ niecala-1-2 29,752
 niecala-1-2 33,752
 niecala-1-2 37,752
 niecala-1-2 43,753
-niecala-1-2 -18,754
 niecala-1-2 72,756
 niecala-1-2 82,757
-niecala-1-2 -19,759
 niecala-1-2 -20,771
 niecala-1-2 -22,788
 podwale-0-0 766,-165

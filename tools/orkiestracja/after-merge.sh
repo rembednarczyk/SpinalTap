@@ -3,14 +3,15 @@
 # Działa w repo bieżącego katalogu (checkout orkiestratora).
 #
 #   tools/orkiestracja/after-merge.sh [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree rejestru>]
-#     [--map <plik>]... [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>]
-#     <PR> [<worktree agenta>...] [G-NNN...]
+#     [--map <plik>]... [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
+#     [--no-main-check] <PR> [<worktree agenta>...] [G-NNN...]
 #
 # Kroki (zmiana 19.12: auto-G, kilka map, noc, dziennik stanu, tablica, main do PR-ów tylko na żądanie):
 #  -. PR wstrzymany (`pnpm state --hold`, lista ORKIESTRACJA_WSTRZYMANE): kod 10 przed jakimkolwiek krokiem;
 #     PR wstrzymany z listy --refresh=<…> pominięty (handoff wypchnąłby niezweryfikowane poprawki autora);
-#  0. bez podanych G-NNN, z --registry i bez --no-auto-g: G-NNN z tytułu PR-a i z jego opisu do pierwszego
-#     nagłówka „## ” (jak refresh-board.py), tylko te, które mają wpis „### G-NNN” w <registry>/docs/glitches.md;
+#  0. bez podanych G-NNN, z --registry i bez --no-auto-g: G-NNN z nawiasu na końcu tytułu PR-a („(G-1799)”,
+#     „(G-1787, G-1788)”) i z linii opisu zaczynających się od „Naprawia:” (20.12; G wspomniane gdzie indziej
+#     nie idą do archiwum), tylko te, które mają wpis „### G-NNN” w <registry>/docs/glitches.md;
 #  1. `merge-pr.sh <PR> <worktree...>`; jego kod błędu kończy skrypt; kod 4 (main zmienił wspólne albo wrażliwe
 #     pliki) z --refresh: `handoff.sh` tego PR-a (worktree i opis z mapy) i kod 4, PR czeka na nowe CI;
 #  2. każda mapa (--map, kilka razy) traci linię `<PR>|…` scalonego PR-a;
@@ -23,29 +24,40 @@
 #     `handoff.sh` każdego z listy (worktree i opis z map: linie `PR|worktree|plik-opisu.md`, worktree względem
 #     <główny worktree>/.claude/worktrees, opis względem katalogu mapy), z --dry-run tylko komendy;
 #  6. --board: `refresh-board.py --registry <registry> plan`; batche zapisów idą do plików board-batch-<i>.json
-#     w --out albo w katalogu stanu tablicy (BOARD_STATE, /root/.claude/tablica).
+#     w --out albo w katalogu stanu tablicy (BOARD_STATE, /root/.claude/tablica). Przy włączonym trybie nocnym
+#     (`night.sh --status`) z --registry --board idzie sam, chyba że --no-board (20.12: tablica stała w nocy 6,5 h);
+#  7. main-check (20.12, #1970 i #1963 scalone po sobie dały czerwony main, wykryty po 40 min): `main-check.sh <sha>`
+#     z sha scalenia z linii merge-pr („sha <40 hex>”), testy powiązane plików pakietów w osobnym worktree;
+#     --no-main-check wyłącza, z --dry-run tylko komenda. Kod 12 (czerwone) albo 13 (czas, przygotowanie) po
+#     wszystkich krokach; ma pierwszeństwo przed kodem 11 (czerwony main pilniejszy, zaległy status jest na stderr).
 # night.sh, state.sh i refresh-board.py z tego katalogu (repo), nie z worktree rejestru.
 # Wynik (stdout): do 10 linii. --dry-run przekazuje --dry-run do merge-pr i state.sh; mapy, rejestr i noc tylko
 # opisuje, a tablicę liczy na kopii stanu w katalogu tymczasowym. Przy błędzie na stderr linia „zostało: <kroki>”.
 # Kody: kody merge-pr (2, 3, 4, 6, 10), 2 zły argument, 6 API GitHuba, 7 krok rejestru, 8 któryś handoff przy
-# --refresh, 9 noc, dziennik stanu albo tablica, 10 PR wstrzymany po NIE PRZYJĘTE (nic nie zrobione).
+# --refresh, 9 noc, dziennik stanu albo tablica, 10 PR wstrzymany po NIE PRZYJĘTE (nic nie zrobione), 11 po
+# wszystkich krokach w docs/glitches.md rejestru zostały wpisy ze statusem „w PR #<PR>” albo „w PR (#<PR>”
+# scalonego PR-a (lista G na stderr; „częściowo …” z numerem PR-a dozwolone), 12 main czerwony po scaleniu
+# (main-check), 13 main-check bez wyniku (przekroczony czas albo przygotowanie worktree).
 set -euo pipefail
 
 # ADR-0122 P11: --help before any work.
 case " $* " in *" --help "*)
   cat <<'POMOC'
-Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
+Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main, tablica, main-check (P24).
 Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
-  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board] [--out <katalog>] <PR> [<worktree>...] [G-NNN...]
-Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z tytułu i opisu PR-a do pierwszego „## ”, obecne
-  w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo ORKIESTRACJA_STOPKA);
-  --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
-Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
-  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach (bez rozsyłki main), z --board
-  liczba zapisów tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr, --refresh=<lista>:
-  main do PR-ów z listy (pnpm handoff). --dry-run nic poza merge-pr --dry-run nie zmienia; błąd: „zostało: …”.
+  [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
+  [--no-main-check] <PR> [<worktree>...] [G-NNN...]
+Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
+  „Naprawia:”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
+  ORKIESTRACJA_STOPKA); --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
+Wyjście: do 10 linii: merge-pr, rejestr („<sha> G-<n>”), noc (gdy włączona), z --journal dziennik (pnpm state),
+  otwarte PR-y o wspólnych plikach, z --board (w nocy sam, chyba że --no-board) batch tablicy, na końcu pnpm
+  main-check <sha scalenia> (--no-main-check wyłącza). --refresh: main do PR-a przy kodzie 4 merge-pr,
+  --refresh=<lista>: main do PR-ów z listy (pnpm handoff). --dry-run zmienia tylko to, co merge-pr --dry-run.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
-  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh=<lista> pomija wstrzymane).
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija), 11 zaległy status
+  „w PR #<PR>”/„w PR (#<PR>” w rejestrze (G na stderr), 12 main czerwony po scaleniu (przed 11), 13 main-check
+  bez wyniku (czas, przygotowanie). Błąd: na stderr „zostało: <kroki>”.
 POMOC
   exit 0 ;;
 esac
@@ -63,7 +75,7 @@ q() {
   if [[ "$1" =~ ^[A-Za-z0-9_./:@%+=,-]+$ ]]; then printf '%s' "$1"; else printf "'%s'" "${1//\'/\'\\\'\'}"; fi
 }
 
-DRY_RUN=0 REFRESH=0 refresh_prs=() AUTO_G=1 BOARD=0 JOURNAL=0 registry="" stopka_file="" stan="" pr="" outdir=""
+DRY_RUN=0 REFRESH=0 refresh_prs=() AUTO_G=1 MAIN_CHECK=1 BOARD=0 NO_BOARD=0 JOURNAL=0 registry="" stopka_file="" stan="" pr="" outdir=""
 maps=() wts=() gs=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -75,7 +87,9 @@ while [ $# -gt 0 ]; do
       for n in "${refresh_prs[@]}"; do [[ "$n" =~ ^[0-9]+$ ]] || zly "--refresh=<PR,PR…> wymaga numerów, nie $n"; done ;;
     --no-auto-g) AUTO_G=0 ;;
     --board) BOARD=1 ;;
+    --no-board) NO_BOARD=1 ;;
     --journal) JOURNAL=1 ;;
+    --no-main-check) MAIN_CHECK=0 ;;
     --registry) [ -d "${2:-}" ] || zly "--registry wymaga katalogu"; registry=$(cd "$2" && pwd); shift ;;
     --map) [ -f "${2:-}" ] || zly "--map wymaga pliku"; maps+=("$(abs "$2")"); shift ;;
     --stopka) [ -f "${2:-}" ] || zly "--stopka wymaga pliku"; stopka_file=$(abs "$2"); shift ;;
@@ -93,6 +107,16 @@ done
 [ -n "$pr" ] || zly "brak numeru PR-a"
 [ "${#gs[@]}" = 0 ] || [ -n "$registry" ] || zly "G-NNN bez --registry <worktree rejestru>"
 [ "$BOARD" = 0 ] || [ -n "$registry" ] || zly "--board bez --registry <worktree rejestru>"
+[ "$BOARD" = 0 ] || [ "$NO_BOARD" = 0 ] || zly "--board i --no-board naraz"
+# Tryb nocny (ten sam znacznik co night.sh): tablica zawsze, chyba że --no-board (20.12: w nocy 19/20.12 stała 6,5 h).
+night_on=0 board_note=""
+st=$(bash "$DIR/night.sh" --status 2>/dev/null || true)
+[ "${st%%$'\n'*}" != "night: włączony" ] || night_on=1
+if [ "$night_on" = 1 ] && [ "$BOARD" = 0 ] && [ "$NO_BOARD" = 0 ]; then
+  if [ -n "$registry" ]; then BOARD=1 board_note=" (tryb nocny)"
+  else echo "after-merge: tablica: pominięta mimo trybu nocnego (bez --registry)" >&2
+  fi
+fi
 repo=$(repo_of .) || exit 2
 out=()
 
@@ -104,6 +128,7 @@ left+=(noc)
 [ "$JOURNAL" = 0 ] || left+=(dziennik)
 left+=("odświeżenie main")
 [ "$BOARD" = 0 ] || left+=(tablica)
+[ "$MAIN_CHECK" = 0 ] || left+=(main-check)
 zrobione() {
   local k rest=()
   for k in "${left[@]}"; do [ "$k" = "$1" ] || rest+=("$k"); done
@@ -163,11 +188,13 @@ refresh_one() {
   rm -f "$err"
 }
 
-# 0. G-NNN z tytułu i pierwszej sekcji opisu PR-a.
+# 0. G-NNN z nawiasu na końcu tytułu PR-a i z linii „Naprawia:” jego opisu (20.12: G tylko wspomniane w treści,
+# np. „po #1932”, nie idą do archiwum; #1932 zarchiwizował tak G-1786).
 auto="" skipped=()
 if [ "${#gs[@]}" = 0 ] && [ -n "$registry" ] && [ "$AUTO_G" = 1 ]; then
-  text=$(timeout 60 gh api "repos/$repo/pulls/$pr" --jq '.title + "\n" + ((.body // "") | split("\n## ")[0])') ||
+  pj=$(timeout 60 gh api "repos/$repo/pulls/$pr" --jq '.title + "\n" + (.body // "")') ||
     stop 6 "gh api nie odczytał tytułu i opisu PR-a #$pr"
+  text=$(sed -nE '1s/.*\(([^()]*)\)[[:space:]]*$/\1/p' <<<"$pj"; sed -n '2,$p' <<<"$pj" | grep -E '^[[:space:]]*Naprawia:' || true)
   for g in $(grep -oE 'G-[0-9]+' <<<"$text" | awk '!seen[$0]++' || true); do
     if grep -qE "^### $g( |$)" "$registry/docs/glitches.md" 2>/dev/null; then gs+=("$g"); else skipped+=("$g"); fi
   done
@@ -229,9 +256,17 @@ if [ "${#gs[@]}" -gt 0 ]; then
     out+=("after-merge: rejestr ${gs[*]}$auto: $rline")
   fi
 elif [ -n "$auto" ]; then
-  out+=("after-merge: rejestr: bez archiwum, PR #$pr nie wymienia G-NNN z docs/glitches.md$auto")
+  out+=("after-merge: rejestr: bez archiwum, PR #$pr nie ma G-NNN z docs/glitches.md w nawiasie tytułu ani w linii „Naprawia:”$auto")
 fi
 zrobione rejestr
+# Strażnik zaległego statusu (20.12: #1903 zamykał pięć G, lista miała jedno, cztery wpisy wisiały 11 h): wpisy
+# rejestru, których status zaczyna się od „w PR #<PR>” albo „w PR (#<PR>”, a nie poszły do archiwum. Status
+# „częściowo …” z numerem PR-a jest dozwolony. Ostrzeżenie zaraz, kod 11 po pozostałych krokach.
+stale_g=()
+if [ -n "$registry" ] && [ -f "$registry/docs/glitches.md" ]; then
+  mapfile -t stale_g < <(w_pr "$registry/docs/glitches.md" | awk -F'\t' -v pr="$pr" -v done=" ${gs[*]} " '$2 == pr && !index(done, " " $1 " ") { print $1 }')
+fi
+[ "${#stale_g[@]}" = 0 ] || echo "after-merge: ZALEGŁY STATUS po scaleniu #$pr: ${stale_g[*]} nadal „w PR #$pr” w docs/glitches.md; naprawione: rej.py g-archive <G> $pr i pnpm registry-commit, częściowo: status „częściowo …”" >&2
 
 # 4. Dziennik nocy i dziennik stanu.
 msg="Scalone #$pr"
@@ -239,8 +274,7 @@ if [ "${#gs[@]}" -gt 0 ]; then
   gl=$(printf '%s, ' "${gs[@]}")
   msg+=" (${gl%, })"
 fi
-st=$(bash "$DIR/night.sh" --status 2>/dev/null || true)
-if [ "${st%%$'\n'*}" != "night: włączony" ]; then
+if [ "$night_on" = 0 ]; then
   echo "after-merge: noc: pominięto (tryb nocny wyłączony)" >&2
 elif [ "$DRY_RUN" = 1 ]; then
   out+=("after-merge: [dry-run] noc: pnpm night --log $(q "$msg")")
@@ -323,7 +357,7 @@ if [ "$BOARD" = 1 ]; then
   }
   first=${plan%%$'\n'*}
   if [[ "$first" = "tablica aktualna"* ]]; then
-    bline="after-merge: ${pre}tablica aktualna, nic do zapisu$note"
+    bline="after-merge: ${pre}tablica$board_note aktualna, nic do zapisu$note"
   else
     bfiles=() i=0
     while IFS= read -r l; do
@@ -333,10 +367,37 @@ if [ "$BOARD" = 1 ]; then
       esac
     done <<<"$plan"
     n=$(grep -oE '^[0-9]+' <<<"$first" || echo "?")
-    bline="after-merge: ${pre}tablica: $n zapisów w ${#bfiles[@]} batch(ach): ${bfiles[*]}$note; po każdym udanym: pnpm board confirm"
+    bline="after-merge: ${pre}tablica$board_note: $n zapisów w ${#bfiles[@]} batch(ach): ${bfiles[*]}$note; po każdym udanym: pnpm board confirm"
   fi
 fi
 zrobione tablica
 
-if [ -n "$bline" ]; then fit 1; out+=("$bline"); else fit 0; fi
+# 7. Testy powiązane na main po scaleniu (20.12: #1970 i #1963 zielone osobno, razem czerwony main po 40 min).
+mline="" mrc=0
+if [ "$MAIN_CHECK" = 1 ]; then
+  if [ "$DRY_RUN" = 1 ]; then
+    mline="after-merge: [dry-run] main-check: pnpm main-check <sha scalenia>"
+  elif [[ "$line" =~ sha\ ([0-9a-f]{40}) ]]; then
+    mline=$(bash "$DIR/main-check.sh" "${BASH_REMATCH[1]}") || mrc=$?
+    mline="after-merge: ${mline:-main-check: kod $mrc bez linii wyniku}"
+  else
+    mline="after-merge: main-check: brak sha scalenia w linii merge-pr" mrc=1
+  fi
+  case "$mrc" in
+    0) ;;
+    12) echo "after-merge: MAIN CZERWONY po scaleniu #$pr: napraw main przed kolejnym scaleniem" >&2 ;;
+    *) echo "after-merge: main-check bez wyniku po scaleniu #$pr (kod $mrc); ponów: pnpm main-check <sha>" >&2; mrc=13 ;;
+  esac
+fi
+zrobione main-check
+
+extra=0
+[ -z "$bline" ] || extra=$((extra + 1))
+[ -z "$mline" ] || extra=$((extra + 1))
+fit "$extra"
+[ -z "$bline" ] || out+=("$bline")
+[ -z "$mline" ] || out+=("$mline")
 printf '%s\n' "${out[@]}"
+# A red main first: the stale status already went to stderr.
+[ "$mrc" = 0 ] || exit "$mrc"
+[ "${#stale_g[@]}" = 0 ] || exit 11

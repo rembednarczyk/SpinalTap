@@ -125,6 +125,8 @@ export const pl = {
   "control.toggleCamera": "Widok FPP / TPP",
   "control.swapShoulder": "Zmiana ramienia (TPP)",
   "control.horn": "Klakson (auto)",
+  "control.signalLeft": "Kierunkowskaz w lewo (auto)",
+  "control.signalRight": "Kierunkowskaz w prawo (auto)",
   // Settings.
   "settings.heading": "Ustawienia",
   "settings.tab.general": "Ogólne",

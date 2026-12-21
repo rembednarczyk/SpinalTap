@@ -1,0 +1,45 @@
+/**
+ * A street driver's gap and speed under the Polish highway code (ADR-0133 point 3, stage P2a).
+ *
+ * The code gives no gap in metres in town: art. 19 ust. 2 pkt 3 PoRD asks for "the gap needed to avoid a collision
+ * should the vehicle ahead brake or stop". The gap is read off the speed by the car-following model of Gipps
+ * (P. G. Gipps, Transportation Research B 15, 1981): the driver brakes `reaction` s after the one ahead starts to, both at
+ * `brake`, and comes to rest `s0` short of it. At equal speeds that is about s0 + v·T (IDM's s0 and T, Treiber 2000).
+ */
+
+/** Town's speed limit (m/s): art. 20 ust. 1 PoRD, 50 km/h in a built-up area. */
+export const CITY_LIMIT = 50 / 3.6;
+
+/**
+ * A civil driver's reaction time T (s): rule of the game (art. 19 ust. 2 pkt 3 PoRD gives no number), the user's answer
+ * to question 3 of ADR-0133 (19.12): 1.0 s, about 16 m at 50 km/h; art. 19 ust. 3a gives 1.8 s on motorways only.
+ */
+export const CIVIL_REACTION = 1;
+
+/**
+ * Closing up the last metre at a crawl (m/s): rule of the game, no rule of the code. Near s0 Gipps's speed falls as
+ * (gap − s0) / T and never reaches the stop; at a crawl the reaction's way is a few centimetres, so the driver comes up at
+ * it as far as its braking way alone lets it, and stands at s0 (a car stood creeping 0.1 m/s short of a wreck for good).
+ */
+export const CRAWL = 2;
+
+/**
+ * The most a driver may drive at `gap` m behind something going its way at `lead` m/s (0: standing) and stop `s0`
+ * short of it should it brake at once, the driver braking `reaction` s later, both at `brake` m/s² (Gipps 1981):
+ * v = −b·T + √((b·T)² + 2·b·(gap − s0) + lead²); below `CRAWL` its braking way alone, √(2·b·(gap − s0)), up to `CRAWL`.
+ * At or within `s0` none.
+ */
+export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, reaction: number = CIVIL_REACTION): number => {
+  if (gap <= s0) return 0;
+  const bt = brake * reaction;
+  const gipps = -bt + Math.sqrt(bt * bt + 2 * brake * (gap - s0) + lead * lead);
+  return Math.max(gipps, Math.min(CRAWL, Math.sqrt(2 * brake * (gap - s0))));
+};
+
+/**
+ * The way a driver at `v` m/s covers before it stands, should something stand in its way: its reaction's way and its
+ * braking way, v·T + v²/(2b) (m). One appearing or jumping back onto its timetable at `v` with nothing standing within
+ * s0 and this way ahead drives on at `v`, as `safeSpeed` behind one standing lets it (art. 19 ust. 2 pkt 3 PoRD,
+ * G-1849: read off the braking way alone, it came on within its reaction's way and braked at once).
+ */
+export const stopWay = (v: number, brake: number, reaction: number = CIVIL_REACTION): number => v * reaction + (v * v) / (2 * brake);

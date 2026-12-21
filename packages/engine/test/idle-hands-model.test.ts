@@ -74,16 +74,22 @@ const expectHandsDown = (h: Hands, what: string): void => {
   }
 };
 
+/**
+ * The cast's files two to a test, every third (G-1816: the six in one test went past 75% of the 20 s limit on CI): each
+ * figure keeps its number, its place and its legs as when all six walked together, and none touches another's (each
+ * file its own model, clips and springs). Every third file, each pair has one of the three that talk on the phone.
+ */
+const PAIRS = [0, 1, 2].map((k) => [...castByFile].map(([url, cast], f) => ({ url, cast, n: f + 1 })).filter((_, f) => f % 3 === k));
+
 describe("hands of the passers-by on the models (G-1154)", () => {
-  it("walking and on a bench no hand is at the face; on the phone one is at the ear only while it lasts", async () => {
+  it.each(PAIRS.map((pair) => [pair.map((f) => f.url).join(" and "), pair] as const))("walking and on a bench no hand is at the face; on the phone one is at the ear only while it lasts (%s)", async (_, files) => {
     const { scene, acts, views } = stage();
-    const files = [...castByFile];
     const at = (n: EntityId, z: number, speed: number): Transform => ({ position: { x: (n - 3) * 1.2, y: 0, z }, yaw: Math.PI, pitch: 0, speed });
-    files.forEach(([, cast], f) => views.spawn(f + 1, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, at(f + 1, 0, 0)));
+    for (const { cast, n } of files) views.spawn(n, { kind: "npc", preset: "civilian", cast } as CharacterDescriptor, at(n, 0, 0));
     for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
     expect(views.modelCounts.dressed).toBe(files.length);
     // A third of the figures on the phone talk into it (the first of its three clips), a third type on it, a third pace as they talk.
-    const talkers = files.map((_, f) => f + 1).filter((n) => Math.floor(figureSeed(views.rigOf(n)!) * 3) !== 1);
+    const talkers = files.map((f) => f.n).filter((n) => Math.floor(figureSeed(views.rigOf(n)!) * 3) !== 1);
     expect(talkers.length).toBeGreaterThan(0);
     const ear = new Map<EntityId, number>();
     // Each leg 1.2 s: walking (the phone asked for and held out by the walk), on the phone, walking on, seated on a bench.
@@ -98,19 +104,20 @@ describe("hands of the passers-by on the models (G-1154)", () => {
       const t = frame / FPS;
       const leg = LEGS[Math.floor(t / 1.2)]!;
       z -= leg.speed / FPS;
-      for (let n = 1; n <= files.length; n++) {
+      for (const { n } of files) {
         if (acts.activityOf(n) !== leg.activity) acts.set(n, leg.activity, { seat: "scene" });
         views.move(n, at(n, z, leg.speed));
       }
       views.update(1 / FPS);
       // Half a second to settle into each leg (an activity blends in and out over 0.3 s).
       if (t % 1.2 < 0.5) continue;
-      files.forEach(([url], f) => {
-        const h = handsOf(scene, f + 1);
-        if (leg.what === "on the phone") ear.set(f + 1, Math.min(ear.get(f + 1) ?? 9, h.fromHead[1]));
+      for (const { url, n } of files) {
+        const h = handsOf(scene, n);
+        if (leg.what === "on the phone") ear.set(n, Math.min(ear.get(n) ?? 9, h.fromHead[1]));
         else expectHandsDown(h, `${url} ${leg.what} at ${t.toFixed(2)} s`);
-      });
+      }
     }
-    for (const n of talkers) expect(ear.get(n), `e${n} ${files[n - 1]![0]}: the right hand on the phone ${ear.get(n)?.toFixed(2)} m from the head`).toBeLessThan(EAR);
+    for (const n of talkers) expect(ear.get(n), `e${n} ${files.find((f) => f.n === n)!.url}: the right hand on the phone ${ear.get(n)?.toFixed(2)} m from the head`).toBeLessThan(EAR);
+    scene.dispose();
   });
 });

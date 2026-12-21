@@ -157,6 +157,45 @@ describe("a shot at Tessen's patrol car or near it starts the hunt (ADR-0116 sta
     expect(reported.filter((r) => r.crime === "assault")).toHaveLength(1);
   });
 
+  it("the patrol shot through pulls up: the same car on its call, its unit's now, no second assault (G-1809)", () => {
+    const sim = game();
+    const p = before(sim, 50, true);
+    run(sim, 1, input({ fire: true, aim: true }));
+    expect(sim.session.street.shotCars.get(p.id)).toBe(p.vehicle);
+    const unit = sim.session.police.units.find((u) => u.id === p.id);
+    expect(unit).toBeDefined();
+    run(sim, 1);
+    expect(sim.session.street.shotCars.get(p.id)).toBe(unit);
+  });
+
+  it("done with its call, off the street and back on its beat from its timetable with the same id, shot through again: a second assault (G-1809)", () => {
+    const sim = game();
+    const calm = sim.domain.heat;
+    const p = before(sim, 50, true);
+    const reported = collect<Reported>(sim, "CrimeReported");
+    const assaults = (): number => reported.filter((r) => r.crime === "assault").length;
+    run(sim, 1, input({ fire: true, aim: true }));
+    expect(assaults()).toBe(1);
+    // It pulled up: a unit on a call, the same car, its crew in it. Shot through again: no second assault.
+    const unit = sim.session.police.units.find((u) => u.id === p.id)!;
+    expect(unit).toBeDefined();
+    run(sim, 20, input({ fire: true, aim: true }));
+    expect(assaults()).toBe(1);
+    // Done with the call (`release`): its car off the street, Tessen calm again; the traffic brings it back on its beat.
+    sim.session.police.units = sim.session.police.units.filter((u) => u !== unit);
+    for (const e of [...sim.world].filter((o) => o.id === p.id)) sim.world.remove(e);
+    const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
+    holder.domain = { ...holder.domain, heat: calm };
+    // Her pistol ready again (`interval`) before she stands and aims: the steps of the traffic bringing it back may be few.
+    run(sim, 30);
+    const back = before(sim, 50, true);
+    expect(back.vehicle).not.toBe(p.vehicle);
+    const shots = collect<DomainEvents["ShotFired"]>(sim, "ShotFired");
+    run(sim, 1, input({ fire: true, aim: true }));
+    expect(shots).toHaveLength(1);
+    expect(assaults()).toBe(2);
+  });
+
   it("the same shots with Hebi hunting her: their hunt stays as it was, no assault reported to raise it (stage 6b)", () => {
     const sim = game();
     before(sim, 50, true);

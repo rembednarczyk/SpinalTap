@@ -12,7 +12,7 @@ import { stepStruckBodies } from "../world/vehicle/struck";
 import { bumpyGround, lyingNear, runOverLying } from "../world/vehicle/run-over";
 import { driveCar, wake } from "../world/vehicle/step";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
-import { addDamage, takeHit } from "../world/vehicle/damage";
+import { HIT_SPEED, addDamage, takeHit } from "../world/vehicle/damage";
 import { type TrafficHit, catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, sideGap, worldGround } from "../world/vehicle/world-car";
 import { driveModeOf } from "../world/vehicle/drive-mode";
 import { POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT, isPoliceCar, keepPoliceCar, policeCarToTake, runLocator } from "../world/vehicle/police-car";
@@ -28,7 +28,10 @@ import { crashIntoParked, takeParkedDamage } from "../world/vehicle/parked-crash
 import { BREAK_IN_PROMPT, BREAK_IN_WAIT, type ParkedEntity, brokenInto, droveOff, forgetBreakIn, leftCar, parkedCarToBreak, satDown } from "../world/vehicle/break-in";
 import { parkedTakenFlag } from "../content/parked-taken";
 import { rammedPolice } from "../world/vehicle/police-ram";
+import { parkedCrashDeed, trafficCrashDeed } from "../world/vehicle/crash-deeds";
 import { applyReputationCause, raiseFlag } from "../world/domain-ops";
+import { collideCars } from "../world/vehicle/car-pair";
+import { heardAsHers, struckPair } from "../world/vehicle/pair-struck";
 
 export { PLAYER_CAR_ID_BASE };
 /** Most cars she leaves standing in the world; an older one goes when she takes another. */
@@ -49,8 +52,6 @@ export const canGetOut = (ctx: SimContext): boolean => {
   const car = drivenCar(ctx);
   return car !== null && Math.abs(forwardSpeed(car)) < EXIT_SPEED;
 };
-/** Crash speed into a wall or a car that counts as a hit (m/s). */
-const HIT_SPEED = 2.5;
 /** From this speed into a wall or a car (m/s) a touch is heard, a tap at a crawl (22.11); the body takes a hit only past `HIT_SPEED`. */
 const TAP_SPEED = 0.8;
 /** How fast the free look's turn round the car comes back behind it (1/s). */
@@ -64,13 +65,15 @@ const floorOf = (car: Car): number => driveModeOf(car.car).groundUnder(car.car);
 /**
  * The traffic's vehicle's side of a car's crash into it (ADR-0130 §3, §5): its share of the energy as its damage past
  * `HIT_SPEED`, and its own `VehicleHit` past `TAP_SPEED`, struck, before the car's in the step (the app plays one sound
- * for the two shares); `VehicleWrecked` when its share wrecks it. Its driving reads the damage from the next step on.
+ * for the two shares); `VehicleWrecked` when its share wrecks it (true then). Its driving reads the damage from the next step on.
  */
-const struckVehicle = (ctx: SimContext, hit: TrafficHit, by: EntityId): void => {
+const struckVehicle = (ctx: SimContext, hit: TrafficHit, by: EntityId): boolean => {
   const v = hit.vehicle;
-  if (!v || hit.other === null || hit.speed <= TAP_SPEED) return;
+  if (!v || hit.other === null || hit.speed <= TAP_SPEED) return false;
   ctx.bus.emit("VehicleHit", { vehicleId: hit.other, other: by, energy: hit.theirs, at: { ...v.at }, struck: true });
-  if (hit.speed > HIT_SPEED && addDamage(v.st, hit.theirs, wreckEnergy(v.model))) ctx.bus.emit("VehicleWrecked", { vehicleId: hit.other, at: { ...v.at } });
+  const wrecked = hit.speed > HIT_SPEED && addDamage(v.st, hit.theirs, wreckEnergy(v.model));
+  if (wrecked) ctx.bus.emit("VehicleWrecked", { vehicleId: hit.other, at: { ...v.at } });
+  return wrecked;
 };
 
 /** The street car she can take: drivable, not a patrol of Tessen (its crew is in it, ADR-0116 question 5), within reach of its side, slow enough; the nearest. */
@@ -382,33 +385,49 @@ export const createVehicleSystem = (): System => {
       }
       if (!driving) feet.reset();
       const ground = worldGround(ctx);
-      for (const e of [...ctx.world.with("car").entities].sort((a, b) => a.id - b.id) as Car[]) {
+      const cars = [...ctx.world.with("car").entities].sort((a, b) => a.id - b.id) as Car[];
+      // Car into car, from where they stood (ADR-0116 §3 pkt 11, stage 6e): before they drive, the walls the last word.
+      const pairs = collideCars(cars);
+      // Her car as the step began: she may get out of it in its turn (`endAct`), its crash still hers.
+      const hers = ctx.session.driving;
+      for (const e of cars) {
         const mine = e.id === ctx.session.driving;
         // Her assists while she drives it; a car left standing keeps all of them.
-        e.car.assist = mine ? ctx.session.drivingAssist : "full";
+        e.car.assist = mine ? ctx.session.drivingAssist : (e.police?.assist ?? "full");
         runLocator(e.car, ctx.dt);
         // The lying on the road are bumps under its wheels (ADR-0118).
         const lying = lyingNear(ctx, e.car);
         // A patrol car on a call is driven by its driver's controls (ADR-0116 stage 5a); one left standing by nobody.
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), ctx.dt);
         catchFallen(ctx, e.car);
+        const before = { ...e.car.vel };
         const wall = collideSolids(ctx, e.car);
-        // A hit into a parked car is shared by the two bodies' masses (ADR-0130 §4): the car's share, null for a wall.
-        const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, wall) : null;
-        const closing = { ...e.car.vel };
+        // A hit into a parked car is shared by the two bodies' masses (ADR-0130 §4): the car's energy, null for a wall.
+        const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, { wall, before, past: HIT_SPEED }) : null;
+        // Hers at the speed she hit it with, it is vandalism before witnesses (ADR-0130 §6; wedged, G-1750).
+        if (mine && parked) parkedCrashDeed(ctx, parked, parked.speed);
         const traffic = collideTraffic(ctx, e.car, e.id);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
-        if (mine) rammedPolice(ctx, traffic.other, { ...e.car.pos }, closing);
-        struckVehicle(ctx, traffic, e.id);
+        if (mine) rammedPolice(ctx, traffic, { ...e.car.pos });
+        const wreckedIt = struckVehicle(ctx, traffic, e.id);
+        // Hers into a car with a driver: vandalism before witnesses; a patrol car of Tessen's wrecked costs Tessen (ADR-0130 §6).
+        if (mine) trafficCrashDeed(ctx, traffic, wreckedIt);
         collideBodies(ctx, e.car, e.id);
         runOverLying(ctx, e.car, e.id, lying, ground);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
         const hard = Math.max(wall, e.car.hover?.hard ?? 0);
-        const speed = Math.max(hard, traffic.speed);
+        // Another car with physics harder than the rest: its share of that crash (stage 6e).
+        const pair = pairs.get(e.id);
+        const byCar = pair !== undefined && pair.speed > Math.max(hard, traffic.speed);
+        const speed = byCar ? pair.speed : Math.max(hard, traffic.speed);
         // A wall's energy at the body's mass in a crash (ADR-0130 §2), not its driving's; a vehicle's, the car's share
         // of the crash at the speed between them (ADR-0130 §1).
-        const energy = traffic.other !== null && traffic.speed >= hard ? traffic.energy : parked !== null && wall >= hard ? parked.energy : wallEnergy(e.car.model, speed);
-        if (speed > TAP_SPEED) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other: traffic.speed >= wall ? traffic.other : (parked?.other ?? null), energy, at: { ...e.position } });
+        const energy = byCar ? pair.energy : traffic.other !== null && traffic.speed >= hard ? traffic.energy : parked !== null && wall >= hard ? parked.energy : wallEnergy(e.car.model, speed);
+        const other = byCar ? pair.other : traffic.speed >= wall ? traffic.other : (parked?.other ?? null);
+        // Hers into another car with physics: that car struck as a vehicle of the traffic, before her hit (ADR-0130 §5).
+        if (mine) struckPair(ctx, pairs, e.id, TAP_SPEED);
+        const heard = byCar && heardAsHers(pairs, e.id, hers);
+        if (speed > TAP_SPEED && !heard) ctx.bus.emit("VehicleHit", { vehicleId: e.id, other, energy, at: { ...e.position } });
         if (speed > HIT_SPEED) {
           wake(e.car);
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.
