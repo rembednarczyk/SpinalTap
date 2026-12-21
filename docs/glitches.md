@@ -5541,7 +5541,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1862 test:related nie wybiera testów wypieczonych tabel (map:bake) przy zmianie danych mapy
 - Ważność: S3 · Zasięg: bramki autora, tools/test-related
 - Opis: ADR-0094 E5 (#1984) zmienił packages/app/public/map/*.props.json; baked-terrain.test.ts (tabela cięć barier barrier-cuts.generated.ts) padł dopiero w CI, bo test:related nie łączy plików danych mapy z testami 'is the table …' z pnpm map:bake. Ta sama klasa co G-1854 (zależność przez dane, nie import). Naprawa orkiestratora w gałęzi: pnpm map:bake, cf4d15f1.
-- Status: zgłoszone
+- Status: w PR #1994; wcześniej: zgłoszone
 - Pakiet właściciela: tools (test-related)
 
 ### G-1863 Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
@@ -5588,6 +5588,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: 21.12 na #1987 i #1988 touch.spec.ts:24 przekroczył 180 s: tap opcji dialogu (linia 85) 'performing tap action' bez końca. Po jednym ponowieniu oba zielone; main eac698cc, f0535968 e2e zielone. Przyczyna nieznana (element poza ekranem, przewijanie albo zasłonięcie podczas animacji kwestii?). Uwaga: #1992 (ADR-0124 E3) zmienia tempo kwestii w dialogu.
 - Status: zgłoszone
 - Pakiet właściciela: e2e
+
+### G-1871 test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/sim/lublin)
+- Ważność: S3 · Zasięg: bramki autora, tools/test-related
+- Opis: Zmiana chunks.json nie wybiera skyline-landmarks.test.ts, bo import przez podścieżkę eksportu pakietu (@seki/sim/lublin) nie jest rozwiązywany. Znalazł autor G-1862 (#1994). Pokrewne: wskazówka map:bake pojawia się też przy zmianie leg-clips/body-clips.generated.ts (nadmiar bezpieczny, S4).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1872 file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział testów na shardy
+- Ważność: S3 · Zasięg: CI, podział testów na shardy
+- Opis: Według file-times.json baked-terrain.test.ts trwa w CI 32 ms, lokalnie 26 s. Albo pomiar w CI jest błędny (np. test pominięty albo czas modułu zamiast testów), albo test w CI nie robi tego co lokalnie; w obu przypadkach zaburza wyważenie shardów. Znalazł autor G-1862.
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
