@@ -545,3 +545,6 @@ Na placu Litewskim jedyną osłoną frontu jest wrak wysokości 1,35 m (zasłani
 
 ## Strażnik main-check po scaleniu (20.12, użytkownik)
 Po wtopie #1970 × #1963 (dwa zielone PR-y sim scalone po sobie dały czerwony main) użytkownik: „Dodaj tego strażnika”. Po każdym scaleniu `after-merge` uruchamia `pnpm test:related` na nowym main dla plików pakietów zmienionych przez scalony PR, w osobnym worktree; czerwień kończy się kodem 12 i naprawą main przed kolejnym scaleniem.
+
+## ADR-0133 P2b2: agresywni kierowcy osobną partią, objazd 0,5 m (21.12, tryb nocny)
+Przy udziale 10% agresywnych (BOLD) padają dwa testy na pojedynczych ziarnach: traffic-wreck ziarno 2 (czekanie za wrakiem ok. 12 s przy progu 9 s) i traffic-junction-drive, Cicha ziarno 8 (zderzenie dwóch zwykłych aut na łuku Prusa × Chmielna, klasa G-744). Wybór rekomendowany: P2b2 idzie z `BOLD_SHARE = 0` (profil BOLD w kodzie, nieużywany), udział 10% wchodzi osobną partią P2b3 po usunięciu przyczyn obu porażek, bez luzowania testów. Objazd auta graczki (G-1857): 1 m, a gdy się nie mieści, 0,5 m (`PASS_LEAST`, reguła gry: samo czekanie dawało na 3 Maja 57,7 poj·s postoju przy progu 40, z 0,5 m 14,0); inaczej auto czeka. Strefa zamieszkania: 20 km/h na pasach dostaw (`living_street` ma dziś ruch tylko jako dostawy).
