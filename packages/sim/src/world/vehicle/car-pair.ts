@@ -133,8 +133,15 @@ const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>): boolean => 
   return kicked;
 };
 
-/** Every pair `[i, j]` of `n` cars, `i` before `j`. */
-const pairsOf = (n: number): [number, number][] => Array.from({ length: n }, (_, i) => Array.from({ length: n - i - 1 }, (_, k): [number, number] => [i, i + k + 1])).flat();
+/** Did a car of pair `(i, j)` take an impulse from another pair of `struck` (each `a * n + b`)? */
+const kickedElsewhere = (struck: readonly number[], n: number, i: number, j: number): boolean => {
+  for (const k of struck) {
+    const a = Math.floor(k / n);
+    const b = k % n;
+    if (k !== i * n + j && (a === i || a === j || b === i || b === j)) return true;
+  }
+  return false;
+};
 
 /**
  * Every pair of the cars, in their ids' order, then again those with a car that took an impulse from another pair:
@@ -144,12 +151,18 @@ const pairsOf = (n: number): [number, number][] => Array.from({ length: n }, (_,
 export const collideCars = (cars: readonly PairCar[]): Map<EntityId, PairHit> => {
   const hits = new Map<EntityId, PairHit>();
   const sorted = [...cars].sort((a, b) => a.id - b.id);
-  let due = pairsOf(sorted.length);
-  for (let sweep = 0; sweep < sorted.length - 1 && due.length > 0; sweep++) {
-    const struck = due.filter(([i, j]) => pair(sorted[i]!, sorted[j]!, hits));
-    // A pair again when one of its cars was kicked by another pair in the sweep.
-    const kickedBy = (c: number, other: number): boolean => struck.some(([i, j]) => (i === c && j !== other) || (j === c && i !== other));
-    due = pairsOf(sorted.length).filter(([i, j]) => kickedBy(i, j) || kickedBy(j, i));
+  const n = sorted.length;
+  // The pairs that took an impulse in the last sweep, as `i * n + j`; none made while nothing meets (a step's cost).
+  let struck: number[] | null = null;
+  for (let sweep = 0; sweep < n - 1 && (sweep === 0 || struck !== null); sweep++) {
+    const last: number[] | null = struck;
+    struck = null;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        if (last !== null && !kickedElsewhere(last, n, i, j)) continue;
+        if (pair(sorted[i]!, sorted[j]!, hits)) (struck ??= []).push(i * n + j);
+      }
+    }
   }
   return hits;
 };
