@@ -5291,7 +5291,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1778 Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
 - Ważność: S4 · Zasięg: lokalny
 - Opis: rowPlace/lineUp (police-row.ts, police-call-system.ts): lista units to radiowozy w arrive, dismount, engage, remount z dowolnego wezwania. Radiowóz innego wezwania zaparkowany w oknie rzędu do LINE_SIDE od linii drogi przesuwa miejsce postoju; w pasie 4,5–5,5 m od linii łapie się też radiowóz z poprzecznej ulicy. Dotyczy main (okno 33 m). Znalazł weryfikator G-1776 r2.
-- Status: w naprawie (20.12, PRZYJĘTE na fix/g1778-rzad-wezwania 40912aa2; PR przy < 5); wcześniej: zgłoszone (20.12)
+- Status: w PR #1986; wcześniej: w naprawie (20.12, PRZYJĘTE na fix/g1778-rzad-wezwania 40912aa2; PR przy < 5); wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
 ### G-1779 Tylny kierunkowskaz Kozła GT na wysokości reflektora, niżej niż tylne światła
@@ -5486,6 +5486,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Poprawka gotowa (worktree agent-a426248fb11d8ffec), u weryfikatora
 - Weryfikacja 21.12: NIE PRZYJĘTE (skręt pod skanerem 1,67 raza dłuższy, twarde uderzenie); r2: tylko faza wait w czasie świata, flagsDirty bez zapisu co krok (decyzje 21.12)
+- Weryfikacja r2: PRZYJĘTE; czeka na miejsce PR (pr-g1828-29.md)
 
 ### G-1829 Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
 - Ważność: S4 · Zasięg: zderzenia aut z fizyką
@@ -5494,6 +5495,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Poprawka gotowa (ta sama gałąź co G-1828), u weryfikatora
 - Weryfikacja 21.12: PRZYJĘTE z zastrzeżeniem kosztu (korek 12 aut 63 → 423 µs); r2 bez alokacji przy braku kontaktu
+- Weryfikacja r2: PRZYJĘTE z zastrzeżeniem kosztu (korek 12 aut 370–430 µs tylko w kroku zderzenia łańcuchowego)
 
 ### G-1833 Cztery trójkąty nosa radiowozu w zakresie szkła
 - Ważność: S4 · Zasięg: radiowóz, zbliżenie veh-*-hi, ADR-0131
