@@ -11,12 +11,12 @@ import { pointOn } from "../content/traffic-lane";
  * their bodies against each other only on those stretches: at a bend, down a narrow street.
  */
 
-/** Samples along a route (m), and how far before and past a bend one is taken. */
+/** Samples along a route (m), and how far before and past a bend one is taken: reckoning, no driver's rule. */
 const SAMPLE = 0.5;
 const PAST_BEND = 0.01;
-/** Room the bodies leave each other (m), as the vehicles read them. */
+/** Room the bodies leave each other (m), as the vehicles read them (`traffic-bodies.ts`, rule of the game). */
 const GAP = 0.1;
-/** Grid cell the samples are sorted into (m). */
+/** Grid cell the samples are sorted into (m): reckoning. */
 const CELL = 8;
 
 type Sample = { readonly s: number; readonly x: number; readonly z: number; readonly fx: number; readonly fz: number };
