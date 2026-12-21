@@ -1,0 +1,94 @@
+{
+ "opis": "G-1826: migawka determinizmu aut z fizyką (determinism-cars.test.ts) pada przy każdej zmianie zderzenia brył (collideCars) i faz PIT; dwie ostatnie pokazują lukę, złoty hash podłogi ich nie widzi",
+ "testy": [
+  "packages/sim/test/determinism-cars.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "collideCars: pary w odwrotnej kolejności id",
+   "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+   "tekst": "const sorted = [...cars].sort((a, b) => a.id - b.id);",
+   "zamiana": "const sorted = [...cars].sort((a, b) => b.id - a.id);"
+  },
+  {
+   "nazwa": "collideCars: odsunięcie z udziałem własnej masy zamiast cudzej",
+   "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+   "tekst": "const shareA = sb.mass / (sa.mass + sb.mass);",
+   "zamiana": "const shareA = sa.mass / (sa.mass + sb.mass);"
+  },
+  {
+   "nazwa": "PAIR_BOUNCE ×0,5",
+   "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+   "tekst": "export const PAIR_BOUNCE = 0.35;",
+   "zamiana": "export const PAIR_BOUNCE = 0.175;"
+  },
+  {
+   "nazwa": "PAIR_BOUNCE ×3",
+   "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+   "tekst": "export const PAIR_BOUNCE = 0.35;",
+   "zamiana": "export const PAIR_BOUNCE = 1.05;"
+  },
+  {
+   "nazwa": "PAIR_FRICTION ×0,5",
+   "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+   "tekst": "export const PAIR_FRICTION = 0.3;",
+   "zamiana": "export const PAIR_FRICTION = 0.15;"
+  },
+  {
+   "nazwa": "PAIR_FRICTION ×3",
+   "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+   "tekst": "export const PAIR_FRICTION = 0.3;",
+   "zamiana": "export const PAIR_FRICTION = 0.9;"
+  },
+  {
+   "nazwa": "PIT_STEER ×0,5 (faza skrętu 0,3 s)",
+   "plik": "packages/sim/src/world/police-pit.ts",
+   "tekst": "export const PIT_STEER = 0.6;",
+   "zamiana": "export const PIT_STEER = 0.3;"
+  },
+  {
+   "nazwa": "PIT_STEER ×3 (faza skrętu 1,8 s)",
+   "plik": "packages/sim/src/world/police-pit.ts",
+   "tekst": "export const PIT_STEER = 0.6;",
+   "zamiana": "export const PIT_STEER = 1.8;"
+  },
+  {
+   "nazwa": "PIT_EVERY ×0,5 (odstęp 10 s)",
+   "plik": "packages/sim/src/world/police-pit.ts",
+   "tekst": "export const PIT_EVERY = 20;",
+   "zamiana": "export const PIT_EVERY = 10;"
+  },
+  {
+   "nazwa": "PIT_EVERY ×3 (odstęp 60 s)",
+   "plik": "packages/sim/src/world/police-pit.ts",
+   "tekst": "export const PIT_EVERY = 20;",
+   "zamiana": "export const PIT_EVERY = 60;"
+  },
+  {
+   "nazwa": "PIT_THROTTLE ×0,5",
+   "plik": "packages/sim/src/world/police-pit.ts",
+   "tekst": "const PIT_THROTTLE = 1;",
+   "zamiana": "const PIT_THROTTLE = 0.5;"
+  },
+  {
+   "nazwa": "luka: PAIR_BOUNCE ×0,5 niewidoczny dla złotego hasha podłogi",
+   "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+   "tekst": "export const PAIR_BOUNCE = 0.35;",
+   "zamiana": "export const PAIR_BOUNCE = 0.175;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/sim/test/determinism.test.ts"
+   ]
+  },
+  {
+   "nazwa": "luka: PIT_STEER ×0,5 niewidoczny dla złotego hasha podłogi",
+   "plik": "packages/sim/src/world/police-pit.ts",
+   "tekst": "export const PIT_STEER = 0.6;",
+   "zamiana": "export const PIT_STEER = 0.3;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/sim/test/determinism.test.ts"
+   ]
+  }
+ ]
+}

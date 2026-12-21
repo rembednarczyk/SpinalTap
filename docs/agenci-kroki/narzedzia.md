@@ -32,7 +32,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm merge:main`: Scala origin/main do bieżącej gałęzi i przelicza tablice mapy jednym poleceniem.
 - `pnpm topo:review`: Pakiet do przeglądu kuratora topografii: porównanie gałęzi z bazą jednym poleceniem, nic nie zmienia w repo.
 - `pnpm apk:fetch`: Pobiera APK z artefaktu CI do katalogu sesji i sprząta stare paczki.
-- `pnpm hashes:check`: Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
+- `pnpm hashes:check`: Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism, determinism-cars).
 - `pnpm grid:verify`: Lista kontrolna nowej siatki chunków mapy od początku do końca (umiejętność nowa-siatka).
 - `pnpm map:refresh`: Miasto odświeżone z danych jednym deterministycznym poleceniem: pobranie, wyciągi, tablice, skan, hashe.
 - `pnpm map:przelicz`: Przelicza mapę po zmianie importera albo danych mapy: osm:build, map:bake:terrain, osm:props, map:bake, bake-fixpoint, test-tablic po kolei, każdy przez seki-heavy (ADR-0122 P18).
@@ -322,7 +322,7 @@ Kody: 0 pobrane, 1 brak pliku .apk w artefakcie albo błąd pobierania, 2 zły a
 ## pnpm hashes:check
 
 ```text
-Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
+Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism, determinism-cars).
 Użycie: pnpm hashes:check [--write [--bare]] [--out PLIK] [--bez-pamieci]
 Wejście: pliki złotych testów, każdy uruchomiony raz jako kopia z miękkimi expect (testy bez zmian); drzewo kodu
   sprawdzone wcześniej wraca z pamięci (tools/seki-cache, „[baza: z pamięci …]”), --bez-pamieci uruchamia testy.
