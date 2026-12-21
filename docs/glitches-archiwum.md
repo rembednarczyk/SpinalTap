@@ -2,6 +2,20 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1838 Radiowóz po PIT-cie stoi w fazie wait na pasie przeciwnym, auto z naprzeciwka w niego wjeżdża
+- Ważność: S3 · Zasięg: pościg Tessen, PIT (ADR-0116 6e/6f)
+- Opis: Weryfikacja 6f r2 (20.12): Lubartowska, sedan bez hamowania D 150 m, 9 m/s uderza 6,7 s po PIT-cie w radiowóz stojący na pasie przeciwnym (faza wait z 6e). Sondy: scratchpad v-pit6f2-*.
+- Status: naprawione (21.12, 1988 scalony); wcześniej: później: nie odtwarza się jako błąd gry (20.12, fixer): uderzenie w radiowóz stojący na swoim pasie, sedan sondy zjeżdża z pasa (G-1858); do zamknięcia razem z poprawką sceny G-1858; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+- Scena poprawiona w G-1858: 84 przebiegi, 0 dotknięć; zamknąć z PR G-1858
+
+### G-1858 Sedan z naprzeciwka w scenie oncomingRun jedzie prosto i zjeżdża na pas radiowozu
+- Ważność: S4 · Zasięg: testy sim, police-pit-oncoming-scene.ts
+- Opis: Fixer G-1838/39 (20.12): kierowca sondy i oncomingRun (packages/sim/test/police-pit-oncoming-scene.ts) jedzie prosto w kierunku odcinka pasa, na którym go postawiono; na Lubartowskiej po 100 m jest 2,0–2,65 m za osią, na pasie radiowozu. Sceny pościgu z autem z naprzeciwka mierzą więc zderzenia, których w grze nie ma. Kontrola z sedanem trzymającym pas: 22 przebiegi, 0 uderzeń. Sondy: scratchpad g1838-sondy.
+- Status: naprawione (21.12, 1988 scalony); wcześniej: w PR #1988; wcześniej: w naprawie; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+- Poprawka gotowa (worktree agent-a3885e2a29ffeb940, testy), czeka na miejsce PR
+
 ### G-1587 Dom w budowie w1248893204 (Niecała) z LoD1 etapu budowy: wierzch 6,5-15 m za nisko
 - Ważność: S3 · Zasięg: Niecała, niecala-0-2 (-152; 653); klasa: building=construction ze źródłem LoD1
 - Opis: LoD1 2024 (7 m) zmierzył etap budowy. NMPT pokazuje gotową bryłę w dwóch uskokach (pn. y 5,5..6,4, pd. y -2,5), OSM/BDOT building:levels=4. W grze wierzch y -9,0. Klucz height-under-nmpt niecala-0-2 -152,653 w bazie skanu (#1843) do poprawy. Naprawa: building=construction z building:levels spod LoD1 (lod1Exempt) albo wpis SURFACE_TOPS; kontrola skanu: construction ze źródłem lod1 i NMPT p50 ponad wierzch + 6 m. Kurator #1843, 18.12.
