@@ -2,6 +2,15 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1864 e2e graphics-toggles na telefonie: HUD nie pokazuje się w 20 s pod obciążeniem CI
+- Ważność: S3 · Zasięg: CI e2e shard 3, każdy PR
+- Opis: e2e/graphics-toggles.spec.ts:107 (phone 844x390) pada na expect(getByTestId('hud')).toBeVisible() z limitem 20 s: 21.12 na #1981 (6604bdec, przed #1974) i #1985 (tools, po #1974), oba razy z retry; #1974 i #1983 przeszły ten sam shard. Lokalnie na main 5e700f03 przechodzi, ale trwa 2,2 min (jeden test). Do ustalenia: co wydłużyło start gry do HUD (profil, nie wyższy limit).
+- Status: naprawione (21.12, 1989 scalony); wcześniej: w PR #1989; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: e2e (QA)
+- Poprawka gotowa (worktree agent-a86d60a483cf1557b 350ca39a): city=off i waitForPlay jak w innych spekach (decyzje 21.12); lokalnie 1,9 → 1,1 min; czeka na PR
+- 21.12 #1987: ten sam shard 3 też touch.spec.ts:24 (phone pad) przekroczył 180 s i job anulowany; sprawdzić po scaleniu #1989, czy touch.spec ma ten sam ogon startu
+- 21.12 #1988 shard 3: touch.spec.ts:24 znów 180 s (tap opcji dialogu, linia 85, 'performing tap action' bez końca); main 0a82fd54 e2e zielone; czekam na e2e main dd5a7ed3/eac698cc
+
 ### G-1829 Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
 - Ważność: S4 · Zasięg: zderzenia aut z fizyką
 - Opis: collideCars (sim/world/vehicle/car-pair.ts) rozwiązuje pary po kolei; przy aucie graczki stojącym w łańcuchu P→ona→Q zderzenie z Q przychodzi krok później zależnie od kolejności id. Słyszalne raz, bez zgubionych zdarzeń (sonda weryfikatora PIT, 24 układy). Znalezisko weryfikatora ADR-0116 6e (20.12).
