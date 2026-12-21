@@ -560,7 +560,8 @@ const comeAndGo = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity
 
 /**
  * Brings a vehicle of `plan` in at arc length `s` of its lane (spawn-point validation): within the
- * radius, out of the player's sight, where its lane has room and no body nor car with physics stands in its way.
+ * radius, out of the player's sight, where its lane has room, no vehicle going its way stands within its stopping way
+ * (`freeFor`) and no body nor car with physics stands in its way.
  */
 const admit = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity, radius: number, fresh: boolean, plan: VehiclePlan, id: EntityId, s: number, patrol?: PatrolWatch): void => {
   const focus = player.position;
@@ -571,7 +572,7 @@ const admit = (ctx: SimContext, live: Map<EntityId, Vehicle>, player: Entity, ra
   if (crowded(live, plan.route, s, lane)) return;
   const v = vehicleEntity(ctx, plan, id, s, patrol);
   const t = reactionOf(v.vehicle);
-  if (tooLateFor(live, v) || wreckBefore(live, v, pose, WRECK_RULES) || !clearOfBodies(ctx, pose, v.vehicle.half, v.vehicle.v, t)) return;
+  if (tooLateFor(live, v) || !freeFor(live, v, pose, v.vehicle.v, false) || wreckBefore(live, v, pose, WRECK_RULES) || !clearOfBodies(ctx, pose, v.vehicle.half, v.vehicle.v, t)) return;
   if (!clearOfCars(ctx, v.position.y, pose, v.vehicle.half, v.vehicle.v, BRAKE, STOP_GAP, SIDE_MARGIN, t)) return;
   live.set(v.id, ctx.world.add(v) as Vehicle);
   ctx.streamer.streamedOut.delete(v.id);
@@ -663,12 +664,13 @@ const clearOfBodies = (ctx: SimContext, at: { x: number; z: number; tx: number; 
  * Is the place a vehicle would jump back onto its timetable at `speed` free: no other vehicle as close as `crowded` lets one
  * appear by, nor one going its way ahead of it within its reaction's and braking way (`stopWay`), as the rule of the vehicle
  * ahead brakes it? Landing at 11 m/s 11 m behind a car stood on Mełgiewska's way off the roundabout, it drove into it
- * (G-1647); within its reaction's way it braked hard at once (G-1849, art. 19 ust. 2 pkt 3 PoRD).
+ * (G-1647); within its reaction's way it braked hard at once (G-1849, art. 19 ust. 2 pkt 3 PoRD). Appearing (`admit`, `near`
+ * false: `crowded` reads the rest) as well: on Ruska at 11 m/s 7 m behind one standing, it drove into it (ADR-0133 P2b2).
  */
-const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: Pose, speed: number): boolean => {
+const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: Pose, speed: number, near = true): boolean => {
   const reach = self.vehicle.half.l + FOLLOW_GAP + stopWay(speed, BRAKE, reactionOf(self.vehicle));
   const ahead = (o: Vehicle) => Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz >= MERGE_COS && leaderAt(self, o, at, reach) !== null;
-  return [...live.values()].every((o) => o === self || (flat(o.position, at) >= o.vehicle.half.l + 9 && !ahead(o)));
+  return [...live.values()].every((o) => o === self || ((!near || flat(o.position, at) >= o.vehicle.half.l + 9) && !ahead(o)));
 };
 
 /**

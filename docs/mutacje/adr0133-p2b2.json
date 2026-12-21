@@ -3,7 +3,8 @@
   "testy": [
     "packages/sim/test/traffic-driver-profile.test.ts",
     "packages/sim/test/traffic-pass-kerb.test.ts",
-    "packages/sim/test/traffic-pass-room.test.ts"
+    "packages/sim/test/traffic-pass-room.test.ts",
+    "packages/sim/test/traffic-appear-stop-way.test.ts"
   ],
   "mutacje": [
     {
@@ -171,6 +172,24 @@
       "plik": "packages/sim/src/systems/traffic-wrecks.ts",
       "tekst": "for (const side of [away, -away]) {",
       "zamiana": "for (const side of [away]) {"
+    },
+    {
+      "nazwa": "admit bez freeFor (przed)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/traffic-appear-stop-way.test.ts"
+      ]
+    },
+    {
+      "nazwa": "freeFor stopWay ×0,5 przy pojawieniu",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
+      "zamiana": "!freeFor(live, v, pose, v.vehicle.v * 0.5, false) || ",
+      "testy": [
+        "packages/sim/test/traffic-appear-stop-way.test.ts"
+      ]
     }
   ]
 }
