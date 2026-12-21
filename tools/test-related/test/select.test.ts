@@ -1,27 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SELECT_DEFAULTS, selectRelated } from "../src/select.ts";
-
-const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-
-/** A throwaway checkout with `files` tracked, for `fn`. */
-const withCheckout = (files: Record<string, string>, fn: (dir: string) => void): void => {
-  const dir = mkdtempSync(join(tmpdir(), "test-related-"));
-  try {
-    for (const [f, text] of Object.entries(files)) {
-      mkdirSync(dirname(join(dir, f)), { recursive: true });
-      writeFileSync(join(dir, f), text);
-    }
-    execFileSync("git", ["init", "-q"], { cwd: dir });
-    execFileSync("git", ["add", "."], { cwd: dir });
-    fn(dir);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-};
+import { root, withCheckout } from "./checkout.ts";
 
 describe("the tests near a change in this checkout (test:related)", () => {
   // G-1532: the golden tests import the simulation through its index, a hub the walk stops at, so a
