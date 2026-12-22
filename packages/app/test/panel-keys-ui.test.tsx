@@ -94,6 +94,33 @@ describe("the keys that open something, under every panel (G-1977)", () => {
   });
 });
 
+describe("one window at a time (G-1983)", () => {
+  it("no key that opens a window opens a second one over any panel", () => {
+    const game = start();
+    const { session } = game;
+    const up = (): PanelId[] => PANELS.filter((p) => session["c"].panels["handles"][p].isOpen());
+    const wait = game.ui.getState().controls.find((c) => c.action === "wait")!.codes[0]!;
+    const over = overEach(game, (panel) => {
+      const second: Record<string, PanelId[]> = {};
+      for (const code of ["KeyI", "Tab", "KeyK", "KeyJ", "KeyM", "KeyT", wait]) {
+        key(code);
+        const others = up().filter((p) => p !== panel);
+        if (others.length > 0) second[code] = others;
+        // The panel's own key closed it, or the other window stays: from the start for the next key.
+        if (others.length > 0 || !up().includes(panel)) {
+          run(() => {
+            session["view"].closePanels();
+            session["c"].metro.reset();
+          });
+          run(() => openPanel(session, panel));
+        }
+      }
+      return second;
+    });
+    expect(over).toEqual(Object.fromEntries(PANELS.map((p) => [p, {}])));
+  });
+});
+
 describe("N under every panel (G-1978)", () => {
   it("leaves the station alone while a panel is up, and tunes the radio with none", () => {
     const game = start();
