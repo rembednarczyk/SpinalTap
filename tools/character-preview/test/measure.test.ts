@@ -88,6 +88,12 @@ describe("parts that go into each other", () => {
     const sleeve = tube("rękaw", 0, [0, 1, 0], 0.3, 0.06);
     const hand = box("dłoń", [0.31, 0.98, -0.02], [0.4, 1.02, 0.02], 2);
     expect(breaches([sleeve, hand], [sleeve, shifted(hand, [0, 0.03, 0])])).toEqual([]);
+    // From over the cuff's radius to under it, 1 cm past its edge: beside the opening, not in the sleeve.
+    const over = shifted(hand, [0, 0.08, 0]);
+    const past = shifted(hand, [0, 0.03, 0]);
+    expect(breaches([sleeve, over], [sleeve, past])).toEqual([]);
+    // The same way 6 cm further in is through the cloth.
+    expect(breaches([sleeve, shifted(over, [-0.06, 0, 0])], [sleeve, shifted(past, [-0.06, 0, 0])])).not.toEqual([]);
   });
 });
 
