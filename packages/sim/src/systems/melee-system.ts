@@ -5,7 +5,6 @@ import {
   type MeleeProfile,
   type MeleeStrike,
   type WeaponStats,
-  applyDamage,
   knockbackScale,
   meleeReach,
   nextStrike,
@@ -17,6 +16,7 @@ import {
 import type { Entity, MeleeState } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { meleeWeaponOf } from "../world/bare-fists";
+import { dealDamage } from "../world/deal-damage";
 import { bodyHeightOf } from "../world/hitboxes";
 import { chestOf, clearShot, eyeOf } from "../world/hitscan";
 import { KNOCKBACK_SPEED, KNOCKBACK_TIME } from "../world/knockback";
@@ -24,7 +24,7 @@ import { inCreationOrder } from "../world/ordering";
 import { FIST_COMBAT_TIME } from "../world/player-weapon";
 import { incapacitated, playerHeld } from "../world/takedown";
 import { worldTimeScale } from "./ability-system";
-import { disturb, isEngaged, noteViolence } from "../world/street";
+import { disturb } from "../world/street";
 import { strikeParked } from "./vandalism";
 
 /** A blow that lands is heard and seen this far (ADR-0029). */
@@ -154,14 +154,18 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
       zone,
     );
     const outcome = { ...resolved, damage: landedDamage(ctx, t, resolved.damage) };
-    if (f.player) noteViolence(ctx, t, isEngaged(t), chest);
-    t.health = applyDamage(t.health, outcome.damage);
-    t.lastHitBy = f.id;
-    t.lastHitStyle = f.player ? "melee" : undefined;
-    t.lastHitCause = "melee";
     if (t.player) wearPlayerClothes(ctx, outcome.zone);
-    if (t.ai && !t.unconscious) t.ai.alerted = true;
-    ctx.bus.emit("DamageDealt", { sourceId: f.id, targetId: t.id, amount: outcome.damage, critical: outcome.critical, zone: outcome.zone, at: chest });
+    dealDamage(ctx, t, {
+      amount: outcome.damage,
+      critical: outcome.critical,
+      by: f.id,
+      cause: "melee",
+      style: f.player ? "melee" : null,
+      zone: outcome.zone,
+      at: chest,
+      noteAssault: !!f.player,
+      alert: true,
+    });
     if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
     else {
       // A blow on a fighter a parry stunned knocks him down (ADR-0125 etap 3b); the player stays on her feet.

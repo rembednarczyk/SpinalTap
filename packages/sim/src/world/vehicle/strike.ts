@@ -3,6 +3,7 @@ import { deriveRandom } from "../../rng/derive-random";
 import { type Hold, foothold } from "../../systems/movement-system";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
+import { dealDamage } from "../deal-damage";
 import { sinkHeightAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
@@ -196,11 +197,21 @@ export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: Entit
 /** The death of a blow, dealt now: the rest of the health, so the death system takes it (a murder if it was one). */
 export const kill = (ctx: SimContext, b: Entity, by: EntityId, driver: Entity | undefined, dir: Vec3): void => {
   if (!b.health || b.health.current <= 0) return;
-  const amount = b.health.current;
-  if (driver) b.lastHitBy = driver.id;
-  b.lastHitCause = "struck";
-  b.health = applyDamage(b.health, amount);
-  ctx.bus.emit("DamageDealt", { sourceId: by, targetId: b.id, amount, critical: true, zone: "torso", at: { ...b.position }, dir });
+  dealDamage(ctx, b, {
+    amount: b.health.current,
+    critical: true,
+    by,
+    cause: "struck",
+    style: "keep",
+    zone: "torso",
+    at: { ...b.position },
+    dir,
+    // The blow reported it, if it was hers (`blow`).
+    noteAssault: false,
+    alert: false,
+    // With nobody of hers at the wheel the last one to hit stays (G-1964).
+    keepKiller: !driver,
+  });
 };
 
 /**
