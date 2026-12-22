@@ -32,6 +32,7 @@ import { Ragdolls, type RagdollsDeps } from "./ragdoll/ragdolls";
 import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
+import { takeMoves } from "./clips/move-clips";
 import { rollCrouch } from "./clips/roll-clips";
 import { stepCover } from "./clips/cover-clips";
 import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
@@ -378,6 +379,8 @@ export class CharacterViews implements FxActors {
       v.rig.hurt = easeHurt(v.rig.hurt ?? 0, t.hurt ?? 0, dt);
       // A dodge roll (ADR-0126): the clip has the body, the rig stands under it until the crouch takes over.
       v.rig.roll = t.roll ?? null;
+      // The sidestep dodge, and a blow cut short by a grab, a ladder or a car (ADR-0125 4b2a).
+      takeMoves(v.rig, t);
       // The way out over a ladder's top or the drop from it (ADR-0127): its clip over the ladder pose.
       v.rig.ladderOut = t.ladderOut ?? null;
       // In cover (ADR-0129): its clips over the rig, crouched under them behind a low one.

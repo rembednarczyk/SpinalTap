@@ -1,12 +1,14 @@
 import { CarChaseView } from "./car-chase";
 import { type AbstractMesh, FreeCamera, MeshBuilder, Ray, type Scene, TransformNode, Vector3 } from "../babylon";
-import { type CameraMode, FOV_REFERENCE_ASPECT, type Transform, type Vec3, type WeaponLook, degToRad, directionFromAngles, verticalFov } from "@seki/core";
+import { type CameraMode, FOV_REFERENCE_ASPECT, type MeleeMove, type Transform, type Vec3, type WeaponLook, degToRad, directionFromAngles, verticalFov } from "@seki/core";
 import { TPP_HEIGHT_OFFSET, TPP_SHOULDER_OFFSET, eyeHeightAt } from "@seki/sim";
 import { applyOutline } from "../npr/outline";
 import type { ToonMaterials } from "../npr/toon-material";
 import { BodyFade, bodyFadeTarget, figureHeightAt } from "./body-fade";
 import { ChokeArms } from "./choke-arms";
+import { endsSwing } from "../renderer/clips/move-clips";
 import { type ReloadMotion, beginReload, reloadDown, reloadReach, tickReload } from "../renderer/reload-motion";
+import { dodgeEye } from "./view-kick";
 import { ViewMelee } from "./view-melee";
 import type { ViewArms, ViewArmsFrame } from "./view-arms";
 import { type ViewmodelPose, fitPose, viewmodelPose, viewmodelScale, viewmodelView } from "./viewmodel-poses";
@@ -223,8 +225,8 @@ export class CameraRig {
   }
 
   /** Plays the FPP melee swing, timed like the simulation's (ADR-0019). */
-  startSwing(strike: number, windup: number, recovery: number): void {
-    this.meleeView.start(strike, windup, recovery);
+  startSwing(strike: number, windup: number, recovery: number, move?: MeleeMove): void {
+    this.meleeView.start(strike, windup, recovery, move);
   }
 
   /**
@@ -387,12 +389,14 @@ export class CameraRig {
     const t = this.bobPhase;
 
     const pos = shoulder.add(back.scale(this.currentDistance));
-    pos.y += Math.abs(Math.sin(t)) * 0.035 * bob;
+    // A sidestep dodge ducks the eye and tips it to its side (ADR-0125 4b2a), in first person only.
+    const duck = dodgeEye(target.dodge, motion * (1 - this.blend));
+    pos.y += Math.abs(Math.sin(t)) * 0.035 * bob - duck.drop;
     this.camera.position.copyFrom(pos);
     this.camera.rotation.set(
       pitch - this.recoil * 0.025 + Math.sin(t * 2) * 0.004 * bob + Math.sin(t * 37) * 0.03 * sh,
       yaw + Math.cos(t) * 0.005 * bob + Math.sin(t * 29 + 1.3) * 0.03 * sh,
-      Math.sin(t * 23) * 0.02 * sh,
+      Math.sin(t * 23) * 0.02 * sh + duck.roll,
     );
 
     if (this.wakeEye && this.blend < 0.35) placeWakeEye(this.camera, this.wakeEye, pos, yaw, pitch);
@@ -410,7 +414,8 @@ export class CameraRig {
     const reloading = reloadDown(this.reload) * (this.reload.reloadRound ? 0.85 + 0.15 * reloadReach(this.reload) : 1);
     const away = 1 - this.draw * this.draw * (3 - 2 * this.draw) + reloading * 0.35;
     this.viewmodel.setEnabled(fpp && this.draw > 0.02);
-    const { guard, offset: sw } = this.meleeView.step(target.guard ?? 0, dt);
+    if (endsSwing(target)) this.meleeView.stop();
+    const { guard, offset: sw } = this.meleeView.step(target.guard ?? 0, dt, target.air !== undefined);
     const zoomed = viewmodelScale(Math.tan(aimedFov(1, target.aimZoom ?? 1, this.hipFov) / 2), view.aimed);
     const { hip, ads: aimed } = fitPose(this.pose, view.hip, view.aimed, zoomed);
     const g = this.pose.guard ?? VIEWMODEL_GUARD;
@@ -424,7 +429,7 @@ export class CameraRig {
     this.viewmodel.rotation.y = sw.ry - (this.pose.yaw ?? 0) * (1 - ads);
     // The guard turns the weapon flat across the view.
     this.viewmodel.rotation.z = Math.sin(t) * 0.02 * bob + reloading * 0.7 + guard * 1.25 + sw.rz;
-    this.poseArms({ viewmodel: this.viewmodel.isEnabled(false) ? this.viewmodel : null, look: this.look, aim: ads, choke: this.chokeArms.forearms(), fists: this.meleeView.fistsAt(this.viewmodel.position) });
+    this.poseArms({ viewmodel: this.viewmodel.isEnabled(false) ? this.viewmodel : null, look: this.look, aim: ads, choke: this.chokeArms.forearms(), fists: this.meleeView.fistsAt(this.viewmodel.position), kick: this.meleeView.kick() });
     // At the wheel her figure sits in the car, with the clip of driving (ADR-0097, clips of 21.11).
     // The chase camera stands metres off: the shoulder camera's place (pulled in by the car round her
     // seat) would fade her to dots while she gets in or out (user notes of 21.11).

@@ -193,7 +193,8 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
   // A parry and a blow go on over the stance as it stands: laid on the body as it is, their turn over it is theirs.
   if (parry) x += layFight(rig, BODY_CLIPS.parryOut, parry.t, w * parry.w, still, upright, false, 1, undefined, OVER_STANCE);
   const sw = rig.swing;
-  if (sw) {
+  // A heavy blow and a kick have clips of their own (`poseMove`).
+  if (sw && !sw.move) {
     const end = swingEnd(sw.windup, sw.recovery);
     const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
     const clip = strikeClipOf(sw.strike);

@@ -9,6 +9,7 @@ import { StandIns } from "./stand-in";
 import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
 import { ScenerySync } from "./scenery-sync";
 import { rolling } from "../world/roll";
+import { dodgeSide, dodging } from "../world/sidestep";
 import { inFistFight } from "../world/player-weapon";
 
 export { SCENERY_ID_BASE, isSceneryViewId } from "./scenery-catalog";
@@ -138,6 +139,8 @@ export class RenderSync {
         ...(e.cover ? { cover: { amount: e.cover.t, lateral: 0, low: e.cover.low } } : {}),
         // The dodge roll's clip (ADR-0126).
         ...(rolling(e) ? { roll: e.roll.t } : {}),
+        // The sidestep dodge's clip (ADR-0125 4b2a): the side of her facing it goes to.
+        ...(dodging(e) ? { dodge: { t: e.dodge.t, side: dodgeSide(e.dodge, e.yaw) } } : {}),
         // Jumps, falls and ladders (ADR-0021).
         ...(e.fall !== undefined ? { air: e.fall } : {}),
         ...(e.climb ? { climb: e.climb.speed } : {}),

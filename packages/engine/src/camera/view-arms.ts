@@ -1,6 +1,7 @@
 import type { WeaponLook } from "@seki/core";
 import type { TransformNode, Vector3 } from "../babylon";
 import type { FistsInView } from "./view-fists";
+import type { LegInView } from "./view-kick";
 
 /** One forearm in the camera's frame (metres: +X right, +Y up, +Z ahead): its elbow and the way it points. */
 export interface Forearm {
@@ -20,6 +21,8 @@ export interface ViewArmsFrame {
   readonly choke: { readonly right: Forearm; readonly left: Forearm } | null;
   /** Bare fists up (ADR-0125): each fist where the stance and its punch put it, in the viewmodel's space. */
   readonly fists?: FistsInView | null;
+  /** Her kicking leg (ADR-0125 4b2a), in the viewmodel's space; absent or null without a kick. */
+  readonly kick?: LegInView | null;
 }
 
 /**

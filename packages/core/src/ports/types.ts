@@ -1,3 +1,4 @@
+import type { MeleeMove } from "../combat/melee";
 import type { Vec3 } from "../math/vec3";
 import type { BuildingUse, GroundPoint, GroundSurface, RoadMarkingKind, StreetPropItem, TerrainGrid, TerrainOpenSides } from "../world/city-geo";
 import type { VenueKind } from "../world/venues";
@@ -10,7 +11,22 @@ export type EntityId = number;
 
 export type CameraMode = "FPP" | "TPP";
 
-export interface Transform {
+/** The player's moves out of the way of an attack, the seconds into the one under way; the renderer plays their clips. */
+export interface EvasiveMoves {
+  /**
+   * Seconds into the player's dodge roll (ADR-0126); absent outside it. The renderer plays the roll
+   * clip from it; the simulation moves her and keeps her crouched (`crouch` 1) through it.
+   */
+  readonly roll?: number;
+  /**
+   * The player's sidestep dodge at a raised fist guard (ADR-0125 4b2a), as `roll`: `t` seconds into
+   * it and the side of her facing it goes to (1 right, -1 left); absent outside it. The renderer
+   * plays the dodge's clip from it; the simulation moves her.
+   */
+  readonly dodge?: { readonly t: number; readonly side: 1 | -1 };
+}
+
+export interface Transform extends EvasiveMoves {
   readonly position: Vec3;
   /** Rotation around Y in radians. */
   readonly yaw: number;
@@ -39,11 +55,6 @@ export interface Transform {
   readonly aimZoom?: number;
   /** 1 while guarding with a melee weapon. Absent means 0. */
   readonly guard?: number;
-  /**
-   * Seconds into the player's dodge roll (ADR-0126); absent outside it. The renderer plays the roll
-   * clip from it; the simulation moves her and keeps her crouched (`crouch` 1) through it.
-   */
-  readonly roll?: number;
   /**
    * In cover (ADR-0129); absent outside it. `amount` 0 out of cover .. 1 in it, eased by the
    * simulation as `crouch` is (rising: the way in, falling: the way out); `lateral` the speed in m/s
@@ -545,8 +556,8 @@ export type EffectDescriptor =
   | { readonly kind: "talk"; readonly entityId: EntityId; readonly seconds: number }
   /** The entity started reloading; the animation should last `duration` seconds. */
   | { readonly kind: "reload"; readonly entityId: EntityId; readonly duration: number; readonly perRound?: boolean }
-  /** A melee swing (ADR-0019): `strike` of the combo, landing after `windup`, then `recovery`. */
-  | { readonly kind: "melee"; readonly entityId: EntityId; readonly strike: number; readonly windup: number; readonly recovery: number }
+  /** A melee swing (ADR-0019): `strike` of the combo, or the `move` outside it (ADR-0125 4b2a), landing after `windup`, then `recovery`. */
+  | { readonly kind: "melee"; readonly entityId: EntityId; readonly strike: number; readonly windup: number; readonly recovery: number; readonly move?: MeleeMove }
   /**
    * A sniper's laser (ADR-0024) from the shooter's eye to the target's chest for `duration`
    * seconds, with a glint at the scope; 0 turns it off.

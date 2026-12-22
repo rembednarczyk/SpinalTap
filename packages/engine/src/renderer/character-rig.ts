@@ -1,4 +1,4 @@
-import type { ActivityId } from "@seki/core";
+import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { LadderRungs } from "./ladder-rungs";
 import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
@@ -136,4 +136,9 @@ export interface Swing {
   readonly windup: number;
   readonly recovery: number;
   elapsed: number;
+  /** A blow outside the combo (ADR-0125 4b2a), with its own clip (`move-clips.ts`); `own`: the player's. */
+  readonly move?: MeleeMove;
+  readonly own?: boolean;
+  /** Begun off the ground, set by the first frame of the move. */
+  air?: boolean;
 }

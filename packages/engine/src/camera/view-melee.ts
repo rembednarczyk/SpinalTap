@@ -1,6 +1,8 @@
+import type { MeleeMove } from "@seki/core";
 import type { Vector3 } from "../babylon";
 import { moveOf, swingEnd, swingPhase } from "../renderer/melee-timing";
 import { type FistsInView, PARRY_VIEW, fistsInView } from "./view-fists";
+import { type LegInView, kickInView } from "./view-kick";
 
 export interface ViewOffset {
   x: number;
@@ -48,13 +50,18 @@ export class ViewMelee {
   fists = false;
   /** Eased 0..1 guard. */
   private guard = 0;
-  private swing: { strike: number; windup: number; recovery: number; elapsed: number } | null = null;
+  private swing: { strike: number; windup: number; recovery: number; elapsed: number; move?: MeleeMove; air?: boolean } | null = null;
   /** Seconds since the bare fists parried a blow (ADR-0125 etap 3b), null when none is being shown. */
   private parried: number | null = null;
 
-  /** Plays the swing, timed like the simulation's (ADR-0019). */
-  start(strike: number, windup: number, recovery: number): void {
-    this.swing = { strike, windup, recovery, elapsed: 0 };
+  /** Plays the swing, timed like the simulation's (ADR-0019); `move` a blow outside the combo (ADR-0125 4b2a). */
+  start(strike: number, windup: number, recovery: number, move?: MeleeMove): void {
+    this.swing = { strike, windup, recovery, elapsed: 0, ...(move ? { move } : {}) };
+  }
+
+  /** Cuts the swing short: a blow taken, a grab, a ladder, a car, her death. */
+  stop(): void {
+    this.swing = null;
   }
 
   /** The fists knocked a blow aside: the left forearm sweeps out (`fistsInView`). */
@@ -64,9 +71,10 @@ export class ViewMelee {
 
   /**
    * Advances by `dt`: the guard share (eased towards the held guard, dropped during a swing) and
-   * the swing's offset (zero with no swing or no melee weapon).
+   * the swing's offset (zero with no swing or no melee weapon). `air`: she is off the ground.
    */
-  step(guardHeld: number, dt: number): { readonly guard: number; readonly offset: ViewOffset } {
+  step(guardHeld: number, dt: number, air = false): { readonly guard: number; readonly offset: ViewOffset } {
+    if (this.swing) this.swing.air ??= air;
     const want = this.held && guardHeld > 0.5 && !this.swing ? 1 : 0;
     this.guard += (want - this.guard) * Math.min(1, dt * (want > this.guard ? 16 : 8));
     if (this.parried !== null) this.parried = this.parried + dt < PARRY_VIEW[2] && this.fists ? this.parried + dt : null;
@@ -82,6 +90,11 @@ export class ViewMelee {
     sw.elapsed += dt;
     if (sw.elapsed >= swingEnd(sw.windup, sw.recovery)) this.swing = null;
     return this.fists ? STILL : viewSwingOffset(sw.strike, sw.elapsed, sw.windup, sw.recovery);
+  }
+
+  /** Her kicking leg after this frame's `step`; null without a kick under way (ADR-0125 4b2a). */
+  kick(): LegInView | null {
+    return this.held && this.fists ? kickInView(this.swing) : null;
   }
 
   /** Both fists round the viewmodel at `origin` after this frame's `step`; null without bare fists in hand. */
