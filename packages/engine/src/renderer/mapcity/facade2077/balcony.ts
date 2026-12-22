@@ -1,0 +1,95 @@
+import { prng } from "../../city-kit-data";
+import { type Rgba, hexColor } from "../../mesh-sink";
+import type { FrontColors } from "./family";
+import type { Front } from "./front";
+import { OVERHEAD } from "./parts";
+
+/** The balconies of a front of 2077 (ADR-0143, P3a): a slab on brackets, iron bars, a rail, and what grows on it. */
+
+/** How a balcony is made. */
+export interface BalconyLook {
+  /** How far out (m), and from one bar to the next. */
+  readonly out: number;
+  readonly bars: number;
+  /** The leaves hung over it, their colours; none without. */
+  readonly leaves?: readonly string[];
+  /** A strip of light on the wall over its floor, behind the leaves. */
+  readonly lamp?: boolean;
+}
+
+const SLAB = 0.14;
+const RAIL = 0.95;
+const BRACKET = 0.3;
+
+/** What a balcony holds of the wall, its brackets with it, over the slab's top at `y`. */
+export const balconyBounds = (y: number) => ({ y0: y - SLAB - BRACKET, y1: y + RAIL + 0.1 });
+
+/** May a balcony hang there: high enough over the street, and nothing in its way? */
+export const balconyFits = (fr: Front, u0: number, u1: number, y: number, out: number): boolean => {
+  const b = balconyBounds(y);
+  return u0 >= 0.1 && u1 <= fr.w.length - 0.1 && b.y0 >= OVERHEAD && fr.taken.free(u0, u1, b.y0, b.y1, out);
+};
+
+/** Leaves over the rail and down from the slab: little lozenges in clusters, none lower than `OVERHEAD`. */
+const leaves = (fr: Front, u0: number, u1: number, y: number, out: number, colors: readonly string[], seed: number): void => {
+  const rand = prng(seed >>> 0);
+  const tints: readonly Rgba[] = colors.map((c) => hexColor(c));
+  const leaf = (u: number, v: number, o: number, size: number) => {
+    const t = rand() * Math.PI;
+    const [a, b] = [Math.cos(t) * size, Math.sin(t) * size];
+    const lean = (rand() - 0.5) * 0.9;
+    fr.face([[u - a, v - b, o], [u + b * 0.55, v - a * 0.55, o + 0.03], [u + a, v + b, o], [u - b * 0.55, v + a * 0.55, o + 0.03]], [lean, 0.35, 1], tints[Math.floor(rand() * tints.length)]!);
+  };
+  for (let u = u0 + 0.12; u < u1 - 0.1; u += 0.34 + rand() * 0.5) {
+    // Two strands in three hang long; the others are a tuft on the rail.
+    const long = rand() < 0.62 ? 3 + Math.floor(rand() * 4) : 1;
+    const from = rand() < 0.5 ? y + RAIL : y + 0.1;
+    for (let k = 0; k < long; k++) {
+      const v = from - k * 0.2 - rand() * 0.05;
+      if (v < OVERHEAD + 0.15) break;
+      leaf(u + (rand() - 0.5) * 0.2, v, out + 0.03 + rand() * 0.03, 0.15 - k * 0.012 + rand() * 0.05);
+    }
+  }
+};
+
+/** A balcony from `u0` to `u1` with its floor at `y` (over the ground floor); `lite` a slab and a plain front. */
+export const balcony = (fr: Front, u0: number, u1: number, y: number, look: BalconyLook, colors: FrontColors, seed: number, lite: boolean): void => {
+  const { out } = look;
+  const b = balconyBounds(y);
+  fr.box("balcony", u0, u1, y - SLAB, y, out, colors.stucco);
+  fr.keep("balcony", u0, u1, b.y0, b.y1, 0, out);
+  if (lite) {
+    fr.box("balcony", u0, u1, y + 0.08, y + RAIL, out - 0.02, colors.metal, { from: out - 0.05, faces: "", metal: true });
+    return;
+  }
+  const wide = u1 - u0;
+  const n = Math.max(2, Math.round(wide / 1.3) + 1);
+  for (let k = 0; k < n; k++) {
+    const u = u0 + 0.12 + ((wide - 0.24) * k) / (n - 1);
+    // A bracket: deep under the slab, thin at the wall's foot of it.
+    fr.face([[u - 0.06, y - SLAB - BRACKET, 0.02], [u + 0.06, y - SLAB - BRACKET, 0.02], [u + 0.06, y - SLAB, out * 0.8], [u - 0.06, y - SLAB, out * 0.8]], [0, -out, BRACKET], colors.metal, true);
+    for (const s of [-1, 1]) fr.face([[u + s * 0.06, y - SLAB - BRACKET, 0], [u + s * 0.06, y - SLAB, out * 0.8], [u + s * 0.06, y - SLAB, 0], [u + s * 0.06, y - SLAB, 0]], [s, 0, 0], colors.metal, true);
+  }
+  // The rails, round the three sides.
+  for (const [v0, v1] of [[y + 0.06, y + 0.11], [y + RAIL, y + RAIL + 0.06]] as const) {
+    fr.box("balcony", u0, u1, v0, v1, out, colors.metal, { from: out - 0.05, faces: "tb", metal: true });
+    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, colors.metal, { faces: "lrt", metal: true });
+  }
+  const bars = Math.round(wide / look.bars);
+  for (let k = 0; k <= bars; k++) {
+    const u = Math.min(Math.max(u0 + (wide * k) / bars, u0 + 0.035), u1 - 0.035);
+    const o = out - 0.015;
+    // Every fourth bar is a post, wider than the others.
+    const half = k % 4 === 0 ? 0.045 : 0.03;
+    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], colors.metal, true);
+  }
+  const deep = Math.max(2, Math.round(out / look.bars));
+  for (const [u, s] of [[u0 + 0.01, -1], [u1 - 0.01, 1]] as const) {
+    for (let k = 0; k < deep; k++) {
+      const o = 0.05 + ((out - 0.1) * k) / deep;
+      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], colors.metal, true);
+    }
+  }
+  if (look.lamp) fr.box("glow", u0 + 0.2, u1 - 0.2, y + 0.02, y + 0.07, 0.05, colors.glow, { faces: "t" });
+  if (look.leaves) leaves(fr, u0, u1, y, out, look.leaves, seed);
+};

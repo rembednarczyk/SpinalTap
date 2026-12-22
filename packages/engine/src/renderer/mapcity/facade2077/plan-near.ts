@@ -1,0 +1,322 @@
+import { type MeshSink, type Rgba, hexColor } from "../../mesh-sink";
+import { type FacadeFrame, type Wall, hiddenWall } from "../facade-frame";
+import type { PropPlacer, PropSlot } from "../facade-props";
+import { drainpipes } from "../wall-clutter";
+import { designOf, isFront } from "./assigned";
+import { type BalconyLook, balcony, balconyBounds, balconyFits } from "./balcony";
+import { CAPSULE, type CapsuleSpot, capsule, capsuleBounds, capsuleFits } from "./capsule";
+import { type FacadeDesign, type FrontColors, frontColors } from "./family";
+import { type Block, Front } from "./front";
+import { groundFloor } from "./openings";
+import { type FrameSize, type Hood, WAVE, conduit, frameBounds, hood, hoodTop, junction, patch, pilaster, ribs, wave, waveAt, windowFrame } from "./parts";
+import { NO_FRONT, type Overhead, Taken } from "./taken";
+import { type CorniceLook, LEDGE, TUBE_CLEAR, cornice, ledge, spikes } from "./trim";
+import { type UpperGlass, wallGrid } from "./window-grid";
+
+/**
+ * The fronts of 2077 (ADR-0143, P3a) built onto a tenement near the camera, in its cell's own mesh: no new meshes or
+ * draw calls. Its walls, roof, doors and signs stay; what comes after on the walls (the air conditioners, dishes and
+ * awnings) keeps off what is built here (`PropPlacer` below). Part one: the walls and the ground floor; the crowns,
+ * the story buildings' own pieces and the painted wear come next, and have their room kept (`FacadeDesign.clear`).
+ */
+
+/** One front in the making: what the families' plans share. */
+interface Work {
+  readonly fr: Front;
+  readonly d: FacadeDesign;
+  readonly colors: FrontColors;
+  readonly bay: number;
+  readonly bays: number;
+  readonly rows: number;
+  readonly storey: number;
+  readonly lite: boolean;
+  /** The floor of a storey (from 1) over the ground floor. */
+  readonly floor: (row: number) => number;
+}
+
+/** The window's frame, its storey's hood and where they are left out: behind a bay, or cut by what hangs there. */
+const frames = (k: Work, size: FrameSize, hoods: (g: UpperGlass) => Hood | null, metal = false): void => {
+  const { fr, colors } = k;
+  if (k.lite) return;
+  const color = metal ? colors.light : colors.stucco;
+  for (const g of fr.upper) {
+    const b = frameBounds(g, size);
+    if (!fr.taken.free(b.u0, b.u1, b.y0, b.y1, size.out) || b.u0 < 0 || b.u1 > fr.w.length) continue;
+    windowFrame(fr, g, size, color, g.row > 1, metal);
+    const kind = hoods(g);
+    if (!kind) continue;
+    const y = b.y1 + 0.04;
+    const [u0, u1] = [b.u0 - 0.1, b.u1 + 0.1];
+    const fit = [kind, "flat" as const].find((h) => u0 > 0.02 && u1 < fr.w.length - 0.02 && y + hoodTop(h) < fr.f.eave - fr.f.b.base - TUBE_CLEAR && fr.taken.free(u0, u1, y, y + hoodTop(h), 0.24));
+    if (fit) hood(fr, fit, u0, u1, y, colors.stucco);
+  }
+};
+
+/** Hangs a balcony over `bays` bays from `bay`, on storey `row`, where it fits; holds its stretch of the wall. */
+const hang = (k: Work, bay: number, bays: number, row: number, look: BalconyLook): boolean => {
+  const { fr, d } = k;
+  if (bay < 0 || bay + bays > k.bays || row > k.rows) return false;
+  const clear = d.clear;
+  if (clear && clear.bay >= bay && clear.bay < bay + bays && row >= clear.rows[0] && row <= clear.rows[1] + 1) return false;
+  const inset = bays > 1 ? 0.13 * k.bay : 0.12 * k.bay;
+  const [u0, u1] = [Math.max(bay * k.bay + inset, 0.42), Math.min((bay + bays) * k.bay - inset, fr.w.length - 0.42)];
+  // Over the ledge on the first storey, a hand under the sill on the others.
+  const y = row === 1 ? Math.max(k.floor(1) + LEDGE.top + 0.14, k.floor(1) + 0.12 * k.storey) : k.floor(row) + 0.12 * k.storey;
+  const b = balconyBounds(y);
+  const low = row === 1 ? { ...b, y0: Math.max(b.y0, k.floor(1) + LEDGE.top - 0.35) } : b;
+  if (!balconyFits(fr, u0, u1, y, look.out)) return false;
+  balcony(fr, u0, u1, y, look, k.colors, d.layout * 977 + bay * 31 + row * 7 + fr.f.b.look, k.lite);
+  fr.taken.hold({ what: "balcony", u0, u1, y0: low.y0, y1: k.floor(row) + 0.24 * k.storey - 0.16, from: 0, to: look.out });
+  return true;
+};
+
+/** Hangs a balcony of `bays` bays on storey `row` as near the front's middle as one has room. */
+const hangNear = (k: Work, bays: number, row: number, look: BalconyLook): boolean => {
+  const at = middle(k.bays, bays);
+  return Array.from({ length: k.bays - bays + 1 }, (_, c) => c)
+    .sort((a, b) => Math.abs(a - at) - Math.abs(b - at) || a - b)
+    .some((c) => hang(k, c, bays, row, look));
+};
+
+const middle = (bays: number, wide: number): number => Math.floor((bays - wide) / 2);
+
+const HOODS: readonly (readonly [Hood, Hood])[] = [["triangle", "arch"], ["arch", "triangle"], ["triangle", "triangle"], ["arch", "arch"]];
+/** The first storey's hoods, two by turns, by the layout's ornament. */
+const firstFloor = (d: FacadeDesign) => (g: UpperGlass): Hood | null => (g.row === 1 ? HOODS[d.layout % 4]![g.bay % 2]! : null);
+
+/** The comb: fins under the eave and on the ledge, a balcony over the middle. */
+const comb = (k: Work): void => {
+  const { fr, d, colors } = k;
+  const iron: BalconyLook = { out: 0.85, bars: 0.2 };
+  const comp = d.layout % 3;
+  if (comp === 0) hang(k, middle(k.bays, 1), 1, 1, iron);
+  else if (comp === 1) hang(k, middle(k.bays, 2), 2, 1, iron);
+  else {
+    hang(k, middle(k.bays, 2), 2, 2, iron);
+    for (const bay of [0, k.bays - 1]) hang(k, bay, 1, 1, { ...iron, out: 0.7 });
+  }
+  frames(k, { side: 0.15, head: 0.17, out: 0.08, sill: 0.17 }, firstFloor(d));
+  if (k.lite) return;
+  spikes(fr, 0.6, colors.metal);
+  // The radiator under the cornice: between the windows' heads and the frieze.
+  const eave = fr.f.eave - fr.f.b.base;
+  const foot = Math.max(k.floor(k.rows) + 0.8 * k.storey + 0.2, eave - 1.25);
+  if (eave - TUBE_CLEAR - foot > 0.12) ribs(fr, "fin", 0.45, fr.w.length - 0.45, foot, eave - TUBE_CLEAR, 0.13, 0.48, colors.metal);
+  // And between the first storey's windows, a radiator on each pier with a line of its heat at the foot.
+  for (let c = 1; c < k.bays; c++) {
+    const [u0, u1] = [c * k.bay - 0.3, c * k.bay + 0.3];
+    const [y0, y1] = [k.floor(1) + 0.3 * k.storey, k.floor(1) + 0.74 * k.storey];
+    if (!fr.open(u0 - 0.05, u1 + 0.05, y0 - 0.1, y1 + 0.05, 0.16)) continue;
+    fr.box("fin", u0, u1, y1 - 0.06, y1, 0.14, colors.metal, { metal: true });
+    ribs(fr, "fin", u0, u1, y0, y1 - 0.06, 0.16, 0.18, colors.metal);
+    fr.box("glow", u0 + 0.04, u1 - 0.04, y0 - 0.05, y0 - 0.01, 0.06, colors.glow, { faces: "tb" });
+  }
+};
+
+/** The grand order: pilasters from the ledge to the eave between the bays, their feet on the ground floor. */
+const order = (k: Work): void => {
+  const { fr, d, colors } = k;
+  frames(k, { side: 0.12, head: 0.15, out: 0.07, sill: 0.15 }, firstFloor(d));
+  if (k.lite) return;
+  const pipes = drainpipes(fr.f).filter((p) => p.wall === fr.w).map((p) => p.u);
+  const [y0, y1] = [fr.f.ground + LEDGE.top, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
+  const size = Math.min(0.27, 0.105 * k.bay);
+  for (let c = 0; c <= k.bays; c++) {
+    let [a, b] = [c * k.bay - size, c * k.bay + size];
+    // At the wall's end: flush with the corner, or beside the drainpipe a quarter of a metre from it.
+    if (c === 0) [a, b] = pipes.some((u) => u < 1) ? [0.36, 0.36 + 1.2 * size] : [0.06, 0.06 + 2 * size];
+    if (c === k.bays) [a, b] = pipes.some((u) => u > fr.w.length - 1) ? [fr.w.length - 0.36 - 1.2 * size, fr.w.length - 0.36] : [fr.w.length - 0.06 - 2 * size, fr.w.length - 0.06];
+    // From over whatever sign or neon hangs in its way.
+    const foot = fr.taken.hits(a, b, y0, y1, 0.21).reduce((y, h) => (h.y1 < (y0 + y1) / 2 ? Math.max(y, h.y1 + 0.06) : y), y0);
+    if (fr.open(a - 0.04, b + 0.04, foot, y1, 0.21)) pilaster(fr, a, b, foot, y1, colors.stucco);
+    // Its pedestal on the street, as wide as the panes leave it.
+    const foundation = fr.f.b.foot - fr.f.b.base - 0.2;
+    for (const half of [size, size * 0.6, size * 0.4]) {
+      const [p, q] = c === 0 ? [a, a + 2 * half] : c === k.bays ? [b - 2 * half, b] : [c * k.bay - half, c * k.bay + half];
+      if (!fr.open(p, q, 0, fr.f.ground - 0.12, 0.12)) continue;
+      fr.box("pedestal", p, q, foundation, fr.f.ground - 0.04, 0.1, colors.stucco, { faces: "lr" });
+      fr.box("pedestal", p - 0.02, q + 0.02, foundation, 0.62, 0.12, colors.stucco, { faces: "lrt" });
+      break;
+    }
+  }
+};
+
+const VINES: Readonly<Record<string, readonly string[]>> = { green: ["#2f6b3a", "#3f8a45", "#245433", "#5a9a4a"], herbs: ["#8d7a35", "#a8673a", "#66773a", "#7a4b34"] };
+const CLOTHS: readonly string[] = ["#8e2f3c", "#2f5d62", "#5a3f7a", "#7a5a2a"];
+
+/** The lace: iron balconies in a rhythm of their own, overgrown, with a light behind the leaves. */
+const lace = (k: Work): void => {
+  const { fr, d } = k;
+  const iron: BalconyLook = { out: 0.8, bars: 0.17, leaves: VINES[d.herbs ? "herbs" : "green"]!, lamp: true };
+  const comp = d.layout % 3;
+  if (comp === 0) {
+    // The longest gallery that has room on the second storey, as near the middle as it goes.
+    for (let long = Math.min(5, k.bays - 1); long > 1 && !hangNear(k, long, 2, iron); long--);
+    for (let c = 0; c < k.bays; c += 2) hang(k, c, 1, 1, { ...iron, out: 0.7 });
+  } else if (comp === 1) {
+    // One long gallery over the shops, broken where something hangs in its way.
+    if (!hang(k, 0, k.bays, 1, iron)) for (let c = 0; c < k.bays; c++) hang(k, c, 1, 1, iron);
+  } else for (let row = 1; row <= k.rows; row++) for (let c = (row + 1) % 2; c < k.bays; c += 2) hang(k, c, 1, row, { ...iron, out: row === 1 ? 0.85 : 0.7 });
+  frames(k, { side: 0.11, head: 0.24, out: 0.07, sill: 0.14 }, (g) => (g.row === 1 ? null : g.bay % 2 ? "flat" : null));
+  if (k.lite) return;
+  // Iron brackets under the ledge, between the panes.
+  for (let c = 0; c <= 2 * k.bays; c++) {
+    const u = Math.min(Math.max((c * k.bay) / 2, 0.45), fr.w.length - 0.45);
+    if (fr.taken.free(u - 0.05, u + 0.05, fr.f.ground - 0.32, fr.f.ground - 0.04, 0.28)) fr.box("bracket", u - 0.05, u + 0.05, fr.f.ground - 0.3, fr.f.ground - 0.03, 0.27, k.colors.metal, { faces: "lrb", metal: true });
+  }
+};
+
+/** Where a capsule goes: the bays by turns off the axis, on the storeys its layout asks for, else the next that has room. */
+const capsuleSpot = (k: Work): CapsuleSpot | null => {
+  const { d, fr } = k;
+  const comp = d.layout % 3;
+  const asks: readonly (readonly [number, number, number])[] = comp === 0 ? [[2, 1, 1], [2, 2, 1], [1, 1, 2]] : comp === 1 ? [[1, 1, 2], [1, 1, 1], [1, 2, 1]] : [[1, 2, 1], [1, 2, 2], [1, 1, 1]];
+  for (const [bays, row, rows] of asks) {
+    if (row + rows - 1 > k.rows) continue;
+    const order = Array.from({ length: k.bays - bays + 1 }, (_, c) => c).sort((a, b) => Math.abs(b + bays / 2 - k.bays / 2) - Math.abs(a + bays / 2 - k.bays / 2) || (d.layout % 2 ? b - a : a - b));
+    for (const bay of order) {
+      const inset = 0.13 * k.bay;
+      const y0 = k.floor(row) + (row === 1 ? LEDGE.top + 0.24 : 0.1 * k.storey);
+      const spot: CapsuleSpot = { u0: Math.max(bay * k.bay + inset, 0.45), u1: Math.min((bay + bays) * k.bay - inset, fr.w.length - 0.45), y0, y1: k.floor(row + rows) - 0.06 * k.storey, rows };
+      if (capsuleFits(fr, spot)) return spot;
+    }
+  }
+  return null;
+};
+
+/** The capsule: a metal bay off the axis, conduits up to it, sheets of metal over the plaster; the rest of the wall plain. */
+const capsuleFront = (k: Work): void => {
+  const { fr, d, colors } = k;
+  const spot = capsuleSpot(k);
+  if (spot) {
+    capsule(fr, spot, colors, k.lite);
+    fr.taken.hold({ what: "capsule", ...capsuleBounds(spot), from: 0, to: CAPSULE.rim });
+  }
+  frames(k, { side: 0.09, head: 0.12, out: 0.07, sill: 0.15 }, (g) => (g.row === 1 ? "flat" : null), true);
+  if (k.lite) return;
+  if (spot) {
+    const top = capsuleBounds(spot).y0;
+    for (const [n, u] of [spot.u0 + 0.35, spot.u0 + 0.5, spot.u1 - 0.3].entries()) {
+      const y0 = fr.f.ground + LEDGE.top + 0.02;
+      if (top - y0 > 0.3 && fr.open(u - 0.04, u + 0.04, y0, top - 0.02, 0.1)) conduit(fr, u, y0, top + (n ? 0 : 0.02), colors);
+    }
+  }
+  const piers = Array.from({ length: k.bays - 1 }, (_, c) => (c + 1) * k.bay);
+  for (const [n, u] of piers.entries()) {
+    const row = 1 + ((n + d.layout) % k.rows);
+    const [y0, y1] = [k.floor(row) + 0.16 * k.storey, k.floor(row) + (n % 2 ? 0.62 : 0.88) * k.storey];
+    const half = Math.min(0.45, 0.14 * k.bay);
+    if (fr.open(u - half, u + half, y0, y1, 0.05)) patch(fr, u - half, u + half, y0, y1, colors);
+    // Up the wall beside it to the eave, broken by nothing: a run of conduit with its box.
+    const c = u - half - 0.07;
+    const [c0, c1] = [k.floor(1) + LEDGE.top + 0.05, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
+    if (n % 2 === d.layout % 2 && fr.open(c - 0.05, c + 0.05, c0, c1, 0.1)) {
+      conduit(fr, c, c0, c1, colors);
+      if (fr.open(c - 0.2, c + 0.14, c0 + 0.2, c0 + 0.7, 0.12)) junction(fr, c - 0.18, c + 0.12, c0 + 0.22, c0 + 0.66, colors);
+    }
+  }
+  // A box of cables on the street, where the panes leave it a pier.
+  for (const u of [0.5, ...piers, fr.w.length - 0.5]) {
+    if (!fr.open(u - 0.17, u + 0.17, 0.9, 1.75, 0.12)) continue;
+    junction(fr, u - 0.15, u + 0.15, 0.95, 1.65, colors);
+    if (fr.open(u - 0.05, u + 0.05, 1.65, fr.f.ground - 0.05, 0.1)) conduit(fr, u, 1.65, fr.f.ground - 0.04, colors);
+  }
+};
+
+/** The wave: a stucco roll in waves over the first storey's windows, round hoods over the next, a balcony by each end. */
+const waveFront = (k: Work): void => {
+  const { fr, colors } = k;
+  const iron: BalconyLook = { out: 0.8, bars: 0.2 };
+  for (const bay of [0, k.bays - 1]) hang(k, bay, 1, 1, iron);
+  if (k.bays > 5) hang(k, middle(k.bays, 2), 2, 2, { ...iron, out: 0.7 });
+  frames(k, { side: 0.15, head: 0.16, out: 0.08, sill: 0.17 }, (g) => (g.row === 1 ? null : "arch"));
+  if (k.lite) return;
+  const [low, high] = [k.floor(1) + WAVE.low * k.storey, k.floor(1) + WAVE.high * k.storey];
+  if (waveAt(k.bay / 2, k.bay, low, high) + 0.2 < fr.f.eave - fr.f.b.base - TUBE_CLEAR) wave(fr, 0.05, k.bays * k.bay - 0.05, k.bay, low, high, colors.stucco);
+};
+
+const CORNICES: Readonly<Record<FacadeDesign["family"], CorniceLook>> = {
+  comb: { out: 0.6, under: "fins", step: 0.62 },
+  order: { out: 0.75, under: "teeth", step: 0.34 },
+  lace: { out: 0.55, under: "consoles", step: 1.1 },
+  capsule: { out: 0.5, under: null, step: 1 },
+  wave: { out: 0.62, under: "consoles", step: 0.75 },
+};
+
+const BUILD: Readonly<Record<FacadeDesign["family"], (k: Work) => void>> = { comb, order, lace, capsule: capsuleFront, wave: waveFront };
+
+/** A line of light on the wall under the cornice, where the building has no neon tube of its own. */
+const eaveLine = (fr: Front, colors: FrontColors): void => {
+  if (fr.f.style.neonTrim) return;
+  const y = fr.f.eave - fr.f.b.base - 0.3 - 0.02;
+  for (const [a, b] of fr.taken.stretches(0.1, fr.w.length - 0.1, y - 0.08, y, 0.6, 1)) fr.box("glow", a, b, y - 0.07, y - 0.02, 0.26, colors.glow, { from: 0.24, faces: "b" });
+};
+
+const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, index: number, lite: boolean, over: Overhead): Block[] => {
+  const g = wallGrid(f, w);
+  if (!g) return [];
+  const doors = d.doors.filter((x) => x.front === index);
+  const colors = frontColors(f, d);
+  const fr = new Front(sink, f, w, Taken.on(f, w, d, index, over));
+  const k: Work = { fr, d, colors, bay: g.bay, bays: g.bays, rows: g.rows, storey: g.storey, lite, floor: (row) => g.ground + (row - 1) * g.storey };
+  // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
+  BUILD[d.family](k);
+  ledge(fr, colors, d.family === "capsule" || d.family === "lace", lite);
+  cornice(fr, CORNICES[d.family], colors, lite);
+  if (d.family === "order" && !lite) eaveLine(fr, colors);
+  const cloth: Rgba = hexColor(CLOTHS[d.layout % CLOTHS.length]!);
+  if (!lite) groundFloor(fr, d.family, colors, cloth, doors);
+  return fr.blocks;
+};
+
+/** What was built on each wall of a building. */
+export type Built = ReadonlyMap<Wall, readonly Block[]>;
+
+/** Builds a tenement's front of 2077, and its cornice round the open sides; null off the table. */
+export const planFacade2077 = (sink: MeshSink, f: FacadeFrame, lite: boolean, over: Overhead): Built | null => {
+  const d = designOf(f);
+  if (!d) return null;
+  const built = new Map<Wall, readonly Block[]>();
+  let index = 0;
+  for (const w of f.walls) {
+    if (isFront(f, w)) {
+      built.set(w, planFront(sink, f, w, d, index++, lite, over));
+      continue;
+    }
+    if (w.blind || hiddenWall(f, w)) continue;
+    const side = new Front(sink, f, w, Taken.on(f, w, d, NO_FRONT, over));
+    cornice(side, { ...CORNICES[d.family], under: null }, frontColors(f, d), lite);
+    built.set(w, side.blocks);
+  }
+  return built;
+};
+
+/** The room a prop on the wall takes beside its foot's middle, over its foot and out (m): the largest of its kind (ADR-0058). */
+const PROP_ROOM: Partial<Readonly<Record<PropSlot["kind"], { readonly half: number; readonly high: number; readonly out: number }>>> = {
+  "ac-wall": { half: 0.45, high: 0.56, out: 0.5 },
+  dish: { half: 0.4, high: 0.8, out: 0.7 },
+  awning: { half: 1.8, high: 0.4, out: 1 },
+  "awning-flat": { half: 1.8, high: 0.28, out: 1.3 },
+};
+
+/** Does a prop's slot run into what was built on its wall? */
+export const slotBlocked = (f: FacadeFrame, built: Built, slot: PropSlot): boolean => {
+  const room = PROP_ROOM[slot.kind];
+  if (!room) return false;
+  for (const [w, blocks] of built) {
+    if (Math.abs(w.nx - slot.out.x) > 1e-6 || Math.abs(w.nz - slot.out.z) > 1e-6) continue;
+    const [px, pz] = [slot.at.x - w.a.x, slot.at.z - w.a.z];
+    if (Math.abs(px * w.nx + pz * w.nz) > 0.05) continue;
+    const u = (px * (w.b.x - w.a.x) + pz * (w.b.z - w.a.z)) / w.length;
+    const half = slot.width ? slot.width / 2 : room.half;
+    const y = slot.at.y - f.b.base;
+    if (blocks.some((b) => b.u0 < u + half && b.u1 > u - half && b.y0 < y + room.high && b.y1 > y && b.from < room.out)) return true;
+  }
+  return false;
+};
+
+/**
+ * The placer of a wall's clutter behind the front: a slot that runs into it is said to be placed, so nothing is drawn
+ * there and every other draw of the clutter's stream stays as it was.
+ */
+export const behind = (f: FacadeFrame, built: Built, place: PropPlacer | undefined): PropPlacer => (slot) => slotBlocked(f, built, slot) || (place?.(slot) ?? false);
