@@ -1,6 +1,7 @@
 import { type BaseTexture, BindBonesParameters, Color3, type Scene, ShaderMaterial, type Texture } from "../babylon";
 import type { ToonPreset } from "./presets";
 import { ditherOf } from "./body-dither";
+import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
 
@@ -108,7 +109,8 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
       needAlphaTesting: alpha === "ALPHATEST",
     },
   );
-  if (alpha === "ALPHATEST") m.getAlphaTestTexture = () => texture;
+  // The geometry buffer reads the edge from here too; without it Babylon cuts at 0.4.
+  if (alpha === "ALPHATEST") Object.assign(m, { getAlphaTestTexture: () => texture, alphaCutOff: CUT_EDGE });
   // Per mesh, after the shared uniforms: only the player's figure is ever faded. The bones too:
   // ShaderMaterial binds them only when the material or effect changes (`mustRebind`), so the cut
   // garments and cloth of several characters, drawn one after another in the alpha-test list with

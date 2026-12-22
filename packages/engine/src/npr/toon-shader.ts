@@ -1,3 +1,4 @@
+import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
@@ -324,12 +325,12 @@ void main(void) {
   vec4 texel = texture2D(baseSampler, vUV);
 #ifdef LINING
   // A one-piece's cut-out panels, lined: opaque cloth where the file shows bare skin.
-  if (texel.a < 0.5) texel = vec4(lining, 1.0);
+  if (texel.a < ${CUT_EDGE}) texel = vec4(lining, 1.0);
 #endif
 #ifdef ALPHATEST
   // Cut out (glTF MASK: iris, hair strands, ribbons, belt holes): no colour and no depth, tinted
   // or not, so what lies behind shows (G-493: the hole was painted magenta).
-  if (texel.a < 0.5) discard;
+  if (texel.a < ${CUT_EDGE}) discard;
 #endif
 #ifdef TINT
   // Garment colour (ADR-0015 E7): the cloth's shading kept as brightness, the hue from baseColor.

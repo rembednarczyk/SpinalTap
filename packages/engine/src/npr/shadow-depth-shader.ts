@@ -1,3 +1,5 @@
+import { CUT_EDGE } from "./cut-outs";
+
 /** Depth-only pass from the moon's orthographic camera. Same skinning path as the toon shader. */
 export const SHADOW_DEPTH_VERTEX = /* glsl */ `
 precision highp float;
@@ -38,7 +40,7 @@ uniform sampler2D baseSampler;
 void main(void) {
 #ifdef ALPHATEST
   // The holes of cut-out cloth let the light through (G-493), at the toon pass's edge.
-  if (texture2D(baseSampler, vUV).a < 0.5) discard;
+  if (texture2D(baseSampler, vUV).a < ${CUT_EDGE}) discard;
 #endif
   gl_FragColor = vec4(vDepth, 0.0, 0.0, 1.0);
 }
