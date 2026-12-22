@@ -33,6 +33,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # `-I` pomija katalog skryptu
 from show import HELP, show  # noqa: E402
 from numery import add_parser, next_number  # noqa: E402
+from paczka import add_paczka  # noqa: E402
 
 
 GLITCHES = "docs/glitches.md"
@@ -459,6 +460,7 @@ def main():
     s.add_argument("pr")
     s.set_defaults(fn=g_archive)
     add_parser(sub)
+    add_paczka(sub)
     s = sub.add_parser("t-new")
     s.add_argument("komorki", nargs="+")
     s.set_defaults(fn=t_new)

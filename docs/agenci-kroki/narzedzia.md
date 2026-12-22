@@ -438,6 +438,7 @@ Rejestry glitchy, topografii i backlogu: indeks, odczyt wpisu, zapisy jednym pol
 Użycie: python3 -I tools/rejestry/rej.py <polecenie> … (pnpm rej:index = polecenie index)
   index [--dzis D.MM] [--stdout]   przelicza docs/rejestry-indeks.md (z --stdout drukuje)
   show ID [--pola status,klucze]   sam wpis G-NNN (rejestr i archiwum), T-NNN albo B-N, z numerami linii
+  paczka G-NNN                     otwarte glitche, które mogą zależeć od podanego, z powodem (decyzja 22.12)
   g-new, g-keys, g-status, g-note, g-archive, g-sieve, t-new, t-append, b-append, replace, normalize:
                                    zapisy rejestru, składnia w nagłówku rej.py
   g-dup [--dni 3]                  numery G i T z różnymi tytułami w gałęziach origin/* z 3 dni (G-1822)
@@ -445,7 +446,7 @@ Numer g-new i t-new: najwyższy z bieżących plików i gałęzi origin/* + 1, t
 Wejście: docs/glitches.md, docs/glitches-archiwum.md, docs/topografia.md, docs/backlog.md, docs/decyzje.md
   w bieżącym katalogu (uruchamiaj z katalogu repozytorium).
 Wyjście: jedna linia wyniku zapisu; show: „ID plik:od-do”, potem „linia: treść”.
-Kody: 0 gotowe, 1 brak wpisu (show), zdublowany numer (g-dup) albo błąd zapisu, 2 zły argument.
+Kody: 0 gotowe, 1 brak wpisu (show, paczka), zdublowany numer (g-dup) albo błąd zapisu, 2 zły argument.
 ```
 
 ## pnpm gates
@@ -807,7 +808,8 @@ Składnia: python3 -I tools/brief/brief.py <rola> <pola.json> [--out <plik>]
 Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N tys.”; pola.json (UTF-8):
   wymagane: tytul, zadanie (prefiks plików w scratchpadzie), scratchpad (pełna ścieżka), cel (tekst albo lista);
   autor i weryfikator: galaz; autor: kolizje (wynik `git merge-tree` gałęzi bazowej z każdym otwartym PR-em,
-  który dotyka tych samych plików, albo „brak”; lekcja 20.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
+  który dotyka tych samych plików, albo „brak”; lekcja 20.12); glitch-fixer: paczka (ID glitchy zlecenia
+  i co je łączy albo „sam: <wynik `rej.py paczka G-NNN`>”; decyzja 22.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
   pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
   Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
 Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).
