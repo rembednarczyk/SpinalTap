@@ -208,7 +208,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     wave2,
     panels: {
       screen: s.screen,
-      talking: () => dialogue.isOpen || shop.isOpen || loot.isOpen || hack.breachOpen || phone.isOpen || travel.metro.isOpen || wait.isOpen || endScreen.isOpen,
+      talking: () => panels.anyOpen("holdsBanners"),
       riding: () => travel.metro.riding,
       characterOpen: () => character.isOpen,
       loot: () => loot.lootFrame(),
@@ -216,7 +216,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     },
   });
   // A takedown's grip is not in the save (G-253): the save waits for its end.
-  const canSave = () => sim().session.takedown === null && !dialogue.isOpen && !shop.isOpen && !loot.isOpen && !travel.metro.isOpen && !travel.metro.riding && s.screen() !== "dead" && s.screen() !== "title" && s.screen() !== "loading";
+  const canSave = () => sim().session.takedown === null && !panels.anyOpen("blocksSave") && s.screen() !== "dead" && s.screen() !== "title" && s.screen() !== "loading";
   // A flight is not in the save (G-335): no fall speed, peak or mantle, so it would load standing
   // still in mid-air. A ladder is resumed on load (the ladder system, `resumeOnLadderTop`).
   const airborne = () => {
