@@ -78,6 +78,9 @@ describe("the fingers of a clip for the engine (G-2017)", () => {
     expect([0, 1, 4, 5, 6, 8].map(at)).toEqual([0.2, 0.3, 0.6, 0.5, 0.4, 0.4]);
     expect(at(8.5)).toBeCloseTo(0.3, 9);
     expect(fingersAt([0, ...ten(35)], 9, 7.3)).toEqual(ten(0.35));
+    // Each finger its own: the left thumb first, the right little finger last.
+    const each = Array.from({ length: BOTH_HANDS }, (_, i) => 5 * (i + 1));
+    expect(fingersAt([0, ...each], 9, 3)).toEqual(each.map((v) => v / 100));
   });
 
   it("turns a clip left for right with half a loop on, as its legs", () => {
