@@ -139,6 +139,17 @@ describe("the painted ink (ADR-0143)", () => {
     expect(post(20)).toBe(6);
   });
 
+  it("thins out where lines stand on every side of a pixel, far off only, so nets of cables do not run into a blot", () => {
+    // Bars one pixel wide, two apart: every bar has the far wall on both sides, above and below too in the second picture.
+    const dark = (d: number, net: boolean) => {
+      picture = (x, y) => (x % 3 === 0 && (!net || y % 3 === 0) ? { d, n: EYEWARD } : { d: d * 4, n: EYEWARD });
+      return 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], d], globals(0, 0)).value as number[])[0]!;
+    };
+    expect(dark(20, true)).toBeLessThan(0.55 * dark(3, true));
+    expect(dark(20, true)).toBeGreaterThan(0.3 * dark(3, true));
+    expect(dark(20, false)).toBeGreaterThan(1.3 * dark(20, true));
+  });
+
   it("goes out into the haze's colour far off instead of ending", () => {
     picture = (x) => (x < 0 ? { d: 60, n: EYEWARD } : { d: 300, n: EYEWARD });
     const scene = [0.3, 0.2, 0.5];
