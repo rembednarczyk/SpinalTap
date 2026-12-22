@@ -102,6 +102,9 @@ const STEAM_LOOKS: readonly { readonly tint: Color4; readonly rate: number }[] =
 ];
 const STEAM_LOOK = { tint: new Color4(0.78, 0.72, 0.66, 0.22), rate: 10 } as const;
 
+/** Seconds the rain's drops move on a frame: their own pace, and slowed while the overdrive runs. */
+const RAIN_PACE = { normal: 1 / 60, overdrive: 1 / 200 } as const;
+
 /** The camera's local axes, for the smoke's billboards. */
 const AXES = { right: Vector3.Right(), up: Vector3.Up(), forward: Vector3.Forward() } as const;
 
@@ -220,7 +223,7 @@ export class ScreenFx {
       case "overdrive":
         this.grading.setOverdrive(effect.active);
         this.deps.speedLines.active = effect.active;
-        if (this.rain) this.rain.system.updateSpeed = effect.active ? 1 / 200 : 1 / 60;
+        if (this.rain) this.rain.system.updateSpeed = effect.active ? RAIN_PACE.overdrive : RAIN_PACE.normal;
         return;
       case "heal":
         this.grading.pulse();
@@ -491,13 +494,26 @@ export class ScreenFx {
     this.blasts.update(dt, this.view);
   }
 
-  /** A new game or a load lands anywhere: lasers off, the next district's colours at once, no heat. */
+  /**
+   * A new game or a load lands anywhere: the next district's colours at once, and no effect of the game before, none
+   * fading out either (G-1898). What the loaded game still runs, the app plays again (the overdrive, `HudSync.reset`)
+   * or tells every frame (the scanner).
+   */
   clear(): void {
     this.lasers.clear();
     this.trails.clear();
     this.blasts.clear();
+    this.effects.clear();
+    this.muzzle.state.clear();
+    this.flash = null;
+    this.blastLit = false;
+    this.deps.materials.setFlash(0, 0, 0, 0);
     this.snapPalette = true;
-    this.scanHighlight.release();
-    this.fx.setHeat(0, false);
+    this.setScanning(false);
+    this.scanFocus = null;
+    this.fx.clear();
+    this.grading.clear();
+    this.deps.speedLines.clear();
+    if (this.rain) this.rain.system.updateSpeed = RAIN_PACE.normal;
   }
 }

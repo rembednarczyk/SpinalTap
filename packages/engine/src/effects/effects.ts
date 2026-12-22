@@ -77,6 +77,12 @@ export class Effects {
     }
   }
 
+  /** Every tracer and spark off (a new game, a load). */
+  clear(): void {
+    for (const fx of this.live) fx.mesh.setEnabled(false);
+    this.live.length = 0;
+  }
+
   private take(pool: Mesh[], kind: keyof Effects["cursor"]): Mesh {
     const mesh = pool[this.cursor[kind] % pool.length] as Mesh;
     this.cursor[kind] += 1;

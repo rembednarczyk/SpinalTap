@@ -184,6 +184,29 @@ describe("drone views (ADR-0058 stage 7)", () => {
     expect(mesh()!.isEnabled(false)).toBe(false);
   });
 
+  it("lets go of Tessen's scouts at a clear, on a phone and beside the city's own drones, which fly on (G-1875)", () => {
+    const at = { position: { x: 5000, y: 12, z: 40 }, yaw: 0, pitch: 0, speed: 0 };
+    for (const quality of ["low", "high"] as const) {
+      const { views, box, mesh } = setup(quality);
+      box.world = world();
+      views.update(0.016, false);
+      const own = views.stats.near + views.stats.far;
+      const reach = () => mesh()!.getBoundingInfo().boundingBox.maximum.x;
+      views.scout(7, at, true);
+      views.scout(8, at, true);
+      views.update(0.016, false);
+      expect(views.stats.near + views.stats.far).toBe(own + 2);
+      expect(reach()).toBeGreaterThan(4999);
+      views.clear();
+      views.update(0.016, false);
+      expect(views.stats.near + views.stats.far).toBe(own);
+      expect(mesh()!.isEnabled(false)).toBe(own > 0);
+      if (own > 0) expect(reach()).toBeLessThan(4999);
+      // Their ids are nobody's: the next game's views under them are not the drones'.
+      expect(views.scout(7, null)).toBe(false);
+    }
+  });
+
   it("turns the mesh off when a new plan has no lanes or the map is gone, drones not left frozen in the air", () => {
     const { views, box, mesh } = setup("high");
     box.world = world();

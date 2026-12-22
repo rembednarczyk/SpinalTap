@@ -541,6 +541,7 @@ export class BabylonRenderer implements RenderPort {
     this.characters.clear();
     this.crowd.clear();
     this.vehicles.clear();
+    this.drones.clear();
     this.resetting = false;
   }
 
