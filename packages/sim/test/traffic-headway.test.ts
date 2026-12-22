@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { SIM_DT } from "../src/step-rate";
+import { CIVIL } from "../src/world/driver-profile";
 import { lanePose, timetable, vehiclePlan } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 
@@ -57,7 +58,8 @@ const beside = (sim: Simulation, s: number): void => {
 /** Puts `v` on the lane at `s`, driving at `speed`. */
 const put = (v: V, s: number, speed: number): void => {
   const p = lanePose(TRAFFIC_ROUTES[route]!, s);
-  Object.assign(v.vehicle, { route, s, v: speed, aside: 0, blocked: 0, panic: null, damage: 0, guest: false });
+  // A civil driver's (ADR-0133 P2b2: one in ten drawn is bold, `traffic-driver-profile.test.ts`).
+  Object.assign(v.vehicle, { route, s, v: speed, aside: 0, blocked: 0, panic: null, damage: 0, guest: false, driver: CIVIL });
   v.position = v.prevPosition = { x: p.x, y: v.position.y, z: p.z };
   v.yaw = v.prevYaw = p.yaw;
 };
