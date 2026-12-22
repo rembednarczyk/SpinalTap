@@ -4,7 +4,7 @@ import { SaveSlots } from "./save-slots";
 
 export const DeathScreen = () => {
   const intents = useSessionIntents();
-  const hasSaves = useUi((s) => s.hasSaves);
+  const canLoad = useUi((s) => s.hasSaves || s.slotsUnread);
   // Starting over keeps the difficulty of the run (ADR-0066), the one last asked for.
   const difficulty = useUi((s) => s.difficulty.pending ?? s.difficulty.profile);
   const t = useT();
@@ -13,7 +13,7 @@ export const DeathScreen = () => {
       <h2 className="screen__heading screen__heading--flatline">FLATLINE</h2>
       <p className="screen__sub">{t("death.lines")}</p>
       <div className="menu">
-        {hasSaves && <SaveSlots mode="load" />}
+        {canLoad && <SaveSlots mode="load" />}
         <button type="button" className="menu__item" onClick={() => intents.newGame(difficulty)}>
           {t("death.restart")}
         </button>

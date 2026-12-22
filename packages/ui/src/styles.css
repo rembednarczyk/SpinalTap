@@ -516,6 +516,7 @@ kbd {
 .slots__import { align-self: flex-start; padding: 6px 12px; color: var(--ink-dim); border: 1px dashed rgba(255, 191, 74, 0.3); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; cursor: pointer; }
 .slots__import input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .slots__import--busy { opacity: 0.4; cursor: default; }
+.slots__unread { flex: 1; min-width: 0; align-self: center; font-size: 13px; color: var(--ink); text-align: left; }
 .slots__name { font-weight: 700; letter-spacing: 0.12em; }
 .slots__meta { font-size: 13px; color: var(--ink-dim); font-family: var(--font-mono); }
 

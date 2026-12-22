@@ -13,6 +13,7 @@ const intents = (): UiIntents => ({
   load: vi.fn(),
   exportSave: vi.fn(),
   importSave: vi.fn(),
+  refreshSlots: vi.fn(),
   choose: vi.fn(),
   closeDialogue: vi.fn(),
   skipLine: vi.fn(),

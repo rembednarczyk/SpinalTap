@@ -22,12 +22,21 @@ const slotName = (slot: string, t: ReturnType<typeof useT>): string => {
 
 export const SaveSlots = ({ mode }: { mode: "save" | "load" }) => {
   const slots = useUi((s) => s.slots);
+  const unread = useUi((s) => s.slotsUnread);
   const busy = useUi((s) => s.busy);
   const intents = useSessionIntents();
   const t = useT();
   const names = mode === "load" ? [...new Set([...slots.map((s) => s.slot), ...SAVE_SLOTS])].sort() : SAVE_SLOTS;
   return (
     <div className="slots">
+      {unread && (
+        <div className="slots__row" role="alert">
+          <span className="slots__unread">{t("slots.unreadNote")}</span>
+          <button type="button" className="slots__export" disabled={busy} onClick={() => intents.refreshSlots()}>
+            {t("slots.retry")}
+          </button>
+        </div>
+      )}
       {names.map((slot) => {
         const info = slots.find((s) => s.slot === slot);
         const disabled = busy || (mode === "load" && !info);
@@ -43,7 +52,7 @@ export const SaveSlots = ({ mode }: { mode: "save" | "load" }) => {
                   </span>
                 )}
               </span>
-              <span className="slots__meta">{info ? `${info.savedAtLabel} · ${info.objective === CORRUPT_SLOT ? t(CORRUPT_SLOT) : info.objective}` : t("slots.empty")}</span>
+              <span className="slots__meta">{info ? `${info.savedAtLabel} · ${info.objective === CORRUPT_SLOT ? t(CORRUPT_SLOT) : info.objective}` : t(unread ? "slots.unread" : "slots.empty")}</span>
             </button>
             {exportable && (
               <button type="button" className="slots__export" disabled={busy} aria-label={`${t("slots.export")}: ${slotName(slot, t)}`} onClick={() => intents.exportSave(slot)}>

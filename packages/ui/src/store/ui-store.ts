@@ -124,6 +124,8 @@ export interface SessionUiState {
   readonly toasts: readonly Toast[];
   readonly slots: readonly SlotVm[];
   readonly hasSaves: boolean;
+  /** The saves could not be read the last time (G-1878): `slots` is what was known before, a slot missing from it may hold one. */
+  readonly slotsUnread: boolean;
   readonly busy: boolean;
   /** First-run hint on screen: keys to press and what they do (null when none). */
   readonly hint: HintVm | null;
@@ -368,6 +370,7 @@ export const initialUiState: UiState = {
   difficulty: NO_DIFFICULTY_CHANGE,
   memories: [],
   hasSaves: false,
+  slotsUnread: false,
   busy: false,
   medkits: 0,
   medkitRoom: 9,
