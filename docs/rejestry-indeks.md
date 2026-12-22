@@ -98,7 +98,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (921: ID · ważność · status · pakiet · tytuł)
+## Glitche (912: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -909,26 +909,20 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1869 · S3 · zgłoszone · sim · Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
 - G-1871 · S3 · zgłoszone · tools · test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/…
 - G-1872 · S3 · zgłoszone · tools · file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział test…
-- G-1876 · S3 · zgłoszone · app · Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
-- G-1877 · S3 · zgłoszone · app · Ekran końca gry zostaje po F9, a jego zamknięcie kasuje prawdziwe zakończenie w…
 - G-1878 · S3 · zgłoszone · persistence · Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
 - G-1879 · S3 · zgłoszone · engine (audio) · iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - G-1880 · S4 · zgłoszone · sim · Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
 - G-1881 · S4 · zgłoszone · app · Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
 - G-1882 · S4 · zgłoszone · app · Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
-- G-1883 · S4 · zgłoszone · app · Wczytanie zapisu pieszo w trakcie jazdy gra zgaszenie silnika i drzwi
 - G-1884 · S4 · zgłoszone · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - G-1885 · S4 · zgłoszone · app · Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
 - G-1886 · S4 · zgłoszone · app · Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
 - G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
 - G-1888 · S3 · zgłoszone · tools · test:related nie wybiera testów, które składają nazwę pliku w czasie działania…
-- G-1889 · S3 · zgłoszone · sim/ai · Po przegranej ochronie Oyajiego fala Hebi zostaje w walce na zawsze: nie odpusz…
-- G-1890 · S3 · zgłoszone · sim/ai · Strażnik z tropem bez drogi zostaje podejrzliwy na zawsze
 - G-1891 · S3 · zgłoszone · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
 - G-1892 · S4 · zgłoszone · sim · Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
 - G-1893 · S4 · zgłoszone · sim · Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
 - G-1894 · S4 · zgłoszone · sim · Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalni…
-- G-1895 · S4 · zgłoszone · sim/ai · Znalazca budzi nieprzytomnego przez strop, a znalazca bez drogi blokuje ciało d…
 - G-1896 · S4 · zgłoszone · sim · Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
 - G-1897 · S4 · zgłoszone · sim · Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
 - G-1899 · S4 · zgłoszone · engine · Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
@@ -970,12 +964,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1948 · S4 · zgłoszone · engine (camera) · Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
 - G-1949 · S4 · zgłoszone · engine (camera) · Za kierownicą kamera liczy te same promienie dwa razy
 - G-1950 · S4 · zgłoszone · engine · Szablony wyglądu tłumu nigdy nie są zwalniane
-- G-1951 · S3 · zgłoszone · app · HUD: licznik RAM zostaje z poprzedniej gry po wczytaniu i nowej grze
-- G-1952 · S3 · zgłoszone · app · Kiosk metra zostaje otwarty pod ostrzałem
 - G-1953 · S3 · zgłoszone · ui · Breach Protocol nie reaguje na pada ani Escape
 - G-1954 · S4 · zgłoszone · ui · Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
-- G-1955 · S4 · zgłoszone · app · Premia kontraktu znika z HUD po wczytaniu
-- G-1956 · S4 · zgłoszone · ui · Okno czekania: Enter na Anuluj czeka godziny
 - G-1957 · S4 · zgłoszone · ui · Ekwipunek: klawisze działają na siatkę pod arkuszem wyrzucenia rzadkiego przedm…
 - G-1958 · S4 · zgłoszone · ui · Podgląd leczenia pomija perk Polowy medyk
 - G-1959 · S4 · zgłoszone · ui · Przytrzymane E zamyka świeży sklep i kiosk albo bierze cały łup
@@ -995,8 +985,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1974 · S3 · potwierdzone · sim · Wsiadanie do auta w locie kasuje obrażenia od upadku
 - G-1975 · S3 · potwierdzone · sim · Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
 - G-1976 · S4 · zgłoszone · sim · Siadanie na leżaku nie kończy podciągania
-- G-1977 · S3 · potwierdzone · app · Telefon i menu postaci otwierają się nad oknem czekania, a Enter pod nimi przew…
-- G-1978 · S4 · zgłoszone · ui · Klawisz B zmienia stację radia pod telefonem, czekaniem, przejazdem metra i ekr…
 - G-1979 · S3 · potwierdzone · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
 - G-1980 · S4 · potwierdzone · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
@@ -1020,6 +1008,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1999 · S4 · zgłoszone · engine, camera · Raster postaci przed kamerą TPP nie wraca po wczytaniu w to samo miejsce
 - G-2000 · S3 · potwierdzone · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
 - G-2001 · S3 · zgłoszone · sim (content) · Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
+- G-2002 · S3 · potwierdzone · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
+- G-2003 · S3 · zgłoszone · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
+- G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
