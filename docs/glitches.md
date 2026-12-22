@@ -5982,6 +5982,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 - Pomiar z podglądu E2b (22.12): dłonie ganger.vrm wchodzą w spodnie w chodzie i biegu na 63-72 mm, przedramię w tors na ok. 50 mm; błąd dotyczy więc wspólnej animacji, a nie samej Seki. Pomiar: pnpm podglad:postac, raport.json.
+- Weryfikator #2026: civilian.vrm w chodzie ma dłoń w spódnicy na 106 mm i przedramię w swetrze na 65 mm (raport podglądu, na arkuszu z boku przedramienia nie widać).
 
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
