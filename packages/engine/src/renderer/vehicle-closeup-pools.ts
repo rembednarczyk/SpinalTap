@@ -42,6 +42,8 @@ export class CloseUpPools<M extends LookMember> {
     private readonly inView: (planes: readonly Plane[]) => boolean,
     /** A look's pool let go: its file may go too. */
     private readonly onLetGo: (look: string) => void = () => undefined,
+    /** The scene's glass (`vehicle-glass.ts`): the close-ups' panes drawn through it; null (Low) leaves them as the body's. */
+    private readonly glass: ShaderMaterial | null = null,
   ) {}
 
   /** Places for close-ups, shared by the looks (`VEHICLE_LOD`); none lays nothing out. */
@@ -83,7 +85,7 @@ export class CloseUpPools<M extends LookMember> {
     if (!p) {
       const pool = new CloseUpPool<M>(this.scene, `${this.name}-hi-${look}`, this.glow, this.inView);
       p = { pool, material: material(), idle: 0 };
-      pool.layout(high, this.places, p.material);
+      pool.layout(high, this.places, p.material, this.glass);
       this.pools.set(look, p);
     }
     if (!p.pool.take(m, high)) return false;
@@ -106,12 +108,13 @@ export class CloseUpPools<M extends LookMember> {
 
   /**
    * Writes the close-up `high` of `m` where its transform puts it, its light bar's `dark` lamp folded (a hover's), its
-   * rear lamps' glass at `lamps.tail` and its reversing lamps lit only `lamps.backwards` (ADR-0134 stage 2).
+   * rear lamps' glass at `lamps.tail` and its reversing lamps lit only `lamps.backwards` (ADR-0134 stage 2), its panes
+   * at `tint` (null: its file's, ADR-0131 stage 3b).
    */
-  place(m: M, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null, lamps: RearLamps = REAR_AS_BUILT): void {
+  place(m: M, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null, lamps: RearLamps = REAR_AS_BUILT, tint: number | null = null): void {
     const p = m.pool === null ? undefined : this.pools.get(m.pool);
     if (!p || m.slot < 0) return;
-    p.pool.place(m.slot, high, tr, dark, lamps.backwards);
+    p.pool.place(m.slot, high, tr, dark, lamps.backwards, tint);
     p.pool.lightTail(m.slot, high, lamps.tail);
   }
 

@@ -26,7 +26,7 @@ const LOOKS: Readonly<Record<string, { readonly front: number; readonly rear: nu
   "veh-koziol": { front: 380, rear: 2, door: 89 },
   "veh-porsche": { front: 158, rear: 170, door: 23 },
   "veh-datsun": { front: 208, rear: 139, door: 41 },
-  "veh-tessen": { front: 192, rear: 71, door: 12 },
+  "veh-tessen": { front: 188, rear: 71, door: 12 },
   "veh-cyber": { front: 122, rear: 20, door: 0 },
   "veh-trolleybus": { front: 24, rear: 104, door: 0 },
 };
@@ -90,5 +90,18 @@ describe("the close-ups' glass in their files (ADR-0131 stage 3a)", () => {
     expect(touching.every((p) => p.v.every(inDoor))).toBe(true);
     expect(touching.length).toBe(LOOKS[look]!.door);
     expect(touching.every((p) => p.tint === Math.fround(0.25))).toBe(true);
+  });
+
+  it("leaves the Merc's nose on the body (G-1833): its 4 triangles on the skin's glass, 2.25 m ahead, are no pane", () => {
+    const hi = parseCityProps(bytesOf("vehicles/veh-tessen-hi.glb")).models.get("veh-tessen-hi")!;
+    const [first, count] = hi.glass!;
+    const mid = (k: number, axis: number) => [0, 1, 2].reduce((s, c) => s + hi.positions[hi.indices[k * 3 + c]! * 3 + axis]!, 0) / 3;
+    const triangles = Array.from({ length: hi.indices.length / 3 }, (_, k) => k);
+    const inGlass = (k: number) => k * 3 >= first && k * 3 < first + count;
+    // The nose's 4 (1.18 m up on its middle, 2.25 m from the car's), now the body's; every pane 0.7 m behind them or more.
+    const nose = triangles.filter((k) => Math.abs(mid(k, 0)) < 0.02 && Math.abs(mid(k, 1) - 1.183) < 0.005 && Math.abs(Math.abs(mid(k, 2)) - 2.255) < 0.015);
+    expect(nose.length).toBe(4);
+    expect(nose.some(inGlass)).toBe(false);
+    expect(Math.max(...triangles.filter(inGlass).map((k) => Math.abs(mid(k, 2))))).toBeLessThan(1.6);
   });
 });

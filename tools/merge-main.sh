@@ -57,8 +57,15 @@ if git merge-base --is-ancestor origin/main HEAD; then
 fi
 
 regen=0
-if ! git merge --no-edit -q origin/main >/dev/null 2>&1; then
+if ! said=$(git merge --no-edit -q origin/main 2>&1); then
   mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
+  # Scalenie padło bez konfliktu: git odmówił (np. nieśledzony plik, który main dodaje) i main nie wszedł (G-1908).
+  if [ "${#conflicts[@]}" -eq 0 ]; then
+    git rev-parse -q --verify MERGE_HEAD >/dev/null && git merge --abort
+    echo "merge:main: git odmówił scalenia, main nie wszedł:" >&2
+    printf '%s\n' "$said" >&2
+    exit 1
+  fi
   other=()
   for f in "${conflicts[@]}"; do
     case "$f" in
