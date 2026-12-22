@@ -71,6 +71,12 @@ describe("a unit of Tessen's with nowhere to go (G-1873)", () => {
     }
   });
 
+  it("a goal within a millimetre of it is where it stands, one further off a way of its own length", () => {
+    const to = (ahead: number) => laneRoute({ route: GRAFA.route, s: 123.4 }, { route: GRAFA.route, s: 123.4 + ahead })!.length;
+    expect(to(0.0008)).toBeCloseTo(0.01, 6);
+    expect(to(0.0015)).toBeCloseTo(0.0015, 6);
+  });
+
   it("the way back from its own beat's lane has a length", () => {
     const [a, b] = [pointAt(ROUTE.points, 100), pointAt(ROUTE.points, 140)];
     const back = wayBack({ unit: GRAFA.unit, path: lanePath([[a.x, a.z], [b.x, b.z]], [10, 10]) }, b);

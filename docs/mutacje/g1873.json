@@ -20,6 +20,8 @@
     { "nazwa": "odrzucony zapis przy ukryciu karty przemilczany", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "      else this.request(\"hidden\");\n", "zamiana": "", "oczekiwanie": "pada" },
     { "nazwa": "autozapis: surowy błąd zamiast zdania", "plik": "packages/app/src/presenters/autosave.ts", "tekst": "saveErrorText(ui.getState().settings.locale, error)", "zamiana": "String(error)", "oczekiwanie": "pada" },
     { "nazwa": "zapis ręczny: surowy błąd zamiast zdania", "plik": "packages/app/src/controllers/save-controller.ts", "tekst": "saveErrorText(this.locale, e)", "zamiana": "String(e)", "oczekiwanie": "pada" },
-    { "nazwa": "każdy błąd jako odrzucony zapis", "plik": "packages/app/src/presenters/save-error.ts", "tekst": "  if (!(error instanceof CorruptSaveError)) return String(error);\n", "zamiana": "", "oczekiwanie": "pada" }
+    { "nazwa": "każdy błąd jako odrzucony zapis", "plik": "packages/app/src/presenters/save-error.ts", "tekst": "  if (!(error instanceof CorruptSaveError)) return String(error);\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "JOIN_GAP ×0,5", "plik": "packages/sim/src/world/police-lanes.ts", "tekst": "export const JOIN_GAP = 1e-3;", "zamiana": "export const JOIN_GAP = 5e-4;", "testy": ["packages/sim/test/police-zero-way.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "JOIN_GAP ×3", "plik": "packages/sim/src/world/police-lanes.ts", "tekst": "export const JOIN_GAP = 1e-3;", "zamiana": "export const JOIN_GAP = 3e-3;", "testy": ["packages/sim/test/police-zero-way.test.ts"], "oczekiwanie": "pada" }
   ]
 }
