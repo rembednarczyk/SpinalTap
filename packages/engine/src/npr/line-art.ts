@@ -52,6 +52,11 @@ uniform vec4 shadeParams;
 ${UPSAMPLE_GLSL}
 #endif
 #ifdef PAINTED_INK
+#ifdef SHADED
+float markAt(vec2 uv) { return texture2D(colorSampler, uv).a; }
+#else
+float markAt(vec2 uv) { return texture2D(textureSampler, uv).a; }
+#endif
 ${PAINTED_INK_GLSL}${PAINTED_LINE_GLSL}
 #endif
 
@@ -62,6 +67,10 @@ void main(void) {
   vec4 base = texture2D(textureSampler, vUV);
 #endif
   float d = depthAt(vUV);
+#ifdef PAINTED_INK
+  // The marks in the scene's alpha end here: the picture is solid.
+  base.a = d <= 0.0 ? 1.0 : base.a;
+#endif
   if (d <= 0.0) { gl_FragColor = base; return; }
 #ifndef PAINTED_INK
   vec2 o = texel * lineParams.x;

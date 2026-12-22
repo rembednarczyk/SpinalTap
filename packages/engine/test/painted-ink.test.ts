@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type Camera, Matrix, Vector3 } from "../src/babylon";
 import { LINE_ART_FRAGMENT } from "../src/npr/line-art";
 import { NIGHT_RIG } from "../src/npr/lighting";
-import { INK, INK_MARK, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL, PaintedInk } from "../src/npr/painted-ink";
+import { INK, INK_MARK, INK_READ, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL, PaintedInk } from "../src/npr/painted-ink";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { MARKING_LIFT } from "../src/renderer/mapcity/marking-plan";
 import { type Value, glslProgram, preprocess } from "./glsl-run";
@@ -13,13 +13,15 @@ type V3 = readonly [number, number, number];
 interface Spot {
   readonly d: number;
   readonly n: V3;
+  /** What the scene's alpha says of it (`INK_MARK`); the world where absent. */
+  readonly mark?: number;
 }
 const EYEWARD: V3 = [0, 0, -1];
 const UP: V3 = [0, 1, 0];
 /** The picture under the pass: depth and normal at a pixel, one pixel to a unit of vUV. */
 let picture: (x: number, y: number) => Spot = () => ({ d: 10, n: EYEWARD });
 const at = (uv: Value): Spot => picture(Math.round((uv as number[])[0]!), Math.round((uv as number[])[1]!));
-const glsl = glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], { depthAt: (uv) => at(uv!).d, normalAt: (uv) => [...at(uv!).n] });
+const glsl = glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], { depthAt: (uv) => at(uv!).d, normalAt: (uv) => [...at(uv!).n], markAt: (uv) => at(uv!).mark ?? 1 });
 const f = (name: string, ...args: Value[]): number => glsl.call(name, args).value as number;
 
 const INK_COLOR = [0.02, 0.02, 0.05];
@@ -33,6 +35,21 @@ const line = (x: number, y: number, weight: number): number => {
   const s = picture(x, y);
   return (glsl.call("paintedLine", [[...s.n], s.d, 1, weight, 1], globals(x, y)).value as number[])[0]!;
 };
+/** How dark the pass leaves a white pixel (0 clean .. 1), whatever it is. */
+const inked = (x: number, y: number, air = 0): number => {
+  const s = picture(x, y);
+  return 1 - (glsl.call("paintedInk", [[1, 1, 1], s.mark ?? 1, [...s.n], s.d], globals(x, y, air)).value as number[])[0]!;
+};
+/** Today's line at a pixel, as the player's program draws it: the four taps of `LINE_ART_FRAGMENT`. */
+const todays = (x: number, y: number): number => {
+  const { d, n } = picture(x, y);
+  if (d <= 0) return 0;
+  const smooth = (lo: number, hi: number, v: number) => ((t) => t * t * (3 - 2 * t))(Math.min(Math.max((v - lo) / (hi - lo), 0), 1));
+  const round = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => picture(x + a!, y + b!));
+  const gap = Math.max(...round.map((o) => (o.d <= 0 ? 1 : Math.max(0, o.d - d) / d)));
+  const turn = Math.max(...round.map((o) => 1 - o.n.reduce((sum, c, i) => sum + c * n[i]!, 0)));
+  return Math.max(smooth(0.035, 0.07, gap), smooth(0.35, 0.56, turn));
+};
 const row = (from: number, to: number, weight: number, y = 0): number[] => Array.from({ length: to - from }, (_, i) => line(from + i, y, weight));
 
 describe("the painted ink (ADR-0143)", () => {
@@ -43,43 +60,110 @@ describe("the painted ink (ADR-0143)", () => {
     }
     const written = (defines: string[]) => preprocess(TOON_FRAGMENT, defines).split("\n").filter((l) => /^\s*gl_FragColor =/.test(l)).join().trim();
     expect(written([])).toBe("gl_FragColor = vec4(color, 1.0);");
-    expect(written([PAINTED_INK])).toBe(`gl_FragColor = vec4(color, fill > 0.0 ? ${INK_MARK.alpha.toFixed(1)} : 1.0);`);
-    // The mark is read below the threshold, the world's own alpha above it.
-    expect(INK_MARK.alpha).toBeLessThan(INK_MARK.figure);
-    expect(INK_MARK.figure).toBeLessThan(1);
+    expect(written([PAINTED_INK])).toBe(`gl_FragColor = vec4(color, inkGlow > 0.5 ? 0.0 : fill > 0.0 ? ${INK_MARK.figure} : 1.0);`);
+    // The dressing's lanterns and the kit's neon are lights by their own flags.
+    expect(preprocess(TOON_FRAGMENT, [PAINTED_INK, "DRESS_FLAGS", "VERTEXCOLOR"])).toMatch(/inkGlow = max\(inkGlow, litFlag\);/);
+    expect(preprocess(TOON_FRAGMENT, [PAINTED_INK, "CITYKIT"])).toMatch(/inkGlow = max\(inkGlow, step\(0\.5, selfLitMask/);
+  });
+
+  it("reads the marks back from the alpha, and an edge's mix of two samples with a light as the light", () => {
+    const kind = (alpha: number) => f("inkKind", alpha);
+    expect([1, INK_MARK.figure, INK_MARK.glow].map(kind)).toEqual([0, 1, 2]);
+    expect(kind((1 + INK_MARK.glow) / 2)).toBe(2);
+    expect(kind((INK_MARK.figure + INK_MARK.glow) / 2)).toBe(2);
+    // A target of eight bits moves the marks by half a step.
+    for (const off of [-1 / 510, 1 / 510]) expect(kind(INK_MARK.figure + off)).toBe(1);
+    expect(kind(1 - 1 / 255)).toBe(0);
+    expect(INK_READ.glow).toBeGreaterThan(0.5);
+    expect(INK_READ.figure).toBeLessThan((1 + INK_MARK.figure) / 2);
   });
 
   it("is broad on what is near and a hair far off, never thicker with distance", () => {
-    const w = (d: number) => f("inkWeight", d, 0.5, 0);
+    const w = (d: number) => f("inkWeight", d, 0.5);
     // Today's line is 1.5 px wide at any distance.
     expect(w(6)).toBeGreaterThan(3);
     expect(w(6)).toBeLessThan(4.5);
-    expect(w(44)).toBeCloseTo(1.02, 1);
-    expect(w(22) / w(44)).toBeCloseTo(2, 1);
+    expect(w(52)).toBeCloseTo(1.02, 1);
+    expect(w(26) / w(52)).toBeCloseTo(2, 1);
     expect(w(150)).toBeLessThan(0.7);
     expect(w(150)).toBeGreaterThan(0.4);
     for (let d = 0; d < 300; d += 3) expect(w(d + 3)).toBeLessThanOrEqual(w(d));
   });
 
   it("is pressed and lifted by the hand near, with an even hand far off", () => {
-    const ratio = (d: number) => f("inkWeight", d, 1, 0) / f("inkWeight", d, 0, 0);
+    const ratio = (d: number) => f("inkWeight", d, 1) / f("inkWeight", d, 0);
     expect(ratio(10)).toBeGreaterThan(1.8);
     expect(ratio(10)).toBeLessThan(3);
     expect(ratio(39)).toBeCloseTo(ratio(10), 6);
-    expect(ratio(70)).toBeLessThan(ratio(39));
+    expect(ratio(90)).toBeLessThan(ratio(39));
     expect(ratio(111)).toBeCloseTo(1, 6);
   });
 
-  it("keeps one thin line on the characters, whatever the distance and the hand", () => {
-    for (const d of [1, 8, 40]) for (const press of [0, 1]) expect(f("inkWeight", d, press, 1)).toBeCloseTo(INK.figure, 9);
-    // About a pixel: under today's 1.5, and not a line that breaks up.
-    expect(INK.figure).toBeGreaterThan(0.7);
-    expect(INK.figure).toBeLessThan(1.2);
-    // Read from the scene's alpha: at 6 m a pixel three in from the edge is inked on a wall and clean on a character.
-    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 30, n: EYEWARD });
-    const inked = (alpha: number) => (glsl.call("paintedInk", [[1, 1, 1], alpha, [...EYEWARD], 6], globals(-3, 0)).value as number[])[0]!;
-    expect(inked(1)).toBeLessThan(0.7);
-    expect(inked(INK_MARK.alpha)).toBe(1);
+  it("draws the characters as today, dark in the haze up to 40 m and the haze's own past 75", () => {
+    // A body five pixels wide with an arm across it, in front of a far wall.
+    const body = (d: number) => (picture = (x, y) => (Math.abs(x) <= 2 ? { d, n: y > 1 ? UP : EYEWARD, mark: INK_MARK.figure } : { d: d * 1.6, n: EYEWARD }));
+    const spots = [-2, -1, 0, 1, 2].flatMap((x) => [0, 1, 2, 3].map((y) => [x, y] as const));
+    const share = (d: number, air: number) => {
+      body(d);
+      return spots.reduce((s, [x, y]) => s + inked(x, y, air), 0) / spots.length;
+    };
+    for (const d of [5, 15, 30]) {
+      body(d);
+      const today = spots.reduce((s, [x, y]) => s + todays(x, y) * (1 - INK_COLOR[0]! * 1.15), 0) / spots.length;
+      // Haze as thick as at the far end of the street: the outline takes nothing of it.
+      expect(share(d, 1 / 20)).toBeCloseTo(today, 6);
+    }
+    expect(share(39, 1 / 20)).toBeCloseTo(share(5, 0), 6);
+    expect(share(48, 1 / 20)).toBeLessThan(share(5, 0));
+    expect(share(48, 1 / 20)).toBeGreaterThan(0.6 * share(5, 0));
+    expect(share(74, 1 / 20)).toBeGreaterThan(share(76, 1 / 20));
+    expect(share(90, 1 / 20)).toBeCloseTo(share(76, 1 / 20), 1);
+    // The mark says who is one: the same shape of the world's is drawn otherwise.
+    body(5);
+    const [there, asWorld] = [inked(0, 0), 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], 5], globals(0, 0)).value as number[])[0]!];
+    expect(there).not.toBeCloseTo(asWorld, 2);
+  });
+
+  it("leaves a lantern its light: no less of it than today at 5, 8 and 12 m, a line between its faces and one round it", () => {
+    // A cube of 20 cm seen a little from below: two sides and the underside, before a wall 4 m behind; 720 lines at 50 degrees.
+    const cube = (d: number, mark: number) => {
+      const h = Math.round((0.1 * 772) / d);
+      picture = (x, y) => (Math.abs(x) <= h && Math.abs(y) <= h ? { d, n: y < -0.4 * h ? [0, -1, 0] : x < -0.3 * h ? [-0.995, 0.1, 0] : EYEWARD, mark } : { d: d + 4, n: EYEWARD });
+      return h;
+    };
+    for (const d of [5, 8, 12]) {
+      const h = cube(d, INK_MARK.glow);
+      let [now, today, count] = [0, 0, 0];
+      for (let x = -h; x <= h; x++) for (let y = -h; y <= h; y++) {
+        count++;
+        now += 1 - inked(x, y);
+        today += 1 - todays(x, y) * (1 - INK_COLOR[0]! * 1.15);
+      }
+      expect(now / count, `${d} m`).toBeGreaterThan(today / count);
+      expect(now / count).toBeGreaterThan(0.75);
+      // No outline on the light itself, one on the wall beside it, one pixel wide.
+      expect(inked(h, 0)).toBe(0);
+      expect(inked(h + 1, 0)).toBeGreaterThan(0.9);
+      expect(inked(h + 2, 0)).toBe(0);
+      // The faces keep their edge, on one of the two.
+      const across = Array.from({ length: 2 * h + 1 }, (_, i) => inked(i - h, 0));
+      expect(across.filter((c) => c > 0.5)).toHaveLength(1);
+    }
+    // The same cube unlit is drawn as any crate, its outline on itself.
+    const h = cube(5, 1);
+    expect(inked(h, 0)).toBeGreaterThan(0.5);
+    // Against the bare sky, where nothing carries the outline, the light has it.
+    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD, mark: INK_MARK.glow } : { d: 0, n: EYEWARD });
+    expect(inked(-1, 0)).toBeGreaterThan(0.9);
+    expect(inked(-2, 0)).toBe(0);
+  });
+
+  it("leaves a neon tube of three to six pixels under a cornice all of its light", () => {
+    for (const px of [3, 4, 5, 6]) {
+      picture = (_, y) => (y >= 0 && y < px ? { d: 6, n: y < px / 2 ? [0, -1, 0] : EYEWARD, mark: INK_MARK.glow } : y >= px ? { d: 5.8, n: [0, -1, 0] } : { d: 6.05, n: EYEWARD });
+      for (let y = 0; y < px; y++) expect(inked(0, y), `${px} px, row ${y}`).toBe(0);
+      expect(inked(0, -1)).toBeGreaterThan(0.9);
+    }
   });
 
   it("breathes slowly: the hand hardly changes over a few centimetres and does over a few metres", () => {
@@ -116,13 +200,20 @@ describe("the painted ink (ADR-0143)", () => {
     expect(step(40)).toBe(1);
   });
 
-  it("draws a corner on one of its two faces, thinner than a silhouette", () => {
+  it("draws a corner on one of its two faces, broader along the ground than upright", () => {
     picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 6, n: UP });
     const drawn = row(-6, 6, 3);
     expect(drawn.slice(6)).toEqual([0, 0, 0, 0, 0, 0]);
     expect(drawn[5]).toBe(1);
-    expect(drawn.reduce((a, b) => a + b, 0)).toBeGreaterThan(2);
-    expect(drawn.reduce((a, b) => a + b, 0)).toBeLessThan(3);
+    const width = drawn.reduce((a, b) => a + b, 0);
+    // Along the ground the hand leans on it: broader than a silhouette.
+    expect(width).toBeGreaterThan(4);
+    expect(width).toBeLessThan(6);
+    // Upright, between two walls, it is as broad as a silhouette.
+    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 6, n: [1, 0, 0] });
+    expect(row(-6, 0, 3).reduce((a, b) => a + b, 0)).toBeCloseTo(3 * INK.crease[0], 6);
+    expect(INK.crease[0]).toBeGreaterThan(0.7);
+    expect(INK.crease[0]).toBeLessThan(1.2);
   });
 
   it("leaves a sliver of a ledge alone and takes the line up as the face widens to four pixels", () => {
@@ -131,9 +222,9 @@ describe("the painted ink (ADR-0143)", () => {
       return line(0, -1, 1);
     };
     expect(ledge(1)).toBe(0);
-    expect(ledge(2)).toBeCloseTo((1 / 3) * INK.crease, 6);
-    expect(ledge(3)).toBeCloseTo((2 / 3) * INK.crease, 6);
-    expect(ledge(4)).toBeCloseTo(INK.crease, 6);
+    expect(ledge(2)).toBeCloseTo(1 / 3, 6);
+    expect(ledge(3)).toBeCloseTo(2 / 3, 6);
+    expect(ledge(4)).toBeCloseTo(1, 6);
   });
 
   it("leaves a road marking clean: its lift seen along the road is no silhouette, a bench's height is", () => {
@@ -149,13 +240,43 @@ describe("the painted ink (ADR-0143)", () => {
     expect(road(0.45)).toBeGreaterThan(0.9);
   });
 
-  it("goes round a lantern or a cable with one thin line, round a wide post with the whole one", () => {
+  it("goes round a post by its width, thin on a cable, whole on a wide one, a little more with each pixel", () => {
     const post = (px: number) => {
       picture = (x) => (x >= 0 && x < px ? { d: 6, n: EYEWARD } : { d: 30, n: EYEWARD });
       return row(0, px, 3).reduce((a, b) => a + b, 0);
     };
-    expect(post(7)).toBe(2);
-    expect(post(20)).toBe(6);
+    expect(post(3)).toBeLessThan(2.5);
+    expect(post(5)).toBeLessThan(3);
+    expect(post(20)).toBeCloseTo(6, 6);
+    // No knots along a gutter: a pixel more of width never adds more than a pixel of ink.
+    for (let px = 4; px < 20; px++) expect(Math.abs(post(px + 1) - post(px)), `${px} px`).toBeLessThan(1.01);
+    // On its share of the whole: at ten pixels under half is ink.
+    expect(post(10) / 10).toBeLessThan(0.5);
+  });
+
+  it("draws a gap under four pixels between two walls as one thin line, unbroken as it narrows to one", () => {
+    const gap = (px: number) => {
+      picture = (x) => (x >= 0 && x < px ? { d: 12.6, n: EYEWARD } : { d: x < 0 ? 9.6 : 9.7, n: EYEWARD });
+      return row(-6, 0, 3).reduce((a, b) => a + b, 0);
+    };
+    expect(gap(1)).toBeCloseTo(1, 6);
+    expect(gap(2)).toBeCloseTo(1, 6);
+    expect(gap(8)).toBeCloseTo(3, 6);
+  });
+
+  it("draws no crease between a cable and the wall behind it, and one where a wall meets the ground", () => {
+    // A cable three pixels thick, its normal up, `off` metres in front of a wall 14 m away.
+    const cable = (off: number) => {
+      picture = (_, y) => (y >= 0 && y < 4 ? { d: 14 - off, n: UP } : { d: 14, n: EYEWARD });
+      return line(0, -1, 3);
+    };
+    expect(cable(0.5)).toBe(0);
+    expect(cable(0.2)).toBe(0);
+    expect(cable(0.05)).toBeGreaterThan(0.9);
+    // The ground runs towards the eye by half a metre a pixel: its line at the wall's foot is whole all the same.
+    picture = (_, y) => (y >= 0 ? { d: 20, n: EYEWARD } : { d: 20 + 0.45 * y, n: UP });
+    expect(line(0, 0, 3)).toBeGreaterThan(0.9);
+    expect(line(0, 1, 3)).toBeGreaterThan(0.9);
   });
 
   it("thins out where lines stand on every side of a pixel, far off only, so nets of cables do not run into a blot", () => {
@@ -190,6 +311,10 @@ describe("the painted ink (ADR-0143)", () => {
     expect(off(ink(0))).toBeGreaterThan(0.2);
     expect(off(ink(1 / 60))).toBeLessThan(0.6 * off(ink(0)));
     expect(off(ink(1 / 15))).toBeLessThan(0.01);
+    // And weaker with it: against a light brighter than the haze a net of far lines is no scribble.
+    const over = (air: number) => (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], 60], globals(-1, 0, air)).value as number[])[0]!;
+    expect(1 - over(1 / 15)).toBeGreaterThan(0.1);
+    expect(1 - over(1 / 15)).toBeLessThan(0.25);
   });
 
   it("finds the point of the world under a pixel, so the hand stays on the wall as the camera moves", () => {

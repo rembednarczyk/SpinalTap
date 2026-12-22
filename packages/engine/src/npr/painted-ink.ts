@@ -5,38 +5,58 @@ import type { LightingRig } from "./lighting";
  * The painted ink of the trial look (ADR-0143, `?look=kreska`), compiled into the line-art pass with PAINTED_INK. The
  * same edges as today's line, drawn as a hand would: broad on what is near and a hair far off, pressed and lifted by a
  * slow noise fixed to the world (so it does not crawl as the camera turns), on one side of an edge only, and in the
- * colour of the haze where the haze is thick. Characters, marked in the scene's alpha by INK_MARK, keep a thin line.
+ * colour of the haze where the haze is thick. The scene's alpha says what a pixel is (INK_MARK): the characters keep
+ * today's line and its dark ink, and what glows (lanterns, neon tubes, lit panes) takes no ink from its surroundings;
+ * its outline lies on the dark next to it.
  */
 
-/** The define of the pass and of the materials, which mark the characters. */
+/** The define of the pass and of the materials, which mark the characters and the lights. */
 export const PAINTED_INK = "PAINTED_INK";
-/** The alpha the characters write into the scene's target: below `figure` the pass draws the thin line. */
-export const INK_MARK = { alpha: 0.5, figure: 0.75 } as const;
+/** The alpha the scene's target holds: 1 the world, `figure` a character, `glow` a light. */
+export const INK_MARK = { figure: 0.75, glow: 0 } as const;
+/**
+ * Alpha up to `glow` reads as a light, up to `figure` as a character. Two samples to a pixel (`QualityTier.msaa`) mix the
+ * marks along an edge: a light with the wall behind it (0.5) or with a character (0.375) is still the light's.
+ */
+export const INK_READ = { glow: 0.6, figure: 0.82 } as const;
 
 /** The mark in the toon shader: the characters are what has a fill light of its own. */
 export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
-  gl_FragColor = vec4(color, fill > 0.0 ? ${INK_MARK.alpha.toFixed(1)} : 1.0);
+  float inkGlow = step(0.8, dot(emissiveColor, vec3(1.0)));
+#ifdef CITYKIT
+  inkGlow = max(inkGlow, step(0.5, selfLitMask * glowLevel));
+#endif
+#if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
+  inkGlow = max(inkGlow, litFlag);
+#endif
+  gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : 1.0);
 `;
 
 /** Weights in pixels of a 720-line picture; the pass scales them with the render height. */
 export const INK = {
-  /** Weight times distance (px·m): 2 px at 22 m, 1 px at 44 m. */
-  reach: 44,
+  /** Weight times distance (px·m): 2 px at 26 m, 1 px at 52 m. */
+  reach: 52,
   hair: 0.55,
   broad: 3.6,
-  /** On a character, at any distance. */
-  figure: 0.9,
   /** The noise's factor on the weight, lifted to pressed, and its grain (cells per metre). */
   press: [0.6, 1.45],
   grain: 0.8,
-  /** A crease within a surface against a silhouette. */
-  crease: 0.85,
-  /** A line is at most this share of what it goes round: a lantern, a post or a cable keeps its own colour. */
+  /** A crease within a surface against a silhouette: upright, and along a floor, a cornice or a sill. */
+  crease: [1, 1.6],
+  /** A line is at most this share of what it goes round: a post, a ledge or a cable keeps its own colour. */
   share: 0.2,
-  /** The least a surface counts as turned to the eye: under it even the edge of a far roof would lose its line. */
+  /** The least the ground counts as turned to the eye: under it even the edge of a far roof would lose its line. */
   slant: 0.15,
+  /** The outline of a light, on the dark beside it, and the edges between its own faces. */
+  light: 1.2,
+  /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
+  figure: [40, 75],
+  /** What the haze takes of a line's strength where it is thickest. */
+  haze: 0.7,
 } as const;
 
+/** Rings a line's surface has to go on for: the other way round of `INK.share`. */
+const ROOM = Math.round(1 / INK.share);
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
 export const PAINTED_INK_GLSL = /* glsl */ `
@@ -65,12 +85,12 @@ float inkNoise(vec3 p) {
   return mix(a, b, f.z);
 }
 
-/** The line's weight (px at 720) d metres away; press 0..1 is the hand's, figure 1 on a character. */
-float inkWeight(float d, float press, float figure) {
+/** The line's weight (px at 720) d metres away; press 0..1 is the hand's. */
+float inkWeight(float d, float press) {
   float w = clamp(${f(INK.reach)} / max(d, 0.1), ${f(INK.hair)}, ${f(INK.broad)});
   // Far off the grain would be finer than the line: an even hand there.
   float hand = mix(press, 0.5, smoothstep(40.0, 110.0, d));
-  return mix(w * mix(${f(INK.press[0])}, ${f(INK.press[1])}, smoothstep(0.25, 0.75, hand)), ${f(INK.figure)}, figure);
+  return w * mix(${f(INK.press[0])}, ${f(INK.press[1])}, smoothstep(0.25, 0.75, hand));
 }
 
 /** How much of the ring r (1, 2, ...) a line of weight w covers: the last ring in part, so the weight moves smoothly. */
@@ -83,14 +103,9 @@ float inkDrop(float d, float a, float b) {
   return max(2.0 - (a > 0.0 ? d / a : 0.0) - (b > 0.0 ? d / b : 0.0), 0.0);
 }
 
-/**
- * 1 where the thing under a line falls away on its other side too, on being the depth one step in and across the depth
- * ${f(1 / INK.share - 1)} steps in: narrower than so many lines, it takes no broad one. The surface's own slant does not count.
- */
-float inkNarrow(float d, float on, float across, float edge) {
-  if (on <= 0.0 || across <= 0.0) return 1.0;
-  float level = 1.0 + ${f(1 / INK.share - 1)} * (d / on - 1.0);
-  return step(edge * 2.0, level - d / across);
+/** What a pixel of the scene is, from its alpha: 0 the world, 1 a character, 2 a light. */
+float inkKind(float alpha) {
+  return alpha < ${f(INK_READ.glow)} ? 2.0 : alpha < ${f(INK_READ.figure)} ? 1.0 : 0.0;
 }
 
 /** The haze between the eye and d metres, as the toon shader's. */
@@ -101,33 +116,95 @@ float inkAir(float d) {
 
 /** The pass's own loop over the rings, in place of today's four taps: x the line, y how crowded it is round the pixel. */
 export const PAINTED_LINE_GLSL = /* glsl */ `
+/**
+ * How much of a line's outer ring r the thing under it has room for, 0..1: it goes on for ${ROOM} such steps in from its edge.
+ * step1 = one ring inwards, on = the depth there; the surface's own slant does not count. In thirds, so that a pixel more or
+ * less of a post's width thins its line a little and leaves no knots along it.
+ */
+float inkRoom(vec2 step1, float d, float on, float edge) {
+  if (on <= 0.0) return 0.0;
+  float room = 0.0;
+  for (int j = 2; j < ${ROOM}; j++) {
+    float across = depthAt(vUV + step1 * float(j));
+    if (across > 0.0) room += 1.0 - smoothstep(edge, edge * 3.0, abs(1.0 + float(j) * (d / on - 1.0) - d / across));
+  }
+  return room / ${f(ROOM - 2)};
+}
+
+/** The same for a crease: how far its face goes on, by the normal. */
+float inkFace(vec2 step1, vec3 n) {
+  float room = 0.0;
+  for (int j = 2; j < ${ROOM}; j++) room += 1.0 - smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(vUV + step1 * float(j))));
+  return room / ${f(ROOM - 2)};
+}
+
+/** The characters' line: today's. */
+float figureLine(vec3 n, float d) {
+  vec2 o = texel * lineParams.x;
+  float dEdge = 0.0;
+  float nEdge = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec2 at = vUV + (i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y));
+    float dn = depthAt(at);
+    dEdge = max(dEdge, dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d);
+    nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
+  }
+  return max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
+}
+
+/**
+ * The line a light brings, light = 1 on the light itself. On it only the edges between its own faces and its outline against
+ * the bare sky, on one side of an edge; next to it, on what is not a light, its outline.
+ */
+float lightLine(vec3 n, float d, float light) {
+  float line = 0.0;
+  float k0 = dot(n, inkSide);
+  vec2 o = texel * lineParams.x;
+  for (int i = 0; i < 4; i++) {
+    vec2 at = vUV + (i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y));
+    float dn = depthAt(at);
+    float other = step(1.5, inkKind(markAt(at)));
+    if (light < 0.5) line = max(line, other * step(dn, d * 1.02) * step(1e-4, dn));
+    else if (dn <= 0.0) line = 1.0;
+    else if (other > 0.5 && abs(dn - d) <= 0.06 * d + 0.05) {
+      vec3 m = normalAt(at);
+      float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m)) * step(k0, dot(m, inkSide));
+      // A lantern's faces have an edge between them, a neon tube a few pixels thick keeps all of its light.
+      if (c > 0.0) c *= step(1.5, inkKind(markAt(vUV + (at - vUV) * 4.0))) * step(1.5, inkKind(markAt(vUV - (at - vUV) * 3.0)));
+      line = max(line, c);
+    }
+  }
+  return line * inkRing(${f(INK.light)}, 1.0);
+}
+
 vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
   float line = 0.0;
   float crowd = 0.0;
   float k0 = dot(n, inkSide);
-  // A step is a silhouette from 12 cm up, and more far off, counted square to the surface: along the ground a small one is
-  // a long one in depth. On what lies flat from 30 cm up, over the road markings (13 cm, counted on both sides of a stripe).
+  // A step is a silhouette from 12 cm up, and more far off. On what lies flat from 30 cm up, over the road markings (13 cm,
+  // counted on both sides of a stripe), and counted square to the ground: along it a small step is a long one in depth.
   float flat1 = smoothstep(0.7, 0.85, k0);
-  float edge = mix(max(0.014, 0.12 / d), max(0.03, 0.3 / d), flat1) / max(facing, ${f(INK.slant)});
+  float edge = mix(max(0.014, 0.12 / d), max(0.03, 0.3 / d), flat1) / mix(1.0, max(facing, ${f(INK.slant)}), flat1);
   float whole = edge * mix(2.0, 1.3, flat1);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 5; i++) {
     float r = float(i) + 1.0;
     float cover = inkRing(weight, r);
-    if (cover <= 0.0) break;
-    float creased = inkRing(weight * ${f(INK.crease)}, r);
+    float level = inkRing(weight * ${f(INK.crease[1])}, r);
+    if (level <= 0.0) break;
     vec2 o = texel * stepPx * r;
     float hits = 0.0;
     for (int axis = 0; axis < 2; axis++) {
       vec2 a = axis == 0 ? vec2(o.x, 0.0) : vec2(0.0, o.y);
       float da = depthAt(vUV + a);
       float db = depthAt(vUV - a);
-      float s = smoothstep(edge, whole, inkDrop(d, da, db));
+      float s = cover > 0.0 ? smoothstep(edge, whole, inkDrop(d, da, db)) : 0.0;
       if (s > 0.0) {
         bool over = da <= 0.0 || (db > 0.0 && da > db);
         vec2 away = over ? a : -a;
-        // A crack one pixel wide between two pieces of ground is no edge.
-        s *= smoothstep(edge, whole, inkDrop(d, depthAt(vUV + away * (r + 1.0) / r), d));
-        if (i > 0) s *= 1.0 - inkNarrow(d, over ? db : da, depthAt(vUV - away * ${f(1 / INK.share - 1)}), edge);
+        float beyond = inkDrop(d, depthAt(vUV + away * (r + (i > 0 ? 3.0 : 1.0)) / r), d);
+        // A crack one pixel wide between two pieces of ground is no edge; one under four between two walls is a single thin line.
+        s *= i > 0 ? smoothstep(0.3, 0.7, beyond / inkDrop(d, over ? da : db, d)) : mix(1.0, smoothstep(edge, whole, beyond), flat1);
+        if (i > 0) s *= inkRoom(-away, d, over ? db : da, edge);
       }
       line = max(line, s * cover);
       hits += s * (step(d * 1.01, da) + step(d * 1.01, db) + step(da, 0.0) + step(db, 0.0));
@@ -135,16 +212,22 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
         float dn = side == 0 ? da : db;
         // Across a step in depth the crease is the nearer surface's silhouette, drawn above.
         if (abs(dn - d) > 0.06 * d + 0.05) continue;
-        vec3 m = normalAt(side == 0 ? vUV + a : vUV - a);
-        float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m)) * step(k0, dot(m, inkSide));
-        // A sliver of a ledge, one pixel here and none beside, would be a row of dashes: a face takes its line as it widens to four.
+        vec2 to = side == 0 ? a : -a;
+        vec3 m = normalAt(vUV + to);
+        float km = dot(m, inkSide);
+        float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m)) * step(k0, km);
         if (c > 0.0) {
-          vec2 out1 = (side == 0 ? a : -a) / r;
+          // Two faces meet at a crease but for their own slants, on this side and beyond it; a cable's end by a wall does not meet it.
+          float slant = abs(d - (side == 0 ? db : da)) + r * abs(depthAt(vUV + to * (r + 1.0) / r) - dn);
+          c *= step(abs(dn - d), 0.05 + 0.005 * d + slant);
+          // A sliver of a ledge, one pixel here and none beside, would be a row of dashes: a face takes its line as it widens to four.
           float wide = 0.0;
-          for (int k = 1; k < 4; k++) wide += smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(vUV + out1 * (r + float(k)))));
+          for (int k = 1; k < 4; k++) wide += smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(vUV + to * (r + float(k)) / r)));
           c *= wide / 3.0;
+          if (i > 0) c *= inkFace(-to, n);
         }
-        line = max(line, c * creased);
+        // Along a floor, a cornice or a sill the hand leans on the line; upright it does not.
+        line = max(line, c * mix(inkRing(weight * ${f(INK.crease[0])}, r), level, smoothstep(0.75, 0.86, max(abs(k0), abs(km)))));
         hits += c;
       }
     }
@@ -155,10 +238,19 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
 
 /** The painted pixel: ink of the haze's colour over the shaded scene. */
 vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d) {
-  float figure = 1.0 - step(${f(INK_MARK.figure)}, alpha);
+  float kind = inkKind(alpha);
+  vec3 dark = inkColor * shaded + inkColor * 0.15;
+  float air = inkAir(d);
+  float beside = lightLine(n, d, step(1.5, kind));
+  if (kind > 1.5) return mix(shaded, dark, beside * inkStrength);
+  if (kind > 0.5) {
+    // A character stays a dark shape in the haze: today's line, with no colour of the air in it until far off.
+    float off = smoothstep(${f(INK.figure[0])}, ${f(INK.figure[1])}, d);
+    return mix(shaded, mix(dark, airColor, air * off), figureLine(n, d) * (1.0 - 0.5 * off) * inkStrength);
+  }
   vec2 at = vUV * 2.0 - 1.0;
   vec3 p = inkEye + (inkMiddle + inkAcross * at.x + inkUp * at.y) * d;
-  float weight = inkWeight(d, inkNoise(p * ${f(INK.grain)}), figure);
+  float weight = inkWeight(d, inkNoise(p * ${f(INK.grain)}));
   // The eye's ray in the picture's own axes, against the surface.
   vec3 right = normalize(inkAcross);
   vec3 up = normalize(inkUp);
@@ -166,10 +258,9 @@ vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d) {
   float facing = abs(dot(n, vec3(dot(ray, right), dot(ray, up), dot(ray, cross(right, up)))));
   vec2 l = paintedLine(n, d, facing, weight, lineParams.x);
   // Lines on every side of a pixel (cables, far street furniture) would run together into a blot.
-  float line = l.x * mix(1.0, 0.45, smoothstep(1.5, 3.0, l.y) * smoothstep(4.0, 16.0, d) * (1.0 - figure));
-  line *= mix(1.0, 0.6, smoothstep(70.0, 260.0, d));
-  vec3 ink = mix(inkColor * shaded + inkColor * 0.15, airColor, inkAir(d));
-  return mix(shaded, ink, line * inkStrength);
+  float line = l.x * mix(1.0, 0.45, smoothstep(1.5, 3.0, l.y) * smoothstep(4.0, 16.0, d));
+  line = max(line, beside) * (1.0 - ${f(INK.haze)} * air);
+  return mix(shaded, mix(dark, airColor, air), line * inkStrength);
 }
 `;
 
