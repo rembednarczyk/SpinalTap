@@ -5,7 +5,7 @@ import { DISTRICTS } from "../src/config.ts";
 import { extractFeatures } from "../src/features.ts";
 import { generate } from "../src/generate.ts";
 import { loadInputs } from "../src/load.ts";
-import { lod1Index, lod1Match } from "../src/lod1-heights.ts";
+import { SITE_TAG, lod1Index, lod1Match } from "../src/lod1-heights.ts";
 
 /** A building site of the map that LoD1 2024 shows standing is a building (G-872, T-317). */
 
@@ -57,7 +57,7 @@ describe("builtSites", () => {
     ];
     const land = (id: string, construction: string) => ({ id, osmId: 2, tags: { landuse: "construction", construction, name: "Budowa" } as Record<string, string>, ring: big, holes: 0 });
     const out = builtSites([site({ construction: "commercial" }), land("w2", "commercial"), land("w3", "residential")], lod1);
-    expect(out.map((a) => a.tags)).toEqual([{ building: "commercial", construction: "commercial" }, { name: "Budowa" }, { landuse: "construction", construction: "residential", name: "Budowa" }]);
+    expect(out.map((a) => a.tags)).toEqual([{ building: "commercial", construction: "commercial", [SITE_TAG]: "construction" }, { name: "Budowa" }, { landuse: "construction", construction: "residential", name: "Budowa" }]);
     expect(builtSites([site({ construction: "commercial" }), land("w2", "commercial")], undefined)[1]!.tags.landuse).toBe("construction");
   });
 

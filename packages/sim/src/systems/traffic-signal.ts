@@ -15,21 +15,21 @@ export type { NextBend };
  * arithmetic over the lane and the timetable, never saved and read by the picture alone: the drive does not change.
  */
 
-/** m: the indicators go on this far before a bend at the latest. */
+/** m: the indicators go on this far before a bend at the latest (art. 22 ust. 5 PoRD "zawczasu", rule of the game for the number). */
 export const SIGNAL_AHEAD = 30;
-/** s: or this long before it at the car's speed, when that is farther. */
+/** s: or this long before it at the car's speed, when that is farther (the same rule, rule of the game). */
 export const SIGNAL_TIME = 3;
-/** rad: a bend turning the way less than this goes straight on (an arc straight over a junction): no signal. */
+/** rad: a bend turning the way less than this goes straight on (an arc straight over a junction): no signal; reckoning. */
 export const SIGNAL_TURN = 0.5;
-/** s: a trolleybus signals this long before its dwell at a stop ends... */
+/** s: a trolleybus signals this long before its dwell at a stop ends (art. 17 and art. 22 ust. 5 PoRD, rule of the game for the number)... */
 export const PULL_AWAY_SIGNAL = 3;
 /** m: ...and till it is this far past the stop. */
 export const PULL_AWAY_OUT = 8;
-/** m: a stop's place is read this close (its arc length, the timetable's). */
+/** m: a stop's place is read this close (its arc length, the timetable's): reckoning. */
 const AT_STOP = 0.5;
-/** m: pulled this far to the right for a siren, the car signals right. */
+/** m: pulled this far to the right for a siren, the car signals right (art. 9 ust. 1, art. 22 ust. 5 PoRD; rule of the game for the number). */
 export const PULL_OVER_SIGNAL = 0.2;
-/** m: the step the way's turn through a bend is summed over. */
+/** m: the step the way's turn through a bend is summed over: reckoning. */
 const STEP = 1;
 
 

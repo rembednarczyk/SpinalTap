@@ -1,0 +1,22 @@
+{
+  "opis": "G-1828 (runda 2): odstęp PIT 20 s liczony czasem świata (worldTimeScale), skręt 0,6 s krokami jak bryły aut; flaga zmienia się tylko ze zmianą tempa. Testy: pod skanerem skręt 36 kroków i auta co do bitu jak bez skanu; odstęp 19,95 s świata trzyma, 20,05 s zwalnia; trzy zapisy flag w 60 krokach ze zmianami tempa; pitPhaseIn z obu stron obu progów.",
+  "testy": ["packages/sim/test/police-pit.test.ts", "packages/sim/test/police-pit-rules.test.ts"],
+  "mutacje": [
+    { "nazwa": "PIT_STEER ×0,5 (0,3 s)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_STEER = 0.6;", "zamiana": "export const PIT_STEER = 0.3;", "oczekiwanie": "pada" },
+    { "nazwa": "PIT_STEER ×3 (1,8 s)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_STEER = 0.6;", "zamiana": "export const PIT_STEER = 1.8;", "oczekiwanie": "pada" },
+    { "nazwa": "PIT_EVERY ×0,5 (10 s)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_EVERY = 20;", "zamiana": "export const PIT_EVERY = 10;", "oczekiwanie": "pada" },
+    { "nazwa": "PIT_EVERY ×3 (60 s)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "export const PIT_EVERY = 20;", "zamiana": "export const PIT_EVERY = 60;", "oczekiwanie": "pada" },
+    { "nazwa": "obie fazy krokami (stan przed poprawką)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "pitPhaseIn((ctx.tick - pit.since) * ctx.dt, (pit.pace.scale * ctx.tick - pit.pace.offset) * ctx.dt)", "zamiana": "pitPhase((ctx.tick - pit.since) * ctx.dt)", "oczekiwanie": "pada" },
+    { "nazwa": "obie fazy czasem świata (runda 1)", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "pitPhaseIn((ctx.tick - pit.since) * ctx.dt, (pit.pace.scale * ctx.tick - pit.pace.offset) * ctx.dt)", "zamiana": "pitPhase((pit.pace.scale * ctx.tick - pit.pace.offset) * ctx.dt)", "oczekiwanie": "pada" },
+    { "nazwa": "flaga zapisywana co krok zwolnionego świata", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "  if (pace.scale === scale) return { ...pit, pace };", "zamiana": "  if (pace.scale === scale && scale === 1) return { ...pit, pace };", "oczekiwanie": "pada" },
+    { "nazwa": "zmiana tempa bez przeliczenia przeżytego czasu", "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "  const next = { scale, offset: scale * ctx.tick - lived };", "zamiana": "  const next = { scale, offset: scale * pit.since };", "oczekiwanie": "pada" }
+  ]
+}

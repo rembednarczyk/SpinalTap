@@ -199,3 +199,5 @@ export type ColorblindMode = "off" | "protan" | "deutan" | "tritan";
 export const HUD_SCALE_RANGE: readonly [number, number] = [0.8, 1.4];
 /** Subtitle text size relative to the default, on its own (gap audit, accessibility). */
 export const SUBTITLE_SCALE_RANGE: readonly [number, number] = [0.8, 1.6];
+/** Pace of the lines of a conversation (ADR-0124 E3, user 19.12): 0.75x slower, 1.5x faster. */
+export const LINE_PACE_RANGE: readonly [number, number] = [0.75, 1.5];

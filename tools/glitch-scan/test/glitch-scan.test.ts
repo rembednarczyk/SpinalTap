@@ -140,8 +140,8 @@ import { bollardBlocksMouth, kerbBollardDoubleRow, kerbBollardGap } from "./kerb
 import { inRowArea } from "../../osm-import/src/props-kerb-lines.ts";
 import { CHURCH_SURFACE, churchesOverSurface, landmarksAtDefaultHeight, towersAtDefaultHeight, towersSkipped } from "./landmark-heights";
 import { BUILDING_SURFACE, buildingsOverSurface } from "./surface-heights";
-import { heightUnderNmpt } from "./height-nmpt";
-import { chmAt, loadChms } from "../../gugik/src/nmpt.ts";
+import { heightUnderNmpt, siteUnderNmpt } from "./height-nmpt";
+import { chmAt, dtmAt, loadChms, loadDistrictDtm } from "../../gugik/src/nmpt.ts";
 import { heightsOffLod1, landmarksOffLod1, levelsTagLost, lod1Under } from "./height-lod1";
 import { flatOverLod2Roof, lod2RidgeAcross, lod2SliverEaves, lod2Under } from "./roof-lod2";
 import { bandAcross, lampsOnSteps, stepsNarrowerThanWalls } from "./steps-walls";
@@ -191,9 +191,11 @@ import { OLD_TOWN_RING } from "../../osm-import/src/old-town.ts";
 import { lublinDoorWalls } from "../../osm-import/src/door-walls.ts";
 import { ENTRANCE_REACH, loadEntrances } from "../../osm-import/src/props-doors.ts";
 import { ENTRANCE_ROOM, KEEPS_OFF_ENTRANCES } from "../../osm-import/src/props-entrances.ts";
+import { PROP_ZONE, inZone, pavementAt, zoneOf } from "../../osm-import/src/props-zones.ts";
 import { SHAPES } from "../../osm-import/src/props-kinds.ts";
 import { addressOf } from "../../osm-import/src/labels.ts";
 import { geoToWorld, worldToPuwg } from "../../osm-import/src/project.ts";
+import { LUBLIN_ANCHOR } from "../../../packages/core/src/world/city-geo.ts";
 import { cityVenueBoards } from "../../osm-import/src/venue-boards.ts";
 import { CROWD_LANES, CROWD_SPOTS } from "../../../packages/sim/src/content/crowd";
 import { ACTIVITY_SPOTS } from "../../../packages/sim/src/content/activity-spots";
@@ -903,6 +905,22 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
         const hit = [1, 2, 3, 4, 5].find((t) => inBuilding(i.x + Math.sin(i.yaw) * t, i.z + Math.cos(i.yaw) * t));
         return hit === undefined ? [] : [{ at: near(i.x, i.z), what: `${i.prop} facing a wall ${hit} m ahead` }];
       }),
+  /**
+   * A piece of the furniture out of its zone of the pavement (ADR-0094 stage 5, `PROP_ZONE` in `props-zones.ts`): one
+   * of the kerb's band in the walking way, or in a street's facade's band; one of the facade's band off it. The
+   * generator moves its rules' pieces into their zones; the map's own points (OSM's nodes, the crowns' trees) stay
+   * where the map has them, and the base holds those of the day the rule came in.
+   */
+  "prop-outside-zone": () => {
+    const site = new Site(MAP_CHUNKS);
+    return Object.values(WORLD_STREET_PROPS)
+      .flat()
+      .flatMap((i) => {
+        if (PROP_ZONE[i.prop] === undefined) return [];
+        const w = pavementAt(site, i);
+        return inZone(w, i.prop) ? [] : [{ at: near(i.x, i.z), what: `${i.prop} in the ${zoneOf(w, i.prop)} zone, ${w.facade.toFixed(1)} m from a facade, ${w.kerb.toFixed(1)} m from the kerb` }];
+      });
+  },
   /**
    * A piece of the street furniture hanging over or sunk into the game's ground by 0.15-1.5 m (G-967): the generator
    * stood it on the chunks' NMT, where the pads and ramps shape the ground the game walks on. Not the pieces with a
@@ -1980,6 +1998,14 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
     const chms = loadChms();
     return heightUnderNmpt(MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b))), worldToPuwg, (e, n) => chmAt(chms, e, n));
   },
+  /** A building site of the map at its LoD1 height whose surface model's median stands over 6 m above its top: LoD1 caught it being built (G-1587, `height-nmpt.ts`). */
+  "site-under-nmpt": () => {
+    const chms = loadChms();
+    const grounds = DISTRICTS.flatMap((d) => loadDistrictDtm(d.slug) ?? []).map(dtmAt);
+    const groundAt = (e: number, n: number) => grounds.map((g) => g(e, n)).find((h) => !Number.isNaN(h)) ?? Number.NaN;
+    const buildings = MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)));
+    return siteUnderNmpt(buildings, (id) => osmTags(id).building === "construction", worldToPuwg, (e, n) => chmAt(chms, e, n) + groundAt(e, n) - LUBLIN_ANCHOR.altitude);
+  },
   /**
    * A building off its GUGiK LoD1 2024 height by more than 3 m (ADR-0077 step 3, `height-lod1.ts`):
    * matched at IoU 0.7 and more, not among the import's exceptions (churches, towers, the listed
@@ -1988,7 +2014,7 @@ const CHECKS: Readonly<Record<string, () => Finding[] | Promise<Finding[]>>> = {
    */
   "height-vs-lod1": () => {
     const buildings = MAP_CHUNKS.flatMap((c) => c.buildings.filter((b) => !clearedBuilding(b)));
-    return heightsOffLod1(buildings, lod1Under(buildings), (id) => osmTags(id)["building:part"] !== undefined && osmTags(id)["building"] === undefined);
+    return heightsOffLod1(buildings, lod1Under(buildings), (id) => osmTags(id)["building:part"] !== undefined && osmTags(id)["building"] === undefined, osmTags);
   },
   /**
    * A building drawn flat at the height of its ridge (G-639, ADR-0077 step 4, `roof-lod2.ts`): LoD2's
@@ -3091,6 +3117,10 @@ describe("the glitch scan (ADR-0054)", () => {
     expect(heightsOffLod1([{ ...house, x: 106 }], lod1, plain)).toEqual([]);
     expect(heightsOffLod1([{ ...house, use: "church" }, { ...house, id: "w2", mappedTower: true as const }], lod1, plain)).toEqual([]);
     expect(heightsOffLod1([house], lod1, () => true)).toEqual([]);
+    // A building site LoD1 caught being built keeps its storeys (G-1587); one LoD1 shows finished stays measured.
+    const site = (levels: string) => (id: string): Record<string, string> => (id === "w1" ? { building: "construction", "building:levels": levels } : {});
+    expect(heightsOffLod1([house], lod1, plain, site("4"))).toEqual([]);
+    expect(heightsOffLod1([house], lod1, plain, site("2"))).toHaveLength(1);
     const helmet = { ...house, id: "w3", outline: [-1, -1, 1, -1, 1, 1, -1, 1], soffit: 13 };
     expect(heightsOffLod1([house, helmet], lod1, plain)).toEqual([]);
     // A historic building takes LoD1 like the rest (G-632); a landmark of the list is the landmarks' check's.

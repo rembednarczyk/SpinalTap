@@ -3,7 +3,8 @@
  * on a building finished since: Karmelicka 7 (`construction=commercial`) has a roof on the
  * orthophotos of 2023-09, 2024-06 and 2025-04, and the game showed bare ground where it stands.
  * An outline GUGiK LoD1 2024 matches one to one (IoU ≥ `LOD1_MIN_IOU`, as for its height) is the
- * building it was being built as (`construction=*`, else `yes`); a site LoD1 does not hold (a dig,
+ * building it was being built as (`construction=*`, else `yes`), the site kept in `SITE_TAG` for LoD1's
+ * rule (a stage of the building LoD1 caught, G-1587); a site LoD1 does not hold (a dig,
  * an empty plot: Zielona 5A) stays a site. The surface model does not decide: at Zielona 5A it
  * holds 12.8 m over most of the plot, so it does not tell a site from a building.
  *
@@ -15,7 +16,7 @@
 import { type Lod1Building } from "../../gugik/src/extracts.ts";
 import { type Area, extractFeatures } from "./features.ts";
 import { type Pt, centroid, pointInRing } from "./geometry.ts";
-import { lod1Index, lod1Match } from "./lod1-heights.ts";
+import { SITE_TAG, lod1Index, lod1Match } from "./lod1-heights.ts";
 import { type OsmData, type Tags } from "./osm.ts";
 
 /** `construction=*` values that are no kind of building. */
@@ -39,7 +40,7 @@ export const builtSiteTags = (areas: readonly Area[], lod1: readonly Lod1Buildin
   const built = sites.filter((a) => lod1Match(index, a.ring));
   for (const a of built) {
     const kind = a.tags.construction;
-    out.set(elementOf(a.id), { ...a.tags, building: kind !== undefined && !NO_KIND.has(kind) ? kind : "yes" });
+    out.set(elementOf(a.id), { ...a.tags, building: kind !== undefined && !NO_KIND.has(kind) ? kind : "yes", [SITE_TAG]: "construction" });
   }
   for (const land of areas) {
     if (land.tags.landuse !== "construction") continue;

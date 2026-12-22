@@ -4,6 +4,7 @@ import type { CrewAct } from "./components/police";
 import type { SimContext } from "./context";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
+import { tessenHuntCrew } from "./tessen-squad";
 import { enemyScalingIn } from "./enemy-scaling";
 import { doorTarget, onTheWay, seatInWorld, startAct, stepAct } from "./vehicle/car-act";
 import { doorFacing, doorSpot, exitSpot, nextRound, stepApproach } from "./vehicle/door-approach";
@@ -77,12 +78,23 @@ type Car = Entity & { car: CarState };
 /** How many get out of a car: its driver and the other seat's. */
 export const CREW_SIZE = 2;
 
-/** The two get out of the car `car` by their doors with the clip of getting out, then walk to the call's place. */
+/**
+ * The crews of the cars a squad of `size` comes in (ADR-0116 stage 6h, ADR-0082's numbers): a car for each `CREW_SIZE`
+ * of it, the last with the rest (a squad of 3 is a car of two and a car of one).
+ */
+export const seatsFor = (size: number): number[] =>
+  Array.from({ length: Math.ceil(size / CREW_SIZE) }, (_, i) => Math.min(CREW_SIZE, size - i * CREW_SIZE));
+
+/**
+ * The crew gets out of the car `car` by their doors with the clip of getting out, then walks to the call's place: the
+ * two, or one of the hunt's car short of them (stage 6h, the driver).
+ */
 export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   const watch = ctx.session.watch;
   // On the car's own level, as in 5b (the walk settles it on the ground); the clip's floor is the ground under the car.
   const [y, floor] = [car.position.y, driveModeOf(car.car).groundUnder(car.car)];
-  for (let i = 0; i < CREW_SIZE; i++) {
+  const size = tessenHuntCrew(ctx.state.domain.flags, u.id) ?? CREW_SIZE;
+  for (let i = 0; i < size; i++) {
     const right = i === 1;
     const out = exitSpot(car.car, right);
     watch.sent += 1;
@@ -106,11 +118,13 @@ const goalOf = (u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat
 /**
  * Each of the crew on its feet and out of its clip heads for its goal (`goalOf`): its post, or its
  * door to get back in by. The guards' walk goes round walls, not round a car: with the car's body
- * across its way it goes round the box's corners first (`nextRound`, as she does to her door).
+ * across its way it goes round the box's corners first (`nextRound`, as she does to her door). One its car `kept` by it
+ * (`keepsCrew`) and not fighting drops any lead it had: the guards' AI walks to a lead before its post (G-1837).
  */
-export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked): void => {
+export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, kept = false): void => {
   members(ctx, u).forEach((e, i) => {
     if (!standing(e) || !e.ai || u.acts.some((a) => a.key === u.crew[i])) return;
+    if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
     const goal = goalOf(u, car, parked, i);
     const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
     if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y: e.ai.home.y, z: to.z } };

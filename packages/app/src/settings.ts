@@ -10,6 +10,7 @@ import {
   type GraphicsQuality,
   HORIZONTAL_FOV_RANGE,
   HUD_SCALE_RANGE,
+  LINE_PACE_RANGE,
   PAD_DEADZONE_SETTING_RANGE,
   PAD_SENSITIVITY_RANGE,
   RENDER_RESOLUTION_SETTING_RANGE,
@@ -159,6 +160,9 @@ export const sanitizeSettings = (raw: unknown, defaults: SettingsVm = DEFAULT_SE
     damageNumbers: isDamageMode(r.damageNumbers) ? r.damageNumbers : defaults.damageNumbers,
     hudScale: Math.round(clamp(r.hudScale, HUD_SCALE_RANGE[0], HUD_SCALE_RANGE[1], defaults.hudScale) * 20) / 20,
     subtitleScale: Math.round(clamp(r.subtitleScale, SUBTITLE_SCALE_RANGE[0], SUBTITLE_SCALE_RANGE[1], defaults.subtitleScale) * 10) / 10,
+    // ADR-0124 E3: new fields, so SETTINGS_REV stays; old entries take 1x and lines that move on by themselves.
+    linePace: Math.round(clamp(r.linePace, LINE_PACE_RANGE[0], LINE_PACE_RANGE[1], defaults.linePace) * 20) / 20,
+    lineAutoAdvance: bool(r.lineAutoAdvance, defaults.lineAutoAdvance),
     subtitleBackground: bool(r.subtitleBackground, defaults.subtitleBackground),
     legibleFont: bool(r.legibleFont, defaults.legibleFont),
     reduceFlashes: bool(r.reduceFlashes, defaults.reduceFlashes),

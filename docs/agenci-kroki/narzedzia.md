@@ -32,7 +32,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm merge:main`: Scala origin/main do bieżącej gałęzi i przelicza tablice mapy jednym poleceniem.
 - `pnpm topo:review`: Pakiet do przeglądu kuratora topografii: porównanie gałęzi z bazą jednym poleceniem, nic nie zmienia w repo.
 - `pnpm apk:fetch`: Pobiera APK z artefaktu CI do katalogu sesji i sprząta stare paczki.
-- `pnpm hashes:check`: Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
+- `pnpm hashes:check`: Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism, determinism-cars).
 - `pnpm grid:verify`: Lista kontrolna nowej siatki chunków mapy od początku do końca (umiejętność nowa-siatka).
 - `pnpm map:refresh`: Miasto odświeżone z danych jednym deterministycznym poleceniem: pobranie, wyciągi, tablice, skan, hashe.
 - `pnpm map:przelicz`: Przelicza mapę po zmianie importera albo danych mapy: osm:build, map:bake:terrain, osm:props, map:bake, bake-fixpoint, test-tablic po kolei, każdy przez seki-heavy (ADR-0122 P18).
@@ -50,7 +50,8 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm ci:wait`: pnpm ci:wait: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
 - `pnpm status`: pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
 - `pnpm registry-commit`: Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkiestratora.
-- `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
+- `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main, tablica, main-check (P24).
+- `pnpm main-check`: Testy powiązane na main zaraz po scaleniu PR-a, w osobnym worktree (polecenie użytkownika 20.12).
 - `pnpm round`: pnpm round: przegląd na początek rundy orkiestratora, tylko odczyt (PR-y, CI na main, padnięte joby i testy).
 - `pnpm night`: pnpm night: tryb nocny orkiestratora (19.12): blok zasad nocy w pliku stanu i dziennik nocy do podsumowania.
 - `pnpm board`: pnpm board: tablica kanban orkiestratora liczona z rejestru (Artifact, ArtifactData batch), reguła 19.12.
@@ -227,18 +228,18 @@ Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powt�
 ```text
 Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
-Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów
-  (także plików importowanych z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem
-  hubów, dalecy zależni z data/far.json i złote testy pakietów (hash w
-  cudzysłowie) osiągalne także przez huby, a dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
-  rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (testy, narzędzia, pomocnicy testów;
-  sama nazwa tylko w public/, data/, przy .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566),
-  a dla zdarzenia domeny, które zmieniony plik emituje albo którego wpis w DomainEvents różni się od
-  bazy, testy podające jego nazwę w napisie i testy jego słuchaczy, krok za importerami (G-1721; zdarzenie
-  nazwane w ponad --hub testach pominięte jak hub), a dla modułu, który importuje jedno źródło (pomocnik
-  systemu), testy podające nazwy zdarzeń tego źródła, za testami importów (G-1744), najbliższe najpierw,
-  do --max i wszystkie złote.
-Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
+Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także plików z
+  rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana przez wejście
+  pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko przekazane nazwy pół
+  kroku dalej; G-1854); dalecy zależni z data/far.json i złote testy pakietów także przez huby; dla zmienionego pliku
+  innego niż .ts pliki, które podają jego ścieżkę w napisie poza komentarzem (sama nazwa tylko w public/, data/, przy
+  .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik emituje
+  albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy, krok za importerami
+  (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła, które importuje zmieniony moduł
+  (G-1744); najbliższe najpierw, do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł
+  (G-1854), i testy tablic pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, tablicy .generated.ts lub pliku
+  pomocnika w zasięgu importów testu (G-1862).
+Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
 
@@ -321,7 +322,7 @@ Kody: 0 pobrane, 1 brak pliku .apk w artefakcie albo błąd pobierania, 2 zły a
 ## pnpm hashes:check
 
 ```text
-Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism).
+Oczekiwane wartości złotych testów przeliczone po scaleniu main (CUT_BEFORE, map-ground-golden, determinism, determinism-cars).
 Użycie: pnpm hashes:check [--write [--bare]] [--out PLIK] [--bez-pamieci]
 Wejście: pliki złotych testów, każdy uruchomiony raz jako kopia z miękkimi expect (testy bez zmian); drzewo kodu
   sprawdzone wcześniej wraca z pamięci (tools/seki-cache, „[baza: z pamięci …]”), --bez-pamieci uruchamia testy.
@@ -552,21 +553,37 @@ Kody: 0 gotowe, 1 błąd git, 2 zły argument albo stan, 5 push.
 ## pnpm after-merge
 
 ```text
-Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main i tablica (ADR-0122 P24).
+Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main, tablica, main-check (P24).
 Użycie: pnpm after-merge [--dry-run] [--refresh | --refresh=<PR,PR…>] [--registry <worktree>] [--map <plik>]...
   [--stopka <plik>] [--stan <plik>] [--no-auto-g] [--journal] [--board | --no-board] [--out <katalog>]
-  <PR> [<worktree>...] [G-NNN...]
+  [--no-main-check] <PR> [<worktree>...] [G-NNN...]
 Wejście: jak merge-pr; G-NNN (bez nich, z --registry: G z nawiasu na końcu tytułu PR-a i z linii opisu
   „Naprawia:”, obecne w docs/glitches.md rejestru; --no-auto-g wyłącza) wymaga stopki (--stopka albo
   ORKIESTRACJA_STOPKA); --map (można kilka): linie „PR|worktree|plik-opisu.md”; scalony PR znika z każdej.
-Wyjście: do 10 linii: wynik merge-pr, rejestr („<sha> G-<n>”), wpis nocy (pnpm night, gdy włączona), z --journal
-  linia dziennika (pnpm state), jedna linia z otwartymi PR-ami o wspólnych plikach, z --board (w trybie nocnym
-  sam, chyba że --no-board) zapisy tablicy i plik batcha JSON. --refresh: main do PR-a przy kodzie 4 merge-pr,
+Wyjście: do 10 linii: merge-pr, rejestr („<sha> G-<n>”), noc (gdy włączona), z --journal dziennik (pnpm state),
+  otwarte PR-y o wspólnych plikach, z --board (w nocy sam, chyba że --no-board) batch tablicy, na końcu pnpm
+  main-check <sha scalenia> (--no-main-check wyłącza). --refresh: main do PR-a przy kodzie 4 merge-pr,
   --refresh=<lista>: main do PR-ów z listy (pnpm handoff). --dry-run zmienia tylko to, co merge-pr --dry-run.
 Kody: 0 gotowe, 2 zły argument, 3 i 4 z merge-pr, 6 API GitHuba, 7 krok rejestru, 8 handoff przy --refresh,
-  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija wstrzymane), 11 zaległy
-  status: po krokach rejestr ma wpisy „w PR #<PR>”/„w PR (#<PR>” scalonego PR-a (G na stderr; „częściowo …”
-  dozwolone). Błąd: na stderr „zostało: <kroki>”.
+  9 noc, dziennik albo tablica, 10 PR wstrzymany (pnpm state --hold; --refresh pomija), 11 zaległy status
+  „w PR #<PR>”/„w PR (#<PR>” w rejestrze (G na stderr), 12 main czerwony po scaleniu (przed 11), 13 main-check
+  bez wyniku (czas, przygotowanie). Błąd: na stderr „zostało: <kroki>”.
+```
+
+## pnpm main-check
+
+```text
+Testy powiązane na main zaraz po scaleniu PR-a, w osobnym worktree (polecenie użytkownika 20.12).
+Użycie: pnpm main-check [--dry-run] <sha scalenia>
+Wejście: sha commita scalenia (7-40 hex), po git fetch origin main. Pliki pakietów (packages/**) zmienione przez
+  ten commit idą do pnpm test:related w worktree MAIN_CHECK_DIR (domyślnie <główny worktree>/.claude/worktrees/
+  main-check, odłączony na sha, nigdy katalog orkiestratora) po pnpm install --offline --frozen-lockfile.
+  Zmienne: VITEST_MAX_WORKERS (2), MAIN_CHECK_TIMEOUT (1200 s), MAIN_CHECK_LOG (pełny log; domyślnie plik
+  tymczasowy). --dry-run: tylko komendy (worktree nietknięty).
+Wyjście: jedna linia: „zielone (<n> plików testów, …)”, „CZERWONE: <padające pliki testów>; log <plik>” albo
+  „pominięto, bez zmian w pakietach”.
+Kody: 0 zielone albo pominięte, 1 przygotowanie (fetch, worktree, install), 2 zły argument, 12 czerwone,
+  13 przekroczony czas.
 ```
 
 ## pnpm round

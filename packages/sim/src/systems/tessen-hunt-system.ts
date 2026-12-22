@@ -23,7 +23,7 @@ import { driveHeightAt } from "../world/drive-surface";
 import { lanePointsNear } from "../world/police-lanes";
 import { deliveryPointsNear } from "../world/police-deliveries";
 import { poseOn } from "../world/police-driver";
-import { CREW_SIZE } from "../world/police-crew";
+import { seatsFor } from "../world/police-crew";
 import { securityKey } from "../world/reinforcements";
 import {
   TESSEN_HUNT_CAR_PREFIX,
@@ -31,6 +31,7 @@ import {
   TESSEN_SQUAD_BACK_PREFIX,
   isTessenHuntLeftFlag,
   tessenHuntCarFlag,
+  tessenHuntCarFlags,
   tessenHuntCars,
   tessenHuntLeftFlag,
   tessenHuntStretch,
@@ -160,29 +161,31 @@ const huntGoals = (ctx: SimContext, player: Entity): LanePoint[] => {
 
 /**
  * The squad of `size` comes by car (the user's decision of 13.12): a car for each two of it (`CREW_SIZE`, the coupé's
- * seats), to the first of `goals` it finds a way in to, each the hunt's by its flag; false with none free, and the squad
- * waits as for an entry before.
+ * seats), the last with the rest (stage 6h: ADR-0082's numbers, `seatsFor`), to the first of `goals` it finds a way in
+ * to, each the hunt's by its flag, with its crew; false with none free, and the squad waits as for an entry before. A
+ * car not found is a part of the squad that does not come (none in the sonde of 21.12).
  */
 const sendCars = (ctx: SimContext, player: Entity, goals: readonly LanePoint[], size: number): boolean => {
-  const ids: number[] = [];
-  for (let i = 0; i < Math.ceil(size / CREW_SIZE); i++) {
+  const sent: [number, number][] = [];
+  for (const crew of seatsFor(size)) {
     for (const goal of goals) {
       const u = huntCar(ctx, player, goal);
       if (u) {
-        ids.push(u.id);
+        sent.push([u.id, crew]);
         break;
       }
     }
   }
-  for (const id of ids) raiseFlag(ctx, tessenHuntCarFlag(id));
-  return ids.length > 0;
+  for (const [id, crew] of sent) raiseFlag(ctx, tessenHuntCarFlag(id, crew));
+  return sent.length > 0;
 };
 
 /** A car of the hunt gone back to its beat, or off its call, is the hunt's no more: who of its crew stayed is the heat's (`crime-system`). */
 const dropCars = (ctx: SimContext): void => {
+  const { flags } = ctx.state.domain;
   const units = ctx.session.police.units;
-  for (const id of tessenHuntCars(ctx.state.domain.flags))
-    if (!units.some((u) => u.id === id && u.stage !== "return")) lowerFlag(ctx, tessenHuntCarFlag(id));
+  for (const id of tessenHuntCars(flags))
+    if (!units.some((u) => u.id === id && u.stage !== "return")) for (const f of tessenHuntCarFlags(flags, id)) lowerFlag(ctx, f);
 };
 
 /**

@@ -1,0 +1,45 @@
+{
+ "opis": "G-1837: załoga blokady (ADR-0116 6g) trzyma posterunki za radiowozem i przy remount wraca do drzwi; heat nie daje jej tropu (crime-system), a trop z innego źródła znika (crewWalk)",
+ "testy": [
+  "packages/sim/test/police-block-crew.test.ts",
+  "packages/sim/test/police-block.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "keepsCrew bez blokady (tylko remount)",
+   "plik": "packages/sim/src/world/police-block.ts",
+   "tekst": "u.stage === \"remount\" || blocking(flags, u.id);",
+   "zamiana": "u.stage === \"remount\";"
+  },
+  {
+   "nazwa": "keepsCrew bez remount (tylko blokada)",
+   "plik": "packages/sim/src/world/police-block.ts",
+   "tekst": "u.stage === \"remount\" || blocking(flags, u.id);",
+   "zamiana": "blocking(flags, u.id);"
+  },
+  {
+   "nazwa": "crime-system: heat daje trop także załodze trzymanej przy aucie",
+   "plik": "packages/sim/src/systems/crime-system.ts",
+   "tekst": "    if (kept.has(securityKey(e.security))) continue;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "crewWalk: trop nie znika",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "    if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "police-call: crewWalk bez kept",
+   "plik": "packages/sim/src/systems/police-call-system.ts",
+   "tekst": "crewWalk(ctx, u, body, parked, keepsCrew(ctx.state.domain.flags, u));",
+   "zamiana": "crewWalk(ctx, u, body, parked);"
+  },
+  {
+   "nazwa": "crewWalk: trop znika też walczącemu (bez strażnika alerted)",
+   "plik": "packages/sim/src/world/police-crew.ts",
+   "tekst": "if (kept && !e.ai.alerted && e.ai.lastKnown)",
+   "zamiana": "if (kept && e.ai.lastKnown)"
+  }
+ ]
+}
