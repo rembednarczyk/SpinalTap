@@ -1,0 +1,127 @@
+import { CorruptSaveError } from "@seki/core";
+import { MemorySaveStore, SavePersistence } from "@seki/persistence";
+import { AUTOSAVE_SLOT } from "@seki/ui";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AutosaveController } from "../src/controllers/autosave-controller";
+import { StartSaveController } from "../src/controllers/start-save-controller";
+import { CITY_BUILD_MS, buildCity, setup, steps } from "./story-helpers";
+
+/*
+ * A save the persistence refuses (G-1874: it would not load) leaves the slot as it was and tells the player, by every way
+ * a game is saved: by hand (the menu, F5), the autosave, and the page hiding, which tells her once she is back.
+ */
+
+/** The game's autosave, which its session keeps to itself. */
+const autosaveOf = ({ session }: Game): AutosaveController => (session as unknown as { c: { autosave: AutosaveController } }).c.autosave;
+const flush = () => new Promise((r) => setTimeout(r, 0));
+const REFUSED = "The game could not be written correctly. Your earlier save is unchanged; try again in a moment.";
+
+type Game = ReturnType<typeof setup>;
+/** The game's state into one no load reads (half an eddie), and back. */
+const breakState = ({ session }: Game): (() => void) => {
+  const h = (session.sim as unknown as { holder: { domain: { wallet: object } } }).holder;
+  const was = h.domain;
+  h.domain = { ...was, wallet: { eddies: 0.5 } };
+  return () => void (h.domain = was);
+};
+const toasts = ({ ui }: Game, title: string): (string | object)[] => ui.getState().toasts.flatMap((t) => (t.title === title ? [t.text] : []));
+
+beforeAll(buildCity, CITY_BUILD_MS);
+
+let errors: ReturnType<typeof vi.spyOn>;
+beforeEach(() => void (errors = vi.spyOn(console, "error").mockImplementation(() => {})));
+afterEach(() => vi.restoreAllMocks());
+
+const playing = (): Game => {
+  const game = setup();
+  game.session.newGame();
+  steps(game.session, 2);
+  return game;
+};
+
+describe("a save that would not load (G-1874)", () => {
+  it("by hand (F5): refused, the slot as it was, a toast says so and none that it was saved; the next one saves", async () => {
+    const game = playing();
+    expect(await game.session.saves.saveAsync("quick")).toBe(true);
+    const before = game.store.data.get("quick");
+    const mend = breakState(game);
+    expect(await game.session.saves.saveAsync("quick")).toBe(false);
+    expect(game.store.data.get("quick")).toBe(before);
+    expect(toasts(game, "Save failed")).toEqual([REFUSED]);
+    expect(toasts(game, "Game saved")).toHaveLength(1);
+    expect(errors).toHaveBeenCalledWith(expect.any(CorruptSaveError));
+    expect(game.ui.getState().busy).toBe(false);
+    mend();
+    expect(await game.session.saves.saveAsync("quick")).toBe(true);
+  });
+
+  it("in Polish the toast speaks Polish", async () => {
+    const game = playing();
+    game.session.intents.changeSettings({ locale: "pl" });
+    breakState(game);
+    await game.session.saves.saveAsync("quick");
+    expect(toasts(game, "Zapis nieudany")).toEqual(["Nie udało się poprawnie zapisać stanu gry. Poprzedni zapis został bez zmian, spróbuj za chwilę."]);
+  });
+
+  it("the autosave: refused with the same toast, the slot as it was", async () => {
+    const game = playing();
+    game.session.pageHidden();
+    await flush();
+    const before = game.store.data.get(AUTOSAVE_SLOT);
+    expect(before).toBeDefined();
+    const mend = breakState(game);
+    autosaveOf(game).request("quest");
+    autosaveOf(game).step();
+    await flush();
+    mend();
+    expect(game.store.data.get(AUTOSAVE_SLOT)).toBe(before);
+    expect(toasts(game, "Save failed")).toEqual([REFUSED]);
+    expect(toasts(game, "Autosaved")).toHaveLength(0);
+  });
+
+  it("the page hiding: refused in silence, tried again and told of once she is back", async () => {
+    const game = playing();
+    const mend = breakState(game);
+    game.session.pageHidden();
+    await flush();
+    expect(game.store.data.has(AUTOSAVE_SLOT)).toBe(false);
+    expect(toasts(game, "Save failed")).toHaveLength(0);
+    autosaveOf(game).step();
+    await flush();
+    expect(toasts(game, "Save failed")).toEqual([REFUSED]);
+    // Told once: not at each step.
+    autosaveOf(game).step();
+    await flush();
+    expect(toasts(game, "Save failed")).toHaveLength(1);
+    // Hidden again, still refused; mended by the time she is back: saved, and told so.
+    steps(game.session, 1);
+    game.session.pageHidden();
+    await flush();
+    mend();
+    autosaveOf(game).step();
+    await flush();
+    expect(game.store.data.has(AUTOSAVE_SLOT)).toBe(true);
+    expect(toasts(game, "Autosaved")).toHaveLength(1);
+  });
+
+  it("a start save: refused with the same toast, not loaded", async () => {
+    const game = playing();
+    const starts = new StartSaveController({ write: () => Promise.reject(new CorruptSaveError("w3", "x")), ui: game.ui, seed: () => 1, now: () => new Date(2026, 9, 27), load: () => Promise.reject(new Error("loaded")) });
+    expect(await starts.startW3SliceAsync()).toBe(false);
+    expect(toasts(game, "Save failed")).toEqual([REFUSED]);
+  });
+
+  it("any other error keeps its own words (a full storage)", async () => {
+    class Full extends MemorySaveStore {
+      override put(): Promise<void> {
+        return Promise.reject(new Error("quota exceeded"));
+      }
+    }
+    const game = setup(new Full());
+    game.session.newGame();
+    steps(game.session, 2);
+    expect(await game.session.saves.saveAsync("quick")).toBe(false);
+    expect(toasts(game, "Save failed")).toEqual(["Error: quota exceeded"]);
+    await expect(new SavePersistence(new Full()).save("a", game.session.saves.snapshot())).rejects.toThrow("quota exceeded");
+  });
+});

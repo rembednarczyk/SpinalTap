@@ -12,6 +12,7 @@ import type { CloseUpFiles } from "./vehicle-closeup-files";
 import { FleetLooks, LOOK_MARGIN, chooseLook } from "./vehicle-fleet-looks";
 import type { CarLamps } from "./vehicle-headlights";
 import { REAR_AS_BUILT, type RearLamps, writeTailLevel } from "./tail-lamps";
+import { DRIVING_TINT } from "./vehicle-glass";
 
 export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
@@ -78,6 +79,8 @@ export interface FleetDeps {
    * placed at her car's centre, ADR-0097); null on foot. Without it no car is chased.
    */
   readonly chase?: () => { readonly x: number; readonly z: number } | null;
+  /** The scene's glass of the close-ups' panes (`vehicle-glass.ts`, ADR-0131 stage 3b); without it they are the body's. */
+  readonly glass?: ShaderMaterial | null;
 }
 
 /** How near the chased point a car's centre must be to be the chased car (m): well under a car's width. */
@@ -159,8 +162,9 @@ export class Fleet {
     /** Its places for close-ups in `VEHICLE_LOD`: the parked cars' (`high`) or the driving ones' (`driving`). */
     pool: "high" | "driving",
   ) {
-    this.closeUps = new CloseUpPools<Member>(deps.scene, name, deps.glow, (planes) => this.inView(planes));
+    this.closeUps = new CloseUpPools<Member>(deps.scene, name, deps.glow, (planes) => this.inView(planes), undefined, deps.glass ?? null);
     this.closeUps.places = VEHICLE_LOD[deps.quality][pool];
+    this.moving = pool === "driving";
     this.looks = new FleetLooks(deps.closeUps, this);
   }
 
@@ -311,7 +315,8 @@ export class Fleet {
         wrote = true;
         const { tr, dark } = hoverFx(id, m.transform, hover, this.clock);
         const lamps = this.rear?.(id) ?? REAR_AS_BUILT;
-        if (m.shown === "high" && high) this.closeUps.place(m, high, tr, dark, lamps);
+        // A driving car's panes dark but hers (the chased one's, or the one she breaks into), till drivers sit in them (ADR-0131 §4).
+        if (m.shown === "high" && high) this.closeUps.place(m, high, tr, dark, lamps, this.moving && m !== this.chased ? DRIVING_TINT : null);
         else if (m.shown === "near") placeTemplate(pair.near, this.positions, this.normals, m.offset, tr, dark, lamps.backwards);
         else if (m.shown === "far") placeTemplate(pair.far, this.positions, this.normals, m.offset + pair.near.vertexCount, tr, null, lamps.backwards);
         if (m.shown !== "high") this.lightTail(m, pair, lamps.tail);
@@ -350,12 +355,17 @@ export class Fleet {
    * benefit the chased car's first, then nearness; the cars of the other looks stay in their near versions.
    */
   private readonly wantsHigh = new Set<Member>();
+  /** The chased car this frame (`chasedIn`), null with none: hers keeps its panes' own tint. */
+  private chased: Member | null = null;
+  /** Whether its places are the driving cars' (`VEHICLE_LOD.driving`): their panes dark but hers. */
+  private readonly moving: boolean;
   /** The look whose close-ups the fleet wore last frame, and the looks then at hand. */
   private shownLook: string | null = null;
   private readyBefore: ReadonlySet<string> = new Set();
 
   private closest(kit: CityKit, eye: { x: number; z: number }): ReadonlySet<Member> {
     this.wantsHigh.clear();
+    this.chased = null;
     const lod = VEHICLE_LOD[this.deps.quality];
     const places = this.closeUps.places;
     if (places === 0) return this.wantsHigh;
@@ -369,6 +379,7 @@ export class Fleet {
     near.sort((a, b) => a[0] - b[0]);
     // The chased car first.
     const chased = chasedIn(near, this.deps.chase?.() ?? null);
+    this.chased = chased;
     if (chased) near.sort((a, b) => Number(b[1] === chased) - Number(a[1] === chased));
     // The looks at hand, each at its nearest, of the nearest within reach with a close-up at hand, as many as
     // the places (asked now, a look whose file is on its way or failed waits in its near version, and the
