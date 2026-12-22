@@ -1,6 +1,6 @@
 diff -ruN cien/engine/src.orig/npr/toon-material-factory.ts cien/engine/src/npr/toon-material-factory.ts
 --- cien/engine/src.orig/npr/toon-material-factory.ts	2026-12-22 14:29:57.707506913 +0000
-+++ cien/engine/src/npr/toon-material-factory.ts	2026-12-22 15:03:10.746902021 +0000
++++ cien/engine/src/npr/toon-material-factory.ts	2026-12-22 15:19:36.169479979 +0000
 @@ -39,10 +39,22 @@
    "streakLamp",
    "streakColor",
@@ -93,7 +93,7 @@ diff -ruN cien/engine/src.orig/npr/toon-material-factory.ts cien/engine/src/npr/
 +(globalThis as unknown as { __cien: unknown }).__cien = cien;
 diff -ruN cien/engine/src.orig/npr/toon-material.ts cien/engine/src/npr/toon-material.ts
 --- cien/engine/src.orig/npr/toon-material.ts	2026-12-22 14:29:57.707799867 +0000
-+++ cien/engine/src/npr/toon-material.ts	2026-12-22 15:03:10.747829627 +0000
++++ cien/engine/src/npr/toon-material.ts	2026-12-22 15:19:36.170567667 +0000
 @@ -3,7 +3,7 @@
  import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
  import { PRESETS, type PresetName, type ToonPreset } from "./presets";
@@ -128,7 +128,7 @@ diff -ruN cien/engine/src.orig/npr/toon-material.ts cien/engine/src/npr/toon-mat
          // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
 diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shader.ts
 --- cien/engine/src.orig/npr/toon-shader.ts	2026-12-22 14:29:57.707530980 +0000
-+++ cien/engine/src/npr/toon-shader.ts	2026-12-22 15:03:10.745708072 +0000
++++ cien/engine/src/npr/toon-shader.ts	2026-12-22 15:19:36.166045402 +0000
 @@ -147,6 +147,17 @@
  uniform sampler2D shadowMovingSampler;
  /** x: depth bias, y: texel size, z: shadow strength (0 disables). */
@@ -261,7 +261,7 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
      // A face turned from the light gets no highlight of it: else a lamp over a ceiling glows
      // on its underside along the eye's line to it (G-490).
      if (g > 0.0 && ndl > 0.0) {
-@@ -448,11 +500,24 @@
+@@ -448,11 +500,26 @@
    }
  
    // Shadow side takes a cool tint instead of just getting darker (cel paint convention).
@@ -269,6 +269,8 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
 +  // The sum of the lights is brought under white with two thirds of its hue; the shade is a share of it.
 +  float peak = max(max(lit.r, max(lit.g, lit.b)), 1e-3);
 +  lit = mix(lit / peak, vec3(1.0), 0.35) * (1.0 - exp(-sheetParams.x * peak));
++  // The city's shadow is taken after the exposure, or the exposure would paint it out; by day 0.4 of the light, indoors none.
++  lit *= 1.0 - 0.5 * (1.0 - thrown.x) * max(sunColor.r, sunColor.b);
 +  vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.06, 1.0, 0.93), moon);
 +#else
    vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
@@ -288,7 +290,7 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
      float u = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
 diff -ruN cien/engine/src.orig/renderer/babylon-renderer.ts cien/engine/src/renderer/babylon-renderer.ts
 --- cien/engine/src.orig/renderer/babylon-renderer.ts	2026-12-22 14:29:57.707982652 +0000
-+++ cien/engine/src/renderer/babylon-renderer.ts	2026-12-22 15:03:10.748871727 +0000
++++ cien/engine/src/renderer/babylon-renderer.ts	2026-12-22 15:19:36.176163067 +0000
 @@ -208,6 +208,7 @@
      options: RendererOptions = {},
    ) {
@@ -299,7 +301,7 @@ diff -ruN cien/engine/src.orig/renderer/babylon-renderer.ts cien/engine/src/rend
      const high = tier.shadowMap > 1024;
 diff -ruN cien/engine/src.orig/renderer/model-library.ts cien/engine/src/renderer/model-library.ts
 --- cien/engine/src.orig/renderer/model-library.ts	2026-12-22 14:29:57.708264027 +0000
-+++ cien/engine/src/renderer/model-library.ts	2026-12-22 15:03:10.748531138 +0000
++++ cien/engine/src/renderer/model-library.ts	2026-12-22 15:19:36.174617412 +0000
 @@ -132,6 +132,8 @@
     * top (a one-piece dress too), trousers or skirt, and the tie or bow over the top. Null for the eyes, mouth, shoes and the rest.
     */

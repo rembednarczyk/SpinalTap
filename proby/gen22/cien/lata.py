@@ -87,6 +87,8 @@ bool shadowEdge(float x) { return x > 0.0 && x < 4.0; }
   // The sum of the lights is brought under white with two thirds of its hue; the shade is a share of it.
   float peak = max(max(lit.r, max(lit.g, lit.b)), 1e-3);
   lit = mix(lit / peak, vec3(1.0), 0.35) * (1.0 - exp(-sheetParams.x * peak));
+  // The city's shadow is taken after the exposure, or the exposure would paint it out; by day 0.4 of the light, indoors none.
+  lit *= 1.0 - 0.5 * (1.0 - thrown.x) * max(sunColor.r, sunColor.b);
   vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.06, 1.0, 0.93), moon);
 #else
   vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
