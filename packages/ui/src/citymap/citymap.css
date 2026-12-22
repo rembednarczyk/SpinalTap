@@ -63,6 +63,12 @@
 .gps-pin { pointer-events: none; }
 .gps-pin__body { fill: var(--amber); stroke: rgba(4, 7, 12, 0.9); stroke-width: 0.5; }
 .gps-pin__eye { fill: rgba(4, 7, 12, 0.9); }
+/* A change to the metro on the GPS route (ADR-0106 stage 2): an M ring at either station, the walk after it dashed. */
+.gps-transfer { pointer-events: none; }
+.gps-transfer circle { fill: rgba(4, 7, 12, 0.9); stroke: var(--amber); stroke-width: 0.25; }
+.gps-transfer text { fill: var(--amber); text-anchor: middle; dominant-baseline: central; font-weight: 700; }
+.minimap__route--then, .citymap__route--then { opacity: 0.7; }
+.minimap__route-metro { display: block; }
 .minimap__route-length {
   position: absolute;
   left: 50%;

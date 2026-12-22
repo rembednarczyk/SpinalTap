@@ -1,0 +1,32 @@
+{
+  "opis": "ADR-0116 etap 6h: liczność oddziału W-3 w radiowozach (załogi 2 i 1), liczba załogi w fladze radiowozu obławy",
+  "testy": ["packages/sim/test/tessen-hunt-seats.test.ts", "packages/sim/test/tessen-hunt-trail.test.ts"],
+  "mutacje": [
+    { "nazwa": "ostatni radiowóz z pełną załogą (stan 6b2)", "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "(_, i) => Math.min(CREW_SIZE, size - i * CREW_SIZE));", "zamiana": "() => CREW_SIZE);" },
+    { "nazwa": "reszta oddziału o jedną osobę mniejsza", "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "(_, i) => Math.min(CREW_SIZE, size - i * CREW_SIZE));", "zamiana": "(_, i) => Math.min(CREW_SIZE, size - i * CREW_SIZE - 1));" },
+    { "nazwa": "radiowozów w dół (floor zamiast ceil)", "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "{ length: Math.ceil(size / CREW_SIZE) }", "zamiana": "{ length: Math.floor(size / CREW_SIZE) }" },
+    { "nazwa": "radiowozów w górę (o jeden więcej)", "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "{ length: Math.ceil(size / CREW_SIZE) }", "zamiana": "{ length: Math.ceil(size / CREW_SIZE) + 1 }" },
+    { "nazwa": "crewOut bez liczby z flagi", "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const size = tessenHuntCrew(ctx.state.domain.flags, u.id) ?? CREW_SIZE;", "zamiana": "const size = CREW_SIZE;" },
+    { "nazwa": "crewOut: pełna załoga w dół (1)", "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const size = tessenHuntCrew(ctx.state.domain.flags, u.id) ?? CREW_SIZE;", "zamiana": "const size = tessenHuntCrew(ctx.state.domain.flags, u.id) ?? 1;" },
+    { "nazwa": "crewOut: pełna załoga w górę (3)", "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const size = tessenHuntCrew(ctx.state.domain.flags, u.id) ?? CREW_SIZE;", "zamiana": "const size = tessenHuntCrew(ctx.state.domain.flags, u.id) ?? 3;" },
+    { "nazwa": "FULL_CREW w dół (1)", "plik": "packages/sim/src/world/tessen-squad.ts",
+      "tekst": "const FULL_CREW = 2;", "zamiana": "const FULL_CREW = 1;" },
+    { "nazwa": "FULL_CREW w górę (3)", "plik": "packages/sim/src/world/tessen-squad.ts",
+      "tekst": "const FULL_CREW = 2;", "zamiana": "const FULL_CREW = 3;" },
+    { "nazwa": "liczba w fladze także dla pełnej załogi (<=)", "plik": "packages/sim/src/world/tessen-squad.ts",
+      "tekst": "crew < FULL_CREW ?", "zamiana": "crew <= FULL_CREW ?" },
+    { "nazwa": "flaga bez liczby czytana jako NaN", "plik": "packages/sim/src/world/tessen-squad.ts",
+      "tekst": "crew: crew === undefined ? null : Number(crew)", "zamiana": "crew: Number(crew)" },
+    { "nazwa": "dropCars zdejmuje tylko flagę bez liczby (stan 6b2)", "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "for (const f of tessenHuntCarFlags(flags, id)) lowerFlag(ctx, f);", "zamiana": "lowerFlag(ctx, tessenHuntCarFlag(id));" },
+    { "nazwa": "sendCars podnosi flagę bez liczby", "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "raiseFlag(ctx, tessenHuntCarFlag(id, crew));", "zamiana": "raiseFlag(ctx, tessenHuntCarFlag(id));" }
+  ]
+}

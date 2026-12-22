@@ -1,27 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SELECT_DEFAULTS, selectRelated } from "../src/select.ts";
-
-const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-
-/** A throwaway checkout with `files` tracked, for `fn`. */
-const withCheckout = (files: Record<string, string>, fn: (dir: string) => void): void => {
-  const dir = mkdtempSync(join(tmpdir(), "test-related-"));
-  try {
-    for (const [f, text] of Object.entries(files)) {
-      mkdirSync(dirname(join(dir, f)), { recursive: true });
-      writeFileSync(join(dir, f), text);
-    }
-    execFileSync("git", ["init", "-q"], { cwd: dir });
-    execFileSync("git", ["add", "."], { cwd: dir });
-    fn(dir);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-};
+import { root, withCheckout } from "./checkout.ts";
 
 describe("the tests near a change in this checkout (test:related)", () => {
   // G-1532: the golden tests import the simulation through its index, a hub the walk stops at, so a
@@ -261,5 +243,16 @@ describe("the misses of 20.12 in this checkout (test:related, G-1854)", () => {
   // ADR-0110 3a (#1977) moved the crews of Kaito's sites; m1-loop takes CONTRACT_SITE_SPAWNS from @seki/sim.
   it("runs the app's loop for a change to the contracts' sites", () => {
     expect(selectRelated(root, ["packages/sim/src/content/contract-plans.ts", "packages/sim/src/content/district-m0.ts"]).chosen).toContain("packages/app/test/m1-loop.test.ts");
+  });
+});
+
+describe("the miss of 20.12 by the map's data (test:related, G-1862)", () => {
+  // ADR-0094 E5 (#1984) changed the furniture of eight tiles and the index; the table of the barriers'
+  // cuts of baked-terrain went stale and failed only in CI: the test reaches the tiles' modules past hubs.
+  it("runs the baked tables' test for the change of the tiles' furniture, past the limit", () => {
+    const furniture = ["-1_0", "-2_-1", "0_-1", "0_0", "1_0", "2_0", "2_1", "3_1"].map((t) => `packages/app/public/map/${t}.props.json`);
+    const change = [...furniture, "packages/app/public/map/index.json", "tools/osm-import/src/props-zones.ts", "tools/osm-import/src/props-gen.ts"];
+    expect(selectRelated(root, change).chosen).toContain("packages/sim/test/baked-terrain.test.ts");
+    expect(selectRelated(root, ["packages/app/public/map/0_0.props.json"], { depth: 3, hub: 20, max: 0 }).chosen).toContain("packages/sim/test/baked-terrain.test.ts");
   });
 });

@@ -3061,13 +3061,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: rzuty 459,25 a4 100 wrap i 444,25 a4 70 forward (sonda r2 G-1223): spadek najwyżej 0,5 m na próbkę toru, bez odcinka toru w bryle
 
-### G-1261 Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego: scalanie bierze raport blob z pierwszej próby
-- Ważność: S3 · Zasięg: .github/workflows/ci.yml, zadanie checks (download-artifact pattern blob-*), run 48955701828 #1646
-- Opis: Unit tests (4) padło na czasie w próbie 1 (vehicle-high-centred 20,5/21,2 s), ponowienie nieudanych zadań przeszło (10,4/9,8 s, 337 plików zielonych), a zadanie Typecheck, lint, architecture, unit tests po ponowieniu znów pokazało 2 porażki z tego samego pliku (Per blob 961 s, jak w próbie 1). Jedyne dozwolone ponowienie nie może więc zazielenić PR-u; potrzebny nowy commit.
-- Status: w PR #1976 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone
-- Pakiet właściciela: infra
-- Test przyjęcia: ponowienie nieudanej części w CI daje zadanie zbiorcze zgodne z wynikiem ponowionej części (np. nazwa artefaktu z run_attempt albo overwrite)
-
 ### G-1264 Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - Ważność: S4 · Zasięg: 247 odciętych obszarów siatki marszu, 26 o powierzchni co najmniej 400 m²
 - Opis: Kurator k1657 (12.12): poza dwoma głównymi obszarami (zachód x −200..1122 i Nabrzeże x 2300..2700) siatka marszu ma odcięte obszary, np. pas zachodniego Nabrzeża x 2300..2384, z 60..262 (10 300 m²), podwórza (727; −8) 2896 m² i (291; −233) 2004 m². GPS nie wyznaczy do nich trasy pieszo. Do audytu bram i dróg. Propozycja kontroli skanu walk-pocket: obszar co najmniej 400 m² poza dwoma głównymi, klucz komórka środka, baza 24. Lista: scratchpad topo-k1657-comps.out (poza repo).
@@ -3797,20 +3790,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
 - ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
 
-### G-1400 Daleki tłum: idący nosiciel carry_* gubi ładunek
-- Ważność: S3 · Zasięg: NPC z czynnością carry_* w dalekim tłumie
-- Opis: crowd-pose.ts:36 woła stepBlend(..., speed > MOVING) bez wyjątku dla carry, więc idący nosiciel w dalekim tłumie macha rękami bez ładunku, a torba pojawia się nagle po wejściu w bliski obraz. Do zrobienia przed ADR-0128 e2. Weryfikator e1, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine)
-- Test przyjęcia: idący nosiciel w dalekim tłumie ma pozę noszenia
-
-### G-1401 holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
-- Ważność: S4 · Zasięg: wydajność, wielu nosicieli
-- Opis: CharacterActivities.holdLoad robi 3x computeWorldMatrix(true) oraz clone i invert co klatkę także dla rekwizytów poza PROP_DRAW_DISTANCE (brak warunku near). Zmierzyć przy ADR-0128 e2. Weryfikator e1, 17.12.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: Rendering / NPR (engine)
-- Test przyjęcia: holdLoad pomija rekwizyty poza zasięgiem rysowania
-
 ### G-1402 test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - Ważność: S4 · Zasięg: bramki, test:related
 - Opis: Zmiana ActivityId w core nie wciągnęła engine/test/activities, model-figure-ume ani sim/test/routines (iterują po ACTIVITY_IDS). Weryfikator ADR-0128 e1 puścił je ręcznie, 17.12.
@@ -4484,16 +4463,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: holdsFire rozpoznaje cywila po braku broni, nie po frakcji. NPC z frakcją fixers albo clinic i ze składnikiem combatant (jeśli tacy są w scenach) nie wstrzymują ognia Tessenu. Do sprawdzenia, czy tacy NPC istnieją. Zgłoszenie autora poprawki G-1530/G-1531.
 - Status: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
-
-### G-1587 Dom w budowie w1248893204 (Niecała) z LoD1 etapu budowy: wierzch 6,5-15 m za nisko
-- Ważność: S3 · Zasięg: Niecała, niecala-0-2 (-152; 653); klasa: building=construction ze źródłem LoD1
-- Opis: LoD1 2024 (7 m) zmierzył etap budowy. NMPT pokazuje gotową bryłę w dwóch uskokach (pn. y 5,5..6,4, pd. y -2,5), OSM/BDOT building:levels=4. W grze wierzch y -9,0. Klucz height-under-nmpt niecala-0-2 -152,653 w bazie skanu (#1843) do poprawy. Naprawa: building=construction z building:levels spod LoD1 (lod1Exempt) albo wpis SURFACE_TOPS; kontrola skanu: construction ze źródłem lod1 i NMPT p50 ponad wierzch + 6 m. Kurator #1843, 18.12.
-- Status: w naprawie (gotowe na gałęzi worktree-agent-aa9bf5211a48cb6ad a4e6a613, kurator PRZYJĘTE Z UWAGAMI 19.12; czeka na PR przy < 8 otwartych; przy scalaniu T-425 tylko wiersz z gałęzi G-1587); wcześniej: w naprawie (gotowe na gałęzi worktree-agent-aa9bf5211a48cb6ad 15390f6c; kurator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1587-gates); wcześniej: potwierdzone
-- Pakiet właściciela: tools/osm-import
-- Klucze skanu: height-under-nmpt niecala-0-2 -152,653
-- Wiersz topografii: T-425.
-- Naprawa 19.12: built-sites.ts uznawał budowę z LoD1 za gotowy budynek; teraz budowa traci LoD1, gdy kondygnacje mapy nie mieszczą się pod LoD1 (levels × 2,6 m). w1248893204 10,1 → 19,7 m (4 kondygnacje), zmienia się 1 budynek w mieście. Nowa kontrola skanu site-under-nmpt; bazy -3 klucze. Dowód, mutacje 7/7, bramki ok (test:related po powtórce).
-- Kurator: zmienia się tylko w1248893204, skan 7908 → 7905. Bryła jednym pudłem 19,7 m; NMPT ma trzy poziomy dachu (pn. 2/3 y ok. 6, pas z 643-655 ok. -1, skrzydło pd. ok. -2,6): pn. 5,6 m pod NMPT, pd. 2-3 m nad, poniżej progu 6 m. OSM bez building:part — reszta celowa w T-425.
 
 ### G-1588 Radiowozy nie strzelają w pościgu przy 12 m/s
 - Ważność: S3 · Zasięg: pościg policji W-3, auto graczki szybciej niż ok. 10 m/s
@@ -5309,12 +5278,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
-### G-1778 Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
-- Ważność: S4 · Zasięg: lokalny
-- Opis: rowPlace/lineUp (police-row.ts, police-call-system.ts): lista units to radiowozy w arrive, dismount, engage, remount z dowolnego wezwania. Radiowóz innego wezwania zaparkowany w oknie rzędu do LINE_SIDE od linii drogi przesuwa miejsce postoju; w pasie 4,5–5,5 m od linii łapie się też radiowóz z poprzecznej ulicy. Dotyczy main (okno 33 m). Znalazł weryfikator G-1776 r2.
-- Status: w naprawie (20.12, PRZYJĘTE na fix/g1778-rzad-wezwania 40912aa2; PR przy < 5); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: sim
-
 ### G-1779 Tylny kierunkowskaz Kozła GT na wysokości reflektora, niżej niż tylne światła
 - Ważność: S4 · Zasięg: lokalny
 - Opis: ADR-0134 E3: tylna lampa kierunkowskazu stoi w narożniku tyłu na wysokości reflektora z headlampsOf; na Koźle GT tylne światła (rola taillight) są wyżej. Poprawka: wysokość z środków roli taillight albo rola indicator w wypieku po scaleniu #1923. Zgłosił autor etapu 3.
@@ -5500,25 +5463,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-1826 Złoty hash nie obejmuje zderzeń aut z fizyką ani PIT
-- Ważność: S3 · Zasięg: determinizm
-- Opis: determinism.test nie ma aut na podłodze, więc collideCars (car-pair.ts) i PIT (police-pit.ts) nie wpływają na złoty hash; regresja determinizmu w tych ścieżkach przejdzie niezauważona. Znalezisko weryfikatora PIT (ADR-0116 6e, 20.12).
-- Status: w PR #1975 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Dotyczy kodu z PR #1952 (ADR-0116 6e).
-
-### G-1828 Fazy PIT liczone bez worldTimeScale
-- Ważność: S4 · Zasięg: PIT
-- Opis: police-pit.ts liczy fazy (0,6 s skrętu, 20 s odstępu) jako tick razy dt bez worldTimeScale; w zwolnionym czasie fazy trwają inaczej niż reszta świata. Znalezisko weryfikatora PIT (20.12).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1829 Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
-- Ważność: S4 · Zasięg: zderzenia aut z fizyką
-- Opis: collideCars (sim/world/vehicle/car-pair.ts) rozwiązuje pary po kolei; przy aucie graczki stojącym w łańcuchu P→ona→Q zderzenie z Q przychodzi krok później zależnie od kolejności id. Słyszalne raz, bez zgubionych zdarzeń (sonda weryfikatora PIT, 24 układy). Znalezisko weryfikatora ADR-0116 6e (20.12).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1833 Cztery trójkąty nosa radiowozu w zakresie szkła
 - Ważność: S4 · Zasięg: radiowóz, zbliżenie veh-*-hi, ADR-0131
 - Opis: Radiowóz ma w zakresie glass 4 trójkąty o łącznej powierzchni 14 cm² na nosie (z 2,25 m, y 1,18 m, krawędź UV regionu tylnej szyby, city_vehicle_hover_table.REGIONS) z odcieniem 0,25; po etapie 3b staną się przezroczyste. Znalezisko weryfikatora ADR-0131 3a (20.12).
@@ -5531,60 +5475,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
 
-### G-1837 Załoga blokady schodzi ok. 18 m z jezdni i nie wraca przy remount
-- Ważność: S3 · Zasięg: pościg Tessen, blokada (ADR-0116 6g)
-- Opis: Autor 6g (20.12): przy blokadzie poziomu 3 załoga po wysiadaniu odchodzi ok. 18 m w bok (AI strażnika); przy remount nie wraca, więc radiowóz czeka CREW_WAIT 30 s. Obszar AI/NPC.
-- Status: potwierdzone: poprawka PRZYJĘTA przez weryfikatora (20.12, HEAD 1829b198, dowód 13/13, mutacje 6/6), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim/src/systems/ai
-- Zastrzeżenie weryfikatora: po GIVE_UP przy remount w zwykłym wezwaniu 5b załoga wraca od razu do drzwi zamiast szukać jeszcze 6 s; zgodne z celem, bez pomiaru.
-
-### G-1838 Radiowóz po PIT-cie stoi w fazie wait na pasie przeciwnym, auto z naprzeciwka w niego wjeżdża
-- Ważność: S3 · Zasięg: pościg Tessen, PIT (ADR-0116 6e/6f)
-- Opis: Weryfikacja 6f r2 (20.12): Lubartowska, sedan bez hamowania D 150 m, 9 m/s uderza 6,7 s po PIT-cie w radiowóz stojący na pasie przeciwnym (faza wait z 6e). Sondy: scratchpad v-pit6f2-*.
-- Status: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
-
 ### G-1839 Radiowóz staje przy aucie mijającym go z naprzeciwka i gubi graczkę
 - Ważność: S3 · Zasięg: pościg Tessen, poziomy 2 i 3
 - Opis: Weryfikacja 6f r2 (20.12): po minięciu auta z naprzeciwka radiowóz staje (0 m/s), potem jedzie 11,1 m/s wobec jej 12,8 m/s i ją gubi (D 150, 8 m/s; także poziom 2). Sondy: v-pit6f2-trace3/4.txt.
-- Status: zgłoszone (20.12)
+- Status: później: nie odtwarza się jako błąd gry (20.12, fixer): radiowóz staje przez gapAhead przed sedanem sondy 2,2–2,7 m od linii (próg 2,47 m), sedan zjeżdża z pasa (G-1858); do zamknięcia razem z G-1858; wcześniej: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
-
-### G-1841 Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
-- Ważność: S4 · Zasięg: auto graczki po włamaniu
-- Opis: ADR-0134 E4 (e4b-raport): po seatInNearestCar ownLamps.reversing jest true, zanim graczka naciśnie klawisz, więc świeci światło cofania na postoju. Przyczyna w sim niesprawdzona (bieg R przy wsiadaniu).
-- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim, packages/engine
-
-### G-1842 Kierunkowskaz auta graczki gaśnie w połowie zmiany pasa przy prędkości do 20 km/h
-- Ważność: S4 · Zasięg: auto graczki, wolna jazda
-- Opis: Weryfikacja ADR-0134 E4 (v-e4b): przy ≤20 km/h zmiana pasa klawiaturą na 3,5–4,5 m obraca kurs o 37–45°, ponad CANCEL_TURN 0,6 rad, i gasi kierunkowskaz w połowie manewru (15 km/h, tap 0,8 s: 2,9 m, 39°).
-- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/engine
-
-### G-1843 Prawy kierunkowskaz na zjazd z ronda nie gaśnie po zjeździe, po pełnym okrążeniu gaśnie od razu
-- Ważność: S4 · Zasięg: auto graczki na rondzie
-- Opis: Weryfikacja ADR-0134 E4 (v-e4b): prawy włączony w trakcie krążenia w lewo nie gaśnie po zjeździe (bilans kursu), a po ponad 326° krążenia z prawym zawinięcie kursu uzbraja i gasi go od razu.
-- Status: w naprawie (20.12); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/engine
-
-### G-1844 Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi statystykami
-- Ważność: S4 · Zasięg: gangerzy z pustym magazynkiem, poziomy elitarne
-- Opis: Weryfikacja ADR-0125 4a (v-0125-4a.md): NPC_FISTS nie przechodzi przez enemy-grade, więc elitarny ganger z pustym magazynkiem bije pięściami o bazowych statystykach (obrażenia, tempo), choć jego broń palna ma statystyki poziomu.
-- Status: w PR #1974 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12, ADR-0125 4b); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
-
-### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
-- Ważność: S4 · Zasięg: ruch, lądowanie i pojawianie się aut
-- Opis: Weryfikacja ADR-0133 P2a (v-0133-p2a): mayLand i pojawianie się obok (traffic-system.ts:622, :641) liczą odstęp bez v·T, więc nowe auto staje w odstępie krótszym niż wymaga Gipps i ostro hamuje. Najazdu nie widziano. Do P2b.
-- Status: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
-
-### G-1850 lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
-- Ważność: S4 · Zasięg: ruch, auto przed graczką na pasie
-- Opis: Weryfikacja ADR-0133 P2a: zasięg far = reach + v·T dłużej ustawia beside przy graczce przed autem, więc auto później wraca na środek pasa. Do P2b.
-- Status: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
-- Pakiet właściciela: packages/sim
+- Poboczne fixera: 11,1 m/s, przy których radiowóz gubi graczkę jadącą 12,8 m/s, nie zależy od auta z naprzeciwka: limit 8 m/s pasa × SIREN_SPEED 1,4 (ADR-0116 §4); to decyzja projektowa, do pokazania użytkownikowi.
+- Fixer G-1858 (21.12): poziom 3, ona i sedan 9 m/s, 140 m: radiowóz wyjechany 3,1 m na przeciwny pas hamuje do 0 m/s po 4,75 s przy sedanie 64 m przed nim, potem wraca 2,4 m na prawo od jej linii, nie gubi jej (19 m za nią); poziom 2: min. 8,25 m/s przy niej 9 m/s, 10,6 m/s przy 13 m/s (SIREN_SPEED). Kod policji, decyzja projektowa nadal otwarta
 
 ### G-1851 Skrytka Hebi przy blokadzie i celu z cechą paranoid nie ma okna drogi cichej
 - Ważność: S4 · Zasięg: zlecenie skrytki Hebi, blokada, cecha paranoid
@@ -5604,13 +5501,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: tools
 
-### G-1854 test:related nie wybiera tile-ids-save przy zmianie SAVE_SCHEMA_VERSION
-- Ważność: S3 · Zasięg: bramki lokalne, zapis
-- Opis: Przy podniesieniu SAVE_SCHEMA_VERSION (ADR-0125 4b1, v69) test:related nie uruchomił packages/sim/test/tile-ids-save.test.ts, który wymaga bieżącej wersji w fiksturach saves-before-tile-ids; błąd wyszedł dopiero w CI #1974. Ta sama klasa co G-1312, G-1346. Znalezisko autora 4b1 (20.12).
-- Status: zgłoszone (20.12)
-- Pakiet właściciela: tools
-- Ta sama klasa: ADR-0110 3a (#1977) psuje packages/app/test/m1-loop.test.ts, a test:related autora i weryfikatora go nie wybrał; wyszło w CI (20.12).
-
 ### G-1855 Ziarna 1, 3 i 7 dają ten sam przebieg sceny blokady
 - Ważność: S4 · Zasięg: testy sim, police-block-crew
 - Opis: W blockScene (packages/sim/test/police-block-crew.test.ts) ziarna 1, 3 i 7 dają bit w bit ten sam przebieg, więc mediana z ziaren niczego nie uśrednia. Znalezisko weryfikatora G-1837 (20.12).
@@ -5628,6 +5518,82 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: traffic-system.ts:742–747: objazd auta graczki poza rampami nie sprawdza onRoad ani ruchu z przeciwka (objazd wraku sprawdza oba). Od ADR-0133 P2b1 (PASS_ROOM 1 m) bok auta wychodzi poza jezdnię częściej: z lewej 7,9% punktów pasów zamiast 5,8%, z prawej 44% zamiast 37% (sonda statyczna weryfikatora, 4086 punktów). Do P2b2.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
+
+### G-1859 Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sygnału
+- Ważność: S4 · Zasięg: auto graczki, kierunkowskazy (ADR-0134)
+- Opis: Weryfikacja G-1841..43 (20.12): przy długim łuku w stronę sygnału z kołami poniżej 0,04 rad sygnał gaśnie po 34° łuku, jeszcze w trakcie. Tak samo przed zmianą (nie regres).
+- Status: zgłoszone (20.12)
+- Pakiet właściciela: engine
+
+### G-1860 Kierunkowskaz gaśnie przy łuku i zmianie pasa w tę samą stronę albo dwóch zmianach pasa z rzędu
+- Ważność: S4 · Zasięg: auto graczki, kierunkowskazy (ADR-0134)
+- Opis: Weryfikacja G-1842 r2 (21.12): łuk w stronę sygnału (10..55°), potem zmiana pasa w tę samą stronę przy 15..20 km/h gasi sygnał w 8 z 16 przypadków (na main 14 z 16, nie regres); dwie zmiany pasa z rzędu (25 km/h, tap 0,9 s, przerwa 0,7 s, 9,6 m w bok) gaszą w 1 z 27.
+- Status: zgłoszone (21.12)
+- Pakiet właściciela: engine
+
+### G-1861 Kosz na Krakowskim (−66,4; 61) przesunięty o 3 m wzdłuż ścieżki na rabatę (ADR-0094 E5)
+- Ważność: S4 · Zasięg: jeden mebel
+- Opis: Ruch ZoneRule z E5 wziął kierunek od ściany kiosku zamiast w poprzek ścieżki; kosz stoi na ciemnym podłużnym pasie ortofoto (rabata albo donica). Kurator 0094 E5 (k-0094-e5.md, wiersz T). Kontrola skanu do rozważenia: prop-move-along-way (ruch pod kątem < 45° do osi drogi lub ścieżki), baza 1.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim (props, osm-import)
+- ADR-0094 E5 w PR #1984
+
+### G-1863 Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
+- Ważność: S3 · Zasięg: radiowozy z fizyką, zwolniony czas (skaner)
+- Opis: driveCar w packages/sim/src/systems/vehicle-system.ts używa ctx.dt bez worldTimeScale; reszta świata zwalnia. Po poprawce G-1828 faza skrętu PIT trwa w czasie świata tyle co zwykle, więc przy skanerze (skala 0,6) to 1,2 s fizyki auta. Znalezisko fixera G-1828/29 (21.12).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Weryfikator: 60 kroków po 1/60 s to 1,0 s fizyki, nie 1,2 s
+
+### G-1865 E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy podgląd
+- Ważność: S4 · Zasięg: lokalne e2e agentów równolegle
+- Opis: playwright config: domyślny port 4173 z reuseExistingServer; dwa worktree z lokalnym e2e naraz mogą testować cudzy build. Fixer G-1864 mierzył na 4864. Do rozważenia port z worktree albo bez reuse poza CI.
+- Status: zgłoszone
+- Pakiet właściciela: e2e (QA), Infra
+
+### G-1866 Spód Datsuna i radiowozu ma dziury: promienie z dołu przechodzą na wylot
+- Ważność: S3 · Zasięg: auta Datsun i radiowóz, widok z dołu, auto na boku lub dachu
+- Opis: Sonda underRays autora ADR-0131 3b r3: Datsun 258, radiowóz 854 promieni na wylot przez spód; stan sprzed 3b (Porsche po 3b: 0). Naprawa jak w 3b dla Porsche (oczy pod autem, podszycia).
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (vehicles), tools/city_vehicle_*
+- 21.12 weryfikator 0131 3b r3 potwierdza: przestrzały spodu Datsuna i radiowozu sprzed 3b
+
+### G-1867 Porsche: odłamek ciemnej listwy na oparciu fotela widoczny przez szybę z boku
+- Ważność: S4 · Zasięg: jedno auto (Porsche), widok wnetrze-bok
+- Opis: Po ADR-0131 3b (PR #1991) podszycie ciemnej listwy (trójkąty 3910 i 3919, własny teksel listwy) daje odłamek na oparciu, widoczny tylko z kamery testowej wnetrze-bok; z ulicy (bok, drzwi) niewidoczny, widoku z fotela w grze jeszcze nie ma. Poprawka wymaga decyzji o barwie wnętrza listwy. Zrzut: scratchpad/v-0131r3-seat.png
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1868 Radiowóz obławy z jednym policjantem: strzelec z okna strzela, choć w aucie jest sam kierowca
+- Ważność: S3 · Zasięg: pościg heat z radiowozem obławy W-3 z jednoosobową załogą
+- Opis: Po ADR-0116 6h (załogi 2 i 1) radiowóz obławy z 1 osobą, który wejdzie w pościg heat, dostaje window-gunner, choć w środku siedzi tylko kierowca. Zgłosił autor 6h.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- 21.12 weryfikator 6h: warunki heat ≥ 2, auto drugie według id, graczka za kierownicą i strzelała; wprowadzone w 6h (PR #1993); waga według weryfikatora S4
+
+### G-1869 Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
+- Ważność: S3 · Zasięg: obława W-3, graczka w aucie
+- Opis: Gdy graczka jest za kierownicą, a heat nie ma, załoga radiowozu obławy wysiada i idzie tropem, a graczka odjeżdża. Pościg autem obławy (np. heat 1 przy wzroku, jak przy patrolu) wymaga decyzji użytkownika. Zgłosił autor ADR-0116 6h.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1870 e2e touch.spec.ts:24 czasem wisi 180 s na stuknięciu opcji dialogu (shard 3)
+- Ważność: S3 · Zasięg: CI e2e, shard 3, niedeterministyczne
+- Opis: 21.12 na #1987 i #1988 touch.spec.ts:24 przekroczył 180 s: tap opcji dialogu (linia 85) 'performing tap action' bez końca. Po jednym ponowieniu oba zielone; main eac698cc, f0535968 e2e zielone. Przyczyna nieznana (element poza ekranem, przewijanie albo zasłonięcie podczas animacji kwestii?). Uwaga: #1992 (ADR-0124 E3) zmienia tempo kwestii w dialogu.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1871 test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/sim/lublin)
+- Ważność: S3 · Zasięg: bramki autora, tools/test-related
+- Opis: Zmiana chunks.json nie wybiera skyline-landmarks.test.ts, bo import przez podścieżkę eksportu pakietu (@seki/sim/lublin) nie jest rozwiązywany. Znalazł autor G-1862 (#1994). Pokrewne: wskazówka map:bake pojawia się też przy zmianie leg-clips/body-clips.generated.ts (nadmiar bezpieczny, S4).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1872 file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział testów na shardy
+- Ważność: S3 · Zasięg: CI, podział testów na shardy
+- Opis: Według file-times.json baked-terrain.test.ts trwa w CI 32 ms, lokalnie 26 s. Albo pomiar w CI jest błędny (np. test pominięty albo czas modułu zamiast testów), albo test w CI nie robi tego co lokalnie; w obu przypadkach zaburza wyważenie shardów. Znalazł autor G-1862.
+- Status: zgłoszone
+- Pakiet właściciela: tools
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
