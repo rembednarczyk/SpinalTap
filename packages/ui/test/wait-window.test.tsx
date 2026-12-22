@@ -124,6 +124,41 @@ describe("the wait window", () => {
     expect(i.closeWait).toHaveBeenCalledTimes(1);
   });
 
+  /** A click as the browser makes it: the press focuses the button unless the window keeps the focus. */
+  const click = (name: string, release = true) => {
+    const button = screen.getByRole("button", { name });
+    if (fireEvent.mouseDown(button)) button.focus();
+    if (release) fireEvent.click(button);
+  };
+
+  it("Enter after clicks on + waits the hours chosen, and Tab to + and Enter adds one (G-1956)", () => {
+    const { i } = mount({ wait: { clockSeconds: LATE } });
+    for (let n = 0; n < 3; n++) click("One hour more");
+    expect(slider().value).toBe("4");
+    key("Enter");
+    expect(slider().value).toBe("4");
+    expect(i.waitHours).toHaveBeenCalledTimes(1);
+    expect(i.waitHours).toHaveBeenLastCalledWith(4);
+    click("One hour less");
+    key("Enter");
+    expect(i.waitHours).toHaveBeenLastCalledWith(3);
+    // The focus of the keyboard: the button it stands on is what Enter presses.
+    screen.getByRole("button", { name: "One hour more" }).focus();
+    key("Enter");
+    expect(slider().value).toBe("4");
+    expect(i.waitHours).toHaveBeenCalledTimes(2);
+  });
+
+  it("a press let go off Cancel does not make Enter cancel, and the slider still takes the mouse (G-1956)", () => {
+    const { i } = mount({ wait: { clockSeconds: LATE } });
+    click("Cancel", false);
+    key("Enter");
+    expect(i.closeWait).not.toHaveBeenCalled();
+    expect(i.waitHours).toHaveBeenCalledTimes(1);
+    // Its drag is the browser's default action.
+    expect(fireEvent.mouseDown(slider())).toBe(true);
+  });
+
   it("the pad's A on Cancel cancels: an Enter sent to the window, with no default action (G-1956)", () => {
     const { i } = mount({ wait: { clockSeconds: LATE } });
     screen.getByRole("button", { name: "Cancel" }).focus();

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useState } from "react";
 import { useT } from "../i18n/use-t";
 import type { WaitIntents } from "../intents";
 import type { WaitVm } from "../store/wait-vm";
@@ -55,12 +55,20 @@ const useWindowKeys = (open: boolean, hours: number, setHours: (h: number) => vo
   }, [open, hours, setHours, intents]);
 };
 
+/**
+ * A click or a tap presses its button and leaves the focus where it was: with "+" focused by the mouse,
+ * Enter would add an hour instead of waiting (G-1956). Only the keyboard and the pad choose what Enter presses.
+ */
+const keepFocus = (e: MouseEvent<HTMLElement>): void => {
+  if ((e.target as Element).closest("button")) e.preventDefault();
+};
+
 const WaitWindow = ({ wait, hours, setHours, intents }: { wait: WaitVm; hours: number; setHours: (h: number) => void; intents: WaitIntents }) => {
   const t = useT();
   const now = clockAt(wait.clockSeconds);
   const end = waitEnd(wait.clockSeconds, hours);
   return (
-    <div className="screen screen--wait" data-own-keys data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading">
+    <div className="screen screen--wait" data-own-keys data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading" onMouseDown={keepFocus}>
       <div className="wait">
         <h2 id="wait-heading" className="wait__heading">
           {t("wait.heading")}
