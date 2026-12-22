@@ -2802,6 +2802,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
+- 22.12: ta sama luka w potrąceniu przez cudze auto, G-1964; wspólna naprawa przy dealDamage (H3, docs/plany/god-object-hunt-22-12.md).
 
 ### G-1173 Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
 - Ważność: S4 · Zasięg: packages/engine/test/vehicle-door-probes.ts (doorFaults), test vehicle-look-models
@@ -6103,6 +6104,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: CameraRig nie jest zerowany przez clear() renderera: po wczytaniu ruch kamery przeładowania trwa jeszcze do 2,9 s, zostają też odrzut i drgania. Ta sama klasa co G-1875 i G-1898. Znalezione przy ich naprawie (sonda autora).
 - Status: zgłoszone
 - Pakiet właściciela: engine
+
+### G-1964 Cel trafiony przez Seki, a dobity przez cudze auto, liczy się jako jej zabójstwo
+- Ważność: S3 · Zasięg: ranny przechodzień albo wróg potrącony śmiertelnie przez ruch lub radiowóz
+- Opis: kill() i blow() w packages/sim/src/world/vehicle/strike.ts:176-204 ustawiają lastHitBy tylko, gdy prowadzi Seki, a nikt go nie czyści. Po cudzym potrąceniu zostaje sprawca wcześniejszego trafienia, więc death-system.ts:165 zapisuje jej morderstwo, XP, reputację i styl walki. Ta sama klasa co G-1172 (wybuch). Ślad w kodzie potwierdzony przez orkiestratora, bez sondy. Naprawa razem z G-1172. Źródło: docs/plany/god-object-hunt-22-12.md (H3).
+- Status: zgłoszone
+- Pakiet właściciela: sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
