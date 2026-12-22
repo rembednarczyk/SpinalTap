@@ -67,3 +67,10 @@ export const safeSpeed = (gap: number, lead: number, s0: number, brake: number, 
  * G-1849: read off the braking way alone, it came on within its reaction's way and braked at once).
  */
 export const stopWay = (v: number, brake: number, reaction: number = CIVIL_REACTION): number => v * reaction + (v * v) / (2 * brake);
+
+/**
+ * How far before a turn round a vehicle at `v` m/s starts slowing to `turn` m/s, braking at `brake` m/s²:
+ * (v² − turn²)/(2b), never short of `least` (m). A car fleeing a shot at 1.7 times its pace (up to 18 m/s)
+ * took a turn round at 8-9 m/s from the fixed 12 m (audit R6, ADR-0133 P2b2); up to the town limit `least` decides.
+ */
+export const turnBrakeWay = (v: number, turn: number, brake: number, least: number): number => Math.max(least, (v * v - turn * turn) / (2 * brake));

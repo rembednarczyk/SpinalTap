@@ -7,7 +7,7 @@ import { bodiesMeet, bodySpan, cannotStop, goesFirst } from "./traffic-bodies";
 import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import { giveWayToSirens } from "./traffic-siren";
-import { creepBy, hurryCap, safeSpeed, stopWay } from "./traffic-headway";
+import { creepBy, hurryCap, safeSpeed, stopWay, turnBrakeWay } from "./traffic-headway";
 import { apart, clearOfAll, waysMeet } from "./traffic-ways";
 import { CIVIL, driverOf, reactionOf } from "../world/driver-profile";
 import { nextBend, trafficSignal } from "./traffic-signal";
@@ -35,7 +35,7 @@ const LOOK_STEPS = 10;
 const BRAKE = 6;
 const ACCEL = 2.5;
 const GAIN = 0.5;
-/** A vehicle slows to `TURN_SPEED` this far before a turn round (m): enough to brake from a main road's speed (art. 19 ust. 1 PoRD). */
+/** A vehicle slows to `TURN_SPEED` at least this far before a turn round (m), from over 15 m/s further, at its braking (`turnBrakeWay`, art. 19 ust. 1 PoRD). */
 const TURN_BRAKE = 12;
 /** Most a vehicle drives over its lane's speed to catch up with its timetable, and never over its lane's limit (art. 20 PoRD, `hurryCap`). */
 const HURRY = 1.3;
@@ -343,7 +343,6 @@ export const lookAhead = (ctx: SimContext, self: Vehicle, live: ReadonlyMap<Enti
       out.player = b.player ? lat : null;
     }
   }
-  // Its way ahead, far enough for both the vehicles on it and the crossings.
   // Its way ahead, far enough for both the vehicles on it and the crossings, read once if needed.
   let way: { x: number; z: number }[] | null = null;
   const mine = () => (way ??= wayAhead(self, Math.max(far + 8, CROSS_LOOK)));
@@ -690,7 +689,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   if (lag < -RESYNC) lag += lane.length;
   if (!wreck && !st.guest && !following(st) && Math.abs(tt.s - st.s) < ON_TIME) [st.s, lag] = [tt.s, 0];
   // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
-  const turning = () => lane.turns?.some(([a, b]) => st.s > a - TURN_BRAKE && st.s < b) === true;
+  const before = turnBrakeWay(st.v, TURN_SPEED, BRAKE * 1.5, TURN_BRAKE);
+  const turning = () => lane.turns?.some(([a, b]) => st.s > a - before && st.s < b) === true;
   const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
   if (back && !wreck && mayLand(ctx, live, v, player, back, Math.min(st.v, tt.v))) {
     st.s = tt.s;

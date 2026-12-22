@@ -427,6 +427,41 @@
       "tekst": "  // A turn round is driven at `TURN_SPEED`, fleeing too: its way is laid out for that speed.\n  if (turning()) want = Math.min(want, TURN_SPEED);\n",
       "zamiana": "",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "droga przed zawrotką: hamowanie ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "BRAKE * 1.5, TURN_BRAKE)",
+      "zamiana": "BRAKE * 0.75, TURN_BRAKE)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "droga przed zawrotką: hamowanie ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "BRAKE * 1.5, TURN_BRAKE)",
+      "zamiana": "BRAKE * 4.5, TURN_BRAKE)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "droga przed zawrotką stała 12 m (R6 przed r4)",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "Math.max(least, (v * v - turn * turn) / (2 * brake))",
+      "zamiana": "least",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_BRAKE ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const TURN_BRAKE = 12;",
+      "zamiana": "const TURN_BRAKE = 6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_BRAKE ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const TURN_BRAKE = 12;",
+      "zamiana": "const TURN_BRAKE = 36;",
+      "oczekiwanie": "pada"
     }
   ]
 }
