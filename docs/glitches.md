@@ -6008,6 +6008,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR (#2033); wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/ui, packages/sim, packages/narrative
 
+### G-2023 Pieniądze i lekarz od wszczepów noszą słowa z Cyberpunka (eddies, €$, ripperdoc)
+- Ważność: S3 · Zasięg: globalny
+- Opis: Teksty w i18n, dialogi, HUD, sklepy, metro i skaner mówią eddies i €$, a polskie raz eddies, raz kredyty. Decyzja użytkownika 22.12: złote (zł) i felczer (ang. sawbones). Klucze w kodzie i zapisy zostają.
+- Status: w naprawie
+- Pakiet właściciela: packages/ui, packages/narrative, packages/app
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
