@@ -137,6 +137,12 @@ describe("the game's cast (ADR-0076)", () => {
     expect(GAME.ripperdoc).toEqual(GAME.cast!.mori);
   });
 
+  it("gives Kaito grey hair and Koji dark brown, on every entry that shows them (ADR-0132 E0)", () => {
+    expect([GAME.cast!.kaito!.dress?.hair, GAME.fixer!.dress?.hair, GAME.cast!.koji!.dress?.hair]).toEqual(["#6e6a66", "#6e6a66", "#2b211c"]);
+    // Nobody else on his file took Kaito's grey.
+    expect(Object.entries(GAME.cast!).filter(([, e]) => e.dress?.hair === "#6e6a66").map(([k]) => k)).toEqual(["kaito"]);
+  });
+
   it("names the hair of the street's men by hand, not by the seed, and gives Akane her apron and Tomo his vest (ADR-0132 E0)", () => {
     for (const key of ["tetsu", "hideo", "takumi"] as const) expect(GAME.cast![key]!.dress?.hair, key).toMatch(/^#[0-9a-f]{6}$/);
     const worn = (key: CastKey) => variantOf(GAME.cast![key]!.variant ?? 0, GAME.cast![key]!.dress).accessories.map((a) => a.id);

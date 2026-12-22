@@ -254,16 +254,16 @@ describe("variants on the game's models (ADR-0076 stage 2)", () => {
     const hideo = materialOf(views, 2, "hair");
     const materials = scene.materials.length;
     views.despawn(2, false);
-    // The same file again, as Kaito: his own hair, not Hideo's, and one new material, his tie's (ADR-0132 E0).
+    // The same file again, as Kaito: his own hair, not Hideo's, and five new materials: his tie's, brows' and three of hair (ADR-0132 E0).
     views.spawn(3, { kind: "npc", preset: "fixer", cast: "kaito" }, STAND);
     await settled(views);
     expect(materialOf(views, 3, "hair")).not.toBe(hideo);
-    expect(scene.materials.length).toBe(materials + 1);
+    expect(scene.materials.length).toBe(materials + 5);
     views.despawn(3, false);
     views.spawn(4, { kind: "npc", preset: "fixer", cast: "hideo" }, STAND);
     await settled(views);
     expect(materialOf(views, 4, "hair")).toBe(hideo);
-    expect(scene.materials.length).toBe(materials + 1);
+    expect(scene.materials.length).toBe(materials + 5);
     expect(scene.meshes.filter((m) => m.name.startsWith("e2-v-") || m.name.startsWith("e3-v-"))).toEqual([]);
   });
 
