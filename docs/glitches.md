@@ -726,11 +726,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: na (2440; 437,5) teren nie niżej niż NMT − 0,3 m
 - 13.11: poprawione na gałęzi ccr-ec2c4269-ilh8k8-g739 (ae90173): kładka przy moście Lutosławskiego (2440,9; 434,7) → (2439,4; 435,6), koniec −27,32 → −26,74; ortofoto: nowy koniec na utwardzeniu przy zachodnim narożu pomostu; zamknąć po scaleniu
 
-### G-364 Cywil napiera w miejscu na stojącą postać, bo sonda ucieczki nie widzi postaci
-- Status: zgłoszone (6.11, naprawiacz G-328)
-- Ważność: S4 · Zasięg: ziarno 11, przechodzień 1002001, gracz (−2; 0): napiera na NPC `fixer` (id 287, ok. (317; −99,8)), prędkość 3,4 przy stałej pozycji · Koszt: średni
-- Pakiet właściciela: packages/sim (`systems/ai`)
-
 ### G-365 Wyjście pawilonu metra `targ` A prowadzi na rabatę zamiast na bruk (T-158)
 - Status: zgłoszone (6.11, kurator, przegląd #303; zaległość z T-158)
 - Klucze skanu: metro-exit-bare podzamcze-1-0 720,290
@@ -756,12 +751,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (6.11, naprawiacz G-368)
 - Ważność: S4 · Zasięg: targ A 15 m na północ od otworu, za murem podwórza przy doki A, shinsekai A przy (u −6, w 6) · Koszt: średni
 - Pakiet właściciela: packages/sim (`world/nav.ts`, `steering`)
-
-### G-379 Winda targu: gracz staje na zamkniętej bramce 1,1 m i podciąga się na ściany szybu i barierki estakady
-- Status: zgłoszone (6.11, autor windy Alchemii, sonda z #312)
-- Ważność: S4 · Zasięg: skoki z estakady w zamkniętą bramkę (kabina na dole): stopy 1,05–1,20 m nad pomostem na wierzchu bramki, podciągnięcia na 2,20–2,37 m (ściany szybu, barierki), część prób wpada do szybu (do 2,6 m, bez obrażeń) · Koszt: mały (wzorem #312: bramka do nadproża i głowica) albo w ramach G-372. Dopisek 6.11 (G-372): po poprawce nikt nie staje na bramce, ale skok (szczyt 1,17–1,22 m) przenosi gracza nad bramką 1,1 m do szybu (do 9,9 m): 170 → 266 wejść w 396 próbach; potrzebna zmiana treści jak w #312 (bramka do nadproża)
-- Pakiet właściciela: packages/sim (treść windy targu), G-372 (`ledgeAhead`)
-- Test przyjęcia: test skoków w bramki jak w #312 (0–75° co 15°) dla windy targu: 0 wejść na bramkę i do szybu
 
 ### G-384 Winda Alchemii: z północnej połowy klatki na górze żaden przycisk nie jest w zasięgu
 - Status: zgłoszone (6.11, weryfikator #312)
@@ -1005,11 +994,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: na północnym końcu chodnika stopnie 0,54 i 0,75 m i czoło 0,63–1,2 m, uskok 0,5 m między podestem a płytą a −2…0; wszystko ponad `STEP_HEIGHT` 0,45 m; poprawka: koniec chodnika jako schody (rampa jak T2_STAIRS), płyta a −2…0 na poziomie podestu; kontrola `alchemia-walk-step` (baza 3)
 - Pakiet właściciela: packages/sim (Alchemia), tools/glitch-scan
 
-### G-468 Neon Hebi przy Arkadach czytany lustrzanie („ƎH”) z części ujęć
-- Status: zgłoszone (7.11, kurator przeglądu #357; było już w rundzie 1)
-- Ważność: S4 · Zasięg: z kamery (437; 104) napis odwrócony, z ujęcia autora poprawny; do sprawdzenia strona billboardu
-- Pakiet właściciela: packages/engine (renderer)
-
 ### G-470 Kostka do fasad Peowiaków dalej na zachód i po stronie południowej (T-225, T-226)
 - Status: zgłoszone (7.11, kurator, przegląd G-450)
 - Ważność: S4 · Zasięg: 361 próbek przy w69672573 i ok. 1000 po stronie południowej; poprawka wzorem T-211 i T-221; kontrola skanu `facade-footway-bare` (goła próbka do 3 m od osi `footway`, po stronie budynku, najwyżej 1,5 m od ściany; bazę zmierzyć w całym mieście)
@@ -1023,11 +1007,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-473 Na telefonie dwa toasty naraz zasłaniają „Użyj” i skok
 - Status: zgłoszone (7.11, naprawiacz G-466)
 - Ważność: S4 · Zasięg: karta dzielnicy i „Zapisano grę” razem: stos 126 px (y 76–202) nachodzi na „Użyj” i skok przy 844×390, 800×370 i 667×375 (ok. 26 px przy 800×370); poprawka: limit wysokości stosu toastów pod `.touch-mode` albo jeden toast naraz na telefonie
-- Pakiet właściciela: packages/ui (HUD)
-
-### G-475 Na telefonie toasty w rozmowie leżą na dwóch pierwszych opcjach koła dialogowego
-- Status: zgłoszone (7.11, naprawiacz G-466 runda 2)
-- Ważność: S4 · Zasięg: 844×390, w rozmowie kolumna toastów x 464–724, y 76–200 nachodzi na opcje koła x 490–670, y 140–246; było tak już przed G-466 (kolumna 260 px); `e2e/dialogue-fit.spec.ts` nie sprawdza koła z toastami; przy okazji: e2e nie ma dostępu do `hooks.toastMs` (krótszy czas toastów w testach wymaga przeciągnięcia haka przez `pushToastTimed`)
 - Pakiet właściciela: packages/ui (HUD)
 
 ### G-476 Brak stałego testu, że zwykły glTF zachowuje kolory wierzchołków
@@ -1130,6 +1109,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (8.11, budowniczy ADR-0076 etap 3a)
 - Ważność: S4 · Zasięg: poza parasola riga zostaje na modelu VRoid, choć parasol jest ukryty; u Ume i innych starszych mocno odmładza sylwetkę; przy okazji: pochylenie starszych na Base_Male (Sabu, Goro, Genzō) słabo czyta się z boku (głowa Sabu wysunięta o ok. 10 cm, na zrzucie prawie prosto), do podniesienia `stoop` w manifeście
 - Pakiet właściciela: packages/engine (renderer: pozy, modele)
+- Przegląd 22.12 (naprawione częściowo): Lewa ręka naprawiona: character-models.ts:324 zeruje rig.leftHold pod modelem (test idle-hands-model.test.ts). Zostaje druga część wpisu: pochylenie starszych na ganger.vrm w packages/app/public/models/manifest.json jest takie samo jak w #395 z 8.11 (Sabu 0,5, Goro 0,25, Genzō 0,2), a model-figure.ts bez zmian od 15.11.
 
 ### G-516 Spódnica Seki przebita w pozach siedzenia i snu
 - Status: zgłoszone (8.11, naprawiacz G-514)
@@ -1175,11 +1155,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-533 Auto rampy P−1 nie objeżdża gracza na dolnej połowie pasa w dół
 - Status: zgłoszone (8.11, weryfikator #399)
 - Ważność: S4 · Zasięg: `ownWayRoom` w `packages/sim/src/content/traffic-ramp.ts` bierze najmniejsze miejsce w oknie 14 m naprzód, a łuk u stopy rampy (miejsce 0) wchodzi w okno już od z ≈ 8; na pasie w dół przy z ≈ 8–22 auto IN stoi i trąbi, choć do wschodniej ściany są prawie 2 m; przykład: ziarno 1234, gracz (416,15; 12), 1,3 m od osi pasa, auto stoi 8 s i rusza po zejściu gracza; bezpieczne, ale zachowawcze; test `alchemia-ramp-pass` ma przypadki „down” tylko przy z 4–8
-- Pakiet właściciela: packages/sim (ruch aut)
-
-### G-534 Auto pojawia się tuż przy graczu poza jego widokiem i go spycha
-- Status: zgłoszone (8.11, weryfikator #399)
-- Ważność: S4 · Zasięg: `comeAndGo` nie ma minimalnej odległości od gracza; przykład: ziarno 77, ruch high, 11:00, gracz (413,25; −13,5), yaw 0: `alchemia-p1:in` pojawia się w kroku 1 przy (412,96; −13,72) i spycha gracza; najpewniej dotyczy też tras miasta (niesprawdzone)
 - Pakiet właściciela: packages/sim (ruch aut)
 
 ### G-546 Kurosawa nosi młodzieżową bluzę z kapturem zamiast garnituru
@@ -1255,16 +1230,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Klucze skanu: barrier-parallel-cut podzamcze-0-1 539,517; barrier-parallel-cut krakowskie-2-0 387,-27; barrier-parallel-cut stare-miasto-0-1 558,100
 - Ważność: S4 · Zasięg: mur oporowy w227679479 na Podzamczu (539; 517) biegnie po południowej ścianie garażu w444375263, który stoi w grze od G-556; `inBuilding` w `barrier-room.ts` słusznie go tnie, a kontrola liczy odcinek jako „cut”; poprawka: import pomija odcinek bariery leżący na ścianie budynku albo kontrola go nie liczy; po niej baza wraca do 14; (krakowskie-2-0): `barrier-parallel-cut` płot w173531574 (387; -27) 8 z 16 m; tnie go myjnia T-051 (scena celowa), nie ściana budynku; kontrola liczy go jak G-636.; stare-miasto-0-1 (12.11): `barrier-parallel-cut` mur w436266757 (558; 100), odcinek 2 z 5 m; ta sama klasa (niepotwierdzone, że leży na ścianie budynku).; 12.11 (kurator, przegląd paczki): mur w436266757 (555..561; 100) to inna przyczyna, nie ściana budynku: najbliższa ściana gry (r6477272) jest 7,2 m dalej. Odcinek tnie trasa wzdłuż muru (cięcia w `crowd-barriers.ts`), czyli przypadek, który kontrola ma łapać. Do rozstrzygnięcia przy naprawie: trasę odsunąć albo przyjąć cięcie jako celowe z wierszem T.
 - Pakiet właściciela: tools/osm-import, tools/glitch-scan
-
-### G-640 Raster AI bierze koniec niskiego pomostu za płaski teren
-- Status: zgłoszone (12.11, naprawiacz G-625; potwierdzone w kodzie)
-- Ważność: S3 · Zasięg: `ledgesOf` liczy uskoki pomostu tylko w oknie ze schodami (`steering.ts:313` `const ledges = base && flight ? ledgesOf(...) : null;`, warunek w `:266`); w doku przy (2477,2; 407,8) teren −27,24, pomost −26,88 (`onLowDeck`), uskok 0,37 m, którego ruch nie pokonuje, a raster widzi płasko; ganger w pościgu przy dokach może tam utknąć; rodzina G-339
-- Pakiet właściciela: packages/sim (systems/ai)
-
-### G-641 Po utknięciu ganger planuje z tego samego pola i bez kroku w bok
-- Status: zgłoszone (12.11, naprawiacz G-625; potwierdzone w kodzie)
-- Ważność: S4 · Zasięg: `ganger-walk.ts:157` `if (p && !p.plan && this.unsticking())`: gdy raster nie zgadza się z ruchem, ponowny plan daje tę samą drogę i ganger stoi bez końca zamiast spróbować prostej drogi albo kroku w bok
-- Pakiet właściciela: packages/sim (systems/ai)
 
 ### G-642 Testy AI teleportują gracza na y = 0 i zadają mu obrażenia od upadku
 - Status: zgłoszone (12.11, naprawiacz G-625)
@@ -2058,12 +2023,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (content/alchemia terraces, terrace-steps.ts)
 
-### G-957 Donice przy filarach arkad na placu C5 bez bryły
-- Ważność: S4 · Zasięg: plac C5 Alchemii, donice (397,22; −2,55) i (402,92; −2,55) na podium −0,64
-- Opis: Przegląd kuratora PR #816: dwie donice przy filarach arkad rysowane bez bryły, gracz przez nie przechodzi (zasada rysunek i bryła o tym samym kształcie). Donica przy x 397,22 stoi środkiem na filarze 2; drzwi NIGHT SILK i tak są za filarem, przęsło zwęża się z 2,10 do 1,88 m, wyjście z lokalu zostaje (sprawdzić test alchemia-front-rooms po zmianie).
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim (content/alchemia front-plaza)
-
 ### G-984 Goły pas przed fasadami na południu Placu Łokietka po zwężeniu Królewskiej (T-360)
 - Ważność: S3 · Zasięg: ok. 44 m², x 427–437, z −136…−148, krakowskie-2-0
 - Opis: Między ścieżką w232362953 a fasadami w66335319 i w66335268 pas 5–6 m bez gruntu; E3 kładło tu plac, T-360 i main nie. Ortofoto: kostka placu w cieniu budynku, dlatego bare-on-cover go nie zgłasza. Prawdopodobnie wypełnienie wysp grafu (ISLAND_MAX) albo kerbGaps po zmianie krawężnika. Przegląd kuratora E3, P2.
@@ -2323,6 +2282,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 3.12: decyzja użytkownika o figurach (docs/decyzje.md, „Stojące figury jako osłona”): na razie wariant 2, figura zatrzymuje tylko ciało, strzał i wzrok SI przechodzą (nowa flaga bryły obok seeThrough i sightThrough). W kolejce po G-1063, przed pałką NPC. Wraca przy osłonach i AI walki (backlog P1 nr 3).
 - 3.12: wariant 2 w gałęzi fix/figury-tylko-cialo: flaga bryły bodyOnly (stojące figury mapy z furnitureProps, 181 z 346 figur w WORLD_STREET_PROPS, według weryfikatora #1303) i kanały promieni RayChannel w world/hitscan.ts (body, shot, sight, camera; wzorzec: kanały kolizji). Figura zatrzymuje ciało i raster nawigacji, strzał (hitscan, clearShot: decyzja strzału gangera, snajpera, firingPosition, cel ofiary, wręcz, obezwładnienie, wybuch, cele wspomagania celowania) i wzrok (clearSight) przez nią przechodzą. Test figure-body-only.test.ts (pada bez zmiany 4 z 4). Pomiar bez zmian: korytarz S W-3 z zapisu startowego mediana zdrowia 0,639 przed i po (zabicia 3), poziom 6: 0,374 (2); T1 ziarna 77 i 2: czasy 104 s i 268 s, obrażenia bez zmian; złoty hash podłogi bez zmian (na podłodze nie ma figur); skan: 4786 → 4786.
 - 3.12: wariant 2 w main (#1303, weryfikator PRZYJĘTE). Luka w pokryciu: zachowanie na figurze sprawdzają tylko ganger, HasClearShot i firingPosition; snajper, wręcz, obezwładnienie, sabotaż i aimTargets idą tym samym kanałem strzału bez własnego testu na figurze. Zostaje 160 krzewów Alchemii bez bryły (razem z G-1037).
+- Przegląd 22.12 (naprawione częściowo): Granit, krzewy mapy i stojące figury mają bryły: packages/sim/src/content/lublin/furniture.ts:432-452 (#1221, #1227, #1247, #1303), krzewy Alchemii poza dachami frontu #1248. Zostają 124 krzewy przy balustradach dachów frontu bez bryły: packages/sim/src/content/alchemia/index.ts:323 bierze z FRONT_GREEN_PROPS tylko 'tree', a po tych tarasach się chodzi (ADR-0093 O5). Rejestr prowadzi tę resztę w G-1037.
 
 ### G-1036 Przystanki, potykacze, donice i ogródki kawiarni bez bryły
 - Ważność: S3 · Zasięg: bus-stop 18 z 19 (np. (233,9; −164,2)), a-frame-sign 30 (np. (546,0; −74,1)), planter 21 z 32 (np. (138,6; −56,3)), cafe-garden 38 (np. (−131,4; −163,4))
@@ -2370,14 +2330,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (30.11, weryfikator #1182)
 - Pakiet właściciela: packages/sim (systems/combat-system.ts)
 - Test przyjęcia: contract-ambush.test.ts: strzał z ławki przy Panasa budzi gangera na stoku jak strzał z chodnika
-
-### G-1046 Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
-- Ważność: S4 · Zasięg: lokalnie: wczytanie w trakcie przejazdu metrem
-- Opis: Sim trzyma domain.metro.ride i parkuje gracza, ale po wczytaniu clear() zdejmuje widok wagonu, a MetroDeparted nie przychodzi ponownie: renderer pokazuje ulicę aż do MetroArrived. Stan sprzed #1202.
-- Status: zgłoszone (30.11, weryfikator #1202)
-- Pakiet właściciela: packages/app (sesja, metro)
-- Test przyjęcia: packages/app/test: wczytanie zapisu z przejazdu pokazuje wagon (setMetroRide)
-- 30.11, orkiestrator: w obecnej grze nieosiągalne: canSave (controllers/compose.ts:202) blokuje zapis ręczny i autozapis przy travel.metro.riding, więc zapis z przejazdem może pochodzić tylko ze starego zapisu (migracja v11->v12, „a metro ride goes on”). Niski priorytet; poprawka tylko razem z inną zmianą wczytywania.
 
 ### G-1051 Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5 m, model 0,45 m)
 - Ważność: S4 · Zasięg: miasto
@@ -2565,12 +2517,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools (city_qem, wypiek aut)
 
-### G-1111 Basen W-3: grunt jazdy to dno (-31,56 m), nie lustro wody (-30,6 m)
-- Ważność: S4 · Zasięg: basen W-3 przy Nabrzeżu; pojazdy zawisu (ADR-0116, od etapu 3)
-- Opis: W basenie W-3 woda to blok na -30,6 m nad wykopanym dnem -31,6 m. driveHeightAt zwraca dno (-31,56 m), a waterAt zwraca fałsz, więc radiowóz zawisu (ADR-0116) zanurzyłby tam gondole w wodzie i nie dostałby tarcia jak nad wodą. Nad Bystrzycą jest dobrze: driveHeightAt daje lustro wody (-30,57 do -30,67 m) i waterAt prawdę. Dziś nic w grze nie jeździ zawisem, więc gracz tego nie widzi; ważne od etapu 3 (przejęcie radiowozu) i dla patroli NPC. Znalezione przy ADR-0116 etap 1 (#1373), potwierdzone przez weryfikatora.
-- Status: zgłoszone
-- Pakiet właściciela: sim (content/lublin/roads, worldGround)
-
 ### G-1113 Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
 - Ważność: S4 · Zasięg: wsiadanie i wysiadanie z auta na zboczu, gdy coś je potrąci
 - Opis: Sonda weryfikatora #1373: sedan pod HELD (brake 1, ręczny) pchnięty tyłem w dół zbocza rozpędza się wstecz do ok. 20 m/s, bo przy biegu wstecznym pedały się zamieniają (automatic) i hamulec działa jak gaz wstecz. Istniejące zachowanie, także na main. Radiowóz zawisu (ADR-0116) trzyma się pod HELD od #1373.
@@ -2582,13 +2528,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Po #1378 (weryfikacja r3, scratchpad v1378r3): (1) przednia i tylna szyba mają oliwkowo-żółte refleksy źródła i poszarpane granatowe łaty przy dolnej krawędzi (widać z góry i z tyłu); (2) granatowe kropki na przednich końcówkach białych progów przy nadkolu; (3) tło napisu TESSEN to płaska szarość bez cieniowania drzwi, z bliska jaśniejszy prostokąt pod literami; (4) kremowy pasek 2–5 tekseli na styku bieli z lakierem (antyaliasing źródła). Do tego ślepa plamka skanu vehicle-skin-remnant przy progu 70% otoczenia: nie widzi okrągłej jasnej plamy od promienia 5 tekseli (ok. 3 cm) ani pasa szerszego niż 3 teksele; metryka po wyspach łapie wszystko, ale fałszywie chromowane piasty cyber. Do zrobienia razem z etapem 3 ADR-0116 albo osobno w tools.
 - Status: zgłoszone
 - Pakiet właściciela: tools, engine
-
-### G-1118 Kabura nie wraca po wczytaniu zapisu
-- Ważność: S3 · Zasięg: wczytanie zapisu z bronią w kaburze
-- Opis: Znalezisko przy starcie bez broni (feat/start-bez-broni): renderer nie synchronizuje stanu kabury (broń schowana albo dobyta) po wczytaniu zapisu; widok może pokazać inny stan niż domena do pierwszej zmiany.
-- Status: zgłoszone
-- Pakiet właściciela: engine, app
-- Test przyjęcia: test sesji z fałszywym RenderPort: zapis z bronią w kaburze, wczytanie, widok dostaje stan kabury
 
 ### G-1123 Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - Ważność: S4 · Zasięg: packages/sim/test/barriers.test.ts:97; dziś bez skutku w grze
@@ -2699,12 +2638,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1144 Auto ruchu po RESYNC ląduje na oczach gracza
-- Ważność: S3 · Zasięg: każdy pas ruchu; po follow także radiowozy Tessenu (ADR-0116 etap 4, PR #1444)
-- Opis: drive() w traffic-system sprawdza watched() tylko dla obecnej pozycji auta, nie dla miejsca lądowania lanePose(lane, tt.s); auto daleko za rozkładem przeskakuje w miejsce widoczne dla gracza (pop-in).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1145 Auto sąsiedniego pasa długo trzyma patrol poza ulicą i blokuje RESYNC
 - Ważność: S4 · Zasięg: Turystyczna (ziarno 7: wjazd po 16 s; RESYNC zablokowany ok. 30 s), PR #1444
 - Opis: admit() odrzuca patrol przez tooLateFor/crowded przy aucie równoległego pasa, a freeFor blokuje powrót na rozkład; patrol znika z ulicy na kilkanaście sekund.
@@ -2802,6 +2735,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
+- 22.12: ta sama luka w potrąceniu przez cudze auto, G-1964; wspólna naprawa przy dealDamage (H3, docs/plany/god-object-hunt-22-12.md).
 
 ### G-1173 Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
 - Ważność: S4 · Zasięg: packages/engine/test/vehicle-door-probes.ts (doorFaults), test vehicle-look-models
@@ -2875,12 +2809,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1190 Rozruch gry pod SwiftShaderem: pierwsze długie zadanie 13-16 s, ok. 23 s kompilacji i GL przed tytułem
 - Ważność: S4 · Zasięg: start gry, słabe GPU i telefony
 - Opis: Znalezisko G-1166 (#1519): profil CPU rozruchu pod SwiftShaderem, ok. 23 s z 43 s przed gotowym tytułem to (program) (kompilacje shaderów i wywołania GL), tło tytułu rysuje Lublin ok. 2 s/klatkę. Do zbadania w engine, czy to samo kosztuje na słabych telefonach (start i ekran tytułu).
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
-### G-1192 Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
-- Ważność: S4 · Zasięg: kino plenerowe przed CK (ADR-0111 etap 2b2)
-- Opis: Znalezisko G-1162 (#1524): scena kina nie ma leżaka jako siedziska sceny, więc renderer dokłada graczowi rekwizyt stołka z propsOf("sit").
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
@@ -3267,13 +3195,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (16.12)
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: postój pullUp nie bliżej niż droga hamowania z prędkości dojazdu; test dla 3 prędkości
-
-### G-1307 Policja: rowSpot (pamięć miejsca postoju) nie jest odtwarzana po wczytaniu zapisu
-- Ważność: S4 · Zasięg: rowSpot w radiowozach po wczytaniu (packages/sim/src/world/police-save.ts)
-- Opis: Z v1742c/d (#1742): rowSpot jest pamięcią miejsca postoju radiowozu, po wczytaniu zapisu ginie i radiowóz wybiera nowe miejsce.
-- Status: zgłoszone (16.12)
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: zapis i wczytanie w trakcie dojazdu: ten sam rowSpot po wczytaniu
+- Przegląd 22.12 (nadal jest): packages/sim/src/systems/police-call-system.ts:184: gdy graczka stoi na pasie z przodu, to = max(s+1, min(stop+8, her.s-8)), więc postój nadal wypada bliżej niż droga hamowania v²/8; kod bez zmian od #1742. Komentarz mówi, że to celowe (mocniejsze hamowanie, żeby na nią nie wjechać), ale warunek testu przyjęcia nie jest spełniony i testu dla 3 prędkości brak. Do zamknięcia decyzją, nie jako naprawione.
 
 ### G-1308 Policja: Grafa s12/s30 przez 40 s bez radiowozu
 - Ważność: S3 · Zasięg: ziarna 12 i 30, okolica Grafa (packages/sim, oddział policji)
@@ -3316,20 +3238,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (16.12)
 - Pakiet właściciela: packages/ui
 - Test przyjęcia: podczas przytrzymania widoczny pasek postępu do 0,4 s
-
-### G-1314 Broń (vE3b): letFall ogłuszonego, potem zabitego zostawia broń jako sam obraz; u egzekutora dubluje strzelbę z torby
-- Ważność: S4 · Zasięg: packages/engine/src/.../character-views.ts:130 letFall
-- Opis: Z vE3b (E3 cz.1): ogłuszony, a potem zabity NPC zostawia broń jako sam obraz (letFall), u egzekutora dubluje to strzelbę z torby.
-- Status: zgłoszone (16.12)
-- Pakiet właściciela: packages/engine
-- Test przyjęcia: ogłuszony, potem zabity egzekutor: jedna strzelba (z torby), bez obrazu-duplikatu
-
-### G-1315 LootTaken przy podniesieniu broni zamyka podpowiedź loot
-- Ważność: S4 · Zasięg: podniesienie broni z ziemi (vE3, packages/ui i sim)
-- Opis: Z vE3: zdarzenie LootTaken przy podniesieniu broni zamyka podpowiedź loot także dla pozostałego łupu przy ciele.
-- Status: zgłoszone (16.12)
-- Pakiet właściciela: packages/ui
-- Test przyjęcia: po podniesieniu broni podpowiedź loot zostaje, gdy w ciele jest jeszcze łup
 
 ### G-1316 Zwłoki z kluczem ze starych zapisów bez broni
 - Ważność: S4 · Zasięg: zwłoki wczytane ze starych zapisów (packages/sim, persistence)
@@ -3449,17 +3357,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
-### G-1345 migrations.ts ma 534 linie, ponad limit 500
-- Ważność: S4 · Zasięg: rzadki
-- Opis: Plik packages/persistence/src/migrations.ts ma 534 linie, ponad limit 500 (ADR-0031). Źródło: znalezisko weryfikatora 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: packages/persistence
-
 ### G-1346 test:related w pnpm gates pomija testy sim osiągane przez index.ts
 - Ważność: S3 · Zasięg: szeroki
 - Opis: test:related nie uruchamia testów sim osiąganych przez index.ts; przypadek: loot.test w PR #1782. Źródło: znalezisko weryfikatora 17.12.
 - Status: zgłoszone
 - Pakiet właściciela: tools
+- Przegląd 22.12 (naprawione częściowo): Krawędzie po nazwie przez index.ts działają: --list dla samego loot.ts, loot-system.ts albo body-loot.ts wybiera sim/test/loot.test.ts. Zostaje przypadek z wpisu: dla wszystkich plików src z PR #1782 loot.test.ts jest wśród 237 kandydatów, ale odpada przez limit --max 40 (wybranych 47), a pnpm gates woła related.ts bez podniesienia limitu (tools/gates/src/plan.ts:77).
 
 ### G-1347 test:related pomija corrections.test.ts przy zmianie data/osm/*.json
 - Ważność: S3 · Zasięg: szeroki
@@ -3664,13 +3567,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Simulation / ECS (sim)
 - Test przyjęcia: karta zwykłego auta jako celu nie mówi „Radiowóz”
 
-### G-1380 scan:tiles: rodzaje contract-* padają, gdy wczytane kafle nie mają wszystkich chunków z pomostami
-- Ważność: S4 · Zasięg: narzędzia, skan per kafel
-- Opis: scan:tiles <dzielnica> pada w contract-*: ground-plan.ts zgłasza „no chunk czechowka-0-1”, gdy wybrane kafle nie zawierają chunków z pomostami. Prawdopodobnie od B3c6d1; na main niesprawdzone. Import Podwala, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Infra / Build (tools)
-- Test przyjęcia: scan:tiles podwale przechodzi rodzaje contract-* albo pomija pomosty spoza wczytanych kafli
-
 ### G-1381 glitch-shots przekracza limit 100 s przy kliknięciu Start na Starym Mieście
 - Ważność: S4 · Zasięg: narzędzia, zrzuty z gry
 - Opis: Spec glitch-shots przy load 7–15 nie dochodzi do gry na Starym Mieście (Start > 100 s) w obu buildach; dwukrotnie przy ADR-0058 e6, 17.12. Log scratchpad adr58-shots-plate.log.
@@ -3769,21 +3665,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: pomiar medianą ziaren: czasy ucieczki na poziomach 1–2 w celach §5
-
-### G-1396 PoliceJoined: dwa patrole w jednym kroku dają dwa jednakowe komunikaty radia
-- Ważność: S4 · Zasięg: HUD, pościg
-- Opis: heat-hud.ts:49 daje osobny toast na każde PoliceJoined; dwa dołączenia w jednym kroku to dwa jednakowe komunikaty. Weryfikator ADR-0116 8b, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: UI / HUD (app)
-- Test przyjęcia: dwa PoliceJoined w jednym kroku dają jeden toast
-
-### G-1397 police-call-system.ts blisko limitu 500 linii (491)
-- Ważność: S4 · Zasięg: code-health
-- Opis: Po ADR-0116 8b police-call-system.ts ma 491/500 linii; następny etap policji musi go podzielić. Weryfikator 8b, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Simulation / ECS (sim)
-- Test przyjęcia: plik podzielony, każdy poniżej 450 linii
-- 8c2 (17.12): podział crime-system → crime-report.ts (345+153), police-call-system → police-answer.ts (397, po 8c2 416); nowy etap policji znów blisko progu 450.
 
 ### G-1399 Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczelina przy modelach VRM
 - Ważność: S4 · Zasięg: NPC z czynnością carry_*
@@ -3929,13 +3810,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: każdy punkt pasa Al. Unii Lubelskiej leży na asfalcie
 - Dwa punkty pasa (994.7,-156.7) i (994.7,-157.0) dopisane w #1809 do KNOWN_OFF_ROAD (packages/sim/test/ground-readers.test.ts:27); po poprawce usunąć je z listy. Weryfikator r3, 17.12.
 
-### G-1426 scan:tiles zgłasza błąd kontraktu dla podzbioru kafli
-- Ważność: S4 · Zasięg: tools scan:tiles
-- Opis: Uruchomienie scan:tiles na podzbiorze kafli kończy się błędem kontraktu, który nie występuje przy pełnym skanie. Autor Podwala, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: Infra / Build (tools)
-- Test przyjęcia: scan:tiles na dowolnym podzbiorze kafli przechodzi kontrakt
-
 ### G-1427 onCarsRoute bez wstępnego filtra bbox
 - Ważność: S4 · Zasięg: policja, niebezpieczna jazda (ADR-0116 8c2)
 - Opis: onCarsRoute sprawdza trasę każdego auta bez odrzucenia po prostokącie otaczającym; koszt rośnie z liczbą aut. Weryfikator 8c2, 17.12.
@@ -4012,6 +3886,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build (tools)
 - Test przyjęcia: pnpm gates, potem pnpm e2e -g shopper przechodzi bez ręcznego buildu
+- Przegląd 22.12 (naprawione częściowo): Opis załatwiony: bramka build nie rusza już packages/app/dist (#1855), a tools/e2e.sh:63 i 90 przy braku albo starym dist daje czytelny komunikat i kod 4 (#1917). Dosłowny test przyjęcia nadal nie przechodzi: po pnpm gates na zmienionym kodzie e2e odmawia bez ręcznego pnpm build albo --keep-dist; do zamknięcia wystarczy uznać komunikat za wariant z opisu.
 
 ### G-1444 Gołe próbki gruntu przy ścieżce na szwie Niecałej
 - Ważność: S4 · Zasięg: niecala-0-0, z 160, x -67..-65
@@ -4129,6 +4004,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - 18.12 łańcuchy czekania kończą się na autach trzymanych na końcu tras 100, 101, 102 wewnątrz skrzyżowania (2395; 285), (2401; 284); kolizje tras 88 i 102 (ziarno 5) jak na main.
+- Przegląd 22.12 (nierozstrzygnięte): Przyczynę z dopisku (auta trzymane na końcu tras w skrzyżowaniu) usuwa #1880: ontoLanes, standsForBody, poprawka lag; test w traffic-junction-drive.test.ts daje najdłuższy postój do 15 s w ziarnach 1, 3, 5, ale tylko przez 60 s. Zgłoszenie mówi o 240 s i o tym, że test 60 s tego nie łapie, a pomiaru 240 s po naprawie nie znalazłem; moja własna sonda 240 s wyszła niewiarygodna (prawie bez aut), więc trzeba powtórzyć pomiar.
 
 ### G-1470 determinism.test nie obejmuje ruchu miejskiego
 - Ważność: S4 · Zasięg: packages/sim/test/determinism.test.ts
@@ -4141,12 +4017,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Węzły bez drogi do rewiru nie liczą się, więc ślepe zakończenia na brzegu mapy ukrywają złe połączenia grafu radiowozów; każda nowa dzielnica może je odsłonić (G-1429 przy Niecałej). Test powinien zgłaszać węzły głównej sieci bez drogi.
 - Status: zgłoszone
 - Pakiet właściciela: sim
-
-### G-1472 scan:tiles niecala: kontrakty padają bez chunka podwale-1-1
-- Ważność: S4 · Zasięg: pnpm scan:tiles niecala; contract-spawn-in-sight, contract-no-quiet-way, contract-no-loud-front (ground-plan.ts)
-- Opis: Skan wycinka kafli Niecałej nie podaje chunka podwale-1-1, a plan gruntu go wymaga: „no chunk podwale-1-1 among the chunks given”. Pada tak samo na eaa97f33 (przed poprawkami), więc to wada wycinka skanu, nie zmian Niecałej.
-- Status: zgłoszone
-- Pakiet właściciela: tools
 
 ### G-1473 seekCover: strzelec bez walki szuka osłony co krok
 - Ważność: S4 · Zasięg: packages/sim/src/systems/ai/ganger-cover.ts seekCover (ADR-0089 7a, 05e45dd0)
@@ -4259,6 +4129,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: packages/app/src/main.tsx:388 gameplayFx({kind:'heat'}) bierze heat tylko z HeatChanged, jak HeatHud przed G-1515; po wczytaniu pościgu efekt pewnie się nie włącza (niepomierzone). Podpowiedzi hints.ts/hint-sync.ts po wczytaniu raczej celowo bez zmian. Znalezisko G-1515.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: app
+- Podział na paczki 22.12: naturalne miejsce naprawy to HudSync.reset (jak przy overdrive); #2001 już scalony, więc idzie razem z następnym zleceniem w tym pliku.
 
 ### G-1523 Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
 - Ważność: S4 · Zasięg: Podwale, w1411192100 przy szwie (z ok. −32…−20)
@@ -4290,20 +4161,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim (systems/ai/civilian-ai-system.ts, crowd-walk.ts)
 - Test przyjęcia: test sesji sim: gracz przy −60 stoi 3 min przy trasie tłumu; żaden przechodzień z trasy nie stoi w 7–9 m dłużej niż kilka sekund, obchodzi gracza poza 9 m; Ume i stali mieszkańcy bez zmian (flee-dead-zone)
-### G-1545 Auta w skośnym pasie w55897048 stoją pod złym kątem po imporcie Chopiny
-- Ważność: S4 · Zasięg: Krakowskie Przedmieście, pas skośny przy x -170
-- Opis: Test kerb-bay-cars: datsun (-169,52; -66,1) kąt ok. 0/120 zamiast 60. Pewnie streetBy wybiera inną ulicę po przejściu Krakowskiego przez szew z Chopiną albo zmienił się rozstaw aut. Gałąź lublin-chopina.
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- Naprawa 18.12 na gałęzi chopina-fix (aa1c2b5a): kerbCars sprawdzał zatokę przed zaokrągleniem do cm, stawiał po nim; teraz sprawdza zaokrąglone miejsce. Dowód pada/przechodzi.
-
-### G-1547 Plan pasów po metrze do Nabrzeża i z powrotem różni się od startowego po imporcie Chopiny
-- Ważność: S4 · Zasięg: engine: lane-planner
-- Opis: Test lane-planner „plans the same lanes after the metro to Nabrzeże and back” pada na gałęzi lublin-chopina; pierwszy test po zmianie liczb przechodzi. Do diagnozy.
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: engine
-- Diagnoza 18.12 (chopina-fix 16a40705): planer liczy dobrze; test robił stałe 30 synchronizacji, powrót z Nabrzeża z Chopiną potrzebuje 32. Pętla do braku nowych chunków (max 100), oczekiwania bez zmian.
-
 ### G-1548 Karłowicza 4 w67884909 o 26 m za niska po imporcie Chopiny
 - Ważność: S3 · Zasięg: Chopina (surowy import): Karłowicza 4 i 10 innych budynków z T-415
 - Opis: Bryła 11,8 m wobec 37,6 m z NMPT; razem 11 budynków niższych od NMPT o ponad 6 m (bloki Wieniawskiej, sąd przy Ewangelickiej 7,1 wobec 20,4 m, kościół św. Trójcy). Kurator proponuje kontrolę skanu default-height-under-nmpt (obrys od 200 m², NMPT p90 wyżej o ponad 6 m; baza: chopina 11, krakowskie 3, podwale 0). Gałąź lublin-chopina, T-415.
@@ -4325,12 +4182,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: sim
 
-### G-1552 Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
-- Ważność: S3 · Zasięg: zbliżenia veh-porsche-hi, veh-datsun-hi, radiowóz Tessenu
-- Opis: Sonda throughGlass (ADR-0131 etap 1, gałąź worktree-agent-a4c832409ddb0ad73): Porsche hatchback 365 i sedan 373 znalezisk (84 z 348 trójkątów szyb; przez przednią szybę promień trafia w pokrywę silnika od środka, otwór pod tylną szybą), Datsun 21 (12 z 347; słupek C 1 cm za bocznymi tylnymi szybami), radiowóz 242 (97 z 263; boki dachu i słupków od środka). Komórka black wspólna dla deski i lakieru (jako lakier: 496/489/72/271). Blokuje etap 3b ADR-0131 (szyby na wszystkich).
-- Status: zgłoszone (18.12)
-- Pakiet właściciela: engine
-
 ### G-1553 Dostawczak: oko kierowcy na wysokości stopy szyby
 - Ważność: S4 · Zasięg: veh-koziol-hi, nadwozie delivery
 - Opis: Zbliżenie rozciągnięte 1,41 raza, oko wypada na wysokości dolnej krawędzi szyby; klucz zostaje w bazie skanu window. Znalezione w ADR-0131 etap 1.
@@ -4342,13 +4193,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pasek drzwi przy krawędzi dachu wymaga źródła w modelu; klucze bazy door zostają. Znalezione w ADR-0131 etap 1.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: engine
-
-### G-1555 Bariera n4396149267 w Chopinie 0,4 m za brzegiem chunka
-- Ważność: S4 · Zasięg: Chopina, chunk chopina-0-0, (-500,4; -94,3)
-- Opis: barriers.test.ts pada na gałęzi lublin-chopina: bariera leży 0,4 m za brzegiem chunka przy progu 0,02 (zachodni brzeg mapy x -500). Znalezione przy naprawie G-1545/G-1547.
-- Status: częściowo (18.12, poprawka na gałęzi chopina-fix, bez PR); wcześniej: w naprawie (18.12, gałąź chopina-fix); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: sim
-- 18.12 naprawione na gałęzi chopina-fix (e0a610c3): chunkBarriers przycina otwory (furtki, szlabany) do prostokątów dzielnic, słupek poza mapą na brzeg; zmieniła się tylko furtka n4396149267 (−500,4 → −500,0). Dowód pada/przechodzi. Wejdzie z PR Chopiny.
 
 ### G-1561 Bloki z wysokością default o ok. 10 m za niskie: Prusa 6, Probostwo 19a
 - Ważność: S3 · Zasięg: Czechówka: Prusa 6 w1255384613 (272; 683), Probostwo 19a w444375206 (490; 608)
@@ -4467,15 +4311,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim (systems/ai)
 
-### G-1588 Radiowozy nie strzelają w pościgu przy 12 m/s
-- Ważność: S3 · Zasięg: pościg policji W-3, auto graczki szybciej niż ok. 10 m/s
-- Opis: Sonda weryfikatora G-1530/G-1531 (scena Grafy, ziarno 3, 20 s): przy 6 m/s 11 strzałów z okna z 16-21 m, przy 12 m/s zero, tak samo na bazie ebcedb1e (stan sprzed zmiany). Prawdopodobnie kolumna nie nadąża albo traci graczkę z oczu (crewSight). Do sprawdzenia w etapach pościgu ADR-0116 (balans prędkości pościgu).
-- Status: częściowo (gałąź policji bcfffd4e, weryfikator PRZYJĘTE r3 19.12: czyste powietrze 0 → 5 strzałów przy 12 m/s, wezwania bez zmian; mgła 0 — decyzja o tempie kolumny ADR-0116 do użytkownika); wcześniej: częściowo (gałąź policji agent-a1b1d55d2e016d9f9 0f6a614f: CHASE_CHORD, przy 12 m/s w czystym powietrzu 0 → 5 strzałów; we mgle nadal 0 — tempo i kolejność kolumny to decyzja ADR-0116; czeka na weryfikatora); wcześniej: w naprawie (glitch-fixer 19.12 na gałęzi policji G-1530/G-1531, worktree agent-a1b1d55d2e016d9f9); wcześniej: zgłoszone
-- Pakiet właściciela: sim (systems/ai)
-- Przyczyna: kierowca radiowozu czytał skręt co 3 m, narożniki pasa jak ciasne zakręty (Grafy 84°: 2,7 m/s), kolumna ok. 10 m/s, 47-57 m za graczką poza wzrokiem 40 m. Poprawka: dalej niż 40 m łuki na cięciwie 12 m. Seed 3, 20 s: 13:00 12 m/s 0 → 5, 6 m/s 12 → 13; 10:00 (mgła) 6 m/s 3 → 6, 12 m/s 0 → 0 (wzrok 20-25 m, bliższy radiowóz ok. 26 m, drugi startuje 160 m). Poboczne: próg 8-14 m testu kolumny kruchy; po przestrzeleniu celu droga 300-470 m.
-- 19.12 użytkownik: mgła pomaga uciec, kolumna zwalnia we mgle i nie strzela (decyzje.md, do ADR-0116).
-- Część z PR #1897 scalona (5d6ef593): cięciwa pościgu, 0 → 5 strzałów przy 12 m/s w czystym powietrzu; mgła zgodnie z decyzją użytkownika.
-
 ### G-1589 Zderzenie aut pętli przy Chopinie/Krakowskim (-343; -73), ziarno 27
 - Ważność: S4 · Zasięg: Chopina, skrzyżowanie z Krakowskim Przedmieściem
 - Opis: Po poprawce G-1578 (gałąź chopina-fix, 57b6e6c9) sonda ziaren 1-40 przy miejscu gracza z testu traffic-bodies-shifted: zderzenia w 10 ziarnach spadły do 3 (2, 27, 37); ziarno 27 to (-343; -73), ziarno 37 to G-1579.
@@ -4571,12 +4406,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: W podglądzie z fotela cyber pokazuje odłamki wersji bliskiej, a jego zbliżenie (ADR-0131) się nie podmienia. Tak samo przed i po rundzie kabin. Niezbadane; znalezione przy G-1557. Możliwy związek z G-1612 (skan nie ładuje veh-cyber.glb).
 - Status: zgłoszone
 - Pakiet właściciela: engine (renderer)
-
-### G-1617 Tablica ortho-widths.generated.ts nieaktualna na main (brak dróg Niecałej)
-- Ważność: S4 · Zasięg: packages/sim lub tools (orto:widths), cały Lublin
-- Opis: orto:widths --check na origin/main kończy się kodem 1: tablica szerokości z ortofoto nie zawiera dróg Niecałej (#1843). widths.test działa tylko z lokalną pamięcią orto, CI go pomija, więc main jest zielony. Poprawka: pnpm orto:widths i map:przelicz na gałęzi z main; zmieni szerokości ulic Niecałej. Znalezione przy scalaniu #1844.
-- Status: zgłoszone
-- Pakiet właściciela: tools (orto)
 
 ### G-1618 removeCollinear w chunkGround usuwa wierzchołki w kolejności pierścienia: paski 1-2 cm gołej ziemi między jezdnią a chodnikiem
 - Ważność: S4 · Zasięg: cała mapa, kerb-gap-bare (baza ok. 1058 kluczy)
@@ -4823,12 +4652,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1692 Dwa radiowozy Tessenów podjeżdżające symetrycznie do krzyżówki czekają na siebie nawzajem
 - Ważność: S3 · Zasięg: policja, węzły (G-1597 side room)
 - Opis: Weryfikator #1881 (sonda kinematyczna gapAhead, 135 przypadków): przy pełnej symetrii (równe odległości i prędkości) oba radiowozy stają i czekają na siebie; jest już na main (G-1597). Przy FORESEE_ACROSS 4 s (G-1690) bliższy wóz czasem ustępuje dalszemu, przejazd węzła dłuższy o 1–5 s. Potrzebna reguła pierwszeństwa (np. prawa ręka albo id). W grze niesprawdzone. Sondy: $S/v-1881p-cross*.out.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1693 Niedopałki i kubek przy kocu straganu Placu Zamkowego 1–5 mm pod brukiem (wyjątek OFF_RULE)
-- Ważność: S4 · Zasięg: Plac Zamkowy, stragan rd-pz-stall 752,4/281,1
-- Opis: PR #1903 (G-1517): koc Placu Zamkowego wyłączony z kontroli scene-models-paving (OFF_RULE), bo ślad obejmujący niedopałki i kubek łamie próg zwisu G-1507 (8,3 cm przy 8,0). Drobiazgi wokół koca leżą 1–5 mm pod brukiem. Do rozdzielenia śladu koca i drobiazgów.
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
@@ -5454,23 +5277,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: odłożone (20.12, rozrost Lublina wstrzymany)
 - Pakiet właściciela: packages/sim
 
-### G-1823 Auto po włamaniu stoi na biegu wstecznym, na postoju świeci lampa cofania
-- Ważność: S4 · Zasięg: każde auto przejęte włamaniem, do pierwszego wciśnięcia gazu
-- Opis: Po włamaniu do zaparkowanego sedana stan auta ma reversing = true przed jakimkolwiek klawiszem, więc lampa cofania z ADR-0134 E4 świeci na postoju. Znalezione przy specu e2e own-car-lamps (gałąź feat/adr-0134-e4-auto-graczki, 20.12); przyczyny w sim nie sprawdzano. Kierunek: auto przejęte startuje na biegu do jazdy w przód albo na luzie.
-- Status: zgłoszone
-- Pakiet właściciela: packages/sim
-
 ### G-1825 Kierunkowskaz auta graczki: zmiana pasa poniżej 20 km/h gasi sygnał, prawy po rondzie w lewo nie gaśnie
 - Ważność: S4 · Zasięg: auto graczki, jazda z klawiatury bardzo wolno i krążenie po rondzie z przeciwnym sygnałem
 - Opis: Weryfikacja ADR-0134 E4 (20.12, sonda driveCar z HandSignal): (a) przy ≤20 km/h zmiana pasa z klawiatury na 3,5–4,5 m obraca kurs o 37–45°, ponad CANCEL_TURN 0,6 rad, i gasi sygnał w połowie manewru; (b) prawy włączony w trakcie krążenia w lewo nie gaśnie po zjeździe z ronda, a po ponad 326° krążenia gaśnie od razu (kąt przez ±π). Kierunek: próg kursu zależny od prędkości albo uzbrojenie tylko skrętem w stronę sygnału. Przy okazji spec e2e own-car-lamps nie sprawdza, że cofanie jest wyłączone przed hamowaniem.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
-
-### G-1833 Cztery trójkąty nosa radiowozu w zakresie szkła
-- Ważność: S4 · Zasięg: radiowóz, zbliżenie veh-*-hi, ADR-0131
-- Opis: Radiowóz ma w zakresie glass 4 trójkąty o łącznej powierzchni 14 cm² na nosie (z 2,25 m, y 1,18 m, krawędź UV regionu tylnej szyby, city_vehicle_hover_table.REGIONS) z odcieniem 0,25; po etapie 3b staną się przezroczyste. Znalezisko weryfikatora ADR-0131 3a (20.12).
-- Status: zgłoszone
-- Pakiet właściciela: tools
 
 ### G-1836 Dwa auta na skrzyżowaniu hamują prawie do zera, gdy reguły skrzyżowania i ciał wskazują różne auta
 - Ważność: S4 · Zasięg: ruch, skrzyżowania
@@ -5485,6 +5296,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Poboczne fixera: 11,1 m/s, przy których radiowóz gubi graczkę jadącą 12,8 m/s, nie zależy od auta z naprzeciwka: limit 8 m/s pasa × SIREN_SPEED 1,4 (ADR-0116 §4); to decyzja projektowa, do pokazania użytkownikowi.
 - Fixer G-1858 (21.12): poziom 3, ona i sedan 9 m/s, 140 m: radiowóz wyjechany 3,1 m na przeciwny pas hamuje do 0 m/s po 4,75 s przy sedanie 64 m przed nim, potem wraca 2,4 m na prawo od jej linii, nie gubi jej (19 m za nią); poziom 2: min. 8,25 m/s przy niej 9 m/s, 10,6 m/s przy 13 m/s (SIREN_SPEED). Kod policji, decyzja projektowa nadal otwarta
+- Przegląd 22.12 (naprawione częściowo): #1988 naprawił tylko scenę testu (sedan trzyma pas). Notatka fixera z 21.12 już po tej poprawce: na poziomie 3 radiowóz nadal hamuje do 0 m/s przy sedanie z naprzeciwka 64 m przed nim (graczki wtedy nie gubi), a police-driver.ts i police-pursuit.ts od tamtej pory bez zmian (ostatni #1960). Limit 8 m/s x SIREN_SPEED 1,4 = 11,1 m/s (world/police-siren.ts:13) wobec jej 12,8 m/s też zostaje; to otwarta decyzja projektowa.
 
 ### G-1851 Skrytka Hebi przy blokadzie i celu z cechą paranoid nie ma okna drogi cichej
 - Ważność: S4 · Zasięg: zlecenie skrytki Hebi, blokada, cecha paranoid
@@ -5580,13 +5392,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1870 e2e touch.spec.ts:24 czasem wisi 180 s na stuknięciu opcji dialogu (shard 3)
-- Ważność: S3 · Zasięg: CI e2e, shard 3, niedeterministyczne
-- Opis: 21.12 na #1987 i #1988 touch.spec.ts:24 przekroczył 180 s: tap opcji dialogu (linia 85) 'performing tap action' bez końca. Po jednym ponowieniu oba zielone; main eac698cc, f0535968 e2e zielone. Przyczyna nieznana (element poza ekranem, przewijanie albo zasłonięcie podczas animacji kwestii?). Uwaga: #1992 (ADR-0124 E3) zmienia tempo kwestii w dialogu.
-- Status: w PR #1997; wcześniej: zgłoszone
-- Pakiet właściciela: e2e
-- Przyczyna: koniec czasu testu, klatka pod SwiftShaderem trwa 1-4 s, a każde zdarzenie dotyku na nią czeka. Shard 3 e2e dochodzi do 1476-1500 s z limitu 1500 s, gdy powtórzy się jeden test, więc dzielenie touch.spec na dwa testy mu zagraża.
-
 ### G-1871 test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/sim/lublin)
 - Ważność: S3 · Zasięg: bramki autora, tools/test-related
 - Opis: Zmiana chunks.json nie wybiera skyline-landmarks.test.ts, bo import przez podścieżkę eksportu pakietu (@seki/sim/lublin) nie jest rozwiązywany. Znalazł autor G-1862 (#1994). Pokrewne: wskazówka map:bake pojawia się też przy zmianie leg-clips/body-clips.generated.ts (nadmiar bezpieczny, S4).
@@ -5598,24 +5403,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Według file-times.json baked-terrain.test.ts trwa w CI 32 ms, lokalnie 26 s. Albo pomiar w CI jest błędny (np. test pominięty albo czas modułu zamiast testów), albo test w CI nie robi tego co lokalnie; w obu przypadkach zaburza wyważenie shardów. Znalazł autor G-1862.
 - Status: zgłoszone
 - Pakiet właściciela: tools
-
-### G-1873 Zapis w kroku, w którym radiowóz kończy wezwanie na swoim pasie, nie wczytuje się (CorruptSaveError)
-- Ważność: S1 · Zasięg: zapis i autozapis w 1 kroku (1/60 s) na wezwanie policji; 6 z 6 wezwań w sondzie
-- Opis: wayBack() (police-lanes.ts) daje drogę o długości 0, a validate-police.ts isPath wymaga lineLength > 0; gracz traci cały zapis. Poprawka: droga zerowa kończy powrót od razu albo walidator dopuszcza 0 w etapie return. Źródło: audyt kodu 22.12 (Z1, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim, persistence
-
-### G-1874 Zapis nadpisuje slot bez walidacji: zepsuta migawka niszczy dobry zapis, a gracz widzi „zapisano”
-- Ważność: S2 · Zasięg: każdy zapis i autozapis przy rozbieżności stanu z walidatorem
-- Opis: SavePersistence.save (storage.ts:22) robi encodeSave i put bez findSchemaError; strata wychodzi przy wczytaniu. Poprawka: walidacja przed put, przy błędzie stary slot zostaje i jest komunikat błędu. Źródło: audyt kodu 22.12 (Z2, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: persistence
-
-### G-1875 Drony-duchy Tessen wiszą po wczytaniu w pościgu na 3 gwiazdkach
-- Ważność: S2 · Zasięg: wczytanie, F9 lub nowa gra w trakcie pościgu z dronami, do przeładowania strony
-- Opis: BabylonRenderer.clear() (babylon-renderer.ts:533) nie czyści DroneViews.scouts; do dwóch duchów zabiera sloty prawdziwym dronom, a despawn(id) trafia na ducha i zostawia postać o tym samym id. Źródło: audyt kodu 22.12 (Z4, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: engine
 
 ### G-1876 Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
 - Ważność: S3 · Zasięg: pauza albo wyjście do tytułu podczas jazdy
@@ -5664,6 +5451,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: car-audio.ts odczytuje podmianę sesji jako wysiadanie. Źródło: audyt kodu 22.12 (D3, docs/plany/audyt-kodu-22-12.md).
 - Status: zgłoszone
 - Pakiet właściciela: app
+- Paczka z G-1876 (22.12): ten sam CarAudio.frame w car-audio.ts; idzie w zleceniu „okna i HUD” po H10.
 
 ### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - Ważność: S4 · Zasięg: HUD, język en
@@ -5700,12 +5488,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: ai.victim zostaje po failContract; isEngaged (street.ts:57) i track (ganger-perception.ts:153) nie sprawdzają, czy ofiara żyje. Poprawka: liczyć pole tylko przy żywej ofierze albo zdjąć je w failContract. Źródło: audyt kodu 22.12 (A1, docs/plany/audyt-kodu-22-12-ai-policja.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim/ai
+- Paczka 1 (22.12): w naprawie, gałąź fix/g1889-straznik-bez-wyjscia.
 
 ### G-1890 Strażnik z tropem bez drogi zostaje podejrzliwy na zawsze
 - Ważność: S3 · Zasięg: krok za ścianą, kamera, hak rozpraszający, znalezione ciało; sonda z dostawionym murem, miejsce w mieście niewskazane
 - Opis: ganger-perception.ts:161: niezaalarmowany z lastKnown kończy trop tylko po dojściu na 1,5 m, limit GIVE_UP dotyczy zaalarmowanych. Szersza przyczyna G-935. Poprawka: limit czasu drogi do tropu. Źródło: audyt kodu 22.12 (A2, docs/plany/audyt-kodu-22-12-ai-policja.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim/ai
+- Paczka 1 (22.12): w naprawie, gałąź fix/g1889-straznik-bez-wyjscia.
 
 ### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
 - Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
@@ -5736,6 +5526,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: near() w body-watch-system.ts:95 mierzy odległość tylko w poziomie; znalazca nie ma limitu czasu. Źródło: audyt kodu 22.12 (A7, docs/plany/audyt-kodu-22-12-ai-policja.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim/ai
+- Paczka 1 (22.12): w naprawie, gałąź fix/g1889-straznik-bez-wyjscia.
 
 ### G-1896 Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
 - Ważność: S4 · Zasięg: jednostka po remount zawrócona do pościgu; rozszerza G-1391
@@ -5748,13 +5539,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: joinHunt i watchRoad (police-patrol-system.ts:91) wołają nearestPatrol 60 razy na sekundę bez odstępu ponowienia. Źródło: audyt kodu 22.12 (A9, docs/plany/audyt-kodu-22-12-ai-policja.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim
-
-### G-1898 Wygląd dopalacza zostaje po wczytaniu, nowej grze i śmierci
-- Ważność: S3 · Zasięg: wczytanie albo śmierć w trakcie dopalacza (4 s); wyprane kolory, linie prędkości i zwolniony deszcz do następnego użycia
-- Opis: ScreenFx.clear() (screen-fx.ts:502) nie wyłącza gradacji, linii prędkości ani tempa deszczu, a AbilityEnded nie przychodzi z nowej symulacji; sonda: 20 s po clear() efekt na 100%. Poprawka: clear() wyłącza, app włącza po wczytaniu przy activeTime > 0. Klasa G-1875. Źródło: audyt kodu 22.12 (M1, docs/plany/audyt-kodu-22-12-miasto-npr.md).
-- Status: zgłoszone
-- Pakiet właściciela: engine, app
-- Potwierdzone niezależnie drugą sondą (K1, docs/plany/audyt-kodu-22-12-postacie-kamera.md): minutę po clear() nasycenie -67 zamiast -12. Bez wszczepu w wczytanej grze ustępuje dopiero po przeładowaniu strony.
 
 ### G-1899 Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
 - Ważność: S4 · Zasięg: wejście w nową okolicę, do 19 nazw na jedno przejście w Starym Mieście; czas klatki niezmierzony, na telefonie możliwe S3
@@ -5805,33 +5589,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
-### G-1908 merge:main pisze „scalona” i kończy kodem 0, choć git odmówił scalenia
-- Ważność: S3 · Zasięg: nieśledzony plik, który main dodaje; z --push wypycha gałąź bez main (sonda)
-- Opis: merge-main.sh:60: błąd gita idzie do /dev/null, a pusta lista konfliktów przechodzi dalej. Poprawka: pusta lista po nieudanym scaleniu kończy błędem. Razem z G-1915. Źródło: audyt kodu 22.12 (N4, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1912 grid:verify daje „bez nowych”, gdy skan albo scan:diff padł
 - Ważność: S3 · Zasięg: weryfikacja nowej siatki mapy; literówka w polu baza wystarczy
 - Opis: verify.ts scan() nie sprawdza kodów wyjścia, przyjmuje stary raport i pomija klucze, które urosły (evaluate.ts:50). Źródło: audyt kodu 22.12 (N5, docs/plany/audyt-kodu-22-12-narzedzia.md).
 - Status: zgłoszone
 - Pakiet właściciela: tools/grid-verify
 
-### G-1913 merge-pr usuwa worktree i gałąź PR-a bez sprawdzenia niewypchniętych zmian
-- Ważność: S3 · Zasięg: scalenie PR-a, gdy autor ma lokalny commit albo otwarte pliki
-- Opis: merge-pr.sh:159: kontrola zawierania w scalonym head działa tylko dla worktree na innej gałęzi. Poprawka: ta sama kontrola dla każdej gałęzi, przy niezgodności ostrzeżenie i pozostawienie. Źródło: audyt kodu 22.12 (N6, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools/orkiestracja
-
 ### G-1914 apk-fetch kasuje cudze podkatalogi, gdy dostanie wspólny katalog
 - Ważność: S3 · Zasięg: podanie scratchpada zamiast <scratchpad>/apk-dl; dziś wołany bezpiecznie
 - Opis: apk-fetch.sh:34 usuwa wszystkie starsze podkatalogi bez sprawdzenia nazwy. Poprawka: tylko katalogi o nazwie ze skrótu sha. Źródło: audyt kodu 22.12 (N7, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
-### G-1915 Ponowione merge:main po padniętym kroku pomija przeliczenie, hashe i skan
-- Ważność: S3 · Zasięg: drugie uruchomienie po czerwonym skanie albo hashes:check; łapie dopiero CI
-- Opis: merge-main.sh:54 kończy „ma już origin/main”, kod 0. Poprawka: commit dopiero po kontrolach albo znacznik nieukończonego scalenia. Źródło: audyt kodu 22.12 (N8, docs/plany/audyt-kodu-22-12-narzedzia.md).
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
@@ -6114,6 +5880,106 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1962 Liczby po polsku z kropką zamiast przecinka
 - Ważność: S4 · Zasięg: minimapa, unik, wszczep, Breach, ceny
 - Opis: toFixed bez języka w minimap.tsx:180, body-hud.tsx:48, ability-widget.tsx:24, breach-panel.tsx:74; ceny bez formatNumber w app/src/presenters/trade.ts:32 i loot-view.ts:32. Portfel to G-1884. Źródło: audyt kodu 22.12 (U12, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1963 Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
+- Ważność: S4 · Zasięg: wczytanie albo F9 w trakcie przeładowania, strzału lub wstrząsu
+- Opis: CameraRig nie jest zerowany przez clear() renderera: po wczytaniu ruch kamery przeładowania trwa jeszcze do 2,9 s, zostają też odrzut i drgania. Ta sama klasa co G-1875 i G-1898. Znalezione przy ich naprawie (sonda autora).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1964 Cel trafiony przez Seki, a dobity przez cudze auto, liczy się jako jej zabójstwo
+- Ważność: S3 · Zasięg: ranny przechodzień albo wróg potrącony śmiertelnie przez ruch lub radiowóz
+- Opis: kill() i blow() w packages/sim/src/world/vehicle/strike.ts:176-204 ustawiają lastHitBy tylko, gdy prowadzi Seki, a nikt go nie czyści. Po cudzym potrąceniu zostaje sprawca wcześniejszego trafienia, więc death-system.ts:165 zapisuje jej morderstwo, XP, reputację i styl walki. Ta sama klasa co G-1172 (wybuch). Ślad w kodzie potwierdzony przez orkiestratora, bez sondy. Naprawa razem z G-1172. Źródło: docs/plany/god-object-hunt-22-12.md (H3).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+- Decyzja użytkownika 22.12: liczy się ostatni cios. Cudze auto kasuje jej udział (sprawca i styl), bez morderstwa, doświadczenia i reputacji. Trafienie już martwego w tym samym kroku nie zmienia sprawcy. Robić po H3, razem z G-1172.
+
+### G-1965 main-check zgłasza czerwony main, gdy test padł z braku pamięci albo czasu na przeciążonej maszynie
+- Ważność: S3 · Zasięg: średni
+- Opis: Po scaleniu #1991 (22.12 09:16) main-check dał kod 12: dwa testy vehicle-glass-plates po 33 i 22 s przy limicie 20 s i dwa procesy zabite SIGKILL (dmesg: brak pamięci w cgroup) przy obciążeniu 65 na 4 rdzeniach. Ten sam plik osobno 10/10, w CI najwolniejszy test 3,7 s. Fałszywy alarm wstrzymuje scalanie. Propozycja: przekroczony czas albo SIGKILL to wynik nierozstrzygnięty (kod 13), powtórka samych takich plików w jednym procesie, a dopiero jej porażka to czerwony main; prawdziwa asercja zostaje kodem 12 od razu. Strażnik: test main-check na atrapie z asercją, przekroczonym czasem i SIGKILL.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+- Drugi raz 22.12 po #2002: alchemia-ramp-pass.test.ts przekroczył 20 s przy obciążeniu ok. 20 na 4 rdzeniach; osobno 6/6, cały plik 27 s, w CI #2002 zielony. Main bez błędu.
+
+### G-1966 Wybuch ładunku Seki rani i zabija pracowników W-3 bez napaści i morderstwa
+- Ważność: S3 · Zasięg: średni
+- Opis: sabotage-loud.ts blast() nie woła noteViolence, więc ofiara, która z nią nie walczyła, nie jest skrzywdzona (wronged) i death-system.ts nie zapisuje morderstwa; strzał do tej samej osoby zapisuje. Decyzja użytkownika 22.12: przestępstwo jak strzał, przy świadku. Test przyjęcia: pracownik hali zabity ładunkiem to napaść i morderstwo, strażnik w walce nie. Robić po H3 (dealDamage).
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1967 Wybuch pomija pancerz i poziom trudności, gdy rani Seki
+- Ważność: S3 · Zasięg: średni
+- Opis: sabotage-loud.ts blast() odejmuje pełne obrażenia (do 60 HP); strzał i cios liczą pancerz oraz damageTaken (0,5 / 1 / 1,4, ADR-0066). Decyzja użytkownika 22.12: wybuch uwzględnia jedno i drugie, upadek zostaje stały na każdym poziomie. Test przyjęcia: ten sam ładunek na trzech poziomach i w ubraniu z pancerzem; upadek bez zmian. Robić po H3.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1968 Cudze trafienie alarmuje gangera przeciw Seki i zdradza jej położenie
+- Ważność: S3 · Zasięg: średni
+- Opis: strike.ts blow() i combat-system.ts ustawiają ai.alerted niezależnie od sprawcy, a ganger-perception.ts track() daje zaalarmowanemu bez kontaktu bieżące położenie Seki (lastKnown). Potrącony radiowozem ganger rusza na nią, choć jej nie widział, a jej późniejszy cios nie jest już napaścią. Decyzja użytkownika 22.12: cudze trafienie każe szukać tam, gdzie stoi (jak Short Circuit), jej własne alarmuje jak dziś. Test przyjęcia: ganger potrącony cudzym autem nie dostaje położenia Seki za ścianą. Robić po H3.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1969 Śmierć bez sprawcy obniża reputację Seki
+- Ważność: S3 · Zasięg: średni
+- Opis: death-system.ts:177 daje member-killed także przy lastHitBy === undefined, czyli gdy członka frakcji zabije auto, którego ona nie prowadzi. Komentarz obok mówi, że cudza śmierć nie idzie na jej konto. Decyzja użytkownika 22.12 (ostatni cios): bez spadku reputacji. reputation.test.ts:38-48 opiera się na pustym sprawcy, więc musi go podać. Robić razem z G-1964.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1970 Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
+- Ważność: S3 · Zasięg: średni
+- Opis: Weryfikator G-1873 (22.12): jednostka na końcu trasy patrolu, widziana, obraca się w miejscu o ok. 125 stopni w 5 s. Błąd starszy niż ta zmiana. Notatka: scratchpad v-g1873.md. Test przyjęcia: obrót widzianej jednostki tylko w ruchu, po łuku o promieniu skrętu auta.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1971 Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
+- Ważność: S4 · Zasięg: mały
+- Opis: packages/sim/test/fixtures/police-lanes-main.ts importuje denser z src, więc porównanie z wzorcem nie widzi zmiany WAY_PIECE (mutacja na 60 przechodzi; weryfikator G-1873, 22.12). Propozycja: wzorzec z własną kopią stałej. Test przyjęcia: mutacja WAY_PIECE pada.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1972 Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
+- Ważność: S3 · Zasięg: mały
+- Opis: Autor G-1933 (22.12): w 4 z 8 aut w ciasnej zatoce po włamaniu gra pokazuje podpowiedź wysiadania, a Seki zostaje w środku (exitSide i roomFor w vehicle-system.ts). Paczka z G-1088, G-1085, G-1086 i ADR-0136 etapy 1 i 11. Test przyjęcia: wysiada przodem, tyłem albo obok sąsiedniego auta, gdy obie strony są zastawione.
+- Status: potwierdzone (22.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Weryfikator #2006 (22.12): potwierdzone w kodzie, canGetOut nie woła exitSide, więc podpowiedź nie zna zastawionych stron.
+
+### G-1973 Zryw za kierownicą daje chwilę nietykalności
+- Ważność: S3 · Zasięg: mały
+- Opis: Z kodu, bez sondy (autor G-1933, 22.12): canDash nie sprawdza jazdy, więc zryw w aucie włącza perks.iframes. Potwierdzić w weryfikacji G-1933. Test przyjęcia: komenda zrywu za kierownicą nic nie robi i nie zużywa zasobu.
+- Status: potwierdzone (22.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Weryfikator #2006 (22.12): potwierdzone, zryw za kierownicą daje 0,3 s nietykalności.
+
+### G-1974 Wsiadanie do auta w locie kasuje obrażenia od upadku
+- Ważność: S3 · Zasięg: mały
+- Opis: Weryfikator #2006 (22.12), na bazie tak samo: upadek z 12 m zabiera 80 punktów, a z klawiszem wsiadania 1,8 m nad ziemią 0 (placeSeat w vehicle-system.ts). Paczka z G-1973 i zamachem ostrzem w aucie. Test przyjęcia: w locie nie da się wsiąść albo obrażenia od upadku są takie same jak bez auta.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1975 Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
+- Ważność: S3 · Zasięg: mały
+- Opis: Weryfikator #2006 (22.12), na bazie tak samo: meleeSystem nie sprawdza jazdy ani wsiadania, 4 zamachy w 2 s. Paczka z G-1973. Test przyjęcia: od naciśnięcia wsiadania do wysiadki żaden cios nie wychodzi.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1976 Siadanie na leżaku nie kończy podciągania
+- Ważność: S4 · Zasięg: mały
+- Opis: Weryfikator #2006 (22.12), z podstawionym stanem: sitDown (cinema-seat.ts) nie kasuje mantle i Seki siedzi 3,6 m od leżaka. Nie wiadomo, czy przy operatorze jest krawędź do podciągania. Test przyjęcia: siadanie woła wspólną funkcję z on-foot.ts.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1977 Telefon i menu postaci otwierają się nad oknem czekania, a Enter pod nimi przewija czas
+- Ważność: S3 · Zasięg: średni
+- Opis: Weryfikator H10 (#2003, 22.12), na main tak samo, odtworzone w jsdom na prawdziwej sesji: T w oknie czekania otwiera telefon, zegar stoi; Esc zamyka oba okna, Enter przeskakuje godzinę, a telefon zostaje. I otwiera menu postaci, Enter pod nim też przeskakuje godzinę. W packages/app/src/panels.ts to wait.blocksPhone i wait.blocksMenus = false; ui/src/phone/phone.tsx:101 ma własną listę okien. Paczka z G-1951, G-1952, G-1955, G-1876, G-1877. Test przyjęcia: przy otwartym czekaniu T i I nic nie otwierają, a Enter działa tylko dla okna na wierzchu.
+- Status: potwierdzone
+- Pakiet właściciela: app
+
+### G-1978 Klawisz B zmienia stację radia pod telefonem, czekaniem, przejazdem metra i ekranem końca
+- Ważność: S4 · Zasięg: mały
+- Opis: Z kodu, nieodtworzone (weryfikator H10, 22.12): ui/src/radio/radio.tsx:12 ma własną listę okien bez tych czterech. Paczka z poprzednim wpisem i G-1951. Test przyjęcia: B pod każdym oknem z packages/app/src/panels.ts nie zmienia stacji.
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
