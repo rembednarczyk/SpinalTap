@@ -1,4 +1,4 @@
-"""Calibration of the view cube on the cast's files (ADR-0132 E1): the table of the ADR's section „Z budowy E1”.
+"""Calibration of the view cube on the cast's files (ADR-0132 E1): the table of the ADR's section „Z budowy E1 i E2”.
 
     python3 -I tools/blender/characters/calibrate.py OUT_DIR [--res 1024]
 

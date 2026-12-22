@@ -174,11 +174,18 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 155 | luźne | 0089 8c | strojenie SMG Hebi | S | 8a, 8b | sim |
 | 156 | luźne | 0089 7b | punkty osłon w miejscach zleceń | M na dzielnicę | gra użytkownika, 0110 3b2 i 3b3 | sim |
 | 157 | luźne | 0089 7c | strażnik Tessen obchodzi graczkę | M | 7b | sim |
-| 158 | luźne | 0132 E3 | projekt stylu dla Moriego | M | nic | engine/ui/tools |
-| 159 | luźne | 0132 E4 | szkielet, wagi, eksport | L | E3 | engine/ui/tools |
-| 160 | luźne | 0132 E6 | kolor, twarz, mruganie | L | E4 | engine/ui/tools |
+| 158 | luźne | 0132 E3 | karta i rysunek Moriego w nowym stylu, z modyfikacją | M | nic | engine/ui/tools |
+| 159 | luźne | 0132 E4 | ciało, dłonie, ubranie, szkielet z wagami, eksport | L | E3b przyjęte przez użytkownika | engine/ui/tools |
+| 160 | luźne | 0132 E6 | jeden atlas, kolor ubrania, samogłoski | M | E4 | engine/ui/tools |
 | 161 | luźne | 0132 E7 | Mori w grze, ocena na zrzutach | S | E6, użytkownik | engine/ui/tools |
 | 162 | luźne | 0132 E5 | stały krok sprężystych kości | M | nic, nie blokuje E7 | engine/ui/tools |
+| 196 | luźne | 0132 P1 | próba ręki w czterech poziomach zamożności, w toku | S | nic | dokumenty |
+| 197 | luźne | 0132 E0 | obsada bez generatora: krawaty, włosy, stroje dzieci, Archiwistka | S | pytanie 6 z ADR-u | engine/ui/tools i sim |
+| 198 | luźne | 0132 E2b | podgląd w stylu gry, stałe arkusze, raport liczbowy, ślepa ocena | M | nic | engine/ui/tools |
+| 199 | luźne | 0132 E3b | głowa Moriego na dzisiejszym ciele, zrzuty z kliniki | M | E2b, E3, pytanie 5 z ADR-u | engine/ui/tools |
+| 200 | luźne | 0132 E8a | Kaito z tego samego kodu, biblioteka części, miary odróżnialności | M | E7 | engine/ui/tools |
+| 201 | luźne | 0132 E8b | po jednej: Ume, Ren, Oyaji, Kurosawa, Genzō, Nao | S albo M na postać | E8a; od szóstego pliku 0076 5a | engine/ui/tools |
+| 202 | luźne | 0132 E9 | poziomy zamożności jako parametr części mechanicznych | M | P1, E8a | engine/ui/tools |
 | 163 | luźne | 0086 U1 | hełm | M | nic | engine/ui/tools |
 | 164 | luźne | 0086 U2 | kamizelka z płytami | M | U1 | engine/ui/tools |
 | 165 | luźne | 0086 U3 | jedna tabela kolorów rzadkości | S | nic | engine/ui/tools i `core` |
