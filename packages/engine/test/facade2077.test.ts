@@ -323,7 +323,7 @@ describe("the capsule (ADR-0143, P3a)", () => {
     }
   });
 
-  it("counts a window lit by a fiftieth past the shader's thresholds, for the error of a card's sine", () => {
+  it("counts a window lit by three hundredths past the shader's thresholds, for the error of a card's sine", () => {
     // `facadeGlass`: lit where the storey's hash is over 0.22 and the window's over 1 - share.
     const f = Math.fround;
     const fract = (v: number) => v - Math.floor(v);
@@ -333,10 +333,15 @@ describe("the capsule (ADR-0143, P3a)", () => {
       const [share, off] = [0.34 + 0.28 * fract(seed * 7.7), f(seed * 137)];
       return [[hash(1, f(seed * 91)) - 0.22, hash(off, f(1 + off)) - (1 - share)] as const];
     });
-    expect(over.length).toBeGreaterThan(40);
+    expect(over.length).toBeGreaterThan(15);
     const least = Math.min(...over.flat());
-    expect(least).toBeGreaterThanOrEqual(0.02);
-    expect(least).toBeLessThan(0.04);
+    expect(least).toBeGreaterThanOrEqual(0.03);
+    expect(least).toBeLessThan(0.06);
+  });
+
+  it("knows the seeds a software card left dark, whose sine loses the last bit of its turn", () => {
+    // Seen in the game drawn by SwiftShader (22.12): true sines light them, a card that multiplies by 1/2π does not.
+    for (const seed of [0.982421875, 0.064453125, 0.076171875, 0.572265625]) expect(litAtNight(seed, 0, 1), `${seed}`).toBe(false);
   });
 
   it("finds a lit seed for any building", () => {
@@ -348,10 +353,8 @@ describe("the capsule (ADR-0143, P3a)", () => {
       const tall = capsuleSeed(look * 7919 * 257, 1, 2);
       expect(litAtNight(tall, 0, 1)).toBe(true);
       expect(litAtNight(tall, 0, 2)).toBe(false);
-      // The smallest arguments of the shader's sine: a card's error grows with them.
-      expect(Math.max(wide, tall)).toBeLessThan(0.2);
     }
     // Not one for all: their lights and curtains differ from building to building.
-    expect(seeds.size).toBe(3);
+    expect(seeds.size).toBeGreaterThan(5);
   });
 });

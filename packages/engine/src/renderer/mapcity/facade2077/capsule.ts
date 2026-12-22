@@ -32,18 +32,24 @@ export const capsuleFits = (fr: Front, s: CapsuleSpot): boolean => {
 
 const fract = (v: number): number => v - Math.floor(v);
 const single = Math.fround;
-const [KX, KY, KS] = [single(127.1), single(311.7), single(43758.5453)];
+const [KX, KY, KS, TURNS] = [single(127.1), single(311.7), single(43758.5453), single(1 / (2 * Math.PI))];
+
+/** A card's sine by its two ways to bring the argument into a turn: truly, or times 1/2π in single precision, whose last bit it loses. */
+const sines = (x: number): readonly number[] => {
+  const turns = single(x * TURNS);
+  return [Math.sin(x), Math.sin((turns - Math.round(turns)) * 2 * Math.PI)];
+};
 
 /**
- * The shader's `hash` (`npr/toon-shader.ts`) in single precision, once for each way a card may round its dot product:
- * two products and a sum, or either product fused into it. The sine is multiplied by 43 758, so the last bit of its
- * argument gives another number.
+ * The shader's `hash` (`npr/toon-shader.ts`) in single precision, once for each way a card may round its dot product
+ * (two products and a sum, or either product fused into it) and reduce its sine. The sine is multiplied by 43 758, so
+ * the last bit of its argument gives another number.
  */
 const hashes = (x: number, y: number): readonly number[] =>
-  [single(x * KX) + single(y * KY), x * KX + single(y * KY), single(x * KX) + y * KY].map((d) => fract(single(single(Math.sin(single(d))) * KS)));
+  [single(x * KX) + single(y * KY), x * KX + single(y * KY), single(x * KX) + y * KY].flatMap((d) => sines(single(d))).map((s) => fract(single(single(s) * KS)));
 
 /** How far over a threshold a hash stands to count, for the error of a card's own sine. */
-const SURE = 0.02;
+const SURE = 0.03;
 
 /** Does the facade shader light the window in bay `c` of storey `row` at night with this seed (`facadeGlass`), whichever way the card rounds? */
 export const litAtNight = (seed: number, c: number, row: number): boolean => {
@@ -51,15 +57,13 @@ export const litAtNight = (seed: number, c: number, row: number): boolean => {
   return hashes(row, single(seed * 91)).every((h) => h >= 0.22 + SURE) && hashes(single(c + single(seed * 137)), single(row + single(seed * 137))).every((h) => h >= 1 - share + SURE && h < 1 - SURE);
 };
 
-/** Of the lit seeds, the building takes one of this many smallest: a small seed is a small argument of the sine, which a card reduces the most truly. */
-const FIRST = 3;
-
-/** A seed that lights the lower window of a capsule (both panes of a wide one) and leaves the upper one dark where it can. */
+/** A seed that lights the lower window of a capsule (both panes of a wide one) and leaves the upper one dark where it can, one of a building's own. */
 export const capsuleSeed = (look: number, panes: number, rows: number): number => {
   const bins = Array.from({ length: 256 }, (_, k) => seedBin(k / 256));
   const lit = bins.filter((s) => Array.from({ length: panes }, (_, c) => litAtNight(s, c, 1)).every(Boolean));
   const dark = lit.filter((s) => rows < 2 || !litAtNight(s, 0, 2));
-  return (dark.length > 0 ? dark : lit)[(look >>> 8) % FIRST]!;
+  const from = dark.length > 0 ? dark : lit;
+  return from[(look >>> 8) % from.length]!;
 };
 
 export const capsule = (fr: Front, s: CapsuleSpot, colors: FrontColors, lite: boolean): void => {

@@ -141,15 +141,15 @@
   {
    "nazwa": "SURE x0.5",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/capsule.ts",
-   "tekst": "const SURE = 0.02;",
-   "zamiana": "const SURE = 0.01;",
+   "tekst": "const SURE = 0.03;",
+   "zamiana": "const SURE = 0.015;",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "SURE x3",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/capsule.ts",
-   "tekst": "const SURE = 0.02;",
-   "zamiana": "const SURE = 0.06;",
+   "tekst": "const SURE = 0.03;",
+   "zamiana": "const SURE = 0.09;",
    "oczekiwanie": "pada"
   },
   {
