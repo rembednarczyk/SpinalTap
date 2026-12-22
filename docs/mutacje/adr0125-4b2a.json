@@ -547,6 +547,159 @@
    "testy": [
     "packages/engine/test/move-clips.test.ts"
    ]
+  },
+  {
+   "nazwa": "KNEE_TIP w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const KNEE_TIP = 0.35;",
+   "zamiana": "const KNEE_TIP = 0.175;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_TIP w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const KNEE_TIP = 0.35;",
+   "zamiana": "const KNEE_TIP = 1.05;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_TURN w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const KNEE_TURN = 0.75;",
+   "zamiana": "const KNEE_TURN = 0.375;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_TURN w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const KNEE_TURN = 0.75;",
+   "zamiana": "const KNEE_TURN = 2.25;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FOLD w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const FOLD = 1.4;",
+   "zamiana": "const FOLD = 0.7;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FOLD w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const FOLD = 1.4;",
+   "zamiana": "const FOLD = 4.2;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_CLEARS w dół",
+   "plik": "packages/engine/src/camera/view-fists.ts",
+   "tekst": "const KNEE_CLEARS = 0.17;",
+   "zamiana": "const KNEE_CLEARS = 0.085;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_CLEARS w górę",
+   "plik": "packages/engine/src/camera/view-fists.ts",
+   "tekst": "const KNEE_CLEARS = 0.17;",
+   "zamiana": "const KNEE_CLEARS = 0.51;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LENGTH w dół",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "const LENGTH = 0.36;",
+   "zamiana": "const LENGTH = 0.18;",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LENGTH w górę",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "const LENGTH = 0.36;",
+   "zamiana": "const LENGTH = 1.08;",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "OFF_SKIN w dół",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "const OFF_SKIN = 0.003;",
+   "zamiana": "const OFF_SKIN = 0.0015;",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "OFF_SKIN w górę",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "const OFF_SKIN = 0.003;",
+   "zamiana": "const OFF_SKIN = 0.009;",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano wyżej w kadrze",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "kickKnee: [-0.2, -0.25, 0.78]",
+   "zamiana": "kickKnee: [-0.2, -0.13, 0.78]",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano na środku",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "kickKnee: [-0.2, -0.25, 0.78]",
+   "zamiana": "kickKnee: [0, -0.25, 0.78]",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szorty stroną nowej siatki",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "    shorts.sideOrientation = (m as Mesh).sideOrientation;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szorty bez zgody pliku",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "if (spec.shorts) wearShorts",
+   "zamiana": "if (spec.shorts !== undefined) wearShorts",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa ręka zostaje przy kolanie w locie",
+   "plik": "packages/engine/src/camera/view-fists.ts",
+   "tekst": "side === \"left\" && !swing?.air",
+   "zamiana": "side === \"left\"",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
   }
  ]
 }
