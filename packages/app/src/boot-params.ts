@@ -1,0 +1,74 @@
+import { type WeatherId, weatherIdOf } from "@seki/core";
+
+const TIERS = ["low", "medium", "high"] as const;
+type Tier = (typeof TIERS)[number];
+const DENSITIES = ["off", ...TIERS] as const;
+type Density = (typeof DENSITIES)[number];
+
+const oneOf = <T extends string>(allowed: readonly T[], value: string | null): T | null => allowed.find((v) => v === value) ?? null;
+
+/** What the page's address asks of the start: for tests, bug reports and developers; a player's address has none of it. */
+export interface BootParams {
+  /** `?reference`: the still frame of the NPR snapshot. */
+  readonly reference: boolean;
+  /** `?touch`: the on-screen pad, whatever the pointer (testing on desktop). */
+  readonly touch: boolean;
+  /** `?seed=<n>`: the run's seed; the reference frame has its own. Null: a random one each new game. */
+  readonly seed: number | null;
+  /**
+   * The first waking (17.12) on a player's new game. A fixed seed is a spec's or a repro's run, which starts in control
+   * as before unless it asks for it (`?wake=on`), and the reference frame never plays it.
+   */
+  readonly wake: boolean;
+  /** `?quality=low|medium|high`: wins over the saved setting, so tests and bug reports can force any tier (ADR-0036). */
+  readonly quality: Tier | null;
+  /** `?crowd=off|low|medium|high`, else the crowd follows the graphics quality (ADR-0041). */
+  readonly crowd: Density | null;
+  /** `?traffic=off|low|medium|high`, else the traffic follows the crowd (ADR-0050). */
+  readonly traffic: Density | null;
+  /**
+   * `?weather=clear|overcast|drizzle|rain|storm|fog|smog` holds the sky, which else follows the run's seed and clock
+   * (ADR-0112). The reference frame holds its own (§5): the rain, wet streets with no fog or smog, as the NPR snapshot
+   * was taken.
+   */
+  readonly weather: WeatherId | null;
+  /** `?city=off`: the plain blocks in place of the city kit and its props. */
+  readonly city: boolean;
+  /** `?cover=low|high`: the cover preview (ADR-0129 stage 1), the heroine goes in and out of cover on a loop. */
+  readonly cover: "low" | "high" | null;
+  /** `?telemetry=1`: the driven car's telemetry (ADR-0097 §3). */
+  readonly telemetry: boolean;
+  /**
+   * The character models' manifest: `?models=<url>` for another cast. Null (`?models=off`) is the procedural cast; the
+   * reference frame has it too, so the NPR snapshot does not depend on downloads.
+   */
+  readonly models: string | null;
+  /** `?audio=off`: the pure synth, no recorded sounds. */
+  readonly recordedAudio: boolean;
+}
+
+const REFERENCE_SEED = 42;
+const MODELS_MANIFEST = "./models/manifest.json";
+
+/** Reads the address's query (`location.search`); a value it does not know is as if it were not there. */
+export const bootParams = (search: string): BootParams => {
+  const params = new URLSearchParams(search);
+  const reference = params.has("reference");
+  const seed = params.get("seed");
+  const models = params.get("models");
+  return {
+    reference,
+    touch: params.has("touch"),
+    seed: seed ? Number(seed) : reference ? REFERENCE_SEED : null,
+    wake: !reference && (seed === null || params.get("wake") === "on"),
+    quality: oneOf(TIERS, params.get("quality")),
+    crowd: oneOf(DENSITIES, params.get("crowd")),
+    traffic: oneOf(DENSITIES, params.get("traffic")),
+    weather: weatherIdOf(params.get("weather")) ?? (reference ? "rain" : null),
+    city: params.get("city") !== "off",
+    cover: oneOf(["low", "high"], params.get("cover")),
+    telemetry: params.get("telemetry") === "1",
+    models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
+    recordedAudio: params.get("audio") !== "off",
+  };
+};
