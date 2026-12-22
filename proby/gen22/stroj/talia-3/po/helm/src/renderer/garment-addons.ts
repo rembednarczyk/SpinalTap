@@ -26,8 +26,8 @@ export interface AddOn {
 
 const DOME = { sink: 0.12, tilt: -0.28, slice: 0.56 } as const;
 
-/** Height over a dome's tilted rim, and a little more, so the ink hull of the hair cut there does not climb the shell. */
-const overDome = (h: number) => (p: Vector3): number => (p.y + h * DOME.sink) * Math.cos(DOME.tilt) + p.z * Math.sin(DOME.tilt) - h * Math.cos(Math.PI * DOME.slice) + 0.002;
+/** Height over a dome's tilted rim: just inside it, so neither the ink hull of the hair cut there climbs the shell nor skin shows under the rim. */
+const overDome = (h: number) => (p: Vector3): number => (p.y + h * DOME.sink) * Math.cos(DOME.tilt) + p.z * Math.sin(DOME.tilt) - h * Math.cos(Math.PI * DOME.slice) - 0.001;
 
 /** A dome: the top of a sphere, open below and seen from inside too, its front edge tilted up off the eyes. */
 const dome = (scene: Scene, name: string, w: number, h: number, d: number): Mesh => {

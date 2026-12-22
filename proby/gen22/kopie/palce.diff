@@ -1,3 +1,226 @@
+diff --git a/changelog.d/2026-12-22-palce-dloni.md b/changelog.d/2026-12-22-palce-dloni.md
+new file mode 100644
+index 00000000..9ce4a292
+--- /dev/null
++++ b/changelog.d/2026-12-22-palce-dloni.md
+@@ -0,0 +1 @@
++Dłonie postaci nie mają już stale wyprostowanych palców: palce idą za animacją w staniu, chodzie, biegu, walce, rozmowie, przy telefonie, na drabinie i za kierownicą, a wolna dłoń jest odprężona (G-2017).
+diff --git a/docs/mutacje/g2017.json b/docs/mutacje/g2017.json
+new file mode 100644
+index 00000000..fb96c668
+--- /dev/null
++++ b/docs/mutacje/g2017.json
+@@ -0,0 +1,210 @@
++{
++ "opis": "Palce modeli z klipów (G-2017): palce z klipu, pierwszeństwo chwytu, rozluźnienie, praca tylko w kadrze, siła chwytów i progi po obu stronach",
++ "testy": [
++  "packages/engine/test/finger-pose.test.ts",
++  "packages/engine/test/finger-reactions.test.ts",
++  "packages/engine/test/finger-model.test.ts",
++  "tools/animations/test/finger-math.test.ts"
++ ],
++ "mutacje": [
++  {
++   "nazwa": "silnik nie bierze palców z klipów",
++   "plik": "packages/engine/src/renderer/clips/finger-sample.ts",
++   "tekst": "  return row && fingersAt(row, frames, x);",
++   "zamiana": "  return row && undefined;",
++   "testy": [
++    "packages/engine/test/finger-model.test.ts"
++   ]
++  },
++  {
++   "nazwa": "model nie dostaje palców",
++   "plik": "packages/engine/src/renderer/model-rig.ts",
++   "tekst": "    if (dt > 0) this.poseFingers(dt);",
++   "zamiana": "",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "chwyt nie ma pierwszeństwa przed klipem",
++   "plik": "packages/engine/src/renderer/finger-pose.ts",
++   "tekst": "  return rig.fingers[i]! + (rig.fist[side] - rig.fingers[i]!) * rig.hold[side];",
++   "zamiana": "  return rig.fingers[i]!;",
++   "testy": [
++    "packages/engine/test/finger-pose.test.ts",
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "klip w ruchu nie kładzie palców",
++   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
++   "tekst": "  layFingers(rig, stepFingers(mix, s.phase, rig.fingers), w, w);",
++   "zamiana": "",
++   "testy": [
++    "packages/engine/test/finger-model.test.ts"
++   ]
++  },
++  {
++   "nazwa": "lewa dłoń dostaje palce prawej",
++   "plik": "packages/engine/src/renderer/clips/finger-table.ts",
++   "tekst": "for (let i = 1; i <= BOTH_HANDS; i++) out.push(",
++   "zamiana": "for (let j = 1, i = 6; j <= BOTH_HANDS; j++, i = ((j + 4) % 10) + 1) out.push(",
++   "testy": [
++    "tools/animations/test/finger-math.test.ts"
++   ]
++  },
++  {
++   "nazwa": "nieprzytomna nie rozluźnia dłoni",
++   "plik": "packages/engine/src/renderer/joint-pose.ts",
++   "tekst": "  if (fist === undefined) return slackHands(rig, w);",
++   "zamiana": "  if (fist === undefined) return;",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "poza kadrem palce dalej liczone",
++   "plik": "packages/engine/src/renderer/character-models.ts",
++   "tekst": "!seen ? 0 :",
++   "zamiana": "!seen ? dt :",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "wejście w kadr bez dołożenia palców od razu",
++   "plik": "packages/engine/src/renderer/character-models.ts",
++   "tekst": "this.handsHidden.has(rig) ? Infinity : dt",
++   "zamiana": "dt",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "podporowa dłoń pistoletu 0,25 zamiast 0,5",
++   "plik": "packages/engine/src/renderer/character-animation.ts",
++   "tekst": "closeHand(rig, 0, 0.5, smooth",
++   "zamiana": "closeHand(rig, 0, 0.25, smooth",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "podporowa dłoń pistoletu 1 zamiast 0,5",
++   "plik": "packages/engine/src/renderer/character-animation.ts",
++   "tekst": "closeHand(rig, 0, 0.5, smooth",
++   "zamiana": "closeHand(rig, 0, 1, smooth",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "dłoń pod lufą 0,3 zamiast 0,6",
++   "plik": "packages/engine/src/renderer/character-animation.ts",
++   "tekst": "closeHand(rig, 0, 0.6, left)",
++   "zamiana": "closeHand(rig, 0, 0.3, left)",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "dłoń pod lufą 1 zamiast 0,6",
++   "plik": "packages/engine/src/renderer/character-animation.ts",
++   "tekst": "closeHand(rig, 0, 0.6, left)",
++   "zamiana": "closeHand(rig, 0, 1, left)",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "puszka 0,25 zamiast 0,5",
++   "plik": "packages/engine/src/renderer/activity-props.ts",
++   "tekst": "drink: [0, 0.5]",
++   "zamiana": "drink: [0, 0.25]",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "puszka 1 zamiast 0,5",
++   "plik": "packages/engine/src/renderer/activity-props.ts",
++   "tekst": "drink: [0, 0.5]",
++   "zamiana": "drink: [0, 1]",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "miotła 0,42 zamiast 0,85",
++   "plik": "packages/engine/src/renderer/activity-props.ts",
++   "tekst": "sweep: [0.85, 0.85]",
++   "zamiana": "sweep: [0.42, 0.42]",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "miotła 1 zamiast 0,85",
++   "plik": "packages/engine/src/renderer/activity-props.ts",
++   "tekst": "sweep: [0.85, 0.85]",
++   "zamiana": "sweep: [1, 1]",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "miska 0,17 zamiast 0,35",
++   "plik": "packages/engine/src/renderer/activity-props.ts",
++   "tekst": "eat: [0.35, 0]",
++   "zamiana": "eat: [0.17, 0]",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "miska 1 zamiast 0,35",
++   "plik": "packages/engine/src/renderer/activity-props.ts",
++   "tekst": "eat: [0.35, 0]",
++   "zamiana": "eat: [1, 0]",
++   "testy": [
++    "packages/engine/test/finger-reactions.test.ts"
++   ]
++  },
++  {
++   "nazwa": "dłoń na szczeblu 0,4 zamiast 0,8",
++   "plik": "packages/engine/src/renderer/ladder-hands.ts",
++   "tekst": "closeHand(rig, h.f, 0.8,",
++   "zamiana": "closeHand(rig, h.f, 0.4,",
++   "testy": [
++    "packages/engine/test/ladder-hands.test.ts"
++   ]
++  },
++  {
++   "nazwa": "dłoń na szczeblu 1 zamiast 0,8",
++   "plik": "packages/engine/src/renderer/ladder-hands.ts",
++   "tekst": "closeHand(rig, h.f, 0.8,",
++   "zamiana": "closeHand(rig, h.f, 1,",
++   "testy": [
++    "packages/engine/test/ladder-hands.test.ts"
++   ]
++  },
++  {
++   "nazwa": "plik bez ruchu palców: próg 0,05 zamiast 0,01",
++   "plik": "tools/animations/src/finger-math.ts",
++   "tekst": "|| v < 0.01)",
++   "zamiana": "|| v < 0.05)",
++   "testy": [
++    "tools/animations/test/finger-math.test.ts"
++   ]
++  },
++  {
++   "nazwa": "plik bez ruchu palców: próg 0",
++   "plik": "tools/animations/src/finger-math.ts",
++   "tekst": "|| v < 0.01)",
++   "zamiana": "|| v < 0)",
++   "testy": [
++    "tools/animations/test/finger-math.test.ts"
++   ]
++  }
++ ]
++}
 diff --git a/packages/engine/src/renderer/activity-props.ts b/packages/engine/src/renderer/activity-props.ts
 index fe073350..e8d466d7 100644
 --- a/packages/engine/src/renderer/activity-props.ts
@@ -736,10 +959,10 @@ index fc8dc0c6..9c8c0a30 100644
  
  /** Where her eyes are on the posed rig and where they look (world): a little in front of the head, at its eye level standing. */
 diff --git a/packages/engine/src/renderer/finger-curl.ts b/packages/engine/src/renderer/finger-curl.ts
-index 148b48f2..943e064f 100644
+index 148b48f2..9ba6fbf9 100644
 --- a/packages/engine/src/renderer/finger-curl.ts
 +++ b/packages/engine/src/renderer/finger-curl.ts
-@@ -1,18 +1,12 @@
+@@ -1,25 +1,19 @@
  import { Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
  
 -const FINGERS = ["thumb", "index", "middle", "ring", "little"] as const;
@@ -762,16 +985,26 @@ index 148b48f2..943e064f 100644
    /** 1 the knuckle .. 3 the last joint. */
    readonly at: number;
    readonly node: TransformNode;
-@@ -40,6 +34,8 @@ export class FingerCurl {
+   /** The next joint (or the tip's end bone): where this one points. */
+   readonly child: TransformNode;
+   /** Bind rotation against the parent. */
+-  readonly bind: Matrix;
++  readonly bind: Quaternion;
+   /** Axis the joint bends about, in the parent's frame. */
+   readonly axis: Vector3;
+   readonly bend: number;
+@@ -39,7 +33,10 @@ export class FingerCurl {
+   private readonly rotation = new Matrix();
    private readonly turn = new Matrix();
    private readonly parentBack = new Matrix();
++  private readonly bending = new Quaternion();
    private last = "";
 +  /** Each finger's bend as last set by `bend`, in `BEND_STEP`s; -1 after anything else set it. */
 +  private readonly bent = FINGERS_OF_HAND.map(() => -1);
  
    private constructor(private readonly joints: readonly Joint[]) {}
  
-@@ -57,7 +53,7 @@ export class FingerCurl {
+@@ -57,7 +54,7 @@ export class FingerCurl {
      const across =
        thumb && middle && thumb.parent === hand && middle.parent === hand ? Vector3.TransformNormal(middle.position.subtract(thumb.position), rotationOf(hand)).normalize() : down;
      const thumbTo = across.add(down.scale(0.6)).normalize();
@@ -780,16 +1013,19 @@ index 148b48f2..943e064f 100644
        for (let i = 1; i <= 3; i++) {
          const node = find(finger, i);
          const child = node?.getChildren((n): n is TransformNode => "position" in n, true)[0];
-@@ -69,7 +65,7 @@ export class FingerCurl {
+@@ -67,9 +64,8 @@ export class FingerCurl {
+         const turn = Vector3.Cross(along, finger === "thumb" ? thumbTo : down);
+         if (turn.lengthSquared() < 1e-8) continue;
          const axis = Vector3.TransformNormal(turn.normalize(), rotationOf(parent).transpose());
-         const bind = Matrix.Identity();
-         (node.rotationQuaternion ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z)).toRotationMatrix(bind);
+-        const bind = Matrix.Identity();
+-        (node.rotationQuaternion ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z)).toRotationMatrix(bind);
 -        joints.push({ finger, at: i, node, child, bind, axis, bend: BEND[finger][i - 1]! });
++        const bind = node.rotationQuaternion?.clone().normalize() ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z);
 +        joints.push({ finger, at: i, node, child, bind, axis, bend: FINGER_BEND[finger][i - 1]! });
        }
      }
      return joints.length > 0 ? new FingerCurl(joints) : null;
-@@ -85,16 +81,41 @@ export class FingerCurl {
+@@ -85,16 +81,39 @@ export class FingerCurl {
      const key = `${amount}|${index}|${thumb}|${thumbRoot}`;
      if (key === this.last) return;
      this.last = key;
@@ -826,17 +1062,15 @@ index 148b48f2..943e064f 100644
 +  }
 +
 +  private turnJoint(j: Joint, share: number): void {
-+    Matrix.RotationAxisToRef(j.axis, j.bend * share, this.turn);
-+    j.bind.multiplyToRef(this.turn, this.rotation);
-+    const q = j.node.rotationQuaternion ?? new Quaternion();
-+    Quaternion.FromRotationMatrixToRef(this.rotation, q);
-+    j.node.rotationQuaternion = q;
++    Quaternion.RotationAxisToRef(j.axis, j.bend * share, this.bending);
++    j.node.rotationQuaternion ??= new Quaternion();
++    this.bending.multiplyToRef(j.bind, j.node.rotationQuaternion);
 +  }
 +
    /**
     * Turns the thumb's joints, knuckle to tip, so that each points at its point of `points` (world
     * space: the next joint's, the tip's), after `apply`: a thumb laid along a path round a grip
-@@ -103,6 +124,7 @@ export class FingerCurl {
+@@ -103,6 +122,7 @@ export class FingerCurl {
     */
    aimThumb(points: readonly Vector3[]): void {
      this.last = "";
@@ -1445,10 +1679,10 @@ index 00000000..f648239f
 +});
 diff --git a/packages/engine/test/finger-reactions.test.ts b/packages/engine/test/finger-reactions.test.ts
 new file mode 100644
-index 00000000..8c3c441c
+index 00000000..72a96fe3
 --- /dev/null
 +++ b/packages/engine/test/finger-reactions.test.ts
-@@ -0,0 +1,181 @@
+@@ -0,0 +1,200 @@
 +import type { ActivityId, AppearanceDescriptor, Transform } from "@seki/core";
 +import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 +import { FreeCamera, Vector3 } from "../src/babylon";
@@ -1552,7 +1786,7 @@ index 00000000..8c3c441c
 +    fists(open, "right").slice(1).forEach((v) => expect(v).toBeLessThan(0.7));
 +  });
 +
-+  it("move with a talk's gestures and hold a phone, a can and a broom", () => {
++  it("move with a talk's gestures and hold a phone, a can, a bowl and a broom", () => {
 +    emptyHanded();
 +    doing("phone");
 +    const phone = fists(play("the phone", 1.5), "right");
@@ -1560,6 +1794,9 @@ index 00000000..8c3c441c
 +    doing("drink");
 +    play("a drink", 1.2);
 +    expectHeld(was!, "right", 0.5);
++    doing("eat");
++    play("a meal", 1.2);
++    expectHeld(was!, "left", 0.35);
 +    doing("sweep");
 +    play("sweeping", 1.2);
 +    expectHeld(was!, "right", 0.85);
@@ -1629,7 +1866,53 @@ index 00000000..8c3c441c
 +    back.forEach((v, i) => expect(v / FIST_DEGREES[i % 5]!, `finger ${i}`).toBeCloseTo(fingerTarget(rig, i), 1));
 +    expect(back[1]).toBeLessThan(fight[1]! - 60);
 +  });
++
++  it("go slack over the first half second of a death", () => {
++    stage.scene.activeCamera = null;
++    stage.views.setAppearance(1, HANDGUN);
++    play("the handgun out", 1);
++    expect(rig.hold[1]).toBe(1);
++    stage.views.despawn(1, true);
++    const fall = (seconds: number): void => {
++      for (let f = 0; f < seconds * FPS; f++) stage.views.update(1 / FPS);
++    };
++    fall(0.4);
++    // Still going slack: a third of what the fall's clip does with the hand is left.
++    expect(Math.max(...LIMP.map((v, i) => Math.abs(fingerTarget(rig, i) - v)))).toBeGreaterThan(0.1);
++    fall(0.3);
++    LIMP.forEach((v, i) => expect(fingerTarget(rig, i), `finger ${i}`).toBeCloseTo(v, 2));
++  });
 +});
+diff --git a/packages/engine/test/ladder-hands.test.ts b/packages/engine/test/ladder-hands.test.ts
+index 24973376..366bf2da 100644
+--- a/packages/engine/test/ladder-hands.test.ts
++++ b/packages/engine/test/ladder-hands.test.ts
+@@ -27,6 +27,25 @@ describe("both hands on the ladder (ADR-0021)", () => {
+     expect(rig.gunHand!.scaling.x).toBe(1);
+   });
+ 
++  it("a hand on a rung closes on it firmly, one on its way to the next is as free as its clip has it (G-2017)", () => {
++    const scene = new Scene(new NullEngine());
++    const rig = buildHeroine(scene, new ToonMaterials(scene), "h");
++    const held: number[] = [];
++    let least = 1;
++    frames(3, (dt) => {
++      rig.root.position.y += 1.2 * dt;
++      animateRig(rig, 1.2, dt, 0, {}, { climb: 1.2 });
++      if (rig.climbBlend < 0.99) return;
++      for (const h of [0, 1] as const) {
++        if (rig.hold[h] > 0.98) held.push(rig.fist[h]);
++        least = Math.min(least, rig.hold[h]);
++      }
++    });
++    expect(held.length).toBeGreaterThan(20);
++    for (const v of held) expect(v).toBeCloseTo(0.8, 1);
++    expect(least).toBeLessThan(0.3);
++  });
++
+   it("the FPP weapon drops out of view on the ladder and comes back off it", () => {
+     const scene = new Scene(new NullEngine());
+     const camera = new CameraRig(scene, new ToonMaterials(scene), () => false);
 diff --git a/tools/animations/src/finger-math.ts b/tools/animations/src/finger-math.ts
 new file mode 100644
 index 00000000..e3d11743
