@@ -5570,25 +5570,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1904 Cotygodniowe odświeżenie mapy od 14.11 nie otworzyło żadnego PR-a i nikt tego nie widzi
-- Ważność: S3 · Zasięg: workflow map-refresh; 4 gałęzie map-refresh/* na origin bez PR-ów
-- Opis: Repozytorium nie pozwala GitHub Actions otwierać PR-ów (5 przebiegów), jeden przekroczył godzinę, ostatni padł na G-1906. Żaden skrypt orkiestracji nie czyta wyniku. Poprawka: przełącznik w ustawieniach (użytkownik) i wynik ostatniego przebiegu w pnpm status. Źródło: audyt kodu 22.12 (N1, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools, .github
-- 22.12: użytkownik włączył przełącznik w ustawieniach repozytorium; odczytu przez API proxy nie pozwala, sprawdzi przebieg po naprawie G-1906.
-
-### G-1906 map:refresh nie piecze terenu ani mapy, a tablice pieczenia są poza jego commitem
-- Ważność: S3 · Zasięg: każde odświeżenie zmieniające teren pod mostem; padło 21.12 w osm:props
-- Opis: steps.ts ma tylko osm-build i osm-props; WATCHED_DIRS i paths nie obejmują tablic, które zna merge-main.sh. Poprawka: jedna lista kroków i tablic z map-przelicz. Źródło: audyt kodu 22.12 (N2, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
-### G-1907 Zerwane pobieranie OSM zostawia mieszankę starych i nowych dzielnic, a raport pisze „dane z repo”
-- Ważność: S3 · Zasięg: osm:fetch i map-refresh; widać na gałęzi map-refresh/2026-12-14
-- Opis: fetch.ts:114 i 234 zapisuje dzielnica po dzielnicy. Poprawka: katalog tymczasowy i podmiana po całym pobraniu. Źródło: audyt kodu 22.12 (N3, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools/osm-import
-
 ### G-1912 grid:verify daje „bez nowych”, gdy skan albo scan:diff padł
 - Ważność: S3 · Zasięg: weryfikacja nowej siatki mapy; literówka w polu baza wystarczy
 - Opis: verify.ts scan() nie sprawdza kodów wyjścia, przyjmuje stary raport i pomija klucze, które urosły (evaluate.ts:50). Źródło: audyt kodu 22.12 (N5, docs/plany/audyt-kodu-22-12-narzedzia.md).
@@ -5600,12 +5581,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: apk-fetch.sh:34 usuwa wszystkie starsze podkatalogi bez sprawdzenia nazwy. Poprawka: tylko katalogi o nazwie ze skrótu sha. Źródło: audyt kodu 22.12 (N7, docs/plany/audyt-kodu-22-12-narzedzia.md).
 - Status: zgłoszone
 - Pakiet właściciela: tools
-
-### G-1916 osm:fetch nie ponawia zerwanego połączenia
-- Ważność: S4 · Zasięg: pobieranie map; 21.12 przepadło 1605 s
-- Opis: fetch.ts:44 get() ponawia tylko odpowiedzi HTTP. Źródło: audyt kodu 22.12 (N9, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools/osm-import
 
 ### G-1917 osm:fetch zapamiętuje odpowiedź 200 z błędem usługi w treści
 - Ważność: S4 · Zasięg: do czasu --refresh
