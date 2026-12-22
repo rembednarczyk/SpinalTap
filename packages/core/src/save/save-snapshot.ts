@@ -9,8 +9,8 @@ import type { CorpseDeath } from "./corpse-death";
 import type { MeleeMove } from "../combat/melee";
 
 /**
- * v70: who sits in Tessen's cars on calls (G-1391), `police.units[].seats`, optional: an older save's are
- * told on loading by who of a crew is out of its car.
+ * v70: who sits in Tessen's cars on calls (G-1391) and how far up their doors are (G-1295), `seats` and `doors`
+ * of `police.units[]`, optional: an older save's are told on loading by who of a crew is out of its car or at its doors.
  * v69: a heavy blow or a kick under way (`MeleeSnapshot.move`), the attack button's hold
  * (`MeleeSnapshot.hold`) and the player's sidestep dodge (`StanceSnapshot.dodge`, ADR-0125 4b1),
  * all optional: an older save has none of them under way.
@@ -600,6 +600,8 @@ export interface PoliceUnitSnapshot {
   readonly acts?: readonly PoliceCrewActSnapshot[];
   /** Who sits in the car (v70, G-1391): its driver's seat and the other's. Absent with its whole crew in it (no `crew`) or out of it. */
   readonly seats?: readonly CrewSeat[];
+  /** How far up its car's doors are, 0 to 1: the driver's and the other's (v70, G-1295). Absent shut, with nobody at them. */
+  readonly doors?: readonly [number, number];
 }
 
 /** A seat of a patrol car on a call: its man in it, out of it (a key of `crew`, in the seats' order), or gone for good. */

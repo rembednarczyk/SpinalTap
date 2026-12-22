@@ -55,4 +55,12 @@ describe("the seats of Tessen's cars on calls in the save (v69 to v70, G-1391)",
     for (const over of [{ seats: "in" }, { seats: ["in"] }, { seats: ["in", "in", "in"] }, { seats: ["in", "asleep"] }, { seats: ["in", "out"] }, { seats: ["in", "gone"], crew: [DRIVER] }, { seats: ["out", "out"], crew: [DRIVER] }])
       expect(errorOf(over), JSON.stringify(over)).toBe("police unit seats");
   });
+
+  it("keeps how far up the car's doors are (G-1295), and refuses two that cannot be", () => {
+    for (const doors of [[0, 1], [0.25, 0]]) {
+      const saved = police({ doors });
+      expect(decodeSave("slot", encodeSave(snapshot({ police: saved }))).police).toEqual(saved);
+    }
+    for (const doors of [0.5, [0.5], [0, 0, 0], [0, 1.01], [-0.01, 0], [0, null], [Number.NaN, 0]]) expect(errorOf({ doors }), JSON.stringify(doors)).toBe("police unit doors");
+  });
 });

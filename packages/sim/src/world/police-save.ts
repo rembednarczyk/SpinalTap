@@ -19,7 +19,8 @@ import { tessenHuntCrew } from "./tessen-squad";
  * found (the line and the speeds; a load does not look for it again, the patrols' places having moved
  * on), its driver's controls, its car's body as one of hers is saved (`saved-cars.ts`) and the keys of
  * its crew out of it (`security:<n>@<since>`, G-202), who are the heat's reinforcements and are saved
- * with them, (v60, stage 5b2) its crew in the clips at its doors and (v70, G-1391) who sits in it. The patrols on their beats are left out: their timetable is the seed's and the clock's
+ * with them, (v60, stage 5b2) its crew in the clips at its doors and (v70) who sits in it (G-1391)
+ * and how far up its doors are (G-1295). The patrols on their beats are left out: their timetable is the seed's and the clock's
  * (`police-patrol.ts`), and a beat a unit is out from stays off the street (`onCall`).
  */
 
@@ -49,6 +50,7 @@ const unitSnapshot = (world: World<Entity>, u: PoliceUnit): PoliceUnitSnapshot =
     blocked: u.blocked,
     input: { ...u.input },
     ...(body ? { car: carSnapshotOf(body) } : {}),
+    ...(body && (u.acts.length > 0 || body.car.door > 0 || body.car.doorR > 0) ? { doors: [body.car.door, body.car.doorR] as const } : {}),
     ...(u.crew.length > 0 ? { crew: [...u.crew] } : {}),
     ...(u.seats.every((s) => s === "in") || u.seats.every((s) => s === "out") ? {} : { seats: [...u.seats] }),
     ...(u.acts.length > 0 ? { acts: u.acts.map(actSnapshot) } : {}),
@@ -100,8 +102,8 @@ const restoreUnit = (world: World<Entity>, s: PoliceUnitSnapshot, flags: readonl
   const at = { x: s.car.pos.x, y: s.car.pos.y, z: s.car.pos.z };
   const e = world.add({ id: u.id, position: at, prevPosition: at, yaw: 0, prevYaw: 0, pitch: 0, velocity: { ...s.car.vel }, view: { kind: "vehicle", model: s.car.model, tint: s.car.tint }, car, police: u }) as Car;
   placeEntity(e, car);
-  // Its doors as its crew's clips have them (stage 5b2): a door is not saved (`CarState.door`), and a loaded car's would rise in the clip's middle.
-  [car.door, car.doorR] = crewDoors(u);
+  // Its doors as they were, on their way too (G-1295); a save from before v70 has none: where its crew's clips move them (stage 5b2).
+  [car.door, car.doorR] = s.doors ?? crewDoors(u);
   e.prevPosition = { ...e.position };
   e.prevYaw = e.yaw;
   return u;

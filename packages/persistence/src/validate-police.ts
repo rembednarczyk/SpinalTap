@@ -52,6 +52,7 @@ const findUnitError = (u: unknown): string | null => {
   const crew = u.crew;
   if (crew !== undefined && !(Array.isArray(crew) && crew.every((k) => typeof k === "string" && CREW_KEY.test(k)) && new Set(crew).size === crew.length)) return "police unit crew";
   if (!isSeats(u.seats, ((crew ?? []) as string[]).length)) return "police unit seats";
+  if (u.doors !== undefined && !(Array.isArray(u.doors) && u.doors.length === 2 && u.doors.every(isShare))) return "police unit doors";
   return findActsError(u.acts, (crew ?? []) as string[]);
 };
 
