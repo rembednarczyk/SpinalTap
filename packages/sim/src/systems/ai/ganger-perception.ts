@@ -1,6 +1,7 @@
 import { type AwarenessState, DISGUISE_FACTION, type DomainState, type FactionStance, type SightProfile, TERRITORIES, type Vec3, angleTo, factionStance, gangTolerates, sightOf, standingOf } from "@seki/core";
 import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
+import { isDead } from "../../world/factory";
 import { chestOf, clearShot, clearSight, eyeOf } from "../../world/hitscan";
 import { LEVEL_GAP } from "../../world/nav";
 import { noteDetected } from "../../world/street";
@@ -84,6 +85,14 @@ export const SEARCH_SUSPICION = 0.5;
 /** AwarenessChanged goes out when the state changes or the level moves this much. */
 export const AWARENESS_STEP = 0.25;
 
+/** Seconds an unalerted AI has got nowhere on its way to its lead (G-1890): `search` below zero. */
+const nowhereFor = (ai: Ganger["ai"]): number => Math.max(0, -(ai.search ?? 0));
+
+/** One more step (`dt`) it got nowhere on its way to its lead (G-1890): past `GIVE_UP` of them it looks around where it is (`track`). */
+export const gotNowhere = (ai: Ganger["ai"], dt: number): void => {
+  ai.search = -(nowhereFor(ai) + dt);
+};
+
 /** The awareness the HUD shows for an AI (ADR-0029): state and level 0..1. */
 export const awarenessOf = (ai: Ganger["ai"]): { state: AwarenessState; level: number } => {
   const suspicion = ai.suspicion ?? 0;
@@ -128,11 +137,16 @@ export interface VictimPerception {
 
 export const NO_VICTIM: VictimPerception = { victim: null, distance: Infinity, visible: false };
 
+/** At its lead, on its floor: the spot under a gallery is not the one on it. */
+const arrivedAt = (g: Entity, lead: Vec3): boolean =>
+  Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP;
+
 /**
  * Keeps the last known position and the search of one AI up to date (ADR-0029). Seen: the
  * player's position. Alerted out of sight: still tracked for `TRACK_GRACE`, then chased as it
  * was; reached (or chased for `GIVE_UP`) without contact, the AI stops fighting and searches.
- * A lead's search running out clears it.
+ * Unalerted, it searches at its lead, or where it is after `GIVE_UP` seconds of getting nowhere
+ * on the way (G-1890); a way there takes as long as it takes. A lead's search running out clears it.
  */
 export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible: boolean, dt: number): void => {
   const ai = g.ai;
@@ -149,8 +163,7 @@ export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible
     // Alerted without having seen the player (a hit, a shot, the hack's wave): it knows roughly where.
     if (ai.lost <= TRACK_GRACE || !ai.lastKnown) ai.lastKnown = { ...player.position };
     const lead = ai.lastKnown;
-    const there = Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP;
-    if (ai.lost > TRACK_GRACE && (there || ai.lost > GIVE_UP) && !ai.victim) {
+    if (ai.lost > TRACK_GRACE && (arrivedAt(g, lead) || ai.lost > GIVE_UP) && !ai.victim) {
       ai.alerted = false;
       ai.lost = 0;
       ai.search = SEARCH_SECONDS;
@@ -166,7 +179,22 @@ export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible
     if (ai.search === 0) ai.lastKnown = null;
     return;
   }
-  if (Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE) ai.search = SEARCH_SECONDS;
+  if (arrivedAt(g, lead) || nowhereFor(ai) > GIVE_UP) ai.search = SEARCH_SECONDS;
+};
+
+/**
+ * Whoever was sent after someone now dead (a lost protection's wave, an escort's ambush) is after
+ * nobody (G-1889): it fights, gives up and goes back to its post as anyone does. Dropped here, every
+ * step, and not where the job is lost: one waking or loaded is made anew after the same victim. One
+ * whose victim is alive but away (asleep with its chunk) stays after it.
+ */
+export const forgetDeadVictims = (ctx: SimContext): void => {
+  const { flags } = ctx.state.domain;
+  for (const g of ctx.world.with("ai")) {
+    if (g.ai.victim === undefined || !isDead(flags, g.ai.victim)) continue;
+    const { victim: _victim, ...ai } = g.ai;
+    g.ai = ai;
+  }
 };
 
 /** Living NPCs some ganger was sent after, by key. Empty (and cheap) when no wave is out. */
