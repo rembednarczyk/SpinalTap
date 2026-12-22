@@ -43,6 +43,8 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 **Bramka zgodności z wizją (22.12).** Użytkownik zapytał, czy gra będzie wyglądała jak wizja. Porównanie wizji, gry i próby P1 z tych samych kamer pokazało, że P1 zmienia mało, a plan nie obejmował mokrego bruku, drzew ani widoku na dachy; stąd P1c, P3g i P3h (propozycja orkiestratora).
 - Po każdym etapie powstaje ten sam arkusz: wizja, gra przed, gra po, z kamer `zdobienia`, `prog`, `dachy` i `mega`. Dostaje go użytkownik.
 - Niezależna osoba ocenia w skali 0 do 10: detal elewacji, mokrą ulicę, światło i mrok, kreskę i fakturę farby, zieleń, plan daleki. Każda cecha poniżej 7 dostaje zadanie albo zapisany powód odstępstwa.
+- **Płaskość (pytanie użytkownika, 22.12):** „czy wtedy to zachowa klimat tego co było na wizji czy może go spłaszczyć?”. Wizja stoi na tych samych obrysach i wysokościach z mapy gry (`proby/wizja/extract.mjs`), więc same obrysy jej nie spłaszczają. Spłaszczyć mogą: mały relief elewacji, gładkie nadbudowy do czasu P3b, zabytki bez nowych brył (147 budynków, głównie Stare Miasto) i uproszczenia na telefonie. Arkusz dostaje siódmą cechę, głębię i sylwetkę, z progiem 7; nadbudowy 9 domów przy klinice wchodzą zaraz po P3a-2, a nie po całym P3a.
+- **Propozycja dla zabytków, czeka na użytkownika:** prawdziwa bryła i detal zostają, a klimat dokłada zdejmowalna warstwa 2077 (rusztowania i siatki, kable, lampiony, hologramy, światło na murze, mokry bruk).
 - Miasto przy klinice nie jest uznane za gotowe, dopóki każda cecha nie ma co najmniej 7. Świadome odstępstwa: mroczniej niż w wizji, dzisiejsze megabudowle, prawdziwe obrysy i zabytki.
 
 **Elewacje 2077 (P3), zasady:**
