@@ -1,5 +1,7 @@
 # ADR-0063: Assety CC-BY 4.0 obok CC0 i paczka od użytkownika
 
+Status: Przyjęty, reguła stała dla nowych assetów CC-BY; etapy paczki są w main, resztki pokoju kapsułowego w `docs/backlog.md`.
+
 ## Kontekst
 ADR-0058 dopuszcza tylko modele na licencji CC0. Użytkownik przekazał (31.10, folder na Google Drive) sześć modeli ze Sketchfaba, wszystkie na CC-BY 4.0 (licencja i autor zapisane w `asset.extras` pliku glTF):
 

@@ -1,5 +1,7 @@
 # ADR-0001: Warstwy, porty i kierunek zależności
 
+Status: Przyjęty, reguła stała (`docs/reguly-twarde.md`). Bez etapów do zrobienia.
+
 ## Kontekst
 Plan (§3, §4) wymaga testowalnej headless domeny, wymienności silnika i rozłącznych pakietów pod pracę agentową.
 
