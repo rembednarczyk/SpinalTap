@@ -1,0 +1,1 @@
+Nowa gra po śmierci zaczyna się bez otwartego telefonu, włamania i innych okien z poprzedniej gry, zapis, którego nie da się wczytać, zostawia trwającą grę bez zmian, a ekran ładowania po każdym błędzie daje ponowienie i powrót do menu głównego (G-1987, G-1988, G-1991, G-1992).

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { SaveSnapshot } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
@@ -75,6 +75,8 @@ beforeAll(() => {
   good = session.saves.snapshot();
 }, CITY_BUILD_MS);
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("a save that does not load leaves the running game untouched (H1, P1)", () => {
   for (const [name, spoil] of Object.entries(BROKEN)) {
     it(`${name}: the tiles in`, () => {
@@ -93,12 +95,14 @@ describe("a save that does not load leaves the running game untouched (H1, P1)",
     it(`${name}: the tiles brought behind the loading screen, which offers a retry and the title (G-1988)`, async () => {
       const g = playing();
       const before = stateOf(g);
+      const logged = vi.spyOn(console, "error").mockImplementation(() => {});
       g.away();
       g.session.restore(spoil(good));
       expect(g.ui.getState().loading.failed).toBeUndefined();
       await g.arrive();
       expectUntouched(g, before);
       expect(g.ui.getState()).toMatchObject({ screen: "loading", loading: { failed: [] } });
+      expect(logged).toHaveBeenCalledTimes(1);
       // The retry asks for the start again, and may fail again; the way to the title is open all along.
       g.session.intents.retryLoading();
       expect(g.ui.getState().loading.failed).toBeUndefined();
