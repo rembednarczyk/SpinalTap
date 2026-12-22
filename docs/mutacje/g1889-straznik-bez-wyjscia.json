@@ -1,0 +1,66 @@
+{
+  "opis": "G-1889, G-1890, G-1895: strażnik bez wyjścia ze stanu",
+  "testy": [
+    "packages/sim/test/g1889-dead-victim.test.ts",
+    "packages/sim/test/g1890-lead-no-way.test.ts",
+    "packages/sim/test/g1895-body-other-floor.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "ofiara żywa też zdjęta",
+      "plik": "packages/sim/src/systems/ai/ganger-perception.ts",
+      "tekst": "if (g.ai.victim === undefined || !isDead(flags, g.ai.victim)) continue;",
+      "zamiana": "if (g.ai.victim === undefined) continue;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez powrotu na posterunek",
+      "plik": "packages/sim/src/systems/ai/ganger-walk.ts",
+      "tekst": "return this.homeward || this.unsticking() ||",
+      "zamiana": "return this.unsticking() ||",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez odklejania",
+      "plik": "packages/sim/src/systems/ai/ganger-walk.ts",
+      "tekst": "return this.homeward || this.unsticking() ||",
+      "zamiana": "return this.homeward ||",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez postoju",
+      "plik": "packages/sim/src/systems/ai/ganger-walk.ts",
+      "tekst": "this.unsticking() || !v || Math.hypot(v.x, v.z) < 1e-6;",
+      "zamiana": "this.unsticking() || !v;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "budzenie przez strop",
+      "plik": "packages/sim/src/systems/ai/body-watch-system.ts",
+      "tekst": "<= WAKE_REACH && Math.abs(a.position.y - b.position.y) < LEVEL_GAP;",
+      "zamiana": "<= WAKE_REACH;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dojście przez strop",
+      "plik": "packages/sim/src/systems/ai/ganger-perception.ts",
+      "tekst": "< LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP;",
+      "zamiana": "< LEAD_ARRIVE;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czas od nowa",
+      "plik": "packages/sim/src/systems/ai/body-watch-system.ts",
+      "tekst": "if (g && !ledTo(g, b)) giveLead",
+      "zamiana": "if (g) giveLead",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "znalazca nie rezygnuje",
+      "plik": "packages/sim/src/systems/ai/body-watch-system.ts",
+      "tekst": "if (ledTo(finder, b) && (finder.ai?.search ?? 0) > 0) lookedAt(ctx, b, finder);",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

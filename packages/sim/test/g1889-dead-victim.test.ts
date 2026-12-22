@@ -2,10 +2,9 @@ import { describe, expect, it } from "vitest";
 import { type Contract, type ContractKind, type SaveSnapshot, contractEscortKey, contractTag } from "@seki/core";
 import { GENZO_SPOT, HANA_SPOT, Simulation, type Entity, gangerEntity, ground } from "../src";
 import { ESCORT_AMBUSH_Z } from "../src/content/tessen-w3";
-import { TRACK_GRACE } from "../src/systems/ai/ganger-perception";
 import { isEngaged } from "../src/world/street";
 import { arm, byKey, byOyaji, collect, input, run, teleportPlayer, untilCrew } from "./helpers";
-import { offset, quietStreet, stallholder, ticks } from "./takedown-scenes";
+import { offset, quietStreet, stallholder } from "./takedown-scenes";
 
 /*
  * G-1889: whoever was sent after someone (a protection's wave after Oyaji, an escort's ambush after
@@ -84,19 +83,20 @@ describe("G-1889: the victim is dead", () => {
     }, 10_000);
   }
 
-  it("alerted, it gives the player up where the trail ends; with the victim alive it does not", () => {
-    const outcome = (fate: "dead" | "alive"): boolean => {
+  it("alerted, it gives the player up where the trail ends, 1.5 s after losing her; with the victim alive it does not", () => {
+    const outcome = (fate: "dead" | "alive", lost: number): boolean => {
       const sim = quietStreet(7);
       const mark = stallholder(sim, 4000, offset(sim, 30, 0));
       const g = sim.world.add(gangerEntity(4100, { key: "sent", position: offset(sim, 0, 6), yaw: 0 }, null, 80, sim.player()!.chunk ?? "", mark.key, "hebi_ganger"));
       if (fate === "dead") kill(mark);
       teleportPlayer(sim, offset(sim, 0, -90), 0);
       run(sim, 2);
-      g.ai = { ...g.ai!, alerted: true, lastKnown: { ...g.position }, lost: TRACK_GRACE + 0.5, search: 0 };
-      run(sim, ticks(0.5));
+      g.ai = { ...g.ai!, alerted: true, lastKnown: { ...g.position }, lost, search: 0 };
+      sim.step();
       return g.ai!.alerted;
     };
-    expect(outcome("dead")).toBe(false);
-    expect(outcome("alive")).toBe(true);
+    expect(outcome("dead", 1.4)).toBe(true);
+    expect(outcome("dead", 1.6)).toBe(false);
+    expect(outcome("alive", 1.6)).toBe(true);
   });
 });

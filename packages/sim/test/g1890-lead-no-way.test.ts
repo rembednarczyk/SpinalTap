@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Vec3 } from "@seki/core";
-import { GIVE_UP, SIM_HZ, type Entity, type Simulation, gangerEntity, w3 } from "../src";
+import { GIVE_UP, SIM_HZ, W3_ROOF, type Entity, type Simulation, gangerEntity, w3 } from "../src";
 import { giveLead } from "../src/systems/ai/ganger-perception";
 import { hash, reload, taken } from "./contract-save-helpers";
 import { byKey, teleportPlayer } from "./helpers";
@@ -58,6 +58,41 @@ describe("G-1890: a lead with no way to it", () => {
     // A fresh lead there starts its time anew.
     giveLead(g, lead);
     expect(until(sim, 5, () => (g.ai!.search ?? 0) > 0)).toBe(Infinity);
+  }, 10_000);
+
+  it("the way back to its post for want of a way counts, 30 m of it", () => {
+    const sim = quietStreet(7);
+    const lead = { ...sim.player()!.position };
+    wallIn(sim, lead);
+    const g = guard(sim, offset(sim, 0, 36));
+    g.position = offset(sim, 0, 6);
+    teleportPlayer(sim, offset(sim, 0, -90), 0);
+    giveLead(g, lead);
+    expect(until(sim, 25, () => (g.ai!.search ?? 0) > 0)).toBeLessThan(22);
+  }, 10_000);
+
+  it("legs that carry it nowhere (paralysed by a hack, the way free) count, once it notices it is stuck", () => {
+    const sim = quietStreet(7);
+    const g = guard(sim, offset(sim, 0, 6));
+    g.hackFx = { pinged: 0, blind: 0, crippled: 100 };
+    teleportPlayer(sim, offset(sim, 0, -90), 0);
+    giveLead(g, offset(sim, 0, 120));
+    until(sim, 1, () => false);
+    g.ai!.search = 2 - GIVE_UP;
+    expect(until(sim, 10, () => (g.ai!.search ?? 0) > 0)).toBeLessThan(10);
+  }, 10_000);
+
+  it("a gunner after a lead on W-3's roof, standing where it could shoot at it, stands there no longer than GIVE_UP seconds", () => {
+    const { sim } = taken(77, 2, w3(2530, 0, 394), "infiltrate");
+    for (const e of [...sim.world.with("ai")]) sim.world.remove(e);
+    const at = w3(2492, 0, 428);
+    const g = sim.world.add(gangerEntity(9301, { key: "gunner", position: at, yaw: 0 }, null, 80, sim.streamer.chunkIdAt(at), undefined, "tessen_guard"));
+    giveLead(g, w3(2515, W3_ROOF, 440));
+    const still = (): boolean => Math.hypot(g.velocity!.x, g.velocity!.z) < 1e-6;
+    expect(until(sim, 10, still)).toBeGreaterThan(2);
+    const stood = { ...g.position };
+    expect(until(sim, 25, () => (g.ai!.search ?? 0) > 0)).toBeLessThan(22);
+    expect(flat(g.position, stood)).toBeLessThan(0.1);
   }, 10_000);
 
   it("a long way round: it walks it for more than GIVE_UP seconds, and looks around there", () => {

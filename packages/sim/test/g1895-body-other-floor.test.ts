@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Vec3 } from "@seki/core";
-import { GIVE_UP, HANA_SPOT, LEAD_ARRIVE, SEARCH_SECONDS, SIM_HZ, STALL_KEEPERS, Simulation, WAKE_TIME, type Entity, gangerEntity, ground } from "../src";
+import { GIVE_UP, HANA_SPOT, LEAD_ARRIVE, SEARCH_SECONDS, SIM_HZ, STALL_KEEPERS, Simulation, type Entity, gangerEntity, ground } from "../src";
 import { giveLead } from "../src/systems/ai/ganger-perception";
 import { run, teleportPlayer } from "./helpers";
 import { CROUCH, patrol, quietStreet, takeDown, ticks, victim, walkAway } from "./takedown-scenes";
@@ -44,7 +44,9 @@ const wokenFrom = (up: number): boolean => {
   walkAway(sim);
   body.downed!.finder = finder.id;
   giveLead(finder, body.position);
-  run(sim, ticks(WAKE_TIME + 1), CROUCH);
+  run(sim, ticks(5.8), CROUCH);
+  expect(body.unconscious).toBe(true);
+  run(sim, ticks(1), CROUCH);
   expect(finder.position.y - body.position.y).toBeCloseTo(up, 1);
   return !body.unconscious;
 };
