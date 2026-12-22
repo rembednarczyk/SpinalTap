@@ -2,6 +2,31 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1985 Szum repulsorów aut gra dalej, gdy zegar gry stoi
+- Ważność: S4 · Zasięg: pauza, dialog i czekanie przy autach na repulsorach
+- Opis: Z kodu: audio.hover.set w pętli klatki packages/app/src/main.tsx:285 dostaje auta także przy stojącym zegarze. Klasa G-1876, której poprawka ucisza silnik i czujnik, ale nie repulsory.
+- Status: naprawione (22.12, 2032 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: app, engine (audio)
+
+### G-1984 Enter w oknie czekania zamyka też kartę rozliczenia kontraktu pod nim
+- Ważność: S4 · Zasięg: karta rozliczenia na ekranie i otwarte czekanie
+- Opis: Odtworzone przez autora paczki G-1951: nasłuch Entera w contract-card.tsx:104 nie sprawdza, czy nad kartą jest okno. Klasa G-1956.
+- Status: naprawione (22.12, 2032 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: ui
+
+### G-1983 Klawisz I otwiera menu postaci nad telefonem i nad oknem włamania
+- Ważność: S3 · Zasięg: telefon albo breach otwarty, klawiatura
+- Opis: Odtworzone przez autora paczki G-1951: dwa okna naraz, klasa G-1977 (cechy paneli w packages/app/src/panels.ts nie blokują menu).
+- Status: naprawione (22.12, 2032 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: app, ui
+
+### G-1982 Klawisz B w aucie trąbi i jednocześnie przełącza stację radia
+- Ważność: S3 · Zasięg: jazda, klawiatura; każde użycie klaksonu
+- Opis: Z kodu: horn: ["KeyB"] (packages/engine/src/input/keymap.ts:77) i RADIO_KEY = "KeyB" (packages/ui/src/radio/radio.tsx:7), oba działają za kierownicą. Klawisz jest w RESERVED_KEYS (menus/key-label.ts:63), więc gracz go nie przestawi. Potrzebny inny klawisz dla jednej z czynności. Znalezisko paczki G-1951.
+- Status: naprawione (22.12, 2032 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: engine (input), ui
+- Decyzja użytkownika 22.12: Radio na N, klakson zostaje na B. Złoty hash tylko za osobną zgodą.
+
 ### G-2006 Kaito rysuje się bez zapisu głębi
 - Ważność: S3 · Zasięg: kaito.vrm i osiem wpisów obsady na tym pliku; widoczne na main
 - Opis: kaito.vrm jako jedyny ma kolory wierzchołków, loader ustawia mu hasVertexAlpha i materiał nie zapisuje głębi: znikają włosy z przodu i tęczówki. Poprawka z próby: hasVertexAlpha = false przy wczytaniu w packages/engine/src/renderer/model-library.ts. Potwierdzone w pełnej grze przez niezależną kontrolę próby cieniowania (22.12).
