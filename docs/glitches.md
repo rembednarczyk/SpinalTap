@@ -5798,23 +5798,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/osm-import
 
-### G-1908 merge:main pisze „scalona” i kończy kodem 0, choć git odmówił scalenia
-- Ważność: S3 · Zasięg: nieśledzony plik, który main dodaje; z --push wypycha gałąź bez main (sonda)
-- Opis: merge-main.sh:60: błąd gita idzie do /dev/null, a pusta lista konfliktów przechodzi dalej. Poprawka: pusta lista po nieudanym scaleniu kończy błędem. Razem z G-1915. Źródło: audyt kodu 22.12 (N4, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1912 grid:verify daje „bez nowych”, gdy skan albo scan:diff padł
 - Ważność: S3 · Zasięg: weryfikacja nowej siatki mapy; literówka w polu baza wystarczy
 - Opis: verify.ts scan() nie sprawdza kodów wyjścia, przyjmuje stary raport i pomija klucze, które urosły (evaluate.ts:50). Źródło: audyt kodu 22.12 (N5, docs/plany/audyt-kodu-22-12-narzedzia.md).
 - Status: zgłoszone
 - Pakiet właściciela: tools/grid-verify
-
-### G-1913 merge-pr usuwa worktree i gałąź PR-a bez sprawdzenia niewypchniętych zmian
-- Ważność: S3 · Zasięg: scalenie PR-a, gdy autor ma lokalny commit albo otwarte pliki
-- Opis: merge-pr.sh:159: kontrola zawierania w scalonym head działa tylko dla worktree na innej gałęzi. Poprawka: ta sama kontrola dla każdej gałęzi, przy niezgodności ostrzeżenie i pozostawienie. Źródło: audyt kodu 22.12 (N6, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools/orkiestracja
 
 ### G-1914 apk-fetch kasuje cudze podkatalogi, gdy dostanie wspólny katalog
 - Ważność: S3 · Zasięg: podanie scratchpada zamiast <scratchpad>/apk-dl; dziś wołany bezpiecznie
