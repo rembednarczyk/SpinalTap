@@ -7,7 +7,7 @@ import { solidIndexOf } from "../../src/world/solid-index";
 import { lanePose } from "../../src/world/traffic";
 import { arm, input, teleportPlayer } from "../helpers";
 import { patchDomain } from "../perk-scenes";
-import { type Hit, type StrikeProbe, watchStrikes } from "./strike-probe";
+import { type Contact, type Hit, type StrikeProbe, watchStrikes } from "./strike-probe";
 
 /*
  * The scenes of ADR-0136's stage 0 on Grafa and Aleja Tysiąclecia at 10:00 and after, the crowd off: a car of the
@@ -204,6 +204,8 @@ export interface Meeting {
   gap: number;
   v: number;
   hit: Hit | null;
+  /** The last word of her contact with it (`Contact`), "none" if they never touched. */
+  met: Contact | "none";
   /** Hits by other cars meanwhile. */
   others: number;
 }
@@ -225,7 +227,7 @@ export const walkInto = ({ sim, probe }: Scene, target: Target, gap: number, way
   const line = target.line(ahead);
   // Right of the heading is (tz, -tx): she walks the other way.
   teleportPlayer(sim, spot(sim, target, ahead, from * out)!, Math.atan2(-line.tz * from, line.tx * from));
-  const m: Meeting = { gap: NaN, v: NaN, hit: null, others: 0 };
+  const m: Meeting = { gap: NaN, v: NaN, hit: null, met: "none", others: 0 };
   const seen = probe.contacts.length;
   let still = 0;
   for (let i = 0; i < 10 * 60; i++) {
@@ -235,6 +237,7 @@ export const walkInto = ({ sim, probe }: Scene, target: Target, gap: number, way
     const e = carOf(sim, target.id);
     const hits = probe.contacts.slice(seen).filter((h) => h.kind === "throw" || h.kind === "stumble");
     m.hit = hits.find((h) => h.car === target.id) ?? null;
+    m.met = probe.contacts.slice(seen).filter((c) => c.car === target.id).at(-1)?.kind ?? "none";
     m.others = hits.filter((h) => h.car !== target.id).length;
     const now = sim.player()!.position;
     // Read along the line where she crosses it: the car's own heading is off it by a bend between them.
@@ -288,6 +291,8 @@ const tessen = (level: HeatState["level"], at: Vec3): HeatState => ({ level, fac
 export type Run = "lane" | "weave" | "block";
 export interface Pursuit {
   readonly hits: Hit[];
+  /** The police cars' bumpers that reached her under `HARM_FROM`. */
+  readonly touches: number;
   /** Seconds, a police car at 5 m/s and more within 30 m of her, its nearest pass (m), cars that took fright and ran. */
   readonly seconds: number;
   readonly near: number;
@@ -359,5 +364,6 @@ export const onTheStreet = (seed: number, minutes: number, run: Run, what: "hunt
     }
     for (const v of vehicles(sim)) if (v.vehicle!.panic?.kind === "flee") fled.add(`${v.id}@${Math.floor(i / 720)}`);
   }
-  return { hits: probe.hits(), seconds: steps * STEP, near: probe.near.seconds, least: probe.near.least, fled: fled.size, shots, driving, bodiless, stuck };
+  const touches = probe.contacts.filter((c) => c.police && c.kind === "touch").length;
+  return { hits: probe.hits(), touches, seconds: steps * STEP, near: probe.near.seconds, least: probe.near.least, fled: fled.size, shots, driving, bodiless, stuck };
 };

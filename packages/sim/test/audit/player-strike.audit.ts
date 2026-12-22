@@ -262,6 +262,10 @@ describe.each(["traffic", "police"] as const)("punkt 5, zwolniony czas: %s", (ki
         const still = thrown.filter((k) => slowed[k]!.hit?.kind === "throw");
         note(`${name}: rzutów bez zwolnienia`, seed, thrown.length);
         note(`${name}: % z nich dalej rzutem`, seed, (100 * still.length) / Math.max(1, thrown.length));
+        // Where the rest went: past her with no contact, a stumble, or a contact with no harm (slow, a dodge, its side).
+        const lost = thrown.filter((k) => !still.includes(k)).map((k) => slowed[k]!.met);
+        note(`${name}: % minęło ją bez styku`, seed, (100 * lost.filter((m) => m === "none").length) / Math.max(1, thrown.length));
+        note(`${name}: % potknięciem`, seed, (100 * lost.filter((m) => m === "stumble").length) / Math.max(1, thrown.length));
         const hp = (of: readonly Meeting[], ks: readonly number[]) => median(ks.map((k) => of[k]!.hit!.hp));
         note(`${name}: mediana HP bez zwolnienia`, seed, hp(plain, thrown));
         if (still.length > 0) note(`${name}: mediana HP w zwolnieniu`, seed, hp(slowed, still));
@@ -309,6 +313,7 @@ describe.each(["lane", "weave", "block"] as const)("punkt 3, pościg pieszo: %s"
     const name = `3. ${RUN_PL[run]}`;
     tell(`${name}, radiowozy`, seed, strikesOf(r.hits.filter((h) => h.police)));
     tell(`${name}, ruch`, seed, strikesOf(r.hits.filter((h) => !h.police)));
+    note(`${name}, radiowozy: dojechań zderzakiem poniżej 5 m/s`, seed, r.touches);
     note(`${name}: s z radiowozem od 5 m/s do 30 m od niej`, seed, r.near);
     note(`${name}: najbliżej (środek auta), m`, seed, r.least);
     note(`${name}: s jazdy radiowozów do niej (suma), z bryłą`, seed, r.driving);
