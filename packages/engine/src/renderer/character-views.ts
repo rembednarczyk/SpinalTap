@@ -161,7 +161,7 @@ export class CharacterViews implements FxActors {
   /** Weapons, loadouts and the weapon in hand per character. */
   private readonly kit: CharacterKit;
   /** Imported models dressed over the rigs, and their pool. */
-  private readonly models: CharacterModels;
+  readonly models: CharacterModels;
   /** The struck on a car's throw, alive and dead (ADR-0118 stage 2). */
   private readonly ragdolls: Ragdolls;
   /** Characters playing their death fall after the simulation removed them; the dead on a throw lie on their ragdolls. */

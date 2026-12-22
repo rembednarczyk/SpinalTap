@@ -1,11 +1,11 @@
 ---
 name: generator-postaci
-description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze (ADR-0132). Etapy E1 i E2, kroki 2–5, sześć widoków referencji w SVG, postać z części ciała (szablon VRoid, presety cyberpunk i wampiry), porównanie sylwetek (IoU w procentach i kontur w milimetrach na widok) z przypisaniem błędu do części i pętla dopasowania. Używaj przy projektowaniu widoków postaci, budowie postaci z części i sprawdzaniu, jak model pokrywa referencję.
+description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze (ADR-0132). Etapy E1, E2 i E2b, kroki 2–5, sześć widoków referencji w SVG, postać z części ciała (szablon VRoid, presety cyberpunk i wampiry), porównanie sylwetek (IoU w procentach i kontur w milimetrach na widok) z przypisaniem błędu do części i pętla dopasowania, podgląd w rendererze gry z raportem liczbowym i ślepa ocena. Używaj przy projektowaniu widoków postaci, budowie postaci z części i sprawdzaniu, jak model pokrywa referencję.
 ---
 
-# Generator postaci (etapy E1 i E2)
+# Generator postaci (etapy E1, E2 i E2b)
 
-Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest tylko to, co działa w main: kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2). `parts.glb` ma kości w zerze i nie nadaje się do gry. Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
+Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest tylko to, co działa w main: kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2), a na końcu podgląd i raport (E2b). `parts.glb` ma kości w zerze i nie nadaje się do gry. Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
 
 ## Krok 2: sześć widoków referencji w SVG
 1. Plik `tools/blender/characters/chars/<id>/<styl>/views.svg`: sześć grup `<g id="front|back|left|right|top|bottom">`, każda w kwadracie 2000 × 2000 jednostek (1 jednostka = 1 mm ściany sześcianu 2,0 m). Grupę wolno przesunąć tylko `translate`, żeby ułożyć arkusz.
@@ -34,6 +34,13 @@ Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest ty
 1. Ręcznie: z `hints` i `parts` raportu popraw kartę (`parts.<część>.grow_mm` dodaje milimetry do promieni części, `shift_mm` przesuwa część, `[x, y, z]` w osiach sześcianu) i wróć do kroku 4. „Za szeroka” to nadmiar (zmniejsz `grow_mm`), „za wąska” to brak.
 2. Samoczynnie: `python3 -I tools/blender/characters/fit.py --card <karta> --ref <referencja> [--ref-scale S] [--style S] --out <scratchpad>/<zadanie>-fit` (spadek po `grow_mm` części `loft`, stały krok 0,5 mm i kolejność `parts.json`, wynik: suma IoU widoków przód, lewy i góra; 512 px, ok. 4 s na próbę). Poprawiona karta w `DIR/character.json`, każda próba w `DIR/fit.json`.
 3. **Warunek wyjścia:** jak w kroku 4, z tabelą IoU i konturu na widok i część. Kiedy przerwać poprawki i czym zastąpić element: ADR-0132, „Reguła stopu”.
+
+## Podgląd w stylu gry i raport liczbowy (E2b)
+1. `pnpm podglad:postac <plik.vrm|klucz obsady> --out <scratchpad>/<zadanie>-podglad` (ok. 10–20 s): sześć ujęć w prawdziwym rendererze gry i `raport.json`. Pozostałe arkusze: `--arkusze obrot,pozy,miny,rozmowa,odleglosci,szereg`, dziś i nowy obok siebie `--dzis mori`, do ośmiu ciał w jednej skali `--ciala a.vrm,b.vrm`. Opis: `tools/character-preview/README.md`.
+2. Raport: wzrost i obwody w cm (z ubraniem i sama skóra), przenikanie części w pozach, normalne, stopy. Pliki z gry mają dziś wady (dłoń w udzie w chodzie, rękaw w pasze), więc nowy plik porównuj z dzisiejszym (`--dzis`), a nie z zerem.
+3. `parts.glb` z kroku 3 jest odrzucany z ostrzeżeniem (kod 3): ma kości w jednym punkcie.
+4. Ślepa ocena: arkusze obu wersji z `--bez-podpisow`, potem `pnpm ocena:slepa zestaw` i `wynik`. Klucza nie dawaj sędziom.
+5. **Warunek wyjścia:** arkusze obejrzane, każda wada z raportu, której dzisiejszy plik nie ma, wyjaśniona albo poprawiona.
 
 ## Elementy modelu
 W E2 włosy, dłonie, ubranie, buty i twarz są prostymi bryłami zastępczymi. Element dostanie tu rozdział, gdy jego etap z ADR-0132 („Etapy”) wejdzie do main.

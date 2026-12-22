@@ -6,7 +6,7 @@ import { type CharacterRig, animateRig, buildHeroine } from "./characters";
 import { Loadouts } from "./loadout";
 import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, type ModelInstance, ModelLibrary } from "./model-library";
-import { HumanoidRetarget } from "./model-rig";
+import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { qualityTier } from "../npr/quality";
 import type { RenderQuality } from "./stage";
 import { type WeaponManifest, WeaponMounts } from "./weapon-mount";
@@ -293,7 +293,7 @@ export class PreviewStage {
         if (!this.scene || rig.root.isDisposed()) return model.dispose();
         const retarget = HumanoidRetarget.create(rig, model.root, model.prefix);
         if (!retarget) {
-          console.warn(`[preview] ${spec.url}: no humanoid bones, keeping the procedural heroine`);
+          console.warn(`[preview] ${spec.url}: ${skeletonProblem(model.root, model.prefix)}; keeping the procedural heroine`);
           this.dressFailed = true;
           this.dirty = true;
           return model.dispose();
