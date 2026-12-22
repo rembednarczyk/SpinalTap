@@ -661,3 +661,8 @@ Otwarte: styl całej obsady, cieniowanie postaci w grze i porty na karku Seki, d
 
 ## Najdroższa proteza: dwa wykończenia (22.12)
 Pytanie po próbie czterech poziomów: kolor skóry domyślnie, a porcelana ze złotem tylko dla nielicznych? Użytkownik: „Tak, przyjmuję ten podział, czekam na Seki”.
+
+## Wdrożenie prób do generatora i parametry ciała (22.12)
+Użytkownik: „Tak, wdrażaj próby do generatora w tej kolejności. Proponuję jeszcze dodać parametryzację oraz wielkość biustu oraz bioder (atrybuty płciowe)”.
+- Kolejność: poprawka obsady z G-493, podgląd z raportem i ślepą oceną, głowa Moriego, ciało z mechaniką i 5 materiałami, Mori w grze, Kaito, poziomy zamożności.
+- Parametry są w ADR-0132, „Parametry postaci”, etap E3c. Zasada orkiestratora: budowę płciową zmieniają tylko karty dorosłych; dzieci mają stałą, dziecięcą budowę, pilnowaną testem.

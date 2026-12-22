@@ -39,6 +39,7 @@ Status: Przyjęty (19.12), przepisany 22.12 po próbach zleconych przez użytkow
 - **22.12, cieniowanie:** „Na daną chwilę nowy Mori w cieniowaniu arkuszowym to dobry kierunek, czekam na Seki”. Wskazuje kierunek; przyjęcie postaci i zmiana renderu całej gry czekają na osobną zgodę (pytanie 3).
 - **22.12, Seki:** użytkownik zamówił próbę jej twarzy w trzech wariantach (w toku). Styl całej obsady jest otwarty do jej wyniku (pytanie 1).
 - **22.12, pytania 2, 4, 5 i 6:** „Zgadzam się na hash radiowozów i wszystkie cztery punkty generatora”. Własne pasma włosów Moriego, ciało z siatki CC0, tabela modyfikacji ósemki i E0 przed generatorem.
+- **22.12, wdrożenie i parametry:** „Tak, wdrażaj próby do generatora w tej kolejności. Proponuję jeszcze dodać parametryzację oraz wielkość biustu oraz bioder (atrybuty płciowe)”. Kolejność: E0, E2b, głowa Moriego (E3, E3b), ciało z mechaniką i 5 materiałami (E4, E6, E7), Kaito (E8a), poziomy zamożności (E9).
 - **22.12, ta wersja ADR-u:** „W ADR z generatorem postaci uwzględnij swoje obecne większe możliwości modelu, oraz dodaj dodatkowe rzeczy które pomogą Ci pracować. Daj mi znać co mogłem pominąć, czy coś dodać, czy coś zrobiłbyś lepiej. Napisz mi też jaki wg Ciebie jest cel tego generatora”.
 
 ## Co obecny model robi sam, a co musi zmierzyć narzędzie
@@ -114,6 +115,16 @@ Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej histor
 - **Poziom 4, wykończenie (użytkownik, 22.12):** „Tak, przyjmuję ten podział”. Domyślnie kolor skóry ze złotą opaską, np. ludzie Kagami (z 10 m jak zdrowa ręka). Porcelana ze złotem tylko dla nielicznych, którzy chcą się pokazać.
 - **Styk z żywą grą, bez budowy w tym ADR-ze.** Dwunastu stałych bywalców dostaje poziom i modyfikację z ręki; siedmioro z nich ma gotowy plan dnia (`schedules.ts`, lista w `docs/backlog.md`), więc zamożność widać po tym, gdzie i kiedy są. Tłum bierze poziom z ziarna, profilu miejsca i godziny, z osobnego strumienia losowego obok `crowd-look`, żeby nie zmienić dzisiejszych ludzi. Test mówi, że tłum nie jest zapisywany i nie zmienia wyniku gry (`determinism.test.ts`); wpływ na hash sprawdza autor przed budową. Wszczep na figurach tłumu zobaczymy dopiero po etapie 6 z ADR-0076 albo jako prosty kolor kończyny w `crowd-look.ts`. To osobna pozycja, tak samo jak marka wszczepu w skanerze. Plan 1200 mieszkańców (ADR-0081) nie wraca.
 
+## Parametry postaci
+**Od użytkownika (22.12):** „Tak, wdrażaj próby do generatora w tej kolejności. Proponuję jeszcze dodać parametryzację oraz wielkość biustu oraz bioder (atrybuty płciowe)”. Lista, zakresy i zasady niżej to propozycje orkiestratora, bez pomiaru; liczby ustala E3c.
+- **Jedna karta liczb:** `chars/<id>/karta.json` ma parametry ciała, twarzy, wieku i modyfikacji z zakresem, jednostką i wartością domyślną. Kod nie pyta o nazwę postaci ani numer poziomu; w próbie poziomów zostało 29 takich warunków do usunięcia.
+- **Ciało:** wzrost, długość nóg, szerokość barków, klatka, biust, talia, biodra, pośladki, brzuch, umięśnienie, masa, grubość szyi, rąk i nóg, pochylenie pleców. Wymiary w centymetrach (obwód i głębokość), a nie sam suwak 0–1, żeby dało się je zmierzyć na gotowej siatce.
+- **Twarz:** wysokość i szerokość głowy, żuchwa, broda, policzki, nos, wielkość, rozstaw i powieka oczu, brwi, usta, uszy, zarost. **Wiek:** jedna liczba przesuwa domyślne wartości twarzy, szyi i postawy, a karta może nadpisać każdą z nich.
+- **Budowa płciowa:** biust i biodra są osobnymi, niezależnymi parametrami. Presety `kobieca`, `męska` i `neutralna` to tylko wartości startowe; każdą można zmienić, więc wychodzą też osoby szczupłe, tęgie i nietypowe.
+- **Tylko dorośli:** przy wieku poniżej 18 lat biust, biodra, pośladki i talia mają stałe wartości ciała dziecka, a karta z inną wartością jest odrzucana. Pilnuje tego test na wszystkich kartach.
+- **Zakresy realne:** granice z pomiarów ludzi, a nie przesada. Różnorodność obsady jest celem, więc test wskazuje, gdy kilka postaci ma prawie te same wymiary.
+- **Co musi iść za parametrem:** ubranie podstawowe odkształca się tym samym polem co skóra, kołnierze protez i kręgosłup liczą się z gotowego obrysu, wagi przy biodrach i pachach zostają gładkie, promienie ragdolla biorą się z bryły. Osobnych kości ani ruchu biustu nie dodajemy.
+
 ## Narzędzia dla agenta
 | Narzędzie | Co daje (dowód z próby) | Rozmiar | Przyjęte, gdy | Etap |
 |---|---|---|---|---|
@@ -150,6 +161,7 @@ E1 i E2 działają. Brakuje podglądu w stylu gry, głowy, mechaniki, szkieletu 
 | E2b | podgląd w stylu gry, stałe arkusze, raport liczbowy, ślepa ocena; silnik odrzuca szkielet o zerowych kościach | M | nic | `tools/character-preview`, `renderer/model-rig.ts`, mały jawny dostęp do twarzy i kości głowy |
 | E3 | karta Moriego z cytatami i modyfikacją, `views.svg`, preset `cyberpunk` w nowym kierunku, dziennik | M | nic | `chars/mori/`, `styles/cyberpunk.json` |
 | E3b | głowa Moriego drogą B z uchem i portami na dzisiejszym ciele `ganger.vrm`; włosy z własnych pasm (użytkownik, 22.12), dwa lub trzy warianty na arkuszu; zrzuty z kliniki | M | E2b, E3, pytanie 5 (wszczep Moriego) | `tools/blender/characters/{head,paint,mech}.py`, plik poza manifestem |
+| E3c | parametry ciała: pole odkształceń na siatce szablonu CC0, karta liczb z zakresami, arkusz ośmiu dorosłych ciał z jednego kodu, blokada dla dzieci | M | E2b | `tools/blender/characters/{body,karta}.py`, `chars/*/karta.json` |
 | E4 | ciało z siatki szablonu CC0 (skóra i ubranie podstawowe) z szyją dociętą do nowej głowy, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika | `{template,build,body,dress}.py`, test w `packages/engine/test` |
 | E6 | jeden atlas, rzut rysunku na ubranie, połączenie materiałów, pozostałe samogłoski | M | E4 | `tools/blender/characters`, `gen-mori-cyberpunk.glb` |
 | E7 | Mori w grze, ocena użytkownika | S | E6, użytkownik | `models/{manifest.json,README.md}`, `credits.ts` |
@@ -177,7 +189,7 @@ Zmierzona widoczność (piksele zmienione względem postaci bez modyfikacji, 3 /
 
 ### Test przyjęcia
 - **P1:** próg w „Zamożność a wszczepy”. **E0:** test obsady pada dziś na Archiwistce, po zmianie przechodzi; zrzut dzieci i czterech mężczyzn; złoty hash bez zmian. **E2b:** warunki z tabeli narzędzi; ta sama cecha (pas na linii włosów `ganger.vrm`) wygląda tak samo w podglądzie i w klinice.
-- **E3:** SVG przechodzi walidację, cytaty z karty istnieją, dwa przebiegi dają te same bajty. **E3b:** `blink` i `a` działają w podglądzie bez rozciągania brwi i szpar w ustach; ślepa ocena wybiera nową głowę wobec dzisiejszej w obu kolejnościach; użytkownik ocenia zrzut z kliniki i kadr obok Seki. Za jego zgodą głowa na starym ciele może wejść do gry od razu.
+- **E3:** SVG przechodzi walidację, cytaty z karty istnieją, dwa przebiegi dają te same bajty. **E3c:** obwody zmierzone na siatce różnią się od karty do 1 cm; skrajne wartości biustu, bioder i brzucha bez samoprzecięć i dziur w ubraniu w klipach stania, chodu i biegu; karta dziecka z inną budową odrzucona; wartości domyślne dają te same bajty co szablon; osiem ciał obok siebie ocenia użytkownik. **E3b:** `blink` i `a` działają w podglądzie bez rozciągania brwi i szpar w ustach; ślepa ocena wybiera nową głowę wobec dzisiejszej w obu kolejnościach; użytkownik ocenia zrzut z kliniki i kadr obok Seki. Za jego zgodą głowa na starym ciele może wejść do gry od razu.
 - **E4:** test silnika na pliku z repo (działa w CI bez Blendera): kości i dłonie znalezione, najwyżej 4 wagi o sumie 1, trójkąty w limicie, w klipach stania, chodu, biegu, prostego i upadku przenikanie do 1 cm; w podglądzie bez kresek na szwach.
 - **E6:** `readVrmExpressions` oddaje `blink` i pięć samogłosek; zmiana `dress.top` zmienia kolor góry, skóra zostaje; najwyżej 5 materiałów i 1,6 MiB; żaden kolor bazowy nie jest czarny (G-474).
 - **E7:** plik generatora i `ganger.vrm` dają postać, brak pliku daje zapas `ripperdoc`; `credits.test.ts`; `models.spec` do 651 wywołań i 222 siatek bez podnoszenia. Użytkownik porównuje zrzuty „dziś” i „nowy”. Odrzucenie zostawia dzisiejszy wpis.
