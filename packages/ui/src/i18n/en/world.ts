@@ -37,6 +37,8 @@ export const enWorld = {
   "map.route": "Distance on foot",
   "map.route.m": "{n} m",
   "map.route.km": "{n} km",
+  "map.route.metro": "Change to the metro: {from} → {to}",
+  "map.route.metro.short": "metro → {to}",
   "map.attribution": "Map data © OpenStreetMap contributors (ODbL) · terrain: GUGiK NMT",
   // Metro kiosk and ride.
   "metro.dialog": "Metro map",
