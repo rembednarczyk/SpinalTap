@@ -2,6 +2,7 @@ import type { CarRightingSnapshot, CarSnapshot, EntityId } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../components";
 import type { SessionState } from "../context";
+import { endOnFoot } from "../on-foot";
 import { startAct } from "./car-act";
 import { type CarState, type Righting, newCar } from "./state";
 import { placeEntity } from "./world-car";
@@ -127,6 +128,8 @@ export const restoreCars = (world: World<Entity>, session: Pick<SessionState, "d
     session.driving = id;
     session.carAct = s.act ? { ...startAct(s.act.kind), t: s.act.t } : null;
     player.seated = id;
+    // A save from before G-1933 may keep a climb, a roll or a jump she got in with.
+    endOnFoot(player);
     player.position = { ...e.position };
     player.prevPosition = { ...e.position };
     player.velocity = { x: 0, y: 0, z: 0 };

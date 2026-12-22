@@ -278,9 +278,13 @@ export const playerControlSystem: System = {
     const stats = playerStatsOf(ctx.state.domain);
     for (const p of ctx.world.with("player", "velocity")) {
       if (p.health) p.health = withPlayerMaxHp(p.health, ctx.state.domain);
-      // At the wheel (ADR-0097) the car takes the input; her body sits still in it.
+      const ads = adsTimeScale(ctx.state.domain.progression.attributes) * perkAdsTimeScale(ctx.state.domain.progression.perks);
+      const scale = { ads, parry: difficultyOf(ctx).parryWindow };
+      // At the wheel (ADR-0097) the car takes the input; her body sits still in it, up from a crouch, her aim and guard down (G-1933).
       if (ctx.session.driving !== null) {
         p.velocity = { x: 0, y: 0, z: 0 };
+        if (p.posture) updateCrouch(p.posture, false, false, ctx.dt);
+        updateAimAndGuard(p, false, true, ctx.dt, scale);
         continue;
       }
       // In the cinema's lounger (ADR-0111) she sits still and looks round; a step or a jump stands her up.
@@ -296,8 +300,7 @@ export const playerControlSystem: System = {
       const dodge = stepDodge(ctx, p, frozen);
       // Let go under a ceiling too low to stand (the culvert, ADR-0082), the crouch holds.
       if (p.posture) updateCrouch(p.posture, roll || input.crouch || (p.posture.amount > 0 && !roomToStand(ctx.world, p)), frozen, ctx.dt, roll ? ROLL_DOWN_TIME : CROUCH_TIME);
-      const ads = adsTimeScale(ctx.state.domain.progression.attributes) * perkAdsTimeScale(ctx.state.domain.progression.perks);
-      updateAimAndGuard(p, input.aim, frozen, ctx.dt, { ads, parry: difficultyOf(ctx).parryWindow });
+      updateAimAndGuard(p, input.aim, frozen, ctx.dt, scale);
       // No jump out of a roll (she is on her back half of it) or a dodge (the press was the dodge).
       updateJump(ctx, p, frozen || roll || dodge);
       const landingSlow = tickLanding(p, ctx.dt);
