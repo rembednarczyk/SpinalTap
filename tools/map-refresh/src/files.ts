@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { IGNORED_DIRS, WATCHED_DIRS } from "./config.ts";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { filesOf } from "../../map-przelicz/src/tables.ts";
+import { IGNORED_DIRS, WATCHED } from "./config.ts";
 
 /** A file's size and sha256. */
 export interface FileSig {
@@ -14,19 +15,26 @@ export type FileTable = Readonly<Record<string, FileSig>>;
 
 const sha256 = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 
+/** The bytes of the files the entries name under `root`, the ignored directories left out, sorted by path. */
+export const readFiles = (root: string, entries: readonly string[] = WATCHED): Map<string, Buffer> =>
+  new Map(
+    filesOf(root, entries)
+      .filter((p) => !IGNORED_DIRS.some((i) => p.startsWith(`${i}/`)))
+      .map((p) => [p, readFileSync(join(root, p))]),
+  );
+
 /** The watched files under `root` (`config.ts`) and their signatures. */
-export const fileTable = (root: string, dirs: readonly string[] = WATCHED_DIRS): FileTable => {
-  const paths: string[] = [];
-  for (const d of dirs) {
-    if (!existsSync(join(root, d))) continue;
-    for (const f of readdirSync(join(root, d), { recursive: true, encoding: "utf8" })) {
-      const p = `${d}/${f.split("\\").join("/")}`;
-      if (IGNORED_DIRS.some((i) => p === i || p.startsWith(`${i}/`))) continue;
-      if (statSync(join(root, p)).isFile()) paths.push(p);
-    }
+export const fileTable = (root: string): FileTable => Object.fromEntries([...readFiles(root)].map(([p, b]) => [p, { bytes: b.length, sha256: sha256(b) }]));
+
+/** Puts the entries' files back as `kept` (`readFiles` of the same entries) had them: the changed ones rewritten, the new ones removed. */
+export const restoreFiles = (root: string, entries: readonly string[], kept: ReadonlyMap<string, Buffer>): void => {
+  const now = readFiles(root, entries);
+  for (const p of now.keys()) if (!kept.has(p)) rmSync(join(root, p));
+  for (const [p, b] of kept) {
+    if (now.get(p)?.equals(b)) continue;
+    mkdirSync(dirname(join(root, p)), { recursive: true });
+    writeFileSync(join(root, p), b);
   }
-  paths.sort();
-  return Object.fromEntries(paths.map((p) => [p, { bytes: statSync(join(root, p)).size, sha256: sha256(readFileSync(join(root, p))) }]));
 };
 
 /** The manifests whose `fetched` dates change with every download of the same files. */

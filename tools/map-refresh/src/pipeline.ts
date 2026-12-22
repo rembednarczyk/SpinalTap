@@ -2,13 +2,13 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { OUT_DIR, SCAN_REPORT, TABLE_DIR, WORK_DIR } from "./config.ts";
-import { fileTable, readManifests, restoreDateOnly } from "./files.ts";
+import { OUT_DIR, SCAN_REPORT, SOURCE_DIRS, TABLE_DIR, WORK_DIR } from "./config.ts";
+import { fileTable, readFiles, readManifests, restoreDateOnly, restoreFiles } from "./files.ts";
 import { type HashRow, type MapState, type OrtoSummary, type Report, type StaleSource, type StepLine, type WidthStats, buildReport, fileChanges } from "./report.ts";
 import { renderReport } from "./render.ts";
 import { RateLimited, runCommand } from "./run.ts";
 import { readScanDiff } from "./scan.ts";
-import { type PlanOptions, type Planned, type Step, STEPS, osmFetchUnsafe, plan } from "./steps.ts";
+import { type PlanOptions, type Planned, type Source, type Step, STEPS, osmFetchUnsafe, plan } from "./steps.ts";
 import type { TableStats } from "./table-stats.ts";
 
 export interface RefreshOptions extends PlanOptions {
@@ -120,14 +120,15 @@ const staleSkip = (step: Step, stale: readonly StaleSource[]): string | null => 
 
 /**
  * Runs the plan in order; throws `RateLimited` at an HTTP 429. A failed fetch (a dropped connection
- * twice, an HTTP error) leaves its source stale: the rest of that source's steps are skipped, so
- * its data stay the repo's, and the build and the checks still run. Any other failed step stops the run.
+ * more than once, an HTTP error) leaves its source stale: the rest of that source's steps are skipped
+ * and what its earlier steps wrote is put back (G-1907), so its data are the repo's, and the build and the checks still run. Any other failed step stops the run.
  */
 const runPlan = async (root: string, planned: readonly Planned[], quiet: boolean): Promise<Ran> => {
   const lines: StepLine[] = [];
   const seconds: Record<string, number> = {};
   const ran = new Set<string>();
   const stale: StaleSource[] = [];
+  const kept = new Map<Source, Map<string, Buffer>>();
   let stopped: string | null = null;
   for (const { step, skip } of planned) {
     const why = skip ?? (stopped ? `po nieudanym kroku ${stopped}` : staleSkip(step, stale));
@@ -136,6 +137,7 @@ const runPlan = async (root: string, planned: readonly Planned[], quiet: boolean
       continue;
     }
     if (!quiet) console.log(`\n== map:refresh: ${step.id} (${step.cmd.join(" ")})`);
+    if (step.group === "fetch" && step.source && !kept.has(step.source)) kept.set(step.source, readFiles(root, SOURCE_DIRS[step.source]));
     const t0 = process.hrtime.bigint();
     const r = await runCommand(step.cmd, root, step.env ?? {}, join(root, WORK_DIR, `${step.id}.log`), quiet);
     seconds[step.id] = Number(process.hrtime.bigint() - t0) / 1e9;
@@ -143,8 +145,10 @@ const runPlan = async (root: string, planned: readonly Planned[], quiet: boolean
       throw new RateLimited(`${step.id}: HTTP 429 (Too Many Requests). Usługa prosi o przerwę: bez ponowienia, odświeżenie przerwane. Uruchom je później albo z --offline (log: ${WORK_DIR}/${step.id}.log).`);
     if (r.code !== 0 && !step.mayFail) {
       lines.push({ id: step.id, status: "failed", note: `kod ${r.code}, log ${WORK_DIR}/${step.id}.log` });
-      if (step.group === "fetch" && step.source) stale.push({ source: step.source, step: step.id });
-      else stopped = step.id;
+      if (step.group === "fetch" && step.source) {
+        stale.push({ source: step.source, step: step.id });
+        restoreFiles(root, SOURCE_DIRS[step.source], kept.get(step.source)!);
+      } else stopped = step.id;
       continue;
     }
     ran.add(step.id);

@@ -9,13 +9,12 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { getBytes } from "./fetch-http.ts";
 import { parseOsmXml } from "./osm.ts";
 import { REPO } from "./paths.ts";
 import { loadPropsPlan } from "./props-osm.ts";
 import { treeNodeIds } from "./tree-species.ts";
 
-/** Who asks the OSM API (ADR-0042: no user data). */
-const USER_AGENT = "SekiSenshi-topo/1.0";
 const OSM_DIR = join(REPO, "data/osm");
 const BATCH = 100;
 
@@ -28,9 +27,8 @@ const all = treeNodeIds(loadPropsPlan());
 const rows: string[][] = [];
 for (let i = 0; i < all.length; i += BATCH) {
   const part = all.slice(i, i + BATCH);
-  const res = await fetch(`https://api.openstreetmap.org/api/0.6/nodes?nodes=${part.join(",")}`, { headers: { "User-Agent": USER_AGENT } });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: nodes ${i}`);
-  for (const n of parseOsmXml(await res.text()).nodes.values()) {
+  const xml = new TextDecoder().decode(await getBytes(`https://api.openstreetmap.org/api/0.6/nodes?nodes=${part.join(",")}`));
+  for (const n of parseOsmXml(xml).nodes.values()) {
     const t = n.tags ?? {};
     if (TREE_TAGS.slice(0, 3).some((k) => t[k] !== undefined)) rows.push([`n${n.id}`, ...TREE_TAGS.map((k) => t[k] ?? "")]);
   }
