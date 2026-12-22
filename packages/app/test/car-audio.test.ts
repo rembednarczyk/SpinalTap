@@ -180,7 +180,7 @@ describe("the car she drives as heard (ADR-0097)", () => {
     };
     const driven = game(900, null, 3);
     // Every pair of games, the menu or the loading screen between them or not.
-    const games = [driven, game(null), game(900), game(901), game(900, "enter"), game(null), game(900, "exit"), driven];
+    const games = [driven, game(901), game(null), game(900), game(901), game(900, "enter"), game(null), game(900, "exit"), driven];
     for (const paused of [false, true]) {
       for (const { sim } of games) {
         if (paused) audio.frame(sim, 1 / 60, false);
