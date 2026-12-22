@@ -1,6 +1,6 @@
 # ADR-0078: Operacje na wielokątach w imporcie mapy na Clipper2
 
-Status: Zaakceptowany (12.11, decyzja użytkownika: „przyjmuję, lecimy”; start od etapów 1–2). Wynika z decyzji użytkownika z 12.11 (`docs/decyzje.md`, „Wyrównanie do wzorców”, punkt 1) i z reguły „Wzorce i standardy” w `CLAUDE.md`. Dotyczy ADR-0042 (import OSM i NMT), ADR-0077 (pokrycie mapy z danych) i ADR-0054 (glitche). Stan kodu: `origin/main` f7a18f0. Kod produkcyjny importu w tym kroku się nie zmienia: jest ten ADR, zależność deweloperska w `tools/osm-import` i prototyp pomiarowy w `tools/osm-import/bench`.
+Status: Połączony z ADR-0104 (22.12); wcześniej: zaakceptowany (12.11, decyzja użytkownika: „przyjmuję, lecimy”; start od etapów 1–2). Wynika z decyzji użytkownika z 12.11 (`docs/decyzje.md`, „Wyrównanie do wzorców”, punkt 1) i z reguły „Wzorce i standardy” w `CLAUDE.md`. Dotyczy ADR-0042 (import OSM i NMT), ADR-0077 (pokrycie mapy z danych) i ADR-0054 (glitche). Stan kodu: `origin/main` f7a18f0. Kod produkcyjny importu w tym kroku się nie zmienia: jest ten ADR, zależność deweloperska w `tools/osm-import` i prototyp pomiarowy w `tools/osm-import/bench`.
 
 ## Kontekst
 
@@ -112,7 +112,7 @@ Czas `generate` dla Krakowskiego (dziś): 1270–1960 ms. Maszyna była współd
 
 1. **Kontrole w skanie** (bez zmiany importu): `ground-ring-self-cross` (G-659, baza z przebiegu, ok. 30) i `ground-overlap-area` (pole zakładek różnych nawierzchni, dziś duże z założenia; liczone do raportu, bez bazy, dopóki krok 3 nie wejdzie).
 2. **Bufor linii:** `lineBands` na `inflatePaths` z łączeniami okrągłymi i zakończeniami jak w punkcie 3 decyzji, suma pasa (NonZero). Format `GroundOut` bez zmian: jeden pierścień, dziury szwami (`cutHoles`). Oczekiwane: `ground-ring-self-cross` 30 → 0; zamknięte G-654, G-658 i rogi z G-671. `kerb-gap-bare` spada nieznacznie (pomiar: −2…−3% szczelin).
-   - *Wykonanie (13.11, `tools/osm-import/src/line-buffer.ts`, `roundJoints`, razem z G-744):* `ground-ring-self-cross` 30 → 8, `kerb-gap-bare` 897 → 879 kluczy skanu. Koszt: `osm:build` +20%, test „sign nearly all” w `venues.test.ts` +29% (pomiar pod obciążeniem), ponad próg +15%; przyjęte decyzją użytkownika 13.11 z wpisem do długu w [ADR-0046](0046-strategia-testow-e2e.md).
+   - *Wykonanie (13.11, `tools/osm-import/src/line-buffer.ts`, `roundJoints`, razem z G-744):* `ground-ring-self-cross` 30 → 8, `kerb-gap-bare` 897 → 879 kluczy skanu. Koszt: `osm:build` +20%, test „sign nearly all” w `venues.test.ts` +29% (pomiar pod obciążeniem), ponad próg +15%; przyjęte decyzją użytkownika 13.11 z wpisem do długu w [ADR-0046](../0046-strategia-testow-e2e.md).
    - *Znany błąd po etapie:* G-760, szczeliny 5–10 cm w złączach pasów jezdni po zaokrągleniu do 0,1 m (np. dziura w jezdni Kalinowszczyzny przy 2340,427, klucz `car-lane-off-road`). `roundJoints` pomija kawałki mniejsze niż SLIVER i liczy pokrycie przed zaokrągleniem. Poprawka w `line-buffer.ts` osobnym PR po scaleniu etapu.
 3. **Podział płaszczyzny** w kawałku: suma nawierzchni minus suma wyższych. Przedtem trzeba przejrzeć odbiorców, którzy dziś zakładają nakładanie:
    - `surfacesAt`, `onRoad` i `surfaceLiftAt` w `packages/sim/src/content/lublin/roads.ts` (pod chodnikiem nie będzie już „road”);
@@ -160,3 +160,7 @@ Czas `generate` dla Krakowskiego (dziś): 1270–1960 ms. Maszyna była współd
   - celowe odstępstwa wpisujemy do `docs/topografia.md`.
 - **Odbiorcy zakładający nakładanie** (sim `roads.ts`, renderer, skan): przegląd przed krokiem 3 i testy sesji dla `onRoad` pod chodnikiem.
 - **Okruchy po podziale** (27 w B, 128 w C): jeden próg po podziale i kontrola skanu na okruchy, gdy krok 3 wejdzie.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): reszta przechodzi do [ADR-0104](../0104-grunt-ulic-z-grafu-sieci.md), sekcja „Przejęte z ADR-0078 i ADR-0080”. W main są etapy 1–3. Przeszły etap 4 (`rectClip`) i 6 (sprzątanie) do E6 oraz etap 5 (domknięcie szczelin) do E5. Reguła zostaje: operacje na wielokątach tylko przez Clipper2, tylko w `tools/osm-import`.

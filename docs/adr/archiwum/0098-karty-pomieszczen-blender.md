@@ -1,6 +1,6 @@
 # ADR-0098: Karta pomieszczenia i detal wnętrz z Blendera
 
-Status: Przyjęty (22.11, polecenie użytkownika: „Każde pomieszczenie w grze ma swoją opowiedzianą i spisaną przez Ciebie historię, klimat, przeznaczenie oraz listę użytych propsów, inwentarz pomieszczenia. Na tej podstawie używasz blendera do odtworzenia/stworzenia wszystkich detali w pomieszczeniach… W imię tej zasady poprawisz wszystkie pomieszczenia na komiksowy realizm, oczywiście deterministycznie w grze”).
+Status: Połączony z ADR-0099 (22.12); wcześniej: przyjęty (22.11, polecenie użytkownika: „Każde pomieszczenie w grze ma swoją opowiedzianą i spisaną przez Ciebie historię, klimat, przeznaczenie oraz listę użytych propsów, inwentarz pomieszczenia. Na tej podstawie używasz blendera do odtworzenia/stworzenia wszystkich detali w pomieszczeniach… W imię tej zasady poprawisz wszystkie pomieszczenia na komiksowy realizm, oczywiście deterministycznie w grze”).
 
 ## Kontekst
 Wnętrza gry (16 w `INTERIORS`: klinika, Neon Koi, biuro i hala W-3 z piwnicą, Trasa Podziemna, kapsuła, cztery perony metra, pięć części Alchemii) mają bryłę symulacji i detal z dwóch źródeł:
@@ -35,3 +35,7 @@ Różnice: karta leży w repozytorium obok kodu, a jej część „Inwentarz gry
 - Pudełka symulacji zostają bryłami kolizji. Rysunek przejmują modele, a kształt bryły i rysunku musi się zgadzać (§7, skan `alchemia-off-ground` i podobne).
 - Koszt: nowy plik rekwizytów (albo dopisanie do istniejącego) i jego budżet. Bramki zostają te same: wywołania rysowania i aktywne siatki scen `npr-perf`.
 - Blender 4.0 jest w obrazie środowiska (`/usr/bin/blender`). Bez niego skrypty się nie uruchomią, ale gra działa na zatwierdzonych plikach `.glb`.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): reszta przechodzi do [ADR-0099](../0099-wyposazenie-wnetrz-generator.md), sekcja „Przejęte z ADR-0098”. Potok Blendera i karty wnętrz są w main. Zasada karty obowiązuje dalej przez `docs/zasady-lokacji.md` §11 i test `tools/rooms/test/cards.test.ts`.

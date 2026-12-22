@@ -1,6 +1,6 @@
 # ADR-0134: Światła aut: reflektory z czujnikiem zmierzchu, stop, cofanie i kierunkowskazy
 
-Status: Przyjęty do etapów (19.12; polecenie użytkownika: „W G-250 od razu możemy dodać światło z reflektorów samochodom prawda?? Oraz światła hamowania. Reflektory podejrzysz z repo PodRcr - niech włączają się z czujnikiem zmierzchu jak tam. Tylne światła z hamowaniem i cofaniem trzeba dorobić”; wybór „ADR + etapy, dorzuć jeszcze kierunkowskazy”). Dotyczy ADR-0047 (sloty świateł punktowych `ToonPointLights`, aureole lamp), ADR-0050 (ruch uliczny), ADR-0058 (modele aut z rolami `headlight` i `taillight`), ADR-0116 (radiowóz Tessenu), ADR-0133 (ruch według prawa drogowego), ADR-0017 (pora dnia, `daylight`). Warunek wstępny: G-250 (rola `headlight` w Koźle GT i starym sedanie). Stan kodu: `origin/main` 9db7e5a2.
+Status: Zamknięty (22.12); wcześniej: przyjęty do etapów (19.12; polecenie użytkownika: „W G-250 od razu możemy dodać światło z reflektorów samochodom prawda?? Oraz światła hamowania. Reflektory podejrzysz z repo PodRcr - niech włączają się z czujnikiem zmierzchu jak tam. Tylne światła z hamowaniem i cofaniem trzeba dorobić”; wybór „ADR + etapy, dorzuć jeszcze kierunkowskazy”). Dotyczy ADR-0047 (sloty świateł punktowych `ToonPointLights`, aureole lamp), ADR-0050 (ruch uliczny), ADR-0058 (modele aut z rolami `headlight` i `taillight`), ADR-0116 (radiowóz Tessenu), ADR-0133 (ruch według prawa drogowego), ADR-0017 (pora dnia, `daylight`). Warunek wstępny: G-250 (rola `headlight` w Koźle GT i starym sedanie). Stan kodu: `origin/main` 9db7e5a2.
 
 ## Wzorzec
 - **Reflektory PodRcr** (`podrcr/src/render/fx/Headlights.ts`): czujnik z histerezą (włącza przy 0,4 ciemności, gasi przy 0,25), rozruch z krótkim mrugnięciem 0,32 s, gaśnięcie 0,25 s; dla każdego pojazdu tani snop (stożek addytywny z gaśnięciem wzdłuż osi) i plama światła na nawierzchni (dekal), poświata szkła; prawdziwe światło tylko jedno, przed graczem. Bierzemy cały układ; zamiast głębokości jaskini wejściem jest `daylight` (ADR-0017) i zadaszenie (tunel, metro, podcień).
@@ -39,3 +39,7 @@ Etap 3 ponowiony (20.12) po cofnięciu #1926 w #1938 (traffic-wreck ponad 20 s p
 
 ## Nie sprawdzono
 Koszt snopów na telefonie i zachowanie czujnika w podcieniach i metrze; mierzy etap 1.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): do archiwum. Cztery etapy są w main (#1894, #1923, #1946, #1961, poprawki #1934, #1942, #1983). Otwarte usterki mają wpisy w rejestrze (G-1748, G-1769, G-1770, G-1779, G-1780, G-1781, G-1859, G-1860). Do `docs/backlog.md` („Później”): pochylenie aut ruchu, przycisk pada dla kierunkowskazów i pomiar snopów na telefonie.

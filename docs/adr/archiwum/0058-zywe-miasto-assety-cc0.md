@@ -1,5 +1,7 @@
 # ADR-0058: Żywe miasto: rekwizyty, pojazdy i szyldy z paczek CC0
 
+Status: Zamknięty (22.12); wcześniej: zaakceptowany.
+
 ## Kontekst
 Użytkownik chce, żeby nocny Lublin był gęstszy i bardziej kolorowy, z dużo większą liczbą assetów pobranych z internetu. Dziś miasto ma:
 - budynki i auta z city kitu (ADR-0022);
@@ -320,3 +322,7 @@ Audyt wypieczonych plików (20.11, wszystkie `.glb`, podgląd każdego modelu w 
 - **Tabliczki z numerem domu.** Ściana bez szkła od ulicy z `addr:street` dalej ma pierwszeństwo, bez zmian. Gdy budynek takiej nie ma, tabliczka idzie między szyby najdłuższej przeszklonej ściany od tej ulicy, w filarze najbliżej środka ściany, 2,2 m nad chodnikiem.
 - **Przejścia.** Decal na ścianie trzyma 3 m od pół szerokości przejścia gry (`PASSAGES`, także ręcznych, których `Site` nie zna), tak jak sprawdza skan (`decal-in-passage`). Pierwszy przebieg dał tabliczkę 2,26 m od osi przejścia w Starym Mieście, a reguła zdjęła też trzy stare graffiti cokołu przy przejściu w `podzamcze-0-2`.
 - **Liczby (`pnpm osm:props`, przed → po):** graffiti 330 → 912, tabliczki 10 → 131 (Stare Miasto 2 → 66), graffiti Nabrzeża 8 → 47. Zmienione warstwy `props`: kafle -1_-1, -1_0, 0_-1, 0_0, 1_-1, 1_0 (Krakowskie), 2_-1, 2_0 (Stare Miasto), 2_1, 2_2, 3_1, 3_2 (Podzamcze), 9_0, 9_1, 10_0, 10_1 (Nabrzeże). Skan `decal-*`: 0. Złote hashe bez zmian (decale nie mają brył). Po scaleniu Doliny Czechówki (main 8d10ea9f) i poprawce `streetsInFront` (tabliczka przy ulicy z adresu, także na filarze daleko od środka ściany): graffiti 911, tabliczki 146; doszły kafle 0_1, 0_2, 1_1, 1_2 (Czechówka).
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): do archiwum. Etapy 1–9 są w main, pojazdy przejęły ADR-0116 i ADR-0131. Reguła „tylko CC0” zmieniona przez ADR-0063, reszta zasad dopasowania assetów obowiązuje.

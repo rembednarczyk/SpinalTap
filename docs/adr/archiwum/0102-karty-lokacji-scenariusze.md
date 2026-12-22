@@ -1,6 +1,6 @@
 # ADR-0102: Karty wszystkich lokacji i scenariusze lokacji fabularnych
 
-Status: Przyjęty (23.11, polecenie użytkownika przed snem: „Wszystkie lokacje w grze również dostają swoje historie i podlegają również naszym zasadom level designu. Jeśli to lokacje fabularne, dodatkowo otrzymują szczegółowe scenariusze. Następnie przeprojektowujesz/dodajesz wszelkie brakujące detale i konfiguracje tych scen bazując na historiach i scenariuszach lokacji.”)
+Status: Zamknięty (22.12); wcześniej: przyjęty (23.11, polecenie użytkownika przed snem: „Wszystkie lokacje w grze również dostają swoje historie i podlegają również naszym zasadom level designu. Jeśli to lokacje fabularne, dodatkowo otrzymują szczegółowe scenariusze. Następnie przeprojektowujesz/dodajesz wszelkie brakujące detale i konfiguracje tych scen bazując na historiach i scenariuszach lokacji.”)
 
 ## Kontekst
 Karty z ADR-0098 ma 71 wnętrz z `INTERIORS`. Reszta miasta, czyli dzielnice, place, podwórka scen, zabytki, wejścia metra i place budowy, nie ma historii ani audytu zasad. Sceny aktów i punkty zleceń (myjnia z M0, dach pawilonu Rena, dziedziniec zamku z aktu III, strefa W-3) są opisane tylko w ADR-ach jako projekt i w ink jako dialog. Nie ma rejestru lokacji zewnętrznych: gra zna tylko listy częściowe (`CONTRACT_SITE_IDS` 13, `TERRITORY_IDS` 10, `CITY_DISTRICT_IDS` 4, `METRO_ENTRANCES` 6, `LUBLIN_CONSTRUCTION_SITES` 3, `ENCOUNTERS` 16, `WORLD_STASHES` 6).
@@ -38,3 +38,7 @@ Różnice: karta leży w repozytorium, a test pilnuje, że każde miejsce z list
 - Każde miejsce gry ma jedną historię, a scena fabularna ma scenariusz, z którego wynika jej detal. Projekt sceny i jej rozstawienie mają uzasadnienie, które da się sprawdzić.
 - Nowe miejsce w listach gry bez lokacji to czerwony test w `tools/rooms`. Koszt to wpis w rejestrze i karta.
 - Karty są po polsku jak karty pomieszczeń. Nie są tekstem dla gracza, więc nie podlegają ADR-0056.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): do archiwum. Karty wszystkich lokacji i scenariusze są w main, `locations-pending.json` jest pusty. Dług spisany w kartach idzie do `docs/backlog.md` („Później”) w pięciu paczkach. Zasada karty obowiązuje dalej przez `docs/zasady-lokacji.md` §18 i testy `tools/rooms`.

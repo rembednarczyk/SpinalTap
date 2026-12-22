@@ -1,6 +1,6 @@
 # ADR-0080: Jeden przekrój ulicy, pasy ruchu z przekroju i jedna kontrola przejścia
 
-Status: Zaakceptowany (13.11, odpowiedzi użytkownika na otwarte pytania na końcu). Wynika z decyzji użytkownika z 13.11 (`docs/decyzje.md`, „Ujednolicenie ulic i skanu”, punkty 2–4; punkt 1, baza skanu po miejscach, idzie osobno jako narzędzie). Dotyczy ADR-0042 (import OSM i NMT), ADR-0043 (teren i nachylenie w symulacji), ADR-0050 i ADR-0055 (ruch, skręty pasów), ADR-0052 (oznakowanie), ADR-0053 (pomosty), ADR-0054 (glitche), ADR-0077 (pokrycie z danych) i ADR-0078 (Clipper2), którego etapy 3 i 5 doprecyzowuje jako cel. Stan kodu: `origin/main` df0cfab. Etap 1 ADR-0078 jest w main (#453), etap 2 czeka na G-744.
+Status: Połączony z ADR-0104 (22.12); wcześniej: zaakceptowany (13.11, odpowiedzi użytkownika na otwarte pytania na końcu). Wynika z decyzji użytkownika z 13.11 (`docs/decyzje.md`, „Ujednolicenie ulic i skanu”, punkty 2–4; punkt 1, baza skanu po miejscach, idzie osobno jako narzędzie). Dotyczy ADR-0042 (import OSM i NMT), ADR-0043 (teren i nachylenie w symulacji), ADR-0050 i ADR-0055 (ruch, skręty pasów), ADR-0052 (oznakowanie), ADR-0053 (pomosty), ADR-0054 (glitche), ADR-0077 (pokrycie z danych) i ADR-0078 (Clipper2), którego etapy 3 i 5 doprecyzowuje jako cel. Stan kodu: `origin/main` df0cfab. Etap 1 ADR-0078 jest w main (#453), etap 2 czeka na G-744.
 
 ## Kontekst
 
@@ -182,3 +182,7 @@ Odbiorcy dostają źródło: skan liczy udział `default`, a kontrola `kerb-fill
 2. Kontrole rysunku (`ground-over-deck`, `paving-overlap-step`, `marking-step`) zostają osobno; `walk-blocked` zastępuje tylko kontrole uskoków.
 3. Odrębny chodnik z OSM 1–3 m od szacowanej krawędzi jezdni: pierwszeństwo ma ortofoto (poszerzenie asfaltu albo chodnika do krawężnika); pas zieleni tylko tam, gdzie ortofoto pokazuje zieleń. Kolejność źródeł w punkcie 2 decyzji: dla granicy jezdnia | chodnik ortofoto przed `mapped-way`.
 4. Szerokości z ortofoto: automatyczny pomiar zapisany jako tabela wygenerowana (PR 10), przegląd `topography-curator`; ręczne poprawki typu T-247 przechodzą do tabeli.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): reszta przechodzi do [ADR-0104](../0104-grunt-ulic-z-grafu-sieci.md), sekcja „Przejęte z ADR-0078 i ADR-0080”. W main są PR 3–6 i 10, PR 7 przejął ADR-0104 wcześniej. Przeszły PR 8 (szczelina na styku przekroju i powierzchni) i PR 9 (`walk-blocked` zamiast sześciu starych kontroli uskoków).

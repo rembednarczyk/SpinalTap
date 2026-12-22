@@ -1,6 +1,6 @@
 # ADR-0107: Pad w menu i dialogu
 
-Status: Przyjęty (28.11, decyzja użytkownika z 28.11: praca nad grą według listy P1 z audytu luk, `docs/audyt-luk.md`, punkt 10 listy „10 najważniejszych luk”: pad w menu i dialogu). Dotyczy ADR-0039 (dialog na kole, propozycja pada), ADR-0072 (pad w grze) i ADR-0097 (pad za kierownicą).
+Status: Przyjęty, etapy 1 (#1100), 2 (#1102) i 3 (#1955) w main; zostają znaki przycisków pada na ekranie i trzy luki w sterowaniu (28.11, decyzja użytkownika z 28.11: praca nad grą według listy P1 z audytu luk, `docs/audyt-luk.md`, punkt 10 listy „10 najważniejszych luk”: pad w menu i dialogu). Dotyczy ADR-0039 (dialog na kole, propozycja pada), ADR-0072 (pad w grze) i ADR-0097 (pad za kierownicą).
 
 ## Kontekst
 
@@ -21,43 +21,74 @@ Wzorce:
 
 Różnica wobec wzorców: zamiast natywnej nawigacji kierunkowej przeglądarki (niedostępnej w Chromium bez flagi) mamy prosty wybór najbliższego środka w stożku. Panele z własną obsługą klawiszy zachowują własną logikę.
 
-## Etapy
+## Dane do budowy (22.12)
 
-1. Czytnik, adapter, nawigacja po ekranach i zakładki ekranu postaci (ten ADR, jeden PR).
-2. Koło dialogu z gałki: kąt lewej gałki na slot przez `slotAtAngle(arcLayout(n), angle)` (propozycja z ADR-0039). Zrobione 28.11: `stickAim` w engine, zdarzenie `seki:pad-aim` z app tylko w rozmowie (co najmniej 3° zmiany i raz przy powrocie gałki), a w rozmowie gałka nie daje strzałek, żeby jedno pchnięcie nie przesuwało też podświetlenia; krzyżak dalej przesuwa o slot, A wybiera.
-3. Ekwipunek, sklep, łup i kiosk metra: sprawdzenie, że strzałki z pada przechodzą przez ich własną obsługę, i pola akcji (np. ilość) na krzyżaku. Zrobione 20.12 (plan i wykonanie niżej).
-4. Podpowiedzi przycisków pada w HUD i menu (ikony A/B zamiast klawiszy), gdy ostatnio użyto pada.
+### 1. Stan na main (352110a1)
+- Etapy 1 (#1100), 2 (#1102) i 3 (#1955) zrobione. Zostały znaki przycisków pada na ekranie.
+- Klawisze rysuje 18 linii `<kbd` w 14 plikach `packages/ui/src`. Podpowiedzi samouczka składa `app/src/controllers/hint-sync.ts` z klawiszy albo ze słów dla dotyku.
+- Pada czyta `engine/src/input/browser-input.ts`, przyciski gry są w `keymap.ts` (`padButtons`, `padDrive`). UI nie wie, którego urządzenia gracz używa.
+- Luki w sterowaniu: G-1953 (S3, Breach bez pada i bez Escape), G-1954 (S4, mapa miasta), wybór quickhacka padem (`quickhack: 0` w `keymap.ts`), kierunkowskazy (reszta ADR-0134).
 
-### Etap 3 (plan, 20.12)
+### 2. Etapy, które zostały
 
-Przegląd czterech paneli: adapter wysyła klawisze pada jako `keydown` na oknie (pkt 2), a nawigacja kierunkowa (pkt 3) działa tylko na `.screen`. Luki:
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| E4a | Wykrycie urządzenia: `inputDevice` (`keyboard`, `pad`, `touch`) w stanie UI | S | nic | `browser-input.ts`, `app/src/pad-menu-feed.ts`, `ui-vm.ts` |
+| E4b | Komponent znaku przycisku i tabela „akcja → znak”, podmiana w HUD i podpowiedziach | M | E4a, zmiana klawiszy G-1982 (radio N, klakson B) | nowy `ui/src/hud/key-cap.tsx`, 14 plików z `<kbd`, `hint-sync.ts`, `i18n/{en,pl}` |
+| E4c | Ekran sterowania z kolumną pada, znaki PlayStation | S | E4b | `controls-help.tsx`, `settings-panel.tsx` |
+| E4d | Breach z krzyżaka, B zamyka (G-1953) | S | E4a | `ui/src/breach`, `use-screen-nav.ts` |
+| E4e | Mapa miasta z gałki: kursor, znacznik na A (G-1954) | S | E4a | `ui/src/citymap/city-map-panel.tsx`, `use-screen-nav.ts` |
+| E4f | Quickhacki i kierunkowskazy z pada | M | E4b, wybór przycisków przez użytkownika | `keymap.ts`, `keymap.test.ts`, tabela znaków |
 
-1. **Ekwipunek** (karta ekranu postaci). (a) Siatka czyta strzałki i Enter w `onKeyDown` własnego elementu, więc zdarzenie wysłane na okno do niej nie dociera: strzałki i A z pada nic nie robią, a bez fokusu w siatce nie ma od czego zacząć. (b) Przyciski akcji (Upuść, Modyfikacje, Zdejmij), sloty, filtry i sortowanie są poza zasięgiem pada. (c) Arkusz ilości (upuszczenie części stosu) ma suwak bez fokusu, lewo i prawo z pada go nie przesuwają, a B zamyka cały ekran postaci zamiast arkusza (tak samo arkusz potwierdzenia i modyfikacji).
-2. **Sklep**: tylko Escape i E. Strzałki nie przenoszą fokusu, A niczego nie klika. Pola ilości brak: kupno po jednej sztuce, sprzedaż jednej albo całego stosu.
-3. **Łup**: jak sklep, strzałki i A nic nie robią (B i E działają).
-4. **Kiosk metra**: strzałki wybierają cel własną obsługą (przechodzą), B działa, ale A nic nie robi, więc biletu nie da się kupić padem.
+### 3. Wartości
 
-Plan:
-- `useScreenNav` obejmuje też panele z `data-pad-nav`, gdy żaden `.screen` nie jest na wierzchu; ostatni w dokumencie wygrywa, więc arkusz w karcie bierze klawisze przed kartą. Pierwsza strzałka bez fokusu idzie na `data-pad-first` albo na pierwszy przycisk. Fokus w elemencie `data-own-keys` wewnątrz panelu zostawia klawisze jemu.
-- Sklep, łup, karta ekwipunku i jej arkusze dostają `data-pad-nav`.
-- Siatka ekwipunku słucha okna, gdy ma fokus: strzałka przenosi fokus i wybór na sąsiednią komórkę, na krawędzi oddaje ruch nawigacji kierunkowej (do slotów, filtrów, akcji), A robi akcję domyślną. Komórka z fokusem jest wybrana.
-- Arkusze: suwak ilości dostaje fokus od razu, B zamyka arkusz, nie ekran.
-- Sklep: suwak ilości (od 1 do granicy, lewo i prawo z pada o 1) przy sprzedaży stosu (granica: liczba w stosie) i przy kupnie stosu i amunicji (granica: mniejsza z liczby sztuk, na które starcza pieniędzy, i miejsca w torbie dla stosu). Kupno n sztuk to n intencji `buyItem` (komenda `buy-item` bez zmian, symulacja sprawdza każdą sztukę).
-- Kiosk: A przy wybranym celu przenosi fokus na przycisk biletu, drugie A go kupuje; jedno naciśnięcie dalej nie kupuje biletu (ADR-0071).
-- Łup i kiosk bez pola ilości: linia łupu idzie w całości (`takeLoot` nie ma ilości), bilet jest jeden.
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| Powtarzanie kierunku | po 0,4 s, potem co 0,12 s | kod, `pad-menu.ts` |
+| Gałka w menu | włącza 0,6, puszcza 0,4 | kod, `pad-menu.ts` |
+| Zmiana urządzenia na pad | pierwsze naciśnięcie albo wychylenie ponad 0,3 | propozycja bez pomiaru: dryf zużytej gałki rzadko przekracza 0,2 |
+| Zmiana na klawiaturę | pierwszy klawisz albo ruch myszy ponad 10 px w klatce | propozycja bez pomiaru: trącenie biurka nie zmienia znaków |
+| Rozmiar znaku | wysokość dzisiejszego `<kbd>`, najmniej 20 px na telefonie | propozycja, żeby układ HUD się nie przesunął |
 
-### Wykonanie (etap 3, 20.12)
+Znaki domyślne to Xbox. `gamepad.id` z `054c` (Sony) daje znaki PlayStation. Rysuje je CSS, bez plików graficznych.
 
-Zrobione według planu, tylko w `packages/ui` (adapter w app i czytnik w engine bez zmian):
-- `useScreenNav`: panele `data-pad-nav`, `data-pad-first`, `data-own-keys` w panelu i `moveFocus` dla siatki. Na ekranach (`.screen`) zachowanie bez zmian.
-- Siatka ekwipunku: `gridStep` (6 kolumn, krawędź oddaje ruch panelowi), nasłuch okna przy fokusie w siatce; klawiatura idzie dalej przez `onKeyDown` siatki, a fokus idzie teraz za wyborem. Fokus na komórce ją wybiera.
-- `useBackKey` w arkuszach ekwipunku (ilość, potwierdzenie, modyfikacje); ekran postaci pomija Escape, który arkusz już obsłużył.
-- Sklep: `shop/quantity.tsx` (`stackRoomOf`, `buyLimit`, `useQuantity`, `QuantityField`); pole tylko, gdy mogą pójść co najmniej 2 sztuki. Dno ilości trzyma suwak (min 1), a ilość przycina się do granicy, gdy pieniądze albo miejsce spadną. Nowe klucze `shop.buyQty`, `shop.sellQty`, `shop.quantity` (en, pl).
-- Kiosk: Enter przy wybranym celu przenosi fokus na bilet, Enter z pada na przycisku z fokusem go klika.
+| Akcja | Przycisk | Akcja | Przycisk |
+|---|---|---|---|
+| Skok, w aucie ręczny | A | Celowanie, w aucie hamulec | LT |
+| Kucnięcie, dwa razy unik | B | Strzał, w aucie gaz | RT |
+| Użyj | X | Kamera | View |
+| Apteczka | Y | Bieg, w aucie klakson | LS |
+| Następna broń | LB | Skaner | RS |
+| Zdolność | RB | Przeładowanie | krzyżak w dół |
 
-Testy: `packages/ui/test/pad-panels.test.tsx` (sklep: zakładka, ilość przy sprzedaży i kupnie; łup; kiosk; ekwipunek: siatka, A, arkusz ilości, B w arkuszu) i `shop-quantity.test.ts` (granice z obu stron). `pnpm dowod`: wszystkie 6 przypadków pada na plikach z `origin/main`, przechodzi ze zmianą. Mutacje `docs/mutacje/adr0107-e3.json`: 16/16 pada (każdy próg ×0,5 i ×3).
+### 4. Test przyjęcia
+- **E4a:** test na atrapie pada: naciśnięcie A daje `pad`, klawisz W daje `keyboard`, wychylenie 0,2 nic nie zmienia.
+- **E4b:** tabela typu `satisfies Record<akcja, znak>`, więc brak wpisu nie przechodzi typecheck. Test przechodzi po każdej podpowiedzi samouczka i każdym `<kbd` HUD-u: przy `pad` żaden nie pokazuje klawisza. Dziś pada w 18 miejscach.
+- **E4c:** każda akcja z ekranu sterowania ma znak w obu kolumnach, a pad Sony pokazuje krzyżyk zamiast A.
+- **E4d, E4e:** Breach i znacznik na mapie od początku do końca samymi zdarzeniami pada (testy komponentów). Dziś się nie da.
+- **E4f:** wybór drugiego quickhacka i kierunkowskaz w lewo samym padem; `keymap.test.ts` pilnuje, że żaden przycisk nie ma dwóch akcji w tym samym trybie.
+- Bez ziaren: symulacja nie bierze udziału, poza E4f, gdzie wystarcza jedno.
 
-Ryzyka: kupno n sztuk wysyła n komend `buy-item` (każda z własnym dźwiękiem i zdarzeniem, jeśli sklep je ma); nawigacja w panelach działa też dla strzałek z klawiatury, więc strzałki w sklepie, łupie i ekwipunku przenoszą fokus. Nie sprawdzone na prawdziwym padzie ani w przeglądarce (układ suwaka w linii sklepu na telefonie).
+### 5. Przypadki brzegowe
+- Odłączenie pada w grze: pauza i powrót do znaków klawiatury (dziś gra nie reaguje).
+- Telefon z padem: dotykowe przyciski znikają, dopóki pad jest ostatnim urządzeniem; pierwszy dotyk je przywraca.
+- Zmiana języka i urządzenia, gdy podpowiedź wisi: `HintSync` przerysowuje dziś tylko po zmianie języka, trzeba dodać urządzenie.
+- Własne klawisze gracza nie zmieniają znaków pada (pad ma stały układ).
+
+### 6. Zapis i złoty hash
+Bez zmian w całym etapie. `inputDevice` żyje w sesji.
+
+### 7. Czego nie wiadomo
+- Jak to działa na prawdziwym padzie: żaden etap nie był sprawdzony na urządzeniu. Potrzeba 5 minut użytkownika z padem po E4b.
+- Które przyciski dostaną quickhacki i kierunkowskazy: użytkownik przed E4f. Propozycja: w trybie skanera krzyżak wybiera quickhack, w aucie krzyżak w lewo i w prawo to kierunkowskazy.
+
+## Wykonanie (etapy 2 i 3)
+
+- **Koło dialogu z gałki (28.11).** Kąt lewej gałki wybiera slot (`slotAtAngle`). `stickAim` w engine, zdarzenie `seki:pad-aim` tylko w rozmowie (co najmniej 3° zmiany i raz przy powrocie gałki). W rozmowie gałka nie daje strzałek, krzyżak dalej przesuwa o slot, A wybiera.
+- **Panele (20.12).** `useScreenNav` obejmuje panele `data-pad-nav`; pierwsza strzałka idzie na `data-pad-first`, a element `data-own-keys` zachowuje własne klawisze. Siatka ekwipunku oddaje ruch panelowi na krawędzi (`gridStep`, 6 kolumn), fokus na komórce ją wybiera, B zamyka arkusz przed ekranem (`useBackKey`).
+- **Ilość w sklepie.** `shop/quantity.tsx`: pole tylko, gdy mogą pójść co najmniej 2 sztuki. Kupno n sztuk to n komend `buy-item`, każdą sprawdza symulacja.
+- **Kiosk metra.** Pierwsze A przenosi fokus na bilet, drugie kupuje; jedno naciśnięcie nie kupuje biletu (ADR-0071).
+- **Testy:** `packages/ui/test/pad-panels.test.tsx`, `shop-quantity.test.ts`, mutacje `docs/mutacje/adr0107-e3.json` (16 z 16 pada).
 
 ## Skutki
 

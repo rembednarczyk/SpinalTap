@@ -1,5 +1,7 @@
 # ADR-0056: Języki gry: angielski domyślny, polski w opcjach
 
+Status: Reguła (22.12); wcześniej: zaakceptowany. Etapy 1–5 są w main (#59, #63, #64, #66), baza `tools/i18n-scan` wynosi 0. ADR zostaje w `docs/adr`, bo jest regułą twardą (`CLAUDE.md`, `docs/reguly-twarde.md`).
+
 ## Kontekst
 Cała gra mówi dziś po polsku. Teksty siedzą w kodzie:
 - komponenty UI (`packages/ui`);
