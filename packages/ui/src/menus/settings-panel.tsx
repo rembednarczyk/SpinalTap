@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { LOCALES, type Locale } from "@seki/core";
 import { type Translate, isMessageKey } from "../i18n/t";
 import { useT } from "../i18n/use-t";
-import { type ColorblindMode, type DamageNumbersMode, HUD_SCALE_RANGE, SUBTITLE_SCALE_RANGE } from "../store/hud-vm";
+import { type ColorblindMode, type DamageNumbersMode, HUD_SCALE_RANGE, LINE_PACE_RANGE, SUBTITLE_SCALE_RANGE } from "../store/hud-vm";
 import { type AimAssistMode, type DrivingAssistMode, type CameraShoulder, type ControlBindingVm, type GraphicsQuality, PAD_DEADZONE_SETTING_RANGE, PAD_SENSITIVITY_RANGE, type PadCurveMode, type SettingsVm, type TouchFireMode } from "../store/ui-store";
 import { TOKENS } from "../hud/tokens";
 import { useSettingsIntents, useUi } from "../use-ui";
@@ -108,6 +108,8 @@ const Accessibility = ({ settings, set }: SectionProps) => {
     <>
       <Slider id="hudScale" label={t("settings.hudScale")} value={settings.hudScale} min={HUD_SCALE_RANGE[0]} max={HUD_SCALE_RANGE[1]} step={0.05} format={percent} onChange={(v) => set({ hudScale: v })} />
       <Slider id="subtitleScale" label={t("settings.subtitleScale")} value={settings.subtitleScale} min={SUBTITLE_SCALE_RANGE[0]} max={SUBTITLE_SCALE_RANGE[1]} step={0.1} format={percent} onChange={(v) => set({ subtitleScale: v })} />
+      <Slider id="linePace" label={t("settings.linePace")} value={settings.linePace} min={LINE_PACE_RANGE[0]} max={LINE_PACE_RANGE[1]} step={0.05} format={percent} onChange={(v) => set({ linePace: v })} />
+      <Toggle label="settings.lineAutoAdvance" on={settings.lineAutoAdvance} onChange={(lineAutoAdvance) => set({ lineAutoAdvance })} />
       <Toggle label="settings.subtitleBackground" on={settings.subtitleBackground} onChange={(subtitleBackground) => set({ subtitleBackground })} />
       <Toggle label="settings.legibleFont" on={settings.legibleFont} onChange={(legibleFont) => set({ legibleFont })} />
       <Toggle label="settings.reduceFlashes" on={settings.reduceFlashes} onChange={(reduceFlashes) => set({ reduceFlashes })} />

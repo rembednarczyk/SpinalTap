@@ -91,9 +91,14 @@ export class DialogueController implements DialogueIntents {
     this.say(next);
   }
 
-  /** The session's step (ADR-0124 §2): the line being said runs its time; the job's card over the talk holds it. */
+  /**
+   * The session's step (ADR-0124 §2): the line being said runs its time; the job's card over the talk holds it.
+   * The player's pace scales the clock, so a line takes its time divided by it, and in the manual mode the
+   * clock stands and the line waits for Next (E3, user 19.12).
+   */
   tick(dt: number): void {
-    if (!this.dialogueOpen || this.held || !this.pacer.tick(dt)) return;
+    const { linePace, lineAutoAdvance } = this.deps.ui.getState().settings;
+    if (!this.dialogueOpen || this.held || !lineAutoAdvance || !this.pacer.tick(dt * linePace)) return;
     this.lineOut();
   }
 
@@ -119,7 +124,7 @@ export class DialogueController implements DialogueIntents {
    */
   private lineOut(): void {
     const line = this.pacer.done ? undefined : this.view?.lines[this.pacer.spoken - 1];
-    this.mouth(line && this.partnerSays(line) ? this.pacer.current : 0);
+    this.mouth(line && this.partnerSays(line) ? this.pacer.current / this.deps.ui.getState().settings.linePace : 0);
     if (this.view) patchUi(this.deps.ui, { dialogue: toDialogueVm(this.view, this.history, this.pacer) });
   }
 

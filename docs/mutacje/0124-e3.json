@@ -1,0 +1,108 @@
+{
+  "opis": "ADR-0124 E3: tempo kwestii 0,75–1,5× (granice z obu stron, krok 0,05, domyślne 1×) i tryb bez samoczynnego przejścia w ustawieniach i w kontrolerze dialogu.",
+  "testy": [
+    "packages/app/test/dialogue-pace.test.ts",
+    "packages/app/test/dialogue-lines.test.ts",
+    "packages/ui/test/wave1-hud.test.tsx"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "dolna granica tempa ×0,5",
+      "plik": "packages/ui/src/store/hud-vm.ts",
+      "tekst": "export const LINE_PACE_RANGE: readonly [number, number] = [0.75, 1.5];",
+      "zamiana": "export const LINE_PACE_RANGE: readonly [number, number] = [0.375, 1.5];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dolna granica tempa ×3",
+      "plik": "packages/ui/src/store/hud-vm.ts",
+      "tekst": "export const LINE_PACE_RANGE: readonly [number, number] = [0.75, 1.5];",
+      "zamiana": "export const LINE_PACE_RANGE: readonly [number, number] = [2.25, 1.5];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "górna granica tempa ×0,5",
+      "plik": "packages/ui/src/store/hud-vm.ts",
+      "tekst": "export const LINE_PACE_RANGE: readonly [number, number] = [0.75, 1.5];",
+      "zamiana": "export const LINE_PACE_RANGE: readonly [number, number] = [0.75, 0.75];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "górna granica tempa ×3",
+      "plik": "packages/ui/src/store/hud-vm.ts",
+      "tekst": "export const LINE_PACE_RANGE: readonly [number, number] = [0.75, 1.5];",
+      "zamiana": "export const LINE_PACE_RANGE: readonly [number, number] = [0.75, 4.5];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez granic tempa",
+      "plik": "packages/app/src/settings.ts",
+      "tekst": "clamp(r.linePace, LINE_PACE_RANGE[0], LINE_PACE_RANGE[1], defaults.linePace)",
+      "zamiana": "clamp(r.linePace, -Infinity, Infinity, defaults.linePace)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok suwaka ×0,5 (0,1)",
+      "plik": "packages/app/src/settings.ts",
+      "tekst": "LINE_PACE_RANGE[1], defaults.linePace) * 20) / 20,",
+      "zamiana": "LINE_PACE_RANGE[1], defaults.linePace) * 10) / 10,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok suwaka ×3 (1/60)",
+      "plik": "packages/app/src/settings.ts",
+      "tekst": "LINE_PACE_RANGE[1], defaults.linePace) * 20) / 20,",
+      "zamiana": "LINE_PACE_RANGE[1], defaults.linePace) * 60) / 60,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "domyślne tempo 1,25",
+      "plik": "packages/ui/src/store/ui-vm.ts",
+      "tekst": "  linePace: 1,\n",
+      "zamiana": "  linePace: 1.25,\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "domyślnie tryb ręczny",
+      "plik": "packages/ui/src/store/ui-vm.ts",
+      "tekst": "  lineAutoAdvance: true,\n",
+      "zamiana": "  lineAutoAdvance: false,\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stary wpis bez trybu: ręczny",
+      "plik": "packages/app/src/settings.ts",
+      "tekst": "lineAutoAdvance: bool(r.lineAutoAdvance, defaults.lineAutoAdvance)",
+      "zamiana": "lineAutoAdvance: bool(r.lineAutoAdvance, false)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tempo nie skaluje zegara",
+      "plik": "packages/app/src/controllers/dialogue-controller.ts",
+      "tekst": "!lineAutoAdvance || !this.pacer.tick(dt * linePace)",
+      "zamiana": "!lineAutoAdvance || !this.pacer.tick(dt)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tempo dzieli zamiast mnożyć",
+      "plik": "packages/app/src/controllers/dialogue-controller.ts",
+      "tekst": "!lineAutoAdvance || !this.pacer.tick(dt * linePace)",
+      "zamiana": "!lineAutoAdvance || !this.pacer.tick(dt / linePace)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tryb ręczny ignorowany",
+      "plik": "packages/app/src/controllers/dialogue-controller.ts",
+      "tekst": "!lineAutoAdvance || !this.pacer.tick(dt * linePace)",
+      "zamiana": "!this.pacer.tick(dt * linePace)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "usta bez tempa",
+      "plik": "packages/app/src/controllers/dialogue-controller.ts",
+      "tekst": "this.pacer.current / this.deps.ui.getState().settings.linePace",
+      "zamiana": "this.pacer.current",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

@@ -56,6 +56,19 @@ Kwestia to jedna linia ink z kroku `DialogueView.lines` (z mówcą, narracja i e
 - **E2 (po nagraniach ADR-0060):** tag `#voice` czytany przez runtime (`DialogueLine.voice`), `playLine` na start kwestii i `stopLine` na pominięcie, czas kwestii z długości nagrania (port `AudioScenePort` oddaje długość: zmiana kontraktu z ADR-em architekta). Bramka: test sesji z fałszywym portem audio.
 - **E3 (po decyzji 1):** ustawienie tempa i trybu ręcznego, migracja ustawień (`SAVE_SCHEMA_VERSION`, jeśli ustawienia są w zapisie). Bramka: test ustawień i test tempa.
 
+### Etap E3 (plan, 21.12)
+Decyzja użytkownika 19.12: suwak tempa kwestii 0,75–1,5× i tryb bez samoczynnego przejścia.
+- **Stan (odczyt kodu):** ustawienia gracza to `SettingsVm` w magazynie UI (`packages/ui/src/store/ui-vm.ts`), czyszczone przez `sanitizeSettings` i trzymane w `localStorage` pod `seki.settings.v1` (`packages/app/src/settings.ts`). W zapisie gry ich nie ma (`packages/persistence` nie zna ustawień), więc `SAVE_SCHEMA_VERSION` zostaje. Nowe pola z wartością domyślną nie zmieniają żadnej dotychczasowej domyślnej, więc `SETTINGS_REV` też zostaje (wzorzec pól z ADR-0060 i ADR-0097): stary wpis bierze 1× i przejście samoczynne.
+- **Ustawienia:** `linePace` (mnożnik tempa, `LINE_PACE_RANGE` = [0,75; 1,5] obok `SUBTITLE_SCALE_RANGE`, krok 0,05, domyślnie 1) i `lineAutoAdvance` (domyślnie tak). Suwak i przełącznik w sekcji Dostępność, tekst w `i18n/{en,pl}`.
+- **Tempo:** kwestia trwa `lineSeconds / linePace`, także na granicach 1,5 s i 9 s (przy 1,5× najkrótsza trwa 1 s, przy 0,75× najdłuższa 12 s). Kontroler mnoży krok zegara przez tempo (`pacer.tick(dt × linePace)`), więc zmiana w pauzie działa od bieżącej kwestii; usta rozmówcy ruszają się przez `current / linePace`.
+- **Tryb ręczny:** przy `lineAutoAdvance = false` zegar kwestii stoi, kwestia czeka na „Dalej” (E, klik, przycisk); przewinięcie przytrzymaniem bez zmian.
+- **Bramki:** test ustawień (zakres z obu stron, krok, domyślne 1× i tak, zapis i odczyt, stary wpis), test tempa w sesji bez renderera (0,75× dłużej, 1,5× krócej, tuż przed i tuż po końcu; tryb ręczny nie przechodzi sam, „Dalej” przechodzi), mutacje `docs/mutacje/0124-e3.json`, e2e `dialogue` z `sayAll` lokalnie.
+
+### Wykonanie (etap E3, 21.12)
+- Ustawienia `linePace` (`LINE_PACE_RANGE` w `packages/ui/src/store/hud-vm.ts`, czyszczone w `sanitizeSettings`: granice i krok 0,05) i `lineAutoAdvance`; suwak „Tempo kwestii w rozmowie” (75–150%) i przełącznik „Kwestie przechodzą same” w sekcji Dostępność. `SAVE_SCHEMA_VERSION` i `SETTINGS_REV` bez zmian (ustawienia w `localStorage`, nowe pola bez zmiany domyślnych).
+- `DialogueController.tick` mnoży krok przez tempo i stoi w trybie ręcznym; efekt `talk` dostaje `current / linePace`. Mediana kwestii `pl` (69 znaków, 5,33 s) trwa 7,1 s przy 0,75× i 3,6 s przy 1,5×.
+- Testy: `packages/app/test/dialogue-pace.test.ts` (ustawienia: domyślne, stary wpis, granice z obu stron, krok, zapis i odczyt; sesja: 0,75× i 1,5× tuż przed i tuż po końcu kwestii, zmiana tempa w trakcie, tryb ręczny i powrót do samoczynnego) i test panelu w `packages/ui/test/wave1-hud.test.tsx`. Dowód (`pnpm dowod`): pada bez zmiany, przechodzi z nią. Mutacje `docs/mutacje/0124-e3.json`: 14/14 padają (granice ×0,5 i ×3, krok ×0,5 i ×3, domyślne, zegar bez tempa, tryb ręczny pominięty, usta bez tempa); `--auto-progi`: 2/2.
+
 ## Konsekwencje
 - Rozmowa trwa dłużej: przy medianie ok. 5 s na kwestię krok z czterema kwestiami to ok. 20 s, jeśli gracz nie pomija.
 - Specy e2e, które klikają opcje zaraz po otwarciu rozmowy, muszą najpierw przejść przez kwestie (`sayAll`); w zamrożonej grze kwestie same nie ruszają.

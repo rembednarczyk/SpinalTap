@@ -354,6 +354,19 @@ describe("accessibility", () => {
     expect(i.changeSettings).toHaveBeenCalledWith({ damageNumbers: "total" });
   });
 
+  it("sets the dialogue line pace within 75-150% and the manual mode (ADR-0124 E3)", () => {
+    const { i } = mount({ screen: "paused" });
+    fireEvent.click(screen.getByText("Settings"));
+    fireEvent.click(screen.getByRole("tab", { name: "Accessibility" }));
+    const pace = screen.getByLabelText(/Dialogue line pace/);
+    expect([pace.getAttribute("min"), pace.getAttribute("max"), pace.getAttribute("step")]).toEqual(["0.75", "1.5", "0.05"]);
+    expect(pace.closest("label")?.textContent).toContain("100%");
+    fireEvent.change(pace, { target: { value: "1.25" } });
+    expect(i.changeSettings).toHaveBeenCalledWith({ linePace: 1.25 });
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Dialogue lines move on by themselves" })).getByRole("radio", { name: "Off" }));
+    expect(i.changeSettings).toHaveBeenCalledWith({ lineAutoAdvance: false });
+  });
+
   it("puts scale, font, flashes and palette on the document root", () => {
     // The scale on the root is the one the layers draw at (ADR-0085); under 1 it is the setting itself.
     const { store } = mount({ settings: { ...DEFAULT_SETTINGS, hudScale: 0.85, legibleFont: true, reduceFlashes: true, colorblind: "tritan" } });
