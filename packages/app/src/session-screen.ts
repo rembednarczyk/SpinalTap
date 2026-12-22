@@ -20,19 +20,12 @@ export class SessionScreen {
 
   /** True while the player is in control (playing, no dialogue, no menu). */
   get inControl(): boolean {
-    const { dialogue, shop, loot, character, phone, hack, metro, wait, endScreen } = this.deps.controllers();
-    const panel = dialogue.isOpen || shop.isOpen || loot.isOpen || character.isOpen || phone.isOpen || hack.breachOpen || metro.isOpen || metro.riding || wait.isOpen || endScreen.isOpen;
-    return this.screen === "playing" && !panel;
+    return this.screen === "playing" && !this.deps.controllers().panels.anyOpen("blocksControl");
   }
 
-  /**
-   * The simulation only advances while playing; dialogue freezes the player but not the world,
-   * the character menu and the wait window stop the clock.
-   */
+  /** The simulation only advances while playing, with no panel up that stands the clock. */
   get running(): boolean {
-    const c = this.deps.controllers();
-    // The end screen stands the game, as the wait window does.
-    return this.screen === "playing" && !c.character.isOpen && !c.wait.isOpen && !c.endScreen.isOpen;
+    return this.screen === "playing" && !this.deps.controllers().panels.anyOpen("stopsTime");
   }
 
   /** The character menu is open; the app draws the preview instead of the game. */
@@ -42,10 +35,7 @@ export class SessionScreen {
 
   set(screen: Screen): void {
     const c = this.deps.controllers();
-    if (screen !== "playing") {
-      c.character.closeSilently();
-      c.wait.closeSilently();
-    }
+    if (screen !== "playing") c.panels.close("closesOnScreenChange");
     patchUi(this.deps.ui, { screen });
     c.focus.settle();
   }
@@ -57,22 +47,14 @@ export class SessionScreen {
    */
   interruptDialogue(): void {
     const c = this.deps.controllers();
-    if (!c.dialogue.isOpen && !c.shop.isOpen && !c.loot.isOpen) return;
+    if (!c.panels.anyOpen("closesUnderFire")) return;
     c.dialogue.interrupt();
     this.closePanels();
     c.focus.settle();
   }
 
-  /** Every panel and the menu close without telling the simulation. */
+  /** Every panel that ends with its game closes without telling the simulation (a load, the title screen, fire). */
   closePanels(): void {
-    const { dialogue, character, shop, loot, phone, hack, metro, wait } = this.deps.controllers();
-    metro.closeSilently();
-    wait.closeSilently();
-    dialogue.closeSilently();
-    character.closeSilently();
-    shop.closeSilently();
-    loot.closeSilently();
-    phone.closeSilently();
-    hack.closeSilently();
+    this.deps.controllers().panels.close("closesOnLoad");
   }
 }

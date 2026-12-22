@@ -566,3 +566,39 @@ Sześciu równoległych audytorów tylko do odczytu: AI i policja, ruch i świat
 
 ## GitHub Actions może otwierać PR-y (22.12, użytkownik)
 Użytkownik włączył w ustawieniach repozytorium „Allow GitHub Actions to create and approve pull requests” (G-1904). Cotygodniowe odświeżenie mapy otworzy PR dopiero po naprawie kroków wypieku (G-1906); wtedy jeden przebieg z ręki to sprawdza.
+
+## God object i god hook hunt per obszar gry (22.12, użytkownik)
+Polecenie: „Puść jednego agenta robiącego God Hook/God object Hunt w kodzie per obszar gry”. Jeden agent, tylko odczyt, 14 obszarów gry przez wszystkie pakiety. Szuka tego, czego nie łapie zapadka `tools/code-health` (ADR-0031): skupienia odpowiedzialności mimo rozmiaru w limicie. Kandydat wymaga konkretnego kosztu i próby obalenia. Raport trafi do `docs/plany/`, podział kodu dopiero po decyzji użytkownika o kolejności. Wynik 22.12: 15 kandydatów, god hooka brak, `docs/plany/god-object-hunt-22-12.md`; proponowana kolejność H8 → H10 → H3 → H9, potem H1, H4 i H5 po otwartych gałęziach. Czeka na decyzję użytkownika.
+
+## Podział god objectów: kolejność H8, H10, H3, H9 (22.12, użytkownik)
+„Tak, zacznij podział god objectów w tej kolejności”. Po jednym małym PR-ze bez zmiany zachowania, między naprawami błędów: H8 (`main.tsx`: lista modeli, efekty gry, klawisze, tryb referencyjny), H10 (rejestr paneli, potem G-1877), H3 (`dealDamage`, potem osobno G-1172 i G-1964), H9 (`focus.ts`). Strażnik `tools/code-health` dostaje pola klas, pola interfejsów, instrukcje na poziomie modułu i liczbę zależności, z bazą początkową, która może tylko spadać. H1, H4 i H5 po scaleniu otwartych gałęzi, osobna rozmowa. Lista i liczby: `docs/plany/god-object-hunt-22-12.md`.
+
+## Jedna funkcja obrażeń H3: cztery rozstrzygnięcia (22.12)
+
+Polecenie użytkownika: „H3: jedna funkcja obrażeń - jeśli widzisz jakieś braki sobie nieścisłości w obecnej logice zadaj mi pytania i osądzimy”. Odpowiedzi:
+
+1. **Sprawca śmierci:** „Ostatni cios”. Cudze auto kasuje udział Seki: bez morderstwa, doświadczenia i spadku reputacji (G-1964, G-1172).
+2. **Wybuch w W-3:** „Przestępstwo jak strzał”. Pracownik, który z nią nie walczył, to napaść albo morderstwo, jeśli ktoś to zobaczy.
+3. **Obrażenia Seki:** „Tylko wybuch”. Wybuch uwzględnia pancerz i trudność, upadek zostaje stały.
+4. **Alarm wroga:** „Rozgląda się”. Cudze trafienie każe gangerowi szukać tam, gdzie stoi; trafienia Seki alarmują jak dotąd.
+
+Kolejność: najpierw H3 bez zmiany zachowania, potem te poprawki osobnymi małymi PR-ami.
+
+## Auta potrącają Seki, gdy idzie pieszo (22.12, użytkownik)
+
+Dziś kod pomija ją celowo (`world-car.ts`, `run-over.ts`), bez uzasadnienia w ADR-ach. Na pytanie, czy tak ma zostać, czy radiowóz i rozpędzone auto mają ją potrącać, odpowiedź: „Tak, radiowóz i rozpędzone auto mają ją potrącać”. Nowa funkcja, więc najpierw ADR (rozszerza ADR-0118), potem etapy po H3 (`dealDamage`).
+
+## Paczki zależnych glitchy (22.12, użytkownik)
+
+„Tak, przyjmijmy jako zasadę że agent glitchy dobiera całe paczki zależnych od siebie glitchy.” Jedno zlecenie naprawy obejmuje wszystkie otwarte glitche, które od siebie zależą: wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej. Paczkę robi jeden agent, sprawdza jeden weryfikator. Zgoda obejmuje też workflow z paczkami „obrażenia” (po H3) i „okna i HUD” (po H10).
+
+## Potrącenia Seki: cztery odpowiedzi (22.12, użytkownik)
+
+„Co do pytań tak na wszystko (zgodnie z rekomendacjami)”:
+
+1. **Śmierć:** jedno auto nie zabija zdrowej Seki, na żadnym poziomie trudności, także własnym; ginie tylko osłabiona. Limit pilnowany w kodzie po trudności i po uderzeniu w ścianę.
+2. **Tessen:** radiowóz nie wjeżdża w nią celowo, zawsze hamuje. Celowe taranowanie może być później osobnym etapem.
+3. **Pancerz i trudność** zmniejszają obrażenia od auta, jak przy strzale i wybuchu.
+4. **Pierwsza osoba w locie:** spokojny, wypoziomowany obraz z jej oczu, bez koziołkowania.
+
+Projekt i uwagi recenzentów: `docs/plany/projekt-auta-potracaja-seki-22-12.md`.
