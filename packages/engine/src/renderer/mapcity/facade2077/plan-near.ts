@@ -237,7 +237,7 @@ const waveFront = (k: Work): void => {
 
 const CORNICES: Readonly<Record<FacadeDesign["family"], CorniceLook>> = {
   comb: { out: 0.6, under: "fins", step: 0.62 },
-  order: { out: 0.75, under: "teeth", step: 0.34 },
+  order: { out: 0.75, under: "teeth", step: 0.42 },
   lace: { out: 0.55, under: "consoles", step: 1.1 },
   capsule: { out: 0.5, under: null, step: 1 },
   wave: { out: 0.62, under: "consoles", step: 0.75 },

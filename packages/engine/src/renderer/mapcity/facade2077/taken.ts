@@ -2,6 +2,7 @@ import type { FacadeFrame, Wall } from "../facade-frame";
 import { bladeHousing, housingBottom } from "../blade-housings";
 import { SIGN_RADIUS, bracketSpots } from "../bracket-plan";
 import { type CanyonGround, type Span, type SpanCable, cablePoint, spanBillboard, spanCables, spanFootbridge } from "../canyon-plan";
+import { bannerSpots } from "../canyon-signs";
 import { groundGlass, shopBoardsOn } from "../door-slots";
 import { doorwaysOn } from "../facade-plan";
 import type { P2 } from "../polygon";
@@ -11,7 +12,7 @@ import type { FacadeDesign, FrontDoor } from "./family";
 
 /**
  * What already holds a wall of a front of 2077 (ADR-0143, P3a) before anything is built onto it: the game's doors and
- * neons, the shops' boards and blades, the plaque, the cables' ends, the billboards' and footbridges'. A stretch of the
+ * neons, the shops' boards and blades, the banners, the plaque, the cables' ends, the billboards' and footbridges'. A stretch of the
  * wall in its own metres; the first to ask has it, so the order of the asking is the order of the rights.
  */
 
@@ -98,6 +99,7 @@ const signsHeld = (f: FacadeFrame, w: Wall): Held[] => {
     const h = bladeHousing(b.seed);
     if (b.wall === w) out.push({ what: "blade", u0: b.u - 0.12, u1: b.u + 0.12, y0: housingBottom(h, b.y) - base, y1: housingBottom(h, b.y) - base + h.size.y, from: 0, to: h.size.z });
   }
+  for (const b of bannerSpots(f)) if (b.wall === w) out.push({ what: "banner", u0: b.u - 0.05, u1: b.u + 0.05, y0: b.y - b.h / 2 - base, y1: b.y + b.h / 2 - base, from: 1 - b.h / 8, to: 1 + b.h / 8 });
   for (const b of bracketSpots(f)) if (b.wall === w) out.push({ what: "bracket", u0: b.u - 0.1, u1: b.u + 0.1, y0: b.y - 2 * SIGN_RADIUS - 0.2 - base, y1: b.y + 0.2 - base, from: 0, to: 1.4 });
   const longest = f.walls.reduce<Wall | null>((best, x) => (!x.blind && x.length >= 4 && x.length > (best?.length ?? 0) ? x : best), null);
   if (f.b.name && longest === w) {

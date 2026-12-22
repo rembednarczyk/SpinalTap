@@ -154,12 +154,17 @@ describe("what a wall holds (ADR-0143, P3a)", () => {
       return Taken.on(c.f, fronts(c)[0]!, c.d, 0, clinicCell().over).all;
     };
     const kinds = (id: string) => new Set(on(id).map((h) => h.what));
-    expect(kinds("w67499277")).toEqual(new Set(["doorway", "neon", "cable"]));
+    expect(kinds("w67499277")).toEqual(new Set(["doorway", "neon", "banner", "cable"]));
     // KLINIKA over the clinic's door (ADR-0038), 2.75..3.65 m up.
     const klinika = on("w67499277").find((h) => h.what === "neon")!;
     expect([klinika.y0, klinika.y1].map((y) => +y.toFixed(2))).toEqual([2.75, 3.65]);
     expect(kinds("w67499283").has("fixture")).toBe(true);
     expect(kinds("w67499295").has("gate")).toBe(true);
+    // The banner by w67499295's end stands a metre off the wall: a bay as deep would cut it, a frame does not.
+    const banner = on("w67499295").find((h) => h.what === "banner")!;
+    const flat = new Taken([banner]);
+    expect(flat.free(banner.u0 - 1, banner.u1 + 1, banner.y0, banner.y1, 0.88)).toBe(false);
+    expect(flat.free(banner.u0 - 1, banner.u1 + 1, banner.y0, banner.y1, 0.3)).toBe(true);
     // A table's furniture is on its own front alone.
     const c = clinicCell().fronts.find((x) => x.d.id === "w67498760")!;
     expect(fronts(c).map((w, i) => Taken.on(c.f, w, c.d, i, clinicCell().over).all.filter((h) => h.what === "door").length)).toEqual([0, 2]);
