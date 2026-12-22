@@ -1,5 +1,7 @@
 # ADR-0057: Ekran ładowania z paskiem postępu przy nowej grze i wczytaniu
 
+Status: Przyjęty (31.10). Etap 1 (#102) i tytuł bez pełnego miasta w tle (#1853, #1854) w main; zostają ekran przed budową symulacji i shadery podglądu postaci.
+
 ## Kontekst
 Dziś po kliknięciu „New Game” gra od razu przechodzi do rozgrywki. Wiele rzeczy ładuje się dopiero w jej trakcie:
 - modele postaci z `models/manifest.json` i ich tekstury VRoid;
@@ -22,7 +24,7 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to 
   3. Chunki w promieniu startowym wokół `at` i ustalenie miasta (`citySettled`).
   4. Kompilacja shaderów wszystkich materiałów sceny: `scene.whenReadyAsync` i rozgrzewające klatki poza ekranem, odmierzane przez `GpuPacer` z G-029. Shadery podglądu postaci są w etapie 2 wdrożenia.
 - **Zakres.** Ekran ładuje to, czego potrzeba na start, i wszystko, co jest wspólne dla całego miasta: modele, materiały i shadery. Pozostałe chunki miasta dalej strumieniują się w trakcie gry, w tle i bez blokowania. Ładowanie całego miasta naraz wydłużyłoby start i zajęło pamięć, której telefon nie ma (budżety ADR-0036). Pełne doładowanie można włączyć później jako opcję ustawień.
-- **Ekran tytułowy bez pełnego miasta w tle** (zob. G-029) jest w etapie 2 wdrożenia.
+- **Ekran tytułowy bez pełnego miasta w tle** (zob. G-029): zrobione (#1853, #1854).
 - **Postęp jest monotoniczny.** Etap bez pracy, np. przy `?models=off`, kończy się od razu. Błąd pobrania modelu nie blokuje startu: gra przechodzi wtedy na model proceduralny, jak dziś. Pobranie bez odpowiedzi też go nie blokuje: po limicie etap idzie dalej jak po błędzie.
 - **Bez zmian:** symulacja, zapis gry i złote hashe. Tryb `?reference` z G-001 korzysta z tego samego `prepare`, zamiast osobnego warunku.
 
@@ -45,8 +47,51 @@ Każde z tych ładowań blokuje klatki albo wątek strony. Gracz widzi przez to 
 - **Powrót do tytułu.** `RenderPort.cancelPrepare?()` (opcjonalna, obok `prepare`) kończy przygotowanie w toku: renderer nie rysuje już klatek rozgrzewki pod ekranem tytułowym. `LoadingController.cancel` woła ją tylko wtedy, gdy start jest w toku.
 - **Pointer lock.** Po wyjściu z `loading` do `playing` bez gestu gracza blokada czeka na następne kliknięcie, bo prośba bez gestu jest odrzucana na stałe (`BrowserInput.lockUnavailable`). W pozostałych przypadkach, np. po zamknięciu panelu klawiszem Esc, blokada wraca od razu (`packages/app/src/pointer-focus.ts`).
 
-## Etap 2 (odłożony)
-Nie ma go w kodzie etapu 1. Każdy punkt wymaga osobnego pomiaru i osobnej zmiany:
-- ekran tytułowy bez pełnego miasta w tle (G-029): tło statyczne albo uproszczone, a koszt na ekranie ładowania;
-- shadery podglądu postaci (`PreviewStage`) w etapie `shaders`;
-- `newGame` i wczytanie zapisu za pierwszą klatką ekranu ładowania, żeby kliknięcie wracało od razu.
+## Dane do budowy (22.12)
+
+### 1. Stan na main (352110a1)
+- Etap 1 (#102): etapy `models`, `cityKit`, `city`, `shaders` (`core/src/ports/render-port.ts:11`). Od ADR-0115 przed nimi stoi `tiles`, pobranie tablic mapy z ponowieniem (`loading-controller.ts`).
+- Tytuł bez pełnego miasta w tle: zrobione (#1853, #1854). Czas od Start do gry spadł z 22,7 do 13,1 s pod SwiftShaderem.
+- Podgląd postaci: `preview.warm()` w `app/src/main.tsx:116` buduje scenę i ubiera Seki, ale etap `shaders` jej nie zna. Shadery podglądu kompilują się przy pierwszym otwarciu menu postaci.
+- `startNewGame` i `restoreNow` (`app/src/session-flow.ts`) budują symulację synchronicznie, zanim pokaże się ekran ładowania. Wyjątek: gdy brakuje tablic mapy, ekran wchodzi pierwszy, bo czeka na nie `bringTiles`.
+
+### 2. Etapy, które zostały
+
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| E2a | Ekran ładowania przed budową symulacji: najpierw klatka ekranu, potem `Simulation.create` albo `fromSnapshot` | M | H1 P1 i P4 (ADR-0031), te same pliki | `session-flow.ts`, `loading-controller.ts`, `session-order.test.ts` |
+| E2b | Shadery podglądu postaci w etapie `shaders` | S | nic | `preview-stage.ts`, `main.tsx`, `renderer-loading.ts` |
+| E2c | Raport czasu startu w CI z progiem ostrzeżenia | S | E2a | `e2e/helpers.ts`, `reports/perf.json` |
+
+### 3. Wartości
+
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| Kliknięcie → ekran ładowania dziś | 0,2–0,3 s, pod obciążeniem 2–5 s | pomiar w tym ADR (SwiftShader, e2e) |
+| Kliknięcie → ekran ładowania, cel | do 100 ms | propozycja bez pomiaru: poniżej tej granicy reakcja wydaje się natychmiastowa (Nielsen, 1993) |
+| Start gry na telefonie | do 10 s | robocza liczba przyjęta 22.12, mierzy ją ADR-0079 E3b |
+| Start gry w CI | 14,1–24,7 s, mediana 15,3 s | G-1864 |
+| Próg ostrzeżenia w CI | 25 s | propozycja: tuż nad dzisiejszym maksimum, ostrzega i nie zatrzymuje PR-a |
+| Limit pobrania plików | 1800 klatek | `MAX_FILE_FRAMES`, `start-prep.ts:46` |
+| Limit pozostałych etapów | 900 klatek | `MAX_STAGE_FRAMES`, `start-prep.ts:40` |
+| Pierwsze otwarcie menu postaci | najdłuższa klatka do 100 ms w raporcie | propozycja bez pomiaru; dzisiejszą wartość mierzy autor E2b przed zmianą |
+
+### 4. Test przyjęcia
+- **E2a:** test sesji: po `newGame()` i po `restore()` ekran ma stan `loading`, zanim fałszywa fabryka symulacji zostanie wywołana. Dziś kolejność jest odwrotna, więc test pada. Podwójne kliknięcie Start buduje jedną symulację. Złoty hash bez zmian (ziarno 1234).
+- **E2b:** test silnika na `NullEngine`: po etapie `shaders` każdy materiał sceny podglądu jest gotowy. `hitch-report` przed i po: liczba shaderów łączonych przy pierwszym otwarciu menu spada do 0.
+- **E2c:** raport ma czas od kliknięcia do pierwszej klatki gry, a test na podstawionym czasie 26 s daje ostrzeżenie.
+
+### 5. Przypadki brzegowe
+- Błąd budowy symulacji albo uszkodzony zapis: gracz wraca do poprzedniego ekranu z komunikatem, a stara gra stoi nietknięta (zakres H1 P1, G-1988).
+- Wyjście do tytułu między pierwszą klatką a budową: spóźniony start odpada po numerze przebiegu (`run` w `LoadingController`).
+- Wczytanie po śmierci i szybkie wczytanie F9 w walce idą tą samą drogą.
+- Skok debugowy (`prepare = false`) i `?reference` budują od razu, jak dziś.
+- Telefon: blokada kursora nie dotyczy dotyku, pasek postępu nie cofa się przy przejściu z `tiles` do `models`.
+
+### 6. Zapis i złoty hash
+Bez zmian. Kolejność w aplikacji się zmienia, symulacja dostaje to samo ziarno i ten sam zapis.
+
+### 7. Czego nie wiadomo
+- Czas startu na telefonie: ADR-0079 E3b.
+- Czy podgląd rozgrzewać przy jakości `low`: pomiar pamięci w E2b. Rekomendacja: tak, jeśli koszt startu nie przekroczy 0,5 s.
+- „Poprzednio” (dwa, trzy zdania z dziennika na ekranie wczytania): pomysł do decyzji użytkownika, poza tym planem.

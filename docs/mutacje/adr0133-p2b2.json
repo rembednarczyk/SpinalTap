@@ -1,0 +1,467 @@
+{
+  "opis": "ADR-0133 P2b2: profile kierowców (T trolejbusu 1,5 s, agresywni 0,6 s i 1,15 × limitu), strefa zamieszkania 20 km/h, objazd graczki tylko po jezdni i bez ruchu (G-1857)",
+  "testy": [
+    "packages/sim/test/traffic-driver-profile.test.ts",
+    "packages/sim/test/traffic-pass-kerb.test.ts",
+    "packages/sim/test/traffic-pass-room.test.ts",
+    "packages/sim/test/traffic-appear-stop-way.test.ts",
+    "packages/sim/test/traffic-panic-turn.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "T trolejbusu 1,5 ×0,5",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "name: \"trolley\", reaction: 1.5,",
+      "zamiana": "name: \"trolley\", reaction: 0.75,"
+    },
+    {
+      "nazwa": "T trolejbusu 1,5 ×3",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "name: \"trolley\", reaction: 1.5,",
+      "zamiana": "name: \"trolley\", reaction: 4.5,"
+    },
+    {
+      "nazwa": "T agresywnego 0,6 ×0,5",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "name: \"bold\", reaction: 0.6,",
+      "zamiana": "name: \"bold\", reaction: 0.3,"
+    },
+    {
+      "nazwa": "T agresywnego 0,6 ×3",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "name: \"bold\", reaction: 0.6,",
+      "zamiana": "name: \"bold\", reaction: 1.8,"
+    },
+    {
+      "nazwa": "ponad limit 1,15 ×0,5",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "reaction: 0.6, overLimit: 1.15 }",
+      "zamiana": "reaction: 0.6, overLimit: 0.575 }"
+    },
+    {
+      "nazwa": "ponad limit 1,15 ×3",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "reaction: 0.6, overLimit: 1.15 }",
+      "zamiana": "reaction: 0.6, overLimit: 3.45 }"
+    },
+    {
+      "nazwa": "trolejbus jak cywil",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "  if (use === \"trolley\") return TROLLEY;",
+      "zamiana": "  if (use === \"trolley\") return CIVIL;"
+    },
+    {
+      "nazwa": "patrol z losowania",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "  if (patrol) return CIVIL;",
+      "zamiana": "  if (patrol) return TROLLEY;"
+    },
+    {
+      "nazwa": "dostawy jak trolejbus",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "  if (use !== \"cars\") return CIVIL;",
+      "zamiana": "  if (use !== \"cars\") return TROLLEY;"
+    },
+    {
+      "nazwa": "LIVING_LIMIT ×0,5",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "export const LIVING_LIMIT = 20 / 3.6;",
+      "zamiana": "export const LIVING_LIMIT = 10 / 3.6;"
+    },
+    {
+      "nazwa": "LIVING_LIMIT ×3",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "export const LIVING_LIMIT = 20 / 3.6;",
+      "zamiana": "export const LIVING_LIMIT = 60 / 3.6;"
+    },
+    {
+      "nazwa": "limit dostaw = miasto",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "(use === \"deliveries\" ? LIVING_LIMIT : CITY_LIMIT)",
+      "zamiana": "(use === \"deliveries\" ? CITY_LIMIT : CITY_LIMIT)"
+    },
+    {
+      "nazwa": "hurryCap bez overLimit",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "laneLimit(use) * driver.overLimit);",
+      "zamiana": "laneLimit(use));"
+    },
+    {
+      "nazwa": "hurryCap bez hurry",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "Math.min(pace * hurry, laneLimit",
+      "zamiana": "Math.min(pace * 1, laneLimit"
+    },
+    {
+      "nazwa": "lookAhead T cywila (bez profilu)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "  const t = reactionOf(st);\n  const far = reach + st.v * t;",
+      "zamiana": "  const t = 1;\n  const far = reach + st.v * t;"
+    },
+    {
+      "nazwa": "want bez hurryCap (CITY 50)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "hurryCap(plan.speed, HURRY, lane.use, st.driver ?? CIVIL)",
+      "zamiana": "Math.min(plan.speed * HURRY, 50 / 3.6)"
+    },
+    {
+      "nazwa": "vehicleEntity bez kierowcy",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "signal: 0, bend: null, driver },",
+      "zamiana": "signal: 0, bend: null },"
+    },
+    {
+      "nazwa": "PASS_LEAST ×0,5",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const PASS_LEAST = 0.5;",
+      "zamiana": "const PASS_LEAST = 0.25;",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-junction-drive.test.ts",
+        "packages/sim/test/traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PASS_LEAST ×3",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const PASS_LEAST = 0.5;",
+      "zamiana": "const PASS_LEAST = 1.5;",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-junction-drive.test.ts",
+        "packages/sim/test/traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "KERB ×0,5",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const KERB = 0.2;",
+      "zamiana": "const KERB = 0.1;",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-junction-drive.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-wreck.test.ts"
+      ]
+    },
+    {
+      "nazwa": "KERB ×3",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const KERB = 0.2;",
+      "zamiana": "const KERB = 0.6;",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-junction-drive.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-wreck.test.ts"
+      ]
+    },
+    {
+      "nazwa": "G-1857 bez jezdni",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": " && onCarriageway(self, pose, end, t - st.aside)) return t;",
+      "zamiana": ") return t;"
+    },
+    {
+      "nazwa": "G-1857 bez ruchu",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "if (t !== null && othersClear(self, null, pose, end, t - st.aside, live, rules)) return t;",
+      "zamiana": "if (t !== null) return t;"
+    },
+    {
+      "nazwa": "G-1857 tylko strona od niej",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "for (const side of [away, -away]) {",
+      "zamiana": "for (const side of [away]) {"
+    },
+    {
+      "nazwa": "admit bez freeFor (przed)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/traffic-appear-stop-way.test.ts"
+      ]
+    },
+    {
+      "nazwa": "freeFor stopWay ×0,5 przy pojawieniu",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
+      "zamiana": "!freeFor(live, v, pose, v.vehicle.v * 0.5, false) || ",
+      "testy": [
+        "packages/sim/test/traffic-appear-stop-way.test.ts"
+      ]
+    },
+    {
+      "nazwa": "freeFor stopWay ×3 przy pojawieniu",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
+      "zamiana": "!freeFor(live, v, pose, v.vehicle.v * 3, false) || ",
+      "testy": [
+        "packages/sim/test/traffic-appear-stop-way.test.ts"
+      ]
+    },
+    {
+      "nazwa": "GAIN ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const GAIN = 0.5;",
+      "zamiana": "const GAIN = 0.25;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts",
+        "packages/sim/test/traffic-own-speed.test.ts"
+      ]
+    },
+    {
+      "nazwa": "GAIN ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const GAIN = 0.5;",
+      "zamiana": "const GAIN = 1.5;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts",
+        "packages/sim/test/traffic-own-speed.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HURRY ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const HURRY = 1.3;",
+      "zamiana": "const HURRY = 0.65;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts",
+        "packages/sim/test/traffic-own-speed.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HURRY ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const HURRY = 1.3;",
+      "zamiana": "const HURRY = 3.9;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts",
+        "packages/sim/test/traffic-own-speed.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STOP_GAP ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const STOP_GAP = 1.2;",
+      "zamiana": "const STOP_GAP = 0.6;",
+      "testy": [
+        "packages/sim/test/traffic-appear-bodies.test.ts",
+        "packages/sim/test/traffic-player-car.test.ts",
+        "packages/sim/test/traffic-landing-gap.test.ts",
+        "packages/sim/test/traffic-appear-stop-way.test.ts",
+        "packages/sim/test/traffic-resync-landing.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STOP_GAP ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const STOP_GAP = 1.2;",
+      "zamiana": "const STOP_GAP = 3.6;",
+      "testy": [
+        "packages/sim/test/traffic-appear-bodies.test.ts",
+        "packages/sim/test/traffic-player-car.test.ts",
+        "packages/sim/test/traffic-landing-gap.test.ts",
+        "packages/sim/test/traffic-appear-stop-way.test.ts",
+        "packages/sim/test/traffic-resync-landing.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PASS_AFTER ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const PASS_AFTER = 2.5;",
+      "zamiana": "const PASS_AFTER = 1.25;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-player-car.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PASS_AFTER ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const PASS_AFTER = 2.5;",
+      "zamiana": "const PASS_AFTER = 7.5;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts",
+        "packages/sim/test/traffic-player-car.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MAX_ASIDE ×0,5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const MAX_ASIDE = 2.8;",
+      "zamiana": "const MAX_ASIDE = 1.4;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MAX_ASIDE ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const MAX_ASIDE = 2.8;",
+      "zamiana": "const MAX_ASIDE = 8.4;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "COMMITTED ×0,5",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const COMMITTED = 0.3;",
+      "zamiana": "const COMMITTED = 0.15;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "COMMITTED ×3",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const COMMITTED = 0.3;",
+      "zamiana": "const COMMITTED = 0.9;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROUND_MAX ×0,5",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const ROUND_MAX = 3.5;",
+      "zamiana": "const ROUND_MAX = 1.75;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROUND_MAX ×3",
+      "plik": "packages/sim/src/systems/traffic-wrecks.ts",
+      "tekst": "const ROUND_MAX = 3.5;",
+      "zamiana": "const ROUND_MAX = 10.5;",
+      "testy": [
+        "packages/sim/test/traffic-wreck.test.ts",
+        "packages/sim/test/traffic.test.ts",
+        "packages/sim/test/traffic-pass-room.test.ts",
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "BOLD_SHARE ×3 (1: każdy agresywny; ×0,5 = −1 równoważne z 0)",
+      "plik": "packages/sim/src/world/driver-profile.ts",
+      "tekst": "export const BOLD_SHARE = 0;",
+      "zamiana": "export const BOLD_SHARE = 1;",
+      "testy": [
+        "packages/sim/test/traffic-driver-profile.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg pełzania ×0,5 (0,5 m)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "st.half.w + BODY + PASS_ROOM - 0.01) out.allowed",
+      "zamiana": "st.half.w + BODY + 0.5 * PASS_ROOM - 0.01) out.allowed",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg pełzania ×3 (3 m)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "st.half.w + BODY + PASS_ROOM - 0.01) out.allowed",
+      "zamiana": "st.half.w + BODY + 3 * PASS_ROOM - 0.01) out.allowed",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pełzanie wyłączone",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "    if (passing && b.player && Math.abs(lat) < st.half.w",
+      "zamiana": "    if (false && passing && b.player && Math.abs(lat) < st.half.w",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "prędkość pełzania ×0,5 (10 km/h)",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "Math.sqrt(LIVING_LIMIT * LIVING_LIMIT + ",
+      "zamiana": "Math.sqrt(0.5 * LIVING_LIMIT * 0.5 * LIVING_LIMIT + ",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "prędkość pełzania ×3 (60 km/h)",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "Math.sqrt(LIVING_LIMIT * LIVING_LIMIT + ",
+      "zamiana": "Math.sqrt(3 * LIVING_LIMIT * 3 * LIVING_LIMIT + ",
+      "testy": [
+        "packages/sim/test/traffic-pass-kerb.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zawrotka bez ograniczenia przy ucieczce (R6)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "  // A turn round is driven at `TURN_SPEED`, fleeing too: its way is laid out for that speed.\n  if (turning()) want = Math.min(want, TURN_SPEED);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "droga przed zawrotką: hamowanie ×0.5",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "BRAKE * 1.5, TURN_BRAKE)",
+      "zamiana": "BRAKE * 0.75, TURN_BRAKE)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "droga przed zawrotką: hamowanie ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "BRAKE * 1.5, TURN_BRAKE)",
+      "zamiana": "BRAKE * 4.5, TURN_BRAKE)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "droga przed zawrotką stała 12 m (R6 przed r4)",
+      "plik": "packages/sim/src/systems/traffic-headway.ts",
+      "tekst": "Math.max(least, (v * v - turn * turn) / (2 * brake))",
+      "zamiana": "least",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_BRAKE ×0.5 (stara stała, w zawrotce bez skutku: od ok. 11 m/s decyduje turnBrakeWay, wolniejsze auta i tak zdążą)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const TURN_BRAKE = 12;",
+      "zamiana": "const TURN_BRAKE = 6;",
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "TURN_BRAKE ×3",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "const TURN_BRAKE = 12;",
+      "zamiana": "const TURN_BRAKE = 36;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

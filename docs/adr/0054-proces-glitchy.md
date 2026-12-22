@@ -1,5 +1,7 @@
 # ADR-0054: Proces glitchy end to end: orkiestrator, łowcy, naprawiacze, weryfikator, rejestr i skan z zapadką
 
+Status: Przyjęty, reguła stała: proces działa, liczby aktualizuje rejestr. Bez etapów do zrobienia.
+
 ## Kontekst
 Glitche mapy naprawiał dotąd jeden agent w przerwach między zadaniami. Szukał ich na oko, zrzutami i jednorazowymi testami `zz-*`, które potem usuwał. Działało to, ale miało słabości:
 - wiedza o tym, co już sprawdzone, ginęła razem z sesją;

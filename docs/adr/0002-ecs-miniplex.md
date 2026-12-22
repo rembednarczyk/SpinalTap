@@ -1,5 +1,7 @@
 # ADR-0002: ECS: miniplex
 
+Status: Przyjęty, reguła stała. Bez etapów do zrobienia.
+
 ## Kontekst
 Plan wskazuje `miniplex` z `bitecs` jako furtką wydajnościową.
 

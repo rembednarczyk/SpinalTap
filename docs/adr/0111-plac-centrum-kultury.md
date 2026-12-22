@@ -1,6 +1,6 @@
 # ADR-0111: Plac przed Centrum Kultury: program artystów według pory dnia i drobne gesty gracza
 
-Status: Przyjęty (29.11, decyzje użytkownika z 29.11 wieczorem). Rozszerza ADR-0040 (rutyny, aktywności, miejsca aktywności), korzysta z ADR-0013 (dźwięk ze źródła), ADR-0056 (teksty) i `docs/zasady-lokacji.md`.
+Status: Przyjęty (29.11, decyzje użytkownika z 29.11 wieczorem). Etapy 1, 2 i 3a są w main (#1192, #1250, #1261, #1310, #1954), zostały 3b–3d i holo-wystawa. Rozszerza ADR-0040 (rutyny, aktywności, miejsca aktywności), korzysta z ADR-0013 (dźwięk ze źródła), ADR-0056 (teksty) i `docs/zasady-lokacji.md`.
 
 ## Kontekst
 
@@ -31,23 +31,59 @@ Decyzje użytkownika z pytań: zakres „Program dnia” (stała scena i program
    **Stan 3.12 (etap 2b2, decyzje użytkownika 3.12):** kasą jest kinooperator, pierwszy przechodzień placu w programie kina, przy projektorze za ostatnim rzędem widowni; widzów kina jest przez to dwóch zamiast trzech, a czwarty leżak (`ck-cinema-4`) jest zarezerwowany dla gracza. „Kup bilet” idzie tą samą drogą co datek (interakcja `ticket` na przechodniu). Siedzenie to stan gracza w sesji (klucz seansu i miejsce, bez zapisu): gracz stoi w miejscu jak w aucie z czynnością `sit`, wstaje krokiem, skokiem albo klawiszem, koniec seansu go zwalnia, bilet jest ważny na cały seans. Wzorzec: smart object (The Sims) i stan gracza (State, „Game Programming Patterns”); różnica: stan to dane w sesji czytane przez systemy, jak fotel auta (ADR-0097), nie obiekt z metodami. Poza siedzenia bohaterki na leżaku, leżak, projektor i widok FPP to etap 3. Usiądnięcie zeruje postawę (sprint, kucanie, celowanie, gardę), bo sterowanie w siedzeniu jej nie odświeża (weryfikacja #1310). Drobiazgi z weryfikacji do etapu 3 albo rejestru: w rozmowie siedzenie nadal pozwala się rozglądać i wstać krokiem (`holdSeated` przed `playerHeld`); po śmierci na leżaku czynność `sit` zostaje do pierwszego ruchu; przycisk „Wstań” (jak „Wysiądź” z auta) znika po zamknięciu panelu z `prompt: null` i nie wraca, bo interakcja wysyła go tylko przy zmianie klucza (błąd sprzed tej zmiany, dotyczy też auta).
 6. **Kolejność.** Etap 1: karta lokacji z przeglądem kuratora (dokumentacja). Etap 2: czynności, punkty sceny i program w sim z testami bez renderera (program z zegara, widzowie przy scenie, datek i bilet). Etap 3: animacje, detal, światło i dźwięk w engine. Każdy etap osobnym PR-em.
 
-## Etap 3 (plan, 20.12)
+## Dane do budowy (22.12)
 
-Stan po etapie 2: sim gra program (`stageShow`, `stageStop`), czynności mają pozy zastępcze w `activity-poses.ts` (`perform_music`, `perform_circus`, `paint`, `dance`, `watch`), datek i bilet działają; engine nie pokazuje placu poza postaciami. Etap 3 jest duży (detal z Blendera, klipy dźwięku), więc dzieli się na 3a i 3b.
+### Stan na main
+- **Program:** `stageShow` i `stageStop` z miejscami i godzinami w `packages/sim/src/content/ck-stage.ts`. Wczytana gra odtwarza go z zegara.
+- **Gesty:** datek 5 kredytów i 1 reputacji, bilet 10 kredytów, gracz siada na wolnym leżaku.
+- **Obraz (3a, #1954):** leżaki, projektor, snop, film 6,4 × 3,6 m na fasadzie i światło sceny w `packages/engine/src/renderer/ck-stage/`. Poprawki #1965 i #1971: leżaki i projektor stoją tylko w czasie seansu.
+- **Brak:** dźwięku, podestu, rusztowania, liny i animacji. Film pada na jasne witryny i czyta się jak okno.
 
-**3a (ten PR), bez nowych modeli, klipów i kontraktów.** Aplikacja co klatkę podaje widokowi akty programu (`feedCkStage`: `stageShow(seed, zegar)`, jak telemetria auta), widok `renderer/ck-stage` rysuje:
-- leżaki na czterech miejscach widowni kina (`STAGE_SPOTS` `ck-cinema-*`, z leżakiem gracza `CINEMA_SEAT`); widzowie kina siedzą na nich (`stageStop` daje `sit` zamiast `watch` w programie `cinema`), a kto siada przy leżaku (do 0,5 m), siada bez własnego stołka (także bohaterka z biletem: `sit` z `cinema-seat.ts`); kto usiadł, zanim siatki placu powstały (chunk ładuje się z ok. 257 m, siatki od 200 m, także po wczytaniu gry), dostaje siedzisko sceny przy ich budowie;
-- projektor na wózku przed kinooperatorem (`ck-projectionist`);
-- snop światła i obraz na fasadzie północnej (`SCREEN`) z lampą odbitego światła tylko w czasie seansu (`acts` zawiera `cinema`, 19–24 w dni kina);
-- ciepłe białe światło sceny przy jej aktach (`rehearsal`, `buskers`, `circus`, `holo`) po zmroku (`daylight` < 0,5 z `time-of-day`).
-Lampy przez materiały toon tylko w zasięgu oka (60 m), siatki od 200 m; żadna scena `e2e/npr-perf.spec.ts` nie ma placu w zasięgu (najbliższa ok. 380 m), więc migawki i budżety bez zmian. Wzorzec: smart object (The Sims) dla leżaka, który oferuje miejsce siadającemu; różnica: siedzisko rozpoznaje renderer po miejscu, sim go nie zna.
+### Etapy, które zostały
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| 3b | Sześć klipów ze źródła, nowe miejsce i mieszanie filmu, plansze z czynów gracza, drobiazgi siedzenia | M | plansze po H1 (reset sesji) | `public/audio`, `audio-manifest.ts`, `ck-stage-{plan,view,lights}.ts`, `ck-stage-feed.ts`, nowy `packages/core/src/world/ck-reel.ts`, `i18n` |
+| 3c | Najpierw kadr `ck-plac-tpp` w `npr-perf`; potem detal z Blendera: podest z ramą, rusztowanie z muralem, dwa słupy z liną, futerał, afisze, ślady nocą | M | ADR-0094 etap 4b-1 (figura i lina) | nowy `tools/blender/rooms/centrum_kultury.py`, `ck-stage/`, `e2e/npr-perf.spec.ts` |
+| 3d | Animacje pięciu czynności zamiast póz i widok z leżaka z pierwszej osoby | M | 3c | `activity-poses.ts`, klipy ruchu, kamera |
+| 3e | Holo-wystawa nad wirydarzem | S | G-079 (otwarty wirydarz w67884879, 615 m²) | `ck-stage/` |
 
-**3b (następny PR):**
-- dźwięk ze źródła (ADR-0013, wzorzec `RoomScape` i `room-sound-map.ts`): muzyka grajka z jego pozycji (`perform_music`), szum projektora w czasie seansu, oklaski widowni na koniec aktu, puszki farby przy malarzu; nowe klipy na licencji z README katalogu;
-- detal z Blendera (`tools/blender/rooms/centrum_kultury.py`): podest sceny z ramą reflektorów, rusztowanie z muralem w toku, linka sztukmistrza między słupami (po południu), futerał grajka, plakaty i holo-afisze, ślady nocą; leżaki i projektor zastąpione modelami;
-- holo-wystawa wieczorem (obraz nad placem, do G-079 nie nad wirydarzem);
-- animacje zamiast póz zastępczych, widok FPP bohaterki na leżaku i drobiazgi z weryfikacji 2b2 (rozglądanie i wstawanie w rozmowie, `sit` po śmierci, przycisk „Wstań”).
-- obraz filmu na fasadzie (uwaga z weryfikacji 3a): pada na pas podświetlonych witryn, więc addytywny obraz robi się prawie biały i czyta się jak jasne okno, a nie film; do rozwiązania w 3b (inne miejsce albo wysokość obrazu, mieszanie, które nie sumuje się z witryną).
+### Wartości
+| Co | Wartość | Źródło |
+|---|---|---|
+| Klipy | grajek, żongler z oklaskami, próba tańca, projektor, puszka farby, szmer widowni | przyjęte 22.12 z przeglądu: sześć klipów |
+| Słyszalność | do 25 m, pełna głośność do 4 m | 25 m przyjęte 22.12 z przeglądu, bez pomiaru; 4 m propozycja, bo to pierwszy rząd widzów |
+| Długość i format | 20–40 s w pętli, mono, razem do 1,2 MB | propozycja: cały katalog audio ma dziś 2,2 MB |
+| Licencja | CC0 albo CC-BY 4.0 z wpisem w README katalogu | zasada katalogu |
+| Oklaski | raz, na koniec aktu, 4–6 s | propozycja bez pomiaru |
+| Film | spód obrazu 3,6 m nad ziemią, wymiar bez zmian | propozycja bez pomiaru: nad pasem witryn; sprawdza ją test kontrastu |
+| Plansze | 4–6 w seansie, 12 s każda | liczba: przyjęta 22.12 z przeglądu; czas: propozycja, tyle trwa przeczytanie dwóch linijek |
+| Detal | do 25 tys. trójkątów na `high`, 8 tys. na `low`, najwyżej 2 nowe wywołania | propozycja, do sprawdzenia kadrem z 3c |
+| Lina | między słupami 8 m od siebie, wysokość 2,6 m | propozycja bez pomiaru: poza zasięgiem ręki, sztukmistrz w kadrze |
+
+**Plansze z ostatnich czynów** liczy czysta funkcja `ckReel(state, dzień)`. Źródła są już w zapisie (`DomainState`): spotkania w kolejności (`encounters.used`), wspomnienia (`character.memories`), wybory wątku (`story`), zadania (`quests`), liczba zamkniętych zleceń (`contracts.completed`) i przestępstwa z dzisiejszej tablicy (`streetCrimes.done`). Zapis nie pamięta, które zlecenie było ostatnie, więc plansza o zleceniach podaje ich liczbę, bez miejsca. Kolejność: przestępstwo z dziś, ostatnie spotkanie, ostatnie wspomnienie, zadanie, wybór, zlecenia. Brakujące miejsca wypełniają stałe plansze o mieście. Teksty to klucze i18n.
+
+### Test przyjęcia
+- **3b dźwięk:** źródło gra z miejsca swojego artysty tylko w jego akcie, w 25 m jest ciszej niż 5% pełnej głośności, a po akcie milknie do 1 s. Dziś pada, bo źródeł nie ma.
+- **3b film:** kontrast jasnych i ciemnych pól obrazu na fasadzie co najmniej 3:1 na zrzucie o 21:00 (dziś pole obrazu jest prawie białe).
+- **3b plansze:** nowa gra daje 4 stałe plansze; po spotkaniu na ulicy pojawia się plansza o nim; ten sam stan i dzień dają tę samą kolejność; plansza nie zdradza zakończeń, których gracz nie widział.
+- **3b siedzenie:** rozmowa na leżaku nie obraca postaci, śmierć kończy siedzenie, „Wstań” wraca po rozmowie (trzy testy, dziś padają).
+- **3c:** pierwszy commit dodaje kadr i zapisuje budżet sprzed detalu, drugi mieści się w +2 wywołaniach.
+- **3d:** każda z pięciu czynności ma klip, stopy nie ślizgają się ponad 3 cm; z leżaka widać cały obraz filmu.
+
+### Przypadki brzegowe
+- **Wczytanie w czasie seansu:** gracz stoi obok leżaka, bilet przepada jak dziś, film i dźwięk wracają z zegara.
+- **Czekanie i sen:** przeskok przez koniec aktu nie odtwarza oklasków.
+- **Pauza i menu:** klipy milkną razem z głośnością efektów.
+- **Pościg:** widzowie uciekają, dźwięk grajka urywa się bez oklasków.
+- **Telefon:** najwyżej trzy źródła placu naraz, bez snopa kurzu; **pad i dotyk:** „Wstań” na tym samym przycisku co interakcja.
+
+### Zapis i złoty hash
+Bez zmian w 3b–3e: plansze czytają stan, który już jest w zapisie. Złoty hash podłogi testowej nie widzi placu. Gdyby datek miał przestać odnawiać się po wczytaniu (G-1067), potrzebny jest zapis klucza występu.
+
+### Czego nie wiadomo
+- Które klipy da się znaleźć na czystej licencji: zwiad na początku 3b, brakujące trafiają na listę do nagrania.
+- Gdzie jest główne wejście do budynku (OSM go nie ma): kurator, przed detalem 3c.
+- Czy odnowienie datku po wczytaniu (G-1067) zostaje: 5 kredytów i 1 reputacji za wczytanie gry, decyduje użytkownik; rekomendacja: zostawić.
 
 ## Skutki
 

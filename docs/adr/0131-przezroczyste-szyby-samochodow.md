@@ -1,6 +1,6 @@
 # ADR-0131: Przezroczyste szyby samochodów
 
-Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Przezroczyste szyby samochodów”, i w sekcji „Decyzje użytkownika 18.12” na końcu; prośba użytkownika „dorobić przezroczyste szyby samochodów”). Telefon z jakością Low: szyby ciemne (decyzja użytkownika 18.12, pkt 6). Właściciel: Rendering / NPR (`packages/engine/src/{renderer,npr}`) i narzędzia modeli aut (`tools/city_vehicle_*.py`). Dotyczy ADR-0058 (pojazdy z paczek, zbliżenia `-hi`, kabiny), ADR-0071 (szklane pawilony metra, decyzja 24.11), ADR-0097 (prowadzenie aut, kierowcy), ADR-0116 (radiowóz Tessenu), ADR-0050 (flota jako jedna siatka), ADR-0001 (Babylon tylko przez `babylon.ts`). Bez zmian w `core`, `sim`, zapisie i złotym hashu.
+Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Przezroczyste szyby samochodów”, i w sekcji „Decyzje użytkownika 18.12” na końcu; prośba użytkownika „dorobić przezroczyste szyby samochodów”). Telefon z jakością Low: szyby ciemne (decyzja użytkownika 18.12, pkt 6). Właściciel: Rendering / NPR (`packages/engine/src/{renderer,npr}`) i narzędzia modeli aut (`tools/city_vehicle_*.py`). Dotyczy ADR-0058 (pojazdy z paczek, zbliżenia `-hi`, kabiny), ADR-0071 (szklane pawilony metra, decyzja 24.11), ADR-0097 (prowadzenie aut, kierowcy), ADR-0116 (radiowóz Tessenu), ADR-0050 (flota jako jedna siatka), ADR-0001 (Babylon tylko przez `babylon.ts`). Stan na 22.12: etapy 0–3b są na main, zostały postacie w jadących autach (etap 5, „Dane do budowy (22.12)” na końcu). Zapis i złoty hash bez zmian; `core` i `sim` zmienia tylko etap 5, o jedno pole widoku.
 
 ## Wzorzec
 - **Szkło jako warstwa przezroczysta w osobnym przebiegu po bryłach nieprzezroczystych** (forward pass dla transparentów po przebiegu nieprzezroczystym; Akenine-Möller i in., „Real-Time Rendering”, 4. wyd., rozdz. 5.5). Tak rysuje szyby aut m.in. GTA V (szyby w przebiegu forward po oświetleniu odroczonym, analiza A. Courrègesa „GTA V Graphics Study”, 2015) i silniki z materiałem „translucent” (Unreal, Unity). W repo ten sam wzorzec mają szyby pawilonów metra (ADR-0071, „Szklane pawilony”).
@@ -68,9 +68,9 @@ Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Prze
    - 3b **silnik:** `vehicle-glass.ts`, eksport `MultiMaterial` i `SubMesh` w `babylon.ts`, podsiatki w `CloseUpPool.layout` (odbudowa po każdym `setIndices`), `t` = 0,85 dla jadących poza autem gracza, zanik z odległością; szkło włączone naraz dla wszystkich wyglądów. Testy bez przeglądarki: podsiatki dzielą indeksy bez reszty, materiał szkła z alfą i bez zapisu głębi, `low` bez podsiatki szkła, jadące auto ruchu z `t` = 0,85, auto gracza z 0,25 i 0,65. Zrzuty po, obejrzane; pomiar `npr-perf`.
      **Warunki 3b z weryfikacji 3a (20.12):** (1) `t` nie może iść w alfę koloru wierzchołka, dopóki szyby dzielą wierzchołki z nadwoziem (Kozioł GT 57, hovercar 4): najpierw rozdzielić te wierzchołki w wypieku albo trzymać `t` w osobnym atrybucie; (2) tylna szyba Kozła GT to 2 trójkąty z etapu 1, więc przez tył Kozła prawie nic nie będzie widać, do decyzji przy zrzutach 3b; (3) 4 trójkąty nosa radiowozu (14 cm², G-1833) wyjąć z zakresu `glass` przed włączeniem przezroczystości; (4) samotesty narzędzi nie biegną w CI (G-1832).
      **Wykonanie (3b, 20.12):** `renderer/vehicle-glass.ts` (materiał sceny `vehicle-glass`: alfa premultiplikowana, bez zapisu głębi, odrzucanie tylnych ścian, bez tekstury dla poświaty, światło i mgła z `ToonMaterials.currentRig`), `MultiMaterial` i `SubMesh` z `babylon.ts`. `CloseUpPool.layout` układa indeksy puli: nadwozia wszystkich miejsc, potem szyby wszystkich miejsc, i po `setIndices` stawia dwie podsiatki [skóra, szkło]. `t` w osobnym atrybucie wierzchołka `glassTint` puli (warunek 1: nie w alfie koloru), pisanym przy `place`: zaparkowane i auto gracza (`chasedIn`: ścigane albo z ruszającymi się drzwiami) z pliku 0,25 / 0,65, pozostałe jadące 0,85. Zanik od 60% do 100% `highReach` (High 27–45 m, Medium 21–35 m) do koloru szyby wersji bliskiej (`glass-dark`). Low: brak materiału i podsiatki szkła. Nos radiowozu (warunek 3, G-1833): `city_vehicle_glass.py` bierze szyby Merca tylko za `nose` z < 2,0 m (przód 192 -> 188 trójkątów); szyby z komórek i regionów skóry liczone w każdym przebiegu od nowa. Samotesty narzędzi (warunek 4) lokalnie: 16 z 16 `ok`. Testy: `vehicle-glass.test.ts` (podsiatki bez reszty i po każdym `layout`, materiał, Low bez szkła, `t` 0,85 / 0,25 i 0,65, zanik z obu stron progów), plik mutacji `docs/mutacje/adr0131-3b.json` (11 z 11 pada).
-     **Bramka `throughGlass` (pkt 5) na Porsche, Datsunie i radiowozie nie jest czysta:** etap 0 nie zostawił testu dla tych trzech, a sonda z zakresem `glass` z 3a i wnętrzem z komórek kabiny skóry (skóra, wykładzina, podsufitka, zegary, nawigacja, czerń) daje: Porsche 373 promienie (większość w lakier od środka: wewnętrzna strona dachu za ramą szyby i słupki C), Datsun 21, radiowóz 329 (czerń i lakier 3 cm za szybą dachu i boków). Kozioł GT, hovercar i trolejbus czyste (ich testy). Ocena na zrzutach i decyzja (płyta za szybą z pkt 5, dopisanie wnętrza w narzędziu albo zgoda na przejście) u orkiestratora.
+     Bramka `throughGlass` na Porsche, Datsunie i radiowozie jest czysta od podszycia ciemnych ścian (20.12, „Ryzyka”).
 4. **Bez etapu konturu** (decyzja 3: pełny tusz).
-5. **Kierowcy w jadących autach** (decyzja 2, później): kierowca-manekin w pozie z klipu „Driving”, model z puli niskich kierowców (1,59 m, ten sam co przy porwaniu), wypieczony do zbliżenia jadącego auta, bez animacji i bez nowych wywołań; znika, gdy auto zostaje porwane; radiowóz dostaje dwóch strażników Tessenu, trolejbus kierowcę. Po nim jadące auta dostają przyciemnienie zaparkowanych (25% / 65%). Osobny brief po etapie 3b.
+5. **Kierowcy w jadących autach** (decyzja 2): „Dane do budowy (22.12)”. Dawny plan wypiekania manekina w plik zbliżenia jest nieaktualny, bo zbliżenia mają już 11,5–11,7 tys. trójkątów z 12 tys.
 
 ## Test przyjęcia
 - Sonda `throughGlass` bez znalezisk dla każdego wyglądu na każdej bryle, która go nosi; skan glitchy dostaje rodzaj `vehicle-glass-hole` (po etapie 1 bez bazy znanych miejsc, bo Kozioł jest załatany).
@@ -86,7 +86,7 @@ Status: Przyjęty (18.12, decyzje użytkownika w `docs/decyzje.md`, wpis „Prze
 
 ## Ryzyka
 - **Kabiny z dziurami** stają się widoczne z ulicy, a przy „wszystkie od razu” nie ma flagi per wygląd jako siatki bezpieczeństwa: bramka z pkt 5 blokuje etap 3b do zera znalezisk; awaryjnie ciemna płyta za szybą. Wykonanie 20.12 (`tools/city_vehicle_glass_plates.py`): ściana trafiona od tyłu dostaje ciemne podszycie w swojej płaszczyźnie, płyta zostaje tylko dla promieni przez szczelinę, bo płyty przed grupami dziur stały w kabinie jako kliny i odłamki widoczne z fotela. Porsche najpierw traci 429 trójkątów niewidocznych z ulicy, spod auta (auto na dachu albo na boku, G-1158) i z kabiny (`city_vehicle_glass_hidden.py`, `extras.slim`), żeby zmieścić się w 12 tys.; test `underRays` pilnuje spodu. Podszycie ma teksele ściany, którą podszywa. Bilans: Porsche 11 696, Datsun 11 489, radiowóz 11 493 trójkątów.
-- **Puste auta w ruchu**: `t` = 0,85 do etapu kierowców.
+- **Puste auta w ruchu**: `t` = 0,85 (`DRIVING_TINT`) do etapu 5b.
 - **Bohaterka słabo widoczna z kamery pościgu** przez tylną szybę 65% (wybór użytkownika, decyzja 4): ocena na zrzutach; strojenie `t` tylnych, nie zmiana podziału.
 - **Kolejność z innymi transparentami** (szyldy i szkło pawilonów addytywne, dym z auta `car-smoke.ts`, deszcz): Babylon sortuje podsiatki po środku sfery granicznej, a pula ma jedną dużą sferę. Szyld za autem narysowany po szybie wyjdzie o kilkanaście procent jaśniejszy. Do oceny na zrzutach nocą; środek zaradczy to `alphaIndex` szkła.
 - **Pop przy przejściu zbliżenia na wersję bliską** poza zasięgiem zaniku (13. najbliższe auto traci miejsce w puli w 20 m): do oceny na zrzutach; mitygacja to histereza puli, nie nowy poziom LOD.
@@ -109,3 +109,57 @@ Wpis w `docs/decyzje.md` („Przezroczyste szyby samochodów”, 18.12; wpis dod
 4. **Przyciemnienie:** „Tylne ok. 65%” (B): przednia i boczne przednie ok. 25% jak w seryjnym aucie, tylne ok. 65% (pkt 2 i 3); jadące auta jak w pkt 4.
 
 5. **Telefon z jakością Low** (pytanie dodatkowe 18.12): „Ciemne na Low” (zalecane): szyby nieprzezroczyste na Low, budżet `phone-low` bez zmian (pkt 6).
+
+## Dane do budowy (22.12)
+
+### Stan na main
+- Gotowe: sonda i kabiny (etapy 0–2), zakres szyb w plikach (#1953), szkło w grze (#1991).
+- Jadące auta poza autem gracza mają przyciemnienie 0,85 i są puste. Załoga radiowozu istnieje w symulacji tylko poza autem.
+- Zapas na pliki zbliżeń jest mały: Porsche 11 696, Datsun 11 489, radiowóz 11 493 z 12 000 trójkątów, a zbliżenia z listy `closeUp` zajmują 1 113 072 z 1 228 800 B. Postać w pliku auta się nie zmieści.
+
+### Etapy, które zostały
+
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| 5a | pole widoku „ile osób w środku” | S | paczka „załoga w środku” (ADR-0116, `crewInside`) | `core/src/ports/types.ts` (przy `signal?`, zgoda Architekta), opis widoku auta w `sim` |
+| 5b | wspólna siatka siedzących postaci i jaśniejsze szyby obsadzonych aut | M | 5a, podział renderera H6 | nowy `engine/src/renderer/vehicle-occupants.ts`, `vehicle-closeups.ts`, `vehicle-glass.ts`, `clips/car-seat-pose.ts` |
+
+Pierwszeństwo niskie. Rośnie przy ADR-0139, bo tam gracz ogląda auta w ruchu z bliska.
+
+### Wartości
+
+| Co | Wartość | Źródło |
+|---|---|---|
+| Kontrakt | `Transform.occupants?: 0 \| 1 \| 2`, bez zapisu | propozycja, wzorem istniejącego `signal?` |
+| Auto ruchu, dostawa, trolejbus, hovercar cywilny | 1 osoba | decyzja 18.12, pytanie 2 |
+| Radiowóz | tylu strażników, ilu jest w środku: 0–2 | decyzja 18.12; `CREW_SIZE` 2 w kodzie |
+| Wrak, auto zaparkowane i auto gracza | 0 (gracza rysuje jego własny model) | propozycja z odczytu kodu |
+| Gdzie widać postacie | jadące zbliżenia: High 2 auta do 45 m, Medium 1 do 35 m, Low żadnego | kod: `VEHICLE_LOD`, `vehicle-fleet.ts` |
+| Najwięcej postaci naraz | 4 (2 auta po 2 osoby) | wynika z wiersza wyżej |
+| Trójkąty | do 1500 na postać, do 6000 razem | propozycja bez pomiaru: przez szybę 25% z kilku metrów widać sylwetkę, nie twarz |
+| Wywołania rysowania | +1 na klatkę, gdy ktoś jest w środku | propozycja: jedna siatka wspólna dla wszystkich aut, jak tłum w `crowd-views.ts` |
+| Poza | jedna nieruchoma klatka klipu „Driving” | decyzja 18.12; kod: `clips/car-seat-pose.ts` |
+| Wzrost cywila | 1,59 m, ten sam co przy porwaniu | decyzja 3.12 |
+| Przyciemnienie po 5b | z pliku: 0,25 z przodu, 0,65 z tyłu; puste jadące auto zostaje przy 0,85 | decyzja 18.12, pytanie 4 |
+
+### Test przyjęcia
+- **5a:** auto ruchu daje 1, wrak 0, radiowóz z załogą 2, po wyjściu strażników 0, a po porwaniu auta 0 w tym samym kroku. Dziś pola nie ma. Ziarno 3.
+- **5b:** `seatFaults` (`engine/test/vehicle-probes.ts`) bez znalezisk: głowa pod dachem, stopy nad podłogą, na każdym z sześciu wyglądów i każdej bryle, którą nosi. Dawny wyjątek dostawczaka (podłoga i siedzisko 1,42 raza wyżej) dostaje własne miejsce siedzenia albo zostaje przy 0,85.
+- **5b, przyciemnienie:** obsadzone auto ma wartości z pliku, puste jadące 0,85; dwie mutacje na próg.
+- **5b, koszt:** `npr-perf` w scenie noc-ruch: najwyżej +1 wywołanie i +6000 trójkątów; `phone-low` bez zmian. Zrzuty z 5 i 15 m, dzień i noc, obejrzane przed commitem.
+
+### Przypadki brzegowe
+- **Porwanie auta:** postać znika w tym samym kroku, w którym symulacja tworzy wyrzuconego kierowcę, inaczej przez chwilę są dwie.
+- **Zmiana wersji auta z odległością:** postacie zanikają razem ze szkłem między 60% a 100% zasięgu.
+- **Auto jadące dostaje zbliżenie przy graczu:** postać pojawia się w tej samej klatce co kabina.
+- **Wczytanie:** pole liczy się od nowa ze stanu, nic nie wchodzi do zapisu.
+- **Pierwsza osoba i pościg:** własnego auta to nie dotyczy.
+
+### Zapis i złoty hash
+Bez zmian. Pole jest tylko w opisie widoku. Paczka „załoga w środku” podnosi wersję zapisu niezależnie od tego ADR-u.
+
+### Czego nie wiadomo
+- Ile trójkątów mają dzisiejsze figury tłumu i kierowca z puli. Jeśli więcej niż 1500, potrzebna jest uproszczona siedząca figura; rozstrzyga pomiar na początku 5b.
+- Czy wspólna siatka mieści cywila i strażnika w jednym materiale. Rozstrzyga autor 5b; w razie czego drugie wywołanie za zgodą na budżet.
+- Czy postacie wyglądają dobrze przez szybę 0,25. Ocenia użytkownik w grze.
+- Znane usterki poza tym ADR-em: G-1655, G-1853, G-1866, G-1867.

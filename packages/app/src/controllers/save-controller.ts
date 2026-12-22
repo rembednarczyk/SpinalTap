@@ -1,7 +1,7 @@
 import { type AudioPort, CorruptSaveError, type Locale, type PersistencePort, type SaveSnapshot } from "@seki/core";
 import type { NarrativeRuntime } from "@seki/narrative";
 import { decodeSave, encodeSave } from "@seki/persistence";
-import { type MessageKey, type MessageParams, type UiStore, patchUi, translate } from "@seki/ui";
+import { type MessageKey, type MessageParams, type UiState, type UiStore, patchUi, translate } from "@seki/ui";
 import { describeObjective } from "../objective";
 import { SlotDifficulties } from "../presenters/difficulty";
 import { saveErrorText } from "../presenters/save-error";
@@ -42,6 +42,9 @@ export const slotDateLabel = (date: Date, locale: Locale): string =>
 export class SaveController {
   /** The preset of each slot, for its label (ADR-0066). */
   private readonly difficulties = new SlotDifficulties();
+
+  /** The last reading of the list asked for: only its answer is shown, a slower earlier one is out of date. */
+  private listing = 0;
 
   constructor(private readonly deps: SaveControllerDeps) {}
 
@@ -201,13 +204,19 @@ export class SaveController {
     this.difficulties.remember(slot, snapshot);
   }
 
+  /** Reads the list of saves. When it cannot be read the known slots stay and the list says so: no answer is not "no saves" (G-1878). */
   async refreshSlots(): Promise<void> {
+    const listing = ++this.listing;
+    const show = (patch: Partial<Pick<UiState, "slots" | "hasSaves" | "slotsUnread">>) => {
+      if (listing === this.listing) patchUi(this.deps.ui, patch);
+    };
     try {
       const { persistence } = this.deps;
       const slots = await this.difficulties.label(await persistence.list(), (slot) => persistence.load(slot));
-      patchUi(this.deps.ui, { slots, hasSaves: slots.length > 0 });
-    } catch {
-      patchUi(this.deps.ui, { slots: [], hasSaves: false });
+      show({ slots, hasSaves: slots.length > 0, slotsUnread: false });
+    } catch (e) {
+      console.error(e);
+      show({ slotsUnread: true });
     }
   }
 }
