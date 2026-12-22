@@ -108,11 +108,20 @@ const mainBaseline = (): Sizes | null => {
 };
 
 describe("god measures of the source", () => {
-  it("are within the limits or as in the baseline, which only falls", () => {
-    const file = join(ROOT, BASELINE);
-    const found = measureDirs(ROOT, sourceDirs(ROOT));
-    if (process.env.GOD_BASELINE === "update") writeFileSync(file, `${JSON.stringify(nextBaseline(found, mainBaseline()), null, 2)}\n`);
-    const problems = compareBaseline(found, JSON.parse(readFileSync(file, "utf8")) as Sizes);
+  const dirs = sourceDirs(ROOT);
+  const file = join(ROOT, BASELINE);
+  if (process.env.GOD_BASELINE === "update") writeFileSync(file, `${JSON.stringify(nextBaseline(measureDirs(ROOT, dirs), mainBaseline()), null, 2)}\n`);
+  const baseline = JSON.parse(readFileSync(file, "utf8")) as Sizes;
+  const heldUnder = (dir: string): Sizes => sizes(Object.fromEntries(MEASURES.map((m) => [m, Object.fromEntries(Object.entries(baseline[m]).filter(([key]) => key.startsWith(`${dir}/`)))])));
+
+  // A test a directory: the 12 MB of the source in one test took 12 s of its 20 on a loaded machine (22.12).
+  it.each(dirs)("%s is within the limits or as in the baseline, which only falls", (dir) => {
+    const problems = compareBaseline(measureDirs(ROOT, [dir]), heldUnder(dir));
     expect(problems, problems.join("\n")).toEqual([]);
+  });
+
+  it("the baseline names nothing outside these directories", () => {
+    const keys = MEASURES.flatMap((m) => Object.keys(baseline[m]));
+    expect(keys.filter((key) => !dirs.some((dir) => key.startsWith(`${dir}/`)))).toEqual([]);
   });
 });
