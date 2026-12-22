@@ -639,3 +639,8 @@ Użytkownik na pytania orkiestratora po PR #2020: „1. Zgoda, 2. Tak, 3. C, 4. 
 3. **Mori o Golemie (0135):** wariant C, „Masz w głowie Golema v.XIV. Na razie tylko słucha; jak zacznie wykładać o ludzkości, przyjdź, to wyłączę.”
 4. **Szkice scen** „Smak nie kłamie” (0140, z imieniem Bronka) i „Nocny Trybunał” (0141: sprawa Akane, trzy wyroki) zatwierdzone w obu językach.
 5. **Ostatnich pięcioro stałych bywalców:** Sachiko, Tetsu, barman Neon Koi, Setsuko i Nao.
+
+## Generator postaci: kierunek stylu (22.12)
+- Użytkownik prosi o odświeżenie ADR-0132: „uwzględnij swoje obecne większe możliwości modelu, oraz dodaj dodatkowe rzeczy które pomogą Ci pracować”, z listą braków i celem generatora.
+- Kierunek stylu, z pięcioma grafikami: „Dla generatora: Styl ghost in The Shell, widoczne modyfikacje ciała, dorzucam kilka grafik”.
+- Odczyt orkiestratora: cechy kinowej anime z lat 90. (dojrzałe proporcje twarzy, mniejsze oczy, dwa lub trzy tony z ostrą krawędzią, cienki kontur, gęste linie na mechanice) i jedna duża, widoczna modyfikacja jako znak rozpoznawczy postaci. Grafiki są cudze i służą tylko za inspirację: nie trafiają do repo ani do narzędzia, a żadnej istniejącej postaci nie odtwarzamy. Zgodność z dzisiejszą obsadą VRoid (decyzja 7.11) wraca do użytkownika jako pytanie z obrazem.
