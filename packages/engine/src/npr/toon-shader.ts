@@ -1,3 +1,4 @@
+import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
@@ -25,6 +26,9 @@ varying vec2 vUV;
 attribute vec4 color;
 varying vec4 vColor;
 #endif
+#ifdef LEGGINGS
+varying float vRestHeight;
+#endif
 /** How wet the streets are (ADR-0112): the dressing's puddles sink under the ground as they dry (G-1047). */
 uniform float wetness;
 #ifdef UV2
@@ -50,6 +54,9 @@ void main(void) {
   // Face expressions of imported models (blink, mouth) move positions only.
   vec3 positionUpdated = position;
   vec3 normalUpdated = normal;
+#ifdef LEGGINGS
+  vRestHeight = position.y;
+#endif
 #include<morphTargetsVertexGlobal>
 #include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
 #include<instancesVertex>
@@ -118,6 +125,15 @@ uniform sampler2D baseSampler;
 #endif
 
 uniform vec3 cameraPosition;
+#ifdef LINING
+uniform vec3 lining;
+#endif
+#ifdef LEGGINGS
+uniform vec3 leggings;
+uniform float leggingsTop;
+uniform float leggingsBare;
+varying float vRestHeight;
+#endif
 uniform vec3 baseColor;
 uniform vec3 emissiveColor;
 uniform vec3 shadeColor;
@@ -307,17 +323,24 @@ void main(void) {
   vec3 albedo = baseColor;
 #ifdef TEXTURE
   vec4 texel = texture2D(baseSampler, vUV);
+#ifdef LINING
+  // A one-piece's cut-out panels, lined: opaque cloth where the file shows bare skin.
+  if (texel.a < ${CUT_EDGE}) texel = vec4(lining, 1.0);
+#endif
+#ifdef ALPHATEST
+  // Cut out (glTF MASK: iris, hair strands, ribbons, belt holes): no colour and no depth, tinted
+  // or not, so what lies behind shows (G-493: the hole was painted magenta).
+  if (texel.a < ${CUT_EDGE}) discard;
+#endif
 #ifdef TINT
   // Garment colour (ADR-0015 E7): the cloth's shading kept as brightness, the hue from baseColor.
-  // A cut-out texel takes the tint too: its brightness floor would light up the key below, a
-  // magenta fringe round tinted hair and cloth (ADR-0076).
   albedo *= 0.3 + 0.85 * dot(texel.rgb, vec3(0.299, 0.587, 0.114));
 #else
-#ifdef ALPHATEST
-  // Cut-out hair strands, lashes and brows; the toon pass stays opaque.
-  if (texel.a < 0.5) albedo = vec3(1.0, 0.0, 1.0);
-#endif
   albedo *= texel.rgb;
+#endif
+#ifdef LEGGINGS
+  // Below the waist of the rest pose the skin is cloth: it bends with the legs and nothing shows through it.
+  if (vRestHeight < leggingsTop && (leggingsBare < 0.5 || texel.r > texel.b + 0.05)) albedo = leggings;
 #endif
 #endif
 #ifdef CITYKIT
@@ -504,36 +527,5 @@ void main(void) {
 #else
   gl_FragColor = vec4(color, 1.0);
 #endif
-}
-`;
-
-/** Depth-only pass from the moon's orthographic camera. Same skinning path as the toon shader. */
-export const SHADOW_DEPTH_VERTEX = /* glsl */ `
-precision highp float;
-attribute vec3 position;
-#include<instancesDeclaration>
-#include<bonesDeclaration>
-#include<morphTargetsVertexGlobalDeclaration>
-#include<morphTargetsVertexDeclaration>[0..maxSimultaneousMorphTargets]
-uniform mat4 viewProjection;
-varying float vDepth;
-
-void main(void) {
-  vec3 positionUpdated = position;
-#include<morphTargetsVertexGlobal>
-#include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
-#include<instancesVertex>
-#include<bonesVertex>
-  gl_Position = viewProjection * finalWorld * vec4(positionUpdated, 1.0);
-  vDepth = gl_Position.z / gl_Position.w * 0.5 + 0.5;
-}
-`;
-
-export const SHADOW_DEPTH_FRAGMENT = /* glsl */ `
-precision highp float;
-varying float vDepth;
-
-void main(void) {
-  gl_FragColor = vec4(vDepth, 0.0, 0.0, 1.0);
 }
 `;

@@ -52,7 +52,12 @@ export interface SpringOptions {
   /** Name prefix of the instance, to find the nodes the VRM data names. */
   readonly prefix?: string;
   readonly settings?: SpringSettings;
+  /** Hair and cloth swing, the body does not: the file's body chains stay in their rest pose (G-2005). */
+  readonly stillBody?: boolean;
 }
+
+/** VRoid's spring roots of the body itself, not of its hair or cloth; every female file has them. */
+const BODY_CHAIN = /j_sec_[lrc]_bust/i;
 
 /** Sphere in model space that hair and cloth tails are pushed out of. */
 export interface SpringCollider {
@@ -106,6 +111,7 @@ export class SpringBones {
     // Parents before children, so a chain is solved from its root outwards.
     for (const node of nodes) {
       if (!("rotation" in node)) continue;
+      if (options.stillBody && BODY_CHAIN.test(node.name)) continue;
       const own = authored.get(node);
       if (useAuthored ? !own : !SECONDARY.test(node.name)) continue;
       const child = node.getChildren((n): n is TransformNode => "position" in n, true)[0];
