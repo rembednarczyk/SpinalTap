@@ -1,0 +1,3051 @@
+diff --git a/packages/app/src/boot-params.ts b/packages/app/src/boot-params.ts
+index 29f54779..3392f07f 100644
+--- a/packages/app/src/boot-params.ts
++++ b/packages/app/src/boot-params.ts
+@@ -43,6 +43,11 @@ export interface BootParams {
+    * reference frame has it too, so the NPR snapshot does not depend on downloads.
+    */
+   readonly models: string | null;
++  /**
++   * `?look=kreska,okna,wieze` or `?look=full`: the parts of the trial look of the city (ADR-0143) to compile in, the
++   * ink, the rooms behind the windows and the skyline's towers. Null: the player's look.
++   */
++  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean } | null;
+   /** `?audio=off`: the pure synth, no recorded sounds. */
+   readonly recordedAudio: boolean;
+ }
+@@ -50,6 +55,14 @@ export interface BootParams {
+ const REFERENCE_SEED = 42;
+ const MODELS_MANIFEST = "./models/manifest.json";
+ 
++/** The trial look's parts in `?look=`, or null when it names none. */
++const lookOf = (value: string | null): BootParams["look"] => {
++  const parts = value?.split(",") ?? [];
++  const on = (part: string) => parts.includes(part) || parts.includes("full");
++  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze") };
++  return look.ink || look.rooms || look.towers ? look : null;
++};
++
+ /** Reads the address's query (`location.search`); a value it does not know is as if it were not there. */
+ export const bootParams = (search: string): BootParams => {
+   const params = new URLSearchParams(search);
+@@ -69,6 +82,13 @@ export const bootParams = (search: string): BootParams => {
+     cover: oneOf(["low", "high"], params.get("cover")),
+     telemetry: params.get("telemetry") === "1",
+     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
++    look: lookOf(params.get("look")),
+     recordedAudio: params.get("audio") !== "off",
+   };
+ };
++
++/** What of the renderer's options the address tries out, each left out where the address does not name it. */
++export const tryOuts = ({ cover, look }: Pick<BootParams, "cover" | "look">): { coverPreview?: NonNullable<BootParams["cover"]>; look?: NonNullable<BootParams["look"]> } => ({
++  ...(cover ? { coverPreview: cover } : {}),
++  ...(look ? { look } : {}),
++});
+diff --git a/packages/app/src/main.tsx b/packages/app/src/main.tsx
+index c0767ae9..54eef0cb 100644
+--- a/packages/app/src/main.tsx
++++ b/packages/app/src/main.tsx
+@@ -35,7 +35,7 @@ import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defau
+ import { webHaptics } from "./haptics";
+ import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
+ import { bindBackdrop, startReference } from "./reference-mode";
+-import { bootParams } from "./boot-params";
++import { bootParams, tryOuts } from "./boot-params";
+ import { bootMapUpdated, bootTiles } from "./boot-tiles";
+ 
+ declare global {
+@@ -93,7 +93,7 @@ const renderer = new BabylonRenderer(stage, {
+   farCity: false,
+   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
+   detailTextures: new URL("textures/", document.baseURI).href,
+-  ...(boot.cover ? { coverPreview: boot.cover } : {}),
++  ...tryOuts(boot),
+ });
+ // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
+ const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
+diff --git a/packages/app/test/boot-params.test.ts b/packages/app/test/boot-params.test.ts
+index cbfbdbe8..853d45f4 100644
+--- a/packages/app/test/boot-params.test.ts
++++ b/packages/app/test/boot-params.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { type BootParams, bootParams } from "../src/boot-params";
++import { type BootParams, bootParams, tryOuts } from "../src/boot-params";
+ 
+ /** What the address asks of the start, out of `main.tsx` (god object hunt 22.12, H8). */
+ 
+@@ -16,6 +16,7 @@ const PLAYER: BootParams = {
+   cover: null,
+   telemetry: false,
+   models: "./models/manifest.json",
++  look: null,
+   recordedAudio: true,
+ };
+ 
+@@ -59,4 +60,22 @@ describe("bootParams", () => {
+     expect(bootParams("?cover=high").cover).toBe("high");
+     expect(bootParams("?models=").models).toBe("");
+   });
++
++  it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
++    const today = { ink: false, rooms: false, towers: false };
++    expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
++    expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
++    expect(bootParams("?look=wieze").look).toEqual({ ...today, towers: true });
++    expect(bootParams("?look=wieze,kreska").look).toEqual({ ink: true, rooms: false, towers: true });
++    expect(bootParams("?look=full").look).toEqual({ ink: true, rooms: true, towers: true });
++    expect(bootParams("?reference&look=full").look).toEqual({ ink: true, rooms: true, towers: true });
++    // Nothing it knows is the player's look, with no trial program at all.
++    for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
++  });
++
++  it("hands the renderer what the address tries out, and not so much as a key where it tries nothing (ADR-0143)", () => {
++    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false }, coverPreview: "low" });
++    expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
++    expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
++  });
+ });
+diff --git a/packages/engine/src/npr/city-look.ts b/packages/engine/src/npr/city-look.ts
+new file mode 100644
+index 00000000..0f0de898
+--- /dev/null
++++ b/packages/engine/src/npr/city-look.ts
+@@ -0,0 +1,18 @@
++/**
++ * The parts of the "full power" look of the city (ADR-0143) that are on: a trial behind `?look=`, off in the player's
++ * game. Each part is compiled in by a define of its own, so with none the programs are today's.
++ */
++export interface CityLook {
++  /** The ink's weight falls with distance and breathes slowly along the wall; far ink takes the haze's colour. */
++  readonly ink: boolean;
++  /** Rooms behind the facades' windows and shop fronts, set in the depth of the wall. */
++  readonly rooms: boolean;
++  /** The skyline's towers: a moonlit half and a dark one, windows in clusters and bands, their feet in the mist. */
++  readonly towers: boolean;
++}
++
++/** The player's game. */
++export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false };
++
++/** The parts a renderer can show: the ink is the line-art pass's, so without the pass (Low) the materials must not mark their alpha for it. */
++export const shownLook = (look: CityLook | undefined, lineArt: boolean): CityLook => (look ? { ...look, ink: look.ink && lineArt } : TODAY_LOOK);
+diff --git a/packages/engine/src/npr/line-art.ts b/packages/engine/src/npr/line-art.ts
+index 50c02e3f..34b1d3fa 100644
+--- a/packages/engine/src/npr/line-art.ts
++++ b/packages/engine/src/npr/line-art.ts
+@@ -2,6 +2,8 @@ import { type Camera, Color3, GeometryBufferRenderer, PostProcess, type Scene, S
+ import { CONTACT_SHADE_TINT, type ContactShade } from "./contact-shade";
+ import { ContactShadePass } from "./contact-shade-pass";
+ import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
++import type { LightingRig } from "./lighting";
++import { PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
+ 
+ /**
+  * Joint bilateral upsampling of the half-resolution shade: four neighbours weighed by how close
+@@ -49,6 +51,14 @@ uniform vec4 shadeParams;
+ #ifdef SHADED
+ ${UPSAMPLE_GLSL}
+ #endif
++#ifdef PAINTED_INK
++#ifdef SHADED
++float markAt(vec2 uv) { return texture2D(colorSampler, uv).a; }
++#else
++float markAt(vec2 uv) { return texture2D(textureSampler, uv).a; }
++#endif
++${PAINTED_INK_GLSL}${PAINTED_LINE_GLSL}
++#endif
+ 
+ void main(void) {
+ #ifdef SHADED
+@@ -57,7 +67,12 @@ void main(void) {
+   vec4 base = texture2D(textureSampler, vUV);
+ #endif
+   float d = depthAt(vUV);
++#ifdef PAINTED_INK
++  // The marks in the scene's alpha end here: the picture is solid.
++  base.a = d <= 0.0 ? 1.0 : base.a;
++#endif
+   if (d <= 0.0) { gl_FragColor = base; return; }
++#ifndef PAINTED_INK
+   vec2 o = texel * lineParams.x;
+   vec2 offs[4];
+   offs[0] = vec2(o.x, 0.0);
+@@ -76,6 +91,7 @@ void main(void) {
+   }
+   float line = max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
+   line *= 1.0 - smoothstep(lineParams.w * 0.55, lineParams.w, d);
++#endif
+ #ifdef SHADED
+   float occ = upsampledShade(d);
+ #else
+@@ -84,7 +100,11 @@ void main(void) {
+   // One hard step, as a painted shadow shape; the blur before this keeps its edge clean.
+   float shade = shadeParams.y * smoothstep(shadeParams.z - 0.03, shadeParams.z + 0.03, occ);
+   vec3 shaded = mix(base.rgb, base.rgb * shadeTint, shade);
++#ifdef PAINTED_INK
++  gl_FragColor = vec4(paintedInk(shaded, base.a, normalAt(vUV), d), 1.0);
++#else
+   gl_FragColor = vec4(mix(shaded, inkColor * shaded + inkColor * 0.15, line * inkStrength), base.a);
++#endif
+ }
+ `;
+ 
+@@ -92,7 +112,8 @@ void main(void) {
+ export const shadeDefines = (on: boolean): string => (on ? "#define SHADED" : "");
+ 
+ /** All of the line art's defines: the contact shade and the normals' encoding. */
+-const lineDefines = (shade: boolean, encoded: boolean): string => [shadeDefines(shade), normalDefines(encoded)].filter((d) => d).join("\n");
++const lineDefines = (shade: boolean, encoded: boolean, painted: boolean): string =>
++  [shadeDefines(shade), normalDefines(encoded), painted ? `#define ${PAINTED_INK}` : ""].filter((d) => d).join("\n");
+ 
+ export interface LineArtOptions {
+   /** Line weight at 720p; scaled with the render height. */
+@@ -104,6 +125,8 @@ export interface LineArtOptions {
+   readonly strength?: number;
+   /** Contact shade in the same pass (graphics backlog 13.11, step 2); off when absent. */
+   readonly contactShade?: ContactShade | null;
++  /** The painted ink of the trial look (ADR-0143) and the light rig whose haze colours it; today's line when absent. */
++  readonly painted?: (() => LightingRig) | null;
+ }
+ 
+ /**
+@@ -123,6 +146,8 @@ export class LineArt {
+   /** Bytes per pixel of the depth and normal targets (frame profile 14.11). */
+   readonly gbufferBytesPerPixel: number;
+   enabled = true;
++  /** The painted ink of the trial look, null with today's line. */
++  private readonly painted: PaintedInk | null;
+ 
+   constructor(
+     scene: Scene,
+@@ -148,6 +173,8 @@ export class LineArt {
+     const params = [thickness, options.depthThreshold ?? 0.035, options.normalThreshold ?? 0.35, options.fadeDistance ?? 70] as const;
+     const strength = options.strength ?? 0.92;
+     const engine = scene.getEngine();
++    const painted = options.painted ? new PaintedInk(camera, options.painted) : null;
++    this.painted = painted;
+     // In front of the line art on the camera, so it is built first.
+     const shadePass = shade ? new ContactShadePass(scene, camera, gbuffer, shade, params[3], () => this.enabled, encoded) : null;
+     this.shadePass = shadePass;
+@@ -155,14 +182,14 @@ export class LineArt {
+     this.postProcess = new PostProcess(
+       "line-art",
+       "seekiLineArt",
+-      ["texel", "lineParams", "inkColor", "inkStrength", "shadeParams", "shadeTint"],
++      ["texel", "lineParams", "inkColor", "inkStrength", "shadeParams", "shadeTint", ...(painted ? PAINTED_INK_UNIFORMS : [])],
+       shade ? ["depthSampler", "normalSampler", "colorSampler"] : ["depthSampler", "normalSampler"],
+       1,
+       camera,
+       undefined,
+       undefined,
+       undefined,
+-      lineDefines(this.shadeOn, encoded),
++      lineDefines(this.shadeOn, encoded, painted !== null),
+     );
+     this.postProcess.onApply = (effect) => {
+       const w = engine.getRenderWidth();
+@@ -177,6 +204,7 @@ export class LineArt {
+       if (shadePass && this.shadeOn) effect.setTextureFromPostProcess("colorSampler", shadePass.colourSource);
+       effect.setFloat4("shadeParams", 0, this.enabled && shade && this.shadeOn ? shade.strength : 0, shade?.threshold ?? 1, 0);
+       effect.setFloat3("shadeTint", ...CONTACT_SHADE_TINT);
++      painted?.apply(effect);
+     };
+   }
+ 
+@@ -207,7 +235,7 @@ export class LineArt {
+       pass.colourSource.samples = 1;
+       pass.detach(this.camera);
+     }
+-    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals));
++    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals, this.painted !== null));
+   }
+ 
+   /** Keeps a mesh out of the line pass (glow sprites, rain, VFX). */
+diff --git a/packages/engine/src/npr/painted-ink.ts b/packages/engine/src/npr/painted-ink.ts
+new file mode 100644
+index 00000000..1a7b08d8
+--- /dev/null
++++ b/packages/engine/src/npr/painted-ink.ts
+@@ -0,0 +1,328 @@
++import { type Camera, Color3, Matrix, Vector3 } from "../babylon";
++import type { LightingRig } from "./lighting";
++
++/**
++ * The painted ink of the trial look (ADR-0143, `?look=kreska`), compiled into the line-art pass with PAINTED_INK. The
++ * same edges as today's line, drawn as a hand would: broad on what is near and a hair far off, pressed and lifted by a
++ * slow noise fixed to the world (so it does not crawl as the camera turns), on one side of an edge only, and in the
++ * colour of the haze where the haze is thick. The scene's alpha says what a pixel is (INK_MARK): the characters keep
++ * today's line and its dark ink, and what glows (lanterns, neon tubes, lit panes) takes no ink from its surroundings;
++ * its outline lies on the dark next to it.
++ */
++
++/** The define of the pass and of the materials, which mark the characters and the lights. */
++export const PAINTED_INK = "PAINTED_INK";
++/** The alpha the scene's target holds: 1 the world, `figure` a character, `glow` a light. */
++export const INK_MARK = { figure: 0.75, glow: 0 } as const;
++/**
++ * Alpha up to `glow` reads as a light, up to `figure` as a character. Two samples to a pixel (`QualityTier.msaa`) mix the
++ * marks along an edge: a light with the wall behind it (0.5) or with a character (0.375) is still the light's.
++ */
++export const INK_READ = { glow: 0.6, figure: 0.82 } as const;
++
++/** The mark in the toon shader: the characters are what has a fill light of its own. */
++export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
++  float inkGlow = step(0.8, dot(emissiveColor, vec3(1.0)));
++#ifdef CITYKIT
++  inkGlow = max(inkGlow, step(0.5, selfLitMask * glowLevel));
++#endif
++#if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
++  inkGlow = max(inkGlow, litFlag);
++#endif
++  gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : 1.0);
++`;
++
++/** Weights in pixels of a 720-line picture; the pass scales them with the render height. */
++export const INK = {
++  /** Weight times distance (px·m): 2 px at 26 m, 1 px at 52 m. */
++  reach: 52,
++  hair: 0.55,
++  broad: 3.6,
++  /** The noise's factor on the weight, lifted to pressed, and its grain (cells per metre). */
++  press: [0.6, 1.45],
++  grain: 0.8,
++  /** A crease within a surface against a silhouette: upright, and along a floor, a cornice or a sill. */
++  crease: [1, 1.6],
++  /** A line is at most this share of what it goes round: a post, a ledge or a cable keeps its own colour. */
++  share: 0.2,
++  /** The least the ground counts as turned to the eye: under it even the edge of a far roof would lose its line. */
++  slant: 0.15,
++  /** Metres up to which the top of a plinth a pixel or two wide is a line of its own, and from which it is none. */
++  sliver: [6, 12],
++  /** The outline of a light, on the dark beside it, and the edges between its own faces. */
++  light: 1.2,
++  /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
++  figure: [40, 75],
++  /** What the haze takes of a line's strength where it is thickest. */
++  haze: 0.7,
++} as const;
++
++/** Rings a line's surface has to go on for: the other way round of `INK.share`. */
++const ROOM = Math.round(1 / INK.share);
++const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
++
++export const PAINTED_INK_GLSL = /* glsl */ `
++/** The eye, and the world ray of a pixel at view depth 1: middle + across * x + up * y, x and y in -1..1. */
++uniform vec3 inkEye;
++uniform vec3 inkMiddle;
++uniform vec3 inkAcross;
++uniform vec3 inkUp;
++/** A direction fixed in the world, in view space: which of a crease's two faces carries the line. */
++uniform vec3 inkSide;
++uniform vec3 airColor;
++uniform float airDensity;
++
++float inkHash(vec3 p) {
++  p = fract(p * vec3(0.1031, 0.1030, 0.0973));
++  p += dot(p, p.yzx + 33.33);
++  return fract((p.x + p.y) * p.z);
++}
++
++float inkNoise(vec3 p) {
++  vec3 i = floor(p);
++  vec3 f = fract(p);
++  f = f * f * (3.0 - 2.0 * f);
++  float a = mix(mix(inkHash(i), inkHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(inkHash(i + vec3(0.0, 1.0, 0.0)), inkHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y);
++  float b = mix(mix(inkHash(i + vec3(0.0, 0.0, 1.0)), inkHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(inkHash(i + vec3(0.0, 1.0, 1.0)), inkHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y);
++  return mix(a, b, f.z);
++}
++
++/** The line's weight (px at 720) d metres away; press 0..1 is the hand's. */
++float inkWeight(float d, float press) {
++  float w = clamp(${f(INK.reach)} / max(d, 0.1), ${f(INK.hair)}, ${f(INK.broad)});
++  // Far off the grain would be finer than the line: an even hand there.
++  float hand = mix(press, 0.5, smoothstep(40.0, 110.0, d));
++  return w * mix(${f(INK.press[0])}, ${f(INK.press[1])}, smoothstep(0.25, 0.75, hand));
++}
++
++/** How much of the ring r (1, 2, ...) a line of weight w covers: the last ring in part, so the weight moves smoothly. */
++float inkRing(float w, float r) {
++  return clamp(w - (r - 1.0), 0.0, 1.0);
++}
++
++/** How deep the picture falls away behind this pixel along one axis (a and b the depths either side, 0 the sky): 0 on any plane. */
++float inkDrop(float d, float a, float b) {
++  return max(2.0 - (a > 0.0 ? d / a : 0.0) - (b > 0.0 ? d / b : 0.0), 0.0);
++}
++
++/** What a pixel of the scene is, from its alpha: 0 the world, 1 a character, 2 a light. */
++float inkKind(float alpha) {
++  return alpha < ${f(INK_READ.glow)} ? 2.0 : alpha < ${f(INK_READ.figure)} ? 1.0 : 0.0;
++}
++
++/** The haze between the eye and d metres, as the toon shader's. */
++float inkAir(float d) {
++  return clamp(1.0 - exp(-pow(d * airDensity, 2.0)), 0.0, 1.0);
++}
++`;
++
++/** The pass's own loop over the rings, in place of today's four taps: x the line, y how crowded it is round the pixel. */
++export const PAINTED_LINE_GLSL = /* glsl */ `
++/**
++ * How much of a line's outer ring r the thing under it has room for, 0..1: it goes on for ${ROOM} such steps in from its edge.
++ * step1 = one ring inwards, on = the depth there; the surface's own slant does not count. In thirds, so that a pixel more or
++ * less of a post's width thins its line a little and leaves no knots along it.
++ */
++float inkRoom(vec2 step1, float d, float on, float edge) {
++  if (on <= 0.0) return 0.0;
++  float room = 0.0;
++  for (int j = 2; j < ${ROOM}; j++) {
++    float across = depthAt(vUV + step1 * float(j));
++    if (across > 0.0) room += 1.0 - smoothstep(edge, edge * 3.0, abs(1.0 + float(j) * (d / on - 1.0) - d / across));
++  }
++  return room / ${f(ROOM - 2)};
++}
++
++/** How much a normal turns from n to the one at a pixel: 0 the same face, 1 another. */
++float inkTurn(vec3 n, vec2 at) {
++  return smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(at)));
++}
++
++/** The same for a crease: how far its face goes on, by the normal. */
++float inkFace(vec2 step1, vec3 n) {
++  float room = 0.0;
++  for (int j = 2; j < ${ROOM}; j++) room += 1.0 - inkTurn(n, vUV + step1 * float(j));
++  return room / ${f(ROOM - 2)};
++}
++
++/**
++ * The top of a plinth or a sill seen as a sliver, a = a step across it: one pixel wide it is itself the line, at three its
++ * neighbours have it. Far off, where the sliver is there in one column and gone in the next, it would be a row of dashes.
++ */
++float inkSliver(vec3 n, float d, vec2 a, float da, float db) {
++  if (max(abs(da - d), abs(db - d)) > 0.05 + 0.02 * d || min(da, db) <= 0.0) return 0.0;
++  float wide = (1.0 - inkTurn(n, vUV + a)) * (2.0 - inkTurn(n, vUV + 2.0 * a)) + (1.0 - inkTurn(n, vUV - a)) * (2.0 - inkTurn(n, vUV - 2.0 * a));
++  return clamp(1.0 - 0.5 * wide, 0.0, 1.0) * (1.0 - smoothstep(${f(INK.sliver[0])}, ${f(INK.sliver[1])}, d));
++}
++
++/** The characters' line: today's. */
++float figureLine(vec3 n, float d) {
++  vec2 o = texel * lineParams.x;
++  float dEdge = 0.0;
++  float nEdge = 0.0;
++  for (int i = 0; i < 4; i++) {
++    vec2 at = vUV + (i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y));
++    float dn = depthAt(at);
++    dEdge = max(dEdge, dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d);
++    nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
++  }
++  return max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
++}
++
++/**
++ * The line a light brings, light = 1 on the light itself. On it only the edges between its own faces and its outline against
++ * the bare sky, on one side of an edge; next to it, on what is not a light, its outline.
++ */
++float lightLine(vec3 n, float d, float light) {
++  float line = 0.0;
++  float k0 = dot(n, inkSide);
++  vec2 o = texel * lineParams.x;
++  for (int i = 0; i < 4; i++) {
++    vec2 at = vUV + (i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y));
++    float dn = depthAt(at);
++    float other = step(1.5, inkKind(markAt(at)));
++    if (light < 0.5) line = max(line, other * step(dn, d * 1.02) * step(1e-4, dn));
++    else if (dn <= 0.0) line = 1.0;
++    else if (other > 0.5 && abs(dn - d) <= 0.06 * d + 0.05) {
++      vec3 m = normalAt(at);
++      float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m)) * step(k0, dot(m, inkSide));
++      // A lantern's faces have an edge between them, a neon tube a few pixels thick keeps all of its light.
++      if (c > 0.0) c *= step(1.5, inkKind(markAt(vUV + (at - vUV) * 4.0))) * step(1.5, inkKind(markAt(vUV - (at - vUV) * 3.0)));
++      line = max(line, c);
++    }
++  }
++  return line * inkRing(${f(INK.light)}, 1.0);
++}
++
++vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
++  float line = 0.0;
++  float crowd = 0.0;
++  float k0 = dot(n, inkSide);
++  // A step is a silhouette from 12 cm up, and more far off. On what lies flat from 30 cm up, over the road markings (13 cm,
++  // counted on both sides of a stripe), and counted square to the ground: along it a small step is a long one in depth.
++  float flat1 = smoothstep(0.7, 0.85, k0);
++  float edge = mix(max(0.014, 0.12 / d), max(0.03, 0.3 / d), flat1) / mix(1.0, max(facing, ${f(INK.slant)}), flat1);
++  float whole = edge * mix(2.0, 1.3, flat1);
++  for (int i = 0; i < 5; i++) {
++    float r = float(i) + 1.0;
++    float cover = inkRing(weight, r);
++    float level = inkRing(weight * ${f(INK.crease[1])}, r);
++    if (level <= 0.0) break;
++    vec2 o = texel * stepPx * r;
++    float hits = 0.0;
++    for (int axis = 0; axis < 2; axis++) {
++      vec2 a = axis == 0 ? vec2(o.x, 0.0) : vec2(0.0, o.y);
++      float da = depthAt(vUV + a);
++      float db = depthAt(vUV - a);
++      float s = cover > 0.0 ? smoothstep(edge, whole, inkDrop(d, da, db)) : 0.0;
++      if (s > 0.0) {
++        bool over = da <= 0.0 || (db > 0.0 && da > db);
++        vec2 away = over ? a : -a;
++        float beyond = inkDrop(d, depthAt(vUV + away * (r + (i > 0 ? 3.0 : 1.0)) / r), d);
++        // A crack one pixel wide between two pieces of ground is no edge; one under four between two walls is a single thin line.
++        s *= i > 0 ? smoothstep(0.3, 0.7, beyond / inkDrop(d, over ? da : db, d)) : mix(1.0, smoothstep(edge, whole, beyond), flat1);
++        if (i > 0) s *= inkRoom(-away, d, over ? db : da, edge);
++      }
++      line = max(line, s * cover);
++      if (i == 0 && k0 > 0.75) line = max(line, inkSliver(n, d, a, da, db));
++      hits += s * (step(d * 1.01, da) + step(d * 1.01, db) + step(da, 0.0) + step(db, 0.0));
++      for (int side = 0; side < 2; side++) {
++        float dn = side == 0 ? da : db;
++        // Across a step in depth the crease is the nearer surface's silhouette, drawn above.
++        if (abs(dn - d) > 0.06 * d + 0.05) continue;
++        vec2 to = side == 0 ? a : -a;
++        vec3 m = normalAt(vUV + to);
++        float km = dot(m, inkSide);
++        float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m)) * step(k0, km);
++        if (c > 0.0) {
++          // Two faces meet at a crease but for their own slants, on this side and beyond it. What stands out in front, a
++          // cable's end by a wall, does not meet the wall; the ground a little lower than a wall's foot still does.
++          float slant = abs(d - (side == 0 ? db : da)) + r * abs(depthAt(vUV + to * (r + 1.0) / r) - dn);
++          c *= step(d - dn, 0.05 + 0.005 * d + slant);
++          // A face one pixel wide has the line on itself (inkSliver), one of three and more on its neighbours.
++          c *= 0.5 * (inkTurn(n, vUV + to * (r + 1.0) / r) + inkTurn(n, vUV + to * (r + 2.0) / r));
++          if (i > 0) c *= inkFace(-to, n);
++        }
++        // Along a floor, a cornice or a sill the hand leans on the line; upright it does not.
++        line = max(line, c * mix(inkRing(weight * ${f(INK.crease[0])}, r), level, smoothstep(0.75, 0.86, max(abs(k0), abs(km)))));
++        hits += c;
++      }
++    }
++    if (i == 0) crowd = hits;
++  }
++  return vec2(line, crowd);
++}
++
++/** The painted pixel: ink of the haze's colour over the shaded scene. */
++vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d) {
++  float kind = inkKind(alpha);
++  vec3 dark = inkColor * shaded + inkColor * 0.15;
++  float air = inkAir(d);
++  float beside = lightLine(n, d, step(1.5, kind));
++  if (kind > 1.5) return mix(shaded, dark, beside * inkStrength);
++  if (kind > 0.5) {
++    // A character stays a dark shape in the haze: today's line, with no colour of the air in it until far off.
++    float off = smoothstep(${f(INK.figure[0])}, ${f(INK.figure[1])}, d);
++    return mix(shaded, mix(dark, airColor, air * off), figureLine(n, d) * (1.0 - 0.5 * off) * inkStrength);
++  }
++  vec2 at = vUV * 2.0 - 1.0;
++  vec3 p = inkEye + (inkMiddle + inkAcross * at.x + inkUp * at.y) * d;
++  float weight = inkWeight(d, inkNoise(p * ${f(INK.grain)}));
++  // The eye's ray in the picture's own axes, against the surface.
++  vec3 right = normalize(inkAcross);
++  vec3 up = normalize(inkUp);
++  vec3 ray = normalize(inkMiddle + inkAcross * at.x + inkUp * at.y);
++  float facing = abs(dot(n, vec3(dot(ray, right), dot(ray, up), dot(ray, cross(right, up)))));
++  vec2 l = paintedLine(n, d, facing, weight, lineParams.x);
++  // Lines on every side of a pixel (cables, far street furniture) would run together into a blot.
++  float line = l.x * mix(1.0, 0.45, smoothstep(1.5, 3.0, l.y) * smoothstep(4.0, 16.0, d));
++  line = max(line, beside) * (1.0 - ${f(INK.haze)} * air);
++  return mix(shaded, mix(dark, airColor, air), line * inkStrength);
++}
++`;
++
++/** The uniforms of `PAINTED_INK_GLSL`. */
++export const PAINTED_INK_UNIFORMS = ["inkEye", "inkMiddle", "inkAcross", "inkUp", "inkSide", "airColor", "airDensity"] as const;
++
++/** The world direction whose side of a crease is left clean: tops and what faces north-east. */
++const SIDE = new Vector3(0.33, 0.87, 0.37).normalize();
++
++/** What of a Babylon effect the ink sets. */
++interface InkEffect {
++  setVector3(name: string, value: Vector3): unknown;
++  setColor3(name: string, value: Color3): unknown;
++  setFloat(name: string, value: number): unknown;
++}
++
++/** Hands the pass the camera's rays and the haze, once a frame. */
++export class PaintedInk {
++  private readonly toWorld = new Matrix();
++  private readonly view = new Vector3();
++  private readonly out = new Vector3();
++
++  constructor(
++    private readonly camera: Camera,
++    private readonly rig: () => LightingRig,
++  ) {}
++
++  apply(effect: InkEffect): void {
++    this.camera.getViewMatrix().invertToRef(this.toWorld);
++    const p = this.camera.getProjectionMatrix().m;
++    const [w, h] = [p[0] ?? 1, p[5] ?? 1];
++    // A pixel's view ray at depth 1 is linear in x and y, whatever the field of view; a shifted lens moves its middle.
++    const ray = (x: number, y: number, name: string): void => {
++      Vector3.TransformNormalToRef(this.view.set(x / w, y / h, 0), this.toWorld, this.out);
++      effect.setVector3(name, this.out);
++    };
++    ray(1, 0, "inkAcross");
++    ray(0, 1, "inkUp");
++    Vector3.TransformNormalToRef(this.view.set(-(p[8] ?? 0) / w, -(p[9] ?? 0) / h, 1), this.toWorld, this.out);
++    effect.setVector3("inkMiddle", this.out);
++    effect.setVector3("inkEye", this.toWorld.getTranslation());
++    Vector3.TransformNormalToRef(SIDE, this.camera.getViewMatrix(), this.out);
++    effect.setVector3("inkSide", this.out);
++    const rig = this.rig();
++    effect.setColor3("airColor", Color3.FromHexString(rig.fogColor));
++    effect.setFloat("airDensity", rig.fogDensity);
++  }
++}
+diff --git a/packages/engine/src/npr/shadow-depth-shader.ts b/packages/engine/src/npr/shadow-depth-shader.ts
+new file mode 100644
+index 00000000..a2714396
+--- /dev/null
++++ b/packages/engine/src/npr/shadow-depth-shader.ts
+@@ -0,0 +1,30 @@
++/** Depth-only pass from the moon's orthographic camera. Same skinning path as the toon shader. */
++export const SHADOW_DEPTH_VERTEX = /* glsl */ `
++precision highp float;
++attribute vec3 position;
++#include<instancesDeclaration>
++#include<bonesDeclaration>
++#include<morphTargetsVertexGlobalDeclaration>
++#include<morphTargetsVertexDeclaration>[0..maxSimultaneousMorphTargets]
++uniform mat4 viewProjection;
++varying float vDepth;
++
++void main(void) {
++  vec3 positionUpdated = position;
++#include<morphTargetsVertexGlobal>
++#include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
++#include<instancesVertex>
++#include<bonesVertex>
++  gl_Position = viewProjection * finalWorld * vec4(positionUpdated, 1.0);
++  vDepth = gl_Position.z / gl_Position.w * 0.5 + 0.5;
++}
++`;
++
++export const SHADOW_DEPTH_FRAGMENT = /* glsl */ `
++precision highp float;
++varying float vDepth;
++
++void main(void) {
++  gl_FragColor = vec4(vDepth, 0.0, 0.0, 1.0);
++}
++`;
+diff --git a/packages/engine/src/npr/shadow-maps.ts b/packages/engine/src/npr/shadow-maps.ts
+index e4c30eea..b558ae5b 100644
+--- a/packages/engine/src/npr/shadow-maps.ts
++++ b/packages/engine/src/npr/shadow-maps.ts
+@@ -1,5 +1,5 @@
+ import { type AbstractMesh, type Camera, Color4, Constants, RenderTargetTexture, type Scene, ShaderMaterial } from "../babylon";
+-import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "./toon-shader";
++import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "./shadow-depth-shader";
+ 
+ /**
+  * Frames the square must stay put before the statics are kept. Walking moves it nearly every
+diff --git a/packages/engine/src/npr/toon-city.ts b/packages/engine/src/npr/toon-city.ts
+index 4a8ae015..51650c9d 100644
+--- a/packages/engine/src/npr/toon-city.ts
++++ b/packages/engine/src/npr/toon-city.ts
+@@ -1,5 +1,6 @@
+ import { STEP_NORM, normTread } from "@seki/core";
+ import { layerGlsl } from "./detail-layers";
++import { HOME_LIGHT, SHOP_LIGHT } from "./toon-rooms";
+ 
+ /**
+  * Toon shader parts of the city from map data (ADR-0044), compiled in only with the FACADE or
+@@ -123,7 +124,7 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
+     float top = ground - 0.85;
+     float vit = step(0.05, u) * step(u, 0.95) * step(0.45, q.y) * step(q.y, top);
+     float h = hash(vec2(c, seed * 53.0));
+-    vec3 shopCol = h > 0.82 ? vec3(0.35, 0.92, 1.0) : h > 0.66 ? vec3(1.0, 0.42, 0.78) : h > 0.5 ? vec3(0.75, 1.0, 0.6) : vec3(1.0, 0.8, 0.52);
++    vec3 shopCol = ${SHOP_LIGHT};
+     float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;
+     float lit = (1.0 - shutter) * (0.5 + 0.5 * night);
+     float fall = clamp((q.y - 0.45) / max(top - 0.45, 0.5), 0.0, 1.0);
+@@ -151,7 +152,7 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
+   float floorOn = step(0.22, hash(vec2(row, seed * 91.0)));
+   float r = hash(vec2(c, row) + seed * 137.0);
+   float lit = step(1.0 - share, r) * floorOn * step(0.5, row + church);
+-  vec3 litCol = r > 0.96 ? vec3(1.0, 0.45, 0.8) : r > 0.9 ? vec3(0.55, 0.85, 1.0) : vec3(1.0, 0.72, 0.42);
++  vec3 litCol = ${HOME_LIGHT};
+   // Curtains and a half-drawn blind in some lit windows.
+   litCol *= 1.0 - 0.45 * step(0.6, hash(vec2(c * 3.0, row))) * step(0.5, u);
+   float mx = abs(u - 0.5) * bay;
+diff --git a/packages/engine/src/npr/toon-material-factory.ts b/packages/engine/src/npr/toon-material-factory.ts
+index 5c7ba0b5..563cdaa9 100644
+--- a/packages/engine/src/npr/toon-material-factory.ts
++++ b/packages/engine/src/npr/toon-material-factory.ts
+@@ -2,6 +2,9 @@ import { type BaseTexture, BindBonesParameters, Color3, type Scene, ShaderMateri
+ import type { ToonPreset } from "./presets";
+ import { ditherOf } from "./body-dither";
+ import type { DetailBinding } from "./detail-textures";
++import { type CityLook, TODAY_LOOK } from "./city-look";
++import { PAINTED_INK } from "./painted-ink";
++import { ROOMS } from "./toon-rooms";
+ import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
+ 
+ const UNIFORMS = [
+@@ -61,6 +64,8 @@ export interface ToonMaterialSpec {
+   readonly env?: ToonEnvBinding | null;
+   /** The detail textures (ADR-0092), for the city's facades and ground. */
+   readonly detail?: DetailBinding | null;
++  /** The parts of the trial look compiled in (ADR-0143). */
++  readonly look?: CityLook;
+ }
+ 
+ /**
+@@ -68,7 +73,7 @@ export interface ToonMaterialSpec {
+  * probe, and the preset's own colours. The shared light rig, lights and shadow come later.
+  */
+ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, spec: ToonMaterialSpec = {}): ShaderMaterial => {
+-  const { texture = null, alpha = null, tint = false, extra = [], env = null, detail = null } = spec;
++  const { texture = null, alpha = null, tint = false, extra = [], env = null, detail = null, look = TODAY_LOOK } = spec;
+   const m = new ShaderMaterial(
+     `toon-${name}`,
+     scene,
+@@ -86,6 +91,8 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
+         ...extra,
+         ...(env ? ["ENV_REFLECT"] : []),
+         ...(detail ? ["DETAIL"] : []),
++        ...(look.ink ? [PAINTED_INK] : []),
++        ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
+       ],
+       needAlphaBlending: alpha === "ALPHABLEND",
+     },
+diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
+index 5e801f4e..9e1c18d0 100644
+--- a/packages/engine/src/npr/toon-material.ts
++++ b/packages/engine/src/npr/toon-material.ts
+@@ -1,4 +1,5 @@
+ import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
++import { type CityLook, shownLook } from "./city-look";
+ import { DetailTextures } from "./detail-textures";
+ import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
+ import { PRESETS, type PresetName, type ToonPreset } from "./presets";
+@@ -46,6 +47,8 @@ export class ToonMaterials {
+   private readonly materials = new Map<string, ShaderMaterial>();
+   private readonly lights = new ToonPointLights();
+   private readonly env = new ToonEnvironment();
++  /** The parts of the trial look of the city compiled in (ADR-0143). */
++  readonly cityLook: CityLook;
+   private readonly look: ToonSceneUniforms;
+   /** Wet street tint and the lamps it mirrors (ADR-0084). */
+   readonly wet = new ToonWetGround(this.materials);
+@@ -58,7 +61,11 @@ export class ToonMaterials {
+     rig: LightingRig = NIGHT_RIG,
+     /** The folder of the detail textures (ADR-0092); without it they stay grey. */
+     detailFolder: string | null = null,
++    look?: CityLook,
++    /** The line-art pass draws over the materials, so the look's ink has who draws it. */
++    lineArt = true,
+   ) {
++    this.cityLook = shownLook(look, lineArt);
+     this.look = new ToonSceneUniforms(rig);
+     this.detail = new DetailTextures(scene);
+     this.detail.setSwap((sampler, tex) => {
+@@ -76,7 +83,7 @@ export class ToonMaterials {
+     return this.cached(preset, () => {
+       const p: ToonPreset = PRESETS[preset];
+       const city = p.city !== undefined;
+-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null });
++      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null, look: this.cityLook });
+       if (city) this.detailed.add(m);
+       return m;
+     });
+@@ -93,7 +100,7 @@ export class ToonMaterials {
+     const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}`;
+     return this.cached(key, () => {
+       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
+-      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, env: this.env.bindingFor(key) });
++      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, env: this.env.bindingFor(key), look: this.cityLook });
+       if (options.doubleSided) m.backFaceCulling = false;
+       if (options.layer) {
+         // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
+@@ -112,7 +119,7 @@ export class ToonMaterials {
+     return this.cached(`city:${palette.uniqueId}`, () => {
+       // The swatches' detail layers (ADR-0092 stage 2), when the kit has its code texture.
+       const detail = codes ? [...this.detail.binding, ["detailKit", codes] as const] : null;
+-      const m = createToonMaterial(this.scene, "cityKit", PRESETS.cityKit, { texture: palette as Texture, extra: ["CITYKIT"], env: this.env.bindingFor("cityKit"), detail });
++      const m = createToonMaterial(this.scene, "cityKit", PRESETS.cityKit, { texture: palette as Texture, extra: ["CITYKIT"], env: this.env.bindingFor("cityKit"), detail, look: this.cityLook });
+       if (detail) this.detailed.add(m);
+       m.setFloat("selfLit", 1);
+       return m;
+diff --git a/packages/engine/src/npr/toon-rooms.ts b/packages/engine/src/npr/toon-rooms.ts
+new file mode 100644
+index 00000000..e3032bbf
+--- /dev/null
++++ b/packages/engine/src/npr/toon-rooms.ts
+@@ -0,0 +1,253 @@
++import { SHOPS_GLSL } from "./toon-shops";
++
++/**
++ * Rooms behind the facades' glass (ADR-0143, `?look=okna`), compiled into the facade material with ROOMS. Interior
++ * mapping (van Dongen 2008): the eye's ray goes on through the pane and meets the walls, the ceiling and the floor of a
++ * box behind it, in the shader alone. Here they are flat cels in two tones with a lamp, curtains, shelves and now and
++ * then somebody in the window (the shops: `toon-shops.ts`), and the pane lies back in the depth of the wall.
++ *
++ * It paints only inside the mask `facadeGlass` returns and never adds to its glow, so doors, signs and the haze see the
++ * same windows; from `far` metres on the picture is `facadeGlass`'s own.
++ */
++
++/** The define of the facade material. */
++export const ROOMS = "ROOMS";
++
++/** The colour of a lit home by its roll r and of a shop front by its roll h: `facadeGlass` and the rooms share them. */
++export const HOME_LIGHT = "r > 0.96 ? vec3(1.0, 0.45, 0.8) : r > 0.9 ? vec3(0.55, 0.85, 1.0) : vec3(1.0, 0.72, 0.42)";
++export const SHOP_LIGHT = "h > 0.82 ? vec3(0.35, 0.92, 1.0) : h > 0.66 ? vec3(1.0, 0.42, 0.78) : h > 0.5 ? vec3(0.75, 1.0, 0.6) : vec3(1.0, 0.8, 0.52)";
++
++export const ROOM_LOOK = {
++  /** Metres from the eye the rooms fade over into today's flat panes. */
++  near: 28,
++  far: 64,
++  /** How deep the pane lies in the wall (m): homes, shops, and the courtyard's gate and a pulled shutter. */
++  reveal: [0.2, 0.14, 0.26],
++  /** How deep a home's room is (m), give or take a quarter. */
++  depth: 3.4,
++  /** Shares of the lit homes with curtains, with a drawn blind, with somebody standing in them and with a bookcase. */
++  curtains: 0.62,
++  blind: 0.14,
++  somebody: 0.2,
++  books: 0.25,
++  /** The wall's edge round an opening: a line of ink this wide (m), and never under this many pixels. */
++  edge: [0.022, 1.1],
++} as const;
++
++const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
++const L = ROOM_LOOK;
++
++export const ROOMS_GLSL = /* glsl */ `
++#ifdef ROOMS
++/** 0 below e, 1 above, over a pixel's width px: a hard cel edge that does not crawl. */
++float cut(float e, float x, float px) {
++  return clamp((x - e) / px + 0.5, 0.0, 1.0);
++}
++
++/** 1 inside lo..hi. */
++float span(float x, float lo, float hi, float px) {
++  return cut(lo, x, px) * cut(-hi, -x, px);
++}
++
++/** A repeating pattern's value x where one repeat is wide pixels, its mean where it is finer than the picture. */
++float calm(float x, float mean, float wide) {
++  return mix(mean, x, smoothstep(1.5, 4.0, wide));
++}
++
++/** The light's colour k times as bright, deeper rather than greyer: the shade in a room of one light. */
++vec3 dusk(vec3 light, float k) {
++  return light * mix(vec3(1.0), light, 0.55) * k;
++}
++
++/** Somebody seen against the room: head, neck, sloping shoulders and arms; p from the middle between their feet (m). */
++float standing(vec2 p, float px) {
++  float x = abs(p.x);
++  float head = cut(-0.105, -length((p - vec2(0.0, 1.57)) * vec2(1.12, 0.85)), px);
++  float neck = cut(-0.045, -x, px) * span(p.y, 1.3, 1.5, px);
++  // Shoulders at 1.38 m falling away from the neck, the waist in at a metre, the coat out below it.
++  float top = 1.42 - 0.35 * x - 3.0 * max(x - 0.17, 0.0);
++  float half2 = p.y > 1.0 ? 0.15 + 0.2 * (p.y - 1.0) : 0.15 + 0.07 * (1.0 - p.y);
++  float body = cut(-half2, -x, px) * cut(-top, -p.y, px);
++  float arm = cut(-0.035, -abs(x - 0.2 - 0.05 * (1.3 - p.y)), px) * span(p.y, 0.82, 1.32, px);
++  return max(max(head, neck), max(body, arm));
++}
++
++/** The night sky or the day's in a pane: the roofs across the street stand dark against it, slanting glints over both. */
++vec3 paneSky(vec2 at, vec3 out3, float pane, float px, float day) {
++  float roofs = 0.1 + 0.16 * hash(vec2(floor(at.x * 0.45 + out3.x * 2.0), pane)) ;
++  vec3 sky = mix(fogColor * 1.35 + vec3(0.06, 0.066, 0.11), fogColor * 0.95 + vec3(0.08, 0.1, 0.13), day);
++  vec3 street = mix(vec3(0.028, 0.03, 0.05) + fogColor * 0.25, fogColor * 0.42, day);
++  vec3 col = mix(street, sky, step(roofs, out3.y));
++  float slant = fract((at.x + at.y * 0.55) / 1.9 + pane * 3.7);
++  return col * mix(0.5, 1.0, day) * (1.0 + 0.45 * span(slant, 0.2, 0.36, px / 1.9) + 0.3 * span(slant, 0.42, 0.46, px / 1.9));
++}
++
++/** The first of a box's walls the ray from the pane meets: x its distance behind the pane, y 0 back, 1 side, 2 ceiling, 3 floor. */
++vec2 roomHit(vec2 from, vec2 s, vec4 box, float depth) {
++  float side = s.x > 0.0 ? (box.z - from.x) / max(s.x, 1e-4) : (box.x - from.x) / min(s.x, -1e-4);
++  float level = s.y > 0.0 ? (box.w - from.y) / max(s.y, 1e-4) : (box.y - from.y) / min(s.y, -1e-4);
++  float t = min(depth, min(side, level));
++  float which = t >= depth ? 0.0 : side <= level ? 1.0 : s.y > 0.0 ? 2.0 : 3.0;
++  return vec2(t, which);
++}
++
++/** A home's room: from = the pane's point in the cell (m), s = metres across and up per metre in, size = the cell, dist = the eye's. */
++vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, float px, float dist) {
++  float depth = ${f(L.depth)} * (0.75 + 0.5 * hash(vec2(id, 2.0)));
++  vec2 hit = roomHit(from, s, vec4(0.0, 0.0, size), depth);
++  vec2 at = from + s * hit.x;
++  float fine = px * (1.0 + hit.x / dist);
++  // The paint of the walls: the light's own colour, warmer or cooler room by room.
++  float tone = hash(vec2(id, 5.0));
++  vec3 paint = light * (tone > 0.72 ? vec3(0.9, 0.97, 1.0) : tone > 0.45 ? vec3(1.0, 0.9, 0.84) : vec3(1.0, 0.97, 0.92));
++  vec3 col = paint;
++  if (hit.y > 2.5) col = dusk(paint, 0.42);
++  else if (hit.y > 1.5) col = paint * 1.02;
++  else if (hit.y > 0.5) {
++    col = dusk(paint, 0.92);
++    // In one room of four a bookcase along the side wall: pale boards, and backs of three colours, thin and of all heights.
++    float shelf = step(${f(1 - L.books)}, hash(vec2(id, 7.0))) * step(0.9, hit.x) * step(hit.x, 2.5);
++    float deep = fine / max(abs(s.x), 0.15);
++    vec2 cell = vec2(hit.x / 0.075, at.y / 0.36);
++    float h = hash(floor(cell) + id);
++    float book = span(fract(cell.y) * 0.36, 0.03, 0.03 + 0.2 + 0.1 * h, fine) * step(0.12, h);
++    vec3 back = h > 0.72 ? mix(light, vec3(1.0), 0.35) : h > 0.4 ? dusk(light, 0.6) * vec3(1.0, 0.72, 0.7) : dusk(light, 0.5) * vec3(0.72, 0.85, 1.0);
++    vec3 mean = dusk(light, 0.68);
++    col = mix(col, mix(mean, mix(dusk(paint, 0.72), back, book), smoothstep(1.5, 4.0, 0.075 / deep)), shelf * cut(-2.1, -at.y, fine));
++  } else {
++    // The back wall: a door or a wardrobe, a picture, the skirting's darker band.
++    float where = 0.2 + 0.6 * hash(vec2(id, 11.0));
++    float door = span(at.x, size.x * where - 0.45, size.x * where + 0.45, fine) * cut(-2.05, -at.y, fine);
++    col = mix(col, dusk(paint, 0.55), door);
++    float off = size.x * fract(where + 0.45);
++    float picture = span(at.x, off - 0.32, off + 0.32, fine) * span(at.y, 1.35, 1.85, fine);
++    col = mix(col, paint * vec3(0.5, 0.52, 0.66), picture * (1.0 - door));
++    col *= 1.0 - 0.2 * cut(-0.85, -at.y, fine);
++  }
++  // The lamp hangs in the middle of the room: a flex, a shade and the light on the ceiling round it.
++  float lz = depth * 0.45;
++  if (lz < hit.x) {
++    vec2 l = from + s * lz - vec2(size.x * 0.5, size.y - 0.75);
++    float lp = px * (1.0 + lz / dist);
++    col = mix(col, dusk(paint, 0.3), span(l.x, -0.012, 0.012, lp) * cut(0.1, l.y, lp));
++    col = mix(col, vec3(1.0, 0.95, 0.82) * 1.05, cut(-0.24 + 0.55 * l.y, -abs(l.x), lp) * span(l.y, -0.1, 0.12, lp));
++  }
++  // Somebody by the window, dark against the room.
++  float who = step(1.0 - ${f(L.somebody)}, hash(vec2(id, 13.0)));
++  float wz = 0.7 + 0.9 * hash(vec2(id, 17.0));
++  if (who > 0.5 && wz < hit.x) {
++    vec2 w = from + s * wz - vec2(mix(pane.x, pane.z, 0.25 + 0.5 * hash(vec2(id, 19.0))), 0.0);
++    col = mix(col, light * vec3(0.16, 0.11, 0.17), standing(w, px * (1.0 + wz / dist)));
++  }
++  // What hangs behind the pane itself.
++  float hang = hash(vec2(id, 23.0));
++  if (hang < ${f(L.blind)}) {
++    // A drawn blind, lit from behind, and the shadow of who stands at it.
++    float slats = 0.92 + 0.08 * calm(step(0.5, fract(from.y / 0.14)), 0.5, 0.14 / px);
++    vec3 blind = light * slats;
++    blind = mix(blind, dusk(light, 0.55), who * standing(from - vec2(mix(pane.x, pane.z, 0.45), 0.1), px * 3.0));
++    col = mix(col, blind, cut(pane.y + (pane.w - pane.y) * 0.22, from.y, px));
++  } else if (hang < ${f(L.blind + L.curtains)}) {
++    // Curtains drawn to the sides, folds in two tones, gathered at the bottom.
++    vec2 c = from + s * 0.09;
++    float w = pane.z - pane.x;
++    float open = 0.26 + 0.1 * hash(vec2(id, 29.0)) - 0.09 * smoothstep(pane.w, pane.y, c.y);
++    float inside = min(c.x - pane.x, pane.z - c.x);
++    float drape = cut(-w * open, -inside, px);
++    vec3 cloth = tone > 0.6 ? vec3(0.95, 0.74, 0.7) : tone > 0.3 ? vec3(1.0, 0.92, 0.8) : vec3(0.8, 0.84, 0.95);
++    float folds = calm(step(0.45, fract(inside / 0.13)), 0.55, 0.13 / px);
++    col = mix(col, light * cloth * mix(0.8, 1.06, folds), drape);
++  }
++  return col;
++}
++${SHOPS_GLSL}
++/**
++ * The glass of \`facadeGlass\` with a room behind it. wall = the wall's lit colour here, along = the world direction the
++ * wall's first coordinate grows in, v = towards the eye; glow stays that of the pane and goes out on the reveal.
++ */
++vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 along, float dist, float night, inout float glow) {
++  float show = 1.0 - smoothstep(${f(L.near)}, ${f(L.far)}, dist);
++  if (show <= 0.0 || glass.a < 0.5) return glass.rgb;
++  float storey; float bay; float style; float shop; float seed;
++  facadeDecode(meta, storey, bay, style, shop, seed);
++  float ground = storey * 1.25;
++  if (style > 3.5 && style < 4.5) return glass.rgb;
++  bool front = q.y < ground && shop > 0.5;
++  float wide = front && fract(seed * 3.1) <= 0.5 ? bay * 2.0 : bay;
++  float c = floor(q.x / wide);
++  float row = q.y < ground ? 0.0 : floor((q.y - ground) / storey) + 1.0;
++  float high = row < 0.5 ? ground : storey;
++  vec2 size = vec2(wide, high);
++  vec2 at = q - vec2(c * wide, row < 0.5 ? 0.0 : ground + (row - 1.0) * storey);
++  // The hole in the wall, as facadeWindow and the shop fronts cut it.
++  vec4 pane = front ? vec4(0.05 * wide, 0.45, 0.95 * wide, ground - 0.85) : style < 1.5 ? vec4(0.3 * wide, 0.24 * high, 0.7 * wide, 0.8 * high) : style < 2.5 ? vec4(0.1 * wide, 0.25 * high, 0.9 * wide, 0.84 * high) : style < 3.5 ? vec4(0.28 * wide, 0.2 * high, 0.72 * wide, 0.86 * high) : style < 5.5 ? vec4(0.04 * wide, 0.56 * high, 0.96 * wide, 0.8 * high) : vec4(0.2 * wide, 0.3 * high, 0.8 * wide, 0.76 * high);
++  // The dark gate into the courtyard and a pulled shutter lie in the wall as the windows do, with no room behind them.
++  bool gate = !front && row < 0.5 && style < 1.5 && abs(c - 1.0) < 0.5 && hash(vec2(seed, 3.0)) >= 0.35;
++  if (gate) pane = vec4(0.16 * wide, 0.0, 0.84 * wide, 0.8 * ground);
++  bool closed = gate || (front && step(0.8, hash(vec2(c, seed * 7.0))) * night > 0.5);
++  float facing = max(dot(v, n), 0.05);
++  vec2 s = vec2(-dot(v, along), -v.y) / facing;
++  // A pixel on the wall in metres, wider at a slant.
++  float px = max(dist * 0.0014 / mix(1.0, facing, 0.7), 0.0015);
++  float deep = closed ? ${f(L.reveal[2])} : front ? ${f(L.reveal[1])} : ${f(L.reveal[0])};
++  float r = hash(vec2(c, row) + seed * 137.0);
++  float lit = closed ? 0.0 : front ? 0.5 + 0.5 * night : glow > 0.5 ? 1.0 : 0.0;
++  vec3 light = ${HOME_LIGHT};
++  if (front) {
++    float h = hash(vec2(c, seed * 53.0));
++    light = ${SHOP_LIGHT};
++  }
++  vec2 in2 = at + s * deep;
++  float open = min(min(in2.x - pane.x, pane.z - in2.x), min(in2.y - pane.y, pane.w - in2.y));
++  // The reveal: the lintel's underside in shadow, one jamb darker than the other, the sill catching the light.
++  float tx = s.x > 0.0 ? (pane.z - at.x) / max(s.x, 1e-4) : (pane.x - at.x) / min(s.x, -1e-4);
++  float ty = s.y > 0.0 ? (pane.w - at.y) / max(s.y, 1e-4) : (pane.y - at.y) / min(s.y, -1e-4);
++  float tone = ty < tx ? (s.y > 0.0 ? 0.18 : 0.75) : (s.x > 0.0 ? 0.4 : 0.22);
++  vec3 col = wall * tone + light * lit * night * (ty < tx && s.y > 0.0 ? 0.2 : 0.12) * smoothstep(0.0, deep, min(tx, ty));
++  float self = 0.0;
++  if (open > -px) {
++    float day = 1.0 - night;
++    vec3 seen = glass.rgb * (1.0 - 0.5 * cut(pane.w - 0.24, in2.y, px));
++    float frame = 0.0;
++    if (!closed) {
++      float id = floor(seed * 256.0) + c * 17.0 + row * 61.0;
++      // The pane's frame: the border, the mullion and the transom, lit along their upper edges.
++      float mid = front ? 0.5 * wide : (pane.x + pane.z) * 0.5;
++      float bar = front ? pane.w - 0.55 : 0.66 * high;
++      frame = cut(-0.055, -open, px);
++      if (style < 3.5 || front) frame = max(frame, span(in2.x, mid - 0.03, mid + 0.03, px));
++      if (style < 1.5 || front) frame = max(frame, span(in2.y, bar - 0.03, bar + 0.03, px));
++      vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day);
++      float sheen = pow(1.0 - facing, 3.0);
++      vec3 room = front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
++      // Unlit: the room as a dim blue shape behind the sky's reflection.
++      vec3 dim = (dot(room, vec3(0.3, 0.5, 0.2)) * vec3(0.1, 0.105, 0.15) + room * 0.02) * mix(0.35, 1.5, day);
++      vec3 unlit = mix(dim, mirror, 0.5 + 0.4 * sheen);
++      // The lintel's shadow on the pane.
++      unlit *= 1.0 - 0.45 * cut(pane.w - 0.16, in2.y, px);
++      vec3 bright = room * (1.0 - 0.15 * sheen) + mirror * (0.12 + 0.3 * sheen);
++      seen = mix(unlit, bright, front ? lit * lit : lit);
++      seen = mix(seen, mix(vec3(0.03, 0.035, 0.045), wall * 0.32, 0.6 * day), frame);
++    }
++    float inside = cut(0.0, open, px);
++    col = mix(col, seen, inside);
++    self = inside * (1.0 - frame);
++  }
++  // The edge of the wall round the opening, drawn as the ink draws a corner.
++  float brink = min(min(at.x - pane.x, pane.z - at.x), min(gate ? 1.0 : at.y - pane.y, pane.w - at.y));
++  float ink = cut(-max(${f(L.edge[0])}, ${f(L.edge[1])} * px), -brink, px);
++  col = mix(col, wall * 0.1 + vec3(0.008, 0.008, 0.014), 0.85 * ink);
++  glow *= mix(1.0, self * (1.0 - ink), show);
++  return mix(glass.rgb, col, show);
++}
++#endif
++`;
++
++/** The material's own lines, between `facadeGlass` and the glass laid over the wall. */
++export const ROOMS_MAIN_GLSL = /* glsl */ `#ifdef ROOMS
++  // Rooms behind the panes (ADR-0143): the way uv.x grows, read off the picture, whichever end the wall starts at.
++  vec3 wallward = cross(vec3(0.0, 1.0, 0.0), n);
++  wallward *= sign(dot(wallward, dFdx(vWorldPos)) * dFdx(vUV.x) + dot(wallward, dFdy(vWorldPos)) * dFdy(vUV.x) + 1e-12);
++  glass.rgb = facadeRoom(glass, color, vUV, vUV2, n, v, wallward, dist, night, facadeGlow);
++#endif
++`;
+diff --git a/packages/engine/src/npr/toon-shader.ts b/packages/engine/src/npr/toon-shader.ts
+index a5e5aa38..fc2e1021 100644
+--- a/packages/engine/src/npr/toon-shader.ts
++++ b/packages/engine/src/npr/toon-shader.ts
+@@ -1,6 +1,8 @@
+ import { KIT_DETAIL_GLSL } from "./detail-kit";
+ import { DETAIL_GLSL } from "./detail-layers";
+ import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
++import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
++import { INK_MARK_GLSL } from "./painted-ink";
+ import { LAMP_STREAK_GLSL } from "./lamp-streaks";
+ import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
+ import { WET_REFLECTION_GLSL } from "./wet-reflection";
+@@ -186,7 +188,7 @@ float gridLine(float x, float period, float w) {
+   float d = abs(fract(x / period + 0.5) - 0.5) * period;
+   return 1.0 - step(w, d);
+ }
+-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${FACADE_GLSL}${GROUND_GLSL}
++${DETAIL_GLSL}${KIT_DETAIL_GLSL}${FACADE_GLSL}${ROOMS_GLSL}${GROUND_GLSL}
+ ${WATER_GLSL}${WET_REFLECTION_GLSL}
+ #ifdef WATER_MASK
+ ${SETT_JOINT_GLSL}
+@@ -484,7 +486,7 @@ void main(void) {
+   float night = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+   float facadeGlow;
+   vec4 glass = facadeGlass(vUV, vUV2, n, v, dist, night, facadeGlow);
+-  color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
++${ROOMS_MAIN_GLSL}  color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
+   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
+ #endif
+   float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
+@@ -501,39 +503,8 @@ void main(void) {
+   color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
+ #if defined(ALPHABLEND) && defined(TEXTURE)
+   gl_FragColor = vec4(color, texel.a);
+-#else
++${INK_MARK_GLSL}#else
+   gl_FragColor = vec4(color, 1.0);
+ #endif
+ }
+ `;
+-
+-/** Depth-only pass from the moon's orthographic camera. Same skinning path as the toon shader. */
+-export const SHADOW_DEPTH_VERTEX = /* glsl */ `
+-precision highp float;
+-attribute vec3 position;
+-#include<instancesDeclaration>
+-#include<bonesDeclaration>
+-#include<morphTargetsVertexGlobalDeclaration>
+-#include<morphTargetsVertexDeclaration>[0..maxSimultaneousMorphTargets]
+-uniform mat4 viewProjection;
+-varying float vDepth;
+-
+-void main(void) {
+-  vec3 positionUpdated = position;
+-#include<morphTargetsVertexGlobal>
+-#include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
+-#include<instancesVertex>
+-#include<bonesVertex>
+-  gl_Position = viewProjection * finalWorld * vec4(positionUpdated, 1.0);
+-  vDepth = gl_Position.z / gl_Position.w * 0.5 + 0.5;
+-}
+-`;
+-
+-export const SHADOW_DEPTH_FRAGMENT = /* glsl */ `
+-precision highp float;
+-varying float vDepth;
+-
+-void main(void) {
+-  gl_FragColor = vec4(vDepth, 0.0, 0.0, 1.0);
+-}
+-`;
+diff --git a/packages/engine/src/npr/toon-shops.ts b/packages/engine/src/npr/toon-shops.ts
+new file mode 100644
+index 00000000..f683ffdf
+--- /dev/null
++++ b/packages/engine/src/npr/toon-shops.ts
+@@ -0,0 +1,241 @@
++/**
++ * The rooms behind the shop fronts (ADR-0143, `?look=okna`), a part of `ROOMS_GLSL`: six kinds of place, one to a
++ * building by its seed, each of flat cels in the front's one light. A clinic's cabinets, a bar's bottles, clothes on
++ * rails, a hall of machines, an office and a shop with goods up to the ceiling.
++ */
++
++export const SHOP_LOOK = {
++  /** How deep the rooms are (m). */
++  depth: 4.6,
++  /** Share of the fronts with somebody in them. */
++  somebody: 0.33,
++  /** `shopKind`: the seed's bin through a line and two remainders, chosen so the story's fronts by the clinic come out right. */
++  roll: [3, 64, 101],
++} as const;
++
++/** The kinds in `shopKind`'s order. */
++export const SHOP_KINDS = ["clinic", "bar", "clothes", "machines", "office", "goods"] as const;
++export type ShopKind = (typeof SHOP_KINDS)[number];
++
++const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
++const L = SHOP_LOOK;
++
++export const SHOPS_GLSL = /* glsl */ `
++/** Which of the ${SHOP_KINDS.length} kinds of place a building's fronts are, from its seed's bin 0..255: whole numbers, the same on every card. */
++float shopKind(float bin) {
++  return mod(mod(bin * ${f(L.roll[0])} + ${f(L.roll[1])}, ${f(L.roll[2])}), ${f(SHOP_KINDS.length)});
++}
++
++/** What is printed on a poster or a screen, 1 on the motif; p from its middle, some 0.74 m across and 0.84 m high. */
++float printed(vec2 p, float which, float px) {
++  if (which < 1.0) {
++    // A price list: its heading and lines of writing.
++    float line = floor((p.y + 0.36) / 0.1);
++    return max(span(p.y, 0.16, 0.3, px) * cut(-0.26, -abs(p.x), px), calm(span(fract((p.y + 0.36) / 0.1), 0.2, 0.62, px / 0.1), 0.42, 0.1 / px) * step(p.y, 0.06) * span(p.x, -0.26, 0.26 - 0.24 * hash(vec2(line, which)), px));
++  }
++  if (which < 2.0) {
++    // A carp: a long body bent a little, and its tail.
++    vec2 q = vec2(p.x + 0.35 * p.y * p.y, p.y);
++    return max(cut(-1.0, -length(q / vec2(0.12, 0.26)), px / 0.12), cut(0.0, min(-q.y - 0.2, 0.18 - abs(q.x) + 0.4 * (-q.y - 0.36)), px) * step(-0.38, q.y));
++  }
++  if (which < 3.0) {
++    // A large character in four strokes.
++    float strokes = max(span(p.y, 0.16, 0.24, px) * cut(-0.24, -abs(p.x), px), span(p.x, -0.04, 0.04, px) * cut(-0.34, -abs(p.y), px));
++    return max(strokes, cut(-0.045, -abs(abs(p.x) - 0.1 + 0.55 * (p.y + 0.02)), px) * span(p.y, -0.32, 0.02, px));
++  }
++  if (which < 4.0) return cut(0.5, fract((p.x + p.y) / 0.3), px / 0.3) * cut(-0.34, -max(abs(p.x), abs(p.y)), px);
++  if (which < 5.0) return max(cut(-0.13, -length(p - vec2(0.0, 0.1)), px), cut(-0.3 - 0.5 * p.y, -abs(p.x), px) * cut(0.08, -p.y, px) * step(-0.4, p.y));
++  // Mountains over a line of water.
++  return max(cut(0.0, 0.2 - p.y - 1.1 * abs(p.x + 0.08), px) * cut(-0.12, p.y, px), span(p.y, -0.26, -0.2, px) * cut(-0.28, -abs(p.x), px));
++}
++
++/** Goods on boards row metres apart: places wide metres each, their sizes and tones by a roll. a = how much of the place is filled. */
++vec4 stacked(vec2 q, vec2 px, float wide, float row, float id, vec3 light) {
++  vec2 cell = vec2(q.x / wide, q.y / row);
++  float h = hash(floor(cell) + id * 7.0);
++  float body = span(fract(cell.x), 0.1, 0.9, px.x / wide) * span(fract(cell.y) * row, 0.0, row * (0.4 + 0.45 * h), px.y) * step(0.14, h);
++  vec3 tone = h > 0.76 ? mix(light, vec3(1.0), 0.5) : h > 0.45 ? dusk(light, 0.66) : dusk(light, 0.42);
++  // Finer than the picture the goods run together into their mean.
++  float seen = smoothstep(1.5, 4.0, wide / px.x);
++  return vec4(mix(dusk(light, 0.72), tone, seen), mix(0.55, body, seen));
++}
++
++/** A wall of the room, the back one or a side: q = metres along it and up, px = a pixel's width along it and up. */
++vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool side) {
++  vec3 pale = mix(light, vec3(1.0), 0.55) * 1.04;
++  float board = 0.0;
++  vec4 goods = vec4(0.0);
++  if (kind < 0.5) {
++    // The clinic: white cabinets over a counter's height of boxes, a cross between them.
++    float cabinet = span(q.y, 1.95, 2.75, px.y);
++    float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.6 / px.x);
++    col = mix(col, mix(pale, dusk(light, 0.7), door), cabinet);
++    goods = stacked(q - vec2(0.0, 1.12), px, 0.17, 0.4, id, light);
++    goods.a *= span(q.y, 1.12, 1.9, px.y);
++    board = span(q.y, 1.06, 1.12, px.y) + span(q.y, 1.48, 1.52, px.y);
++    vec2 c = vec2((fract(q.x / 2.9 + 0.3) - 0.5) * 2.9, q.y - 1.62);
++    float sheet = cut(-0.42, -max(abs(c.x), abs(c.y)), px.x);
++    float cross2 = max(cut(-0.28, -abs(c.x), px.x) * cut(-0.1, -abs(c.y), px.y), cut(-0.1, -abs(c.x), px.x) * cut(-0.28, -abs(c.y), px.y));
++    goods.a *= 1.0 - sheet;
++    board *= 1.0 - sheet;
++    col = mix(col, mix(pale, dusk(light, 0.45), cross2), sheet);
++  } else if (kind < 1.5) {
++    // The bar: bottles on lit shelves behind it, pictures on the walls beside it.
++    float shelves = side ? 0.0 : span(q.y, 1.15, 2.55, px.y);
++    vec2 cell = vec2(q.x / 0.15, (q.y - 1.15) / 0.46);
++    float h = hash(floor(cell) + id * 3.0);
++    float x = abs(fract(cell.x) - 0.5) * 0.15;
++    float y = fract(cell.y) * 0.46;
++    float bottle = max(cut(-0.05, -x, px.x) * cut(-0.2 - 0.05 * h, -y, px.y), cut(-0.018, -x, px.x) * cut(-0.3 - 0.06 * h, -y, px.y)) * step(0.1, h);
++    vec3 glassy = h > 0.7 ? dusk(light, 0.32) : h > 0.4 ? dusk(light, 0.62) * vec3(1.0, 0.7, 0.62) : pale;
++    float seen = smoothstep(1.5, 4.0, 0.15 / px.x);
++    goods = vec4(mix(dusk(light, 0.78), glassy, seen), mix(0.5, bottle, seen) * shelves);
++    col = mix(col, light * 1.06, shelves);
++    board = span(y, 0.0, 0.035, px.y) * shelves;
++  } else if (kind < 2.5) {
++    // Clothes: garments on a rail, shoulders narrower than the hem, folded ones on the board over it.
++    vec2 cell = vec2(q.x / 0.3, 0.0);
++    float h = hash(vec2(floor(cell.x), id));
++    float x = abs(fract(cell.x) - 0.5) * 0.3;
++    float drop = 1.72 - q.y;
++    float garment = cut(-0.07 - 0.07 * min(drop * 3.0, 1.0), -x, px.x) * cut(0.0, drop, px.y) * cut(-0.7 - 0.45 * h, -drop, px.y) * step(0.12, h);
++    vec3 cloth = h > 0.75 ? pale : h > 0.5 ? dusk(light, 0.7) * vec3(1.0, 0.66, 0.78) : h > 0.3 ? dusk(light, 0.6) * vec3(0.7, 0.82, 1.0) : dusk(light, 0.36);
++    float seen = smoothstep(1.5, 4.0, 0.3 / px.x);
++    goods = vec4(mix(dusk(light, 0.7), cloth, seen), mix(0.6 * span(q.y, 0.75, 1.72, px.y), garment, seen));
++    vec4 folded = stacked(q - vec2(0.0, 2.05), px, 0.42, 0.2, id + 5.0, light);
++    folded.a *= span(q.y, 2.05, 2.62, px.y);
++    if (folded.a > goods.a) goods = folded;
++    board = span(q.y, 1.72, 1.755, px.y) + span(q.y, 2.0, 2.05, px.y);
++  } else if (kind < 3.5) {
++    // The machines, shoulder to shoulder: a dark body, a lit screen with its motif, a strip of light over it.
++    float n = floor(q.x / 0.64);
++    float h = hash(vec2(n, id));
++    float x = (fract(q.x / 0.64) - 0.5) * 0.64;
++    float body = cut(-0.29, -abs(x), px.x) * cut(-1.95, -q.y, px.y);
++    vec3 glow = h > 0.66 ? pale : h > 0.33 ? light * vec3(1.05, 0.78, 1.0) : light * vec3(0.8, 1.05, 1.1);
++    float screen = cut(-0.23, -abs(x), px.x) * span(q.y, 0.98, 1.68, px.y);
++    vec3 face = mix(glow * 1.05, dusk(light, 0.4), printed(vec2(x, q.y - 1.33) * 1.25, 1.0 + floor(h * 5.0), px.x * 1.25));
++    vec3 machine = mix(dusk(light, 0.42), face, screen);
++    machine = mix(machine, pale, max(cut(-0.25, -abs(x), px.x) * span(q.y, 1.76, 1.88, px.y), cut(-0.2, -abs(x), px.x) * span(q.y, 0.8, 0.88, px.y)));
++    float seen = smoothstep(1.5, 4.0, 0.64 / px.x);
++    col = mix(col, mix(dusk(light, 0.75), machine, seen), max(body, (1.0 - seen) * cut(-1.95, -q.y, px.y)));
++  } else if (kind < 4.5) {
++    // The office: binders on a low cupboard, a board with papers, a clock.
++    goods = stacked(q - vec2(0.0, 0.95), px, 0.1, 0.42, id, light);
++    goods.a *= span(q.y, 0.95, 1.33, px.y) * step(0.3, hash(vec2(floor(q.x / 1.2), id)));
++    board = span(q.y, 0.9, 0.95, px.y);
++    col = mix(col, dusk(light, 0.74), cut(-0.9, -q.y, px.y));
++    vec2 c = vec2((fract(q.x / 2.3) - 0.5) * 2.3, q.y - 1.95);
++    float wide = cut(-0.75, -abs(c.x), px.x) * cut(-0.42, -abs(c.y), px.y);
++    vec2 note = vec2(c.x / 0.36, c.y / 0.3);
++    float paper = span(fract(note.x), 0.14, 0.86, px.x / 0.36) * span(fract(note.y), 0.16, 0.86, px.y / 0.3) * step(0.42, hash(floor(note) + id));
++    col = mix(col, mix(dusk(light, 0.72), pale, calm(paper, 0.3, 0.36 / px.x)), wide);
++    col = mix(col, pale, cut(-0.17, -length(c - vec2(1.0, 0.45)), px.x));
++  } else {
++    // The shop: goods up to the ceiling.
++    float shelved = span(q.y, 0.3, 2.94, px.y);
++    goods = stacked(q - vec2(0.0, 0.3), px, 0.24, 0.44, id, light);
++    goods.a *= shelved;
++    board = span(fract((q.y - 0.3) / 0.44) * 0.44, 0.4, 0.44, px.y) * shelved;
++  }
++  col = mix(col, goods.rgb, goods.a);
++  col = mix(col, dusk(light, 0.5), min(board, 1.0));
++  // Posters where a wall is free: beside the bar and over the machines.
++  float place = floor(q.x / 1.9);
++  float roll = hash(vec2(place, id + 53.0));
++  if (kind > 2.5 && kind < 3.5 || kind > 0.5 && kind < 1.5 && side) {
++    vec2 p = vec2((fract(q.x / 1.9) - 0.5) * 1.9, q.y - (kind < 1.5 ? 1.75 : 2.5));
++    float sheet = cut(-0.37, -abs(p.x), px.x) * cut(-0.42, -abs(p.y), px.y) * step(0.35, roll);
++    bool dark = fract(roll * 13.0) > 0.5;
++    col = mix(col, mix(dark ? dusk(light, 0.5) : pale, dark ? pale : dusk(light, 0.55), printed(p, floor(fract(roll * 29.0) * 6.0), px.x)), sheet);
++  }
++  return col;
++}
++
++/**
++ * Somebody in a shop, in one of three ways: upright, bent over a counter, or sitting with only head and back over it.
++ * x = how much of the pixel is theirs, y = how much of that is hair.
++ */
++vec2 shopper(vec2 p, float pose, float px) {
++  if (pose < 1.0) return vec2(standing(p, px), cut(1.5, p.y, px));
++  if (pose < 2.0) {
++    vec2 q = vec2(p.x - 0.42 * max(p.y - 0.95, 0.0), p.y + 0.14 * max(p.y - 0.95, 0.0));
++    float arm = cut(-0.04, -abs(p.y - 1.08 - 0.25 * (p.x - 0.1)), px) * span(p.x, 0.05, 0.5, px);
++    return vec2(max(standing(q, px), arm), cut(1.52, q.y, px));
++  }
++  vec2 q = vec2(p.x, p.y + 0.42);
++  float back2 = cut(-0.23, -abs(p.x), px) * span(p.y, 0.35, 0.82, px);
++  return vec2(max(standing(q, px), back2), cut(1.45, q.y, px));
++}
++
++/** A shop's room in its light's colour: from, s, size, px and dist as a home's, kind = \`shopKind\`. */
++vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, float kind, float px, float dist) {
++  vec2 hit = roomHit(from, s, vec4(0.0, 0.0, size), ${f(L.depth)});
++  vec2 at = from + s * hit.x;
++  float fine = px * (1.0 + hit.x / dist);
++  // Along a side wall and on the ceiling a pixel is as much deeper as the look is steeper.
++  vec2 deep = fine / max(abs(s), vec2(0.12));
++  vec3 pale = mix(light, vec3(1.0), 0.6) * 1.08;
++  vec3 col = light;
++  if (hit.y > 2.5) col = dusk(light, 0.62 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.6 / deep.y));
++  else if (hit.y > 1.5) {
++    // Rows of tubes going back; the office has square panels.
++    float across = kind > 3.5 && kind < 4.5 ? 0.3 : 0.09;
++    float along = kind > 3.5 && kind < 4.5 ? 0.45 : 0.12;
++    float tube = cut(-across, -abs(fract(at.x / 1.5) - 0.5) * 1.5, fine) * calm(step(along, fract(hit.x / 1.2)), 1.0 - along, 1.2 / deep.y);
++    col = mix(light * 0.92, pale, tube);
++  } else {
++    bool side = hit.y > 0.5;
++    col = shopWall(light * 1.04, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : fine, fine), id, kind, side);
++    if (side) col = col * mix(vec3(1.0), light, 0.3) * 0.9;
++  }
++  float lz = 1.5;
++  if (kind > 0.5 && kind < 1.5 && lz < hit.x) {
++    // Round lamps in a row over the bar: true spheres, how near the ray goes by their middles.
++    float n = floor((from.x + s.x * lz) / 1.15);
++    float y = size.y - 1.35;
++    vec3 ray = normalize(vec3(s, 1.0));
++    vec3 to = vec3((n + 0.5) * 1.15 - from.x, y - from.y, lz);
++    float lp = px * (1.0 + lz / dist);
++    vec2 l = from + s * lz - vec2((n + 0.5) * 1.15, y);
++    col = mix(col, dusk(light, 0.45), span(l.x, -0.012, 0.012, lp) * cut(0.1, l.y, lp));
++    col = mix(col, pale, cut(-0.16, -length(to - ray * dot(to, ray)), lp));
++  }
++  // The counter across the room, somebody at it, and the goods set out behind the pane.
++  float cz = 2.3;
++  if (cz < hit.x) {
++    vec2 c = from + s * cz;
++    float cp = px * (1.0 + cz / dist);
++    if (hash(vec2(id, 3.0)) > ${f(1 - L.somebody)}) {
++      vec2 who = shopper(c - vec2(size.x * (0.2 + 0.6 * hash(vec2(id, 4.0))), 0.12), floor(hash(vec2(id, 8.0)) * 3.0), cp);
++      vec3 coat = hash(vec2(id, 9.0)) > 0.5 ? dusk(light, 0.5) * vec3(1.0, 0.7, 0.75) : dusk(light, 0.26);
++      col = mix(col, mix(coat, dusk(light, 0.14), who.y), who.x);
++    }
++    if (kind < 1.5 || kind > 3.5) {
++      float counter = span(c.x, size.x * 0.12, size.x * 0.75, cp) * cut(-1.02, -c.y, cp);
++      col = mix(col, mix(dusk(light, 0.45), light * 0.8, cut(0.94, c.y, cp)), counter);
++      // The office's screens on the desk.
++      float screen = cut(-0.27, -abs(fract(c.x / 1.1) - 0.5) * 1.1, cp) * span(c.y, 1.08, 1.42, cp) * span(c.x, size.x * 0.12, size.x * 0.75, cp) * step(3.5, kind) * step(kind, 4.5);
++      col = mix(col, dusk(light, 0.3), screen);
++    }
++  }
++  float dz = 0.42;
++  if (dz < hit.x) {
++    vec2 d = from + s * dz;
++    float dp = px * (1.0 + dz / dist);
++    if (kind > 1.5 && kind < 2.5) {
++      // A dummy in the window, pale, with the coat it shows.
++      vec2 p = d - vec2(size.x * (0.22 + 0.56 * hash(vec2(id, 43.0))), 0.42);
++      float dummy = standing(p, dp);
++      col = mix(col, mix(dusk(light, 0.4) * vec3(1.0, 0.75, 0.85), pale, max(cut(1.42, p.y, dp), cut(-0.75, -p.y, dp))), dummy);
++    } else {
++      float good = floor(d.x / 0.34);
++      float h = hash(vec2(good, id + 41.0));
++      float tall = 0.12 + 0.3 * h;
++      float shape = span(fract(d.x / 0.34), 0.14, 0.86 - 0.3 * step(0.6, h) * cut(pane.y + tall * 0.6, d.y, dp), dp / 0.34);
++      float few = kind > 4.5 ? 0.45 : 0.8;
++      col = mix(col, h > 0.85 ? light * 0.8 : dusk(light, 0.42), shape * cut(-pane.y - tall, -d.y, dp) * step(few, h));
++    }
++  }
++  return col;
++}`;
+diff --git a/packages/engine/src/renderer/atmosphere.ts b/packages/engine/src/renderer/atmosphere.ts
+index 48a74cd8..5a5e390c 100644
+--- a/packages/engine/src/renderer/atmosphere.ts
++++ b/packages/engine/src/renderer/atmosphere.ts
+@@ -199,6 +199,8 @@ interface Flicker {
+ export const SKY_DIAMETER = 600;
+ 
+ const NIGHT_ZENITH = "#03060b";
++/** The city's glow over the horizon. */
++export const CITY_GLOW = "#2c2a33";
+ export const DAY_ZENITH = "#5d6b7c";
+ const NIGHT_CLOUDS = "#3a3442";
+ const DAY_CLOUDS = "#a3a9b4";
+@@ -378,7 +380,7 @@ export class Atmosphere {
+     });
+     m.setColor3("zenith", Color3.FromHexString(NIGHT_ZENITH));
+     m.setColor3("horizon", Color3.FromHexString(rig.fogColor));
+-    m.setColor3("cityGlow", Color3.FromHexString("#2c2a33"));
++    m.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));
+     m.setColor3("cloudLit", Color3.FromHexString(NIGHT_CLOUDS));
+     m.setFloat("flash", 0);
+     const [lo, hi] = cloudBanks(this.cloud);
+diff --git a/packages/engine/src/renderer/babylon-renderer.ts b/packages/engine/src/renderer/babylon-renderer.ts
+index be4302db..0dec9e54 100644
+--- a/packages/engine/src/renderer/babylon-renderer.ts
++++ b/packages/engine/src/renderer/babylon-renderer.ts
+@@ -89,6 +89,8 @@ export interface RendererOptions {
+    * plaster, brick, asphalt and roofs. Without it the surfaces keep their palette and patterns alone.
+    */
+   readonly detailTextures?: string | null;
++  /** The trial look of the city (ADR-0143, `?look=`); without it today's. */
++  readonly look?: ToonMaterials["cityLook"];
+ }
+ 
+ /** The effects over the whole frame the game sets (ADR-0030): hits, quickhacks, heat, the scanner; the fog for the map preview. */
+@@ -208,8 +210,8 @@ export class BabylonRenderer implements RenderPort {
+     options: RendererOptions = {},
+   ) {
+     const { scene } = stage;
+-    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null);
+     const tier = qualityTier(stage.options.quality);
++    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt);
+     const high = tier.shadowMap > 1024;
+     // Before any material: the wet presets compile with the probe in them.
+     const fixed = () => [this.atmosphere.skyMesh, this.signage.mesh, ...this.farCity.meshes];
+@@ -250,7 +252,7 @@ export class BabylonRenderer implements RenderPort {
+     const eye = this.rig.camera.position;
+     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
+     // Line art must be attached before the grading pipeline so the ink gets graded too.
+-    this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null }) : null;
++    this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: this.materials.cityLook.ink ? () => this.materials.currentRig : null }) : null;
+     if (this.lineArt) this.lineArt.geometryBuffer.renderTransparentMeshes = false;
+     this.speedLines = new SpeedLines(scene, this.rig.camera);
+     this.atmosphere = new Atmosphere(scene, NIGHT_RIG);
+diff --git a/packages/engine/src/renderer/mapcity/map-look.ts b/packages/engine/src/renderer/mapcity/map-look.ts
+index 5802b40c..23bd515e 100644
+--- a/packages/engine/src/renderer/mapcity/map-look.ts
++++ b/packages/engine/src/renderer/mapcity/map-look.ts
+@@ -32,7 +32,7 @@ export class MapLook {
+   constructor(private readonly deps: MapLookDeps) {
+     this.signs = new MapSignMaterial(deps.scene, deps.signAtlas, deps.quality === "low" ? 512 : 1024);
+     this.water = new MapWaterMaterial(deps.scene);
+-    this.skyline = new MapSkyline(deps.scene, deps.quality !== "low", skylineLayoutFor(deps.quality));
++    this.skyline = new MapSkyline(deps.scene, deps.quality !== "low", skylineLayoutFor(deps.quality), deps.materials.cityLook.towers);
+   }
+ 
+   /** The water's ripples and the signs' hum, after the look of a new lighting rig. */
+diff --git a/packages/engine/src/renderer/mapcity/skyline-shader.ts b/packages/engine/src/renderer/mapcity/skyline-shader.ts
+new file mode 100644
+index 00000000..bc22e945
+--- /dev/null
++++ b/packages/engine/src/renderer/mapcity/skyline-shader.ts
+@@ -0,0 +1,176 @@
++import { BODY_GLOW } from "./skyline-bodies";
++import { TRAFFIC, TRAFFIC_GLSL } from "./skyline-life";
++
++/** The define of the towers of the trial look (ADR-0143, `?look=wieze`); without it the program is today's. */
++export const MOONLIT = "MOONLIT";
++
++export const MOONLIT_LOOK = {
++  /** The body's colour over the silhouette's on the moon's side and in the shadow, at night and by day. */
++  side: { night: [1.6, 0.55], day: [1.3, 0.85] },
++  /** The mist takes the feet: whole at `solid` metres over the ground, gone at `clear` plus a share of the height; only `near` of it up to `from` metres off, all of it from `to`. */
++  mist: { solid: 4, clear: 36, share: 0.07, near: 0.5, from: 350, to: 1000 },
++  /** A thin veil over a whole tower far off, so it stands behind the roofs of the street: its share, and where it is whole (m). */
++  veil: { share: 0.2, from: 150, to: 700 },
++  /** A window's cell (m). */
++  cell: [4.5, 4],
++  /** From here on whole floors shine in place of windows, which would alias (m). */
++  far: [700, 1100],
++  /** The day's bands of glass: floors in one, how much darker, and where they are gone (m). */
++  glass: { floors: 6, dark: 0.12, gone: [500, 1300] },
++} as const;
++
++const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
++
++/** The vertex stage's part: the tower's height, and how steeply the eye looks up at the vertex. */
++export const MOONLIT_VERTEX = /* glsl */ `
++#ifdef MOONLIT
++varying float vTop;
++varying float vRise;
++void moonlit(vec3 p, float h) {
++  vTop = h;
++  vRise = (p.y - eye.y) / max(length(p - eye), 1.0);
++}
++#endif
++`;
++
++const MOONLIT_GLSL = /* glsl */ `
++#ifdef MOONLIT
++varying float vTop;
++varying float vRise;
++uniform vec3 moonDir;
++uniform vec3 moonColor;
++uniform vec3 cityGlow;
++
++float softNoise(vec2 p) {
++  vec2 i = floor(p);
++  vec2 f = fract(p);
++  f = f * f * (3.0 - 2.0 * f);
++  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
++}
++
++/** 1 on a wall the moon shines on, 0 on one turned from it, by the wall alone: the same wherever the eye stands. */
++float moonSide(vec3 n) {
++  return n.y > 0.5 ? 1.0 : smoothstep(-0.03, 0.03, dot(n.xz, normalize(moonDir.xz)));
++}
++
++/** How much of the mist lies over a point y metres up a tower h metres tall. */
++float mistOver(float y, float h) {
++  return 1.0 - smoothstep(${f(MOONLIT_LOOK.mist.solid)}, ${f(MOONLIT_LOOK.mist.clear)} + ${f(MOONLIT_LOOK.mist.share)} * h, y);
++}
++
++/**
++ * The lights of a wall in one grid of cells (m): whole floors in bands, whole blocks of rooms, a few windows on their own.
++ * far 0 windows .. 1 whole floors three cells high, whose light is that of their windows on the whole.
++ */
++vec3 towerWindows(vec2 at, vec2 cell, float seed, float shade, float far) {
++  vec2 g = at / cell;
++  vec2 id = floor(g);
++  vec2 f = fract(g);
++  float inWin = step(0.16, f.x) * step(f.x, 0.84) * step(0.3, f.y) * step(f.y, 0.78);
++  // A band of light every so many floors, some of them broken off part of the way.
++  float every = 9.0 + floor(7.0 * hash(vec2(seed * 31.0, 3.0)));
++  float floorNo = id.y + floor(seed * 40.0);
++  float band = step(mod(floorNo, every), 0.5) * step(0.4, hash(vec2(floor(floorNo / every), floor(id.x / 9.0) + seed * 19.0)));
++  float bandIn = max(step(0.34, f.y) * step(f.y, 0.7) * step(0.05, f.x), step(0.5, far));
++  // Rooms rented by the block: a patch some seven windows across and eleven floors high is lit or dark.
++  float cluster = step(mix(0.7, 0.57, shade), softNoise(id / vec2(6.0, 10.0) + seed * 57.0));
++  float r = hash(id + seed * 137.0);
++  float block = cluster * step(0.3, r);
++  float lone = step(mix(0.992, 0.98, shade), r);
++  float kind = hash(vec2(floor(id.x / 14.0) + seed * 11.0, floor(id.y / 19.0)));
++  vec3 colour = kind > 0.86 ? vec3(0.42, 0.86, 1.0) : kind > 0.76 ? vec3(1.0, 0.46, 0.8) : vec3(1.0, 0.7, 0.4);
++  vec3 near = colour * inWin * max(block, lone) * (0.62 + 0.38 * step(0.5, hash(id.yx + seed * 71.0)));
++  // Far off a floor of lit rooms is one stroke, a floor's width of dark over it.
++  float stroke = step(mod(id.y, 3.0), 0.5) * step(0.2, hash(vec2(floor(id.y / 3.0), floor(id.x / 8.0) + seed * 23.0)));
++  vec3 lit = mix(near, colour * cluster * stroke * 0.65, far);
++  return max(lit, mix(vec3(1.0, 0.78, 0.5), vec3(0.5, 0.85, 1.0), step(0.6, hash(vec2(seed, 9.0)))) * band * bandIn * 0.75);
++}
++#endif
++`;
++
++/** Cel silhouettes: darker up high, a lighter side, lit windows in whole floors, haze from the true distance. */
++export const TOWER_FRAGMENT = /* glsl */ `
++precision highp float;
++varying vec3 vLocal;
++varying vec3 vNormal;
++varying vec4 vColor;
++varying float vSeed;
++varying float vDist;
++uniform vec3 silhouette;
++uniform vec3 fogColor;
++uniform float fogDensity;
++uniform float lit;
++// Night 0 .. day 1: by day the towers take the aerial perspective (their colours paled towards the haze's grey-blue),
++// their windows dark glass with the sky in it instead of warm lit dots.
++uniform float day;
++#define BODY_GLOW ${BODY_GLOW.toFixed(1)}
++${TRAFFIC_GLSL}
++float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
++${MOONLIT_GLSL}
++void main(void) {
++  vec3 n = normalize(vNormal);
++  float seed = fract(vSeed);
++  float grey = dot(vColor.rgb, vec3(0.299, 0.587, 0.114));
++  vec3 body = mix(vColor.rgb, vec3(grey) * vec3(0.92, 0.97, 1.06), 0.8 * day);
++  vec3 col = silhouette * body * (abs(n.x) > 0.5 ? 1.5 : 1.15);
++  if (n.y > 0.5) col *= 0.7;
++#ifdef MOONLIT
++  float moon = moonSide(n);
++  // The two walls of a side are not quite alike: the one turned further to the moon, or from it, by a little.
++  vec3 paint = silhouette * body * (0.9 + 0.2 * abs(n.x));
++  vec3 cold = moonColor * 0.05 * (1.0 - day);
++  col = mix(paint * mix(${f(MOONLIT_LOOK.side.night[1])}, ${f(MOONLIT_LOOK.side.day[1])}, day), paint * mix(${f(MOONLIT_LOOK.side.night[0])}, ${f(MOONLIT_LOOK.side.day[0])}, day) + cold, moon);
++#endif
++  vec3 glow = vec3(0.0);
++  if (vSeed > ${(TRAFFIC - 0.05).toFixed(2)}) {
++    // A skybridge's underside: its glow with pods running along it (ADR-0067 stage 2).
++    col = vColor.rgb * 0.3;
++    glow = lit * mix(vColor.rgb * 0.85, vec3(1.0, 0.95, 0.85) * 1.6, traffic(vColor.a, vSeed - ${TRAFFIC.toFixed(2)}));
++  } else if (vSeed > BODY_GLOW - 0.5) {
++    // A megatower's band of light (ADR-0063): its own colour, dim by day.
++    col = vColor.rgb * 0.3;
++    glow = lit * vColor.rgb * 0.85;
++  } else if (vSeed > -0.5 && vSeed < 1.5 && abs(n.y) < 0.5) {
++#ifdef MOONLIT
++    vec2 at = vec2(abs(n.x) > 0.5 ? vLocal.z : vLocal.x, vLocal.y);
++    vec2 cell = vec2(${MOONLIT_LOOK.cell.map(f).join(", ")});
++    float far = smoothstep(${MOONLIT_LOOK.far.map(f).join(", ")}, vDist);
++    // Pilasters every six windows and a floor's ledge every sixteen give the wall its bones at night.
++    float bones = max(step(fract(at.x / (cell.x * 6.0)), 0.08), step(fract(at.y / (cell.y * 16.0)), 0.05));
++    col *= 1.0 - 0.25 * bones * (1.0 - far) * (1.0 - day);
++    if (day < 1.0) glow = lit * (1.0 - day) * towerWindows(at, cell, seed, 1.0 - moon, far);
++    // By day a calm wall: broad bands of glass several floors high, a shade darker, and none of them far off.
++    float glass = step(fract(at.y / (cell.y * ${f(MOONLIT_LOOK.glass.floors)})), 0.5) * (1.0 - smoothstep(${MOONLIT_LOOK.glass.gone.map(f).join(", ")}, vDist));
++    col *= 1.0 - ${f(MOONLIT_LOOK.glass.dark)} * glass * day;
++#else
++    float u = abs(n.x) > 0.5 ? vLocal.z : vLocal.x;
++    vec2 g = vec2(u / 4.0, vLocal.y / 4.2);
++    vec2 cell = floor(g);
++    vec2 f = fract(g);
++    float inWin = step(0.2, f.x) * step(f.x, 0.8) * step(0.3, f.y) * step(f.y, 0.75);
++    float band = step(0.35, hash(vec2(floor(cell.y / 6.0), seed * 91.0)));
++    float r = hash(cell + seed * 137.0 + n.xz * 17.0);
++    float on = step(0.55, r) * band;
++    vec3 wc = r > 0.95 ? vec3(0.45, 0.9, 1.0) : r > 0.9 ? vec3(1.0, 0.5, 0.82) : vec3(1.0, 0.72, 0.42);
++    // Far off the grid would shimmer: its average glow instead.
++    float detail = 1.0 - smoothstep(900.0, 1800.0, vDist);
++    // Far off: the floors' average glow in one warm colour (single windows would alias into blotches).
++    vec3 avg = vec3(1.0, 0.7, 0.45) * 0.09 * band * (0.6 + 0.4 * step(0.5, fract(vLocal.y / 25.0)));
++    glow = lit * (1.0 - day) * mix(avg, wc * inWin * on, detail);
++    // By day the panes are dark glass with the haze in them, in whole floors as the lit ones at night.
++    col = mix(col, fogColor * 0.7, inWin * band * detail * day * 0.55);
++#endif
++  }
++  float fog = clamp(1.0 - exp(-pow(vDist * fogDensity * 0.045, 2.0)), 0.0, 0.82);
++#ifdef MOONLIT
++  // The feet stand in the mist of the sky behind them, so no tower is cut off at the horizon.
++  vec3 haze = fogColor + cityGlow * pow(1.0 - clamp(vRise, 0.0, 1.0), 6.0);
++  float mist = vSeed < -0.5 ? 0.0 : mistOver(vLocal.y, vTop) * mix(${f(MOONLIT_LOOK.mist.near)}, 1.0, smoothstep(${f(MOONLIT_LOOK.mist.from)}, ${f(MOONLIT_LOOK.mist.to)}, vDist));
++  float veil = max(fog * mix(0.7, 1.0, day), ${f(MOONLIT_LOOK.veil.share)} * smoothstep(${f(MOONLIT_LOOK.veil.from)}, ${f(MOONLIT_LOOK.veil.to)}, vDist));
++  col = mix(mix(col, fogColor * mix(1.0, 1.15, day), veil), haze, mist) + glow * (1.0 - 0.6 * max(fog, veil)) * (1.0 - mist);
++#else
++  col = mix(col, fogColor * 1.15, fog) + glow * (1.0 - 0.6 * fog);
++#endif
++  gl_FragColor = vec4(col, 1.0);
++}
++`;
+diff --git a/packages/engine/src/renderer/mapcity/skyline.ts b/packages/engine/src/renderer/mapcity/skyline.ts
+index dd443a12..aa767cf6 100644
+--- a/packages/engine/src/renderer/mapcity/skyline.ts
++++ b/packages/engine/src/renderer/mapcity/skyline.ts
+@@ -5,13 +5,15 @@ import type { LightingRig } from "../../npr/lighting";
+ import { mixHex } from "../../npr/lighting";
+ import { prng } from "../city-kit-data";
+ import { sinkToMesh } from "../dressing";
++import { CITY_GLOW } from "../atmosphere";
+ import { LIGHTS_FRAGMENT } from "../far-city";
+ import { MeshSink, type Rgba, type Vec } from "../mesh-sink";
+-import { BODY_GLOW, type MegaBody, addBody, bodyScale } from "./skyline-bodies";
+-import { AD_CYCLE_GLSL, CYCLING_AD, TRAFFIC, TRAFFIC_GLSL, bridgeSeed, stampAlong } from "./skyline-life";
++import { type MegaBody, addBody, bodyScale } from "./skyline-bodies";
++import { AD_CYCLE_GLSL, CYCLING_AD, TRAFFIC, bridgeSeed, stampAlong } from "./skyline-life";
+ import { type BridgeSpec, NO_LAYOUT, type SkylineLayout, type TowerSpec, layoutOf } from "./skyline-layout";
+ import { LAYOUT_TABLES } from "./skyline-layout-data";
+ import { SKYLINE_LANDMARKS, type SkylineLandmark } from "./skyline-landmarks";
++import { MOONLIT, MOONLIT_VERTEX, TOWER_FRAGMENT } from "./skyline-shader";
+ 
+ export { SKYLINE_LANDMARKS, type SkylineLandmark } from "./skyline-landmarks";
+ 
+@@ -285,76 +287,21 @@ varying vec3 vNormal;
+ varying vec4 vColor;
+ varying float vSeed;
+ varying float vDist;
+-${IMPOSTOR}
++${IMPOSTOR}${MOONLIT_VERTEX}
+ void main(void) {
+   vLocal = position;
+   vNormal = normal;
+   vColor = color;
+   vSeed = uv2.x;
+   gl_Position = viewProjection * vec4(impostor(position, uv, uv2.y, vDist), 1.0);
++#ifdef MOONLIT
++  moonlit(position, uv2.y);
++#endif
+   // A landmark's silhouette near its real building: behind the near plane, gone (ADR-0082).
+   if (uv2.x < ${(LANDMARK + 0.5).toFixed(1)} && vDist < ${LANDMARK_NEAR.toFixed(1)}) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
+ }
+ `;
+ 
+-/** Cel silhouettes: darker up high, a lighter side, lit windows in whole floors, haze from the true distance. */
+-const TOWER_FRAGMENT = /* glsl */ `
+-precision highp float;
+-varying vec3 vLocal;
+-varying vec3 vNormal;
+-varying vec4 vColor;
+-varying float vSeed;
+-varying float vDist;
+-uniform vec3 silhouette;
+-uniform vec3 fogColor;
+-uniform float fogDensity;
+-uniform float lit;
+-// Night 0 .. day 1: by day the towers take the aerial perspective (their colours paled towards the haze's grey-blue),
+-// their windows dark glass with the sky in it instead of warm lit dots.
+-uniform float day;
+-#define BODY_GLOW ${BODY_GLOW.toFixed(1)}
+-${TRAFFIC_GLSL}
+-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+-void main(void) {
+-  vec3 n = normalize(vNormal);
+-  float seed = fract(vSeed);
+-  float grey = dot(vColor.rgb, vec3(0.299, 0.587, 0.114));
+-  vec3 body = mix(vColor.rgb, vec3(grey) * vec3(0.92, 0.97, 1.06), 0.8 * day);
+-  vec3 col = silhouette * body * (abs(n.x) > 0.5 ? 1.5 : 1.15);
+-  if (n.y > 0.5) col *= 0.7;
+-  vec3 glow = vec3(0.0);
+-  if (vSeed > ${(TRAFFIC - 0.05).toFixed(2)}) {
+-    // A skybridge's underside: its glow with pods running along it (ADR-0067 stage 2).
+-    col = vColor.rgb * 0.3;
+-    glow = lit * mix(vColor.rgb * 0.85, vec3(1.0, 0.95, 0.85) * 1.6, traffic(vColor.a, vSeed - ${TRAFFIC.toFixed(2)}));
+-  } else if (vSeed > BODY_GLOW - 0.5) {
+-    // A megatower's band of light (ADR-0063): its own colour, dim by day.
+-    col = vColor.rgb * 0.3;
+-    glow = lit * vColor.rgb * 0.85;
+-  } else if (vSeed > -0.5 && vSeed < 1.5 && abs(n.y) < 0.5) {
+-    float u = abs(n.x) > 0.5 ? vLocal.z : vLocal.x;
+-    vec2 g = vec2(u / 4.0, vLocal.y / 4.2);
+-    vec2 cell = floor(g);
+-    vec2 f = fract(g);
+-    float inWin = step(0.2, f.x) * step(f.x, 0.8) * step(0.3, f.y) * step(f.y, 0.75);
+-    float band = step(0.35, hash(vec2(floor(cell.y / 6.0), seed * 91.0)));
+-    float r = hash(cell + seed * 137.0 + n.xz * 17.0);
+-    float on = step(0.55, r) * band;
+-    vec3 wc = r > 0.95 ? vec3(0.45, 0.9, 1.0) : r > 0.9 ? vec3(1.0, 0.5, 0.82) : vec3(1.0, 0.72, 0.42);
+-    // Far off the grid would shimmer: its average glow instead.
+-    float detail = 1.0 - smoothstep(900.0, 1800.0, vDist);
+-    // Far off: the floors' average glow in one warm colour (single windows would alias into blotches).
+-    vec3 avg = vec3(1.0, 0.7, 0.45) * 0.09 * band * (0.6 + 0.4 * step(0.5, fract(vLocal.y / 25.0)));
+-    glow = lit * (1.0 - day) * mix(avg, wc * inWin * on, detail);
+-    // By day the panes are dark glass with the haze in them, in whole floors as the lit ones at night.
+-    col = mix(col, fogColor * 0.7, inWin * band * detail * day * 0.55);
+-  }
+-  float fog = clamp(1.0 - exp(-pow(vDist * fogDensity * 0.045, 2.0)), 0.0, 0.82);
+-  col = mix(col, fogColor * 1.15, fog) + glow * (1.0 - 0.6 * fog);
+-  gl_FragColor = vec4(col, 1.0);
+-}
+-`;
+-
+ const LIGHT_VERTEX = /* glsl */ `
+ precision highp float;
+ attribute vec3 position;
+@@ -403,12 +350,16 @@ export class MapSkyline {
+     scene: Scene,
+     withLights: boolean,
+     private readonly layout: SkylineLayout = NO_LAYOUT,
++    /** The towers of the trial look (ADR-0143). */
++    private readonly moonlit = false,
+   ) {
+     const plan = withLandmarks(planSkyline(MEGA_SITES, [], layout), layout);
+     const towers = new ShaderMaterial("map-skyline", scene, { vertexSource: TOWER_VERTEX, fragmentSource: TOWER_FRAGMENT }, {
+       attributes: ["position", "normal", "color", "uv", "uv2"],
+-      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time"],
++      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time", ...(moonlit ? ["moonDir", "moonColor", "cityGlow"] : [])],
++      ...(moonlit ? { defines: [MOONLIT] } : {}),
+     });
++    if (moonlit) towers.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));
+     towers.setFloat("time", 0);
+     this.add(scene, "map-skyline", plan.towers, towers);
+     this.lights = withLights
+@@ -463,6 +414,7 @@ export class MapSkyline {
+     const t = Math.max(0, Math.min(1, daylight));
+     for (const m of this.materials) {
+       m.setFloat("fogDensity", rig.fogDensity);
++      if (this.moonlit) m.setVector3("moonDir", new Vector3(rig.sunDir.x, rig.sunDir.y, rig.sunDir.z)).setColor3("moonColor", Color3.FromHexString(rig.sunColor));
+       m.setColor3("fogColor", Color3.FromHexString(rig.fogColor));
+       m.setColor3("silhouette", Color3.FromHexString(mixHex(NIGHT_SILHOUETTE, DAY_SILHOUETTE, t)));
+       m.setFloat("lit", 1 - 0.7 * t);
+diff --git a/packages/engine/test/city-look-wiring.test.ts b/packages/engine/test/city-look-wiring.test.ts
+new file mode 100644
+index 00000000..9f40f9ee
+--- /dev/null
++++ b/packages/engine/test/city-look-wiring.test.ts
+@@ -0,0 +1,76 @@
++import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
++import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
++import { describe, expect, it } from "vitest";
++import { TODAY_LOOK, shownLook } from "../src/npr/city-look";
++import { NIGHT_RIG } from "../src/npr/lighting";
++import { PAINTED_INK } from "../src/npr/painted-ink";
++import { ROOMS } from "../src/npr/toon-rooms";
++import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
++import { MapLook } from "../src/renderer/mapcity/map-look";
++import { MOONLIT } from "../src/renderer/mapcity/skyline-shader";
++import type { Stage } from "../src/renderer/stage";
++import { nullRenderer } from "./fixtures/null-renderer";
++
++/** How the trial look of the city (ADR-0143, `?look=`) gets from the renderer's options to its programs, without a browser. */
++
++const FULL = { ink: true, rooms: true, towers: true };
++type Quality = NonNullable<Stage["options"]["quality"]>;
++const definesOf = (m: ShaderMaterial): readonly string[] => m.options.defines;
++/** What the renderer made of the look: the defines of each program it draws the city with. */
++const made = (look: RendererOptions["look"], quality: Quality = "medium") => {
++  const r = nullRenderer(look ? { look } : {}, { quality });
++  const { materials, lineArt, stage } = r as unknown as { materials: BabylonRenderer["materials"]; lineArt: { postProcess: { _postProcessDefines?: string | null } } | null; stage: Stage };
++  const of = (preset: Parameters<typeof materials.get>[0]) => definesOf(materials.get(preset));
++  // The map's look as `MapCity` makes it, with the materials of this renderer.
++  const map = new MapLook({ scene: stage.scene, materials, quality });
++  const skyline = stage.scene.getMaterialByName("map-skyline") as ShaderMaterial;
++  return {
++    map, materials, skyline,
++    facade: of("facade"), ground: of("mapGround"), dressing: of("dressing"), figure: definesOf(materials.forImported("#ffffff", null)),
++    towers: definesOf(skyline), lineArt,
++  };
++};
++
++describe("the trial look on its way to the programs", () => {
++  it("compiles the ink into the facades, the ground, the dressing and the characters, the rooms into the facades alone", () => {
++    const m = made(FULL);
++    for (const program of [m.facade, m.ground, m.dressing, m.figure]) expect(program).toContain(PAINTED_INK);
++    expect(m.facade).toContain(ROOMS);
++    for (const program of [m.ground, m.dressing, m.figure]) expect(program).not.toContain(ROOMS);
++    expect(m.towers).toContain(MOONLIT);
++  });
++
++  it("leaves the player's game without a word of it", () => {
++    const m = made(undefined);
++    for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers]) for (const word of [PAINTED_INK, ROOMS, MOONLIT]) expect(program).not.toContain(word);
++    expect(m.materials.cityLook).toEqual(TODAY_LOOK);
++  });
++
++  it.each([["ink", PAINTED_INK], ["rooms", ROOMS], ["towers", MOONLIT]] as const)("compiles %s on its own", (part, word) => {
++    const m = made({ ...TODAY_LOOK, [part]: true });
++    const all = [m.facade, m.towers].flat();
++    expect(all).toContain(word);
++    for (const other of [PAINTED_INK, ROOMS, MOONLIT].filter((w) => w !== word)) expect(all).not.toContain(other);
++  });
++
++  it("marks no alpha for an ink pass that is not there: Low has the rooms and the towers, without the ink", () => {
++    const low = made(FULL, "low");
++    expect(low.lineArt).toBeNull();
++    for (const program of [low.facade, low.ground, low.dressing, low.figure]) expect(program).not.toContain(PAINTED_INK);
++    expect(low.facade).toContain(ROOMS);
++    expect(made(FULL, "medium").lineArt).not.toBeNull();
++    expect(shownLook(FULL, false)).toEqual({ ...FULL, ink: false });
++    expect(shownLook(FULL, true)).toEqual(FULL);
++    expect(shownLook(undefined, true)).toBe(TODAY_LOOK);
++  });
++
++  it("hands the towers the rig's own light: its direction and colour", () => {
++    const m = made(FULL);
++    m.map.update(0.016, false);
++    const { _vectors3, _colors3 } = m.skyline as unknown as { _vectors3: Record<string, Vector3>; _colors3: Record<string, { toHexString(): string }> };
++    const { x, y, z } = _vectors3["moonDir"]!;
++    expect({ x, y, z }).toEqual({ x: NIGHT_RIG.sunDir.x, y: NIGHT_RIG.sunDir.y, z: NIGHT_RIG.sunDir.z });
++    expect(_colors3["moonColor"]!.toHexString().toLowerCase()).toBe(NIGHT_RIG.sunColor);
++    expect(_colors3["cityGlow"]).toBeDefined();
++  });
++});
+diff --git a/packages/engine/test/city-rooms.test.ts b/packages/engine/test/city-rooms.test.ts
+new file mode 100644
+index 00000000..238d3814
+--- /dev/null
++++ b/packages/engine/test/city-rooms.test.ts
+@@ -0,0 +1,281 @@
++import { mulberry32 } from "@seki/core";
++import { describe, expect, it } from "vitest";
++import { FACADE_GLSL } from "../src/npr/toon-city";
++import { ROOMS, ROOMS_GLSL, ROOMS_MAIN_GLSL, ROOM_LOOK } from "../src/npr/toon-rooms";
++import { SHOP_KINDS, SHOP_LOOK, type ShopKind } from "../src/npr/toon-shops";
++import { TOON_FRAGMENT } from "../src/npr/toon-shader";
++import { wallMeta } from "../src/renderer/mapcity/facade-frame";
++import { functionText, glslProgram, preprocess } from "./glsl-run";
++
++/**
++ * The rooms behind the facades' glass (ADR-0143, `?look=okna`), run on the CPU (`glsl-run.ts`) beside today's
++ * `facadeGlass` they paint over.
++ */
++
++type V3 = [number, number, number];
++const FOG: V3 = [0.1, 0.085, 0.15];
++const WALL: V3 = [0.3, 0.32, 0.36];
++const N: V3 = [0, 0, 1];
++const helpers = ["float hash(", "float vnoise(", "float gridLine("].map((s) => functionText(TOON_FRAGMENT, s)).join("\n");
++const glsl = glslProgram(functionText(FACADE_GLSL, "float facadeMaterial(") + functionText(FACADE_GLSL, "void facadeDecode(") + functionText(FACADE_GLSL, "float facadeWindow(") + functionText(FACADE_GLSL, "vec4 facadeGlass(") + helpers + ROOMS_GLSL, ["FACADE", ROOMS]);
++
++const unit = (v: V3): V3 => {
++  const l = Math.hypot(...v);
++  return [v[0] / l, v[1] / l, v[2] / l];
++};
++interface Look {
++  readonly today: readonly number[];
++  readonly todayGlow: number;
++  readonly mask: number;
++  readonly now: readonly number[];
++  readonly glow: number;
++}
++/** What the pane shows at q (m) of a wall from `dist` metres, the eye off to `side` and `up` (metres across and up per metre away). */
++const at = (q: readonly [number, number], meta: readonly number[], dist = 6, side = 0, up = 0, night = 1, fogColor = FOG): Look => {
++  const v = unit([-side, -up, 1]);
++  const glass = glsl.call("facadeGlass", [[...q], [...meta], N, v, dist, night, 0]);
++  const g = glass.value as number[];
++  const todayGlow = glass.out["glow"] as number;
++  const room = glsl.call("facadeRoom", [g, WALL, [...q], [...meta], N, v, [1, 0, 0], dist, night, todayGlow], { fogColor });
++  return { today: g.slice(0, 3), todayGlow, mask: g[3] as number, now: room.value as number[], glow: room.out["glow"] as number };
++};
++const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
++const mean = (list: readonly (readonly number[])[]): number[] => [0, 1, 2].map((i) => list.reduce((s, c) => s + c[i]!, 0) / list.length);
++const SHOP = 8;
++/** A seed whose first front is a lit shop one bay wide. */
++const LIT = 0.3;
++/** A wall's panes seen head on, on a grid over `w` × `h` metres from (0, y0). */
++const panes = (meta: readonly number[], w: number, y0: number, h: number, dist = 6, side = 0, night = 1, grain = 0.11): Look[] => {
++  const out: Look[] = [];
++  for (let x = 0.03; x < w; x += grain) for (let y = y0 + 0.02; y < y0 + h; y += grain) out.push(at([x, y], meta, dist, side, 0, night));
++  return out.filter((l) => l.mask > 0.5);
++};
++
++describe("rooms behind the windows (ADR-0143)", () => {
++  it("are out of the player's program: only the define brings them in", () => {
++    const today = preprocess(TOON_FRAGMENT, ["FACADE", "DETAIL"]);
++    expect(today).not.toMatch(/facadeRoom|homeRoom|shopRoom|wallward/);
++    expect(preprocess(TOON_FRAGMENT, ["FACADE", "DETAIL", ROOMS])).toMatch(/glass\.rgb = facadeRoom\(/);
++  });
++
++  it("paint inside today's panes only, and leave the wall and the far city as they are", () => {
++    const rand = mulberry32(7);
++    let painted = 0;
++    for (let k = 0; k < 600; k++) {
++      const meta = wallMeta(3 + rand(), 2 + rand() * 2, 1 + Math.floor(rand() * 6) + (rand() > 0.5 ? SHOP : 0), rand());
++      const q = [rand() * 30, rand() * 14] as const;
++      const [side, up] = [rand() * 2 - 1, rand() - 0.5];
++      const near = at(q, meta, 5 + rand() * 20, side, up);
++      if (near.mask < 0.5) expect(near.now).toEqual(near.today);
++      else if (near.now.some((c, i) => Math.abs(c - near.today[i]!) > 0.02)) painted++;
++      expect(at(q, meta, ROOM_LOOK.far + 0.01, side, up).now).toEqual(at(q, meta, ROOM_LOOK.far + 0.01, side, up).today);
++      // The panes glow no more than today's: the bloom and the haze see the same windows.
++      expect(near.glow).toBeLessThanOrEqual(near.todayGlow + 1e-9);
++      for (const c of near.now) expect(Number.isFinite(c) && c >= 0 && c < 1.5).toBe(true);
++    }
++    expect(painted).toBeGreaterThan(60);
++  });
++
++  it("fade over into today's panes between the near and the far distance, with no jump", () => {
++    const meta = wallMeta(3.2, 3, 1 + SHOP, LIT);
++    const off = (dist: number) => Math.max(...[0.5, 0.9, 1.3, 1.9, 2.3, 2.7].flatMap((x) => [0.9, 1.5, 2.1].flatMap((y) => {
++      const l = at([x, y], meta, dist);
++      return l.now.map((c, i) => Math.abs(c - l.today[i]!));
++    })));
++    const whole = off(ROOM_LOOK.near - 1);
++    expect(whole).toBeGreaterThan(0.2);
++    // Whole up to the near distance, a remnant just before the far one, nothing from there on.
++    expect(off(ROOM_LOOK.near + 2)).toBeGreaterThan(0.8 * whole);
++    expect(off(ROOM_LOOK.far - 8)).toBeGreaterThan(0);
++    expect(off(ROOM_LOOK.far - 8)).toBeLessThan(0.3 * whole);
++    expect(off(ROOM_LOOK.far)).toBe(0);
++    // In metres: the frame's edge, dark in the room and lit in today's pane, says how far the change has gone.
++    const gone = (dist: number) => at([3.2 * 0.05 + 0.005, 1.5], meta, dist).glow;
++    expect(gone(27)).toBe(0);
++    expect(gone(31)).toBeGreaterThan(0);
++    expect(gone(31)).toBeLessThan(0.1);
++    expect(gone(60)).toBeGreaterThan(0.9);
++    expect(gone(60)).toBeLessThan(1);
++    expect(gone(65)).toBe(1);
++  });
++
++  it("keep every shop front in its own colour and nearly as bright as today", () => {
++    // One front of each of the four lights: warm, lime, pink, cyan.
++    const fronts = new Map<string, number>();
++    for (let s = 1; s < 256 && fronts.size < 4; s++) {
++      const l = at([0.9, 2.35], wallMeta(3.2, 3, 1 + SHOP, s / 256));
++      if (l.todayGlow < 0.5) continue;
++      const key = l.today.map((c) => (c / Math.max(...l.today)).toFixed(1)).join();
++      if (!fronts.has(key)) fronts.set(key, s / 256);
++    }
++    expect(fronts.size).toBe(4);
++    for (const [key, seed] of fronts) {
++      const looks = panes(wallMeta(3.2, 3, 1 + SHOP, seed), 3.1, 0.4, 2.8, 6, 0, 1, 0.19);
++      const today = mean(looks.map((l) => l.today));
++      const now = mean(looks.map((l) => l.now));
++      const [a, b] = [today, now].map((c) => c.map((x) => x / Math.hypot(...c))) as [number[], number[]];
++      expect(a.reduce((sum, x, i) => sum + x * b[i]!, 0), `${key}: ${today.join()} → ${now.join()}`).toBeGreaterThan(0.985);
++      expect(luma(now) / luma(today), key).toBeGreaterThan(0.75);
++      expect(luma(now) / luma(today), key).toBeLessThan(1.1);
++    }
++  });
++
++  it("give off at least 85 hundredths of today's light on the whole, shops and homes, from in front and at a slant", () => {
++    const bright = (shop: boolean, side: number) => {
++      const [now, today]: number[][][] = [[], []];
++      for (let s = 3; s < 256; s += 37) {
++        const list = shop ? panes(wallMeta(3.2, 3, 1 + SHOP, s / 256), 6, 0.4, 2.8, 8, side, 1, 0.31) : panes(wallMeta(3.2, 3, 1, s / 256), 12, 4, 9.6, 10, side, 1, 0.31);
++        for (const l of list) {
++          if (l.todayGlow === 0 || (shop && l.today[0]! < 0.12)) continue;
++          now!.push([...l.now]);
++          today!.push([...l.today]);
++        }
++      }
++      expect(now!.length).toBeGreaterThan(90);
++      return luma(mean(now!)) / luma(mean(today!));
++    };
++    expect(bright(true, 0)).toBeGreaterThan(0.85);
++    expect(bright(true, 0.7)).toBeGreaterThan(0.8);
++    expect(bright(false, 0)).toBeGreaterThan(0.75);
++  });
++
++  it("are six kinds of place, each its own, and the story's fronts by the clinic what their boards say", () => {
++    const kind = (bin: number): ShopKind => SHOP_KINDS[glsl.call("shopKind", [bin]).value as number]!;
++    // The seeds' bins of the buildings of the map: the clinic, Ramen, Neon Koi, Pachinko.
++    expect([60, 209, 7, 255].map(kind)).toEqual(["clinic", "bar", "bar", "machines"]);
++    const share = SHOP_KINDS.map((k) => Array.from({ length: 256 }, (_, i) => kind(i)).filter((x) => x === k).length / 256);
++    for (const s of share) expect(s).toBeGreaterThan(0.13);
++    // Seen head on the back walls differ, pair by pair, over a good part of the picture.
++    const wall = (k: number) => Array.from({ length: 30 }, (_, i) => Array.from({ length: 24 }, (_, j) => luma(glsl.call("shopWall", [[1, 0.8, 0.5], [1, 0.8, 0.5], [i * 0.11, 0.2 + j * 0.11], [0.01, 0.01], 5, k, false]).value as number[]))).flat();
++    const walls = SHOP_KINDS.map((_, k) => wall(k));
++    walls.forEach((a, i) => walls.slice(i + 1).forEach((b, j) => {
++      expect(a.filter((x, k) => Math.abs(x - b[k]!) > 0.1).length / a.length, `${SHOP_KINDS[i]} and ${SHOP_KINDS[i + 1 + j]}`).toBeGreaterThan(0.12);
++    }));
++  });
++
++  it("have somebody in about every third shop at most, in three poses, and a bookcase in one home of four", () => {
++    const rolls = (k: number, over: number) => Array.from({ length: 900 }, (_, id) => glsl.call("hash", [[id, k]]).value as number).filter((h) => h > over).length / 900;
++    expect(rolls(3, 1 - SHOP_LOOK.somebody)).toBeGreaterThan(0.26);
++    expect(rolls(3, 1 - SHOP_LOOK.somebody)).toBeLessThan(0.38);
++    expect(rolls(7, 1 - ROOM_LOOK.books)).toBeGreaterThan(0.19);
++    expect(rolls(7, 1 - ROOM_LOOK.books)).toBeLessThan(0.31);
++    const pose = (k: number) => Array.from({ length: 400 }, (_, i) => (glsl.call("shopper", [[(i % 20) * 0.08 - 0.8, Math.floor(i / 20) * 0.095], k, 0.01]).value as number[])[0]!);
++    const [a, b, c] = [0, 1, 2].map(pose) as [number[], number[], number[]];
++    for (const [x, y] of [[a, b], [b, c], [a, c]] as const) expect(x.filter((v, i) => Math.abs(v - y[i]!) > 0.5).length).toBeGreaterThan(8);
++  });
++
++  it("draw what repeats finer than the picture as its mean, along a side wall by how deep a pixel is there", () => {
++    const calm = (wide: number) => glsl.call("calm", [1, 0.4, wide]).value as number;
++    expect(calm(1.4)).toBeCloseTo(0.4, 9);
++    expect(calm(4.1)).toBeCloseTo(1, 9);
++    // Goods on the shop's side wall, a step of a centimetre along it at a steep look and at a shallow one.
++    const jump = (deep: number) => {
++      const row = Array.from({ length: 200 }, (_, i) => luma(glsl.call("shopWall", [[1, 0.8, 0.5], [1, 0.8, 0.5], [i * 0.01, 1.5], [deep, 0.01], 5, SHOP_KINDS.indexOf("goods"), true]).value as number[]));
++      return Math.max(...row.slice(1).map((v, i) => Math.abs(v - row[i]!)));
++    };
++    expect(jump(0.01)).toBeGreaterThan(0.15);
++    expect(jump(0.2)).toBeLessThan(0.02);
++  });
++
++  it("hang round lamps in the bar that stay round at a slant", () => {
++    // Rays past a lamp's middle: how far across it covers, from in front and from the side, measured square to the look.
++    const light = [0.4, 0.3, 0.2];
++    const width = (side: number) => {
++      let hits = 0;
++      for (let x = -0.9; x < 0.9; x += 0.01) {
++        const at = [5 * 1.15 + 0.575 - side * 1.5 + x, 4 - 1.35] as const;
++        const c = glsl.call("shopRoom", [[...at], [side, 0], [12, 4], [0.6, 0.45, 11.4, 3.15], light, 5, SHOP_KINDS.indexOf("bar"), 0.002, 6]).value as number[];
++        if (luma(c) > 0.72) hits++;
++      }
++      return (hits * 0.01) / Math.hypot(side, 1);
++    };
++    expect(width(0)).toBeCloseTo(0.32, 1);
++    expect(width(0)).toBeGreaterThan(0.25);
++    // The crossing plane is `Math.hypot(side, 1)` times as wide for the same sphere, as the look falls on it at a slant.
++    expect(width(1)).toBeGreaterThan(0.25);
++    expect(width(1)).toBeLessThan(0.4);
++  });
++
++  it("draw the wall's edge round every opening, and lay the gate and a pulled shutter back into the wall", () => {
++    const edge = 3.2 * 0.05 + 0.008;
++    const meta = wallMeta(3.2, 3, 1 + SHOP, LIT);
++    expect(luma(at([edge, 1.5], meta).now)).toBeLessThan(0.1);
++    expect(luma(at([edge, 1.5], meta).today)).toBeGreaterThan(0.3);
++    // A tenement with the courtyard's gate in its second bay: at a slant its jamb shows, a tone of the wall; the passage stays dark.
++    const seed = [...Array(256).keys()].map((i) => (i + 0.5) / 256).find((x) => at([4.5, 0.4], wallMeta(3.2, 3, 1, x)).mask > 0.5 && at([1.5, 0.4], wallMeta(3.2, 3, 1, x)).mask < 0.5)!;
++    const gate = wallMeta(3.2, 3, 1, seed);
++    const jamb = at([3 + 0.16 * 3 + 0.12, 1.5], gate, 6, -0.9);
++    expect(luma(jamb.now)).toBeGreaterThan(1.05 * luma(jamb.today));
++    // Looked at from the other side that jamb is out of sight: the passage is there, dark.
++    expect(luma(at([3 + 0.16 * 3 + 0.12, 1.5], gate, 6, 0.9).now)).toBeLessThan(0.9 * luma(jamb.now));
++    const [low, high] = [at([4.2, 1.5], gate), at([4.2, 0.8 * 1.25 * 3.2 - 0.1], gate)];
++    expect(luma(high.now)).toBeLessThan(0.9 * luma(low.now));
++  });
++
++  it("take the way along the wall from the picture, whichever end the wall starts at", () => {
++    const text = `void wallAlong(vec3 n, out vec3 got) { ${/vec3 wallward[\s\S]*?1e-12\);/.exec(ROOMS_MAIN_GLSL)![0]} got = wallward; }`;
++    // The picture's x runs along the world's x, its y up the wall; uv.x grows with the world's x or against it.
++    for (const way of [1, -1]) {
++      const px = (v: unknown) => (Array.isArray(v) ? (v.length === 3 ? [0.01, 0, 0] : [0.01 * way, 0]) : 0.01 * way);
++      const py = (v: unknown) => (Array.isArray(v) ? (v.length === 3 ? [0, 0.01, 0] : [0, 0.01]) : 0);
++      const run = glslProgram(text, [], { dFdx: px, dFdy: py });
++      const got = run.call("wallAlong", [[0, 0, -1], [0, 0, 0]], { vWorldPos: [3, 2, 1], vUV: [4, 2] }).out["got"] as number[];
++      expect(got.map((c) => Math.round(c) + 0)).toEqual([way, 0, 0]);
++    }
++  });
++
++  it("set the pane back in the wall: a slanting look meets the jamb, a level one the room", () => {
++    const meta = wallMeta(3.2, 3, 1 + SHOP, LIT);
++    // 30 cm in from the front's left edge (0.05 of its 3.2 m), looking to the left: the pane lies 14 cm deep, so the jamb
++    // covers it once the look goes over 2.1 m across per metre in.
++    const q = [3.2 * 0.05 + 0.3, 1.5] as const;
++    expect(at(q, meta).glow).toBe(1);
++    expect(at(q, meta, 6, -1.5).glow).toBe(1);
++    expect(at(q, meta, 6, -2.4).glow).toBe(0);
++    // Another way to look and it is a pane still.
++    expect(at(q, meta, 6, 2.4).glow).toBe(1);
++  });
++
++  it("have depth: the same spot of a pane shows another part of the room from the side", () => {
++    let moved = 0;
++    let all = 0;
++    for (const seed of [0.1, 0.3, 0.6, 0.8]) {
++      const meta = wallMeta(3.2, 3, 1, seed);
++      for (let x = 0.03; x < 24; x += 0.17) {
++        for (const y of [5.4, 6]) {
++          const [left, right] = [at([x, y], meta, 6, -0.5), at([x, y], meta, 6, 0.5)];
++          if (left.todayGlow < 0.5 || left.glow === 0 || right.glow === 0) continue;
++          all++;
++          if (Math.abs(luma(left.now) - luma(right.now)) > 0.04) moved++;
++          expect(left.today).toEqual(right.today);
++        }
++      }
++    }
++    expect(all).toBeGreaterThan(30);
++    expect(moved / all).toBeGreaterThan(0.4);
++  });
++
++  it("turn a dark window from a black hole into a pane with the sky in it, still a dark one at night", () => {
++    const dark: number[][] = [];
++    const today: number[][] = [];
++    for (const seed of [0.1, 0.3, 0.6]) {
++      for (const l of panes(wallMeta(3.2, 3, 1, seed), 12.8, 4, 6, 9, 0.2, 1, 0.23)) {
++        if (l.todayGlow > 0) continue;
++        dark.push([...l.now]);
++        today.push([...l.today]);
++      }
++    }
++    const spread = (list: number[][]) => {
++      const m = luma(mean(list));
++      return Math.sqrt(list.reduce((s, c) => s + (luma(c) - m) ** 2, 0) / list.length);
++    };
++    expect(spread(dark)).toBeGreaterThan(1.5 * spread(today));
++    // No lighter than the black it was: the night keeps its shadow.
++    expect(luma(mean(dark))).toBeLessThan(1.05 * luma(mean(today)));
++    expect(luma(mean(dark))).toBeGreaterThan(0.4 * luma(mean(today)));
++    // The sky over the street is in it: another evening's haze shows in the pane.
++    const upper = Array.from({ length: 60 }, (_, i) => [0.1 + i * 0.21, 5.6] as const);
++    const under = (fog: V3) => mean(upper.map((q) => at(q, wallMeta(3.2, 3, 1, 0.1), 9, 0.2, 0.4, 1, fog)).filter((l) => l.mask > 0.5 && l.todayGlow === 0).map((l) => l.now));
++    expect(luma(under([0.2, 0.17, 0.3])) / luma(under(FOG))).toBeGreaterThan(1.2);
++  });
++});
+diff --git a/packages/engine/test/glsl-run.ts b/packages/engine/test/glsl-run.ts
+new file mode 100644
+index 00000000..f776aad2
+--- /dev/null
++++ b/packages/engine/test/glsl-run.ts
+@@ -0,0 +1,373 @@
++/**
++ * Runs the functions of a GLSL text on the CPU, for the tests of what a shader paints: enough of the language for our
++ * own fragment parts (floats, vectors, swizzles, `if`, `for`, `break`, `continue`, `return`, `out` and `inout`), doubles in
++ * place of the GPU's floats, no textures and no derivatives (`fwidth` is 0) unless the caller passes them in as `extern`.
++ */
++
++export type Value = number | boolean | number[];
++type Env = Record<string, Value>;
++type Expr = (env: Env) => Value;
++type Signal = "next" | "break" | "continue" | { readonly value: Value };
++type Stmt = (env: Env) => Signal;
++interface Param {
++  readonly name: string;
++  readonly out: boolean;
++}
++interface Func {
++  readonly params: readonly Param[];
++  body: Stmt;
++}
++/** A call's result, and the values its `out` parameters ended with. */
++export interface Called {
++  readonly value: Value;
++  readonly out: Readonly<Record<string, Value>>;
++}
++
++/** The text a compiler sees with these defines on: `#ifdef`, `#ifndef`, `#if defined(…)`, `#elif`, `#else`, `#endif`. */
++export const preprocess = (glsl: string, defines: readonly string[] = []): string => {
++  const on = new Set(defines);
++  const holds = (cond: string): boolean =>
++    cond.split("||").some((any) => any.split("&&").every((one) => {
++      const m = /(!?)\s*defined\s*\(\s*(\w+)\s*\)/.exec(one);
++      if (!m) throw new Error(`condition not read: ${cond}`);
++      return on.has(m[2] as string) !== (m[1] === "!");
++    }));
++  // Per open #if: the text is in now, and a branch of it was already taken.
++  const open: { now: boolean; taken: boolean }[] = [];
++  const out: string[] = [];
++  for (const line of glsl.split("\n")) {
++    const m = /^\s*#(ifdef|ifndef|if|elif|else|endif)\b\s*(.*)$/.exec(line);
++    if (!m) {
++      if (open.every((o) => o.now)) out.push(line);
++      continue;
++    }
++    const [, word, rest = ""] = m;
++    const top = open[open.length - 1];
++    if (word === "endif") open.pop();
++    else if (word === "elif" || word === "else") {
++      if (!top) throw new Error(`#${word} without #if`);
++      top.now = !top.taken && (word === "else" || holds(rest));
++      top.taken ||= top.now;
++    } else {
++      const now = word === "ifdef" ? on.has(rest.trim()) : word === "ifndef" ? !on.has(rest.trim()) : holds(rest);
++      open.push({ now, taken: now });
++    }
++  }
++  return out.join("\n");
++};
++
++const vec = (v: Value): number[] => (Array.isArray(v) ? v : [Number(v)]);
++const num = (v: Value): number => (Array.isArray(v) ? (v[0] as number) : Number(v));
++const each = (f: (...x: number[]) => number) => (...args: Value[]): Value => {
++  const size = Math.max(...args.map((a) => (Array.isArray(a) ? a.length : 0)));
++  if (size === 0) return f(...args.map(Number));
++  return Array.from({ length: size }, (_, i) => f(...args.map((a) => (Array.isArray(a) ? (a[i] as number) : Number(a)))));
++};
++const clamp = (x: number, lo: number, hi: number): number => Math.min(Math.max(x, lo), hi);
++const dot = (a: Value, b: Value): number => vec(a).reduce((s, x, i) => s + x * (vec(b)[i] as number), 0);
++const length = (a: Value): number => Math.sqrt(dot(a, a));
++const make = (n: number) => (...args: Value[]): Value => {
++  const all = args.flatMap(vec);
++  return all.length === 1 ? Array.from({ length: n }, () => all[0] as number) : all.slice(0, n);
++};
++const BUILT_IN: Record<string, (...args: Value[]) => Value> = {
++  float: (v) => num(v as Value), int: (v) => Math.trunc(num(v as Value)), vec2: make(2), vec3: make(3), vec4: make(4),
++  abs: each(Math.abs), sign: each(Math.sign), floor: each(Math.floor), fract: each((x) => x - Math.floor(x)), sqrt: each(Math.sqrt), exp: each(Math.exp),
++  sin: each(Math.sin), cos: each(Math.cos), pow: each(Math.pow), min: each(Math.min), max: each(Math.max), clamp: each(clamp),
++  mod: each((x, y) => x - y * Math.floor(x / y)), mix: each((a, b, t) => a + (b - a) * t), step: each((e, x) => (x < e ? 0 : 1)),
++  smoothstep: each((lo, hi, x) => {
++    const t = clamp((x - lo) / (hi - lo), 0, 1);
++    return t * t * (3 - 2 * t);
++  }),
++  dot, length,
++  normalize: (a) => vec(a as Value).map((x) => x / length(a as Value)),
++  cross: (a, b) => {
++    const [x, y, z] = vec(a as Value) as [number, number, number];
++    const [u, v, w] = vec(b as Value) as [number, number, number];
++    return [y * w - z * v, z * u - x * w, x * v - y * u];
++  },
++  reflect: (i, n) => vec(i as Value).map((x, k) => x - 2 * dot(n as Value, i as Value) * (vec(n as Value)[k] as number)),
++  fwidth: each(() => 0),
++};
++const BINARY: Record<string, readonly [number, (a: Value, b: Value) => Value]> = {
++  "||": [1, (a, b) => Boolean(a) || Boolean(b)], "&&": [2, (a, b) => Boolean(a) && Boolean(b)], "==": [3, (a, b) => num(a) === num(b)], "!=": [3, (a, b) => num(a) !== num(b)],
++  "<": [4, (a, b) => num(a) < num(b)], ">": [4, (a, b) => num(a) > num(b)], "<=": [4, (a, b) => num(a) <= num(b)], ">=": [4, (a, b) => num(a) >= num(b)],
++  "+": [5, each((a, b) => a + b)], "-": [5, each((a, b) => a - b)], "*": [6, each((a, b) => a * b)], "/": [6, each((a, b) => a / b)],
++};
++const TYPES = /^(void|float|int|bool|vec[234]|mat[34]|sampler2D|samplerCube)$/;
++const swizzle = (letters: string): number[] => [...letters].map((c) => ("xyzw".includes(c) ? "xyzw" : "rgba").indexOf(c));
++
++/** One text's parser: a cursor over its tokens, functions read as closures over an environment. */
++class Reader {
++  readonly functions = new Map<string, Func>();
++  private readonly tokens: string[];
++  private at = 0;
++
++  constructor(glsl: string, private readonly extern: Readonly<Record<string, (...args: Value[]) => Value>>) {
++    const bare = glsl.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "").replace(/^\s*(precision|uniform|varying|attribute)\b[^;]*;/gm, "");
++    // `#define NAME value`: a constant by name, nothing more.
++    const names = new Map(Array.from(bare.matchAll(/^\s*#define\s+(\w+)\s+(\S+)\s*$/gm), (m) => [m[1] as string, m[2] as string]));
++    const text = bare.replace(/^\s*#define.*$/gm, "").replace(/\b[A-Z]\w*\b/g, (word) => names.get(word) ?? word);
++    this.tokens = text.match(/\d*\.?\d+(?:[eE][-+]?\d+)?|\w+|[-+*/]=|\+\+|--|&&|\|\||[=!<>]=|\S/g) ?? [];
++    while (this.at < this.tokens.length) this.topLevel();
++  }
++
++  private peek(ahead = 0): string {
++    return this.tokens[this.at + ahead] ?? "";
++  }
++  private take(): string {
++    return this.tokens[this.at++] ?? "";
++  }
++  private want(token: string): void {
++    const got = this.take();
++    if (got !== token) throw new Error(`"${token}" expected, "${got}" read near: ${this.tokens.slice(this.at - 12, this.at + 4).join(" ")}`);
++  }
++  private has(token: string): boolean {
++    if (this.peek() !== token) return false;
++    this.at++;
++    return true;
++  }
++
++  private topLevel(): void {
++    if (!TYPES.test(this.take())) throw new Error(`a type expected near: ${this.tokens.slice(this.at - 2, this.at + 6).join(" ")}`);
++    const name = this.take();
++    this.want("(");
++    const params: Param[] = [];
++    while (!this.has(")")) {
++      if (this.peek() === "void" && this.peek(1) === ")") {
++        this.at++;
++        continue;
++      }
++      const way = this.has("out") || this.has("inout");
++      this.has("in");
++      this.take();
++      params.push({ name: this.take(), out: way });
++      this.has(",");
++    }
++    const func: Func = { params, body: () => "next" };
++    this.functions.set(name, func);
++    func.body = this.statement();
++  }
++
++  private statement(): Stmt {
++    if (this.has("{")) {
++      const list: Stmt[] = [];
++      while (!this.has("}")) list.push(this.statement());
++      return (env) => {
++        const scope = Object.create(env) as Env;
++        for (const s of list) {
++          const done = s(scope);
++          if (done !== "next") return done;
++        }
++        return "next";
++      };
++    }
++    if (this.has("if")) {
++      this.want("(");
++      const cond = this.expression();
++      this.want(")");
++      const yes = this.statement();
++      const no = this.has("else") ? this.statement() : null;
++      return (env) => (cond(env) ? yes(env) : no ? no(env) : "next");
++    }
++    if (this.has("for")) return this.loop();
++    if (this.has("return")) {
++      const value = this.peek() === ";" ? () => 0 : this.expression();
++      this.want(";");
++      return (env) => ({ value: value(env) });
++    }
++    for (const word of ["break", "continue"] as const) {
++      if (this.has(word)) {
++        this.want(";");
++        return () => word;
++      }
++    }
++    const s = this.simple();
++    this.want(";");
++    return s;
++  }
++
++  private loop(): Stmt {
++    this.want("(");
++    const start = this.simple();
++    this.want(";");
++    const cond = this.expression();
++    this.want(";");
++    const next = this.simple();
++    this.want(")");
++    const body = this.statement();
++    return (env) => {
++      const scope = Object.create(env) as Env;
++      for (start(scope); cond(scope); next(scope)) {
++        const done = body(scope);
++        if (done === "break") break;
++        if (typeof done === "object") return done;
++      }
++      return "next";
++    };
++  }
++
++  /** A declaration, an assignment or a bare call, without its semicolon. */
++  private simple(): Stmt {
++    this.has("const");
++    if (TYPES.test(this.peek()) && /^\w+$/.test(this.peek(1)) && this.peek(1) !== "") {
++      const size = Number(/^vec(\d)$/.exec(this.take())?.[1] ?? 0);
++      const list: [string, Expr][] = [];
++      do {
++        const name = this.take();
++        list.push([name, this.has("=") ? this.expression() : () => (size ? new Array<number>(size).fill(0) : 0)]);
++      } while (this.has(","));
++      return (env) => {
++        for (const [name, value] of list) Object.defineProperty(env, name, { value: value(env), writable: true, enumerable: true, configurable: true });
++        return "next";
++      };
++    }
++    const target = this.peek();
++    const part = this.peek(1) === "." && /^[+\-*/]?=$/.test(this.peek(3)) ? swizzle(this.peek(2)) : null;
++    const op = this.peek(part ? 3 : 1);
++    if (/^([+\-*/]?=|\+\+|--)$/.test(op)) {
++      this.at += part ? 4 : 2;
++      const value: Expr = op === "++" || op === "--" ? () => 1 : this.expression();
++      const join = op === "=" ? null : (BINARY[op[0] as string]?.[1] ?? null);
++      return (env) => {
++        const old = env[target] as Value;
++        const was = part ? part.map((i) => (old as number[])[i] as number) : old;
++        let now = join ? join(was, value(env)) : value(env);
++        if (part) {
++          const whole = [...(old as number[])];
++          part.forEach((i, k) => (whole[i] = Array.isArray(now) ? (now[k] as number) : Number(now)));
++          now = whole;
++        }
++        assign(env, target, now);
++        return "next";
++      };
++    }
++    const call = this.expression();
++    return (env) => {
++      call(env);
++      return "next";
++    };
++  }
++
++  private expression(): Expr {
++    const cond = this.binary(0);
++    if (!this.has("?")) return cond;
++    const yes = this.expression();
++    this.want(":");
++    const no = this.expression();
++    return (env) => (cond(env) ? yes(env) : no(env));
++  }
++
++  private binary(level: number): Expr {
++    let left = this.unary();
++    for (let op = BINARY[this.peek()]; op && op[0] > level; op = BINARY[this.peek()]) {
++      this.at++;
++      const [bind, run] = op;
++      const a = left;
++      const b = this.binary(bind);
++      left = (env) => run(a(env), b(env));
++    }
++    return left;
++  }
++
++  private unary(): Expr {
++    if (this.has("-")) {
++      const e = this.unary();
++      return (env) => each((x) => -x)(e(env));
++    }
++    if (this.has("!")) {
++      const e = this.unary();
++      return (env) => !e(env);
++    }
++    let e = this.primary();
++    while (this.has(".")) {
++      const part = swizzle(this.take());
++      const of = e;
++      e = (env) => {
++        const v = of(env) as number[];
++        return part.length === 1 ? (v[part[0] as number] as number) : part.map((i) => v[i] as number);
++      };
++    }
++    return e;
++  }
++
++  private primary(): Expr {
++    const t = this.take();
++    if (t === "(") {
++      const e = this.expression();
++      this.want(")");
++      return e;
++    }
++    if (/^[\d.]/.test(t)) return () => Number(t);
++    if (t === "true" || t === "false") return () => t === "true";
++    if (!this.has("(")) return (env) => env[t] ?? fail(`${t} has no value`);
++    const args: Expr[] = [];
++    const names: string[] = [];
++    while (!this.has(")")) {
++      names.push(this.peek());
++      args.push(this.expression());
++      this.has(",");
++    }
++    return (env) => {
++      const values = args.map((a) => a(env));
++      const own = this.functions.get(t);
++      if (!own) return (this.extern[t] ?? BUILT_IN[t] ?? fail(`${t}() is not known`))(...values);
++      const { value, out } = invoke(own, values, root(env));
++      own.params.forEach((p, i) => p.out && assign(env, names[i] as string, out[p.name] as Value));
++      return value;
++    };
++  }
++}
++
++const fail = (why: string): never => {
++  throw new Error(why);
++};
++
++const GLOBAL = "#global";
++/** The uniforms' environment, whatever the scope. */
++const root = (env: Env): Env => (env as unknown as Record<string, Env>)[GLOBAL] as Env;
++
++const assign = (env: Env, name: string, value: Value): void => {
++  for (let e: Env | null = env; e; e = Object.getPrototypeOf(e) as Env | null) {
++    if (!Object.hasOwn(e, name)) continue;
++    e[name] = value;
++    return;
++  }
++  fail(`${name} is not declared`);
++};
++
++const invoke = (func: Func, args: readonly Value[], global: Env): Called => {
++  const env = Object.create(global) as Env;
++  func.params.forEach((p, i) => (env[p.name] = args[i] ?? 0));
++  const done = func.body(env);
++  return { value: typeof done === "object" ? done.value : 0, out: env };
++};
++
++export interface GlslProgram {
++  /** Calls a function of the text; uniforms and varyings go in `globals`. */
++  call(name: string, args: readonly Value[], globals?: Readonly<Record<string, Value>>): Called;
++}
++
++/** The functions of `glsl` as compiled with `defines`. */
++export const glslProgram = (glsl: string, defines: readonly string[] = [], extern: Readonly<Record<string, (...args: Value[]) => Value>> = {}): GlslProgram => {
++  const { functions } = new Reader(preprocess(glsl, defines), extern);
++  return {
++    call(name, args, globals = {}) {
++      const env = { ...globals } as Env;
++      Object.defineProperty(env, GLOBAL, { value: env });
++      return invoke(functions.get(name) ?? fail(`no function ${name}`), args, env);
++    },
++  };
++};
++
++/** A GLSL function's text from its signature to its closing brace. */
++export const functionText = (glsl: string, signature: string): string => {
++  const start = glsl.indexOf(signature);
++  if (start < 0) return fail(`no ${signature} in the text`);
++  let depth = 0;
++  for (let i = glsl.indexOf("{", start); i < glsl.length; i++) {
++    if (glsl[i] === "{") depth++;
++    else if (glsl[i] === "}" && --depth === 0) return glsl.slice(start, i + 1);
++  }
++  return fail(`${signature} not closed`);
++};
+diff --git a/packages/engine/test/painted-ink.test.ts b/packages/engine/test/painted-ink.test.ts
+new file mode 100644
+index 00000000..bd2c086d
+--- /dev/null
++++ b/packages/engine/test/painted-ink.test.ts
+@@ -0,0 +1,352 @@
++import { describe, expect, it } from "vitest";
++import { type Camera, Matrix, Vector3 } from "../src/babylon";
++import { LINE_ART_FRAGMENT } from "../src/npr/line-art";
++import { NIGHT_RIG } from "../src/npr/lighting";
++import { INK, INK_MARK, INK_READ, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL, PaintedInk } from "../src/npr/painted-ink";
++import { TOON_FRAGMENT } from "../src/npr/toon-shader";
++import { MARKING_LIFT } from "../src/renderer/mapcity/marking-plan";
++import { type Value, glslProgram, preprocess } from "./glsl-run";
++
++/** The painted ink of the trial look (ADR-0143, `?look=kreska`), run on the CPU (`glsl-run.ts`) over drawn-up buffers. */
++
++type V3 = readonly [number, number, number];
++interface Spot {
++  readonly d: number;
++  readonly n: V3;
++  /** What the scene's alpha says of it (`INK_MARK`); the world where absent. */
++  readonly mark?: number;
++}
++const EYEWARD: V3 = [0, 0, -1];
++const UP: V3 = [0, 1, 0];
++/** The picture under the pass: depth and normal at a pixel, one pixel to a unit of vUV. */
++let picture: (x: number, y: number) => Spot = () => ({ d: 10, n: EYEWARD });
++const at = (uv: Value): Spot => picture(Math.round((uv as number[])[0]!), Math.round((uv as number[])[1]!));
++const glsl = glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], { depthAt: (uv) => at(uv!).d, normalAt: (uv) => [...at(uv!).n], markAt: (uv) => at(uv!).mark ?? 1 });
++const f = (name: string, ...args: Value[]): number => glsl.call(name, args).value as number;
++
++const INK_COLOR = [0.02, 0.02, 0.05];
++const AIR = [0.3, 0.2, 0.5];
++const globals = (x: number, y: number, air = 0): Record<string, Value> => ({
++  texel: [1, 1], lineParams: [1, 0.035, 0.35, 70], inkSide: [0, 1, 0], vUV: [x, y], inkEye: [0, 0, 0], inkMiddle: [0, 0, 1], inkAcross: [1e-6, 0, 0], inkUp: [0, 1e-6, 0],
++  inkColor: INK_COLOR, inkStrength: 1, airColor: AIR, airDensity: air,
++});
++/** The line's strength at a pixel for a line of this weight. */
++const line = (x: number, y: number, weight: number): number => {
++  const s = picture(x, y);
++  return (glsl.call("paintedLine", [[...s.n], s.d, 1, weight, 1], globals(x, y)).value as number[])[0]!;
++};
++/** How dark the pass leaves a white pixel (0 clean .. 1), whatever it is. */
++const inked = (x: number, y: number, air = 0): number => {
++  const s = picture(x, y);
++  return 1 - (glsl.call("paintedInk", [[1, 1, 1], s.mark ?? 1, [...s.n], s.d], globals(x, y, air)).value as number[])[0]!;
++};
++/** Today's line at a pixel, as the player's program draws it: the four taps of `LINE_ART_FRAGMENT`. */
++const todays = (x: number, y: number): number => {
++  const { d, n } = picture(x, y);
++  if (d <= 0) return 0;
++  const smooth = (lo: number, hi: number, v: number) => ((t) => t * t * (3 - 2 * t))(Math.min(Math.max((v - lo) / (hi - lo), 0), 1));
++  const round = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => picture(x + a!, y + b!));
++  const gap = Math.max(...round.map((o) => (o.d <= 0 ? 1 : Math.max(0, o.d - d) / d)));
++  const turn = Math.max(...round.map((o) => 1 - o.n.reduce((sum, c, i) => sum + c * n[i]!, 0)));
++  return Math.max(smooth(0.035, 0.07, gap), smooth(0.35, 0.56, turn));
++};
++const row = (from: number, to: number, weight: number, y = 0): number[] => Array.from({ length: to - from }, (_, i) => line(from + i, y, weight));
++
++describe("the painted ink (ADR-0143)", () => {
++  it("is out of the player's programs: only the define brings it in, and the characters' mark with it", () => {
++    for (const defines of [[], ["SHADED"], ["SHADED", "ENCODED_NORMALS"]]) {
++      expect(preprocess(LINE_ART_FRAGMENT, defines)).not.toMatch(/ink(Weight|Noise|Air|Eye)|painted(Ink|Line)/);
++      expect(preprocess(LINE_ART_FRAGMENT, [...defines, PAINTED_INK])).toMatch(/gl_FragColor = vec4\(paintedInk\(/);
++    }
++    const written = (defines: string[]) => preprocess(TOON_FRAGMENT, defines).split("\n").filter((l) => /^\s*gl_FragColor =/.test(l)).join().trim();
++    expect(written([])).toBe("gl_FragColor = vec4(color, 1.0);");
++    expect(written([PAINTED_INK])).toBe(`gl_FragColor = vec4(color, inkGlow > 0.5 ? 0.0 : fill > 0.0 ? ${INK_MARK.figure} : 1.0);`);
++    // The dressing's lanterns and the kit's neon are lights by their own flags.
++    expect(preprocess(TOON_FRAGMENT, [PAINTED_INK, "DRESS_FLAGS", "VERTEXCOLOR"])).toMatch(/inkGlow = max\(inkGlow, litFlag\);/);
++    expect(preprocess(TOON_FRAGMENT, [PAINTED_INK, "CITYKIT"])).toMatch(/inkGlow = max\(inkGlow, step\(0\.5, selfLitMask/);
++  });
++
++  it("reads the marks back from the alpha, and an edge's mix of two samples with a light as the light", () => {
++    const kind = (alpha: number) => f("inkKind", alpha);
++    expect([1, INK_MARK.figure, INK_MARK.glow].map(kind)).toEqual([0, 1, 2]);
++    expect(kind((1 + INK_MARK.glow) / 2)).toBe(2);
++    expect(kind((INK_MARK.figure + INK_MARK.glow) / 2)).toBe(2);
++    // A target of eight bits moves the marks by half a step.
++    for (const off of [-1 / 510, 1 / 510]) expect(kind(INK_MARK.figure + off)).toBe(1);
++    expect(kind(1 - 1 / 255)).toBe(0);
++    expect(INK_READ.glow).toBeGreaterThan(0.5);
++    expect(INK_READ.figure).toBeLessThan((1 + INK_MARK.figure) / 2);
++  });
++
++  it("is broad on what is near and a hair far off, never thicker with distance", () => {
++    const w = (d: number) => f("inkWeight", d, 0.5);
++    // Today's line is 1.5 px wide at any distance.
++    expect(w(6)).toBeGreaterThan(3);
++    expect(w(6)).toBeLessThan(4.5);
++    expect(w(52)).toBeCloseTo(1.02, 1);
++    expect(w(26) / w(52)).toBeCloseTo(2, 1);
++    expect(w(150)).toBeLessThan(0.7);
++    expect(w(150)).toBeGreaterThan(0.4);
++    for (let d = 0; d < 300; d += 3) expect(w(d + 3)).toBeLessThanOrEqual(w(d));
++  });
++
++  it("is pressed and lifted by the hand near, with an even hand far off", () => {
++    const ratio = (d: number) => f("inkWeight", d, 1) / f("inkWeight", d, 0);
++    expect(ratio(10)).toBeGreaterThan(1.8);
++    expect(ratio(10)).toBeLessThan(3);
++    expect(ratio(39)).toBeCloseTo(ratio(10), 6);
++    expect(ratio(90)).toBeLessThan(ratio(39));
++    expect(ratio(111)).toBeCloseTo(1, 6);
++  });
++
++  it("draws the characters as today, dark in the haze up to 40 m and the haze's own past 75", () => {
++    // A body five pixels wide with an arm across it, in front of a far wall.
++    const body = (d: number) => (picture = (x, y) => (Math.abs(x) <= 2 ? { d, n: y > 1 ? UP : EYEWARD, mark: INK_MARK.figure } : { d: d * 1.6, n: EYEWARD }));
++    const spots = [-2, -1, 0, 1, 2].flatMap((x) => [0, 1, 2, 3].map((y) => [x, y] as const));
++    const share = (d: number, air: number) => {
++      body(d);
++      return spots.reduce((s, [x, y]) => s + inked(x, y, air), 0) / spots.length;
++    };
++    for (const d of [5, 15, 30]) {
++      body(d);
++      const today = spots.reduce((s, [x, y]) => s + todays(x, y) * (1 - INK_COLOR[0]! * 1.15), 0) / spots.length;
++      // Haze as thick as at the far end of the street: the outline takes nothing of it.
++      expect(share(d, 1 / 20)).toBeCloseTo(today, 6);
++    }
++    expect(share(39, 1 / 20)).toBeCloseTo(share(5, 0), 6);
++    expect(share(48, 1 / 20)).toBeLessThan(share(5, 0));
++    expect(share(48, 1 / 20)).toBeGreaterThan(0.6 * share(5, 0));
++    expect(share(74, 1 / 20)).toBeGreaterThan(share(76, 1 / 20));
++    expect(share(90, 1 / 20)).toBeCloseTo(share(76, 1 / 20), 1);
++    // The mark says who is one: the same shape of the world's is drawn otherwise.
++    body(5);
++    const [there, asWorld] = [inked(0, 0), 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], 5], globals(0, 0)).value as number[])[0]!];
++    expect(there).not.toBeCloseTo(asWorld, 2);
++  });
++
++  it("leaves a lantern its light: no less of it than today at 5, 8 and 12 m, a line between its faces and one round it", () => {
++    // A cube of 20 cm seen a little from below: two sides and the underside, before a wall 4 m behind; 720 lines at 50 degrees.
++    const cube = (d: number, mark: number) => {
++      const h = Math.round((0.1 * 772) / d);
++      picture = (x, y) => (Math.abs(x) <= h && Math.abs(y) <= h ? { d, n: y < -0.4 * h ? [0, -1, 0] : x < -0.3 * h ? [-0.995, 0.1, 0] : EYEWARD, mark } : { d: d + 4, n: EYEWARD });
++      return h;
++    };
++    for (const d of [5, 8, 12]) {
++      const h = cube(d, INK_MARK.glow);
++      let [now, today, count] = [0, 0, 0];
++      for (let x = -h; x <= h; x++) for (let y = -h; y <= h; y++) {
++        count++;
++        now += 1 - inked(x, y);
++        today += 1 - todays(x, y) * (1 - INK_COLOR[0]! * 1.15);
++      }
++      expect(now / count, `${d} m`).toBeGreaterThan(today / count);
++      expect(now / count).toBeGreaterThan(0.75);
++      // No outline on the light itself, one on the wall beside it, one pixel wide.
++      expect(inked(h, 0)).toBe(0);
++      expect(inked(h + 1, 0)).toBeGreaterThan(0.9);
++      expect(inked(h + 2, 0)).toBe(0);
++      // The faces keep their edge, on one of the two.
++      const across = Array.from({ length: 2 * h + 1 }, (_, i) => inked(i - h, 0));
++      expect(across.filter((c) => c > 0.5)).toHaveLength(1);
++    }
++    // The same cube unlit is drawn as any crate, its outline on itself.
++    const h = cube(5, 1);
++    expect(inked(h, 0)).toBeGreaterThan(0.5);
++    // Against the bare sky, where nothing carries the outline, the light has it.
++    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD, mark: INK_MARK.glow } : { d: 0, n: EYEWARD });
++    expect(inked(-1, 0)).toBeGreaterThan(0.9);
++    expect(inked(-2, 0)).toBe(0);
++  });
++
++  it("leaves a neon tube of three to six pixels under a cornice all of its light", () => {
++    for (const px of [3, 4, 5, 6]) {
++      picture = (_, y) => (y >= 0 && y < px ? { d: 6, n: y < px / 2 ? [0, -1, 0] : EYEWARD, mark: INK_MARK.glow } : y >= px ? { d: 5.8, n: [0, -1, 0] } : { d: 6.05, n: EYEWARD });
++      for (let y = 0; y < px; y++) expect(inked(0, y), `${px} px, row ${y}`).toBe(0);
++      expect(inked(0, -1)).toBeGreaterThan(0.9);
++    }
++  });
++
++  it("breathes slowly: the hand hardly changes over a few centimetres and does over a few metres", () => {
++    const noise = (x: number) => f("inkNoise", [x * INK.grain, 3.3, 7.1]);
++    const list = Array.from({ length: 400 }, (_, i) => noise(i * 0.05));
++    for (let i = 1; i < list.length; i++) expect(Math.abs(list[i]! - list[i - 1]!)).toBeLessThan(0.1);
++    expect(Math.max(...list)).toBeGreaterThan(0.75);
++    expect(Math.min(...list)).toBeLessThan(0.25);
++    // A swell of the line is one to two metres long.
++    expect(1 / INK.grain).toBeGreaterThan(1);
++    expect(1 / INK.grain).toBeLessThan(2);
++  });
++
++  it("draws an edge on the nearer side only, as wide as its weight, and nothing on a slanting plane", () => {
++    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 30, n: EYEWARD });
++    expect(row(-6, 5, 3)).toEqual([0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0]);
++    expect(row(-6, 0, 1)).toEqual([0, 0, 0, 0, 0, 1]);
++    // The last ring in part, so the weight moves smoothly.
++    expect(row(-6, 0, 2.4).map((x) => Number(x.toFixed(6)))).toEqual([0, 0, 0, 0.4, 1, 1]);
++    // The sky behind counts as far.
++    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 0, n: EYEWARD });
++    expect(row(-6, 0, 3)).toEqual([0, 0, 0, 1, 1, 1]);
++    // A street running away from the eye: the depth jumps from pixel to pixel, and it is one plane.
++    picture = (_, y) => ({ d: 900 / (15 - y), n: UP });
++    for (let y = 0; y < 8; y++) expect(line(0, y, 3)).toBe(0);
++  });
++
++  it("takes a step in depth for an edge from some 12 cm up", () => {
++    const step = (cm: number) => {
++      picture = (x) => (x < 0 ? { d: 5, n: EYEWARD } : { d: 5 + cm / 100, n: EYEWARD });
++      return line(-1, 0, 3);
++    };
++    expect(step(11)).toBe(0);
++    expect(step(40)).toBe(1);
++  });
++
++  it("draws a corner on one of its two faces, broader along the ground than upright", () => {
++    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 6, n: UP });
++    const drawn = row(-6, 6, 3);
++    expect(drawn.slice(6)).toEqual([0, 0, 0, 0, 0, 0]);
++    expect(drawn[5]).toBe(1);
++    const width = drawn.reduce((a, b) => a + b, 0);
++    // Along the ground the hand leans on it: broader than a silhouette.
++    expect(width).toBeGreaterThan(4);
++    expect(width).toBeLessThan(6);
++    // Upright, between two walls, it is as broad as a silhouette.
++    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 6, n: [1, 0, 0] });
++    expect(row(-6, 0, 3).reduce((a, b) => a + b, 0)).toBeCloseTo(3 * INK.crease[0], 6);
++    expect(INK.crease[0]).toBeGreaterThan(0.7);
++    expect(INK.crease[0]).toBeLessThan(1.2);
++  });
++
++  it("draws a plinth's top one pixel wide as the line itself, and hands it to the walls as it widens to three", () => {
++    const ledge = (px: number, d = 5) => {
++      picture = (_, y) => ({ d, n: y >= 0 && y < px ? UP : EYEWARD });
++      return { beside: line(0, -1, 1), on: line(0, 0, 1), across: line(0, -1, 1) + line(0, px, 1) + Array.from({ length: px }, (_, y) => line(0, y, 1)).reduce((a, b) => a + b, 0) };
++    };
++    expect(ledge(1)).toMatchObject({ beside: 0, on: 1 });
++    expect(ledge(2)).toMatchObject({ beside: 0.5, on: 0.5 });
++    expect(ledge(3)).toMatchObject({ beside: 1, on: 0 });
++    // So a wall's plinth has one line without a break, whether its top is one pixel wide or two there.
++    for (const px of [1, 2, 3]) expect(ledge(px).across).toBeGreaterThanOrEqual(1);
++    // Whole up to 6 m; past 12 m the sliver comes and goes from column to column, and no row of dashes is drawn.
++    expect(ledge(1, 5.9).on).toBe(1);
++    expect(ledge(1, 7).on).toBeLessThan(1);
++    expect(ledge(1, 9).on).toBeCloseTo(0.5, 6);
++    expect(ledge(1, 11).on).toBeGreaterThan(0);
++    expect(ledge(1, 12.1).on).toBe(0);
++    // A railing's top in front of a far wall is no plinth: its outline is drawn by its depth.
++    picture = (_, y) => (y === 0 ? { d: 5, n: UP } : { d: 5.4, n: EYEWARD });
++    expect(line(0, 0, 0.5)).toBeLessThan(1);
++  });
++
++  it("leaves a road marking clean: its lift seen along the road is no silhouette, a bench's height is", () => {
++    // The eye 1.5 m over the road, looking along it: a stripe across the picture lies `lift` metres over it.
++    const road = (lift: number) => {
++      picture = (_, y) => ({ d: (1.5 - (y > 97 && y <= 103 ? lift : 0)) / (y / 800), n: UP });
++      const drawn = [98, 99, 100, 101, 102, 103].map((y) => (glsl.call("paintedLine", [[...UP], picture(0, y).d, 100 / 800, 3.6, 1], globals(0, y)).value as number[])[0]!);
++      return Math.max(...drawn);
++    };
++    expect(road(0)).toBe(0);
++    expect(road(MARKING_LIFT)).toBe(0);
++    // A bench's seat over the ground is a silhouette still.
++    expect(road(0.45)).toBeGreaterThan(0.9);
++  });
++
++  it("goes round a post by its width, thin on a cable, whole on a wide one, a little more with each pixel", () => {
++    const post = (px: number) => {
++      picture = (x) => (x >= 0 && x < px ? { d: 6, n: EYEWARD } : { d: 30, n: EYEWARD });
++      return row(0, px, 3).reduce((a, b) => a + b, 0);
++    };
++    expect(post(3)).toBeLessThan(2.5);
++    expect(post(5)).toBeLessThan(3);
++    expect(post(20)).toBeCloseTo(6, 6);
++    // No knots along a gutter: a pixel more of width never adds more than a pixel of ink.
++    for (let px = 4; px < 20; px++) expect(Math.abs(post(px + 1) - post(px)), `${px} px`).toBeLessThan(1.01);
++    // On its share of the whole: at ten pixels under half is ink.
++    expect(post(10) / 10).toBeLessThan(0.5);
++  });
++
++  it("draws a gap under four pixels between two walls as one thin line, unbroken as it narrows to one", () => {
++    const gap = (px: number) => {
++      picture = (x) => (x >= 0 && x < px ? { d: 12.6, n: EYEWARD } : { d: x < 0 ? 9.6 : 9.7, n: EYEWARD });
++      return row(-6, 0, 3).reduce((a, b) => a + b, 0);
++    };
++    expect(gap(1)).toBeCloseTo(1, 6);
++    expect(gap(2)).toBeCloseTo(1, 6);
++    expect(gap(8)).toBeCloseTo(3, 6);
++  });
++
++  it("draws no crease between a cable and the wall behind it, and one where a wall meets the ground", () => {
++    // A cable three pixels thick, its normal up, `off` metres in front of a wall 14 m away.
++    const cable = (off: number) => {
++      picture = (_, y) => (y >= 0 && y < 4 ? { d: 14 - off, n: UP } : { d: 14, n: EYEWARD });
++      return line(0, -1, 3);
++    };
++    expect(cable(0.5)).toBe(0);
++    expect(cable(0.2)).toBe(0);
++    expect(cable(0.05)).toBeGreaterThan(0.9);
++    // Where the pavement lies a little lower than the wall's foot, the ground at the edge is a step further off: the line stays.
++    picture = (_, y) => (y >= 0 ? { d: 4, n: EYEWARD } : { d: 4.22 + 0.012 * y, n: UP });
++    expect(line(0, 0, 3)).toBe(1);
++    expect(line(0, 1, 3)).toBe(1);
++    // The ground runs towards the eye by half a metre a pixel: its line at the wall's foot is whole all the same.
++    picture = (_, y) => (y >= 0 ? { d: 20, n: EYEWARD } : { d: 20 + 0.45 * y, n: UP });
++    expect(line(0, 0, 3)).toBeGreaterThan(0.9);
++    expect(line(0, 1, 3)).toBeGreaterThan(0.9);
++  });
++
++  it("thins out where lines stand on every side of a pixel, far off only, so nets of cables do not run into a blot", () => {
++    // Bars one pixel wide, two apart: every bar has the far wall on both sides, above and below too in the second picture.
++    const dark = (d: number, net: boolean) => {
++      picture = (x, y) => (x % 3 === 0 && (!net || y % 3 === 0) ? { d, n: EYEWARD } : { d: d * 4, n: EYEWARD });
++      return 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], d], globals(0, 0)).value as number[])[0]!;
++    };
++    expect(dark(20, true)).toBeLessThan(0.55 * dark(3, true));
++    expect(dark(20, true)).toBeGreaterThan(0.3 * dark(3, true));
++    expect(dark(20, false)).toBeGreaterThan(1.3 * dark(20, true));
++  });
++
++  it("takes how the surface is turned from the pixel's own ray", () => {
++    // Ground at the foot of the picture, seen along a ray going down: the marking's step is not drawn. The same step on a wall is.
++    const inked = (n: V3) => {
++      picture = (x) => (x < 0 ? { d: 12, n } : { d: 12.5, n });
++      const u = { ...globals(-1, 0), inkAcross: [0.9, 0, 0], inkUp: [0, 0.5, 0], vUV: [-1, 0] };
++      // vUV is in pixels here: the ray of the pixel comes out of the middle, set to look slightly down.
++      return 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...n], 12], { ...u, inkMiddle: [2.7, 0.35, 1] }).value as number[])[0]!;
++    };
++    expect(inked(EYEWARD)).toBeGreaterThan(0.6);
++    expect(inked(UP)).toBeLessThan(0.05);
++  });
++
++  it("goes out into the haze's colour far off instead of ending", () => {
++    picture = (x) => (x < 0 ? { d: 60, n: EYEWARD } : { d: 300, n: EYEWARD });
++    const scene = [0.3, 0.2, 0.5];
++    const ink = (air: number) => glsl.call("paintedInk", [scene, 1, [...EYEWARD], 60], globals(-1, 0, air)).value as number[];
++    const off = (c: number[]) => Math.hypot(...c.map((x, i) => x - AIR[i]!));
++    // Today's line is almost gone at 60 m; this one is there in clear air, and in thick haze it is the haze.
++    expect(off(ink(0))).toBeGreaterThan(0.2);
++    expect(off(ink(1 / 60))).toBeLessThan(0.6 * off(ink(0)));
++    expect(off(ink(1 / 15))).toBeLessThan(0.01);
++    // And weaker with it: against a light brighter than the haze a net of far lines is no scribble.
++    const over = (air: number) => (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], 60], globals(-1, 0, air)).value as number[])[0]!;
++    expect(1 - over(1 / 15)).toBeGreaterThan(0.1);
++    expect(1 - over(1 / 15)).toBeLessThan(0.25);
++  });
++
++  it("finds the point of the world under a pixel, so the hand stays on the wall as the camera moves", () => {
++    const eye = new Vector3(3, 1.6, -8);
++    const point = new Vector3(6.2, 4.4, 9.5);
++    for (const [target, shift] of [[new Vector3(4, 2, 6), 0], [new Vector3(7, 5, 12), 0], [new Vector3(5, 3, 8), 0.4]] as const) {
++      const view = Matrix.LookAtLH(eye, target, Vector3.Up());
++      const lens = Matrix.PerspectiveFovLH(1.1, 16 / 9, 0.1, 700);
++      lens.addAtIndex(9, -shift);
++      const camera = { getViewMatrix: () => view, getProjectionMatrix: () => lens } as unknown as Camera;
++      const u: Record<string, Vector3> = {};
++      const colours: string[] = [];
++      new PaintedInk(camera, () => NIGHT_RIG).apply({ setVector3: (k, v) => (u[k] = v.clone()), setColor3: (k, c) => colours.push(`${k} ${c.toHexString().toLowerCase()}`), setFloat: (k, v) => colours.push(`${k} ${v}`) });
++      const seen = Vector3.TransformCoordinates(point, view);
++      const on = Vector3.TransformCoordinates(seen, lens);
++      const back = u["inkEye"]!.add(u["inkMiddle"]!.add(u["inkAcross"]!.scale(on.x)).add(u["inkUp"]!.scale(on.y)).scale(seen.z));
++      expect(Vector3.Distance(back, point)).toBeLessThan(1e-4);
++      expect(colours).toEqual([`airColor ${NIGHT_RIG.fogColor.toLowerCase()}`, `airDensity ${NIGHT_RIG.fogDensity}`]);
++    }
++  });
++});
+diff --git a/packages/engine/test/skyline-moonlit.test.ts b/packages/engine/test/skyline-moonlit.test.ts
+new file mode 100644
+index 00000000..da8114dd
+--- /dev/null
++++ b/packages/engine/test/skyline-moonlit.test.ts
+@@ -0,0 +1,209 @@
++import { describe, expect, it } from "vitest";
++import { NIGHT_RIG } from "../src/npr/lighting";
++import { BODY_GLOW } from "../src/renderer/mapcity/skyline-bodies";
++import { TRAFFIC } from "../src/renderer/mapcity/skyline-life";
++import { MOONLIT, MOONLIT_LOOK, MOONLIT_VERTEX, TOWER_FRAGMENT } from "../src/renderer/mapcity/skyline-shader";
++import { glslProgram, preprocess } from "./glsl-run";
++
++/** The skyline's towers of the trial look (ADR-0143, `?look=wieze`), run on the CPU (`glsl-run.ts`) beside today's. */
++
++const FOG = [0.1, 0.085, 0.15];
++const GLOW = [0.17, 0.16, 0.2];
++/** The walls of a tower by the moon of every rig: the south one is lit, the north one and the east one are in the shadow. */
++const [SOUTH, NORTH, WEST, EAST] = [[0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]] as const;
++const MOON = [NIGHT_RIG.sunDir.x, NIGHT_RIG.sunDir.y, NIGHT_RIG.sunDir.z];
++const MOON_COLOR = [1, 3, 5].map((i) => parseInt(NIGHT_RIG.sunColor.slice(i, i + 2), 16) / 255);
++const programs = { now: glslProgram(TOWER_FRAGMENT, [MOONLIT]), today: glslProgram(TOWER_FRAGMENT) };
++interface Point {
++  readonly n?: readonly number[];
++  /** On the tower's face: metres from its middle, metres over the ground. */
++  readonly at?: readonly [number, number];
++  readonly dist?: number;
++  readonly seed?: number;
++  readonly day?: number;
++  readonly lit?: number;
++  readonly rise?: number;
++  readonly fog?: number;
++}
++const H = 200;
++/** A tower's pixel, on its moonlit wall unless told otherwise. */
++const pixel = (look: keyof typeof programs, { n = SOUTH, at = [3, 120], dist = 300, seed = 0.37, day = 0, lit = 1, rise = 0.3, fog = 0.02 }: Point = {}): number[] =>
++  programs[look].call("main", [], {
++    vLocal: n[0] ? [0, at[1], at[0]] : [at[0], at[1], 0], vNormal: [...n], vColor: [1, 1, 1, 1], vSeed: seed, vDist: dist, moonDir: MOON, moonColor: MOON_COLOR, vTop: H, vRise: rise,
++    silhouette: [0.05, 0.05, 0.08], fogColor: FOG, cityGlow: GLOW, fogDensity: fog, lit, day, time: 0, gl_FragColor: [0, 0, 0, 0],
++  }).out["gl_FragColor"] as number[];
++const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
++const off = (a: readonly number[], b: readonly number[]): number => Math.max(...[0, 1, 2].map((i) => Math.abs(a[i]! - b[i]!)));
++/** The lit cells of a face on the dark side (or the bright one): one sample in the middle of each of the look's cells. */
++const cells = (seed: number, n: readonly number[] = NORTH, cols = 20, rows = 28): boolean[][] => {
++  const [w, h] = MOONLIT_LOOK.cell;
++  return Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
++    const at = [(c + 0.5) * w, (r + 0.53) * h + 120] as const;
++    return off(pixel("now", { at, seed, n }), pixel("now", { at, seed, n, lit: 0 })) > 0.1;
++  }));
++};
++
++describe("the skyline's towers in the moonlight (ADR-0143)", () => {
++  it("are out of the player's program: only the define brings them in", () => {
++    expect(preprocess(TOWER_FRAGMENT)).not.toMatch(/moon|mist|towerWindows|vRise/i);
++    expect(preprocess(MOONLIT_VERTEX).trim()).toBe("");
++    expect(preprocess(TOWER_FRAGMENT, [MOONLIT])).toMatch(/towerWindows\(at, cell/);
++  });
++
++  it("are split hard into a moonlit side and a dark one, dark as the night all the same", () => {
++    const wall = { at: [1.4, 122], lit: 0, dist: 200 } as const;
++    const [bright, dark] = [pixel("now", { ...wall, n: SOUTH }), pixel("now", { ...wall, n: NORTH })];
++    expect(luma(bright) / luma(dark)).toBeGreaterThan(3);
++    expect(luma(dark)).toBeLessThan(luma(pixel("today", wall)));
++    expect(luma(bright)).toBeLessThan(0.25);
++    // Each wall is whole, one side of the moon or the other; of a side the two walls differ by a little.
++    expect(luma(pixel("now", { ...wall, n: WEST })) / luma(bright)).toBeCloseTo(1.2, 1);
++    expect(luma(pixel("now", { ...wall, n: EAST })) / luma(dark)).toBeCloseTo(1.2, 0);
++    // By day too, more softly.
++    const byDay = [SOUTH, NORTH].map((n) => luma(pixel("now", { ...wall, n, day: 1 })));
++    expect(byDay[0]! / byDay[1]!).toBeGreaterThan(1.15);
++    expect(byDay[0]! / byDay[1]!).toBeLessThan(luma(bright) / luma(dark));
++  });
++
++  it("keep their sides wherever the eye stands: no jump on a walk past the moon's azimuth, step by step of 20 cm", () => {
++    // The vertex stage hands the fragment nothing of where the eye is but how steeply it looks up, for the mist's colour.
++    const stage = preprocess(MOONLIT_VERTEX, [MOONLIT]);
++    expect(stage.match(/varying \w+ \w+/g)).toEqual(["varying float vTop", "varying float vRise"]);
++    const run = glslProgram(MOONLIT_VERTEX, [MOONLIT]);
++    const moon = [MOON[0]! / Math.hypot(MOON[0]!, MOON[2]!), MOON[2]! / Math.hypot(MOON[0]!, MOON[2]!)] as const;
++    for (const n of [SOUTH, NORTH, WEST, EAST]) {
++      const seen = Array.from({ length: 41 }, (_, i) => {
++        // Along the line square to the moon's, 600 m from the tower, 4 m to either side of that azimuth.
++        const across = (i - 20) * 0.2;
++        const eye = [moon[0] * 600 - moon[1] * across, 1.7, moon[1] * 600 + moon[0] * across];
++        const { vRise } = run.call("moonlit", [[3, 120, 0], H], { eye, vTop: 0, vRise: 0 }).out as unknown as { vRise: number };
++        return pixel("now", { n, at: [1.4, 122], lit: 0, dist: Math.hypot(eye[0]! - 3, 118.3, eye[2]!), rise: vRise });
++      });
++      seen.slice(1).forEach((c, i) => expect(off(c, seen[i]!)).toBeLessThan(0.001));
++    }
++  });
++
++  it("stand with their feet in the mist, in the very colour of the sky behind them", () => {
++    const { solid, clear, share } = MOONLIT_LOOK.mist;
++    const foot = pixel("now", { at: [3, solid - 1], rise: 0, dist: 1100 });
++    FOG.forEach((c, i) => expect(foot[i]).toBeCloseTo(c + GLOW[i]!, 6));
++    // Out of it over the top of the mist, the taller the tower the higher.
++    const top = clear + share * H;
++    const veiled = (y: number, dist = 1100) => off(pixel("now", { at: [1.4, y], lit: 0, rise: 0, dist }), pixel("now", { at: [1.4, y], lit: 0, rise: 1, dist }));
++    expect(veiled(top + 1)).toBe(0);
++    expect(veiled(top - 12)).toBeGreaterThan(0);
++    expect(veiled(solid + 1)).toBeGreaterThan(0.9 * veiled(solid - 1));
++    // In metres, on a tower of 200: whole at 4 m, half gone at 27, a last veil at 45.
++    expect(veiled(4)).toBeCloseTo(veiled(1), 9);
++    expect(veiled(27) / veiled(1)).toBeGreaterThan(0.4);
++    expect(veiled(27) / veiled(1)).toBeLessThan(0.6);
++    expect(veiled(45) / veiled(1)).toBeGreaterThan(0.01);
++    // Up to 350 m off half of it, so near towers keep their black; all of it from a kilometre.
++    expect(veiled(2, 340)).toBeCloseTo(0.5 * veiled(2), 6);
++    expect(veiled(2, 200)).toBeCloseTo(0.5 * veiled(2), 6);
++    expect(veiled(2, 675)).toBeGreaterThan(0.7 * veiled(2));
++    expect(veiled(2, 675)).toBeLessThan(0.8 * veiled(2));
++    expect(veiled(2, 1000)).toBeCloseTo(veiled(2), 6);
++  });
++
++  it("step back whole behind a thin veil, a fifth of the haze from 700 m on, none at 150", () => {
++    // The top of a tower, over the mist, on its darkest wall: how far it has gone to the haze's colour.
++    const gone = (dist: number) => {
++      const [wall, there] = [1, dist].map((d) => pixel("now", { n: NORTH, at: [5, 190], lit: 0, dist: d, fog: 0.0001 }));
++      return (there![0]! - wall![0]!) / (FOG[0]! - wall![0]!);
++    };
++    expect(gone(150)).toBeCloseTo(0, 3);
++    expect(gone(425)).toBeCloseTo(0.5 * MOONLIT_LOOK.veil.share, 2);
++    expect(gone(700)).toBeCloseTo(MOONLIT_LOOK.veil.share, 2);
++    expect(gone(1500)).toBeCloseTo(MOONLIT_LOOK.veil.share, 2);
++    expect(MOONLIT_LOOK.veil.share).toBeGreaterThan(0.1);
++    expect(MOONLIT_LOOK.veil.share).toBeLessThan(0.3);
++  });
++
++  it("are calm walls by day: bands of several floors, no darker by more than 15 hundredths, and none far off", () => {
++    const column = (dist: number, n: readonly number[] = SOUTH) => Array.from({ length: 200 }, (_, i) => luma(pixel("now", { n, day: 1, at: [1.4, 90 + i * 0.5], dist })));
++    for (const n of [SOUTH, EAST]) {
++      const near = column(200, n);
++      const [lo, hi] = [Math.min(...near), Math.max(...near)];
++      expect(1 - lo / hi).toBeGreaterThan(0.05);
++      expect(1 - lo / hi).toBeLessThan(0.15);
++      // A band is three floors or more, 12 m: a hundred metres of wall have fewer than ten edges.
++      expect(near.slice(1).filter((v, i) => Math.abs(v - near[i]!) > 0.02 * hi).length).toBeLessThan(10);
++    }
++    const spread = (dist: number) => ((c) => 1 - Math.min(...c) / Math.max(...c))(column(dist));
++    expect(spread(900)).toBeLessThan(0.7 * spread(490));
++    expect(spread(900)).toBeGreaterThan(0);
++    expect(spread(1300)).toBeLessThan(1e-9);
++  });
++
++  it("have windows the size of a storey's: some 3 m by 2, one in 4.5 m", () => {
++    const [w, h] = MOONLIT_LOOK.cell;
++    // A lit block, walked across and up in steps of 10 cm: lit runs no longer than a window.
++    const at = cells(0.37).flatMap((row, r) => row.flatMap((on, c) => (on && !row.every(Boolean) ? [[(c + 0.5) * w, (r + 0.53) * h + 120] as const] : [])))[0]!;
++    const run = (dx: number, dy: number) => {
++      let n = 1;
++      for (const s of [1, -1]) for (let i = 1; i < 60; i++) {
++        const p = [at[0] + s * i * dx, at[1] + s * i * dy] as const;
++        if (off(pixel("now", { n: NORTH, at: p }), pixel("now", { n: NORTH, at: p, lit: 0 })) < 0.1) break;
++        n++;
++      }
++      return n * 0.1;
++    };
++    expect(run(0.1, 0)).toBeGreaterThan(2.5);
++    expect(run(0.1, 0)).toBeLessThan(3.5);
++    expect(run(0, 0.1)).toBeGreaterThan(1.5);
++    expect(run(0, 0.1)).toBeLessThan(2.5);
++  });
++
++  it("have their lights in clusters and bands with dark wall between, more of them on the dark side", () => {
++    let alike = 0;
++    let pairs = 0;
++    let lit = 0;
++    let bands = 0;
++    for (const seed of [0.12, 0.37, 0.61, 0.88]) {
++      const face = cells(seed);
++      face.forEach((row, r) => {
++        const share = row.filter(Boolean).length / row.length;
++        lit += share / face.length / 4;
++        const around = [face[r - 1], face[r + 1]].flatMap((x) => (x ? [x.filter(Boolean).length / x.length] : []));
++        if (share > 0.7 && around.every((a) => a < share - 0.25)) bands++;
++        for (let c = 1; c < row.length; c++) {
++          pairs++;
++          if (row[c] === row[c - 1]) alike++;
++        }
++      });
++    }
++    expect(lit).toBeGreaterThan(0.1);
++    expect(lit).toBeLessThan(0.55);
++    // Neighbours go together far more often than rolls of the same share on their own.
++    expect(alike / pairs).toBeGreaterThan(lit ** 2 + (1 - lit) ** 2 + 0.12);
++    expect(bands).toBeGreaterThan(2);
++    const count = (n: readonly number[]) => cells(0.37, n).flat().filter(Boolean).length;
++    expect(count(NORTH)).toBeGreaterThan(1.15 * count(SOUTH));
++  });
++
++  it("change over smoothly to coarser windows between the two far distances", () => {
++    // Windows up to 700 m, whole floors from 1.1 km on.
++    const [near, far] = [700, 1100];
++    const at = Array.from({ length: 80 }, (_, i) => [(i * 7.3) % 150, 100 + ((i * 11.7) % 90)] as const);
++    const glows = (dist: number) => at.map((a) => pixel("now", { at: a, dist, n: NORTH }).map((c, i) => c - pixel("now", { at: a, dist, n: NORTH, lit: 0 })[i]!));
++    const apart = (a: number[][], b: number[][]) => a.reduce((s, c, i) => s + off(c, b[i]!), 0) / a.length;
++    // Nothing moves up to the first distance, and past the second; between them the two grids are mixed.
++    expect(apart(glows(near - 100), glows(near))).toBeLessThan(0.02);
++    expect(apart(glows(far), glows(far + 100))).toBeLessThan(0.02);
++    expect(apart(glows(near), glows(far))).toBeGreaterThan(0.05);
++    const middle = glows((near + far) / 2);
++    expect(apart(glows(near), middle)).toBeLessThan(apart(glows(near), glows(far)));
++  });
++
++  it("leave the bridges, the ads' frames and the day's haze to today's rules", () => {
++    // The light of a band and of a skybridge's underside with its pods, and the pixel under it.
++    for (const seed of [BODY_GLOW, TRAFFIC + 0.3]) {
++      const strip = { seed, at: [3, 190], dist: 200 } as const;
++      expect(off(pixel("now", strip), pixel("today", strip))).toBeLessThan(0.25);
++      expect(off(pixel("now", strip), pixel("now", { ...strip, lit: 0 }))).toBeGreaterThan(0.5);
++    }
++    const day = pixel("now", { day: 1, at: [1.4, 150], dist: 900 });
++    expect(luma(day)).toBeLessThan(1.6 * luma(pixel("today", { day: 1, at: [1.4, 150], dist: 900 })));
++  });
++});

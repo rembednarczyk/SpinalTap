@@ -1,0 +1,1223 @@
+diff --git a/changelog.d/2026-12-22-cudze-trafienie.md b/changelog.d/2026-12-22-cudze-trafienie.md
+new file mode 100644
+index 00000000..3d7081fb
+--- /dev/null
++++ b/changelog.d/2026-12-22-cudze-trafienie.md
+@@ -0,0 +1 @@
++Ganger trafiony cudzym autem albo kulą rozgląda się tam, gdzie stoi, zamiast ruszać na Seki, której nie widział; jej własne trafienia alarmują jak dotąd (G-1968).
+diff --git a/changelog.d/2026-12-22-ostatni-cios.md b/changelog.d/2026-12-22-ostatni-cios.md
+new file mode 100644
+index 00000000..de2ba916
+--- /dev/null
++++ b/changelog.d/2026-12-22-ostatni-cios.md
+@@ -0,0 +1 @@
++Śmierć liczy się temu, kto zadał ostatni cios: ktoś, kogo Seki tylko zraniła, a dobiło cudze auto, nie jest już jej morderstwem ani stratą reputacji, a gang nie mści się na niej za cudze auto (G-1964, G-1172, G-1969).
+diff --git a/changelog.d/2026-12-22-wybuch-pancerz.md b/changelog.d/2026-12-22-wybuch-pancerz.md
+new file mode 100644
+index 00000000..0bcb8000
+--- /dev/null
++++ b/changelog.d/2026-12-22-wybuch-pancerz.md
+@@ -0,0 +1 @@
++Wybuch własnego ładunku rani Seki po odjęciu pancerza i według poziomu trudności, jak strzał; upadek boli tak samo na każdym poziomie (G-1967).
+diff --git a/changelog.d/2026-12-22-wybuch-przestepstwo.md b/changelog.d/2026-12-22-wybuch-przestepstwo.md
+new file mode 100644
+index 00000000..9369ead2
+--- /dev/null
++++ b/changelog.d/2026-12-22-wybuch-przestepstwo.md
+@@ -0,0 +1 @@
++Wybuch ładunku Seki jest przestępstwem jak strzał: zraniony pracownik hali to napaść, zabity morderstwo, jeśli ktoś ją przy tym widział (G-1966).
+diff --git a/docs/mutacje/h3-a-ostatni-cios.json b/docs/mutacje/h3-a-ostatni-cios.json
+new file mode 100644
+index 00000000..4641eb71
+--- /dev/null
++++ b/docs/mutacje/h3-a-ostatni-cios.json
+@@ -0,0 +1,13 @@
++{
++  "opis": "Ostatni cios (G-1964, G-1172, G-1969): każde miejsce, które przypisuje śmierć, cofnięte osobno",
++  "testy": ["packages/sim/test/last-blow.test.ts", "packages/sim/test/deal-damage-sites.test.ts", "packages/sim/test/reputation.test.ts"],
++  "mutacje": [
++    { "nazwa": "martwy zmienia sprawcę", "plik": "packages/sim/src/world/deal-damage.ts", "tekst": "  const alive = target.health.current > 0;", "zamiana": "  const alive = target.health.current >= 0;", "oczekiwanie": "pada" },
++    { "nazwa": "żywy z 1 HP nie zmienia sprawcy", "plik": "packages/sim/src/world/deal-damage.ts", "tekst": "  const alive = target.health.current > 0;", "zamiana": "  const alive = target.health.current > 1;", "oczekiwanie": "pada" },
++    { "nazwa": "śmiertelne koło w ślizgu bez sprawcy", "plik": "packages/sim/src/world/vehicle/run-over.ts", "tekst": "    run.by = by;\n", "zamiana": "", "oczekiwanie": "pada" },
++    { "nazwa": "auto bez niej nie zapisuje sprawcy", "plik": "packages/sim/src/world/vehicle/strike.ts", "tekst": "  b.lastHitBy = by;", "zamiana": "  if (driver) b.lastHitBy = by;", "oczekiwanie": "pada" },
++    { "nazwa": "auto zostawia styl", "plik": "packages/sim/src/world/vehicle/strike.ts", "tekst": "  b.lastHitStyle = undefined;\n", "zamiana": "", "oczekiwanie": "pada" },
++    { "nazwa": "wybuch bez sprawcy na konto gracza", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "      by: by?.id ?? e.id,", "zamiana": "      by: by?.id ?? e.lastHitBy ?? e.id,", "oczekiwanie": "pada" },
++    { "nazwa": "pusty sprawca na jej konto", "plik": "packages/sim/src/systems/death-system.ts", "tekst": "      if (byPlayer && e.faction) apply", "zamiana": "      if ((byPlayer || e.lastHitBy === undefined) && e.faction) apply", "oczekiwanie": "pada" }
++  ]
++}
+diff --git a/docs/mutacje/h3-b-wybuch.json b/docs/mutacje/h3-b-wybuch.json
+new file mode 100644
+index 00000000..c2301ee9
+--- /dev/null
++++ b/docs/mutacje/h3-b-wybuch.json
+@@ -0,0 +1,12 @@
++{
++  "opis": "Wybuch ładunku (G-1966, G-1967): przestępstwo, zapis w jego kroku, pancerz i trudność",
++  "testy": ["packages/sim/test/w3-blast.test.ts"],
++  "mutacje": [
++    { "nazwa": "wybuch bez napaści", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "      noteAssault: !!by,", "zamiana": "      noteAssault: false,", "oczekiwanie": "pada" },
++    { "nazwa": "bez pancerza", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), \"torso\")))", "zamiana": "raw", "oczekiwanie": "pada" },
++    { "nazwa": "bez trudności", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "landedDamage(ctx, e, Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), \"torso\"))))", "zamiana": "Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), \"torso\")))", "oczekiwanie": "pada" },
++    { "nazwa": "pancerz także innym", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "  e.player ? landedDamage", "zamiana": "  e.id > 0 ? landedDamage", "oczekiwanie": "pada" },
++    { "nazwa": "zapis bez śmierci po wybuchu", "plik": "packages/sim/src/simulation.ts", "tekst": "deathSystem.run(ctx);", "zamiana": "{}", "oczekiwanie": "pada" },
++    { "nazwa": "zapis bez zgłoszenia", "plik": "packages/sim/src/simulation.ts", "tekst": "    settleOffences(ctx);\n", "zamiana": "", "oczekiwanie": "pada" }
++  ]
++}
+diff --git a/docs/mutacje/h3-c-cudze-trafienie.json b/docs/mutacje/h3-c-cudze-trafienie.json
+new file mode 100644
+index 00000000..705cca59
+--- /dev/null
++++ b/docs/mutacje/h3-c-cudze-trafienie.json
+@@ -0,0 +1,13 @@
++{
++  "opis": "Cudze trafienie (G-1968): szukanie na miejscu bez położenia Seki",
++  "testy": ["packages/sim/test/foreign-hit.test.ts", "packages/sim/test/last-blow.test.ts", "packages/sim/test/deal-damage-sites.test.ts"],
++  "mutacje": [
++    { "nazwa": "cudze auto alarmuje", "plik": "packages/sim/src/world/vehicle/strike.ts", "tekst": "stir(b, driver ? \"fight\" : \"search\");", "zamiana": "stir(b, \"fight\");", "oczekiwanie": "pada" },
++    { "nazwa": "jej auto nie alarmuje", "plik": "packages/sim/src/world/vehicle/strike.ts", "tekst": "stir(b, driver ? \"fight\" : \"search\");", "zamiana": "stir(b, \"search\");", "oczekiwanie": "pada" },
++    { "nazwa": "cudzy strzał alarmuje", "plik": "packages/sim/src/systems/combat-system.ts", "tekst": "    alert: shot.shooter.player ? \"fight\" : \"search\",", "zamiana": "    alert: \"fight\",", "oczekiwanie": "pada" },
++    { "nazwa": "szukanie gubi ogłuszonego", "plik": "packages/sim/src/world/look-around.ts", "tekst": " || e.unconscious) return;", "zamiana": ") return;", "oczekiwanie": "pada" },
++    { "nazwa": "szukanie przerywa walkę", "plik": "packages/sim/src/world/look-around.ts", "tekst": "!e.ai || e.ai.alerted || ", "zamiana": "!e.ai || ", "oczekiwanie": "pada" },
++    { "nazwa": "szukanie ×0,5", "plik": "packages/sim/src/world/look-around.ts", "tekst": "export const SEARCH_SECONDS = 6;", "zamiana": "export const SEARCH_SECONDS = 3;", "oczekiwanie": "pada", "testy": ["packages/sim/test/foreign-hit.test.ts", "packages/sim/test/wave1-street.test.ts"] },
++    { "nazwa": "szukanie ×3", "plik": "packages/sim/src/world/look-around.ts", "tekst": "export const SEARCH_SECONDS = 6;", "zamiana": "export const SEARCH_SECONDS = 18;", "oczekiwanie": "pada", "testy": ["packages/sim/test/foreign-hit.test.ts", "packages/sim/test/wave1-street.test.ts"] }
++  ]
++}
+diff --git a/e2e/w3-cover.spec.ts b/e2e/w3-cover.spec.ts
+index c72dc6b5..dbb3e62a 100644
+--- a/e2e/w3-cover.spec.ts
++++ b/e2e/w3-cover.spec.ts
+@@ -189,7 +189,8 @@ test("a W-3 gunner hides crouched behind belt L1 facing it, and stands to peek a
+     s.step(1);
+     const tag = `contract:${sim.domain.contracts.active!.id}`;
+     const crew = () => [...sim.world].filter((e) => e.tag === tag && (e.health?.current ?? 0) > 0);
+-    for (const e of crew()) e.health = { current: 0, max: e.health!.max };
++    // By her hand, as the fixture's (G-1969): a death of nobody's doing costs her nothing with Tessen.
++    for (const e of crew()) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
+     s.step(1);
+     await go(at.armoury, Math.PI);
+     s.step(1);
+diff --git a/packages/app/test/w3-sabotage-session.test.ts b/packages/app/test/w3-sabotage-session.test.ts
+index da1790c8..3f21db1e 100644
+--- a/packages/app/test/w3-sabotage-session.test.ts
++++ b/packages/app/test/w3-sabotage-session.test.ts
+@@ -82,7 +82,8 @@ describe("W-3's sabotage in a session (ADR-0082 stage 3)", () => {
+     // The four posts, the shift manager on the mezzanine (G-929) and the observer in the tower's cabin (G-908).
+     const crew = [...session.sim.world].filter((e) => e.tag === contractTag(job.id));
+     expect(crew).toHaveLength(6);
+-    for (const g of crew) g.health = { current: 0, max: g.health!.max };
++    // By her hand (G-1969): a death of nobody's doing costs her nothing.
++    for (const g of crew) Object.assign(g, { health: { current: 0, max: g.health!.max }, lastHitBy: session.sim.player()!.id });
+     atCore(session);
+     expect(ui(u).prompt ?? "").toMatch(/Upload the virus|Wgraj wirusa/);
+     steps(session, 1, frame({ interact: true }));
+diff --git a/packages/sim/src/simulation.ts b/packages/sim/src/simulation.ts
+index 8b4974e6..79a340ca 100644
+--- a/packages/sim/src/simulation.ts
++++ b/packages/sim/src/simulation.ts
+@@ -54,7 +54,8 @@ import { restoreScoutDrones } from "./systems/scout-drone-system";
+ import { policeSnapshot, restorePolice } from "./world/police-save";
+ import { calmStreet } from "./systems/ai/civilian-ai-system";
+ import { type EnemyScaling, enemyScalingOf } from "./world/enemy-grade";
+-import { settleCalls } from "./systems/crime-system";
++import { settleCalls, settleOffences } from "./systems/crime-system";
++import { deathSystem } from "./systems/death-system";
+ import { calmStaff } from "./systems/sabotage-witness";
+ 
+ export { BREACH_DATAMINE_EDDIES, BREACH_ICEPICK_SECONDS, BREACH_MARK_SECONDS } from "./world/contract-commands";
+@@ -303,6 +304,9 @@ export class Simulation {
+    */
+   calmForSave(): void {
+     const ctx = this.context(EMPTY_INPUT);
++    // Killed after the death system in the step (a blast, G-1966): whose doing it was is not saved, so they die before the save.
++    if ((this.player()?.health?.current ?? 0) > 0) deathSystem.run(ctx);
++    settleOffences(ctx);
+     settleCalls(ctx);
+     // Noise made after the crime system (a blast, a job's alarm, a body found, G-891) waits for
+     // the next step's crowd; it only scares, and the fear goes with the save, so it goes too.
+diff --git a/packages/sim/src/systems/ai/ganger-perception.ts b/packages/sim/src/systems/ai/ganger-perception.ts
+index ef47b0f7..1e10cfe8 100644
+--- a/packages/sim/src/systems/ai/ganger-perception.ts
++++ b/packages/sim/src/systems/ai/ganger-perception.ts
+@@ -3,6 +3,7 @@ import type { Entity } from "../../world/components";
+ import type { SimContext } from "../../world/context";
+ import { isDead } from "../../world/factory";
+ import { chestOf, clearShot, clearSight, eyeOf } from "../../world/hitscan";
++import { SEARCH_SECONDS } from "../../world/look-around";
+ import { LEVEL_GAP } from "../../world/nav";
+ import { noteDetected } from "../../world/street";
+ import { coveredFrom } from "../../world/disguise";
+@@ -76,7 +77,7 @@ const suspect = (ctx: SimContext, g: Ganger, sees: boolean, distance: number, si
+ export const TRACK_GRACE = 1.5;
+ export const LEAD_ARRIVE = 1.5;
+ export const GIVE_UP = 20;
+-export const SEARCH_SECONDS = 6;
++export { SEARCH_SECONDS };
+ /**
+  * The suspicion an AI searches with once it gives up a chase (G-295): half full, as the HUD shows
+  * a search. Left full from the alarm, the first glimpse of the player alerted it again in one step.
+diff --git a/packages/sim/src/systems/combat-system.ts b/packages/sim/src/systems/combat-system.ts
+index c5eb69d7..57d7307b 100644
+--- a/packages/sim/src/systems/combat-system.ts
++++ b/packages/sim/src/systems/combat-system.ts
+@@ -200,7 +200,7 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
+ /**
+  * One pellet hits `target` in `zone`: a raised melee guard takes some of a shot from the front
+  * (ADR-0019), `resolveAttack` draws the crit (one random number), the damage lands and any AI
+- * hit is alerted. Returns whether the player was hurt. A rolling (ADR-0126) or dashing player is not there for the
++ * hit is alerted by hers, set looking around by another's (G-1968). Returns whether the player was hurt. A rolling (ADR-0126) or dashing player is not there for the
+  * bullet (with Bullet Dance it flies back, ADR-0059), and a guard with the Tsubame reflex sends
+  * it back instead (ADR-0033).
+  */
+@@ -241,8 +241,8 @@ const hitWithPellet = (
+     zone: outcome.zone,
+     at: point,
+     noteAssault: !!shot.shooter.player,
+-    // Getting shot provokes any AI, whatever it thought of the shooter before.
+-    alert: true,
++    // Her shot provokes any AI, whatever it thought of her before; another's has it look around (G-1968).
++    alert: shot.shooter.player ? "fight" : "search",
+   });
+   return !!target.player;
+ };
+diff --git a/packages/sim/src/systems/crime-system.ts b/packages/sim/src/systems/crime-system.ts
+index 970812be..9344110c 100644
+--- a/packages/sim/src/systems/crime-system.ts
++++ b/packages/sim/src/systems/crime-system.ts
+@@ -331,6 +331,16 @@ const locatorContact = (ctx: SimContext, heat: HeatState): HeatState => {
+   return car ? heatContact(heat, car) : heatLost(heat);
+ };
+ 
++/**
++ * The deeds done after this system in the step (a blast's, G-1966) find their witnesses now: a save
++ * keeps no offence, and in the game played on the next step's run would find them (`calmForSave`).
++ */
++export const settleOffences = (ctx: SimContext): void => {
++  const offences = ctx.session.street.offences.splice(0);
++  const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
++  if (player) for (const o of offences) witness(ctx, o, player);
++};
++
+ /**
+  * The street at the end of the step (ADR-0028, ADR-0029): the crowd takes the step's noise,
+  * the player's crimes find their witnesses (camera and patrol at once, civilians after a call),
+diff --git a/packages/sim/src/systems/death-system.ts b/packages/sim/src/systems/death-system.ts
+index b5d8a899..9a874077 100644
+--- a/packages/sim/src/systems/death-system.ts
++++ b/packages/sim/src/systems/death-system.ts
+@@ -173,8 +173,8 @@ export const deathSystem: System = {
+       if (byPlayer && !isContractTarget(ctx, e)) noteTally(ctx, (t) => ({ ...t, extraKills: t.extraKills + 1 }));
+       disturb(ctx, "body", e.position, BODY_NOISE, e.id);
+       if (e.tag) raiseFlag(ctx, killedFlag(e.tag));
+-      // A death the player did not cause (Hebi shooting Oyaji) is not held against them.
+-      if (e.faction && (e.lastHitBy === undefined || e.lastHitBy === playerId)) applyReputationCause(ctx, { type: "member-killed", faction: e.faction, how: killContext(ctx, e) });
++      // A death not hers (Hebi shooting Oyaji, a car she does not drive), nor one of nobody's doing (G-1969), is not held against her.
++      if (byPlayer && e.faction) applyReputationCause(ctx, { type: "member-killed", faction: e.faction, how: killContext(ctx, e) });
+       // A fight of her style (ADR-0059): what dealt the last blow, unless hacked or knocked out first.
+       if (byPlayer && e.enemy && e.lastHitStyle) noteFight(ctx, e, e.lastHitStyle);
+       // Its loot in its body, searched there (ADR-0119 E3); with no body left, a bag where it died.
+diff --git a/packages/sim/src/systems/melee-system.ts b/packages/sim/src/systems/melee-system.ts
+index 6f079bf0..40456bdf 100644
+--- a/packages/sim/src/systems/melee-system.ts
++++ b/packages/sim/src/systems/melee-system.ts
+@@ -164,7 +164,7 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
+       zone: outcome.zone,
+       at: chest,
+       noteAssault: !!f.player,
+-      alert: true,
++      alert: f.player ? "fight" : "search",
+     });
+     if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
+     else {
+diff --git a/packages/sim/src/systems/movement-system.ts b/packages/sim/src/systems/movement-system.ts
+index 08da6523..646c94a5 100644
+--- a/packages/sim/src/systems/movement-system.ts
++++ b/packages/sim/src/systems/movement-system.ts
+@@ -344,7 +344,7 @@ const land = (ctx: SimContext, e: Entity, ground: number): void => {
+   const at = { x: e.position.x, y: ground, z: e.position.z };
+   if (hard) e.landing = damage > 0 ? HURT_LANDING_SLOW : HARD_LANDING_SLOW;
+   // Nobody pushed, so it is the faller's own doing: a fatal fall is not held against the player (death system).
+-  if (damage > 0) dealDamage(ctx, e, { amount: damage, critical: false, by: e.id, cause: "fall", style: null, zone: "leg", at, noteAssault: false, alert: false });
++  if (damage > 0) dealDamage(ctx, e, { amount: damage, critical: false, by: e.id, cause: "fall", style: null, zone: "leg", at, noteAssault: false, alert: "none" });
+   ctx.bus.emit("Landed", { entityId: e.id, drop, hard, damage, at });
+   // The player's landing is heard around (ADR-0069), from a jump or a drop past a step down.
+   if (e.player && drop > SNAP_DOWN) hearNoise(ctx, at, NOISE_LANDING);
+diff --git a/packages/sim/src/systems/sabotage-loud.ts b/packages/sim/src/systems/sabotage-loud.ts
+index 70683c17..ec610054 100644
+--- a/packages/sim/src/systems/sabotage-loud.ts
++++ b/packages/sim/src/systems/sabotage-loud.ts
+@@ -6,6 +6,7 @@ import {
+   W3_ARMOURY_LOOT,
+   W3_STATIONS,
+   type W3StationId,
++  armorFor,
+   blastDamageAt,
+   chargesLeft,
+   contractChargesKey,
+@@ -13,6 +14,7 @@ import {
+   contractStationKey,
+   gameDayOf,
+   loudTessenDelta,
++  mitigate,
+   sabotagePay,
+   stationDownFlag,
+   takenFlag,
+@@ -31,6 +33,7 @@ import { chestOf, clearShot } from "../world/hitscan";
+ import { inCreationOrder } from "../world/ordering";
+ import { contractChargeKey } from "../world/sabotage-templates";
+ import { disturb } from "../world/street";
++import { defenderOf, landedDamage } from "./combat-system";
+ import { raiseAlarm } from "./contract-system";
+ import { placeChest } from "./loot-system";
+ 
+@@ -148,25 +151,28 @@ const plant = (ctx: SimContext, contract: Contract, rate: number): void => {
+   ctx.streamer.spawnWaiting(ctx.world, ctx.state.domain.flags);
+ };
+ 
++/** What of the blast's `raw` damage lands on `e`: on her past her armour and the difficulty's share, as of a shot (G-1967); on anyone else all of it. */
++const landedBlast = (ctx: SimContext, e: Entity, raw: number): number =>
++  e.player ? landedDamage(ctx, e, Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), "torso")))) : raw;
++
+ /** One charge's blast: whoever has a body in clear line within the radius is hurt, the more the nearer. */
+ const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Entity | undefined): void => {
+   const from = { ...at, y: at.y + 0.3 };
+   for (const e of inCreationOrder(ctx.world.with("health", "body"))) {
+     const chest = chestOf(e);
+-    const amount = blastDamageAt(Math.hypot(chest.x - from.x, chest.y - from.y, chest.z - from.z));
+-    if (amount <= 0 || e.health.current <= 0 || !clearShot(ctx.world, from, chest)) continue;
++    const raw = blastDamageAt(Math.hypot(chest.x - from.x, chest.y - from.y, chest.z - from.z));
++    if (raw <= 0 || e.health.current <= 0 || !clearShot(ctx.world, from, chest)) continue;
+     dealDamage(ctx, e, {
+-      amount,
++      amount: landedBlast(ctx, e, raw),
+       critical: false,
+       by: by?.id ?? e.id,
+       cause: "blast",
+-      style: "keep",
++      style: null,
+       zone: "torso",
+       at: { ...chest },
+-      noteAssault: false,
+-      alert: true,
+-      // With nobody behind it, or on herself, the last one to hit stays (G-1172).
+-      keepKiller: !by || !!e.player,
++      // As a shot of hers (G-1966): on anyone not fighting her an assault, its death a murder, once someone sees her.
++      noteAssault: !!by,
++      alert: "fight",
+     });
+   }
+   disturb(ctx, "gunshot", at, BLAST_NOISE, by?.id ?? 0);
+diff --git a/packages/sim/src/systems/scanner-system.ts b/packages/sim/src/systems/scanner-system.ts
+index b10cc52d..263ac1b7 100644
+--- a/packages/sim/src/systems/scanner-system.ts
++++ b/packages/sim/src/systems/scanner-system.ts
+@@ -41,7 +41,7 @@ import { stepWeather } from "../world/step-weather";
+ import { drivenLocatedCar, wipeLocator } from "../world/vehicle/police-car";
+ import { alertedNear, disturb, hackFxOf, noteDetected, noteHacked } from "../world/street";
+ import { scanning, worldTimeScale } from "./ability-system";
+-import { SEARCH_SECONDS, TRACK_GRACE, effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
++import { TRACK_GRACE, effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
+ import { cameraSees } from "./crime-system";
+ import { weatherSightShare } from "./ai/weather-sight";
+ 
+@@ -279,13 +279,8 @@ const shortCircuit = (ctx: SimContext, player: Entity, target: Entity): void =>
+     const at = chestOf(target);
+     // Overload (ADR-0059): more damage, in whole points.
+     const damage = Math.round(SHORT_CIRCUIT_DAMAGE * shortCircuitScale(ctx.state.domain.progression.perks));
+-    const ai = target.ai;
+-    if (ai && !ai.alerted) {
+-      // Hurt by something it cannot see: it looks around where it stands (seeing the player alerts it).
+-      ai.lastKnown = { ...target.position };
+-      ai.search = SEARCH_SECONDS;
+-    }
+-    dealDamage(ctx, target, { amount: damage, critical: false, by: player.id, cause: "hack", style: "quickhack", zone: "torso", at, noteAssault: true, alert: false });
++    // Hurt by something it cannot see: it looks around where it stands.
++    dealDamage(ctx, target, { amount: damage, critical: false, by: player.id, cause: "hack", style: "quickhack", zone: "torso", at, noteAssault: true, alert: "search" });
+   }
+   disturb(ctx, "hack", target.position, HACK_NOISE, target.id);
+ };
+diff --git a/packages/sim/src/systems/takedown-system.ts b/packages/sim/src/systems/takedown-system.ts
+index 4c8d6e79..9c3039b4 100644
+--- a/packages/sim/src/systems/takedown-system.ts
++++ b/packages/sim/src/systems/takedown-system.ts
+@@ -189,7 +189,7 @@ const kill = (ctx: SimContext, target: Target, player: Entity, fought: boolean):
+     at: chestOf(target),
+     // An assault it is, reported by `advance` after the kill, with the body's id.
+     noteAssault: false,
+-    alert: false,
++    alert: "none",
+   });
+ };
+ 
+diff --git a/packages/sim/src/world/components/entity.ts b/packages/sim/src/world/components/entity.ts
+index 50b45718..27e79bf7 100644
+--- a/packages/sim/src/world/components/entity.ts
++++ b/packages/sim/src/world/components/entity.ts
+@@ -109,7 +109,7 @@ export interface Entity {
+   lastHitBy?: EntityId;
+   /**
+    * What the player's last blow on it was (ADR-0059 stage 6: her style), set with `lastHitBy` by
+-   * her hits and cleared by anyone else's. Transient, like it.
++   * her hits and cleared by anyone else's and by her car. Transient, like it.
+    */
+   lastHitStyle?: StyleKind;
+   /**
+diff --git a/packages/sim/src/world/deal-damage.ts b/packages/sim/src/world/deal-damage.ts
+index 5b8d8762..06be279e 100644
+--- a/packages/sim/src/world/deal-damage.ts
++++ b/packages/sim/src/world/deal-damage.ts
+@@ -1,18 +1,31 @@
+ import { type CorpseCause, type EntityId, type HitZone, type StyleKind, type Vec3, applyDamage } from "@seki/core";
+ import type { Entity } from "./components";
+ import type { SimContext } from "./context";
++import { lookAround } from "./look-around";
+ import { isEngaged, noteViolence } from "./street";
+ 
++/**
++ * What a hit does to the mind of the one hit, unless knocked out: "fight" turns it on her, as her
++ * hits do; "search" has it look around where it stands, as another's do (G-1968: it did not see her,
++ * so it is not told where she is) and a hit of hers it cannot see; "none" leaves it.
++ */
++export type Alarm = "fight" | "search" | "none";
++
++export const stir = (target: Entity, alarm: Alarm): void => {
++  if (alarm === "fight" && target.ai && !target.unconscious) target.ai.alerted = true;
++  if (alarm === "search") lookAround(target);
++};
++
+ /** One hit already worked out: its caller has drawn it and applied the guard, the armour and the difficulty. */
+ export interface DamageHit {
+   /** Whole points that land; a hit of 0 is told too. */
+   readonly amount: number;
+   readonly critical: boolean;
+-  /** Whose doing it is, the event's source and `lastHitBy`: a car's id with nobody of hers at its wheel, the target's own for a fall. */
++  /** Whose doing it is, the event's source and `lastHitBy`: a car's id with nobody of hers at its wheel, the target's own for a fall and a blast nobody set off. */
+   readonly by: EntityId;
+   readonly cause: CorpseCause;
+-  /** What it counts to in her style (`lastHitStyle`): null clears it, "keep" leaves the last one (a car, a blast). */
+-  readonly style: StyleKind | null | "keep";
++  /** What it counts to in her style (`lastHitStyle`): null (a car, a blast, a fall, anyone else's) clears it. */
++  readonly style: StyleKind | null;
+   readonly zone: HitZone;
+   readonly at: Vec3;
+   /**
+@@ -20,27 +33,29 @@ export interface DamageHit {
+    * hit of hers too when its caller reports it itself: a takedown does, after the hit, with the body's id.
+    */
+   readonly noteAssault: boolean;
+-  /** Provoke the target's AI, unless it is knocked out. */
+-  readonly alert: boolean;
++  /** What the target's AI makes of it (`stir`). */
++  readonly alert: Alarm;
+   /** The way of a car's blow; the event of any other hit has no `dir`. */
+   readonly dir?: Vec3;
+-  /** Leave `lastHitBy` as it was, though the hit is `by` someone else: today's faults G-1172 (a blast) and G-1964 (a car). To go with their fix. */
+-  readonly keepKiller?: boolean;
+ }
+ 
+ /**
+  * Deals `hit` to `target` (H3): the one way of a shot, a blow, a hack, a takedown, a fall, a blast and
+  * a death by a car. The violence first, then what is written on the target, the event last. It draws
+- * nothing, and does not pass over the dead: every pellet of a shot that kills is told.
++ * nothing, and does not pass over the dead: every pellet of a shot that kills is told, but the death
++ * stays its own blow's (G-1964).
+  */
+ export const dealDamage = (ctx: SimContext, target: Entity, hit: DamageHit): void => {
+   if (!target.health) return;
+   // Before the alert: one provoked by this very hit would count as fighting already, and the hit as no assault.
+   if (hit.noteAssault) noteViolence(ctx, target, isEngaged(target), hit.at);
++  const alive = target.health.current > 0;
+   target.health = applyDamage(target.health, hit.amount);
+-  if (!hit.keepKiller) target.lastHitBy = hit.by;
+-  if (hit.style !== "keep") target.lastHitStyle = hit.style ?? undefined;
+-  target.lastHitCause = hit.cause;
+-  if (hit.alert && target.ai && !target.unconscious) target.ai.alerted = true;
++  if (alive) {
++    target.lastHitBy = hit.by;
++    target.lastHitStyle = hit.style ?? undefined;
++    target.lastHitCause = hit.cause;
++  }
++  stir(target, hit.alert);
+   ctx.bus.emit("DamageDealt", { sourceId: hit.by, targetId: target.id, amount: hit.amount, critical: hit.critical, zone: hit.zone, at: hit.at, ...(hit.dir ? { dir: hit.dir } : {}) });
+ };
+diff --git a/packages/sim/src/world/deflect.ts b/packages/sim/src/world/deflect.ts
+index 0d178bf2..3b3b9396 100644
+--- a/packages/sim/src/world/deflect.ts
++++ b/packages/sim/src/world/deflect.ts
+@@ -53,5 +53,5 @@ export const deflectShot = (ctx: SimContext, shot: DeflectedShot, defenderOf: (e
+   if (!target?.health || !result.zone) return;
+   const outcome = resolveAttack({ damage: weapon.damage, zones: weapon.zones, critChance: 0, critMultiplier: 1, damageBonus: 0 }, defenderOf(target), rng, result.zone);
+   // A bullet sent back is the shooter's gun, not one of hers: the fight is not counted (ADR-0059 stage 6), so no style.
+-  dealDamage(ctx, target, { amount: outcome.damage, critical: false, by: defender.id, cause: "shot", style: null, zone: outcome.zone, at: result.point, noteAssault: true, alert: true });
++  dealDamage(ctx, target, { amount: outcome.damage, critical: false, by: defender.id, cause: "shot", style: null, zone: outcome.zone, at: result.point, noteAssault: true, alert: "fight" });
+ };
+diff --git a/packages/sim/src/world/look-around.ts b/packages/sim/src/world/look-around.ts
+new file mode 100644
+index 00000000..5c3fe79a
+--- /dev/null
++++ b/packages/sim/src/world/look-around.ts
+@@ -0,0 +1,15 @@
++import type { Entity } from "./components";
++
++/** Seconds an AI looks around for whoever it lost or was hurt by before it goes back to its post (ADR-0029). */
++export const SEARCH_SECONDS = 6;
++
++/**
++ * Hurt by something it cannot see, or by someone who is not Seki (G-1968): it looks around where it
++ * stands, knowing nothing of where she is (seeing her alerts it). One fighting already fights on, one
++ * knocked out is told nothing (ADR-0065).
++ */
++export const lookAround = (e: Entity): void => {
++  if (!e.ai || e.ai.alerted || e.unconscious) return;
++  e.ai.lastKnown = { ...e.position };
++  e.ai.search = SEARCH_SECONDS;
++};
+diff --git a/packages/sim/src/world/vehicle/run-over.ts b/packages/sim/src/world/vehicle/run-over.ts
+index 2ad97a95..4127d47e 100644
+--- a/packages/sim/src/world/vehicle/run-over.ts
++++ b/packages/sim/src/world/vehicle/run-over.ts
+@@ -211,10 +211,11 @@ const wheelOver = (ctx: SimContext, self: EntityId, e: Entity, wheel: number, sp
+   if (!fatal) return;
+   if (run) {
+     run.fatal = true;
++    run.by = by;
+     run.up = null;
+     // Still sliding, it dies where it stops (`strike-run.ts`); at rest already, now.
+     if (run.t < run.plan.rest.t || run.dealt) return;
+     run.dealt = true;
+   }
+-  kill(ctx, e, by, driver, DOWN);
++  kill(ctx, e, by, DOWN);
+ };
+diff --git a/packages/sim/src/world/vehicle/strike-run.ts b/packages/sim/src/world/vehicle/strike-run.ts
+index fcac2de4..b6bcddcc 100644
+--- a/packages/sim/src/world/vehicle/strike-run.ts
++++ b/packages/sim/src/world/vehicle/strike-run.ts
+@@ -2,7 +2,7 @@ import type { CarPose, StrikePhase, StrikeTrackPoint, StruckPose, Vec3 } from "@
+ import type { World } from "miniplex";
+ import type { Entity } from "../components";
+ import type { SimContext } from "../context";
+-import { kill, runDriver } from "./strike";
++import { kill } from "./strike";
+ import { LYING } from "./strike-track";
+ import type { StrikeRun, Struck } from "./thrown-types";
+ 
+@@ -96,7 +96,7 @@ export const stepStrikeRun = (ctx: SimContext, world: World<Entity>, e: Entity,
+   run.t += dt;
+   if (run.t >= run.plan.rest.t && run.fatal && !run.dealt) {
+     run.dealt = true;
+-    kill(ctx, e, run.by, runDriver(ctx, run.driver), lastWay(run));
++    kill(ctx, e, run.by, lastWay(run));
+   }
+   if (run.up !== null && run.t >= run.up + (GETUP.to - GETUP.from)) {
+     const rest = run.plan.rest.at;
+diff --git a/packages/sim/src/world/vehicle/strike.ts b/packages/sim/src/world/vehicle/strike.ts
+index 1d3d2b9b..d2eb618d 100644
+--- a/packages/sim/src/world/vehicle/strike.ts
++++ b/packages/sim/src/world/vehicle/strike.ts
+@@ -3,7 +3,7 @@ import { deriveRandom } from "../../rng/derive-random";
+ import { type Hold, foothold } from "../../systems/movement-system";
+ import type { Entity } from "../components";
+ import type { SimContext } from "../context";
+-import { dealDamage } from "../deal-damage";
++import { dealDamage, stir } from "../deal-damage";
+ import { sinkHeightAt } from "../drive-surface";
+ import { solidIndexOf } from "../solid-index";
+ import { type Collider, closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
+@@ -176,12 +176,12 @@ const promote = (ctx: SimContext, b: Entity): void => {
+  */
+ export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: EntityId, driver: Entity | undefined, dir: Vec3): boolean => {
+   if (b.health && b.health.current <= 0) return false;
+-  if (driver) {
+-    // As a blow of hers (ADR-0029): a hit-and-run (ADR-0116 stage 8c) on anyone not fighting her (one without health too, as before), its death a murder.
+-    noteViolence(ctx, b, isEngaged(b), b.position, b.unconscious ? b.id : undefined, true);
+-    b.lastHitBy = driver.id;
+-  }
+-  if (b.ai && !b.unconscious) b.ai.alerted = true;
++  // As a blow of hers (ADR-0029): a hit-and-run (ADR-0116 stage 8c) on anyone not fighting her (one without health too, as before), its death a murder.
++  if (driver) noteViolence(ctx, b, isEngaged(b), b.position, b.unconscious ? b.id : undefined, true);
++  // The last blow counts (G-1964): a car she does not drive takes over from her earlier hit, its style too.
++  b.lastHitBy = by;
++  b.lastHitStyle = undefined;
++  stir(b, driver ? "fight" : "search");
+   if (!b.health) return false;
+   b.lastHitCause = "struck";
+   const harm = Math.max(1, Math.round(b.health.max * harmShare(p)));
+@@ -195,22 +195,20 @@ export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: Entit
+ };
+ 
+ /** The death of a blow, dealt now: the rest of the health, so the death system takes it (a murder if it was one). */
+-export const kill = (ctx: SimContext, b: Entity, by: EntityId, driver: Entity | undefined, dir: Vec3): void => {
++export const kill = (ctx: SimContext, b: Entity, by: EntityId, dir: Vec3): void => {
+   if (!b.health || b.health.current <= 0) return;
+   dealDamage(ctx, b, {
+     amount: b.health.current,
+     critical: true,
+     by,
+     cause: "struck",
+-    style: "keep",
++    style: null,
+     zone: "torso",
+     at: { ...b.position },
+     dir,
+     // The blow reported it, if it was hers (`blow`).
+     noteAssault: false,
+-    alert: false,
+-    // With nobody of hers at the wheel the last one to hit stays (G-1964).
+-    keepKiller: !driver,
++    alert: "none",
+   });
+ };
+ 
+@@ -246,18 +244,11 @@ export const strikeBody = (ctx: SimContext, car: CarState, self: EntityId, b: En
+   const away = Math.hypot(plan.rest.at.x - at.x, plan.rest.at.z - at.z) > 0.1 ? { x: plan.rest.at.x - at.x, z: plan.rest.at.z - at.z } : c.push;
+   // The old clip's figure (the renderer's fallback) faces a quarter turn left of the way it flies.
+   const yaw = Math.atan2(away.x, away.z) - Math.PI / 2;
+-  const run = { plan, t: 0, fatal, dealt: false, up: fatal ? null : plan.rest.t + down, hits: [...plan.hits], by, speed: c.speed, ...(driver ? { driver: driver.id } : {}) };
++  const run = { plan, t: 0, fatal, dealt: false, up: fatal ? null : plan.rest.t + down, hits: [...plan.hits], by, speed: c.speed };
+   if (b.struck) ctx.world.removeComponent(b, "struck");
+   ctx.world.addComponent(b, "struck", { phase: "thrown", t: 0, yaw, spot: { ...at }, run });
+   b.velocity = { x: 0, y: 0, z: 0 };
+ };
+ 
+-/** The driver of a run when it is still the player (her kill), from the run's record. */
+-export const runDriver = (ctx: SimContext, driver: EntityId | undefined): Entity | undefined => {
+-  if (driver === undefined) return undefined;
+-  const p = ctx.world.with("player").first;
+-  return p?.id === driver ? p : undefined;
+-};
+-
+ /** The draws of a later blow on `b` (a wheel's), from its own stream. */
+ export const laterDraw = (ctx: SimContext, b: Entity, what: string): number => streamOf(ctx, b, what)();
+diff --git a/packages/sim/src/world/vehicle/thrown-types.ts b/packages/sim/src/world/vehicle/thrown-types.ts
+index 78eafd4d..11d9f4ee 100644
+--- a/packages/sim/src/world/vehicle/thrown-types.ts
++++ b/packages/sim/src/world/vehicle/thrown-types.ts
+@@ -32,10 +32,8 @@ export interface StrikeRun {
+   up: number | null;
+   /** The plan's blows and the wheels' since. */
+   readonly hits: StrikeHit[];
+-  /** Whom the blows count to (the driver, or the car with nobody at the wheel). */
+-  readonly by: EntityId;
+-  /** The driver when it is the player (her assault and her kill), else undefined. */
+-  readonly driver?: EntityId;
++  /** Whose the death is: the last fatal blow's, the impact's or a wheel's since (the player at the wheel, else the car; G-1964). */
++  by: EntityId;
+   /** The contact's speed (m/s). */
+   readonly speed: number;
+ }
+diff --git a/packages/sim/test/deal-damage-sites.test.ts b/packages/sim/test/deal-damage-sites.test.ts
+index 2e12034f..8eacb08e 100644
+--- a/packages/sim/test/deal-damage-sites.test.ts
++++ b/packages/sim/test/deal-damage-sites.test.ts
+@@ -5,7 +5,7 @@ import { freshDowned } from "../src/world/bodies";
+ import { chestOf } from "../src/world/hitscan";
+ import { input, run, teleportPlayer } from "./helpers";
+ import { besideHer, gangerAt, plac, withBaton, withSmg } from "./corpse-scenes";
+-import { type Entry, type Marks, type Recorder, loadDice, recordHits } from "./deal-damage-log";
++import { type Entry, type Marks, type Recorder, type Who, loadDice, recordHits } from "./deal-damage-log";
+ import { type Car, atTheWheel, press, roll, walker } from "./strike-helpers";
+ import { CROUCH, quietStreet, stallholder, takeDown, ticks, victim } from "./takedown-scenes";
+ 
+@@ -25,7 +25,7 @@ const TOUGH = 500;
+ const marks = (over: Partial<Marks>): Marks => ({ left: "some", killer: "her", style: null, cause: "shot", alerted: false, searching: false, wronged: false, ...over });
+ const dealt = (over: Partial<Extract<Entry, { on: "DamageDealt" }>>, m: Partial<Marks>): Entry => ({ on: "DamageDealt", by: "her", critical: false, zone: "torso", at: "chest", dir: "none", exact: true, worn: false, ...over, marks: marks(m) });
+ const crime = (name: string, at: Extract<Entry, { on: "crime" }>["at"], body: "it" | "nobody" = "nobody"): Entry => ({ on: "crime", crime: name, victim: "it", body, at });
+-const killed = (m: Partial<Marks>): Entry => ({ on: "EntityKilled", by: "her", marks: marks({ left: 0, ...m }) });
++const killed = (m: Partial<Marks>, by: Who = "her"): Entry => ({ on: "EntityKilled", by, marks: marks({ left: 0, ...m }) });
+ const told = (on: "AttackBlocked" | "ProjectileReflected" | "Staggered" | "Landed" | "BodyHidden" | "TakedownDone" | "step"): Entry => ({ on });
+ 
+ const hit = (r: Recorder) => () => r.count("DamageDealt") > 0;
+@@ -297,27 +297,51 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
+     ],
+   ],
+   ["a fall: nobody's but its own", fall, [dealt({ by: "it", zone: "leg", at: "floor" }, { killer: "it", cause: "fall" }), told("Landed")]],
+-  ["her charge by a ganger: provoked, no crime, the last style left", () => blast((s, at) => gangerAt(s, 4104, at, TOUGH)), [dealt({}, { style: "pistol", cause: "blast", alerted: true })]],
+   [
+-    "her charge by one knocked out: not provoked",
++    "her charge by a ganger not fighting: an assault first, then provoked, no style of hers (G-1966)",
++    () => blast((s, at) => gangerAt(s, 4104, at, TOUGH)),
++    [crime("assault", "chest"), dealt({}, { cause: "blast", alerted: true, wronged: true })],
++  ],
++  [
++    "her charge by one already fighting: no assault",
++    () =>
++      blast((s, at) => {
++        const g = gangerAt(s, 4104, at, TOUGH);
++        g.ai!.alerted = true;
++        return g;
++      }),
++    [dealt({}, { cause: "blast", alerted: true })],
++  ],
++  [
++    "her charge by one knocked out: an assault, not provoked (G-1966)",
+     () =>
+       blast((s, at) => {
+         const g = gangerAt(s, 4104, at, TOUGH);
+         knockedOut(s, g);
+         return g;
+       }),
+-    [dealt({}, { style: "pistol", cause: "blast" })],
++    [crime("assault", "chest"), dealt({}, { cause: "blast", wronged: true })],
++  ],
++  [
++    "a charge nobody is left behind, by one hit before: his own, the earlier marks gone (G-1172)",
++    () =>
++      blast((s, at) => {
++        const g = gangerAt(s, 4104, at, TOUGH);
++        s.world.remove(s.player()!);
++        return g;
++      }),
++    [dealt({ by: "it" }, { killer: "it", cause: "blast", alerted: true })],
+   ],
+   [
+-    "her charge by herself: the earlier hit stays the last one's (G-1172)",
++    "her charge by herself: her own, the earlier hit's marks gone (G-1172)",
+     () =>
+       blast((s, at) => {
+         teleportPlayer(s, at);
+         return s.player()!;
+       }),
+-    [dealt({}, { killer: "earlier", style: "pistol", cause: "blast" })],
++    [dealt({}, { cause: "blast" })],
+   ],
+-  ["her car, survived: a hit-and-run, the last style left", () => drive(5, 9, 25 / 3.6, () => ({}), hit), [crime("hitAndRun", "feet"), dealt({ at: "feet", dir: "along" }, { style: "pistol", cause: "struck", wronged: true })]],
++  ["her car, survived: a hit-and-run, no style of hers", () => drive(5, 9, 25 / 3.6, () => ({}), hit), [crime("hitAndRun", "feet"), dealt({ at: "feet", dir: "along" }, { cause: "struck", wronged: true })]],
+   [
+     "her car, fatal: the death is hers where the throw ends, whoever hit the thrown body meanwhile",
+     () => fatalStrike(false),
+@@ -327,21 +351,21 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
+       told("step"),
+       told("Landed"),
+       told("step"),
+-      dealt({ critical: true, at: "feet", dir: "along" }, { left: 0, style: "pistol", cause: "struck", wronged: true }),
++      dealt({ critical: true, at: "feet", dir: "along" }, { left: 0, cause: "struck", wronged: true }),
+       crime("murder", "feet", "it"),
+-      killed({ style: "pistol", cause: "struck", wronged: true }),
++      killed({ cause: "struck", wronged: true }),
+     ],
+   ],
+   [
+-    "a car with nobody at its wheel, fatal, on one she hit before: told as the car's, held as hers (G-1964)",
++    "a car with nobody at its wheel, fatal, on one she hit before: the car's, nothing of hers left (G-1964)",
+     () => fatalStrike(true),
+     [
+-      dealt({ by: "car", at: "feet", dir: "along" }, { killer: "nobody", cause: "struck" }),
++      dealt({ by: "car", at: "feet", dir: "along" }, { killer: "car", cause: "struck" }),
+       told("step"),
+       told("Landed"),
+       told("step"),
+-      dealt({ by: "car", critical: true, at: "feet", dir: "along" }, { left: 0, style: "pistol", cause: "struck" }),
+-      killed({ style: "pistol", cause: "struck" }),
++      dealt({ by: "car", critical: true, at: "feet", dir: "along" }, { left: 0, killer: "car", cause: "struck" }),
++      killed({ killer: "car", cause: "struck" }, "car"),
+     ],
+   ],
+   [
+@@ -353,9 +377,9 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
+     },
+     [
+       crime("hitAndRun", "feet", "it"),
+-      dealt({ critical: true, at: "feet", dir: "down" }, { left: 0, style: "pistol", cause: "struck", wronged: true }),
++      dealt({ critical: true, at: "feet", dir: "down" }, { left: 0, cause: "struck", wronged: true }),
+       crime("murder", "feet", "it"),
+-      killed({ style: "pistol", cause: "struck", wronged: true }),
++      killed({ cause: "struck", wronged: true }),
+     ],
+   ],
+   ["one knocked out and stowed: dead by her hand with no harm told", stow, [told("BodyHidden"), crime("murder", "feet"), killed({ cause: "stowed", wronged: true })]],
+diff --git a/packages/sim/test/fixtures/w3-cover-hall.ts b/packages/sim/test/fixtures/w3-cover-hall.ts
+index cbd289bf..4823739c 100644
+--- a/packages/sim/test/fixtures/w3-cover-hall.ts
++++ b/packages/sim/test/fixtures/w3-cover-hall.ts
+@@ -36,7 +36,8 @@ export const hall = (seed: number): { sim: Simulation; wave: Entity[]; g: Entity
+   step(sim);
+   const c = sim.domain.contracts.active!;
+   const crew = () => [...sim.world].filter((e) => e.tag === contractTag(c.id) && (e.health?.current ?? 0) > 0);
+-  for (const e of crew()) e.health = { current: 0, max: e.health!.max };
++  // By her hand (G-1969): a death of nobody's doing costs her nothing.
++  for (const e of crew()) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
+   step(sim);
+   teleportPlayer(sim, w3(2555, 0, 402), Math.PI);
+   step(sim);
+diff --git a/packages/sim/test/foreign-hit.test.ts b/packages/sim/test/foreign-hit.test.ts
+new file mode 100644
+index 00000000..c9dd034c
+--- /dev/null
++++ b/packages/sim/test/foreign-hit.test.ts
+@@ -0,0 +1,111 @@
++import type { Vec3 } from "@seki/core";
++import { describe, expect, it } from "vitest";
++import { type Entity, SEARCH_SECONDS, SIM_HZ, type Simulation } from "../src";
++import { fireShot } from "../src/systems/combat-system";
++import { freshDowned } from "../src/world/bodies";
++import type { SimContext } from "../src/world/context";
++import { dealDamage } from "../src/world/deal-damage";
++import { chestOf } from "../src/world/hitscan";
++import { isEngaged } from "../src/world/street";
++import { besideHer, gangerAt, plac } from "./corpse-scenes";
++import { run } from "./helpers";
++import { atTheWheel, crimes, press, record, roll, untilStrike } from "./strike-helpers";
++
++/*
++ * Hit by someone else than Seki, a ganger looks around where it stands (the user's decision of
++ * 22.12, G-1968): it is not after her and is not told where she is. Her own hits provoke it as before.
++ */
++
++const TOUGH = 5000;
++
++/** A ganger ahead of the car with its back to it, run into at 35 km/h by her or by a car she is not at the wheel of; she is out of its sight then. */
++const runInto = (hers: boolean, change: (g: Entity) => void = () => {}): { sim: Simulation; g: Entity; at: Vec3 } => {
++  const { sim, car, ahead } = atTheWheel(5);
++  const g = gangerAt(sim, 4100, ahead(9), TOUGH);
++  g.yaw = g.prevYaw = car.yaw;
++  change(g);
++  sim.session.driving = hers ? car.id : null;
++  roll(car, 35 / 3.6);
++  const hits = record(sim, "VehicleRanOver");
++  untilStrike(sim, car, hits);
++  expect(g.struck!.run!.fatal).toBe(false);
++  return { sim, g, at: hits[0]!.at };
++};
++
++describe("another's hit does not set a ganger on her (G-1968)", () => {
++  it("struck by a car she does not drive, with her out of its sight, it looks around where it was hit and goes back to its post", () => {
++    const { sim, g, at } = runInto(false);
++    expect(g.ai).toMatchObject({ alerted: false, lastKnown: at, search: SEARCH_SECONDS });
++    expect(isEngaged(g)).toBe(false);
++    // Behind a wall for good: out of the range of any sight.
++    const her = sim.player()!;
++    her.position = { ...her.position, x: her.position.x + 300 };
++    let looked = 0;
++    for (let i = 0; i < 30 * SIM_HZ && g.ai!.lastKnown; i++) {
++      sim.step(press({}));
++      expect(g.ai!.alerted).toBe(false);
++      if (g.ai!.lastKnown) expect(g.ai!.lastKnown).toEqual(at);
++      if (!g.struck && (g.ai!.search ?? 0) > 0) looked++;
++    }
++    expect(g.struck).toBeUndefined();
++    expect(g.ai!.lastKnown).toBeNull();
++    // Seconds on its feet, not those it lay.
++    expect(looked / SIM_HZ).toBeCloseTo(6, 0);
++  });
++
++  it("struck by the car she drives, it is after her", () => {
++    const { g } = runInto(true);
++    expect(g.ai!.alerted).toBe(true);
++    expect(isEngaged(g)).toBe(true);
++  });
++
++  it("one already fighting her fights on", () => {
++    const fighting = runInto(false, (g) => {
++      g.ai!.alerted = true;
++      g.ai!.lastKnown = { x: 1, y: 2, z: 3 };
++    });
++    expect(fighting.g.ai!.alerted).toBe(true);
++    expect(fighting.g.ai!.lastKnown).not.toEqual(fighting.at);
++  });
++
++  it("a gang mate's bullet: he looks around where he stands; hers provokes him, one knocked out hears of neither", () => {
++    const shot = (by: "her" | "mate", out = false) => {
++      const sim = plac();
++      sim.step();
++      const mate = gangerAt(sim, 4101, besideHer(sim, -4, 12), TOUGH);
++      const g = gangerAt(sim, 4102, besideHer(sim, 0, 12), TOUGH);
++      if (out) {
++        sim.world.addComponent(g, "unconscious", true);
++        sim.world.addComponent(g, "downed", freshDowned(sim.player()!.position, false));
++      }
++      const to = chestOf(g);
++      // From between them, past the mate, along the street.
++      const from = { x: (chestOf(mate).x + to.x) / 2, y: to.y, z: (chestOf(mate).z + to.z) / 2 };
++      const d = Math.hypot(to.x - from.x, to.z - from.z);
++      const ctx = (sim as unknown as { context(frame: unknown): SimContext }).context(press({}));
++      const dealt = record(sim, "DamageDealt");
++      // Her bullet from the same place: only whose it is differs.
++      const whose: Entity = by === "mate" ? mate : ({ ...mate, id: sim.player()!.id, player: sim.player()!.player, ai: undefined } as unknown as Entity);
++      fireShot(ctx, { shooter: whose, origin: from, dir: { x: (to.x - from.x) / d, y: 0, z: (to.z - from.z) / d }, spread: 0, critChance: 0, critMultiplier: 1, damageBonus: 0 }, ctx.rng);
++      expect(dealt.map((h) => [h.sourceId, h.targetId])).toEqual([[whose.id, g.id]]);
++      return { alerted: g.ai!.alerted, lead: g.ai!.lastKnown ?? null, at: { ...g.position }, search: g.ai!.search ?? 0 };
++    };
++    const mates = shot("mate");
++    expect(mates).toEqual({ alerted: false, lead: mates.at, at: mates.at, search: SEARCH_SECONDS });
++    expect(shot("her").alerted).toBe(true);
++    expect(shot("mate", true)).toMatchObject({ alerted: false, lead: null, search: 0 });
++    expect(shot("her", true).alerted).toBe(false);
++  });
++});
++
++describe("her hit after another's (G-1968)", () => {
++  it("is an assault again: he was not fighting her", () => {
++    const { sim, g } = runInto(false);
++    run(sim, 1);
++    const seen = crimes(sim);
++    const ctx = (sim as unknown as { context(frame: unknown): SimContext }).context(press({}));
++    dealDamage(ctx, g, { amount: 1, critical: false, by: sim.player()!.id, cause: "shot", style: "pistol", zone: "torso", at: g.position, noteAssault: true, alert: "fight" });
++    expect(seen.map((c) => [c.crime, c.victim])).toEqual([["assault", g.id]]);
++    expect(g.ai!.alerted).toBe(true);
++  });
++});
+diff --git a/packages/sim/test/last-blow.test.ts b/packages/sim/test/last-blow.test.ts
+new file mode 100644
+index 00000000..0b64ba2e
+--- /dev/null
++++ b/packages/sim/test/last-blow.test.ts
+@@ -0,0 +1,126 @@
++import { type EntityId, GRUDGE_STEP, standingOf } from "@seki/core";
++import { describe, expect, it } from "vitest";
++import { type Entity, type Simulation, gangerEntity } from "../src";
++import type { SimContext } from "../src/world/context";
++import { type DamageHit, dealDamage } from "../src/world/deal-damage";
++import { phaseOf } from "../src/world/vehicle/strike-run";
++import { placeEntity } from "../src/world/vehicle/world-car";
++import { carAt } from "./helpers";
++import { type Car, WALKER, atTheWheel, crimes, press, record, roll, untilStrike, walker } from "./strike-helpers";
++
++/*
++ * The last blow counts (user's decision of 22.12, G-1964): a car she does not drive takes over
++ * from her earlier hit, and hers from its; the dead stay their killer's.
++ */
++
++/** Her car's wheel or anyone's: with nobody of hers at the wheel its blows are the car's. */
++const drive = (sim: Simulation, car: Car, hers: boolean): void => void (sim.session.driving = hers ? car.id : null);
++
++/** A man of the Rynek's gang ahead of the car, any harm his death, hit by her a while ago (`shot`), as the gang and the law see him. */
++const member = (sim: Simulation, at: { x: number; y: number; z: number }): Entity => {
++  const g = gangerEntity(WALKER, { key: "rynek-member", position: at, yaw: 0 }, null, 100, sim.streamer.chunkIdAt(at));
++  g.ai = { ...g.ai!, territory: "rynek" };
++  g.health = { current: 10, max: 100 };
++  g.lastHitBy = sim.player()!.id;
++  g.lastHitStyle = "pistol";
++  g.lastHitCause = "shot";
++  g.wronged = true;
++  return sim.world.add(g);
++};
++
++/** What the death of the man she hit before cost and gave her, the car at 60 km/h hers or not. */
++const runDown = (hers: boolean) => {
++  const { sim, car, ahead } = atTheWheel(5);
++  const g = member(sim, ahead(14));
++  const killed = record(sim, "EntityKilled");
++  const provoked = record(sim, "TerritoryProvoked");
++  const xp = record(sim, "ExperienceGained");
++  const seen = crimes(sim);
++  const before = { hebi: sim.domain.reputation.hebi, style: sim.domain.progression.style };
++  drive(sim, car, hers);
++  roll(car, 60 / 3.6);
++  untilStrike(sim, car, record(sim, "VehicleRanOver"));
++  for (let i = 0; i < 600 && killed.length === 0; i++) sim.step(hers ? press({ moveZ: -1 }) : press({}));
++  sim.step();
++  expect(killed).toHaveLength(1);
++  return {
++    byCar: killed[0]!.killerId === car.id,
++    hers: killed[0]!.killerId === sim.player()!.id,
++    style: g.lastHitStyle,
++    murders: seen.filter((c) => c.crime === "murder").length,
++    hebi: sim.domain.reputation.hebi - before.hebi,
++    xp: xp.length,
++    counted: sim.domain.progression.style !== before.style,
++    provoked: provoked.map((p) => p.cause).filter((c, i, all) => all.indexOf(c) === i),
++    grudge: standingOf(sim.domain.gangStandings, "hebi", "kanal").grudge,
++  };
++};
++
++/**
++ * Thrown by one car (`first` hers or not), then under a fatal wheel of another (`second`) while it
++ * still slides: whose death it is where it stops. `doomed`: the throw was already its death.
++ */
++const wheelInTheSlide = (first: boolean, second: boolean, doomed: boolean): "hers" | "the car's" => {
++  const { sim, car, ahead } = atTheWheel(5);
++  const w = walker(sim, ahead(doomed ? 14 : 9), { health: { current: doomed ? 10 : 100, max: 100 } });
++  const killed = record(sim, "EntityKilled");
++  const over = record(sim, "VehicleRanOverBody");
++  drive(sim, car, first);
++  roll(car, (doomed ? 60 : 35) / 3.6);
++  untilStrike(sim, car, record(sim, "VehicleRanOver"));
++  const run = w.struck!.run!;
++  expect(run.fatal).toBe(doomed);
++  for (let i = 0; i < 240 && phaseOf(run) !== "slide"; i++) sim.step();
++  // On the road by it, coming along its way, faster than it slides: the wheels' blow is any harm's.
++  w.health = { current: 1, max: 100 };
++  const [a, b] = [w.position, run.plan.rest.at];
++  const yaw = Math.atan2(b.x - a.x, b.z - a.z);
++  const across = { x: Math.cos(yaw) * 0.7, z: -Math.sin(yaw) * 0.7 };
++  car.car = carAt(sim, "sedan", a.x - Math.sin(yaw) * 3 + across.x, a.z - Math.cos(yaw) * 3 + across.z, yaw, sim.streamer.ground.heightAt(a.x, a.z, a.y + 1));
++  car.yaw = yaw;
++  placeEntity(car, car.car);
++  roll(car, 22);
++  drive(sim, car, second);
++  for (let i = 0; i < 60 && over.length === 0; i++) sim.step();
++  expect(over.length).toBeGreaterThan(0);
++  expect(phaseOf(run)).toBe("slide");
++  expect(run.fatal).toBe(true);
++  expect(killed).toEqual([]);
++  for (let i = 0; i < 600 && killed.length === 0; i++) sim.step();
++  expect(killed).toHaveLength(1);
++  expect([car.id, sim.player()!.id]).toContain(killed[0]!.killerId);
++  return killed[0]!.killerId === car.id ? "the car's" : "hers";
++};
++
++describe("the last blow counts (G-1964)", () => {
++  it("one she shot and another's car killed is not hers: no murder, no reputation, no experience, no style, no grudge", () => {
++    expect(runDown(false)).toEqual({ byCar: true, hers: false, style: undefined, murders: 0, hebi: 0, xp: 0, counted: false, provoked: [], grudge: 0 });
++  });
++
++  it("killed by the car she drives he is hers, though the shot's style is gone", () => {
++    const { hebi, xp, ...rest } = runDown(true);
++    expect(rest).toEqual({ byCar: false, hers: true, style: undefined, murders: 1, counted: false, provoked: ["alarm", "kill"], grudge: GRUDGE_STEP.kill + 2 * GRUDGE_STEP.provoke });
++    expect(hebi).toBeLessThan(0);
++    expect(xp).toBeGreaterThan(0);
++  });
++
++  it.each([true, false])("a fatal wheel over one still sliding takes the death over (the throw fatal already: %s)", (doomed) => {
++    expect(wheelInTheSlide(false, true, doomed)).toBe("hers");
++    expect(wheelInTheSlide(true, false, doomed)).toBe("the car's");
++  });
++
++  it("a hit on the already dead leaves the death its killer's, one on the living takes it over", () => {
++    const { sim, ahead } = atTheWheel(5);
++    const ctx = (sim as unknown as { context(input: unknown): SimContext }).context(press({}));
++    const w = walker(sim, ahead(14), { health: { current: 2, max: 100 } });
++    const hit = (by: EntityId, over: Partial<DamageHit>): DamageHit => ({ amount: 1, critical: false, by, cause: "shot", style: null, zone: "torso", at: w.position, noteAssault: false, alert: "none", ...over });
++    const told = record(sim, "DamageDealt");
++    dealDamage(ctx, w, hit(1, { cause: "melee", style: "melee" }));
++    expect(w).toMatchObject({ lastHitBy: 1, lastHitStyle: "melee", lastHitCause: "melee" });
++    dealDamage(ctx, w, hit(2, { style: "pistol" }));
++    expect(w.health!.current).toBe(0);
++    dealDamage(ctx, w, hit(3, { cause: "blast" }));
++    expect(w).toMatchObject({ lastHitBy: 2, lastHitStyle: "pistol", lastHitCause: "shot" });
++    expect(told.map((t) => t.sourceId)).toEqual([1, 2, 3]);
++  });
++});
+diff --git a/packages/sim/test/m1.test.ts b/packages/sim/test/m1.test.ts
+index e3f72427..e0247e06 100644
+--- a/packages/sim/test/m1.test.ts
++++ b/packages/sim/test/m1.test.ts
+@@ -27,7 +27,8 @@ const acceptContract = (sim: Simulation): Contract => {
+ };
+ 
+ const killAll = (sim: Simulation, c: Contract) => {
+-  for (const e of contractTargets(sim, c)) e.health = { current: 0, max: e.health!.max };
++  // By her hand (G-1969): a death of nobody's doing costs her nothing.
++  for (const e of contractTargets(sim, c)) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
+   sim.step();
+ };
+ 
+diff --git a/packages/sim/test/m4-contracts.test.ts b/packages/sim/test/m4-contracts.test.ts
+index 66b7bc83..2616915f 100644
+--- a/packages/sim/test/m4-contracts.test.ts
++++ b/packages/sim/test/m4-contracts.test.ts
+@@ -43,7 +43,8 @@ const accept = (sim: Simulation, kind: ContractKind): Contract => {
+ const gangers = (sim: Simulation, c: Contract) => [...sim.world].filter((e) => e.tag === contractTag(c.id));
+ 
+ const killAll = (sim: Simulation, c: Contract) => {
+-  for (const e of gangers(sim, c)) e.health = { current: 0, max: e.health!.max };
++  // By her hand (G-1969): a death of nobody's doing costs her nothing.
++  for (const e of gangers(sim, c)) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
+   sim.step();
+ };
+ 
+diff --git a/packages/sim/test/m4-docks.test.ts b/packages/sim/test/m4-docks.test.ts
+index 0e2d44a5..0a943d14 100644
+--- a/packages/sim/test/m4-docks.test.ts
++++ b/packages/sim/test/m4-docks.test.ts
+@@ -66,7 +66,8 @@ const crew = (sim: Simulation, c: Contract) => [...sim.world].filter((e) => e.ta
+ /** The guard of target index `i` (world order is not index order). */
+ const guard = (sim: Simulation, c: Contract, i: number) => byKey(sim, `${c.id}-g${i}`)!;
+ const killCrew = (sim: Simulation, c: Contract) => {
+-  for (const e of crew(sim, c)) e.health = { current: 0, max: e.health!.max };
++  // By her hand (G-1969): a death of nobody's doing costs her nothing.
++  for (const e of crew(sim, c)) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
+   sim.step();
+ };
+ const complete = (sim: Simulation) => {
+diff --git a/packages/sim/test/reputation.test.ts b/packages/sim/test/reputation.test.ts
+index f744d6cb..6be8cfe0 100644
+--- a/packages/sim/test/reputation.test.ts
++++ b/packages/sim/test/reputation.test.ts
+@@ -38,7 +38,7 @@ describe("reputation from deeds", () => {
+   it("killing a ganger costs standing with Hebi and earns some with the street (ADR-0070)", () => {
+     const sim = armedSim({ seed: 1 });
+     const changes = collect(sim, "ReputationChanged");
+-    byKey(sim, "guard")!.health = { current: 0, max: 80 };
++    Object.assign(byKey(sim, "guard")!, { health: { current: 0, max: 80 }, lastHitBy: sim.player()!.id });
+     sim.step();
+     expect(sim.domain.reputation).toEqual({ fixers: 0, hebi: -4, civilians: 1, clinic: 0, kagami: 0, tessen: 0 });
+     expect(changes).toEqual([
+@@ -47,6 +47,18 @@ describe("reputation from deeds", () => {
+     ]);
+   });
+ 
++  it("a ganger's death that is not her doing costs her nothing: another's, or nobody's (G-1969)", () => {
++    for (const lastHitBy of [9999, undefined]) {
++      const sim = armedSim({ seed: 1 });
++      const changes = collect(sim, "ReputationChanged");
++      const killed = collect(sim, "EntityKilled");
++      Object.assign(byKey(sim, "guard")!, { health: { current: 0, max: 80 }, lastHitBy });
++      sim.step();
++      expect(killed, String(lastHitBy)).toHaveLength(1);
++      expect(changes, String(lastHitBy)).toEqual([]);
++    }
++  });
++
+   it("paying customers raise the clinic's opinion", () => {
+     const sim = simWith({});
+     sim.enqueue({ type: "buy-cyberware", cyberwareId: "steady_grip" });
+diff --git a/packages/sim/test/w3-blast.test.ts b/packages/sim/test/w3-blast.test.ts
+new file mode 100644
+index 00000000..3d37c5c0
+--- /dev/null
++++ b/packages/sim/test/w3-blast.test.ts
+@@ -0,0 +1,153 @@
++import { DIFFICULTY_PRESETS, type DifficultyPresetId, type DomainState, type SaveSnapshot, type Vec3, contractTag } from "@seki/core";
++import { describe, expect, it } from "vitest";
++import { type Entity, Simulation, W3_CORE_BLIND_SPOT, W3_STATION_SPOTS, stateHash, w3 } from "../src";
++import { gangerAt, plac } from "./corpse-scenes";
++import { run, teleportPlayer } from "./helpers";
++import { crimes, record } from "./strike-helpers";
++
++/*
++ * What her charges on W-3's line do to people (the user's decisions of 22.12): a crime as a shot is
++ * (G-1966), and herself they hurt by her armour and the difficulty (G-1967).
++ */
++
++/** `m` from the station S2 on the aisle, in the hall: no camera nor guard there sees her. */
++const byS2 = (m: number): Vec3 => w3(W3_STATION_SPOTS.S2.x, 0, W3_STATION_SPOTS.S2.z + m);
++/** Out of the hall in the east yard, before Tessen's eyes. */
++const YARD = w3(2585, 0, 415);
++
++type Blast = { sim: Simulation; blow: (steps?: number) => void };
++
++/** The loud way with one charge on S2, the job's guards dead; `blow` lights it off, `steps` pass. She stands at `at`. */
++const charged = (at: Vec3, patch: (d: DomainState) => DomainState = (d) => d): Blast => {
++  const sim = Simulation.create({ seed: 3 });
++  teleportPlayer(sim, W3_CORE_BLIND_SPOT, 0);
++  sim.step();
++  sim.enqueue({ type: "accept-contract", kind: "sabotage" });
++  sim.step();
++  const c = sim.domain.contracts.active!;
++  for (const e of [...sim.world]) if (e.tag === contractTag(c.id)) e.health = { current: 0, max: e.health!.max };
++  sim.step();
++  teleportPlayer(sim, at, Math.PI);
++  sim.step();
++  return {
++    sim,
++    blow: (steps = 60) => {
++      const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
++      const d = patch(holder.domain);
++      holder.domain = { ...d, contracts: { ...d.contracts, active: { ...d.contracts.active!, route: "loud", charges: ["S2"], fuseTick: sim.tick } } };
++      run(sim, steps);
++    },
++  };
++};
++
++/** The hall's worker nearest to the charge, with `hp` left. */
++const worker = (sim: Simulation, hp: number): Entity => {
++  const s2 = byS2(0);
++  const d = (e: Entity) => Math.hypot(e.position.x - s2.x, e.position.z - s2.z);
++  const w = [...sim.world].filter((e) => e.staff && e.health).sort((a, b) => d(a) - d(b))[0]!;
++  w.health = { ...w.health!, current: hp };
++  return w;
++};
++
++describe("her charge is a crime as her shot is (G-1966)", () => {
++  it("a worker it kills is an assault and a murder, reported when someone saw her; unseen it is not", () => {
++    const deed = (at: Vec3) => {
++      const { sim, blow } = charged(at);
++      const w = worker(sim, 1);
++      const seen = crimes(sim);
++      const killed = record(sim, "EntityKilled");
++      const reports = record(sim, "CrimeReported");
++      const calls = record(sim, "WitnessCalling");
++      blow();
++      expect(killed.map((k) => k.entityId)).toContain(w.id);
++      return { of: seen.filter((c) => c.victim === w.id).map((c) => c.crime), known: reports.length + calls.length > 0 };
++    };
++    expect(deed(YARD)).toEqual({ of: ["assault", "murder"], known: true });
++    expect(deed(byS2(4))).toEqual({ of: ["assault", "murder"], known: false });
++  });
++
++  it("saved in the step of the blast, the assault and the murder are the same after a load", () => {
++    const { sim, blow } = charged(YARD);
++    const w = worker(sim, 1);
++    const reports = record(sim, "CrimeReported");
++    blow(1);
++    expect(w.health!.current).toBe(0);
++    sim.calmForSave();
++    expect(reports.map((r) => r.crime)).toContain("murder");
++    const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot);
++    for (let i = 0; i < 30; i++) {
++      sim.step();
++      loaded.step();
++      expect(stateHash(loaded.snapshot(null, "t", "")), `step ${i}`).toBe(stateHash(sim.snapshot(null, "t", "")));
++    }
++  });
++
++  it("a guard fighting her is neither", () => {
++    const { sim, blow } = charged(byS2(4));
++    const g = gangerAt(sim, 4104, byS2(0.4), 1, "tessen_guard");
++    g.ai!.alerted = true;
++    const seen = crimes(sim);
++    const killed = record(sim, "EntityKilled");
++    blow();
++    expect(killed.map((k) => [k.entityId, k.killerId])).toContainEqual([g.id, sim.player()!.id]);
++    expect(seen.filter((c) => c.victim === g.id)).toEqual([]);
++  });
++});
++
++/** What a ballistic vest in full repair takes off a hit on the torso. */
++const VEST = 5;
++/** What her implants take off it with nothing on. */
++const OWN = 2;
++
++/** Nothing on her torso, or the vest `def` in full repair. */
++const wearing = (d: DomainState, vest: boolean): DomainState => ({
++  ...d,
++  inventory: { ...d.inventory, items: [...d.inventory.items, { uid: "i9", def: "ballistic_vest", rarity: "common", condition: 100 }], nextUid: d.inventory.nextUid + 1 },
++  equipment: { ...d.equipment, torso: vest ? "i9" : null },
++});
++
++describe("her charge on herself (G-1967)", () => {
++  const LEVELS: readonly DifficultyPresetId[] = ["story", "normal", "hard"];
++
++  it("past her armour, and by the difficulty's share, as a shot; a guard beside her takes all of it", () => {
++    const hurt = (level: DifficultyPresetId, vest: boolean) => {
++      const { sim, blow } = charged(byS2(3), (d) => ({ ...wearing(d, vest), difficulty: DIFFICULTY_PRESETS[level] }));
++      const g = gangerAt(sim, 4104, byS2(3), 500, "tessen_guard");
++      const dealt = record(sim, "DamageDealt");
++      // The step of the blast alone: the guard shoots her after it.
++      blow(1);
++      const of = (id: number) => dealt.filter((h) => h.targetId === id).map((h) => h.amount);
++      const [hers, his] = [of(sim.player()!.id), of(g.id)];
++      expect([hers.length, his.length]).toEqual([1, 1]);
++      return { hers: hers[0]!, his: his[0]! };
++    };
++    const raw = hurt("normal", false).his;
++    expect(raw).toBeGreaterThan(20);
++    for (const level of LEVELS) {
++      const share = DIFFICULTY_PRESETS[level].damageTaken;
++      const [bare, clad] = [hurt(level, false), hurt(level, true)];
++      expect(bare, level).toEqual({ hers: Math.round((raw - OWN) * share), his: raw });
++      expect(clad, level).toEqual({ hers: Math.round((raw - OWN - VEST) * share), his: raw });
++    }
++  });
++
++  it("a fall costs her the same at every level and in the vest", () => {
++    const falls = LEVELS.flatMap((level) =>
++      [false, true].map((vest) => {
++        const sim = plac();
++        const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
++        holder.domain = { ...wearing(holder.domain, vest), difficulty: DIFFICULTY_PRESETS[level] };
++        sim.step();
++        const p = sim.player()!;
++        p.position = { ...p.position, y: p.position.y + 8 };
++        p.prevPosition = { ...p.position };
++        const dealt = record(sim, "DamageDealt");
++        run(sim, 180);
++        expect(dealt).toHaveLength(1);
++        return dealt[0]!.amount;
++      }),
++    );
++    expect(falls[0]).toBeGreaterThan(0);
++    expect(new Set(falls).size).toBe(1);
++  });
++});

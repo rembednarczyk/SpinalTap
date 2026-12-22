@@ -1,0 +1,2009 @@
+diff --git a/packages/engine/src/renderer/activity-props.ts b/packages/engine/src/renderer/activity-props.ts
+index fe073350..e8d466d7 100644
+--- a/packages/engine/src/renderer/activity-props.ts
++++ b/packages/engine/src/renderer/activity-props.ts
+@@ -1,3 +1,4 @@
++import type { ActivityId } from "@seki/core";
+ import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import type { ActivityProp } from "./activity-poses";
+@@ -7,6 +8,9 @@ import type { HumanoidRetarget } from "./model-rig";
+ /** Forearm plus hand over upper arm, from the humanoid build (0.305 s over 0.28 s). */
+ const HAND_REACH = 0.305 / 0.28;
+ 
++/** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
++export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85] };
++
+ /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
+ export const PROP_DRAW_DISTANCE = 16;
+ 
+diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
+index c6b9d8cb..58f2a79c 100644
+--- a/packages/engine/src/renderer/character-activities.ts
++++ b/packages/engine/src/renderer/character-activities.ts
+@@ -2,11 +2,12 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
+ import type { Mesh, Scene, TransformNode } from "../babylon";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
+-import { ActivityProps, PROP_DRAW_DISTANCE, isLoad } from "./activity-props";
++import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
+ import { applyActivityPose } from "./activity-rig";
+ import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
+ import { poseWake } from "./clips/wake-clip";
+ import type { CharacterRig } from "./character-rig";
++import { closeHand } from "./finger-pose";
+ import type { HumanoidRetarget } from "./model-rig";
+ 
+ const smoothstep = (t: number): number => t * t * (3 - 2 * t);
+@@ -146,6 +147,7 @@ export class CharacterActivities {
+     applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? w * (isCarry(b.current) ? 1 - d.stride : 1) : 0);
+     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
+     if (showing) layClips(rig, b, w, d.stride);
++    if (showing) holdThings(rig, b, w);
+     rig.doing = showing ? doingOf(d.blend) : [];
+     if (!showing) {
+       // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
+@@ -195,6 +197,17 @@ const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, stride: number
+   if (cross < 1 && isCarry(b.from)) layCarryClip(rig, b.from, b.fromTime, w * (1 - cross), stride);
+ };
+ 
++/** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
++const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
++  const cross = smoothstep(b.cross);
++  const armed = rig.hold.map((h) => h > 0);
++  for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
++    const fist = activity && PROP_FIST[activity];
++    if (!fist) continue;
++    for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
++  }
++};
++
+ /** The activities of a blend that shape the pose now: the one blending out, the current one and the one asked for. */
+ const doingOf = (b: ActivityBlend): ActivityId[] => {
+   if (b.weight <= 0 && b.target === null) return [];
+diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
+index d6a25846..587a852d 100644
+--- a/packages/engine/src/renderer/character-animation.ts
++++ b/packages/engine/src/renderer/character-animation.ts
+@@ -1,5 +1,6 @@
+ import { MELEE_KNOCKDOWN } from "@seki/core";
+ import type { CharacterRig, Swing } from "./character-rig";
++import { closeHand, easeHands } from "./finger-pose";
+ import { type LadderRungs, reachForRungs } from "./ladder-hands";
+ import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
+ import { beginReload, reloadReach } from "./reload-motion";
+@@ -126,17 +127,15 @@ const climbLegs = (rig: CharacterRig, w: number): void => {
+   rig.kneeR.rotation.x = mix(rig.kneeR.rotation.x, 0.9 + 0.7 * Math.max(0, -s));
+ };
+ 
+-/** Turns only the long-gun hold gives back to rest: the arms' twist, the wrists, the fingers. */
+-const relaxHands = (rig: CharacterRig): void => {
++/** Turns only the long-gun hold gives back to rest: the arms' twist, the wrists; the fingers at ease, a run's loosely closed. */
++const relaxHands = (rig: CharacterRig, run = 0): void => {
+   rig.armL.rotation.y = 0;
+   rig.armR.rotation.y = 0;
+   rig.wristL.rotationQuaternion?.set(0, 0, 0, 1);
+   rig.wristR.rotationQuaternion?.set(0, 0, 0, 1);
+-  rig.fist[0] = 0;
+-  rig.fist[1] = 0;
++  easeHands(rig, run);
+ };
+ 
+-
+ /** Knees give, then the body drops backwards onto the street; after lying still it sinks out of view. */
+ const animateDeath = (rig: CharacterRig, dying: number): void => {
+   relaxHands(rig);
+@@ -234,7 +233,7 @@ const poseLegs = (rig: CharacterRig, gait: Gait): void => {
+ };
+ 
+ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
+-  relaxHands(rig);
++  relaxHands(rig, run);
+   if (rig.leftHold) {
+     rig.armL.rotation.x = rig.leftHold[0];
+     rig.elbowL.rotation.x = rig.leftHold[1];
+@@ -258,18 +257,18 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
+   rig.armL.rotation.x -= lean;
+   rig.armR.rotation.x -= lean;
+   if (rig.aiming && rig.drawn >= 0.5) {
+-    rig.fist[1] = 1;
++    closeHand(rig, 1, 1, 1);
+     // The support hand under a raised pistol half closes round the other.
+     // Bare fists are both closed.
+-    if (rig.fists) rig.fist[0] = 1;
+-    else if (!rig.melee && !rig.leftHold) rig.fist[0] = 0.5 * smooth(Math.min(1, Math.max(0, rig.aim)));
++    if (rig.fists) closeHand(rig, 0, 1, 1);
++    else if (!rig.melee && !rig.leftHold) closeHand(rig, 0, 0.5, smooth(Math.min(1, Math.max(0, rig.aim))));
+   }
+   const w = holdWeight(rig);
+   if (w <= 0) pointPistol(rig);
+   if (w > 0) {
+     const left = rig.leftHold ? 0 : w;
+     holdLongGun(rig, rig.grip!, rig.stoop + lean, w, left, reloadReach(rig));
+-    rig.fist[0] = 0.6 * left;
++    closeHand(rig, 0, 0.6, left);
+   }
+ };
+ 
+diff --git a/packages/engine/src/renderer/character-builds.ts b/packages/engine/src/renderer/character-builds.ts
+index 99a17aee..1bf982cf 100644
+--- a/packages/engine/src/renderer/character-builds.ts
++++ b/packages/engine/src/renderer/character-builds.ts
+@@ -3,6 +3,7 @@ import type { PresetName } from "../npr/presets";
+ import type { ToonMaterials } from "../npr/toon-material";
+ import type { CharacterRig } from "./character-rig";
+ import { skinCharacter } from "./character-skin";
++import { AT_EASE } from "./finger-pose";
+ import { type Joints, humanoid } from "./humanoid";
+ import { RigBuilder } from "./rig-builder";
+ 
+@@ -56,6 +57,8 @@ const finish = (
+     grip: null,
+     reach: null,
+     fist: [0, 0],
++    hold: [0, 0],
++    fingers: [...AT_EASE],
+     drawn: 1,
+     drawTarget: true,
+     handsBusy: false,
+diff --git a/packages/engine/src/renderer/character-deaths.ts b/packages/engine/src/renderer/character-deaths.ts
+index 0fb4f399..cc8734f0 100644
+--- a/packages/engine/src/renderer/character-deaths.ts
++++ b/packages/engine/src/renderer/character-deaths.ts
+@@ -1,5 +1,6 @@
+ import { deathSink } from "./character-animation";
+ import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
++import { slackHands } from "./finger-pose";
+ import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
+ import { poseKnockdown } from "./clips/knockdown-clips";
+ 
+@@ -16,6 +17,10 @@ const RAGDOLL_HOLD = 8;
+ export const CORPSE_SINK_SECONDS = 1.2;
+ const SINK_SPEED = 0.5;
+ 
++/** Seconds after the death over which the hands go slack: they let go of what the death clip's figure holds. */
++const SLACK_SECONDS = 0.6;
++const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
++
+ /**
+  * Characters playing their death fall, a part behind `CharacterViews`. After the simulation
+  * removed one, a rig whose fall ended, or every one on `clear`, goes to `dispose`. One killed on a
+@@ -124,12 +129,14 @@ export class CharacterDeaths {
+     if (this.lying.has(rig) && this.hold(rig, dt)) {
+       rig.dying = (rig.dying ?? 0) + dt;
+       if (sink) rig.root.position.y -= deathSink(rig.dying);
++      slackHands(rig, slackOf(rig.dying));
+       return true;
+     }
+     animateRig(rig, 0, dt);
+     // Killed while knocked down (ADR-0125 etap 3b): it lies on from the knockdown's pose, the death clip only straightens the root.
+     poseKnockdown(rig);
+     poseDeathFromClip(rig);
++    slackHands(rig, slackOf(rig.dying ?? 0));
+     return false;
+   }
+ }
+diff --git a/packages/engine/src/renderer/character-lod.ts b/packages/engine/src/renderer/character-lod.ts
+index 0099634a..e067240c 100644
+--- a/packages/engine/src/renderer/character-lod.ts
++++ b/packages/engine/src/renderer/character-lod.ts
+@@ -1,3 +1,5 @@
++import type { Camera, Matrix } from "../babylon";
++
+ /**
+  * Draw distance of the characters (ADR-0040). Past it a character is a few pixels behind the
+  * night haze, yet costs a skinned mesh or three in every pass and its animation; it is switched
+@@ -11,3 +13,33 @@ export const withinDrawDistance = (p: { readonly x: number; readonly z: number }
+   const dz = p.z - c.z;
+   return dx * dx + dz * dz <= limit * limit;
+ };
++
++/** Past this (m) a figure's fingers are under a pixel apart and keep still (G-2017): no work for a crowd far off. */
++export const FINGER_DRAW_DISTANCE = 30;
++/** How far from its place on the ground a figure's hands get (m): up, thrown or carried aside. */
++export const HANDS_REACH = 2.5;
++
++/** What a view sees of a character's hands: `tanX` and `tanY` the tangents of half its angles across and up. */
++export interface HandsView {
++  readonly view: Matrix;
++  readonly tanX: number;
++  readonly tanY: number;
++}
++
++export const handsViewOf = (camera: Camera | null, aspect: number): HandsView | null => {
++  if (!camera) return null;
++  const tanY = Math.tan(camera.fov / 2);
++  return { view: camera.getViewMatrix(), tanX: tanY * aspect, tanY };
++};
++
++/** Can the hands of a character at `p` be seen: near enough and, as far as they reach, in the picture? Without a camera: yes. */
++export const handsInSight = (p: { readonly x: number; readonly y: number; readonly z: number }, v: HandsView | null): boolean => {
++  if (!v) return true;
++  const m = v.view.m;
++  const x = p.x * m[0]! + p.y * m[4]! + p.z * m[8]! + m[12]!;
++  const y = p.x * m[1]! + p.y * m[5]! + p.z * m[9]! + m[13]!;
++  const z = p.x * m[2]! + p.y * m[6]! + p.z * m[10]! + m[14]!;
++  if (x * x + y * y + z * z > FINGER_DRAW_DISTANCE * FINGER_DRAW_DISTANCE || z < -HANDS_REACH) return false;
++  // How far past the edge planes of the picture, which lean by half its angle.
++  return Math.abs(x) - z * v.tanX <= HANDS_REACH * Math.hypot(1, v.tanX) && Math.abs(y) - z * v.tanY <= HANDS_REACH * Math.hypot(1, v.tanY);
++};
+diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
+index 328143f2..6c4fa97c 100644
+--- a/packages/engine/src/renderer/character-models.ts
++++ b/packages/engine/src/renderer/character-models.ts
+@@ -1,5 +1,6 @@
+ import type { AbstractMesh, Scene } from "../babylon";
+ import type { ToonMaterials } from "../npr/toon-material";
++import { handsInSight, handsViewOf } from "./character-lod";
+ import type { CharacterRig } from "./characters";
+ import type { Loadouts } from "./loadout";
+ import { type ModelChoice, donorFiles, isBackgroundLook, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
+@@ -91,6 +92,8 @@ export class CharacterModels {
+   private readonly loading = new Map<CharacterRig, string>();
+   /** Rigs whose model failed to load, until they are dressed or gone (G-807). */
+   private readonly retries = new Map<CharacterRig, Retry>();
++  /** Rigs whose hands were out of sight last frame (`handsInSight`). */
++  private readonly handsHidden = new WeakSet<CharacterRig>();
+   private readonly pool = new Map<string, ModelInstance[]>();
+   /** Background variants dressed per file (at most four different ones, ADR-0076 §3). */
+   private readonly budget = new VariantBudget();
+@@ -223,9 +226,16 @@ export class CharacterModels {
+     this.unswept += dt;
+     if (this.unswept >= 1) this.sweep(this.unswept);
+     this.retry(dt);
+-    for (const d of this.dressed.values()) {
++    const { scene } = this.deps;
++    const camera = scene.activeCamera;
++    const sight = handsViewOf(camera, camera ? scene.getEngine().getAspectRatio(camera) : 1);
++    for (const [rig, d] of this.dressed) {
+       if (!d.model.root.isEnabled()) continue;
+-      d.retarget.update();
++      // Fingers move only where they are seen; come into sight, they are at once where they should be.
++      const seen = handsInSight(rig.root.position, sight);
++      d.retarget.update(!seen ? 0 : this.handsHidden.has(rig) ? Infinity : dt);
++      if (seen) this.handsHidden.delete(rig);
++      else this.handsHidden.add(rig);
+       d.springs?.update(dt);
+       d.model.face?.update(clock);
+     }
+diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
+index 887980ff..50c27045 100644
+--- a/packages/engine/src/renderer/character-rig.ts
++++ b/packages/engine/src/renderer/character-rig.ts
+@@ -30,8 +30,12 @@ export interface CharacterRig {
+   hips?: number;
+   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
+   headY?: number;
+-  /** How far the fingers of the left and the right hand close, 0 open .. 1 a fist (imported models). */
++  /** How far the left and the right hand close on what they hold, 0 open .. 1 a fist (imported models). */
+   readonly fist: [number, number];
++  /** How far each hand holds something: 0 free, as `fingers` has it .. 1 closed as `fist` says (G-2017). */
++  readonly hold: [number, number];
++  /** The free hands' fingers, 0 straight .. 1 a fist: the left's thumb to little finger, then the right's (`finger-pose.ts`). */
++  readonly fingers: number[];
+   readonly meshes: Mesh[];
+   /** A man's build, the procedural one's or the dressed model's: the walk and the idle are a man's (ADR-0090). */
+   masculine?: boolean;
+diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
+index e048d9bb..e3ba555e 100644
+--- a/packages/engine/src/renderer/clips/body-pose.ts
++++ b/packages/engine/src/renderer/clips/body-pose.ts
+@@ -1,6 +1,7 @@
+ import { HEAVY_STAGGER } from "@seki/core";
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
++import { layFingers } from "../finger-pose";
+ import type { BodyClip } from "./body-clip";
+ import { airFrame } from "./air-clips";
+ import { coverFrames } from "./cover-clips";
+@@ -207,6 +208,8 @@ const poseLadder = (rig: CharacterRig, share: number): void => {
+   poseLeg(rig.legL, rig.kneeL, legs, 0, w, unlean, 1);
+   poseLeg(rig.legR, rig.kneeR, legs, 12, w, unlean, 1);
+   turnTowards(rig.head, f.head.multiply(rotationOf(rig.head)), w);
++  // Between the rungs a hand opens and closes as the clip's (on one, `reachForRungs` closes it).
++  layFingers(rig, f.fingers, w, w);
+ };
+ 
+ /** Off the ground and after a hard landing (`air-clips.ts`, a roll as the dodge roll is laid); the arms that hold something keep it. */
+diff --git a/packages/engine/src/renderer/clips/body-sample.ts b/packages/engine/src/renderer/clips/body-sample.ts
+index 4d250515..e4ad004c 100644
+--- a/packages/engine/src/renderer/clips/body-sample.ts
++++ b/packages/engine/src/renderer/clips/body-sample.ts
+@@ -1,5 +1,7 @@
+ import { Quaternion, Vector3 } from "../../babylon";
++import { mixFingers } from "../finger-pose";
+ import type { BodyClip } from "./body-clip";
++import { sampleFingers } from "./finger-sample";
+ 
+ /** A body clip at one moment (ADR-0090 stage 2), mixed between its two nearest frames. */
+ export interface BodyFrame {
+@@ -12,6 +14,8 @@ export interface BodyFrame {
+   readonly gun: number;
+   /** The handle in the right fist, a unit direction in the chest's frame (clips with a weapon, `BodyClip.grip`). */
+   readonly grip?: readonly number[];
++  /** The ten fingers, 0 straight .. 1 a fist (`finger-table.ts`); absent for a clip without them: at ease. */
++  readonly fingers?: readonly number[] | undefined;
+ }
+ 
+ const mixRows = (a: readonly number[], f0: number, f1: number, k: number, width: number): number[] => {
+@@ -38,6 +42,7 @@ export const sampleBody = (clip: BodyClip, t: number, loop: boolean): BodyFrame
+     legs: clip.legs.length ? mixRows(clip.legs, f0, f1, k, 24) : [],
+     gun: clip.gun.length ? mixRows(clip.gun, f0, f1, k, 1)[0]! : 0,
+     ...(clip.grip ? { grip: mixRows(clip.grip, f0, f1, k, 3) } : {}),
++    fingers: sampleFingers(clip.arms, n, x),
+   };
+ };
+ 
+@@ -49,6 +54,7 @@ export const mixFrames = (a: BodyFrame, b: BodyFrame, k: number): BodyFrame => (
+   arms: a.arms.map((v, i) => v + (b.arms[i]! - v) * k),
+   legs: a.legs.map((v, i) => v + (b.legs[i]! - v) * k),
+   gun: a.gun + (b.gun - a.gun) * k,
++  fingers: mixFingers(a.fingers, b.fingers, k),
+ });
+ 
+ /** Every 3-vector of a limb's rows with its x turned over: `a`'s block of `width` numbers at `from`. */
+@@ -69,5 +75,6 @@ export const mirrorFrame = (f: BodyFrame): BodyFrame => {
+     arms: half(f.arms, 9),
+     legs: half(f.legs, 12),
+     gun: f.gun,
++    fingers: f.fingers && [...f.fingers.slice(5), ...f.fingers.slice(0, 5)],
+   };
+ };
+diff --git a/packages/engine/src/renderer/clips/car-clips.ts b/packages/engine/src/renderer/clips/car-clips.ts
+index aad62c6c..81a10793 100644
+--- a/packages/engine/src/renderer/clips/car-clips.ts
++++ b/packages/engine/src/renderer/clips/car-clips.ts
+@@ -7,7 +7,7 @@ import { restBodyShift } from "./body-pose";
+ import { headLevel, laidBack, legsToPedals, underRoof } from "./car-seat-pose";
+ import { type BodyFrame, mirrorFrame, mixFrames, sampleBody } from "./body-sample";
+ import { RIG_LEG, poseLeg } from "./leg-pose";
+-import { poseArm } from "./pose-lay";
++import { poseArms } from "./pose-lay";
+ 
+ /*
+  * The figure at a car from the user's Mixamo clips (ADR-0097, 21.11): seated at the wheel
+@@ -127,8 +127,7 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
+   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
+   legsToPedals(rig, chest, low);
+   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
+-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, 1);
+-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, 1);
++  poseArms(rig, f, 1, 1);
+ };
+ 
+ /**
+diff --git a/packages/engine/src/renderer/clips/death-clips.ts b/packages/engine/src/renderer/clips/death-clips.ts
+index 7382b48d..299864f6 100644
+--- a/packages/engine/src/renderer/clips/death-clips.ts
++++ b/packages/engine/src/renderer/clips/death-clips.ts
+@@ -7,7 +7,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
+ import { sampleBody } from "./body-sample";
+ import { diedDown } from "./knockdown-clips";
+ import { RIG_LEG, poseLeg } from "./leg-pose";
+-import { poseArm } from "./pose-lay";
++import { poseArms } from "./pose-lay";
+ 
+ /*
+  * Deaths from Mixamo clips (ADR-0090, the user's clips of 18.11) in place of the procedural fall
+@@ -101,6 +101,5 @@ export const poseDeathFromClip = (rig: CharacterRig): void => {
+   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
+   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
+   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
+-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, 1);
+-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, 1);
++  poseArms(rig, f, 1, 1);
+ };
+diff --git a/packages/engine/src/renderer/clips/finger-clips.generated.ts b/packages/engine/src/renderer/clips/finger-clips.generated.ts
+new file mode 100644
+index 00000000..7cd77de3
+--- /dev/null
++++ b/packages/engine/src/renderer/clips/finger-clips.generated.ts
+@@ -0,0 +1,107 @@
++// Generated by tools/animations (G-2017) from the Mixamo clips of the leg and body tables; do not edit by hand.
++// A row is a run of keys: the frame and ten percents of a fist, the left hand's thumb to little finger, then the right's (`finger-table.ts`).
++export const FINGER_CLIPS = {
++  legs: {
++    walk: [0,33,8,28,30,31,50,27,43,39,62,3,72,10,28,29,30,53,27,44,40,63,10,75,12,26,28,30,59,33,50,43,65,15,55,16,28,29,31,52,26,42,39,62,26,46,6,26,28,30,47,23,38,36,61,28,36,7,27,29,31,48,26,42,39,62],
++    walkLeft: [0,62,17,27,34,39,61,19,28,33,39,2,53,7,8,9,6,62,12,22,27,33,4,48,2,2,3,0,62,5,15,19,25,8,47,1,2,4,2,63,4,10,11,14,10,51,9,13,17,16,63,3,9,8,9,13,68,26,34,41,46,60,1,5,5,5,16,80,25,34,42,46,54,0,3,5,7,22,69,20,30,37,42,56,14,22,29,36,27,64,19,28,35,40,58,17,26,32,38],
++    walkRight: [0,58,0,1,4,3,75,29,38,42,48,4,57,4,9,16,19,75,23,32,38,44,7,58,12,20,29,36,67,22,31,37,42,13,62,17,26,34,39,61,19,29,34,39,15,64,11,21,29,34,53,10,11,11,11,16,64,7,17,25,30,51,7,6,5,3,20,65,2,10,14,17,45,1,2,1,0,22,64,2,8,11,11,47,6,7,7,6,26,63,0,4,6,4,65,27,35,39,44,27,60,0,2,4,3,71,30,38,42,48],
++    run: [0,51,100,95,100,100,69,83,87,94,99,3,58,70,69,72,75,69,83,93,97,100,6,63,62,67,67,70,69,81,86,93,94,9,39,76,81,80,84,69,76,78,90,93,12,32,87,88,90,90,69,79,83,89,94,16,43,95,89,91,91,69,78,80,90,93,19,52,96,90,94,96,69,78,80,90,93,20,53,98,92,96,99,69,82,85,93,98],
++    runLeft: [0,38,10,18,23,18,69,25,40,51,63,5,62,3,9,17,10,68,20,40,48,64,6,59,4,12,18,12,63,17,35,42,53,8,56,12,27,34,37,47,9,21,25,25,9,65,17,35,44,55,40,6,17,20,16,10,72,21,40,51,64,35,6,17,19,15,13,79,24,40,51,64,31,14,29,33,36,15,73,22,35,45,55,46,20,36,44,52,17,45,17,24,29,26,51,23,38,49,59,19,38,12,18,22,15,63,23,38,50,60],
++    runRight: [0,36,4,16,20,15,71,23,42,50,64,3,33,13,28,34,35,77,26,42,50,65,5,48,19,35,45,52,71,24,37,44,55,7,53,21,37,50,59,44,19,26,28,27,9,65,22,37,51,60,38,14,20,21,16,14,71,20,40,51,65,62,5,11,16,14,15,70,18,38,48,61,64,5,11,16,11,16,65,15,33,43,52,60,6,14,18,14,18,49,7,19,26,25,55,14,28,33,37,19,41,4,15,21,16,63,19,37,43,55],
++    crouchRight: [0,30,25,17,20,26,27,16,22,28,33,8,11,17,11,15,19,13,8,13,19,24,13,11,18,9,10,18,8,4,10,16,22,22,40,36,25,27,32,29,16,21,27,31,26,45,36,26,28,34,36,21,26,32,38,32,32,25,19,21,27,28,17,22,28,33],
++    crouchLeft: [0,5,16,21,25,30,30,20,17,19,21,13,23,31,31,35,41,41,26,22,24,26,26,20,26,30,35,39,38,26,22,26,26,37,5,16,21,25,30,30,20,17,19,21],
++    walkM: [0,14,62,78,79,78,35,52,57,59,60,8,14,46,62,63,64,24,61,65,67,68,16,14,51,69,70,68,37,64,67,68,68,22,14,51,67,68,68,42,45,53,54,55,29,14,60,76,77,77,40,51,54,58,59,30,14,61,77,78,78,38,52,57,59,60],
++    runM: [0,28,81,75,77,84,22,81,76,80,89,5,28,67,62,64,70,36,90,85,88,97,11,28,76,71,73,79,36,80,76,81,90,16,28,83,77,79,85,37,72,68,71,81,20,28,81,76,78,84,24,80,76,79,89],
++    walkHurt: [0,100,59,40,80,100,100,52,80,100,100,3,100,73,54,83,98,100,90,100,100,100,4,100,77,62,85,96,100,100,100,100,100,7,100,75,70,88,92,100,100,100,100,100,14,100,42,66,100,100,100,94,100,100,100,16,100,41,65,100,100,100,93,100,100,100,17,100,35,58,94,98,100,96,100,100,100,18,100,26,46,76,80,100,76,88,94,88,19,100,18,35,58,60,93,42,55,60,56,20,100,15,27,43,45,94,27,41,45,41,21,100,18,25,36,37,97,27,41,45,40,22,100,27,28,36,36,100,30,45,50,44,24,100,48,44,53,53,100,34,54,62,57,26,100,62,56,78,81,100,35,60,72,70,27,100,63,55,82,89,100,35,61,75,75,29,100,53,43,68,81,100,34,61,74,78,32,100,46,34,43,58,100,30,54,61,70,34,100,45,41,41,50,100,34,53,52,59,36,100,43,54,61,56,100,53,64,55,58,38,100,40,63,86,79,100,76,84,74,67,39,100,34,59,86,80,100,82,92,86,74,40,100,25,48,76,72,100,75,89,87,76,41,100,20,38,61,60,100,43,62,66,58,42,100,21,35,53,54,100,20,41,49,45,43,100,25,34,55,57,100,10,33,45,42,48,100,53,39,76,92,100,50,78,100,99],
++    walkBackHurt: [0,100,76,84,87,95,100,100,100,100,100,8,100,83,88,93,98,100,100,100,100,100,11,100,75,80,86,90,100,97,97,100,100,14,100,62,67,75,79,100,79,82,87,94,18,92,46,54,64,68,90,62,67,73,78,24,90,44,57,70,77,97,64,69,75,83,31,90,56,67,79,88,100,80,83,89,94,35,90,51,63,72,82,100,72,74,79,84,40,90,29,41,49,57,100,53,55,59,64,43,90,32,43,48,58,98,49,51,55,59,45,90,47,57,62,69,100,61,62,65,69,48,90,69,78,82,89,100,94,93,95,98,49,90,74,82,86,93,100,100,100,100,100],
++    runHurt: [0,100,100,95,95,100,100,95,88,92,100,2,100,96,86,87,100,100,88,82,87,98,3,100,84,78,79,100,100,79,75,81,92,7,100,40,38,42,63,100,36,39,48,62,9,100,37,31,32,52,100,23,24,33,48,11,100,47,38,37,54,100,21,18,25,38,13,100,64,54,52,67,100,36,27,31,37,15,100,83,73,71,88,100,61,51,53,53,16,100,91,81,80,97,100,74,65,67,70,18,100,100,93,93,100,100,92,84,89,98],
++    runBackHurt: [0,100,100,100,100,100,100,30,35,41,41,2,100,100,100,100,100,100,40,44,49,48,3,100,92,97,99,100,100,53,53,57,56,5,100,71,79,83,87,100,81,76,79,75,6,100,60,69,74,77,100,94,88,90,86,7,97,49,60,64,68,100,100,98,100,96,9,87,32,43,48,53,100,100,100,100,100,11,85,29,35,39,43,100,97,100,100,100,12,90,36,37,38,41,100,86,95,100,100,13,97,49,46,44,43,100,74,83,93,96,14,100,64,60,58,54,100,61,70,79,82,16,100,94,93,92,92,100,39,46,53,54,17,100,100,100,100,100,100,32,38,44,45],
++    walkDrunk: [0,70,24,45,53,54,97,33,48,62,61,7,47,20,35,38,38,99,43,59,72,68,11,67,19,29,28,28,100,54,71,81,76,15,82,24,33,33,38,100,64,82,90,81,21,85,51,63,70,73,100,71,89,93,80,25,95,76,90,93,91,100,68,85,89,74,28,100,87,100,99,92,100,64,80,83,68,33,98,88,96,94,86,100,54,69,72,55,43,67,53,64,72,66,100,37,50,53,36,50,63,35,48,64,58,100,37,51,56,43,54,40,32,41,45,38,100,44,60,66,54,57,72,26,31,30,30,100,51,68,74,63,60,72,27,36,37,40,100,58,76,82,72,61,70,32,44,46,45,100,60,78,85,74,62,100,38,54,54,50,100,61,79,85,75,64,100,54,72,68,57,96,29,35,44,39,66,100,66,83,74,60,100,26,30,38,33,69,100,68,83,75,62,89,31,37,44,38,75,94,45,58,67,62,86,34,42,49,43,79,61,35,49,65,61,88,34,44,53,49,88,65,29,45,55,55,97,34,49,64,62,89,67,25,45,54,54,97,34,49,62,61],
++    runDrunk: [0,90,57,65,59,49,96,82,100,100,79,2,82,66,73,71,64,100,74,100,94,70,3,80,74,81,81,73,100,70,99,89,64,5,97,89,91,89,75,100,63,91,86,65,8,100,89,89,86,74,100,63,93,89,70,16,100,48,58,76,67,100,85,92,89,80,20,100,41,53,77,68,100,87,87,86,76,28,100,70,75,86,74,100,72,86,84,67,32,100,88,89,89,76,100,65,88,85,64,37,100,90,89,86,74,100,62,92,88,68,48,100,41,53,76,66,100,87,92,88,81,51,97,44,52,70,57,100,86,88,90,79,53,92,52,59,63,51,100,82,100,97,79,54,91,56,63,60,49,100,80,100,99,79],
++  },
++  body: {
++    idle: [0,70,19,29,40,47,68,21,31,39,48,29,68,21,31,38,45,67,23,33,37,45,43,86,22,32,48,54,84,24,33,47,55,61,60,21,30,35,43,59,22,32,34,42,82,70,19,29,40,47,68,21,31,39,48],
++    ladder: [0,17,49,53,57,36,18,39,46,40,40,2,39,51,54,58,36,19,13,19,11,7,3,49,52,55,58,36,20,13,18,8,3,4,53,52,55,59,36,23,23,26,14,7,7,59,53,56,59,36,11,16,14,4,1,8,59,53,56,59,36,10,11,10,1,0,10,64,53,55,57,37,9,12,16,10,5,12,53,31,35,39,37,11,24,27,21,22,14,17,29,31,34,36,15,35,38,33,34,16,0,32,32,32,35,17,37,42,37,36,18,1,37,38,39,35,17,38,44,39,37,21,8,26,30,34,25,18,38,45,39,39,22,22,36,40,44,30,18,38,45,40,39],
++    idleShift: [0,86,16,24,28,28,100,16,24,27,28,18,86,18,25,28,28,100,16,23,27,27,19,89,21,28,31,30,100,16,23,27,27,23,86,18,24,24,28,100,16,23,27,27,40,87,18,24,26,27,100,18,24,27,29,59,86,17,24,25,26,100,16,23,27,28,61,85,15,24,32,38,100,16,23,27,28,65,86,16,24,29,30,100,16,23,27,28,74,86,16,24,28,28,100,16,24,27,28],
++    smoke: [0,51,20,27,36,45,34,15,18,32,32,1,68,25,27,30,36,34,15,18,32,32,2,93,55,52,52,51,34,15,18,32,32,3,100,99,94,92,91,34,14,18,32,32,4,100,100,100,100,99,34,13,18,32,32,11,100,100,100,100,98,32,8,18,32,32,12,100,100,100,100,98,32,27,20,32,32,13,100,100,100,100,98,32,44,34,32,32,21,100,100,100,99,98,31,43,34,32,32,22,100,100,100,99,98,36,48,51,58,57,23,100,100,100,99,98,41,62,100,100,100,24,100,100,100,99,98,42,68,100,100,100,26,100,100,100,99,98,41,63,100,100,100,42,100,100,99,98,97,36,62,100,100,100,43,100,100,99,98,97,36,59,95,88,87,44,100,100,99,98,97,36,60,75,82,81,46,100,100,99,98,97,36,66,77,85,84,48,100,100,99,98,96,39,60,82,91,90,49,100,85,81,79,78,43,67,85,94,93,50,83,42,40,39,39,48,86,89,97,96,51,76,14,13,13,13,53,100,94,100,99,53,66,11,10,10,10,63,100,100,100,100,59,50,29,28,28,27,87,100,100,100,100,61,69,41,39,39,38,100,100,100,100,100,74,98,54,51,50,50,100,100,100,100,100,78,100,43,41,41,40,97,100,100,100,100,79,100,38,33,37,32,94,98,93,100,100,80,100,34,31,42,29,87,84,86,100,100,81,100,31,36,47,46,83,55,85,99,98,82,100,29,36,45,54,85,29,54,100,100,83,100,27,34,43,51,87,22,26,100,100,90,100,26,33,42,50,53,22,26,100,100,113,92,23,30,39,48,66,22,28,100,100,114,92,23,30,39,48,66,25,38,100,100,115,91,23,30,39,47,66,42,40,100,100,116,91,23,30,39,47,66,40,40,97,96,117,90,23,30,39,47,66,16,24,88,87,118,90,23,30,39,47,66,0,0,81,79,120,88,23,30,39,47,66,16,23,64,63,124,86,23,29,38,47,64,18,23,37,36,129,83,22,29,38,47,62,20,22,30,30,178,51,20,27,36,45,35,15,18,32,32],
++    phoneTalk: [0,71,19,29,40,47,69,21,30,39,43,1,71,10,15,12,10,60,24,35,45,46,2,64,16,22,29,20,100,30,44,57,54,3,100,14,27,28,38,100,35,51,65,59,4,100,22,27,33,37,100,35,51,65,60,6,52,27,34,37,40,100,35,51,65,60,7,100,26,34,37,42,100,35,51,65,60,8,100,25,33,36,49,100,35,51,65,60,9,68,28,35,39,48,100,35,51,65,60,10,100,28,35,43,44,100,35,51,65,60,12,100,22,31,42,46,100,35,51,65,60,13,65,19,29,40,47,100,35,51,65,60,14,53,17,21,28,31,100,35,51,65,60,15,54,12,5,6,0,100,35,51,65,60,16,65,14,11,13,10,100,35,51,65,60,17,77,17,22,30,33,100,35,51,65,60,18,85,19,29,40,47,100,35,51,65,60,23,85,18,28,39,46,100,35,51,65,60,27,85,4,14,26,34,100,35,51,65,60,30,85,14,24,35,42,100,35,51,65,60,33,85,30,39,50,57,100,35,51,65,60,38,85,30,39,50,57,100,35,51,65,60,42,85,2,13,24,32,100,35,51,65,60,46,85,25,34,45,52,100,35,51,65,60,51,85,22,33,44,50,100,35,51,65,60,53,94,19,29,41,48,100,35,51,65,60,54,100,48,56,67,73,100,35,51,65,60,56,78,11,22,33,40,100,35,51,65,60,57,88,19,29,40,47,100,35,51,65,60,67,93,19,28,39,47,100,35,51,65,60,85,90,19,29,40,47,100,35,51,65,60,98,74,19,29,40,47,100,35,51,65,60,102,100,18,28,40,47,100,35,51,65,60,133,89,15,25,36,42,100,35,51,65,60,141,62,16,26,37,45,100,35,51,65,60,145,70,14,24,35,40,100,35,51,65,60,148,65,19,29,40,48,100,35,51,65,60,149,67,39,48,59,65,100,35,51,65,60,150,63,37,46,57,63,100,35,51,65,60,151,70,20,30,41,48,100,35,51,65,60,152,59,29,38,49,56,100,35,51,65,60,153,100,49,57,68,74,100,35,51,65,60,158,100,52,61,70,76,100,35,51,65,60,159,100,43,51,62,68,100,35,51,65,60,161,100,42,51,61,67,100,35,51,65,60,163,100,57,64,75,81,100,35,51,65,60,165,87,22,31,42,49,100,35,51,65,60,169,87,20,30,42,49,100,35,51,65,60,170,88,34,43,53,59,100,35,51,65,60,171,89,74,79,79,82,100,35,51,65,60,172,90,100,100,100,100,100,35,51,65,60,180,80,100,100,100,100,100,35,51,65,60,181,52,53,60,63,67,100,35,51,65,60,182,71,13,23,34,41,100,35,51,65,60,183,71,5,16,28,35,100,35,51,65,60,185,57,13,23,34,42,100,35,51,65,60,187,84,19,29,40,47,100,35,51,65,60,193,84,20,30,41,48,100,35,51,65,60,196,84,40,49,60,66,100,35,51,65,60,198,84,38,47,58,64,100,35,51,65,60,200,84,20,30,41,48,100,35,51,65,60,201,84,17,27,38,46,100,35,51,65,60,203,84,29,38,49,56,100,35,51,65,60,205,84,14,24,36,42,100,35,51,65,60,206,84,3,13,25,32,100,35,51,65,60,209,84,0,0,12,19,100,35,51,65,60,212,84,0,5,15,24,100,35,51,65,60,215,84,1,12,24,31,100,35,51,65,60,221,84,5,15,26,34,100,35,51,65,60,223,84,23,34,45,51,100,35,51,65,60,225,84,55,63,74,80,100,35,51,65,60,227,84,64,71,81,87,100,34,50,64,58,228,56,32,41,52,59,74,26,38,49,49,229,38,9,19,31,38,69,21,30,39,43,230,65,17,27,39,46,70,21,30,39,43,232,71,19,29,40,47,69,21,30,39,43],
++    phoneText: [0,86,16,24,28,28,100,16,24,27,28,2,85,19,26,31,30,97,19,22,25,24,4,100,26,31,38,35,93,11,10,17,14,5,100,29,34,41,37,85,12,10,17,20,6,100,32,36,43,39,80,21,19,50,48,7,100,33,36,45,40,77,30,35,64,57,10,100,38,42,50,45,64,54,66,86,80,11,100,40,43,54,49,79,59,72,90,85,12,100,36,42,55,53,99,48,68,81,73,13,100,36,42,54,53,100,34,46,63,59,14,100,28,34,56,57,100,31,48,67,67,15,100,44,54,80,76,100,55,76,87,85,16,100,59,72,94,88,100,70,91,100,98,17,100,68,85,100,97,95,72,95,100,100,18,100,73,92,100,100,92,72,97,100,100,19,100,82,100,100,100,100,82,100,100,100,21,100,99,100,100,100,100,96,100,100,100,26,100,100,100,100,100,85,100,100,100,100,36,100,100,100,100,100,100,100,100,100,99,38,100,100,100,100,100,70,100,100,100,98,40,100,100,100,100,100,90,100,100,100,98,42,100,100,100,100,100,77,100,100,100,97,49,100,93,97,100,100,81,100,100,98,94,58,100,85,90,98,100,84,100,100,95,91,64,100,88,92,99,100,80,100,100,93,89,65,100,58,88,98,99,81,100,100,93,89,66,100,50,92,100,100,81,100,100,92,88,67,100,61,94,100,100,82,100,100,92,88,68,100,58,94,99,100,82,100,100,92,88,70,100,51,85,91,84,82,100,100,91,87,73,100,83,88,93,91,81,100,100,90,86,79,86,87,89,93,93,94,100,100,89,85,91,79,100,97,99,99,81,100,100,87,83,96,100,100,97,99,99,79,100,100,86,82,100,85,100,96,99,99,80,100,100,86,81,102,97,100,95,98,99,84,97,100,87,81,104,96,99,95,98,98,87,93,100,87,80,105,83,98,95,97,98,56,92,100,87,80,106,96,98,94,97,98,72,91,100,87,80,108,84,97,94,96,97,61,91,100,90,82,109,91,97,93,96,97,75,92,100,92,85,110,66,96,93,96,97,78,94,100,95,88,111,81,96,93,96,97,68,95,100,98,91,113,68,95,92,95,97,69,98,100,100,95,115,65,95,92,95,96,68,94,100,96,90,118,66,94,91,94,96,65,78,75,77,76,119,66,93,91,94,96,65,80,68,76,78,120,65,93,91,94,96,69,40,54,69,74,121,66,93,91,94,96,100,39,59,72,83,122,67,93,91,94,96,100,41,53,69,80,123,67,91,89,92,94,100,50,59,73,76,124,70,84,81,85,87,77,58,56,71,71,125,77,79,78,80,79,83,66,63,73,73,127,80,77,77,78,76,80,69,78,77,75,128,86,75,75,75,71,81,70,83,79,75,129,87,77,75,77,76,81,71,86,79,75,131,91,75,75,76,76,82,68,80,76,71,132,97,58,58,62,58,81,57,71,67,62,133,97,41,45,48,46,81,41,54,50,47,134,95,35,39,43,44,82,36,46,46,44,135,93,27,30,34,33,86,25,30,35,36,137,81,21,25,28,25,94,20,24,28,30,139,86,19,24,30,30,98,17,24,29,30,140,85,17,24,29,28,99,16,24,28,28],
++    tablet: [0,100,71,75,88,76,87,50,61,68,66,6,100,71,75,88,76,87,50,61,68,66,7,100,71,75,88,76,87,71,46,37,18,8,100,71,75,88,76,87,50,86,95,85,9,100,71,75,88,76,87,14,86,95,85,10,100,71,75,88,76,87,14,86,95,85,11,100,71,75,88,76,87,50,86,95,85,12,100,71,75,88,76,87,25,86,95,85,13,100,71,75,88,76,87,14,86,95,85,14,100,71,75,88,76,87,15,86,95,85,15,100,71,75,88,76,87,42,86,95,85,16,100,71,75,88,76,87,41,86,95,85,17,100,71,75,88,76,87,13,86,95,85,18,100,71,75,88,76,87,41,86,95,85,19,100,71,75,88,76,87,47,86,95,85,20,100,71,75,88,76,87,15,86,95,85,21,100,71,75,88,76,87,18,86,95,85,22,100,71,75,88,76,87,34,86,95,85,23,100,71,75,88,76,87,31,66,76,66,24,100,71,75,88,76,87,23,57,67,58,26,100,71,75,88,76,87,23,57,67,58,27,100,71,75,88,76,87,36,84,93,83,28,100,71,75,88,76,87,54,86,95,85,29,100,71,75,88,76,87,24,86,95,85,30,100,71,75,88,76,87,14,86,95,85,32,100,71,75,88,76,87,23,56,66,56,33,100,71,75,88,76,87,17,78,88,78,34,100,71,75,88,76,87,14,86,95,85,35,100,71,75,88,76,87,14,86,95,85,36,100,71,75,88,76,87,37,86,95,85,37,100,71,75,88,76,87,15,86,95,85,38,100,71,75,88,76,87,14,86,95,85,40,100,71,75,88,76,87,50,86,95,85,42,100,71,75,88,76,87,50,86,95,85,43,100,71,75,88,76,87,28,86,95,85,44,100,71,75,88,76,87,14,86,95,85,45,100,71,75,88,76,87,20,86,95,85,46,100,71,75,88,76,87,50,86,95,85,48,100,71,75,88,76,87,49,86,95,85,49,100,71,75,88,76,87,15,86,95,85,50,100,71,75,88,76,87,28,86,95,85,51,100,71,75,88,76,87,51,86,95,85,52,100,71,75,88,76,87,19,86,95,85,54,100,71,75,88,76,87,14,86,95,85,56,100,71,75,88,76,87,15,86,95,85,57,100,71,75,88,76,87,42,86,95,85,58,100,71,75,88,76,87,29,86,95,85,59,100,71,75,88,76,87,50,86,95,85,60,100,71,75,88,76,87,16,86,95,85,61,100,71,75,88,76,87,48,86,95,85,62,100,71,75,88,76,87,21,86,95,85,63,100,71,75,88,76,87,50,86,95,85,64,100,71,75,88,76,87,44,86,95,85,65,100,71,75,88,76,87,23,86,95,85,66,100,71,75,88,76,87,14,86,95,85,73,100,71,75,88,76,87,14,86,95,85,74,100,71,75,88,76,87,43,86,95,85,75,100,71,75,88,76,87,50,86,95,85,78,100,71,75,88,76,87,50,86,95,85,79,100,71,75,88,76,56,54,86,95,85,81,100,71,75,88,76,81,61,86,95,85,85,100,71,75,88,76,72,36,86,95,85,87,100,71,75,88,76,91,35,86,95,85,88,100,71,75,88,76,88,48,86,95,85,89,100,71,75,88,76,77,50,86,95,85,90,100,71,75,88,76,46,25,86,95,85,91,100,71,75,88,76,46,14,86,95,85,97,100,71,75,88,76,56,14,86,95,85,98,100,71,75,88,76,87,48,86,95,85,99,100,71,75,88,76,87,15,86,95,85,100,100,71,75,88,76,87,14,86,95,85,101,100,71,75,88,76,87,50,86,95,85,102,100,71,75,88,76,87,17,86,95,85,103,100,71,75,88,76,87,14,86,95,85,104,100,71,75,88,76,87,50,86,95,85,105,100,71,75,88,76,87,50,86,95,85,106,100,71,75,88,76,87,18,86,95,85,109,100,71,75,88,76,87,13,86,95,85,110,100,71,75,88,76,87,17,83,93,83,111,100,71,75,88,76,87,43,61,71,61,112,100,71,75,88,76,87,50,55,65,55,114,100,71,75,88,76,87,50,55,65,55,115,100,71,75,88,76,87,50,83,92,82,116,100,71,75,88,76,87,38,86,95,85,117,100,71,75,88,76,87,16,86,95,85,118,100,71,75,88,76,87,14,86,95,85,119,100,71,75,88,76,87,50,85,95,84,120,100,71,75,88,76,87,50,66,76,66,121,100,71,75,88,76,87,50,55,65,55,124,100,71,75,88,76,87,50,55,65,56,126,100,71,75,88,76,87,50,80,90,80,127,100,71,75,88,76,87,50,86,95,85,129,100,71,75,88,76,87,21,86,95,85,130,100,71,75,88,76,87,12,86,95,85,131,100,71,75,88,76,87,35,86,95,85,132,100,71,75,88,76,87,61,78,84,71,133,100,71,75,88,76,87,72,52,43,22,134,100,71,75,88,76,87,77,51,43,22,135,100,71,75,88,76,87,80,74,78,64,136,100,71,75,88,76,87,30,86,95,85,137,100,71,75,88,76,87,14,86,95,85,138,100,71,75,88,76,87,19,86,95,85,146,100,71,75,88,76,87,16,86,95,85,149,100,71,75,88,76,87,19,86,95,85,154,100,71,75,88,76,87,15,86,95,85,156,100,71,75,88,76,87,18,86,95,85,158,100,71,75,88,76,87,15,86,95,85,160,100,71,75,88,76,87,19,86,95,85,165,100,71,75,88,76,87,15,86,95,85,167,100,71,75,88,76,87,50,55,65,55,169,100,71,75,88,76,87,50,55,65,55,170,100,71,75,88,76,87,28,34,38,32,171,100,71,75,88,76,87,28,35,37,32,172,100,71,75,88,76,87,51,60,62,57,173,100,71,75,88,76,87,61,70,73,67,182,100,71,75,88,76,87,59,71,75,69,183,100,71,75,88,76,87,33,80,86,78,184,100,71,75,88,76,87,14,86,95,85,186,100,71,75,88,76,87,14,86,95,85,187,100,71,75,88,76,87,28,77,81,68,188,100,71,75,88,76,87,64,53,44,22,189,100,71,75,88,76,87,71,48,41,22,190,100,71,75,88,76,87,52,59,66,62,193,100,71,75,88,76,87,50,61,68,67,198,100,71,75,88,76,87,50,61,68,66],
++    talkHappy: [0,86,16,24,28,28,100,16,24,27,28,4,86,16,24,28,28,81,6,22,29,31,5,86,16,24,28,28,73,0,14,29,31,9,87,17,24,27,28,81,2,20,31,33,10,87,17,24,27,28,89,8,27,32,32,12,87,17,24,28,28,77,8,20,26,26,16,86,17,24,28,28,96,15,27,29,28,22,86,16,24,28,28,99,15,22,26,27,28,86,16,24,28,28,100,16,24,27,28],
++    talkAck: [0,86,16,24,28,28,100,16,24,27,28,2,86,16,24,28,28,100,15,24,28,28,3,85,16,23,27,26,91,2,17,36,32,6,74,9,15,23,19,82,0,16,36,37,9,74,10,15,23,19,83,0,17,32,34,11,80,12,17,24,24,93,15,22,28,26,17,85,16,25,27,28,100,16,23,27,27,18,86,16,24,28,28,100,16,24,27,27],
++    talkCocky: [0,86,16,24,28,28,100,16,24,27,28,2,84,14,22,26,28,97,13,20,23,23,4,75,6,18,24,25,74,2,19,30,31,6,70,2,15,31,27,86,1,22,42,47,10,71,1,11,32,27,86,0,20,41,46,12,75,9,20,36,32,79,8,25,40,43,13,78,12,22,35,31,89,8,19,33,31,14,78,12,24,36,29,96,13,21,38,34,15,85,17,28,37,30,96,10,18,31,29,25,85,16,24,28,28,100,18,25,27,28,28,86,16,24,28,28,100,16,24,27,28],
++    talkNod: [0,86,16,24,28,28,100,16,24,27,28],
++    talkShake: [0,86,16,24,28,28,100,16,24,27,28,7,86,16,25,28,23,100,16,24,27,28,9,85,16,25,29,26,100,16,23,28,29,12,85,16,25,33,27,97,13,24,44,36,18,84,16,26,34,28,98,14,24,32,31,20,87,14,19,28,24,99,15,24,30,29,23,86,16,22,26,26,100,16,25,29,24,30,86,16,24,28,28,100,16,24,27,27],
++    talkDismiss: [0,86,16,24,28,28,100,16,24,27,28,4,85,16,24,28,28,95,13,19,24,30,6,86,16,24,28,28,89,14,26,28,32,7,86,16,24,28,28,82,9,20,23,29,8,86,17,24,28,28,75,0,3,13,14,9,86,17,24,28,28,82,0,0,7,0,10,86,17,24,28,28,77,6,16,23,22,12,86,17,24,28,28,75,6,15,21,20,13,86,17,25,28,28,85,12,20,25,27,14,86,17,25,28,28,75,3,9,17,15,16,88,17,24,28,28,94,15,25,28,28,18,86,17,24,28,28,100,17,27,29,30,23,86,16,24,27,28,97,14,20,25,24,32,86,16,24,28,28,96,13,22,24,22],
++    talkLook: [0,86,16,24,28,28,100,16,24,27,28,3,86,7,20,31,30,90,10,31,37,37,6,86,8,21,31,29,85,13,36,53,43,11,85,10,22,34,28,100,22,28,31,31,22,86,17,24,27,28,100,16,24,27,28],
++    jumpUp: [0,2,10,17,29,33,39,11,20,27,29,4,9,23,22,28,31,30,19,21,25,27,6,3,13,18,29,33,36,13,20,27,29],
++    fall: [0,2,10,17,29,33,39,11,20,27,29,4,3,12,17,27,33,47,15,25,31,36,6,5,14,21,33,37,47,15,24,30,35,9,2,11,18,30,35,39,11,19,23,28],
++    hardLanding: [0,2,10,17,29,33,39,11,20,27,29,2,2,10,17,29,33,39,11,20,27,29,3,2,10,17,29,33,28,8,13,16,18,4,2,10,16,27,31,7,7,10,10,14,5,2,10,12,8,11,2,7,9,8,13,15,3,10,10,8,11,2,7,9,8,13,16,19,26,31,42,45,5,7,5,7,11,17,16,31,35,44,47,15,12,2,2,8,19,6,36,41,43,47,37,37,43,49,51,21,2,10,16,29,33,39,38,46,53,55,25,2,10,17,29,33,39,33,42,48,50,29,2,10,17,29,33,39,13,22,29,32],
++    deathFront: [0,33,60,63,73,68,100,37,84,95,94,3,43,51,65,81,77,100,37,92,99,85,5,54,53,68,88,82,100,37,100,100,82,8,84,44,77,100,90,100,38,100,100,81,11,88,33,76,100,96,100,38,100,100,80,12,90,30,66,100,97,100,38,100,100,78,13,93,19,55,92,87,100,38,100,100,79,14,100,7,39,76,70,100,38,100,100,79,15,100,10,29,65,60,100,39,100,100,73,16,100,21,31,53,48,100,39,100,100,67,17,100,28,31,48,45,100,39,100,100,60,18,100,29,33,48,46,100,39,100,100,65,19,100,29,31,42,37,100,39,100,100,65,20,100,24,32,48,45,100,39,100,100,62,22,100,23,37,61,54,100,39,100,100,69,23,100,25,37,52,45,100,40,100,100,71,24,100,27,49,72,61,100,40,100,100,72,25,100,27,54,79,63,100,40,100,99,72,26,100,11,40,64,52,100,40,100,97,71,27,100,9,29,51,42,100,40,100,95,69,28,79,15,34,56,45,100,40,100,93,67,30,59,35,52,79,65,100,40,100,90,62,32,77,43,53,83,69,100,40,100,88,59,34,81,55,50,67,58,100,41,100,88,59,43,94,59,50,57,53,100,42,100,88,59,44,94,59,50,58,53,100,42,100,88,59],
++    deathBack: [0,78,38,52,56,41,97,25,81,94,81,2,55,14,15,27,25,97,25,81,94,81,3,63,5,8,24,26,97,25,81,94,81,4,67,4,13,24,26,97,25,81,94,81,6,67,16,23,24,27,97,25,81,94,81,18,67,37,40,43,44,97,25,81,94,81,25,67,22,30,32,34,97,25,81,94,81,27,67,18,23,25,26,97,25,81,94,81,28,67,16,21,25,30,97,25,81,94,81,29,67,17,26,33,38,97,25,81,94,81,30,67,26,35,39,38,97,25,81,94,81,31,67,34,35,33,30,97,25,81,94,81,32,67,29,27,27,29,97,25,81,94,81,35,67,35,35,42,35,97,25,81,94,81,44,67,34,34,40,33,97,25,81,94,81],
++    deathHead: [0,78,38,52,56,41,97,25,81,94,81,5,78,37,50,54,40,97,25,81,94,81,8,70,11,14,18,16,97,25,81,94,81,9,75,6,8,11,11,97,25,81,94,81,11,78,9,11,13,14,97,25,81,94,81,15,78,28,27,29,29,97,25,81,94,81,18,71,1,6,9,10,97,25,81,94,81,19,70,0,3,6,7,97,25,81,94,81,20,71,2,7,10,11,97,25,81,94,81,22,77,23,24,26,26,97,25,81,94,81,26,78,28,26,28,28,97,25,81,94,81,29,76,23,24,25,25,97,25,81,94,81,30,72,6,10,12,13,97,25,81,94,81,31,70,0,3,6,7,97,25,81,94,81,32,75,9,13,15,16,97,25,81,94,81,33,85,26,27,29,29,97,25,81,94,81,34,91,36,35,36,36,97,25,81,94,81,39,82,30,29,30,30,97,25,81,94,81,40,80,19,20,22,22,97,25,81,94,81,41,78,20,20,22,22,97,25,81,94,81],
++    talkAngry: [0,86,16,24,28,28,100,16,24,27,28,3,85,16,23,29,30,94,12,21,33,29,4,84,15,22,31,31,94,15,28,46,38,5,84,17,24,32,35,98,17,33,68,50,7,82,17,24,34,37,100,24,40,76,56,9,82,18,25,34,38,100,17,30,44,36,14,80,17,25,32,30,100,17,29,34,32,15,80,16,24,30,29,100,18,24,26,31,21,82,16,24,29,28,100,17,24,28,28],
++    talkAnnoyed: [0,86,16,24,28,28,100,16,24,27,28],
++    talkSarcastic: [0,86,16,24,28,28,100,16,24,27,28,3,86,17,24,26,27,100,9,29,33,32,5,86,15,22,23,27,100,8,23,30,31,7,86,13,23,19,26,97,12,35,38,31,10,87,14,23,12,24,99,17,28,32,28,13,86,16,23,13,23,98,15,26,28,27,16,86,16,22,19,23,98,15,25,28,27,19,86,16,24,23,24,99,15,25,28,27,22,86,16,24,28,28,99,15,24,27,27],
++    talkSigh: [0,85,16,24,29,29,100,16,24,27,27],
++    talkNo: [0,86,17,25,28,28,100,16,24,27,28],
++    talkHardNod: [0,86,16,24,28,28,100,16,24,27,28,2,83,14,21,24,25,98,15,24,28,28,4,79,10,19,23,24,95,8,23,40,34,15,86,16,24,28,28,99,15,24,27,28],
++    talkLongNod: [0,86,16,24,28,28,100,16,24,27,28,13,85,18,29,28,28,98,19,31,26,26,14,85,15,22,28,28,92,9,18,28,27,16,86,16,24,28,28,100,10,18,28,29],
++    drunkIdle: [0,86,26,33,39,46,100,26,32,37,43,5,82,28,36,43,51,100,40,49,54,60,7,83,28,37,44,52,100,37,50,57,64,8,84,24,31,39,47,100,33,48,55,64,10,83,9,12,20,29,100,28,41,49,58,12,82,16,19,27,37,100,29,39,45,53,14,82,28,36,43,51,100,33,41,47,54,15,83,28,36,44,52,100,35,43,49,55,17,84,27,36,44,52,100,22,29,33,37,18,81,21,28,35,42,100,16,22,27,31,19,80,9,14,17,20,100,18,25,32,38,20,82,1,4,5,6,100,24,33,40,47,21,82,4,6,9,10,100,29,38,44,52,23,82,19,28,34,41,100,33,42,47,53,24,83,22,33,42,51,100,33,44,49,56,26,81,16,28,40,50,100,20,39,48,58,28,81,19,25,33,45,100,11,26,36,47,30,79,26,30,34,41,100,19,23,28,37,33,82,29,38,44,48,100,27,37,43,48,36,81,28,36,45,54,100,19,34,42,52,39,80,21,34,44,52,100,25,30,36,44,41,80,8,22,38,51,100,31,40,45,51,44,81,9,16,23,36,100,22,38,46,55,47,81,19,23,28,33,100,17,30,37,45,50,81,30,36,38,42,100,21,29,35,43,51,81,29,35,39,43,100,23,32,37,44,52,83,17,25,31,36,100,15,26,29,33,53,82,14,26,32,39,100,8,13,21,21,55,82,28,37,46,57,100,22,25,30,39,57,81,33,39,45,54,100,31,39,42,46,59,81,28,41,49,54,100,28,42,49,56,60,82,21,37,49,56,100,23,36,44,53,62,81,12,25,40,54,100,5,20,27,36,63,81,10,21,33,49,100,5,19,26,35,65,82,10,19,27,38,100,20,30,37,46,69,88,14,21,27,35,100,13,29,36,45,72,97,23,30,33,39,100,18,24,31,39,73,88,25,32,38,41,100,22,28,33,40],
++    drunkIdle2: [0,86,26,33,39,46,100,26,32,37,43,2,85,37,43,49,55,90,37,43,46,49,4,83,60,63,69,74,86,61,67,67,65,6,81,82,83,88,93,100,79,87,86,86,8,80,90,88,94,99,100,81,84,86,85,10,79,68,70,75,80,100,67,71,74,73,13,79,24,31,37,43,99,38,44,47,48,15,79,16,24,30,36,97,31,39,43,45,19,84,36,43,49,54,94,59,65,68,70,20,85,40,47,52,58,95,62,68,71,73,21,86,41,48,54,59,94,59,64,68,70,25,82,31,38,44,50,94,11,11,14,16,26,80,27,35,41,46,97,8,9,12,15,29,79,20,28,34,40,100,26,31,36,39,30,79,22,29,36,41,100,31,39,42,44,35,86,42,50,55,60,100,20,29,33,36,38,85,31,38,44,50,93,20,27,30,32,39,85,28,35,41,47,98,24,31,35,40],
++    turnLeft: [0,68,18,29,40,47,68,21,31,39,47],
++    turnRight: [0,70,19,29,40,47,66,20,30,39,47],
++    runStop: [0,28,81,75,77,84,22,81,76,80,89,17,2,14,20,32,36,38,14,23,30,33],
++    idleM: [0,2,10,17,29,33,39,11,20,27,29,7,15,20,27,39,43,38,10,19,26,29,12,14,59,63,71,81,38,22,31,38,40,16,16,55,61,69,77,38,34,42,49,50,20,17,43,48,59,64,38,53,58,64,66,24,18,8,15,27,32,38,64,68,74,75,27,15,2,10,23,27,1,59,63,69,71,34,6,12,19,31,35,38,14,23,30,33,39,2,10,17,29,34,39,11,20,27,29],
++    idleHurt: [0,100,33,22,33,30,100,25,34,38,41,3,100,44,33,43,40,100,35,43,46,49,9,100,96,80,89,83,100,79,84,86,86,11,100,100,90,99,94,100,87,92,94,95,14,100,100,87,98,95,100,83,90,94,97,19,100,64,53,66,64,100,51,60,65,70,22,100,42,31,43,40,100,33,42,46,49,25,100,33,22,33,30,100,25,34,38,41,31,100,47,35,46,42,100,37,46,49,51,40,100,92,77,87,82,100,75,81,83,85,46,100,100,86,95,90,100,84,89,91,92,59,100,98,84,94,89,100,81,87,89,91,72,100,76,61,70,66,100,61,67,70,72,87,100,36,26,38,34,100,29,38,42,44,92,100,33,22,33,30,100,25,34,38,41],
++    idleHurt2: [0,100,33,22,33,30,100,25,34,38,41,3,100,20,31,45,41,93,17,23,26,28,5,100,18,26,44,43,86,4,14,17,20,7,100,14,18,28,28,79,0,6,10,13,8,100,14,18,24,22,78,0,10,13,15,9,100,14,18,24,21,78,5,19,23,26,36,100,15,16,24,21,79,7,23,26,29,37,100,16,20,29,26,84,22,36,38,40,40,100,22,33,48,44,100,98,97,96,93,41,100,19,29,45,44,100,100,100,100,100,43,100,14,21,36,36,100,97,100,100,100,44,100,15,18,32,32,100,78,93,100,100,45,100,19,17,29,28,100,56,71,78,87,46,100,27,19,28,26,100,40,52,58,64,47,100,39,25,31,27,100,34,46,51,55,49,100,66,46,49,39,100,49,57,61,64,51,100,84,67,71,61,100,76,79,80,80,53,100,84,75,84,78,100,87,91,93,94,55,100,69,64,78,79,100,71,84,90,94,59,100,35,25,37,34,100,27,37,41,45],
++    carDrive: [0,100,99,94,93,91,100,89,85,83,82],
++    carHorn: [0,8,63,79,86,86,10,66,88,85,77,1,8,62,79,87,87,10,67,89,85,77,2,7,62,79,88,87,10,53,77,68,77,3,7,61,79,88,87,21,25,46,36,77,4,6,62,80,88,88,40,71,80,73,77,5,6,62,81,89,89,45,96,99,90,77,8,8,63,83,89,89,49,95,100,93,77,12,11,63,84,89,89,51,96,100,93,77,16,20,63,84,89,89,56,92,100,93,77,23,12,63,84,89,90,40,97,100,95,77,24,9,63,84,89,90,42,95,100,91,77,25,7,63,84,89,90,35,82,87,85,77,26,6,62,83,88,90,22,64,71,73,77,27,7,62,82,88,90,9,42,54,46,77,28,8,62,81,88,89,18,30,35,35,77,29,8,62,80,87,89,29,26,29,33,77,30,8,62,79,87,87,29,35,45,49,77,31,8,63,79,87,86,8,50,70,72,77,32,8,63,79,86,86,8,62,84,81,77],
++    carEnter: [0,86,16,24,28,28,100,16,24,27,28,4,86,61,66,68,66,82,23,29,33,34,6,86,69,75,75,75,73,26,32,36,37,7,86,58,64,69,71,69,28,34,38,39,9,86,13,21,37,46,63,32,39,42,43,10,86,0,7,27,37,62,35,42,45,45,12,55,0,3,24,35,66,47,54,57,56,13,57,13,21,34,40,71,53,59,62,62,14,57,50,55,52,49,72,55,61,64,64,15,57,58,62,57,51,72,55,61,64,64,24,57,57,61,56,50,72,55,61,64,64,26,57,16,17,12,9,72,55,61,64,64,31,57,16,16,11,9,69,53,59,62,61,36,57,16,16,11,9,44,23,30,34,34,37,57,17,18,13,11,43,22,30,33,33,39,57,33,37,32,32,43,22,30,33,33,41,57,50,57,54,56,43,22,30,33,33,43,57,51,59,58,62,43,22,30,33,33,48,57,24,31,38,39,43,26,33,37,37,53,58,24,32,38,39,42,56,61,65,64,55,75,71,68,64,60,45,67,72,75,74,56,79,80,76,70,64,47,71,76,79,78,59,77,77,74,68,62,48,74,79,81,81,63,77,77,74,68,62,29,56,61,65,67,65,77,77,74,68,62,31,41,47,51,56,66,66,69,67,62,57,31,34,41,45,50,67,41,45,48,44,42,27,28,35,38,44,68,57,22,29,26,27,18,22,30,31,39,69,66,16,23,21,22,10,16,25,24,32,70,66,16,23,21,22,49,9,18,14,22,71,66,16,23,21,22,71,14,22,18,24,72,82,35,40,37,37,68,39,46,43,45,73,100,71,73,69,64,71,69,74,73,69,74,100,100,100,94,86,84,83,88,87,81,76,100,100,100,99,90,84,83,88,87,81,81,100,100,100,98,90,84,83,88,87,81],
++    carExit: [0,100,100,100,98,90,84,83,88,87,81,2,100,100,100,98,90,84,83,88,87,81,3,100,97,92,90,80,81,82,86,85,79,4,89,64,61,62,55,69,74,75,76,70,5,73,16,31,25,30,63,54,58,59,55,6,70,0,12,6,14,61,20,34,33,34,7,72,0,2,0,1,61,7,23,20,25,9,78,0,0,0,0,63,4,17,11,21,10,80,15,14,12,11,60,6,17,11,22,11,81,63,58,52,48,54,10,19,16,26,12,81,72,67,61,56,46,18,23,25,33,14,81,72,67,61,56,36,43,41,50,54,15,81,72,67,61,56,66,68,63,70,74,16,81,72,67,61,56,89,81,75,81,85,22,75,70,65,58,54,89,81,75,81,85,23,43,40,41,37,34,89,81,75,81,85,24,49,8,16,15,14,89,81,75,81,85,25,65,0,9,10,9,89,81,75,81,85,27,66,0,14,16,17,84,79,73,79,83,31,71,29,41,46,50,65,69,64,70,74,35,91,51,63,69,71,62,58,55,61,64,38,91,53,63,69,73,65,56,52,59,62,41,74,46,53,60,64,65,56,52,59,62,45,88,42,47,54,60,65,56,52,59,62,50,88,42,48,55,60,65,54,50,56,60,52,88,42,48,55,60,66,43,38,41,44,54,73,57,61,52,48,66,30,22,23,26,55,87,65,69,51,43,66,24,16,16,19,58,88,65,69,51,43,67,10,5,10,11,60,88,65,69,51,43,73,19,17,22,28,63,88,65,69,51,43,91,53,56,60,72,64,88,65,69,51,43,97,60,65,68,81,66,88,65,69,51,43,100,57,64,67,79,67,89,55,58,39,29,100,49,56,59,68,68,89,36,40,21,8,100,39,46,50,57,69,84,29,32,17,4,100,29,37,40,45,70,75,30,33,23,14,100,21,29,32,34,72,74,39,44,47,48,100,14,22,26,25,74,90,48,53,63,72,100,16,24,28,26,78,100,64,69,83,90,100,19,27,30,28,81,100,56,62,72,78,100,18,26,30,28,86,86,22,30,35,36,100,16,24,28,28],
++    carJack: [0,22,38,34,38,42,14,30,26,20,15,44,26,39,36,38,39,53,58,54,43,38,45,27,40,36,38,39,54,53,49,40,36,47,27,40,36,38,39,54,21,18,18,20,48,27,40,36,38,39,54,13,9,11,16,52,27,40,36,38,39,54,12,8,11,16,53,27,40,36,38,39,54,25,21,20,22,54,27,40,36,38,39,54,49,45,37,34,55,27,40,36,38,39,54,59,55,44,39,57,27,40,36,38,39,54,59,55,44,39,59,27,40,37,39,39,67,35,36,41,42,60,27,41,37,39,39,66,38,38,42,41,62,27,42,38,40,39,55,58,54,44,39,155,27,44,40,42,39,54,58,54,44,39],
++    carHit: [0,28,25,20,24,24,20,18,21,29,33,39,28,25,20,24,24,20,18,21,29,33,40,26,25,21,25,25,18,16,18,24,28,41,36,24,24,27,26,15,17,18,19,17,42,37,23,24,27,26,15,30,34,36,35,43,37,23,24,27,26,16,29,32,33,33,46,20,12,13,14,15,21,6,9,9,9,48,45,23,24,27,26,48,36,36,41,41,54,41,32,34,34,34,43,33,34,37,38,56,40,32,33,34,33,36,24,24,27,26,58,31,17,20,18,18,44,15,15,17,16,61,27,11,12,13,15,42,14,14,16,15,72,27,11,13,13,15,42,14,14,16,15],
++    idleHurt3: [0,100,33,22,33,30,100,25,34,38,41,1,100,37,26,37,33,100,29,38,41,44,3,100,62,46,55,50,100,58,61,63,64,5,100,84,66,74,68,100,98,96,96,95,6,100,92,74,82,76,100,100,100,100,100,8,100,100,86,93,87,100,100,100,100,100,9,100,100,99,100,95,100,100,100,100,100,10,100,100,100,100,100,100,92,100,100,100,11,100,76,92,100,100,100,52,87,100,100,12,100,37,49,74,85,100,27,52,66,80,13,100,36,24,39,44,100,37,36,42,50,14,100,62,32,37,31,100,72,54,48,44,15,100,98,61,61,47,100,92,86,79,70,16,100,100,93,94,79,100,93,98,100,98,17,100,100,100,100,100,100,95,99,100,100,18,100,89,95,100,100,100,96,100,100,100,19,100,55,64,86,93,100,97,100,100,100,20,100,34,35,55,62,100,95,100,100,100,21,100,39,24,36,37,100,90,99,100,100,22,100,54,33,40,33,100,79,93,99,100,23,100,74,51,55,46,100,60,81,90,96,24,100,90,69,73,63,100,39,61,73,83,25,100,91,78,86,79,100,24,42,55,66,26,100,75,73,87,85,100,21,31,42,52,27,100,51,53,71,74,100,25,31,38,45,28,100,35,32,49,53,100,32,36,41,46,29,100,36,23,35,35,100,42,43,47,51,30,100,45,27,36,31,100,52,53,56,58,32,100,74,51,57,48,100,73,73,74,75,34,100,94,75,83,75,100,86,89,90,91,36,100,92,80,91,88,100,88,94,96,98,40,100,77,66,78,75,100,75,84,88,91,49,100,34,23,35,32,100,26,36,39,42,50,100,34,23,34,31,100,26,35,39,41],
++    turnLeftHurt: [0,100,33,22,33,30,100,25,34,38,41,1,100,44,32,41,37,99,24,36,39,42,3,100,97,81,84,74,96,23,44,47,49,4,100,100,100,100,98,96,26,48,51,53,5,100,100,100,100,100,96,39,56,56,57,6,100,100,100,100,100,97,63,73,71,69,7,100,100,100,100,100,97,91,97,93,90,8,100,100,100,100,100,97,100,100,100,100,10,100,100,100,100,100,98,100,100,100,100,11,100,76,77,99,100,99,70,91,100,100,12,100,47,40,56,61,100,39,53,59,64],
++    turnRightHurt: [0,100,33,22,33,30,100,25,34,38,41,1,100,65,47,55,49,100,51,53,54,54,2,100,100,91,95,86,100,90,86,84,82,3,100,100,100,100,100,100,89,100,100,100,4,100,100,100,100,100,100,54,79,90,99,5,100,100,100,100,100,100,33,47,57,67,6,100,100,100,100,100,100,51,47,47,48,7,100,91,89,100,100,100,74,73,71,67,8,100,65,61,76,76,100,65,78,83,86,9,100,43,34,47,45,100,39,52,59,65],
++    jumpHurt: [0,100,100,100,100,100,100,98,98,95,93,1,100,100,99,100,100,100,100,100,100,100,2,100,82,80,97,96,100,100,100,100,100,4,100,45,39,50,48,100,100,100,100,100,5,100,35,28,36,33,100,100,100,100,100,6,100,34,27,34,31,100,88,100,100,100,7,100,36,30,37,34,100,65,77,86,94,8,100,41,36,43,39,100,45,56,63,69],
++    drunkTurn: [0,86,26,33,39,46,100,26,32,37,43,4,74,35,44,50,51,96,30,42,46,52,5,72,40,48,54,54,92,29,41,44,51,8,75,45,51,57,56,73,9,12,14,22,9,76,36,46,52,52,72,6,8,10,18,11,75,20,31,39,42,80,11,15,18,27,13,36,14,24,34,39,93,22,32,35,43,15,57,4,15,24,34,97,30,42,46,52,17,46,0,12,22,34,100,24,38,40,46,20,52,3,12,20,33,97,11,23,22,28,22,62,18,26,33,40,92,16,26,26,31,23,77,24,31,38,44,98,23,30,34,40],
++    phonePace: [0,84,14,15,18,20,79,25,36,46,38,39,74,32,40,44,45,78,26,36,45,36,49,72,31,37,41,43,78,26,36,44,35,50,70,31,47,51,52,78,27,36,44,35,51,65,31,78,81,82,78,27,36,44,35,52,63,31,96,100,100,78,27,36,44,35,62,59,30,86,89,90,78,27,36,44,34,72,55,28,68,74,74,76,27,36,44,34,75,55,28,66,70,70,76,27,36,44,34,78,54,28,43,48,49,75,27,36,44,34,83,53,21,30,36,36,75,27,36,44,34,86,52,10,21,27,28,74,27,36,44,34,88,54,11,25,32,32,74,27,36,44,34,91,60,14,43,59,63,74,27,36,44,34,92,61,14,46,64,69,74,27,36,44,34],
++    idleM3: [0,2,10,17,29,33,39,11,20,27,29,3,2,13,20,32,36,36,11,21,28,30,5,2,44,42,54,57,39,13,22,29,30,6,1,51,48,59,63,40,13,23,29,31,8,3,54,53,59,65,42,44,52,58,60,10,4,45,45,51,57,43,52,62,68,69,12,2,44,44,50,56,46,44,54,60,62,16,4,58,57,64,68,47,29,39,45,47,20,3,76,74,81,85,52,35,46,52,53,23,1,76,74,80,85,53,35,47,52,52,24,1,75,74,80,85,48,30,42,47,44,25,1,71,71,78,83,34,20,29,34,31,26,3,54,56,64,71,28,10,18,24,25,28,2,13,21,32,38,33,9,18,25,28,30,2,7,15,28,32,34,9,19,25,28,32,2,9,17,29,33,36,10,20,27,29],
++    idleM4: [0,14,13,11,16,18,3,12,11,13,15],
++    idleM5: [0,11,15,14,18,20,4,13,15,27,27],
++    standUp: [0,10,12,5,0,4,50,29,23,20,13,18,10,13,6,1,4,50,28,22,20,12,22,13,16,7,2,7,48,25,21,19,6,24,13,18,7,6,15,46,19,20,18,7,26,14,14,6,5,13,53,33,23,22,17,27,12,13,5,4,11,51,30,22,21,15,28,11,12,5,3,8,44,18,18,15,6,29,13,10,4,2,6,40,12,11,2,2,31,12,9,4,2,7,33,12,2,0,1,34,11,9,4,3,7,39,15,9,0,5,38,10,8,3,4,12,37,11,5,0,4,39,10,8,3,4,10,36,13,13,8,3,41,8,10,4,7,16,35,18,12,8,2,43,8,11,5,7,17,31,0,0,0,0,51,20,10,5,9,19,37,0,0,0,0,54,43,11,5,8,17,40,0,0,0,0,57,5,11,5,7,15,36,0,0,0,0,60,18,11,5,7,15,19,0,0,1,3,62,37,10,5,8,17,71,0,0,0,5,64,21,10,5,8,17,73,0,0,0,1,65,32,10,5,7,16,63,0,0,0,0,66,50,11,5,8,17,19,0,0,0,0,70,33,14,6,9,20,28,0,0,0,0,74,2,12,5,9,20,18,0,0,1,2,76,36,15,6,10,21,18,5,4,4,6,80,1,13,5,8,19,22,14,11,9,11,81,11,11,5,8,18,27,28,19,14,14,82,18,13,5,8,17,32,34,23,21,21,86,20,15,6,8,18,32,27,20,16,15,90,46,20,9,9,20,23,28,21,17,13,92,56,23,10,9,19,22,18,19,16,11,94,44,22,10,9,19,21,22,19,15,11,96,29,20,9,9,20,22,37,27,18,14,97,31,20,9,9,21,22,38,27,18,15],
++    punch: [0,100,100,100,100,100,100,100,100,100,100],
++    punchCross: [0,100,100,100,100,100,100,100,100,100,100],
++    fightIdle: [0,80,16,15,15,14,100,100,100,100,100],
++    guardBody: [0,99,54,60,62,61,60,57,62,59,64,12,100,54,60,62,61,60,54,59,55,61,19,100,55,61,62,61,66,54,60,55,56,35,100,53,60,62,61,60,61,64,61,68,51,100,54,60,62,61,59,58,63,60,65],
++    parryOut: [0,100,100,100,100,100,100,100,100,100,100],
++    fightPivot: [0,100,100,100,100,100,100,100,100,100,100],
++    dodgeRoll: [0,2,17,24,36,40,39,11,20,27,29,2,2,44,49,60,64,39,11,20,27,29,4,2,56,59,71,75,39,11,20,27,29,8,2,52,57,68,71,2,8,11,19,18,14,2,53,57,68,72,40,11,20,27,30,21,2,53,57,68,72,27,10,18,25,27,24,2,53,57,68,72,2,9,10,18,17,27,2,53,57,68,72,26,11,16,24,24,30,2,53,57,68,72,36,12,23,35,40,31,2,53,57,68,72,27,14,25,41,48],
++    ladderTop: [0,23,31,34,42,39,65,73,58,59,46,9,15,22,24,28,23,64,71,56,57,45,14,17,22,21,23,18,43,24,20,24,25,19,20,22,20,21,16,30,19,15,19,23,27,19,23,19,20,16,8,23,20,22,24,30,14,23,18,20,17,2,11,8,10,14,38,1,15,15,22,28,1,6,15,18,22,40,2,9,10,18,26,1,1,10,18,22,44,2,0,0,7,17,1,0,4,9,13],
++    meleeIdle: [0,37,6,16,25,33,88,83,72,74,53,14,39,15,28,40,53,88,83,72,74,53,26,37,7,16,25,33,88,83,72,74,53,27,37,6,16,25,33,88,83,72,74,53],
++    meleeGuard: [0,37,6,16,25,25,88,83,72,74,53,18,37,8,19,29,31,88,83,72,74,53,27,37,6,16,25,25,88,83,72,74,53],
++    batonSide: [0,48,37,49,58,66,88,83,72,74,53,7,37,5,15,24,32,88,83,72,74,53,35,37,6,16,25,33,88,83,72,74,53],
++    batonRise: [0,57,70,93,100,100,88,83,72,74,53,15,57,68,89,97,100,88,83,72,74,53,16,55,62,81,89,97,88,83,72,74,53,19,39,15,23,33,41,88,83,72,74,53,20,37,9,16,25,33,88,83,72,74,53,30,37,8,12,22,30,88,83,72,74,53,35,37,16,42,51,58,88,83,72,74,53],
++    batonDown: [0,22,3,13,22,29,88,83,72,74,53,6,33,0,4,15,20,88,83,72,74,53,9,32,3,12,20,25,88,83,72,74,53,16,29,50,43,43,48,88,83,72,74,53,24,30,69,53,51,50,88,83,72,74,53,35,30,64,50,49,49,88,83,72,74,53],
++    bladeCut: [0,98,100,100,100,95,60,92,86,88,76],
++    bladeRise: [0,98,100,100,100,95,60,92,86,88,76],
++    bladeSweep: [0,98,100,100,100,95,60,92,86,88,76],
++    carryBagIdle: [0,100,89,100,100,78,100,29,47,58,59,19,100,89,100,100,78,100,28,45,52,53,23,100,89,100,100,78,100,24,44,54,55,31,100,89,100,100,78,100,37,50,60,63,39,100,89,100,100,78,100,36,49,56,58,49,100,89,100,100,78,100,25,46,55,57,76,100,89,100,100,78,100,34,48,59,61,89,100,89,100,100,78,100,30,48,59,60],
++    carryBagWalk: [0,100,99,100,100,73,100,24,28,38,44,10,100,99,100,100,73,100,29,31,46,44,16,100,99,100,100,73,100,25,27,40,46,19,100,99,100,100,73,100,29,29,42,47,20,100,99,100,100,73,100,26,29,40,46],
++    carryBoxIdle: [0,100,40,48,37,17,100,46,40,48,96],
++    carryBoxWalk: [0,100,40,49,37,17,100,46,40,48,96],
++    knockedOut: [0,100,100,100,100,100,100,100,100,100,100,3,100,100,100,100,100,100,100,100,100,100,4,100,92,92,100,100,100,100,96,94,93,5,78,63,62,70,69,90,70,66,65,64,6,50,41,40,42,42,56,41,39,38,38,7,31,28,27,27,27,33,27,26,25,25,8,23,26,25,24,24,23,31,29,29,29,9,22,35,33,33,32,23,34,32,31,31,10,22,37,35,34,34,23,31,29,29,28,11,22,36,34,34,33,23,19,18,17,17,12,22,30,28,28,27,23,11,11,10,10,14,22,39,37,36,36,23,18,16,17,16,16,22,37,35,35,34,23,18,18,16,17,20,22,39,37,36,36,23,26,25,24,24,21,22,34,32,32,31,23,31,30,29,29,23,22,34,32,32,31,23,36,34,34,33,24,22,27,25,25,24,23,39,37,36,36,25,22,22,21,21,21,23,51,48,47,47,29,22,16,15,15,14,23,41,39,39,38],
++    takedownHeld: [0,42,16,21,26,35,82,11,15,23,30,2,42,15,20,26,34,81,11,15,22,30,3,44,21,26,31,39,100,14,23,29,30,4,83,46,50,55,62,100,17,29,33,31,5,98,53,56,62,69,100,17,28,32,31,7,97,52,56,61,68,100,16,26,31,30,8,93,50,53,59,65,100,12,20,26,29,9,69,26,30,36,34,100,6,10,19,26,10,70,17,20,26,20,96,1,0,11,24,12,70,18,21,27,21,85,0,0,3,22,13,70,18,21,27,21,85,0,0,3,22,14,67,30,24,28,28,85,0,0,3,22,16,93,76,39,31,52,85,0,0,3,22,17,96,80,43,32,52,95,5,16,35,44,18,96,79,43,35,52,100,16,49,74,73,20,96,79,42,42,52,100,17,53,78,77,41,96,79,42,43,52,100,17,52,78,77,42,96,79,42,43,52,100,24,56,78,77,43,96,79,42,42,52,100,55,73,82,81,44,96,80,42,43,52,100,68,79,83,83,45,93,76,41,42,51,100,65,77,82,82,46,80,59,35,38,44,100,67,79,84,83,47,67,36,27,31,32,100,62,74,79,78,48,69,20,22,27,22,82,14,19,24,27,49,70,18,21,27,21,75,0,0,0,0,51,70,18,21,27,21,74,0,0,0,1,52,70,18,21,27,21,78,3,5,10,14,53,70,18,21,27,21,100,43,46,52,57,54,70,18,21,27,21,100,57,59,66,72,55,70,18,21,26,20,100,55,57,64,70,57,66,16,18,14,12,100,4,9,16,23,58,69,15,17,8,8,100,0,3,10,17,60,79,17,17,9,8,100,4,9,17,24,63,100,23,20,10,15,100,27,30,37,43,66,100,24,21,11,17,100,55,57,64,70,67,100,24,21,11,17,100,56,58,64,71],
++    gettingUp: [0,22,22,21,21,21,23,31,29,29,28,5,22,21,20,20,20,23,29,28,27,27,8,22,0,0,0,0,23,17,16,16,15,10,22,0,0,0,0,23,0,0,0,0,42,22,0,0,0,0,23,0,0,0,0,44,22,12,12,11,11,23,27,26,26,25,47,22,24,22,22,22,23,31,29,29,29,57,25,25,24,23,23,25,34,32,31,31,69,54,54,51,50,50,67,65,62,61,60,74,82,82,78,77,76,100,97,92,91,90],
++    coverEnter: [0,2,8,15,27,31,33,17,25,33,41,6,2,8,15,27,32,25,26,33,43,60,10,5,18,25,36,40,20,23,30,38,53,14,14,31,38,47,49,16,14,20,25,30,18,13,26,29,36,30,14,10,15,19,19,22,8,10,9,13,5,12,11,15,18,16,24,9,10,9,14,7,10,12,14,17,15],
++    coverSneakL: [0,14,13,11,14,16,11,17,26,28,21,11,6,17,17,20,24,11,17,25,33,25,20,7,16,16,19,23,11,17,12,15,13,33,14,13,11,14,16,11,17,26,28,21],
++    coverSneakR: [0,11,17,12,16,13,7,16,16,19,23,17,11,17,28,30,22,13,13,11,14,16,25,11,17,26,32,25,6,17,16,20,24,33,11,17,12,17,14,7,16,16,20,24],
++    coverExit: [0,14,13,10,16,18,3,13,11,12,14,4,10,15,19,19,21,13,19,20,23,24,8,6,25,28,30,30,22,29,33,37,39,11,3,39,37,46,43,22,28,34,40,42,14,2,56,52,63,59,21,5,14,21,24,17,2,74,68,80,76,23,16,26,32,33,20,2,72,68,78,75,26,23,32,39,43,27,2,11,18,30,35,27,22,31,37,39,32,2,6,13,25,30,24,16,25,32,34,35,2,9,16,28,33,24,11,20,27,29],
++    kickKnee: [0,69,0,0,0,0,60,11,10,10,10,2,69,10,10,9,9,60,52,49,49,48,3,69,23,22,21,21,60,63,60,59,58,6,69,90,85,85,83,60,85,80,79,79,11,69,93,89,87,86,60,98,93,91,90,14,69,76,72,71,70,60,100,95,94,92,19,69,31,30,29,29,60,92,87,86,85,22,69,16,15,15,15,60,75,71,70,70,25,69,18,17,17,17,60,57,54,53,53],
++    kickRound: [0,100,100,95,94,93,100,100,100,100,99],
++    kickFlying: [0,100,15,27,60,69,83,10,17,29,53,1,100,14,27,60,72,83,5,10,24,50,2,97,28,39,66,78,100,3,6,24,49,3,100,55,61,77,88,100,6,8,28,52,4,100,87,88,89,98,100,20,20,40,60,5,100,100,100,99,100,100,76,72,73,86,6,100,100,100,100,100,100,100,100,100,100,15,100,100,100,100,100,100,100,100,98,100,16,100,100,100,100,100,100,89,85,81,92,18,100,100,100,100,100,80,29,30,46,65,19,100,100,100,94,100,100,16,17,37,59,20,100,98,94,85,95,100,10,10,33,56,22,86,68,65,66,80,100,7,8,30,54],
++    uppercut: [0,100,100,100,100,93,100,90,86,92,80,1,100,100,100,100,93,100,100,99,100,95,2,100,100,100,100,93,100,100,100,100,100,8,100,100,100,100,91,100,100,100,100,100,9,100,100,100,97,84,100,100,100,100,100,10,100,100,95,66,57,100,100,100,100,100,11,100,77,60,37,41,100,100,100,100,100,12,100,58,46,40,55,100,100,100,100,100,13,100,69,61,56,72,100,100,100,100,100,15,100,88,76,70,87,100,100,100,100,100,17,100,95,81,76,91,100,100,100,100,100,18,100,95,81,76,91,100,100,100,100,100],
++    sidestep: [0,100,100,100,100,100,100,100,100,100,100],
++  },
++} as const satisfies Readonly<Record<"legs" | "body", Readonly<Record<string, readonly number[]>>>>;
+diff --git a/packages/engine/src/renderer/clips/finger-sample.ts b/packages/engine/src/renderer/clips/finger-sample.ts
+new file mode 100644
+index 00000000..9960a2ad
+--- /dev/null
++++ b/packages/engine/src/renderer/clips/finger-sample.ts
+@@ -0,0 +1,18 @@
++import { BODY_CLIPS } from "./body-clips.generated";
++import { FINGER_CLIPS } from "./finger-clips.generated";
++import { fingersAt } from "./finger-table";
++import { LEG_CLIPS } from "./leg-clips.generated";
++
++/**
++ * The fingers of the clips (G-2017), found by a clip's own rows (a body clip's arms, a leg clip's
++ * legs), so a clip made from another in the code (`{ ...clip, hips }`) keeps its hands.
++ */
++const ROWS = new Map<readonly number[], readonly number[]>();
++for (const [name, row] of Object.entries(FINGER_CLIPS.body)) ROWS.set(BODY_CLIPS[name as keyof typeof BODY_CLIPS].arms, row);
++for (const [name, row] of Object.entries(FINGER_CLIPS.legs)) ROWS.set(LEG_CLIPS[name as keyof typeof LEG_CLIPS].legs, row);
++
++/** The ten fingers at `x` frames of the clip whose arms (or, a leg clip's, legs) are `of`; undefined for one without. */
++export const sampleFingers = (of: readonly number[], frames: number, x: number): readonly number[] | undefined => {
++  const row = ROWS.get(of);
++  return row && fingersAt(row, frames, x);
++};
+diff --git a/packages/engine/src/renderer/clips/finger-table.ts b/packages/engine/src/renderer/clips/finger-table.ts
+new file mode 100644
+index 00000000..60dcf776
+--- /dev/null
++++ b/packages/engine/src/renderer/clips/finger-table.ts
+@@ -0,0 +1,51 @@
++/**
++ * The fingers of the clips (G-2017): how a table row holds them, shared with `tools/animations`,
++ * which makes it from the Mixamo files (nothing imported here: the tool runs on plain Node).
++ *
++ * A finger's value is its bend over a full fist's (`FINGER_BEND`): 0 the bind pose's straight
++ * finger, 1 the fist. A row is a run of keys, each its frame and ten whole percents (the left
++ * hand's `FINGERS_OF_HAND`, then the right's): as few as follow every frame of the clip within
++ * `FINGER_TOLERANCE` degrees with straight lines between, one for a hand that never moves.
++ */
++
++export const FINGERS_OF_HAND = ["thumb", "index", "middle", "ring", "little"] as const;
++export type Finger = (typeof FINGERS_OF_HAND)[number];
++/** Values of both hands: the left's thumb to little finger, then the right's. */
++export const BOTH_HANDS = 10;
++
++/** Bend of each joint at a full fist (radians), knuckle to tip; the thumb folds over less. */
++export const FINGER_BEND: Readonly<Record<Finger, readonly [number, number, number]>> = {
++  thumb: [0.55, 0.45, 0.5],
++  index: [1.2, 1.45, 0.9],
++  middle: [1.3, 1.5, 0.95],
++  ring: [1.35, 1.5, 0.95],
++  little: [1.4, 1.5, 0.95],
++};
++
++const sum = (a: readonly number[]): number => a.reduce((x, y) => x + y, 0);
++/**
++ * Degrees each finger of a hand bends in all at a full fist. The thumb's are its two outer joints':
++ * its root swings across the palm rather than bends, and goes with them.
++ */
++export const FIST_DEGREES: readonly number[] = FINGERS_OF_HAND.map((f) => (sum(f === "thumb" ? FINGER_BEND[f].slice(1) : FINGER_BEND[f]) * 180) / Math.PI);
++
++/** Most degrees a key's line may miss a frame of the clip by. */
++export const FINGER_TOLERANCE = 5;
++
++/** Numbers of one key: its frame and both hands' values. */
++export const FINGER_KEY = 1 + BOTH_HANDS;
++
++/** The ten values (0..1) of a row at `x` frames of a clip of `frames` (0 .. `frames`: past the last frame, on to the first, a loop's). */
++export const fingersAt = (row: readonly number[], frames: number, x: number): number[] => {
++  const n = row.length / FINGER_KEY;
++  let at = 0;
++  while (at + 1 < n && row[(at + 1) * FINGER_KEY]! <= x) at++;
++  const from = at * FINGER_KEY;
++  // Past the last key: held to the clip's last frame, then over to the first of the next loop.
++  const next = at + 1 < n ? from + FINGER_KEY : 0;
++  const last = frames - 1;
++  const k = at + 1 < n ? (x - row[from]!) / (row[next]! - row[from]!) : Math.max(0, Math.min(1, x - last));
++  const out: number[] = [];
++  for (let i = 1; i <= BOTH_HANDS; i++) out.push((row[from + i]! * (1 - k) + row[next + i]! * k) / 100);
++  return out;
++};
+diff --git a/packages/engine/src/renderer/clips/hurt-move.ts b/packages/engine/src/renderer/clips/hurt-move.ts
+index 04028795..11eefe3f 100644
+--- a/packages/engine/src/renderer/clips/hurt-move.ts
++++ b/packages/engine/src/renderer/clips/hurt-move.ts
+@@ -114,7 +114,7 @@ export const layHurtMove = (rig: CharacterRig, move: number, speed: number, free
+   const before = rotationOf(rig.body).clone();
+   const head = leanLess(Quaternion.Inverse(full).multiply(f.chest).multiply(f.head), k, before);
+   const thighs = [rig.legL, rig.legR].map((t) => rotationOf(t).clone());
+-  const x = layPose(rig, { ...f, chest: bend, head, arms: hold.arms }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
++  const x = layPose(rig, { ...f, chest: bend, head, arms: hold.arms, fingers: hold.fingers }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
+   const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(before);
+   [rig.legL, rig.legR].forEach((t, i) => setRotation(t, back.multiply(thighs[i]!)));
+   return x;
+diff --git a/packages/engine/src/renderer/clips/lay-frame.ts b/packages/engine/src/renderer/clips/lay-frame.ts
+index 08958a35..48f380f0 100644
+--- a/packages/engine/src/renderer/clips/lay-frame.ts
++++ b/packages/engine/src/renderer/clips/lay-frame.ts
+@@ -1,10 +1,11 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
++import { mixFingers } from "../finger-pose";
+ import type { BodyClip } from "./body-clip";
+ import type { BodyFrame } from "./body-sample";
+ import { fightFrame } from "./fist-clips";
+ import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
+-import { poseArm, rotationOf } from "./pose-lay";
++import { poseArms, rotationOf } from "./pose-lay";
+ 
+ /*
+  * Laying a whole-body clip over a rig (ADR-0125 etap 3b and 3c: the knockdown, the takedown and the
+@@ -35,7 +36,7 @@ export const yawFor = (clip: BodyClip, t: number, axis: Vector3, want: number, h
+ /** Two frames mixed: `k` of the way from `a` to `b` (the torso and the head slerped). */
+ export const mixFrames = (a: BodyFrame, b: BodyFrame, k: number): BodyFrame => {
+   const lerp = (x: readonly number[], y: readonly number[]): number[] => x.map((v, i) => v + ((y[i] ?? v) - v) * k);
+-  return { ...b, chest: Quaternion.Slerp(a.chest, b.chest, k), head: Quaternion.Slerp(a.head, b.head, k), hips: Vector3.Lerp(a.hips, b.hips, k), arms: lerp(a.arms, b.arms), legs: lerp(a.legs, b.legs) };
++  return { ...b, chest: Quaternion.Slerp(a.chest, b.chest, k), head: Quaternion.Slerp(a.head, b.head, k), hips: Vector3.Lerp(a.hips, b.hips, k), arms: lerp(a.arms, b.arms), legs: lerp(a.legs, b.legs), fingers: mixFingers(a.fingers, b.fingers, k) };
+ };
+ 
+ /** Where a frame puts the body node: the torso turned about the hips, the hips where the clip has them. */
+@@ -63,7 +64,6 @@ export const layFrame = (rig: CharacterRig, f: BodyFrame, w: number, mode: LayMo
+   const unlean = Quaternion.Inverse(rotationOf(b));
+   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
+   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w, unlean, 1);
+-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, w);
+-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, w);
++  poseArms(rig, f, w, w);
+   return b.position.x - x0;
+ };
+diff --git a/packages/engine/src/renderer/clips/leg-pose.ts b/packages/engine/src/renderer/clips/leg-pose.ts
+index 13b010db..29b77995 100644
+--- a/packages/engine/src/renderer/clips/leg-pose.ts
++++ b/packages/engine/src/renderer/clips/leg-pose.ts
+@@ -1,5 +1,7 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
++import { layFingers } from "../finger-pose";
++import { sampleFingers } from "./finger-sample";
+ import type { LegClip } from "./leg-clip";
+ import { LEG_CLIPS } from "./leg-clips.generated";
+ 
+@@ -113,6 +115,14 @@ export const sampleLegs = (mix: readonly [LegClip, number][], phase: number): nu
+   return out;
+ };
+ 
++/** The hands' fingers of the mix at `phase` (G-2017); a clip without its own leaves them as `free` has them. */
++const stepFingers = (mix: readonly [LegClip, number][], phase: number, free: readonly number[]): number[] => {
++  const out = free.map(() => 0);
++  const p = ((phase % 1) + 1) % 1;
++  for (const [clip, w] of mix) (sampleFingers(clip.legs, clip.frames, p * clip.frames) ?? free).forEach((v, i) => (out[i]! += w * v));
++  return out;
++};
++
+ const DOWN = new Vector3(0, -1, 0);
+ 
+ /** The swing turning a limb that hangs down to point along `dir`. */
+@@ -205,4 +215,5 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number
+   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
+   poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace);
+   poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace);
++  layFingers(rig, stepFingers(mix, s.phase, rig.fingers), w, w);
+ };
+diff --git a/packages/engine/src/renderer/clips/pose-lay.ts b/packages/engine/src/renderer/clips/pose-lay.ts
+index 7049070b..03299612 100644
+--- a/packages/engine/src/renderer/clips/pose-lay.ts
++++ b/packages/engine/src/renderer/clips/pose-lay.ts
+@@ -1,5 +1,6 @@
+ import { Quaternion, Vector3 } from "../../babylon";
+ import type { CharacterRig } from "../character-rig";
++import { layFingers } from "../finger-pose";
+ import type { BodyFrame } from "./body-sample";
+ import { RIG_LEG, poseLeg, swing, turnTowards } from "./leg-pose";
+ 
+@@ -13,7 +14,7 @@ export const rotationOf = (node: CharacterRig["body"]): Quaternion => node.rotat
+ const dir = (a: readonly number[], i: number): Vector3 => new Vector3(a[i]!, a[i + 1]!, a[i + 2]!);
+ 
+ /** One arm along the clip's upper arm, forearm and hand (directions in the chest's frame), `w` of the way. */
+-export const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist: CharacterRig["wristL"], a: readonly number[], at: number, w: number): void => {
++const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist: CharacterRig["wristL"], a: readonly number[], at: number, w: number): void => {
+   if (w <= 0) return;
+   const upper = swing(dir(a, at));
+   const toUpper = Quaternion.Inverse(upper);
+@@ -24,6 +25,13 @@ export const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"]
+   turnTowards(wrist, hand, w);
+ };
+ 
++/** Both arms along the frame's, `left` and `right` of the way, and the hands' fingers with them (G-2017). */
++export const poseArms = (rig: CharacterRig, f: Pick<BodyFrame, "arms" | "fingers">, left: number, right: number): void => {
++  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, left);
++  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, right);
++  layFingers(rig, f.fingers, left, right);
++};
++
+ /**
+  * Turns the body `w` of the way to `q` about the hips (the body's origin is at the feet), and moves
+  * the hips by `by` (leg lengths). Returns the sideways part, which the caller keeps track of.
+@@ -79,8 +87,7 @@ export const layPose = (rig: CharacterRig, f: BodyFrame, w: number, arms: readon
+     poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w * depth, unlean, 1);
+     poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * depth, unlean, 1);
+   }
+-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, w * arms[0]);
+-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, w * arms[1]);
++  poseArms(rig, f, w * arms[0], w * arms[1]);
+   return x;
+ };
+ 
+diff --git a/packages/engine/src/renderer/clips/wake-clip.ts b/packages/engine/src/renderer/clips/wake-clip.ts
+index fc8dc0c6..9c8c0a30 100644
+--- a/packages/engine/src/renderer/clips/wake-clip.ts
++++ b/packages/engine/src/renderer/clips/wake-clip.ts
+@@ -5,7 +5,7 @@ import type { CharacterRig } from "../character-rig";
+ import { BODY_CLIPS } from "./body-clips.generated";
+ import { sampleBody } from "./body-sample";
+ import { RIG_LEG, poseLeg } from "./leg-pose";
+-import { poseArm } from "./pose-lay";
++import { poseArms } from "./pose-lay";
+ 
+ /*
+  * The new game's first waking (decision of 17.12): Seki lies on the clinic's low mattress while the
+@@ -49,8 +49,7 @@ export const poseWake = (rig: CharacterRig, t: number): void => {
+   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
+   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
+   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
+-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, 1);
+-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, 1);
++  poseArms(rig, f, 1, 1);
+ };
+ 
+ /** Where her eyes are on the posed rig and where they look (world): a little in front of the head, at its eye level standing. */
+diff --git a/packages/engine/src/renderer/finger-curl.ts b/packages/engine/src/renderer/finger-curl.ts
+index 148b48f2..943e064f 100644
+--- a/packages/engine/src/renderer/finger-curl.ts
++++ b/packages/engine/src/renderer/finger-curl.ts
+@@ -1,18 +1,12 @@
+ import { Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
+ 
+-const FINGERS = ["thumb", "index", "middle", "ring", "little"] as const;
++import { type Finger, FINGERS_OF_HAND, FINGER_BEND } from "./clips/finger-table";
+ 
+-/** Bend of each joint at a full fist (radians), knuckle to tip; the thumb folds over less. */
+-const BEND: Readonly<Record<(typeof FINGERS)[number], readonly [number, number, number]>> = {
+-  thumb: [0.55, 0.45, 0.5],
+-  index: [1.2, 1.45, 0.9],
+-  middle: [1.3, 1.5, 0.95],
+-  ring: [1.35, 1.5, 0.95],
+-  little: [1.4, 1.5, 0.95],
+-};
++/** The finest a finger's bend goes by, of a full fist: some 2 degrees over its three joints. */
++const BEND_STEP = 0.01;
+ 
+ interface Joint {
+-  readonly finger: (typeof FINGERS)[number];
++  readonly finger: Finger;
+   /** 1 the knuckle .. 3 the last joint. */
+   readonly at: number;
+   readonly node: TransformNode;
+@@ -40,6 +34,8 @@ export class FingerCurl {
+   private readonly turn = new Matrix();
+   private readonly parentBack = new Matrix();
+   private last = "";
++  /** Each finger's bend as last set by `bend`, in `BEND_STEP`s; -1 after anything else set it. */
++  private readonly bent = FINGERS_OF_HAND.map(() => -1);
+ 
+   private constructor(private readonly joints: readonly Joint[]) {}
+ 
+@@ -57,7 +53,7 @@ export class FingerCurl {
+     const across =
+       thumb && middle && thumb.parent === hand && middle.parent === hand ? Vector3.TransformNormal(middle.position.subtract(thumb.position), rotationOf(hand)).normalize() : down;
+     const thumbTo = across.add(down.scale(0.6)).normalize();
+-    for (const finger of FINGERS) {
++    for (const finger of FINGERS_OF_HAND) {
+       for (let i = 1; i <= 3; i++) {
+         const node = find(finger, i);
+         const child = node?.getChildren((n): n is TransformNode => "position" in n, true)[0];
+@@ -69,7 +65,7 @@ export class FingerCurl {
+         const axis = Vector3.TransformNormal(turn.normalize(), rotationOf(parent).transpose());
+         const bind = Matrix.Identity();
+         (node.rotationQuaternion ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z)).toRotationMatrix(bind);
+-        joints.push({ finger, at: i, node, child, bind, axis, bend: BEND[finger][i - 1]! });
++        joints.push({ finger, at: i, node, child, bind, axis, bend: FINGER_BEND[finger][i - 1]! });
+       }
+     }
+     return joints.length > 0 ? new FingerCurl(joints) : null;
+@@ -85,16 +81,41 @@ export class FingerCurl {
+     const key = `${amount}|${index}|${thumb}|${thumbRoot}`;
+     if (key === this.last) return;
+     this.last = key;
++    this.bent.fill(-1);
+     for (const j of this.joints) {
+       const a = j.finger === "index" ? index : j.finger === "thumb" ? (j.at < 3 ? thumbRoot : thumb) : amount;
+-      Matrix.RotationAxisToRef(j.axis, j.bend * a, this.turn);
+-      j.bind.multiplyToRef(this.turn, this.rotation);
+-      const q = j.node.rotationQuaternion ?? new Quaternion();
+-      Quaternion.FromRotationMatrixToRef(this.rotation, q);
+-      j.node.rotationQuaternion = q;
++      this.turnJoint(j, a);
+     }
+   }
+ 
++  /**
++   * Each finger its own bend (`finger-pose.ts`): `values` from `at` on, thumb to little finger,
++   * 0 the bind pose .. 1 a fist. A finger moved by less than a `BEND_STEP` keeps its joints.
++   */
++  bend(values: readonly number[], at = 0): void {
++    this.last = "";
++    let changed = 0;
++    for (let i = 0; i < FINGERS_OF_HAND.length; i++) {
++      const step = Math.round(values[at + i]! / BEND_STEP);
++      if (step === this.bent[i]) continue;
++      this.bent[i] = step;
++      changed |= 1 << i;
++    }
++    if (changed === 0) return;
++    for (const j of this.joints) {
++      const i = FINGERS_OF_HAND.indexOf(j.finger);
++      if (changed & (1 << i)) this.turnJoint(j, this.bent[i]! * BEND_STEP);
++    }
++  }
++
++  private turnJoint(j: Joint, share: number): void {
++    Matrix.RotationAxisToRef(j.axis, j.bend * share, this.turn);
++    j.bind.multiplyToRef(this.turn, this.rotation);
++    const q = j.node.rotationQuaternion ?? new Quaternion();
++    Quaternion.FromRotationMatrixToRef(this.rotation, q);
++    j.node.rotationQuaternion = q;
++  }
++
+   /**
+    * Turns the thumb's joints, knuckle to tip, so that each points at its point of `points` (world
+    * space: the next joint's, the tip's), after `apply`: a thumb laid along a path round a grip
+@@ -103,6 +124,7 @@ export class FingerCurl {
+    */
+   aimThumb(points: readonly Vector3[]): void {
+     this.last = "";
++    this.bent.fill(-1);
+     const thumb = this.joints.filter((j) => j.finger === "thumb").sort((a, b) => a.at - b.at);
+     thumb.forEach((j, i) => {
+       const to = points[i];
+diff --git a/packages/engine/src/renderer/finger-pose.ts b/packages/engine/src/renderer/finger-pose.ts
+new file mode 100644
+index 00000000..a002d625
+--- /dev/null
++++ b/packages/engine/src/renderer/finger-pose.ts
+@@ -0,0 +1,84 @@
++import type { CharacterRig } from "./character-rig";
++import { BOTH_HANDS, FIST_DEGREES } from "./clips/finger-table";
++
++/*
++ * What the fingers of a figure do (G-2017), as `finger-table.ts` counts them: 0 straight .. 1 a fist,
++ * the left hand's thumb to little finger, then the right's. A free hand's fingers (`rig.fingers`) go
++ * with its arm: at ease under the walk, and where a clip lays the arm, the clip's as far as it lays it.
++ * A hand that holds something (`rig.hold`) closes on it as far as `rig.fist` says, whatever the clip
++ * does. Laid anew each frame; the dressed model shows them (`FingersShown`).
++ */
++
++/** A hand hanging at ease: the index bent least, the little finger most, the left not quite as the right. */
++export const AT_EASE: readonly number[] = [0.45, 0.2, 0.29, 0.36, 0.42, 0.5, 0.24, 0.32, 0.38, 0.45];
++/** Running without a clip for it: loosely closed. */
++export const RUNNING: readonly number[] = [0.5, 0.7, 0.78, 0.82, 0.86, 0.55, 0.74, 0.8, 0.84, 0.89];
++/** Out cold or dead: slack, half open. */
++export const LIMP: readonly number[] = [0.28, 0.26, 0.34, 0.41, 0.46, 0.32, 0.22, 0.31, 0.38, 0.44];
++
++const HAND = BOTH_HANDS / 2;
++const toward = (rig: CharacterRig, side: 0 | 1, to: readonly number[], w: number): void => {
++  if (w <= 0) return;
++  for (let i = side * HAND; i < (side + 1) * HAND; i++) rig.fingers[i]! += (to[i]! - rig.fingers[i]!) * w;
++};
++
++/** Both hands empty and at ease, `run` of the way to a run's: where each frame starts. */
++export const easeHands = (rig: CharacterRig, run = 0): void => {
++  rig.fist[0] = rig.fist[1] = 0;
++  rig.hold[0] = rig.hold[1] = 0;
++  for (let i = 0; i < BOTH_HANDS; i++) rig.fingers[i] = AT_EASE[i]! + (RUNNING[i]! - AT_EASE[i]!) * run;
++};
++
++/** The free fingers go `left` and `right` of the way to a clip's (`BodyFrame.fingers`); a clip without them is laid with its hands at ease. */
++export const layFingers = (rig: CharacterRig, fingers: readonly number[] | undefined, left: number, right: number): void => {
++  toward(rig, 0, fingers ?? AT_EASE, left);
++  toward(rig, 1, fingers ?? AT_EASE, right);
++};
++
++/** The hand closes on something as far as `fist`, `w` of the way: over what it held before, and over the clip's fingers. */
++export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: number): void => {
++  if (w <= 0) return;
++  const kept = rig.hold[side] * (1 - w);
++  const hold = kept + w;
++  rig.fist[side] = (rig.fist[side] * kept + fist * w) / hold;
++  rig.hold[side] = hold;
++};
++
++/** Both hands go slack, `w` of the way, and let go of what they held. */
++export const slackHands = (rig: CharacterRig, w: number): void => {
++  for (const side of [0, 1] as const) {
++    toward(rig, side, LIMP, w);
++    rig.hold[side] *= 1 - w;
++  }
++};
++
++/** Two clips' fingers mixed, `k` of the way from `a` to `b`; none: at ease. */
++export const mixFingers = (a: readonly number[] | undefined, b: readonly number[] | undefined, k: number): readonly number[] | undefined => {
++  if (!a && !b) return undefined;
++  const [from, to] = [a ?? AT_EASE, b ?? AT_EASE];
++  return from.map((v, i) => v + (to[i]! - v) * k);
++};
++
++/** How far finger `i` is to be bent now: the free hand's, or as closed on what the hand holds. */
++export const fingerTarget = (rig: CharacterRig, i: number): number => {
++  const side = i < HAND ? 0 : 1;
++  return rig.fingers[i]! + (rig.fist[side] - rig.fingers[i]!) * rig.hold[side];
++};
++
++/** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */
++export const FINGER_SPEED = 1320;
++
++/** The fingers as shown, following the rig's no faster than `FINGER_SPEED`: a weapon drawn or a clip cut to another snaps nothing. */
++export class FingersShown {
++  readonly values: number[] = [];
++
++  /** `dt` seconds on; Infinity: there at once (a model just dressed, or just come into sight). */
++  follow(rig: CharacterRig, dt: number): void {
++    for (let i = 0; i < BOTH_HANDS; i++) {
++      const to = fingerTarget(rig, i);
++      const at = this.values[i];
++      const most = (FINGER_SPEED / FIST_DEGREES[i % HAND]!) * dt;
++      this.values[i] = at === undefined || Math.abs(to - at) <= most ? to : at + Math.sign(to - at) * most;
++    }
++  }
++}
+diff --git a/packages/engine/src/renderer/joint-pose.ts b/packages/engine/src/renderer/joint-pose.ts
+index e5849b05..093a7c65 100644
+--- a/packages/engine/src/renderer/joint-pose.ts
++++ b/packages/engine/src/renderer/joint-pose.ts
+@@ -1,4 +1,5 @@
+ import type { CharacterRig } from "./character-rig";
++import { closeHand, slackHands } from "./finger-pose";
+ 
+ /**
+  * A whole-body pose as joint targets of the rig (ADR-0075): the knockout poses (G-449) and the
+@@ -42,8 +43,8 @@ export const mixPose = (a: JointPose, b: JointPose, t: number, out: MutablePose)
+   return out;
+ };
+ 
+-/** Lays `p` over the rig's current joints with weight `w`; the fingers go towards `fist` (0 open .. 1 a fist). */
+-export const applyPose = (rig: CharacterRig, p: JointPose, w: number, fist = 0): void => {
++/** Lays `p` over the rig's current joints with weight `w`; the hands close on what they hold to `fist` (0 open .. 1 a fist), or go slack without it. */
++export const applyPose = (rig: CharacterRig, p: JointPose, w: number, fist?: number): void => {
+   const mix = (from: number, to: number) => from + (to - from) * w;
+   rig.body.position.set(mix(rig.body.position.x, p.x), mix(rig.body.position.y, p.y), mix(rig.body.position.z, p.z));
+   rig.body.rotation.set(mix(rig.body.rotation.x, p.pitch), mix(rig.body.rotation.y, p.yaw), mix(rig.body.rotation.z, p.roll));
+@@ -66,6 +67,7 @@ export const applyPose = (rig: CharacterRig, p: JointPose, w: number, fist = 0):
+   rig.elbowR.rotation.x = mix(rig.elbowR.rotation.x, p.elbowR);
+   rig.head.rotation.x = mix(rig.head.rotation.x, p.headX);
+   rig.head.rotation.y = mix(rig.head.rotation.y, p.headY);
+-  rig.fist[0] = mix(rig.fist[0], fist);
+-  rig.fist[1] = mix(rig.fist[1], fist);
++  if (fist === undefined) return slackHands(rig, w);
++  closeHand(rig, 0, fist, w);
++  closeHand(rig, 1, fist, w);
+ };
+diff --git a/packages/engine/src/renderer/ladder-hands.ts b/packages/engine/src/renderer/ladder-hands.ts
+index 9a0a454e..f9db1ba1 100644
+--- a/packages/engine/src/renderer/ladder-hands.ts
++++ b/packages/engine/src/renderer/ladder-hands.ts
+@@ -1,5 +1,6 @@
+ import { Matrix, Vector3 } from "../babylon";
+ import type { CharacterRig } from "./character-rig";
++import { closeHand } from "./finger-pose";
+ import type { DressBlock } from "./dressing-plan";
+ import type { LadderRungs } from "./ladder-rungs";
+ import type { HandFrame } from "./two-hand-hold";
+@@ -109,6 +110,7 @@ export const reachForRungs = (rig: CharacterRig, w: number, ladder: LadderRungs
+     const local = Vector3.TransformCoordinates(centre, inverse);
+     const wrist = local.subtract(frame.x.scale(h.s < 0 ? -palm.x : palm.x)).subtract(frame.y.scale(palm.y)).subtract(frame.z.scale(palm.z));
+     applyArm(h.arm, h.elbow, h.wrist, solveArm(h.shoulder, reach.upper, reach.fore, wrist, h.pole, frame), w);
+-    rig.fist[h.f] = 0.8 * w * (1 - on.reach);
++    // Closed on the rung it holds; reaching for the next, the hand is free (the ladder clip's fingers).
++    closeHand(rig, h.f, 0.8, w * (1 - on.reach));
+   }
+ };
+diff --git a/packages/engine/src/renderer/model-rig.ts b/packages/engine/src/renderer/model-rig.ts
+index 880419f2..20633628 100644
+--- a/packages/engine/src/renderer/model-rig.ts
++++ b/packages/engine/src/renderer/model-rig.ts
+@@ -1,6 +1,8 @@
+ import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
+ import type { CharacterRig } from "./characters";
+ import { FingerCurl } from "./finger-curl";
++import { FINGERS_OF_HAND } from "./clips/finger-table";
++import { FingersShown } from "./finger-pose";
+ 
+ /** Shoulders this many times as broad as the hips and more: a man's build. */
+ const MASCULINE_RATIO = 1.58;
+@@ -128,6 +130,7 @@ export class HumanoidRetarget {
+   private rightHand: TransformNode | null = null;
+   private rightForearm: TransformNode[] = [];
+   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
++  private readonly shown = new FingersShown();
+   private armReach: ArmReach | null = null;
+   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
+   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
+@@ -227,8 +230,11 @@ export class HumanoidRetarget {
+     return self;
+   }
+ 
+-  /** Applies the rig's current joint rotations. Call after `animateRig`. */
+-  update(): void {
++  /**
++   * Applies the rig's current joint rotations. Call after `animateRig`. The fingers follow the
++   * rig's as fast as fingers do over `dt` seconds (0: they stay as shown), at once without it.
++   */
++  update(dt = Infinity): void {
+     this.updateFrame();
+     this.memo.clear();
+     const joint = new Matrix();
+@@ -251,7 +257,7 @@ export class HumanoidRetarget {
+       else b.node.rotationQuaternion = q.clone();
+       this.memo.delete(b.node);
+     }
+-    for (const f of this.fingers) f.curl.apply(this.rig.fist[f.side]);
++    if (dt > 0) this.poseFingers(dt);
+     for (const h of this.held) {
+       // The prop follows the rig's forearm (gun along the aim) and sits at the model's hand:
+       // world = D (forearm turn in body space) = S * R * handRot * toBody, where S undoes the
+@@ -273,6 +279,13 @@ export class HumanoidRetarget {
+     }
+   }
+ 
++  /** The fingers alone, as `update` lays them. */
++  private poseFingers(dt: number): void {
++    if (this.fingers.length === 0) return;
++    this.shown.follow(this.rig, dt);
++    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * FINGERS_OF_HAND.length);
++  }
++
+   /**
+    * Puts a prop (the heroine's gun) in the model's right hand. The prop's axes are the rig
+    * forearm's: -Y runs from the elbow to the fingers, so along the aim. `offset` is in them. Returns false if the model has no hand bone.
+@@ -281,7 +294,7 @@ export class HumanoidRetarget {
+     if (!this.rightHand) return false;
+     node.parent = this.rightHand;
+     this.held.push({ node, hand: this.rightHand, joints: this.rightForearm, offset });
+-    this.update();
++    this.update(0);
+     return true;
+   }
+ 
+@@ -294,7 +307,7 @@ export class HumanoidRetarget {
+     if (!this.rightHand) return false;
+     node.parent = this.rightHand;
+     this.held.push({ node, hand: this.rightHand, joints: this.rightForearm.slice(0, 2), offset: Vector3.Zero() });
+-    this.update();
++    this.update(0);
+     return true;
+   }
+ 
+diff --git a/packages/engine/test/finger-measure.ts b/packages/engine/test/finger-measure.ts
+new file mode 100644
+index 00000000..32c629a9
+--- /dev/null
++++ b/packages/engine/test/finger-measure.ts
+@@ -0,0 +1,64 @@
++import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
++import type { EntityId, Transform } from "@seki/core";
++import { Quaternion, Scene, Vector3 } from "../src/babylon";
++import type { CameraRig } from "../src/camera/camera-rig";
++import type { MoonShadow } from "../src/npr/moon-shadow";
++import { ToonMaterials } from "../src/npr/toon-material";
++import { CharacterActivities } from "../src/renderer/character-activities";
++import { CharacterViews } from "../src/renderer/character-views";
++import type { CharacterModelManifest } from "../src/renderer/model-library";
++import { readModelFile, serveModels } from "./game-models";
++
++/** Measuring the fingers of the game's models (G-2017): how far each is bent from the file's own bind pose. */
++
++export const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
++export const FINGERS = ["Thumb", "Index", "Middle", "Ring", "Little"] as const;
++export const STAND: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
++
++export const fingerStage = (followed: EntityId = 999) => {
++  serveModels();
++  const scene = new Scene(new NullEngine());
++  const cam = new Vector3(0, 1.6, -4);
++  const acts = new CharacterActivities(scene, new ToonMaterials(scene), () => cam);
++  const views = new CharacterViews({
++    scene,
++    materials: new ToonMaterials(scene),
++    shadow: { addCaster: () => undefined } as unknown as MoonShadow,
++    camera: { camera: { position: cam }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig,
++    cameraTarget: () => followed,
++    lift: () => 0,
++    pose: (id, rig, speed, dt, retarget, clock) => acts.apply(id, rig, speed, dt, retarget, clock),
++  });
++  views.setCharacterModels(GAME);
++  const ready = async (): Promise<void> => {
++    for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
++  };
++  return { scene, acts, views, cam, ready };
++};
++
++const binds = new Map<string, Map<string, Quaternion>>();
++/** The bones' own turns in the file, by name. */
++const bindOf = (url: string): Map<string, Quaternion> => {
++  let out = binds.get(url);
++  if (!out) {
++    const b = readModelFile(url);
++    const length = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(12, true);
++    const { nodes } = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as { nodes: { name?: string; rotation?: [number, number, number, number] }[] };
++    out = new Map(nodes.flatMap((n) => (n.name ? [[n.name, new Quaternion(...(n.rotation ?? [0, 0, 0, 1]))] as const] : [])));
++    binds.set(url, out);
++  }
++  return out;
++};
++
++/** Degrees each finger is bent from the bind pose, its joints summed (the thumb's two outer ones): the left hand's thumb to little finger, then the right's. */
++export const bentOf = (scene: Scene, id: EntityId, url: string): number[] =>
++  (["L", "R"] as const).flatMap((s) =>
++    FINGERS.map((f) =>
++      (f === "Thumb" ? [2, 3] : [1, 2, 3]).reduce((sum, i) => {
++        const bone = `J_Bip_${s}_${f}${i}`;
++        const q = scene.getTransformNodeByName(`e${id}-m-${bone}`)!.rotationQuaternion!;
++        const turned = Quaternion.Inverse(bindOf(url).get(bone)!).multiply(q);
++        return sum + 2 * Math.acos(Math.min(1, Math.abs(turned.w))) * (180 / Math.PI);
++      }, 0),
++    ),
++  );
+diff --git a/packages/engine/test/finger-model.test.ts b/packages/engine/test/finger-model.test.ts
+new file mode 100644
+index 00000000..980c3d2b
+--- /dev/null
++++ b/packages/engine/test/finger-model.test.ts
+@@ -0,0 +1,84 @@
++import type { Transform } from "@seki/core";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import type { CharacterDescriptor } from "../src/renderer/character-views";
++import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
++import { idleClipOf } from "../src/renderer/clips/body-pose";
++import { FINGERS, STAND, bentOf, fingerStage } from "./finger-measure";
++
++/*
++ * G-2017 (the user's note: “the model has its fingers straight all the time, they should be relaxed
++ * and answer to what she does”): the importer read of a hand only the middle finger's knuckle, so
++ * every model kept the bind pose's straight fingers whatever the clip did with them.
++ */
++
++afterEach(() => vi.unstubAllGlobals());
++
++/**
++ * Degrees the fingers are bent in the source files (thumb to little finger, left then right hand),
++ * measured apart from the importer with three.js at twelve moments of each FBX: the least, the most, the mean.
++ */
++type Source = { readonly lo: readonly number[]; readonly hi: readonly number[]; readonly mean: readonly number[] };
++const SOURCE = {
++  idle: {
++    lo: [32, 39, 62, 79, 96, 32, 43, 66, 77, 97],
++    hi: [47, 45, 68, 101, 118, 46, 48, 72, 99, 118],
++    mean: [37, 42, 65, 87, 103, 36, 46, 69, 85, 104],
++  },
++  idleShift: {
++    lo: [47, 32, 51, 53, 57, 53, 31, 47, 58, 59],
++    hi: [48, 42, 60, 68, 73, 57, 39, 53, 62, 66],
++    mean: [47, 35, 53, 58, 62, 55, 34, 50, 60, 62],
++  },
++  walk: {
++    lo: [18, 11, 55, 60, 64, 25, 44, 81, 77, 134],
++    hi: [41, 32, 61, 66, 69, 33, 66, 106, 95, 146],
++    mean: [31, 22, 58, 63, 67, 29, 55, 93, 84, 139],
++  },
++  run: {
++    lo: [17, 127, 142, 146, 153, 37, 156, 169, 194, 202],
++    hi: [35, 209, 205, 219, 226, 37, 171, 199, 209, 222],
++    mean: [26, 170, 177, 184, 191, 38, 162, 179, 200, 210],
++  },
++} as const satisfies Record<string, Source>;
++/** Most degrees a finger may be off its source. */
++const OFF = 15;
++
++const FIGURES = [
++  { url: "seki.vrm", who: { kind: "heroine" } as CharacterDescriptor },
++  { url: "civilian.vrm", who: { kind: "npc", preset: "civilian", cast: "mei" } as CharacterDescriptor },
++] as const;
++
++describe("the fingers of the models as in their clips (G-2017)", () => {
++  it.each(FIGURES)("$url: standing, walking and running each finger is bent as in the source, within 15 degrees", async ({ url, who }) => {
++    const { scene, views, ready } = fingerStage(1);
++    views.spawn(1, who, STAND);
++    // The heroine with nothing in her hands (the prologue).
++    views.rigOf(1)!.emptyHand = true;
++    await ready();
++    expect(views.modelCounts.dressed).toBe(1);
++    const FPS = 30;
++    let z = 0;
++    for (const [leg, speed] of [["stand", 0], ["walk", 1.4], ["run", 4.4]] as const) {
++      const source: Source = leg === "stand" ? SOURCE[idleClipOf(views.rigOf(1)!) === BODY_CLIPS.idle ? "idle" : "idleShift"] : SOURCE[leg];
++      const sum = FINGERS.flatMap(() => [0, 0]);
++      let n = 0;
++      for (let f = 0; f < FPS * 3; f++) {
++        z += speed / FPS;
++        const at: Transform = { ...STAND, position: { x: 0, y: 0, z }, speed };
++        views.move(1, at);
++        views.update(1 / FPS);
++        // A second to go over from the leg before.
++        if (f < FPS) continue;
++        n++;
++        bentOf(scene, 1, url).forEach((deg, i) => {
++          sum[i]! += deg;
++          const what = `${leg}, ${i < 5 ? "left" : "right"} ${FINGERS[i % 5]} at frame ${f}: ${deg.toFixed(0)} degrees`;
++          expect(deg, what).toBeGreaterThan(source.lo[i]! - OFF);
++          expect(deg, what).toBeLessThan(source.hi[i]! + OFF);
++        });
++      }
++      if (leg !== "stand") sum.forEach((s, i) => expect(Math.abs(s / n - source.mean[i]!), `${leg}, ${i < 5 ? "left" : "right"} ${FINGERS[i % 5]} on average ${(s / n).toFixed(0)}, in the source ${source.mean[i]}`).toBeLessThan(OFF));
++    }
++    scene.dispose();
++  });
++});
+diff --git a/packages/engine/test/finger-pose.test.ts b/packages/engine/test/finger-pose.test.ts
+new file mode 100644
+index 00000000..f648239f
+--- /dev/null
++++ b/packages/engine/test/finger-pose.test.ts
+@@ -0,0 +1,216 @@
++import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
++import { describe, expect, it } from "vitest";
++import { FreeCamera, Matrix, Scene, TransformNode, Vector3 } from "../src/babylon";
++import { FINGER_DRAW_DISTANCE, HANDS_REACH, handsInSight, handsViewOf } from "../src/renderer/character-lod";
++import type { CharacterRig } from "../src/renderer/character-rig";
++import { FIST_DEGREES } from "../src/renderer/clips/finger-table";
++import { FingerCurl } from "../src/renderer/finger-curl";
++import { AT_EASE, FingersShown, LIMP, RUNNING, closeHand, easeHands, fingerTarget, layFingers, slackHands } from "../src/renderer/finger-pose";
++
++/* The rules of a figure's fingers, apart from the models (G-2017): 0 straight .. 1 a fist, thumb to little finger, left then right. */
++
++const hands = (): CharacterRig => {
++  const rig = { fingers: new Array<number>(10).fill(0), fist: [0, 0], hold: [0, 0] } as unknown as CharacterRig;
++  easeHands(rig);
++  return rig;
++};
++const shown = (rig: CharacterRig): number[] => rig.fingers.map((_, i) => fingerTarget(rig, i));
++const near = (a: readonly number[], b: readonly number[]): void => b.forEach((v, i) => expect(a[i]).toBeCloseTo(v, 9));
++
++describe("the hands at rest", () => {
++  it("bend the index least and the little finger most, one hand not quite as the other", () => {
++    for (const [name, pose] of [["at ease", AT_EASE], ["running", RUNNING], ["limp", LIMP]] as const) {
++      for (const from of [0, 5]) for (let i = from + 2; i < from + 5; i++) expect(pose[i], `${name}, finger ${i}`).toBeGreaterThan(pose[i - 1]!);
++      for (let i = 0; i < 5; i++) {
++        const off = Math.abs(pose[i]! - pose[i + 5]!);
++        expect(off, `${name}, finger ${i}`).toBeGreaterThan(0.01);
++        expect(off, `${name}, finger ${i}`).toBeLessThan(0.08);
++      }
++    }
++  });
++
++  it("are neither straight nor a fist, half open when limp, and close loosely in a run", () => {
++    // The four fingers in degrees: 40 to 100 at ease and limp, more than half a fist in a run.
++    AT_EASE.concat(LIMP).forEach((v, i) => {
++      if (i % 5 === 0) return;
++      expect(v * FIST_DEGREES[i % 5]!).toBeGreaterThan(39);
++      expect(v * FIST_DEGREES[i % 5]!).toBeLessThan(105);
++    });
++    RUNNING.forEach((v, i) => {
++      expect(v).toBeGreaterThan(AT_EASE[i]!);
++      expect(v).toBeLessThan(0.95);
++      if (i % 5 > 0) expect(v).toBeGreaterThan(0.6);
++    });
++    const rig = hands();
++    easeHands(rig, 0.5);
++    near(rig.fingers, AT_EASE.map((v, i) => (v + RUNNING[i]!) / 2));
++  });
++});
++
++describe("a clip's fingers and a grip", () => {
++  const CLIP = [0.1, 0.9, 0.8, 0.7, 0.6, 0.2, 0.3, 0.4, 0.5, 0.6];
++
++  it("goes with the arms' share of the clip, each hand its own, and to rest under a clip without fingers", () => {
++    const rig = hands();
++    layFingers(rig, CLIP, 1, 0.5);
++    near(rig.fingers, CLIP.map((v, i) => (i < 5 ? v : (v + AT_EASE[i]!) / 2)));
++    layFingers(rig, undefined, 1, 0);
++    near(rig.fingers.slice(0, 5), AT_EASE.slice(0, 5));
++  });
++
++  it("holds before the clip: the hand on something keeps to it, the other one goes with the clip", () => {
++    const rig = hands();
++    closeHand(rig, 1, 0.6, 1);
++    layFingers(rig, CLIP, 1, 1);
++    near(shown(rig), [...CLIP.slice(0, 5), 0.6, 0.6, 0.6, 0.6, 0.6]);
++    // Half let go: halfway to the clip.
++    slackHands(rig, 0);
++    rig.hold[1] = 0.5;
++    near(shown(rig).slice(5), CLIP.slice(5).map((v) => (v + 0.6) / 2));
++  });
++
++  it("goes over from one hold to another without a jump, and a hold of no weight changes nothing", () => {
++    const rig = hands();
++    closeHand(rig, 0, 1, 1);
++    closeHand(rig, 0, 0.6, 0.25);
++    expect(rig.fist[0]).toBeCloseTo(0.9, 9);
++    expect(rig.hold[0]).toBe(1);
++    closeHand(rig, 1, 0.8, 0);
++    expect([rig.fist[1], rig.hold[1]]).toEqual([0, 0]);
++    closeHand(rig, 1, 0.8, 0.5);
++    expect([rig.fist[1], rig.hold[1]]).toEqual([0.8, 0.5]);
++  });
++
++  it("lets go of everything out cold", () => {
++    const rig = hands();
++    closeHand(rig, 0, 1, 1);
++    layFingers(rig, CLIP, 1, 1);
++    slackHands(rig, 1);
++    near(shown(rig), LIMP);
++  });
++});
++
++describe("the fingers shown", () => {
++  it("never bend by more than 25 degrees a frame at 60 a second, and still close in a sixth of a second", () => {
++    const rig = hands();
++    layFingers(rig, new Array<number>(10).fill(0), 1, 1);
++    const show = new FingersShown();
++    show.follow(rig, 1 / 60);
++    // Just dressed: there at once.
++    near(show.values, new Array<number>(10).fill(0));
++    for (const to of [1, 0]) {
++      closeHand(rig, 0, to, 1);
++      closeHand(rig, 1, to, 1);
++      let frames = 0;
++      for (; frames < 60 && show.values.some((v) => v !== to); frames++) {
++        const was = [...show.values];
++        show.follow(rig, 1 / 60);
++        show.values.forEach((v, i) => expect(Math.abs(v - was[i]!) * FIST_DEGREES[i % 5]!).toBeLessThanOrEqual(23));
++      }
++      expect(frames).toBeLessThanOrEqual(11);
++    }
++    closeHand(rig, 0, 1, 1);
++    show.follow(rig, Infinity);
++    near(show.values.slice(0, 5), [1, 1, 1, 1, 1]);
++  });
++});
++
++/** A left hand of nodes in its bind pose, palm down: the fingers along +X, the thumb ahead. */
++const bones = () => {
++  const scene = new Scene(new NullEngine());
++  const node = (name: string, parent: TransformNode | null, x: number, z: number): TransformNode => {
++    const n = new TransformNode(name, scene);
++    n.parent = parent;
++    n.position.set(x, 0, z);
++    return n;
++  };
++  const hand = node("lhand", null, 0, 0);
++  const joints = ["thumb", "index", "middle", "ring", "little"].map((f, i) => {
++    const chain = [node(`l${f}1`, hand, i === 0 ? 0.3 : 1, i === 0 ? 0.4 : (2 - i) * 0.2)];
++    for (let j = 2; j <= 4; j++) chain.push(node(j < 4 ? `l${f}${j}` : `l${f}end`, chain[j - 2]!, 0.3, 0));
++    return chain.slice(0, 3);
++  });
++  const curl = FingerCurl.create(hand, "l", () => Matrix.Identity(), new Vector3(0, -1, 0), (n) => n)!;
++  const turns = (): number[][] => joints.map((f) => f.flatMap((j) => (j.rotationQuaternion ? [j.rotationQuaternion.x, j.rotationQuaternion.y, j.rotationQuaternion.z, j.rotationQuaternion.w] : [])));
++  return { curl, turns, joints };
++};
++
++describe("bending the fingers of a model", () => {
++  it("bends each finger as the hand's old closing did, and each apart", () => {
++    const [a, b] = [bones(), bones()];
++    a.curl.apply(0.6, 0.3, 0.9);
++    b.curl.bend([0.9, 0.3, 0.6, 0.6, 0.6]);
++    a.turns().forEach((q, f) => q.forEach((v, i) => expect(b.turns()[f]![i]).toBeCloseTo(v, 9)));
++    b.curl.bend([9, 9, 9, 9, 9, 0.9, 0.3, 0.6, 0.6, 0.6], 5);
++    a.turns().forEach((q, f) => q.forEach((v, i) => expect(b.turns()[f]![i]).toBeCloseTo(v, 9)));
++  });
++
++  it("does no work for a finger that keeps still, by steps of a hundredth of a fist (2 degrees)", () => {
++    const { curl, turns, joints } = bones();
++    const at = [0.4, 0.3, 0.4, 0.4, 0.4];
++    curl.bend(at);
++    // A mark on a joint stays while the finger is left alone.
++    for (const f of joints) f[1]!.rotationQuaternion!.w = 7;
++    const marked = (): boolean[] => turns().map((q) => q[7] === 7);
++    curl.bend(at.map((v) => v + 0.004));
++    expect(marked()).toEqual([true, true, true, true, true]);
++    curl.bend(at.map((v, i) => (i === 1 ? v + 0.012 : v)));
++    expect(marked()).toEqual([true, false, true, true, true]);
++    // The step is fine enough not to be seen: the bend it gives is under 1.2 degrees off.
++    const fine = bones();
++    for (const v of [0.3049, 0.3051]) {
++      curl.bend([v, v, v, v, v]);
++      fine.curl.apply(v);
++      const [q, p] = [turns()[4]!, fine.turns()[4]!];
++      const off = [0, 4, 8].reduce((sum, j) => sum + 2 * Math.acos(Math.min(1, Math.abs([0, 1, 2, 3].reduce((dot, i) => dot + q[j + i]! * p[j + i]!, 0)))) * (180 / Math.PI), 0);
++      expect(off).toBeLessThan(1.2);
++    }
++  });
++
++  it("starts anew after a first-person pose set the same hand", () => {
++    const { curl, turns } = bones();
++    curl.bend([0.5, 0.5, 0.5, 0.5, 0.5]);
++    const was = turns();
++    curl.apply(1);
++    expect(turns()).not.toEqual(was);
++    curl.bend([0.5, 0.5, 0.5, 0.5, 0.5]);
++    expect(turns()).toEqual(was);
++    curl.apply(1);
++    curl.bend([0.5, 0.5, 0.5, 0.5, 0.5]);
++    expect(turns()).toEqual(was);
++  });
++});
++
++describe("whose hands are worth moving", () => {
++  const scene = new Scene(new NullEngine());
++  const camera = new FreeCamera("eye", new Vector3(0, 1.6, 0), scene);
++  camera.setTarget(new Vector3(0, 1.6, 10));
++  camera.fov = 0.8;
++  const view = handsViewOf(camera, 16 / 9)!;
++  const seen = (x: number, y: number, z: number): boolean => handsInSight({ x, y, z }, view);
++
++  it("those within 30 m, not a crowd further off", () => {
++    expect(FINGER_DRAW_DISTANCE).toBe(30);
++    expect(seen(0, 1.6, 29.5)).toBe(true);
++    expect(seen(0, 1.6, 30.5)).toBe(false);
++  });
++
++  it("those in the picture, with an arm's reach past its edges to spare", () => {
++    expect(HANDS_REACH).toBe(2.5);
++    const edge = 10 * Math.tan(0.4) * (16 / 9);
++    expect(seen(edge + 1, 1.6, 10)).toBe(true);
++    expect(seen(-edge - 1, 1.6, 10)).toBe(true);
++    expect(seen(edge + 5, 1.6, 10)).toBe(false);
++    expect(seen(-edge - 5, 1.6, 10)).toBe(false);
++    expect(seen(0, 1.6 + 10 * Math.tan(0.4) + 1, 10)).toBe(true);
++    expect(seen(0, 1.6 + 10 * Math.tan(0.4) + 5, 10)).toBe(false);
++    // By the camera, and behind it.
++    expect(seen(0, 0, -1)).toBe(true);
++    expect(seen(0, 0, -4)).toBe(false);
++  });
++
++  it("everyone's without a camera", () => {
++    expect(handsViewOf(null, 1)).toBeNull();
++    expect(handsInSight({ x: 500, y: 0, z: 0 }, null)).toBe(true);
++  });
++});
+diff --git a/packages/engine/test/finger-reactions.test.ts b/packages/engine/test/finger-reactions.test.ts
+new file mode 100644
+index 00000000..8c3c441c
+--- /dev/null
++++ b/packages/engine/test/finger-reactions.test.ts
+@@ -0,0 +1,181 @@
++import type { ActivityId, AppearanceDescriptor, Transform } from "@seki/core";
++import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
++import { FreeCamera, Vector3 } from "../src/babylon";
++import { startSwing } from "../src/renderer/character-animation";
++import type { CharacterRig } from "../src/renderer/character-rig";
++import { FIST_DEGREES } from "../src/renderer/clips/finger-table";
++import { LIMP, fingerTarget } from "../src/renderer/finger-pose";
++import { FINGERS, STAND, bentOf, fingerStage } from "./finger-measure";
++
++/*
++ * What Seki's hands do in what she does (G-2017 point 4), on the game's own model: what they hold
++ * they hold as before, the rest goes with the clips, and no finger ever jumps.
++ */
++
++const FPS = 60;
++/** The brief's limit: most degrees a finger may bend in one frame. */
++const JUMP = 25;
++const HAND = { left: 0, right: 5 } as const;
++type Weapons = AppearanceDescriptor["weapons"];
++const armed = (active: Weapons["active"], look: Partial<Weapons>): AppearanceDescriptor => ({ weapons: { primary: null, secondary: null, melee: null, active, ...look }, garments: {}, implants: [] });
++const HANDGUN = armed("secondary", { secondary: "pistol" });
++const RIFLE = armed("primary", { primary: "rifle", secondary: "pistol" });
++const BATON = armed("melee", { secondary: "pistol", melee: "baton" });
++const FISTS = armed("melee", { secondary: "pistol" });
++
++let stage: ReturnType<typeof fingerStage>;
++let rig: CharacterRig;
++let z = 0;
++let was: number[] | null = null;
++let worst = { deg: 0, what: "" };
++
++/** Plays `seconds` of `t` and watches every finger of the model from frame to frame. */
++const play = (what: string, seconds: number, t: Partial<Transform> | ((s: number) => Partial<Transform>) = {}): number[] => {
++  let now: number[] = [];
++  for (let f = 0; f < seconds * FPS; f++) {
++    const more = typeof t === "function" ? t(f / FPS) : t;
++    z += (more.speed ?? 0) / FPS;
++    stage.views.move(1, { ...STAND, position: { x: 0, y: 0, z }, ...more });
++    stage.views.update(1 / FPS);
++    now = bentOf(stage.scene, 1, "seki.vrm");
++    now.forEach((deg, i) => {
++      const step = Math.abs(deg - (was ?? now)[i]!);
++      if (step > worst.deg) worst = { deg: step, what: `${what} frame ${f}, ${i < 5 ? "left" : "right"} ${FINGERS[i % 5]}: ${step.toFixed(1)}` };
++    });
++    was = now;
++  }
++  return now;
++};
++/** A hand's bend in fists, thumb to little finger. */
++const fists = (bent: readonly number[], hand: keyof typeof HAND): number[] => FIST_DEGREES.map((d, i) => bent[HAND[hand] + i]! / d);
++const expectHeld = (bent: readonly number[], hand: keyof typeof HAND, at: number): void => fists(bent, hand).forEach((v, i) => expect(v, `${hand} ${FINGERS[i]}`).toBeCloseTo(at, 1));
++const doing = (activity: ActivityId | null): void => stage.acts.set(1, activity);
++
++/** Nothing in her hands, as in the prologue (the views see to it for the player alone). */
++const emptyHanded = (): void => {
++  stage.views.setAppearance(1, armed("secondary", {}));
++  rig.emptyHand = true;
++};
++
++beforeAll(async () => {
++  stage = fingerStage(1);
++  stage.views.spawn(1, { kind: "heroine" }, STAND);
++  rig = stage.views.rigOf(1)!;
++  await stage.ready();
++  expect(stage.views.modelCounts.dressed).toBe(1);
++});
++afterAll(() => {
++  stage.scene.dispose();
++  vi.unstubAllGlobals();
++});
++
++describe("Seki's hands in what she does (G-2017)", () => {
++  it("close on a handgun, a long gun and a baton as before, whatever the clip under them does", () => {
++    stage.views.setAppearance(1, HANDGUN);
++    const gun = play("the handgun raised", 1.2, { aim: 1 });
++    expectHeld(gun, "right", 1);
++    expectHeld(gun, "left", 0.5);
++    expect(rig.hold).toEqual([1, 1]);
++    // Walking with it down: the right hand keeps the grip, the left one swings with the walk.
++    const walk = play("walking with the handgun", 1, { speed: 1.4 });
++    expectHeld(walk, "right", 1);
++    expect(rig.hold[0]).toBeLessThan(0.05);
++    stage.views.setAppearance(1, RIFLE);
++    const long = play("the rifle raised", 1.2, { aim: 1 });
++    expectHeld(long, "right", 1);
++    expectHeld(long, "left", 0.6);
++    stage.views.setAppearance(1, BATON);
++    expectHeld(play("the baton", 1.2), "right", 1);
++  });
++
++  it("clench for a fight, both in the stance and in a blow, and open again", () => {
++    stage.views.setAppearance(1, FISTS);
++    const stance = play("the fight stance", 1.2);
++    expectHeld(stance, "left", 1);
++    expectHeld(stance, "right", 1);
++    startSwing(rig, 0, 0.2, 0.35);
++    expectHeld(play("a punch", 0.25), "left", 1);
++    play("after the punch", 0.8);
++    emptyHanded();
++    const open = play("the fists down", 1.5);
++    fists(open, "right").slice(1).forEach((v) => expect(v).toBeLessThan(0.7));
++  });
++
++  it("move with a talk's gestures and hold a phone, a can and a broom", () => {
++    emptyHanded();
++    doing("phone");
++    const phone = fists(play("the phone", 1.5), "right");
++    phone.forEach((v, i) => expect(v, FINGERS[i]).toBeGreaterThan(0.1));
++    doing("drink");
++    play("a drink", 1.2);
++    expectHeld(was!, "right", 0.5);
++    doing("sweep");
++    play("sweeping", 1.2);
++    expectHeld(was!, "right", 0.85);
++    expectHeld(was!, "left", 0.85);
++    doing("talk");
++    const lo = new Array<number>(10).fill(Infinity);
++    const hi = new Array<number>(10).fill(0);
++    play("talking", 0.8);
++    for (let s = 0; s < 20; s++) play("talking", 0.3).forEach((v, i) => ((lo[i] = Math.min(lo[i]!, v)), (hi[i] = Math.max(hi[i]!, v))));
++    // Some finger goes along with the talk by more than ten degrees; none is straight all along.
++    expect(Math.max(...hi.map((v, i) => v - lo[i]!))).toBeGreaterThan(10);
++    hi.forEach((v, i) => expect(v, FINGERS[i % 5]).toBeGreaterThan(15));
++    doing(null);
++  });
++
++  it("close on the ladder and on the steering wheel", () => {
++    let y = 0;
++    const climb = play("climbing", 1.5, () => ({ position: { x: 0, y: (y += 1 / FPS), z }, climb: 1 }));
++    // One of the hands is on a rung, its fingers round it.
++    expect(Math.max(...(["left", "right"] as const).map((h) => Math.min(...fists(climb, h).slice(1, 4))))).toBeGreaterThan(0.45);
++    play("off the ladder", 0.5);
++    const wheel = play("driving", 1.2, (s) => ({ seat: "driver", car: { act: "drive", t: s, yaw: 0, seat: { x: 0, y: 0.5, z: 0 }, floor: 0.1 } }));
++    for (const h of ["left", "right"] as const) fists(wheel, h).slice(1).forEach((v) => expect(v).toBeGreaterThan(0.75));
++    play("out of the car", 0.6);
++  });
++
++  it("hold an opponent, and go limp when she is out cold", () => {
++    const grab = play("the grab", 0.8, { grab: "hold" });
++    expectHeld(grab, "left", 1);
++    expectHeld(grab, "right", 1);
++    play("letting go", 0.6);
++    const cold = play("out cold", 3, { unconscious: true });
++    LIMP.forEach((v, i) => expect(cold[i]! / FIST_DEGREES[i % 5]!, `finger ${i}`).toBeCloseTo(v, 1));
++    play("up again", 1);
++  });
++
++  it("jump, run, crouch and dive without a finger jumping, in all of the above too", () => {
++    play("a run", 1, { speed: 4.4 });
++    play("a jump", 0.6, { speed: 4.4, air: 1 });
++    play("landed", 0.4, { speed: 4.4 });
++    play("a stop", 0.5);
++    play("a crouch", 0.8, { crouch: 1 });
++    play("sneaking", 0.8, { crouch: 1, speed: 1.2 });
++    play("hurt", 0.8, { hurt: 1, speed: 1.2 });
++    expect(worst.deg, worst.what).toBeLessThanOrEqual(JUMP);
++    // The watch itself sees a fast hand: something above closed at more than half of that.
++    expect(worst.deg).toBeGreaterThan(JUMP / 2);
++  });
++
++  it("cost nothing out of sight: they keep still behind the camera, and are in their place at once back in it", () => {
++    const camera = new FreeCamera("eye", new Vector3(0, 1.6, z - 5), stage.scene);
++    stage.scene.activeCamera = camera;
++    const look = (to: number): void => {
++      camera.setTarget(new Vector3(0, 1.6, z + to));
++      camera.getViewMatrix(true);
++    };
++    look(5);
++    rig.emptyHand = false;
++    stage.views.setAppearance(1, FISTS);
++    const fight = play("seen", 1.2);
++    expectHeld(fight, "left", 1);
++    look(-50);
++    emptyHanded();
++    expect(play("unseen", 1)).toEqual(fight);
++    look(5);
++    const back = play("seen again", 1 / FPS);
++    back.forEach((v, i) => expect(v / FIST_DEGREES[i % 5]!, `finger ${i}`).toBeCloseTo(fingerTarget(rig, i), 1));
++    expect(back[1]).toBeLessThan(fight[1]! - 60);
++  });
++});
+diff --git a/tools/animations/src/finger-math.ts b/tools/animations/src/finger-math.ts
+new file mode 100644
+index 00000000..e3d11743
+--- /dev/null
++++ b/tools/animations/src/finger-math.ts
+@@ -0,0 +1,147 @@
++/**
++ * The fingers of a Mixamo clip in the engine's terms (G-2017): how far each is bent from the bind
++ * pose's straight hand, over a full fist, and as few keys of it as follow the clip (`finger-table.ts`
++ * says how a row holds them).
++ */
++import { BOTH_HANDS, FINGERS_OF_HAND, FINGER_TOLERANCE, FIST_DEGREES, fingersAt } from "../../../packages/engine/src/renderer/clips/finger-table.ts";
++
++export type Point = readonly [number, number, number];
++/** The wrist and each finger's four joints, knuckle to tip, thumb to little finger. */
++export interface HandPoints {
++  readonly wrist: Point;
++  readonly fingers: readonly (readonly Point[])[];
++}
++
++const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
++const dot = (a: Point, b: Point): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
++const cross = (a: Point, b: Point): Point => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
++const unit = (a: Point): Point => {
++  const l = Math.hypot(...a) || 1;
++  return [a[0] / l, a[1] / l, a[2] / l];
++};
++const without = (a: Point, axis: Point): Point => {
++  const d = dot(a, axis);
++  return unit([a[0] - axis[0] * d, a[1] - axis[1] * d, a[2] - axis[2] * d]);
++};
++const DEG = 180 / Math.PI;
++
++/**
++ * Degrees each finger of a hand is bent, thumb to little finger: towards the palm positive, about
++ * the line across the knuckles (so a finger set apart from the next is not bent by it), its joints
++ * summed. The thumb's are its two outer joints', which fold about its own axis.
++ * `side`: 1 the left hand, -1 the right, whose palm lies the other way round that line.
++ */
++export const flexion = (hand: HandPoints, side: 1 | -1): number[] => {
++  const [, index, middle, , little] = hand.fingers;
++  const along = unit(sub(middle![0]!, hand.wrist));
++  const across = without(sub(index![0]!, little![0]!), along);
++  return hand.fingers.map((p, i) => {
++    const bones = [1, 2, 3].map((j) => unit(sub(p[j]!, p[j - 1]!)));
++    if (i === 0) return [1, 2].reduce((s, j) => s + Math.acos(Math.max(-1, Math.min(1, dot(bones[j - 1]!, bones[j]!)))) * DEG, 0);
++    const flat = [along, ...bones.map((b) => without(b, across))];
++    return [1, 2, 3].reduce((s, j) => s - side * Math.atan2(dot(cross(flat[j - 1]!, flat[j]!), across), dot(flat[j - 1]!, flat[j]!)) * DEG, 0);
++  });
++};
++
++/** Degrees over the bind pose's, of both hands, as the engine's values: 0 straight (or bent back) .. 1 a fist (or tighter). */
++export const amounts = (degrees: readonly number[], bind: readonly number[]): number[] =>
++  degrees.map((d, i) => Math.max(0, Math.min(1, (d - bind[i]!) / FIST_DEGREES[i % FINGERS_OF_HAND.length]!)));
++
++const FIST = (i: number): number => FIST_DEGREES[i % FINGERS_OF_HAND.length]!;
++
++/** Most degrees a row misses the frames `from` .. `to` by (all of them by default). */
++export const rowError = (row: readonly number[], frames: readonly (readonly number[])[], from = 0, to = frames.length - 1): number => {
++  let most = 0;
++  for (let f = from; f <= to; f++) fingersAt(row, frames.length, f).forEach((v, i) => (most = Math.max(most, Math.abs(v - frames[f]![i]!) * FIST(i))));
++  return most;
++};
++
++/**
++ * The whole percents finger `i` may have at frame `to` so that the straight line from `value` at
++ * frame `from` passes every frame between within the tolerance: least and most, null when none.
++ */
++const reachable = (frames: readonly (readonly number[])[], i: number, value: number, from: number, to: number): readonly [number, number] | null => {
++  const off = (FINGER_TOLERANCE / FIST(i)) * 100;
++  let lo = -Infinity;
++  let hi = Infinity;
++  for (let f = from + 1; f <= to; f++) {
++    const share = (to - from) / (f - from);
++    const v = frames[f]![i]! * 100;
++    lo = Math.max(lo, value + (v - off - value) * share);
++    hi = Math.min(hi, value + (v + off - value) * share);
++  }
++  const range = [Math.max(0, Math.ceil(lo)), Math.min(100, Math.floor(hi))] as const;
++  return range[0] <= range[1] ? range : null;
++};
++
++/** The key at frame `to` after `key`, each finger as near its frame as the line to it allows; null when it would pass a frame by too far. */
++const keyAfter = (frames: readonly (readonly number[])[], key: readonly number[], to: number): number[] | null => {
++  const out = [to];
++  for (let i = 0; i < BOTH_HANDS; i++) {
++    const range = reachable(frames, i, key[i + 1]!, key[0]!, to);
++    if (!range) return null;
++    out.push(Math.max(range[0], Math.min(range[1], Math.round(frames[to]![i]! * 100))));
++  }
++  return out;
++};
++
++/**
++ * The row of a clip's frames (ten amounts each): each key as far from the one before as a straight
++ * line between them follows every frame within the tolerance. Null for a file whose fingers never
++ * leave the bind pose: it has no fingers' motion, only straight hands.
++ */
++export const fingerRow = (frames: readonly (readonly number[])[]): number[] | null => {
++  if (frames.every((f) => f.every((v, i) => i % FINGERS_OF_HAND.length === 0 || v < 0.01))) return null;
++  // One key: the middle of what each finger does.
++  const mid = frames[0]!.map((_, i) => Math.round(((Math.min(...frames.map((f) => f[i]!)) + Math.max(...frames.map((f) => f[i]!))) / 2) * 100));
++  if (rowError([0, ...mid], frames) <= FINGER_TOLERANCE) return [0, ...mid];
++  let key: number[] = [0, ...frames[0]!.map((v) => Math.round(v * 100))];
++  const row = [...key];
++  while (key[0]! < frames.length - 1) {
++    let next = keyAfter(frames, key, key[0]! + 1)!;
++    for (let to = next[0]! + 1; to < frames.length; to++) {
++      const further = keyAfter(frames, key, to);
++      if (!further) break;
++      next = further;
++    }
++    row.push(...next);
++    key = next;
++  }
++  return row;
++};
++
++/** The frames of a clip turned left for right and half a loop on (`mirrored` of the legs). */
++export const mirroredFingers = (frames: readonly (readonly number[])[]): number[][] => {
++  const half = Math.floor(frames.length / 2);
++  return frames.map((_, f) => {
++    const from = frames[(f + half) % frames.length]!;
++    return [...from.slice(BOTH_HANDS / 2), ...from.slice(0, BOTH_HANDS / 2)];
++  });
++};
++
++/** The rows of the clips by name: the leg clips' and the body clips'. */
++export type FingerRows = Record<"legs" | "body", Record<string, readonly number[]>>;
++
++/** The generated module of the engine's fingers. */
++export const fingerClipsModule = (rows: FingerRows): string =>
++  [
++    "// Generated by tools/animations (G-2017) from the Mixamo clips of the leg and body tables; do not edit by hand.",
++    "// A row is a run of keys: the frame and ten percents of a fist, the left hand's thumb to little finger, then the right's (`finger-table.ts`).",
++    "export const FINGER_CLIPS = {",
++    ...(["legs", "body"] as const).flatMap((t) => [`  ${t}: {`, ...Object.entries(rows[t]).map(([k, r]) => `    ${k}: ${JSON.stringify(r)},`), "  },"]),
++    "} as const satisfies Readonly<Record<\"legs\" | \"body\", Readonly<Record<string, readonly number[]>>>>;",
++    "",
++  ].join("\n");
++
++/** The rows a generated module holds (an import of some clips only keeps the rest). */
++export const keptFingers = (module: string): FingerRows => {
++  const rows: FingerRows = { legs: {}, body: {} };
++  let table: keyof FingerRows = "legs";
++  for (const line of module.split("\n")) {
++    const t = /^ {2}(legs|body): \{$/.exec(line);
++    if (t) table = t[1] as keyof FingerRows;
++    const r = /^ {4}(\w+): (\[.*\]),$/.exec(line);
++    if (r) rows[table][r[1]!] = JSON.parse(r[2]!) as number[];
++  }
++  return rows;
++};
+diff --git a/tools/animations/src/import.ts b/tools/animations/src/import.ts
+index 47e9c417..34286992 100644
+--- a/tools/animations/src/import.ts
++++ b/tools/animations/src/import.ts
+@@ -4,10 +4,11 @@ import * as THREE from "three";
+ import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+ import { ARM_POINTS, type ArmPoint, type BodyClip, type BodyMode, type HipsFrom, type Quat, bodyClipsModule, toBodyClip, withoutTurn } from "./body-math.ts";
+ import { LEG_JOINTS, type LegClip, type LegJoint, legClipsModule, mirrored, toLegClip } from "./clip-math.ts";
++import { type FingerRows, type HandPoints, amounts, fingerClipsModule, fingerRow, flexion, keptFingers, mirroredFingers } from "./finger-math.ts";
+ 
+ /*
+  * `node tools/animations/src/import.ts <dir>`: reads the clips of `manifest.json` from `<dir>` (the
+- * packs unzipped under their names) and writes the engine's leg and body tables. Mixamo's frame is
++ * packs unzipped under their names) and writes the engine's leg, body and finger tables. Mixamo's frame is
+  * right handed with the character facing +Z and its left at +X; the rig's left is -X, so x turns
+  * over, and a rotation's y and z with it.
+  */
+@@ -35,6 +36,14 @@ const POINTS: Readonly<Record<LegJoint | ArmPoint | "hips" | "neck", string>> =
+ const TURNS = { head: "Head" } as const;
+ /** The right hand's knuckles, read only for a clip with `"grip": true` (a weapon in that hand). */
+ const GRIP = { indexR: "RightHandIndex1", pinkyR: "RightHandPinky1" } as const;
++/** Mixamo's fingers, thumb to little finger (`flexion`), each with its joints 1 to 4. */
++const FINGERS = ["Thumb", "Index", "Middle", "Ring", "Pinky"] as const;
++/**
++ * Packs whose figure holds a gun (G-2017): its fingers close round it, the index along the trigger.
++ * The game plays these clips with empty hands (a gun's grip is the engine's own): without fingers,
++ * the hands are at ease in them.
++ */
++const GUN_PACK = /^(rifle|pistol|Pistol_Handgun Locomotion Pack|Basic Shooter Pack)\//;
+ 
+ interface Sampled {
+   readonly cycle: number;
+@@ -44,6 +53,8 @@ interface Sampled {
+   readonly hipsEnd: readonly [number, number, number];
+   /** Each point in the bind pose. */
+   readonly bind: ReadonlyMap<string, readonly number[]>;
++  /** Per frame, how far the ten fingers are bent (`amounts`). */
++  readonly fingers: readonly (readonly number[])[];
+ }
+ 
+ /** Seconds of a clip to take, from and to (the whole clip without). */
+@@ -56,7 +67,8 @@ const sample = (file: string, fps: number, turned = false, window?: Window, grip
+   if (!clip) throw new Error(`no animation in ${file}`);
+   const nodes = new Map<string, THREE.Object3D>();
+   const points: Readonly<Record<string, string>> = grip ? { ...POINTS, ...GRIP } : POINTS;
+-  const names = { ...points, ...TURNS };
++  const hands = Object.fromEntries((["Left", "Right"] as const).flatMap((side) => FINGERS.flatMap((f) => [1, 2, 3, 4].map((i) => [`${side}Hand${f}${i}`, `${side}Hand${f}${i}`]))));
++  const names = { ...points, ...TURNS, ...hands };
+   group.traverse((o) => {
+     for (const [k, n] of Object.entries(names)) if (o.name === `mixamorig${n}`) nodes.set(k, o);
+   });
+@@ -69,6 +81,12 @@ const sample = (file: string, fps: number, turned = false, window?: Window, grip
+   group.updateMatrixWorld(true);
+   const q = new THREE.Quaternion();
+   const bind = Object.fromEntries(Object.keys(TURNS).map((k) => [k, node(k).getWorldQuaternion(new THREE.Quaternion()).invert()])) as Record<keyof typeof TURNS, THREE.Quaternion>;
++  // Bends are the same whichever way the figure faces: read as they stand in the file.
++  const at = (k: string): [number, number, number] => node(k).getWorldPosition(new THREE.Vector3()).toArray();
++  const hand = (side: "Left" | "Right"): HandPoints => ({ wrist: at(side === "Left" ? "wristL" : "wristR"), fingers: FINGERS.map((f) => [1, 2, 3, 4].map((i) => at(`${side}Hand${f}${i}`))) });
++  const bent = (): number[] => [...flexion(hand("Left"), 1), ...flexion(hand("Right"), -1)];
++  const straight = bent();
++  const fingers: number[][] = [];
+   const mixer = new THREE.AnimationMixer(group);
+   mixer.clipAction(clip).play();
+   const [from, to] = window ?? [0, clip.duration];
+@@ -101,13 +119,15 @@ const sample = (file: string, fps: number, turned = false, window?: Window, grip
+     pose(from + (f * cycle) / frames);
+     for (const k of Object.keys(points)) paths.get(k)!.push(...where(k));
+     for (const k of Object.keys(TURNS) as (keyof typeof TURNS)[]) turns[k].push(...turn(k));
++    fingers.push(amounts(bent(), straight));
+   }
+   pose(from + cycle - 1e-4);
+-  return { cycle, frames, paths, turns, hipsEnd: where("hips"), bind: bindAt };
++  return { cycle, frames, paths, turns, hipsEnd: where("hips"), bind: bindAt, fingers };
+ };
+ 
+ const pick = <K extends string>(s: Sampled, keys: readonly K[]): Record<K, readonly number[]> => Object.fromEntries(keys.map((k) => [k, s.paths.get(k)!])) as Record<K, readonly number[]>;
+ 
++
+ const dir = process.argv[2];
+ if (!dir) throw new Error("usage: node tools/animations/src/import.ts <dir with the unzipped packs> [--only name,name]");
+ // `--only`: the named clips alone are read from `<dir>`; the rest stay as the tables have them (the packs
+@@ -134,6 +154,13 @@ const kept = <T>(file: string): { clips: Record<string, T>; sources: Record<stri
+   }
+   return { clips, sources };
+ };
++const fingers: FingerRows = only ? keptFingers(readFileSync(out("finger-clips.generated.ts"), "utf8")) : { legs: {}, body: {} };
++/** Puts a clip's fingers in their table, or none where the file has none to give (`GUN_PACK`, `fingerRow`). */
++const takeFingers = (table: keyof FingerRows, name: string, file: string, frames: readonly (readonly number[])[]): void => {
++  const row = GUN_PACK.test(file) ? null : fingerRow(frames);
++  if (row) fingers[table][name] = row;
++  else delete fingers[table][name];
++};
+ const legsKept = only ? kept<LegClip>("leg-clips.generated.ts") : null;
+ const bodyKept = only ? kept<BodyClip>("body-clips.generated.ts") : null;
+ 
+@@ -148,6 +175,7 @@ for (const [name, src] of Object.entries(manifest.clips)) {
+   const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, joints: pick(s, LEG_JOINTS), hipsEnd: s.hipsEnd };
+   const mirror = typeof src !== "string" && (src.mirror ?? false);
+   legs[name] = toLegClip(mirror ? mirrored(raw) : raw);
++  takeFingers("legs", name, file, mirror ? mirroredFingers(s.fingers) : s.fingers);
+   legSources[name] = mirror ? `${file} (mirrored)` : turn ? `${file} (turned)` : file;
+ }
+ const body: Record<string, BodyClip> = {};
+@@ -164,9 +192,13 @@ for (const [name, src] of Object.entries(manifest.body)) {
+     const { raw: still, turn } = withoutTurn(raw);
+     body[name] = { ...toBodyClip(still, src.mode, src.hipsFrom), turn: Math.round(turn * 1000) / 1000 };
+   } else body[name] = toBodyClip(raw, src.mode, src.hipsFrom);
++  // A clip laid as a movement (a hit, a shot's kick) has no arms, and no hands with them; the torso of a
++  // walk or a run (the injured ones') goes with that walk's legs, which have its hands.
++  if (src.mode === "pose" && !Object.values(legSources).includes(src.file)) takeFingers("body", name, src.file, s.fingers);
+   bodySources[name] = src.file;
+ }
+ writeFileSync(out("leg-clips.generated.ts"), legClipsModule(legs, legSources));
+ writeFileSync(out("body-clips.generated.ts"), bodyClipsModule(body, bodySources));
++writeFileSync(out("finger-clips.generated.ts"), fingerClipsModule(fingers));
+ console.log(Object.entries(legs).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s, stride ${c.stride.x},${c.stride.z}`).join("\n"));
+ console.log(Object.entries(body).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s`).join("\n"));
+diff --git a/tools/animations/test/finger-math.test.ts b/tools/animations/test/finger-math.test.ts
+new file mode 100644
+index 00000000..f692e690
+--- /dev/null
++++ b/tools/animations/test/finger-math.test.ts
+@@ -0,0 +1,101 @@
++import { readFileSync } from "node:fs";
++import { gzipSync } from "node:zlib";
++import { describe, expect, it } from "vitest";
++import { BOTH_HANDS, FINGER_KEY, FINGER_TOLERANCE, FIST_DEGREES, fingersAt } from "../../../packages/engine/src/renderer/clips/finger-table.ts";
++import { type HandPoints, type Point, amounts, fingerClipsModule, fingerRow, flexion, keptFingers, mirroredFingers, rowError } from "../src/finger-math.ts";
++
++const RAD = Math.PI / 180;
++/**
++ * A left hand along +X, the palm down, the thumb ahead (+Z): each finger's joints bent down by
++ * `bend` degrees each, the finger set aside by `splay` degrees.
++ */
++const hand = (bend: readonly number[], splay = 0, mirror = false): HandPoints => {
++  const fingers = [2, 1, 0, -1, -2].map((z, i) => {
++    let at: Point = i === 0 ? [0.3, 0, 0.4] : [1, 0, z * 0.2];
++    const joints = [at];
++    let down = 0;
++    for (let j = 0; j < 3; j++) {
++      down += (bend[i] ?? 0) * RAD;
++      const aside = i === 0 ? 0 : z * splay * RAD;
++      at = [at[0] + 0.3 * Math.cos(down) * Math.cos(aside), at[1] - 0.3 * Math.sin(down), at[2] + 0.3 * Math.cos(down) * Math.sin(aside)];
++      joints.push(at);
++    }
++    return joints;
++  });
++  const turn = (p: Point): Point => (mirror ? [-p[0], p[1], p[2]] : p);
++  return { wrist: [0, 0, 0], fingers: fingers.map((f) => f.map(turn)) };
++};
++const ten = (v: number): number[] => new Array<number>(BOTH_HANDS).fill(v);
++
++describe("the fingers of a clip for the engine (G-2017)", () => {
++  it("sums the bends of a finger's joints towards the palm, either hand's, and not its splay", () => {
++    for (const mirror of [false, true]) {
++      const side = mirror ? -1 : 1;
++      const bent = flexion(hand([10, 20, 30, 60, 85], 0, mirror), side);
++      // The thumb's two outer joints, the others' three.
++      [20, 60, 90, 180, 255].forEach((d, i) => expect(bent[i]).toBeCloseTo(d, 6));
++      flexion(hand([0, 0, 0, 0, 0], 12, mirror), side).forEach((d) => expect(d).toBeCloseTo(0, 6));
++      expect(flexion(hand([0, -5, 0, 0, 0], 0, mirror), side)[1]).toBeCloseTo(-15, 6);
++    }
++  });
++
++  it("counts them from the bind pose, 0 straight or bent back, 1 a fist or tighter", () => {
++    const five = (v: number): number[] => FIST_DEGREES.map((d) => d * v);
++    const bind = [5, 0, 0, 0, 0];
++    expect(amounts(bind, bind)).toEqual([0, 0, 0, 0, 0]);
++    amounts(five(0.5), [0, 0, 0, 0, 0]).forEach((v) => expect(v).toBeCloseTo(0.5, 9));
++    expect(amounts(five(1.3), [0, 0, 0, 0, 0])).toEqual([1, 1, 1, 1, 1]);
++    expect(amounts(five(-0.2), [0, 0, 0, 0, 0])).toEqual([0, 0, 0, 0, 0]);
++  });
++
++  it("keeps one key for a hand that hardly moves, and as few as follow every frame within the tolerance", () => {
++    // A little finger swinging by `deg` in all, over 31 frames.
++    const swing = (deg: number): number[][] => Array.from({ length: 31 }, (_, f) => ten(0.4).map((v, i) => (i % 5 === 4 ? v + ((deg / FIST_DEGREES[4]!) * (1 - Math.cos((2 * Math.PI * f) / 30))) / 2 : v)));
++    expect(fingerRow(swing(2 * FINGER_TOLERANCE - 1.5))).toHaveLength(FINGER_KEY);
++    const over = fingerRow(swing(2 * FINGER_TOLERANCE + 1.5))!;
++    expect(over.length).toBeGreaterThan(FINGER_KEY);
++    for (const deg of [12, 40, 120]) {
++      const frames = swing(deg);
++      const row = fingerRow(frames)!;
++      const keys = row.length / FINGER_KEY;
++      expect(rowError(row, frames)).toBeLessThanOrEqual(FINGER_TOLERANCE);
++      expect(keys, `${deg} degrees: ${keys} keys of ${frames.length} frames`).toBeLessThan(9);
++      expect(row[row.length - FINGER_KEY]).toBe(30);
++    }
++    // A straight ramp needs its two ends alone.
++    expect(fingerRow(Array.from({ length: 41 }, (_, f) => ten(f / 40)))).toHaveLength(2 * FINGER_KEY);
++  });
++
++  it("gives no fingers for a file whose hands never leave the bind pose, whatever its thumb does", () => {
++    const thumb = (rest: number): number[][] => [0, 1].map(() => ten(rest).map((v, i) => (i % 5 === 0 ? 0.2 : v)));
++    expect(fingerRow(thumb(0))).toBeNull();
++    expect(fingerRow(thumb(0.02))).not.toBeNull();
++  });
++
++  it("reads a row at any moment: between keys, held past the last, and over a loop's end to its start", () => {
++    const row = [0, ...ten(20), 4, ...ten(60), 6, ...ten(40)];
++    const at = (x: number): number => fingersAt(row, 9, x)[3]!;
++    expect([0, 1, 4, 5, 6, 8].map(at)).toEqual([0.2, 0.3, 0.6, 0.5, 0.4, 0.4]);
++    expect(at(8.5)).toBeCloseTo(0.3, 9);
++    expect(fingersAt([0, ...ten(35)], 9, 7.3)).toEqual(ten(0.35));
++  });
++
++  it("turns a clip left for right with half a loop on, as its legs", () => {
++    const frames = [0, 1, 2, 3].map((f) => Array.from({ length: BOTH_HANDS }, (_, i) => f * 10 + i));
++    expect(mirroredFingers(frames)[0]).toEqual([25, 26, 27, 28, 29, 20, 21, 22, 23, 24]);
++    expect(mirroredFingers(frames)[3]![0]).toBe(15);
++  });
++
++  it("writes the table and reads it back, for an import of some clips only", () => {
++    const rows = { legs: { walk: [0, ...ten(3)] }, body: { idle: [0, ...ten(4)], smoke: [0, ...ten(5), 9, ...ten(6)] } };
++    expect(keptFingers(fingerClipsModule(rows))).toEqual(rows);
++  });
++
++  it("keeps the committed table small: under 60 KB, 15 KB gzipped (the budget of G-2017)", () => {
++    const table = readFileSync(new URL("../../../packages/engine/src/renderer/clips/finger-clips.generated.ts", import.meta.url));
++    expect(table.length).toBeLessThan(60_000);
++    expect(gzipSync(table, { level: 9 }).length).toBeLessThan(15_000);
++    // The generator writes what is committed: no edit by hand.
++    expect(fingerClipsModule(keptFingers(table.toString()))).toBe(table.toString());
++  });
++});
