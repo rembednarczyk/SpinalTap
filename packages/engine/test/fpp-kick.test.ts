@@ -1,0 +1,146 @@
+import type { AppearanceDescriptor, Transform } from "@seki/core";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { Scene, type TransformNode, Vector3 } from "../src/babylon";
+import { CameraRig } from "../src/camera/camera-rig";
+import { fistsInView } from "../src/camera/view-fists";
+import { dodgeEye, kickInView } from "../src/camera/view-kick";
+import type { MoonShadow } from "../src/npr/moon-shadow";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { CharacterKit } from "../src/renderer/character-kit";
+import { buildHeroine } from "../src/renderer/characters";
+import { DODGE_TIME } from "../src/renderer/clips/move-clips";
+import { type CharacterModelManifest, ModelLibrary } from "../src/renderer/model-library";
+import { disposeModelScenes, readModelFile, serveModels } from "./game-models";
+
+/*
+ * The kick, the heavy blow and the dodge in first person (ADR-0125 4b2a): her own leg comes up from
+ * under the frame and lands in it when the simulation's blow does, only for a kick; the heavy blow
+ * comes up from under; the dodge ducks the eye; what ends the blow takes its picture away.
+ */
+
+const FISTS: AppearanceDescriptor = { weapons: { primary: "rifle", secondary: "pistol", melee: null, active: "melee" }, garments: {}, implants: [] };
+const STANDING: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
+const [WINDUP, RECOVERY] = [0.3, 0.65];
+
+afterAll(disposeModelScenes);
+afterEach(() => vi.unstubAllGlobals());
+
+let camera: CameraRig;
+let kit: CharacterKit;
+beforeAll(async () => {
+  serveModels();
+  const heroine = (JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest).heroine!;
+  const scene = new Scene(new NullEngine({ renderWidth: 1280, renderHeight: 720, textureSize: 256, deterministicLockstep: false, lockstepMaxSteps: 1 }));
+  const materials = new ToonMaterials(scene);
+  camera = new CameraRig(scene, materials, () => false);
+  const library = new ModelLibrary(scene, materials);
+  kit = new CharacterKit({ scene, materials, shadow: { addCaster: () => {} } as unknown as MoonShadow, camera, cameraTarget: () => 1, library });
+  await library.preload(heroine);
+  kit.setViewArms(heroine);
+  kit.arm(1, buildHeroine(scene, materials, "hero"), "hero", FISTS);
+  await vi.waitFor(() => {
+    step(STANDING, 0.05);
+    expect(kit.hands.leg).not.toBeNull();
+  }, 8_000);
+});
+
+const step = (target: Transform = STANDING, seconds = 0.8, dt = 0.01): void => {
+  for (let t = 0; t < seconds - 1e-9; t += dt) camera.update(target, dt);
+};
+const leg = () => kit.hands.leg!;
+/** A joint of the leg in the camera's frame. */
+const at = (n: TransformNode): Vector3 => Vector3.TransformCoordinates(n.computeWorldMatrix(true).getTranslation(), camera.camera.getWorldMatrix().clone().invert());
+const inFrame = (p: Vector3): boolean => {
+  const tan = Math.tan(camera.camera.fov / 2);
+  return p.z > camera.camera.minZ && Math.abs(p.y / p.z) < tan && Math.abs(p.x / p.z) < tan * (1280 / 720);
+};
+
+describe("her kick in first person (ADR-0125 4b2a)", () => {
+  it.each([
+    ["at a sprint the knee", STANDING, 1],
+    ["off the ground the foot", { ...STANDING, air: 1 }, 2],
+  ] as const)("%s is in the frame when the blow lands, the leg away before and after", (_, target, joint) => {
+    step(target);
+    expect(leg().drawn).toHaveLength(0);
+    camera.startSwing(2, WINDUP, RECOVERY, "kick");
+    step(target, WINDUP);
+    expect(leg().drawn.length).toBeGreaterThan(0);
+    const [hip, , foot] = leg().joints;
+    const p = at(leg().joints[joint]!);
+    expect(inFrame(p), p.toString()).toBe(true);
+    // Under the crosshair, not over it, and the hip out of the frame, from where the leg comes.
+    expect(p.y).toBeLessThan(-0.05);
+    expect(inFrame(at(hip!))).toBe(false);
+    expect(at(foot!).z).toBeGreaterThan(camera.camera.minZ);
+    step(target, RECOVERY + 0.3);
+    expect(leg().drawn).toHaveLength(0);
+  });
+
+  it("no other blow draws the leg; the heavy one throws the right fist up from under", () => {
+    for (const move of [undefined, "heavy"] as const) {
+      camera.startSwing(2, 0.45, 0.7, move);
+      step(STANDING, 0.45);
+      expect(leg().drawn, String(move)).toHaveLength(0);
+      step();
+    }
+    const fist = (elapsed: number, move?: "heavy") => fistsInView(Vector3.Zero(), 0, { strike: 2, windup: 0.45, recovery: 0.7, elapsed, ...(move ? { move } : {}) }).right;
+    expect(fist(0.45, "heavy").fore.y).toBeGreaterThan(0.6);
+    expect(fist(0.45).fore.y).toBeLessThan(0.4);
+    expect(fist(0.45, "heavy").at.y).toBeGreaterThan(fist(0.3, "heavy").at.y + 0.15);
+  });
+
+  it("the leg comes up from under in the first 0.14 s and sinks back over the last 0.3 s", () => {
+    const y = (elapsed: number) => kickInView({ strike: 2, windup: WINDUP, recovery: RECOVERY, elapsed, move: "kick" })!.hip.y;
+    const up = y(WINDUP);
+    expect(up - y(0)).toBeCloseTo(0.45, 6);
+    expect(up - y(0.07)).toBeCloseTo(0.225, 2);
+    expect(y(0.14)).toBeCloseTo(up, 6);
+    expect(y(0.13)).toBeLessThan(up - 1e-3);
+    const total = WINDUP + RECOVERY;
+    expect(y(total - 0.31)).toBeCloseTo(up, 6);
+    expect(y(total - 0.27)).toBeLessThan(up - 1e-3);
+    expect(up - y(total - 0.15)).toBeCloseTo(0.225, 2);
+  });
+
+  it.each([
+    ["a blow taken", () => camera.meleeView.stop(), STANDING],
+    ["a grab", () => {}, { ...STANDING, grab: { phase: "hold" } as unknown as Transform["grab"] }],
+    ["a ladder", () => {}, { ...STANDING, climb: 1 }],
+    ["a knockout", () => {}, { ...STANDING, unconscious: true }],
+  ] as const)("%s takes the leg away at once, for good", (_, cut, target) => {
+    step();
+    camera.startSwing(2, WINDUP, RECOVERY, "kick");
+    step(STANDING, WINDUP);
+    expect(leg().drawn.length).toBeGreaterThan(0);
+    cut();
+    step(target as Transform, 0.01);
+    expect(leg().drawn).toHaveLength(0);
+    step(STANDING, 0.1);
+    expect(leg().drawn).toHaveLength(0);
+  });
+});
+
+describe("the dodge in first person (ADR-0125 4b2a)", () => {
+  it("ducks the eye and tips it to her side, over with the step; still with the camera's motion off", () => {
+    const mid = DODGE_TIME / 2;
+    expect(dodgeEye({ t: mid, side: 1 }, 1)).toEqual({ drop: 0.16, roll: -0.09 });
+    expect(dodgeEye({ t: mid, side: -1 }, 1).roll).toBe(0.09);
+    expect(dodgeEye({ t: mid, side: 1 }, 0).drop).toBe(0);
+    expect(Math.abs(dodgeEye({ t: mid, side: 1 }, 0).roll)).toBe(0);
+    expect(dodgeEye({ t: DODGE_TIME, side: 1 }, 1).drop).toBe(0);
+    expect(dodgeEye(undefined, 1)).toEqual({ drop: 0, roll: 0 });
+  });
+
+  it("the camera itself goes down and rolls, and stands level again", () => {
+    step();
+    const [y, roll] = [camera.camera.position.y, camera.camera.rotation.z];
+    step({ ...STANDING, dodge: { t: DODGE_TIME / 2, side: 1 } }, 0.02);
+    expect(y - camera.camera.position.y).toBeCloseTo(0.16, 2);
+    expect(camera.camera.rotation.z - roll).toBeCloseTo(-0.09, 2);
+    step(STANDING, 0.02);
+    expect(camera.camera.position.y).toBeCloseTo(y, 2);
+    expect(camera.camera.rotation.z).toBeCloseTo(roll, 2);
+  });
+});
+
