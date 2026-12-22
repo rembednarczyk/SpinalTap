@@ -206,7 +206,9 @@ describe("getting into a car from a ladder (G-1934)", () => {
     expect(sim.player()!.climb).toBeDefined();
     return untilPrompt(sim, TAKE_CAR_PROMPT);
   };
-  const removeLadder = (sim: Simulation): void => sim.world.remove([...sim.world].find((e) => e.id === LADDER)!);
+  const removeLadder = (sim: Simulation): void => {
+    sim.world.remove([...sim.world].find((e) => e.id === LADDER)!);
+  };
   const getsOutAndWalks = (sim: Simulation): number => {
     for (let i = 0; i < 30; i++) sim.step();
     sim.step(INTERACT);
