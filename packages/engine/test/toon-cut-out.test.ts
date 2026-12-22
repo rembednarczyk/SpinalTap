@@ -4,7 +4,8 @@ import { FreeCamera, type Mesh, MeshBuilder, Scene, type ShaderMaterial, type Su
 import { LineArt } from "../src/npr/line-art";
 import { ToonMaterials, type ImportedMaterialOptions } from "../src/npr/toon-material";
 import { ShadowMaps } from "../src/npr/shadow-maps";
-import { SHADOW_DEPTH_FRAGMENT, TOON_FRAGMENT } from "../src/npr/toon-shader";
+import { SHADOW_DEPTH_FRAGMENT } from "../src/npr/shadow-depth-shader";
+import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { geometryBufferPass, outlinePass } from "../src/renderer/pass-warmup";
 import { GAME_MODEL_FILES, readModelFile } from "./game-models";
 
