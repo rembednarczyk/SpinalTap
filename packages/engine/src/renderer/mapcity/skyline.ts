@@ -5,6 +5,7 @@ import type { LightingRig } from "../../npr/lighting";
 import { mixHex } from "../../npr/lighting";
 import { prng } from "../city-kit-data";
 import { sinkToMesh } from "../dressing";
+import { CITY_GLOW } from "../atmosphere";
 import { LIGHTS_FRAGMENT } from "../far-city";
 import { MeshSink, type Rgba, type Vec } from "../mesh-sink";
 import { type MegaBody, addBody, bodyScale } from "./skyline-bodies";
@@ -12,7 +13,7 @@ import { AD_CYCLE_GLSL, CYCLING_AD, TRAFFIC, bridgeSeed, stampAlong } from "./sk
 import { type BridgeSpec, NO_LAYOUT, type SkylineLayout, type TowerSpec, layoutOf } from "./skyline-layout";
 import { LAYOUT_TABLES } from "./skyline-layout-data";
 import { SKYLINE_LANDMARKS, type SkylineLandmark } from "./skyline-landmarks";
-import { TOWER_FRAGMENT } from "./skyline-shader";
+import { MOONLIT, MOONLIT_VERTEX, TOWER_FRAGMENT } from "./skyline-shader";
 
 export { SKYLINE_LANDMARKS, type SkylineLandmark } from "./skyline-landmarks";
 
@@ -286,13 +287,16 @@ varying vec3 vNormal;
 varying vec4 vColor;
 varying float vSeed;
 varying float vDist;
-${IMPOSTOR}
+${IMPOSTOR}${MOONLIT_VERTEX}
 void main(void) {
   vLocal = position;
   vNormal = normal;
   vColor = color;
   vSeed = uv2.x;
   gl_Position = viewProjection * vec4(impostor(position, uv, uv2.y, vDist), 1.0);
+#ifdef MOONLIT
+  moonlit(position, uv, uv2.y);
+#endif
   // A landmark's silhouette near its real building: behind the near plane, gone (ADR-0082).
   if (uv2.x < ${(LANDMARK + 0.5).toFixed(1)} && vDist < ${LANDMARK_NEAR.toFixed(1)}) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
 }
@@ -346,12 +350,16 @@ export class MapSkyline {
     scene: Scene,
     withLights: boolean,
     private readonly layout: SkylineLayout = NO_LAYOUT,
+    /** The towers of the trial look (ADR-0143). */
+    private readonly moonlit = false,
   ) {
     const plan = withLandmarks(planSkyline(MEGA_SITES, [], layout), layout);
     const towers = new ShaderMaterial("map-skyline", scene, { vertexSource: TOWER_VERTEX, fragmentSource: TOWER_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2"],
-      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time"],
+      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time", ...(moonlit ? ["moonDir", "cityGlow"] : [])],
+      ...(moonlit ? { defines: [MOONLIT] } : {}),
     });
+    if (moonlit) towers.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));
     towers.setFloat("time", 0);
     this.add(scene, "map-skyline", plan.towers, towers);
     this.lights = withLights
@@ -406,6 +414,7 @@ export class MapSkyline {
     const t = Math.max(0, Math.min(1, daylight));
     for (const m of this.materials) {
       m.setFloat("fogDensity", rig.fogDensity);
+      if (this.moonlit) m.setVector3("moonDir", new Vector3(rig.sunDir.x, rig.sunDir.y, rig.sunDir.z));
       m.setColor3("fogColor", Color3.FromHexString(rig.fogColor));
       m.setColor3("silhouette", Color3.FromHexString(mixHex(NIGHT_SILHOUETTE, DAY_SILHOUETTE, t)));
       m.setFloat("lit", 1 - 0.7 * t);
