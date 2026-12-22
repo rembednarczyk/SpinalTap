@@ -40,7 +40,8 @@ export const classSizes = (path: string, text: string): ClassSize[] => {
   return out;
 };
 
-const sources = (dir: string): string[] =>
+/** The TypeScript files under `dir`, without declarations and generated ones. */
+export const sources = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) return name === "node_modules" ? [] : sources(full);

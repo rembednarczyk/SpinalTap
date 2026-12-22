@@ -3,6 +3,7 @@ import { type StageRole, STAGE_CHUNK, stageShow, stageTipKey } from "../content/
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import { adjustReputation } from "./domain-ops";
+import { clearFocus } from "./focus";
 
 /**
  * The small gestures before Centrum Kultury (ADR-0111 §4, stage 2b): at an artist playing for the
@@ -50,7 +51,6 @@ export const tipArtist = (ctx: SimContext, e: Entity): void => {
   adjustReputation(ctx, "civilians", TIP_REPUTATION);
   tipped(ctx).add(stageTipKey(ctx.seed, domain.clock, p.index));
   ctx.world.removeComponent(e, "interactable");
-  ctx.session.focusId = null;
-  ctx.session.focusPrompt = null;
+  clearFocus(ctx.session);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
 };

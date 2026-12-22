@@ -157,17 +157,22 @@ const damageParked = (session: GameSession, damage: number): string | null => {
   return near.parkedCar.place;
 };
 
+/** What the debug API reads off the renderer; a test without one leaves it out. */
+export interface RendererReads {
+  readonly dressed: () => number;
+  readonly cameraY: () => number;
+  readonly preview: () => PreviewState | null;
+  readonly modelsLoading: () => number;
+  readonly citySettled: () => boolean;
+}
+
 export const createDebugApi = (
   session: GameSession,
   ui: UiStore,
   loop: FixedStepLoop,
   perf: () => PerfSample,
   setView: DebugApi["view"],
-  dressed: () => number = () => 0,
-  cameraY: () => number = () => 0,
-  preview: () => PreviewState | null = () => null,
-  modelsLoading: () => number = () => 0,
-  citySettled: () => boolean = () => true,
+  { dressed = () => 0, cameraY = () => 0, preview = () => null, modelsLoading = () => 0, citySettled = () => true }: Partial<RendererReads> = {},
 ): DebugApi => ({
   ready: false,
   still: false,

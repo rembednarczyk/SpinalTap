@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { BAKE_STEPS } from "../../map-przelicz/src/steps.ts";
 import { USER_AGENT } from "./config.ts";
 
 /**
@@ -45,6 +46,13 @@ const cacheHome = () => process.env.XDG_CACHE_HOME || join(homedir(), ".cache");
 const gugikCache = () => join(cacheHome(), "seki-gugik");
 const ortoCache = () => process.env.SEKI_ORTO_CACHE ?? join(cacheHome(), "seki-orto");
 
+/** The tables' steps of `pnpm map:przelicz` (one list, G-1906), osm:build with its counts for the report. */
+const BUILD: readonly Step[] = BAKE_STEPS.map(({ name, command }) => ({
+  id: name.replaceAll(":", "-"),
+  group: "build",
+  cmd: name === "osm:build" ? [...command, "--stats=reports/map-refresh/osm-build.json"] : command,
+}));
+
 export const STEPS: readonly Step[] = [
   { id: "osm-fetch", group: "fetch", source: "osm", cmd: node("tools/osm-import/src/fetch.ts", "--refresh"), env: NET },
   { id: "osm-hydrants", group: "fetch", source: "osm", cmd: node("tools/osm-import/src/fetch-hydrants.ts"), env: NET },
@@ -56,8 +64,7 @@ export const STEPS: readonly Step[] = [
   { id: "gugik-extract", group: "extract", source: "gugik", cmd: node("tools/gugik/src/extract.ts") },
   { id: "nmpt-extract", group: "extract", source: "gugik", cmd: node("tools/gugik/src/nmpt-extract.ts") },
   { id: "orto-build", group: "extract", source: "orto", cmd: node("tools/orto/src/build.ts") },
-  { id: "osm-build", group: "build", cmd: node("tools/osm-import/src/build.ts", "--stats=reports/map-refresh/osm-build.json") },
-  { id: "osm-props", group: "build", cmd: node("tools/osm-import/src/props.ts") },
+  ...BUILD,
   { id: "scan", group: "check", cmd: ["pnpm", "exec", "vitest", "run", "tools/glitch-scan/test/glitch-scan.test.ts"], env: { GLITCH_BASELINE: "" }, mayFail: true },
   { id: "hashes", group: "check", cmd: node("tools/hashes/src/check.ts", "--out", "reports/map-refresh/hashes.json"), mayFail: true },
 ];
@@ -68,7 +75,7 @@ export const STEPS: readonly Step[] = [
  */
 export const osmFetchUnsafe = (root: string): string | null => {
   const config = readFileSync(join(root, "tools/osm-import/src/config.ts"), "utf8");
-  const fetch = readFileSync(join(root, "tools/osm-import/src/fetch.ts"), "utf8");
+  const fetch = readFileSync(join(root, "tools/osm-import/src/fetch-http.ts"), "utf8");
   if (!config.includes(`USER_AGENT = "${USER_AGENT}"`)) return `osm:fetch wysyła inny User-Agent niż ${USER_AGENT}`;
   if (!fetch.includes("res.status === 429")) return "osm:fetch ponawia zapytanie po HTTP 429";
   return null;
