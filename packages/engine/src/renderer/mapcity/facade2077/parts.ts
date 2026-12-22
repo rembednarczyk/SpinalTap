@@ -26,14 +26,14 @@ type Pane = Pick<UpperGlass, "u0" | "u1" | "y0" | "y1">;
 /** The bounds of a frame round a pane. */
 export const frameBounds = (g: Pane, s: FrameSize) => ({ u0: g.u0 - FRAME_GAP - s.side, u1: g.u1 + FRAME_GAP + s.side, y0: g.y0 - (s.sill > 0 ? 0.1 : 0), y1: g.y1 + FRAME_GAP + s.head });
 
-/** A frame round a pane: two jambs, the head over them, the sill. `flat` leaves out the jambs' outer sides, for the floors high up. */
-export const windowFrame = (fr: Front, g: Pane, s: FrameSize, color: Rgba, flat = false): void => {
+/** A frame round a pane: two jambs, the head over them, the sill. The jambs' outer sides are left out: from the street they are a pixel wide, and the ink broke on them. */
+export const windowFrame = (fr: Front, g: Pane, s: FrameSize, color: Rgba): void => {
   const b = frameBounds(g, s);
   const head = g.y1 + FRAME_GAP;
-  fr.box("frame", b.u0, g.u0 - FRAME_GAP, g.y0, head, s.out, color, { faces: flat ? "r" : "lr" });
-  fr.box("frame", g.u1 + FRAME_GAP, b.u1, g.y0, head, s.out, color, { faces: flat ? "l" : "lr" });
-  fr.box("frame", b.u0, b.u1, head, b.y1, s.out, color, { faces: flat ? "b" : "lrb" });
-  if (s.sill > 0) fr.box("sill", b.u0 - 0.05, b.u1 + 0.05, g.y0 - 0.1, g.y0 - FRAME_GAP, s.sill, color, { faces: flat ? "tb" : "lrtb" });
+  fr.box("frame", b.u0, g.u0 - FRAME_GAP, g.y0, head, s.out, color, { faces: "r" });
+  fr.box("frame", g.u1 + FRAME_GAP, b.u1, g.y0, head, s.out, color, { faces: "l" });
+  fr.box("frame", b.u0, b.u1, head, b.y1, s.out, color, { faces: "b" });
+  if (s.sill > 0) fr.box("sill", b.u0 - 0.05, b.u1 + 0.05, g.y0 - 0.1, g.y0 - FRAME_GAP, s.sill, color, { faces: "tb" });
 };
 
 /** The hoods over the windows. */

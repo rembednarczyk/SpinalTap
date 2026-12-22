@@ -41,7 +41,7 @@ const frames = (k: Work, size: FrameSize, hoods: (g: UpperGlass) => Hood | null,
   for (const g of fr.upper) {
     const b = frameBounds(g, size);
     if (!fr.taken.free(b.u0, b.u1, b.y0, b.y1, size.out) || b.u0 < 0 || b.u1 > fr.w.length) continue;
-    windowFrame(fr, g, size, color, g.row > 1);
+    windowFrame(fr, g, size, color);
     const kind = hoods(g);
     if (!kind) continue;
     const y = b.y1 + 0.04;

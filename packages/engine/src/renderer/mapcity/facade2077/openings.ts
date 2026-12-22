@@ -46,7 +46,7 @@ interface Opening {
 const hold = (fr: Front, what: string, u0: number, u1: number, y0: number, y1: number, to: number): void => fr.taken.hold({ what, u0, u1, y0, y1, from: 0, to });
 
 /** A door's portal: jambs outside the door's own frame and a head over it, each where it has room. */
-const portal = (fr: Front, d: Opening, color: Rgba): void => {
+const portal = (fr: Front, d: Opening, color: Rgba, plate: Rgba): void => {
   const sides = [-1, 1] as const;
   const room = (s: -1 | 1): number => {
     if (!d.cut) return jambRoom(fr, s < 0 ? d.u0 : d.u1, s, d.foot, Math.min(d.top, 2), JAMB.portal);
@@ -63,7 +63,7 @@ const portal = (fr: Front, d: Opening, color: Rgba): void => {
   if (top > y) fr.box("portal", a, b, y, top, REACH.low, color, { faces: "lrtb" });
   // The strips the shader paints over the door, of the panes the doorway cut.
   const panes = d.cut ? fr.ground.filter((g) => g.u0 < b && g.u1 > a).map((g) => g.y1 + FRAME_GAP) : [];
-  if (Math.max(0, ...panes) > top) fr.box("transom", a, b, top, Math.max(...panes), DOORWAY.plate, color, { faces: "" });
+  if (Math.max(0, ...panes) > top) fr.box("transom", a, b, top, Math.max(...panes), DOORWAY.plate, plate, { faces: "" });
   if (wide.some((w) => w > 0)) hold(fr, "portal", a, b, footOf(fr), Math.max(top, ...panes), REACH.low);
 };
 
@@ -179,7 +179,7 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba): vo
         fr.box("sheet", a, b, top - 0.14, top - 0.06, 0.1, colors.dark, { from: 0.07 });
       }
     }
-    if (family === "wave" && whole && row) arch(fr, spare[0]![0], spare[0]![1], foot - 0.02, top, colors.stucco);
+    if (family === "wave" && whole && row) arch(fr, spare[0]![0], spare[0]![1], foot - 0.02, top - 0.1, colors.stucco);
     if (family === "order" && whole && row) for (const [a, b] of spare) fr.box("panel", a + 0.1, b - 0.1, foot + 0.06, top - 0.08, 0.05, colors.stucco);
   }
 };
@@ -203,7 +203,8 @@ export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: Fro
     ...doorwaysOn(fr.w, fr.f.b.doorways ?? []).map((o) => ({ u0: o.u0 - 0.14, u1: o.u1 + 0.14, foot: o.bottom - base, top: o.top - base + 0.14, cut: true })),
     ...doors.map((o) => ({ u0: o.u - o.width / 2, u1: o.u + o.width / 2, foot: o.foot, top: o.foot + o.height, cut: false })),
   ];
-  for (const o of openings) portal(fr, o, color);
+  // The wave's doors wear metal: in stucco they were lost between its plates of stucco under the windows.
+  for (const o of openings) portal(fr, o, family === "wave" ? colors.metal : color, color);
   groundFrames(fr, color);
   risers(fr, family, colors);
   for (const o of openings) {
