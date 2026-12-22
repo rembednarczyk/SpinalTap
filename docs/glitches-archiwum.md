@@ -2,6 +2,52 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1295 police: restoreUnit po wczytaniu zapisu ustawia drzwi radiowozu inaczej niż w grze ciągłej, drzwi skaczą
+- Ważność: S3 · Zasięg: wczytanie zapisu w trakcie akcji policji z załogą (v60, 5b2)
+- Opis: Znalezisko 5b2 (13.12): packages/sim/src/world/police-save.ts:60 restoreUnit; drzwi (car.door, car.doorR, linia 89 z crewDoors) nie są zapisywane i po wczytaniu skaczą względem klipu załogi. Do potwierdzenia sondą zapis/wczytanie w środku wsiadania.
+- Status: naprawione (22.12, 2023 scalony); wcześniej: zgłoszone (13.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: zapis i wczytanie w środku klipu drzwi: kąt drzwi po wczytaniu równy grze ciągłej w tym samym kroku
+
+### G-1892 Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
+- Ważność: S4 · Zasięg: obezwładnienie w klipie wsiadania; 2 z 2 w sondzie
+- Opis: standing() w police-crew.ts nie sprawdza incapacitated, klip leci dalej i usuwa postać (TakedownBroken: gone). Źródło: audyt kodu 22.12 (A4, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: naprawione (22.12, 2023 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1294 police-crew: goalOf zmienia pasażerowi drzwi, więc wsiadający przechodzi na drugą stronę auta
+- Ważność: S3 · Zasięg: radiowóz z załogą w akcji policji (ADR-0116 5b2)
+- Opis: Znalezisko przy 5b2 (13.12): packages/sim/src/world/police-crew.ts:98 goalOf wybiera cel załoganta z drzwi, które zależą od stanu auta (car/parked), więc pasażer zmienia drzwi w trakcie dojścia. Do potwierdzenia sondą.
+- Status: naprawione (22.12, 2023 scalony); wcześniej: zgłoszone (13.12)
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: pasażer radiowozu idzie do tych samych drzwi od startu do wsiadki, ziarna 3, 404, 17
+
+### G-1868 Radiowóz obławy z jednym policjantem: strzelec z okna strzela, choć w aucie jest sam kierowca
+- Ważność: S3 · Zasięg: pościg heat z radiowozem obławy W-3 z jednoosobową załogą
+- Opis: Po ADR-0116 6h (załogi 2 i 1) radiowóz obławy z 1 osobą, który wejdzie w pościg heat, dostaje window-gunner, choć w środku siedzi tylko kierowca. Zgłosił autor 6h.
+- Status: naprawione (22.12, 2023 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- 21.12 weryfikator 6h: warunki heat ≥ 2, auto drugie według id, graczka za kierownicą i strzelała; wprowadzone w 6h (PR #1993); waga według weryfikatora S4
+
+### G-1896 Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
+- Ważność: S4 · Zasięg: jednostka po remount zawrócona do pościgu; rozszerza G-1391
+- Opis: crewIn usuwa leżących, crew jest puste, a crewOut na dismount tworzy pełną załogę. Źródło: audyt kodu 22.12 (A8, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: naprawione (22.12, 2023 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1893 Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
+- Ważność: S4 · Zasięg: etap engage, gdy załoga nie wysiadła, bo graczka jedzie
+- Opis: policeCarsOf (police-shots.ts:43) uznaje engage bez wysiadłych za auto z martwą załogą. Naprawiać razem z G-1391 jedną funkcją „załoga w środku”. Źródło: audyt kodu 22.12 (A5, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: naprawione (22.12, 2023 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1391 Radiowóz z martwą załogą po remount liczy się jako obsadzony i widzi graczkę
+- Ważność: S3 · Zasięg: policja, wzrok załogi
+- Opis: Jednostka, której cała załoga zginęła poza autem, po remount ma crew=[] (crewIn odrzuca leżących) i liczy się jako radiowóz z załogą w unitSees, crewWitness i police-shots: puste auto widzi graczkę i kradzieże. police-crew.ts:126-145, police-sight.ts:40. Z czytania kodu, bez sondy. Weryfikator ADR-0116 8a, 17.12.
+- Status: naprawione (22.12, 2023 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: AI / NPC (sim/src/systems)
+- Test przyjęcia: radiowóz z martwą załogą nie zgłasza kradzieży ani nie strzela
+
 ### G-1992 Wyjątek w Simulation.fromSnapshot zamyka panele starej gry, która zostaje na ekranie
 - Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: closePanels stoi przed fromSnapshot (packages/app/src/session-flow.ts:111-112); błąd łapie dopiero loadAsync (save-controller.ts:181). Dotyczy ścieżki z gotowymi kaflami. Nie sprawdzono, czy walidacja dopuszcza taki zapis. Plan H1: etap P1.

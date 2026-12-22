@@ -3119,20 +3119,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/test)
 - Test przyjęcia: test przełącza flagi także z any i obejmuje podwórko myjni
 
-### G-1294 police-crew: goalOf zmienia pasażerowi drzwi, więc wsiadający przechodzi na drugą stronę auta
-- Ważność: S3 · Zasięg: radiowóz z załogą w akcji policji (ADR-0116 5b2)
-- Opis: Znalezisko przy 5b2 (13.12): packages/sim/src/world/police-crew.ts:98 goalOf wybiera cel załoganta z drzwi, które zależą od stanu auta (car/parked), więc pasażer zmienia drzwi w trakcie dojścia. Do potwierdzenia sondą.
-- Status: zgłoszone (13.12)
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: pasażer radiowozu idzie do tych samych drzwi od startu do wsiadki, ziarna 3, 404, 17
-
-### G-1295 police: restoreUnit po wczytaniu zapisu ustawia drzwi radiowozu inaczej niż w grze ciągłej, drzwi skaczą
-- Ważność: S3 · Zasięg: wczytanie zapisu w trakcie akcji policji z załogą (v60, 5b2)
-- Opis: Znalezisko 5b2 (13.12): packages/sim/src/world/police-save.ts:60 restoreUnit; drzwi (car.door, car.doorR, linia 89 z crewDoors) nie są zapisywane i po wczytaniu skaczą względem klipu załogi. Do potwierdzenia sondą zapis/wczytanie w środku wsiadania.
-- Status: zgłoszone (13.12)
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: zapis i wczytanie w środku klipu drzwi: kąt drzwi po wczytaniu równy grze ciągłej w tym samym kroku
-
 ### G-1296 Radiowóz: drzwi pasażera bez panelu wewnętrznego
 - Ważność: S4 · Zasięg: radiowóz, otwarte drzwi pasażera widziane z bliska lub z wnętrza
 - Opis: Znalezisko 5b2 (13.12): renderer radiowozu (packages/engine/src/renderer) rysuje drzwi pasażera bez wewnętrznego panelu, widać pusty środek.
@@ -3633,13 +3619,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: radiowóz 20 m od graczki włamującej się w środku szeregu aut widzi kradzież albo decyzja w ADR
 - Decyzja użytkownika 22.12: Widzą głowę nad dachem auta, kucnięcie ją chowa. Złoty hash tylko za osobną zgodą.
-
-### G-1391 Radiowóz z martwą załogą po remount liczy się jako obsadzony i widzi graczkę
-- Ważność: S3 · Zasięg: policja, wzrok załogi
-- Opis: Jednostka, której cała załoga zginęła poza autem, po remount ma crew=[] (crewIn odrzuca leżących) i liczy się jako radiowóz z załogą w unitSees, crewWitness i police-shots: puste auto widzi graczkę i kradzieże. police-crew.ts:126-145, police-sight.ts:40. Z czytania kodu, bez sondy. Weryfikator ADR-0116 8a, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: AI / NPC (sim/src/systems)
-- Test przyjęcia: radiowóz z martwą załogą nie zgłasza kradzieży ani nie strzela
 
 ### G-1392 Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
 - Ważność: S4 · Zasięg: przestępstwa, obezwładnienie (ADR-0065)
@@ -5378,13 +5357,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1868 Radiowóz obławy z jednym policjantem: strzelec z okna strzela, choć w aucie jest sam kierowca
-- Ważność: S3 · Zasięg: pościg heat z radiowozem obławy W-3 z jednoosobową załogą
-- Opis: Po ADR-0116 6h (załogi 2 i 1) radiowóz obławy z 1 osobą, który wejdzie w pościg heat, dostaje window-gunner, choć w środku siedzi tylko kierowca. Zgłosił autor 6h.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- 21.12 weryfikator 6h: warunki heat ≥ 2, auto drugie według id, graczka za kierownicą i strzelała; wprowadzone w 6h (PR #1993); waga według weryfikatora S4
-
 ### G-1869 Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
 - Ważność: S3 · Zasięg: obława W-3, graczka w aucie
 - Opis: Gdy graczka jest za kierownicą, a heat nie ma, załoga radiowozu obławy wysiada i idzie tropem, a graczka odjeżdża. Pościg autem obławy (np. heat 1 przy wzroku, jak przy patrolu) wymaga decyzji użytkownika. Zgłosił autor ADR-0116 6h.
@@ -5458,27 +5430,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1892 Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
-- Ważność: S4 · Zasięg: obezwładnienie w klipie wsiadania; 2 z 2 w sondzie
-- Opis: standing() w police-crew.ts nie sprawdza incapacitated, klip leci dalej i usuwa postać (TakedownBroken: gone). Źródło: audyt kodu 22.12 (A4, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1893 Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
-- Ważność: S4 · Zasięg: etap engage, gdy załoga nie wysiadła, bo graczka jedzie
-- Opis: policeCarsOf (police-shots.ts:43) uznaje engage bez wysiadłych za auto z martwą załogą. Naprawiać razem z G-1391 jedną funkcją „załoga w środku”. Źródło: audyt kodu 22.12 (A5, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
 - Ważność: S4 · Zasięg: poszukiwanie przez policję ze skanerem; szukanie mija ok. 1,7 raza szybciej
 - Opis: crime-system.ts: tickHeat i runReinforcements dostają ctx.dt, reszta czas świata. Ta sama rozbieżność w routePose (ganger-ai), window-gunner, police-armed, police-stop. Klasa G-1863. Źródło: audyt kodu 22.12 (A6, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1896 Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
-- Ważność: S4 · Zasięg: jednostka po remount zawrócona do pościgu; rozszerza G-1391
-- Opis: crewIn usuwa leżących, crew jest puste, a crewOut na dismount tworzy pełną załogę. Źródło: audyt kodu 22.12 (A8, docs/plany/audyt-kodu-22-12-ai-policja.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
