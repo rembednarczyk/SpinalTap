@@ -5595,6 +5595,96 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-1873 Zapis w kroku, w którym radiowóz kończy wezwanie na swoim pasie, nie wczytuje się (CorruptSaveError)
+- Ważność: S1 · Zasięg: zapis i autozapis w 1 kroku (1/60 s) na wezwanie policji; 6 z 6 wezwań w sondzie
+- Opis: wayBack() (police-lanes.ts) daje drogę o długości 0, a validate-police.ts isPath wymaga lineLength > 0; gracz traci cały zapis. Poprawka: droga zerowa kończy powrót od razu albo walidator dopuszcza 0 w etapie return. Źródło: audyt kodu 22.12 (Z1, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim, persistence
+
+### G-1874 Zapis nadpisuje slot bez walidacji: zepsuta migawka niszczy dobry zapis, a gracz widzi „zapisano”
+- Ważność: S2 · Zasięg: każdy zapis i autozapis przy rozbieżności stanu z walidatorem
+- Opis: SavePersistence.save (storage.ts:22) robi encodeSave i put bez findSchemaError; strata wychodzi przy wczytaniu. Poprawka: walidacja przed put, przy błędzie stary slot zostaje i jest komunikat błędu. Źródło: audyt kodu 22.12 (Z2, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: persistence
+
+### G-1875 Drony-duchy Tessen wiszą po wczytaniu w pościgu na 3 gwiazdkach
+- Ważność: S2 · Zasięg: wczytanie, F9 lub nowa gra w trakcie pościgu z dronami, do przeładowania strony
+- Opis: BabylonRenderer.clear() (babylon-renderer.ts:533) nie czyści DroneViews.scouts; do dwóch duchów zabiera sloty prawdziwym dronom, a despawn(id) trafia na ducha i zostawia postać o tym samym id. Źródło: audyt kodu 22.12 (Z4, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1876 Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
+- Ważność: S3 · Zasięg: pauza albo wyjście do tytułu podczas jazdy
+- Opis: main.tsx woła carAudio.frame w każdej klatce bez względu na ekran; w menu postaci zostaje ostatni dźwięk. Poprawka: gdy sesja nie działa, engine.set(null) i bez czujnika. Źródło: audyt kodu 22.12 (Z8, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1877 Ekran końca gry zostaje po F9, a jego zamknięcie kasuje prawdziwe zakończenie we wczytanej grze
+- Ważność: S3 · Zasięg: wczytanie na ekranie końca gry
+- Opis: closePanels() (session-screen.ts:67) nie zamyka endScreen; zamknięcie wpisuje seen:end_screen do wczytanej gry. Źródło: audyt kodu 22.12 (Z9, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1878 Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
+- Ważność: S3 · Zasięg: przeglądarki zrywające połączenie w tle (Safari); do potwierdzenia na urządzeniu
+- Opis: indexed-db-store.ts zapamiętuje odrzuconą obietnicę openDB (this.db ??=) i nie obsługuje terminated; lista slotów pokazuje brak zapisów. Źródło: audyt kodu 22.12 (Z3, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: persistence
+
+### G-1879 iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
+- Ważność: S3 · Zasięg: iPhone i iPad; do potwierdzenia na telefonie
+- Opis: audio-context-host.ts resume() wznawia tylko stan suspended. Źródło: audyt kodu 22.12 (Z7, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (audio)
+
+### G-1880 Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
+- Ważność: S4 · Zasięg: sesja z wieloma wczytaniami; 6 nasłuchów po 5 wczytaniach
+- Opis: traffic-system.ts:464 robi bus.on na wspólnym busie i go nie zdejmuje; każdy trzyma encje starego ruchu i rosnącą tablicę strzałów. Źródło: audyt kodu 22.12 (Z5, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1881 Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
+- Ważność: S4 · Zasięg: autozapis przy błędzie zapisu
+- Opis: autosave-controller.ts flush() przesuwa sinceTick przed wynikiem zapisu; błąd przy hidden() jest połknięty. Źródło: audyt kodu 22.12 (D1, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1882 Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
+- Ważność: S4 · Zasięg: wczytanie zapisu z innego miejsca mapy
+- Opis: session-flow.ts:151 pokazuje toast przed replaceSimulation, które kasuje toasty. Źródło: audyt kodu 22.12 (D2, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1883 Wczytanie zapisu pieszo w trakcie jazdy gra zgaszenie silnika i drzwi
+- Ważność: S4 · Zasięg: wczytanie w aucie
+- Opis: car-audio.ts odczytuje podmianę sesji jako wysiadanie. Źródło: audyt kodu 22.12 (D3, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
+- Ważność: S4 · Zasięg: HUD, język en
+- Opis: hud.tsx:194 używa toLocaleString("pl-PL") zamiast formatNumber(locale). Źródło: audyt kodu 22.12 (D4, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1885 Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
+- Ważność: S4 · Zasięg: klawiatura
+- Opis: main.tsx:327 nie sprawdza e.repeat. Źródło: audyt kodu 22.12 (D5, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1886 Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
+- Ważność: S4 · Zasięg: Safari; do potwierdzenia
+- Opis: main.tsx:147 zwalnia adres pliku od razu po kliknięciu. Źródło: audyt kodu 22.12 (D6, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1887 Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
+- Ważność: S4 · Zasięg: zapis w aucie i w trakcie wsiadania; do rozstrzygnięcia, czy celowe
+- Opis: Fuzz audytu: stan po wczytaniu różni się od zapisanego. Audyt wskazał też 33 eksporty bez użycia i nieaktualne komentarze „Transient, not saved” w sim/src/world/context.ts. Źródło: audyt kodu 22.12 (fuzz, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
