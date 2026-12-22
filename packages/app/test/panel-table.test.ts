@@ -165,16 +165,21 @@ describe("panels of the session, one at a time (H10)", () => {
   // The end screen stays through a load (G-1877) and the metro's kiosk under fire (G-1952): the game as it is, not as it should be.
   it("what closes a panel without the player", () => {
     const columns = Object.keys(CLOSED_BY);
-    const table = PANELS.map((panel) => {
-      const marks = columns.map((name) => {
-        const s = setup();
+    // One session a column (a session is the test's cost); what stays up is put away before the next panel, the end screen last.
+    const closed = columns.map((name) => {
+      const s = setup();
+      return PANELS.map((panel) => {
         open(s, panel);
-        expect(isUp(s, panel), `${panel} is up`).toBe(true);
+        expect(PANELS.filter((p) => isUp(s, p)), "up, alone").toEqual([panel]);
         CLOSED_BY[name]!(s);
-        return !isUp(s, panel);
+        const gone = !isUp(s, panel);
+        s.view.closePanels();
+        s.c.metro.reset();
+        s.view.set("playing");
+        return gone;
       });
-      return line(panel, columns, marks);
     });
+    const table = PANELS.map((panel, i) => line(panel, columns, closed.map((column) => column[i]!)));
     expect([row("", columns), ...table]).toEqual([
       "          | a load | another screen | fire",
       "dialogue  | x      | .              | x",
