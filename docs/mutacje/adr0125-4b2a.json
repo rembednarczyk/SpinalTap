@@ -118,8 +118,8 @@
   {
    "nazwa": "strona uniku idzie za obrotem",
    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-   "tekst": "dodges.get(rig)?.side ?? t.dodge.side",
-   "zamiana": "t.dodge.side",
+   "tekst": "dodges.get(rig)?.side ?? dodge.side",
+   "zamiana": "dodge.side",
    "testy": [
     "packages/engine/test/move-clips.test.ts"
    ]
