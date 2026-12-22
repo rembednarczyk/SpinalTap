@@ -297,16 +297,30 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
     ],
   ],
   ["a fall: nobody's but its own", fall, [dealt({ by: "it", zone: "leg", at: "floor" }, { killer: "it", cause: "fall" }), told("Landed")]],
-  ["her charge by a ganger: provoked, no crime, no style of hers", () => blast((s, at) => gangerAt(s, 4104, at, TOUGH)), [dealt({}, { cause: "blast", alerted: true })]],
   [
-    "her charge by one knocked out: not provoked",
+    "her charge by a ganger not fighting: an assault first, then provoked, no style of hers (G-1966)",
+    () => blast((s, at) => gangerAt(s, 4104, at, TOUGH)),
+    [crime("assault", "chest"), dealt({}, { cause: "blast", alerted: true, wronged: true })],
+  ],
+  [
+    "her charge by one already fighting: no assault",
+    () =>
+      blast((s, at) => {
+        const g = gangerAt(s, 4104, at, TOUGH);
+        g.ai!.alerted = true;
+        return g;
+      }),
+    [dealt({}, { cause: "blast", alerted: true })],
+  ],
+  [
+    "her charge by one knocked out: an assault, not provoked (G-1966)",
     () =>
       blast((s, at) => {
         const g = gangerAt(s, 4104, at, TOUGH);
         knockedOut(s, g);
         return g;
       }),
-    [dealt({}, { cause: "blast" })],
+    [crime("assault", "chest"), dealt({}, { cause: "blast", wronged: true })],
   ],
   [
     "a charge nobody is left behind, by one hit before: his own, the earlier marks gone (G-1172)",
