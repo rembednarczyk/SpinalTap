@@ -3630,6 +3630,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: radiowóz 20 m od graczki włamującej się w środku szeregu aut widzi kradzież albo decyzja w ADR
+- Decyzja użytkownika 22.12: Widzą głowę nad dachem auta, kucnięcie ją chowa. Złoty hash tylko za osobną zgodą.
 
 ### G-1391 Radiowóz z martwą załogą po remount liczy się jako obsadzony i widzi graczkę
 - Ważność: S3 · Zasięg: policja, wzrok załogi
@@ -5297,12 +5298,14 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Poboczne fixera: 11,1 m/s, przy których radiowóz gubi graczkę jadącą 12,8 m/s, nie zależy od auta z naprzeciwka: limit 8 m/s pasa × SIREN_SPEED 1,4 (ADR-0116 §4); to decyzja projektowa, do pokazania użytkownikowi.
 - Fixer G-1858 (21.12): poziom 3, ona i sedan 9 m/s, 140 m: radiowóz wyjechany 3,1 m na przeciwny pas hamuje do 0 m/s po 4,75 s przy sedanie 64 m przed nim, potem wraca 2,4 m na prawo od jej linii, nie gubi jej (19 m za nią); poziom 2: min. 8,25 m/s przy niej 9 m/s, 10,6 m/s przy 13 m/s (SIREN_SPEED). Kod policji, decyzja projektowa nadal otwarta
 - Przegląd 22.12 (naprawione częściowo): #1988 naprawił tylko scenę testu (sedan trzyma pas). Notatka fixera z 21.12 już po tej poprawce: na poziomie 3 radiowóz nadal hamuje do 0 m/s przy sedanie z naprzeciwka 64 m przed nim (graczki wtedy nie gubi), a police-driver.ts i police-pursuit.ts od tamtej pory bez zmian (ostatni #1960). Limit 8 m/s x SIREN_SPEED 1,4 = 11,1 m/s (world/police-siren.ts:13) wobec jej 12,8 m/s też zostaje; to otwarta decyzja projektowa.
+- Decyzja użytkownika 22.12: Szybciej zawsze: radiowóz trzyma tempo Seki już od poziomu 1, zwalnia w zakrętach i przy pieszych. Złoty hash tylko za osobną zgodą.
 
 ### G-1851 Skrytka Hebi przy blokadzie i celu z cechą paranoid nie ma okna drogi cichej
 - Ważność: S4 · Zasięg: zlecenie skrytki Hebi, blokada, cecha paranoid
 - Opis: G-1848 (g1848-raport): 4 z 20 seedów bez okna to cel paranoid (strażnik g0 omiata co 3 s, wzrok ×1,25); w 2 z nich g0 alarmuje przy skrzyni. Do decyzji: czy ADR-0110 §4 (droga cicha z oknami do wyczekania) obejmuje wariant paranoid.
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: packages/sim
+- Decyzja użytkownika 22.12: Cicha droga ma okno w każdym układzie, także przy celu paranoid. Złoty hash tylko za osobną zgodą.
 
 ### G-1852 Po upuszczeniu całego stosu fokus może spaść na body, gdy przycisk Upuść znika
 - Ważność: S4 · Zasięg: ekwipunek, pad
@@ -5391,6 +5394,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Gdy graczka jest za kierownicą, a heat nie ma, załoga radiowozu obławy wysiada i idzie tropem, a graczka odjeżdża. Pościg autem obławy (np. heat 1 przy wzroku, jak przy patrolu) wymaga decyzji użytkownika. Zgłosił autor ADR-0116 6h.
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- Decyzja użytkownika 22.12: Pościg, gdy ją widzą: załoga widząca Seki w aucie zostaje w radiowozie i zaczyna pościg na poziomie 1, reszta szuka pieszo. Złoty hash tylko za osobną zgodą.
 
 ### G-1871 test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/sim/lublin)
 - Ważność: S3 · Zasięg: bramki autora, tools/test-related
@@ -5707,6 +5711,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: driveCar ma grip = 1, którego vehicle-system nie ustawia. Przy okazji: komentarz takeCar błędnie mówi o przenoszeniu prędkości (R8). Źródło: audyt kodu 22.12 (R7, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- Decyzja użytkownika 22.12: Lekko śliska jezdnia: 10–20% mniej przyczepności w deszczu, tylko auto Seki, wartość z pomiaru. Złoty hash tylko za osobną zgodą.
 
 ### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
 - Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
@@ -5962,6 +5967,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Z kodu: horn: ["KeyB"] (packages/engine/src/input/keymap.ts:77) i RADIO_KEY = "KeyB" (packages/ui/src/radio/radio.tsx:7), oba działają za kierownicą. Klawisz jest w RESERVED_KEYS (menus/key-label.ts:63), więc gracz go nie przestawi. Potrzebny inny klawisz dla jednej z czynności. Znalezisko paczki G-1951.
 - Status: potwierdzone
 - Pakiet właściciela: engine (input), ui
+- Decyzja użytkownika 22.12: Radio na N, klakson zostaje na B. Złoty hash tylko za osobną zgodą.
 
 ### G-1983 Klawisz I otwiera menu postaci nad telefonem i nad oknem włamania
 - Ważność: S3 · Zasięg: telefon albo breach otwarty, klawiatura
@@ -5986,6 +5992,90 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ręczny przebieg 51044778891 po #2007 (22.12): mapy.geoportal.gov.pl nie przyjmuje połączeń z maszyny GitHuba (ConnectTimeout po 10 s), więc padły osm-fetch, nmpt-fetch i orto-fetch, a zadanie jest zielone z „No change of the map's data”. Raport mówi prawdę, ale nikt go nie czyta przy zieleni. Dwa braki: (1) nieświeże źródło nie daje czerwieni ani zgłoszenia, więc mapa może tygodniami stać w miejscu; (2) dane OSM nie zależą od geoportalu, a przepadają razem z nim, bo osm-fetch pobiera też rzeźbę terenu. Podobne zerwania były 21.12 (50783935623), 14.12 pobranie działało. Czas: 7 min pracy z limitu 60, bez pobrań. Otwieranie PR-a (przełącznik w ustawieniach) dalej niesprawdzone, bo nie było zmian.
 - Status: potwierdzone
 - Pakiet właściciela: tools, .github
+
+### G-1987 Nowa gra po śmierci zaczyna się z otwartym telefonem albo włamaniem z poprzedniej gry
+- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: startNewGame nie zamyka paneli (packages/app/src/session-flow.ts:62-72), a robi to wczytanie (111) i tytuł (95). phone i breach mają closesOnScreenChange: false (panels.ts:41-42), więc ekran śmierci ich nie zamyka (session-screen.ts:38). Przycisk: packages/ui/src/menus/death-screen.tsx:17. Gracz może panel zamknąć sam. Nieodtworzone. Plan H1: etap P1.
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1988 Ekran ładowania bez żadnego przycisku, gdy wczytanie padnie z innego powodu niż brak kafla
+- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: Przy dociąganych kaflach wyjątek ze start() trafia do failed() (packages/app/src/controllers/loading-controller.ts:107-109), a tilesNamed (6) daje pustą listę dla błędu bez nazwy kafla. packages/ui/src/menus/loading-screen.tsx:35 pokazuje ponowienie i powrót do tytułu tylko przy niepustej liście. Zostaje F9 albo przeładowanie strony. Nieodtworzone. Plan H1: etap P1.
+- Status: zgłoszone
+- Pakiet właściciela: app, ui
+
+### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
+- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
+- Status: zgłoszone
+- Pakiet właściciela: ui, app
+
+### G-1990 Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej gry
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: loadAsync po await bezwarunkowo woła restore (packages/app/src/controllers/save-controller.ts:170-178); quitToTitle unieważnia tylko ekran ładowania (session-flow.ts:92-98). Przyciski w death-screen.tsx:17, 20 i pause-menu.tsx:44 nie patrzą na busy. To samo start-save-controller.ts:37-48, które podczas zapisu nie ustawia busy. Okno to czas odczytu z IndexedDB. Nieodtworzone. Plan H1: etap P4.
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1991 Uszkodzony stan ink w zapisie: symulacja już podmieniona, narracja stara, komunikat o nieudanym wczytaniu
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: narrative.loadState idzie po replaceSimulation (packages/app/src/session-flow.ts:112-115), a walidacja sprawdza tylko, że to napis albo null (packages/persistence/src/validate.ts:112). Skrypt na inkjs potwierdził, że LoadJson rzuca dla {}, pustego napisu i starej wersji. Możliwe przy imporcie pliku i po zmianie biblioteki ink. Plan H1: etap P1.
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1992 Wyjątek w Simulation.fromSnapshot zamyka panele starej gry, która zostaje na ekranie
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: closePanels stoi przed fromSnapshot (packages/app/src/session-flow.ts:111-112); błąd łapie dopiero loadAsync (save-controller.ts:181). Dotyczy ścieżki z gotowymi kaflami. Nie sprawdzono, czy walidacja dopuszcza taki zapis. Plan H1: etap P1.
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1993 Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzyczasie
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: tiles.bring(stop).then(ride) czyta sim() dopiero po dojściu kafli (packages/app/src/controllers/metro-controller.ts:114, 124); reset zwalnia kafle, ale nie unieważnia obietnicy (156-168). Poza kioskiem symulacja odrzuca bilet z toastem i dźwiękiem odmowy, przy kiosku pobiera opłatę i rusza (packages/sim/src/world/metro-ride.ts). Wąskie okno, nieodtworzone. Plan H1: etap P4.
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1994 Komunikat „Autozapis” ze starej gry pojawia się w nowej
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: flush woła view.saved() po await bez sprawdzenia gry (packages/app/src/controllers/autosave-controller.ts:140), a reset (94-101) nie unieważnia trwającego zapisu. Nieodtworzone. Plan H1: etap P4.
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1995 Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skanerem
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: Pole scanning zapisuje tylko krok gry (packages/app/src/session-loop.ts:39, 51), który na tytule nie idzie; main.tsx:272 wysyła je do renderera co klatkę. quitToTitle (session-flow.ts:92-98) go nie zeruje. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1996 Czerwona winieta i znacznik trafienia migają po każdym zamontowaniu HUD-u, także po menu postaci
+- Ważność: S4 · Zasięg: HUD
+- Opis: Crosshair i HurtVignette reagują na samą wartość licznika przy montażu (packages/ui/src/hud/hud.tsx:56-69, 95-98), a liczniki hitMarker i hurtFlash tylko rosną. HUD odmontowuje menu postaci, tytuł i ładowanie (game-ui.tsx:62). Wystarczy wcześniejsze trafienie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1997 Toasty z pierwszej klatki po wczytaniu gasną pod ekranem ładowania
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: Zegar 4,5 s rusza przy wystawieniu (packages/app/src/controllers/shared.ts:6, 39), a pierwsza klatka idzie przed ekranem ładowania (session-flow.ts:151-152), na którym HUD nie jest rysowany (game-ui.tsx:62). Przy dłuższym ładowaniu gracz ich nie zobaczy. Osobna przyczyna obok G-1882. Osobne zlecenie obok H1 (plan, tabela C).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1998 Muzyka walki z poprzedniej gry gra do 7 s po wczytaniu
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: combatUntil i overdriveUntil w packages/engine/src/audio/music.ts:18, 29-30 zależą tylko od czasu, a replaceSimulation (packages/app/src/session-flow.ts:140-153) nie wywołuje niczego z dźwięku, co by je skasowało. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
+- Status: zgłoszone
+- Pakiet właściciela: engine, audio
+
+### G-1999 Raster postaci przed kamerą TPP nie wraca po wczytaniu w to samo miejsce
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: Hipoteza z kodu. despawn ustawia figurę na pełną (packages/engine/src/renderer/character-views.ts:302), a BodyFade.amount zostaje i woła onChange tylko przy zmianie (packages/engine/src/camera/body-fade.ts:58), więc przy tym samym celu nowa figura jest pełna. Nieodtworzone. Plan H1: etap P2.
+- Status: zgłoszone
+- Pakiet właściciela: engine, camera
+
+### G-2000 e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
+- Ważność: S3 · Zasięg: CI e2e shard 2, każdy PR z e2e
+- Opis: Na wolnej maszynie w #2014 (22.12, job 157592508087) test przekroczył 150 s w sampleNow (e2e/helpers.ts:93), ponowienie wydłużyło shard ponad 25 min i GitHub przerwał zadanie, choć 10 testów przeszło. Na main ten sam test trwa 84–126 s (do 84% limitu przy zasadzie 75%), shard 810–1181 s (do 79%). Kierunek: krótsza scena i start gry w models.spec albo równiejszy podział shardów, bez wyższych limitów.
+- Status: potwierdzone
+- Pakiet właściciela: e2e (QA)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

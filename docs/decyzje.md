@@ -607,3 +607,15 @@ Projekt i uwagi recenzentów: `docs/plany/projekt-auta-potracaja-seki-22-12.md`.
 - Pytanie: poprawka strażnika bez drogi do tropu (G-1890) zmienia złoty hash `packages/sim/test/reinforcement-sidestep.test.ts`; zgoda z 18.12 dotyczyła tylko ADR-ów.
 - Użytkownik: „Zgadzam się na złoty hash dla G-1890, kontynuuj”.
 - Zakres: tylko ten hash i tylko ta poprawka, ręcznie, po PRZYJĘTE weryfikatora, z regułą w commicie.
+
+## Plan H1, klawisz radia, deszcz, policja i cel paranoid (22.12)
+Odpowiedzi użytkownika na pytania orkiestratora (AskUserQuestion), 22.12:
+- **H1 (sprzątanie po starej grze):** „Ruszaj całość”: K1–K4 i P1–P4 z `docs/plany/plan-h1-reset-22-12.md`, po scaleniu paczki okien i HUD, po jednym małym PR-ze. H6 i H14 dopiero po H1.
+- **Po wczytaniu gry:** „Bez zmian”: skrzynka telefonu jest pusta, podpowiedzi samouczka przechodzą jak dziś.
+- **Klawisz B (G-1982):** „Radio na N, klakson na B”.
+- **Deszcz (G-1939):** „Lekko śliska jezdnia”: 10–20% mniej przyczepności, tylko auto Seki, wartość z pomiaru.
+- **Obława W-3 (G-1869):** „Pościg, gdy ją widzą”: załoga, która zobaczy Seki w aucie, zostaje w radiowozie i zaczyna pościg na poziomie 1; kto jej nie widzi, szuka pieszo.
+- **Tempo pościgu (G-1839):** „Szybciej zawsze” (wariant spoza rekomendacji): radiowóz trzyma tempo Seki już od poziomu 1; ucieczka autem wymaga skrętów i zgubienia wzroku.
+- **Wzrok policji (G-1390):** „Widzą głowę nad dachem”: stojąca Seki jest widoczna ponad autami, kucnięcie ją chowa.
+- **Cel paranoid (G-1851):** „Tak, zawsze okno”: cicha droga istnieje w każdym układzie, strażnik zostaje czujniejszy.
+- Zgody na złoty hash w tych odpowiedziach nie ma; jeśli któraś poprawka go zmieni, pytanie wraca do użytkownika.
