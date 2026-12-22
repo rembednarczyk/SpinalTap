@@ -35,7 +35,7 @@ export class WakeController {
   }
 
   /** Drops a waking under way (a load or the title): no talk follows. */
-  reset(): void {
+  leave(): void {
     if (this.seconds === null) return;
     this.seconds = null;
     const player = this.deps.sim().player();
@@ -47,7 +47,7 @@ export class WakeController {
     if (this.seconds === null) return;
     this.seconds += dt;
     if (this.seconds < WAKE_SCENE.total) return;
-    this.reset();
+    this.leave();
     this.moriSpeaks();
   }
 
