@@ -97,6 +97,40 @@ describe("the wait window", () => {
     expect(i.closeWait).toHaveBeenCalledTimes(1);
   });
 
+  it("Enter presses the focused button and nothing else: Cancel cancels, a step steps, Wait waits once (G-1956)", () => {
+    const { i } = mount({ wait: { clockSeconds: LATE } });
+    /** Enter as the browser sends it: the button's own click follows unless the window takes the key. */
+    const enter = (name: string, code = "Enter") => {
+      const button = screen.getByRole("button", { name });
+      button.focus();
+      if (fireEvent.keyDown(button, { code })) fireEvent.click(button);
+    };
+    enter("One hour more");
+    enter("One hour more", "NumpadEnter");
+    expect(slider().value).toBe("3");
+    enter("One hour less");
+    expect(slider().value).toBe("2");
+    expect(i.waitHours).not.toHaveBeenCalled();
+    enter("Cancel");
+    expect(i.closeWait).toHaveBeenCalledTimes(1);
+    expect(i.waitHours).not.toHaveBeenCalled();
+    enter("Wait");
+    expect(i.waitHours.mock.calls).toEqual([[2]]);
+    // On the slider Enter waits, as with nothing in focus.
+    slider().focus();
+    fireEvent.keyDown(slider(), { code: "Enter" });
+    expect(i.waitHours.mock.calls).toEqual([[2], [2]]);
+    expect(i.closeWait).toHaveBeenCalledTimes(1);
+  });
+
+  it("the pad's A on Cancel cancels: an Enter sent to the window, with no default action (G-1956)", () => {
+    const { i } = mount({ wait: { clockSeconds: LATE } });
+    screen.getByRole("button", { name: "Cancel" }).focus();
+    key("Enter");
+    expect(i.closeWait).toHaveBeenCalledTimes(1);
+    expect(i.waitHours).not.toHaveBeenCalled();
+  });
+
   it("starts from one hour again at every opening", () => {
     const { store } = mount({ wait: { clockSeconds: LATE } });
     key("ArrowRight");

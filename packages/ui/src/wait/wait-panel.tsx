@@ -22,7 +22,18 @@ const useWaitKey = (open: boolean, intents: WaitIntents) => {
   }, [codes, open, intents]);
 };
 
-/** The open window's keys: arrows change the hours, Enter waits, Esc closes. */
+/**
+ * Enter in the window: the focused button is pressed (Cancel cancels, G-1956), else it waits. The press is
+ * made here: the pad's Enter has no default action, and the browser's own would come on top of it.
+ */
+const onEnter = (e: KeyboardEvent, wait: () => void): void => {
+  e.preventDefault();
+  const focused = document.querySelector<HTMLButtonElement>(".screen--wait button:focus");
+  if (focused) focused.click();
+  else wait();
+};
+
+/** The open window's keys: arrows change the hours, Enter presses the focused button or waits, Esc closes. */
 const useWindowKeys = (open: boolean, hours: number, setHours: (h: number) => void, intents: WaitIntents) => {
   useEffect(() => {
     if (!open) return;
@@ -33,9 +44,7 @@ const useWindowKeys = (open: boolean, hours: number, setHours: (h: number) => vo
         e.preventDefault();
         setHours(clampWaitHours(hours + step));
       } else if (e.code === "Enter" || e.code === "NumpadEnter") {
-        // A focused button would click on Enter too, and wait twice.
-        e.preventDefault();
-        intents.waitHours(hours);
+        onEnter(e, () => intents.waitHours(hours));
       } else if (e.code === "Escape") {
         e.preventDefault();
         intents.closeWait();
