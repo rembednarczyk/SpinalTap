@@ -10,7 +10,7 @@
     { "nazwa": "bufor bez głębi wyciętych", "plik": "packages/engine/src/npr/line-art.ts", "tekst": "    keepCutOutDepth(gbuffer.getGBuffer());\n", "zamiana": "", "oczekiwanie": "pada" },
     { "nazwa": "cień bez dziur", "plik": "packages/engine/src/npr/shadow-maps.ts", "tekst": "? this.cutMaterial : this.depthMaterial", "zamiana": "? this.depthMaterial : this.depthMaterial", "oczekiwanie": "pada" },
     { "nazwa": "hasVertexAlpha zostaje", "plik": "packages/engine/src/renderer/model-library.ts", "tekst": "if (!vertexColors) mesh.hasVertexAlpha = false;", "zamiana": "", "oczekiwanie": "pada" },
-    { "nazwa": "dziecko z puli ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": " || choice.pool === \"child\"", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "dziecko z puli ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": " || choice.pool === \"child\";", "zamiana": ";", "oczekiwanie": "pada" },
     { "nazwa": "dziecko z obsady ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": "spec.child === true || ", "zamiana": "", "oczekiwanie": "pada" },
     { "nazwa": "Seki ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": " || choice.fallback === \"heroine\"", "zamiana": "", "oczekiwanie": "pada" },
     { "nazwa": "nieruchome także włosy i spódnica", "plik": "packages/engine/src/renderer/spring-bones.ts", "tekst": "if (options.stillBody && BODY_CHAIN.test(node.name)) continue;", "zamiana": "if (options.stillBody) continue;", "oczekiwanie": "pada" }
