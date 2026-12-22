@@ -1,0 +1,32 @@
+{
+  "opis": "G-1878 i G-1881: strażnicy ponowienia bazy, listy slotów i autozapisu",
+  "testy": ["packages/persistence/test/indexed-db-recovery.test.ts", "packages/app/test/autosave-retry.test.ts", "packages/app/test/save-list-unread.test.ts"],
+  "mutacje": [
+    { "nazwa": "AUTOSAVE_RETRY_TICKS ×0,5", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "export const AUTOSAVE_RETRY_TICKS = 30 * SIM_HZ;", "zamiana": "export const AUTOSAVE_RETRY_TICKS = 15 * SIM_HZ;" },
+    { "nazwa": "AUTOSAVE_RETRY_TICKS ×3", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "export const AUTOSAVE_RETRY_TICKS = 30 * SIM_HZ;", "zamiana": "export const AUTOSAVE_RETRY_TICKS = 90 * SIM_HZ;" },
+    { "nazwa": "błąd nie odrzuca połączenia", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "      this.forget(opened);\n      throw e;", "zamiana": "      throw e;" },
+    { "nazwa": "forget kasuje też nowsze połączenie", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "if (this.db === opened) this.db = null;", "zamiana": "this.db = null;" },
+    { "nazwa": "terminated pominięte", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "      terminated: () => this.forget(opened),\n", "zamiana": "" },
+    { "nazwa": "blocking pominięte", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "      blocking: () => this.forget(opened),\n", "zamiana": "" },
+    { "nazwa": "bez ponowienia", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "if (!again()) throw e;", "zamiana": "if (e) throw e;" },
+    { "nazwa": "starszy zapis ponawiany po nowszym", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "this.puts.get(slot) === turn,", "zamiana": "this.puts.get(slot) !== -1," },
+    { "nazwa": "done odczytu nieobsłużone", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "  tx.done.catch(() => {});\n", "zamiana": "" },
+    { "nazwa": "SecurityError to błąd listy", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "e.name === \"SecurityError\"", "zamiana": "e.name === \"\"" },
+    { "nazwa": "każdy błąd listy to pustka", "plik": "packages/persistence/src/indexed-db-store.ts", "tekst": "if (storageOff(e)) return [];", "zamiana": "if (storageOff(e) || e) return [];" },
+    { "nazwa": "lista po błędzie bez znaku", "plik": "packages/app/src/controllers/save-controller.ts", "tekst": "show({ slotsUnread: true });", "zamiana": "show({ slots: [], hasSaves: false });" },
+    { "nazwa": "starsza odpowiedź listy wygrywa", "plik": "packages/app/src/controllers/save-controller.ts", "tekst": "if (listing === this.listing) patchUi", "zamiana": "if (listing <= this.listing) patchUi" },
+    { "nazwa": "wyzwalacz przepada", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "        this.pending ??= trigger;\n        // The", "zamiana": "        // The" },
+    { "nazwa": "odstęp o krok dłuższy", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "sim.tick - this.failedTick < AUTOSAVE_RETRY_TICKS", "zamiana": "sim.tick - this.failedTick <= AUTOSAVE_RETRY_TICKS" },
+    { "nazwa": "bez odstępu", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "this.failedTick = announce ? sim.tick : null;", "zamiana": "this.failedTick = null;" },
+    { "nazwa": "odstęp także po ukryciu karty", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "this.failedTick = announce ? sim.tick : null;", "zamiana": "this.failedTick = sim.tick;" },
+    { "nazwa": "pagehide nie ponawia", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "        if (!announce) this.hiddenTick = null;\n", "zamiana": "" },
+    { "nazwa": "toast przy każdej próbie", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "        if (tell) this.toldTick = sim.tick;\n", "zamiana": "" },
+    { "nazwa": "przypomnienie o krok później", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "sim.tick - this.toldTick >= this.interval", "zamiana": "sim.tick - this.toldTick > this.interval" },
+    { "nazwa": "przypomnienie dwa razy częściej", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "sim.tick - this.toldTick >= this.interval", "zamiana": "sim.tick - this.toldTick >= this.interval / 2" },
+    { "nazwa": "udany zapis nie zeruje przypomnienia", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "      this.toldTick = null;\n      if (announce)", "zamiana": "      if (announce)" },
+    { "nazwa": "udany zapis nie zeruje odstępu", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "      this.failedTick = null;\n      this.toldTick = null;\n      if", "zamiana": "      this.toldTick = null;\n      if" },
+    { "nazwa": "błąd starej gry obciąża nową", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "if (this.deps.sim() === sim) {", "zamiana": "if (this.deps.sim() !== null) {" },
+    { "nazwa": "reset zostawia odstęp", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "    this.failedTick = null;\n    this.toldTick = null;\n    this.district", "zamiana": "    this.toldTick = null;\n    this.district" },
+    { "nazwa": "reset zostawia przypomnienie", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "    this.failedTick = null;\n    this.toldTick = null;\n    this.district", "zamiana": "    this.failedTick = null;\n    this.district" }
+  ]
+}

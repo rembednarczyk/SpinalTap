@@ -131,8 +131,12 @@ describe("an autosave that failed (G-1881)", () => {
     await g.hide();
     expect(g.writes).toHaveBeenCalledTimes(2);
     expect(g.autosave.waiting).toBeNull();
-    await g.play(AUTOSAVE_RETRY_TICKS);
+    await g.play(1);
     expect(g.writes).toHaveBeenCalledTimes(2);
+    // Nothing owed any more, so nothing to wait for either.
+    g.autosave.request("contract");
+    await g.play(1);
+    expect(g.writes).toHaveBeenCalledTimes(3);
   });
 
   it("a write still going is not doubled; what was asked for meanwhile is saved after it", async () => {
