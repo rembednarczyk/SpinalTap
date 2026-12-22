@@ -111,10 +111,14 @@ const drive = (s0: number, at: number | null, watch = true, own = false, her: re
   return out;
 };
 
+/** The drive round B 80 m on, she watching: driven once for the tests that compare with it. */
+let round: ReturnType<typeof drive> | null = null;
+const grafaRound = (): ReturnType<typeof drive> => (round ??= drive(190, 80));
+
 describe("a unit on a call goes round another parked on its way, in her sight (G-1799)", () => {
   it("on Grafa's 8.5 m it goes by on its left 2.5 s after it stopped behind it, without touching it; out of her sight the same", () => {
     const free = drive(190, null);
-    const held = drive(190, 80);
+    const held = grafaRound();
     // Alone it drives the 90 m in 8 s; held up, by 22 s (it stood 82 s of 90 behind it before the change).
     expect(free.stood).toBe(0);
     expect(held.passed).toBeGreaterThan(0);
@@ -138,8 +142,11 @@ describe("a unit on a call goes round another parked on its way, in her sight (G
     expect(held.along).toBeGreaterThan(place - 2);
   });
 
-  it("one whose crew is dead stands as one on its call: it goes round it, or parks behind it in its row (G-1896)", () => {
-    expect(drive(190, 80, true, false, [110, 7], true)).toEqual(drive(190, 80));
+  it("one whose crew is dead stands as one on its call: it goes round it (G-1896)", () => {
+    expect(drive(190, 80, true, false, [110, 7], true)).toEqual(grafaRound());
+  });
+
+  it("one of its row whose crew is dead, it parks behind it as behind one on its call (G-1896)", () => {
     // She 8 m past it, or it would be out of her sight, and off the street.
     expect(drive(190, 160, true, true, [168, 7], true)).toEqual(drive(190, 160, true, true, [168, 7]));
   });
