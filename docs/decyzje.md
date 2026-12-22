@@ -699,3 +699,4 @@ Użytkownik: „Tak, przyjmuję Pełną moc, przygotuj próbę tych trzech zmian
 - ADR-0143, etap P1: kreska, pokoje za oknami i wieże za parametrem `?look=`, zrzuty przed i po. Włączenie dopiero po osobnej zgodzie.
 - Karp nad Neon Koi i patronka na klinice: zapisane jako etap P3, najpierw szkice.
 - Użytkownik (22.12, później): „Chcę, aby od razu wdrażać ten styl jak na wypracowanej pracy - bez megabudowli tessenu - zostajemy z naszymi megabudowlami. […] Ta kreatywność z wycinka mi się podoba”. Etapy wchodzą do gry po niezależnej ocenie, bez osobnego pytania o włączenie. Wachlarz Tessenu odpada, megabudowle bez zmian. Nowy etap P3: nowe wersje elewacji budynków przy zachowanym obrysie, wysokości i zabytkach.
+- Użytkownik (22.12): „Świetnie - wydaje mi się, że przydałoby się umrocznić styl”. ADR-0143: zasady mroku w decyzji i etap P1b. Punkt wyjścia: ulica „mrok 1”, piętra, dachy i niebo „mrok 2” z arkusza trzech stopni.

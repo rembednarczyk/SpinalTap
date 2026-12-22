@@ -17,19 +17,28 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
    - **Kreska** (`npr/line-art.ts`): grubość zależy od odległości i wolnego szumu przypiętego do świata, tusz w oddali miesza się z barwą mgły zamiast znikać do 70 m, rysunek po jednej stronie krawędzi.
    - **Pokoje za oknami** (`facadeGlass` w `npr/toon-city.ts`): ściany, sufit, lampa i czasem sylwetka albo zasłona, osobno dla mieszkań i sklepów; ościeże daje cień. W oddali dzisiejszy średni kolor, bez skoku przy przejściu.
    - **Wieże** (`TOWER_FRAGMENT` w `renderer/mapcity/skyline.ts`): twarda połowa w świetle księżyca i połowa w cieniu, okna w skupiskach, podstawa we mgle.
-2. **Rdzeń klimatu zostaje:** ciemna noc (udział cieni nie spada o więcej niż 10 punktów procentowych względem dzisiejszego zrzutu), twarde koła światła lamp, własne kolory kamienic, czytelne szyldy.
+2. **Rdzeń klimatu zostaje:** twarde koła światła lamp, własne kolory kamienic, czytelne szyldy.
+   **Styl jest mroczniejszy niż wizja i niż dzisiejsza gra** (użytkownik, 22.12: „wydaje mi się, że przydałoby się umrocznić styl”). Zasady mroku:
+   - Nocą 55 do 65% obrazu to cień (jasność poniżej 0,12), 8 do 12% to neon i lampy. Dziś cień to 27 do 66%, w wizji 18 do 38%. W P1 udział cieni nie spada poniżej dzisiejszego.
+   - Światło tworzy wyspy: ulica i partery czytelne przy lampach i witrynach, wyższe piętra, dachy i niebo prawie czarne. Między wyspami kolory są przygaszone i chłodne, neon zachowuje pełną barwę.
+   - Mniej zapalonych okien w mieszkaniach, część zasłonięta, zabita deskami albo z migającą lampą.
+   - Ślady zużycia na elewacjach: sadza nad oknami, zacieki pod gzymsem, odpadający tynk, rdza, łaty z blachy i kabli.
+   - Rozgrywka zostaje czytelna: Seki, przeciwnicy, policja, drzwi i przejścia odcinają się od tła konturem światła (rim) także w najciemniejszym miejscu. Sprawdzany jest kontrast sylwetki z 5, 15 i 30 m.
+   - Dzień: pochmurny, przygaszony, z ciężkim cieniem w bramach; nie robimy z niego nocy.
 3. **Bez nowych przebiegów, wywołań rysowania i modeli.** Bez zmian w `core`, `sim`, zapisie i złotym haszu.
 
 ## Etapy
 | Etap | Zakres | Rozmiar | Zależy od |
 |---|---|---|---|
 | P1 | trzy zmiany za `?look=`, zrzuty przed i po dla użytkownika | M | nic |
-| P2 | włączenie trzech zmian dla gracza po niezależnej ocenie, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | P1 |
+| P1b | **mrok**: paleta i światło dzielnic (`npr/district-palette.ts`, `npr/lighting.ts`), udział zapalonych okien, kontur światła postaci; zrzuty nocą i w dzień w czterech dzielnicach, pomiar cieni i kontrastu sylwetek | M | P1 |
+| P2 | włączenie P1 i P1b dla gracza po niezależnej ocenie, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | P1, P1b |
 | P3 | **elewacje 2077**: kamienice i bloki dostają nowe wersje elewacji (okna z ościeżem, balkony, gzymsy, attyki, sieć stiukowa, portale, nadbudowy). Najpierw Krakowskie przy klinice, potem dzielnica po dzielnicy | L | projekt z pomiarem kosztu; nie czeka na P2 |
 | P4 | karp nad Neon Koi i patronka na klinice (z Polichromii), jako modele | M | P3 na tych dwóch budynkach |
 | P5 | światło neonów na ścianach i bruku (dziś najwyżej 8 lamp, `MAX_POINT_LIGHTS`): najpierw próba na jednym fragmencie miasta | L | P2, osobny plan z pomiarem pamięci |
 
 **Elewacje 2077 (P3), zasady:**
+- Elewacje niosą mrok z punktu 2 decyzji: ślady zużycia i ciemne piętra należą do każdej rodziny.
 - Budynek zostaje na swoim miejscu, z prawdziwym obrysem i wysokością. Zmienia się to, co widać na ścianach i dachu.
 - Wersję wybiera ziarno budynku i cechy z danych mapy (epoka, wysokość, funkcja, dzielnica), więc jest stała między uruchomieniami. Najważniejsze budynki fabuły dostają projekt własny.
 - Zabytki i budowle z przepisów (`mapcity/landmarks`) zachowują prawdziwy wygląd; dostają tylko kreskę, okna i światło.
