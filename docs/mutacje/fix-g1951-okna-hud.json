@@ -1,0 +1,26 @@
+{
+  "opis": "Paczka okien i HUD: G-1951, G-1952, G-1955, G-1876, G-1877, G-1883, G-1956, G-1977, G-1978",
+  "testy": ["packages/app/test/hud-parts-load.test.ts"],
+  "mutacje": [
+    { "nazwa": "G-1951 RAM bez zaokrąglenia do całych", "plik": "packages/app/src/presenters/hacking-hud.ts", "tekst": "current: wholeRam(domain)", "zamiana": "current: domain.netrun.ram", "testy": ["packages/app/test/ram-load-session.test.ts"] },
+    { "nazwa": "G-1951 pula zawsze bazowa", "plik": "packages/app/src/presenters/hacking-hud.ts", "tekst": "max: ramMaxOf(domain)", "zamiana": "max: 8", "testy": ["packages/app/test/ram-load-session.test.ts"] },
+    { "nazwa": "G-1951 strażnik widzi licznik poprzedniej gry", "plik": "packages/app/src/presenters/hacking-hud.ts", "tekst": "current: wholeRam(domain)", "zamiana": "current: this.ctx.ui.getState().ram.current" },
+    { "nazwa": "G-1955 premia zawsze zachowana", "plik": "packages/app/src/presenters/contract-cards.ts", "tekst": "kept: tally?.bonusLost !== true", "zamiana": "kept: true", "testy": ["packages/app/test/contract-bonus-load-session.test.ts"] },
+    { "nazwa": "G-1955 strażnik widzi brak premii", "plik": "packages/app/src/presenters/contract-cards.ts", "tekst": "contractBonus: savedBonus(this.ctx.hooks.domain())", "zamiana": "contractBonus: null" },
+    { "nazwa": "G-1515 strażnik widzi pościg poprzedniej gry", "plik": "packages/app/src/presenters/heat-hud.ts", "tekst": "    this.heat = this.savedHeat();\n", "zamiana": "" },
+    { "nazwa": "G-1515 strażnik widzi obserwatorów poprzedniej gry", "plik": "packages/app/src/presenters/heat-hud.ts", "tekst": "    this.observers.clear();\n", "zamiana": "" },
+    { "nazwa": "G-1515 strażnik widzi unik poprzedniej gry", "plik": "packages/app/src/presenters/body-hud.ts", "tekst": "  reset(): HudPatch {\n    this.dashTick = null;\n", "zamiana": "  reset(): HudPatch {\n" },
+    { "nazwa": "G-1515 strażnik widzi cel skanera poprzedniej gry", "plik": "packages/app/src/presenters/hacking-hud.ts", "tekst": "return { scanTarget: null, upload: null,", "zamiana": "return { scanTarget: null,", "testy": ["packages/app/test/hud-parts-load.test.ts"] },
+    { "nazwa": "G-1876 zegar stoi a silnik gra", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "      this.audio.engine?.set(null);\n      this.beep = null;\n      return;", "zamiana": "      return;", "testy": ["packages/app/test/car-audio.test.ts", "packages/app/test/car-audio-session.test.ts"] },
+    { "nazwa": "G-1876 zegar stoi a czujnik pika", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "      this.beep = null;\n      return;", "zamiana": "      this.sensor(sim, drivenCar(sim), dt);\n      return;", "testy": ["packages/app/test/car-audio-session.test.ts"] },
+    { "nazwa": "G-1876 sesja zawsze działa", "plik": "packages/app/src/game-session.ts", "tekst": "return this.view.running;", "zamiana": "return true;", "testy": ["packages/app/test/car-audio-session.test.ts"] },
+    { "nazwa": "G-1883 podmiana sesji jako zmiana miejsca", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "    if (s !== this.session) this.take(s, seat);\n", "zamiana": "", "testy": ["packages/app/test/car-audio.test.ts"] },
+    { "nazwa": "G-1883 bieg z poprzedniej gry", "plik": "packages/app/src/presenters/car-audio.ts", "tekst": "    this.blip = null;\n    this.gear = null;\n", "zamiana": "    this.blip = null;\n", "testy": ["packages/app/test/car-audio.test.ts"] },
+    { "nazwa": "G-1956 Enter zawsze czeka", "plik": "packages/ui/src/wait/wait-panel.tsx", "tekst": "if (focused) focused.click();\n  else wait();", "zamiana": "wait();", "testy": ["packages/ui/test/wait-window.test.tsx"] },
+    { "nazwa": "G-1956 przycisk naciśnięty dwa razy", "plik": "packages/ui/src/wait/wait-panel.tsx", "tekst": "): void => {\n  e.preventDefault();\n", "zamiana": "): void => {\n", "testy": ["packages/ui/test/wait-window.test.tsx"] },
+    { "nazwa": "G-1977 store bez warunku telefonu", "plik": "packages/app/src/panels.ts", "tekst": "phoneBlocked: this.anyOpen(\"blocksPhone\")", "zamiana": "phoneBlocked: false", "testy": ["packages/app/test/panel-keys-ui.test.tsx"], "oczekiwanie": "przechodzi" },
+    { "nazwa": "G-1977 menu zawsze zablokowane", "plik": "packages/app/src/panels.ts", "tekst": "menusBlocked: this.anyOpen(\"blocksMenus\")", "zamiana": "menusBlocked: this.anyOpen(\"blocksControl\")", "testy": ["packages/app/test/panel-keys-ui.test.tsx"] },
+    { "nazwa": "G-1978 store bez warunku sterowania", "plik": "packages/app/src/panels.ts", "tekst": "controlBlocked: this.anyOpen(\"blocksControl\")", "zamiana": "controlBlocked: false", "testy": ["packages/app/test/panel-keys-ui.test.tsx"] },
+    { "nazwa": "G-1978 bez zapisu co klatkę", "plik": "packages/app/src/controllers/hud-sync.ts", "tekst": "      ...this.deps.panels.blocks(),\n", "zamiana": "", "testy": ["packages/app/test/panel-keys-ui.test.tsx"] }
+  ]
+}
