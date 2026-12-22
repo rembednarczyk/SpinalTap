@@ -1,0 +1,155 @@
+{
+  "opis": "Paczka G-1982, G-1983, G-1984, G-1985: klawisze i dźwięk pod oknami",
+  "mutacje": [
+    {
+      "nazwa": "G-1982 radio znów na B",
+      "plik": "packages/ui/src/radio/radio.tsx",
+      "tekst": "RADIO_KEY = \"KeyN\"",
+      "zamiana": "RADIO_KEY = \"KeyB\"",
+      "testy": [
+        "packages/app/test/key-conflicts-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1982 klakson na N",
+      "plik": "packages/engine/src/input/keymap.ts",
+      "tekst": "horn: [\"KeyB\"]",
+      "zamiana": "horn: [\"KeyN\"]",
+      "testy": [
+        "packages/app/test/key-conflicts-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1982 dwie akcje na jednym klawiszu",
+      "plik": "packages/engine/src/input/keymap.ts",
+      "tekst": "swapShoulder: [\"KeyG\"]",
+      "zamiana": "swapShoulder: [\"KeyH\"]",
+      "testy": [
+        "packages/app/test/key-conflicts-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1982 N do przypisania",
+      "plik": "packages/ui/src/menus/key-label.ts",
+      "tekst": "\"KeyT\", \"KeyN\"]",
+      "zamiana": "\"KeyT\"]",
+      "testy": [
+        "packages/app/test/key-conflicts-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1982 zapisane N zostaje",
+      "plik": "packages/app/src/controls.ts",
+      "tekst": "codes.filter((c) => !RESERVED_KEYS.has(c))",
+      "zamiana": "codes",
+      "testy": [
+        "packages/app/test/controls.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1982 domyślny klawisz mimo zajęcia",
+      "plik": "packages/app/src/controls.ts",
+      "tekst": ".filter((c) => !taken.has(c))",
+      "zamiana": "",
+      "testy": [
+        "packages/app/test/controls.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1982 litera na dotyku",
+      "plik": "packages/ui/src/phone/phone.tsx",
+      "tekst": "<RadioTuner touch={touch} />",
+      "zamiana": "<RadioTuner />",
+      "testy": [
+        "packages/ui/test/wave2-hud.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1983 menu nad telefonem",
+      "plik": "packages/app/src/panels.ts",
+      "tekst": "  phone: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: false, blocksPhone: false, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },",
+      "zamiana": "  phone: { blocksControl: true, stopsTime: false, blocksMenus: false, blocksScenes: false, blocksPhone: false, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },",
+      "testy": [
+        "packages/app/test/panel-keys-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1983 menu nad włamaniem",
+      "plik": "packages/app/src/panels.ts",
+      "tekst": "  breach: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: false, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },",
+      "zamiana": "  breach: { blocksControl: true, stopsTime: false, blocksMenus: false, blocksScenes: false, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },",
+      "testy": [
+        "packages/app/test/panel-keys-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1983 spotkanie przepada pod telefonem",
+      "plik": "packages/app/src/panels.ts",
+      "tekst": "  phone: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: false, blocksPhone: false, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },",
+      "zamiana": "  phone: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: true, blocksPhone: false, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },",
+      "testy": [
+        "packages/app/test/panel-table.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1984 karta słucha pod oknem",
+      "plik": "packages/ui/src/hud/contract-card.tsx",
+      "tekst": "(covered && !modal)",
+      "zamiana": "false",
+      "testy": [
+        "packages/app/test/panel-keys-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1984 karta w rozmowie głucha",
+      "plik": "packages/ui/src/hud/contract-card.tsx",
+      "tekst": "(covered && !modal)",
+      "zamiana": "covered",
+      "testy": [
+        "packages/app/test/panel-keys-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1984 przejazd jako okno",
+      "plik": "packages/ui/src/hud/contract-card.tsx",
+      "tekst": "s.controlBlocked && s.metroRide === null",
+      "zamiana": "s.controlBlocked",
+      "testy": [
+        "packages/app/test/panel-keys-ui.test.tsx"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1985 szum mimo zegara",
+      "plik": "packages/app/src/presenters/hover-audio.ts",
+      "tekst": "her && running ?",
+      "zamiana": "her ?",
+      "testy": [
+        "packages/app/test/hover-audio-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1985 cisza zawsze",
+      "plik": "packages/app/src/presenters/hover-audio.ts",
+      "tekst": "her && running ?",
+      "zamiana": "her && running && false ?",
+      "testy": [
+        "packages/app/test/hover-audio-session.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    }
+  ]
+}

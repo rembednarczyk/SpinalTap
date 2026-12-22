@@ -96,8 +96,11 @@ describe("one default key, one thing (G-1982)", () => {
     ["at the wheel", true],
   ])("%s", (_, driving) => {
     const { press } = start();
-    const does = (code: string) => [...actionsOf(code, driving), ...press(code)];
+    const heard = new Map(CODES.map((code) => [code, press(code)] as const));
+    const does = (code: string) => [...actionsOf(code, driving), ...heard.get(code)!];
     expect(doubled(does)).toEqual({});
+    // Nor can the player bind a second thing to a key the UI hears: it is kept out of the bindings, or is one (the wait).
+    expect(CODES.filter((code) => heard.get(code)!.length > 0 && !RESERVED_KEYS.has(code) && !DEFAULT_KEYMAP.wait.includes(code))).toEqual([]);
     // The guard hears the UI's keys: the radio on N, the menu, the phone, the pause and the wait.
     expect(["KeyN", "KeyI", "KeyT", "KeyP", "KeyL", "KeyB"].map(does)).toEqual([["nextRadioStation"], ["openCharacterScreen"], ["openPhone"], ["pause"], ["openWait"], driving ? ["horn"] : []]);
   });
