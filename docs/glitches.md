@@ -6089,6 +6089,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools, .github
 
+### G-2003 Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania strony
+- Ważność: S3 · Zasięg: przeglądarki, w których openDB nie kończy się wcale (np. druga karta ze starą wersją)
+- Opis: Z czytania kodu przy G-1878, nieodtworzone: gdy openDB nie odpowie ani błędem, ani sukcesem (blocked), flaga inFlight w autosave-controller.ts zostaje i kolejne autozapisy nie ruszają. Naprawa zaczyna od testu z otwarciem, które nie kończy się nigdy; możliwe rozwiązanie: limit czasu próby. Pokrewne: G-1878, G-1881, G-1994.
+- Status: zgłoszone
+- Pakiet właściciela: persistence, app
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
