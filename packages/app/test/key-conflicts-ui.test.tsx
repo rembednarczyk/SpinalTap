@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { bindHotkeys } from "../src/hotkeys";
 import { PANEL_TRAITS, type PanelId } from "../src/panels";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
-import { fillBag, openPanel } from "./open-panel";
+import { JOB_CARD, fillBag, openPanel } from "./open-panel";
 import { CITY_BUILD_MS, buildCity } from "./story-helpers";
 
 /*
@@ -102,12 +102,13 @@ describe("one default key, one thing (G-1982)", () => {
     expect(["KeyN", "KeyI", "KeyT", "KeyP", "KeyL", "KeyB"].map(does)).toEqual([["nextRadioStation"], ["openCharacterScreen"], ["openPhone"], ["pause"], ["openWait"], driving ? ["horn"] : []]);
   });
 
-  it("under every panel, where the key map is off", () => {
+  it("under every panel, where the key map is off, with a paid job's card on screen (G-1984)", () => {
     const { game, press } = start();
     const { session } = game;
     const found: Partial<Record<PanelId, Record<string, string[]>>> = {};
     for (const panel of Object.keys(PANEL_TRAITS) as PanelId[]) {
       run(() => openPanel(session, panel));
+      run(() => patchUi(game.ui, { debrief: JOB_CARD }));
       run(() => session.render(0));
       expect(session.inControl, `${panel} is up`).toBe(false);
       const twice = doubled(press, UI_CODES);

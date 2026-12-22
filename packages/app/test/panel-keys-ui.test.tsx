@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { patchUi } from "@seki/ui";
 import { PANEL_TRAITS, type PanelId } from "../src/panels";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
-import { fillBag, openPanel } from "./open-panel";
+import { JOB_CARD, fillBag, openPanel } from "./open-panel";
 import { CITY_BUILD_MS, buildCity } from "./story-helpers";
 
 /*
@@ -118,6 +119,38 @@ describe("one window at a time (G-1983)", () => {
       return second;
     });
     expect(over).toEqual(Object.fromEntries(PANELS.map((p) => [p, {}])));
+  });
+});
+
+describe("Enter with a paid job's card on screen (G-1984)", () => {
+  it.each(["Enter", "NumpadEnter"])("%s is the panel's over the card, not the card's; over a talk, on the metro and with none up it closes the card", (code) => {
+    const game = start();
+    const { ui } = game;
+    const put = () => run(() => patchUi(ui, { debrief: JOB_CARD }));
+    const stays = overEach(game, () => {
+      put();
+      key(code);
+      return ui.getState().debrief !== null;
+    });
+    // In a conversation the card lies over the panel and takes its keys first (G-1116); the ride is no window.
+    expect(stays).toEqual(answers((p) => p !== "dialogue" && p !== "ride"));
+    put();
+    key(code);
+    expect(ui.getState().debrief).toBeNull();
+  });
+
+  it("waits the hours in the wait window and leaves the card for the next press", () => {
+    const game = start();
+    const { session, ui } = game;
+    const before = session.sim.clock.seconds;
+    run(() => patchUi(ui, { debrief: JOB_CARD }));
+    run(() => session.intents.openWait());
+    key("Enter");
+    expect(session.sim.clock.seconds - before).toBe(3600);
+    expect(ui.getState()).toMatchObject({ wait: null, debrief: JOB_CARD });
+    key("Enter");
+    expect(ui.getState().debrief).toBeNull();
+    expect(session.sim.clock.seconds - before).toBe(3600);
   });
 });
 
