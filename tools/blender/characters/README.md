@@ -7,7 +7,7 @@ Narzędzie offline do postaci i NPC z sześciu widoków; prowadzi je umiejętno�
 - `cube.py`: scena sześcianu, kamery, referencje, maski modelu, raport, arkusz i `scene.blend`.
 - `metrics.py`: IoU, odległość konturów w mm, ramka sylwetki, arkusz nakładek (sam numpy, bez Blendera).
 - `svgviews.py`: rozcina `views.svg` na sześć widoków. `pngio.py`: zapis PNG bez znaczników czasu.
-- `calibrate.py`: tabela kalibracji na plikach obsady (ADR-0132, „Z budowy E1”).
+- `calibrate.py`: tabela kalibracji na plikach obsady (ADR-0132, „Z budowy E1 i E2”).
 - `parts.json` (E2): lista części: id, kość `J_Bip_*` / `J_Adj_*` / `J_Sec_*` (`{S}` to L albo P pary), rola palety, rodzaj (`loft` z profilu szablonu, `eye`, `ear`, `nose`, `fang` na głowie, `shell` warstwa na częściach, `flare` warstwa zwisająca, `box`), grupa proporcji, styl (`common` albo preset), parametry w mm i stopniach.
 - `templates/vroid-m.json`, `templates/vroid-f.json`: stawy i profile części zmierzone z `ganger.vrm` i `base-female.vrm` (`template.py` uruchamia `measure.py` w Blenderze; `sections.py`: przekroje trójkątów kości w poprzek osi części, promień z najdalszego trafienia promienia ze środka przekroju, a promień bez trafienia kończy się na cięciwie między trafieniami sąsiadów). Para L/P uśredniona, więc szablon jest symetryczny.
 - `styles/cyberpunk.json`, `styles/wampiry.json`: proporcje grup (`length`, `girth`, najwyżej ±15 %), części stylu, warianty wybierane przez `hashf(ziarno, część)` (FNV-1a), paleta ról.
