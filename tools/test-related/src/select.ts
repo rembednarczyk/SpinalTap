@@ -109,7 +109,19 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   // not +1.1 as for any importer's events).
   const isHub = (f: string): boolean => (rev.get(f)?.size ?? 0) > o.hub;
   const usersOf = (f: string): string[] => [...(rev.get(f) ?? [])].filter((u) => !isTest(u));
-  const owners = [...new Set(code.map(usersOf).filter((u) => u.length === 1).flat())].filter((f) => !isHub(f) && !start.includes(f));
+  // A part of a part (traffic-aside.ts of traffic-wrecks.ts, ADR-0133 P2b2) is one of the first source up that emits.
+  const known = new Set(changedEvents(null, sources.get(EVENTS_FILE) ?? ""));
+  const ownersOf = (f: string): string[] => {
+    const up: string[] = [];
+    for (let users = usersOf(f); users.length === 1; users = usersOf(up.at(-1)!)) {
+      const owner = users[0]!;
+      if (isHub(owner) || start.includes(owner) || up.includes(owner)) break;
+      up.push(owner);
+      if (emittedEvents(sources.get(owner) ?? "", known).length > 0) break;
+    }
+    return up;
+  };
+  const owners = [...new Set(code.flatMap(ownersOf))];
   const events = eventsOf(root, sources, code, o.base ?? "origin/main", owners);
   // The owner's events rank after the walk's tests of the same rank (3): they are a guess.
   const viaBus = [events.own, events.byOwners].map((named, step) => {

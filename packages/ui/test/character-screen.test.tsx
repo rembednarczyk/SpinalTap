@@ -66,10 +66,14 @@ describe("character screen", () => {
     expect(i.closeCharacterScreen).toHaveBeenCalledTimes(2);
   });
 
-  it("stays shut during a dialogue, at the clinic and over a bag", () => {
-    mount({ shopOpen: true });
-    fireEvent.keyDown(window, { code: "KeyI" });
+  // Which panels keep it shut is the app's registry's (G-1977): `panel-keys-ui.test.tsx` there goes through each.
+  it("stays shut while the panels up keep the menus shut, whichever key asks", () => {
+    const { store } = mount({ shopOpen: true, menusBlocked: true });
+    for (const code of ["KeyI", "Tab", "KeyK", "KeyJ", "KeyM"]) fireEvent.keyDown(window, { code });
     expect(screen.queryByTestId("character-screen")).toBeNull();
+    act(() => patchUi(store, { shopOpen: false, menusBlocked: false }));
+    fireEvent.keyDown(window, { code: "KeyI" });
+    expect(screen.getByTestId("character-screen")).toBeTruthy();
   });
 
   it("switches tabs by tapping them, and closes with the cross", () => {

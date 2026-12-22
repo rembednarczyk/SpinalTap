@@ -51,13 +51,13 @@ const Accessibility = () => {
 
 const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version: string | undefined }) => {
   const screen = useUi((s) => s.screen);
-  const modal = useUi((s) => s.dialogue !== null || s.shopOpen || s.loot !== null || s.phoneOpen || s.breach !== null || s.metroMap !== null || s.metroRide !== null || s.wait !== null || s.endScreen !== null);
+  const blocked = useUi((s) => s.controlBlocked);
   // The character screen covers the whole game; the HUD under it would only show through.
   const menu = useUi((s) => s.characterTab !== null) && screen === "playing";
   const t = useT();
   return (
     <>
-      {touch && screen === "playing" && !modal && !menu && <TouchControls pad={touch} />}
+      {touch && screen === "playing" && !blocked && !menu && <TouchControls pad={touch} />}
       {touch && <div className="rotate-hint">{t("touch.rotate")}</div>}
       {screen !== "title" && screen !== "loading" && !menu && <Hud touch={touch} />}
       {screen === "playing" && <DialoguePanel />}

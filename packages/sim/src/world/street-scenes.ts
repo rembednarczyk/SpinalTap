@@ -5,6 +5,7 @@ import { ENCOUNTERS } from "../content/encounters";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import { adjustReputation, grantItems, raiseFlag } from "./domain-ops";
+import { openTalk } from "./focus";
 
 /**
  * Street encounters (ADR-0032, ADR-0034): a short ink scene starts when the player comes near
@@ -70,9 +71,8 @@ const begin = (ctx: SimContext, def: EncounterDef): void => {
   const domain = ctx.state.domain;
   ctx.state.domain = { ...domain, encounters: markEncounter(domain.encounters, def, domain.clock) };
   ctx.session.street2.encounter = def.id;
-  ctx.session.dialogueActive = true;
-  ctx.session.focusId = null;
-  ctx.session.focusPrompt = null;
+  // No partner named: `talkingTo` keeps the last talk's, unlike a talk opened with the key.
+  openTalk(ctx.session);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   ctx.bus.emit("EncounterStarted", { encounterId: def.id, knot: def.knot, npcId: actorOf(ctx, def) });
 };

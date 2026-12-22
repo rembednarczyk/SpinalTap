@@ -1,0 +1,148 @@
+{
+  "opis": "H3: każdy krok dealDamage i odpowiedź każdego miejsca wywołania ma wiersz tabeli, który pada bez niego",
+  "testy": [
+    "packages/sim/test/deal-damage-sites.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "bez zgłoszenia napaści",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "  if (hit.noteAssault) noteViolence(ctx, target, isEngaged(target), hit.at);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "napaść dopiero po alarmie",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "  if (hit.noteAssault) noteViolence(ctx, target, isEngaged(target), hit.at);\n  target.health = applyDamage(target.health, hit.amount);\n  if (!hit.keepKiller) target.lastHitBy = hit.by;\n  if (hit.style !== \"keep\") target.lastHitStyle = hit.style ?? undefined;\n  target.lastHitCause = hit.cause;\n  if (hit.alert && target.ai && !target.unconscious) target.ai.alerted = true;\n",
+      "zamiana": "  target.health = applyDamage(target.health, hit.amount);\n  if (!hit.keepKiller) target.lastHitBy = hit.by;\n  if (hit.style !== \"keep\") target.lastHitStyle = hit.style ?? undefined;\n  target.lastHitCause = hit.cause;\n  if (hit.alert && target.ai && !target.unconscious) target.ai.alerted = true;\n  if (hit.noteAssault) noteViolence(ctx, target, isEngaged(target), hit.at);\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zdrowie nie spada",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "  target.health = applyDamage(target.health, hit.amount);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "sprawca niezapisany",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "  if (!hit.keepKiller) target.lastHitBy = hit.by;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "styl null zostawia ostatni",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "if (hit.style !== \"keep\") target.lastHitStyle = hit.style ?? undefined;",
+      "zamiana": "if (hit.style !== \"keep\" && hit.style) target.lastHitStyle = hit.style;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyczyna niezapisana",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "  target.lastHitCause = hit.cause;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "alarm także ogłuszonego",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "target.ai && !target.unconscious) target",
+      "zamiana": "target.ai) target",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez alarmu",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "  if (hit.alert && target.ai && !target.unconscious) target.ai.alerted = true;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zdarzenie zawsze z kluczem dir",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "...(hit.dir ? { dir: hit.dir } : {})",
+      "zamiana": "dir: hit.dir!",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pomija cel z 0 HP",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "  if (!target.health) return;",
+      "zamiana": "  if (!target.health || target.health.current <= 0) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pomija trafienie za 0",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "  if (!target.health) return;",
+      "zamiana": "  if (!target.health || hit.amount <= 0) return;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "keepKiller pominięte",
+      "plik": "packages/sim/src/world/deal-damage.ts",
+      "tekst": "if (!hit.keepKiller) target.lastHitBy",
+      "zamiana": "target.lastHitBy",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strzał nie zużywa ubrania przed zdarzeniem",
+      "plik": "packages/sim/src/systems/combat-system.ts",
+      "tekst": "  if (target.player) wearPlayerClothes(ctx, outcome.zone);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cios bez napaści",
+      "plik": "packages/sim/src/systems/melee-system.ts",
+      "tekst": "noteAssault: !!f.player",
+      "zamiana": "noteAssault: false",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zwarcie alarmuje",
+      "plik": "packages/sim/src/systems/scanner-system.ts",
+      "tekst": "noteAssault: true, alert: false",
+      "zamiana": "noteAssault: true, alert: true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obalenie zgłasza napaść w trafieniu",
+      "plik": "packages/sim/src/systems/takedown-system.ts",
+      "tekst": "    noteAssault: false,",
+      "zamiana": "    noteAssault: true,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wybuch nie alarmuje",
+      "plik": "packages/sim/src/systems/sabotage-loud.ts",
+      "tekst": "      alert: true,",
+      "zamiana": "      alert: false,",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "śmierć pod autem nie bierze sprawcy",
+      "plik": "packages/sim/src/world/vehicle/strike.ts",
+      "tekst": "keepKiller: !driver",
+      "zamiana": "keepKiller: true",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "potrącenie nie bierze sprawcy",
+      "plik": "packages/sim/src/world/vehicle/strike.ts",
+      "tekst": "    b.lastHitBy = driver.id;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "schowanie ciała bez przyczyny",
+      "plik": "packages/sim/src/systems/carry-system.ts",
+      "tekst": "  b.lastHitCause = \"stowed\";\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

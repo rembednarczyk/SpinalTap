@@ -65,6 +65,7 @@ import {
 import type { BuffVm, CapacityVm, ContractHookVm, DashVm, DisguiseVm, MetroRideVm } from "./wave2-vm";
 import type { MetroMapVm } from "./metro-vm";
 import { type DifficultyVm, NO_DIFFICULTY_CHANGE, type SlotVm } from "./difficulty-vm";
+import { NO_PANELS, type PanelsUiState } from "./panels-vm";
 import { NO_WAIT, type WaitUiState } from "./wait-vm";
 import { type EndScreenUiState, NO_END_SCREEN } from "./end-screen-vm";
 import { DEFAULT_GRAPHICS, type GraphicsUiState, type SettingsUiState } from "./settings-vm";
@@ -75,6 +76,7 @@ export * from "./map-vm";
 export * from "./wave2-vm";
 export * from "./metro-vm";
 export * from "./difficulty-vm";
+export * from "./panels-vm";
 export * from "./wait-vm";
 export * from "./end-screen-vm";
 export * from "./settings-vm";
@@ -316,6 +318,7 @@ export interface BodyUiState {
 
 /** The whole UI state: the sum of the areas above, flat at run time. */
 export type UiState = SessionUiState &
+  PanelsUiState &
   PlayerHudUiState &
   CombatUiState &
   ContractsUiState &
@@ -437,6 +440,7 @@ export const initialUiState: UiState = {
   buffs: [],
   dash: null,
   disguise: null,
+  ...NO_PANELS,
   ...NO_WAIT,
   ...NO_END_SCREEN,
   ...DEFAULT_GRAPHICS,

@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { type BootParams, bootParams } from "../src/boot-params";
+
+/** What the address asks of the start, out of `main.tsx` (god object hunt 22.12, H8). */
+
+const PLAYER: BootParams = {
+  reference: false,
+  touch: false,
+  seed: null,
+  wake: true,
+  quality: null,
+  crowd: null,
+  traffic: null,
+  weather: null,
+  city: true,
+  cover: null,
+  telemetry: false,
+  models: "./models/manifest.json",
+  recordedAudio: true,
+};
+
+describe("bootParams", () => {
+  it("asks nothing of a player's start", () => {
+    expect(bootParams("")).toEqual(PLAYER);
+    expect(bootParams("?utm=x")).toEqual(PLAYER);
+  });
+
+  it("holds the reference frame's seed, sky and procedural cast, and lets the address change them", () => {
+    expect(bootParams("?reference")).toEqual({ ...PLAYER, reference: true, seed: 42, wake: false, weather: "rain", models: null });
+    expect(bootParams("?reference&seed=7&weather=fog&models=./a.json&wake=on")).toEqual({
+      ...PLAYER, reference: true, seed: 7, wake: false, weather: "fog", models: "./a.json",
+    });
+  });
+
+  it("starts a run of a fixed seed in control unless it asks for the waking", () => {
+    expect(bootParams("?seed=7")).toEqual({ ...PLAYER, seed: 7, wake: false });
+    expect(bootParams("?seed=7&wake=on")).toEqual({ ...PLAYER, seed: 7 });
+    expect(bootParams("?seed=0").seed).toBe(0);
+    // An empty seed is a random one, and still a spec's address.
+    expect(bootParams("?seed=")).toEqual({ ...PLAYER, wake: false });
+  });
+
+  it.each(["low", "medium", "high"] as const)("takes %s for the quality, the crowd and the traffic", (v) => {
+    expect(bootParams(`?quality=${v}&crowd=${v}&traffic=${v}`)).toEqual({ ...PLAYER, quality: v, crowd: v, traffic: v });
+  });
+
+  it("empties the streets with off, which is no quality", () => {
+    expect(bootParams("?quality=off&crowd=off&traffic=off")).toEqual({ ...PLAYER, crowd: "off", traffic: "off" });
+  });
+
+  it("passes over a value it does not know", () => {
+    expect(bootParams("?quality=ultra&crowd=1&traffic=&weather=snow&cover=mid&telemetry=on&city=no&audio=0")).toEqual(PLAYER);
+  });
+
+  it("reads the developer's and the tests' switches", () => {
+    expect(bootParams("?touch&city=off&cover=low&telemetry=1&models=off&audio=off")).toEqual({
+      ...PLAYER, touch: true, city: false, cover: "low", telemetry: true, models: null, recordedAudio: false,
+    });
+    expect(bootParams("?cover=high").cover).toBe("high");
+    expect(bootParams("?models=").models).toBe("");
+  });
+});

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { DOCS } from "../../ci-scope/src/scope.ts";
+import { filesOf } from "../../map-przelicz/src/tables.ts";
 import { REPO } from "../src/paths.ts";
 import { TABLES, type TableInputs, type TableName, importsOf, inputFiles, missingInputs, moduleClosure, unwatchedInputs } from "../src/table-inputs.ts";
 
@@ -183,10 +184,14 @@ describe("tools/bake-fixpoint.sh", () => {
     const names = [...bakeScript.matchAll(/\S+\.test\.ts/g)].flatMap((m) => [...readFileSync(join(REPO, m[0]), "utf8").matchAll(/[\w-]+\.generated\.ts/g)].map((n) => n[0]));
     const tracked = spawnSync("git", ["ls-files", "*.generated.ts"], { cwd: REPO, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
     const written = [...new Set(names)].flatMap((n) => tracked.filter((f) => f.endsWith(`/${n}`)));
-    const line = readFileSync(join(REPO, "tools/merge-main.sh"), "utf8").split("\n").find((l) => l.startsWith("baked=(")) ?? "";
-    const baked = spawnSync("bash", ["-c", `${line}; printf '%s\\n' "\${baked[@]}"`], { cwd: REPO, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+    // The script's own lines that read the list, run by bash as there (G-1906: one list for the merge and the refresh).
+    const lines = readFileSync(join(REPO, "tools/merge-main.sh"), "utf8").split("\n");
+    const read = lines.slice(lines.findIndex((l) => l.startsWith("tables=")), lines.findIndex((l) => l.startsWith("mapfile -t baked")) + 1).join("\n");
+    const listed = spawnSync("bash", ["-euo", "pipefail", "-c", `${read.replaceAll("${BASH_SOURCE[0]}", join(REPO, "tools/merge-main.sh"))}; printf '%s\\n' "\${baked[@]}"`], { cwd: REPO, encoding: "utf8" });
+    const baked = filesOf(REPO, listed.stdout.split("\n").filter(Boolean));
+    expect(lines).toContain('git add -A -- "${baked[@]}"');
     expect(written.length).toBeGreaterThan(5);
-    expect(written.filter((f) => !f.startsWith(`${LUBLIN}/`) && !baked.includes(f))).toEqual([]);
+    expect(written.filter((f) => !baked.includes(f))).toEqual([]);
   });
 
   it("bakes again when a round rewrote the scene blocks the crowd reach is counted from", () => {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stan pracy orkiestratora jednym poleceniem (ADR-0122 P10): otwarte PR-y z CI, worktree, najnowsze raporty.
+# Stan pracy orkiestratora jednym poleceniem (ADR-0122 P10): otwarte PR-y z CI, odświeżenie mapy, worktree, raporty.
 # Opis: --help. Check-runy z `check_runs` (common.sh). Zmienna ORKIESTRACJA_SCRATCHPAD zastępuje --scratchpad.
 set -euo pipefail
 NAZWA=status
@@ -7,13 +7,14 @@ NAZWA=status
 
 pomoc() {
   cat <<'EOF'
-pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+pnpm status: otwarte PR-y z CI, odświeżenie mapy, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
 Składnia: pnpm status [--zapisz <plik>] [--scratchpad <katalog>]
 Wejście:  repo bieżącego katalogu (git fetch origin main przed liczeniem ahead/behind) i jego repo GitHuba
           (origin albo ORKIESTRACJA_REPO=właściciel/repo); --scratchpad (albo ORKIESTRACJA_SCRATCHPAD): katalog
           z plikami *-raport.md.
 Wyjście:  stdout, blok Markdown: tabela PR-ów (numer, gałąź, head 8 znaków, CI zielone/CZERWONE/w toku z liczbami,
-          mergeable), tabela worktree (ścieżka, gałąź, +przed/-za origin/main, lock), 5 najnowszych raportów
+          mergeable), ostatni przebieg workflow map-refresh (wynik, data, adres; „w toku” z wynikiem poprzedniego)
+          i gałęzie map-refresh/* bez PR-a (otwartego ani zamkniętego; G-1904), tabela worktree (ścieżka, gałąź, +przed/-za origin/main, lock), 5 najnowszych raportów
           (czas, nazwa). --zapisz <plik> podmienia w pliku tylko treść między liniami `<!-- auto -->`
           i `<!-- /auto -->` (bez bloku: dopisuje go na końcu; brak pliku: tworzy); reszta pliku bez zmian.
 Kody:     0 gotowe, 2 zły argument albo blok bez linii zamykającej, 6 API GitHuba.
@@ -72,6 +73,31 @@ while IFS=$'\t' read -r num ref sha; do
   pr_rows+=("| #$num | $ref | ${sha:0:8} | $ci | $m ($mstate) |")
 done <<<"$prs"
 
+# Cotygodniowe odświeżenie mapy (G-1904): bez tej linii jego czerwień od 14.11 nie była nigdzie widoczna.
+mapa="błąd API"
+if runs=$(gh api "repos/$repo/actions/workflows/map-refresh.yml/runs?per_page=10" \
+  --jq '.workflow_runs[] | [.status, (.conclusion // "brak"), .created_at[0:10], .html_url] | @tsv' </dev/null); then
+  mapa="brak przebiegów"
+  [ -z "$runs" ] || mapa=$(printf '%s\n' "$runs" | awk -F'\t' '
+    $1 != "completed" { if (!toku) toku = "w toku od " $3 " (" $4 "); " ; next }
+    { w = ($2 == "success") ? "zielony" : "CZERWONY (" $2 ")"; print toku "ostatni " w " " $3 ", " $4; found = 1; exit }
+    END { if (!found) print toku "bez zakończonego przebiegu" }')
+fi
+osierocone="" n_os=0
+if refs=$(gh api "repos/$repo/git/matching-refs/heads/map-refresh" --jq '.[].ref' </dev/null); then
+  while read -r ref; do
+    [[ "$ref" == refs/heads/map-refresh/* ]] || continue
+    b=${ref#refs/heads/}
+    ile=$(gh api "repos/$repo/pulls?head=${repo%%/*}:$b&state=all&per_page=1" --jq 'length' </dev/null) || ile="?"
+    [ "$ile" = 0 ] || [ "$ile" = "?" ] || continue
+    [ "$ile" = 0 ] || b="$b (PR: błąd API)"
+    n_os=$((n_os + 1))
+    osierocone+="${osierocone:+, }$b"
+  done <<<"$refs"
+else
+  osierocone="błąd API" n_os="?"
+fi
+
 # Worktree z `git worktree list --porcelain`: ścieżka, HEAD, gałąź, lock (TSV).
 wts=$(git worktree list --porcelain | awk '
   function out() { if (p != "") printf "%s\t%s\t%s\t%s\n", p, h, b, l; p = ""; h = ""; b = "(odłączony)"; l = "" }
@@ -107,6 +133,10 @@ blok=$(
   echo "| PR | gałąź | head | CI | mergeable |"
   echo "|---|---|---|---|---|"
   [ "$n_pr" = 0 ] || printf '%s\n' "${pr_rows[@]}"
+  echo
+  echo "### Odświeżenie mapy (map-refresh)"
+  echo "- Przebieg: $mapa"
+  echo "- Gałęzie bez PR-a ($n_os): ${osierocone:-brak}"
   echo
   echo "### Worktree ($n_wt)"
   echo "| ścieżka | gałąź | wobec origin/main | lock |"
