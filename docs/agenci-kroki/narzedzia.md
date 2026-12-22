@@ -19,6 +19,8 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm scan:diff`: Klucze skanu glitchy, które doszły i odeszły od strony A do B, rodzaj po rodzaju.
 - `pnpm scan:tiles`: Skan glitchy wybranych kafli (ADR-0114 E4): wczytuje kafle celu, ich zasięg treści
 - `pnpm scan:walk-coverage`: Pokrycie sześciu starszych kontroli kroków przez walk-blocked (walk-coverage.ts).
+- `pnpm podglad:postac`: Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
+- `pnpm ocena:slepa`: Zestaw do ślepej oceny arkuszy (pary w obu kolejnościach, strony kontrolne, klucz osobno) i jego wynik (ADR-0132 E2b).
 - `pnpm shots:compare`: Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
 - `pnpm shots:palette`: Podział 60-30-10 zrzutów: baza, światło motywowane, akcenty (docs/zasady-lokacji.md §13).
 - `pnpm bench:ab`: Pomiar A/B czasu dwóch refów w parach (ADR-0046): test Vitest albo dowolne polecenie.
@@ -166,6 +168,30 @@ Użycie: pnpm scan:walk-coverage [report]
 Wejście: baza skanu tools/glitch-scan/test/baseline, z report ostatni przebieg (reports/glitch-scan.json).
 Wyjście: linie pokrycia na kontrolę (stdout).
 Kody: 0 gotowe, 1 brak raportu skanu.
+```
+
+## pnpm podglad:postac
+
+```text
+Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
+Użycie: pnpm podglad:postac <plik.vrm|.glb | klucz obsady, np. mori> --out <katalog> [--arkusze szybki,obrot,…] [--dzis <plik|klucz>]
+  [--ciala a.vrm,b.vrm,…] [--skala S] [--jakosc high|medium|low] [--cieniowanie gra] [--bez-raportu] [--bez-podpisow] [--powtorka]
+Wejście: arkusze szybki, obrot, pozy, miny, rozmowa, odleglosci, szereg, porownanie, ciala (domyślnie szybki); porownanie wymaga --dzis, ciala wymaga --ciala (2–8 plików).
+Wyjście: <katalog>/<arkusz>.png, raport.json (wzrost i obwody w cm, przenikanie w pozach, normalne, stopy) i skrót na ekranie;
+  --powtorka rysuje drugi raz w świeżej przeglądarce i liczy różne piksele.
+Kody: 0 w porządku, 1 raport ma wady albo powtórka różni się, 2 zły argument, 3 silnik odrzucił plik.
+```
+
+## pnpm ocena:slepa
+
+```text
+Zestaw do ślepej oceny arkuszy (pary w obu kolejnościach, strony kontrolne, klucz osobno) i jego wynik (ADR-0132 E2b).
+Użycie: pnpm ocena:slepa zestaw --a <kat> --b <kat> --czyste <kat> --wady <kat> --out <kat> --klucz <plik> [--ziarno N]
+        pnpm ocena:slepa wynik --klucz <plik> <odpowiedzi.json>…   (jeden plik na sędziego)
+Wejście: katalogi z PNG o tych samych nazwach, z pnpm podglad:postac --bez-podpisow; w --wady te same arkusze co w --czyste, ale z wsadzoną wadą.
+Wyjście: zestaw: <out>/NN.png, instrukcja.md i odpowiedzi.json do wypełnienia; klucz musi leżeć poza <out> i sędzia go nie dostaje.
+  wynik: trafienia wad, fałszywe alarmy, wygrane a i b (tylko te same w obu kolejnościach) i udział wyborów lewej strony.
+Kody: 0 w porządku, 1 sędziowie nie przeszli stron kontrolnych (próg 27 z 30 trafień, 1 alarm na 12 czystych), 2 zły argument.
 ```
 
 ## pnpm shots:compare

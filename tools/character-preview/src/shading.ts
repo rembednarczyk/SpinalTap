@@ -1,6 +1,7 @@
 /**
- * The shadings a character can be shown in, by the game's own start parameter `?shading=` (ADR-0142). The page
- * passes the chosen one to the engine and shades nothing itself: a new shading is one line here once the engine has it.
+ * The shadings a character can be shown in, by the game's own start parameter `?shading=` (ADR-0142). The page gets
+ * the chosen one in its address and shades nothing itself: once the engine has a new one, it is a line here and the
+ * option handed to the renderer in `page/main.ts`.
  */
 export const SHADINGS: Readonly<Record<string, string>> = {
   gra: "dzisiejsze cieniowanie gry (toon-shader)",
