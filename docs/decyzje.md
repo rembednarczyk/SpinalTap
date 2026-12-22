@@ -602,3 +602,8 @@ Dziś kod pomija ją celowo (`world-car.ts`, `run-over.ts`), bez uzasadnienia w 
 4. **Pierwsza osoba w locie:** spokojny, wypoziomowany obraz z jej oczu, bez koziołkowania.
 
 Projekt i uwagi recenzentów: `docs/plany/projekt-auta-potracaja-seki-22-12.md`.
+
+## Złoty hash przy poprawce G-1890 (22.12)
+- Pytanie: poprawka strażnika bez drogi do tropu (G-1890) zmienia złoty hash `packages/sim/test/reinforcement-sidestep.test.ts`; zgoda z 18.12 dotyczyła tylko ADR-ów.
+- Użytkownik: „Zgadzam się na złoty hash dla G-1890, kontynuuj”.
+- Zakres: tylko ten hash i tylko ta poprawka, ręcznie, po PRZYJĘTE weryfikatora, z regułą w commicie.
