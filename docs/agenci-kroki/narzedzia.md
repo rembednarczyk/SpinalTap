@@ -582,7 +582,8 @@ Wejście: sha commita scalenia (7-40 hex), po git fetch origin main. Pliki pakie
   Zmienne: VITEST_MAX_WORKERS (2), MAIN_CHECK_TIMEOUT (1200 s), MAIN_CHECK_LOG (pełny log; domyślnie plik
   tymczasowy). --dry-run: tylko komendy (worktree nietknięty).
 Wyjście: jedna linia: „zielone (<n> plików testów, …)”, „CZERWONE: <padające pliki testów>; log <plik>” albo
-  „pominięto, bez zmian w pakietach”.
+  „pominięto, bez zmian w pakietach”. Pliki, które padły tylko przez przekroczony czas testu albo SIGKILL, idą
+  jeszcze raz w jednym procesie: „zielone (…); przeciążenie, po powtórce zielone: <pliki>” albo CZERWONE.
 Kody: 0 zielone albo pominięte, 1 przygotowanie (fetch, worktree, install), 2 zły argument, 12 czerwone,
   13 przekroczony czas.
 ```

@@ -1,0 +1,116 @@
+{
+ "opis": "G-1933, G-1934: żaden stan ruchu pieszego nie przeżywa wsiadania do auta ani metra (packages/sim/test/vehicle-boarding-on-foot.test.ts)",
+ "testy": [
+  "packages/sim/test/vehicle-boarding-on-foot.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "wsiadanie do auta nie kończy ruchu pieszego",
+   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "tekst": "  endOnFoot(player);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "wsiadanie z drabiny bez puszczenia szczebli (zdarzenie LadderClimb)",
+   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "tekst": "  if (player.climb) letGo(ctx, player, player.climb.ladder);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje mantle",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  delete p.mantle;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje airPeak",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  delete p.airPeak;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje landing",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  delete p.landing;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje roll",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  delete p.roll;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje dodge",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  delete p.dodge;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje fall",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  delete p.fall;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje climb",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  delete p.climb;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje skok w buforze",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  if (p.jump) p.jump.buffer = 0;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "zostaje zryw",
+   "plik": "packages/sim/src/world/on-foot.ts",
+   "tekst": "  if (p.perks) p.perks.dash = 0;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "metro nie kończy ruchu pieszego",
+   "plik": "packages/sim/src/world/metro-ride.ts",
+   "tekst": "  endOnFoot(player);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "metro zostawia kucanie i celowanie",
+   "plik": "packages/sim/src/world/metro-ride.ts",
+   "tekst": "  atEase(player);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "wczytanie za kierownicą zostawia ruch pieszy",
+   "plik": "packages/sim/src/world/vehicle/saved-cars.ts",
+   "tekst": "    endOnFoot(player);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "za kierownicą zostaje kucanie",
+   "plik": "packages/sim/src/systems/player-control-system.ts",
+   "tekst": "        if (p.posture) updateCrouch(p.posture, false, false, ctx.dt);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "za kierownicą zostaje celowanie i garda",
+   "plik": "packages/sim/src/systems/player-control-system.ts",
+   "tekst": "        updateAimAndGuard(p, false, true, ctx.dt, scale);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "drabina łapie w drodze do drzwi auta",
+   "plik": "packages/sim/src/systems/ladder-system.ts",
+   "tekst": " || ctx.session.driving !== null;",
+   "zamiana": ";"
+  },
+  {
+   "nazwa": "bez drabin w świecie zejście się nie wykonuje",
+   "plik": "packages/sim/src/systems/ladder-system.ts",
+   "tekst": "    const { input } = ctx;\n    // Getting",
+   "zamiana": "    if (all.length === 0) return;\n    const { input } = ctx;\n    // Getting"
+  }
+ ]
+}
