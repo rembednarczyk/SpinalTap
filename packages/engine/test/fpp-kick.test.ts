@@ -165,6 +165,22 @@ describe("her kick in first person (ADR-0125 4b2a)", () => {
     expect(up - y(total - 0.15)).toBeCloseTo(0.225, 2);
   });
 
+  it("a kick begun off the ground stays the flying one as she lands, one begun on it the knee as she takes off", () => {
+    const straight = (): number => {
+      const kick = camera.meleeView.kick()!;
+      return Vector3.Dot(kick.thigh.along, kick.shin.along);
+    };
+    for (const [from, to, flying] of [[{ ...STANDING, air: 1 }, STANDING, true], [STANDING, { ...STANDING, air: 1 }, false]] as const) {
+      step();
+      camera.startSwing(2, WINDUP, RECOVERY, "kick");
+      step(from, 0.1);
+      step(to, WINDUP - 0.1);
+      if (flying) expect(straight()).toBeGreaterThan(0.93);
+      else expect(straight()).toBeLessThan(0.3);
+    }
+    step();
+  });
+
   it("the weapon the blow was thrown with going from her hands ends it in the figure; new clothes do not", () => {
     const { weapons } = FISTS;
     const armed = (active: AppearanceDescriptor["weapons"]["active"], melee: AppearanceDescriptor["weapons"]["melee"] = null): AppearanceDescriptor => ({ ...FISTS, weapons: { ...weapons, active, melee } });

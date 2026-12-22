@@ -736,6 +736,15 @@
    "testy": [
     "packages/engine/test/move-clips.test.ts"
    ]
+  },
+  {
+   "nazwa": "lądowanie zmienia nogę w FPP",
+   "plik": "packages/engine/src/camera/view-melee.ts",
+   "tekst": "this.swing.air ??= air;",
+   "zamiana": "this.swing.air = air;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
   }
  ]
 }
