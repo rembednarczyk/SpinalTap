@@ -6,13 +6,13 @@ import { type AbstractMesh, type Color3, type Mesh, type Scene, type ShaderMater
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import type { CharacterModels } from "../src/renderer/character-models";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
 import { childLookOf, variantOf, variantText } from "../src/renderer/model-variant";
 import { GAME_MODEL_FILES, disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
 import { type Rgba, decodePng } from "./png-rgba";
+import { restHeightRule, texelRule } from "./toon-rules";
 
 /**
  * No child shows the skin of its legs, and nobody on a one-piece's file the skin its holes bared
@@ -93,9 +93,6 @@ const bodySkinOf = (url: string): Rgba => {
   return skin;
 };
 
-/** The shader's rule for bare skin, read from it: how much redder than blue a texel is. */
-const bare = /leggingsBare < 0\.5 \|\| texel\.r > texel\.b \+ ([\d.]+)/.exec(TOON_FRAGMENT);
-
 /** The hips' bone of every file stands at 0.90 to 1.00 m at rest, the ankles at 0.1 to 0.15. */
 const HIPS = 0.93;
 const SHOE = 0.12;
@@ -105,37 +102,54 @@ const WEIGHTS = [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 
 /**
  * Bare skin the character shows between the shoes and the hips: samples of the skin's triangles
  * that are opaque, the colour of skin and under no leggings, of all its samples there; and the
- * samples of blue stockings painted on the skin that no leggings hide.
+ * samples of blue stockings painted on the skin that no leggings hide. `high`: the samples of the
+ * whole skin over the leggings' top that the cloth covers all the same (the arms, the chest).
+ * What a sample looks like is what the toon shader's own source makes of it (`toon-rules.ts`), on
+ * the uniforms of the mesh's material.
  */
-const bareLegs = ({ url, meshes }: { url: string; meshes: Mesh[] }): { bare: number; samples: number; stockings: number } => {
+const bareLegs = ({ url, meshes }: { url: string; meshes: Mesh[] }): { bare: number; samples: number; stockings: number; high: number } => {
   let n = 0;
+  let high = 0;
   let stockings = 0;
   let samples = 0;
   for (const m of meshes) {
     if (toonSourceOf(m)?.source.part !== "skin" || !/body/i.test(m.name)) continue;
     const skin = bodySkinOf(url);
     const [pos, uv, idx] = [m.getVerticesData(VertexBuffer.PositionKind)!, m.getVerticesData(VertexBuffer.UVKind)!, m.getIndices()!];
-    const { _floats: f } = uniformsOf(m);
+    const { _floats: f, _colors3: c } = uniformsOf(m);
     const legs = definesOf(m).includes("LEGGINGS");
-    const redder = Number(bare![1]);
+    const rest = legs ? restHeightRule(definesOf(m)) : () => 0;
+    const paint = texelRule(definesOf(m));
+    const cloth = legs ? [c.leggings!.r, c.leggings!.g, c.leggings!.b] : [];
+    const top = legs ? f.leggingsTop! : Infinity;
+    const { uniforms } = (m.material as ShaderMaterial).options;
+    if (legs) expect(uniforms).toEqual(expect.arrayContaining(["leggings", "leggingsTop", "leggingsBare"]));
     for (let t = 0; t + 2 < idx.length; t += 3) {
       const [i, j, k] = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
       for (const [wi, wj, wk] of WEIGHTS) {
         const y = pos[i * 3 + 1]! * wi + pos[j * 3 + 1]! * wj + pos[k * 3 + 1]! * wk;
-        if (y < SHOE || y > HIPS) continue;
+        const inLegs = y >= SHOE && y <= HIPS;
+        if (!inLegs && y < top) continue;
         const u = uv[i * 2]! * wi + uv[j * 2]! * wj + uv[k * 2]! * wk;
         const v = uv[i * 2 + 1]! * wi + uv[j * 2 + 1]! * wj + uv[k * 2 + 1]! * wk;
         const texel = (Math.min(skin.height - 1, Math.floor(v * skin.height)) * skin.width + Math.min(skin.width - 1, Math.floor(u * skin.width))) * 4;
-        const [r, b, a] = [skin.data[texel]! / 255, skin.data[texel + 2]! / 255, skin.data[texel + 3]! / 255];
-        samples++;
-        if (a < 0.5) continue;
-        const covered = legs && y < f.leggingsTop! && (f.leggingsBare! < 0.5 || r > b + redder);
+        const texels = [0, 1, 2, 3].map((o) => skin.data[texel + o]! / 255);
+        const [r, , b] = texels as [number, number, number, number];
+        if (inLegs) samples++;
+        // The colour before the light, on a white base: the texel's own, or the cloth's over it.
+        const x = pos[i * 3]! * wi + pos[j * 3]! * wj + pos[k * 3]! * wk;
+        const z = pos[i * 3 + 2]! * wi + pos[j * 3 + 2]! * wj + pos[k * 3 + 2]! * wk;
+        const shown = paint({ baseSampler: texels, vUV: [u, v], baseColor: [1, 1, 1], ...(legs ? { vRestHeight: rest([x, y, z]), leggings: cloth, leggingsTop: f.leggingsTop!, leggingsBare: f.leggingsBare! } : {}) });
+        if (!shown) continue;
+        const covered = shown.every((s, o) => s === cloth[o]);
+        if (covered && y > top) high++;
+        if (!inLegs) continue;
         if (!covered && r > b + 0.08) n++;
         if (!covered && b > r + 0.1) stockings++;
       }
     }
   }
-  return { bare: n, samples, stockings };
+  return { bare: n, samples, stockings, high };
 };
 
 /** The lowest point of a skin mesh further out than its legs: the arms of the T-pose. */
@@ -170,6 +184,7 @@ describe("the cloth on the legs (ADR-0132 E0)", () => {
       const seen = bareLegs(child);
       expect(seen.samples).toBeGreaterThan(1000);
       expect(seen.bare).toBe(0);
+      expect(seen.high).toBe(0);
       expectDarkLeggings(child.meshes, url);
       expect(child.meshes.filter((m) => definesOf(m).includes("LEGGINGS")).every((m) => uniformsOf(m)._floats.leggingsBare === 0)).toBe(true);
     }
@@ -186,6 +201,7 @@ describe("the cloth on the legs (ADR-0132 E0)", () => {
       const seen = bareLegs(child);
       expect(seen.samples, `child ${i}`).toBeGreaterThan(1000);
       expect(seen.bare, `child ${i}`).toBe(0);
+      expect(seen.high, `child ${i}`).toBe(0);
       expectDarkLeggings(child.meshes, `child ${i}`);
     }
   });
@@ -220,6 +236,7 @@ describe("the one-piece of mori.vrm (ADR-0132 E0)", () => {
       const seen = bareLegs(woman);
       expect(seen.samples, `${i}`).toBeGreaterThan(1000);
       expect(seen.bare, `${i}`).toBe(0);
+      expect(seen.high, `${i}`).toBe(0);
       expectDarkLeggings(woman.meshes, `${i}`);
       // The stockings painted on the skin stay: only bare skin takes the cloth.
       expect(seen.stockings, `${i}`).toBeGreaterThan(1000);
@@ -227,11 +244,24 @@ describe("the one-piece of mori.vrm (ADR-0132 E0)", () => {
   });
 
   it("is lined where the file cuts it, up to the edge the other cut-outs have, and painted before the tint", () => {
-    const lined = /#ifdef LINING\n(?:\s*\/\/.*\n)*\s*if \(texel\.a < ([\d.]+)\) texel = vec4\(lining, 1\.0\);\n#endif/.exec(TOON_FRAGMENT);
-    expect(lined).not.toBeNull();
-    expect(0.499 < Number(lined![1])).toBe(true);
-    expect(0.5 < Number(lined![1])).toBe(false);
-    expect(TOON_FRAGMENT.indexOf("vec4(lining, 1.0)")).toBeLessThan(TOON_FRAGMENT.indexOf("#ifdef TINT"));
-    expect(TOON_FRAGMENT.indexOf("albedo = leggings")).toBeGreaterThan(TOON_FRAGMENT.indexOf("albedo *= texel.rgb"));
+    const lining = [0.1, 0.2, 0.4];
+    const at = (alpha: number, defines: readonly string[], baseColor: readonly number[]) => texelRule(["LINING", ...defines])({ baseSampler: [0.8, 0.6, 0.5, alpha], vUV: [0, 0], baseColor, lining });
+    const white = [1, 1, 1];
+    expect([at(0, [], white), at(0.499, [], white), at(0.5, [], white), at(1, [], white)]).toEqual([lining, lining, [0.8, 0.6, 0.5], [0.8, 0.6, 0.5]]);
+    // A recoloured dress: the lining shades the tint as the cloth does, not a hole of its old colour.
+    const luma = (c: readonly number[]) => 0.3 + 0.85 * (0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!);
+    expect(at(0.499, ["TINT"], [1, 0, 0])![0]).toBeCloseTo(luma(lining), 6);
+    expect(at(0.5, ["TINT"], [1, 0, 0])![0]).toBeCloseTo(luma([0.8, 0.6, 0.5]), 6);
+  });
+
+  it("wears its leggings up to a height of the rest pose, over all the skin or only the bare", () => {
+    expect(restHeightRule(["LEGGINGS"])([0.3, 0.7, 0.2])).toBe(0.7);
+    const cloth = [0.1, 0.1, 0.2];
+    const at = (texel: readonly number[], height: number, bare: number) => texelRule(["LEGGINGS"])({ baseSampler: texel, vUV: [0, 0], baseColor: [1, 1, 1], vRestHeight: height, leggings: cloth, leggingsTop: 1, leggingsBare: bare });
+    const [skin, stocking] = [[0.9, 0.7, 0.6, 1], [0.2, 0.2, 0.4, 1]];
+    expect([at(skin, 0.99, 0), at(skin, 1.01, 0), at(stocking, 0.99, 0)]).toEqual([cloth, skin.slice(0, 3), cloth]);
+    expect([at(skin, 0.99, 1), at(skin, 1.01, 1), at(stocking, 0.99, 1)]).toEqual([cloth, skin.slice(0, 3), stocking.slice(0, 3)]);
+    // The painted skin's shadows are only a little redder than blue; the stockings' lights no more than a grey is.
+    expect([at([0.56, 0.5, 0.5, 1], 0.5, 1), at([0.54, 0.5, 0.5, 1], 0.5, 1)]).toEqual([cloth, [0.54, 0.5, 0.5]]);
   });
 });
