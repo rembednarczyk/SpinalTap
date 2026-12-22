@@ -5783,6 +5783,156 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-1904 Cotygodniowe odświeżenie mapy od 14.11 nie otworzyło żadnego PR-a i nikt tego nie widzi
+- Ważność: S3 · Zasięg: workflow map-refresh; 4 gałęzie map-refresh/* na origin bez PR-ów
+- Opis: Repozytorium nie pozwala GitHub Actions otwierać PR-ów (5 przebiegów), jeden przekroczył godzinę, ostatni padł na G-1905. Żaden skrypt orkiestracji nie czyta wyniku. Poprawka: przełącznik w ustawieniach (użytkownik) i wynik ostatniego przebiegu w pnpm status. Źródło: audyt kodu 22.12 (N1, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools, .github
+
+### G-1906 map:refresh nie piecze terenu ani mapy, a tablice pieczenia są poza jego commitem
+- Ważność: S3 · Zasięg: każde odświeżenie zmieniające teren pod mostem; padło 21.12 w osm:props
+- Opis: steps.ts ma tylko osm-build i osm-props; WATCHED_DIRS i paths nie obejmują tablic, które zna merge-main.sh. Poprawka: jedna lista kroków i tablic z map-przelicz. Źródło: audyt kodu 22.12 (N2, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1907 Zerwane pobieranie OSM zostawia mieszankę starych i nowych dzielnic, a raport pisze „dane z repo”
+- Ważność: S3 · Zasięg: osm:fetch i map-refresh; widać na gałęzi map-refresh/2026-12-14
+- Opis: fetch.ts:114 i 234 zapisuje dzielnica po dzielnicy. Poprawka: katalog tymczasowy i podmiana po całym pobraniu. Źródło: audyt kodu 22.12 (N3, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1908 merge:main pisze „scalona” i kończy kodem 0, choć git odmówił scalenia
+- Ważność: S3 · Zasięg: nieśledzony plik, który main dodaje; z --push wypycha gałąź bez main (sonda)
+- Opis: merge-main.sh:60: błąd gita idzie do /dev/null, a pusta lista konfliktów przechodzi dalej. Poprawka: pusta lista po nieudanym scaleniu kończy błędem. Razem z G-1911. Źródło: audyt kodu 22.12 (N4, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1912 grid:verify daje „bez nowych”, gdy skan albo scan:diff padł
+- Ważność: S3 · Zasięg: weryfikacja nowej siatki mapy; literówka w polu baza wystarczy
+- Opis: verify.ts scan() nie sprawdza kodów wyjścia, przyjmuje stary raport i pomija klucze, które urosły (evaluate.ts:50). Źródło: audyt kodu 22.12 (N5, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/grid-verify
+
+### G-1913 merge-pr usuwa worktree i gałąź PR-a bez sprawdzenia niewypchniętych zmian
+- Ważność: S3 · Zasięg: scalenie PR-a, gdy autor ma lokalny commit albo otwarte pliki
+- Opis: merge-pr.sh:159: kontrola zawierania w scalonym head działa tylko dla worktree na innej gałęzi. Poprawka: ta sama kontrola dla każdej gałęzi, przy niezgodności ostrzeżenie i pozostawienie. Źródło: audyt kodu 22.12 (N6, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1914 apk-fetch kasuje cudze podkatalogi, gdy dostanie wspólny katalog
+- Ważność: S3 · Zasięg: podanie scratchpada zamiast <scratchpad>/apk-dl; dziś wołany bezpiecznie
+- Opis: apk-fetch.sh:34 usuwa wszystkie starsze podkatalogi bez sprawdzenia nazwy. Poprawka: tylko katalogi o nazwie ze skrótu sha. Źródło: audyt kodu 22.12 (N7, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1915 Ponowione merge:main po padniętym kroku pomija przeliczenie, hashe i skan
+- Ważność: S3 · Zasięg: drugie uruchomienie po czerwonym skanie albo hashes:check; łapie dopiero CI
+- Opis: merge-main.sh:54 kończy „ma już origin/main”, kod 0. Poprawka: commit dopiero po kontrolach albo znacznik nieukończonego scalenia. Źródło: audyt kodu 22.12 (N8, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1916 osm:fetch nie ponawia zerwanego połączenia
+- Ważność: S4 · Zasięg: pobieranie map; 21.12 przepadło 1605 s
+- Opis: fetch.ts:44 get() ponawia tylko odpowiedzi HTTP. Źródło: audyt kodu 22.12 (N9, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1917 osm:fetch zapamiętuje odpowiedź 200 z błędem usługi w treści
+- Ważność: S4 · Zasięg: do czasu --refresh
+- Opis: fetch.ts:59 zapisuje do pamięci i manifestu przed odczytem. Źródło: audyt kodu 22.12 (N10, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1918 Przerwane rozpakowanie danych GUGiK zostaje przyjęte jako pełne
+- Ważność: S4 · Zasięg: gugik:fetch; --refresh zostawia lokalnie budynki usunięte w źródle
+- Opis: gugik/src/fetch.ts:62. Poprawka: rozpakować obok i zamienić katalog. Źródło: audyt kodu 22.12 (N11, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/gugik
+
+### G-1919 ci-wait i merge-pr mogą uznać CI za zielone, zanim powstaną zadania zależne
+- Ważność: S4 · Zasięg: chwila po „What changed”; prawdopodobne, nie widziane
+- Opis: Zielone znaczy: wszystkie istniejące sprawdzenia zakończone. Poprawka: wymagać znanych nazw zadań. Źródło: audyt kodu 22.12 (N12, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1920 main-check: zielone przy 0 testów, pominięcie przy samych usunięciach, brak blokady wspólnego worktree
+- Ważność: S4 · Zasięg: kontrola main po scaleniu
+- Opis: main-check.sh:67–124. Poprawka: flock, 0 testów i usunięcia opisane wprost. Źródło: audyt kodu 22.12 (N13, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1921 handoff po błędzie przeliczenia mapy wypycha przy ponowieniu mapę nieprzeliczoną
+- Ważność: S4 · Zasięg: PR-y z mapą; też konflikt „zmieniony i usunięty” bez komunikatu
+- Opis: handoff.sh:141 i 124. Poprawka: znacznik nieprzeliczonej mapy. Źródło: audyt kodu 22.12 (N14, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1922 Tablica: confirm zapisuje wszystkie partie jako wysłane już po pierwszej
+- Ważność: S4 · Zasięg: aktualizacja tablicy w kilku partiach; błąd status.sh lub gh daje pustą paczkę PR-ów
+- Opis: refresh-board.py:257 i 159. Źródło: audyt kodu 22.12 (N15, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1923 night.sh ucina plik stanu, gdy brakuje znacznika końca trybu nocnego
+- Ważność: S4 · Zasięg: ręczna edycja pliku stanu
+- Opis: night.sh:46. Poprawka: ciąć tylko przy obu znacznikach. Źródło: audyt kodu 22.12 (N16, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1924 test:related pomija pliki nieśledzone i przyjmuje literówkę w ścieżce jako sukces
+- Ważność: S4 · Zasięg: pnpm gates przed commitem
+- Opis: related.ts:47: brak testu daje kod 0, --max bez liczby daje NaN. Źródło: audyt kodu 22.12 (N17, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/test-related
+
+### G-1925 ci-scope nie uruchamia testów po zmianie samych skryptów, które te testy czytają
+- Ważność: S4 · Zasięg: e2e.sh, merge-main.sh, bake-fixpoint.sh, .claude/settings.json; regresja wychodzi na main
+- Opis: scope.ts:67. Poprawka: wpisy w READ_BY. Źródło: audyt kodu 22.12 (N18, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/ci-scope
+
+### G-1926 ci.yml gubi kod wyjścia przy podziale testów, a pusta lista przechodzi
+- Ważność: S4 · Zasięg: podział testów na zadania
+- Opis: ci.yml:240: mapfile z podstawieniem procesu i --passWithNoTests; test-time compare kończy 0 bez artefaktów. Źródło: audyt kodu 22.12 (N19, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools, .github
+
+### G-1927 hashes:check uznaje plik z samymi pominiętymi testami za zgodny
+- Ważność: S4 · Zasięg: złote hashe
+- Opis: hashes/src/check.ts:129. Poprawka: co najmniej jeden zaliczony test na plik. Źródło: audyt kodu 22.12 (N20, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/hashes
+
+### G-1928 Skan kafli po padnięciu łączy klucze ze starym raportem, a log merge:main ma wspólną nazwę w /tmp
+- Ważność: S4 · Zasięg: scan-tiles --changed i równoległe scalenia
+- Opis: scan-tiles-cli.ts:88, merge-main.sh:99. Źródło: audyt kodu 22.12 (N21, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+
+### G-1929 rej.py zapisuje rejestr wprost, bez blokady
+- Ważność: S4 · Zasięg: przerwanie ucina plik, dwa procesy gubią wpis
+- Opis: rej.py:58. Poprawka: plik tymczasowy z podmianą i flock. Źródło: audyt kodu 22.12 (N22, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/rejestry
+
+### G-1930 Budżet npr-perf przechodzi przy pustej klatce
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts; prawdopodobne
+- Opis: Budżet ma tylko górne progi. Poprawka: warunek drawCalls > 0. Źródło: audyt kodu 22.12 (N23, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1931 Test poprawki G-049 (reklama nad niższym budynkiem) niczego nie sprawdza
+- Ważność: S4 · Zasięg: building-parts-plan.test.ts:62; przechodzi także po cofnięciu poprawki (mutacja)
+- Opis: Dla use historic nie powstaje żadna reklama, więc asercja w pętli się nie wykonuje. Źródło: audyt kodu 22.12 (N24, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1932 Test neonów i hologramów w signage.test zawsze przechodzi
+- Ważność: S4 · Zasięg: signage.test.ts:80; też asercja sekundy ≥ 0 w tools/czekaj/test/e2e.test.ts:28
+- Opis: Porównuje z hologramami miasta, których jest zero. Źródło: audyt kodu 22.12 (N25, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine, tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
