@@ -1,6 +1,6 @@
 {
   "opis": "ADR-0132 E0, G-493, G-2005 i G-2006: krawędź wycięcia w obie strony, przebiegi z dziurami, głębia postaci, ciała dzieci; nogi dzieci, podszewka mori.vrm, cięcie fartucha i kamizelki, krawaty tła",
-  "testy": ["packages/engine/test/toon-cut-out.test.ts", "packages/engine/test/model-still-body.test.ts", "packages/engine/test/model-depth-write.test.ts", "packages/engine/test/model-coverings.test.ts", "packages/engine/test/model-variants.test.ts"],
+  "testy": ["packages/engine/test/toon-cut-out.test.ts", "packages/engine/test/model-still-body.test.ts", "packages/engine/test/model-depth-write.test.ts", "packages/engine/test/model-coverings.test.ts", "packages/engine/test/model-variants.test.ts", "packages/engine/test/vest-plate-model.test.ts"],
   "mutacje": [
     { "nazwa": "toon: krawędź 0,25", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < 0.5) discard;", "zamiana": "if (texel.a < 0.25) discard;", "oczekiwanie": "pada" },
     { "nazwa": "toon: krawędź 1,5", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < 0.5) discard;", "zamiana": "if (texel.a < 1.5) discard;", "oczekiwanie": "pada" },
@@ -33,6 +33,8 @@
     { "nazwa": "kamizelka: szerokość ×3", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "halfWidth: 0.09, front: false", "zamiana": "halfWidth: 0.27, front: false", "oczekiwanie": "pada" },
     { "nazwa": "fartuch także na plecach", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "if (cut.front) pieces", "zamiana": "if (false) pieces", "oczekiwanie": "pada" },
     { "nazwa": "krawat tła w kolorze pliku", "plik": "packages/engine/src/renderer/model-variant.ts", "tekst": "necktie: top ?? NAVY_TIE", "zamiana": "necktie: null", "oczekiwanie": "pada" },
-    { "nazwa": "muszka kobiet w kolorze stroju", "plik": "packages/engine/src/renderer/model-dress.ts", "tekst": "(source.family?.startsWith(\"M\") ? v.necktie : null)", "zamiana": "v.necktie", "oczekiwanie": "pada" }
+    { "nazwa": "muszka kobiet w kolorze stroju", "plik": "packages/engine/src/renderer/model-dress.ts", "tekst": "(source.family?.startsWith(\"M\") ? v.necktie : null)", "zamiana": "v.necktie", "oczekiwanie": "pada" },
+    { "nazwa": "szelki: próg w górę 0.2", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "const OVER = 0.4;", "zamiana": "const OVER = 0.2;", "oczekiwanie": "pada" },
+    { "nazwa": "szelki: próg w górę 1.2", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "const OVER = 0.4;", "zamiana": "const OVER = 1.2;", "oczekiwanie": "pada" }
   ]
 }

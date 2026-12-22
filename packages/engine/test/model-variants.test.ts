@@ -188,6 +188,14 @@ describe("variants on the game's models (ADR-0076 stage 2)", () => {
       expect(Math.max(...bib) - Math.min(...bib), `${key}: the bib is one straight edge`).toBeLessThan(0.012);
       const rows = [...side].sort(([a], [b]) => a - b).map(([, x]) => x);
       expect(rows.length, key).toBeGreaterThan(35);
+      // The apron on the front half alone, the vest round the body.
+      const cloth = (meshesOf(views, i + 2).find((m) => toonSourceOf(m)?.source.part === "torso") as Mesh).getVerticesData(VertexBuffer.PositionKind)!;
+      const depths = (data: ArrayLike<number>) => Array.from({ length: data.length / 3 }, (_, k) => data[k * 3 + 2]!);
+      const centre = depths(cloth).reduce((a, z) => a + z, 0) / (cloth.length / 3);
+      const [near, far] = [Math.min(...depths(pos)) - centre, Math.max(...depths(pos)) - centre];
+      const behind = Math.min(Math.abs(near), Math.abs(far));
+      if (id === "apron") expect(behind, key).toBeLessThan(0.03);
+      else expect(behind, key).toBeGreaterThan(0.05);
       // Inside the arms at its sides, and no wider than the body where a skirt flares.
       expect(Math.max(...rows), key).toBeGreaterThan(0.14);
       expect(Math.max(...rows), key).toBeLessThan(0.185);
