@@ -3,7 +3,7 @@ import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
 import { ToonEnvironment } from "./toon-environment";
-import { createToonMaterial } from "./toon-material-factory";
+import { type Leggings, createToonMaterial } from "./toon-material-factory";
 import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonWetGround } from "./toon-wet-ground";
@@ -23,6 +23,10 @@ export interface ImportedMaterialOptions {
    * so a dark or patterned cloth reads as the tint too. Needs a texture.
    */
   readonly tint?: boolean;
+  /** Opaque cloth of this colour in the texture's cut-out part instead of holes; needs a texture, wins over alphaTest. */
+  readonly lining?: string | null;
+  /** Opaque cloth on the skin below a height of the rest pose; needs a texture. */
+  readonly leggings?: Leggings | null;
 }
 
 /** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
@@ -88,12 +92,14 @@ export class ToonMaterials {
    */
   forImported(base: string, texture: Texture | null, preset: PresetName = "importedCharacter", options: ImportedMaterialOptions = {}): ShaderMaterial {
     const blend = options.alphaBlend === true && texture !== null;
-    const cut = !blend && options.alphaTest === true && texture !== null;
+    const lining = texture !== null ? (options.lining ?? null) : null;
+    const leggings = texture !== null ? (options.leggings ?? null) : null;
+    const cut = !blend && !lining && options.alphaTest === true && texture !== null;
     const tint = options.tint === true && texture !== null;
-    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}`;
+    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}`;
     return this.cached(key, () => {
       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
-      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, env: this.env.bindingFor(key) });
+      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key) });
       if (options.doubleSided) m.backFaceCulling = false;
       if (options.layer) {
         // Polygon offset, so the nearer layer wins the depth test whatever the draw order.

@@ -1,6 +1,6 @@
 {
-  "opis": "ADR-0132 E0, G-493, G-2005 i G-2006: krawędź wycięcia w obie strony, przebiegi z dziurami, głębia postaci, ciała dzieci",
-  "testy": ["packages/engine/test/toon-cut-out.test.ts", "packages/engine/test/model-still-body.test.ts", "packages/engine/test/model-depth-write.test.ts"],
+  "opis": "ADR-0132 E0, G-493, G-2005 i G-2006: krawędź wycięcia w obie strony, przebiegi z dziurami, głębia postaci, ciała dzieci; nogi dzieci, podszewka mori.vrm, cięcie fartucha i kamizelki, krawaty tła",
+  "testy": ["packages/engine/test/toon-cut-out.test.ts", "packages/engine/test/model-still-body.test.ts", "packages/engine/test/model-depth-write.test.ts", "packages/engine/test/model-coverings.test.ts", "packages/engine/test/model-variants.test.ts"],
   "mutacje": [
     { "nazwa": "toon: krawędź 0,25", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < 0.5) discard;", "zamiana": "if (texel.a < 0.25) discard;", "oczekiwanie": "pada" },
     { "nazwa": "toon: krawędź 1,5", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < 0.5) discard;", "zamiana": "if (texel.a < 1.5) discard;", "oczekiwanie": "pada" },
@@ -13,6 +13,26 @@
     { "nazwa": "dziecko z puli ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": " || choice.pool === \"child\";", "zamiana": ";", "oczekiwanie": "pada" },
     { "nazwa": "dziecko z obsady ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": "spec.child === true || ", "zamiana": "", "oczekiwanie": "pada" },
     { "nazwa": "Seki ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": " || choice.fallback === \"heroine\"", "zamiana": "", "oczekiwanie": "pada" },
-    { "nazwa": "nieruchome także włosy i spódnica", "plik": "packages/engine/src/renderer/spring-bones.ts", "tekst": "if (options.stillBody && BODY_CHAIN.test(node.name)) continue;", "zamiana": "if (options.stillBody) continue;", "oczekiwanie": "pada" }
+    { "nazwa": "nieruchome także włosy i spódnica", "plik": "packages/engine/src/renderer/spring-bones.ts", "tekst": "if (options.stillBody && BODY_CHAIN.test(node.name)) continue;", "zamiana": "if (options.stillBody) continue;", "oczekiwanie": "pada" },
+    { "nazwa": "dziecko bez legginsów", "plik": "packages/engine/src/renderer/character-models.ts", "tekst": "(isChild(spec, choice) ? childLookOf(look) : look)", "zamiana": "look", "oczekiwanie": "pada" },
+    { "nazwa": "legginsy: talia ×0,5", "plik": "packages/engine/src/renderer/model-coverings.ts", "tekst": "const WAIST_OF_HIPS = 1.08;", "zamiana": "const WAIST_OF_HIPS = 0.54;", "oczekiwanie": "pada" },
+    { "nazwa": "legginsy: talia pod biodrem", "plik": "packages/engine/src/renderer/model-coverings.ts", "tekst": "const WAIST_OF_HIPS = 1.08;", "zamiana": "const WAIST_OF_HIPS = 0.98;", "oczekiwanie": "pada" },
+    { "nazwa": "legginsy: talia ×1,4", "plik": "packages/engine/src/renderer/model-coverings.ts", "tekst": "const WAIST_OF_HIPS = 1.08;", "zamiana": "const WAIST_OF_HIPS = 1.4;", "oczekiwanie": "pada" },
+    { "nazwa": "legginsy: jasność ×0,5", "plik": "packages/engine/src/renderer/model-variant.ts", "tekst": "const LEGGINGS_MAX = 0x34;", "zamiana": "const LEGGINGS_MAX = 0x1a;", "oczekiwanie": "pada" },
+    { "nazwa": "legginsy: jasność ×3", "plik": "packages/engine/src/renderer/model-variant.ts", "tekst": "const LEGGINGS_MAX = 0x34;", "zamiana": "const LEGGINGS_MAX = 0x9c;", "oczekiwanie": "pada" },
+    { "nazwa": "mori: skóra pod sukienką odkryta", "plik": "packages/engine/src/renderer/model-library.ts", "tekst": "lining && own.part === \"skin\"", "zamiana": "lining && own.part === \"brow\"", "oczekiwanie": "pada" },
+    { "nazwa": "mori: tkanina także na pończochach", "plik": "packages/engine/src/renderer/model-library.ts", "tekst": "leggingsOn(mesh, lining, true)", "zamiana": "leggingsOn(mesh, lining, false)", "oczekiwanie": "pada" },
+    { "nazwa": "mori: sukienka znów z dziurami", "plik": "packages/engine/src/renderer/model-library.ts", "tekst": "? ONE_PIECE_LINING : null", "zamiana": "? null : null", "oczekiwanie": "pada" },
+    { "nazwa": "mori: próg skóry w górę", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "texel.r > texel.b + 0.05", "zamiana": "texel.r > texel.b + 0.15", "oczekiwanie": "pada" },
+    { "nazwa": "mori: próg skóry w dół", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "texel.r > texel.b + 0.05", "zamiana": "texel.r > texel.b + -0.4", "oczekiwanie": "pada" },
+    { "nazwa": "podszewka: krawędź 0,25", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < 0.5) texel", "zamiana": "if (texel.a < 0.25) texel", "oczekiwanie": "pada" },
+    { "nazwa": "podszewka: krawędź 1,5", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < 0.5) texel", "zamiana": "if (texel.a < 1.5) texel", "oczekiwanie": "pada" },
+    { "nazwa": "fartuch: szerokość ×0,5", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "halfWidth: 0.09, front: true", "zamiana": "halfWidth: 0.045, front: true", "oczekiwanie": "pada" },
+    { "nazwa": "fartuch: szerokość ×3", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "halfWidth: 0.09, front: true", "zamiana": "halfWidth: 0.27, front: true", "oczekiwanie": "pada" },
+    { "nazwa": "kamizelka: szerokość ×0,5", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "halfWidth: 0.09, front: false", "zamiana": "halfWidth: 0.045, front: false", "oczekiwanie": "pada" },
+    { "nazwa": "kamizelka: szerokość ×3", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "halfWidth: 0.09, front: false", "zamiana": "halfWidth: 0.27, front: false", "oczekiwanie": "pada" },
+    { "nazwa": "fartuch także na plecach", "plik": "packages/engine/src/renderer/model-apron.ts", "tekst": "if (cut.front) pieces", "zamiana": "if (false) pieces", "oczekiwanie": "pada" },
+    { "nazwa": "krawat tła w kolorze pliku", "plik": "packages/engine/src/renderer/model-variant.ts", "tekst": "necktie: top ?? NAVY_TIE", "zamiana": "necktie: null", "oczekiwanie": "pada" },
+    { "nazwa": "muszka kobiet w kolorze stroju", "plik": "packages/engine/src/renderer/model-dress.ts", "tekst": "(source.family?.startsWith(\"M\") ? v.necktie : null)", "zamiana": "v.necktie", "oczekiwanie": "pada" }
   ]
 }

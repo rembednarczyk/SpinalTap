@@ -1,7 +1,7 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { EntityId } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, type Mesh, Scene, Vector3, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, type Mesh, type ShaderMaterial, Scene, Vector3, VertexBuffer } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -156,6 +156,70 @@ describe("variants on the game's models (ADR-0076 stage 2)", () => {
       // From about the chest to the crotch of a 1.5-1.8 m figure.
       expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(0.35);
       expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(0.6);
+    }
+  });
+
+  it("cut the apron and the vest along straight edges, not by whole triangles (ADR-0132 E0)", { timeout: 60_000 }, async () => {
+    serveModels();
+    const scene = new Scene(new NullEngine());
+    const views = viewsOn(scene);
+    views.setCharacterModels(GAME);
+    const who = [["akane", "apron"], ["mori", "apron"], ["barman", "apron"], ["tomo", "vest"]] as const;
+    who.forEach(([key], i) => views.spawn(i + 2, { kind: "npc", preset: "civilian", umbrella: false, cast: key }, STAND));
+    await settled(views);
+    for (const [i, [key, id]] of who.entries()) {
+      const shell = scene.getMeshByName(`e${i + 2}-v-${id}`) as Mesh;
+      const pos = shell.getVerticesData(VertexBuffer.PositionKind)!;
+      const idx = shell.getIndices()!;
+      // The highest and the widest point of the shell in strips a centimetre wide, along its triangles' edges.
+      const top = new Map<number, number>();
+      const side = new Map<number, number>();
+      const most = (m: Map<number, number>, k: number, v: number) => m.set(k, Math.max(m.get(k) ?? -Infinity, v));
+      // Every triangle is there twice, once a side: one of the two is enough.
+      for (let t = 0; t + 5 < idx.length; t += 6)
+        for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const)
+          for (let s = 0; s < 1; s += 0.1) {
+            const at = (k: number) => pos[idx[t + a]! * 3 + k]! * (1 - s) + pos[idx[t + b]! * 3 + k]! * s;
+            most(top, Math.round(at(0) * 100), at(1));
+            most(side, Math.round(at(1) * 100), at(0));
+          }
+      const bib = [...top].filter(([x]) => Math.abs(x) <= 7).map(([, y]) => y);
+      expect(bib.length, key).toBe(15);
+      expect(Math.max(...bib) - Math.min(...bib), `${key}: the bib is one straight edge`).toBeLessThan(0.012);
+      const rows = [...side].sort(([a], [b]) => a - b).map(([, x]) => x);
+      expect(rows.length, key).toBeGreaterThan(35);
+      // Inside the arms at its sides, and no wider than the body where a skirt flares.
+      expect(Math.max(...rows), key).toBeGreaterThan(0.14);
+      expect(Math.max(...rows), key).toBeLessThan(0.185);
+      const steps = rows.slice(1).map((x, k) => Math.abs(x - rows[k]!));
+      // Under the armpits: above them the vest is cut across the root of the sleeve.
+      expect(Math.max(...steps.slice(1, -9)), `${key}: no teeth down the side`).toBeLessThan(0.016);
+    }
+  });
+
+  it("give a man of the background a tie in the colour of his outfit, and leave a woman's bow and a tie named in the manifest (ADR-0132 E0)", { timeout: 60_000 }, async () => {
+    for (let id = 1; id <= 16; id++) {
+      const look = variantOf(id);
+      expect(look.tie, `${id}`).toBeNull();
+      expect(look.necktie, `${id}`).toBe(look.top ?? "#4a4e6a");
+      expect(variantOf(id).necktie, `${id}`).toBe(look.necktie);
+    }
+    expect(OWN_LOOK.necktie).toBeNull();
+    expect(variantOf(3, { hair: "#111111" }).necktie).toBe(variantOf(3).necktie);
+    expect(variantOf(3, { tie: null }).necktie).toBeNull();
+    serveModels();
+    const scene = new Scene(new NullEngine());
+    const views = viewsOn(scene);
+    for (const [url, dyed] of [["ganger.vrm", true], ["kaito.vrm", true], ["civilian.vrm", false]] as const) {
+      views.setCharacterModels({ pools: { civilian: [{ url }] } });
+      for (const look of [1, 2, 3, 4]) views.spawn(look, { kind: "npc", preset: "civilian", umbrella: false, look: look * 7 }, STAND);
+      await settled(views);
+      for (const look of [1, 2, 3, 4]) {
+        const ties = meshesOf(views, look).filter((m) => toonSourceOf(m)?.source.part === "tie");
+        expect(ties.length, url).toBeGreaterThan(0);
+        for (const m of ties) expect((m.material as ShaderMaterial).options.defines.includes("TINT"), `${url} ${look}`).toBe(dyed);
+        views.despawn(look, false);
+      }
     }
   });
 

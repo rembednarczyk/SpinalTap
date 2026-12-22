@@ -2,12 +2,12 @@ import type { AbstractMesh, Scene } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./characters";
 import type { Loadouts } from "./loadout";
-import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
+import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
 import { type Donors, type WornVariant, dressVariant, lends } from "./model-dress";
 import type { CharacterModelManifest, CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
 import { type ModelFilesNow, ModelMemory } from "./model-memory";
 import { HumanoidRetarget } from "./model-rig";
-import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, variantOf } from "./model-variant";
+import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
 import { SpringBones, humanoidColliders } from "./spring-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
@@ -254,12 +254,13 @@ export class CharacterModels {
    * a background one's from its look within the file's budget, the file's own for the rest.
    */
   private wearing(spec: CharacterModelSpec, choice: ModelChoice, armed: boolean): Wearing {
+    const worn = (look: ModelVariant): ModelVariant => (isChild(spec, choice) ? childLookOf(look) : look);
     if (choice.look === undefined || !isBackgroundLook(spec, choice)) {
       const id = spec.variant ?? 0;
-      return { id, look: variantOf(id, spec.dress), budget: null };
+      return { id, look: worn(variantOf(id, spec.dress)), budget: null };
     }
     const id = this.budget.take(spec.url, backgroundVariantOf(choice.look));
-    return { id, look: backgroundLookOf(id, choice.pool, armed), budget: spec.url };
+    return { id, look: worn(backgroundLookOf(id, choice.pool, armed)), budget: spec.url };
   }
 
   private giveBack(w: { readonly id: number; readonly budget: string | null }): void {

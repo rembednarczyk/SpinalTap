@@ -94,12 +94,14 @@ export const resolveModel = (manifest: CharacterModelManifest, choice: ModelChoi
   return manifest[choice.fallback];
 };
 
+/** A child, by the manifest: `child` on a named entry, or the children's pool, whatever file it draws. */
+export const isChild = (spec: CharacterModelSpec, choice: ModelChoice): boolean => spec.child === true || choice.pool === "child";
+
 /**
- * Whose body never springs, only the hair and the cloth: a child's, by the manifest (`child` on a
- * named entry, or the children's pool, whatever file it draws), and Seki's (G-2005).
+ * Whose body never springs, only the hair and the cloth: a child's and Seki's (G-2005).
  */
 export const hasStillBody = (spec: CharacterModelSpec, choice: ModelChoice): boolean =>
-  spec.child === true || choice.fallback === "heroine" || choice.pool === "child";
+  isChild(spec, choice) || choice.fallback === "heroine";
 
 /** Instances are interchangeable only with the same file, scale, turn and variant. */
 export const modelPoolKey = (spec: CharacterModelSpec): string => `${spec.url}|${spec.scale ?? 1}|${spec.yaw ?? 0}|${spec.variant ?? 0}`;

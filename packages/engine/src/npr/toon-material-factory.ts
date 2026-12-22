@@ -39,6 +39,10 @@ const UNIFORMS = [
   "streakLamp",
   "streakColor",
   "streakCount",
+  "lining",
+  "leggings",
+  "leggingsTop",
+  "leggingsBare",
 ];
 
 const SAMPLERS = ["shadowSampler", "shadowMovingSampler", "baseSampler"];
@@ -51,11 +55,22 @@ export interface ToonEnvBinding {
   readonly strength: number;
 }
 
+/** Cloth painted on the skin below a height of the rest pose, in the mesh's units (a child's legs). */
+export interface Leggings {
+  readonly color: string;
+  readonly top: number;
+  /** Only over bare skin (redder than blue): the stockings painted on it stay. */
+  readonly bareOnly: boolean;
+}
+
 /** How a toon material is compiled: everything that picks defines, samplers and attributes. */
 export interface ToonMaterialSpec {
   readonly texture?: Texture | null;
   readonly alpha?: "ALPHATEST" | "ALPHABLEND" | null;
   readonly tint?: boolean;
+  /** Colour of the cloth behind the texture's cut-out part (null: none). */
+  readonly lining?: string | null;
+  readonly leggings?: Leggings | null;
   readonly extra?: readonly string[];
   /** The probe, when this preset samples it. */
   readonly env?: ToonEnvBinding | null;
@@ -68,7 +83,7 @@ export interface ToonMaterialSpec {
  * probe, and the preset's own colours. The shared light rig, lights and shadow come later.
  */
 export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, spec: ToonMaterialSpec = {}): ShaderMaterial => {
-  const { texture = null, alpha = null, tint = false, extra = [], env = null, detail = null } = spec;
+  const { texture = null, alpha = null, tint = false, lining = null, leggings = null, extra = [], env = null, detail = null } = spec;
   const m = new ShaderMaterial(
     `toon-${name}`,
     scene,
@@ -78,7 +93,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
       uniforms: [...UNIFORMS],
       samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : [])],
       defines: [
-        ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : [])] : []),
+        ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : []), ...(lining ? ["LINING"] : []), ...(leggings ? ["LEGGINGS"] : [])] : []),
         ...(p.surface === "concrete" ? ["CONCRETE_PANELS"] : p.surface === "metal" ? ["METAL_PANELS"] : []),
         ...(p.vertexFlags ? ["DRESS_FLAGS"] : []),
         ...(p.city === "facade" ? ["UV1", "UV2", "FACADE"] : p.city === "ground" ? ["UV1", "UV2", "MAP_GROUND"] : []),
@@ -107,6 +122,12 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
     if (mesh.skeleton && mesh.useBones && mesh.computeBonesUsingShaders) BindBonesParameters(mesh, effect);
   });
   if (texture) m.setTexture("baseSampler", texture);
+  if (lining) m.setColor3("lining", hex(lining));
+  if (leggings) {
+    m.setColor3("leggings", hex(leggings.color));
+    m.setFloat("leggingsTop", leggings.top);
+    m.setFloat("leggingsBare", leggings.bareOnly ? 1 : 0);
+  }
   m.setColor3("baseColor", hex(p.base));
   m.setColor3("emissiveColor", hex(p.emissive ?? "#000000"));
   m.setColor3("rimColor", hex(p.rim ?? "#ffffff"));
