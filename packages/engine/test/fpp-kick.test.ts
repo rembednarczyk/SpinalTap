@@ -1,7 +1,7 @@
 import type { AppearanceDescriptor, Transform } from "@seki/core";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { Scene, type TransformNode, Vector3 } from "../src/babylon";
+import { type Mesh, Scene, type TransformNode, Vector3 } from "../src/babylon";
 import { CameraRig } from "../src/camera/camera-rig";
 import { fistsInView } from "../src/camera/view-fists";
 import { dodgeEye, kickInView } from "../src/camera/view-kick";
@@ -70,14 +70,58 @@ describe("her kick in first person (ADR-0125 4b2a)", () => {
     const p = at(leg().joints[joint]!);
     expect(inFrame(p), p.toString()).toBe(true);
     // Where the view has the blow land, her own leg's length counted in.
-    const lands = joint === 1 ? new Vector3(-0.05, -0.13, 0.6) : new Vector3(0, -0.2, 1.05);
+    const lands = joint === 1 ? new Vector3(-0.2, -0.25, 0.78) : new Vector3(0, -0.2, 1.05);
     expect(Vector3.Distance(p, lands), p.toString()).toBeLessThan(0.08);
     // Under the crosshair, not over it, and the hip out of the frame, from where the leg comes.
     expect(p.y).toBeLessThan(-0.05);
+    // The leg leaves by the bottom edge, however wide the screen: the end it is cut at never shows.
+    const hipAt = at(hip!);
+    expect(hipAt.y / Math.max(hipAt.z, camera.camera.minZ)).toBeLessThan(-Math.tan(camera.camera.fov / 2));
     expect(inFrame(at(hip!))).toBe(false);
     expect(at(foot!).z).toBeGreaterThan(camera.camera.minZ);
     step(target, RECOVERY + 0.3);
     expect(leg().drawn).toHaveLength(0);
+  });
+
+  it("the knee comes in from her left, low in the frame, and folds no further than its skin stays round", () => {
+    step();
+    camera.startSwing(2, WINDUP, RECOVERY, "kick");
+    let top = 0;
+    let right = -1;
+    for (let t = 0; t < WINDUP + 0.15; t += 0.03) {
+      step(STANDING, 0.03);
+      const inv = camera.camera.getWorldMatrix().clone().invert();
+      const tan = Math.tan(camera.camera.fov / 2);
+      for (const m of leg().drawn as Mesh[]) {
+        m.skeleton!.prepare(true);
+        const data = m.getPositionData(true)!;
+        const w = m.computeWorldMatrix(true).multiply(inv);
+        for (let i = 0; i < data.length; i += 3) {
+          const p = Vector3.TransformCoordinates(new Vector3(data[i], data[i + 1], data[i + 2]), w);
+          if (p.z < camera.camera.minZ || p.y / p.z < -tan) continue;
+          top = Math.max(top, (p.y / p.z / tan + 1) / 2);
+          right = Math.max(right, p.x / p.z / tan);
+        }
+      }
+    }
+    // Shares of the frame's height: up to a quarter from the bottom, and never over the middle.
+    expect(top).toBeGreaterThan(0.12);
+    expect(top).toBeLessThan(0.25);
+    expect(right).toBeLessThan(0);
+  });
+
+  it("the thigh runs up and inwards, the shin hangs from it folded 80 degrees and no more", () => {
+    const { thigh, shin, foot } = kickInView({ strike: 2, windup: WINDUP, recovery: RECOVERY, elapsed: WINDUP, move: "kick" })!;
+    const deg = (rad: number): number => (rad * 180) / Math.PI;
+    expect(deg(Math.asin(thigh.along.y))).toBeGreaterThan(25);
+    expect(deg(Math.asin(thigh.along.y))).toBeLessThan(36);
+    expect(deg(Math.atan2(thigh.along.x, thigh.along.z))).toBeGreaterThan(24);
+    expect(deg(Math.atan2(thigh.along.x, thigh.along.z))).toBeLessThan(40);
+    expect(Math.acos(Vector3.Dot(thigh.along, shin.along))).toBeCloseTo(1.4, 3);
+    for (const v of [thigh.along, thigh.front, shin.along, shin.front, foot.along, foot.front]) expect(v.length()).toBeCloseTo(1, 5);
+    // The straight leg of the flying kick is left as it is.
+    const flying = kickInView({ strike: 2, windup: WINDUP, recovery: RECOVERY, elapsed: WINDUP, move: "kick", air: true })!;
+    expect(Vector3.Dot(flying.thigh.along, flying.shin.along)).toBeGreaterThan(0.93);
   });
 
   it("no other blow draws the leg; the heavy one throws the right fist up from under", () => {
@@ -94,10 +138,13 @@ describe("her kick in first person (ADR-0125 4b2a)", () => {
   });
 
   it("the fists come in before the chest and down a little as the leg goes out", () => {
-    const fists = (guard: number, elapsed: number | null) => fistsInView(Vector3.Zero(), guard, elapsed === null ? null : { strike: 2, windup: WINDUP, recovery: RECOVERY, elapsed, move: "kick" });
-    const [rest, kick] = [fists(0, null), fists(0, WINDUP * 0.9)];
+    const fists = (guard: number, elapsed: number | null, air = false) => fistsInView(Vector3.Zero(), guard, elapsed === null ? null : { strike: 2, windup: WINDUP, recovery: RECOVERY, elapsed, move: "kick", air });
+    const [rest, kick, flying] = [fists(0, null), fists(0, WINDUP * 0.9), fists(0, WINDUP * 0.9, true)];
+    // The left one well down, out of the way of the knee; off the ground the leg goes out between them.
+    expect(kick.left.at.y - rest.left.at.y).toBeCloseTo(-0.22, 2);
+    expect(kick.right.at.y - rest.right.at.y).toBeCloseTo(-0.05, 2);
     for (const side of ["right", "left"] as const) {
-      expect(kick[side].at.y - rest[side].at.y).toBeCloseTo(-0.05, 2);
+      expect(flying[side].at.y - rest[side].at.y).toBeCloseTo(-0.05, 2);
       expect(kick[side].at.x / rest[side].at.x).toBeCloseTo(0.65, 1);
       expect(fists(1, null)[side].at.x / rest[side].at.x).toBeCloseTo(0.65, 6);
     }

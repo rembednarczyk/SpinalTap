@@ -1,5 +1,5 @@
 import type { MeleeMove } from "@seki/core";
-import { Vector3 } from "../babylon";
+import { Quaternion, Vector3 } from "../babylon";
 import { BODY_CLIPS } from "../renderer/clips/body-clips.generated";
 import { fightFrame } from "../renderer/clips/fist-clips";
 import { swing as swingFrom } from "../renderer/clips/leg-pose";
@@ -31,9 +31,17 @@ const THIGH = 0.48;
 const SHIN = 0.46;
 /** Where the blow lands in the view (camera frame, m): the knee driven in, the foot of the flying kick. A real hip-high leg passes under the frame, so the view carries it higher. */
 const LANDS: Readonly<Partial<Record<MoveClipId, readonly [number, number, number]>>> = {
-  kickKnee: [-0.05, -0.13, 0.6],
+  kickKnee: [-0.2, -0.25, 0.78],
   kickFlying: [0, -0.2, 1.05],
 };
+/**
+ * The knee comes in from beside her, tipped up and turned inwards (radians) from the clip's: seen along the thigh it was
+ * a bare cone in the middle of the frame. So the thigh leaves by the bottom edge and the shin hangs clear of it.
+ */
+const KNEE_TIP = 0.35;
+const KNEE_TURN = 0.75;
+/** The most the knee folds in the view (radians): further, the skin about the joint collapses into a point. */
+const FOLD = 1.4;
 /** The leg comes up from this far under its place (m) and goes back there, over this many seconds. */
 const UNDER = 0.45;
 const RISE = 0.2;
@@ -63,8 +71,16 @@ const legOf = (id: MoveClipId, t: number): Omit<LegInView, "hip"> => {
   // The knee bends one way: bent, the shin's fold says where the thigh's front is.
   const fold = shin.subtract(thigh.scale(Vector3.Dot(shin, thigh))).scaleInPlace(-1);
   const front = fold.lengthSquared() > 0.05 ? fold.normalize() : part(thigh).front;
+  const over = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(shin, thigh)))) - FOLD;
+  if (over > 0) {
+    // Back out about the knee, the foot with the shin.
+    const open = Quaternion.RotationAxis(Vector3.Cross(shin, thigh).normalize(), over);
+    for (const v of [shin, foot]) v.applyRotationQuaternionInPlace(open);
+  }
   const shinFront = front.subtract(shin.scale(Vector3.Dot(front, shin))).normalize();
-  return { thigh: { along: thigh, front }, shin: { along: shin, front: shinFront }, foot: { along: foot, front: shin.scale(-1) } };
+  const turn = id === "kickKnee" ? Quaternion.RotationYawPitchRoll(KNEE_TURN, -KNEE_TIP, 0) : Quaternion.Identity();
+  const seen = (along: Vector3, face: Vector3): LegPart => ({ along: along.applyRotationQuaternion(turn), front: face.applyRotationQuaternion(turn) });
+  return { thigh: seen(thigh, front), shin: seen(shin, shinFront), foot: seen(foot, shin.scale(-1)) };
 };
 
 /** Where the hip is for the blow to land at `LANDS`, per clip. */
