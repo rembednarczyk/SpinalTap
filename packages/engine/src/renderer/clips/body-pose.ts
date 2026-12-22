@@ -8,6 +8,7 @@ import { crouchShown, layCrouch } from "./crouch-clips";
 import { poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
+import { poseDodge, poseMove } from "./move-clips";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -287,7 +288,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const out = ladderOutFrame(rig, dt);
   easeStraighten(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (out?.w ?? 0));

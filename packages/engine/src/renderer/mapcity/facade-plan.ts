@@ -86,8 +86,12 @@ export const doorwaysOn = (w: Wall, doorways: readonly WorldDoorway[]): { u0: nu
     .sort((p, q) => p.u0 - q.u0);
 };
 
-/** Walls from the foot of the slope to `to`, skipping those a neighbour hides completely; doorways stay open. */
-export const walls = (sink: MeshSink, f: FacadeFrame, to: number, color: Rgba): void => {
+/**
+ * Walls from the foot of the slope to `to`, skipping those a neighbour hides completely; doorways stay open. `runOn`
+ * lays the windows of the pieces round a doorway out from the wall's start, as on a whole wall (the fronts of 2077 build
+ * round them, ADR-0143); without it each piece starts its own.
+ */
+export const walls = (sink: MeshSink, f: FacadeFrame, to: number, color: Rgba, runOn = false): void => {
   const doorways = f.b.doorways ?? [];
   for (const w of f.walls) {
     if (hiddenWall(f, w)) continue;
@@ -102,14 +106,15 @@ export const walls = (sink: MeshSink, f: FacadeFrame, to: number, color: Rgba): 
     }
     // The wall in pieces: full height between the openings, over and under each opening.
     const at = (u: number): P2 => ({ x: w.a.x + ((w.b.x - w.a.x) * u) / w.length, z: w.a.z + ((w.b.z - w.a.z) * u) / w.length });
+    const piece = (u0: number, a: P2, c: P2, y0: number, y1: number) => wallQuad(sink, a, c, n, y0, y1, f.b.base, color, meta, runOn ? u0 : 0);
     let u = 0;
     for (const o of openings) {
-      if (o.u0 > u) wallQuad(sink, at(u), at(o.u0), n, from, to, f.b.base, color, meta);
-      if (o.top < to) wallQuad(sink, at(o.u0), at(o.u1), n, o.top, to, f.b.base, color, meta);
-      if (o.bottom > from) wallQuad(sink, at(o.u0), at(o.u1), n, from, o.bottom, f.b.base, color, meta);
+      if (o.u0 > u) piece(u, at(u), at(o.u0), from, to);
+      if (o.top < to) piece(o.u0, at(o.u0), at(o.u1), o.top, to);
+      if (o.bottom > from) piece(o.u0, at(o.u0), at(o.u1), from, o.bottom);
       u = Math.max(u, o.u1);
     }
-    if (u < w.length) wallQuad(sink, at(u), w.b, n, from, to, f.b.base, color, meta);
+    if (u < w.length) piece(u, at(u), w.b, from, to);
   }
 };
 
@@ -121,15 +126,15 @@ const atticFaces = (sink: MeshSink, f: FacadeFrame, color: Rgba): void => {
   }
 };
 
-/** The detailed building for the near cells. */
-export const planNearBuilding = (sink: MeshSink, f: FacadeFrame): void => {
+/** The detailed building for the near cells; `runOn` as in `walls`. */
+export const planNearBuilding = (sink: MeshSink, f: FacadeFrame, runOn = false): void => {
   if (f.b.canopy) return planCanopy(sink, f);
   const p = paletteOf(f);
   const s = f.style;
   const b = f.b;
   const ring = b.ring;
   const trim = trimMeta(s.seed);
-  walls(sink, f, f.eave, p.wall);
+  walls(sink, f, f.eave, p.wall, runOn);
   if (f.top > f.eave + 0.01) atticFaces(sink, f, p.wall);
   // Plinth: dark stone around the foot, up to the window sills of the ground floor (none across a doorway).
   if (b.lifted) soffit(sink, f, p.plinth);
@@ -195,26 +200,26 @@ const roofOf = (sink: MeshSink, f: FacadeFrame, p: Palette): void => {
   if (s.roof === "onion" && roof > 0.3) addOnion(sink, f, roof, p.roof);
 };
 
-/** One block per building for the far cells: same walls, the pitched roof or a flat top, towers as boxes. */
-export const planFarBuilding = (sink: MeshSink, f: FacadeFrame): void => {
+/** One block per building for the far cells: same walls, the pitched roof or a flat top, towers as boxes; `runOn` as in `walls`. */
+export const planFarBuilding = (sink: MeshSink, f: FacadeFrame, runOn = false): void => {
   if (f.b.canopy) return planCanopy(sink, f);
   const p = paletteOf(f);
   const roof = f.b.roof ?? 0;
   if (stacked(f)) {
-    walls(sink, f, f.top, p.wall);
+    walls(sink, f, f.top, p.wall, runOn);
     slab(sink, f.b.ring, f.top, p.roof, frameRoofMeta(f));
   } else if (pitched(f)) {
     // The same pitched roof as near, so a tenement keeps its red roof across the city.
-    walls(sink, f, f.top, p.wall);
+    walls(sink, f, f.top, p.wall, runOn);
     slopes(sink, f, p, false);
   } else if (f.style.roof === "onion" && roof > 0.3) {
     // A helmet stays a helmet from afar: the landmark's silhouette.
-    walls(sink, f, f.top, p.wall);
+    walls(sink, f, f.top, p.wall, runOn);
     slab(sink, f.b.ring, f.top, p.roof, frameRoofMeta(f));
     addOnion(sink, f, roof, p.roof, true);
   } else {
     const top = f.top + roof * 0.35;
-    walls(sink, f, top, p.wall);
+    walls(sink, f, top, p.wall, runOn);
     slab(sink, f.b.ring, top, p.roof, frameRoofMeta(f));
   }
   if (f.b.lifted) soffit(sink, f, p.plinth);

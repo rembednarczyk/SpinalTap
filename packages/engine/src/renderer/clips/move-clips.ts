@@ -1,0 +1,215 @@
+import type { MeleeMove, Transform } from "@seki/core";
+import { Quaternion, Vector3 } from "../../babylon";
+import type { CharacterRig, Swing } from "../character-rig";
+import { swingEnd } from "../melee-timing";
+import type { BodyClip } from "./body-clip";
+import { BODY_CLIPS } from "./body-clips.generated";
+import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
+import { fightFrame, layFight, mostAt } from "./fist-clips";
+import { poseLeg } from "./leg-pose";
+import { layPose, rotationOf } from "./pose-lay";
+
+/*
+ * The blows outside the combo and the sidestep dodge from Mixamo clips (ADR-0125 4b2a). The heavy
+ * blow of a held button is the uppercut that ends “Knee Jabs To Uppercut”; a kick is “Flying Kick”
+ * off the ground, her knee driven in at a sprint “Knee Kick Lead”, and an NPC's from where it stands
+ * “Roundhouse Kick”. Each is cut to its blow (`tools/animations/manifest.json`), strikes along +Z in
+ * its file and is timed for the limb to be furthest out when the simulation lands it. A kick has
+ * the legs, so it plays on whoever kicks, a gunner whose magazine ran dry too: its arms keep the gun.
+ */
+
+export type MoveClipId = "uppercut" | "kickKnee" | "kickRound" | "kickFlying";
+
+/** The clip of a move: `own` the player's (she kicks at a sprint), `air` begun off the ground. */
+export const moveClipOf = (move: MeleeMove, own: boolean, air: boolean): MoveClipId => {
+  if (move === "heavy") return "uppercut";
+  if (air) return "kickFlying";
+  return own ? "kickKnee" : "kickRound";
+};
+
+/** A leg joint of a frame in the figure's frame, the hips' shift with it (leg lengths). */
+const legAt = (f: BodyFrame, joint: number): Vector3 => new Vector3(f.legs[joint * 3]!, f.legs[joint * 3 + 1]!, f.legs[joint * 3 + 2]!).addInPlace(f.hips);
+const KNEE_L = 1;
+const ANKLE_L = 2;
+
+/** The right fist of a frame against its shoulder (each of the arm's bones 1 long), in the figure's frame. */
+const rightFist = (id: MoveClipId, t: number): Vector3 => {
+  const f = fightFrame(BODY_CLIPS[id], t, false, 0);
+  const dir = (i: number): Vector3 => new Vector3(f.arms[i]!, f.arms[i + 1]!, f.arms[i + 2]!).applyRotationQuaternion(f.chest);
+  return dir(9).addInPlace(dir(12));
+};
+
+/** How far out ahead the striking limb is `t` seconds into its clip: the left knee, the left foot, the right fist on its way up (after it, it only comes back to the guard). */
+const strikeOut = (id: MoveClipId, t: number): number => {
+  if (id === "uppercut") {
+    const fist = rightFist(id, t);
+    const step = BODY_CLIPS.uppercut.cycle / BODY_CLIPS.uppercut.frames;
+    return fist.y > rightFist(id, t - step).y ? fist.z : -Infinity;
+  }
+  const at = fightFrame(BODY_CLIPS[id], t, false, 0);
+  // The flying kick's own way ahead is not played (`poseMove`): the leg alone tells.
+  const f = id === "kickFlying" ? { ...at, hips: Vector3.Zero() } : at;
+  return legAt(f, id === "kickKnee" ? KNEE_L : ANKLE_L).z;
+};
+
+/** Seconds into each clip where its blow lands: the limb furthest out. */
+export const MOVE_IMPACT: Readonly<Record<MoveClipId, number>> = {
+  uppercut: mostAt(BODY_CLIPS.uppercut, (t) => strikeOut("uppercut", t)),
+  kickKnee: mostAt(BODY_CLIPS.kickKnee, (t) => strikeOut("kickKnee", t)),
+  kickRound: mostAt(BODY_CLIPS.kickRound, (t) => strikeOut("kickRound", t)),
+  kickFlying: mostAt(BODY_CLIPS.kickFlying, (t) => strikeOut("kickFlying", t)),
+};
+
+/**
+ * Where in its clip a move is `elapsed` seconds in: the windup plays the clip up to the blow, the
+ * recovery the rest of it, so the blow lands at `windup`, as the simulation's does.
+ */
+export const moveTime = (id: MoveClipId, elapsed: number, windup: number, recovery: number): number => {
+  const clip: BodyClip = BODY_CLIPS[id];
+  const hit = MOVE_IMPACT[id];
+  if (elapsed < windup) return hit * (elapsed / Math.max(1e-3, windup));
+  const after = swingEnd(windup, recovery) - windup;
+  return hit + (clip.cycle - hit) * Math.min(1, (elapsed - windup) / Math.max(1e-3, after));
+};
+
+/** What the body is in that leaves it no move of its own: a takedown's grab, a ladder, a car, a knockout, death, a throw by a car. */
+const taken = (t: Transform): boolean =>
+  t.grab !== undefined || t.climb !== undefined || t.car !== undefined || t.seat !== undefined || !!t.unconscious || !!t.dead || t.struck !== undefined;
+
+/**
+ * What ends a swing on screen: the simulation has none under way (a conversation, the weapon put away, a shop: whatever
+ * `melee-system` ends it for), or the body is `taken`. A stagger says so itself, `startStagger`.
+ */
+export const endsSwing = (t: Transform): boolean => t.moves?.blow === false || taken(t);
+
+/** The dodge under way per figure (`Transform.moves.dodge`): the seconds into it and its side; none outside one. */
+const dodges = new WeakMap<CharacterRig, { readonly t: number; readonly side: 1 | -1 }>();
+
+/** The figure's dodge from its transform (the side it began to kept, however she turns in it), and the swing the state it is in ends. */
+export const takeMoves = (rig: CharacterRig, t: Transform): void => {
+  const dodge = t.moves?.dodge;
+  if (dodge && !taken(t)) dodges.set(rig, { t: dodge.t, side: dodges.get(rig)?.side ?? dodge.side });
+  else dodges.delete(rig);
+  if (endsSwing(t)) rig.swing = null;
+};
+
+/** Seconds a move takes to come in over the pose under it, and to give way at its end. */
+const EASE_IN = 0.1;
+const EASE_OUT = 0.22;
+/** The uppercut gives way sooner: its fist up over the blow, she goes back to the stance all the rest of the recovery. */
+const UPPERCUT_OUT = 0.5;
+/** A flying kick lands: seconds after its blow from which only as much of it stays as she is off the ground. */
+const AIR_OUT = 0.1;
+
+const smooth = (t: number): number => {
+  const k = Math.min(1, Math.max(0, t));
+  return k * k * (3 - 2 * k);
+};
+
+/** How much of the figure a move has `elapsed` seconds in (0..1), `air` of the way off the ground (0..1). */
+export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recovery: number, air: number): number => {
+  const left = swingEnd(windup, recovery) - elapsed;
+  const ease = smooth(Math.min(elapsed / EASE_IN, left / (id === "uppercut" ? UPPERCUT_OUT : EASE_OUT)));
+  return ease * (id === "kickFlying" ? Math.max(air, 1 - smooth((elapsed - windup) / AIR_OUT)) : 1 - air);
+};
+
+const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
+  if (rig.dying !== null) return 0;
+  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+};
+
+/** The rig's thigh and shin (m, `humanoid.ts`). */
+const RIG_THIGH = 0.44;
+const RIG_SHIN = 0.42;
+
+/** How far under the soles' ground the lower foot is in the figure's pose (m, negative over it). */
+const footUnder = (rig: CharacterRig): number => {
+  const b = rig.body;
+  const turn = rotationOf(b);
+  const ankle = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]): number => {
+    const q = turn.multiply(rotationOf(thigh));
+    const shin = q.multiply(rotationOf(knee));
+    const down = (r: Quaternion, l: number): number => new Vector3(0, -l, 0).applyRotationQuaternion(r).y;
+    return b.position.y + thigh.position.clone().applyRotationQuaternion(turn).y + down(q, RIG_THIGH) + down(shin, RIG_SHIN);
+  };
+  const ground = rig.legL.position.y - RIG_THIGH - RIG_SHIN;
+  return ground - Math.min(ankle(rig.legL, rig.kneeL), ankle(rig.legR, rig.kneeR));
+};
+
+/** Keeps the lower foot on the ground, `w` of the way: the rig's legs are not the clip's figure's, whose bent knees leave it some centimetres under. */
+const plant = (rig: CharacterRig, w: number): void => {
+  rig.body.position.y += Math.max(0, footUnder(rig)) * w;
+};
+
+/** How much of the clip's lean a kick on the run keeps: driven in from a stand it leans far back, as nobody who runs on does. */
+const RUN_LEAN = 0.35;
+
+/** A move's turns are the figure's own, not laid on the stance's under it. */
+const UPRIGHT = { body: Quaternion.Identity(), head: Quaternion.Identity() };
+
+/**
+ * The heavy blow or the kick under way, over the stance (`poseFists`) or a gunner's pose. `still` is
+ * 1 standing and 0 on the move, `down` how far down the crouch has the hips. Kicking on the run
+ * only the kicking leg is the clip's: the other runs on under her. Returns the hips' sideways shift.
+ */
+export const poseMove = (rig: CharacterRig, still: number, down: number): number => {
+  const sw = rig.swing;
+  if (!sw?.move) return 0;
+  // Off the ground or on it for good at its start: a kick landed mid-way stays the flying one.
+  sw.air ??= rig.lastAir !== null;
+  const id = moveClipOf(sw.move, sw.own ?? false, sw.air);
+  const w = moveWeight(rig, sw, id);
+  if (w < 1e-3) return 0;
+  const t = moveTime(id, sw.elapsed, sw.windup, sw.recovery);
+  if (id === "uppercut") {
+    const shift = layFight(rig, BODY_CLIPS.uppercut, t, w, still, 1 - Math.min(1, Math.max(0, down)), false, 1, 0, { over: UPRIGHT });
+    plant(rig, w * still);
+    return shift;
+  }
+  const flying = id === "kickFlying";
+  const f = fightFrame(BODY_CLIPS[id], t, false, 0);
+  const chest = flying ? f.chest : Quaternion.Slerp(Quaternion.Identity(), f.chest, RUN_LEAN + (1 - RUN_LEAN) * still);
+  // The simulation's jump carries the hips; a gun in the hands stays there.
+  const arms = rig.melee ? 1 : 0;
+  const x = layPose(rig, { ...f, chest, hips: flying ? Vector3.Zero() : f.hips }, w, [arms, arms], true, { legs: false, over: UPRIGHT });
+  const unlean = Quaternion.Inverse(rotationOf(rig.body));
+  poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
+  poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
+  if (!flying) plant(rig, w * still);
+  return x;
+};
+
+/** The simulation's `DODGE_TIME` (s): the clip is played to fit it. */
+export const DODGE_TIME = 0.35;
+/** Seconds the dodge comes in and gives way to the guard it began from. */
+const DODGE_IN = 0.07;
+const DODGE_OUT = 0.12;
+
+/** How much of the figure the dodge has, `t` seconds into it: all of it gone when the simulation's ends. */
+export const dodgeWeight = (t: number): number => smooth(Math.min(t / DODGE_IN, (DODGE_TIME - t) / DODGE_OUT));
+
+/** How far each foot goes out to its side half way through the dodge (leg lengths): the clip ducks on the spot, the simulation takes her 1.2 m. */
+const STRIDE = 0.3;
+
+/** “Dodging”, `t` seconds into the simulation's step: ducked under a blow to the right as in the file, mirrored to the left, the feet stepping apart and together again. */
+export const dodgeFrame = (t: number, side: 1 | -1): BodyFrame => {
+  const clip = BODY_CLIPS.sidestep;
+  const share = Math.min(DODGE_TIME, t) / DODGE_TIME;
+  const f = sampleBody(clip, share * clip.cycle, false);
+  const out = STRIDE * Math.sin(Math.PI * share);
+  // Per leg the hip, the knee, the ankle and the toes, the left leg first: the knee goes half as far out as the foot.
+  const legs = f.legs.map((v, i) => (i % 3 === 0 ? v + (i < 12 ? -1 : 1) * out * ([0, 0.5, 1, 1][(i % 12) / 3] ?? 0) : v));
+  return side > 0 ? { ...f, legs } : mirrorFrame({ ...f, legs });
+};
+
+/** The sidestep dodge (`takeMoves`) over the whole figure; returns the hips' sideways shift. */
+export const poseDodge = (rig: CharacterRig): number => {
+  const dodge = dodges.get(rig);
+  if (!dodge || rig.dying !== null) return 0;
+  const w = dodgeWeight(dodge.t) * (1 - rig.airBlend) * (1 - rig.knockout);
+  if (w < 1e-3) return 0;
+  const x = layPose(rig, dodgeFrame(dodge.t, dodge.side), w, [1, 1], true, { over: UPRIGHT });
+  // The feet apart, the hips come down for them to stay on the ground.
+  rig.body.position.y += footUnder(rig) * w;
+  return x;
+};

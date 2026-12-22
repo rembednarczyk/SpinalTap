@@ -1,0 +1,813 @@
+{
+ "opis": "ADR-0125 4b2a: kopnięcie, ciężki cios i unik z własnych klipów, chwila trafienia, przerwanie",
+ "testy": [
+  "packages/engine/test/move-clips.test.ts",
+  "packages/engine/test/fpp-kick.test.ts",
+  "packages/sim/test/melee-picture.test.ts",
+  "packages/app/test/melee-moves-picture.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "ciężki cios gra kopnięcie",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "if (move === \"heavy\") return \"uppercut\";",
+   "zamiana": "if (move === \"heavy\") return \"kickKnee\";",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kopnięcie z powietrza jak ze sprintu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "if (air) return \"kickFlying\";",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "NPC kopie klipem graczki",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "return own ? \"kickKnee\" : \"kickRound\";",
+   "zamiana": "return \"kickKnee\";",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trafienie za wcześnie: połowa zamachu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "hit * (elapsed / Math.max(1e-3, windup))",
+   "zamiana": "hit * Math.min(1, elapsed / Math.max(1e-3, windup * 0.5))",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trafienie za późno",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "hit * (elapsed / Math.max(1e-3, windup))",
+   "zamiana": "hit * 0.6 * (elapsed / Math.max(1e-3, windup))",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "chwyt nie kończy ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "t.grab !== undefined || ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "drabina nie kończy ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "t.climb !== undefined || ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "auto nie kończy ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "t.car !== undefined || ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miejsce w aucie nie kończy ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "t.seat !== undefined || ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nieprzytomność nie kończy ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "!!t.unconscious || ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śmierć w transformacji nie kończy ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "!!t.dead || ",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "potrącenie nie kończy ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": " || t.struck !== undefined",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "strona uniku idzie za obrotem",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "dodges.get(rig)?.side ?? dodge.side",
+   "zamiana": "dodge.side",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "unik zostaje po kroku",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "  else dodges.delete(rig);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "unik zawsze w prawo",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "return side > 0 ? { ...f, legs } : mirrorFrame({ ...f, legs });",
+   "zamiana": "return { ...f, legs };",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "unik dłuższy od symulacji",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "export const DODGE_TIME = 0.35;",
+   "zamiana": "export const DODGE_TIME = 1.05;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "unik krótszy od symulacji",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "export const DODGE_TIME = 0.35;",
+   "zamiana": "export const DODGE_TIME = 0.175;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "EASE_IN w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const EASE_IN = 0.1;",
+   "zamiana": "const EASE_IN = 0.05;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "EASE_IN w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const EASE_IN = 0.1;",
+   "zamiana": "const EASE_IN = 0.3;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "EASE_OUT w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const EASE_OUT = 0.22;",
+   "zamiana": "const EASE_OUT = 0.11;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "EASE_OUT w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const EASE_OUT = 0.22;",
+   "zamiana": "const EASE_OUT = 0.66;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "AIR_OUT w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const AIR_OUT = 0.1;",
+   "zamiana": "const AIR_OUT = 0.05;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "AIR_OUT w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const AIR_OUT = 0.1;",
+   "zamiana": "const AIR_OUT = 0.3;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "DODGE_IN w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const DODGE_IN = 0.07;",
+   "zamiana": "const DODGE_IN = 0.035;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "DODGE_IN w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const DODGE_IN = 0.07;",
+   "zamiana": "const DODGE_IN = 0.21;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "DODGE_OUT w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const DODGE_OUT = 0.12;",
+   "zamiana": "const DODGE_OUT = 0.06;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "DODGE_OUT w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const DODGE_OUT = 0.12;",
+   "zamiana": "const DODGE_OUT = 0.36;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopy bez podłoża",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "  rig.body.position.y += Math.max(0, footUnder(rig)) * w;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "strzelec traci broń z rąk",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const arms = rig.melee ? 1 : 0;",
+   "zamiana": "const arms = 1;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP UNDER w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const UNDER = 0.45;",
+   "zamiana": "const UNDER = 0.225;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP UNDER w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const UNDER = 0.45;",
+   "zamiana": "const UNDER = 1.35;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP RISE w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const RISE = 0.2;",
+   "zamiana": "const RISE = 0.1;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP RISE w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const RISE = 0.2;",
+   "zamiana": "const RISE = 0.6;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP SINK w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const SINK = 0.3;",
+   "zamiana": "const SINK = 0.15;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP SINK w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const SINK = 0.3;",
+   "zamiana": "const SINK = 0.9;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP DUCK w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const DUCK = 0.16;",
+   "zamiana": "const DUCK = 0.08;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP DUCK w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const DUCK = 0.16;",
+   "zamiana": "const DUCK = 0.48;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP TIP w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const TIP = 0.09;",
+   "zamiana": "const TIP = 0.045;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FPP TIP w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const TIP = 0.09;",
+   "zamiana": "const TIP = 0.27;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "unik w FPP mimo wyłączonego ruchu kamery",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "dodgeWeight(dodge.t) * motion",
+   "zamiana": "dodgeWeight(dodge.t)",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kamera nie kończy ciosu",
+   "plik": "packages/engine/src/camera/camera-rig.ts",
+   "tekst": "    if (endsSwing(target)) this.meleeView.stop();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "strona uniku odwrócona",
+   "plik": "packages/sim/src/world/sidestep.ts",
+   "tekst": "- d.dir.z * Math.sin(yaw) >= 0 ? 1 : -1)",
+   "zamiana": "- d.dir.z * Math.sin(yaw) >= 0 ? -1 : 1)",
+   "testy": [
+    "packages/sim/test/melee-picture.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zdarzenie bez ruchu",
+   "plik": "packages/sim/src/systems/melee-system.ts",
+   "tekst": ", ...(move ? { move } : {}) });",
+   "zamiana": " });",
+   "testy": [
+    "packages/sim/test/melee-picture.test.ts"
+   ]
+  },
+  {
+   "nazwa": "prezenter gubi ruch",
+   "plik": "packages/app/src/presenters/combat.ts",
+   "tekst": "...(e.move ? {",
+   "zamiana": "...(false ? {",
+   "testy": [
+    "packages/app/test/melee-moves-picture.test.ts"
+   ]
+  },
+  {
+   "nazwa": "renderer gubi ruch figury",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "{ ...(effect.move ? { move: effect.move } : {}), own }",
+   "zamiana": "{ own }",
+   "testy": [
+    "packages/app/test/melee-moves-picture.test.ts"
+   ]
+  },
+  {
+   "nazwa": "renderer gubi ruch w FPP",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "effect.recovery, effect.move);",
+   "zamiana": "effect.recovery);",
+   "testy": [
+    "packages/app/test/melee-moves-picture.test.ts"
+   ]
+  },
+  {
+   "nazwa": "UPPERCUT_OUT w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const UPPERCUT_OUT = 0.5;",
+   "zamiana": "const UPPERCUT_OUT = 0.25;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "UPPERCUT_OUT w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const UPPERCUT_OUT = 0.5;",
+   "zamiana": "const UPPERCUT_OUT = 1.5;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RUN_LEAN w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RUN_LEAN = 0.35;",
+   "zamiana": "const RUN_LEAN = 0.17;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RUN_LEAN w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RUN_LEAN = 0.35;",
+   "zamiana": "const RUN_LEAN = 1.05;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "STRIDE w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const STRIDE = 0.3;",
+   "zamiana": "const STRIDE = 0.15;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "STRIDE w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const STRIDE = 0.3;",
+   "zamiana": "const STRIDE = 0.9;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa dłoń otwarta w bójce",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "    if (rig.fists) rig.fist[0] = 1;\n    else if",
+   "zamiana": "    if",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trafienie z powietrza liczone z ruchem bioder pliku",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "id === \"kickFlying\" ? { ...at, hips: Vector3.Zero() } : at;",
+   "zamiana": "at;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_L w dół: biodro jest najdalej w tej samej klatce co kolano (0,368 s), więc trafienie to samo",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const KNEE_L = 1;",
+   "zamiana": "const KNEE_L = 0;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "KNEE_L w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const KNEE_L = 1;",
+   "zamiana": "const KNEE_L = 3;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RIG_THIGH w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RIG_THIGH = 0.44;",
+   "zamiana": "const RIG_THIGH = 0.22;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RIG_THIGH w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RIG_THIGH = 0.44;",
+   "zamiana": "const RIG_THIGH = 1.32;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RIG_SHIN w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RIG_SHIN = 0.42;",
+   "zamiana": "const RIG_SHIN = 0.21;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RIG_SHIN w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RIG_SHIN = 0.42;",
+   "zamiana": "const RIG_SHIN = 1.26;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_TIP w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const KNEE_TIP = 0.35;",
+   "zamiana": "const KNEE_TIP = 0.175;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_TIP w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const KNEE_TIP = 0.35;",
+   "zamiana": "const KNEE_TIP = 1.05;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_TURN w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const KNEE_TURN = 0.75;",
+   "zamiana": "const KNEE_TURN = 0.375;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_TURN w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const KNEE_TURN = 0.75;",
+   "zamiana": "const KNEE_TURN = 2.25;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FOLD w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const FOLD = 1.4;",
+   "zamiana": "const FOLD = 0.7;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FOLD w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const FOLD = 1.4;",
+   "zamiana": "const FOLD = 4.2;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_CLEARS w dół",
+   "plik": "packages/engine/src/camera/view-fists.ts",
+   "tekst": "const KNEE_CLEARS = 0.17;",
+   "zamiana": "const KNEE_CLEARS = 0.085;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEE_CLEARS w górę",
+   "plik": "packages/engine/src/camera/view-fists.ts",
+   "tekst": "const KNEE_CLEARS = 0.17;",
+   "zamiana": "const KNEE_CLEARS = 0.51;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LENGTH w dół",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "const LENGTH = 0.36;",
+   "zamiana": "const LENGTH = 0.18;",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LENGTH w górę",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "const LENGTH = 0.36;",
+   "zamiana": "const LENGTH = 1.08;",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "OFF_SKIN w dół",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "const OFF_SKIN = 0.003;",
+   "zamiana": "const OFF_SKIN = 0.0015;",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "OFF_SKIN w górę",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "const OFF_SKIN = 0.003;",
+   "zamiana": "const OFF_SKIN = 0.009;",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano wyżej w kadrze",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "kickKnee: [-0.2, -0.25, 0.78]",
+   "zamiana": "kickKnee: [-0.2, -0.13, 0.78]",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kolano na środku",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "kickKnee: [-0.2, -0.25, 0.78]",
+   "zamiana": "kickKnee: [0, -0.25, 0.78]",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szorty stroną nowej siatki",
+   "plik": "packages/engine/src/renderer/model-shorts.ts",
+   "tekst": "    shorts.sideOrientation = (m as Mesh).sideOrientation;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szorty bez zgody pliku",
+   "plik": "packages/engine/src/renderer/model-library.ts",
+   "tekst": "if (spec.shorts) wearShorts",
+   "zamiana": "if (spec.shorts !== undefined) wearShorts",
+   "testy": [
+    "packages/engine/test/model-shorts.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa ręka zostaje przy kolanie w locie",
+   "plik": "packages/engine/src/camera/view-fists.ts",
+   "tekst": "side === \"left\" && !swing?.air",
+   "zamiana": "side === \"left\"",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zmiana broni nie kończy ciosu figury",
+   "plik": "packages/engine/src/renderer/character-kit.ts",
+   "tekst": "if (was !== `${rig.melee}${rig.fists}`) rig.swing = null;",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ogłuszenie nie kończy ciosu w FPP",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "        if (own) camera.meleeView.stop();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cudze ogłuszenie kończy jej cios",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "if (own) camera.meleeView.stop();",
+   "zamiana": "camera.meleeView.stop();",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lądowanie zmienia klip figury",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "sw.air ??= rig.lastAir !== null;",
+   "zamiana": "sw.air = rig.lastAir !== null;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lądowanie zmienia nogę w FPP",
+   "plik": "packages/engine/src/camera/view-melee.ts",
+   "tekst": "this.swing.air ??= air;",
+   "zamiana": "this.swing.air = air;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cios w symulacji zawsze trwa",
+   "plik": "packages/sim/src/presentation/render-sync.ts",
+   "tekst": "{ blow: e.melee.phase !== \"idle\" }",
+   "zamiana": "{ blow: true }",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cios w symulacji nigdy nie trwa",
+   "plik": "packages/sim/src/presentation/render-sync.ts",
+   "tekst": "{ blow: e.melee.phase !== \"idle\" }",
+   "zamiana": "{ blow: false }",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obraz nie słucha końca ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "t.moves?.blow === false || taken(t)",
+   "zamiana": "taken(t)",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "unik ginie bez ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "if (dodge && !taken(t))",
+   "zamiana": "if (dodge && !endsSwing(t))",
+   "testy": [
+    "packages/app/test/melee-moves-picture.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FLYING_TIP w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const FLYING_TIP = 0.15;",
+   "zamiana": "const FLYING_TIP = 0.075;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FLYING_TIP w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const FLYING_TIP = 0.15;",
+   "zamiana": "const FLYING_TIP = 0.45;",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  },
+  {
+   "nazwa": "noga w FPP bez kości skóry uda (dziura)",
+   "plik": "packages/engine/src/renderer/fpp-leg.ts",
+   "tekst": "!SKIRT.test(n.name)",
+   "zamiana": "!/J_Sec_/.test(n.name)",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
+  }
+ ]
+}

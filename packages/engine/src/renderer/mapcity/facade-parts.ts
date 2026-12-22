@@ -8,8 +8,8 @@ import type { BandGap } from "./wall-plates";
 export const UP: Vec = { x: 0, y: 1, z: 0 };
 export const DOWN: Vec = { x: 0, y: -1, z: 0 };
 
-/** One wall quad from y0 to y1 along a..b, outward normal n, u from 0 at a. */
-export const wallQuad = (sink: MeshSink, a: P2, b: P2, n: { x: number; z: number }, y0: number, y1: number, base: number, color: Rgba, meta: Uv): void => {
+/** One wall quad from y0 to y1 along a..b, outward normal n, u from `u0` at a (0: a wall of its own; else a piece of one that runs on). */
+export const wallQuad = (sink: MeshSink, a: P2, b: P2, n: { x: number; z: number }, y0: number, y1: number, base: number, color: Rgba, meta: Uv, u0 = 0): void => {
   const len = Math.hypot(b.x - a.x, b.z - a.z);
   quadUv(
     sink,
@@ -22,10 +22,10 @@ export const wallQuad = (sink: MeshSink, a: P2, b: P2, n: { x: number; z: number
     { x: n.x, y: 0, z: n.z },
     color,
     [
-      [0, y0 - base],
-      [len, y0 - base],
-      [len, y1 - base],
-      [0, y1 - base],
+      [u0, y0 - base],
+      [u0 + len, y0 - base],
+      [u0 + len, y1 - base],
+      [u0, y1 - base],
     ],
     meta,
   );

@@ -1,4 +1,5 @@
 import { Vector3 } from "../babylon";
+import type { MeleeMove } from "@seki/core";
 import { moveOf, swingPhase } from "../renderer/melee-timing";
 
 /**
@@ -69,6 +70,17 @@ const PUNCHES: readonly Punch[] = [
   },
 ];
 
+/** The heavy blow (ADR-0125 4b2a, “Knee Jabs To Uppercut”): the right fist dropped low, then up through the middle, the palm to her. */
+const UPPERCUT: Punch = {
+  side: "right",
+  cocked: { at: [0.17, -0.2, 0], fore: [-0.25, 0.35, 0.9], palm: [-0.3, 1, -0.2] },
+  through: { at: [0.02, 0.17, 0.2], fore: [-0.12, 1, 0.3], palm: [-0.1, 0.2, -1] },
+};
+/** Both fists come in before the chest and this much down (m) as the leg goes out in a kick. */
+const KICK_TUCK = 0.05;
+/** The knee driven in on her left takes the left arm down out of its way, this much further (m). */
+const KNEE_CLEARS = 0.17;
+
 /**
  * The parry (ADR-0125 etap 3b, as “Outward Block” in third person): the lead left forearm sweeps
  * out to the left, upright with the palm turned out, knocking the blow aside, then comes back.
@@ -89,14 +101,20 @@ export const parryShare = (t: number | null): number => {
 const mix = (rest: Xyz, cocked: Xyz, through: Xyz, cock: number, thru: number): Vector3 =>
   new Vector3(...([0, 1, 2] as const).map((i) => rest[i] + (cocked[i] - rest[i]) * cock + (through[i] - cocked[i]) * thru) as [number, number, number]);
 
-/** The punch for a strike of the combo: the light ones alternate jab and cross, the heavy one is the hook. */
-const punchOf = (strike: number): Punch => PUNCHES[moveOf(strike) === "heavy" ? 2 : ((strike % 2) + 2) % 2]!;
+/** The punch for a strike of the combo: the light ones alternate jab and cross, the heavy one is the hook; a heavy move the uppercut, a kick throws no fist. */
+const punchOf = ({ strike, move }: FistSwing): Punch | null => {
+  if (move) return move === "heavy" ? UPPERCUT : null;
+  return PUNCHES[moveOf(strike) === "heavy" ? 2 : ((strike % 2) + 2) % 2]!;
+};
 
 export interface FistSwing {
   readonly strike: number;
   readonly elapsed: number;
   readonly windup: number;
   readonly recovery: number;
+  readonly move?: MeleeMove;
+  /** Begun off the ground. */
+  readonly air?: boolean;
 }
 
 /**
@@ -106,7 +124,7 @@ export interface FistSwing {
  */
 export const fistsInView = (origin: Vector3, guard: number, swing: FistSwing | null, parried: number | null = null): FistsInView => {
   const out = parryShare(parried);
-  const punch = swing ? punchOf(swing.strike) : null;
+  const punch = swing ? punchOf(swing) : null;
   const phase = swing ? swingPhase(swing.elapsed, swing.windup, swing.recovery) : { cock: 0, through: 0 };
   const fist = (side: "right" | "left"): FistInView => {
     const rest = REST[side];
@@ -114,7 +132,9 @@ export const fistsInView = (origin: Vector3, guard: number, swing: FistSwing | n
     const key = punch?.side === side ? punch : parry ? { cocked: PARRY_OUT, through: PARRY_OUT } : { cocked: rest, through: rest };
     const [cock, thru] = parry ? [out, 0] : [phase.cock, phase.through];
     const at = mix(rest.at, key.cocked.at, key.through.at, cock, thru);
-    at.x *= 1 - GUARD_CLOSE * guard * (1 - (parry ? out : 0));
+    const tuck = swing?.move === "kick" ? phase.cock : 0;
+    at.x *= 1 - GUARD_CLOSE * Math.max(guard * (1 - (parry ? out : 0)), tuck);
+    at.y -= (KICK_TUCK + (side === "left" && !swing?.air ? KNEE_CLEARS : 0)) * tuck;
     return {
       at: at.addInPlace(origin),
       fore: mix(rest.fore, key.cocked.fore, key.through.fore, cock, thru).normalize(),
