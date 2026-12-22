@@ -7,6 +7,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { bakeTests, bakedTests, rootScripts } from "./bake.ts";
 import { EVENTS_FILE, changedEvents, emittedEvents, eventDependents } from "./events.ts";
 import { namedImporters } from "./names.ts";
 import { assetReaders, farTests, goldenTests, importers, isAsset, isFrozen, isGolden, isTest, relatedTests, standInsOf } from "./graph.ts";
@@ -66,6 +67,8 @@ export interface Selection {
   readonly chosen: readonly string[];
   /** The hubs the walk did not pass through. */
   readonly hubs: readonly string[];
+  /** The tests of the baked tables (`pnpm map:bake`) the change's map data reaches, all of them in `chosen` (G-1862). */
+  readonly baked: readonly string[];
 }
 
 export const selectRelated = (root: string, changed: readonly string[], o: SelectOptions = SELECT_DEFAULTS): Selection => {
@@ -86,7 +89,9 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   const assets = [...new Set(changed.filter(isAsset))];
   const readers = assetReaders(sources, assets);
   const start = [...new Set([...code, ...readers])];
-  if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [] };
+  if (start.length === 0) return { code, assets, tests: [], chosen: [], hubs: [], baked: [] };
+  // Before the edges by name: a table's data is what its test's own imports reach.
+  const baked = new Set(bakedTests(rev, sources, bakeTests(rootScripts(root)), changed).tests);
   // A changed module reaches the files that take its names through a package's index (G-1854: m1-loop,
   // CONTRACT_SITE_SPAWNS from @seki/sim). The modules farther keep the size their imports give them:
   // with every module's importers by name 13 of 77 sampled changes lost tests behind new hubs.
@@ -121,12 +126,14 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   // The known far dependents rank with the direct importers: they are what the walk cannot see.
   // So do the golden tests the change reaches past a hub (G-1532).
   const golden = new Set(goldenTests(rev, start, new Set([...sources].filter(([f, text]) => isGolden(f, text)).map(([f]) => f))));
-  for (const t of [...farTests(far, start), ...golden]) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
+  for (const t of [...farTests(far, start), ...golden, ...baked]) if (sources.has(t)) near.tests.set(t, Math.min(near.tests.get(t) ?? 1, 1));
   const tests = [...near.tests].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([t]) => t).filter(isTest);
   // A test of frozen data that imports a changed module itself runs past the limit as a golden one
   // does (G-1854); farther, through other modules, it is one of the rest.
   const frozen = new Set(tests.filter((t) => (near.tests.get(t) ?? Infinity) <= 1 && isFrozen(t, sources.get(t) ?? "", files)));
-  // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533).
+  // The limit caps only the rest: a hub like the core's index has more tests of rank 1 than it (G-1533),
+  // and a baked table goes stale by data the walk does not see as near (G-1862).
   let rest = 0;
-  return { code, assets, tests, chosen: tests.filter((t) => golden.has(t) || frozen.has(t) || rest++ < o.max), hubs };
+  const chosen = tests.filter((t) => golden.has(t) || frozen.has(t) || baked.has(t) || rest++ < o.max);
+  return { code, assets, tests, chosen, hubs, baked: [...baked].sort() };
 };

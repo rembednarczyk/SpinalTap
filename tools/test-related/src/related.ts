@@ -10,27 +10,29 @@
  * G-1566), then the tests that watch for a domain event the change emits or redefines and the tests
  * of its listeners (G-1721), also for the events of the one source that imports a changed module (G-1744), nearest first, at most `--max` and every golden one (G-1533). A value imported through a package's
  * index counts as an import of the module that declares it, and a test of frozen data (a save fixture)
- * that imports a changed module runs past `--max` too (G-1854). `--list` only prints them. A
+ * that imports a changed module runs past `--max` too (G-1854), and so do the tests of the baked tables
+ * (`pnpm map:bake`) whose data the change touches, with a hint to bake them again (G-1862). `--list` only prints them. A
  * quick check: the full suite of the packages (`pnpm test:rerun`) and CI still run after it.
  */
 import { execFileSync, spawnSync } from "node:child_process";
+import { BAKE_SCRIPT } from "./bake.ts";
 import { selectRelated } from "./select.ts";
 
 // ADR-0122 P11: --help before any work.
 const HELP = `Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
-Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także
-  plików z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana
-  przez wejście pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko
-  przekazane nazwy pół kroku dalej od niego; G-1854); dalecy zależni z data/far.json i złote testy pakietów (hash
-  w cudzysłowie) osiągalne także przez huby; dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
-  rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (sama nazwa tylko w public/, data/, przy
-  .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik
-  emituje albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy,
-  krok za importerami (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła,
-  które importuje zmieniony moduł (G-1744); najbliższe najpierw, do --max, wszystkie złote i testy danych
-  zamrożonych (plik danych z własnego katalogu testów), które importują zmieniony moduł (G-1854).
-Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
+Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także plików z
+  rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana przez wejście
+  pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko przekazane nazwy pół
+  kroku dalej; G-1854); dalecy zależni z data/far.json i złote testy pakietów także przez huby; dla zmienionego pliku
+  innego niż .ts pliki, które podają jego ścieżkę w napisie poza komentarzem (sama nazwa tylko w public/, data/, przy
+  .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik emituje
+  albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy, krok za importerami
+  (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła, które importuje zmieniony moduł
+  (G-1744); najbliższe najpierw, do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł
+  (G-1854), i testy tablic pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, tablicy .generated.ts lub pliku
+  pomocnika w zasięgu importów testu (G-1862).
+Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.`;
 if (process.argv.includes("--help")) {
   console.log(HELP);
@@ -61,14 +63,15 @@ const git = (...a: string[]): string[] =>
     .filter(Boolean);
 
 const changed = args.length > 0 ? args : [...git("diff", "--name-only", "origin/main...HEAD"), ...git("diff", "--name-only", "HEAD")];
-const { code, assets, tests, chosen, hubs } = selectRelated(root, changed, { depth, hub, max });
+const { code, assets, tests, chosen, hubs, baked } = selectRelated(root, changed, { depth, hub, max });
 if (tests.length === 0) {
   console.log(`test:related: no test near the ${new Set(changed).size} changed file(s)`);
   process.exit(0);
 }
-console.log(`test:related: ${code.length} changed source file(s), ${assets.length} asset(s), ${tests.length} test file(s)${tests.length > max ? `, ${chosen.length} run (the nearest ${max}, the golden and the frozen ones)` : ""}`);
+console.log(`test:related: ${code.length} changed source file(s), ${assets.length} asset(s), ${tests.length} test file(s)${tests.length > max ? `, ${chosen.length} run (the nearest ${max}, the golden, the frozen and the baked ones)` : ""}`);
 if (hubs.length > 0) console.log(`  not walked through (hubs): ${hubs.join(", ")}`);
 for (const t of chosen) console.log(`  ${t}`);
+if (baked.length > 0) console.log(`zmiana danych mapy: pnpm ${BAKE_SCRIPT} (tablice testów ${baked.map((t) => t.slice(t.lastIndexOf("/") + 1)).join(", ")})`);
 if (list || chosen.length === 0) process.exit(0);
 const r = spawnSync("pnpm", ["exec", "vitest", "run", ...chosen, ...vitestOptions], { cwd: root, stdio: "inherit" });
 process.exit(r.status ?? 1);
