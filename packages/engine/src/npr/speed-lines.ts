@@ -68,6 +68,13 @@ export class SpeedLines {
     this.burst = Math.max(this.burst, Math.min(1, amount));
   }
 
+  /** Off at once, without the fade (a new game, a load). */
+  clear(): void {
+    this.target = 0;
+    this.burst = 0;
+    this.intensity = 0;
+  }
+
   update(dt: number): void {
     this.time += dt;
     this.burst = Math.max(0, this.burst - dt / 0.35);

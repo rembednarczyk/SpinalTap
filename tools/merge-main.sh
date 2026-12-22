@@ -50,14 +50,22 @@ fi
 
 heavy() { bash "$(git rev-parse --show-toplevel)/tools/heavy.sh" "$@"; }
 
+# Scalenie bez konfliktu commituje się od razu, przed przeliczeniem i sprawdzeniami. Znacznik gałęzi w katalogu gita
+# tego worktree zostaje, dopóki sprawdzenia nie przejdą: ponowienie po czerwonym skanie robi je jeszcze raz, zamiast
+# odpowiedzieć „ma już origin/main” (G-1915).
+pending=$(git rev-parse --git-path "merge-main/$branch")
+
 git fetch -q origin main
-if git merge-base --is-ancestor origin/main HEAD; then
+if git merge-base --is-ancestor origin/main HEAD && [ ! -e "$pending" ]; then
   echo "merge:main: $branch ma już origin/main"
   exit 0
 fi
+mkdir -p "$(dirname "$pending")"
 
 regen=0
-if ! said=$(git merge --no-edit -q origin/main 2>&1); then
+if git merge-base --is-ancestor origin/main HEAD; then
+  echo "merge:main: $branch ma już origin/main, ale poprzednie sprawdzenia nie przeszły: przeliczam i sprawdzam jeszcze raz"
+elif ! said=$(git merge --no-edit -q origin/main 2>&1); then
   mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
   # Scalenie padło bez konfliktu: git odmówił (np. nieśledzony plik, który main dodaje) i main nie wszedł (G-1908).
   if [ "${#conflicts[@]}" -eq 0 ]; then
@@ -82,6 +90,7 @@ if ! said=$(git merge --no-edit -q origin/main 2>&1); then
     exit 1
   fi
 fi
+: >"$pending"
 
 # Tablice przeliczamy po każdym scaleniu, także bez konfliktu (ADR-0083): tekstowe scalenie dwóch
 # zmian wejść albo tablic może dać wynik niezgodny z generatorem, a odcisku wejść, który by to
@@ -114,6 +123,7 @@ if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
 elif [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   git commit -q -m "chore: tablice mapy przeliczone po scaleniu origin/main"
 fi
+rm -f -- "$pending"
 main=$(git rev-parse --short origin/main)
 echo "merge:main: $branch scalona z origin/main $main$([ "$regen" = 1 ] && echo ', tablice przeliczone'); hashes:check i skan zielone"
 [ "$push" = 1 ] && git push -q origin "HEAD:$branch" && echo "merge:main: wypchnięte"

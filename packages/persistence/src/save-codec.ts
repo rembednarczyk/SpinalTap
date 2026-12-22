@@ -3,6 +3,7 @@ import { checksum } from "./checksum";
 import { MigrationError, migrate } from "./migrations";
 import { findSchemaError } from "./validate";
 import { sanitizeItems } from "./validate-items";
+import { mendPoliceWays } from "./validate-police";
 
 const FORMAT = "seki-save";
 
@@ -42,7 +43,7 @@ export const decodeSave = (slot: string, raw: string): SaveSnapshot => {
     if (e instanceof MigrationError) throw new CorruptSaveError(slot, e.message);
     throw e;
   }
-  const { payload: clean, warnings } = sanitizeItems(migrated);
+  const { payload: clean, warnings } = sanitizeItems(mendPoliceWays(migrated));
   for (const w of warnings) console.warn(`[save ${slot}] ${w}`);
   const error = findSchemaError(clean);
   if (error) throw new CorruptSaveError(slot, `invalid field: ${error}`);

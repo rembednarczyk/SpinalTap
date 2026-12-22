@@ -157,6 +157,14 @@ export class Grading {
     this.pulseScale = this.reduce || !this.limiter.tryFlash() ? 0.3 : 1;
   }
 
+  /** The overdrive, the glitch and the heal pulse off at once, without their fades (a new game, a load); the district's tones stay. */
+  clear(): void {
+    this.overdrive = 0;
+    this.overdriveTarget = 0;
+    this.glitchTime = 0;
+    this.pulseTime = 0;
+  }
+
   update(dt: number): void {
     this.overdrive += Math.sign(this.overdriveTarget - this.overdrive) * Math.min(Math.abs(this.overdriveTarget - this.overdrive), dt * 4);
     this.pulseTime = Math.max(0, this.pulseTime - dt);
