@@ -11,6 +11,7 @@ import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { SEPARATION } from "../src/world/police-pursuit";
 import { rowPlace } from "../src/world/police-row";
 import { PARKED_INPUT } from "../src/world/police-unit";
+import { crewSeats } from "../src/world/police-seats";
 import { lanePose } from "../src/world/traffic";
 import { newCar } from "../src/world/vehicle/state";
 import { teleportPlayer } from "./helpers";
@@ -53,6 +54,7 @@ const unitOf = (unit: number, call: PoliceCall, stage: PoliceStage, along: numbe
   blocked: 0,
   input: PARKED_INPUT,
   crew: [],
+  seats: crewSeats(),
   acts: [],
 });
 

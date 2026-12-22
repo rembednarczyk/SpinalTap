@@ -2,6 +2,7 @@ import { type CarPose, type Vec3, bodySpec } from "@seki/core";
 import type { Entity } from "./components";
 import type { CrewAct } from "./components/police";
 import type { SimContext } from "./context";
+import { CREW_SIZE, seatNow } from "./police-seats";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
 import { tessenHuntCrew } from "./tessen-squad";
@@ -75,9 +76,6 @@ const standing = (e: Entity | null): e is Entity => !!e && !!e.ai && !e.downed &
 
 type Car = Entity & { car: CarState };
 
-/** How many get out of a car: its driver and the other seat's. */
-export const CREW_SIZE = 2;
-
 /**
  * The crews of the cars a squad of `size` comes in (ADR-0116 stage 6h, ADR-0082's numbers): a car for each `CREW_SIZE`
  * of it, the last with the rest (a squad of 3 is a car of two and a car of one).
@@ -94,6 +92,7 @@ export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   // On the car's own level, as in 5b (the walk settles it on the ground); the clip's floor is the ground under the car.
   const [y, floor] = [car.position.y, driveModeOf(car.car).groundUnder(car.car)];
   const size = tessenHuntCrew(ctx.state.domain.flags, u.id) ?? CREW_SIZE;
+  u.seats = u.seats.map((_, i) => (i < size ? "out" : "gone"));
   for (let i = 0; i < size; i++) {
     const right = i === 1;
     const out = exitSpot(car.car, right);
@@ -138,24 +137,23 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
  * (`CREW_WAIT` is up); one in the clip is waited for.
  */
 export const crewIn = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, waited: boolean): boolean => {
-  const crew = members(ctx, u);
-  const keep: string[] = [];
-  crew.forEach((e, i) => {
-    const key = u.crew[i]!;
-    if (u.acts.some((a) => a.key === key)) return void keep.push(key);
-    if (!standing(e) || !e.ai) return;
+  const keys = [...u.crew];
+  members(ctx, u).forEach((e, i) => {
+    const key = keys[i]!;
+    if (u.acts.some((a) => a.key === key)) return;
+    if (!standing(e) || !e.ai) return seatNow(u, key, "gone");
     if (flat(e.position, goalOf(u, car, parked, i)) > IN_REACH) {
-      if (!waited) keep.push(key);
-    } else if (!car) ctx.world.remove(e);
-    else {
+      if (waited) seatNow(u, key, "gone");
+    } else if (!car) {
+      ctx.world.remove(e);
+      seatNow(u, key, "in");
+    } else {
       // The last steps onto the spot where the clip starts, and the turn to face the car, as hers (`stepApproach`).
       const right = i === 1;
       u.acts.push({ key, right, act: startAct("enter", 0, [doorSpot(car.car, right)]) });
-      keep.push(key);
     }
   });
-  u.crew = keep;
-  return keep.length === 0;
+  return u.crew.length === 0;
 };
 
 /** A guard in its clip at the car's door stands where the clip has it (on its own level), facing as it does, still: its mind waits (`atCarDoor`); `floor` the ground's by the door, the clip's. */
@@ -194,7 +192,7 @@ export const stepCrewActs = (ctx: SimContext, u: PoliceUnit, car: Car | null, dt
     if (e) delete e.carPose;
     if (a.act.kind === "enter" && e && standing(e)) {
       ctx.world.remove(e);
-      u.crew = u.crew.filter((k) => k !== a.key);
+      seatNow(u, a.key, "in");
     }
     return false;
   });

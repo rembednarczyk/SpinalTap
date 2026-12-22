@@ -220,6 +220,9 @@ export const MIGRATIONS: Readonly<Record<number, (old: Json) => Json>> = {
   // v68 -> v69 (ADR-0125 4b1): a heavy blow or a kick under way, the attack button's hold and the
   // sidestep dodge, optional: an older save has none of them under way.
   68: (old) => ({ ...old, version: 69 }),
+  // v69 -> v70 (G-1391): who sits in Tessen's cars on calls (`police.units[].seats`), optional: an older
+  // save's are told on loading by who of a crew is out (`savedSeats` of `police-save.ts`).
+  69: (old) => ({ ...old, version: 70 }),
 };
 
 /** The v46 presets' six multipliers and the pressure each gets in v47 (ADR-0089 stage 5), spelled out. */

@@ -10,6 +10,7 @@ import { pullOver } from "../world/police-kerb";
 import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
 import { oneCall, rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
+import { crewSeats } from "../world/police-seats";
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../world/police-patrol";
 import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
@@ -148,7 +149,7 @@ const crewOnTrail = (ctx: SimContext, u: PoliceUnit): boolean =>
 /** The patrol of `answer` out on `call` along its way (by the kerb at its end); one on the street becomes the car on the call where it drives, as it drives. */
 const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): PoliceUnit => {
   const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
-  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], acts: [] };
+  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
   ctx.session.police.units.push(u);
   // Off its way at its timetable's speed if it answers from where that puts it: a loaded game has not got the patrol on
   // the street (the traffic is not saved, ADR-0050), so the unit is the same with it or without (G-1656); without it,

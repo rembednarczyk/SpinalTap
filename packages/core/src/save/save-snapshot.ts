@@ -9,6 +9,8 @@ import type { CorpseDeath } from "./corpse-death";
 import type { MeleeMove } from "../combat/melee";
 
 /**
+ * v70: who sits in Tessen's cars on calls (G-1391), `police.units[].seats`, optional: an older save's are
+ * told on loading by who of a crew is out of its car.
  * v69: a heavy blow or a kick under way (`MeleeSnapshot.move`), the attack button's hold
  * (`MeleeSnapshot.hold`) and the player's sidestep dodge (`StanceSnapshot.dodge`, ADR-0125 4b1),
  * all optional: an older save has none of them under way.
@@ -146,7 +148,7 @@ import type { MeleeMove } from "../combat/melee";
  * v10: Tessen's standing in the reputation (the docks, ADR-0024), after v9's act II state
  * (Kagami's standing and the act II ending, ADR-0023) and the inventory of v8 (ADR-0015).
  */
-export const SAVE_SCHEMA_VERSION = 69;
+export const SAVE_SCHEMA_VERSION = 70;
 
 /** Serializable state of one dynamic entity. Static level geometry is rebuilt from content. */
 export interface EntitySnapshot {
@@ -596,7 +598,12 @@ export interface PoliceUnitSnapshot {
   readonly crew?: readonly string[];
   /** Its crew at the car's doors (v60): who (a key of `crew`), by which door (`right` the other seat's) and the clip's kind and time (s of clip). Absent with none. */
   readonly acts?: readonly PoliceCrewActSnapshot[];
+  /** Who sits in the car (v70, G-1391): its driver's seat and the other's. Absent with its whole crew in it (no `crew`) or out of it. */
+  readonly seats?: readonly CrewSeat[];
 }
+
+/** A seat of a patrol car on a call: its man in it, out of it (a key of `crew`, in the seats' order), or gone for good. */
+export type CrewSeat = "in" | "out" | "gone";
 
 /** A crew member in the clip of getting out of its car or into it (ADR-0116 stage 5b2, v60). */
 export interface PoliceCrewActSnapshot {

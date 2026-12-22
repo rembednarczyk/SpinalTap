@@ -51,8 +51,13 @@ const findUnitError = (u: unknown): string | null => {
   }
   const crew = u.crew;
   if (crew !== undefined && !(Array.isArray(crew) && crew.every((k) => typeof k === "string" && CREW_KEY.test(k)) && new Set(crew).size === crew.length)) return "police unit crew";
+  if (!isSeats(u.seats, ((crew ?? []) as string[]).length)) return "police unit seats";
   return findActsError(u.acts, (crew ?? []) as string[]);
 };
+
+/** Who sits in the car (v70): optional; the coupé's two seats, as many out of it as its crew's keys (`out`). */
+const isSeats = (seats: unknown, out: number): boolean =>
+  seats === undefined || (Array.isArray(seats) && seats.length === 2 && seats.every((s) => s === "in" || s === "out" || s === "gone") && seats.filter((s) => s === "out").length === out);
 
 /** A unit's crew at its doors (v60): optional; each a key of its crew, once, a side, a clip and its time (as her car's `act`). */
 const findActsError = (acts: unknown, crew: readonly string[]): string | null => {
