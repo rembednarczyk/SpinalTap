@@ -173,8 +173,8 @@ export const deathSystem: System = {
       if (byPlayer && !isContractTarget(ctx, e)) noteTally(ctx, (t) => ({ ...t, extraKills: t.extraKills + 1 }));
       disturb(ctx, "body", e.position, BODY_NOISE, e.id);
       if (e.tag) raiseFlag(ctx, killedFlag(e.tag));
-      // A death the player did not cause (Hebi shooting Oyaji) is not held against them.
-      if (e.faction && (e.lastHitBy === undefined || e.lastHitBy === playerId)) applyReputationCause(ctx, { type: "member-killed", faction: e.faction, how: killContext(ctx, e) });
+      // A death not hers (Hebi shooting Oyaji, a car she does not drive), nor one of nobody's doing (G-1969), is not held against her.
+      if (byPlayer && e.faction) applyReputationCause(ctx, { type: "member-killed", faction: e.faction, how: killContext(ctx, e) });
       // A fight of her style (ADR-0059): what dealt the last blow, unless hacked or knocked out first.
       if (byPlayer && e.enemy && e.lastHitStyle) noteFight(ctx, e, e.lastHitStyle);
       // Its loot in its body, searched there (ADR-0119 E3); with no body left, a bag where it died.

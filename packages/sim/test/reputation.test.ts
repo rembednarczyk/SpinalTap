@@ -38,13 +38,25 @@ describe("reputation from deeds", () => {
   it("killing a ganger costs standing with Hebi and earns some with the street (ADR-0070)", () => {
     const sim = armedSim({ seed: 1 });
     const changes = collect(sim, "ReputationChanged");
-    byKey(sim, "guard")!.health = { current: 0, max: 80 };
+    Object.assign(byKey(sim, "guard")!, { health: { current: 0, max: 80 }, lastHitBy: sim.player()!.id });
     sim.step();
     expect(sim.domain.reputation).toEqual({ fixers: 0, hebi: -4, civilians: 1, clinic: 0, kagami: 0, tessen: 0 });
     expect(changes).toEqual([
       { faction: "hebi", value: -4, delta: -4 },
       { faction: "civilians", value: 1, delta: 1 },
     ]);
+  });
+
+  it("a ganger's death that is not her doing costs her nothing: another's, or nobody's (G-1969)", () => {
+    for (const lastHitBy of [9999, undefined]) {
+      const sim = armedSim({ seed: 1 });
+      const changes = collect(sim, "ReputationChanged");
+      const killed = collect(sim, "EntityKilled");
+      Object.assign(byKey(sim, "guard")!, { health: { current: 0, max: 80 }, lastHitBy });
+      sim.step();
+      expect(killed, String(lastHitBy)).toHaveLength(1);
+      expect(changes, String(lastHitBy)).toEqual([]);
+    }
   });
 
   it("paying customers raise the clinic's opinion", () => {
