@@ -1,4 +1,4 @@
-import { type Entity, SIM_DT, gangerEntity } from "@seki/sim";
+import { type Entity, gangerEntity } from "@seki/sim";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Vector3 } from "../../engine/src/babylon";
 import { fistsInView } from "../../engine/src/camera/view-fists";
