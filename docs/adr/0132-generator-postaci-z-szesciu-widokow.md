@@ -186,7 +186,7 @@ E1, E2 i E2b działają (podgląd `pnpm podglad:postac`, raport liczbowy i `pnpm
 | E4 | ciało z siatki szablonu CC0 (skóra i ubranie podstawowe) z szyją dociętą do nowej głowy, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika | `{template,build,body,dress}.py`, test w `packages/engine/test` |
 | E6 | jeden atlas, rzut rysunku na ubranie, połączenie materiałów, pozostałe samogłoski | M | E4 | `tools/blender/characters`, `gen-mori-cyberpunk.glb` |
 | E7 | Mori w grze, ocena użytkownika | S | E6, użytkownik | `models/{manifest.json,README.md}`, `credits.ts` |
-| E8s | Seki, 27 lat, z wariantu 2: grafit tęczówki zgodny z dzisiejszym w silniku, cień nosa ze światła zamiast z tekstury, gładki brzeg cienia pod żuchwą, porty i szew, strój wybrany przez użytkownika | L | E4, E6, E7; wybór stroju | `chars/seki/`, `models/seki.vrm`, migawka NPR |
+| E8s | Seki, 27 lat, z wariantu 2: grafit tęczówki zgodny z dzisiejszym w silniku, cień nosa ze światła zamiast z tekstury, gładki brzeg cienia pod żuchwą, porty i szew, strój A „Ostatni kurs” (użytkownik, 22.12; dopracowywany, próba w `proby/gen22/stroj/ostatni-kurs`) | L | E4, E6, E7; zgoda na dopracowany strój | `chars/seki/`, `models/seki.vrm`, migawka NPR |
 | E8a | Kaito z tego samego kodu: dowód różnorodności, biblioteka części, miary odróżnialności | M | E7 przyjęte | `chars/kaito/`, `parts.json` |
 | E8b | po jednej postaci na PR: Ume, Ren, Oyaji, Kurosawa (garnitur bez płaszcza, G-546), Genzō, Nao | M przy nowym szablonie, S przy znanym | E8a; od szóstego pliku ADR-0076 5a | `chars/<id>/`, manifest |
 | E9 | poziomy zamożności jako parametr każdej części mechanicznej, bywalcy z poziomem z ręki | M | P1, E8a | `parts.json`, `mech.py`, karty |
