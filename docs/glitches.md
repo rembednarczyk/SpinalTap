@@ -6021,6 +6021,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie
 - Pakiet właściciela: engine
 
+### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- Ważność: S3 · Zasięg: spotkania uliczne w czasie, gdy gracz ma otwarty telefon
+- Opis: Znalezisko autora paczki G-1982 (22.12, packages/app/src, compose.ts, onEncounter): spotkanie nie sprawdza otwartych okien, więc rozmowa pojawia się nad telefonem. Z odczytu kodu, nieodtworzone w grze.
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-2019 Licznik 15 s karty kontraktu biegnie pod oknem czekania
+- Ważność: S3 · Zasięg: oferta kontraktu przyjęta w czasie czekania
+- Opis: Znalezisko autora paczki G-1982 (22.12): karta oferty odlicza 15 s także wtedy, gdy zasłania ją okno czekania, więc oferta może przepaść niezauważona. Z odczytu kodu, nieodtworzone w grze.
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
