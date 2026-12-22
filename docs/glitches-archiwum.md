@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1874 Zapis nadpisuje slot bez walidacji: zepsuta migawka niszczy dobry zapis, a gracz widzi „zapisano”
+- Ważność: S2 · Zasięg: każdy zapis i autozapis przy rozbieżności stanu z walidatorem
+- Opis: SavePersistence.save (storage.ts:22) robi encodeSave i put bez findSchemaError; strata wychodzi przy wczytaniu. Poprawka: walidacja przed put, przy błędzie stary slot zostaje i jest komunikat błędu. Źródło: audyt kodu 22.12 (Z2, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (22.12, 2002 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: persistence
+
+### G-1873 Zapis w kroku, w którym radiowóz kończy wezwanie na swoim pasie, nie wczytuje się (CorruptSaveError)
+- Ważność: S1 · Zasięg: zapis i autozapis w 1 kroku (1/60 s) na wezwanie policji; 6 z 6 wezwań w sondzie
+- Opis: wayBack() (police-lanes.ts) daje drogę o długości 0, a validate-police.ts isPath wymaga lineLength > 0; gracz traci cały zapis. Poprawka: droga zerowa kończy powrót od razu albo walidator dopuszcza 0 w etapie return. Źródło: audyt kodu 22.12 (Z1, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (22.12, 2002 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim, persistence
+
 ### G-1898 Wygląd dopalacza zostaje po wczytaniu, nowej grze i śmierci
 - Ważność: S3 · Zasięg: wczytanie albo śmierć w trakcie dopalacza (4 s); wyprane kolory, linie prędkości i zwolniony deszcz do następnego użycia
 - Opis: ScreenFx.clear() (screen-fx.ts:502) nie wyłącza gradacji, linii prędkości ani tempa deszczu, a AbilityEnded nie przychodzi z nowej symulacji; sonda: 20 s po clear() efekt na 100%. Poprawka: clear() wyłącza, app włącza po wczytaniu przy activeTime > 0. Klasa G-1875. Źródło: audyt kodu 22.12 (M1, docs/plany/audyt-kodu-22-12-miasto-npr.md).

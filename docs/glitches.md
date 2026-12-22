@@ -5594,18 +5594,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1873 Zapis w kroku, w którym radiowóz kończy wezwanie na swoim pasie, nie wczytuje się (CorruptSaveError)
-- Ważność: S1 · Zasięg: zapis i autozapis w 1 kroku (1/60 s) na wezwanie policji; 6 z 6 wezwań w sondzie
-- Opis: wayBack() (police-lanes.ts) daje drogę o długości 0, a validate-police.ts isPath wymaga lineLength > 0; gracz traci cały zapis. Poprawka: droga zerowa kończy powrót od razu albo walidator dopuszcza 0 w etapie return. Źródło: audyt kodu 22.12 (Z1, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim, persistence
-
-### G-1874 Zapis nadpisuje slot bez walidacji: zepsuta migawka niszczy dobry zapis, a gracz widzi „zapisano”
-- Ważność: S2 · Zasięg: każdy zapis i autozapis przy rozbieżności stanu z walidatorem
-- Opis: SavePersistence.save (storage.ts:22) robi encodeSave i put bez findSchemaError; strata wychodzi przy wczytaniu. Poprawka: walidacja przed put, przy błędzie stary slot zostaje i jest komunikat błędu. Źródło: audyt kodu 22.12 (Z2, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: persistence
-
 ### G-1876 Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
 - Ważność: S3 · Zasięg: pauza albo wyjście do tytułu podczas jazdy
 - Opis: main.tsx woła carAudio.frame w każdej klatce bez względu na ekran; w menu postaci zostaje ostatni dźwięk. Poprawka: gdy sesja nie działa, engine.set(null) i bez czujnika. Źródło: audyt kodu 22.12 (Z8, docs/plany/audyt-kodu-22-12.md).
