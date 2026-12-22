@@ -146,6 +146,7 @@ export const enWorld = {
   "save.saved": "Game saved",
   "save.autosaved": "Autosaved",
   "save.failed": "Save failed",
+  "save.refused": "The game could not be written correctly. Your earlier save is unchanged; try again in a moment.",
   "save.exported": "Save exported",
   "save.exportFailed": "Could not export the save",
   "save.imported": "Save imported",

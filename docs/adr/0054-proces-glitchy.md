@@ -16,7 +16,7 @@ Plan (§11–13) przewiduje orkiestratora i specjalistów, ale nie opisuje proce
 |---|---|---|
 | `orchestrator` | prowadzi rejestr, triage, przydział, integrację, PR i merge; główny agent sesji (`claude --agent orchestrator`) | rejestr, ADR, bazę skanu |
 | `glitch-hunter` | szuka w jednym obszarze, zgłasza z dowodem | nic poza tymczasowymi `zz-*` |
-| `glitch-fixer` | jedna poprawka jednego glitcha, test najpierw, osobny worktree | kod pakietu właściciela |
+| `glitch-fixer` | jedna paczka zależnych glitchy (zmiana 22.12), test najpierw, osobny worktree | kod pakietu właściciela |
 | `change-verifier` | niezależna kontrola poprawki albo etapu funkcji (dawniej `fix-verifier`), werdykt PRZYJĘTE / NIE PRZYJĘTE | nic |
 | `feature-builder` | jeden etap funkcji z ADR-u w osobnym worktree, z samoweryfikacją (dodany 31.10) | swój pakiet |
 | `topography-curator` | wierność topografii Lublina: przegląd zmian mapy, audyty dzielnic, rejestr `docs/topografia.md` (dodany 31.10) | rejestr odstępstw, zgłoszenia |
@@ -68,7 +68,8 @@ Spec do oglądania miejsc z gry. Działa tylko z `SHOTS` (katalog) i `GLITCH_SPO
 - Rejestr otwartych spraw: `docs/glitches.md`, naprawione w `docs/glitches-archiwum.md`; triage: umiejętność `glitch-triage`; zespół: `.claude/agents/` (`orchestrator` jako główny agent sesji, `glitch-hunter`, `glitch-fixer`, `feature-builder`, `change-verifier`).
 - Jedna zmiana, jedna gałąź i jeden PR; najwyżej 3 drobne poprawki z jednego obszaru mogą iść razem (p. 7, decyzja użytkownika 12.12); ryzykowne zmiany (symulacja, renderer, ruch, zapis) zawsze osobno.
 - Skan `tools/glitch-scan/test/glitch-scan.test.ts` znajduje znane rodzaje glitchy w całym mieście i porównuje ich miejsca z bazą `tools/glitch-scan/test/baseline/` (lista znanych miejsc, #493): każde nowe miejsce to czerwony test, nawet gdy suma spada. Poprawka usuwa miejsca z bazy (`pnpm scan:update`) w tym samym commicie; dodanie miejsca tylko świadomie (`GLITCH_BASELINE=accept`) z uzasadnieniem w commicie. `pnpm scan:diff origin/main report` pokazuje przybyłe i ubyłe. Nowy policzalny rodzaj dostaje kontrolę w skanie.
-- Poprawka glitcha: test pada bez niej i przechodzi z nią, jeden glitch na commit.
+- Poprawka glitcha: test pada bez niej i przechodzi z nią, jeden glitch na commit; wspólna przyczyna to jeden commit z wszystkimi ID.
+- Zmiana 22.12 (decyzja użytkownika): jedno zlecenie i jeden PR obejmują całą paczkę zależnych glitchy, czyli wspólną przyczynę, te same pliki albo poprawkę, która zmienia test przyjęcia drugiej. Limit 3 drobnych poprawek dotyczy odtąd glitchy niezależnych. Zmiany ryzykowne z jednej paczki idą razem, z jednym weryfikatorem. Strażnik: `tools/brief/brief.py` nie składa briefu naprawiacza bez pola `paczka`.
 
 ## Konsekwencje
 - Każda naprawiona klasa glitcha ma strażnika w CI. Regresja zatrzymuje merge zamiast wracać po cichu.

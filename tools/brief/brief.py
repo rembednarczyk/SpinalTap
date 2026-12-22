@@ -16,7 +16,8 @@ Składnia: python3 -I tools/brief/brief.py <rola> <pola.json> [--out <plik>]
 Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N tys.”; pola.json (UTF-8):
   wymagane: tytul, zadanie (prefiks plików w scratchpadzie), scratchpad (pełna ścieżka), cel (tekst albo lista);
   autor i weryfikator: galaz; autor: kolizje (wynik `git merge-tree` gałęzi bazowej z każdym otwartym PR-em,
-  który dotyka tych samych plików, albo „brak”; lekcja 20.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
+  który dotyka tych samych plików, albo „brak”; lekcja 20.12); glitch-fixer: paczka (ID glitchy zlecenia
+  i co je łączy albo „sam: <wynik `rej.py paczka G-NNN`>”; decyzja 22.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
   pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
   Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
 Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).
@@ -161,11 +162,18 @@ def build(role, fields, root=ROOT):
     if kind(role) == "autor":
         # Lekcja 20.12: dwa etapy zlecone na te same funkcje co otwarty PR skończyły się konfliktem i drugą rundą.
         text(fields, "kolizje")
+    if role == "glitch-fixer":
+        # Decyzja użytkownika 22.12: jedno zlecenie bierze całą paczkę zależnych glitchy.
+        package = text(fields, "paczka")
+        if len(set(re.findall(r"\bG-\d+\b", package))) < 2 and not package.startswith("sam:"):
+            raise BriefError("pole paczka ma co najmniej dwa ID albo „sam: <powód>”")
     goal = items(fields.get("cel"))
     if not goal:
         raise BriefError("brak pola cel (tekst albo lista)")
     lines = header(role, fields, tokens)
     lines += section("Cel", goal)
+    if role == "glitch-fixer":
+        lines += section("Paczka", [fields["paczka"].strip(), "Osobny commit z testem na każdy glitch; wspólna przyczyna to jeden commit z wszystkimi ID."])
     lines += section("Wejścia", items(fields.get("wejscia")))
     conditions = [f"warunek: {w}" for w in items(fields.get("warunki"))] + [f"uwaga: {u}" for u in items(fields.get("uwagi"))]
     lines += section("Warunki z weryfikacji", conditions)

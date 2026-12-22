@@ -77,3 +77,24 @@ export const findPoliceError = (police: unknown): string | null => {
   const beats = police.units.map((u) => (u as Json).unit);
   return new Set(beats).size === beats.length ? null : "police units beats";
 };
+
+/** The line a way of one point becomes on loading (m). */
+const STAND = 0.01;
+
+/**
+ * Till G-1873 the game gave a unit with nowhere to go (back on its beat already, or sent where it stood) a way of one
+ * point, which `isPath` refuses, and with it the whole save. Such a save loads with the way made a short line up to that
+ * point, facing where the game had the unit face on it (+z); all else is left for `findPoliceError` to judge.
+ */
+export const mendPoliceWays = (payload: Json): Json => {
+  const police = payload.police;
+  if (!isObject(police) || !Array.isArray(police.units)) return payload;
+  const units: unknown[] = police.units.map((u: unknown) => {
+    const path = isObject(u) ? u.path : null;
+    if (!isObject(u) || !isObject(path) || !Array.isArray(path.points) || !Array.isArray(path.speeds)) return u;
+    const p: unknown = path.points[0];
+    if (path.points.length !== 1 || path.speeds.length !== 1 || !Array.isArray(p) || !isNum(p[1])) return u;
+    return { ...u, path: { ...path, points: [[p[0], p[1] - STAND], p], speeds: [path.speeds[0], path.speeds[0]] } };
+  });
+  return { ...payload, police: { ...police, units } };
+};

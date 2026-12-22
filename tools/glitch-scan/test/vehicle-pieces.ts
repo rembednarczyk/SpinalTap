@@ -10,7 +10,7 @@ import { FACTION_COLORS, TESSEN_LIGHTS } from "../../../packages/engine/src/rend
 import { decodePng } from "../../../packages/engine/test/png-rgba";
 import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
 import { doorFaults } from "../../../packages/engine/test/vehicle-door-probes";
-import { type GlassKind, type SeatAt, glbExtras, openRays, seatFaults, windowHits } from "../../../packages/engine/test/vehicle-probes";
+import { type GlassKind, type PlatesAt, type SeatAt, glbExtras, openRays, seatFaults, sedanWindowHits, windowHits } from "../../../packages/engine/test/vehicle-probes";
 
 /**
  * The street's vehicles of ADR-0058 stage 4 as the renderer draws them, against the bodies the
@@ -193,10 +193,23 @@ export const kindIn = (name: string): ((triangle: number) => GlassKind) | undefi
  * Her window from her seat in a close-up: along a sedan's window, and with its file's panes and inside (`kind`) along
  * every ray through them too. Each alone misses what the other finds (G-1635, verifier of 19.12): the panes' probe a pane
  * turned to her (G-1104's black slab) and a pane painted over with its lining (the flank before G-1636: the body's paint
- * is no pane), a sedan's window a lining laid over a pane off its three rays.
+ * is no pane), a sedan's window a lining laid over a pane off its three rays. A plate behind the panes (`plates`) is
+ * a sedan's window's finding before a pane alone (`sedanWindowHits`).
  */
-export const closeUpWindow = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind): string[] =>
-  kind ? [...windowHits(t, seat), ...windowHits(t, seat, kind)] : windowHits(t, seat);
+export const closeUpWindow = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind, plates?: PlatesAt): string[] =>
+  kind ? [...sedanWindowHits(t, seat, plates), ...windowHits(t, seat, kind)] : sedanWindowHits(t, seat, plates);
+
+/**
+ * A close-up's plates behind its panes and its panes (its file's `plates` and `glass`, indices, ADR-0131 pkt 5), for a
+ * sedan's window (`sedanWindowHits`); none for a file with no plates.
+ */
+export const platesIn = (name: string): PlatesAt | undefined => {
+  const extras = glbExtras(file(`vehicles/${name}.glb`), name);
+  const [plates, glass] = [extras.plates, extras.glass] as ({ first: number; count: number } | undefined)[];
+  if (!plates || !glass) return undefined;
+  const within = (r: { first: number; count: number }) => (i: number) => i * 3 >= r.first && i * 3 < r.first + r.count;
+  return { plate: within(plates), glass: within(glass) };
+};
 
 /** Where she sits in a look's close-up: the simulation's seat, its height a hover's file's (`seat`, ADR-0116). */
 export const seatIn = (model: VehicleModel, name: string): { readonly x: number; readonly y: number; readonly z: number } => {
@@ -279,7 +292,7 @@ const closeUpChecks = (kit: ReturnType<typeof parseCityKit>, look: VehicleProps)
       return open.length ? { "vehicle-closeup-cabin-open": `${open.length} rays out (az/el): ${open.join(" ")}` } : {};
     }
     if (stage === "window") {
-      const window = closeUpWindow(t, seat, own ? kindIn(name) : undefined);
+      const window = closeUpWindow(t, seat, own ? kindIn(name) : undefined, own ? platesIn(name) : undefined);
       return window.length ? { "vehicle-closeup-window": `the driver's window hidden from her seat (dy/dz or az/el): ${window.join(" ")}` } : {};
     }
     if (!(t.door && t.skin && data?.skins?.has(t.skin))) return {};

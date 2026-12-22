@@ -16,7 +16,8 @@ The panes, per look (`LOOKS`):
   foot (the 930's fog lamps' lenses, on that cell at 0.23-0.31 m, are lamps: left on the body);
 - the Merc's: its source skin's regions of `glass` (`city_vehicle_hover_table.REGIONS`, the first holding the UVs'
   middle, as the bake names its parts).
-A file whose panes are one range already (`glass`) keeps them: a second pass gives the same bytes.
+A file of the bake's runs whose panes are one range already (`glass`) keeps them; the others' are found anew from
+their skin; a second pass gives the same bytes.
 
 The B-pillar per look (`LOOKS[...]['b']`, z in the file, its front +z): a triangle whose middle is ahead of it is
 the front's. It lies in a gap between panes, so no pane is split: the 930's and the 240K's behind their doors'
@@ -36,15 +37,19 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from city_kit_gltf import accessor, read_glb, write_glb  # noqa: E402
+from city_vehicle_glass_hidden import SLIM, slim  # noqa: E402
+from city_vehicle_glass_plates import PLATED, holes_of, strip, with_plates  # noqa: E402
 
 FRONT, REAR = 0.25, 0.65
 # Per look: its B-pillar (`b`), and how its panes are found (`panes`: the bake's runs; `cell`: the skin's texels
-# (x, y, w, h of 1024) over `foot` m, if given (the 930's: its fog lamps' lenses under it); `regions`: the Merc's source skin).
+# (x, y, w, h of 1024) over `foot` m, if given (the 930's: its fog lamps' lenses under it); `regions`: the Merc's source skin,
+# behind `nose` m (z), if given: the 4 triangles of its region `glass` on the Merc's nose, 14 cm² at z 2.25 (G-1833), are
+# no pane: left on the body).
 LOOKS = {
     'veh-koziol': {'b': -0.72, 'panes': True},
     'veh-porsche': {'b': -0.527, 'cell': (0, 768, 256, 256), 'foot': 0.6},
     'veh-datsun': {'b': -0.475, 'cell': (320, 256, 64, 64)},
-    'veh-tessen': {'b': -0.95, 'regions': True},
+    'veh-tessen': {'b': -0.95, 'regions': True, 'nose': 2.0},
     'veh-cyber': {'b': -0.5, 'panes': True},
     'veh-trolleybus': {'b': 4.62, 'panes': True},
 }
@@ -61,10 +66,16 @@ def _ranges(runs, n):
 def panes_of(look, m, extras):
     """Which of the close-up's triangles are its panes (a mask over its triangles)."""
     I = m['ind'].reshape(-1, 3)
-    if 'glass' in extras:
+    spec = LOOKS[look]
+    # The plates (`city_vehicle_glass_plates`, last) take a texel of the glass: never panes.
+    if 'plates' in extras:
+        cut = extras['plates']['first'] // 3
+        mask = panes_of(look, {**m, 'ind': m['ind'][:cut * 3]}, {k: v for k, v in extras.items() if k != 'plates'})
+        return np.concatenate([mask, np.zeros(len(I) - cut, bool)])
+    # The bake's runs, once together its `glass`; the others' panes found anew from their skin each pass.
+    if spec.get('panes') and 'glass' in extras:
         g = extras['glass']
         return _ranges([(g['first'] // 3, g['count'] // 3)], len(I))
-    spec = LOOKS[look]
     if spec.get('panes'):
         return _ranges(extras['panes'], len(I))
     u = m['uv'][I].mean(1) * 1024
@@ -75,7 +86,7 @@ def panes_of(look, m, extras):
     part = np.full(len(I), '', object)
     for name, (u0, v0, u1, v1) in REGIONS[::-1]:
         part[(u[:, 0] >= u0) & (u[:, 0] < u1) & (u[:, 1] >= v0) & (u[:, 1] < v1)] = name
-    return part == 'glass'
+    return (part == 'glass') & (m['pos'][I][:, :, 2].mean(1) < spec.get('nose', np.inf))
 
 
 def front_of(look, m):
@@ -98,7 +109,9 @@ def tint_of(look, m, glass):
 
 def with_glass(m, extras):
     """The close-up `m` (a dict as `city_vehicles.kept_models` reads it) with its panes together and their tint, and its
-    extras with `glass` (and no `panes`): (model, extras)."""
+    extras with `glass` (and no `panes`), and the plates behind its panes (`city_vehicle_glass_plates`, made anew):
+    (model, extras)."""
+    m, extras = strip(m, extras)
     look = m['key'][:-len('-hi')]
     I = m['ind'].reshape(-1, 3)
     glass = panes_of(look, m, extras)
@@ -110,7 +123,8 @@ def with_glass(m, extras):
     first = int((~glass[:end]).sum())
     ex = {k: v for k, v in extras.items() if k not in ('panes', 'glass')}
     ex['glass'] = {'first': first * 3, 'count': int(glass.sum()) * 3}
-    return {**m, 'ind': I[order].reshape(-1).astype(m['ind'].dtype), 'tint': tint_of(look, m, glass)}, ex
+    # The body's triangles no one sees gone (`city_vehicle_glass_hidden`, the 930's), then the plates.
+    return with_plates(*slim({**m, 'ind': I[order].reshape(-1).astype(m['ind'].dtype), 'tint': tint_of(look, m, glass)}, ex))
 
 
 def _file(path):
@@ -161,7 +175,30 @@ def check(path):
     assert (t[I[glass & front]] == np.float32(FRONT)).all() and (t[I[glass & ~front]] == np.float32(REAR)).all(), look
     assert set(np.flatnonzero(t)) == set(I[glass].reshape(-1).tolist()), look
     _drawn_as_glass(look, m, glass, dict(rest[4]))
+    _plated(look, m, extras)
     return int((glass & front).sum()), int((glass & ~front).sum()), int((t > 0).sum())
+
+
+def _plated(look, m, extras):
+    """The plates (`city_vehicle_glass_plates`): last; on the looks `PLATED` no hole left behind a pane on any body
+    that wears it, and each door's box (its hinge and side, `doorPart` of the engine) as it was without them; on
+    the others none."""
+    if look not in PLATED:
+        assert 'plates' not in extras, look
+        return
+    # The 930's body slimmed once (`city_vehicle_glass_hidden`), the others not.
+    assert ('slim' in extras) == (look in SLIM), look
+    p = extras['plates']
+    assert p['first'] + p['count'] == len(m['ind']) and p['count'] > 0, look
+    assert not holes_of(m, extras, look), look
+    bare, bare_ex = strip(m, extras)
+
+    def box(model, ex, k):
+        P = model['pos'][ex[k]['first']:ex[k]['first'] + ex[k]['count']]
+        return P[:, 1].min(), P[:, 1].max(), P[:, 2].max(), np.sign(P[:, 0].sum())
+    for k in ('door', 'doorRight'):
+        if k in extras:
+            assert np.allclose(box(m, extras, k), box(bare, bare_ex, k)), (look, k)
 
 
 def _drawn_as_glass(look, m, glass, images):

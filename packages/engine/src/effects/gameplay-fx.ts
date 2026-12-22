@@ -108,6 +108,19 @@ export class GameplayFxState {
     this.reserveHeat();
   }
 
+  /** Nothing on screen at once, without the fades (a new game, a load); the flashes of the last second still count. */
+  clear(): void {
+    this.aberration = 0;
+    this.glitch = 0;
+    this.blur = 0;
+    this.scan = 0;
+    this.scanTarget = 0;
+    this.hurt = 0;
+    this.hurtTarget = 0;
+    this.heat = 0;
+    this.setHeat(0, false);
+  }
+
   private reserveHeat(): void {
     // The pulse is one red peak per cycle; with reduced flashes the colours only drift.
     this.limiter.reserve(this.heatLevel > 0 && !this.reduce ? Math.ceil(heatPulseHz(this.heatLevel)) : 0);

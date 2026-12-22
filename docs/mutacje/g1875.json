@@ -1,0 +1,26 @@
+{
+  "opis": "G-1875 i G-1898: clear() renderera puszcza każdy widok i każdy efekt ekranu, a app po wczytaniu w trakcie dopalacza włącza go z powrotem. Każdy strażnik usunięty osobno.",
+  "testy": ["packages/engine/test/renderer-clear-state.test.ts"],
+  "mutacje": [
+    {"nazwa": "drony: clear() renderera ich nie czyści", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "    this.drones.clear();\n", "zamiana": ""},
+    {"nazwa": "drony: clear() widoków zostawia zwiadowców", "plik": "packages/engine/src/renderer/drones/drone-views.ts", "tekst": "    this.scouts.clear();\n", "zamiana": "", "testy": ["packages/engine/test/drone-flight.test.ts"]},
+    {"nazwa": "tłum zostaje (strażnik widzi inny rodzaj widoku)", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "    this.crowd.clear();\n", "zamiana": ""},
+    {"nazwa": "auta zostają", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "    this.vehicles.clear();\n", "zamiana": ""},
+    {"nazwa": "postacie zostają", "plik": "packages/engine/src/renderer/babylon-renderer.ts", "tekst": "    this.characters.clear();\n", "zamiana": ""},
+    {"nazwa": "cel skanera zostaje", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.setScanning(false);\n    this.scanFocus = null;\n", "zamiana": "    this.setScanning(false);\n"},
+    {"nazwa": "skaner gaśnie zamiast zniknąć", "plik": "packages/engine/src/effects/gameplay-fx.ts", "tekst": "    this.scan = 0;\n", "zamiana": ""},
+    {"nazwa": "skaner po clear() uważa się za włączony", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.setScanning(false);\n", "zamiana": ""},
+    {"nazwa": "gradacja dopalacza zostaje", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.grading.clear();\n", "zamiana": ""},
+    {"nazwa": "gradacja dopalacza gaśnie zamiast zniknąć", "plik": "packages/engine/src/npr/grading.ts", "tekst": "    this.overdrive = 0;\n    this.overdriveTarget = 0;\n", "zamiana": "    this.overdriveTarget = 0;\n"},
+    {"nazwa": "linie prędkości zostają", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.deps.speedLines.clear();\n", "zamiana": ""},
+    {"nazwa": "linie prędkości gasną zamiast zniknąć", "plik": "packages/engine/src/npr/speed-lines.ts", "tekst": "    this.burst = 0;\n    this.intensity = 0;\n", "zamiana": "    this.burst = 0;\n"},
+    {"nazwa": "deszcz zostaje zwolniony", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.play({ kind: \"overdrive\", active: false });\n", "zamiana": ""},
+    {"nazwa": "smugi i iskry zostają", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.effects.clear();\n", "zamiana": ""},
+    {"nazwa": "dym z lufy zostaje", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.muzzle.state.clear();\n", "zamiana": ""},
+    {"nazwa": "błysk wystrzału świeci dalej", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.flash = null;\n    this.blastLit = false;\n", "zamiana": "    this.blastLit = false;\n"},
+    {"nazwa": "światło błysku nie gaśnie na materiałach", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.deps.materials.setFlash(0, 0, 0, 0);\n", "zamiana": ""},
+    {"nazwa": "czerwień i puls pościgu zostają", "plik": "packages/engine/src/renderer/screen-fx.ts", "tekst": "    this.fx.clear();\n", "zamiana": ""},
+    {"nazwa": "app: dopalacz z zapisu nie wraca", "plik": "packages/app/src/controllers/hud-sync.ts", "tekst": "    if (next.domain.ability.activeTime > 0) this", "zamiana": "    if (next.domain.ability.activeTime > 1) this", "testy": ["packages/app/test/overdrive-load-session.test.ts"]},
+    {"nazwa": "app: dopalacz włączany zawsze", "plik": "packages/app/src/controllers/hud-sync.ts", "tekst": "    if (next.domain.ability.activeTime > 0) this", "zamiana": "    if (next.domain.ability.activeTime >= 0) this", "testy": ["packages/app/test/overdrive-load-session.test.ts"]}
+  ]
+}
