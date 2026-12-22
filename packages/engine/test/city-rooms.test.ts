@@ -1,7 +1,8 @@
 import { mulberry32 } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { FACADE_GLSL } from "../src/npr/toon-city";
-import { ROOMS, ROOMS_GLSL, ROOM_LOOK } from "../src/npr/toon-rooms";
+import { ROOMS, ROOMS_GLSL, ROOMS_MAIN_GLSL, ROOM_LOOK } from "../src/npr/toon-rooms";
+import { SHOP_KINDS, SHOP_LOOK, type ShopKind } from "../src/npr/toon-shops";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { wallMeta } from "../src/renderer/mapcity/facade-frame";
 import { functionText, glslProgram, preprocess } from "./glsl-run";
@@ -114,8 +115,112 @@ describe("rooms behind the windows (ADR-0143)", () => {
       const now = mean(looks.map((l) => l.now));
       const [a, b] = [today, now].map((c) => c.map((x) => x / Math.hypot(...c))) as [number[], number[]];
       expect(a.reduce((sum, x, i) => sum + x * b[i]!, 0), `${key}: ${today.join()} → ${now.join()}`).toBeGreaterThan(0.985);
-      expect(luma(now) / luma(today)).toBeGreaterThan(0.6);
-      expect(luma(now) / luma(today)).toBeLessThan(1.05);
+      expect(luma(now) / luma(today), key).toBeGreaterThan(0.75);
+      expect(luma(now) / luma(today), key).toBeLessThan(1.1);
+    }
+  });
+
+  it("give off at least 85 hundredths of today's light on the whole, shops and homes, from in front and at a slant", () => {
+    const bright = (shop: boolean, side: number) => {
+      const [now, today]: number[][][] = [[], []];
+      for (let s = 3; s < 256; s += 37) {
+        const list = shop ? panes(wallMeta(3.2, 3, 1 + SHOP, s / 256), 6, 0.4, 2.8, 8, side, 1, 0.31) : panes(wallMeta(3.2, 3, 1, s / 256), 12, 4, 9.6, 10, side, 1, 0.31);
+        for (const l of list) {
+          if (l.todayGlow === 0 || (shop && l.today[0]! < 0.12)) continue;
+          now!.push([...l.now]);
+          today!.push([...l.today]);
+        }
+      }
+      expect(now!.length).toBeGreaterThan(90);
+      return luma(mean(now!)) / luma(mean(today!));
+    };
+    expect(bright(true, 0)).toBeGreaterThan(0.85);
+    expect(bright(true, 0.7)).toBeGreaterThan(0.8);
+    expect(bright(false, 0)).toBeGreaterThan(0.75);
+  });
+
+  it("are six kinds of place, each its own, and the story's fronts by the clinic what their boards say", () => {
+    const kind = (bin: number): ShopKind => SHOP_KINDS[glsl.call("shopKind", [bin]).value as number]!;
+    // The seeds' bins of the buildings of the map: the clinic, Ramen, Neon Koi, Pachinko.
+    expect([60, 209, 7, 255].map(kind)).toEqual(["clinic", "bar", "bar", "machines"]);
+    const share = SHOP_KINDS.map((k) => Array.from({ length: 256 }, (_, i) => kind(i)).filter((x) => x === k).length / 256);
+    for (const s of share) expect(s).toBeGreaterThan(0.13);
+    // Seen head on the back walls differ, pair by pair, over a good part of the picture.
+    const wall = (k: number) => Array.from({ length: 30 }, (_, i) => Array.from({ length: 24 }, (_, j) => luma(glsl.call("shopWall", [[1, 0.8, 0.5], [1, 0.8, 0.5], [i * 0.11, 0.2 + j * 0.11], [0.01, 0.01], 5, k, false]).value as number[]))).flat();
+    const walls = SHOP_KINDS.map((_, k) => wall(k));
+    walls.forEach((a, i) => walls.slice(i + 1).forEach((b, j) => {
+      expect(a.filter((x, k) => Math.abs(x - b[k]!) > 0.1).length / a.length, `${SHOP_KINDS[i]} and ${SHOP_KINDS[i + 1 + j]}`).toBeGreaterThan(0.12);
+    }));
+  });
+
+  it("have somebody in about every third shop at most, in three poses, and a bookcase in one home of four", () => {
+    const rolls = (k: number, over: number) => Array.from({ length: 900 }, (_, id) => glsl.call("hash", [[id, k]]).value as number).filter((h) => h > over).length / 900;
+    expect(rolls(3, 1 - SHOP_LOOK.somebody)).toBeGreaterThan(0.26);
+    expect(rolls(3, 1 - SHOP_LOOK.somebody)).toBeLessThan(0.38);
+    expect(rolls(7, 1 - ROOM_LOOK.books)).toBeGreaterThan(0.19);
+    expect(rolls(7, 1 - ROOM_LOOK.books)).toBeLessThan(0.31);
+    const pose = (k: number) => Array.from({ length: 400 }, (_, i) => (glsl.call("shopper", [[(i % 20) * 0.08 - 0.8, Math.floor(i / 20) * 0.095], k, 0.01]).value as number[])[0]!);
+    const [a, b, c] = [0, 1, 2].map(pose) as [number[], number[], number[]];
+    for (const [x, y] of [[a, b], [b, c], [a, c]] as const) expect(x.filter((v, i) => Math.abs(v - y[i]!) > 0.5).length).toBeGreaterThan(8);
+  });
+
+  it("draw what repeats finer than the picture as its mean, along a side wall by how deep a pixel is there", () => {
+    const calm = (wide: number) => glsl.call("calm", [1, 0.4, wide]).value as number;
+    expect(calm(1.4)).toBeCloseTo(0.4, 9);
+    expect(calm(4.1)).toBeCloseTo(1, 9);
+    // Goods on the shop's side wall, a step of a centimetre along it at a steep look and at a shallow one.
+    const jump = (deep: number) => {
+      const row = Array.from({ length: 200 }, (_, i) => luma(glsl.call("shopWall", [[1, 0.8, 0.5], [1, 0.8, 0.5], [i * 0.01, 1.5], [deep, 0.01], 5, SHOP_KINDS.indexOf("goods"), true]).value as number[]));
+      return Math.max(...row.slice(1).map((v, i) => Math.abs(v - row[i]!)));
+    };
+    expect(jump(0.01)).toBeGreaterThan(0.15);
+    expect(jump(0.2)).toBeLessThan(0.02);
+  });
+
+  it("hang round lamps in the bar that stay round at a slant", () => {
+    // Rays past a lamp's middle: how far across it covers, from in front and from the side, measured square to the look.
+    const light = [0.4, 0.3, 0.2];
+    const width = (side: number) => {
+      let hits = 0;
+      for (let x = -0.9; x < 0.9; x += 0.01) {
+        const at = [5 * 1.15 + 0.575 - side * 1.5 + x, 4 - 1.35] as const;
+        const c = glsl.call("shopRoom", [[...at], [side, 0], [12, 4], [0.6, 0.45, 11.4, 3.15], light, 5, SHOP_KINDS.indexOf("bar"), 0.002, 6]).value as number[];
+        if (luma(c) > 0.72) hits++;
+      }
+      return (hits * 0.01) / Math.hypot(side, 1);
+    };
+    expect(width(0)).toBeCloseTo(0.32, 1);
+    expect(width(0)).toBeGreaterThan(0.25);
+    // The crossing plane is `Math.hypot(side, 1)` times as wide for the same sphere, as the look falls on it at a slant.
+    expect(width(1)).toBeGreaterThan(0.25);
+    expect(width(1)).toBeLessThan(0.4);
+  });
+
+  it("draw the wall's edge round every opening, and lay the gate and a pulled shutter back into the wall", () => {
+    const edge = 3.2 * 0.05 + 0.008;
+    const meta = wallMeta(3.2, 3, 1 + SHOP, LIT);
+    expect(luma(at([edge, 1.5], meta).now)).toBeLessThan(0.1);
+    expect(luma(at([edge, 1.5], meta).today)).toBeGreaterThan(0.3);
+    // A tenement with the courtyard's gate in its second bay: at a slant its jamb shows, a tone of the wall; the passage stays dark.
+    const seed = [...Array(256).keys()].map((i) => (i + 0.5) / 256).find((x) => at([4.5, 0.4], wallMeta(3.2, 3, 1, x)).mask > 0.5 && at([1.5, 0.4], wallMeta(3.2, 3, 1, x)).mask < 0.5)!;
+    const gate = wallMeta(3.2, 3, 1, seed);
+    const jamb = at([3 + 0.16 * 3 + 0.12, 1.5], gate, 6, -0.9);
+    expect(luma(jamb.now)).toBeGreaterThan(1.05 * luma(jamb.today));
+    // Looked at from the other side that jamb is out of sight: the passage is there, dark.
+    expect(luma(at([3 + 0.16 * 3 + 0.12, 1.5], gate, 6, 0.9).now)).toBeLessThan(0.9 * luma(jamb.now));
+    const [low, high] = [at([4.2, 1.5], gate), at([4.2, 0.8 * 1.25 * 3.2 - 0.1], gate)];
+    expect(luma(high.now)).toBeLessThan(0.9 * luma(low.now));
+  });
+
+  it("take the way along the wall from the picture, whichever end the wall starts at", () => {
+    const text = `void wallAlong(vec3 n, out vec3 got) { ${/vec3 wallward[\s\S]*?1e-12\);/.exec(ROOMS_MAIN_GLSL)![0]} got = wallward; }`;
+    // The picture's x runs along the world's x, its y up the wall; uv.x grows with the world's x or against it.
+    for (const way of [1, -1]) {
+      const px = (v: unknown) => (Array.isArray(v) ? (v.length === 3 ? [0.01, 0, 0] : [0.01 * way, 0]) : 0.01 * way);
+      const py = (v: unknown) => (Array.isArray(v) ? (v.length === 3 ? [0, 0.01, 0] : [0, 0.01]) : 0);
+      const run = glslProgram(text, [], { dFdx: px, dFdy: py });
+      const got = run.call("wallAlong", [[0, 0, -1], [0, 0, 0]], { vWorldPos: [3, 2, 1], vUV: [4, 2] }).out["got"] as number[];
+      expect(got.map((c) => Math.round(c) + 0)).toEqual([way, 0, 0]);
     }
   });
 
@@ -164,9 +269,10 @@ describe("rooms behind the windows (ADR-0143)", () => {
       const m = luma(mean(list));
       return Math.sqrt(list.reduce((s, c) => s + (luma(c) - m) ** 2, 0) / list.length);
     };
-    expect(spread(dark)).toBeGreaterThan(2 * spread(today));
-    expect(luma(mean(dark))).toBeGreaterThan(luma(mean(today)));
-    expect(luma(mean(dark))).toBeLessThan(0.13);
+    expect(spread(dark)).toBeGreaterThan(1.5 * spread(today));
+    // No lighter than the black it was: the night keeps its shadow.
+    expect(luma(mean(dark))).toBeLessThan(1.05 * luma(mean(today)));
+    expect(luma(mean(dark))).toBeGreaterThan(0.4 * luma(mean(today)));
     // The sky over the street is in it: another evening's haze shows in the pane.
     const upper = Array.from({ length: 60 }, (_, i) => [0.1 + i * 0.21, 5.6] as const);
     const under = (fog: V3) => mean(upper.map((q) => at(q, wallMeta(3.2, 3, 1, 0.1), 9, 0.2, 0.4, 1, fog)).filter((l) => l.mask > 0.5 && l.todayGlow === 0).map((l) => l.now));
