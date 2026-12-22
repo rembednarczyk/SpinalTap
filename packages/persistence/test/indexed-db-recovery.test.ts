@@ -9,6 +9,9 @@ import { snapshot } from "./fixtures";
  * dropped (Safari in the background), is not kept until the page reloads. The next try opens the database anew.
  */
 
+/** The test runner's Node, which this browser package has no types of. */
+declare const process: Record<"on" | "off", (event: "unhandledRejection", listener: () => void) => void>;
+
 let dbCounter = 0;
 /** Every connection the store opened, in order. */
 let opened: IDBDatabase[] = [];
@@ -124,18 +127,45 @@ describe("IndexedDbSaveStore after a failure of the database (G-1878)", () => {
     expect(opened).toHaveLength(2);
   });
 
+  it("the old connection's late notice does not drop the new one", async () => {
+    const s = store();
+    await s.put("quick", "a");
+    opened[0]!.close();
+    expect(await s.get("quick")).toBe("a");
+    forceCloseDatabase(opened[0] as never);
+    await aTask();
+    expect(await s.get("quick")).toBe("a");
+    expect(opened).toHaveLength(2);
+  });
+
+  it("a connection dropped inside a read leaves no rejection unhandled: the crash watch would tell of a broken game", async () => {
+    const s = store();
+    await s.put("quick", "a");
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    try {
+      dropInNextTransaction(opened[0]!);
+      expect(await s.get("quick")).toBe("a");
+      await aTask();
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off("unhandledRejection", unhandled);
+    }
+  });
+
   it("lets go of the database when another page deletes it, and starts it over", async () => {
     const s = store();
     await s.put("quick", "a");
     const name = opened[0]!.name;
-    const blocked = vi.fn();
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.deleteDatabase(name);
-      request.onblocked = blocked;
+      request.onblocked = () => {
+        opened[0]!.close();
+        reject(new Error("the store kept the database"));
+      };
       request.onsuccess = () => resolve();
       request.onerror = () => reject(new Error("not deleted"));
     });
-    expect(blocked).not.toHaveBeenCalled();
     expect(await s.keys()).toEqual([]);
     await s.put("quick", "b");
     expect(await s.get("quick")).toBe("b");
