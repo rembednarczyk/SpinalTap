@@ -93,7 +93,7 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
-  ...(boot.cover ? { coverPreview: boot.cover } : {}),
+  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;

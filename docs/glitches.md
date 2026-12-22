@@ -1060,10 +1060,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: tak jak drony; gracz przechodzi przez jadące auto na P−1 i na ulicach; przy okazji: trzy osoby na P−1 (parkingowy, technik, ochroniarz) to mieszkańcy tłumu bez dialogów
 - Pakiet właściciela: packages/sim
 
-### G-493 Magentowa klamra paska na `kaito.vrm`
-- Status: zgłoszone (7.11, budowniczy ADR-0076 etap 2)
-- Ważność: S4 · Zasięg: widoczna też na main; klucz ALPHATEST razy jasny teksel w ścieżce bez odcienia (etap 2 naprawił tylko ścieżkę TINT)
+### G-493 Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
+- Status: w PR #2027; wcześniej: zgłoszone (7.11, budowniczy ADR-0076 etap 2)
+- Ważność: S2 (22.12, wcześniej S4) · Zasięg: widoczna też na main; klucz ALPHATEST razy jasny teksel w ścieżce bez odcienia (etap 2 naprawił tylko ścieżkę TINT)
 - Pakiet właściciela: packages/engine (renderer: toon-shader)
+- 22.12: ta sama przyczyna trafia w twarz Seki: w podglądzie na prawdziwym rendererze (gen22/seki/arkusz_magenta.png) magentowe białka obu oczu, skóra głowy przy spince i na karku. Tęczówka i włosy w seki.vrm mają tryb MASK, a toon-shader.ts:318 maluje wycięte piksele na magentę i nic ich nie wycina. Próba z discard w kopii podglądu usunęła magentę. Do potwierdzenia w pełnej grze; naprawa razem z E0 ADR-0132 jako osobny commit.
+- 22.12: magentowe oczy Seki potwierdzone w pełnej grze (gen22/cien/arkusz_rozmowa_gra.png, klinika i ulica). Naprawia to jedna linia discard.
 
 ### G-496 Posiłki w dokach mogą stać w bryłach
 - Status: zgłoszone (7.11, naprawiacz G-485; pomiar zgrubny)
@@ -3117,20 +3119,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (packages/sim/test)
 - Test przyjęcia: test przełącza flagi także z any i obejmuje podwórko myjni
 
-### G-1294 police-crew: goalOf zmienia pasażerowi drzwi, więc wsiadający przechodzi na drugą stronę auta
-- Ważność: S3 · Zasięg: radiowóz z załogą w akcji policji (ADR-0116 5b2)
-- Opis: Znalezisko przy 5b2 (13.12): packages/sim/src/world/police-crew.ts:98 goalOf wybiera cel załoganta z drzwi, które zależą od stanu auta (car/parked), więc pasażer zmienia drzwi w trakcie dojścia. Do potwierdzenia sondą.
-- Status: zgłoszone (13.12)
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: pasażer radiowozu idzie do tych samych drzwi od startu do wsiadki, ziarna 3, 404, 17
-
-### G-1295 police: restoreUnit po wczytaniu zapisu ustawia drzwi radiowozu inaczej niż w grze ciągłej, drzwi skaczą
-- Ważność: S3 · Zasięg: wczytanie zapisu w trakcie akcji policji z załogą (v60, 5b2)
-- Opis: Znalezisko 5b2 (13.12): packages/sim/src/world/police-save.ts:60 restoreUnit; drzwi (car.door, car.doorR, linia 89 z crewDoors) nie są zapisywane i po wczytaniu skaczą względem klipu załogi. Do potwierdzenia sondą zapis/wczytanie w środku wsiadania.
-- Status: zgłoszone (13.12)
-- Pakiet właściciela: packages/sim
-- Test przyjęcia: zapis i wczytanie w środku klipu drzwi: kąt drzwi po wczytaniu równy grze ciągłej w tym samym kroku
-
 ### G-1296 Radiowóz: drzwi pasażera bez panelu wewnętrznego
 - Ważność: S4 · Zasięg: radiowóz, otwarte drzwi pasażera widziane z bliska lub z wnętrza
 - Opis: Znalezisko 5b2 (13.12): renderer radiowozu (packages/engine/src/renderer) rysuje drzwi pasażera bez wewnętrznego panelu, widać pusty środek.
@@ -3631,13 +3619,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: radiowóz 20 m od graczki włamującej się w środku szeregu aut widzi kradzież albo decyzja w ADR
 - Decyzja użytkownika 22.12: Widzą głowę nad dachem auta, kucnięcie ją chowa. Złoty hash tylko za osobną zgodą.
-
-### G-1391 Radiowóz z martwą załogą po remount liczy się jako obsadzony i widzi graczkę
-- Ważność: S3 · Zasięg: policja, wzrok załogi
-- Opis: Jednostka, której cała załoga zginęła poza autem, po remount ma crew=[] (crewIn odrzuca leżących) i liczy się jako radiowóz z załogą w unitSees, crewWitness i police-shots: puste auto widzi graczkę i kradzieże. police-crew.ts:126-145, police-sight.ts:40. Z czytania kodu, bez sondy. Weryfikator ADR-0116 8a, 17.12.
-- Status: zgłoszone
-- Pakiet właściciela: AI / NPC (sim/src/systems)
-- Test przyjęcia: radiowóz z martwą załogą nie zgłasza kradzieży ani nie strzela
 
 ### G-1392 Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
 - Ważność: S4 · Zasięg: przestępstwa, obezwładnienie (ADR-0065)
@@ -5376,13 +5357,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1868 Radiowóz obławy z jednym policjantem: strzelec z okna strzela, choć w aucie jest sam kierowca
-- Ważność: S3 · Zasięg: pościg heat z radiowozem obławy W-3 z jednoosobową załogą
-- Opis: Po ADR-0116 6h (załogi 2 i 1) radiowóz obławy z 1 osobą, który wejdzie w pościg heat, dostaje window-gunner, choć w środku siedzi tylko kierowca. Zgłosił autor 6h.
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- 21.12 weryfikator 6h: warunki heat ≥ 2, auto drugie według id, graczka za kierownicą i strzelała; wprowadzone w 6h (PR #1993); waga według weryfikatora S4
-
 ### G-1869 Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
 - Ważność: S3 · Zasięg: obława W-3, graczka w aucie
 - Opis: Gdy graczka jest za kierownicą, a heat nie ma, załoga radiowozu obławy wysiada i idzie tropem, a graczka odjeżdża. Pościg autem obławy (np. heat 1 przy wzroku, jak przy patrolu) wymaga decyzji użytkownika. Zgłosił autor ADR-0116 6h.
@@ -5402,12 +5376,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1878 Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
-- Ważność: S3 · Zasięg: przeglądarki zrywające połączenie w tle (Safari); do potwierdzenia na urządzeniu
-- Opis: indexed-db-store.ts zapamiętuje odrzuconą obietnicę openDB (this.db ??=) i nie obsługuje terminated; lista slotów pokazuje brak zapisów. Źródło: audyt kodu 22.12 (Z3, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: persistence
-
 ### G-1879 iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - Ważność: S3 · Zasięg: iPhone i iPad; do potwierdzenia na telefonie
 - Opis: audio-context-host.ts resume() wznawia tylko stan suspended. Źródło: audyt kodu 22.12 (Z7, docs/plany/audyt-kodu-22-12.md).
@@ -5419,12 +5387,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: traffic-system.ts:464 robi bus.on na wspólnym busie i go nie zdejmuje; każdy trzyma encje starego ruchu i rosnącą tablicę strzałów. Źródło: audyt kodu 22.12 (Z5, docs/plany/audyt-kodu-22-12.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim
-
-### G-1881 Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
-- Ważność: S4 · Zasięg: autozapis przy błędzie zapisu
-- Opis: autosave-controller.ts flush() przesuwa sinceTick przed wynikiem zapisu; błąd przy hidden() jest połknięty. Źródło: audyt kodu 22.12 (D1, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: app
 
 ### G-1882 Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
 - Ważność: S4 · Zasięg: wczytanie zapisu z innego miejsca mapy
@@ -5468,27 +5430,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1892 Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
-- Ważność: S4 · Zasięg: obezwładnienie w klipie wsiadania; 2 z 2 w sondzie
-- Opis: standing() w police-crew.ts nie sprawdza incapacitated, klip leci dalej i usuwa postać (TakedownBroken: gone). Źródło: audyt kodu 22.12 (A4, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1893 Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
-- Ważność: S4 · Zasięg: etap engage, gdy załoga nie wysiadła, bo graczka jedzie
-- Opis: policeCarsOf (police-shots.ts:43) uznaje engage bez wysiadłych za auto z martwą załogą. Naprawiać razem z G-1391 jedną funkcją „załoga w środku”. Źródło: audyt kodu 22.12 (A5, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
 - Ważność: S4 · Zasięg: poszukiwanie przez policję ze skanerem; szukanie mija ok. 1,7 raza szybciej
 - Opis: crime-system.ts: tickHeat i runReinforcements dostają ctx.dt, reszta czas świata. Ta sama rozbieżność w routePose (ganger-ai), window-gunner, police-armed, police-stop. Klasa G-1863. Źródło: audyt kodu 22.12 (A6, docs/plany/audyt-kodu-22-12-ai-policja.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1896 Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
-- Ważność: S4 · Zasięg: jednostka po remount zawrócona do pościgu; rozszerza G-1391
-- Opis: crewIn usuwa leżących, crew jest puste, a crewOut na dismount tworzy pełną załogę. Źródło: audyt kodu 22.12 (A8, docs/plany/audyt-kodu-22-12-ai-policja.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
@@ -5911,18 +5855,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools, .github
 
-### G-1987 Nowa gra po śmierci zaczyna się z otwartym telefonem albo włamaniem z poprzedniej gry
-- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: startNewGame nie zamyka paneli (packages/app/src/session-flow.ts:62-72), a robi to wczytanie (111) i tytuł (95). phone i breach mają closesOnScreenChange: false (panels.ts:41-42), więc ekran śmierci ich nie zamyka (session-screen.ts:38). Przycisk: packages/ui/src/menus/death-screen.tsx:17. Gracz może panel zamknąć sam. Nieodtworzone. Plan H1: etap P1.
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1988 Ekran ładowania bez żadnego przycisku, gdy wczytanie padnie z innego powodu niż brak kafla
-- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: Przy dociąganych kaflach wyjątek ze start() trafia do failed() (packages/app/src/controllers/loading-controller.ts:107-109), a tilesNamed (6) daje pustą listę dla błędu bez nazwy kafla. packages/ui/src/menus/loading-screen.tsx:35 pokazuje ponowienie i powrót do tytułu tylko przy niepustej liście. Zostaje F9 albo przeładowanie strony. Nieodtworzone. Plan H1: etap P1.
-- Status: zgłoszone
-- Pakiet właściciela: app, ui
-
 ### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
@@ -5932,18 +5864,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1990 Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej gry
 - Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: loadAsync po await bezwarunkowo woła restore (packages/app/src/controllers/save-controller.ts:170-178); quitToTitle unieważnia tylko ekran ładowania (session-flow.ts:92-98). Przyciski w death-screen.tsx:17, 20 i pause-menu.tsx:44 nie patrzą na busy. To samo start-save-controller.ts:37-48, które podczas zapisu nie ustawia busy. Okno to czas odczytu z IndexedDB. Nieodtworzone. Plan H1: etap P4.
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1991 Uszkodzony stan ink w zapisie: symulacja już podmieniona, narracja stara, komunikat o nieudanym wczytaniu
-- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: narrative.loadState idzie po replaceSimulation (packages/app/src/session-flow.ts:112-115), a walidacja sprawdza tylko, że to napis albo null (packages/persistence/src/validate.ts:112). Skrypt na inkjs potwierdził, że LoadJson rzuca dla {}, pustego napisu i starej wersji. Możliwe przy imporcie pliku i po zmianie biblioteki ink. Plan H1: etap P1.
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1992 Wyjątek w Simulation.fromSnapshot zamyka panele starej gry, która zostaje na ekranie
-- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: closePanels stoi przed fromSnapshot (packages/app/src/session-flow.ts:111-112); błąd łapie dopiero loadAsync (save-controller.ts:181). Dotyczy ścieżki z gotowymi kaflami. Nie sprawdzono, czy walidacja dopuszcza taki zapis. Plan H1: etap P1.
 - Status: zgłoszone
 - Pakiet właściciela: app
 
@@ -6018,6 +5938,76 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko weryfikatora G-1878 (pomiar w Chromium 667 × 375): przycisk ma 32 px wysokości, cel dotyku to 44 px. Gdy ponowienie też się nie uda, ekran się nie zmienia, więc gracz nie wie, że coś się wydarzyło. Dodatkowo Firefox starszy niż 115 w trybie prywatnym pokaże „nie odczytano” zamiast pustych miejsc (z kodu).
 - Status: potwierdzone
 - Pakiet właściciela: ui, app
+
+### G-2005 Dzieci mają sprężyny ciała z plików dorosłych
+- Ważność: S2 · Zasięg: pula child i postacie Hina, Nao; widoczne na main
+- Opis: Pliki mori.vrm i civilian.vrm mają grupy sprężyn J_Sec_*_Bust*, a spring-bones.ts liczy je dla każdej postaci, także dla dzieci ze skalą 0,74–0,76. Dzieciom i dzisiejszemu modelowi Seki sprężyny trzeba wyłączyć w kodzie, z testem na całą obsadę. Znalezione w kodzie, nieoglądane w grze.
+- Status: w PR #2027; wcześniej: zgłoszone (22.12, orkiestrator)
+- Pakiet właściciela: packages/engine (renderer: spring-bones)
+
+### G-2006 Kaito rysuje się bez zapisu głębi
+- Ważność: S3 · Zasięg: kaito.vrm i osiem wpisów obsady na tym pliku; widoczne na main
+- Opis: kaito.vrm jako jedyny ma kolory wierzchołków, loader ustawia mu hasVertexAlpha i materiał nie zapisuje głębi: znikają włosy z przodu i tęczówki. Poprawka z próby: hasVertexAlpha = false przy wczytaniu w packages/engine/src/renderer/model-library.ts. Potwierdzone w pełnej grze przez niezależną kontrolę próby cieniowania (22.12).
+- Status: w PR #2027; wcześniej: zgłoszone (22.12, próba ADR-0132)
+- Pakiet właściciela: packages/engine (renderer: model-library)
+
+### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
+- Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
+- Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
+- Status: zgłoszone (22.12, weryfikator G-1391)
+- Pakiet właściciela: packages/sim (systems/ai: policja)
+
+### G-2008 Po braku kafli ekran ładowania ma tylko Przeładuj
+- Ważność: S4 · Zasięg: wczytanie po aktualizacji mapy, gdy kafle nie przyjdą
+- Opis: Ekran ładowania nie daje wtedy powrotu do tytułu; pilnuje tego test do decyzji B3c8d4. Druga część: uszkodzony stan ink przy gotowych kaflach pokazuje toast z surowym angielskim błędem (loadAsync w save-controller.ts). Znalezione przy H1 P1 (22.12).
+- Status: zgłoszone (22.12, autor H1 P1)
+- Pakiet właściciela: packages/app (controllers)
+- 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
+
+### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
+- Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
+- Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
+- Status: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/app (session-parts, panels)
+
+### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
+- Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
+- Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
+- Status: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/narrative
+
+### G-2011 W biegu dłoń Seki przechodzi przez udo i pośladek
+- Ważność: S2 · Zasięg: wszystkie postacie w chodzie i biegu, najbardziej widoczne u dzieci
+- Opis: Zamach ręki w animacji biegu wchodzi w ciało, a palce wychodzą po drugiej stronie. Dzisiejszy model też to ma; przy spodniach z nowego stroju widać to jak dziurę ze skórą. Źródło: ocena strojów z 22.12 (proby/generator-22-12, gen22/stroj); który klip i która kość, nie ustalono. Naprawić przed etapem E8s ADR-0132.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+- Pomiar z podglądu E2b (22.12): dłonie ganger.vrm wchodzą w spodnie w chodzie i biegu na 63-72 mm, przedramię w tors na ok. 50 mm; błąd dotyczy więc wspólnej animacji, a nie samej Seki. Pomiar: pnpm podglad:postac, raport.json.
+- Weryfikator #2026: civilian.vrm w chodzie ma dłoń w spódnicy na 106 mm i przedramię w swetrze na 65 mm (raport podglądu, na arkuszu z boku przedramienia nie widać).
+- 22.12, po E0 (#2027): najwyższy priorytet wśród animacji. W nowych strojach dzieci dłoń przebija spódnicę z przodu i wygląda jak plama skóry (Hina, chód z przodu, arkusz przed-po-ruch.png). Ważność S2 dla dzieci. Naprawa zaraz po 0125 4b2a, bo dotyka tej samej animacji; próg: dłoń i przedramię poza ubraniem w całym cyklu chodu i biegu na wszystkich plikach VRM.
+
+### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
+- Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
+- Opis: Na części klatek po zmianie ubrania tors, kurtka Hebi albo skarpety są prawie białe. Widziane na stronie podglądu z dzisiejszą Seki i trzema nowymi strojami (arkusz_ekwipunek_po.png), przyczyna nieustalona. W pełnej grze niesprawdzone.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2013 Miernik pól klas nie liczy pól odziedziczonych
+- Ważność: S4 · Zasięg: strażnik kodu tools/code-health, bez wpływu na gracza
+- Opis: Interfejs, który przenosi pola do typu bazowego (extends), mieści się w limicie bez zmniejszenia. Znalezione w PR #2028: Transform ma w mierniku 26 pól, a naprawdę 28. Naprawa: licz pola razem z odziedziczonymi z tego samego repozytorium, z testem i nową linią bazową tam, gdzie liczby wzrosną.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2014 Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
+- Ważność: S3 · Zasięg: Seki w kurtce Hebi, widok z tyłu; kołnierz zwykle zasłania
+- Opis: clothRemainder w garment-cover.ts nie kopiuje sideOrientation, więc kark znika albo jest szary. Jedna linia na kopii zbudowanej gry przywróciła kark i porty. Prześwietlenie torsu pod kurtką zostaje także z nią, przyczyna nieustalona (por. G-2012). Naprawić przed E8s ADR-0132 i wtedy zdjąć z modelu obejście z dwustronną skórą. Źródło: proby/generator-22-12, gen22/stroj/ostatni-kurs/raport.md.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2015 Włosy przechodzą przez hełm
+- Ważność: S3 · Zasięg: Seki w hełmie, każda kamera z zewnątrz
+- Opis: Grzywka i czubek włosów zakrywają prawie całą skorupę hełmu, z przodu zostaje wąski pasek. Dotyczy dzisiejszego i nowego modelu. Naprawa: chować włosy powyżej brzegu hełmu, gdy jest założony. Naprawić przed E8s ADR-0132.
+- Status: potwierdzone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

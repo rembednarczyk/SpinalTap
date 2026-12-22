@@ -25,12 +25,14 @@ const weightOn = (mesh: Mesh, kept: ReadonlySet<number>): Float32Array => {
  * Seki's FPP arms): a triangle stays when one of its corners is mostly on them. The vertices are
  * copied and compacted, so the shared geometry of the file and its other instances stays whole;
  * the mesh keeps the source's skeleton, material and place in the hierarchy. Null when no
- * triangle is left.
+ * triangle is left. `within`: only triangles with every corner inside it, in the file's own space.
  */
-export const armMesh = (source: Mesh, kept: ReadonlySet<number>, name: string): Mesh | null => {
+export const armMesh = (source: Mesh, kept: ReadonlySet<number>, name: string, within?: (x: number, y: number, z: number) => boolean): Mesh | null => {
   const indices = source.getIndices();
   if (!indices || !source.skeleton) return null;
   const weight = weightOn(source, kept);
+  const at = within ? source.getVerticesData(VertexBuffer.PositionKind) : null;
+  const outside = (v: number): boolean => !!at && !within!(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!);
   const remap = new Map<number, number>();
   const picked: number[] = [];
   for (let t = 0; t + 2 < indices.length; t += 3) {
@@ -38,6 +40,7 @@ export const armMesh = (source: Mesh, kept: ReadonlySet<number>, name: string): 
     const b = indices[t + 1]!;
     const c = indices[t + 2]!;
     if (weight[a]! < ARM_WEIGHT && weight[b]! < ARM_WEIGHT && weight[c]! < ARM_WEIGHT) continue;
+    if (outside(a) || outside(b) || outside(c)) continue;
     for (const i of [a, b, c]) {
       let j = remap.get(i);
       if (j === undefined) remap.set(i, (j = remap.size));

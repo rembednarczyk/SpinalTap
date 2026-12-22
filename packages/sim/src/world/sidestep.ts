@@ -58,6 +58,9 @@ export const stepDodge = (ctx: SimContext, p: Entity, frozen: boolean): boolean 
   return true;
 };
 
+/** The side of a facing `yaw` the dodge goes to: 1 right, -1 left (right of the facing is (cos, -sin)). */
+export const dodgeSide = (d: RollState, yaw: number): 1 | -1 => (d.dir.x * Math.cos(yaw) - d.dir.z * Math.sin(yaw) >= 0 ? 1 : -1);
+
 /** The velocity of the dodge over this step, from `t` to `t + dt`: an even pace that adds up to DODGE_DISTANCE. */
 export const dodgeVelocity = (d: RollState, dt: number): { x: number; y: number; z: number } => {
   const speed = (DODGE_DISTANCE * (Math.min(DODGE_TIME, d.t + dt) - Math.min(DODGE_TIME, d.t))) / DODGE_TIME / dt;

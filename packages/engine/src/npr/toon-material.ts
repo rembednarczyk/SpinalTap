@@ -1,4 +1,5 @@
 import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
+import { type CityLook, TODAY_LOOK } from "./city-look";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
@@ -9,6 +10,7 @@ import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonWetGround } from "./toon-wet-ground";
 
+export type { CityLook } from "./city-look";
 export type { ShadowBinding } from "./toon-scene-uniforms";
 
 export interface ImportedMaterialOptions {
@@ -63,6 +65,8 @@ export class ToonMaterials {
     rig: LightingRig = NIGHT_RIG,
     /** The folder of the detail textures (ADR-0092); without it they stay grey. */
     detailFolder: string | null = null,
+    /** The parts of the trial look of the city compiled in (ADR-0143). */
+    readonly cityLook: CityLook = TODAY_LOOK,
   ) {
     this.look = new ToonSceneUniforms(rig);
     this.detail = new DetailTextures(scene);

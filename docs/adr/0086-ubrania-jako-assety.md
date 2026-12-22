@@ -84,6 +84,8 @@ Sprawdzone przez strony źródeł i API wyszukiwarki Sketchfaba (`license=by`, `
 - Z [ADR-0073](archiwum/0073-ikony-przedmiotow-i-wyglad-ubran.md) przeszły tu lamówka, wspólne kolory i kombinezon.
 
 ### Etapy, które zostały
+**22.12:** U1, U2 i U6 przejmuje generator z ADR-0132 (etapy E10 i E11), warunki przyjęcia zostają te same. Tu zostają U3–U5.
+
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
 | U1 | hełm z własnego skryptu Blendera, chowa włosy | M | nic | nowe `tools/blender/garments/`, `app/public/garments/helmet.glb`, `garment-addons.ts`, `garment-dress.ts` |

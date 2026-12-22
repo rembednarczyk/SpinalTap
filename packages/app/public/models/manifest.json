@@ -1,5 +1,5 @@
 {
-  "heroine": { "url": "seki.vrm", "scale": 1.04 },
+  "heroine": { "url": "seki.vrm", "scale": 1.04, "shorts": true },
   "fixer": { "url": "kaito.vrm", "scale": 1.03, "dress": { "tie": "#2c3148", "hair": "#6e6a66" } },
   "ganger": { "url": "ganger.vrm", "scale": 1.07 },
   "civilian": { "url": "civilian.vrm", "scale": 0.97 },
