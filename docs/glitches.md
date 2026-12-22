@@ -5957,6 +5957,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: testy
 
+### G-1982 Klawisz B w aucie trąbi i jednocześnie przełącza stację radia
+- Ważność: S3 · Zasięg: jazda, klawiatura; każde użycie klaksonu
+- Opis: Z kodu: horn: ["KeyB"] (packages/engine/src/input/keymap.ts:77) i RADIO_KEY = "KeyB" (packages/ui/src/radio/radio.tsx:7), oba działają za kierownicą. Klawisz jest w RESERVED_KEYS (menus/key-label.ts:63), więc gracz go nie przestawi. Potrzebny inny klawisz dla jednej z czynności. Znalezisko paczki G-1951.
+- Status: potwierdzone
+- Pakiet właściciela: engine (input), ui
+
+### G-1983 Klawisz I otwiera menu postaci nad telefonem i nad oknem włamania
+- Ważność: S3 · Zasięg: telefon albo breach otwarty, klawiatura
+- Opis: Odtworzone przez autora paczki G-1951: dwa okna naraz, klasa G-1977 (cechy paneli w packages/app/src/panels.ts nie blokują menu).
+- Status: potwierdzone
+- Pakiet właściciela: app, ui
+
+### G-1984 Enter w oknie czekania zamyka też kartę rozliczenia kontraktu pod nim
+- Ważność: S4 · Zasięg: karta rozliczenia na ekranie i otwarte czekanie
+- Opis: Odtworzone przez autora paczki G-1951: nasłuch Entera w contract-card.tsx:104 nie sprawdza, czy nad kartą jest okno. Klasa G-1956.
+- Status: potwierdzone
+- Pakiet właściciela: ui
+
+### G-1985 Szum repulsorów aut gra dalej, gdy zegar gry stoi
+- Ważność: S4 · Zasięg: pauza, dialog i czekanie przy autach na repulsorach
+- Opis: Z kodu: audio.hover.set w pętli klatki packages/app/src/main.tsx:285 dostaje auta także przy stojącym zegarze. Klasa G-1876, której poprawka ucisza silnik i czujnik, ale nie repulsory.
+- Status: potwierdzone
+- Pakiet właściciela: app, engine (audio)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
