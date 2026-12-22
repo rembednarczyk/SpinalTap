@@ -111,14 +111,14 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "spód balkonu 2,4 m",
+   "nazwa": "spód balkonu 2.4 m",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
    "tekst": "export const OVERHEAD = 2.9;",
    "zamiana": "export const OVERHEAD = 2.4;",
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "spód balkonu 3,4 m",
+   "nazwa": "spód balkonu 3.4 m",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
    "tekst": "export const OVERHEAD = 2.9;",
    "zamiana": "export const OVERHEAD = 3.4;",
@@ -137,6 +137,34 @@
    "tekst": "export const NO_FRONT = -1;",
    "zamiana": "export const NO_FRONT = -3;",
    "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "SURE x0.5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/capsule.ts",
+   "tekst": "const SURE = 0.02;",
+   "zamiana": "const SURE = 0.01;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SURE x3",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/capsule.ts",
+   "tekst": "const SURE = 0.02;",
+   "zamiana": "const SURE = 0.06;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CLEAR_FROM x0.5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/taken.ts",
+   "tekst": "const CLEAR_FROM = 0.2;",
+   "zamiana": "const CLEAR_FROM = 0.1;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CLEAR_FROM x3",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/taken.ts",
+   "tekst": "const CLEAR_FROM = 0.2;",
+   "zamiana": "const CLEAR_FROM = 0.6;",
+   "oczekiwanie": "pada"
   }
  ]
 }
