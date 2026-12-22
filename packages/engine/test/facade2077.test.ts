@@ -58,6 +58,8 @@ describe("the frames round the windows (ADR-0143, P3a)", () => {
           const gap = b.u1 <= g.u0 + 0.05 ? g.u0 - b.u1 : b.u0 - g.u1;
           expect(gap, d.id).toBeGreaterThanOrEqual(0);
           expect(gap, d.id).toBeLessThanOrEqual(0.01);
+          // Half a centimetre: the shader's own rounding of a bay stays under it.
+          expect(gap, d.id).toBeCloseTo(0.005, 3);
         }
       }
       // What lies on the wall lies on plaster: no flat piece covers a painted pane.
@@ -116,6 +118,26 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     expect(OVERHEAD).toBeGreaterThanOrEqual(2.9);
   });
 
+  it("hangs its balconies as people build them: a floor a hand thick, its brackets under it, the rail at a waist's height and more", () => {
+    let seen = 0;
+    each((c, _, blocks) => {
+      for (const floor of blocks) {
+        if (floor.part !== "balcony" || floor.to < 0.6 || floor.y1 - floor.y0 > 0.25) continue;
+        // Its hold: from its brackets' feet to over the rail, kept right after the floor's own block.
+        const hold = blocks[blocks.indexOf(floor) + 1]!;
+        if (hold.u0 !== floor.u0 || hold.u1 !== floor.u1 || hold.from !== 0 || hold.y1 - hold.y0 < 0.5) continue;
+        seen++;
+        expect(floor.y1 - floor.y0, say(c, floor)).toBeGreaterThanOrEqual(0.12);
+        expect(floor.y1 - floor.y0, say(c, floor)).toBeLessThanOrEqual(0.2);
+        expect(floor.y0 - hold.y0, say(c, hold)).toBeGreaterThanOrEqual(0.25);
+        expect(floor.y0 - hold.y0, say(c, hold)).toBeLessThanOrEqual(0.4);
+        expect(hold.y1 - floor.y1, say(c, hold)).toBeGreaterThanOrEqual(0.9);
+        expect(hold.y1 - floor.y1, say(c, hold)).toBeLessThanOrEqual(1.2);
+      }
+    });
+    expect(seen).toBeGreaterThan(12);
+  });
+
   it("covers the old bands past their top and foot, and leaves the neon tube under the eave alone", () => {
     each((c, w, blocks, front) => {
       const base = c.f.b.base;
@@ -134,6 +156,7 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     });
     expect(TUBE_CLEAR).toBeLessThanOrEqual(0.58 + 1e-9);
     expect(COVER).toBeGreaterThanOrEqual(0.02);
+    expect(COVER).toBeLessThanOrEqual(0.05);
   });
 });
 
@@ -161,6 +184,8 @@ describe("the fronts' share of the mesh and the light (ADR-0143, P3a)", () => {
       expect(lit / area, c.d.id).toBeLessThanOrEqual(0.02);
       const luma = (k: readonly number[]) => 0.2126 * k[0]! + 0.7152 * k[1]! + 0.0722 * k[2]!;
       expect(luma(stuccoOf(c.f.style.plaster)) / luma(hexColor(c.f.style.plaster)), c.d.id).toBeGreaterThanOrEqual(1.2);
+      // Not so light that the day washes the plaster's own colour out of it.
+      expect(luma(stuccoOf(c.f.style.plaster)) / luma(hexColor(c.f.style.plaster)), c.d.id).toBeLessThanOrEqual(1.5);
     }
   });
 });

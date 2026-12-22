@@ -1,0 +1,142 @@
+{
+ "opis": "ADR-0143 P3a-1: fronty 2077",
+ "testy": [
+  "packages/engine/test/facade2077.test.ts",
+  "packages/engine/test/facade2077-table.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "siatka okien +5 cm",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/window-grid.ts",
+   "tekst": "u0: (bay + r[0]) * g.bay, u1: (bay + r[1]) * g.bay",
+   "zamiana": "u0: (bay + r[0]) * g.bay + 0.05, u1: (bay + r[1]) * g.bay + 0.05",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez rezerwacji neonów",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/taken.ts",
+   "tekst": "...platesHeld(f, w), ...signs(w)",
+   "zamiana": "...signs(w)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez rezerwacji szyldów",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/taken.ts",
+   "tekst": "...platesHeld(f, w), ...signs(w)",
+   "zamiana": "...platesHeld(f, w)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez kabli",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/taken.ts",
+   "tekst": ", ...overheadHeld(f, w, over)]",
+   "zamiana": "]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wykusz niżej o 0,5 m",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "tekst": "const y0 = k.floor(row) + (row === 1 ? LEDGE.top + 0.24",
+   "zamiana": "const y0 = k.floor(row) - 0.5 + (row === 1 ? LEDGE.top + 0.24",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klimatyzatory niepomijane",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "planWallClutter(sink, f, onWalls)",
+   "zamiana": "planWallClutter(sink, f, place)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "markizy niepomijane",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "planFacadeExtras(f, onWalls, obstacles)",
+   "zamiana": "planFacadeExtras(f, place, obstacles)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przęsło za końcem ściany",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/window-grid.ts",
+   "tekst": "bays: Math.round(w.length / bay)",
+   "zamiana": "bays: Math.round(w.length / bay) + 1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "UV wykusza od zera",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/capsule.ts",
+   "tekst": "const [v0, v1] = [storey * 1.25, storey * 1.25 + (y1 - y0)]",
+   "zamiana": "const [v0, v1] = [0, y1 - y0]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ziarno wykusza dowolne",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/capsule.ts",
+   "tekst": "const seed = capsuleSeed(fr.f.b.look, panes, rows);",
+   "zamiana": "const seed = seedBin(0);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okna nie biegną za drzwiami (blisko)",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "planNearBuilding(sink, f, over !== null && designOf(f) !== null)",
+   "zamiana": "planNearBuilding(sink, f)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "okna nie biegną za drzwiami (daleko)",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "planFarBuilding(far, f, facades && designOf(f) !== null)",
+   "zamiana": "planFarBuilding(far, f)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska w świetle okna 1 cm",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
+   "tekst": "export const FRAME_GAP = 0.005;",
+   "zamiana": "export const FRAME_GAP = -0.01;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska 2 cm od okna",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
+   "tekst": "export const FRAME_GAP = 0.005;",
+   "zamiana": "export const FRAME_GAP = 0.02;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klinika bez wolnego pola na patronkę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "tekst": "row >= clear.rows[0] && row <= clear.rows[1] + 1",
+   "zamiana": "row > 99",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "spód balkonu 2,4 m",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
+   "tekst": "export const OVERHEAD = 2.9;",
+   "zamiana": "export const OVERHEAD = 2.4;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "spód balkonu 3,4 m",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
+   "tekst": "export const OVERHEAD = 2.9;",
+   "zamiana": "export const OVERHEAD = 3.4;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "NO_FRONT 0",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/taken.ts",
+   "tekst": "export const NO_FRONT = -1;",
+   "zamiana": "export const NO_FRONT = 0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "NO_FRONT -3 (każda liczba ujemna znaczy to samo)",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/taken.ts",
+   "tekst": "export const NO_FRONT = -1;",
+   "zamiana": "export const NO_FRONT = -3;",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}

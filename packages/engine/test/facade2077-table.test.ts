@@ -3,7 +3,8 @@ import { MAP_CHUNKS, WORLD_STREET_PROPS } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { type FacadeFrame, type Wall, frameWallMeta } from "../src/renderer/mapcity/facade-frame";
 import { FRONT, designOf, facadeDesigns, isFront, lookOfId } from "../src/renderer/mapcity/facade2077/assigned";
-import { CLEAR, Taken, UNDER_CABLES } from "../src/renderer/mapcity/facade2077/taken";
+import { REACH } from "../src/renderer/mapcity/facade2077/parts";
+import { CLEAR, NO_FRONT, type Overhead, Taken, UNDER_CABLES } from "../src/renderer/mapcity/facade2077/taken";
 import { upperGlass, wallGrid } from "../src/renderer/mapcity/facade2077/window-grid";
 import { shaderGlass } from "./facade-glass-mask";
 import { type FrontCase, buildingsOfCity, clinicCell } from "./facade2077-fixture";
@@ -141,6 +142,22 @@ describe("what a wall holds (ADR-0143, P3a)", () => {
     expect(UNDER_CABLES).toBeLessThanOrEqual(0.3);
   });
 
+  it("reads a cable along the wall as far out as anything here reaches, a hand round its thread", () => {
+    const c = clinicCell().fronts.find((x) => x.d.id === "w67499274")!;
+    const w = fronts(c)[0]!;
+    const at = (u: number, out: number) => ({ x: w.a.x + ((w.b.x - w.a.x) * u) / w.length + w.nx * out, y: c.f.b.base + 8, z: w.a.z + ((w.b.z - w.a.z) * u) / w.length + w.nz * out });
+    const cable = (out: number): Overhead => ({ threads: [{ what: "cable", a: at(1, out), b: at(4, out), sag: 0 }], bridges: [] });
+    const on = (out: number) => Taken.on(c.f, w, c.d, 0, cable(out)).all.filter((h) => h.what === "cable");
+    expect(on(1.05).length).toBeGreaterThan(20);
+    expect(on(1.15)).toEqual([]);
+    const [low, high] = [Math.min(...on(1).map((h) => h.y0)), Math.max(...on(1).map((h) => h.y1))];
+    expect(8 - low).toBeGreaterThanOrEqual(0.1);
+    expect(8 - low).toBeLessThanOrEqual(0.2);
+    expect(high - 8).toBeCloseTo(8 - low, 9);
+    // The farthest piece built here (`REACH.high`) and its clearance are within it.
+    expect(REACH.high + CLEAR).toBeLessThanOrEqual(1.05);
+  });
+
   it("gives the stretches between, those long enough", () => {
     const t = held("board");
     expect(t.stretches(0, 6, 4, 5, 0.1, 0.5)).toEqual([[0, 2 - CLEAR], [3 + CLEAR, 6]]);
@@ -168,5 +185,8 @@ describe("what a wall holds (ADR-0143, P3a)", () => {
     // A table's furniture is on its own front alone.
     const c = clinicCell().fronts.find((x) => x.d.id === "w67498760")!;
     expect(fronts(c).map((w, i) => Taken.on(c.f, w, c.d, i, clinicCell().over).all.filter((h) => h.what === "door").length)).toEqual([0, 2]);
+    const one = clinicCell().fronts.find((x) => x.d.id === "w67499280")!;
+    const doors = (front: number) => Taken.on(one.f, fronts(one)[0]!, one.d, front, clinicCell().over).all.filter((h) => h.what === "door").length;
+    expect([doors(0), doors(NO_FRONT)]).toEqual([1, 0]);
   });
 });
