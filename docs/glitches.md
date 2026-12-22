@@ -6077,6 +6077,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: e2e (QA)
 
+### G-2001 Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
+- Ważność: S3 · Zasięg: jedno miejsce, akt II
+- Opis: Według pomiaru z karty lokacji alchemia-pawilon-dach (przesmyk 0,97 m między dachem zaplecza a dachem trójkąta) gracz nie dojdzie do torby stash:targ-roof w (431,3; -2,7). Osiągalność Rena sprawdza alchemia-pavilion.test.ts. Znalezione w przeglądzie ADR 22.12 (ADR-0102), z odczytu karty; naprawa zaczyna od testu dojścia do torby, a gdy test przejdzie, poprawia się tylko kartę.
+- Status: zgłoszone
+- Pakiet właściciela: sim (content)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
