@@ -745,6 +745,42 @@
    "testy": [
     "packages/engine/test/fpp-kick.test.ts"
    ]
+  },
+  {
+   "nazwa": "cios w symulacji zawsze trwa",
+   "plik": "packages/sim/src/presentation/render-sync.ts",
+   "tekst": "{ blow: e.melee.phase !== \"idle\" }",
+   "zamiana": "{ blow: true }",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cios w symulacji nigdy nie trwa",
+   "plik": "packages/sim/src/presentation/render-sync.ts",
+   "tekst": "{ blow: e.melee.phase !== \"idle\" }",
+   "zamiana": "{ blow: false }",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obraz nie słucha końca ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "t.moves?.blow === false || taken(t)",
+   "zamiana": "taken(t)",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "unik ginie bez ciosu",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "if (dodge && !taken(t))",
+   "zamiana": "if (dodge && !endsSwing(t))",
+   "testy": [
+    "packages/app/test/melee-moves-picture.test.ts"
+   ]
   }
  ]
 }
