@@ -20,12 +20,16 @@ const isCall = (c: unknown): boolean => isObject(c) && isVec(c.at) && c.kind ===
 /** Its line's length (m): its points as pairs of numbers. */
 const lineLength = (points: readonly (readonly number[])[]): number => points.slice(1).reduce((l, q, i) => l + Math.hypot(q[0]! - points[i]![0]!, q[1]! - points[i]![1]!), 0);
 
-/** A way: a line of some length (two points apart at least; a unit on none stands for good), a speed above 0 at each, a cost at least 0. */
-const isPath = (p: unknown): boolean =>
+/**
+ * A way: a line of some length (two points apart at least; a unit on none stands for good), a speed above 0 at each, a cost
+ * at least 0. A unit on its `return` may have one of no length, a point at least: it is back on its beat already and goes
+ * off or on along it. The game made such a way till G-1873, so the saves of that step load.
+ */
+const isPath = (p: unknown, stage: string): boolean =>
   isObject(p) &&
   Array.isArray(p.points) &&
   p.points.every((q) => Array.isArray(q) && q.length === 2 && isNum(q[0]) && isNum(q[1])) &&
-  lineLength(p.points as number[][]) > 0 &&
+  (stage === "return" ? p.points.length > 0 : lineLength(p.points as number[][]) > 0) &&
   Array.isArray(p.speeds) &&
   p.speeds.length === p.points.length &&
   p.speeds.every((v) => isNum(v) && v > 0) &&
@@ -41,7 +45,7 @@ const findUnitError = (u: unknown): string | null => {
   if (!Number.isInteger(u.unit) || (u.unit as number) < 0 || (u.unit as number) >= MOST_POLICE_BEATS) return "police unit beat";
   if (!isCall(u.call)) return "police unit call";
   if (typeof u.stage !== "string" || !STAGES.includes(u.stage)) return "police unit stage";
-  if (!isPath(u.path)) return "police unit path";
+  if (!isPath(u.path, u.stage)) return "police unit path";
   if (![u.along, u.stuck, u.ghost, u.unseen, u.blocked].every((n) => isNum(n) && n >= 0) || !isNum(u.left) || !isNum(u.aside)) return "police unit counters";
   if (!isInput(u.input)) return "police unit input";
   if (u.car !== undefined) {
