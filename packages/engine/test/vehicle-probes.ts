@@ -138,14 +138,7 @@ const AHEAD_EL: readonly number[] = [0, 5, 10];
  */
 export const windowHits = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind): string[] => {
   const eye = [seat.x, rise(seat) + 0.95, seat.z] as const;
-  if (!kind) {
-    return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
-      .filter(([dy, dz]) => {
-        const l = Math.hypot(1, dy, dz);
-        return seesFace(t, eye, [Math.sign(seat.x) / l, dy / l, dz / l]);
-      })
-      .map(([dy, dz]) => `${dy}/${dz}`);
-  }
+  if (!kind) return sedanWindowHits(t, seat);
   const F = faceTable(t);
   const out: string[] = [];
   const rays = [...SIDE_AZ.flatMap((az) => SIDE_EL.map((el) => [az, el, 0] as const)), ...AHEAD_AZ.flatMap((az) => AHEAD_EL.map((el) => [az, el, 1] as const))];
@@ -157,6 +150,33 @@ export const windowHits = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: n
     else if (shell && kind(shell.face) === "glass" && hits.some((x) => x.facing && x.dist < shell.dist - 1e-4)) out.push(`${az}/${el}`);
   }
   return out;
+};
+
+/** A plate behind a close-up's panes (its file's `plates`, ADR-0131 pkt 5) and its panes (`glass`), by triangle. */
+export interface PlatesAt {
+  readonly plate: (triangle: number) => boolean;
+  readonly glass: (triangle: number) => boolean;
+}
+
+/**
+ * `windowHits` with no `kind`: a sedan's window, its three rays (`dy/dz`) meeting a face turned to her within 2.5 m. On a
+ * close-up with plates (`plates`) a plate turned to her counts before a pane alone (at it a tenth of a millimetre on): one
+ * laid on the body from inside with no pane behind it is the body's (a hovercar's pillar, culled from her seat before
+ * ADR-0131 3b, the street seen through a pane across the cabin through it), not her window.
+ */
+export const sedanWindowHits = (t: VehicleTemplate, seat: SeatAt, plates?: PlatesAt): string[] => {
+  const eye = [seat.x, rise(seat) + 0.95, seat.z] as const;
+  const F = plates && faceTable(t);
+  return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
+    .filter(([dy, dz]) => {
+      const l = Math.hypot(1, dy, dz);
+      const d = [Math.sign(seat.x) / l, dy / l, dz / l];
+      if (!F || !plates) return seesFace(t, eye, d);
+      const hits = hitsAlong(F, eye, d, 2.5);
+      const pane = hits.find((x) => plates.glass(x.face));
+      return hits.some((x) => x.facing && (!plates.plate(x.face) || (pane !== undefined && x.dist < pane.dist + 1e-4)));
+    })
+    .map(([dy, dz]) => `${dy}/${dz}`);
 };
 
 /** The template's faces as rays meet them: corners and edges flat, and their corners' normals summed (`seesFace`). */
@@ -348,6 +368,41 @@ export const throughGlass = (t: VehicleTemplate, kind: (triangle: number) => Gla
         if ((shown && shown.dist <= (hole?.dist ?? Infinity)) || (pane && pane.dist < end)) continue;
         const meet = hole && eye.map((v, k) => (v + d[k]! * hole.dist).toFixed(2)).join(", ");
         out.push(`${az}/${h}: ${f / 12} (${mid.map((v) => v.toFixed(2)).join(", ")}) ${hole ? `to ${hole.face} at (${meet})` : "to no face"}`);
+      }
+    }
+  }
+  return out;
+};
+
+/**
+ * The rays from under the car and low beside it (an overturned or rolled car shows its underside, G-1158; the close-up
+ * draws its tilt): from 12 eyes 1.5 m under its footprint and 8 round it 0.05 m up, 2 m off, to a grid over its
+ * footprint 0.5 m up (the cabin over the floor). A finding where the first face met past the panes is turned away
+ * with none turned to the ray within 1 cm (`hole`), or no face turned to the ray at all (`through`, the street past
+ * the car): `under|low x,z: hole|through`. Empty when the underside is whole.
+ */
+export const underRays = (t: VehicleTemplate, kind: (triangle: number) => GlassKind): string[] => {
+  const F = faceTable(t);
+  const P = t.positions;
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) [lo[k], hi[k]] = [Math.min(lo[k]!, P[i + k]!), Math.max(hi[k]!, P[i + k]!)];
+  const [cx, cz, hx, hz] = [(lo[0]! + hi[0]!) / 2, (lo[2]! + hi[2]!) / 2, (hi[0]! - lo[0]!) / 2, (hi[2]! - lo[2]!) / 2];
+  const eyes: [string, number[]][] = [];
+  for (const x of [-0.6, 0, 0.6]) for (const z of [-0.65, -0.22, 0.22, 0.65]) eyes.push(["under", [cx + x * hx, -1.5, cz + z * hz]]);
+  for (let a = 0; a < 360; a += 45) eyes.push(["low", [cx + Math.sin((a * Math.PI) / 180) * (hx + 2), 0.05, cz + Math.cos((a * Math.PI) / 180) * (hz + 2)]]);
+  const out: string[] = [];
+  for (const [name, eye] of eyes) {
+    for (let i = 0; i <= 6; i++) {
+      for (let j = 0; j <= 12; j++) {
+        const q = [cx + (i / 3 - 1) * 0.7 * hx, 0.5, cz + (j / 6 - 1) * 0.8 * hz];
+        const v = [q[0]! - eye[0]!, q[1]! - eye[1]!, q[2]! - eye[2]!];
+        const l = Math.hypot(v[0]!, v[1]!, v[2]!);
+        const hits = hitsAlong(F, eye, [v[0]! / l, v[1]! / l, v[2]! / l], l + 8).filter((h) => kind(h.face) !== "glass");
+        const first = hits[0];
+        const at = `${name} ${q[0]!.toFixed(2)},${q[2]!.toFixed(2)}`;
+        if (!hits.some((h) => h.facing)) out.push(`${at}: through`);
+        else if (first && !first.facing && !hits.some((h) => h.facing && h.dist - first.dist < 0.01)) out.push(`${at}: hole`);
       }
     }
   }

@@ -4,7 +4,8 @@ import { CarSmoke, SmokingCars } from "./car-smoke";
 import { VehicleIndicators } from "./vehicle-indicators";
 import { CloseUpFiles, type FetchBytes } from "./vehicle-closeup-files";
 import { Fleet, type FleetDeps, type FleetStats, VEHICLE_LOD, type VehicleDescriptor } from "./vehicle-fleet";
-import type { PointLightDef } from "../npr/lighting";
+import { type LightingRig, NIGHT_RIG, type PointLightDef } from "../npr/lighting";
+import { VehicleGlass } from "./vehicle-glass";
 import { HEADLIGHT_CARS } from "./vehicle-headlight-plan";
 import { VehicleHeadlights } from "./vehicle-headlights";
 import { TailLights } from "./tail-lights";
@@ -12,7 +13,7 @@ import { OwnCarLamps } from "./own-car-lamps";
 
 export { VEHICLE_LOD, type FleetStats, type VehicleDescriptor } from "./vehicle-fleet";
 
-export interface VehicleViewsDeps extends Omit<FleetDeps, "closeUps"> {
+export interface VehicleViewsDeps extends Omit<FleetDeps, "closeUps" | "glass"> {
   /**
    * Where the looks' close-ups in files of their own are (`city/vehicles/<look>-hi.glb`, 4.12): the URL
    * of a file by its name, and a fetch of its own (tests). Without it only the close-ups of the props
@@ -25,6 +26,8 @@ export interface VehicleViewsDeps extends Omit<FleetDeps, "closeUps"> {
   readonly light?: (key: string, l: PointLightDef | null) => void;
   /** The scene's fog density now: the beams fade into it. */
   readonly fog?: () => number;
+  /** The light of the time of day now (`ToonMaterials.currentRig`): the close-ups' glass mirrors its sky (ADR-0131 stage 3b). */
+  readonly rig?: () => LightingRig;
 }
 
 /**
@@ -51,6 +54,8 @@ export class VehicleViews {
   readonly headlights: VehicleHeadlights;
   /** The driving cars' stops, rear position and reversing lamps, read off their motion (ADR-0134 stage 2). */
   readonly tails = new TailLights();
+  /** The close-ups' glass (ADR-0131 stage 3b), every look's at once; none at Low, which has no close-ups (its panes dark, decision 18.12). */
+  readonly glass: VehicleGlass | null;
   /** The car she drives: its stops and reversing lamp off her pedal and gear, its indicators off her stalk (ADR-0134 stage 4). */
   readonly own = new OwnCarLamps();
 
@@ -58,7 +63,10 @@ export class VehicleViews {
     const at = deps.closeUps;
     // A file let go takes its skins' materials with it.
     this.closeUpFiles = at ? new CloseUpFiles(at.url, (_, props) => this.releaseSkins(props.skins?.keys() ?? []), at.fetch) : null;
-    const fleet: FleetDeps = { ...deps, closeUps: this.closeUpFiles };
+    const lod = VEHICLE_LOD[deps.quality];
+    this.glass = lod.high + lod.driving > 0 ? new VehicleGlass(deps.scene, lod.highReach) : null;
+    this.glass?.setRig(deps.rig?.() ?? NIGHT_RIG);
+    const fleet: FleetDeps = { ...deps, closeUps: this.closeUpFiles, glass: this.glass?.material ?? null };
     this.driving = new Fleet(fleet, "vehicles", "driving");
     this.parked = new Fleet(fleet, "parked", "high");
     this.smoke = new CarSmoke(deps.scene);
@@ -153,6 +161,7 @@ export class VehicleViews {
     const kit = this.deps.kit();
     if (!kit) return;
     const eye = this.deps.eye();
+    if (this.deps.rig) this.glass?.setRig(this.deps.rig());
     // The rear lamps off the motion, the position lamps after last frame's dipped beam (its level is stepped below).
     this.tails.step(settle || stepped ? null : dt);
     this.driving.update(kit, eye, dt, (id) => {

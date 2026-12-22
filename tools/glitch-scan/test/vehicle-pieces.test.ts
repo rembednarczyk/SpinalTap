@@ -4,7 +4,7 @@ import { VEHICLE_SIZE, driverSeat, vehicleSpec } from "../../../packages/core/sr
 import { parseCityProps } from "../../../packages/engine/src/renderer/city-props";
 import { type VehicleTemplate, closeUpTemplate } from "../../../packages/engine/src/renderer/vehicle-models";
 import { sourceRemnants } from "../../../packages/engine/test/skin-probes";
-import { type GlassKind, windowHits } from "../../../packages/engine/test/vehicle-probes";
+import { type GlassKind, sedanWindowHits, windowHits } from "../../../packages/engine/test/vehicle-probes";
 import { closeUpWindow, fittedLooks, kindIn, loadLooks, lookFiles, seatIn, vehicleFaults } from "./vehicle-pieces";
 
 /**
@@ -69,6 +69,36 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     // The body's paint turned to her (a hovercar's frame, lined) with no pane behind it: a sedan's window meets it, hers not.
     expect(windowHits(of(quad(seat.x + sx * 0.7, 1)), seat)).toHaveLength(3);
     expect(windowHits(of(quad(seat.x + sx * 0.7, 1)), seat, () => "body")).toEqual([]);
+  });
+
+  it("finds a plate turned to her on a sedan's window before a pane, not one laid on the body with none behind it (ADR-0131 3b)", () => {
+    const seat = driverSeat(vehicleSpec("sedan"));
+    const sx = Math.sign(seat.x);
+    // Quads at her side (x out from her hips), 0.5 to 2 m up, the door's length and more: the first turned to her, the
+    // second away (a pane seen from inside).
+    const quads = (...xs: number[]): VehicleTemplate => ({
+      positions: new Float32Array(xs.flatMap((x) => [x, 0.5, -1, x, 2, -1, x, 2, 3, x, 0.5, 3])),
+      normals: new Float32Array(xs.flatMap((_, k) => [0, 1, 2, 3].flatMap(() => [k ? sx : -sx, 0, 0]))),
+      uvs: new Float32Array(xs.length * 8),
+      colors: new Float32Array(xs.length * 16),
+      indices: new Uint32Array(xs.flatMap((_, k) => [0, 1, 2, 0, 2, 3].map((v) => v + k * 4))),
+      vertexCount: xs.length * 4,
+    });
+    // The first quad a plate, the second a pane.
+    const plates = { plate: (i: number) => i < 2, glass: (i: number) => i >= 2 && i < 4 };
+    const at = (x: number) => seat.x + sx * x;
+    // A plate on the body with no pane behind it (the tessen's pillar): no window; the body's own face turned to her is.
+    expect(sedanWindowHits(quads(at(0.7)), seat)).toHaveLength(3);
+    expect(sedanWindowHits(quads(at(0.7)), seat, plates)).toEqual([]);
+    expect(sedanWindowHits(quads(at(0.7)), seat, { ...plates, plate: () => false })).toHaveLength(3);
+    // Over a pane, or at it to a tenth of a millimetre along each ray (0.05 mm across, her rays up to 1.72 times
+    // that), it hides her window; 0.2 mm behind it (at least 0.24 mm along) or before a pane past the probe's reach (2.2 m
+    // across, 2.6 m along her lowest ray) not; one 1.4 m across (1.65 to 2.41 m along) within it.
+    expect(sedanWindowHits(quads(at(0.5), at(0.7)), seat, plates)).toHaveLength(3);
+    expect(sedanWindowHits(quads(at(0.70005), at(0.7)), seat, plates)).toHaveLength(3);
+    expect(sedanWindowHits(quads(at(0.7002), at(0.7)), seat, plates)).toEqual([]);
+    expect(sedanWindowHits(quads(at(0.5), at(1.4)), seat, plates)).toHaveLength(3);
+    expect(sedanWindowHits(quads(at(0.5), at(2.2)), seat, plates)).toEqual([]);
   });
 
   it("finds her view ahead through the body's paint, not through a pane (G-1643)", () => {
