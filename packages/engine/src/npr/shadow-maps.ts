@@ -1,5 +1,5 @@
 import { type AbstractMesh, type Camera, Color4, Constants, RenderTargetTexture, type Scene, ShaderMaterial } from "../babylon";
-import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "./toon-shader";
+import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "./shadow-depth-shader";
 
 /**
  * Frames the square must stay put before the statics are kept. Walking moves it nearly every
