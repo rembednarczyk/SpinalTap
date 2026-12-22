@@ -164,7 +164,7 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
       zone: outcome.zone,
       at: chest,
       noteAssault: !!f.player,
-      alert: true,
+      alert: f.player ? "fight" : "search",
     });
     if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
     else {

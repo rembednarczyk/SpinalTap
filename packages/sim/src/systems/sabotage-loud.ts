@@ -172,7 +172,7 @@ const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Ent
       at: { ...chest },
       // As a shot of hers (G-1966): on anyone not fighting her an assault, its death a murder, once someone sees her.
       noteAssault: !!by,
-      alert: true,
+      alert: "fight",
     });
   }
   disturb(ctx, "gunshot", at, BLAST_NOISE, by?.id ?? 0);

@@ -41,7 +41,7 @@ import { stepWeather } from "../world/step-weather";
 import { drivenLocatedCar, wipeLocator } from "../world/vehicle/police-car";
 import { alertedNear, disturb, hackFxOf, noteDetected, noteHacked } from "../world/street";
 import { scanning, worldTimeScale } from "./ability-system";
-import { SEARCH_SECONDS, TRACK_GRACE, effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
+import { TRACK_GRACE, effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
 import { cameraSees } from "./crime-system";
 import { weatherSightShare } from "./ai/weather-sight";
 
@@ -279,13 +279,8 @@ const shortCircuit = (ctx: SimContext, player: Entity, target: Entity): void => 
     const at = chestOf(target);
     // Overload (ADR-0059): more damage, in whole points.
     const damage = Math.round(SHORT_CIRCUIT_DAMAGE * shortCircuitScale(ctx.state.domain.progression.perks));
-    const ai = target.ai;
-    if (ai && !ai.alerted) {
-      // Hurt by something it cannot see: it looks around where it stands (seeing the player alerts it).
-      ai.lastKnown = { ...target.position };
-      ai.search = SEARCH_SECONDS;
-    }
-    dealDamage(ctx, target, { amount: damage, critical: false, by: player.id, cause: "hack", style: "quickhack", zone: "torso", at, noteAssault: true, alert: false });
+    // Hurt by something it cannot see: it looks around where it stands.
+    dealDamage(ctx, target, { amount: damage, critical: false, by: player.id, cause: "hack", style: "quickhack", zone: "torso", at, noteAssault: true, alert: "search" });
   }
   disturb(ctx, "hack", target.position, HACK_NOISE, target.id);
 };

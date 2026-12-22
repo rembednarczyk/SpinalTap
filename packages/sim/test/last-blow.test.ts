@@ -51,8 +51,8 @@ const runDown = (hers: boolean) => {
     hebi: sim.domain.reputation.hebi - before.hebi,
     xp: xp.length,
     counted: sim.domain.progression.style !== before.style,
-    provoked: provoked.some((p) => p.cause === "kill"),
-    grudge: standingOf(sim.domain.gangStandings, "hebi", "kanal").grudge >= GRUDGE_STEP.kill,
+    provoked: provoked.map((p) => p.cause).filter((c, i, all) => all.indexOf(c) === i),
+    grudge: standingOf(sim.domain.gangStandings, "hebi", "kanal").grudge,
   };
 };
 
@@ -94,12 +94,12 @@ const wheelInTheSlide = (first: boolean, second: boolean, doomed: boolean): "her
 
 describe("the last blow counts (G-1964)", () => {
   it("one she shot and another's car killed is not hers: no murder, no reputation, no experience, no style, no grudge", () => {
-    expect(runDown(false)).toEqual({ byCar: true, hers: false, style: undefined, murders: 0, hebi: 0, xp: 0, counted: false, provoked: false, grudge: false });
+    expect(runDown(false)).toEqual({ byCar: true, hers: false, style: undefined, murders: 0, hebi: 0, xp: 0, counted: false, provoked: [], grudge: 0 });
   });
 
   it("killed by the car she drives he is hers, though the shot's style is gone", () => {
     const { hebi, xp, ...rest } = runDown(true);
-    expect(rest).toEqual({ byCar: false, hers: true, style: undefined, murders: 1, counted: false, provoked: true, grudge: true });
+    expect(rest).toEqual({ byCar: false, hers: true, style: undefined, murders: 1, counted: false, provoked: ["alarm", "kill"], grudge: GRUDGE_STEP.kill + 2 * GRUDGE_STEP.provoke });
     expect(hebi).toBeLessThan(0);
     expect(xp).toBeGreaterThan(0);
   });
@@ -113,7 +113,7 @@ describe("the last blow counts (G-1964)", () => {
     const { sim, ahead } = atTheWheel(5);
     const ctx = (sim as unknown as { context(input: unknown): SimContext }).context(press({}));
     const w = walker(sim, ahead(14), { health: { current: 2, max: 100 } });
-    const hit = (by: EntityId, over: Partial<DamageHit>): DamageHit => ({ amount: 1, critical: false, by, cause: "shot", style: null, zone: "torso", at: w.position, noteAssault: false, alert: false, ...over });
+    const hit = (by: EntityId, over: Partial<DamageHit>): DamageHit => ({ amount: 1, critical: false, by, cause: "shot", style: null, zone: "torso", at: w.position, noteAssault: false, alert: "none", ...over });
     const told = record(sim, "DamageDealt");
     dealDamage(ctx, w, hit(1, { cause: "melee", style: "melee" }));
     expect(w).toMatchObject({ lastHitBy: 1, lastHitStyle: "melee", lastHitCause: "melee" });

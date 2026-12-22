@@ -3,7 +3,7 @@ import { deriveRandom } from "../../rng/derive-random";
 import { type Hold, foothold } from "../../systems/movement-system";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
-import { dealDamage } from "../deal-damage";
+import { dealDamage, stir } from "../deal-damage";
 import { sinkHeightAt } from "../drive-surface";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, overCollider, pushCircleOut } from "../solids";
@@ -181,7 +181,7 @@ export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: Entit
   // The last blow counts (G-1964): a car she does not drive takes over from her earlier hit, its style too.
   b.lastHitBy = by;
   b.lastHitStyle = undefined;
-  if (b.ai && !b.unconscious) b.ai.alerted = true;
+  stir(b, driver ? "fight" : "search");
   if (!b.health) return false;
   b.lastHitCause = "struck";
   const harm = Math.max(1, Math.round(b.health.max * harmShare(p)));
@@ -208,7 +208,7 @@ export const kill = (ctx: SimContext, b: Entity, by: EntityId, dir: Vec3): void 
     dir,
     // The blow reported it, if it was hers (`blow`).
     noteAssault: false,
-    alert: false,
+    alert: "none",
   });
 };
 

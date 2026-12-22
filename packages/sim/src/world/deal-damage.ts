@@ -1,7 +1,20 @@
 import { type CorpseCause, type EntityId, type HitZone, type StyleKind, type Vec3, applyDamage } from "@seki/core";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
+import { lookAround } from "./look-around";
 import { isEngaged, noteViolence } from "./street";
+
+/**
+ * What a hit does to the mind of the one hit, unless knocked out: "fight" turns it on her, as her
+ * hits do; "search" has it look around where it stands, as another's do (G-1968: it did not see her,
+ * so it is not told where she is) and a hit of hers it cannot see; "none" leaves it.
+ */
+export type Alarm = "fight" | "search" | "none";
+
+export const stir = (target: Entity, alarm: Alarm): void => {
+  if (alarm === "fight" && target.ai && !target.unconscious) target.ai.alerted = true;
+  if (alarm === "search") lookAround(target);
+};
 
 /** One hit already worked out: its caller has drawn it and applied the guard, the armour and the difficulty. */
 export interface DamageHit {
@@ -20,8 +33,8 @@ export interface DamageHit {
    * hit of hers too when its caller reports it itself: a takedown does, after the hit, with the body's id.
    */
   readonly noteAssault: boolean;
-  /** Provoke the target's AI, unless it is knocked out. */
-  readonly alert: boolean;
+  /** What the target's AI makes of it (`stir`). */
+  readonly alert: Alarm;
   /** The way of a car's blow; the event of any other hit has no `dir`. */
   readonly dir?: Vec3;
 }
@@ -43,6 +56,6 @@ export const dealDamage = (ctx: SimContext, target: Entity, hit: DamageHit): voi
     target.lastHitStyle = hit.style ?? undefined;
     target.lastHitCause = hit.cause;
   }
-  if (hit.alert && target.ai && !target.unconscious) target.ai.alerted = true;
+  stir(target, hit.alert);
   ctx.bus.emit("DamageDealt", { sourceId: hit.by, targetId: target.id, amount: hit.amount, critical: hit.critical, zone: hit.zone, at: hit.at, ...(hit.dir ? { dir: hit.dir } : {}) });
 };
