@@ -163,7 +163,7 @@ const SHALLOW = 0.45;
 
 /** The lace: iron balconies in a rhythm of their own, overgrown, with a light behind the leaves. */
 const lace = (k: Work): void => {
-  const { fr, d } = k;
+  const { d } = k;
   const iron: BalconyLook = { out: 0.8, bars: 0.24, leaves: VINES[d.herbs ? "herbs" : "green"]!, lamp: true };
   const comp = d.layout % 3;
   const every = (row: number, from: number, step: number, out: number) => {
