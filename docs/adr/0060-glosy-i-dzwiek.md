@@ -1,5 +1,7 @@
 # ADR-0060: Głosy postaci i bohaterki, rozbudowa dźwięku
 
+Status: Przyjęty (31.10, zmiany 7.11). Etap 1 w main (#360). Głosy odłożone (decyzja użytkownika 16.12). Od 22.12 osobno idą dźwięk i zaczepki tekstem, plan w sekcji „Dane do budowy (22.12)”.
+
 ## Kontekst
 Gra nie ma dialogów mówionych.
 - Są napisy dialogów z mówcą (`ui/src/dialogue`) i syntezowane głosy efektów (`engine/src/audio/synth-voices.ts`).
@@ -102,13 +104,66 @@ Trzy rodzaje, wszystkie rozstrzygane w `sim` (deterministycznie, losowość prze
 - **pogłos we wnętrzach:** klinika, Neon Koi, Trasa Podziemna;
 - **dźwięki UI.**
 
-## Etapy
-1. **Szyny i ustawienia:** szyny `dialogue`, `music`, `sfx` i `radio` z suwakami, ducking.
-2. **Kroki i otoczenie:** kroki według nawierzchni, warstwy otoczenia dzielnic, foley broni.
-3. **Potok głosów:** `tools/voice`, sprawdzone głosy TTS, `voices.json`, odzywki walki z kluczami w zdarzeniach, odtwarzanie przestrzenne z limitami. Na początek ganger, cywil i Seki.
-4. **Wyzwalacze kwestii:** zdarzenie `LineSpoken`, zaczepki z warunkami i limitami, napisy w świecie, pierwsze zasłyszane rozmowy w Krakowskim i na targu.
-5. **Tagi `#voice` w ink i kluczowe linie wątku w TTS.**
-6. **Pełne dialogi postaci nazwanych i rozmowy w tle w pozostałych dzielnicach,** stopniowo.
+## Dane do budowy (22.12)
+
+### Stan na main
+- **Szyny, suwaki i ściszanie pod mową** (#360): gotowe. `playLine` jest w porcie (`core/src/ports/audio-port.ts:99`) i w silniku, ale nic z treści go nie woła. Zdarzenia `LineSpoken` w kodzie nie ma.
+- **Dźwięk, który doszedł później:** emitery pomieszczeń (#942), deszcz i grzmot (#1191, #1212), mapa dźwięku W-3 na zewnątrz (`w3-sound-map.ts`), krok zależny od statystyk i stroju (#1719), pogłos zaułka (`audio-graph.ts:119-122`).
+- **Kroki:** jeden zestaw, `step-concrete-000..004.ogg` (`app/src/audio-manifest.ts:141`). Silnik dźwięku nie zna nawierzchni.
+- **Zaczepki:** brak, ale mechanizm jest. Scenki metra wybiera czysta funkcja `pickMetroScene` z faktów (akt, flagi, reputacja, poziom pościgu, pogoda, godzina; `core/src/world/metro-scene.ts`), a odzywki strażników wychodzą jako napis w `app/src/presenters/contract-intel.ts`.
+- **ADR-0124** (dialog kwestiami) jest [w archiwum](archiwum/0124-dialog-kwestiami.md): E1 (#1736) i E3 (#1992) w main, E2 (czas kwestii z nagrania) czeka tu jako etap G.
+
+### Etapy, które zostały
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| D1 | kroki na bruku, metalu, w kałuży i we wnętrzu | M | nic; port zmienia Architekt | `core/src/ports/audio-port.ts`, `engine/src/audio/{samples,synth-voices}.ts`, `app/src/{audio-manifest,main}.ts*`, `app/public/audio`, `credits.ts` |
+| D2 | źródła dźwięku na ulicy: targ, deptak, neony, stragany, na wzór `w3-sound-map.ts` | M | nic; wspólnie z paczką 2 długu kart (backlog, reszta ADR-0102) | `engine/src/audio`, nowa mapa źródeł w `app` |
+| Z1 | silnik zaczepek: reguły, wybór, limity, napis; 24 kwestie ogólne | M | H1 (`docs/plany/plan-h1-reset-22-12.md`) | nowe `core/src/world/street-remark.ts`, `narrative/src/street-remarks.ts`, `app/src/controllers`, `ink/{pl,en}` |
+| Z2 | przydomek od ulicy z czynów gracza i 36 kwestii | M | Z1 | nowe `core/src/progression/street-name.ts`, `ink/{pl,en}` |
+| G | głosy: tag `#voice` jako `DialogueLine.voice`, `playLine` na start kwestii, `stopLine` na pominięcie, długość nagrania w porcie | L | decyzja użytkownika o powrocie głosów | `core/src/ports`, `narrative`, `tools/voice`, `app/public/voice` |
+
+Zasłyszane rozmowy par NPC z sekcji „Wyzwalacze kwestii” nie mają etapu. Wrócą po Z2, jeśli zaczepki się sprawdzą.
+
+### Wartości
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| próbki kroków | 4 podłoża po 4 pliki CC0, ok. 6 KB każdy, razem ok. 100 KB | przyjęte 22.12; rozmiar z obecnych plików |
+| zasięg zaczepki | przechodzień 3–6 m od Seki, przed nią w stożku 120° | ADR wyżej i propozycja z przeglądu, bez pomiaru |
+| naraz | 1 zaczepka | przyjęte 22.12, bez pomiaru |
+| przerwa między zaczepkami | 25 s | jak wyżej |
+| ta sama osoba | najwyżej raz na 5 min | jak wyżej |
+| bez powtórki | ostatnie 6 kwestii | kod metra: `METRO_SCENE_MEMORY` |
+| czas napisu | większa z liczb: 1 s albo liczba znaków / 20 | kod metra: `METRO_MIN_LINE_SECONDS`, `METRO_READ_CPS` |
+| kwestie na start | 60 w obu językach: 24 ogólne i 6 na każdy z 6 przydomków | przyjęte 22.12 |
+| próg przydomka | udział stylu ≥ 40% przy ≥ 10 walkach, inaczej neutralny | propozycja bez pomiaru: przy 4 grupach stylu równy podział to 25%, więc 40% oznacza wyraźny nawyk |
+| zmiana przydomka | najwyżej raz na dobę gry (24 min) | propozycja bez pomiaru: ulica nie zmienia zdania po jednej walce |
+| próg mokrego podłoża | `wetness` ≥ 0,5 (`core/src/world/weather.ts`), tylko na zewnątrz | propozycja bez pomiaru: połowa skali, do odsłuchu |
+
+**Przydomki** (nazwy robocze, zatwierdza użytkownik w Z2): broń palna, broń biała, hakowanie, skradanie, przemoc wobec cywilów, neutralny. Pierwsze cztery liczy `styleShares` z ostatnich 50 walk (cztery rodzaje broni palnej razem), piąty to wrogi próg reputacji u mieszkańców i ma pierwszeństwo. Pomoc ofiarom i kradzieże aut odpadają na start, bo zapis nie ma ich licznika (`streetCrimes` pamięta tylko bieżące miejsce).
+
+**Skąd podłoże (D1).** Pod dachem wnętrze. Na kładkach i schodach metal z `BlockMaterial` bryły pod stopą. Na zewnątrz `surfacesAt(x, z)`: `cobble` i `square` to bruk, reszta zostaje betonem. Mokro zamienia bruk i beton na kałużę. `AudioListenerPose` dostaje opcjonalne `ground`; bez niego gra beton, jak dziś.
+
+### Test przyjęcia
+- **D1:** test silnika: dla 4 wartości `ground` krok gra plik z właściwego zestawu, bez `ground` beton. Test aplikacji: 5 punktów mapy (Rynek, jezdnia, kładka, klinika, Rynek w deszczu) daje oczekiwane podłoże. Ziarno 3. Dziś pada, bo pola nie ma.
+- **D2:** gracz przechodzi deptakiem: przy straganie słychać jego źródło, 30 m dalej już nie; naraz najwyżej tyle głosów, ile dopuszcza obecny limit silnika.
+- **Z1:** test sesji, 10 min spaceru deptakiem w ziarnach 3, 7 i 11: 8–20 zaczepek, 0 w walce, pościgu, rozmowie, aucie i menu, 0 powtórzeń w oknie 6, odstępy ≥ 25 s.
+- **Z2:** ta sama trasa z zapisem „hakowanie 60%” i „broń biała 60%” daje dwa różne przydomki; 9 walk daje neutralny; dwie zmiany stylu jednego dnia dają jedną zmianę przydomka.
+- **G:** test sesji z fałszywym portem audio: kwestia trwa tyle co nagranie plus 0,3 s, a bez pliku tyle co dziś.
+
+### Przypadki brzegowe
+- Wczytanie i nowa gra: pamięć zaczepek i zegar przerwy zerują się przez wpis w `SESSION_PARTS`; napis ze starej gry znika.
+- Pauza, okno i telefon wstrzymują zegar napisu i przerwy. Śmierć i początek walki gaszą napis od razu.
+- Mówiący znika (kafel, ucieczka): napis gaśnie razem z nim.
+- Telefon w pionie: napis jest elementem HUD, więc nie dokłada wywołań rysowania i ustępuje napisom dialogu.
+- Kroki w aucie, w metrze i w skoku nie grają, jak dziś.
+
+### Zapis i złoty hash
+Bez zmian w obu: podłoże i zaczepki liczą się w `app` i `core` z danych, które już są, a przydomek jest funkcją zapisanej historii walk. `SAVE_SCHEMA_VERSION` zostaje 69. Doba ostatniej zmiany przydomka jest potrzebna do limitu „raz na dobę”; jeśli nie da się jej wyliczyć z historii walk, Z2 zapisuje ją jako flagę.
+
+### Czego nie wiadomo
+- Czy napis ma wisieć nad mówiącym, czy w pasku napisów. Propozycja: pasek z nazwą osoby, bo działa na telefonie; użytkownik ocenia na zrzucie w Z1.
+- Które próbki CC0. Autor D1 daje użytkownikowi odsłuch po jednej próbce na podłoże.
+- Czy głosy wracają i w jakim języku. Skala dzisiejszych tekstów: ok. 1037 kwestii, ok. 73 tys. znaków po angielsku (przybliżenie). Rozstrzyga użytkownik, do tego czasu bez narzędzi.
 
 ## Konsekwencje
 - Wszystkie głosy są po angielsku, a gracz z polskim ustawieniem słyszy angielski i czyta polskie napisy. Polskiego dubbingu nie planujemy.
@@ -135,4 +190,4 @@ Trzy rodzaje, wszystkie rozstrzygane w `sim` (deterministycznie, losowość prze
   - otwarta rozmowa nadal ścisza muzykę i radio do 0,3 (ok. −10,5 dB, ADR-0013); z dwóch ściszeń liczy się głębsze, nie iloczyn, więc linia w rozmowie nie spycha muzyki niżej.
 - **Droga odtwarzania** (`engine/src/audio/dialogue-lines.ts`): adres pliku podaje aplikacja (`voiceUrl`, w grze `voice/en/<klucz>.ogg`), silnik nie buduje ścieżek. Plik pobiera się przy pierwszym użyciu klucza i zostaje w pamięci podręcznej; brak pliku, błąd dekodowania albo brak `voiceUrl` to cisza bez wyjątku, a klucz nie jest pobierany drugi raz. Linia, która doładuje się po `stopLine` albo po nowszej linii, nie gra. Przed pierwszym gestem gracza linie milczą.
 - **Ustawienia:** suwaki „Dialog” i „Radio” obok muzyki, SFX i otoczenia; suwak muzyki nazywa się teraz „Muzyka” zamiast „Muzyka i radio”. Nowe pola nie zmieniają domyślnych wartości starych, więc `SETTINGS_REV` zostaje. Wpis zapisany przed zmianą dostaje dialog 1,0, a radio dziedziczy jego głośność muzyki, bo suwak muzyki sterował dotąd i radiem.
-- **Aplikacja:** `controllers/audio-mix.ts` (`bindAudioMix`) przejmuje z `main.tsx` nastrój rozmowy i głośności na żywo, a zamknięcie rozmowy woła `stopLine`. Linii z kluczami jeszcze nie ma (tagi `#voice` to etap 5), więc nikt jeszcze nie woła `playLine`.
+- **Aplikacja:** `controllers/audio-mix.ts` (`bindAudioMix`) przejmuje z `main.tsx` nastrój rozmowy i głośności na żywo, a zamknięcie rozmowy woła `stopLine`. Linii z kluczami jeszcze nie ma (tagi `#voice` to etap G z 22.12), więc nikt jeszcze nie woła `playLine`.

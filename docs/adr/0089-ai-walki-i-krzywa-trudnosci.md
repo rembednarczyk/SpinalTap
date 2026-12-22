@@ -1,6 +1,6 @@
 # ADR-0089: AI walki i krzywa trudności
 
-Status: Przyjęty (decyzja użytkownika 17.11): wariant B. Pozostałe pytania z końca dokumentu (cele tempa, płaskie pasmo, `npcPressure`, liczba strzelców naraz, G-909, znak przed serią, odzywki, osłony) zostają otwarte i są rozstrzygane przy etapach, przed budową każdego z nich; do tego czasu obowiązują rekomendacje z dokumentu. Wynika z audytu łowcy z 17.11 („Audyt skradania i walki”, wnioski (a) i (b) w `docs/backlog.md`) oraz z G-909 i G-917. Dotyczy ADR-0024 (ochrona Tessen, snajper), ADR-0029 (pościg do ostatniej pozycji), ADR-0043 (pryzmaty, koszt kroku), ADR-0046 (testy), ADR-0059 (pasma poziomów, etap 8 balansu), ADR-0066 (poziom trudności), ADR-0069 (skradanie), ADR-0072 (celowanie na telefonie) i ADR-0082 (W-3). Wnioski (c) i (d) audytu (wykrywanie binarne, puste miasto) są poza tym ADR-em i czekają na osobną decyzję użytkownika.
+Status: Przyjęty (decyzja użytkownika 17.11): wariant B i osłony w W-3. Etapy 1–7a oraz dyscyplina ognia Tessen (#1897) w main. Pytania z projektu rozstrzygnięte 17.11 („Decyzje użytkownika”). Reszta czeka na grę użytkownika w W-3 (decyzja 22.12), plan w „Dane do budowy (22.12)”. Wynika z audytu łowcy z 17.11 („Audyt skradania i walki”, wnioski (a) i (b) w `docs/backlog.md`) oraz z G-909 i G-917. Dotyczy ADR-0024 (ochrona Tessen, snajper), ADR-0029 (pościg do ostatniej pozycji), ADR-0043 (pryzmaty, koszt kroku), ADR-0046 (testy), ADR-0059 (pasma poziomów, etap 8 balansu), ADR-0066 (poziom trudności), ADR-0069 (skradanie), ADR-0072 (celowanie na telefonie) i ADR-0082 (W-3). Wnioski (c) i (d) audytu (wykrywanie binarne, puste miasto) są poza tym ADR-em i czekają na osobną decyzję użytkownika.
 
 ## Kontekst
 
@@ -29,7 +29,7 @@ Walka jest za łatwa przeciw jednemu wrogowi i za ostra przeciw wielu, bo każdy
 4. **Bez regresji:** determinizm, zapis, budżet kroku sim i skradanie z ADR-0069 bez zmian w zachowaniu niezaalarmowanego wroga.
 
 ### Proponowane cele liczbowe (Normalny, wróg w paśmie, broń gracza jego poziomu)
-Do decyzji użytkownika (pytanie 2). Mierzy je bot z opóźnieniem reakcji (opis w „Testach”), nie bot z idealnym celem, bo ruch wroga ma działać przez trafienia.
+Przyjęte przez użytkownika 17.11. Mierzy je bot z opóźnieniem reakcji (opis w „Testach”), nie bot z idealnym celem, bo ruch wroga ma działać przez trafienia.
 
 | Wróg | Gracz zabija (dziś) | Cel | Bierny gracz ginie (dziś) | Cel |
 |---|---|---|---|---|
@@ -98,7 +98,7 @@ G-917 i G-909 idą przed tym ADR-em osobno, jak w backlogu: G-917 jako mała pop
 ### Kontrakty i granice pakietów
 - `core/src/commands`: `set-difficulty` niesie pełny profil, więc nowe pole to zmiana kontraktu (Architekt).
 - `core` (Core Domain): `combatRange` w profilu broni NPC, pole i presety w `core/src/difficulty`.
-- `core/src/events`: tylko gdy użytkownik zechce odzywek (pytanie 8): `NpcReaction` dostaje np. `"reload"` i `"flank"`.
+- `core/src/events`: `NpcReaction` dostaje `"reload"` i `"flank"` (odzywki, etap 6).
 - `ui`: suwak „Własny”, opis presetów. Teksty jako klucze w `packages/ui/src/i18n/{en,pl}/difficulty.ts`: `difficulty.field.npcPressure` i zmieniony opis `difficulty.desc.story` oraz `difficulty.desc.hard`. Polski katalog zmieniamy świadomie, razem z angielskim.
 - Odzywki, jeśli będą, jako klucze `bark.hebi.reload`, `bark.hebi.flank`, `bark.tessen.reload`, `bark.tessen.flank` w obu katalogach.
 
@@ -115,20 +115,15 @@ Wszystko bez renderera (ADR-0046): `freeze` + `step`, czekanie na stan gry, nie 
 - **Bez zmian:** `balance.test.ts` (ADR-0059) i `stealth-balance.test.ts` zostają zielone bez zmiany progów. Skradanie z ADR-0069 nie zmienia czasów wykrycia.
 - Przeglądarka tylko w razie zmiany riga w rendererze (krok boczny) i do oglądania nagrania walki na telefonie.
 
-## Etapy wdrożenia (osobne PR-y; zachowanie AI zawsze osobno)
-0. Przed ADR-em, poza nim: G-917 (mała poprawka `attackRange`) i G-909 (zapis startowy poziomu 12 z ADR-0082).
-1. Test tempa walki z botem z opóźnieniem reakcji. Tylko testy, bez zmian reguł i hashy.
-2. Pasmo broni NPC (`combatRange` w `core`) i utrzymanie pasma w drzewie (podejście, cofnięcie). Złote hashe.
-   Zrobione 17.11: pasmo to `npc.band` w `core/src/items/catalog.ts` (czytane przez `npcBand`), z wartościami z wariantu A; snajper (`kagero_dmr`) pasma nie ma. `attackRange` liczy się z `max`, a strzelec bliżej niż `min` cofa się w `ShootAtPlayer` krokami po 1 m z prędkością 0,6 `GANGER_SPEED` (`backOff` w `ganger-walk.ts`), jeśli `straightWalk` puszcza. Test przyjęcia: `packages/sim/test/weapon-band.test.ts`. Dwa przejścia nie mieszczą się w 5 s przy obecnych prędkościach (shotgun z 30 m do 10 m, karabin z 4 m do 14 m), więc dostają czas przejścia i sekundę na reakcję. Złoty hash podłogi się zmienił, a zraniony ganger z podłogi ma 6 PD zamiast 12, żeby przebieg dalej kończył się zabiciem.
-3. Ruch boczny i przerwy: stan `tactic`, zapis i migracja, testy zapisu i ruchu. Złote hashe. Jeśli rig nie ma kroku bocznego: osobny PR w Rendering.
-   Zrobione 17.11 (`ganger-tactic.ts`): w walce z graczem strzelec w paśmie po odcinku 1,5-3 m z prędkością 0,6 `GANGER_SPEED` stoi 0,7-1,3 s, więc zmienia kierunek najwyżej dwa razy na 3 s. Kierunek i długość losuje `ctx.rng` w chwili decyzji, a drogę sprawdza jedno `straightWalk` na stronę. Seria to `npc.burst` broni (pistolet i shotgun 2, SMG 4, karabin 3), po niej przerwa 0,6-1,2 s ponad odstęp broni. Strzelec, który strzela do ofiary (napad, zasadzka), robi jak dotąd, bez serii i kroków. Stan `ai.tactic` jest w zapisie (`EntitySnapshot.tactic`, v45, migracja bez zmian danych), a przy zasypianiu fragmentu mapy odpada jak broń i chód. Testy: `packages/sim/test/gun-tactic.test.ts` (ruch, przerwy, płot nad Bystrzycą, wiadukt Zamkowej, zapis w manewrze i w przerwie, budżet przy 10 i 18 wrogach) i `packages/persistence/test/tactic-save.test.ts`. Testy, które zakładały stojącego strzelca albo przypadek losowania, sprawdzają teraz stan zamiast pozycji (G-377 przy wstrzymanym kroku, zakleszczone posiłki G-208 przy oślepionych, napad G-240 i G-242 bez osób, których zapis nie obejmuje). Rig postaci nie ma kroku bocznego (`character-animation.ts` gra cykl chodu przodem), więc krok w bok wymaga osobnego PR-u w Rendering.
-4. Żetony ataku i rozstawienie wokół gracza. Złote hashe, budżet.
-   Zrobione 17.11 (`ganger-tokens.ts`): strzelec walczący z graczem strzela tylko z żetonem; naraz najwyżej `ATTACK_TOKENS` = 2 (Normalny; Opowieść i Trudny przyjdą z `npcPressure` w etapie 5). Żeton bierze wolny, a bliższy o ponad 2 m przejmuje żeton najdalszego, który trzymał go co najmniej 2 s. Żeton wygasa 0,5 s po ostatnim strzale (ktoś na chwilę zasłonił linię). Bez żetonu strzelec idzie (`GANGER_SPEED`) wokół gracza do najbliższego kierunku 40° od każdego trzymającego, odcinkami do 6 m z jednym `straightWalk`, i tam stoi z twarzą do niej. Stan to `tactic.token` (`since`, `last`), w zapisie v46. Brawler bez zmian (żeton zwarcia odłożony). Test: `packages/sim/test/attack-tokens.test.ts` (sześciu strażników Tessen: najwyżej 2 strzelają w każdym kroku, czekający od 4 s stoją 35° lub dalej od najbliższego strzelca; przejęcie przez bliższego). Testy, w których drugi wróg mieszał się do sceny, sprawdzają teraz stan sceny: M1 liczy tylko trafienia gracza, napad G-231 z oślepionym patrolem Rynku.
-5. Trudność i krzywa: pole `npcPressure` (kontrakt komendy, migracja, UI, i18n en i pl), zestawy zachowań według typu i stopnia w paśmie, strojenie liczb pod cele z testem tempa. Złote hashe obu presetów.
-   Część pierwsza zrobiona 17.11: `npcPressure` w `DifficultyProfile` (presety 0,6, 1 i 1,5; `attackTokensFor` daje 1, 2 i 3 strzelców naraz, najwyżej 4), przerwy po serii dzielone przez presję, postój między krokami w bok też (kroki częściej), suwak „Presja wrogów” (pl) / „Enemy pressure” (en) z tego samego wzoru co pozostałe pola, opisy Opowieści i Trudnego uzupełnione. Zapis v47: profil, który jest presetem, dostaje jego presję (Trudny zostaje Trudnym), inny 1, także profil czekający na koniec walki. Testy: `attack-tokens.test.ts` (0,6, 1 i 1,5: najwyżej i dokładnie 1, 2, 3 z sześciu), `gun-tactic.test.ts` (więcej strzałów i kroków przy większej presji), `pressure-save.test.ts`, test sesji i komponentu suwaka. Część druga zrobiona 17.11: nowicjusz (`novice` w `ganger-tactic.ts`) to zwykły Hebi o poziomie w dolnej połowie pasma swojej dzielnicy; trzyma pasmo i strzela seriami, ale nie robi kroków w bok ani nie rozchodzi się (bez żetonu stoi i czeka), a przerwy po serii ma 1,5 raza dłuższe. W górnej połowie pasma, Tessen i elity mają pełny zestaw; wróg bez pasma (poza dzielnicami) też. Test w `gun-tactic.test.ts`: ganger na Krakowskim (pasmo 1-8) dla gracza na poziomie 1 stoi i strzela rzadziej niż ten sam na poziomie 8. Zostaje strojenie pod cele tempa.
-6. Opcjonalnie (pytanie 8): odzywki przy przeładowaniu i rozstawieniu, `NpcReaction`, i18n.
-   Zrobione 17.11 (decyzja użytkownika: w tym ADR-ze): `NpcReaction` ma `reload` i `flank`. Strzelec walczący z graczem woła, gdy zaczyna przeładowanie i gdy bez żetonu rusza wokół niej; słychać to w 25 m (`BARK_RANGE`), jeden strzelec najwyżej co 6 s (`BARK_GAP`), w pamięci prezentacji agenta (bez wpływu na stan i hashe). Aplikacja pokazuje odzywkę jak inne reakcje (toast z przerwą `REACTION_GAP` na rodzaj i frakcję): tytuł to frakcja, tekst mowa ulicy Hebi albo dryl pozostałych, en i pl. Testy: `attack-tokens.test.ts` (obie odzywki, odstęp jednego strzelca), `reputation-toasts.test.ts` (teksty w obu językach).
-7. Wariant C, jeśli użytkownik go zechce po pomiarach B: punkty osłon w W-3 ręcznie, zachowanie „osłona, wychylenie, seria”; potem generator punktów z pryzmatów dla miasta z kontrolą w skanie glitchy; na końcu flankowanie gracza w osłonie.
+## Zrobione etapy
+Liczby żyją w kodzie, szczegóły budowy w opisach PR-ów.
+1. **Test tempa walki** (#684): `sim/test/combat-pace.test.ts`, bot z reakcją 0,15 s. Pilnuje dzisiejszych pasm, `PACE_TARGETS` są tylko zapisane.
+2. **Pasmo broni** (#698): `npc.band` w `core/src/items/catalog.ts`; za blisko strzelec cofa się krokami po 1 m (`backOff` w `ganger-walk.ts`).
+3. **Ruch boczny i przerwy** (#700, `ganger-tactic.ts`): odcinek 1,5–3 m, postój 0,7–1,3 s, seria `npc.burst`, potem przerwa 0,6–1,2 s. Stan `tactic` w zapisie.
+4. **Żetony ataku** (#702, `ganger-tokens.ts`): strzela tylko strzelec z żetonem, bliższy o ponad 2 m przejmuje go po 2 s, reszta rozchodzi się co 40° wokół graczki.
+5. **Trudność** (#703, #704): `npcPressure` (0,6, 1 i 1,5) daje 1, 2 albo 3 strzelców naraz. Nowicjusz, czyli zwykły Hebi z dolnej połowy pasma, stoi i ma przerwy 1,5 × dłuższe.
+6. **Odzywki** (#705): `reload` i `flank`, słyszalne z 25 m, jeden strzelec najwyżej co 6 s.
+7. **7a, osłony w W-3** (#1817): sekcja „Wykonanie (etap 7a)” niżej.
 
 ## Konsekwencje
 - Wróg w walce przestaje stać. Testy sesji i e2e, które zakładają wroga w stałym miejscu (np. strzał w nieruchomy cel po alarmie), mogą wymagać krokowania do stanu („wróg w paśmie”, „wróg w przerwie”) zamiast pozycji.
@@ -136,17 +131,6 @@ Wszystko bez renderera (ADR-0046): `freeze` + `step`, czekanie na stan gry, nie 
 - Wspomaganie celowania na dotyku (ADR-0072, spowolnienie nad celem) zaczyna mieć znaczenie, bo cel się rusza. Siła domyślna może wymagać strojenia po etapie 3.
 - Każdy nowy system z liczbami walki musi wskazać pole profilu trudności, które go dotyczy (zasada ADR-0066), więc `npcPressure` staje się jedynym miejscem na „agresję” wroga.
 - Liczby w tabelach są startowe. Ich strojenie po etapie 5 nie wymaga nowego ADR-u, zmiana celów tempa walki wymaga decyzji użytkownika.
-
-## Pytania do użytkownika
-1. Który wariant: B (rekomendowany), tylko A, czy od razu C?
-2. Czy cele tempa walki z tabeli są dobre (Hebi: gracz zabija w 1,8-3 s, bierny gracz ginie w 10-14 s; Tessen 3-4,5 s i 7-10 s; Trudny co najmniej 1,25 i najwyżej 0,65 tych czasów)? Czy dłuższy czas zabicia ma przyjść tylko z ruchu wroga, czy wolno też podnieść zdrowie wrogów, co zmienia dochód na minutę zleceń?
-3. Krzywa postępu: zostawić płaskie liczby w paśmie (ADR-0059) i różnicować wrogów zachowaniem według typu i stopnia w paśmie (rekomendacja), czy chcesz, żeby walki w górze pasma były też liczbowo trudniejsze?
-4. Czy zgadzasz się na nowe pole trudności `npcPressure` (liczba strzelających naraz, przerwy, ruch boczny), widoczne jako suwak w „Własnym”, z jednym strzelcem naraz na Opowieści?
-5. Ilu wrogów może strzelać naraz na Normalnym: 2 (rekomendacja), czy 3 jak fala W-3?
-6. Gracz poniżej pasma (G-909: poziom 6 w paśmie 10-30): zostaje „mocniejszy świat” i naprawiamy tylko zapisem startowym, czy poziom wroga ma się trzymać bliżej gracza (np. najwyżej +3)?
-7. Czy zwykli wrogowie mają widoczny znak przed serią (krótkie celowanie, jak laser snajpera, ale słabszy)? To zmiana `ViewDescriptor` i praca w rendererze.
-8. Odzywki przy przeładowaniu i rozstawieniu: w tym ADR-ze (etap 6), czy razem z reakcją grupową, którą ADR-0069 odłożył?
-9. Jeśli C: osłony najpierw tylko w W-3 i scenach zleceń (rekomendacja), czy od razu w całym mieście z generatora?
 
 ## Decyzje użytkownika (17.11, po przyjęciu wariantu B)
 - **Pytanie 2:** cele tempa walki z tabeli zostają. Dłuższy czas zabicia ma wynikać tylko z ruchu wroga (pasmo broni, krok w bok, przerwy). Zdrowie wrogów zostaje bez zmian.
@@ -157,21 +141,76 @@ Wszystko bez renderera (ADR-0046): `freeze` + `step`, czekanie na stan gry, nie 
 - **Pytanie 3 (17.11):** krzywa w paśmie idzie przez zachowanie, liczby zostają płaskie (rekomendacja).
 - **Pytanie 8 (17.11):** odzywki przy przeładowaniu i rozstawieniu w tym ADR-ze jako etap 6.
 
-## Etap 7a: plan (17.12, decyzja użytkownika „Tak, najpierw W-3”)
-Etap 7 idzie krokami: 7a ręczne punkty osłon w W-3 i zachowanie „osłona, wychylenie, seria”; generator punktów dla miasta (7b) i flankowanie (7c) dopiero po ocenie 7a w grze.
-- **Dane punktu.** `CoverPoint { id, at, facing, low }` w `sim`: `id` stały klucz treści (`w3-l1-2520`), `at` miejsce stóp na posadzce, `facing` yaw strony, z której osłona chroni (wróg patrzy tam nad osłoną), `low` osłona niska (0,9–1,2 m: kuc, wychylenie nad nią). Te same pola bierze komponent `cover { pointId, normal, low, t }` z ADR-0129 (pkt 2): `pointId` = `id`, `normal` z `facing`. 7a ma tylko punkty niskie; wychylenie w bok przy osłonie wysokiej przyjdzie z pierwszym takim punktem.
-- **Gdzie żyją.** Treść W-3: `packages/sim/src/content/tessen-w3/cover.ts` (`W3_COVER_POINTS`), wpis w karcie hali `docs/pomieszczenia/w3-hall.md` („Osłony”). Spis wszystkich punktów `COVER_POINTS` w `sim/src/content/cover-points.ts` (dziś tylko W-3); indeks per chunk przyjdzie z generatorem 7b, przy kilkunastu punktach wystarcza filtr odległości.
-- **Punkty W-3.** Osiem miejsc za taśmami L1 i L2 (1,2 m, ADR-0082) w zatokach, którymi wchodzi fala ze śluz (z 409,5 i 426), między podstawami ramion: cztery na z 409,3 twarzą na północ, cztery na z 426,7 twarzą na południe. Chronią przed graczem w alei produkcyjnej przy stacjach S1–S4.
-- **Wybór.** Strzelec z pasmem broni (bez nowicjusza z etapu 5), który widzi gracza i ma czystą linię, raz na decyzję szuka punktu: wolny (nikt inny go nie trzyma), w zasięgu 12 m od siebie, gracz w paśmie broni od punktu i z przodu osłony (do 70° od `facing`). Najwyżej 8 najbliższych kandydatów po 2 promienie strzału (`clearShot`): z oka w kucu do klatki gracza zasłonięty, z oka stojąc czysty. Najwyżej 2 decyzje na krok w świecie. Bez punktu czeka 2 s i walczy jak w wariancie B.
-- **Zachowanie.** Stan w `tactic.cover { point?, phase, timer, crouch }`: `go` (idzie do punktu, do 6 s), `hide` (kuc za osłoną 0,8–1,4 s z `ctx.rng`, krócej przy większym `npcPressure`; przeładowuje tu), `peek` (wstaje i strzela serią tylko z żetonem ataku; bez żetonu wraca do `hide`; po serii wraca do `hide`), `wait` (bez punktu, odlicza do następnego szukania). Kuc to `posture` postaci (ten sam co gracza: niższe trafienia i oko), łagodzony przez `CROUCH_TIME`. Opuszcza punkt, gdy gracz wyjdzie z pasma (z luzem 2 m) albo zajdzie osłonę z boku (ponad 80°), albo gdy w wychyleniu przez 1 s nie ma linii.
-- **Drzewo.** Nowa gałąź przed strzałem: `IsAlerted`, `HoldsCover` → `FightFromCover`; w osłonie strzelec nie goni gracza, którego chwilowo nie widzi.
-- **Zapis.** `TacticSnapshot.cover` opcjonalne, `SAVE_SCHEMA_VERSION` 68, migracja v67 → v68 bez zmian treści (stary zapis nie ma osłony), walidacja w `validate-entities.ts`. Wczytany strzelec dostaje `posture` z `crouch`, więc trafienia po wczytaniu są te same.
-- **Testy.** `packages/sim/test/w3-cover.test.ts` (freeze + step, czekanie na stan): zajmuje osłonę, wychyla się i strzela z żetonem, wraca za osłonę, zapis w `hide` i w `peek` daje ten sam hash po 600 krokach; liczba promieni wyboru na krok najwyżej 32. Złoty hash: możliwa zmiana, zatwierdza orkiestrator.
-
 ## Wykonanie (etap 7a, 17.12)
+- **Zasada (decyzja użytkownika „Tak, najpierw W-3”):** strzelec wybiera wolny punkt w paśmie broni, który zasłania go w kucu, a po wstaniu daje czystą linię; najwyżej 8 kandydatów po 2 promienie i 2 decyzje na krok. Fazy: `go` (do 6 s), `hide` (0,8–1,4 s, tu przeładowuje), `peek` (seria tylko z żetonem), `wait` (2 s bez punktu). Punkt opuszcza, gdy graczka wyjdzie z pasma o ponad 2 m, zajdzie go z boku albo przez 1 s nie ma linii.
 - **Treść:** `W3_COVER_POINTS` (`sim/src/content/tessen-w3/cover.ts`), typ `CoverPoint` w `sim/src/content/cover-point.ts`, spis `COVER_POINTS` w `cover-points.ts`; karta hali uzupełniona („Drogi”).
 - **AI:** `systems/ai/ganger-cover.ts` (`seekCover`, `fightFromCover`, `easeCover`), gałąź `HoldsCover` → `FightFromCover` na początku `GANGER_TREE`. Punkt szuka strzelec w `ShootAtPlayer` i w `ChasePlayer`, dopóki śledzi gracza (fala ze śluzy S nie widzi gracza z drzwi, a punkty zatoki S ma w zasięgu 15 m). Po drodze do planu dwie zmiany: łuk osłony 85° (taśma jest długa, wąski łuk odrzucał punkty, które promienie przyjmowały) i warunek tej samej strony (punkt najwyżej 0,5 m przed strzelcem wzdłuż `facing`), bo strzelec z alei szedł do zatoki N dookoła taśmy i nie zdążał w 6 s. Zajście z boku sprawdza jeden promień z oka w kucu przy każdym wstaniu, nie sam kąt.
 - **Zapis:** `TacticSnapshot.cover`, v68, migracja v67 → v68, walidacja i test `persistence/test/cover-tactic-save.test.ts`.
 - **Testy:** `sim/test/w3-cover.test.ts` na prawdziwej fali drogi głośnej (sabotaż przyjęty, skrzynia ładunków otwarta, gracz przy S2): pierwszy ze śluzy S zajmuje `w3-l1-2520` i kuca w ok. 5 s, strzela tylko z żetonem i wstawszy (kuc ≤ 0,3), wraca za ten sam punkt; zapis w `hide` i w `peek` daje ten sam hash po 600 krokach; promieni wyboru na krok najwyżej 32. Testy trwają 0,8–3,3 s przy limicie 20 s.
 - **Hash:** złoty hash podłogi zmienia się tylko przez wersję zapisu w migawce (z `SAVE_SCHEMA_VERSION` 67 przechodzi bez zmian); zachowanie poza W-3 bez zmian: `seekCover` bez punktu w zasięgu kończy przed `tacticOf`, więc strzelec w mieście dostaje `tactic` (i losuje z `ctx.rng`) dopiero przy pierwszym strzale, jak w etapie 4 (pierwsza wersja tworzyła go już w pościgu; poprawka po weryfikacji, test „a gunner chasing her on the street”). Strzelec, który w osłonie przestaje być zaalarmowany (`GIVE_UP`, wstanie po obezwładnieniu), zwalnia punkt i wstaje.
 - **Dalej:** ADR-0129 etap 2 bierze `tactic.cover` (punkt, `crouch`) do komponentu `cover` i klipów; 7b generator punktów, 7c flankowanie, po ocenie 7a w grze.
+
+## Dane do budowy (22.12)
+
+### Stan na main
+- Działa wszystko z listy „Zrobione etapy”. Punkty osłon są tylko w W-3: `COVER_POINTS` (`sim/src/content/cover-points.ts`) to osiem punktów hali.
+- Nie ma znaku przed serią. Zapowiedź mają laser snajpera (`sniper-ai-system.ts:144`) i zamach w zwarciu.
+- Cele tempa z 17.11 nie są spełnione: gangera zabija się w 0,9–1,2 s przy celu 1,8–3 s, a bierna graczka przeżywa jednego gangera ponad 57 s przy celu 10–14 s.
+- **Grupa trzech wrogów, pomiar 22.12** (sonda, 6 ziaren, wróg od 20 m, graczka stoi; mediana czasu do zgonu, w nawiasie zakres):
+
+| Scena i wróg | Opowieść | Normalny | Trudny |
+|---|---|---|---|
+| Plac Litewski, 3 gangerów Hebi | ponad 60 s | 58 s (45 do ponad 60) | 20 s (13–24) |
+| W-3, 3 gangerów Hebi | ponad 60 s | 49 s (32 do ponad 60) | 16 s (10–19) |
+| Plac Litewski, 3 strażników Tessen | ponad 60 s | 17 s (8–25) | 5 s (4–9) |
+| W-3, 3 strażników Tessen | ponad 60 s | 12 s (7–22) | 4 s (3–8) |
+
+- Obrażenia SMG gangera ×1,3, ×1,5 i ×2 skracają medianę na Normalnym w W-3 do 32, 26 i 18 s, a na Placu do 43, 32 i 22 s. Przy ×2 zlecenia zabijały: mediana 106,5 PŻ straty, ratunek w 5 z 6 ziaren (`docs/plany/trasa-2h.md`, wariant C).
+
+### Etapy, które zostały
+Kolejność i sam start zależą od gry użytkownika w W-3. Do tego czasu zachowanie wrogów się nie zmienia; wolno zrobić tylko etap 8a.
+
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| 8a | test tempa grupy trzech wrogów z tabeli wyżej, bez zmian reguł | S | nic | `sim/test/combat-pace.test.ts` albo plik obok |
+| 8b | znak przed serią: błysk przy lufie i dźwięk | M | gra użytkownika | `core/src/ports`, `sim/src/systems/ai/ganger-{fight,tactic}.ts`, `engine/src/effects`, `app/src/presenters`, `persistence/src/migrations.ts` |
+| 8c | strojenie SMG Hebi pod cel grupy | S | 8a, 8b | `core/src/items/catalog.ts:547` |
+| 7b | ręczne punkty osłon w miejscach zleceń, po jednym PR-ze na dzielnicę | M | gra użytkownika, ADR-0110 3b2 i 3b3 (te same miejsca) | `sim/src/content/cover-points.ts`, treść miejsc, karty lokacji |
+| 7c | jeden strażnik Tessen obchodzi graczkę | M | 7b | `sim/src/systems/ai/ganger-{tactic,cover,tokens}.ts` |
+
+### Wartości
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| cele dla jednego wroga | tabela z „Cele” | decyzja użytkownika 17.11, zostają do jego gry |
+| zdrowie wrogów | bez zmian | decyzja 17.11 |
+| cel grupy: 3 strażników Tessen, Normalny | 10–18 s | propozycja: dzisiejszy pomiar 12–17 s już się mieści |
+| cel grupy: 3 gangerów Hebi, Normalny | 25–35 s | propozycja: daje to SMG ×1,5 (26–32 s); cel 12–18 s wymagałby ponad ×2, a ×2 już zabijało w zleceniach |
+| Trudny i Opowieść | najwyżej 0,65 i co najmniej 1,6 czasu z Normalnego | decyzja 17.11 |
+| obrażenia SMG gangera | dziś 7, kandydat 10,5 (×1,5) | kod i pomiar; wejdzie dopiero z 8c |
+| strata w zleceniu aktu I | mediana do 60 PŻ, 0 ratunków na 6 ziarnach | przyjęte 22.12, trasa-2h |
+| znak przed serią | 0,3 s, Opowieść ×1,6, Trudny ×0,8 | propozycja: dwa razy dłużej niż reakcja bota 0,15 s; mnożniki z `snipeTell` |
+| punkty osłon | 3–6 na miejsce, osłona 0,9–1,2 m, do 32 promieni na krok | przyjęte 22.12; limit promieni z testu 7a |
+| obejście | po 4 s bez linii od strzelców z żetonem, kąt od 60°, jeden naraz | wariant C z 17.11, bez pomiaru |
+
+### Test przyjęcia
+- **8a:** Normalny i Trudny, limit 60 s, mediana z ziaren 1–3 mieści się w zakresach z tabeli; mutacja: obrażenia SMG ×2 wywracają test.
+- **8b:** na ziarnach 1–5 przed pierwszą kulą każdej serii jest znak na 0,3 s ± 1 krok, a kule w środku serii go nie mają. Dziś pada, bo znaku nie ma.
+- **8c:** cel grupy i strata w zleceniach z trasy na 6 ziarnach; pasma w `combat-pace.test.ts` przepisane ręcznie.
+- **7b:** każdy punkt poza ścianą i wodą, osłona zasłania kucającego i odsłania stojącego, strzelec zajmuje punkt do 8 s od alarmu na ziarnach 1–3, promieni na krok najwyżej 32.
+- **7c:** w scenie z graczką za osłoną jeden strażnik dochodzi na kąt co najmniej 60° do 10 s, nigdy dwóch; gangi tego nie robią.
+
+### Przypadki brzegowe
+- Wczytanie w trakcie znaku: czas do strzału siedzi w `tactic` i musi trafić do zapisu, inaczej gra wczytana strzela wcześniej.
+- Strzelec traci linię albo żeton w trakcie znaku: seria się nie zaczyna, znak gaśnie.
+- Słaby telefon i mały ekran: przy 15 kl./s 0,3 s to 4–5 klatek, więc błysk idzie razem z dźwiękiem.
+
+### Zapis i złoty hash
+- 8a: bez zmian.
+- 8b: nowe pole w `tactic`, więc wersja zapisu w górę i nowy hash. 8c, 7c i 7b mogą ruszyć hash podłogi albo testów z W-3. Zgody użytkownika na żaden z nich nie ma, pytanie wraca przed scaleniem.
+- G-1500 (osłona po wczytaniu) czeka na najbliższe podbicie wersji zapisu, zob. ADR-0135 etap 2.
+
+### Czego nie wiadomo
+- Czy walki mają być trudniejsze niż dziś i czy zostaje cel zabicia 1,8–3 s, którego sam ruch wroga nie dał: użytkownik po grze w W-3.
+- Czy znak przed serią jest potrzebny: decyzja z 17.11 mówi, że będzie, decyzja z 22.12 wstrzymuje zmiany do gry. Obie są zgodne, jeśli 8b rusza po grze.
+- Wpływ ×1,5 na zlecenia: przebieg trasy-2h na 6 ziarnach w 8c, dziś zmierzone tylko ×2.
+- Osobny styl walki każdej frakcji to pomysł bez decyzji, poza etapami.

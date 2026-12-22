@@ -9,8 +9,7 @@ Glitche w naprawie i w PR (2):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 
-Glitche S1–S2 zgłoszone i potwierdzone (1):
-- G-1933 · S2 · zgłoszone · sim · Wsiadanie w trakcie podciągania na auto cofa Seki po wysiadce na miejsce sprzed…
+Glitche S1–S2 zgłoszone i potwierdzone (0):
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -99,7 +98,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (905: ID · ważność · status · pakiet · tytuł)
+## Glitche (911: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -898,7 +897,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1853 · S4 · zgłoszone · tools · Radiowóz: ciemny pas nad deską widoczny z fotela
 - G-1855 · S4 · zgłoszone · sim · Ziarna 1, 3 i 7 dają ten sam przebieg sceny blokady
 - G-1856 · S3 · zgłoszone · sim · Auto graczki potrąca załogę blokady na Solidarności i Biernackiego
-- G-1857 · S3 · zgłoszone · sim · Objazd auta graczki po PASS_AFTER nie sprawdza jezdni ani ruchu z przeciwka
 - G-1859 · S4 · zgłoszone · engine · Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sy…
 - G-1860 · S4 · zgłoszone · engine · Kierunkowskaz gaśnie przy łuku i zmianie pasa w tę samą stronę albo dwóch zmian…
 - G-1861 · S4 · zgłoszone · packages/sim (props, osm-import) · Kosz na Krakowskim (−66,4; 61) przesunięty o 3 m wzdłuż ścieżki na rabatę (ADR-…
@@ -910,26 +908,20 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1869 · S3 · zgłoszone · sim · Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
 - G-1871 · S3 · zgłoszone · tools · test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/…
 - G-1872 · S3 · zgłoszone · tools · file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział test…
-- G-1876 · S3 · zgłoszone · app · Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
-- G-1877 · S3 · zgłoszone · app · Ekran końca gry zostaje po F9, a jego zamknięcie kasuje prawdziwe zakończenie w…
 - G-1878 · S3 · zgłoszone · persistence · Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
 - G-1879 · S3 · zgłoszone · engine (audio) · iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - G-1880 · S4 · zgłoszone · sim · Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
 - G-1881 · S4 · zgłoszone · app · Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
 - G-1882 · S4 · zgłoszone · app · Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
-- G-1883 · S4 · zgłoszone · app · Wczytanie zapisu pieszo w trakcie jazdy gra zgaszenie silnika i drzwi
 - G-1884 · S4 · zgłoszone · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - G-1885 · S4 · zgłoszone · app · Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
 - G-1886 · S4 · zgłoszone · app · Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
 - G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
 - G-1888 · S3 · zgłoszone · tools · test:related nie wybiera testów, które składają nazwę pliku w czasie działania…
-- G-1889 · S3 · zgłoszone · sim/ai · Po przegranej ochronie Oyajiego fala Hebi zostaje w walce na zawsze: nie odpusz…
-- G-1890 · S3 · zgłoszone · sim/ai · Strażnik z tropem bez drogi zostaje podejrzliwy na zawsze
 - G-1891 · S3 · zgłoszone · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
 - G-1892 · S4 · zgłoszone · sim · Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
 - G-1893 · S4 · zgłoszone · sim · Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
 - G-1894 · S4 · zgłoszone · sim · Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalni…
-- G-1895 · S4 · zgłoszone · sim/ai · Znalazca budzi nieprzytomnego przez strop, a znalazca bez drogi blokuje ciało d…
 - G-1896 · S4 · zgłoszone · sim · Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
 - G-1897 · S4 · zgłoszone · sim · Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
 - G-1899 · S4 · zgłoszone · engine · Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
@@ -937,12 +929,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1901 · S4 · zgłoszone · engine · Lista passów kamery rośnie o pusty wpis przy każdym włączeniu efektu
 - G-1902 · S4 · zgłoszone · engine · Po zniknięciu budynku zostają przęsła prowadzące do niego
 - G-1903 · S4 · zgłoszone · engine · Shadery szyldów i poświat liczą pow z możliwej ujemnej podstawy i odwrócony smo…
-- G-1904 · S3 · zgłoszone · tools, .github · Cotygodniowe odświeżenie mapy od 14.11 nie otworzyło żadnego PR-a i nikt tego n…
-- G-1906 · S3 · zgłoszone · tools · map:refresh nie piecze terenu ani mapy, a tablice pieczenia są poza jego commit…
-- G-1907 · S3 · zgłoszone · tools/osm-import · Zerwane pobieranie OSM zostawia mieszankę starych i nowych dzielnic, a raport p…
 - G-1912 · S3 · zgłoszone · tools/grid-verify · grid:verify daje „bez nowych”, gdy skan albo scan:diff padł
 - G-1914 · S3 · zgłoszone · tools · apk-fetch kasuje cudze podkatalogi, gdy dostanie wspólny katalog
-- G-1916 · S4 · zgłoszone · tools/osm-import · osm:fetch nie ponawia zerwanego połączenia
 - G-1917 · S4 · zgłoszone · tools/osm-import · osm:fetch zapamiętuje odpowiedź 200 z błędem usługi w treści
 - G-1918 · S4 · zgłoszone · tools/gugik · Przerwane rozpakowanie danych GUGiK zostaje przyjęte jako pełne
 - G-1919 · S4 · zgłoszone · tools/orkiestracja · ci-wait i merge-pr mogą uznać CI za zielone, zanim powstaną zadania zależne
@@ -959,8 +947,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1930 · S4 · zgłoszone · e2e · Budżet npr-perf przechodzi przy pustej klatce
 - G-1931 · S4 · zgłoszone · engine · Test poprawki G-049 (reklama nad niższym budynkiem) niczego nie sprawdza
 - G-1932 · S4 · zgłoszone · engine, tools · Test neonów i hologramów w signage.test zawsze przechodzi
-- G-1933 · S2 · zgłoszone · sim · Wsiadanie w trakcie podciągania na auto cofa Seki po wysiadce na miejsce sprzed…
-- G-1934 · S3 · zgłoszone · sim · Wsiadanie z drabiny zostawia wspinanie: po wysiadce Seki nie chodzi ani nie ska…
 - G-1935 · S3 · zgłoszone · sim · Kierowca wyrzucony przy kradzieży biegnie w powietrzu albo pod jezdnią
 - G-1936 · S4 · zgłoszone · sim, persistence · Przy limicie własnych aut znika to o najniższym numerze, a nie najdawniej zosta…
 - G-1937 · S4 · zgłoszone · sim · Włamanie do auta z ukrytym ciałem daje pusty bagażnik
@@ -977,12 +963,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1948 · S4 · zgłoszone · engine (camera) · Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
 - G-1949 · S4 · zgłoszone · engine (camera) · Za kierownicą kamera liczy te same promienie dwa razy
 - G-1950 · S4 · zgłoszone · engine · Szablony wyglądu tłumu nigdy nie są zwalniane
-- G-1951 · S3 · zgłoszone · app · HUD: licznik RAM zostaje z poprzedniej gry po wczytaniu i nowej grze
-- G-1952 · S3 · zgłoszone · app · Kiosk metra zostaje otwarty pod ostrzałem
 - G-1953 · S3 · zgłoszone · ui · Breach Protocol nie reaguje na pada ani Escape
 - G-1954 · S4 · zgłoszone · ui · Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
-- G-1955 · S4 · zgłoszone · app · Premia kontraktu znika z HUD po wczytaniu
-- G-1956 · S4 · zgłoszone · ui · Okno czekania: Enter na Anuluj czeka godziny
 - G-1957 · S4 · zgłoszone · ui · Ekwipunek: klawisze działają na siatkę pod arkuszem wyrzucenia rzadkiego przedm…
 - G-1958 · S4 · zgłoszone · ui · Podgląd leczenia pomija perk Polowy medyk
 - G-1959 · S4 · zgłoszone · ui · Przytrzymane E zamyka świeży sklep i kiosk albo bierze cały łup
@@ -991,7 +973,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1962 · S4 · zgłoszone · ui · Liczby po polsku z kropką zamiast przecinka
 - G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - G-1964 · S3 · zgłoszone · sim · Cel trafiony przez Seki, a dobity przez cudze auto, liczy się jako jej zabójstwo
-- G-1965 · S3 · zgłoszone · tools · main-check zgłasza czerwony main, gdy test padł z braku pamięci albo czasu na p…
 - G-1966 · S3 · potwierdzone · sim · Wybuch ładunku Seki rani i zabija pracowników W-3 bez napaści i morderstwa
 - G-1967 · S3 · potwierdzone · sim · Wybuch pomija pancerz i poziom trudności, gdy rani Seki
 - G-1968 · S3 · potwierdzone · sim · Cudze trafienie alarmuje gangera przeciw Seki i zdradza jej położenie
@@ -1003,8 +984,32 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1974 · S3 · potwierdzone · sim · Wsiadanie do auta w locie kasuje obrażenia od upadku
 - G-1975 · S3 · potwierdzone · sim · Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
 - G-1976 · S4 · zgłoszone · sim · Siadanie na leżaku nie kończy podciągania
-- G-1977 · S3 · potwierdzone · app · Telefon i menu postaci otwierają się nad oknem czekania, a Enter pod nimi przew…
-- G-1978 · S4 · zgłoszone · ui · Klawisz B zmienia stację radia pod telefonem, czekaniem, przejazdem metra i ekr…
+- G-1979 · S3 · potwierdzone · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- G-1980 · S4 · potwierdzone · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
+- G-1982 · S3 · potwierdzone · engine (input), ui · Klawisz B w aucie trąbi i jednocześnie przełącza stację radia
+- G-1983 · S3 · potwierdzone · app, ui · Klawisz I otwiera menu postaci nad telefonem i nad oknem włamania
+- G-1984 · S4 · potwierdzone · ui · Enter w oknie czekania zamyka też kartę rozliczenia kontraktu pod nim
+- G-1985 · S4 · potwierdzone · app, engine (audio) · Szum repulsorów aut gra dalej, gdy zegar gry stoi
+- G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
+- G-1987 · S3 · zgłoszone · app · Nowa gra po śmierci zaczyna się z otwartym telefonem albo włamaniem z poprzedni…
+- G-1988 · S3 · zgłoszone · app, ui · Ekran ładowania bez żadnego przycisku, gdy wczytanie padnie z innego powodu niż…
+- G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
+- G-1990 · S4 · zgłoszone · app · Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej…
+- G-1991 · S4 · zgłoszone · app · Uszkodzony stan ink w zapisie: symulacja już podmieniona, narracja stara, komun…
+- G-1992 · S4 · zgłoszone · app · Wyjątek w Simulation.fromSnapshot zamyka panele starej gry, która zostaje na ek…
+- G-1993 · S4 · zgłoszone · app · Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzycza…
+- G-1994 · S4 · zgłoszone · app · Komunikat „Autozapis” ze starej gry pojawia się w nowej
+- G-1995 · S4 · zgłoszone · app · Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skaner…
+- G-1996 · S4 · zgłoszone · ui · Czerwona winieta i znacznik trafienia migają po każdym zamontowaniu HUD-u, takż…
+- G-1997 · S4 · zgłoszone · app · Toasty z pierwszej klatki po wczytaniu gasną pod ekranem ładowania
+- G-1998 · S4 · zgłoszone · engine, audio · Muzyka walki z poprzedniej gry gra do 7 s po wczytaniu
+- G-1999 · S4 · zgłoszone · engine, camera · Raster postaci przed kamerą TPP nie wraca po wczytaniu w to samo miejsce
+- G-2000 · S3 · potwierdzone · e2e (QA) · e2e models.spec: test VRoid blisko limitu 150 s, a shard 2 blisko limitu 25 min
+- G-2001 · S3 · zgłoszone · sim (content) · Alchemia, dach pawilonu: torba Hebi obok Rena jest poza zasięgiem gracza
+- G-2002 · S3 · potwierdzone · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
+- G-2003 · S3 · zgłoszone · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
+- G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1017,7 +1022,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 6. [6.12, decyzja użytkownika] Zasada śmierci postaci i ciał (nowy ADR, zmienia ADR-0075 decyzja 3).
 - 7. [19.12, decyzja użytkownika] Ruch według polskiego prawa drogowego (ADR-0133).
 
-## Decyzje (240: data · początek wpisu)
+## Decyzje (248: data · początek wpisu)
 
 - 26.11 · Tryb nocny 26.11 (prośba użytkownika)
 - 26.11 · Kurtka Hebi zostaje (26.11)
@@ -1259,6 +1264,14 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Zasady
 - ? · Lublin
 - 20.12 · Kolejka ADR-ów od najbliższych końca (20.12, polecenie użytkownika „pokolejkuj od tych najbardziej skończonych”)
+- ? · H1 (sprzątanie po starej grze)
+- ? · Po wczytaniu gry
+- ? · Klawisz B (G-1982)
+- ? · Deszcz (G-1939)
+- ? · Obława W-3 (G-1869)
+- ? · Tempo pościgu (G-1839)
+- ? · Wzrok policji (G-1390)
+- ? · Cel paranoid (G-1851)
 
 ## Topografia (440: ID · miejsce · status)
 

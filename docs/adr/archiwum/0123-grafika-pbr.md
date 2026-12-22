@@ -1,6 +1,6 @@
 # ADR-0123: Grafika realistyczna (PBR) jako drugi styl obok NPR
 
-Status: Szkic, odłożony (12.12). Polecenie użytkownika: „Przygotuj szkic ADR-u dla grafiki PBR, ale na razie nie będziemy się tym zajmować”. Nie jest przyjęty i nie rusza żadnej pracy; wraca do decyzji użytkownika razem z pytaniami z końca. Podstawa: audyt plików z 12.12 (main 086821eb, Babylon.js `@babylonjs/core` 9.32.0, tylko odczyt). Dotyczy planu §7 (pipeline NPR), ADR-0003 (styl, rewizja „anime z lat 90.”), ADR-0036 (jakość, „SSR na high: nie”), ADR-0042, ADR-0084 (woda w kresce NPR), ADR-0079 (telefon), ADR-0007 (budżety), ADR-0031 (rozmiary), ADR-0001 (import Babylona tylko w `babylon.ts`).
+Status: Zamknięty bez budowy (22.12); wcześniej: szkic, odłożony (12.12). Polecenie użytkownika: „Przygotuj szkic ADR-u dla grafiki PBR, ale na razie nie będziemy się tym zajmować”. Nie jest przyjęty i nie rusza żadnej pracy; wraca do decyzji użytkownika razem z pytaniami z końca. Podstawa: audyt plików z 12.12 (main 086821eb, Babylon.js `@babylonjs/core` 9.32.0, tylko odczyt). Dotyczy planu §7 (pipeline NPR), ADR-0003 (styl, rewizja „anime z lat 90.”), ADR-0036 (jakość, „SSR na high: nie”), ADR-0042, ADR-0084 (woda w kresce NPR), ADR-0079 (telefon), ADR-0007 (budżety), ADR-0031 (rozmiary), ADR-0001 (import Babylona tylko w `babylon.ts`).
 
 ## Kontekst
 
@@ -71,3 +71,7 @@ Etapy 1-4 dają ok. 60-70% widocznej zmiany oświetlenia przy ok. 20% pracy (12-
 3. Realizm postaci (nowe modele, etap 8) w zakresie czy tylko światło i materiały świata? Rekomendacja: najpierw świat (etapy 1-7), postacie osobną decyzją po zrzutach.
 4. SSR: odłożony do etapu 9 po pomiarze czy wcale? Rekomendacja: odłożony.
 5. Kolejność wobec bieżących torów (ADR-0115 kafle, ADR-0120 kontakt nadwozia)? Rekomendacja: po zamknięciu B3c8 i kolejki ADR-0120.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12: grafiki realistycznej nie budujemy, styl gry zostaje jeden (NPR). Nic z tego szkicu nie weszło do kodu i nic nie przechodzi do backlogu.
