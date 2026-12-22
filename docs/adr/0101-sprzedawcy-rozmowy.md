@@ -1,6 +1,6 @@
 # ADR-0101: Sprzedawcy Alchemii jako postacie z luźną rozmową
 
-Status: Przyjęty (23.11, polecenie użytkownika: „Możliwe są luźne interakcje z każdym sprzedawcą. Napisz i zastosuj scenariusze. Każdy sprzedawca dostaje model.”). Zmienia ADR-0093 w punkcie o sprzedawcach jako nieruchomych figurach. Etap 1 w tym PR, etap 2 osobno.
+Status: Przyjęty (23.11, polecenie użytkownika: „Możliwe są luźne interakcje z każdym sprzedawcą. Napisz i zastosuj scenariusze. Każdy sprzedawca dostaje model.”). Zmienia ADR-0093 w punkcie o sprzedawcach jako nieruchomych figurach. Etap 1 w main (#954), sklep jako linia rozmowy w main (#1720). Reszta etapu 2 rozpisana 22.12 w sekcji „Dane do budowy (22.12)”.
 
 ## Kontekst
 - ADR-0093 (O2, O5) postawił w każdym otwartym sklepie galerii i frontu figurę sprzedawcy: model `figure` z `crowd-props.glb`, wypieczony w siatkę mebli. Nie kosztuje wywołań rysowania, ale nie da się z nim rozmawiać. Lady food hallu bez postaci fabularnej (KAWA, THAI, GYROS, WOK) nie miały nikogo.
@@ -15,7 +15,7 @@ Status: Przyjęty (23.11, polecenie użytkownika: „Możliwe są luźne interak
 Czym się różnimy:
 - Nie ma bazy reguł dopasowywanej w czasie gry. Kryteria (pora dnia, stały klient, reputacja ulicy) są warunkami w ink.
 - Wariant wybieramy raz, przy budowie treści. Sklepy jednej branży biorą kolejne głosy według skrótu `shopHash(id, 94)`, więc żadne dwa nie mówią tego samego. U Ruskina remis między regułami rozstrzyga losowanie przy każdej kwestii.
-- To krótka rozmowa z wyborem tematów, a nie same barki. Kwestie przy podejściu (ADR-0060 etap 4) zostają na etap 2.
+- To krótka rozmowa z wyborem tematów, a nie same barki. Kwestie przy podejściu przejął ADR-0060 (etap Z1).
 - Marionetką z daleka jest figura tłumu z ADR-0041: jedna wspólna siatka dla wszystkich mieszkańców. O przełączeniu decyduje warstwa prezentacji symulacji (`RenderSync`), bo deskryptor widoku w `core/src/ports` zostaje bez zmian.
 
 ## Decyzja
@@ -72,17 +72,76 @@ Pomiar z 23.11, Playwright i SwiftShader, `seed=3`, kamera TPP. Trzy ujęcia: ga
 - Ilu sprzedawców jest naraz pełnymi postaciami, liczone na komórkach 0,5 m, do których dochodzi gracz na P0, P1 i P2. Przy 6 m na tym samym piętrze: najwyżej 3, średnio od 0,6 do 0,8. Przy 8 m: najwyżej 4, średnio od 1,2 do 1,4.
 - Symulacja: nieruchomi sprzedawcy nie dodają zapytań indeksu brył (fala w `level-chase-cost.test.ts`: 295,7 na krok z nimi i bez nich). Jako przechodnie z AI dawali 339,7, ponad limit 320.
 
-## Etapy
-1. **Ten PR.** ADR, 16 scenariuszy w obu językach, 44 sprzedawców w sklepach galerii i frontu oraz przy ladach food hallu, LOD figura/postać, zasięg rozmowy z wnętrza sklepu, testy symulacji, narracji i sesji.
-2. **Osobno.**
-   - Figury kiosków i straganów deptaku oraz placu przed Alchemią (`deptak-stalls.ts`, `deptak-night.ts`, `front-plaza-cafe.ts`) stają się sprzedawcami według tej samej mechaniki, ze scenariuszami swoich branż.
-   - Wygląd zgodny z branżą (fartuch w kuchni, kitel w aptece) przez pulę `vendor` manifestu. To wymaga roli tła w deskryptorze widoku, czyli zmiany kontraktu w `core/src/ports` z osobnym ADR-em.
-   - Kwestie przy podejściu (wyzwalacze ADR-0060 etap 4).
-   - Godziny pracy sprzedawców (harmonogram jak u Oyajiego) i handel przez panel sklepu u wybranych.
+## Dane do budowy (22.12)
+
+### Stan na main
+- Etap 1 (#954): 44 sprzedawców w `packages/sim/src/content/alchemia/sellers.ts`, 16 scenariuszy w `packages/narrative/ink/{pl,en}/sellers.ink`, figura z daleka i pełna postać z bliska (6 m i 8 m, `packages/sim/src/presentation/stand-in.ts`). Sklep jako linia rozmowy (#1720).
+- Bez rozmowy stoi 9 figur, a 3 kioski deptaku nie mają nikogo. Razem 12 stanowisk:
+
+| Nr | Stanowisko | Miejsce (x; y; z) | Kod | Scenariusz |
+|---|---|---|---|---|
+| 1 | stragan z kwiatami | 444,4; −1,1; 15,1 | `alchemia/deptak-stalls.ts:117` | `seller_florist`, nowy głos 3 |
+| 2 i 3 | stragany z warzywami | 448,1; −1,9; 33,1 oraz 449,8; −2,1; 37,3 | jak wyżej | nowy `seller_vegetables`, 2 głosy |
+| 4 | kucharz nocnego wózka | 451,05; −0,4; −6,1 | `alchemia/deptak-night.ts:202` | nowy `seller_yatai` |
+| 5 i 6 | kioski placu „stairs” i „corner” | 388,7; −1,8; −6,3 oraz 382,6; −1,9; −5,7 | `alchemia/front-plaza-cafe.ts`, `PLAZA_KIOSKS` | nowy `seller_kiosk`, głosy 1 i 2 |
+| 7 | barista L2 | x 395,6; z 8,0 | `alchemia/front-rooms.ts:122` | `seller_coffee`, nowy głos 2 |
+| 8 i 9 | barman i kucharz grilla L3 | x 411,0; z 30,3 oraz x 424,6; z 29,6 | `alchemia/front-l3.ts:163-164` | nowe `seller_bar`, `seller_grill` |
+| 10 i 11 | kioski deptaku: MPK, Ruch | 441,6; −0,5; −5,0 oraz 442,6; −0,7; 2,4 | `DEPTAK_KIOSKS` | `seller_kiosk`, głosy 3 i 4 |
+| 12 | kiosk naprawy telefonów | 445,9; −1,3; 20,7 | `DEPTAK_KIOSKS` | `seller_repair`, nowy głos 5 |
+
+- Okienko z cebularzami (443,5; 9,4) jest trzynastym stanowiskiem i należy do wyróżnika „Smak nie kłamie” (ADR-0140). Plac Litewski zostaje tłem (decyzja użytkownika 18.12).
+
+### Etapy, które zostały
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| 2a | stanowiska 1–9: figura zamieniona 1:1 na sprzedawcę z `standIn`, rozmowy pl i en | M | nic | `sellers.ts`, `deptak-stalls.ts`, `deptak-night.ts`, `front-*.ts`, `sellers.ink`, karty lokacji |
+| 2b | godziny pracy: pole `hours` obok `when` (`Presence`), wózek nocny złożony w dzień | M | 2a | `sim/src/world/presence.ts`, `presence-sync.ts`, `actor-spawner.ts`, `stream-keys.ts`, `dormant-restore.ts`, `engine/src/renderer/alchemia/deptak-night-geometry.ts` |
+| 2c | wnęka okna w modelu kiosku i sprzedawcy 10–12 | M | 2a | `engine/src/renderer/mapcity/prop-civic.ts:72`, `sellers.ts`, `sellers.ink` |
+| 2d | handel: kwiaciarnia i naprawa telefonów | M | 2a, 2c | `core/src/shop/shops.ts`, `core/src/items`, `sellers.ink`, `m0.ink` (Ume), `m4-targ.ink` (Hana), `i18n` |
+| 2e | wygląd według branży: osobna pula `vendor` z fartuchem | S | nic | `packages/app/public/models/manifest.json`, rola tła w deskryptorze widoku (`core/src/ports`, zgoda Architekta) |
+
+Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
+
+### Wartości
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| stragany i kioski | 10:00–19:00 | przyjęte 22.12 w przeglądzie, bez pomiaru |
+| barista L2 | 7:00–22:00 | jak wyżej |
+| bar i grill L3 | 17:00–3:00 | jak wyżej |
+| nocny wózek | 20:00–4:00 | jak wyżej, zgodne z „Długiem sceny” w `docs/lokacje/alchemia-deptak.md` |
+| zasięg rozmowy: lada w budynku / stragan i kiosk | 2,4 m / 3 m | kod: `SHOP_REACH`, `KITCHEN_REACH` |
+| zmiana figury w postać | 6 m, powrót 8 m | kod, pomiar z 23.11 wyżej |
+| zniknięcie po godzinach | gracz dalej niż 20 m albo stanowisko poza kadrem | propozycja bez pomiaru: figury i tak nie widać z bliska, a reguła „poza wzrokiem” działa już w planach dnia (ADR-0108) |
+| głębokość wnęki w kiosku | 0,6 m przy oknie 2,3 × 0,8 m | propozycja bez pomiaru: tyle potrzebuje tułów figury, kiosk ma 2,0 m głębokości |
+| bukiet: reputacja u mieszkańców | +2, raz na dobę gry na osobę | +2 to najczęstsza wartość `change_rep("civilians", …)` w ink; limit to propozycja bez pomiaru |
+| bukiet: cena | 40 eddies | propozycja bez pomiaru: drobny gest, przy limicie raz na dobę nie opłaca się kupować nim reputacji |
+| towar serwisu telefonów | istniejące przedmioty jednorazowe z `SHOPS`, bez nowych | przyjęte 22.12: handel z istniejących przedmiotów |
+
+### Test przyjęcia
+- **2a:** `alchemia-sellers.test.ts` dostaje listę 9 nowych kluczy: każdy ma `Interactable` z istniejącym węzłem w obu językach, gracz staje w zasięgu rozmowy, a stara figura w tym miejscu zniknęła. Identyfikatory starszych postaci bez zmian. Dziś pada, bo kluczy nie ma. Ziarno 3.
+- **2b:** test sesji co godzinę gry przez dobę: w godzinach pracy każde stanowisko ma rozmowę, poza nimi 0. Drugi przypadek: gracz stoi 3 m od straganu o 19:00, sprzedawca zostaje, dopóki gracz nie odejdzie. Ziarna 3 i 7.
+- **2c:** promień z oczu gracza 2 m przed oknem trafia w sprzedawcę, zanim trafi w ścianę kiosku; kolizja kiosku (`furniture.ts:179`) bez zmian.
+- **2d:** zakup bukietu, wręczenie Umie, reputacja +2, druga próba tego samego dnia bez zmiany.
+- **2e:** kucharze i bariści mają fartuch, a żaden sprzedawca nie zmienia wyglądu między wczytaniami.
+- **Koszt w każdym etapie:** `alchemia-tpp` do 380 wywołań i 146 siatek oraz `models` do 651 i 222 (`tools/perf-budgets.json`), a limit 320 zapytań na krok w `level-chase-cost.test.ts` bez zmian. Deptak nie ma własnego budżetu, jest tylko ujęciem w `tools/shots/plaza-spots.json`, więc 2a mierzy go przed i po.
+
+### Przypadki brzegowe
+- Rozmowa trwa w chwili zamknięcia: sprzedawca zostaje do końca rozmowy i do odejścia gracza.
+- Wczytanie zapisu po godzinach obok pustego stanowiska: nikogo nie ma od pierwszej klatki.
+- Czekanie i sen przeskakują godziny: stan liczy się z godziny po przeskoku, bez marszu.
+- Wrogość mieszkańców: jedno zdanie i koniec, jak w etapie 1. Pad i dotyk bez zmian, bo to ta sama interakcja.
+
+### Zapis i złoty hash
+`SAVE_SCHEMA_VERSION` zostaje 69: flagi `met_seller_*` i ekwipunek już się zapisują, a obecność wynika z zegara. Złoty hash nie powinien się ruszyć (test liczy małą planszę bez Lublina) i nie ma zgody na jego zmianę.
+
+### Czego nie wiadomo
+- Czy klienci (`DEPTAK_CROWD`, `DEPTAK_NIGHT_CROWD`, `PLAZA_CROWD`) mają znikać razem ze sprzedawcą. Są wypieczeni w siatkę i nie mają godzin. Rozstrzyga autor 2b po pomiarze; propozycja: najpierw tylko klienci wózka.
+- Czy wnęka zmieni wygląd kiosków w innych miejscach mapy na gorsze. Rozstrzyga zrzut z galerii rekwizytów w 2c.
+- Jak brzmi rozmowa przy wręczeniu bukietu Umie i Hanie. Tekst zatwierdza użytkownik w PR-ze 2d.
 
 ## Konsekwencje
 - Gracz może zagadać do każdego otwartego sklepu i lady. Teksty są w katalogach ink obu języków, a symulacja trzyma tylko klucze (ADR-0056).
-- Ryzyko widocznej zmiany obrazu w odległości 6 m: figura tłumu i model VRM mają ten sam `look`, ale różne generatory wyglądu, więc kolory i sylwetka się różnią. Przy przejściu wzdłuż galerii sprzedawca „wskakuje” w pełną postać. Etap 2 (wygląd według branży) może zbliżyć oba obrazy.
+- Ryzyko widocznej zmiany obrazu w odległości 6 m: figura tłumu i model VRM mają ten sam `look`, ale różne generatory wyglądu, więc kolory i sylwetka się różnią. Przy przejściu wzdłuż galerii sprzedawca „wskakuje” w pełną postać. Etap 2e (wygląd według branży) może zbliżyć oba obrazy.
 - Sprzedawcy nie uciekają przed strzelaniną i nie dostają obrażeń, tak jak figury, które zastępują.
 - W 40 kartach sklepów (`docs/pomieszczenia/alchemia-shop-*.md`) zmienia się generowany inwentarz (bez figury, mezo o 1 mniej). Inne części kart zostają.
 

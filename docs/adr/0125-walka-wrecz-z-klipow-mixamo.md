@@ -1,6 +1,6 @@
 # ADR-0125: Walka wręcz z klipów Mixamo (pięści na slocie 3)
 
-Status: Przyjęty (16.12, etap 1; 17.12 etap 2: broń biała; 17.12 etap 3 cz. 1: pięści w FPP, obrót, parowanie; 17.12 etap 3 cz. 2: cios kończący, powalenie, parowanie w FPP). Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`.
+Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) w budowie, zostaje 4b2b. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
 
 ## Kontekst
 - Użytkownik dał 19 klipów walki Mixamo (`/root/mixamo/combat`, poza repo) i prosi: walka wręcz z tych animacji, domyślnie na trzecim slocie broni, dopóki Seki nie znajdzie i nie założy broni białej; pozostałe klipy dopasować do istniejących zdarzeń albo utworzyć brakujące. Dopisek: „Fight Idle” jako postawa bojowa („immersja”).
@@ -31,14 +31,14 @@ Status: Przyjęty (16.12, etap 1; 17.12 etap 2: broń biała; 17.12 etap 3 cz. 1
 | Body Block | garda pięściami (`guard`) | 1 |
 | Taking Punch | trafienie ciosem bez gardy (`flinch` z `stagger`) | 1 |
 | Outward Block | parowanie (`AttackBlocked`, `parried`) | 3 |
-| Dodging | unik: krok w bok przy gardzie (nowe zdarzenie `Dodged`) | 4 |
+| Dodging | unik: krok w bok przy gardzie (`Transform.dodge`) | 4b2a |
 | Receive Uppercut To The Face | trafienie ciosem kończącym (strike 2) | 3 |
 | Knocked Out, Stand Up | ogłuszenie sparowanego i powalenie wręcz (`Staggered` ≥ 0,9 s), wstawanie z pleców | 3 |
-| Boxing, Fist Fight A | ciosy NPC bez broni (bijatyka, nowy typ wroga) | 4 |
-| Knee Jabs To Uppercut | kombinacja: ciężki cios z przytrzymania (nowe wejście, kontrakt) | 4 |
-| Knee Kick Lead, Roundhouse Kick, Flying Kick | kopnięcie: cios w biegu i z doskoku | 4 |
+| Boxing, Fist Fight A | ciosy NPC bez broni (bijatyka, osiłek Hebi) | 4b2b |
+| Knee Jabs To Uppercut | ciężki cios z przytrzymania (`MeleeSwing.move` = `heavy`) | 4b2a |
+| Knee Kick Lead, Roundhouse Kick, Flying Kick | kopnięcie w sprincie, kopnięcie NPC, kopnięcie w powietrzu (`move` = `kick`) | 4b2a |
 | Stealth Assassination, Getting Up | obezwładnienie od tyłu (`takedown`, rola `held` chwytu), wstawanie z brzucha po przebudzeniu (`rising`) | 3c |
-| Taunt | prowokacja NPC przed bijatyką | 4 |
+| Taunt | prowokacja NPC przed bijatyką | 4b2b |
 | Pivot | obrót w gardzie (pięści, obrót w miejscu) | 3 |
 | standing idle (Pro Melee Axe) | postawa z dobytą pałką albo ostrzem | 2 |
 | standing block idle (Pro Melee Axe) | garda bronią białą (`guard`) | 2 |
@@ -49,34 +49,17 @@ Status: Przyjęty (16.12, etap 1; 17.12 etap 2: broń biała; 17.12 etap 3 cz. 1
 - **Etap 1:** import, pięści na slocie 3, prosty i sierpowy, garda, trafienie u celu, postawa.
 - **Etap 2 (decyzja 16.12):** broń biała z klipów: postawa i garda z paczki Pro Melee Axe, ciosy pałki z jej zamachów, cięcia ostrza z paczki miecza bez lewej ręki, broń w pięści wzdłuż knykci klipu (p. 7 i 8).
 - **Etap 3:** parowanie, trafienie ciosem kończącym, powalenie i wstawanie, obezwładnienie z klipu, obrót w gardzie, widok z pierwszej osoby (pięści w kadrze FPP). Część 1 (p. 9): pięści w FPP, obrót w gardzie, parowanie; część 2 (p. 10): cios kończący, powalenie i wstawanie, parowanie w FPP; część 3c (p. 11): obezwładnienie z klipu i wstawanie z brzucha.
-- **Etap 4:** NPC bez broni (bijatyka, prowokacja), kopnięcia, unik, ciężki cios z przytrzymania (zmiana `InputFrame` po decyzji Architekta).
+- **Etap 4:** NPC bez broni, kopnięcia, unik, ciężki cios. Reguły w „Etap 4a i 4b1”, reszta w „Dane do budowy (22.12)”.
 
-## Etap 4a (plan, 20.12)
-Etap 4 dzielę: 4a to NPC bez broni (bijatyka), 4b to kopnięcia, unik, ciężki cios z przytrzymania (zmiana `InputFrame`) i prowokacja „Taunt” (nowa wartość `NpcReaction`, kontrakt zdarzeń). 4a nie rusza `core/src/{ports,events,commands}` ani zapisu.
-1. **Kto wchodzi w bijatykę.** (a) Nowy typ wroga `hebi_thug` („Osiłek Hebi”, 90 PŻ, broń `fists`, łup jak ganger): bije tylko pięściami, nigdy nie zostaje bez broni. (b) Ganger z bronią palną i pustym magazynkiem (`loaded` = 0), gdy graczka stoi w zasięgu pięści: zamiast stać w przeładowaniu bije pięścią; cios przerywa przeładowanie, które rusza od nowa po powrocie z ciosu (system broni nie zaczyna przeładowania NPC w trakcie zamachu). Gdy magazynek wróci, ganger wraca do broni i swojego pasma (ADR-0089). Bije tylko graczkę, nie ofiarę z fali (ciosy NPC nie trafiają innych NPC). (c) Cywil w 4a nie oddaje: uderzony ucieka jak dotąd (zgłoszenie napaści i hałas bójki, `disturb("fight")`); oddanie ciosu wymagałoby broni i stanu walki u cywila i idzie do 4b (decyzja do potwierdzenia).
-2. **Co prowokuje.** Bez nowych reguł: cios graczki alarmuje trafionego (`ai.alerted`) i prowokuje gang na jego terenie (ADR-0029, terytoria), dobyta broń w zasięgu ostrzeżenia uruchamia ostrzeżenie gangu, a podniesione pięści są neutralne do pierwszego ciosu (p. 3a, decyzja 16.12). Osiłek wchodzi w walkę po tych samych regułach co ganger z pałką.
-3. **Te same ciosy i garda.** Jedna ścieżka w `melee-system`: `meleeWeaponOf` daje broń białą walczącego (jego własną albo pięści NPC gangera z pustym magazynkiem), z niej idą zamach (`startSwing`, `npcWindup` 0,45 s), trafienie (`land`: zasięg i łuk `meleeReach`, czysta linia `clearShot`, więc nie przez ścianę), garda (`guardAgainst`) i ogłuszenie. Pięści NPC to te same statystyki co graczki (14 obrażeń, zasięg 1,5 m, garda ×0,4, ogłuszenie). Walczący pięściami NPC podnosi gardę, gdy stoi bez zamachu i bez ogłuszenia, a graczka bierze na niego zamach z odległości, z której jej cios go sięga; garda opada przy jego zamachu. NPC nie paruje (bez okna parowania): parowanie przy każdym szybkim prostym graczki byłoby nie do przejścia (decyzja do potwierdzenia).
-4. **Zasięg i odstęp.** Ganger zaczyna cios z `meleeAttackRange("fists")` = 1,2 m (80% zasięgu pięści), na tej samej wysokości (do 1,2 m różnicy, jak pałka). Osiłek biegnie jak ganger z pałką (`MELEE_CHASE_SPEED`). Odrzut trafienia odpycha graczkę poza zasięg, więc ganger z pustym magazynkiem po ciosie zwykle dokończy przeładowanie.
-5. **Rezygnacja.** Ganger z bronią palną kończy bijatykę z pełnym magazynkiem; osiłek jak ganger z pałką: traci ślad, szuka, wraca na posterunek; powalony (p. 10) leży 5 s.
-6. **Zapis.** Bez nowego stanu: pięści gangera wynikają z zapisanego `loaded`, a zamach, garda i ogłuszenie są już w zapisie (`EntitySnapshot.melee`). Złoty hash zmienia się tylko, jeśli skrypt podłogi stawia graczkę przy gangerze z pustym magazynkiem.
-7. **Renderer.** Bez zmian w 4a: osiłek ma wygląd broni `fists` jak graczka; ganger z pistoletem bije z bronią w ręce proceduralnym zamachem. Klipy „Boxing” i „Fist Fight A” dla NPC idą do 4b.
-
-## Etap 4b (plan, 20.12)
-Całość 4b (kopnięcia, unik, ciężki cios, prowokacja, klipy NPC, osiłek w świecie, klipy nowych ruchów graczki) nie mieści się w jednym PR-ze do ok. 600 linii, więc dzielę: **4b1** to symulacja nowych ruchów (graczka i NPC jedną ścieżką) z zapisem, **4b2** to renderer, prowokacja i osiłek rozstawiony w świecie.
-
-**Decyzja Architekta (4b1, tryb nocny, do potwierdzenia przez użytkownika):** 4b1 nie zmienia `InputFrame` ani `NpcReaction`. Wszystkie trzy ruchy wynikają z wejść, które już są, jak przewrót ADR-0126 (kucnięcie w biegu): ciężki cios z przytrzymania `fire` (pole już jest „held”), kopnięcie z ciosu w sprincie albo w powietrzu („cios w biegu i z doskoku”, tabela klipów), unik ze skoku przy gardzie z wychylonym w bok drążkiem („krok w bok przy gardzie”). Nowy klawisz wymagałby akcji w keymapie, przycisku pada (ADR-0099), przycisku dotykowego i etykiety w ustawieniach, a nic nie zostaje bez wejścia. Osobny przycisk kopnięcia (pole `kick?` w `InputFrame`, krawędź) zostaje wariantem, jeśli użytkownik go zechce. `NpcReaction` dostaje `"taunt"` w 4b2, razem z jego nadawcą.
-
-### 4b1: ruchy w symulacji
-1. **Ruchy to ciosy profilu.** `MeleeProfile` dostaje opcjonalne `heavy` i `kick` (`MeleeStrike`), `MeleeStrike` opcjonalny `range` (zasięg tego ciosu zamiast zasięgu broni). Ma je tylko profil pięści; pałka i ostrze bez zmian (złoty hash podłogi bez zmian). `MeleeState.move` (`"heavy"` | `"kick"`) mówi, który ruch trwa; `land`, powrót i garda NPC biorą cios przez jedno `strikeOf`. Zdarzenie `MeleeSwing` bez zmian: ruch idzie w nim jako indeks ciosu kończącego (renderer gra do 4b2 sierpowy, trafiony z ogłuszeniem ≥ 0,6 s gra „Receive Uppercut”).
-2. **Ciężki cios („Knee Jabs To Uppercut”)** ×2,4 obrażeń, zamach 0,45 s, powrót 0,7 s, ogłuszenie 0,8 s. Wejście: przycisk ciosu trzymany od wciśnięcia `HEAVY_HOLD` = 0,3 s. Wciśnięcie daje prosty jak dotąd (bez opóźnienia), a przytrzymanie przez jego powrót (0,34 s) daje po nim ciężki cios: prosty to początek kombinacji z klipu. Trzymanie dalej daje kolejne ciężkie ciosy co ich długość. Z pięściami kolejny cios combo daje tylko nowe wciśnięcie (w powrocie zapamiętane jak dotąd); broń bez `heavy` zostaje przy dawnym „trzymanie powtarza combo”.
-3. **Kopnięcie** ×2 obrażeń, zasięg 1,9 m (pięść 1,5 m), zamach 0,3 s, powrót 0,65 s, ogłuszenie 0,8 s. Wejście: cios rozpoczęty w sprincie (`posture.sprinting`) albo w powietrzu (`fall`). Nie prędkość: bieg przyspieszają implanty, wspomnienia i perki (do 4,7 m/s), a odrzut po ciosie dolicza się do prędkości (weryfikacja 4b1, 20.12). Renderer w 4b2 wybiera klip: w powietrzu „Flying Kick”, w sprincie „Knee Kick Lead”, „Roundhouse Kick” dla kopnięcia NPC.
-4. **Unik („Dodging”)**: skok przy podniesionej gardzie pięściami z drążkiem w bok (bok co najmniej 0,7 wychylenia, wychylenie > 0,5) to krok w bok o 1,2 m w 0,35 s zamiast skoku. Przez pierwsze `DODGE_IFRAMES` = 0,25 s ciosy wręcz mijają graczkę (kule nie, w przeciwieństwie do przewrotu); następny unik po 0,8 s od początku poprzedniego. Ruch idzie przez zwykły ruch z kolizjami (`velocity`), więc unik nie przechodzi przez ścianę. W uniku nie ma skoku ani przewrotu.
-5. **NPC tą samą ścieżką.** Walczący pięściami NPC (osiłek, ganger z pustym magazynkiem) kopie, gdy graczka stoi przed nim w gardzie: `swing` w `ganger-fight` daje `startSwing(..., "kick")`, a cios ląduje w tym samym `land`. Bez drugiej ścieżki w `melee-system`.
-6. **G-1844.** Pięści gangera z pustym magazynkiem idą przez poziom wroga jak jego broń (`enemyScale(level)` na obrażeniach, `meleeWeaponOf`).
-7. **Zapis.** `SAVE_SCHEMA_VERSION` 68 → 69: `MeleeSnapshot.move` i `hold` (opcjonalne), `StanceSnapshot.dodge` (jak `roll`); migracja zmienia tylko wersję (starszy zapis nie ma ruchu w toku).
-
-### 4b2 (plan)
-Renderer: klipy kopnięć, „Knee Jabs To Uppercut” i „Dodging” dla graczki (pole `move` w `MeleeSwing` albo w stanie renderu, zmiana kontraktu z akapitem), klipy „Boxing” i „Fist Fight A” dla ciosów NPC bez broni. Prowokacja „Taunt”: `NpcReaction` `"taunt"`, osiłek prowokuje graczkę przed bijatyką (dymek, klip). Osiłek Hebi rozstawiony w świecie (posterunek, łup).
+## Etap 4a i 4b1: reguły w grze
+Obie części są w main (#1964, #1974). Obowiązują, dopóki użytkownik nie zgłosi uwag (przegląd ADR-ów 22.12).
+1. **Bijatyka NPC (4a).** Typ `hebi_thug` („Osiłek Hebi”, 90 PŻ, broń `fists`) bije tylko pięściami. Ganger z pustym magazynkiem bije pięścią z 1,2 m zamiast stać w przeładowaniu; cios przerywa przeładowanie, które potem rusza od nowa. Cywil nie oddaje, ucieka. Ciosy NPC nie trafiają innych NPC.
+2. **Garda NPC (4a).** Walczący pięściami podnosi gardę na zamach graczki z jej zasięgu i nie paruje, bo parowanie szybkich prostych byłoby nie do przejścia.
+3. **Jedna ścieżka ciosu.** `MeleeProfile` ma opcjonalne `heavy` i `kick`, `MeleeState.move` mówi, który ruch trwa. Tylko pięści mają te ruchy. Pięści NPC idą przez poziom wroga jak jego broń (G-1844).
+4. **Ciężki cios.** Przycisk ciosu trzymany 0,3 s (`HEAVY_HOLD`): po prostym idzie cios ×2,4, zamach 0,45 s, powrót 0,7 s, ogłuszenie 0,8 s. Kolejny cios combo daje tylko nowe wciśnięcie.
+5. **Kopnięcie.** Cios rozpoczęty w sprincie albo w powietrzu: ×2, zasięg 1,9 m, zamach 0,3 s, powrót 0,65 s, ogłuszenie 0,8 s. NPC kopie, gdy graczka stoi przed nim w gardzie.
+6. **Unik.** Skok przy gardzie z drążkiem w bok: 1,2 m w 0,35 s, przez pierwsze 0,25 s mijają ją ciosy wręcz (kule nie), następny po 0,8 s. Ruch ma zwykłe kolizje.
+7. **Wejście i zapis.** `InputFrame` bez zmian: wszystkie ruchy wynikają z istniejących wejść. Zapis v69 trzyma `move`, `hold` i `dodge`.
 
 ## Konsekwencje
 - Kółko myszy z samym pistoletem przełącza teraz między pistoletem a pięściami (wcześniej nic). Testy `weapon-system` opisują nowe zachowanie.
@@ -84,3 +67,58 @@ Renderer: klipy kopnięć, „Knee Jabs To Uppercut” i „Dodging” dla gracz
 - Złoty hash podłogi (`determinism.test.ts`) nie zmienia się: skrypt ma pałkę w slocie 3. Skrypt miasta wybiera slot 3 bez broni, ale nie ma złotego hasha.
 - Do etapu 3 (p. 9) pięści nie były widoczne w kadrze FPP: w domyślnym FPP cios było słychać, ale nie widać. Zgłoszenie 17.12 („nie działa w grze”): w TPP rig gracza brał pięści za pustą rękę (`emptyHand`), więc klipy walki miały wagę 0; poprawione w `CharacterKit.holdInView`.
 - Etap 2: każda postać z pałką albo ostrzem (także NPC gangów) stoi i uderza z klipów; proceduralne pozy `melee-poses.ts` zostają pod klipami (w powietrzu, na drabinie, w FPP) i dają nachylenie broni, gdy klip nie trzyma jej w pełni.
+
+## Dane do budowy (22.12)
+
+### Stan na main
+- Symulacja wszystkich ruchów działa, a obraz ich nie rozróżnia. `MeleeSwing` niesie tylko indeks ciosu (`core/src/events/domain-events.ts:122`), więc ciężki cios i kopnięcie grają sierpowy, a unik nie ma klipu.
+- `hebi_thug` jest w `core/src/items/enemies.ts:66` i ma nazwę w skanerze, ale nie stoi nigdzie na mapie. `NpcReaction` to `warn`, `flee`, `reload`, `flank` (`domain-events.ts:328`), bez zaczepki.
+- Etap 4b2a jest w budowie (gałąź `feat/adr0125-4b2a-obraz`), z kontraktem opisanym niżej.
+
+### Etapy, które zostały
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| 4b2a | obraz ciężkiego ciosu, trzech kopnięć i uniku: graczka w FPP i TPP, kopnięcie NPC | M | nic; przed częścią P2 planu H1 | `core/src/{events,ports}`, `sim/src/presentation/render-sync.ts`, `engine/src/camera/view-*.ts`, `engine/src/renderer/clips`, `tools/animations/manifest.json` |
+| 4b2b1 | klipy ciosów NPC z „Boxing” i „Fist Fight A” | S | 4b2a | `clips/fist-clips.ts`, `manifest.json`, `body-clips.generated.ts` |
+| 4b2b2 | osiłek w trzech miejscach i zaczepka „Taunt” | M | 4b2b1 | `core/src/events`, `sim/src/content/territory-groups.ts`, `sim/src/content/kanal-patrols.ts`, `sim/src/systems/ai`, `app/src/presenters`, `i18n/{pl,en}` |
+| 4b2c | G-1366 pkt 1, 3 i 4: klip po postrzale ogłuszonego, śmierć w powaleniu, pierwsza klatka zabitego | S | 4b2a | `clips/knockdown-clips.ts:109`, `renderer/character-deaths.ts` |
+
+Klipy źródłowe leżą tylko w kontenerze tej sesji (`/root/mixamo/combat`). Okna do 4b2b1 i „Taunt” trzeba wypiec do tabeli w tej sesji, choćby w osobnym PR-ze bez użycia.
+
+### Wartości
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| kontrakt ruchu | `MeleeSwing.move?: "heavy" \| "kick"`, to samo w efekcie `melee` | przyjęte 22.12, tak budowane w 4b2a |
+| kontrakt uniku | `Transform.dodge?: { t, side }`, `t` w sekundach, `side` 1 w prawo, −1 w lewo | jak wyżej, wzór `Transform.roll` |
+| uppercut: pięść najdalej | 3,57–3,63 s klipu, okno 3,1–4,27 s | pomiar FBX 22.12, 30 kl./s |
+| kopnięcie w sprincie (Knee Kick Lead) | 0,83 s, okno 0,53–1,4 s | jak wyżej |
+| kopnięcie NPC (Roundhouse Kick) | 1,00 s, okno 0,6–1,5 s | jak wyżej |
+| kopnięcie w powietrzu (Flying Kick) | 0,43 s, okno 0,13–0,9 s; biodra w pliku lecą 2,1 długości nogi w przód, więc ruch korzenia zdjąć | jak wyżej |
+| unik (Dodging) | głowa schodzi o 0,53 długości nogi do 0,87 s; w tabeli klip jednej strony, druga z `mirrorFrame` | jak wyżej |
+| Boxing / Fist Fight A | lewa pięść 0,43 s / pięści 1,57 i 2,73 s | jak wyżej |
+| przyrost tabeli klipów | 4b2a do 80 KB (na gałęzi dziś 36 KB), 4b2b razem do 45 KB | 298 B na klatkę; 45 KB to ok. 150 klatek, propozycja bez pomiaru |
+| miejsca osiłka | podwórze za myjnią (405; −25), Rynek, stoiska przy Dworcu (801,4; 386,4), po jednym | przyjęte 22.12 |
+| zaczepka | raz na walkę, z 2–6 m, 1,5 s, przerywa ją cios; `NpcReaction` dostaje `"taunt"` | przyjęte 22.12, bez pomiaru |
+| tekst zaczepki | „No chodź. Bez zabawek.” / „Come on then. No toys.” | propozycja: krótka i mówi, że to walka na pięści |
+
+### Test przyjęcia
+- **4b2a:** test od zdarzenia do renderera: `heavy`, `kick` w sprincie, `kick` w powietrzu, `kick` NPC i unik grają pięć różnych klipów; klatka trafienia ±1 klatka (1/60 s) od `windup`; po uniku korzeń riga stoi tam, gdzie symulacja (do 1 cm). Dziś pada, bo wszystko gra sierpowy. Zrzuty z obu kamer.
+- **4b2b1:** cios 1 i 2 osiłka gra „Boxing”, cios 3 „Fist Fight A”, moment trafienia ±1 klatka przy `npcWindup` 0,45 s.
+- **4b2b2:** na ziarnach 1–5 w każdym z trzech miejsc stoi dokładnie jeden `hebi_thug` i liczba członków grupy się nie zmienia; w walce pada jedna zaczepka, cios w jej trakcie ją kończy, a poza 2–6 m zaczepki nie ma. Dziś pada: 0 osiłków.
+- **4b2c:** cztery testy z karty G-1366 bez punktu o wczytaniu.
+
+### Przypadki brzegowe
+- Trafienie, śmierć, chwyt albo wejście do auta w trakcie ruchu: klip gaśnie jak przy zwykłym ciosie, bez pozy zostającej na rigu.
+- Wczytanie w trakcie ruchu: `move` i `dodge` są w zapisie, a klip rusza od następnego zdarzenia; unik gra od zapisanego `t`.
+- Pauza zatrzymuje klip, bo jego czas liczy zegar gry. Dotyk i pad bez zmian, bo wejścia są te same.
+- Osiłek zajmuje miejsce zwykłego członka grupy. Na Rynku nie ma wpisu w `TERRITORY_GROUPS`, stoją tam patrole z `kanal-patrols.ts` (ADR-0048), więc zamiana idzie w tym pliku, na jednym z patrolu.
+
+### Zapis i złoty hash
+- 4b2a, 4b2b1 i 4b2c: zapis i hash bez zmian; zmiana oznacza błąd i stop.
+- 4b2b2: „raz na walkę” trzyma się pamięci prezentacji agenta, jak odzywki ADR-0089, więc zapis bez zmian. Podłoga testowa nie ma terytoriów, więc hash powinien zostać. Jeśli się ruszy, potrzebna jest zgoda użytkownika.
+- G-1366 pkt 2 (wczytanie w powaleniu) wymaga pola w zapisie, więc czeka na najbliższe podbicie wersji (ADR-0135 etap 2).
+
+### Czego nie wiadomo
+- Czy kopnięcie w sprincie wygląda dobrze w FPP przy polu widzenia telefonu: zrzuty 4b2a, potem użytkownik w grze.
+- Czy osiłek 90 PŻ na Rynku nie jest za trudny na poziomie 1: pomiar w 4b2b2, próg to mediana straty w walce do 60 PŻ na ziarnach 1–5.
+- Pojedynek na pięści (gang odpuszcza, gdy graczka pokona osiłka bez broni) to pomysł bez decyzji użytkownika, poza etapami.

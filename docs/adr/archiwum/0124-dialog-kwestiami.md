@@ -1,6 +1,6 @@
 # ADR-0124: Dialog kwestiami: odpowiedź postaci podawana kwestia po kwestii, z czasem mówienia i pomijaniem z glitchem
 
-Status: Przyjęty (13.12), E1 w budowie. Polecenie użytkownika z 13.12 (dosłownie): „Przerabiamy system dialogów. Wybieranie samych opcji dialogu zostaje jak teraz, zmieniamy format odpowiedzi. Po wybraniu opcji postać zaczyna opowiadać jedną kwestię naraz – fragment dialogu jest tyle czasu, ile zajęłoby jego powiedzenie, następnie mówi kolejną kwestię, jeśli jest więcej niż jedna, aż do wysycenia. Gracz może pomijać/przewijać – pojawia się wtedy efekt glitcha ekranu.” Zmienia sposób podania odpowiedzi z ADR-0039 (koło dialogowe, napisy), nie zmienia wyboru opcji. Dotyczy ADR-0060 (głosy: czas kwestii z nagrania, ucinanie głosu przy pominięciu), ADR-0056 (i18n), ADR-0028 (dostępność, mniej błysków), ADR-0046 (testy). Stan kodu: `origin/main` z 13.12.
+Status: Połączony z ADR-0060 (22.12); wcześniej: przyjęty (13.12), E1 w budowie. Polecenie użytkownika z 13.12 (dosłownie): „Przerabiamy system dialogów. Wybieranie samych opcji dialogu zostaje jak teraz, zmieniamy format odpowiedzi. Po wybraniu opcji postać zaczyna opowiadać jedną kwestię naraz – fragment dialogu jest tyle czasu, ile zajęłoby jego powiedzenie, następnie mówi kolejną kwestię, jeśli jest więcej niż jedna, aż do wysycenia. Gracz może pomijać/przewijać – pojawia się wtedy efekt glitcha ekranu.” Zmienia sposób podania odpowiedzi z ADR-0039 (koło dialogowe, napisy), nie zmienia wyboru opcji. Dotyczy ADR-0060 (głosy: czas kwestii z nagrania, ucinanie głosu przy pominięciu), ADR-0056 (i18n), ADR-0028 (dostępność, mniej błysków), ADR-0046 (testy). Stan kodu: `origin/main` z 13.12.
 
 ## Kontekst
 
@@ -73,3 +73,7 @@ Decyzja użytkownika 19.12: suwak tempa kwestii 0,75–1,5× i tryb bez samoczyn
 - Rozmowa trwa dłużej: przy medianie ok. 5 s na kwestię krok z czterema kwestiami to ok. 20 s, jeśli gracz nie pomija.
 - Specy e2e, które klikają opcje zaraz po otwarciu rozmowy, muszą najpierw przejść przez kwestie (`sayAll`); w zamrożonej grze kwestie same nie ruszają.
 - Testy sesji, które czytają `dialogue.lines` i `dialogue.choices`, działają bez zmian: VM dalej niesie cały krok, a `spoken` i `speaking` mówią, ile z niego widać.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): reszta przechodzi do [ADR-0060](../0060-glosy-i-dzwiek.md), sekcja „Przejęte z ADR-0124”. E1 (#1736) i E3 (#1992) są w main. Przeszło E2 (tag `#voice` i czas kwestii z nagrania), odłożone razem z głosami.
