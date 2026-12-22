@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1881 Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
+- Ważność: S4 · Zasięg: autozapis przy błędzie zapisu
+- Opis: autosave-controller.ts flush() przesuwa sinceTick przed wynikiem zapisu; błąd przy hidden() jest połknięty. Źródło: audyt kodu 22.12 (D1, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (22.12, 2019 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1878 Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
+- Ważność: S3 · Zasięg: przeglądarki zrywające połączenie w tle (Safari); do potwierdzenia na urządzeniu
+- Opis: indexed-db-store.ts zapamiętuje odrzuconą obietnicę openDB (this.db ??=) i nie obsługuje terminated; lista slotów pokazuje brak zapisów. Źródło: audyt kodu 22.12 (Z3, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (22.12, 2019 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: persistence
+
 ### G-1857 Objazd auta graczki po PASS_AFTER nie sprawdza jezdni ani ruchu z przeciwka
 - Ważność: S3 · Zasięg: ruch uliczny, auta graczki zaparkowane na pasie
 - Opis: traffic-system.ts:742–747: objazd auta graczki poza rampami nie sprawdza onRoad ani ruchu z przeciwka (objazd wraku sprawdza oba). Od ADR-0133 P2b1 (PASS_ROOM 1 m) bok auta wychodzi poza jezdnię częściej: z lewej 7,9% punktów pasów zamiast 5,8%, z prawej 44% zamiast 37% (sonda statyczna weryfikatora, 4086 punktów). Do P2b2.

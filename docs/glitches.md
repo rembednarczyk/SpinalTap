@@ -5402,12 +5402,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1878 Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
-- Ważność: S3 · Zasięg: przeglądarki zrywające połączenie w tle (Safari); do potwierdzenia na urządzeniu
-- Opis: indexed-db-store.ts zapamiętuje odrzuconą obietnicę openDB (this.db ??=) i nie obsługuje terminated; lista slotów pokazuje brak zapisów. Źródło: audyt kodu 22.12 (Z3, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: persistence
-
 ### G-1879 iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - Ważność: S3 · Zasięg: iPhone i iPad; do potwierdzenia na telefonie
 - Opis: audio-context-host.ts resume() wznawia tylko stan suspended. Źródło: audyt kodu 22.12 (Z7, docs/plany/audyt-kodu-22-12.md).
@@ -5419,12 +5413,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: traffic-system.ts:464 robi bus.on na wspólnym busie i go nie zdejmuje; każdy trzyma encje starego ruchu i rosnącą tablicę strzałów. Źródło: audyt kodu 22.12 (Z5, docs/plany/audyt-kodu-22-12.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim
-
-### G-1881 Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
-- Ważność: S4 · Zasięg: autozapis przy błędzie zapisu
-- Opis: autosave-controller.ts flush() przesuwa sinceTick przed wynikiem zapisu; błąd przy hidden() jest połknięty. Źródło: audyt kodu 22.12 (D1, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: app
 
 ### G-1882 Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
 - Ważność: S4 · Zasięg: wczytanie zapisu z innego miejsca mapy
