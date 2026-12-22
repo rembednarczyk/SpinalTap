@@ -2,6 +2,7 @@ import { type GameCommand, METRO_PASS_FLAG, type MetroStationId, debit, hasFlag,
 import { type MetroStationDef, kioskAt, metroStation } from "../content/metro";
 import type { Entity } from "./components";
 import type { SimContext, System } from "./context";
+import { atEase, endOnFoot } from "./on-foot";
 
 /**
  * The metro (ADR-0032, ADR-0034). A ticket bought at a kiosk takes the player off the street:
@@ -24,9 +25,8 @@ const park = (ctx: SimContext, player: Entity, to: MetroStationDef): void => {
   player.yaw = to.arrivalYaw;
   player.prevYaw = to.arrivalYaw;
   player.velocity = { x: 0, y: 0, z: 0 };
-  delete player.fall;
-  delete player.climb;
-  delete player.mantle;
+  endOnFoot(player);
+  atEase(player);
   ctx.session.passenger = player;
   ctx.session.focusId = null;
   ctx.session.focusPrompt = null;

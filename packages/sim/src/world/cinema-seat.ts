@@ -2,6 +2,7 @@ import { debit } from "@seki/core";
 import { CINEMA_SEAT, type StageRole, STAGE_CHUNK, cinemaShowKey } from "../content/ck-stage";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
+import { atEase } from "./on-foot";
 
 /**
  * The outdoor cinema before Centrum Kultury (ADR-0111 §4, stage 2b2): the projectionist sells a
@@ -63,8 +64,7 @@ const sitDown = (ctx: SimContext, player: Entity, show: string): void => {
   player.activity = "sit";
   // Leaving her last state (State, "Game Programming Patterns"): the player control skips the posture
   // while she sits, so a sprint, crouch or aim she bought the ticket in would hang on in the lounger.
-  if (player.posture) Object.assign(player.posture, { crouched: false, amount: 0, prevAmount: 0, sprinting: false, aiming: false, aim: 0, prevAim: 0 });
-  if (player.melee) Object.assign(player.melee, { guard: false, parry: 0 });
+  atEase(player);
   clearFocus(ctx);
 };
 
