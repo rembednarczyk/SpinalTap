@@ -5692,6 +5692,60 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-1889 Po przegranej ochronie Oyajiego fala Hebi zostaje w walce na zawsze: nie odpuszcza graczki, a strzały przy niej nie są przestępstwem
+- Ważność: S3 · Zasięg: zlecenie „ochrona” po śmierci Oyajiego (sonda); z kodu także zasadzka eskorty po śmierci Miki
+- Opis: ai.victim zostaje po failContract; isEngaged (street.ts:57) i track (ganger-perception.ts:153) nie sprawdzają, czy ofiara żyje. Poprawka: liczyć pole tylko przy żywej ofierze albo zdjąć je w failContract. Źródło: audyt kodu 22.12 (A1, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim/ai
+
+### G-1890 Strażnik z tropem bez drogi zostaje podejrzliwy na zawsze
+- Ważność: S3 · Zasięg: krok za ścianą, kamera, hak rozpraszający, znalezione ciało; sonda z dostawionym murem, miejsce w mieście niewskazane
+- Opis: ganger-perception.ts:161: niezaalarmowany z lastKnown kończy trop tylko po dojściu na 1,5 m, limit GIVE_UP dotyczy zaalarmowanych. Szersza przyczyna G-935. Poprawka: limit czasu drogi do tropu. Źródło: audyt kodu 22.12 (A2, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim/ai
+
+### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
+- Opis: close() w micro-events.ts zdejmuje klucz i ai.victim, zostawia interactable i ai.crime; przyjęcie nic nie robi, lidera nie da się obezwładnić, a zranienie go nie jest napaścią. Źródło: audyt kodu 22.12 (A3, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1892 Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
+- Ważność: S4 · Zasięg: obezwładnienie w klipie wsiadania; 2 z 2 w sondzie
+- Opis: standing() w police-crew.ts nie sprawdza incapacitated, klip leci dalej i usuwa postać (TakedownBroken: gone). Źródło: audyt kodu 22.12 (A4, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1893 Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
+- Ważność: S4 · Zasięg: etap engage, gdy załoga nie wysiadła, bo graczka jedzie
+- Opis: policeCarsOf (police-shots.ts:43) uznaje engage bez wysiadłych za auto z martwą załogą. Naprawiać razem z G-1391 jedną funkcją „załoga w środku”. Źródło: audyt kodu 22.12 (A5, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
+- Ważność: S4 · Zasięg: poszukiwanie przez policję ze skanerem; szukanie mija ok. 1,7 raza szybciej
+- Opis: crime-system.ts: tickHeat i runReinforcements dostają ctx.dt, reszta czas świata. Ta sama rozbieżność w routePose (ganger-ai), window-gunner, police-armed, police-stop. Klasa G-1863. Źródło: audyt kodu 22.12 (A6, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1895 Znalazca budzi nieprzytomnego przez strop, a znalazca bez drogi blokuje ciało dla innych
+- Ważność: S4 · Zasięg: piętra i galerie; budzenie przez strop prawdopodobne
+- Opis: near() w body-watch-system.ts:95 mierzy odległość tylko w poziomie; znalazca nie ma limitu czasu. Źródło: audyt kodu 22.12 (A7, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim/ai
+
+### G-1896 Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
+- Ważność: S4 · Zasięg: jednostka po remount zawrócona do pościgu; rozszerza G-1391
+- Opis: crewIn usuwa leżących, crew jest puste, a crewOut na dismount tworzy pełną załogę. Źródło: audyt kodu 22.12 (A8, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1897 Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
+- Ważność: S4 · Zasięg: patrol, który ją widzi, bez trasy; obok G-1394; koszt niezmierzony
+- Opis: joinHunt i watchRoad (police-patrol-system.ts:91) wołają nearestPatrol 60 razy na sekundę bez odstępu ponowienia. Źródło: audyt kodu 22.12 (A9, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
