@@ -2,6 +2,27 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1895 Znalazca budzi nieprzytomnego przez strop, a znalazca bez drogi blokuje ciało dla innych
+- Ważność: S4 · Zasięg: piętra i galerie; budzenie przez strop prawdopodobne
+- Opis: near() w body-watch-system.ts:95 mierzy odległość tylko w poziomie; znalazca nie ma limitu czasu. Źródło: audyt kodu 22.12 (A7, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: naprawione (22.12, 2015 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim/ai
+- Paczka 1 (22.12): w naprawie, gałąź fix/g1889-straznik-bez-wyjscia.
+
+### G-1890 Strażnik z tropem bez drogi zostaje podejrzliwy na zawsze
+- Ważność: S3 · Zasięg: krok za ścianą, kamera, hak rozpraszający, znalezione ciało; sonda z dostawionym murem, miejsce w mieście niewskazane
+- Opis: ganger-perception.ts:161: niezaalarmowany z lastKnown kończy trop tylko po dojściu na 1,5 m, limit GIVE_UP dotyczy zaalarmowanych. Szersza przyczyna G-935. Poprawka: limit czasu drogi do tropu. Źródło: audyt kodu 22.12 (A2, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: naprawione (22.12, 2015 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim/ai
+- Paczka 1 (22.12): w naprawie, gałąź fix/g1889-straznik-bez-wyjscia.
+
+### G-1889 Po przegranej ochronie Oyajiego fala Hebi zostaje w walce na zawsze: nie odpuszcza graczki, a strzały przy niej nie są przestępstwem
+- Ważność: S3 · Zasięg: zlecenie „ochrona” po śmierci Oyajiego (sonda); z kodu także zasadzka eskorty po śmierci Miki
+- Opis: ai.victim zostaje po failContract; isEngaged (street.ts:57) i track (ganger-perception.ts:153) nie sprawdzają, czy ofiara żyje. Poprawka: liczyć pole tylko przy żywej ofierze albo zdjąć je w failContract. Źródło: audyt kodu 22.12 (A1, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: naprawione (22.12, 2015 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim/ai
+- Paczka 1 (22.12): w naprawie, gałąź fix/g1889-straznik-bez-wyjscia.
+
 ### G-1978 Klawisz B zmienia stację radia pod telefonem, czekaniem, przejazdem metra i ekranem końca
 - Ważność: S4 · Zasięg: mały
 - Opis: Z kodu, nieodtworzone (weryfikator H10, 22.12): ui/src/radio/radio.tsx:12 ma własną listę okien bez tych czterech. Paczka z poprzednim wpisem i G-1951. Test przyjęcia: B pod każdym oknem z packages/app/src/panels.ts nie zmienia stacji.
