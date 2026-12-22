@@ -26,6 +26,8 @@ export const openRenderer = (): void => {
   renderer = nullRenderer();
 };
 export const closeRenderer = (): void => (renderer as unknown as { stage: { dispose(): void } }).stage.dispose();
+/** The renderer's effect as the presenters send it, on its own. */
+export const playEffect: RenderPort["playEffect"] = (effect) => renderer.playEffect(effect);
 /** The swing under way in her view in first person; null when none is. */
 export const viewSwing = (): ViewSwing | null => (parts().rig.meleeView as unknown as { swing: ViewSwing | null }).swing;
 

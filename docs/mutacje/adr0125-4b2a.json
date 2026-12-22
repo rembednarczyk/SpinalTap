@@ -709,6 +709,24 @@
    "testy": [
     "packages/engine/test/fpp-kick.test.ts"
    ]
+  },
+  {
+   "nazwa": "ogłuszenie nie kończy ciosu w FPP",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "        if (own) camera.meleeView.stop();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cudze ogłuszenie kończy jej cios",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "if (own) camera.meleeView.stop();",
+   "zamiana": "camera.meleeView.stop();",
+   "testy": [
+    "packages/app/test/melee-blow-ends.test.ts"
+   ]
   }
  ]
 }

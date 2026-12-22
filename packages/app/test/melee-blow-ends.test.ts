@@ -2,7 +2,7 @@ import { type Entity, SIM_DT, gangerEntity } from "@seki/sim";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stagger } from "../../sim/src/systems/melee-system";
 import { closeTalk, openTalk } from "../../sim/src/world/focus";
-import { type MeleeGame, closeRenderer, game, openRenderer, ticks, viewSwing } from "./melee-stage";
+import { type MeleeGame, closeRenderer, game, openRenderer, playEffect, ticks, viewSwing } from "./melee-stage";
 
 /*
  * What ends a blow in the simulation ends its picture in the same step (ADR-0125 4b2a), in the figure and in her view:
@@ -103,6 +103,16 @@ describe("what ends a blow in the simulation ends its picture (ADR-0125 4b2a)", 
     for (let i = 0; i < 120 && e.melee!.phase !== "windup"; i++) g.step(1, { aim: true });
     g.step(5, { aim: true });
     ends(g, e, cut);
+    over(g);
+  });
+
+  it("the stagger's own effect ends hers at once, before the next step says so; another's leaves it", () => {
+    const g = kicking(0.15);
+    const e = thug(g, 3);
+    playEffect({ kind: "stagger", entityId: e.id, duration: 0.3 });
+    for (const swing of drawn(g, g.p)) expect(swing).not.toBeNull();
+    playEffect({ kind: "stagger", entityId: g.p.id, duration: 0.3 });
+    for (const swing of drawn(g, g.p)) expect(swing).toBeNull();
     over(g);
   });
 
