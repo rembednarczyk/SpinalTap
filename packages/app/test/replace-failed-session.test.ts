@@ -11,7 +11,8 @@ import { CITY_BUILD_MS, FakeRender, buildCity, setup, steps } from "./story-help
 
 /*
  * A save that will not load leaves the running game as it was (H1, stage P1): the same simulation, the same ink, the
- * same panels, told by the whole of the HUD's store. The simulation is built before the old game is let go of (G-1992). Both ways in are here, with the map's tiles round the
+ * same panels, told by the whole of the HUD's store. Whatever can throw comes before the old game is let go of: the
+ * simulation is built (G-1992) and the ink read (G-1991) first. Both ways in are here, with the map's tiles round the
  * save's place in and with the tiles brought behind the loading screen (ADR-0115 B3c6d3).
  */
 
@@ -54,10 +55,16 @@ const expectUntouched = (g: Playing, before: ReturnType<typeof stateOf>): void =
 
 /** Another game's save, further on; each test spoils its own copy (`BROKEN`). */
 let good: SaveSnapshot;
+const inkWithout = (json: string | null, field: string): string => {
+  const { [field]: _, ...rest } = JSON.parse(json!) as Record<string, unknown>;
+  return JSON.stringify(rest);
+};
 
-/** Each way a save breaks: before the simulation is whole. */
+/** Each way a save breaks: before the simulation is whole, at the first look at the ink, and in the middle of reading it. */
 const BROKEN: Record<string, (snap: SaveSnapshot) => SaveSnapshot> = {
   "a simulation that cannot be built (G-1992)": (s) => ({ ...s, cars: [null] as never }),
+  "ink of no known version (G-1991)": (s) => ({ ...s, narrative: "{}" }),
+  "ink cut short after its flows (G-1991)": (s) => ({ ...s, narrative: inkWithout(s.narrative, "variablesState") }),
 };
 
 beforeAll(() => {
@@ -117,7 +124,7 @@ describe("a save that does not load leaves the running game untouched (H1, P1)",
       expect(g.session.inControl, panel).toBe(true);
       openPanel(g.session, panel);
       const before = stateOf(g);
-      expect(() => g.session.restore({ ...good, cars: [null] as never }), panel).toThrow();
+      expect(() => g.session.restore({ ...good, narrative: "{}" }), panel).toThrow();
       expectUntouched(g, before);
       expect(g.session.inControl, panel).toBe(false);
     }

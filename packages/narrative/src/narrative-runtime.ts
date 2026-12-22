@@ -245,8 +245,15 @@ export class NarrativeRuntime {
     return this.story.state.toJson();
   }
 
+  /** Takes over a saved ink state, or throws and stays where it was: ink reads piece by piece, so a state cut short is half in (G-1991). */
   loadState(json: string): void {
-    this.story.state.LoadJson(json);
+    const before = this.story.state.toJson();
+    try {
+      this.story.state.LoadJson(json);
+    } catch (e) {
+      this.story.state.LoadJson(before);
+      throw e;
+    }
     this.checkpoint = null;
   }
 

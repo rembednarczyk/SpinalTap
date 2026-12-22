@@ -11,7 +11,8 @@ import { CITY_BUILD_MS, FakeRender, buildCity, setup, steps } from "./story-help
 /*
  * The order in which one game takes another's place (H1, stage K1), as the renderer, the sound, the HUD's store and
  * the ink hear it: a new game, a load and the way to the title, each out of a game in the middle of things. The order
- * carries meaning: the waking is taken off the old game's player, `clear` turns off the overdrive's look and drops the
+ * carries meaning: the ink is read while the old game still runs, since a state that will not load has to leave it whole
+ * (G-1991); the waking is taken off the old game's player, `clear` turns off the overdrive's look and drops the
  * metro car, and only after it the loaded game gives them back; the first frame comes last.
  */
 
@@ -135,6 +136,7 @@ describe("the order in which a game takes another's place (H1)", () => {
     const heard = listen();
     session.newGame(DIFFICULTY_PRESETS.hard);
     expect(heard).toEqual([
+      "old: ink reset",
       "old: activity null",
       "old: clear",
       "new: hud phone",
@@ -148,7 +150,6 @@ describe("the order in which a game takes another's place (H1)", () => {
       "new: views",
       "new: light",
       "new: hud buffs",
-      "new: ink reset",
       "new: hud toasts",
       "new: activity wake",
     ]);
@@ -160,6 +161,7 @@ describe("the order in which a game takes another's place (H1)", () => {
     const heard = listen();
     session.restore(snapshot);
     expect(heard).toEqual([
+      "old: ink load",
       "old: hud phoneOpen",
       "old: activity null",
       "old: clear",
@@ -177,7 +179,6 @@ describe("the order in which a game takes another's place (H1)", () => {
       "new: views",
       "new: light",
       "new: hud buffs",
-      "new: ink load",
     ]);
   });
 
