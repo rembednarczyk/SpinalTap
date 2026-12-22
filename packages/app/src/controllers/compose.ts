@@ -147,9 +147,10 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const shop = new ShopController({ sim, ui, focus, talk: (id) => dialogue.open(id) });
   const loot = new LootController({ sim, ui, focus });
   const endScreen = new EndScreenController({ sim, ui, focus });
-  // Set below; the presenter only calls these hooks once the game runs.
+  // Set below; the presenter only calls its hooks once the game runs.
   let metro: MetroController | null = null;
-  let free = (): boolean => false;
+  // Playing, and no panel up that the character menu, the kiosk and an encounter wait for.
+  const free = () => s.screen() === "playing" && !panels.anyOpen("blocksMenus");
   bindEventPresenter(bus, render, audio, ui, {
     playerId: () => sim().player()?.id ?? null,
     drivingId: () => sim().session.driving,
@@ -185,18 +186,16 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   };
   const wave1 = new Wave1Hud(bus, ui, hudHooks);
   const wave2 = new Wave2Hud(bus, ui, hudHooks);
-  // Playing, and no conversation, shop, bag or kiosk on screen.
-  free = () => s.screen() === "playing" && !dialogue.isOpen && !shop.isOpen && !loot.isOpen && !metro?.isOpen && !metro?.riding && !endScreen.isOpen;
   const settings = new SettingsController(ui, deps.settings);
   const graphics = new GraphicsEffectsController(ui, settings, render);
   const siteTexts = new SiteTextsController(ui, render);
   const held = deps.weather ? typicalWeather(deps.weather) : null;
   const weather = new WeatherController({ sim, render, audio, forced: () => held });
-  const travel = createTravel(deps, s, lines, focus, settings, wave1, weather, () => free());
+  const travel = createTravel(deps, s, lines, focus, settings, wave1, weather, free);
   metro = travel.metro;
   const hack = new HackController({ sim, ui, audio, focus, inControl: s.inControl });
   const character: CharacterMenuController = new CharacterMenuController({ sim, ui, focus, preview: deps.preview, canOpen: free, syncHud: () => hud.sync() });
-  const phone = new PhoneController({ ui, audio, focus, canOpen: () => free() && !character.isOpen && !hack.breachOpen, readThread: (from) => wave1.readThread(from) });
+  const phone = new PhoneController({ ui, audio, focus, canOpen: () => s.screen() === "playing" && !panels.anyOpen("blocksPhone"), readThread: (from) => wave1.readThread(from) });
   const gps = new GpsController(ui, deps.workClock ?? null, deps.tiles);
   const hud: HudSync = new HudSync({
     sim,
@@ -243,7 +242,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const difficulty = new DifficultyController({ sim, ui, screen: s.screen });
   const progression = new ProgressionController({ sim, menuOpen: () => character.isOpen, syncHud: () => hud.sync() });
   const facts = () => ({ fighting: hud.fightOn, airborne: airborne() });
-  const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
+  const canOpenWait = () => s.screen() === "playing" && !panels.anyOpen("blocksWait");
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
   const wake = new WakeController({ sim, bus, render });
   const controllers: Controllers = { panels, focus, hints, dialogue, wake, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
