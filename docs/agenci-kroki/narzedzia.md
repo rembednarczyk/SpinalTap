@@ -499,7 +499,7 @@ Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
 Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main od bazy nie zmienił
   plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
-  i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
+  i ich gałęzie, o ile są czyste i całe w scalonym head (inne zostają, uwaga na stderr). --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
 Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba,
   10 PR wstrzymany po NIE PRZYJĘTE (lista ORKIESTRACJA_WSTRZYMANE; zdejmuje pnpm state --release albo handoff).
 ```
