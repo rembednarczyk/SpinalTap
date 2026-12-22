@@ -44,8 +44,8 @@ describe("a patrol car whose crew is dead (G-1391)", () => {
       }
     });
 
-  it("with its driver left, or both, it has: whoever is back in it sees her (seed 9)", () => {
-    for (const dead of [[1], []]) {
+  it("with one of the two left, or both, it has: whoever is back in it sees her (seed 9)", () => {
+    for (const dead of [[0], [1], []]) {
       const sim = back(9, dead);
       for (const g of [sim, load(saveOf(sim))]) {
         beforeCar(g, 8);
@@ -120,7 +120,7 @@ describe("a shot into a patrol car with its crew in it on a call (G-1893)", () =
     expect(crewed(sim)).toBe(true);
     until(sim, () => stage(sim) === "engage" && unitOf(sim)!.acts.length === 0);
     expect(crewed(sim)).toBe(false);
-    for (const [dead, is] of [[[0, 1], false], [[1], true], [[], true]] as const) expect(crewed(back(9, dead)), `dead ${dead.join()}`).toBe(is);
+    for (const [dead, is] of [[[0, 1], false], [[0], true], [[1], true], [[], true]] as const) expect(crewed(back(9, dead)), `dead ${dead.join()}`).toBe(is);
   });
 
   it("into one whose crew is dead is none", () => {
@@ -174,8 +174,8 @@ describe("a patrol car back on the hunt after its call (G-1896)", () => {
     expect(until(sim, () => !sim.session.police.units.some((u) => u.id === id), 5)).toBe(true);
   });
 
-  it("lets out as many as got back in: its driver with the other dead, the two with neither (seed 9)", () => {
-    for (const [dead, out] of [[[1], 1], [[], 2]] as const) {
+  it("lets out as many as got back in: one of two with the other dead, two with neither (seed 9)", () => {
+    for (const [dead, out] of [[[0], 1], [[1], 1], [[], 2]] as const) {
       const run = again(9, dead);
       expect(run.stages.has("dismount"), `dead ${dead.join()}`).toBe(true);
       expect(run.out, `dead ${dead.join()}`).toBe(out);

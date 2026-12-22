@@ -2,7 +2,7 @@ import { type CarPose, type Vec3, bodySpec } from "@seki/core";
 import type { Entity } from "./components";
 import type { CrewAct } from "./components/police";
 import type { SimContext } from "./context";
-import { CREW_SIZE, crewInside, seatNow, takeWheel } from "./police-seats";
+import { CREW_SIZE, crewInside, seatNow, seatsOut, takeWheel } from "./police-seats";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
 import { enemyScalingIn } from "./enemy-scaling";
@@ -50,13 +50,13 @@ export const onCallCrew = (d: PoliceDispatch, g: Pick<Entity, "security">): bool
   return d.units.some((u) => u.crew.includes(key));
 };
 
-/** Crew member `i`'s door of a car parked at `car` (0 the driver's, on the left). */
+/** The door of seat `i` of a car parked at `car` (0 the driver's, on the left). */
 const doorOf = (car: Parked, i: number): Flat => {
   const d = (bodySpec("tessen-hover").half.x + AT_DOOR) * (i === 0 ? 1 : -1);
   return { x: car.x - Math.cos(car.yaw) * d, z: car.z + Math.sin(car.yaw) * d };
 };
 
-/** Where crew member `i` stands at the call's place: beside it, the two across the line from the car to it. */
+/** Where the man of seat `i` stands at the call's place: beside it, the two across the line from the car to it. */
 const postOf = (car: Flat, at: Vec3, i: number): Vec3 => {
   const [dx, dz] = [at.x - car.x, at.z - car.z];
   const l = Math.hypot(dx, dz) || 1;
@@ -106,7 +106,7 @@ export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   }
 };
 
-/** Where crew member `i` heads for now: its post by the place, or at `remount` its own door (the driver's the left; one left alone takes the driver's). */
+/** Where the man of seat `i` heads for now: his post by the place, or at `remount` his own door, whoever else is back in, late or dead (G-1294). */
 const goalOf = (u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat => {
   if (u.stage !== "remount") return postOf(parked, u.call.at, i);
   return car ? doorSpot(car.car, i === 1) : doorOf(parked, i);
@@ -119,10 +119,11 @@ const goalOf = (u: PoliceUnit, car: Car | null, parked: Parked, i: number): Flat
  * (`keepsCrew`) and not fighting drops any lead it had: the guards' AI walks to a lead before its post (G-1837).
  */
 export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, kept = false): void => {
+  const seats = seatsOut(u);
   members(ctx, u).forEach((e, i) => {
     if (!standing(e) || !e.ai || u.acts.some((a) => a.key === u.crew[i])) return;
     if (kept && !e.ai.alerted && e.ai.lastKnown) e.ai = { ...e.ai, lastKnown: null, search: 0 };
-    const goal = goalOf(u, car, parked, i);
+    const goal = goalOf(u, car, parked, seats[i]!);
     const to = car ? nextRound(car.car, e.position, goal, IN_REACH) : goal;
     if (to.x !== e.ai.home.x || to.z !== e.ai.home.z) e.ai = { ...e.ai, home: { x: to.x, y: e.ai.home.y, z: to.z } };
   });
@@ -135,19 +136,19 @@ export const crewWalk = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked
  * (`CREW_WAIT` is up); one in the clip is waited for.
  */
 export const crewIn = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: Parked, waited: boolean): boolean => {
-  const keys = [...u.crew];
+  const [keys, seats] = [[...u.crew], seatsOut(u)];
   members(ctx, u).forEach((e, i) => {
-    const key = keys[i]!;
+    const [key, seat] = [keys[i]!, seats[i]!];
     if (u.acts.some((a) => a.key === key)) return;
     if (!standing(e) || !e.ai) return seatNow(u, key, "gone");
-    if (flat(e.position, goalOf(u, car, parked, i)) > IN_REACH) {
+    if (flat(e.position, goalOf(u, car, parked, seat)) > IN_REACH) {
       if (waited) seatNow(u, key, "gone");
     } else if (!car) {
       ctx.world.remove(e);
       seatNow(u, key, "in");
     } else {
       // The last steps onto the spot where the clip starts, and the turn to face the car, as hers (`stepApproach`).
-      const right = i === 1;
+      const right = seat === 1;
       u.acts.push({ key, right, act: startAct("enter", 0, [doorSpot(car.car, right)]) });
     }
   });
