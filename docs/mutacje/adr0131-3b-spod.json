@@ -1,0 +1,9 @@
+{
+  "opis": "ADR-0131 etap 3b runda 3: spód odchudzonego Porsche (underRays). Próg 52 trafień od spodu ×0,5 pada; ×3 na danych HEAD przechodzi z natury (luzuje próg na dobrym pliku), stronę w górę pilnuje dowód na pliku z 7b69041c (97 trafień, 10 na wylot); sprawdzenie „na wylot” wyłączone pada tylko z tamtym plikiem, więc tu przechodzi",
+  "testy": ["packages/engine/test/vehicle-glass-plates.test.ts"],
+  "mutacje": [
+    { "nazwa": "prog spodu x0,5", "plik": "packages/engine/test/vehicle-glass-plates.test.ts", "tekst": "toBeLessThanOrEqual(52)", "zamiana": "toBeLessThanOrEqual(26)", "oczekiwanie": "pada" },
+    { "nazwa": "prog spodu x3", "plik": "packages/engine/test/vehicle-glass-plates.test.ts", "tekst": "toBeLessThanOrEqual(52)", "zamiana": "toBeLessThanOrEqual(156)", "oczekiwanie": "przechodzi" },
+    { "nazwa": "prog spodu o jeden mniej", "plik": "packages/engine/test/vehicle-glass-plates.test.ts", "tekst": "toBeLessThanOrEqual(52)", "zamiana": "toBeLessThanOrEqual(51)", "oczekiwanie": "pada" }
+  ]
+}
