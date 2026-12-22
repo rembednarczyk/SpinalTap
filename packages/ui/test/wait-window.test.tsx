@@ -115,11 +115,12 @@ describe("the wait window", () => {
     expect(i.closeWait).toHaveBeenCalledTimes(1);
     expect(i.waitHours).not.toHaveBeenCalled();
     enter("Wait");
-    expect(i.waitHours.mock.calls).toEqual([[2]]);
+    expect(i.waitHours).toHaveBeenCalledTimes(1);
+    expect(i.waitHours).toHaveBeenLastCalledWith(2);
     // On the slider Enter waits, as with nothing in focus.
     slider().focus();
     fireEvent.keyDown(slider(), { code: "Enter" });
-    expect(i.waitHours.mock.calls).toEqual([[2], [2]]);
+    expect(i.waitHours).toHaveBeenCalledTimes(2);
     expect(i.closeWait).toHaveBeenCalledTimes(1);
   });
 

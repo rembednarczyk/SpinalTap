@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ACT_THREE_EPILOGUE, type AudioPort, type RenderPort, seenFlag } from "@seki/core";
+import type { AudioPort, RenderPort } from "@seki/core";
 import { STORY_SOURCE } from "@seki/narrative";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { createUiStore, patchUi } from "@seki/ui";
 import { GameSession } from "../src/game-session";
+import { openPanel } from "./open-panel";
 
 /**
  * What each panel does to the running game, read off a session one panel at a time (H10): who has
@@ -46,27 +47,6 @@ const pretend = ({ c }: Setup, panel: Panel): void => {
   if (panel === "breach") vi.spyOn(c.hack, "breachOpen", "get").mockReturnValue(true);
   else if (panel === "ride") vi.spyOn(c.metro, "riding", "get").mockReturnValue(true);
   else vi.spyOn(c[panel] as { readonly isOpen: boolean }, "isOpen", "get").mockReturnValue(true);
-};
-
-/** Puts the panel up as the game does. */
-const open = ({ session, c }: Setup, panel: Panel): void => {
-  const by: Record<Panel, () => void> = {
-    dialogue: () => c.dialogue.open("fixer"),
-    shop: () => c.shop.open("clinic", "mori"),
-    loot: () => c.loot.open("bag"),
-    character: () => c.character.openCharacterScreen("inventory"),
-    phone: () => c.phone.openPhone(),
-    breach: () => c.hack.openBreach("terminal"),
-    metro: () => c.metro.open("doki", false),
-    ride: () => session.bus.emit("MetroDeparted", { from: "doki", to: "kanal", seconds: 30 }),
-    wait: () => c.wait.openWait(),
-    endScreen: () => {
-      session.sim.enqueue({ type: "set-flag", flag: seenFlag(ACT_THREE_EPILOGUE) });
-      session.sim.applyPendingCommands();
-      c.endScreen.showIfDue();
-    },
-  };
-  by[panel]();
 };
 
 /** What the game refuses, asked while a panel is up. */
@@ -157,7 +137,7 @@ describe("panels of the session, one at a time (H10)", () => {
       "breach    | x          | .            | .                 | .        | .            | x        | x       | x            | .       | x           | .",
       "metro     | x          | .            | x                 | x        | x            | x        | x       | x            | x       | x           | x",
       "ride      | x          | .            | x                 | x        | x            | x        | x       | .            | x       | x           | x",
-      "wait      | x          | x            | .                 | .        | .            | .        | .       | x            | .       | x           | .",
+      "wait      | x          | x            | x                 | x        | x            | x        | .       | x            | .       | x           | .",
       "endScreen | x          | x            | x                 | x        | x            | x        | x       | x            | .       | x           | .",
     ]);
   });
@@ -168,7 +148,7 @@ describe("panels of the session, one at a time (H10)", () => {
     const closed = columns.map((name) => {
       const s = setup();
       return PANELS.map((panel) => {
-        open(s, panel);
+        openPanel(s.session, panel);
         expect(PANELS.filter((p) => isUp(s, p)), "up, alone").toEqual([panel]);
         CLOSED_BY[name]!(s);
         const gone = !isUp(s, panel);

@@ -93,12 +93,12 @@ const Thread = ({ thread }: { thread: PhoneThreadVm }) => {
 
 /**
  * The phone (T): an inbox with one thread per contact. Opening a thread marks it read. T or Esc
- * closes it. Not available in a conversation, a shop or a menu.
+ * closes it. Not available under a panel that keeps it shut (`phoneBlocked`: a conversation, a shop, a menu, the wait).
  */
 export const PhonePanel = () => {
   const open = useUi((s) => s.phoneOpen);
   const phone = useUi((s) => s.phone);
-  const blocked = useUi((s) => s.dialogue !== null || s.shopOpen || s.loot !== null || s.characterTab !== null || s.breach !== null);
+  const blocked = useUi((s) => s.phoneBlocked);
   const intents = usePhoneIntents();
   const [selected, setSelected] = useState<string | null>(null);
   const t = useT();
