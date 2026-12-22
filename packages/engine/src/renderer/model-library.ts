@@ -13,6 +13,7 @@ import {
   loadGltfPlugin,
 } from "../babylon";
 import type { CastKey } from "@seki/core";
+import { markSolid } from "../npr/cut-outs";
 import { applyOutline } from "../npr/outline";
 import type { Leggings } from "../npr/toon-material-factory";
 import { leggingsOn } from "./model-coverings";
@@ -20,6 +21,7 @@ import type { PresetName } from "../npr/presets";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
 import { ModelBytes } from "./model-bytes";
+import { mayHaveHoles } from "./model-holes";
 import type { VariantDress } from "./model-variant";
 import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpressions, readVrmSprings } from "./vrm-meta";
 
@@ -434,6 +436,10 @@ export class ModelLibrary {
           source = new Uint8Array(bytes);
         }
         const container = await LoadAssetContainerAsync(source, this.scene, { pluginExtension: extension ?? (typeof source === "string" ? undefined : ".glb") });
+        for (const m of container.materials) {
+          const { texture } = readSourceMaterial(m);
+          if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
+        }
         convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm);
         const loaded = { container, springs, expressions };
         this.ready.set(spec.url, loaded);

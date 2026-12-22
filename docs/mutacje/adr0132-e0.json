@@ -1,6 +1,6 @@
 {
   "opis": "ADR-0132 E0, G-493, G-2005 i G-2006: krawędź wycięcia w obie strony, przebiegi z dziurami, głębia postaci, ciała dzieci; nogi dzieci, podszewka mori.vrm, cięcie fartucha i kamizelki, krawaty tła",
-  "testy": ["packages/engine/test/toon-cut-out.test.ts", "packages/engine/test/model-still-body.test.ts", "packages/engine/test/model-depth-write.test.ts", "packages/engine/test/model-coverings.test.ts", "packages/engine/test/model-variants.test.ts", "packages/engine/test/vest-plate-model.test.ts"],
+  "testy": ["packages/engine/test/toon-cut-out.test.ts", "packages/engine/test/model-still-body.test.ts", "packages/engine/test/model-depth-write.test.ts", "packages/engine/test/model-coverings.test.ts", "packages/engine/test/model-variants.test.ts", "packages/engine/test/vest-plate-model.test.ts", "packages/engine/test/model-holes.test.ts"],
   "mutacje": [
     { "nazwa": "toon: krawędź 0,25", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < ${CUT_EDGE}) discard;", "zamiana": "if (texel.a < 0.25) discard;", "oczekiwanie": "pada" },
     { "nazwa": "toon: krawędź 1,5", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < ${CUT_EDGE}) discard;", "zamiana": "if (texel.a < 1.5) discard;", "oczekiwanie": "pada" },
@@ -49,6 +49,12 @@
     { "nazwa": "cień: dziury z innego miejsca tekstury", "plik": "packages/engine/src/npr/shadow-depth-shader.ts", "tekst": "  vUV = uv;", "zamiana": "  vUV = uv * 0.5;", "oczekiwanie": "pada", "testy": ["packages/engine/test/toon-cut-out.test.ts"] },
     { "nazwa": "bufor: krawędź Babylona 0,4", "plik": "packages/engine/src/npr/toon-material-factory.ts", "tekst": "alphaCutOff: CUT_EDGE }", "zamiana": "alphaCutOff: 0.4 }", "oczekiwanie": "pada", "testy": ["packages/engine/test/toon-cut-out.test.ts"] },
     { "nazwa": "krawędź wspólna 0,25", "plik": "packages/engine/src/npr/cut-outs.ts", "tekst": "CUT_EDGE = 0.5;", "zamiana": "CUT_EDGE = 0.25;", "oczekiwanie": "pada", "testy": ["packages/engine/test/toon-cut-out.test.ts"] },
-    { "nazwa": "krawędź wspólna 1,5", "plik": "packages/engine/src/npr/cut-outs.ts", "tekst": "CUT_EDGE = 0.5;", "zamiana": "CUT_EDGE = 1.5;", "oczekiwanie": "pada", "testy": ["packages/engine/test/toon-cut-out.test.ts"] }
+    { "nazwa": "krawędź wspólna 1,5", "plik": "packages/engine/src/npr/cut-outs.ts", "tekst": "CUT_EDGE = 0.5;", "zamiana": "CUT_EDGE = 1.5;", "oczekiwanie": "pada", "testy": ["packages/engine/test/toon-cut-out.test.ts"] },
+    { "nazwa": "dziury: skóra Kaito uznana za pełną", "plik": "packages/engine/src/renderer/model-holes.ts", "tekst": "\"kaito.vrm\": /EyeIris|HairBack|_Body_|_Bottoms_/", "zamiana": "\"kaito.vrm\": /EyeIris|HairBack|_Bottoms_/", "oczekiwanie": "pada", "testy": ["packages/engine/test/model-holes.test.ts"] },
+    { "nazwa": "dziury: tył włosów uznany za pełny", "plik": "packages/engine/src/renderer/model-holes.ts", "tekst": "\"ganger.vrm\": /EyeIris|HairBack|", "zamiana": "\"ganger.vrm\": /EyeIris|", "oczekiwanie": "pada", "testy": ["packages/engine/test/model-holes.test.ts"] },
+    { "nazwa": "dziury: pełna góra na liście", "plik": "packages/engine/src/renderer/model-holes.ts", "tekst": "\"seki.vrm\": /EyeIris|HairBack|_Body_/", "zamiana": "\"seki.vrm\": /EyeIris|HairBack|_Body_|_Tops_/", "oczekiwanie": "pada", "testy": ["packages/engine/test/model-holes.test.ts"] },
+    { "nazwa": "dziury: nieznany plik uznany za pełny", "plik": "packages/engine/src/renderer/model-holes.ts", "tekst": ".test(material) : true;", "zamiana": ".test(material) : false;", "oczekiwanie": "pada", "testy": ["packages/engine/test/model-holes.test.ts"] },
+    { "nazwa": "dziury: pełne tekstury dalej wycinane", "plik": "packages/engine/src/npr/toon-material.ts", "tekst": " && mayCut(texture);", "zamiana": ";", "oczekiwanie": "pada", "testy": ["packages/engine/test/model-holes.test.ts"] },
+    { "nazwa": "dziury: pełne także te z dziurami", "plik": "packages/engine/src/renderer/model-library.ts", "tekst": "if (texture && !mayHaveHoles(spec.url, m.name))", "zamiana": "if (texture)", "oczekiwanie": "pada", "testy": ["packages/engine/test/model-holes.test.ts"] }
   ]
 }

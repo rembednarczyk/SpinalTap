@@ -1,4 +1,5 @@
 import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
+import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
@@ -94,7 +95,7 @@ export class ToonMaterials {
     const blend = options.alphaBlend === true && texture !== null;
     const lining = texture !== null ? (options.lining ?? null) : null;
     const leggings = texture !== null ? (options.leggings ?? null) : null;
-    const cut = !blend && !lining && options.alphaTest === true && texture !== null;
+    const cut = !blend && !lining && options.alphaTest === true && texture !== null && mayCut(texture);
     const tint = options.tint === true && texture !== null;
     const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}`;
     return this.cached(key, () => {
