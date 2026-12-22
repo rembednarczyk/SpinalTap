@@ -102,16 +102,20 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
 
   it("stands out 12 cm at most where people walk, 95 cm over them, its balconies and bays from 2.9 m up", () => {
     let over = 0;
+    let lowest = Infinity;
     each((c, _, blocks) => {
       for (const b of blocks) {
         expect(b.to, say(c, b)).toBeLessThanOrEqual(b.y0 < REACH.under ? REACH.low : REACH.high);
         if ((b.part === "balcony" || b.part === "capsule") && b.to > 0.3) {
           over++;
+          lowest = Math.min(lowest, b.y0);
           expect(b.y0, say(c, b)).toBeGreaterThanOrEqual(OVERHEAD - 1e-6);
         }
       }
     });
     expect(over).toBeGreaterThan(20);
+    // The lowest of them hang as low as they may: higher, the first storeys would lose theirs.
+    expect(lowest).toBeLessThan(3.2);
     expect(REACH.low).toBeLessThanOrEqual(0.12);
     expect(REACH.under).toBeGreaterThanOrEqual(2.5);
     expect(REACH.high).toBeLessThanOrEqual(0.95);
