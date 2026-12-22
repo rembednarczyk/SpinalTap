@@ -55,8 +55,16 @@ export class CarAudio {
 
   constructor(private readonly audio: CarAudioPorts) {}
 
-  /** One rendered frame, `dt` seconds after the last. */
-  frame(sim: Pick<Simulation, "session" | "world">, dt: number): void {
+  /**
+   * One rendered frame, `dt` seconds after the last. With the clock standing (`running` false: the pause,
+   * a menu, the title, death) the car is silent, and she is still where she was as it goes on (G-1876).
+   */
+  frame(sim: Pick<Simulation, "session" | "world">, dt: number, running: boolean): void {
+    if (!running) {
+      this.audio.engine?.set(null);
+      this.beep = null;
+      return;
+    }
     const s = sim.session;
     // On her way to the door she is still out: its sound comes as it goes up (3.12).
     const seat: Seat = s.driving === null || (s.carAct?.walk?.length ?? 0) > 0 ? "out" : s.carAct?.kind === "enter" ? "entering" : s.carAct?.kind === "exit" ? "exiting" : "in";
