@@ -190,7 +190,7 @@ describe("loot panel", () => {
   };
 
   it("lists the lines with quantities and rarity labels, and hides the pad", () => {
-    mount({ loot }, pad());
+    mount({ loot, controlBlocked: true }, pad());
     const panel = screen.getByTestId("loot");
     expect(panel.textContent).toContain("Ganger's bag");
     const lines = screen.getAllByTestId("loot-line");

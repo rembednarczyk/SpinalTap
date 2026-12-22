@@ -1,6 +1,6 @@
-import { applyDamage } from "@seki/core";
 import type { World } from "miniplex";
 import type { Entity } from "../world/components";
+import { dealDamage } from "../world/deal-damage";
 import { bodyHeightOf } from "../world/hitboxes";
 import { type GroundField, groundOf } from "../world/ground";
 import { ladderTopAt } from "../world/ladder-top";
@@ -343,14 +343,8 @@ const land = (ctx: SimContext, e: Entity, ground: number): void => {
   const damage = e.health ? fallDamage(drop) : 0;
   const at = { x: e.position.x, y: ground, z: e.position.z };
   if (hard) e.landing = damage > 0 ? HURT_LANDING_SLOW : HARD_LANDING_SLOW;
-  if (damage > 0 && e.health) {
-    e.health = applyDamage(e.health, damage);
-    // Nobody pushed: a fatal fall is not held against the player (death system).
-    e.lastHitBy = e.id;
-    e.lastHitStyle = undefined;
-    e.lastHitCause = "fall";
-    ctx.bus.emit("DamageDealt", { sourceId: e.id, targetId: e.id, amount: damage, critical: false, zone: "leg", at });
-  }
+  // Nobody pushed, so it is the faller's own doing: a fatal fall is not held against the player (death system).
+  if (damage > 0) dealDamage(ctx, e, { amount: damage, critical: false, by: e.id, cause: "fall", style: null, zone: "leg", at, noteAssault: false, alert: false });
   ctx.bus.emit("Landed", { entityId: e.id, drop, hard, damage, at });
   // The player's landing is heard around (ADR-0069), from a jump or a drop past a step down.
   if (e.player && drop > SNAP_DOWN) hearNoise(ctx, at, NOISE_LANDING);

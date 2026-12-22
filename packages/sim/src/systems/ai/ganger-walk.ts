@@ -94,6 +94,8 @@ export class GangerWalk {
   walking = false;
   /** Where the last walk this step was headed. */
   goal: Vec3 | null = null;
+  /** No way to its target: it went back to its post this step (`backToPost`). */
+  homeward = false;
   /** The point the last walk this step stepped towards (a step of the way to `goal`); fresh whenever `walking`. */
   private toward = { x: 0, z: 0 };
 
@@ -176,6 +178,7 @@ export class GangerWalk {
   private backToPost(): void {
     const self = this.at.self;
     if (!self) return;
+    this.homeward = true;
     const home = self.ai.home;
     if (Math.hypot(home.x - self.position.x, home.z - self.position.z) > POST_ARRIVE) this.walkTo(home);
     else self.velocity = { x: 0, y: 0, z: 0 };
@@ -295,6 +298,12 @@ export class GangerWalk {
       return true;
     }
     return false;
+  }
+
+  /** Getting nowhere with `pursueTo` this step (G-1890): back to its post for want of a way, standing, or getting unstuck. */
+  get nowhere(): boolean {
+    const v = this.at.self?.velocity;
+    return this.homeward || this.unsticking() || !v || Math.hypot(v.x, v.z) < 1e-6;
   }
 
   private unsticking(): boolean {

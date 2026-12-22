@@ -524,9 +524,11 @@ describe("touch controls", () => {
   it("shows the pad only while playing without a dialogue or the clinic", () => {
     const { store } = mountTouch();
     expect(screen.getByTestId("touch-controls")).toBeTruthy();
-    act(() => patchUi(store, { shopOpen: true }));
+    act(() => patchUi(store, { shopOpen: true, controlBlocked: true }));
     expect(screen.queryByTestId("touch-controls")).toBeNull();
-    act(() => patchUi(store, { shopOpen: false, screen: "paused" }));
+    act(() => patchUi(store, { shopOpen: false, controlBlocked: false }));
+    expect(screen.getByTestId("touch-controls")).toBeTruthy();
+    act(() => patchUi(store, { screen: "paused" }));
     expect(screen.queryByTestId("touch-controls")).toBeNull();
   });
 

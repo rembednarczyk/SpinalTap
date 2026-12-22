@@ -14,7 +14,6 @@ import {
   type Vec3,
   terrainHeightAt,
   addBloom,
-  applyDamage,
   angleTo,
   directionFromAngles,
   guardOutcome,
@@ -36,7 +35,8 @@ import { solidIndexOf } from "../world/solid-index";
 import { groundAt } from "./movement-system";
 import { consumeRound, loadedOf, readyToFire } from "../world/player-weapon";
 import { playerStatsOf } from "./player-control-system";
-import { disturb, isEngaged, noteViolence, offend, playerEngaged } from "../world/street";
+import { disturb, offend, playerEngaged } from "../world/street";
+import { dealDamage } from "../world/deal-damage";
 import { dancesBullet, deflectShot, deflects } from "../world/deflect";
 import { playerHeld } from "../world/takedown";
 import { difficultyOf } from "../world/difficulty";
@@ -176,7 +176,7 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
     if (!result.entity) bare.push(result.point);
     const target = result.entity;
     if (!target?.health || !result.zone) continue;
-    if (hitWithPellet(ctx, shot, weapon, { target, health: target.health, point: result.point, zone: result.zone }, rng)) hurtPlayer = true;
+    if (hitWithPellet(ctx, shot, weapon, { target, point: result.point, zone: result.zone }, rng)) hurtPlayer = true;
   }
   combatant.bloom = addBloom(weapon.spread, combatant.bloom);
   alertNearbyGangers(ctx, shot.origin, weapon.alertRadius, shot.shooter);
@@ -208,7 +208,7 @@ const hitWithPellet = (
   ctx: SimContext,
   shot: ShotRequest,
   weapon: NonNullable<NonNullable<Entity["combatant"]>["stats"]>,
-  { target, health, point, zone }: { target: Entity; health: NonNullable<Entity["health"]>; point: Vec3; zone: HitZone },
+  { target, point, zone }: { target: Entity; point: Vec3; zone: HitZone },
   rng: RandomPort,
 ): boolean => {
   // The start of a dodge roll (ADR-0126): the bullet passes her by, with no dance.
@@ -231,21 +231,18 @@ const hitWithPellet = (
   );
   const outcome = { ...resolved, damage: landedDamage(ctx, target, resolved.damage) };
   if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: shot.shooter.id, defenderId: target.id, parried: false, kind: "projectile", at: point });
-  if (shot.shooter.player) noteViolence(ctx, target, isEngaged(target), point);
-  target.health = applyDamage(health, outcome.damage);
-  target.lastHitBy = shot.shooter.id;
-  target.lastHitStyle = shot.shooter.player ? weaponStyle(weapon.id) : undefined;
-  target.lastHitCause = "shot";
   if (target.player) wearPlayerClothes(ctx, outcome.zone);
-  // Getting shot provokes any AI, whatever it thought of the shooter before; not one knocked out.
-  if (target.ai && !target.unconscious) target.ai.alerted = true;
-  ctx.bus.emit("DamageDealt", {
-    sourceId: shot.shooter.id,
-    targetId: target.id,
+  dealDamage(ctx, target, {
     amount: outcome.damage,
     critical: outcome.critical,
+    by: shot.shooter.id,
+    cause: "shot",
+    style: shot.shooter.player ? weaponStyle(weapon.id) : null,
     zone: outcome.zone,
     at: point,
+    noteAssault: !!shot.shooter.player,
+    // Getting shot provokes any AI, whatever it thought of the shooter before.
+    alert: true,
   });
   return !!target.player;
 };

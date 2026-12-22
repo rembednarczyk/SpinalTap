@@ -31,6 +31,8 @@ import {
   TRACK_GRACE,
   type VictimPerception,
   awarenessOf,
+  forgetDeadVictims,
+  gotNowhere,
   perceivePlayer,
   perceiveVictim,
   track,
@@ -92,7 +94,7 @@ class GangerAgent {
     const lead = self?.ai.lastKnown;
     if (!self || !ctx || !lead) return State.FAILED;
     // One that keeps to its floor (G-929) looks round towards a lead off it where it stands, and no further.
-    if (self.ai.keepsFloor && !(self.ai.search ?? 0) && Math.abs(lead.y - self.position.y) >= LEVEL_GAP) self.ai.search = SEARCH_SECONDS;
+    if (self.ai.keepsFloor && (self.ai.search ?? 0) <= 0 && Math.abs(lead.y - self.position.y) >= LEVEL_GAP) self.ai.search = SEARCH_SECONDS;
     if ((self.ai.search ?? 0) > 0) {
       self.velocity = { x: 0, y: 0, z: 0 };
       // Looks around, centred on the way it came (from its post towards the lead).
@@ -102,6 +104,7 @@ class GangerAgent {
       return State.SUCCEEDED;
     }
     this.walk.pursueTo(lead);
+    if (this.walk.nowhere) gotNowhere(self.ai, ctx.dt * this.timeScale);
     // It turns the way it walks (ADR-0069): it goes to look, not backwards with its eyes on its post.
     const v = self.velocity;
     if (Math.hypot(v.x, v.z) > 1e-6) faceTowards(this, { position: { x: self.position.x + v.x, y: self.position.y, z: self.position.z + v.z } });
@@ -291,6 +294,7 @@ const think = (ctx: SimContext, g: Ganger, { tree, agent }: Brain, seen: Percept
   }
   agent.walk.walking = false;
   agent.walk.goal = null;
+  agent.walk.homeward = false;
   easeCover(ctx, g, timeScale);
   tree.step();
   // Paralysed by `cripple_movement` (ADR-0029): it turns and shoots, but does not walk.
@@ -315,6 +319,7 @@ export const createGangerAiSystem = (): System => {
       const alive = new Set<EntityId>();
       const timeScale = worldTimeScale(ctx);
       const { reputation, heat } = ctx.state.domain;
+      forgetDeadVictims(ctx);
       const victims = victimsOf(ctx);
       // Her steps this step (ADR-0069): heard before anyone looks.
       if (player) hearNoise(ctx, player.position, footstepNoise(player));

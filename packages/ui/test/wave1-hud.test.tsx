@@ -83,10 +83,10 @@ describe("phone", () => {
   });
 
   it("does not open over a conversation, and says when it is empty", () => {
-    const { store, i } = mount({ dialogue: { lines: [], choices: [], ended: false } });
+    const { store, i } = mount({ dialogue: { lines: [], choices: [], ended: false }, phoneBlocked: true });
     fireEvent.keyDown(window, { code: "KeyT" });
     expect(i.openPhone).not.toHaveBeenCalled();
-    act(() => patchUi(store, { dialogue: null, phoneOpen: true }));
+    act(() => patchUi(store, { dialogue: null, phoneOpen: true, phoneBlocked: false }));
     expect(screen.getByTestId("phone").textContent).toContain("No messages");
     fireEvent.keyDown(window, { code: "KeyT" });
     expect(i.closePhone).toHaveBeenCalled();
