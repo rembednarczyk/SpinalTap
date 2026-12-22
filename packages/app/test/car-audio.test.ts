@@ -167,4 +167,32 @@ describe("the car she drives as heard (ADR-0097)", () => {
     expect(ears.engine.at(-1)).toEqual(driven);
     expect(ears.played).toEqual([]);
   });
+
+  it("takes another game's seat without a sound: a load on foot, at the wheel, half way in (G-1883)", () => {
+    const ears = listen();
+    const audio = new CarAudio(ears.ports);
+    const game = (driving: number | null, kind: "enter" | "exit" | null = null, gear = 1) => {
+      const g = fakeSim();
+      g.session.driving = driving;
+      g.session.carAct = kind && { kind, t: 0 };
+      g.car.gear = gear;
+      return g;
+    };
+    const driven = game(900, null, 3);
+    // Every pair of games, the menu or the loading screen between them or not.
+    const games = [driven, game(null), game(900), game(901), game(900, "enter"), game(null), game(900, "exit"), driven];
+    for (const paused of [false, true]) {
+      for (const { sim } of games) {
+        if (paused) audio.frame(sim, 1 / 60, false);
+        audio.frame(sim, 1 / 60, true);
+        expect(ears.played).toEqual([]);
+      }
+    }
+    // At the wheel of the loaded game the engine runs at once, at its own revs: no blip of sitting down.
+    expect(ears.engine.at(-1)).toEqual(engineOf(driven.sim));
+    // Within that game the seats sound as ever.
+    driven.session.driving = null;
+    audio.frame(driven.sim, 1 / 60, true);
+    expect(ears.played).toEqual(["engine-stop", "car-door-open", "car-door-close"]);
+  });
 });
