@@ -1,0 +1,18 @@
+{
+  "opis": "ADR-0132 E0, G-493, G-2005 i G-2006: krawędź wycięcia w obie strony, przebiegi z dziurami, głębia postaci, ciała dzieci",
+  "testy": ["packages/engine/test/toon-cut-out.test.ts", "packages/engine/test/model-still-body.test.ts", "packages/engine/test/model-depth-write.test.ts"],
+  "mutacje": [
+    { "nazwa": "toon: krawędź 0,25", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < 0.5) discard;", "zamiana": "if (texel.a < 0.25) discard;", "oczekiwanie": "pada" },
+    { "nazwa": "toon: krawędź 1,5", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "if (texel.a < 0.5) discard;", "zamiana": "if (texel.a < 1.5) discard;", "oczekiwanie": "pada" },
+    { "nazwa": "cień: krawędź 0,25", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "vUV).a < 0.5) discard;", "zamiana": "vUV).a < 0.25) discard;", "oczekiwanie": "pada" },
+    { "nazwa": "cień: krawędź 1,5", "plik": "packages/engine/src/npr/toon-shader.ts", "tekst": "vUV).a < 0.5) discard;", "zamiana": "vUV).a < 1.5) discard;", "oczekiwanie": "pada" },
+    { "nazwa": "kontur i bufor bez wycięcia", "plik": "packages/engine/src/npr/toon-material-factory.ts", "tekst": "needAlphaTesting: alpha === \"ALPHATEST\",", "zamiana": "needAlphaTesting: false,", "oczekiwanie": "pada" },
+    { "nazwa": "bufor bez głębi wyciętych", "plik": "packages/engine/src/npr/line-art.ts", "tekst": "    keepCutOutDepth(gbuffer.getGBuffer());\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "cień bez dziur", "plik": "packages/engine/src/npr/shadow-maps.ts", "tekst": "? this.cutMaterial : this.depthMaterial", "zamiana": "? this.depthMaterial : this.depthMaterial", "oczekiwanie": "pada" },
+    { "nazwa": "hasVertexAlpha zostaje", "plik": "packages/engine/src/renderer/model-library.ts", "tekst": "if (!vertexColors) mesh.hasVertexAlpha = false;", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "dziecko z puli ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": " || choice.pool === \"child\"", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "dziecko z obsady ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": "spec.child === true || ", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "Seki ze sprężynami", "plik": "packages/engine/src/renderer/model-cast.ts", "tekst": " || choice.fallback === \"heroine\"", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "nieruchome także włosy i spódnica", "plik": "packages/engine/src/renderer/spring-bones.ts", "tekst": "if (options.stillBody && BODY_CHAIN.test(node.name)) continue;", "zamiana": "if (options.stillBody) continue;", "oczekiwanie": "pada" }
+  ]
+}

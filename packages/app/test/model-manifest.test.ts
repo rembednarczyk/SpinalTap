@@ -42,6 +42,12 @@ describe("parseModelManifest", () => {
     expect(parseModelManifest({ civilian: { url: "c.vrm" }, cast: [1], pools: "x" }, BASE)).toEqual({ civilian: { url: "https://example.test/game/models/c.vrm" } });
   });
 
+  it("keeps a cast entry's `child` and drops an entry whose `child` is no boolean (G-2005)", () => {
+    const manifest = parseModelManifest({ cast: { nao: { url: "n.vrm", child: true }, hina: { url: "h.vrm", child: "true" } } }, BASE);
+    expect(manifest).toEqual({ cast: { nao: { url: "https://example.test/game/models/n.vrm", child: true } } });
+    expect([GAME.cast?.hina?.child, GAME.cast?.nao?.child]).toEqual([true, true]);
+  });
+
   it("keeps a cast entry's `lends` and drops an entry whose `lends` is no boolean (G-580)", () => {
     const manifest = parseModelManifest({ cast: { ume: { url: "ume.vrm", lends: true }, hana: { url: "h.vrm", lends: false }, kiku: { url: "k.vrm", lends: "yes" }, mei: { url: "m.vrm", lends: 1 } } }, BASE);
     expect(manifest).toEqual({ cast: { ume: { url: "https://example.test/game/models/ume.vrm", lends: true }, hana: { url: "https://example.test/game/models/h.vrm", lends: false } } });

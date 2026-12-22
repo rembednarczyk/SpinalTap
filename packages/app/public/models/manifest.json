@@ -21,7 +21,7 @@
     "hideo": { "url": "kaito.vrm", "scale": 1.03, "variant": 104, "dress": { "hair": "#2b211c", "tie": "#2f4a6b", "top": "#2a2f3a", "bottom": "#15171c", "accessories": ["glasses"] } },
     "mei": { "url": "civilian.vrm", "scale": 0.97, "variant": 103, "dress": { "hair": "#b03a5a", "accessories": [] } },
     "sabu": {"url": "ganger.vrm", "scale": 0.96, "variant": 106, "dress": {"tie": "#46392c", "hair": "#e4e4e8", "skin": "#b88463", "top": "#46392c", "bottom": "#33302b", "accessories": [{"id": "cap", "color": "#2e4a2e"}], "figure": {"stoop": 0.5, "build": 0.9, "pace": 0.6}}},
-    "hina": { "url": "civilian.vrm", "scale": 0.74, "variant": 108, "dress": { "skin": "#ecc9ad", "hair": "#3a7a9a", "top": "#e0a92e", "bottom": "#2a3340", "tie": "#e0a92e", "topFrom": null, "bottomFrom": null, "accessories": [{ "id": "bag", "color": "#5a1f2a" }] } },
+    "hina": { "url": "civilian.vrm", "scale": 0.74, "child": true, "variant": 108, "dress": { "skin": "#ecc9ad", "hair": "#3a7a9a", "top": "#e0a92e", "bottom": "#2a3340", "tie": "#e0a92e", "topFrom": null, "bottomFrom": null, "accessories": [{ "id": "bag", "color": "#5a1f2a" }] } },
     "takumi": { "url": "kaito.vrm", "scale": 1.02, "variant": 105, "dress": { "hair": "#6b4a2e", "tie": "#c9c2b0" } },
     "shiro": { "url": "ganger.vrm", "scale": 1.03, "variant": 107, "dress": { "tie": "#5a5f68", "hair": "#6b4a2e", "top": "#5a5f68", "accessories": ["glasses"] } },
     "tomo": {"url": "kaito.vrm", "scale": 1.03, "variant": 106, "dress": {"tie": "#5a5f68", "hair": "#5a5a60", "top": "#5a5f68", "accessories": [{"id": "cap", "color": "#ffbf4a"}, {"id": "vest", "color": "#d9822b"}], "figure": {"build": 1.12}}},
@@ -38,7 +38,7 @@
     "gull-guard": { "url": "ganger.vrm", "scale": 1.07, "variant": 112, "dress": { "tie": "#1d2a3a", "top": "#2f4a6b", "bottom": "#15171c", "topFrom": null, "accessories": [{ "id": "cap", "color": "#2f4a6b" }] } },
     "mika": { "url": "civilian.vrm", "scale": 0.97, "variant": 107, "dress": { "hair": "#2b211c", "top": "#5a5f68", "accessories": ["glasses"] } },
     "setsuko": {"url": "base-female.vrm", "scale": 0.87, "variant": 104, "dress": {"skin": "#ecc9ad", "hair": "#e4e4e8", "top": "#1b1b1f", "bottom": "#23262d", "tie": "#1b1b1f", "topFrom": null, "bottomFrom": null, "accessories": [{"id": "headscarf", "color": "#2a2f3a"}, {"id": "shawl", "color": "#46392c"}, {"id": "skirt", "color": "#1b1b1f"}], "figure": {"stoop": 0.45, "build": 0.92, "pace": 0.6}}},
-    "nao": { "url": "civilian.vrm", "scale": 0.76, "variant": 109, "dress": { "skin": "#ecc9ad", "hair": "#00e5ff", "top": "#2a2f3a", "bottom": "#23262d", "tie": "#2a2f3a", "topFrom": null, "bottomFrom": null, "accessories": [{ "id": "bag", "color": "#2a2f3a" }, "glasses"] } },
+    "nao": { "url": "civilian.vrm", "scale": 0.76, "child": true, "variant": 109, "dress": { "skin": "#ecc9ad", "hair": "#00e5ff", "top": "#2a2f3a", "bottom": "#23262d", "tie": "#2a2f3a", "topFrom": null, "bottomFrom": null, "accessories": [{ "id": "bag", "color": "#2a2f3a" }, "glasses"] } },
     "archivist": { "url": "base-female.vrm", "scale": 0.97, "variant": 105, "dress": { "skin": "#f2dccd", "hair": "#5a5a60", "top": "#5a5f68", "bottom": "#15171c", "tie": "#14161a", "topFrom": null, "bottomFrom": null, "accessories": ["glasses"] } }
   },
   "pools": {

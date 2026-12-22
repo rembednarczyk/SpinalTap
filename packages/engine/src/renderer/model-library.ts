@@ -49,6 +49,11 @@ export interface CharacterModelSpec {
    * (`donorFiles`, ADR-0076 stage 4a): set on any of its cast entries.
    */
   readonly lends?: boolean;
+  /**
+   * The named character is a child (a pool's children are the `child` pool): on whatever file, the
+   * body has no springs of its own (`hasStillBody`, G-2005).
+   */
+  readonly child?: boolean;
 }
 
 /**
