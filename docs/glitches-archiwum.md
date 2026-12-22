@@ -2,6 +2,25 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2006 Kaito rysuje się bez zapisu głębi
+- Ważność: S3 · Zasięg: kaito.vrm i osiem wpisów obsady na tym pliku; widoczne na main
+- Opis: kaito.vrm jako jedyny ma kolory wierzchołków, loader ustawia mu hasVertexAlpha i materiał nie zapisuje głębi: znikają włosy z przodu i tęczówki. Poprawka z próby: hasVertexAlpha = false przy wczytaniu w packages/engine/src/renderer/model-library.ts. Potwierdzone w pełnej grze przez niezależną kontrolę próby cieniowania (22.12).
+- Status: naprawione (22.12, 2027 scalony); wcześniej: w PR #2027; wcześniej: zgłoszone (22.12, próba ADR-0132)
+- Pakiet właściciela: packages/engine (renderer: model-library)
+
+### G-2005 Dzieci mają sprężyny ciała z plików dorosłych
+- Ważność: S2 · Zasięg: pula child i postacie Hina, Nao; widoczne na main
+- Opis: Pliki mori.vrm i civilian.vrm mają grupy sprężyn J_Sec_*_Bust*, a spring-bones.ts liczy je dla każdej postaci, także dla dzieci ze skalą 0,74–0,76. Dzieciom i dzisiejszemu modelowi Seki sprężyny trzeba wyłączyć w kodzie, z testem na całą obsadę. Znalezione w kodzie, nieoglądane w grze.
+- Status: naprawione (22.12, 2027 scalony); wcześniej: w PR #2027; wcześniej: zgłoszone (22.12, orkiestrator)
+- Pakiet właściciela: packages/engine (renderer: spring-bones)
+
+### G-493 Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
+- Status: naprawione (22.12, 2027 scalony); wcześniej: w PR #2027; wcześniej: zgłoszone (7.11, budowniczy ADR-0076 etap 2)
+- Ważność: S2 (22.12, wcześniej S4) · Zasięg: widoczna też na main; klucz ALPHATEST razy jasny teksel w ścieżce bez odcienia (etap 2 naprawił tylko ścieżkę TINT)
+- Pakiet właściciela: packages/engine (renderer: toon-shader)
+- 22.12: ta sama przyczyna trafia w twarz Seki: w podglądzie na prawdziwym rendererze (gen22/seki/arkusz_magenta.png) magentowe białka obu oczu, skóra głowy przy spince i na karku. Tęczówka i włosy w seki.vrm mają tryb MASK, a toon-shader.ts:318 maluje wycięte piksele na magentę i nic ich nie wycina. Próba z discard w kopii podglądu usunęła magentę. Do potwierdzenia w pełnej grze; naprawa razem z E0 ADR-0132 jako osobny commit.
+- 22.12: magentowe oczy Seki potwierdzone w pełnej grze (gen22/cien/arkusz_rozmowa_gra.png, klinika i ulica). Naprawia to jedna linia discard.
+
 ### G-1295 police: restoreUnit po wczytaniu zapisu ustawia drzwi radiowozu inaczej niż w grze ciągłej, drzwi skaczą
 - Ważność: S3 · Zasięg: wczytanie zapisu w trakcie akcji policji z załogą (v60, 5b2)
 - Opis: Znalezisko 5b2 (13.12): packages/sim/src/world/police-save.ts:60 restoreUnit; drzwi (car.door, car.doorR, linia 89 z crewDoors) nie są zapisywane i po wczytaniu skaczą względem klipu załogi. Do potwierdzenia sondą zapis/wczytanie w środku wsiadania.
