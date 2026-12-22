@@ -1,0 +1,17 @@
+/**
+ * The parts of the "full power" look of the city (ADR-0143) that are on: a trial behind `?look=`, off in the player's
+ * game. Each part is compiled in by a define of its own, so with none the programs are today's.
+ */
+export interface CityLook {
+  /** The ink's weight falls with distance and breathes slowly along the wall; far ink takes the haze's colour. */
+  readonly ink: boolean;
+  /** Rooms behind the facades' windows and shop fronts, set in the depth of the wall. */
+  readonly rooms: boolean;
+  /** The skyline's towers: a moonlit half and a dark one, windows in clusters and bands, their feet in the mist. */
+  readonly towers: boolean;
+  /** The tenements' fronts of 2077 built onto the walls (P3): geometry in the cells' near meshes, no define. */
+  readonly facades: boolean;
+}
+
+/** The player's game. */
+export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false, facades: false };
