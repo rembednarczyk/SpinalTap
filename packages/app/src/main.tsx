@@ -1,5 +1,5 @@
 import "./fonts";
-import { degToRad, weatherIdOf } from "@seki/core";
+import { degToRad } from "@seki/core";
 import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, captureFrame, whenSceneReady } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
@@ -33,6 +33,7 @@ import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
+import { bootParams } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
 
 declare global {
@@ -41,11 +42,10 @@ declare global {
   }
 }
 
-const params = new URLSearchParams(location.search);
-const reference = params.has("reference");
-const seedParam = params.get("seed");
+const boot = bootParams(location.search);
+const reference = boot.reference;
 // Coarse pointer = phone or tablet; ?touch forces the on-screen pad (testing on desktop).
-const touchDevice = params.has("touch") || window.matchMedia("(pointer: coarse)").matches;
+const touchDevice = boot.touch || window.matchMedia("(pointer: coarse)").matches;
 
 const randomSeed = (): number => {
   const a = new Uint32Array(1);
@@ -75,21 +75,13 @@ const aimMode = defaultAimMode(touchDevice);
 const deviceDefaults = { ...DEFAULT_SETTINGS, hints: !reference, reduceFlashes: reducedMotion, cameraMotion: !reducedMotion, renderResolution, aimMode } as const;
 // The reference frame ignores saved settings so the NPR snapshot never depends on the profile.
 const settings = reference ? deviceDefaults : loadSettings(storage, deviceDefaults);
-const qualityParam = params.get("quality");
-// ?quality wins over the saved setting, so tests and bug reports can force any tier (ADR-0036).
-const quality = qualityParam === "low" || qualityParam === "medium" || qualityParam === "high" ? qualityParam : settings.quality;
+const quality = boot.quality ?? settings.quality;
 const renderQuality = quality;
-const crowdParam = params.get("crowd");
-const trafficParam = params.get("traffic");
-// The reference frame holds its sky (ADR-0112 §5): the rain, wet streets with no fog or smog, as the NPR snapshot was taken.
-const weatherParam = weatherIdOf(params.get("weather")) ?? (reference ? "rain" : null);
 const stage = new Stage(canvas, { reference, quality: renderQuality });
 // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
 // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
 // Lublin is drawn to the horizon from the map (ADR-0045): no far city of the old streets.
-const cityOn = params.get("city") !== "off";
-// The cover preview (ADR-0129 stage 1), a developer's mode: the heroine goes in and out of cover on a loop.
-const coverPreview = params.get("cover");
+const cityOn = boot.city;
 const renderer = new BabylonRenderer(stage, {
   cityKit: cityOn ? new URL("city/city-kit.glb", document.baseURI).href : null,
   // The props' files (`city-prop-files.ts`), after the kit; ?city=off leaves them out too.
@@ -99,23 +91,22 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
-  ...(coverPreview === "low" || coverPreview === "high" ? { coverPreview } : {}),
+  ...(boot.cover ? { coverPreview: boot.cover } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
-const telemetry = params.get("telemetry") === "1" ? new VehicleTelemetry(stage.scene) : null;
+const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
 
 // The character menu's 3D preview: a second scene on the same engine and canvas (ADR-0015).
 const preview = new PreviewStage(stage.engine, canvas, { quality: renderQuality });
 // Imported character models: models/manifest.json next to the game, ?models=<url> for another
 // cast, ?models=off for the procedural one. The reference frame stays procedural so the NPR
 // snapshot does not depend on downloads; perf tests pass `off` for the same reason.
-const modelsParam = params.get("models");
-if (modelsParam !== "off" && (modelsParam || !reference)) {
+if (boot.models !== null) {
   // CC0 weapon models replace the box pistols (see public/weapons/README.md).
   const weapons = new URL("weapons/", document.baseURI);
   const weaponModels = Object.fromEntries(["pistol", "revolver", "smg", "shotgun", "rifle", "baton", "blade"].map((k) => [k, new URL(`${k}.glb`, weapons).href]));
   // The loading screen waits for the manifest and loads its files (ADR-0057).
-  const manifest = loadModelManifest(modelsParam ?? "./models/manifest.json");
+  const manifest = loadModelManifest(boot.models);
   renderer.loading.loadCharacterModels(manifest);
   // The menu's preview dresses Seki now, not when the menu first opens (decision 13.11).
   void manifest.then((m) => {
@@ -130,7 +121,7 @@ const input = new BrowserInput(canvas);
 // pure synth. Anything missing or undecodable (e.g. Vorbis on old Safari) is synthesized.
 // Voiced lines (ADR-0060) by key from public/voice/en; a key without a file stays a subtitle.
 const audio = new SynthAudio({
-  samples: params.get("audio") === "off" ? {} : audioSampleManifest(new URL("audio/", document.baseURI).href),
+  samples: boot.recordedAudio ? audioSampleManifest(new URL("audio/", document.baseURI).href) : {},
   voiceUrl: (key) => new URL(`voice/en/${key}.ogg`, document.baseURI).href,
 });
 applyVolumes(audio, settings);
@@ -151,17 +142,16 @@ const session = new GameSession({
   ui,
   preview,
   story: STORY_SOURCES,
-  seed: () => (seedParam ? Number(seedParam) : reference ? 42 : randomSeed()),
+  seed: () => boot.seed ?? randomSeed(),
   now: () => new Date(),
   touch: touchDevice,
   // A phone buzzes in a fight; a desktop has no motor.
   haptics: touchDevice ? webHaptics() : null,
-  // The crowd follows the graphics quality (ADR-0041); ?crowd=off|low|medium|high overrides it.
-  crowd: crowdParam === "off" || crowdParam === "low" || crowdParam === "medium" || crowdParam === "high" ? crowdParam : quality,
-  // The traffic follows the crowd (ADR-0050); ?traffic=off|low|medium|high overrides it.
-  ...(trafficParam === "off" || trafficParam === "low" || trafficParam === "medium" || trafficParam === "high" ? { traffic: trafficParam } : {}),
-  // The sky follows the run's seed and clock (ADR-0112); ?weather=clear|overcast|drizzle|rain|storm|fog|smog holds one.
-  ...(weatherParam ? { weather: weatherParam } : {}),
+  // The crowd follows the graphics quality (ADR-0041), the traffic the crowd (ADR-0050), the sky the run's seed and
+  // clock (ADR-0112), unless the address says otherwise.
+  crowd: boot.crowd ?? quality,
+  ...(boot.traffic ? { traffic: boot.traffic } : {}),
+  ...(boot.weather ? { weather: boot.weather } : {}),
   hints: { seen: loadHintsSeen(storage), save: (seen) => saveHintsSeen(storage, seen) },
   // The GPS route's search in a slice of each frame (ADR-0115 B3); the reference frame finds it at once, the same in every run.
   ...(reference ? {} : { workClock: browserClock }),
@@ -169,9 +159,7 @@ const session = new GameSession({
   tiles: bootTiles(),
   // A new map deployed in the session (ADR-0115 B3c8d4): the game asks to save and reload.
   mapUpdated: bootMapUpdated,
-  // The first waking (17.12) on a player's new game; a fixed seed is a spec's or a repro's run, which starts in
-  // control as before unless it asks for it (`?wake=on`), and the reference frame never plays it.
-  wake: !reference && (seedParam === null || params.get("wake") === "on"),
+  wake: boot.wake,
   settings: {
     applied: { ...settings, quality },
     save: (next) => saveSettings(storage, next),
