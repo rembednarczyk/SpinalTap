@@ -45,6 +45,9 @@ Status zaczyna się od jednej z tych wartości; `tools/rejestry/rej.py` (`STATUS
 - Test przyjęcia: co musi przejść, a dziś pada
 ```
 
+## Paczka zależnych glitchy (decyzja użytkownika 22.12)
+Zlecenie naprawy bierze wszystkie otwarte glitche, które od siebie zależą: wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej. Kandydatów wypisuje `python3 -I tools/rejestry/rej.py paczka G-NNN`, zależność potwierdzasz w kodzie. Przy zgłoszeniu wpisuj w opisie numery powiązanych glitchy i nazwy plików, bo z nich korzysta to polecenie.
+
 ## Kryteria przyjęcia poprawki
 1. Test (albo kontrola skanu) pada bez poprawki i przechodzi z nią.
 2. Licznik skanu dla tego rodzaju spada, a pozostałe nie rosną. Baza skanu obniżona w tym samym commicie.
