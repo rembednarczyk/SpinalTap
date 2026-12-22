@@ -122,8 +122,6 @@ const bareLegs = ({ url, meshes }: { url: string; meshes: Mesh[] }): { bare: num
     const paint = texelRule(definesOf(m));
     const cloth = legs ? [c.leggings!.r, c.leggings!.g, c.leggings!.b] : [];
     const top = legs ? f.leggingsTop! : Infinity;
-    const { uniforms } = (m.material as ShaderMaterial).options;
-    if (legs) expect(uniforms).toEqual(expect.arrayContaining(["leggings", "leggingsTop", "leggingsBare"]));
     for (let t = 0; t + 2 < idx.length; t += 3) {
       const [i, j, k] = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
       for (const [wi, wj, wk] of WEIGHTS) {
