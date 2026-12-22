@@ -560,3 +560,9 @@ Weryfikator P2b2: PASS_LEAST 0,5 m (decyzja nocna 21.12) w komentarzu przewiduje
 
 ## Audyt kodu na nowym modelu (22.12, polecenie użytkownika)
 Dodatkowy agent (ponad limit 3 ciężkich) robi audyt samego kodu: tylko odczyt, kolejno zapis, symulacja, zasoby i praca w klatce, kontrakty, martwy i zdublowany kod. Znaleziska idą do rejestru glitchy po sprawdzeniu przez orkiestratora. Audyt luk z 31.10 dotyczył funkcji gry, nie kodu.
+
+## Audyt kodu, część druga: reszta repozytorium (22.12, polecenie użytkownika)
+Sześciu równoległych audytorów tylko do odczytu: AI i policja, ruch i świat, miasto i NPR, postacie z kamerą i wejściem, app z UI, narzędzia z CI i testami. Zapis tak samo jak w części pierwszej: raporty w docs/plany/, znaleziska w rejestrze glitchy po sprawdzeniu przez orkiestratora. Audytorzy są lekcy, poza limitem 3 ciężkich; sondy przechodzą przez wspólny zamek.
+
+## GitHub Actions może otwierać PR-y (22.12, użytkownik)
+Użytkownik włączył w ustawieniach repozytorium „Allow GitHub Actions to create and approve pull requests” (G-1904). Cotygodniowe odświeżenie mapy otworzy PR dopiero po naprawie kroków wypieku (G-1906); wtedy jeden przebieg z ręki to sprawdza.

@@ -309,6 +309,41 @@ describe("merge-pr.sh", () => {
   });
 
   it.each([
+    ["a commit not pushed", (fx: Fx) => { write(join(fx.wt, "poprawka.txt"), "po uwagach\n"); git(fx.wt, "add", "-A"); git(fx.wt, "commit", "-q", "-m", "fix: po uwagach"); }],
+    ["a tracked file changed", (fx: Fx) => { write(join(fx.wt, "wspolny.txt"), "w toku\n"); }],
+    ["a file not tracked", (fx: Fx) => { write(join(fx.wt, "nowy.txt"), "w toku\n"); }],
+  ])("keeps the worktree on the PR's own branch, and the branch, with %s (G-1913)", (_name, change) => {
+    const fx = pushed();
+    git(fx.work, "branch", "worktree-wt-x", "origin/main");
+    change(fx);
+    const head = git(fx.wt, "rev-parse", "HEAD");
+    const status = git(fx.wt, "status", "--porcelain");
+    const r = mergePr(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(calls(fx).some((x) => x.m === "PUT")).toBe(true);
+    expect(r.stdout).toContain("worktree usunięte: 0; gałęzie: brak");
+    expect(r.stderr).toMatch(/merge-pr: uwaga: zostawiam .* \(gałąź feat\/x PR-a #42: ma commity bez pushu albo zmiany/);
+    expect(git(fx.wt, "rev-parse", "HEAD")).toBe(head);
+    expect(git(fx.wt, "status", "--porcelain")).toBe(status);
+    expect(git(fx.work, "rev-parse", "refs/heads/feat/x")).toBe(head);
+  });
+
+  it("keeps the PR's local branch and the harness branch that hold commits outside the merged head (G-1913)", () => {
+    const fx = pushed();
+    const extra = git(fx.work, "commit-tree", "-p", fx.head, "-m", "fix: bez pushu", `${fx.head}^{tree}`);
+    git(fx.wt, "checkout", "-q", "--detach");
+    git(fx.work, "branch", "-f", "feat/x", extra);
+    git(fx.work, "branch", "worktree-wt-x", extra);
+    const r = mergePr(fx);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("worktree usunięte: 1; gałęzie: brak");
+    for (const b of ["feat/x", "worktree-wt-x"]) {
+      expect(r.stderr).toContain(`zostawiam gałąź ${b} (commity spoza scalonego head PR-a #42)`);
+      expect(git(fx.work, "rev-parse", `refs/heads/${b}`)).toBe(extra);
+    }
+  });
+
+  it.each([
     ["a failed check", { check_runs: [...green.check_runs, { name: "lint", status: "completed", conclusion: "failure" }] }, "lint: completed failure"],
     ["a running check", { check_runs: [...green.check_runs, { name: "e2e (2)", status: "in_progress", conclusion: null }] }, "e2e (2): in_progress brak"],
     ["a neutral check", { check_runs: [{ name: "x", status: "completed", conclusion: "neutral" }] }, "x: completed neutral"],

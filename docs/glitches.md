@@ -1679,6 +1679,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (14.11, pomiar ładowania wstępnego)
 - Pakiet właściciela: packages/engine (renderer)
 - Test przyjęcia: zmiana dzielnicy bez klatki > 100 ms w raporcie hitch-report
+- Audyt kodu 22.12 (M7, M8, docs/plany/audyt-kodu-22-12-miasto-npr.md): poza plasterkami budują się w jednej klatce też meble uliczne z poświatami wszystkich bloków (street-props.ts:180) i wystrój galerii Alchemii (gallery-detail-view.ts:48); koszt niezmierzony.
 
 ### G-794 Linie pasa wchodzą w skrzyżowanie i przecinają linię zatrzymania
 - Ważność: S4 · Zasięg: Krakowskie (-109,8; 115) lane-dash 3 Maja ok. 4,5 m w pas Radziwiłłowskiej; Podzamcze (741–745; 356–361) lane-dash za linią zatrzymania do zebry
@@ -2453,6 +2454,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ciało Seki nie zderza się z bryłą auta z fizyką, które zostawiła (zauważone przy pracy nad G-1084, 3.12).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- Audyt kodu 22.12 (ruch-swiat): ten sam brak sprawia, że roomFor nie widzi drugiego własnego auta i Seki wysiada w jego środku (sonda: 0,69 m od osi).
 
 ### G-1089 Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
 - Ważność: S4 · Zasięg: przechodnie wyglądu 3 i 4 (1,84 i 1,92 m)
@@ -2659,6 +2661,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ragdolls.keepBudget zamraża na stałe; ciało zamrożone na masce leży z głową 0,33 m nad jezdnią (żywe 0,08 m) do wstania albo zniknięcia (v1437)
 - Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
+- Audyt kodu 22.12 (postacie-kamera): ciało z zamrożonym ragdollem może zawisnąć w powietrzu.
 
 ### G-1136 Koszt promieni ścian ragdolla niezmierzony w scenie
 - Ważność: S4 · Zasięg: wydajność przy wielu potrąceniach
@@ -5580,8 +5583,9 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1870 e2e touch.spec.ts:24 czasem wisi 180 s na stuknięciu opcji dialogu (shard 3)
 - Ważność: S3 · Zasięg: CI e2e, shard 3, niedeterministyczne
 - Opis: 21.12 na #1987 i #1988 touch.spec.ts:24 przekroczył 180 s: tap opcji dialogu (linia 85) 'performing tap action' bez końca. Po jednym ponowieniu oba zielone; main eac698cc, f0535968 e2e zielone. Przyczyna nieznana (element poza ekranem, przewijanie albo zasłonięcie podczas animacji kwestii?). Uwaga: #1992 (ADR-0124 E3) zmienia tempo kwestii w dialogu.
-- Status: zgłoszone
+- Status: w PR #1997; wcześniej: zgłoszone
 - Pakiet właściciela: e2e
+- Przyczyna: koniec czasu testu, klatka pod SwiftShaderem trwa 1-4 s, a każde zdarzenie dotyku na nią czeka. Shard 3 e2e dochodzi do 1476-1500 s z limitu 1500 s, gdy powtórzy się jeden test, więc dzielenie touch.spec na dwa testy mu zagraża.
 
 ### G-1871 test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/sim/lublin)
 - Ważność: S3 · Zasięg: bramki autora, tools/test-related
@@ -5594,6 +5598,524 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Według file-times.json baked-terrain.test.ts trwa w CI 32 ms, lokalnie 26 s. Albo pomiar w CI jest błędny (np. test pominięty albo czas modułu zamiast testów), albo test w CI nie robi tego co lokalnie; w obu przypadkach zaburza wyważenie shardów. Znalazł autor G-1862.
 - Status: zgłoszone
 - Pakiet właściciela: tools
+
+### G-1873 Zapis w kroku, w którym radiowóz kończy wezwanie na swoim pasie, nie wczytuje się (CorruptSaveError)
+- Ważność: S1 · Zasięg: zapis i autozapis w 1 kroku (1/60 s) na wezwanie policji; 6 z 6 wezwań w sondzie
+- Opis: wayBack() (police-lanes.ts) daje drogę o długości 0, a validate-police.ts isPath wymaga lineLength > 0; gracz traci cały zapis. Poprawka: droga zerowa kończy powrót od razu albo walidator dopuszcza 0 w etapie return. Źródło: audyt kodu 22.12 (Z1, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim, persistence
+
+### G-1874 Zapis nadpisuje slot bez walidacji: zepsuta migawka niszczy dobry zapis, a gracz widzi „zapisano”
+- Ważność: S2 · Zasięg: każdy zapis i autozapis przy rozbieżności stanu z walidatorem
+- Opis: SavePersistence.save (storage.ts:22) robi encodeSave i put bez findSchemaError; strata wychodzi przy wczytaniu. Poprawka: walidacja przed put, przy błędzie stary slot zostaje i jest komunikat błędu. Źródło: audyt kodu 22.12 (Z2, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: persistence
+
+### G-1875 Drony-duchy Tessen wiszą po wczytaniu w pościgu na 3 gwiazdkach
+- Ważność: S2 · Zasięg: wczytanie, F9 lub nowa gra w trakcie pościgu z dronami, do przeładowania strony
+- Opis: BabylonRenderer.clear() (babylon-renderer.ts:533) nie czyści DroneViews.scouts; do dwóch duchów zabiera sloty prawdziwym dronom, a despawn(id) trafia na ducha i zostawia postać o tym samym id. Źródło: audyt kodu 22.12 (Z4, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1876 Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
+- Ważność: S3 · Zasięg: pauza albo wyjście do tytułu podczas jazdy
+- Opis: main.tsx woła carAudio.frame w każdej klatce bez względu na ekran; w menu postaci zostaje ostatni dźwięk. Poprawka: gdy sesja nie działa, engine.set(null) i bez czujnika. Źródło: audyt kodu 22.12 (Z8, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1877 Ekran końca gry zostaje po F9, a jego zamknięcie kasuje prawdziwe zakończenie we wczytanej grze
+- Ważność: S3 · Zasięg: wczytanie na ekranie końca gry
+- Opis: closePanels() (session-screen.ts:67) nie zamyka endScreen; zamknięcie wpisuje seen:end_screen do wczytanej gry. Źródło: audyt kodu 22.12 (Z9, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1878 Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
+- Ważność: S3 · Zasięg: przeglądarki zrywające połączenie w tle (Safari); do potwierdzenia na urządzeniu
+- Opis: indexed-db-store.ts zapamiętuje odrzuconą obietnicę openDB (this.db ??=) i nie obsługuje terminated; lista slotów pokazuje brak zapisów. Źródło: audyt kodu 22.12 (Z3, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: persistence
+
+### G-1879 iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
+- Ważność: S3 · Zasięg: iPhone i iPad; do potwierdzenia na telefonie
+- Opis: audio-context-host.ts resume() wznawia tylko stan suspended. Źródło: audyt kodu 22.12 (Z7, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (audio)
+
+### G-1880 Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
+- Ważność: S4 · Zasięg: sesja z wieloma wczytaniami; 6 nasłuchów po 5 wczytaniach
+- Opis: traffic-system.ts:464 robi bus.on na wspólnym busie i go nie zdejmuje; każdy trzyma encje starego ruchu i rosnącą tablicę strzałów. Źródło: audyt kodu 22.12 (Z5, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1881 Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
+- Ważność: S4 · Zasięg: autozapis przy błędzie zapisu
+- Opis: autosave-controller.ts flush() przesuwa sinceTick przed wynikiem zapisu; błąd przy hidden() jest połknięty. Źródło: audyt kodu 22.12 (D1, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1882 Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
+- Ważność: S4 · Zasięg: wczytanie zapisu z innego miejsca mapy
+- Opis: session-flow.ts:151 pokazuje toast przed replaceSimulation, które kasuje toasty. Źródło: audyt kodu 22.12 (D2, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1883 Wczytanie zapisu pieszo w trakcie jazdy gra zgaszenie silnika i drzwi
+- Ważność: S4 · Zasięg: wczytanie w aucie
+- Opis: car-audio.ts odczytuje podmianę sesji jako wysiadanie. Źródło: audyt kodu 22.12 (D3, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
+- Ważność: S4 · Zasięg: HUD, język en
+- Opis: hud.tsx:194 używa toLocaleString("pl-PL") zamiast formatNumber(locale). Źródło: audyt kodu 22.12 (D4, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1885 Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
+- Ważność: S4 · Zasięg: klawiatura
+- Opis: main.tsx:327 nie sprawdza e.repeat. Źródło: audyt kodu 22.12 (D5, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1886 Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
+- Ważność: S4 · Zasięg: Safari; do potwierdzenia
+- Opis: main.tsx:147 zwalnia adres pliku od razu po kliknięciu. Źródło: audyt kodu 22.12 (D6, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1887 Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
+- Ważność: S4 · Zasięg: zapis w aucie i w trakcie wsiadania; do rozstrzygnięcia, czy celowe
+- Opis: Fuzz audytu: stan po wczytaniu różni się od zapisanego. Audyt wskazał też 33 eksporty bez użycia i nieaktualne komentarze „Transient, not saved” w sim/src/world/context.ts. Źródło: audyt kodu 22.12 (fuzz, docs/plany/audyt-kodu-22-12.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1888 test:related nie wybiera testów, które składają nazwę pliku w czasie działania albo czytają katalog
+- Ważność: S3 · Zasięg: pnpm gates; skan aut (vehicles/${name}.glb) i python-selftests (readdirSync tools/*.py)
+- Opis: Wybór testu wymaga dosłownej ścieżki zmienionego pliku w teście, więc oba testy, które oblały #1991 w CI, nie ruszyły lokalnie. Pokrewne: G-1862, G-1871. Źródło: autor ADR-0131 3b r4, 22.12.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1889 Po przegranej ochronie Oyajiego fala Hebi zostaje w walce na zawsze: nie odpuszcza graczki, a strzały przy niej nie są przestępstwem
+- Ważność: S3 · Zasięg: zlecenie „ochrona” po śmierci Oyajiego (sonda); z kodu także zasadzka eskorty po śmierci Miki
+- Opis: ai.victim zostaje po failContract; isEngaged (street.ts:57) i track (ganger-perception.ts:153) nie sprawdzają, czy ofiara żyje. Poprawka: liczyć pole tylko przy żywej ofierze albo zdjąć je w failContract. Źródło: audyt kodu 22.12 (A1, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim/ai
+
+### G-1890 Strażnik z tropem bez drogi zostaje podejrzliwy na zawsze
+- Ważność: S3 · Zasięg: krok za ścianą, kamera, hak rozpraszający, znalezione ciało; sonda z dostawionym murem, miejsce w mieście niewskazane
+- Opis: ganger-perception.ts:161: niezaalarmowany z lastKnown kończy trop tylko po dojściu na 1,5 m, limit GIVE_UP dotyczy zaalarmowanych. Szersza przyczyna G-935. Poprawka: limit czasu drogi do tropu. Źródło: audyt kodu 22.12 (A2, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim/ai
+
+### G-1891 Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- Ważność: S3 · Zasięg: zdarzenia uliczne z propozycją dołączenia, po wyniku failed i assisted
+- Opis: close() w micro-events.ts zdejmuje klucz i ai.victim, zostawia interactable i ai.crime; przyjęcie nic nie robi, lidera nie da się obezwładnić, a zranienie go nie jest napaścią. Źródło: audyt kodu 22.12 (A3, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1892 Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
+- Ważność: S4 · Zasięg: obezwładnienie w klipie wsiadania; 2 z 2 w sondzie
+- Opis: standing() w police-crew.ts nie sprawdza incapacitated, klip leci dalej i usuwa postać (TakedownBroken: gone). Źródło: audyt kodu 22.12 (A4, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1893 Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
+- Ważność: S4 · Zasięg: etap engage, gdy załoga nie wysiadła, bo graczka jedzie
+- Opis: policeCarsOf (police-shots.ts:43) uznaje engage bez wysiadłych za auto z martwą załogą. Naprawiać razem z G-1391 jedną funkcją „załoga w środku”. Źródło: audyt kodu 22.12 (A5, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1894 Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalniają
+- Ważność: S4 · Zasięg: poszukiwanie przez policję ze skanerem; szukanie mija ok. 1,7 raza szybciej
+- Opis: crime-system.ts: tickHeat i runReinforcements dostają ctx.dt, reszta czas świata. Ta sama rozbieżność w routePose (ganger-ai), window-gunner, police-armed, police-stop. Klasa G-1863. Źródło: audyt kodu 22.12 (A6, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1895 Znalazca budzi nieprzytomnego przez strop, a znalazca bez drogi blokuje ciało dla innych
+- Ważność: S4 · Zasięg: piętra i galerie; budzenie przez strop prawdopodobne
+- Opis: near() w body-watch-system.ts:95 mierzy odległość tylko w poziomie; znalazca nie ma limitu czasu. Źródło: audyt kodu 22.12 (A7, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim/ai
+
+### G-1896 Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
+- Ważność: S4 · Zasięg: jednostka po remount zawrócona do pościgu; rozszerza G-1391
+- Opis: crewIn usuwa leżących, crew jest puste, a crewOut na dismount tworzy pełną załogę. Źródło: audyt kodu 22.12 (A8, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1897 Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
+- Ważność: S4 · Zasięg: patrol, który ją widzi, bez trasy; obok G-1394; koszt niezmierzony
+- Opis: joinHunt i watchRoad (police-patrol-system.ts:91) wołają nearestPatrol 60 razy na sekundę bez odstępu ponowienia. Źródło: audyt kodu 22.12 (A9, docs/plany/audyt-kodu-22-12-ai-policja.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1898 Wygląd dopalacza zostaje po wczytaniu, nowej grze i śmierci
+- Ważność: S3 · Zasięg: wczytanie albo śmierć w trakcie dopalacza (4 s); wyprane kolory, linie prędkości i zwolniony deszcz do następnego użycia
+- Opis: ScreenFx.clear() (screen-fx.ts:502) nie wyłącza gradacji, linii prędkości ani tempa deszczu, a AbilityEnded nie przychodzi z nowej symulacji; sonda: 20 s po clear() efekt na 100%. Poprawka: clear() wyłącza, app włącza po wczytaniu przy activeTime > 0. Klasa G-1875. Źródło: audyt kodu 22.12 (M1, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine, app
+- Potwierdzone niezależnie drugą sondą (K1, docs/plany/audyt-kodu-22-12-postacie-kamera.md): minutę po clear() nasycenie -67 zamiast -12. Bez wszczepu w wczytanej grze ustępuje dopiero po przeładowaniu strony.
+
+### G-1899 Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
+- Ważność: S4 · Zasięg: wejście w nową okolicę, do 19 nazw na jedno przejście w Starym Mieście; czas klatki niezmierzony, na telefonie możliwe S3
+- Opis: map-signs.ts slotFor woła names.update() po każdym wierszu. Poprawka: jedna wysyłka na klatkę. Źródło: audyt kodu 22.12 (M2, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1900 Deszcz wznowiony w ok. 0,8 s po zatrzymaniu nie rusza
+- Ważność: S4 · Zasięg: skok pogody albo bardzo krótkie wejście do wagonu
+- Opis: rain-weather.ts:35: isStarted() jest prawdą po stop(), dopóki żyją krople; atrapa w teście działa inaczej niż Babylon. Źródło: audyt kodu 22.12 (M3, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1901 Lista passów kamery rośnie o pusty wpis przy każdym włączeniu efektu
+- Ważność: S4 · Zasięg: trafienia, skan, zryw, hakowanie; 1 → 101 po 100 włączeniach
+- Opis: gameplay-post.ts:140: attachPostProcess dopisuje na koniec, detach tylko zeruje wpis. Źródło: audyt kodu 22.12 (M4, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1902 Po zniknięciu budynku zostają przęsła prowadzące do niego
+- Ważność: S4 · Zasięg: krawędź wczytanego obszaru
+- Opis: map-city.ts:216: despawn odświeża komórki w 1 m, spawn w 34 m (SPAN_MAX). Źródło: audyt kodu 22.12 (M5, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1903 Shadery szyldów i poświat liczą pow z możliwej ujemnej podstawy i odwrócony smoothstep
+- Ważność: S4 · Zasięg: ryzyko na części kart graficznych, nie widziane na urządzeniu
+- Opis: pow bez max(x, 0.0) i smoothstep z pierwszym progiem większym od drugiego są w GLSL ES niezdefiniowane; możliwy NaN rozlewany przez poświatę. Źródło: audyt kodu 22.12 (M6, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1904 Cotygodniowe odświeżenie mapy od 14.11 nie otworzyło żadnego PR-a i nikt tego nie widzi
+- Ważność: S3 · Zasięg: workflow map-refresh; 4 gałęzie map-refresh/* na origin bez PR-ów
+- Opis: Repozytorium nie pozwala GitHub Actions otwierać PR-ów (5 przebiegów), jeden przekroczył godzinę, ostatni padł na G-1906. Żaden skrypt orkiestracji nie czyta wyniku. Poprawka: przełącznik w ustawieniach (użytkownik) i wynik ostatniego przebiegu w pnpm status. Źródło: audyt kodu 22.12 (N1, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools, .github
+- 22.12: użytkownik włączył przełącznik w ustawieniach repozytorium; odczytu przez API proxy nie pozwala, sprawdzi przebieg po naprawie G-1906.
+
+### G-1906 map:refresh nie piecze terenu ani mapy, a tablice pieczenia są poza jego commitem
+- Ważność: S3 · Zasięg: każde odświeżenie zmieniające teren pod mostem; padło 21.12 w osm:props
+- Opis: steps.ts ma tylko osm-build i osm-props; WATCHED_DIRS i paths nie obejmują tablic, które zna merge-main.sh. Poprawka: jedna lista kroków i tablic z map-przelicz. Źródło: audyt kodu 22.12 (N2, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1907 Zerwane pobieranie OSM zostawia mieszankę starych i nowych dzielnic, a raport pisze „dane z repo”
+- Ważność: S3 · Zasięg: osm:fetch i map-refresh; widać na gałęzi map-refresh/2026-12-14
+- Opis: fetch.ts:114 i 234 zapisuje dzielnica po dzielnicy. Poprawka: katalog tymczasowy i podmiana po całym pobraniu. Źródło: audyt kodu 22.12 (N3, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1908 merge:main pisze „scalona” i kończy kodem 0, choć git odmówił scalenia
+- Ważność: S3 · Zasięg: nieśledzony plik, który main dodaje; z --push wypycha gałąź bez main (sonda)
+- Opis: merge-main.sh:60: błąd gita idzie do /dev/null, a pusta lista konfliktów przechodzi dalej. Poprawka: pusta lista po nieudanym scaleniu kończy błędem. Razem z G-1915. Źródło: audyt kodu 22.12 (N4, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1912 grid:verify daje „bez nowych”, gdy skan albo scan:diff padł
+- Ważność: S3 · Zasięg: weryfikacja nowej siatki mapy; literówka w polu baza wystarczy
+- Opis: verify.ts scan() nie sprawdza kodów wyjścia, przyjmuje stary raport i pomija klucze, które urosły (evaluate.ts:50). Źródło: audyt kodu 22.12 (N5, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/grid-verify
+
+### G-1913 merge-pr usuwa worktree i gałąź PR-a bez sprawdzenia niewypchniętych zmian
+- Ważność: S3 · Zasięg: scalenie PR-a, gdy autor ma lokalny commit albo otwarte pliki
+- Opis: merge-pr.sh:159: kontrola zawierania w scalonym head działa tylko dla worktree na innej gałęzi. Poprawka: ta sama kontrola dla każdej gałęzi, przy niezgodności ostrzeżenie i pozostawienie. Źródło: audyt kodu 22.12 (N6, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1914 apk-fetch kasuje cudze podkatalogi, gdy dostanie wspólny katalog
+- Ważność: S3 · Zasięg: podanie scratchpada zamiast <scratchpad>/apk-dl; dziś wołany bezpiecznie
+- Opis: apk-fetch.sh:34 usuwa wszystkie starsze podkatalogi bez sprawdzenia nazwy. Poprawka: tylko katalogi o nazwie ze skrótu sha. Źródło: audyt kodu 22.12 (N7, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1915 Ponowione merge:main po padniętym kroku pomija przeliczenie, hashe i skan
+- Ważność: S3 · Zasięg: drugie uruchomienie po czerwonym skanie albo hashes:check; łapie dopiero CI
+- Opis: merge-main.sh:54 kończy „ma już origin/main”, kod 0. Poprawka: commit dopiero po kontrolach albo znacznik nieukończonego scalenia. Źródło: audyt kodu 22.12 (N8, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-1916 osm:fetch nie ponawia zerwanego połączenia
+- Ważność: S4 · Zasięg: pobieranie map; 21.12 przepadło 1605 s
+- Opis: fetch.ts:44 get() ponawia tylko odpowiedzi HTTP. Źródło: audyt kodu 22.12 (N9, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1917 osm:fetch zapamiętuje odpowiedź 200 z błędem usługi w treści
+- Ważność: S4 · Zasięg: do czasu --refresh
+- Opis: fetch.ts:59 zapisuje do pamięci i manifestu przed odczytem. Źródło: audyt kodu 22.12 (N10, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/osm-import
+
+### G-1918 Przerwane rozpakowanie danych GUGiK zostaje przyjęte jako pełne
+- Ważność: S4 · Zasięg: gugik:fetch; --refresh zostawia lokalnie budynki usunięte w źródle
+- Opis: gugik/src/fetch.ts:62. Poprawka: rozpakować obok i zamienić katalog. Źródło: audyt kodu 22.12 (N11, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/gugik
+
+### G-1919 ci-wait i merge-pr mogą uznać CI za zielone, zanim powstaną zadania zależne
+- Ważność: S4 · Zasięg: chwila po „What changed”; prawdopodobne, nie widziane
+- Opis: Zielone znaczy: wszystkie istniejące sprawdzenia zakończone. Poprawka: wymagać znanych nazw zadań. Źródło: audyt kodu 22.12 (N12, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1920 main-check: zielone przy 0 testów, pominięcie przy samych usunięciach, brak blokady wspólnego worktree
+- Ważność: S4 · Zasięg: kontrola main po scaleniu
+- Opis: main-check.sh:67–124. Poprawka: flock, 0 testów i usunięcia opisane wprost. Źródło: audyt kodu 22.12 (N13, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1921 handoff po błędzie przeliczenia mapy wypycha przy ponowieniu mapę nieprzeliczoną
+- Ważność: S4 · Zasięg: PR-y z mapą; też konflikt „zmieniony i usunięty” bez komunikatu
+- Opis: handoff.sh:141 i 124. Poprawka: znacznik nieprzeliczonej mapy. Źródło: audyt kodu 22.12 (N14, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1922 Tablica: confirm zapisuje wszystkie partie jako wysłane już po pierwszej
+- Ważność: S4 · Zasięg: aktualizacja tablicy w kilku partiach; błąd status.sh lub gh daje pustą paczkę PR-ów
+- Opis: refresh-board.py:257 i 159. Źródło: audyt kodu 22.12 (N15, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1923 night.sh ucina plik stanu, gdy brakuje znacznika końca trybu nocnego
+- Ważność: S4 · Zasięg: ręczna edycja pliku stanu
+- Opis: night.sh:46. Poprawka: ciąć tylko przy obu znacznikach. Źródło: audyt kodu 22.12 (N16, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/orkiestracja
+
+### G-1924 test:related pomija pliki nieśledzone i przyjmuje literówkę w ścieżce jako sukces
+- Ważność: S4 · Zasięg: pnpm gates przed commitem
+- Opis: related.ts:47: brak testu daje kod 0, --max bez liczby daje NaN. Źródło: audyt kodu 22.12 (N17, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/test-related
+
+### G-1925 ci-scope nie uruchamia testów po zmianie samych skryptów, które te testy czytają
+- Ważność: S4 · Zasięg: e2e.sh, merge-main.sh, bake-fixpoint.sh, .claude/settings.json; regresja wychodzi na main
+- Opis: scope.ts:67. Poprawka: wpisy w READ_BY. Źródło: audyt kodu 22.12 (N18, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/ci-scope
+
+### G-1926 ci.yml gubi kod wyjścia przy podziale testów, a pusta lista przechodzi
+- Ważność: S4 · Zasięg: podział testów na zadania
+- Opis: ci.yml:240: mapfile z podstawieniem procesu i --passWithNoTests; test-time compare kończy 0 bez artefaktów. Źródło: audyt kodu 22.12 (N19, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools, .github
+
+### G-1927 hashes:check uznaje plik z samymi pominiętymi testami za zgodny
+- Ważność: S4 · Zasięg: złote hashe
+- Opis: hashes/src/check.ts:129. Poprawka: co najmniej jeden zaliczony test na plik. Źródło: audyt kodu 22.12 (N20, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/hashes
+
+### G-1928 Skan kafli po padnięciu łączy klucze ze starym raportem, a log merge:main ma wspólną nazwę w /tmp
+- Ważność: S4 · Zasięg: scan-tiles --changed i równoległe scalenia
+- Opis: scan-tiles-cli.ts:88, merge-main.sh:99. Źródło: audyt kodu 22.12 (N21, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/glitch-scan
+
+### G-1929 rej.py zapisuje rejestr wprost, bez blokady
+- Ważność: S4 · Zasięg: przerwanie ucina plik, dwa procesy gubią wpis
+- Opis: rej.py:58. Poprawka: plik tymczasowy z podmianą i flock. Źródło: audyt kodu 22.12 (N22, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: tools/rejestry
+
+### G-1930 Budżet npr-perf przechodzi przy pustej klatce
+- Ważność: S4 · Zasięg: e2e/npr-perf.spec.ts; prawdopodobne
+- Opis: Budżet ma tylko górne progi. Poprawka: warunek drawCalls > 0. Źródło: audyt kodu 22.12 (N23, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-1931 Test poprawki G-049 (reklama nad niższym budynkiem) niczego nie sprawdza
+- Ważność: S4 · Zasięg: building-parts-plan.test.ts:62; przechodzi także po cofnięciu poprawki (mutacja)
+- Opis: Dla use historic nie powstaje żadna reklama, więc asercja w pętli się nie wykonuje. Źródło: audyt kodu 22.12 (N24, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1932 Test neonów i hologramów w signage.test zawsze przechodzi
+- Ważność: S4 · Zasięg: signage.test.ts:80; też asercja sekundy ≥ 0 w tools/czekaj/test/e2e.test.ts:28
+- Opis: Porównuje z hologramami miasta, których jest zero. Źródło: audyt kodu 22.12 (N25, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine, tools
+
+### G-1933 Wsiadanie w trakcie podciągania na auto cofa Seki po wysiadce na miejsce sprzed jazdy
+- Ważność: S2 · Zasięg: klawisz akcji w 0,5 s podciągania na zaparkowane auto; po dłuższej jeździe skok przez miasto z pominięciem ścian (sonda: 20 m)
+- Opis: boarded() (vehicle-system.ts:281) nie kasuje player.mantle, które czeka zamrożone przez jazdę. Poprawka: kasować mantle i climb, jak metro-ride.ts:28. Źródło: audyt kodu 22.12 (R1, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1934 Wsiadanie z drabiny zostawia wspinanie: po wysiadce Seki nie chodzi ani nie skacze
+- Ważność: S3 · Zasięg: auto do 2,4 m od drabiny; przy ulicy jest jedna (pawilon Alchemii), dojazdu autem nie sprawdzono
+- Opis: boarded() nie kasuje climb, a ladder-system.ts:194 wraca przed jego obsługą, gdy żadna drabina nie jest wczytana. Ta sama poprawka co przy podciąganiu na auto (R1). Źródło: audyt kodu 22.12 (R2, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1935 Kierowca wyrzucony przy kradzieży biegnie w powietrzu albo pod jezdnią
+- Ważność: S3 · Zasięg: kradzież auta z ruchu na pochyłości; mediana największej różnicy 0,51 m, w 9 z 40 miejsc ponad 1 m, najwięcej 5,3 m
+- Opis: ejected-driver.ts:156 trzyma stałą wysokość. Poprawka: wysokość z podłoża w każdym kroku. Źródło: audyt kodu 22.12 (R3, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1936 Przy limicie własnych aut znika to o najniższym numerze, a nie najdawniej zostawione
+- Ważność: S4 · Zasięg: czwarte auto; może zniknąć właśnie opuszczone, na oczach gracza, z ciałem w bagażniku
+- Opis: retireOldest sortuje po id. Poprawka: krok opuszczenia auta (także w zapisie). Źródło: audyt kodu 22.12 (R4, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim, persistence
+
+### G-1937 Włamanie do auta z ukrytym ciałem daje pusty bagażnik
+- Ważność: S4 · Zasięg: zaparkowane auto z ciałem w bagażniku; mieści się drugie
+- Opis: breakIn nie czyta flagi stowedTrunkFlag. Źródło: audyt kodu 22.12 (R5, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1938 Spłoszony kierowca nie zwalnia na zawrotce
+- Ważność: S4 · Zasięg: strzał obok auta na zawrotce
+- Opis: ADR-0133 P2b2, traffic-system: ograniczenie TURN_SPEED (l. 718) jest nadpisywane przez plan.speed * FLEE (l. 725). Przekazane autorowi gałęzi. Źródło: audyt kodu 22.12 (R6, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1939 Deszcz nie zmienia przyczepności auta: parametr grip nie jest podawany
+- Ważność: S4 · Zasięg: prowadzenie w deszczu; do decyzji użytkownika: podłączyć do pogody czy usunąć
+- Opis: driveCar ma grip = 1, którego vehicle-system nie ustawia. Przy okazji: komentarz takeCar błędnie mówi o przenoszeniu prędkości (R8). Źródło: audyt kodu 22.12 (R7, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
+- Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
+- Opis: character-models.ts:272 zapamiętuje odrzuconą obietnicę dawców. Podobne: G-576. Poprawka: usuwać wpis przy odmowie i zwalniać gotowy egzemplarz. Źródło: audyt kodu 22.12 (K2, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
+- Ważność: S3 · Zasięg: pauza w ruchu; sprint 4–5 cm na klatkę przy 90 i 144 Hz, auto do 23 cm z wyliczenia; z kodu: wygasają też ostrzegawcze lasery snajperów
+- Opis: SessionLoop.render miesza pozycje zmienną alpha także bez kroków symulacji. Poprawka: w pauzie stała alpha, dt 0 dla postaci i efektów walki, prędkość słuchacza 0. Źródło: audyt kodu 22.12 (K3, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: app, engine
+
+### G-1942 Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
+- Ważność: S4 · Zasięg: telefon; następne stuknięcie nic nie daje
+- Opis: UseButton jest odmontowany przed pointerup, więc VirtualPad trzyma interact. Źródło: audyt kodu 22.12 (K4, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1943 Przycisk kucania na dotyku świeci po wysiadce z auta
+- Ważność: S4 · Zasięg: telefon
+- Opis: pad.reset() przy zmianie driving nie zeruje crouchOn. Źródło: audyt kodu 22.12 (K5, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1944 Krople i syk aut słychać z pełną głośnością w metrze i pokojach
+- Ważność: S4 · Zasięg: resztka po G-1048; syk po mokrym asfalcie gra też przy suchej pogodzie
+- Opis: Ambience.schedule wysyła je do g.buses.ambience zamiast ambience.out. Źródło: audyt kodu 22.12 (K6, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (audio)
+
+### G-1945 Trafienie w bezruchu przechyla kamerę bez wstrząsu
+- Ważność: S4 · Zasięg: kamera po trafieniu stojącej bohaterki
+- Opis: Wstrząs liczy sinusy z bobPhase, która rośnie tylko w ruchu. Źródło: audyt kodu 22.12 (K7, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (camera)
+
+### G-1946 Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca sesji
+- Ważność: S4 · Zasięg: zerwane połączenie; widok z oczu i broń w dłoni
+- Opis: ViewWeapon.load i weapon-dress.ts nie ponawiają pobrania. Źródło: audyt kodu 22.12 (K8, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1947 Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
+- Ważność: S4 · Zasięg: szybkie Esc i Wznów w Chromium; prawdopodobne, niesprawdzone w przeglądarce
+- Opis: Odmowa inna niż brak gestu ustawia lockUnavailable na stałe. Źródło: audyt kodu 22.12 (K9, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (input)
+
+### G-1948 Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
+- Ważność: S4 · Zasięg: wczytanie zapisu w aucie
+- Opis: Prędkość kamery pościgowej liczona z różnicy położeń, bez reset() w clear(). Źródło: audyt kodu 22.12 (K10, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (camera)
+
+### G-1949 Za kierownicą kamera liczy te same promienie dwa razy
+- Ważność: S4 · Zasięg: jazda; koszt niezmierzony
+- Opis: CameraRig.update, a potem CarChase liczą promień do sceny i zasłonę ramienia. Źródło: audyt kodu 22.12 (K11, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (camera)
+
+### G-1950 Szablony wyglądu tłumu nigdy nie są zwalniane
+- Ważność: S4 · Zasięg: długa sesja; rozmiar niezmierzony
+- Opis: templates w widokach tłumu rosną z każdym nowym wyglądem, także po clear(). Źródło: audyt kodu 22.12 (K12, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1951 HUD: licznik RAM zostaje z poprzedniej gry po wczytaniu i nowej grze
+- Ważność: S3 · Zasięg: każde wczytanie i nowa gra po zużyciu RAM
+- Opis: HackingHud.reset() nie ustawia ram (packages/app/src/presenters/hacking-hud.ts:76), a symulacja po wznowieniu nie wysyła RamChanged. Na dotyku przy pełnym RAM i starym niskim liczniku droższe hacki są wyłączone do przeładowania strony. Klasa G-1515. Sonda: sim 8, HUD 1. Poprawka: ram z domeny w reset(). Źródło: audyt kodu 22.12 (U1, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1952 Kiosk metra zostaje otwarty pod ostrzałem
+- Ważność: S3 · Zasięg: gracz trafiony przy otwartym kiosku
+- Opis: interruptDialogue() (packages/app/src/session-screen.ts:60) nie sprawdza metro.isOpen: symulacja przerywa rozmowę, a panel zostaje i gracz obrywa bez sterowania, aż sam go zamknie (wbrew ADR-0016). Sonda potwierdza. Poprawka: warunek z metro.isOpen. Źródło: audyt kodu 22.12 (U2, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1953 Breach Protocol nie reaguje na pada ani Escape
+- Ważność: S3 · Zasięg: gra na padzie, zlecenie hakerskie i sabotaż
+- Opis: Panel (packages/ui/src/breach/breach-panel.tsx:67) nie jest .screen, nie ma data-pad-nav ani klawisza wstecz; otwiera się, gdy alarm już trwa. Sonda: strzałki, Enter i Escape z pada bez skutku. Poprawka: data-pad-nav i useBackKey na rozłączeniu. Źródło: audyt kodu 22.12 (U3, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1954 Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
+- Ważność: S4 · Zasięg: gra na padzie albo klawiaturze
+- Opis: setWaypoint i karta przestępstwa mają tylko stuknięcie w SVG (packages/ui/src/citymap/city-map-panel.tsx:77, crime-layer.tsx:25), bez fokusu i klawisza. Źródło: audyt kodu 22.12 (U4, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1955 Premia kontraktu znika z HUD po wczytaniu
+- Ważność: S4 · Zasięg: wczytanie w trakcie zlecenia z premią
+- Opis: reset() daje contractBonus: null (packages/app/src/presenters/contract-cards.ts:29), choć premia w domenie dalej obowiązuje. Sonda: 120 przed zapisem, null po wczytaniu. Źródło: audyt kodu 22.12 (U5, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1956 Okno czekania: Enter na Anuluj czeka godziny
+- Ważność: S4 · Zasięg: obsługa okna z klawiatury
+- Opis: Nasłuch okna woła waitHours przy każdym Enter bez względu na fokus (packages/ui/src/wait/wait-panel.tsx:35). Sonda potwierdza. Źródło: audyt kodu 22.12 (U6, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1957 Ekwipunek: klawisze działają na siatkę pod arkuszem wyrzucenia rzadkiego przedmiotu
+- Ważność: S4 · Zasięg: obsługa ekwipunku z klawiatury
+- Opis: ConfirmSheet nie bierze fokusu (packages/ui/src/inventory/actions.tsx:135), więc Enter zakłada broń pod arkuszem. Sonda potwierdza. Pokrewne G-1834 i G-1835. Źródło: audyt kodu 22.12 (U7, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1958 Podgląd leczenia pomija perk Polowy medyk
+- Ważność: S4 · Zasięg: gracz z perkiem
+- Opis: healPreview (packages/ui/src/inventory/health-bar.tsx:7) liczy bez healScale: podgląd +30, leczy 45. Sonda potwierdza. Źródło: audyt kodu 22.12 (U8, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1959 Przytrzymane E zamyka świeży sklep i kiosk albo bierze cały łup
+- Ważność: S4 · Zasięg: E trzymane ponad pół sekundy
+- Opis: Trzy nasłuchy nie sprawdzają e.repeat (packages/ui/src/metro/use-metro-kiosk.ts:48, shop/shop-panel.tsx:46, loot/loot-panel.tsx:23). Sonda potwierdza. Pokrewne G-1885. Źródło: audyt kodu 22.12 (U9, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1960 Ponowny import tego samego pliku zapisu nic nie robi
+- Ważność: S4 · Zasięg: powtórzony import po błędzie
+- Opis: onChange nie zeruje wartości pola (packages/ui/src/menus/save-slots.tsx:70), więc przeglądarka nie wysyła zdarzenia dla tej samej ścieżki. Ślad w kodzie, bez próby w przeglądarce. Źródło: audyt kodu 22.12 (U10, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1961 Pusta strona, gdy nie dojdzie główny moduł gry
+- Ważność: S4 · Zasięg: zerwana sieć albo stara strona po wdrożeniu
+- Opis: import głównego modułu w packages/app/src/boot.ts:37 nie obsługuje odrzucenia, brak ekranu ponowienia. Prawdopodobne, niesprawdzone w przeglądarce. Źródło: audyt kodu 22.12 (U11, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1962 Liczby po polsku z kropką zamiast przecinka
+- Ważność: S4 · Zasięg: minimapa, unik, wszczep, Breach, ceny
+- Opis: toFixed bez języka w minimap.tsx:180, body-hud.tsx:48, ability-widget.tsx:24, breach-panel.tsx:74; ceny bez formatNumber w app/src/presenters/trade.ts:32 i loot-view.ts:32. Portfel to G-1884. Źródło: audyt kodu 22.12 (U12, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

@@ -281,7 +281,7 @@ export class BabylonRenderer implements RenderPort {
     });
     // Her car, chased by the camera, keeps its close-up (`streetVehicles`: the camera's target at the wheel).
     // Their headlights (ADR-0134): the dark of a roof over a car, one point light of the slots, the fog they fade into.
-    this.vehicles = streetVehicles({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), roofOver: (x, y, z) => this.roofOver(x, y, z), light: (key, l) => (l ? this.materials.addLight(key, l) : this.materials.removeLight(key)), fog: () => this.materials.currentRig.fogDensity }, this);
+    this.vehicles = streetVehicles({ scene, kit: () => this.cityKit.kit, glow: stage.glow, eye: () => eye, quality: stage.options.quality ?? "high", closeUps: closeUpsIn(options.vehicleCloseUps), roofOver: (x, y, z) => this.roofOver(x, y, z), light: (key, l) => (l ? this.materials.addLight(key, l) : this.materials.removeLight(key)), fog: () => this.materials.currentRig.fogDensity, rig: () => this.materials.currentRig }, this);
     this.drones = new DroneViews({
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,
