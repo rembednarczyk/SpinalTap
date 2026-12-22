@@ -6,6 +6,7 @@ import {
   W3_ARMOURY_LOOT,
   W3_STATIONS,
   type W3StationId,
+  armorFor,
   blastDamageAt,
   chargesLeft,
   contractChargesKey,
@@ -13,6 +14,7 @@ import {
   contractStationKey,
   gameDayOf,
   loudTessenDelta,
+  mitigate,
   sabotagePay,
   stationDownFlag,
   takenFlag,
@@ -31,6 +33,7 @@ import { chestOf, clearShot } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { contractChargeKey } from "../world/sabotage-templates";
 import { disturb } from "../world/street";
+import { defenderOf, landedDamage } from "./combat-system";
 import { raiseAlarm } from "./contract-system";
 import { placeChest } from "./loot-system";
 
@@ -148,15 +151,19 @@ const plant = (ctx: SimContext, contract: Contract, rate: number): void => {
   ctx.streamer.spawnWaiting(ctx.world, ctx.state.domain.flags);
 };
 
+/** What of the blast's `raw` damage lands on `e`: on her past her armour and the difficulty's share, as of a shot (G-1967); on anyone else all of it. */
+const landedBlast = (ctx: SimContext, e: Entity, raw: number): number =>
+  e.player ? landedDamage(ctx, e, Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), "torso")))) : raw;
+
 /** One charge's blast: whoever has a body in clear line within the radius is hurt, the more the nearer. */
 const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Entity | undefined): void => {
   const from = { ...at, y: at.y + 0.3 };
   for (const e of inCreationOrder(ctx.world.with("health", "body"))) {
     const chest = chestOf(e);
-    const amount = blastDamageAt(Math.hypot(chest.x - from.x, chest.y - from.y, chest.z - from.z));
-    if (amount <= 0 || e.health.current <= 0 || !clearShot(ctx.world, from, chest)) continue;
+    const raw = blastDamageAt(Math.hypot(chest.x - from.x, chest.y - from.y, chest.z - from.z));
+    if (raw <= 0 || e.health.current <= 0 || !clearShot(ctx.world, from, chest)) continue;
     dealDamage(ctx, e, {
-      amount,
+      amount: landedBlast(ctx, e, raw),
       critical: false,
       by: by?.id ?? e.id,
       cause: "blast",

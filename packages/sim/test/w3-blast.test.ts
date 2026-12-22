@@ -1,7 +1,7 @@
-import { type DomainState, type Vec3, contractTag } from "@seki/core";
+import { DIFFICULTY_PRESETS, type DifficultyPresetId, type DomainState, type Vec3, contractTag } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Entity, Simulation, W3_CORE_BLIND_SPOT, W3_STATION_SPOTS, w3 } from "../src";
-import { gangerAt } from "./corpse-scenes";
+import { gangerAt, plac } from "./corpse-scenes";
 import { run, teleportPlayer } from "./helpers";
 import { crimes, record } from "./strike-helpers";
 
@@ -15,9 +15,9 @@ const byS2 = (m: number): Vec3 => w3(W3_STATION_SPOTS.S2.x, 0, W3_STATION_SPOTS.
 /** Out of the hall in the east yard, before Tessen's eyes. */
 const YARD = w3(2585, 0, 415);
 
-type Blast = { sim: Simulation; blow: () => void };
+type Blast = { sim: Simulation; blow: (steps?: number) => void };
 
-/** The loud way with one charge on S2, the job's guards away; `blow` lights it off, a second passes. She stands at `at`. */
+/** The loud way with one charge on S2, the job's guards away; `blow` lights it off, `steps` pass. She stands at `at`. */
 const charged = (at: Vec3, patch: (d: DomainState) => DomainState = (d) => d): Blast => {
   const sim = Simulation.create({ seed: 3 });
   teleportPlayer(sim, W3_CORE_BLIND_SPOT, 0);
@@ -30,11 +30,11 @@ const charged = (at: Vec3, patch: (d: DomainState) => DomainState = (d) => d): B
   sim.step();
   return {
     sim,
-    blow: () => {
+    blow: (steps = 60) => {
       const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
       const d = patch(holder.domain);
       holder.domain = { ...d, contracts: { ...d.contracts, active: { ...c, route: "loud", charges: ["S2"], fuseTick: sim.tick } } };
-      run(sim, 60);
+      run(sim, steps);
     },
   };
 };
@@ -74,5 +74,63 @@ describe("her charge is a crime as her shot is (G-1966)", () => {
     blow();
     expect(killed.map((k) => [k.entityId, k.killerId])).toContainEqual([g.id, sim.player()!.id]);
     expect(seen.filter((c) => c.victim === g.id)).toEqual([]);
+  });
+});
+
+/** What a ballistic vest in full repair takes off a hit on the torso. */
+const VEST = 5;
+/** What her implants take off it with nothing on. */
+const OWN = 2;
+
+/** Nothing on her torso, or the vest `def` in full repair. */
+const wearing = (d: DomainState, vest: boolean): DomainState => ({
+  ...d,
+  inventory: { ...d.inventory, items: [...d.inventory.items, { uid: "i9", def: "ballistic_vest", rarity: "common", condition: 100 }], nextUid: d.inventory.nextUid + 1 },
+  equipment: { ...d.equipment, torso: vest ? "i9" : null },
+});
+
+describe("her charge on herself (G-1967)", () => {
+  const LEVELS: readonly DifficultyPresetId[] = ["story", "normal", "hard"];
+
+  it("past her armour, and by the difficulty's share, as a shot; a guard beside her takes all of it", () => {
+    const hurt = (level: DifficultyPresetId, vest: boolean) => {
+      const { sim, blow } = charged(byS2(3), (d) => ({ ...wearing(d, vest), difficulty: DIFFICULTY_PRESETS[level] }));
+      const g = gangerAt(sim, 4104, byS2(3), 500, "tessen_guard");
+      const dealt = record(sim, "DamageDealt");
+      // The step of the blast alone: the guard shoots her after it.
+      blow(1);
+      const of = (id: number) => dealt.filter((h) => h.targetId === id).map((h) => h.amount);
+      const [hers, his] = [of(sim.player()!.id), of(g.id)];
+      expect([hers.length, his.length]).toEqual([1, 1]);
+      return { hers: hers[0]!, his: his[0]! };
+    };
+    const raw = hurt("normal", false).his;
+    expect(raw).toBeGreaterThan(20);
+    for (const level of LEVELS) {
+      const share = DIFFICULTY_PRESETS[level].damageTaken;
+      const [bare, clad] = [hurt(level, false), hurt(level, true)];
+      expect(bare, level).toEqual({ hers: Math.round((raw - OWN) * share), his: raw });
+      expect(clad, level).toEqual({ hers: Math.round((raw - OWN - VEST) * share), his: raw });
+    }
+  });
+
+  it("a fall costs her the same at every level and in the vest", () => {
+    const falls = LEVELS.flatMap((level) =>
+      [false, true].map((vest) => {
+        const sim = plac();
+        const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
+        holder.domain = { ...wearing(holder.domain, vest), difficulty: DIFFICULTY_PRESETS[level] };
+        sim.step();
+        const p = sim.player()!;
+        p.position = { ...p.position, y: p.position.y + 8 };
+        p.prevPosition = { ...p.position };
+        const dealt = record(sim, "DamageDealt");
+        run(sim, 180);
+        expect(dealt).toHaveLength(1);
+        return dealt[0]!.amount;
+      }),
+    );
+    expect(falls[0]).toBeGreaterThan(0);
+    expect(new Set(falls).size).toBe(1);
   });
 });
