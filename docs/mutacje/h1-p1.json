@@ -1,0 +1,24 @@
+{
+  "opis": "H1 P1: nowa gra i wczytanie nie zostawiają resztek (G-1987, G-1988, G-1991, G-1992)",
+  "testy": [
+    "packages/app/test/replace-failed-session.test.ts",
+    "packages/app/test/new-game-panels-session.test.ts",
+    "packages/app/test/loading-screen.test.ts",
+    "packages/narrative/test/narrative-runtime.test.ts",
+    "packages/ui/test/loading-screen.test.tsx"
+  ],
+  "mutacje": [
+    { "nazwa": "G-1987: panele poza podmianą", "plik": "packages/app/src/panels.ts", "tekst": "    this.close(\"closesOnLoad\");", "zamiana": "    void this;" },
+    { "nazwa": "G-1987: rejestr zamyka jak zmiana ekranu", "plik": "packages/app/src/panels.ts", "tekst": "    this.close(\"closesOnLoad\");", "zamiana": "    this.close(\"closesOnScreenChange\");" },
+    { "nazwa": "G-1987: włamanie zostaje", "plik": "packages/app/src/panels.ts", "tekst": "close: () => controllers().hack.closeSilently()", "zamiana": "close: () => {}" },
+    { "nazwa": "G-1992: panele przed budową symulacji", "plik": "packages/app/src/session-flow.ts", "tekst": "    const next = Simulation.fromSnapshot(", "zamiana": "    this.deps.screen.closePanels();\n    const next = Simulation.fromSnapshot(" },
+    { "nazwa": "G-1991: ink po podmianie", "plik": "packages/app/src/session-flow.ts", "tekst": "    if (snapshot.narrative) narrative.loadState(snapshot.narrative);\n    else narrative.resetState();\n    this.replaceSimulation(next);", "zamiana": "    this.replaceSimulation(next);\n    if (snapshot.narrative) narrative.loadState(snapshot.narrative);\n    else narrative.resetState();" },
+    { "nazwa": "G-1991: stan ucięty zostaje w połowie", "plik": "packages/narrative/src/narrative-runtime.ts", "tekst": "      this.story.state.LoadJson(before);\n", "zamiana": "" },
+    { "nazwa": "G-1991: nieudany stan kasuje punkt powrotu rozmowy", "plik": "packages/narrative/src/narrative-runtime.ts", "tekst": "      this.story.state.LoadJson(before);\n", "zamiana": "      this.story.state.LoadJson(before);\n      this.checkpoint = null;\n" },
+    { "nazwa": "G-1988: przyciski tylko przy kaflach", "plik": "packages/ui/src/menus/loading-screen.tsx", "tekst": "{failed && !(updated && failed.length > 0) && (", "zamiana": "{failed && failed.length > 0 && !updated && (" },
+    { "nazwa": "G-1988: nowa mapa chowa przyciski zawsze", "plik": "packages/ui/src/menus/loading-screen.tsx", "tekst": "{failed && !(updated && failed.length > 0) && (", "zamiana": "{failed && !updated && (" },
+    { "nazwa": "G-1988: nowa mapa nie chowa przycisków kafli", "plik": "packages/ui/src/menus/loading-screen.tsx", "tekst": "{failed && !(updated && failed.length > 0) && (", "zamiana": "{failed && (" },
+    { "nazwa": "G-1988: bez ponowienia po błędzie", "plik": "packages/app/src/controllers/loading-controller.ts", "tekst": "      this.again = attempt;", "zamiana": "      this.again = named.length > 0 ? attempt : null;" },
+    { "nazwa": "G-1988: wyjątek z prepare przechodzi", "plik": "packages/app/src/controllers/loading-controller.ts", "tekst": "      prepared = Promise.reject(e);", "zamiana": "      throw e;" }
+  ]
+}

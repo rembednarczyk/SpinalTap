@@ -5,11 +5,15 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (2):
+Glitche w naprawie i w PR (5):
+- G-493 · S2 · w PR #2027 · packages/engine (renderer: toon-shader) · Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-2005 · S2 · w PR #2027 · packages/engine (renderer: spring-bones) · Dzieci mają sprężyny ciała z plików dorosłych
+- G-2006 · S3 · w PR #2027 · packages/engine (renderer: model-librar… · Kaito rysuje się bez zapisu głębi
 
-Glitche S1–S2 zgłoszone i potwierdzone (0):
+Glitche S1–S2 zgłoszone i potwierdzone (1):
+- G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -98,7 +102,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (911: ID · ważność · status · pakiet · tytuł)
+## Glitche (909: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -260,7 +264,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-487 · S4 · zgłoszone · packages/sim, packages/persistence · Ciało bez klucza zmienia wygląd po wczytaniu gry
 - G-491 · S4 · częściowo · packages/engine (renderer) · Auto na rampie P−1 pojawia się i znika na szczycie rampy
 - G-492 · S4 · zgłoszone · packages/sim · Auta w ruchu nie mają bryły w symulacji
-- G-493 · S4 · zgłoszone · packages/engine (renderer: toon-shader) · Magentowa klamra paska na `kaito.vrm`
+- G-493 · S2 · w PR #2027 · packages/engine (renderer: toon-shader) · Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
 - G-496 · S4 · zgłoszone · packages/sim (AI, ruch) · Posiłki w dokach mogą stać w bryłach
 - G-498 · S4 · częściowo · tools/glitch-scan, packages/engine (ren… · Kontrola `underground-level-exit` liczy krawędzie grafu zamiast wyjść
 - G-499 · S4 · zgłoszone · packages/persistence · Migracja do v36 wskrzesza Sachiko z zapisu, w którym była martwa albo ranna
@@ -564,8 +568,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1290 · S4 · odłożone · sim (packages/sim/src/world/vehicle/rig… · Kilka obrotów na koła z rzędu na grzbiecie wzdłuż auta i przy ścianie
 - G-1292 · S4 · zgłoszone · sim (packages/sim/src/world/contract-pl… · targetPresence w planie kontraktu gubi warunek any
 - G-1293 · S4 · zgłoszone · sim (packages/sim/test) · stream-catalog-lazy nie przełącza obecności z warunkiem any
-- G-1294 · S3 · zgłoszone · packages/sim · police-crew: goalOf zmienia pasażerowi drzwi, więc wsiadający przechodzi na dru…
-- G-1295 · S3 · zgłoszone · packages/sim · police: restoreUnit po wczytaniu zapisu ustawia drzwi radiowozu inaczej niż w g…
 - G-1296 · S4 · zgłoszone · packages/engine · Radiowóz: drzwi pasażera bez panelu wewnętrznego
 - G-1298 · S4 · zgłoszone · packages/sim · Kroki: armourLoad zależy od stanu przedmiotu, więc tempo i masa kroku zmieniają…
 - G-1300 · S4 · zgłoszone · packages/sim · Śmierć E2: brak testu uśpionych zwłok ze starego zapisu liczonych do puli; kome…
@@ -639,7 +641,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1388 · S3 · zgłoszone · Rendering / NPR (engine/src/renderer) · Osłona: zniknięcie cover przy amount 1 skacze 0,5 m
 - G-1389 · S4 · zgłoszone · Rendering / NPR (engine/src/renderer) · Podgląd ?cover: skok yaw o ok. 12° przy zawinięciu pętli
 - G-1390 · S3 · zgłoszone · AI / NPC (sim/src/systems) · Załoga radiowozu nie widzi graczki w szeregu aut przy krawężniku
-- G-1391 · S3 · zgłoszone · AI / NPC (sim/src/systems) · Radiowóz z martwą załogą po remount liczy się jako obsadzony i widzi graczkę
 - G-1392 · S4 · zgłoszone · Simulation / ECS (sim) · Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
 - G-1393 · S4 · zgłoszone · Core Domain (core) · Nieaktualny komentarz przy POLICE_CREW_HEAT
 - G-1394 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Patrol widzi graczkę, ale bez drogi po grafie pasów nie dołącza do pościgu
@@ -904,14 +905,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1865 · S4 · zgłoszone · e2e (QA), Infra · E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy pod…
 - G-1866 · S3 · zgłoszone · packages/engine (vehicles), tools/city_… · Spód Datsuna i radiowozu ma dziury: promienie z dołu przechodzą na wylot
 - G-1867 · S4 · zgłoszone · tools · Porsche: odłamek ciemnej listwy na oparciu fotela widoczny przez szybę z boku
-- G-1868 · S3 · zgłoszone · sim · Radiowóz obławy z jednym policjantem: strzelec z okna strzela, choć w aucie jes…
 - G-1869 · S3 · zgłoszone · sim · Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
 - G-1871 · S3 · zgłoszone · tools · test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/…
 - G-1872 · S3 · zgłoszone · tools · file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział test…
-- G-1878 · S3 · zgłoszone · persistence · Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
 - G-1879 · S3 · zgłoszone · engine (audio) · iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
 - G-1880 · S4 · zgłoszone · sim · Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
-- G-1881 · S4 · zgłoszone · app · Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
 - G-1882 · S4 · zgłoszone · app · Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
 - G-1884 · S4 · zgłoszone · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - G-1885 · S4 · zgłoszone · app · Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
@@ -919,10 +917,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
 - G-1888 · S3 · zgłoszone · tools · test:related nie wybiera testów, które składają nazwę pliku w czasie działania…
 - G-1891 · S3 · zgłoszone · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
-- G-1892 · S4 · zgłoszone · sim · Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
-- G-1893 · S4 · zgłoszone · sim · Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
 - G-1894 · S4 · zgłoszone · sim · Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalni…
-- G-1896 · S4 · zgłoszone · sim · Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
 - G-1897 · S4 · zgłoszone · sim · Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
 - G-1899 · S4 · zgłoszone · engine · Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
 - G-1900 · S4 · zgłoszone · engine · Deszcz wznowiony w ok. 0,8 s po zatrzymaniu nie rusza
@@ -992,12 +987,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1984 · S4 · potwierdzone · ui · Enter w oknie czekania zamyka też kartę rozliczenia kontraktu pod nim
 - G-1985 · S4 · potwierdzone · app, engine (audio) · Szum repulsorów aut gra dalej, gdy zegar gry stoi
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
-- G-1987 · S3 · zgłoszone · app · Nowa gra po śmierci zaczyna się z otwartym telefonem albo włamaniem z poprzedni…
-- G-1988 · S3 · zgłoszone · app, ui · Ekran ładowania bez żadnego przycisku, gdy wczytanie padnie z innego powodu niż…
 - G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - G-1990 · S4 · zgłoszone · app · Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej…
-- G-1991 · S4 · zgłoszone · app · Uszkodzony stan ink w zapisie: symulacja już podmieniona, narracja stara, komun…
-- G-1992 · S4 · zgłoszone · app · Wyjątek w Simulation.fromSnapshot zamyka panele starej gry, która zostaje na ek…
 - G-1993 · S4 · zgłoszone · app · Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzycza…
 - G-1994 · S4 · zgłoszone · app · Komunikat „Autozapis” ze starej gry pojawia się w nowej
 - G-1995 · S4 · zgłoszone · app · Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skaner…
@@ -1010,6 +1001,17 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2002 · S3 · potwierdzone · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2003 · S3 · zgłoszone · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
+- G-2005 · S2 · w PR #2027 · packages/engine (renderer: spring-bones) · Dzieci mają sprężyny ciała z plików dorosłych
+- G-2006 · S3 · w PR #2027 · packages/engine (renderer: model-librar… · Kaito rysuje się bez zapisu głębi
+- G-2007 · S4 · zgłoszone · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
+- G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
+- G-2009 · S4 · zgłoszone · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
+- G-2010 · S4 · zgłoszone · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
+- G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+- G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
+- G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
+- G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
+- G-2015 · S3 · potwierdzone · engine · Włosy przechodzą przez hełm
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

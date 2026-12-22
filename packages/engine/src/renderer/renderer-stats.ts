@@ -1,6 +1,7 @@
 import type { ActivityId, EntityId } from "@seki/core";
 import type { DistrictId } from "@seki/sim";
 import type { CharacterActivities } from "./character-activities";
+import type { Dressed } from "./character-models";
 import type { CharacterViews } from "./character-views";
 import type { CityKitLoader } from "./city-kit-loader";
 import type { CrowdViews } from "./crowd-views";
@@ -50,6 +51,12 @@ export class RendererStats {
   /** Character models still loading. */
   get modelsLoading(): number {
     return this.deps.characters.modelCounts.loading;
+  }
+
+  /** The imported model a character wears, for the character sheets (`character-inspect.ts`, ADR-0132); null without one. */
+  wornBy(id: EntityId): Dressed | null {
+    const rig = this.deps.characters.rigOf(id);
+    return (rig && this.deps.characters.models.of(rig)) ?? null;
   }
 
   /** Activity a character plays now. */

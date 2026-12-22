@@ -113,6 +113,8 @@ Każdy wiersz to osobny PR po scaleniu `fix/g1951-okna-hud`. Koszt: S do ok. 150
 - P2: pól `CameraRig` nie może przybyć (baza 40 w PR #2013). `currentDistance = Infinity` skacze do celu samo (camera-rig.ts:367), a `blend` potrzebuje wartości „nieustalony”, bo cel zależy od trybu i fotela (338-340). `horizontalFov` i `cameraMotion` (90-92) zostają: aplikacja wysyła je tylko przy zmianie ustawień (app/main.tsx:194-205).
 - P4: w autozapisie po podmianie milknie tylko `saved()` i ponowna prośba o zapis (autosave-controller.ts:140, 144). `failed()` i `inFlight = false` zostają bezwarunkowe, bo porażka ma podać powód (app/presenters/autosave.ts:7-10). Tak samo `busy: false` w `loadAsync`.
 
+Z weryfikacji K1 i K2 (22.12, PR #2021), do P1: część `hack` ma w tabeli `reset`, który nie zamyka włamania, więc naprawa G-1987 obejmuje też część `breach`, a nie tylko wpisy z `panel`. Powód przy `radio` pomija, że do nowej gry przechodzi także kolejność wstawek (`turn` w `createKnotPool`, `phone.ts:189`): dopisać przy najbliższej zmianie tabeli.
+
 **H1 jest skończone po K1 do K4 i P1 do P4.**
 
 **C. Osobne zlecenia, żadne nie blokuje H1.** Nowe wpisy trafiają do rejestru.

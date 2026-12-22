@@ -8,7 +8,7 @@ import { splitByHash } from "../src/split.ts";
 
 /**
  * The sequencer of the unit shards (ADR-0109) on a fake Vitest: what `--shard=i/n` hands it and
- * what it reads (root, shard, logger). No Vitest run: the pool calls `shard()`, and `sort()` is Vitest's.
+ * what it reads (root, shard, logger). No Vitest run: the pool calls `shard()`, then `sort()`.
  */
 
 const ROOT = "/repo";
@@ -28,6 +28,13 @@ afterEach(() => {
 
 const ctx = (index: number, count: number): Vitest =>
   ({ config: { root: ROOT, shard: { index, count } }, logger: { log: (line: string) => logged.push(line) } }) as unknown as Vitest;
+
+/** What Vitest's `sort()` reads on top: its cache, here with a time of each file, the later the longer. */
+const sorting = (): Vitest =>
+  ({
+    ...ctx(1, 1),
+    cache: { getTestSpecificationResult: (s: TestSpecification) => ({ failed: false, duration: PATHS.findIndex((p) => s.moduleId.endsWith(p)) + 1 }) },
+  }) as unknown as Vitest;
 
 const spec = (path: string, project = path.includes("/ui/") ? "isolated" : "shared"): TestSpecification =>
   ({ moduleId: `${ROOT}/${path}`, project: { name: project, config: { sequence: { groupOrder: 0 }, isolate: project === "isolated" } } }) as unknown as TestSpecification;
@@ -100,15 +107,32 @@ describe("TimeSequencer", () => {
     }
   });
 
+  it("starts the shard's longest file first of its project, the others in Vitest's order", async () => {
+    process.env.TEST_TIME_SPLIT = timesFile(TIMES);
+    const specs = [...PATHS, "packages/sim/test/new-a.test.ts"].map((p) => spec(p));
+    const vitest = paths(await new BaseSequencer(sorting()).sort([...specs]));
+    const mine = paths(await new TimeSequencer(sorting()).sort([...specs]));
+    const longest = PATHS[3]!;
+    const shared = (ps: readonly string[]): string[] => ps.filter((p) => !p.includes("/ui/"));
+    expect(shared(vitest)[0]).not.toBe(longest);
+    expect(shared(mine)[0]).toBe(longest);
+    expect(mine.filter((p) => p !== longest)).toEqual(vitest.filter((p) => p !== longest));
+    // The projects keep their blocks: the longest does not run among another project's files.
+    const blocks = (ps: readonly string[]): number => ps.filter((p, i) => i > 0 && p.includes("/ui/") !== ps[i - 1]!.includes("/ui/")).length;
+    expect(blocks(mine)).toBe(blocks(vitest));
+  });
+
+  it("without times sorts as Vitest does", async () => {
+    process.env.TEST_TIME_SPLIT = "off";
+    const specs = PATHS.map((p) => spec(p));
+    expect(paths(await new TimeSequencer(sorting()).sort([...specs]))).toEqual(paths(await new BaseSequencer(sorting()).sort([...specs])));
+  });
+
   it("the measurement's hash split is Vitest's own", async () => {
     const shardOf = splitByHash(PATHS, 3);
     for (const i of [1, 2, 3]) {
       const vitest = await new BaseSequencer(ctx(i, 3)).shard(PATHS.map((p) => spec(p)));
       expect(paths(vitest).sort()).toEqual(PATHS.filter((_, k) => shardOf[k] === i - 1).sort());
     }
-  });
-
-  it("leaves the order inside a shard to Vitest (longest first started the heavy files together, ADR-0109)", () => {
-    expect(TimeSequencer.prototype.sort).toBe(BaseSequencer.prototype.sort);
   });
 });

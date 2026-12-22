@@ -32,3 +32,4 @@ packages:
   - "tools/adr"
   - "tools/kod"
   - "tools/narzedzia"
+  - "tools/character-preview"

@@ -6,7 +6,7 @@ import { type ModelChoice, donorFiles, isBackgroundLook, manifestFiles, modelPoo
 import { type Donors, type WornVariant, dressVariant, lends } from "./model-dress";
 import type { CharacterModelManifest, CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
 import { type ModelFilesNow, ModelMemory } from "./model-memory";
-import { HumanoidRetarget } from "./model-rig";
+import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, variantOf } from "./model-variant";
 import { SpringBones, humanoidColliders } from "./spring-bones";
 
@@ -297,7 +297,7 @@ export class CharacterModels {
     model.root.setEnabled(true);
     const retarget = HumanoidRetarget.create(rig, model.root, model.prefix);
     if (!retarget) {
-      console.warn(`[models] ${at.poolKey}: no humanoid bones found, keeping the procedural ${at.who}`);
+      console.warn(`[models] ${at.poolKey}: ${skeletonProblem(model.root, model.prefix)}; keeping the procedural ${at.who}`);
       this.giveBack(at.wearing);
       model.dispose();
       return;

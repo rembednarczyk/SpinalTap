@@ -185,7 +185,7 @@ export class Simulation {
     // Her cars (ADR-0097, v52): she back at the wheel of the one she drove.
     restoreCars(sim.world, sim.session, sim.player() ?? null, snapshot.cars);
     // Tessen's calls and its units on them (ADR-0116 stage 5b, v59), their cars and crews with them.
-    restorePolice(sim.world, sim.session.police, snapshot.police);
+    restorePolice(sim.world, sim.session.police, snapshot.police, snapshot.domain.flags);
     // Tessen's scout drones over her (ADR-0116 stage 7c), from the domain's flags: an upload into one goes on.
     restoreScoutDrones(sim.world, () => sim.streamer.takeId(), snapshot.domain.flags, sim.player()?.position ?? null, snapshot.tick, SIM_DT);
     // Saved in the step across the top of a ladder (ADR-0021): onto the rungs or the roof.

@@ -84,6 +84,7 @@ describe("determinism of cars with physics on the road (G-1826)", () => {
     expect.soft(a.upAtEnd).toBe(false);
     const b = pitRun();
     expect(b.hash).toBe(a.hash);
-    expect(a.hash).toMatchInlineSnapshot(`"6aed1fa6"`);
+    // G-1391: a unit keeps who sits in its car (`seats`), the one field that moves it: without it the run hashes to 6aed1fa6, the golden of before.
+    expect(a.hash).toMatchInlineSnapshot(`"82bcf976"`);
   });
 });
