@@ -22,7 +22,7 @@ Strona narzędzia (`src/page`) uruchamia prawdziwy `BabylonRenderer` (cieniowani
 | `porownanie` | dziś i nowy pod tymi samymi kamerami (`--dzis`) |
 | `ciala` | 2–8 ciał w jednej skali, 300 px na metr, z przodu, z boku i z tyłu (`--ciala`) |
 
-Kamery, pozy, faza klipu i ziarno losowania są stałe, więc dwa świeże procesy dają te same piksele; sprawdza to `--powtorka` (różny obraz zostaje jako `<arkusz>-powtorka.png`).
+Kamery, pozy, faza klipu i ziarno losowania są stałe, więc dwa świeże procesy dają te same piksele; sprawdza to `--powtorka` (różny obraz zostaje jako `<arkusz>-powtorka.png`). Fazę stania i wybór gestu silnik bierze z numeru postaci, więc numer jest miejscem w kadrze, a nie rolą: ten sam plik jako `badany`, `dzis` i `cialo-1` stoi tak samo i ma ten sam raport.
 
 ## Raport liczbowy (`raport.json`, `src/measure`)
 

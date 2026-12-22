@@ -47,6 +47,10 @@ renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog
 renderer.loading.stepped = true;
 renderer.spawn(FLOOR, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
 
+/**
+ * The entities of the cell. An id is the place in the cell, never the role: the phase of standing and the choice of
+ * the gestures follow it, so a file alone in a cell stands the same as today's file, and gets the same report.
+ */
 const ids = new Map<Actor, number>();
 const nap = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
@@ -86,10 +90,11 @@ const holdFaces = (cell: Pick<Cell, "face" | "who"> | null): void => {
 const place = async (who: Cell["who"]): Promise<void> => {
   random = SEED;
   holdFaces(null);
-  for (const [actor, id] of ids) {
-    renderer.despawn(id, "unloaded");
-    const stance = who[actor];
-    if (stance) spawn(actor, stance);
+  for (const id of ids.values()) renderer.despawn(id, "unloaded");
+  ids.clear();
+  for (const [actor, stance] of Object.entries(who) as [Actor, Stance][]) {
+    ids.set(actor, ids.size + 1);
+    spawn(actor, stance);
   }
   await patiently("modele", () => renderer.stats.modelsLoading === 0);
 };
@@ -188,6 +193,7 @@ const preview = {
     const poses = [];
     for (const { name, standing, stance, steps } of REPORT_POSES) {
       await place({ [who]: stance });
+      holdFaces({ who: { [who]: stance } }); // no blink: it falls on a moment of its own
       walk(steps);
       poses.push({ name, standing, shape: figureShape(wornBy(who)!, "posed") });
     }

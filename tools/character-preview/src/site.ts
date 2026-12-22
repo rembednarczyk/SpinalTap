@@ -44,7 +44,9 @@ export const builtPage = async (): Promise<string> => {
   });
   if (existsSync(out)) rmSync(making, { recursive: true, force: true });
   else renameSync(making, out);
-  const old = readdirSync(CACHE).map((d) => join(CACHE, d)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  // Another run may clear the same folders at the same moment, so one may be gone.
+  const age = (d: string): number => statSync(d, { throwIfNoEntry: false })?.mtimeMs ?? 0;
+  const old = readdirSync(CACHE).map((d) => join(CACHE, d)).sort((a, b) => age(b) - age(a));
   for (const d of old.slice(KEEP)) rmSync(d, { recursive: true, force: true });
   return out;
 };

@@ -179,7 +179,7 @@ Użycie: pnpm podglad:postac <plik.vrm|.glb | klucz obsady, np. mori> --out <kat
 Wejście: arkusze szybki, obrot, pozy, miny, rozmowa, odleglosci, szereg, porownanie, ciala (domyślnie szybki); porownanie wymaga --dzis, ciala wymaga --ciala (2–8 plików).
 Wyjście: <katalog>/<arkusz>.png, raport.json (wzrost i obwody w cm, przenikanie w pozach, normalne, stopy) i skrót na ekranie;
   --powtorka rysuje drugi raz w świeżej przeglądarce i liczy różne piksele.
-Kody: 0 w porządku, 1 raport ma wady albo powtórka różni się, 2 zły argument, 3 silnik odrzucił plik.
+Kody: 0 w porządku, 1 raport ma wady albo powtórka różni się, 2 zły argument albo bieg przerwany, 3 silnik odrzucił plik.
 ```
 
 ## pnpm ocena:slepa

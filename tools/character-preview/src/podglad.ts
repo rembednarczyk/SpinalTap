@@ -1,5 +1,5 @@
 /** `pnpm podglad:postac` (ADR-0132 E2b): a character file in the game's renderer, on the fixed sheets, with its numbers. */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { type Args, HELP, parseArgs } from "./args.ts";
 import { decodeRgb, differentPixels } from "./image.ts";
@@ -76,6 +76,8 @@ const main = async (argv: readonly string[]): Promise<number> => {
   }
   const built = (performance.now() - from) / 1000;
   mkdirSync(args.out, { recursive: true });
+  // A run that breaks must not leave the report of the one before it.
+  rmSync(join(args.out, "raport.json"), { force: true });
   let bad = false;
   for (const [i, job] of jobs.entries()) {
     const start = performance.now();
@@ -98,4 +100,10 @@ const main = async (argv: readonly string[]): Promise<number> => {
   return bad ? 1 : 0;
 };
 
-process.exitCode = await main(process.argv.slice(2));
+try {
+  process.exitCode = await main(process.argv.slice(2));
+} catch (e) {
+  // Not 1, which says that the figure has faults.
+  console.error(`podglad:postac: przerwany: ${(e as Error).message}`);
+  process.exitCode = 2;
+}
