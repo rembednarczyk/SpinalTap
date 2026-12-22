@@ -1,5 +1,7 @@
 # ADR-0046: Strategia testów e2e: mniej przeglądarki, więcej testów bez renderera
 
+Status: Przyjęty, reguła stała. Zostaje dług limitów czasu („Dane do budowy (22.12)”).
+
 ## Kontekst
 Po falach 2 i 3 oraz przy przenosinach do Lublina e2e blokowały pracę i niewiele dawały. Dane z logów zadań w tle tej sesji (227 przebiegów Playwright i vitest, 338 plików wyjścia):
 
@@ -79,15 +81,11 @@ Po falach 2 i 3 oraz przy przenosinach do Lublina e2e blokowały pracę i niewie
 
 ## Dług: limity podniesione przed tym ADR
 Zostają do czasu przeniesienia lub przyspieszenia, potem do usunięcia:
-- (12.11) Punkty o budżecie `reference` niżej mieszczą się w progach docelowych z [ADR-0079](0079-urzadzenie-docelowe-i-apk.md) (+40%). Zostają jako opis przyczyn; przesłanianie dla kamery we wnętrzu dalej w backlogu jako optymalizacja.
-- `test.setTimeout(180_000)` w `smoke` (dwa zimne starty), `touch` i `touch-layout`; `test.setTimeout(150_000)` w `models`.
-- Budżet sceny `reference` w `tools/perf-budgets.json` podniesiony z 184 / 76 do 194 / 81 (G-052, 31.10). Krakowskie sięga do z = −270, a kamera wewnątrz Neon Koi patrzy na południowy zachód: za ścianami w stożku widzenia jest nowy pas (map-ground +2, map-far +1, map-near +1, map-signs +1). Zmierzone 181 / 76 → 191 / 81, pozostałe sceny bez zmian. Do usunięcia, gdy wnętrze zasłoni miasto za ścianami (np. occlusion query albo wyłączanie chunków spoza wnętrza).
-- Aktywne siatki tego samego budżetu `reference` podniesione z 81 do 82 (ADR-0058 etap 7, 2.11): wspólna siatka dronów nad deptakiem jest w stożku widzenia kamery w Neon Koi za ścianami, poza obrazem (migawka bez zmian). Zmierzone 191 / 81 → 193 / 82; wywołania mieszczą się w 194. Do usunięcia razem z punktem wyżej.
-- Budżet `reference` podniesiony z 194 / 82 do 196 / 84, a aktywne siatki `krakowskie-tpp` ze 164 do 165 (G-556, decyzja użytkownika 11.11). Budynki ze środkiem poza mapą wracają przycięte do brzegu. Szkoła Urszulanek (r14476826) stoi w komórce renderu 1:−3, gdzie dotąd nie było budynku, i dokłada jej siatki `map-far` i `map-signs`. XVI LO (w66330436) dokłada `map-far` w komórce 3:−3. Samo przycięcie nie tworzy osobnej siatki. Zmierzone 193 / 82 → 196 / 84 i 375 / 164 → 377 / 165. Do usunięcia, gdy siatki komórek scalą się w większe bloki albo gdy poszerzenie mapy przesunie budżety tych scen.
-- Budżet `reference` podniesiony z 196 / 84 do 199 / 85 (G-522, PR #409, decyzja użytkownika 12.11: wyjątek i przesłanianie osobno). Wypełnienia krawężników dają w chunku `krakowskie-1-0` miejsce na jeszcze jedno zaparkowane auto (dostawczak w (153,7; −147,9), w mieście 91 → 92). Leży w stożku widzenia kamery w Neon Koi, ok. 60 m od jego najbliższej płaszczyzny, a z kadru znika tylko za ścianami. Siatka zaparkowanej floty (`parked`) jest więc rysowana: odcięcie po stożku z G-595 tego nie usuwa. Zmierzone po połączeniu z main (2fac07d) 196 / 84 → 199 / 85, tyle samo co na gałęzi przed połączeniem (193 / 82 → 196 / 83). Pozostałe sceny mieszczą się w swoich budżetach. Do usunięcia razem z dwoma pierwszymi punktami o `reference`, gdy wejdzie przesłanianie dla kamery we wnętrzu (pozycja „Przesłanianie dla kamery we wnętrzu” w [backlogu](../backlog.md)).
+- Podniesione limity testów e2e: tabela w „Dane do budowy (22.12)”.
+- Budżet `reference`: cztery wyjątki z 31.10–12.11 (184 / 76 → 199 / 85; G-052, ADR-0058 etap 7, G-556, G-522) mieszczą się w progach z [ADR-0079](0079-urzadzenie-docelowe-i-apk.md). Wspólna przyczyna: kamera w Neon Koi ma w stożku widzenia miasto za ścianami. Usuwa ją etap D6.
 - (13.11) Czas importu po etapie 2 [ADR-0078](archiwum/0078-operacje-na-wielokatach-clipper2.md) (bufor linii na Clipper2 z `roundJoints`, gałąź G-744) przekracza próg +15%. Decyzja użytkownika 13.11: przyjąć z wpisem tutaj. `pnpm bench:ab origin/main HEAD`, 12 par przeplatanych, pod obciążeniem (load 3,4–24,0, większość par ponad progiem 4), więc liczby są przybliżone: `osm:build` (`generate` całego miasta) +20,2% (4998 → 5695 ms, połowa par +14…+24%); test „sign nearly all of the city's venues” w `tools/osm-import/test/venues.test.ts` (zimna pamięć podręczna miasta) +29,1% (3975 → 4969 ms, połowa par +15…+32%). Limity czasu testów bez zmian. Do usunięcia, gdy etap 3 lub 4 ADR-0078 zastąpi własne cięcia (`cutHoles`, `clipRingToRect`) operacjami Clipper2 albo gdy `roundJoints` przestanie liczyć sumę pokrycia przy każdym złączu; pomiar powtórzyć tym samym poleceniem przy niskim obciążeniu.
 
-- (20.11) Sufit trójkątów sceny `phone-low` w `tools/perf-budgets.json` podniesiony z 1 200 000 do 1 400 000 (decyzja użytkownika 20.11: „podbij limit miasta do 1400000”). Zmierzone na main po #827 1 195 985 (Koziołek w wersji na telefon), z pełnym Koziołkiem 1 204 281; modele bliżej oryginałów (limit 6 tys. trójkątów) i kolejne meble potrzebują zapasu. Wywołania rysowania i aktywne siatki bez zmian (239 / 151). Do usunięcia, gdy LOD mebli z daleka zmieści telefon z powrotem pod 1,2 mln.
+- (20.11) Sufit trójkątów sceny `phone-low` w `tools/perf-budgets.json` podniesiony z 1 200 000 do 1 400 000 (decyzja użytkownika 20.11: „podbij limit miasta do 1400000”), od 17.12 1 470 000 (decyzja użytkownika «Podnieść limity», PR #1771). Zmierzone na main po #827 1 195 985 (Koziołek w wersji na telefon), z pełnym Koziołkiem 1 204 281; modele bliżej oryginałów (limit 6 tys. trójkątów) i kolejne meble potrzebują zapasu. Wywołania rysowania i aktywne siatki bez zmian (239 / 151). Do usunięcia, gdy LOD mebli z daleka zmieści telefon z powrotem pod 1,2 mln.
 
 - Test „sign nearly all…” (`tools`, podpisy miasta) wolniejszy o +15,0% wobec main przez regułę gołej ziemi (ADR-0077 krok 1.1, PR #483; decyzja użytkownika 13.11: przyjąć). Dwie rundy przyspieszeń bez zmiany wyniku (`coverFills` ok. 375 → 290 ms, `convexParts` 90 → 17 ms) zeszły z +19–21% do progu kroku; w CI ok. 9,5 s przy celu 12 s. Reszta kosztu: Clipper (85–90 ms) i rozgrzewka JIT. Do usunięcia, gdy wypełnienia staną się buforowanym artefaktem `osm:build` albo gdy wejdzie zmiana Clippera (odrzucanie rozłącznych pierścieni, zmiana tablic o 1 cm, do decyzji).
 
@@ -95,6 +93,68 @@ Zostają do czasu przeniesienia lub przyspieszenia, potem do usunięcia:
 - **CI:** e2e z ok. 40 min do kilkunastu minut na shard, a po przeniesieniu specs do ok. 10 testów w przeglądarce.
 - **Lokalnie:** zmiana logiki sprawdzana w sekundy w vitest. Przeglądarka tylko przy zmianach rysowania, HUD i wejścia.
 - **Ryzyko:** test sesji z fałszywym rendererem nie złapie błędu łączenia app z engine. Pokrywa go `smoke` i ręczne granie po większych zmianach.
+
+## Dane do budowy (22.12)
+
+### 1. Stan na main (352110a1)
+- ADR zostaje regułą: podział testów, krokowanie, czas klatki jako raport, jedna przeglądarka na maszynę. Etapów budowy nie ma, zostaje dług limitów z tabeli niżej.
+- E2e biegną w pięciu grupach od 17.12 (#1791), po limicie 25 min na zadanie. Obowiązuje skład z `playwright.config.ts`, a opisy grup w punkcie 7 to historia.
+- Czas grup na siedmiu ostatnich zielonych przebiegach main (do 22.12): 9,4–21,5 min, najdłuższa grupa przebiegu 18,3–21,5 min.
+- `smoke` nie podnosi już limitu czasu. Domyślny limit testu to 90 s, asercji 20 s.
+
+### 2. Etapy, które zostały
+
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| D1 | Podniesione limity zapisane w jednym miejscu z powodem i zapadką: liczba i wartości tylko spadają | S | nic | `tools/code-health`, spece `e2e/*` |
+| D2 | `touch-layout`: 8 testów po 180 s, jeden start gry na plik zamiast na test | M | D1 | `e2e/touch-layout.spec.ts`, `helpers.ts` |
+| D3 | `ui-scale`: 3 testy po 300 s, zmiana skali bez ponownego startu | M | D1 | `e2e/ui-scale.spec.ts` |
+| D4 | `tiles-memory` 420 s, `w3-cover` i `own-car-lamps` po 300 s: ślad i skrócenie drogi | M | D1 | trzy spece |
+| D5 | Wyjątki bramki czasu testów jednostkowych: przegląd na 20 zielonych przebiegach main | S | nic | `tools/test-time/src/exceptions.ts` |
+| D6 | Przesłanianie dla kamery we wnętrzu: rysować tylko komórki widoczne przez drzwi i okna | L, najpierw projekt | H6 (ADR-0031) | `engine/src/renderer/mapcity`, `perf-budgets.json` |
+
+**Podniesione limity w `e2e` dziś:**
+
+| Spec | Limit testu | Spec | Limit testu |
+|---|---|---|---|
+| `touch-layout` (8 testów) | 180 s | `tiles-memory` | 420 s |
+| `ui-scale` (3) | 300 s | `w3-cover` | 300 s |
+| `touch` (2) | 180 s | `own-car-lamps` | 300 s |
+| `gpu-queue` (3) | 150 s | `dialogue-fit` | 240 s |
+| `graphics-toggles` (2) | 240 i 180 s | `hud-layout` | 180 s |
+| `wait-window` (2) | 180 s | `models` | 150 s |
+
+Poza długiem są limity liczone z liczby ujęć: `fpp-hands` (120 s i 35 s na ujęcie), `glitch-shots` (60 s i 40 s na miejsce) i `vehicle-shots` (120 s i 240 s na bryłę), oraz `hitch-report` (400 s) uruchamiany ręcznie.
+
+**Wyjątki bramki jednostkowej (11):** `w5-street-life` (Hideo), `route-act-one` (2), `model-donors`, `model-kurosawa`, `model-release`, `vest-plate-model`, `traffic-junction-drive`, `props-build`, `bridge-edges-ai`, `crowd` („a shot sends them running”).
+
+### 3. Wartości
+
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| Limit zadania e2e | 25 min | workflow CI |
+| Zapas | ostrzeżenie, gdy grupa przekracza 22 min | propozycja: jedno powtórzenie testu kosztuje 100–200 s i mieści się w 25 min |
+| Wolny test jednostkowy | nowy do 50%, dotychczasowy do 75% z 20 s | ADR-0083 |
+| `reference` | 279 / 119 | ADR-0079; ostatni pomiar sprzed progów docelowych 199 / 85 |
+| Cel D6 | `reference` najwyżej 184 / 76 | budżet sprzed wyjątków z 31.10 |
+| Cel D2, D3 | limit z powrotem domyślny 90 s, czas pliku krótszy o co najmniej 30% | propozycja bez pomiaru: powtarzany start zajmuje większość testu; autor mierzy start przed zmianą |
+
+### 4. Test przyjęcia
+- **D1:** test zapadki pada, gdy spec podnosi limit bez wpisu albo z większą liczbą niż w bazie.
+- **D2, D3, D4:** te same asercje, dwa przebiegi CI bez powtórzeń, limit usunięty albo niższy w bazie D1.
+- **D5:** wpis znika, gdy test na 20 przebiegach nie przekroczył 50% limitu.
+- **D6:** `reference` do 184 / 76, migawka NPR bez różnic, widok przez okno Koi bez zmian przy trzech położeniach kamery.
+
+### 5. Przypadki brzegowe
+- Wspólny start (D2, D3): test nie może zależeć od poprzedniego; każdy zaczyna od wczytania tego samego zapisu.
+- D6: otwierane drzwi, kamera z trzeciej osoby cofnięta za ścianę i wyjście na ulicę bez dziury w mieście przez choćby jedną klatkę.
+
+### 6. Zapis i złoty hash
+Bez zmian. D5 może skrócić testy symulacji, ale oczekiwane wyniki zostają te same.
+
+### 7. Czego nie wiadomo
+- Ile czasu zjada sam start w `touch-layout` i `ui-scale`: pomiar na początku D2 i D3.
+- Czy D6 daje odczuwalny zysk na telefonie: ADR-0079 E3b. Dopóki `reference` mieści się w progu, D6 czeka.
 
 ## Wynik przeniesienia
 Dziesięć speców logiki i UI przeszło do vitest.

@@ -1,6 +1,6 @@
 # ADR-0099: Wyposażenie wnętrz z katalogu i generatora: kotwice, skupiska, strefy wolne
 
-Status: Przyjęty (22.11, propozycja użytkownika: najpierw zaprojektować wszystkie zaplanowane assety z wykazu kart, potem rozmieścić je na mapie deterministycznym generatorem). Etapy osobnymi PR-ami.
+Status: Przyjęty (22.11, propozycja użytkownika: najpierw zaprojektować wszystkie zaplanowane assety z wykazu kart, potem rozmieścić je na mapie deterministycznym generatorem). Etapy 1–3 w main, 4–6 częściowo: zostają modele części pokoi, połysk (§15) i sześć sklepów z bałaganem ponad normę. Szczegóły w „Dane do budowy (22.12)”.
 
 ## Kontekst
 Do 22.11 wyposażenie wnętrz (ADR-0098) powstawało pokój po pokoju: model w Blenderze, ręcznie liczone współrzędne w pliku `*-detail.ts`, osobny wypiek i osobny PR. Kolejka zasad z 22.11 (`docs/zasady-lokacji.md` §12–§17) dotyka 17 kart i 52 sklepów, a duża część potrzeb powtarza się w wielu miejscach: śmieci, kable, kartony, kubki i papiery, znaki wyjścia, tablice ostrzegawcze, gaśnice, kratki, plamy i kałuże. Do tego rejestr kształtów (`ROOM_DETAIL_SHAPES`) przyjmuje nowe kształty tylko na końcu, więc PR-y kolejnych pokoi stoją jeden na drugim (#918, #920, #921).
@@ -67,20 +67,63 @@ Nowe kształty wchodzą rodzinami (jedna partia na rodzinę), a nie pokojami, wi
   - budżet trójkątów.
 - Skan glitchy dostaje rodzaj `room-prop-blocks-door`.
 
-## Etapy
-1. Katalog potrzeb (`docs/pomieszczenia/katalog.md`) z kart i z kolejki, z rodzinami, kotwicami i liczbą miejsc.
-2. Generator i testy na istniejących kształtach, bez nowych modeli. Najpierw perony metra i biuro Tessen.
-3. Partia modeli 1: wspólny drobiazg i oznakowanie (śmieci, kable, kartony, kubki, papiery, znaki wyjścia, tablice, gaśnice, kratki, plamy i kałuże). Jedna partia, jeden wypiek.
-4. Partia modeli 2: zestawy rodzajów (sklepy według branż, kuchnie, perony, biura, przemysł).
-5. Rozstawienie we wszystkich wnętrzach i przegląd zrzutami każdej karty, przed i po.
-6. Połysk i wilgoć (§15) oraz dźwięk ze źródła (§17) z tych samych kotwic. Stan 22.11: dźwięk ze źródła zrobiony z rejestru kształtów (`sound` w `ROOM_DETAIL_SHAPES`, każde postawienie to emiter; `room-sound-map.ts` i `RoomScape`, wzorzec pokoi z middleware dźwięku przestrzennego: w pełni w swoim pomieszczeniu, ciszej i przez filtr zza ściany). Połysk: próba znacznika w palecie zestawu miejskiego (gałąź feat/polysk-wilgoc) dała efekt prawie niewidoczny, bo odblask toon jest tylko blisko lampy; do zaprojektowania mokre miejsca pod lampami pomieszczeń.
+## Dane do budowy (22.12)
 
-### Przejęte z ADR-0098 (22.12)
+### 1. Stan na main (352110a1)
+- Katalog (#924), generator (#925), partia 1 (#926), część partii 2 (#934), rozstawienie (#927, #928, #930, #931, #932), dźwięk ze źródła (#942, `room-sound-map.ts`).
+- Przejęte z ADR-0098 ([archiwum](archiwum/0098-karty-pomieszczen-blender.md)) są etapy W1, W6 i W7.
+- Osiem zestawów w `packages/core/src/world/room-kits.ts`: peron, korytarz techniczny, biuro, sklep, sklep techniczny, schron, garaż, hala montażowa. Bez zestawu, ustawione ręcznie: klinika, Koi, kapsuła, Trasa, piwnica W-3, food hall, galeria, garaż P-2.
+- Bałagan ponad normę §14 ma dziś 6 z 52 sklepów (pomiar z kart, `pnpm rooms:write`): bez drobiazgu `p0-w4`, `p1-e2`, `p1-s3`, `p2-s2`; luzem 31% `p1-n3` i 40% `l2-s2`. Wcześniejsze „ok. 30 sklepów” jest nieaktualne.
+- Połysk: gałąź `feat/polysk-wilgoc` zmieniała tylko odblask lampy i efektu prawie nie było widać. Przyczyna w kodzie: smugi lamp (`lampStreaks` w `npr/toon-shader.ts`) rysują się tylko na wodzie mapy, a znacznik „mokre” (alfa 0,5) gaśnie przy suchej pogodzie. Znacznik „szkło” (alfa 0,66) świeci zawsze.
 
-Zostały z etapów powyżej: kafle i plakat kliniki, boksy i naklejki Koi, gabloty Trasy, wózek serwisowy P-2, fontanna atrium, bałagan w ok. 30 sklepach i połysk §15 (próba w jednym pomieszczeniu kliniki). ADR-0098 jest [w archiwum](archiwum/0098-karty-pomieszczen-blender.md), jego reszta idzie tą samą drogą:
+### 2. Etapy, które zostały
 
-- **Modele:** szafki nad ladą płytkich sklepów, terminal i kubek przy ladzie, kuchnie i lampiony lokali food hallu, wózek yatai.
-- **Dług reguł w kartach wnętrz** (§12–§17 `docs/zasady-lokacji.md`): wiersze §15 i §17 są w kartach sklepów takie same, więc naprawia je generator sklepów, nie praca karta po karcie. Najpierw skreślić nieaktualne: dźwięk ze źródła (§17) jest w grze od #942, a ruch sprzedawcy należy do ADR-0101.
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| W1 | Karty 52 sklepów: skreślić dźwięk z długu §17 (jest od #942), ruch sprzedawcy odesłać do ADR-0101 | S | nic | `docs/pomieszczenia/alchemia-shop-*.md` |
+| W2 | Drobiazg w 6 sklepach z listy wyżej, w skupiskach | S | nic | `room-dressing-shops.ts`, `room-kits.ts`, 6 kart |
+| W3 | Próba połysku w klinice: 2–4 płaskie plamy „szkło” przy umywalce i pod lampą Moriego, narysowana smuga w barwie lampy, w tej samej siatce | S | nic | `clinic-detail.ts`, `tools/blender/rooms/clinic.py`, plik `.glb` kliniki |
+| W4 | Połysk w pokojach z wodą i w sklepach (gabloty, witryny) | M | W3 z wynikiem powyżej progu | zestawy, pliki `*-detail.ts`, karty |
+| W5 | Modele bez brył: kafle, plakat i ramki kliniki, naklejki Koi, znaki wyjścia w klinice, garażu P-2 i na peronach | M | nic | `tools/blender/rooms`, `room-detail.ts`, `*-detail.ts` |
+| W6 | Sklepy: szafki nad ladą, terminal i kubek | M | W2 | jak W5 i `room-dressing-shops.ts` |
+| W7 | Food hall: kuchnie i lampiony; wózek yatai | M | nic | jak W5 i `alchemia/foodhall-*.ts` |
+| W8 | Rzeczy z bryłą: biurko z monitorami i sejf kliniki, boksy Koi, gabloty Trasy, wózek serwisowy P-2, fontanna atrium; jeden pokój na PR | M każdy | zgoda na hash, H7 z ADR-0031, jeśli użytkownik ją zatwierdzi | `interiors.ts`, sceny Alchemii i Trasy |
+
+Kolejność: W1, W2, W3, potem W5–W7, W4 po wyniku W3, W8 na końcu.
+
+### 3. Wartości
+
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| Drobiazg luzem | do 25% | `zasady-lokacji.md` §14 |
+| Skupisko | co najmniej 3 rzeczy w promieniu 1,2 m | `tools/rooms/src/measures.ts` |
+| Strefa wolna drzwi | szerokość + 0,6 m z każdej strony, 1,5 m w głąb | decyzja, pkt 2 |
+| Pas przejścia | 0,7 m od krawędzi grafu | decyzja, pkt 2 |
+| Zapalone lampy pokoju | 4 | `ROOM_LAMPS_ON`, `room-lights.ts:23` |
+| Największy model | 16 tys. trójkątów, plik do 768 KiB | `room-detail-props.test.ts:42` |
+| Budżet trójkątów pokoju | najcięższy dzisiejszy pokój + 10%, osobno dla `low` | propozycja bez pomiaru; dziś limitu nie ma, a zapas 10% mieści jeden nowy model |
+| Próg próby połysku | zmiana 0,5–3% pikseli zrzutu | propozycja bez pomiaru: mniej ginie w kadrze, więcej zmienia nastrój pokoju |
+| Koszt połysku | 0 nowych materiałów, 0 wywołań rysowania | plamy wchodzą do siatki modelu |
+
+### 4. Test przyjęcia
+- **W1:** test kart (`tools/rooms/test/cards.test.ts`) zielony; grep „muzyka, lodówka, maszynka” w kartach sklepów daje 0 (dziś 52).
+- **W2:** drobiazg w każdym z 6 sklepów co najmniej 3 rzeczy i najwyżej 25% luzem. Dziś 6 pada. Bez ziaren: rozstawienie liczy się z klucza `fnv`.
+- **W3:** dwa zrzuty z `tools/shots/room-spots.json` (`clinic`), przy pogodzie suchej i w deszczu. Zmiana pikseli 0,5–3%, `pnpm shots:palette` w normie 60-30-10, wywołania bez zmian. Poniżej 0,5% skreślamy §15 dla sklepów i zamykamy W4.
+- **W4–W7:** test pokoju (nic w strefach drzwi, przejściach i bryłach), nowy test budżetu trójkątów, zrzut każdej karty przed i po.
+- **W8:** jak wyżej, do tego test drogi od drzwi do każdej postaci pokoju (ziarna 1, 2, 3) i strzał zza nowej bryły.
+
+### 5. Przypadki brzegowe
+- Wczytanie zapisu ze środka pokoju, w którym W8 postawi bryłę: gracz nie może stać w środku mebla. Test wczytuje zapis z miejsca przyszłego biurka i sprawdza, że Seki wychodzi o własnych siłach.
+- Jakość `low`: drobiazg `fine` znika, więc plamy połysku mają zostać czytelne bez niego.
+- Migotanie: płaska plama leży co najmniej 0,02 m nad podłogą (propozycja; wartość sprawdza zrzut z 6 m).
+
+### 6. Zapis i złoty hash
+Zapis bez zmian. W1–W7 nie dodają brył, więc hash nie powinien drgnąć (podłoga złotego hasha leży poza miastem; niesprawdzone przebiegiem). W8 zmienia bryły świata i id rekwizytów. Zgody z 22.12 tego nie obejmują, więc jeśli hash drgnie, PR czeka na użytkownika.
+
+### 7. Czego nie wiadomo
+- Czy połysk widać na telefonie: rozstrzyga W3, a potem oko użytkownika.
+- Ile trójkątów ma najcięższy pokój: pomiar na początku W5.
+- „Pokoje, które pamiętają” (ślady po graczu we wnętrzach): kierunek do decyzji użytkownika, poza tym ADR-em.
 
 ## Konsekwencje
 - Mniej PR-ów i bez stosów. Jedna reguła dla wszystkich pokoi, więc łatwiej utrzymać zasady.
