@@ -60,8 +60,11 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
 **Warstwa 2077 na zabytkach (użytkownik, 22.12):** prawdziwa bryła, wysokość i historyczny detal zostają nietknięte. Klimat dokłada osobna warstwa, którą w świecie gry dałoby się zdjąć: rusztowania i siatki, kable, lampiony, hologramy, światło neonów na murze, mokry bruk pod nim. Szczegóły niżej to propozycja orkiestratora:
-- Warstwa stoi na gruncie, na własnych podporach albo na sąsiednich domach; na zabytku najwyżej lekkie zaciski, bez wiercenia i bez zasłaniania herbów, portali i napisów.
-- Sylwetka zabytku i jego znak rozpoznawczy (hełm, attyka, wieża) mają być czytelne z ulicy, za dnia i nocą. Kurator topografii potwierdza, że bryła się nie zmieniła.
+- **Wariacje (użytkownik, 22.12):** „I na trochę wariacji przy zabytkach aby pasowały do nowego stylu pełna moc - myślę, że dodadzą unikatowości”. Łagodzi zdanie o nietkniętym detalu: wolno zmienić detal, materiał, kolor i światło oraz dodać stałe elementy z 2077. Zostają: miejsce, obrys, główna bryła i znak, po którym zabytek poznaje się od razu.
+  - Miara (propozycja): jedna wyraźna wariacja na zabytek plus drobne; osoba znająca Lublin rozpoznaje go z ulicy bez podpisu.
+  - Kurator wpisuje każdą wariację do `docs/topografia.md` jako odstępstwo zamierzone.
+- Warstwa stoi na gruncie, na własnych podporach albo na sąsiednich domach; stałe elementy tylko jako wariacja; herby, portale i napisy pozostają odsłonięte.
+- Sylwetka zabytku i jego znak rozpoznawczy (hełm, attyka, wieża) mają być czytelne z ulicy, za dnia i nocą. Kurator topografii potwierdza, że obrys i główna bryła się nie zmieniły.
 - Każdy ważny zabytek (Brama Krakowska, Brama Grodzka, Trybunał, zamek, katedra) dostaje własny pomysł z powodem w świecie gry. Pozostałe z 147 zachowanych budynków biorą warstwę z rodziny.
 - Miejsca kultu i pamięci: bez reklam i hologramów handlowych; tylko światło, kable i ślady czasu.
 - Projekt przed P3c (Stare Miasto): jeden zabytek na próbę, Brama Krakowska, arkusz przed i po dla użytkownika.
