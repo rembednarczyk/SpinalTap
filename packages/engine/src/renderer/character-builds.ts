@@ -3,6 +3,7 @@ import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./character-rig";
 import { skinCharacter } from "./character-skin";
+import { AT_EASE } from "./finger-pose";
 import { type Joints, humanoid } from "./humanoid";
 import { RigBuilder } from "./rig-builder";
 
@@ -56,6 +57,8 @@ const finish = (
     grip: null,
     reach: null,
     fist: [0, 0],
+    hold: [0, 0],
+    fingers: [...AT_EASE],
     drawn: 1,
     drawTarget: true,
     handsBusy: false,

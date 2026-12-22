@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { idleClipOf } from "../src/renderer/clips/body-pose";
-import { BARE, FINGERS, STAND, bentOf, fingerStage } from "./finger-measure";
+import { FINGERS, STAND, bentOf, fingerStage } from "./finger-measure";
 
 /*
  * G-2017 (the user's note: “the model has its fingers straight all the time, they should be relaxed
@@ -52,7 +52,8 @@ describe("the fingers of the models as in their clips (G-2017)", () => {
   it.each(FIGURES)("$url: standing, walking and running each finger is bent as in the source, within 15 degrees", async ({ url, who }) => {
     const { scene, views, ready } = fingerStage(1);
     views.spawn(1, who, STAND);
-    if (who.kind === "heroine") views.setAppearance(1, BARE);
+    // The heroine with nothing in her hands (the prologue).
+    views.rigOf(1)!.emptyHand = true;
     await ready();
     expect(views.modelCounts.dressed).toBe(1);
     const FPS = 30;

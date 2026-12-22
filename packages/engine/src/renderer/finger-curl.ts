@@ -1,18 +1,12 @@
 import { Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
 
-const FINGERS = ["thumb", "index", "middle", "ring", "little"] as const;
+import { type Finger, FINGERS_OF_HAND, FINGER_BEND } from "./clips/finger-table";
 
-/** Bend of each joint at a full fist (radians), knuckle to tip; the thumb folds over less. */
-const BEND: Readonly<Record<(typeof FINGERS)[number], readonly [number, number, number]>> = {
-  thumb: [0.55, 0.45, 0.5],
-  index: [1.2, 1.45, 0.9],
-  middle: [1.3, 1.5, 0.95],
-  ring: [1.35, 1.5, 0.95],
-  little: [1.4, 1.5, 0.95],
-};
+/** The finest a finger's bend goes by, of a full fist: some 2 degrees over its three joints. */
+const BEND_STEP = 0.01;
 
 interface Joint {
-  readonly finger: (typeof FINGERS)[number];
+  readonly finger: Finger;
   /** 1 the knuckle .. 3 the last joint. */
   readonly at: number;
   readonly node: TransformNode;
@@ -40,6 +34,8 @@ export class FingerCurl {
   private readonly turn = new Matrix();
   private readonly parentBack = new Matrix();
   private last = "";
+  /** Each finger's bend as last set by `bend`, in `BEND_STEP`s; -1 after anything else set it. */
+  private readonly bent = FINGERS_OF_HAND.map(() => -1);
 
   private constructor(private readonly joints: readonly Joint[]) {}
 
@@ -57,7 +53,7 @@ export class FingerCurl {
     const across =
       thumb && middle && thumb.parent === hand && middle.parent === hand ? Vector3.TransformNormal(middle.position.subtract(thumb.position), rotationOf(hand)).normalize() : down;
     const thumbTo = across.add(down.scale(0.6)).normalize();
-    for (const finger of FINGERS) {
+    for (const finger of FINGERS_OF_HAND) {
       for (let i = 1; i <= 3; i++) {
         const node = find(finger, i);
         const child = node?.getChildren((n): n is TransformNode => "position" in n, true)[0];
@@ -69,7 +65,7 @@ export class FingerCurl {
         const axis = Vector3.TransformNormal(turn.normalize(), rotationOf(parent).transpose());
         const bind = Matrix.Identity();
         (node.rotationQuaternion ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z)).toRotationMatrix(bind);
-        joints.push({ finger, at: i, node, child, bind, axis, bend: BEND[finger][i - 1]! });
+        joints.push({ finger, at: i, node, child, bind, axis, bend: FINGER_BEND[finger][i - 1]! });
       }
     }
     return joints.length > 0 ? new FingerCurl(joints) : null;
@@ -85,14 +81,39 @@ export class FingerCurl {
     const key = `${amount}|${index}|${thumb}|${thumbRoot}`;
     if (key === this.last) return;
     this.last = key;
+    this.bent.fill(-1);
     for (const j of this.joints) {
       const a = j.finger === "index" ? index : j.finger === "thumb" ? (j.at < 3 ? thumbRoot : thumb) : amount;
-      Matrix.RotationAxisToRef(j.axis, j.bend * a, this.turn);
-      j.bind.multiplyToRef(this.turn, this.rotation);
-      const q = j.node.rotationQuaternion ?? new Quaternion();
-      Quaternion.FromRotationMatrixToRef(this.rotation, q);
-      j.node.rotationQuaternion = q;
+      this.turnJoint(j, a);
     }
+  }
+
+  /**
+   * Each finger its own bend (`finger-pose.ts`): `values` from `at` on, thumb to little finger,
+   * 0 the bind pose .. 1 a fist. A finger moved by less than a `BEND_STEP` keeps its joints.
+   */
+  bend(values: readonly number[], at = 0): void {
+    this.last = "";
+    let changed = 0;
+    for (let i = 0; i < FINGERS_OF_HAND.length; i++) {
+      const step = Math.round(values[at + i]! / BEND_STEP);
+      if (step === this.bent[i]) continue;
+      this.bent[i] = step;
+      changed |= 1 << i;
+    }
+    if (changed === 0) return;
+    for (const j of this.joints) {
+      const i = FINGERS_OF_HAND.indexOf(j.finger);
+      if (changed & (1 << i)) this.turnJoint(j, this.bent[i]! * BEND_STEP);
+    }
+  }
+
+  private turnJoint(j: Joint, share: number): void {
+    Matrix.RotationAxisToRef(j.axis, j.bend * share, this.turn);
+    j.bind.multiplyToRef(this.turn, this.rotation);
+    const q = j.node.rotationQuaternion ?? new Quaternion();
+    Quaternion.FromRotationMatrixToRef(this.rotation, q);
+    j.node.rotationQuaternion = q;
   }
 
   /**
@@ -103,6 +124,7 @@ export class FingerCurl {
    */
   aimThumb(points: readonly Vector3[]): void {
     this.last = "";
+    this.bent.fill(-1);
     const thumb = this.joints.filter((j) => j.finger === "thumb").sort((a, b) => a.at - b.at);
     thumb.forEach((j, i) => {
       const to = points[i];

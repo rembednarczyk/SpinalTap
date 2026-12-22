@@ -1,3 +1,5 @@
+import type { Camera, Matrix } from "../babylon";
+
 /**
  * Draw distance of the characters (ADR-0040). Past it a character is a few pixels behind the
  * night haze, yet costs a skinned mesh or three in every pass and its animation; it is switched
@@ -10,4 +12,34 @@ export const withinDrawDistance = (p: { readonly x: number; readonly z: number }
   const dx = p.x - c.x;
   const dz = p.z - c.z;
   return dx * dx + dz * dz <= limit * limit;
+};
+
+/** Past this (m) a figure's fingers are under a pixel apart and keep still (G-2017): no work for a crowd far off. */
+export const FINGER_DRAW_DISTANCE = 30;
+/** How far from its place on the ground a figure's hands get (m): up, thrown or carried aside. */
+export const HANDS_REACH = 2.5;
+
+/** What a view sees of a character's hands: `tanX` and `tanY` the tangents of half its angles across and up. */
+export interface HandsView {
+  readonly view: Matrix;
+  readonly tanX: number;
+  readonly tanY: number;
+}
+
+export const handsViewOf = (camera: Camera | null, aspect: number): HandsView | null => {
+  if (!camera) return null;
+  const tanY = Math.tan(camera.fov / 2);
+  return { view: camera.getViewMatrix(), tanX: tanY * aspect, tanY };
+};
+
+/** Can the hands of a character at `p` be seen: near enough and, as far as they reach, in the picture? Without a camera: yes. */
+export const handsInSight = (p: { readonly x: number; readonly y: number; readonly z: number }, v: HandsView | null): boolean => {
+  if (!v) return true;
+  const m = v.view.m;
+  const x = p.x * m[0]! + p.y * m[4]! + p.z * m[8]! + m[12]!;
+  const y = p.x * m[1]! + p.y * m[5]! + p.z * m[9]! + m[13]!;
+  const z = p.x * m[2]! + p.y * m[6]! + p.z * m[10]! + m[14]!;
+  if (x * x + y * y + z * z > FINGER_DRAW_DISTANCE * FINGER_DRAW_DISTANCE || z < -HANDS_REACH) return false;
+  // How far past the edge planes of the picture, which lean by half its angle.
+  return Math.abs(x) - z * v.tanX <= HANDS_REACH * Math.hypot(1, v.tanX) && Math.abs(y) - z * v.tanY <= HANDS_REACH * Math.hypot(1, v.tanY);
 };

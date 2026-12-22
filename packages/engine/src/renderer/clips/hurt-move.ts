@@ -114,7 +114,7 @@ export const layHurtMove = (rig: CharacterRig, move: number, speed: number, free
   const before = rotationOf(rig.body).clone();
   const head = leanLess(Quaternion.Inverse(full).multiply(f.chest).multiply(f.head), k, before);
   const thighs = [rig.legL, rig.legR].map((t) => rotationOf(t).clone());
-  const x = layPose(rig, { ...f, chest: bend, head, arms: hold.arms }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
+  const x = layPose(rig, { ...f, chest: bend, head, arms: hold.arms, fingers: hold.fingers }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
   const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(before);
   [rig.legL, rig.legR].forEach((t, i) => setRotation(t, back.multiply(thighs[i]!)));
   return x;

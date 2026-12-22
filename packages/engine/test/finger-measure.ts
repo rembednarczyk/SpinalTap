@@ -1,5 +1,5 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
+import type { EntityId, Transform } from "@seki/core";
 import { Quaternion, Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
@@ -13,8 +13,6 @@ import { readModelFile, serveModels } from "./game-models";
 
 export const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
 export const FINGERS = ["Thumb", "Index", "Middle", "Ring", "Little"] as const;
-/** The heroine with nothing in her hands (the prologue). */
-export const BARE: AppearanceDescriptor = { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: {}, implants: [] };
 export const STAND: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
 
 export const fingerStage = (followed: EntityId = 999) => {
@@ -26,7 +24,7 @@ export const fingerStage = (followed: EntityId = 999) => {
     scene,
     materials: new ToonMaterials(scene),
     shadow: { addCaster: () => undefined } as unknown as MoonShadow,
-    camera: { camera: { position: cam }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined, holdNothing: () => undefined } as unknown as CameraRig,
+    camera: { camera: { position: cam }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig,
     cameraTarget: () => followed,
     lift: () => 0,
     pose: (id, rig, speed, dt, retarget, clock) => acts.apply(id, rig, speed, dt, retarget, clock),

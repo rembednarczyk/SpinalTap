@@ -1,6 +1,7 @@
 import { HEAVY_STAGGER } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { layFingers } from "../finger-pose";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { coverFrames } from "./cover-clips";
@@ -207,6 +208,8 @@ const poseLadder = (rig: CharacterRig, share: number): void => {
   poseLeg(rig.legL, rig.kneeL, legs, 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, legs, 12, w, unlean, 1);
   turnTowards(rig.head, f.head.multiply(rotationOf(rig.head)), w);
+  // Between the rungs a hand opens and closes as the clip's (on one, `reachForRungs` closes it).
+  layFingers(rig, f.fingers, w, w);
 };
 
 /** Off the ground and after a hard landing (`air-clips.ts`, a roll as the dodge roll is laid); the arms that hold something keep it. */

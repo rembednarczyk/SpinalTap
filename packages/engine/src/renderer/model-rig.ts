@@ -1,6 +1,8 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./characters";
 import { FingerCurl } from "./finger-curl";
+import { FINGERS_OF_HAND } from "./clips/finger-table";
+import { FingersShown } from "./finger-pose";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
 const MASCULINE_RATIO = 1.58;
@@ -128,6 +130,7 @@ export class HumanoidRetarget {
   private rightHand: TransformNode | null = null;
   private rightForearm: TransformNode[] = [];
   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
+  private readonly shown = new FingersShown();
   private armReach: ArmReach | null = null;
   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
@@ -227,8 +230,11 @@ export class HumanoidRetarget {
     return self;
   }
 
-  /** Applies the rig's current joint rotations. Call after `animateRig`. */
-  update(): void {
+  /**
+   * Applies the rig's current joint rotations. Call after `animateRig`. The fingers follow the
+   * rig's as fast as fingers do over `dt` seconds (0: they stay as shown), at once without it.
+   */
+  update(dt = Infinity): void {
     this.updateFrame();
     this.memo.clear();
     const joint = new Matrix();
@@ -251,7 +257,7 @@ export class HumanoidRetarget {
       else b.node.rotationQuaternion = q.clone();
       this.memo.delete(b.node);
     }
-    for (const f of this.fingers) f.curl.apply(this.rig.fist[f.side]);
+    if (dt > 0) this.poseFingers(dt);
     for (const h of this.held) {
       // The prop follows the rig's forearm (gun along the aim) and sits at the model's hand:
       // world = D (forearm turn in body space) = S * R * handRot * toBody, where S undoes the
@@ -273,6 +279,13 @@ export class HumanoidRetarget {
     }
   }
 
+  /** The fingers alone, as `update` lays them. */
+  private poseFingers(dt: number): void {
+    if (this.fingers.length === 0) return;
+    this.shown.follow(this.rig, dt);
+    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * FINGERS_OF_HAND.length);
+  }
+
   /**
    * Puts a prop (the heroine's gun) in the model's right hand. The prop's axes are the rig
    * forearm's: -Y runs from the elbow to the fingers, so along the aim. `offset` is in them. Returns false if the model has no hand bone.
@@ -281,7 +294,7 @@ export class HumanoidRetarget {
     if (!this.rightHand) return false;
     node.parent = this.rightHand;
     this.held.push({ node, hand: this.rightHand, joints: this.rightForearm, offset });
-    this.update();
+    this.update(0);
     return true;
   }
 
@@ -294,7 +307,7 @@ export class HumanoidRetarget {
     if (!this.rightHand) return false;
     node.parent = this.rightHand;
     this.held.push({ node, hand: this.rightHand, joints: this.rightForearm.slice(0, 2), offset: Vector3.Zero() });
-    this.update();
+    this.update(0);
     return true;
   }
 
