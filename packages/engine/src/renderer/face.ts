@@ -30,6 +30,8 @@ export class FaceRig {
   private syllable = 0;
   private vowel: FaceShape = "a";
   private openness = 0;
+  /** An expression held still (`hold`): no blink and no speech until it is let go. */
+  private held = false;
 
   private constructor(
     private readonly binds: ReadonlyMap<FaceShape, readonly Bound[]>,
@@ -70,7 +72,15 @@ export class FaceRig {
     this.talkLeft = Math.max(0, seconds);
   }
 
+  /** Holds the face in an expression, for the character sheets (ADR-0132); null gives it back to `update`. */
+  hold(shapes: Partial<Record<FaceShape, number>> | null): void {
+    this.held = shapes !== null;
+    for (const shape of FACE_SHAPES) this.weights.set(shape, shapes?.[shape] ?? 0);
+    this.apply();
+  }
+
   update(dt: number): void {
+    if (this.held) return;
     // Blink.
     let blink = 0;
     if (this.blinkT >= 0) {

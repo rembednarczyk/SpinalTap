@@ -308,6 +308,11 @@ export class HumanoidRetarget {
     return this.broad;
   }
 
+  /** The model's head or chest bone itself, to look at (`character-inspect.ts`). */
+  anchorBone(name: AnchorBone): TransformNode | null {
+    return this.anchors.get(name)?.bone ?? null;
+  }
+
   /** Height of the model's head bone over its feet, in metres (to fit add-ons to the model's size). */
   get headHeight(): number {
     return this.headY;

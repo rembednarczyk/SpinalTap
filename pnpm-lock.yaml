@@ -206,6 +206,15 @@ importers:
 
   tools/car-probes: {}
 
+  tools/character-preview:
+    dependencies:
+      '@seki/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@seki/sim':
+        specifier: workspace:*
+        version: link:../../packages/sim
+
   tools/ci-scope:
     devDependencies:
       typescript:

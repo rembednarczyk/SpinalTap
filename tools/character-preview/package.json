@@ -1,0 +1,14 @@
+{
+  "name": "@seki/character-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A character file in the game's own renderer without the city: fixed sheets, a report in numbers and a blind-judging set (ADR-0132 E2b).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@seki/engine": "workspace:*",
+    "@seki/sim": "workspace:*"
+  }
+}
