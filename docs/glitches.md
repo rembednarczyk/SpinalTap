@@ -2454,6 +2454,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ciało Seki nie zderza się z bryłą auta z fizyką, które zostawiła (zauważone przy pracy nad G-1084, 3.12).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+- Audyt kodu 22.12 (ruch-swiat): ten sam brak sprawia, że roomFor nie widzi drugiego własnego auta i Seki wysiada w jego środku (sonda: 0,69 m od osi).
 
 ### G-1089 Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
 - Ważność: S4 · Zasięg: przechodnie wyglądu 3 i 4 (1,84 i 1,92 m)
@@ -2660,6 +2661,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ragdolls.keepBudget zamraża na stałe; ciało zamrożone na masce leży z głową 0,33 m nad jezdnią (żywe 0,08 m) do wstania albo zniknięcia (v1437)
 - Status: odłożone (decyzja 13.12: ragdoll i ciała tylko ewidentne przełamania); wcześniej: zgłoszone
 - Pakiet właściciela: engine
+- Audyt kodu 22.12 (postacie-kamera): ciało z zamrożonym ragdollem może zawisnąć w powietrzu.
 
 ### G-1136 Koszt promieni ścian ragdolla niezmierzony w scenie
 - Ważność: S4 · Zasięg: wydajność przy wielu potrąceniach
@@ -5752,6 +5754,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: ScreenFx.clear() (screen-fx.ts:502) nie wyłącza gradacji, linii prędkości ani tempa deszczu, a AbilityEnded nie przychodzi z nowej symulacji; sonda: 20 s po clear() efekt na 100%. Poprawka: clear() wyłącza, app włącza po wczytaniu przy activeTime > 0. Klasa G-1875. Źródło: audyt kodu 22.12 (M1, docs/plany/audyt-kodu-22-12-miasto-npr.md).
 - Status: zgłoszone
 - Pakiet właściciela: engine, app
+- Potwierdzone niezależnie drugą sondą (K1, docs/plany/audyt-kodu-22-12-postacie-kamera.md): minutę po clear() nasycenie -67 zamiast -12. Bez wszczepu w wczytanej grze ustępuje dopiero po przeładowaniu strony.
 
 ### G-1899 Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
 - Ważność: S4 · Zasięg: wejście w nową okolicę, do 19 nazw na jedno przejście w Starym Mieście; czas klatki niezmierzony, na telefonie możliwe S3
@@ -5785,7 +5788,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-1904 Cotygodniowe odświeżenie mapy od 14.11 nie otworzyło żadnego PR-a i nikt tego nie widzi
 - Ważność: S3 · Zasięg: workflow map-refresh; 4 gałęzie map-refresh/* na origin bez PR-ów
-- Opis: Repozytorium nie pozwala GitHub Actions otwierać PR-ów (5 przebiegów), jeden przekroczył godzinę, ostatni padł na G-1905. Żaden skrypt orkiestracji nie czyta wyniku. Poprawka: przełącznik w ustawieniach (użytkownik) i wynik ostatniego przebiegu w pnpm status. Źródło: audyt kodu 22.12 (N1, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Opis: Repozytorium nie pozwala GitHub Actions otwierać PR-ów (5 przebiegów), jeden przekroczył godzinę, ostatni padł na G-1906. Żaden skrypt orkiestracji nie czyta wyniku. Poprawka: przełącznik w ustawieniach (użytkownik) i wynik ostatniego przebiegu w pnpm status. Źródło: audyt kodu 22.12 (N1, docs/plany/audyt-kodu-22-12-narzedzia.md).
 - Status: zgłoszone
 - Pakiet właściciela: tools, .github
 
@@ -5803,7 +5806,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 
 ### G-1908 merge:main pisze „scalona” i kończy kodem 0, choć git odmówił scalenia
 - Ważność: S3 · Zasięg: nieśledzony plik, który main dodaje; z --push wypycha gałąź bez main (sonda)
-- Opis: merge-main.sh:60: błąd gita idzie do /dev/null, a pusta lista konfliktów przechodzi dalej. Poprawka: pusta lista po nieudanym scaleniu kończy błędem. Razem z G-1911. Źródło: audyt kodu 22.12 (N4, docs/plany/audyt-kodu-22-12-narzedzia.md).
+- Opis: merge-main.sh:60: błąd gita idzie do /dev/null, a pusta lista konfliktów przechodzi dalej. Poprawka: pusta lista po nieudanym scaleniu kończy błędem. Razem z G-1915. Źródło: audyt kodu 22.12 (N4, docs/plany/audyt-kodu-22-12-narzedzia.md).
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
@@ -5932,6 +5935,114 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Porównuje z hologramami miasta, których jest zero. Źródło: audyt kodu 22.12 (N25, docs/plany/audyt-kodu-22-12-narzedzia.md).
 - Status: zgłoszone
 - Pakiet właściciela: engine, tools
+
+### G-1933 Wsiadanie w trakcie podciągania na auto cofa Seki po wysiadce na miejsce sprzed jazdy
+- Ważność: S2 · Zasięg: klawisz akcji w 0,5 s podciągania na zaparkowane auto; po dłuższej jeździe skok przez miasto z pominięciem ścian (sonda: 20 m)
+- Opis: boarded() (vehicle-system.ts:281) nie kasuje player.mantle, które czeka zamrożone przez jazdę. Poprawka: kasować mantle i climb, jak metro-ride.ts:28. Źródło: audyt kodu 22.12 (R1, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1934 Wsiadanie z drabiny zostawia wspinanie: po wysiadce Seki nie chodzi ani nie skacze
+- Ważność: S3 · Zasięg: auto do 2,4 m od drabiny; przy ulicy jest jedna (pawilon Alchemii), dojazdu autem nie sprawdzono
+- Opis: boarded() nie kasuje climb, a ladder-system.ts:194 wraca przed jego obsługą, gdy żadna drabina nie jest wczytana. Ta sama poprawka co przy podciąganiu na auto (R1). Źródło: audyt kodu 22.12 (R2, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1935 Kierowca wyrzucony przy kradzieży biegnie w powietrzu albo pod jezdnią
+- Ważność: S3 · Zasięg: kradzież auta z ruchu na pochyłości; mediana największej różnicy 0,51 m, w 9 z 40 miejsc ponad 1 m, najwięcej 5,3 m
+- Opis: ejected-driver.ts:156 trzyma stałą wysokość. Poprawka: wysokość z podłoża w każdym kroku. Źródło: audyt kodu 22.12 (R3, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1936 Przy limicie własnych aut znika to o najniższym numerze, a nie najdawniej zostawione
+- Ważność: S4 · Zasięg: czwarte auto; może zniknąć właśnie opuszczone, na oczach gracza, z ciałem w bagażniku
+- Opis: retireOldest sortuje po id. Poprawka: krok opuszczenia auta (także w zapisie). Źródło: audyt kodu 22.12 (R4, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim, persistence
+
+### G-1937 Włamanie do auta z ukrytym ciałem daje pusty bagażnik
+- Ważność: S4 · Zasięg: zaparkowane auto z ciałem w bagażniku; mieści się drugie
+- Opis: breakIn nie czyta flagi stowedTrunkFlag. Źródło: audyt kodu 22.12 (R5, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1938 Spłoszony kierowca nie zwalnia na zawrotce
+- Ważność: S4 · Zasięg: strzał obok auta na zawrotce
+- Opis: ADR-0133 P2b2, traffic-system: ograniczenie TURN_SPEED (l. 718) jest nadpisywane przez plan.speed * FLEE (l. 725). Przekazane autorowi gałęzi. Źródło: audyt kodu 22.12 (R6, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1939 Deszcz nie zmienia przyczepności auta: parametr grip nie jest podawany
+- Ważność: S4 · Zasięg: prowadzenie w deszczu; do decyzji użytkownika: podłączyć do pogody czy usunąć
+- Opis: driveCar ma grip = 1, którego vehicle-system nie ustawia. Przy okazji: komentarz takeCar błędnie mówi o przenoszeniu prędkości (R8). Źródło: audyt kodu 22.12 (R7, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1940 Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez modelu do końca sesji
+- Ważność: S3 · Zasięg: zerwane połączenie przy ładowaniu; przy ponowieniach zgubione modele gromadzą się w punkcie (0, 0, 0), 5 na 5 prób
+- Opis: character-models.ts:272 zapamiętuje odrzuconą obietnicę dawców. Podobne: G-576. Poprawka: usuwać wpis przy odmowie i zwalniać gotowy egzemplarz. Źródło: audyt kodu 22.12 (K2, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1941 W pauzie obraz drży, a kroki dalej są odmierzane
+- Ważność: S3 · Zasięg: pauza w ruchu; sprint 4–5 cm na klatkę przy 90 i 144 Hz, auto do 23 cm z wyliczenia; z kodu: wygasają też ostrzegawcze lasery snajperów
+- Opis: SessionLoop.render miesza pozycje zmienną alpha także bez kroków symulacji. Poprawka: w pauzie stała alpha, dt 0 dla postaci i efektów walki, prędkość słuchacza 0. Źródło: audyt kodu 22.12 (K3, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: app, engine
+
+### G-1942 Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
+- Ważność: S4 · Zasięg: telefon; następne stuknięcie nic nie daje
+- Opis: UseButton jest odmontowany przed pointerup, więc VirtualPad trzyma interact. Źródło: audyt kodu 22.12 (K4, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1943 Przycisk kucania na dotyku świeci po wysiadce z auta
+- Ważność: S4 · Zasięg: telefon
+- Opis: pad.reset() przy zmianie driving nie zeruje crouchOn. Źródło: audyt kodu 22.12 (K5, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1944 Krople i syk aut słychać z pełną głośnością w metrze i pokojach
+- Ważność: S4 · Zasięg: resztka po G-1048; syk po mokrym asfalcie gra też przy suchej pogodzie
+- Opis: Ambience.schedule wysyła je do g.buses.ambience zamiast ambience.out. Źródło: audyt kodu 22.12 (K6, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (audio)
+
+### G-1945 Trafienie w bezruchu przechyla kamerę bez wstrząsu
+- Ważność: S4 · Zasięg: kamera po trafieniu stojącej bohaterki
+- Opis: Wstrząs liczy sinusy z bobPhase, która rośnie tylko w ruchu. Źródło: audyt kodu 22.12 (K7, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (camera)
+
+### G-1946 Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca sesji
+- Ważność: S4 · Zasięg: zerwane połączenie; widok z oczu i broń w dłoni
+- Opis: ViewWeapon.load i weapon-dress.ts nie ponawiają pobrania. Źródło: audyt kodu 22.12 (K8, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1947 Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
+- Ważność: S4 · Zasięg: szybkie Esc i Wznów w Chromium; prawdopodobne, niesprawdzone w przeglądarce
+- Opis: Odmowa inna niż brak gestu ustawia lockUnavailable na stałe. Źródło: audyt kodu 22.12 (K9, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (input)
+
+### G-1948 Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
+- Ważność: S4 · Zasięg: wczytanie zapisu w aucie
+- Opis: Prędkość kamery pościgowej liczona z różnicy położeń, bez reset() w clear(). Źródło: audyt kodu 22.12 (K10, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (camera)
+
+### G-1949 Za kierownicą kamera liczy te same promienie dwa razy
+- Ważność: S4 · Zasięg: jazda; koszt niezmierzony
+- Opis: CameraRig.update, a potem CarChase liczą promień do sceny i zasłonę ramienia. Źródło: audyt kodu 22.12 (K11, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine (camera)
+
+### G-1950 Szablony wyglądu tłumu nigdy nie są zwalniane
+- Ważność: S4 · Zasięg: długa sesja; rozmiar niezmierzony
+- Opis: templates w widokach tłumu rosną z każdym nowym wyglądem, także po clear(). Źródło: audyt kodu 22.12 (K12, docs/plany/audyt-kodu-22-12-postacie-kamera.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
