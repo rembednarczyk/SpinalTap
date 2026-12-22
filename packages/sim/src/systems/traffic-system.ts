@@ -8,6 +8,7 @@ import { pointsBox } from "./traffic-body-stretches";
 import { clearOfCars, roomBeforePlayerCars } from "./traffic-player-cars";
 import { giveWayToSirens } from "./traffic-siren";
 import { creepBy, hurryCap, safeSpeed, stopWay } from "./traffic-headway";
+import { apart, clearOfAll, waysMeet } from "./traffic-ways";
 import { CIVIL, driverOf, reactionOf } from "../world/driver-profile";
 import { nextBend, trafficSignal } from "./traffic-signal";
 import { type Ahead, type WreckRules, isWreck, roundPlayer, wreckBefore, wreckInWay } from "./traffic-wrecks";
@@ -96,13 +97,6 @@ const coin = (id: EntityId, tick: number): boolean => ((Math.imul(id, 2654435761
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /**
- * `flat(a, b) >= d`, read from one axis first: `Math.hypot` is never under the larger of its two
- * legs, so a leg as long as `d` decides it without the root (the same answer, a cheaper question).
- */
-const apart = (a: { x: number; z: number }, b: { x: number; z: number }, d: number): boolean =>
-  Math.abs(a.x - b.x) >= d || Math.abs(a.z - b.z) >= d || flat(a, b) >= d;
-
-/**
  * Height a vehicle drives at over (x, z): the ground and the lift of the carriageway the renderer
  * draws there (`SURFACE_LIFT`, G-130), on a bridge that of its deck's paving; down Alchemia's ramp the ramp's.
  */
@@ -180,13 +174,6 @@ const wayAhead = (v: Vehicle, to: number, from = 0): { x: number; z: number }[] 
   return pointsAlong(lane.points, v.vehicle.s + from, Math.min(lane.length, v.vehicle.s + to), WAY_STEP, v.vehicle.aside);
 };
 
-/**
- * Do two vehicles' ways ahead come within `gap` of each other? The crossing rule reads both ways
- * as straight lines; on a junction's arc (ADR-0055) a stopped vehicle on the lane beside the one
- * being turned into lies across that line, but not across the way.
- */
-const waysMeet = (a: readonly { x: number; z: number }[], b: readonly { x: number; z: number }[], gap: number): boolean => a.some((p) => b.some((q) => !apart(p, q, gap)));
-
 /** Steps along a vehicle's own route at which `onItsWay` looks for another's body (m): reckoning. */
 const WAY_STEP = 1;
 /** How far ahead of another vehicle going its way `onItsWay` reads where it drives next (m): reckoning. */
@@ -222,10 +209,10 @@ const onItsWay = (self: Vehicle, o: Vehicle, wayOf: () => readonly { x: number; 
   const way = wayOf();
   // Going its way, where it is and where it drives next: two ways closing in at a shallow angle (a
   // lane shifting across into the one beside, where that one turns out, G-075) bring one beside the other.
-  const at = ox * tx + oz * tz >= MERGE_COS ? [o.position, ...wayAhead(o, MERGE_AHEAD, WAY_STEP)] : [o.position];
+  const next = ox * tx + oz * tz >= MERGE_COS ? wayAhead(o, MERGE_AHEAD, WAY_STEP) : null;
   // `way[k]` lies `k * WAY_STEP` ahead along the route.
   for (let k = 1; k < way.length && k * WAY_STEP <= reach + o.vehicle.half.l; k++) {
-    if (at.every((p) => apart(way[k]!, p, width))) continue;
+    if (apart(way[k]!, o.position, width) && (next === null || clearOfAll(way[k]!, next, width))) continue;
     const gap = k * WAY_STEP - st.half.l - o.vehicle.half.l * Math.abs(ox * tx + oz * tz) - o.vehicle.half.w * Math.abs(ox * tz - oz * tx);
     // As behind the vehicle ahead, at its speed along its own heading (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).
     const allowed = safeSpeed(gap, Math.max(0, o.vehicle.v * (ox * tx + oz * tz)), FOLLOW_GAP, BRAKE, reactionOf(st));
@@ -666,7 +653,8 @@ const clearOfBodies = (ctx: SimContext, at: { x: number; z: number; tx: number; 
 const freeFor = (live: ReadonlyMap<EntityId, Vehicle>, self: Vehicle, at: Pose, speed: number, near = true): boolean => {
   const reach = self.vehicle.half.l + FOLLOW_GAP + stopWay(speed, BRAKE, reactionOf(self.vehicle));
   const ahead = (o: Vehicle) => Math.sin(o.yaw) * at.tx + Math.cos(o.yaw) * at.tz >= MERGE_COS && leaderAt(self, o, at, reach) !== null;
-  return [...live.values()].every((o) => o === self || ((!near || flat(o.position, at) >= o.vehicle.half.l + 9) && !ahead(o)));
+  for (const o of live.values()) if (o !== self && ((near && flat(o.position, at) < o.vehicle.half.l + 9) || ahead(o))) return false;
+  return true;
 };
 
 /**
