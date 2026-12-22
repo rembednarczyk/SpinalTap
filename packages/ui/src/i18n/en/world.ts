@@ -37,6 +37,8 @@ export const enWorld = {
   "map.route": "Distance on foot",
   "map.route.m": "{n} m",
   "map.route.km": "{n} km",
+  "map.route.metro": "Change to the metro: {from} → {to}",
+  "map.route.metro.short": "metro → {to}",
   "map.attribution": "Map data © OpenStreetMap contributors (ODbL) · terrain: GUGiK NMT",
   // Metro kiosk and ride.
   "metro.dialog": "Metro map",
@@ -144,6 +146,7 @@ export const enWorld = {
   "save.saved": "Game saved",
   "save.autosaved": "Autosaved",
   "save.failed": "Save failed",
+  "save.refused": "The game could not be written correctly. Your earlier save is unchanged; try again in a moment.",
   "save.exported": "Save exported",
   "save.exportFailed": "Could not export the save",
   "save.imported": "Save imported",

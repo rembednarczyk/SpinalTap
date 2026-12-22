@@ -5,23 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (14):
-- G-1261 · S3 · w PR #1976 · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
-- G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
-- G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
+Glitche w naprawie i w PR (2):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
-- G-1587 · S3 · w naprawie · tools/osm-import · Dom w budowie w1248893204 (Niecała) z LoD1 etapu budowy: wierzch 6,5-15 m za ni…
-- G-1778 · S4 · w naprawie · sim · Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-1826 · S3 · w PR #1975 · sim · Złoty hash nie obejmuje zderzeń aut z fizyką ani PIT
-- G-1841 · S4 · w naprawie · packages/sim, packages/engine · Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
-- G-1842 · S4 · w naprawie · packages/engine · Kierunkowskaz auta graczki gaśnie w połowie zmiany pasa przy prędkości do 20 km…
-- G-1843 · S4 · w naprawie · packages/engine · Prawy kierunkowskaz na zjazd z ronda nie gaśnie po zjeździe, po pełnym okrążeni…
-- G-1844 · S4 · w PR #1974 · packages/sim · Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi stat…
-- G-1849 · S4 · w PR · packages/sim · Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
-- G-1850 · S4 · w PR · packages/sim · lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
 
-Glitche S1–S2 zgłoszone i potwierdzone (0):
+Glitche S1–S2 zgłoszone i potwierdzone (1):
+- G-1933 · S2 · zgłoszone · sim · Wsiadanie w trakcie podciągania na auto cofa Seki po wysiadce na miejsce sprzed…
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -110,7 +99,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (847: ID · ważność · status · pakiet · tytuł)
+## Glitche (905: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -207,12 +196,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-354 · S4 · zgłoszone · packages/engine (`weapon-mount`) · Schowana pałka przenika brzeg spódnicy modelu VRM
 - G-360 · S3 · zgłoszone · packages/sim (nawigacja, `systems/ai`) · Nawigacja AI przepuszcza krawędź pomostu ze stopniem 0,25–0,45 m, a ruch postac…
 - G-362 · S4 · zgłoszone · tools/osm-import (`bridge-ends.ts`, wys… · Pomost mostu Lutosławskiego 0,9 m za nisko na zachodnim końcu; plac przed nim o…
-- G-364 · S4 · zgłoszone · packages/sim (`systems/ai`) · Cywil napiera w miejscu na stojącą postać, bo sonda ucieczki nie widzi postaci
 - G-365 · S4 · zgłoszone · packages/sim (`content/metro.ts`); prze… · Wyjście pawilonu metra `targ` A prowadzi na rabatę zamiast na bruk (T-158)
 - G-367 · S4 · zgłoszone · packages/engine (`renderer/metro`, cien… · Jasna „piła” pod stropem przejścia z hali na peron metra
 - G-369 · S4 · zgłoszone · packages/sim/src/systems/ai (civilian-a… · Cywil biega w kieszeni ok. 0,9 m przy graczu 1 m i drga w miejscu w pościgu 4 m…
 - G-378 · S4 · zgłoszone · packages/sim (`world/nav.ts`, `steering… · Graf poziomów łączy węzły tylko prostą: ścigający bez prostej do drzwi albo nar…
-- G-379 · S4 · zgłoszone · packages/sim (treść windy targu), G-372… · Winda targu: gracz staje na zamkniętej bramce 1,1 m i podciąga się na ściany sz…
 - G-384 · S4 · zgłoszone · packages/sim (`content/alchemia-lift.ts… · Winda Alchemii: z północnej połowy klatki na górze żaden przycisk nie jest w za…
 - G-385 · S4 · zgłoszone · packages/sim (walka, raycast) · Strzelec 15 m niżej o dwa biegi schodów metra nigdy nie trafia (shinsekai A, do…
 - G-389 · S4 · zgłoszone · packages/engine (`input`), packages/app… · Wariant A strzału jednym kciukiem: celowanie z ● nie kasuje zatrzaśniętego spri…
@@ -261,11 +248,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-463 · S4 · zgłoszone · packages/sim (test) · Złote hashe nie obejmują XP zleceń, premii za brak wykrycia i wrogów powyżej po…
 - G-464 · S4 · zgłoszone · packages/sim (test) · Model przejścia testu balansu powiela logikę gry
 - G-467 · S4 · zgłoszone · packages/sim (Alchemia), tools/glitch-s… · Chodnik przy Arkadach nie do przejścia bez skoku (T-218)
-- G-468 · S4 · zgłoszone · packages/engine (renderer) · Neon Hebi przy Arkadach czytany lustrzanie („ƎH”) z części ujęć
 - G-470 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Kostka do fasad Peowiaków dalej na zachód i po stronie południowej (T-225, T-22…
 - G-472 · S4 · zgłoszone · tools/osm-import (korekty) · Luki OSM przy Peowiaków: przesmyk z budynkiem i plac (T-227, T-229)
 - G-473 · S4 · zgłoszone · packages/ui (HUD) · Na telefonie dwa toasty naraz zasłaniają „Użyj” i skok
-- G-475 · S4 · zgłoszone · packages/ui (HUD) · Na telefonie toasty w rozmowie leżą na dwóch pierwszych opcjach koła dialogowego
 - G-476 · S4 · zgłoszone · packages/engine (renderer: modele posta… · Brak stałego testu, że zwykły glTF zachowuje kolory wierzchołków
 - G-478 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Murki `barrier=wall` przy deptakach nie mają bryły (T-234)
 - G-480 · S4 · zgłoszone · packages/engine (renderer) · Po podniesieniu ciała na ziemi zostaje ciemny przedmiot w miejscu głowy
@@ -295,7 +280,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-526 · S4 · zgłoszone · packages/engine (renderer: światła punk… · Lampa hali Alchemii oświetla przez strop ściany brył na dachu
 - G-527 · S3 · zgłoszone · tools/osm-import (korekty) · Goła ziemia na podwórzach i przy gmachach Krakowskiego Przedmieścia wschód (kra…
 - G-533 · S4 · zgłoszone · packages/sim (ruch aut) · Auto rampy P−1 nie objeżdża gracza na dolnej połowie pasa w dół
-- G-534 · S4 · zgłoszone · packages/sim (ruch aut) · Auto pojawia się tuż przy graczu poza jego widokiem i go spycha
 - G-546 · S4 · zgłoszone · packages/engine (renderer: modele), pac… · Kurosawa nosi młodzieżową bluzę z kapturem zamiast garnituru
 - G-550 · S4 · zgłoszone · packages/engine (testy) · Nieudana asercja na teksturach w testach modeli kończy worker vitest brakiem pa…
 - G-555 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Import nie rysuje obszarów `highway=service` z `area=yes`
@@ -310,8 +294,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-630 · S4 · zgłoszone · tools/osm-import · Budynki LoD1 dopasowane luźno (IoU 0,5–0,7) zostają przy starej wysokości
 - G-633 · S4 · zgłoszone · tools/osm-import, packages/engine (rece… · Klasztor Dominikanów: środek dachu 5 m nad LoD1
 - G-636 · S4 · zgłoszone · tools/osm-import, tools/glitch-scan · Bariera leżąca na ścianie budynku liczy się w skanie jako wycięta
-- G-640 · S3 · zgłoszone · packages/sim (systems/ai) · Raster AI bierze koniec niskiego pomostu za płaski teren
-- G-641 · S4 · zgłoszone · packages/sim (systems/ai) · Po utknięciu ganger planuje z tego samego pola i bez kroku w bok
 - G-642 · S4 · zgłoszone · packages/sim (testy) · Testy AI teleportują gracza na y = 0 i zadają mu obrażenia od upadku
 - G-645 · S4 · zgłoszone · packages/sim (systems/ai) · Po wczytaniu zapisu wszystkie pościgi `wide` przebudowują rastry w jednym kroku
 - G-648 · S4 · zgłoszone · tools/osm-import · Budynek z relacji bierze użytek tylko z relacji, nie z obrysu
@@ -426,7 +408,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-954 · S4 · zgłoszone · packages/sim (systems/traffic-system.ts) · Auto ruchu hamuje przed ciałem nad lub pod pasem
 - G-955 · S4 · zgłoszone · packages/sim (content/lublin teren, alc… · Chodnik Lubartowskiej zapada się w przejście rampy E Alchemii
 - G-956 · S4 · zgłoszone · packages/sim (content/alchemia terraces… · Nierówne stopnie rampy E Alchemii
-- G-957 · S4 · zgłoszone · packages/sim (content/alchemia front-pl… · Donice przy filarach arkad na placu C5 bez bryły
 - G-984 · S3 · zgłoszone · tools/osm-import (streets/graph-bands) · Goły pas przed fasadami na południu Placu Łokietka po zwężeniu Królewskiej (T-3…
 - G-985 · S4 · zgłoszone · tools/osm-import (streets) · Kawałek trawy na płytach chodnika przy (336; −230)
 - G-986 · S4 · zgłoszone · tools/osm-import (props kerb rows) · Rząd słupków z łańcuchem przerwany na łuku narożnika Placu Wolności z Dolną Pan…
@@ -467,7 +448,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1039 · S4 · zgłoszone · packages/core (world/weather.ts) · Pogoda: stany krótsze niż 10 minut gry ok. 1,3 razy na dobę
 - G-1040 · S3 · zgłoszone · tools/osm-import (plan rekwizytów) · Pomniki i rzeźby z OSM bez bryły w grze (m.in. Pomnik Matki Sybiraczki)
 - G-1041 · S4 · zgłoszone · packages/sim (systems/combat-system.ts) · Strzał z niskiej bryły (ławka, donica, skrzynia) nie liczy się jako z gruntu
-- G-1046 · S4 · zgłoszone · packages/app (sesja, metro) · Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
 - G-1051 · S4 · zgłoszone · engine · Granitowe siedzisko: gracz stoi ok. 5 cm nad kamieniem po wskoczeniu (bryła 0,5…
 - G-1062 · S4 · zgłoszone · packages/engine (renderer/activity-pose… · Artyści i widzowie przed Centrum Kultury w pozach zastępczych, bez rekwizytów
 - G-1065 · S4 · odłożone · packages/sim (movement-system pushOut) · Ciało upuszczone na krzew bez prędkości poziomej stoi w jego bryle, aż ruszy
@@ -496,10 +476,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1108 · S4 · zgłoszone · app · Powrót do tytułu w czasie jazdy metrem nie kończy jazdy
 - G-1109 · S4 · zgłoszone · tools/glitch-scan · Skan deck-paint numeruje grunty po liście, nie po id gry
 - G-1110 · S3 · zgłoszone · tools (city_qem, wypiek aut) · Wersja -lite Porsche 930 ma dziurę w burcie kierowcy (+x)
-- G-1111 · S4 · zgłoszone · sim (content/lublin/roads, worldGround) · Basen W-3: grunt jazdy to dno (-31,56 m), nie lustro wody (-30,6 m)
 - G-1113 · S4 · zgłoszone · sim (world/vehicle: step, car-act) · Auto pod HELD pchnięte tyłem w dół zbocza jedzie wstecz na hamulcu do 20 m/s
 - G-1114 · S4 · zgłoszone · tools, engine · Radiowóz Tessenu w zbliżeniu -hi: refleksy szyb, kropki na progach i jaśniejsze…
-- G-1118 · S3 · zgłoszone · engine, app · Kabura nie wraca po wczytaniu zapisu
 - G-1123 · S4 · zgłoszone · sim (test) · Test barier liczy nosiciela latarni bez wyłączenia fundamentów Fary
 - G-1124 · S4 · zgłoszone · engine mapcity (prop-lamp-mount.ts), si… · Latarnia drogowa na niskim murku stanęłaby jako pełny słup na koronie, bez fila…
 - G-1125 · S3 · zgłoszone · packages/engine (activity-rig.ts, activ… · Wysoki model postaci siedzi nad stołkiem, stopy w powietrzu
@@ -517,7 +495,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1139 · S4 · zgłoszone · sim · Aktor kurosawa-zamkowa trzy razy w GAME_ACTORS w tym samym punkcie
 - G-1140 · S4 · zgłoszone · engine · Deszcz: sprawdzenie dachów hal ok. 0,77 ms na klatkę
 - G-1142 · S3 · zgłoszone · sim · Ruch uliczny staje za autem gracza zostawionym na pasie, nie wymija go
-- G-1144 · S3 · zgłoszone · sim · Auto ruchu po RESYNC ląduje na oczach gracza
 - G-1145 · S4 · zgłoszone · sim · Auto sąsiedniego pasa długo trzyma patrol poza ulicą i blokuje RESYNC
 - G-1146 · S4 · zgłoszone · sim · Radiowóz hover szerszy niż zasięg pasa przy furgonetkach
 - G-1148 · S4 · zgłoszone · sim · lazy-hot-readers nie łapie Proxy w tablicach sceny CK
@@ -545,7 +522,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1188 · S4 · zgłoszone · sim · Auto ruchu stoi poza rozkładem, gdy gracz przy aucie na pasie patrzy pod prąd
 - G-1189 · S4 · zgłoszone · e2e · E2E: 25 wywołań newGame płaci ok. 60 s kliknięć za tłem tytułu i 30-40 s waitFo…
 - G-1190 · S4 · zgłoszone · engine · Rozruch gry pod SwiftShaderem: pierwsze długie zadanie 13-16 s, ok. 23 s kompil…
-- G-1192 · S4 · zgłoszone · engine · Gracz w kinie przed CK siedzi na stołku-skrzynce zamiast na leżaku
 - G-1193 · S4 · zgłoszone · engine · Stołek nazwanych postaci bez mebla to goły prostopadłościan
 - G-1207 · S4 · odłożone · sim · Ciało w podziemiu płycej niż ok. 1,8 m pod podłogą, którą widzą jego końce, dos…
 - G-1208 · S4 · odłożone · sim · Ciało leżące na bryle 0,6-1,2 m nieznanej gruntowi bierze wysokość końców z gru…
@@ -571,7 +547,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1253 · S4 · odłożone · sim · Szczelina węższa od ciała między podestami zrzuca potrąconego na ziemię pod nią…
 - G-1257 · S4 · odłożone · engine · Ciało spadające z krawędzi po ślizgu ma fazę slide i pozę leżenia zamiast lotu
 - G-1258 · S4 · odłożone · sim · Potrącony w szybkim ślizgu w dół schodów i ramp P-1 trzyma się stopni zamiast o…
-- G-1261 · S3 · w PR #1976 · infra · Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego:…
 - G-1264 · S4 · zgłoszone · app (gps, siatka marszu) i dane mapy · Odcięte obszary siatki marszu GPS (podwórza i pas zachodniego Nabrzeża)
 - G-1272 · S4 · odłożone · sim (packages/sim/test, tools/car-probe… · Drugi wybór atCap (same rzędy podłogi) bez testu i sondy
 - G-1274 · S4 · odłożone · sim (packages/sim/src/world/vehicle/rig… · Dostawczy na schodach 0,17/0,3 m kończy obrót z up 0,87
@@ -601,15 +576,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1304 · S3 · zgłoszone · packages/sim · Auto bez pedałów pełznie bokiem na zboczu 20–30%
 - G-1305 · S4 · zgłoszone · packages/sim · Policja v1742c/d: pierwsze auto zatrzymuje się przy skrzyżowaniu
 - G-1306 · S4 · zgłoszone · packages/sim · Policja: pullUp zatrzymuje radiowóz bliżej, niż pozwala droga hamowania
-- G-1307 · S4 · zgłoszone · packages/sim · Policja: rowSpot (pamięć miejsca postoju) nie jest odtwarzana po wczytaniu zapi…
 - G-1308 · S3 · zgłoszone · packages/sim · Policja: Grafa s12/s30 przez 40 s bez radiowozu
 - G-1309 · S4 · zgłoszone · packages/sim · Policja: kolejność ciał (zwłok) po wczytaniu zapisu inna niż przed zapisem
 - G-1310 · S4 · zgłoszone · packages/sim · Policja: pullUp przy MAX_UNITS
 - G-1311 · S4 · zgłoszone · packages/sim · gangWitnesses nie sprawdza, czy miejsce czynu leży na terenie członka gangu
 - G-1312 · S3 · zgłoszone · tools · test:related przy zmianie crime-system nie wybiera determinism, territory ani s…
 - G-1313 · S4 · zgłoszone · packages/ui · Brak wskaźnika postępu przytrzymania E3
-- G-1314 · S4 · zgłoszone · packages/engine · Broń (vE3b): letFall ogłuszonego, potem zabitego zostawia broń jako sam obraz;…
-- G-1315 · S4 · zgłoszone · packages/ui · LootTaken przy podniesieniu broni zamyka podpowiedź loot
 - G-1316 · S4 · zgłoszone · packages/sim · Zwłoki z kluczem ze starych zapisów bez broni
 - G-1317 · S3 · zgłoszone · packages/sim · Hebi: trafienie radiowozu z załogą podnosi Hebi z 1 na 2 (raport po heat.factio…
 - G-1318 · S3 · zgłoszone · packages/sim · Zakleszczenie ruchu: rondo Cybulskiego (także main, ziarno 404) i Mełgiewska/Gr…
@@ -628,7 +600,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1342 · S3 · zgłoszone · packages/engine · W TPP pięści zostają uniesione przez 15 s w czasie rozmowy
 - G-1343 · S4 · zgłoszone · QA · fists.test sprawdza stałą przed zachowaniem
 - G-1344 · S3 · zgłoszone · packages/engine · Po onProps nie odświeżają się widoki łupu w prop-views
-- G-1345 · S4 · zgłoszone · packages/persistence · migrations.ts ma 534 linie, ponad limit 500
 - G-1346 · S3 · zgłoszone · tools · test:related w pnpm gates pomija testy sim osiągane przez index.ts
 - G-1347 · S3 · zgłoszone · tools · test:related pomija corrections.test.ts przy zmianie data/osm/*.json
 - G-1348 · S3 · zgłoszone · tools/osm-import · Brak testu istnienia ID korekt OSM i landmark-heights w wyciągach
@@ -660,7 +631,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1377 · S4 · zgłoszone · Simulation / ECS (sim) · Wczytany dron zwiadowczy przesunięty, gdy graczka teleportuje się w ostatnim kr…
 - G-1378 · S4 · zgłoszone · Simulation / ECS (sim) · wipe_locator nie daje XP za hack
 - G-1379 · S4 · zgłoszone · Simulation / ECS (sim) · scanName nazywa każde auto „Radiowóz”
-- G-1380 · S4 · zgłoszone · Infra / Build (tools) · scan:tiles: rodzaje contract-* padają, gdy wczytane kafle nie mają wszystkich c…
 - G-1381 · S4 · zgłoszone · QA (e2e) · glitch-shots przekracza limit 100 s przy kliknięciu Start na Starym Mieście
 - G-1383 · S4 · zgłoszone · Infra / Build (tools/osm-import, wypiek… · Schody Podwala w1021530105: teren wbrew incline i NMT
 - G-1384 · S4 · zgłoszone · Infra / Build (tools/osm-import, rekwiz… · Targ „Pod Zamkiem” (w65351889) to pusty plac
@@ -675,11 +645,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1393 · S4 · zgłoszone · Core Domain (core) · Nieaktualny komentarz przy POLICE_CREW_HEAT
 - G-1394 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Patrol widzi graczkę, ale bez drogi po grafie pasów nie dołącza do pościgu
 - G-1395 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Balans ucieczki na poziomach 1–2 z dołączającymi radiowozami niezmierzony
-- G-1396 · S4 · zgłoszone · UI / HUD (app) · PoliceJoined: dwa patrole w jednym kroku dają dwa jednakowe komunikaty radia
-- G-1397 · S4 · zgłoszone · Simulation / ECS (sim) · police-call-system.ts blisko limitu 500 linii (491)
 - G-1399 · S4 · zgłoszone · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
-- G-1400 · S3 · w naprawie · Rendering / NPR (engine) · Daleki tłum: idący nosiciel carry_* gubi ładunek
-- G-1401 · S4 · w naprawie · Rendering / NPR (engine) · holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
 - G-1402 · S4 · zgłoszone · Infra / Build (tools) · test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - G-1403 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Podział budynku na szwie: building:part dostaje to samo id w obu kawałkach
 - G-1404 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Podział budynku na szwie: passages nie trafiają do kawałka <id>/<k>
@@ -699,7 +665,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1423 · S4 · zgłoszone · Infra / Build (tools) · Ortofoto wysokiej rozdzielczości puste dla niecala-0-1 i niecala-1-1
 - G-1424 · S4 · zgłoszone · Infra / Build (tools) · Każda nowa dzielnica przepisuje props w całym mieście
 - G-1425 · S3 · zgłoszone · Simulation / ECS (sim) · Pas Al. Unii Lubelskiej schodzi z asfaltu przy (994.7, -157)
-- G-1426 · S4 · zgłoszone · Infra / Build (tools) · scan:tiles zgłasza błąd kontraktu dla podzbioru kafli
 - G-1427 · S4 · zgłoszone · Simulation / ECS (sim) · onCarsRoute bez wstępnego filtra bbox
 - G-1431 · S4 · zgłoszone · Infra / Build (tools) · Ścieżki pod wzgórzem zamkowym w grze jako trawa
 - G-1432 · S3 · zgłoszone · Infra / Build (tools) · Przebudowa Al. Unii Lubelskiej weszła z OSM bez nawierzchni
@@ -730,7 +695,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1469 · S3 · zgłoszone · sim · Korek na Mełgiewskiej × Andersa
 - G-1470 · S4 · zgłoszone · sim · determinism.test nie obejmuje ruchu miejskiego
 - G-1471 · S4 · zgłoszone · sim · Test dojazdu do rewiru pomija węzły bez drogi
-- G-1472 · S4 · zgłoszone · tools · scan:tiles niecala: kontrakty padają bez chunka podwale-1-1
 - G-1473 · S4 · później · sim · seekCover: strzelec bez walki szuka osłony co krok
 - G-1475 · S4 · zgłoszone · sim · Test straganu nie sprawdza obszaru sceny plac-litewski
 - G-1476 · S4 · zgłoszone · sim · Odstęp linii tłumu i ławek nie widzi mebli scen
@@ -753,15 +717,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1536 · S4 · zgłoszone · engine · Pole reference w camera-rig publiczne i zapisywalne z zewnątrz
 - G-1541 · S4 · zgłoszone · sim · Post patrolu Rynku (543; -60) przyklejany do ściany 6,9 m dalej
 - G-1817 · S4 · zgłoszone · packages/sim (systems/ai/civilian-ai-sy… · Wroga ulica: pierścień nieruchomych przechodniów wokół gracza stojącego przy tr…
-- G-1545 · S4 · zgłoszone · sim · Auta w skośnym pasie w55897048 stoją pod złym kątem po imporcie Chopiny
-- G-1547 · S4 · zgłoszone · engine · Plan pasów po metrze do Nabrzeża i z powrotem różni się od startowego po imporc…
 - G-1548 · S3 · częściowo · sim · Karłowicza 4 w67884909 o 26 m za niska po imporcie Chopiny
 - G-1549 · S3 · zablokowane · engine · lane-dead-end przed czterema skrzyżowaniami połączonymi w OSM w Chopinie
 - G-1550 · S4 · zgłoszone · sim · Kładki przy Karskiego i schody Chopiny niezgodne z terenem i OSM
-- G-1552 · S3 · zgłoszone · engine · Dziury za szybami w Porsche, Datsunie i radiowozie widoczne przez throughGlass
 - G-1553 · S4 · zgłoszone · engine · Dostawczak: oko kierowcy na wysokości stopy szyby
 - G-1554 · S4 · zgłoszone · engine · Pasek drzwi przy krawędzi dachu Kozła bez źródła modelu
-- G-1555 · S4 · częściowo · sim · Bariera n4396149267 w Chopinie 0,4 m za brzegiem chunka
 - G-1561 · S3 · zgłoszone · sim · Bloki z wysokością default o ok. 10 m za niskie: Prusa 6, Probostwo 19a
 - G-1562 · S4 · zgłoszone · sim · Wysokości default i levels poniżej NMPT o 4–8 m (6 budynków)
 - G-1563 · S4 · zgłoszone · sim · Obrysy łączące niską i wysoką część budynku: Staszica 14, Hotel PZM
@@ -781,8 +741,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1584 · S4 · zgłoszone · tools/osm-import · Komentarz corrections-surface.ts podaje kalibrację 196,15 (KRON86)
 - G-1585 · S4 · zgłoszone · sim (systems/ai) · Strażnik Tessenu z zasłoniętą linią ognia stoi i trzyma żeton zamiast zmienić p…
 - G-1586 · S4 · zgłoszone · sim (systems/ai) · NPC fixers lub clinic z combatant nie liczy się dla Tessenu jako cywil
-- G-1587 · S3 · w naprawie · tools/osm-import · Dom w budowie w1248893204 (Niecała) z LoD1 etapu budowy: wierzch 6,5-15 m za ni…
-- G-1588 · S3 · częściowo · sim (systems/ai) · Radiowozy nie strzelają w pościgu przy 12 m/s
 - G-1589 · S4 · zgłoszone · sim · Zderzenie aut pętli przy Chopinie/Krakowskim (-343; -73), ziarno 27
 - G-1590 · S4 · zgłoszone · tools/osm-import · Sądowa kończy się w skrzyżowaniu ze Spokojną (-395; -244)
 - G-1592 · S4 · zgłoszone · tools/osm-import · Szczeliny nawierzchni przy końcach przedłużenia ulic po G-1546
@@ -798,7 +756,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1613 · S3 · zgłoszone · sim · Mełgiewska na zachód: pasy kończą się na krawędzi mapy, auta stoją w widoku
 - G-1615 · S3 · zgłoszone · sim · Tysiąclecia (585,368): długie postoje aut także na main
 - G-1616 · S4 · zgłoszone · engine (renderer) · Hovercar cyber: zbliżenie nie podmienia wersji bliskiej, z fotela widać odłamki
-- G-1617 · S4 · zgłoszone · tools (orto) · Tablica ortho-widths.generated.ts nieaktualna na main (brak dróg Niecałej)
 - G-1618 · S4 · zgłoszone · tools (osm-import) · removeCollinear w chunkGround usuwa wierzchołki w kolejności pierścienia: paski…
 - G-1620 · S4 · zgłoszone · sim (systems/ai) · Radiowóz jadący do wezwania zjeżdża na chodnik i trawę na skrzyżowaniu Grafy (2…
 - G-1621 · S4 · zgłoszone · engine (renderer) · Celowanie liczone od prawego barku, lufa obok: ok. 1° odchyłki bez klipów
@@ -836,7 +793,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1686 · S4 · zgłoszone · tools (osm-import) · Nieczytelny roof:colour=ciemny w OSM (w375214403, Czechówka)
 - G-1688 · S4 · zgłoszone · packages/engine (renderer) · Neon SAKE dolną krawędzią w cokole w66286362 (Stare Miasto)
 - G-1692 · S3 · zgłoszone · sim · Dwa radiowozy Tessenów podjeżdżające symetrycznie do krzyżówki czekają na siebi…
-- G-1693 · S4 · zgłoszone · sim · Niedopałki i kubek przy kocu straganu Placu Zamkowego 1–5 mm pod brukiem (wyjąt…
 - G-1694 · S3 · zgłoszone · sim · Długi postój na włączeniu Andersa w Mełgiewską (seed 15)
 - G-1695 · S3 · zgłoszone · sim · Zderzenia na Mełgiewskiej/Andersa w minucie szczytu
 - G-1696 · S4 · zgłoszone · sim · Ugięcie statyczne kół auta z jednej sprężyny (przód) dla wszystkich kół
@@ -906,7 +862,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1774 · S4 · zgłoszone · sim · Furgonetka miejsca zbrodni ma stały pełny stop w dzień i w nocy
 - G-1775 · S4 · zgłoszone · e2e · Migawki reference-m0 i market-shopper-bag zmieniają się bez zmiany w kadrze
 - G-1777 · S4 · zgłoszone · sim · Dwa auta ruchu czekają na siebie nawzajem 1–2 s na skrzyżowaniu przy Grafie
-- G-1778 · S4 · w naprawie · sim · Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
 - G-1779 · S4 · zgłoszone · engine · Tylny kierunkowskaz Kozła GT na wysokości reflektora, niżej niż tylne światła
 - G-1780 · S4 · zgłoszone · sim · Kierunkowskaz bez wyprzedzenia przy wjeździe gościa na pierścień i przy zawinię…
 - G-1781 · S4 · zgłoszone · sim · Dwa łuki trasy ruchu o skręcie 0,49 rad tuż pod progiem kierunkowskazu
@@ -935,29 +890,121 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1818 · S3 · odłożone · tools/osm-import · Łącznik Al. Unii na północ (897,-858 → 922,-827) bez pasów, krótszy niż MIN_ROU…
 - G-1819 · S4 · odłożone · tools/osm-import · Droga w94239557 z access=no trafia do ruchu
 - G-1820 · S3 · odłożone · packages/sim · Cztery testy czerwone po imporcie Zamojskiej (lane-planner, tile-registry-parke…
-- G-1823 · S4 · zgłoszone · packages/sim · Auto po włamaniu stoi na biegu wstecznym, na postoju świeci lampa cofania
 - G-1825 · S4 · zgłoszone · packages/engine · Kierunkowskaz auta graczki: zmiana pasa poniżej 20 km/h gasi sygnał, prawy po r…
-- G-1826 · S3 · w PR #1975 · sim · Złoty hash nie obejmuje zderzeń aut z fizyką ani PIT
-- G-1828 · S4 · zgłoszone · sim · Fazy PIT liczone bez worldTimeScale
-- G-1829 · S4 · zgłoszone · sim · Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
-- G-1833 · S4 · zgłoszone · tools · Cztery trójkąty nosa radiowozu w zakresie szkła
 - G-1836 · S4 · zgłoszone · packages/sim · Dwa auta na skrzyżowaniu hamują prawie do zera, gdy reguły skrzyżowania i ciał…
-- G-1837 · S3 · potwierdzone · packages/sim/src/systems/ai · Załoga blokady schodzi ok. 18 m z jezdni i nie wraca przy remount
-- G-1838 · S3 · zgłoszone · packages/sim · Radiowóz po PIT-cie stoi w fazie wait na pasie przeciwnym, auto z naprzeciwka w…
-- G-1839 · S3 · zgłoszone · packages/sim · Radiowóz staje przy aucie mijającym go z naprzeciwka i gubi graczkę
-- G-1841 · S4 · w naprawie · packages/sim, packages/engine · Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
-- G-1842 · S4 · w naprawie · packages/engine · Kierunkowskaz auta graczki gaśnie w połowie zmiany pasa przy prędkości do 20 km…
-- G-1843 · S4 · w naprawie · packages/engine · Prawy kierunkowskaz na zjazd z ronda nie gaśnie po zjeździe, po pełnym okrążeni…
-- G-1844 · S4 · w PR #1974 · packages/sim · Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi stat…
-- G-1849 · S4 · w PR · packages/sim · Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
-- G-1850 · S4 · w PR · packages/sim · lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
+- G-1839 · S3 · później · packages/sim · Radiowóz staje przy aucie mijającym go z naprzeciwka i gubi graczkę
 - G-1851 · S4 · zgłoszone · packages/sim · Skrytka Hebi przy blokadzie i celu z cechą paranoid nie ma okna drogi cichej
 - G-1852 · S4 · zgłoszone · packages/ui · Po upuszczeniu całego stosu fokus może spaść na body, gdy przycisk Upuść znika
 - G-1853 · S4 · zgłoszone · tools · Radiowóz: ciemny pas nad deską widoczny z fotela
-- G-1854 · S3 · zgłoszone · tools · test:related nie wybiera tile-ids-save przy zmianie SAVE_SCHEMA_VERSION
 - G-1855 · S4 · zgłoszone · sim · Ziarna 1, 3 i 7 dają ten sam przebieg sceny blokady
 - G-1856 · S3 · zgłoszone · sim · Auto graczki potrąca załogę blokady na Solidarności i Biernackiego
 - G-1857 · S3 · zgłoszone · sim · Objazd auta graczki po PASS_AFTER nie sprawdza jezdni ani ruchu z przeciwka
+- G-1859 · S4 · zgłoszone · engine · Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sy…
+- G-1860 · S4 · zgłoszone · engine · Kierunkowskaz gaśnie przy łuku i zmianie pasa w tę samą stronę albo dwóch zmian…
+- G-1861 · S4 · zgłoszone · packages/sim (props, osm-import) · Kosz na Krakowskim (−66,4; 61) przesunięty o 3 m wzdłuż ścieżki na rabatę (ADR-…
+- G-1863 · S3 · zgłoszone · sim · Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
+- G-1865 · S4 · zgłoszone · e2e (QA), Infra · E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy pod…
+- G-1866 · S3 · zgłoszone · packages/engine (vehicles), tools/city_… · Spód Datsuna i radiowozu ma dziury: promienie z dołu przechodzą na wylot
+- G-1867 · S4 · zgłoszone · tools · Porsche: odłamek ciemnej listwy na oparciu fotela widoczny przez szybę z boku
+- G-1868 · S3 · zgłoszone · sim · Radiowóz obławy z jednym policjantem: strzelec z okna strzela, choć w aucie jes…
+- G-1869 · S3 · zgłoszone · sim · Obława W-3: graczka za kierownicą bez heat odjeżdża, a załoga obławy wysiada
+- G-1871 · S3 · zgłoszone · tools · test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/…
+- G-1872 · S3 · zgłoszone · tools · file-times.json: baked-terrain 32 ms w CI wobec 26 s lokalnie, zły podział test…
+- G-1876 · S3 · zgłoszone · app · Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
+- G-1877 · S3 · zgłoszone · app · Ekran końca gry zostaje po F9, a jego zamknięcie kasuje prawdziwe zakończenie w…
+- G-1878 · S3 · zgłoszone · persistence · Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
+- G-1879 · S3 · zgłoszone · engine (audio) · iOS: po rozmowie lub Siri gra zostaje bez dźwięku (AudioContext „interrupted”)
+- G-1880 · S4 · zgłoszone · sim · Wyciek nasłuchu Disturbance systemu ruchu przy każdym wczytaniu
+- G-1881 · S4 · zgłoszone · app · Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
+- G-1882 · S4 · zgłoszone · app · Komunikat „wczytano” ginie, gdy kafle mapy dochodzą asynchronicznie
+- G-1883 · S4 · zgłoszone · app · Wczytanie zapisu pieszo w trakcie jazdy gra zgaszenie silnika i drzwi
+- G-1884 · S4 · zgłoszone · ui · Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
+- G-1885 · S4 · zgłoszone · app · Przytrzymanie F5 lub F9 zapisuje albo wczytuje w kółko
+- G-1886 · S4 · zgłoszone · app · Eksport zapisu może się urwać w Safari (revokeObjectURL po 0 ms)
+- G-1887 · S4 · zgłoszone · sim · Wczytanie w aucie zmienia obrót gracza, a w trakcie wsiadania pozycję o 1–3 m
+- G-1888 · S3 · zgłoszone · tools · test:related nie wybiera testów, które składają nazwę pliku w czasie działania…
+- G-1889 · S3 · zgłoszone · sim/ai · Po przegranej ochronie Oyajiego fala Hebi zostaje w walce na zawsze: nie odpusz…
+- G-1890 · S3 · zgłoszone · sim/ai · Strażnik z tropem bez drogi zostaje podejrzliwy na zawsze
+- G-1891 · S3 · zgłoszone · sim · Gang dalej proponuje robotę przy przestępstwie ulicznym, które się skończyło
+- G-1892 · S4 · zgłoszone · sim · Policjant chwycony przy drzwiach radiowozu znika graczce z rąk
+- G-1893 · S4 · zgłoszone · sim · Strzał w radiowóz z załogą w środku na wezwaniu nie jest napaścią
+- G-1894 · S4 · zgłoszone · sim · Przy trzymanym skanerze pościg wygasa w czasie rzeczywistym, a ścigający zwalni…
+- G-1895 · S4 · zgłoszone · sim/ai · Znalazca budzi nieprzytomnego przez strop, a znalazca bez drogi blokuje ciało d…
+- G-1896 · S4 · zgłoszone · sim · Radiowóz z zabitą załogą wypuszcza nową po powrocie do pościgu
+- G-1897 · S4 · zgłoszone · sim · Patrol bez drogi do graczki szuka jej od nowa w każdym kroku
+- G-1899 · S4 · zgłoszone · engine · Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
+- G-1900 · S4 · zgłoszone · engine · Deszcz wznowiony w ok. 0,8 s po zatrzymaniu nie rusza
+- G-1901 · S4 · zgłoszone · engine · Lista passów kamery rośnie o pusty wpis przy każdym włączeniu efektu
+- G-1902 · S4 · zgłoszone · engine · Po zniknięciu budynku zostają przęsła prowadzące do niego
+- G-1903 · S4 · zgłoszone · engine · Shadery szyldów i poświat liczą pow z możliwej ujemnej podstawy i odwrócony smo…
+- G-1904 · S3 · zgłoszone · tools, .github · Cotygodniowe odświeżenie mapy od 14.11 nie otworzyło żadnego PR-a i nikt tego n…
+- G-1906 · S3 · zgłoszone · tools · map:refresh nie piecze terenu ani mapy, a tablice pieczenia są poza jego commit…
+- G-1907 · S3 · zgłoszone · tools/osm-import · Zerwane pobieranie OSM zostawia mieszankę starych i nowych dzielnic, a raport p…
+- G-1912 · S3 · zgłoszone · tools/grid-verify · grid:verify daje „bez nowych”, gdy skan albo scan:diff padł
+- G-1914 · S3 · zgłoszone · tools · apk-fetch kasuje cudze podkatalogi, gdy dostanie wspólny katalog
+- G-1916 · S4 · zgłoszone · tools/osm-import · osm:fetch nie ponawia zerwanego połączenia
+- G-1917 · S4 · zgłoszone · tools/osm-import · osm:fetch zapamiętuje odpowiedź 200 z błędem usługi w treści
+- G-1918 · S4 · zgłoszone · tools/gugik · Przerwane rozpakowanie danych GUGiK zostaje przyjęte jako pełne
+- G-1919 · S4 · zgłoszone · tools/orkiestracja · ci-wait i merge-pr mogą uznać CI za zielone, zanim powstaną zadania zależne
+- G-1920 · S4 · zgłoszone · tools/orkiestracja · main-check: zielone przy 0 testów, pominięcie przy samych usunięciach, brak blo…
+- G-1921 · S4 · zgłoszone · tools/orkiestracja · handoff po błędzie przeliczenia mapy wypycha przy ponowieniu mapę nieprzeliczoną
+- G-1922 · S4 · zgłoszone · tools/orkiestracja · Tablica: confirm zapisuje wszystkie partie jako wysłane już po pierwszej
+- G-1923 · S4 · zgłoszone · tools/orkiestracja · night.sh ucina plik stanu, gdy brakuje znacznika końca trybu nocnego
+- G-1924 · S4 · zgłoszone · tools/test-related · test:related pomija pliki nieśledzone i przyjmuje literówkę w ścieżce jako sukc…
+- G-1925 · S4 · zgłoszone · tools/ci-scope · ci-scope nie uruchamia testów po zmianie samych skryptów, które te testy czytają
+- G-1926 · S4 · zgłoszone · tools, .github · ci.yml gubi kod wyjścia przy podziale testów, a pusta lista przechodzi
+- G-1927 · S4 · zgłoszone · tools/hashes · hashes:check uznaje plik z samymi pominiętymi testami za zgodny
+- G-1928 · S4 · zgłoszone · tools/glitch-scan · Skan kafli po padnięciu łączy klucze ze starym raportem, a log merge:main ma ws…
+- G-1929 · S4 · zgłoszone · tools/rejestry · rej.py zapisuje rejestr wprost, bez blokady
+- G-1930 · S4 · zgłoszone · e2e · Budżet npr-perf przechodzi przy pustej klatce
+- G-1931 · S4 · zgłoszone · engine · Test poprawki G-049 (reklama nad niższym budynkiem) niczego nie sprawdza
+- G-1932 · S4 · zgłoszone · engine, tools · Test neonów i hologramów w signage.test zawsze przechodzi
+- G-1933 · S2 · zgłoszone · sim · Wsiadanie w trakcie podciągania na auto cofa Seki po wysiadce na miejsce sprzed…
+- G-1934 · S3 · zgłoszone · sim · Wsiadanie z drabiny zostawia wspinanie: po wysiadce Seki nie chodzi ani nie ska…
+- G-1935 · S3 · zgłoszone · sim · Kierowca wyrzucony przy kradzieży biegnie w powietrzu albo pod jezdnią
+- G-1936 · S4 · zgłoszone · sim, persistence · Przy limicie własnych aut znika to o najniższym numerze, a nie najdawniej zosta…
+- G-1937 · S4 · zgłoszone · sim · Włamanie do auta z ukrytym ciałem daje pusty bagażnik
+- G-1938 · S4 · zgłoszone · sim · Spłoszony kierowca nie zwalnia na zawrotce
+- G-1939 · S4 · zgłoszone · sim · Deszcz nie zmienia przyczepności auta: parametr grip nie jest podawany
+- G-1940 · S3 · zgłoszone · engine · Jedno nieudane pobranie modelu zostawia postacie tła z pożyczanym ubraniem bez…
+- G-1941 · S3 · zgłoszone · app, engine · W pauzie obraz drży, a kroki dalej są odmierzane
+- G-1942 · S4 · zgłoszone · ui · Przycisk „Użyj” na dotyku zostaje wciśnięty, gdy zniknie pod palcem
+- G-1943 · S4 · zgłoszone · ui · Przycisk kucania na dotyku świeci po wysiadce z auta
+- G-1944 · S4 · zgłoszone · engine (audio) · Krople i syk aut słychać z pełną głośnością w metrze i pokojach
+- G-1945 · S4 · zgłoszone · engine (camera) · Trafienie w bezruchu przechyla kamerę bez wstrząsu
+- G-1946 · S4 · zgłoszone · engine · Broń po nieudanym pobraniu zostaje zastępczą bryłą albo niewidoczna do końca se…
+- G-1947 · S4 · zgłoszone · engine (input) · Jedna odmowa blokady kursora wyłącza ją do przeładowania strony
+- G-1948 · S4 · zgłoszone · engine (camera) · Kąt widzenia skacze na ok. 1 s po wczytaniu w aucie
+- G-1949 · S4 · zgłoszone · engine (camera) · Za kierownicą kamera liczy te same promienie dwa razy
+- G-1950 · S4 · zgłoszone · engine · Szablony wyglądu tłumu nigdy nie są zwalniane
+- G-1951 · S3 · zgłoszone · app · HUD: licznik RAM zostaje z poprzedniej gry po wczytaniu i nowej grze
+- G-1952 · S3 · zgłoszone · app · Kiosk metra zostaje otwarty pod ostrzałem
+- G-1953 · S3 · zgłoszone · ui · Breach Protocol nie reaguje na pada ani Escape
+- G-1954 · S4 · zgłoszone · ui · Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
+- G-1955 · S4 · zgłoszone · app · Premia kontraktu znika z HUD po wczytaniu
+- G-1956 · S4 · zgłoszone · ui · Okno czekania: Enter na Anuluj czeka godziny
+- G-1957 · S4 · zgłoszone · ui · Ekwipunek: klawisze działają na siatkę pod arkuszem wyrzucenia rzadkiego przedm…
+- G-1958 · S4 · zgłoszone · ui · Podgląd leczenia pomija perk Polowy medyk
+- G-1959 · S4 · zgłoszone · ui · Przytrzymane E zamyka świeży sklep i kiosk albo bierze cały łup
+- G-1960 · S4 · zgłoszone · ui · Ponowny import tego samego pliku zapisu nic nie robi
+- G-1961 · S4 · zgłoszone · app · Pusta strona, gdy nie dojdzie główny moduł gry
+- G-1962 · S4 · zgłoszone · ui · Liczby po polsku z kropką zamiast przecinka
+- G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
+- G-1964 · S3 · zgłoszone · sim · Cel trafiony przez Seki, a dobity przez cudze auto, liczy się jako jej zabójstwo
+- G-1965 · S3 · zgłoszone · tools · main-check zgłasza czerwony main, gdy test padł z braku pamięci albo czasu na p…
+- G-1966 · S3 · potwierdzone · sim · Wybuch ładunku Seki rani i zabija pracowników W-3 bez napaści i morderstwa
+- G-1967 · S3 · potwierdzone · sim · Wybuch pomija pancerz i poziom trudności, gdy rani Seki
+- G-1968 · S3 · potwierdzone · sim · Cudze trafienie alarmuje gangera przeciw Seki i zdradza jej położenie
+- G-1969 · S3 · potwierdzone · sim · Śmierć bez sprawcy obniża reputację Seki
+- G-1970 · S3 · zgłoszone · sim · Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
+- G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
+- G-1972 · S3 · potwierdzone · sim · Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
+- G-1973 · S3 · potwierdzone · sim · Zryw za kierownicą daje chwilę nietykalności
+- G-1974 · S3 · potwierdzone · sim · Wsiadanie do auta w locie kasuje obrażenia od upadku
+- G-1975 · S3 · potwierdzone · sim · Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
+- G-1976 · S4 · zgłoszone · sim · Siadanie na leżaku nie kończy podciągania
+- G-1977 · S3 · potwierdzone · app · Telefon i menu postaci otwierają się nad oknem czekania, a Enter pod nimi przew…
+- G-1978 · S4 · zgłoszone · ui · Klawisz B zmienia stację radia pod telefonem, czekaniem, przejazdem metra i ekr…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1213,7 +1260,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Lublin
 - 20.12 · Kolejka ADR-ów od najbliższych końca (20.12, polecenie użytkownika „pokolejkuj od tych najbardziej skończonych”)
 
-## Topografia (438: ID · miejsce · status)
+## Topografia (440: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1653,3 +1700,5 @@ Decyzje z 7 dni do 20.12 (76):
 - T-440 · Niecała, Al. Solidarności w40049900 (−450…−120; 523…537) · do poprawy, niski priorytet → G-1792
 - T-441 · Niecała, Al. Solidarności w351479482 (−120…0; 531…524) · do poprawy → G-1793
 - T-442 · Niecała, Szeligowskiego w174002742 (−108…−98; 735…790) · do poprawy po weryfikacji → G-1795
+- T-443 · Krakowskie Przedmieście i inne dzielnice, 74 punkty pasa ruchu pieszego · celowe
+- T-444 · Krakowskie Przedmieście (−66,4; 61) · do poprawy, S4 → G-1861

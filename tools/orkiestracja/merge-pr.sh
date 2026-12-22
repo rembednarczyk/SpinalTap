@@ -16,9 +16,10 @@
 #     generowane (PR je zmienia albo tools/osm-import), złoty hash (PR zmienia packages/sim/src), kontrakty core
 #     (decyzje użytkownika 12.12 i 19.12; czerwony main po scaleniu: od razu revert PR-a);
 #  4. `gh api -X PUT …/pulls/<PR>/merge -f merge_method=squash -f sha=<pełny sha>`;
-#  5. podane worktree agentów, tylko te tego PR-a (gałąź PR-a albo czysty HEAD zawarty w head PR-a; inne pominięte
-#     z uwagą na stderr): `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
-#     gałęzi harnessu `worktree-<nazwa katalogu>` i lokalnej gałęzi PR-a. Bieżącego ani głównego worktree nie usuwa.
+#  5. podane worktree agentów, tylko czyste z HEAD zawartym w head PR-a, także te na gałęzi PR-a (inne zostają,
+#     z uwagą na stderr: G-1913): `git worktree unlock`, `git worktree remove --force`, `git branch -D` ich gałęzi,
+#     gałęzi harnessu `worktree-<nazwa katalogu>` i lokalnej gałęzi PR-a, o ile nie mają commitów spoza head i main.
+#     Bieżącego ani głównego worktree nie usuwa.
 # Wynik (stdout, jedna linia): `merge-pr: PR #<n> scalony squash, sha <sha scalenia> (head <sha>); …`.
 # --dry-run czyta PR, CI i git naprawdę, a scalenie i sprzątanie tylko wypisuje.
 # Kody: 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba,
@@ -34,7 +35,7 @@ Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
 Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main od bazy nie zmienił
   plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
-  i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
+  i ich gałęzie, o ile są czyste i całe w scalonym head (inne zostają, uwaga na stderr). --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
 Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba,
   10 PR wstrzymany po NIE PRZYJĘTE (lista ORKIESTRACJA_WSTRZYMANE; zdejmuje pnpm state --release albo handoff).
 POMOC
@@ -146,6 +147,7 @@ branches=()
 git show-ref --verify -q "refs/heads/$ref" && branches+=("$ref")
 removed=0
 warn=()
+kept=()
 for w in "${wts[@]}"; do
   if [ ! -d "$w" ]; then warn+=("brak $w"); continue; fi
   w=$(cd "$w" && pwd -P)
@@ -154,14 +156,18 @@ for w in "${wts[@]}"; do
     continue
   fi
   b=$(git -C "$w" symbolic-ref --short -q HEAD || true)
-  # Blokada (13.12, z kopii scal.sh): usuwa tylko worktree tego PR-a: gałąź PR-a albo HEAD zawarty w scalonym
-  # head i bez niezacommitowanych zmian. Inaczej to praca innego agenta.
-  if [ "$b" != "$ref" ]; then
-    whead=$(git -C "$w" rev-parse HEAD)
-    if ! git merge-base --is-ancestor "$whead" "$sha" 2>/dev/null || [ -n "$(git -C "$w" status --porcelain 2>/dev/null)" ]; then
+  # Blokada (13.12, z kopii scal.sh; od G-1913 także dla worktree na gałęzi PR-a): usuwa tylko worktree z HEAD
+  # zawartym w scalonym head i bez niezacommitowanych zmian. Inaczej to praca innego agenta albo poprawki autora
+  # bez pushu, których squash nie ma.
+  whead=$(git -C "$w" rev-parse HEAD)
+  if ! git merge-base --is-ancestor "$whead" "$sha" 2>/dev/null || [ -n "$(git -C "$w" status --porcelain 2>/dev/null)" ]; then
+    if [ "$b" = "$ref" ]; then
+      warn+=("zostawiam $w (gałąź $b PR-a #$pr: ma commity bez pushu albo zmiany, których scalenie nie objęło)")
+    else
       warn+=("pomijam $w (gałąź ${b:-odłączona}: nie należy do PR-a #$pr albo ma zmiany)")
-      continue
     fi
+    [ -z "$b" ] || kept+=("$b")
+    continue
   fi
   [ -z "$b" ] || [[ " ${branches[*]} " == *" $b "* ]] || branches+=("$b")
   # The harness names the worktree `agent-<id>` and leaves a branch `worktree-agent-<id>` beside the
@@ -173,6 +179,12 @@ for w in "${wts[@]}"; do
 done
 deleted=()
 for b in "${branches[@]}"; do
+  [[ " ${kept[*]:-} " != *" $b "* ]] || continue
+  # Gałąź z commitami spoza scalonego head i main zostaje: po `branch -D` byłyby tylko w reflogu (G-1913).
+  if ! git merge-base --is-ancestor "$b" "$sha" 2>/dev/null && ! git merge-base --is-ancestor "$b" origin/main 2>/dev/null; then
+    warn+=("zostawiam gałąź $b (commity spoza scalonego head PR-a #$pr)")
+    continue
+  fi
   if zdalnie git branch -q -D "$b"; then deleted+=("$b"); else warn+=("nie usunięto gałęzi $b"); fi
 done
 for x in "${warn[@]}"; do echo "merge-pr: uwaga: $x" >&2; done

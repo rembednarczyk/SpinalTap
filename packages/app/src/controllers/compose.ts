@@ -7,6 +7,7 @@ import { bindHaptics } from "../haptics";
 import { bindEventPresenter } from "../event-presenter";
 import { stationOfDistrict } from "../metro";
 import { type KnotLines, type KnotPool, createKnotLines, createKnotPool, createKnotRenderer } from "../phone";
+import { type Panels, createPanels } from "../panels";
 import type { GameSessionDeps } from "../session-deps";
 import { Wave1Hud } from "../wave1-hud";
 import { Wave2Hud } from "../wave2-hud";
@@ -55,6 +56,8 @@ export interface SessionHooks {
 
 /** The controllers of one game session (ADR-0031). */
 export interface Controllers {
+  /** Every panel by what it does to the game (H10). */
+  readonly panels: Panels;
   readonly focus: Focus;
   readonly hints: HintSync;
   readonly dialogue: DialogueController;
@@ -135,6 +138,7 @@ const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, 
 export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Controllers => {
   const { bus, sim } = s;
   const { ui, audio, render } = deps;
+  const panels = createPanels(() => controllers);
   // The prompt as the simulation holds it, not the last event: after a load that event was the old game's.
   const focus = focusOf(deps.onFocusChange, s.inControl, () => showPrompt(ui, sim().session.focusPrompt));
   const hints = new HintSync({ bus, sim, ui, host: deps.hints, touch: deps.touch });
@@ -143,9 +147,10 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const shop = new ShopController({ sim, ui, focus, talk: (id) => dialogue.open(id) });
   const loot = new LootController({ sim, ui, focus });
   const endScreen = new EndScreenController({ sim, ui, focus });
-  // Set below; the presenter only calls these hooks once the game runs.
+  // Set below; the presenter only calls its hooks once the game runs.
   let metro: MetroController | null = null;
-  let free = (): boolean => false;
+  // Playing, and no panel up that the character menu, the kiosk and an encounter wait for.
+  const free = () => s.screen() === "playing" && !panels.anyOpen("blocksMenus");
   bindEventPresenter(bus, render, audio, ui, {
     playerId: () => sim().player()?.id ?? null,
     drivingId: () => sim().session.driving,
@@ -181,18 +186,16 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   };
   const wave1 = new Wave1Hud(bus, ui, hudHooks);
   const wave2 = new Wave2Hud(bus, ui, hudHooks);
-  // Playing, and no conversation, shop, bag or kiosk on screen.
-  free = () => s.screen() === "playing" && !dialogue.isOpen && !shop.isOpen && !loot.isOpen && !metro?.isOpen && !metro?.riding && !endScreen.isOpen;
   const settings = new SettingsController(ui, deps.settings);
   const graphics = new GraphicsEffectsController(ui, settings, render);
   const siteTexts = new SiteTextsController(ui, render);
   const held = deps.weather ? typicalWeather(deps.weather) : null;
   const weather = new WeatherController({ sim, render, audio, forced: () => held });
-  const travel = createTravel(deps, s, lines, focus, settings, wave1, weather, () => free());
+  const travel = createTravel(deps, s, lines, focus, settings, wave1, weather, free);
   metro = travel.metro;
   const hack = new HackController({ sim, ui, audio, focus, inControl: s.inControl });
   const character: CharacterMenuController = new CharacterMenuController({ sim, ui, focus, preview: deps.preview, canOpen: free, syncHud: () => hud.sync() });
-  const phone = new PhoneController({ ui, audio, focus, canOpen: () => free() && !character.isOpen && !hack.breachOpen, readThread: (from) => wave1.readThread(from) });
+  const phone = new PhoneController({ ui, audio, focus, canOpen: () => s.screen() === "playing" && !panels.anyOpen("blocksPhone"), readThread: (from) => wave1.readThread(from) });
   const gps = new GpsController(ui, deps.workClock ?? null, deps.tiles);
   const hud: HudSync = new HudSync({
     sim,
@@ -205,7 +208,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     wave2,
     panels: {
       screen: s.screen,
-      talking: () => dialogue.isOpen || shop.isOpen || loot.isOpen || hack.breachOpen || phone.isOpen || travel.metro.isOpen || wait.isOpen || endScreen.isOpen,
+      talking: () => panels.anyOpen("holdsBanners"),
       riding: () => travel.metro.riding,
       characterOpen: () => character.isOpen,
       loot: () => loot.lootFrame(),
@@ -213,7 +216,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     },
   });
   // A takedown's grip is not in the save (G-253): the save waits for its end.
-  const canSave = () => sim().session.takedown === null && !dialogue.isOpen && !shop.isOpen && !loot.isOpen && !travel.metro.isOpen && !travel.metro.riding && s.screen() !== "dead" && s.screen() !== "title" && s.screen() !== "loading";
+  const canSave = () => sim().session.takedown === null && !panels.anyOpen("blocksSave") && s.screen() !== "dead" && s.screen() !== "title" && s.screen() !== "loading";
   // A flight is not in the save (G-335): no fall speed, peak or mantle, so it would load standing
   // still in mid-air. A ladder is resumed on load (the ladder system, `resumeOnLadderTop`).
   const airborne = () => {
@@ -239,8 +242,9 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const difficulty = new DifficultyController({ sim, ui, screen: s.screen });
   const progression = new ProgressionController({ sim, menuOpen: () => character.isOpen, syncHud: () => hud.sync() });
   const facts = () => ({ fighting: hud.fightOn, airborne: airborne() });
-  const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
+  const canOpenWait = () => s.screen() === "playing" && !panels.anyOpen("blocksWait");
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
   const wake = new WakeController({ sim, bus, render });
-  return { focus, hints, dialogue, wake, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
+  const controllers: Controllers = { panels, focus, hints, dialogue, wake, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
+  return controllers;
 };

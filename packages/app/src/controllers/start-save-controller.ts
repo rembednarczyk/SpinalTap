@@ -1,6 +1,7 @@
 import { type DifficultyProfile, type Locale, type SaveSnapshot, textRef } from "@seki/core";
 import { Simulation } from "@seki/sim";
 import { type StartSaveIntents, type UiStore, W3_SLICE_SLOT, translate } from "@seki/ui";
+import { saveErrorText } from "../presenters/save-error";
 import { w3SliceSnapshot } from "../start-save";
 import { slotDateLabel } from "./save-controller";
 import { pushToastTimed } from "./shared";
@@ -40,7 +41,7 @@ export class StartSaveController implements StartSaveIntents {
       const meta = { label: slotDateLabel(this.deps.now(), this.locale), objective: translate(this.locale, "newGame.w3Place") };
       await this.deps.write(W3_SLICE_SLOT, w3SliceSnapshot(sim.snapshot(null, meta.label, meta.objective), meta));
     } catch (e) {
-      pushToastTimed(ui, "system", translate(this.locale, "save.failed"), String(e), true);
+      pushToastTimed(ui, "system", translate(this.locale, "save.failed"), saveErrorText(this.locale, e), true);
       return false;
     }
     // Keys, not sentences: the card follows a language switch while it is up (G-466).

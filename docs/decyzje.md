@@ -545,3 +545,60 @@ Na placu Litewskim jedyną osłoną frontu jest wrak wysokości 1,35 m (zasłani
 
 ## Strażnik main-check po scaleniu (20.12, użytkownik)
 Po wtopie #1970 × #1963 (dwa zielone PR-y sim scalone po sobie dały czerwony main) użytkownik: „Dodaj tego strażnika”. Po każdym scaleniu `after-merge` uruchamia `pnpm test:related` na nowym main dla plików pakietów zmienionych przez scalony PR, w osobnym worktree; czerwień kończy się kodem 12 i naprawą main przed kolejnym scaleniem.
+
+## ADR-0133 P2b2: agresywni kierowcy osobną partią, objazd 0,5 m (21.12, tryb nocny)
+Przy udziale 10% agresywnych (BOLD) padają dwa testy na pojedynczych ziarnach: traffic-wreck ziarno 2 (czekanie za wrakiem ok. 12 s przy progu 9 s) i traffic-junction-drive, Cicha ziarno 8 (zderzenie dwóch zwykłych aut na łuku Prusa × Chmielna, klasa G-744). Wybór rekomendowany: P2b2 idzie z `BOLD_SHARE = 0` (profil BOLD w kodzie, nieużywany), udział 10% wchodzi osobną partią P2b3 po usunięciu przyczyn obu porażek, bez luzowania testów. Objazd auta graczki (G-1857): 1 m, a gdy się nie mieści, 0,5 m (`PASS_LEAST`, reguła gry: samo czekanie dawało na 3 Maja 57,7 poj·s postoju przy progu 40, z 0,5 m 14,0); inaczej auto czeka. Strefa zamieszkania: 20 km/h na pasach dostaw (`living_street` ma dziś ruch tylko jako dostawy).
+
+## G-1828: w czasie świata tylko odstęp PIT, skręt w czasie fizyki aut (21.12, tryb nocny)
+Weryfikator: fazy PIT w całości w czasie świata wydłużają skręt pod skanerem 1,67 raza, bo auta z bryłą jadą z ctx.dt (G-1863); radiowóz przekręca się (39–49° zamiast 26–30°), jej obrót rozjeżdża się ze strojeniem, przy v18 skok prędkości 12,3 m/s. Wybór zalecany: w czasie świata liczy się tylko odstęp 20 s („wait”), skręt 0,6 s zostaje w czasie fizyki aut, dopóki G-1863 nie zwolni aut z bryłą razem ze światem. Opcja odrzucona na noc: scalić G-1828 razem z G-1863 (większa zmiana fizyki aut bez zgody).
+
+## G-1864: test telefonu w graphics-toggles czeka na grę przez waitForPlay (21.12, tryb nocny)
+Test phone w e2e/graphics-toggles.spec.ts jako jedyny dawał startowi gry 20 s (domyślny timeout expect na HUD); smoke, smoke-play i touch-layout czekają przez `waitForPlay` (90 s, stan gry). Start na CI 14,1–24,7 s (mediana ok. 15,3 s), więc 20 s wypadało w ogonie; kosztu startu nie przybyło. Wybór zalecany: wyrównać do wzorca innych speków (`waitForPlay`) i skrócić start przez `city=off` (test układu opcji nie potrzebuje miasta). To ujednolicenie z istniejącym wzorcem, nie nowy wyższy limit.
+
+## ADR-0133 P2b2: objazd w odstępie poniżej 1 m z ograniczoną prędkością (21.12, tryb nocny)
+Weryfikator P2b2: PASS_LEAST 0,5 m (decyzja nocna 21.12) w komentarzu przewiduje przejazd powoli, kod tego nie wymusza. Wybór zalecany: przy odstępie bocznym poniżej 1 m auto przejeżdża z ograniczoną prędkością (rząd living_street, 20 km/h, chyba że ADR-0133 albo docs prawo-drogowe.md wskazują niższą), z testem po obu stronach progu. Opcja odrzucona: zostawić pełną prędkość przy 0,5 m (niezgodne z intencją decyzji i z ostrożnością z art. 23 PoRD).
+
+## Audyt kodu na nowym modelu (22.12, polecenie użytkownika)
+Dodatkowy agent (ponad limit 3 ciężkich) robi audyt samego kodu: tylko odczyt, kolejno zapis, symulacja, zasoby i praca w klatce, kontrakty, martwy i zdublowany kod. Znaleziska idą do rejestru glitchy po sprawdzeniu przez orkiestratora. Audyt luk z 31.10 dotyczył funkcji gry, nie kodu.
+
+## Audyt kodu, część druga: reszta repozytorium (22.12, polecenie użytkownika)
+Sześciu równoległych audytorów tylko do odczytu: AI i policja, ruch i świat, miasto i NPR, postacie z kamerą i wejściem, app z UI, narzędzia z CI i testami. Zapis tak samo jak w części pierwszej: raporty w docs/plany/, znaleziska w rejestrze glitchy po sprawdzeniu przez orkiestratora. Audytorzy są lekcy, poza limitem 3 ciężkich; sondy przechodzą przez wspólny zamek.
+
+## GitHub Actions może otwierać PR-y (22.12, użytkownik)
+Użytkownik włączył w ustawieniach repozytorium „Allow GitHub Actions to create and approve pull requests” (G-1904). Cotygodniowe odświeżenie mapy otworzy PR dopiero po naprawie kroków wypieku (G-1906); wtedy jeden przebieg z ręki to sprawdza.
+
+## God object i god hook hunt per obszar gry (22.12, użytkownik)
+Polecenie: „Puść jednego agenta robiącego God Hook/God object Hunt w kodzie per obszar gry”. Jeden agent, tylko odczyt, 14 obszarów gry przez wszystkie pakiety. Szuka tego, czego nie łapie zapadka `tools/code-health` (ADR-0031): skupienia odpowiedzialności mimo rozmiaru w limicie. Kandydat wymaga konkretnego kosztu i próby obalenia. Raport trafi do `docs/plany/`, podział kodu dopiero po decyzji użytkownika o kolejności. Wynik 22.12: 15 kandydatów, god hooka brak, `docs/plany/god-object-hunt-22-12.md`; proponowana kolejność H8 → H10 → H3 → H9, potem H1, H4 i H5 po otwartych gałęziach. Czeka na decyzję użytkownika.
+
+## Podział god objectów: kolejność H8, H10, H3, H9 (22.12, użytkownik)
+„Tak, zacznij podział god objectów w tej kolejności”. Po jednym małym PR-ze bez zmiany zachowania, między naprawami błędów: H8 (`main.tsx`: lista modeli, efekty gry, klawisze, tryb referencyjny), H10 (rejestr paneli, potem G-1877), H3 (`dealDamage`, potem osobno G-1172 i G-1964), H9 (`focus.ts`). Strażnik `tools/code-health` dostaje pola klas, pola interfejsów, instrukcje na poziomie modułu i liczbę zależności, z bazą początkową, która może tylko spadać. H1, H4 i H5 po scaleniu otwartych gałęzi, osobna rozmowa. Lista i liczby: `docs/plany/god-object-hunt-22-12.md`.
+
+## Jedna funkcja obrażeń H3: cztery rozstrzygnięcia (22.12)
+
+Polecenie użytkownika: „H3: jedna funkcja obrażeń - jeśli widzisz jakieś braki sobie nieścisłości w obecnej logice zadaj mi pytania i osądzimy”. Odpowiedzi:
+
+1. **Sprawca śmierci:** „Ostatni cios”. Cudze auto kasuje udział Seki: bez morderstwa, doświadczenia i spadku reputacji (G-1964, G-1172).
+2. **Wybuch w W-3:** „Przestępstwo jak strzał”. Pracownik, który z nią nie walczył, to napaść albo morderstwo, jeśli ktoś to zobaczy.
+3. **Obrażenia Seki:** „Tylko wybuch”. Wybuch uwzględnia pancerz i trudność, upadek zostaje stały.
+4. **Alarm wroga:** „Rozgląda się”. Cudze trafienie każe gangerowi szukać tam, gdzie stoi; trafienia Seki alarmują jak dotąd.
+
+Kolejność: najpierw H3 bez zmiany zachowania, potem te poprawki osobnymi małymi PR-ami.
+
+## Auta potrącają Seki, gdy idzie pieszo (22.12, użytkownik)
+
+Dziś kod pomija ją celowo (`world-car.ts`, `run-over.ts`), bez uzasadnienia w ADR-ach. Na pytanie, czy tak ma zostać, czy radiowóz i rozpędzone auto mają ją potrącać, odpowiedź: „Tak, radiowóz i rozpędzone auto mają ją potrącać”. Nowa funkcja, więc najpierw ADR (rozszerza ADR-0118), potem etapy po H3 (`dealDamage`).
+
+## Paczki zależnych glitchy (22.12, użytkownik)
+
+„Tak, przyjmijmy jako zasadę że agent glitchy dobiera całe paczki zależnych od siebie glitchy.” Jedno zlecenie naprawy obejmuje wszystkie otwarte glitche, które od siebie zależą: wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej. Paczkę robi jeden agent, sprawdza jeden weryfikator. Zgoda obejmuje też workflow z paczkami „obrażenia” (po H3) i „okna i HUD” (po H10).
+
+## Potrącenia Seki: cztery odpowiedzi (22.12, użytkownik)
+
+„Co do pytań tak na wszystko (zgodnie z rekomendacjami)”:
+
+1. **Śmierć:** jedno auto nie zabija zdrowej Seki, na żadnym poziomie trudności, także własnym; ginie tylko osłabiona. Limit pilnowany w kodzie po trudności i po uderzeniu w ścianę.
+2. **Tessen:** radiowóz nie wjeżdża w nią celowo, zawsze hamuje. Celowe taranowanie może być później osobnym etapem.
+3. **Pancerz i trudność** zmniejszają obrażenia od auta, jak przy strzale i wybuchu.
+4. **Pierwsza osoba w locie:** spokojny, wypoziomowany obraz z jej oczu, bez koziołkowania.
+
+Projekt i uwagi recenzentów: `docs/plany/projekt-auta-potracaja-seki-22-12.md`.

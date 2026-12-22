@@ -5,7 +5,7 @@ import { useT } from "../i18n/use-t";
 import type { MapLabelKind } from "../store/map-vm";
 import type { MapMarkerVm, MapPlayerVm, MapRectVm, MapVm } from "../store/ui-store";
 import { useMapIntents, useUi } from "../use-ui";
-import { RouteLine, WaypointPin } from "../hud/gps-layer";
+import { RouteLine, RouteMetro, WaypointPin } from "../hud/gps-layer";
 import { MetroLayer } from "../metro/metro-layer";
 import { liftDistricts } from "../metro/metro-labels";
 import { type CityMapView, type MapTap, useMapView } from "./use-map-view";
@@ -130,6 +130,7 @@ export const CityMapPanel = () => {
         {showMarkers && markers.map((m) => <Marker key={m.id} m={m} k={k} />)}
         {showMarkers && <CityCrimes crimes={crimes} k={k} onPick={setPicked} />}
         {route && <RouteLine route={route} width={2.4 * k} prefix="citymap" />}
+        {route && <RouteMetro route={route} width={2.4 * k} prefix="citymap" />}
         {waypoint && <Pin at={waypoint} k={k} />}
         {player && <Player p={player} k={k} />}
       </svg>

@@ -35,6 +35,8 @@ export const plWorld = {
   "map.route": "Odległość pieszo",
   "map.route.m": "{n} m",
   "map.route.km": "{n} km",
+  "map.route.metro": "Przesiadka na metro: {from} → {to}",
+  "map.route.metro.short": "metro → {to}",
   "map.attribution": "Dane mapy © OpenStreetMap contributors (ODbL) · teren: GUGiK NMT",
   // Metro kiosk and ride.
   "metro.dialog": "Mapa metra",
@@ -142,6 +144,7 @@ export const plWorld = {
   "save.saved": "Zapisano grę",
   "save.autosaved": "Zapisano automatycznie",
   "save.failed": "Zapis nieudany",
+  "save.refused": "Nie udało się poprawnie zapisać stanu gry. Poprzedni zapis został bez zmian, spróbuj za chwilę.",
   "save.exported": "Zapis wyeksportowany",
   "save.exportFailed": "Nie udało się wyeksportować zapisu",
   "save.imported": "Zapis zaimportowany",

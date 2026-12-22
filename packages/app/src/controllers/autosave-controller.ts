@@ -140,6 +140,8 @@ export class AutosaveController {
       if (announce) this.deps.view.saved();
     } catch (e) {
       if (announce) this.deps.view.failed(e);
+      // The page hidden: she sees no toast, so it is written again, and told of, once she is back and playing (G-1874).
+      else this.request("hidden");
     } finally {
       this.inFlight = false;
     }

@@ -4,6 +4,7 @@ import { decodeSave, encodeSave } from "@seki/persistence";
 import { type MessageKey, type MessageParams, type UiStore, patchUi, translate } from "@seki/ui";
 import { describeObjective } from "../objective";
 import { SlotDifficulties } from "../presenters/difficulty";
+import { saveErrorText } from "../presenters/save-error";
 import { type SimRef, pushToastTimed } from "./shared";
 
 export interface SaveControllerDeps {
@@ -156,7 +157,7 @@ export class SaveController {
       pushToastTimed(ui, "system", this.t("save.saved"), slot === "quick" ? this.t("slots.quick") : slot);
       return true;
     } catch (e) {
-      pushToastTimed(ui, "system", this.t("save.failed"), String(e), true);
+      pushToastTimed(ui, "system", this.t("save.failed"), saveErrorText(this.locale, e), true);
       return false;
     } finally {
       patchUi(ui, { busy: false });

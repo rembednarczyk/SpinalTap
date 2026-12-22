@@ -171,13 +171,26 @@ export interface MapWaypointVm {
 /** What the GPS route leads to (ADR-0106): the player's own waypoint, the shown quest step's character, a contract's target area. */
 export type MapRouteGoal = "waypoint" | "quest" | "target";
 
+/**
+ * The metro ride of a GPS route between two islands of the map (ADR-0106 stage 2): the route's `points` end at the
+ * station to take it from, and `then` walks on from the station to get off at. Station names are Lublin's (ADR-0056).
+ */
+export interface MapRouteMetroVm {
+  readonly from: string;
+  readonly to: string;
+  /** Flat `[x0, z0, x1, z1, …]`, world metres, from the station got off at to the goal. */
+  readonly then: readonly number[];
+}
+
 /** The GPS route on the minimap and the map tab (ADR-0106): from the player to the goal on foot. */
 export interface MapRouteVm {
   /** Flat `[x0, z0, x1, z1, …]`, world metres, the player's end first. */
   readonly points: readonly number[];
-  /** Metres left to walk, rounded to 10 m. */
+  /** Metres left to walk, rounded to 10 m (with a metro ride: both walks). */
   readonly length: number;
   readonly to: MapRouteGoal;
+  /** The metro ride on the way, when the goal is on another island (stage 2). */
+  readonly metro?: MapRouteMetroVm;
 }
 
 /**
@@ -412,6 +425,10 @@ export interface SettingsVm {
   readonly hudScale: number;
   /** Subtitle size on its own, on top of the HUD scale (`SUBTITLE_SCALE_RANGE`). */
   readonly subtitleScale: number;
+  /** Pace of the lines of a conversation (`LINE_PACE_RANGE`, ADR-0124 E3): a line takes its time divided by it. */
+  readonly linePace: number;
+  /** A line moves on by itself after its time; off, it waits for Next (ADR-0124 E3). */
+  readonly lineAutoAdvance: boolean;
   /** An opaque box behind subtitles instead of the translucent one. */
   readonly subtitleBackground: boolean;
   /** A legible font (Atkinson Hyperlegible) instead of the narrow display one. */
@@ -485,6 +502,8 @@ export const DEFAULT_SETTINGS: SettingsVm = {
   damageNumbers: "hit",
   hudScale: 1,
   subtitleScale: 1,
+  linePace: 1,
+  lineAutoAdvance: true,
   subtitleBackground: false,
   legibleFont: false,
   reduceFlashes: false,

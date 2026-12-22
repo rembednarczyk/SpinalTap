@@ -213,7 +213,14 @@ export const denser = (pts: readonly Pt[]): Pt[] =>
     return Array.from({ length: n }, (_, k): Pt => (k === n - 1 ? p : [q[0] + ((p[0] - q[0]) * (k + 1)) / n, q[1] + ((p[1] - q[1]) * (k + 1)) / n]));
   });
 
-/** The line of a way found: along each route between its nodes (`denser`), along each link's arc. */
+/**
+ * A way to where it sets off from is this short bit of its lane up to there (m, over `JOIN_GAP`), never a line of no
+ * length (G-1873): a unit back from its call on its own beat had one point for a way, which the save's reader refuses,
+ * and which gives a car no heading but north.
+ */
+const STAND = 0.01;
+
+/** The line of a way found: along each route between its nodes (`denser`), along each link's arc; `STAND` of its lane with nowhere to go. */
 const pathOf = (g: LaneGraph, chain: readonly number[], via: ReadonlyMap<number, LaneEdge>, from: LanePoint, to: LanePoint, cost: number): LanePath => {
   const pointOf = (n: number): LanePoint => (n === START ? from : n === GOAL ? to : g.node(n));
   const points: Pt[] = [];
@@ -227,10 +234,10 @@ const pathOf = (g: LaneGraph, chain: readonly number[], via: ReadonlyMap<number,
       join(points, speeds, denser(slice(r.points, a.s, b.s)), r.speed);
     }
   }
-  if (points.length === 0) {
-    const p = pointAt(TRAFFIC_ROUTES[from.route]!.points, from.s);
-    points.push([p.x, p.z]);
-    speeds.push(TRAFFIC_ROUTES[from.route]!.speed);
+  if (points.length < 2) {
+    const r = TRAFFIC_ROUTES[from.route]!;
+    const p = pointAt(r.points, from.s);
+    return lanePath([[p.x - p.tx * STAND, p.z - p.tz * STAND], [p.x, p.z]], [r.speed, r.speed], cost);
   }
   return lanePath(points, speeds, cost);
 };

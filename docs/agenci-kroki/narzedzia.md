@@ -228,18 +228,18 @@ Kody: 0 nic nie pada po powtórce, 1 asercja, błąd, limit czasu także w powt�
 ```text
 Testy blisko zmiany przed commitem: pliki testów w zasięgu importów zmienionych plików (decyzja 30.11).
 Użycie: pnpm test:related [<plik>...] [--list] [--depth 3] [--hub 20] [--max 40] [-- <opcje vitest>]
-Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także
-  plików z rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana
-  przez wejście pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko
-  przekazane nazwy pół kroku dalej od niego; G-1854); dalecy zależni z data/far.json i złote testy pakietów (hash
-  w cudzysłowie) osiągalne także przez huby; dla zmienionego pliku innego niż .ts (asset, dane, konfiguracja,
-  rejestr) pliki, które podają jego ścieżkę w napisie poza komentarzem (sama nazwa tylko w public/, data/, przy
-  .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik
-  emituje albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy,
-  krok za importerami (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła,
-  które importuje zmieniony moduł (G-1744); najbliższe najpierw, do --max, wszystkie złote i testy danych
-  zamrożonych (plik danych z własnego katalogu testów), które importują zmieniony moduł (G-1854).
-Wyjście: lista wybranych testów, potem vitest run na nich (--list: tylko lista).
+Wejście: bez plików zmiana wobec origin/main i drzewa roboczego (git diff --name-only); graf importów (także plików z
+  rozszerzeniem: .json, .css, .mjs; G-1559) do --depth kroków z pominięciem hubów, a nazwa importowana przez wejście
+  pakietu (@seki/core, ../src) jak import modułu, który ją deklaruje (test biorący z wejścia tylko przekazane nazwy pół
+  kroku dalej; G-1854); dalecy zależni z data/far.json i złote testy pakietów także przez huby; dla zmienionego pliku
+  innego niż .ts pliki, które podają jego ścieżkę w napisie poza komentarzem (sama nazwa tylko w public/, data/, przy
+  .glb, .ogg..., w korzeniu i we własnym pakiecie; G-1556, G-1566); dla zdarzenia domeny, które zmieniony plik emituje
+  albo którego wpis w DomainEvents różni się od bazy, testy z jego nazwą w napisie i testy słuchaczy, krok za importerami
+  (G-1721; zdarzenie w ponad --hub testach pominięte), także zdarzenia jedynego źródła, które importuje zmieniony moduł
+  (G-1744); najbliższe najpierw, do --max, wszystkie złote, testy danych zamrożonych, które importują zmieniony moduł
+  (G-1854), i testy tablic pnpm map:bake (ze skryptu) przy zmianie ich danych: kafla, tablicy .generated.ts lub pliku
+  pomocnika w zasięgu importów testu (G-1862).
+Wyjście: lista wybranych testów (przy testach tablic wskazówka pnpm map:bake), potem vitest run (--list: tylko lista).
 Kody: 0 testy zielone albo nic do uruchomienia, inny kod Vitest przy czerwieni.
 ```
 
@@ -438,6 +438,7 @@ Rejestry glitchy, topografii i backlogu: indeks, odczyt wpisu, zapisy jednym pol
 Użycie: python3 -I tools/rejestry/rej.py <polecenie> … (pnpm rej:index = polecenie index)
   index [--dzis D.MM] [--stdout]   przelicza docs/rejestry-indeks.md (z --stdout drukuje)
   show ID [--pola status,klucze]   sam wpis G-NNN (rejestr i archiwum), T-NNN albo B-N, z numerami linii
+  paczka G-NNN                     otwarte glitche, które mogą zależeć od podanego, z powodem (decyzja 22.12)
   g-new, g-keys, g-status, g-note, g-archive, g-sieve, t-new, t-append, b-append, replace, normalize:
                                    zapisy rejestru, składnia w nagłówku rej.py
   g-dup [--dni 3]                  numery G i T z różnymi tytułami w gałęziach origin/* z 3 dni (G-1822)
@@ -445,7 +446,7 @@ Numer g-new i t-new: najwyższy z bieżących plików i gałęzi origin/* + 1, t
 Wejście: docs/glitches.md, docs/glitches-archiwum.md, docs/topografia.md, docs/backlog.md, docs/decyzje.md
   w bieżącym katalogu (uruchamiaj z katalogu repozytorium).
 Wyjście: jedna linia wyniku zapisu; show: „ID plik:od-do”, potem „linia: treść”.
-Kody: 0 gotowe, 1 brak wpisu (show), zdublowany numer (g-dup) albo błąd zapisu, 2 zły argument.
+Kody: 0 gotowe, 1 brak wpisu (show, paczka), zdublowany numer (g-dup) albo błąd zapisu, 2 zły argument.
 ```
 
 ## pnpm gates
@@ -499,7 +500,7 @@ Użycie: pnpm merge-pr [--dry-run] <PR> [<worktree agenta>...]
 Wejście: PR otwarty do main; check-runy head (wszystkie success albo skipped); main od bazy nie zmienił
   plików PR-a ani wrażliwych tego samego rodzaju (mapy, tablice, złoty hash, kontrakty core).
 Wyjście: jedna linia „merge-pr: PR #<n> scalony squash, sha <sha> (head <sha>); …”; usuwa podane worktree
-  i ich gałęzie. --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
+  i ich gałęzie, o ile są czyste i całe w scalonym head (inne zostają, uwaga na stderr). --dry-run czyta PR, CI i git, a scalenie i sprzątanie tylko wypisuje.
 Kody: 0 scalone, 2 zły argument albo stan PR-a, 3 CI nie całe zielone, 4 main zmienił wspólne pliki, 6 API GitHuba,
   10 PR wstrzymany po NIE PRZYJĘTE (lista ORKIESTRACJA_WSTRZYMANE; zdejmuje pnpm state --release albo handoff).
 ```
@@ -807,7 +808,8 @@ Składnia: python3 -I tools/brief/brief.py <rola> <pola.json> [--out <plik>]
 Wejście: rola to plik .claude/agents/<rola>.md z linią „Budżet startu: N tys.”; pola.json (UTF-8):
   wymagane: tytul, zadanie (prefiks plików w scratchpadzie), scratchpad (pełna ścieżka), cel (tekst albo lista);
   autor i weryfikator: galaz; autor: kolizje (wynik `git merge-tree` gałęzi bazowej z każdym otwartym PR-em,
-  który dotyka tych samych plików, albo „brak”; lekcja 20.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
+  który dotyka tych samych plików, albo „brak”; lekcja 20.12); glitch-fixer: paczka (ID glitchy zlecenia
+  i co je łączy albo „sam: <wynik `rej.py paczka G-NNN`>”; decyzja 22.12); opcjonalne: baza (origin/main), wejscia, warunki, uwagi, narzedzia, sprawdz,
   pakiety (--pkgs bramek, np. "sim,app"), zasady (odstępstwa), limit_plikow (25).
   Role: autor (feature-builder, glitch-fixer, lublin-rozrost), weryfikator (change-verifier), pozostałe tylko czytają.
 Wyjście: brief w Markdownie na stdout albo do --out (wtedy na stdout tylko ścieżka).

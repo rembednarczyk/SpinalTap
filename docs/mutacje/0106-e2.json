@@ -1,0 +1,17 @@
+{
+  "opis": "ADR-0106 etap 2: trasa GPS przez metro między wyspami siatki; strażniki wyboru stacji, długość obu odcinków, rysunek przesiadki",
+  "testy": ["packages/app/test/gps-metro.test.ts", "packages/app/test/gps-session.test.ts", "packages/app/test/gps-route.test.ts", "packages/ui/test/gps-map.test.tsx"],
+  "mutacje": [
+    { "nazwa": "bez a === b (ta sama wyspa przez metro)", "plik": "packages/app/src/gps/metro-route.ts", "tekst": "if (a <= 0 || b <= 0 || a === b) return", "zamiana": "if (a <= 0 || b <= 0) return" },
+    { "nazwa": "obszar 0 (nieznany) jak znany", "plik": "packages/app/src/gps/metro-route.ts", "tekst": "if (a <= 0 || b <= 0 || a === b) return", "zamiana": "if (a < 0 || b < 0 || a === b) return" },
+    { "nazwa": "wysiadka na stacji wsiadania", "plik": "packages/app/src/gps/metro-route.ts", "tekst": "stops.filter((s) => s.station !== not)", "zamiana": "stops.filter((s) => s.station !== not || true)" },
+    { "nazwa": "najdalsza stacja zamiast najbliższej", "plik": "packages/app/src/gps/metro-route.ts", "tekst": "Math.hypot(a.x - near.x, a.z - near.z) - Math.hypot(b.x - near.x, b.z - near.z)", "zamiana": "Math.hypot(b.x - near.x, b.z - near.z) - Math.hypot(a.x - near.x, a.z - near.z)" },
+    { "nazwa": "długość bez odcinka od stacji (trasa)", "plik": "packages/app/src/gps/metro-route.ts", "tekst": "length: walk.length + then.length,", "zamiana": "length: walk.length," },
+    { "nazwa": "obszar wejścia bez sprawdzenia", "plik": "packages/app/src/gps/metro-route.ts", "tekst": "if (cell >= 0 && areaOf(grid, cell) === area) return s;", "zamiana": "if (cell >= 0) return s;" },
+    { "nazwa": "długość w HUD bez odcinka od stacji", "plik": "packages/app/src/gps/gps-tracker.ts", "tekst": "snap(length + (route.metro?.thenLength ?? 0), 10)", "zamiana": "snap(length, 10)" },
+    { "nazwa": "HUD bez przejazdu", "plik": "packages/app/src/gps/gps-tracker.ts", "tekst": "routeMetro = route ? metroVm(route) : undefined;", "zamiana": "routeMetro = undefined;" },
+    { "nazwa": "sameRoute bez porównania metra (równoważna: inny przejazd zmienia punkty pierwszego odcinka)", "plik": "packages/app/src/gps/gps-tracker.ts", "tekst": "a.to === b.to && a.metro === b.metro &&", "zamiana": "a.to === b.to &&", "oczekiwanie": "przechodzi" },
+    { "nazwa": "UI bez linii pod odległością", "plik": "packages/ui/src/hud/minimap.tsx", "tekst": "{metro && (", "zamiana": "{false && metro && (" },
+    { "nazwa": "UI bez rysunku przesiadki", "plik": "packages/ui/src/hud/gps-layer.tsx", "tekst": "  if (!metro) return null;\n  const end", "zamiana": "  if (metro) return null;\n  const end" }
+  ]
+}
