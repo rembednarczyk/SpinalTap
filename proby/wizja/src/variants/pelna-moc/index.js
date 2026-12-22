@@ -47,7 +47,7 @@ export default {
       const uk = []; scene.traverse((o) => { if (o.isMesh && o.visible && (o.userData.bezCienia || o.name === 'niebo' || o.userData.rola === 'szyba' || o.userData.rola === 'lampa')) { o.visible = false; uk.push(o); } }); scene.overrideMaterial = mc; renderer.setRenderTarget(cel); renderer.clear(); renderer.render(scene, kc); scene.overrideMaterial = null; for (const o of uk) o.visible = true; };
     renderer.toneMapping = THREE.NoToneMapping; const po = post(renderer, U, { hi }), pr = new THREE.Vector2(), ss = +(par.get('ss') ?? 0); let roz = '';
     if (par.get('miary')) window.pm = { scene, U, p, po, lampy };
-    const views = { mega: { pion: { poz: [342.6, 0.7, 95.1], cel: [420, 11, 95.9], fov: 63, przes: 0.24 } }, zdobienia: { poz: [327.6, 0.9, 83.2], cel: [320.3, 1.9, 72.6], fov: 65, przes: 0.27, pion: { poz: [321.7, 0.8, 85], cel: [320.5, 2.4, 72.6], fov: 78, przes: 0.27 } }, prog: { poz: [321.5, 0.75, 73.3], cel: [316.4, 1.7, 93.6], fov: 62, przes: 0.24 } }; // te same ustawienia kamery co zrzuty DZIŚ
+    const views = { mega: { pion: { poz: [342.6, 0.7, 95.1], cel: [420, 11, 95.9], fov: 63, przes: 0.24 } }, zdobienia: { poz: [327.6, 0.9, 83.2], cel: [320.3, 1.9, 72.6], fov: 65, przes: 0.27, pion: { poz: [321.98, 0.8, 85], cel: [320.78, 2.4, 72.6], fov: 78, przes: 0.27 } }, prog: { poz: [321.5, 0.75, 73.3], cel: [316.4, 1.7, 93.6], fov: 62, przes: 0.24 } }; // te same ustawienia kamery co zrzuty DZIŚ
     return {
       scene, views,
       update(dt, t, cam) { U.uCzas.value = t; if (cam) { cam.near = 0.25; cam.far = 3200; cam.updateProjectionMatrix(); U.uGora.value = Math.min(1, Math.max(0, (cam.position.y - 12) / 10)); } lud.update(t); },
