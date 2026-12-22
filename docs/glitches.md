@@ -6009,6 +6009,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 
+### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
+- Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
+- Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.
+- Status: potwierdzone
+- Pakiet właściciela: e2e
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
