@@ -5791,6 +5791,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Repozytorium nie pozwala GitHub Actions otwierać PR-ów (5 przebiegów), jeden przekroczył godzinę, ostatni padł na G-1906. Żaden skrypt orkiestracji nie czyta wyniku. Poprawka: przełącznik w ustawieniach (użytkownik) i wynik ostatniego przebiegu w pnpm status. Źródło: audyt kodu 22.12 (N1, docs/plany/audyt-kodu-22-12-narzedzia.md).
 - Status: zgłoszone
 - Pakiet właściciela: tools, .github
+- 22.12: użytkownik włączył przełącznik w ustawieniach repozytorium; odczytu przez API proxy nie pozwala, sprawdzi przebieg po naprawie G-1906.
 
 ### G-1906 map:refresh nie piecze terenu ani mapy, a tablice pieczenia są poza jego commitem
 - Ważność: S3 · Zasięg: każde odświeżenie zmieniające teren pod mostem; padło 21.12 w osm:props
