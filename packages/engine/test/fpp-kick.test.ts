@@ -8,7 +8,7 @@ import { dodgeEye, kickInView } from "../src/camera/view-kick";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterKit } from "../src/renderer/character-kit";
-import { buildHeroine } from "../src/renderer/characters";
+import { type CharacterRig, buildHeroine, startSwing } from "../src/renderer/characters";
 import { DODGE_TIME } from "../src/renderer/clips/move-clips";
 import { type CharacterModelManifest, ModelLibrary } from "../src/renderer/model-library";
 import { disposeModelScenes, readModelFile, serveModels } from "./game-models";
@@ -28,6 +28,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 let camera: CameraRig;
 let kit: CharacterKit;
+let her: CharacterRig;
 beforeAll(async () => {
   serveModels();
   const heroine = (JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest).heroine!;
@@ -38,7 +39,8 @@ beforeAll(async () => {
   kit = new CharacterKit({ scene, materials, shadow: { addCaster: () => {} } as unknown as MoonShadow, camera, cameraTarget: () => 1, library });
   await library.preload(heroine);
   kit.setViewArms(heroine);
-  kit.arm(1, buildHeroine(scene, materials, "hero"), "hero", FISTS);
+  her = buildHeroine(scene, materials, "hero");
+  kit.arm(1, her, "hero", FISTS);
   await vi.waitFor(() => {
     step(STANDING, 0.05);
     expect(kit.hands.leg).not.toBeNull();
@@ -161,6 +163,24 @@ describe("her kick in first person (ADR-0125 4b2a)", () => {
     expect(y(total - 0.31)).toBeCloseTo(up, 6);
     expect(y(total - 0.27)).toBeLessThan(up - 1e-3);
     expect(up - y(total - 0.15)).toBeCloseTo(0.225, 2);
+  });
+
+  it("the weapon the blow was thrown with going from her hands ends it in the figure; new clothes do not", () => {
+    const { weapons } = FISTS;
+    const armed = (active: AppearanceDescriptor["weapons"]["active"], melee: AppearanceDescriptor["weapons"]["melee"] = null): AppearanceDescriptor => ({ ...FISTS, weapons: { ...weapons, active, melee } });
+    for (const [from, to, stays] of [
+      [FISTS, armed("secondary"), false],
+      [FISTS, armed("melee", "blade"), false],
+      [armed("melee", "blade"), FISTS, false],
+      [FISTS, { ...FISTS, garments: { torso: "#334455" } } as AppearanceDescriptor, true],
+    ] as const) {
+      kit.arm(1, her, "hero", from);
+      startSwing(her, 2, WINDUP, RECOVERY, { move: "kick", own: true });
+      kit.arm(1, her, "hero", to);
+      expect(her.swing !== null, JSON.stringify(to)).toBe(stays);
+    }
+    her.swing = null;
+    kit.arm(1, her, "hero", FISTS);
   });
 
   it.each([

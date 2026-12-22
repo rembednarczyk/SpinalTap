@@ -700,6 +700,15 @@
    "testy": [
     "packages/engine/test/fpp-kick.test.ts"
    ]
+  },
+  {
+   "nazwa": "zmiana broni nie kończy ciosu figury",
+   "plik": "packages/engine/src/renderer/character-kit.ts",
+   "tekst": "if (was !== `${rig.melee}${rig.fists}`) rig.swing = null;",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/fpp-kick.test.ts"
+   ]
   }
  ]
 }
