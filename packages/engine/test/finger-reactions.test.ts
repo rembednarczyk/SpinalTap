@@ -75,11 +75,11 @@ describe("Seki's hands in what she does (G-2017)", () => {
     const gun = play("the handgun raised", 1.2, { aim: 1 });
     expectHeld(gun, "right", 1);
     expectHeld(gun, "left", 0.5);
-    expect(rig.hold).toEqual([1, 1]);
+    expect(rig.hands.hold).toEqual([1, 1]);
     // Walking with it down: the right hand keeps the grip, the left one swings with the walk.
     const walk = play("walking with the handgun", 1, { speed: 1.4 });
     expectHeld(walk, "right", 1);
-    expect(rig.hold[0]).toBeLessThan(0.05);
+    expect(rig.hands.hold[0]).toBeLessThan(0.05);
     stage.views.setAppearance(1, RIFLE);
     const long = play("the rifle raised", 1.2, { aim: 1 });
     expectHeld(long, "right", 1);
@@ -186,7 +186,7 @@ describe("Seki's hands in what she does (G-2017)", () => {
     stage.scene.activeCamera = null;
     stage.views.setAppearance(1, HANDGUN);
     play("the handgun out", 1);
-    expect(rig.hold[1]).toBe(1);
+    expect(rig.hands.hold[1]).toBe(1);
     stage.views.despawn(1, true);
     const fall = (seconds: number): void => {
       for (let f = 0; f < seconds * FPS; f++) stage.views.update(1 / FPS);

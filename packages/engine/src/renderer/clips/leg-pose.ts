@@ -215,5 +215,5 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
   poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace);
   poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace);
-  layFingers(rig, stepFingers(mix, s.phase, rig.fingers), w, w);
+  layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);
 };

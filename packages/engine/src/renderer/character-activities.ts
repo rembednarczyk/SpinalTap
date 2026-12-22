@@ -200,7 +200,7 @@ const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, stride: number
 /** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
 const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
   const cross = smoothstep(b.cross);
-  const armed = rig.hold.map((h) => h > 0);
+  const armed = rig.hands.hold.map((h) => h > 0);
   for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
     const fist = activity && PROP_FIST[activity];
     if (!fist) continue;

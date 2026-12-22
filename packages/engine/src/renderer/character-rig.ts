@@ -30,12 +30,8 @@ export interface CharacterRig {
   hips?: number;
   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
   headY?: number;
-  /** How far the left and the right hand close on what they hold, 0 open .. 1 a fist (imported models). */
-  readonly fist: [number, number];
-  /** How far each hand holds something: 0 free, as `fingers` has it .. 1 closed as `fist` says (G-2017). */
-  readonly hold: [number, number];
-  /** The free hands' fingers, 0 straight .. 1 a fist: the left's thumb to little finger, then the right's (`finger-pose.ts`). */
-  readonly fingers: number[];
+  /** What the fingers do, shown by an imported model (`finger-pose.ts`). */
+  readonly hands: RigHands;
   readonly meshes: Mesh[];
   /** A man's build, the procedural one's or the dressed model's: the walk and the idle are a man's (ADR-0090). */
   masculine?: boolean;
@@ -132,6 +128,16 @@ export interface CharacterRig {
   carried: number;
   /** The rungs of the ladder climbed last (null: none in view); the hands keep to them while the pose eases out. */
   ladder: LadderRungs | null;
+}
+
+/** What the two hands do (G-2017), the left first; the rules are `finger-pose.ts`'s. */
+export interface RigHands {
+  /** How far each hand closes on what it holds, 0 open .. 1 a fist. */
+  readonly fist: [number, number];
+  /** How far each hand holds something: 0 free, as `fingers` has it .. 1 closed as `fist` says. */
+  readonly hold: [number, number];
+  /** The free hands' fingers, 0 straight .. 1 a fist: the left's thumb to little finger, then the right's. */
+  readonly fingers: number[];
 }
 
 /** A melee swing in progress: strike `strike` of the combo, timed like the simulation's. */

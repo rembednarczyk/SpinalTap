@@ -3,9 +3,9 @@ import { BOTH_HANDS, FIST_DEGREES } from "./clips/finger-table";
 
 /*
  * What the fingers of a figure do (G-2017), as `finger-table.ts` counts them: 0 straight .. 1 a fist,
- * the left hand's thumb to little finger, then the right's. A free hand's fingers (`rig.fingers`) go
+ * the left hand's thumb to little finger, then the right's. A free hand's fingers (`rig.hands.fingers`) go
  * with its arm: at ease under the walk, and where a clip lays the arm, the clip's as far as it lays it.
- * A hand that holds something (`rig.hold`) closes on it as far as `rig.fist` says, whatever the clip
+ * A hand that holds something (`rig.hands.hold`) closes on it as far as `rig.hands.fist` says, whatever the clip
  * does. Laid anew each frame; the dressed model shows them (`FingersShown`).
  */
 
@@ -19,14 +19,14 @@ export const LIMP: readonly number[] = [0.28, 0.26, 0.34, 0.41, 0.46, 0.32, 0.22
 const HAND = BOTH_HANDS / 2;
 const toward = (rig: CharacterRig, side: 0 | 1, to: readonly number[], w: number): void => {
   if (w <= 0) return;
-  for (let i = side * HAND; i < (side + 1) * HAND; i++) rig.fingers[i]! += (to[i]! - rig.fingers[i]!) * w;
+  for (let i = side * HAND; i < (side + 1) * HAND; i++) rig.hands.fingers[i]! += (to[i]! - rig.hands.fingers[i]!) * w;
 };
 
 /** Both hands empty and at ease, `run` of the way to a run's: where each frame starts. */
 export const easeHands = (rig: CharacterRig, run = 0): void => {
-  rig.fist[0] = rig.fist[1] = 0;
-  rig.hold[0] = rig.hold[1] = 0;
-  for (let i = 0; i < BOTH_HANDS; i++) rig.fingers[i] = AT_EASE[i]! + (RUNNING[i]! - AT_EASE[i]!) * run;
+  rig.hands.fist[0] = rig.hands.fist[1] = 0;
+  rig.hands.hold[0] = rig.hands.hold[1] = 0;
+  for (let i = 0; i < BOTH_HANDS; i++) rig.hands.fingers[i] = AT_EASE[i]! + (RUNNING[i]! - AT_EASE[i]!) * run;
 };
 
 /** The free fingers go `left` and `right` of the way to a clip's (`BodyFrame.fingers`); a clip without them is laid with its hands at ease. */
@@ -38,17 +38,17 @@ export const layFingers = (rig: CharacterRig, fingers: readonly number[] | undef
 /** The hand closes on something as far as `fist`, `w` of the way: over what it held before, and over the clip's fingers. */
 export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: number): void => {
   if (w <= 0) return;
-  const kept = rig.hold[side] * (1 - w);
+  const kept = rig.hands.hold[side] * (1 - w);
   const hold = kept + w;
-  rig.fist[side] = (rig.fist[side] * kept + fist * w) / hold;
-  rig.hold[side] = hold;
+  rig.hands.fist[side] = (rig.hands.fist[side] * kept + fist * w) / hold;
+  rig.hands.hold[side] = hold;
 };
 
 /** Both hands go slack, `w` of the way, and let go of what they held. */
 export const slackHands = (rig: CharacterRig, w: number): void => {
   for (const side of [0, 1] as const) {
     toward(rig, side, LIMP, w);
-    rig.hold[side] *= 1 - w;
+    rig.hands.hold[side] *= 1 - w;
   }
 };
 
@@ -62,7 +62,7 @@ export const mixFingers = (a: readonly number[] | undefined, b: readonly number[
 /** How far finger `i` is to be bent now: the free hand's, or as closed on what the hand holds. */
 export const fingerTarget = (rig: CharacterRig, i: number): number => {
   const side = i < HAND ? 0 : 1;
-  return rig.fingers[i]! + (rig.fist[side] - rig.fingers[i]!) * rig.hold[side];
+  return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];
 };
 
 /** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */

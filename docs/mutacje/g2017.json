@@ -28,8 +28,8 @@
   {
    "nazwa": "chwyt nie ma pierwszeństwa przed klipem",
    "plik": "packages/engine/src/renderer/finger-pose.ts",
-   "tekst": "  return rig.fingers[i]! + (rig.fist[side] - rig.fingers[i]!) * rig.hold[side];",
-   "zamiana": "  return rig.fingers[i]!;",
+   "tekst": "  return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];",
+   "zamiana": "  return rig.hands.fingers[i]!;",
    "testy": [
     "packages/engine/test/finger-pose.test.ts",
     "packages/engine/test/finger-reactions.test.ts"
@@ -38,7 +38,7 @@
   {
    "nazwa": "klip w ruchu nie kładzie palców",
    "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
-   "tekst": "  layFingers(rig, stepFingers(mix, s.phase, rig.fingers), w, w);",
+   "tekst": "  layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);",
    "zamiana": "",
    "testy": [
     "packages/engine/test/finger-model.test.ts"

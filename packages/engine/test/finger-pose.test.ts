@@ -10,11 +10,11 @@ import { AT_EASE, FingersShown, LIMP, RUNNING, closeHand, easeHands, fingerTarge
 /* The rules of a figure's fingers, apart from the models (G-2017): 0 straight .. 1 a fist, thumb to little finger, left then right. */
 
 const hands = (): CharacterRig => {
-  const rig = { fingers: new Array<number>(10).fill(0), fist: [0, 0], hold: [0, 0] } as unknown as CharacterRig;
+  const rig = { hands: { fingers: new Array<number>(10).fill(0), fist: [0, 0], hold: [0, 0] } } as unknown as CharacterRig;
   easeHands(rig);
   return rig;
 };
-const shown = (rig: CharacterRig): number[] => rig.fingers.map((_, i) => fingerTarget(rig, i));
+const shown = (rig: CharacterRig): number[] => rig.hands.fingers.map((_, i) => fingerTarget(rig, i));
 const near = (a: readonly number[], b: readonly number[]): void => b.forEach((v, i) => expect(a[i]).toBeCloseTo(v, 9));
 
 describe("the hands at rest", () => {
@@ -43,7 +43,7 @@ describe("the hands at rest", () => {
     });
     const rig = hands();
     easeHands(rig, 0.5);
-    near(rig.fingers, AT_EASE.map((v, i) => (v + RUNNING[i]!) / 2));
+    near(rig.hands.fingers, AT_EASE.map((v, i) => (v + RUNNING[i]!) / 2));
   });
 });
 
@@ -53,9 +53,9 @@ describe("a clip's fingers and a grip", () => {
   it("goes with the arms' share of the clip, each hand its own, and to rest under a clip without fingers", () => {
     const rig = hands();
     layFingers(rig, CLIP, 1, 0.5);
-    near(rig.fingers, CLIP.map((v, i) => (i < 5 ? v : (v + AT_EASE[i]!) / 2)));
+    near(rig.hands.fingers, CLIP.map((v, i) => (i < 5 ? v : (v + AT_EASE[i]!) / 2)));
     layFingers(rig, undefined, 1, 0);
-    near(rig.fingers.slice(0, 5), AT_EASE.slice(0, 5));
+    near(rig.hands.fingers.slice(0, 5), AT_EASE.slice(0, 5));
   });
 
   it("holds before the clip: the hand on something keeps to it, the other one goes with the clip", () => {
@@ -65,7 +65,7 @@ describe("a clip's fingers and a grip", () => {
     near(shown(rig), [...CLIP.slice(0, 5), 0.6, 0.6, 0.6, 0.6, 0.6]);
     // Half let go: halfway to the clip.
     slackHands(rig, 0);
-    rig.hold[1] = 0.5;
+    rig.hands.hold[1] = 0.5;
     near(shown(rig).slice(5), CLIP.slice(5).map((v) => (v + 0.6) / 2));
   });
 
@@ -73,12 +73,12 @@ describe("a clip's fingers and a grip", () => {
     const rig = hands();
     closeHand(rig, 0, 1, 1);
     closeHand(rig, 0, 0.6, 0.25);
-    expect(rig.fist[0]).toBeCloseTo(0.9, 9);
-    expect(rig.hold[0]).toBe(1);
+    expect(rig.hands.fist[0]).toBeCloseTo(0.9, 9);
+    expect(rig.hands.hold[0]).toBe(1);
     closeHand(rig, 1, 0.8, 0);
-    expect([rig.fist[1], rig.hold[1]]).toEqual([0, 0]);
+    expect([rig.hands.fist[1], rig.hands.hold[1]]).toEqual([0, 0]);
     closeHand(rig, 1, 0.8, 0.5);
-    expect([rig.fist[1], rig.hold[1]]).toEqual([0.8, 0.5]);
+    expect([rig.hands.fist[1], rig.hands.hold[1]]).toEqual([0.8, 0.5]);
   });
 
   it("lets go of everything out cold", () => {

@@ -37,8 +37,8 @@ describe("both hands on the ladder (ADR-0021)", () => {
       animateRig(rig, 1.2, dt, 0, {}, { climb: 1.2 });
       if (rig.climbBlend < 0.99) return;
       for (const h of [0, 1] as const) {
-        if (rig.hold[h] > 0.98) held.push(rig.fist[h]);
-        least = Math.min(least, rig.hold[h]);
+        if (rig.hands.hold[h] > 0.98) held.push(rig.hands.fist[h]);
+        least = Math.min(least, rig.hands.hold[h]);
       }
     });
     expect(held.length).toBeGreaterThan(20);
