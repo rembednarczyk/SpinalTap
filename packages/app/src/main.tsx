@@ -13,10 +13,12 @@ import { type DebugApi, createDebugApi } from "./debug-api";
 import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
+import { bindGameplayFx } from "./presenters/gameplay-fx";
 import { hoversHeard } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
 import { bindAudioMix } from "./controllers/audio-mix";
+import { cityPropUrls } from "./city-prop-files";
 import { bindCrashWatch } from "./crash-watch";
 import { bindPageHidden } from "./page-lifecycle";
 import { pointerFocus } from "./pointer-focus";
@@ -89,9 +91,8 @@ const cityOn = params.get("city") !== "off";
 const coverPreview = params.get("cover");
 const renderer = new BabylonRenderer(stage, {
   cityKit: cityOn ? new URL("city/city-kit.glb", document.baseURI).href : null,
-  // Facade props (ADR-0058), the CC-BY street furniture (ADR-0063), the vehicles (ADR-0058 stage 4), the drones (stage 7), the still crowd (stage 8), and the capsule room (ADR-0063 stage 3), after the kit; ?city=off leaves them out too.
-  // The Kozioł GT's close-up, out of vehicle-props.glb into a file of its own (ADR-0131, 18.12), comes with them, in parallel: at hand as before (the first car is a Kozioł).
-  cityProps: cityOn ? ["city/city-props.glb", "city/street-props.glb", "city/market-props.glb", "city/door-props.glb", "city/vehicle-props.glb", "city/vehicles/veh-koziol-hi.glb", "city/vehicles/veh-porsche.glb", "city/vehicles/veh-datsun.glb", "city/vehicles/veh-tessen.glb", "city/vehicles/veh-cyber.glb", "city/drone-props.glb", "city/crowd-props.glb", "city/room-props.glb", "city/extra-props.glb", "city/room-detail-props.glb", "city/room-detail-doki-props.glb", "city/room-detail-stare-props.glb", "city/room-detail-w3-props.glb", "city/room-detail-metro-props.glb", "city/room-detail-alchemia-props.glb", "city/room-detail-galeria-props.glb", "city/room-detail-kits-props.glb", "city/room-detail-myjnia-props.glb", "city/room-detail-sceny-props.glb", "city/room-detail-krakowskie-props.glb", "city/room-detail-brama-props.glb", "city/room-detail-t1-props.glb", "city/room-detail-t2-props.glb", "city/room-detail-rynek-props.glb", "city/room-detail-grodzka-props.glb", "city/room-detail-deptak-props.glb", "city/room-detail-w3-out-props.glb", "city/room-detail-trasa-props.glb", "city/room-detail-klinika-props.glb", "city/room-detail-zamkowy-props.glb", "city/room-detail-dworzec-props.glb", "city/room-detail-fara-props.glb", "city/room-detail-katedralny-props.glb", "city/room-detail-targ-props.glb", "city/loot-props.glb"].map((f) => new URL(f, document.baseURI).href) : null,
+  // The props' files (`city-prop-files.ts`), after the kit; ?city=off leaves them out too.
+  cityProps: cityOn ? cityPropUrls(document.baseURI) : null,
   // The looks' close-ups in files of their own, loaded when a car of that look comes near (4.12).
   vehicleCloseUps: cityOn ? new URL("city/vehicles/", document.baseURI).href : null,
   farCity: false,
@@ -390,19 +391,7 @@ debug.ownLamps = () => {
 debug.probeRenders = () => renderer.stats.wetProbeRenders;
 window.__seki = debug;
 
-// Wave 1 effects over the whole frame (ADR-0030): hits on the player, quickhack uploads, heat
-// and the scanner's focus. The scanner itself follows the store in the render loop.
-session.bus.on("DamageDealt", (e) => {
-  if (e.targetId === session.sim.player()?.id) renderer.effects.gameplayFx({ kind: "player-hurt", amount: e.amount });
-});
-session.bus.on("QuickhackStarted", () => renderer.effects.gameplayFx({ kind: "quickhack", phase: "started" }));
-session.bus.on("QuickhackApplied", () => renderer.effects.gameplayFx({ kind: "quickhack", phase: "applied" }));
-session.bus.on("HeatChanged", (e) => renderer.effects.gameplayFx({ kind: "heat", level: e.level, searching: e.searching }));
-session.bus.on("ScanFocusChanged", (e) => renderer.effects.setScanFocus(e.targetId, e.kind));
-// Wave 2 (ADR-0036): dash and reflection effects. The metro car goes through `MetroController`,
-// which also hands it back after a load in the car.
-session.bus.on("Dashed", (e) => renderer.effects.gameplayFx({ kind: "dash", entityId: e.entityId, at: e.at, air: e.air }));
-session.bus.on("ProjectileReflected", (e) => renderer.effects.gameplayFx({ kind: "reflect", defenderId: e.defenderId, at: e.at, to: e.to }));
+bindGameplayFx(session.bus, renderer.effects, () => session.sim.player()?.id);
 
 if (reference) {
   // The snapshot guards the 3D look only; the HUD has its own component tests.

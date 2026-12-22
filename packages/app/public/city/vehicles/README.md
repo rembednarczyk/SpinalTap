@@ -12,7 +12,7 @@ Każdy nowy wygląd auta ulicy ma tu dwa pliki (`tools/city_vehicle_looks.py`):
 
 Zbliżenia wyglądów z `vehicle-props.glb` (`veh-koziol-hi`, `veh-trolleybus-hi`) też mają tu własne pliki
 `<klucz>-hi.glb` (ADR-0131, decyzja użytkownika z 18.12); model bliski w `vehicle-props.glb` nazywa plik w
-`extras.closeUp`. Kozła (ze skórą) gra wczytuje razem z rekwizytami (`main.tsx`), bez tego silnik wczytałby go jak
+`extras.closeUp`. Kozła (ze skórą) gra wczytuje razem z rekwizytami (`city-prop-files.ts`), bez tego silnik wczytałby go jak
 zbliżenia powyżej. Zbliżenia etapu 2 ADR-0131, trolejbusu i cywilnego hovercara, są na palecie kitu (bez skóry): wersja
 bliska i wnętrze zbudowane w narzędziu, wczytywane jak zbliżenia powyżej. Limit zbliżeń z `extras.closeUp` modeli
 `vehicle-props.glb` i `veh-cyber.glb`: test `vehicle-closeup-own-files.test.ts`, 1200 KiB (19.12: 1 107 516 B, 90,1%;
