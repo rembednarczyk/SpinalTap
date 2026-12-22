@@ -95,7 +95,7 @@ const Thread = ({ thread }: { thread: PhoneThreadVm }) => {
  * The phone (T): an inbox with one thread per contact. Opening a thread marks it read. T or Esc
  * closes it. Not available under a panel that keeps it shut (`phoneBlocked`: a conversation, a shop, a menu, the wait).
  */
-export const PhonePanel = () => {
+export const PhonePanel = ({ touch = false }: { touch?: boolean }) => {
   const open = useUi((s) => s.phoneOpen);
   const phone = useUi((s) => s.phone);
   const blocked = useUi((s) => s.phoneBlocked);
@@ -133,7 +133,7 @@ export const PhonePanel = () => {
           ✕
         </button>
       </header>
-      <RadioTuner />
+      <RadioTuner touch={touch} />
       {phone.threads.length === 0 ? (
         <p className="phone__empty">{t("phone.empty")}</p>
       ) : (

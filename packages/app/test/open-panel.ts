@@ -23,3 +23,11 @@ export const openPanel = (session: GameSession, panel: PanelId): void => {
   };
   by[panel]();
 };
+
+/** The bag `openPanel` searches has something in it: an emptied one closes with the next frame. */
+export const fillBag = (session: GameSession): void => {
+  const { sim } = session;
+  const { loot } = sim.domain;
+  const bag = { key: "bag", position: sim.player()!.position, chunk: "", expiresAtTick: 1e9, lines: [{ kind: "stack", item: "medkit", qty: 1 }] } as const;
+  sim["holder"].domain = { ...sim.domain, loot: { ...loot, containers: [...loot.containers, bag] } };
+};

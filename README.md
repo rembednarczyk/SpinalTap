@@ -118,7 +118,7 @@ W toku i w planie: zabytki z własnej geometrii w wersji 2077, od Bramy Krakowsk
 | V | FPP / TPP |
 | I / Tab / J / M | ekwipunek / karta postaci / dziennik / mapa |
 | T | telefon |
-| B | radio |
+| N | radio |
 | F5 / F9 | szybki zapis / odczyt |
 | Esc albo P | pauza (zapis, wczytywanie, ustawienia) |
 

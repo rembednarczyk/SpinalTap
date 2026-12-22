@@ -15,7 +15,7 @@ ADR-0032 ustalił kontrakty fali 2. Symulacja (sim A i sim B) dopiero zaczyna em
   - W trakcie przejazdu gracz nie ma kontroli, a zapis jest zablokowany.
 - **`RadioController`** implementuje `RadioIntents` (`setRadioStation`, `nextRadioStation`).
   - Stacje: `drift` (Neon Drift 88.1), `yoru` (Yoru FM 76.5), `tessen` (Tessen Info 24) i wyłączone.
-  - Klawisz B jest dopisany do `RESERVED_KEYS`. Radio da się też wybrać w telefonie.
+  - Klawisz B jest dopisany do `RESERVED_KEYS` (od 22.12 N, bo B to klakson; G-1982). Radio da się też wybrać w telefonie.
   - Stacja jest polem ustawień (`settings.radioStation`, localStorage).
   - Co 45 s gry toast z wstawką z puli `radio_<stacja>_<n>`.
 - Zryw na dotyku to przycisk `dash` wirtualnego pada (ADR-0036). Wcześniejszy `TouchController` z intencją `touchDash` zniknął, gdy pad dostał ten przycisk.

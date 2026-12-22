@@ -73,7 +73,7 @@ export const DEFAULT_KEYMAP: KeyMap = {
   dash: ["AltLeft"],
   // Over the other shoulder in TPP (G-275); G sits next to V, which switches the view.
   swapShoulder: ["KeyG"],
-  // The car's horn (ADR-0097), held: B is free and a beep.
+  // The car's horn (ADR-0097), held: B for a beep; the radio is on N (G-1982).
   horn: ["KeyB"],
   // Her car's indicators (ADR-0134 stage 4), a press each: [ and ] as in driving simulators; not in the input frame.
   signalLeft: ["BracketLeft"],
