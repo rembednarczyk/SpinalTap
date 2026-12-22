@@ -5981,6 +5981,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: app, engine (audio)
 
+### G-1986 Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych danych
+- Ważność: S3 · Zasięg: .github/workflows/map-refresh.yml, tools/osm-import/src/fetch.ts (cotygodniowy przebieg)
+- Opis: Ręczny przebieg 51044778891 po #2007 (22.12): mapy.geoportal.gov.pl nie przyjmuje połączeń z maszyny GitHuba (ConnectTimeout po 10 s), więc padły osm-fetch, nmpt-fetch i orto-fetch, a zadanie jest zielone z „No change of the map's data”. Raport mówi prawdę, ale nikt go nie czyta przy zieleni. Dwa braki: (1) nieświeże źródło nie daje czerwieni ani zgłoszenia, więc mapa może tygodniami stać w miejscu; (2) dane OSM nie zależą od geoportalu, a przepadają razem z nim, bo osm-fetch pobiera też rzeźbę terenu. Podobne zerwania były 21.12 (50783935623), 14.12 pobranie działało. Czas: 7 min pracy z limitu 60, bez pobrań. Otwieranie PR-a (przełącznik w ustawieniach) dalej niesprawdzone, bo nie było zmian.
+- Status: potwierdzone
+- Pakiet właściciela: tools, .github
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
