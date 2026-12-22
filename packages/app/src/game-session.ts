@@ -127,6 +127,11 @@ export class GameSession {
     return this.view.inControl;
   }
 
+  /** The clock runs: playing, with no menu or panel up that stands it. */
+  get running(): boolean {
+    return this.view.running;
+  }
+
   /** The character menu is open; the app draws the preview instead of the game. */
   get characterScreenOpen(): boolean {
     return this.view.characterScreenOpen;

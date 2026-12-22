@@ -41,10 +41,10 @@ const part = <I extends object>(impl: I, keys: Keys<I>): I => {
 };
 
 /** The session's intents in two parts: the course of the game (`SessionFlow`) and the saves (`SaveController`). */
-export type SaveIntents = Pick<SessionIntents, "save" | "load" | "exportSave" | "importSave">;
+export type SaveIntents = Pick<SessionIntents, "save" | "load" | "exportSave" | "importSave" | "refreshSlots">;
 export type FlowIntents = Omit<SessionIntents, keyof SaveIntents>;
 const FLOW: Keys<FlowIntents> = { newGame: true, retryLoading: true, resume: true, pause: true, quitToTitle: true };
-const SAVES: Keys<SaveIntents> = { save: true, load: true, exportSave: true, importSave: true };
+const SAVES: Keys<SaveIntents> = { save: true, load: true, exportSave: true, importSave: true, refreshSlots: true };
 const DIALOGUE: Keys<DialogueIntents> = { choose: true, closeDialogue: true, skipLine: true, skipLines: true };
 const SHOP: Keys<ShopIntents> = {
   buyCyberware: true,

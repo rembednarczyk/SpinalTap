@@ -5,7 +5,7 @@ description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze
 
 # Generator postaci (etapy E1 i E2)
 
-Pełny przebieg ma dziesięć kroków (ADR-0132, Decyzja pkt 1: inspiracje i karta, widoki, części, porównanie, poprawki, rig, fizyka, kolor, eksport, raport). Ta wersja opisuje kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2). Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
+Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest tylko to, co działa w main: kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2). `parts.glb` ma kości w zerze i nie nadaje się do gry. Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
 
 ## Krok 2: sześć widoków referencji w SVG
 1. Plik `tools/blender/characters/chars/<id>/<styl>/views.svg`: sześć grup `<g id="front|back|left|right|top|bottom">`, każda w kwadracie 2000 × 2000 jednostek (1 jednostka = 1 mm ściany sześcianu 2,0 m). Grupę wolno przesunąć tylko `translate`, żeby ułożyć arkusz.
@@ -25,17 +25,17 @@ Pełny przebieg ma dziesięć kroków (ADR-0132, Decyzja pkt 1: inspiracje i kar
 1. `python3 -I tools/blender/characters/views.py --ref <views.svg | katalog PNG | model> --model <model .vrm/.glb/.py> --out <scratchpad>/<zadanie>-views [--scale S]`. Jeden przebieg 1024 px trwa ok. 6 s i jeden proces Blendera na 2 wątkach.
 2. Czytaj `report.json`: na widok `iou_pct`, `contour_mm`, `missing_px` (referencja bez modelu) i `extra_px` (model poza referencją), ramki `ref_box_mm` i `model_box_mm`. Oglądaj `views.png`: szara referencja, ciemny kontur modelu, czerwony brak, niebieski nadmiar.
 3. Przód i tył, lewy i prawy, góra i dół to te same sylwetki w lustrze (rzut ortograficzny): różnią się kolorem, nie maską. Poprawki prowadź według trzech par.
-4. **Warunek wyjścia:** `pass` w raporcie, czyli IoU ≥ 90 % i kontur ≤ 10 mm w każdym z sześciu widoków (kod wyjścia 0). Bez tego wróć do poprawek (krok 5, etap E2).
-5. Skala wrażliwości (Mori, kalibracja E1): 1 cm przesunięcia w głąb zbija widoki boczne do 89,4 %, inna postać obsady daje najwyżej 87,6 % w jednym widoku. Tabela: ADR-0132, „Z budowy E1”; przebudowa tabeli: `python3 -I tools/blender/characters/calibrate.py <katalog>`.
+4. `pass` w raporcie (kod wyjścia 0) znaczy IoU ≥ 90 % i kontur ≤ 10 mm w każdym widoku. Od 22.12 jest informacją i nie decyduje o przyjęciu: sprawdza proporcje i obrys względem rysunku. Twarzy, wklęsłości, normalnych i tekstury nie widzi (w próbie 22.12 każda z 10 wsadzonych wad miała IoU co najmniej 98,79 %, więc przeszłaby próg 90 %; konturu nie mierzono). **Warunek wyjścia:** raport przeczytany, każdy widok poniżej progu wyjaśniony, a `views.png` i render modelu z bliska obejrzane; wada widoczna okiem wraca do kroku 5 także przy 100 %.
+5. Skala wrażliwości (Mori, kalibracja E1): 1 cm przesunięcia w głąb zbija widoki boczne do 89,4 %, inna postać obsady daje najwyżej 87,6 % w jednym widoku. Skrót: ADR-0132, „Z budowy E1 i E2”; cała tabela: `python3 -I tools/blender/characters/calibrate.py <katalog>`.
 
 6. Model z karty postaci (`--model <karta>.json`, `--style` jak w kroku 3): raport ma też `groups` (`ciało`, `włosy`, `dłonie`, `ubranie`, `buty`), `parts` (każda część, np. `upper_arm_L`) i `hints` (największe błędy zdaniem). Wynik grupy to IoU w jej obszarze (piksele modelu z kolorem części grupy i piksele referencji najbliższe tym częściom).
 
 ## Krok 5: poprawki według raportu
 1. Ręcznie: z `hints` i `parts` raportu popraw kartę (`parts.<część>.grow_mm` dodaje milimetry do promieni części, `shift_mm` przesuwa część, `[x, y, z]` w osiach sześcianu) i wróć do kroku 4. „Za szeroka” to nadmiar (zmniejsz `grow_mm`), „za wąska” to brak.
 2. Samoczynnie: `python3 -I tools/blender/characters/fit.py --card <karta> --ref <referencja> [--ref-scale S] [--style S] --out <scratchpad>/<zadanie>-fit` (spadek po `grow_mm` części `loft`, stały krok 0,5 mm i kolejność `parts.json`, wynik: suma IoU widoków przód, lewy i góra; 512 px, ok. 4 s na próbę). Poprawiona karta w `DIR/character.json`, każda próba w `DIR/fit.json`.
-3. **Warunek wyjścia:** `pass` w raporcie 1024 px (krok 4); bez progu po rozsądnej liczbie obiegów nie obniżaj progu, tylko oddaj tabelę IoU i konturu na widok i część z opisem, co blokuje.
+3. **Warunek wyjścia:** jak w kroku 4, z tabelą IoU i konturu na widok i część. Kiedy przerwać poprawki i czym zastąpić element: ADR-0132, „Reguła stopu”.
 
-## Elementy modelu (etapy K1–K7, ADR-0132 „Etapy elementów modelu”)
-W E2 włosy, dłonie, ubranie i buty są prostymi bryłami zastępczymi. Każdy element dostanie tu własny rozdział w swoim etapie: K1 włosy i fryzury, K2 dłonie, K3 ubranie warstwami, K4 twarz i głowa, K5 akcesoria i implanty, K6 buty i stopy, K7 wersje dla tła. Wejściem każdego jest wynik jego grupy z raportu kroku 4.
+## Elementy modelu
+W E2 włosy, dłonie, ubranie, buty i twarz są prostymi bryłami zastępczymi. Element dostanie tu rozdział, gdy jego etap z ADR-0132 („Etapy”) wejdzie do main.
 
 Wyniki (raporty, maski, `scene.blend`, `parts.glb`) trzymaj w scratchpadzie, nie w repo.

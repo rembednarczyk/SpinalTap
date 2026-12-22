@@ -92,7 +92,15 @@ const found = (ctx: SimContext, b: Body, finder: Entity, channel: "patrol" | "ca
 const calmCivilian = (ctx: SimContext, c: Entity): boolean =>
   !!c.civilian && !c.downed && !incapacitated(ctx, c) && (c.health?.current ?? 1) > 0 && (c.civilian.crowd?.state ?? "calm") === "calm";
 
-const near = (a: Entity, b: Entity): boolean => Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z) <= WAKE_REACH;
+/** At its side, on its floor: nobody wakes a body through a ceiling (G-1895). */
+const near = (a: Entity, b: Entity): boolean =>
+  Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z) <= WAKE_REACH && Math.abs(a.position.y - b.position.y) < LEVEL_GAP;
+
+/** Its lead is this very body, as a finder's is (a load forgets the finder but keeps its lead). */
+const ledTo = (g: Entity, b: Entity): boolean => {
+  const lead = g.ai?.lastKnown;
+  return !!lead && lead.x === b.position.x && lead.y === b.position.y && lead.z === b.position.z;
+};
 
 /**
  * The finder still on its way or at the side: awake, free and in the world; a civilian also still
@@ -120,8 +128,8 @@ const lookForFinder = (ctx: SimContext, b: Body, ais: readonly Entity[], civilia
   b.downed.finder = finder.id;
   b.downed.wake = 0;
   found(ctx, b, finder, g && g.faction === securityAt(ctx, b.position) ? "patrol" : null);
-  // Its own lead is the body, whatever the call sent the others to.
-  if (g) giveLead(g, b.position);
+  // Its own lead is the body, whatever the call sent the others to; one on its way goes on, its time there too.
+  if (g && !ledTo(g, b)) giveLead(g, b.position);
   return finder;
 };
 
@@ -163,7 +171,7 @@ const wake = (ctx: SimContext, b: Body, finder: Entity): void => {
 };
 
 /**
- * At the side of a dead body (stage 3): nothing to wake. The finder starts the search from the
+ * At the side of a dead body (stage 3), or with no way to any (G-1895): nothing to wake. The finder starts the search from the
  * player's last known position and leaves the body to the next one, who has not looked at it
  * yet (a patrol of the security still reports it after a passer-by); a civilian walks on. At a
  * corpse she did not make (ADR-0119) it looks for nobody.
@@ -175,7 +183,7 @@ const lookedAt = (ctx: SimContext, b: Body, finder: Entity): void => {
   if (!notHers(b)) giveLead(finder, searchFrom(ctx, b));
 };
 
-/** The finder walks to the body (back to it after any other lead) and wakes it after `WAKE_TIME`. */
+/** The finder walks to the body (back to it after any other lead) and wakes it after `WAKE_TIME`; with no way there it gives it up. */
 const tend = (ctx: SimContext, b: Body, finder: Entity, dt: number): void => {
   // One that keeps to its floor (W-3's shift manager, G-929) does not go down to a body off it: it
   // has called it in, looks from where it stands and leaves the body to the next one, as at a corpse.
@@ -184,7 +192,12 @@ const tend = (ctx: SimContext, b: Body, finder: Entity, dt: number): void => {
     return;
   }
   if (finder.ai && !finder.ai.lastKnown) giveLead(finder, b.position);
-  if (!near(finder, b)) return;
+  if (!near(finder, b)) {
+    // Looking round without having got to it (G-1890): no way there. It leaves the body to the next
+    // one and does not come back to it, or its lead given anew would have it try for good (G-1895).
+    if (ledTo(finder, b) && (finder.ai?.search ?? 0) > 0) lookedAt(ctx, b, finder);
+    return;
+  }
   // A neutralized mark (decision of 13.12) is held down as if tied up: looked at, as a corpse is, not woken.
   if (b.downed.dead || heldDown(ctx, b)) {
     lookedAt(ctx, b, finder);

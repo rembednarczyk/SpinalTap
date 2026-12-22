@@ -1,7 +1,7 @@
 # ADR-0079: Urządzenie docelowe, progi wydajności i APK
 
 ## Status
-Zaakceptowany (12.11, decyzje użytkownika: „przygotowujemy nowe progi jako docelowe, a problem przeglądarki rozwiązujemy poprzez instalację na telefonie jako .apk”; APK przy każdym większym wydaniu).
+Zaakceptowany (12.11, decyzje użytkownika: „przygotowujemy nowe progi jako docelowe, a problem przeglądarki rozwiązujemy poprzez instalację na telefonie jako .apk”; APK przy każdym większym wydaniu). Etapy 1 (#465) i 2 (#469, #470) w main. Zostaje pomiar na telefonie i to, co z niego wyniknie. Cel klatek rozstrzygnięty 22.12: 30 kl./s, 60 jako opcja.
 
 ## Kontekst
 - Budżety scen (ADR-0007, `tools/perf-budgets.json`) powstały z pomiaru „kilka procent powyżej tego, co jest”, a limit miliona wierzchołków miasta w pamięci (`packages/engine/test/map-city.test.ts`, 29.10) z ostrożnego założenia. Żadna z tych liczb nie wynikała z urządzenia docelowego. ADR-0007 zapowiadał rewizję po profilowaniu na GPU, której nie było.
@@ -16,7 +16,7 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 2. **Progi docelowe:**
    - wierzchołki całego miasta w pamięci: do 2,5 mln (było 1 mln);
    - wywołania rysowania i aktywne siatki każdej sceny: +40% wobec budżetów z 12.11 (np. `reference` 199 / 85 → 279 / 119, `krakowskie-tpp` 386 / 165 → 541 / 231), zaokrąglone w górę;
-   - `phone-low` bez zmian (239 / 151), bo pilnuje słabszych telefonów.
+   - `phone-low` bez zmian (239 / 151), bo pilnuje słabszych telefonów; sufit trójkątów podniesiony później decyzjami użytkownika (tabela wartości niżej).
    Zmiana jest decyzją o urządzeniu, nie wyjątkiem dla jednej zmiany, więc reguła „podniesienie limitu nie jest poprawką” obowiązuje dalej wobec nowych progów.
 3. **APK:** gra trafia na telefon jako aplikacja Android z WebView (Capacitor): pliki gry w paczce, pełny ekran, bez paska przeglądarki. APK buduje CI przy tagu większego wydania (`v*`) i dołącza do wydania na GitHubie. Klucz podpisu tylko jako sekret repozytorium; do czasu jego dodania APK debugowy do instalacji ręcznej.
 4. **Pomiar na telefonie** (etap 3): czas klatki pięciu scen, 10 minut gry dla nagrzewania, pamięć procesu. Wynik może obniżyć albo podnieść progi z punktu 2.
@@ -27,7 +27,60 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 - **Dług w ADR-0046** dotyczący budżetu `reference` (G-052, ADR-0058 etap 7, G-556, G-522) mieści się w nowych progach; przesłanianie dla kamery we wnętrzu zostaje w backlogu jako optymalizacja.
 - Doładowywanie, HLOD dalekich bloków i dłuższe ładowanie na starcie to kolejne kroki, gdy pomiar albo progi tego wymagą.
 
-## Etapy
-1. Progi (ten ADR, `tools/perf-budgets.json`, `map-city.test.ts`).
-2. APK: Capacitor w `packages/app`, workflow CI przy tagu `v*`, instrukcja instalacji w README.
-3. Pomiar na telefonie użytkownika i rewizja progów.
+## Dane do budowy (22.12)
+
+### 1. Stan na main (352110a1)
+- Etap 1, progi (#465) i etap 2, APK (#469, #470). Workflow `.github/workflows/android.yml` buduje przy tagu `v*`, przy zmianach Androida w PR i ręcznie.
+- Tagu ani wydania w repozytorium nie ma. Ostatni APK powstał 18.11 w PR, a artefakt żyje 30 dni, więc dziś nie ma czego pobrać. Trzeba uruchomić workflow ręcznie.
+- Bez sekretów podpisu każdy przebieg podpisuje debugowy APK innym kluczem. Aktualizacja wymaga odinstalowania i kasuje zapisy (README, „Aplikacja na Androida”).
+- Pomiaru na telefonie nie było. Automatycznej jakości, limitu klatek i trybu baterii nie ma.
+- `PerfProbe` (`engine/src/perf/perf-probe.ts`) liczy klatki, wywołania i trójkąty, a parametry adresu są w `app/src/boot-params.ts`. Pomiar może z nich korzystać.
+
+### 2. Etapy, które zostały
+
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| E3a | Scenariusz pomiaru: `?bench=1` i przycisk „Zmierz wydajność” w ustawieniach, raport do skopiowania | M | nic | nowy `app/src/bench/`, `boot-params.ts`, `settings-panel.tsx`, `i18n/{en,pl}` |
+| E3b | APK z E3a, instalacja, 15 minut pomiaru | S, bez kodu | E3a, użytkownik z telefonem | uruchomienie workflow |
+| E3c | Korekta progów z raportu | S | E3b | `tools/perf-budgets.json`, ten ADR |
+| E3d | Limit klatek: 30 domyślnie na telefonie, 60 jako opcja | S | E3b | `main.tsx` (pętla), `settings.ts`, `settings-panel.tsx` |
+| E3e | Automatyczna jakość: zejście o stopień, gdy klatka nie mieści się w celu | M | E3c, E3d | `settings-controller.ts`, `packages/engine/src/renderer` |
+| E3f | Pierwsze wydanie `v0.2.0` z podpisanym APK | S | klucz podpisu od użytkownika | sekrety repozytorium, tag |
+
+### 3. Wartości
+
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| Cel | 30 kl./s, 60 jako opcja | użytkownik 22.12 |
+| Czas klatki, mediana i p95 | do 33 ms i do 50 ms | robocze liczby przyjęte 22.12, bez pomiaru |
+| Spadek po 10 minutach | do 20% | j.w. |
+| Start gry | do 10 s | j.w. |
+| Wierzchołki miasta | do 2,5 mln | pkt 2 decyzji |
+| `reference` (wywołania / siatki) | 279 / 119 | `tools/perf-budgets.json` |
+| `krakowskie-tpp`, `rynek-tpp`, `alchemia-tpp` | 541 / 231, 335 / 131, 380 / 146 | j.w. |
+| `phone-low` | 239 / 151, 1,47 mln trójkątów | j.w.; sufit 1,2 → 1,4 (20.11) → 1,47 mln (17.12, decyzje użytkownika) |
+| Automatyczna jakość: w dół | p95 ponad 50 ms przez 10 s | propozycja bez pomiaru: krócej reagowałaby na wczytanie dzielnicy |
+| Automatyczna jakość: w górę | nie wraca sama w tej sesji | propozycja: powrót dawałby miganie jakości |
+
+Scenariusz E3a: klinika (`reference`), Krakowskie, Rynek i Alchemia z trzeciej osoby, jazda autem; po 60 s każda scena, potem ta sama pętla 10 minut. Ziarno 42, pogoda deszcz, tłum i ruch według jakości High.
+
+### 4. Test przyjęcia
+- **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
+- **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
+- **E3d:** pętla przy limicie 30 rysuje co drugą klatkę ekranu 60 Hz, a symulacja robi dalej 60 kroków na sekundę (test na atrapie zegara, tolerancja 1 krok na 10 s).
+- **E3e:** wstrzyknięte 60 ms przez 10 s obniża jakość o jeden stopień, przez 9 s nie obniża, a pojedyncza klatka 500 ms nic nie robi.
+- **E3f:** instalacja drugiego APK na pierwszym zachowuje zapis.
+
+### 5. Przypadki brzegowe
+- Aplikacja w tle w trakcie pomiaru: scena powtarza się od początku, raport to zaznacza.
+- Pomiar nie rusza zapisów gracza: gra na własnej symulacji i nie zapisuje automatycznie.
+- Ekran 120 Hz: limit liczy czas, nie numer klatki.
+- Zmiana jakości wymaga dziś przeładowania strony (`needsReload` w `settings.ts`). E3e zmienia w trakcie gry tylko to, co działa od razu (rozdzielczość, cień, bloom), a resztę proponuje graczowi.
+
+### 6. Zapis i złoty hash
+Bez zmian. Ustawienia leżą poza zapisem gry.
+
+### 7. Czego nie wiadomo
+- Czas klatki, nagrzewanie i pamięć na prawdziwym telefonie: E3b.
+- Czy zejść z progu +40% dla scen: E3c, na liczbach.
+- Klucz podpisu: tworzy i wgrywa go użytkownik (4 sekrety z README). Bez niego E3f stoi, a E3b działa na debugowym APK.

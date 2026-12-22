@@ -208,6 +208,12 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
       writeFileSync(join(dir, "packages/sim/src/hits.ts"), `import "./rules";\n${files["packages/sim/src/hits.ts"]}`);
       git("add", ".");
       expect(selectRelated(dir, rules, at).chosen).toEqual(["packages/sim/test/rules.test.ts", "packages/sim/test/hits.test.ts", "packages/sim/test/watches-hit.test.ts"]);
+      // So does a part of that part, whose own importer emits nothing (traffic-aside.ts of traffic-wrecks.ts).
+      const part = "packages/sim/src/rules-part.ts";
+      writeFileSync(join(dir, part), "export const part = 1;\n");
+      writeFileSync(join(dir, rule), `import "./rules-part";\nexport const rule = 1;\n`);
+      git("add", ".");
+      expect(selectRelated(dir, [part], at).chosen).toContain("packages/sim/test/watches-hit.test.ts");
       writeFileSync(join(dir, "packages/app/src/rules-view.ts"), `import "../../sim/src/rules";`);
       git("add", ".");
       expect(selectRelated(dir, rules, at).chosen).not.toContain("packages/sim/test/watches-hit.test.ts");

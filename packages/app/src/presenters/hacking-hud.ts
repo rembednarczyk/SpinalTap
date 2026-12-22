@@ -1,4 +1,5 @@
 import { type EntityId, type Locale, icepickRunning, stormJamsHacks } from "@seki/core";
+import { ramMaxOf, wholeRam } from "@seki/sim";
 import { type MessageKey, type MessageParams, type ScanNoteVm, patchUi, translate } from "@seki/ui";
 import { scanTargetVm } from "../scan-view";
 import type { HudPart, HudPartContext, HudPartFrame, HudPatch } from "./hud-part";
@@ -75,7 +76,9 @@ export class HackingHud implements HudPart {
 
   reset(): HudPatch {
     this.focusId = null;
-    return { scanTarget: null, upload: null, scanNote: null };
+    // The simulation does not report the RAM it starts with (G-1951); the breach and the storm come with the next frame.
+    const domain = this.ctx.hooks.domain();
+    return { scanTarget: null, upload: null, scanNote: null, ram: { current: wholeRam(domain), max: ramMaxOf(domain) } };
   }
 
   /** A note in the language of the moment (ADR-0056). */

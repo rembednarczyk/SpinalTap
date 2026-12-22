@@ -1,6 +1,6 @@
 # ADR-0122: Procedury zamiast tokenów: pomiary, mutacje, dowód i obsługa PR-ów jako narzędzia
 
-Status: Przyjęty (12.12, polecenie użytkownika: „Spisz wszystkie punkty jako ADR i od razu rozdaj agentom”). Uzupełnia ADR-0121 (kontekst agentów) i OPT-1..4 z `docs/decyzje.md` (`pnpm gates`, `pnpm car:probe`, `pnpm tiles:measure`).
+Status: Zamknięty (22.12); wcześniej: przyjęty (12.12, polecenie użytkownika: „Spisz wszystkie punkty jako ADR i od razu rozdaj agentom”). Uzupełnia ADR-0121 (kontekst agentów) i OPT-1..4 z `docs/decyzje.md` (`pnpm gates`, `pnpm car:probe`, `pnpm tiles:measure`).
 
 ## Kontekst
 
@@ -79,3 +79,7 @@ Po scaleniu każdego etapu: wpis w `docs/agenci-kroki/` (kiedy wołać narzędzi
 - Narzędzia mają testy, więc zmiana miary jest zmianą kodu z PR-em, nie cichą zmianą skryptu w scratchpadzie.
 - Koszt: czas maszyny bez zmian albo mniejszy (jeden przebieg zamiast dwóch); tokeny agentów niższe o czytanie wyników poleceń i pisanie skryptów.
 - Ryzyko: narzędzie z błędem daje fałszywą zieleń wszystkim naraz. Dlatego każde ma test, który pada przy zepsutej mierze (np. mutacja, która nie pada, musi dać `przechodzi`).
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): do archiwum. Narzędzia E1–E15 są w main. Opis użycia: `docs/agenci-kroki/narzedzia.md`.

@@ -25,31 +25,31 @@ describe("the car she drives as heard (ADR-0097)", () => {
     const { sim, session } = fakeSim();
     const ears = listen();
     const audio = new CarAudio(ears.ports);
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played).toEqual([]);
     session.driving = 900;
     // On her way to the door it stays shut and silent (3.12); it opens once she is there.
     session.carAct = { kind: "enter", t: 0, walk: [{ x: 1, z: 1 }] };
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played).toEqual([]);
     session.carAct = { kind: "enter", t: 0, walk: [] };
-    audio.frame(sim, 1 / 60);
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played).toEqual(["car-door-open"]);
     // No engine while she climbs in.
     expect(ears.engine.at(-1)).toBeNull();
     session.carAct = null;
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     // No starter (user's notes of 21.11): the door shuts and the engine's revs rise a moment.
     expect(ears.played.slice(1)).toEqual(["car-door-close"]);
     expect(ears.engine.at(-1)).not.toBeNull();
     session.carAct = { kind: "exit", t: 0 };
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played.slice(2)).toEqual(["engine-stop", "car-door-open"]);
     expect(ears.engine.at(-1)).toBeNull();
     session.driving = null;
     session.carAct = null;
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played.slice(4)).toEqual(["car-door-close"]);
   });
 
@@ -58,10 +58,10 @@ describe("the car she drives as heard (ADR-0097)", () => {
     const ears = listen();
     const audio = new CarAudio(ears.ports);
     session.driving = 900;
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     ears.played.length = 0;
     session.driving = null;
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played).toEqual(["engine-stop", "car-door-open", "car-door-close"]);
   });
 
@@ -105,13 +105,13 @@ describe("the car she drives as heard (ADR-0097)", () => {
     const audio = new CarAudio(ears.ports);
     session.driving = 900;
     car.gear = 2;
-    audio.frame(sim, 1 / 60);
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played).not.toContain("car-shift");
     car.gear = 3;
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played.filter((c) => c === "car-shift")).toHaveLength(1);
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     expect(ears.played.filter((c) => c === "car-shift")).toHaveLength(1);
   });
 
@@ -130,11 +130,11 @@ describe("the car she drives as heard (ADR-0097)", () => {
     const audio = new CarAudio(ears.ports);
     session.driving = 900;
     session.carAct = { kind: "enter", t: 0 };
-    audio.frame(sim, 1 / 60);
+    audio.frame(sim, 1 / 60, true);
     session.carAct = null;
     const revs: number[] = [];
     for (let t = 0; t < BLIP.length + 0.5; t += 1 / 60) {
-      audio.frame(sim, 1 / 60);
+      audio.frame(sim, 1 / 60, true);
       revs.push(ears.engine.at(-1)!.rpm);
     }
     const peak = Math.max(...revs);
@@ -142,5 +142,57 @@ describe("the car she drives as heard (ADR-0097)", () => {
     expect(revs.indexOf(peak)).toBeLessThan(15);
     // Back to the engine's own idle once the blip is over.
     expect(revs.at(-1)).toBe(0);
+  });
+
+  it("falls silent while the clock stands, engine and sensor, and goes on where it was (G-1876)", () => {
+    const { sim, session, car, spec } = fakeSim();
+    const ears = listen();
+    const audio = new CarAudio(ears.ports);
+    session.driving = 900;
+    car.rpm = spec.engine.limiter;
+    for (let t = 0; t < 120; t++) audio.frame(sim, 1 / 60, true);
+    const driven = ears.engine.at(-1);
+    expect(driven).toMatchObject({ rpm: 1 });
+    // The pause, reversing towards a wall: neither the loop nor the sensor's beat, however long it lasts.
+    car.gear = -1;
+    ears.played.length = 0;
+    for (let t = 0; t < 120; t++) {
+      audio.frame(sim, 1 / 60, false);
+      expect(ears.engine.at(-1)).toBeNull();
+    }
+    expect(ears.played).toEqual([]);
+    // Back: the engine as it ran, no door and no blip of the revs.
+    car.gear = 1;
+    audio.frame(sim, 1 / 60, true);
+    expect(ears.engine.at(-1)).toEqual(driven);
+    expect(ears.played).toEqual([]);
+  });
+
+  it("takes another game's seat without a sound: a load on foot, at the wheel, half way in (G-1883)", () => {
+    const ears = listen();
+    const audio = new CarAudio(ears.ports);
+    const game = (driving: number | null, kind: "enter" | "exit" | null = null, gear = 1) => {
+      const g = fakeSim();
+      g.session.driving = driving;
+      g.session.carAct = kind && { kind, t: 0 };
+      g.car.gear = gear;
+      return g;
+    };
+    const driven = game(900, null, 3);
+    // Every pair of games, the menu or the loading screen between them or not.
+    const games = [driven, game(901), game(null), game(900), game(901), game(900, "enter"), game(null), game(900, "exit"), driven];
+    for (const paused of [false, true]) {
+      for (const { sim } of games) {
+        if (paused) audio.frame(sim, 1 / 60, false);
+        audio.frame(sim, 1 / 60, true);
+        expect(ears.played).toEqual([]);
+      }
+    }
+    // At the wheel of the loaded game the engine runs at once, at its own revs: no blip of sitting down.
+    expect(ears.engine.at(-1)).toEqual(engineOf(driven.sim));
+    // Within that game the seats sound as ever.
+    driven.session.driving = null;
+    audio.frame(driven.sim, 1 / 60, true);
+    expect(ears.played).toEqual(["engine-stop", "car-door-open", "car-door-close"]);
   });
 });

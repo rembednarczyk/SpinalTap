@@ -1,6 +1,6 @@
 # ADR-0114: Skalowanie mapy na cały Lublin
 
-Status: przyjęty kierunek (decyzja użytkownika 4.12), etapy do zrobienia.
+Status: Przyjęty kierunek (decyzja użytkownika 4.12), rozrost wstrzymany od 20.12. E0–E2, E3a, E4 i pilot E5 są w main; E3b, E3c i kolejne dzielnice czekają na warunki z sekcji „Dane do budowy”. Teraz: po jednej scenie i jednym zleceniu w Dolinie Czechówki, na Podwalu, Niecałej i Chopina.
 
 ## Kontekst
 Użytkownik chce zmapować cały Lublin (ok. 147 km²). Kolejność według decyzji z 4.12 (`docs/decyzje.md`):
@@ -191,7 +191,7 @@ Do tego id scenerii są pozycyjne (`SCENERY_ID_BASE + i`), a liczba pozycji zale
 To zmiana granicy sim i engine oraz sposobu użycia `RenderPort`, więc potrzebuje decyzji przed budową. Teren per chunk (szwy parami) i `WORLD_STREET_PROPS` per chunk dają zysk dopiero razem z nią.
 
 ### E1c i E2 razem: sceneria i id per kafel (decyzja orkiestratora 4.12)
-Sceneria per chunk i stałe sloty id łączą się w jeden etap, opisany w [ADR-0115](0115-sceneria-i-id-per-kafel.md): pierścienie scenerii wokół gracza, kontrakt `RenderSync`, sloty id z kafla, teren i ulica per chunk, plan commitów. Po sprawdzeniu zapis nie trzyma id bytów ani widoków, więc E2 nie zmienia `SAVE_SCHEMA_VERSION` i nie potrzebuje migracji (wbrew założeniu w punktach „Identyfikatory” i E2 wyżej).
+Sceneria per chunk i stałe sloty id łączą się w jeden etap, opisany w [ADR-0115](archiwum/0115-sceneria-i-id-per-kafel.md): pierścienie scenerii wokół gracza, kontrakt `RenderSync`, sloty id z kafla, teren i ulica per chunk, plan commitów. Po sprawdzeniu zapis nie trzyma id bytów ani widoków, więc E2 nie zmienia `SAVE_SCHEMA_VERSION` i nie potrzebuje migracji (wbrew założeniu w punktach „Identyfikatory” i E2 wyżej).
 
 ### E3: pomiar i propozycja (13.12): do decyzji
 Po E2 (ADR-0115, łańcuch B3c do B3c8d3b) gra ładuje kafle wokół gracza i zwalnia dalekie, więc paczka JS i pamięć gry nie rosną z mapą. Z mapą rosną dane w repozytorium i czas narzędzi, które liczą całe miasto. Przed kodem E3 zmierzyłem, co z tego leży w gicie i jak urośnie.
@@ -358,7 +358,7 @@ Znaleziska:
 3. Punkty miasta (`data/osm/points`: meble, słupki, hydranty, wejścia, gatunki drzew) per dzielnica albo z `--only`, żeby surowa dzielnica dostała swoje punkty bez pobierania całego miasta; dolina jest dziś bez nich.
 4. Ortofotomapa doliny: ponowić nalot archiwalny 2024-06 albo dopuścić pokrycie z samego nalotu bieżącego.
 
-## Podwale: pierwsza surowa dzielnica po pilocie (17.12, w toku)
+## Podwale: pierwsza surowa dzielnica po pilocie (17.12, w main, zapis z budowy)
 - **Wybór:** `podwale`, x 760..1120, z −240..160 (0,144 km², 2 × 2 chunki po 180 × 200 m, wiersze na krawędzi Starego Miasta z −40), luka między Starym Miastem (zachód) a Podzamczem (północ): Podwale pod murami, zielony stok na południe od wzgórza zamkowego, aleja Unii Lubelskiej, szkoły i budynki służb (43 budynki w prostokącie, 45 trawników). Środki chunków w nowych kaflach 3_-1, 4_-1, 3_0, 4_0, więc żaden kafel obecnych dzielnic nie dostaje chunka. Odrzucone na ten etap: pas na zachód od Krakowskiego i Doliny (większy), południe Krakowskiego (szersze, bez szwu z dwiema dzielnicami naraz).
 - **Deklaracja:** te same 13 plików rekordów per dzielnica co dolina (krok 2 „Następnych kroków” wciąż otwarty) i 4 testy z listą dzielnic; punkt poza mapą testu `pinned-far-sleep` (790; 140) wypadł w Podwalu.
 - **Czasy (maszyna agentów):** `osm:fetch --only=podwale` 364 s (1 kafel OSM, NMT 485 × 523 m); ortofoto `orto/src/fetch.ts --only podwale` 141 s, wszystkie trzy naloty (2025-04, 2024-06, 2023-09) bez pustych komórek, pokrycie `orto/src/build.ts --only podwale` 6 s (krok 4 „Następnych kroków” nie dotyczy Podwala); NMPT `nmpt-fetch --only=podwale` 1288 s za 4 kafle (ok. 320 s na kafel, jedno zerwane połączenie z ponowieniem; w dolinie ok. 90 s), wyciąg 3 s, najwolniejszy krok jak w dolinie. Dane w drzewie: 0,93 MB (OSM, NMT, NMPT, pokrycie), bez kafli `public/map`.
@@ -366,20 +366,93 @@ Znaleziska:
 - **Pomiary:** lokalność `generate-local.ts podwale` 37 s, 4 z 4 chunków jak całe miasto; `ring:edge` 0 braków (z wierszami `CONTENT_REACH` main 168, więc nowe wiersze są potrzebne); sterta przy starcie bez `release` 255,8 → 261,9 MB (kafle po drodze 20 → 24), z `release` 235,8 → 239,6 MB; sesja START 2415 → 2611 ms (jeden przebieg, szum); pełny skan 142–154 s.
 - **Skan:** +817 kluczy, −80 (`GLITCH_BASELINE=accept`); w Podwalu 739 do oceny kuratora (ground-strip-gap 270, landuse-bare 101, kerb-gap-bare 84, bare-on-cover 64, lawn-on-leafoff-paving 39, canopy-without-tree 33), poza nim 78 przy krawędzi albo pod budynkami z granicy (krawędź, do scalenia, decyzja 4.12). `scan:tiles podwale` nie wystarcza: rodzaje `contract-*` padają na planie gruntu bez chunków pomostów spoza wczytanych kafli (mapa kodu, „Skan wybranych kafli”), więc skan pełny.
 - **Budynek przez szew dzielnic (T-395, G-1382, decyzja orkiestratora 17.12):** budynek ze środkiem poza mapą (G-556) cięty jednym prostokątem gubił kawałek w sąsiedniej dzielnicy (VIVO r5601275: 1732 m² w Podzamczu po dodaniu Podwala). Jeden obrys przez obie dzielnice sięgał 79,7 m za granice chunka, ponad `BUILDING_OVERHANG` 40 m, którego nie podnosimy. Budynek dostaje więc kawałek w każdej dzielnicy, ciętej jej prostokątem: największy zostaje z dotychczasowym id (klucze skanu, wiersze T i zapis innych budynków bez zmian), pozostałe to `<id>/<k>` w chunkach swoich dzielnic; wygląd fasady, wysokość i części z budynku źródłowego, lokale tylko w kawałku, w którym leżą ich punkty. Budynek cięty brzegiem liczy wysokość od stopy LoD1, gdy jego stopa leży niżej, więc dachy kawałków są na jednej wysokości. Kontrola skanu `building-cut-loss` (powierzchnia OSM w dzielnicach minus obrysy w grze, próg 20 m²).
-- **Dalej:** przegląd kuratora (import, treść, teren), zgoda użytkownika na tablice, karta dzielnicy.
 
-## Niecała: druga surowa dzielnica po pilocie (17.12, w toku)
+## Niecała: druga surowa dzielnica po pilocie (17.12, w main, zapis z budowy)
 - **Wybór:** `niecala`, x −200..100, z 160..790 (0,189 km², 2 × 3 chunki po 150 × 210 m, wiersze na krawędziach Doliny Czechówki z 370 i 580), wklęsły narożnik na zachód od doliny i na północ od Krakowskiego: 3 Maja, Cicha, Chmielna i kliniki przy Staszica, w dół Niecałą i Dolną 3 Maja do alei Solidarności (163 budynki w wyciągu z marginesem, wśród nich Pałac Zylbera, Dwór Chrzanowskich, dom zakonny Szarytek). Dwa szwy naraz jak Podwale, a mapa staje się zwartym prostokątem x −200..1120, z −240..790. Środki chunków w nowych kaflach −1_1 i −1_2. Gęstość z LoD1 przed pobraniem (budynki w prostokącie, pokrycie): Niecała 90, 17,5%; odrzucone na ten etap: północ doliny i Podzamcza z 790 (99, 18,9%, pas 1 km), wschód od Podwala i Podzamcza od x 1120 (46 budynków na 0,31 km², rzadki), południe Starego Miasta i Podwala (81), południe Krakowskiego (79, szersze ulice) i zachód Krakowskiego (81, 31,8%, najgęstszy).
 - **Deklaracja:** ten sam zestaw plików rekordów per dzielnica co Podwale (krok 2 „Następnych kroków” wciąż otwarty) i 3 testy z listą dzielnic; komórki w `docs/mapa-pokrycie.json`.
 - **Czasy (maszyna agentów, obciążenie 17–45):** `osm:fetch --only=niecala` 194 s (2 kafle OSM, NMT 435 × 750 m); ortofoto 187 s, trzy naloty bez pustych komórek (dla dwóch komórek bieżący nalot z usługi standardowej), pokrycie 6 s; NMPT 335 s w trzech przebiegach (8 kafli, 4 z pamięci podręcznej po sąsiadach, dwa zerwane połączenia po ponowieniu), wyciąg 2 s. Dane w drzewie 1,2 MB.
 - **Tablice (gałąź `lublin-niecala` na `lublin-podwale`):** `map:przelicz` 452 s (osm:build 74, bake:terrain 90, osm:props 48, map:bake 91, bake-fixpoint 81, test tablic 68, bez zmiany oczekiwań); dwa nowe kafle 0,36 MB (gzip 0,10), `public/map` 6,61 → 7,37 MB, bo jak w dolinie i na Podwalu przepisane są kafle wszystkich dzielnic (`reach:equal` 84 różnic, meble i latarnie w każdym chunku); mapa 1,36 → 1,55 km². Tablice czekają na zgodę użytkownika przed PR-em.
 - **Pomiary (`lublin:pomiary --ref lublin-podwale`):** lokalność `generate-local.ts niecala` 45 s, 6 z 6 chunków jak całe miasto (jednostka z Krakowskim i doliną); `ring:edge` 0 braków (wiersze `CONTENT_REACH` refu 112); sterta bez `release` 263,6 → 271,3 MB (kafle po drodze 24 → 26), z `release` 241,4 → 246,7 MB; czasy sesji przy obciążeniu 17–45 to szum.
 - **Skan (pełny, 192 s):** +981, −64 (`GLITCH_BASELINE=accept`); w Niecałej 928 do oceny kuratora (ground-strip-gap 273, landuse-bare 144, kerb-gap-bare 101, bare-on-cover 89, sidewalk-gap 62, canopy-without-tree 55); poza nią 53 w pasie Krakowskiego z 150..160 i doliny x 100..110 albo przesunięte o 1–3 m na ulicach przez szew (krawędź, do scalenia, decyzja 4.12). `building-cut-loss` bez nowych kluczy.
-- **Dalej:** przegląd kuratora (import, treść, teren), zgoda użytkownika na tablice, pełna karta.
 
-## Chopina: następna dzielnica od centrum (18.12, w toku)
+## Chopina: następna dzielnica od centrum (18.12, w main, zapis z budowy)
 - **Wybór (zasada „od centrum”, decyzja użytkownika 17.12, Zalew Zemborzycki ciągiem dzielnic bez priorytetu kierunku):** `chopina`, x −500..−200, z −270..160 (0,129 km², 2 × 2 chunki po 150 × 250/180 m, wiersze na krawędzi Krakowskiego z −20), zachodni koniec Krakowskiego Przedmieścia z Chopina, Ogrodową, Ewangelicką, Karłowicza i Spokojną. Odległość od Placu Litewskiego (początek układu, `LUBLIN_ANCHOR`): najbliższy punkt 200 m, środek 354 m. Kandydaci przy obecnym zasięgu (BDOT10k `OT_BUBD_A`, środki budynków): południe Krakowskiego x −200..130, z −570..−270 (270 m i 421 m, 87 budynków), zachód Niecałej x −500..−200, z 160..790 (256 m i 590 m, w kolejce po scaleniu Niecałej, PR #1843), południe Starego Miasta (519 m i 724 m), północ doliny i Podzamcza (796 m), wschód Podwala (1120 m). Sąsiedztwo: jeden szew z Krakowskim (430 m), narożnik Niecałej. Środki chunków w nowych kaflach −2_−1 i −2_0, więc żaden kafel obecnych dzielnic nie dostaje chunka. Podwale scalone (#1809), więc dokończenie go nie było mniejszym krokiem.
 - **Czasy (maszyna agentów):** `osm:fetch --only=chopina` 71 s (2 kafle OSM, NMT 427 × 550 m), ponowne z `--refresh` po zmianie nazwy ok. 2 min; NMPT `nmpt-fetch --only` 192 s za 6 kafli (5 pobranych, ok. 35 s na kafel), wyciąg 2,5 s; ortofoto `orto/src/fetch.ts --only chopina` 106 s, trzy naloty bez pustych komórek (nalot 2025-04 tylko w rozdzielczości standardowej), pokrycie 3,6 s. Punkty miasta pominięte jak w dolinie i na Podwalu.
 - **Tablice (gałąź `lublin-chopina`, osobny commit):** `map:przelicz` 455 s (osm:build 72, bake:terrain 79, osm:props 47, map:bake 118, punkt stały 82, test tablic 56); dwa nowe kafle 0,74 MB (gzip 0,20), `public/map` 6,63 → 7,37 MB, mapa 1,36 → 1,49 km²; 96 budynków, 34 odcinki ulic (12 nazw), 4 chunki. Budynki z brzegu (G-556) Cicha 6, Cicha 8 i w980143453 przechodzą z Krakowskiego, Pałac Morskich jest cały. Cztery kładki OSM 2–3 m dokładają pomosty (17 → 21). Złote hashe bez zmian. Tablice czekają na zgodę użytkownika przed PR-em.
 - **Skan:** pełny (rodzaje `contract-*` w `scan:tiles` padają jak przy Podwalu) +1060, −28; w Chopinie 1034 w 34 rodzajach do oceny kuratora (landuse-bare 296, kerb-gap-bare 168, ground-strip-gap 166, bare-on-cover 161), poza nią 26 na pasie Krakowskiego przy szwie i na brzegu z 160 (krawędź, do scalenia, decyzja 4.12).
-- **Dalej:** przegląd kuratora (import, treść, teren), zgoda użytkownika na tablice, karta dzielnicy (`docs/lokacje/dzielnica-chopina.md`, szkic).
+
+## Dane do budowy (22.12)
+
+### Stan na main
+- **Mapa:** osiem dzielnic. Import Doliny Czechówki (#1771), Podwala (#1809), Niecałej (#1843) i Chopina jest w main. Kafle, id per kafel, manifest pobrań (#1745) i skan per kafel działają.
+- **Cztery nowe dzielnice są puste:** zero spotkań (`ENCOUNTERS`), zero miejsc zleceń (`CONTRACT_SITES`), karty lokacji to szkice.
+- **Rozrost stoi** (decyzje użytkownika 20.12 i 22.12). Magazyn wyciągów (E3b, E3c) czeka do ok. 10 km².
+- **Warunki wznowienia**, wszystkie naraz: (1) grunt Starego Miasta skończony, czyli przełączony na graf (ADR-0104 E4c); (2) import naprawiony, etapy N1 i N2 niżej; (3) cztery sceny i cztery zlecenia w main. To warunki z decyzji 22.12. Przegląd zaleca jeszcze dwa: (4) G-1752 naprawione, powrót patrolu do 300 s; (5) import nie dodaje nowych rodzajów wpisów w skanie.
+
+### Etapy, które zostały
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| D0 | Pełne karty czterech dzielnic: frakcja, mieszkańcy, światło, nazwy 2077 | M | kurator | `docs/lokacje/dzielnica-*.md`, `docs/narrative/lublin-names.md` |
+| D1 | Niecała: scena i zlecenie | M | D0 | patrz niżej |
+| D2 | Chopina: scena i zlecenie | M | D0 | jak wyżej |
+| D3 | Dolina Czechówki: scena i zlecenie | M | D0 | jak wyżej |
+| D4 | Podwale: scena i zlecenie | M | D0 | jak wyżej |
+| N1 | Numery ulic i ruchu liczone w kaflu | M | nic | `tools/osm-import` (`chainRefs`, sieć ruchu), wszystkie kafle raz |
+| N2 | Dzielnica zgłaszana w jednym miejscu w narzędziu i jednym w sim, reszta z wartości domyślnych | M | N1 | `config.ts`, `world-map.ts`, dziś 11–13 plików z rekordem per dzielnica |
+| N3 | G-1752: patrole i ruch w strefach zamieszkania i na Królewskiej (decyzja użytkownika 20.12), praca na gałęzi `lublin-wschod` | M | nic; pomiar na mapie z próbną dzielnicą | `packages/sim/src/world/police-*`, test `police-over-tiles` |
+| N4 | Punkty miasta i ortofotomapa doliny per dzielnica | S | N1 | `tools/osm-import`, `tools/orto` |
+
+Każdy PR D1–D4 dotyka: `packages/sim/src/content/{encounters,encounter-rewards,contract-plans,district-bands}.ts`, `packages/core/src/contracts/contracts.ts`, `packages/narrative/ink/{pl,en}`, `i18n/{pl,en}`, `changelog.d/`. Test `wave2-encounters.test.ts` wymaga dziś w dzielnicy zera albo 3–5 spotkań, więc D1 zmienia go na „co najmniej jedno” dla czterech nowych dzielnic.
+
+### Cztery sceny
+Scena to krótkie spotkanie w ink (ADR-0032), raz na grę, promień 4 m. Imiona nie występują w grze. Punkty to propozycje z danych OSM i obrysów main: do najbliższego budynku jest co najmniej 6 m, meble i auta sprawdza pierwszy krok PR-a.
+
+| Dzielnica | Miejsce i punkt | Godziny | Co się dzieje | Skutek |
+|---|---|---|---|---|
+| Niecała | „Kolejka po numerek”: schody na końcu ulicy Niecałej (w178280126), (8; 333), między Wydziałem Organizacji a Urzędem Pracy, pod muralem (−0,7; 334,4) | 5–9 | Fumi trzyma miejsce w kolejce po pracę na dziś i chce je sprzedać. Algorytm wydaje numerki, a ostatni jest zawsze o jeden za mały | kupić miejsce i oddać komuś, namówić Fumi, żeby został, albo podejrzeć listę; +1 u mieszkańców, plotka o klinice, która prowadzi do zlecenia |
+| Chopina | „Żywe kwiaty”: targ Murek Kwiatowy (w893952119), (−315; −42) | 8–18 | Wakana sprzedaje ostatnie prawdziwe kwiaty. Sztuczne bierze od niej Takumi z Rynku | kupić kwiat (przedmiot bez wpływu na walkę), zapytać o Takumiego; kto dał kwiat Mei, słyszy tu inne zdanie |
+| Dolina Czechówki | „Rzeczy nieodebrane”: przed Archiwum Pamięci, czyli gmachem w439892391 nad doliną, (431; 284) | 21–3 | Sumi, nocna sprzątaczka archiwum, wynosi pudło nieodebranych wspomnień. Jedno ma numer podobny do numeru Seki | wziąć, zostawić, odnieść; nic nie zdradza z wątku głównego, dopisuje zdanie w telefonie |
+| Podwale | „Pismo ręczne”: pod tablicą szkoły (783,2; 54,7), punkt (785; 53) | 18–22 | Tadashi po godzinach uczy dorosłych pisać ręcznie, bo kartki żaden skaner nie czyta | podpisać się ręcznie, ostrzec przed patrolem albo donieść; ślad zostaje na murze |
+
+### Cztery zlecenia
+Każde to istniejący rodzaj zlecenia w nowym miejscu, żeby nie dokładać mechaniki. Trafia do stałej puli zleceniodawcy.
+
+| Dzielnica | Zlecenie | Miejsce (`ContractSiteId`) | Zadanie | Liczby |
+|---|---|---|---|---|
+| Niecała | Kaito, `delivery`: „Lek do kliniki” | `niecala_clinic`, parking przy klinikach (w1283047048), (−22; 208) | zanieść chłodzoną paczkę, zanim się ogrzeje; bez walki | 468 m w linii prostej od Neon Koi; limity 215, 280 i 345 s, zapłata 400, 325 i 250 jak przy trzech dzisiejszych limitach |
+| Chopina | Kaito, `eliminate`: „Komornik po godzinach” | `chopina_lot`, parking za sądami (w232634882), (−309; −166) | cel i ochrona przy aucie, nocą pusto | pas dzielnicy 1–8, 2–3 cele jak dziś |
+| Dolina Czechówki | Hana, `retrieve`: „Skrzynka pod kładką” | `czechowka_footbridge`, przy kładce nad Czechówką (w1255384597), (279; 450) | odebrać skrzynkę ekipie Hebi na dnie doliny | pas 10–20, ekipa ze wzoru `crewOf` |
+| Podwale | Genzō, `hack`: „Lista z granicy” | `podwale_border`, terminal przy ścianie placówki straży (w231832065), (835; −167) | utrzymać połączenie i skreślić nazwiska uciekinierów z listy | pas 5–20, fala jak na nabrzeżu, dojście ochrony od (856; −188) |
+
+### Wartości
+| Co | Wartość | Źródło |
+|---|---|---|
+| Scena i zlecenie na dzielnicę | po jednej i jednym | decyzja użytkownika 22.12 |
+| Pasy trudności | 10–20, 5–20, 1–20, 1–8 | `district-bands.ts` |
+| Limity dostawy na Niecałą | 215, 280, 345 s | propozycja: droga ok. 640 m (468 × 1,3) sprintem 5,95 m/s (3,5 × `SPRINT_MULTIPLIER` 1,7) trwa 108 s; dzisiejsze 50, 65 i 80 s to 2–3,2 czasu sprintu (25 s, `contracts.ts:234`) |
+| Zapłata za tę dostawę | 400, 325, 250 | te same kwoty co dziś; wzór `deliveryBase` (`200 + (90 − limit) × 5`) przy 215 s dałby −425, więc D1 liczy zapłatę z numeru limitu |
+| Odstęp od zleceniodawcy | ponad 25 m | ADR-0110 |
+
+### Test przyjęcia
+- **D1–D4, scena:** testy `wave2-encounters` (otwarty teren, własna dzielnica, godziny), dojście pieszo z głównej osi dzielnicy, oba języki; sprawdzone na 10 ziarnach.
+- **D1–D4, zlecenie:** `contract-variation` (miejsca ochrony, zasadzki i sobowtóra na otwartym gruncie), poziom z pasa dzielnicy, przejście od przyjęcia do zapłaty w teście bez renderera. Dziś pada, bo takich miejsc nie ma.
+- **D1, dostawa:** bot biegnący chodnikami mieści się w najkrótszym limicie na 10 ziarnach z zapasem co najmniej 30%.
+- **N1:** import jednej próbnej komórki zmienia tylko jej kafle i kafle sąsiadów (dziś 56 plików, także Nabrzeża).
+- **N2:** nowa dzielnica to jeden wpis w `config.ts` i jeden w sim, bez zmian w innych plikach kodu.
+- **N3:** najdroższa droga patrolu do 300,25 s na mapie z próbną dzielnicą `narutowicza` (na gałęzi było 389 s).
+
+### Przypadki brzegowe
+- **Wczytanie w połowie zlecenia:** tak jak w obecnych miejscach, plan odtwarza się z id zlecenia; skrzynka i terminal wracają na swoje miejsce.
+- **Śmierć:** zlecenie zostaje, limit dostawy liczy się dalej.
+- **Auto i odległość:** paczkę wolno wieźć autem; terminal i skrzynka stoją poza pasem ruchu; ekipa powstaje po wczytaniu kafla, a znacznik na mapie działa od razu.
+- **Słaby telefon:** ekipy najwyżej 4 osoby (5 przy `hack`), bez nowych świateł z cieniem.
+
+### Zapis i złoty hash
+- Id miejsca zlecenia jest w zapisie jako tekst (`validate-contract.ts`), a nowe wartości nie wymagają migracji. Starsza wersja gry nie wczyta zapisu z nowym miejscem, jak przy każdej nowej treści.
+- `eliminate` losuje miejsce z listy, więc szóste miejsce zmienia losowania i dwa testy (`m1-domain`, `w5-street-balance`). `retrieve`, `hack` i `delivery` dostają losowanie miejsca na końcu, po dotychczasowych, żeby ekipa i zapłata się nie zmieniły.
+- Złoty hash podłogi testowej liczy mały świat bez zleceń, więc nie powinien się zmienić. Jeśli się zmieni, praca staje i pytanie wraca do użytkownika.
+
+### Czego nie wiadomo
+- Czy strefy zamieszkania sprowadzą wszystkie rewiry pod 300,25 s: pomiar w N3. Jeśli nie, następny krok to kolejne komórki mapy; limit zostaje (decyzje 17.12 i 20.12).
+- Nazwy instytucji: w grze stoją nazwy zmyślone (Archiwum Pamięci, Straż Graniczna Tessen), prawdziwe zostają tylko w kartach i tu.
+- Karta Chopina mówi o cmentarzu ewangelickim przy Lipowej, a dane mają go przy Ewangelickiej, wokół kościoła (w291214071, (−321; 6)): prostuje kurator w D0.

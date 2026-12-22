@@ -45,7 +45,7 @@ describe("metro", () => {
   });
 
   it("shows the ride with progress and the subtitle, and hides the touch pad", () => {
-    mount({ metroRide: { line: "Linia Kanjō", fromName: "Brama Krakowska", toName: "Nabrzeże Bystrzycy", progress: 0.4, caption: { speaker: "Staruszka", text: "Następna stacja, doki." } } }, true);
+    mount({ metroRide: { line: "Linia Kanjō", fromName: "Brama Krakowska", toName: "Nabrzeże Bystrzycy", progress: 0.4, caption: { speaker: "Staruszka", text: "Następna stacja, doki." } }, controlBlocked: true }, true);
     expect(screen.getByTestId("metro-ride-to").textContent).toBe("Nabrzeże Bystrzycy");
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("40");
     expect(screen.getByTestId("metro-caption").textContent).toBe("Staruszka: Następna stacja, doki.");
@@ -67,7 +67,7 @@ describe("radio", () => {
   });
 
   it("does not react to B under a panel", () => {
-    const { i } = mount({ shopOpen: true });
+    const { i } = mount({ shopOpen: true, controlBlocked: true });
     fireEvent.keyDown(window, { code: "KeyB" });
     expect(i.nextRadioStation).not.toHaveBeenCalled();
   });

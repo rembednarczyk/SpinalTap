@@ -65,6 +65,7 @@ import {
 import type { BuffVm, CapacityVm, ContractHookVm, DashVm, DisguiseVm, MetroRideVm } from "./wave2-vm";
 import type { MetroMapVm } from "./metro-vm";
 import { type DifficultyVm, NO_DIFFICULTY_CHANGE, type SlotVm } from "./difficulty-vm";
+import { NO_PANELS, type PanelsUiState } from "./panels-vm";
 import { NO_WAIT, type WaitUiState } from "./wait-vm";
 import { type EndScreenUiState, NO_END_SCREEN } from "./end-screen-vm";
 import { DEFAULT_GRAPHICS, type GraphicsUiState, type SettingsUiState } from "./settings-vm";
@@ -75,6 +76,7 @@ export * from "./map-vm";
 export * from "./wave2-vm";
 export * from "./metro-vm";
 export * from "./difficulty-vm";
+export * from "./panels-vm";
 export * from "./wait-vm";
 export * from "./end-screen-vm";
 export * from "./settings-vm";
@@ -122,6 +124,8 @@ export interface SessionUiState {
   readonly toasts: readonly Toast[];
   readonly slots: readonly SlotVm[];
   readonly hasSaves: boolean;
+  /** The saves could not be read the last time (G-1878): `slots` is what was known before, a slot missing from it may hold one. */
+  readonly slotsUnread: boolean;
   readonly busy: boolean;
   /** First-run hint on screen: keys to press and what they do (null when none). */
   readonly hint: HintVm | null;
@@ -316,6 +320,7 @@ export interface BodyUiState {
 
 /** The whole UI state: the sum of the areas above, flat at run time. */
 export type UiState = SessionUiState &
+  PanelsUiState &
   PlayerHudUiState &
   CombatUiState &
   ContractsUiState &
@@ -365,6 +370,7 @@ export const initialUiState: UiState = {
   difficulty: NO_DIFFICULTY_CHANGE,
   memories: [],
   hasSaves: false,
+  slotsUnread: false,
   busy: false,
   medkits: 0,
   medkitRoom: 9,
@@ -437,6 +443,7 @@ export const initialUiState: UiState = {
   buffs: [],
   dash: null,
   disguise: null,
+  ...NO_PANELS,
   ...NO_WAIT,
   ...NO_END_SCREEN,
   ...DEFAULT_GRAPHICS,

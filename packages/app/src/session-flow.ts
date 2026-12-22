@@ -7,6 +7,7 @@ import type { LoadingController } from "./controllers/loading-controller";
 import { pushToastTimed } from "./controllers/shared";
 import type { FlowIntents } from "./intents";
 import type { GameSessionDeps, TilesAt } from "./session-deps";
+import { leaveGame, takeGame } from "./session-parts";
 import type { SessionScreen } from "./session-screen";
 
 export interface SessionFlowDeps {
@@ -91,7 +92,7 @@ export class SessionFlow implements FlowIntents {
 
   quitToTitle(): void {
     this.deps.loading.cancel();
-    this.deps.controllers().wake.reset();
+    leaveGame(this.deps.controllers());
     this.deps.screen.closePanels();
     this.deps.screen.set("title");
     void this.deps.controllers().saves.refreshSlots();
@@ -110,7 +111,6 @@ export class SessionFlow implements FlowIntents {
     const { session, narrative } = this.deps;
     this.deps.screen.closePanels();
     this.replaceSimulation(Simulation.fromSnapshot(snapshot, this.deps.bus, session.crowd ?? "off", session.traffic ?? session.crowd ?? "off"));
-    this.deps.controllers().wave1.inbox.clear();
     if (snapshot.narrative) narrative.loadState(snapshot.narrative);
     else narrative.resetState();
     if (prepare) this.startPlaying(play);
@@ -137,16 +137,17 @@ export class SessionFlow implements FlowIntents {
     this.deps.loading.start(at, play);
   }
 
+  /**
+   * `next` takes the running game's place, in phases (H1): the parts leave the old game while it still runs, the
+   * renderer clears, and only then they start over in the new one (`SESSION_PARTS`), so that what `clear` turned off
+   * and the new game still has (the overdrive's look, the metro car) comes back after it. The frame is last.
+   */
   private replaceSimulation(next: Simulation): void {
     const c = this.deps.controllers();
-    c.wake.reset();
+    leaveGame(c);
     this.deps.renderSync.reset();
     this.simulation = next;
-    c.hud.reset(next);
-    c.hack.reset();
-    c.metro.reset();
-    c.autosave.reset();
-    c.difficulty.sync();
+    takeGame(c, next);
     this.deps.session.render.setCameraMode(next.domain.preferences.cameraMode);
     patchUi(this.deps.session.ui, { prompt: null, toasts: [] });
     this.deps.render(0);
