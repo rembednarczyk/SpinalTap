@@ -11,9 +11,11 @@ import { normaliseBoneName } from "./model-rig";
 
 const HIPS = "chips";
 const THIGHS = ["lupperleg", "rupperleg"] as const;
+/** VRoid's own bones of the thighs' soft skin. */
+const SOFT = ["jseclupperleg", "jsecrupperleg"] as const;
 const KNEE = "llowerleg";
 /** A bone of a skirt, by the file's name. */
-const SKIRT = /skirt/i;
+export const SKIRT = /skirt/i;
 /** How far down the thigh they reach (a share of it): the skirt's hem hangs at about half. */
 const LENGTH = 0.36;
 /** How far off the skin (m): under the skirt, clear of the skin's own depth. */
@@ -53,7 +55,7 @@ export const wearShorts = (meshes: readonly AbstractMesh[], partOf: (m: Abstract
       return Vector3.TransformCoordinates(n.getAbsolutePosition(), inv).y;
     };
     const hem = height(left.node) + (height(knee.node) - height(left.node)) * LENGTH;
-    const shorts = armMesh(m as Mesh, new Set([hips.index, left.index, right.index]), `${m.name}-shorts`, (_x, y) => y > hem);
+    const shorts = armMesh(m as Mesh, new Set([hips, left, right, ...SOFT.map((n) => bones.get(n))].flatMap((b) => b?.index ?? [])), `${m.name}-shorts`, (_x, y) => y > hem);
     if (!shorts) continue;
     const at = shorts.getVerticesData(VertexBuffer.PositionKind)!;
     const n = shorts.getVerticesData(VertexBuffer.NormalKind)!;

@@ -40,6 +40,11 @@ const LANDS: Readonly<Partial<Record<MoveClipId, readonly [number, number, numbe
  */
 const KNEE_TIP = 0.35;
 const KNEE_TURN = 0.75;
+/**
+ * The flying kick's leg is tipped up about its foot (radians): the hip, and the end the leg is cut at, stay under the
+ * frame on a 4:3 screen and an upright one, which see the most up and down.
+ */
+const FLYING_TIP = 0.15;
 /** The most the knee folds in the view (radians): further, the skin about the joint collapses into a point. */
 const FOLD = 1.4;
 /** The leg comes up from this far under its place (m) and goes back there, over this many seconds. */
@@ -78,7 +83,7 @@ const legOf = (id: MoveClipId, t: number): Omit<LegInView, "hip"> => {
     for (const v of [shin, foot]) v.applyRotationQuaternionInPlace(open);
   }
   const shinFront = front.subtract(shin.scale(Vector3.Dot(front, shin))).normalize();
-  const turn = id === "kickKnee" ? Quaternion.RotationYawPitchRoll(KNEE_TURN, -KNEE_TIP, 0) : Quaternion.Identity();
+  const turn = id === "kickKnee" ? Quaternion.RotationYawPitchRoll(KNEE_TURN, -KNEE_TIP, 0) : Quaternion.RotationYawPitchRoll(0, -FLYING_TIP, 0);
   const seen = (along: Vector3, face: Vector3): LegPart => ({ along: along.applyRotationQuaternion(turn), front: face.applyRotationQuaternion(turn) });
   return { thigh: seen(thigh, front), shin: seen(shin, shinFront), foot: seen(foot, shin.scale(-1)) };
 };

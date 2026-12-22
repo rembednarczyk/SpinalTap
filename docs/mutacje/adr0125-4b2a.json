@@ -781,6 +781,33 @@
    "testy": [
     "packages/app/test/melee-moves-picture.test.ts"
    ]
+  },
+  {
+   "nazwa": "FLYING_TIP w dół",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const FLYING_TIP = 0.15;",
+   "zamiana": "const FLYING_TIP = 0.075;",
+   "testy": [
+    "packages/engine/test/fpp-leg-cut.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FLYING_TIP w górę",
+   "plik": "packages/engine/src/camera/view-kick.ts",
+   "tekst": "const FLYING_TIP = 0.15;",
+   "zamiana": "const FLYING_TIP = 0.45;",
+   "testy": [
+    "packages/engine/test/fpp-leg-cut.test.ts"
+   ]
+  },
+  {
+   "nazwa": "noga w FPP bez kości skóry uda (dziura)",
+   "plik": "packages/engine/src/renderer/fpp-leg.ts",
+   "tekst": "!SKIRT.test(n.name)",
+   "zamiana": "!/J_Sec_/.test(n.name)",
+   "testy": [
+    "packages/engine/test/fpp-leg-cut.test.ts"
+   ]
   }
  ]
 }

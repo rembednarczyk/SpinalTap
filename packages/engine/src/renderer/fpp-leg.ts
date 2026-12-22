@@ -4,6 +4,7 @@ import { armMesh } from "./arm-mesh";
 import { type BoneRest, type BoneSetter, boneRest } from "./fpp-bones";
 import type { ModelInstance } from "./model-library";
 import { normaliseBoneName } from "./model-rig";
+import { SKIRT } from "./model-shorts";
 
 /*
  * Her kicking leg in first person (ADR-0125 4b2a): the triangles her left leg's bones move, of the
@@ -64,7 +65,8 @@ export class FppLeg {
       chain,
     };
     // The leg alone: the skirt hangs on bones of its own under the thigh, and would stand up before the eye with it.
-    const kept = new Set<TransformNode>([thigh, shin, ...shin.getDescendants(false).filter((n): n is TransformNode => "rotation" in n)]);
+    // The other bones there carry the thigh's own skin (`J_Sec_L_UpperLeg`).
+    const kept = new Set<TransformNode>([thigh, ...thigh.getDescendants(false).filter((n): n is TransformNode => "rotation" in n && !SKIRT.test(n.name))]);
     const meshes: Mesh[] = [];
     for (const m of model.meshes) {
       const part = m.skeleton && m.getTotalVertices() > 0 ? armMesh(m as Mesh, boneIndices(m.skeleton, kept), `vm-leg-${m.name}`) : null;
