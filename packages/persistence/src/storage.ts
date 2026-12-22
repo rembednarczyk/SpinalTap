@@ -18,8 +18,14 @@ export const CORRUPT_SLOT_OBJECTIVE = "save.corrupt";
 export class SavePersistence implements PersistencePort {
   constructor(private readonly store: SaveStore) {}
 
+  /**
+   * Reads the save back as a load would before it goes to the store (G-1874): one that would not load is refused with the
+   * port's CorruptSaveError and the slot keeps what it had. All before the first await, for a page going away.
+   */
   async save(slot: string, snapshot: SaveSnapshot): Promise<void> {
-    await this.store.put(slot, encodeSave(snapshot));
+    const raw = encodeSave(snapshot);
+    decodeSave(slot, raw);
+    await this.store.put(slot, raw);
   }
 
   async load(slot: string): Promise<SaveSnapshot | null> {

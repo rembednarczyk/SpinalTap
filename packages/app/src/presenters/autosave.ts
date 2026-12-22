@@ -2,6 +2,7 @@ import type { AudioPort } from "@seki/core";
 import { type UiStore, translate } from "@seki/ui";
 import type { AutosaveView } from "../controllers/autosave-controller";
 import { pushToastTimed } from "../controllers/shared";
+import { saveErrorText } from "./save-error";
 
 /**
  * The autosave on screen: one short toast per save, in the language of the moment (ADR-0056),
@@ -15,7 +16,7 @@ export const autosaveView = (ui: UiStore, audio: AudioPort): AutosaveView => {
       pushToastTimed(ui, "system", t("save.autosaved"));
     },
     failed(error) {
-      pushToastTimed(ui, "system", t("save.failed"), String(error));
+      pushToastTimed(ui, "system", t("save.failed"), saveErrorText(ui.getState().settings.locale, error));
     },
   };
 };
