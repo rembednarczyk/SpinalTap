@@ -6,6 +6,7 @@ import { lanePath } from "../src/world/police-lanes";
 import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { rearAxleOf } from "../src/world/police-pit";
 import { PARKED_INPUT } from "../src/world/police-unit";
+import { crewSeats } from "../src/world/police-seats";
 import { lanePose } from "../src/world/traffic";
 import { attitude } from "../src/world/vehicle/frame";
 import type { CarState } from "../src/world/vehicle/state";
@@ -69,7 +70,7 @@ export const pitScene = ({ level = 3, speed = 12, gap = 1, along = 0 }: PitSetup
   sim.session.driving = her.id;
   const points = Array.from({ length: 18 }, (_, k) => lanePose(GRAFA, HER_S - 40 + 10 * k, 0)).map((q) => [q.x, q.z] as const);
   const at = { ...car.pos };
-  const u: PoliceUnit = { unit: UNIT, id: patrolId(UNIT), call: { at, kind: "secure", seconds: 10 }, stage: "respond", path: lanePath(points, points.map(() => GRAFA.speed)), along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], acts: [] };
+  const u: PoliceUnit = { unit: UNIT, id: patrolId(UNIT), call: { at, kind: "secure", seconds: 10 }, stage: "respond", path: lanePath(points, points.map(() => GRAFA.speed)), along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
   sim.session.police.units.push(u);
   const keep = (): void => {
     holder(sim).domain = { ...holder(sim).domain, heat: tessen(level, { ...her.car.pos }) };

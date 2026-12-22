@@ -62,8 +62,9 @@ export class SessionFlow implements FlowIntents {
 
   private startNewGame(difficulty?: DifficultyProfile): void {
     const { seed, crowd, traffic, ui } = this.deps.session;
-    this.replaceSimulation(Simulation.create({ seed: seed(), bus: this.deps.bus, crowd: crowd ?? "off", traffic: traffic ?? crowd ?? "off", ...(difficulty ? { difficulty } : {}) }));
+    const next = Simulation.create({ seed: seed(), bus: this.deps.bus, crowd: crowd ?? "off", traffic: traffic ?? crowd ?? "off", ...(difficulty ? { difficulty } : {}) });
     this.deps.narrative.resetState();
+    this.replaceSimulation(next);
     this.deps.controllers().hints.start();
     // Keys, not sentences: the card follows a language switch while it is up (G-466).
     this.startPlaying(() => {
@@ -93,7 +94,6 @@ export class SessionFlow implements FlowIntents {
   quitToTitle(): void {
     this.deps.loading.cancel();
     leaveGame(this.deps.controllers());
-    this.deps.screen.closePanels();
     this.deps.screen.set("title");
     void this.deps.controllers().saves.refreshSlots();
   }
@@ -109,10 +109,12 @@ export class SessionFlow implements FlowIntents {
 
   private restoreNow(snapshot: SaveSnapshot, prepare: boolean, play: () => void): void {
     const { session, narrative } = this.deps;
-    this.deps.screen.closePanels();
-    this.replaceSimulation(Simulation.fromSnapshot(snapshot, this.deps.bus, session.crowd ?? "off", session.traffic ?? session.crowd ?? "off"));
+    // Whatever can throw comes before anything of the running game is let go of, so that a save that will not build
+    // (G-1992) or whose ink will not load (G-1991) leaves it whole.
+    const next = Simulation.fromSnapshot(snapshot, this.deps.bus, session.crowd ?? "off", session.traffic ?? session.crowd ?? "off");
     if (snapshot.narrative) narrative.loadState(snapshot.narrative);
     else narrative.resetState();
+    this.replaceSimulation(next);
     if (prepare) this.startPlaying(play);
     else {
       this.deps.loading.cancel();
@@ -138,9 +140,10 @@ export class SessionFlow implements FlowIntents {
   }
 
   /**
-   * `next` takes the running game's place, in phases (H1): the parts leave the old game while it still runs, the
-   * renderer clears, and only then they start over in the new one (`SESSION_PARTS`), so that what `clear` turned off
-   * and the new game still has (the overdrive's look, the metro car) comes back after it. The frame is last.
+   * `next` takes the running game's place, its ink already read, in phases (H1): the parts leave the old game while it
+   * still runs, the renderer clears, and only then they start over in the new one (`SESSION_PARTS`), so that what
+   * `clear` turned off and the new game still has (the overdrive's look, the metro car) comes back after it. The frame
+   * is last.
    */
   private replaceSimulation(next: Simulation): void {
     const c = this.deps.controllers();

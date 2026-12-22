@@ -44,6 +44,8 @@ export type SessionParts = { readonly [K in keyof Controllers]: SessionVerdict<C
  */
 export const SESSION_PARTS = {
   wake: "leave",
+  // Every panel of the registry, the breach among them, which `hack` holds and its `reset` does not close (G-1987).
+  panels: "leave",
   wave1: "reset",
   wave2: "reset",
   gps: "reset",
@@ -52,7 +54,7 @@ export const SESSION_PARTS = {
   metro: "reset",
   autosave: "reset",
   difficulty: "reset",
-  // A load closes them before the change; a new game does not yet (G-1987).
+  // `panels` closes them.
   wait: "panel",
   dialogue: "panel",
   character: "panel",
@@ -60,7 +62,6 @@ export const SESSION_PARTS = {
   loot: "panel",
   phone: "panel",
   endScreen: "panel",
-  panels: { keeps: "nothing", why: "asks the panels' controllers every time" },
   focus: { keeps: "nothing", why: "asks the screen and the running game every time" },
   saves: { keeps: "nothing", why: "the slots' difficulties it remembers are the disk's, not the game's" },
   starts: { keeps: "nothing", why: "has no state of its own" },
@@ -70,7 +71,7 @@ export const SESSION_PARTS = {
   settings: { keeps: "setting", why: "the settings the page was opened with" },
   graphics: { keeps: "setting", why: "the options last sent to the renderer, whose `clear` leaves them" },
   siteTexts: { keeps: "setting", why: "the language last sent to the renderer, whose `clear` leaves the boards' texts" },
-  radio: { keeps: "setting", why: "the station is a setting; the time to its next insert is the listener's, whatever the game" },
+  radio: { keeps: "setting", why: "the station is a setting; the time to its next insert and whose turn it is among a station's inserts are the listener's, whatever the game" },
   takedown: { keeps: "frame", why: "the attack button as the last step had it, to tell a fresh press" },
   weather: { keeps: "frame", why: "reads the running game every frame; `clear` leaves the last sky sent, and a jump of the clock plays no lightning" },
 } as const satisfies SessionParts;

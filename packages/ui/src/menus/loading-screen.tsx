@@ -13,8 +13,8 @@ const STAGE_KEY: Readonly<Record<LoadingStage, MessageKey>> = {
 
 /**
  * The start of a game (ADR-0057): a bar of what is prepared and the stage under way, the map's tiles round the start
- * first (ADR-0115 B3c6d3). Nothing to press: the game starts by itself once every stage is over. A tile that did not
- * load is named, with a retry and the way back to the title, instead of a blank page.
+ * first (ADR-0115 B3c6d3). Nothing to press: the game starts by itself once every stage is over. A start that failed has
+ * a retry and the way back to the title, whatever stopped it (G-1988); tiles that did not load are named.
  */
 export const LoadingScreen = () => {
   const { progress, stage, failed } = useUi((s) => s.loading);
@@ -32,9 +32,9 @@ export const LoadingScreen = () => {
       <p className="screen__sub loading__stage" data-testid="loading-stage">
         {stage ? t(STAGE_KEY[stage]) : " "}
       </p>
-      {failed && failed.length > 0 && !updated && (
+      {failed && !(updated && failed.length > 0) && (
         <div className="menu" data-testid="loading-failed">
-          <p className="screen__sub">{t("loading.failed", { tiles: failed.join(", ") })}</p>
+          <p className="screen__sub">{failed.length > 0 ? t("loading.failed", { tiles: failed.join(", ") }) : t("loading.failedStart")}</p>
           <button type="button" className="menu__item" onClick={() => intents.retryLoading()}>
             {t("loading.retry")}
           </button>

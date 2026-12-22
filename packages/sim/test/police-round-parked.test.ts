@@ -11,6 +11,7 @@ import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { SEPARATION } from "../src/world/police-pursuit";
 import { rowPlace } from "../src/world/police-row";
 import { PARKED_INPUT } from "../src/world/police-unit";
+import { crewSeats } from "../src/world/police-seats";
 import { lanePose } from "../src/world/traffic";
 import { newCar } from "../src/world/vehicle/state";
 import { teleportPlayer } from "./helpers";
@@ -53,6 +54,7 @@ const unitOf = (unit: number, call: PoliceCall, stage: PoliceStage, along: numbe
   blocked: 0,
   input: PARKED_INPUT,
   crew: [],
+  seats: crewSeats(),
   acts: [],
 });
 
@@ -72,9 +74,9 @@ type Car = Entity & { car: NonNullable<Entity["car"]> };
  * `at` null), 30 s at most; she stands `her` m on and right of the lane's line (by it 110 m on) and watches the way
  * (`watch`) or looks on along it. Each a body from the first step. When A's tail is past B's nose (s, -1 never), the
  * longest A stood, its furthest aside, the furthest B was moved (m), whether A's outer side ever left the carriageway,
- * and when it stopped driving (s) and where (m), and its aside there.
+ * and when it stopped driving (s) and where (m), and its aside there. B with `dead` its crew dead: off its call, nobody to drive it (G-1896).
  */
-const drive = (s0: number, at: number | null, watch = true, own = false, her: readonly [number, number] = [110, 7]) => {
+const drive = (s0: number, at: number | null, watch = true, own = false, her: readonly [number, number] = [110, 7], dead = false) => {
   const sim = Simulation.fromSnapshot(tenOClock(), undefined, "off", "off");
   const path = way(s0);
   const pose = lanePose(GRAFA, s0 + her[0], her[1]);
@@ -85,6 +87,7 @@ const drive = (s0: number, at: number | null, watch = true, own = false, her: re
   if (at !== null) sim.session.police.units.push(unitOf(B!, own ? a.call : callAt(s0 + at + 10), "engage", at, path));
   sim.step();
   if (watch) teleportPlayer(sim, spot, pose.yaw + Math.PI);
+  if (dead) Object.assign(sim.session.police.units[1]!, { stage: "return", left: -1, seats: ["gone", "gone"] });
   const car = (id: number): Car | undefined => sim.world.with("car").entities.find((e) => e.id === id) as Car | undefined;
   const b0 = car(patrolId(B!))?.position;
   const out = { passed: -1, stood: 0, aside: 0, moved: 0, offRoad: false, along: 0, t: 0, last: 0 };
@@ -108,10 +111,14 @@ const drive = (s0: number, at: number | null, watch = true, own = false, her: re
   return out;
 };
 
+/** The drive round B 80 m on, she watching: driven once for the tests that compare with it. */
+let round: ReturnType<typeof drive> | null = null;
+const grafaRound = (): ReturnType<typeof drive> => (round ??= drive(190, 80));
+
 describe("a unit on a call goes round another parked on its way, in her sight (G-1799)", () => {
   it("on Grafa's 8.5 m it goes by on its left 2.5 s after it stopped behind it, without touching it; out of her sight the same", () => {
     const free = drive(190, null);
-    const held = drive(190, 80);
+    const held = grafaRound();
     // Alone it drives the 90 m in 8 s; held up, by 22 s (it stood 82 s of 90 behind it before the change).
     expect(free.stood).toBe(0);
     expect(held.passed).toBeGreaterThan(0);
@@ -133,6 +140,15 @@ describe("a unit on a call goes round another parked on its way, in her sight (G
     // 0.3 m short of its place, as before the change; stopping short of a parked car as of a body (`BODY_ROOM`), 2.7 m.
     expect(held.along).toBeLessThanOrEqual(place);
     expect(held.along).toBeGreaterThan(place - 2);
+  });
+
+  it("one whose crew is dead stands as one on its call: it goes round it (G-1896)", () => {
+    expect(drive(190, 80, true, false, [110, 7], true)).toEqual(grafaRound());
+  });
+
+  it("one of its row whose crew is dead, it parks behind it as behind one on its call (G-1896)", () => {
+    // She 8 m past it, or it would be out of her sight, and off the street.
+    expect(drive(190, 160, true, true, [168, 7], true)).toEqual(drive(190, 160, true, true, [168, 7]));
   });
 
   it("she on its lane 100 m on, one of its row parked 60 m past her: it goes round her and parks behind it in its lane, as before", () => {

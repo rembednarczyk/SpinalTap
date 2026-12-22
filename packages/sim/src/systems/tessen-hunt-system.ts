@@ -24,6 +24,7 @@ import { lanePointsNear } from "../world/police-lanes";
 import { deliveryPointsNear } from "../world/police-deliveries";
 import { poseOn } from "../world/police-driver";
 import { seatsFor } from "../world/police-crew";
+import { crewSeats } from "../world/police-seats";
 import { securityKey } from "../world/reinforcements";
 import {
   TESSEN_HUNT_CAR_PREFIX,
@@ -171,6 +172,7 @@ const sendCars = (ctx: SimContext, player: Entity, goals: readonly LanePoint[], 
     for (const goal of goals) {
       const u = huntCar(ctx, player, goal);
       if (u) {
+        u.seats = crewSeats(crew);
         sent.push([u.id, crew]);
         break;
       }

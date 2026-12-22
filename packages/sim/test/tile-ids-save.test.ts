@@ -18,7 +18,7 @@ import { Simulation } from "../src";
  * v64 (ADR-0126) only the player's dodge roll, none in them; v65 (ADR-0119 E3 part 4) only the takeaway
  * bags of bodies cleared away, none in them; v68 (ADR-0089 stage 7a) only a gunner's fight from cover, none in
  * them (saved before it); v69 (ADR-0125 4b1) only a heavy blow, a kick, the button's hold and a sidestep under
- * way, none in them either.
+ * way, none in them either; v70 (G-1391) only who sits in Tessen's cars on calls and their doors, none out here.
  */
 
 const SAVES = new URL("./fixtures/saves-before-tile-ids/", import.meta.url);

@@ -1,0 +1,279 @@
+{
+  "opis": "Paczka załogi radiowozu (G-1391, G-1893, G-1896, G-1868, G-1294, G-1892, G-1295): cofnięcie każdej poprawki i jej progów",
+  "testy": [
+    "packages/sim/test/police-crew-seats.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "G-1391 wzrok: pusta lista wysiadłych znaczy obsadzone",
+      "plik": "packages/sim/src/systems/police-sight.ts",
+      "tekst": "crewInside(u).length > 0",
+      "zamiana": "u.crew.length === 0 && u.acts.length === 0",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1391 wzrok: dopiero dwóch w środku widzi",
+      "plik": "packages/sim/src/systems/police-sight.ts",
+      "tekst": "crewInside(u).length > 0",
+      "zamiana": "crewInside(u).length > 1",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1391 zapis bez miejsc",
+      "plik": "packages/sim/src/world/police-save.ts",
+      "tekst": "{ seats: [...u.seats] }",
+      "zamiana": "{}",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1391 stary zapis: wysiadłych nie widać",
+      "plik": "packages/sim/src/world/police-save.ts",
+      "tekst": "? \"out\" : seat",
+      "zamiana": "? seat : seat",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1893 engage bez wysiadłych to auto z martwą załogą",
+      "plik": "packages/sim/src/systems/police-shots.ts",
+      "tekst": "crewInside(u).length > 0",
+      "zamiana": "u.crew.length === 0 && u.stage !== \"engage\"",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1893 napaść dopiero przy dwóch w środku",
+      "plik": "packages/sim/src/systems/police-shots.ts",
+      "tekst": "crewInside(u).length > 0",
+      "zamiana": "crewInside(u).length > 1",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1896 wysiada zawsze pełna załoga",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "for (const i of crewInside(u)) {",
+      "zamiana": "for (const i of [0, 1]) {",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1896 puste auto odjeżdża",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "    if (deserted(u)) return void ([u.stage, u.left] = [\"return\", -1]);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1896 puste auto w drodze powrotnej jedzie",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "const driving = !deserted(u) && (",
+      "zamiana": "const driving = (",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1896 stojące puste auto nie jest zaparkowane",
+      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "tekst": "PARKED.includes(u.stage) || deserted(u)",
+      "zamiana": "PARKED.includes(u.stage)",
+      "testy": [
+        "packages/sim/test/police-round-parked.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1896 ocalały nie siada za kierownicą",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "  takeWheel(u);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/police-crew-seats.test.ts",
+        "packages/sim/test/police-crew-held.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1868 strzelec z okna przy jednym w aucie",
+      "plik": "packages/sim/src/systems/ai/window-gunner.ts",
+      "tekst": "crewInside(u).length === CREW_SIZE",
+      "zamiana": "u.crew.length === 0 && u.acts.length === 0",
+      "testy": [
+        "packages/sim/test/police-window.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1868 auto obławy zawsze z dwoma",
+      "plik": "packages/sim/src/systems/tessen-hunt-system.ts",
+      "tekst": "        u.seats = crewSeats(crew);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/tessen-hunt-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1868 stary zapis bez flagi obławy",
+      "plik": "packages/sim/src/world/police-save.ts",
+      "tekst": "crewSeats(size ?? undefined)",
+      "zamiana": "crewSeats()",
+      "testy": [
+        "packages/sim/test/tessen-hunt-seats.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1294 cel z miejsca na liście",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "goalOf(u, car, parked, seats[i]!)",
+      "zamiana": "goalOf(u, car, parked, i)",
+      "testy": [
+        "packages/sim/test/police-crew-doors.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1294 drzwi z miejsca na liście",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const right = seat === 1;",
+      "zamiana": "const right = i === 1;",
+      "testy": [
+        "packages/sim/test/police-crew-doors.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1892 trzymany gra klip dalej",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "standing(e) && !incapacitated(ctx, e)",
+      "zamiana": "standing(e)",
+      "testy": [
+        "packages/sim/test/police-crew-held.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1892 trzymany wypada z załogi od razu",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "if (!standing(e) || !e.ai) return seatNow",
+      "zamiana": "if (!able(ctx, e) || !e.ai) return seatNow",
+      "testy": [
+        "packages/sim/test/police-crew-held.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1892 trzymany zaczyna klip od nowa",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "if (!able(ctx, e) || flat(",
+      "zamiana": "if (flat(",
+      "testy": [
+        "packages/sim/test/police-crew-held.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1295 kąta drzwi nie ma w zapisie",
+      "plik": "packages/sim/src/world/police-save.ts",
+      "tekst": "s.doors ?? crewDoors(u)",
+      "zamiana": "crewDoors(u)",
+      "testy": [
+        "packages/sim/test/police-crew-door-save.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1295 drzwi po klipie wczytane zamknięte",
+      "plik": "packages/sim/src/world/police-save.ts",
+      "tekst": "u.acts.length > 0 || body.car.door > 0 || body.car.doorR > 0",
+      "zamiana": "u.acts.length > 0",
+      "testy": [
+        "packages/sim/test/police-crew-door-save.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-1295 stary zapis z drzwiami zamkniętymi",
+      "plik": "packages/sim/src/world/police-save.ts",
+      "tekst": "s.doors ?? crewDoors(u)",
+      "zamiana": "s.doors ?? [0, 0]",
+      "testy": [
+        "packages/sim/test/police-crew-door-save.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "walidacja: miejsca bez liczby wysiadłych",
+      "plik": "packages/persistence/src/validate-police.ts",
+      "tekst": " && seats.filter((s) => s === \"out\").length === out",
+      "zamiana": "",
+      "testy": [
+        "packages/persistence/test/police-seats-save.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SAVE_SCHEMA_VERSION 35",
+      "plik": "packages/core/src/save/save-snapshot.ts",
+      "tekst": "export const SAVE_SCHEMA_VERSION = 70;",
+      "zamiana": "export const SAVE_SCHEMA_VERSION = 35;",
+      "testy": [
+        "packages/persistence/test/police-seats-save.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SAVE_SCHEMA_VERSION 210",
+      "plik": "packages/core/src/save/save-snapshot.ts",
+      "tekst": "export const SAVE_SCHEMA_VERSION = 70;",
+      "zamiana": "export const SAVE_SCHEMA_VERSION = 210;",
+      "testy": [
+        "packages/persistence/test/police-seats-save.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "IN_REACH 0.3",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const IN_REACH = 0.6;",
+      "zamiana": "const IN_REACH = 0.3;",
+      "testy": [
+        "packages/sim/test/police-crew-doors.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "IN_REACH 1.8",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const IN_REACH = 0.6;",
+      "zamiana": "const IN_REACH = 1.8;",
+      "testy": [
+        "packages/sim/test/police-crew-doors.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    }
+  ]
+}
