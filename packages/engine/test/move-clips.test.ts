@@ -211,6 +211,26 @@ describe("how a move comes in and gives way (ADR-0125 4b2a)", () => {
   });
 });
 
+describe("a kick begun off the ground or on it stays the one it was (ADR-0125 4b2a)", () => {
+  const [windup, recovery] = [0.3, 0.65];
+  /** The kicking knee's bend (radians) as the blow lands, begun in `from` and gone on in `to` since 0.02 s before it. */
+  const bend = (name: string, from: Motion, to: Motion): number => {
+    const r = fighter(name, from);
+    startSwing(r, 2, windup, recovery, { move: "kick", own: true });
+    for (let t = 0; t < windup - 0.02 - 1e-9; t += DT) frame(r, from);
+    frame(r, to);
+    return Math.abs(r.kneeL.rotation.x);
+  };
+  it("landing, the flying kick's leg stays straight; taking off, the knee stays bent", () => {
+    const flying = bend("fly", { air: 1 }, { air: 1 });
+    const knee = bend("knee", { speed: 6 }, { speed: 6 });
+    expect(flying).toBeLessThan(0.3);
+    expect(knee).toBeGreaterThan(0.5);
+    expect(bend("landing", { air: 1 }, {})).toBeLessThan(0.3);
+    expect(bend("taking-off", { speed: 6 }, { speed: 6, air: 1 })).toBeGreaterThan(0.5);
+  });
+});
+
 describe("the sidestep dodge's clip (ADR-0125 4b2a)", () => {
   it("lasts as long as the simulation's step and is gone at its end", () => {
     expect(DODGE_TIME).toBe(SIM_DODGE_TIME);

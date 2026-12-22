@@ -727,6 +727,15 @@
    "testy": [
     "packages/app/test/melee-blow-ends.test.ts"
    ]
+  },
+  {
+   "nazwa": "lądowanie zmienia klip figury",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "sw.air ??= rig.lastAir !== null;",
+   "zamiana": "sw.air = rig.lastAir !== null;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
   }
  ]
 }
