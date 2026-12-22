@@ -97,10 +97,11 @@ heavy pnpm -s map:bake:terrain >/dev/null
 bash "$(git rev-parse --show-toplevel)/tools/bake-fixpoint.sh"
 # Tablice z map:bake (city-map-game i metro-near, B3c5c3b; sylwetka zamku i teren pod wejściami metra, B3c6a; plan terenu
 # symulacji w content/lublin i przewieszka pasów tłumu, B3c6d1; bloki scen, B3c6d1e krok 3): każda przepisana musi wejść
-# do commitu.
-baked=(packages/app/src/*.generated.ts packages/sim/src/content/scene-blocks.generated.ts packages/engine/src/renderer/mapcity/skyline-landmarks.generated.ts packages/sim/src/content/metro-ground.generated.ts packages/sim/src/content/crowd-reach.generated.ts packages/sim/src/content/off-tile-counts.generated.ts packages/sim/src/content/nav-ground.generated.ts packages/sim/src/content/actor-reach.generated.ts)
-[ -z "$(git status --porcelain -- packages/sim/src/content/lublin packages/app/public/map "${baked[@]}")" ] || regen=1
-git add -A packages/sim/src/content/lublin packages/app/public/map "${baked[@]}"
+# do commitu. Lista wspólna z map:przelicz i map:refresh (G-1906), razem z content/lublin i kaflami mapy.
+tables=$(node "$(dirname "${BASH_SOURCE[0]}")/map-przelicz/src/list-tables.ts")
+mapfile -t baked <<<"$tables"
+[ -z "$(git status --porcelain -- "${baked[@]}")" ] || regen=1
+git add -A -- "${baked[@]}"
 
 heavy pnpm -s hashes:check
 heavy pnpm exec vitest run tools/glitch-scan/test/glitch-scan.test.ts --reporter=dot >/tmp/merge-main-scan.log 2>&1 || {

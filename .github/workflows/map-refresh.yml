@@ -154,7 +154,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          paths=(data packages/sim/src/content/lublin packages/app/public/map)
+          # What a refresh may change: the sources' data and the baked tables, the list the report compares (G-1906).
+          watched="$(node tools/map-refresh/src/list-watched.ts)"
+          mapfile -t paths <<<"$watched"
           if [ -z "$(git status --porcelain -- "${paths[@]}")" ]; then
             echo "No change of the map's data or tables: nothing to open."
             exit 0

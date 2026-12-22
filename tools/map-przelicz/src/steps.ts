@@ -1,14 +1,15 @@
 /**
  * The steps of recomputing the map after a change of the importer or of the map's data (`.claude/agents/glitch-fixer.md`,
- * the step "gdy zmieniasz importer albo dane mapy"; `tools/merge-main.sh` does the same after a merge), in this order,
- * and the arguments of `pnpm map:przelicz` (ADR-0122 P18).
+ * the step "gdy zmieniasz importer albo dane mapy"; `tools/merge-main.sh` does the same after a merge and
+ * `pnpm map:refresh` after a fetch), in this order, and the arguments of `pnpm map:przelicz` (ADR-0122 P18).
  */
 export interface Step {
   readonly name: string;
   readonly command: readonly string[];
 }
 
-export const STEPS: readonly Step[] = [
+/** The steps that write the tables (`BAKED_TABLES`), also `pnpm map:refresh`'s build (G-1906). */
+export const BAKE_STEPS: readonly Step[] = [
   { name: "osm:build", command: ["pnpm", "-s", "osm:build"] },
   { name: "map:bake:terrain", command: ["pnpm", "-s", "map:bake:terrain"] },
   { name: "osm:props", command: ["pnpm", "-s", "osm:props"] },
@@ -16,6 +17,10 @@ export const STEPS: readonly Step[] = [
   // osm:props and map:bake again until neither changes the tables (two rounds at most): after the two steps above
   // one round with no change, so a second round tells the tables do not settle (Z8 of curator k1617).
   { name: "bake-fixpoint", command: ["bash", "tools/bake-fixpoint.sh"] },
+];
+
+export const STEPS: readonly Step[] = [
+  ...BAKE_STEPS,
   { name: "test-tablic", command: ["pnpm", "exec", "vitest", "run", "packages/sim/test/baked-terrain.test.ts"] },
 ];
 

@@ -187,6 +187,29 @@ describe("pnpm map:refresh when a fetch drops its connection", () => {
     expect(readFileSync(join(root, "reports/map-refresh.md"), "utf8")).toContain("**Źródła nieświeże** (pobranie nieudane, dane z repo, skan i testy złote liczone na nich): orto (orto-fetch).");
   });
 
+  it("puts back what the source's earlier fetches wrote, so the map is built from the repo's data as the report says (G-1907)", async () => {
+    const root = fakeRepo();
+    mkdirSync(join(root, "data/osm/points"));
+    mkdirSync(join(root, "data/gugik"));
+    writeFileSync(join(root, "data/osm/points/trees.json"), "[1]");
+    await run(root);
+    const data = (): Record<string, string> => Object.fromEntries(Object.entries(tree(root)).filter(([f]) => /^(data|packages)\//.test(f)));
+    const before = data();
+    const write = (files: Record<string, string>): string => `const fs = require("node:fs"); for (const [f, t] of Object.entries(${JSON.stringify(files)})) t ? fs.writeFileSync(f, t) : fs.rmSync(f);`;
+    const steps: Step[] = [
+      { id: "osm-hydrants", group: "fetch", source: "osm", cmd: ["node", "-e", write({ "data/osm/a.json": JSON.stringify({ chunks: [] }), "data/osm/new.json": "{}", "data/osm/points/trees.json": "" })] },
+      { id: "osm-trees", group: "fetch", source: "osm", cmd: ["node", "-e", "process.exit(1)"] },
+      { id: "gugik-fetch", group: "fetch", source: "gugik", cmd: ["node", "-e", write({ "data/gugik/sources.json": "{}" })] },
+      ...STEPS.slice(1),
+      SCAN,
+    ];
+    const { report: r } = await refresh({ root, steps, offline: false, sources: ["osm", "gugik"], fromCache: false, skip: new Set(), twice: false, quiet: true });
+    expect(r.stale).toEqual([{ source: "osm", step: "osm-trees" }]);
+    // The other source keeps what it fetched.
+    expect(data()).toEqual({ ...before, "data/gugik/sources.json": Buffer.from("{}").toString("base64") });
+    expect(r.files.map((f) => f.path)).toEqual(["data/gugik/sources.json"]);
+  });
+
   it("stops at HTTP 429 without asking again", async () => {
     const root = fakeRepo();
     await expect(online(root, [429, 200])).rejects.toBeInstanceOf(RateLimited);
