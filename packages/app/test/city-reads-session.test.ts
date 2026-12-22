@@ -63,7 +63,7 @@ describe("the city's content a session reads (ADR-0115 B2)", () => {
     expect(decks?.length).toBeGreaterThan(20);
   });
 
-  it("leads to a waypoint far off as the grid painted whole does, and nowhere on foot to the docks", () => {
+  it("leads to a waypoint far off as the grid painted whole does, and to the docks only through the metro", () => {
     const whole = createGpsTracker(() => buildWalkGrid());
     const p = { x: START.x, z: START.z };
     teleport(session, p.x, p.z);
@@ -79,8 +79,9 @@ describe("the city's content a session reads (ADR-0115 B2)", () => {
       const player = session.sim.player()!.position;
       expect(route).toEqual(whole({ x: player.x, z: player.z }, { x, z, to: "waypoint" }));
     }
+    // Nowhere on foot to the docks: on foot to a station and from Nabrzeże Bystrzycy (ADR-0106 stage 2).
     session.intents.setWaypoint(2600, 60);
     steps(session, 1);
-    expect(ui.getState().mapRoute).toBeNull();
+    expect(ui.getState().mapRoute?.metro?.to).toBe("Nabrzeże Bystrzycy");
   });
 });

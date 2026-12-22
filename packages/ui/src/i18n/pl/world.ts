@@ -35,6 +35,8 @@ export const plWorld = {
   "map.route": "Odległość pieszo",
   "map.route.m": "{n} m",
   "map.route.km": "{n} km",
+  "map.route.metro": "Przesiadka na metro: {from} → {to}",
+  "map.route.metro.short": "metro → {to}",
   "map.attribution": "Dane mapy © OpenStreetMap contributors (ODbL) · teren: GUGiK NMT",
   // Metro kiosk and ride.
   "metro.dialog": "Mapa metra",

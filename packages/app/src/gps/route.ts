@@ -156,7 +156,7 @@ class Heap {
 }
 
 /** The walkable cell nearest to (x, z) within `SNAP_REACH`, ring by ring; −1 if none. Pauses after a page painted. */
-function* nearestOpenSteps(grid: WalkGrid, x: number, z: number): RouteSteps<number> {
+export function* nearestOpenSteps(grid: WalkGrid, x: number, z: number): RouteSteps<number> {
   const pages = pagesOf(grid);
   const c0 = Math.floor((x - grid.minX) / CELL);
   const r0 = Math.floor((z - grid.minZ) / CELL);

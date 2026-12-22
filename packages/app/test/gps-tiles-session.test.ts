@@ -73,8 +73,11 @@ describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-
     }
   }, CITY_BUILD_MS);
 
-  it("leads the whole city's game from Nabrzeże to the contracts on its side of the gap T-022, and from the quay's east nowhere", () => {
-    expect(CONTRACT_SITE_IDS.filter((site) => saves.get(`Nabrzeże:${site}`)!.route !== null)).toEqual(ON_NABRZEZE);
+  it("leads the whole city's game from Nabrzeże on foot to the contracts on its side of the gap T-022, by metro to the rest, and from the quay's east nowhere", () => {
+    const from = (site: string) => saves.get(`Nabrzeże:${site}`)!.route;
+    expect(CONTRACT_SITE_IDS.filter((site) => from(site) !== null && from(site)?.metro === undefined)).toEqual(ON_NABRZEZE);
+    // Across the gap: from Nabrzeże Bystrzycy's entrance by the metro (ADR-0106 stage 2).
+    expect(CONTRACT_SITE_IDS.filter((site) => from(site)?.metro?.from === "Nabrzeże Bystrzycy")).toEqual(CONTRACT_SITE_IDS.filter((site) => !ON_NABRZEZE.includes(site)));
     expect(CONTRACT_SITE_IDS.filter((site) => saves.get(`the quay's east:${site}`)!.route !== null)).toEqual([]);
   });
 
