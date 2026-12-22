@@ -15,7 +15,9 @@
 #     nigdy bieżący ani główny worktree (katalog orkiestratora): wtedy kod 2; `pnpm install --offline
 #     --frozen-lockfile` w nim;
 #  3. `VITEST_MAX_WORKERS=${VITEST_MAX_WORKERS:-2} timeout ${MAIN_CHECK_TIMEOUT:-1200} pnpm -s test:related <pliki>`
-#     w tym worktree; pełny log (install i testy) do MAIN_CHECK_LOG albo pliku w katalogu tymczasowym.
+#     w tym worktree; pełny log (install i testy) do MAIN_CHECK_LOG albo pliku w katalogu tymczasowym;
+#  4. gdy testy padły wyłącznie z przeciążenia („timed out” albo proces zabity SIGKILL, G-1965), te same pliki jeszcze
+#     raz w jednym procesie i ten wynik się liczy; asercja albo nieznany błąd to od razu czerwony main.
 # --dry-run: krok 1, potem tylko komendy kroków 2 i 3 (worktree i log nietknięte).
 # Wynik (stdout, jedna linia): „main-check: <sha> zielone (<n> plików testów, <k> plików pakietów)”,
 # „main-check: <sha> CZERWONE: <padające pliki testów>; log <plik>” albo „pominięto”.
@@ -34,7 +36,8 @@ Wejście: sha commita scalenia (7-40 hex), po git fetch origin main. Pliki pakie
   Zmienne: VITEST_MAX_WORKERS (2), MAIN_CHECK_TIMEOUT (1200 s), MAIN_CHECK_LOG (pełny log; domyślnie plik
   tymczasowy). --dry-run: tylko komendy (worktree nietknięty).
 Wyjście: jedna linia: „zielone (<n> plików testów, …)”, „CZERWONE: <padające pliki testów>; log <plik>” albo
-  „pominięto, bez zmian w pakietach”.
+  „pominięto, bez zmian w pakietach”. Pliki, które padły tylko przez przekroczony czas testu albo SIGKILL, idą
+  jeszcze raz w jednym procesie: „zielone (…); przeciążenie, po powtórce zielone: <pliki>” albo CZERWONE.
 Kody: 0 zielone albo pominięte, 1 przygotowanie (fetch, worktree, install), 2 zły argument, 12 czerwone,
   13 przekroczony czas.
 POMOC
@@ -115,10 +118,42 @@ if [ "$rc" = 124 ]; then
   echo "main-check: $short PRZEKROCZONY CZAS ($limit s) testów powiązanych ${#files[@]} plików pakietów; log $log"
   exit 13
 fi
-if [ "$rc" != 0 ]; then
-  bad=$(grep -oE 'FAIL +[^ >]+' <<<"$plain" | awk '{ print $2 }' | awk '!seen[$0]++' | paste -sd ' ' - || true)
+red() {
+  local bad
+  bad=$(grep -oE 'FAIL +(\|[^|]*\| +)?[^ >]+' <<<"$1" | awk '{ print $NF }' | awk '!seen[$0]++' | paste -sd ' ' - || true)
   echo "main-check: $short CZERWONE: ${bad:-(kod $rc, bez nazwy pliku w logu)}; log $log"
   exit 12
+}
+# Pliki, które padły wyłącznie z przeciążenia (G-1965); pusto, gdy w logu jest choć jeden inny błąd albo błąd nieznany.
+overloaded() {
+  awk -v dir="$(real "$dir")/" '
+    function add(f) { if (!(f in seen)) { seen[f] = 1; files = files (files == "" ? "" : "\n") f } }
+    / FAIL +/ { f = $0; sub(/^.* FAIL +(\|[^|]*\| +)?/, "", f); sub(/ >.*$/, "", f); add(f); open = 1; next }
+    /^Error: (Test|Hook) timed out in [0-9]+ms/ { open = 0; next }
+    /^Caused by: Error: Worker exited unexpectedly with signal SIGKILL .*while running test file / {
+      f = $0; sub(/^.*while running test file /, "", f); if (index(f, dir) == 1) f = substr(f, length(dir) + 1); add(f); killed++; next }
+    /^Error: \[vitest-pool\]: Worker [a-z]+ emitted error/ { pool++; next }
+    /^(Caused by: )?[A-Za-z ]*(Error|Exception)( |:|$)/ { other = 1 }
+    open && NF { other = 1 }
+    END { if (!other && !open && pool == killed) print files }' <<<"$1"
+}
+again=""
+if [ "$rc" != 0 ]; then
+  again=$(overloaded "$plain")
+  [ -n "$again" ] || red "$plain"
+  # Przekroczony czas testu albo proces zabity z braku pamięci: te same pliki jeszcze raz, w jednym procesie.
+  mapfile -t retry <<<"$again"
+  printf '\n=== main-check: powtórka w jednym procesie: %s\n' "${retry[*]}" >>"$log"
+  rc=0
+  second=$(cd "$dir" && VITEST_MAX_WORKERS=1 timeout "$limit" pnpm -s exec vitest run "${retry[@]}" 2>&1) || rc=$?
+  second=$(sed 's/\x1b\[[0-9;]*m//g' <<<"$second")
+  printf '%s\n' "$second" >>"$log"
+  if [ "$rc" = 124 ]; then
+    echo "main-check: $short PRZEKROCZONY CZAS ($limit s) powtórki: ${retry[*]}; log $log"
+    exit 13
+  fi
+  [ "$rc" = 0 ] || red "$second"
+  again="; przeciążenie, po powtórce zielone: ${retry[*]}"
 fi
-n=$(grep -oE 'Test Files +[0-9]+ passed' <<<"$plain" | grep -oE '[0-9]+' | tail -n 1 || true)
-echo "main-check: $short zielone (${n:-0} plików testów, ${#files[@]} plików pakietów); log $log"
+n=$(grep -oE 'Test Files +([0-9]+ failed \| )?[0-9]+ passed' <<<"$plain" | grep -oE '[0-9]+' | tail -n 1 || true)
+echo "main-check: $short zielone (${n:-0} plików testów, ${#files[@]} plików pakietów)$again; log $log"
